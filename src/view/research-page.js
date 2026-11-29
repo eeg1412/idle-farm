@@ -1,4 +1,4 @@
-import { catalog, quantity } from '../game/world.js';
+import { catalog } from '../game/world.js';
 import { researchOffer, techDefinitions, techOffer, unitPrice } from '../game/advancement.js';
 import { orderResearchPoints } from '../game/orders.js';
 import { qualityDrawCost, qualityDrawOffer } from '../game/quality.js';
@@ -69,7 +69,7 @@ const techArt = {
   orderPremium: 'tech-order-premium',
 };
 const techEffectLabels = {
-  recipeDiscount: '商品配方研发材料减免',
+  recipeDiscount: '商品配方研发金币减免',
   appraisal: '后续产出折算高级研发点的倍率',
   workshopSpeed: '料坊加工与工房制作速度加成',
   delegation: '离线结算上限',
@@ -77,28 +77,28 @@ const techEffectLabels = {
   cropBuy: '购地费用降幅',
   cropUpgrade: '地块升级费用降幅',
   cropYield: '田地每批产量加成',
-  cropResearch: '作物与农业加工配方研发材料减免',
+  cropResearch: '作物与农业加工配方研发金币减免',
   cropProcessing: '农业中间产物加工速度加成',
   cropCycle: '田地生产速度加成',
   cropRefining: '农业来源商品制作速度加成',
   livestockBuy: '养殖场购置费用降幅',
   livestockUpgrade: '养殖场升级费用降幅',
   livestockYield: '养殖场每批产量加成',
-  livestockResearch: '畜牧品种与加工配方研发材料减免',
+  livestockResearch: '畜牧品种与加工配方研发金币减免',
   livestockProcessing: '畜牧中间产物加工速度加成',
   livestockCycle: '养殖场生产速度加成',
   livestockRefining: '畜牧来源商品制作速度加成',
   fishBuy: '鱼塘购置费用降幅',
   fishUpgrade: '鱼塘升级费用降幅',
   fishYield: '鱼塘每批产量加成',
-  fishResearch: '鱼种与水产加工配方研发材料减免',
+  fishResearch: '鱼种与水产加工配方研发金币减免',
   fishProcessing: '水产中间产物加工速度加成',
   fishCycle: '鱼塘养殖速度加成',
   fishRefining: '水产来源商品制作速度加成',
   miningBuy: '矿洞购置费用降幅',
   miningUpgrade: '矿洞升级费用降幅',
   miningYield: '矿洞每批产量加成',
-  miningResearch: '矿种与矿业加工配方研发材料减免',
+  miningResearch: '矿种与矿业加工配方研发金币减免',
   miningProcessing: '矿业中间产物加工速度加成',
   miningCycle: '矿洞开采速度加成',
   miningRefining: '矿业来源商品制作速度加成',
@@ -137,14 +137,6 @@ function duration(milliseconds) {
   const minutes = Math.floor(deciseconds / 600);
   const seconds = (deciseconds % 600) / 10;
   return minutes ? `${compact(minutes)} 分钟${seconds ? ` ${seconds} 秒` : ''}` : `${seconds} 秒`;
-}
-
-function showMaterials(ui, costs, coins, title) {
-  const rows = costs.map(([id, needed]) => ({
-    id, label: catalog.items[id].name, owned: quantity(ui.w, id), needed,
-  }));
-  rows.push({ id: 'coin', label: '金币', owned: ui.w.coins, needed: coins });
-  ui.materialTable(rows, { style: 'research', title });
 }
 
 // Recipes that list each recipe as a direct research prerequisite.
@@ -216,7 +208,7 @@ function showResearchTree(ui, id) {
 function researchStatus(w, id, offer, unlocked = null) {
   if (unlocked ? unlocked.has(id) : w.unlocked.includes(id)) return { status: '已研发', tone: 'done' };
   if (offer?.eligible && offer.affordable) return { status: '可研发', tone: 'ready' };
-  if (offer?.eligible) return { status: '材料不足', tone: 'locked' };
+  if (offer?.eligible) return { status: '金币不足', tone: 'locked' };
   return { status: '前置未完成', tone: 'locked' };
 }
 
@@ -257,11 +249,11 @@ function researchDetails(ui, id) {
     return;
   }
 
-  showMaterials(ui, offer.costs, offer.coins, '研发所需材料');
+  ui.materialTable([{ id: 'coin', label: '金币', owned: ui.w.coins, needed: offer.coins }], { style: 'research' });
   ui.buttons([
     {
       label: '研发', tone: 'gold', disabled: !offer.eligible || !offer.affordable,
-      reason: !offer.eligible ? '先把前一项研发出来' : ui.w.coins < offer.coins ? coinShortfall(offer.coins, ui.w.coins) : '材料还不够',
+      reason: !offer.eligible ? '前置研发还没完成' : coinShortfall(offer.coins, ui.w.coins),
       onClick: async () => {
         if (await ui.action('research', id)) ui.close();
       },
@@ -290,7 +282,7 @@ function renderQuality(ui) {
     + `每抽消耗 ${compact(qualityDrawCost)} 点，随机提升一个已研发品项的品质。`, { muted: true });
   const single = qualityDrawOffer(ui.w, 'single');
   const all = qualityDrawOffer(ui.w, 'all');
-  const drawReason = ui.w.basicResearchPoints < qualityDrawCost ? '研发点还不够' : '还没研发出任何品种';
+  const drawReason = ui.w.basicResearchPoints < qualityDrawCost ? '普通研发点还不够' : '还没研发出任何品种';
   ui.buttons([
     { label: '抽取一次', tone: 'gold', disabled: !single.affordable, reason: drawReason, onClick: () => submit(single) },
     { label: `全部抽取（${compact(all.count)} 次）`, disabled: !all.affordable, reason: drawReason, onClick: () => submit(all) },
@@ -370,7 +362,7 @@ function techDetails(ui, definition, state) {
   ui.buttons([
     {
       label: state.pending ? '升级中…' : '确认升级', tone: 'gold', disabled: state.pending || !offer.eligible || !offer.affordable,
-      reason: state.pending ? undefined : !offer.eligible ? '前置科技还没升够' : '研发点还不够',
+      reason: state.pending ? undefined : !offer.eligible ? '前置科技还没升够' : '高级研发点还不够',
       onClick: async () => {
         if (state.pending || !ui.isActive()) return;
         const current = techOffer(ui.currentWorld(), definition.key);

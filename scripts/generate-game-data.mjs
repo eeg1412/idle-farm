@@ -178,15 +178,14 @@ for (const [id, item] of Object.entries(items)) {
 const { initial } = JSON.parse(legacyJson);
 if (!Array.isArray(initial) || initial.join(',') !== 'C01,I01' || initial.some((id) => !items[id])) fail('初始品项应为小麦与面粉');
 const research = {};
-for (const [id, name, requirements, materials] of readRows(researchTable, '研发表', '| ID | 名称 | 前置研发或初始品项 | 耗材 ID |')) {
+for (const [id, name, requirements] of readRows(researchTable, '研发表', '| ID | 名称 | 前置研发或初始品项 |')) {
   if (!items[id] || items[id].name !== name || Object.hasOwn(research, id) || initial.includes(id)) fail(`研发品项无效：${id}`);
   const requires = ids(requirements, `${id}研发前置`);
-  const costs = Object.fromEntries(ids(materials, `${id}研发耗材`).map((key) => [key, true]));
   if (requires.some((key) => key === id || !items[key])) fail(`${id}的研发前置无效`);
-  for (const key of [...Object.keys(costs), ...Object.keys(items[id].inputs)]) {
-    if (!requires.includes(key)) fail(`${id}的材料 ${key} 缺少研发前置`);
+  for (const key of Object.keys(items[id].inputs)) {
+    if (!requires.includes(key)) fail(`${id}的配方投入 ${key} 缺少研发前置`);
   }
-  research[id] = { costs, requires };
+  research[id] = { requires };
 }
 if (Object.keys(research).length + initial.length !== Object.keys(items).length) fail('部分物品缺少研发条件');
 

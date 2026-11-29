@@ -7,6 +7,7 @@ import {
 } from '../src/game/world.js';
 import { techDefinitions, upgradeTech } from '../src/game/advancement.js';
 import { qualityDrawOffer } from '../src/game/quality.js';
+import { objectives } from '../src/game/objectives.js';
 import { hoursLabel, renderFarmSale, renderTasks, renderWarehouse } from '../src/view/management-pages.js';
 import { renderProduction, renderWorkshop } from '../src/view/production-pages.js';
 import { renderResearch, researchReadyTabs } from '../src/view/research-page.js';
@@ -99,6 +100,7 @@ test('warehouse keeps sold-out items until the next run starts', () => {
   assert.ok(soldOut.find('row', (label, value) => label === '库存' && value === 0n));
   assert.ok(soldOut.find('buttons', (items) => items.some((item) => item.label === '出售' && item.disabled)));
 
+  world.legacyGuideCompleted = true;
   assert.ok(sellFarm(world, farmSaleOffer(world)));
   assert.ok(world.stats.produced.C01 > 0n);
   const nextRun = pageFixture(world);
@@ -155,8 +157,11 @@ test('farm batch upgrades quote all chosen plots and only submit after confirmat
   const expected = batchUpgradeOffer(world, 'C', [0, 1], 5n);
   assert.ok(dialog.find('materialTable', (rows) => rows[0].needed === expected.cost));
   dialog.ui.action = (...args) => { dialog.calls.push(['action', args]); return true; };
+  dialog.ui.isActive = () => true;
+  dialog.ui.currentWorld = () => world;
   await dialog.click('确认升级');
-  assert.deepEqual(dialog.find('action', () => true), ['upgradeProductionBatch', 'C', [0, 1], 5n, expected.cost]);
+  // The last argument is the even-split switch, off by default.
+  assert.deepEqual(dialog.find('action', () => true), ['upgradeProductionBatch', 'C', [0, 1], 5n, expected.cost, false]);
 });
 
 test('warehouse hourly chart truncates all rates and abbreviates from a thousand', () => {
@@ -209,7 +214,7 @@ test('workshop shows usable stock and reserve controls without listing deducted 
 
 test('linked sources in the workshop identify the item and open its research conditions', () => {
   const world = newWorld(0);
-  for (const [tab, id, station] of [['加工', 'I03', '加工位'], ['精制', 'P01', '精制位']]) {
+  for (const [tab, id, station] of [['料坊', 'I03', '料坊位'], ['工房', 'P01', '工房位']]) {
     const view = pageFixture(world, { tab, id });
     renderWorkshop(view.ui);
     assert.deepEqual(view.find('item', (key) => key === id), [id, catalog.items[id].name, '在' + station + '中选择对应配方']);
@@ -217,12 +222,12 @@ test('linked sources in the workshop identify the item and open its research con
     assert.deepEqual(view.find('go', () => true), ['研究', { tab: '品种配方', id }]);
   }
   for (const id of ['I999', 'C01', 'P01']) {
-    const view = pageFixture(world, { tab: '加工', id });
+    const view = pageFixture(world, { tab: '料坊', id });
     renderWorkshop(view.ui);
     assert.equal(view.find('item', () => true), undefined);
     assert.equal(view.find('button', (label) => label === '查看研发条件'), undefined);
   }
-  const unlocked = pageFixture(world, { tab: '加工', id: 'I01' });
+  const unlocked = pageFixture(world, { tab: '料坊', id: 'I01' });
   renderWorkshop(unlocked.ui);
   assert.ok(unlocked.find('item', (id) => id === 'I01'));
   assert.equal(unlocked.find('button', (label) => label === '查看研发条件'), undefined);
@@ -238,11 +243,9 @@ test('workshop replacement explains immediate changes and shows the new recipe w
   renderWorkshop(active.ui);
   active.click('更换配方');
   const chooser = active.dialog('选择配方');
-  assert.ok(chooser.find('text', (label) => label.includes('已扣材料退回仓库')));
-  assert.ok(chooser.find('text', (label) => label.includes('改用其他配方会中止本批')));
   assert.deepEqual(chooser.find('choiceGrid', () => true)[0], [
-    { id: 'I01', icon: 'I01', label: '面粉', duration: '14 秒', selected: false, assignmentSummary: '已安排 0 条' },
-    { id: 'I03', icon: 'I03', label: '草莓果酱', duration: '39 秒', selected: true, assignmentSummary: '已安排 1 条' },
+    { id: 'I01', icon: 'I01', label: '面粉', duration: '14 秒', orderTags: [], selected: false, assignmentSummary: '已安排 0 条' },
+    { id: 'I03', icon: 'I03', label: '草莓果酱', duration: '39 秒', orderTags: [], selected: true, assignmentSummary: '已安排 1 条' },
   ]);
 
   assert.ok(arrangeStation(world, 'I', 0, 'I01'));
@@ -293,6 +296,7 @@ test('a claimed full-technology card shows completion and receipt without a revi
   world.stats.produced = { C01: 1n, I01: 1n, P01: 1n };
   world.stats.sold = 1n;
   world.stats.plots = 1n;
+  world.stats.ordersCompleted = 1n;
   world.facilities.C[0].recipe = 'C02';
   world.facilities.C[0].level = '10';
   world.reserves.C01 = 1n;
@@ -301,14 +305,21 @@ test('a claimed full-technology card shows completion and receipt without a revi
   world.stations.P.push({ level: '1' });
   world.taskRewards = ['techLevel1200', 'qualityCollection'];
 
-  const view = pageFixture(world);
+  // Claimed tasks are listed under 「已完成」 (docs/ui/pages/tasks.md).
+  const view = pageFixture(world, { tab: '已完成' });
   renderTasks(view.ui);
   const start = view.calls.findIndex(([kind, args]) => kind === 'heading' && args[0] === '科技全满');
   assert.ok(start >= 0);
-  const end = view.calls.findIndex(([kind], index) => kind === 'card' && index > start);
-  assert.deepEqual(view.calls.slice(start + 1, end), [['row', ['完成', '已到账']]]);
-  assert.ok(view.find('text', (value) => value.startsWith('奖励 ') && value.includes('已到账')));
-  assert.ok(view.find('titleBar', (_, label) => label === '已完成'));
+  const next = view.calls.findIndex(([kind], index) => kind === 'heading' && index > start);
+  const card = view.calls.slice(start + 1, next < 0 ? undefined : next);
+  // The claimed card keeps its completion condition and 「已完成」 but shows no reward row.
+  assert.ok(card.some(([kind, [text]]) => kind === 'text' && text.includes(compact(1_762n))));
+  assert.equal(card.some(([kind]) => kind === 'rewards'), false);
+  assert.ok(card.some(([kind, [, label]]) => kind === 'titleBar' && label === '已完成'));
+  // Another claimed task still lists its reward.
+  const quality = view.calls.findIndex(([kind, args]) => kind === 'heading' && args[0] === objectives(world).long
+    .find(({ id }) => id === 'qualityCollection').name);
+  assert.ok(quality >= 0);
 });
 
 test('each crop, livestock and fish facility requests its own art', () => {
@@ -371,9 +382,8 @@ test('livestock choices identify the animal while details and upgrades show thei
   assert.ok(details.find('feature', (art) => art === 'scene-L01'));
   assert.ok(details.find('row', (label, value) => label === '产出品项' && value === catalog.items.L01.name));
 
-  view.click('更换');
+  view.click('更换品种');
   const choices = view.dialog('选择牲畜');
-  assert.ok(choices.find('text', (label) => label.includes('立即开始新一批')));
   assert.deepEqual(choices.find('choiceGrid', () => true)[0].map(({ icon, label }) => [icon, label]), [
     ['livestock-L01', catalog.items.L01.subject], ['livestock-L10', catalog.items.L10.subject],
   ]);
@@ -392,7 +402,7 @@ test('all livestock choices use separate animal icons while warehouse art keeps 
   world.facilities.L = [{ level: '1', recipe: 'L01', batch: null }];
   const farm = pageFixture(world, { tab: '畜牧' });
   renderProduction(farm.ui);
-  farm.click('更换');
+  farm.click('更换品种');
   const choices = farm.dialog('选择牲畜').find('choiceGrid', () => true)[0];
   assert.deepEqual(choices.map(({ id, icon, label }) => [id, icon, label]),
     ids.map((id) => [id, 'livestock-' + id, catalog.items[id].subject]));
@@ -421,7 +431,6 @@ test('research keeps the recipe and tech camera state and separates both point b
   world.coins = 100_000n * coinScale;
   world.researchPoints = 10n ** 120n + 9n;
   world.basicResearchPoints = 101n;
-  for (const [id, amount] of Object.entries(catalog.research.C02.costs)) world.inventory[id] = BigInt(amount);
   const local = { scroll: 0 };
   const view = pageFixture(world, local);
   const redraw = (tab) => {
@@ -440,7 +449,6 @@ test('research keeps the recipe and tech camera state and separates both point b
   assert.equal(points(), undefined);
   recipes.view.zoom = 0.72;
   assert.equal(redraw('品质'), undefined);
-  assert.ok(view.find('researchProgress', () => true));
   assert.deepEqual(view.find('indexRows', () => true)[0].map(({ icon }) => icon).sort(), [...world.unlocked].sort());
   assert.deepEqual(view.find('balance', (label) => label === '普通研发点'),
     ['普通研发点', 101n, { variant: 'efficiency', icon: 'research-point-basic' }]);
@@ -513,7 +521,7 @@ test('technology details use dedicated art, short effects and only unmet require
     ['premiumSales', 'tech-premium-sales', '新行情最高售价倍率', '1.90 倍', '2.01 倍'],
     ['merchantRestock', 'tech-merchant-restock', '行脚商每日手动换货次数', '0 次', '1 次'],
     ['merchantBargaining', 'tech-merchant-bargaining', '行脚商售价相对仓库价', '2.00 倍', '1.95 倍'],
-    ['basicResearchRate', 'tech-basic-research-rate', '每小时普通研发点', '100 点', '104 点'],
+    ['basicResearchRate', 'tech-basic-research-rate', '交付订单获得普通研发点的倍率', '100%', '104%'],
   ]) {
     const details = open(id);
     assert.equal(tree.nodes.find((node) => node.id === id).icon, icon);
@@ -536,7 +544,7 @@ test('technology details use dedicated art, short effects and only unmet require
     { label: '地块升级费用降幅', value: { from: '0%', to: '1%' } },
   ]);
   assert.deepEqual(open('workshopSpeed').find('detailRows', () => true)[0], [
-    { label: '工坊加工与精制速度加成', value: { from: '0%', to: '2%' } },
+    { label: '料坊加工与工房制作速度加成', value: { from: '0%', to: '2%' } },
   ]);
   view.ui.w.tech.cropUpgrade = 50;
   assert.deepEqual(open('cropUpgrade').find('detailRows', () => true)[0], [
@@ -600,7 +608,7 @@ test('market entry, pricing and item marks follow the run gate and all three sel
   farm.click('播种');
   const fields = farm.dialog('选择作物');
   assert.ok(fields.find('choiceGrid', (items) => items.some(({ id, marketRate }) => id === 'C01' && marketRate === 200)));
-  const workshop = pageFixture(world, { tab: '加工' });
+  const workshop = pageFixture(world, { tab: '料坊' });
   renderWorkshop(workshop.ui);
   workshop.click('选择配方');
   const recipes = workshop.dialog('选择配方');
@@ -630,13 +638,13 @@ test('production details show facility yield technology and station upgrades sta
   const workshop = pageFixture(world);
   renderWorkshop(workshop.ui);
   workshop.find('feature', (_, __, options) => options.workshopAnimation?.id === 'I01')[2].onClick();
-  const mill = workshop.dialog('加工位详情');
+  const mill = workshop.dialog('料坊位详情');
   assert.ok(mill.find('row', (label, value) => label === '本批产出' && value === '12 件'));
   assert.ok(mill.find('row', (label, value) => label === '下批产出' && value === '24 件'));
   assert.ok(mill.find('materialTable', (rows) => rows.some(({ id, needed }) => id === 'C01' && needed === 4n)));
 });
 
-test('research finder locates the new brewing gift box without opening its details', () => {
+test('research finder opens the new brewing gift box details without panning the tree', () => {
   const view = pageFixture(newWorld(0), { tab: '品种配方' });
   renderResearch(view.ui);
   const [tree] = view.find('tree', () => true);
@@ -654,9 +662,16 @@ test('research finder locates the new brewing gift box without opening its detai
   const [nodes, select] = finder.find('indexRows', () => true);
   assert.equal(nodes.length, 10);
   select(nodes.find(({ id }) => id === 'P180'));
-  assert.equal(tree.view.focus, 'P180');
   assert.ok(finder.find('close', () => true));
   assert.equal(finder.find('dialog', () => true), undefined);
+  // Back on the page, the recipe's detail opens once and the tree keeps its viewport.
+  view.calls.length = 0;
+  renderResearch(view.ui);
+  assert.equal(tree.view.focus, undefined);
+  assert.ok(view.find('dialog', (title) => title === catalog.items.P180.name));
+  view.calls.length = 0;
+  renderResearch(view.ui);
+  assert.equal(view.find('dialog', (title) => title === catalog.items.P180.name), undefined);
 });
 
 test('durations of an hour or more read as hours and whole minutes rounded up', () => {

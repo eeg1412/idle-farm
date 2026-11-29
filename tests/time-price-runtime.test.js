@@ -239,11 +239,15 @@ test('6, 12, 24, 48 and 72-hour offline caps match repeated live ticks with whea
     online.tech.delegation = offline.tech.delegation = level;
     const limit = hours * 3_600_000;
     const late = limit * 2;
+    // Offline effective time runs on the wall clock from the anchor; the capped excess
+    // produces nothing and the calendar catches up on return.
     for (let hour = 1; hour <= hours; hour += 1) {
       advanceWorld(online, online.clockMs + 3_600_000);
-      online.wallAnchorMs = hour * 2 * 3_600_000;
+      online.wallAnchorMs = hour * 3_600_000;
       synchronizeWorldCalendar(online, online.wallAnchorMs);
     }
+    online.wallAnchorMs = late;
+    synchronizeWorldCalendar(online, late);
     assert.equal(updateWorldWallTime(offline, late), limit);
     assert.equal(offline.wallAnchorMs, late);
     assert.equal(updateWorldWallTime(offline, late), 0);
@@ -256,14 +260,16 @@ test('6, 12, 24, 48 and 72-hour offline caps match repeated live ticks with whea
     const flourBatches = BigInt(Math.floor((offline.clockMs - 12_000) / 14_000));
     const bread = BigInt(Math.floor((offline.clockMs - 26_000) / 31_000));
     assert.deepEqual(produced, { C01: wheat, I01: 12n * flourBatches, P01: bread });
-    assert.equal(offline.inventory.C01, wheat - 3n - 2n * (flourBatches + 1n));
-    assert.equal(offline.inventory.I01, 12n * flourBatches - 8n - 2n * (bread + 1n));
+    // Researching P01 spends coins only, so the stock is the production balance alone.
+    assert.equal(offline.inventory.C01, wheat - 2n * (flourBatches + 1n));
+    assert.equal(offline.inventory.I01, 12n * flourBatches - 2n * (bread + 1n));
     assert.equal(offline.inventory.P01, bread);
   }
 });
 
 test('activity credits settle once at farm sale, keep their remainder and carry quality across runs', () => {
   const world = beginWheat();
+  world.legacyGuideCompleted = true;
   advanceWorld(world, 7_200_000);
   const productionValue = 2_400n * wheatPrice;
   const credit = activityRoot(productionValue) * 10_000n;
@@ -324,28 +330,25 @@ test('later completions use the current price and appraisal without revaluing ea
   assert.equal(farmSaleOffer(world).reward, 1n);
 });
 
-test('research discounts only the generated physical costs and a declined quote has no side effects', () => {
+test('the research handbook discounts only the coin price and a declined quote has no side effects', () => {
   const world = newWorld(0);
   const full = researchOffer(world, 'P01');
   const coins = BigInt(catalog.research.P01.coins);
-  assert.deepEqual([full.coins, full.costs], [coins, [['C01', 3n], ['I01', 8n]]]);
+  assert.deepEqual([full.coins, full.costs], [coins, []]);
   world.tech.recipeDiscount = 50;
-  world.coins = coins - 1n;
+  // The full recipe notes take 50% off the coins, rounded up.
+  const price = (coins + 1n) / 2n;
+  world.coins = price - 1n;
   world.inventory = { C01: 2n, I01: 4n };
   const discounted = researchOffer(world, 'P01');
-  assert.deepEqual([discounted.coins, discounted.costs], [coins, [['C01', 2n], ['I01', 4n]]]);
+  assert.deepEqual([discounted.coins, discounted.costs, discounted.affordable], [price, [], false]);
   const before = structuredClone(world);
   assert.equal(research(world, 'constructor'), false);
   assert.equal(research(world, 'P01'), false);
   assert.deepEqual(world, before);
-  world.coins = coins;
-  world.inventory.I01 = 3n;
-  const shortMaterials = structuredClone(world);
-  assert.equal(research(world, 'P01'), false);
-  assert.deepEqual(world, shortMaterials);
-  world.inventory.I01 = 4n;
+  world.coins = price;
   assert.ok(research(world, 'P01'));
-  assert.deepEqual(world.inventory, { C01: 0n, I01: 0n });
+  assert.deepEqual(world.inventory, { C01: 2n, I01: 4n });
   assert.equal(world.coins, 0n);
   assert.equal(world.researchPoints, 0n);
 });

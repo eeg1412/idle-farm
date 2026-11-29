@@ -185,9 +185,8 @@ export function productionHelpCopy(speaker, type, details) {
 }
 
 // Research guidance pieces. d.name: the item to research now; d.goal: the item it leads to ('' when the same);
-// d.cost: optional { name, items: [{ name, amount }], coins } research cost to list; d.short: names of missing
-// materials, the first described by d.locked (not unlocked), d.eaten (a station using it) and d.from (its producer);
-// d.coins: coins are short. mode 'here' (research page), 'go' (after a destination prefix) or 'away' (other pages).
+// d.cost: optional { name, coins } research cost to list; d.coins: coins are short.
+// mode 'here' (research page), 'go' (after a destination prefix) or 'away' (other pages).
 const researchNeed = (d, male) => !d.goal ? ''
   : male ? quote(d.goal) + '要先有' + quote(d.name) + '。' : '想做' + quote(d.goal) + '，先得有' + quote(d.name) + '。';
 const researchAct = (d, male, mode) => ({
@@ -197,24 +196,11 @@ const researchAct = (d, male, mode) => ({
 })[mode];
 function researchCost(d, male) {
   if (!d.cost) return '';
-  const items = d.cost.items.map((item) => item.amount + '份' + quote(item.name)).join('、');
-  const list = (items ? items + '和' : '') + d.cost.coins + '金币';
-  return (male ? quote(d.cost.name) + '的研发要' : '研发' + quote(d.cost.name) + '要') + list + '。';
+  return (male ? quote(d.cost.name) + '的研发要' : '研发' + quote(d.cost.name) + '要') + d.cost.coins + '金币。';
 }
 function researchLack(d, male) {
-  let text = '';
-  if (d.short?.length) {
-    const it = d.short.length === 1 ? '它' : quote(d.short[0]);
-    text += (male ? '缺' : '还差') + d.short.map(quote).join('、');
-    if (d.locked) text += male ? '，' + it + '得先研发' : '，' + it + '要先研发';
-    else {
-      if (d.eaten) text += male ? '，' + d.eaten + '在消耗' + it : '，' + d.eaten + '正在用' + it;
-      if (d.from) text += male ? '，等' + d.from + '产出' : '，等' + d.from + '再产些';
-    }
-    text += '。';
-  }
-  if (d.coins) text += male ? '金币不足，去仓库「出售」些货。' : (d.short?.length ? '金币也不够，' : '金币还不够，') + '先去仓库「出售」些货。';
-  return text;
+  if (!d.coins) return '';
+  return male ? '金币不足，去仓库「出售」些货。' : '金币还不够，先去仓库「出售」些货。';
 }
 const researchGuide = (d, male, mode) => researchNeed(d, male) + researchAct(d, male, mode) + researchCost(d, male) + researchLack(d, male);
 // Order waiting: d.minutes until the next order; d.next is the next main task's guidance, d.page its page ('' when
@@ -222,7 +208,7 @@ const researchGuide = (d, male, mode) => researchNeed(d, male) + researchAct(d, 
 const nextStep = (d, go) => (d.page ? go + quote(d.page) + '。' : '') + d.next;
 
 const taskCopy = say({
-  breadRecipe: '这步只学配方，面包下一步再做。「品种配方」里点「乡村面包」，金币和材料够了点「研发」。',
+  breadRecipe: '这步只学配方，面包下一步再做。「品种配方」里点「乡村面包」，金币够了点「研发」。',
   firstOrder: '挑一单点「接受」，仓库备齐了再「交付」。',
   orderProduction: '先排商品生产，等成品入库了再来看单。',
   orderWaiting: (d) => '下一单' + d.minutes + '分钟后到。' + (d.next ? nextStep(d, '这会儿先去') : '先忙别的吧。'),
@@ -230,10 +216,10 @@ const taskCopy = say({
   orderStock: (d) => '单接好了，还差' + d.left + '件' + d.item + '，齐了再来「交付」。',
   breadLack: (d) => quote(d.name) + '还差一点才能研发。' + researchLack(d, false),
   firstSale: '仓库点「出售」再「确认出售」就行，或者把接下的订单备齐交付。',
-  firstSeed: '先解锁甘蔗。「品种配方」里点「甘蔗」，金币和材料够了点「研发」。',
+  firstSeed: '先解锁甘蔗。「品种配方」里点「甘蔗」，金币够了点「研发」。',
   firstSwitch: '现在只有小麦能种。先去研究的「品种配方」研发「甘蔗」，再回田地点「换种」选甘蔗。',
   reserveStock: '给后面的加工留点料。打开任一物品详情，点「加工保留量」，填个大于0的数，再「保存」。',
-  recipeTrio: '这回要累计解锁3种商品配方。「品种配方」里挑没研发的，材料齐了点「研发」，一样一样来。',
+  recipeTrio: '这回要累计解锁3种商品配方。「品种配方」里挑没研发的，金币够了点「研发」，一样一样来。',
   recipeNext: (d) => '再解锁一种商品配方。' + researchGuide(d, false, 'go'),
   codex20: '图鉴要补到20种，按累计解锁的种类算。点没收录的，「查看研发」看条件，齐了点「研发」。',
   collectLocked: (d) => d.branch + '还没有品种。' + researchGuide(d, false, 'go'),
@@ -247,7 +233,7 @@ const taskCopy = say({
   firstTechPoints: '高级研发点要「出售庄园」才拿得到。有了点数，再到「经营改良」挑一项点「确认升级」。',
   delegationTechPoints: '高级研发点要「出售庄园」才拿得到。有了点数，在「经营改良」点「代管时长」，再「确认升级」。',
 }, {
-  breadRecipe: '只解锁「乡村面包」的配方，生产是下一步。在「品种配方」点开它，金币和材料齐了点「研发」。',
+  breadRecipe: '只解锁「乡村面包」的配方，生产是下一步。在「品种配方」点开它，金币够了点「研发」。',
   firstOrder: '点「接受」接下一单，记好件数，库存够了点「交付」。',
   orderProduction: '先让一批商品完工入库，再来看单。',
   orderWaiting: (d) => '下一单还要' + d.minutes + '分钟。' + (d.next ? nextStep(d, '先去') : '下一张来了再接。'),
@@ -255,10 +241,10 @@ const taskCopy = say({
   orderStock: (d) => '接下的单还差' + d.left + '件' + d.item + '，备齐了点「交付」。',
   breadLack: (d) => quote(d.name) + '的研发条件还不够。' + researchLack(d, true),
   firstSale: '仓库里「确认出售」，或订单中心「交付」，卖出一件就行。',
-  firstSeed: '要解锁的是「甘蔗」。在「品种配方」打开它，金币和材料齐了点「研发」。',
+  firstSeed: '要解锁的是「甘蔗」。在「品种配方」打开它，金币够了点「研发」。',
   firstSwitch: '除了小麦还没别的作物。先在研究的「品种配方」研发「甘蔗」，再回田地点「换种」选它。两步。',
   reserveStock: '看的是保存后的保留量，要大于0。打开任一物品详情，点「加工保留量」，填数，点「保存」。',
-  recipeTrio: '目标是累计解锁3种商品配方，光生产不算。在「品种配方」打开没研发的商品，材料齐了点「研发」。',
+  recipeTrio: '目标是累计解锁3种商品配方，光生产不算。在「品种配方」打开没研发的商品，金币够了点「研发」。',
   recipeNext: (d) => '商品配方还要往下解锁。' + researchGuide(d, true, 'go'),
   codex20: '图鉴按已解锁物品收录，要20种。点未收录项，「查看研发」看条件，齐了点「研发」。',
   collectLocked: (d) => d.branch + '没有已解锁的品种。' + researchGuide(d, true, 'go'),
@@ -274,9 +260,9 @@ const taskCopy = say({
 });
 
 const researchCopy = say({
-  breadRecipe: '面包配方要什么，你不好奇吗？「品种配方」里点「乡村面包」，金币和材料凑齐就点「研发」！',
-  firstSeed: '下一个研究甘蔗吧！「品种配方」点「甘蔗」，金币和材料齐了点「研发」。',
-  recipeTrio: '再解锁几种商品配方，能做的就多了！「品种配方」里点开没研发的，材料齐了点「研发」，累计3种。',
+  breadRecipe: '面包配方要什么，你不好奇吗？「品种配方」里点「乡村面包」，金币够了就点「研发」！',
+  firstSeed: '下一个研究甘蔗吧！「品种配方」点「甘蔗」，金币够了点「研发」。',
+  recipeTrio: '再解锁几种商品配方，能做的就多了！「品种配方」里点开没研发的，金币够了点「研发」，累计3种。',
   firstTech: '改良一下会变成什么样呢？「经营改良」挑没满级的，高级研发点够了点「确认升级」！',
   delegationTech: '代管能不能再久一点？试试！「经营改良」点「代管时长」，高级研发点够了就「确认升级」。',
   breadLack: (d) => quote(d.name) + '还研发不了，差在哪儿呢？' + researchLack(d, false),
@@ -288,9 +274,9 @@ const researchCopy = say({
   delegationTechPoints: '代管想更久？高级研发点要靠「出售庄园」！有了再点「代管时长」，「确认升级」。',
   researchDone: (d) => '这项已经研发好了！回' + quote(d.page) + '排上生产，看看会怎样！',
 }, {
-  breadRecipe: '这步只看配方解锁，面包还不用做。「品种配方」点「乡村面包」，金币材料齐了点「研发」。',
-  firstSeed: '对象是「甘蔗」。在「品种配方」打开它，条件一项项看，金币和材料齐了点「研发」。',
-  recipeTrio: '计数的是解锁过的商品配方，到3种为止。「品种配方」里找没研发的，材料齐了点「研发」。',
+  breadRecipe: '这步只看配方解锁，面包还不用做。「品种配方」点「乡村面包」，金币够了点「研发」。',
+  firstSeed: '对象是「甘蔗」。在「品种配方」打开它，条件一项项看，金币够了点「研发」。',
+  recipeTrio: '计数的是解锁过的商品配方，到3种为止。「品种配方」里找没研发的，金币够了点「研发」。',
   firstTech: '用的是高级研发点，普通的不行。「经营改良」挑没满级的，够了点「确认升级」。',
   delegationTech: '延长代管，就是「经营改良」里的「代管时长」。……嗯，高级研发点够了，点「确认升级」。',
   breadLack: (d) => quote(d.name) + '的研发条件还不够。' + researchLack(d, true),
@@ -379,7 +365,7 @@ export function researchHelpCopy(speaker, type, details = {}) {
   const male = helpVoice(speaker, 'research').gender === 'male';
   if (type === 'quality') return male
     ? '普通研发点够抽一次品质了。点「抽取一次」。' + (details.all ? '点数都用上就「全部抽取」。' : '')
-    : '研发点够抽品质了，这次会抽到什么呢？点「抽取一次」！' + (details.all ? '等不及就「全部抽取」。' : '');
+    : '普通研发点够抽品质了，这次会抽到什么呢？点「抽取一次」！' + (details.all ? '等不及就「全部抽取」。' : '');
   return male
     ? '「经营改良」里' + quote(details.name) + '条件满足了。效果和报价先看过，再点「确认升级」。'
     : '「经营改良」的' + quote(details.name) + '能再升一级了！点开看看效果，想好就「确认升级」！';
@@ -422,7 +408,7 @@ export const characterHelpCopy = {
   processing: say((name) => name ? '缺「' + name + '」。点「查看来源」补上，料齐就开工。' : '工位闲着。点「选择配方」，挑一样做。', (name) => name ? '这批还差「' + name + '」。点「查看来源」看它从哪儿来，料齐了自己开工。' : '先挑一份配方吧。点「选择配方」，定好了再照着做。'),
   refining: say((name) => name ? '少了「' + name + '」。点「查看来源」补上，料齐就开工。' : '工房位空着。点「选择配方」定下商品，再备料。', (name) => name ? '配方里还缺「' + name + '」。点「查看来源」找齐，料一齐就开工。' : '想学做什么？点「选择配方」，从这份配方教起。'),
   warehouse: say((name, rate) => rate < 0 ? '「' + name + '」今天跌了。要卖就点「出售」，数量和金额你自己看。' : '「' + name + '」今天涨了。要出货就点「出售」，卖多少你定。', (name, rate) => rate < 0 ? '那个……「' + name + '」今天价低了些。要卖的话，点「出售」看看数量和金额。' : '「' + name + '」今天涨价了……我刚对过。想卖就点「出售」。'),
-  research: say(() => '有项目能研发了！去「品种配方」看看是哪个，条件齐了点「研发」！', () => '有项目满足研发条件了。到「品种配方」看清前置、材料和金币，再点「研发」。'),
+  research: say(() => '有项目能研发了！去「品种配方」看看是哪个，条件齐了点「研发」！', () => '有项目满足研发条件了。到「品种配方」看清前置和金币，再点「研发」。'),
   merchant: say(() => '还没开摊呢。看下面「开摊条件」差哪项，补齐了再来，痛快做买卖！', () => '摊子还没支起来，货先别急着挑。往下看「开摊条件」，补够了再来。'),
   orders: say((kind) => ({
     ready: '你那单我数过了，一件不差。还愣着？点「交付」呀。',

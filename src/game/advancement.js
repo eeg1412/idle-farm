@@ -97,13 +97,13 @@ export const purchasedTechLevels = (world) => techDefinitions.reduce((sum, { key
 const yieldKeys = { C: 'cropYield', L: 'livestockYield', F: 'fishYield', M: 'miningYield' };
 const researchKeys = { C: 'cropResearch', I: 'cropResearch', L: 'livestockResearch', IL: 'livestockResearch', F: 'fishResearch', IF: 'fishResearch',
   M: 'miningResearch', IM: 'miningResearch' };
-const researchMaterialDiscount = ['研发材料费用降低', 0, discountPerLevel, '%', 100];
+const researchCoinDiscount = ['研发金币降低', 0, discountPerLevel, '%', 100];
 const effectDefinitions = {
-  recipeDiscount: researchMaterialDiscount,
-  cropResearch: researchMaterialDiscount,
-  livestockResearch: researchMaterialDiscount,
-  fishResearch: researchMaterialDiscount,
-  miningResearch: researchMaterialDiscount,
+  recipeDiscount: researchCoinDiscount,
+  cropResearch: researchCoinDiscount,
+  livestockResearch: researchCoinDiscount,
+  fishResearch: researchCoinDiscount,
+  miningResearch: researchCoinDiscount,
   cropYield: ['增产', 0, yieldPerLevel, '%', 100],
   livestockYield: ['增产', 0, yieldPerLevel, '%', 100],
   fishYield: ['增产', 0, yieldPerLevel, '%', 100],
@@ -135,8 +135,6 @@ const effectDefinitions = {
 };
 
 const techLevel = (world, key) => world.tech[key] ?? 0;
-const held = (world, id) => world.inventory[id] ?? 0n;
-const canPay = (world, coins, costs) => world.coins >= coins && costs.every(([id, amount]) => held(world, id) >= amount);
 
 export const discount = (world, key) => discountPerLevel * techLevel(world, key);
 export const merchantRestockLimit = (world) => techLevel(world, 'merchantRestock');
@@ -188,7 +186,6 @@ function discounted(amount, reduction) {
 
 function pay(world, offer) {
   world.coins -= offer.coins;
-  for (const [id, amount] of offer.costs) world.inventory[id] = held(world, id) - amount;
 }
 
 // `unlocked` is an optional Set built once from world.unlocked by callers that make many offers.
@@ -200,9 +197,9 @@ export function researchOffer(world, id, unlocked = null) {
   const requires = node.requires.filter((required) => !isUnlocked(required));
   const eligible = requires.length === 0;
   const reduction = discount(world, researchKeys[catalog.items[id].kind] ?? 'recipeDiscount');
-  const coins = BigInt(node.coins);
-  const costs = Object.entries(node.costs).map(([material, count]) => [material, discounted(BigInt(count), reduction)]);
-  return { eligible, affordable: canPay(world, coins, costs), coins, costs, requires };
+  const coins = discounted(BigInt(node.coins), reduction);
+  // Research spends coins only; `costs` stays an empty list until view callers stop iterating it.
+  return { eligible, affordable: world.coins >= coins, coins, costs: [], requires };
 }
 
 export function research(world, id) {

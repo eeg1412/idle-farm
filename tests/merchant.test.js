@@ -364,6 +364,7 @@ test('manual limits, local days, reruns, export, and import preserve stored stat
   assert.equal(merchantStatus(saved).restocksRemaining, 1n);
   assert.deepEqual(saved.merchant, world.merchant);
   assert.equal(saved.merchantHold, undefined);
+  saved.legacyGuideCompleted = true;
   assert.ok(sellFarm(saved, farmSaleOffer(saved)));
   assert.deepEqual(saved.merchant.produced, {});
   assert.deepEqual(saved.merchant.sales, { 1: 0n, 2: 0n, 3: 0n });
@@ -375,10 +376,12 @@ test('manual limits, local days, reruns, export, and import preserve stored stat
   saved.productionValue = 1_000_000n;
   saved.inventory = { C01: 10n ** 35n, I01: 3n, P01: 1n };
   assert.ok(sellBatch(saved, ['C01', 'I01', 'P01'].map((itemId) => ({ id: itemId, percent: 100 }))));
-  assert.equal(merchantStatus(saved).lockedReason, 'free-used');
+  // Reopening after the sale rebuilds the stock even though today's free restock is used.
+  assert.equal(merchantStatus(saved).lockedReason, undefined);
+  assert.equal(merchantStatus(saved).batch.id, old.batch.id + 2n);
   assert.ok(restockMerchant(saved, merchantStatus(saved)));
   assert.equal(merchantStatus(saved).restocksRemaining, 0n);
-  assert.equal(merchantStatus(saved).batch.id, old.batch.id + 2n);
+  assert.equal(merchantStatus(saved).batch.id, old.batch.id + 3n);
   assert.notEqual(saved.merchant.sales[2], 0n);
   assert.notEqual(saved.merchant.sales[3], 0n);
   const transfer = createSaveTransfer({ browser: {} });

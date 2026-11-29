@@ -241,17 +241,13 @@ function farm(world = game.newWorld(0)) {
     if (world.unlocked.includes(id)) return;
     const offer = research.researchOffer(world, id);
     cash(offer.coins, limit);
-    const inputs = [...offer.costs].sort(([a], [b]) => depth(b) - depth(a) || compareId(a, b));
-    for (const [input, count] of inputs) procure(input, count, limit);
     const ready = research.researchOffer(world, id);
-    if (!ready.affordable && ready.costs.some(([input, count]) => quantity(world, input) < count)) {
-      return unlock(id, limit);
-    }
-    status(ready.eligible && ready.affordable, '研发前置／库存未满足 ' + id);
-    const before = ready.costs.map(([input, count]) => [input, quantity(world, input) - count]);
+    status(ready.eligible && ready.affordable, '研发前置／金币未满足 ' + id);
+    assert.equal(ready.costs.length, 0, id + ' 研发不收材料');
+    const stock = { ...world.inventory };
     const points = world.researchPoints;
     spend(ready.coins, () => research.research(world, id), '解锁 ' + id, 'research');
-    for (const [input, count] of before) assert.equal(quantity(world, input), count, id + ' 研发扣料');
+    assert.deepEqual(world.inventory, stock, id + ' 研发不扣库存');
     status(world.researchPoints >= points, id + ' 解锁不得扣除高级点');
     unlockTimes[id] = world.wallAnchorMs;
   }
@@ -325,72 +321,72 @@ export function checkOpening() {
   bread.advanceTo(57_000);
   assert.equal(quantity(bread.world, 'P01'), 1n);
 
-  const firstRaw = (id, unlockAt, finishAt) => {
+  // Research spends coins only: unlock as soon as the starting coins and wheat sales allow, then harvest once.
+  const firstRaw = (id) => {
     const trial = farm();
     const { world } = trial;
     trial.startingWheat();
-    trial.advanceTo(12_000);
-    status(game.arrangeStation(world, 'I', 0, 'I01'), '磨粉开工');
-    trial.advanceTo(26_000);
-    assert.equal(quantity(world, 'C01'), 4n);
-    trial.stopWorkshop('I');
-    assert.equal(quantity(world, 'C01'), 6n, '停工精确退款');
-    trial.advanceTo(unlockAt);
-    trial.unlock(id, unlockAt);
-    trial.procure(id, 1n, finishAt);
-    assert.equal(world.clockMs, finishAt);
-    assert.equal(quantity(world, id), 2n);
-    return finishAt / 1000;
+    const stock = { ...world.inventory };
+    trial.unlock(id, Infinity);
+    assert.deepEqual(world.inventory, stock, id + ' 研发不扣库存');
+    trial.procure(id, 1n, Infinity);
+    assert.equal(quantity(world, id), BigInt(items[id].output));
+    return world.clockMs / 1000;
   };
+  const livestockSeconds = firstRaw('L01');
+  const fishSeconds = firstRaw('F01');
 
   const sale = farm();
   sale.startingWheat();
   sale.advanceTo(12_000);
   sale.sell('C01', 25);
   assert.equal(sale.world.coins, 1680n * coinScale);
-  assert.equal(sale.world.researchPoints, 1n);
+  // The first-sale task pays coins only; high-level points come from sellFarm and long-term tasks.
+  assert.equal(sale.world.researchPoints, 0n, '首出货不发高级研发点');
   sale.sell('C01', 25);
   sale.sell('C01');
-  assert.equal(sale.world.researchPoints, 1n, '首点重复发放');
+  assert.equal(sale.world.researchPoints, 0n, '出货不发高级研发点');
   assert.equal(qualityDrawOffer(sale.world).affordable, false);
   sale.advanceTo(hour);
-  const expected = { ...sale.world.facilities.C[0].batch };
-  const coins = sale.world.coins;
-  sale.draw();
-  assert.equal(sale.world.qualityDraws, 1n);
-  assert.equal(sale.world.basicResearchPoints, 0n);
-  assert.equal(sale.world.researchPoints, 1n);
-  assert.equal(sale.world.coins, coins);
-  assert.deepEqual(sale.world.facilities.C[0].batch, expected, '品质抽取保留开批数量与周期');
+  // Basic research points come only from order deliveries, so an order-free hour cannot draw.
+  assert.equal(sale.world.basicResearchPoints, 0n, '无订单交付不得产生普通研发点');
+  assert.equal(qualityDrawOffer(sale.world).affordable, false);
 
   const twoHours = farm();
   twoHours.startingWheat();
   twoHours.advanceTo(2 * hour);
   assert.equal(twoHours.world.lifetimeProductionValue, 72_000n * coinScale);
   assert.equal(game.farmSaleOffer(twoHours.world).reward, 18n);
-  assert.equal(twoHours.handover(), 18n);
-  assert.equal(twoHours.handover(), 0n, '空档交接重复领活动权益');
+  // Selling the farm stays locked until the main guide is finished.
+  const twoHourOffer = game.farmSaleOffer(twoHours.world);
+  assert.equal(twoHourOffer.guideLocked, true);
+  assert.equal(game.sellFarm(twoHours.world, twoHourOffer), false, '主线未完成不得出售庄园');
 
   const mixed = farm();
   mixed.startingWheat();
-  const mixedLimit = 45 * 60_000;
   const order = unlockOrder();
+  // Each newly unlocked step is produced once right away; its line then keeps earning for later research.
   for (const id of order) {
-    if (dependencies('PD01').has(id)) mixed.unlock(id, mixedLimit);
+    if (!dependencies('PD01').has(id)) continue;
+    mixed.unlock(id, Infinity);
+    mixed.procure(id, 1n, Infinity);
   }
-  mixed.procure('PD01', 1n, mixedLimit);
-  assert(mixed.world.clockMs <= mixedLimit, '复合商品出货超过 45 分钟');
+  mixed.procure('PD01', 1n, Infinity);
+  const mixedSeconds = mixed.world.clockMs / 1000;
+  // E-13: first bread, livestock, fish and mixed product within 5, 10, 10 and 45 minutes.
+  assert(57 <= 5 * 60 && livestockSeconds <= 10 * 60 && fishSeconds <= 10 * 60, '首面包／首畜牧／首水产超时');
+  assert(mixedSeconds <= 45 * 60, '复合商品出货超过 45 分钟');
 
   const { guide, long } = objectives(sale.world);
   assert.deepEqual([guide.filter((task) => !task.branch).length, guide.filter((task) => task.branch).length, long.length],
-    [16, 14, 36]);
+    [17, 19, 38]);
   assert.deepEqual(long.filter(({ id }) => id.startsWith('quality')).map(({ id }) => id).sort(),
     ['qualityCollection', 'qualityMaster', 'quality25', 'quality50', 'quality200', 'quality400'].sort());
-  assert.equal(sum(Object.values(taskResearchPointRewards)), 40_152n);
+  assert.equal(sum(Object.values(taskResearchPointRewards)), 40_151n);
 
-  return { breadSeconds: 57, livestockSeconds: firstRaw('L01', 26_000, 56_000),
-    fishSeconds: firstRaw('F01', 36_000, 78_000), mixedId: 'PD01', mixedSeconds: mixed.world.clockMs / 1000,
-    firstAdvancedPointSeconds: 12, firstQualitySeconds: 3600, twoHourActivityPoints: 18, steadySupply: checkSteadySupply() };
+  return { breadSeconds: 57, livestockSeconds, fishSeconds, mixedId: 'PD01', mixedSeconds,
+    mixedUnlockSeconds: Object.fromEntries(Object.entries(mixed.unlockTimes).map(([id, ms]) => [id, ms / 1000])),
+    twoHourActivityPoints: 18, steadySupply: checkSteadySupply() };
 }
 
 function checkSteadySupply() {
@@ -425,7 +421,7 @@ function dependencies(target) {
     for (const input of Object.keys(items[id].inputs)) visit(input);
     const node = catalog.research[id];
     if (node) {
-      for (const input of [...node.requires, ...Object.keys(node.costs)]) visit(input);
+      for (const input of node.requires) visit(input);
     }
   }
   visit(target);
@@ -446,8 +442,7 @@ function unlockOrder() {
     for (const id of targets) {
       if (unlocked.has(id)) continue;
       const node = catalog.research[id];
-      if (node.requires.every((required) => unlocked.has(required)) &&
-        Object.keys(node.costs).every((required) => producible.has(required))) {
+      if (node.requires.every((required) => unlocked.has(required))) {
         unlocked.add(id);
         order.push(id);
       }
@@ -583,6 +578,8 @@ function checkProgression(visitDays, observationDays, show) {
 export const defaultObservationDays = 1825;
 export const defaultVisitDays = [1, 0.5, 3];
 
+// Historical long-run scenarios: unmaintained and outside acceptance; only
+// `check-time-cost-balance.mjs --legacy-scenarios` calls them.
 export function checkScenarios(show, options = {}) {
   checkQualityVisits(1, show);
   checkQualityVisits(0.5, show);

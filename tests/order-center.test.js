@@ -197,10 +197,13 @@ test('order size is the smaller of half the run value and 8-24 hours of the peak
   assert.deepEqual(world.orders.active.map(({ type }) => type), ['high']);
   const [offer] = world.orders.active;
   assert.equal(offer.item, 'P01');
-  assert.ok(offer.count >= (peak * 8n + 99n) / 100n && offer.count <= (peak * 24n + 99n) / 100n);
+  // Before the first-order task pays out, high orders are capped at 10 pieces, below 8 hours of the peak.
+  assert.ok((peak * 8n + 99n) / 100n > 10n);
+  assert.equal(offer.count, 10n);
   // The recorded peak survives a save round trip and is cleared by selling the farm.
   const restored = decodeWorldRecord(encodeWorldRecord(world));
   assert.equal(restored.orders.capacity.P01, peak);
+  restored.legacyGuideCompleted = true;
   assert.ok(sellFarm(restored, farmSaleOffer(restored)));
   assert.deepEqual(restored.orders.capacity, {});
 });
@@ -300,6 +303,7 @@ test("after today's high orders a checkpoint adds one challenge and a small norm
   assert.deepEqual([delivered.orders.boost, delivered.orders.delivered], [{ [first.item]: 3 }, {}]);
   const reloaded = decodeWorldRecord(encodeWorldRecord(delivered));
   assert.deepEqual(reloaded.challengeCapsuleItems, [first.item]);
+  reloaded.legacyGuideCompleted = true;
   assert.ok(sellFarm(reloaded, farmSaleOffer(reloaded)));
   assert.deepEqual([reloaded.challengeCapsuleItems, reloaded.orders.boost], [[first.item], {}]);
   // Abandoning an accepted challenge holds new challenges for two hours of operating time.
@@ -312,6 +316,7 @@ test("after today's high orders a checkpoint adds one challenge and a small norm
   assert.equal(challengeCount(), 0);
   advanceWorld(world, abandonedAt + 4 * halfHour);
   assert.equal(challengeCount(), 1);
+  world.legacyGuideCompleted = true;
   assert.ok(sellFarm(world, farmSaleOffer(world)));
   assert.deepEqual([world.orders.active, world.orders.candidates, world.orders.challengeHoldUntilMs],
     [[], [], abandonedAt + challengeCooldownMs]);
@@ -348,6 +353,7 @@ test('high orders decay with repeated deliveries and spend a challenge boost', (
   assert.deepEqual(world.orders.delivered, { P01: 4 });
   const restored = decodeWorldRecord(encodeWorldRecord(world));
   assert.deepEqual(restored.orders.delivered, { P01: 4 });
+  restored.legacyGuideCompleted = true;
   assert.ok(sellFarm(restored, farmSaleOffer(restored)));
   assert.deepEqual([restored.orders.delivered, restored.orders.boost], [{}, {}]);
 });

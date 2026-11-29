@@ -1,6 +1,6 @@
 import { qualityDrawTaskTargets } from '../src/game/quality-tasks.js';
 
-export const balanceVersion = 'LT-2026-11-v13';
+export const balanceVersion = 'LT-2026-11-v14';
 
 const maxCycle = 43200n;
 const minimumRatio = fraction(11n, 10n);
@@ -87,12 +87,7 @@ function preserveStructure(catalogue, baseline) {
     }
     snapshotMax[original.kind] = Math.max(snapshotMax[original.kind] ?? 0, rank(id));
   }
-  for (const [id, original] of Object.entries(baseline.research)) {
-    const node = catalogue.research[id];
-    if (!node || !sameList(node.requires, original.requires) || !sameKeys(node.costs, original.costs)) {
-      fail(`${id} 的研发前置或耗材种类偏离 1.14 结构快照`);
-    }
-  }
+  // Research prerequisites follow 06 (tiered since v14); the 1.14 snapshot no longer locks them.
   for (const [id, item] of Object.entries(catalogue.items)) {
     if (catalogue.initial.includes(id) === Object.hasOwn(catalogue.research, id)) fail(`${id} 的研发覆盖无效`);
     if (!Object.hasOwn(baseline.items, id) && !(rank(id) > (snapshotMax[item.kind] ?? 0))) {
@@ -184,7 +179,8 @@ function researchPrices(catalogue, calculations, scale) {
     const node = catalogue.research[id];
     if (!node) continue;
     const { h, target } = calculations.get(id);
-    const materials = Object.keys(node.costs);
+    // Nominal materials: the prerequisites price the quote, then their value is removed; players pay coins only.
+    const materials = node.requires;
     const baseMaterialValue = materials.reduce((sum, key) => sum + calculations.get(key).price, 0n);
     const baseWork = add(fraction(30n), multiply(h, fraction(1n, 2n)));
     const base = ceil(multiply(baseWork, multiply(fraction(scale), target)));
@@ -194,19 +190,14 @@ function researchPrices(catalogue, calculations, scale) {
     }
     const allowance = materials.length ? max(0n, total / 3n - baseMaterialValue) / BigInt(materials.length) : 0n;
     const seconds = max(300n, min(3600n, ceil(h)));
-    const floorsBeyondLimit = [];
-    const costs = {};
     let materialValue = 0n;
     for (const key of materials) {
       const { price, q, t } = calculations.get(key);
-      const limit = seconds * q / t;
-      if (limit === 0n) floorsBeyondLimit.push(key);
-      const count = min(1n + allowance / price, max(1n, limit));
-      costs[key] = count.toString();
+      const count = min(1n + allowance / price, max(1n, seconds * q / t));
       materialValue += count * price;
     }
-    if (5n * materialValue > 2n * total || total <= materialValue) fail(`${id} 的研发材料占比超过 40% 或金币非正`);
-    quotes.set(id, { total, materialValue, floorsBeyondLimit, costs });
+    if (5n * materialValue > 2n * total || total <= materialValue) fail(`${id} 的名义材料占比超过 40% 或研发金币非正`);
+    quotes.set(id, { base, total, materialValue, coins: total - materialValue });
   }
   return quotes;
 }
@@ -229,8 +220,7 @@ export function applyLongTermBalance(catalogue, baseline, coinScale) {
   }
   const research = {};
   for (const [id, node] of Object.entries(catalogue.research)) {
-    const { total, materialValue, costs } = quotes.get(id);
-    research[id] = { coins: (total - materialValue).toString(), costs, requires: node.requires };
+    research[id] = { coins: quotes.get(id).coins.toString(), requires: node.requires };
   }
   const balanced = { version: baseline.version, balanceVersion, initial: catalogue.initial, items, research };
   return { balanced, calculations, quotes, scale };
@@ -272,12 +262,14 @@ export function taskCoinCaps({ balanced, scale }) {
 
 export function summarizeGeneratedBalance({ balanced, calculations, quotes }) {
   let coins = 0n;
-  let materials = 0n;
+  let inherited = 0;
+  let nominal = 0n;
   let changedCycles = 0;
   let maxSeconds = 0n;
   for (const [id, quote] of quotes) {
     coins += BigInt(balanced.research[id].coins);
-    materials += quote.materialValue;
+    nominal += quote.materialValue;
+    if (quote.total !== quote.base) inherited += 1;
   }
   for (const { s, t } of calculations.values()) {
     if (t !== s) changedCycles += 1;
@@ -290,9 +282,8 @@ export function summarizeGeneratedBalance({ balanced, calculations, quotes }) {
     changedCycles,
     maxSeconds: maxSeconds.toString(),
     coins: coins.toString(),
-    materials: materials.toString(),
-    minimumMaterialBeyondLimit: Object.fromEntries([...quotes].filter(([, q]) => q.floorsBeyondLimit.length)
-      .map(([id, q]) => [id, q.floorsBeyondLimit])),
+    nominalMaterials: nominal.toString(),
+    inheritedResearchQuotes: inherited,
   };
 }
 

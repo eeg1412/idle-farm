@@ -10,7 +10,7 @@ function establishedWorld() {
   w.coins = 10n ** 30n;
   w.unlocked = Object.keys(catalog.items);
   w.stats.produced = Object.fromEntries(Object.keys(catalog.items).map((id) => [id, 1n]));
-  Object.assign(w.stats, { sold: 1n, plots: 1n, boughtL: 1n, boughtF: 1n, boughtM: 1n });
+  Object.assign(w.stats, { sold: 1n, plots: 1n, boughtL: 1n, boughtF: 1n, boughtM: 1n, ordersCompleted: 1n });
   for (const kind of ['C', 'L', 'F', 'M']) w.facilities[kind] = [{ level: 10n, recipe: kind + '01', batch: null }];
   w.facilities.C[0].recipe = 'C02';
   for (const kind of ['I', 'P']) w.stations[kind] = [
@@ -69,13 +69,13 @@ test('new guidance follows the active main task and does not offer future-page t
   assert.equal(first.taskId, 'firstHarvest');
   assert.equal(first.priority, 2);
   assert.match(first.text, /「播种」.*「小麦」/);
-  assert.equal(managerTutorial(w, '加工'), null);
-  assert.equal(managerTutorial(w, '精制'), null);
+  assert.equal(managerTutorial(w, '料坊'), null);
+  assert.equal(managerTutorial(w, '工房'), null);
   assert.match(managerTutorial(w, '任务').text, /先去「田地」/);
   const completed = structuredClone(w);
   completed.stats.produced.C01 = 1n;
   assert.equal(managerTutorial(completed, '田地'), null);
-  assert.equal(managerTutorial(completed, '加工').taskId, 'firstFlour');
+  assert.equal(managerTutorial(completed, '料坊').taskId, 'firstFlour');
 });
 
 test('branch tutorials appear after first sale and preserve each branch order', () => {
@@ -85,18 +85,18 @@ test('branch tutorials appear after first sale and preserve each branch order', 
   w.stats.sold = 1n;
   assert.equal(managerTutorial(w, '畜牧').taskId, 'livestockIntro');
   assert.match(managerTutorial(w, '畜牧').text, /「购买养殖场」/);
-  assert.equal(managerTutorial(w, '加工'), null);
+  assert.equal(managerTutorial(w, '料坊'), null);
   const built = structuredClone(w);
   built.stats.boughtL = 1n;
   built.facilities.L.push({ level: 1n, recipe: null, batch: null });
   assert.equal(managerTutorial(built, '畜牧').taskId, 'collectLivestock');
-  assert.equal(managerTutorial(built, '加工'), null);
+  assert.equal(managerTutorial(built, '料坊'), null);
 });
 
 test('station upgrade tutorial supports either real workshop page', () => {
   const w = establishedWorld();
   for (const slots of Object.values(w.stations)) for (const slot of slots) slot.level = 1n;
-  for (const page of ['加工', '精制']) {
+  for (const page of ['料坊', '工房']) {
     const message = managerTutorial(w, page);
     assert.equal(message.taskId, 'stationUpgrade');
     assert.match(message.text, new RegExp(page + '位'));
@@ -105,7 +105,7 @@ test('station upgrade tutorial supports either real workshop page', () => {
 });
 
 test('all six production upgrade hints use exact existing affordability quotes', () => {
-  for (const [page, kind] of Object.entries({ 田地: 'C', 畜牧: 'L', 鱼塘: 'F', 矿洞: 'M', 加工: 'I', 精制: 'P' })) {
+  for (const [page, kind] of Object.entries({ 田地: 'C', 畜牧: 'L', 鱼塘: 'F', 矿洞: 'M', 料坊: 'I', 工房: 'P' })) {
     const w = establishedWorld();
     const quote = Object.hasOwn(w.facilities, kind) ? facilityOffer : stationUpgradeOffer;
     const cost = quote(w, kind, 0, 1n).cost;
@@ -126,9 +126,9 @@ test('active tutorials and blocked production take precedence over affordable up
   assert.equal(page.find('managerBanner')[0].message.priority, 2);
   const blocked = establishedWorld();
   blocked.inventory = {};
-  assert.ok(managerUpgradeHelp(blocked, '加工'));
+  assert.ok(managerUpgradeHelp(blocked, '料坊'));
   const workshop = pageFixture(blocked);
-  renderManager(workshop.ui, 'processing', false, '加工');
+  renderManager(workshop.ui, 'processing', false, '料坊');
   const help = workshop.find('managerBanner')[0].message;
   assert.equal(help.priority, 1);
   assert.match(help.text, /小麦/);
@@ -136,12 +136,13 @@ test('active tutorials and blocked production take precedence over affordable up
   const empty = structuredClone(blocked);
   for (const slot of empty.stations.I) slot.recipe = null;
   const unassigned = pageFixture(empty);
-  renderManager(unassigned.ui, 'processing', false, '加工');
+  renderManager(unassigned.ui, 'processing', false, '料坊');
   assert.doesNotMatch(unassigned.find('managerBanner')[0].message.text, /确认升级/);
 });
 
 test('all estate subpages reuse one role and give a page description', () => {
   const w = establishedWorld();
+  const descriptions = new Set();
   for (const page of ['角色管理', '统计', '出售庄园历史', '图鉴', '出售庄园']) {
     assert.equal(managerPages[page], 'estate');
     const view = pageFixture(w);
@@ -150,8 +151,11 @@ test('all estate subpages reuse one role and give a page description', () => {
     assert.equal(banner.role, 'estate');
     assert.equal(banner.background, 'manager-art:backgrounds/estate');
     assert.equal(banner.message.priority, 0);
-    assert.ok(banner.message.text.startsWith('这里'));
+    assert.ok(banner.message.text.length > 0);
+    descriptions.add(banner.message.text);
   }
+  // Each subpage describes itself instead of sharing one estate line.
+  assert.equal(descriptions.size, 5);
 });
 
 test('profile has only archive details and switches the actual appearance', async () => {
@@ -187,7 +191,8 @@ test('gift quota stays legible and gift callbacks preserve the visible source wi
     const quota = picker.find('row', (label) => label === '还能赠送的礼物总值');
     assert.ok(quota);
     assert.doesNotMatch(quota[1], /金币/);
-    assert.equal(quota[2].stack, true);
+    // The quota stays on one compact line at 320 px.
+    assert.deepEqual([quota[2].compact, quota[2].noWrap], [true, true]);
     const [choices, pick] = picker.find('indexRows');
     pick(choices[0]);
     const quantity = picker.dialog('送出小麦');

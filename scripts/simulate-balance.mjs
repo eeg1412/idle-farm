@@ -8,7 +8,7 @@ function reachable() {
   while (size !== complete.size) {
     size = complete.size;
     for (const [id, node] of Object.entries(research)) {
-      if ([...node.requires, ...Object.keys(node.costs)].every((dependency) => complete.has(dependency))) {
+      if (node.requires.every((dependency) => complete.has(dependency))) {
         complete.add(id);
       }
     }
@@ -16,31 +16,9 @@ function reachable() {
   return complete;
 }
 
-function footprint(id, amount, work) {
-  if (!['I', 'P'].includes(id[0])) return;
-  const item = items[id];
-  const output = BigInt(item.output);
-  const batches = (amount + output - 1n) / output;
-  work[id[0]] += batches * BigInt(item.durationMs);
-  for (const [material, count] of Object.entries(item.inputs)) {
-    footprint(material, batches * BigInt(count), work);
-  }
-}
-
-function productionWork() {
-  const total = { I: 0n, P: 0n };
-  for (const { costs } of Object.values(research)) {
-    for (const [key, amount] of Object.entries(costs)) {
-      footprint(key, BigInt(amount), total);
-    }
-  }
-  return Object.fromEntries(Object.entries(total).map(([kind, ms]) => [kind, Number(ms) / 3600000]));
-}
-
 const reachableItems = reachable();
 assert.equal(reachableItems.size, Object.keys(items).length);
 console.log(JSON.stringify({ reachable: reachableItems.size }));
-console.log(JSON.stringify({ stationHoursWithoutDiscount: productionWork() }));
 
 for (const [id, baseSeconds] of [['I100', 600], ['I108', 490], ['I127', 580], ['P160', 1720], ['P169', 1758], ['PT50', 1800]]) {
   const item = items[id];

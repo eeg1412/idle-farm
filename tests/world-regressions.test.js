@@ -26,8 +26,8 @@ test('the textile chain can be researched in the first run and produces a comple
   world.inventory = { C01: 6n, I01: 14n };
   assert.ok(research(world, 'C51'));
   assert.equal(world.coins, 0n);
-  assert.equal(quantity(world, 'C01'), 0n);
-  assert.equal(quantity(world, 'I01'), 0n);
+  // Research spends coins only and leaves the stock untouched.
+  assert.deepEqual(world.inventory, { C01: 6n, I01: 14n });
   assert.ok(assignFacility(world, 'C', 0, 'C51'));
   const cottonDuration = productionDurationMs(world, 'C51');
   advanceWorld(world, 8 * cottonDuration);
@@ -37,18 +37,18 @@ test('the textile chain can be researched in the first run and produces a comple
   assert.equal(research(world, 'P151'), false);
   assert.equal(quantity(world, 'I101'), 32n);
   world.inventory.I101 = 0n;
-  // Spend all cotton so the yarn station has to wait for two harvests to start.
   world.coins = BigInt(catalog.research.I101.coins);
   world.inventory.C51 = 4n;
   assert.ok(research(world, 'I101'));
   assert.equal(world.coins, 0n);
-  assert.equal(quantity(world, 'C51'), 0n);
+  assert.equal(quantity(world, 'C51'), 4n);
+  // Clear the cotton so the yarn station has to wait for two harvests to start.
+  world.inventory.C51 = 0n;
   assert.ok(arrangeStation(world, 'I', 0, 'I101'));
   assert.equal(world.stations.I[0].batch, null);
   advanceWorld(world, world.clockMs + 2 * cottonDuration + productionDurationMs(world, 'I101'));
   assert.equal(quantity(world, 'I101'), 4n);
 
-  world.inventory.I101 = 19n;
   world.coins = BigInt(catalog.research.P151.coins);
   assert.ok(research(world, 'P151'));
   assert.equal(world.coins, 0n);
@@ -60,6 +60,7 @@ test('the textile chain can be researched in the first run and produces a comple
   assert.deepEqual(world.stations.P[0].batch.inputs, { I101: 4n });
   advanceWorld(world, world.stations.P[0].batch.end);
   assert.equal(quantity(world, 'P151'), 1n);
+  world.legacyGuideCompleted = true;
   assert.ok(sellFarm(world, farmSaleOffer(world)));
   assert.ok(['C51', 'I101', 'P151'].every((id) => world.unlocked.includes(id)));
 });
@@ -72,7 +73,7 @@ test('confirmed sales update both revenue totals and a farm sale starts the next
   const flour = tradeOffer(world, 'I01', 100);
   const expectedRevenue = wheat.gain + flour.gain;
 
-  assert.equal(sellBatch(world, [wheat, { ...flour, expectedQuote: { ...flour, count: 1n } }]), false);
+  assert.equal(sellBatch(world, [wheat, { ...flour, expectedQuote: { ...flour, price: flour.price + 1n } }]), false);
   assert.equal(quantity(world, 'C01'), wheat.count);
   assert.equal(world.stats.revenue, 0n);
   assert.equal(world.stats.lifetimeRevenue, 0n);
@@ -82,11 +83,13 @@ test('confirmed sales update both revenue totals and a farm sale starts the next
   assert.equal(world.stats.revenue, expectedRevenue);
   assert.equal(world.stats.lifetimeRevenue, expectedRevenue);
 
+  world.legacyGuideCompleted = true;
   assert.ok(sellFarm(world, farmSaleOffer(world)));
   assert.equal(world.coins, 600n * coinScale);
   assert.equal(world.stats.revenue, 0n);
   assert.equal(world.stats.lifetimeRevenue, expectedRevenue);
-  assert.equal(longObjective(world, 'farmIncome').current, expectedRevenue);
+  // Displayed progress is clamped to the target once the lifetime revenue passes it.
+  assert.equal(longObjective(world, 'farmIncome').current, longObjective(world, 'farmIncome').required);
   assert.ok(longObjective(world, 'farmIncome').done);
 
   world.inventory.I01 = 1n;
@@ -225,8 +228,8 @@ test('a station switch coinciding with completions starts the new recipe after t
   assert.equal(world.stations.I[0].batch.start, completedAt);
 });
 
-test('LT-2026-11-v13 uses the same batch formula for every item', () => {
-  assert.equal(catalog.balanceVersion, 'LT-2026-11-v13');
+test('LT-2026-11-v14 uses the same batch formula for every item', () => {
+  assert.equal(catalog.balanceVersion, 'LT-2026-11-v14');
   const usage = new Map();
   for (const item of Object.values(catalog.items)) {
     for (const [id, count] of Object.entries(item.inputs)) {
@@ -327,19 +330,22 @@ test('recipe prices cover input value and all direct upstream production in the 
   assert.equal(BigInt(catalog.items.P01.price), 396n * coinScale);
 });
 
-test('actual research quotes keep the material share within 40%, including the first bread recipe', () => {
-  for (const [id, { coins, costs }] of Object.entries(catalog.research)) {
-    const materialValue = Object.entries(costs).reduce((total, [inputId, count]) =>
-      total + BigInt(catalog.items[inputId].price) * BigInt(count), 0n);
-    assert.ok(5n * materialValue <= 2n * (materialValue + BigInt(coins)), `${id} material share`);
+test('research quotes charge coins only and remove the nominal prerequisite value, including the first bread recipe', () => {
+  for (const [id, node] of Object.entries(catalog.research)) {
+    assert.deepEqual(Object.keys(node).sort(), ['coins', 'requires'], `${id} coins and prerequisites only`);
+    assert.ok(BigInt(node.coins) > 0n, `${id} positive coins`);
   }
   const { P01, PL01 } = catalog.research;
   // Bread has 106/3 seconds of included labor, giving a pre-rounding total of coinScale * 16445/27.
   const breadTotal = (16_445n * coinScale + 26n) / 27n;
-  const breadMaterials = 8n * BigInt(catalog.items.I01.price) + 3n * BigInt(catalog.items.C01.price);
-  assert.equal(BigInt(P01.coins), breadTotal - breadMaterials);
-  assert.deepEqual(P01.costs, { C01: '3', I01: '8' });
-  assert.deepEqual(PL01.costs, { IL01: '8', IL02: '4' });
+  // The prerequisite I01 is the nominal material: one unit plus floor(T/3 - M0) split by its price.
+  const flour = BigInt(catalog.items.I01.price);
+  const nominal = (1n + (breadTotal / 3n - flour) / flour) * flour;
+  assert.ok(5n * nominal <= 2n * breadTotal, 'P01 nominal material share');
+  assert.equal(BigInt(P01.coins), breadTotal - nominal);
+  assert.equal(P01.coins, '2038');
+  assert.deepEqual(P01.requires, ['I01']);
+  assert.deepEqual(PL01.requires, Object.keys(catalog.items.PL01.inputs));
 });
 
 test('facilities and workstations charge the scaled base once for purchase and upgrade', () => {

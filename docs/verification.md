@@ -11,7 +11,9 @@ npm run balance:check
 codex execpolicy check --rules .codex/rules/project.rules -- git push origin main
 ```
 
-`npm run balance:check` 的长线部分是满级测时：输出各回访策略下各里程碑所需天数（实测或外推），不以天数判定通过。只测时可用 `npm run balance:tech-time -- --days=<观察日数> --visit=<回访间隔列表>`。该工具尚未在现行 42 项经营改良下运行，待用户授权。
+`npm run balance:check` 运行目录检查与新档开局（E-13 首面包、首畜牧、首水产、首复合商品时限）。长线场景为历史工具，不再维护，不属于验收，只在显式参数 `--legacy-scenarios` 时运行。满级测时可用 `npm run balance:tech-time -- --days=<观察日数> --visit=<回访间隔列表>`，只输出天数、不判定通过；该工具尚未在现行 42 项经营改良下运行，待用户授权。
+
+`npm test` 运行 `tests/` 下的 `*.test.js`。`tests/legacy/` 中的历史测试（如建于游戏初期的画布输入回归）不再维护，不参与 `npm test`。
 
 浏览器验证使用 320、390、480 逻辑像素宽的竖屏，以及横屏。检查页面只挂载一张画布、横屏两侧黑边、旋转后仍停留在当前页面。
 

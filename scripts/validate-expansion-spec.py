@@ -62,11 +62,11 @@ def validate():
     assert type(scale) in (int, float) and 0 < scale <= 2**53 - 1 and scale == floor(scale), 'coinScale 必须为正安全整数'
     scale = int(scale)
     assert game['version'] == snapshot['version'] == '1.14'
-    assert game['balanceVersion'] == 'LT-2026-11-v13'
+    assert game['balanceVersion'] == 'LT-2026-11-v14'
     assert game['initial'] == snapshot['initial'] == ['C01', 'I01']
     items, research = game['items'], game['research']
     catalogue_rows = unique_rows(table_rows('05-catalog.md', '| ID | 名称 | 基础周期下界秒 | 每批投入 |'))
-    research_rows = unique_rows(table_rows('06-research.md', '| ID | 名称 | 前置研发或初始品项 | 耗材 ID |'))
+    research_rows = unique_rows(table_rows('06-research.md', '| ID | 名称 | 前置研发或初始品项 |'))
     stock_rows = unique_rows(table_rows('02-livestock-fish.md', '| ID | 对象 | 产物 |', lambda key: key[0] in 'LF'))
     processing_rows = unique_rows(table_rows('02-livestock-fish.md', '| ID | 名称 | 输入 |',
                                             lambda key: key.startswith(('IL', 'IF'))))
@@ -189,27 +189,27 @@ def validate():
         ready = [key for key in research if key in pending and set(research[key]['requires']) <= totals.keys()]
         assert ready, ('研发依赖有环或未知 ID', pending)
         for key in ready:
-            name, prerequisites, materials = research_rows[key]
+            name, prerequisites = research_rows[key]
             node = research[key]
-            requires, costs = listed_ids(prerequisites), listed_ids(materials)
-            assert name == items[key]['name'] and requires == node['requires'] and costs == list(node['costs']), key
-            assert set(requires) >= set(costs) | items[key]['inputs'].keys(), key
-            if key in snapshot['research']:
-                original = snapshot['research'][key]
-                assert requires == original['requires'] and set(costs) == original['costs'].keys(), key
+            requires = listed_ids(prerequisites)
+            assert name == items[key]['name'] and requires == node['requires'], key
+            assert set(node) == {'coins', 'requires'}, key
+            kind = ID.fullmatch(key)[1]
+            if kind in ('C', 'L', 'F', 'M'):
+                assert len(requires) == 1 and ID.fullmatch(requires[0])[1] in ('C', 'L', 'F', 'M'), key
+            else:
+                assert requires == list(items[key]['inputs']), key
+            # The prerequisites act as nominal materials: they price the quote and are then deducted.
             h = weighted_seconds[key]
-            m0 = sum(prices[dep] for dep in costs)
+            m0 = sum(prices[dep] for dep in requires)
             total = max(ceil(scale * (30 + h / 2) * targets[key]), ceil(Fraction(5 * m0, 2)), m0 + 10 * scale,
                         *(totals[dep] for dep in requires if items[dep]['inputs']))
             seconds = max(300, min(3600, ceil(h)))
-            extra = Fraction(max(0, total // 3 - m0), len(costs)) if costs else 0
-            expected = {
-                dep: min(1 + floor(extra / prices[dep]), max(1, seconds * quantities[dep] // cycles[dep]))
-                for dep in costs
-            }
-            value = sum(prices[dep] * amount for dep, amount in expected.items())
-            assert node['costs'] == {dep: str(amount) for dep, amount in expected.items()}, key
-            assert node['coins'] == str(total - value) and 5 * value <= 2 * total, key
+            extra = Fraction(max(0, total // 3 - m0), len(requires)) if requires else 0
+            value = sum(prices[dep] * min(1 + floor(extra / prices[dep]),
+                                          max(1, seconds * quantities[dep] // cycles[dep])) for dep in requires)
+            assert 5 * value <= 2 * total and total > value, key
+            assert node['coins'] == str(total - value), key
             totals[key] = total
         pending.difference_update(ready)
 

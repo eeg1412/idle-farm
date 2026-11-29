@@ -46,8 +46,8 @@ export async function loadCatalogueInputs() {
       })) },
   ]));
   const split = (value) => value === '—' ? [] : value.split('、').map((id) => id.trim());
-  const research = new Map(tableRows(researchText, 4).map(([id, , overrides, materials]) =>
-    [id, { requires: split(overrides), materials: split(materials) }]));
+  const research = new Map(tableRows(researchText, 3).map(([id, , overrides]) =>
+    [id, { requires: split(overrides) }]));
   return { source, research };
 }
 
@@ -125,10 +125,11 @@ function verifyResearch(catalogue, inputs, generated, scale) {
     const actual = generated[id];
     const { work } = catalogue.get(id);
     assert.deepEqual([...actual.requires].sort(), [...row.requires].sort(), id + ' 研发前置');
-    assert.deepEqual(keys(actual.costs).sort(), [...row.materials].sort(), id + ' 研发耗材 ID');
+    assert.deepEqual(keys(actual).sort(), ['coins', 'requires'], id + ' 研发只含金币与前置');
     const rateAtWork = rate(work);
     const base = ceil(scale * (60n * work.d + work.n) * rateAtWork.n, 2n * work.d * rateAtWork.d);
-    const materials = row.materials.map((key) => catalogue.get(key));
+    // Nominal materials (the prerequisites) price the quote and are then removed; players pay coins only.
+    const materials = row.requires.map((key) => catalogue.get(key));
     const minimum = sum(materials.map(({ price }) => price));
     const prior = row.requires.filter((key) => catalogue.get(key).recipe && checked.has(key));
     const total = max([base, ceil(5n * minimum, 2n), minimum + 10n * scale, ...prior.map((key) => checked.get(key).total)]);
@@ -138,11 +139,10 @@ function verifyResearch(catalogue, inputs, generated, scale) {
       const limit = max([1n, seconds * material.out / material.t]);
       const count = 1n + extra / (BigInt(materials.length) * material.price);
       const expected = count > limit ? limit : count;
-      assert.equal(actual.costs[material.id], String(expected), id + ' 耗材数量 ' + material.id);
       return expected * material.price;
     }));
     assert.equal(actual.coins, String(total - value), id + ' 研发金币');
-    assert(5n * value <= 2n * total, id + ' 研发材料占比超过 40%');
+    assert(5n * value <= 2n * total && total > value, id + ' 名义材料占比超过 40% 或研发金币非正');
     return { total, value, coins: total - value };
   });
 }
@@ -156,8 +156,7 @@ function verifyReachability(catalogue, sources) {
       if (keys(catalogue.items[id].inputs).every((input) => producible.has(input))) producible.add(id);
     }
     for (const [id, row] of sources.research) {
-      if (row.requires.every((input) => unlocked.has(input)) &&
-        row.materials.every((input) => producible.has(input))) unlocked.add(id);
+      if (row.requires.every((input) => unlocked.has(input))) unlocked.add(id);
     }
     if (unlocked.size + producible.size === before) break;
   }
@@ -194,7 +193,7 @@ export function verifyCatalogue(runtime, sources, coinScale) {
     extendedCycles: recipes.filter((row) => row.extended).length,
     maxBatchSeconds: max(ordered.map((row) => row.t)), maxColdStartSeconds: max(ordered.map((row) => row.coldStart)),
     researchCoins: sum([...research.values()].map((row) => row.coins)),
-    researchMaterialsValue: sum([...research.values()].map((row) => row.value)),
+    researchNominalMaterialsValue: sum([...research.values()].map((row) => row.value)),
     lowestPrice: { id: lowest.id, coins: lowest.price },
     lowestWindow: { id: lowestWindow.id, ratio: Number(lowestWindow.ratio.n) / Number(lowestWindow.ratio.d) }, samples,
   };
@@ -209,13 +208,11 @@ export function verifyCatalogueAppend(runtime, sources, coinScale, generate) {
   const addition = { name: '验证用新配方', lower: 1n, inputs: { C15: String(shift) } };
   const fields = { ...addition, kind: 'I', sources: ['农业'] };
   const source = new Map([...sources.source, [id, fields]]);
-  const research = new Map([...sources.research, [id, { requires: ['C15'], materials: ['C15'] }]]);
+  const research = new Map([...sources.research, [id, { requires: ['C15'] }]]);
   const items = Object.fromEntries([...source].map(([id, { lower, ...row }]) => [
     id, { ...runtime.items[id], ...row, minimumSeconds: Number(lower) },
   ]));
-  const researchInput = Object.fromEntries([...research].map(([id, { requires, materials }]) => [
-    id, { requires, costs: Object.fromEntries(materials.map((material) => [material, true])) },
-  ]));
+  const researchInput = Object.fromEntries([...research].map(([id, { requires }]) => [id, { requires }]));
   const { balanced } = generate({ initial: runtime.initial, items, research: researchInput }, runtime, coinScale);
   const { balanced: repeat } = generate({ initial: runtime.initial, items, research: researchInput }, runtime, coinScale);
   assert.equal(JSON.stringify(balanced), JSON.stringify(repeat), '同一目录重复生成不一致');
@@ -235,7 +232,7 @@ export function verifyMinimumPrice(runtime, sources, generate) {
     key, { ...runtime.items[key], ...row, minimumSeconds: Number(lower) },
   ]));
   items[id] = { name: '最低价验证用作物', kind: 'C', sources: ['农业'], minimumSeconds: 1, inputs: {} };
-  const research = { ...runtime.research, [id]: { requires: [], costs: {} } };
+  const research = { ...runtime.research, [id]: { requires: [] } };
   const catalogue = { initial: runtime.initial, items, research };
   for (const invalid of [0, -1, 1.5, '5', Number.MAX_SAFE_INTEGER + 1]) {
     assert.throws(() => generate(catalogue, runtime, invalid), /coinScale 必须为正安全整数/);

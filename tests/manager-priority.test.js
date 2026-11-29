@@ -67,7 +67,7 @@ test('thanks finishes typing and remains visible for three full seconds before r
   assert.equal(speech.line.text, '基础');
 });
 
-test('the same base sentence retains both shown glyphs and fractional typing progress', () => {
+test('returning to the same base sentence after a reply retells it from the first glyph', () => {
   const speech = queue();
   speech.offer({ text: '点击田地播种', priority: 2 });
   speech.update(0, true);
@@ -78,12 +78,13 @@ test('the same base sentence retains both shown glyphs and fractional typing pro
   speech.offer({ text: '点击田地播种', priority: 2 });
   speech.update(145, true);
   speech.update(3145, true);
+  // Switching back from the reply is a new telling (docs/ui.md): it types again from the start.
   assert.equal(speech.line.text, '点击田地播种');
+  assert.equal(speech.shown, 0);
+  speech.update(3189, true);
+  assert.equal(speech.shown, 0);
+  speech.update(3190, true);
   assert.equal(speech.shown, 1);
-  speech.update(3167, true);
-  assert.equal(speech.shown, 1);
-  speech.update(3168, true);
-  assert.equal(speech.shown, 2);
 });
 
 test('base changes during thanks restore the latest valid guidance without replaying old help', () => {

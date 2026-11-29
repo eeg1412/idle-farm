@@ -112,9 +112,10 @@ test('install prepares a redirect-free offline shell at the registration root', 
   assert.equal(request.url ?? String(request), scope);
   assert.equal(options.cache, 'reload');
   assert.deepEqual(worker.precached, [`${scope}assets/game.js`]);
-  assert.deepEqual(worker.lifecycle, ['skipWaiting']);
+  // A new worker waits for the player's update prompt instead of skipping the waiting phase on install.
+  assert.deepEqual(worker.lifecycle, []);
   await worker.dispatch('activate');
-  assert.deepEqual(worker.lifecycle, ['skipWaiting', 'claim']);
+  assert.deepEqual(worker.lifecycle, ['claim']);
   assert.deepEqual([...worker.cacheKeys].sort(), ['another-app', cacheName]);
 
   worker.fetch = async () => { throw new Error('offline'); };

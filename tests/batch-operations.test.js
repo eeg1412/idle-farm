@@ -19,7 +19,9 @@ test('batch facility upgrades quote each current level and reject stale or unaff
   world.tech.cropUpgrade = '10';
   for (const steps of [1, 5, 10]) {
     const cost = facilityOffer(world, 'C', 0, steps).cost + facilityOffer(world, 'C', 1, steps).cost;
-    assert.deepEqual(batchUpgradeOffer(world, 'C', [1, 0], steps), { cost, affordable: true });
+    // The quote also reports each chosen plot's target level in the requested order.
+    assert.deepEqual(batchUpgradeOffer(world, 'C', [1, 0], steps),
+      { cost, affordable: true, levels: [2n + BigInt(steps), 1n + BigInt(steps)], count: 2 });
   }
   assert.equal(batchUpgradeOffer(world, 'C', [0, 0], 5), null);
   assert.equal(batchUpgradeOffer(world, 'C', [0, 2], 5), null);
@@ -28,9 +30,18 @@ test('batch facility upgrades quote each current level and reject stale or unaff
   const { cost } = batchUpgradeOffer(world, 'C', [0, 1], 5);
   world.coins = cost - 1n;
   const insufficient = structuredClone(world);
-  assert.equal(batchUpgradeOffer(world, 'C', [0, 1], 5).affordable, false);
+  // Short of the full total, the quote keeps only the plots that fit, cheapest first.
+  const partial = batchUpgradeOffer(world, 'C', [0, 1], 5);
+  assert.deepEqual([partial.affordable, partial.count], [true, 1]);
+  assert.ok(partial.cost < cost);
   assert.equal(upgradeProductionBatch(world, 'C', [0, 1], 5, cost), false);
   assert.deepEqual(world, insufficient);
+  const cheapest = [0, 1].map((index) => facilityOffer(world, 'C', index, 5).cost).reduce((a, b) => a < b ? a : b);
+  world.coins = cheapest - 1n;
+  const broke = structuredClone(world);
+  assert.equal(batchUpgradeOffer(world, 'C', [0, 1], 5).affordable, false);
+  assert.equal(upgradeProductionBatch(world, 'C', [0, 1], 5, cost), false);
+  assert.deepEqual(world, broke);
 
   world.coins = cost;
   const unchanged = structuredClone(world);

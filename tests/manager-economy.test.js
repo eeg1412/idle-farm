@@ -189,8 +189,10 @@ test('time and prestige preserve relationships and already-earned returns while 
   fund(world);
   markProduced(world, ['C01']);
   assert.ok(giftManager(world, quoteManagerGift(world, 'field', 'C01', 20n)));
-  assert.equal(switchManagerAppearance(world, 'field'), 'male');
+  // The field manager starts male, so the switch shows the female appearance.
+  assert.equal(switchManagerAppearance(world, 'field'), 'female');
   const before = managerStatus(world, 'field');
+  world.legacyGuideCompleted = true;
   assert.equal(sellFarm(world, farmSaleOffer(world)), true);
   assert.deepEqual(world.facilities.C, [
     { level: '1', recipe: null, batch: null },

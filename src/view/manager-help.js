@@ -48,7 +48,7 @@ const researchGoals = {
   firstMixedProduct: (item) => item.kind.startsWith('P') && item.sources.length >= 2,
   recipeTrio: (item) => item.kind.startsWith('P'),
 };
-// Mining research is costly, so its guidance lists the target's materials and coins.
+// Mining research is costly, so its guidance lists the target's coins.
 const costListed = new Set(['collectMining', 'firstMiningProcessing']);
 const researchIds = Object.keys(catalog.research).filter((id) => Object.hasOwn(catalog.items, id)).sort();
 
@@ -65,7 +65,7 @@ function researchPlan(id, unlocked) {
   return plan;
 }
 
-// Nearest locked item matching `predicate`: fewest recipes to research, then the lowest total research coins,
+// Nearest locked item matching `predicate`: fewest recipes to research, then the lowest total discounted research coins,
 // then the smallest ID. `step` is the recipe to research now on the way to `goal`.
 function nearestResearch(world, predicate) {
   const unlocked = new Set(world.unlocked);
@@ -74,7 +74,7 @@ function nearestResearch(world, predicate) {
     if (unlocked.has(id) || !predicate(catalog.items[id])) continue;
     const plan = researchPlan(id, unlocked);
     if (!plan.every((key) => Object.hasOwn(catalog.research, key))) continue;
-    const coins = plan.reduce((sum, key) => sum + BigInt(catalog.research[key].coins), 0n);
+    const coins = plan.reduce((sum, key) => sum + researchOffer(world, key, unlocked).coins, 0n);
     if (!best || plan.length < best.plan.length || plan.length === best.plan.length && coins < best.coins) {
       best = { goal: id, plan, coins };
     }
@@ -110,29 +110,15 @@ function slotsFor(world, kind) {
 }
 
 const itemName = (id) => catalog.items[id].name;
-const producerPlace = (kind) => placeNames[kind] ?? placeNames[kind[0]];
-
-// What a research offer lacks: missing materials (the first one explained) and coins.
-function shortage(world, offer) {
-  const short = offer.costs.filter(([id, amount]) => (world.inventory[id] ?? 0n) < amount).map(([id]) => id);
-  const details = { short: short.map(itemName), coins: world.coins < offer.coins };
-  const first = short[0];
-  if (!first) return details;
-  if (!world.unlocked.includes(first)) return { ...details, locked: true };
-  const eater = ['I', 'P'].find((kind) => world.stations[kind].some((slot) =>
-    slot.recipe && Object.hasOwn(catalog.items[slot.recipe]?.inputs ?? {}, first)));
-  return { ...details, ...(eater && { eaten: placeNames[eater] }), from: producerPlace(catalog.items[first].kind) };
-}
 
 function researchDetails(world, { goal, step }, listCost) {
-  const details = { name: itemName(step), goal: goal === step ? '' : itemName(goal), short: [], coins: false };
+  const details = { name: itemName(step), goal: goal === step ? '' : itemName(goal), coins: false };
   if (listCost) {
     const offer = researchOffer(world, goal);
-    if (offer) details.cost = { name: itemName(goal), coins: compact(offer.coins),
-      items: offer.costs.map(([id, amount]) => ({ name: itemName(id), amount: compact(amount) })) };
+    if (offer) details.cost = { name: itemName(goal), coins: compact(offer.coins) };
   }
   const offer = researchOffer(world, step);
-  return offer && !offer.affordable ? { ...details, ...shortage(world, offer) } : details;
+  return offer && !offer.affordable ? { ...details, coins: world.coins < offer.coins } : details;
 }
 
 function lockedStep(world, task, type, speaker) {
@@ -239,7 +225,7 @@ function taskInstruction(world, task, page, speaker) {
     case 'breadRecipe': {
       const offer = researchOffer(world, 'P01');
       return offer && !offer.affordable
-        ? taskHelpCopy(speaker, 'breadLack', { name: itemName('P01'), ...shortage(world, offer) })
+        ? taskHelpCopy(speaker, 'breadLack', { name: itemName('P01'), coins: world.coins < offer.coins })
         : taskHelpCopy(speaker, 'breadRecipe');
     }
     case 'recipeTrio': {

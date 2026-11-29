@@ -147,8 +147,11 @@ test('two farm sales and reloading preserve tutorial receipts and lifetime progr
   const world = newWorld(0);
   world.stats.produced.C01 = 9n;
   assert.equal(objectives(world).active, true);
+  world.legacyGuideCompleted = true;
   assert.ok(sellFarm(world, farmSaleOffer(world)));
-  assert.equal(objectives(world).guide[0].current, 9n);
+  // Lifetime output survives the sale; displayed progress is clamped to the target.
+  assert.equal(world.stats.produced.C01, 9n);
+  assert.ok(objectives(world).guide[0].done);
   Object.assign(world.stats.produced, { I01: 1n, P01: 1n });
   Object.assign(world.stats, { sold: 9n, revenue: 1200n, lifetimeRevenue: 1200n });
   world.coins = 100_000n * coinScale;
@@ -169,7 +172,10 @@ test('two farm sales and reloading preserve tutorial receipts and lifetime progr
   const resumed = objectives(stored);
   assert.equal(stored.completedRuns, 2);
   assert.deepEqual(stored.taskRewards, receipts);
-  assert.ok(resumed.guide.filter((goal) => !goal.branch).every((goal) => goal.rewarded));
+  // Every main-line receipt issued before the sales stays rewarded and complete after reload.
+  const mainReceipts = resumed.guide.filter((goal) => !goal.branch && receipts.includes(goal.id));
+  assert.ok(mainReceipts.length > 0);
+  assert.ok(mainReceipts.every((goal) => goal.rewarded && goal.done));
   assert.ok(resumed.guide.find(({ id }) => id === 'firstBread').done);
   assert.equal(resumed.long.find(({ id }) => id === 'farmIncome').current, 1200n);
   // 农地扩建 counts extra fields currently owned; a farm sale resets the farm to its two free fields.
@@ -187,6 +193,7 @@ test('missing display preference defaults and the saved choice survives farm sal
   const restored = await readWorldSave(db);
   assert.equal(restored.settings.pickerIconsOnly, false);
   restored.settings.pickerIconsOnly = true;
+  restored.legacyGuideCompleted = true;
   assert.ok(sellFarm(restored, farmSaleOffer(restored)));
   await writeWorldSave(db, restored);
   assert.equal((await readWorldSave(db)).settings.pickerIconsOnly, true);
@@ -435,6 +442,7 @@ test('crop technology and catalog changes preserve the persisted open-batch snap
   assert.equal(loadedCrop.batch.facilityYieldBasis, 15200);
   assert.equal(loadedCrop.batch.amount, '18');
   assert.deepEqual(loadedCrop.planting, planting);
+  loaded.legacyGuideCompleted = true;
   assert.ok(sellFarm(loaded, farmSaleOffer(loaded)));
   assert.equal(loaded.tech.cropYield, 26);
   assert.deepEqual(loaded.facilities.C, [

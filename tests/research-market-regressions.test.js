@@ -27,6 +27,7 @@ test('online and offline time grant no basic research points and farm sales keep
   assert.ok(upgradeTech(world, 'basicResearchRate'));
   advanceWorld(world, 3 * hour);
   assert.equal(world.basicResearchPoints, 7n);
+  world.legacyGuideCompleted = true;
   assert.ok(sellFarm(world, farmSaleOffer(world)));
   assert.equal(world.basicResearchPoints, 7n);
   updateWorldWallTime(world, wall + 50 * hour);
@@ -178,6 +179,7 @@ test('market upgrades preserve the first board through handover and affect only 
   assert.ok(upgradeTech(world, 'marketPromotion'));
   const prices = Object.keys(first.rates).map((id) => marketUnitPrice(world, id));
   const premiumCost = techOffer(world, 'premiumSales').cost;
+  world.legacyGuideCompleted = true;
   assert.ok(sellFarm(world, farmSaleOffer(world)));
   assert.equal(marketIsActive(world), false);
   assert.equal(world.market, first);
@@ -224,6 +226,7 @@ test('market activates at the gate, keeps same-day resets through handover, prev
   const record = structuredClone(world.market);
   assert.deepEqual(decodeWorldRecord(encodeWorldRecord(world)).market, record);
 
+  world.legacyGuideCompleted = true;
   assert.ok(sellFarm(world, farmSaleOffer(world)));
   assert.equal(marketIsActive(world), false);
   assert.deepEqual(world.market, record);

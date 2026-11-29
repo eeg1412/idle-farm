@@ -173,16 +173,23 @@ test('mining tech keeps the seven water-sector budgets, prerequisites and combin
   }
 });
 
-test('mining research uses one material handbook and enters the unchanged global quality draw pool', () => {
-  assert.equal(miningIds.length, 49);
+test('mining research uses one coin handbook and enters the unchanged global quality draw pool', () => {
+  // 30 ores, 36 intermediates and 83 mining products.
+  assert.equal(miningIds.length, 149);
   const world = fundedWorld();
   world.unlocked = world.unlocked.filter((id) => id !== 'IM13');
-  for (const [id, amount] of Object.entries(catalog.research.IM13.costs)) world.inventory[id] = BigInt(amount);
+  const coins = BigInt(catalog.research.IM13.coins);
+  // Only the mining handbook discounts mining research; the recipe notes do not.
   world.tech.recipeDiscount = 50;
+  assert.equal(researchOffer(world, 'IM13').coins, coins);
   world.tech.miningResearch = 50;
   const offer = researchOffer(world, 'IM13');
-  for (const [id, amount] of offer.costs) assert.equal(amount, (BigInt(catalog.research.IM13.costs[id]) + 1n) / 2n);
+  assert.deepEqual([offer.coins, offer.costs], [(coins + 1n) / 2n, []]);
+  const stock = { ...world.inventory };
+  const before = world.coins;
   assert.ok(research(world, 'IM13'));
+  assert.equal(before - world.coins, offer.coins);
+  assert.deepEqual(world.inventory, stock);
   assert.ok(world.unlocked.includes('IM13'));
   assert.equal(world.quality.IM13, undefined);
   world.basicResearchPoints = 4000n;
@@ -250,6 +257,7 @@ test('mine tasks follow successful operations once and farm handoff clears mines
   assert.equal(offer.mineCount, 2);
   assert.ok(buyFacility(world, 'M'));
   assert.equal(sellFarm(world, offer), false);
+  world.legacyGuideCompleted = true;
   assert.ok(sellFarm(world, farmSaleOffer(world)));
   assert.deepEqual(world.facilities.M, []);
   assert.deepEqual(world.inventory, {});

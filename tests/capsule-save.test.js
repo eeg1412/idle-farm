@@ -105,6 +105,7 @@ test('affinity above the former level-10 maximum stays readable', () => {
 
 test('farm sale keeps capsule balances through a save round trip', () => {
   const world = capsuleWorld();
+  world.legacyGuideCompleted = true;
   assert.equal(sellFarm(world, farmSaleOffer(world)), true);
   const decoded = decodeWorldRecord(encodeWorldRecord(world));
   assert.equal(decoded.capsules, 12_300n);

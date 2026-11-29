@@ -15,6 +15,7 @@ function producedWorld() {
 
 test('a successful sale snapshots its pre-reset value and stale or invalid attempts add nothing', () => {
   const world = producedWorld();
+  world.legacyGuideCompleted = true;
   const originalHistory = world.farmSaleHistory;
   const value = world.productionValue;
   const offer = farmSaleOffer(world);
@@ -48,6 +49,7 @@ test('sale history codecs retain exact large values and migrate old records with
   const migrated = decodeWorldRecord(record);
   assert.equal(migrated.completedRuns, 8);
   assert.deepEqual(migrated.farmSaleHistory, []);
+  migrated.legacyGuideCompleted = true;
   assert.equal(sellFarm(migrated, farmSaleOffer(migrated)), true);
   assert.equal(migrated.farmSaleHistory[0].run, 9);
 
@@ -68,8 +70,10 @@ test('a conflicting save cannot append a sale history record into persisted stat
   first.revision = await writeWorldSave(db, first);
   const stale = structuredClone(first);
   const value = first.productionValue;
+  first.legacyGuideCompleted = true;
   assert.equal(sellFarm(first, farmSaleOffer(first), saleTime), true);
   first.revision = await writeWorldSave(db, first);
+  stale.legacyGuideCompleted = true;
   assert.equal(sellFarm(stale, farmSaleOffer(stale), saleTime + 1), true);
   await assert.rejects(writeWorldSave(db, stale), { code: 'revision-conflict' });
   assert.deepEqual((await readWorldSave(db)).farmSaleHistory,

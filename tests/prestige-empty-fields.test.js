@@ -41,6 +41,7 @@ test('selling a producing farm leaves empty fields until the player plants wheat
   const offer = farmSaleOffer(world);
   const researchPoints = world.researchPoints;
   assert.ok(saleValue > 0n);
+  world.legacyGuideCompleted = true;
   assert.ok(sellFarm(world, offer, 12345));
 
   assertEmptyFarm(world);
@@ -73,6 +74,7 @@ test('selling a producing farm leaves empty fields until the player plants wheat
 
 test('save decoding preserves empty sold fields and existing scheduled production', () => {
   const sold = newWorld(0);
+  sold.legacyGuideCompleted = true;
   assert.ok(sellFarm(sold, farmSaleOffer(sold)));
   assertEmptyFarm(decodeWorldRecord(encodeWorldRecord(sold)));
 

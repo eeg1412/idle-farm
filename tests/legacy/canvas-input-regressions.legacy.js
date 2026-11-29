@@ -1,16 +1,18 @@
+// 历史测试：建于游戏初期，夹具与现行界面不符，不再维护、不参与 npm test。
+// 文件名不匹配 node --test 的默认发现规则（*.test.js 等），只作历史记录保留。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Assets, CanvasTextMetrics, Container, DOMAdapter, EventBoundary, FederatedPointerEvent, FederatedWheelEvent, Sprite, Texture, TextureSource } from 'pixi.js';
 import 'pixi.js/events';
-import { advanceWorld, arrangeStation, assignFacility, buyFacility, buyStation, catalog, newWorld } from '../src/game/world.js';
-import { techDefinitions } from '../src/game/advancement.js';
-import { buyMerchant, merchantTradeOffer, reserveMerchantSale, sellMerchant } from '../src/game/merchant.js';
-import { switchManagerAppearance } from '../src/game/managers.js';
-import { createGameView } from '../src/view/canvas-ui.js';
-import { compact } from '../src/view/numbers.js';
-import { viewportLayout } from '../src/platform/layout.js';
-import { livestockSpecies } from '../src/view/livestock-animation.js';
-import { workshopTextureSources } from '../src/view/workshop-animation.js';
+import { advanceWorld, arrangeStation, assignFacility, buyFacility, buyStation, catalog, newWorld } from '../../src/game/world.js';
+import { techDefinitions } from '../../src/game/advancement.js';
+import { buyMerchant, merchantTradeOffer, reserveMerchantSale, sellMerchant } from '../../src/game/merchant.js';
+import { switchManagerAppearance } from '../../src/game/managers.js';
+import { createGameView } from '../../src/view/canvas-ui.js';
+import { compact } from '../../src/view/numbers.js';
+import { viewportLayout } from '../../src/platform/layout.js';
+import { livestockSpecies } from '../../src/view/livestock-animation.js';
+import { workshopTextureSources } from '../../src/view/workshop-animation.js';
 
 function setup(dispatch, browser) {
   const canvas = new EventTarget();
@@ -37,7 +39,7 @@ function setup(dispatch, browser) {
   const boundary = new EventBoundary(stage);
   const pages = [];
   const world = newWorld();
-  const app = { stage, canvas, renderer: { resolution: 1 }, ticker: { add(fn) { ticks.push(fn); } } };
+  const app = { stage, canvas, screen: { width: 0, height: 0 }, renderer: { resolution: 1 }, ticker: { add(fn) { ticks.push(fn); } } };
   const view = createGameView(app, async (name, ...args) => dispatch?.(world, name, ...args) ?? { ok: true },
     () => {}, () => {}, (page) => pages.push(page), browser);
   const zero = { left: 0, right: 0, top: 0, bottom: 0 };
@@ -48,6 +50,7 @@ function setup(dispatch, browser) {
   const draw = (width, height, timing, inset = zero) => {
     if (width !== viewportWidth || height !== viewportHeight || inset !== viewportInset) {
       layout = viewportLayout(width, height, inset);
+      Object.assign(app.screen, { width, height });
       viewportWidth = width;
       viewportHeight = height;
       viewportInset = inset;

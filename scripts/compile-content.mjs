@@ -1,3 +1,7 @@
+// 历史停用：本脚本是首发 300 项目录的旧流水线，只从 docs/game-design.md §5.2 历史表与 docs/research-pacing.json
+// 生成 src/content/catalog.json（generate-game-data.mjs 仅从中读取初始品项）。运行目录 game-data.json 不使用其研发顺序
+// 或研发材料；研发前置与报价以 docs/expansion/06-research.md 和 scripts/generate-game-data.mjs 为准。
+// 停用记录见 docs/expansion/07-balance-validation.md。
 import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
 
