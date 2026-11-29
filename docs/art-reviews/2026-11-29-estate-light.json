@@ -1,0 +1,676 @@
+{
+  "artifactScope": "source and static sprite compositions",
+  "mapWidth": 390,
+  "evidenceIsLocalOnly": true,
+  "generationScript": "estate-light-evidence/compose-review.py",
+  "runtimeVerified": false,
+  "items": [
+    {
+      "id": "operations",
+      "selected": "right",
+      "offsetY": -16,
+      "files": [
+        {
+          "path": "assets/source/art/estate-ink/candidates/operations-right.png",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            75,
+            18,
+            461,
+            296
+          ],
+          "sha256": "e5c787cb681d8728dc0326b54cf61845b22e68d5797a11ad85df372f0585bdeb"
+        },
+        {
+          "path": "public/art/estate/operations.webp",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            75,
+            2,
+            461,
+            280
+          ],
+          "sha256": "fb40a19c3d6768b5e58175183361a7ed2537aa7c42527daffafaf27ebc1d1202"
+        },
+        {
+          "path": "public/art/estate-light/operations-right-albedo.webp",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            76,
+            20,
+            460,
+            296
+          ],
+          "sha256": "3fcb192d2d17c7d580c8f2a5ac0e128c354b5a95376773929acbf3842dae53e3"
+        }
+      ]
+    },
+    {
+      "id": "fish",
+      "selected": "right",
+      "offsetY": -10,
+      "files": [
+        {
+          "path": "assets/source/art/estate-ink/candidates/fish-right.png",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            38,
+            44,
+            522,
+            309
+          ],
+          "sha256": "e960addccc067a8a8bc73ea118b4b953888b1c116233fa2ad31c7f08189c6f71"
+        },
+        {
+          "path": "public/art/estate/fish.webp",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            38,
+            34,
+            522,
+            299
+          ],
+          "sha256": "978c7589b2f2353baeee20007f167a5363e86fa3704273d2ebc74d11ae97c6e3"
+        },
+        {
+          "path": "public/art/estate-light/fish-right-albedo.webp",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            36,
+            44,
+            520,
+            308
+          ],
+          "sha256": "a409ee9bc06aee3e7b9697eb5990ac2f9289ae6cbff8c38f330890cb6f9be4ae"
+        }
+      ]
+    },
+    {
+      "id": "mine",
+      "selected": "left",
+      "offsetY": 1,
+      "files": [
+        {
+          "path": "assets/source/art/estate-ink/candidates/mine-left.png",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            51,
+            18,
+            483,
+            293
+          ],
+          "sha256": "1f895b6ed8c50f3a123900fc8a42eee0587d6c25fcff72620a7d18d94090fe72"
+        },
+        {
+          "path": "public/art/estate/mine.webp",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            51,
+            19,
+            483,
+            294
+          ],
+          "sha256": "234e78645cd38a984f6ad2599b8783d3ac72b28170fc835e8b923a1161eb2d75"
+        },
+        {
+          "path": "public/art/estate-light/mine-left-albedo.webp",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            52,
+            20,
+            480,
+            292
+          ],
+          "sha256": "2925e1b56996696fa672f260f96a322e52600609d84ba975d8f3aa2e33344c32"
+        }
+      ]
+    },
+    {
+      "id": "processing",
+      "selected": "right",
+      "offsetY": -16,
+      "files": [
+        {
+          "path": "assets/source/art/estate-ink/candidates/processing-right.png",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            88,
+            18,
+            447,
+            298
+          ],
+          "sha256": "1890a4f86b73ab266df177b4bfca2c40f4bb0db72f423c08bfb5502e25f87970"
+        },
+        {
+          "path": "public/art/estate/processing.webp",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            88,
+            2,
+            447,
+            282
+          ],
+          "sha256": "7644883df5d25332b3887c7044c4121d835f1e42639787c5b9b0a9caea9bfa0f"
+        },
+        {
+          "path": "public/art/estate-light/processing-right-albedo.webp",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            92,
+            20,
+            448,
+            300
+          ],
+          "sha256": "678b55684fc50be494196fbb647d5a409c3b8c307ff3c654f64b9e1122cde7b5"
+        }
+      ]
+    },
+    {
+      "id": "refining",
+      "selected": "right",
+      "offsetY": -16,
+      "files": [
+        {
+          "path": "assets/source/art/estate-ink/candidates/refining-right.png",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            89,
+            18,
+            446,
+            297
+          ],
+          "sha256": "95c4dd659607268301059ac948861cfc53ccb0879bb306293e52e78d469e31ba"
+        },
+        {
+          "path": "public/art/estate/refining.webp",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            89,
+            2,
+            446,
+            281
+          ],
+          "sha256": "b0f122caaba930d546f577ea4b618e1cc7a9836c8b318e385222631040ac4e6d"
+        },
+        {
+          "path": "public/art/estate-light/refining-right-albedo.webp",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            88,
+            20,
+            444,
+            296
+          ],
+          "sha256": "5cf4f986f16024f1a450f41da7f21e98107ef7c0b68fa9cb40a7e939dc99fe1d"
+        }
+      ]
+    },
+    {
+      "id": "merchant-closed",
+      "selected": "right",
+      "offsetY": -16,
+      "files": [
+        {
+          "path": "assets/source/art/estate-ink/candidates/merchant-closed-right.png",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            83,
+            18,
+            453,
+            309
+          ],
+          "sha256": "501ddfeae35c1f795ce9a471c1bffffe26e675c30e946094c010ad1d0d1f9b09"
+        },
+        {
+          "path": "public/art/estate/merchant-closed.webp",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            83,
+            2,
+            453,
+            293
+          ],
+          "sha256": "c50c4545b24a3cfcbd6b80034064d57199e06488e5a816d2ee7ef0c28bf63faf"
+        },
+        {
+          "path": "public/art/estate-light/merchant-closed-right-albedo.webp",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            84,
+            20,
+            452,
+            308
+          ],
+          "sha256": "0777bd6ff48e2baee4c8f010b68a57d6eed88e6b47586328b9a8840a3c6fd1ac"
+        }
+      ]
+    },
+    {
+      "id": "research",
+      "selected": "left",
+      "offsetY": -16,
+      "files": [
+        {
+          "path": "assets/source/art/estate-ink/candidates/research-left.png",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            86,
+            18,
+            448,
+            296
+          ],
+          "sha256": "b104fe8da291fb6f8f63d43eac58b73f34e4a9ef01de30dc48fde41bdc74b126"
+        },
+        {
+          "path": "public/art/estate/research.webp",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            86,
+            2,
+            448,
+            280
+          ],
+          "sha256": "6209eb9120a64714b88ae8884485a712d3b7481eb90c392fd5f51dcedf3daa40"
+        },
+        {
+          "path": "public/art/estate-light/research-left-albedo.webp",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            88,
+            20,
+            448,
+            296
+          ],
+          "sha256": "756b397bbb35344a12b4e623d04db4aab8ddc05ad2eb98ed3f0a6a5fb2b0151d"
+        }
+      ]
+    },
+    {
+      "id": "field",
+      "selected": "right",
+      "offsetY": 7,
+      "files": [
+        {
+          "path": "assets/source/art/estate-ink/candidates/field-right.png",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            51,
+            18,
+            486,
+            295
+          ],
+          "sha256": "b71d7f304ebb445d655d4cc8315f9071777226cda58189aeb04b15d317eef13f"
+        },
+        {
+          "path": "public/art/estate/field.webp",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            51,
+            25,
+            486,
+            302
+          ],
+          "sha256": "258ee4dc7d5330a8d9828afa8e52388a38280f48c8fe0eb08f6855a68f1a5186"
+        },
+        {
+          "path": "public/art/estate-light/field-right-albedo.webp",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            52,
+            20,
+            484,
+            296
+          ],
+          "sha256": "97123ba84faf95d81476c8c0c0ce215b4dee4b8b2fad4bc09f31c79aea5baf50"
+        }
+      ]
+    },
+    {
+      "id": "livestock",
+      "selected": "right",
+      "offsetY": 8,
+      "files": [
+        {
+          "path": "assets/source/art/estate-ink/candidates/livestock-right.png",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            43,
+            31,
+            492,
+            294
+          ],
+          "sha256": "6e0127caa466ec713931018a886ca94c510a2af213b5f9a405c6f96d7c7008ee"
+        },
+        {
+          "path": "public/art/estate/livestock.webp",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            43,
+            39,
+            492,
+            302
+          ],
+          "sha256": "156bd231360a497eebc63d3e2e7c0645fb6067bf74ca4662b993c1cbd2def12c"
+        },
+        {
+          "path": "public/art/estate-light/livestock-right-albedo.webp",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            44,
+            32,
+            492,
+            296
+          ],
+          "sha256": "0d87d5508839988175ab967785f5b96d71669589a241e9615603b373ab842d25"
+        }
+      ]
+    },
+    {
+      "id": "warehouse",
+      "selected": "left",
+      "offsetY": -14,
+      "files": [
+        {
+          "path": "assets/source/art/estate-ink/candidates/warehouse-left.png",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            70,
+            18,
+            464,
+            297
+          ],
+          "sha256": "5d7c095559947195fb3037a598f122f9434cf37f82dcc3012b68fceea4601408"
+        },
+        {
+          "path": "public/art/estate/warehouse.webp",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            70,
+            4,
+            464,
+            283
+          ],
+          "sha256": "959eea8a3fdb7d0675a082bf256fa194ced3536e94196b3b554ec1f94161fd42"
+        },
+        {
+          "path": "public/art/estate-light/warehouse-left-albedo.webp",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            72,
+            20,
+            464,
+            296
+          ],
+          "sha256": "ecc9edb9cdaa9d3cbd9e5cf0d2226e6e1ee2cecb85919a98010114e32acc22d8"
+        }
+      ]
+    },
+    {
+      "id": "tasks",
+      "selected": "left",
+      "offsetY": 12,
+      "files": [
+        {
+          "path": "assets/source/art/estate-ink/candidates/tasks-left.png",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            81,
+            18,
+            455,
+            296
+          ],
+          "sha256": "5578d54f6897e1bbff19606993791969c2fcd2026915d54724223e6c57058940"
+        },
+        {
+          "path": "public/art/estate/tasks.webp",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            81,
+            30,
+            455,
+            308
+          ],
+          "sha256": "ecec1341a5f2e90928f17c6d1f020339ccb941bd7aad6b511b85ea0639d78912"
+        },
+        {
+          "path": "public/art/estate-light/tasks-left-albedo.webp",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            80,
+            20,
+            456,
+            296
+          ],
+          "sha256": "6c32d5cc6aef644d0685f1aa89c93e0b49ed769c66b727c5a793358cd0bd0197"
+        }
+      ]
+    },
+    {
+      "id": "orders",
+      "selected": "right",
+      "offsetY": -16,
+      "files": [
+        {
+          "path": "assets/source/art/estate-ink/candidates/orders-right.png",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            96,
+            18,
+            443,
+            297
+          ],
+          "sha256": "491487e79646dbe38dcf8bad0fd82ea7ec7852bd8c2104dacd596526043f4a50"
+        },
+        {
+          "path": "public/art/estate/orders.webp",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            96,
+            2,
+            443,
+            281
+          ],
+          "sha256": "6b058b7c3fe6e702e048d5e326d0357875c91fa801fdb5e836a7a629431e1ec7"
+        },
+        {
+          "path": "public/art/estate-light/orders-right-albedo.webp",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            96,
+            20,
+            444,
+            296
+          ],
+          "sha256": "4dc4f750b62e215a9439064d2b5e55ba65058dc5f71611ca2beca522ce06f7e6"
+        }
+      ]
+    },
+    {
+      "id": "merchant",
+      "selected": "right",
+      "offsetY": -16,
+      "files": [
+        {
+          "path": "assets/source/art/estate-ink/candidates/merchant-right.png",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            83,
+            18,
+            453,
+            309
+          ],
+          "sha256": "5b5f0c6d227f9d7a9f186d8dbd9f788715d66836241e291c72502e9fe697429d"
+        },
+        {
+          "path": "public/art/estate/merchant.webp",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            83,
+            2,
+            453,
+            293
+          ],
+          "sha256": "3f42ee1fbc4e883455a440c56d47047025a9e7d0c4da302d25c119a0d204f3ec"
+        },
+        {
+          "path": "public/art/estate-light/merchant-right-albedo.webp",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            84,
+            20,
+            452,
+            308
+          ],
+          "sha256": "23ebe68357810f5b8fc1f0feee1a8672c3b5e9b864b2a339e9a6064f6c9980b3"
+        }
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "path": "estate-light-evidence/map-390-closed.png",
+      "sha256": "a03e06b582280f96252e20fe82a7f5509712e205df9112460133769506b26d85"
+    },
+    {
+      "path": "estate-light-evidence/map-390-open.png",
+      "sha256": "592ab4cda7f83ba4398ba97195e4012b91b092157e89ab6b23eb409a1409a982"
+    },
+    {
+      "path": "estate-light-evidence/nearest-1.png",
+      "sha256": "c2183ea8e3e6c47aa482a5a51bd88834871ddb55b970c79a78ad1a5e93154917"
+    },
+    {
+      "path": "estate-light-evidence/nearest-2.png",
+      "sha256": "fa752647dc4813ed9d19fb133da820a71964398a9d331f3fc630eac90e2dd788"
+    },
+    {
+      "path": "estate-light-evidence/nearest-3.png",
+      "sha256": "19e660168af307796180a54beabb294ebb04c5583a5f98c5978b4bc9c5953b6a"
+    },
+    {
+      "path": "estate-light-evidence/nearest-4.png",
+      "sha256": "3696f3e1ea07570201866c091a9c12a8826cd1798760013ab7cfc7a11027d806"
+    },
+    {
+      "path": "estate-light-evidence/nearest-5.png",
+      "sha256": "2f53ac29452698706e94714b0de4fa0643f09e9674df87e77bd09356fc65bd7d"
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-import { Container, FillGradient, Graphics, ImageSource, Rectangle, Sprite, Text, TextStyle, CanvasTextMetrics, Texture, Assets, UPDATE_PRIORITY } from 'pixi.js';
+import { Container, FillGradient, Graphics, ImageSource, Rectangle, RendererType, Sprite, Text, TextStyle, CanvasTextMetrics, Texture, Assets, UPDATE_PRIORITY } from 'pixi.js';
 import data from '../content/game-data.json' with { type: 'json' };
 import { activeGuideTask } from '../game/objectives.js';
 import { managerIds, managerStatus } from '../game/managers.js';
@@ -533,8 +533,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   let pendingPageGuide;
   let lastBannerFadeAt;
   let parkedEstateAtmosphere;
-  let parkedEstateResearch;
   let parkedEstateWeather;
+  let parkedEstateLiveScenes;
   let lastResearchReady;
   // Any change to the stage sets this; the stage is rendered only on dirty frames (plus a slow
   // safety refresh), never skipped when something may have changed.
@@ -544,6 +544,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   const openingTasks = createLoadingTasks(markDirty);
   const weatherCloudUrl = estateCloudAssetUrl();
   const estateWeatherSession = createEstateWeatherSession();
+  // One cosmetic clock per browser session, shared across page and map rebuilds.
+  const estateDayTimeOffset = 8 - performance.now() / 1000;
   let openingScreen;
   let progressTiming;
   let progressEpoch;
@@ -4771,9 +4773,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       loadImage: loadAnimationImage,
       loadAtmosphereImage: loadOptionalAnimationImage,
       markDirty,
+      lightingEnabled: app.renderer.type === RendererType.WEBGL,
+      live3dEnabled: app.renderer.type === RendererType.WEBGL && app.renderer.context?.webGLVersion === 2,
+      managerGenders: estateManagerGenders(world),
+      dayTimeOffset: estateDayTimeOffset,
       retainedAtmosphere: parkedEstateAtmosphere,
-      retainedResearch: parkedEstateResearch,
       retainedWeather: parkedEstateWeather,
+      retainedLiveScenes: parkedEstateLiveScenes,
       weatherSession: estateWeatherSession,
       getWeatherCloud: () => textures.get(weatherCloudUrl),
       merchantUnlocked: merchantStatus(world).unlocked,
@@ -4784,8 +4790,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       focusedIndex: focusIndex - firstControl,
     });
     parkedEstateAtmosphere = undefined;
-    parkedEstateResearch = undefined;
     parkedEstateWeather = undefined;
+    parkedEstateLiveScenes = undefined;
     const map = estateMap;
     setupScrollTarget(parent, body, locals[homePage], 0, width, 0, height, map.height, undefined,
       [(scroll) => map.setViewport(scroll, height)]);
@@ -5129,10 +5135,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       // A non-map page (or a throwing build) cannot leave detached map animations alive.
       parkedEstateAtmosphere?.destroy();
       parkedEstateAtmosphere = undefined;
-      parkedEstateResearch?.destroy();
-      parkedEstateResearch = undefined;
       parkedEstateWeather?.destroy();
       parkedEstateWeather = undefined;
+      for (const scene of parkedEstateLiveScenes?.values() ?? []) scene.destroy();
+      parkedEstateLiveScenes = undefined;
       building = false;
     }
     drawn = { layout, world, status, epoch: progressTiming?.epoch,
@@ -5160,6 +5166,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     return lastResearchReady.tabs;
   }
 
+  function estateManagerGenders(world) {
+    return Object.fromEntries(managerIds.map((role) => [role, managerStatus(world, role)?.gender]));
+  }
+
   // Every value the estate map and its HUD read from `world` (build's home branch). Production
   // completions change inventory and statistics but none of these, so they keep the drawn map.
   function homeViewKey(world) {
@@ -5172,6 +5182,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       ordersReady: hasDeliverableOrder(world),
       guideTaskName: activeGuideTask(world)?.name,
       merchantUnlocked: merchantStatus(world).unlocked,
+      managerGenders: estateManagerGenders(world),
     };
   }
 
@@ -5203,8 +5214,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     visiblePlotIds.clear();
     imagesInUse = new Set();
     parkedEstateAtmosphere = estateMap?.parkAtmosphere();
-    parkedEstateResearch = estateMap?.parkResearch();
     parkedEstateWeather = estateMap?.parkWeather();
+    parkedEstateLiveScenes = estateMap?.parkLiveScenes();
     for (const child of root.removeChildren()) child.destroy({ children: true });
     controls = [];
     scrollTarget = undefined;

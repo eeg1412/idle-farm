@@ -1,0 +1,62 @@
+{
+  "operations": {
+    "width": 127,
+    "height": 166,
+    "pixelsPerUnit": 62.95637896690597
+  },
+  "tasks": {
+    "width": 109,
+    "height": 166,
+    "pixelsPerUnit": 60.96858342171751
+  },
+  "livestock": {
+    "width": 166,
+    "height": 131,
+    "pixelsPerUnit": 45.6437750166767
+  },
+  "field": {
+    "width": 126,
+    "height": 166,
+    "pixelsPerUnit": 50.650283570291776
+  },
+  "fish": {
+    "width": 166,
+    "height": 104,
+    "pixelsPerUnit": 44.11220815128826
+  },
+  "warehouse": {
+    "width": 110,
+    "height": 166,
+    "pixelsPerUnit": 71.8149282627169
+  },
+  "orders": {
+    "width": 92,
+    "height": 84,
+    "pixelsPerUnit": 38.77468118954123
+  },
+  "merchant-flag": {
+    "width": 84,
+    "height": 90,
+    "pixelsPerUnit": 37.272762306757635,
+    "widthFactor": 0.002257336343115124,
+    "period": 0.72
+  },
+  "merchant-lamp": {
+    "width": 36,
+    "height": 81,
+    "pixelsPerUnit": 30.24247985178888,
+    "widthFactor": 0.002257336343115124,
+    "period": 3.2
+  },
+  "smoke": {
+    "width": 140,
+    "height": 166,
+    "pixelsPerUnit": 70.07810632610978
+  },
+  "research-bubbles": {
+    "width": 44,
+    "height": 44,
+    "pixelsPerUnit": 32.97814746352227,
+    "period": 0.64
+  }
+}

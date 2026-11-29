@@ -1,13 +1,18 @@
-import { Container, Graphics, Sprite, Text } from 'pixi.js';
+import { Color, Container, Graphics, Sprite, Text } from 'pixi.js';
+import inkVisuals from '../content/estate-ink-visuals.json' with { type: 'json' };
+import groundCasters from '../content/estate-ground-casters.json' with { type: 'json' };
 import { mountEstateAtmosphere } from './estate-atmosphere.js';
+import { mountEstateGroundLight } from './estate-ground-light.js';
+import { estateDayAt, estateDaySeconds } from './estate-day-cycle.js';
+import { mountEstateNightGround } from './estate-night-ground.js';
+import { estateMineCycleSeconds } from './estate-mine-cycle.js';
 import { mountEstateWeather } from './estate-weather.js';
+import { estateManagerAssetPaths, mountEstateManagerRoaming } from './estate-manager-roaming.js';
 import {
-  estateMerchantAsset, estateMerchantAssetNames, estateMerchantMotionBounds, mountEstateMerchant,
-} from './estate-merchant.js';
-import {
-  estateResearchAsset, estateResearchAssetNames, estateResearchFootprint, estateResearchMotionBounds, mountEstateResearch,
-} from './estate-research.js';
-import { assetUrl } from './asset-url.js';
+  estateLiveArtBounds, estateLiveArtUnit, estateLiveBuildingAssetPaths, estateLiveViewportPadding, mountEstateLiveScene,
+} from './estate-live-scene.js';
+import { estateLiveMotionAssetPaths, mountEstateLiveMotion } from './estate-live-motion.js';
+import { assetUrl, reportAssetLoadFailure } from './asset-url.js';
 
 const estateAssetPath = (name) => `art/estate/${name}.webp`;
 export const estateAssetUrl = (name) => assetUrl(estateAssetPath(name));
@@ -15,107 +20,38 @@ export const estateMapAspect = 2.36;
 const buildingArtWidth = 536;
 const buildingArtHeight = 320;
 const signWidthRatio = 0.224;
-const turn = Math.PI * 2;
-const mineCartTilt = 10 * Math.PI / 180;
-// Both chimneys use the same default plume dimensions in map-width units;
-// layout-editor scale overrides still scale each building's plume with it.
-// Three staggered puffs keep smoke visible across each wrap.
-const chimneySmokeStyle = {
-  size: 88, pivot: [0.28, 0.93], rise: 20, drift: 12,
-  period: 4.4, puffCount: 3, peakAlpha: 0.62,
-};
+const taskGuideArrowHeight = 3;
 
 function cycle(time, period) {
   return (time % period) / period;
 }
 
-// Centers use map-width units on both axes. Footprints are source pixel bounds
-// at half opacity, so transparent padding does not change scale.
-// Props use position and longest side in the same 536 × 320 source space.
-// A sign anchor can follow a facade axis or a distinct part of the footprint.
+// Centers use map-width units on both axes. Registrations use the 536 × 320 art coordinate system.
 const sites = [
-  { id: 'operations', label: '经营', center: [0.7621, 0.3134], footprint: [9, 27, 527, 311],
-    widthRatio: 0.38, prop: [329, 194, 65], pivot: [0.5, 0.09], signAnchorX: 250,
-    animate(sprite, time, unit, scale) {
-      const phase = turn * cycle(time, 2.7);
-      sprite.scale.x = scale * (0.87 + 0.13 * Math.cos(phase));
-      sprite.rotation = 0.055 * Math.sin(phase);
-    } },
-  { id: 'tasks', label: '任务', center: [0.2131, 0.3063], footprint: [78, 31, 457, 310],
-    widthRatio: 0.2, prop: [389, 122, 94], pivot: [0.52, 0.07],
-    animate(sprite, time) {
-      sprite.rotation = 0.09 * Math.sin(turn * cycle(time, 3.4));
-      sprite.alpha = 0.94 + 0.06 * Math.sin(turn * cycle(time, 1.8));
-    } },
+  { id: 'operations', label: '经营', center: [0.7621, 0.3134], widthRatio: 0.38, motionPeriod: 2.7 },
+  { id: 'tasks', label: '任务', center: [0.2131, 0.3063], widthRatio: 0.2, motionPeriod: 3.4 },
 
-  { id: 'livestock', label: '畜牧', center: [0.1947, 0.6626], footprint: [33, 21, 503, 309],
-    widthRatio: 0.37, prop: [226, 264, 113], pivot: [0.5, 0.96],
-    animate(sprite, time, unit, scale) {
-      sprite.scale.y = scale * (1 + 0.078 * Math.sin(turn * cycle(time, 2.8)));
-    } },
-  { id: 'field', label: '田地', center: [0.7484, 0.7758], footprint: [39, 18, 497, 310],
-    widthRatio: 0.408, prop: [398, 221, 89], pivot: [0.513, 0.982],
-    animate(sprite, time) {
-      sprite.rotation = 0.12 * Math.sin(turn * cycle(time, 3.5));
-    } },
+  { id: 'livestock', label: '畜牧', center: [0.1947, 0.6626], widthRatio: 0.37, motionPeriod: 2.8 },
+  { id: 'field', label: '田地', center: [0.7484, 0.7758], widthRatio: 0.408, motionPeriod: 3.5 },
 
-  { id: 'fish', label: '鱼塘', center: [0.6584, 1.2769], footprint: [11, 126, 528, 309],
-    // Center the plaque on the inland pond; the offshore cages share its entry.
-    widthRatio: 0.504, prop: [147, 245, 64], signAnchorX: 164,
-    // Give the mine the narrow decorative fringe shared by their hit boxes.
-    hitInsetLeft: 20,
-    animate(sprite, time, unit, scale, x, y) {
-      const phase = cycle(time, 8.4);
-      const angle = turn * phase;
-      sprite.position.set(x + 28 * unit * Math.cos(angle), y + 12 * unit * Math.sin(angle));
-      sprite.scale.x = phase < 0.5 ? scale : -scale;
-      sprite.alpha = 0.8;
-    } },
-  { id: 'mine', label: '矿洞', center: [0.2262, 1.385], footprint: [27, 37, 508, 309],
-    // The cart's near wheels ride the near rail: the rails fall about 1/3 to the right, so the
-    // path follows that slope and the level-drawn cart tilts 10 degrees along the track.
-    widthRatio: 0.38, prop: [328, 276, 132], pivot: [0.5, 0.93],
-    animate(sprite, time, unit, scale, x, y) {
-      const angle = turn * cycle(time, 7.5);
-      sprite.rotation = mineCartTilt;
-      sprite.position.set(x + 51 * unit * Math.sin(angle), y + 16.5 * unit * Math.sin(angle));
-    } },
+  { id: 'fish', label: '鱼塘', center: [0.6584, 1.2769],
+    widthRatio: 0.504, motionPeriod: 1.4, signLift: 28, hitInsetLeft: 20 / 517 },
+  { id: 'mine', label: '矿洞', center: [0.2262, 1.385], widthRatio: 0.38, motionPeriod: estateMineCycleSeconds },
 
-  { id: 'processing', label: '料坊', center: [0.6515, 1.6266], footprint: [32, 24, 504, 309],
-    widthRatio: 0.37, prop: [348, 223, 152], smoke: { origin: [330, 32], phaseOffset: 0 },
-    animate(sprite, time) {
-      sprite.rotation = turn * cycle(time, 8);
-    } },
-  { id: 'refining', label: '工房', center: [0.2226, 1.7611], footprint: [28, 30, 506, 309],
-    widthRatio: 0.34, smoke: { origin: [403, 37], phaseOffset: 1.1 } },
+  { id: 'processing', label: '料坊', center: [0.6515, 1.6266], widthRatio: 0.37, motionPeriod: 8 },
+  { id: 'refining', label: '工房', center: [0.2226, 1.7611], widthRatio: 0.34, smokePhase: 1.1 },
 
-  { id: 'research', label: '研发', center: [0.2596, 2.1034], footprint: estateResearchFootprint,
-    widthRatio: 0.344, signAnchorX: 228 },
-  { id: 'warehouse', label: '仓库', center: [0.7205, 1.94], footprint: [30, 21, 506, 309],
-    widthRatio: 0.37, prop: [484, 118, 106], pivot: [0.51, 0.08],
-    animate(sprite, time, unit, scale) {
-      const lift = (1 + Math.cos(turn * cycle(time, 6.7))) / 2;
-      sprite.scale.y = scale * (0.72 + 0.28 * lift);
-    } },
-  // Append the travelling cart so the existing motion phases keep their indices.
-  { id: 'merchant', label: '行脚商', center: [0.4923, 0.504], footprint: [54, 15, 497, 307],
-    widthRatio: 0.198 },
-  { id: 'orders', label: '订单中心', center: [0.5017, 0.9955], footprint: [34, 27, 502, 308],
-    widthRatio: 0.258, prop: [199, 79, 92], pivot: [0.5, 4 / 84],
-    animate(sprite, time) {
-      sprite.rotation = 0.095 * Math.sin(turn * cycle(time, 3.8));
-    } },
+  { id: 'research', label: '研发', center: [0.2596, 2.1034], widthRatio: 0.344 },
+  { id: 'warehouse', label: '仓库', center: [0.7205, 1.94], widthRatio: 0.37, motionPeriod: 6.7 },
+  { id: 'merchant', label: '行脚商', center: [0.4923, 0.504], widthRatio: 0.198 },
+  { id: 'orders', label: '订单中心', center: [0.5017, 0.9955], widthRatio: 0.258, motionPeriod: 3.8 },
 ];
 
-// Every art/estate image the map can request through applyImage (build-time manifest check).
+// Every asset the map can request (build-time manifest check).
 export function estateMapAssetPaths() {
-  const names = new Set(['background', 'sign', ...estateMerchantAssetNames(), ...estateResearchAssetNames()]);
-  for (const site of sites) {
-    if (site.id !== 'merchant' && site.id !== 'research') names.add(site.id);
-    if (site.prop && site.animate) names.add(`${site.id}-motion`);
-    if (site.smoke) names.add('refining-motion');
-  }
-  return [...names].map(estateAssetPath);
+  return ['background', 'sign'].map(estateAssetPath).concat(
+    estateManagerAssetPaths(), estateLiveBuildingAssetPaths(), estateLiveMotionAssetPaths(),
+  );
 }
 
 export function getEstateLayout() {
@@ -135,15 +71,15 @@ function fitSprite(sprite, texture, width, height) {
   sprite.texture = texture;
   sprite.scale.set(scale);
   sprite.visible = true;
-  return scale;
 }
 
 function taskGuide(parent, name, width, height, buildingTop, signBottom, hudBottom, focused) {
-  const span = Math.min(176, Math.round(width * 0.43));
+  const span = Math.min(160, Math.round(width * 0.4));
   const margin = 4;
   const center = Math.max(margin + span / 2, Math.min(width - margin - span / 2, parent.x));
-  const below = buildingTop - 3 - height < hudBottom;
-  const top = below ? signBottom + 3 : buildingTop - 3 - height;
+  const aboveTop = buildingTop - taskGuideArrowHeight - height;
+  const below = aboveTop < hudBottom;
+  const top = below ? signBottom + taskGuideArrowHeight : aboveTop;
   const guide = parent.addChild(new Container({ label: 'estate-guide-task' }));
   guide.position.set(center - parent.x, top - parent.y);
   const fill = 0xfff1c6;
@@ -152,12 +88,12 @@ function taskGuide(parent, name, width, height, buildingTop, signBottom, hudBott
     .fill(fill).stroke({ color: border, width: focused ? 2 : 1 });
   const arrowX = parent.x - center;
   const arrowBase = below ? 0 : height;
-  const arrowTip = below ? -3 : height + 3;
+  const arrowTip = arrowBase + (below ? -taskGuideArrowHeight : taskGuideArrowHeight);
   const lineWidth = focused ? 2 : 1;
   // The pointer's fill reaches past the bubble border so no seam line shows at its base;
   // only its two slanted sides are outlined.
-  const overlap = (below ? 1 : -1) * (lineWidth + 0.5);
-  frame.poly([arrowX - 5, arrowBase + overlap, arrowX, arrowTip, arrowX + 5, arrowBase + overlap]).fill(fill);
+  const arrowFill = arrowBase + (below ? 1 : -1) * (lineWidth + 0.5);
+  frame.poly([arrowX - 5, arrowFill, arrowX, arrowTip, arrowX + 5, arrowFill]).fill(fill);
   frame.moveTo(arrowX - 5, arrowBase).lineTo(arrowX, arrowTip).lineTo(arrowX + 5, arrowBase)
     .stroke({ color: border, width: lineWidth });
   guide.addChild(frame);
@@ -165,7 +101,7 @@ function taskGuide(parent, name, width, height, buildingTop, signBottom, hudBott
     text: `任务 · ${name}`,
     style: {
       fontFamily: 'system-ui, "PingFang SC", "Microsoft YaHei", sans-serif',
-      fontSize: Math.max(13, Math.min(17, Math.round(width * 0.04))), fontWeight: '800', fill: 0x412918,
+      fontSize: Math.max(12, Math.min(15, Math.round(width * 0.036))), fontWeight: '800', fill: 0x412918,
     },
   }));
   caption.anchor.set(0.5);
@@ -180,29 +116,39 @@ let hoveredSite = null;
 
 export function mountEstateMap(parent, {
   width, insetTop, onOpen, bind, markDirty, getImage, loadImage, loadAtmosphereImage = loadImage,
-  researchReady, ordersReady, returnGiftSites, guideTaskName, focusedIndex, layoutOverrides, retainedAtmosphere, retainedResearch,
+  researchReady, ordersReady, returnGiftSites, guideTaskName, focusedIndex, layoutOverrides, retainedAtmosphere,
   weatherSession, getWeatherCloud, retainedWeather,
-  merchantUnlocked = true,
+  merchantUnlocked = true, lightingEnabled = false,
+  managerGenders, live3dEnabled = false, retainedLiveScenes,
+  dayTimeOffset = 0,
 }) {
   const height = Math.round(width * estateMapAspect);
   const preload = width * 0.22;
   const signWidth = Math.round(width * signWidthRatio);
   const signHeight = signWidth * 110 / 516;
   const signGap = Math.max(2, Math.round(width * 0.009));
-  const smokeUnit = width * 0.37 / 472;
-  let researchMotion;
+  const useGameLayout = Boolean(managerGenders) && !layoutOverrides;
+  const liveScenes = new Map();
+  let groundLightPending = false;
+  let refreshGroundLight = () => {};
+  let day;
+  let dayTick = -1;
+  const terrainColor = new Color();
   const labelSize = Math.max(13, Math.min(23, Math.round(signHeight * 0.76)));
-  const guideHeight = Math.max(26, Math.round(width * 0.068));
+  const guideHeight = Math.max(18, Math.min(20, Math.round(width * 0.05)));
   // The coin display ends 48px below the top safe inset.
   const hudBottom = insetTop === undefined ? 0 : insetTop + 50;
-  function applyImage(name, mount) {
-    const url = estateAssetUrl(name);
+  function applyTexture(url, mount) {
     const cached = getImage?.(url);
     // A rebuild can render before a resolved promise's continuation runs.
     if (cached) mount(cached);
     else loadImage(url).then(mount);
   }
+  function applyImage(name, mount) {
+    applyTexture(estateAssetUrl(name), mount);
+  }
   const backgroundLayer = parent.addChild(new Container({ label: 'estate-background-layer' }));
+  const groundLightLayer = parent.addChild(new Container({ label: 'estate-ground-light-layer', eventMode: 'none' }));
   const buildingLayer = parent.addChild(new Container({ label: 'estate-building-layer' }));
   const signLayer = parent.addChild(new Container({ label: 'estate-sign-layer' }));
   const controlLayer = parent.addChild(new Container({ label: 'estate-control-layer' }));
@@ -244,24 +190,34 @@ export function mountEstateMap(parent, {
     }
   } else retainedWeather?.destroy();
 
+  const groundLight = lightingEnabled && mountEstateGroundLight(groundLightLayer, width, height);
+  const nightGround = useGameLayout && live3dEnabled && mountEstateNightGround(groundLightLayer);
+  if (nightGround) parent.once('destroyed', () => nightGround.destroy());
+
   const entries = sites.map((site, index) => {
-    const override = layoutOverrides?.[site.id];
+    const { id, label, hitInsetLeft = 0, signLift = 0 } = site;
+    const override = layoutOverrides?.[id];
     const [centerX, centerY] = override?.center ?? site.center;
     const widthRatio = override?.widthRatio ?? site.widthRatio;
-    const {
-      id, label, footprint: [artLeft, artTop, artRight, artBottom], prop, pivot,
-      signAnchorX = (artLeft + artRight) / 2, hitInsetLeft = 0,
-    } = site;
-    const unit = width * widthRatio / (artRight - artLeft);
-    const effectiveSmokeUnit = smokeUnit * widthRatio / site.widthRatio;
-    const x = Math.round(width * centerX);
+    const { footprint, signAnchorX = (footprint[0] + footprint[2]) / 2 } = inkVisuals[id];
+    const [artLeft, , artRight, artBottom] = footprint;
+    const variant = id === 'merchant' && !merchantUnlocked ? 'merchant-closed' : id;
+    const [modelLeft, modelTop, modelRight, modelBottom] = estateLiveArtBounds(variant) ?? footprint;
+    const unit = useGameLayout ? estateLiveArtUnit(variant, width) : width * widthRatio / (artRight - artLeft);
+    const siteWidth = (artRight - artLeft) * unit;
+    const mapCenterX = Math.round(width * centerX);
+    const edgeMargin = Math.round(width * 0.01);
+    // At the shared scale, keep the outside buildings inside the map without shrinking them.
+    const minX = Math.ceil(edgeMargin + (buildingArtWidth / 2 - modelLeft) * unit);
+    const maxX = Math.floor(width - edgeMargin - (modelRight - buildingArtWidth / 2) * unit);
+    const x = useGameLayout ? Math.max(minX, Math.min(maxX, mapCenterX)) : mapCenterX;
     const y = Math.round(width * centerY);
     const buildingSize = buildingArtWidth * unit;
-    const buildingHeight = buildingArtHeight * unit;
-    const signTop = (artBottom - buildingArtHeight / 2) * unit + signGap;
-    const buildingTop = y + (artTop - buildingArtHeight / 2) * unit;
-    const buildingLeft = x - buildingSize / 2 + (artLeft + hitInsetLeft) * unit;
-    const buildingRight = x - buildingSize / 2 + artRight * unit;
+    const signTop = (artBottom - buildingArtHeight / 2 - signLift) * unit + signGap;
+    const buildingTop = y + (modelTop - buildingArtHeight / 2) * unit;
+    const buildingLeft = x - buildingSize / 2 + modelLeft * unit + hitInsetLeft * siteWidth;
+    const buildingRight = x - buildingSize / 2 + modelRight * unit;
+    const buildingBottom = y + (modelBottom - buildingArtHeight / 2) * unit;
     const signBottom = y + signTop + signHeight;
     const art = new Container({ label: `estate-scene-${id}` });
     art.position.set(x, y);
@@ -273,27 +229,50 @@ export function mountEstateMap(parent, {
     plaque.visible = false;
     signLayer.addChild(plaque);
 
-    const building = art.addChild(emptySprite(`estate-building-${id}`));
-    const merchantMotion = id === 'merchant'
-      ? mountEstateMerchant(art, { unit, unlocked: merchantUnlocked, applyImage, markDirty }) : undefined;
-    if (id === 'research') {
-      if (retainedResearch?.matches(unit)) researchMotion = retainedResearch.attach(art);
-      else {
-        retainedResearch?.destroy();
-        researchMotion = mountEstateResearch(art, { unit, applyImage, markDirty });
-      }
+    const modelStatus = new Text({ text: '', style: {
+      fontFamily: 'system-ui, "PingFang SC", "Microsoft YaHei", sans-serif', fontSize: labelSize,
+      fill: 0x412918, stroke: { color: 0xffedc1, width: 2 },
+    } });
+    modelStatus.anchor.set(0.5);
+    modelStatus.visible = false;
+
+    function showModelStatus(message) {
+      modelStatus.text = message;
+      modelStatus.visible = true;
+      markDirty();
     }
-    const researchAnimation = id === 'research' ? researchMotion : undefined;
-    const motion = prop && site.animate ? art.addChild(emptySprite(`estate-motion-${id}`, pivot)) : undefined;
-    const [propX, propY, motionSize] = prop ?? [buildingArtWidth / 2, buildingArtHeight / 2, 0];
-    const motionX = (propX - buildingArtWidth / 2) * unit;
-    const motionY = (propY - buildingArtHeight / 2) * unit;
-    motion?.position.set(motionX, motionY);
-    const chimney = site.smoke;
-    const chimneySmoke = chimney ? Array.from({ length: chimneySmokeStyle.puffCount }, (_, part) =>
-      art.addChild(emptySprite(`estate-${id}-smoke-${part}`, chimneySmokeStyle.pivot))) : [];
-    const smokeX = chimney ? (chimney.origin[0] - buildingArtWidth / 2) * unit : 0;
-    const smokeY = chimney ? (chimney.origin[1] - buildingArtHeight / 2) * unit : 0;
+    function showPartError(part, error) {
+      showModelStatus(`${label}${part}加载失败`);
+      console.error(`庄园 ${id} ${part}加载失败`, error);
+      reportAssetLoadFailure();
+    }
+    let liveScene;
+    let liveMotion;
+    function mountMotion() {
+      if (!liveScene?.ready || liveMotion) return;
+      liveMotion = mountEstateLiveMotion({ id, variant, root: liveScene.root,
+        loadModel: (path) => liveScene.loadModel(path), markDirty,
+        onError: (error) => showPartError('动件', error),
+      });
+    }
+    if (live3dEnabled) {
+      const options = { id: variant, unit, markDirty, assetUrl, onReady() {
+        if (day) liveScene?.setDaylight(day);
+        modelStatus.visible = false;
+        groundLightPending = true;
+        mountMotion();
+        markDirty();
+      }, onError(error) {
+        showModelStatus(`${label}模型加载失败`);
+        console.error(`庄园 ${id} 模型加载失败`, error);
+      } };
+      liveScene = retainedLiveScenes?.get(variant)?.attach(art, options) ?? mountEstateLiveScene(art, options);
+      retainedLiveScenes?.delete(variant);
+      liveScenes.set(variant, liveScene);
+      mountMotion();
+      parent.once('destroyed', () => liveMotion?.destroy());
+    }
+    art.addChild(modelStatus);
     const sign = plaque.addChild(emptySprite(`estate-sign-${id}`));
     sign.y = signTop + signHeight / 2;
     const text = new Text({
@@ -324,7 +303,7 @@ export function mountEstateMap(parent, {
     const guide = id === 'tasks' && guideTaskName
       ? taskGuide(plaque, guideTaskName, width, guideHeight, buildingTop, signBottom, hudBottom, focus.visible) : undefined;
     const top = Math.min(buildingTop, guide?.top ?? buildingTop);
-    const bottom = Math.max(signBottom, guide?.bottom ?? signBottom);
+    const bottom = Math.max(signBottom, buildingBottom, guide?.bottom ?? signBottom);
     const left = Math.min(buildingLeft, plaqueX - signWidth / 2, guide?.left ?? buildingLeft);
     const right = Math.max(buildingRight, plaqueX + signWidth / 2, guide?.right ?? buildingRight);
     // Keep the part of the task board under the read-only coin display from opening a page.
@@ -361,90 +340,78 @@ export function mountEstateMap(parent, {
       markDirty();
     });
 
-    let artRequested = false;
-    let motionScale;
-    let smokeScale;
-    function update(time, now) {
-      if (researchAnimation) return building.visible && researchAnimation.update(now);
-      if (merchantMotion) return building.visible && merchantMotion.update(time);
-      if (!building.visible) return false;
-      let animated = false;
-      if (motion && motionScale) {
-        motion.visible = true;
-        site.animate(motion, time + index * 0.73, unit, motionScale, motionX, motionY);
-        animated = true;
-      }
-      if (smokeScale) {
-        for (let part = 0; part < chimneySmoke.length; part += 1) {
-          const sprite = chimneySmoke[part];
-          const phase = cycle(time + chimney.phaseOffset + part * chimneySmokeStyle.period / chimneySmokeStyle.puffCount,
-            chimneySmokeStyle.period);
-          sprite.visible = true;
-          sprite.position.set(smokeX + phase * chimneySmokeStyle.drift * effectiveSmokeUnit,
-            smokeY - phase * chimneySmokeStyle.rise * effectiveSmokeUnit);
-          sprite.scale.set(smokeScale * (0.53 + phase * 0.47));
-          sprite.alpha = chimneySmokeStyle.peakAlpha * Math.sin(Math.PI * phase);
-        }
-        animated = true;
-      }
-      return animated;
+    function update(time, now, getMinePhase, getLivestockHerd) {
+      const motionTime = time + index * 0.73;
+      const basePhase = site.motionPeriod ? cycle(motionTime, site.motionPeriod) : 0;
+      const phase = id === 'mine' && getMinePhase ? getMinePhase(time, basePhase) : basePhase;
+      const animated = id === 'processing' && liveScene?.update(phase);
+      const herd = id === 'livestock' ? getLivestockHerd?.(time) : undefined;
+      return liveMotion?.update(time + (site.smokePhase ?? 0), phase, now, herd) || animated;
     }
+
+    let artRequested = false;
     function loadArt() {
       if (artRequested) return;
       artRequested = true;
-      applyImage(id === 'merchant' ? estateMerchantAsset(merchantUnlocked) : id === 'research' ? estateResearchAsset : id, (texture) => {
-        if (!texture || art.destroyed) return;
-        fitSprite(building, texture, buildingSize, buildingHeight);
-        merchantMotion?.setBaseReady();
-        researchAnimation?.setBaseReady();
-        markDirty();
-      });
-      merchantMotion?.loadArt();
-      researchAnimation?.loadArt();
-      if (motion) applyImage(`${id}-motion`, (texture) => {
-        if (!texture || art.destroyed) return;
-        const size = motionSize * unit;
-        motionScale = fitSprite(motion, texture, size, size);
-        motion.visible = false;
-        if (art.visible) {
-          const now = performance.now();
-          update(now / 1000, now);
-        }
-        markDirty();
-      });
-      if (chimneySmoke.length) applyImage('refining-motion', (texture) => {
-        if (!texture || art.destroyed) return;
-        const size = chimneySmokeStyle.size * effectiveSmokeUnit;
-        for (const sprite of chimneySmoke) {
-          smokeScale = fitSprite(sprite, texture, size, size);
-          sprite.visible = false;
-        }
-        if (art.visible) {
-          const now = performance.now();
-          update(now / 1000, now);
-        }
-        markDirty();
-      });
+      if (liveScene?.ready || liveScene?.failed) return;
+      showModelStatus(liveScene ? `${label}模型加载中` : '当前设备不支持庄园 3D');
+      liveScene?.load();
     }
 
-    const motionBounds = researchAnimation ? estateResearchMotionBounds : merchantMotion ? estateMerchantMotionBounds() : undefined;
-    const animatedTop = motionBounds ? Math.min(top, y + (motionBounds[1] - buildingArtHeight / 2) * unit)
-      : chimneySmoke.length ? Math.min(top, y + smokeY - (chimneySmokeStyle.size + chimneySmokeStyle.rise) * effectiveSmokeUnit) : top;
-    const animatedBottom = motionBounds ? Math.max(bottom, y + (motionBounds[3] - buildingArtHeight / 2) * unit) : bottom;
+    const liveHalfHeight = (buildingArtHeight / 2 + estateLiveViewportPadding) * unit;
+    const shadow = lightingEnabled && (liveScene?.shadow ?? groundCasters[variant]);
+    const groundLightInstance = shadow && liveScene && {
+      cx: x, cy: y + liveScene.offsetY * unit, unit, meta: shadow,
+    };
     return {
-      id, art, plaque, top: animatedTop, bottom: animatedBottom, loadArt, update, pause: () => researchAnimation?.pause(),
+      id, art, plaque, top: Math.min(top, y - liveHalfHeight), bottom: Math.max(bottom, y + liveHalfHeight),
+      loadArt, update,
+      pause() { liveMotion?.pause(); },
+      get lightInstance() {
+        return liveScene?.ready ? groundLightInstance : undefined;
+      },
+      managerSite: { x, y, unit, art, mapShiftX: x - mapCenterX, liveScene,
+        onManagerError: (error) => showPartError('管理员', error) },
       // The entry's own hit area in map coordinates.
       bounds: { left, top: hitTop, right, bottom },
     };
   });
+  for (const scene of retainedLiveScenes?.values() ?? []) scene.destroy();
+  retainedLiveScenes?.clear();
 
   let visibleEntries = [];
+  const visibleManagerSites = new Set();
+  const roaming = useGameLayout && live3dEnabled && mountEstateManagerRoaming({
+    width, genders: managerGenders, dayTimeOffset, markDirty,
+    sites: Object.fromEntries(entries.map(({ id, managerSite }) => [id, managerSite])),
+  });
+  if (roaming) parent.once('destroyed', () => roaming.destroy());
+  parent.once('destroyed', () => {
+    for (const scene of liveScenes.values()) scene.destroy();
+  });
+  if (groundLight) {
+    refreshGroundLight = () => {
+      const staticInstances = entries.flatMap((entry) => entry.lightInstance ? [entry.lightInstance] : []);
+      if (groundLight.update(undefined, staticInstances, { top: 0, height }, staticInstances)) markDirty();
+    };
+    refreshGroundLight();
+    parent.once('destroyed', () => groundLight.destroy());
+  }
   return {
     height,
     parkAtmosphere() { return atmosphere.park(); },
-    parkResearch() { return researchMotion?.park(); },
     parkWeather() { return weather?.park(); },
-    pauseAnimations() { atmosphere.pause(); researchMotion?.pause(); weather?.pause(); },
+    parkLiveScenes() {
+      const retained = new Map();
+      for (const [id, scene] of liveScenes) retained.set(id, scene.park());
+      liveScenes.clear();
+      return retained;
+    },
+    pauseAnimations() {
+      atmosphere.pause();
+      weather?.pause();
+      for (const entry of visibleEntries) entry.pause();
+    },
     siteBounds(id) {
       const bounds = entries.find((entry) => entry.id === id)?.bounds;
       return bounds && { ...bounds };
@@ -454,21 +421,51 @@ export function mountEstateMap(parent, {
       weather?.setViewport(scroll, viewportHeight);
       const viewportEnd = scroll + viewportHeight;
       visibleEntries = [];
+      visibleManagerSites.clear();
       for (const entry of entries) {
         entry.art.visible = entry.bottom > scroll && entry.top < viewportEnd;
-        entry.plaque.visible = entry.art.visible;
+        entry.plaque.visible = entry.bottom > scroll && entry.top < viewportEnd;
         if (entry.art.visible) visibleEntries.push(entry);
         else entry.pause();
+        if (entry.bottom > scroll - preload && entry.top < viewportEnd + preload) visibleManagerSites.add(entry.id);
         if (entry.bottom > scroll - preload && entry.top < viewportEnd + preload) entry.loadArt();
       }
+      if (day) for (const entry of visibleEntries) entry.managerSite.liveScene?.setDaylight(day);
     },
     update(now, atmosphereActive = false, buildingsActive = true) {
-      let animated = atmosphere.update(now, atmosphereActive);
-      if (weather?.update(now, atmosphereActive)) animated = true;
       const time = now / 1000;
+      let animated = false;
+      const tick = Math.floor(time * 10);
+      if (useGameLayout && buildingsActive && dayTick !== tick) {
+        const worldTime = time + dayTimeOffset;
+        day = estateDayAt(worldTime);
+        day.cycleIndex = Math.floor(worldTime / estateDaySeconds);
+        day.strength *= 1 - 0.72 * (weatherSession?.rain ?? 0);
+        dayTick = tick;
+        const tint = terrainColor.setValue(day.terrainTint).toNumber();
+        if (background.tint !== tint) {
+          background.tint = tint;
+          animated = true;
+        }
+        if (atmosphere.setDaylight(Math.min(1, day.strength * 1.8))) animated = true;
+        if (groundLight?.setDaylight(day)) groundLightPending = true;
+        for (const entry of visibleEntries) {
+          if (entry.managerSite.liveScene?.setDaylight(day)) animated = true;
+        }
+        if (nightGround?.update(entries, day)) animated = true;
+      }
+      if (groundLightPending) {
+        groundLightPending = false;
+        refreshGroundLight();
+      }
+      if (atmosphere.update(now, atmosphereActive)) animated = true;
+      if (weather?.update(now, atmosphereActive, day)) animated = true;
       if (buildingsActive) {
-        for (const entry of visibleEntries) if (entry.update(time, now)) animated = true;
-      } else researchMotion?.pause();
+        if (atmosphereActive && roaming?.update(time, visibleManagerSites)) animated = true;
+        for (const entry of visibleEntries) {
+          if (entry.update(time, now, roaming?.getMinePhase, roaming?.getLivestockHerd)) animated = true;
+        }
+      } else for (const entry of visibleEntries) entry.pause();
       return animated;
     },
   };

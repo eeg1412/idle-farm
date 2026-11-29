@@ -1,0 +1,4201 @@
+{
+  "baselineCommit": "86d2227463af043152b22a683f5d9446d9aff2fb",
+  "mapSize": [
+    390,
+    920
+  ],
+  "runtimeVerified": false,
+  "evidenceIsLocalOnly": true,
+  "generationScript": {
+    "path": "estate-daylight-evidence/compose-review.py",
+    "sha256": "b5b303e13d88099dd4f5ae26e187ca5ca67225c5fdb0197fafb97c51e5915dbf"
+  },
+  "outputs": [
+    {
+      "path": "estate-daylight-evidence/field-tree-daylight-2x.png",
+      "sha256": "ffbef9ebb4cb19c16d0de029f78125fa93425da142304f6e345894bae50b84af",
+      "dimensions": [
+        1188,
+        468
+      ]
+    },
+    {
+      "path": "estate-daylight-evidence/map-390-daylight-comparison.png",
+      "sha256": "ffcadef83cf1f8d90dde3d99a924c07da7d663cd8047ccd9a04e0359d9c3f401",
+      "dimensions": [
+        1170,
+        940
+      ]
+    },
+    {
+      "path": "estate-daylight-evidence/mine-cycle-2x.png",
+      "sha256": "62be80868a8828da17ce7daee3a660b8f0c3fe58f3533a13d80223b706b6a031",
+      "dimensions": [
+        1968,
+        1920
+      ]
+    },
+    {
+      "path": "estate-daylight-evidence/movable-point-390.png",
+      "sha256": "fb7f8e48c0a7c6e486f14e2d403cbf139b499da04583181cab03057b65f2dcc5",
+      "dimensions": [
+        780,
+        245
+      ]
+    },
+    {
+      "path": "estate-daylight-evidence/operations-daylight-mask-390.png",
+      "sha256": "01024ec46e85fce292ab3445a2dbc4e756d183d044aeb0be23d3412dd07e56cb",
+      "dimensions": [
+        390,
+        920
+      ]
+    },
+    {
+      "path": "estate-daylight-evidence/operations-path-daylight-2x.png",
+      "sha256": "3b3c8520c0f508c0916088df937fc1fd04a63092bca796100a1eb9dc7ec0e79b",
+      "dimensions": [
+        1092,
+        456
+      ]
+    },
+    {
+      "path": "estate-daylight-evidence/refining-daylight-mask-390.png",
+      "sha256": "3d56c8fcfe2a67ec8966d8e33b4e2597dcc522f3e8dc73283b380432e2789b79",
+      "dimensions": [
+        390,
+        920
+      ]
+    },
+    {
+      "path": "estate-daylight-evidence/wheel-mount-2x.png",
+      "sha256": "11a4b5f3fb1653216aa5c9d7fd20387b99bd583dee7f73e2a2628db679f301f4",
+      "dimensions": [
+        2144,
+        668
+      ]
+    },
+    {
+      "path": "estate-daylight-evidence/workshops-path-daylight-2x.png",
+      "sha256": "7ab3f01bde305c1cc08f608f6fbb453a2ebbce0b826abde84146c30014a71adc",
+      "dimensions": [
+        1540,
+        420
+      ]
+    }
+  ],
+  "daylight": {
+    "sun": {
+      "direction": [
+        -0.659736158294474,
+        0.659736158294474,
+        0.3598560863424403
+      ],
+      "sky": [
+        0.55,
+        0.58,
+        0.64
+      ],
+      "bounce": [
+        0.33,
+        0.31,
+        0.3
+      ],
+      "radiance": [
+        0.86,
+        0.79,
+        0.68
+      ]
+    },
+    "tint": [
+      0.7302133220495812,
+      0.7526773895585724,
+      0.7905297426308606
+    ],
+    "daylightBasis": [
+      1,
+      0.6538989846352418
+    ]
+  },
+  "mineCycle": {
+    "seconds": 5.3,
+    "samples": [
+      {
+        "t": 0,
+        "progress": 1,
+        "cargo": 0,
+        "visible": true
+      },
+      {
+        "t": 0.55,
+        "progress": 0.725,
+        "cargo": 0,
+        "visible": true
+      },
+      {
+        "t": 1.35,
+        "progress": 0.32500000000000007,
+        "cargo": 0,
+        "visible": true
+      },
+      {
+        "t": 1.95,
+        "progress": 0.02499999999999991,
+        "cargo": 0,
+        "visible": true
+      },
+      {
+        "t": 2,
+        "progress": 0,
+        "cargo": 0,
+        "visible": false
+      },
+      {
+        "t": 2.5,
+        "progress": 0,
+        "cargo": 0,
+        "visible": false
+      },
+      {
+        "t": 2.99,
+        "progress": 0,
+        "cargo": 0,
+        "visible": false
+      },
+      {
+        "t": 3,
+        "progress": 0,
+        "cargo": 1,
+        "visible": true
+      },
+      {
+        "t": 3.3,
+        "progress": 0.1499999999999999,
+        "cargo": 1,
+        "visible": true
+      },
+      {
+        "t": 3.75,
+        "progress": 0.375,
+        "cargo": 1,
+        "visible": true
+      },
+      {
+        "t": 4.5,
+        "progress": 0.75,
+        "cargo": 1,
+        "visible": true
+      },
+      {
+        "t": 5,
+        "progress": 1,
+        "cargo": 1,
+        "visible": true
+      },
+      {
+        "t": 5.15,
+        "progress": 1,
+        "cargo": 0.4999999999999988,
+        "visible": true
+      },
+      {
+        "t": 5.29,
+        "progress": 1,
+        "cargo": 0.033333333333333215,
+        "visible": true
+      },
+      {
+        "t": 5.3,
+        "progress": 1,
+        "cargo": 0,
+        "visible": true
+      },
+      {
+        "t": 5.55,
+        "progress": 0.875,
+        "cargo": 0,
+        "visible": true
+      }
+    ],
+    "railStartEndPortal": [
+      [
+        165.1713631848649,
+        208.02480934627496
+      ],
+      [
+        396.6,
+        230.5
+      ],
+      222.6
+    ],
+    "loadedEmptyAlphaBottomsMatch": true,
+    "loadedEmptyLowerHalfPixelIdentical": false
+  },
+  "buildingLighting": {
+    "operations": {
+      "selectedAsset": "operations-right",
+      "position": [
+        297,
+        122
+      ],
+      "unit": 0.38393782383419683,
+      "geometry": {
+        "offsetY": -16,
+        "pixelsPerUnit": 41.61975259414448,
+        "groundReceiverHeight": -0.7491555466946006
+      },
+      "measurements": {
+        "prior": {
+          "medianSrgbEquivalentLuminance8": 107.3,
+          "shareBelow18PercentLinearLuminance": 0.5976
+        },
+        "no-sun": {
+          "medianSrgbEquivalentLuminance8": 99.5,
+          "shareBelow18PercentLinearLuminance": 0.7075
+        },
+        "daylight": {
+          "medianSrgbEquivalentLuminance8": 127.6,
+          "shareBelow18PercentLinearLuminance": 0.4158
+        }
+      }
+    },
+    "tasks": {
+      "selectedAsset": "tasks-left",
+      "position": [
+        83,
+        119
+      ],
+      "unit": 0.20855614973262032,
+      "geometry": {
+        "offsetY": 12,
+        "pixelsPerUnit": 58.17435976450033,
+        "groundReceiverHeight": -1.0471384757610058
+      },
+      "measurements": {
+        "prior": {
+          "medianSrgbEquivalentLuminance8": 128.5,
+          "shareBelow18PercentLinearLuminance": 0.3663
+        },
+        "no-sun": {
+          "medianSrgbEquivalentLuminance8": 119.4,
+          "shareBelow18PercentLinearLuminance": 0.4846
+        },
+        "daylight": {
+          "medianSrgbEquivalentLuminance8": 147.2,
+          "shareBelow18PercentLinearLuminance": 0.2755
+        }
+      }
+    },
+    "livestock": {
+      "selectedAsset": "livestock-right",
+      "position": [
+        76,
+        258
+      ],
+      "unit": 0.32138084632516706,
+      "geometry": {
+        "offsetY": 8,
+        "pixelsPerUnit": 44.448644326469356,
+        "groundReceiverHeight": -0.8000755978764483
+      },
+      "measurements": {
+        "prior": {
+          "medianSrgbEquivalentLuminance8": 97.1,
+          "shareBelow18PercentLinearLuminance": 0.6868
+        },
+        "no-sun": {
+          "medianSrgbEquivalentLuminance8": 89.0,
+          "shareBelow18PercentLinearLuminance": 0.7899
+        },
+        "daylight": {
+          "medianSrgbEquivalentLuminance8": 119.1,
+          "shareBelow18PercentLinearLuminance": 0.4525
+        }
+      }
+    },
+    "field": {
+      "selectedAsset": "field-right",
+      "position": [
+        292,
+        303
+      ],
+      "unit": 0.3583783783783783,
+      "geometry": {
+        "offsetY": 10,
+        "pixelsPerUnit": 44.084256262253774,
+        "groundReceiverHeight": -0.7935166127205678
+      },
+      "measurements": {
+        "prior": {
+          "medianSrgbEquivalentLuminance8": 97.1,
+          "shareBelow18PercentLinearLuminance": 0.6558
+        },
+        "no-sun": {
+          "medianSrgbEquivalentLuminance8": 86.5,
+          "shareBelow18PercentLinearLuminance": 0.764
+        },
+        "daylight": {
+          "medianSrgbEquivalentLuminance8": 117.9,
+          "shareBelow18PercentLinearLuminance": 0.497
+        }
+      }
+    },
+    "fish": {
+      "selectedAsset": "fish-right",
+      "position": [
+        257,
+        498
+      ],
+      "unit": 0.40611570247933887,
+      "geometry": {
+        "offsetY": -10,
+        "pixelsPerUnit": 39.33675760088598,
+        "groundReceiverHeight": -0.7080616368159476
+      },
+      "measurements": {
+        "prior": {
+          "medianSrgbEquivalentLuminance8": 110.9,
+          "shareBelow18PercentLinearLuminance": 0.6561
+        },
+        "no-sun": {
+          "medianSrgbEquivalentLuminance8": 99.8,
+          "shareBelow18PercentLinearLuminance": 0.7635
+        },
+        "daylight": {
+          "medianSrgbEquivalentLuminance8": 134.5,
+          "shareBelow18PercentLinearLuminance": 0.348
+        }
+      }
+    },
+    "mine": {
+      "selectedAsset": "mine-left",
+      "position": [
+        88,
+        540
+      ],
+      "unit": 0.3430555555555555,
+      "geometry": {
+        "offsetY": 1,
+        "pixelsPerUnit": 41.08593346015545,
+        "groundReceiverHeight": -0.7395468022827981
+      },
+      "measurements": {
+        "prior": {
+          "medianSrgbEquivalentLuminance8": 111.5,
+          "shareBelow18PercentLinearLuminance": 0.5756
+        },
+        "no-sun": {
+          "medianSrgbEquivalentLuminance8": 99.8,
+          "shareBelow18PercentLinearLuminance": 0.6945
+        },
+        "daylight": {
+          "medianSrgbEquivalentLuminance8": 132.0,
+          "shareBelow18PercentLinearLuminance": 0.3835
+        }
+      }
+    },
+    "processing": {
+      "selectedAsset": "processing-right",
+      "position": [
+        254,
+        634
+      ],
+      "unit": 0.401949860724234,
+      "geometry": {
+        "offsetY": -16,
+        "pixelsPerUnit": 51.42459897391286,
+        "groundReceiverHeight": -0.9256427815304313
+      },
+      "measurements": {
+        "prior": {
+          "medianSrgbEquivalentLuminance8": 111.2,
+          "shareBelow18PercentLinearLuminance": 0.6207
+        },
+        "no-sun": {
+          "medianSrgbEquivalentLuminance8": 99.8,
+          "shareBelow18PercentLinearLuminance": 0.7226
+        },
+        "daylight": {
+          "medianSrgbEquivalentLuminance8": 137.0,
+          "shareBelow18PercentLinearLuminance": 0.3296
+        }
+      }
+    },
+    "refining": {
+      "selectedAsset": "refining-right",
+      "position": [
+        87,
+        687
+      ],
+      "unit": 0.3714285714285715,
+      "geometry": {
+        "offsetY": -16,
+        "pixelsPerUnit": 51.06855300889743,
+        "groundReceiverHeight": -0.9192339541601537
+      },
+      "measurements": {
+        "prior": {
+          "medianSrgbEquivalentLuminance8": 108.6,
+          "shareBelow18PercentLinearLuminance": 0.6331
+        },
+        "no-sun": {
+          "medianSrgbEquivalentLuminance8": 98.2,
+          "shareBelow18PercentLinearLuminance": 0.7521
+        },
+        "daylight": {
+          "medianSrgbEquivalentLuminance8": 120.8,
+          "shareBelow18PercentLinearLuminance": 0.458
+        }
+      }
+    },
+    "research": {
+      "selectedAsset": "research-left",
+      "position": [
+        101,
+        820
+      ],
+      "unit": 0.37060773480662984,
+      "geometry": {
+        "offsetY": -16,
+        "pixelsPerUnit": 53.13338698303802,
+        "groundReceiverHeight": -0.9564009656946844
+      },
+      "measurements": {
+        "prior": {
+          "medianSrgbEquivalentLuminance8": 119.4,
+          "shareBelow18PercentLinearLuminance": 0.4972
+        },
+        "no-sun": {
+          "medianSrgbEquivalentLuminance8": 107.0,
+          "shareBelow18PercentLinearLuminance": 0.6439
+        },
+        "daylight": {
+          "medianSrgbEquivalentLuminance8": 134.8,
+          "shareBelow18PercentLinearLuminance": 0.3176
+        }
+      }
+    },
+    "warehouse": {
+      "selectedAsset": "warehouse-left",
+      "position": [
+        281,
+        757
+      ],
+      "unit": 0.36624365482233506,
+      "geometry": {
+        "offsetY": -14,
+        "pixelsPerUnit": 44.68984671700211,
+        "groundReceiverHeight": -0.804417240906038
+      },
+      "measurements": {
+        "prior": {
+          "medianSrgbEquivalentLuminance8": 97.1,
+          "shareBelow18PercentLinearLuminance": 0.7402
+        },
+        "no-sun": {
+          "medianSrgbEquivalentLuminance8": 86.5,
+          "shareBelow18PercentLinearLuminance": 0.8585
+        },
+        "daylight": {
+          "medianSrgbEquivalentLuminance8": 110.1,
+          "shareBelow18PercentLinearLuminance": 0.5548
+        }
+      }
+    },
+    "merchant": {
+      "selectedAsset": "merchant-right",
+      "position": [
+        192,
+        197
+      ],
+      "unit": 0.2087027027027027,
+      "geometry": {
+        "offsetY": -16,
+        "pixelsPerUnit": 68.37771718563026
+      },
+      "measurements": {
+        "prior": {
+          "medianSrgbEquivalentLuminance8": 90.7,
+          "shareBelow18PercentLinearLuminance": 0.7205
+        },
+        "no-sun": {
+          "medianSrgbEquivalentLuminance8": 80.8,
+          "shareBelow18PercentLinearLuminance": 0.7327
+        },
+        "daylight": {
+          "medianSrgbEquivalentLuminance8": 115.2,
+          "shareBelow18PercentLinearLuminance": 0.6533
+        }
+      }
+    },
+    "orders": {
+      "selectedAsset": "orders-right",
+      "position": [
+        196,
+        388
+      ],
+      "unit": 0.289971181556196,
+      "geometry": {
+        "offsetY": -16,
+        "pixelsPerUnit": 46.23620349521106,
+        "groundReceiverHeight": -0.8322516629137989
+      },
+      "measurements": {
+        "prior": {
+          "medianSrgbEquivalentLuminance8": 101.3,
+          "shareBelow18PercentLinearLuminance": 0.6349
+        },
+        "no-sun": {
+          "medianSrgbEquivalentLuminance8": 90.8,
+          "shareBelow18PercentLinearLuminance": 0.7206
+        },
+        "daylight": {
+          "medianSrgbEquivalentLuminance8": 116.6,
+          "shareBelow18PercentLinearLuminance": 0.5066
+        }
+      }
+    }
+  },
+  "motion": {
+    "operations": {
+      "frames": 32,
+      "uniqueDecodedFrames": 32,
+      "atlasSize": [
+        889,
+        830
+      ],
+      "cellSize": [
+        127,
+        166
+      ],
+      "pivot": [
+        0.5,
+        0.11998432971243973
+      ],
+      "pixelsPerUnit": 62.95637896690597,
+      "firstFrameRight": 118,
+      "frameAlphaBounds": [
+        [
+          9,
+          1,
+          118,
+          159
+        ],
+        [
+          9,
+          1,
+          118,
+          159
+        ],
+        [
+          9,
+          1,
+          118,
+          159
+        ],
+        [
+          9,
+          1,
+          118,
+          158
+        ],
+        [
+          9,
+          1,
+          118,
+          158
+        ],
+        [
+          9,
+          1,
+          118,
+          157
+        ],
+        [
+          9,
+          1,
+          118,
+          157
+        ],
+        [
+          9,
+          1,
+          118,
+          157
+        ],
+        [
+          9,
+          1,
+          118,
+          156
+        ],
+        [
+          9,
+          1,
+          118,
+          156
+        ],
+        [
+          9,
+          1,
+          118,
+          155
+        ],
+        [
+          9,
+          1,
+          118,
+          155
+        ],
+        [
+          9,
+          1,
+          118,
+          155
+        ],
+        [
+          9,
+          1,
+          118,
+          154
+        ],
+        [
+          9,
+          1,
+          118,
+          154
+        ],
+        [
+          9,
+          1,
+          118,
+          154
+        ],
+        [
+          9,
+          1,
+          118,
+          154
+        ],
+        [
+          9,
+          1,
+          118,
+          154
+        ],
+        [
+          9,
+          1,
+          118,
+          155
+        ],
+        [
+          9,
+          1,
+          118,
+          155
+        ],
+        [
+          9,
+          1,
+          118,
+          155
+        ],
+        [
+          9,
+          1,
+          118,
+          156
+        ],
+        [
+          9,
+          1,
+          118,
+          156
+        ],
+        [
+          9,
+          1,
+          118,
+          156
+        ],
+        [
+          9,
+          1,
+          118,
+          157
+        ],
+        [
+          9,
+          1,
+          118,
+          157
+        ],
+        [
+          9,
+          1,
+          118,
+          158
+        ],
+        [
+          9,
+          1,
+          118,
+          158
+        ],
+        [
+          9,
+          1,
+          118,
+          158
+        ],
+        [
+          9,
+          1,
+          118,
+          159
+        ],
+        [
+          9,
+          1,
+          118,
+          159
+        ],
+        [
+          9,
+          1,
+          118,
+          159
+        ]
+      ]
+    },
+    "tasks": {
+      "frames": 40,
+      "uniqueDecodedFrames": 40,
+      "atlasSize": [
+        872,
+        830
+      ],
+      "cellSize": [
+        109,
+        166
+      ],
+      "pivot": [
+        0.52,
+        0.07
+      ],
+      "pixelsPerUnit": 60.96858342171751,
+      "firstFrameRight": 103,
+      "frameAlphaBounds": [
+        [
+          10,
+          5,
+          103,
+          125
+        ],
+        [
+          11,
+          5,
+          104,
+          125
+        ],
+        [
+          11,
+          5,
+          104,
+          124
+        ],
+        [
+          12,
+          5,
+          104,
+          124
+        ],
+        [
+          12,
+          5,
+          105,
+          124
+        ],
+        [
+          12,
+          5,
+          105,
+          123
+        ],
+        [
+          13,
+          5,
+          105,
+          123
+        ],
+        [
+          13,
+          5,
+          106,
+          123
+        ],
+        [
+          13,
+          5,
+          106,
+          123
+        ],
+        [
+          13,
+          5,
+          106,
+          123
+        ],
+        [
+          13,
+          5,
+          106,
+          123
+        ],
+        [
+          13,
+          5,
+          106,
+          123
+        ],
+        [
+          13,
+          5,
+          106,
+          123
+        ],
+        [
+          13,
+          5,
+          106,
+          123
+        ],
+        [
+          13,
+          5,
+          106,
+          123
+        ],
+        [
+          12,
+          5,
+          105,
+          123
+        ],
+        [
+          12,
+          5,
+          105,
+          124
+        ],
+        [
+          11,
+          5,
+          105,
+          124
+        ],
+        [
+          11,
+          5,
+          104,
+          124
+        ],
+        [
+          10,
+          5,
+          104,
+          125
+        ],
+        [
+          10,
+          5,
+          103,
+          125
+        ],
+        [
+          9,
+          5,
+          103,
+          125
+        ],
+        [
+          9,
+          5,
+          103,
+          125
+        ],
+        [
+          9,
+          5,
+          102,
+          126
+        ],
+        [
+          8,
+          5,
+          102,
+          126
+        ],
+        [
+          8,
+          5,
+          101,
+          126
+        ],
+        [
+          8,
+          5,
+          101,
+          126
+        ],
+        [
+          7,
+          5,
+          101,
+          126
+        ],
+        [
+          7,
+          5,
+          101,
+          126
+        ],
+        [
+          7,
+          5,
+          101,
+          126
+        ],
+        [
+          7,
+          5,
+          100,
+          126
+        ],
+        [
+          7,
+          5,
+          101,
+          126
+        ],
+        [
+          7,
+          5,
+          101,
+          126
+        ],
+        [
+          7,
+          5,
+          101,
+          126
+        ],
+        [
+          8,
+          5,
+          101,
+          126
+        ],
+        [
+          8,
+          5,
+          101,
+          126
+        ],
+        [
+          8,
+          5,
+          102,
+          126
+        ],
+        [
+          9,
+          5,
+          102,
+          126
+        ],
+        [
+          9,
+          5,
+          102,
+          126
+        ],
+        [
+          10,
+          5,
+          103,
+          125
+        ]
+      ]
+    },
+    "livestock": {
+      "frames": 32,
+      "uniqueDecodedFrames": 32,
+      "atlasSize": [
+        996,
+        786
+      ],
+      "cellSize": [
+        166,
+        131
+      ],
+      "pivot": [
+        0.6091732760957917,
+        0.96
+      ],
+      "pixelsPerUnit": 45.6437750166767,
+      "firstFrameRight": 159,
+      "frameAlphaBounds": [
+        [
+          9,
+          30,
+          159,
+          130
+        ],
+        [
+          8,
+          30,
+          159,
+          130
+        ],
+        [
+          8,
+          30,
+          159,
+          130
+        ],
+        [
+          8,
+          30,
+          159,
+          130
+        ],
+        [
+          7,
+          30,
+          159,
+          130
+        ],
+        [
+          7,
+          30,
+          159,
+          130
+        ],
+        [
+          5,
+          30,
+          159,
+          130
+        ],
+        [
+          4,
+          30,
+          159,
+          130
+        ],
+        [
+          4,
+          30,
+          159,
+          130
+        ],
+        [
+          2,
+          30,
+          159,
+          130
+        ],
+        [
+          2,
+          30,
+          159,
+          130
+        ],
+        [
+          1,
+          30,
+          159,
+          130
+        ],
+        [
+          1,
+          30,
+          159,
+          130
+        ],
+        [
+          1,
+          30,
+          159,
+          130
+        ],
+        [
+          1,
+          30,
+          159,
+          130
+        ],
+        [
+          2,
+          30,
+          159,
+          130
+        ],
+        [
+          2,
+          30,
+          159,
+          130
+        ],
+        [
+          2,
+          30,
+          159,
+          130
+        ],
+        [
+          3,
+          30,
+          159,
+          130
+        ],
+        [
+          3,
+          30,
+          159,
+          130
+        ],
+        [
+          4,
+          30,
+          159,
+          130
+        ],
+        [
+          4,
+          30,
+          159,
+          130
+        ],
+        [
+          4,
+          30,
+          159,
+          130
+        ],
+        [
+          4,
+          30,
+          159,
+          130
+        ],
+        [
+          6,
+          30,
+          159,
+          130
+        ],
+        [
+          6,
+          30,
+          159,
+          130
+        ],
+        [
+          6,
+          30,
+          159,
+          130
+        ],
+        [
+          6,
+          30,
+          159,
+          130
+        ],
+        [
+          7,
+          30,
+          159,
+          130
+        ],
+        [
+          8,
+          30,
+          159,
+          130
+        ],
+        [
+          9,
+          30,
+          159,
+          130
+        ],
+        [
+          9,
+          30,
+          159,
+          130
+        ]
+      ]
+    },
+    "field": {
+      "frames": 42,
+      "uniqueDecodedFrames": 42,
+      "atlasSize": [
+        1008,
+        996
+      ],
+      "cellSize": [
+        126,
+        166
+      ],
+      "pivot": [
+        0.513,
+        0.9806766070207225
+      ],
+      "pixelsPerUnit": 50.650283570291776,
+      "firstFrameRight": 118,
+      "frameAlphaBounds": [
+        [
+          10,
+          34,
+          118,
+          165
+        ],
+        [
+          11,
+          34,
+          117,
+          165
+        ],
+        [
+          12,
+          34,
+          116,
+          165
+        ],
+        [
+          13,
+          34,
+          115,
+          165
+        ],
+        [
+          13,
+          34,
+          115,
+          165
+        ],
+        [
+          14,
+          34,
+          114,
+          165
+        ],
+        [
+          15,
+          34,
+          113,
+          165
+        ],
+        [
+          15,
+          34,
+          113,
+          165
+        ],
+        [
+          16,
+          34,
+          112,
+          165
+        ],
+        [
+          16,
+          34,
+          112,
+          165
+        ],
+        [
+          16,
+          34,
+          112,
+          165
+        ],
+        [
+          16,
+          34,
+          112,
+          165
+        ],
+        [
+          16,
+          34,
+          112,
+          165
+        ],
+        [
+          16,
+          34,
+          112,
+          165
+        ],
+        [
+          15,
+          34,
+          113,
+          165
+        ],
+        [
+          15,
+          34,
+          113,
+          165
+        ],
+        [
+          14,
+          34,
+          114,
+          165
+        ],
+        [
+          13,
+          34,
+          115,
+          165
+        ],
+        [
+          13,
+          34,
+          115,
+          165
+        ],
+        [
+          12,
+          34,
+          116,
+          165
+        ],
+        [
+          11,
+          34,
+          117,
+          165
+        ],
+        [
+          10,
+          34,
+          118,
+          165
+        ],
+        [
+          9,
+          34,
+          119,
+          165
+        ],
+        [
+          8,
+          34,
+          120,
+          165
+        ],
+        [
+          7,
+          34,
+          121,
+          165
+        ],
+        [
+          7,
+          34,
+          121,
+          165
+        ],
+        [
+          6,
+          34,
+          122,
+          165
+        ],
+        [
+          5,
+          33,
+          123,
+          165
+        ],
+        [
+          5,
+          33,
+          123,
+          165
+        ],
+        [
+          5,
+          33,
+          123,
+          165
+        ],
+        [
+          4,
+          33,
+          124,
+          165
+        ],
+        [
+          4,
+          33,
+          124,
+          165
+        ],
+        [
+          4,
+          33,
+          124,
+          165
+        ],
+        [
+          4,
+          33,
+          124,
+          165
+        ],
+        [
+          5,
+          33,
+          124,
+          165
+        ],
+        [
+          5,
+          33,
+          123,
+          165
+        ],
+        [
+          5,
+          33,
+          123,
+          165
+        ],
+        [
+          6,
+          34,
+          122,
+          165
+        ],
+        [
+          7,
+          34,
+          121,
+          165
+        ],
+        [
+          7,
+          34,
+          121,
+          165
+        ],
+        [
+          8,
+          34,
+          120,
+          165
+        ],
+        [
+          9,
+          34,
+          119,
+          165
+        ]
+      ]
+    },
+    "fish": {
+      "frames": 16,
+      "uniqueDecodedFrames": 16,
+      "atlasSize": [
+        664,
+        416
+      ],
+      "cellSize": [
+        166,
+        104
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 42.52977103072807,
+      "firstFrameRight": 158,
+      "frameAlphaBounds": [
+        [
+          23,
+          26,
+          158,
+          82
+        ],
+        [
+          23,
+          26,
+          160,
+          80
+        ],
+        [
+          23,
+          27,
+          163,
+          79
+        ],
+        [
+          23,
+          27,
+          163,
+          79
+        ],
+        [
+          23,
+          28,
+          160,
+          81
+        ],
+        [
+          23,
+          28,
+          158,
+          81
+        ],
+        [
+          23,
+          28,
+          154,
+          85
+        ],
+        [
+          23,
+          28,
+          151,
+          87
+        ],
+        [
+          23,
+          28,
+          147,
+          90
+        ],
+        [
+          23,
+          27,
+          144,
+          92
+        ],
+        [
+          23,
+          27,
+          143,
+          93
+        ],
+        [
+          23,
+          26,
+          143,
+          93
+        ],
+        [
+          23,
+          26,
+          144,
+          93
+        ],
+        [
+          23,
+          26,
+          148,
+          89
+        ],
+        [
+          23,
+          26,
+          152,
+          87
+        ],
+        [
+          23,
+          26,
+          154,
+          85
+        ]
+      ]
+    },
+    "mine": {
+      "frames": 42,
+      "uniqueDecodedFrames": 42,
+      "atlasSize": [
+        1162,
+        870
+      ],
+      "cellSize": [
+        166,
+        145
+      ],
+      "pivot": [
+        0.5,
+        0.9299999999999999
+      ],
+      "pixelsPerUnit": 57.234070998289724,
+      "firstFrameRight": 163,
+      "frameAlphaBounds": [
+        [
+          20,
+          38,
+          163,
+          140
+        ],
+        [
+          20,
+          38,
+          163,
+          140
+        ],
+        [
+          20,
+          38,
+          163,
+          140
+        ],
+        [
+          20,
+          38,
+          163,
+          140
+        ],
+        [
+          20,
+          38,
+          163,
+          140
+        ],
+        [
+          20,
+          38,
+          163,
+          140
+        ],
+        [
+          20,
+          38,
+          163,
+          140
+        ],
+        [
+          20,
+          38,
+          163,
+          140
+        ],
+        [
+          20,
+          38,
+          163,
+          140
+        ],
+        [
+          20,
+          38,
+          163,
+          140
+        ],
+        [
+          20,
+          38,
+          163,
+          140
+        ],
+        [
+          20,
+          38,
+          163,
+          140
+        ],
+        [
+          20,
+          38,
+          163,
+          140
+        ],
+        [
+          20,
+          38,
+          163,
+          140
+        ],
+        [
+          20,
+          38,
+          163,
+          140
+        ],
+        [
+          20,
+          38,
+          163,
+          140
+        ],
+        [
+          20,
+          38,
+          163,
+          140
+        ],
+        [
+          20,
+          38,
+          163,
+          140
+        ],
+        [
+          20,
+          38,
+          163,
+          140
+        ],
+        [
+          20,
+          38,
+          163,
+          140
+        ],
+        [
+          20,
+          38,
+          163,
+          140
+        ],
+        [
+          20,
+          38,
+          163,
+          140
+        ],
+        [
+          20,
+          38,
+          163,
+          140
+        ],
+        [
+          20,
+          38,
+          163,
+          140
+        ],
+        [
+          20,
+          38,
+          163,
+          140
+        ],
+        [
+          20,
+          38,
+          163,
+          140
+        ],
+        [
+          20,
+          38,
+          163,
+          140
+        ],
+        [
+          20,
+          38,
+          163,
+          140
+        ],
+        [
+          20,
+          38,
+          163,
+          139
+        ],
+        [
+          20,
+          38,
+          163,
+          140
+        ],
+        [
+          20,
+          38,
+          163,
+          140
+        ],
+        [
+          20,
+          38,
+          163,
+          140
+        ],
+        [
+          20,
+          38,
+          163,
+          140
+        ],
+        [
+          20,
+          38,
+          163,
+          140
+        ],
+        [
+          20,
+          38,
+          163,
+          139
+        ],
+        [
+          20,
+          38,
+          163,
+          140
+        ],
+        [
+          20,
+          38,
+          163,
+          140
+        ],
+        [
+          20,
+          38,
+          163,
+          140
+        ],
+        [
+          20,
+          38,
+          163,
+          140
+        ],
+        [
+          20,
+          38,
+          163,
+          140
+        ],
+        [
+          20,
+          38,
+          163,
+          139
+        ],
+        [
+          20,
+          38,
+          163,
+          140
+        ]
+      ]
+    },
+    "mine-empty": {
+      "frames": 42,
+      "uniqueDecodedFrames": 42,
+      "atlasSize": [
+        1162,
+        870
+      ],
+      "cellSize": [
+        166,
+        145
+      ],
+      "pivot": [
+        0.5,
+        0.9299999999999999
+      ],
+      "pixelsPerUnit": 57.234070998289724,
+      "firstFrameRight": 163,
+      "frameAlphaBounds": [
+        [
+          20,
+          39,
+          163,
+          140
+        ],
+        [
+          20,
+          39,
+          163,
+          140
+        ],
+        [
+          20,
+          39,
+          163,
+          140
+        ],
+        [
+          20,
+          39,
+          163,
+          140
+        ],
+        [
+          20,
+          39,
+          163,
+          140
+        ],
+        [
+          20,
+          39,
+          163,
+          140
+        ],
+        [
+          20,
+          39,
+          163,
+          140
+        ],
+        [
+          20,
+          39,
+          163,
+          140
+        ],
+        [
+          20,
+          39,
+          163,
+          140
+        ],
+        [
+          20,
+          39,
+          163,
+          140
+        ],
+        [
+          20,
+          39,
+          163,
+          140
+        ],
+        [
+          20,
+          39,
+          163,
+          140
+        ],
+        [
+          20,
+          39,
+          163,
+          140
+        ],
+        [
+          20,
+          39,
+          163,
+          140
+        ],
+        [
+          20,
+          39,
+          163,
+          140
+        ],
+        [
+          20,
+          39,
+          163,
+          140
+        ],
+        [
+          20,
+          39,
+          163,
+          140
+        ],
+        [
+          20,
+          39,
+          163,
+          140
+        ],
+        [
+          20,
+          39,
+          163,
+          140
+        ],
+        [
+          20,
+          39,
+          163,
+          140
+        ],
+        [
+          20,
+          39,
+          163,
+          140
+        ],
+        [
+          20,
+          39,
+          163,
+          140
+        ],
+        [
+          20,
+          39,
+          163,
+          140
+        ],
+        [
+          20,
+          39,
+          163,
+          140
+        ],
+        [
+          20,
+          39,
+          163,
+          140
+        ],
+        [
+          20,
+          39,
+          163,
+          140
+        ],
+        [
+          20,
+          39,
+          163,
+          140
+        ],
+        [
+          20,
+          39,
+          163,
+          140
+        ],
+        [
+          20,
+          39,
+          163,
+          139
+        ],
+        [
+          20,
+          39,
+          163,
+          140
+        ],
+        [
+          20,
+          39,
+          163,
+          140
+        ],
+        [
+          20,
+          39,
+          163,
+          140
+        ],
+        [
+          20,
+          39,
+          163,
+          140
+        ],
+        [
+          20,
+          39,
+          163,
+          140
+        ],
+        [
+          20,
+          39,
+          163,
+          139
+        ],
+        [
+          20,
+          39,
+          163,
+          140
+        ],
+        [
+          20,
+          39,
+          163,
+          140
+        ],
+        [
+          20,
+          39,
+          163,
+          140
+        ],
+        [
+          20,
+          39,
+          163,
+          140
+        ],
+        [
+          20,
+          39,
+          163,
+          140
+        ],
+        [
+          20,
+          39,
+          163,
+          139
+        ],
+        [
+          20,
+          39,
+          163,
+          140
+        ]
+      ]
+    },
+    "processing": {
+      "frames": 80,
+      "uniqueDecodedFrames": 80,
+      "atlasSize": [
+        1494,
+        1467
+      ],
+      "cellSize": [
+        166,
+        163
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 70.26962412312855,
+      "firstFrameRight": 122,
+      "frameAlphaBounds": [
+        [
+          26,
+          3,
+          122,
+          155
+        ],
+        [
+          26,
+          4,
+          122,
+          154
+        ],
+        [
+          26,
+          5,
+          122,
+          153
+        ],
+        [
+          26,
+          7,
+          121,
+          152
+        ],
+        [
+          26,
+          7,
+          121,
+          152
+        ],
+        [
+          26,
+          6,
+          121,
+          152
+        ],
+        [
+          26,
+          5,
+          121,
+          153
+        ],
+        [
+          26,
+          4,
+          121,
+          154
+        ],
+        [
+          26,
+          3,
+          122,
+          155
+        ],
+        [
+          26,
+          3,
+          122,
+          155
+        ],
+        [
+          26,
+          3,
+          122,
+          155
+        ],
+        [
+          26,
+          4,
+          122,
+          154
+        ],
+        [
+          26,
+          5,
+          122,
+          153
+        ],
+        [
+          26,
+          7,
+          121,
+          152
+        ],
+        [
+          26,
+          7,
+          121,
+          152
+        ],
+        [
+          26,
+          6,
+          121,
+          152
+        ],
+        [
+          26,
+          5,
+          121,
+          153
+        ],
+        [
+          26,
+          4,
+          121,
+          154
+        ],
+        [
+          26,
+          3,
+          122,
+          155
+        ],
+        [
+          26,
+          3,
+          122,
+          155
+        ],
+        [
+          26,
+          3,
+          122,
+          155
+        ],
+        [
+          26,
+          4,
+          122,
+          154
+        ],
+        [
+          26,
+          5,
+          122,
+          153
+        ],
+        [
+          26,
+          7,
+          121,
+          152
+        ],
+        [
+          26,
+          7,
+          121,
+          152
+        ],
+        [
+          26,
+          6,
+          121,
+          152
+        ],
+        [
+          26,
+          5,
+          121,
+          153
+        ],
+        [
+          26,
+          4,
+          121,
+          154
+        ],
+        [
+          26,
+          3,
+          122,
+          155
+        ],
+        [
+          26,
+          3,
+          122,
+          155
+        ],
+        [
+          26,
+          3,
+          122,
+          155
+        ],
+        [
+          26,
+          4,
+          122,
+          154
+        ],
+        [
+          26,
+          5,
+          122,
+          153
+        ],
+        [
+          26,
+          7,
+          121,
+          152
+        ],
+        [
+          26,
+          7,
+          121,
+          152
+        ],
+        [
+          26,
+          6,
+          121,
+          152
+        ],
+        [
+          26,
+          5,
+          121,
+          153
+        ],
+        [
+          26,
+          4,
+          121,
+          154
+        ],
+        [
+          26,
+          3,
+          122,
+          155
+        ],
+        [
+          26,
+          3,
+          122,
+          155
+        ],
+        [
+          26,
+          3,
+          122,
+          155
+        ],
+        [
+          26,
+          4,
+          122,
+          154
+        ],
+        [
+          26,
+          5,
+          122,
+          153
+        ],
+        [
+          26,
+          7,
+          121,
+          152
+        ],
+        [
+          26,
+          7,
+          121,
+          152
+        ],
+        [
+          26,
+          6,
+          121,
+          152
+        ],
+        [
+          26,
+          5,
+          121,
+          153
+        ],
+        [
+          26,
+          4,
+          121,
+          154
+        ],
+        [
+          26,
+          3,
+          122,
+          155
+        ],
+        [
+          26,
+          3,
+          122,
+          155
+        ],
+        [
+          26,
+          3,
+          122,
+          155
+        ],
+        [
+          26,
+          4,
+          122,
+          154
+        ],
+        [
+          26,
+          5,
+          122,
+          153
+        ],
+        [
+          26,
+          7,
+          121,
+          152
+        ],
+        [
+          26,
+          7,
+          121,
+          152
+        ],
+        [
+          26,
+          6,
+          121,
+          152
+        ],
+        [
+          26,
+          5,
+          121,
+          153
+        ],
+        [
+          26,
+          4,
+          121,
+          154
+        ],
+        [
+          26,
+          3,
+          122,
+          155
+        ],
+        [
+          26,
+          3,
+          122,
+          155
+        ],
+        [
+          26,
+          3,
+          122,
+          155
+        ],
+        [
+          26,
+          4,
+          122,
+          154
+        ],
+        [
+          26,
+          5,
+          122,
+          153
+        ],
+        [
+          26,
+          7,
+          121,
+          152
+        ],
+        [
+          26,
+          7,
+          121,
+          152
+        ],
+        [
+          26,
+          6,
+          121,
+          152
+        ],
+        [
+          26,
+          5,
+          121,
+          153
+        ],
+        [
+          26,
+          4,
+          121,
+          154
+        ],
+        [
+          26,
+          3,
+          122,
+          155
+        ],
+        [
+          26,
+          3,
+          122,
+          155
+        ],
+        [
+          26,
+          3,
+          122,
+          155
+        ],
+        [
+          26,
+          4,
+          122,
+          154
+        ],
+        [
+          26,
+          5,
+          122,
+          153
+        ],
+        [
+          26,
+          7,
+          121,
+          152
+        ],
+        [
+          26,
+          7,
+          121,
+          152
+        ],
+        [
+          26,
+          6,
+          121,
+          152
+        ],
+        [
+          26,
+          5,
+          121,
+          153
+        ],
+        [
+          26,
+          4,
+          121,
+          154
+        ],
+        [
+          26,
+          3,
+          122,
+          155
+        ],
+        [
+          26,
+          3,
+          122,
+          155
+        ]
+      ]
+    },
+    "warehouse": {
+      "frames": 40,
+      "uniqueDecodedFrames": 40,
+      "atlasSize": [
+        880,
+        830
+      ],
+      "cellSize": [
+        110,
+        166
+      ],
+      "pivot": [
+        0.5305431544989422,
+        0.10552755576457709
+      ],
+      "pixelsPerUnit": 71.8149282627169,
+      "firstFrameRight": 102,
+      "frameAlphaBounds": [
+        [
+          9,
+          1,
+          102,
+          140
+        ],
+        [
+          9,
+          1,
+          102,
+          140
+        ],
+        [
+          9,
+          1,
+          102,
+          139
+        ],
+        [
+          10,
+          1,
+          102,
+          137
+        ],
+        [
+          11,
+          1,
+          102,
+          135
+        ],
+        [
+          13,
+          1,
+          102,
+          133
+        ],
+        [
+          14,
+          1,
+          102,
+          130
+        ],
+        [
+          15,
+          1,
+          102,
+          127
+        ],
+        [
+          15,
+          1,
+          102,
+          124
+        ],
+        [
+          15,
+          1,
+          102,
+          121
+        ],
+        [
+          14,
+          1,
+          102,
+          117
+        ],
+        [
+          12,
+          1,
+          102,
+          114
+        ],
+        [
+          10,
+          1,
+          102,
+          111
+        ],
+        [
+          8,
+          1,
+          102,
+          107
+        ],
+        [
+          6,
+          1,
+          102,
+          105
+        ],
+        [
+          4,
+          1,
+          102,
+          102
+        ],
+        [
+          3,
+          1,
+          102,
+          100
+        ],
+        [
+          2,
+          1,
+          102,
+          98
+        ],
+        [
+          1,
+          1,
+          102,
+          97
+        ],
+        [
+          1,
+          1,
+          102,
+          97
+        ],
+        [
+          1,
+          1,
+          102,
+          96
+        ],
+        [
+          1,
+          1,
+          102,
+          97
+        ],
+        [
+          1,
+          1,
+          102,
+          98
+        ],
+        [
+          2,
+          1,
+          102,
+          99
+        ],
+        [
+          3,
+          1,
+          102,
+          101
+        ],
+        [
+          4,
+          1,
+          102,
+          103
+        ],
+        [
+          6,
+          1,
+          102,
+          106
+        ],
+        [
+          8,
+          1,
+          102,
+          109
+        ],
+        [
+          10,
+          1,
+          102,
+          112
+        ],
+        [
+          12,
+          1,
+          102,
+          115
+        ],
+        [
+          14,
+          1,
+          102,
+          119
+        ],
+        [
+          15,
+          1,
+          102,
+          122
+        ],
+        [
+          15,
+          1,
+          102,
+          126
+        ],
+        [
+          15,
+          1,
+          102,
+          129
+        ],
+        [
+          14,
+          1,
+          102,
+          132
+        ],
+        [
+          13,
+          1,
+          102,
+          134
+        ],
+        [
+          11,
+          1,
+          102,
+          136
+        ],
+        [
+          10,
+          1,
+          102,
+          138
+        ],
+        [
+          9,
+          1,
+          102,
+          139
+        ],
+        [
+          9,
+          1,
+          102,
+          140
+        ]
+      ]
+    },
+    "orders": {
+      "frames": 44,
+      "uniqueDecodedFrames": 44,
+      "atlasSize": [
+        644,
+        588
+      ],
+      "cellSize": [
+        92,
+        84
+      ],
+      "pivot": [
+        0.5,
+        0.03571428571428571
+      ],
+      "pixelsPerUnit": 38.77468118954123,
+      "firstFrameRight": 84,
+      "frameAlphaBounds": [
+        [
+          8,
+          2,
+          84,
+          80
+        ],
+        [
+          8,
+          2,
+          85,
+          79
+        ],
+        [
+          8,
+          2,
+          85,
+          79
+        ],
+        [
+          9,
+          2,
+          86,
+          78
+        ],
+        [
+          9,
+          2,
+          87,
+          78
+        ],
+        [
+          9,
+          2,
+          88,
+          78
+        ],
+        [
+          9,
+          2,
+          88,
+          77
+        ],
+        [
+          10,
+          2,
+          88,
+          77
+        ],
+        [
+          10,
+          2,
+          89,
+          77
+        ],
+        [
+          10,
+          2,
+          89,
+          77
+        ],
+        [
+          10,
+          2,
+          89,
+          77
+        ],
+        [
+          10,
+          2,
+          89,
+          77
+        ],
+        [
+          11,
+          2,
+          89,
+          77
+        ],
+        [
+          11,
+          2,
+          89,
+          77
+        ],
+        [
+          11,
+          2,
+          88,
+          78
+        ],
+        [
+          11,
+          2,
+          88,
+          78
+        ],
+        [
+          10,
+          2,
+          87,
+          78
+        ],
+        [
+          10,
+          2,
+          86,
+          79
+        ],
+        [
+          10,
+          2,
+          86,
+          79
+        ],
+        [
+          10,
+          2,
+          85,
+          80
+        ],
+        [
+          10,
+          2,
+          84,
+          80
+        ],
+        [
+          10,
+          2,
+          83,
+          80
+        ],
+        [
+          10,
+          2,
+          82,
+          81
+        ],
+        [
+          9,
+          2,
+          81,
+          81
+        ],
+        [
+          9,
+          2,
+          81,
+          82
+        ],
+        [
+          8,
+          2,
+          80,
+          82
+        ],
+        [
+          8,
+          2,
+          80,
+          82
+        ],
+        [
+          7,
+          2,
+          80,
+          83
+        ],
+        [
+          7,
+          2,
+          79,
+          83
+        ],
+        [
+          6,
+          2,
+          79,
+          83
+        ],
+        [
+          6,
+          2,
+          79,
+          83
+        ],
+        [
+          6,
+          2,
+          79,
+          83
+        ],
+        [
+          5,
+          2,
+          79,
+          83
+        ],
+        [
+          5,
+          2,
+          79,
+          83
+        ],
+        [
+          5,
+          2,
+          79,
+          83
+        ],
+        [
+          5,
+          2,
+          79,
+          83
+        ],
+        [
+          5,
+          2,
+          80,
+          82
+        ],
+        [
+          5,
+          2,
+          80,
+          82
+        ],
+        [
+          5,
+          2,
+          81,
+          82
+        ],
+        [
+          6,
+          2,
+          81,
+          82
+        ],
+        [
+          6,
+          2,
+          82,
+          81
+        ],
+        [
+          6,
+          2,
+          82,
+          81
+        ],
+        [
+          7,
+          2,
+          83,
+          80
+        ],
+        [
+          7,
+          2,
+          83,
+          80
+        ]
+      ]
+    },
+    "merchant-flag": {
+      "frames": 9,
+      "uniqueDecodedFrames": 9,
+      "atlasSize": [
+        336,
+        270
+      ],
+      "cellSize": [
+        84,
+        90
+      ],
+      "pivot": [
+        0.11904761904761904,
+        0.9264168356395639
+      ],
+      "pixelsPerUnit": 37.272762306757635,
+      "firstFrameRight": 77,
+      "frameAlphaBounds": [
+        [
+          4,
+          11,
+          77,
+          89
+        ],
+        [
+          4,
+          11,
+          79,
+          89
+        ],
+        [
+          4,
+          11,
+          81,
+          89
+        ],
+        [
+          4,
+          11,
+          80,
+          89
+        ],
+        [
+          4,
+          11,
+          78,
+          89
+        ],
+        [
+          4,
+          11,
+          75,
+          89
+        ],
+        [
+          4,
+          11,
+          72,
+          89
+        ],
+        [
+          4,
+          11,
+          72,
+          89
+        ],
+        [
+          4,
+          11,
+          74,
+          89
+        ]
+      ]
+    },
+    "merchant-lamp": {
+      "frames": 36,
+      "uniqueDecodedFrames": 36,
+      "atlasSize": [
+        324,
+        324
+      ],
+      "cellSize": [
+        36,
+        81
+      ],
+      "pivot": [
+        0.5,
+        0.024691358024691357
+      ],
+      "pixelsPerUnit": 30.24247985178888,
+      "firstFrameRight": 34,
+      "frameAlphaBounds": [
+        [
+          2,
+          1,
+          34,
+          52
+        ],
+        [
+          2,
+          1,
+          34,
+          52
+        ],
+        [
+          2,
+          1,
+          34,
+          52
+        ],
+        [
+          2,
+          1,
+          34,
+          53
+        ],
+        [
+          3,
+          1,
+          34,
+          53
+        ],
+        [
+          3,
+          1,
+          34,
+          53
+        ],
+        [
+          3,
+          1,
+          34,
+          53
+        ],
+        [
+          3,
+          1,
+          34,
+          53
+        ],
+        [
+          3,
+          1,
+          34,
+          53
+        ],
+        [
+          3,
+          1,
+          34,
+          53
+        ],
+        [
+          3,
+          1,
+          34,
+          53
+        ],
+        [
+          3,
+          1,
+          34,
+          53
+        ],
+        [
+          3,
+          1,
+          34,
+          53
+        ],
+        [
+          3,
+          1,
+          34,
+          53
+        ],
+        [
+          2,
+          1,
+          34,
+          53
+        ],
+        [
+          2,
+          1,
+          34,
+          53
+        ],
+        [
+          2,
+          1,
+          34,
+          53
+        ],
+        [
+          2,
+          1,
+          34,
+          53
+        ],
+        [
+          2,
+          1,
+          34,
+          53
+        ],
+        [
+          2,
+          1,
+          33,
+          53
+        ],
+        [
+          2,
+          1,
+          33,
+          53
+        ],
+        [
+          2,
+          1,
+          33,
+          53
+        ],
+        [
+          2,
+          1,
+          33,
+          53
+        ],
+        [
+          1,
+          1,
+          33,
+          53
+        ],
+        [
+          1,
+          1,
+          33,
+          53
+        ],
+        [
+          1,
+          1,
+          33,
+          53
+        ],
+        [
+          1,
+          1,
+          33,
+          53
+        ],
+        [
+          1,
+          1,
+          33,
+          53
+        ],
+        [
+          1,
+          1,
+          33,
+          53
+        ],
+        [
+          1,
+          1,
+          33,
+          53
+        ],
+        [
+          1,
+          1,
+          33,
+          53
+        ],
+        [
+          1,
+          1,
+          33,
+          53
+        ],
+        [
+          1,
+          1,
+          33,
+          52
+        ],
+        [
+          2,
+          1,
+          33,
+          52
+        ],
+        [
+          2,
+          1,
+          33,
+          52
+        ],
+        [
+          2,
+          1,
+          33,
+          52
+        ]
+      ]
+    },
+    "smoke": {
+      "frames": 44,
+      "uniqueDecodedFrames": 44,
+      "atlasSize": [
+        1120,
+        996
+      ],
+      "cellSize": [
+        140,
+        166
+      ],
+      "pivot": [
+        0.28,
+        0.9299999999999999
+      ],
+      "pixelsPerUnit": 70.07810632610978,
+      "firstFrameRight": 118,
+      "frameAlphaBounds": [
+        [
+          9,
+          7,
+          118,
+          155
+        ],
+        [
+          9,
+          7,
+          118,
+          155
+        ],
+        [
+          9,
+          7,
+          119,
+          155
+        ],
+        [
+          9,
+          7,
+          119,
+          155
+        ],
+        [
+          9,
+          7,
+          120,
+          155
+        ],
+        [
+          9,
+          7,
+          120,
+          155
+        ],
+        [
+          9,
+          7,
+          121,
+          155
+        ],
+        [
+          9,
+          7,
+          121,
+          155
+        ],
+        [
+          9,
+          8,
+          121,
+          155
+        ],
+        [
+          10,
+          8,
+          122,
+          155
+        ],
+        [
+          10,
+          8,
+          122,
+          155
+        ],
+        [
+          10,
+          8,
+          123,
+          155
+        ],
+        [
+          10,
+          8,
+          123,
+          155
+        ],
+        [
+          10,
+          8,
+          124,
+          155
+        ],
+        [
+          10,
+          8,
+          124,
+          155
+        ],
+        [
+          11,
+          8,
+          124,
+          155
+        ],
+        [
+          11,
+          8,
+          125,
+          155
+        ],
+        [
+          11,
+          8,
+          125,
+          155
+        ],
+        [
+          11,
+          8,
+          126,
+          155
+        ],
+        [
+          12,
+          8,
+          126,
+          155
+        ],
+        [
+          12,
+          8,
+          127,
+          155
+        ],
+        [
+          12,
+          9,
+          127,
+          155
+        ],
+        [
+          13,
+          9,
+          127,
+          155
+        ],
+        [
+          13,
+          9,
+          128,
+          155
+        ],
+        [
+          13,
+          9,
+          128,
+          155
+        ],
+        [
+          14,
+          9,
+          129,
+          155
+        ],
+        [
+          14,
+          9,
+          129,
+          155
+        ],
+        [
+          14,
+          9,
+          130,
+          155
+        ],
+        [
+          15,
+          9,
+          130,
+          155
+        ],
+        [
+          15,
+          9,
+          131,
+          155
+        ],
+        [
+          16,
+          9,
+          131,
+          155
+        ],
+        [
+          16,
+          9,
+          132,
+          155
+        ],
+        [
+          17,
+          9,
+          132,
+          155
+        ],
+        [
+          17,
+          9,
+          132,
+          155
+        ],
+        [
+          18,
+          9,
+          133,
+          155
+        ],
+        [
+          18,
+          9,
+          133,
+          155
+        ],
+        [
+          19,
+          10,
+          134,
+          155
+        ],
+        [
+          19,
+          10,
+          134,
+          155
+        ],
+        [
+          20,
+          10,
+          135,
+          155
+        ],
+        [
+          20,
+          10,
+          135,
+          155
+        ],
+        [
+          21,
+          10,
+          136,
+          155
+        ],
+        [
+          22,
+          10,
+          136,
+          155
+        ],
+        [
+          22,
+          10,
+          137,
+          155
+        ],
+        [
+          23,
+          10,
+          137,
+          155
+        ]
+      ]
+    },
+    "research-bubbles": {
+      "frames": 8,
+      "uniqueDecodedFrames": 8,
+      "atlasSize": [
+        132,
+        132
+      ],
+      "cellSize": [
+        44,
+        44
+      ],
+      "pivot": [
+        0.5,
+        0.4659090909090909
+      ],
+      "pixelsPerUnit": 32.97814746352227,
+      "firstFrameRight": 33,
+      "frameAlphaBounds": [
+        [
+          16,
+          14,
+          33,
+          40
+        ],
+        [
+          17,
+          10,
+          33,
+          37
+        ],
+        [
+          17,
+          8,
+          33,
+          33
+        ],
+        [
+          15,
+          5,
+          34,
+          39
+        ],
+        [
+          13,
+          6,
+          30,
+          35
+        ],
+        [
+          11,
+          1,
+          32,
+          31
+        ],
+        [
+          10,
+          8,
+          32,
+          35
+        ],
+        [
+          13,
+          8,
+          33,
+          31
+        ]
+      ]
+    }
+  },
+  "inputs": [
+    {
+      "path": "src/view/estate-map.js",
+      "sha256": "7eb008e36bcf8f7e012ab5ff982cd10e941f998d94f62dd0de46f9e96cd2a185"
+    },
+    {
+      "path": "src/view/estate-light-space.js",
+      "sha256": "dfb240a261a0611fce8a4ed2003f163143307b2271a0a7f4affd6fe83af2976f"
+    },
+    {
+      "path": "src/view/estate-building-light.js",
+      "sha256": "7e4848ac03c84675e8c9eba5aba6a1f20430b0fcc4860e5a05f1c0c1207e6035"
+    },
+    {
+      "path": "src/view/estate-ground-light.js",
+      "sha256": "997752ac132985c080fd14bc09435c1f12bad1b49d44f9fe4c018c0e2994a9ce"
+    },
+    {
+      "path": "src/view/estate-mine-cycle.js",
+      "sha256": "a7dc670c8b73e704a0d9bb34b4862c9e9741134c9db1e4b789ec14ae6cfe9afe"
+    },
+    {
+      "path": "src/view/estate-motion-art.js",
+      "sha256": "7dde96aff62a14c8c3399a5d6a919b87c180d17e9e991a025c9206df207fe4a9"
+    },
+    {
+      "path": "src/view/estate-motion-proxies.js",
+      "sha256": "571f85cfe54e287ea57d90de823db2aed80304eab1235652eb4330bb333dedc0"
+    },
+    {
+      "path": "src/content/estate-ink-visuals.json",
+      "sha256": "aa11f71d2bb6e0c2d54e7809efa1a51c6bf3504323cce8026937c0dde16a36bf"
+    },
+    {
+      "path": "src/content/estate-light.json",
+      "sha256": "2b8fb28973a2fdaa1bc3c4655bb08d15cb692134ea6e43a1542670f77459efc2"
+    },
+    {
+      "path": "src/content/estate-motion-ink.json",
+      "sha256": "47df844b17e2ffa930ea55287d49b9c30530f054975c9cd5bb71c17d9946b480"
+    },
+    {
+      "path": "src/content/estate-motion-shadow.json",
+      "sha256": "4478f467ad840137d4daab9396223f20dc526031d0e3d78145b53d569464bda3"
+    },
+    {
+      "path": "public/art/estate/background.webp",
+      "sha256": "e7c2ce1e9f4d71ab7ad5c6b2928012f227c22c7a0978bd805062915508cda803"
+    },
+    {
+      "path": "public/art/estate/sign.webp",
+      "sha256": "22a26aec0c839a4fb1882ebc6dcb0f21f1cb44d1a6bba060d854de980b9c6c7f"
+    },
+    {
+      "path": "assets/source/art/estate-ink/manifest.json",
+      "sha256": "c4681c8fa152eca1cc1657d988987b5acd5281181e76da532b1e8e9a66f4ecae"
+    },
+    {
+      "path": "assets/source/art/estate-ink/materials/foliage-uv-source.png",
+      "sha256": "b07b3a350bfbe68a5160398ccf123937f325e0773487769c570a44dcbe99797b"
+    },
+    {
+      "path": "assets/source/art/estate-ink/materials/foliage-uv-tones.txt",
+      "sha256": "18623cc53952b39a92507e0c422f42082b01453b33b7c6ca569507ae804cf01d"
+    },
+    {
+      "path": "assets/source/art/estate-ink/materials/prepare-foliage-uv.mjs",
+      "sha256": "67ef4443d0311844d039e97a6088313434fe217ff9cdbc58e6bba93421b5856f"
+    },
+    {
+      "path": "assets/source/art/estate-ink/scenes/civic.mjs",
+      "sha256": "d6ff4e000e661f536b418da895996b81461b101eadd83f825437ea87b137d873"
+    },
+    {
+      "path": "assets/source/art/estate-ink/scenes/industry.mjs",
+      "sha256": "276635fbeb028206994d28eea2e1d045fe3372e997f8a281dd2e570c910f9057"
+    },
+    {
+      "path": "assets/source/art/estate-ink/scenes/rural.mjs",
+      "sha256": "5846ebcb6edb1450fb4236294637dcc3f98f0497fb5d8658d17af9becdbc31e1"
+    },
+    {
+      "path": "assets/source/art/estate-ink/motion/civic.mjs",
+      "sha256": "807ea16331e82cf7c12ee47613ff107b7158b5e7e115acdc7c38032c3b61662a"
+    },
+    {
+      "path": "assets/source/art/estate-ink/motion/industry.mjs",
+      "sha256": "7ffcfd57e7527421f6de983fe04a012a83054081506cdda45aee05c72af46787"
+    },
+    {
+      "path": "assets/source/art/estate-ink/motion/rural.mjs",
+      "sha256": "56915a3cb5c66001df22a5e230a33df180c7c90b72c405a7928d9130370d15a9"
+    },
+    {
+      "path": "assets/source/art/estate-ink/motion/vfx.mjs",
+      "sha256": "9e2a084200559db354b4ad99c51bddce9da0148f5778ab8b9b42606be4ffa3ea"
+    },
+    {
+      "path": "public/art/estate-light/operations-right-albedo.webp",
+      "sha256": "abdc2f698855c77deb4cf59a3a84d01ceaf79aff3495c43f46b1ba0d4ec0bd0f"
+    },
+    {
+      "path": "public/art/estate-light/operations-right-normal.png",
+      "sha256": "428c8d91bfbfd825252c770975cdf0d2e9ab99118cbcb4be90317157bd1d8d1e"
+    },
+    {
+      "path": "public/art/estate-light/operations-right-depth.png",
+      "sha256": "cdb71dcd3dba68c89ee76db9659d66ed4dc94c9f5e8638ae11a4478b307d487c"
+    },
+    {
+      "path": "public/art/estate-light/tasks-left-albedo.webp",
+      "sha256": "011376e3de16925bf3ea410b1c57f34d1c042d5a9e1b32b0c85665049bb96181"
+    },
+    {
+      "path": "public/art/estate-light/tasks-left-normal.png",
+      "sha256": "ab2d0f577c22999ac9c3702ed23cdf306e3ca094bba3b953ae6a7ebf0a28c40e"
+    },
+    {
+      "path": "public/art/estate-light/tasks-left-depth.png",
+      "sha256": "ac99d510fb98b82fd460da39aaf568a6cf33c5190308d9ac4a5f9422fd453c06"
+    },
+    {
+      "path": "public/art/estate-light/livestock-right-albedo.webp",
+      "sha256": "6d1145910d39beef0a34c91152352cd2261f385fdac62a6205baa390f14c0434"
+    },
+    {
+      "path": "public/art/estate-light/livestock-right-normal.png",
+      "sha256": "d856067506a9b0ac0d7744f17db59c17136b4d353ba3ba8785248c87c8350d8a"
+    },
+    {
+      "path": "public/art/estate-light/livestock-right-depth.png",
+      "sha256": "190cc4b7b2af56ef45f65c7153cc897a034af3c3b1124da3c2d3c50dfdb0fd62"
+    },
+    {
+      "path": "public/art/estate-light/field-right-albedo.webp",
+      "sha256": "7d42e137eff111e3406133fdaa5834f19fa4eb59bc1b67a9331a93577a9be8bd"
+    },
+    {
+      "path": "public/art/estate-light/field-right-normal.png",
+      "sha256": "b152da916d86b6b360ca6e2548b7fcdfec5c068635a63e22224eeaf811fd7505"
+    },
+    {
+      "path": "public/art/estate-light/field-right-depth.png",
+      "sha256": "eb5bebb76d727db205cb3a524b22cb6eb65e260cb6db2a4712fdaa3541de67dc"
+    },
+    {
+      "path": "public/art/estate-light/fish-right-albedo.webp",
+      "sha256": "fd431372262d9abd34edf52fb2f1a1985cb2baa11411dc150932db274e7579cf"
+    },
+    {
+      "path": "public/art/estate-light/fish-right-normal.png",
+      "sha256": "c2f20a0c258b56ff3e3d124305b06399d63a581cb538855a8356654cdf4faa39"
+    },
+    {
+      "path": "public/art/estate-light/fish-right-depth.png",
+      "sha256": "0aabf6c491b29703cc16bd9c1aa53917b58fe5031cdad564ece595a107be4a06"
+    },
+    {
+      "path": "public/art/estate-light/mine-left-albedo.webp",
+      "sha256": "f6c6c6e1649f86c61d76401af4e80d75e22ed6602c6757a7a2362cfa24d6be2e"
+    },
+    {
+      "path": "public/art/estate-light/mine-left-normal.png",
+      "sha256": "74bd5c100a7d3b74de37182434b21d7e9bae5f32e54acba0bd526fee16af571f"
+    },
+    {
+      "path": "public/art/estate-light/mine-left-depth.png",
+      "sha256": "6e1f0e54100d75a7d8c026fb9327cf9819e107e0919495b617581f9263a431dd"
+    },
+    {
+      "path": "public/art/estate-light/processing-right-albedo.webp",
+      "sha256": "745c45eaeae04feb703a330d81b6bada8db0426ffa3b7d3e22c64f72a2b5599d"
+    },
+    {
+      "path": "public/art/estate-light/processing-right-normal.png",
+      "sha256": "130bfafced36a90a680a835b2e8ad2fe72ae123492c9df149d1871bddd0fedf2"
+    },
+    {
+      "path": "public/art/estate-light/processing-right-depth.png",
+      "sha256": "fe3a022d6fab5ebae340928f2e237643e2601101c00af57ebfcdedb8102b1691"
+    },
+    {
+      "path": "public/art/estate-light/refining-right-albedo.webp",
+      "sha256": "413b2d0a5fc9c2667eb4bb04d1669d506bd63e51d0dbfc65b1bec0cfdae76ba8"
+    },
+    {
+      "path": "public/art/estate-light/refining-right-normal.png",
+      "sha256": "0fd7c201f5d9da7e07d5df6a210716691adac4b51b055650e963e0bc5a15d424"
+    },
+    {
+      "path": "public/art/estate-light/refining-right-depth.png",
+      "sha256": "5efeb0afc0f66c802342cc452bf32bd41d60d539b06fcba079379fb05973b52d"
+    },
+    {
+      "path": "public/art/estate-light/research-left-albedo.webp",
+      "sha256": "3881dfaa28902a277a8bb66c4b1cc2e088b9f4296d3862b9280659ea4562e51f"
+    },
+    {
+      "path": "public/art/estate-light/research-left-normal.png",
+      "sha256": "fc54a5d9d346394c52f9d9c66550995df7e9bdd1a866e49a050f69cf24aac2ea"
+    },
+    {
+      "path": "public/art/estate-light/research-left-depth.png",
+      "sha256": "8943ea796ce90d2e9b258bbee4afa2d4f361850729f196276ddec0df5a1a2234"
+    },
+    {
+      "path": "public/art/estate-light/warehouse-left-albedo.webp",
+      "sha256": "039aa1ca16a4ff830b5bf0d2f4ce518d860765b13ceae43b58b80f54442cfaf4"
+    },
+    {
+      "path": "public/art/estate-light/warehouse-left-normal.png",
+      "sha256": "72bcacb2908d6cdf11f9e35f5a43864e6acf4dcabc94a6791b09697bc8b7a3ec"
+    },
+    {
+      "path": "public/art/estate-light/warehouse-left-depth.png",
+      "sha256": "a4af32de1f69c7ce7fd48aaa7355d2df11a41e20a71ecb3446f0d415802ce040"
+    },
+    {
+      "path": "public/art/estate-light/merchant-right-albedo.webp",
+      "sha256": "396dd559bd92f0da8e54b0908ba7e7d0941f98259951a2bd395a4dacc2b00e19"
+    },
+    {
+      "path": "public/art/estate-light/merchant-right-normal.png",
+      "sha256": "a26406cf30edce07e651c702651d7b24a464464d09738eaa60e4363a24d9ce2b"
+    },
+    {
+      "path": "public/art/estate-light/merchant-right-depth.png",
+      "sha256": "171b11c2cc06e8902278eff89e44f37e4d4e1739912b2670aa5284978b261ba8"
+    },
+    {
+      "path": "public/art/estate-light/orders-right-albedo.webp",
+      "sha256": "f527ee92c11af147b20efb46f0f70d711371c2b21b5b52f1cb040ffd266a555f"
+    },
+    {
+      "path": "public/art/estate-light/orders-right-normal.png",
+      "sha256": "a66fc7aea6d98ac433eb69189e48983ce87485c1f99b948a00c3019bfc08fdbf"
+    },
+    {
+      "path": "public/art/estate-light/orders-right-depth.png",
+      "sha256": "7ceb6452d6bf3ba395725a20fcb605161bda4a7a8d72381dccfde7ebd242e957"
+    },
+    {
+      "path": "assets/source/art/estate-ink/candidates/mine-left.png",
+      "sha256": "73148f31eebc1c22fdb0506b288aae5cf76ea81faf614bca5153fca0c07b8d50"
+    },
+    {
+      "path": "assets/source/art/estate-ink/candidates/processing-right.png",
+      "sha256": "6e2f310b594a8638c164f25a7f1c6b0920f7300c53920bb5ad7216aa8f985ad7"
+    },
+    {
+      "path": "assets/source/art/estate-ink/candidates/field-right.png",
+      "sha256": "25ef3a83afdd6f80d77566834cc0ec8bd0bb09d303a65caa10206d31cd9d2467"
+    },
+    {
+      "path": "assets/source/art/estate-ink/candidates/livestock-right.png",
+      "sha256": "05275cb0411be71b2c5f95b356e48bd9b92b2c559823e79c796243f92deafe09"
+    },
+    {
+      "path": "assets/source/art/estate-ink/candidates/fish-right.png",
+      "sha256": "03077cd793c1585a2c687dc57ad76e02b48dffb27498a30cece799f1977d91de"
+    },
+    {
+      "path": "public/art/estate-motion-ink/operations.webp",
+      "sha256": "963f50dbf6e9126b7a97d2e36c44aa1618dc6849183b89aee898a4e4d7d3e693"
+    },
+    {
+      "path": "public/art/estate-motion-ink/tasks.webp",
+      "sha256": "ee5d7c33d7757c2176b2ddd64721d540be0bdcb980a99a3e79f6059db02834a4"
+    },
+    {
+      "path": "public/art/estate-motion-ink/livestock.webp",
+      "sha256": "dbb803606a8992f3c76c93e36e954818044fa235cf79cb82b6a97aaefd267074"
+    },
+    {
+      "path": "public/art/estate-motion-ink/field.webp",
+      "sha256": "d8c90038ea7745445a062d16c1b2f9a37f031e06c55f35959a33d4ad56f8145b"
+    },
+    {
+      "path": "public/art/estate-motion-ink/fish.webp",
+      "sha256": "a0f8df4dce45b79a5ec90aaeb611a64b2acecc0a3e6b50d7b009271854d1a2e3"
+    },
+    {
+      "path": "public/art/estate-motion-ink/mine.webp",
+      "sha256": "ea3ce65822bbc1b2060d0f4ea4d361b50877f909fa5a87086bc5d37748133aad"
+    },
+    {
+      "path": "public/art/estate-motion-ink/mine-empty.webp",
+      "sha256": "c98f9a44073a6c34da69a7460b824146bd83bb474c70e68179c9669542510005"
+    },
+    {
+      "path": "public/art/estate-motion-ink/processing.webp",
+      "sha256": "0deb5f6b7170d8bf4b2ade72de70ca2efe98d974cd2ca306929b5eb88479a51d"
+    },
+    {
+      "path": "public/art/estate-motion-ink/warehouse.webp",
+      "sha256": "338bf59bafcbc24b789903078e7eb9203ee79999e0d2de93aaeffb10e1160eb3"
+    },
+    {
+      "path": "public/art/estate-motion-ink/orders.webp",
+      "sha256": "4c7ede613647924ba0166e4b7e9f64a84436d06dce89e6c65def18d0c3d40aef"
+    },
+    {
+      "path": "public/art/estate-motion-ink/merchant-flag.webp",
+      "sha256": "cc1625f139989eda78e35765ba9520349c5a7e7e90d9dfc6d62e6a95c23264b7"
+    },
+    {
+      "path": "public/art/estate-motion-ink/merchant-lamp.webp",
+      "sha256": "cefffe4342cedbb576e573a9e040570a9bcbb9876fe5898dc658d5f3c4994e55"
+    },
+    {
+      "path": "public/art/estate-motion-ink/smoke.webp",
+      "sha256": "5351fbc7671eb758c9cc8f93166378e6ce41a9f7ed35264a881101884f5fef37"
+    },
+    {
+      "path": "public/art/estate-motion-ink/research-bubbles.webp",
+      "sha256": "398eeb1c7327a4287fa9845ca1721fa1a18068ae19f27015d327effffdef445f"
+    }
+  ]
+}

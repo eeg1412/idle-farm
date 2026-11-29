@@ -1,0 +1,982 @@
+{
+  "reviewDate": "2026-11-29",
+  "baseRevision": "9760ad38",
+  "baseMapRelease": 113,
+  "baseMapRightPanelCrop": [
+    390,
+    23,
+    780,
+    943
+  ],
+  "mapWidth": 390,
+  "evidenceIsLocalOnly": true,
+  "gameRuntimeVerified": false,
+  "realAnimationLoopVerified": false,
+  "postReleaseVerified": false,
+  "sources": [
+    {
+      "path": "assets/source/art/estate-managers/model.mjs",
+      "sha256": "7fc4fb53f81532dbce5cfa8d7d0e4a7dc5a4cafa37d3c6e534d0f0a2fa103e69"
+    },
+    {
+      "path": "assets/source/art/estate-managers/tasks-female.mjs",
+      "sha256": "613fffc363c7ac0075119cd169d82542aaeabf84db3d534af8d83129a62b0659"
+    },
+    {
+      "path": "assets/source/art/estate-managers/profiles-farm.mjs",
+      "sha256": "f5945ce18e525f4eee6a88c305097956583a01891f9fe8b66c440608691adad7"
+    },
+    {
+      "path": "assets/source/art/estate-managers/profiles-town.mjs",
+      "sha256": "c5b99903265d31bdf5ee0f8bd1fb53e0b55d082ca38804209c25c116ed3c4729"
+    },
+    {
+      "path": "assets/source/art/estate-ink/scenes/civic.mjs",
+      "sha256": "41487df8dc8eb40219ac0e16b038743d2d8f265ecc233de633af890136b098f4"
+    },
+    {
+      "path": "assets/source/art/estate-ink/scenes/industry.mjs",
+      "sha256": "e795ccf7c61ba5efb7cbf738533cdbf51c57819e39b3a9de6d6ec64033d5a35d"
+    },
+    {
+      "path": "scripts/export-estate-managers.mjs",
+      "sha256": "98837d1e874a8328991f28a175cbe735fea078288cd2d27b796018a2c20b6156"
+    },
+    {
+      "path": "scripts/export-estate-manager-doors.mjs",
+      "sha256": "f342d62dbee91dbccaf248e5f92963667b45d7e816cda0c0b62f96f828be7fd1"
+    }
+  ],
+  "visualReference": [
+    {
+      "path": "task-manager-ink-preview/task-manager-preview.png",
+      "sha256": "c6d77d3e30216d3904b69aa133e711f839eb8c47ea8b16c98d2043e7065fc610",
+      "size": [
+        866,
+        586
+      ]
+    },
+    {
+      "path": "estate-architecture-evidence/map-390.png",
+      "sha256": "6bce6ab2a0a8904fb06119b12969f2b570fc4be68af378074518eb14a9b5b6bb",
+      "size": [
+        780,
+        943
+      ]
+    }
+  ],
+  "registrations": [
+    {
+      "path": "src/content/estate-manager-routes.json",
+      "sha256": "c5e60db77655d378d2e4caf5080da863072025a1e34f0aed311065cb35e31359"
+    },
+    {
+      "path": "src/content/estate-manager-doors.json",
+      "sha256": "6513d4588024061d26efa2b80a5b841923d5b2f4d7577f1e4bb25a98ba811bf6"
+    }
+  ],
+  "managerAtlasLayout": {
+    "cell": [
+      64,
+      80
+    ],
+    "facings": [
+      "south",
+      "southwest",
+      "west",
+      "northwest",
+      "north",
+      "northeast",
+      "east",
+      "southeast"
+    ],
+    "poses": [
+      "idle",
+      "walk1",
+      "walk2",
+      "walk3",
+      "walk4",
+      "walk5",
+      "walk6",
+      "reach"
+    ]
+  },
+  "characters": {
+    "tasks-female": {
+      "portrait": "public/art/managers/portraits/tasks/female-smile.webp",
+      "portraitSha256": "b15ba856f5011b944b8cadd1f83e93431d5c19f863bc80e5cee8de17e4746d0f",
+      "atlas": "public/art/estate-managers/tasks-female.webp",
+      "atlasSha256": "60bb1e32977b1e93517a808e3b4347f4de8d15ccfa88fddf6fc5d530b51e782c",
+      "size": [
+        512,
+        640
+      ],
+      "identitySheet": "identity-1.png",
+      "cycleSheet": "cycles-1.png",
+      "poseCount": 64,
+      "alphaExtentExclusive": [
+        12,
+        5,
+        52,
+        76
+      ],
+      "emptyHandsStaticReview": true,
+      "portraitMatch": "distinctive-static-match",
+      "revisedAfterInitialReview": false
+    },
+    "tasks-male": {
+      "portrait": "public/art/managers/portraits/tasks/male-smile.webp",
+      "portraitSha256": "0918bf4c3645965c7e133959fbca1a22de2c69e11d05ee3a2ed35dc40ee10e59",
+      "atlas": "public/art/estate-managers/tasks-male.webp",
+      "atlasSha256": "9ce0b1f9fe985d05c366150fa5e7dda9c5bfb76553af68b1d6cc6d8be772ee36",
+      "size": [
+        512,
+        640
+      ],
+      "identitySheet": "identity-1.png",
+      "cycleSheet": "cycles-1.png",
+      "poseCount": 64,
+      "alphaExtentExclusive": [
+        11,
+        12,
+        53,
+        76
+      ],
+      "emptyHandsStaticReview": true,
+      "portraitMatch": "distinctive-static-match",
+      "revisedAfterInitialReview": false
+    },
+    "estate-female": {
+      "portrait": "public/art/managers/portraits/estate/female-smile.webp",
+      "portraitSha256": "232c126cb638e29bb723bbea5d168431d1880fb2aa7db313bc04ab8157d02993",
+      "atlas": "public/art/estate-managers/estate-female.webp",
+      "atlasSha256": "40c5323ff8bbff7259d09d2ae04480f578d71b5743b03a1a913ea9a525753da1",
+      "size": [
+        512,
+        640
+      ],
+      "identitySheet": "identity-1.png",
+      "cycleSheet": "cycles-1.png",
+      "poseCount": 64,
+      "alphaExtentExclusive": [
+        12,
+        12,
+        52,
+        76
+      ],
+      "emptyHandsStaticReview": true,
+      "portraitMatch": "simplified-static-match",
+      "revisedAfterInitialReview": false
+    },
+    "estate-male": {
+      "portrait": "public/art/managers/portraits/estate/male-smile.webp",
+      "portraitSha256": "503afdaae986cd574289beb9eb8b02c415ad1d25a63bc3b8330b4751c44053ad",
+      "atlas": "public/art/estate-managers/estate-male.webp",
+      "atlasSha256": "d6997aaa5320125e99751da790b666b3ce1b677b2ed2b101a2b93376b78dab24",
+      "size": [
+        512,
+        640
+      ],
+      "identitySheet": "identity-1.png",
+      "cycleSheet": "cycles-1.png",
+      "poseCount": 64,
+      "alphaExtentExclusive": [
+        11,
+        8,
+        53,
+        76
+      ],
+      "emptyHandsStaticReview": true,
+      "portraitMatch": "distinctive-static-match",
+      "revisedAfterInitialReview": false
+    },
+    "livestock-female": {
+      "portrait": "public/art/managers/portraits/livestock/female-smile.webp",
+      "portraitSha256": "469bb5cfafd6e5f049bded2f4a19d7f46e18626430e849577601d72e11020b92",
+      "atlas": "public/art/estate-managers/livestock-female.webp",
+      "atlasSha256": "948bbf82e79065069e0576fc68a30523410e3740ed7214ecac2b49e7f7708af1",
+      "size": [
+        512,
+        640
+      ],
+      "identitySheet": "identity-1.png",
+      "cycleSheet": "cycles-1.png",
+      "poseCount": 64,
+      "alphaExtentExclusive": [
+        12,
+        10,
+        52,
+        76
+      ],
+      "emptyHandsStaticReview": true,
+      "portraitMatch": "simplified-static-match",
+      "revisedAfterInitialReview": false
+    },
+    "livestock-male": {
+      "portrait": "public/art/managers/portraits/livestock/male-smile.webp",
+      "portraitSha256": "2c7df34940099d95b7dd1bf94a5c9289f7a49ca7312670edce0abf83e5ec4cfe",
+      "atlas": "public/art/estate-managers/livestock-male.webp",
+      "atlasSha256": "44e0035b350cd2469208216ae33401930c59551dc032e3b76b6947aa9125a9a4",
+      "size": [
+        512,
+        640
+      ],
+      "identitySheet": "identity-1.png",
+      "cycleSheet": "cycles-1.png",
+      "poseCount": 64,
+      "alphaExtentExclusive": [
+        11,
+        9,
+        53,
+        76
+      ],
+      "emptyHandsStaticReview": true,
+      "portraitMatch": "simplified-static-match",
+      "revisedAfterInitialReview": true
+    },
+    "field-female": {
+      "portrait": "public/art/managers/portraits/field/female-smile.webp",
+      "portraitSha256": "bc620bcad2c7512a61a7ca03a479cbcf1787667510fd2e9d189c83aa8fa00a12",
+      "atlas": "public/art/estate-managers/field-female.webp",
+      "atlasSha256": "8e70eec8e6492063a69faec372101b298b92da1ed7fe2b9e54f59bdc1eba0e33",
+      "size": [
+        512,
+        640
+      ],
+      "identitySheet": "identity-1.png",
+      "cycleSheet": "cycles-1.png",
+      "poseCount": 64,
+      "alphaExtentExclusive": [
+        12,
+        9,
+        52,
+        76
+      ],
+      "emptyHandsStaticReview": true,
+      "portraitMatch": "distinctive-static-match",
+      "revisedAfterInitialReview": false
+    },
+    "field-male": {
+      "portrait": "public/art/managers/portraits/field/male-smile.webp",
+      "portraitSha256": "e03362c4d208e0ed456e1c9f69c2afa24e8a9ecbf38d5d1bbdf63a2cda097677",
+      "atlas": "public/art/estate-managers/field-male.webp",
+      "atlasSha256": "a999cff7b862ea80d01378b72f812a8c0e8f8d79f0bf41d80757f6103f10a091",
+      "size": [
+        512,
+        640
+      ],
+      "identitySheet": "identity-1.png",
+      "cycleSheet": "cycles-1.png",
+      "poseCount": 64,
+      "alphaExtentExclusive": [
+        11,
+        9,
+        53,
+        76
+      ],
+      "emptyHandsStaticReview": true,
+      "portraitMatch": "distinctive-static-match",
+      "revisedAfterInitialReview": false
+    },
+    "fish-female": {
+      "portrait": "public/art/managers/portraits/fish/female-smile.webp",
+      "portraitSha256": "c4d3a3d9b33cd1442ea2c331a39ac4e6c2989fc83fe672888be80a9d662e4357",
+      "atlas": "public/art/estate-managers/fish-female.webp",
+      "atlasSha256": "3b84db94e74fc128df4867f9e261e1d67b03ab1ace0e74a9841d4b8bca9af119",
+      "size": [
+        512,
+        640
+      ],
+      "identitySheet": "identity-2.png",
+      "cycleSheet": "cycles-2.png",
+      "poseCount": 64,
+      "alphaExtentExclusive": [
+        12,
+        9,
+        52,
+        76
+      ],
+      "emptyHandsStaticReview": true,
+      "portraitMatch": "distinctive-static-match",
+      "revisedAfterInitialReview": false
+    },
+    "fish-male": {
+      "portrait": "public/art/managers/portraits/fish/male-smile.webp",
+      "portraitSha256": "fcd8ccf69dec9f90e3b1d35252c0dbfd4fbd2bd1ff4515f291381e5118d27e81",
+      "atlas": "public/art/estate-managers/fish-male.webp",
+      "atlasSha256": "ba50d5a9dd09c1a09226d3edc2018e3b1793c8f24cb873c6657b19d80ae2132d",
+      "size": [
+        512,
+        640
+      ],
+      "identitySheet": "identity-2.png",
+      "cycleSheet": "cycles-2.png",
+      "poseCount": 64,
+      "alphaExtentExclusive": [
+        11,
+        8,
+        53,
+        76
+      ],
+      "emptyHandsStaticReview": true,
+      "portraitMatch": "simplified-static-match",
+      "revisedAfterInitialReview": false
+    },
+    "mine-female": {
+      "portrait": "public/art/managers/portraits/mine/female-smile.webp",
+      "portraitSha256": "417b341b55668fd9ecfd872c4543eac72267a975aa53a44b41380c03f5dc1888",
+      "atlas": "public/art/estate-managers/mine-female.webp",
+      "atlasSha256": "be1060ff8b480d6c143b555e80c3d5922e1401aa672cdc7ec8932a9daa50d9db",
+      "size": [
+        512,
+        640
+      ],
+      "identitySheet": "identity-2.png",
+      "cycleSheet": "cycles-2.png",
+      "poseCount": 64,
+      "alphaExtentExclusive": [
+        12,
+        9,
+        52,
+        76
+      ],
+      "emptyHandsStaticReview": true,
+      "portraitMatch": "simplified-static-match",
+      "revisedAfterInitialReview": true
+    },
+    "mine-male": {
+      "portrait": "public/art/managers/portraits/mine/male-smile.webp",
+      "portraitSha256": "b7611e763a6caf26d6dda2945bc1f48bb630a21693a62187e460ca6e093a4276",
+      "atlas": "public/art/estate-managers/mine-male.webp",
+      "atlasSha256": "35d3cfdb125c5877b38ffa94ae8e995dd9809e120bfa5b59c737731be54afb35",
+      "size": [
+        512,
+        640
+      ],
+      "identitySheet": "identity-2.png",
+      "cycleSheet": "cycles-2.png",
+      "poseCount": 64,
+      "alphaExtentExclusive": [
+        11,
+        9,
+        53,
+        76
+      ],
+      "emptyHandsStaticReview": true,
+      "portraitMatch": "simplified-static-match",
+      "revisedAfterInitialReview": true
+    },
+    "processing-female": {
+      "portrait": "public/art/managers/portraits/processing/female-smile.webp",
+      "portraitSha256": "baa8f102f96c8a4be9c59fa37dfc57ae763704db276cc3fba57afa600d70367b",
+      "atlas": "public/art/estate-managers/processing-female.webp",
+      "atlasSha256": "ab84134fcf6872404c24eca1a4afba561a7922927891a1f9d7386f777700084c",
+      "size": [
+        512,
+        640
+      ],
+      "identitySheet": "identity-2.png",
+      "cycleSheet": "cycles-2.png",
+      "poseCount": 64,
+      "alphaExtentExclusive": [
+        12,
+        12,
+        52,
+        76
+      ],
+      "emptyHandsStaticReview": true,
+      "portraitMatch": "simplified-static-match",
+      "revisedAfterInitialReview": false
+    },
+    "processing-male": {
+      "portrait": "public/art/managers/portraits/processing/male-smile.webp",
+      "portraitSha256": "9c8a43c2de78c8a581f89f7fe5e26747d7e3186743d0a6c4357485697deae554",
+      "atlas": "public/art/estate-managers/processing-male.webp",
+      "atlasSha256": "1549c03425a3f9909390b775c9eb650250eaceb2e70f5887d8fc47c871cf231b",
+      "size": [
+        512,
+        640
+      ],
+      "identitySheet": "identity-2.png",
+      "cycleSheet": "cycles-2.png",
+      "poseCount": 64,
+      "alphaExtentExclusive": [
+        11,
+        12,
+        53,
+        76
+      ],
+      "emptyHandsStaticReview": true,
+      "portraitMatch": "simplified-static-match",
+      "revisedAfterInitialReview": false
+    },
+    "refining-female": {
+      "portrait": "public/art/managers/portraits/refining/female-smile.webp",
+      "portraitSha256": "8001eb9dee77af06d7ae6cb3ea94a97216b0027ed4a4e0def80440588eb30366",
+      "atlas": "public/art/estate-managers/refining-female.webp",
+      "atlasSha256": "835dc06aa696539bc1ab07e816ed7595726eb2c41e9ade903b3c512455e2107f",
+      "size": [
+        512,
+        640
+      ],
+      "identitySheet": "identity-2.png",
+      "cycleSheet": "cycles-2.png",
+      "poseCount": 64,
+      "alphaExtentExclusive": [
+        12,
+        12,
+        52,
+        76
+      ],
+      "emptyHandsStaticReview": true,
+      "portraitMatch": "distinctive-static-match",
+      "revisedAfterInitialReview": false
+    },
+    "refining-male": {
+      "portrait": "public/art/managers/portraits/refining/male-smile.webp",
+      "portraitSha256": "c608757ac92a82478fcc9004cc5501d9bec55c6525986aa18143ebf6c2ef109a",
+      "atlas": "public/art/estate-managers/refining-male.webp",
+      "atlasSha256": "393f60af2d0c256f7bcc379161a0d933384b0c2db1daacf3f0fc0d880e9e52c8",
+      "size": [
+        512,
+        640
+      ],
+      "identitySheet": "identity-2.png",
+      "cycleSheet": "cycles-2.png",
+      "poseCount": 64,
+      "alphaExtentExclusive": [
+        11,
+        9,
+        53,
+        76
+      ],
+      "emptyHandsStaticReview": true,
+      "portraitMatch": "distinctive-static-match",
+      "revisedAfterInitialReview": false
+    },
+    "research-female": {
+      "portrait": "public/art/managers/portraits/research/female-smile.webp",
+      "portraitSha256": "d499b3f960e8dbe8dfc3b65d9f0b664ca07d971fa7017a58c93f200749f550d5",
+      "atlas": "public/art/estate-managers/research-female.webp",
+      "atlasSha256": "6afd60c4cfc23ca05bc9d8747c8496b00ab4243aa956395d76be51c36483dee2",
+      "size": [
+        512,
+        640
+      ],
+      "identitySheet": "identity-3.png",
+      "cycleSheet": "cycles-3.png",
+      "poseCount": 64,
+      "alphaExtentExclusive": [
+        12,
+        8,
+        52,
+        76
+      ],
+      "emptyHandsStaticReview": true,
+      "portraitMatch": "distinctive-static-match",
+      "revisedAfterInitialReview": false
+    },
+    "research-male": {
+      "portrait": "public/art/managers/portraits/research/male-smile.webp",
+      "portraitSha256": "94b616d53d0d1bd5d3ef385cc80ef10e9e028361a03566c16cc1d6a165f0ba91",
+      "atlas": "public/art/estate-managers/research-male.webp",
+      "atlasSha256": "66b1525bffd48c574a7714c77f18313f78dcbe84218551a6695005d4451d9895",
+      "size": [
+        512,
+        640
+      ],
+      "identitySheet": "identity-3.png",
+      "cycleSheet": "cycles-3.png",
+      "poseCount": 64,
+      "alphaExtentExclusive": [
+        11,
+        12,
+        53,
+        76
+      ],
+      "emptyHandsStaticReview": true,
+      "portraitMatch": "distinctive-static-match",
+      "revisedAfterInitialReview": false
+    },
+    "warehouse-female": {
+      "portrait": "public/art/managers/portraits/warehouse/female-smile.webp",
+      "portraitSha256": "d51b3936ca092c08c3fa80815e06ae20c1cc2f6c11c6b2516bdf55c4e576736c",
+      "atlas": "public/art/estate-managers/warehouse-female.webp",
+      "atlasSha256": "23b4270bd5a86f04c3447960487a3c0397ca43a12b88df08bafebd4b2b1a9e11",
+      "size": [
+        512,
+        640
+      ],
+      "identitySheet": "identity-3.png",
+      "cycleSheet": "cycles-3.png",
+      "poseCount": 64,
+      "alphaExtentExclusive": [
+        12,
+        9,
+        52,
+        76
+      ],
+      "emptyHandsStaticReview": true,
+      "portraitMatch": "simplified-static-match",
+      "revisedAfterInitialReview": false
+    },
+    "warehouse-male": {
+      "portrait": "public/art/managers/portraits/warehouse/male-smile.webp",
+      "portraitSha256": "1c62cae5a8a2e62a09204328a20b647758eb8ba69557a3345423cf3744e8e6dc",
+      "atlas": "public/art/estate-managers/warehouse-male.webp",
+      "atlasSha256": "f20e7e1511a246ca0f22d3f5dd1cfe269e18f42168cff838168ab8a4447f03b4",
+      "size": [
+        512,
+        640
+      ],
+      "identitySheet": "identity-3.png",
+      "cycleSheet": "cycles-3.png",
+      "poseCount": 64,
+      "alphaExtentExclusive": [
+        11,
+        9,
+        53,
+        76
+      ],
+      "emptyHandsStaticReview": true,
+      "portraitMatch": "simplified-static-match",
+      "revisedAfterInitialReview": false
+    },
+    "merchant-female": {
+      "portrait": "public/art/managers/portraits/merchant/female-smile.webp",
+      "portraitSha256": "8f02ce54a265a934337dd67191bf952109d77af0ed194e317b8e473c91aabe38",
+      "atlas": "public/art/estate-managers/merchant-female.webp",
+      "atlasSha256": "3137ae1717bbc688b946ea1735846d93303d7acf3cc8cd9f2d8851ef428e1680",
+      "size": [
+        512,
+        640
+      ],
+      "identitySheet": "identity-3.png",
+      "cycleSheet": "cycles-3.png",
+      "poseCount": 64,
+      "alphaExtentExclusive": [
+        12,
+        9,
+        52,
+        76
+      ],
+      "emptyHandsStaticReview": true,
+      "portraitMatch": "distinctive-static-match",
+      "revisedAfterInitialReview": false
+    },
+    "merchant-male": {
+      "portrait": "public/art/managers/portraits/merchant/male-smile.webp",
+      "portraitSha256": "846428461ad02c6a9af99dd76ed83a0a6f0327390967b868be5e0af28c6f2033",
+      "atlas": "public/art/estate-managers/merchant-male.webp",
+      "atlasSha256": "88063d036a0258f932c2980d4c50e7c870ae22206fe2a5c004e16eaf951e1955",
+      "size": [
+        512,
+        640
+      ],
+      "identitySheet": "identity-3.png",
+      "cycleSheet": "cycles-3.png",
+      "poseCount": 64,
+      "alphaExtentExclusive": [
+        11,
+        10,
+        53,
+        76
+      ],
+      "emptyHandsStaticReview": true,
+      "portraitMatch": "distinctive-static-match",
+      "revisedAfterInitialReview": false
+    },
+    "orders-female": {
+      "portrait": "public/art/managers/portraits/orders/female-smile.webp",
+      "portraitSha256": "5df1c90a61180405ce629fc76d4ba56b080734cd98bdd149ae48b38eefaaa755",
+      "atlas": "public/art/estate-managers/orders-female.webp",
+      "atlasSha256": "4035c48bf5a1a80ca3492163e36432c22db2942e9d476bbed4dd2148501b82b5",
+      "size": [
+        512,
+        640
+      ],
+      "identitySheet": "identity-3.png",
+      "cycleSheet": "cycles-3.png",
+      "poseCount": 64,
+      "alphaExtentExclusive": [
+        12,
+        10,
+        52,
+        76
+      ],
+      "emptyHandsStaticReview": true,
+      "portraitMatch": "simplified-static-match",
+      "revisedAfterInitialReview": true
+    },
+    "orders-male": {
+      "portrait": "public/art/managers/portraits/orders/male-smile.webp",
+      "portraitSha256": "688f1507cf7554596041962c973751a78c0b2136354e4e54a7532ebaa4562021",
+      "atlas": "public/art/estate-managers/orders-male.webp",
+      "atlasSha256": "d1ed8bee74da87a6373715553e2b5f09997655c806e92d4c869b27606ce73d01",
+      "size": [
+        512,
+        640
+      ],
+      "identitySheet": "identity-3.png",
+      "cycleSheet": "cycles-3.png",
+      "poseCount": 64,
+      "alphaExtentExclusive": [
+        11,
+        12,
+        53,
+        76
+      ],
+      "emptyHandsStaticReview": true,
+      "portraitMatch": "simplified-static-match",
+      "revisedAfterInitialReview": false
+    }
+  },
+  "doors": {
+    "operations": {
+      "file": "art/estate-manager-doors/operations.webp",
+      "sha256": "58a6c2c9010d368eb358bf56b064d0c23c543213db37d855a47f0cc3f649c9ca",
+      "atlasSize": [
+        189,
+        243
+      ],
+      "mapPatchOrigin": [
+        270.12,
+        116.62
+      ],
+      "alphaBounds": [
+        null,
+        [
+          0,
+          0,
+          63,
+          81
+        ],
+        [
+          0,
+          0,
+          63,
+          81
+        ],
+        [
+          0,
+          0,
+          63,
+          81
+        ],
+        [
+          0,
+          0,
+          63,
+          81
+        ],
+        [
+          0,
+          0,
+          63,
+          81
+        ],
+        [
+          0,
+          0,
+          63,
+          81
+        ]
+      ]
+    },
+    "orders": {
+      "file": "art/estate-manager-doors/orders.webp",
+      "sha256": "d39578ee6fb155acb65c1fbb0ca84a09d0ce6964b8f695c9a8e24ff279c064f2",
+      "atlasSize": [
+        260,
+        236
+      ],
+      "mapPatchOrigin": [
+        229.93,
+        378.43
+      ],
+      "alphaBounds": [
+        [
+          0,
+          6,
+          60,
+          118
+        ],
+        [
+          0,
+          6,
+          60,
+          118
+        ],
+        [
+          0,
+          6,
+          60,
+          118
+        ],
+        [
+          0,
+          4,
+          60,
+          118
+        ],
+        [
+          0,
+          2,
+          60,
+          118
+        ],
+        [
+          0,
+          1,
+          60,
+          118
+        ],
+        [
+          0,
+          0,
+          65,
+          118
+        ]
+      ]
+    },
+    "processing": {
+      "file": "art/estate-manager-doors/processing.webp",
+      "sha256": "3e82286039d0fbcc02b675b1b0688aa0eba38266cab0f68867d64857a1c25605",
+      "atlasSize": [
+        280,
+        188
+      ],
+      "mapPatchOrigin": [
+        196.92,
+        618.32
+      ],
+      "alphaBounds": [
+        null,
+        [
+          22,
+          3,
+          70,
+          89
+        ],
+        [
+          22,
+          3,
+          70,
+          92
+        ],
+        [
+          21,
+          3,
+          70,
+          94
+        ],
+        [
+          18,
+          3,
+          70,
+          94
+        ],
+        [
+          9,
+          2,
+          70,
+          94
+        ],
+        [
+          0,
+          0,
+          70,
+          92
+        ]
+      ]
+    },
+    "refining": {
+      "file": "art/estate-manager-doors/refining.webp",
+      "sha256": "8f9e704842df0840d6de0cb25996f34a3d6d0a9e4e56834896a851f2d99bc9b2",
+      "atlasSize": [
+        308,
+        226
+      ],
+      "mapPatchOrigin": [
+        61.74,
+        675.86
+      ],
+      "alphaBounds": [
+        null,
+        [
+          24,
+          0,
+          77,
+          107
+        ],
+        [
+          24,
+          0,
+          77,
+          110
+        ],
+        [
+          24,
+          0,
+          77,
+          112
+        ],
+        [
+          21,
+          0,
+          77,
+          113
+        ],
+        [
+          11,
+          0,
+          77,
+          112
+        ],
+        [
+          0,
+          0,
+          77,
+          110
+        ]
+      ]
+    },
+    "research": {
+      "file": "art/estate-manager-doors/research.webp",
+      "sha256": "553851a6de480d61b01f55a346de1c9f2e00825fd6014c45f7170e8def532a8a",
+      "atlasSize": [
+        324,
+        240
+      ],
+      "mapPatchOrigin": [
+        92.11,
+        811.11
+      ],
+      "alphaBounds": [
+        null,
+        [
+          0,
+          0,
+          56,
+          114
+        ],
+        [
+          0,
+          0,
+          56,
+          117
+        ],
+        [
+          0,
+          0,
+          57,
+          119
+        ],
+        [
+          0,
+          0,
+          59,
+          120
+        ],
+        [
+          0,
+          0,
+          70,
+          119
+        ],
+        [
+          0,
+          0,
+          81,
+          117
+        ]
+      ]
+    }
+  },
+  "evidenceGenerationScript": {
+    "path": "estate-manager-roaming-evidence/compose-review.py",
+    "sha256": "54f2d3531904787a9499879d9668875622eb50f2933ece59b9e7b433da039af6"
+  },
+  "evidence": [
+    {
+      "path": "estate-manager-roaming-evidence/identity-1.png",
+      "sha256": "d65faa39eb8e510eeb8179517786c7aa79fd79014ae6d2b338f326e0491b44d8",
+      "size": [
+        940,
+        424
+      ]
+    },
+    {
+      "path": "estate-manager-roaming-evidence/identity-2.png",
+      "sha256": "901dabb4da64049e91c60c092aa081a3b928815d966fdceb650a4da03928e57d",
+      "size": [
+        940,
+        424
+      ]
+    },
+    {
+      "path": "estate-manager-roaming-evidence/identity-3.png",
+      "sha256": "640577ccf0c4a07dc1a5205889e25c6b9dbc834315c0cc92b00b2b4380859c54",
+      "size": [
+        940,
+        424
+      ]
+    },
+    {
+      "path": "estate-manager-roaming-evidence/cycles-1.png",
+      "sha256": "8d5beb0d69369fac60fdfef11b4cd7a4e731cf5313d1d5df77eab25fa5b51df2",
+      "size": [
+        1056,
+        2712
+      ]
+    },
+    {
+      "path": "estate-manager-roaming-evidence/cycles-2.png",
+      "sha256": "808225fabba8c3810b82e7dd9d42bcb951adfbed138d47bd1d0aa7cc0ec67428",
+      "size": [
+        1056,
+        2712
+      ]
+    },
+    {
+      "path": "estate-manager-roaming-evidence/cycles-3.png",
+      "sha256": "bfa5e0cb9ea42ca1161e11d859f47ba6c46a43a934f984d6915c07b51a6056d7",
+      "size": [
+        1056,
+        2712
+      ]
+    },
+    {
+      "path": "estate-manager-roaming-evidence/doors-native.png",
+      "sha256": "24cce47416769d9d601b3b02b013c615969001c5f8e76d1fdd62a0e8abd02deb",
+      "size": [
+        860,
+        825
+      ]
+    },
+    {
+      "path": "estate-manager-roaming-evidence/doors-390.png",
+      "sha256": "9ee4ee292eda592998eb16d02ff9117733bb14fe350e58f07bd153a55d11f80b",
+      "size": [
+        790,
+        650
+      ]
+    },
+    {
+      "path": "estate-manager-roaming-evidence/routes-390.png",
+      "sha256": "6e6d4cc5cd660d25bccb30f462f653381c01055db4cc6bd6c75bf5166c4c93a9",
+      "size": [
+        780,
+        943
+      ]
+    },
+    {
+      "path": "estate-manager-roaming-evidence/portal-samples-390.png",
+      "sha256": "751e5fea49581eaaf9ed9ab34cb354b31222d4da35e996f2931533390d97ec34",
+      "size": [
+        930,
+        1040
+      ]
+    }
+  ]
+}

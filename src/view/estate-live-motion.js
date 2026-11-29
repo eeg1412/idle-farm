@@ -1,0 +1,275 @@
+import motion from '../content/estate-live-motion.json' with { type: 'json' };
+import { estateMinePose } from './estate-mine-cycle.js';
+
+const turn = Math.PI * 2;
+const cycle = (time, period) => ((time % period) + period) % period / period;
+const sheepStallYaw = Math.PI / 2;
+const barnYardRoute = [
+  [-1.06, 0.25, -0.87], [-0.40, 0.25, -0.92], [0.20, 0.25, -0.56],
+  [0.20, 0.25, 0.55], [0.20, 0.125, 0.72], [0.20, 0.02, 0.90],
+  [0.20, 0.01, 1.18], [-0.30, 0.03, 1.48],
+];
+const assetPaths = Object.values(motion.assets).map(({ path }) => path);
+export const estateLiveMotionAssetPaths = () => assetPaths.slice();
+
+function requiredNode(model, label) {
+  const node = model.getChildByLabel(label, true);
+  if (!node) throw new Error(`Missing "${label}" in ${model.label}`);
+  return node;
+}
+
+function sheepRoute(pasture) {
+  const points = [...barnYardRoute, pasture];
+  let length = 0;
+  const segments = points.slice(1).map((point, i) => {
+    const start = points[i];
+    const delta = point.map((value, axis) => value - start[axis]);
+    const span = Math.hypot(...delta);
+    const end = length + span;
+    const segment = { start, delta, span, begin: length, end };
+    length = end;
+    return segment;
+  });
+  return { segments, length };
+}
+
+function routePoint(route, distance) {
+  const clamped = Math.max(0, Math.min(route.length, distance));
+  const segment = route.segments.find(({ end }) => clamped <= end) ?? route.segments.at(-1);
+  const amount = (clamped - segment.begin) / segment.span;
+  return segment.start.map((value, axis) => value + segment.delta[axis] * amount);
+}
+
+function initMotion(model, placement, index) {
+  const { id, position, yaw, scale, repeats } = placement;
+  const state = { model, placement, index, frame: 0, elapsed: 0 };
+  model.rotation.y = yaw;
+  if (id === 'mine') {
+    state.wheels = Array.from({ length: 4 }, (_, i) => requiredNode(model, 'Wheel ' + i));
+    requiredNode(model, 'Mine cart');
+    state.cargo = requiredNode(model, 'Cargo');
+    model.position.set(...placement.trackStart);
+    model.visible = false;
+    state.cargoMaterial = state.cargo.material;
+    state.cargoFade = state.cargoMaterial.clone({ alphaMode: 'blend', alpha: 0 });
+    state.materials = [state.cargoFade];
+    return state;
+  }
+
+  model.position.set(...position);
+  model.scale.set(scale, scale, scale);
+  const { frames, walkFrames = 0 } = motion.assets[id];
+  state.frames = frames;
+  state.poses = Array.from({ length: frames + walkFrames }, (_, i) => requiredNode(model, 'Pose ' + i));
+  for (let i = 1; i < state.poses.length; i++) state.poses[i].visible = false;
+  if (id === 'livestock') state.route = sheepRoute(position);
+  if (repeats) {
+    model.materials = material => material.clone({ alphaMode: 'blend', alpha: 0 });
+    state.materials = [...new Set(model.materials)];
+    model.visible = false;
+  }
+  return state;
+}
+
+function choosePose(state, phase, count = state.frames, offset = 0) {
+  const { poses, frame } = state;
+  const next = offset + Math.min(count - 1, Math.floor(phase * count));
+  if (frame === next) return false;
+  poses[frame].visible = false;
+  poses[next].visible = true;
+  state.frame = next;
+  return true;
+}
+
+function turnTowards(from, to, amount) {
+  const delta = to - from;
+  return from + Math.atan2(Math.sin(delta), Math.cos(delta)) * amount;
+}
+
+function updateSheep(state, phase, herd) {
+  const { model, placement, route, frames, poses } = state;
+  const progress = Math.max(0, Math.min(1, herd?.progress ?? 1));
+  const walking = Boolean(herd?.walking);
+  const direction = herd?.direction === -1 ? -1 : 1;
+  const distance = progress * route.length;
+  let changed = false;
+  if (progress !== state.progress || walking !== state.walking || direction !== state.direction) {
+    model.position.set(...routePoint(route, distance));
+    if (walking) {
+      const near = routePoint(route, distance - 0.22);
+      const far = routePoint(route, distance + 0.22);
+      // The sheep's head points along its local -X axis.
+      const yaw = Math.atan2((far[2] - near[2]) * direction, (near[0] - far[0]) * direction);
+      const travelled = direction === 1 ? distance : route.length - distance;
+      const remaining = route.length - travelled;
+      const initialYaw = direction === 1 ? sheepStallYaw : placement.yaw;
+      const finalYaw = direction === 1 ? placement.yaw : sheepStallYaw;
+      const initialTurnDistance = direction === 1 ? 0.90 : 0.28;
+      const finalTurnDistance = direction === 1 ? 0.24 : 0.90;
+      const travellingYaw = turnTowards(initialYaw, yaw, Math.min(1, travelled / initialTurnDistance));
+      model.rotation.y = turnTowards(travellingYaw, finalYaw, 1 - Math.min(1, remaining / finalTurnDistance));
+    } else {
+      model.rotation.y = progress === 0 ? sheepStallYaw : placement.yaw;
+    }
+    state.progress = progress;
+    state.walking = walking;
+    state.direction = direction;
+    changed = true;
+  }
+
+  const walkFrames = poses.length - frames;
+  if (walking && walkFrames) {
+    const travelled = direction === 1 ? distance : route.length - distance;
+    return choosePose(state, cycle(travelled, placement.scale * 0.91), walkFrames, frames) || changed;
+  }
+  return choosePose(state, progress === 0 ? 0 : phase) || changed;
+}
+
+function updateMine(state, phase) {
+  const { model, placement: { trackStart, trackEnd, wheelRoll }, wheels, cargo, cargoMaterial, cargoFade } = state;
+  const pose = estateMinePose(phase);
+  if (model.visible === pose.visible && (!pose.visible ||
+      (state.progress === pose.progress && state.cargoAmount === pose.cargo))) return false;
+  model.visible = pose.visible;
+  if (!pose.visible) return true;
+
+  const { progress } = pose;
+  model.position.set(trackStart[0] + (trackEnd[0] - trackStart[0]) * progress,
+    trackStart[1] + (trackEnd[1] - trackStart[1]) * progress,
+    trackStart[2] + (trackEnd[2] - trackStart[2]) * progress);
+  for (const wheel of wheels) wheel.rotation.z = wheelRoll * progress;
+  cargo.visible = pose.cargo > 0;
+  if (cargo.visible) {
+    const unloading = pose.cargo < 1;
+    if (unloading) cargoFade.alpha = pose.cargo;
+    cargo.material = unloading ? cargoFade : cargoMaterial;
+  }
+  state.progress = progress;
+  state.cargoAmount = pose.cargo;
+  return true;
+}
+
+function updateFish(model, { position, orbit }, time) {
+  const angle = turn * cycle(time, 8.4);
+  const { right, forward, lateralRadius, depthRadius } = orbit;
+  const lateral = lateralRadius * Math.cos(angle);
+  const depth = depthRadius * Math.sin(angle);
+  const lateralSpeed = -lateralRadius * Math.sin(angle);
+  const depthSpeed = depthRadius * Math.cos(angle);
+  model.position.set(position[0] + right[0] * lateral + forward[0] * depth,
+    position[1], position[2] + right[2] * lateral + forward[2] * depth);
+  // The carp's head points along its local -X axis.
+  const headingX = right[0] * lateralSpeed + forward[0] * depthSpeed;
+  const headingZ = right[2] * lateralSpeed + forward[2] * depthSpeed;
+  model.rotation.y = Math.atan2(headingZ, -headingX);
+}
+
+function updateSmoke(state, time) {
+  const { model, index, materials, placement: { position, scale, period, repeats, drift } } = state;
+  const phase = cycle(time + index * period / repeats, period);
+  if (state.phase === phase) return false;
+  state.phase = phase;
+  choosePose(state, phase);
+  const opacity = 0.32 * Math.sin(Math.PI * phase);
+  model.visible = opacity > 0.005;
+  if (model.visible) {
+    model.position.set(position[0] + drift[0] * phase, position[1] + drift[1] * phase, position[2] + drift[2] * phase);
+    const size = scale * (0.53 + phase * 0.47);
+    model.scale.set(size, size, size);
+    for (const material of materials) material.alpha = opacity;
+  }
+  return true;
+}
+
+function updateMotion(state, time, phase, now, herd) {
+  const { model, placement } = state;
+  const { id, period } = placement;
+  if (id === 'mine') return updateMine(state, phase);
+  if (id === 'livestock') return updateSheep(state, phase, herd);
+  if (id === 'smoke') return updateSmoke(state, time);
+  if (id === 'research-bubbles') {
+    if (state.lastNow !== undefined) state.elapsed += Math.max(0, Math.min(80, now - state.lastNow));
+    state.lastNow = now;
+    return choosePose(state, cycle(state.elapsed / 1000, period));
+  }
+  if (id === 'fish') {
+    updateFish(model, placement, time);
+    choosePose(state, phase);
+    return true;
+  }
+  return choosePose(state, period ? cycle(time, period) : phase);
+}
+
+function destroyModel(model, materials = []) {
+  if (!model.destroyed) model.destroy({ children: true });
+  for (const material of materials) material.destroy();
+}
+
+export function mountEstateLiveMotion({ id, variant, root, loadModel, markDirty, onError, onReady }) {
+  const placements = id === 'merchant' && variant === 'merchant-closed' ? [] : motion.placements[id] ?? [];
+  const states = [];
+  let ready = placements.length === 0;
+  let failed = false;
+  let disposed = false;
+  let sample;
+
+  function release() {
+    for (const { model, materials } of states) destroyModel(model, materials);
+    states.length = 0;
+  }
+
+  async function mount(placement, index) {
+    const model = await loadModel(motion.assets[placement.id].path);
+    if (disposed || failed || root.destroyed) {
+      destroyModel(model);
+      return;
+    }
+    model.label = `estate-live-motion-${placement.id}`;
+    try {
+      states.push(initMotion(model, placement, index));
+    } catch (error) {
+      destroyModel(model);
+      throw error;
+    }
+  }
+
+  if (!ready) {
+    const requests = placements.flatMap(placement =>
+      Array.from({ length: placement.repeats ?? 1 }, (_, index) => mount(placement, index)));
+    void Promise.all(requests).then(() => {
+      if (disposed || root.destroyed) return;
+      if (sample) for (const state of states) updateMotion(state, ...sample);
+      root.addChild(...states.map(({ model }) => model));
+      ready = true;
+      onReady?.();
+      markDirty();
+    }).catch((error) => {
+      if (disposed || root.destroyed) return;
+      failed = true;
+      release();
+      onError?.(error);
+      markDirty();
+    });
+  }
+
+  return {
+    get ready() { return ready && !disposed; },
+    get failed() { return failed; },
+    update(time, phase = 0, now = time * 1000, herd) {
+      sample = [time, phase, now, herd];
+      if (!ready || disposed) return false;
+      let changed = false;
+      for (const state of states) if (updateMotion(state, ...sample)) changed = true;
+      if (changed) markDirty();
+      return changed;
+    },
+    pause() {
+      for (const state of states) state.lastNow = undefined;
+    },
+    destroy() {
+      if (disposed) return;
+      disposed = true;
+      release();
+    },
+  };
+}
