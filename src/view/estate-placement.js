@@ -54,12 +54,12 @@ export const buildTabs = [
 // The build dialog body: the tab row at the top of the scrolling content, then a card grid for the
 // tab's entries. Only the expansion page's confirm reaches the dialog's fixed footer (trailing
 // buttons are captured there). `start(type)` closes the dialog and drops the item at the map center.
-export function drawBuildMenu(ui, { tab = 'production', setTab, start, expand, rebuildAll, cancelAll }) {
+export function drawBuildMenu(ui, { tab = 'production', highlight, setTab, start, expand, rebuildAll, cancelAll }) {
   const world = ui.w;
   ui.tabRow(buildTabs.map(({ id, label, icon }) =>
     iconItem(icon, label, () => setTab(id), { tone: id === tab ? 'green' : 'plain' })));
   const card = (type, label, extra) => ({
-    key: type, label, icon: estateGridIcon(buildIconKeys[type]), swatch: estatePlaceholderColor(type),
+    key: type, label, icon: estateGridIcon(buildIconKeys[type]), swatch: estatePlaceholderColor(type), highlight: type === highlight,
     onClick: () => start(type), ...extra,
   });
   if (tab === 'production') {

@@ -144,8 +144,8 @@ test('fast-forwarded production may start before clock zero but must still be ru
 test('a mine session may start before clock zero', () => {
   const world = capsuleWorld();
   world.unlocked = [...new Set([...world.unlocked, 'M01'])];
-  // [6, 14] is a free estate cell on the default 16 × 16 map.
-  world.facilities.M = [{ level: '1', recipe: 'M01', batch: null, tile: [6, 14] }];
+  // [8, 11] (the room beside the fish pond management building) is free on the default 26 × 26 map.
+  world.facilities.M = [{ level: '1', recipe: 'M01', batch: null, tile: [8, 11] }];
   const record = encodeWorldRecord(world);
   record.facilities.M[0].mining = { id: 'M01', startedAt: -90_000, durationMs: 120_000 };
   assert.equal(decodeWorldRecord(record).facilities.M[0].mining.startedAt, -90_000);

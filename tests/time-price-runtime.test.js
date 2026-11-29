@@ -300,8 +300,8 @@ test('activity credits settle once at farm sale, keep their remainder and carry 
   assert.equal(world.basicResearchPoints, 100n);
   assert.equal(world.researchPoints, 18n);
   assert.deepEqual(world.facilities.C, [
-    { level: '1', recipe: null, batch: null, tile: [3, 11, 0] },
-    { level: '1', recipe: null, batch: null, tile: [3, 13, 0] },
+    { level: '1', recipe: null, batch: null, tile: [8, 16, 0] },
+    { level: '1', recipe: null, batch: null, tile: [8, 18, 0] },
   ]);
   assert.ok(assignFacility(world, 'C', 0, 'C01'));
   assert.equal(world.facilities.C[0].batch.amount, '2');

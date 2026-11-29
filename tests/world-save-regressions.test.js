@@ -448,8 +448,8 @@ test('crop technology and catalog changes preserve the persisted open-batch snap
   assert.ok(sellFarm(loaded, farmSaleOffer(loaded)));
   assert.equal(loaded.tech.cropYield, 26);
   assert.deepEqual(loaded.facilities.C, [
-    { level: '1', recipe: null, batch: null, tile: [3, 11, 0] },
-    { level: '1', recipe: null, batch: null, tile: [3, 13, 0] },
+    { level: '1', recipe: null, batch: null, tile: [8, 16, 0] },
+    { level: '1', recipe: null, batch: null, tile: [8, 18, 0] },
   ]);
   assert.ok(assignFacility(loaded, 'C', 0, 'C01'));
   assert.equal(loaded.facilities.C[0].batch.amount, '6');
@@ -590,12 +590,14 @@ test('a schemaVersion 3 save migrates to the estate grid without losing batches,
 
   const loaded = await readWorldSave(db);
   assert.equal(loaded.schemaVersion, 4);
-  assert.equal(loaded.estate.side, 16);
+  assert.equal(loaded.estate.side, 26);
   assert.equal(loaded.estate.expansions, 0);
-  assert.deepEqual(loaded.estate.decor, []);
+  // Migration lays the default road network on the cells still free after buildings and lines.
+  assert.ok(loaded.estate.decor.length > 0 && loaded.estate.decor.length <= 75);
+  assert.ok(loaded.estate.decor.every((entry) => entry.kind === 'road' && entry.dir === 0));
   assert.deepEqual(loaded.estate.ghosts, []);
-  assert.deepEqual(loaded.housing, { bought: 0, houses: [{ level: 1, x: 14, y: 0, dir: 0 }, { level: 1, x: 14, y: 3, dir: 0 }] });
-  assert.ok(allLines(loaded).every((slot) => Array.isArray(slot.tile) && slot.tile.length === 2));
+  assert.deepEqual(loaded.housing, { bought: 0, houses: [{ level: 1, x: 16, y: 8, dir: 0 }, { level: 1, x: 19, y: 8, dir: 0 }] });
+  assert.ok(allLines(loaded).every((slot) => Array.isArray(slot.tile) && slot.tile.length === 3));
   assert.deepEqual(withoutEstate(loaded), withoutEstate(world));
 
   loaded.revision = await writeWorldSave(db, loaded);
@@ -614,8 +616,8 @@ test('a schemaVersion 3 save at every line capacity still migrates within a 48 m
   }
   const migrated = decodeWorldRecord(record);
   assert.equal(migrated.schemaVersion, 4);
-  assert.ok(migrated.estate.side <= 48);
-  assert.equal(migrated.estate.expansions, (migrated.estate.side - 16) / 4);
+  assert.ok(migrated.estate.side <= 50);
+  assert.equal(migrated.estate.expansions, (migrated.estate.side - 26) / 4);
   assert.equal(allLines(migrated).length, 240);
   assert.ok(allLines(migrated).every((slot) => Array.isArray(slot.tile)));
   assert.deepEqual(decodeWorldRecord(encodeWorldRecord(migrated)), migrated);
@@ -631,4 +633,45 @@ test('a schemaVersion 3 transfer imports through the same migration', () => {
   assert.equal(candidate.world.schemaVersion, 4);
   assert.equal(candidate.world.coins, 420n);
   assert.deepEqual(withoutEstate(candidate.world), withoutEstate(source));
+});
+
+test('a version 4 save on a map narrower than 26 widens to 26 and recentres on load', () => {
+  const world = newWorld(0);
+  const record = encodeWorldRecord(world);
+  // The same estate as it was saved on the former 16-cell base map: every element 5 cells nearer the origin.
+  const narrow = structuredClone(record);
+  narrow.estate.side = 16;
+  for (const cell of Object.values(narrow.estate.buildings)) {
+    cell[0] -= 5;
+    cell[1] -= 5;
+  }
+  for (const entry of [...narrow.estate.decor, ...narrow.estate.ghosts, ...narrow.housing.houses]) {
+    entry.x -= 5;
+    entry.y -= 5;
+  }
+  for (const slot of allLines(narrow)) {
+    slot.tile[0] -= 5;
+    slot.tile[1] -= 5;
+  }
+  const loaded = decodeWorldRecord(narrow);
+  assert.equal(loaded.schemaVersion, 4);
+  assert.equal(loaded.estate.side, 26);
+  assert.equal(loaded.estate.expansions, 0);
+  assert.deepEqual(loaded, decodeWorldRecord(record));
+});
+
+test('estate building names start shown and older records without the setting read as shown', () => {
+  const world = newWorld(0);
+  assert.equal(world.settings.showEstateLabels, true);
+  const record = encodeWorldRecord(world);
+  assert.equal(record.settings.showEstateLabels, true);
+  const older = structuredClone(record);
+  delete older.settings.showEstateLabels;
+  assert.equal(decodeWorldRecord(older).settings.showEstateLabels, true);
+  const hidden = structuredClone(record);
+  hidden.settings.showEstateLabels = false;
+  assert.equal(decodeWorldRecord(hidden).settings.showEstateLabels, false);
+  const invalid = structuredClone(record);
+  invalid.settings.showEstateLabels = 'yes';
+  assert.throws(() => decodeWorldRecord(invalid), { code: 'corrupt-transfer' });
 });

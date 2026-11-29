@@ -311,6 +311,19 @@ export function mountEstateWeather(groundParent, foregroundParent, {
       release();
     },
     pause() { lastPaint = -Infinity; },
+    // A window resize resizes the rain in place; clouds and the stream continue.
+    setRainSize(nextWidth, nextHeight) {
+      if (rainWidth === nextWidth && rainHeight === nextHeight) return;
+      rainWidth = nextWidth;
+      rainHeight = nextHeight;
+      shade.width = rainWidth;
+      shade.height = rainHeight ?? height;
+      rain.forEach((sprite, index) => {
+        sprite.width = Math.max(0.7, rainWidth / 450);
+        sprite.height = (8 + index % 4 * 3) * rainWidth / 390;
+      });
+      lastPaint = -Infinity;
+    },
     // The visible map rectangle in this layer's coordinates; silhouettes outside it are not drawn.
     setShadowView(rect) {
       shadowView = rect;

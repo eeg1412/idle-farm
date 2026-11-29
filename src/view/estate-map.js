@@ -7,20 +7,19 @@ import {
 import { mountEstateAtmosphere } from './estate-atmosphere.js';
 import { estateDayAt, estateDaySeconds } from './estate-day-cycle.js';
 import { mountEstateGroundLight } from './estate-ground-light.js';
-import { estatePitch, estatePitchCos, estatePitchSin } from './estate-light-space.js';
+import { estatePitchCos } from './estate-light-space.js';
 import { mountEstateNightGround } from './estate-night-ground.js';
 import { estateMineCycleSeconds } from './estate-mine-cycle.js';
 import { mountEstateWeather } from './estate-weather.js';
 import { estateManagerAssetPaths, mountEstateManagerRoaming } from './estate-manager-roaming.js';
-import {
-  estateFigureRegistration, estateLiveArtUnit, estateLiveBuildingAssetPaths, mountEstateLiveScene,
-} from './estate-live-scene.js';
+import { estateLiveBuildingAssetPaths } from './estate-live-scene.js';
+import { createEstateStage } from './estate-stage.js';
 import { mountEstateLiveMotion } from './estate-live-motion.js';
 import { assetUrl, reportAssetLoadFailure } from './asset-url.js';
 import {
-  clampEstateCamera, createPlaceholderPool, drawEstateGround, drawFootprintMark, estateCellToMap, estateCellUnits,
+  clampEstateCamera, createPlaceholderPool, drawEstateGround, drawFootprintMark, estateCellToMap,
   estateFootprintShape, estateHalfWidth, estateMapBox, estateMapToCell, estatePixelsPerUnit,
-  estateTypeName, estateYaw, estateZoomLimits,
+  estateTypeName, estateZoomLimits,
 } from './estate-grid-view.js';
 
 const estateAssetPath = (name) => `art/estate/${name}.webp`;
@@ -32,8 +31,11 @@ const longPressMs = 450;
 // Screen distance from an edge where a dragged item or road stroke pans the camera, and its top speed.
 const edgePanZone = 44;
 const edgePanMapPerSecond = 9 * 2 * estateHalfWidth;
-// Cells around a footprint that a building's view keeps for its manager's walk.
-const walkMarginCells = 1.6;
+// Room above a building that its models and people may occupy on screen (map pixels at zoom 1).
+const headroomPixels = 12 * estatePixelsPerUnit * estatePitchCos;
+const scratchPoint = {};
+// Smallest on-screen text size (pixels) at which nameplates and placeholder captions stay shown.
+const minimumReadablePixels = 8;
 // Cloud shadow width in map pixels at zoom 1 (before each cloud's own 0.60–0.86 factor).
 const cloudShadowSize = 390;
 
@@ -47,16 +49,17 @@ function cycle(time, period) {
   return (time % period) / period;
 }
 
-// The twelve management and town buildings; positions come from the grid.
+// The twelve management and town buildings; positions come from the grid. Shown names come from the
+// game's estateElements labels; these labels (kept equal to them) serve load-error captions.
 const sites = [
   { id: 'operations', label: '经营', motionPeriod: 2.7 },
   { id: 'tasks', label: '任务', motionPeriod: 3.4 },
-  { id: 'livestock', label: '畜牧', motionPeriod: 2.8 },
-  { id: 'field', label: '田地', motionPeriod: 3.5 },
-  { id: 'fish', label: '鱼塘', motionPeriod: 1.4 },
-  { id: 'mine', label: '矿洞', motionPeriod: estateMineCycleSeconds },
-  { id: 'processing', label: '料坊', motionPeriod: 8 },
-  { id: 'refining', label: '工房', smokePhase: 1.1 },
+  { id: 'livestock', label: '畜牧中心', motionPeriod: 2.8 },
+  { id: 'field', label: '农业中心', motionPeriod: 3.5 },
+  { id: 'fish', label: '渔业中心', motionPeriod: 1.4 },
+  { id: 'mine', label: '矿业中心', motionPeriod: estateMineCycleSeconds },
+  { id: 'processing', label: '料坊中心', motionPeriod: 8 },
+  { id: 'refining', label: '工房中心', smokePhase: 1.1 },
   { id: 'research', label: '研发' },
   { id: 'warehouse', label: '仓库', motionPeriod: 6.7 },
   { id: 'merchant', label: '行脚商' },
@@ -107,40 +110,52 @@ function walkRandom(seed) {
   };
 }
 
-// Ground casters are authored as triangles in the registered 536×320 art (x, screen y, elevation)
-// under the registered camera (yaw ±0.5, pitch 0.46). Each vertex is re-projected for the grid
-// camera: art → building world axes under the registered yaw and pitch → art under the current yaw
-// and the grid pitch (30°). Elevations are unchanged.
-function turnCasterMeta(meta, scene, yaw) {
-  if (!meta?.occluders) return meta;
-  const ppu = scene.pixelsPerUnit;
-  const pitchSin0 = Math.sin(scene.registeredPitch);
-  const pitchCos0 = Math.cos(scene.registeredPitch);
-  const lift0 = scene.targetY * pitchCos0;
-  const lift = scene.targetY * estatePitchCos;
-  const sin0 = Math.sin(scene.registeredYaw);
-  const cos0 = Math.cos(scene.registeredYaw);
-  const sin1 = Math.sin(yaw);
-  const cos1 = Math.cos(yaw);
+// Ground casters are authored as triangles in the registered 536×320 art (x, screen y with the
+// elevation folded in, elevation) under the registered camera. Each vertex converts into the
+// building's local frame (registered camera inverse), then through its group on the shared stage to
+// map-layer coordinates under the grid camera: x, screen y (ground y minus the raised height) and the
+// height in map pixels. The ground light reads them with a zero-size image and unit scale.
+function mapCasterMeta(meta, site) {
+  if (!meta?.occluders) return undefined;
+  const ppu = site.registeredPixelsPerUnit;
   const halfWidth = meta.width / 2;
   const halfHeight = meta.height / 2;
+  const offsetY = site.offsetY;
+  const local = {};
+  const ground = {};
   const occluders = meta.occluders.map((triangle) => {
     if (triangle.length !== 9) return triangle;
-    const turned = [];
+    const mapped = [];
     for (let i = 0; i < 9; i += 3) {
       const [x, y, elevation] = [triangle[i], triangle[i + 1], triangle[i + 2]];
-      const right = (x - halfWidth) / ppu;
-      const back = ((y + elevation * pitchCos0 - halfHeight) / ppu - lift0) / pitchSin0;
-      const dx = right * cos0 + back * sin0;
-      const dz = -right * sin0 + back * cos0;
-      const nextRight = dx * cos1 - dz * sin1;
-      const nextBack = dx * sin1 + dz * cos1;
-      turned.push(halfWidth + nextRight * ppu,
-        halfHeight + (nextBack * estatePitchSin + lift) * ppu - elevation * estatePitchCos, elevation);
+      site.worldFromArt(x - halfWidth + 268, y - halfHeight + 160 + offsetY, elevation, local);
+      site.mapFromLocal(local.x, 0, local.z, ground);
+      const height = (elevation - (meta.groundReceiverHeight ?? 0)) / ppu * estatePixelsPerUnit;
+      mapped.push(ground.x, ground.y - height * estatePitchCos, height);
     }
-    return turned;
+    return mapped;
   });
-  return { ...meta, occluders };
+  return { width: 0, height: 0, groundReceiverHeight: 0, occluders };
+}
+
+// The merchant's 2 × 2 footprint (facing 0): the stall on the back row (local y 0), the sleeping
+// ground on the front row (local y 1); both turn clockwise about the footprint center with the facing
+// (the cell rule of G1 merchantCampArea).
+function merchantRects(x, y, dir) {
+  const [baseWidth, baseHeight] = estateFootprint('merchant');
+  const [width, height] = orientedFootprint('merchant', dir);
+  const cell = ([localX, localY]) => {
+    let px = localX + 0.5 - baseWidth / 2;
+    let py = localY + 0.5 - baseHeight / 2;
+    for (let step = 0; step < dir; step += 1) [px, py] = [-py, px];
+    return [Math.round(x + width / 2 + px - 0.5), Math.round(y + height / 2 + py - 0.5)];
+  };
+  const rect = (from, to) => {
+    const [ax, ay] = cell(from);
+    const [bx, by] = cell(to);
+    return { x: Math.min(ax, bx), y: Math.min(ay, by), w: Math.abs(ax - bx) + 1, h: Math.abs(ay - by) + 1 };
+  };
+  return { stall: rect([0, 0], [baseWidth - 1, 0]), camp: rect([0, baseHeight - 1], [baseWidth - 1, baseHeight - 1]) };
 }
 
 // The task guide bubble, a map-layer element like a sign: its origin is the pointer tip, which sits
@@ -178,13 +193,13 @@ export function mountEstateMap(parent, {
   loadAtmosphereImage = loadImage,
   researchReady, ordersReady, returnGiftSites, guideTaskName, focusedIndex, retainedAtmosphere,
   weatherSession, getWeatherCloud, retainedWeather,
-  merchantUnlocked = true, lightingEnabled = false, managerGenders, live3dEnabled = false, retainedLiveScenes,
+  merchantUnlocked = true, lightingEnabled = false, managerGenders, live3dEnabled = false, retainedStage,
   dayTimeOffset = 0,
   onOpenProduction, onOpenHouse, onOpenGhost, onPlacementStart, isBlocked = () => false, markGesture = () => {},
+  showLabels = true, loadItemIcon,
 }) {
   const side = world.estate?.side ?? 16;
   const mapBox = estateMapBox(side);
-  const liveScenes = new Map();
   let day;
   let dayTick = -1;
   let groundLightPending = false;
@@ -208,8 +223,10 @@ export function mountEstateMap(parent, {
   const placeholderLayer = mapLayer.addChild(new Container({ label: 'estate-placeholder-layer' }));
   const groundLightLayer = mapLayer.addChild(new Container({ label: 'estate-ground-light-layer' }));
   const nightLayer = mapLayer.addChild(new Container({ label: 'estate-night-ground-layer' }));
-  // Models overhang the cells behind them; deeper footprints draw in front.
-  const buildingLayer = mapLayer.addChild(new Container({ label: 'estate-building-layer', sortableChildren: true }));
+  // The shared 3D stage (every model and manager in one View3D, depth-sorted by the 3D scene), then
+  // the 2D model status captions.
+  const stageLayer = mapLayer.addChild(new Container({ label: 'estate-stage-layer' }));
+  const statusLayer = mapLayer.addChild(new Container({ label: 'estate-status-layer' }));
   const signLayer = mapLayer.addChild(new Container({ label: 'estate-sign-layer' }));
   const placementLayer = mapLayer.addChild(new Container({ label: 'estate-placement-layer' }));
   // Hotspots sort by the same isometric depth, so the nearer building takes an overlapping tap.
@@ -223,7 +240,7 @@ export function mountEstateMap(parent, {
   const birdLayer = mapLayer.addChild(new Container({ label: 'estate-bird-layer' }));
   birdLayer.eventMode = 'none';
   birdLayer.interactiveChildren = false;
-  for (const layer of [groundLayer, ghostLayer, placeholderLayer, groundLightLayer, nightLayer, buildingLayer,
+  for (const layer of [groundLayer, ghostLayer, placeholderLayer, groundLightLayer, nightLayer, stageLayer, statusLayer,
     signLayer, placementLayer, weatherShadowLayer]) {
     layer.eventMode = 'none';
     layer.interactiveChildren = false;
@@ -250,18 +267,17 @@ export function mountEstateMap(parent, {
   // Cloud shadows cover the whole map box (it grows with expansions); rain covers the screen.
   const cloudWidth = mapBox.right - mapBox.left;
   const cloudHeight = mapBox.bottom - mapBox.top;
-  const rainSize = `${width}x${height}`;
   let weather;
   if (weatherSession) {
-    if (retainedWeather?.matches(cloudWidth, cloudHeight, weatherSession) && retainedWeather.rainSize === rainSize) {
+    if (retainedWeather?.matches(cloudWidth, cloudHeight, weatherSession)) {
       weather = retainedWeather.attach(weatherShadowLayer, parent);
+      weather.setRainSize(width, height);
     } else {
       retainedWeather?.destroy();
       weather = mountEstateWeather(weatherShadowLayer, parent, {
         width: cloudWidth, height: cloudHeight, rainWidth: width, rainHeight: height, shadowSize: cloudShadowSize,
         session: weatherSession, getCloudTexture: getWeatherCloud, loadAnimalImage: loadAtmosphereImage, markDirty,
       });
-      weather.rainSize = rainSize;
     }
   } else retainedWeather?.destroy();
   weather?.setViewport(0, cloudHeight);
@@ -302,6 +318,17 @@ export function mountEstateMap(parent, {
 
   let refreshGroundLight = () => {};
 
+  // The shared 3D stage (one View3D for every model and manager) survives rebuilds and resizes.
+  let stage;
+  if (live3dEnabled) {
+    stage = retainedStage && !retainedStage.destroyed ? retainedStage : createEstateStage({ assetUrl, markDirty });
+    if (retainedStage && retainedStage !== stage) retainedStage.destroy();
+    stage.setSide(side);
+    stage.attach(stageLayer);
+    stage.parked = false;
+    parent.once('destroyed', () => { if (!stage.parked) stage.destroy(); });
+  } else retainedStage?.destroy();
+
   // Control order follows this list, so `index` matches the keyboard focus offset.
   const placedSites = sites.map((site, siteIndex) => ({ site, siteIndex }))
     .filter(({ site }) => buildingElements.has(site.id));
@@ -309,19 +336,10 @@ export function mountEstateMap(parent, {
     const element = buildingElements.get(site.id);
     const { id, label } = site;
     const variant = id === 'merchant' && !merchantUnlocked ? 'merchant-closed' : id;
-    const [baseWidth, baseDepth] = estateFootprint(id);
     const placeholderType = managementPlaceholderTypes[id];
-    // Map pixels per art pixel at the shared scale (times the temporary fit for old management models).
-    // A placeholder building gets a figure-only view (grid camera, shared scale) for its manager.
-    const registration = placeholderType ? estateFigureRegistration : undefined;
-    const sceneKey = placeholderType ? `figures:${id}` : variant;
-    const unit = estateLiveArtUnit(variant, estatePixelsPerUnit / 0.04, registration);
-    // The view covers the footprint in every facing plus the walk ring and the model's height.
-    const reach = (Math.max(baseWidth, baseDepth) / 2 + walkMarginCells) * estateCellUnits * Math.SQRT2;
-    const frameUnits = [reach, reach * estatePitchSin + 7];
     const art = new Container({ label: `estate-scene-${id}` });
     art.visible = false;
-    buildingLayer.addChild(art);
+    statusLayer.addChild(art);
     const plaque = new Container({ label: `estate-nameplate-${id}` });
     plaque.visible = false;
     signLayer.addChild(plaque);
@@ -332,7 +350,9 @@ export function mountEstateMap(parent, {
     } });
     modelStatus.anchor.set(0.5);
     modelStatus.visible = false;
+    art.addChild(modelStatus);
     function showModelStatus(message) {
+      if (modelStatus.destroyed) return;
       modelStatus.text = message;
       modelStatus.visible = true;
       markDirty();
@@ -342,44 +362,40 @@ export function mountEstateMap(parent, {
       console.error(`庄园 ${id} ${part}加载失败`, error);
       reportAssetLoadFailure();
     }
-    let liveScene;
-    let liveMotion;
+    // A placeholder building has a figure-only site (no model) where its manager walks.
+    const sceneKey = placeholderType ? `figures:${id}` : id;
     let entry;
+    const liveScene = stage && (stage.site(sceneKey) ?? stage.createSite(sceneKey, { variant, figuresOnly: Boolean(placeholderType) }));
+    liveScene?.setVariant(variant);
     function mountMotion() {
-      if (placeholderType || !liveScene?.ready || liveMotion) return;
-      liveMotion = mountEstateLiveMotion({ id, variant, root: liveScene.root,
+      if (placeholderType || !liveScene?.ready || liveScene.motion) return;
+      liveScene.motion = mountEstateLiveMotion({ id, variant: liveScene.variant, root: liveScene.root,
         loadModel: (path) => liveScene.loadModel(path), markDirty,
-        onError: (error) => showPartError('动件', error),
+        onError: (error) => liveScene.reportMotionError?.(error),
       });
     }
-    if (live3dEnabled) {
-      const options = { id: variant, registration, unit, yaw: estateYaw(element.dir), pitch: estatePitch, frameUnits, markDirty, assetUrl, onReady() {
-        if (day) liveScene?.setDaylight(day);
-        modelStatus.visible = false;
-        // Model bounds are known now: center the model on its footprint (figure views have none).
-        entry?.replace();
-        groundLightPending = true;
-        mountMotion();
-        markDirty();
-      }, onError(error) {
-        showModelStatus(`${label}模型加载失败`);
-        console.error(`庄园 ${id} 模型加载失败`, error);
-      } };
-      const retained = retainedLiveScenes?.get(sceneKey);
-      retainedLiveScenes?.delete(sceneKey);
-      if (retained && !retained.matches(frameUnits)) retained.destroy();
-      liveScene = (retained?.matches(frameUnits) ? retained.attach(art, options) : undefined) ??
-        mountEstateLiveScene(art, options);
-      liveScenes.set(sceneKey, liveScene);
-      mountMotion();
-      parent.once('destroyed', () => liveMotion?.destroy());
+    if (liveScene) {
+      liveScene.reportMotionError = (error) => showPartError('动件', error);
+      liveScene.setHooks({
+        onReady() {
+          if (!modelStatus.destroyed) modelStatus.visible = false;
+          // Model bounds are known now: center the model on its footprint.
+          entry?.replace();
+          groundLightPending = true;
+          mountMotion();
+          markDirty();
+        },
+        onError(error) {
+          showModelStatus(`${label}模型加载失败`);
+          console.error(`庄园 ${id} 模型加载失败`, error);
+        },
+      });
     }
-    art.addChild(modelStatus);
 
     const sign = plaque.addChild(emptySprite(`estate-sign-${id}`));
     sign.y = signHeight / 2;
     const text = new Text({
-      text: label, resolution: 2,
+      text: element.label ?? label, resolution: 2,
       style: {
         fontFamily: 'system-ui, "PingFang SC", "Microsoft YaHei", sans-serif',
         fontSize: labelSize, fontWeight: '800', fill: 0x412918,
@@ -419,16 +435,26 @@ export function mountEstateMap(parent, {
       const local = hotspot.toLocal(event.global);
       if (!hotspot.hitArea.contains(local.x, local.y)) hover(false);
     });
+    let signReady = false;
+    let labelShown = true;
     applyTexture(estateAssetUrl('sign'), (texture) => {
       if (!texture || art.destroyed) return;
       fitSprite(sign, texture, signWidth, signHeight);
+      signReady = true;
+      sign.visible = labelShown;
       text.style.stroke = undefined;
       markDirty();
     });
+    // The name toggle and far zoom hide the board and its name; the reminder dot and focus ring stay.
+    function setLabelVisible(visible) {
+      labelShown = visible;
+      text.visible = visible;
+      sign.visible = visible && signReady;
+    }
 
-    const shadowMeta = lightingEnabled && !placeholderType && (liveScene?.shadow ?? groundCasters[variant]);
-    const turnedShadows = new Map();
-    const lightInstance = shadowMeta && liveScene ? { cx: 0, cy: 0, unit, meta: shadowMeta } : undefined;
+    const casterSource = lightingEnabled && !placeholderType && liveScene;
+    const lightInstance = casterSource ? { cx: -mapBox.left, cy: -mapBox.top, unit: 1, meta: undefined } : undefined;
+    let casterKey;
     // Free or road cells in the ring around the committed footprint; managers walk only there.
     const ring = [];
     {
@@ -454,110 +480,104 @@ export function mountEstateMap(parent, {
         pool.release(block);
         block = undefined;
       }
-      block ??= pool.acquire(placeholderType, w, h, `${label}管理`, { dir });
+      block ??= pool.acquire(placeholderType, w, h, element.label ?? label, { dir });
       blockKey = key;
       const top = estateCellToMap(x, y);
       block.position.set(top.x, top.y);
     }
 
+    // The manager's site object persists on the stage site, so the roaming that survives rebuilds
+    // reads this mount's ring, entry points and error display.
+    const managerSite = liveScene ? (liveScene.manager ??= {}) : {};
+    const committedKey = `${element.x},${element.y},${element.dir ?? 0}`;
+    const moved = liveScene && liveScene.committedKey !== undefined && liveScene.committedKey !== committedKey;
+    if (liveScene) liveScene.committedKey = committedKey;
+    Object.assign(managerSite, {
+      liveScene, art: liveScene,
+      route: placeholderType ? { kind: 'placeholder' } : undefined,
+      // No door on a placeholder: its manager enters and leaves at the front edge midpoint. The merchant
+      // starts and ends each day at the center of its sleeping ground.
+      entryPoints: placeholderType ? () => {
+        const { x, y, w, h } = element;
+        const front = [[x + w / 2, y + h], [x, y + h / 2], [x + w / 2, y], [x + w, y + h / 2]][(element.dir ?? 0) % 4];
+        const point = estateCellToMap(front[0], front[1]);
+        return [[point.x, point.y]];
+      } : id === 'merchant' ? () => {
+        const camp = merchantRects(element.x, element.y, element.dir ?? 0).camp;
+        const point = estateCellToMap(camp.x + camp.w / 2, camp.y + camp.h / 2);
+        return [[point.x, point.y]];
+      } : undefined,
+      onManagerError: (error) => showPartError('管理员', error),
+      // One day's walk through the ring cells, as map-layer points; \`from\` is a map-layer point.
+      walkPoints(dayIndex, from) {
+        if (!ring.length) return [];
+        const random = walkRandom(siteHash ^ Math.imul(dayIndex, 0x9e3779b9));
+        const { x, y, w, h } = element;
+        const dir = element.dir ?? 0;
+        const start = from && estateMapToCell(from[0], from[1]);
+        const front = start ? [start.x, start.y]
+          : [[x + w / 2, y + h + 0.5], [x - 0.5, y + h / 2], [x + w / 2, y - 0.5], [x + w + 0.5, y + h / 2]][dir % 4];
+        const distanceTo = ([cx, cy]) => Math.hypot(cx + 0.5 - front[0], cy + 0.5 - front[1]);
+        let current = ring.reduce((best, cell) => distanceTo(cell) < distanceTo(best) ? cell : best);
+        const neighbors = (cell) => ring.filter(([cx, cy]) => Math.abs(cx - cell[0]) + Math.abs(cy - cell[1]) === 1);
+        const cells = [current];
+        let previous;
+        const steps = 4 + Math.floor(random() * 4);
+        for (let step = 0; step < steps; step += 1) {
+          const around = neighbors(current);
+          const options = around.filter((cell) => cell !== previous);
+          const choices = options.length ? options : around;
+          if (!choices.length) {
+            cells.push(current);
+            continue;
+          }
+          previous = current;
+          current = choices[Math.floor(random() * choices.length)];
+          cells.push(current);
+        }
+        return cells.map(([cx, cy]) => {
+          const point = estateCellToMap(cx + 0.5 + (random() - 0.5) * 0.44, cy + 0.5 + (random() - 0.5) * 0.44);
+          return [point.x, point.y];
+        });
+      },
+    });
+
     entry = {
-      id, index, element, art, plaque, focus,
+      id, index, element, art, plaque, focus, managerSite, moved, setLabelVisible,
       get block() { return block; },
       position: { x: element.x, y: element.y, dir: element.dir ?? 0 },
       bounds: { left: 0, top: 0, right: 0, bottom: 0 },
       cull: { left: 0, top: 0, right: 0, bottom: 0 },
-      home: { x: 0, y: 0 },
-      managerSite: {
-        x: 0, y: 0, unit, art, liveScene,
-        // No door on a placeholder: the manager enters and leaves at its front edge midpoint.
-        route: placeholderType ? { kind: 'placeholder' } : undefined,
-        entryPoints: placeholderType ? () => {
-          const { x, y, w, h } = element;
-          const front = [[x + w / 2, y + h], [x, y + h / 2], [x + w / 2, y], [x + w, y + h / 2]][(element.dir ?? 0) % 4];
-          const point = estateCellToMap(front[0], front[1]);
-          return [[point.x - entry.home.x, point.y - entry.home.y]];
-        } : undefined,
-        onManagerError: (error) => showPartError('管理员', error),
-        // One day's walk through the ring cells, as offsets from the committed art origin.
-        walkPoints(dayIndex, from) {
-          if (!ring.length) return [];
-          const random = walkRandom(siteHash ^ Math.imul(dayIndex, 0x9e3779b9));
-          const { x, y, w, h } = element;
-          const dir = element.dir ?? 0;
-          const start = from && estateMapToCell(entry.home.x + from[0], entry.home.y + from[1]);
-          const front = start ? [start.x, start.y]
-            : [[x + w / 2, y + h + 0.5], [x - 0.5, y + h / 2], [x + w / 2, y - 0.5], [x + w + 0.5, y + h / 2]][dir % 4];
-          const distanceTo = ([cx, cy]) => Math.hypot(cx + 0.5 - front[0], cy + 0.5 - front[1]);
-          let current = ring.reduce((best, cell) => distanceTo(cell) < distanceTo(best) ? cell : best);
-          const neighbors = (cell) => ring.filter(([cx, cy]) => Math.abs(cx - cell[0]) + Math.abs(cy - cell[1]) === 1);
-          const cells = [current];
-          let previous;
-          const steps = 4 + Math.floor(random() * 4);
-          for (let step = 0; step < steps; step += 1) {
-            const around = neighbors(current);
-            const options = around.filter((cell) => cell !== previous);
-            const choices = options.length ? options : around;
-            if (!choices.length) {
-              cells.push(current);
-              continue;
-            }
-            previous = current;
-            current = choices[Math.floor(random() * choices.length)];
-            cells.push(current);
-          }
-          return cells.map(([cx, cy]) => {
-            const point = estateCellToMap(cx + 0.5 + (random() - 0.5) * 0.44, cy + 0.5 + (random() - 0.5) * 0.44);
-            return [point.x - entry.home.x, point.y - entry.home.y];
-          });
-        },
-      },
-      // Places the model (centered on its footprint, turned to `dir`), nameplate and hit area.
+      // Places the model (centered on its footprint, or the merchant's stall half), the nameplate and the hit area.
       place(x, y, dir) {
         entry.position = { x, y, dir };
         const [w, h] = orientedFootprint(id, dir);
         const shape = estateFootprintShape(x, y, w, h);
         placeBlock(x, y, dir, w, h);
         const footprint = shape.box;
-        const centerX = shape.center.x;
-        const centerY = shape.center.y;
-        const yaw = estateYaw(dir);
-        liveScene?.setYaw(yaw);
+        const modelRect = id === 'merchant' ? merchantRects(x, y, dir).stall : { x, y, w, h };
+        liveScene?.place(modelRect.x, modelRect.y, dir, modelRect.w, modelRect.h);
         const bounds = liveScene?.modelBounds;
-        let artX = centerX;
-        let artY = centerY;
         let model;
-        if (liveScene) {
-          if (bounds) {
-            // Ground and model share the grid camera: the bounding box's ground center sits on the
-            // footprint center, so the base fits its cells. The box below is the model's screen box.
-            const anchor = liveScene.artFromWorld((bounds.min.x + bounds.max.x) / 2, 0, (bounds.min.z + bounds.max.z) / 2);
-            artX = centerX - (anchor.x - artCenterX) * unit;
-            artY = centerY - (anchor.y - artCenterY) * unit;
-            const box = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity };
-            for (const cx of [bounds.min.x, bounds.max.x]) {
-              for (const cz of [bounds.min.z, bounds.max.z]) {
-                for (const cy of [0, bounds.max.y]) {
-                  const point = liveScene.artFromWorld(cx, cy, cz);
-                  const offsetX = (point.x - artCenterX) * unit;
-                  const offsetY = (point.y - artCenterY) * unit;
-                  box.left = Math.min(box.left, offsetX);
-                  box.right = Math.max(box.right, offsetX);
-                  box.top = Math.min(box.top, offsetY);
-                  box.bottom = Math.max(box.bottom, offsetY);
-                }
+        if (bounds) {
+          model = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity };
+          for (const cx of [bounds.min.x, bounds.max.x]) {
+            for (const cz of [bounds.min.z, bounds.max.z]) {
+              for (const cy of [0, bounds.max.y]) {
+                const point = liveScene.mapFromLocal(cx, cy, cz, scratchPoint);
+                model.left = Math.min(model.left, point.x);
+                model.right = Math.max(model.right, point.x);
+                model.top = Math.min(model.top, point.y);
+                model.bottom = Math.max(model.bottom, point.y);
               }
             }
-            model = { left: artX + box.left, right: artX + box.right, top: artY + box.top, bottom: artY + box.bottom };
-          } else artY = centerY - liveScene.offsetY * unit;
-          const viewHalfWidth = frameUnits[0] * estatePixelsPerUnit;
-          const viewHalfHeight = frameUnits[1] * estatePixelsPerUnit;
-          const viewY = artY + liveScene.offsetY * unit;
-          entry.cull = { left: artX - viewHalfWidth, right: artX + viewHalfWidth,
-            top: viewY - viewHalfHeight, bottom: viewY + viewHalfHeight };
-        } else entry.cull = { ...footprint };
-        art.position.set(artX, artY);
-        // Isometric depth: the footprint's front corner (x + w + y + h); farther draws first.
-        art.zIndex = shape.depth;
+          }
+        }
+        // The building, its manager's walk ring and the space above it.
+        const around = estateFootprintShape(x - 2, y - 2, w + 4, h + 4).box;
+        entry.cull = { left: around.left, right: around.right,
+          top: Math.min(around.top, model?.top ?? around.top) - headroomPixels, bottom: around.bottom };
+        art.position.set(shape.center.x, shape.center.y);
         hotspot.zIndex = shape.depth;
         const plaqueTop = shape.bottom.y - signHeight - 2;
         plaque.position.set(shape.bottom.x, plaqueTop);
@@ -566,6 +586,7 @@ export function mountEstateMap(parent, {
           top: Math.min(footprint.top, model?.top ?? Infinity), bottom: footprint.bottom,
         };
         entry.bounds = hit;
+        entry.depth = shape.depth;
         // The hit shape follows the silhouette: the footprint diamond plus the model rising above it.
         // A placeholder (no model) uses the footprint diamond alone.
         const rise = Math.min(shape.top.y, model?.top ?? shape.top.y);
@@ -577,45 +598,38 @@ export function mountEstateMap(parent, {
         hotspot.hitArea = entry.hitShape;
         if (control) Object.assign(control, { x: hit.left, y: hit.top, width: hit.right - hit.left, height: hit.bottom - hit.top });
         entry.onPlaced?.();
-        entry.managerSite.x = artX;
-        entry.managerSite.y = artY;
-        if (x === element.x && y === element.y && dir === (element.dir ?? 0)) entry.home = { x: artX, y: artY };
-        if (lightInstance) {
-          let meta = turnedShadows.get(dir);
-          if (!meta) turnedShadows.set(dir, meta = turnCasterMeta(shadowMeta, liveScene, yaw));
-          lightInstance.meta = meta;
-          // Shadow raster coordinates are shifted by the map box (see the ground light layer).
-          lightInstance.cx = artX - mapBox.left;
-          lightInstance.cy = artY + liveScene.offsetY * unit - mapBox.top;
-          groundLightPending = true;
+        if (lightInstance && bounds) {
+          const key = `${x},${y},${dir}`;
+          if (casterKey !== key) {
+            casterKey = key;
+            lightInstance.meta = mapCasterMeta(liveScene.shadow ?? groundCasters[variant], liveScene);
+            groundLightPending = true;
+          }
         }
       },
       replace() { entry.place(entry.position.x, entry.position.y, entry.position.dir); },
-      get lightInstance() { return liveScene?.ready ? lightInstance : undefined; },
+      get lightInstance() { return liveScene?.ready && lightInstance?.meta ? lightInstance : undefined; },
+      get visible() { return Boolean(liveScene?.visible); },
+      setVisible(visible) { return liveScene?.setVisible(visible) ?? false; },
       update(time, now, getMinePhase, getLivestockHerd) {
         const motionTime = time + siteIndex * 0.73;
         const basePhase = site.motionPeriod ? cycle(motionTime, site.motionPeriod) : 0;
         const phase = id === 'mine' && getMinePhase ? getMinePhase(time, basePhase) : basePhase;
-        const animated = id === 'processing' && liveScene?.update(phase);
         const herd = id === 'livestock' ? getLivestockHerd?.(time) : undefined;
-        return liveMotion?.update(time + (site.smokePhase ?? 0), phase, now, herd) || animated;
+        return liveScene?.motion?.update(time + (site.smokePhase ?? 0), phase, now, herd) || false;
       },
-      pause() { liveMotion?.pause(); },
+      pause() { liveScene?.motion?.pause(); },
       loadArt() {
         if (entry.artRequested) return;
         entry.artRequested = true;
-        if (liveScene?.ready || liveScene?.failed) return;
-        if (!placeholderType) showModelStatus(liveScene ? `${label}模型加载中` : '当前设备不支持庄园 3D');
+        if (placeholderType || liveScene?.ready || liveScene?.failed) return;
+        showModelStatus(liveScene ? `${label}模型加载中` : '当前设备不支持庄园 3D');
         liveScene?.load();
       },
     };
     entry.place(element.x, element.y, element.dir ?? 0);
+    mountMotion();
     return entry;
-  });
-  for (const scene of retainedLiveScenes?.values() ?? []) scene.destroy();
-  retainedLiveScenes?.clear();
-  parent.once('destroyed', () => {
-    for (const scene of liveScenes.values()) scene.destroy();
   });
   if (groundLight) {
     refreshGroundLight = () => {
@@ -624,15 +638,28 @@ export function mountEstateMap(parent, {
     };
   }
 
-  // Managers walk the free cells around their buildings; only buildings near the view run them.
+  // Managers walk the free cells around their buildings; only buildings near the view run them. The
+  // roaming lives on the stage, so walking, door timing and loaded people survive rebuilds.
   const visibleManagerSites = new Set();
-  const roaming = live3dEnabled && managerGenders && mountEstateManagerRoaming({
-    genders: managerGenders, dayTimeOffset, markDirty,
-    // Every building with a 3D view (town models and the placeholders' figure views) runs its manager.
-    sites: Object.fromEntries(entries.filter(({ managerSite }) => managerSite.liveScene)
-      .map(({ id, managerSite }) => [id, managerSite])),
-  });
-  if (roaming) parent.once('destroyed', () => roaming.destroy());
+  const rosterKey = JSON.stringify(managerGenders ?? null);
+  if (stage && managerGenders && (!stage.roaming || stage.rosterKey !== rosterKey)) {
+    stage.roaming?.destroy();
+    stage.rosterKey = rosterKey;
+    stage.roaming = mountEstateManagerRoaming({
+      genders: managerGenders, dayTimeOffset, markDirty,
+      sites: Object.fromEntries(entries.filter(({ managerSite }) => managerSite.liveScene)
+        .map(({ id, managerSite }) => [id, managerSite])),
+    });
+  }
+  const roaming = stage?.roaming;
+  // A building whose committed cell or facing changed since the last mount walks a new route.
+  for (const entry of entries) if (entry.moved) roaming?.refreshSite(entry.id);
+  // A building picked up for placement hides its manager (fading); otherwise the manager fades back in
+  // on the route for the building's committed cell and facing (confirm) or its unchanged one (cancel).
+  for (const entry of entries) {
+    const placement = view.placement;
+    roaming?.hold(entry.id, placement?.mode === 'move' && placement.ref.group === 'building' && placement.ref.id === entry.id);
+  }
 
   // Task guide right above the task building (above its model top, over the footprint center in every
   // facing); it is not re-placed for the camera. Tapping it opens the task page as before.
@@ -663,11 +690,13 @@ export function mountEstateMap(parent, {
     camera.y = (entry.bounds.top + entry.bounds.bottom) / 2;
   }
   if (camera.x === undefined || camera.zoom === undefined) {
-    const center = entries.length
-      ? estateCellToMap(
-        entries.reduce((sum, entry) => sum + entry.element.x + entry.element.w / 2, 0) / entries.length,
-        entries.reduce((sum, entry) => sum + entry.element.y + entry.element.h / 2, 0) / entries.length)
-      : estateCellToMap(side / 2, side / 2);
+    // The first view centers on the town's bounding box (from the placed elements), not the map corner.
+    const placed = elements.length ? elements : [{ x: 0, y: 0, w: side, h: side }];
+    const left = Math.min(...placed.map((element) => element.x));
+    const top = Math.min(...placed.map((element) => element.y));
+    const right = Math.max(...placed.map((element) => element.x + element.w));
+    const bottom = Math.max(...placed.map((element) => element.y + element.h));
+    const center = estateCellToMap((left + right) / 2, (top + bottom) / 2);
     camera.x = center.x;
     camera.y = center.y;
     camera.zoom = limits.min;
@@ -688,6 +717,73 @@ export function mountEstateMap(parent, {
     const cell = estateMapToCell(at.x, at.y);
     return { x: Math.floor(cell.x), y: Math.floor(cell.y) };
   }
+
+  // A production line's product on its placeholder: the icon while a crop or recipe is chosen, none
+  // while vacant. The product icon loads on demand and shares one texture per item.
+  function lineSlot(ref) {
+    if (ref.group === 'facility') return world.facilities?.[ref.kind]?.[ref.index];
+    if (ref.group === 'station') return world.stations?.[ref.kind]?.[ref.index];
+    return undefined;
+  }
+  function showLineProduct(node, element) {
+    const slot = lineSlot(element.ref);
+    const id = slot?.batch?.id ?? slot?.recipe ?? undefined;
+    node.statusKey = id;
+    if (!id || !loadItemIcon) return;
+    Promise.resolve(loadItemIcon(id)).then((texture) => {
+      if (!texture || node.destroyed || node.statusKey !== id) return;
+      pool.setProductIcon(node, texture);
+      markDirty();
+    });
+  }
+  const isLine = (element) => element.ref.group === 'facility' || element.ref.group === 'station';
+
+  // Production name boards: the management buildings' orange board, under the footprint's front corner.
+  // Built for lines meeting the view, reused from a pool; the name toggle and far zoom hide them.
+  const shownBoards = new Map();
+  const spareBoards = [];
+  let signTexture = getImage?.(estateAssetUrl('sign'));
+  if (!signTexture) {
+    applyTexture(estateAssetUrl('sign'), (texture) => {
+      if (!texture || parent.destroyed) return;
+      signTexture = texture;
+      for (const board of shownBoards.values()) fitBoard(board);
+      markDirty();
+    });
+  }
+  function fitBoard(board) {
+    if (!signTexture || board.sign.texture === signTexture) return;
+    fitSprite(board.sign, signTexture, signWidth, signHeight);
+    board.text.style.stroke = undefined;
+  }
+  function acquireBoard(label) {
+    let board = spareBoards.pop();
+    if (!board) {
+      const layer = signLayer.addChild(new Container({ label: 'estate-line-board' }));
+      const sign = layer.addChild(emptySprite('estate-line-sign'));
+      sign.y = signHeight / 2;
+      const text = layer.addChild(new Text({ text: '', resolution: 2, style: {
+        fontFamily: 'system-ui, "PingFang SC", "Microsoft YaHei", sans-serif',
+        fontSize: labelSize, fontWeight: '800', fill: 0x412918, stroke: { color: 0xffedc1, width: 1.5 },
+      } }));
+      text.anchor.set(0.5);
+      text.y = signHeight / 2;
+      board = { layer, sign, text };
+    }
+    if (board.text.text !== label) {
+      board.text.text = label;
+      board.text.scale.set(1);
+      board.text.scale.set(Math.min(1, (signWidth - 8) / Math.max(1, board.text.width)));
+    }
+    fitBoard(board);
+    board.layer.visible = labelsReadable;
+    return board;
+  }
+  function releaseBoard(board) {
+    board.layer.visible = false;
+    spareBoards.push(board);
+  }
+  let labelsReadable = true;
 
   // Off-screen culling: only elements intersecting the view get a render node.
   const shownPlaceholders = new Map();
@@ -710,12 +806,24 @@ export function mountEstateMap(parent, {
       const node = shownPlaceholders.get(key);
       if (visible && !node) {
         const label = element.label ?? estateTypeName(element.type, element.level);
-        const next = pool.acquire(element.type, element.w, element.h, label, { dir: element.dir ?? 0 });
+        // A production line's name is on its board, not inside the block.
+        const next = pool.acquire(element.type, element.w, element.h, isLine(element) ? '' : label, { dir: element.dir ?? 0 });
         next.position.set(shape.top.x, shape.top.y);
+        if (isLine(element)) {
+          showLineProduct(next, element);
+          const board = acquireBoard(label);
+          board.layer.position.set(shape.bottom.x, shape.bottom.y - signHeight - 2);
+          shownBoards.set(key, board);
+        }
         shownPlaceholders.set(key, next);
       } else if (!visible && node) {
         pool.release(node);
         shownPlaceholders.delete(key);
+        const board = shownBoards.get(key);
+        if (board) {
+          releaseBoard(board);
+          shownBoards.delete(key);
+        }
       }
     }
     for (const ghost of ghosts) {
@@ -736,8 +844,10 @@ export function mountEstateMap(parent, {
     visibleEntries = [];
     visibleManagerSites.clear();
     for (const entry of entries) {
+      // Only buildings (with their managers) meeting the view are shown in the shared scene.
       const visible = intersects(rect, entry.cull);
       entry.art.visible = visible;
+      entry.setVisible(visible);
       entry.plaque.visible = intersects(rect, entry.bounds);
       if (entry.block) entry.block.visible = intersects(rect, entry.bounds);
       if (visible) visibleEntries.push(entry);
@@ -747,12 +857,17 @@ export function mountEstateMap(parent, {
         entry.loadArt();
       }
     }
-    if (day) for (const entry of visibleEntries) entry.managerSite.liveScene?.setDaylight(day);
   }
   function applyCamera() {
     clampEstateCamera(camera, side, width, height);
     mapLayer.scale.set(camera.zoom);
     mapLayer.position.set(width / 2 - camera.x * camera.zoom, height / 2 - camera.y * camera.zoom);
+    // Nameplates and placeholder captions hide when they would draw below a readable size.
+    const readable = showLabels && camera.zoom * 12 >= minimumReadablePixels;
+    labelsReadable = readable;
+    for (const entry of entries) entry.setLabelVisible(readable);
+    for (const board of shownBoards.values()) board.layer.visible = readable;
+    for (const target of [pool, ghostPool, placementPool]) target.setCaptionsVisible(readable);
     cull();
     const visible = viewRect();
     // Flights cross the whole map box; only birds meeting the visible rectangle are drawn.
@@ -822,7 +937,7 @@ export function mountEstateMap(parent, {
     const at = screenToMap(point);
     let nearest;
     for (const entry of entries) {
-      if (entry.hitShape?.contains(at.x, at.y) && (!nearest || entry.art.zIndex > nearest.art.zIndex)) nearest = entry;
+      if (entry.hitShape?.contains(at.x, at.y) && (!nearest || entry.depth > nearest.depth)) nearest = entry;
     }
     if (nearest) return nearest.element;
     return undefined;
@@ -895,6 +1010,7 @@ export function mountEstateMap(parent, {
       dir: element.dir ?? 0, label: element.label, level: element.level };
     placement.base = { x: element.x, y: element.y, dir: placement.dir };
     view.placement = placement;
+    if (element.ref.group === 'building') roaming?.hold(element.ref.id, true);
     gesture.longPressed = true;
     gesture.mode = 'item';
     gesture.grab = [cell.x - element.x, cell.y - element.y];
@@ -1063,11 +1179,11 @@ export function mountEstateMap(parent, {
     height,
     parkAtmosphere() { return atmosphere.park(); },
     parkWeather() { return weather?.park(); },
-    parkLiveScenes() {
-      const retained = new Map();
-      for (const [id, scene] of liveScenes) retained.set(id, scene.park());
-      liveScenes.clear();
-      return retained;
+    // The shared 3D stage is handed to the next map mount (rebuilds and window resizes keep it).
+    parkStage() {
+      if (!stage || stage.destroyed) return undefined;
+      stage.parked = true;
+      return stage.park();
     },
     pauseAnimations() {
       atmosphere.pause();
@@ -1108,9 +1224,7 @@ export function mountEstateMap(parent, {
         }
         if (atmosphere.setDaylight(Math.min(1, day.strength * 1.8))) animated = true;
         if (groundLight?.setDaylight(day)) groundLightPending = true;
-        for (const entry of visibleEntries) {
-          if (entry.managerSite.liveScene?.setDaylight(day)) animated = true;
-        }
+        if (stage?.setDaylight(day)) animated = true;
         if (nightGround?.update(entries, day)) animated = true;
       }
       if (groundLightPending) {

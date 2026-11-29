@@ -542,7 +542,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   let lastBannerFadeAt;
   let parkedEstateAtmosphere;
   let parkedEstateWeather;
-  let parkedEstateLiveScenes;
+  // The estate map's shared 3D stage, parked across rebuilds and window resizes.
+  let parkedEstateStage;
   let lastResearchReady;
   // Any change to the stage sets this; the stage is rendered only on dirty frames (plus a slow
   // safety refresh), never skipped when something may have changed.
@@ -2001,7 +2002,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     rememberContext();
     const changedPage = page !== current;
     const directedEntry = options.id !== undefined || tab !== undefined ||
-      options.slot !== undefined || options.source !== undefined || options.build !== undefined;
+      options.slot !== undefined || options.source !== undefined || options.build !== undefined ||
+      options.guideBuild !== undefined;
     if (!changedPage && !directedEntry && modal) {
       dismissDialog();
       return;
@@ -2048,6 +2050,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (changedPage) delete locals[homePage].placement;
     // 「去地图建造」: the estate map opens a waiting item of this production type (C L F M I P).
     if (page === homePage && productionTypes.includes(options.build)) locals[page].pendingBuild = options.build;
+    // A task or manager hint: the map highlights the build button, then that type's card in the build
+    // dialog. It never drops an item by itself.
+    if (page === homePage && productionTypes.includes(options.guideBuild)) locals[page].guideBuild = options.guideBuild;
     pendingModal = undefined;
     activateDialog(undefined);
     focusIndex = -1;
@@ -3147,6 +3152,12 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           const card = panel(parent, left, top, span, height, disabled ? palette.gray : palette.card,
             focused ? palette.green : palette.line, 11);
           card.label = 'estate-build-card:' + item.key;
+          // A build hint marks its card with the guide ring.
+          if (item.highlight) {
+            const ring = inkGraphics().roundRect(left - 2, top - 2, span + 4, height + 4, 12).stroke({ color: palette.gold, width: 3 });
+            ring.eventMode = 'none';
+            parent.addChild(ring);
+          }
           if (item.icon) drawImage(parent, item.icon, left + (span - iconSize) / 2, top + 8, iconSize, iconSize, false, false);
           else if (item.swatch) {
             const [fill, border] = item.swatch;
@@ -4869,6 +4880,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       lightingEnabled: app.renderer.type === RendererType.WEBGL,
       live3dEnabled: app.renderer.type === RendererType.WEBGL && app.renderer.context?.webGLVersion === 2,
       managerGenders: estateManagerGenders(world),
+      showLabels: world.settings?.showEstateLabels !== false,
+      // Product icons for production placeholders: the icon category, loaded on demand and shared.
+      loadItemIcon: (id) => {
+        if (!Object.hasOwn(data.items, id)) return Promise.resolve(undefined);
+        const url = assetUrl(itemIconPath(id));
+        touchImage(url, 'icon');
+        return loadImage(url, false);
+      },
       onOpenProduction: (kind, index) => openProductionLineCard({ dialog: setDialog }, { kind, index }),
       onOpenHouse: openHouseCard,
       onOpenGhost: openGhostCard,
@@ -4883,7 +4902,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       dayTimeOffset: estateDayTimeOffset,
       retainedAtmosphere: parkedEstateAtmosphere,
       retainedWeather: parkedEstateWeather,
-      retainedLiveScenes: parkedEstateLiveScenes,
+      retainedStage: parkedEstateStage,
       weatherSession: estateWeatherSession,
       getWeatherCloud: () => textures.get(weatherCloudUrl),
       merchantUnlocked: merchantStatus(world).unlocked,
@@ -4895,7 +4914,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     });
     parkedEstateAtmosphere = undefined;
     parkedEstateWeather = undefined;
-    parkedEstateLiveScenes = undefined;
+    parkedEstateStage = undefined;
   }
 
   function estateSide() {
@@ -4913,13 +4932,19 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
 
   function openBuildMenu() {
     const local = locals[homePage];
+    // A build hint opens on the production page with its card highlighted.
+    if (local.guideBuild) local.buildTab = 'production';
     setDialog('建造', (ui) => drawBuildMenu(ui, {
       tab: local.buildTab,
+      highlight: local.guideBuild,
       setTab(tab) {
         local.buildTab = tab;
+        // Leaving the production page ends the hint.
+        if (tab !== 'production') delete local.guideBuild;
         redraw();
       },
       start(type) {
+        delete local.guideBuild;
         local.placement = newPlacement(type, estateCenterCell(), estateSide());
         closeDialog();
       },
@@ -4935,7 +4960,34 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       },
       rebuildAll: (type) => action('rebuildGhosts', type),
       cancelAll: (type) => action('cancelGhosts', type),
-    }));
+    }), {
+      // Closing the dialog without choosing ends the hint.
+      onClose() {
+        delete local.guideBuild;
+        return true;
+      },
+    });
+  }
+
+  // The build hint around the build button: a pulsing ring and a bobbing arrow above it, in the
+  // introduction's spotlight colors. Only alpha and position change per frame.
+  function buildGuideMark(parent, x, y, width, height) {
+    const ring = inkGraphics().roundRect(x - 4, y - 4, width + 8, height + 8, 16).stroke({ color: 0xfff0a9, width: 3 });
+    ring.eventMode = 'none';
+    parent.addChild(ring);
+    const arrow = inkGraphics().poly([-9, -14, 9, -14, 0, 0]).fill(palette.gold).stroke({ color: 0x76502a, width: 1.5 });
+    arrow.eventMode = 'none';
+    arrow.position.set(x + width / 2, y - 8);
+    parent.addChild(arrow);
+    const started = performance.now();
+    yieldNodes.add((now) => {
+      if (ring.destroyed || arrow.destroyed) return false;
+      const phase = ((now - started) / 900) % 1;
+      ring.alpha = 0.55 + 0.45 * Math.sin(phase * Math.PI * 2) ** 2;
+      arrow.y = y - 8 - 5 * Math.abs(Math.sin(phase * Math.PI));
+      markDirty();
+      return true;
+    });
   }
 
   function openHouseCard(index) {
@@ -5024,6 +5076,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const text = textNode(parent, caption, left + (icon ? 40 : 16), pillTop, pillWidth - (icon ? 36 : 16),
       { size: 15, weight: '800', wrap: false, color: population.free < 1 ? palette.red : palette.ink });
     text.y = pillTop + (pillHeight - text.height) / 2;
+    // Show or hide every building's nameplate and placeholder name (saved; taps unaffected).
+    const labelsShown = content.settings?.showEstateLabels !== false;
+    buttonAt(parent, left + 8 + pillWidth + 6, pillTop - 2, 56, pillHeight + 4, '名称',
+      () => quietAction('setEstateLabels', !labelsShown),
+      { tone: labelsShown ? 'green' : 'plain', iconOnly: estateGridIcon('grid-labels'), compactLabel: true });
 
     const placement = locals[homePage].placement;
     const barBottom = frame.height - bottom - 8;
@@ -5031,6 +5088,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       const size = 60;
       buttonAt(parent, frame.width - right - 8 - size, barBottom - 52, size, 52, '建造', openBuildMenu,
         { tone: 'gold', iconOnly: estateGridIcon('grid-build') });
+      if (locals[homePage].guideBuild) buildGuideMark(parent, frame.width - right - 8 - size, barBottom - 52, size, 52);
       return;
     }
     const barHeight = 60;
@@ -5409,8 +5467,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       parkedEstateAtmosphere = undefined;
       parkedEstateWeather?.destroy();
       parkedEstateWeather = undefined;
-      for (const scene of parkedEstateLiveScenes?.values() ?? []) scene.destroy();
-      parkedEstateLiveScenes = undefined;
+      parkedEstateStage?.destroy();
+      parkedEstateStage = undefined;
       building = false;
     }
     drawn = { layout, world, status, epoch: progressTiming?.epoch,
@@ -5459,10 +5517,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       managerGenders: estateManagerGenders(world),
       estate: world.estate,
       housing: world.housing,
+      showEstateLabels: world.settings?.showEstateLabels !== false,
+      // Each line's cell and shown product (its icon on the placeholder); waiting and running look
+      // the same on the map, so switching between them keeps the drawn map.
       facilityTiles: Object.fromEntries(Object.entries(world.facilities ?? {})
-        .map(([kind, slots]) => [kind, slots.map((slot) => slot.tile)])),
+        .map(([kind, slots]) => [kind, slots.map((slot) => [slot.tile, slot.batch?.id ?? slot.recipe ?? null])])),
       stationTiles: Object.fromEntries(Object.entries(world.stations ?? {})
-        .map(([kind, slots]) => [kind, slots.map((slot) => slot.tile)])),
+        .map(([kind, slots]) => [kind, slots.map((slot) => [slot.tile, slot.batch?.id ?? slot.recipe ?? null])])),
     };
   }
 
@@ -5495,7 +5556,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     imagesInUse = new Set();
     parkedEstateAtmosphere = estateMap?.parkAtmosphere();
     parkedEstateWeather = estateMap?.parkWeather();
-    parkedEstateLiveScenes = estateMap?.parkLiveScenes();
+    parkedEstateStage = estateMap?.parkStage();
     for (const child of root.removeChildren()) child.destroy({ children: true });
     controls = [];
     scrollTarget = undefined;

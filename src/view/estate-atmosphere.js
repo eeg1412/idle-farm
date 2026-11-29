@@ -86,7 +86,8 @@ export function mountEstateAtmosphere(parent, { width, height, loadImage, markDi
   layer.once('destroyed', release);
 
   const atmosphere = {
-    matches(nextWidth, nextHeight) { return !disposed && width === nextWidth && height === nextHeight; },
+    // Flights live in map coordinates and session state, so any screen size reuses this instance.
+    matches() { return !disposed; },
     pause() { lastNow = undefined; },
     setDaylight(amount) {
       if (daylight === amount) return false;

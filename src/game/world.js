@@ -370,7 +370,7 @@ export function newWorld(now = 0, accountSeed = now.toString(16).padStart(32, '0
     stats: { produced: {}, sold: 0n, plots: 0n, revenue: 0n, warehouseRevenue: 0n, lifetimeRevenue: 0n,
       ordersCompleted: 0n, orderRevenue: 0n, lifetimeOrderRevenue: 0n, boughtL: 0n, boughtF: 0n, boughtM: 0n },
     taskRewards: [], legacyGuideCompleted: false, introPending: true, settings: { music: 0, sound: 0, pickerIconsOnly: false, giftAllMode: 'cap', giftAllEven: false,
-      batchUpgradeEven: false },
+      batchUpgradeEven: false, showEstateLabels: true },
   };
   settleProduction(world);
   return world;

@@ -1,4 +1,5 @@
-import { Container, Graphics, GraphicsContext, Text } from 'pixi.js';
+import { Container, Graphics, GraphicsContext, Sprite, Text } from 'pixi.js';
+import { productionLabels } from '../game/estate-grid.js';
 import { estateGridYaw } from './estate-light-space.js';
 
 // Projection convention (isometric, Age-of-Empires style): one orthographic camera with yaw 45° and
@@ -47,9 +48,11 @@ export const estateGridIcon = (key) => deliveredEstateGridIcons.has(key) ? key :
 
 // Production building types share a 2×2 footprint and the 「人口 1」 cost.
 export const productionTypes = ['C', 'L', 'F', 'M', 'I', 'P'];
-export const productionNames = { C: '田地', L: '畜牧', F: '鱼塘', M: '矿洞', I: '料坊工位', P: '工房工位' };
+// Production building names come from the game's own labels (田地、畜棚、鱼塘、矿洞、料坊、工房).
+export const productionNames = productionLabels;
 export const decorKinds = ['road', 'tree', 'flower', 'bench', 'lamp', 'fence', 'well'];
-export const decorNames = { road: '道路', tree: '小树', flower: '花丛', bench: '长椅', lamp: '路灯', fence: '栅栏', well: '水井' };
+// Same names as the game's labels for decor (estateElements labels).
+export const decorNames = { road: '道路', tree: '树', flower: '花丛', bench: '长椅', lamp: '路灯', fence: '栅栏', well: '水井' };
 export const buildIconKeys = {
   C: 'build-field', L: 'build-livestock', F: 'build-fish', M: 'build-mine', I: 'build-processing', P: 'build-refining',
   house: 'build-house', road: 'build-road', tree: 'build-decor-tree', flower: 'build-decor-flower',
@@ -75,17 +78,20 @@ const labelStyle = {
   fontFamily: 'system-ui, "PingFang SC", "Microsoft YaHei", sans-serif', fontWeight: '800', fill: 0x2b1d10,
 };
 
-// Zoom range as the map layer's scale. The lower bound keeps every partly visible 2×2 building count
-// ≤ 48: a W × H screen covers about 2·(W/2a + 1)·(H/2b + 1) cells for a diamond a × b half size, so
-// (W/2a + 1)·(H/2b + 1) ≤ 96 is solved for the scale.
+// Zoom range as the map layer's scale. The farthest zoom shows a fixed map width on every screen:
+// visibleMapWidth map pixels across the screen (about 5.7 diamond widths, the user's reference shot
+// of a 472px-wide screen with a 3 × 3 diamond about 247px wide). The nearest stays 3 × the former
+// limit, where (W/2a + 1)·(H/2b + 1) ≤ 96 for diamond half sizes a × b. Performance relies on the
+// shared View3D and on showing only on-screen elements.
+export const estateVisibleMapWidth = 366;
 export function estateZoomLimits(width, height) {
   const across = width / (2 * estateHalfWidth);
   const down = height / (2 * estateHalfHeight);
   const area = across * down;
   const span = across + down;
   const inverse = (-span + Math.sqrt(span * span + 4 * area * 95)) / (2 * area);
-  const min = 1 / inverse;
-  return { min, max: min * 3 };
+  const max = 3 / inverse;
+  return { min: Math.min(max, width / estateVisibleMapWidth), max };
 }
 
 // The camera is the map-layer point at the screen center plus the zoom; it stays inside the map's box.
@@ -215,12 +221,14 @@ export function createPlaceholderPool(parent) {
       caption.anchor.set(0.5);
       const center = estateCellToMap(w / 2, h / 2);
       caption.position.set(center.x, center.y);
+      node.center = center;
       // The upright text fits a box inside the diamond: for the narrower side n, the centered box
       // n·halfWidth × n·halfHeight touches the edges, so 80% of it stays inside.
       const narrow = Math.min(w, h);
       node.room = [narrow * estateHalfWidth * 0.8, narrow * estateHalfHeight * 0.8];
       node.addChild(caption);
       node.caption = caption;
+      nodes.add(node);
       parent.addChild(node);
     }
     if (node.caption.text !== label) {
@@ -232,7 +240,41 @@ export function createPlaceholderPool(parent) {
     }
     node.visible = true;
     node.alpha = 1;
+    node.caption.visible = captionsVisible;
+    setProductIcon(node, undefined);
+    node.statusKey = undefined;
     return node;
+  }
+  // A production placeholder shows its product's icon in the middle while a crop or recipe is chosen
+  // (waiting or running alike) and nothing while vacant. The states themselves are left to the new
+  // models' vacant / wait / work animations (asset list 1.3.1); no symbols are drawn over them.
+  const iconSize = 28;
+  function setProductIcon(node, texture) {
+    if (!texture) {
+      if (node.productIcon) node.productIcon.visible = false;
+      return;
+    }
+    if (!node.productIcon) {
+      const icon = new Sprite({ roundPixels: true });
+      icon.anchor.set(0.5);
+      icon.eventMode = 'none';
+      node.addChildAt(icon, 1);
+      node.productIcon = icon;
+    }
+    const icon = node.productIcon;
+    icon.texture = texture;
+    icon.scale.set(Math.min(iconSize / texture.width, iconSize / texture.height));
+    icon.position.set(node.center.x, node.center.y);
+    icon.visible = true;
+  }
+
+  // Far out, captions below a readable size are hidden; taps are unaffected.
+  let captionsVisible = true;
+  const nodes = new Set();
+  function setCaptionsVisible(visible) {
+    if (captionsVisible === visible) return;
+    captionsVisible = visible;
+    for (const node of nodes) node.caption.visible = visible;
   }
   function release(node) {
     node.visible = false;
@@ -241,7 +283,7 @@ export function createPlaceholderPool(parent) {
     pool.push(node);
   }
   return {
-    acquire, release,
+    acquire, release, setCaptionsVisible, setProductIcon,
     destroy() {
       // Nodes die with their parent; the shared contexts are released here once.
       for (const shared of contexts.values()) shared.destroy();

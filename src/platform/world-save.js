@@ -8,7 +8,7 @@ import { legacyGuideCompleted, taskCapsuleRewardTotal, taskCoinRewards } from '.
 import { restoreOrders } from '../game/orders.js';
 import { facilitySnapshotOutput, updateWorldWallTime, worldSchemaVersion } from '../game/world.js';
 import { prestigeLedgerVersion } from '../game/prestige-ledger.js';
-import { migrateEstate, validEstate } from '../game/estate-grid.js';
+import { migrateEstate, validEstate, widenLegacyEstate } from '../game/estate-grid.js';
 
 // schemaVersion 3 records (before the estate grid) are migrated on read; later saves write the current version.
 const legacyEstateSchemaVersion = 3;
@@ -526,7 +526,7 @@ function amounts(world, convert, convertSigned) {
   const pendingOffline = Object.hasOwn(world, 'pendingOffline') && offlineAmounts(world.pendingOffline, convert, convertSigned);
   if (pendingOffline) valid(pendingOffline.id <= world.revision, 'pendingOffline.id');
   const { music, sound, pickerIconsOnly = false, giftAllMode = 'cap', giftAllEven = false,
-    batchUpgradeEven = false } = object(world.settings, 'settings');
+    batchUpgradeEven = false, showEstateLabels = true } = object(world.settings, 'settings');
   const accountSeed = Object.hasOwn(world, 'accountSeed') ? world.accountSeed : null;
   valid(accountSeed === null || typeof accountSeed === 'string' && seedPattern.test(accountSeed), 'accountSeed');
   const market = Object.hasOwn(world, 'market') ? marketRecord(world.market, world.unlocked, accountSeed) : null;
@@ -551,7 +551,8 @@ function amounts(world, convert, convertSigned) {
     quality: world.quality,
     tech,
     facilities: facilityRecords(world),
-    settings: { music, sound, pickerIconsOnly, giftAllMode, giftAllEven, batchUpgradeEven },
+    // showEstateLabels (estate building names on the map) arrived within schemaVersion 4; missing reads as true.
+    settings: { music, sound, pickerIconsOnly, giftAllMode, giftAllEven, batchUpgradeEven, showEstateLabels },
     taskRewards: taskRewardIds(world),
     coins: convert(world.coins, 'coins'),
     productionValue: convert(world.productionValue, 'productionValue'),
@@ -736,6 +737,9 @@ function validateWorld(world) {
     valid(typeof settings.pickerIconsOnly === 'boolean', 'settings.pickerIconsOnly');
   }
   if (Object.hasOwn(settings, 'giftAllEven')) valid(typeof settings.giftAllEven === 'boolean', 'settings.giftAllEven');
+  if (Object.hasOwn(settings, 'showEstateLabels')) {
+    valid(typeof settings.showEstateLabels === 'boolean', 'settings.showEstateLabels');
+  }
   if (Object.hasOwn(settings, 'batchUpgradeEven')) {
     valid(typeof settings.batchUpgradeEven === 'boolean', 'settings.batchUpgradeEven');
   }
@@ -766,6 +770,8 @@ function readRecord(record, slot) {
     // Estate grid migration: default town, two level-1 houses and every existing line placed around its
     // management building; batches, levels, priorities, order numbers and all other fields are kept.
     if (world.schemaVersion === legacyEstateSchemaVersion) valid(migrateEstate(world), 'estate');
+    // Version 4 development saves from before the 26-cell base map widen to 26 for free (no version bump).
+    else widenLegacyEstate(world);
     validateWorld(world);
     return world;
   } catch (error) {

@@ -9,8 +9,8 @@ import { helpVoice, productionHelpCopy, taskHelpCopy, tutorialDestination, other
 const facilityKinds = { 田地: 'C', 畜牧: 'L', 鱼塘: 'F', 矿洞: 'M' };
 const stationKinds = { 料坊: 'I', 工房: 'P' };
 const placeNames = { C: '田地', L: '养殖场', F: '鱼塘', M: '矿洞', I: '料坊位', P: '工房位' };
-// New production lines are built on the estate map; every production page names the same footer button.
-const buildButton = '去地图建造';
+// New production lines are built from the estate map's 「建造」 bar; entries are named as listed there.
+const buildNames = { C: '田地', L: '畜棚', F: '鱼塘', M: '矿洞', I: '料坊', P: '工房' };
 const addNames = { C: '一块田', I: '一个料坊位', P: '一个工房位' };
 const assignmentNames = { C: '播种', L: '安排养殖', F: '安排养殖', M: '开采', I: '选择配方', P: '选择配方' };
 const replacementNames = { C: '换种', L: '更换品种', F: '更换品种', M: '更换矿种', I: '更换配方', P: '更换配方' };
@@ -131,10 +131,11 @@ function lockedStep(world, task, type, speaker) {
 
 function purchaseStep(world, kind, speaker) {
   const quote = Object.hasOwn(world.facilities, kind) ? facilityOffer(world, kind) : stationOffer(world, kind);
-  const purchase = buildButton;
-  if (quote && !quote.affordable) return elsewhere(productionHelpCopy(speaker, 'funds', { purchase }));
-  if (!slotsFor(world, kind).length) return productionHelpCopy(speaker, 'buy', { purchase });
-  return productionHelpCopy(speaker, addNames[kind] ? 'addMore' : 'buyMore', { purchase, what: addNames[kind] });
+  // The copy names the map's 「建造」 button itself, so no destination prefix is added.
+  const building = buildNames[kind];
+  if (quote && !quote.affordable) return elsewhere(productionHelpCopy(speaker, 'funds', { building }));
+  if (!slotsFor(world, kind).length) return elsewhere(productionHelpCopy(speaker, 'buy', { building }));
+  return elsewhere(productionHelpCopy(speaker, addNames[kind] ? 'addMore' : 'buyMore', { building, what: addNames[kind] }));
 }
 
 function assignStep(world, kind, id, speaker) {
@@ -314,7 +315,7 @@ const kindPages = { C: '田地', L: '畜牧', F: '鱼塘', M: '矿洞', I: '料�
 
 // Coins a task card sends to the warehouse for: where they are spent next, and whether they are still short.
 function earnTarget(world, taskId) {
-  if (taskId === 'firstPlot') return { page: '田地', button: buildButton, short: !facilityOffer(world, 'C')?.affordable };
+  if (taskId === 'firstPlot') return { page: '庄园', button: '建造', short: !facilityOffer(world, 'C')?.affordable };
   const entry = upgradeTasks[taskId];
   return entry ? { page: kindPages[entry[0]], button: '批量管理', short: guideNeedsCoins(world, taskId) } : null;
 }

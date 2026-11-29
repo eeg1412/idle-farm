@@ -658,7 +658,7 @@ const taskFocus = {
   delegationTech: { tab: '经营改良', id: 'delegation' },
   firstLivestockProcessing: { source: '畜牧' }, firstFishProcessing: { source: '水产' },
   firstMiningProcessing: { source: '矿业' },
-  addProcessor: { source: '全部' }, addRefinery: { source: '全部' }, firstMixedProduct: { source: '全部' },
+  firstMixedProduct: { source: '全部' },
 };
 // Upgrade tasks land on the highest-level slot among these kinds (first wins on a tie).
 const allFacilityKinds = ['C', 'L', 'F', 'M'];
@@ -671,6 +671,11 @@ const upgradeTaskKinds = {
   stationLevel100: allStationKinds, stationLevel200: allStationKinds,
 };
 const kindPages = { C: '田地', L: '畜牧', F: '鱼塘', M: '矿洞', I: '料坊', P: '工房' };
+// Build tasks land on the estate map, which points at its 「建造」 button and this production type.
+const buildTaskKinds = {
+  firstPlot: 'C', addProcessor: 'I', addRefinery: 'P', livestockIntro: 'L', buildLivestock: 'L',
+  fishIntro: 'F', buildFish: 'F', miningIntro: 'M', buildMine: 'M',
+};
 
 function highestSlot(world, kinds) {
   let best = null;
@@ -688,6 +693,7 @@ function taskDestination(world, goal) {
   // A task whose item is still locked lands on the recipe the task manager names (same rule as the banner).
   const research = !goal.done && guideResearchFocus(world, goal.id);
   if (research) return { target: '研究', ...recipeFocus(research.step) };
+  if (Object.hasOwn(buildTaskKinds, goal.id)) return { target: '庄园', guideBuild: buildTaskKinds[goal.id] };
   const kinds = upgradeTaskKinds[goal.id];
   if (kinds) {
     const best = highestSlot(world, kinds);
@@ -755,7 +761,7 @@ export function renderTasks(ui) {
       const earnForLand = !goal.done && (goal.id === 'firstPlot' ? ui.w.coins < facilityOffer(ui.w, 'C').cost
         : guideNeedsCoins(ui.w, goal.id));
       const { target, tab, ...focus } = earnForLand ? { target: '仓库' } : taskDestination(ui.w, goal);
-      const destination = target === '庄园' ? (tab === '畜牧' ? '养殖场' : tab ?? target) : target;
+      const destination = focus.guideBuild ? '建造' : target === '庄园' ? (tab === '畜牧' ? '养殖场' : tab ?? target) : target;
       // Main and branch tasks under 「未完成」 explain themselves through the task manager.
       const help = !finished && !goal.done && !longIds.has(goal.id) ? ui.taskHelp?.(goal.id) : undefined;
       card.titleBar(progress, goal.done ? '已完成' : earnForLand ? '前往出货' : '前往' + destination,

@@ -9,8 +9,10 @@ export const townBuildingIds = ['operations', 'tasks', 'merchant', 'orders', 're
 export const estateBuildingIds = [...managementBuildingIds, ...townBuildingIds];
 export const productionTypes = ['C', 'L', 'F', 'M', 'I', 'P'];
 export const decorKinds = ['road', 'tree', 'flower', 'bench', 'lamp', 'fence', 'well'];
-export const estateBaseSide = 16;
-export const estateMaxSide = 48;
+export const estateBaseSide = 26;
+export const estateMaxSide = 50;
+// Sides below 26 come from development saves made before the base side grew; they convert on load.
+const legacyMinSide = 16;
 export const estateExpansionStep = 4;
 export const houseMaxLevel = 5;
 export const populationPerHouseLevel = 4;
@@ -21,9 +23,9 @@ const ghostTypes = [...productionTypes, 'house'];
 const expansionShift = estateExpansionStep / 2;
 
 const labels = {
-  field: '田地', livestock: '畜牧', fish: '鱼塘', mine: '矿洞', processing: '料坊', refining: '工房',
+  field: '农业中心', livestock: '畜牧中心', fish: '渔业中心', mine: '矿业中心', processing: '料坊中心', refining: '工房中心',
   operations: '经营', tasks: '任务', merchant: '行脚商', orders: '订单中心', research: '研发', warehouse: '仓库',
-  C: '田地', L: '畜牧', F: '鱼塘', M: '矿洞', I: '料坊工位', P: '工房工位',
+  C: '田地', L: '畜棚', F: '鱼塘', M: '矿洞', I: '料坊', P: '工房',
   road: '道路', tree: '树', flower: '花丛', bench: '长椅', lamp: '路灯', fence: '栅栏', well: '水井',
 };
 export const productionLabels = Object.fromEntries(productionTypes.map((type) => [type, labels[type]]));
@@ -34,27 +36,52 @@ const homeBuilding = { C: 'field', L: 'livestock', F: 'fish', M: 'mine', I: 'pro
 // Building footprints (width × depth at facing 0, x × y), estate-grid task card 2.1: town buildings use
 // their model's horizontal bounding box divided by 3.2 ink units per cell, rounded up; the six management
 // buildings are 3 × 3 (they are being remodelled to that footprint).
+// The merchant's 2 × 2 holds the stall on the back row (local y 0) and the merchant's sleeping ground on the
+// front row (local y 1); the whole block collides, so no other element can take the sleeping ground.
 const buildingFootprints = {
-  operations: [3, 2], tasks: [2, 2], merchant: [2, 1], orders: [3, 2], research: [2, 2], warehouse: [3, 2],
+  operations: [3, 2], tasks: [2, 2], merchant: [2, 2], orders: [3, 2], research: [2, 2], warehouse: [3, 2],
   field: [3, 3], livestock: [3, 3], fish: [3, 3], mine: [3, 3], processing: [3, 3], refining: [3, 3],
 };
 
-// Default town on the 16 × 16 base map (top-left cells, facing 0). Town buildings and houses fill the top
-// rows; management buildings sit in two bands with free 2 × 2 room to the right of each; rows 2, 5, 9, 10
-// and 15 stay free as lanes.
-//   y 0–1   tasks [0,0] 2×2, merchant [3,0] 2×1, operations [6,0] 3×2, orders [10,0] 3×2, house [14,0]
-//   y 3–4   warehouse [0,3] 3×2, research [4,3] 2×2, house [14,3]
+// Default town template: a 16 × 16 block (top-left cells, facing 0) placed with townOffset, i.e. shifted
+// +5 to the centre of the 26 × 26 base map and a further 2 per expansion step on larger maps. Town
+// buildings and houses fill the top rows; management buildings sit in two bands with free 2 × 2 room to
+// the right of each. Template coordinates:
+//   y 0–1   tasks [0,0] 2×2, merchant [3,0] 2×2 (x 5–7 left open), operations [8,0] 3×2, orders [12,0] 3×2
+//   y 3–4   warehouse [0,3] 3×2, research [4,3] 2×2, houses [11,3] [14,3]
 //   y 6–8   fish [0,6], mine [5,6], livestock [10,6] (3×3 each; 2-wide room at x 3–4, 8–9, 13–14)
 //   y 11–14 field [0,11] with fields [3,11] [3,13], processing [5,11] with slot [8,11],
 //           refining [11,11] with slot [14,11]
 const defaultBuildings = {
-  tasks: [0, 0], merchant: [3, 0], operations: [6, 0], orders: [10, 0],
+  tasks: [0, 0], merchant: [3, 0], operations: [8, 0], orders: [12, 0],
   warehouse: [0, 3], research: [4, 3],
   fish: [0, 6], mine: [5, 6], livestock: [10, 6],
   field: [0, 11], processing: [5, 11], refining: [11, 11],
 };
-const defaultHouses = [[14, 0], [14, 3]];
+const defaultHouses = [[11, 3], [14, 3]];
+
+// Default road network (facing 0). A building's front edge at facing 0 is its grid +y side (row y + h, the
+// side toward the camera, as the map view draws it). Rows 2, 5 and 9 run the full width and touch the
+// fronts of the top-row town buildings, the warehouse and research, and the three upper management
+// buildings; row 14 touches the fronts of field, processing and refining. Column 7 (rows 3–4), column 15
+// (rows 6–8) and column 10 (rows 10–13) join the rows; row 15 (x 2–5) runs around the second free field.
+// Roads keep off the 2-wide production room beside each management building (x 3–4, 8–9, 13–14 in rows
+// 6–8 and 11–13). 75 cells, all connected.
+const roadSegments = [
+  [0, 2, 15, 2], [0, 5, 15, 5], [0, 9, 15, 9],
+  [7, 3, 7, 4], [15, 6, 15, 8], [10, 10, 10, 13],
+  [0, 14, 2, 14], [5, 14, 15, 14], [2, 15, 5, 15],
+];
+const defaultRoads = roadSegments.flatMap(([x1, y1, x2, y2]) => {
+  const cells = [];
+  for (let y = y1; y <= y2; y += 1) for (let x = x1; x <= x2; x += 1) cells.push([x, y]);
+  return cells;
+});
+export const defaultRoadCells = () => defaultRoads.map(([x, y]) => [x, y]);
 const defaultProduction = { C: [[3, 11], [3, 13]], I: [8, 11], P: [14, 11] };
+const townTemplateSide = 16;
+// Shift that centres the town template on a side × side map: 5 on the 26 base map.
+const townOffset = (side) => (side - townTemplateSide) / 2;
 
 const ceilDiv = (value, divisor) => (value + divisor - 1n) / divisor;
 const isCell = (value) => Array.isArray(value) && value.length === 2 && value.every(Number.isSafeInteger);
@@ -81,6 +108,28 @@ export function orientedFootprint(type, dir = 0) {
   const footprint = estateFootprint(type);
   if (!footprint || !isDir(dir)) return null;
   return dir % 2 ? [footprint[1], footprint[0]] : footprint;
+}
+
+// World cell of local cell [lx, ly] (given at facing 0) of an element at [x, y] facing `dir`: the cell centre
+// turns clockwise about the footprint centre, 90° per facing step.
+function rotatedLocalCell(type, x, y, dir, [lx, ly]) {
+  const [w, h] = estateFootprint(type);
+  let px = lx + 0.5 - w / 2;
+  let py = ly + 0.5 - h / 2;
+  for (let step = 0; step < dir; step += 1) [px, py] = [-py, px];
+  const [ow, oh] = orientedFootprint(type, dir);
+  return [Math.round(x + ow / 2 + px - 0.5), Math.round(y + oh / 2 + py - 0.5)];
+}
+
+// The merchant's sleeping ground (local rectangle [0, 1]–[1, 1], the front row at facing 0) as a world-cell
+// rectangle, facing as the stall. The square footprint keeps its cells when turned; for the merchant at
+// [x, y] each facing gives: 0 → [x, y+1] 2 × 1; 1 → [x, y] 1 × 2; 2 → [x, y] 2 × 1; 3 → [x+1, y] 1 × 2.
+export function merchantCampArea(world) {
+  const [x, y, dir] = world.estate.buildings.merchant;
+  const facing = dirOf(dir);
+  const [ax, ay] = rotatedLocalCell('merchant', x, y, facing, [0, 1]);
+  const [bx, by] = rotatedLocalCell('merchant', x, y, facing, [1, 1]);
+  return { x: Math.min(ax, bx), y: Math.min(ay, by), w: Math.abs(ax - bx) + 1, h: Math.abs(ay - by) + 1, dir: facing };
 }
 
 // Top-left cell after turning in place: the footprint turns about its centre and snaps to the grid,
@@ -483,13 +532,14 @@ export function productionAutoTile(world, type) {
 // (the action table only exposes buildProduction, which always passes a checked tile); it serves tests and
 // balance scripts. Candidates are restricted to the 2-cell slot grid (even x and y) so that every line it
 // places fills exactly one slot. When the current map has no free slot, the map grows by free expansions
-// (side +4, every element +2, which keeps slot alignment) to the smallest side with a free slot, up to 48.
-// On a 48 map the 24 × 24 = 576 slots are always enough for a world started from newWorld. An element
+// (side +4, every element +2, which keeps slot alignment) to the smallest side with a free slot, up to 50.
+// On a 50 map the 25 × 25 = 625 slots are always enough for a world started from newWorld. An element
 // w × h cells wide touches at most (floor(w/2)+1) × (floor(h/2)+1) slots wherever it sits: the 12 town and
-// management buildings at most 46 (3×3: 4 each ×6, 3×2: 4 each ×3, 2×2: 4 each ×2, 2×1: 2), the 2 houses 8
-// and the 4 free lines 16, 70 in total; the at most 236 further lines (capacity 40 × 4 + 48 + 32 = 240)
-// take one slot each, 306 ≤ 576. Turning an element swaps w and h and leaves this bound unchanged.
-// Returns null without changing the world only when even a 48 map has no free slot.
+// management buildings at most 48 (3×3: 4 each ×6, 3×2: 4 each ×3, 2×2: 4 each ×3), the 2 houses 8,
+// the 4 free lines 16 and the 75 default road cells 75 (one slot each), 147 in total; the at most 236
+// further lines (capacity 40 × 4 + 48 + 32 = 240) take one slot each, 383 ≤ 625. Turning an element swaps
+// w and h and leaves this bound unchanged.
+// Returns null without changing the world only when even a 50 map has no free slot.
 export function internalProductionTile(world, type) {
   if (!productionTypes.includes(type)) return null;
   const footprint = estateFootprint(type);
@@ -510,19 +560,33 @@ export function internalProductionTile(world, type) {
   return null;
 }
 
-// New-world estate: base map, default town, two level-1 houses, and tiles for the free lines; every
-// element faces 0.
+// New-world estate: 26 × 26 base map with the default town template shifted +5 to the centre, two level-1
+// houses, the default roads and tiles for the free lines; every element faces 0.
 export function newEstateLayout() {
-  const placed = ([x, y]) => [x, y, 0];
+  const offset = townOffset(estateBaseSide);
+  const placed = ([x, y]) => [x + offset, y + offset, 0];
   return {
     estate: {
       side: estateBaseSide, expansions: 0,
       buildings: Object.fromEntries(estateBuildingIds.map((id) => [id, placed(defaultBuildings[id])])),
-      decor: [], ghosts: [],
+      decor: defaultRoads.map(([x, y]) => ({ kind: 'road', x: x + offset, y: y + offset, dir: 0 })), ghosts: [],
     },
-    housing: { bought: 0, houses: defaultHouses.map(([x, y]) => ({ level: 1, x, y, dir: 0 })) },
+    housing: { bought: 0, houses: defaultHouses.map(([x, y]) => ({ level: 1, x: x + offset, y: y + offset, dir: 0 })) },
     tiles: { C: defaultProduction.C.map(placed), I: placed(defaultProduction.I), P: placed(defaultProduction.P) },
   };
+}
+
+// Development saves of schemaVersion 4 made before the base side grew to 26 (sides 16, 20, 24): the map
+// grows to 26 for free and every element and ghost shifts (26 − old side) / 2 to stay centred. The
+// expansion count becomes 0, matching the 26 base (it never increases). Returns true when converted.
+export function widenLegacyEstate(world) {
+  const side = world.estate?.side;
+  if (!Number.isSafeInteger(side) || side >= estateBaseSide || side < legacyMinSide ||
+    (estateBaseSide - side) % 2 !== 0) return false;
+  shiftEstate(world, (estateBaseSide - side) / 2);
+  world.estate.side = estateBaseSide;
+  world.estate.expansions = 0;
+  return true;
 }
 
 // Farm sale: every line beyond the two free fields and the first workshop and refinery slots, and every
@@ -564,7 +628,7 @@ function slotSpots(side, [w, h]) {
 // building. Packed layout (fallback): buildings, then houses, then lines, each at the first free even cell
 // (lines ordered outward from their management building), so every element sits on the 2-cell slot grid.
 function tryLegacyLayout(world, side, packed) {
-  const offset = (side - estateBaseSide) / 2;
+  const offset = townOffset(side);
   const grid = newGrid(side);
   const buildings = {};
   for (const id of estateBuildingIds) {
@@ -600,17 +664,27 @@ function tryLegacyLayout(world, side, packed) {
       tiles[type].push([spot[0], spot[1], 0]);
     }
   }
-  return { buildings, houses, tiles };
+  // Roads come last, from the default network shifted like the town, and only on cells still free, so they
+  // never make a layout fail or take a line's cell.
+  const decor = [];
+  for (const [rx, ry] of defaultRoads) {
+    const [x, y] = [rx + offset, ry + offset];
+    if (!fits(grid, 'road', x, y)) continue;
+    mark(grid, 'road', x, y);
+    decor.push({ kind: 'road', x, y, dir: 0 });
+  }
+  return { buildings, houses, tiles, decor };
 }
 
-// schemaVersion 3 → 4: for each legal side (16, 20 … 48) from the smallest, try the default layout, then the
+// schemaVersion 3 → 4: for each legal side (26, 30 … 50) from the smallest, try the default layout (town
+// template shifted by townOffset(side) = (side − 16) / 2, i.e. +5 on 26 and +2 per further step), then the
 // packed layout; the first that fits is used. Expansions to reach that side are free. Batches, levels,
 // priorities and order numbers are untouched.
-// The packed layout always fits on a 48 map: the 12 buildings go first on an empty grid at even cells, a
-// w × h building there covering ceil(w/2) × ceil(h/2) of the 24 × 24 = 576 slots (3×3: 4 ×6, 3×2: 2 ×3,
-// 2×2: 1 ×2, 2×1: 1; 33 in total, and their even-rounded widths sum to 42 ≤ 48, so row-major first fit
+// The packed layout always fits on a 50 map: the 12 buildings go first on an empty grid at even cells, a
+// w × h building there covering ceil(w/2) × ceil(h/2) of the 25 × 25 = 625 slots (3×3: 4 ×6, 3×2: 2 ×3,
+// 2×2: 1 ×3; 33 in total, and their even-rounded widths sum to 42 ≤ 50, so row-major first fit
 // places all 12 within the first rows), then 2 houses and at most 240 lines (the 40／40／40／40／48／32
-// capacity enforced by the save validator) take one slot each: 33 + 2 + 240 = 275 ≤ 576.
+// capacity enforced by the save validator) take one slot each: 33 + 2 + 240 = 275 ≤ 625.
 // A false return is therefore only possible for line lists beyond those capacities, which the save validator
 // rejects in any case.
 export function migrateEstate(world) {
@@ -618,7 +692,7 @@ export function migrateEstate(world) {
     const layout = tryLegacyLayout(world, side, false) ?? tryLegacyLayout(world, side, true);
     if (!layout) continue;
     world.estate = { side, expansions: (side - estateBaseSide) / estateExpansionStep, buildings: layout.buildings,
-      decor: [], ghosts: [] };
+      decor: layout.decor, ghosts: [] };
     world.housing = { bought: 0, houses: layout.houses };
     for (const kind of facilityKinds) {
       world.facilities[kind] = world.facilities[kind].map((slot, index) => ({ ...slot, tile: layout.tiles[kind][index] }));

@@ -77,7 +77,8 @@ const displayRefreshMs = 1000;
 function updateSettings(draft, partial) {
   if (!partial || typeof partial !== 'object') return false;
   for (const [key, value] of Object.entries(partial)) {
-    const valid = ['pickerIconsOnly', 'giftAllEven', 'batchUpgradeEven'].includes(key) ? typeof value === 'boolean' :
+    const valid = ['pickerIconsOnly', 'giftAllEven', 'batchUpgradeEven', 'showEstateLabels'].includes(key)
+      ? typeof value === 'boolean' :
       key === 'giftAllMode' ? value === 'cap' || value === 'all' :
       ['music', 'sound'].includes(key) && Number.isInteger(value) && value >= 0 && value <= 100;
     if (!valid) return false;
@@ -94,6 +95,8 @@ const estateActions = {
   rebuildGhost, cancelGhost, cancelGhosts,
   // Returns the rebuilt count; zero is a failed action.
   rebuildGhosts: (draft, type) => rebuildGhosts(draft, type) || false,
+  // Map toggle for every building's name; saved like the other settings.
+  setEstateLabels: (draft, value) => updateSettings(draft, { showEstateLabels: value }),
 };
 const actions = {
   upgradeFacility, assignFacility, clearFacility, upgradeStation, arrangeStation, clearStation,

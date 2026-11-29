@@ -62,20 +62,24 @@ function moveStartInside(points, reachAt) {
 
 // The building-local door passage (registered with the model or in estate-manager-routes.json) is
 // followed by the day's grid walk: free or road cells around the building, given by the map as
-// offsets from the building art origin in map-layer units. The routes file's map-space `walk`
-// belonged to the retired fixed layout and is not read.
+// map-layer points and converted into the building's local frame on the shared stage. The routes
+// file's map-space `walk` belonged to the retired fixed layout and is not read.
 function createPath({ id, route, site }, day) {
   const { liveScene } = site;
   const exact = liveScene.passage;
   const artPoint = ([x, y, elevation = 0]) => liveScene.worldFromArt(x, y, elevation);
-  const walkPoint = ([dx, dy]) => liveScene.worldFromView(artCenterX + dx / site.unit, artCenterY + dy / site.unit);
+  const walkPoint = ([mapX, mapY]) => liveScene.localFromMap(mapX, mapY);
   const walkFrom = (point) => {
     if (!point) return undefined;
-    const art = liveScene.artFromWorld(point.x, 0, point.z);
-    return [(art.x - artCenterX) * site.unit, (art.y - artCenterY) * site.unit];
+    const map = liveScene.mapFromLocal(point.x, 0, point.z);
+    return [map.x, map.y];
   };
   const walk = (from) => (site.walkPoints?.(day, walkFrom(from)) ?? []).map(walkPoint);
-  if (id === 'merchant') return measurePath(walk());
+  // The merchant starts and ends each day at the center of its sleeping ground.
+  if (id === 'merchant') {
+    const camp = (site.entryPoints?.() ?? []).map(walkPoint);
+    return measurePath([...camp, ...walk(camp.at(-1))]);
+  }
 
   // A placeholder building has no door: the manager enters and leaves at its front edge midpoint.
   const passage = site.entryPoints ? site.entryPoints().map(walkPoint)
@@ -243,7 +247,9 @@ async function mountRigArt(rig, markDirty, isDestroyed, getContactShadowArt) {
       camp = packed;
       camp.label = 'estate-merchant-bedroll';
       if (start) camp.position.set(start.x, start.y, start.z);
-      camp.rotation.y = scene.yawForScreen(1, 0);
+      // The bedding and the lying manager lie across the sleeping ground: local yaw π/2 turns their
+      // long axis along the building's local x, parallel to the stall front and the ground's long side.
+      camp.rotation.y = Math.PI / 2;
       camp.scale.set(managerHeight / height * actorScale);
       camp.visible = false;
       root.addChild(camp);
@@ -265,10 +271,43 @@ function setVisible(node, visible) {
   return true;
 }
 
+// A held manager (its building picked up for placement) fades out and stays hidden; released, it fades
+// back in wherever the unpaused schedule puts it. The contact shadow material is shared by every
+// manager, so a fading manager hides its shadow instead of fading it.
 function setActorVisible(rig, visible) {
-  const actorChanged = setVisible(rig.actor, visible);
-  const shadowChanged = setVisible(rig.shadow, visible);
+  const opacity = rig.opacity ?? 1;
+  const actorChanged = setVisible(rig.actor, visible && opacity > 0);
+  const shadowChanged = setVisible(rig.shadow, visible && opacity >= 1);
   return actorChanged || shadowChanged;
+}
+
+const fadeSeconds = 0.25;
+
+// Fades by the materials' alpha (switching them to blending while partly transparent).
+function applyOpacity(rig, opacity) {
+  if (rig.opacity === opacity) return false;
+  rig.opacity = opacity;
+  rig.savedMaterials ??= new Map();
+  for (const material of rig.actor?.materials ?? []) {
+    if (!rig.savedMaterials.has(material)) {
+      rig.savedMaterials.set(material, { mode: material.alphaMode, alpha: material.alpha ?? 1 });
+    }
+    const saved = rig.savedMaterials.get(material);
+    material.alphaMode = opacity < 1 ? 'blend' : saved.mode;
+    material.alpha = saved.alpha * opacity;
+  }
+  return true;
+}
+
+function advanceFade(rig, timeSeconds) {
+  const target = rig.held ? 0 : 1;
+  const last = rig.fadeAt ?? timeSeconds;
+  rig.fadeAt = timeSeconds;
+  const current = rig.opacity ?? 1;
+  if (current === target) return false;
+  const step = Math.max(0, timeSeconds - last) / fadeSeconds;
+  const next = target > current ? Math.min(target, current + step) : Math.max(target, current - step);
+  return applyOpacity(rig, next);
 }
 
 function hideRig(rig) {
@@ -280,6 +319,8 @@ function actorIsReady(rig) {
   return Boolean(rig.actor && !rig.actor.destroyed);
 }
 
+// Hinged doors open for the manager and close behind them on the way out and in. Only roll-up loading
+// bays (doors that travel) with defaultOpen stay up for the whole outdoor part of the route.
 function doorOpenness(part, schedule, defaultOpen) {
   const { passageTime, approach, finish } = schedule;
   const finishOpening = -clearanceSeconds;
@@ -407,14 +448,15 @@ function updateDoorAndActor(rig, part) {
   if (!actorIsReady(rig)) return liveScene.hasDoor && liveScene.setDoor(0);
   if (!liveScene.hasDoor) {
     const actorChanged = updateRig(rig, part);
-    const campChanged = rig.camp && setVisible(rig.camp,
-      part >= -merchantTurnSeconds && part < rig.schedule.finish + merchantTurnSeconds);
+    // The rolled-up bedroll is never shown: by day the sleeping ground is empty, and from the evening
+    // until the merchant gets up the sleeping poses carry the bedding.
+    const campChanged = rig.camp && setVisible(rig.camp, false);
     return actorChanged || campChanged;
   }
 
   // A model that arrives during opening gets one closed-door frame to establish its indoor pose.
   const staging = !rig.doorActorReady && part >= doorStartsOpening && part < 0;
-  const openness = staging ? 0 : doorOpenness(part, rig.schedule, liveScene.defaultOpen);
+  const openness = staging ? 0 : doorOpenness(part, rig.schedule, liveScene.defaultOpen && liveScene.rollUpDoors);
   rig.doorActorReady = true;
   if (openness === 0) {
     const doorChanged = liveScene.setDoor(0);
@@ -451,6 +493,20 @@ export function mountEstateManagerRoaming({ genders, sites, dayTimeOffset = 0, m
   }
 
   return {
+    // Holding a building's manager fades them out (placement mode); releasing fades them back in.
+    hold(id, held) {
+      const rig = rigs.find((candidate) => candidate.id === id);
+      if (!rig || rig.held === held) return;
+      rig.held = held;
+      markDirty?.();
+    },
+    // A moved or turned building walks a new route from the next frame on (its people stay in its frame).
+    refreshSite(id) {
+      const rig = rigs.find((candidate) => candidate.id === id);
+      if (!rig) return;
+      rig.pathDay = undefined;
+      rig.scheduleDay = undefined;
+    },
     getLivestockHerd(time) {
       if (livestock && !actorIsReady(livestock)) return { progress: 0, walking: false, direction: 1 };
       const elapsed = time + dayTimeOffset;
@@ -504,6 +560,8 @@ export function mountEstateManagerRoaming({ genders, sites, dayTimeOffset = 0, m
           continue;
         }
         const part = second - schedule.start;
+        // The schedule keeps running while held; only the opacity changes.
+        if (actorIsReady(rig) && advanceFade(rig, timeSeconds)) changed = true;
         if (updateDoorAndActor(rig, part)) changed = true;
       }
       return changed;

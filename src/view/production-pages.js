@@ -704,11 +704,12 @@ function accelerate(ui, kind) {
   });
 }
 
-// New production lines are built on the estate map; the icon shows once its texture exists.
+// New production lines are built on the estate map. Workshop pages keep a shortcut there (the icon
+// shows once its texture exists); field, livestock, fish and mine pages only accelerate.
 function capsuleFooter(ui, kind) {
   return (footer) => footer.buttons([
     { label: '加速', tone: 'plain', disabled: !capsuleUsable(ui.w, kind), reason: capsuleReason(ui.w, kind), onClick: () => accelerate(ui, kind) },
-    { label: '去地图建造', tone: 'gold', icon: 'grid-go-build', onClick: () => ui.go('庄园', { build: kind }) },
+    ...(isWorkshop(kind) ? [{ label: '去地图建造', tone: 'gold', icon: 'grid-go-build', onClick: () => ui.go('庄园', { build: kind }) }] : []),
   ], { style: 'production' });
 }
 
@@ -730,7 +731,7 @@ export function renderProduction(ui, kind = facilityTabs[ui.local.tab] ?? 'C') {
       else facilityCard(cell, kind, index, slot);
     }, { columns: compactMode ? 'auto' : 1, focusIndex });
   } else {
-    const instruction = '在地图建造' + facilityNames[kind] + (kind === 'C' ? '后即可播种。' : kind === 'M' ? '后即可开采。' : '后即可安排养殖。');
+    const instruction = '在地图点「建造」建' + facilityNames[kind] + (kind === 'C' ? '后即可播种。' : kind === 'M' ? '后即可开采。' : '后即可安排养殖。');
     ui.empty(instruction, { icon: emptyListIcons[kind] });
   }
   // Fixed page footer: must stay the last draw call of the page.
@@ -1027,8 +1028,11 @@ export function renderWorkshop(ui, kind = ui.local.tab === '工房' ? 'P' : 'I')
   ui.footer(capsuleFooter(ui, kind));
 }
 
+// Map production-line names (not the management page names).
+const lineNames = { C: '田地', L: '畜棚', F: '鱼塘', M: '矿洞', I: '料坊', P: '工房' };
+
 export function productionLineTitle(kind, index) {
-  return placeName(kind) + ' #' + (index + 1);
+  return lineNames[kind] + ' #' + (index + 1);
 }
 
 // One production line drawn as its management-page card; used by the dialog opened from the estate map.
