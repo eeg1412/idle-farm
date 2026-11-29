@@ -333,8 +333,8 @@ function productionNodes(product, needed, unlocked) {
 }
 
 function showOrder(ui, order) {
+  // The order's count is fixed, so the required units are too; research states come from each draw's world.
   const needs = orderRequirements(order.item, BigInt(order.count));
-  const nodes = productionNodes(order.item, needs, new Set(ui.w.unlocked));
   ui.dialog('订单详情', (dlg) => {
     const current = isCurrentOrder(dlg.w, order);
     if (!current) {
@@ -359,7 +359,7 @@ function showOrder(ui, order) {
     } else {
       const view = dlg.local.productionTree ??= {};
       dlg.tree({
-        nodes, production: true, view,
+        nodes: productionNodes(current.item, needs, new Set(dlg.w.unlocked)), production: true, view,
         onSelect: (id) => showItemDetail(dlg, id, { needs, isCurrent: (world) => Boolean(isCurrentOrder(world, order)) }),
       });
     }

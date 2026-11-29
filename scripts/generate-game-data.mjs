@@ -182,8 +182,15 @@ for (const [id, name, requirements] of readRows(researchTable, '研发表', '| I
   if (!items[id] || items[id].name !== name || Object.hasOwn(research, id) || initial.includes(id)) fail(`研发品项无效：${id}`);
   const requires = ids(requirements, `${id}研发前置`);
   if (requires.some((key) => key === id || !items[key])) fail(`${id}的研发前置无效`);
-  for (const key of Object.keys(items[id].inputs)) {
-    if (!requires.includes(key)) fail(`${id}的配方投入 ${key} 缺少研发前置`);
+  if (/^[CLFM]$/.test(items[id].kind)) {
+    if (requires.length !== 1 || !/^[CLFM]$/.test(items[requires[0]].kind)) {
+      fail(`${id}为原料，研发前置应恰好为 1 项原料，实际为：${requires.join('、')}`);
+    }
+  } else {
+    const inputs = Object.keys(items[id].inputs);
+    if (requires.length !== inputs.length || inputs.some((key) => !requires.includes(key))) {
+      fail(`${id}的研发前置应等于配方全部投入 ${inputs.join('、')}，实际为：${requires.join('、')}`);
+    }
   }
   research[id] = { requires };
 }
