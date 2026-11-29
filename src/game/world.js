@@ -11,10 +11,11 @@ import {
   resetOrderRun, synchronizeOrders,
 } from './orders.js';
 import { activeGuideTask } from './objectives.js';
+import { clearGhostsUnder, estateSaleReset, internalProductionTile, newEstateLayout } from './estate-grid.js';
 import { newPrestigeLedger, prestigeLedgerOffer, productionContributionBatch, settlePrestigeLedger } from './prestige-ledger.js';
 
 export { catalog, marketUnitPrice, unitPrice };
-export const worldSchemaVersion = 3;
+export const worldSchemaVersion = 4;
 export const startingCoins = 600n * coinScale;
 
 const facilityBuyBase = 600n * coinScale;
@@ -344,12 +345,18 @@ function makeBatch(world, id, amount) {
   return { id, amount: String(amount), start: world.clockMs, end: world.clockMs + productionDurationMs(world, id) };
 }
 
-function startingFacilities(recipe) {
-  return { C: Array.from({ length: facilityTypes.C.free }, () => ({ ...emptyFacility(), recipe })), L: [], F: [], M: [] };
+// `tiles` holds the estate grid placements of the free lines: { C: [[x, y, dir], [x, y, dir]], I: [x, y, dir], P: [x, y, dir] }.
+function startingFacilities(recipe, tiles) {
+  return { C: tiles.C.map((tile) => ({ ...emptyFacility(), recipe, tile: [...tile] })), L: [], F: [], M: [] };
+}
+
+function startingStations(tiles) {
+  return { I: [{ ...emptyStation(0), tile: [...tiles.I] }], P: [{ ...emptyStation(1), tile: [...tiles.P] }] };
 }
 
 export function newWorld(now = 0, accountSeed = now.toString(16).padStart(32, '0')) {
   const day = localCalendarDay(now);
+  const layout = newEstateLayout();
   const world = {
     schemaVersion: worldSchemaVersion, revision: 0, clockMs: 0, wallAnchorMs: now, coins: startingCoins,
     inventory: {}, reserves: {}, unlocked: [...catalog.initial], quality: {}, tech: {},
@@ -358,7 +365,8 @@ export function newWorld(now = 0, accountSeed = now.toString(16).padStart(32, '0
     managers: newManagers(day), orders: newOrders(day), productionValue: 0n, completedRuns: 0, farmSaleHistory: [],
     capsules: 0n, pendingTaskCapsules: 0n, challengeCapsuleItems: [],
     ...newPrestigeLedger(),
-    facilities: startingFacilities(null), stations: { I: [emptyStation(0)], P: [emptyStation(1)] },
+    facilities: startingFacilities(null, layout.tiles), stations: startingStations(layout.tiles),
+    estate: layout.estate, housing: layout.housing,
     stats: { produced: {}, sold: 0n, plots: 0n, revenue: 0n, warehouseRevenue: 0n, lifetimeRevenue: 0n,
       ordersCompleted: 0n, orderRevenue: 0n, lifetimeOrderRevenue: 0n, boughtL: 0n, boughtF: 0n, boughtM: 0n },
     taskRewards: [], legacyGuideCompleted: false, introPending: true, settings: { music: 0, sound: 0, pickerIconsOnly: false, giftAllMode: 'cap', giftAllEven: false,
@@ -724,7 +732,7 @@ export function facilityOffer(world, kind, index = null, steps = 1n) {
   if (index === null) {
     const count = facilities.length;
     const atLimit = count >= facilityLimit;
-    const cost = discounted(world, geometric(facilityBuyBase, facilityGrowth, Math.max(0, count - type.free)), type.buy);
+    const cost = facilityBuyCost(world, type, count);
     return { cost, count, limit: facilityLimit, atLimit, affordable: !atLimit && world.coins >= cost,
       target: null, currentOutput: null, output: null, currentNextOutput: null, nextOutput: null, durationMs: null };
   }
@@ -749,11 +757,32 @@ export function facilityOffer(world, kind, index = null, steps = 1n) {
 
 export function stationOffer(world, kind) {
   if (!Object.hasOwn(stationTypes, kind)) return null;
-  const { base, limit } = stationTypes[kind];
+  const type = stationTypes[kind];
   const count = world.stations[kind].length;
-  const atLimit = count >= limit;
-  const cost = geometric(base, stationGrowth, Math.max(0, count - 1));
-  return { cost, count, limit, atLimit, affordable: !atLimit && world.coins >= cost };
+  const atLimit = count >= type.limit;
+  const cost = stationBuyCost(type, count);
+  return { cost, count, limit: type.limit, atLimit, affordable: !atLimit && world.coins >= cost };
+}
+
+function facilityBuyCost(world, type, count) {
+  return discounted(world, geometric(facilityBuyBase, facilityGrowth, Math.max(0, count - type.free)), type.buy);
+}
+
+function stationBuyCost(type, count) {
+  return geometric(type.base, stationGrowth, Math.max(0, count - 1));
+}
+
+// Price of the next line of `kind` when `owned` lines of that kind exist (same formula as facilityOffer and
+// stationOffer); null at the capacity limit. Lets the estate grid quote sequential ghost rebuilds.
+export function productionPurchaseCost(world, kind, owned) {
+  if (Object.hasOwn(facilityTypes, kind)) {
+    return owned >= facilityLimit ? null : facilityBuyCost(world, facilityTypes[kind], owned);
+  }
+  if (Object.hasOwn(stationTypes, kind)) {
+    const type = stationTypes[kind];
+    return owned >= type.limit ? null : stationBuyCost(type, owned);
+  }
+  return null;
 }
 
 // Same shape as a single-facility facilityOffer quote; steps is a positive BigInt or 'max'.
@@ -876,11 +905,17 @@ export function upgradeStation(world, kind, index, steps) {
   return true;
 }
 
-export function buyFacility(world, kind) {
+// Internal purchase used by estate-grid buildProduction (which checks the cell and population first).
+// Without `tile` (tests and balance scripts only; not a player action) the cell comes from
+// internalProductionTile, which may expand the map for free; price, limit, order and stats are unchanged.
+export function buyFacility(world, kind, tile) {
   const quote = facilityOffer(world, kind);
   if (!quote?.affordable) return false;
+  tile ??= internalProductionTile(world, kind);
+  if (!tile) return false;
   world.coins -= quote.cost;
-  world.facilities[kind].push(emptyFacility());
+  world.facilities[kind].push({ ...emptyFacility(), tile: [tile[0], tile[1], tile[2] ?? 0] });
+  clearGhostsUnder(world, kind, tile[0], tile[1], tile[2] ?? 0);
   const counter = { C: 'plots', L: 'boughtL', F: 'boughtF', M: 'boughtM' }[kind];
   world.stats[counter] += 1n;
   return true;
@@ -941,12 +976,16 @@ export function clearFacility(world, kind, index) {
   return Object.hasOwn(facilityTypes, kind) && clearProductionBatch(world, kind, [index]);
 }
 
-export function buyStation(world, kind) {
+// Internal purchase used by estate-grid buildProduction; `tile` behaves as in buyFacility.
+export function buyStation(world, kind, tile) {
   const quote = stationOffer(world, kind);
   if (!quote?.affordable) return false;
+  tile ??= internalProductionTile(world, kind);
+  if (!tile) return false;
   const highestOrder = Math.max(-1, ...orderedStations(world).map((station) => station.order));
   world.coins -= quote.cost;
-  world.stations[kind].push(emptyStation(highestOrder + 1));
+  world.stations[kind].push({ ...emptyStation(highestOrder + 1), tile: [tile[0], tile[1], tile[2] ?? 0] });
+  clearGhostsUnder(world, kind, tile[0], tile[1], tile[2] ?? 0);
   return true;
 }
 
@@ -1042,6 +1081,8 @@ export function farmSaleOffer(world) {
     plotCount: world.facilities.C.length, livestockCount: world.facilities.L.length,
     pondCount: world.facilities.F.length,
     mineCount: world.facilities.M.length,
+    houseCount: world.housing.houses.length,
+    houseLevels: world.housing.houses.reduce((sum, house) => sum + house.level, 0),
     ...prestigeLedgerOffer(world),
     guideLocked: activeGuideTask(world) !== null,
   };
@@ -1051,7 +1092,8 @@ export function sellFarm(world, expectedOffer, soldAt = world.wallAnchorMs) {
   if (!Number.isSafeInteger(soldAt) || soldAt < 0 || !Number.isSafeInteger(world.completedRuns + 1)) return false;
   const actual = farmSaleOffer(world);
   const check = ['completedRuns', 'productionValue', 'multiplierBasisPoints', 'reward',
-    'stationCount', 'plotCount', 'livestockCount', 'pondCount', 'mineCount', 'prestigeLedgerVersion',
+    'stationCount', 'plotCount', 'livestockCount', 'pondCount', 'mineCount', 'houseCount', 'houseLevels',
+    'prestigeLedgerVersion',
     'lifetimeProductionValue', 'prestigeCredit'];
   if (!expectedOffer || check.some((key) => actual[key] !== expectedOffer[key])) return false;
   if (actual.guideLocked) return false;
@@ -1070,8 +1112,10 @@ export function sellFarm(world, expectedOffer, soldAt = world.wallAnchorMs) {
   resetManagerRun(world);
   world.inventory = {};
   world.reserves = {};
-  world.facilities = startingFacilities(null);
-  world.stations = { I: [emptyStation(0)], P: [emptyStation(1)] };
+  // Extra lines and houses leave ghosts; the free lines and houses keep their cells.
+  const tiles = estateSaleReset(world);
+  world.facilities = startingFacilities(null, tiles);
+  world.stations = startingStations(tiles);
   settleProduction(world);
   return true;
 }

@@ -1,4 +1,7 @@
-export const estatePitch = 0.46;
+// The estate grid camera (isometric): pitch 30° and yaw 45° for the ground and every model.
+// Model registrations keep their authored camera (pitch 0.46) only for converting authored art points.
+export const estatePitch = Math.PI / 6;
+export const estateGridYaw = Math.PI / 4;
 export const estatePitchSin = Math.sin(estatePitch);
 export const estatePitchCos = Math.cos(estatePitch);
 

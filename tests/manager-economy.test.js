@@ -195,8 +195,8 @@ test('time and prestige preserve relationships and already-earned returns while 
   world.legacyGuideCompleted = true;
   assert.equal(sellFarm(world, farmSaleOffer(world)), true);
   assert.deepEqual(world.facilities.C, [
-    { level: '1', recipe: null, batch: null },
-    { level: '1', recipe: null, batch: null },
+    { level: '1', recipe: null, batch: null, tile: [3, 11, 0] },
+    { level: '1', recipe: null, batch: null, tile: [3, 13, 0] },
   ]);
   let after = managerStatus(world, 'field');
   assert.equal(after.affinity, before.affinity);

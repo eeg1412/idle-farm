@@ -1,5 +1,5 @@
 import {
-  batchUpgradeOffer, catalog, facilityOffer, productionDurationMs, quantity, stationMultiplier, stationOffer,
+  batchUpgradeOffer, catalog, facilityOffer, productionDurationMs, quantity, stationMultiplier,
   stationRequirements, stationUpgradeOffer, unitPrice,
 } from '../game/world.js';
 import { marketRate, marketUnitPrice } from '../game/market.js';
@@ -13,7 +13,6 @@ const facilityTabs = { 田地: 'C', 畜牧: 'L', 鱼塘: 'F', 矿洞: 'M' };
 const facilityNames = { C: '田地', L: '养殖场', F: '鱼塘', M: '矿洞' };
 const facilityArtAspects = { C: 1.06, L: 1.11, F: 1.20, M: 1 };
 const emptyFacilityArt = { C: 'scene-empty-field', L: 'scene-empty-barn', F: 'scene-empty-pond', M: 'facility-empty-mine' };
-const purchaseLabels = { C: '购地', L: '购买养殖场', F: '购买鱼塘', M: '购买矿洞' };
 const stationNames = { I: '料坊位', P: '工房位' };
 const emptyStationArt = { I: 'facility-mill', P: 'facility-kitchen' };
 const emptyListIcons = { C: 'facility-field', L: 'facility-hen', F: 'facility-fish', M: 'mining-tab' };
@@ -127,11 +126,6 @@ function dialogButtons(ui, label, action, disabled = false, style, reason) {
 function coinShortfall(cost, coins) {
   if (typeof cost !== 'bigint' || typeof coins !== 'bigint' || cost <= coins) return '金币还不够';
   return '金币还差 ' + compact(cost - coins);
-}
-
-// Purchases are blocked either by the slot limit or by coins.
-function purchaseReason(quote, coins) {
-  return quote?.atLimit ? '已经建满了' : coinShortfall(quote?.cost, coins);
 }
 
 function replacementChoices(dialog, kind, choices, isSelected, onSelect) {
@@ -430,19 +424,6 @@ function chooseFacility(ui, kind, index) {
   });
 }
 
-function purchaseFacility(ui, kind) {
-  const label = purchaseLabels[kind];
-  ui.dialog(label, (dlg) => {
-    const quote = facilityOffer(dlg.w, kind);
-    if (!quote) return;
-    dlg.row('金币 · 持有 / 所需', compact(dlg.w.coins) + ' / ' + compact(quote.cost));
-    dlg.row('购买后数量', compact(BigInt(dlg.w.facilities[kind].length) + 1n));
-    dialogButtons(dlg, '确认购买', () => submit(dlg, 'buyFacility', [kind], () => {
-      ui.local.focusPurchasedKind = kind;
-    }), !quote.affordable, undefined, purchaseReason(quote, dlg.w.coins));
-  });
-}
-
 function improveFacility(ui, kind, index) {
   let selected = upgradeOptions[0];
   const state = { pending: false };
@@ -619,11 +600,7 @@ function sourceSummary(ui, kind, id, note, { buttonTone = 'gold' } = {}) {
   });
 }
 
-function productionFocusIndex(local, kind, purchasedIndex, sourceId, sourceIndex, list) {
-  if (local.focusPurchasedKind === kind) {
-    delete local.focusPurchasedKind;
-    return purchasedIndex;
-  }
+function productionFocusIndex(local, sourceId, sourceIndex, list) {
   // A directed slot (task navigation) is positioned once, then dropped.
   if (local.focusSlot !== undefined) {
     const slotIndex = list.findIndex(({ index }) => index === local.focusSlot);
@@ -727,10 +704,11 @@ function accelerate(ui, kind) {
   });
 }
 
-function capsuleFooter(ui, kind, purchase) {
+// New production lines are built on the estate map; the icon shows once its texture exists.
+function capsuleFooter(ui, kind) {
   return (footer) => footer.buttons([
     { label: '加速', tone: 'plain', disabled: !capsuleUsable(ui.w, kind), reason: capsuleReason(ui.w, kind), onClick: () => accelerate(ui, kind) },
-    { tone: 'gold', ...purchase },
+    { label: '去地图建造', tone: 'gold', icon: 'grid-go-build', onClick: () => ui.go('庄园', { build: kind }) },
   ], { style: 'production' });
 }
 
@@ -746,21 +724,17 @@ export function renderProduction(ui, kind = facilityTabs[ui.local.tab] ?? 'C') {
   const sourceIndex = focus ? list.findIndex(({ slot }) => slot.recipe === focus || slot.batch?.id === focus) : -1;
   if (sourceIndex < 0) sourceSummary(ui, kind, focus, '在' + facilityNames[kind] + '中安排生产');
   if (list.length) {
-    const focusIndex = productionFocusIndex(ui.local, kind, list.length - 1, focus, sourceIndex, list);
+    const focusIndex = productionFocusIndex(ui.local, focus, sourceIndex, list);
     ui.scrollList(list, (cell, { slot, index }) => {
       if (compactMode) compactProductionCard(cell, kind, index, slot);
       else facilityCard(cell, kind, index, slot);
     }, { columns: compactMode ? 'auto' : 1, focusIndex });
   } else {
-    const instruction = kind === 'C' ? '购地后即可播种。' : '购买' + facilityNames[kind] + (kind === 'M' ? '后即可开采。' : '后即可安排养殖。');
+    const instruction = '在地图建造' + facilityNames[kind] + (kind === 'C' ? '后即可播种。' : kind === 'M' ? '后即可开采。' : '后即可安排养殖。');
     ui.empty(instruction, { icon: emptyListIcons[kind] });
   }
-  const quote = facilityOffer(ui.w, kind);
   // Fixed page footer: must stay the last draw call of the page.
-  ui.footer(capsuleFooter(ui, kind, {
-    label: purchaseLabels[kind], onClick: () => purchaseFacility(ui, kind), disabled: !quote?.affordable,
-    reason: purchaseReason(quote, ui.w.coins),
-  }));
+  ui.footer(capsuleFooter(ui, kind));
 }
 
 function workshopRecipes(ui, kind, source) {
@@ -789,20 +763,6 @@ function chooseRecipe(ui, kind, index, source) {
       replacementChoices(dlg, kind, choices, (id) => id === station.recipe && (!station.batch || station.batch.id === id),
         ({ id }) => submit(dlg, 'arrangeStation', [kind, index, id], null, station.batch ? '已切换配方' : '已安排配方'));
     }
-  });
-}
-
-function purchaseStation(ui, kind) {
-  const title = '增设' + stationNames[kind];
-  ui.dialog(title, (dlg) => {
-    const quote = stationOffer(dlg.w, kind);
-    if (!quote) return;
-    dlg.row('金币 · 持有 / 所需', compact(dlg.w.coins) + ' / ' + compact(quote.cost));
-    dlg.row('现有工位', compact(dlg.w.stations[kind].length));
-    dialogButtons(dlg, '确认购买', () => submit(dlg, 'buyStation', [kind], () => {
-      ui.local['workshopSource' + kind] = sources[0];
-      ui.local.focusPurchasedKind = kind;
-    }), !quote.affordable, undefined, purchaseReason(quote, dlg.w.coins));
   });
 }
 
@@ -1057,16 +1017,27 @@ export function renderWorkshop(ui, kind = ui.local.tab === '工房' ? 'P' : 'I')
   const sourceIndex = focus ? list.findIndex(({ slot }) => slot.recipe === focus || slot.batch?.id === focus) : -1;
   if (sourceIndex < 0) sourceSummary(ui, kind, focus, '在' + stationNames[kind] + '中选择对应配方', { buttonTone: 'plain' });
   if (list.length) {
-    const focusIndex = productionFocusIndex(local, kind, list.length - 1, focus, sourceIndex, list);
+    const focusIndex = productionFocusIndex(local, focus, sourceIndex, list);
     ui.scrollList(list, (cell, { slot, index }) => {
       if (compactMode) compactProductionCard(cell, kind, index, slot, source);
       else stationCard(cell, kind, index, slot, source);
     }, { columns: compactMode ? 'auto' : 1, focusIndex });
   } else ui.empty('没有符合筛选条件的工位。', { icon: 'nav-workshop' });
-  const quote = stationOffer(ui.w, kind);
   // Fixed page footer: must stay the last draw call of the page.
-  ui.footer(capsuleFooter(ui, kind, {
-    label: '增设' + stationNames[kind], onClick: () => purchaseStation(ui, kind), disabled: !quote?.affordable,
-    reason: purchaseReason(quote, ui.w.coins),
-  }));
+  ui.footer(capsuleFooter(ui, kind));
+}
+
+export function productionLineTitle(kind, index) {
+  return placeName(kind) + ' #' + (index + 1);
+}
+
+// One production line drawn as its management-page card; used by the dialog opened from the estate map.
+export function productionLineCard(ui, kind, index) {
+  if (isWorkshop(kind)) {
+    const station = ui.w.stations[kind]?.[index];
+    if (station) stationCard(ui, kind, index, station, sources[0]);
+    return;
+  }
+  const facility = ui.w.facilities[kind]?.[index];
+  if (facility) facilityCard(ui, kind, index, facility);
 }

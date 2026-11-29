@@ -14,7 +14,7 @@ import { integerSquareRoot } from '../src/game/prestige-ledger.js';
 import { createSaveQueue } from '../src/platform/save-queue.js';
 import { createSaveTransfer, saveFormatMessage } from '../src/platform/save-transfer.js';
 import {
-  acknowledgeOffline, decodeWorldRecord, openWorldSave, readWorldSave,
+  acknowledgeOffline, decodeWorldRecord, encodeWorldRecord, openWorldSave, readWorldSave,
   replaceWorldSave, restoreWorldSave, settleOfflineWorld, writeWorldSave,
 } from '../src/platform/world-save.js';
 
@@ -291,7 +291,7 @@ test('a schema mismatch cannot be loaded, restored or overwritten as corruption'
   assert.deepEqual(await rawRecord(db, 'current'), wrongSchema);
   assert.deepEqual(await rawRecord(db, 'previous'), previous);
 
-  const unsupportedBackup = { ...previous, schemaVersion: 4 };
+  const unsupportedBackup = { ...previous, schemaVersion: 5 };
   const corrupt = { ...current, coins: 'bad' };
   await rawRecord(db, 'current', () => corrupt);
   await rawRecord(db, 'previous', () => unsupportedBackup);
@@ -319,12 +319,14 @@ test('v7 transfer validates version and environment before confirmation and repl
   const { text } = production.exportWorld(source);
   const packet = JSON.parse(text);
   assert.equal(packet.formatVersion, 2);
-  assert.equal(packet.schemaVersion, 3);
+  assert.equal(packet.schemaVersion, 4);
+  assert.equal(packet.record.schemaVersion, 4);
   assert.equal(Object.hasOwn(packet, 'saveEpoch'), false);
   assert.equal(Object.hasOwn(packet.record, 'saveEpoch'), false);
   for (const invalid of [
     { ...packet, formatVersion: 1 },
-    { ...packet, schemaVersion: 4 },
+    { ...packet, schemaVersion: 2 },
+    { ...packet, schemaVersion: 5 },
     { ...packet, record: { ...packet.record, schemaVersion: undefined } },
   ]) {
     assert.throws(() => production.inspectSave(JSON.stringify(invalid)),
@@ -446,8 +448,8 @@ test('crop technology and catalog changes preserve the persisted open-batch snap
   assert.ok(sellFarm(loaded, farmSaleOffer(loaded)));
   assert.equal(loaded.tech.cropYield, 26);
   assert.deepEqual(loaded.facilities.C, [
-    { level: '1', recipe: null, batch: null },
-    { level: '1', recipe: null, batch: null },
+    { level: '1', recipe: null, batch: null, tile: [3, 11, 0] },
+    { level: '1', recipe: null, batch: null, tile: [3, 13, 0] },
   ]);
   assert.ok(assignFacility(loaded, 'C', 0, 'C01'));
   assert.equal(loaded.facilities.C[0].batch.amount, '6');
@@ -542,4 +544,91 @@ test('stale recovery and replacement cannot overwrite a repaired record', async 
     { code: 'revision-conflict' });
   assert.deepEqual(await readWorldSave(second), first.value);
   assert.equal((await readWorldSave(second, 'previous')).revision, 1);
+});
+
+// A schemaVersion 3 record (before the estate grid): no estate, housing or line tiles.
+function legacyRecord(record) {
+  const legacy = structuredClone(record);
+  legacy.schemaVersion = 3;
+  delete legacy.estate;
+  delete legacy.housing;
+  for (const lines of [...Object.values(legacy.facilities), ...Object.values(legacy.stations)]) {
+    for (const slot of lines) delete slot.tile;
+  }
+  return legacy;
+}
+
+// Everything except the estate grid fields, for comparing a migrated world with its source.
+function withoutEstate(world) {
+  const copy = structuredClone(world);
+  delete copy.schemaVersion;
+  delete copy.estate;
+  delete copy.housing;
+  for (const lines of [...Object.values(copy.facilities), ...Object.values(copy.stations)]) {
+    for (const slot of lines) delete slot.tile;
+  }
+  return copy;
+}
+
+const allLines = (world) => [...Object.values(world.facilities), ...Object.values(world.stations)].flat();
+
+test('a schemaVersion 3 save migrates to the estate grid without losing batches, levels or order', async (t) => {
+  const db = await freshDatabase(t);
+  const world = newWorld(0);
+  world.coins = 10n ** 9n;
+  world.inventory.C01 = 2n;
+  world.unlocked.push('L01');
+  assert.ok(buyFacility(world, 'L'));
+  assert.ok(buyStation(world, 'P'));
+  assert.ok(assignFacility(world, 'C', 0, 'C01'));
+  assert.ok(assignFacility(world, 'L', 0, 'L01'));
+  assert.ok(arrangeStation(world, 'I', 0, 'I01'));
+  assert.ok(upgradeFacility(world, 'C', 1, 3n));
+  world.stations.P[1].priority = true;
+  world.revision = await writeWorldSave(db, world);
+  await rawRecord(db, 'current', legacyRecord);
+
+  const loaded = await readWorldSave(db);
+  assert.equal(loaded.schemaVersion, 4);
+  assert.equal(loaded.estate.side, 16);
+  assert.equal(loaded.estate.expansions, 0);
+  assert.deepEqual(loaded.estate.decor, []);
+  assert.deepEqual(loaded.estate.ghosts, []);
+  assert.deepEqual(loaded.housing, { bought: 0, houses: [{ level: 1, x: 14, y: 0, dir: 0 }, { level: 1, x: 14, y: 3, dir: 0 }] });
+  assert.ok(allLines(loaded).every((slot) => Array.isArray(slot.tile) && slot.tile.length === 2));
+  assert.deepEqual(withoutEstate(loaded), withoutEstate(world));
+
+  loaded.revision = await writeWorldSave(db, loaded);
+  assert.equal((await rawRecord(db, 'current')).schemaVersion, 4);
+  assert.deepEqual(await readWorldSave(db), loaded);
+});
+
+test('a schemaVersion 3 save at every line capacity still migrates within a 48 map', () => {
+  const record = legacyRecord(encodeWorldRecord(newWorld(0)));
+  const facility = () => ({ level: '1', recipe: null, batch: null });
+  for (const kind of ['C', 'L', 'F', 'M']) record.facilities[kind] = Array.from({ length: 40 }, facility);
+  let order = 0;
+  for (const [kind, count] of [['I', 48], ['P', 32]]) {
+    record.stations[kind] = Array.from({ length: count }, () => ({
+      order: order++, level: '1', recipe: null, priority: false, batch: null }));
+  }
+  const migrated = decodeWorldRecord(record);
+  assert.equal(migrated.schemaVersion, 4);
+  assert.ok(migrated.estate.side <= 48);
+  assert.equal(migrated.estate.expansions, (migrated.estate.side - 16) / 4);
+  assert.equal(allLines(migrated).length, 240);
+  assert.ok(allLines(migrated).every((slot) => Array.isArray(slot.tile)));
+  assert.deepEqual(decodeWorldRecord(encodeWorldRecord(migrated)), migrated);
+});
+
+test('a schemaVersion 3 transfer imports through the same migration', () => {
+  const transfer = createSaveTransfer({ browser: {} });
+  const source = newWorld(0);
+  source.coins = 420n;
+  const packet = JSON.parse(transfer.exportWorld(source).text);
+  const legacy = { ...packet, schemaVersion: 3, record: legacyRecord(packet.record) };
+  const candidate = transfer.inspectSave(JSON.stringify(legacy));
+  assert.equal(candidate.world.schemaVersion, 4);
+  assert.equal(candidate.world.coins, 420n);
+  assert.deepEqual(withoutEstate(candidate.world), withoutEstate(source));
 });

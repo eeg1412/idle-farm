@@ -20,10 +20,10 @@ const estateIntroductionPages = new Set(['角色管理', '统计', '出售庄园
 
 const facilities = { field: 'C', livestock: 'L', fish: 'F', mine: 'M' };
 const facilityHelpEmphasis = {
-  field: ['购地', '播下种子', '种子下地', '添块田'],
-  livestock: ['购买养殖场', '选只小家伙', '合适的动物', '盖座养殖场', '添个养殖场'],
-  fish: ['购买鱼塘', '挑种鱼', '鱼种', '建个鱼塘', '添个鱼塘'],
-  mine: ['购买矿洞', '选矿', '矿种', '买一座矿洞', '准备矿洞'],
+  field: ['去地图建造', '播下种子', '种子下地', '添块田'],
+  livestock: ['去地图建造', '选只小家伙', '合适的动物', '盖座养殖场', '添个养殖场'],
+  fish: ['去地图建造', '挑种鱼', '鱼种', '建个鱼塘', '添个鱼塘'],
+  mine: ['去地图建造', '选矿', '矿种', '买一座矿洞', '准备矿洞'],
 };
 const workshops = { processing: 'I', refining: 'P' };
 const contextPlaceNames = { field: '田地', livestock: '养殖场', fish: '鱼塘', mine: '矿洞', processing: '料坊位', refining: '工房位' };

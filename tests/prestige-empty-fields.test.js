@@ -9,14 +9,14 @@ import { decodeWorldRecord, encodeWorldRecord } from '../src/platform/world-save
 function assertEmptyFarm(world) {
   assert.deepEqual(world.facilities, {
     C: [
-      { level: '1', recipe: null, batch: null },
-      { level: '1', recipe: null, batch: null },
+      { level: '1', recipe: null, batch: null, tile: [3, 11, 0] },
+      { level: '1', recipe: null, batch: null, tile: [3, 13, 0] },
     ],
     L: [], F: [], M: [],
   });
   assert.deepEqual(world.stations, {
-    I: [{ order: 0, level: '1', recipe: null, priority: false, batch: null }],
-    P: [{ order: 1, level: '1', recipe: null, priority: false, batch: null }],
+    I: [{ order: 0, level: '1', recipe: null, priority: false, batch: null, tile: [8, 11, 0] }],
+    P: [{ order: 1, level: '1', recipe: null, priority: false, batch: null, tile: [14, 11, 0] }],
   });
 }
 

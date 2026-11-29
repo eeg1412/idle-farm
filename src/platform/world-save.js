@@ -8,6 +8,11 @@ import { legacyGuideCompleted, taskCapsuleRewardTotal, taskCoinRewards } from '.
 import { restoreOrders } from '../game/orders.js';
 import { facilitySnapshotOutput, updateWorldWallTime, worldSchemaVersion } from '../game/world.js';
 import { prestigeLedgerVersion } from '../game/prestige-ledger.js';
+import { migrateEstate, validEstate } from '../game/estate-grid.js';
+
+// schemaVersion 3 records (before the estate grid) are migrated on read; later saves write the current version.
+const legacyEstateSchemaVersion = 3;
+export const readableWorldSchemaVersions = Object.freeze([legacyEstateSchemaVersion, worldSchemaVersion]);
 
 const databaseName = 'idle-farm-v7';
 const developmentDatabaseName = 'idle-farm-v7-development';
@@ -567,8 +572,16 @@ function amounts(world, convert, convertSigned) {
     reserves: quantityMap(world.reserves, 'reserves', convert),
     stats,
     stations: stationBatches(world.stations, convert),
+    ...(Object.hasOwn(world, 'estate') && { estate: estateRecord(world.estate) }),
+    ...(Object.hasOwn(world, 'housing') && { housing: housingRecord(world.housing) }),
     ...(pendingOffline && { pendingOffline }),
   };
+  // Line tiles written before facing existed read as facing 0 (copies, so the source world is never changed).
+  for (const key of ['facilities', 'stations']) {
+    result[key] = Object.fromEntries(Object.entries(result[key]).map(([kind, slots]) => [kind,
+      Array.isArray(slots) ? slots.map((slot, index) => slot && Object.hasOwn(slot, 'tile')
+        ? { ...slot, tile: cellRecord(slot.tile, `${key}.${kind}.${index}.tile`) } : slot) : slots]));
+  }
   // Freeze the old guide's stage once, while its original receipt and progress evidence is available.
   const oldGuide = Object.hasOwn(world, 'legacyGuideCompleted') ? world.legacyGuideCompleted
     : !Object.hasOwn(world, 'orders') && legacyGuideCompleted(result);
@@ -579,6 +592,45 @@ function amounts(world, convert, convertSigned) {
   valid(typeof introPending === 'boolean', 'introPending');
   result.introPending = introPending;
   return result;
+}
+
+// Estate grid records hold plain integers only; validEstate checks their structure, facings and collisions.
+// Facing (dir) arrived within schemaVersion 4; a missing dir reads as 0 and is written from then on.
+const facing = (dir) => dir ?? 0;
+const cellRecord = (cell, field) => {
+  valid(Array.isArray(cell) && (cell.length === 2 || cell.length === 3), field);
+  return [cell[0], cell[1], facing(cell[2])];
+};
+
+function estateRecord(value) {
+  const estate = object(value, 'estate');
+  const buildings = object(estate.buildings, 'estate.buildings');
+  valid(Array.isArray(estate.decor), 'estate.decor');
+  valid(Array.isArray(estate.ghosts), 'estate.ghosts');
+  return {
+    side: estate.side, expansions: estate.expansions,
+    buildings: Object.fromEntries(Object.entries(buildings).map(([id, cell]) => [id, cellRecord(cell, `estate.buildings.${id}`)])),
+    decor: estate.decor.map((entry, index) => {
+      object(entry, `estate.decor.${index}`);
+      return { kind: entry.kind, x: entry.x, y: entry.y, dir: facing(entry.dir) };
+    }),
+    ghosts: estate.ghosts.map((ghost, index) => {
+      object(ghost, `estate.ghosts.${index}`);
+      return { type: ghost.type, x: ghost.x, y: ghost.y, dir: facing(ghost.dir) };
+    }),
+  };
+}
+
+function housingRecord(value) {
+  const housing = object(value, 'housing');
+  valid(Array.isArray(housing.houses), 'housing.houses');
+  return {
+    bought: housing.bought,
+    houses: housing.houses.map((house, index) => {
+      object(house, `housing.houses.${index}`);
+      return { level: house.level, x: house.x, y: house.y, dir: facing(house.dir) };
+    }),
+  };
 }
 
 function facilityRecords(world) {
@@ -695,6 +747,7 @@ function validateWorld(world) {
   }
   validateFacilityLists(world, 'facilities', facilityKinds);
   validateFacilityLists(world, 'stations', stationKinds);
+  valid(validEstate(world), 'estate');
 }
 
 function encodeWorld(world) {
@@ -704,12 +757,15 @@ function encodeWorld(world) {
 
 function readRecord(record, slot) {
   if (record && typeof record === 'object' && !Array.isArray(record) &&
-    record.schemaVersion !== worldSchemaVersion) {
+    !readableWorldSchemaVersions.includes(record.schemaVersion)) {
     throw new WorldSaveError('unsupported-version');
   }
   try {
     object(record, slot);
     const world = amounts(record, decimal, signedDecimal);
+    // Estate grid migration: default town, two level-1 houses and every existing line placed around its
+    // management building; batches, levels, priorities, order numbers and all other fields are kept.
+    if (world.schemaVersion === legacyEstateSchemaVersion) valid(migrateEstate(world), 'estate');
     validateWorld(world);
     return world;
   } catch (error) {

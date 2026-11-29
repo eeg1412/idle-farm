@@ -4,7 +4,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Assets, CanvasTextMetrics, Container, DOMAdapter, EventBoundary, FederatedPointerEvent, FederatedWheelEvent, Sprite, Texture, TextureSource } from 'pixi.js';
 import 'pixi.js/events';
-import { advanceWorld, arrangeStation, assignFacility, buyFacility, buyStation, catalog, newWorld } from '../../src/game/world.js';
+import { advanceWorld, arrangeStation, assignFacility, buyStation, catalog, newWorld } from '../../src/game/world.js';
+import { buildProduction } from '../../src/game/estate-grid.js';
 import { techDefinitions } from '../../src/game/advancement.js';
 import { buyMerchant, merchantTradeOffer, reserveMerchantSale, sellMerchant } from '../../src/game/merchant.js';
 import { switchManagerAppearance } from '../../src/game/managers.js';
@@ -1197,7 +1198,8 @@ test('slider keyboard supports arrows and exact endpoints', () => {
 });
 
 test('narrow portrait purchase uses Pixi taps and applies exactly one real purchase', async () => {
-  const game = setup((world, name, kind) => ({ ok: name === 'buyFacility' && buyFacility(world, kind) }));
+  // Production lines are bought only through the estate map action buildProduction(type, x, y).
+  const game = setup((world, name, ...args) => ({ ok: name === 'buildProduction' && buildProduction(world, ...args) }));
   game.view.go('庄园', { tab: '田地' });
   game.draw(320, 760);
   const tap = (label) => {

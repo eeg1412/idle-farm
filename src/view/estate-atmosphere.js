@@ -1,20 +1,43 @@
 import { Container, Rectangle, Sprite, Texture } from 'pixi.js';
-import {
-  estateBirdCount, estateBirdPassAt, estateBirdPose, estateBirdRoute,
-} from './estate-atmosphere-layout.js';
+import { estateAtmosphereTiming, estateBirdCount } from './estate-atmosphere-layout.js';
 import { assetUrl } from './asset-url.js';
 
-// Session-wide visible flight clock. A map instance may be destroyed when a
-// non-map page is built and recreated on return or rotation; the clock and the
-// highest pass ever started survive that, so only the first post-opening map
-// guarantees pass zero and later passes follow passEveryMs. Only active,
-// texture-ready map ticks advance it; it is never persisted.
-const estateBirdSession = { elapsed: 0, startedPass: -1, advancedAt: undefined };
+// Session-wide flight state, independent of the camera and of map rebuilds: the visible flight clock
+// and the current flight (route in map coordinates, start time, duration). Panning, zooming, a
+// homeViewKey rebuild or placement mode never resets or ends a flight; a new map instance continues
+// it. Only active, texture-ready map ticks advance the clock; it is never persisted.
+const estateBirdSession = { elapsed: 0, advancedAt: undefined, flight: undefined, nextStart: estateAtmosphereTiming.firstBirdMs };
 
 export const estateBirdAssetPath = 'art/estate/atmosphere/birds.webp';
 
-// The fixed bird URL uses the existing pinned animation/Assets cache. This instance
-// owns only its sprites and four Texture views, never their shared source.
+// Flock speed in map pixels per millisecond (the former 1.2-screen crossing of a 390px map in 2.45 s),
+// and the reference width for the flock's size, spacing and curve.
+const flockSpeed = 390 * 1.2 / estateAtmosphereTiming.flightMs;
+const flockReference = 390;
+const restBetweenFlightsMs = 2000;
+
+// A flight crosses the whole map box from one outer edge to the other, in map coordinates.
+function planFlight(box, startedAt) {
+  const spanX = box.right - box.left;
+  const spanY = box.bottom - box.top;
+  const margin = flockReference * 0.1;
+  const direction = Math.random() < 0.5 ? 1 : -1;
+  const low = box.top + spanY * 0.15;
+  const high = box.bottom - spanY * 0.2;
+  const startY = low + (high - low) * Math.random();
+  const startX = direction > 0 ? box.left - margin : box.right + margin;
+  const endX = direction > 0 ? box.right + margin : box.left - margin;
+  const endY = Math.max(low, Math.min(high, startY + (Math.random() * 2 - 1) * spanX * 0.2));
+  const duration = Math.hypot(endX - startX, endY - startY) / flockSpeed;
+  return {
+    startedAt, duration, direction, startX, startY, endX, endY,
+    formationGap: flockReference * (0.035 + Math.random() * 0.02),
+    curve: spanX * (Math.random() * 2 - 1) * 0.028,
+  };
+}
+
+// The fixed bird URL uses the existing pinned animation/Assets cache. This instance owns only its
+// sprites and four Texture views, never their shared source.
 export function mountEstateAtmosphere(parent, { width, height, loadImage, markDirty }) {
   const layer = parent.addChild(new Container({ label: 'estate-atmosphere' }));
   layer.eventMode = 'none';
@@ -26,20 +49,12 @@ export function mountEstateAtmosphere(parent, { width, height, loadImage, markDi
     sprite.visible = false;
     return sprite;
   });
-  const birdPoses = birds.map(() => ({}));
   let disposed = false;
   let requested = false;
   let birdTexture;
   let frames;
-  let viewportTop = 0;
-  let viewportHeight = 0;
-  const flightRoute = {};
-  const routeSamples = Array(5).fill(0);
-  let flightPass = -1;
-  // A recreated instance never replays a pass already started by an earlier
-  // instance; if that pass is still in its window, this instance stays hidden
-  // until the next timer pass.
-  const minPass = estateBirdSession.startedPass + 1;
+  let mapBox;
+  let view;
   let lastNow;
   let lastPaint = -Infinity;
   let daylight = 1;
@@ -88,22 +103,23 @@ export function mountEstateAtmosphere(parent, { width, height, loadImage, markDi
     attach(nextParent) {
       nextParent.addChild(layer);
       lastNow = undefined;
+      lastPaint = -Infinity;
       return atmosphere;
     },
     destroy() {
       if (!layer.destroyed) layer.destroy({ children: true });
       else release();
     },
-    setViewport(scroll, visibleHeight) {
-      const top = Math.max(0, Math.min(height, scroll));
-      const visible = Math.max(0, Math.min(visibleHeight, height - top));
-      if (viewportTop !== top || viewportHeight !== visible) lastPaint = -Infinity;
-      viewportTop = top;
-      viewportHeight = visible;
+    // The whole map's box (flights cross it) and the visible map rectangle (only birds meeting it are
+    // drawn), both in this layer's map coordinates.
+    setMap(box, visible) {
+      mapBox = box;
+      view = visible;
+      lastPaint = -Infinity;
     },
     update(now, active) {
       if (disposed || layer.destroyed) return false;
-      if (!active || viewportHeight <= 0 || daylight <= 0.015) {
+      if (!active || !mapBox || daylight <= 0.015) {
         lastNow = undefined;
         return false;
       }
@@ -113,16 +129,13 @@ export function mountEstateAtmosphere(parent, { width, height, loadImage, markDi
           source: birdTexture.source, frame: new Rectangle(index * 128, 0, 128, 128),
         }));
       }
-      // Download and atlas preparation do not consume visible flight time. The
-      // first ready, active post-opening map tick of the session therefore
-      // starts pass zero even after a slow request.
+      // Download and atlas preparation do not consume visible flight time.
       if (!frames) {
         lastNow = undefined;
         return false;
       }
-      // Reset on every inactive tick. Also cap an unobserved browser suspension
-      // so restoration never fast-forwards a flock across the map.
-      // The shared clock advances at most once per frame timestamp.
+      // Cap an unobserved browser suspension so restoration never fast-forwards a flock across the
+      // map. The shared clock advances at most once per frame timestamp.
       if (lastNow !== undefined && estateBirdSession.advancedAt !== now) {
         estateBirdSession.elapsed += Math.max(0, Math.min(80, now - lastNow));
       }
@@ -131,42 +144,44 @@ export function mountEstateAtmosphere(parent, { width, height, loadImage, markDi
       const elapsed = estateBirdSession.elapsed;
       if (elapsed - lastPaint < 1000 / 30) return false;
       lastPaint = elapsed;
+      const { birdDelayMs, flapMs, passEveryMs } = estateAtmosphereTiming;
+      let flight = estateBirdSession.flight;
+      const flightEnd = flight ? flight.startedAt + flight.duration + (estateBirdCount - 1) * birdDelayMs : -Infinity;
+      if (elapsed >= estateBirdSession.nextStart && elapsed >= flightEnd) {
+        // Display-only randomness, sampled once per flight, independent of game seeds and saved state.
+        flight = planFlight(mapBox, elapsed);
+        estateBirdSession.flight = flight;
+        estateBirdSession.nextStart = elapsed + Math.max(passEveryMs, flight.duration + restBetweenFlightsMs);
+      }
       let changed = false;
-      if (frames) {
-        // Pin a pass to the map location where it started. Scrolling moves the
-        // world beneath the shared viewport mask instead of dragging the birds.
-        const pass = estateBirdPassAt(elapsed);
-        if (pass >= minPass && pass !== flightPass) {
-          flightPass = pass;
-          if (pass > estateBirdSession.startedPass) estateBirdSession.startedPass = pass;
-          // Display-only randomness is sampled once, never during this pass's
-          // motion, and is independent of game seeds and saved state.
-          for (let index = 0; index < routeSamples.length; index += 1) routeSamples[index] = Math.random();
-          estateBirdRoute(width, viewportTop, viewportHeight, routeSamples, flightRoute);
-          // Put the leading bird at the visible edge immediately on the first
-          // pass; later passes retain their full off-map entry routes.
-          if (pass === 0) flightRoute.startX = width * (flightRoute.direction > 0 ? -0.02 : 1.02);
+      for (let index = 0; index < birds.length; index += 1) {
+        const bird = birds[index];
+        const local = flight ? elapsed - flight.startedAt - index * birdDelayMs : -1;
+        const flying = Boolean(flight) && local >= 0 && local < flight.duration;
+        let visible = false;
+        let x = 0;
+        let y = 0;
+        let size = 0;
+        if (flying) {
+          const progress = local / flight.duration;
+          x = flight.startX + (flight.endX - flight.startX) * progress;
+          y = flight.startY + (flight.endY - flight.startY) * progress + index * flight.formationGap +
+            Math.sin(progress * Math.PI) * flight.curve;
+          size = Math.max(42, Math.min(46, flockReference * 0.115)) - index * 0.5;
+          // Off screen a bird keeps flying; it is drawn again when it comes back into view.
+          visible = !view || (x + size / 2 > view.left && x - size / 2 < view.right &&
+            y + size / 2 > view.top && y - size / 2 < view.bottom);
         }
-        for (let index = 0; index < birds.length; index += 1) {
-          const bird = birds[index];
-          if (pass < minPass) {
-            // Skipped remainder of a pass that began before this instance.
-            if (bird.visible) changed = true;
-            bird.visible = false;
-            continue;
-          }
-          const pose = estateBirdPose(elapsed, index, width, flightRoute, birdPoses[index]);
-          if (bird.visible !== pose.visible) changed = true;
-          bird.visible = pose.visible;
-          if (!pose.visible) continue;
-          bird.texture = frames[pose.frame];
-          bird.position.set(pose.x, pose.y);
-          bird.width = pose.size;
-          bird.height = pose.size;
-          bird.scale.x = Math.abs(bird.scale.x) * pose.direction;
-          bird.alpha = pose.alpha;
-          changed = true;
-        }
+        if (bird.visible !== visible) changed = true;
+        bird.visible = visible;
+        if (!visible) continue;
+        bird.texture = frames[Math.floor(local / flapMs + index) % 4];
+        bird.position.set(x, y);
+        bird.width = size;
+        bird.height = size;
+        bird.scale.x = Math.abs(bird.scale.x) * flight.direction;
+        bird.alpha = 0.82;
+        changed = true;
       }
       if (changed) markDirty();
       return changed;

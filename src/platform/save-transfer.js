@@ -1,6 +1,6 @@
 import catalog from '../content/game-data.json' with { type: 'json' };
 import { worldSchemaVersion } from '../game/world.js';
-import { decodeWorldRecord, encodeWorldRecord } from './world-save.js';
+import { decodeWorldRecord, encodeWorldRecord, readableWorldSchemaVersions } from './world-save.js';
 
 const format = 'idle-farm-save';
 const formatVersion = 2;
@@ -27,7 +27,7 @@ export function createSaveTransfer({ development = false, browser = window } = {
     if (!packet || typeof packet !== 'object' || Array.isArray(packet) || packet.format !== format) {
       throw saveTransferError('这不是放置庄园导出的存档文件，请重新选择。', undefined, 'import-invalid-format');
     }
-    if (packet.formatVersion !== formatVersion || packet.schemaVersion !== worldSchemaVersion) {
+    if (packet.formatVersion !== formatVersion || !readableWorldSchemaVersions.includes(packet.schemaVersion)) {
       throw saveTransferError(saveFormatMessage, undefined, 'import-version-mismatch');
     }
     if (packet.environment !== environment) {

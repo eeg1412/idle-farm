@@ -12,6 +12,14 @@ import managerPortraits from '../content/manager-portraits.json' with { type: 'j
 import { compact } from './numbers.js';
 import { gameHistory, pageForRoute, routeForPage } from './navigation.js';
 import { estateMapAssetPaths, mountEstateMap } from './estate-map.js';
+import { canPlace, populationStatus, turnedPlacement } from '../game/estate-grid.js';
+import {
+  deliveredEstateGridIcons, estateCellToMap, estateGridIcon, estateMapToCell, productionTypes,
+} from './estate-grid-view.js';
+import {
+  drawBuildMenu, drawGhostCard, drawHouseCard, newPlacement, placementSummary,
+} from './estate-placement.js';
+import { openProductionLineCard } from './production-line-card.js';
 import { createEstateWeatherSession } from './estate-weather.js';
 import { estateAnimalCloudAssetPath, estateCloudAssetPath, estateCloudAssetUrl } from './estate-clouds.js';
 import { estateBirdAssetPath } from './estate-atmosphere.js';
@@ -91,7 +99,7 @@ for (const [id, item] of Object.entries(data.items)) {
     sceneKeys.add('scene-' + id);
   }
 }
-const uiIconKeys = new Set([...Object.keys(drawnIcons), 'nav-menu', 'nav-workshop', 'nav-warehouse', 'nav-research',
+const uiIconKeys = new Set([...Object.keys(drawnIcons), ...deliveredEstateGridIcons, 'nav-menu', 'nav-workshop', 'nav-warehouse', 'nav-research',
   ...Object.values(menuIcons),
   'nav-catalog', 'facility-field', 'facility-empty-field',
   'mining-tab', 'facility-empty-mine', 'mining-buy', 'mining-upgrade', 'mining-yield',
@@ -1993,7 +2001,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     rememberContext();
     const changedPage = page !== current;
     const directedEntry = options.id !== undefined || tab !== undefined ||
-      options.slot !== undefined || options.source !== undefined;
+      options.slot !== undefined || options.source !== undefined || options.build !== undefined;
     if (!changedPage && !directedEntry && modal) {
       dismissDialog();
       return;
@@ -2036,6 +2044,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     else delete locals[page].focusSlot;
     if (options.source !== undefined) locals[page].focusSource = options.source;
     else delete locals[page].focusSource;
+    // Leaving or re-entering the map drops an unconfirmed placement.
+    if (changedPage) delete locals[homePage].placement;
+    // 「去地图建造」: the estate map opens a waiting item of this production type (C L F M I P).
+    if (page === homePage && productionTypes.includes(options.build)) locals[page].pendingBuild = options.build;
     pendingModal = undefined;
     activateDialog(undefined);
     focusIndex = -1;
@@ -3104,6 +3116,73 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         draw(child);
         trailingButtons.push({ layer, top: cursor, bottom: child.bottom });
         cursor = child.bottom;
+      },
+      // One row of equal-width tabs ({ label, onClick, tone, iconOnly }); it stays in the scrolling
+      // content, never in a dialog's fixed footer.
+      tabRow(items) {
+        ui.buttons(items, { style: 'filter', uniformLabel: true });
+      },
+      // Estate build cards: an icon (the placeholder swatch diamond until the icon is delivered), the
+      // name, an optional price and one short line (a note, or the red reason it is unavailable).
+      // Items: { key, label, icon, swatch: [fill, border], cost, note, reason, onClick }.
+      estateCards(items) {
+        if (!items.length) return;
+        const gap = 7;
+        const columns = width >= 300 ? 3 : width >= 190 ? 2 : 1;
+        const span = (width - gap * (columns - 1)) / columns;
+        const iconSize = 36;
+        const titleSize = Math.min(15, 13 * scale());
+        const lineSize = Math.min(13, 11 * scale());
+        const lineHeight = Math.ceil(lineSize * 1.4);
+        const height = Math.ceil(8 + iconSize + 4 + titleSize * 1.4 + 2 + lineHeight * 2 + 6);
+        const centered = (node, left) => {
+          node.scale.set(Math.min(1, (span - 8) / Math.max(1, node.width / node.scale.x)));
+          node.x = left + (span - node.width) / 2;
+        };
+        items.forEach((item, index) => {
+          const left = x + (index % columns) * (span + gap);
+          const top = cursor + Math.floor(index / columns) * (height + gap);
+          const disabled = Boolean(item.reason) || !item.onClick || (waiting && !quietWaiting);
+          const focused = !disabled && controls.length === focusIndex;
+          const card = panel(parent, left, top, span, height, disabled ? palette.gray : palette.card,
+            focused ? palette.green : palette.line, 11);
+          card.label = 'estate-build-card:' + item.key;
+          if (item.icon) drawImage(parent, item.icon, left + (span - iconSize) / 2, top + 8, iconSize, iconSize, false, false);
+          else if (item.swatch) {
+            const [fill, border] = item.swatch;
+            const cx = left + span / 2;
+            const cy = top + 8 + iconSize / 2;
+            const mark = inkGraphics().poly([cx, cy - iconSize / 4, cx + iconSize / 2, cy, cx, cy + iconSize / 4, cx - iconSize / 2, cy])
+              .fill(disabled ? palette.line : fill).stroke({ color: border, width: 2 });
+            mark.eventMode = 'none';
+            parent.addChild(mark);
+          }
+          let line = top + 8 + iconSize + 4;
+          const title = textNode(parent, item.label, left + 4, line, span - 8,
+            { size: titleSize, weight: '800', wrap: false, color: disabled ? palette.muted : palette.ink });
+          centered(title, left);
+          line += Math.ceil(titleSize * 1.4) + 2;
+          if (item.cost !== undefined && item.cost !== null) {
+            const coin = 14;
+            const amount = textNode(parent, number(item.cost), 0, line, span - 8 - coin - 3,
+              { size: lineSize, weight: '800', wrap: false, color: disabled ? palette.muted : palette.ink });
+            amount.scale.set(Math.min(1, (span - 8 - coin - 3) / Math.max(1, amount.width)));
+            const start = left + (span - coin - 3 - amount.width) / 2;
+            drawImage(parent, 'coin', start, line + (lineHeight - coin) / 2, coin, coin, false, false);
+            amount.x = start + coin + 3;
+            line += lineHeight;
+          }
+          const note = item.reason || item.note;
+          if (note) {
+            const caption = textNode(parent, note, left + 4, line, span - 8,
+              { size: lineSize, wrap: false, color: item.reason ? palette.red : palette.muted });
+            centered(caption, left);
+          }
+          if (!disabled) hitAt(card, parent, left, top, span, height, item.onClick);
+          else if (item.reason) reasonHitAt(card, parent, left, top, span, height, item.reason);
+        });
+        const rows = Math.ceil(items.length / columns);
+        cursor += rows * height + (rows - 1) * gap + rowGap;
       },
       tabs(values, selected, onSelect, { keepScroll = false, sticky = false, style, size, compact, indicatorTabs } = {}) {
         const choices = values.map((label) => ({
@@ -4537,7 +4616,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const gender = taskManagerGender() ?? 'female';
     estateWeatherSession.setSunnyLock(true);
     intro = { stage: 'speech', session: createOnboardingSpeech({ role: 'tasks', gender, lines: introLines(gender) }) };
-    locals[homePage].scroll = 0;
+    // The map centers the task board on its next mount.
+    locals[homePage].estateFocus = 'tasks';
+    delete locals[homePage].placement;
     if (current !== homePage || modal || pendingModal || navigationMenu) go(homePage);
   }
 
@@ -4724,9 +4805,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (!introShown && !session) return;
     let spotlight;
     if (introShown && intro.stage === 'spotlight') {
-      const bounds = estateMap.siteBounds('tasks');
-      const scroll = locals[homePage].scroll ?? 0;
-      spotlight = bounds && { left: bounds.left, right: bounds.right, top: bounds.top - scroll, bottom: bounds.bottom - scroll };
+      // Screen-space bounds: the map applies its own camera.
+      spotlight = estateMap.siteBounds('tasks');
     }
     spotlightRect = spotlight;
     const gender = session?.gender;
@@ -4764,18 +4844,42 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     parent.addChild(body, mask);
     body.mask = mask;
     const firstControl = controls.length;
+    const local = locals[homePage];
+    // 「去地图建造」 drops a waiting item of that type at the map center.
+    if (local.pendingBuild) {
+      const type = local.pendingBuild;
+      delete local.pendingBuild;
+      local.placement = newPlacement(type, estateCenterCell(), estateSide());
+    }
     estateMap = mountEstateMap(body, {
       width,
-      insetTop: layout.inset.top,
+      height,
+      view: local,
+      world,
+      // The coin row and the population pill end here.
+      hudBottom: layout.inset.top + 86,
       onOpen: openEstateSite,
-      bind: (target, x, y, w, h, run) => hitAt(target, body, x, y, w, h, run),
+      bind: (target, x, y, w, h, run) => hitAt(target, target.parent ?? body, x, y, w, h, run),
       getImage: (url) => textures.get(url),
       loadImage: loadAnimationImage,
       loadAtmosphereImage: loadOptionalAnimationImage,
       markDirty,
+      // The placement bar or the build button occupies this much of the bottom edge.
+      bottomInset: layout.inset.bottom + 76,
       lightingEnabled: app.renderer.type === RendererType.WEBGL,
       live3dEnabled: app.renderer.type === RendererType.WEBGL && app.renderer.context?.webGLVersion === 2,
       managerGenders: estateManagerGenders(world),
+      onOpenProduction: (kind, index) => openProductionLineCard({ dialog: setDialog }, { kind, index }),
+      onOpenHouse: openHouseCard,
+      onOpenGhost: openGhostCard,
+      onPlacementStart: () => redraw(),
+      isBlocked: () => Boolean(waiting || modal || pendingModal || navigationMenu || openingScreen?.blocking ||
+        onboardingShown()),
+      markGesture(active) {
+        treeGesture = active;
+        if (active) coast = null;
+        else if (needsRender) requestRender();
+      },
       dayTimeOffset: estateDayTimeOffset,
       retainedAtmosphere: parkedEstateAtmosphere,
       retainedWeather: parkedEstateWeather,
@@ -4792,9 +4896,177 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     parkedEstateAtmosphere = undefined;
     parkedEstateWeather = undefined;
     parkedEstateLiveScenes = undefined;
-    const map = estateMap;
-    setupScrollTarget(parent, body, locals[homePage], 0, width, 0, height, map.height, undefined,
-      [(scroll) => map.setViewport(scroll, height)]);
+  }
+
+  function estateSide() {
+    return world?.estate?.side ?? 16;
+  }
+
+  // The cell under the screen center (the camera holds isometric map-layer coordinates).
+  function estateCenterCell() {
+    const camera = locals[homePage].camera;
+    const side = estateSide();
+    if (camera?.x === undefined) return { x: Math.floor(side / 2), y: Math.floor(side / 2) };
+    const cell = estateMapToCell(camera.x, camera.y);
+    return { x: Math.floor(cell.x), y: Math.floor(cell.y) };
+  }
+
+  function openBuildMenu() {
+    const local = locals[homePage];
+    setDialog('建造', (ui) => drawBuildMenu(ui, {
+      tab: local.buildTab,
+      setTab(tab) {
+        local.buildTab = tab;
+        redraw();
+      },
+      start(type) {
+        local.placement = newPlacement(type, estateCenterCell(), estateSide());
+        closeDialog();
+      },
+      async expand() {
+        if (!await action('expandEstate')) return;
+        // Expansion shifts every element two cells; the view follows it.
+        if (local.camera?.x !== undefined) {
+          const shift = estateCellToMap(2, 2);
+          local.camera.x += shift.x;
+          local.camera.y += shift.y;
+          redraw();
+        }
+      },
+      rebuildAll: (type) => action('rebuildGhosts', type),
+      cancelAll: (type) => action('cancelGhosts', type),
+    }));
+  }
+
+  function openHouseCard(index) {
+    setDialog('住房', (ui) => drawHouseCard(ui, index, { upgrade: (house) => action('upgradeHouse', house) }));
+  }
+
+  function openGhostCard(index) {
+    setDialog('虚影', (ui) => drawGhostCard(ui, index, {
+      async rebuild(ghost) { if (await action('rebuildGhost', ghost)) closeDialog(); },
+      async cancel(ghost) { if (await action('cancelGhost', ghost)) closeDialog(); },
+    }));
+  }
+
+  function cancelEstatePlacement() {
+    delete locals[homePage].placement;
+    redraw();
+  }
+
+  async function stowEstateDecor() {
+    const local = locals[homePage];
+    const placement = local.placement;
+    if (placement?.ref?.group !== 'decor') return;
+    if (await action('stowDecor', placement.ref.index) && local.placement === placement) {
+      delete local.placement;
+      redraw();
+    }
+  }
+
+  // 「转向」: a clockwise quarter turn about the footprint center; roads do not turn. Every preview is
+  // computed from the base (the position and facing when picked up or last dropped by a drag), never
+  // from the previous turn, so repeated turns cannot drift.
+  function turnEstatePlacement() {
+    const placement = locals[homePage].placement;
+    if (!placement || placement.type === 'road' || waiting) return;
+    const to = ((placement.dir ?? 0) + 1) % 4;
+    if (!placement.cells) {
+      const base = placement.base ?? (placement.base = { x: placement.x, y: placement.y, dir: placement.dir ?? 0 });
+      const turned = turnedPlacement(placement.type, base.x, base.y, base.dir, to);
+      if (!turned) return;
+      [placement.x, placement.y] = turned;
+    }
+    placement.dir = to;
+    estateMap?.refreshPlacement();
+  }
+
+  async function confirmEstatePlacement() {
+    const local = locals[homePage];
+    const placement = local.placement;
+    if (!placement || waiting) return;
+    const cells = placement.cells ?? [[placement.x, placement.y]];
+    const seen = new Set(cells.map(([x, y]) => `${x},${y}`));
+    const dir = placement.dir ?? 0;
+    const fits = cells.length > 0 && seen.size === cells.length &&
+      cells.every(([x, y]) => canPlace(world, placement.type, x, y, placement.ref ?? null, dir));
+    if (!fits) {
+      float('放不下', { tone: 'danger' });
+      return;
+    }
+    const { offer } = placementSummary(world, placement);
+    if (offer && offer.populationOk === false) {
+      float('人口不足', { tone: 'danger' });
+      return;
+    }
+    let done;
+    if (placement.mode === 'move') done = await action('moveElement', placement.ref, placement.x, placement.y, dir);
+    else if (placement.cells) done = await action('placeDecor', placement.type, placement.cells.map((cell) => [...cell]), dir);
+    else if (placement.type === 'house') done = await action('buildHouse', placement.x, placement.y, dir);
+    else done = await action('buildProduction', placement.type, placement.x, placement.y, dir);
+    if (done && local.placement === placement) {
+      delete local.placement;
+      redraw();
+    }
+  }
+
+  // Map HUD below the balances: population, then the build button or the placement bar.
+  function estateHud(parent, content, { left, top, right, bottom }) {
+    const population = populationStatus(content);
+    const pillTop = top + 54;
+    const pillHeight = 28;
+    const icon = estateGridIcon(population.free < 1 ? 'grid-population-short' : 'grid-population');
+    const caption = icon ? `${population.used}/${population.capacity}` : `人口 ${population.used}/${population.capacity}`;
+    const pillWidth = 112;
+    const pill = panel(parent, left + 8, pillTop, pillWidth, pillHeight, palette.pale, palette.line, 14);
+    pill.label = 'estate-population';
+    if (icon) drawImage(parent, icon, left + 14, pillTop + 3, 22, 22);
+    const text = textNode(parent, caption, left + (icon ? 40 : 16), pillTop, pillWidth - (icon ? 36 : 16),
+      { size: 15, weight: '800', wrap: false, color: population.free < 1 ? palette.red : palette.ink });
+    text.y = pillTop + (pillHeight - text.height) / 2;
+
+    const placement = locals[homePage].placement;
+    const barBottom = frame.height - bottom - 8;
+    if (!placement) {
+      const size = 60;
+      buttonAt(parent, frame.width - right - 8 - size, barBottom - 52, size, 52, '建造', openBuildMenu,
+        { tone: 'gold', iconOnly: estateGridIcon('grid-build') });
+      return;
+    }
+    const barHeight = 60;
+    const barTop = barBottom - barHeight;
+    const barLeft = left + 6;
+    const barWidth = frame.width - barLeft - right - 6;
+    panel(parent, barLeft, barTop, barWidth, barHeight, palette.card, palette.border, 12);
+    const summary = placementSummary(content, placement);
+    const buttonSize = 48;
+    const stow = placement.mode === 'move' && placement.ref?.group === 'decor';
+    const turn = placement.type !== 'road';
+    const buttonCount = 2 + (stow ? 1 : 0) + (turn ? 1 : 0);
+    const buttonsLeft = barLeft + barWidth - 6 - buttonCount * (buttonSize + 6) - 12;
+    const infoWidth = Math.max(1, buttonsLeft - barLeft - 12);
+    const title = textNode(parent, summary.title, barLeft + 10, barTop, infoWidth,
+      { size: 16, weight: '800', wrap: false });
+    title.y = barTop + (summary.cost === undefined ? (barHeight - title.height) / 2 : 6);
+    if (summary.cost !== undefined) {
+      drawImage(parent, 'coin', barLeft + 10, barTop + 32, 20, 20);
+      compactLabel(parent, summary.cost, barLeft + 34, barTop + 30, infoWidth - 24, { size: 16, weight: '800' });
+    }
+    let x = buttonsLeft + 6;
+    buttonAt(parent, x, barTop + 6, buttonSize, buttonSize, '取消', cancelEstatePlacement, { iconOnly: 'close' });
+    x += buttonSize + 6;
+    if (turn) {
+      buttonAt(parent, x, barTop + 6, buttonSize, buttonSize, '转向', turnEstatePlacement,
+        { iconOnly: estateGridIcon('grid-rotate') });
+      x += buttonSize + 6;
+    }
+    if (stow) {
+      buttonAt(parent, x, barTop + 6, buttonSize, buttonSize, '收起', stowEstateDecor,
+        { iconOnly: estateGridIcon('grid-stow') });
+      x += buttonSize + 6;
+    }
+    buttonAt(parent, x, barTop + 6, buttonSize + 12, buttonSize, '确定', confirmEstatePlacement,
+      { tone: 'green', iconOnly: estateGridIcon('grid-confirm') });
   }
 
   function changeScroll(value, active = true) {
@@ -5172,6 +5444,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
 
   // Every value the estate map and its HUD read from `world` (build's home branch). Production
   // completions change inventory and statistics but none of these, so they keep the drawn map.
+  // The grid layout covers every placed element, ghost and house level with their facings (dir), and
+  // each production line's cell [x, y, dir] (the line count also sets the population in use).
   function homeViewKey(world) {
     return {
       waiting: Boolean(waiting),
@@ -5183,6 +5457,12 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       guideTaskName: activeGuideTask(world)?.name,
       merchantUnlocked: merchantStatus(world).unlocked,
       managerGenders: estateManagerGenders(world),
+      estate: world.estate,
+      housing: world.housing,
+      facilityTiles: Object.fromEntries(Object.entries(world.facilities ?? {})
+        .map(([kind, slots]) => [kind, slots.map((slot) => slot.tile)])),
+      stationTiles: Object.fromEntries(Object.entries(world.stations ?? {})
+        .map(([kind, slots]) => [kind, slots.map((slot) => slot.tile)])),
     };
   }
 
@@ -5243,6 +5523,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       const hud = new Container();
       menu = homeHud(hud, world, inset);
       estateArea(root, readyTabs.size > 0, hasClaimableReturn);
+      estateHud(hud, world, inset);
       root.addChild(hud);
     } else if (hasWorld) {
       const drawPage = current === '研究' ? (ui) => renderResearch(ui, readyTabs) : pages[current];
@@ -5457,7 +5738,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       return;
     }
     if (modal?.onKeyDown?.(event)) { event.preventDefault(); return; }
-    if (event.key === 'Escape') { event.preventDefault(); back(); return; }
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      // On the map, Escape first drops an unconfirmed placement.
+      if (current === homePage && locals[homePage].placement && !modal && !navigationMenu && !waiting) cancelEstatePlacement();
+      else back();
+      return;
+    }
     if (!controls.length) return;
     const activeFocus = navigationMenu?.focusIndex ?? focusIndex;
     if (event.key === 'Tab') {

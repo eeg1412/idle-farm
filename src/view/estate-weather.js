@@ -71,7 +71,7 @@ function cloudBounds(shape) {
     : estateAnimalCloudVisibleBounds[shape - estateCloudVariantCount];
 }
 
-function sampleShadow(startedAt, viewportWidth, initial, ordinaryReady, animalReady, band) {
+function sampleShadow(startedAt, viewportWidth, initial, ordinaryReady, animalReady, band, speedScale = 1) {
   const ordinaryCount = ordinaryReady ? estateCloudVariantCount : 0;
   const available = ordinaryCount + (animalReady ? estateAnimalCloudVariantCount : 0);
   const pick = Math.floor(Math.random() * available);
@@ -89,7 +89,7 @@ function sampleShadow(startedAt, viewportWidth, initial, ordinaryReady, animalRe
   return {
     shape, width, x, startedAt,
     y: laneTop + Math.random() * (laneBottom - laneTop),
-    speed: 1.9 / shadowRoundMs(),
+    speed: 1.9 / shadowRoundMs() * speedScale,
   };
 }
 
@@ -120,8 +120,8 @@ const followerGap = 0.04;
 // The next silhouette of a band enters at the left edge as soon as the current one starts
 // leaving on the right. Entry waits longer only when a faster follower would otherwise
 // close within `followerGap` before the current one has fully left.
-function sampleFollower(cloud, time, viewportWidth, ordinaryReady, animalReady, band) {
-  const follower = sampleShadow(0, viewportWidth, false, ordinaryReady, animalReady, band);
+function sampleFollower(cloud, time, viewportWidth, ordinaryReady, animalReady, band, speedScale) {
+  const follower = sampleShadow(0, viewportWidth, false, ordinaryReady, animalReady, band, speedScale);
   const exitedAt = exitTime(cloud);
   const leaving = cloud.startedAt + (1 - visibleEdges(cloud, cloud.startedAt).leading) / cloud.speed;
   const travel = 1 - followerGap - 1 / viewportWidth;
@@ -129,7 +129,7 @@ function sampleFollower(cloud, time, viewportWidth, ordinaryReady, animalReady, 
   return follower;
 }
 
-function advanceShadowStream(stream, time, viewportWidth, ordinaryReady, animalReady) {
+function advanceShadowStream(stream, time, viewportWidth, ordinaryReady, animalReady, speedScale = 1) {
   if (!stream || viewportWidth <= 0 || (!ordinaryReady && !animalReady)) return;
   const initial = !stream.initialized;
   if (initial) stream.fadeAt = time;
@@ -138,13 +138,13 @@ function advanceShadowStream(stream, time, viewportWidth, ordinaryReady, animalR
     let cloud = stream.clouds[index];
     let follower = stream.followers[index];
     if (!cloud && wanted) {
-      cloud = sampleShadow(time, viewportWidth, initial, ordinaryReady, animalReady, index);
+      cloud = sampleShadow(time, viewportWidth, initial, ordinaryReady, animalReady, index, speedScale);
       stream.count += 1;
     }
     while (cloud) {
       // A band leaving the count keeps silhouettes already on screen but admits no new one.
       if (!wanted && follower && follower.startedAt > time) follower = undefined;
-      if (wanted && !follower) follower = sampleFollower(cloud, time, viewportWidth, ordinaryReady, animalReady, index);
+      if (wanted && !follower) follower = sampleFollower(cloud, time, viewportWidth, ordinaryReady, animalReady, index, speedScale);
       if (time < exitTime(cloud)) break;
       // Each slot advances at its own exit; other silhouettes continue without a batch barrier.
       cloud = follower;
@@ -223,8 +223,8 @@ export function createEstateWeatherSession() {
     },
     get rain() { return rain; },
     get motionMs() { return motionMs; },
-    advanceShadows(viewportWidth, ordinaryReady, animalReady) {
-      advanceShadowStream(shadowStream, motionMs, viewportWidth, ordinaryReady, animalReady);
+    advanceShadows(viewportWidth, ordinaryReady, animalReady, speedScale) {
+      advanceShadowStream(shadowStream, motionMs, viewportWidth, ordinaryReady, animalReady, speedScale);
     },
     get shadowBatch() { return shadowStream; },
   };
@@ -233,9 +233,16 @@ export function createEstateWeatherSession() {
 // Twenty pooled cloud silhouettes (two per band) on the ground and 72 shared white-texture rain
 // streaks. Only their transforms/alpha change; these holders survive equal-size
 // rebuilds and their source textures remain owned by the pinned Assets cache.
+// On the grid map the cloud shadows live in the map layer: width × height is the map's box, clouds are
+// shadowSize map pixels wide at scale 1 and drift at the same map-pixel speed on any map size, and only
+// silhouettes meeting the visible map rectangle (setShadowView) are drawn. Rain stays a screen effect
+// sized rainWidth × rainHeight.
 export function mountEstateWeather(groundParent, foregroundParent, {
   width, height, session, getCloudTexture, loadAnimalImage, markDirty,
+  rainWidth = width, rainHeight, shadowSize = width,
 }) {
+  const speedScale = shadowSize / width;
+  let shadowView;
   const ground = new Container({ label: 'estate-cloud-shadows' });
   const front = new Container({ label: 'estate-rain' });
   front.visible = false;
@@ -256,8 +263,8 @@ export function mountEstateWeather(groundParent, foregroundParent, {
   });
   const shade = front.addChild(new Sprite({ texture: Texture.WHITE, label: 'estate-rain-shade' }));
   shade.tint = 0x172b43;
-  shade.width = width;
-  shade.height = height;
+  shade.width = rainWidth;
+  shade.height = rainHeight ?? height;
   shade.alpha = 0;
   shade.eventMode = 'none';
   const streaks = front.addChild(new Container({ label: 'estate-rain-streaks' }));
@@ -268,8 +275,8 @@ export function mountEstateWeather(groundParent, foregroundParent, {
     sprite.anchor.set(0.5);
     sprite.tint = 0xddebf2;
     sprite.rotation = 0.32;
-    sprite.width = Math.max(0.7, width / 450);
-    sprite.height = (8 + index % 4 * 3) * width / 390;
+    sprite.width = Math.max(0.7, rainWidth / 450);
+    sprite.height = (8 + index % 4 * 3) * rainWidth / 390;
     sprite.eventMode = 'none';
     return sprite;
   });
@@ -304,6 +311,11 @@ export function mountEstateWeather(groundParent, foregroundParent, {
       release();
     },
     pause() { lastPaint = -Infinity; },
+    // The visible map rectangle in this layer's coordinates; silhouettes outside it are not drawn.
+    setShadowView(rect) {
+      shadowView = rect;
+      lastPaint = -Infinity;
+    },
     setViewport(scroll, visibleHeight) {
       const top = Math.max(0, Math.min(height, scroll));
       const visible = Math.max(0, Math.min(visibleHeight, height - top));
@@ -329,7 +341,7 @@ export function mountEstateWeather(groundParent, foregroundParent, {
       cloudFrames ??= estateCloudFrames(getCloudTexture());
       ground.alpha = (1 - amount) * 0.13 * (day ? Math.min(1, day.strength * 1.8) : 1);
       ground.visible = ground.alpha > 0;
-      if (ground.visible) session.advanceShadows(width, Boolean(cloudFrames), Boolean(animalFrames));
+      if (ground.visible) session.advanceShadows(width, Boolean(cloudFrames), Boolean(animalFrames), speedScale);
       const stream = session.shadowBatch;
       const initialFade = stream ? Math.min(1, Math.max(0, (time - stream.fadeAt) / 2000)) : 0;
       for (let index = 0; index < shadows.length; index += 1) {
@@ -341,11 +353,20 @@ export function mountEstateWeather(groundParent, foregroundParent, {
         const x = cloud ? cloud.x + Math.max(0, time - cloud.startedAt) * cloud.speed : 0;
         sprite.visible = Boolean(frames && ground.visible && cloud && time >= cloud.startedAt);
         if (!sprite.visible) continue;
+        const spriteWidth = shadowSize * cloud.width;
+        const spriteHeight = spriteWidth * 0.24;
+        const centerX = x * width;
+        const centerY = height * cloud.y;
+        if (shadowView && (centerX + spriteWidth / 2 < shadowView.left || centerX - spriteWidth / 2 > shadowView.right ||
+          centerY + spriteHeight / 2 < shadowView.top || centerY - spriteHeight / 2 > shadowView.bottom)) {
+          sprite.visible = false;
+          continue;
+        }
         sprite.texture = frames[variant];
         sprite.alpha = initialFade;
-        sprite.width = width * cloud.width;
-        sprite.height = sprite.width * 0.24;
-        sprite.position.set(x * width, height * cloud.y);
+        sprite.width = spriteWidth;
+        sprite.height = spriteHeight;
+        sprite.position.set(centerX, centerY);
       }
       shade.alpha = amount * (0.3 - 0.12 * (day?.night ?? 0));
       front.visible = amount > 0;
@@ -353,8 +374,8 @@ export function mountEstateWeather(groundParent, foregroundParent, {
         for (let index = 0; index < rain.length; index += 1) {
           const sprite = rain[index];
           const fall = time * (0.00064 + index % 5 * 0.000035);
-          sprite.position.set((fraction(index * 0.61803398875 - fall * 0.24) * 1.16 - 0.08) * width,
-            -24 + fraction(index * 0.41421356237 + fall) * (viewportHeight + 48));
+          sprite.position.set((fraction(index * 0.61803398875 - fall * 0.24) * 1.16 - 0.08) * rainWidth,
+            -24 + fraction(index * 0.41421356237 + fall) * ((rainHeight ?? viewportHeight) + 48));
           sprite.alpha = amount * (0.22 + index % 4 * 0.055) * (1 - 0.55 * (day?.night ?? 0));
         }
       }

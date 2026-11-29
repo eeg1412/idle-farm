@@ -10,8 +10,6 @@ const artWidth = 536;
 const artHeight = 320;
 const worldUnitToMapWidth = 0.04;
 export const estateLiveViewportPadding = 128;
-const viewWidth = artWidth + 2 * estateLiveViewportPadding;
-const viewHeight = artHeight + 2 * estateLiveViewportPadding;
 const daylightColors = new WeakMap();
 const axes = {
   x: { x: 1, y: 0, z: 0 },
@@ -43,9 +41,16 @@ function artPixelsPerUnit({ dist, fov }) {
   return artHeight / (2 * dist * Math.tan(fov / 2));
 }
 
-export function estateLiveArtUnit(id, mapWidth) {
-  return mapWidth * worldUnitToMapWidth / artPixelsPerUnit(buildings[id].camera);
+export function estateLiveArtUnit(id, mapWidth, registration = buildings[id]) {
+  return mapWidth * worldUnitToMapWidth / artPixelsPerUnit(registration.camera);
 }
+
+// A figure-only view for a building drawn as a placeholder: the grid camera and shared scale with no
+// building model, doors, night fixtures or ground lights; managers walk in it.
+export const estateFigureRegistration = Object.freeze({
+  camera: Object.freeze({ target: [0, 0.9, 0], yaw: Math.PI / 4, pitch: Math.PI / 6, dist: 9, fov: 0.7610127542247298 }),
+  offsetY: 0,
+});
 
 export function estateLiveArtBounds(id) {
   return buildings[id].artBounds;
@@ -82,19 +87,37 @@ function bindDoors(model, doors, id) {
   });
 }
 
+// The registered camera fixes the pitch, target and art pixels per unit. On the estate grid the map
+// passes `yaw` (the element's facing; the registered yaw stays for authored art coordinates such as
+// door passages) and `frameUnits` ([half width, half height] of the view in world units), so every
+// model shares one scale and the view covers its footprint in every facing plus the manager's walk.
 export function mountEstateLiveScene(art, options) {
   const { id } = options;
-  const registration = buildings[id];
+  const registration = options.registration ?? buildings[id];
   if (!registration) throw new Error(`Missing estate building registration: ${id}`);
   const { file, camera, offsetY = 0, doors = [], passage, defaultOpen = false } = registration;
-  const { yaw, pitch, dist, fov } = camera;
+  const figuresOnly = !file;
+  const { dist, fov } = camera;
+  // The grid passes its shared camera pitch; authored art points keep the registered pitch.
+  const registeredPitch = camera.pitch;
+  const pitch = options.pitch ?? registeredPitch;
+  const sinRegisteredPitch = Math.sin(registeredPitch);
+  const cosRegisteredPitch = Math.cos(registeredPitch);
+  const registeredYaw = camera.yaw;
+  const sinRegisteredYaw = Math.sin(registeredYaw);
+  const cosRegisteredYaw = Math.cos(registeredYaw);
+  let yaw = options.yaw ?? registeredYaw;
+  let sinYaw = Math.sin(yaw);
+  let cosYaw = Math.cos(yaw);
   const [targetX, targetY, targetZ] = Array.isArray(camera.target)
     ? camera.target : [camera.target.x, camera.target.y, camera.target.z];
-  const sinYaw = Math.sin(yaw);
-  const cosYaw = Math.cos(yaw);
   const sinPitch = Math.sin(pitch);
   const cosPitch = Math.cos(pitch);
   const pixelsPerUnit = artPixelsPerUnit(camera);
+  const frameUnits = options.frameUnits;
+  const viewWidth = frameUnits ? Math.ceil(2 * frameUnits[0] * pixelsPerUnit) : artWidth + 2 * estateLiveViewportPadding;
+  const viewHeight = frameUnits ? Math.ceil(2 * frameUnits[1] * pixelsPerUnit) : artHeight + 2 * estateLiveViewportPadding;
+  let modelBounds;
   const layer = new Container({ label: `estate-live-${id}`, eventMode: 'none' });
   const swing = new Quaternion();
   let hooks;
@@ -143,15 +166,21 @@ export function mountEstateLiveScene(art, options) {
     fixtures.setLevel(estateBuildingNightLevel(daylight, id));
   }
 
+  function aim(target) {
+    const horizontal = dist * cosPitch;
+    target.camera.position.set(targetX + horizontal * sinYaw, targetY + dist * sinPitch, targetZ + horizontal * cosYaw);
+    target.camera.lookAt({ x: targetX, y: targetY, z: targetZ });
+  }
+
   function install(source) {
     if (layer.destroyed) return;
-    const model = newModel(source, file);
+    const model = figuresOnly ? undefined : newModel(source, file);
     let nextView;
     let nextFixtures;
     try {
-      const modelDoors = bindDoors(model, doors, id);
+      const modelDoors = model ? bindDoors(model, doors, id) : [];
       let wheelState;
-      if (id === 'processing') {
+      if (model && id === 'processing') {
         if (!model.player?.getAnimation('Water wheel')) throw new Error('The live mill GLB is missing its wheel clip');
         wheelState = model.player.getState('Water wheel');
         wheelState.gotoAndStop(phase * wheelState.animation.duration);
@@ -167,15 +196,17 @@ export function mountEstateLiveScene(art, options) {
       // Extend depth for the paths outside the drawing while preserving the registered projection.
       const depthSpan = viewHeight / (pixelsPerUnit * sinPitch);
       nextView.camera.useOrthographic(viewWidth / (2 * pixelsPerUnit), Math.min(0.1, dist - depthSpan), dist + depthSpan);
-      const horizontal = dist * cosPitch;
-      nextView.camera.position.set(targetX + horizontal * sinYaw, targetY + dist * sinPitch, targetZ + horizontal * cosYaw);
-      nextView.camera.lookAt({ x: targetX, y: targetY, z: targetZ });
+      aim(nextView);
+      const box = model?.getLocalBounds();
+      const nextBounds = box && { min: { x: box.min.x, y: box.min.y, z: box.min.z }, max: { x: box.max.x, y: box.max.y, z: box.max.z } };
       const nextSun = new DirectionalLight();
-      nextView.root.addChild(nextSun, model);
-      nextFixtures = mountEstateNightFixtures(nextView.root, id);
+      nextView.root.addChild(nextSun);
+      if (model) nextView.root.addChild(model);
+      nextFixtures = figuresOnly ? { setLevel() {}, destroy() {} } : mountEstateNightFixtures(nextView.root, id);
       applyDaylight(nextSun, nextFixtures);
 
       view = layer.addChild(nextView);
+      modelBounds = nextBounds;
       sun = nextSun;
       nightFixtures = nextFixtures;
       doorParts = modelDoors;
@@ -183,7 +214,7 @@ export function mountEstateLiveScene(art, options) {
     } catch (failure) {
       nextView?.destroy({ children: true });
       nextFixtures?.destroy();
-      model.destroy({ children: true });
+      model?.destroy({ children: true });
       throw failure;
     }
   }
@@ -214,6 +245,10 @@ export function mountEstateLiveScene(art, options) {
   function load() {
     if (requested || !hooks || layer.destroyed) return;
     requested = true;
+    if (figuresOnly) {
+      finishLoading(null);
+      return;
+    }
     let url;
     try {
       url = resolveAssetUrl(file);
@@ -225,6 +260,17 @@ export function mountEstateLiveScene(art, options) {
     else void loadSource(url).then(finishLoading, fail);
   }
 
+  function worldFrom(x, y, elevationPixels, sin, cos, pitchSin, pitchCos, out) {
+    const right = (x - artWidth / 2) / pixelsPerUnit;
+    const down = (y - artHeight / 2 - offsetY) / pixelsPerUnit;
+    const worldY = elevationPixels / pixelsPerUnit;
+    const back = (down + (worldY - targetY) * pitchCos) / pitchSin;
+    out.x = targetX + right * cos + back * sin;
+    out.y = worldY;
+    out.z = targetZ - right * sin + back * cos;
+    return out;
+  }
+
   const controller = {
     id,
     offsetY,
@@ -233,7 +279,14 @@ export function mountEstateLiveScene(art, options) {
     passage,
     defaultOpen,
     shadow: registration.shadow,
-    nightGroundLights: estateNightGroundLights(id),
+    registeredYaw,
+    registeredPitch,
+    targetY,
+    frameUnits,
+    get yaw() { return yaw; },
+    // Model-local bounds after loading: { min: {x,y,z}, max: {x,y,z} }.
+    get modelBounds() { return modelBounds; },
+    nightGroundLights: figuresOnly ? [] : estateNightGroundLights(id),
     get ready() { return Boolean(view && !view.destroyed); },
     get failed() { return Boolean(error); },
     get root() { return controller.ready ? view.root : undefined; },
@@ -243,16 +296,26 @@ export function mountEstateLiveScene(art, options) {
       const source = Assets.cache.has(url) ? Assets.get(url) : await loadSource(url);
       return newModel(source, path, scene);
     },
-    // Native 536×320 art coordinates, including the registered y shift. Elevation is world y × PPU.
+    // Authored 536×320 art coordinates under the registered camera (door passages, art masks),
+    // including the registered y shift. Elevation is world y × PPU.
     worldFromArt(x, y, elevationPixels = 0, out = {}) {
-      const right = (x - artWidth / 2) / pixelsPerUnit;
-      const down = (y - artHeight / 2 - offsetY) / pixelsPerUnit;
-      const worldY = elevationPixels / pixelsPerUnit;
-      const back = (down + (worldY - targetY) * cosPitch) / sinPitch;
-      out.x = targetX + right * cosYaw + back * sinYaw;
-      out.y = worldY;
-      out.z = targetZ - right * sinYaw + back * cosYaw;
-      return out;
+      return worldFrom(x, y, elevationPixels, sinRegisteredYaw, cosRegisteredYaw, sinRegisteredPitch, cosRegisteredPitch, out);
+    },
+    // The same conversion under the current facing (points measured on the map).
+    worldFromView(x, y, elevationPixels = 0, out = {}) {
+      return worldFrom(x, y, elevationPixels, sinYaw, cosYaw, sinPitch, cosPitch, out);
+    },
+    // Turns the view to a new facing; lighting follows in the building's local axes.
+    setYaw(nextYaw) {
+      if (yaw === nextYaw) return false;
+      yaw = nextYaw;
+      sinYaw = Math.sin(yaw);
+      cosYaw = Math.cos(yaw);
+      if (!controller.ready) return false;
+      aim(view);
+      applyDaylight(sun, nightFixtures);
+      hooks?.markDirty?.();
+      return true;
     },
     artFromWorld(x, y, z, out = {}) {
       const deltaX = x - targetX;
@@ -298,8 +361,13 @@ export function mountEstateLiveScene(art, options) {
       layer.removeFromParent();
       return controller;
     },
+    // A parked scene is reused only with the same view size; the facing can change in place.
+    matches(nextFrame) {
+      return (nextFrame?.[0] ?? null) === (frameUnits?.[0] ?? null) && (nextFrame?.[1] ?? null) === (frameUnits?.[1] ?? null);
+    },
     attach(parent, nextOptions) {
       hooks = nextOptions;
+      if (nextOptions.yaw !== undefined) controller.setYaw(nextOptions.yaw);
       resolveAssetUrl = nextOptions.assetUrl;
       parent.addChild(layer);
       if (controller.ready) {

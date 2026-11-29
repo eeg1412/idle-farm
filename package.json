@@ -31,6 +31,7 @@
     "pixi.js": "8.23.0"
   },
   "devDependencies": {
+    "@shapeshift-labs/ink-studio": "github:siliconjungle/shapeshift-labs-ink-studio#8e4b878322fce7d377a208d7ca31574eac72cea9",
     "fake-indexeddb": "6.2.8",
     "sharp": "0.34.5",
     "vite": "7.3.1"

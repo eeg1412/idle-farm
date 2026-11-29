@@ -1,10 +1,14 @@
 import { AccessibilitySystem, Application, extensions, UPDATE_PRIORITY } from 'pixi.js';
 import {
   advanceWorld, newWorld, settleProduction, catalog,
-  buyFacility, upgradeFacility, assignFacility, clearFacility, buyStation, upgradeStation, arrangeStation, clearStation,
+  upgradeFacility, assignFacility, clearFacility, upgradeStation, arrangeStation, clearStation,
   assignProductionBatch, clearProductionBatch, upgradeProductionBatch,
   setStationPriority, reserve, sell, sellBatch, sellFarm, synchronizeWorldCalendar, recordOrderCapacity, completeIntro,
 } from './game/world.js';
+import {
+  buildHouse, buildProduction, cancelGhost, cancelGhosts, expandEstate, moveElement, placeDecor, productionLabels,
+  rebuildGhost, rebuildGhosts, stowDecor, upgradeHouse,
+} from './game/estate-grid.js';
 import { research, upgradeTech } from './game/advancement.js';
 import { localCalendarDay, resetMarket } from './game/market.js';
 import { buyMerchant, reserveMerchantSale, restockMerchant, sellMerchant, visitMerchant } from './game/merchant.js';
@@ -84,8 +88,16 @@ function updateSettings(draft, partial) {
 
 const productionBatchActions = { assignProductionBatch, clearProductionBatch, upgradeProductionBatch };
 const orderActions = { acceptOrder, deliverOrder, deliverOfferedOrder, abandonOrder, replaceOrder };
+// Production lines are only added through the estate map (buildProduction / rebuildGhost / rebuildGhosts).
+const estateActions = {
+  buildProduction, buildHouse, upgradeHouse, moveElement, placeDecor, stowDecor, expandEstate,
+  rebuildGhost, cancelGhost, cancelGhosts,
+  // Returns the rebuilt count; zero is a failed action.
+  rebuildGhosts: (draft, type) => rebuildGhosts(draft, type) || false,
+};
 const actions = {
-  buyFacility, upgradeFacility, assignFacility, clearFacility, buyStation, upgradeStation, arrangeStation, clearStation,
+  upgradeFacility, assignFacility, clearFacility, upgradeStation, arrangeStation, clearStation,
+  ...estateActions,
   ...productionBatchActions,
   setStationPriority, reserve, sell, sellBatch, sellFarm, research, drawQuality, upgradeTech, resetMarket, updateSettings,
   buyMerchant, sellMerchant, restockMerchant, visitMerchant,
@@ -493,8 +505,18 @@ function feedback(name, args, revenueBefore, after, actionResult, researchBefore
     return { toast: items.length ? { text: '已交付', rewards: [{ label: '订单奖励', items }] } : '已交付',
       sound: 'sell' };
   }
-  if (name === 'buyFacility') return { toast: '已' + ({ C: '购地', L: '购买养殖场', F: '购买鱼塘', M: '购买矿洞' })[args[0]], sound: 'success' };
-  if (name === 'buyStation') return { toast: '已增设' + (args[0] === 'I' ? '料坊位' : '工房位'), sound: 'success' };
+  if (name === 'buildProduction') return { toast: '已建造' + productionLabels[args[0]], sound: 'success' };
+  if (name === 'buildHouse') return { toast: '已建造住房', sound: 'success' };
+  if (name === 'upgradeHouse') return { float: '已升级', sound: 'success' };
+  if (name === 'expandEstate') return { toast: '地图已扩张', sound: 'success' };
+  if (name === 'rebuildGhost') return { toast: '已重建', sound: 'success' };
+  if (name === 'rebuildGhosts') {
+    const left = after.estate.ghosts.filter((ghost) => ghost.type === args[0]).length;
+    return { toast: '已重建 ' + actionResult + ' 座' + (left ? '，剩余 ' + left + ' 座' : ''), sound: 'success' };
+  }
+  if (name === 'cancelGhost' || name === 'cancelGhosts') return { float: '已取消虚影' };
+  if (name === 'placeDecor') return { float: '已放置' };
+  if (name === 'stowDecor') return { float: '已收起' };
   if (name === 'upgradeFacility' || name === 'upgradeStation' || name === 'upgradeProductionBatch') {
     return { float: '已升级', sound: 'success' };
   }

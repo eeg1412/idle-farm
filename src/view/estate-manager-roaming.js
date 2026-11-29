@@ -27,10 +27,6 @@ const herdEntryClearance = 0.65;
 // At 2.5s the cart is already parked inside the tunnel with no visible mesh.
 const mineHoldSeconds = 2.5;
 const mineHoldPhase = mineHoldSeconds / estateMineCycleSeconds;
-// The camp and walk occupy the grass east of the wagon, clear of its hitch.
-const merchantCampRoute = [[0.624, 0.547], [0.66, 0.568], [0.693, 0.571], [0.699, 0.551], [0.69, 0.526]];
-// Stay beyond the south and east rails as the route curves around the pasture.
-const livestockYardRoute = [[1.20, 3.68], [2.78, 3.49], [4.34, 3.10], [4.94, 1.85], [5.00, 0.80]];
 const roleFor = (id) => id === 'operations' ? 'estate' : id;
 const managerPath = (role, gender) => `art/estate-live-managers/${role}-${gender}.glb`;
 const clamp = (value, minimum, maximum) => Math.max(minimum, Math.min(maximum, value));
@@ -64,27 +60,34 @@ function moveStartInside(points, reachAt) {
   }
 }
 
-function createPath({ id, route, site }, width) {
+// The building-local door passage (registered with the model or in estate-manager-routes.json) is
+// followed by the day's grid walk: free or road cells around the building, given by the map as
+// offsets from the building art origin in map-layer units. The routes file's map-space `walk`
+// belonged to the retired fixed layout and is not read.
+function createPath({ id, route, site }, day) {
   const { liveScene } = site;
   const exact = liveScene.passage;
   const artPoint = ([x, y, elevation = 0]) => liveScene.worldFromArt(x, y, elevation);
-  const mapPoint = ([x, y]) => artPoint([
-    artCenterX + (x * width + (site.mapShiftX ?? 0) - site.x) / site.unit,
-    artCenterY + (y * width - site.y) / site.unit,
-  ]);
-  if (id === 'merchant') return measurePath(merchantCampRoute.map(mapPoint));
+  const walkPoint = ([dx, dy]) => liveScene.worldFromView(artCenterX + dx / site.unit, artCenterY + dy / site.unit);
+  const walkFrom = (point) => {
+    if (!point) return undefined;
+    const art = liveScene.artFromWorld(point.x, 0, point.z);
+    return [(art.x - artCenterX) * site.unit, (art.y - artCenterY) * site.unit];
+  };
+  const walk = (from) => (site.walkPoints?.(day, walkFrom(from)) ?? []).map(walkPoint);
+  if (id === 'merchant') return measurePath(walk());
 
-  const passage = exact ? exact.points.map(([x, y, z]) => ({ x, y, z })) : route.passage.map(artPoint);
+  // A placeholder building has no door: the manager enters and leaves at its front edge midpoint.
+  const passage = site.entryPoints ? site.entryPoints().map(walkPoint)
+    : exact ? exact.points.map(([x, y, z]) => ({ x, y, z })) : route.passage.map(artPoint);
   const apertureEnd = route.kind === 'mine' ? passage.length - 1
     : clamp(exact?.clearAt ?? route.clearAt ?? passage.length - 1, 0, passage.length - 1);
   if (liveScene.hasDoor && !exact) {
     const outerHandle = clamp(route.reachAt ?? apertureEnd, 0, apertureEnd);
     moveStartInside(passage, outerHandle);
   }
-  const yard = id === 'livestock' && exact
-    ? livestockYardRoute.map(([x, z]) => ({ x, y: 0, z }))
-    : route.walk.map(mapPoint);
-  const path = measurePath([...passage, ...yard], apertureEnd);
+  // The walk starts at the free cell nearest the passage's outer end.
+  const path = measurePath([...passage, ...walk(passage.at(-1))], apertureEnd);
   if (liveScene.hasDoor && !exact) {
     // The old screen-authored clearance markers predate physical leaves and wide headwear.
     path.apertureDistance = Math.min(path.total, path.apertureDistance + legacyDoorClearance);
@@ -142,15 +145,27 @@ function buildSchedule({ id, route, path, phase, speed, siteHash }, day) {
     finish: returnAt + duration, wanderStart, wanderDuration, cartStarts, cartParks };
 }
 
-function initializeRig(rig, width) {
-  const { phase } = rig;
-  const path = createPath(rig, width);
-  if (!path.legs.length) throw new Error(`No walkable path for the ${rig.id} manager`);
-  Object.assign(rig, { path, speed: 1.06 + phase * 0.12 });
+function initializeRig(rig, day) {
+  // Walking speed in the building's world units, so the on-screen pace matches across view scales.
+  rig.speed = (1.06 + rig.phase * 0.12) * (rig.site.actorScale ?? 1);
+  pathForDay(rig, day);
+}
+
+// The grid walk changes daily; the path is rebuilt at the day boundary, while every manager is indoors.
+function pathForDay(rig, day) {
+  if (rig.pathDay !== day) {
+    rig.path = createPath(rig, day);
+    rig.pathDay = day;
+    const start = rig.path.legs[0]?.point;
+    if (rig.camp && !rig.camp.destroyed && start) rig.camp.position.set(start.x, start.y, start.z);
+  }
+  return rig.path;
 }
 
 function scheduleForDay(rig, day) {
-  if (!rig?.path) return undefined;
+  if (rig?.speed === undefined) return undefined;
+  // No free cell around the merchant's wagon and no passage: the manager stays out of view today.
+  if (!pathForDay(rig, day).legs.length) return undefined;
   if (rig.scheduleDay !== day) {
     rig.schedule = buildSchedule(rig, day);
     rig.scheduleDay = day;
@@ -213,19 +228,23 @@ async function mountRigArt(rig, markDirty, isDestroyed, getContactShadowArt) {
     const { min, max } = poses[0].getLocalBounds();
     const height = max.y - min.y;
     if (!Number.isFinite(height) || height <= 0) throw new Error(`Invalid manager bounds in ${path}`);
-    actor.scale = managerHeight / height;
+    // A building view drawn below the shared scale (temporary legacy models) scales its manager back up.
+    const actorScale = rig.site.actorScale ?? 1;
+    rig.actorScale = actorScale;
+    actor.scale = managerHeight / height * actorScale;
     actor.visible = false;
     shadow = new Mesh3D({ ...getContactShadowArt(), visible: false, y: contactShadowLift, castShadow: false });
+    shadow.scale.set(actorScale);
     if (id === 'merchant') {
       const packed = actor.getChildByLabel('Camp Packed', true);
       if (!packed) throw new Error(`Missing packed bedroll in ${path}`);
-      const { x, y, z } = rig.path.legs[0].point;
+      const start = rig.path.legs[0]?.point;
       packed.removeFromParent();
       camp = packed;
       camp.label = 'estate-merchant-bedroll';
-      camp.position.set(x, y, z);
+      if (start) camp.position.set(start.x, start.y, start.z);
       camp.rotation.y = scene.yawForScreen(1, 0);
-      camp.scale.set(managerHeight / height);
+      camp.scale.set(managerHeight / height * actorScale);
       camp.visible = false;
       root.addChild(camp);
     }
@@ -289,7 +308,7 @@ function displayActor(rig, distance, travelling, returning, campPose) {
   const z = leg.point.z + leg.dz * progress;
   const yaw = campPose?.yaw ?? (leg.yaw + (returning ? Math.PI : 0));
   const gait = returning ? path.total - distance : distance;
-  const gaitPose = travelling ? 1 + Math.floor(gait / 0.86 * 6) % 6 : 0;
+  const gaitPose = travelling ? 1 + Math.floor(gait / (0.86 * (rig.actorScale ?? 1)) * 6) % 6 : 0;
   const poseIndex = campPose?.index ?? gaitPose;
   const { position, rotation } = actor;
   let changed = setActorVisible(rig, true);
@@ -306,7 +325,8 @@ function displayActor(rig, distance, travelling, returning, campPose) {
   const restAmount = campPose?.restAmount ?? 0;
   if (rig.restAmount !== restAmount) {
     shadow.rotation.y = restAmount > 0 ? yaw : 0;
-    shadow.scale.set(1 + 0.35 * restAmount, 1, 1 + 2.1 * restAmount);
+    const scale = rig.actorScale ?? 1;
+    shadow.scale.set((1 + 0.35 * restAmount) * scale, scale, (1 + 2.1 * restAmount) * scale);
     rig.restAmount = restAmount;
     changed = true;
   }
@@ -404,12 +424,12 @@ function updateDoorAndActor(rig, part) {
   return liveScene.setDoor(openness) || actorChanged;
 }
 
-export function mountEstateManagerRoaming({ genders, width, sites, dayTimeOffset = 0, markDirty }) {
+export function mountEstateManagerRoaming({ genders, sites, dayTimeOffset = 0, markDirty }) {
   const rigs = [];
   const siteEntries = sites instanceof Map ? sites : Object.entries(sites);
   for (const [id, site] of siteEntries) {
     const role = roleFor(id);
-    const route = routes[id] ?? routes[role];
+    const route = site.route ?? routes[id] ?? routes[role];
     const gender = genders?.[role] ?? genders?.[id];
     if (route && gender) {
       const siteHash = hashSite(id);
@@ -467,7 +487,7 @@ export function mountEstateManagerRoaming({ genders, width, sites, dayTimeOffset
         if (!rig.requested) {
           rig.requested = true;
           try {
-            initializeRig(rig, width);
+            initializeRig(rig, day);
             void mountRigArt(rig, markDirty, isDestroyed, getContactShadowArt)
               .catch((error) => reportFailure(rig, error));
           } catch (error) {

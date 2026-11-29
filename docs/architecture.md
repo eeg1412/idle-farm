@@ -33,7 +33,7 @@
 | `scripts/export-crop-animation.py` | 按目录和固定根位生成四期作物图集，保留 C01 小麦整幅前景例外 |
 | `.agents/skills/farm-livestock/`、`.agents/skills/farm-crops/` | 新增和改画时按 ID 交付内容、原画、图标、回退及动画的项目技能 |
 
-v1.14 使用 `schemaVersion=3`、`prestigeLedgerVersion=LT-2026-11-v7`，存档交换使用 `formatVersion=2`。数量和金额在运行时使用 BigInt，写入 IndexedDB 时编码为十进制字符串。模拟与动作使用同一存档提交边界。备份与修订号校验在同一事务中处理。
+v1.14 使用 `schemaVersion=4`（读取 `schemaVersion=3` 记录时迁移大地图格子布局）、`prestigeLedgerVersion=LT-2026-11-v7`，存档交换使用 `formatVersion=2`。数量和金额在运行时使用 BigInt，写入 IndexedDB 时编码为十进制字符串。模拟与动作使用同一存档提交边界。备份与修订号校验在同一事务中处理。
 
 `vite.config.js` 在编译时仅对开发服务器启用 `__DEV_TEST_MODE__`。设置页的 11 次连续点击通过 `src/main.js` 的动作队列在同一存档事务中发放。开发服务器使用 `idle-farm-v7-development` 数据库，正式构建使用 `idle-farm-v7`。构建期拦截器禁止产物包含开发入口、奖励模块或开发存档标识。
 
