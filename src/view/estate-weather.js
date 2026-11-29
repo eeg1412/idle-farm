@@ -319,7 +319,7 @@ export function mountEstateWeather(groundParent, foregroundParent, {
         lastPaint = -Infinity;
       }
     },
-    update(now, active) {
+    update(now, active, day) {
       if (disposed) return false;
       if (!active || viewportHeight <= 0) return false;
       if (now - lastPaint < paintEveryMs) return false;
@@ -327,7 +327,7 @@ export function mountEstateWeather(groundParent, foregroundParent, {
       const amount = session.rain;
       const time = session.motionMs;
       cloudFrames ??= estateCloudFrames(getCloudTexture());
-      ground.alpha = (1 - amount) * 0.13;
+      ground.alpha = (1 - amount) * 0.13 * (day ? Math.min(1, day.strength * 1.8) : 1);
       ground.visible = ground.alpha > 0;
       if (ground.visible) session.advanceShadows(width, Boolean(cloudFrames), Boolean(animalFrames));
       const stream = session.shadowBatch;
@@ -347,7 +347,7 @@ export function mountEstateWeather(groundParent, foregroundParent, {
         sprite.height = sprite.width * 0.24;
         sprite.position.set(x * width, height * cloud.y);
       }
-      shade.alpha = amount * 0.3;
+      shade.alpha = amount * (0.3 - 0.12 * (day?.night ?? 0));
       front.visible = amount > 0;
       if (front.visible) {
         for (let index = 0; index < rain.length; index += 1) {
@@ -355,7 +355,7 @@ export function mountEstateWeather(groundParent, foregroundParent, {
           const fall = time * (0.00064 + index % 5 * 0.000035);
           sprite.position.set((fraction(index * 0.61803398875 - fall * 0.24) * 1.16 - 0.08) * width,
             -24 + fraction(index * 0.41421356237 + fall) * (viewportHeight + 48));
-          sprite.alpha = amount * (0.22 + index % 4 * 0.055);
+          sprite.alpha = amount * (0.22 + index % 4 * 0.055) * (1 - 0.55 * (day?.night ?? 0));
         }
       }
       markDirty();

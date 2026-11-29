@@ -1,0 +1,244 @@
+{
+  "assets": {
+    "operations": {
+      "path": "art/estate-live/motion/operations.glb",
+      "frames": 16
+    },
+    "tasks": {
+      "path": "art/estate-live/motion/tasks.glb",
+      "frames": 16
+    },
+    "livestock": {
+      "path": "art/estate-live/motion/livestock.glb",
+      "frames": 12,
+      "walkFrames": 8
+    },
+    "field": {
+      "path": "art/estate-live/motion/field.glb",
+      "frames": 20
+    },
+    "fish": {
+      "path": "art/estate-live/motion/fish.glb",
+      "frames": 12
+    },
+    "warehouse": {
+      "path": "art/estate-live/motion/warehouse.glb",
+      "frames": 24
+    },
+    "orders": {
+      "path": "art/estate-live/motion/orders.glb",
+      "frames": 20
+    },
+    "merchant-flag": {
+      "path": "art/estate-live/motion/merchant-flag.glb",
+      "frames": 12
+    },
+    "merchant-lamp": {
+      "path": "art/estate-live/motion/merchant-lamp.glb",
+      "frames": 16
+    },
+    "research-bubbles": {
+      "path": "art/estate-live/motion/research-bubbles.glb",
+      "frames": 12
+    },
+    "smoke": {
+      "path": "art/estate-live/motion/smoke.glb",
+      "frames": 12
+    },
+    "mine": {
+      "path": "art/estate-live/motion/mine.glb"
+    }
+  },
+  "placements": {
+    "operations": [
+      {
+        "id": "operations",
+        "position": [
+          1.65,
+          1.9,
+          2.32
+        ],
+        "yaw": 0,
+        "scale": 0.4413702535456612
+      }
+    ],
+    "tasks": [
+      {
+        "id": "tasks",
+        "position": [
+          1.96,
+          2.44,
+          1.01
+        ],
+        "yaw": 0,
+        "scale": 0.5856344954434843
+      }
+    ],
+    "livestock": [
+      {
+        "id": "livestock",
+        "position": [
+          -1.52,
+          0.05,
+          1.81
+        ],
+        "yaw": 0.67,
+        "scale": 0.6677930193130054
+      }
+    ],
+    "field": [
+      {
+        "id": "field",
+        "position": [
+          3.47,
+          0.1,
+          1.18
+        ],
+        "yaw": 0,
+        "scale": 0.5967536011209061
+      }
+    ],
+    "fish": [
+      {
+        "id": "fish",
+        "position": [
+          -2.95,
+          0.17457000956576485,
+          0.07
+        ],
+        "yaw": 0,
+        "scale": 0.4047500797147072,
+        "orbit": {
+          "right": [
+            0.8775825618903728,
+            0,
+            -0.479425538604203
+          ],
+          "forward": [
+            0.479425538604203,
+            0,
+            0.8775825618903728
+          ],
+          "lateralRadius": 0.6663682407025946,
+          "depthRadius": 0.6432877725835674
+        }
+      }
+    ],
+    "warehouse": [
+      {
+        "id": "warehouse",
+        "position": [
+          3.49,
+          2.39,
+          2.94
+        ],
+        "yaw": 0,
+        "scale": 0.8493621667558042
+      }
+    ],
+    "orders": [
+      {
+        "id": "orders",
+        "position": [
+          -0.71,
+          2.98,
+          2.45
+        ],
+        "yaw": 0,
+        "scale": 0.6217985298814411
+      }
+    ],
+    "merchant": [
+      {
+        "id": "merchant-flag",
+        "position": [
+          2.05,
+          3.18,
+          -0.43
+        ],
+        "yaw": 0,
+        "scale": 0.45527623380466326,
+        "period": 0.72
+      },
+      {
+        "id": "merchant-lamp",
+        "position": [
+          1.32,
+          2.49,
+          1.32
+        ],
+        "yaw": 0,
+        "scale": 0.36940332499422934,
+        "period": 3.2
+      }
+    ],
+    "research": [
+      {
+        "id": "research-bubbles",
+        "position": [
+          1.52,
+          1.36,
+          2.28
+        ],
+        "yaw": 0,
+        "scale": 0.47004499066971756,
+        "period": 0.64
+      }
+    ],
+    "processing": [
+      {
+        "id": "smoke",
+        "position": [
+          0.62,
+          3.87,
+          -0.83
+        ],
+        "yaw": 0.5,
+        "scale": 0.5494630317550943,
+        "period": 4.4,
+        "repeats": 3,
+        "drift": [
+          0.1557581453654444,
+          0.33012474392848906,
+          -0.08509106262659333
+        ]
+      }
+    ],
+    "refining": [
+      {
+        "id": "smoke",
+        "position": [
+          2.02,
+          3.9,
+          0.7
+        ],
+        "yaw": 0.5,
+        "scale": 0.5987594953454979,
+        "period": 4.4,
+        "repeats": 3,
+        "drift": [
+          0.16973238075192768,
+          0.35974271907666194,
+          -0.09272522221189236
+        ]
+      }
+    ],
+    "mine": [
+      {
+        "id": "mine",
+        "trackStart": [
+          -2.373120158579534,
+          0.181,
+          -3.6015863666643564
+        ],
+        "trackEnd": [
+          -0.2841343640513927,
+          0.181,
+          2.2889686454087528
+        ],
+        "yaw": -1.23,
+        "wheelRoll": -21.92982456140351
+      }
+    ]
+  }
+}

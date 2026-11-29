@@ -1,0 +1,1711 @@
+{
+  "artifactScope": "native static candidates and 390px map compositions",
+  "mapWidth": 390,
+  "evidenceIsLocalOnly": true,
+  "runtimeVerified": false,
+  "baselineRevision": "77d3b963",
+  "generationScript": "estate-architecture-evidence/compose-review.py",
+  "items": [
+    {
+      "id": "fish",
+      "selected": "right",
+      "offsetY": -10,
+      "releaseFootprint": [
+        38,
+        34,
+        522,
+        299
+      ],
+      "visibleFootprint": [
+        69,
+        25,
+        522,
+        299
+      ],
+      "files": [
+        {
+          "path": "public/art/estate/fish.webp",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            69,
+            25,
+            522,
+            299
+          ],
+          "sha256": "c89cc684271b9ccbeb9bffaf5fb4357f27fa8842f07a0615672cc2130cc5dfd5"
+        },
+        {
+          "path": "assets/source/art/estate-ink/candidates/fish-left.png",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            50,
+            86,
+            522,
+            281
+          ],
+          "sha256": "41fa256c3336eadb15b1cbb8e9bfb9d36914d1544c99cc19f3488b7e5cd405de"
+        },
+        {
+          "path": "public/art/estate-light/fish-left-albedo.webp",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            50,
+            86,
+            522,
+            281
+          ],
+          "sha256": "f26bd9c59f4888320cedc697c991e7d32aa2d4962df11c400db5088d8c9167c7"
+        },
+        {
+          "path": "assets/source/art/estate-ink/candidates/fish-right.png",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            69,
+            35,
+            522,
+            309
+          ],
+          "sha256": "2f784e951147cdd0f6df66a7d14463d2020edbeb9ce7080a3e35fd2d3818e223"
+        },
+        {
+          "path": "public/art/estate-light/fish-right-albedo.webp",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            69,
+            35,
+            522,
+            309
+          ],
+          "sha256": "4135a113377422de16c35d6395586da9d92080aa9e1fabee1559c8e9795f1a8a"
+        }
+      ]
+    },
+    {
+      "id": "processing",
+      "selected": "right",
+      "offsetY": -16,
+      "releaseFootprint": [
+        88,
+        2,
+        447,
+        286
+      ],
+      "visibleFootprint": [
+        100,
+        2,
+        426,
+        286
+      ],
+      "files": [
+        {
+          "path": "public/art/estate/processing.webp",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            100,
+            2,
+            426,
+            286
+          ],
+          "sha256": "f3452636d81709c7c18454fa5c1e786b89009d9c6c14becfc8b2ca7122ffe560"
+        },
+        {
+          "path": "assets/source/art/estate-ink/candidates/processing-left.png",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            86,
+            18,
+            450,
+            296
+          ],
+          "sha256": "d34bd184b91d20a1745b9416c4d0b86a86d67288e8cce4e8473d00022fbeb69a"
+        },
+        {
+          "path": "public/art/estate-light/processing-left-albedo.webp",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            86,
+            18,
+            450,
+            296
+          ],
+          "sha256": "e37e0ecf295f17b4cfc6f229e8e995632d04bd3841436de01770edb3781f9b5d"
+        },
+        {
+          "path": "assets/source/art/estate-ink/candidates/processing-right.png",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            100,
+            18,
+            426,
+            302
+          ],
+          "sha256": "5ebbad9de9d1a7f6b137b5978f8d35cd4d13061ea7dce3dabf99c61191ea9ca0"
+        },
+        {
+          "path": "public/art/estate-light/processing-right-albedo.webp",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            100,
+            18,
+            426,
+            302
+          ],
+          "sha256": "2e1b3f28dc1a306175ef0a49331f2c992ab0ce3c4f05c75f442716a93077425f"
+        }
+      ]
+    },
+    {
+      "id": "refining",
+      "selected": "right",
+      "offsetY": -16,
+      "releaseFootprint": [
+        89,
+        2,
+        446,
+        281
+      ],
+      "visibleFootprint": [
+        112,
+        2,
+        431,
+        275
+      ],
+      "files": [
+        {
+          "path": "public/art/estate/refining.webp",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            112,
+            2,
+            431,
+            275
+          ],
+          "sha256": "2c4dd3649be77b11c97ce4ecd16a2c0ab53e000a06912531331aa5f2849ebd85"
+        },
+        {
+          "path": "assets/source/art/estate-ink/candidates/refining-left.png",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            124,
+            22,
+            428,
+            284
+          ],
+          "sha256": "146b80fe8af6ad2c39ad38800d80a503d5a97d62b737d6b10ffce3abbd6e03b8"
+        },
+        {
+          "path": "public/art/estate-light/refining-left-albedo.webp",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            124,
+            22,
+            428,
+            284
+          ],
+          "sha256": "badbf874a90f7825b8f9beb9d79e46471bdebf8b35f3681bd1dadf0ef420366d"
+        },
+        {
+          "path": "assets/source/art/estate-ink/candidates/refining-right.png",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            112,
+            18,
+            431,
+            291
+          ],
+          "sha256": "6ced84c57176461a2a3f97972c7a9ef17ddd5c4bbffc65d3597221be628a1d30"
+        },
+        {
+          "path": "public/art/estate-light/refining-right-albedo.webp",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            112,
+            18,
+            431,
+            291
+          ],
+          "sha256": "c6451b25ce45056d2c973aba419406244c3eeebf8bb270e1a7e636e975570a26"
+        }
+      ]
+    },
+    {
+      "id": "research",
+      "selected": "left",
+      "offsetY": -16,
+      "releaseFootprint": [
+        86,
+        2,
+        448,
+        280
+      ],
+      "visibleFootprint": [
+        115,
+        2,
+        446,
+        279
+      ],
+      "files": [
+        {
+          "path": "public/art/estate/research.webp",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            115,
+            2,
+            446,
+            279
+          ],
+          "sha256": "844bfc4f8bccfad5cd984f7426a98bb9974fb6d3763326728d6e916b5c8f17db"
+        },
+        {
+          "path": "assets/source/art/estate-ink/candidates/research-left.png",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            115,
+            18,
+            446,
+            295
+          ],
+          "sha256": "254ab88947b5770904d4b46cea9ddbd8d4f72c74fd0b0381e23f6f096d3f13a5"
+        },
+        {
+          "path": "public/art/estate-light/research-left-albedo.webp",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            115,
+            18,
+            446,
+            295
+          ],
+          "sha256": "707bb99b1749518b5bb2783c4375c7dd8fbf461433caa7206db1cce363e2d4e3"
+        },
+        {
+          "path": "assets/source/art/estate-ink/candidates/research-right.png",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            91,
+            19,
+            438,
+            296
+          ],
+          "sha256": "7337f06aa650f2af9aaa0972fd44d2721b460d478769389da029cd32b6b4ead7"
+        },
+        {
+          "path": "public/art/estate-light/research-right-albedo.webp",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            91,
+            19,
+            438,
+            296
+          ],
+          "sha256": "925d8e2d20645de4d94c2322c438f702a12df9a22e072b98a4d19211f27a435b"
+        }
+      ]
+    },
+    {
+      "id": "field",
+      "selected": "right",
+      "offsetY": 11,
+      "releaseFootprint": [
+        47,
+        29,
+        489,
+        305
+      ],
+      "visibleFootprint": [
+        49,
+        29,
+        484,
+        302
+      ],
+      "files": [
+        {
+          "path": "public/art/estate/field.webp",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            49,
+            29,
+            484,
+            302
+          ],
+          "sha256": "c2cfa590de5fc1e2e7e442c993d4dbe1a9b7e4e77a866970ec1bb008e5cb6579"
+        },
+        {
+          "path": "assets/source/art/estate-ink/candidates/field-left.png",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            52,
+            40,
+            490,
+            290
+          ],
+          "sha256": "680754ee7a189f6fadf0eee7bc49fc60c6831f280ad81754ecf52bd48b67290e"
+        },
+        {
+          "path": "public/art/estate-light/field-left-albedo.webp",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            52,
+            40,
+            490,
+            290
+          ],
+          "sha256": "8eee0ab718a76bcade5ed7c24216ae4cb86de0e5a84ec4e91252cdbcf73a2587"
+        },
+        {
+          "path": "assets/source/art/estate-ink/candidates/field-right.png",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            49,
+            18,
+            484,
+            291
+          ],
+          "sha256": "1f649ca9864c856744dea2e40b832bcaae1c41667af28c3597eb7a8953d5d4bc"
+        },
+        {
+          "path": "public/art/estate-light/field-right-albedo.webp",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            49,
+            18,
+            484,
+            291
+          ],
+          "sha256": "d1d508e0a002365dcd142194f6607cf210bafdccb83136e358a41104c534b93f"
+        }
+      ]
+    },
+    {
+      "id": "livestock",
+      "selected": "right",
+      "offsetY": 8,
+      "releaseFootprint": [
+        43,
+        39,
+        492,
+        302
+      ],
+      "visibleFootprint": [
+        56,
+        28,
+        470,
+        297
+      ],
+      "files": [
+        {
+          "path": "public/art/estate/livestock.webp",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            56,
+            28,
+            470,
+            297
+          ],
+          "sha256": "c2d79ce69d894a8064ed2338f9abf0265f5d4961dabc8ac003423f2e5fa9eedc"
+        },
+        {
+          "path": "assets/source/art/estate-ink/candidates/livestock-left.png",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            63,
+            16,
+            478,
+            289
+          ],
+          "sha256": "329375ac4fa8419e98b87783579456e4601c7e3b6cddf4f7226b4b19a44e7029"
+        },
+        {
+          "path": "public/art/estate-light/livestock-left-albedo.webp",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            63,
+            16,
+            478,
+            289
+          ],
+          "sha256": "eb914a6170ea29da6bd85b1adeaca5c9da6a225dec84dc7b5aa7d08f92ec7463"
+        },
+        {
+          "path": "assets/source/art/estate-ink/candidates/livestock-right.png",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            56,
+            20,
+            470,
+            289
+          ],
+          "sha256": "979cc3b674f891cbb9d5c67a310f44c2a1033dc8dac11fcea6453b984c3fc7a4"
+        },
+        {
+          "path": "public/art/estate-light/livestock-right-albedo.webp",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            56,
+            20,
+            470,
+            289
+          ],
+          "sha256": "8e615a0fb623bf4231729e89ffb3971f4a22c9d2e01c6afdb8617c6a9069831f"
+        }
+      ]
+    },
+    {
+      "id": "operations",
+      "selected": "right",
+      "offsetY": -16,
+      "releaseFootprint": [
+        75,
+        2,
+        461,
+        280
+      ],
+      "visibleFootprint": [
+        77,
+        2,
+        459,
+        277
+      ],
+      "files": [
+        {
+          "path": "public/art/estate/operations.webp",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            77,
+            2,
+            459,
+            277
+          ],
+          "sha256": "b399574ab7b0c781c01d0404f0bb07b7be89c823998c0935be25af6a489b1495"
+        },
+        {
+          "path": "assets/source/art/estate-ink/candidates/operations-left.png",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            68,
+            18,
+            470,
+            292
+          ],
+          "sha256": "a374965a697295dfb5f84e079f6a24e22d6308e8996db9044eb2e88ae33b7a78"
+        },
+        {
+          "path": "public/art/estate-light/operations-left-albedo.webp",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            68,
+            18,
+            470,
+            292
+          ],
+          "sha256": "7cb66fd5db8c816b59dbcb8c8ef56ddd87bf91e41d07d2931fe9bb9588194a08"
+        },
+        {
+          "path": "assets/source/art/estate-ink/candidates/operations-right.png",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            77,
+            18,
+            459,
+            293
+          ],
+          "sha256": "de4a706236f90b5fa31f41b1fad5f923b5f9eec91cf1ac02123618ea94ead337"
+        },
+        {
+          "path": "public/art/estate-light/operations-right-albedo.webp",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            77,
+            18,
+            459,
+            293
+          ],
+          "sha256": "865f9c1de195fe127b0eacbcceec89b6da4e998fbcb56074a827bdcee5899ac9"
+        }
+      ]
+    },
+    {
+      "id": "warehouse",
+      "selected": "left",
+      "offsetY": -14,
+      "releaseFootprint": [
+        70,
+        4,
+        464,
+        283
+      ],
+      "visibleFootprint": [
+        74,
+        4,
+        460,
+        283
+      ],
+      "files": [
+        {
+          "path": "public/art/estate/warehouse.webp",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            74,
+            4,
+            460,
+            283
+          ],
+          "sha256": "91fc067515cba5b892175d8fbde0a33bf864eb3701dc1e96a960a7ae2b0097f2"
+        },
+        {
+          "path": "assets/source/art/estate-ink/candidates/warehouse-left.png",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            74,
+            18,
+            460,
+            297
+          ],
+          "sha256": "87b3bade9aa609d3e076e72816b472b4d753372d8e04b5dad3cdd08381a33be2"
+        },
+        {
+          "path": "public/art/estate-light/warehouse-left-albedo.webp",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            74,
+            18,
+            460,
+            297
+          ],
+          "sha256": "788efe3fc223408d4229ee23b4635b3de03816fda8f366b17e4697706e36d13d"
+        },
+        {
+          "path": "assets/source/art/estate-ink/candidates/warehouse-right.png",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            79,
+            18,
+            446,
+            287
+          ],
+          "sha256": "e31b5321b8d07a827298653a746c51ffa760ff44c1e4883edc8efc5557c1861d"
+        },
+        {
+          "path": "public/art/estate-light/warehouse-right-albedo.webp",
+          "size": [
+            536,
+            320
+          ],
+          "alphaBounds": [
+            79,
+            18,
+            446,
+            287
+          ],
+          "sha256": "f0dd1e5c20c71a05a4c50bcac193ccf7d10aa9f8701667fb36578ef7e083125e"
+        }
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "path": "estate-architecture-evidence/map-390.png",
+      "sha256": "6bce6ab2a0a8904fb06119b12969f2b570fc4be68af378074518eb14a9b5b6bb"
+    },
+    {
+      "path": "estate-architecture-evidence/albedo-390.png",
+      "sha256": "8620cc71d69d4774fd1a867aa21c3753acd616411883e2dacf33ba0806385902"
+    },
+    {
+      "path": "estate-architecture-evidence/facades-native.png",
+      "sha256": "65f84aa5f442e39da115f75514bbf6cb93e1b13d3d6c8de5233b41399b158688"
+    },
+    {
+      "path": "estate-architecture-evidence/facades-390.png",
+      "sha256": "b93dd50bf56ebefe7d25a73ebb64328e8c0da961e263adf89addb555f9624fe2"
+    },
+    {
+      "path": "estate-architecture-evidence/fish-orbit-390.png",
+      "sha256": "e2e727c4872899084252f9e487d3a0f558ef66ac71a65a761d7b850ef1eb5663"
+    }
+  ],
+  "postReleaseVerified": false,
+  "mapBackgroundUnchanged": true,
+  "staticCanvasBefore": [
+    536,
+    320
+  ],
+  "staticCanvasAfter": [
+    536,
+    320
+  ],
+  "fixtureMetadata": {
+    "fish": {
+      "sameFootprint": true,
+      "sameOffsetY": true,
+      "selected": "right",
+      "sides": {
+        "left": {
+          "alphaBounds": [
+            50,
+            86,
+            522,
+            281
+          ],
+          "declaredBounds": [
+            50,
+            86,
+            522,
+            281
+          ],
+          "cameraMatchesBaseline": true,
+          "lightSize": [
+            536,
+            320
+          ],
+          "depthSize": [
+            536,
+            320
+          ],
+          "lightOffsetY": 0,
+          "groundReceiverHeightBefore": -0.6464971838818782,
+          "groundReceiverHeight": -0.6464971838818782
+        },
+        "right": {
+          "alphaBounds": [
+            69,
+            35,
+            522,
+            309
+          ],
+          "declaredBounds": [
+            69,
+            35,
+            522,
+            309
+          ],
+          "cameraMatchesBaseline": true,
+          "lightSize": [
+            536,
+            320
+          ],
+          "depthSize": [
+            536,
+            320
+          ],
+          "lightOffsetY": -10,
+          "groundReceiverHeightBefore": -0.7080616368159476,
+          "groundReceiverHeight": -0.7080616368159476
+        }
+      },
+      "mapRegistrationBefore": {
+        "footprint": [
+          38,
+          34,
+          522,
+          299
+        ],
+        "prop": [
+          195.5,
+          162.9
+        ],
+        "signAnchorX": 195.5
+      },
+      "mapRegistrationAfter": {
+        "footprint": [
+          38,
+          34,
+          522,
+          299
+        ],
+        "prop": [
+          195.5,
+          162.9
+        ],
+        "signAnchorX": 195.5
+      },
+      "plaqueBefore": [
+        228,
+        547.0788429752066,
+        87,
+        18.546511627906977
+      ],
+      "plaqueAfter": [
+        228,
+        547.0788429752066,
+        87,
+        18.546511627906977
+      ],
+      "releaseAnchorChanges": {},
+      "releaseAlphaBoundsBefore": [
+        69,
+        24,
+        522,
+        299
+      ],
+      "releaseAlphaBoundsAfter": [
+        69,
+        25,
+        522,
+        299
+      ],
+      "rgbaDeltaBounds": [
+        239,
+        24,
+        389,
+        155
+      ]
+    },
+    "processing": {
+      "sameFootprint": true,
+      "sameOffsetY": true,
+      "selected": "right",
+      "sides": {
+        "left": {
+          "alphaBounds": [
+            86,
+            18,
+            450,
+            296
+          ],
+          "declaredBounds": [
+            86,
+            18,
+            450,
+            296
+          ],
+          "cameraMatchesBaseline": true,
+          "lightSize": [
+            536,
+            320
+          ],
+          "depthSize": [
+            536,
+            320
+          ],
+          "lightOffsetY": 0,
+          "groundReceiverHeightBefore": -0.8892046162281669,
+          "groundReceiverHeight": -0.8892046162281669
+        },
+        "right": {
+          "alphaBounds": [
+            100,
+            18,
+            426,
+            302
+          ],
+          "declaredBounds": [
+            100,
+            18,
+            426,
+            302
+          ],
+          "cameraMatchesBaseline": true,
+          "lightSize": [
+            536,
+            320
+          ],
+          "depthSize": [
+            536,
+            320
+          ],
+          "lightOffsetY": -16,
+          "groundReceiverHeightBefore": -0.9256427815304313,
+          "groundReceiverHeight": -0.9256427815304313
+        }
+      },
+      "mapRegistrationBefore": {
+        "footprint": [
+          88,
+          2,
+          447,
+          286
+        ],
+        "prop": [
+          267.6,
+          213.9
+        ],
+        "smoke": [
+          319.1,
+          15.8
+        ]
+      },
+      "mapRegistrationAfter": {
+        "footprint": [
+          88,
+          2,
+          447,
+          286
+        ],
+        "prop": [
+          267.6,
+          213.9
+        ],
+        "smoke": [
+          319.1,
+          15.8
+        ]
+      },
+      "plaqueBefore": [
+        254,
+        688.6456824512535,
+        87,
+        18.546511627906977
+      ],
+      "plaqueAfter": [
+        254,
+        688.6456824512535,
+        87,
+        18.546511627906977
+      ],
+      "releaseAnchorChanges": {},
+      "releaseAlphaBoundsBefore": [
+        107,
+        2,
+        426,
+        286
+      ],
+      "releaseAlphaBoundsAfter": [
+        100,
+        2,
+        426,
+        286
+      ],
+      "rgbaDeltaBounds": [
+        100,
+        2,
+        402,
+        249
+      ]
+    },
+    "refining": {
+      "sameFootprint": true,
+      "sameOffsetY": true,
+      "selected": "right",
+      "sides": {
+        "left": {
+          "alphaBounds": [
+            124,
+            22,
+            428,
+            284
+          ],
+          "declaredBounds": [
+            124,
+            22,
+            428,
+            284
+          ],
+          "cameraMatchesBaseline": true,
+          "lightSize": [
+            536,
+            320
+          ],
+          "depthSize": [
+            536,
+            320
+          ],
+          "lightOffsetY": 0,
+          "groundReceiverHeightBefore": -0.895160017760358,
+          "groundReceiverHeight": -0.895160017760358
+        },
+        "right": {
+          "alphaBounds": [
+            112,
+            18,
+            431,
+            291
+          ],
+          "declaredBounds": [
+            112,
+            18,
+            431,
+            291
+          ],
+          "cameraMatchesBaseline": true,
+          "lightSize": [
+            536,
+            320
+          ],
+          "depthSize": [
+            536,
+            320
+          ],
+          "lightOffsetY": -16,
+          "groundReceiverHeightBefore": -0.9192339541601537,
+          "groundReceiverHeight": -0.9192339541601537
+        }
+      },
+      "mapRegistrationBefore": {
+        "footprint": [
+          89,
+          2,
+          446,
+          281
+        ],
+        "smoke": [
+          345.3,
+          64.5
+        ]
+      },
+      "mapRegistrationAfter": {
+        "footprint": [
+          89,
+          2,
+          446,
+          281
+        ],
+        "smoke": [
+          345.3,
+          64.5
+        ]
+      },
+      "plaqueBefore": [
+        87,
+        735.9428571428572,
+        87,
+        18.546511627906977
+      ],
+      "plaqueAfter": [
+        87,
+        735.9428571428572,
+        87,
+        18.546511627906977
+      ],
+      "releaseAnchorChanges": {},
+      "releaseAlphaBoundsBefore": [
+        112,
+        2,
+        431,
+        275
+      ],
+      "releaseAlphaBoundsAfter": [
+        112,
+        2,
+        431,
+        275
+      ],
+      "rgbaDeltaBounds": [
+        142,
+        2,
+        431,
+        261
+      ]
+    },
+    "research": {
+      "sameFootprint": true,
+      "sameOffsetY": true,
+      "selected": "left",
+      "sides": {
+        "left": {
+          "alphaBounds": [
+            115,
+            18,
+            446,
+            295
+          ],
+          "declaredBounds": [
+            115,
+            18,
+            446,
+            295
+          ],
+          "cameraMatchesBaseline": true,
+          "lightSize": [
+            536,
+            320
+          ],
+          "depthSize": [
+            536,
+            320
+          ],
+          "lightOffsetY": -16,
+          "groundReceiverHeightBefore": -0.9564009656946844,
+          "groundReceiverHeight": -0.9564009656946844
+        },
+        "right": {
+          "alphaBounds": [
+            91,
+            19,
+            438,
+            296
+          ],
+          "declaredBounds": [
+            91,
+            19,
+            438,
+            296
+          ],
+          "cameraMatchesBaseline": true,
+          "lightSize": [
+            536,
+            320
+          ],
+          "depthSize": [
+            536,
+            320
+          ],
+          "lightOffsetY": 0,
+          "groundReceiverHeightBefore": -0.9442616668657288,
+          "groundReceiverHeight": -0.9442616668657288
+        }
+      },
+      "mapRegistrationBefore": {
+        "footprint": [
+          86,
+          2,
+          448,
+          280
+        ],
+        "signAnchorX": 289.5
+      },
+      "mapRegistrationAfter": {
+        "footprint": [
+          86,
+          2,
+          448,
+          280
+        ],
+        "signAnchorX": 289.5
+      },
+      "plaqueBefore": [
+        109,
+        868.4729281767956,
+        87,
+        18.546511627906977
+      ],
+      "plaqueAfter": [
+        109,
+        868.4729281767956,
+        87,
+        18.546511627906977
+      ],
+      "releaseAnchorChanges": {},
+      "releaseAlphaBoundsBefore": [
+        122,
+        2,
+        446,
+        279
+      ],
+      "releaseAlphaBoundsAfter": [
+        115,
+        2,
+        446,
+        279
+      ],
+      "rgbaDeltaBounds": [
+        115,
+        12,
+        415,
+        276
+      ]
+    },
+    "field": {
+      "sameFootprint": true,
+      "sameOffsetY": true,
+      "selected": "right",
+      "sides": {
+        "left": {
+          "alphaBounds": [
+            52,
+            40,
+            490,
+            290
+          ],
+          "declaredBounds": [
+            52,
+            40,
+            490,
+            290
+          ],
+          "cameraMatchesBaseline": true,
+          "lightSize": [
+            536,
+            320
+          ],
+          "depthSize": [
+            536,
+            320
+          ],
+          "lightOffsetY": 0,
+          "groundReceiverHeightBefore": -0.8034459262071281,
+          "groundReceiverHeight": -0.8034459262071281
+        },
+        "right": {
+          "alphaBounds": [
+            49,
+            18,
+            484,
+            291
+          ],
+          "declaredBounds": [
+            49,
+            18,
+            484,
+            291
+          ],
+          "cameraMatchesBaseline": true,
+          "lightSize": [
+            536,
+            320
+          ],
+          "depthSize": [
+            536,
+            320
+          ],
+          "lightOffsetY": 11,
+          "groundReceiverHeightBefore": -0.7904930350257344,
+          "groundReceiverHeight": -0.7904930350257344
+        }
+      },
+      "mapRegistrationBefore": {
+        "footprint": [
+          47,
+          29,
+          489,
+          305
+        ],
+        "prop": [
+          340.7,
+          263.8
+        ]
+      },
+      "mapRegistrationAfter": {
+        "footprint": [
+          47,
+          29,
+          489,
+          305
+        ],
+        "prop": [
+          340.7,
+          263.8
+        ]
+      },
+      "plaqueBefore": [
+        292,
+        359.2,
+        87,
+        18.546511627906977
+      ],
+      "plaqueAfter": [
+        292,
+        359.2,
+        87,
+        18.546511627906977
+      ],
+      "releaseAnchorChanges": {},
+      "releaseAlphaBoundsBefore": [
+        49,
+        29,
+        484,
+        302
+      ],
+      "releaseAlphaBoundsAfter": [
+        49,
+        29,
+        484,
+        302
+      ],
+      "rgbaDeltaBounds": [
+        313,
+        93,
+        472,
+        250
+      ]
+    },
+    "livestock": {
+      "sameFootprint": true,
+      "sameOffsetY": true,
+      "selected": "right",
+      "sides": {
+        "left": {
+          "alphaBounds": [
+            63,
+            16,
+            478,
+            289
+          ],
+          "declaredBounds": [
+            63,
+            16,
+            478,
+            289
+          ],
+          "cameraMatchesBaseline": true,
+          "lightSize": [
+            536,
+            320
+          ],
+          "depthSize": [
+            536,
+            320
+          ],
+          "lightOffsetY": 0,
+          "groundReceiverHeightBefore": -0.8000755978764483,
+          "groundReceiverHeight": -0.8000755978764483
+        },
+        "right": {
+          "alphaBounds": [
+            56,
+            20,
+            470,
+            289
+          ],
+          "declaredBounds": [
+            56,
+            20,
+            470,
+            289
+          ],
+          "cameraMatchesBaseline": true,
+          "lightSize": [
+            536,
+            320
+          ],
+          "depthSize": [
+            536,
+            320
+          ],
+          "lightOffsetY": 8,
+          "groundReceiverHeightBefore": -0.8000755978764483,
+          "groundReceiverHeight": -0.8000755978764483
+        }
+      },
+      "mapRegistrationBefore": {
+        "footprint": [
+          43,
+          39,
+          492,
+          302
+        ],
+        "prop": [
+          216.9,
+          245.2
+        ]
+      },
+      "mapRegistrationAfter": {
+        "footprint": [
+          43,
+          39,
+          492,
+          302
+        ],
+        "prop": [
+          216.9,
+          245.2
+        ]
+      },
+      "plaqueBefore": [
+        76,
+        307.6360801781737,
+        87,
+        18.546511627906977
+      ],
+      "plaqueAfter": [
+        76,
+        307.6360801781737,
+        87,
+        18.546511627906977
+      ],
+      "releaseAnchorChanges": {},
+      "releaseAlphaBoundsBefore": [
+        56,
+        28,
+        470,
+        297
+      ],
+      "releaseAlphaBoundsAfter": [
+        56,
+        28,
+        470,
+        297
+      ],
+      "rgbaDeltaBounds": [
+        184,
+        128,
+        408,
+        239
+      ]
+    },
+    "operations": {
+      "sameFootprint": true,
+      "sameOffsetY": true,
+      "selected": "right",
+      "sides": {
+        "left": {
+          "alphaBounds": [
+            68,
+            18,
+            470,
+            292
+          ],
+          "declaredBounds": [
+            68,
+            18,
+            470,
+            292
+          ],
+          "cameraMatchesBaseline": true,
+          "lightSize": [
+            536,
+            320
+          ],
+          "depthSize": [
+            536,
+            320
+          ],
+          "lightOffsetY": 0,
+          "groundReceiverHeightBefore": -0.7844180232984524,
+          "groundReceiverHeight": -0.7844180232984524
+        },
+        "right": {
+          "alphaBounds": [
+            77,
+            18,
+            459,
+            293
+          ],
+          "declaredBounds": [
+            77,
+            18,
+            459,
+            293
+          ],
+          "cameraMatchesBaseline": true,
+          "lightSize": [
+            536,
+            320
+          ],
+          "depthSize": [
+            536,
+            320
+          ],
+          "lightOffsetY": -16,
+          "groundReceiverHeightBefore": -0.7491555466946006,
+          "groundReceiverHeight": -0.7491555466946006
+        }
+      },
+      "mapRegistrationBefore": {
+        "footprint": [
+          75,
+          2,
+          461,
+          280
+        ],
+        "prop": [
+          287.6,
+          183.1
+        ],
+        "signAnchorX": 210.3
+      },
+      "mapRegistrationAfter": {
+        "footprint": [
+          75,
+          2,
+          461,
+          280
+        ],
+        "prop": [
+          287.6,
+          183.1
+        ],
+        "signAnchorX": 210.3
+      },
+      "plaqueBefore": [
+        275,
+        172.07253886010363,
+        87,
+        18.546511627906977
+      ],
+      "plaqueAfter": [
+        275,
+        172.07253886010363,
+        87,
+        18.546511627906977
+      ],
+      "releaseAnchorChanges": {},
+      "releaseAlphaBoundsBefore": [
+        77,
+        2,
+        459,
+        277
+      ],
+      "releaseAlphaBoundsAfter": [
+        77,
+        2,
+        459,
+        277
+      ],
+      "rgbaDeltaBounds": [
+        111,
+        96,
+        444,
+        231
+      ]
+    },
+    "warehouse": {
+      "sameFootprint": true,
+      "sameOffsetY": true,
+      "selected": "left",
+      "sides": {
+        "left": {
+          "alphaBounds": [
+            74,
+            18,
+            460,
+            297
+          ],
+          "declaredBounds": [
+            74,
+            18,
+            460,
+            297
+          ],
+          "cameraMatchesBaseline": true,
+          "lightSize": [
+            536,
+            320
+          ],
+          "depthSize": [
+            536,
+            320
+          ],
+          "lightOffsetY": -14,
+          "groundReceiverHeightBefore": -0.804417240906038,
+          "groundReceiverHeight": -0.804417240906038
+        },
+        "right": {
+          "alphaBounds": [
+            79,
+            18,
+            446,
+            287
+          ],
+          "declaredBounds": [
+            79,
+            18,
+            446,
+            287
+          ],
+          "cameraMatchesBaseline": true,
+          "lightSize": [
+            536,
+            320
+          ],
+          "depthSize": [
+            536,
+            320
+          ],
+          "lightOffsetY": 0,
+          "groundReceiverHeightBefore": -0.7950616181948971,
+          "groundReceiverHeight": -0.7950616181948971
+        }
+      },
+      "mapRegistrationBefore": {
+        "footprint": [
+          70,
+          4,
+          464,
+          283
+        ],
+        "prop": [
+          456.9,
+          124.1
+        ]
+      },
+      "mapRegistrationAfter": {
+        "footprint": [
+          70,
+          4,
+          464,
+          283
+        ],
+        "prop": [
+          456.9,
+          124.1
+        ]
+      },
+      "plaqueBefore": [
+        281,
+        806.0479695431472,
+        87,
+        18.546511627906977
+      ],
+      "plaqueAfter": [
+        281,
+        806.0479695431472,
+        87,
+        18.546511627906977
+      ],
+      "releaseAnchorChanges": {},
+      "releaseAlphaBoundsBefore": [
+        74,
+        4,
+        460,
+        283
+      ],
+      "releaseAlphaBoundsAfter": [
+        74,
+        4,
+        460,
+        283
+      ],
+      "rgbaDeltaBounds": null
+    }
+  },
+  "fishPlaqueOverlapPixels": {
+    "operations": 0,
+    "tasks": 0,
+    "livestock": 0,
+    "field": 0,
+    "fish": 0,
+    "mine": 0,
+    "processing": 0,
+    "refining": 0,
+    "research": 0,
+    "warehouse": 0,
+    "merchant": 0,
+    "orders": 0
+  },
+  "ordersPlaqueFishOverlapPixels": 0,
+  "wheel": {
+    "registrationBefore": {
+      "x": 224,
+      "y": 178,
+      "width": 94,
+      "height": 95,
+      "offsetY": -16,
+      "frames": 80,
+      "columns": 9,
+      "atlases": {
+        "wheel": "art/estate-mechanics/processing-wheel.webp"
+      }
+    },
+    "registrationAfter": {
+      "x": 224,
+      "y": 178,
+      "width": 94,
+      "height": 95,
+      "offsetY": -16,
+      "frames": 80,
+      "columns": 9,
+      "atlases": {
+        "wheel": "art/estate-mechanics/processing-wheel.webp"
+      }
+    },
+    "sha256": "48e88841ed03b51fa1396faef5f3209b60946e4d3850cdc70d3d627a3afe1739"
+  }
+}

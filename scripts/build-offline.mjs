@@ -26,7 +26,7 @@ const onDemandChunk = /^assets\/(?:WebGPURenderer|CanvasRenderer|AccessibilitySy
 const hashed = new Set(entries.map(([, published]) => published));
 const published = (await listFiles('dist')).filter((path) => path !== 'sw.js').sort();
 // The shell and its dependencies are precached; hashed public images load on demand, except the
-// estate map art, which the default page can request before the worker claims its first client.
+// estate backgrounds and nameplates, which the default page can request before worker control.
 const assets = published.filter((path) => path !== 'index.html' && !platformFiles.has(path) &&
   !onDemandChunk.test(path) && (!hashed.has(path) || path.startsWith('art/estate/')))
   .map((path) => './' + path);

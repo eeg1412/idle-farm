@@ -1,4 +1,4 @@
-import { AccessibilitySystem, Application, Assets, Container, Graphics, Text, extensions } from 'pixi.js';
+import { AccessibilitySystem, Application, Assets, Container, Graphics, RendererType, Text, extensions } from 'pixi.js';
 import { viewportLayout } from '../platform/layout.js';
 import { estateMapAspect, getEstateLayout, mountEstateMap } from './estate-map.js';
 
@@ -204,6 +204,7 @@ export async function startEstateEditor(canvas) {
   }
 
   function rebuildMap(focusY) {
+    const retainedLiveScenes = map?.parkLiveScenes();
     mapScene?.destroy({ children: true });
     mapScene = mapBody.addChild(new Container({ label: 'editor-estate-art' }));
     mapWidth = Math.max(1, Math.floor(fitMap ? Math.min(viewport.width, viewport.height / estateMapAspect) : viewport.width));
@@ -211,6 +212,8 @@ export async function startEstateEditor(canvas) {
     map = mountEstateMap(mapScene, {
       width: mapWidth, onOpen() {}, markDirty, loadImage,
       getImage: (url) => textures.get(url),
+      live3dEnabled: app.renderer.type === RendererType.WEBGL && app.renderer.context?.webGLVersion === 2,
+      retainedLiveScenes,
       layoutOverrides: Object.fromEntries(buildings.map((building) => [building.id, building])),
       guideTaskName: '第一次收成',
       bind(target, x, y, width, height) {

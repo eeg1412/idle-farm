@@ -42,6 +42,7 @@ export function mountEstateAtmosphere(parent, { width, height, loadImage, markDi
   const minPass = estateBirdSession.startedPass + 1;
   let lastNow;
   let lastPaint = -Infinity;
+  let daylight = 1;
 
   function request() {
     if (requested) return;
@@ -72,6 +73,13 @@ export function mountEstateAtmosphere(parent, { width, height, loadImage, markDi
   const atmosphere = {
     matches(nextWidth, nextHeight) { return !disposed && width === nextWidth && height === nextHeight; },
     pause() { lastNow = undefined; },
+    setDaylight(amount) {
+      if (daylight === amount) return false;
+      daylight = amount;
+      layer.alpha = amount;
+      layer.visible = amount > 0.015;
+      return true;
+    },
     park() {
       lastNow = undefined;
       layer.removeFromParent();
@@ -95,7 +103,7 @@ export function mountEstateAtmosphere(parent, { width, height, loadImage, markDi
     },
     update(now, active) {
       if (disposed || layer.destroyed) return false;
-      if (!active || viewportHeight <= 0) {
+      if (!active || viewportHeight <= 0 || daylight <= 0.015) {
         lastNow = undefined;
         return false;
       }

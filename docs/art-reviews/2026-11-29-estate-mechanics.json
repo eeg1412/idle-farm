@@ -1,0 +1,1052 @@
+{
+  "reviewDate": "2026-11-29",
+  "runtimeVerified": false,
+  "evidenceIsLocalOnly": true,
+  "mapSize": [
+    390,
+    920
+  ],
+  "previousEvidence": [
+    {
+      "path": "estate-daylight-evidence/mine-cycle-2x.png",
+      "sha256": "62be80868a8828da17ce7daee3a660b8f0c3fe58f3533a13d80223b706b6a031"
+    },
+    {
+      "path": "estate-daylight-evidence/wheel-mount-2x.png",
+      "sha256": "11a4b5f3fb1653216aa5c9d7fd20387b99bd583dee7f73e2a2628db679f301f4"
+    }
+  ],
+  "reproduction": [
+    {
+      "path": "estate-mechanics-evidence/compose-review.py",
+      "sha256": "b7db3d80cddc7104ab71fa782142c398413a72d65f43f799939e7307d0c37979"
+    },
+    {
+      "path": "estate-daylight-evidence/compose-review.py",
+      "sha256": "b5b303e13d88099dd4f5ae26e187ca5ca67225c5fdb0197fafb97c51e5915dbf"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "src/view/estate-map.js",
+      "sha256": "6fa1202eab1cb65d0000bb1a5efd0a810af7f23730c4f2137edeae66d58fef34"
+    },
+    {
+      "path": "src/view/estate-mechanics.js",
+      "sha256": "7c04b18d0a5da94b1d29b199616fdec7d253c4ad3ad1c68be608f271e0a52223"
+    },
+    {
+      "path": "src/view/estate-mine-cycle.js",
+      "sha256": "a7dc670c8b73e704a0d9bb34b4862c9e9741134c9db1e4b789ec14ae6cfe9afe"
+    },
+    {
+      "path": "scripts/export-estate-mechanics.mjs",
+      "sha256": "3645db76ced8f1542fc86629f5cbbdc3ef63298c7dd67c6a22f26550b201fd4e"
+    },
+    {
+      "path": "src/content/estate-mechanics.json",
+      "sha256": "d1a75dced7739763000bd36db06e96db68ff915d81a141a76a2d5912937c5822"
+    },
+    {
+      "path": "src/content/estate-mechanic-shadows.json",
+      "sha256": "be721f36d27802da2f1e9336e681a72e0eb4ebe41a731ade73e201bdd152aa40"
+    },
+    {
+      "path": "src/content/estate-ink-visuals.json",
+      "sha256": "8608704bf5715ada952bd4beabd79bc69ce85232bf80ac516b5e9be3840caf8a"
+    },
+    {
+      "path": "src/content/estate-light.json",
+      "sha256": "528b8a7ab51f426c2ce6aeede11550fa3c208f30f29b1dc85b1f36ea64b8d1bd"
+    },
+    {
+      "path": "assets/source/art/estate-ink/manifest.json",
+      "sha256": "1af00de3df7ee90b982ad5969e99e1b9fe9918c3377415ed2b773ade036eb4f5"
+    },
+    {
+      "path": "assets/source/art/estate-ink/scenes/industry.mjs",
+      "sha256": "5228bf64bf44c6b6ecc08ef522199032dbdd76f3a323a78e64113bcd7040ad97"
+    },
+    {
+      "path": "assets/source/art/estate-ink/scenes/mine-track.mjs",
+      "sha256": "28992620eecc5c46c593eb83f7b6eacc7d309416951e979fd4d92b16604b5c63"
+    },
+    {
+      "path": "assets/source/art/estate-ink/scenes/rural.mjs",
+      "sha256": "7005c4ecdfdf5cf909712d87dc1795d6384762152d3febfff0824d9fcdf7c832"
+    },
+    {
+      "path": "assets/source/art/estate-ink/motion/industry.mjs",
+      "sha256": "45b3acd994aaaf2d615739c1211e06864efe8b3cd4e89cf5c03a76bd792508a2"
+    },
+    {
+      "path": "assets/source/art/estate-ink/candidates/mine-left.png",
+      "sha256": "0dc7a0bcdf662b09a7d4ae2179c967c8a2f9ab5c7f5be1fbacc4d3de91200d94"
+    },
+    {
+      "path": "public/art/estate/mine.webp",
+      "sha256": "2bbd757080ca73dd6ba7d5d69162853b1ef77cd78656b70f6c92378a4c655c60"
+    },
+    {
+      "path": "public/art/estate-light/mine-left-albedo.webp",
+      "sha256": "026cd69ef2f4b4cac807a56dc689654f175c9b4ef46ca5fbefd5591a9fc6590b"
+    },
+    {
+      "path": "public/art/estate-light/mine-left-normal.png",
+      "sha256": "19b5316ab89f4698789f31227dfafd6b702d4a89503022643a83f1cfbcfdad54"
+    },
+    {
+      "path": "public/art/estate-light/mine-left-depth.png",
+      "sha256": "8643accaab66a1b71b2f337d03ad69cf6752d5e42f8612c5ca31c6bc588ddee5"
+    },
+    {
+      "path": "public/art/estate-mechanics/mine-empty.webp",
+      "sha256": "931e7b2c6cbd6ed96eba9acce186492a528961e044c5e19ab9e2537cc14623bd"
+    },
+    {
+      "path": "public/art/estate-mechanics/mine-loaded.webp",
+      "sha256": "86a34c910bab4eb4a4e4eff191465de091b01ce4b43ca96ed6c4271942a32719"
+    },
+    {
+      "path": "assets/source/art/estate-ink/candidates/processing-right.png",
+      "sha256": "695970cf1f5989a6bdca66e39ceb4bd4ab87dd068bfb31f71b390d274d918d8f"
+    },
+    {
+      "path": "public/art/estate/processing.webp",
+      "sha256": "aa84267639f6734612974b0dab9e93ba3a55a61ad254fdc8cfcfb893be6eb57f"
+    },
+    {
+      "path": "public/art/estate-light/processing-right-albedo.webp",
+      "sha256": "1ff31f7b37fd6089b0fcd4a17aef4c999f1b334e0db7a6939c8609a5bd5954ec"
+    },
+    {
+      "path": "public/art/estate-light/processing-right-normal.png",
+      "sha256": "fcda498b87d88d3a867527fa3e4d52902e3e36e9daf2e8dee8a81ee50a1e1c1b"
+    },
+    {
+      "path": "public/art/estate-light/processing-right-depth.png",
+      "sha256": "4250fababbc46c52e4d3ccdb0bcc472d68fb1acf9883be951ba62d15b1df4972"
+    },
+    {
+      "path": "public/art/estate-mechanics/processing-wheel.webp",
+      "sha256": "48e88841ed03b51fa1396faef5f3209b60946e4d3850cdc70d3d627a3afe1739"
+    }
+  ],
+  "wheelDepthMeasurement": {
+    "script": "estate-mechanics-evidence/wheel-depth-measure.mjs",
+    "scriptSha256": "e8b0a148503dc2577d43634c48edfbdf120be613908fa6c9bcb44ebf33b1a267",
+    "path": "estate-mechanics-evidence/wheel-depth-measure.json",
+    "sha256": "687b28b6736abe2142c52683e66041b8494118584a87c427d11f37544d6db3d9",
+    "data": {
+      "projectedCentersAtRelease": {
+        "wallMount": [
+          281.95,
+          202.27
+        ],
+        "wheelFrontHub": [
+          263.88,
+          216.95
+        ],
+        "outerBearing": [
+          255.07,
+          224.11
+        ]
+      },
+      "result": [
+        {
+          "index": 0,
+          "submergedSamples": 113,
+          "hiddenByScenery": 642,
+          "hiddenDirectlyByWater": 20,
+          "visibleSubmergedSamples": 0,
+          "waterPixels": [
+            [
+              278,
+              258
+            ],
+            [
+              279,
+              258
+            ],
+            [
+              280,
+              258
+            ],
+            [
+              281,
+              258
+            ],
+            [
+              277,
+              257
+            ],
+            [
+              278,
+              257
+            ],
+            [
+              279,
+              257
+            ],
+            [
+              280,
+              257
+            ]
+          ]
+        },
+        {
+          "index": 3,
+          "submergedSamples": 109,
+          "hiddenByScenery": 663,
+          "hiddenDirectlyByWater": 13,
+          "visibleSubmergedSamples": 0,
+          "waterPixels": [
+            [
+              277,
+              257
+            ],
+            [
+              278,
+              257
+            ],
+            [
+              279,
+              257
+            ],
+            [
+              280,
+              257
+            ],
+            [
+              277,
+              256
+            ],
+            [
+              278,
+              256
+            ],
+            [
+              279,
+              256
+            ],
+            [
+              280,
+              256
+            ]
+          ]
+        },
+        {
+          "index": 9,
+          "submergedSamples": 121,
+          "hiddenByScenery": 661,
+          "hiddenDirectlyByWater": 24,
+          "visibleSubmergedSamples": 0,
+          "waterPixels": [
+            [
+              281,
+              258
+            ],
+            [
+              282,
+              258
+            ],
+            [
+              283,
+              258
+            ],
+            [
+              277,
+              257
+            ],
+            [
+              278,
+              257
+            ],
+            [
+              279,
+              257
+            ],
+            [
+              280,
+              257
+            ],
+            [
+              281,
+              257
+            ]
+          ]
+        },
+        {
+          "index": 19,
+          "submergedSamples": 121,
+          "hiddenByScenery": 660,
+          "hiddenDirectlyByWater": 24,
+          "visibleSubmergedSamples": 0,
+          "waterPixels": [
+            [
+              281,
+              258
+            ],
+            [
+              282,
+              258
+            ],
+            [
+              283,
+              258
+            ],
+            [
+              277,
+              257
+            ],
+            [
+              278,
+              257
+            ],
+            [
+              279,
+              257
+            ],
+            [
+              280,
+              257
+            ],
+            [
+              281,
+              257
+            ]
+          ]
+        },
+        {
+          "index": 40,
+          "submergedSamples": 113,
+          "hiddenByScenery": 642,
+          "hiddenDirectlyByWater": 20,
+          "visibleSubmergedSamples": 0,
+          "waterPixels": [
+            [
+              278,
+              258
+            ],
+            [
+              279,
+              258
+            ],
+            [
+              280,
+              258
+            ],
+            [
+              281,
+              258
+            ],
+            [
+              277,
+              257
+            ],
+            [
+              278,
+              257
+            ],
+            [
+              279,
+              257
+            ],
+            [
+              280,
+              257
+            ]
+          ]
+        },
+        {
+          "index": 61,
+          "submergedSamples": 110,
+          "hiddenByScenery": 651,
+          "hiddenDirectlyByWater": 15,
+          "visibleSubmergedSamples": 0,
+          "waterPixels": [
+            [
+              277,
+              258
+            ],
+            [
+              278,
+              258
+            ],
+            [
+              277,
+              257
+            ],
+            [
+              278,
+              257
+            ],
+            [
+              279,
+              257
+            ],
+            [
+              280,
+              257
+            ],
+            [
+              281,
+              257
+            ],
+            [
+              277,
+              256
+            ]
+          ]
+        },
+        {
+          "index": 79,
+          "submergedSamples": 121,
+          "hiddenByScenery": 661,
+          "hiddenDirectlyByWater": 24,
+          "visibleSubmergedSamples": 0,
+          "waterPixels": [
+            [
+              281,
+              258
+            ],
+            [
+              282,
+              258
+            ],
+            [
+              283,
+              258
+            ],
+            [
+              277,
+              257
+            ],
+            [
+              278,
+              257
+            ],
+            [
+              279,
+              257
+            ],
+            [
+              280,
+              257
+            ],
+            [
+              281,
+              257
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "evidence": [
+    {
+      "path": "estate-mechanics-evidence/map-390.png",
+      "sha256": "1e81e57e94ad573901e94c629e11905acf51e8cbbcf8e37318e917430aa215c8",
+      "dimensions": [
+        780,
+        939
+      ]
+    },
+    {
+      "path": "estate-mechanics-evidence/mine-depth-2x.png",
+      "sha256": "5e89d161807432b613d2c00920dadb48fa1a78c388d7612fafae4deae7af4adb",
+      "dimensions": [
+        2128,
+        1095
+      ]
+    },
+    {
+      "path": "estate-mechanics-evidence/mine-exact-comparison-2x.png",
+      "sha256": "e5916b190bdaa82bc3863809d0a65967c09202a4e4a76085f797e098d90b48e4",
+      "dimensions": [
+        1312,
+        319
+      ]
+    },
+    {
+      "path": "estate-mechanics-evidence/mine-map-scale.png",
+      "sha256": "9098fde049ea3d4bcf7a7ceb5d33b8aa81bd9d7b2b8ddc82404c7757de6c9e86",
+      "dimensions": [
+        850,
+        139
+      ]
+    },
+    {
+      "path": "estate-mechanics-evidence/mine-timing-2x.png",
+      "sha256": "449d2ff701af7d401aaaaebe70b2a521be1e148841a81e0f0088a2cde874415a",
+      "dimensions": [
+        2128,
+        2190
+      ]
+    },
+    {
+      "path": "estate-mechanics-evidence/selected-static-1x.png",
+      "sha256": "f3bf01a2d4658e94253e1990491fcbcef5eee89a5208b19c67cdd04e43720472",
+      "dimensions": [
+        1072,
+        678
+      ]
+    },
+    {
+      "path": "estate-mechanics-evidence/wheel-depth-2x.png",
+      "sha256": "dc57db3fd4d7ee8107840339390d0fe34e4d9b84d910668b19d45b184c9191d9",
+      "dimensions": [
+        1552,
+        650
+      ]
+    },
+    {
+      "path": "estate-mechanics-evidence/wheel-exact-comparison-2x.png",
+      "sha256": "a666a154f1985c1fce614208bef5ed235c537704f6087ab8238d7eac6b6a5260",
+      "dimensions": [
+        1072,
+        333
+      ]
+    },
+    {
+      "path": "estate-mechanics-evidence/wheel-map-scale.png",
+      "sha256": "0114b0449bdb0f64f7b83a0dcbdea724680325b6c1f46d7668df612479670bb7",
+      "dimensions": [
+        770,
+        139
+      ]
+    }
+  ],
+  "mechanicFrames": {
+    "mine": {
+      "x": 209,
+      "y": 130,
+      "width": 162,
+      "height": 115,
+      "offsetY": 8,
+      "frames": 71,
+      "columns": 8,
+      "atlases": {
+        "empty": "art/estate-mechanics/mine-empty.webp",
+        "loaded": "art/estate-mechanics/mine-loaded.webp"
+      }
+    },
+    "processing": {
+      "x": 224,
+      "y": 178,
+      "width": 94,
+      "height": 95,
+      "offsetY": -16,
+      "frames": 80,
+      "columns": 9,
+      "atlases": {
+        "wheel": "art/estate-mechanics/processing-wheel.webp"
+      }
+    }
+  },
+  "mineRail": {
+    "gaugeWorldUnits": 1.36,
+    "heightWorldUnits": 0.181,
+    "releaseRailAnchors": [
+      [
+        216.8,
+        210.7
+      ],
+      [
+        300.3,
+        243.9
+      ]
+    ],
+    "previousRailAnchors": [
+      [
+        283.8,
+        219.5
+      ],
+      [
+        396.6,
+        230.5
+      ]
+    ]
+  },
+  "mineTiming": {
+    "period": 5.3,
+    "samples": [
+      {
+        "t": 0,
+        "progress": 1,
+        "cargo": 0,
+        "visible": true,
+        "frame": 70
+      },
+      {
+        "t": 0.5,
+        "progress": 0.75,
+        "cargo": 0,
+        "visible": true,
+        "frame": 53
+      },
+      {
+        "t": 0.95,
+        "progress": 0.525,
+        "cargo": 0,
+        "visible": true,
+        "frame": 37
+      },
+      {
+        "t": 1.35,
+        "progress": 0.32500000000000007,
+        "cargo": 0,
+        "visible": true,
+        "frame": 23
+      },
+      {
+        "t": 1.55,
+        "progress": 0.2250000000000001,
+        "cargo": 0,
+        "visible": true,
+        "frame": 16
+      },
+      {
+        "t": 1.78,
+        "progress": 0.10999999999999999,
+        "cargo": 0,
+        "visible": true,
+        "frame": 8
+      },
+      {
+        "t": 1.92,
+        "progress": 0.04000000000000015,
+        "cargo": 0,
+        "visible": true,
+        "frame": 3
+      },
+      {
+        "t": 1.99,
+        "progress": 0.0050000000000000044,
+        "cargo": 0,
+        "visible": true,
+        "frame": 0
+      },
+      {
+        "t": 2,
+        "progress": 0,
+        "cargo": 0,
+        "visible": false,
+        "frame": 0
+      },
+      {
+        "t": 2.5,
+        "progress": 0,
+        "cargo": 0,
+        "visible": false,
+        "frame": 0
+      },
+      {
+        "t": 2.999,
+        "progress": 0,
+        "cargo": 0,
+        "visible": false,
+        "frame": 0
+      },
+      {
+        "t": 3,
+        "progress": 0,
+        "cargo": 1,
+        "visible": true,
+        "frame": 0
+      },
+      {
+        "t": 3.08,
+        "progress": 0.039999999999999813,
+        "cargo": 1,
+        "visible": true,
+        "frame": 3
+      },
+      {
+        "t": 3.22,
+        "progress": 0.1100000000000001,
+        "cargo": 1,
+        "visible": true,
+        "frame": 8
+      },
+      {
+        "t": 3.45,
+        "progress": 0.2250000000000001,
+        "cargo": 1,
+        "visible": true,
+        "frame": 16
+      },
+      {
+        "t": 3.67,
+        "progress": 0.33499999999999974,
+        "cargo": 1,
+        "visible": true,
+        "frame": 23
+      },
+      {
+        "t": 4.05,
+        "progress": 0.5249999999999999,
+        "cargo": 1,
+        "visible": true,
+        "frame": 37
+      },
+      {
+        "t": 4.5,
+        "progress": 0.75,
+        "cargo": 1,
+        "visible": true,
+        "frame": 53
+      },
+      {
+        "t": 5,
+        "progress": 1,
+        "cargo": 1,
+        "visible": true,
+        "frame": 70
+      },
+      {
+        "t": 5.15,
+        "progress": 1,
+        "cargo": 0.4999999999999988,
+        "visible": true,
+        "frame": 70
+      },
+      {
+        "t": 5.299,
+        "progress": 1,
+        "cargo": 0.003333333333332078,
+        "visible": true,
+        "frame": 70
+      },
+      {
+        "t": 0,
+        "progress": 1,
+        "cargo": 0,
+        "visible": true,
+        "frame": 70
+      }
+    ]
+  },
+  "mineFramePixelReadings": {
+    "alphaVisibility": {
+      "empty": {
+        "firstNonzero": 1,
+        "firstSix": [
+          0,
+          11,
+          49,
+          102,
+          160,
+          234
+        ],
+        "last": 4738,
+        "blankFrames": [
+          0
+        ]
+      },
+      "loaded": {
+        "firstNonzero": 1,
+        "firstSix": [
+          0,
+          11,
+          49,
+          102,
+          160,
+          234
+        ],
+        "last": 4738,
+        "blankFrames": [
+          0
+        ]
+      }
+    },
+    "sameAlphaBottomFrameCount": 71,
+    "sameLowestSixRGBArowsFrameCount": 70,
+    "bottomsByFrame": [
+      [
+        null,
+        null
+      ],
+      [
+        9,
+        9
+      ],
+      [
+        17,
+        17
+      ],
+      [
+        21,
+        21
+      ],
+      [
+        26,
+        26
+      ],
+      [
+        31,
+        31
+      ],
+      [
+        33,
+        33
+      ],
+      [
+        35,
+        35
+      ],
+      [
+        39,
+        39
+      ],
+      [
+        40,
+        40
+      ],
+      [
+        41,
+        41
+      ],
+      [
+        43,
+        43
+      ],
+      [
+        45,
+        45
+      ],
+      [
+        47,
+        47
+      ],
+      [
+        49,
+        49
+      ],
+      [
+        51,
+        51
+      ],
+      [
+        53,
+        53
+      ],
+      [
+        62,
+        62
+      ],
+      [
+        66,
+        66
+      ],
+      [
+        68,
+        68
+      ],
+      [
+        70,
+        70
+      ],
+      [
+        71,
+        71
+      ],
+      [
+        72,
+        72
+      ],
+      [
+        73,
+        73
+      ],
+      [
+        74,
+        74
+      ],
+      [
+        74,
+        74
+      ],
+      [
+        75,
+        75
+      ],
+      [
+        76,
+        76
+      ],
+      [
+        77,
+        77
+      ],
+      [
+        78,
+        78
+      ],
+      [
+        79,
+        79
+      ],
+      [
+        80,
+        80
+      ],
+      [
+        81,
+        81
+      ],
+      [
+        82,
+        82
+      ],
+      [
+        83,
+        83
+      ],
+      [
+        83,
+        83
+      ],
+      [
+        84,
+        84
+      ],
+      [
+        85,
+        85
+      ],
+      [
+        86,
+        86
+      ],
+      [
+        87,
+        87
+      ],
+      [
+        88,
+        88
+      ],
+      [
+        89,
+        89
+      ],
+      [
+        90,
+        90
+      ],
+      [
+        91,
+        91
+      ],
+      [
+        91,
+        91
+      ],
+      [
+        92,
+        92
+      ],
+      [
+        93,
+        93
+      ],
+      [
+        94,
+        94
+      ],
+      [
+        95,
+        95
+      ],
+      [
+        96,
+        96
+      ],
+      [
+        97,
+        97
+      ],
+      [
+        98,
+        98
+      ],
+      [
+        98,
+        98
+      ],
+      [
+        100,
+        100
+      ],
+      [
+        100,
+        100
+      ],
+      [
+        101,
+        101
+      ],
+      [
+        102,
+        102
+      ],
+      [
+        103,
+        103
+      ],
+      [
+        104,
+        104
+      ],
+      [
+        105,
+        105
+      ],
+      [
+        106,
+        106
+      ],
+      [
+        107,
+        107
+      ],
+      [
+        107,
+        107
+      ],
+      [
+        108,
+        108
+      ],
+      [
+        109,
+        109
+      ],
+      [
+        110,
+        110
+      ],
+      [
+        111,
+        111
+      ],
+      [
+        112,
+        112
+      ],
+      [
+        113,
+        113
+      ],
+      [
+        114,
+        114
+      ],
+      [
+        115,
+        115
+      ]
+    ]
+  }
+}
