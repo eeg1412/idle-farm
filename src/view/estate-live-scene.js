@@ -1,4 +1,4 @@
-import { Assets, Container } from 'pixi.js';
+import { Assets, Container, RenderTexture, Sprite, Texture } from 'pixi.js';
 import { DirectionalLight, Model3D, Quaternion, Scene3DSource, View3D } from '@pixi/3d';
 import buildings from '../content/estate-live-buildings.json' with { type: 'json' };
 import { reportAssetLoadFailure } from './asset-url.js';
@@ -97,6 +97,13 @@ export function mountEstateLiveScene(art, options) {
   const pixelsPerUnit = artPixelsPerUnit(camera);
   const layer = new Container({ label: `estate-live-${id}`, eventMode: 'none' });
   const swing = new Quaternion();
+  // The map scrolls the composited result while the 3D camera stays in its own viewport.
+  const viewRoot = options.renderer && new Container();
+  const output = viewRoot && new Sprite({ anchor: 0.5, texture: Texture.EMPTY, eventMode: 'none', roundPixels: true });
+  if (output) layer.addChild(output);
+  let target;
+  let outputDirty = true;
+  let motion;
   let hooks;
   let resolveAssetUrl = options.assetUrl;
   let requested = false;
@@ -115,6 +122,47 @@ export function mountEstateLiveScene(art, options) {
     const { unit } = hooks;
     node.position.set(0, offsetY * unit);
     node.scale.set(unit);
+  }
+
+  function invalidate() {
+    outputDirty = true;
+    hooks?.markDirty?.();
+  }
+
+  function releaseOutput() {
+    if (!target) return;
+    output.texture = Texture.EMPTY;
+    target.destroy(true);
+    target = undefined;
+    outputDirty = true;
+  }
+
+  function renderOutput() {
+    if (!viewRoot || !controller.ready || !hooks) return;
+    const { renderer, renderScale, unit } = hooks;
+    const { resolution } = renderer;
+    const width = Math.max(1, Math.round(viewWidth * unit * renderScale * resolution)) / resolution;
+    const height = Math.max(1, Math.round(viewHeight * unit * renderScale * resolution)) / resolution;
+    if (!target || target.source.resolution !== resolution || target.width !== width || target.height !== height) {
+      releaseOutput();
+      target = RenderTexture.create({ width, height, resolution, antialias: renderer.view.antialias, scaleMode: 'nearest' });
+      output.texture = target;
+      placeOutput();
+      view.position.set(width / 2, height / 2);
+      view.scale.set(width / viewWidth, height / viewHeight);
+    }
+    if (!outputDirty) return;
+    renderer.render({ container: viewRoot, target, clear: true, clearColor: [0, 0, 0, 0] });
+    outputDirty = false;
+  }
+
+  function placeOutput() {
+    if (!output || !target) return;
+    const { unit, renderScale } = hooks;
+    output.position.y = offsetY * unit;
+    // Blit one render-target pixel to one canvas pixel. Fractional resampling softens the pixel art.
+    output.width = target.width / renderScale;
+    output.height = target.height / renderScale;
   }
 
   function poseDoors(parts) {
@@ -158,12 +206,13 @@ export function mountEstateLiveScene(art, options) {
       }
       poseDoors(modelDoors);
 
-      // Pixi clips the composed viewport against the target and sizes its texture in output pixels.
+      // The editor draws directly into its existing composition. On the game map, the
+      // private target has its own depth buffer and the map mask clips only the result.
       nextView = new View3D({
-        width: viewWidth, height: viewHeight, anchor: 0.5, composite: true, eventMode: 'none',
+        width: viewWidth, height: viewHeight, anchor: 0.5, composite: !viewRoot, eventMode: 'none',
         environment: ambient,
       });
-      if (hooks) placeView(nextView);
+      if (hooks && !viewRoot) placeView(nextView);
       // Extend depth for the paths outside the drawing while preserving the registered projection.
       const depthSpan = viewHeight / (pixelsPerUnit * sinPitch);
       nextView.camera.useOrthographic(viewWidth / (2 * pixelsPerUnit), Math.min(0.1, dist - depthSpan), dist + depthSpan);
@@ -175,7 +224,7 @@ export function mountEstateLiveScene(art, options) {
       nextFixtures = mountEstateNightFixtures(nextView.root, id);
       applyDaylight(nextSun, nextFixtures);
 
-      view = layer.addChild(nextView);
+      view = (viewRoot || layer).addChild(nextView);
       sun = nextSun;
       nightFixtures = nextFixtures;
       doorParts = modelDoors;
@@ -190,7 +239,7 @@ export function mountEstateLiveScene(art, options) {
 
   function notifyReady() {
     hooks?.onReady?.();
-    hooks?.markDirty?.();
+    invalidate();
   }
 
   function fail(failure) {
@@ -237,11 +286,18 @@ export function mountEstateLiveScene(art, options) {
     get ready() { return Boolean(view && !view.destroyed); },
     get failed() { return Boolean(error); },
     get root() { return controller.ready ? view.root : undefined; },
+    get motion() { return motion; },
+    set motion(value) { motion = value; },
+    onMotionError(error) { hooks?.onMotionError?.(error); },
+    invalidate,
+    renderOutput,
+    releaseOutput,
     load,
-    async loadModel(path, scene) {
+    loadModel(path, scene) {
       const url = resolveAssetUrl(path);
-      const source = Assets.cache.has(url) ? Assets.get(url) : await loadSource(url);
-      return newModel(source, path, scene);
+      // The map can render this tick, so cached parts must mount beside the cached building.
+      if (Assets.cache.has(url)) return newModel(Assets.get(url), path, scene);
+      return loadSource(url).then(source => newModel(source, path, scene));
     },
     // Native 536×320 art coordinates, including the registered y shift. Elevation is world y × PPU.
     worldFromArt(x, y, elevationPixels = 0, out = {}) {
@@ -270,6 +326,7 @@ export function mountEstateLiveScene(art, options) {
       daylight = day;
       if (!controller.ready) return false;
       applyDaylight(sun, nightFixtures);
+      outputDirty = true;
       return true;
     },
     // Positive x goes right and positive y goes down. The model's forward axis is +Z.
@@ -282,7 +339,7 @@ export function mountEstateLiveScene(art, options) {
       openness = value;
       if (!controller.ready || !doorParts.length) return false;
       poseDoors(doorParts);
-      hooks?.markDirty?.();
+      invalidate();
       return true;
     },
     update(nextPhase) {
@@ -290,7 +347,7 @@ export function mountEstateLiveScene(art, options) {
       phase = nextPhase;
       if (!controller.ready || !wheel) return false;
       wheel.gotoAndStop(phase * wheel.animation.duration);
-      hooks?.markDirty?.();
+      invalidate();
       return true;
     },
     park() {
@@ -303,13 +360,18 @@ export function mountEstateLiveScene(art, options) {
       resolveAssetUrl = nextOptions.assetUrl;
       parent.addChild(layer);
       if (controller.ready) {
-        placeView(view);
+        if (viewRoot) placeOutput();
+        else placeView(view);
         notifyReady();
       } else if (error) hooks.onError?.(error);
       return controller;
     },
     destroy() {
       hooks = undefined;
+      motion?.destroy();
+      motion = undefined;
+      releaseOutput();
+      viewRoot?.destroy({ children: true });
       layer.destroy({ children: true });
       nightFixtures?.destroy();
       view = undefined;

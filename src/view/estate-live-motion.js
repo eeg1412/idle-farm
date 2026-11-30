@@ -66,6 +66,7 @@ function initMotion(model, placement, index) {
   if (repeats) {
     model.materials = material => material.clone({ alphaMode: 'blend', alpha: 0 });
     state.materials = [...new Set(model.materials)];
+    // Async smoke starts hidden until the current schedule and animation sample are applied.
     model.visible = false;
   }
   return state;
@@ -164,29 +165,42 @@ function updateFish(model, { position, orbit }, time) {
   model.rotation.y = Math.atan2(headingZ, -headingX);
 }
 
-function updateSmoke(state, time) {
+function updateSmoke(state, time, level) {
   const { model, index, materials, placement: { position, scale, period, repeats, drift } } = state;
-  const phase = cycle(time + index * period / repeats, period);
-  if (state.phase === phase) return false;
-  state.phase = phase;
-  choosePose(state, phase);
-  const opacity = 0.32 * Math.sin(Math.PI * phase);
-  model.visible = opacity > 0.005;
-  if (model.visible) {
-    model.position.set(position[0] + drift[0] * phase, position[1] + drift[1] * phase, position[2] + drift[2] * phase);
-    const size = scale * (0.53 + phase * 0.47);
-    model.scale.set(size, size, size);
-    for (const material of materials) material.alpha = opacity;
+  const wasVisible = model.visible;
+  if (level === 0) {
+    if (wasVisible) {
+      model.visible = false;
+      for (const material of materials) material.alpha = 0;
+    }
+    state.phase = undefined;
+    return wasVisible;
   }
-  return true;
+  const phase = cycle(time + index * period / repeats, period);
+  const phaseChanged = state.phase !== phase;
+  if (!phaseChanged && state.smokeLevel === level) return false;
+  state.phase = phase;
+  state.smokeLevel = level;
+  const puffOpacity = 0.32 * Math.sin(Math.PI * phase);
+  if (phaseChanged) choosePose(state, phase);
+  model.visible = puffOpacity > 0.005;
+  if (model.visible) {
+    if (phaseChanged) {
+      model.position.set(position[0] + drift[0] * phase, position[1] + drift[1] * phase, position[2] + drift[2] * phase);
+      const size = scale * (0.53 + phase * 0.47);
+      model.scale.set(size, size, size);
+    }
+    for (const material of materials) material.alpha = puffOpacity * level;
+  }
+  return wasVisible || model.visible;
 }
 
-function updateMotion(state, time, phase, now, herd) {
+function updateMotion(state, time, phase, now, herd, smokeLevel) {
   const { model, placement } = state;
   const { id, period } = placement;
   if (id === 'mine') return updateMine(state, phase);
   if (id === 'livestock') return updateSheep(state, phase, herd);
-  if (id === 'smoke') return updateSmoke(state, time);
+  if (id === 'smoke') return updateSmoke(state, time, smokeLevel);
   if (id === 'research-bubbles') {
     if (state.lastNow !== undefined) state.elapsed += Math.max(0, Math.min(80, now - state.lastNow));
     state.lastNow = now;
@@ -211,6 +225,7 @@ export function mountEstateLiveMotion({ id, variant, root, loadModel, markDirty,
   let ready = placements.length === 0;
   let failed = false;
   let disposed = false;
+  let smokeLevel = 0;
   let sample;
 
   function release() {
@@ -218,8 +233,7 @@ export function mountEstateLiveMotion({ id, variant, root, loadModel, markDirty,
     states.length = 0;
   }
 
-  async function mount(placement, index) {
-    const model = await loadModel(motion.assets[placement.id].path);
+  function install(model, placement, index) {
     if (disposed || failed || root.destroyed) {
       destroyModel(model);
       return;
@@ -233,33 +247,64 @@ export function mountEstateLiveMotion({ id, variant, root, loadModel, markDirty,
     }
   }
 
+  function mount(placement, index) {
+    try {
+      const model = loadModel(motion.assets[placement.id].path);
+      if (model instanceof Promise) return model.then(loaded => install(loaded, placement, index));
+      install(model, placement, index);
+    } catch (error) {
+      return Promise.reject(error);
+    }
+  }
+
+  function finish() {
+    if (disposed || root.destroyed) return;
+    if (sample) for (const state of states) updateMotion(state, ...sample, smokeLevel);
+    root.addChild(...states.map(({ model }) => model));
+    ready = true;
+    onReady?.();
+    markDirty();
+  }
+
+  function fail(error) {
+    if (disposed || root.destroyed) return;
+    failed = true;
+    release();
+    onError?.(error);
+    markDirty();
+  }
+
   if (!ready) {
     const requests = placements.flatMap(placement =>
-      Array.from({ length: placement.repeats ?? 1 }, (_, index) => mount(placement, index)));
-    void Promise.all(requests).then(() => {
-      if (disposed || root.destroyed) return;
-      if (sample) for (const state of states) updateMotion(state, ...sample);
-      root.addChild(...states.map(({ model }) => model));
-      ready = true;
-      onReady?.();
-      markDirty();
-    }).catch((error) => {
-      if (disposed || root.destroyed) return;
-      failed = true;
-      release();
-      onError?.(error);
-      markDirty();
-    });
+      Array.from({ length: placement.repeats ?? 1 }, (_, index) => mount(placement, index))).filter(Boolean);
+    if (requests.length) void Promise.all(requests).then(finish).catch(fail);
+    else {
+      try {
+        finish();
+      } catch (error) {
+        fail(error);
+      }
+    }
   }
 
   return {
     get ready() { return ready && !disposed; },
     get failed() { return failed; },
+    setSmokeLevel(level) {
+      if (smokeLevel === level) return;
+      smokeLevel = level;
+      if (!sample || !ready || disposed) return;
+      let changed = false;
+      for (const state of states) {
+        if (state.placement.id === 'smoke' && updateSmoke(state, sample[0], level)) changed = true;
+      }
+      if (changed) markDirty();
+    },
     update(time, phase = 0, now = time * 1000, herd) {
       sample = [time, phase, now, herd];
       if (!ready || disposed) return false;
       let changed = false;
-      for (const state of states) if (updateMotion(state, ...sample)) changed = true;
+      for (const state of states) if (updateMotion(state, ...sample, smokeLevel)) changed = true;
       if (changed) markDirty();
       return changed;
     },

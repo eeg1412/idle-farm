@@ -61,9 +61,9 @@ export async function readWorldSave(db, slot = 'current') {
   return record === undefined ? null : readRecord(record, slot);
 }
 
-function transact(db, operate) {
+function transact(db, operate, mode = 'readwrite') {
   return new Promise((resolve, reject) => {
-    const tx = db.transaction(storeName, 'readwrite');
+    const tx = db.transaction(storeName, mode);
     const store = tx.objectStore(storeName);
     let result;
     let reason;
@@ -161,6 +161,48 @@ export async function replaceWorldSave(db, world, expectedRevision, { clearBacku
     const record = encodeWorld(next);
     if (clearBackup) store.delete('previous');
     else store.put(amounts(saved, decimalText, signedDecimalText), 'previous');
+    store.put(record, 'current');
+    return next;
+  });
+}
+
+const invalidSchemaVersion = Symbol('invalid schema version');
+
+function saveSlotState(record, slot) {
+  if (record === undefined) return { state: 'missing' };
+  let state = 'valid';
+  try {
+    readRecord(record, slot);
+  } catch (error) {
+    state = error.code;
+  }
+  const version = record?.schemaVersion;
+  const schemaVersion = version !== null && typeof version === 'object' ? invalidSchemaVersion : version;
+  return { state, revision: recordRevision(record), schemaVersion };
+}
+
+function unsupportedSaveState(current, previous) {
+  const primary = saveSlotState(current, 'current');
+  if (primary.state !== 'unsupported-version' && primary.state !== 'corrupt-current') return null;
+  const backup = saveSlotState(previous, 'previous');
+  return primary.state === 'unsupported-version' || backup.state === 'unsupported-version' ? [primary, backup] : null;
+}
+
+export function readUnsupportedWorldSave(db) {
+  return transact(db, (_store, current, previous) => unsupportedSaveState(current, previous), 'readonly');
+}
+
+export function resetUnsupportedWorldSave(db, world, expected) {
+  return transact(db, (store, current, previous) => {
+    const actual = unsupportedSaveState(current, previous);
+    if (!actual || !expected || actual.some(({ state, revision, schemaVersion }, index) => {
+      const observed = expected[index];
+      return !observed || state !== observed.state || revision !== observed.revision ||
+        !Object.is(schemaVersion, observed.schemaVersion);
+    })) throw new WorldSaveError('revision-conflict');
+    const next = { ...world, revision: nextRevision(world.revision, current, previous) };
+    const record = encodeWorld(next);
+    store.delete('previous');
     store.put(record, 'current');
     return next;
   });

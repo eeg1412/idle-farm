@@ -19,7 +19,7 @@ import { useCapsules } from './game/capsules.js';
 import { viewportLayout } from './platform/layout.js';
 import {
   openWorldSave, readWorldSave, writeWorldSave, restoreWorldSave, settleOfflineWorld, acknowledgeOffline,
-  replaceWorldSave, initializeAccountSeed,
+  readUnsupportedWorldSave, resetUnsupportedWorldSave, replaceWorldSave, initializeAccountSeed,
 } from './platform/world-save.js';
 import { createSaveQueue } from './platform/save-queue.js';
 import { startPwaUpdates } from './platform/pwa-update.js';
@@ -446,13 +446,21 @@ async function initialize(recovery) {
       catch (failure) { backupError = failure; }
     }
     const versionError = backupError ?? error;
-    status = versionError.code === 'unsupported-version'
-      ? { title: '这份经营记录无法读取', message: saveFormatMessage }
-      : corrupted && (!backupError || backupError.code === 'corrupt-previous') ? { title: '这份经营记录无法读取',
+    if (versionError.code === 'unsupported-version') {
+      try {
+        const unsupportedSave = await readUnsupportedWorldSave(db);
+        if (!unsupportedSave) { staleSave(); return; }
+        status = { title: '这份经营记录无法读取', message: saveFormatMessage, unsupportedSave };
+      } catch {
+        status = { title: '暂时无法打开庄园', retry: retryInitialization };
+      }
+    } else {
+      status = corrupted && (!backupError || backupError.code === 'corrupt-previous') ? { title: '这份经营记录无法读取',
         message: backup ? '备份之后的经营进度可能会丢失。' : '没有可用的上次经营记录。',
         recovery: backup ? { revision: backup.revision, wallAnchorMs: backup.wallAnchorMs, corruptRevision: error.revision } : null,
         corruptRevision: error.revision, recoverable: Boolean(backup), replaceable: !backup }
         : { title: '暂时无法打开庄园', retry: retryInitialization };
+    }
     paint();
   }
 }
@@ -644,6 +652,14 @@ function importSave(candidate) {
   });
 }
 
+function freshSave() {
+  const draft = newWorld(Date.now(), null);
+  initializeAccountSeed(draft);
+  synchronizeWorldCalendar(draft, draft.wallAnchorMs);
+  settleTaskRewards(draft);
+  return draft;
+}
+
 function clearSave() {
   const epoch = worldEpoch;
   return enqueue(async () => {
@@ -651,11 +667,7 @@ function clearSave() {
       return { ok: false, message: '经营记录已变化，请重新确认。' };
     }
     try {
-      const draft = newWorld(Date.now(), null);
-      initializeAccountSeed(draft);
-      synchronizeWorldCalendar(draft, draft.wallAnchorMs);
-      settleTaskRewards(draft);
-      const next = await replaceWorldSave(db, draft, world.revision, { clearBackup: true });
+      const next = await replaceWorldSave(db, freshSave(), world.revision, { clearBackup: true });
       activateReplacement(next);
       return { ok: true, message: '存档已清除，新庄园已准备好' };
     } catch (error) {
@@ -676,9 +688,26 @@ const view = createGameView(app, dispatch, () => {
   if (recovery) return enqueueCurrent(() => status?.recovery === recovery && initialize(recovery));
 }, () => {
   const confirmation = status;
-  if (!confirmation?.replaceable) return;
+  if (!confirmation?.confirmReplace || confirmation.replacing ||
+      (!confirmation.replaceable && !confirmation.unsupportedSave)) return;
   return enqueueCurrent(async () => {
-    if (status !== confirmation) return;
+    if (status !== confirmation || !confirmation.confirmReplace) return;
+    if (confirmation.unsupportedSave) {
+      status = { ...confirmation, replacing: true };
+      paint();
+      try {
+        const next = await resetUnsupportedWorldSave(db, freshSave(), confirmation.unsupportedSave);
+        activateReplacement(next);
+      } catch (error) {
+        if (error.code === 'revision-conflict') staleSave();
+        else {
+          status = { ...confirmation };
+          paint();
+          view.toast('暂时无法删除存档，请稍后重试。');
+        }
+      }
+      return;
+    }
     try {
       const draft = newWorld(Date.now(), null);
       initializeAccountSeed(draft);

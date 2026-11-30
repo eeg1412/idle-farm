@@ -1,9 +1,6 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { createEstateGlb } from './estate-live-glb.mjs';
 import { drawManager } from '../assets/source/art/estate-managers/model.mjs';
-import {
-  drawMerchantBedTransition, drawPackedMerchantCamp, drawSleepingMerchant,
-} from '../assets/source/art/estate-managers/merchant-sleep.mjs';
 import { farmProfiles } from '../assets/source/art/estate-managers/profiles-farm.mjs';
 import { townProfiles } from '../assets/source/art/estate-managers/profiles-town.mjs';
 
@@ -32,27 +29,6 @@ for (const profile of profiles) {
     });
     return doc.add('nodes', { name, mesh });
   });
-  if (profile.id.startsWith('merchant-')) {
-    const surface = (name, draw) => addSurface(name, { draw: ink => draw({ ...ink, litByScene: true }) }, {
-      atlasSize: [256, 1024],
-    });
-    const append = (name, mesh) => nodes.push(doc.add('nodes', { name, mesh }));
-    const sleeping = surface('Pose 8', ink => drawSleepingMerchant(ink, profile));
-    const standingAtCamp = surface('Pose 9', ink => drawMerchantBedTransition(ink, profile, 'entry', 0));
-    append('Pose 8', sleeping);
-    for (const sequence of ['entry', 'wake']) {
-      for (let frame = 0; frame < 12; frame++) {
-        const name = 'Pose ' + nodes.length;
-        let mesh;
-        if (sequence === 'entry' && frame === 0 || sequence === 'wake' && frame === 11) mesh = standingAtCamp;
-        else if (sequence === 'entry' && frame === 11 || sequence === 'wake' && frame === 0) mesh = sleeping;
-        else mesh = surface(name, ink => drawMerchantBedTransition(ink, profile, sequence, frame / 11));
-        append(name, mesh);
-      }
-    }
-    append('Camp Packed', surface('Camp Packed', drawPackedMerchantCamp));
-  }
-
   // A standard viewer opens the idle pose. The estate runtime selects Poses and switches visibility.
   doc.gltf.scenes[0] = { name: 'Idle', nodes: [nodes[0]] };
   doc.add('scenes', { name: 'Poses', nodes });

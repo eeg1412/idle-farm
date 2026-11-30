@@ -14,6 +14,31 @@ const staticSunProjection = Object.freeze({
   x: -estateDaylight.direction[0] / estateDaylight.direction[1],
   y: -estateDaylight.direction[2] / estateDaylight.direction[1] * pitchSin,
 });
+// Sample paired sky directions at two inclinations. Higher geometry blocks
+// more of the sky beyond its footprint while low geometry stays close to it.
+const skyProjections = Array.from({ length: 16 }, (_, index) => {
+  const angle = index * Math.PI / 8;
+  const near = index % 2 === 0;
+  const reach = near ? 0.52 : 0.96;
+  return { x: Math.cos(angle) * reach, y: Math.sin(angle) * reach * pitchSin, weight: (near ? 2 : 1) / 24 };
+});
+
+function luminance([red, green, blue]) {
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+}
+
+function skyOcclusionOpacity(day) {
+  const ambient = luminance(day.sky);
+  // Ease in from the dim night palette. As sunlight reaches the ground,
+  // the occluded sky contributes a smaller share of its illumination.
+  const twilight = Math.max(0, Math.min(1, (ambient - 0.14) / 0.13));
+  const direct = luminance(day.radiance) * day.strength * Math.max(0, day.direction[1]);
+  const skyShare = ambient / Math.max(projectionEpsilon, ambient + direct);
+  // Keep the dawn boost on the morning arc, fading with its sky light share.
+  const eastward = Math.max(0, -day.direction[0]);
+  const strength = 0.28 + 0.22 * (eastward * skyShare) ** 2;
+  return strength * twilight * twilight * (3 - 2 * twilight) * skyShare;
+}
 
 function daylightProjection([right, up, toward]) {
   const scale = Math.min(1 / up, maxShadowReach / Math.max(projectionEpsilon, Math.hypot(right, toward)));
@@ -261,6 +286,19 @@ function paintDaylight(context, casters, receivers, scratch, slope) {
   return hasShadow;
 }
 
+function paintSkyOcclusion(context, casters, receivers, scratch) {
+  context.save();
+  // Each sample unions all casters. Steeper rays contribute more to the contact shadow.
+  context.globalCompositeOperation = 'lighter';
+  let painted = false;
+  for (const slope of skyProjections) {
+    context.globalAlpha = slope.weight;
+    if (paintDaylight(context, casters, receivers, scratch, slope)) painted = true;
+  }
+  context.restore();
+  return painted;
+}
+
 function paintPoint(mask, diffuse, casters, receivers, bounds, light, scratch) {
   let hasShadow = false;
   mask.fillStyle = '#fff';
@@ -315,6 +353,9 @@ function updateCasters(cache, active, instances) {
 // Region polygons and holes use map coordinates. Elevation uses physical map units.
 // Moving parts can cast from the point light without invalidating the estate-wide daylight mask.
 export function mountEstateGroundLight(layer, width, height, regions) {
+  const skyOcclusion = layer.addChild(new Sprite({
+    label: 'estate-sky-occlusion', visible: false, alpha: 0, eventMode: 'none', tint: 0x000000,
+  }));
   const sunShadow = layer.addChild(new Sprite({
     label: 'estate-daylight-shadows', visible: false, eventMode: 'none', blendMode: 'multiply', tint: groundSunTint,
   }));
@@ -324,6 +365,8 @@ export function mountEstateGroundLight(layer, width, height, regions) {
   const receivers = prepareReceivers(width, height, regions);
   const mapBounds = { x: 0, y: 0, width, height };
   const daylightResolution = Math.min(1, 512 / width);
+  // Linear sampling smooths the discrete sky samples across map pixels.
+  const skyResolution = Math.min(1, 192 / width);
   const pointResolution = Math.min(1, maxTextureSide / width);
   const pointWidth = Math.max(1, Math.ceil(width * pointResolution));
   const pointHeight = Math.max(1, Math.ceil(Math.min(height, width) * pointResolution));
@@ -335,21 +378,24 @@ export function mountEstateGroundLight(layer, width, height, regions) {
   const masks = { daylight: undefined, point: undefined };
   const pointTint = new Color();
   const daylightTint = new Color();
-  let daylightRaster, pointRaster, diffuseRaster, lastPoint;
+  let daylightRaster, skyRaster, pointRaster, diffuseRaster, lastPoint;
   let sunProjection = staticSunProjection;
   let daylightDirty = false;
   let daylightStyleDirty = false;
+  let skyDirty = false;
+  let hasSkyOcclusion = false;
 
   return {
-    setDaylight(day) {
+    setDaylight(day, castGroundShadows = true) {
       if (sunShadow.destroyed) return false;
-      let projection = staticSunProjection;
-      let alpha = 1;
+      let projection = castGroundShadows ? staticSunProjection : undefined;
+      let alpha = castGroundShadows ? 1 : 0;
       let tint = groundSunTint;
+      const skyAlpha = day && castGroundShadows ? skyOcclusionOpacity(day) : 0;
       if (day) {
         const up = day.direction[1];
         // The tint already fades with direct irradiance as the sun approaches the horizon.
-        alpha = up > projectionEpsilon && day.strength > projectionEpsilon ? 1 : 0;
+        alpha = castGroundShadows && up > projectionEpsilon && day.strength > projectionEpsilon ? 1 : 0;
         projection = alpha > 0 ? daylightProjection(day.direction) : undefined;
         if (projection) {
           tint = daylightTint.setValue(day.sky.map((sky, channel) => {
@@ -361,7 +407,7 @@ export function mountEstateGroundLight(layer, width, height, regions) {
       }
 
       const geometryChanged = sunProjection?.x !== projection?.x || sunProjection?.y !== projection?.y;
-      const styleChanged = sunShadow.alpha !== alpha || sunShadow.tint !== tint;
+      const styleChanged = sunShadow.alpha !== alpha || sunShadow.tint !== tint || skyOcclusion.alpha !== skyAlpha;
       if (geometryChanged) {
         sunProjection = projection;
         daylightDirty = true;
@@ -369,6 +415,7 @@ export function mountEstateGroundLight(layer, width, height, regions) {
       if (styleChanged) {
         sunShadow.alpha = alpha;
         sunShadow.tint = tint;
+        skyOcclusion.alpha = skyAlpha;
         daylightStyleDirty = true;
       }
       return geometryChanged || styleChanged;
@@ -377,6 +424,21 @@ export function mountEstateGroundLight(layer, width, height, regions) {
       if (sunShadow.destroyed) return false;
       const changedCasters = updateCasters(cache, daylightCasters, staticInstances);
       const daylightChanged = changedCasters || daylightDirty || daylightStyleDirty;
+      skyDirty ||= changedCasters;
+      if (skyDirty && skyOcclusion.alpha > 0) {
+        hasSkyOcclusion = false;
+        if (daylightCasters.length) {
+          skyRaster ??= makeRaster(Math.ceil(width * skyResolution), Math.ceil(height * skyResolution));
+          const context = resetRaster(skyRaster.source, mapBounds);
+          hasSkyOcclusion = paintSkyOcclusion(context, daylightCasters, receivers, scratch);
+          if (hasSkyOcclusion) {
+            skyRaster.source.update();
+            placeRaster(skyOcclusion, skyRaster, mapBounds);
+          }
+        }
+        skyDirty = false;
+      }
+      skyOcclusion.visible = hasSkyOcclusion && skyOcclusion.alpha > 0;
       if (changedCasters || daylightDirty) {
         let painted = false;
         if (sunProjection && daylightCasters.length) {
@@ -458,8 +520,10 @@ export function mountEstateGroundLight(layer, width, height, regions) {
     },
     getMask() { return masks; },
     destroy() {
+      if (!skyOcclusion.destroyed) skyOcclusion.destroy();
       if (!sunShadow.destroyed) sunShadow.destroy();
       if (!pointDiffuse.destroyed) pointDiffuse.destroy();
+      skyRaster?.texture.destroy(true);
       daylightRaster?.texture.destroy(true);
       pointRaster?.texture.destroy(true);
       diffuseRaster?.texture.destroy(true);

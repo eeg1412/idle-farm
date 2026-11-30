@@ -12,6 +12,7 @@ import managerPortraits from '../content/manager-portraits.json' with { type: 'j
 import { compact } from './numbers.js';
 import { gameHistory, pageForRoute, routeForPage } from './navigation.js';
 import { estateMapAssetPaths, mountEstateMap } from './estate-map.js';
+import { createEstateClock } from './estate-day-cycle.js';
 import { createEstateWeatherSession } from './estate-weather.js';
 import { estateAnimalCloudAssetPath, estateCloudAssetPath, estateCloudAssetUrl } from './estate-clouds.js';
 import { estateBirdAssetPath } from './estate-atmosphere.js';
@@ -264,6 +265,7 @@ const iconCacheLimit = 200;
 const sceneCacheLimit = 40;
 // Upper bound on how long an unchanged frame may stay on screen without a render.
 const idleRenderMs = 1000;
+const estateOpeningWaitMs = 8000;
 // Space kept around the middle float's text area; a press inside it moves the float above the press.
 const floatMargin = 40;
 // Production yield floats: lifetime, rise and the icon size beside 「+数量」.
@@ -535,6 +537,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   let parkedEstateAtmosphere;
   let parkedEstateWeather;
   let parkedEstateLiveScenes;
+  let parkedEstateRoaming;
+  let retainedEstateLighting;
   let lastResearchReady;
   // Any change to the stage sets this; the stage is rendered only on dirty frames (plus a slow
   // safety refresh), never skipped when something may have changed.
@@ -544,8 +548,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   const openingTasks = createLoadingTasks(markDirty);
   const weatherCloudUrl = estateCloudAssetUrl();
   const estateWeatherSession = createEstateWeatherSession();
-  // One cosmetic clock per browser session, shared across page and map rebuilds.
-  const estateDayTimeOffset = 8 - performance.now() / 1000;
+  const estateDayMode = new URLSearchParams(browser?.location?.search).get('estateDay');
+  const estateClock = createEstateClock(undefined, { preview: estateDayMode === '60' });
+  const estateSessionSeed = Math.floor(Math.random() * 0x100000000);
+  let estateOpeningDeadline;
   let openingScreen;
   let progressTiming;
   let progressEpoch;
@@ -853,6 +859,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     retryStartup: () => saveManagement.retryInitialization?.(),
     onComplete: () => {
       const now = performance.now();
+      estateClock.start?.(now);
       estateWeatherSession.start(now);
       syncPlotVisibility?.();
       requestRender();
@@ -4776,10 +4783,16 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       lightingEnabled: app.renderer.type === RendererType.WEBGL,
       live3dEnabled: app.renderer.type === RendererType.WEBGL && app.renderer.context?.webGLVersion === 2,
       managerGenders: estateManagerGenders(world),
-      dayTimeOffset: estateDayTimeOffset,
+      estateClock,
+      sessionSeed: estateSessionSeed,
       retainedAtmosphere: parkedEstateAtmosphere,
       retainedWeather: parkedEstateWeather,
       retainedLiveScenes: parkedEstateLiveScenes,
+      retainedRoaming: parkedEstateRoaming,
+      retainedLighting: retainedEstateLighting,
+      freezeLighting: Boolean(modal || pendingModal),
+      renderer: app.renderer,
+      renderScale: layout.scale,
       weatherSession: estateWeatherSession,
       getWeatherCloud: () => textures.get(weatherCloudUrl),
       merchantUnlocked: merchantStatus(world).unlocked,
@@ -4792,9 +4805,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     parkedEstateAtmosphere = undefined;
     parkedEstateWeather = undefined;
     parkedEstateLiveScenes = undefined;
+    parkedEstateRoaming = undefined;
+    retainedEstateLighting = undefined;
     const map = estateMap;
     setupScrollTarget(parent, body, locals[homePage], 0, width, 0, height, map.height, undefined,
       [(scroll) => map.setViewport(scroll, height)]);
+    // The world can rebuild the map later in this tick, before Pixi renders it.
+    map.prepareBuildings(performance.now(), !document.hidden && !modal && !pendingModal);
   }
 
   function changeScroll(value, active = true) {
@@ -5133,6 +5150,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     catch (error) { flushRetainedAnimations(); throw error; }
     finally {
       // A non-map page (or a throwing build) cannot leave detached map animations alive.
+      parkedEstateRoaming?.destroy();
+      parkedEstateRoaming = undefined;
+      retainedEstateLighting = undefined;
       parkedEstateAtmosphere?.destroy();
       parkedEstateAtmosphere = undefined;
       parkedEstateWeather?.destroy();
@@ -5215,6 +5235,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     imagesInUse = new Set();
     parkedEstateAtmosphere = estateMap?.parkAtmosphere();
     parkedEstateWeather = estateMap?.parkWeather();
+    retainedEstateLighting = estateMap?.lightingSnapshot();
+    parkedEstateRoaming = estateMap?.parkRoaming();
     parkedEstateLiveScenes = estateMap?.parkLiveScenes();
     for (const child of root.removeChildren()) child.destroy({ children: true });
     controls = [];
@@ -5275,14 +5297,15 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         }, { tone: 'gold' });
       }
       if (status?.retry) ui.button('重新读取记录', status.retry, { tone: 'gold' });
-      if (status?.replaceable) {
+      const removing = Boolean(status?.unsupportedSave);
+      if (status?.replaceable || removing) {
         if (status.confirmReplace) {
-          ui.text('新建后将清除这份无法读取的经营记录。');
+          ui.text(removing ? '删除后将清除当前存档和备份，并从新庄园重新开始。' : '新建后将清除这份无法读取的经营记录。');
           ui.buttons([
-            { label: '取消', onClick: () => { status.confirmReplace = false; redraw(); } },
-            { label: '确认新建', onClick: replace, tone: 'danger' },
+            { label: '取消', disabled: status.replacing, onClick: () => { status.confirmReplace = false; redraw(); } },
+            { label: removing ? '确认删除' : '确认新建', disabled: status.replacing, onClick: replace, tone: 'danger' },
           ]);
-        } else ui.button('新建经营记录', () => {
+        } else ui.button(removing ? '删除存档' : '新建经营记录', () => {
           status.confirmReplace = true;
           status.confirmRestore = false;
           redraw();
@@ -5426,9 +5449,12 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     event.preventDefault();
   }
   const wheelCanvas = app.canvas;
+  const restoreEstateOutput = () => estateMap?.invalidateLiveScenes();
+  wheelCanvas.addEventListener('webglcontextrestored', restoreEstateOutput);
   wheelCanvas.addEventListener('wheel', preventScrollWheel, { passive: false });
   root.on('destroyed', () => {
     wheelCanvas.removeEventListener('wheel', preventScrollWheel);
+    wheelCanvas.removeEventListener('webglcontextrestored', restoreEstateOutput);
     scrollWheelEvent = undefined;
   });
 
@@ -5536,7 +5562,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   app.ticker.add(() => {
     if (notices || floating) drawFeedback();
     const now = performance.now();
-    openingScreen.update(now, !needsRender && !pendingRender && !building);
+    if (!openingScreen.complete) {
+      // Give only the first viewport's optional models time to settle. The shared
+      // deadline survives a rebuild and a failed asset keeps its own map status.
+      if (estateMap && !document.hidden) estateOpeningDeadline ??= now + estateOpeningWaitMs;
+      const estateSettled = !estateMap || now >= estateOpeningDeadline || estateMap.openingReady;
+      openingScreen.update(now, estateSettled && !needsRender && !pendingRender && !building);
+    }
     const weatherMapActive = Boolean(estateMap && !document.hidden && !modal && !pendingModal &&
       openingScreen.complete && !status?.busy);
     estateWeatherSession.update(now, !document.hidden && openingScreen.complete, weatherMapActive);
@@ -5632,6 +5664,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       if (!frameDirty && now - lastRenderAt < idleRenderMs) return;
       frameDirty = false;
       lastRenderAt = now;
+      estateMap?.renderLiveScenes();
       app.render();
       openingScreen.afterRender();
     }, undefined, UPDATE_PRIORITY.LOW);

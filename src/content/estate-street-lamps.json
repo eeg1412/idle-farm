@@ -1,0 +1,12 @@
+[
+  { "id": "north-bend-east", "x": 0.57436, "y": 0.25128 },
+  { "id": "north-bend-west", "x": 0.42308, "y": 0.31795 },
+  { "id": "market-bend", "x": 0.34359, "y": 0.54103 },
+  { "id": "pasture-bend", "x": 0.48462, "y": 0.76923 },
+  { "id": "orders-approach", "x": 0.18974, "y": 1.01026 },
+  { "id": "pond-approach", "x": 0.53077, "y": 1.22564 },
+  { "id": "mine-bend", "x": 0.39231, "y": 1.58974 },
+  { "id": "workshop-bend", "x": 0.38718, "y": 1.85385 },
+  { "id": "warehouse-bend", "x": 0.59231, "y": 2.13077 },
+  { "id": "south-bend", "x": 0.40769, "y": 2.24615 }
+]

@@ -3,8 +3,9 @@ import inkVisuals from '../content/estate-ink-visuals.json' with { type: 'json' 
 import groundCasters from '../content/estate-ground-casters.json' with { type: 'json' };
 import { mountEstateAtmosphere } from './estate-atmosphere.js';
 import { mountEstateGroundLight } from './estate-ground-light.js';
-import { estateDayAt, estateDaySeconds } from './estate-day-cycle.js';
+import { estateDayAt } from './estate-day-cycle.js';
 import { mountEstateNightGround } from './estate-night-ground.js';
+import { mountEstateStreetLamps } from './estate-street-lamps.js';
 import { estateMineCycleSeconds } from './estate-mine-cycle.js';
 import { mountEstateWeather } from './estate-weather.js';
 import { estateManagerAssetPaths, mountEstateManagerRoaming } from './estate-manager-roaming.js';
@@ -21,9 +22,23 @@ const buildingArtWidth = 536;
 const buildingArtHeight = 320;
 const signWidthRatio = 0.224;
 const taskGuideArrowHeight = 3;
+const smokeLeadSeconds = 2;
+const smokeHoldSeconds = 2;
+const smokeFadeSeconds = 1.35;
+const streetLampsKey = Symbol('estate-street-lamps');
 
 function cycle(time, period) {
   return (time % period) / period;
+}
+
+function workshopSmokeLevel(clock, shift) {
+  if (!shift) return 0;
+  const rate = clock.rate ?? 1;
+  const fadeInAt = shift.start - smokeLeadSeconds * rate;
+  const fadeOutAt = Math.max(shift.end, shift.homeAt) + smokeHoldSeconds * rate;
+  const fade = smokeFadeSeconds * rate;
+  const level = Math.max(0, Math.min(1, (clock.second - fadeInAt) / fade, (fadeOutAt + fade - clock.second) / fade));
+  return level * level * (3 - 2 * level);
 }
 
 // Centers use map-width units on both axes. Registrations use the 536 × 320 art coordinate system.
@@ -119,8 +134,9 @@ export function mountEstateMap(parent, {
   researchReady, ordersReady, returnGiftSites, guideTaskName, focusedIndex, layoutOverrides, retainedAtmosphere,
   weatherSession, getWeatherCloud, retainedWeather,
   merchantUnlocked = true, lightingEnabled = false,
-  managerGenders, live3dEnabled = false, retainedLiveScenes,
-  dayTimeOffset = 0,
+  managerGenders, live3dEnabled = false, retainedLiveScenes, retainedRoaming,
+  renderer, renderScale, retainedLighting, freezeLighting,
+  estateClock, sessionSeed,
 }) {
   const height = Math.round(width * estateMapAspect);
   const preload = width * 0.22;
@@ -129,10 +145,12 @@ export function mountEstateMap(parent, {
   const signGap = Math.max(2, Math.round(width * 0.009));
   const useGameLayout = Boolean(managerGenders) && !layoutOverrides;
   const liveScenes = new Map();
-  let groundLightPending = false;
-  let refreshGroundLight = () => {};
-  let day;
+  let groundLightPending = true;
+  let nightGroundPending = true;
+  let day = freezeLighting ? retainedLighting?.day : undefined;
   let dayTick = -1;
+  let rainwear = retainedLighting?.rainwear ?? false;
+  let castGroundShadows = freezeLighting ? retainedLighting?.castGroundShadows ?? true : true;
   const terrainColor = new Color();
   const labelSize = Math.max(13, Math.min(23, Math.round(signHeight * 0.76)));
   const guideHeight = Math.max(18, Math.min(20, Math.round(width * 0.05)));
@@ -150,6 +168,8 @@ export function mountEstateMap(parent, {
   const backgroundLayer = parent.addChild(new Container({ label: 'estate-background-layer' }));
   const groundLightLayer = parent.addChild(new Container({ label: 'estate-ground-light-layer', eventMode: 'none' }));
   const buildingLayer = parent.addChild(new Container({ label: 'estate-building-layer' }));
+  const streetLampLayer = useGameLayout && live3dEnabled && renderer &&
+    parent.addChild(new Container({ label: 'estate-road-furniture', eventMode: 'none' }));
   const signLayer = parent.addChild(new Container({ label: 'estate-sign-layer' }));
   const controlLayer = parent.addChild(new Container({ label: 'estate-control-layer' }));
   const weatherShadowLayer = parent.addChild(new Container({ label: 'estate-weather-shadow-layer' }));
@@ -193,6 +213,14 @@ export function mountEstateMap(parent, {
   const groundLight = lightingEnabled && mountEstateGroundLight(groundLightLayer, width, height);
   const nightGround = useGameLayout && live3dEnabled && mountEstateNightGround(groundLightLayer);
   if (nightGround) parent.once('destroyed', () => nightGround.destroy());
+  let streetLamps;
+  if (streetLampLayer) {
+    const options = { width, renderer, renderScale };
+    streetLamps = retainedLiveScenes?.get(streetLampsKey)?.attach(groundLightLayer, streetLampLayer, options) ??
+      mountEstateStreetLamps(groundLightLayer, streetLampLayer, options);
+    retainedLiveScenes?.delete(streetLampsKey);
+    parent.once('destroyed', () => streetLamps?.destroy());
+  }
 
   const entries = sites.map((site, index) => {
     const { id, label, hitInsetLeft = 0, signLift = 0 } = site;
@@ -248,29 +276,38 @@ export function mountEstateMap(parent, {
     }
     let liveScene;
     let liveMotion;
+    let smokeLevel = useGameLayout ? retainedLighting?.workshopSmoke?.[id] ?? 0 : 1;
     function mountMotion() {
       if (!liveScene?.ready || liveMotion) return;
-      liveMotion = mountEstateLiveMotion({ id, variant, root: liveScene.root,
-        loadModel: (path) => liveScene.loadModel(path), markDirty,
-        onError: (error) => showPartError('动件', error),
+      liveMotion = liveScene.motion ?? mountEstateLiveMotion({ id, variant, root: liveScene.root,
+        loadModel: (path) => liveScene.loadModel(path), markDirty: liveScene.invalidate,
+        onError: liveScene.onMotionError,
       });
+      if (renderer) liveScene.motion = liveMotion;
+      liveMotion.setSmokeLevel(smokeLevel);
+      if (liveMotion.failed) showModelStatus(`${label}动件加载失败`);
     }
     if (live3dEnabled) {
-      const options = { id: variant, unit, markDirty, assetUrl, onReady() {
-        if (day) liveScene?.setDaylight(day);
-        modelStatus.visible = false;
-        groundLightPending = true;
-        mountMotion();
-        markDirty();
-      }, onError(error) {
-        showModelStatus(`${label}模型加载失败`);
-        console.error(`庄园 ${id} 模型加载失败`, error);
-      } };
+      const options = {
+        id: variant, unit, markDirty, assetUrl, renderer, renderScale,
+        onMotionError: (error) => showPartError('动件', error),
+        onReady() {
+          if (day) liveScene?.setDaylight(day);
+          modelStatus.visible = false;
+          groundLightPending = true;
+          nightGroundPending = true;
+          mountMotion();
+        },
+        onError(error) {
+          showModelStatus(`${label}模型加载失败`);
+          console.error(`庄园 ${id} 模型加载失败`, error);
+        },
+      };
       liveScene = retainedLiveScenes?.get(variant)?.attach(art, options) ?? mountEstateLiveScene(art, options);
       retainedLiveScenes?.delete(variant);
       liveScenes.set(variant, liveScene);
       mountMotion();
-      parent.once('destroyed', () => liveMotion?.destroy());
+      if (!renderer) parent.once('destroyed', () => liveMotion?.destroy());
     }
     art.addChild(modelStatus);
     const sign = plaque.addChild(emptySprite(`estate-sign-${id}`));
@@ -340,12 +377,12 @@ export function mountEstateMap(parent, {
       markDirty();
     });
 
-    function update(time, now, getMinePhase, getLivestockHerd) {
+    function update(time, now, clockSample, roaming) {
       const motionTime = time + index * 0.73;
       const basePhase = site.motionPeriod ? cycle(motionTime, site.motionPeriod) : 0;
-      const phase = id === 'mine' && getMinePhase ? getMinePhase(time, basePhase) : basePhase;
+      const phase = id === 'mine' && roaming ? roaming.getMinePhase(clockSample, basePhase) : basePhase;
       const animated = id === 'processing' && liveScene?.update(phase);
-      const herd = id === 'livestock' ? getLivestockHerd?.(time) : undefined;
+      const herd = id === 'livestock' ? roaming?.getLivestockHerd(clockSample) : undefined;
       return liveMotion?.update(time + (site.smokePhase ?? 0), phase, now, herd) || animated;
     }
 
@@ -359,19 +396,33 @@ export function mountEstateMap(parent, {
     }
 
     const liveHalfHeight = (buildingArtHeight / 2 + estateLiveViewportPadding) * unit;
+    const liveCenterY = y + (renderer ? (liveScene?.offsetY ?? 0) * unit : 0);
     const shadow = lightingEnabled && (liveScene?.shadow ?? groundCasters[variant]);
     const groundLightInstance = shadow && liveScene && {
       cx: x, cy: y + liveScene.offsetY * unit, unit, meta: shadow,
     };
     return {
-      id, art, plaque, top: Math.min(top, y - liveHalfHeight), bottom: Math.max(bottom, y + liveHalfHeight),
+      id, art, plaque, top: Math.min(top, liveCenterY - liveHalfHeight), bottom: Math.max(bottom, liveCenterY + liveHalfHeight),
       loadArt, update,
+      get smokeLevel() { return smokeLevel; },
+      setSmokeLevel(level) {
+        if (smokeLevel === level) return;
+        smokeLevel = level;
+        liveMotion?.setSmokeLevel(level);
+      },
       pause() { liveMotion?.pause(); },
+      get openingReady() {
+        if (!liveScene || liveScene.failed) return true;
+        if (!liveScene.ready) return false;
+        return (id !== 'mine' && id !== 'livestock') || liveMotion?.ready || liveMotion?.failed;
+      },
       get lightInstance() {
         return liveScene?.ready ? groundLightInstance : undefined;
       },
       managerSite: { x, y, unit, art, mapShiftX: x - mapCenterX, liveScene,
-        onManagerError: (error) => showPartError('管理员', error) },
+        onManagerError: (error) => showPartError('管理员', error),
+        showManagerError: () => showModelStatus(`${label}管理员加载失败`),
+      },
       // The entry's own hit area in map coordinates.
       bounds: { left, top: hitTop, right, bottom },
     };
@@ -379,35 +430,119 @@ export function mountEstateMap(parent, {
   for (const scene of retainedLiveScenes?.values() ?? []) scene.destroy();
   retainedLiveScenes?.clear();
 
-  let visibleEntries = [];
+  const visibleEntries = [];
   const visibleManagerSites = new Set();
-  const roaming = useGameLayout && live3dEnabled && mountEstateManagerRoaming({
-    width, genders: managerGenders, dayTimeOffset, markDirty,
-    sites: Object.fromEntries(entries.map(({ id, managerSite }) => [id, managerSite])),
-  });
-  if (roaming) parent.once('destroyed', () => roaming.destroy());
+  const workshops = entries.filter(({ id }) => id === 'processing' || id === 'refining');
+  let roaming;
+  if (useGameLayout && live3dEnabled) {
+    const managerSites = Object.fromEntries(entries.map(({ id, managerSite }) => [id, managerSite]));
+    const options = { width, genders: managerGenders, sites: managerSites };
+    roaming = retainedRoaming ?? mountEstateManagerRoaming({ sessionSeed });
+    roaming.attach(options);
+  } else retainedRoaming?.destroy();
+  parent.once('destroyed', () => roaming?.destroy());
   parent.once('destroyed', () => {
     for (const scene of liveScenes.values()) scene.destroy();
   });
-  if (groundLight) {
-    refreshGroundLight = () => {
-      const staticInstances = entries.flatMap((entry) => entry.lightInstance ? [entry.lightInstance] : []);
-      if (groundLight.update(undefined, staticInstances, { top: 0, height }, staticInstances)) markDirty();
-    };
-    refreshGroundLight();
-    parent.once('destroyed', () => groundLight.destroy());
+  if (groundLight) parent.once('destroyed', () => groundLight.destroy());
+
+  function applyDaylight() {
+    const tint = terrainColor.setValue(day.terrainTint).toNumber();
+    let changed = background.tint !== tint;
+    if (changed) background.tint = tint;
+    if (atmosphere.setDaylight(Math.min(1, day.strength * 1.8))) changed = true;
+    if (groundLight?.setDaylight(day, castGroundShadows)) groundLightPending = true;
+    if (streetLamps?.setDaylight(day)) changed = true;
+    for (const entry of visibleEntries) {
+      if (entry.managerSite.liveScene?.setDaylight(day)) changed = true;
+    }
+    nightGroundPending = true;
+    return changed;
   }
+
+  function prepareBuildings(now, active) {
+    const time = now / 1000;
+    const clockSample = useGameLayout && (active || !day) ? estateClock.sample() : undefined;
+    const lightTick = Math.floor(time * 10);
+    const rain = weatherSession?.rain ?? 0;
+    let changed = false;
+    if (clockSample) {
+      // Follow the rain layer's visibility boundary on the same frame.
+      const nextCastGroundShadows = rain === 0;
+      if (dayTick !== lightTick || castGroundShadows !== nextCastGroundShadows) {
+        dayTick = lightTick;
+        castGroundShadows = nextCastGroundShadows;
+        day = estateDayAt(clockSample);
+        day.strength *= 1 - 0.72 * rain;
+        changed = applyDaylight();
+      }
+      // The schedule applies to offscreen workshops and models still loading.
+      for (const entry of workshops) {
+        const shift = roaming?.getShift(entry.id, clockSample);
+        entry.setSmokeLevel(workshopSmokeLevel(clockSample, shift));
+      }
+    }
+    if (active) {
+      // Separate thresholds keep outfits stable as rain eases in and out.
+      rainwear = rain >= (rainwear ? 0.09 : 0.17);
+      if (roaming?.update(clockSample, visibleManagerSites, rainwear)) changed = true;
+      for (const entry of visibleEntries) {
+        if (entry.update(time, now, clockSample, roaming)) changed = true;
+      }
+    } else {
+      for (const entry of visibleEntries) entry.pause();
+    }
+    return changed;
+  }
+
+  function refreshGroundLighting() {
+    let changed = false;
+    if (groundLightPending) {
+      groundLightPending = false;
+      if (groundLight) {
+        const instances = entries.flatMap((entry) => entry.lightInstance ? [entry.lightInstance] : []);
+        changed = groundLight.update(undefined, instances);
+      }
+    }
+    if (nightGroundPending) {
+      nightGroundPending = false;
+      if (day && nightGround?.update(entries, day)) changed = true;
+    }
+    return changed;
+  }
+
+  // Rebuilt terrain and retained buildings share the same light sample while a dialog pauses it.
+  if (day) applyDaylight();
   return {
     height,
+    get openingReady() {
+      return visibleEntries.every((entry) => entry.openingReady &&
+        (!entry.managerSite.liveScene?.ready || roaming?.isReady(entry.id) !== false));
+    },
+    prepareBuildings,
+    lightingSnapshot() {
+      const workshopSmoke = Object.fromEntries(workshops.map(({ id, smokeLevel }) => [id, smokeLevel]));
+      return { day, rainwear, castGroundShadows, workshopSmoke };
+    },
     parkAtmosphere() { return atmosphere.park(); },
     parkWeather() { return weather?.park(); },
+    parkRoaming() {
+      const retained = roaming;
+      roaming = undefined;
+      return retained;
+    },
     parkLiveScenes() {
       const retained = new Map();
       for (const [id, scene] of liveScenes) retained.set(id, scene.park());
       liveScenes.clear();
+      if (streetLamps) {
+        retained.set(streetLampsKey, streetLamps.park());
+        streetLamps = undefined;
+      }
       return retained;
     },
     pauseAnimations() {
+      dayTick = -1;
       atmosphere.pause();
       weather?.pause();
       for (const entry of visibleEntries) entry.pause();
@@ -419,53 +554,37 @@ export function mountEstateMap(parent, {
     setViewport(scroll, viewportHeight) {
       atmosphere.setViewport(scroll, viewportHeight);
       weather?.setViewport(scroll, viewportHeight);
+      streetLamps?.setViewport(scroll, viewportHeight);
       const viewportEnd = scroll + viewportHeight;
-      visibleEntries = [];
+      visibleEntries.length = 0;
       visibleManagerSites.clear();
       for (const entry of entries) {
-        entry.art.visible = entry.bottom > scroll && entry.top < viewportEnd;
-        entry.plaque.visible = entry.bottom > scroll && entry.top < viewportEnd;
-        if (entry.art.visible) visibleEntries.push(entry);
-        else entry.pause();
-        if (entry.bottom > scroll - preload && entry.top < viewportEnd + preload) visibleManagerSites.add(entry.id);
-        if (entry.bottom > scroll - preload && entry.top < viewportEnd + preload) entry.loadArt();
+        const visible = entry.bottom > scroll && entry.top < viewportEnd;
+        if (!visible && entry.art.visible) entry.pause();
+        entry.art.visible = visible;
+        entry.plaque.visible = visible;
+        if (visible) visibleEntries.push(entry);
+        if (entry.bottom > scroll - preload && entry.top < viewportEnd + preload) {
+          visibleManagerSites.add(entry.id);
+          entry.loadArt();
+        } else entry.managerSite.liveScene?.releaseOutput();
       }
       if (day) for (const entry of visibleEntries) entry.managerSite.liveScene?.setDaylight(day);
     },
+    renderLiveScenes() {
+      refreshGroundLighting();
+      for (const entry of visibleEntries) entry.managerSite.liveScene?.renderOutput();
+      streetLamps?.renderOutput();
+    },
+    invalidateLiveScenes() {
+      for (const scene of liveScenes.values()) scene.invalidate();
+      streetLamps?.invalidate();
+    },
     update(now, atmosphereActive = false, buildingsActive = true) {
-      const time = now / 1000;
-      let animated = false;
-      const tick = Math.floor(time * 10);
-      if (useGameLayout && buildingsActive && dayTick !== tick) {
-        const worldTime = time + dayTimeOffset;
-        day = estateDayAt(worldTime);
-        day.cycleIndex = Math.floor(worldTime / estateDaySeconds);
-        day.strength *= 1 - 0.72 * (weatherSession?.rain ?? 0);
-        dayTick = tick;
-        const tint = terrainColor.setValue(day.terrainTint).toNumber();
-        if (background.tint !== tint) {
-          background.tint = tint;
-          animated = true;
-        }
-        if (atmosphere.setDaylight(Math.min(1, day.strength * 1.8))) animated = true;
-        if (groundLight?.setDaylight(day)) groundLightPending = true;
-        for (const entry of visibleEntries) {
-          if (entry.managerSite.liveScene?.setDaylight(day)) animated = true;
-        }
-        if (nightGround?.update(entries, day)) animated = true;
-      }
-      if (groundLightPending) {
-        groundLightPending = false;
-        refreshGroundLight();
-      }
+      let animated = prepareBuildings(now, buildingsActive);
+      if (refreshGroundLighting()) animated = true;
       if (atmosphere.update(now, atmosphereActive)) animated = true;
       if (weather?.update(now, atmosphereActive, day)) animated = true;
-      if (buildingsActive) {
-        if (atmosphereActive && roaming?.update(time, visibleManagerSites)) animated = true;
-        for (const entry of visibleEntries) {
-          if (entry.update(time, now, roaming?.getMinePhase, roaming?.getLivestockHerd)) animated = true;
-        }
-      } else for (const entry of visibleEntries) entry.pause();
       return animated;
     },
   };
