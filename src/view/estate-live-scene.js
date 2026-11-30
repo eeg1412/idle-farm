@@ -1,4 +1,4 @@
-import { Assets, Container, RenderTexture, Sprite, Texture } from 'pixi.js';
+import { Assets, Color, Container, RenderTexture, Sprite, Texture } from 'pixi.js';
 import { DirectionalLight, Model3D, Quaternion, Scene3DSource, View3D } from '@pixi/3d';
 import buildings from '../content/estate-live-buildings.json' with { type: 'json' };
 import { reportAssetLoadFailure } from './asset-url.js';
@@ -12,27 +12,37 @@ const worldUnitToMapWidth = 0.04;
 export const estateLiveViewportPadding = 128;
 const viewWidth = artWidth + 2 * estateLiveViewportPadding;
 const viewHeight = artHeight + 2 * estateLiveViewportPadding;
-const daylightColors = new WeakMap();
+const lightingColor = new Color();
 const axes = {
   x: { x: 1, y: 0, z: 0 },
   y: { x: 0, y: 1, z: 0 },
   z: { x: 0, y: 0, z: 1 },
 };
 
-function lightingColors(day) {
-  let sample = daylightColors.get(day);
-  if (!sample) {
-    const peak = Math.max(...day.radiance);
-    sample = {
-      sky: day.sky.map(linearToSrgb),
-      ground: day.bounce.map(linearToSrgb),
-      sun: peak ? day.radiance.map(channel => linearToSrgb(channel / peak)) : [1, 1, 1],
-      // The diffuse shader divides incident directional light by pi.
-      intensity: peak * (day.strength ?? 1) * Math.PI,
-    };
-    daylightColors.set(day, sample);
+const quantize = value => Math.round(value * 100) / 100;
+
+// The lighting a building scene receives, quantized like the street lamps so a new
+// sample redraws the scene only when an applied value changes.
+function sampleLighting(day, id) {
+  const peak = Math.max(...day.radiance);
+  // The diffuse shader divides incident directional light by pi.
+  const intensity = quantize(peak * (day.strength ?? 1) * Math.PI);
+  const values = [
+    lightingColor.setValue(day.sky.map(linearToSrgb)).toNumber(),
+    lightingColor.setValue(day.bounce.map(linearToSrgb)).toNumber(),
+    intensity,
+    quantize(estateBuildingNightLevel(day, id)),
+  ];
+  // An unlit sun's color and direction do not reach the image.
+  if (intensity > 0) {
+    values.push(lightingColor.setValue(day.radiance.map(channel => linearToSrgb(channel / peak))).toNumber(),
+      ...day.direction.map(quantize));
   }
-  return sample;
+  return values;
+}
+
+function sameLighting(a, b) {
+  return a?.length === b.length && b.every((value, i) => value === a[i]);
 }
 
 export function estateLiveBuildingAssetPaths() {
@@ -112,6 +122,7 @@ export function mountEstateLiveScene(art, options) {
   let sun;
   let nightFixtures;
   let daylight = estateDaylight;
+  let appliedLighting;
   const ambient = { skyColor: 0xffffff, groundColor: 0xffffff };
   let doorParts = [];
   let wheel;
@@ -126,6 +137,9 @@ export function mountEstateLiveScene(art, options) {
 
   function invalidate() {
     outputDirty = true;
+    // On the game map a hidden map scene is not composited; renderLiveScenes redraws its
+    // dirty output in the frame that scrolls it into view.
+    if (viewRoot && layer.parent?.visible === false) return;
     hooks?.markDirty?.();
   }
 
@@ -178,17 +192,18 @@ export function mountEstateLiveScene(art, options) {
     }
   }
 
-  function applyDaylight(sourceSun, fixtures) {
-    const sample = lightingColors(daylight);
-    ambient.skyColor = sample.sky;
-    ambient.groundColor = sample.ground;
-    sourceSun.color = sample.sun;
-    sourceSun.intensity = sample.intensity;
-    // Convert the single map-space sun to the authored building's local axes.
-    const [right, up, back] = daylight.direction;
-    sourceSun.position.set(right * cosYaw + back * sinYaw, up, -right * sinYaw + back * cosYaw);
-    sourceSun.lookAt({ x: 0, y: 0, z: 0 });
-    fixtures.setLevel(estateBuildingNightLevel(daylight, id));
+  function applyDaylight(sourceSun, fixtures, lighting) {
+    const [sky, ground, intensity, night, sunColor, right, up, back] = lighting;
+    ambient.skyColor = sky;
+    ambient.groundColor = ground;
+    sourceSun.intensity = intensity;
+    if (intensity > 0) {
+      sourceSun.color = sunColor;
+      // Convert the single map-space sun to the authored building's local axes.
+      sourceSun.position.set(right * cosYaw + back * sinYaw, up, -right * sinYaw + back * cosYaw);
+      sourceSun.lookAt({ x: 0, y: 0, z: 0 });
+    }
+    fixtures.setLevel(night);
   }
 
   function install(source) {
@@ -222,13 +237,15 @@ export function mountEstateLiveScene(art, options) {
       const nextSun = new DirectionalLight();
       nextView.root.addChild(nextSun, model);
       nextFixtures = mountEstateNightFixtures(nextView.root, id);
-      applyDaylight(nextSun, nextFixtures);
+      const lighting = sampleLighting(daylight, id);
+      applyDaylight(nextSun, nextFixtures, lighting);
 
       view = (viewRoot || layer).addChild(nextView);
       sun = nextSun;
       nightFixtures = nextFixtures;
       doorParts = modelDoors;
       wheel = wheelState;
+      appliedLighting = lighting;
     } catch (failure) {
       nextView?.destroy({ children: true });
       nextFixtures?.destroy();
@@ -239,7 +256,9 @@ export function mountEstateLiveScene(art, options) {
 
   function notifyReady() {
     hooks?.onReady?.();
-    invalidate();
+    outputDirty = true;
+    // Readiness also refreshes map-level ground light, so it always requests a canvas frame.
+    hooks?.markDirty?.();
   }
 
   function fail(failure) {
@@ -286,6 +305,8 @@ export function mountEstateLiveScene(art, options) {
     get ready() { return Boolean(view && !view.destroyed); },
     get failed() { return Boolean(error); },
     get root() { return controller.ready ? view.root : undefined; },
+    // The game map can prepare this scene's render target before it scrolls into view.
+    get needsOutput() { return Boolean(viewRoot && hooks && controller.ready && !target); },
     get motion() { return motion; },
     set motion(value) { motion = value; },
     onMotionError(error) { hooks?.onMotionError?.(error); },
@@ -322,10 +343,12 @@ export function mountEstateLiveScene(art, options) {
       return out;
     },
     setDaylight(day) {
-      if (daylight === day) return false;
       daylight = day;
       if (!controller.ready) return false;
-      applyDaylight(sun, nightFixtures);
+      const lighting = sampleLighting(day, id);
+      if (sameLighting(appliedLighting, lighting)) return false;
+      appliedLighting = lighting;
+      applyDaylight(sun, nightFixtures, lighting);
       outputDirty = true;
       return true;
     },

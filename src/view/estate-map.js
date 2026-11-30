@@ -431,6 +431,8 @@ export function mountEstateMap(parent, {
   retainedLiveScenes?.clear();
 
   const visibleEntries = [];
+  // Within the preload distance but off-screen.
+  const preloadEntries = [];
   const visibleManagerSites = new Set();
   const workshops = entries.filter(({ id }) => id === 'processing' || id === 'refining');
   let roaming;
@@ -557,6 +559,7 @@ export function mountEstateMap(parent, {
       streetLamps?.setViewport(scroll, viewportHeight);
       const viewportEnd = scroll + viewportHeight;
       visibleEntries.length = 0;
+      preloadEntries.length = 0;
       visibleManagerSites.clear();
       for (const entry of entries) {
         const visible = entry.bottom > scroll && entry.top < viewportEnd;
@@ -566,6 +569,7 @@ export function mountEstateMap(parent, {
         if (visible) visibleEntries.push(entry);
         if (entry.bottom > scroll - preload && entry.top < viewportEnd + preload) {
           visibleManagerSites.add(entry.id);
+          if (!visible) preloadEntries.push(entry);
           entry.loadArt();
         } else entry.managerSite.liveScene?.releaseOutput();
       }
@@ -574,6 +578,13 @@ export function mountEstateMap(parent, {
     renderLiveScenes() {
       refreshGroundLighting();
       for (const entry of visibleEntries) entry.managerSite.liveScene?.renderOutput();
+      // Spread target allocation and first renders of approaching buildings over frames.
+      const pending = preloadEntries.find((entry) => entry.managerSite.liveScene?.needsOutput);
+      if (pending) {
+        const { liveScene } = pending.managerSite;
+        if (day) liveScene.setDaylight(day);
+        liveScene.renderOutput();
+      }
       streetLamps?.renderOutput();
     },
     invalidateLiveScenes() {

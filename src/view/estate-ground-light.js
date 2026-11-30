@@ -257,6 +257,77 @@ function resetRaster(source, bounds) {
   return context;
 }
 
+// Conservative map-space box of every pixel a daylight-style projection of
+// `caster` can paint. Clipped vertices are convex combinations of the
+// caster's vertices, and the projection is affine in (x, y, h) for a fixed
+// receiver and slope, so the box corners bound every projected point.
+function expandShadowEnvelope(envelope, caster, receivers, slopes) {
+  if (!caster.vertices.length) return true;
+  const { left, right, top, bottom, low, high } = caster;
+  for (const receiver of receivers) {
+    const elevation = receiver.elevation;
+    if (high < elevation) continue;
+    const floorY = elevation * pitchCos;
+    for (const slope of slopes) {
+      for (const h of [low, high]) {
+        const rise = h - elevation;
+        const dx = rise * slope.x;
+        const dy = rise * slope.y - floorY;
+        const box = [left + dx, right + dx, top + dy, bottom + dy];
+        if (!box.every(Number.isFinite)) return false;
+        envelope.left = Math.min(envelope.left, box[0]);
+        envelope.right = Math.max(envelope.right, box[1]);
+        envelope.top = Math.min(envelope.top, box[2]);
+        envelope.bottom = Math.max(envelope.bottom, box[3]);
+      }
+    }
+  }
+  return true;
+}
+
+// Raster pixel rectangle covering the shadows of casters present in only one
+// of the two lists (added, removed, or re-prepared). Undefined when unbounded.
+function changedRegion(source, bounds, previous, current, receivers, slopes) {
+  const before = new Set(previous);
+  const after = new Set(current);
+  const envelope = { left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity };
+  for (const caster of previous) {
+    if (!after.has(caster) && !expandShadowEnvelope(envelope, caster, receivers, slopes)) return undefined;
+  }
+  for (const caster of current) {
+    if (!before.has(caster) && !expandShadowEnvelope(envelope, caster, receivers, slopes)) return undefined;
+  }
+  if (!(envelope.right >= envelope.left && envelope.bottom >= envelope.top)) return { x: 0, y: 0, width: 0, height: 0 };
+  if (![envelope.left, envelope.right, envelope.top, envelope.bottom].every(Number.isFinite)) return undefined;
+  const scaleX = source.width / bounds.width;
+  const scaleY = source.height / bounds.height;
+  // One extra pixel absorbs Float32 vertex rounding and edge coverage.
+  const x0 = Math.max(0, Math.floor((envelope.left - bounds.x) * scaleX) - 1);
+  const x1 = Math.min(source.width, Math.ceil((envelope.right - bounds.x) * scaleX) + 1);
+  const y0 = Math.max(0, Math.floor((envelope.top - bounds.y) * scaleY) - 1);
+  const y1 = Math.min(source.height, Math.ceil((envelope.bottom - bounds.y) * scaleY) + 1);
+  return { x: x0, y: y0, width: Math.max(0, x1 - x0), height: Math.max(0, y1 - y0) };
+}
+
+// Clear and repaint only `region` (raster pixels) with the full-raster transform.
+function repaintRegion(source, bounds, region, paint) {
+  const context = source.context2D;
+  context.resetTransform();
+  context.save();
+  const clip = new Path2D();
+  clip.rect(region.x, region.y, region.width, region.height);
+  context.clip(clip);
+  context.clearRect(region.x, region.y, region.width, region.height);
+  const scaleX = source.width / bounds.width;
+  const scaleY = source.height / bounds.height;
+  context.setTransform(scaleX, 0, 0, scaleY * pitchSin, -bounds.x * scaleX, -bounds.y * scaleY);
+  try {
+    return paint(context);
+  } finally {
+    context.restore();
+  }
+}
+
 function placeRaster(sprite, raster, { x, y, width, height }) {
   sprite.texture = raster.texture;
   sprite.position.set(x, y);
@@ -384,6 +455,9 @@ export function mountEstateGroundLight(layer, width, height, regions) {
   let daylightStyleDirty = false;
   let skyDirty = false;
   let hasSkyOcclusion = false;
+  // Caster lists (and sun projection) the raster pixels currently hold.
+  // Undefined when the raster was not repainted for the latest caster set.
+  let daylightPainted, skyPaintedCasters;
 
   return {
     setDaylight(day, castGroundShadows = true) {
@@ -429,27 +503,44 @@ export function mountEstateGroundLight(layer, width, height, regions) {
         hasSkyOcclusion = false;
         if (daylightCasters.length) {
           skyRaster ??= makeRaster(Math.ceil(width * skyResolution), Math.ceil(height * skyResolution));
-          const context = resetRaster(skyRaster.source, mapBounds);
-          hasSkyOcclusion = paintSkyOcclusion(context, daylightCasters, receivers, scratch);
+          const source = skyRaster.source;
+          const region = skyPaintedCasters
+            && changedRegion(source, mapBounds, skyPaintedCasters, daylightCasters, receivers, skyProjections);
+          const paint = (context) => paintSkyOcclusion(context, daylightCasters, receivers, scratch);
+          hasSkyOcclusion = region ? repaintRegion(source, mapBounds, region, paint) : paint(resetRaster(source, mapBounds));
+          skyPaintedCasters = daylightCasters.slice();
           if (hasSkyOcclusion) {
-            skyRaster.source.update();
+            source.update();
             placeRaster(skyOcclusion, skyRaster, mapBounds);
           }
+        } else {
+          skyPaintedCasters = undefined;
         }
         skyDirty = false;
+      } else if (skyDirty) {
+        // Changes skipped while the sky layer is hidden repaint the whole raster.
+        skyPaintedCasters = undefined;
       }
       skyOcclusion.visible = hasSkyOcclusion && skyOcclusion.alpha > 0;
       if (changedCasters || daylightDirty) {
         let painted = false;
         if (sunProjection && daylightCasters.length) {
           daylightRaster ??= makeRaster(Math.ceil(width * daylightResolution), Math.ceil(height * daylightResolution));
-          const context = resetRaster(daylightRaster.source, mapBounds);
-          painted = paintDaylight(context, daylightCasters, receivers, scratch, sunProjection);
+          const source = daylightRaster.source;
+          const projection = sunProjection;
+          const region = !daylightDirty && daylightPainted
+            && daylightPainted.projection.x === projection.x && daylightPainted.projection.y === projection.y
+            && changedRegion(source, mapBounds, daylightPainted.casters, daylightCasters, receivers, [projection]);
+          const paint = (context) => paintDaylight(context, daylightCasters, receivers, scratch, projection);
+          painted = region ? repaintRegion(source, mapBounds, region, paint) : paint(resetRaster(source, mapBounds));
+          daylightPainted = { projection, casters: daylightCasters.slice() };
           if (painted) {
-            daylightRaster.source.update();
+            source.update();
             placeRaster(sunShadow, daylightRaster, mapBounds);
             masks.daylight = { texture: daylightRaster.texture, ...mapBounds };
           }
+        } else {
+          daylightPainted = undefined;
         }
         if (!painted) {
           sunShadow.visible = false;
