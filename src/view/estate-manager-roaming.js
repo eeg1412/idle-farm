@@ -3,6 +3,7 @@ import routes from '../content/estate-manager-routes.json' with { type: 'json' }
 import { mountEstateManagerRaincoat } from './estate-manager-raincoat.js';
 import { mountEstateMerchantTent } from './estate-merchant-tent.js';
 import { estateMineCycleSeconds } from './estate-mine-cycle.js';
+import { estateModelKey } from './estate-live-scene.js';
 
 const artCenterX = 268;
 const artCenterY = 160;
@@ -326,10 +327,11 @@ function createContactShadowArt() {
   };
 }
 
-function installRigArt(rig, actor, root, path, getContactShadowArt) {
+function installRigArt(rig, actor, root, path, getContactShadowArt, attempt) {
   const { id, site: { liveScene: scene } } = rig;
   if (actor.destroyed) return;
-  if (rig.destroyed || root.destroyed || scene.root !== root) {
+  // A request that lost its opening deadline or preceded a retry no longer owns the rig.
+  if (rig.destroyed || root.destroyed || scene.root !== root || rig.attempt !== attempt || rig.failed) {
     actor.destroy({ children: true });
     return;
   }
@@ -368,18 +370,22 @@ function installRigArt(rig, actor, root, path, getContactShadowArt) {
   scene.invalidate();
 }
 
-function mountRigArt(rig, getContactShadowArt, onLoad) {
-  const { id, site: { liveScene: scene }, gender } = rig;
+function mountRigArt(rig, getContactShadowArt, onLoad, opening) {
+  const { id, site: { liveScene: scene }, gender, attempt } = rig;
   const path = managerPath(roleFor(id), gender);
   const root = scene.root;
+  if (opening) {
+    return scene.loadTrackedModel(path, 'Poses', opening,
+      (loaded) => installRigArt(rig, loaded, root, path, getContactShadowArt, attempt)).then(() => onLoad(rig));
+  }
   const actor = scene.loadModel(path, 'Poses');
   if (actor instanceof Promise) {
     return actor.then((loaded) => {
-      installRigArt(rig, loaded, root, path, getContactShadowArt);
+      installRigArt(rig, loaded, root, path, getContactShadowArt, attempt);
       onLoad(rig);
     });
   }
-  installRigArt(rig, actor, root, path, getContactShadowArt);
+  installRigArt(rig, actor, root, path, getContactShadowArt, attempt);
 }
 
 function setVisible(node, visible) {
@@ -705,10 +711,25 @@ export function mountEstateManagerRoaming({ sessionSeed }) {
   let shiftDay;
   const shifts = new Map();
 
-  function reportFailure(rig, error) {
-    if (rig.destroyed) return;
+  function reportFailure(rig, error, attempt = rig.attempt) {
+    if (rig.destroyed || rig.attempt !== attempt) return;
     rig.failed = true;
     rig.site.onManagerError?.(error);
+  }
+
+  // Visible sites' managers belong to the opening tasks while the opening screen shows.
+  function requestArt(rig) {
+    if (rig.requested || rig.failed) return;
+    rig.requested = true;
+    const { attempt, site: { art, openingLoads } } = rig;
+    const opening = art.visible && openingLoads?.active ? openingLoads : undefined;
+    try {
+      const pending = mountRigArt(rig, getContactShadowArt, poseLoadedRig, opening);
+      if (pending) void pending.catch((error) => reportFailure(rig, error, attempt));
+      else if (actorIsReady(rig)) rig.site.onManagerReady?.();
+    } catch (error) {
+      reportFailure(rig, error, attempt);
+    }
   }
 
   function shiftForDay(siteId, dayKey) {
@@ -761,7 +782,9 @@ export function mountEstateManagerRoaming({ sessionSeed }) {
   }
 
   function poseLoadedRig(rig) {
-    if (rig.destroyed || !rig.inView || !actorIsReady(rig)) return;
+    if (rig.destroyed || !actorIsReady(rig)) return;
+    rig.site.onManagerReady?.();
+    if (!rig.inView || !latestClock) return;
     const schedule = scheduleForDay(rig, latestClock);
     if (schedule) applyPose(rig, schedule, latestClock.second / (latestClock.rate ?? 1), latestRaining);
   }
@@ -790,7 +813,7 @@ export function mountEstateManagerRoaming({ sessionSeed }) {
           rigs.set(id, retained);
         } else {
           const phase = hashSite(id) % 997 / 997;
-          rigs.set(id, { id, route, site, gender, phase, requested: false });
+          rigs.set(id, { id, route, site, gender, phase, requested: false, attempt: 0 });
         }
       }
       for (const rig of previous.values()) destroyRig(rig);
@@ -844,15 +867,7 @@ export function mountEstateManagerRoaming({ sessionSeed }) {
         }
         if (!liveScene?.ready) continue;
         const schedule = scheduleForDay(rig, clock);
-        if (schedule && !rig.requested && !rig.failed) {
-          rig.requested = true;
-          try {
-            const pending = mountRigArt(rig, getContactShadowArt, poseLoadedRig);
-            void pending?.catch((error) => reportFailure(rig, error));
-          } catch (error) {
-            reportFailure(rig, error);
-          }
-        }
+        if (schedule) requestArt(rig);
         if (!rig.inView) {
           if (hideRig(rig)) {
             liveScene.invalidate();
@@ -867,6 +882,32 @@ export function mountEstateManagerRoaming({ sessionSeed }) {
         if (applyPose(rig, schedule, second, raining)) changed = true;
       }
       return changed;
+    },
+    // While a dialog pauses the map during the opening, visible managers still load so the
+    // opening can finish; posing waits for the next active update.
+    requestOpeningArt(visibleIds) {
+      if (destroyed) return;
+      for (const rig of rigs.values()) {
+        if (!visibleIds.has(rig.id) || !rig.site.art.visible || !rig.site.liveScene?.ready) continue;
+        if (!rig.path && !rig.failed) {
+          try {
+            initializeRig(rig, width);
+          } catch (error) {
+            reportFailure(rig, error);
+          }
+        }
+        if (rig.path) requestArt(rig);
+      }
+    },
+    // Reloads managers whose failed GLB task is being retried.
+    retryFailed(keys) {
+      for (const rig of rigs.values()) {
+        if (!rig.failed || !rig.requested || actorIsReady(rig)) continue;
+        if (!keys.has(estateModelKey(managerPath(roleFor(rig.id), rig.gender)))) continue;
+        rig.failed = false;
+        rig.requested = false;
+        rig.attempt += 1;
+      }
     },
     destroy() {
       if (destroyed) return;

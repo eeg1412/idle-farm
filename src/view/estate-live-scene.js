@@ -67,8 +67,30 @@ function newModel(source, path, scene) {
   return new Model3D({ source, scene, autoUpdate: false });
 }
 
+// Opening-task key of one GLB; every request of the same path shares it.
+export function estateModelKey(path) {
+  return `model:${path}`;
+}
+
+// GLBs being evicted before an opening retry. A new request waits for the eviction so it
+// never receives the source that the eviction is about to destroy.
+const unloadingSources = new Map();
+
+export function unloadEstateLiveSource(url) {
+  let unloading = unloadingSources.get(url);
+  if (!unloading) {
+    unloading = Assets.unload(url).catch(() => {}).finally(() => {
+      if (unloadingSources.get(url) === unloading) unloadingSources.delete(url);
+    });
+    unloadingSources.set(url, unloading);
+  }
+  return unloading;
+}
+
 function loadSource(url) {
   // Pixi owns the shared materials, geometry and textures for the finite estate asset set.
+  const unloading = unloadingSources.get(url);
+  if (unloading) return unloading.then(() => Assets.load({ src: url, parser: 'glb' }));
   return Assets.load({ src: url, parser: 'glb' });
 }
 
@@ -118,6 +140,10 @@ export function mountEstateLiveScene(art, options) {
   let resolveAssetUrl = options.assetUrl;
   let requested = false;
   let error;
+  // A retry or a lost opening deadline makes earlier responses stale.
+  let loadAttempt = 0;
+  let pendingLoad;
+  let tracked = false;
   let view;
   let sun;
   let nightFixtures;
@@ -279,9 +305,58 @@ export function mountEstateLiveScene(art, options) {
     if (controller.ready) notifyReady();
   }
 
-  function load() {
-    if (requested || !hooks || layer.destroyed) return;
+  // While the opening screen shows, a visible building's request and installation form one
+  // opening task. Its deadline or install error fails the task and this scene together.
+  function loadTracked(opening, attempt) {
+    tracked = true;
+    let ran = false;
+    const installCurrent = (source) => {
+      if (attempt === loadAttempt && !error && !layer.destroyed && !view) install(source);
+    };
+    const request = () => {
+      const url = resolveAssetUrl(file);
+      return Assets.cache.has(url) ? installCurrent(Assets.get(url)) : loadSource(url).then(installCurrent);
+    };
+    void opening.track(estateModelKey(file), () => {
+      ran = true;
+      return request();
+    }).then(() => {
+      if (attempt !== loadAttempt || layer.destroyed) return;
+      // Another holder of this key loaded the GLB; this scene installs its own model.
+      if (!ran && !view) installCurrent(Assets.get(resolveAssetUrl(file)));
+      if (controller.ready) notifyReady();
+    }).catch((failure) => {
+      if (attempt === loadAttempt) fail(failure);
+    });
+  }
+
+  // A request that started off-screen joins the opening tasks once the building is visible.
+  function adoptLoad(opening) {
+    if (tracked || !pendingLoad || view || error) return;
+    tracked = true;
+    const attempt = loadAttempt;
+    void opening.track(estateModelKey(file), () => pendingLoad.then(() => {
+      if (error) throw error;
+    })).catch((failure) => {
+      if (attempt !== loadAttempt || view || error) return;
+      loadAttempt += 1;
+      fail(failure);
+    });
+  }
+
+  function load(track = false) {
+    if (!hooks || layer.destroyed) return;
+    const opening = track && hooks.openingLoads?.active ? hooks.openingLoads : undefined;
+    if (requested) {
+      if (opening) adoptLoad(opening);
+      return;
+    }
     requested = true;
+    const attempt = ++loadAttempt;
+    if (opening) {
+      loadTracked(opening, attempt);
+      return;
+    }
     let url;
     try {
       url = resolveAssetUrl(file);
@@ -290,7 +365,13 @@ export function mountEstateLiveScene(art, options) {
       return;
     }
     if (Assets.cache.has(url)) finishLoading(Assets.get(url));
-    else void loadSource(url).then(finishLoading, fail);
+    else {
+      pendingLoad = loadSource(url).then((source) => {
+        if (attempt === loadAttempt) finishLoading(source);
+      }, (failure) => {
+        if (attempt === loadAttempt) fail(failure);
+      });
+    }
   }
 
   const controller = {
@@ -302,6 +383,7 @@ export function mountEstateLiveScene(art, options) {
     defaultOpen,
     shadow: registration.shadow,
     nightGroundLights: estateNightGroundLights(id),
+    modelPath: file,
     get ready() { return Boolean(view && !view.destroyed); },
     get failed() { return Boolean(error); },
     get root() { return controller.ready ? view.root : undefined; },
@@ -310,15 +392,38 @@ export function mountEstateLiveScene(art, options) {
     get motion() { return motion; },
     set motion(value) { motion = value; },
     onMotionError(error) { hooks?.onMotionError?.(error); },
+    onMotionReady() { hooks?.onMotionReady?.(); },
     invalidate,
     renderOutput,
     releaseOutput,
     load,
+    // An opening retry after the failed GLB left the Assets cache.
+    retry(track) {
+      if (!error || layer.destroyed) return;
+      error = undefined;
+      requested = false;
+      tracked = false;
+      pendingLoad = undefined;
+      load(track);
+    },
     loadModel(path, scene) {
       const url = resolveAssetUrl(path);
       // The map can render this tick, so cached parts must mount beside the cached building.
       if (Assets.cache.has(url)) return newModel(Assets.get(url), path, scene);
       return loadSource(url).then(source => newModel(source, path, scene));
+    },
+    // An opening task covers the part request and `install`, so install errors fail the task.
+    loadTrackedModel(path, scene, opening, install) {
+      let ran = false;
+      const request = () => {
+        const url = resolveAssetUrl(path);
+        if (Assets.cache.has(url)) return install(newModel(Assets.get(url), path, scene));
+        return loadSource(url).then(source => install(newModel(source, path, scene)));
+      };
+      return opening.track(estateModelKey(path), () => {
+        ran = true;
+        return request();
+      }).then(result => ran ? result : request());
     },
     // Native 536×320 art coordinates, including the registered y shift. Elevation is world y × PPU.
     worldFromArt(x, y, elevationPixels = 0, out = {}) {

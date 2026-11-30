@@ -10,7 +10,8 @@ import { estateMineCycleSeconds } from './estate-mine-cycle.js';
 import { mountEstateWeather } from './estate-weather.js';
 import { estateManagerAssetPaths, mountEstateManagerRoaming } from './estate-manager-roaming.js';
 import {
-  estateLiveArtBounds, estateLiveArtUnit, estateLiveBuildingAssetPaths, estateLiveViewportPadding, mountEstateLiveScene,
+  estateLiveArtBounds, estateLiveArtUnit, estateLiveBuildingAssetPaths, estateLiveViewportPadding, estateModelKey,
+  mountEstateLiveScene, unloadEstateLiveSource,
 } from './estate-live-scene.js';
 import { estateLiveMotionAssetPaths, mountEstateLiveMotion } from './estate-live-motion.js';
 import { assetUrl, reportAssetLoadFailure } from './asset-url.js';
@@ -67,6 +68,13 @@ export function estateMapAssetPaths() {
   return ['background', 'sign'].map(estateAssetPath).concat(
     estateManagerAssetPaths(), estateLiveBuildingAssetPaths(), estateLiveMotionAssetPaths(),
   );
+}
+
+// Evicts the GLBs of failed opening tasks (`model:<path>` keys) so a retry requests them again.
+export function releaseEstateModels(keys) {
+  const prefix = estateModelKey('');
+  return Promise.all([...keys].filter((key) => key.startsWith(prefix))
+    .map((key) => unloadEstateLiveSource(assetUrl(key.slice(prefix.length)))));
 }
 
 export function getEstateLayout() {
@@ -136,7 +144,7 @@ export function mountEstateMap(parent, {
   merchantUnlocked = true, lightingEnabled = false,
   managerGenders, live3dEnabled = false, retainedLiveScenes, retainedRoaming,
   renderer, renderScale, retainedLighting, freezeLighting,
-  estateClock, sessionSeed,
+  estateClock, sessionSeed, openingLoads,
 }) {
   const height = Math.round(width * estateMapAspect);
   const preload = width * 0.22;
@@ -276,12 +284,24 @@ export function mountEstateMap(parent, {
     }
     let liveScene;
     let liveMotion;
+    let managerFailed = false;
+    // A retried part that loads hides its failure text once no other part of the site has failed.
+    function clearRecoveredStatus() {
+      if (!modelStatus.visible || !liveScene?.ready || liveMotion?.failed || managerFailed) return;
+      modelStatus.visible = false;
+      markDirty();
+    }
     let smokeLevel = useGameLayout ? retainedLighting?.workshopSmoke?.[id] ?? 0 : 1;
     function mountMotion() {
       if (!liveScene?.ready || liveMotion) return;
+      // The opening waits for visible mine and livestock parts; their loads are opening tasks.
+      const opening = (id === 'mine' || id === 'livestock') && art.visible && openingLoads?.active
+        ? openingLoads : undefined;
+      const scene = liveScene;
       liveMotion = liveScene.motion ?? mountEstateLiveMotion({ id, variant, root: liveScene.root,
-        loadModel: (path) => liveScene.loadModel(path), markDirty: liveScene.invalidate,
-        onError: liveScene.onMotionError,
+        loadModel: (path) => scene.loadModel(path), markDirty: scene.invalidate,
+        trackModel: opening && ((path, install) => scene.loadTrackedModel(path, undefined, opening, install)),
+        onError: scene.onMotionError, onReady: scene.onMotionReady,
       });
       if (renderer) liveScene.motion = liveMotion;
       liveMotion.setSmokeLevel(smokeLevel);
@@ -289,8 +309,9 @@ export function mountEstateMap(parent, {
     }
     if (live3dEnabled) {
       const options = {
-        id: variant, unit, markDirty, assetUrl, renderer, renderScale,
+        id: variant, unit, markDirty, assetUrl, renderer, renderScale, openingLoads,
         onMotionError: (error) => showPartError('动件', error),
+        onMotionReady: clearRecoveredStatus,
         onReady() {
           if (day) liveScene?.setDaylight(day);
           modelStatus.visible = false;
@@ -388,11 +409,31 @@ export function mountEstateMap(parent, {
 
     let artRequested = false;
     function loadArt() {
-      if (artRequested) return;
+      // A visible building's model is an opening task while the opening screen shows.
+      const track = art.visible && Boolean(openingLoads?.active);
+      if (artRequested) {
+        if (track) liveScene?.load(true);
+        return;
+      }
       artRequested = true;
       if (liveScene?.ready || liveScene?.failed) return;
       showModelStatus(liveScene ? `${label}模型加载中` : '当前设备不支持庄园 3D');
-      liveScene?.load();
+      liveScene?.load(track);
+    }
+
+    // Reloads this site's parts whose failed GLB tasks are being retried.
+    function retryModels(keys) {
+      if (liveScene?.failed && keys.has(estateModelKey(liveScene.modelPath))) {
+        showModelStatus(`${label}模型加载中`);
+        liveScene.retry(art.visible);
+        return;
+      }
+      if (liveMotion?.failed && liveMotion.paths.some((path) => keys.has(estateModelKey(path)))) {
+        liveMotion.destroy();
+        if (liveScene.motion === liveMotion) liveScene.motion = undefined;
+        liveMotion = undefined;
+        mountMotion();
+      }
     }
 
     const liveHalfHeight = (buildingArtHeight / 2 + estateLiveViewportPadding) * unit;
@@ -403,7 +444,7 @@ export function mountEstateMap(parent, {
     };
     return {
       id, art, plaque, top: Math.min(top, liveCenterY - liveHalfHeight), bottom: Math.max(bottom, liveCenterY + liveHalfHeight),
-      loadArt, update,
+      loadArt, update, retryModels,
       get smokeLevel() { return smokeLevel; },
       setSmokeLevel(level) {
         if (smokeLevel === level) return;
@@ -411,6 +452,8 @@ export function mountEstateMap(parent, {
         liveMotion?.setSmokeLevel(level);
       },
       pause() { liveMotion?.pause(); },
+      // A failed visible model also fails its opening task, which keeps the opening screen up
+      // with its retry button; here a failure only stops waiting for a model that cannot arrive.
       get openingReady() {
         if (!liveScene || liveScene.failed) return true;
         if (!liveScene.ready) return false;
@@ -419,9 +462,20 @@ export function mountEstateMap(parent, {
       get lightInstance() {
         return liveScene?.ready ? groundLightInstance : undefined;
       },
-      managerSite: { x, y, unit, art, mapShiftX: x - mapCenterX, liveScene,
-        onManagerError: (error) => showPartError('管理员', error),
-        showManagerError: () => showModelStatus(`${label}管理员加载失败`),
+      managerSite: { x, y, unit, art, mapShiftX: x - mapCenterX, liveScene, openingLoads,
+        onManagerError: (error) => {
+          managerFailed = true;
+          showPartError('管理员', error);
+        },
+        showManagerError: () => {
+          managerFailed = true;
+          showModelStatus(`${label}管理员加载失败`);
+        },
+        onManagerReady: () => {
+          if (!managerFailed) return;
+          managerFailed = false;
+          clearRecoveredStatus();
+        },
       },
       // The entry's own hit area in map coordinates.
       bounds: { left, top: hitTop, right, bottom },
@@ -493,6 +547,7 @@ export function mountEstateMap(parent, {
       }
     } else {
       for (const entry of visibleEntries) entry.pause();
+      if (openingLoads?.active) roaming?.requestOpeningArt(visibleManagerSites);
     }
     return changed;
   }
@@ -548,6 +603,11 @@ export function mountEstateMap(parent, {
       atmosphere.pause();
       weather?.pause();
       for (const entry of visibleEntries) entry.pause();
+    },
+    // Opening retry: the failed GLBs have left the Assets cache; their consumers load again.
+    retryFailedModels(keys) {
+      for (const entry of entries) entry.retryModels(keys);
+      roaming?.retryFailed(keys);
     },
     siteBounds(id) {
       const bounds = entries.find((entry) => entry.id === id)?.bounds;

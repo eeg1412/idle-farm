@@ -11,7 +11,7 @@ import tinyLivestock from '../content/tiny-livestock.json' with { type: 'json' }
 import managerPortraits from '../content/manager-portraits.json' with { type: 'json' };
 import { compact } from './numbers.js';
 import { gameHistory, pageForRoute, routeForPage } from './navigation.js';
-import { estateMapAssetPaths, mountEstateMap } from './estate-map.js';
+import { estateMapAssetPaths, mountEstateMap, releaseEstateModels } from './estate-map.js';
 import { createEstateClock } from './estate-day-cycle.js';
 import { createEstateWeatherSession } from './estate-weather.js';
 import { estateAnimalCloudAssetPath, estateCloudAssetPath, estateCloudAssetUrl } from './estate-clouds.js';
@@ -265,7 +265,6 @@ const iconCacheLimit = 200;
 const sceneCacheLimit = 40;
 // Upper bound on how long an unchanged frame may stay on screen without a render.
 const idleRenderMs = 1000;
-const estateOpeningWaitMs = 8000;
 // Space kept around the middle float's text area; a press inside it moves the float above the press.
 const floatMargin = 40;
 // Production yield floats: lifetime, rise and the icon size beside 「+数量」.
@@ -551,7 +550,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   const estateDayMode = new URLSearchParams(browser?.location?.search).get('estateDay');
   const estateClock = createEstateClock(undefined, { preview: estateDayMode === '60' });
   const estateSessionSeed = Math.floor(Math.random() * 0x100000000);
-  let estateOpeningDeadline;
+  // The estate models the opening waits for are opening tasks with the same deadline as images.
+  const estateOpeningLoads = {
+    get active() { return openingTasks.active; },
+    track: (key, work) => openingTasks.run(key, () => loadWithDeadline(work)),
+  };
   let openingScreen;
   let progressTiming;
   let progressEpoch;
@@ -829,7 +832,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     await openingTasks.settlePending();
     const failedKeys = new Set(openingTasks.snapshot().failed.map((task) => task.key));
     const failed = [...failedImages].filter((url) => failedKeys.has('image:' + url));
-    await Promise.allSettled(failed.map((url) => {
+    // Failed estate GLBs leave the Assets cache the same way; a new request waits for the eviction.
+    const modelsReleased = loadWithDeadline(() => releaseEstateModels(failedKeys), 5000);
+    await Promise.allSettled([modelsReleased, ...failed.map((url) => {
       let unloading = unloadingImages.get(url);
       if (!unloading) {
         unloading = Assets.unload(url).catch(() => {}).finally(() => {
@@ -840,7 +845,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       // Keep the actual unload in the shared map even when this short wait times out;
       // a new request must never race an outstanding texture destruction.
       return loadWithDeadline(() => unloading, 5000);
-    }));
+    })]);
     for (const url of failed) failedImages.delete(url);
     for (const cache of [cropPlots, livestockTextures, fishTextures, miningTextures, workshopTextures]) {
       for (const [key, entry] of cache) {
@@ -850,6 +855,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     }
     plotSharedLoad = undefined;
     openingTasks.clearFailures(failedKeys);
+    // Failed building, part and manager models request again as new opening tasks.
+    estateMap?.retryFailedModels(failedKeys);
     openingScreen.retryArt();
     requestRender();
   }
@@ -4785,6 +4792,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       managerGenders: estateManagerGenders(world),
       estateClock,
       sessionSeed: estateSessionSeed,
+      openingLoads: estateOpeningLoads,
       retainedAtmosphere: parkedEstateAtmosphere,
       retainedWeather: parkedEstateWeather,
       retainedLiveScenes: parkedEstateLiveScenes,
@@ -5563,10 +5571,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (notices || floating) drawFeedback();
     const now = performance.now();
     if (!openingScreen.complete) {
-      // Give only the first viewport's optional models time to settle. The shared
-      // deadline survives a rebuild and a failed asset keeps its own map status.
-      if (estateMap && !document.hidden) estateOpeningDeadline ??= now + estateOpeningWaitMs;
-      const estateSettled = !estateMap || now >= estateOpeningDeadline || estateMap.openingReady;
+      // The first viewport's models finish loading first; a failed one is a failed opening
+      // task, which keeps the screen up with its retry button.
+      const estateSettled = !estateMap || estateMap.openingReady;
       openingScreen.update(now, estateSettled && !needsRender && !pendingRender && !building);
     }
     const weatherMapActive = Boolean(estateMap && !document.hidden && !modal && !pendingModal &&

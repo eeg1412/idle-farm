@@ -219,8 +219,10 @@ function destroyModel(model, materials = []) {
   for (const material of materials) material.destroy();
 }
 
-export function mountEstateLiveMotion({ id, variant, root, loadModel, markDirty, onError, onReady }) {
+// `trackModel(path, install)`, when given, loads one part as an opening task that includes its install.
+export function mountEstateLiveMotion({ id, variant, root, loadModel, trackModel, markDirty, onError, onReady }) {
   const placements = id === 'merchant' && variant === 'merchant-closed' ? [] : motion.placements[id] ?? [];
+  const paths = [...new Set(placements.map(placement => motion.assets[placement.id].path))];
   const states = [];
   let ready = placements.length === 0;
   let failed = false;
@@ -249,7 +251,9 @@ export function mountEstateLiveMotion({ id, variant, root, loadModel, markDirty,
 
   function mount(placement, index) {
     try {
-      const model = loadModel(motion.assets[placement.id].path);
+      const { path } = motion.assets[placement.id];
+      if (trackModel) return trackModel(path, loaded => install(loaded, placement, index));
+      const model = loadModel(path);
       if (model instanceof Promise) return model.then(loaded => install(loaded, placement, index));
       install(model, placement, index);
     } catch (error) {
@@ -290,6 +294,8 @@ export function mountEstateLiveMotion({ id, variant, root, loadModel, markDirty,
   return {
     get ready() { return ready && !disposed; },
     get failed() { return failed; },
+    // GLB paths of this building's parts.
+    get paths() { return paths; },
     setSmokeLevel(level) {
       if (smokeLevel === level) return;
       smokeLevel = level;
