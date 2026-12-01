@@ -187,7 +187,7 @@ function planChangeGrid(panel, changes) {
 }
 
 // Preview fixed at opening; only a new slider value or a failed confirm retakes the snapshot (on the next draw,
-// from the world it receives). Confirming sends that snapshot's changes and line count for applyOrderLines to match.
+// from the world it receives). Confirming sends that snapshot's changes, line count and clock for applyOrderLines to match.
 function showPlan(ui, order) {
   ui.dialog('排产', (panel) => {
     const local = panel.local;
@@ -244,7 +244,7 @@ function showPlan(ui, order) {
       { label: '取消', onClick: panel.close },
       { label: '确认排产', tone: 'gold', disabled: !plan.changes.length, reason: '无需改动', onClick: async () => {
         if (!panel.isActive()) return;
-        if (!await panel.action('applyOrderLines', current.id, plan.changes, plan.rootLines)) {
+        if (!await panel.action('applyOrderLines', current.id, plan.changes, plan.rootLines, plan.clockMs)) {
           if (!panel.isActive()) return;
           panel.float('情况有变，请重新排产', { tone: 'danger' });
           // Retaken on the next draw with the current world and the current line count.

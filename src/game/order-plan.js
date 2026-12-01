@@ -91,9 +91,11 @@ function chainNeeds(world, root, gap) {
 const tagged = (tags, slot) => [slot.recipe, slot.batch?.id].some((id) => id && (tags.products.has(id) || tags.materials.has(id)));
 
 // Empty slots, then slots waiting for inputs, then running slots by least progress; higher level first.
-function candidatePool(world, kind, tags) {
+// Progress is measured at `clockMs` (the preview's clock when confirming); a batch started after it
+// counts as negative progress and comes first among the running slots.
+function candidatePool(world, kind, tags, clockMs) {
   const tier = (slot) => !slot.batch ? (slot.recipe ? 1 : 0) : 2;
-  const clock = BigInt(world.clockMs);
+  const clock = BigInt(clockMs);
   const entries = slotGroup(world, kind).map((slot, index) => ({ slot, index }))
     .filter(({ slot }) => !tagged(tags, slot));
   return entries.sort((a, b) => {
@@ -178,8 +180,23 @@ function allocate(world, root, items, net, existing, pools, rootLines) {
   return { chosen, balanced };
 }
 
-const sameChange = (a, b) => a && b && a.kind === b.kind && a.index === b.index &&
-  a.from === b.from && a.to === b.to;
+// Changes as a multiset of (kind, from, to); slot index and running state are left out.
+const changeKey = ({ kind, from, to }) => JSON.stringify([kind, from, to]);
+const validChange = (change) => change !== null && typeof change === 'object' && typeof change.kind === 'string' &&
+  (change.from === null || typeof change.from === 'string') && typeof change.to === 'string';
+
+function sameChangeSet(planned, expected) {
+  if (planned.length !== expected.length) return false;
+  const counts = new Map();
+  for (const change of expected) counts.set(changeKey(change), (counts.get(changeKey(change)) ?? 0) + 1);
+  for (const change of planned) {
+    const key = changeKey(change);
+    const left = counts.get(key) ?? 0;
+    if (left === 0) return false;
+    counts.set(key, left - 1);
+  }
+  return true;
+}
 
 // Mutates `world`; callers run it on a copy.
 function executeChanges(world, changes) {
@@ -198,7 +215,8 @@ function lockedOrder(world, orderId) {
   return order?.status === 'locked' ? order : null;
 }
 
-function planChanges(world, order, requestedLines) {
+// `clockMs` orders the running slots of the selection pools (see candidatePool).
+function planChanges(world, order, requestedLines, clockMs = world.clockMs) {
   const root = order.item;
   if (!catalog.items[root]) return { status: 'blocked', reason: 'notAccepted' };
   const held = quantity(world, root) - activeMerchantHoldQuantity(world, root);
@@ -213,7 +231,7 @@ function planChanges(world, order, requestedLines) {
 
   const tags = orderItemTags(world);
   const pools = new Map();
-  for (const kind of new Set(items.map(slotKind))) pools.set(kind, candidatePool(world, kind, tags));
+  for (const kind of new Set(items.map(slotKind))) pools.set(kind, candidatePool(world, kind, tags, clockMs));
   const existing = new Map(items.map((id) => [id, existingLines(world, id)]));
 
   // Range of new product lines. min: one, or none when the product already has lines. max: the
@@ -278,10 +296,12 @@ function plannedCompletion(world, order) {
 
 // `completion: false` skips the copy and the completion estimate (for button states).
 // `rootLines` picks the new product lines within rootRange (clamped); omitted, the recommended count.
+// Every result carries `clockMs`, the world clock the plan was computed at.
 export function planOrderLines(world, orderId, { completion = true, rootLines } = {}) {
+  const clockMs = world.clockMs;
   const order = lockedOrder(world, orderId);
-  if (!order) return { status: 'blocked', reason: 'notAccepted' };
-  const plan = planChanges(world, order, rootLines);
+  if (!order) return { status: 'blocked', reason: 'notAccepted', clockMs };
+  const plan = { ...planChanges(world, order, rootLines), clockMs };
   if (plan.status !== 'ok' || !completion) return plan;
   const copy = structuredClone(world);
   const estimate = executeChanges(copy, plan.changes)
@@ -290,12 +310,16 @@ export function planOrderLines(world, orderId, { completion = true, rootLines } 
   return { ...plan, completion: estimate };
 }
 
-export function applyOrderLines(world, orderId, expectedChanges, rootLines) {
+// Recomputes with the same rootLines, ordering running slots by progress at `previewClockMs` (the
+// preview's clockMs; world.clockMs when missing or not finite), and runs the recomputed plan when it
+// uses the same rootLines and matches the preview's changes as a multiset of (kind, from, to).
+export function applyOrderLines(world, orderId, expectedChanges, rootLines, previewClockMs) {
   const order = lockedOrder(world, orderId);
-  if (!order || !Array.isArray(expectedChanges)) return false;
-  const plan = planChanges(world, order, rootLines);
-  if (plan.status !== 'ok' || !plan.changes.length || plan.changes.length !== expectedChanges.length ||
-      !plan.changes.every((change, index) => sameChange(change, expectedChanges[index]))) return false;
+  if (!order || !Array.isArray(expectedChanges) || !expectedChanges.every(validChange)) return false;
+  const clockMs = Number.isFinite(previewClockMs) ? Math.trunc(previewClockMs) : world.clockMs;
+  const plan = planChanges(world, order, rootLines, clockMs);
+  if (plan.status !== 'ok' || !plan.changes.length || plan.rootLines !== rootLines ||
+      !sameChangeSet(plan.changes, expectedChanges)) return false;
   // Work on a copy so a refused arrangement leaves the world untouched.
   const copy = structuredClone(world);
   if (!executeChanges(copy, plan.changes)) return false;
