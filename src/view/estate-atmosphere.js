@@ -8,8 +8,10 @@ import { assetUrl } from './asset-url.js';
 // non-map page is built and recreated on return or rotation; the clock and the
 // highest pass ever started survive that, so only the first post-opening map
 // guarantees pass zero and later passes follow passEveryMs. Only active,
-// texture-ready map ticks advance it; it is never persisted.
-const estateBirdSession = { elapsed: 0, startedPass: -1, advancedAt: undefined };
+// texture-ready map ticks advance it; it is never persisted. `decidedPass` is
+// the highest pass whose daylight launch draw has been taken (launched or
+// skipped); a pass is drawn once per session and never redrawn.
+const estateBirdSession = { elapsed: 0, startedPass: -1, decidedPass: -1, advancedAt: undefined };
 
 export const estateBirdAssetPath = 'art/estate/atmosphere/birds.webp';
 
@@ -43,7 +45,9 @@ export function mountEstateAtmosphere(parent, { width, height, loadImage, markDi
   const minPass = estateBirdSession.startedPass + 1;
   let lastNow;
   let lastPaint = -Infinity;
+  // Launch probability per pass; birds stay opaque at every daylight.
   let daylight = 1;
+  let tint = 0xffffff;
 
   function request() {
     if (requested) return;
@@ -74,12 +78,18 @@ export function mountEstateAtmosphere(parent, { width, height, loadImage, markDi
   const atmosphere = {
     matches(nextWidth, nextHeight) { return !disposed && width === nextWidth && height === nextHeight; },
     pause() { lastNow = undefined; },
-    setDaylight(amount) {
-      if (daylight === amount) return false;
+    // `amount` only gates future launches; `nextTint` follows the terrain tint.
+    // Returns true when a visible bird's color changed.
+    setDaylight(amount, nextTint) {
       daylight = amount;
-      layer.alpha = amount;
-      layer.visible = amount > 0.015;
-      return true;
+      if (nextTint === undefined || tint === nextTint) return false;
+      tint = nextTint;
+      let changed = false;
+      for (const bird of birds) {
+        bird.tint = nextTint;
+        if (bird.visible) changed = true;
+      }
+      return changed;
     },
     park() {
       lastNow = undefined;
@@ -104,8 +114,10 @@ export function mountEstateAtmosphere(parent, { width, height, loadImage, markDi
     },
     update(now, active, allowNewPasses) {
       if (disposed || layer.destroyed) return false;
-      // Let a flock already in flight finish. Rain otherwise pauses the launch clock.
-      if (!active || viewportHeight <= 0 || daylight <= 0.015 || (!allowNewPasses && flightEndsAt === undefined)) {
+      // Let a flock already in flight finish. Rain or night otherwise pauses the
+      // launch clock, with no per-frame work beyond this check.
+      const canLaunch = allowNewPasses && daylight > 0.015;
+      if (!active || viewportHeight <= 0 || (!canLaunch && flightEndsAt === undefined)) {
         lastNow = undefined;
         return false;
       }
@@ -138,7 +150,15 @@ export function mountEstateAtmosphere(parent, { width, height, loadImage, markDi
         // Pin a pass to the map location where it started. Scrolling moves the
         // world beneath the shared viewport mask instead of dragging the birds.
         const pass = estateBirdPassAt(elapsed);
-        if (allowNewPasses && pass >= minPass && pass !== flightPass) {
+        // Each pass takes one display-only launch draw against the current
+        // daylight; a skipped pass stays hidden and is never redrawn, even by a
+        // recreated instance. Rain or night leaves the pass undecided.
+        let launch = false;
+        if (canLaunch && pass >= minPass && pass !== flightPass && pass > estateBirdSession.decidedPass) {
+          estateBirdSession.decidedPass = pass;
+          launch = Math.random() < daylight;
+        }
+        if (launch) {
           flightPass = pass;
           const { firstBirdMs, passEveryMs, flightMs, birdDelayMs } = estateAtmosphereTiming;
           flightEndsAt = firstBirdMs + pass * passEveryMs + flightMs + (birds.length - 1) * birdDelayMs;
@@ -154,7 +174,8 @@ export function mountEstateAtmosphere(parent, { width, height, loadImage, markDi
         for (let index = 0; index < birds.length; index += 1) {
           const bird = birds[index];
           if (pass !== flightPass) {
-            // No local route for an earlier instance's pass or a launch blocked by rain.
+            // No local route for an earlier instance's pass, a launch blocked by
+            // rain or night, or a pass skipped by its daylight draw.
             if (bird.visible) changed = true;
             bird.visible = false;
             continue;

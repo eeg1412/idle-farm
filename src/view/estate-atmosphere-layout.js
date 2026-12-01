@@ -41,6 +41,6 @@ export function estateBirdPose(time, index, width, route, out = {}) {
   out.x = route.startX + (route.endX - route.startX) * progress;
   out.y = route.startY + (route.endY - route.startY) * progress +
     index * route.formationGap + Math.sin(progress * Math.PI) * route.curve;
-  out.alpha = 0.82;
+  out.alpha = 1;
   return out;
 }

@@ -560,7 +560,8 @@ export function mountEstateMap(parent, {
       sprite.tint = tint;
       changed = true;
     }
-    if (atmosphere.setDaylight(birdDaylight)) changed = true;
+    // Birds share the terrain tint; frozen/retained lighting carries both via `day` and `birdDaylight`.
+    if (atmosphere.setDaylight(birdDaylight, tint)) changed = true;
     if (groundLight?.setDaylight(day, castGroundShadows)) groundLightPending = true;
     if (streetLamps?.setDaylight(day)) changed = true;
     for (const entry of visibleEntries) {
