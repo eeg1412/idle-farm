@@ -977,7 +977,6 @@ function showClearSave(ui) {
 
 export function renderSettings(ui) {
   const settings = ui.w.settings;
-  ui.image('settings-banner', 96);
   ui.section('声音', 'settings-sound', (card) => {
     const preview = ui.local.volumePreview ??= {};
     const lastAudible = ui.local.lastAudible ??= {};

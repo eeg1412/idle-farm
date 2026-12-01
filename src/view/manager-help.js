@@ -211,6 +211,7 @@ function orderWaiting(world, speaker) {
 }
 
 function taskInstruction(world, task, page, speaker) {
+  if (speaker.role === 'robot') speaker = { ...speaker, page };
   switch (task.id) {
     case 'firstHarvest': return assignStep(world, 'C', 'C01', speaker);
     case 'firstFlour': return assignStep(world, 'I', 'I01', speaker);
@@ -402,7 +403,7 @@ export function managerResearchHelp(world, tab, speaker) {
 export function managerContextHelp(role, gender, type, details = {}) {
   const text = contextHelpCopy(role, gender, type, details);
   if (!text) return null;
-  const introductionEmphasis = { 角色管理: ['好感', '今日心愿', '送礼', '切换角色'],
+  const introductionEmphasis = { 角色管理: ['好感', '今日心愿', '送礼', '切换角色'], 设置: ['声音', '存档'],
     统计: ['生产状态', '库存估值', '累计收入'], 出售庄园历史: ['时间', '产值'],
     图鉴: ['材料', '来源', '用途', '研发条件'], 出售庄园: ['高级研发点', '新一轮配置'] };
   const emphasis = quotedTerms(text, type === 'introduction' ? introductionEmphasis[details.page] ?? [] : []);

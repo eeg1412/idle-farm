@@ -12,7 +12,8 @@ const sources = ['全部', '农业', '畜牧', '水产', '矿业'];
 const facilityTabs = { 田地: 'C', 畜牧: 'L', 鱼塘: 'F', 矿洞: 'M' };
 const facilityNames = { C: '田地', L: '养殖场', F: '鱼塘', M: '矿洞' };
 const facilityArtAspects = { C: 1.06, L: 1.11, F: 1.20, M: 1 };
-const emptyFacilityArt = { C: 'scene-empty-field', L: 'scene-empty-barn', F: 'scene-empty-pond', M: 'facility-empty-mine' };
+const emptyFacilityArt = { C: 'scene-empty-field', L: 'scene-empty-barn', F: 'scene-empty-pond', M: 'scene-empty-mine' };
+const emptyFacilityRowArt = (kind) => kind === 'M' ? 'facility-empty-mine' : emptyFacilityArt[kind];
 const purchaseLabels = { C: '购地', L: '购买养殖场', F: '购买鱼塘', M: '购买矿洞' };
 const stationNames = { I: '料坊位', P: '工房位' };
 const emptyStationArt = { I: 'facility-mill', P: 'facility-kitchen' };
@@ -343,7 +344,7 @@ function manageProduction(ui, kind, scope, source) {
       const slotLabel = '#' + (index + 1) + ' · ' + compact(slot.level) + ' 级';
       return {
         id: index,
-        icon: id ?? (emptyStationArt[kind] ?? emptyFacilityArt[kind]),
+        icon: id ?? (emptyStationArt[kind] ?? emptyFacilityRowArt(kind)),
         label: id ? itemName(id) : emptySlotName(kind),
         detail: output ? slotLabel + '\n' + output.label + ' ' + output.amount + '\n总价 ' + compact(output.total) : slotLabel,
         marketRate: marketRate(dlg.w, id), selected: selected.has(index),
@@ -386,7 +387,7 @@ function compactProductionCard(ui, kind, index, slot, source) {
   const upgradeQuote = offer(ui.w, kind, index, 1n);
   ui.card((body) => {
     body.row(id ? itemName(id) : emptySlotName(kind), undefined, {
-      compact: true, icon: id ?? (emptyStationArt[kind] ?? emptyFacilityArt[kind]),
+      compact: true, icon: id ?? (emptyStationArt[kind] ?? emptyFacilityRowArt(kind)),
       marketRate: marketRate(ui.w, id), onClick: openDetails,
     });
     const level = compact(slot.level) + ' 级';

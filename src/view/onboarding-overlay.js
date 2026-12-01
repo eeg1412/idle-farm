@@ -137,7 +137,7 @@ function arrowShape(g, fill, stroke) {
 // layer's coordinates) leaves that area undimmed and points a bouncing arrow at it.
 export function mountOnboardingOverlay(parent, {
   width, height, insetTop = 0, insetLeft = 0, insetRight = 0, session, spotlight, dim = 0,
-  art, requestPortrait, caption, colors, onTap, markDirty,
+  art, referenceArt = art, requestPortrait, caption, colors, onTap, markDirty,
 }) {
   const layer = parent.addChild(new Container({ label: 'onboarding-overlay' }));
   layer.eventMode = 'static';
@@ -187,7 +187,9 @@ export function mountOnboardingOverlay(parent, {
     figure.eventMode = 'none';
     figure.interactiveChildren = false;
     const inkSpan = Math.min(width * 0.62, 300);
-    const scale = inkSpan / Math.max(1, art.inkRight - art.inkLeft);
+    // A substitute speaker uses the original speaker's display height, with its own anchors.
+    const referenceScale = inkSpan / Math.max(1, referenceArt.inkRight - referenceArt.inkLeft);
+    const scale = referenceScale * (referenceArt.height / art.height);
     const portraitHeight = art.height * scale;
     // The portrait keeps the source facing and rises at the bottom center: the middle of its
     // ink (inkLeft–inkRight) lines up with the center of the content width between the insets.

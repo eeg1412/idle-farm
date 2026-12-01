@@ -182,13 +182,13 @@ function mountIndividualPlants(parent, textures, { x, y, width, height }, batch,
     scene.addChild(sprite);
     return sprite;
   };
-  addSprite(shared.get('sky'));
-  addSprite(shared.get('ground'));
+  const sky = addSprite(shared.get('sky'));
+  const ground = addSprite(shared.get('ground'));
   const backPlants = new Container();
   backPlants.label = 'crop-back-plants';
   backPlants.eventMode = 'none';
   scene.addChild(backPlants);
-  addSprite(shared.get('sprinkler-base'), sprinklerX, sprinklerY);
+  const sprinkler = addSprite(shared.get('sprinkler-base'), sprinklerX, sprinklerY);
   const head = addSprite(shared.get(directions[0].key), sprinklerX, sprinklerY);
   const water = new Container();
   water.visible = false;
@@ -258,6 +258,7 @@ function mountIndividualPlants(parent, textures, { x, y, width, height }, batch,
 
   return {
     container,
+    environment: { scene, size: plotFrameSize, layers: { sky, ground }, actors: [backPlants, frontPlants, sprinkler, head] },
     update({ clock, now }) {
       const sample = samplePlotAnimation({ batch, clock, plantingSession, harvestMode: visual.harvestMode });
       applyStage(sample.stage);
@@ -313,11 +314,11 @@ export function mountPlotAnimation(parent, textures, { x, y, width, height }, ba
     scene.addChild(sprite);
     return sprite;
   };
-  addSprite(shared.get('sky'));
-  addSprite(shared.get('ground'));
+  const sky = addSprite(shared.get('sky'));
+  const ground = addSprite(shared.get('ground'));
   const crop = addSprite(stages[0]);
   crop.visible = batch.id !== 'C01';
-  addSprite(shared.get('sprinkler-base'), sprinklerX, sprinklerY);
+  const sprinkler = addSprite(shared.get('sprinkler-base'), sprinklerX, sprinklerY);
   const head = addSprite(shared.get(directions[0].key), sprinklerX, sprinklerY);
   const water = new Container();
   water.visible = false;
@@ -332,6 +333,7 @@ export function mountPlotAnimation(parent, textures, { x, y, width, height }, ba
 
   return {
     container,
+    environment: { scene, size: plotFrameSize, layers: { sky, ground }, actors: [crop, foreground, sprinkler, head] },
     update({ clock, now }) {
       const elapsed = Math.max(0, clock - batch.start);
       const elapsedInCycle = elapsed % duration;

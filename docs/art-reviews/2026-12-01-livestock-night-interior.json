@@ -1,0 +1,252 @@
+{
+  "date": "2026-12-01",
+  "registeredSize": [
+    320,
+    320
+  ],
+  "sourceManifest": "assets/source/art/scene-variants/livestock/windows/source-manifest.json",
+  "nightInteriorManifest": "assets/source/art/scene-variants/livestock/night-interiors/source-manifest.json",
+  "exporter": "scripts/export-livestock-window-light.py",
+  "evidenceStorage": "证据图仅本地保存",
+  "evidence": [
+    {
+      "path": "../livestock-night-interior-evidence/livestock-window-130.png",
+      "sha256": "9f13e56baeb314757404e218c7d056b66bc7c039b75d6d1f8d3245f097043347"
+    },
+    {
+      "path": "../livestock-night-interior-evidence/livestock-window-registration.png",
+      "sha256": "973c1accdb76c600f753778e4a757b7ed27bdbb39bac44682c8765b7a13766c7"
+    },
+    {
+      "path": "../livestock-night-interior-evidence/livestock-night-animals-130.png",
+      "sha256": "2256197c6971b637e6d6eac82ed26a24645950c5d257af57eaa538ec3b56a52b",
+      "scope": "Static registration of L01 and L29 fixed first frames at runtime anchor positions. Feed/shadows and animations excluded."
+    }
+  ],
+  "assets": [
+    {
+      "scene": "barn",
+      "variant": "night",
+      "base": {
+        "path": "assets/source/art/scene-variants/livestock/night-interiors/barn.png",
+        "sha256": "b3fcdb4a68d34cfd26ab607e2ac5951b929947196de4764098ab6381a2bdfd51"
+      },
+      "exterior": {
+        "path": "assets/source/art/scene-variants/livestock/windows/night.png",
+        "size": [
+          1510,
+          1042
+        ],
+        "sha256": "42238b725fe5479eb005a65354e54ab20c65a925552278011f78e311f1a90d82"
+      },
+      "registeredWindow": [
+        129,
+        55,
+        190,
+        100
+      ],
+      "apertures": [
+        [
+          129,
+          55,
+          157,
+          75
+        ],
+        [
+          163,
+          55,
+          190,
+          75
+        ],
+        [
+          129,
+          81,
+          157,
+          99
+        ],
+        [
+          163,
+          81,
+          190,
+          99
+        ]
+      ],
+      "aperturePixels": 2090,
+      "changedPixels": 2090,
+      "changedPixelsOutsideApertures": 0,
+      "output": {
+        "path": "public/art/scene-variants/livestock/barn-night.webp",
+        "sha256": "7f8cba563c13984e4ac5457d0a864550c0f16e2babed161a80f0e9b26d706a2c"
+      },
+      "changedPanePixelsComparedToV139": 0
+    },
+    {
+      "scene": "barn",
+      "variant": "rain-night",
+      "base": {
+        "path": "assets/source/art/scene-variants/livestock/night-interiors/barn.png",
+        "sha256": "b3fcdb4a68d34cfd26ab607e2ac5951b929947196de4764098ab6381a2bdfd51"
+      },
+      "exterior": {
+        "path": "assets/source/art/scene-variants/livestock/windows/rain-night.png",
+        "size": [
+          1509,
+          1042
+        ],
+        "sha256": "0326715adac4e66e493d2c8aae9c149be2bc9221b8cd3c42a6fe3fa035c0614d"
+      },
+      "registeredWindow": [
+        129,
+        55,
+        190,
+        100
+      ],
+      "apertures": [
+        [
+          129,
+          55,
+          157,
+          75
+        ],
+        [
+          163,
+          55,
+          190,
+          75
+        ],
+        [
+          129,
+          81,
+          157,
+          99
+        ],
+        [
+          163,
+          81,
+          190,
+          99
+        ]
+      ],
+      "aperturePixels": 2090,
+      "changedPixels": 2090,
+      "changedPixelsOutsideApertures": 0,
+      "output": {
+        "path": "public/art/scene-variants/livestock/barn-rain-night.webp",
+        "sha256": "ca8adcaec4fa87819788fea6f840b3c7ad96b84bd9cd43d899e7fe6e43b79667"
+      },
+      "changedPanePixelsComparedToV139": 0
+    },
+    {
+      "scene": "tiny/silkworm-rack",
+      "variant": "night",
+      "base": {
+        "path": "assets/source/art/scene-variants/livestock/night-interiors/silkworm-rack.png",
+        "sha256": "9f01668ae7fea04825d8e199b44a6c091a7bd5473bae86ce6e1286adadec281e"
+      },
+      "exterior": {
+        "path": "assets/source/art/scene-variants/livestock/windows/night.png",
+        "size": [
+          1510,
+          1042
+        ],
+        "sha256": "42238b725fe5479eb005a65354e54ab20c65a925552278011f78e311f1a90d82"
+      },
+      "registeredWindow": [
+        129,
+        55,
+        190,
+        100
+      ],
+      "apertures": [
+        [
+          129,
+          55,
+          157,
+          76
+        ],
+        [
+          163,
+          55,
+          190,
+          76
+        ],
+        [
+          129,
+          81,
+          157,
+          100
+        ],
+        [
+          163,
+          81,
+          190,
+          100
+        ]
+      ],
+      "aperturePixels": 2200,
+      "changedPixels": 2168,
+      "changedPixelsOutsideApertures": 0,
+      "output": {
+        "path": "public/art/scene-variants/livestock/tiny/silkworm-rack-night.webp",
+        "sha256": "d6aa2654595b05c73170c90c5f4a2de70f07abf9260b8b565c97a719381e98ad"
+      },
+      "changedPanePixelsComparedToV139": 0
+    },
+    {
+      "scene": "tiny/silkworm-rack",
+      "variant": "rain-night",
+      "base": {
+        "path": "assets/source/art/scene-variants/livestock/night-interiors/silkworm-rack.png",
+        "sha256": "9f01668ae7fea04825d8e199b44a6c091a7bd5473bae86ce6e1286adadec281e"
+      },
+      "exterior": {
+        "path": "assets/source/art/scene-variants/livestock/windows/rain-night.png",
+        "size": [
+          1509,
+          1042
+        ],
+        "sha256": "0326715adac4e66e493d2c8aae9c149be2bc9221b8cd3c42a6fe3fa035c0614d"
+      },
+      "registeredWindow": [
+        129,
+        55,
+        190,
+        100
+      ],
+      "apertures": [
+        [
+          129,
+          55,
+          157,
+          76
+        ],
+        [
+          163,
+          55,
+          190,
+          76
+        ],
+        [
+          129,
+          81,
+          157,
+          100
+        ],
+        [
+          163,
+          81,
+          190,
+          100
+        ]
+      ],
+      "aperturePixels": 2200,
+      "changedPixels": 2200,
+      "changedPixelsOutsideApertures": 0,
+      "output": {
+        "path": "public/art/scene-variants/livestock/tiny/silkworm-rack-rain-night.webp",
+        "sha256": "1ca185d55af91d021637ba78e95eb6d25bbf7b601fd99140450f92d41550034c"
+      },
+      "changedPanePixelsComparedToV139": 0
+    }
+  ]
+}

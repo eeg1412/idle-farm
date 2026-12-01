@@ -1,11 +1,12 @@
 import { Container, Graphics, Rectangle, Sprite, Text } from 'pixi.js';
 import { loadingLayout } from './loading-layout.js';
 import loadingScenes from '../content/loading-scenes.json' with { type: 'json' };
-import { managerIds, managerDefaultGenders } from '../game/managers.js';
+import { managerDefaultGenders } from '../game/managers.js';
 import { assetUrl } from './asset-url.js';
 
 const fontFamily = 'system-ui, "PingFang SC", "Microsoft YaHei", sans-serif';
 const openingLogoPath = 'art/loading/logo.webp';
+const openingRoles = [...new Set(loadingScenes.scenes.map(({ role }) => role))];
 // Every opening image the overlay can request (build-time manifest check).
 export const openingAssetPaths = () => [openingLogoPath, ...loadingScenes.scenes.map((scene) => scene.path)];
 
@@ -55,6 +56,8 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
   let revealedProblem = false;
   let startupProblem;
   let pageReady = false;
+  let displayedProgress = 0;
+  let progressBarWidth = 0;
   let lastPixels = -1;
   let lastCaption;
   let lastFailure;
@@ -79,6 +82,16 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
   retryButton.visible = false;
   problemButton.visible = false;
 
+  function drawProgress(completed, total) {
+    // The fade can be canceled. The overlay disappears when opening completes.
+    displayedProgress = Math.max(displayedProgress, Math.min(completed / total, 0.99));
+    const pixels = Math.floor(progressBarWidth * displayedProgress);
+    if (pixels === lastPixels) return;
+    fill.scale.x = progressBarWidth ? pixels / progressBarWidth : 0;
+    lastPixels = pixels;
+    markDirty();
+  }
+
   function arrange() {
     if (!viewport) return;
     const { x, y, width, height } = viewport;
@@ -86,7 +99,8 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
       .rect(x, y, width, height).fill(0x172b20);
     layer.hitArea = new Rectangle(0, 0, app.screen.width, app.screen.height);
     mask.clear().rect(x, y, width, height).fill(0xffffff);
-    const hasFailure = tasks.snapshot().failed.length > 0 || Boolean(startupProblem);
+    const state = tasks.snapshot();
+    const hasFailure = state.failed.length > 0 || Boolean(startupProblem);
     let geometry = loadingLayout(viewport, { scene: selectedScene, failed: hasFailure, problem: Boolean(startupProblem) });
     label.style.wordWrapWidth = geometry.label.width;
     label.style.fontSize = geometry.label.fontSize;
@@ -105,8 +119,9 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
     // Keep the fill geometry local so changing its x scale cannot shift its anchor.
     fill.clear().roundRect(0, 0, barWidth, 11, 5).fill(0xeacb64);
     fill.position.set(barX, barY);
-    const state = tasks.snapshot();
-    fill.scale.x = (state.done + (pageReady ? 1 : 0)) / (state.total + 1);
+    progressBarWidth = barWidth;
+    lastPixels = -1;
+    drawProgress(state.done + (pageReady ? 1 : 0), state.total + 1);
     captionSurface.clear().roundRect(geometry.caption.x, geometry.caption.y,
       geometry.caption.width, geometry.caption.height, 7).fill(0x203b2a);
     label.position.set(geometry.label.x, geometry.label.y);
@@ -119,7 +134,6 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
     problemSurface.clear().roundRect(-70, -17, 140, 34, 8).fill(0x203b2a);
     problemButton.position.set(geometry.problem.x, geometry.problem.y);
     problemButton.hitArea = new Rectangle(-70, -17, 140, 34);
-    lastPixels = -1;
     markDirty();
   }
   function loadArt() {
@@ -144,7 +158,7 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
       // Called only after restoration/new-save creation has resolved. Lock the one
       // startup draw, including its selected gender, across resource retries.
       if (selectedScene || done || !world) return;
-      const role = managerIds[Math.floor(Math.random() * managerIds.length)];
+      const role = openingRoles[Math.floor(Math.random() * openingRoles.length)];
       const savedGender = world.managers?.roles?.[role]?.gender;
       const gender = savedGender === 'female' || savedGender === 'male' ? savedGender : managerDefaultGenders[role];
       selectedScene = loadingScenes.scenes.find((scene) => scene.role === role && scene.gender === gender);
@@ -175,9 +189,7 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
       const failed = state.failed.length > 0 || Boolean(startupProblem);
       const total = state.total + 1;
       const completed = state.done + (pageReady ? 1 : 0);
-      const width = viewport ? viewport.width * 0.74 : 0;
-      const pixels = Math.floor(width * completed / total);
-      if (pixels !== lastPixels) { fill.scale.x = width ? pixels / width : 0; lastPixels = pixels; markDirty(); }
+      drawProgress(completed, total);
       const caption = startupProblem?.title ?? (failed ? '部分资源未能载入，请重试' : `正在加载 ${completed} / ${total}`);
       if (caption !== lastCaption) { label.text = caption; lastCaption = caption; arrange(); markDirty(); }
       const failureKey = failed + ":" + Boolean(startupProblem);

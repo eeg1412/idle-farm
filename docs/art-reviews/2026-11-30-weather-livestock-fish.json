@@ -1,0 +1,546 @@
+{
+  "art": [
+    {
+      "scene": "barn",
+      "variant": "dawn",
+      "source": "assets/source/art/scene-variants/livestock/barn-dawn.png",
+      "source_sha256": "51a56c3f8e5a9537b795909f9111393e795e5dbb39c017eb97d4e557340fa091",
+      "runtime": "public/art/scene-variants/livestock/barn-dawn.webp",
+      "runtime_sha256": "02ccd77a27701726ffbcd8c868e59c2241c3ef5f57ffc37368264ee7eab4404a",
+      "base": "public/art/livestock/barn.webp",
+      "generation": {
+        "mode": "built-in image_gen, separate repaint",
+        "asset": "exec-5071e053-facb-4d0d-a4e4-408c3db6115d.png",
+        "prompt": "An exact registered lighting and weather repaint of the attached existing game tile (barn). The input image is the edit target. Maintain the entire empty timber livestock barn, exact centered four-pane window and low wooden wall edge, beams, hay stacks, wide bare floor and its perspective. Illumination comes through exactly the existing window and openings. No new equipment or interior livestock. Render a single full-bleed square scene, camera and framing EXACTLY as the reference. Keep all landmarks fixed in pixel coordinates as if painting on a locked layer, same shapes and silhouettes and material/texture scale. It will be a swap-in production animation background with original sprites and hit geometry aligned to the input. Draw the alternate light and weather, do not reinterpret the environment. Clear early dawn just before or around sunrise. Peach and mauve on the horizon, cool ultramarine-pink cool shadow, first low lemon edge light on existing exposed wood/rocks and water wavering with pale pink sky. Keep image legible. Quiet and fresh, crisp pixel clusters. Match the reference's crisp hand-placed intricate chunky pixel art made to read at 320×320, high-fidelity wood tones, pixel texture and stepped edges. No captions, borders, lettering, logos, people, animals, UI, fog overlay, bloom, blur, or photorealism."
+      },
+      "transform": "nearest-neighbour downsample and lossless WebP encode"
+    },
+    {
+      "scene": "barn",
+      "variant": "sunset",
+      "source": "assets/source/art/scene-variants/livestock/barn-sunset.png",
+      "source_sha256": "2792705d2579e606d88f1370c5b78d86580f88575832f890c7c656eb49b32f08",
+      "runtime": "public/art/scene-variants/livestock/barn-sunset.webp",
+      "runtime_sha256": "b8b76e54eec6fc07933ffcab98feb536bc1346916f153acac085b3b1b55005f4",
+      "base": "public/art/livestock/barn.webp",
+      "generation": {
+        "mode": "built-in image_gen, separate repaint",
+        "asset": "exec-79145148-7df9-4432-8930-467556afaa1b.png",
+        "prompt": "An exact registered lighting and weather repaint of the attached existing game tile (barn). The input image is the edit target. Maintain the entire empty timber livestock barn, exact centered four-pane window and low wooden wall edge, beams, hay stacks, wide bare floor and its perspective. Illumination comes through exactly the existing window and openings. No new equipment or interior livestock. Render a single full-bleed square scene, camera and framing EXACTLY as the reference. Keep all landmarks fixed in pixel coordinates as if painting on a locked layer, same shapes and silhouettes and material/texture scale. It will be a swap-in production animation background with original sprites and hit geometry aligned to the input. Draw the alternate light and weather, do not reinterpret the environment. Clear late sunset. Low intensely honey-gold sun glowing near horizon, brilliant orange and coral sky with lilac upper shadows. Cast long warm orange bands from the existing openings and highlights on the existing silhouettes. Cooler blue-violet in the unlit parts. Stronger and warmer than dawn. Match the reference's crisp hand-placed intricate chunky pixel art made to read at 320×320, high-fidelity wood tones, pixel texture and stepped edges. No captions, borders, lettering, logos, people, animals, UI, fog overlay, bloom, blur, or photorealism."
+      },
+      "transform": "nearest-neighbour downsample and lossless WebP encode"
+    },
+    {
+      "scene": "barn",
+      "variant": "night",
+      "source": "assets/source/art/scene-variants/livestock/barn-night.png",
+      "source_sha256": "9a75d645c49e262f135907d679f42a7ceda447ca55c88fe0980292e9dc455ce1",
+      "runtime": "public/art/scene-variants/livestock/barn-night.webp",
+      "runtime_sha256": "5609c0a9fa66bbf966664df45646e6eb49420e893b871a6f535b0502e06c8151",
+      "base": "public/art/livestock/barn.webp",
+      "generation": {
+        "mode": "built-in image_gen, separate repaint",
+        "asset": "exec-09c6c111-6a2c-4a7a-b95f-479d70f0328c.png",
+        "prompt": "An exact registered lighting and weather repaint of the attached existing game tile (barn). The input image is the edit target. Maintain the entire empty timber livestock barn, exact centered four-pane window and low wooden wall edge, beams, hay stacks, wide bare floor and its perspective. Illumination comes through exactly the existing window and openings. No new equipment or interior livestock. Render a single full-bleed square scene, camera and framing EXACTLY as the reference. Keep all landmarks fixed in pixel coordinates as if painting on a locked layer, same shapes and silhouettes and material/texture scale. It will be a swap-in production animation background with original sprites and hit geometry aligned to the input. Draw the alternate light and weather, do not reinterpret the environment. Clear late night. Deep indigo sky with a few crisp tiny stars where sky is visible, readable silver blue moonlight on wood or rocks, dark cobalt and muted plum shadows, occasional subtle amber reflected lamplight only where plausible. Readable scene for small screens. No daylight saturation. Match the reference's crisp hand-placed intricate chunky pixel art made to read at 320×320, high-fidelity wood tones, pixel texture and stepped edges. No captions, borders, lettering, logos, people, animals, UI, fog overlay, bloom, blur, or photorealism."
+      },
+      "transform": "nearest-neighbour downsample and lossless WebP encode"
+    },
+    {
+      "scene": "barn",
+      "variant": "rain-day",
+      "source": "assets/source/art/scene-variants/livestock/barn-rain-day.png",
+      "source_sha256": "8b6e0cc5a0ce89dbdebbd1ca79de011519480668923cd059fd7349ff51fd6a96",
+      "runtime": "public/art/scene-variants/livestock/barn-rain-day.webp",
+      "runtime_sha256": "a70797dd9acb1f28a9c14bf3adbe1af04029089ba98a58675210214a3365d099",
+      "base": "public/art/livestock/barn.webp",
+      "generation": {
+        "mode": "built-in image_gen, separate repaint",
+        "asset": "exec-4b2fe9ca-5356-473e-95a1-ce2b4c4e8d46.png",
+        "prompt": "An exact registered lighting and weather repaint of the attached existing game tile (barn). The input image is the edit target. Maintain the entire empty timber livestock barn, exact centered four-pane window and low wooden wall edge, beams, hay stacks, wide bare floor and its perspective. Illumination comes through exactly the existing window and openings. No new equipment or interior livestock. Render a single full-bleed square scene, camera and framing EXACTLY as the reference. Keep all landmarks fixed in pixel coordinates as if painting on a locked layer, same shapes and silhouettes and material/texture scale. It will be a swap-in production animation background with original sprites and hit geometry aligned to the input. Draw the alternate light and weather, do not reinterpret the environment. Steady rainy overcast daylight. Blue-gray thick cloud cover in the sky, cool subdued diffuse light, hard pixel puddle highlights and tiny natural rings on exposed pond water or soil; outside only, keep interior dry. Rain will be animated by the game; no drawn diagonal streaks or particle overlays. Still bright enough to be immediately legible. Match the reference's crisp hand-placed intricate chunky pixel art made to read at 320×320, high-fidelity wood tones, pixel texture and stepped edges. No captions, borders, lettering, logos, people, animals, UI, fog overlay, bloom, blur, or photorealism."
+      },
+      "transform": "nearest-neighbour downsample and lossless WebP encode"
+    },
+    {
+      "scene": "barn",
+      "variant": "rain-night",
+      "source": "assets/source/art/scene-variants/livestock/barn-rain-night.png",
+      "source_sha256": "1438a41d949bef56a8c0de21652d907e001c08d6da1d28e53512b4f896955bd3",
+      "runtime": "public/art/scene-variants/livestock/barn-rain-night.webp",
+      "runtime_sha256": "24d035dfbb9e715b6bf349cf4ff538e872d362f6b269ec9121ff14aedbbcbac6",
+      "base": "public/art/livestock/barn.webp",
+      "generation": {
+        "mode": "built-in image_gen, separate repaint",
+        "asset": "exec-d9a99b0b-271f-403a-9103-1569f3d93387.png",
+        "prompt": "An exact registered lighting and weather repaint of the attached existing game tile (barn). The input image is the edit target. Maintain the entire empty timber livestock barn, exact centered four-pane window and low wooden wall edge, beams, hay stacks, wide bare floor and its perspective. Illumination comes through exactly the existing window and openings. No new equipment or interior livestock. Render a single full-bleed square scene, camera and framing EXACTLY as the reference. Keep all landmarks fixed in pixel coordinates as if painting on a locked layer, same shapes and silhouettes and material/texture scale. It will be a swap-in production animation background with original sprites and hit geometry aligned to the input. Draw the alternate light and weather, do not reinterpret the environment. Steady overcast rain at night. Thick dark blue slate sky, low muted teal reflected pavement or water highlights, subdued ink-purple depths. Rainy night with wet exposed areas but dry sheltered interior wood. No visible moon or stars, no static rain streaks because game adds animated precipitation. Keep anchor edges readable. Match the reference's crisp hand-placed intricate chunky pixel art made to read at 320×320, high-fidelity wood tones, pixel texture and stepped edges. No captions, borders, lettering, logos, people, animals, UI, fog overlay, bloom, blur, or photorealism."
+      },
+      "transform": "nearest-neighbour downsample and lossless WebP encode"
+    },
+    {
+      "scene": "hive",
+      "variant": "dawn",
+      "source": "assets/source/art/scene-variants/livestock/tiny/hive-dawn.png",
+      "source_sha256": "9785e987abd2e3fca5327d5bef956780a88df936d12b858eb6539c8de8b61fc6",
+      "runtime": "public/art/scene-variants/livestock/tiny/hive-dawn.webp",
+      "runtime_sha256": "0c7cfa59f8c65f62494103250c8058dc6fff70d5dd6a776d8195c65b92c3e90d",
+      "base": "public/art/livestock/tiny/hive.webp",
+      "generation": {
+        "mode": "built-in image_gen, separate repaint",
+        "asset": "exec-5b5a73ff-c52f-4f02-80cd-d35ba2d40867.png",
+        "prompt": "An exact registered lighting and weather repaint of the attached existing game tile (hive). The input image is the edit target. Preserve the left rectangular beehive's exact anchoring and shape (x17–155, y85–245 of 320), roof at top, horizontal fence y65–98, and the ochre field behind it. This barn is open-sided; exposed grass beyond the roof may be wet. No insects or animals, the game animates them later. Render a single full-bleed square scene, camera and framing EXACTLY as the reference. Keep all landmarks fixed in pixel coordinates as if painting on a locked layer, same shapes and silhouettes and material/texture scale. It will be a swap-in production animation background with original sprites and hit geometry aligned to the input. Draw the alternate light and weather, do not reinterpret the environment. Clear early dawn just before or around sunrise. Peach and mauve on the horizon, cool ultramarine-pink cool shadow, first low lemon edge light on existing exposed wood/rocks and water wavering with pale pink sky. Keep image legible. Quiet and fresh, crisp pixel clusters. Match the reference's crisp hand-placed intricate chunky pixel art made to read at 320×320, high-fidelity wood tones, pixel texture and stepped edges. No captions, borders, lettering, logos, people, animals, UI, fog overlay, bloom, blur, or photorealism."
+      },
+      "transform": "nearest-neighbour downsample and lossless WebP encode"
+    },
+    {
+      "scene": "hive",
+      "variant": "sunset",
+      "source": "assets/source/art/scene-variants/livestock/tiny/hive-sunset.png",
+      "source_sha256": "4edfeae41c0777ed60613a3c016d58957183e7c3b90f1f86a6aa080b5687c50b",
+      "runtime": "public/art/scene-variants/livestock/tiny/hive-sunset.webp",
+      "runtime_sha256": "e47a51a87c81fe31f5c5eaba92b5044c8f835e2ce5a8022828ccbf2e15fd5fb4",
+      "base": "public/art/livestock/tiny/hive.webp",
+      "generation": {
+        "mode": "built-in image_gen, separate repaint",
+        "asset": "exec-b9a54f4c-c9a8-4f0b-ba01-4e2704829540.png",
+        "prompt": "An exact registered lighting and weather repaint of the attached existing game tile (hive). The input image is the edit target. Preserve the left rectangular beehive's exact anchoring and shape (x17–155, y85–245 of 320), roof at top, horizontal fence y65–98, and the ochre field behind it. This barn is open-sided; exposed grass beyond the roof may be wet. No insects or animals, the game animates them later. Render a single full-bleed square scene, camera and framing EXACTLY as the reference. Keep all landmarks fixed in pixel coordinates as if painting on a locked layer, same shapes and silhouettes and material/texture scale. It will be a swap-in production animation background with original sprites and hit geometry aligned to the input. Draw the alternate light and weather, do not reinterpret the environment. Clear late sunset. Low intensely honey-gold sun glowing near horizon, brilliant orange and coral sky with lilac upper shadows. Cast long warm orange bands from the existing openings and highlights on the existing silhouettes. Cooler blue-violet in the unlit parts. Stronger and warmer than dawn. Match the reference's crisp hand-placed intricate chunky pixel art made to read at 320×320, high-fidelity wood tones, pixel texture and stepped edges. No captions, borders, lettering, logos, people, animals, UI, fog overlay, bloom, blur, or photorealism."
+      },
+      "transform": "nearest-neighbour downsample and lossless WebP encode"
+    },
+    {
+      "scene": "hive",
+      "variant": "night",
+      "source": "assets/source/art/scene-variants/livestock/tiny/hive-night.png",
+      "source_sha256": "187859f63454211f38a619f636d4b4461b9939dc9bb5cfe8132a6ebfc8d8d200",
+      "runtime": "public/art/scene-variants/livestock/tiny/hive-night.webp",
+      "runtime_sha256": "a120368a95216fe924c92fc462099d684c100fe645d0354323e1e784018e84c1",
+      "base": "public/art/livestock/tiny/hive.webp",
+      "generation": {
+        "mode": "built-in image_gen, separate repaint",
+        "asset": "exec-b26477f0-89e6-4829-88d5-60f6915b8267.png",
+        "prompt": "An exact registered lighting and weather repaint of the attached existing game tile (hive). The input image is the edit target. Preserve the left rectangular beehive's exact anchoring and shape (x17–155, y85–245 of 320), roof at top, horizontal fence y65–98, and the ochre field behind it. This barn is open-sided; exposed grass beyond the roof may be wet. No insects or animals, the game animates them later. Render a single full-bleed square scene, camera and framing EXACTLY as the reference. Keep all landmarks fixed in pixel coordinates as if painting on a locked layer, same shapes and silhouettes and material/texture scale. It will be a swap-in production animation background with original sprites and hit geometry aligned to the input. Draw the alternate light and weather, do not reinterpret the environment. Clear late night. Deep indigo sky with a few crisp tiny stars where sky is visible, readable silver blue moonlight on wood or rocks, dark cobalt and muted plum shadows, occasional subtle amber reflected lamplight only where plausible. Readable scene for small screens. No daylight saturation. Match the reference's crisp hand-placed intricate chunky pixel art made to read at 320×320, high-fidelity wood tones, pixel texture and stepped edges. No captions, borders, lettering, logos, people, animals, UI, fog overlay, bloom, blur, or photorealism."
+      },
+      "transform": "nearest-neighbour downsample and lossless WebP encode"
+    },
+    {
+      "scene": "hive",
+      "variant": "rain-day",
+      "source": "assets/source/art/scene-variants/livestock/tiny/hive-rain-day.png",
+      "source_sha256": "10dfa4294438b2030a3d9de1f4764c6d593794ce11653a3d04ea2893019c3420",
+      "runtime": "public/art/scene-variants/livestock/tiny/hive-rain-day.webp",
+      "runtime_sha256": "f5524cf76aa17305536971ba3a490ed76988d6f12a2890cd3b61f7baccd8510c",
+      "base": "public/art/livestock/tiny/hive.webp",
+      "generation": {
+        "mode": "built-in image_gen, separate repaint",
+        "asset": "exec-11385e37-869c-4294-b430-677350e71cd7.png",
+        "prompt": "An exact registered lighting and weather repaint of the attached existing game tile (hive). The input image is the edit target. Preserve the left rectangular beehive's exact anchoring and shape (x17–155, y85–245 of 320), roof at top, horizontal fence y65–98, and the ochre field behind it. This barn is open-sided; exposed grass beyond the roof may be wet. No insects or animals, the game animates them later. Render a single full-bleed square scene, camera and framing EXACTLY as the reference. Keep all landmarks fixed in pixel coordinates as if painting on a locked layer, same shapes and silhouettes and material/texture scale. It will be a swap-in production animation background with original sprites and hit geometry aligned to the input. Draw the alternate light and weather, do not reinterpret the environment. Steady rainy overcast daylight. Blue-gray thick cloud cover in the sky, cool subdued diffuse light, hard pixel puddle highlights and tiny natural rings on exposed pond water or soil; outside only, keep interior dry. Rain will be animated by the game; no drawn diagonal streaks or particle overlays. Still bright enough to be immediately legible. Match the reference's crisp hand-placed intricate chunky pixel art made to read at 320×320, high-fidelity wood tones, pixel texture and stepped edges. No captions, borders, lettering, logos, people, animals, UI, fog overlay, bloom, blur, or photorealism."
+      },
+      "transform": "nearest-neighbour downsample and lossless WebP encode"
+    },
+    {
+      "scene": "hive",
+      "variant": "rain-night",
+      "source": "assets/source/art/scene-variants/livestock/tiny/hive-rain-night.png",
+      "source_sha256": "11b5b0ecd2a52745da6b6f4a757c20fdb58fe4052d6084adbb2b409df99e1cb6",
+      "runtime": "public/art/scene-variants/livestock/tiny/hive-rain-night.webp",
+      "runtime_sha256": "632a8f8464e71d444b4ccb9bcaa2d24ec22d8398497953a7b5d30cf7294a825b",
+      "base": "public/art/livestock/tiny/hive.webp",
+      "generation": {
+        "mode": "built-in image_gen, separate repaint",
+        "asset": "exec-00e408f4-b0b7-46f8-a4d2-ccc32b3ddddf.png",
+        "prompt": "An exact registered lighting and weather repaint of the attached existing game tile (hive). The input image is the edit target. Preserve the left rectangular beehive's exact anchoring and shape (x17–155, y85–245 of 320), roof at top, horizontal fence y65–98, and the ochre field behind it. This barn is open-sided; exposed grass beyond the roof may be wet. No insects or animals, the game animates them later. Render a single full-bleed square scene, camera and framing EXACTLY as the reference. Keep all landmarks fixed in pixel coordinates as if painting on a locked layer, same shapes and silhouettes and material/texture scale. It will be a swap-in production animation background with original sprites and hit geometry aligned to the input. Draw the alternate light and weather, do not reinterpret the environment. Steady overcast rain at night. Thick dark blue slate sky, low muted teal reflected pavement or water highlights, subdued ink-purple depths. Rainy night with wet exposed areas but dry sheltered interior wood. No visible moon or stars, no static rain streaks because game adds animated precipitation. Keep anchor edges readable. Match the reference's crisp hand-placed intricate chunky pixel art made to read at 320×320, high-fidelity wood tones, pixel texture and stepped edges. No captions, borders, lettering, logos, people, animals, UI, fog overlay, bloom, blur, or photorealism."
+      },
+      "transform": "nearest-neighbour downsample and lossless WebP encode"
+    },
+    {
+      "scene": "silkworm-rack",
+      "variant": "dawn",
+      "source": "assets/source/art/scene-variants/livestock/tiny/silkworm-rack-dawn.png",
+      "source_sha256": "2dab72bf558ee55087a4c48110b737ee2db56510596afca134d8c5549a74b0d1",
+      "runtime": "public/art/scene-variants/livestock/tiny/silkworm-rack-dawn.webp",
+      "runtime_sha256": "878eb5a4921af7844adcc3ca910bfce5a523a09fe92307e8b4a9807e0a3f3b4f",
+      "base": "public/art/livestock/tiny/silkworm-rack.webp",
+      "generation": {
+        "mode": "built-in image_gen, separate repaint",
+        "asset": "exec-afd3b840-6cf3-4ef1-ac72-7ab4cc1dd675.png",
+        "prompt": "An exact registered lighting and weather repaint of the attached existing game tile (silkworm-rack). The input image is the edit target. Preserve the exact existing barn geometry and center window, the two tier mostly-left rectangular leaf trays in the rack (x34–211, y126–261 in 320 square), and clear space around it. The leaves MUST retain vivid readable clusters and registration. No insects or animals. Render a single full-bleed square scene, camera and framing EXACTLY as the reference. Keep all landmarks fixed in pixel coordinates as if painting on a locked layer, same shapes and silhouettes and material/texture scale. It will be a swap-in production animation background with original sprites and hit geometry aligned to the input. Draw the alternate light and weather, do not reinterpret the environment. Clear early dawn just before or around sunrise. Peach and mauve on the horizon, cool ultramarine-pink cool shadow, first low lemon edge light on existing exposed wood/rocks and water wavering with pale pink sky. Keep image legible. Quiet and fresh, crisp pixel clusters. Match the reference's crisp hand-placed intricate chunky pixel art made to read at 320×320, high-fidelity wood tones, pixel texture and stepped edges. No captions, borders, lettering, logos, people, animals, UI, fog overlay, bloom, blur, or photorealism."
+      },
+      "transform": "nearest-neighbour downsample and lossless WebP encode"
+    },
+    {
+      "scene": "silkworm-rack",
+      "variant": "sunset",
+      "source": "assets/source/art/scene-variants/livestock/tiny/silkworm-rack-sunset.png",
+      "source_sha256": "13e26e7383b7316090fbf9bc6ab64c52cf27e7b78496f892536210bfefea6f4f",
+      "runtime": "public/art/scene-variants/livestock/tiny/silkworm-rack-sunset.webp",
+      "runtime_sha256": "5d7806c5a95b32567469a7c6f2359a1c1be614486d68f328123a3ce41323b414",
+      "base": "public/art/livestock/tiny/silkworm-rack.webp",
+      "generation": {
+        "mode": "built-in image_gen, separate repaint",
+        "asset": "exec-5758a70b-0306-4ebe-948f-1c781e15dcb3.png",
+        "prompt": "An exact registered lighting and weather repaint of the attached existing game tile (silkworm-rack). The input image is the edit target. Preserve the exact existing barn geometry and center window, the two tier mostly-left rectangular leaf trays in the rack (x34–211, y126–261 in 320 square), and clear space around it. The leaves MUST retain vivid readable clusters and registration. No insects or animals. Render a single full-bleed square scene, camera and framing EXACTLY as the reference. Keep all landmarks fixed in pixel coordinates as if painting on a locked layer, same shapes and silhouettes and material/texture scale. It will be a swap-in production animation background with original sprites and hit geometry aligned to the input. Draw the alternate light and weather, do not reinterpret the environment. Clear late sunset. Low intensely honey-gold sun glowing near horizon, brilliant orange and coral sky with lilac upper shadows. Cast long warm orange bands from the existing openings and highlights on the existing silhouettes. Cooler blue-violet in the unlit parts. Stronger and warmer than dawn. Match the reference's crisp hand-placed intricate chunky pixel art made to read at 320×320, high-fidelity wood tones, pixel texture and stepped edges. No captions, borders, lettering, logos, people, animals, UI, fog overlay, bloom, blur, or photorealism."
+      },
+      "transform": "nearest-neighbour downsample and lossless WebP encode"
+    },
+    {
+      "scene": "silkworm-rack",
+      "variant": "night",
+      "source": "assets/source/art/scene-variants/livestock/tiny/silkworm-rack-night.png",
+      "source_sha256": "df94688c6738ee1e42bbac901e12688d405f0e2db788dcb70b1418c96572b05d",
+      "runtime": "public/art/scene-variants/livestock/tiny/silkworm-rack-night.webp",
+      "runtime_sha256": "247f6328401c8b14f3777ac1aed13eec8745dc252c575916daebee3923a4c3ce",
+      "base": "public/art/livestock/tiny/silkworm-rack.webp",
+      "generation": {
+        "mode": "built-in image_gen, separate repaint",
+        "asset": "exec-2752b3a9-2062-4ab5-8422-146e8a8509cb.png",
+        "prompt": "An exact registered lighting and weather repaint of the attached existing game tile (silkworm-rack). The input image is the edit target. Preserve the exact existing barn geometry and center window, the two tier mostly-left rectangular leaf trays in the rack (x34–211, y126–261 in 320 square), and clear space around it. The leaves MUST retain vivid readable clusters and registration. No insects or animals. Render a single full-bleed square scene, camera and framing EXACTLY as the reference. Keep all landmarks fixed in pixel coordinates as if painting on a locked layer, same shapes and silhouettes and material/texture scale. It will be a swap-in production animation background with original sprites and hit geometry aligned to the input. Draw the alternate light and weather, do not reinterpret the environment. Clear late night. Deep indigo sky with a few crisp tiny stars where sky is visible, readable silver blue moonlight on wood or rocks, dark cobalt and muted plum shadows, occasional subtle amber reflected lamplight only where plausible. Readable scene for small screens. No daylight saturation. Match the reference's crisp hand-placed intricate chunky pixel art made to read at 320×320, high-fidelity wood tones, pixel texture and stepped edges. No captions, borders, lettering, logos, people, animals, UI, fog overlay, bloom, blur, or photorealism."
+      },
+      "transform": "nearest-neighbour downsample and lossless WebP encode"
+    },
+    {
+      "scene": "silkworm-rack",
+      "variant": "rain-day",
+      "source": "assets/source/art/scene-variants/livestock/tiny/silkworm-rack-rain-day.png",
+      "source_sha256": "952a1425253e0713caec5d44efafb671b355ab112ad263c37fe1bd802861444b",
+      "runtime": "public/art/scene-variants/livestock/tiny/silkworm-rack-rain-day.webp",
+      "runtime_sha256": "02fda2383b1fe9d2b22ddd2151b5d67a9eec381ebb29d681a8d30da0d822dae4",
+      "base": "public/art/livestock/tiny/silkworm-rack.webp",
+      "generation": {
+        "mode": "built-in image_gen, separate repaint",
+        "asset": "exec-aa826f4b-ce5e-4f53-9802-e84125f4de0f.png",
+        "prompt": "An exact registered lighting and weather repaint of the attached existing game tile (silkworm-rack). The input image is the edit target. Preserve the exact existing barn geometry and center window, the two tier mostly-left rectangular leaf trays in the rack (x34–211, y126–261 in 320 square), and clear space around it. The leaves MUST retain vivid readable clusters and registration. No insects or animals. Render a single full-bleed square scene, camera and framing EXACTLY as the reference. Keep all landmarks fixed in pixel coordinates as if painting on a locked layer, same shapes and silhouettes and material/texture scale. It will be a swap-in production animation background with original sprites and hit geometry aligned to the input. Draw the alternate light and weather, do not reinterpret the environment. Steady rainy overcast daylight. Blue-gray thick cloud cover in the sky, cool subdued diffuse light, hard pixel puddle highlights and tiny natural rings on exposed pond water or soil; outside only, keep interior dry. Rain will be animated by the game; no drawn diagonal streaks or particle overlays. Still bright enough to be immediately legible. Match the reference's crisp hand-placed intricate chunky pixel art made to read at 320×320, high-fidelity wood tones, pixel texture and stepped edges. No captions, borders, lettering, logos, people, animals, UI, fog overlay, bloom, blur, or photorealism."
+      },
+      "transform": "nearest-neighbour downsample and lossless WebP encode"
+    },
+    {
+      "scene": "silkworm-rack",
+      "variant": "rain-night",
+      "source": "assets/source/art/scene-variants/livestock/tiny/silkworm-rack-rain-night.png",
+      "source_sha256": "7c3d1d4bcbb4003b2eff01862e543e1c5fb304f4446f6f38bb9699d43752fa2b",
+      "runtime": "public/art/scene-variants/livestock/tiny/silkworm-rack-rain-night.webp",
+      "runtime_sha256": "46d17ae2c4b7e1ea93ff66d03390b8fb814644249f196c7cdd5acf3b86345390",
+      "base": "public/art/livestock/tiny/silkworm-rack.webp",
+      "generation": {
+        "mode": "built-in image_gen, separate repaint",
+        "asset": "exec-51935dac-473b-4994-a9c7-fba2a8ffe0b6.png",
+        "prompt": "An exact registered lighting and weather repaint of the attached existing game tile (silkworm-rack). The input image is the edit target. Preserve the exact existing barn geometry and center window, the two tier mostly-left rectangular leaf trays in the rack (x34–211, y126–261 in 320 square), and clear space around it. The leaves MUST retain vivid readable clusters and registration. No insects or animals. Render a single full-bleed square scene, camera and framing EXACTLY as the reference. Keep all landmarks fixed in pixel coordinates as if painting on a locked layer, same shapes and silhouettes and material/texture scale. It will be a swap-in production animation background with original sprites and hit geometry aligned to the input. Draw the alternate light and weather, do not reinterpret the environment. Steady overcast rain at night. Thick dark blue slate sky, low muted teal reflected pavement or water highlights, subdued ink-purple depths. Rainy night with wet exposed areas but dry sheltered interior wood. No visible moon or stars, no static rain streaks because game adds animated precipitation. Keep anchor edges readable. Match the reference's crisp hand-placed intricate chunky pixel art made to read at 320×320, high-fidelity wood tones, pixel texture and stepped edges. No captions, borders, lettering, logos, people, animals, UI, fog overlay, bloom, blur, or photorealism."
+      },
+      "transform": "nearest-neighbour downsample and lossless WebP encode"
+    },
+    {
+      "scene": "river-pond",
+      "variant": "dawn",
+      "source": "assets/source/art/scene-variants/fish/river-pond-dawn.png",
+      "source_sha256": "dcfa19c5be4c05e469adf0835adea4208cea3dc6849b5d45ddafa68c73cca1d7",
+      "runtime": "public/art/scene-variants/fish/river-pond-dawn.webp",
+      "runtime_sha256": "2650ad0bbbff7d9ae42715e1e8e2e1c849f4acf388f5895a2f11a1963db78b35",
+      "base": "public/art/fish/river-pond.webp",
+      "generation": {
+        "mode": "built-in image_gen, separate repaint",
+        "asset": "exec-70a79dd4-9c50-455d-9b88-2884eacf97f6.png",
+        "prompt": "An exact registered lighting and weather repaint of the attached existing game tile (river-pond). The input image is the edit target. Preserve the exact water outline and registration: large pond fills the lower 2/3 with bank y100–300 and x15–299, with the near rim close to the bottom border. Keep left willow, village, far stream bank, mountains and pink blossom tree. Only weather and light details change and water remains unobstructed for animated fish. Do not add water objects, rocks or plants inside the existing water polygon. Render a single full-bleed square scene, camera and framing EXACTLY as the reference. Keep all landmarks fixed in pixel coordinates as if painting on a locked layer, same shapes and silhouettes and material/texture scale. It will be a swap-in production animation background with original sprites and hit geometry aligned to the input. Draw the alternate light and weather, do not reinterpret the environment. Clear early dawn just before or around sunrise. Peach and mauve on the horizon, cool ultramarine-pink cool shadow, first low lemon edge light on existing exposed wood/rocks and water wavering with pale pink sky. Keep image legible. Quiet and fresh, crisp pixel clusters. Match the reference's crisp hand-placed intricate chunky pixel art made to read at 320×320, high-fidelity wood tones, pixel texture and stepped edges. No captions, borders, lettering, logos, people, animals, UI, fog overlay, bloom, blur, or photorealism."
+      },
+      "transform": "nearest-neighbour downsample and lossless WebP encode"
+    },
+    {
+      "scene": "river-pond",
+      "variant": "sunset",
+      "source": "assets/source/art/scene-variants/fish/river-pond-sunset.png",
+      "source_sha256": "716da51febca3752c5a88a70dbb10343e2e0a324006fa53b8f763bb92f9c2c3b",
+      "runtime": "public/art/scene-variants/fish/river-pond-sunset.webp",
+      "runtime_sha256": "1e4cbf1d7d933443f90d96010b41de68e5b478b82648e5a2d424f1b6303683d2",
+      "base": "public/art/fish/river-pond.webp",
+      "generation": {
+        "mode": "built-in image_gen, separate repaint",
+        "asset": "exec-c58b9ee6-df15-4710-8772-72ca1afc3bfe.png",
+        "prompt": "An exact registered lighting and weather repaint of the attached existing game tile (river-pond). The input image is the edit target. Preserve the exact water outline and registration: large pond fills the lower 2/3 with bank y100–300 and x15–299, with the near rim close to the bottom border. Keep left willow, village, far stream bank, mountains and pink blossom tree. Only weather and light details change and water remains unobstructed for animated fish. Do not add water objects, rocks or plants inside the existing water polygon. Render a single full-bleed square scene, camera and framing EXACTLY as the reference. Keep all landmarks fixed in pixel coordinates as if painting on a locked layer, same shapes and silhouettes and material/texture scale. It will be a swap-in production animation background with original sprites and hit geometry aligned to the input. Draw the alternate light and weather, do not reinterpret the environment. Clear late sunset. Low intensely honey-gold sun glowing near horizon, brilliant orange and coral sky with lilac upper shadows. Cast long warm orange bands from the existing openings and highlights on the existing silhouettes. Cooler blue-violet in the unlit parts. Stronger and warmer than dawn. Match the reference's crisp hand-placed intricate chunky pixel art made to read at 320×320, high-fidelity wood tones, pixel texture and stepped edges. No captions, borders, lettering, logos, people, animals, UI, fog overlay, bloom, blur, or photorealism."
+      },
+      "transform": "nearest-neighbour downsample and lossless WebP encode"
+    },
+    {
+      "scene": "river-pond",
+      "variant": "night",
+      "source": "assets/source/art/scene-variants/fish/river-pond-night.png",
+      "source_sha256": "4fde93eb2d17cabff02df4c91575ac962ddbcde53b11fca94e5dfd1720462fef",
+      "runtime": "public/art/scene-variants/fish/river-pond-night.webp",
+      "runtime_sha256": "5f38b9ff181f1a8b5639fe3e47529edc5ba51403f2f1161a44b4383295788ae5",
+      "base": "public/art/fish/river-pond.webp",
+      "generation": {
+        "mode": "built-in image_gen, separate repaint",
+        "asset": "exec-47b9ad0c-9b97-429f-8841-3c11aab86c87.png",
+        "prompt": "An exact registered lighting and weather repaint of the attached existing game tile (river-pond). The input image is the edit target. Preserve the exact water outline and registration: large pond fills the lower 2/3 with bank y100–300 and x15–299, with the near rim close to the bottom border. Keep left willow, village, far stream bank, mountains and pink blossom tree. Only weather and light details change and water remains unobstructed for animated fish. Do not add water objects, rocks or plants inside the existing water polygon. Render a single full-bleed square scene, camera and framing EXACTLY as the reference. Keep all landmarks fixed in pixel coordinates as if painting on a locked layer, same shapes and silhouettes and material/texture scale. It will be a swap-in production animation background with original sprites and hit geometry aligned to the input. Draw the alternate light and weather, do not reinterpret the environment. Clear late night. Deep indigo sky with a few crisp tiny stars where sky is visible, readable silver blue moonlight on wood or rocks, dark cobalt and muted plum shadows, occasional subtle amber reflected lamplight only where plausible. Readable scene for small screens. No daylight saturation. Match the reference's crisp hand-placed intricate chunky pixel art made to read at 320×320, high-fidelity wood tones, pixel texture and stepped edges. No captions, borders, lettering, logos, people, animals, UI, fog overlay, bloom, blur, or photorealism."
+      },
+      "transform": "nearest-neighbour downsample and lossless WebP encode"
+    },
+    {
+      "scene": "river-pond",
+      "variant": "rain-day",
+      "source": "assets/source/art/scene-variants/fish/river-pond-rain-day.png",
+      "source_sha256": "f06ded17962cb547bf37122ea1267b5b6b6fbd5755e91bde965df239ea8c0c55",
+      "runtime": "public/art/scene-variants/fish/river-pond-rain-day.webp",
+      "runtime_sha256": "04c13e1c737e6565ad46791e09c5e9c4ffa3756183bdd3eaae2b153313562c25",
+      "base": "public/art/fish/river-pond.webp",
+      "generation": {
+        "mode": "built-in image_gen, separate repaint",
+        "asset": "exec-c5b5b9f1-13eb-4c48-be64-3c1f609b2d3a.png",
+        "prompt": "An exact registered lighting and weather repaint of the attached existing game tile (river-pond). The input image is the edit target. Preserve the exact water outline and registration: large pond fills the lower 2/3 with bank y100–300 and x15–299, with the near rim close to the bottom border. Keep left willow, village, far stream bank, mountains and pink blossom tree. Only weather and light details change and water remains unobstructed for animated fish. Do not add water objects, rocks or plants inside the existing water polygon. Render a single full-bleed square scene, camera and framing EXACTLY as the reference. Keep all landmarks fixed in pixel coordinates as if painting on a locked layer, same shapes and silhouettes and material/texture scale. It will be a swap-in production animation background with original sprites and hit geometry aligned to the input. Draw the alternate light and weather, do not reinterpret the environment. Steady rainy overcast daylight. Blue-gray thick cloud cover in the sky, cool subdued diffuse light, hard pixel puddle highlights and tiny natural rings on exposed pond water or soil; outside only, keep interior dry. Rain will be animated by the game; no drawn diagonal streaks or particle overlays. Still bright enough to be immediately legible. Match the reference's crisp hand-placed intricate chunky pixel art made to read at 320×320, high-fidelity wood tones, pixel texture and stepped edges. No captions, borders, lettering, logos, people, animals, UI, fog overlay, bloom, blur, or photorealism."
+      },
+      "transform": "nearest-neighbour downsample and lossless WebP encode"
+    },
+    {
+      "scene": "river-pond",
+      "variant": "rain-night",
+      "source": "assets/source/art/scene-variants/fish/river-pond-rain-night.png",
+      "source_sha256": "e09b6bb87dc6ded2560b898356c2d0143d80fd6d56aa45106d6d8276d9ec46d8",
+      "runtime": "public/art/scene-variants/fish/river-pond-rain-night.webp",
+      "runtime_sha256": "df38d0557943968b75b56421b9d13940ef696997b0d0ee46a59d0cab5ca52f64",
+      "base": "public/art/fish/river-pond.webp",
+      "generation": {
+        "mode": "built-in image_gen, separate repaint",
+        "asset": "exec-7a81c398-cc30-4460-949c-d9c297167bdd.png",
+        "prompt": "An exact registered lighting and weather repaint of the attached existing game tile (river-pond). The input image is the edit target. Preserve the exact water outline and registration: large pond fills the lower 2/3 with bank y100–300 and x15–299, with the near rim close to the bottom border. Keep left willow, village, far stream bank, mountains and pink blossom tree. Only weather and light details change and water remains unobstructed for animated fish. Do not add water objects, rocks or plants inside the existing water polygon. Render a single full-bleed square scene, camera and framing EXACTLY as the reference. Keep all landmarks fixed in pixel coordinates as if painting on a locked layer, same shapes and silhouettes and material/texture scale. It will be a swap-in production animation background with original sprites and hit geometry aligned to the input. Draw the alternate light and weather, do not reinterpret the environment. Steady overcast rain at night. Thick dark blue slate sky, low muted teal reflected pavement or water highlights, subdued ink-purple depths. Rainy night with wet exposed areas but dry sheltered interior wood. No visible moon or stars, no static rain streaks because game adds animated precipitation. Keep anchor edges readable. Match the reference's crisp hand-placed intricate chunky pixel art made to read at 320×320, high-fidelity wood tones, pixel texture and stepped edges. No captions, borders, lettering, logos, people, animals, UI, fog overlay, bloom, blur, or photorealism."
+      },
+      "transform": "nearest-neighbour downsample and lossless WebP encode"
+    },
+    {
+      "scene": "sea-pond",
+      "variant": "dawn",
+      "source": "assets/source/art/scene-variants/fish/sea-pond-dawn.png",
+      "source_sha256": "197d2cc1618b9b559cc8d235166122cfc16f5cf83fbd84548a81cfd523bae958",
+      "runtime": "public/art/scene-variants/fish/sea-pond-dawn.webp",
+      "runtime_sha256": "c48b235bceee79bd6b76ff943b4a7aef4828deef3907c259fd9fd176c4dd0e5d",
+      "base": "public/art/fish/sea-pond.webp",
+      "generation": {
+        "mode": "built-in image_gen, separate repaint",
+        "asset": "exec-d9ddfe3d-7464-4c42-9bdd-4bbfb330d16c.png",
+        "prompt": "An exact registered lighting and weather repaint of the attached existing game tile (sea-pond). The input image is the edit target. Preserve exact water outline and registration: top row of rocks bounded near y70–106, side rock walls at x0–26 and x288–320, pond occupies y105–299 with the near stone rim near the bottom edge. Keep horizon and headland at the upper right and distant ocean separate. Do not alter geometry or add objects in water. Fish are rendered later. Render a single full-bleed square scene, camera and framing EXACTLY as the reference. Keep all landmarks fixed in pixel coordinates as if painting on a locked layer, same shapes and silhouettes and material/texture scale. It will be a swap-in production animation background with original sprites and hit geometry aligned to the input. Draw the alternate light and weather, do not reinterpret the environment. Clear early dawn just before or around sunrise. Peach and mauve on the horizon, cool ultramarine-pink cool shadow, first low lemon edge light on existing exposed wood/rocks and water wavering with pale pink sky. Keep image legible. Quiet and fresh, crisp pixel clusters. Match the reference's crisp hand-placed intricate chunky pixel art made to read at 320×320, high-fidelity wood tones, pixel texture and stepped edges. No captions, borders, lettering, logos, people, animals, UI, fog overlay, bloom, blur, or photorealism."
+      },
+      "transform": "nearest-neighbour downsample and lossless WebP encode"
+    },
+    {
+      "scene": "sea-pond",
+      "variant": "sunset",
+      "source": "assets/source/art/scene-variants/fish/sea-pond-sunset.png",
+      "source_sha256": "a0f876a6c9a482563290d157693f95a15bf3b3016775f8fa15d1cd84442486e8",
+      "runtime": "public/art/scene-variants/fish/sea-pond-sunset.webp",
+      "runtime_sha256": "803026bb07bdd4bd263af608cc474dfeb3ffb6e553ae3d63b91d450c73acaf7c",
+      "base": "public/art/fish/sea-pond.webp",
+      "generation": {
+        "mode": "built-in image_gen, separate repaint",
+        "asset": "exec-bf914442-236c-49fb-b5c4-ea798bfb9197.png",
+        "prompt": "An exact registered lighting and weather repaint of the attached existing game tile (sea-pond). The input image is the edit target. Preserve exact water outline and registration: top row of rocks bounded near y70–106, side rock walls at x0–26 and x288–320, pond occupies y105–299 with the near stone rim near the bottom edge. Keep horizon and headland at the upper right and distant ocean separate. Do not alter geometry or add objects in water. Fish are rendered later. Render a single full-bleed square scene, camera and framing EXACTLY as the reference. Keep all landmarks fixed in pixel coordinates as if painting on a locked layer, same shapes and silhouettes and material/texture scale. It will be a swap-in production animation background with original sprites and hit geometry aligned to the input. Draw the alternate light and weather, do not reinterpret the environment. Clear late sunset. Low intensely honey-gold sun glowing near horizon, brilliant orange and coral sky with lilac upper shadows. Cast long warm orange bands from the existing openings and highlights on the existing silhouettes. Cooler blue-violet in the unlit parts. Stronger and warmer than dawn. Match the reference's crisp hand-placed intricate chunky pixel art made to read at 320×320, high-fidelity wood tones, pixel texture and stepped edges. No captions, borders, lettering, logos, people, animals, UI, fog overlay, bloom, blur, or photorealism."
+      },
+      "transform": "nearest-neighbour downsample and lossless WebP encode"
+    },
+    {
+      "scene": "sea-pond",
+      "variant": "night",
+      "source": "assets/source/art/scene-variants/fish/sea-pond-night.png",
+      "source_sha256": "a9de41cde7a6a5c7cc79b54d7b917c11032b87dd46a77e10e3f476c812e08214",
+      "runtime": "public/art/scene-variants/fish/sea-pond-night.webp",
+      "runtime_sha256": "56b819a2713d33327f628dcce767481d260cb7259a7a26031e4c7b581a640aed",
+      "base": "public/art/fish/sea-pond.webp",
+      "generation": {
+        "mode": "built-in image_gen, separate repaint",
+        "asset": "exec-e8a834c1-cc70-4ed8-bc92-190182d7a6d4.png",
+        "prompt": "An exact registered lighting and weather repaint of the attached existing game tile (sea-pond). The input image is the edit target. Preserve exact water outline and registration: top row of rocks bounded near y70–106, side rock walls at x0–26 and x288–320, pond occupies y105–299 with the near stone rim near the bottom edge. Keep horizon and headland at the upper right and distant ocean separate. Do not alter geometry or add objects in water. Fish are rendered later. Render a single full-bleed square scene, camera and framing EXACTLY as the reference. Keep all landmarks fixed in pixel coordinates as if painting on a locked layer, same shapes and silhouettes and material/texture scale. It will be a swap-in production animation background with original sprites and hit geometry aligned to the input. Draw the alternate light and weather, do not reinterpret the environment. Clear late night. Deep indigo sky with a few crisp tiny stars where sky is visible, readable silver blue moonlight on wood or rocks, dark cobalt and muted plum shadows, occasional subtle amber reflected lamplight only where plausible. Readable scene for small screens. No daylight saturation. Match the reference's crisp hand-placed intricate chunky pixel art made to read at 320×320, high-fidelity wood tones, pixel texture and stepped edges. No captions, borders, lettering, logos, people, animals, UI, fog overlay, bloom, blur, or photorealism."
+      },
+      "transform": "nearest-neighbour downsample and lossless WebP encode"
+    },
+    {
+      "scene": "sea-pond",
+      "variant": "rain-day",
+      "source": "assets/source/art/scene-variants/fish/sea-pond-rain-day.png",
+      "source_sha256": "b1e2ee5acbd839b4551050875a433e7e49aa8be5612bac782850635d0cdcb8f5",
+      "runtime": "public/art/scene-variants/fish/sea-pond-rain-day.webp",
+      "runtime_sha256": "a601fb2644d6564361c9862c081c562466460038c6e0886cf8b6cffc91e5307d",
+      "base": "public/art/fish/sea-pond.webp",
+      "generation": {
+        "mode": "built-in image_gen, separate repaint",
+        "asset": "exec-003819d2-de1e-4dbe-b976-fd0c86cae9c9.png",
+        "prompt": "An exact registered lighting and weather repaint of the attached existing game tile (sea-pond). The input image is the edit target. Preserve exact water outline and registration: top row of rocks bounded near y70–106, side rock walls at x0–26 and x288–320, pond occupies y105–299 with the near stone rim near the bottom edge. Keep horizon and headland at the upper right and distant ocean separate. Do not alter geometry or add objects in water. Fish are rendered later. Render a single full-bleed square scene, camera and framing EXACTLY as the reference. Keep all landmarks fixed in pixel coordinates as if painting on a locked layer, same shapes and silhouettes and material/texture scale. It will be a swap-in production animation background with original sprites and hit geometry aligned to the input. Draw the alternate light and weather, do not reinterpret the environment. Steady rainy overcast daylight. Blue-gray thick cloud cover in the sky, cool subdued diffuse light, hard pixel puddle highlights and tiny natural rings on exposed pond water or soil; outside only, keep interior dry. Rain will be animated by the game; no drawn diagonal streaks or particle overlays. Still bright enough to be immediately legible. Match the reference's crisp hand-placed intricate chunky pixel art made to read at 320×320, high-fidelity wood tones, pixel texture and stepped edges. No captions, borders, lettering, logos, people, animals, UI, fog overlay, bloom, blur, or photorealism."
+      },
+      "transform": "nearest-neighbour downsample and lossless WebP encode"
+    },
+    {
+      "scene": "sea-pond",
+      "variant": "rain-night",
+      "source": "assets/source/art/scene-variants/fish/sea-pond-rain-night.png",
+      "source_sha256": "b0403e4fde25d9e1c9d1b1e23ca90f19f09335253a9c3851b6a2ef51afb236ab",
+      "runtime": "public/art/scene-variants/fish/sea-pond-rain-night.webp",
+      "runtime_sha256": "750e2e856eb6c498fa64e1005769a269caac9e6434ff351756902b8a43749789",
+      "base": "public/art/fish/sea-pond.webp",
+      "generation": {
+        "mode": "built-in image_gen, separate repaint",
+        "asset": "exec-7217dda2-e773-47e9-82c0-1c458e6cc0ce.png",
+        "prompt": "An exact registered lighting and weather repaint of the attached existing game tile (sea-pond). The input image is the edit target. Preserve exact water outline and registration: top row of rocks bounded near y70–106, side rock walls at x0–26 and x288–320, pond occupies y105–299 with the near stone rim near the bottom edge. Keep horizon and headland at the upper right and distant ocean separate. Do not alter geometry or add objects in water. Fish are rendered later. Render a single full-bleed square scene, camera and framing EXACTLY as the reference. Keep all landmarks fixed in pixel coordinates as if painting on a locked layer, same shapes and silhouettes and material/texture scale. It will be a swap-in production animation background with original sprites and hit geometry aligned to the input. Draw the alternate light and weather, do not reinterpret the environment. Steady overcast rain at night. Thick dark blue slate sky, low muted teal reflected pavement or water highlights, subdued ink-purple depths. Rainy night with wet exposed areas but dry sheltered interior wood. No visible moon or stars, no static rain streaks because game adds animated precipitation. Keep anchor edges readable. Match the reference's crisp hand-placed intricate chunky pixel art made to read at 320×320, high-fidelity wood tones, pixel texture and stepped edges. No captions, borders, lettering, logos, people, animals, UI, fog overlay, bloom, blur, or photorealism."
+      },
+      "transform": "nearest-neighbour downsample and lossless WebP encode"
+    },
+    {
+      "scene": "empty-barn",
+      "variant": "dawn",
+      "source": "assets/source/art/scene-variants/empty/barn-dawn.png",
+      "source_sha256": "b404b8163c592240bf33c0d1f22ed9bd7e5e654dab0faf6ff389850f0847bd51",
+      "runtime": "public/art/scene-variants/empty/barn-dawn.webp",
+      "runtime_sha256": "79bcce6f0150c548a5056ffe2dcaeadaaf5865c8d7a99e71ccec7aefaf72c4d9",
+      "base": "public/art/scene-empty-barn.webp",
+      "generation": {
+        "mode": "built-in image_gen, separate repaint",
+        "asset": "exec-ae9f81e7-ad1f-4a35-94c2-a62686fd697b.png",
+        "prompt": "An exact registered lighting and weather repaint of the attached existing game tile (empty-barn). The input image is the edit target. Preserve the exact empty barn interior, wide angle, open shuttered window left, four-cell hay shelf right, barrel and empty trough left and straw strewn floor. Readable changing sky through the window, sheltered floor dry. No animals. Render a single full-bleed square scene, camera and framing EXACTLY as the reference. Keep all landmarks fixed in pixel coordinates as if painting on a locked layer, same shapes and silhouettes and material/texture scale. It will be a swap-in production animation background with original sprites and hit geometry aligned to the input. Draw the alternate light and weather, do not reinterpret the environment. Clear early dawn just before or around sunrise. Peach and mauve on the horizon, cool ultramarine-pink cool shadow, first low lemon edge light on existing exposed wood/rocks and water wavering with pale pink sky. Keep image legible. Quiet and fresh, crisp pixel clusters. Match the reference's crisp hand-placed intricate chunky pixel art made to read at 320×320, high-fidelity wood tones, pixel texture and stepped edges. No captions, borders, lettering, logos, people, animals, UI, fog overlay, bloom, blur, or photorealism."
+      },
+      "transform": "nearest-neighbour downsample and lossless WebP encode"
+    },
+    {
+      "scene": "empty-barn",
+      "variant": "sunset",
+      "source": "assets/source/art/scene-variants/empty/barn-sunset.png",
+      "source_sha256": "da1404bbc001fd6b145758a4d0f33e20f18d3c76aecf2f166589bc16cd795a44",
+      "runtime": "public/art/scene-variants/empty/barn-sunset.webp",
+      "runtime_sha256": "df31ac3788f739dcc0bfb2ba8b7809a3882b8e13410331676eb96661dc2ca879",
+      "base": "public/art/scene-empty-barn.webp",
+      "generation": {
+        "mode": "built-in image_gen, separate repaint",
+        "asset": "exec-c22e194e-69db-496c-a740-65694dae9fc3.png",
+        "prompt": "An exact registered lighting and weather repaint of the attached existing game tile (empty-barn). The input image is the edit target. Preserve the exact empty barn interior, wide angle, open shuttered window left, four-cell hay shelf right, barrel and empty trough left and straw strewn floor. Readable changing sky through the window, sheltered floor dry. No animals. Render a single full-bleed square scene, camera and framing EXACTLY as the reference. Keep all landmarks fixed in pixel coordinates as if painting on a locked layer, same shapes and silhouettes and material/texture scale. It will be a swap-in production animation background with original sprites and hit geometry aligned to the input. Draw the alternate light and weather, do not reinterpret the environment. Clear late sunset. Low intensely honey-gold sun glowing near horizon, brilliant orange and coral sky with lilac upper shadows. Cast long warm orange bands from the existing openings and highlights on the existing silhouettes. Cooler blue-violet in the unlit parts. Stronger and warmer than dawn. Match the reference's crisp hand-placed intricate chunky pixel art made to read at 320×320, high-fidelity wood tones, pixel texture and stepped edges. No captions, borders, lettering, logos, people, animals, UI, fog overlay, bloom, blur, or photorealism."
+      },
+      "transform": "nearest-neighbour downsample and lossless WebP encode"
+    },
+    {
+      "scene": "empty-barn",
+      "variant": "night",
+      "source": "assets/source/art/scene-variants/empty/barn-night.png",
+      "source_sha256": "8e05a1284756665931bb488c5c70e3395762eafdc6b1f5f86e6128cf7a32d068",
+      "runtime": "public/art/scene-variants/empty/barn-night.webp",
+      "runtime_sha256": "8b1d19266787257c17d4a9a6cd14fed42e90b56722d43ee3ab23baf51b0d5a21",
+      "base": "public/art/scene-empty-barn.webp",
+      "generation": {
+        "mode": "built-in image_gen, separate repaint",
+        "asset": "exec-ae362eff-ca3d-4131-9ac7-05dbcf4057a4.png",
+        "prompt": "An exact registered lighting and weather repaint of the attached existing game tile (empty-barn). The input image is the edit target. Preserve the exact empty barn interior, wide angle, open shuttered window left, four-cell hay shelf right, barrel and empty trough left and straw strewn floor. Readable changing sky through the window, sheltered floor dry. No animals. Render a single full-bleed square scene, camera and framing EXACTLY as the reference. Keep all landmarks fixed in pixel coordinates as if painting on a locked layer, same shapes and silhouettes and material/texture scale. It will be a swap-in production animation background with original sprites and hit geometry aligned to the input. Draw the alternate light and weather, do not reinterpret the environment. Clear late night. Deep indigo sky with a few crisp tiny stars where sky is visible, readable silver blue moonlight on wood or rocks, dark cobalt and muted plum shadows, occasional subtle amber reflected lamplight only where plausible. Readable scene for small screens. No daylight saturation. Match the reference's crisp hand-placed intricate chunky pixel art made to read at 320×320, high-fidelity wood tones, pixel texture and stepped edges. No captions, borders, lettering, logos, people, animals, UI, fog overlay, bloom, blur, or photorealism."
+      },
+      "transform": "nearest-neighbour downsample and lossless WebP encode"
+    },
+    {
+      "scene": "empty-barn",
+      "variant": "rain-day",
+      "source": "assets/source/art/scene-variants/empty/barn-rain-day.png",
+      "source_sha256": "0fc279616ac87d197e4b8a23b4238789b21fbdd7032bd97982685b389b10a761",
+      "runtime": "public/art/scene-variants/empty/barn-rain-day.webp",
+      "runtime_sha256": "73b2cfc95bf40905b2749aac6c82d4dbe0159d4c285d539365bffa73e91ddd32",
+      "base": "public/art/scene-empty-barn.webp",
+      "generation": {
+        "mode": "built-in image_gen, separate repaint",
+        "asset": "exec-9fca0cd0-a304-441a-baa8-3025a417595f.png",
+        "prompt": "An exact registered lighting and weather repaint of the attached existing game tile (empty-barn). The input image is the edit target. Preserve the exact empty barn interior, wide angle, open shuttered window left, four-cell hay shelf right, barrel and empty trough left and straw strewn floor. Readable changing sky through the window, sheltered floor dry. No animals. Render a single full-bleed square scene, camera and framing EXACTLY as the reference. Keep all landmarks fixed in pixel coordinates as if painting on a locked layer, same shapes and silhouettes and material/texture scale. It will be a swap-in production animation background with original sprites and hit geometry aligned to the input. Draw the alternate light and weather, do not reinterpret the environment. Steady rainy overcast daylight. Blue-gray thick cloud cover in the sky, cool subdued diffuse light, hard pixel puddle highlights and tiny natural rings on exposed pond water or soil; outside only, keep interior dry. Rain will be animated by the game; no drawn diagonal streaks or particle overlays. Still bright enough to be immediately legible. Match the reference's crisp hand-placed intricate chunky pixel art made to read at 320×320, high-fidelity wood tones, pixel texture and stepped edges. No captions, borders, lettering, logos, people, animals, UI, fog overlay, bloom, blur, or photorealism."
+      },
+      "transform": "nearest-neighbour downsample and lossless WebP encode"
+    },
+    {
+      "scene": "empty-barn",
+      "variant": "rain-night",
+      "source": "assets/source/art/scene-variants/empty/barn-rain-night.png",
+      "source_sha256": "0a62323953d0f53223892b3a75d618364e4adf610debdeadd82c7f077d40317c",
+      "runtime": "public/art/scene-variants/empty/barn-rain-night.webp",
+      "runtime_sha256": "ab1357b99f5101857b36efca9ebeb7d617a54c1388adc207ae26c3093de04e73",
+      "base": "public/art/scene-empty-barn.webp",
+      "generation": {
+        "mode": "built-in image_gen, separate repaint",
+        "asset": "exec-a5caa600-c2ba-4baf-8319-4a0069bfe868.png",
+        "prompt": "An exact registered lighting and weather repaint of the attached existing game tile (empty-barn). The input image is the edit target. Preserve the exact empty barn interior, wide angle, open shuttered window left, four-cell hay shelf right, barrel and empty trough left and straw strewn floor. Readable changing sky through the window, sheltered floor dry. No animals. Render a single full-bleed square scene, camera and framing EXACTLY as the reference. Keep all landmarks fixed in pixel coordinates as if painting on a locked layer, same shapes and silhouettes and material/texture scale. It will be a swap-in production animation background with original sprites and hit geometry aligned to the input. Draw the alternate light and weather, do not reinterpret the environment. Steady overcast rain at night. Thick dark blue slate sky, low muted teal reflected pavement or water highlights, subdued ink-purple depths. Rainy night with wet exposed areas but dry sheltered interior wood. No visible moon or stars, no static rain streaks because game adds animated precipitation. Keep anchor edges readable. Match the reference's crisp hand-placed intricate chunky pixel art made to read at 320×320, high-fidelity wood tones, pixel texture and stepped edges. No captions, borders, lettering, logos, people, animals, UI, fog overlay, bloom, blur, or photorealism."
+      },
+      "transform": "nearest-neighbour downsample and lossless WebP encode"
+    },
+    {
+      "scene": "empty-pond",
+      "variant": "dawn",
+      "source": "assets/source/art/scene-variants/empty/pond-dawn.png",
+      "source_sha256": "5b2948e2b8c41b513b15e86ce3b3006172a03b7feaf820212fca5e8d14dd96b3",
+      "runtime": "public/art/scene-variants/empty/pond-dawn.webp",
+      "runtime_sha256": "564d06083a61d3d3ac1f03994e2c3b95ceb91e84d91146f0fbb0876e98fab751",
+      "base": "public/art/scene-empty-pond.webp",
+      "generation": {
+        "mode": "built-in image_gen, separate repaint",
+        "asset": "exec-2fedc5e3-d1ca-44c9-9734-cbf458aa0a8d.png",
+        "prompt": "An exact registered lighting and weather repaint of the attached existing game tile (empty-pond). The input image is the edit target. Preserve the exact unstocked courtyard pond, lily-pad positions, rock line, foreground crop leaves, green fence and right cottage and cherry tree. Keep the existing water shape and stepping stones. No fish or characters. Render a single full-bleed square scene, camera and framing EXACTLY as the reference. Keep all landmarks fixed in pixel coordinates as if painting on a locked layer, same shapes and silhouettes and material/texture scale. It will be a swap-in production animation background with original sprites and hit geometry aligned to the input. Draw the alternate light and weather, do not reinterpret the environment. Clear early dawn just before or around sunrise. Peach and mauve on the horizon, cool ultramarine-pink cool shadow, first low lemon edge light on existing exposed wood/rocks and water wavering with pale pink sky. Keep image legible. Quiet and fresh, crisp pixel clusters. Match the reference's crisp hand-placed intricate chunky pixel art made to read at 320×320, high-fidelity wood tones, pixel texture and stepped edges. No captions, borders, lettering, logos, people, animals, UI, fog overlay, bloom, blur, or photorealism."
+      },
+      "transform": "nearest-neighbour downsample and lossless WebP encode"
+    },
+    {
+      "scene": "empty-pond",
+      "variant": "sunset",
+      "source": "assets/source/art/scene-variants/empty/pond-sunset.png",
+      "source_sha256": "8aafe1fc2492aec95b0e346fe4df25ae8efb20d037f47b2f58750706cb2465c4",
+      "runtime": "public/art/scene-variants/empty/pond-sunset.webp",
+      "runtime_sha256": "451f948cecf7f285c649a7388a7a011afa4c55999849da04f14099ff98fd1276",
+      "base": "public/art/scene-empty-pond.webp",
+      "generation": {
+        "mode": "built-in image_gen, separate repaint",
+        "asset": "exec-2f98174f-50ac-4081-b980-9376597f5976.png",
+        "prompt": "An exact registered lighting and weather repaint of the attached existing game tile (empty-pond). The input image is the edit target. Preserve the exact unstocked courtyard pond, lily-pad positions, rock line, foreground crop leaves, green fence and right cottage and cherry tree. Keep the existing water shape and stepping stones. No fish or characters. Render a single full-bleed square scene, camera and framing EXACTLY as the reference. Keep all landmarks fixed in pixel coordinates as if painting on a locked layer, same shapes and silhouettes and material/texture scale. It will be a swap-in production animation background with original sprites and hit geometry aligned to the input. Draw the alternate light and weather, do not reinterpret the environment. Clear late sunset. Low intensely honey-gold sun glowing near horizon, brilliant orange and coral sky with lilac upper shadows. Cast long warm orange bands from the existing openings and highlights on the existing silhouettes. Cooler blue-violet in the unlit parts. Stronger and warmer than dawn. Match the reference's crisp hand-placed intricate chunky pixel art made to read at 320×320, high-fidelity wood tones, pixel texture and stepped edges. No captions, borders, lettering, logos, people, animals, UI, fog overlay, bloom, blur, or photorealism."
+      },
+      "transform": "nearest-neighbour downsample and lossless WebP encode"
+    },
+    {
+      "scene": "empty-pond",
+      "variant": "night",
+      "source": "assets/source/art/scene-variants/empty/pond-night.png",
+      "source_sha256": "29f04de8c9688ff630985d683486dc45529f693badebe1657747d858c2d059f7",
+      "runtime": "public/art/scene-variants/empty/pond-night.webp",
+      "runtime_sha256": "ebb9418c5d525d1d9cc630b248728bd2b264990762b751fb6020141dd7ef414d",
+      "base": "public/art/scene-empty-pond.webp",
+      "generation": {
+        "mode": "built-in image_gen, separate repaint",
+        "asset": "exec-a3e3e9d4-c2d8-4a8e-84c8-9089d9776782.png",
+        "prompt": "An exact registered lighting and weather repaint of the attached existing game tile (empty-pond). The input image is the edit target. Preserve the exact unstocked courtyard pond, lily-pad positions, rock line, foreground crop leaves, green fence and right cottage and cherry tree. Keep the existing water shape and stepping stones. No fish or characters. Render a single full-bleed square scene, camera and framing EXACTLY as the reference. Keep all landmarks fixed in pixel coordinates as if painting on a locked layer, same shapes and silhouettes and material/texture scale. It will be a swap-in production animation background with original sprites and hit geometry aligned to the input. Draw the alternate light and weather, do not reinterpret the environment. Clear late night. Deep indigo sky with a few crisp tiny stars where sky is visible, readable silver blue moonlight on wood or rocks, dark cobalt and muted plum shadows, occasional subtle amber reflected lamplight only where plausible. Readable scene for small screens. No daylight saturation. Match the reference's crisp hand-placed intricate chunky pixel art made to read at 320×320, high-fidelity wood tones, pixel texture and stepped edges. No captions, borders, lettering, logos, people, animals, UI, fog overlay, bloom, blur, or photorealism."
+      },
+      "transform": "nearest-neighbour downsample and lossless WebP encode"
+    },
+    {
+      "scene": "empty-pond",
+      "variant": "rain-day",
+      "source": "assets/source/art/scene-variants/empty/pond-rain-day.png",
+      "source_sha256": "e34e899ba3315e39adee6503ad48464cd32d0fffa938f99ca4f6640e253381d6",
+      "runtime": "public/art/scene-variants/empty/pond-rain-day.webp",
+      "runtime_sha256": "b33cc6e4247cebf751f66f0be2700d59c6b91303dab459a45fc91dc3ddb7de1f",
+      "base": "public/art/scene-empty-pond.webp",
+      "generation": {
+        "mode": "built-in image_gen, separate repaint",
+        "asset": "exec-133ecb28-2058-477b-a081-1fe48c47d897.png",
+        "prompt": "An exact registered lighting and weather repaint of the attached existing game tile (empty-pond). The input image is the edit target. Preserve the exact unstocked courtyard pond, lily-pad positions, rock line, foreground crop leaves, green fence and right cottage and cherry tree. Keep the existing water shape and stepping stones. No fish or characters. Render a single full-bleed square scene, camera and framing EXACTLY as the reference. Keep all landmarks fixed in pixel coordinates as if painting on a locked layer, same shapes and silhouettes and material/texture scale. It will be a swap-in production animation background with original sprites and hit geometry aligned to the input. Draw the alternate light and weather, do not reinterpret the environment. Steady rainy overcast daylight. Blue-gray thick cloud cover in the sky, cool subdued diffuse light, hard pixel puddle highlights and tiny natural rings on exposed pond water or soil; outside only, keep interior dry. Rain will be animated by the game; no drawn diagonal streaks or particle overlays. Still bright enough to be immediately legible. Match the reference's crisp hand-placed intricate chunky pixel art made to read at 320×320, high-fidelity wood tones, pixel texture and stepped edges. No captions, borders, lettering, logos, people, animals, UI, fog overlay, bloom, blur, or photorealism."
+      },
+      "transform": "nearest-neighbour downsample and lossless WebP encode"
+    },
+    {
+      "scene": "empty-pond",
+      "variant": "rain-night",
+      "source": "assets/source/art/scene-variants/empty/pond-rain-night.png",
+      "source_sha256": "267c85aae62fb2f6edcb6f67bea055fa4abcb181b17c875c58c1b65c544d5f15",
+      "runtime": "public/art/scene-variants/empty/pond-rain-night.webp",
+      "runtime_sha256": "a4234b4eac5891ded4daa32b60feedcb09dca82ffe4f1f5a98c10b9c0e1d587b",
+      "base": "public/art/scene-empty-pond.webp",
+      "generation": {
+        "mode": "built-in image_gen, separate repaint",
+        "asset": "exec-68207b18-4a51-4cea-9b9e-23fb5115191b.png",
+        "prompt": "An exact registered lighting and weather repaint of the attached existing game tile (empty-pond). The input image is the edit target. Preserve the exact unstocked courtyard pond, lily-pad positions, rock line, foreground crop leaves, green fence and right cottage and cherry tree. Keep the existing water shape and stepping stones. No fish or characters. Render a single full-bleed square scene, camera and framing EXACTLY as the reference. Keep all landmarks fixed in pixel coordinates as if painting on a locked layer, same shapes and silhouettes and material/texture scale. It will be a swap-in production animation background with original sprites and hit geometry aligned to the input. Draw the alternate light and weather, do not reinterpret the environment. Steady overcast rain at night. Thick dark blue slate sky, low muted teal reflected pavement or water highlights, subdued ink-purple depths. Rainy night with wet exposed areas but dry sheltered interior wood. No visible moon or stars, no static rain streaks because game adds animated precipitation. Keep anchor edges readable. Match the reference's crisp hand-placed intricate chunky pixel art made to read at 320×320, high-fidelity wood tones, pixel texture and stepped edges. No captions, borders, lettering, logos, people, animals, UI, fog overlay, bloom, blur, or photorealism."
+      },
+      "transform": "nearest-neighbour downsample and lossless WebP encode"
+    }
+  ],
+  "shots": [
+    {
+      "path": "weather-water-evidence/fish-water-registration.png",
+      "sha256": "c6f45e457a72e6cbd88390631488c85ca5b94246f9041d628fa0e4a6360612b0",
+      "note": "证据图仅本地保存"
+    },
+    {
+      "path": "weather-water-evidence/livestock-fish-weather-130.png",
+      "sha256": "2b0774a014ea6398852849c8a05723ba2970ad2feb868f89fb026fc4ce6fef25",
+      "note": "证据图仅本地保存"
+    },
+    {
+      "path": "weather-water-evidence/livestock-fish-weather-240.png",
+      "sha256": "0831c189ec78b86232989c528578ec7675266c4dc329819f8ece3354e21220b7",
+      "note": "证据图仅本地保存"
+    }
+  ]
+}

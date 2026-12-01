@@ -1,0 +1,123 @@
+{
+  "id": "robot/male",
+  "reviewed": "2026-12-01",
+  "publishedReference": {
+    "version": 137,
+    "sha256": "c918b2e45d48d587386afa6acc5d88c32f858c8c7f3fa7c0839e4f6a6749759a"
+  },
+  "manifest": {
+    "path": "assets/source/art/managers/robot/source-manifest.json",
+    "sha256": "4795b18cb9d395b7d02fd96ca5dd39162583b2362d4f0eb176ab84798b98d82c"
+  },
+  "upperHalfThresholdAlpha": 128,
+  "comparison": {
+    "releasedMale": {
+      "visibleArea": 143231,
+      "upperHalf": 44205
+    },
+    "raisedTabletMale": {
+      "visibleArea": 153920,
+      "upperHalf": 52121
+    },
+    "female": {
+      "visibleArea": 167324,
+      "upperHalf": 72323
+    }
+  },
+  "portraitHeadRows0to164IdenticalRgba": true,
+  "banner": {
+    "size": [
+      390,
+      168
+    ],
+    "selectedPortraitPixelsUnderBubble": 0
+  },
+  "portraits": {
+    "male-smile": {
+      "path": "public/art/managers/portraits/robot/male-smile.webp",
+      "sha256": "c685b4ac483e2861b8d619c022c09be064ca067cc46ef5d336d6764e2cbb7a9d",
+      "size": [
+        920,
+        578
+      ],
+      "alphaBounds128": [
+        221,
+        15,
+        663,
+        578
+      ],
+      "transparentPixels": 368437,
+      "partialAlphaPixels": 162357,
+      "encoding": "lossless WebP",
+      "matchesBaseAlpha": true
+    },
+    "male-happy": {
+      "path": "public/art/managers/portraits/robot/male-happy.webp",
+      "sha256": "5099d4c4ade465e854b9c52bf855b088e7f23b41d8c3e42a6b83179c1405686a",
+      "size": [
+        920,
+        578
+      ],
+      "alphaBounds128": [
+        221,
+        15,
+        663,
+        578
+      ],
+      "transparentPixels": 368437,
+      "partialAlphaPixels": 162357,
+      "encoding": "lossless WebP",
+      "matchesBaseAlpha": true
+    },
+    "male-sad": {
+      "path": "public/art/managers/portraits/robot/male-sad.webp",
+      "sha256": "47c7b10afebeb79469e5021ecefc5f36154263dc99a1fb76bc4dd6c2f71b9a47",
+      "size": [
+        920,
+        578
+      ],
+      "alphaBounds128": [
+        221,
+        15,
+        663,
+        578
+      ],
+      "transparentPixels": 368437,
+      "partialAlphaPixels": 162357,
+      "encoding": "lossless WebP",
+      "matchesBaseAlpha": true
+    },
+    "male-angry": {
+      "path": "public/art/managers/portraits/robot/male-angry.webp",
+      "sha256": "d70cada6a1c79dfeef595d14384888a26277c470d47dae95f588e8f0e6ccc030",
+      "size": [
+        920,
+        578
+      ],
+      "alphaBounds128": [
+        221,
+        15,
+        663,
+        578
+      ],
+      "transparentPixels": 368437,
+      "partialAlphaPixels": 162357,
+      "encoding": "lossless WebP",
+      "matchesBaseAlpha": true
+    }
+  },
+  "evidence": [
+    {
+      "path": "../robot-male-pose-evidence/phone-banner.png",
+      "sha256": "ab80f60647c3e1dc65fca37c7990d69cea8f464b24265d1a68e2e913b4cf9511",
+      "note": "证据图仅本地保存"
+    },
+    {
+      "path": "../robot-male-pose-evidence/expressions.png",
+      "sha256": "7a3799010a30496d60dec39dfcd50900a7213c4f9e27d896ae3d029b065fda35",
+      "note": "证据图仅本地保存"
+    }
+  ],
+  "reproduction": "先以原发布图作对照，运行导出脚本，再在仓库根目录执行 ../robot-male-pose-evidence/render.py 生成静态合成。",
+  "runtime": "未现场运行游戏"
+}

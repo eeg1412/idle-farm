@@ -1,6 +1,6 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { createEstateGlb } from './estate-live-glb.mjs';
-import { drawManager } from '../assets/source/art/estate-managers/model.mjs';
+import { drawManager, merchantWavePhases } from '../assets/source/art/estate-managers/model.mjs';
 import { farmProfiles } from '../assets/source/art/estate-managers/profiles-farm.mjs';
 import { townProfiles } from '../assets/source/art/estate-managers/profiles-town.mjs';
 
@@ -22,8 +22,9 @@ await mkdir(output, { recursive: true });
 for (const profile of profiles) {
   if (selected.size && !selected.has(profile.id)) continue;
   const { doc, addSurface, finish } = createEstateGlb(upstream);
-  const nodes = phases.map((phase, index) => {
-    const name = `Pose ${index}`;
+  const posePhases = profile.id.startsWith('merchant-') ? [...phases, ...merchantWavePhases] : phases;
+  const nodes = posePhases.map((phase, index) => {
+    const name = index < phases.length ? `Pose ${index}` : phase;
     const mesh = addSurface(name, { draw: ink => drawManager({ ...ink, litByScene: true }, profile, phase) }, {
       atlasSize: [256, 1024],
     });

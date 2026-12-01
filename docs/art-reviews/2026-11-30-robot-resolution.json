@@ -1,0 +1,31 @@
+{
+  "id": "robot",
+  "sourceManifest": "assets/source/art/managers/robot/source-manifest.json",
+  "sourceManifestSha256": "735ca86021d7c129796010211f572c6e0a378973b915692706db7e71f70473ea",
+  "method": "python3 scripts/export-robot-portraits.py --evidence ../robot-hd-evidence --previous-dir ../robot-hd-work",
+  "priorEvidenceSource": "6da8365 的 robot 男女微笑 WebP 无损转换为 ../robot-hd-work/robot-{female,male}.png",
+  "scope": "源图、四情绪裁切、390×167 角色横幅、104×92 卡片和 2× 同逻辑尺寸静态合成",
+  "evidence": [
+    {
+      "path": "../robot-hd-evidence/banners.png",
+      "sha256": "c1d9bef71adbf6963c98e6d81b660a340e6bf2bcc7a4fc62168e9444491aa3af",
+      "note": "证据图仅本地保存"
+    },
+    {
+      "path": "../robot-hd-evidence/comparison-2x.png",
+      "sha256": "6778b1d70853fb30815d7d628d5338e3a43052179ec93c19c91cff68ac579389",
+      "note": "证据图仅本地保存"
+    },
+    {
+      "path": "../robot-hd-evidence/comparison.png",
+      "sha256": "9b68c437c1d3e4b9c1a87dca980f653e6705bf657c5a88d59cd7848a539df462",
+      "note": "证据图仅本地保存"
+    },
+    {
+      "path": "../robot-hd-evidence/facial-detail.png",
+      "sha256": "dbc68f906fa5487a7ed7546dd92f45ba1f95fefb3bb3744afc34a0cbbe3117e8",
+      "note": "证据图仅本地保存"
+    }
+  ],
+  "runtimeStatus": "未验证游戏运行与真实切换体验"
+}

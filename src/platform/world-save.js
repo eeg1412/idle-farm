@@ -477,14 +477,18 @@ function managerRecord(world, merchant, seed, warehouseRevenue, convert) {
   valid(BigInt(affinitySpent) <= BigInt(savedSpent) && BigInt(affinitySpent) <= BigInt(world.productionValue),
     'managers.affinitySpent');
   object(roles, 'managers.roles');
-  const addOrdersRole = !Object.hasOwn(world, 'orders') && !Object.hasOwn(roles, 'orders');
-  const existingIds = addOrdersRole ? managerIds.filter((id) => id !== 'orders') : managerIds;
+  const addedIds = [
+    ...(!Object.hasOwn(world, 'orders') && !Object.hasOwn(roles, 'orders') ? ['orders'] : []),
+    ...(!Object.hasOwn(roles, 'robot') ? ['robot'] : []),
+  ];
+  const existingIds = managerIds.filter((id) => !addedIds.includes(id));
   valid(Object.keys(roles).length === existingIds.length && existingIds.every((id) => Object.hasOwn(roles, id)),
     'managers.roles');
+  const defaults = addedIds.length ? newManagers(day).roles : null;
   const savedRoles = Object.fromEntries(managerIds.map((id) => {
     const field = `roles.${id}`;
-    const added = addOrdersRole && id === 'orders';
-    const role = added ? newManagers(day).roles.orders : object(roles[id], `managers.${field}`);
+    const added = addedIds.includes(id);
+    const role = added ? defaults[id] : object(roles[id], `managers.${field}`);
     const roleAmount = (value, key) => amount(added ? String(value) : value, `${field}.${key}`);
     const { gender, affinity, dailyGain, wants, currentReturn, readyReturn, sequence } = role;
     valid(gender === 'female' || gender === 'male', `managers.${field}.gender`);
@@ -505,11 +509,10 @@ function managerRecord(world, merchant, seed, warehouseRevenue, convert) {
       // Ready capsules arrived with time capsules; older roles start at zero.
       readyCapsules: roleAmount(Object.hasOwn(role, 'readyCapsules') ? role.readyCapsules : '0', 'readyCapsules') }];
   }));
-  const hasWishes = Object.values(savedRoles).filter(({ wants }) => wants.length > 0).length;
-  // A pre-order-center save can have the day's wishes for every original role.
-  // The new role draws its own wishes when the existing calendar next synchronizes.
-  const pendingOrdersWishes = hasWishes === managerIds.length - 1 && savedRoles.orders.wants.length === 0;
-  valid(!hasWishes || (hasWishes === managerIds.length || pendingOrdersWishes) && day !== null && seed !== null &&
+  const hasWishes = Object.values(savedRoles).some(({ wants }) => wants.length > 0);
+  // An imported save can carry today's wishes for the original roles before the added roles draw theirs.
+  const allOriginalWishes = managerIds.every((id) => id === 'orders' || id === 'robot' || savedRoles[id].wants.length > 0);
+  valid(!hasWishes || allOriginalWishes && day !== null && seed !== null &&
     Object.keys(merchant.produced).length > managerWishUnlockCount, 'managers.wants');
   return { day, spent: savedSpent, affinitySpent, roles: savedRoles };
 }

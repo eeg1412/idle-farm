@@ -14,6 +14,7 @@ import { gameHistory, pageForRoute, routeForPage } from './navigation.js';
 import { estateMapAssetPaths, mountEstateMap, releaseEstateModels } from './estate-map.js';
 import { createEstateClock } from './estate-day-cycle.js';
 import { createEstateWeatherSession } from './estate-weather.js';
+import { inNightShift, mountSceneRain, sceneActorTints, sceneVariantAt, sceneVariantPath, sceneVariants } from './scene-weather.js';
 import { estateAnimalCloudAssetPath, estateCloudAssetPath, estateCloudAssetUrl } from './estate-clouds.js';
 import { estateBirdAssetPath } from './estate-atmosphere.js';
 import { createLoadingTasks, loadWithDeadline } from './loading-tasks.js';
@@ -39,8 +40,9 @@ import { managerPages, renderManager, renderManagerDirectory } from './manager-p
 import { renderStatistics, renderFarmSaleHistory } from './management-records.js';
 import { createManagerSpeechQueue, fitManagerSpeech } from './manager-speech.js';
 import { createOnboardingSpeech, mountOnboardingOverlay } from './onboarding-overlay.js';
-import { introLines, orderExplanation, taskExplanation, taskPageLines } from './onboarding-text.js';
+import { robotIntroLines, introLines, orderExplanation, taskExplanation, taskPageLines } from './onboarding-text.js';
 import { managerTaskGuide } from './manager-help.js';
+import { roboticLine, robotTaskPageLines } from './manager-dialogue.js';
 import {
   renderWarehouse, renderCatalog, renderTasks, renderSettings, renderFarmSale, renderManagement,
 } from './management-pages.js';
@@ -86,7 +88,7 @@ const drawnIcons = {
 const heroKeys = new Set(['fields', 'livestock', 'fish', 'mining', 'workshop', 'warehouse', 'research',
   'tasks-banner', 'catalog-banner', 'sale-banner', 'settings-banner', 'merchant-banner', 'merchant-waiting']);
 const sceneKeys = new Set(['scene-wheat', 'scene-empty-field', 'scene-hen', 'scene-empty-barn',
-  'scene-fish', 'scene-empty-pond', 'scene-composite-gift']);
+  'scene-fish', 'scene-empty-pond', 'scene-empty-mine', 'scene-composite-gift']);
 for (const [id, item] of Object.entries(data.items)) {
   if (['C', 'L', 'F', 'M'].includes(item.kind)) {
     sceneKeys.add('scene-' + id);
@@ -164,6 +166,24 @@ function imageAssetPath(id) {
 const managerGenders = ['female', 'male'];
 const managerExpressions = ['smile', 'happy', 'sad', 'angry'];
 const managerActionIcons = ['gift', 'info', 'receive', 'switch'];
+const outdoorManagerScenes = new Set(['estate', 'field', 'fish', 'livestock', 'merchant', 'mine', 'tasks']);
+const emptyFacilityWeather = {
+  'scene-empty-field': { name: 'field', outdoor: true },
+  'scene-empty-barn': { name: 'barn' },
+  'scene-empty-pond': { name: 'pond', outdoor: true },
+  'scene-empty-mine': {
+    name: 'mine', outdoor: true,
+    rainShelter: { left: 0.08, right: 0.37, top: 0.39, bottom: 0.74 },
+  },
+};
+const emptyWeatherPath = (name, variant) => 'art/scene-variants/empty/' + name + '-' + variant + '.webp';
+const managerScenePath = (role) => imageAssetPath('manager-art:backgrounds/' + role);
+const fieldScenePaths = { sky: plotSharedPath('sky'), ground: plotSharedPath('ground') };
+const mineScenePaths = { background: miningVisuals.background.path, foreground: miningVisuals.foreground.path };
+const humanManagerIds = managerIds.filter((role) => role !== 'robot');
+function addSceneVariants(add, path) {
+  for (const variant of sceneVariants) add(sceneVariantPath(normalizeAssetPath(path), variant));
+}
 
 // Every public/ path the runtime can derive from catalog and visual data. The build fails when
 // one of them is missing from the hashed asset manifest (scripts/build-asset-manifest.mjs).
@@ -177,13 +197,24 @@ export function runtimeAssetPaths() {
   for (const id of Object.keys(data.items)) add(itemIconPath(id));
   for (const id of resourceIconKeys) add(imageAssetPath(id));
   for (const role of managerIds) {
-    add(imageAssetPath('manager-art:backgrounds/' + role));
+    if (role !== 'robot') {
+      const path = managerScenePath(role);
+      add(path);
+      addSceneVariants(add, path);
+    }
     for (const gender of managerGenders) {
       for (const expression of managerExpressions) add(managerPortraitPath(role, gender, expression));
     }
   }
   for (const name of managerActionIcons) add(imageAssetPath('manager-art:icons/' + name));
+  for (const { name } of Object.values(emptyFacilityWeather)) {
+    for (const variant of sceneVariants) add(emptyWeatherPath(name, variant));
+  }
   for (const key of plotSharedTextureKeys) add(plotSharedPath(key));
+  for (const path of Object.values(fieldScenePaths)) addSceneVariants(add, path);
+  for (const path of Object.values(mineScenePaths)) addSceneVariants(add, path);
+  for (const path of new Set([livestockBarnPath, ...Object.values(tinyLivestock).map(({ background }) => background),
+    ...Object.values(fishHabitats).map(({ pond }) => pond)])) addSceneVariants(add, path);
   for (const [id, visual] of Object.entries(cropVisuals)) {
     if (visual?.mode === 'individual') {
       for (const stage of visual.stages ?? []) add(stage.path);
@@ -478,6 +509,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // Further directory cards replying at the same time as the card above (gift to all).
   const managerExtraCardReplies = [];
   let managerBannerMount;
+  const visibleWeatherImages = new Set();
   let managerPortraitMounts = new Map();
   let managerSpeechWasVisible = false;
   let routeDialogSequence = 0;
@@ -518,6 +550,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   let floatNode;
   let drawn;
   let estateMap;
+  let retainedEstate;
   // New-estate introduction ({ stage: 'speech' | 'spotlight', session }) and task explanation
   // ({ taskId, session }); both draw through one onboarding overlay mount.
   let intro;
@@ -533,11 +566,6 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // A 「前往」 from a starter task: { taskId, page } until that page is built.
   let pendingPageGuide;
   let lastBannerFadeAt;
-  let parkedEstateAtmosphere;
-  let parkedEstateWeather;
-  let parkedEstateLiveScenes;
-  let parkedEstateRoaming;
-  let retainedEstateLighting;
   let lastResearchReady;
   // Any change to the stage sets this; the stage is rendered only on dirty frames (plus a slow
   // safety refresh), never skipped when something may have changed.
@@ -549,6 +577,12 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   const estateWeatherSession = createEstateWeatherSession();
   const estateDayMode = new URLSearchParams(browser?.location?.search).get('estateDay');
   const estateClock = createEstateClock(undefined, { preview: estateDayMode === '60' });
+  const initialSceneTime = estateClock.sample();
+  let nightShift = inNightShift(initialSceneTime.second);
+  let sceneTime = initialSceneTime;
+  let sceneVariant = sceneVariantAt(sceneTime, false);
+  let nextSceneSample = 0;
+
   const estateSessionSeed = Math.floor(Math.random() * 0x100000000);
   // The estate models the opening waits for are opening tasks with the same deadline as images.
   const estateOpeningLoads = {
@@ -582,6 +616,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   let yieldCheckedAt = -Infinity;
   const activePlots = new Set();
   const visiblePlotIds = new Set();
+  const facilitySceneTextures = new Map();
   const cropPlots = new Map();
   const livestockTextures = new Map();
   const livestockBatches = new Map();
@@ -628,6 +663,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     managerCardSpeechMount = undefined;
     managerExtraCardReplies.length = 0;
     managerBannerMount = undefined;
+    visibleWeatherImages.clear();
   }
 
   function progressClock(now) {
@@ -772,7 +808,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     pendingRender = true;
     requestAnimationFrame(() => {
       pendingRender = false;
-      if (!treeGesture && (pressedPointer === null || sliderDrag)) redraw();
+      if (needsRender && !treeGesture && (pressedPointer === null || sliderDrag)) redraw();
     });
   };
 
@@ -855,8 +891,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     }
     plotSharedLoad = undefined;
     openingTasks.clearFailures(failedKeys);
-    // Failed building, part and manager models request again as new opening tasks.
-    estateMap?.retryFailedModels(failedKeys);
+    // The retained map issues new opening tasks for its failed images and models.
+    retainedEstate?.map?.retryFailedAssets(failedKeys);
     openingScreen.retryArt();
     requestRender();
   }
@@ -868,6 +904,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       const now = performance.now();
       estateClock.start?.(now);
       estateWeatherSession.start(now);
+      syncSceneTime(now);
       syncPlotVisibility?.();
       requestRender();
     },
@@ -930,6 +967,178 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     }
   }
 
+  function mountWeatherImage(parent, pathFor, box, { crop, rounded, outdoor, rainShelter }) {
+    const { x, y, width, height } = box;
+    const layer = parent.addChild(new Container({ label: 'weather-scene' }));
+    layer.eventMode = 'none';
+    const clip = inkGraphics();
+    if (rounded) clip.roundRect(x, y, width, height, 10);
+    else clip.rect(x, y, width, height);
+    parent.addChild(clip.fill(0xffffff));
+    layer.mask = clip;
+
+    const image = layer.addChild(new Sprite({ texture: Texture.EMPTY, roundPixels: true }));
+    image.visible = false;
+    const sheltered = rainShelter && ((px, py, length) =>
+      px >= image.x + image.width * rainShelter.left &&
+      px - length * 0.33 <= image.x + image.width * rainShelter.right &&
+      py + length >= image.y + image.height * rainShelter.top &&
+      py <= image.y + image.height * rainShelter.bottom);
+    const rain = outdoor && mountSceneRain(layer, { ...box, sheltered });
+    let visible;
+    let requestedVariant;
+    function update(now) {
+      if (layer.destroyed) {
+        visibleWeatherImages.delete(update);
+        return;
+      }
+      if (requestedVariant !== sceneVariant) {
+        const variant = requestedVariant = sceneVariant;
+        if (image.visible) {
+          image.visible = false;
+          image.texture = Texture.EMPTY;
+          markDirty();
+        }
+        const url = assetUrl(pathFor(variant));
+        touchImage(url, 'scene');
+        const apply = (texture) => {
+          if (!texture || texture.destroyed || layer.destroyed || variant !== requestedVariant || !visible) return;
+          const factor = (crop ? Math.max : Math.min)(width / texture.width, height / texture.height);
+          image.texture = texture;
+          image.scale.set(factor);
+          image.position.set(x + (width - texture.width * factor) / 2, y + (height - texture.height * factor) / 2);
+          image.visible = true;
+          touchImage(url, 'scene');
+          markDirty();
+        };
+        const cached = textures.get(url);
+        if (cached && !cached.destroyed) apply(cached);
+        else void loadImage(url).then(apply);
+      }
+      if (rain && rain(now, image.visible ? estateWeatherSession.rain : 0)) markDirty();
+    }
+    return (shown) => {
+      if (visible === shown) return;
+      visible = shown;
+      layer.visible = shown;
+      if (shown) {
+        visibleWeatherImages.add(update);
+        update(performance.now());
+      } else {
+        visibleWeatherImages.delete(update);
+        requestedVariant = undefined;
+      }
+    };
+  }
+
+  function facilitySceneSource(plot) {
+    const id = plot.batch.id;
+    if (plot.type === 'mining') return { paths: mineScenePaths, size: miningVisuals.sceneSize };
+    if (plot.type === 'livestock') {
+      if (!Object.hasOwn(livestockSpecies, id)) return;
+      const { background: barn } = livestockTextureSources(id);
+      if (barn) return { paths: { barn }, size: livestockFrameSize };
+      return;
+    }
+    if (plot.type === 'fish') {
+      const pond = fishHabitats[fishSpecies[id]?.habitat]?.pond;
+      if (pond) return { paths: { pond }, size: fishFrameSize };
+      return;
+    }
+    return { paths: fieldScenePaths, size: plotFrameSize };
+  }
+
+  function loadFacilityScene(source, variant) {
+    const layers = Object.entries(source.paths);
+    const key = variant + '|' + layers.map(([, path]) => path).join('|');
+    const existing = facilitySceneTextures.get(key);
+    if (existing) return existing;
+    const entry = {};
+    facilitySceneTextures.set(key, entry);
+    // Facility backgrounds follow the active weather after the opening. A missing
+    // layer leaves its animation blank without adding an opening requirement.
+    let urls;
+    try {
+      urls = layers.map(([name, path]) => [name, assetUrl(sceneVariantPath(normalizeAssetPath(path), variant))]);
+    } catch {
+      reportAssetLoadFailure();
+      return entry;
+    }
+    const register = (assets) => {
+      if (assets.some(([, texture]) => !texture || texture.destroyed)) return;
+      if (assets.some(([, texture]) => texture.width !== source.size || texture.height !== source.size)) {
+        reportAssetLoadFailure();
+        return;
+      }
+      entry.textures = Object.fromEntries(assets);
+    };
+    const cached = urls.map(([name, url]) => [name, textures.get(url)]);
+    if (cached.every(([, texture]) => texture && !texture.destroyed)) {
+      for (const [, url] of urls) pinnedImages.add(url);
+      register(cached);
+    } else {
+      void Promise.all(urls.map(async ([name, url]) => [name, await loadOptionalAnimationImage(url)]))
+        .then((assets) => {
+          register(assets);
+          // The observer consults the current variant and viewport again. A load
+          // completing after an intervening change never mutates an old holder.
+          if (entry.textures && variant === sceneVariant) syncPlotVisibility?.();
+        });
+    }
+    return entry;
+  }
+
+  function mountFacilityWeather(plot, source) {
+    const { scene, size, layers, actors } = plot.animation.environment;
+    const { holder, type, batch: { id } } = plot;
+    const outdoor = type !== 'livestock' || tinyLivestock[id]?.mode === 'flight';
+    let sheltered;
+    if (type === 'mining') {
+      const { mask } = miningVisuals.sparks;
+      const xs = mask.filter((_, index) => index % 2 === 0);
+      const ys = mask.filter((_, index) => index % 2 === 1);
+      const left = Math.min(...xs);
+      const right = Math.max(...xs);
+      const top = Math.min(...ys);
+      const bottom = Math.max(...ys);
+      sheltered = (x, y, length) => x >= left - length && x <= right + length && y + length >= top && y <= bottom;
+    } else if (type === 'livestock' && outdoor) {
+      sheltered = (x, y, length) => y + length < 45 + Math.abs(x - size / 2) * 0.29;
+    }
+    const sprites = Object.entries(layers);
+    const rain = outdoor ? mountSceneRain(scene, { width: size, height: size, sheltered }) : undefined;
+    let requestedVariant;
+    let requestedScene;
+    let shownVariant;
+    return (now) => {
+      if (requestedVariant !== sceneVariant) {
+        requestedVariant = sceneVariant;
+        requestedScene = loadFacilityScene(source, requestedVariant);
+      }
+      if (shownVariant !== requestedVariant) {
+        const assets = requestedScene.textures;
+        if (!assets) {
+          if (holder.visible) {
+            holder.visible = false;
+            markDirty();
+          }
+          return false;
+        }
+        for (const [key, sprite] of sprites) sprite.texture = assets[key];
+        const actorTint = outdoor ? sceneActorTints[requestedVariant] : sceneActorTints.day;
+        for (const actor of actors) actor.tint = actorTint;
+        holder.visible = true;
+        shownVariant = requestedVariant;
+        markDirty();
+      } else if (!holder.visible) {
+        // A pending variant can switch back to the already mounted one.
+        holder.visible = true;
+        markDirty();
+      }
+      return rain?.(now, estateWeatherSession.rain);
+    };
+  }
+
   function loadPlotTextures(id) {
     const existing = cropPlots.get(id);
     if (existing) return existing.textures;
@@ -938,9 +1147,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (!individual && id !== 'C01') return unavailableTextures('crop:' + id);
     const crop = { loadingKey: 'textures:crop:' + id };
     cropPlots.set(id, crop);
-    plotSharedLoad ??= Promise.all(plotSharedTextureKeys.map(async (key) => [
-      key, await loadAnimationImage(assetUrl(plotSharedPath(key))),
-    ])).then((entries) => entries.every(([, texture]) => texture) ? new Map(entries) : undefined);
+    plotSharedLoad ??= Promise.all(plotSharedTextureKeys.filter((key) => !Object.hasOwn(fieldScenePaths, key))
+      .map(async (key) => [key, await loadAnimationImage(assetUrl(plotSharedPath(key)))]))
+      .then((entries) => entries.every(([, texture]) => texture) ? new Map(entries) : undefined);
 
     if (individual) {
       if (visual.stages?.length !== 4) return unavailableTextures('crop:' + id);
@@ -988,20 +1197,18 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const entry = { loadingKey: 'textures:livestock:' + id };
     livestockTextures.set(id, entry);
     prepareTextures('livestock:' + id, () => Promise.all([
-      loadAnimationImage(assetUrl(sources.background)),
       loadAnimationImage(assetUrl(sources.atlas.path)),
       loadAnimationImage(assetUrl(itemIconPath(sources.product))),
       feedTexture && loadAnimationImage(assetUrl(feedTexture.path)),
-    ]).then(([barn, atlas, product, feed]) => {
-      if (!barn || !atlas || !product || barn.width !== livestockFrameSize || barn.height !== livestockFrameSize ||
-          atlas.width !== frameSize * frames || atlas.height !== frameSize * rows ||
+    ]).then(([atlas, product, feed]) => {
+      if (!atlas || !product || atlas.width !== frameSize * frames || atlas.height !== frameSize * rows ||
           product.width !== 96 || product.height !== 96 ||
           (feedTexture && (!feed || feed.width !== feedTexture.size[0] || feed.height !== feedTexture.size[1]))) {
         throw new Error('畜牧纹理无效');
       }
       const stages = Array.from({ length: rows }, (_, stage) => Array.from({ length: frames }, (_, frame) =>
         new Texture({ source: atlas.source, frame: new Rectangle(frame * frameSize, stage * frameSize, frameSize, frameSize) })));
-      entry.textures = { barn, stages, product, feed };
+      entry.textures = { stages, product, feed };
       if (visiblePlotIds.has(id)) requestRender();
     }));
   }
@@ -1052,17 +1259,15 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (existing) return existing.textures;
     const entry = { loadingKey: 'textures:fish:' + id };
     fishTextures.set(id, entry);
-    prepareTextures('fish:' + id, () => Promise.all([
-      loadAnimationImage(assetUrl(habitat.pond)),
-      loadAnimationImage(assetUrl(fishAtlasPath(id))),
-    ]).then(([pond, atlas]) => {
+    prepareTextures('fish:' + id, () => loadAnimationImage(assetUrl(fishAtlasPath(id))).then((atlas) => {
       const size = fishFrameSize;
       const rows = fishSpecies[id].stages;
-      if (!pond || !atlas || pond.width !== size || pond.height !== size ||
-          atlas.width !== size * fishIdleFrames || atlas.height !== size * rows) throw new Error('鱼塘图集无效');
+      if (!atlas || atlas.width !== size * fishIdleFrames || atlas.height !== size * rows) {
+        throw new Error('鱼塘图集无效');
+      }
       const stages = Array.from({ length: rows }, (_, stage) => Array.from({ length: fishIdleFrames }, (_, frame) =>
         new Texture({ source: atlas.source, frame: new Rectangle(frame * size, stage * size, size, size) })));
-      entry.textures = { pond, stages };
+      entry.textures = { stages };
       if (visiblePlotIds.has(id)) requestRender();
     }));
   }
@@ -1119,16 +1324,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (existing) return existing.textures;
     const entry = { loadingKey: 'textures:mining:' + id };
     miningTextures.set(id, entry);
-    const sources = miningSources(item);
-    prepareTextures('mining:' + id, () => Promise.all(Object.entries(sources).map(async ([key, source]) => [key,
-      await loadAnimationImage(assetUrl(source)),
-    ])).then((assets) => {
-      if (assets.some(([, texture]) => !texture)) throw new Error('动画图片未载入');
-      const loaded = Object.fromEntries(assets);
-      if (loaded.background.width !== miningVisuals.background.width ||
-          loaded.background.height !== miningVisuals.background.height ||
-          loaded.cart.width !== miningVisuals.cart.width || loaded.cart.height !== miningVisuals.cart.height) throw new Error('矿洞纹理无效');
-      entry.textures = loaded;
+    const { cart, icon } = miningSources(item);
+    prepareTextures('mining:' + id, () => Promise.all([
+      loadAnimationImage(assetUrl(cart)),
+      loadAnimationImage(assetUrl(icon)),
+    ]).then(([cartTexture, iconTexture]) => {
+      if (!cartTexture || !iconTexture || cartTexture.width !== miningVisuals.cart.width ||
+          cartTexture.height !== miningVisuals.cart.height) throw new Error('矿洞纹理无效');
+      entry.textures = { cart: cartTexture, icon: iconTexture };
       if (visiblePlotIds.has('mining:' + id)) requestRender();
     }));
   }
@@ -1136,6 +1339,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   function unmountPlot(plot) {
     if (!plot.animation) return;
     plot.animation.destroy();
+    plot.updateWeather = undefined;
     if (plot.holder && !plot.holder.destroyed) plot.holder.destroy({ children: true });
     plot.animation = undefined;
     plot.holder = undefined;
@@ -1147,13 +1351,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // Before a rebuild destroys the old page, a mounted animation is detached (not destroyed) so
   // the new card for the same slot and batch can adopt it. Nothing renders in between.
   function parkPlot(plot) {
-    const { animation, holder, retained } = plot;
+    const { animation, holder, retained, updateWeather } = plot;
     if (!animation || !holder || holder.destroyed || !retained) { unmountPlot(plot); return; }
     holder.parent?.removeChild(holder);
     const previous = retainedAnimations.get(retained.key);
     if (previous) destroyRetained(previous);
-    retainedAnimations.set(retained.key, { animation, holder, ...retained });
+    retainedAnimations.set(retained.key, { animation, holder, updateWeather, ...retained });
     plot.animation = undefined;
+    plot.updateWeather = undefined;
     plot.holder = undefined;
     plot.retained = undefined;
     activePlots.delete(plot);
@@ -1184,6 +1389,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     }
     plot.art.addChild(entry.holder);
     plot.animation = entry.animation;
+    plot.updateWeather = entry.updateWeather;
     plot.holder = entry.holder;
     plot.retained = retained;
     activePlots.add(plot);
@@ -1213,6 +1419,22 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     return smooth;
   }
 
+  function drawEmptyFacilityImage(parent, id, box, crop, scene, trackViewport) {
+    const { name, outdoor, rainShelter } = emptyFacilityWeather[id];
+    const { x, y, width, height } = box;
+    const layer = parent.addChild(new Container({ label: 'empty-facility-art' }));
+    layer.eventMode = 'none';
+    if (scene) panel(layer, x, y, width, height, 0xd8e5c7, null, 8);
+    const pathFor = (variant) => variant === 'day' ? imageAssetPath(id) : emptyWeatherPath(name, variant);
+    const setVisible = mountWeatherImage(layer, pathFor, box, {
+      crop, rounded: scene, outdoor: outdoor && Math.min(width, height) >= 64, rainShelter,
+    });
+    if (trackViewport && scrollImages) scrollImages.push({
+      layer, bounds: new Rectangle(x, y, width, height), setVisible,
+    });
+    else setVisible(true);
+  }
+
   function drawImage(parent, id, x, y, w, h, crop = false, trackViewport = true, { smooth = false } = {}) {
     if (!id || w < 1 || h < 1) return;
     if (drawnIcons[id]) { drawPixelIcon(parent, drawnIcons[id], x, y, w, h); return; }
@@ -1220,6 +1442,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const hero = heroKeys.has(id);
     const scene = sceneKeys.has(id);
     if (!hero && !scene && !hasIcon(id)) return;
+    if (Object.hasOwn(emptyFacilityWeather, id)) {
+      drawEmptyFacilityImage(parent, id, { x, y, width: w, height: h }, crop, scene, trackViewport);
+      return;
+    }
     const url = assetUrl(imageAssetPath(id));
     touchImage(url, scene || manager && !manager.startsWith('icons/') ? 'scene' : hero ? undefined : 'icon');
     const portraitOf = manager?.match(/^portraits\/([^/]+)\/(female|male)-/);
@@ -1406,7 +1632,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       if (blockTap || waiting || openingScreen?.blocking) return;
       if (developmentToolsEnabled) settingsTitleClicks = 0;
       if (event) point = root.toLocal(event.global);
-      else point = root.toLocal(parent.toGlobal({ x: x + width / 2, y: y + hitArea.height / 2 }));
+      else point = root.toLocal(parent.toGlobal({ x: hitArea.x + hitArea.width / 2, y: hitArea.y + hitArea.height / 2 }));
       fn(event);
     };
     g.on('pointertap', run);
@@ -2529,6 +2755,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         for (const image of record.images) {
           const { layer: holder, start, end, mount } = image;
           holder.visible = withinScrollViewport(start.y, end.y, scroll, viewport, start.x, end.x);
+          image.setVisible?.(holder.visible);
           if (holder.visible && mount) {
             image.mount = undefined;
             mount();
@@ -2630,7 +2857,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       };
     }
     const ui = {
-      w: world, local, width, height: availableHeight, refresh, back, action, quietAction, float, toast,
+      w: world, local, width, height: availableHeight, nightShift, refresh, back, action, quietAction, float, toast,
       currentWorld: () => world, reserveMerchantSale, switchMerchantTab,
       go: (page, settings) => go(page, settings, local.routeKey ? local : undefined),
       isActive: () => local.routeKey ? modal === local && local.navigationEpoch === navigationEpoch : locals[current] === local,
@@ -3189,14 +3416,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         // banner's manager sinks below the banner's lower edge (clipped to the banner) and the
         // bubble, words and buttons in `banner` fade; both follow `bannerFade`.
         panel(parent, left, top, span, height, 0xd8e5c7, null, 0);
-        drawImage(parent, background, left, top, span, height, true);
+        const scenePath = imageAssetPath(background);
+        const roleScene = managerAsset(background).split('/').at(-1);
+        const setWeatherVisible = mountWeatherImage(parent, (variant) => sceneVariantPath(scenePath, variant),
+          { x: left, y: top, width: span, height }, { crop: true, outdoor: outdoorManagerScenes.has(roleScene) });
         const portraitLayer = parent.addChild(new Container({ label: 'manager-portrait-layer' }));
         portraitLayer.eventMode = 'none';
         const banner = parent.addChild(new Container({ label: 'manager-banner' }));
-        // The banner-rect clip exists only once a telling first moves this banner's manager.
-        const sinkClip = { parent, left, top, width: span, height };
-        portraitLayer.sinkClip = sinkClip;
-        if (bannerPage !== undefined && current === bannerPage) applyBannerFade(banner, portraitLayer, height);
         const tight = span < 275;
         const gap = tight ? 3 : width < 350 ? 6 : 8;
         const actionWidth = tight ? Math.max(20, Math.min(48, Math.floor((span * 0.64 - 10 - 2 * gap) / 3))) : 48;
@@ -3204,12 +3430,25 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         const dialogueX = Math.max(left + 5, Math.min(left + Math.round(span * 0.39), right - actionSpan - 14));
         const dialogueWidth = right - dialogueX - 10;
         const buttonsTop = top + height - actionWidth - 6;
+        const cropMaleRobot = role === 'robot' && gender === 'male';
+        const clipWidth = cropMaleRobot ? dialogueX - left : span;
+        portraitLayer.sinkClip = { parent, left, top, width: clipWidth, height };
+        if (cropMaleRobot) {
+          portraitLayer.mask = parent.addChild(inkGraphics().rect(left, top, clipWidth, height).fill(0xffffff));
+        }
+        if (bannerPage !== undefined && current === bannerPage) applyBannerFade(banner, portraitLayer, height);
         const art = managerPortraits[role][gender];
         // Position the source's face at the center of the earlier 255px chest crop.
         const formerWidth = Math.min(dialogueX - left + 3, (height - 3) * 255 / art.height);
         const formerFace = (dialogueX + left) / 2;
-        const portraitScale = formerWidth / 255;
+        const basePortraitScale = formerWidth / 255;
+        // The robots' eye centers are about 79 and 64 texture pixels apart, with
+        // female and male eye lines near logical y=94 and y=78 respectively.
+        const portraitScale = cropMaleRobot ? basePortraitScale * 1.23 : basePortraitScale;
         const portraitLeft = formerFace - art.faceX * portraitScale;
+        const portraitTop = top + height - art.height * basePortraitScale +
+          (cropMaleRobot ? 94 * basePortraitScale - 78 * portraitScale : 0);
+        const displayHeight = art.height * portraitScale;
         const portrait = new Sprite({ texture: Texture.EMPTY, roundPixels: true, label: 'manager-portrait' });
         portrait.eventMode = 'none';
         portrait.visible = false;
@@ -3228,8 +3467,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           const mount = (texture) => {
             if (!texture || texture.destroyed || portrait.destroyed || portraitUrl !== url) return;
             portrait.texture = texture;
-            portrait.position.set(portraitLeft, top + height - texture.height * portraitScale);
-            portrait.scale.set(portraitScale);
+            // The anchor uses logical portrait coordinates even when a texture has extra native pixels.
+            portrait.position.set(portraitLeft, portraitTop);
+            portrait.scale.set(displayHeight / texture.height);
             portrait.visible = portraitVisible;
             markDirty();
           };
@@ -3274,6 +3514,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         const observe = (scroll) => {
           const viewport = options.viewport ?? { height: availableHeight };
           portraitVisible = withinScrollViewport(top, top + height, scroll, viewport, left, right);
+          setWeatherVisible(portraitVisible);
           portrait.visible = portraitVisible && portrait.texture !== Texture.EMPTY && !portrait.texture.destroyed;
           const pinned = viewport.pinned;
           const pinnedY = pinned ? Math.max(scroll, pinned.top) : Infinity;
@@ -4292,7 +4533,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           const { batch, session, index } = plot;
           visiblePlotIds.add('mining:' + batch.id);
           const mineTextures = loadMiningTextures(batch.id);
-          if (!mineTextures || plot.animation) continue;
+          if (!openingScreen.complete) continue;
+          if (plot.animation) {
+            plot.updateWeather(performance.now());
+            continue;
+          }
+          const source = facilitySceneSource(plot);
+          const scenery = loadFacilityScene(source, sceneVariant).textures;
+          if (!mineTextures) continue;
           const retained = {
             key: 'mining:' + index + ':' + batch.id + ':' + (session?.startedAt ?? batch.start),
             textures: mineTextures,
@@ -4302,11 +4550,15 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           const now = performance.now();
           const frame = { clock: progressClock(now), now };
           if (adoptAnimation(plot, retained)) {
+            plot.updateWeather(now);
             plot.animation.update(frame);
             continue;
           }
-          plot.animation = mountMiningAnimation(animationHolder(plot), mineTextures, plot.box,
+          if (!scenery) continue;
+          plot.animation = mountMiningAnimation(animationHolder(plot), { ...mineTextures, ...scenery }, plot.box,
             miningVisuals, batch, session, () => world?.facilities.M?.[index]?.batch);
+          plot.updateWeather = mountFacilityWeather(plot, source);
+          plot.updateWeather(now);
           plot.retained = retained;
           plot.animation.update(frame);
           activePlots.add(plot);
@@ -4351,8 +4603,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         const livestock = plot.type === 'livestock';
         const fish = plot.type === 'fish';
         const plotTextures = fish ? loadFishTextures(batch.id) : livestock ? loadLivestockTextures(batch.id) : loadPlotTextures(batch.id);
+        if (!openingScreen.complete) continue;
+        if (plot.animation) {
+          plot.updateWeather(performance.now());
+          continue;
+        }
+        const source = facilitySceneSource(plot);
+        const scenery = source && loadFacilityScene(source, sceneVariant).textures;
         if (!plotTextures) continue;
-        if (plot.animation) continue;
         if (!animationFrame) {
           const now = performance.now();
           animationFrame = { clock: progressClock(now), now };
@@ -4374,18 +4632,26 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           },
         };
         if (adoptAnimation(plot, retained)) {
+          plot.updateWeather(animationFrame.now);
           plot.animation.update(animationFrame);
           continue;
         }
+        if (!scenery) continue;
         const holder = animationHolder(plot);
         if (fish) {
-          plot.animation = mountFishAnimation(holder, plotTextures, plot.box, batch);
+          plot.animation = mountFishAnimation(holder, { ...plotTextures, ...scenery }, plot.box, batch);
         } else if (livestock) {
+          const textures = { ...plotTextures, ...scenery };
           plot.animation = tiny
-            ? mountTinyLivestockAnimation(holder, plotTextures, plot.box, batch.id, tiny,
+            ? mountTinyLivestockAnimation(holder, textures, plot.box, batch.id, tiny,
               () => world?.facilities.L[index]?.batch?.id === batch.id ? tinyHarvests.get(livestockKey) : undefined)
-            : mountLivestockAnimation(holder, plotTextures, plot.box, batch, previousHarvestAt);
-        } else plot.animation = mountPlotAnimation(holder, plotTextures, plot.box, batch, planting);
+            : mountLivestockAnimation(holder, textures, plot.box, batch, previousHarvestAt);
+        } else {
+          const shared = new Map([...plotTextures.shared, ...Object.entries(scenery)]);
+          plot.animation = mountPlotAnimation(holder, { ...plotTextures, shared }, plot.box, batch, planting);
+        }
+        plot.updateWeather = mountFacilityWeather(plot, source);
+        plot.updateWeather(animationFrame.now);
         plot.retained = retained;
         plot.animation.update(animationFrame);
         activePlots.add(plot);
@@ -4455,7 +4721,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       let ancestor = image.layer.parent;
       while (ancestor && ancestor !== body) ancestor = ancestor.parent;
       if (!ancestor) {
-        image.mount();
+        image.setVisible?.(true);
+        image.mount?.();
         continue;
       }
       const { left, top, right, bottom } = image.bounds;
@@ -4467,6 +4734,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       for (const image of bodyImages) {
         const { layer, start, end, mount } = image;
         layer.visible = withinScrollViewport(start.y, end.y, scroll, viewport, start.x, end.x);
+        image.setVisible?.(layer.visible);
         if (layer.visible && mount) {
           image.mount = undefined;
           mount();
@@ -4530,13 +4798,37 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     go(page);
   }
 
-  function taskManagerGender() {
-    return world ? managerStatus(world, 'tasks')?.gender : undefined;
+  function syncSceneTime(now) {
+    if (now >= nextSceneSample) {
+      sceneTime = estateClock.sample();
+      const nextShift = inNightShift(sceneTime.second);
+      if (nightShift !== nextShift) {
+        nightShift = nextShift;
+        if (current !== homePage) requestRender();
+      }
+      nextSceneSample = now + 1000 / (sceneTime.rate ?? 1);
+    }
+    sceneVariant = sceneVariantAt(sceneTime, estateWeatherSession.rain >= 0.5);
+  }
+
+  function onDutyRole(role) {
+    return nightShift ? 'robot' : role;
+  }
+
+  function dutyAppearance(role) {
+    return world && managerStatus(world, role)?.gender;
+  }
+
+  function pageHasManagerReturn(world, page) {
+    const role = managerPages[page];
+    return Boolean(role && managerStatus(world, role)?.claim ||
+      page === '角色管理' && managerStatus(world, 'robot')?.claim);
   }
 
   function taskExplanationText(taskId) {
-    const gender = taskManagerGender();
-    return gender ? taskExplanation(taskId, gender) : null;
+    const role = onDutyRole('tasks');
+    const gender = dutyAppearance(role);
+    return gender ? taskExplanation(taskId, role === 'robot' ? 'male' : gender) : null;
   }
 
   function onboardingShown() {
@@ -4548,9 +4840,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (introChecked || !world || status?.busy) return;
     introChecked = true;
     if (world.introPending !== true) return;
-    const gender = taskManagerGender() ?? 'female';
+    const role = onDutyRole('tasks');
+    const gender = dutyAppearance(role) ?? 'female';
+    const lines = role === 'robot' ? robotIntroLines(gender) : introLines(gender);
     estateWeatherSession.setSunnyLock(true);
-    intro = { stage: 'speech', session: createOnboardingSpeech({ role: 'tasks', gender, lines: introLines(gender) }) };
+    intro = { stage: 'speech', role, gender, session: createOnboardingSpeech({ role, gender, lines }) };
     locals[homePage].scroll = 0;
     if (current !== homePage || modal || pendingModal || navigationMenu) go(homePage);
   }
@@ -4560,8 +4854,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (!intro || intro.stage === 'taskPage') return;
     spotlightRect = undefined;
     estateWeatherSession.setSunnyLock(false);
-    const gender = taskManagerGender() ?? intro.session?.gender ?? 'female';
-    intro = { stage: 'taskPage', session: createOnboardingSpeech({ role: 'tasks', gender, lines: taskPageLines(gender) }) };
+    const { role, gender } = intro;
+    const lines = role === 'robot' ? robotTaskPageLines : taskPageLines(gender);
+    intro = { stage: 'taskPage', role, gender, session: createOnboardingSpeech({ role, gender, lines }) };
     // Continuing from the map, the banner's manager starts already hidden (no leaving animation).
     hideBannerAtOnce('任务');
   }
@@ -4580,12 +4875,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const pending = pendingPageGuide;
     pendingPageGuide = undefined;
     if (!pending || pending.page !== current || intro || taskTalk) return;
-    const role = managerPages[current];
-    const gender = role ? managerStatus(world, role)?.gender : undefined;
+    const referenceRole = managerPages[current];
+    const role = referenceRole && onDutyRole(referenceRole);
+    const gender = role && dutyAppearance(role);
     if (!gender || !managerPortraits[role]?.[gender]) return;
     const guide = managerTaskGuide(world, pending.taskId, current, { role, gender });
     if (!guide?.text) return;
-    taskTalk = { page: current, session: createOnboardingSpeech({ role, gender, lines: [guide] }) };
+    taskTalk = { page: current, referenceRole, session: createOnboardingSpeech({ role, gender, lines: [guide] }) };
     hideBannerAtOnce(current);
   }
 
@@ -4606,10 +4902,12 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
 
   function startTaskExplanation(taskId) {
     if (taskTalk || intro || current !== '任务' || modal || pendingModal) return;
-    const gender = taskManagerGender();
-    const text = gender ? taskExplanation(taskId, gender) : null;
+    const role = onDutyRole('tasks');
+    const gender = dutyAppearance(role);
+    const text = taskExplanationText(taskId);
     if (!text) return;
-    taskTalk = { page: '任务', session: createOnboardingSpeech({ role: 'tasks', gender, lines: [text] }) };
+    const line = role === 'robot' ? roboticLine({ text }) : text;
+    taskTalk = { page: '任务', referenceRole: 'tasks', session: createOnboardingSpeech({ role, gender, lines: [line] }) };
     // Decided before the rebuild, while the drawn banner still reports what the player sees.
     // The overlay (dim, all taps) appears now; its manager rises once the banner's has sunk.
     moveTaskBanner('任务', true);
@@ -4617,14 +4915,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     redraw();
   }
 
-  function orderManagerGender() {
-    const gender = world ? managerStatus(world, 'orders')?.gender : undefined;
-    return gender && managerPortraits.orders?.[gender] ? gender : undefined;
-  }
-
   function orderExplanationText(topic) {
-    const gender = orderManagerGender();
-    return gender ? orderExplanation(topic, gender) : null;
+    const role = onDutyRole('orders');
+    const gender = dutyAppearance(role);
+    return gender ? orderExplanation(topic, role === 'robot' ? 'male' : gender) : null;
   }
 
   // The order page's 「？」: its manager rises and explains, on the page or over the order dialog
@@ -4632,10 +4926,12 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // the overlay is drawn after it, so it covers the dialog until the telling ends.
   function startOrderExplanation(topic) {
     if (taskTalk || intro || current !== '订单中心' || pendingModal || navigationMenu) return;
-    const gender = orderManagerGender();
-    const text = gender ? orderExplanation(topic, gender) : null;
+    const role = onDutyRole('orders');
+    const gender = dutyAppearance(role);
+    const text = orderExplanationText(topic);
     if (!text) return;
-    taskTalk = { page: '订单中心', session: createOnboardingSpeech({ role: 'orders', gender, lines: [text] }) };
+    const line = role === 'robot' ? roboticLine({ text }) : text;
+    taskTalk = { page: '订单中心', session: createOnboardingSpeech({ role, gender, lines: [line] }) };
     moveTaskBanner('订单中心', true);
     focusIndex = -1;
     redraw();
@@ -4745,6 +5041,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     spotlightRect = spotlight;
     const gender = session?.gender;
     const role = session?.role ?? 'tasks';
+    const referenceRole = introShown ? 'tasks' : taskTalk?.referenceRole;
     const art = gender ? managerPortraits[role]?.[gender] : undefined;
     const url = art ? assetUrl(managerPortraitPath(role, gender, 'smile')) : undefined;
     if (url) touchImage(url, 'scene');
@@ -4753,6 +5050,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       // Keep the arrow and bubble clear of the coin display / top bar.
       insetTop: layout.inset.top + 50, insetLeft: layout.inset.left, insetRight: layout.inset.right,
       session, spotlight, dim: 0.55, art,
+      referenceArt: role === 'robot' && referenceRole && gender ? managerPortraits[referenceRole]?.[gender] : undefined,
       requestPortrait: url && ((mount) => {
         const cached = textures.get(url);
         if (cached && !cached.destroyed) mount(cached);
@@ -4767,59 +5065,104 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     focusIndex = -1;
   }
 
-  function estateArea(parent, researchReady, hasClaimableReturn) {
-    const { width, height } = frame;
-    // The shadow atlas is shared and pinned, but is optional map decoration:
-    // direct-linked subpages neither request it nor wait for it at opening.
-    loadOptionalAnimationImage(weatherCloudUrl);
-    const body = new Container();
-    body.label = 'estate-map';
-    const mask = inkGraphics().rect(0, 0, width, height).fill(0xffffff);
-    parent.addChild(body, mask);
-    body.mask = mask;
+  function destroyEstateArea() {
+    const previous = retainedEstate;
+    retainedEstate = undefined;
+    estateMap = undefined;
+    if (!previous) return;
+    previous.body.mask = null;
+    previous.body.destroy({ children: true });
+    previous.mask.destroy();
+  }
+
+  function estateArea(parent, geometry, researchReady, hasClaimableReturn) {
+    const { width, height } = geometry;
+    const merchantUnlocked = merchantStatus(world).unlocked;
+    const managerGenders = estateManagerGenders(world);
     const firstControl = controls.length;
-    estateMap = mountEstateMap(body, {
-      width,
-      insetTop: layout.inset.top,
-      onOpen: openEstateSite,
-      bind: (target, x, y, w, h, run) => hitAt(target, body, x, y, w, h, run),
-      getImage: (url) => textures.get(url),
-      loadImage: loadAnimationImage,
-      loadAtmosphereImage: loadOptionalAnimationImage,
-      markDirty,
-      lightingEnabled: app.renderer.type === RendererType.WEBGL,
-      live3dEnabled: app.renderer.type === RendererType.WEBGL && app.renderer.context?.webGLVersion === 2,
-      managerGenders: estateManagerGenders(world),
-      estateClock,
-      sessionSeed: estateSessionSeed,
-      openingLoads: estateOpeningLoads,
-      retainedAtmosphere: parkedEstateAtmosphere,
-      retainedWeather: parkedEstateWeather,
-      retainedLiveScenes: parkedEstateLiveScenes,
-      retainedRoaming: parkedEstateRoaming,
-      retainedLighting: retainedEstateLighting,
-      freezeLighting: Boolean(modal || pendingModal),
-      renderer: app.renderer,
-      renderScale: layout.scale,
-      weatherSession: estateWeatherSession,
-      getWeatherCloud: () => textures.get(weatherCloudUrl),
-      merchantUnlocked: merchantStatus(world).unlocked,
+    const presentation = {
       ordersReady: hasDeliverableOrder(world),
       researchReady,
       returnGiftSites: new Set(hasClaimableReturn ? ['operations'] : []),
       guideTaskName: activeGuideTask(world)?.name,
       focusedIndex: focusIndex - firstControl,
-    });
-    parkedEstateAtmosphere = undefined;
-    parkedEstateWeather = undefined;
-    parkedEstateLiveScenes = undefined;
-    parkedEstateRoaming = undefined;
-    retainedEstateLighting = undefined;
-    const map = estateMap;
+    };
+    const previous = retainedEstate;
+    if (previous && sameState(previous.geometry, geometry) && previous.merchantUnlocked === merchantUnlocked &&
+        sameState(previous.managerGenders, managerGenders)) {
+      parent.addChild(previous.body, previous.mask);
+      controls.push(...previous.controls);
+      previous.map.setPresentation(presentation);
+    } else {
+      const oldMap = previous?.map;
+      // Real layout and model changes can still transfer compatible scene parts.
+      const retainedLighting = oldMap?.lightingSnapshot();
+      const retainedAtmosphere = oldMap?.parkAtmosphere();
+      const retainedWeather = oldMap?.parkWeather();
+      const retainedRoaming = oldMap?.parkRoaming();
+      const retainedLiveScenes = oldMap?.parkLiveScenes();
+      destroyEstateArea();
+      // Optional map decoration is never requested by direct-linked subpages.
+      loadOptionalAnimationImage(weatherCloudUrl);
+      const body = new Container({ label: 'estate-map' });
+      const mask = inkGraphics().rect(0, 0, width, height).fill(0xffffff);
+      retainedEstate = { body, mask, geometry, merchantUnlocked, managerGenders };
+      parent.addChild(body, mask);
+      body.mask = mask;
+      try {
+        retainedEstate.map = mountEstateMap(body, {
+          ...geometry,
+          ...presentation,
+          onOpen: openEstateSite,
+          bind(target, x, y, w, h, run) {
+            const control = hitAt(target, body, x, y, w, h, run);
+            return ({ left, top, right, bottom }) => {
+              const bounds = { x: left, y: top, width: right - left, height: bottom - top };
+              Object.assign(control, bounds);
+              Object.assign(target.hitArea, bounds);
+            };
+          },
+          getImage: (url) => textures.get(url),
+          loadImage: loadAnimationImage,
+          loadAtmosphereImage: loadOptionalAnimationImage,
+          // Async asset completion can settle while the detached scene is parked.
+          markDirty: () => { if (current === homePage && world && !status?.busy) markDirty(); },
+          lightingEnabled: app.renderer.type === RendererType.WEBGL,
+          live3dEnabled: app.renderer.type === RendererType.WEBGL && app.renderer.context?.webGLVersion === 2,
+          managerGenders,
+          estateClock,
+          sessionSeed: estateSessionSeed,
+          openingLoads: estateOpeningLoads,
+          retainedAtmosphere,
+          retainedWeather,
+          retainedLiveScenes,
+          retainedRoaming,
+          retainedLighting,
+          freezeLighting: Boolean(modal || pendingModal),
+          renderer: app.renderer,
+          weatherSession: estateWeatherSession,
+          getWeatherCloud: () => textures.get(weatherCloudUrl),
+          merchantUnlocked,
+        });
+      } catch (error) {
+        retainedAtmosphere?.destroy();
+        retainedWeather?.destroy();
+        retainedRoaming?.destroy();
+        for (const scene of retainedLiveScenes?.values() ?? []) scene.destroy();
+        throw error;
+      }
+      retainedEstate.controls = controls.slice(firstControl);
+    }
+    const { body, map } = retainedEstate;
+    const resuming = !estateMap;
+    estateMap = map;
     setupScrollTarget(parent, body, locals[homePage], 0, width, 0, height, map.height, undefined,
       [(scroll) => map.setViewport(scroll, height)]);
-    // The world can rebuild the map later in this tick, before Pixi renders it.
-    map.prepareBuildings(performance.now(), !document.hidden && !modal && !pendingModal);
+    // Configure time-dependent poses before the first composite after remounting.
+    const active = !document.hidden && !modal && !pendingModal;
+    const now = performance.now();
+    if (resuming) map.update(now, active && openingScreen.complete, active);
+    else map.prepareBuildings(now, active);
   }
 
   function changeScroll(value, active = true) {
@@ -5142,8 +5485,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     }
   }
 
+  function bareEstatePage() {
+    return current === homePage && !modal && !pendingModal && !navigationMenu;
+  }
+
   function redraw() {
     if (!layout || building) return;
+    // The history event restores the map and paints it once after backTo().
+    if (bareEstatePage() && navigation?.returning) return;
     if (treeGesture || (pressedPointer !== null && !sliderDrag)) {
       needsRender = true;
       markDirty();
@@ -5155,20 +5504,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     markDirty();
     // A throwing page must not leave `building` set, or every later redraw would be skipped.
     try { build(); }
-    catch (error) { flushRetainedAnimations(); throw error; }
-    finally {
-      // A non-map page (or a throwing build) cannot leave detached map animations alive.
-      parkedEstateRoaming?.destroy();
-      parkedEstateRoaming = undefined;
-      retainedEstateLighting = undefined;
-      parkedEstateAtmosphere?.destroy();
-      parkedEstateAtmosphere = undefined;
-      parkedEstateWeather?.destroy();
-      parkedEstateWeather = undefined;
-      for (const scene of parkedEstateLiveScenes?.values() ?? []) scene.destroy();
-      parkedEstateLiveScenes = undefined;
-      building = false;
-    }
+    catch (error) { destroyEstateArea(); flushRetainedAnimations(); throw error; }
+    finally { building = false; }
     drawn = { layout, world, status, epoch: progressTiming?.epoch,
       homeKey: current === homePage && world && !status?.busy ? homeViewKey(world) : undefined };
     if (pendingModal) {
@@ -5195,7 +5532,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
 
   function estateManagerGenders(world) {
-    return Object.fromEntries(managerIds.map((role) => [role, managerStatus(world, role)?.gender]));
+    return Object.fromEntries(humanManagerIds.map((role) => [role, managerStatus(world, role)?.gender]));
   }
 
   // Every value the estate map and its HUD read from `world` (build's home branch). Production
@@ -5206,7 +5543,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       coins: world.coins,
       capsules: world.capsules ?? 0n,
       researchReady: !waiting && cachedResearchReadyTabs(world).size > 0,
-      claims: Object.entries(managerPages).flatMap(([page, role]) => managerStatus(world, role)?.claim ? [page] : []),
+      claims: Object.keys(managerPages).filter((page) => pageHasManagerReturn(world, page)),
       ordersReady: hasDeliverableOrder(world),
       guideTaskName: activeGuideTask(world)?.name,
       merchantUnlocked: merchantStatus(world).unlocked,
@@ -5235,44 +5572,52 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     for (const { speech } of managerExtraCardReplies) speech.pause();
     managerExtraCardReplies.length = 0;
     managerBannerMount = undefined;
+    visibleWeatherImages.clear();
     managerPortraitMounts = new Map();
     for (const plot of [...activePlots]) parkPlot(plot);
     syncPlotVisibility = undefined;
     modalCover = undefined;
     visiblePlotIds.clear();
     imagesInUse = new Set();
-    parkedEstateAtmosphere = estateMap?.parkAtmosphere();
-    parkedEstateWeather = estateMap?.parkWeather();
-    retainedEstateLighting = estateMap?.lightingSnapshot();
-    parkedEstateRoaming = estateMap?.parkRoaming();
-    parkedEstateLiveScenes = estateMap?.parkLiveScenes();
+    const isHome = current === homePage;
+    const hasWorld = world && !status?.busy;
+    const showEstate = hasWorld && isHome;
+    const estateGeometry = { width: frame.width, height: frame.height, insetTop: inset.top, renderScale: zoom };
+    if (!world || (!showEstate && retainedEstate && !sameState(retainedEstate.geometry, estateGeometry))) {
+      destroyEstateArea();
+    } else if (retainedEstate) {
+      // Keep the retained body and its mask out of the page's normal teardown.
+      retainedEstate.body.removeFromParent();
+      retainedEstate.mask.removeFromParent();
+      if (!showEstate) {
+        estateMap?.suspend();
+        estateMap = undefined;
+      }
+    }
     for (const child of root.removeChildren()) child.destroy({ children: true });
     controls = [];
     scrollTarget = undefined;
-    estateMap = undefined;
     if (developmentToolsEnabled) developmentTitleTarget = undefined;
     panel(root, 0, 0, frame.width, frame.height, palette.paper, null, 0);
     const margin = frame.width > 550 ? (frame.width - 520) / 2 : 8;
     const left = Math.max(margin, inset.left + 6);
     const w = Math.max(80, frame.width - left - Math.max(margin, inset.right + 6));
-    const isHome = current === homePage;
-    const hasWorld = world && !status?.busy;
     if (!hasWorld) resetManagerSpeech();
     if (navigationMenu && (!hasWorld || waiting)) {
       navigationMenu = undefined;
       focusIndex = -1;
     }
     const hasClaimableReturn = Boolean(hasWorld && (isHome || navigationMenu) &&
-      Object.values(managerPages).some((role) => managerStatus(world, role)?.claim));
+      managerIds.some((role) => managerStatus(world, role)?.claim));
     let menu = isHome ? undefined : topBar(root, world, left, inset.top, w, hasWorld);
     const readyTabs = hasWorld && !waiting && (isHome || current === '研究')
       ? cachedResearchReadyTabs(world) : noResearchReadyTabs;
     const top = inset.top + 59;
     const bottom = frame.height - inset.bottom - 5;
-    if (hasWorld && isHome) {
+    if (showEstate) {
       const hud = new Container();
       menu = homeHud(hud, world, inset);
-      estateArea(root, readyTabs.size > 0, hasClaimableReturn);
+      estateArea(root, estateGeometry, readyTabs.size > 0, hasClaimableReturn);
       root.addChild(hud);
     } else if (hasWorld) {
       const drawPage = current === '研究' ? (ui) => renderResearch(ui, readyTabs) : pages[current];
@@ -5402,6 +5747,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const activePointer = sliderDrag ?? drag;
     if (event && activePointer && event.pointerId !== activePointer.pointerId) return;
     const wasDragging = Boolean(drag || sliderDrag);
+    const mapDrag = drag && !sliderDrag && bareEstatePage() && scrollTarget?.state === locals[homePage];
     const finishSlider = cancelled && sliderDrag?.cancel ? sliderDrag.cancel : sliderDrag?.commit;
     const now = performance.now();
     if (drag && blockTap && !drag.thumb && !cancelled &&
@@ -5412,7 +5758,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     sliderDrag = null;
     finishSlider?.();
     if (blockTap) setTimeout(() => { blockTap = false; }, 0);
-    if (wasDragging) requestRender();
+    if (mapDrag) markDirty();
+    else if (wasDragging) requestRender();
   }
   root.on('pointerup', (event) => endPointer(event));
   root.on('pointerupoutside', (event) => endPointer(event));
@@ -5457,10 +5804,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     event.preventDefault();
   }
   const wheelCanvas = app.canvas;
-  const restoreEstateOutput = () => estateMap?.invalidateLiveScenes();
+  const restoreEstateOutput = () => retainedEstate?.map?.invalidateLiveScenes();
   wheelCanvas.addEventListener('webglcontextrestored', restoreEstateOutput);
   wheelCanvas.addEventListener('wheel', preventScrollWheel, { passive: false });
   root.on('destroyed', () => {
+    destroyEstateArea();
     wheelCanvas.removeEventListener('wheel', preventScrollWheel);
     wheelCanvas.removeEventListener('webglcontextrestored', restoreEstateOutput);
     scrollWheelEvent = undefined;
@@ -5579,6 +5927,12 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const weatherMapActive = Boolean(estateMap && !document.hidden && !modal && !pendingModal &&
       openingScreen.complete && !status?.busy);
     estateWeatherSession.update(now, !document.hidden && openingScreen.complete, weatherMapActive);
+    if (!document.hidden && world && !status?.busy) {
+      const previousVariant = sceneVariant;
+      syncSceneTime(now);
+      if (sceneVariant !== previousVariant) syncPlotVisibility?.();
+      for (const update of visibleWeatherImages) update(now);
+    }
     audio.setRain?.(current === homePage && world && !status?.busy && openingScreen.complete && !document.hidden
       ? estateWeatherSession.rain : 0);
     if (onboardingMount) {
@@ -5649,7 +6003,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (activePlots.size && world && !document.hidden && !status?.busy) {
       const animationFrame = { clock: clock ?? progressClock(now), now };
       let animated = false;
-      for (const plot of activePlots) if (plot.animation.update(animationFrame) !== false) animated = true;
+      for (const plot of activePlots) {
+        if (plot.updateWeather?.(now)) animated = true;
+        if (plot.animation.update(animationFrame) !== false && plot.holder.visible) animated = true;
+      }
       if (animated) markDirty();
     }
     if (estateMap) {
@@ -5699,6 +6056,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
 
   function resetSession() {
     navigationEpoch += 1;
+    destroyEstateArea();
+    drawn = undefined;
     navigationMenu = undefined;
     pendingModal = undefined;
     activateDialog(undefined);
@@ -5751,7 +6110,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     navigation = gameHistory(browser);
     recordRoute(true);
     onNavigate?.(current);
-    redraw();
+    // The caller paints the replacement world before a new scene is mounted.
+    requestRender();
   }
 
   function isImportingSave() {
@@ -5833,6 +6193,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       status = nextStatus;
       progressTiming = nextProgressTiming;
       if (!introChecked && world && !status?.busy) {
+        syncSceneTime(performance.now());
         syncIntro();
         if (intro) structural = true;
       }

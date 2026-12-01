@@ -123,11 +123,62 @@ function drawOutfit(m, p, shoulder, female) {
   m.box(0, 1.673, 0.54, 0.139, 0.066, 0.024, darkWood);
 }
 
+const waveAngles = { 'Wave 1': -0.06, 'Wave 2': 0.34, 'Wave 3': 0.79 };
+export const merchantWavePhases = Object.freeze(Object.keys(waveAngles));
+
+function armRing(center, angle, radius, depth) {
+  const right = [Math.cos(angle), -Math.sin(angle)];
+  return Array.from({ length: 8 }, (_, i) => {
+    const corner = Math.PI / 8 + i * Math.PI / 4;
+    const side = Math.cos(corner) * radius;
+    return [center[0] + right[0] * side, center[1] + right[1] * side, center[2] - depth * Math.sin(corner)];
+  });
+}
+
+function armSolid(m, rings, color) {
+  polygon(m, [...rings[0]].reverse(), color);
+  for (let i = 1; i < rings.length; i++) {
+    const previous = rings[i - 1];
+    const current = rings[i];
+    for (let corner = 0; corner < current.length; corner++) {
+      const next = (corner + 1) % current.length;
+      polygon(m, [previous[corner], previous[next], current[next], current[corner]], color);
+    }
+  }
+  polygon(m, rings.at(-1), color);
+}
+
+export function drawMerchantWaveArm(m, shoulder, phase, { sleeve, cuff, skin }) {
+  const angle = waveAngles[phase];
+  const elbowX = shoulder + 0.93;
+  const elbowY = 3.03;
+  const along = (distance, depth) => [elbowX + Math.sin(angle) * distance, elbowY + Math.cos(angle) * distance, depth];
+  const raisedStart = [shoulder + 0.11, 2.53, 0.017];
+  const elbow = along(0, 0.45);
+  const bend = armRing(elbow, (1.02 + angle) / 2, 0.248, 0.23);
+  const wrist = armRing(along(0.94, 0.79), angle, 0.188, 0.167);
+  m.rock(...raisedStart, 0.314, 0.314, 0.326, sleeve);
+  armSolid(m, [armRing(raisedStart, 1.02, 0.282, 0.293), bend, wrist], sleeve);
+  armSolid(m, [wrist, armRing(along(1.07, 0.83), angle, 0.197, 0.165)], cuff);
+
+  // The palm faces forward and the thumb opens toward the figure.
+  armSolid(m, [armRing(along(1.05, 0.84), angle, 0.123, 0.120),
+    armRing(along(1.23, 0.88), angle, 0.198, 0.132), armRing(along(1.49, 0.88), angle, 0.169, 0.100),
+    armRing(along(1.55, 0.88), angle, 0.101, 0.068)], skin);
+  const [thumbX, thumbY, thumbZ] = along(1.22, 0.94);
+  m.rock(thumbX - 0.148 * Math.cos(angle), thumbY + 0.148 * Math.sin(angle), thumbZ,
+    0.102, 0.124, 0.090, lighten(skin));
+}
+
 function drawArms(p, walk, shoulder, part) {
   const whiteSleeves = p.outfit === 'apron' || p.outfit === 'cape' || p.outfit === 'vest';
   const sleeve = whiteSleeves ? cream : lighten(p.cloth, 0.17);
   for (const direction of [-1, 1]) {
     const m = part('arm', direction, shoulder);
+    if (walk.wave && direction === 1) {
+      drawMerchantWaveArm(m, shoulder, walk.wave, { sleeve, cuff: p.trim, skin: p.skin });
+      continue;
+    }
     const reaching = walk.reach && direction === 1;
     const x = direction * (shoulder + (reaching ? 0.30 : 0.40));
     const z = reaching ? 1.08 : direction * -walk.forward * 0.47 + 0.095;
@@ -314,6 +365,7 @@ export function drawManager(m, profile, phase = null, part = () => m) {
     forward: typeof phase === 'number' ? Math.cos(angle) : 0,
     up: Math.sin(angle),
     reach: phase === 'reach',
+    wave: merchantWavePhases.includes(phase) ? phase : null,
   };
   const shoulder = female ? 0.63 : 0.73;
   drawBoots(p, walk, part);

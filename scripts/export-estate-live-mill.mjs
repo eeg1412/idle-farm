@@ -1,6 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
+import { packEstateGeometry } from './estate-glb-packing.mjs';
 import { estateDoorPivot, estateModel } from './estate-ink-kit.mjs';
 import {
   processingEntrance, processingLiveParts, processingWheelMount,
@@ -102,6 +103,6 @@ for (const sampler of gltf.samplers) {
 }
 const output = new URL('../public/art/estate-live/', import.meta.url);
 await mkdir(output, { recursive: true });
-const glb = pack(gltf, bin);
+const glb = pack(gltf, packEstateGeometry(gltf, bin));
 await writeFile(new URL('processing.glb', output), glb);
 console.log(`public/art/estate-live/processing.glb (${glb.length} bytes)`);

@@ -6,7 +6,7 @@ import { orderItemTags, recordOrderAcquisition } from './orders.js';
 import { availableToProduce, settleProduction } from './world.js';
 
 export const managerIds = Object.freeze(['tasks', 'estate', 'livestock', 'field', 'mine', 'fish',
-  'processing', 'refining', 'warehouse', 'research', 'merchant', 'orders']);
+  'processing', 'refining', 'warehouse', 'research', 'merchant', 'orders', 'robot']);
 export const managerDefaultGenders = Object.freeze({
   tasks: 'female',
   estate: 'male',
@@ -20,6 +20,7 @@ export const managerDefaultGenders = Object.freeze({
   research: 'male',
   merchant: 'female',
   orders: 'male',
+  robot: 'female',
 });
 export const managerDailyCap = 30_000n;
 export const managerWishUnlockCount = 10;

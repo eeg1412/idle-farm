@@ -1,0 +1,892 @@
+{
+  "method": "built-in image editing",
+  "assets": {
+    "field-dawn": {
+      "scene": "field",
+      "variant": "dawn",
+      "prompt": "Use case: lighting-weather, tightly registered 2D game asset. Edit the supplied source image itself and redraw it in crisp hand-worked retro pixel art for dawn. The farm plot: diagonal terracotta soil furrows at the exact same positions, exact same wooden fence with posts in their existing places, keep the flowering pink tree at upper right, the blue-mountain landscape and all framing. The diagonal furrows are registration points for animated planting, so their centerlines and perspective are immovable. Clear DAWN with softly peach and dusty-pink light just coming up behind the distant horizon, crisp cool lavender directional morning shadows, pale warm edge-light and blue-violet lowlights. Paint atmospheric depth using small color steps. Visually read as early morning, with clearly visible details. Square 1:1 canvas, edge-to-edge composition locked to the source. Camera, existing landmark positions, scene scale and drawable edge coordinates must match exactly for switching this background during gameplay. Render as real pixel art with intentionally crisp pixel edges and detailed color clusters, anti-aliasing absent, no blur, no outlines added around the whole image. No characters, no cart, no captions, no borders, no watermarks, no montage. Return one image.",
+      "size": [
+        320,
+        320
+      ],
+      "source": {
+        "path": "assets/source/art/scene-variants/plot/imagegen-originals/field-dawn.png",
+        "sha256": "eeb6a0000e317ecb5e4e902d085fd5885bfa7041ab46af574491942de81e0ac0"
+      },
+      "layers": [
+        {
+          "reference": {
+            "path": "public/art/plot/sky.webp",
+            "sha256": "6d00adf4b048f003de068dcbe277ab645a5333d572574caeb919b42ccd5b9798"
+          },
+          "registered_png": {
+            "path": "assets/source/art/scene-variants/plot/sky-dawn.png",
+            "sha256": "1a0e911d418352dfaacc8263560f296e7ee296f419a59afba8e7174fb5029e52"
+          },
+          "webp": {
+            "path": "public/art/scene-variants/plot/sky-dawn.webp",
+            "sha256": "659896d03b9f5e23e726d2ec5129dd09ac7924750fc3e367f083296f4701662c"
+          }
+        },
+        {
+          "reference": {
+            "path": "public/art/plot/ground.webp",
+            "sha256": "793e84d069c2786a032f45c2c41d8958401e3252197f8c5bb1df033771f6f393"
+          },
+          "registered_png": {
+            "path": "assets/source/art/scene-variants/plot/ground-dawn.png",
+            "sha256": "30b62703e1b62fafec4bd0811a694966d68636d6a085cc14ec3c8da6024331f2"
+          },
+          "webp": {
+            "path": "public/art/scene-variants/plot/ground-dawn.webp",
+            "sha256": "567ba163eb9499f11d56892267d66c2bcd7363973dea435498455c4e225f6b53"
+          }
+        }
+      ],
+      "source_size": [
+        1254,
+        1254
+      ],
+      "encoding": "Nearest-neighbor source registration, original opacity mask for active layers, lossless WebP"
+    },
+    "field-sunset": {
+      "scene": "field",
+      "variant": "sunset",
+      "prompt": "Use case: lighting-weather, tightly registered 2D game asset. Edit the supplied source image itself and redraw it in crisp hand-worked retro pixel art for sunset. The farm plot: diagonal terracotta soil furrows at the exact same positions, exact same wooden fence with posts in their existing places, keep the flowering pink tree at upper right, the blue-mountain landscape and all framing. The diagonal furrows are registration points for animated planting, so their centerlines and perspective are immovable. Clear SUNSET late golden hour. Existing surfaces catch warm copper, coral and orange light, pink-gold sky glow where visible, while far detail falls into saturated violet-blue shadows. Draw distinct side-lit highlights and longer shadows using disciplined pixel clusters. Keep strong feature readability. Square 1:1 canvas, edge-to-edge composition locked to the source. Camera, existing landmark positions, scene scale and drawable edge coordinates must match exactly for switching this background during gameplay. Render as real pixel art with intentionally crisp pixel edges and detailed color clusters, anti-aliasing absent, no blur, no outlines added around the whole image. No characters, no cart, no captions, no borders, no watermarks, no montage. Return one image.",
+      "size": [
+        320,
+        320
+      ],
+      "source": {
+        "path": "assets/source/art/scene-variants/plot/imagegen-originals/field-sunset.png",
+        "sha256": "28c6e095a056823a32174236c9c0f5807809087ffbae7f8100b4fcd5168cc959"
+      },
+      "layers": [
+        {
+          "reference": {
+            "path": "public/art/plot/sky.webp",
+            "sha256": "6d00adf4b048f003de068dcbe277ab645a5333d572574caeb919b42ccd5b9798"
+          },
+          "registered_png": {
+            "path": "assets/source/art/scene-variants/plot/sky-sunset.png",
+            "sha256": "42363670ccf037a1c64f384be1ce696a7fe3e54b09850b02432c21d57f3851f1"
+          },
+          "webp": {
+            "path": "public/art/scene-variants/plot/sky-sunset.webp",
+            "sha256": "98ec7c03ea2872d91d38f96f577e5aea31d55668ca287f7686d4e006fcaa34e8"
+          }
+        },
+        {
+          "reference": {
+            "path": "public/art/plot/ground.webp",
+            "sha256": "793e84d069c2786a032f45c2c41d8958401e3252197f8c5bb1df033771f6f393"
+          },
+          "registered_png": {
+            "path": "assets/source/art/scene-variants/plot/ground-sunset.png",
+            "sha256": "fc1cf654b23d3de8b0cd1583acf0b783afa6847c97b259a35dd51b53bc7a65e1"
+          },
+          "webp": {
+            "path": "public/art/scene-variants/plot/ground-sunset.webp",
+            "sha256": "87220313535e8d49bb567b352032d6d8de6c1d648486718c2976d4f7e6918210"
+          }
+        }
+      ],
+      "source_size": [
+        1254,
+        1254
+      ],
+      "encoding": "Nearest-neighbor source registration, original opacity mask for active layers, lossless WebP"
+    },
+    "field-night": {
+      "scene": "field",
+      "variant": "night",
+      "prompt": "Use case: lighting-weather, tightly registered 2D game asset. Edit the supplied source image itself and redraw it in crisp hand-worked retro pixel art for night. The farm plot: diagonal terracotta soil furrows at the exact same positions, exact same wooden fence with posts in their existing places, keep the flowering pink tree at upper right, the blue-mountain landscape and all framing. The diagonal furrows are registration points for animated planting, so their centerlines and perspective are immovable. Clear NIGHT with rich navy and blue-violet sky, sparse stars where the sky is present, subdued moonlit silver edges on the silhouettes, deep cool shadows, and the existing lantern a tiny amber highlight if the reference already has one. No added fixtures. Render enough distinct midtone detail to read at thumbnail size. Square 1:1 canvas, edge-to-edge composition locked to the source. Camera, existing landmark positions, scene scale and drawable edge coordinates must match exactly for switching this background during gameplay. Render as real pixel art with intentionally crisp pixel edges and detailed color clusters, anti-aliasing absent, no blur, no outlines added around the whole image. No characters, no cart, no captions, no borders, no watermarks, no montage. Return one image.",
+      "size": [
+        320,
+        320
+      ],
+      "source": {
+        "path": "assets/source/art/scene-variants/plot/imagegen-originals/field-night.png",
+        "sha256": "4c6eaf1b7e4e39ce16a48ca8fbe60278fb859ba3562623116097d19fe8d4d0b6"
+      },
+      "layers": [
+        {
+          "reference": {
+            "path": "public/art/plot/sky.webp",
+            "sha256": "6d00adf4b048f003de068dcbe277ab645a5333d572574caeb919b42ccd5b9798"
+          },
+          "registered_png": {
+            "path": "assets/source/art/scene-variants/plot/sky-night.png",
+            "sha256": "9c36ed0d0c8fa5343c7e41d7b2cd325be4b1ef2d6a9867e97228eb1b65869c13"
+          },
+          "webp": {
+            "path": "public/art/scene-variants/plot/sky-night.webp",
+            "sha256": "11dd6de7b60a14654e01b00fb96f51235e5173168c5482450759e1e26cbf2e80"
+          }
+        },
+        {
+          "reference": {
+            "path": "public/art/plot/ground.webp",
+            "sha256": "793e84d069c2786a032f45c2c41d8958401e3252197f8c5bb1df033771f6f393"
+          },
+          "registered_png": {
+            "path": "assets/source/art/scene-variants/plot/ground-night.png",
+            "sha256": "340487d8ac36af715dca75802dc40e204be6505aba4f04cbce855e3003f69a7d"
+          },
+          "webp": {
+            "path": "public/art/scene-variants/plot/ground-night.webp",
+            "sha256": "482e9065fa587afe5f02f346b9e5a44e375da527b3e46f9cafa3c125614d70a1"
+          }
+        }
+      ],
+      "source_size": [
+        1254,
+        1254
+      ],
+      "encoding": "Nearest-neighbor source registration, original opacity mask for active layers, lossless WebP"
+    },
+    "field-rain-day": {
+      "scene": "field",
+      "variant": "rain-day",
+      "prompt": "Use case: precise object edit, square transparent-free pixel art game asset. First image is the edit target, a rainy daytime repaint of the exact second image, which is the locked sunny layout reference. Remove every visible precipitation streak and airborne drop: no straight lines or isolated falling drops in front of the sky, trees, fence or field, since the game is rendering the live rain there. Keep the silver-grey overcast sky, wet reflections on plowed earth, dark rain-damp soil, bright highlights in surface puddles, detailed original rocks and furrows, fence-post locations, pink flowering tree, crisp pixel-art style, camera registration, and all objects. Do not otherwise modify the crop, object positions, source texture density, position of light, hillside, or geometry. The mud and puddles alone communicate the rain. Return one square edge-to-edge image with no borders or text.",
+      "size": [
+        320,
+        320
+      ],
+      "source": {
+        "path": "assets/source/art/scene-variants/plot/imagegen-originals/field-rain-day.png",
+        "sha256": "c8c8adf42a03ac6b7d137b98e449993279f3d778dc35910b86cfcea83c8b18f0"
+      },
+      "layers": [
+        {
+          "reference": {
+            "path": "public/art/plot/sky.webp",
+            "sha256": "6d00adf4b048f003de068dcbe277ab645a5333d572574caeb919b42ccd5b9798"
+          },
+          "registered_png": {
+            "path": "assets/source/art/scene-variants/plot/sky-rain-day.png",
+            "sha256": "ab3758ce2c62c3dc468040128295a3b277ca9e3b9cb599c8067e975ec91f26a2"
+          },
+          "webp": {
+            "path": "public/art/scene-variants/plot/sky-rain-day.webp",
+            "sha256": "bf9e343d1249907efd0b704e44aab1633f3c3142e596a76869e48dc991b232c4"
+          }
+        },
+        {
+          "reference": {
+            "path": "public/art/plot/ground.webp",
+            "sha256": "793e84d069c2786a032f45c2c41d8958401e3252197f8c5bb1df033771f6f393"
+          },
+          "registered_png": {
+            "path": "assets/source/art/scene-variants/plot/ground-rain-day.png",
+            "sha256": "8964737365da263e0a13cf9c0031e2e96ce46c97891caae8b3f0423506fea2a0"
+          },
+          "webp": {
+            "path": "public/art/scene-variants/plot/ground-rain-day.webp",
+            "sha256": "eebea15db047f5e3810e98e6efa739d401c81952f36fea8b800195a4157671b8"
+          }
+        }
+      ],
+      "source_size": [
+        1254,
+        1254
+      ],
+      "encoding": "Nearest-neighbor source registration, original opacity mask for active layers, lossless WebP",
+      "revises": {
+        "sha256": "4f45932ea4c6b192034542264896d3c9ce647c2aa9d209cf032cfed60b0609e0",
+        "reason": "移除固定下落雨线"
+      }
+    },
+    "field-rain-night": {
+      "scene": "field",
+      "variant": "rain-night",
+      "prompt": "Use case: precise-object-edit, registration-locked 2D pixel art. Image 1 is your rainy-night field edit target. Image 2 is the original geography reference. Edit image 1 only. Remove the small artificial glowing orange lantern attached to the fence in the far middle and remove the corresponding orange illumination and bright orange reflections it creates on the fence and field. The original empty fence has wooden posts and no lights. Replace that very small area with the existing nearby grass and restore its matching cool deep blue light, reflected slate-grey clouds in the wet mud, and unlit brown fence on that location. Keep exactly the original furrow positions, fence posts, perspectives, dark storm clouds, pink blossom tree, cool wet texture, tonal separation and very crisp pixel clusters, same camera and square composition. Do not add any lights, lamp, lanterns, manmade objects, particles or visible falling precipitation at all. Return one crisp square image only.",
+      "size": [
+        320,
+        320
+      ],
+      "source": {
+        "path": "assets/source/art/scene-variants/plot/imagegen-originals/field-rain-night.png",
+        "sha256": "583e1eb3f1290f5420bb26aa73797ea6cc7d112d2701dd0a000b1b345f873efa"
+      },
+      "layers": [
+        {
+          "reference": {
+            "path": "public/art/plot/sky.webp",
+            "sha256": "6d00adf4b048f003de068dcbe277ab645a5333d572574caeb919b42ccd5b9798"
+          },
+          "registered_png": {
+            "path": "assets/source/art/scene-variants/plot/sky-rain-night.png",
+            "sha256": "b7d2552cf6b9a0104d16cf6a0dcabe2646d5379631b7ee004b7d4b31c54b399c"
+          },
+          "webp": {
+            "path": "public/art/scene-variants/plot/sky-rain-night.webp",
+            "sha256": "56980cae41183d4c53e3f8bab29c4e2e0cd9b64fde0cb00ecd1f0f1acd43f3e9"
+          }
+        },
+        {
+          "reference": {
+            "path": "public/art/plot/ground.webp",
+            "sha256": "793e84d069c2786a032f45c2c41d8958401e3252197f8c5bb1df033771f6f393"
+          },
+          "registered_png": {
+            "path": "assets/source/art/scene-variants/plot/ground-rain-night.png",
+            "sha256": "11c85fe2530ba39a85795e4726fbc63c738a5642348579f6155e1fb2a0612361"
+          },
+          "webp": {
+            "path": "public/art/scene-variants/plot/ground-rain-night.webp",
+            "sha256": "63dcc80955ab7cf379622960175d7f61711df7655a0dba9592c8ab04ea362688"
+          }
+        }
+      ],
+      "source_size": [
+        1254,
+        1254
+      ],
+      "encoding": "Nearest-neighbor source registration, original opacity mask for active layers, lossless WebP",
+      "revises": {
+        "sha256": "1ec1405d712dbcfe16ce5ba96086d2c19af2e1d6edf35803633ae1029507d45d",
+        "reason": "移除原场未有的灯笼及反光"
+      }
+    },
+    "mine-dawn": {
+      "scene": "mine",
+      "variant": "dawn",
+      "prompt": "Use case: lighting-weather, tightly registered 2D game asset. Edit the supplied source image itself and redraw it in crisp hand-worked retro pixel art for dawn. The timber-framed mine entrance in mossy rocks, in the left half. Preserve its exact outer support positions, opening outline, ground, valley, evergreen tree, existing hanging lantern and the exact horizontal rail track and traverse at 75% of the canvas height. Cart animation enters the dark opening, so opening and straight track coordinates and silhouette cannot move. Clear DAWN with softly peach and dusty-pink light just coming up behind the distant horizon, crisp cool lavender directional morning shadows, pale warm edge-light and blue-violet lowlights. Paint atmospheric depth using small color steps. Visually read as early morning, with clearly visible details. Square 1:1 canvas, edge-to-edge composition locked to the source. Camera, existing landmark positions, scene scale and drawable edge coordinates must match exactly for switching this background during gameplay. Render as real pixel art with intentionally crisp pixel edges and detailed color clusters, anti-aliasing absent, no blur, no outlines added around the whole image. No characters, no cart, no captions, no borders, no watermarks, no montage. Return one image.",
+      "size": [
+        320,
+        320
+      ],
+      "source": {
+        "path": "assets/source/art/scene-variants/mining/imagegen-originals/mine-dawn.png",
+        "sha256": "4e127b81353a249bc5f08715303a2caf43737a4a21ccfd059aa304ff33fd81dd"
+      },
+      "layers": [
+        {
+          "reference": {
+            "path": "public/art/mining/background.webp",
+            "sha256": "cf9983c916a5d187b6473f0ce4f5a8d3577fa57aa07811f7306eefa64fa61aaf"
+          },
+          "registered_png": {
+            "path": "assets/source/art/scene-variants/mining/background-dawn.png",
+            "sha256": "b2ac5b2071630913d1980c34fee4533691991552a86b49fcc5c04d7c03e36088"
+          },
+          "webp": {
+            "path": "public/art/scene-variants/mining/background-dawn.webp",
+            "sha256": "1f4b4ac5e6e7fd6878f8cc94e29c2d817678b73adcdfca98c09bd98026b29caa"
+          }
+        },
+        {
+          "reference": {
+            "path": "public/art/mining/foreground.webp",
+            "sha256": "e4a7c8e6151b41e9eb6d40529b50d6aa9b2a78b93354e8a1b86221af43d9582b"
+          },
+          "registered_png": {
+            "path": "assets/source/art/scene-variants/mining/foreground-dawn.png",
+            "sha256": "01a2c408a5f8af7f7ed907d84b1b89821c39eb7fbbd5a95eec9023aae1af04f4"
+          },
+          "webp": {
+            "path": "public/art/scene-variants/mining/foreground-dawn.webp",
+            "sha256": "e36e964ad56a448cc778e9e85e62b707f6ff075fda0aa4afd4b836de3bc3f577"
+          }
+        }
+      ],
+      "source_size": [
+        1254,
+        1254
+      ],
+      "encoding": "Nearest-neighbor source registration, original opacity mask for active layers, lossless WebP"
+    },
+    "mine-sunset": {
+      "scene": "mine",
+      "variant": "sunset",
+      "prompt": "Use case: lighting-weather, tightly registered 2D game asset. Edit the supplied source image itself and redraw it in crisp hand-worked retro pixel art for sunset. The timber-framed mine entrance in mossy rocks, in the left half. Preserve its exact outer support positions, opening outline, ground, valley, evergreen tree, existing hanging lantern and the exact horizontal rail track and traverse at 75% of the canvas height. Cart animation enters the dark opening, so opening and straight track coordinates and silhouette cannot move. Clear SUNSET late golden hour. Existing surfaces catch warm copper, coral and orange light, pink-gold sky glow where visible, while far detail falls into saturated violet-blue shadows. Draw distinct side-lit highlights and longer shadows using disciplined pixel clusters. Keep strong feature readability. Square 1:1 canvas, edge-to-edge composition locked to the source. Camera, existing landmark positions, scene scale and drawable edge coordinates must match exactly for switching this background during gameplay. Render as real pixel art with intentionally crisp pixel edges and detailed color clusters, anti-aliasing absent, no blur, no outlines added around the whole image. No characters, no cart, no captions, no borders, no watermarks, no montage. Return one image.",
+      "size": [
+        320,
+        320
+      ],
+      "source": {
+        "path": "assets/source/art/scene-variants/mining/imagegen-originals/mine-sunset.png",
+        "sha256": "a4d4cce9ae0333a9d831a34f507a0a14b626fd4213a815a9442638745cf80c71"
+      },
+      "layers": [
+        {
+          "reference": {
+            "path": "public/art/mining/background.webp",
+            "sha256": "cf9983c916a5d187b6473f0ce4f5a8d3577fa57aa07811f7306eefa64fa61aaf"
+          },
+          "registered_png": {
+            "path": "assets/source/art/scene-variants/mining/background-sunset.png",
+            "sha256": "f84b4266e66e3b7f5b1d3882fad9b9d1c257a48ad97503bf13f98f3c7f41460d"
+          },
+          "webp": {
+            "path": "public/art/scene-variants/mining/background-sunset.webp",
+            "sha256": "ba5b99585159dde3f80024d8585866b1b39f52e036a6b7f23703f3d7f10b49d3"
+          }
+        },
+        {
+          "reference": {
+            "path": "public/art/mining/foreground.webp",
+            "sha256": "e4a7c8e6151b41e9eb6d40529b50d6aa9b2a78b93354e8a1b86221af43d9582b"
+          },
+          "registered_png": {
+            "path": "assets/source/art/scene-variants/mining/foreground-sunset.png",
+            "sha256": "2224eb15528cebb960dbaca03749b4a821d7c4abcf40329055576c1e34bcc357"
+          },
+          "webp": {
+            "path": "public/art/scene-variants/mining/foreground-sunset.webp",
+            "sha256": "da21432844de5f6a595de47757e3221721f24c72dc99d94bbe4ac4ea7142a8c1"
+          }
+        }
+      ],
+      "source_size": [
+        1254,
+        1254
+      ],
+      "encoding": "Nearest-neighbor source registration, original opacity mask for active layers, lossless WebP"
+    },
+    "mine-night": {
+      "scene": "mine",
+      "variant": "night",
+      "prompt": "Use case: lighting-weather, tightly registered 2D game asset. Edit the supplied source image itself and redraw it in crisp hand-worked retro pixel art for night. The timber-framed mine entrance in mossy rocks, in the left half. Preserve its exact outer support positions, opening outline, ground, valley, evergreen tree, existing hanging lantern and the exact horizontal rail track and traverse at 75% of the canvas height. Cart animation enters the dark opening, so opening and straight track coordinates and silhouette cannot move. Clear NIGHT with rich navy and blue-violet sky, sparse stars where the sky is present, subdued moonlit silver edges on the silhouettes, deep cool shadows, and the existing lantern a tiny amber highlight if the reference already has one. No added fixtures. Render enough distinct midtone detail to read at thumbnail size. Square 1:1 canvas, edge-to-edge composition locked to the source. Camera, existing landmark positions, scene scale and drawable edge coordinates must match exactly for switching this background during gameplay. Render as real pixel art with intentionally crisp pixel edges and detailed color clusters, anti-aliasing absent, no blur, no outlines added around the whole image. No characters, no cart, no captions, no borders, no watermarks, no montage. Return one image.",
+      "size": [
+        320,
+        320
+      ],
+      "source": {
+        "path": "assets/source/art/scene-variants/mining/imagegen-originals/mine-night.png",
+        "sha256": "fb375f2abd402c80bb9bed2ec58971a360c4be400edb80205870b1483fd75d65"
+      },
+      "layers": [
+        {
+          "reference": {
+            "path": "public/art/mining/background.webp",
+            "sha256": "cf9983c916a5d187b6473f0ce4f5a8d3577fa57aa07811f7306eefa64fa61aaf"
+          },
+          "registered_png": {
+            "path": "assets/source/art/scene-variants/mining/background-night.png",
+            "sha256": "9349f45da3952e6f6cf222aeb1b73ef856a6fd4ec71c407c6e47203512d69776"
+          },
+          "webp": {
+            "path": "public/art/scene-variants/mining/background-night.webp",
+            "sha256": "2cfa6fa73a1f4d32d2f3a0d8166e7a1eede06b5693752ddac4c8ff9437dd5382"
+          }
+        },
+        {
+          "reference": {
+            "path": "public/art/mining/foreground.webp",
+            "sha256": "e4a7c8e6151b41e9eb6d40529b50d6aa9b2a78b93354e8a1b86221af43d9582b"
+          },
+          "registered_png": {
+            "path": "assets/source/art/scene-variants/mining/foreground-night.png",
+            "sha256": "b6ad36b33591d7afa042ed62ac272490f55d9bbb29fbb35d1c1963f3ec28d32d"
+          },
+          "webp": {
+            "path": "public/art/scene-variants/mining/foreground-night.webp",
+            "sha256": "94bfeec8dfaaadc2f4bed148c84f34bfd714d0ef2e2783ce56f388a8c125663f"
+          }
+        }
+      ],
+      "source_size": [
+        1254,
+        1254
+      ],
+      "encoding": "Nearest-neighbor source registration, original opacity mask for active layers, lossless WebP"
+    },
+    "mine-rain-day": {
+      "scene": "mine",
+      "variant": "rain-day",
+      "prompt": "Use case: lighting-weather, tightly registered 2D game asset. Edit the supplied source image itself and redraw it in crisp hand-worked retro pixel art for rain-day. The timber-framed mine entrance in mossy rocks, in the left half. Preserve its exact outer support positions, opening outline, ground, valley, evergreen tree, existing hanging lantern and the exact horizontal rail track and traverse at 75% of the canvas height. Cart animation enters the dark opening, so opening and straight track coordinates and silhouette cannot move. RAINY DAY under a bright cool silver-grey cloud ceiling where sky exists. Paint blue-grey outdoor daylight, visibly wet materials, short reflective gleams, soft cloud-colored reflections and subtle wet accents following the geometry. Game supplies moving rain, so do not bake diagonal rain streaks in the art. Keep a clear and recognizably daytime value range. Square 1:1 canvas, edge-to-edge composition locked to the source. Camera, existing landmark positions, scene scale and drawable edge coordinates must match exactly for switching this background during gameplay. Render as real pixel art with intentionally crisp pixel edges and detailed color clusters, anti-aliasing absent, no blur, no outlines added around the whole image. No characters, no cart, no captions, no borders, no watermarks, no montage. Return one image.",
+      "size": [
+        320,
+        320
+      ],
+      "source": {
+        "path": "assets/source/art/scene-variants/mining/imagegen-originals/mine-rain-day.png",
+        "sha256": "4aa0993094178287d7f9d1eda8fa42bdfab4d800980e1f0bd64c8c75dd4162b5"
+      },
+      "layers": [
+        {
+          "reference": {
+            "path": "public/art/mining/background.webp",
+            "sha256": "cf9983c916a5d187b6473f0ce4f5a8d3577fa57aa07811f7306eefa64fa61aaf"
+          },
+          "registered_png": {
+            "path": "assets/source/art/scene-variants/mining/background-rain-day.png",
+            "sha256": "ef6a436a889f937515d9fa3ff8936d4fc782d8ba9ac94797649250db36f59af2"
+          },
+          "webp": {
+            "path": "public/art/scene-variants/mining/background-rain-day.webp",
+            "sha256": "0cbb2963ad7a770177dae8a30de51b44c92773d0d8cf514240264a5747adcd3c"
+          }
+        },
+        {
+          "reference": {
+            "path": "public/art/mining/foreground.webp",
+            "sha256": "e4a7c8e6151b41e9eb6d40529b50d6aa9b2a78b93354e8a1b86221af43d9582b"
+          },
+          "registered_png": {
+            "path": "assets/source/art/scene-variants/mining/foreground-rain-day.png",
+            "sha256": "040092db6e68cad829e820b61160f583c3032e6cc61c14c4e198aa6a3be42d0d"
+          },
+          "webp": {
+            "path": "public/art/scene-variants/mining/foreground-rain-day.webp",
+            "sha256": "b2ec298de46f07f780866ec8f26e5698bcf2931213f0f00c7ca3e79a734c1753"
+          }
+        }
+      ],
+      "source_size": [
+        1254,
+        1254
+      ],
+      "encoding": "Nearest-neighbor source registration, original opacity mask for active layers, lossless WebP"
+    },
+    "mine-rain-night": {
+      "scene": "mine",
+      "variant": "rain-night",
+      "prompt": "Use case: lighting-weather, tightly registered 2D game asset. Edit the supplied source image itself and redraw it in crisp hand-worked retro pixel art for rain-night. The timber-framed mine entrance in mossy rocks, in the left half. Preserve its exact outer support positions, opening outline, ground, valley, evergreen tree, existing hanging lantern and the exact horizontal rail track and traverse at 75% of the canvas height. Cart animation enters the dark opening, so opening and straight track coordinates and silhouette cannot move. RAINY NIGHT under dark, slate-blue cloud cover where sky exists; paint cool nighttime wet material, sharp subtle moisture highlights, little dark puddle reflections following existing surfaces, and concentrated soft amber reflected light only around the already-present lantern. No stars in rainy cloud cover. Game supplies moving rain, so no baked rain streaks. Preserve legible structure at thumbnail size. Square 1:1 canvas, edge-to-edge composition locked to the source. Camera, existing landmark positions, scene scale and drawable edge coordinates must match exactly for switching this background during gameplay. Render as real pixel art with intentionally crisp pixel edges and detailed color clusters, anti-aliasing absent, no blur, no outlines added around the whole image. No characters, no cart, no captions, no borders, no watermarks, no montage. Return one image.",
+      "size": [
+        320,
+        320
+      ],
+      "source": {
+        "path": "assets/source/art/scene-variants/mining/imagegen-originals/mine-rain-night.png",
+        "sha256": "60fa58fd8d123c2091052226778bf32c0bafdf89d20e0fe8424fc624786d333d"
+      },
+      "layers": [
+        {
+          "reference": {
+            "path": "public/art/mining/background.webp",
+            "sha256": "cf9983c916a5d187b6473f0ce4f5a8d3577fa57aa07811f7306eefa64fa61aaf"
+          },
+          "registered_png": {
+            "path": "assets/source/art/scene-variants/mining/background-rain-night.png",
+            "sha256": "496fc49cd3987e735f304fae9484ed526b47da323f1d2b42b6f7df4d1969de73"
+          },
+          "webp": {
+            "path": "public/art/scene-variants/mining/background-rain-night.webp",
+            "sha256": "3e592f0e4af45b1019a7949924a7c6530068c687071c61f4ffc27cc1e6f7f0e7"
+          }
+        },
+        {
+          "reference": {
+            "path": "public/art/mining/foreground.webp",
+            "sha256": "e4a7c8e6151b41e9eb6d40529b50d6aa9b2a78b93354e8a1b86221af43d9582b"
+          },
+          "registered_png": {
+            "path": "assets/source/art/scene-variants/mining/foreground-rain-night.png",
+            "sha256": "22f8a9479996a6be7cd655e453e9558a9510a07ecf5a54fbcfa5d226c765899a"
+          },
+          "webp": {
+            "path": "public/art/scene-variants/mining/foreground-rain-night.webp",
+            "sha256": "3da9afc85abd93e7ee1e56d0c5cb8f35d6a4093bf4d9ddb9a892d00d7927fca3"
+          }
+        }
+      ],
+      "source_size": [
+        1254,
+        1254
+      ],
+      "encoding": "Nearest-neighbor source registration, original opacity mask for active layers, lossless WebP"
+    },
+    "empty-field-dawn": {
+      "scene": "empty-field",
+      "variant": "dawn",
+      "prompt": "Use case: lighting-weather, tightly registered 2D game asset. Edit the supplied source image itself and redraw it in crisp hand-worked retro pixel art for dawn. The exact default empty farmland: diagonal plowed, bare terracotta soil furrows, existing rustic wooden fence at the exact same diagonal and post positions, grass along the edges, mountains at rear, existing pink blossom tree at upper right and the exact same framing. The field is empty and has no equipment or crops. Clear DAWN with softly peach and dusty-pink light just coming up behind the distant horizon, crisp cool lavender directional morning shadows, pale warm edge-light and blue-violet lowlights. Paint atmospheric depth using small color steps. Visually read as early morning, with clearly visible details. Square 1:1 canvas, edge-to-edge composition locked to the source. Camera, existing landmark positions, scene scale and drawable edge coordinates must match exactly for switching this background during gameplay. Render as real pixel art with intentionally crisp pixel edges and detailed color clusters, anti-aliasing absent, no blur. No characters, no cart, no captions, no borders, no watermarks, no montage. Return one image.",
+      "size": [
+        384,
+        384
+      ],
+      "source": {
+        "path": "assets/source/art/scene-variants/empty/imagegen-originals/empty-field-dawn.png",
+        "sha256": "df8f5ef26ff2afddc3c2c12212dffed74697dbf13390fc7869d0802de8e4e89a"
+      },
+      "layers": [
+        {
+          "reference": {
+            "path": "public/art/scene-empty-field.webp",
+            "sha256": "3e08f70c1d7d50ce02714acb14755932b58595e949317f400c3986d0d65d8a92"
+          },
+          "registered_png": {
+            "path": "assets/source/art/scene-variants/empty/field-dawn.png",
+            "sha256": "a023e1183a97814e20161879043a5bf1c875de788e641129c45dbbd4dffe954d"
+          },
+          "webp": {
+            "path": "public/art/scene-variants/empty/field-dawn.webp",
+            "sha256": "58f78bef6ba12a01c1cff0a50405ea8dfc2a67028821ce0527ae1caa350eeb56"
+          }
+        }
+      ],
+      "source_size": [
+        1254,
+        1254
+      ],
+      "encoding": "Nearest-neighbor source registration, original opacity mask for active layers, lossless WebP"
+    },
+    "empty-field-sunset": {
+      "scene": "empty-field",
+      "variant": "sunset",
+      "prompt": "Use case: lighting-weather, tightly registered 2D game asset. Edit the supplied source image itself and redraw it in crisp hand-worked retro pixel art for sunset. The exact default empty farmland: diagonal plowed, bare terracotta soil furrows, existing rustic wooden fence at the exact same diagonal and post positions, grass along the edges, mountains at rear, existing pink blossom tree at upper right and the exact same framing. The field is empty and has no equipment or crops. Clear SUNSET late golden hour. Existing surfaces catch warm copper, coral and orange light, pink-gold sky glow where visible, while far detail falls into saturated violet-blue shadows. Draw distinct side-lit highlights and longer shadows using disciplined pixel clusters. Keep strong feature readability. Square 1:1 canvas, edge-to-edge composition locked to the source. Camera, existing landmark positions, scene scale and drawable edge coordinates must match exactly for switching this background during gameplay. Render as real pixel art with intentionally crisp pixel edges and detailed color clusters, anti-aliasing absent, no blur. No characters, no cart, no captions, no borders, no watermarks, no montage. Return one image.",
+      "size": [
+        384,
+        384
+      ],
+      "source": {
+        "path": "assets/source/art/scene-variants/empty/imagegen-originals/empty-field-sunset.png",
+        "sha256": "bb72bea99554cc8d6e23afec7c4b898b74fa68cdd6eb63d97186b177f12cf535"
+      },
+      "layers": [
+        {
+          "reference": {
+            "path": "public/art/scene-empty-field.webp",
+            "sha256": "3e08f70c1d7d50ce02714acb14755932b58595e949317f400c3986d0d65d8a92"
+          },
+          "registered_png": {
+            "path": "assets/source/art/scene-variants/empty/field-sunset.png",
+            "sha256": "8201d8de1cc7eec8ddda67caabdc9ff3b37c0444ebfc10b485158a5344fec81b"
+          },
+          "webp": {
+            "path": "public/art/scene-variants/empty/field-sunset.webp",
+            "sha256": "761a70b6357a6d6770529eb23853b4f5bff851ae8c338e656862ed8c5f8be153"
+          }
+        }
+      ],
+      "source_size": [
+        1254,
+        1254
+      ],
+      "encoding": "Nearest-neighbor source registration, original opacity mask for active layers, lossless WebP"
+    },
+    "empty-field-night": {
+      "scene": "empty-field",
+      "variant": "night",
+      "prompt": "Use case: lighting-weather, tightly registered 2D game asset. Edit the supplied source image itself and redraw it in crisp hand-worked retro pixel art for night. The exact default empty farmland: diagonal plowed, bare terracotta soil furrows, existing rustic wooden fence at the exact same diagonal and post positions, grass along the edges, mountains at rear, existing pink blossom tree at upper right and the exact same framing. The field is empty and has no equipment or crops. Clear NIGHT with rich navy and blue-violet sky where present, sparse stars where the sky is present, subdued moonlit silver edges on the silhouettes, deep cool shadows, and the existing lantern a tiny amber highlight if the reference already has one. No added fixtures. Render enough distinct midtone detail to read at thumbnail size. Square 1:1 canvas, edge-to-edge composition locked to the source. Camera, existing landmark positions, scene scale and drawable edge coordinates must match exactly for switching this background during gameplay. Render as real pixel art with intentionally crisp pixel edges and detailed color clusters, anti-aliasing absent, no blur. No characters, no cart, no captions, no borders, no watermarks, no montage. Return one image.",
+      "size": [
+        384,
+        384
+      ],
+      "source": {
+        "path": "assets/source/art/scene-variants/empty/imagegen-originals/empty-field-night.png",
+        "sha256": "2c61cbaa6487cb65e342a8ad152629e3a53e629e3ab239e1c9cda5eae769999c"
+      },
+      "layers": [
+        {
+          "reference": {
+            "path": "public/art/scene-empty-field.webp",
+            "sha256": "3e08f70c1d7d50ce02714acb14755932b58595e949317f400c3986d0d65d8a92"
+          },
+          "registered_png": {
+            "path": "assets/source/art/scene-variants/empty/field-night.png",
+            "sha256": "18ac82837142202c00a5f4d35e7dfa6a1c631eb565149df60c53c7b0c55f0b6a"
+          },
+          "webp": {
+            "path": "public/art/scene-variants/empty/field-night.webp",
+            "sha256": "eac3240415815d57f955cb3db78b9b485dcbe0489284d64965d2b32dd5b1a74a"
+          }
+        }
+      ],
+      "source_size": [
+        1254,
+        1254
+      ],
+      "encoding": "Nearest-neighbor source registration, original opacity mask for active layers, lossless WebP"
+    },
+    "empty-field-rain-day": {
+      "scene": "empty-field",
+      "variant": "rain-day",
+      "prompt": "Use case: lighting-weather, tightly registered 2D game asset. Edit the supplied source image itself and redraw it in crisp hand-worked retro pixel art for rain-day. The exact default empty farmland: diagonal plowed, bare terracotta soil furrows, existing rustic wooden fence at the exact same diagonal and post positions, grass along the edges, mountains at rear, existing pink blossom tree at upper right and the exact same framing. The field is empty and has no equipment or crops. RAINY DAY under a bright cool silver-grey cloud ceiling where sky exists. Paint blue-grey outdoor daylight, visibly wet materials, short reflective gleams, soft cloud-colored reflections and subtle wet accents following the geometry. Game supplies moving rain, so do not bake diagonal rain streaks in the art. Keep a clear and recognizably daytime value range. Square 1:1 canvas, edge-to-edge composition locked to the source. Camera, existing landmark positions, scene scale and drawable edge coordinates must match exactly for switching this background during gameplay. Render as real pixel art with intentionally crisp pixel edges and detailed color clusters, anti-aliasing absent, no blur. No characters, no cart, no captions, no borders, no watermarks, no montage. Return one image.",
+      "size": [
+        384,
+        384
+      ],
+      "source": {
+        "path": "assets/source/art/scene-variants/empty/imagegen-originals/empty-field-rain-day.png",
+        "sha256": "00510792f41d29549ba4c045bd2c82e986bb6eb0299989be61a3fb44a881fa5c"
+      },
+      "layers": [
+        {
+          "reference": {
+            "path": "public/art/scene-empty-field.webp",
+            "sha256": "3e08f70c1d7d50ce02714acb14755932b58595e949317f400c3986d0d65d8a92"
+          },
+          "registered_png": {
+            "path": "assets/source/art/scene-variants/empty/field-rain-day.png",
+            "sha256": "28a92c58eb8b3f62516b1f90711fab9abcf2c6d5d2364977264056d904966662"
+          },
+          "webp": {
+            "path": "public/art/scene-variants/empty/field-rain-day.webp",
+            "sha256": "388a234666ca3fae3dabae1fa9f134a07c2a30a04907868589eeaa9d2fececc6"
+          }
+        }
+      ],
+      "source_size": [
+        1254,
+        1254
+      ],
+      "encoding": "Nearest-neighbor source registration, original opacity mask for active layers, lossless WebP"
+    },
+    "empty-field-rain-night": {
+      "scene": "empty-field",
+      "variant": "rain-night",
+      "prompt": "Use case: precise-object-edit, registration-locked 2D pixel art. Image 1 is your rainy-night field edit target. Image 2 is the original geography reference. Edit image 1 only. Remove the orange lantern added to the fence on the left and remove all the corresponding artificial yellow illumination and amber reflections on the fence, grass and furrows. Restore that original fence post and the nearby grass and field in the same navy shadows and cloudy blue damp highlights as the rest of the image. The original empty field has just the existing bare ground, existing wooden fence, pink tree and mountain valley, with no lights. Preserve original framing, fence, field geometry, blossom tree, camera, weather, reflections at undisturbed places and crisp pixel art. No artificial lamps, no glowing orange anywhere, no painted falling rain, no captions. Return a single square edge-to-edge pixel painting.",
+      "size": [
+        384,
+        384
+      ],
+      "source": {
+        "path": "assets/source/art/scene-variants/empty/imagegen-originals/empty-field-rain-night.png",
+        "sha256": "c5cf966d194a473d71601c674438c8f19ce6d3d9f5c5aefaba231e5bdf19d117"
+      },
+      "layers": [
+        {
+          "reference": {
+            "path": "public/art/scene-empty-field.webp",
+            "sha256": "3e08f70c1d7d50ce02714acb14755932b58595e949317f400c3986d0d65d8a92"
+          },
+          "registered_png": {
+            "path": "assets/source/art/scene-variants/empty/field-rain-night.png",
+            "sha256": "15f9420544f3fe8522d777b73a075b8980c590219a855a472ba7f9d8a2f483c0"
+          },
+          "webp": {
+            "path": "public/art/scene-variants/empty/field-rain-night.webp",
+            "sha256": "0ee40854d109b99a4695f443a16714e6a18c64ab9f3aeee39c4e2bc548a23aa9"
+          }
+        }
+      ],
+      "source_size": [
+        1254,
+        1254
+      ],
+      "encoding": "Nearest-neighbor source registration, original opacity mask for active layers, lossless WebP",
+      "revises": {
+        "sha256": "79c4bee991c3e17ea78790b2e9040617d57cc066ca3760cf24127ea08ca3c6fe",
+        "reason": "移除原场未有的灯笼及反光"
+      }
+    },
+    "empty-mine-dawn": {
+      "scene": "empty-mine",
+      "variant": "dawn",
+      "prompt": "Use case: lighting-weather, tightly registered 2D game asset. Edit the supplied source image itself and redraw it in crisp hand-worked retro pixel art for dawn. An exact centered sprite of the reference empty mine entrance. Preserve the original outline of the chunk of rough hillside, wooden doorway, glowing fixed lantern and short approach rail. Match size, rail direction, negative space, camera, palette, and objects. The scene outside the sprite is genuinely transparent. Enhance the existing mine interior and details using sharp tiny pixel clusters. No surrounding terrain, background or ground plane. Clear DAWN with softly peach and dusty-pink light just coming up behind the distant horizon, crisp cool lavender directional morning shadows, pale warm edge-light and blue-violet lowlights. Paint atmospheric depth using small color steps. Visually read as early morning, with clearly visible details. Square 1:1 canvas, edge-to-edge composition locked to the source. Camera, existing landmark positions, scene scale and drawable edge coordinates must match exactly for switching this background during gameplay. Render as real pixel art with intentionally crisp pixel edges and detailed color clusters, anti-aliasing absent, no blur. No characters, no cart, no captions, no borders, no watermarks, no montage. Return one image.",
+      "size": [
+        96,
+        96
+      ],
+      "source": {
+        "path": "assets/source/art/scene-variants/empty/imagegen-originals/empty-mine-dawn.png",
+        "sha256": "cabe14a66aedf365ce79e211de6f1d9816899037f59c641a76bc11519461397e"
+      },
+      "layers": [
+        {
+          "reference": {
+            "path": "public/ui-icons/facility-empty-mine.webp",
+            "sha256": "d58eeefb4da506ce89f68c9246078566e88b63f8f2f560b24e0585bab28f9545"
+          },
+          "registered_png": {
+            "path": "assets/source/art/scene-variants/empty/mine-dawn.png",
+            "sha256": "c01e490828fe6e7eca878cd55a426d286eda9bc7ca4312d5bbb1c40a8d980c4b"
+          },
+          "webp": {
+            "path": "public/art/scene-variants/empty/mine-dawn.webp",
+            "sha256": "4465d511a26dc88e3fa758b64ae70d48cbd2248500278244f9ae6151b0502aa3"
+          }
+        }
+      ],
+      "source_size": [
+        1254,
+        1254
+      ],
+      "encoding": "Nearest-neighbor source registration, original opacity mask for active layers, lossless WebP"
+    },
+    "empty-mine-sunset": {
+      "scene": "empty-mine",
+      "variant": "sunset",
+      "prompt": "Use case: lighting-weather, tightly registered 2D game asset. Edit the supplied source image itself and redraw it in crisp hand-worked retro pixel art for sunset. An exact centered sprite of the reference empty mine entrance. Preserve the original outline of the chunk of rough hillside, wooden doorway, glowing fixed lantern and short approach rail. Match size, rail direction, negative space, camera, palette, and objects. The scene outside the sprite is genuinely transparent. Enhance the existing mine interior and details using sharp tiny pixel clusters. No surrounding terrain, background or ground plane. Clear SUNSET late golden hour. Existing surfaces catch warm copper, coral and orange light, pink-gold sky glow where visible, while far detail falls into saturated violet-blue shadows. Draw distinct side-lit highlights and longer shadows using disciplined pixel clusters. Keep strong feature readability. Square 1:1 canvas, edge-to-edge composition locked to the source. Camera, existing landmark positions, scene scale and drawable edge coordinates must match exactly for switching this background during gameplay. Render as real pixel art with intentionally crisp pixel edges and detailed color clusters, anti-aliasing absent, no blur. No characters, no cart, no captions, no borders, no watermarks, no montage. Return one image.",
+      "size": [
+        96,
+        96
+      ],
+      "source": {
+        "path": "assets/source/art/scene-variants/empty/imagegen-originals/empty-mine-sunset.png",
+        "sha256": "1d3ab602d71e57c17b535330bd4e2d5a82a76bd9837c025f187bf6b062fa49e8"
+      },
+      "layers": [
+        {
+          "reference": {
+            "path": "public/ui-icons/facility-empty-mine.webp",
+            "sha256": "d58eeefb4da506ce89f68c9246078566e88b63f8f2f560b24e0585bab28f9545"
+          },
+          "registered_png": {
+            "path": "assets/source/art/scene-variants/empty/mine-sunset.png",
+            "sha256": "355a6b530cecd414f40b82327a9020bb29c54b8125d21ffc05d2ea5d2d53fabf"
+          },
+          "webp": {
+            "path": "public/art/scene-variants/empty/mine-sunset.webp",
+            "sha256": "f05c97022ef52031219fe7498646307c7a723a0166ef0b4513884cde427ca4f8"
+          }
+        }
+      ],
+      "source_size": [
+        1254,
+        1254
+      ],
+      "encoding": "Nearest-neighbor source registration, original opacity mask for active layers, lossless WebP"
+    },
+    "empty-mine-night": {
+      "scene": "empty-mine",
+      "variant": "night",
+      "prompt": "Use case: lighting-weather, tightly registered 2D game asset. Edit the supplied source image itself and redraw it in crisp hand-worked retro pixel art for night. An exact centered sprite of the reference empty mine entrance. Preserve the original outline of the chunk of rough hillside, wooden doorway, glowing fixed lantern and short approach rail. Match size, rail direction, negative space, camera, palette, and objects. The scene outside the sprite is genuinely transparent. Enhance the existing mine interior and details using sharp tiny pixel clusters. No surrounding terrain, background or ground plane. Clear NIGHT with rich navy and blue-violet sky where present, sparse stars where the sky is present, subdued moonlit silver edges on the silhouettes, deep cool shadows, and the existing lantern a tiny amber highlight if the reference already has one. No added fixtures. Render enough distinct midtone detail to read at thumbnail size. Square 1:1 canvas, edge-to-edge composition locked to the source. Camera, existing landmark positions, scene scale and drawable edge coordinates must match exactly for switching this background during gameplay. Render as real pixel art with intentionally crisp pixel edges and detailed color clusters, anti-aliasing absent, no blur. No characters, no cart, no captions, no borders, no watermarks, no montage. Return one image.",
+      "size": [
+        96,
+        96
+      ],
+      "source": {
+        "path": "assets/source/art/scene-variants/empty/imagegen-originals/empty-mine-night.png",
+        "sha256": "d7dee0f2e691d054855142231607cce6ef99081a6aa4a086152aa18c3a506a00"
+      },
+      "layers": [
+        {
+          "reference": {
+            "path": "public/ui-icons/facility-empty-mine.webp",
+            "sha256": "d58eeefb4da506ce89f68c9246078566e88b63f8f2f560b24e0585bab28f9545"
+          },
+          "registered_png": {
+            "path": "assets/source/art/scene-variants/empty/mine-night.png",
+            "sha256": "99102e2bf1efe82f42d692ab5d3bf3cd5c5827753407b5b218acafe365499efe"
+          },
+          "webp": {
+            "path": "public/art/scene-variants/empty/mine-night.webp",
+            "sha256": "7adf2dfbd7915eeb6e42819f9328b16f2e5497b1f4551efcae640019a4fb8738"
+          }
+        }
+      ],
+      "source_size": [
+        1254,
+        1254
+      ],
+      "encoding": "Nearest-neighbor source registration, original opacity mask for active layers, lossless WebP"
+    },
+    "empty-mine-rain-day": {
+      "scene": "empty-mine",
+      "variant": "rain-day",
+      "prompt": "Use case: lighting-weather, tightly registered 2D game asset. Edit the supplied source image itself and redraw it in crisp hand-worked retro pixel art for rain-day. An exact centered sprite of the reference empty mine entrance. Preserve the original outline of the chunk of rough hillside, wooden doorway, glowing fixed lantern and short approach rail. Match size, rail direction, negative space, camera, palette, and objects. The scene outside the sprite is genuinely transparent. Enhance the existing mine interior and details using sharp tiny pixel clusters. No surrounding terrain, background or ground plane. RAINY DAY under a bright cool silver-grey cloud ceiling where sky exists. Paint blue-grey outdoor daylight, visibly wet materials, short reflective gleams, soft cloud-colored reflections and subtle wet accents following the geometry. Game supplies moving rain, so do not bake diagonal rain streaks in the art. Keep a clear and recognizably daytime value range. Square 1:1 canvas, edge-to-edge composition locked to the source. Camera, existing landmark positions, scene scale and drawable edge coordinates must match exactly for switching this background during gameplay. Render as real pixel art with intentionally crisp pixel edges and detailed color clusters, anti-aliasing absent, no blur. No characters, no cart, no captions, no borders, no watermarks, no montage. Return one image.",
+      "size": [
+        96,
+        96
+      ],
+      "source": {
+        "path": "assets/source/art/scene-variants/empty/imagegen-originals/empty-mine-rain-day.png",
+        "sha256": "ed4a6a394facdf65223a5200e71169d07275f6e91acf327ac9a65a54fcd2bac9"
+      },
+      "layers": [
+        {
+          "reference": {
+            "path": "public/ui-icons/facility-empty-mine.webp",
+            "sha256": "d58eeefb4da506ce89f68c9246078566e88b63f8f2f560b24e0585bab28f9545"
+          },
+          "registered_png": {
+            "path": "assets/source/art/scene-variants/empty/mine-rain-day.png",
+            "sha256": "ef82c36093ea7bd4d0a04d132469d394c3924f6ecad869b03541098893b09186"
+          },
+          "webp": {
+            "path": "public/art/scene-variants/empty/mine-rain-day.webp",
+            "sha256": "2dad12efa2ba7d55a2a3793084af86958c9c20672416d7bd6c8a061e49c94dde"
+          }
+        }
+      ],
+      "source_size": [
+        1254,
+        1254
+      ],
+      "encoding": "Nearest-neighbor source registration, original opacity mask for active layers, lossless WebP"
+    },
+    "empty-mine-rain-night": {
+      "scene": "empty-mine",
+      "variant": "rain-night",
+      "prompt": "Use case: lighting-weather, tightly registered 2D game asset. Edit the supplied source image itself and redraw it in crisp hand-worked retro pixel art for rain-night. An exact centered sprite of the reference empty mine entrance. Preserve the original outline of the chunk of rough hillside, wooden doorway, glowing fixed lantern and short approach rail. Match size, rail direction, negative space, camera, palette, and objects. The scene outside the sprite is genuinely transparent. Enhance the existing mine interior and details using sharp tiny pixel clusters. No surrounding terrain, background or ground plane. RAINY NIGHT under dark, slate-blue cloud cover where sky exists; paint cool nighttime wet material, sharp subtle moisture highlights, little dark puddle reflections following existing surfaces, and concentrated soft amber reflected light only around the already-present lantern. No stars in rainy cloud cover. Game supplies moving rain, so no baked rain streaks. Preserve legible structure at thumbnail size. Square 1:1 canvas, edge-to-edge composition locked to the source. Camera, existing landmark positions, scene scale and drawable edge coordinates must match exactly for switching this background during gameplay. Render as real pixel art with intentionally crisp pixel edges and detailed color clusters, anti-aliasing absent, no blur. No characters, no cart, no captions, no borders, no watermarks, no montage. Return one image.",
+      "size": [
+        96,
+        96
+      ],
+      "source": {
+        "path": "assets/source/art/scene-variants/empty/imagegen-originals/empty-mine-rain-night.png",
+        "sha256": "5bd354bd0ee4f40a79f57a899ee37bfd7d0c9bae1ce9229170252640a521106a"
+      },
+      "layers": [
+        {
+          "reference": {
+            "path": "public/ui-icons/facility-empty-mine.webp",
+            "sha256": "d58eeefb4da506ce89f68c9246078566e88b63f8f2f560b24e0585bab28f9545"
+          },
+          "registered_png": {
+            "path": "assets/source/art/scene-variants/empty/mine-rain-night.png",
+            "sha256": "d99b7ff60a610f4940597f6932c4e5e3fbe34bafc031c73aceafa510c95cf7d1"
+          },
+          "webp": {
+            "path": "public/art/scene-variants/empty/mine-rain-night.webp",
+            "sha256": "8461bdb203e1acb82fc246d1bc40240596d8b8a0137838129b7ef1ff43d2dbc9"
+          }
+        }
+      ],
+      "source_size": [
+        1254,
+        1254
+      ],
+      "encoding": "Nearest-neighbor source registration, original opacity mask for active layers, lossless WebP"
+    }
+  },
+  "evidence": [
+    {
+      "path": "../land-weather-evidence/runtime-comparison.png",
+      "sha256": "a67c70d95a4ecaadcd9b9e0f9e5758f7836c066e2e97b159235640748778921e",
+      "availability": "证据图仅本地保存"
+    },
+    {
+      "path": "../land-weather-evidence/registration-130px.png",
+      "sha256": "6b9840934bde76d2ec15fe2d36dba78ac9d6da1082e71b5bca3581969fd8921e",
+      "availability": "证据图仅本地保存"
+    }
+  ],
+  "date": "2026-11-30",
+  "status": "源稿与游戏 WebP 已完成静态审阅；未验证游戏运行与真实循环体验",
+  "registration_check": {
+    "field": {
+      "size": [
+        320,
+        320
+      ],
+      "sprinkler_left_top": [
+        128,
+        140
+      ]
+    },
+    "mine": {
+      "size": [
+        320,
+        320
+      ],
+      "cart_rail_y": 237,
+      "opening_x": [
+        28,
+        108
+      ]
+    },
+    "empty-field": {
+      "size": [
+        384,
+        384
+      ]
+    },
+    "empty-mine": {
+      "size": [
+        96,
+        96
+      ],
+      "base_content_box": [
+        7,
+        10,
+        89,
+        86
+      ]
+    }
+  }
+}

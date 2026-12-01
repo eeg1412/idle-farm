@@ -208,6 +208,7 @@ export function mountFishAnimation(
 
   return {
     container,
+    environment: { scene, size: fishFrameSize, layers: { pond }, actors: [fishLayer, waves] },
     update({ clock, now }) {
       const sample = sampleFishAnimation({ batch, clock, now });
       const texture = textures.stages[sample.stage][sample.idleFrame];

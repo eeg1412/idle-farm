@@ -65,6 +65,44 @@ function solarSchedule(civil, dateUtc, formatter, coordinates) {
   return { sunrise: Math.round(noon - playableHalfDay), sunset: Math.round(noon + playableHalfDay) };
 }
 
+function solarPosition(epochMs, [latitude, longitude]) {
+  // NOAA General Solar Position Calculations, evaluated on the UTC clock.
+  const year = new Date(epochMs).getUTCFullYear();
+  const startOfYear = civilDateUtc({ year, month: 1, day: 1 });
+  const startOfNextYear = civilDateUtc({ year: year + 1, month: 1, day: 1 });
+  const elapsedDays = (epochMs - startOfYear) / dayMilliseconds;
+  const daysInYear = (startOfNextYear - startOfYear) / dayMilliseconds;
+  const yearAngle = 2 * Math.PI * (elapsedDays - 0.5) / daysInYear;
+  const cosYear = Math.cos(yearAngle);
+  const sinYear = Math.sin(yearAngle);
+  const cosTwiceYear = Math.cos(2 * yearAngle);
+  const sinTwiceYear = Math.sin(2 * yearAngle);
+  const equationOfTime = 229.18 * (0.000075 + 0.001868 * cosYear - 0.032077 * sinYear
+    - 0.014615 * cosTwiceYear - 0.040849 * sinTwiceYear);
+  const declination = 0.006918 - 0.399912 * cosYear + 0.070257 * sinYear
+    - 0.006758 * cosTwiceYear + 0.000907 * sinTwiceYear
+    - 0.002697 * Math.cos(3 * yearAngle) + 0.00148 * Math.sin(3 * yearAngle);
+  const utcMinutes = (elapsedDays % 1) * daySeconds / minute;
+  const hourAngle = ((utcMinutes + equationOfTime) / 4 + longitude - 180) * radians;
+  const cosLatitude = Math.cos(latitude * radians);
+  const sinLatitude = Math.sin(latitude * radians);
+  const cosDeclination = Math.cos(declination);
+  const sinDeclination = Math.sin(declination);
+  const meridian = cosDeclination * Math.cos(hourAngle);
+  const altitudeSine = cosLatitude * meridian + sinLatitude * sinDeclination;
+
+  // West is screen-right and south is toward the camera. Using horizontal
+  // components directly keeps the unit vector defined at the zenith and poles.
+  return {
+    direction: [
+      cosDeclination * Math.sin(hourAngle),
+      altitudeSine,
+      sinLatitude * meridian - cosLatitude * sinDeclination,
+    ],
+    altitudeSine,
+  };
+}
+
 function createEstatePreviewClock(monotonicNow) {
   const rate = daySeconds / 60;
   const startSecond = 4 * hour + 30 * minute;
@@ -130,9 +168,10 @@ export function createEstateClock(timeZone, { preview = false, monotonicNow = ()
           dayKey,
           cycleIndex: dateUtc / dayMilliseconds,
           ...solarSchedule(civil, dateUtc, formatter, coordinates),
+          coordinates,
         };
       }
-      return { ...cachedSample, second: civil.second };
+      return { ...cachedSample, second: civil.second, epochMs };
     },
   };
 }
@@ -185,10 +224,14 @@ function blend(a, b, amount) {
   return a.map((channel, i) => channel + (b[i] - channel) * amount);
 }
 
-function solarHourAngle(second, sunriseSecond, sunsetSecond) {
-  if (second < sunriseSecond) return -Math.PI / 2 * (1 - second / sunriseSecond);
-  if (second > sunsetSecond) return Math.PI * (1 + (second - sunsetSecond) / (2 * (daySeconds - sunsetSecond)));
-  return Math.PI * (second - sunriseSecond) / (sunsetSecond - sunriseSecond);
+function artisticSunPosition(second, sunriseSecond, sunsetSecond) {
+  let angle;
+  if (second < sunriseSecond) angle = -Math.PI / 2 * (1 - second / sunriseSecond);
+  else if (second > sunsetSecond) angle = Math.PI * (1 + (second - sunsetSecond) / (2 * (daySeconds - sunsetSecond)));
+  else angle = Math.PI * (second - sunriseSecond) / (sunsetSecond - sunriseSecond);
+  const altitudeSine = Math.sin(angle);
+  // The preview and zones without a representative city retain the original arc.
+  return { direction: [-Math.cos(angle), altitudeSine * zenithY, altitudeSine * noonBack], altitudeSine };
 }
 
 function eveningNightLevel(second, sunsetSecond) {
@@ -209,13 +252,11 @@ export function estateBuildingNightLevel(day, id) {
 }
 
 export function estateDayAt(sample) {
-  const { second, sunrise: sunriseSecond, sunset: sunsetSecond } = sample;
-  const hourAngle = solarHourAngle(second, sunriseSecond, sunsetSecond);
-  const altitude = Math.sin(hourAngle);
-  // East is screen-left and the noon sun is slightly toward the viewer.
-  // Ground shadows use this direction along the seasonal daylight arc.
-  const direction = [-Math.cos(hourAngle), altitude * zenithY, altitude * noonBack];
-  const strength = smooth(0, 0.14, altitude) * (0.38 + 0.62 * Math.sqrt(Math.max(0, altitude)));
+  const { second, sunrise: sunriseSecond, sunset: sunsetSecond, coordinates, epochMs } = sample;
+  const { direction, altitudeSine } = coordinates
+    ? solarPosition(epochMs, coordinates)
+    : artisticSunPosition(second, sunriseSecond, sunsetSecond);
+  const strength = smooth(0, 0.14, altitudeSine) * (0.38 + 0.62 * Math.sqrt(Math.max(0, altitudeSine)));
   const daylight = sunsetSecond - sunriseSecond;
   const palettes = [
     [0, night], [sunriseSecond - 70 * minute, night], [sunriseSecond - 30 * minute, dawn],

@@ -1,0 +1,25 @@
+{
+  "id": "robot",
+  "sourceRevision": "6da8365b0a7cd14652708621de88443e9dcc4b0f",
+  "sourceManifest": "assets/source/art/managers/robot/source-manifest.json",
+  "method": "scripts/export-robot-portraits.py",
+  "evidence": [
+    {
+      "path": "/workspace/scratch/ae6ddce75e7c/robot-evidence/robot-banners.png",
+      "sha256": "a9e7d6e3c6ca6a36b6a71b63ed4fe23a5aa36fc6f47b653cd83d5f770085fa14",
+      "note": "证据图仅本地保存"
+    },
+    {
+      "path": "/workspace/scratch/ae6ddce75e7c/robot-evidence/robot-expressions.png",
+      "sha256": "84991c9e909d28e8880248493a5d4be5e7e64537a82b521a25f4034aed2d97a8",
+      "note": "证据图仅本地保存"
+    },
+    {
+      "path": "/workspace/scratch/ae6ddce75e7c/robot-evidence/robot-poses.png",
+      "sha256": "3c57de8d3a398faadd7523d74ee1a7dcc4288b449e6f21246cbd045831e7a56b",
+      "note": "证据图仅本地保存"
+    }
+  ],
+  "scope": "静态原画、胸像、横幅与角色卡合成",
+  "runtimeStatus": "未验证游戏运行与真实切换体验"
+}

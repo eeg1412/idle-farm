@@ -1,0 +1,55 @@
+{
+  "tool": "built-in image_gen",
+  "reference": {
+    "source": "public/art/livestock/tiny/silkworm-rack.webp",
+    "cropBoxes": [
+      [
+        129,
+        55,
+        157,
+        76
+      ],
+      [
+        163,
+        55,
+        190,
+        76
+      ],
+      [
+        129,
+        81,
+        157,
+        100
+      ],
+      [
+        163,
+        81,
+        190,
+        100
+      ]
+    ],
+    "composition": "Stack the two pane rows after placing their left and right crops side by side. Scale the joined image to 880 \u00d7 608 using nearest-neighbor."
+  },
+  "variants": {
+    "dawn": {
+      "generatedFilename": "exec-0dbd1f7d-d42c-4b91-a958-0cda447c2cab.png",
+      "prompt": "Edit the attached sunny-day outdoor reference into a freshly drawn retro pixel-art game background for this precise condition: First light of dawn. Lavender-blue sky above a distinct pale rose sunrise band spreading from the right at the horizon. Light morning ground mist in the valley. No visible sun disc. Leaves and paddock are cool green with soft pale warm rim light. Repaint the continuous outdoor landscape edge to edge. Same location, framing and simple graphic arrangement: leafy tree canopy enters from upper left, open sky fills upper half, low rolling hills in the middle distance, horizontal brown wooden rail fence across near-green pasture about 83% down, little open grass at bottom. Aim for clearly readable bold pixel clusters and concise shapes at an extremely small final size of 55 x 39 pixels. Use a landscape canvas near 1.45:1, with enough margin at edges. Treat the enlarged chunky reference as composition, with colors and lighting fully repainted for new time/weather. The scene is entirely outdoors with no room, barn structure, window, window bars, frame, panes, glass glare, UI, typography, people, animals, buildings, or watermarks."
+    },
+    "sunset": {
+      "generatedFilename": "exec-fe7afd91-f183-4287-af98-39a81ae165e8.png",
+      "prompt": "Edit the attached sunny-day outdoor reference into a freshly drawn retro pixel-art game background for this precise condition: Clear late sunset, visibly different from pale dawn. Strong orange, amber and vermilion lit clouds in an otherwise darker sky, with a low orange sun near the right horizon about 70 percent across and 45 percent down. Amber strips of warm light on the green pasture, crisp dark olive shadows. Repaint the continuous outdoor landscape edge to edge. Same location, framing and simple graphic arrangement: leafy tree canopy enters from upper left, open sky fills upper half, low rolling hills in the middle distance, horizontal brown wooden rail fence across near-green pasture about 83% down, little open grass at bottom. Aim for clearly readable bold pixel clusters and concise shapes at an extremely small final size of 55 x 39 pixels. Use a landscape canvas near 1.45:1, with enough margin at edges. Treat the enlarged chunky reference as composition, with colors and lighting fully repainted for new time/weather. The scene is entirely outdoors with no room, barn structure, window, window bars, frame, panes, glass glare, UI, typography, people, animals, buildings, or watermarks."
+    },
+    "night": {
+      "generatedFilename": "exec-518c5f46-20c7-417d-8005-48c6fd4cfb0e.png",
+      "prompt": "Edit the attached sunny-day outdoor reference into a freshly drawn retro pixel-art game background for this precise condition: Clear dry moonlit midnight. Deep navy sky, one bright pale creamy small moon around 70 percent across and 22 percent down, a few large clear stars, visible distant hills and fence in restrained cyan moonlight, no utility lighting or rain. Repaint the continuous outdoor landscape edge to edge. Same location, framing and simple graphic arrangement: leafy tree canopy enters from upper left, open sky fills upper half, low rolling hills in the middle distance, horizontal brown wooden rail fence across near-green pasture about 83% down, little open grass at bottom. Aim for clearly readable bold pixel clusters and concise shapes at an extremely small final size of 55 x 39 pixels. Use a landscape canvas near 1.45:1, with enough margin at edges. Treat the enlarged chunky reference as composition, with colors and lighting fully repainted for new time/weather. The scene is entirely outdoors with no room, barn structure, window, window bars, frame, panes, glass glare, UI, typography, people, animals, buildings, or watermarks."
+    },
+    "rain-day": {
+      "generatedFilename": "exec-89c8752c-0490-4f38-957d-6d1a3216b1ed.png",
+      "prompt": "Edit the attached sunny-day outdoor reference into a freshly drawn retro pixel-art game background for this precise condition: Rainy daytime with heavy light-to-medium grey clouds, soft daylight, readable green hills and grass, crisp small blue-silver wet highlights and one shallow puddle along the very low foreground. A few legible diagonal rain marks, very different from clear daylight. No sun or moon. Repaint the continuous outdoor landscape edge to edge. Same location, framing and simple graphic arrangement: leafy tree canopy enters from upper left, open sky fills upper half, low rolling hills in the middle distance, horizontal brown wooden rail fence across near-green pasture about 83% down, little open grass at bottom. Aim for clearly readable bold pixel clusters and concise shapes at an extremely small final size of 55 x 39 pixels. Use a landscape canvas near 1.45:1, with enough margin at edges. Treat the enlarged chunky reference as composition, with colors and lighting fully repainted for new time/weather. The scene is entirely outdoors with no room, barn structure, window, window bars, frame, panes, glass glare, UI, typography, people, animals, buildings, or watermarks."
+    },
+    "rain-night": {
+      "generatedFilename": "exec-9af21483-fa95-444d-943e-0768a2c4a5dc.png",
+      "prompt": "Edit the attached sunny-day outdoor reference into a freshly drawn retro pixel-art game background for this precise condition: Cloudy rainy midnight, deep slate-blue storm clouds, a few distinct thin pale blue diagonal rain marks and wet cyan sheen on dark blue-green paddock. Silhouetted hills, readable fence, one shallow reflective puddle along the very low foreground. No moon, stars, sun, lightning, or artificial light. Repaint the continuous outdoor landscape edge to edge. Same location, framing and simple graphic arrangement: leafy tree canopy enters from upper left, open sky fills upper half, low rolling hills in the middle distance, horizontal brown wooden rail fence across near-green pasture about 83% down, little open grass at bottom. Aim for clearly readable bold pixel clusters and concise shapes at an extremely small final size of 55 x 39 pixels. Use a landscape canvas near 1.45:1, with enough margin at edges. Treat the enlarged chunky reference as composition, with colors and lighting fully repainted for new time/weather. The scene is entirely outdoors with no room, barn structure, window, window bars, frame, panes, glass glare, UI, typography, people, animals, buildings, or watermarks."
+    }
+  }
+}

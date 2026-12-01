@@ -139,6 +139,14 @@ export function taskPageLines(gender) {
   return gender === 'male' ? taskPage.male : taskPage.female;
 }
 
+export function robotIntroLines(gender) {
+  return [
+    gender === 'male' ? '代工机衡尺在线。夜班引导程序启动。' : '代工机穗序在线。夜班引导程序启动。',
+    '经营流程已载入。种植、加工、制作商品，出货或交付订单，再用收入扩建升级。',
+    '已定位「任务」公告栏。请前往读取首项任务。',
+  ];
+}
+
 export function introLines(gender) {
   return gender === 'male' ? intro.male : intro.female;
 }

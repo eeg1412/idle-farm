@@ -13,7 +13,7 @@ const shadowRoundMs = () => 145000 + Math.random() * 55000;
 const shadowBandCount = 10;
 const allShadowBands = (1 << shadowBandCount) - 1;
 const shadowBandGap = 0.001;
-// The map is round(2.36*W) tall. Reserving against 2.1*W also covers
+// The terrain spanned by the clouds is round(2.36*W) tall. Reserving against 2.1*W also covers
 // rounding at any meaningful game width (W>=2), without moving lanes on resize.
 const shadowSafeAspect = 2.1;
 
@@ -234,7 +234,7 @@ export function createEstateWeatherSession() {
 // streaks. Only their transforms/alpha change; these holders survive equal-size
 // rebuilds and their source textures remain owned by the pinned Assets cache.
 export function mountEstateWeather(groundParent, foregroundParent, {
-  width, height, session, getCloudTexture, loadAnimalImage, markDirty,
+  width, height, shadowHeight, session, getCloudTexture, loadAnimalImage, markDirty,
 }) {
   const ground = new Container({ label: 'estate-cloud-shadows' });
   const front = new Container({ label: 'estate-rain' });
@@ -284,8 +284,9 @@ export function mountEstateWeather(groundParent, foregroundParent, {
   ground.once('destroyed', release);
   front.once('destroyed', release);
   const weather = {
-    matches(nextWidth, nextHeight, nextSession) {
-      return !disposed && width === nextWidth && height === nextHeight && session === nextSession;
+    matches(nextWidth, nextHeight, nextShadowHeight, nextSession) {
+      return !disposed && width === nextWidth && height === nextHeight && shadowHeight === nextShadowHeight &&
+        session === nextSession;
     },
     park() {
       ground.removeFromParent();
@@ -345,7 +346,7 @@ export function mountEstateWeather(groundParent, foregroundParent, {
         sprite.alpha = initialFade;
         sprite.width = width * cloud.width;
         sprite.height = sprite.width * 0.24;
-        sprite.position.set(x * width, height * cloud.y);
+        sprite.position.set(x * width, shadowHeight * cloud.y);
       }
       shade.alpha = amount * (0.3 - 0.12 * (day?.night ?? 0));
       front.visible = amount > 0;

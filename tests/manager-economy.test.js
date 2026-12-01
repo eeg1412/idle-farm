@@ -218,6 +218,9 @@ test('time and prestige preserve relationships and already-earned returns while 
   const record = encodeWorldRecord(world);
   assert.equal(typeof record.managers.roles.field.readyReturn, 'string');
   assert.deepEqual(decodeWorldRecord(record).managers, world.managers);
+  const beforeRobot = structuredClone(record);
+  delete beforeRobot.managers.roles.robot;
+  assert.deepEqual(decodeWorldRecord(beforeRobot).managers, world.managers);
   const invalid = structuredClone(record);
   invalid.managers.spent = '1';
   assert.throws(() => decodeWorldRecord(invalid), { code: 'corrupt-transfer' });

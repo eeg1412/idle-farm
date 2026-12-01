@@ -1,0 +1,572 @@
+{
+  "date": "2026-12-01",
+  "registeredSize": [
+    320,
+    320
+  ],
+  "sourceManifest": "assets/source/art/scene-variants/livestock/windows/source-manifest.json",
+  "exporter": "scripts/export-livestock-window-light.py",
+  "evidenceStorage": "证据图仅本地保存",
+  "evidence": [
+    {
+      "path": "../livestock-window-light-evidence/livestock-window-130.png",
+      "sha256": "30be3f036cb5c6f9b913a8ed0738a704517bbba7fcaa7485b3f652130d0aa0d7"
+    },
+    {
+      "path": "../livestock-window-light-evidence/livestock-window-registration.png",
+      "sha256": "28b3662bd850719026b72d3b17299013482e1d5a9832ecd66b43e9f262946e61"
+    }
+  ],
+  "assets": [
+    {
+      "scene": "barn",
+      "variant": "dawn",
+      "base": {
+        "path": "public/art/livestock/barn.webp",
+        "sha256": "592206480697a53f0b084e0197ba78384edbe78bfe4234d6cf5ade4c0e08973d"
+      },
+      "exterior": {
+        "path": "assets/source/art/scene-variants/livestock/windows/dawn.png",
+        "size": [
+          1510,
+          1042
+        ],
+        "sha256": "faf09c15a5e10265c3bf7225d8b8cafebca28c12e2cfb17b7c3c5b6272394bb6"
+      },
+      "registeredWindow": [
+        129,
+        55,
+        190,
+        100
+      ],
+      "apertures": [
+        [
+          129,
+          55,
+          157,
+          75
+        ],
+        [
+          163,
+          55,
+          190,
+          75
+        ],
+        [
+          129,
+          81,
+          157,
+          99
+        ],
+        [
+          163,
+          81,
+          190,
+          99
+        ]
+      ],
+      "aperturePixels": 2090,
+      "changedPixels": 2090,
+      "changedPixelsOutsideApertures": 0,
+      "output": {
+        "path": "public/art/scene-variants/livestock/barn-dawn.webp",
+        "sha256": "dd815b429d75449798c14c5d156de9a24812dd3017e81019980c0b8cd18603e1"
+      }
+    },
+    {
+      "scene": "barn",
+      "variant": "sunset",
+      "base": {
+        "path": "public/art/livestock/barn.webp",
+        "sha256": "592206480697a53f0b084e0197ba78384edbe78bfe4234d6cf5ade4c0e08973d"
+      },
+      "exterior": {
+        "path": "assets/source/art/scene-variants/livestock/windows/sunset.png",
+        "size": [
+          1509,
+          1042
+        ],
+        "sha256": "603011216f30785a33212aa1eb20065f589fc458c841c9c679428fc8ca5c755a"
+      },
+      "registeredWindow": [
+        129,
+        55,
+        190,
+        100
+      ],
+      "apertures": [
+        [
+          129,
+          55,
+          157,
+          75
+        ],
+        [
+          163,
+          55,
+          190,
+          75
+        ],
+        [
+          129,
+          81,
+          157,
+          99
+        ],
+        [
+          163,
+          81,
+          190,
+          99
+        ]
+      ],
+      "aperturePixels": 2090,
+      "changedPixels": 2090,
+      "changedPixelsOutsideApertures": 0,
+      "output": {
+        "path": "public/art/scene-variants/livestock/barn-sunset.webp",
+        "sha256": "5b036dc2ce6a759863a1d61d38fb6bde117d37d88f8c9cb406707d128e72fa2e"
+      }
+    },
+    {
+      "scene": "barn",
+      "variant": "night",
+      "base": {
+        "path": "public/art/livestock/barn.webp",
+        "sha256": "592206480697a53f0b084e0197ba78384edbe78bfe4234d6cf5ade4c0e08973d"
+      },
+      "exterior": {
+        "path": "assets/source/art/scene-variants/livestock/windows/night.png",
+        "size": [
+          1510,
+          1042
+        ],
+        "sha256": "42238b725fe5479eb005a65354e54ab20c65a925552278011f78e311f1a90d82"
+      },
+      "registeredWindow": [
+        129,
+        55,
+        190,
+        100
+      ],
+      "apertures": [
+        [
+          129,
+          55,
+          157,
+          75
+        ],
+        [
+          163,
+          55,
+          190,
+          75
+        ],
+        [
+          129,
+          81,
+          157,
+          99
+        ],
+        [
+          163,
+          81,
+          190,
+          99
+        ]
+      ],
+      "aperturePixels": 2090,
+      "changedPixels": 2090,
+      "changedPixelsOutsideApertures": 0,
+      "output": {
+        "path": "public/art/scene-variants/livestock/barn-night.webp",
+        "sha256": "95ba74eb276473d7c058d52e2225ff45d5e0bc5d3e5b9a12226abaeaec9d8315"
+      }
+    },
+    {
+      "scene": "barn",
+      "variant": "rain-day",
+      "base": {
+        "path": "public/art/livestock/barn.webp",
+        "sha256": "592206480697a53f0b084e0197ba78384edbe78bfe4234d6cf5ade4c0e08973d"
+      },
+      "exterior": {
+        "path": "assets/source/art/scene-variants/livestock/windows/rain-day.png",
+        "size": [
+          1509,
+          1042
+        ],
+        "sha256": "3ef7670b606d57c81b95ebf4ff808d9d9120b8e34492b5233e5a67c20b565a82"
+      },
+      "registeredWindow": [
+        129,
+        55,
+        190,
+        100
+      ],
+      "apertures": [
+        [
+          129,
+          55,
+          157,
+          75
+        ],
+        [
+          163,
+          55,
+          190,
+          75
+        ],
+        [
+          129,
+          81,
+          157,
+          99
+        ],
+        [
+          163,
+          81,
+          190,
+          99
+        ]
+      ],
+      "aperturePixels": 2090,
+      "changedPixels": 2090,
+      "changedPixelsOutsideApertures": 0,
+      "output": {
+        "path": "public/art/scene-variants/livestock/barn-rain-day.webp",
+        "sha256": "5711c5a20b55a18597e528bdbc935ca74700dc94b2cfb959ebb7b2ce6b566a8f"
+      }
+    },
+    {
+      "scene": "barn",
+      "variant": "rain-night",
+      "base": {
+        "path": "public/art/livestock/barn.webp",
+        "sha256": "592206480697a53f0b084e0197ba78384edbe78bfe4234d6cf5ade4c0e08973d"
+      },
+      "exterior": {
+        "path": "assets/source/art/scene-variants/livestock/windows/rain-night.png",
+        "size": [
+          1509,
+          1042
+        ],
+        "sha256": "0326715adac4e66e493d2c8aae9c149be2bc9221b8cd3c42a6fe3fa035c0614d"
+      },
+      "registeredWindow": [
+        129,
+        55,
+        190,
+        100
+      ],
+      "apertures": [
+        [
+          129,
+          55,
+          157,
+          75
+        ],
+        [
+          163,
+          55,
+          190,
+          75
+        ],
+        [
+          129,
+          81,
+          157,
+          99
+        ],
+        [
+          163,
+          81,
+          190,
+          99
+        ]
+      ],
+      "aperturePixels": 2090,
+      "changedPixels": 2090,
+      "changedPixelsOutsideApertures": 0,
+      "output": {
+        "path": "public/art/scene-variants/livestock/barn-rain-night.webp",
+        "sha256": "c34cc5544c009388e1765bb202975f5682a28bc95a28567ce637a924d8a35959"
+      }
+    },
+    {
+      "scene": "tiny/silkworm-rack",
+      "variant": "dawn",
+      "base": {
+        "path": "public/art/livestock/tiny/silkworm-rack.webp",
+        "sha256": "9d2de88a568b2b12f85469212f14ada7f3a866c273bec85f02bd02fbbac53f99"
+      },
+      "exterior": {
+        "path": "assets/source/art/scene-variants/livestock/windows/dawn.png",
+        "size": [
+          1510,
+          1042
+        ],
+        "sha256": "faf09c15a5e10265c3bf7225d8b8cafebca28c12e2cfb17b7c3c5b6272394bb6"
+      },
+      "registeredWindow": [
+        129,
+        55,
+        190,
+        100
+      ],
+      "apertures": [
+        [
+          129,
+          55,
+          157,
+          76
+        ],
+        [
+          163,
+          55,
+          190,
+          76
+        ],
+        [
+          129,
+          81,
+          157,
+          100
+        ],
+        [
+          163,
+          81,
+          190,
+          100
+        ]
+      ],
+      "aperturePixels": 2200,
+      "changedPixels": 2200,
+      "changedPixelsOutsideApertures": 0,
+      "output": {
+        "path": "public/art/scene-variants/livestock/tiny/silkworm-rack-dawn.webp",
+        "sha256": "93d0d618e31425d20459c76b0fde54d2c1540f19da49ec824f6d9417a31a3e4a"
+      }
+    },
+    {
+      "scene": "tiny/silkworm-rack",
+      "variant": "sunset",
+      "base": {
+        "path": "public/art/livestock/tiny/silkworm-rack.webp",
+        "sha256": "9d2de88a568b2b12f85469212f14ada7f3a866c273bec85f02bd02fbbac53f99"
+      },
+      "exterior": {
+        "path": "assets/source/art/scene-variants/livestock/windows/sunset.png",
+        "size": [
+          1509,
+          1042
+        ],
+        "sha256": "603011216f30785a33212aa1eb20065f589fc458c841c9c679428fc8ca5c755a"
+      },
+      "registeredWindow": [
+        129,
+        55,
+        190,
+        100
+      ],
+      "apertures": [
+        [
+          129,
+          55,
+          157,
+          76
+        ],
+        [
+          163,
+          55,
+          190,
+          76
+        ],
+        [
+          129,
+          81,
+          157,
+          100
+        ],
+        [
+          163,
+          81,
+          190,
+          100
+        ]
+      ],
+      "aperturePixels": 2200,
+      "changedPixels": 2200,
+      "changedPixelsOutsideApertures": 0,
+      "output": {
+        "path": "public/art/scene-variants/livestock/tiny/silkworm-rack-sunset.webp",
+        "sha256": "aa8d15b2129bb5d6660f22c91035cdb682a2f0b0a4157e96fc2a50a06531520b"
+      }
+    },
+    {
+      "scene": "tiny/silkworm-rack",
+      "variant": "night",
+      "base": {
+        "path": "public/art/livestock/tiny/silkworm-rack.webp",
+        "sha256": "9d2de88a568b2b12f85469212f14ada7f3a866c273bec85f02bd02fbbac53f99"
+      },
+      "exterior": {
+        "path": "assets/source/art/scene-variants/livestock/windows/night.png",
+        "size": [
+          1510,
+          1042
+        ],
+        "sha256": "42238b725fe5479eb005a65354e54ab20c65a925552278011f78e311f1a90d82"
+      },
+      "registeredWindow": [
+        129,
+        55,
+        190,
+        100
+      ],
+      "apertures": [
+        [
+          129,
+          55,
+          157,
+          76
+        ],
+        [
+          163,
+          55,
+          190,
+          76
+        ],
+        [
+          129,
+          81,
+          157,
+          100
+        ],
+        [
+          163,
+          81,
+          190,
+          100
+        ]
+      ],
+      "aperturePixels": 2200,
+      "changedPixels": 2200,
+      "changedPixelsOutsideApertures": 0,
+      "output": {
+        "path": "public/art/scene-variants/livestock/tiny/silkworm-rack-night.webp",
+        "sha256": "7191072be5607f5770e997c1afee76f4d48f7b6fe28a94b7888c9c461b42343c"
+      }
+    },
+    {
+      "scene": "tiny/silkworm-rack",
+      "variant": "rain-day",
+      "base": {
+        "path": "public/art/livestock/tiny/silkworm-rack.webp",
+        "sha256": "9d2de88a568b2b12f85469212f14ada7f3a866c273bec85f02bd02fbbac53f99"
+      },
+      "exterior": {
+        "path": "assets/source/art/scene-variants/livestock/windows/rain-day.png",
+        "size": [
+          1509,
+          1042
+        ],
+        "sha256": "3ef7670b606d57c81b95ebf4ff808d9d9120b8e34492b5233e5a67c20b565a82"
+      },
+      "registeredWindow": [
+        129,
+        55,
+        190,
+        100
+      ],
+      "apertures": [
+        [
+          129,
+          55,
+          157,
+          76
+        ],
+        [
+          163,
+          55,
+          190,
+          76
+        ],
+        [
+          129,
+          81,
+          157,
+          100
+        ],
+        [
+          163,
+          81,
+          190,
+          100
+        ]
+      ],
+      "aperturePixels": 2200,
+      "changedPixels": 2200,
+      "changedPixelsOutsideApertures": 0,
+      "output": {
+        "path": "public/art/scene-variants/livestock/tiny/silkworm-rack-rain-day.webp",
+        "sha256": "8fc96875bc54c96de7d0ea96c291b31bd145aac3bd9463c986a6067b1d7d5ff3"
+      }
+    },
+    {
+      "scene": "tiny/silkworm-rack",
+      "variant": "rain-night",
+      "base": {
+        "path": "public/art/livestock/tiny/silkworm-rack.webp",
+        "sha256": "9d2de88a568b2b12f85469212f14ada7f3a866c273bec85f02bd02fbbac53f99"
+      },
+      "exterior": {
+        "path": "assets/source/art/scene-variants/livestock/windows/rain-night.png",
+        "size": [
+          1509,
+          1042
+        ],
+        "sha256": "0326715adac4e66e493d2c8aae9c149be2bc9221b8cd3c42a6fe3fa035c0614d"
+      },
+      "registeredWindow": [
+        129,
+        55,
+        190,
+        100
+      ],
+      "apertures": [
+        [
+          129,
+          55,
+          157,
+          76
+        ],
+        [
+          163,
+          55,
+          190,
+          76
+        ],
+        [
+          129,
+          81,
+          157,
+          100
+        ],
+        [
+          163,
+          81,
+          190,
+          100
+        ]
+      ],
+      "aperturePixels": 2200,
+      "changedPixels": 2200,
+      "changedPixelsOutsideApertures": 0,
+      "output": {
+        "path": "public/art/scene-variants/livestock/tiny/silkworm-rack-rain-night.webp",
+        "sha256": "e0d58d058c8c2a06926b62039bb2fc22f5ca73e93cd56ac5e7b6a3b631866bbd"
+      }
+    }
+  ]
+}

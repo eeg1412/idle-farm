@@ -163,6 +163,7 @@ export function mountMiningAnimation(parent, textures, box, visuals, batch, sess
   let previousPosition;
   let previousCargoAlpha;
   return {
+    environment: { scene, size: visuals.sceneSize, layers: { background, foreground }, actors: [cart, cargo] },
     update({ clock }) {
       const currentBatch = readBatch ? readBatch() : batch;
       const activeBatch = currentBatch ?? batch;

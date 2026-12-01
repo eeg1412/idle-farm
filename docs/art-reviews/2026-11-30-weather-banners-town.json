@@ -1,0 +1,730 @@
+{
+  "generator": "built-in imagegen",
+  "display": "400×180 仿游戏横幅居中裁切、960×320 发布图",
+  "conversion": "按记录裁切外边并输出无损 WebP",
+  "runtimeVerification": "未验证游戏运行与真实切换体验",
+  "records": [
+    {
+      "role": "merchant",
+      "label": "行脚商",
+      "variant": "dawn",
+      "variantLabel": "清晨",
+      "baseline": {
+        "path": "public/art/managers/backgrounds/merchant.webp",
+        "sha256": "bedea3e0811c44feb285d6e9dcbee7fbca7a1a90a8e832e1e3950131d66a49f0"
+      },
+      "original": {
+        "path": "assets/source/art/scene-variants/managers/backgrounds/merchant-dawn.png",
+        "sha256": "146af7e9c0166218e128bd5cebbc7e99220168431add287aa1fc77580dc2fd5a"
+      },
+      "runtime": {
+        "path": "public/art/scene-variants/managers/backgrounds/merchant-dawn.webp",
+        "sha256": "fb37ac34b6983f63d13b7545da8ad840f3a37f18fea0d268778338a3a3fdb56a"
+      },
+      "originalSize": [
+        2172,
+        724
+      ],
+      "framing": [
+        0,
+        0,
+        2172,
+        724
+      ],
+      "runtimeSize": [
+        960,
+        320
+      ],
+      "prompt": "Use case: lighting-weather. This input is the edit target. Carefully hand-repaint this exact detailed pixel art game background as a genuine dawn scene. Lighting design: clear early dawn, pearl lilac and apricot light in the actual sky, soft cool receding shadows, a subtle warm line on the sunward planes; newly visible fine dew highlights where outdoors, early pale light through actual openings. Preserve this exact camera, framing, horizon, scale, perspective, pixel art texture and material vocabulary and keep these specific landmarks in the exact existing positions: the apple tree curving over top left, large striped-canopy wagon stall left of center, its original barrels and produce, right-side winding road toward the middle distant windmill and estate at upper right, original orchard and fence. Do not invent objects, reverse, zoom, or shift the camera. Rain, wetness and mist stay outside roofs/windows; indoor floor and stock stay dry. Retain legible and sharp clean pixel clusters at the final 960×320 game banner. The artwork must be an extreme landscape 3:1 ratio strip showing the FULL original supplied composition. If the output canvas is forced to 3:2, center that exact width-spanning 3:1 artwork vertically covering the middle 50% with solid perfectly flat black letterbox bars above/below, in the same position and proportions. No horizontal black bars within artwork, no characters, UI, labels, text, or frame. Reference original paint for fine manually placed clusters and avoid generic soft illustration, tint-only treatment, or blurred detail.",
+      "assessment": "通过静态原画与发布图审阅。与原晴日图的主体、相机和分区对应，手机横幅裁切可辨。"
+    },
+    {
+      "role": "merchant",
+      "label": "行脚商",
+      "variant": "sunset",
+      "variantLabel": "夕阳",
+      "baseline": {
+        "path": "public/art/managers/backgrounds/merchant.webp",
+        "sha256": "bedea3e0811c44feb285d6e9dcbee7fbca7a1a90a8e832e1e3950131d66a49f0"
+      },
+      "original": {
+        "path": "assets/source/art/scene-variants/managers/backgrounds/merchant-sunset.png",
+        "sha256": "46c5bcdfa96d7c563abe51e61e93b024be454a1930753c6059002a8b2a4e69ee"
+      },
+      "runtime": {
+        "path": "public/art/scene-variants/managers/backgrounds/merchant-sunset.webp",
+        "sha256": "6abf49fa42edc45e6aec42734983c831b179ccdbde44101a417b96395dc3c897"
+      },
+      "originalSize": [
+        2170,
+        725
+      ],
+      "framing": [
+        0,
+        0,
+        2170,
+        725
+      ],
+      "runtimeSize": [
+        960,
+        320
+      ],
+      "prompt": "Use case: lighting-weather. This input is the edit target. Carefully hand-repaint this exact detailed pixel art game background as a genuine sunset scene. Lighting design: clear late sunset, rich coral and gold in actual sky, tangible long shadows toward the viewer, copper-to-umber transitions with crisp golden edge-light only on sunward faces, and vibrant but natural warm–cool separation. Preserve this exact camera, framing, horizon, scale, perspective, pixel art texture and material vocabulary and keep these specific landmarks in the exact existing positions: the apple tree curving over top left, large striped-canopy wagon stall left of center, its original barrels and produce, right-side winding road toward the middle distant windmill and estate at upper right, original orchard and fence. Do not invent objects, reverse, zoom, or shift the camera. Rain, wetness and mist stay outside roofs/windows; indoor floor and stock stay dry. Retain legible and sharp clean pixel clusters at the final 960×320 game banner. The artwork must be an extreme landscape 3:1 ratio strip showing the FULL original supplied composition. If the output canvas is forced to 3:2, center that exact width-spanning 3:1 artwork vertically covering the middle 50% with solid perfectly flat black letterbox bars above/below, in the same position and proportions. No horizontal black bars within artwork, no characters, UI, labels, text, or frame. Reference original paint for fine manually placed clusters and avoid generic soft illustration, tint-only treatment, or blurred detail.",
+      "assessment": "通过静态原画与发布图审阅。与原晴日图的主体、相机和分区对应，手机横幅裁切可辨。"
+    },
+    {
+      "role": "merchant",
+      "label": "行脚商",
+      "variant": "night",
+      "variantLabel": "晴朗夜晚",
+      "baseline": {
+        "path": "public/art/managers/backgrounds/merchant.webp",
+        "sha256": "bedea3e0811c44feb285d6e9dcbee7fbca7a1a90a8e832e1e3950131d66a49f0"
+      },
+      "original": {
+        "path": "assets/source/art/scene-variants/managers/backgrounds/merchant-night.png",
+        "sha256": "ed0b23b2ea80f048c173641c86ba55b5df20c28643821fbf7d1034a7ea3e8381"
+      },
+      "runtime": {
+        "path": "public/art/scene-variants/managers/backgrounds/merchant-night.webp",
+        "sha256": "27cc36a1f15c5d77f4da5edc79aabe9e1d67ec29b35d44280b4399d02e648c58"
+      },
+      "originalSize": [
+        2172,
+        724
+      ],
+      "framing": [
+        0,
+        0,
+        2172,
+        724
+      ],
+      "runtimeSize": [
+        960,
+        320
+      ],
+      "prompt": "Use case: lighting-weather. This input is the edit target. Carefully hand-repaint this exact detailed pixel art game background as a genuine night scene. Lighting design: fully dark clear night, navy and cobalt sky in actual outdoor areas with tiny sparse stars if visible and local silvery moonlight, warm pools immediately around the EXISTING lanterns and deep blue shadows elsewhere, details remain legible in the lit silhouette. Preserve this exact camera, framing, horizon, scale, perspective, pixel art texture and material vocabulary and keep these specific landmarks in the exact existing positions: the apple tree curving over top left, large striped-canopy wagon stall left of center, its original barrels and produce, right-side winding road toward the middle distant windmill and estate at upper right, original orchard and fence. Do not invent objects, reverse, zoom, or shift the camera. Rain, wetness and mist stay outside roofs/windows; indoor floor and stock stay dry. Retain legible and sharp clean pixel clusters at the final 960×320 game banner. The artwork must be an extreme landscape 3:1 ratio strip showing the FULL original supplied composition. If the output canvas is forced to 3:2, center that exact width-spanning 3:1 artwork vertically covering the middle 50% with solid perfectly flat black letterbox bars above/below, in the same position and proportions. No horizontal black bars within artwork, no characters, UI, labels, text, or frame. Reference original paint for fine manually placed clusters and avoid generic soft illustration, tint-only treatment, or blurred detail.",
+      "assessment": "通过静态原画与发布图审阅。与原晴日图的主体、相机和分区对应，手机横幅裁切可辨。"
+    },
+    {
+      "role": "merchant",
+      "label": "行脚商",
+      "variant": "rain-day",
+      "variantLabel": "雨天白天",
+      "baseline": {
+        "path": "public/art/managers/backgrounds/merchant.webp",
+        "sha256": "bedea3e0811c44feb285d6e9dcbee7fbca7a1a90a8e832e1e3950131d66a49f0"
+      },
+      "original": {
+        "path": "assets/source/art/scene-variants/managers/backgrounds/merchant-rain-day.png",
+        "sha256": "433c70a11d5c1552c138d13df289fe10169b411b7f66d42d3423599f4f124006"
+      },
+      "runtime": {
+        "path": "public/art/scene-variants/managers/backgrounds/merchant-rain-day.webp",
+        "sha256": "0b42b959983bd2a21a435b28515bc6a8663fe78990286a72596c9bc97d7fa5cd"
+      },
+      "originalSize": [
+        2172,
+        724
+      ],
+      "framing": [
+        0,
+        0,
+        2172,
+        724
+      ],
+      "runtimeSize": [
+        960,
+        320
+      ],
+      "prompt": "Use case: lighting-weather. This input is the edit target. Carefully hand-repaint this exact detailed pixel art game background as a genuine rain-day scene. Lighting design: overcast daylight during rainfall, heavy cool grey rain clouds seen in outdoor sky; wet wood and stones with restrained grey-blue reflections ONLY in outdoor areas, mist in the distant outdoors, same daylight visibility and legibility; no drawn streaks because Pixi supplies moving rain particles. Preserve this exact camera, framing, horizon, scale, perspective, pixel art texture and material vocabulary and keep these specific landmarks in the exact existing positions: the apple tree curving over top left, large striped-canopy wagon stall left of center, its original barrels and produce, right-side winding road toward the middle distant windmill and estate at upper right, original orchard and fence. Do not invent objects, reverse, zoom, or shift the camera. Rain, wetness and mist stay outside roofs/windows; indoor floor and stock stay dry. Retain legible and sharp clean pixel clusters at the final 960×320 game banner. The artwork must be an extreme landscape 3:1 ratio strip showing the FULL original supplied composition. If the output canvas is forced to 3:2, center that exact width-spanning 3:1 artwork vertically covering the middle 50% with solid perfectly flat black letterbox bars above/below, in the same position and proportions. No horizontal black bars within artwork, no characters, UI, labels, text, or frame. Reference original paint for fine manually placed clusters and avoid generic soft illustration, tint-only treatment, or blurred detail.",
+      "assessment": "通过静态原画与发布图审阅。与原晴日图的主体、相机和分区对应，手机横幅裁切可辨。"
+    },
+    {
+      "role": "merchant",
+      "label": "行脚商",
+      "variant": "rain-night",
+      "variantLabel": "雨天夜晚",
+      "baseline": {
+        "path": "public/art/managers/backgrounds/merchant.webp",
+        "sha256": "bedea3e0811c44feb285d6e9dcbee7fbca7a1a90a8e832e1e3950131d66a49f0"
+      },
+      "original": {
+        "path": "assets/source/art/scene-variants/managers/backgrounds/merchant-rain-night.png",
+        "sha256": "774b5650f1d443725a4881fc47290d441b7bac187fc7b9fcf1b139ba10eec7e1"
+      },
+      "runtime": {
+        "path": "public/art/scene-variants/managers/backgrounds/merchant-rain-night.webp",
+        "sha256": "e10e28380e45dc4c87d67eb4792944355f73e8b4ca6f9d2f8e66662e28395f6c"
+      },
+      "originalSize": [
+        2172,
+        724
+      ],
+      "framing": [
+        0,
+        0,
+        2172,
+        724
+      ],
+      "runtimeSize": [
+        960,
+        320
+      ],
+      "prompt": "Use case: lighting-weather. This input is the edit target. Carefully hand-repaint this exact detailed pixel art game background as a genuine rain-night scene. Lighting design: full rainy night, deep blue-grey storm sky and wet reflective surfaces ONLY outdoors, warm reflections from existing lanterns on appropriate nearby damp exterior surfaces, distant rain mist if looking outdoors; no drawn streaks because Pixi supplies moving rain particles. Preserve this exact camera, framing, horizon, scale, perspective, pixel art texture and material vocabulary and keep these specific landmarks in the exact existing positions: the apple tree curving over top left, large striped-canopy wagon stall left of center, its original barrels and produce, right-side winding road toward the middle distant windmill and estate at upper right, original orchard and fence. Do not invent objects, reverse, zoom, or shift the camera. Rain, wetness and mist stay outside roofs/windows; indoor floor and stock stay dry. Retain legible and sharp clean pixel clusters at the final 960×320 game banner. The artwork must be an extreme landscape 3:1 ratio strip showing the FULL original supplied composition. If the output canvas is forced to 3:2, center that exact width-spanning 3:1 artwork vertically covering the middle 50% with solid perfectly flat black letterbox bars above/below, in the same position and proportions. No horizontal black bars within artwork, no characters, UI, labels, text, or frame. Reference original paint for fine manually placed clusters and avoid generic soft illustration, tint-only treatment, or blurred detail.",
+      "assessment": "通过静态原画与发布图审阅。与原晴日图的主体、相机和分区对应，手机横幅裁切可辨。"
+    },
+    {
+      "role": "mine",
+      "label": "矿洞",
+      "variant": "dawn",
+      "variantLabel": "清晨",
+      "baseline": {
+        "path": "public/art/managers/backgrounds/mine.webp",
+        "sha256": "15bd581818a1056e4bab10fce132f8bca191f297283f391b7a769a52c2c9e5b1"
+      },
+      "original": {
+        "path": "assets/source/art/scene-variants/managers/backgrounds/mine-dawn.png",
+        "sha256": "c1e7716d523ad69bdf35b7444d2cc7de6f0a215d79eaba557da0a4606a35d4a7"
+      },
+      "runtime": {
+        "path": "public/art/scene-variants/managers/backgrounds/mine-dawn.webp",
+        "sha256": "22e9964972347eae36080d2596037ad7af291e08deade1da26abb9134f341e4b"
+      },
+      "originalSize": [
+        2170,
+        725
+      ],
+      "framing": [
+        0,
+        0,
+        2170,
+        725
+      ],
+      "runtimeSize": [
+        960,
+        320
+      ],
+      "prompt": "Use case: lighting-weather. This input is the edit target. Carefully hand-repaint this exact detailed pixel art game background as a genuine dawn scene. Lighting design: clear early dawn, pearl lilac and apricot light in the actual sky, soft cool receding shadows, a subtle warm line on the sunward planes; newly visible fine dew highlights where outdoors, early pale light through actual openings. Preserve this exact camera, framing, horizon, scale, perspective, pixel art texture and material vocabulary and keep these specific landmarks in the exact existing positions: the rocky hillside and apple tree filling the left, timber mine porch and roof around x=36%, cart at x=46%, rails down toward the center foreground, path and stone wall opening to the river valley and mountain on the right. Do not invent objects, reverse, zoom, or shift the camera. Rain, wetness and mist stay outside roofs/windows; indoor floor and stock stay dry. Retain legible and sharp clean pixel clusters at the final 960×320 game banner. The artwork must be an extreme landscape 3:1 ratio strip showing the FULL original supplied composition. If the output canvas is forced to 3:2, center that exact width-spanning 3:1 artwork vertically covering the middle 50% with solid perfectly flat black letterbox bars above/below, in the same position and proportions. No horizontal black bars within artwork, no characters, UI, labels, text, or frame. Reference original paint for fine manually placed clusters and avoid generic soft illustration, tint-only treatment, or blurred detail.",
+      "assessment": "通过静态原画与发布图审阅。与原晴日图的主体、相机和分区对应，手机横幅裁切可辨。"
+    },
+    {
+      "role": "mine",
+      "label": "矿洞",
+      "variant": "sunset",
+      "variantLabel": "夕阳",
+      "baseline": {
+        "path": "public/art/managers/backgrounds/mine.webp",
+        "sha256": "15bd581818a1056e4bab10fce132f8bca191f297283f391b7a769a52c2c9e5b1"
+      },
+      "original": {
+        "path": "assets/source/art/scene-variants/managers/backgrounds/mine-sunset.png",
+        "sha256": "05238f35b0ab4db872edd089418b3f24602e32c332d6d4b4ba9b80184e02f6f9"
+      },
+      "runtime": {
+        "path": "public/art/scene-variants/managers/backgrounds/mine-sunset.webp",
+        "sha256": "2bfbcd8a58ce41a0b7ebe14eca4fc5ed0155e96c284af1c40920414170f1ad45"
+      },
+      "originalSize": [
+        2170,
+        725
+      ],
+      "framing": [
+        0,
+        0,
+        2170,
+        725
+      ],
+      "runtimeSize": [
+        960,
+        320
+      ],
+      "prompt": "Use case: lighting-weather. This input is the edit target. Carefully hand-repaint this exact detailed pixel art game background as a genuine sunset scene. Lighting design: clear late sunset, rich coral and gold in actual sky, tangible long shadows toward the viewer, copper-to-umber transitions with crisp golden edge-light only on sunward faces, and vibrant but natural warm–cool separation. Preserve this exact camera, framing, horizon, scale, perspective, pixel art texture and material vocabulary and keep these specific landmarks in the exact existing positions: the rocky hillside and apple tree filling the left, timber mine porch and roof around x=36%, cart at x=46%, rails down toward the center foreground, path and stone wall opening to the river valley and mountain on the right. Do not invent objects, reverse, zoom, or shift the camera. Rain, wetness and mist stay outside roofs/windows; indoor floor and stock stay dry. Retain legible and sharp clean pixel clusters at the final 960×320 game banner. The artwork must be an extreme landscape 3:1 ratio strip showing the FULL original supplied composition. If the output canvas is forced to 3:2, center that exact width-spanning 3:1 artwork vertically covering the middle 50% with solid perfectly flat black letterbox bars above/below, in the same position and proportions. No horizontal black bars within artwork, no characters, UI, labels, text, or frame. Reference original paint for fine manually placed clusters and avoid generic soft illustration, tint-only treatment, or blurred detail.",
+      "assessment": "通过静态原画与发布图审阅。与原晴日图的主体、相机和分区对应，手机横幅裁切可辨。"
+    },
+    {
+      "role": "mine",
+      "label": "矿洞",
+      "variant": "night",
+      "variantLabel": "晴朗夜晚",
+      "baseline": {
+        "path": "public/art/managers/backgrounds/mine.webp",
+        "sha256": "15bd581818a1056e4bab10fce132f8bca191f297283f391b7a769a52c2c9e5b1"
+      },
+      "original": {
+        "path": "assets/source/art/scene-variants/managers/backgrounds/mine-night.png",
+        "sha256": "cbde86bdea297a95f92d5716b0b38d41d9a7c5f21a7faef518876ef8b3e9fe91"
+      },
+      "runtime": {
+        "path": "public/art/scene-variants/managers/backgrounds/mine-night.webp",
+        "sha256": "41d00b63be053021c9fb704a007bd096d6695f01c2ed11835fd34d112fc94b0c"
+      },
+      "originalSize": [
+        2170,
+        725
+      ],
+      "framing": [
+        0,
+        0,
+        2170,
+        725
+      ],
+      "runtimeSize": [
+        960,
+        320
+      ],
+      "prompt": "Use case: lighting-weather. This input is the edit target. Carefully hand-repaint this exact detailed pixel art game background as a genuine night scene. Lighting design: fully dark clear night, navy and cobalt sky in actual outdoor areas with tiny sparse stars if visible and local silvery moonlight, warm pools immediately around the EXISTING lanterns and deep blue shadows elsewhere, details remain legible in the lit silhouette. Preserve this exact camera, framing, horizon, scale, perspective, pixel art texture and material vocabulary and keep these specific landmarks in the exact existing positions: the rocky hillside and apple tree filling the left, timber mine porch and roof around x=36%, cart at x=46%, rails down toward the center foreground, path and stone wall opening to the river valley and mountain on the right. Do not invent objects, reverse, zoom, or shift the camera. Rain, wetness and mist stay outside roofs/windows; indoor floor and stock stay dry. Retain legible and sharp clean pixel clusters at the final 960×320 game banner. The artwork must be an extreme landscape 3:1 ratio strip showing the FULL original supplied composition. If the output canvas is forced to 3:2, center that exact width-spanning 3:1 artwork vertically covering the middle 50% with solid perfectly flat black letterbox bars above/below, in the same position and proportions. No horizontal black bars within artwork, no characters, UI, labels, text, or frame. Reference original paint for fine manually placed clusters and avoid generic soft illustration, tint-only treatment, or blurred detail.",
+      "assessment": "通过静态原画与发布图审阅。与原晴日图的主体、相机和分区对应，手机横幅裁切可辨。"
+    },
+    {
+      "role": "mine",
+      "label": "矿洞",
+      "variant": "rain-day",
+      "variantLabel": "雨天白天",
+      "baseline": {
+        "path": "public/art/managers/backgrounds/mine.webp",
+        "sha256": "15bd581818a1056e4bab10fce132f8bca191f297283f391b7a769a52c2c9e5b1"
+      },
+      "original": {
+        "path": "assets/source/art/scene-variants/managers/backgrounds/mine-rain-day.png",
+        "sha256": "b47a7aee74d352215108095c905f1efafcb66e9f77a44e6b5b8518b6f7373ce8"
+      },
+      "runtime": {
+        "path": "public/art/scene-variants/managers/backgrounds/mine-rain-day.webp",
+        "sha256": "03be67462b28b2935ff98407255d7ed3543696d441f81cdf5dfeda21f83c6b80"
+      },
+      "originalSize": [
+        2170,
+        725
+      ],
+      "framing": [
+        0,
+        0,
+        2170,
+        725
+      ],
+      "runtimeSize": [
+        960,
+        320
+      ],
+      "prompt": "Use case: lighting-weather. This input is the edit target. Carefully hand-repaint this exact detailed pixel art game background as a genuine rain-day scene. Lighting design: overcast daylight during rainfall, heavy cool grey rain clouds seen in outdoor sky; wet wood and stones with restrained grey-blue reflections ONLY in outdoor areas, mist in the distant outdoors, same daylight visibility and legibility; no drawn streaks because Pixi supplies moving rain particles. Preserve this exact camera, framing, horizon, scale, perspective, pixel art texture and material vocabulary and keep these specific landmarks in the exact existing positions: the rocky hillside and apple tree filling the left, timber mine porch and roof around x=36%, cart at x=46%, rails down toward the center foreground, path and stone wall opening to the river valley and mountain on the right. Do not invent objects, reverse, zoom, or shift the camera. Rain, wetness and mist stay outside roofs/windows; indoor floor and stock stay dry. Retain legible and sharp clean pixel clusters at the final 960×320 game banner. The artwork must be an extreme landscape 3:1 ratio strip showing the FULL original supplied composition. If the output canvas is forced to 3:2, center that exact width-spanning 3:1 artwork vertically covering the middle 50% with solid perfectly flat black letterbox bars above/below, in the same position and proportions. No horizontal black bars within artwork, no characters, UI, labels, text, or frame. Reference original paint for fine manually placed clusters and avoid generic soft illustration, tint-only treatment, or blurred detail.",
+      "assessment": "通过静态原画与发布图审阅。与原晴日图的主体、相机和分区对应，手机横幅裁切可辨。"
+    },
+    {
+      "role": "mine",
+      "label": "矿洞",
+      "variant": "rain-night",
+      "variantLabel": "雨天夜晚",
+      "baseline": {
+        "path": "public/art/managers/backgrounds/mine.webp",
+        "sha256": "15bd581818a1056e4bab10fce132f8bca191f297283f391b7a769a52c2c9e5b1"
+      },
+      "original": {
+        "path": "assets/source/art/scene-variants/managers/backgrounds/mine-rain-night.png",
+        "sha256": "5d46426c587d9c6b9c495008c7097a3e351eea5c54ec8e9882e78bbe8ecf4d9c"
+      },
+      "runtime": {
+        "path": "public/art/scene-variants/managers/backgrounds/mine-rain-night.webp",
+        "sha256": "c14c51705b32d999c34e008a0c6860ff52e90ca7b5a5474e56d93a46c90beab2"
+      },
+      "originalSize": [
+        2172,
+        724
+      ],
+      "framing": [
+        0,
+        0,
+        2172,
+        724
+      ],
+      "runtimeSize": [
+        960,
+        320
+      ],
+      "prompt": "Use case: lighting-weather. This input is the edit target. Carefully hand-repaint this exact detailed pixel art game background as a genuine rain-night scene. Lighting design: full rainy night, deep blue-grey storm sky and wet reflective surfaces ONLY outdoors, warm reflections from existing lanterns on appropriate nearby damp exterior surfaces, distant rain mist if looking outdoors; no drawn streaks because Pixi supplies moving rain particles. Preserve this exact camera, framing, horizon, scale, perspective, pixel art texture and material vocabulary and keep these specific landmarks in the exact existing positions: the rocky hillside and apple tree filling the left, timber mine porch and roof around x=36%, cart at x=46%, rails down toward the center foreground, path and stone wall opening to the river valley and mountain on the right. Do not invent objects, reverse, zoom, or shift the camera. Rain, wetness and mist stay outside roofs/windows; indoor floor and stock stay dry. Retain legible and sharp clean pixel clusters at the final 960×320 game banner. The artwork must be an extreme landscape 3:1 ratio strip showing the FULL original supplied composition. If the output canvas is forced to 3:2, center that exact width-spanning 3:1 artwork vertically covering the middle 50% with solid perfectly flat black letterbox bars above/below, in the same position and proportions. No horizontal black bars within artwork, no characters, UI, labels, text, or frame. Reference original paint for fine manually placed clusters and avoid generic soft illustration, tint-only treatment, or blurred detail.",
+      "assessment": "通过静态原画与发布图审阅。与原晴日图的主体、相机和分区对应，手机横幅裁切可辨。"
+    },
+    {
+      "role": "orders",
+      "label": "订单中心",
+      "variant": "dawn",
+      "variantLabel": "清晨",
+      "baseline": {
+        "path": "public/art/managers/backgrounds/orders.webp",
+        "sha256": "9369c5320fe8dc671ee8793f0084d4f6bd33aebc7ec2ffa252c190bc6bbe3666"
+      },
+      "original": {
+        "path": "assets/source/art/scene-variants/managers/backgrounds/orders-dawn.png",
+        "sha256": "4d7c0fe0839767ad467e3eece7f425775c083c1159eaccc295b348e72429c7f6"
+      },
+      "runtime": {
+        "path": "public/art/scene-variants/managers/backgrounds/orders-dawn.webp",
+        "sha256": "4ff3f72c29c249ad489a324c882aa784b9084b2e4d6346fb699b849e9c73ef27"
+      },
+      "originalSize": [
+        2170,
+        725
+      ],
+      "framing": [
+        0,
+        0,
+        2170,
+        725
+      ],
+      "runtimeSize": [
+        960,
+        320
+      ],
+      "prompt": "Use case: lighting-weather. This input is the edit target. Carefully hand-repaint this exact detailed pixel art game background as a genuine dawn scene. Lighting design: clear early dawn, pearl lilac and apricot light in the actual sky, soft cool receding shadows, a subtle warm line on the sunward planes; newly visible fine dew highlights where outdoors, early pale light through actual openings. Preserve this exact camera, framing, horizon, scale, perspective, pixel art texture and material vocabulary and keep these specific landmarks in the exact existing positions: the open front of the existing timber packing shed, left window and shelving on left, the original broad central doorway and wagon and distant field, right packing tables and parcels, original structural posts and hanging lantern. Do not invent objects, reverse, zoom, or shift the camera. Rain, wetness and mist stay outside roofs/windows; indoor floor and stock stay dry. Retain legible and sharp clean pixel clusters at the final 960×320 game banner. The artwork must be an extreme landscape 3:1 ratio strip showing the FULL original supplied composition. If the output canvas is forced to 3:2, center that exact width-spanning 3:1 artwork vertically covering the middle 50% with solid perfectly flat black letterbox bars above/below, in the same position and proportions. No horizontal black bars within artwork, no characters, UI, labels, text, or frame. Reference original paint for fine manually placed clusters and avoid generic soft illustration, tint-only treatment, or blurred detail.",
+      "assessment": "通过静态原画与发布图审阅。与原晴日图的主体、相机和分区对应，手机横幅裁切可辨。"
+    },
+    {
+      "role": "orders",
+      "label": "订单中心",
+      "variant": "sunset",
+      "variantLabel": "夕阳",
+      "baseline": {
+        "path": "public/art/managers/backgrounds/orders.webp",
+        "sha256": "9369c5320fe8dc671ee8793f0084d4f6bd33aebc7ec2ffa252c190bc6bbe3666"
+      },
+      "original": {
+        "path": "assets/source/art/scene-variants/managers/backgrounds/orders-sunset.png",
+        "sha256": "3f96e040ca749472568dd4b67f9b529250a9273589ec46c3aeddd5aca14b1f57"
+      },
+      "runtime": {
+        "path": "public/art/scene-variants/managers/backgrounds/orders-sunset.webp",
+        "sha256": "bcd2c8f2b785c0f4768f4366429385aca3bab5b2d50268b8fa80f161a2e6c397"
+      },
+      "originalSize": [
+        2170,
+        725
+      ],
+      "framing": [
+        0,
+        0,
+        2170,
+        725
+      ],
+      "runtimeSize": [
+        960,
+        320
+      ],
+      "prompt": "Use case: lighting-weather. This input is the edit target. Carefully hand-repaint this exact detailed pixel art game background as a genuine sunset scene. Lighting design: clear late sunset, rich coral and gold in actual sky, tangible long shadows toward the viewer, copper-to-umber transitions with crisp golden edge-light only on sunward faces, and vibrant but natural warm–cool separation. Preserve this exact camera, framing, horizon, scale, perspective, pixel art texture and material vocabulary and keep these specific landmarks in the exact existing positions: the open front of the existing timber packing shed, left window and shelving on left, the original broad central doorway and wagon and distant field, right packing tables and parcels, original structural posts and hanging lantern. Do not invent objects, reverse, zoom, or shift the camera. Rain, wetness and mist stay outside roofs/windows; indoor floor and stock stay dry. Retain legible and sharp clean pixel clusters at the final 960×320 game banner. The artwork must be an extreme landscape 3:1 ratio strip showing the FULL original supplied composition. If the output canvas is forced to 3:2, center that exact width-spanning 3:1 artwork vertically covering the middle 50% with solid perfectly flat black letterbox bars above/below, in the same position and proportions. No horizontal black bars within artwork, no characters, UI, labels, text, or frame. Reference original paint for fine manually placed clusters and avoid generic soft illustration, tint-only treatment, or blurred detail.",
+      "assessment": "通过静态原画与发布图审阅。与原晴日图的主体、相机和分区对应，手机横幅裁切可辨。"
+    },
+    {
+      "role": "orders",
+      "label": "订单中心",
+      "variant": "night",
+      "variantLabel": "晴朗夜晚",
+      "baseline": {
+        "path": "public/art/managers/backgrounds/orders.webp",
+        "sha256": "9369c5320fe8dc671ee8793f0084d4f6bd33aebc7ec2ffa252c190bc6bbe3666"
+      },
+      "original": {
+        "path": "assets/source/art/scene-variants/managers/backgrounds/orders-night.png",
+        "sha256": "2da2ddbd5ba4c0e2b7e2ed413952594476243d0dc96d3c95c29ff4aa368d198f"
+      },
+      "runtime": {
+        "path": "public/art/scene-variants/managers/backgrounds/orders-night.webp",
+        "sha256": "357080c1e0c5249529b0f9301dcf0151b5688986b1e30de7a2a668290a500088"
+      },
+      "originalSize": [
+        2170,
+        725
+      ],
+      "framing": [
+        0,
+        0,
+        2170,
+        725
+      ],
+      "runtimeSize": [
+        960,
+        320
+      ],
+      "prompt": "Use case: lighting-weather. This input is the edit target. Carefully hand-repaint this exact detailed pixel art game background as a genuine night scene. Lighting design: fully dark clear night, navy and cobalt sky in actual outdoor areas with tiny sparse stars if visible and local silvery moonlight, warm pools immediately around the EXISTING lanterns and deep blue shadows elsewhere, details remain legible in the lit silhouette. Preserve this exact camera, framing, horizon, scale, perspective, pixel art texture and material vocabulary and keep these specific landmarks in the exact existing positions: the open front of the existing timber packing shed, left window and shelving on left, the original broad central doorway and wagon and distant field, right packing tables and parcels, original structural posts and hanging lantern. Do not invent objects, reverse, zoom, or shift the camera. Rain, wetness and mist stay outside roofs/windows; indoor floor and stock stay dry. Retain legible and sharp clean pixel clusters at the final 960×320 game banner. The artwork must be an extreme landscape 3:1 ratio strip showing the FULL original supplied composition. If the output canvas is forced to 3:2, center that exact width-spanning 3:1 artwork vertically covering the middle 50% with solid perfectly flat black letterbox bars above/below, in the same position and proportions. No horizontal black bars within artwork, no characters, UI, labels, text, or frame. Reference original paint for fine manually placed clusters and avoid generic soft illustration, tint-only treatment, or blurred detail.",
+      "assessment": "通过静态原画与发布图审阅。与原晴日图的主体、相机和分区对应，手机横幅裁切可辨。"
+    },
+    {
+      "role": "orders",
+      "label": "订单中心",
+      "variant": "rain-day",
+      "variantLabel": "雨天白天",
+      "baseline": {
+        "path": "public/art/managers/backgrounds/orders.webp",
+        "sha256": "9369c5320fe8dc671ee8793f0084d4f6bd33aebc7ec2ffa252c190bc6bbe3666"
+      },
+      "original": {
+        "path": "assets/source/art/scene-variants/managers/backgrounds/orders-rain-day.png",
+        "sha256": "896d4a8862d3da501a31acb67ba63655885a6d8c9d9ba24f4a4f5c5943cdd9b3"
+      },
+      "runtime": {
+        "path": "public/art/scene-variants/managers/backgrounds/orders-rain-day.webp",
+        "sha256": "772077cdfb38e1fed2a4b436878a08e37f77b412c9444550eacb3d751c7df9f9"
+      },
+      "originalSize": [
+        2172,
+        724
+      ],
+      "framing": [
+        0,
+        0,
+        2172,
+        724
+      ],
+      "runtimeSize": [
+        960,
+        320
+      ],
+      "prompt": "Use case: lighting-weather. This input is the edit target. Carefully hand-repaint this exact detailed pixel art game background as a genuine rain-day scene. Lighting design: overcast daylight during rainfall, heavy cool grey rain clouds seen in outdoor sky; wet wood and stones with restrained grey-blue reflections ONLY in outdoor areas, mist in the distant outdoors, same daylight visibility and legibility; no drawn streaks because Pixi supplies moving rain particles. Preserve this exact camera, framing, horizon, scale, perspective, pixel art texture and material vocabulary and keep these specific landmarks in the exact existing positions: the open front of the existing timber packing shed, left window and shelving on left, the original broad central doorway and wagon and distant field, right packing tables and parcels, original structural posts and hanging lantern. Do not invent objects, reverse, zoom, or shift the camera. Rain, wetness and mist stay outside roofs/windows; indoor floor and stock stay dry. Retain legible and sharp clean pixel clusters at the final 960×320 game banner. The artwork must be an extreme landscape 3:1 ratio strip showing the FULL original supplied composition. If the output canvas is forced to 3:2, center that exact width-spanning 3:1 artwork vertically covering the middle 50% with solid perfectly flat black letterbox bars above/below, in the same position and proportions. No horizontal black bars within artwork, no characters, UI, labels, text, or frame. Reference original paint for fine manually placed clusters and avoid generic soft illustration, tint-only treatment, or blurred detail.",
+      "assessment": "通过静态原画与发布图审阅。与原晴日图的主体、相机和分区对应，手机横幅裁切可辨。"
+    },
+    {
+      "role": "orders",
+      "label": "订单中心",
+      "variant": "rain-night",
+      "variantLabel": "雨天夜晚",
+      "baseline": {
+        "path": "public/art/managers/backgrounds/orders.webp",
+        "sha256": "9369c5320fe8dc671ee8793f0084d4f6bd33aebc7ec2ffa252c190bc6bbe3666"
+      },
+      "original": {
+        "path": "assets/source/art/scene-variants/managers/backgrounds/orders-rain-night.png",
+        "sha256": "998ef6f7ca39833f2961842e40a917604df40c13d059a9a5fc8a95104000c724"
+      },
+      "runtime": {
+        "path": "public/art/scene-variants/managers/backgrounds/orders-rain-night.webp",
+        "sha256": "5c6a8089c1d89927dd88f311715f13df7edc10bb6591ace16d41c252d590ad7a"
+      },
+      "originalSize": [
+        2172,
+        724
+      ],
+      "framing": [
+        0,
+        0,
+        2172,
+        724
+      ],
+      "runtimeSize": [
+        960,
+        320
+      ],
+      "prompt": "Use case: lighting-weather. This input is the edit target. Carefully hand-repaint this exact detailed pixel art game background as a genuine rain-night scene. Lighting design: full rainy night, deep blue-grey storm sky and wet reflective surfaces ONLY outdoors, warm reflections from existing lanterns on appropriate nearby damp exterior surfaces, distant rain mist if looking outdoors; no drawn streaks because Pixi supplies moving rain particles. Preserve this exact camera, framing, horizon, scale, perspective, pixel art texture and material vocabulary and keep these specific landmarks in the exact existing positions: the open front of the existing timber packing shed, left window and shelving on left, the original broad central doorway and wagon and distant field, right packing tables and parcels, original structural posts and hanging lantern. Do not invent objects, reverse, zoom, or shift the camera. Rain, wetness and mist stay outside roofs/windows; indoor floor and stock stay dry. Retain legible and sharp clean pixel clusters at the final 960×320 game banner. The artwork must be an extreme landscape 3:1 ratio strip showing the FULL original supplied composition. If the output canvas is forced to 3:2, center that exact width-spanning 3:1 artwork vertically covering the middle 50% with solid perfectly flat black letterbox bars above/below, in the same position and proportions. No horizontal black bars within artwork, no characters, UI, labels, text, or frame. Reference original paint for fine manually placed clusters and avoid generic soft illustration, tint-only treatment, or blurred detail.",
+      "assessment": "通过静态原画与发布图审阅。与原晴日图的主体、相机和分区对应，手机横幅裁切可辨。"
+    },
+    {
+      "role": "processing",
+      "label": "料坊",
+      "variant": "dawn",
+      "variantLabel": "清晨",
+      "baseline": {
+        "path": "public/art/managers/backgrounds/processing.webp",
+        "sha256": "462207ab60d687405f0b092820a4b30fe0f999de611719c2bdbe0c76b3abdc77"
+      },
+      "original": {
+        "path": "assets/source/art/scene-variants/managers/backgrounds/processing-dawn.png",
+        "sha256": "d7c5849496611c572ef4deb84efe69fd1169df1fffa5c963b6b0c9c25f0d97fc"
+      },
+      "runtime": {
+        "path": "public/art/scene-variants/managers/backgrounds/processing-dawn.webp",
+        "sha256": "f055aacced9ffaa7f6d40460d592967d7bb9bb68637f20ec02ba92b1dc3d3b99"
+      },
+      "originalSize": [
+        2170,
+        725
+      ],
+      "framing": [
+        0,
+        0,
+        2170,
+        725
+      ],
+      "runtimeSize": [
+        960,
+        320
+      ],
+      "prompt": "Use case: lighting-weather. This input is the edit target. Carefully hand-repaint this exact detailed pixel art game background as a genuine dawn scene. Lighting design: clear early dawn, pearl lilac and apricot light in the actual sky, soft cool receding shadows, a subtle warm line on the sunward planes; newly visible fine dew highlights where outdoors, early pale light through actual openings. Preserve this exact camera, framing, horizon, scale, perspective, pixel art texture and material vocabulary and keep these specific landmarks in the exact existing positions: the original gristmill interior with its left arched window, left-center arch and waterwheel, stone millstones and grain chute in the center, wooden gear train and shelf on the right, lantern hanging at far right, unchanged floor and wall framing. Do not invent objects, reverse, zoom, or shift the camera. Rain, wetness and mist stay outside roofs/windows; indoor floor and stock stay dry. Retain legible and sharp clean pixel clusters at the final 960×320 game banner. The artwork must be an extreme landscape 3:1 ratio strip showing the FULL original supplied composition. If the output canvas is forced to 3:2, center that exact width-spanning 3:1 artwork vertically covering the middle 50% with solid perfectly flat black letterbox bars above/below, in the same position and proportions. No horizontal black bars within artwork, no characters, UI, labels, text, or frame. Reference original paint for fine manually placed clusters and avoid generic soft illustration, tint-only treatment, or blurred detail.",
+      "assessment": "通过静态原画与发布图审阅。与原晴日图的主体、相机和分区对应，手机横幅裁切可辨。"
+    },
+    {
+      "role": "processing",
+      "label": "料坊",
+      "variant": "sunset",
+      "variantLabel": "夕阳",
+      "baseline": {
+        "path": "public/art/managers/backgrounds/processing.webp",
+        "sha256": "462207ab60d687405f0b092820a4b30fe0f999de611719c2bdbe0c76b3abdc77"
+      },
+      "original": {
+        "path": "assets/source/art/scene-variants/managers/backgrounds/processing-sunset.png",
+        "sha256": "84c8cbd64957e49123876769c9afee4317129fb63031f7a55abbe0f95ba6e960"
+      },
+      "runtime": {
+        "path": "public/art/scene-variants/managers/backgrounds/processing-sunset.webp",
+        "sha256": "1d92dd9f1259584f56277b43c5068e1307c194cc3cee3ea27e4679dec009a995"
+      },
+      "originalSize": [
+        2170,
+        725
+      ],
+      "framing": [
+        0,
+        0,
+        2170,
+        725
+      ],
+      "runtimeSize": [
+        960,
+        320
+      ],
+      "prompt": "Use case: lighting-weather. This input is the edit target. Carefully hand-repaint this exact detailed pixel art game background as a genuine sunset scene. Lighting design: clear late sunset, rich coral and gold in actual sky, tangible long shadows toward the viewer, copper-to-umber transitions with crisp golden edge-light only on sunward faces, and vibrant but natural warm–cool separation. Preserve this exact camera, framing, horizon, scale, perspective, pixel art texture and material vocabulary and keep these specific landmarks in the exact existing positions: the original gristmill interior with its left arched window, left-center arch and waterwheel, stone millstones and grain chute in the center, wooden gear train and shelf on the right, lantern hanging at far right, unchanged floor and wall framing. Do not invent objects, reverse, zoom, or shift the camera. Rain, wetness and mist stay outside roofs/windows; indoor floor and stock stay dry. Retain legible and sharp clean pixel clusters at the final 960×320 game banner. The artwork must be an extreme landscape 3:1 ratio strip showing the FULL original supplied composition. If the output canvas is forced to 3:2, center that exact width-spanning 3:1 artwork vertically covering the middle 50% with solid perfectly flat black letterbox bars above/below, in the same position and proportions. No horizontal black bars within artwork, no characters, UI, labels, text, or frame. Reference original paint for fine manually placed clusters and avoid generic soft illustration, tint-only treatment, or blurred detail.",
+      "assessment": "通过静态原画与发布图审阅。与原晴日图的主体、相机和分区对应，手机横幅裁切可辨。"
+    },
+    {
+      "role": "processing",
+      "label": "料坊",
+      "variant": "night",
+      "variantLabel": "晴朗夜晚",
+      "baseline": {
+        "path": "public/art/managers/backgrounds/processing.webp",
+        "sha256": "462207ab60d687405f0b092820a4b30fe0f999de611719c2bdbe0c76b3abdc77"
+      },
+      "original": {
+        "path": "assets/source/art/scene-variants/managers/backgrounds/processing-night.png",
+        "sha256": "5ae9315da238481441100f1781be67d1d3c1ed1a2a16b61183fb5622c0af843b"
+      },
+      "runtime": {
+        "path": "public/art/scene-variants/managers/backgrounds/processing-night.webp",
+        "sha256": "c74e5ed4a0cc19acc04c3984cd7d740678234081db84e80e4a7aedfecf6dc8c1"
+      },
+      "originalSize": [
+        2172,
+        724
+      ],
+      "framing": [
+        0,
+        0,
+        2172,
+        724
+      ],
+      "runtimeSize": [
+        960,
+        320
+      ],
+      "prompt": "Use case: lighting-weather. This input is the edit target. Carefully hand-repaint this exact detailed pixel art game background as a genuine night scene. Lighting design: fully dark clear night, navy and cobalt sky in actual outdoor areas with tiny sparse stars if visible and local silvery moonlight, warm pools immediately around the EXISTING lanterns and deep blue shadows elsewhere, details remain legible in the lit silhouette. Preserve this exact camera, framing, horizon, scale, perspective, pixel art texture and material vocabulary and keep these specific landmarks in the exact existing positions: the original gristmill interior with its left arched window, left-center arch and waterwheel, stone millstones and grain chute in the center, wooden gear train and shelf on the right, lantern hanging at far right, unchanged floor and wall framing. Do not invent objects, reverse, zoom, or shift the camera. Rain, wetness and mist stay outside roofs/windows; indoor floor and stock stay dry. Retain legible and sharp clean pixel clusters at the final 960×320 game banner. The artwork must be an extreme landscape 3:1 ratio strip showing the FULL original supplied composition. If the output canvas is forced to 3:2, center that exact width-spanning 3:1 artwork vertically covering the middle 50% with solid perfectly flat black letterbox bars above/below, in the same position and proportions. No horizontal black bars within artwork, no characters, UI, labels, text, or frame. Reference original paint for fine manually placed clusters and avoid generic soft illustration, tint-only treatment, or blurred detail.",
+      "assessment": "通过静态原画与发布图审阅。与原晴日图的主体、相机和分区对应，手机横幅裁切可辨。"
+    },
+    {
+      "role": "processing",
+      "label": "料坊",
+      "variant": "rain-day",
+      "variantLabel": "雨天白天",
+      "baseline": {
+        "path": "public/art/managers/backgrounds/processing.webp",
+        "sha256": "462207ab60d687405f0b092820a4b30fe0f999de611719c2bdbe0c76b3abdc77"
+      },
+      "original": {
+        "path": "assets/source/art/scene-variants/managers/backgrounds/processing-rain-day.png",
+        "sha256": "ebd377c7569ad2339e6171293a3ddc5047f2072ecc0ce0fb8a73dcac7fda84ac"
+      },
+      "runtime": {
+        "path": "public/art/scene-variants/managers/backgrounds/processing-rain-day.webp",
+        "sha256": "7944e0447eccde1936d08572f5b358580feb8e02d6cd8044fed98809570a5e2a"
+      },
+      "originalSize": [
+        2170,
+        725
+      ],
+      "framing": [
+        0,
+        0,
+        2170,
+        725
+      ],
+      "runtimeSize": [
+        960,
+        320
+      ],
+      "prompt": "Use case: lighting-weather. This input is the edit target. Carefully hand-repaint this exact detailed pixel art game background as a genuine rain-day scene. Lighting design: overcast daylight during rainfall, heavy cool grey rain clouds seen in outdoor sky; wet wood and stones with restrained grey-blue reflections ONLY in outdoor areas, mist in the distant outdoors, same daylight visibility and legibility; no drawn streaks because Pixi supplies moving rain particles. Preserve this exact camera, framing, horizon, scale, perspective, pixel art texture and material vocabulary and keep these specific landmarks in the exact existing positions: the original gristmill interior with its left arched window, left-center arch and waterwheel, stone millstones and grain chute in the center, wooden gear train and shelf on the right, lantern hanging at far right, unchanged floor and wall framing. Do not invent objects, reverse, zoom, or shift the camera. Rain, wetness and mist stay outside roofs/windows; indoor floor and stock stay dry. Retain legible and sharp clean pixel clusters at the final 960×320 game banner. The artwork must be an extreme landscape 3:1 ratio strip showing the FULL original supplied composition. If the output canvas is forced to 3:2, center that exact width-spanning 3:1 artwork vertically covering the middle 50% with solid perfectly flat black letterbox bars above/below, in the same position and proportions. No horizontal black bars within artwork, no characters, UI, labels, text, or frame. Reference original paint for fine manually placed clusters and avoid generic soft illustration, tint-only treatment, or blurred detail.",
+      "assessment": "通过静态原画与发布图审阅。与原晴日图的主体、相机和分区对应，手机横幅裁切可辨。"
+    },
+    {
+      "role": "processing",
+      "label": "料坊",
+      "variant": "rain-night",
+      "variantLabel": "雨天夜晚",
+      "baseline": {
+        "path": "public/art/managers/backgrounds/processing.webp",
+        "sha256": "462207ab60d687405f0b092820a4b30fe0f999de611719c2bdbe0c76b3abdc77"
+      },
+      "original": {
+        "path": "assets/source/art/scene-variants/managers/backgrounds/processing-rain-night.png",
+        "sha256": "72227c3c2fae2551d7095578f1d0000f40371c891930084820a8af179db0ad17"
+      },
+      "runtime": {
+        "path": "public/art/scene-variants/managers/backgrounds/processing-rain-night.webp",
+        "sha256": "965ff083897c28b7d0e2982a25e5b8e91ca9adb4b2e665dd280eac09f9b03da9"
+      },
+      "originalSize": [
+        2172,
+        724
+      ],
+      "framing": [
+        0,
+        0,
+        2172,
+        724
+      ],
+      "runtimeSize": [
+        960,
+        320
+      ],
+      "prompt": "Use case: lighting-weather. This input is the edit target. Carefully hand-repaint this exact detailed pixel art game background as a genuine rain-night scene. Lighting design: full rainy night, deep blue-grey storm sky and wet reflective surfaces ONLY outdoors, warm reflections from existing lanterns on appropriate nearby damp exterior surfaces, distant rain mist if looking outdoors; no drawn streaks because Pixi supplies moving rain particles. Preserve this exact camera, framing, horizon, scale, perspective, pixel art texture and material vocabulary and keep these specific landmarks in the exact existing positions: the original gristmill interior with its left arched window, left-center arch and waterwheel, stone millstones and grain chute in the center, wooden gear train and shelf on the right, lantern hanging at far right, unchanged floor and wall framing. Do not invent objects, reverse, zoom, or shift the camera. Rain, wetness and mist stay outside roofs/windows; indoor floor and stock stay dry. Retain legible and sharp clean pixel clusters at the final 960×320 game banner. The artwork must be an extreme landscape 3:1 ratio strip showing the FULL original supplied composition. If the output canvas is forced to 3:2, center that exact width-spanning 3:1 artwork vertically covering the middle 50% with solid perfectly flat black letterbox bars above/below, in the same position and proportions. No horizontal black bars within artwork, no characters, UI, labels, text, or frame. Reference original paint for fine manually placed clusters and avoid generic soft illustration, tint-only treatment, or blurred detail.",
+      "assessment": "通过静态原画与发布图审阅。与原晴日图的主体、相机和分区对应，手机横幅裁切可辨。"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "../town-banner-evidence/merchant-mobile.png",
+      "sha256": "c449b5c51bfb62e4005bfad28dcf23be7cf44da43f3b6c15c3cb81da1e1783a2",
+      "note": "证据图仅本地保存"
+    },
+    {
+      "path": "../town-banner-evidence/merchant-full.png",
+      "sha256": "b1267c766f32151364430843feef3bcc606151a15250bd365c4c1b2e501b0d73",
+      "note": "证据图仅本地保存"
+    },
+    {
+      "path": "../town-banner-evidence/mine-mobile.png",
+      "sha256": "637361dfaaca04e9811ad1fdf1a2efeccb42c261e5f93d1ee4a51c15eecbff6f",
+      "note": "证据图仅本地保存"
+    },
+    {
+      "path": "../town-banner-evidence/mine-full.png",
+      "sha256": "fe1d20e3ef1d53611e2f480b2ed68ada7715a6ca1672ef50071167c868067ff6",
+      "note": "证据图仅本地保存"
+    },
+    {
+      "path": "../town-banner-evidence/orders-mobile.png",
+      "sha256": "9f0a79d5c253dc9e649b530ad4a471c2da329da21393f6ae09ee2965ff0be6c2",
+      "note": "证据图仅本地保存"
+    },
+    {
+      "path": "../town-banner-evidence/orders-full.png",
+      "sha256": "1606b188255192a2a7f4e0229f50366c0e8b47f6037c947663f835b071c9bea0",
+      "note": "证据图仅本地保存"
+    },
+    {
+      "path": "../town-banner-evidence/processing-mobile.png",
+      "sha256": "5e3d145e9c0cb5d21f4dd35280ae071471368346562667e574c46d23cd690146",
+      "note": "证据图仅本地保存"
+    },
+    {
+      "path": "../town-banner-evidence/processing-full.png",
+      "sha256": "94163a484936471a089501b3805da86b4d0d37d572012828f8447222827d0903",
+      "note": "证据图仅本地保存"
+    }
+  ]
+}

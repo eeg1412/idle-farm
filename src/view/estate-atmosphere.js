@@ -1,6 +1,6 @@
 import { Container, Rectangle, Sprite, Texture } from 'pixi.js';
 import {
-  estateBirdCount, estateBirdPassAt, estateBirdPose, estateBirdRoute,
+  estateAtmosphereTiming, estateBirdCount, estateBirdPassAt, estateBirdPose, estateBirdRoute,
 } from './estate-atmosphere-layout.js';
 import { assetUrl } from './asset-url.js';
 
@@ -36,6 +36,7 @@ export function mountEstateAtmosphere(parent, { width, height, loadImage, markDi
   const flightRoute = {};
   const routeSamples = Array(5).fill(0);
   let flightPass = -1;
+  let flightEndsAt;
   // A recreated instance never replays a pass already started by an earlier
   // instance; if that pass is still in its window, this instance stays hidden
   // until the next timer pass.
@@ -101,9 +102,10 @@ export function mountEstateAtmosphere(parent, { width, height, loadImage, markDi
       viewportTop = top;
       viewportHeight = visible;
     },
-    update(now, active) {
+    update(now, active, allowNewPasses) {
       if (disposed || layer.destroyed) return false;
-      if (!active || viewportHeight <= 0 || daylight <= 0.015) {
+      // Let a flock already in flight finish. Rain otherwise pauses the launch clock.
+      if (!active || viewportHeight <= 0 || daylight <= 0.015 || (!allowNewPasses && flightEndsAt === undefined)) {
         lastNow = undefined;
         return false;
       }
@@ -136,8 +138,10 @@ export function mountEstateAtmosphere(parent, { width, height, loadImage, markDi
         // Pin a pass to the map location where it started. Scrolling moves the
         // world beneath the shared viewport mask instead of dragging the birds.
         const pass = estateBirdPassAt(elapsed);
-        if (pass >= minPass && pass !== flightPass) {
+        if (allowNewPasses && pass >= minPass && pass !== flightPass) {
           flightPass = pass;
+          const { firstBirdMs, passEveryMs, flightMs, birdDelayMs } = estateAtmosphereTiming;
+          flightEndsAt = firstBirdMs + pass * passEveryMs + flightMs + (birds.length - 1) * birdDelayMs;
           if (pass > estateBirdSession.startedPass) estateBirdSession.startedPass = pass;
           // Display-only randomness is sampled once, never during this pass's
           // motion, and is independent of game seeds and saved state.
@@ -149,8 +153,8 @@ export function mountEstateAtmosphere(parent, { width, height, loadImage, markDi
         }
         for (let index = 0; index < birds.length; index += 1) {
           const bird = birds[index];
-          if (pass < minPass) {
-            // Skipped remainder of a pass that began before this instance.
+          if (pass !== flightPass) {
+            // No local route for an earlier instance's pass or a launch blocked by rain.
             if (bird.visible) changed = true;
             bird.visible = false;
             continue;
@@ -167,6 +171,7 @@ export function mountEstateAtmosphere(parent, { width, height, loadImage, markDi
           bird.alpha = pose.alpha;
           changed = true;
         }
+        if (flightEndsAt !== undefined && elapsed >= flightEndsAt) flightEndsAt = undefined;
       }
       if (changed) markDirty();
       return changed;

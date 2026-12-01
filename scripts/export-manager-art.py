@@ -65,6 +65,7 @@ def export_portraits():
             }
     # The order desk portraits are exported from their own full-body originals.
     anchors['orders'] = json.loads((SOURCE / 'orders' / 'anchors.json').read_text(encoding='utf-8'))
+    anchors['robot'] = json.loads((SOURCE / 'robot' / 'anchors.json').read_text(encoding='utf-8'))
     (ROOT / 'src' / 'content' / 'manager-portraits.json').write_text(
         json.dumps(anchors, indent=2) + '\n', encoding='utf-8')
 

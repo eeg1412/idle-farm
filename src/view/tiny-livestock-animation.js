@@ -81,7 +81,7 @@ export function mountTinyLivestockAnimation(parent, textures, { x, y, width, hei
   container.addChild(scene, clip);
   scene.mask = clip;
 
-  addSprite(scene, textures.barn, 'tiny-livestock-facility');
+  const barn = addSprite(scene, textures.barn, 'tiny-livestock-facility');
   const frames = textures.stages[0];
   const updateMotion = visual.mode === 'flight'
     ? mountBeeMotion(scene, frames, visual)
@@ -106,6 +106,7 @@ export function mountTinyLivestockAnimation(parent, textures, { x, y, width, hei
   parent.addChild(container);
   return {
     container,
+    environment: { scene, size: livestockFrameSize, layers: { barn }, actors: scene.children.slice(1) },
     update({ now }) {
       const animated = updateMotion(now);
       const completion = readHarvest();

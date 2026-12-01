@@ -18,7 +18,19 @@ import { assetUrl, reportAssetLoadFailure } from './asset-url.js';
 
 const estateAssetPath = (name) => `art/estate/${name}.webp`;
 export const estateAssetUrl = (name) => assetUrl(estateAssetPath(name));
+// The established terrain and layout coordinates start 224 art pixels into the full map.
 export const estateMapAspect = 2.36;
+const landscapeArtWidth = 816;
+const landscapeContentStart = 224;
+const landscapeArtHeight = 2326;
+const landscapeStrips = [
+  { name: 'background', label: 'estate-landscape', start: landscapeContentStart, end: 2150 },
+  // The first 48 rows blend the center strip into the extended southern terrain.
+  { name: 'background-bottom', label: 'estate-landscape-bottom', start: 2102, end: landscapeArtHeight },
+  // The last 32 rows blend the extended forest path into the center strip.
+  { name: 'background-top', label: 'estate-landscape-top', start: 0, end: landscapeContentStart + 32 },
+];
+export const estateLandscapeAspect = landscapeArtHeight / landscapeArtWidth;
 const buildingArtWidth = 536;
 const buildingArtHeight = 320;
 const signWidthRatio = 0.224;
@@ -65,7 +77,7 @@ const sites = [
 
 // Every asset the map can request (build-time manifest check).
 export function estateMapAssetPaths() {
-  return ['background', 'sign'].map(estateAssetPath).concat(
+  return [...landscapeStrips.map(({ name }) => name), 'sign'].map(estateAssetPath).concat(
     estateManagerAssetPaths(), estateLiveBuildingAssetPaths(), estateLiveMotionAssetPaths(),
   );
 }
@@ -131,7 +143,7 @@ function taskGuide(parent, name, width, height, buildingTop, signBottom, hudBott
   caption.y = height / 2;
   const fit = Math.min(1, (span - 12) / caption.width);
   caption.scale.set(fit);
-  return { left: center - span / 2, right: center + span / 2, top, bottom: top + height };
+  return { layer: guide, left: center - span / 2, right: center + span / 2, top, bottom: top + height };
 }
 
 // The site whose sign is hovered by the mouse; kept across map rebuilds.
@@ -146,41 +158,58 @@ export function mountEstateMap(parent, {
   renderer, renderScale, retainedLighting, freezeLighting,
   estateClock, sessionSeed, openingLoads,
 }) {
-  const height = Math.round(width * estateMapAspect);
+  const landscapeScale = width / landscapeArtWidth;
+  const terrainTop = landscapeContentStart * landscapeScale;
+  const terrainHeight = Math.round(width * estateMapAspect);
+  const height = landscapeArtHeight * landscapeScale;
   const preload = width * 0.22;
   const signWidth = Math.round(width * signWidthRatio);
   const signHeight = signWidth * 110 / 516;
   const signGap = Math.max(2, Math.round(width * 0.009));
   const useGameLayout = Boolean(managerGenders) && !layoutOverrides;
   const liveScenes = new Map();
+  let roaming;
+  parent.once('destroyed', () => {
+    roaming?.destroy();
+    for (const scene of liveScenes.values()) scene.destroy();
+  });
   let groundLightPending = true;
   let nightGroundPending = true;
   let day = freezeLighting ? retainedLighting?.day : undefined;
+  let birdDaylight = freezeLighting ? retainedLighting?.birdDaylight ?? 1 : 1;
   let dayTick = -1;
   let rainwear = retainedLighting?.rainwear ?? false;
   let castGroundShadows = freezeLighting ? retainedLighting?.castGroundShadows ?? true : true;
   const terrainColor = new Color();
   const labelSize = Math.max(13, Math.min(23, Math.round(signHeight * 0.76)));
   const guideHeight = Math.max(18, Math.min(20, Math.round(width * 0.05)));
-  // The coin display ends 48px below the top safe inset.
-  const hudBottom = insetTop === undefined ? 0 : insetTop + 50;
+  // The coin display ends 48px below the top safe inset. Guide placement uses terrain coordinates.
+  const hudBottom = (insetTop === undefined ? 0 : insetTop + 50) - terrainTop;
   function applyTexture(url, mount) {
     const cached = getImage?.(url);
     // A rebuild can render before a resolved promise's continuation runs.
     if (cached) mount(cached);
     else loadImage(url).then(mount);
   }
+  const imageRequests = new Map();
   function applyImage(name, mount) {
-    applyTexture(estateAssetUrl(name), mount);
+    const url = estateAssetUrl(name);
+    const request = () => applyTexture(url, mount);
+    imageRequests.set('image:' + url, request);
+    request();
   }
   const backgroundLayer = parent.addChild(new Container({ label: 'estate-background-layer' }));
-  const groundLightLayer = parent.addChild(new Container({ label: 'estate-ground-light-layer', eventMode: 'none' }));
-  const buildingLayer = parent.addChild(new Container({ label: 'estate-building-layer' }));
+  const terrainLayer = parent.addChild(new Container({
+    label: 'estate-terrain-layer', eventMode: 'none',
+  }));
+  terrainLayer.y = terrainTop;
+  const groundLightLayer = terrainLayer.addChild(new Container({ label: 'estate-ground-light-layer', eventMode: 'none' }));
+  const buildingLayer = terrainLayer.addChild(new Container({ label: 'estate-building-layer' }));
   const streetLampLayer = useGameLayout && live3dEnabled && renderer &&
-    parent.addChild(new Container({ label: 'estate-road-furniture', eventMode: 'none' }));
-  const signLayer = parent.addChild(new Container({ label: 'estate-sign-layer' }));
+    terrainLayer.addChild(new Container({ label: 'estate-road-furniture', eventMode: 'none' }));
+  const signLayer = terrainLayer.addChild(new Container({ label: 'estate-sign-layer' }));
+  const weatherShadowLayer = terrainLayer.addChild(new Container({ label: 'estate-weather-shadow-layer' }));
   const controlLayer = parent.addChild(new Container({ label: 'estate-control-layer' }));
-  const weatherShadowLayer = parent.addChild(new Container({ label: 'estate-weather-shadow-layer' }));
   weatherShadowLayer.eventMode = 'none';
   weatherShadowLayer.interactiveChildren = false;
   // Read-only birds cover the map's buildings, nameplates, and task guides.
@@ -193,32 +222,37 @@ export function mountEstateMap(parent, {
     atmosphere = mountEstateAtmosphere(parent, { width, height, loadImage: loadAtmosphereImage, markDirty });
   }
   for (const layer of [backgroundLayer, buildingLayer, signLayer]) layer.eventMode = 'none';
-  const background = backgroundLayer.addChild(emptySprite('estate-landscape', [0, 0]));
-  applyImage('background', (texture) => {
-    if (!texture || parent.destroyed) return;
-    background.texture = texture;
-    background.width = width;
-    background.height = height;
-    background.visible = true;
-    markDirty();
+  const backgrounds = landscapeStrips.map(({ name, label, start, end }) => {
+    const sprite = backgroundLayer.addChild(emptySprite(label, [0, 0]));
+    sprite.y = start * landscapeScale;
+    applyImage(name, (texture) => {
+      if (!texture || parent.destroyed) return;
+      sprite.texture = texture;
+      sprite.width = width;
+      sprite.height = end * landscapeScale - sprite.y;
+      sprite.visible = true;
+      markDirty();
+    });
+    return sprite;
   });
 
   // Cloud shadows cover buildings/plaques and remain below birds. Rain covers the map's
   // existing atmosphere but stays inside its scrolling mask, below global UI.
   let weather;
   if (weatherSession) {
-    if (retainedWeather?.matches(width, height, weatherSession)) {
+    if (retainedWeather?.matches(width, height, terrainHeight, weatherSession)) {
       weather = retainedWeather.attach(weatherShadowLayer, parent);
     } else {
       retainedWeather?.destroy();
       weather = mountEstateWeather(weatherShadowLayer, parent, {
-        width, height, session: weatherSession, getCloudTexture: getWeatherCloud,
+        width, height, shadowHeight: terrainHeight, session: weatherSession, getCloudTexture: getWeatherCloud,
         loadAnimalImage: loadAtmosphereImage, markDirty,
       });
     }
   } else retainedWeather?.destroy();
 
-  const groundLight = lightingEnabled && mountEstateGroundLight(groundLightLayer, width, height);
+  const groundLight = lightingEnabled && mountEstateGroundLight(groundLightLayer, width, terrainHeight);
+  if (groundLight) parent.once('destroyed', () => groundLight.destroy());
   const nightGround = useGameLayout && live3dEnabled && mountEstateNightGround(groundLightLayer);
   if (nightGround) parent.once('destroyed', () => nightGround.destroy());
   let streetLamps;
@@ -347,33 +381,50 @@ export function mountEstateMap(parent, {
 
     if (id === 'orders') text.scale.set(Math.min(1, Math.max(1, signWidth - 10) / Math.max(1, text.width)));
 
-    if (returnGiftSites?.has(id) || (id === 'research' && researchReady) || (id === 'orders' && ordersReady)) {
-      const marker = new Graphics().circle(signWidth / 2 - 7, signTop + 7, 5)
-        .fill(0xd85b37).stroke({ color: 0xfff1cf, width: 1.5 });
-      plaque.addChild(marker);
-    }
+    const marker = plaque.addChild(new Graphics().circle(signWidth / 2 - 7, signTop + 7, 5)
+      .fill(0xd85b37).stroke({ color: 0xfff1cf, width: 1.5 }));
 
     const focus = new Graphics().roundRect(-signWidth / 2 - 2, signTop - 2, signWidth + 4, signHeight + 4, 5)
       .stroke({ color: 0xfff0a9, width: 2 });
-    focus.visible = index === focusedIndex;
     plaque.addChild(focus);
-
-    const guide = id === 'tasks' && guideTaskName
-      ? taskGuide(plaque, guideTaskName, width, guideHeight, buildingTop, signBottom, hudBottom, focus.visible) : undefined;
-    const top = Math.min(buildingTop, guide?.top ?? buildingTop);
-    const bottom = Math.max(signBottom, buildingBottom, guide?.bottom ?? signBottom);
-    const left = Math.min(buildingLeft, plaqueX - signWidth / 2, guide?.left ?? buildingLeft);
-    const right = Math.max(buildingRight, plaqueX + signWidth / 2, guide?.right ?? buildingRight);
-    // Keep the part of the task board under the read-only coin display from opening a page.
-    const hitTop = id === 'tasks' ? Math.min(y + signTop, Math.max(top, hudBottom)) : top;
 
     // The same canvas control covers the objective, building and nameplate, including
     // keyboard focus and the shared suppression of taps after a drag.
     const hotspot = new Container({ label: `estate-entry-${id}` });
     controlLayer.addChild(hotspot);
-    bind(hotspot, left, hitTop, right - left, bottom - hitTop, () => onOpen(id));
-    // The map is rebuilt when the world changes; a still pointer gets no new pointerover, so the
-    // hovered site survives the rebuild and leaves on the next move outside its hit area.
+    const bounds = {};
+    let presentationTop;
+    let guide;
+    let guideName;
+    function setGuide(name, focused) {
+      guide?.layer.destroy({ children: true });
+      guideName = name;
+      guide = name ? taskGuide(plaque, name, width, guideHeight, buildingTop, signBottom, hudBottom, focused) : undefined;
+      const top = Math.min(buildingTop, guide?.top ?? buildingTop);
+      presentationTop = top;
+      const bottom = Math.max(signBottom, buildingBottom, guide?.bottom ?? signBottom);
+      const left = Math.min(buildingLeft, plaqueX - signWidth / 2, guide?.left ?? buildingLeft);
+      const right = Math.max(buildingRight, plaqueX + signWidth / 2, guide?.right ?? buildingRight);
+      // Keep the part of the task board under the read-only coin display from opening a page.
+      const hitTop = id === 'tasks' ? Math.min(y + signTop, Math.max(top, hudBottom)) : top;
+      Object.assign(bounds, { left, top: hitTop + terrainTop, right, bottom: bottom + terrainTop });
+    }
+    focus.visible = index === focusedIndex;
+    setGuide(id === 'tasks' ? guideTaskName : undefined, focus.visible);
+    const updateHitArea = bind(hotspot, bounds.left, bounds.top, bounds.right - bounds.left, bounds.bottom - bounds.top,
+      () => onOpen(id));
+    function setPresentation({ researchReady, ordersReady, returnGiftSites, guideTaskName, focusedIndex }) {
+      const focused = index === focusedIndex;
+      const name = id === 'tasks' ? guideTaskName : undefined;
+      marker.visible = Boolean(returnGiftSites?.has(id) || (id === 'research' && researchReady) || (id === 'orders' && ordersReady));
+      if (name !== guideName || (guide && focus.visible !== focused)) {
+        setGuide(name, focused);
+        updateHitArea?.(bounds);
+      }
+      focus.visible = focused;
+    }
+    setPresentation({ researchReady, ordersReady, returnGiftSites, guideTaskName, focusedIndex });
+    // A still pointer gets no new pointerover when a layout replacement changes the plaque.
     const hover = (on) => {
       if (on) hoveredSite = id;
       else if (hoveredSite === id) hoveredSite = null;
@@ -389,13 +440,6 @@ export function mountEstateMap(parent, {
       if (hoveredSite !== id || !hotspot.hitArea) return;
       const local = hotspot.toLocal(event.global);
       if (!hotspot.hitArea.contains(local.x, local.y)) hover(false);
-    });
-
-    applyImage('sign', (texture) => {
-      if (!texture || art.destroyed) return;
-      fitSprite(sign, texture, signWidth, signHeight);
-      text.style.stroke = undefined;
-      markDirty();
     });
 
     function update(time, now, clockSample, roaming) {
@@ -443,8 +487,15 @@ export function mountEstateMap(parent, {
       cx: x, cy: y + liveScene.offsetY * unit, unit, meta: shadow,
     };
     return {
-      id, art, plaque, top: Math.min(top, liveCenterY - liveHalfHeight), bottom: Math.max(bottom, liveCenterY + liveHalfHeight),
-      loadArt, update, retryModels,
+      id, art, plaque,
+      get top() { return terrainTop + Math.min(presentationTop, liveCenterY - liveHalfHeight); },
+      get bottom() { return Math.max(bounds.bottom, terrainTop + liveCenterY + liveHalfHeight); },
+      loadArt, update, retryModels, setPresentation,
+      setSignTexture(texture) {
+        fitSprite(sign, texture, signWidth, signHeight);
+        text.style.stroke = undefined;
+      },
+      clearHover() { if (hoveredSite === id) hover(false); },
       get smokeLevel() { return smokeLevel; },
       setSmokeLevel(level) {
         if (smokeLevel === level) return;
@@ -478,8 +529,13 @@ export function mountEstateMap(parent, {
         },
       },
       // The entry's own hit area in map coordinates.
-      bounds: { left, top: hitTop, right, bottom },
+      bounds,
     };
+  });
+  applyImage('sign', (texture) => {
+    if (!texture || parent.destroyed) return;
+    for (const entry of entries) entry.setSignTexture(texture);
+    markDirty();
   });
   for (const scene of retainedLiveScenes?.values() ?? []) scene.destroy();
   retainedLiveScenes?.clear();
@@ -489,24 +545,22 @@ export function mountEstateMap(parent, {
   const preloadEntries = [];
   const visibleManagerSites = new Set();
   const workshops = entries.filter(({ id }) => id === 'processing' || id === 'refining');
-  let roaming;
   if (useGameLayout && live3dEnabled) {
     const managerSites = Object.fromEntries(entries.map(({ id, managerSite }) => [id, managerSite]));
     const options = { width, genders: managerGenders, sites: managerSites };
     roaming = retainedRoaming ?? mountEstateManagerRoaming({ sessionSeed });
     roaming.attach(options);
   } else retainedRoaming?.destroy();
-  parent.once('destroyed', () => roaming?.destroy());
-  parent.once('destroyed', () => {
-    for (const scene of liveScenes.values()) scene.destroy();
-  });
-  if (groundLight) parent.once('destroyed', () => groundLight.destroy());
 
   function applyDaylight() {
     const tint = terrainColor.setValue(day.terrainTint).toNumber();
-    let changed = background.tint !== tint;
-    if (changed) background.tint = tint;
-    if (atmosphere.setDaylight(Math.min(1, day.strength * 1.8))) changed = true;
+    let changed = false;
+    for (const sprite of backgrounds) {
+      if (sprite.tint === tint) continue;
+      sprite.tint = tint;
+      changed = true;
+    }
+    if (atmosphere.setDaylight(birdDaylight)) changed = true;
     if (groundLight?.setDaylight(day, castGroundShadows)) groundLightPending = true;
     if (streetLamps?.setDaylight(day)) changed = true;
     for (const entry of visibleEntries) {
@@ -529,6 +583,7 @@ export function mountEstateMap(parent, {
         dayTick = lightTick;
         castGroundShadows = nextCastGroundShadows;
         day = estateDayAt(clockSample);
+        birdDaylight = Math.min(1, day.strength * 1.8);
         day.strength *= 1 - 0.72 * rain;
         changed = applyDaylight();
       }
@@ -547,7 +602,7 @@ export function mountEstateMap(parent, {
       }
     } else {
       for (const entry of visibleEntries) entry.pause();
-      if (openingLoads?.active) roaming?.requestOpeningArt(visibleManagerSites);
+      if (openingLoads?.active) roaming?.requestOpeningArt(visibleManagerSites, clockSample ?? estateClock?.sample());
     }
     return changed;
   }
@@ -570,8 +625,20 @@ export function mountEstateMap(parent, {
 
   // Rebuilt terrain and retained buildings share the same light sample while a dialog pauses it.
   if (day) applyDaylight();
+  let currentGuideTaskName = guideTaskName;
+  let viewportScroll;
+  let preparedViewportHeight;
+  let viewportDirty = true;
+  function pauseAnimations() {
+    dayTick = -1;
+    atmosphere.pause();
+    weather?.pause();
+    for (const entry of visibleEntries) entry.pause();
+  }
+
   return {
     height,
+    terrainTop,
     get openingReady() {
       return visibleEntries.every((entry) => entry.openingReady &&
         (!entry.managerSite.liveScene?.ready || roaming?.isReady(entry.id) !== false));
@@ -579,7 +646,7 @@ export function mountEstateMap(parent, {
     prepareBuildings,
     lightingSnapshot() {
       const workshopSmoke = Object.fromEntries(workshops.map(({ id, smokeLevel }) => [id, smokeLevel]));
-      return { day, rainwear, castGroundShadows, workshopSmoke };
+      return { day, birdDaylight, rainwear, castGroundShadows, workshopSmoke };
     },
     parkAtmosphere() { return atmosphere.park(); },
     parkWeather() { return weather?.park(); },
@@ -598,14 +665,24 @@ export function mountEstateMap(parent, {
       }
       return retained;
     },
-    pauseAnimations() {
-      dayTick = -1;
-      atmosphere.pause();
-      weather?.pause();
-      for (const entry of visibleEntries) entry.pause();
+    pauseAnimations,
+    suspend() {
+      pauseAnimations();
+      for (const entry of entries) {
+        entry.art.visible = false;
+        entry.clearHover();
+      }
+      for (const scene of liveScenes.values()) scene.releaseOutput();
+      viewportDirty = true;
     },
-    // Opening retry: the failed GLBs have left the Assets cache; their consumers load again.
-    retryFailedModels(keys) {
+    setPresentation(presentation) {
+      for (const entry of entries) entry.setPresentation(presentation);
+      viewportDirty ||= currentGuideTaskName !== presentation.guideTaskName;
+      currentGuideTaskName = presentation.guideTaskName;
+    },
+    // Opening retry: the failed assets have left the shared cache; their consumers load again.
+    retryFailedAssets(keys) {
+      for (const [key, request] of imageRequests) if (keys.has(key)) request();
       for (const entry of entries) entry.retryModels(keys);
       roaming?.retryFailed(keys);
     },
@@ -614,9 +691,13 @@ export function mountEstateMap(parent, {
       return bounds && { ...bounds };
     },
     setViewport(scroll, viewportHeight) {
+      if (!viewportDirty && scroll === viewportScroll && viewportHeight === preparedViewportHeight) return;
+      viewportDirty = false;
+      viewportScroll = scroll;
+      preparedViewportHeight = viewportHeight;
       atmosphere.setViewport(scroll, viewportHeight);
       weather?.setViewport(scroll, viewportHeight);
-      streetLamps?.setViewport(scroll, viewportHeight);
+      streetLamps?.setViewport(scroll - terrainTop, viewportHeight);
       const viewportEnd = scroll + viewportHeight;
       visibleEntries.length = 0;
       preloadEntries.length = 0;
@@ -654,7 +735,7 @@ export function mountEstateMap(parent, {
     update(now, atmosphereActive = false, buildingsActive = true) {
       let animated = prepareBuildings(now, buildingsActive);
       if (refreshGroundLighting()) animated = true;
-      if (atmosphere.update(now, atmosphereActive)) animated = true;
+      if (atmosphere.update(now, atmosphereActive, (weatherSession?.rain ?? 0) === 0)) animated = true;
       if (weather?.update(now, atmosphereActive, day)) animated = true;
       return animated;
     },

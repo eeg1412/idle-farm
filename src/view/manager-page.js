@@ -8,15 +8,16 @@ import {
 } from '../game/managers.js';
 import { managerCharacters } from './manager-dialogue.js';
 import { managerTutorial, managerUpgradeMessages, managerResearchHelp, managerContextHelp } from './manager-help.js';
+import { robotCharacterHelpCopy } from './manager-help-text.js';
 import { compact } from './numbers.js';
 
 export const managerPages = {
   任务: 'tasks', 经营: 'estate', 畜牧: 'livestock', 田地: 'field', 矿洞: 'mine', 鱼塘: 'fish',
   料坊: 'processing', 工房: 'refining', 仓库: 'warehouse', 研究: 'research', 行脚商: 'merchant', 订单中心: 'orders',
-  角色管理: 'estate', 统计: 'estate', 出售庄园历史: 'estate', 图鉴: 'estate', 出售庄园: 'estate',
+  角色管理: 'estate', 统计: 'estate', 出售庄园历史: 'estate', 图鉴: 'estate', 出售庄园: 'estate', 设置: 'estate',
 };
 
-const estateIntroductionPages = new Set(['角色管理', '统计', '出售庄园历史', '图鉴', '出售庄园']);
+const estateIntroductionPages = new Set(['角色管理', '统计', '出售庄园历史', '图鉴', '出售庄园', '设置']);
 
 const facilities = { field: 'C', livestock: 'L', fish: 'F', mine: 'M' };
 const facilityHelpEmphasis = {
@@ -87,7 +88,7 @@ function managerResearchTab(ui) {
     ? '品种配方' : requested;
 }
 
-function managerHelp(ui, id, character, researchReady, page, speaker) {
+function managerHelp(ui, id, help, researchReady, page, speaker) {
   const world = ui.w;
   const tutorial = managerTutorial(world, page, speaker);
   const tab = managerResearchTab(ui);
@@ -95,7 +96,7 @@ function managerHelp(ui, id, character, researchReady, page, speaker) {
   const showTutorial = id !== 'research' || (tab === '经营改良' ? techTutorial : tab === '品种配方' && !techTutorial);
   return [
     showTutorial ? tutorial : null,
-    ...managerContextMessages(ui, id, character, researchReady, speaker.gender),
+    ...managerContextMessages(ui, id, help, researchReady, speaker),
     ...managerUpgradeMessages(world, page, speaker),
     ...(id === 'research' ? managerResearchHelp(world, tab, speaker) : []),
   ].filter(Boolean);
@@ -105,13 +106,13 @@ function characterHelpMessage(text, emphasis = []) {
   return { text, emphasis: [...new Set([...emphasis, ...Array.from(text.matchAll(/「([^」]+)」/g), (match) => match[1])])] };
 }
 
-function managerContextMessages(ui, id, character, researchReady, gender) {
+function managerContextMessages(ui, id, help, researchReady, { role, gender }) {
   const world = ui.w;
   if (id === 'tasks' || id === 'estate') return [];
   if (Object.hasOwn(facilities, id)) {
     const slots = world.facilities[facilities[id]];
-    if (!slots.length) return [characterHelpMessage(character.help('none'), facilityHelpEmphasis[id])];
-    return slots.flatMap((slot, index) => slot.recipe ? [] : [managerContextHelp(id, gender, 'empty', {
+    if (!slots.length) return [characterHelpMessage(help('none'), facilityHelpEmphasis[id])];
+    return slots.flatMap((slot, index) => slot.recipe ? [] : [managerContextHelp(role, gender, 'empty', {
       index: index + 1, place: contextPlaceNames[id], button: assignmentNames[id],
     })]);
   }
@@ -123,12 +124,12 @@ function managerContextMessages(ui, id, character, researchReady, gender) {
       for (const missing of stationRequirements(world, station.recipe, station.level)) {
         if (missing.owned >= missing.needed) continue;
         const name = catalog.items[missing.id].name;
-        messages.push(managerContextHelp(id, gender, 'missing', {
+        messages.push(managerContextHelp(role, gender, 'missing', {
           index: index + 1, place: contextPlaceNames[id], item: name, button: '查看来源',
         }));
       }
     }
-    for (const [index, station] of stations.entries()) if (!station.recipe) messages.push(managerContextHelp(id, gender, 'idle', {
+    for (const [index, station] of stations.entries()) if (!station.recipe) messages.push(managerContextHelp(role, gender, 'idle', {
       index: index + 1, place: contextPlaceNames[id], button: '选择配方',
     }));
     return messages;
@@ -138,20 +139,20 @@ function managerContextMessages(ui, id, character, researchReady, gender) {
       const name = catalog.items[key]?.name;
       const rate = marketRate(world, key);
       return name && world.inventory[key] > 0n && rate !== 0
-        ? [{ ...characterHelpMessage(character.help(name, rate), [name]), ...(rate < 0 ? { expression: 'sad' } : {}) }] : [];
+        ? [{ ...characterHelpMessage(help(name, rate), [name]), ...(rate < 0 ? { expression: 'sad' } : {}) }] : [];
     });
   }
   if (id === 'research') {
     const tab = managerResearchTab(ui);
-    return tab === '品种配方' && researchReady ? [characterHelpMessage(character.help(), ['品种配方'])] : [];
+    return tab === '品种配方' && researchReady ? [characterHelpMessage(help(), ['品种配方'])] : [];
   }
-  if (id === 'merchant' && !merchantStatus(world).unlocked) return [characterHelpMessage(character.help(), ['开摊条件'])];
+  if (id === 'merchant' && !merchantStatus(world).unlocked) return [characterHelpMessage(help(), ['开摊条件'])];
   if (id === 'orders') {
     const { active } = world.orders;
-    if (!active.length) return [characterHelpMessage(character.help('none'))];
+    if (!active.length) return [characterHelpMessage(help('none'))];
     return [
-      hasDeliverableOrder(world) ? characterHelpMessage(character.help('ready')) : null,
-      active.some(({ status }) => status !== 'locked') ? characterHelpMessage(character.help('pending')) : null,
+      hasDeliverableOrder(world) ? characterHelpMessage(help('ready')) : null,
+      active.some(({ status }) => status !== 'locked') ? characterHelpMessage(help('pending')) : null,
     ].filter(Boolean);
   }
   return [];
@@ -359,15 +360,17 @@ function giftQuantity(page, picker, id, item, inCard) {
 }
 
 export function renderManager(ui, id, researchReady = false, page = Object.keys(managerPages).find((page) => managerPages[page] === id)) {
-  const status = managerStatus(ui.w, id);
-  const character = managerCharacters[id][status.gender];
-  const speaker = { role: id, gender: status.gender };
+  const role = ui.nightShift ? 'robot' : id;
+  const status = managerStatus(ui.w, role);
+  const character = managerCharacters[role][status.gender];
+  const help = role === 'robot' ? robotCharacterHelpCopy[id] : character.help;
+  const speaker = { role, gender: status.gender };
   const seen = new Set();
   const messages = (status.claim ? character.returnPrompts.map((text) => ({
     text, expression: 'smile', priority: 4,
   })) : [
-    ...managerHelp(ui, id, character, researchReady, page, speaker).map((help) => ({ priority: 1, ...help })),
-    ...(estateIntroductionPages.has(page) ? [{ ...managerContextHelp(id, status.gender, 'introduction', { page }), priority: 0 }] : []),
+    ...managerHelp(ui, id, help, researchReady, page, speaker).map((help) => ({ priority: 1, ...help })),
+    ...(estateIntroductionPages.has(page) ? [{ ...managerContextHelp(role, status.gender, 'introduction', { page }), priority: 0 }] : []),
   ]).sort((a, b) => b.priority - a.priority).filter(({ text }) => {
     if (!text || seen.has(text)) return false;
     seen.add(text);
@@ -375,22 +378,22 @@ export function renderManager(ui, id, researchReady = false, page = Object.keys(
   });
   const message = messages[0] ?? null;
   ui.managerBanner({
-    role: id, gender: status.gender, message, messages,
+    role, gender: status.gender, message, messages,
     greeting: () => randomLine(character.hello), nextGreeting: nextGreetingFor(character),
     background: 'manager-art:backgrounds/' + id,
     receive: status.claim ? () => receiveGift(ui, ui, status) : undefined,
     receiveIcon: actionIcon('receive'),
     actions: [
-      { label: '管理员资料', icon: actionIcon('info'), onClick: () => managerInfo(ui, id) },
-      { label: '送礼', icon: actionIcon('gift'), onClick: () => giftPicker(ui, ui, id) },
-      { label: '切换角色', icon: actionIcon('switch'), onClick: () => ui.action('switchManagerAppearance', id) },
+      { label: '管理员资料', icon: actionIcon('info'), onClick: () => managerInfo(ui, role) },
+      { label: '送礼', icon: actionIcon('gift'), onClick: () => giftPicker(ui, ui, role) },
+      { label: '切换角色', icon: actionIcon('switch'), onClick: () => ui.action('switchManagerAppearance', role) },
     ],
   });
 }
 
 
 export const managerDirectoryOrder = ['tasks', 'estate', 'field', 'livestock', 'fish', 'mine',
-  'processing', 'refining', 'warehouse', 'research', 'merchant', 'orders'];
+  'processing', 'refining', 'warehouse', 'research', 'merchant', 'orders', 'robot'];
 
 export function renderManagerDirectory(ui) {
   ui.scrollList(managerDirectoryOrder, (cell, id) => {

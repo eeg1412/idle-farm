@@ -2,7 +2,24 @@
 const say = (female, male) => ({ female, male });
 const quote = (value) => '「' + value + '」';
 const at = ({ index, place }) => '第' + index + '个' + place;
+const robotPurchase = (purchase) => '选择' + quote(purchase) + '。核对报价后，按「确认购买」。';
+const robotProduction = {
+  buy: (d) => '未检测到生产位置。' + robotPurchase(d.purchase),
+  buyMore: (d) => '当前目标需要新增生产位置。' + robotPurchase(d.purchase),
+  addMore: (d) => '扩建目标为' + d.what + '。' + robotPurchase(d.purchase),
+  funds: (d) => '购置资金不足。在仓库「出售」库存，余额达标后返回选择' + quote(d.purchase) + '。',
+  upgradeFunds: () => '升级资金不足。在仓库「出售」库存，余额达标后打开「批量管理」。',
+  empty: (d) => at(d) + '未排产。按' + quote(d.button) + (d.name ? '选择' + quote(d.name) : '选择品种') + '。',
+  locked: (d) => quote(d.name) + '尚未解锁。在研究的「品种配方」满足条件后按「研发」，再返回排产。',
+  running: (d) => quote(d.name) + '生产中。倒计时归零后自动入库，届时计入任务。',
+  ready: (d) => quote(d.name) + '已排产。材料齐备后自动开工，完工后自动入库。',
+  missing: (d) => at(d) + '缺少' + quote(d.item) + '。按「查看来源」补齐材料，' + (d.name ? quote(d.name) : '本批') + '即自动开工。',
+  idle: (d) => at(d) + '待机中。按「选择配方」下达生产指令。',
+  upgrade: (d) => '目标为' + d.target + '级' + d.place + '。在「批量管理」选中目标，依次按「升级」「确认升级」。',
+  upgradeReady: (d) => d.place + '升级条件已满足。依次按「批量管理」「全选」「升级」「确认升级」。',
+};
 const productionCopy = {
+  robot: say(robotProduction, robotProduction),
   tasks: say({
     buy: (d) => '要先有个生产的地方。点' + quote(d.purchase) + '，金额合适就点「确认购买」。',
     buyMore: (d) => '再建一座吧。点' + quote(d.purchase) + '，金额合适就点「确认购买」。',
@@ -207,6 +224,44 @@ const researchGuide = (d, male, mode) => researchNeed(d, male) + researchAct(d, 
 // that guidance names its own place).
 const nextStep = (d, go) => (d.page ? go + quote(d.page) + '。' : '') + d.next;
 
+function robotResearchGuide(d, page) {
+  const dependency = d.goal ? quote(d.goal) + '的前置项目为' + quote(d.name) + '。' : '';
+  const cost = d.cost ? '研发' + quote(d.cost.name) + '需要' + d.cost.coins + '金币。' : '';
+  const funds = d.coins ? '金币不足。请前往仓库「出售」库存。' : '';
+  const location = page === '研究' ? '在「品种配方」' : '前往研究的「品种配方」，';
+  return dependency + location + '选择' + quote(d.name) + '，条件齐备后按「研发」。' + cost + funds;
+}
+
+const robotTaskCopy = {
+  breadRecipe: '目标为解锁「乡村面包」配方。在「品种配方」选中项目，金币达标后按「研发」。',
+  firstOrder: '请选择一张订单并按「接受」。库存备齐后按「交付」。',
+  orderProduction: '出单计时尚未启动。请先安排一批商品完工入库。',
+  orderWaiting: (d) => '下一单预计' + d.minutes + '分钟后生成。' + (d.next ? nextStep(d, '请前往') : ''),
+  orderReady: '已检测到可交付订单。打开该单并按「交付」。',
+  orderStock: (d) => '订单尚缺' + d.left + '件' + quote(d.item) + '。补齐存量后按「交付」。',
+  breadLack: (d) => quote(d.name) + '的研发条件尚未满足。' + (d.coins ? '请前往仓库「出售」库存以补足金币。' : ''),
+  firstSale: '在仓库按「出售」，选定数量后按「确认出售」，或在订单中心备齐货物后按「交付」。',
+  firstSeed: '目标为解锁「甘蔗」。在「品种配方」选中该项目，金币达标后按「研发」。',
+  firstSwitch: '目前只可种植小麦。先在研究的「品种配方」研发「甘蔗」，再回到田地点「换种」选甘蔗。',
+  reserveStock: '打开任一物品详情，选择「加工保留量」，输入大于0的数量并按「保存」。',
+  recipeTrio: '解锁目标为3种商品配方。在「品种配方」选择未研发的商品，金币达标后按「研发」。',
+  recipeNext: (d, page) => '商品配方数量尚未达标。' + robotResearchGuide(d, page),
+  codex20: '图鉴目标为累计解锁20种。选择未收录项，按「查看研发」核对要求，条件齐备后按「研发」。',
+  collectLocked: (d, page) => d.branch + '品种尚未解锁。' + robotResearchGuide(d, page),
+  processingLocked: (d, page) => d.branch + '加工尚无已解锁的配方。' + robotResearchGuide(d, page),
+  mixedLocked: (d, page) => '多来源商品配方尚未解锁。' + robotResearchGuide(d, page),
+  newFarmGate: '累计产值低于交接要求。继续生产，达标后在「出售庄园」核对收益及重置项目，再按「确认出售」。',
+  newFarm: '累计产值达到交接要求。在「出售庄园」核对收益及重置项目，再按「确认出售」。',
+  newFarmLocked: '交接条件未满足。请先完成「任务」中的入门主线。',
+  firstTech: '升级目标为任意一项改良。在「经营改良」选择未满级的项目，高级研发点足够后按「确认升级」。',
+  delegationTech: '升级目标为「代管时长」。在「经营改良」选中该项目，高级研发点足够后按「确认升级」。',
+  firstTechPoints: '高级研发点不足。通过「出售庄园」获取点数后，在「经营改良」选中改良并按「确认升级」。',
+  delegationTechPoints: '高级研发点不足。通过「出售庄园」获取点数后，在「经营改良」选择「代管时长」并按「确认升级」。',
+  earn: (d) => '金币不足。请选择库存「出售」，余额达标后返回' + quote(d.page) + '按' + quote(d.button) + '。',
+  earnDone: (d) => '金币余额已达标。返回' + quote(d.page) + '按' + quote(d.button) + '。',
+  researchDone: (d) => '研发条件已满足。返回' + quote(d.page) + '安排生产。',
+};
+
 const taskCopy = say({
   breadRecipe: '这步只学配方，面包下一步再做。「品种配方」里点「乡村面包」，金币够了点「研发」。',
   firstOrder: '挑一单点「接受」，仓库备齐了再「交付」。',
@@ -336,12 +391,17 @@ const productionTaskCopy = {
 
 export function taskHelpCopy(speaker, type, details = {}) {
   const voice = helpVoice(speaker);
+  if (voice.role === 'robot') {
+    const copy = robotTaskCopy[type];
+    return typeof copy === 'function' ? copy(details, speaker.page) : copy;
+  }
   const specialized = { research: researchCopy, warehouse: warehouseTaskCopy, estate: estateTaskCopy, ...productionTaskCopy }[voice.role];
   const copy = specialized?.[voice.gender]?.[type] ?? taskCopy[voice.gender][type];
   return typeof copy === 'function' ? copy(details) : copy;
 }
 
 export function tutorialDestination(speaker, destination, text) {
+  if (speaker.role === 'robot') return '操作位置为' + quote(destination) + '。' + text;
   return helpVoice(speaker).gender === 'male'
     ? '这项在「' + destination + '」办。' + text
     : '先去「' + destination + '」。' + text;
@@ -358,10 +418,14 @@ const otherStationVoices = {
 
 export function otherStationCopy(speaker) {
   const voice = helpVoice(speaker);
+  if (voice.role === 'robot') return '本类工位等级达标。前往另一类工位，依次按「升级」「确认升级」。';
   return (otherStationVoices[voice.role] ?? otherStationVoices.tasks)[voice.gender];
 }
 
 export function researchHelpCopy(speaker, type, details = {}) {
+  if (speaker.role === 'robot') return type === 'quality'
+    ? '普通研发点满足抽取条件。按「抽取一次」。' + (details.all ? '批量抽取请按「全部抽取」。' : '')
+    : '「经营改良」中的' + quote(details.name) + '已可升级。核对效果与报价后按「确认升级」。';
   const male = helpVoice(speaker, 'research').gender === 'male';
   if (type === 'quality') return male
     ? '普通研发点够抽一次品质了。点「抽取一次」。' + (details.all ? '点数都用上就「全部抽取」。' : '')
@@ -377,16 +441,29 @@ const introductions = say({
   出售庄园历史: '历次出售庄园的时间和产值，都记在这里。',
   图鉴: '物品的材料、来源和用途都能查。未收录的也能点开，看研发条件。',
   出售庄园: '交接之前，请先看高级研发点的预计收益和新一轮配置，想清楚再出售。',
+  设置: '音量和存档都在这里，按你的习惯调整就好。',
 }, {
   角色管理: '想先认识谁？好感、今日心愿都在这儿，送礼、切换角色也在这儿。',
   统计: '生产状态、库存估值、累计收入，都摆在这儿了。你看哪边还得加把劲？',
   出售庄园历史: '翻翻旧账？每次出售庄园的时间和产值都在这儿，看看当时干得怎么样。',
   图鉴: '想做什么先来这儿查，材料、来源、用途都有。没收录的点开看研发条件。',
   出售庄园: '下一轮有打算了吗？先看高级研发点的预计收益和新一轮配置，咱们聊聊再定。',
+  设置: '声音从这里调。要导入或导出存档，也来这儿。',
 });
+
+const robotIntroductions = {
+  角色管理: '名册已载入。可查看好感与今日心愿，向任意角色送礼，或切换角色。',
+  统计: '经营数据已汇总。可查阅生产状态、库存估值与累计收入。',
+  出售庄园历史: '交接日志已载入。可查阅各次出售的时间与产值。',
+  图鉴: '物品索引已载入。可查询材料、来源、用途与研发条件。',
+  出售庄园: '交接程序待命。请先核对高级研发点的预计收益与新一轮配置。',
+  设置: '设置面板已载入。可调整声音或管理存档。',
+};
 
 export function contextHelpCopy(role, gender, type, details) {
   const speaker = helpVoice({ role, gender });
+  if (role === 'robot') return type === 'introduction' ? robotIntroductions[details.page] ?? null
+    : robotProduction[type]?.(details) ?? null;
   if (type === 'introduction') return introductions[speaker.gender][details.page] ?? null;
   if (type === 'missing' || type === 'idle') return productionHelpCopy(speaker, type, details);
   const copy = {
@@ -397,6 +474,21 @@ export function contextHelpCopy(role, gender, type, details) {
   }[role]?.[speaker.gender];
   return copy ? copy(details) : null;
 }
+
+export const robotCharacterHelpCopy = {
+  field: () => robotPurchase('购地'),
+  livestock: () => robotPurchase('购买养殖场'),
+  fish: () => robotPurchase('购买鱼塘'),
+  mine: () => robotPurchase('购买矿洞'),
+  warehouse: (name, rate) => quote(name) + '的仓库售价今日' + (rate < 0 ? '下调' : '上调') + '。可按「出售」核对数量与报价。',
+  research: () => '已检测到可研发项目。在「品种配方」核对前置条件与金币，再按「研发」。',
+  merchant: () => '行脚商尚未开摊。请查看「开摊条件」中尚未达标的项目。',
+  orders: (kind) => ({
+    ready: '已检测到可交付订单。打开该单并按「交付」。',
+    pending: '有新订单等待确认。核对件数与报酬后，可按「接受」。',
+    none: '当前订单列表为空。新订单生成后将显示在此处。',
+  })[kind],
+};
 
 export const characterHelpCopy = {
   tasks: say((name) => '下一项是「' + name + '」，做完再接后面的。', (name) => '下一项：「' + name + '」。先看清要求，再动手。'),

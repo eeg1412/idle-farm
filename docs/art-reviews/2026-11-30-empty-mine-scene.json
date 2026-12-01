@@ -1,0 +1,144 @@
+{
+  "generator": "built-in imagegen (six independent generations)",
+  "scope": "Worksite card of an empty mining slot",
+  "references": [
+    {
+      "path": "public/art/mining/background.webp",
+      "sha256": "cf9983c916a5d187b6473f0ce4f5a8d3577fa57aa07811f7306eefa64fa61aaf"
+    },
+    {
+      "path": "public/art/mining/foreground.webp",
+      "sha256": "e4a7c8e6151b41e9eb6d40529b50d6aa9b2a78b93354e8a1b86221af43d9582b"
+    }
+  ],
+  "export": "Entire square image, nearest-neighbor resize to 384×384; lossless RGB WebP",
+  "cases": {
+    "day": {
+      "prompt": "Use case: precise-object-edit, game environment art. Draw a standalone opaque 1:1 square 16-bit pixel-art diorama of the EMPTY mine production site shown in the supplied in-game scene. Full-bleed artwork designed for a 130-pixel square game card. Match this scene closely: rocky and mossy hillside, shaded timber-framed black mine opening at left, existing single brass lantern beside the opening, very short bare iron tracks across the near opening heading into the cave, near gravel yard, wood fence to the right with distant green mountain valley and evergreens. Keep the opening large enough to recognize at small size; maintain detailed but crisp pixel clusters matching the source, coherent camera and terrain placement, clear sunny direct daytime and warm dry ground, a cool clear sky. Empty and idle: no minecart, no people or animals, no mineral piles or resources, no active sparks, no motion effects. No lettering, interface, icons, borders, transparency, watermarks or margins. Render as a complete illustrated environment with a square crop and fill edge to edge.",
+      "original": {
+        "path": "assets/source/art/scene-variants/empty/mine-day.png",
+        "sha256": "837351f3aa255e615733c865534cef7e14c0c9c168c797b41cd1f91af1fd1d95"
+      },
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "runtime": {
+        "path": "public/art/scene-empty-mine.webp",
+        "sha256": "59d9065d62ba43727336ae5d86264c93cf691b7a0576bd7a1beeb5f92833b85e"
+      },
+      "runtimeSize": [
+        384,
+        384
+      ]
+    },
+    "dawn": {
+      "prompt": "Use case: lighting-weather. Weather requirement: Early dawn, first soft pink-lavender and golden pale light low above the distant mountains, long cool violet-blue shadows, cool green moss, softly illuminated wooden entrance. Clearly early morning rather than full daylight, dusk or night. The ground stays dry. Edit the supplied finished square empty mine production-card environment. Change ONLY lighting, sky weather and where appropriate wetness/color of surfaces. Maintain exactly the same square full-bleed scene, camera/crop, contour and positions of the timber entrance low left, the one lantern to its right, iron track at entrance, rocky moss-covered hillside, the foreground empty yard, the right fence, tall evergreen and mountains/valley horizon. Preserve the look of clean dense 16-bit pixel artwork with well-defined pixel clusters and a recognizable large tunnel. It remains an EMPTY, inactive production site. No cart, people, animal, resources, ore pile, in-tunnel glow, sparks, replacement props, rain overlay or motion effects, lettering, interface, frame, watermark, transparency. One opaque full-bleed square game scene, not an icon.",
+      "original": {
+        "path": "assets/source/art/scene-variants/empty/mine-dawn.png",
+        "sha256": "19999f091ae977f5d92f1e0428232671ff66639a49d53f06cbad57a31014833e"
+      },
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "runtime": {
+        "path": "public/art/scene-variants/empty/mine-dawn.webp",
+        "sha256": "60acb1ab8bc427a2bf1776bce93c4fb756fac323bf976107784fb0c8cd9644cd"
+      },
+      "runtimeSize": [
+        384,
+        384
+      ]
+    },
+    "sunset": {
+      "prompt": "Use case: lighting-weather. Weather requirement: Late sunset, rich warm coral amber sky, distant diffuse sunset afterglow, long shadow across the yard and a vivid but believable warm rim on the cliff and timbers. Dry ground, bright warm highlights, shadowed greens turning cooler, a single warm lantern. Edit the supplied finished square empty mine production-card environment. Change ONLY lighting, sky weather and where appropriate wetness/color of surfaces. Maintain exactly the same square full-bleed scene, camera/crop, contour and positions of the timber entrance low left, the one lantern to its right, iron track at entrance, rocky moss-covered hillside, the foreground empty yard, the right fence, tall evergreen and mountains/valley horizon. Preserve the look of clean dense 16-bit pixel artwork with well-defined pixel clusters and a recognizable large tunnel. It remains an EMPTY, inactive production site. No cart, people, animal, resources, ore pile, in-tunnel glow, sparks, replacement props, rain overlay or motion effects, lettering, interface, frame, watermark, transparency. One opaque full-bleed square game scene, not an icon.",
+      "original": {
+        "path": "assets/source/art/scene-variants/empty/mine-sunset.png",
+        "sha256": "1165596ac17c0a333e14f7359aa6235b567e67bc4f020a60bf7f0bf775f46f22"
+      },
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "runtime": {
+        "path": "public/art/scene-variants/empty/mine-sunset.webp",
+        "sha256": "82dcd86611b799a3a854ffa25667a360b102f20172fd2c5d9b628392677489ba"
+      },
+      "runtimeSize": [
+        384,
+        384
+      ]
+    },
+    "night": {
+      "prompt": "Use case: lighting-weather. Weather requirement: Clear deep blue night, cool readable blue moonlight on the cliff planes and valley, subtle stars if visible in sky, dry cool ground clear of puddles, warm orange light from the existing single lantern casting a localized pool. Preserve the timber and cliff silhouettes. Dark tunnel entrance but the yard and forest must read at card scale. Edit the supplied finished square empty mine production-card environment. Change ONLY lighting, sky weather and where appropriate wetness/color of surfaces. Maintain exactly the same square full-bleed scene, camera/crop, contour and positions of the timber entrance low left, the one lantern to its right, iron track at entrance, rocky moss-covered hillside, the foreground empty yard, the right fence, tall evergreen and mountains/valley horizon. Preserve the look of clean dense 16-bit pixel artwork with well-defined pixel clusters and a recognizable large tunnel. It remains an EMPTY, inactive production site. No cart, people, animal, resources, ore pile, in-tunnel glow, sparks, replacement props, rain overlay or motion effects, lettering, interface, frame, watermark, transparency. One opaque full-bleed square game scene, not an icon.",
+      "original": {
+        "path": "assets/source/art/scene-variants/empty/mine-night.png",
+        "sha256": "aa89de99b774ff9f3a8e479fcf75aeb7bd83414a1687a76d75f512552347be13"
+      },
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "runtime": {
+        "path": "public/art/scene-variants/empty/mine-night.webp",
+        "sha256": "011cf25233fd8e09c337ee8acfb2b994c28474e94820c95940f5a53ada301698"
+      },
+      "runtimeSize": [
+        384,
+        384
+      ]
+    },
+    "rain-day": {
+      "prompt": "Use case: lighting-weather. Weather requirement: Midday steady rainy conditions with gray overcast sky, green moist moss, dark wet rock and timber, restrained reflections of pale sky and existing lantern in a few small irregular puddles on the yard. The scene still reads as daytime. Suggest rain by moisture, cloud and puddle details, omit rain streaks (the game will draw falling particles). Edit the supplied finished square empty mine production-card environment. Change ONLY lighting, sky weather and where appropriate wetness/color of surfaces. Maintain exactly the same square full-bleed scene, camera/crop, contour and positions of the timber entrance low left, the one lantern to its right, iron track at entrance, rocky moss-covered hillside, the foreground empty yard, the right fence, tall evergreen and mountains/valley horizon. Preserve the look of clean dense 16-bit pixel artwork with well-defined pixel clusters and a recognizable large tunnel. It remains an EMPTY, inactive production site. No cart, people, animal, resources, ore pile, in-tunnel glow, sparks, replacement props, rain overlay or motion effects, lettering, interface, frame, watermark, transparency. One opaque full-bleed square game scene, not an icon.",
+      "original": {
+        "path": "assets/source/art/scene-variants/empty/mine-rain-day.png",
+        "sha256": "15c70f5d8f1a39bca582eec11d82372c90ce8d0b9c12e940894cf3473d232b29"
+      },
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "runtime": {
+        "path": "public/art/scene-variants/empty/mine-rain-day.webp",
+        "sha256": "7e94e638e0f1141b06cbd1451955f3497a05938718c438d77ea4d143b216e4e2"
+      },
+      "runtimeSize": [
+        384,
+        384
+      ]
+    },
+    "rain-night": {
+      "prompt": "Use case: lighting-weather. Weather requirement: Deep rainy night with a dark slate blue heavily overcast sky, dim distant valley but clear layered silhouettes, dark shiny wet rocks and timber, cool blue reflections and warmer rippled reflections under the existing lantern, a few irregular puddles in the yard. Omit static rain streaks because the game draws falling particles. Preserve night readability and a dark tunnel. Edit the supplied finished square empty mine production-card environment. Change ONLY lighting, sky weather and where appropriate wetness/color of surfaces. Maintain exactly the same square full-bleed scene, camera/crop, contour and positions of the timber entrance low left, the one lantern to its right, iron track at entrance, rocky moss-covered hillside, the foreground empty yard, the right fence, tall evergreen and mountains/valley horizon. Preserve the look of clean dense 16-bit pixel artwork with well-defined pixel clusters and a recognizable large tunnel. It remains an EMPTY, inactive production site. No cart, people, animal, resources, ore pile, in-tunnel glow, sparks, replacement props, rain overlay or motion effects, lettering, interface, frame, watermark, transparency. One opaque full-bleed square game scene, not an icon.",
+      "original": {
+        "path": "assets/source/art/scene-variants/empty/mine-rain-night.png",
+        "sha256": "fa94932c2a47e98ff3d4b4b2f9966f592cb9adcfcd9a52d69f0e449050595f5b"
+      },
+      "originalSize": [
+        1254,
+        1254
+      ],
+      "runtime": {
+        "path": "public/art/scene-variants/empty/mine-rain-night.webp",
+        "sha256": "a66ecf86bea488eb96a53ae17156891911bf7c2f2e658bf334d49b09a7c86bee"
+      },
+      "runtimeSize": [
+        384,
+        384
+      ]
+    }
+  },
+  "staticEvidence": {
+    "130": {
+      "path": "/workspace/scratch/ae6ddce75e7c/empty-mine-scene-evidence/empty-mine-contact-130.png",
+      "sha256": "c7bebb06ecb3456132164d101ec80f8912c9eb0b83db9d4a65513cec5926022e",
+      "note": "证据图仅本地保存"
+    },
+    "384": {
+      "path": "/workspace/scratch/ae6ddce75e7c/empty-mine-scene-evidence/empty-mine-contact-384.png",
+      "sha256": "ff86e7c69c6948afa3b718556e401d045e19a4fff47520f874fc930204910e36",
+      "note": "证据图仅本地保存"
+    }
+  },
+  "runtimeStatus": "未验证游戏运行与真实切换体验"
+}

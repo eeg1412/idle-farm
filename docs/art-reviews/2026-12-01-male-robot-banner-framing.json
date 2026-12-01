@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-01",
+  "restoredArtRevision": "36a54ef59f0d8d37bc2d44e10664946da275c615",
+  "sampleWidths": [390, 320, 260],
+  "textureSize": [920, 578],
+  "pupilSpacingTexturePx": { "female": 79, "male": 64 },
+  "maleBannerScale": 1.23,
+  "evidence": [
+    {
+      "path": "/workspace/scratch/ae6ddce75e7c/male-banner-crop-evidence/phone-banner.png",
+      "sha256": "c1d2c14f40e4accb8e3f1be13acb8404d99eca83bcf49ea962e3211923e6dcf7",
+      "note": "证据图仅本地保存"
+    },
+    {
+      "path": "/workspace/scratch/ae6ddce75e7c/male-banner-crop-evidence/landmarks.png",
+      "sha256": "57b6798595ed66400b9f517e891565b57313585587e665ccd304d0da78c99682",
+      "note": "证据图仅本地保存"
+    }
+  ]
+}

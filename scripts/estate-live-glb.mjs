@@ -1,56 +1,8 @@
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
-import { MeshoptEncoder } from 'meshoptimizer/encoder';
+import { packEstateGeometry } from './estate-glb-packing.mjs';
 import { estateModel } from './estate-ink-kit.mjs';
-
-await MeshoptEncoder.ready;
-
-const meshoptExtension = 'EXT_meshopt_compression';
-const geometryMode = { 34962: 'ATTRIBUTES', 34963: 'INDICES' };
-const align4 = size => Math.ceil(size / 4) * 4;
-
-function compressGeometry(gltf, bin) {
-  const oneAccessor = new Map();
-  for (const { bufferView, count } of gltf.accessors ?? []) {
-    oneAccessor.set(bufferView, oneAccessor.has(bufferView) ? 0 : count);
-  }
-  const chunks = [];
-  let length = 0;
-  let fallbackLength = 0;
-  for (const [index, view] of (gltf.bufferViews ?? []).entries()) {
-    const offset = view.byteOffset ?? 0;
-    const decoded = bin.subarray(offset, offset + view.byteLength);
-    const count = oneAccessor.get(index);
-    const mode = geometryMode[view.target];
-    let bytes = decoded;
-    if (mode && count) {
-      const byteStride = view.byteLength / count;
-      // EXT uses the v0 vertex bitstream. INDICES preserves the original corner order.
-      const encoded = MeshoptEncoder.encodeGltfBuffer(decoded, count, byteStride, mode, 0);
-      if (encoded.length + 144 < decoded.length) {
-        view.extensions = { ...view.extensions, [meshoptExtension]: {
-          buffer: 0, byteOffset: length, byteLength: encoded.length, byteStride, count, mode,
-        } };
-        view.buffer = 1;
-        view.byteOffset = fallbackLength;
-        fallbackLength += align4(decoded.length);
-        bytes = encoded;
-      }
-    }
-    if (bytes === decoded) view.byteOffset = length;
-    const padded = align4(bytes.length);
-    chunks.push(bytes, Buffer.alloc(padded - bytes.length));
-    length += padded;
-  }
-  if (!fallbackLength) return bin;
-  gltf.buffers[0].byteLength = length;
-  // The extension supplies the bytes for every view that references this placeholder.
-  gltf.buffers.push({ byteLength: fallbackLength, extensions: { [meshoptExtension]: { fallback: true } } });
-  (gltf.extensionsUsed ??= []).push(meshoptExtension);
-  (gltf.extensionsRequired ??= []).push(meshoptExtension);
-  return Buffer.concat(chunks, length);
-}
 
 export function createEstateGlb(upstream) {
   const require = createRequire(import.meta.url);
@@ -134,7 +86,7 @@ export function createEstateGlb(upstream) {
       sampler.magFilter = 9728;
       sampler.minFilter = 9728;
     }
-    return pack(gltf, compressGeometry(gltf, bin));
+    return pack(gltf, packEstateGeometry(gltf, bin));
   }
 
   return { doc, addSurface, finish };

@@ -1,10 +1,10 @@
 import { Geometry3D, Material3D, Mesh3D } from '@pixi/3d';
-import { drawManager } from '../../assets/source/art/estate-managers/model.mjs';
+import { drawManager, drawMerchantWaveArm, merchantWavePhases } from '../../assets/source/art/estate-managers/model.mjs';
 import { farmProfiles } from '../../assets/source/art/estate-managers/profiles-farm.mjs';
 import { townProfiles } from '../../assets/source/art/estate-managers/profiles-town.mjs';
 
 const profiles = new Map([...farmProfiles, ...townProfiles].map(profile => [profile.id, profile]));
-const phases = [null, 0, 1 / 6, 2 / 6, 3 / 6, 4 / 6, 5 / 6, 'reach'];
+const phases = [null, 0, 1 / 6, 2 / 6, 3 / 6, 4 / 6, 5 / 6, 'reach', ...merchantWavePhases];
 
 // Waterproof canvas, taped seams, and trim use a different palette for each job.
 const fabrics = {
@@ -162,6 +162,10 @@ function drawCoat(m, profile, phase) {
     m.box(side * 0.40, 1.40, 0.478, 0.33, 0.32, 0.055, flap);
     m.box(side * 0.40, 1.694, 0.514, 0.378, 0.096, 0.052, band);
     m.beam([side * 0.17, 2.45, 0.490], [side * 0.49, 2.43, 0.490], 0.063, trim);
+    if (side === 1 && merchantWavePhases.includes(phase)) {
+      drawMerchantWaveArm(m, shoulder, phase, { sleeve: canvas, cuff: seam, skin });
+      continue;
+    }
     const reaches = phase === 'reach' && side === 1;
     const wristX = side * (taskFigure ? (reaches ? 0.96 : 1.055) : shoulder + (reaches ? 0.30 : 0.40));
     const wristY = reaches ? 2.23 : (taskFigure ? 1.78 : 1.74) + Math.abs(swing) * 0.035;
@@ -272,6 +276,7 @@ export function mountEstateManagerRaincoat(actor, { role, gender }) {
   }
 
   return {
+    get mesh() { return current; },
     setVisible(value) {
       if (visible === value) return;
       visible = value;

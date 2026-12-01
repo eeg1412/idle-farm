@@ -11,6 +11,9 @@ const managerHeight = 1.76;
 const contactShadowLift = 0.003;
 const poseCount = 8;
 const reachPose = 7;
+const walkFrames = [1, 6, 5, 4, 3, 2];
+const wavePoseCount = 3;
+const waveFrames = [8, 9, 10, 9, 10, 9, 8];
 const campCenter = { x: 4.20, y: 0, z: -2.30 };
 const campWorkSeconds = 1.8;
 const flapSeconds = 0.52;
@@ -24,6 +27,10 @@ const doorStartsOpening = -clearanceSeconds - doorSeconds;
 const doorStandbyStarts = doorStartsOpening - 0.1;
 const doorSettles = clearanceSeconds + doorSeconds;
 const legacyDoorClearance = 0.55;
+const rainwearFadeSeconds = 0.48;
+const roamingTurnSeconds = 0.45;
+const minimumDestinationPause = 1;
+const maximumDestinationPause = 2;
 const herdTravelSeconds = 4.2;
 const herdExitClearance = 0.55;
 const herdEntryClearance = 0.65;
@@ -134,6 +141,16 @@ function measurePath(world, apertureEnd) {
   return { legs, total, apertureDistance };
 }
 
+function createIndoorPath(id, path) {
+  const anchor = path.legs[0].point;
+  // Go through the space between the stockroom dividers before turning behind them.
+  // In the barn, branch east and behind the sheep's west-to-center route.
+  const waypoints = id === 'warehouse' ? [[anchor.x, -0.50], [-0.85, -0.50]] : [[0.90, -1.38], [1.57, -1.38]];
+  const indoor = measurePath([anchor, ...waypoints.map(([x, z]) => ({ x, y: anchor.y, z }))]);
+  indoor.indoorDistance = Infinity;
+  return indoor;
+}
+
 function merchantCamp(scene) {
   const yaw = scene.yawForScreen(0, 1);
   const { x, z } = campCenter;
@@ -147,30 +164,74 @@ function merchantCamp(scene) {
   const emptyWalk = cargoRoute.total / yardSpeed;
   const loadedWalk = cargoRoute.total / carrySpeed;
   const duration = emptyWalk + loadedWalk + bundleSeconds + campWorkSeconds + 2 * flapSeconds + tentCrossingSeconds;
-  return { yaw, apron, interior, stash, bundle, cargoRoute, emptyWalk, loadedWalk, duration };
+  return { yaw, roadYaw: scene.yawForScreen(-0.50, 1), apron, interior, stash, bundle,
+    cargoRoute, emptyWalk, loadedWalk, duration };
 }
 
-function buildOuting({ route, path, speed, site }, start, secondToReturn, wanderFraction, clockOut,
-  endDistance = path.total) {
-  const duration = endDistance / speed;
-  const passageTime = path.apertureDistance / speed;
+function routeWalk(rig, start, from, to, fromYaw, toYaw) {
+  return { start, end: start + Math.abs(to - from) / rig.speed, from, to, fromYaw, toYaw, returning: to < from };
+}
+
+function buildRoamingOuting(rig, start, clockOut, random, limits = {}) {
+  const { route, path, speed, site } = rig;
   const departure = route.kind === 'mine' ? clearanceSeconds : 0;
-  const arrival = departure + duration;
-  const plannedReturn = Math.max(arrival, secondToReturn - start);
-  const returnAt = Math.min(plannedReturn, clockOut - start);
-  const wanderLength = Math.min(1.65, Math.max(0, endDistance - path.apertureDistance) * 0.55);
-  const wanderDuration = Math.min(wanderLength / speed, (plannedReturn - arrival) / 2);
-  const wanderStart = arrival + (plannedReturn - arrival - 2 * wanderDuration) * wanderFraction;
-  // At clock-out, continue home from the current point even if the character is mid-stride.
-  const wanderAge = returnAt - wanderStart;
-  const returnDistance = wanderAge >= 0 && wanderAge < 2 * wanderDuration
-    ? endDistance - Math.min(wanderAge, 2 * wanderDuration - wanderAge) * speed
-    : clamp((returnAt - departure) * speed, 0, endDistance);
-  const finish = returnAt + returnDistance / speed;
-  const approach = Math.max(returnAt, finish - passageTime);
+  const passageTime = path.apertureDistance / speed;
+  const threshold = path.indoorDistance ?? 0;
+  const {
+    yardEnd = path.total, homeBy = departure + 2 * threshold / speed + random(30, 90), alignReturn = false,
+  } = limits;
+  const mayGoHomeAt = limits.homeBy === undefined ? departure + threshold / speed + random(25, 45) : Infinity;
+  const yardStart = Math.max(path.apertureDistance, threshold);
+  const yardSpan = yardEnd - yardStart;
+  const innerStop = yardStart + Math.min(0.30, yardSpan * 0.18);
+  const minimumLeg = Math.min(1.50, (yardEnd - innerStop) * 0.30);
+  const turnBy = clockOut - start;
+  const steps = [];
+  let age = departure;
+  let distance = 0;
+  let returning = false;
+
+  function travelTo(destination) {
+    const changedDirection = (destination < distance) !== returning;
+    const fromYaw = changedDirection ? walkPoint(path, distance, returning, true).yaw : undefined;
+    const walk = routeWalk(rig, age, distance, destination, fromYaw);
+    steps.push(walk);
+    distance = destination;
+    age = walk.end;
+    returning = walk.returning;
+  }
+
+  while (minimumLeg > 0) {
+    const available = Math.min(turnBy - age, homeBy - age - distance / speed);
+    if (available < minimumDestinationPause) break;
+    const dwell = random(minimumDestinationPause, Math.min(maximumDestinationPause, available));
+    const range = (turnBy - age - dwell) * speed;
+    const first = Math.max(innerStop, distance - range);
+    // Reserve the full stop and the direct journey home before choosing a point.
+    const last = Math.min(yardEnd, distance + range, (distance + (homeBy - age - dwell) * speed) / 2);
+    const inward = Math.max(0, Math.min(last, distance - minimumLeg) - first);
+    const outwardStart = Math.max(first, distance + minimumLeg);
+    const outward = Math.max(0, last - outwardStart);
+    if (inward + outward === 0) break;
+    const choice = random(0, inward + outward);
+    travelTo(choice < inward ? first + choice : outwardStart + choice - inward);
+    const end = age + dwell;
+    steps.push({ start: age, end, from: distance, to: distance, returning });
+    age = end;
+    if (age >= mayGoHomeAt && random(0, 1) < 0.25) break;
+  }
+
+  // A late departure with no time for a yard stop stays home.
+  if (!steps.length) return undefined;
+  const returnAt = age;
+  travelTo(0);
+  const finish = age;
+  // Preview roles that work to closing start their return at the end of the shift.
+  if (alignReturn) start += clamp(turnBy - returnAt, 0, Math.max(0, homeBy - finish));
   const hasDoor = site.liveScene.hasDoor;
-  return { start, departure, arrival, passageTime, returnAt, returnDistance, approach, endDistance,
-    finish, wanderStart, wanderDuration, activeFrom: start + (hasDoor ? doorStandbyStarts : 0),
+  return { steps, start, departure, passageTime, finish,
+    approach: Math.max(returnAt, finish - passageTime),
+    activeFrom: start + (hasDoor ? doorStandbyStarts : 0),
     activeUntil: start + finish + (hasDoor ? doorSettles : 0) };
 }
 
@@ -195,36 +256,150 @@ function buildCartWindows(outings, shift) {
 function buildMerchantSchedule(rig, shift, random, dayRate) {
   const morningEnd = shift.start + rig.camp.duration;
   const eveningStart = shift.end;
-  const walkDistance = Math.min(rig.path.total, 3.0);
-  const walkTime = walkDistance / rig.speed;
-  const strolls = [];
-  let start = morningEnd + (dayRate > 1 ? random(1, 3) : random(3, 12) * minute);
-  while (start < eveningStart) {
-    const turnAt = start + walkTime + (dayRate > 1 ? random(0.5, 1.5) : random(4, 12));
-    const end = turnAt + walkTime;
-    if (end > eveningStart) break;
-    strolls.push({ start, turnAt, end });
-    start += dayRate > 1 ? random(7, 11) : random(10, 28) * minute;
-  }
+  const openFor = eveningStart - morningEnd;
+  const preview = dayRate > 1;
+  const blockCount = preview ? 1 : Math.max(1, Math.round(openFor / random(52, 63)));
+  const blockDuration = openFor / blockCount;
+  const motionSeed = Math.floor(random(0, 0x100000000));
   return { shift: { ...shift, homeAt: eveningStart + rig.camp.duration },
-    morningEnd, eveningStart, walkDistance, walkTime, strolls };
+    morningEnd, eveningStart, blockCount, blockDuration, motionSeed, preview };
 }
 
-function herdReturnTime(outings, preferredStart) {
+function buildMerchantBlock(rig, schedule, random) {
+  const { blockDuration, preview } = schedule;
+  const { roadYaw } = rig.camp;
+  const dwell = random(minimumDestinationPause, maximumDestinationPause);
+  const walkBudget = preview ? blockDuration * 0.42 : blockDuration;
+  const distance = Math.min(rig.path.total, random(1.6, 3), (walkBudget - dwell) * rig.speed / 2);
+  const stroll = [];
+  if (distance > 0.5) {
+    const freeTime = blockDuration - 2 * distance / rig.speed - dwell;
+    const leave = preview ? freeTime * random(0.60, 0.80) : freeTime / 2 + random(-2, 2);
+    const outward = routeWalk(rig, leave, 0, distance, roadYaw);
+    const end = outward.end + dwell;
+    const fromYaw = walkPoint(rig.path, distance, false, true).yaw;
+    stroll.push(outward, { start: outward.end, end, from: distance, to: distance, returning: false },
+      routeWalk(rig, end, distance, 0, fromYaw, roadYaw));
+  }
+
+  const waves = [];
+  function waveBetween(from, to) {
+    const lead = Math.min(random(0.35, 0.70), Math.max(0.35, to - from - 1.15));
+    const available = to - from - lead - 0.15;
+    if (available < 0.9) return;
+
+    // Fit complete waves to the interval so a partial slot at the end does not become a long idle.
+    const count = Math.max(1, Math.round((available + 0.67) / 2.07));
+    const gap = count > 1 ? clamp((available - count * random(1.27, 1.53)) / (count - 1), 0.45, 0.90) : 0;
+    const duration = Math.min(1.6, (available - (count - 1) * gap) / count);
+    const spare = available - count * duration - (count - 1) * gap;
+    const first = from + lead + Math.min(spare / 2, 0.70 - lead);
+    for (let index = 0; index < count; index += 1) {
+      const start = first + index * (duration + gap);
+      waves.push({ start, end: start + duration });
+    }
+  }
+
+  if (stroll.length) {
+    waveBetween(0, stroll[0].start);
+    waveBetween(stroll.at(-1).end, blockDuration);
+  } else {
+    waveBetween(0, blockDuration);
+  }
+  return { stroll, waves };
+}
+
+function merchantMotionAt(rig, schedule, second) {
+  const { morningEnd, blockCount, blockDuration, motionSeed } = schedule;
+  const elapsed = second - morningEnd;
+  const index = Math.min(blockCount - 1, Math.floor(elapsed / blockDuration));
+  // Only the current block is needed when the map reopens or the clock jumps.
+  if (schedule.motionBlock !== index) {
+    const random = randomForDay(motionSeed, 'merchant/motion', index);
+    schedule.motion = buildMerchantBlock(rig, schedule, random);
+    schedule.motionBlock = index;
+  }
+  const { stroll, waves } = schedule.motion;
+  const part = Math.max(0, elapsed - index * blockDuration);
+  const step = intervalAt(stroll, part, 'start', 'end');
+  if (step) return displayRouteStep(rig, step, part);
+  const wave = intervalAt(waves, part, 'start', 'end');
+  const progress = wave ? (part - wave.start) / (wave.end - wave.start) : 0;
+  const frame = Math.min(waveFrames.length - 1, Math.floor(progress * waveFrames.length));
+  return placeActor(rig, { ...rig.camp.apron, yaw: rig.camp.roadYaw }, wave ? waveFrames[frame] : 0);
+}
+
+function herdReturnTime(rig, outings, preferredStart) {
   let start = preferredStart;
   function avoidCrossing(from, to) {
     const clearBy = from - herdEntryClearance;
     if (start < to && start + herdTravelSeconds > clearBy) start = clearBy - herdTravelSeconds;
   }
-  // The keeper and the sheep share the ramp before their paths split in the yard.
+  // The keeper must be clear of the shared ramp and its indoor approach before the flock enters.
+  const indoorClearance = (rig.indoorPath?.legs[0]?.length ?? 0) / rig.speed;
   for (let i = outings.length - 1; i >= 0; i -= 1) {
     const outing = outings[i];
     avoidCrossing(outing.start + outing.approach - herdExitClearance,
-      outing.start + outing.finish + herdEntryClearance);
-    avoidCrossing(outing.start + outing.departure,
+      outing.start + outing.finish + indoorClearance + herdEntryClearance);
+    avoidCrossing(outing.start + outing.departure - indoorClearance,
       outing.start + outing.departure + outing.passageTime + herdExitClearance);
   }
   return start;
+}
+
+function buildIndoorGaps(rig, { shift, outings, herd }, random) {
+  const path = rig.indoorPath;
+  const parked = walkPoint(path, path.total, false);
+  const incomingYaw = walkPoint(rig.path, 0, true).yaw;
+  const outgoingYaw = walkPoint(rig.path, 0, false).yaw;
+  const travel = path.total / rig.speed;
+  const nearDoor = 0;
+  const nearDoorYaw = walkPoint(path, nearDoor, true, true).yaw;
+  const crossings = herd ? [herd.release, herd.returnStart].sort((a, b) => a - b) : [];
+  const gaps = [];
+  // In a compressed day the approach can begin indoors before the shutter opens.
+  let start = Math.min(shift.start, (outings[0]?.start ?? Infinity) - travel);
+  let fromYard = false;
+
+  function append(end, toYard) {
+    const arrival = fromYard ? routeWalk(rig, start, 0, path.total, incomingYaw) : undefined;
+    const departure = toYard ? routeWalk(rig, end - travel, path.total, 0, parked.yaw, outgoingYaw) : undefined;
+    const idleUntil = Math.min(departure?.start ?? end, shift.end);
+    const visits = [];
+    let visitFrom = arrival?.end ?? start;
+
+    function visitUntil(until) {
+      const begin = visitFrom + random(1.5, 3.3);
+      const approach = routeWalk(rig, 0, path.total, nearDoor, parked.yaw);
+      const leave = approach.end + random(1.1, 1.9);
+      const retreat = routeWalk(rig, leave, nearDoor, path.total, nearDoorYaw);
+      const active = retreat.end;
+      if (begin + active > until) return;
+      const period = active + random(4.5, 8.5);
+      const repeats = Math.floor((until - begin - active) / period);
+      visits.push({ start: begin, end: begin + repeats * period + active, period,
+        steps: [approach, { start: approach.end, end: leave, from: nearDoor, to: nearDoor, returning: true }, retreat] });
+    }
+
+    for (const crossing of crossings) {
+      const holdFrom = crossing - herdEntryClearance;
+      const holdUntil = crossing + herdTravelSeconds + herdExitClearance;
+      if (holdUntil <= visitFrom || holdFrom >= idleUntil) continue;
+      visitUntil(holdFrom);
+      visitFrom = holdUntil;
+    }
+    visitUntil(idleUntil);
+    gaps.push({ start, end, arrival, departure, visits, parked });
+  }
+
+  for (const outing of outings) {
+    append(outing.start, true);
+    start = outing.start + outing.finish;
+    fromYard = true;
+  }
+  const doorClear = Math.max(shift.end, start, herd ? herd.returnStart + herdTravelSeconds : 0);
+  append(Math.max(start + travel, doorClear + doorSettles), false);
+  return gaps;
 }
 
 function buildPreviewSchedule(rig, shift, random, dayRate) {
@@ -241,48 +416,48 @@ function buildPreviewSchedule(rig, shift, random, dayRate) {
   // so every ordinary return, including the full door close, fits before midnight.
   const walkLimit = Math.min(nightTime - settleTime - clearanceSeconds,
     returnsAtClockOut ? available : available / 2, Math.max(7.5, path.apertureDistance / speed + 1.2));
-  const endDistance = Math.min(path.total, speed * walkLimit);
-  const walkTime = endDistance / speed;
-  const returnAt = returnsAtClockOut ? shift.end : shift.end - walkTime - settleTime - rest;
-  const outing = buildOuting(rig, start, returnAt, random(0.32, 0.68), shift.end, endDistance);
-  const outings = [outing];
+  const yardStart = Math.max(path.apertureDistance, path.indoorDistance ?? 0);
+  const yardEnd = Math.max(yardStart, Math.min(path.total, speed * walkLimit));
+  const homeBy = returnsAtClockOut ? nightTime + shift.end - start - settleTime - clearanceSeconds
+    : shift.end - start - settleTime - rest;
+  const outing = buildRoamingOuting(rig, start, shift.end, random, { yardEnd, homeBy, alignReturn: returnsAtClockOut });
+  const outings = outing ? [outing] : [];
   const herd = id === 'livestock' ? {
-    release: start + outing.passageTime + herdExitClearance,
-    returnStart: herdReturnTime(outings, shift.end - random(5.5, 7.5)),
+    release: outing ? outing.start + outing.passageTime + herdExitClearance : start + herdExitClearance,
+    returnStart: herdReturnTime(rig, outings, shift.end - random(5.5, 7.5)),
   } : undefined;
   const cartWindows = route.kind === 'mine' ? buildCartWindows(outings, shift) : undefined;
-  return { shift: { ...shift, homeAt: Math.max(shift.end, outing.activeUntil) }, outings, herd, cartWindows };
+  return { shift: { ...shift, homeAt: Math.max(shift.end, outing?.activeUntil ?? shift.end) }, outings, herd, cartWindows };
 }
 
 function buildSchedule(rig, shift, random, dayRate) {
   if (rig.id === 'merchant') return buildMerchantSchedule(rig, shift, random, dayRate);
   if (dayRate > 1) return buildPreviewSchedule(rig, shift, random, dayRate);
 
-  const walkTime = rig.path.total / rig.speed;
   const departureClearance = (rig.path.indoorDistance ?? 0) / rig.speed
     + (rig.route.kind === 'mine' ? clearanceSeconds : 0);
-  const settleTime = rig.site.liveScene.hasDoor ? doorSettles : 0;
-  let start = shift.start + random(1, 7) * minute;
+  let start = shift.start + random(2, 5) * minute;
   const outings = [];
   let herd;
   if (rig.id === 'livestock') {
     const escortLead = rig.path.apertureDistance / rig.speed + herdExitClearance;
     const release = shift.start + Math.max(random(18, 55), escortLead - doorStandbyStarts);
     herd = { release, returnStart: shift.end - random(18, 55) };
-    const morningStart = release - escortLead;
-    outings.push(buildOuting(rig, morningStart, release + herdTravelSeconds + random(10, 35),
-      random(0.32, 0.68), shift.end));
-    start = release + random(7, 25) * minute;
+    const morning = buildRoamingOuting(rig, release - escortLead, shift.end, random);
+    if (morning) {
+      outings.push(morning);
+      start = morning.activeUntil + random(2, 5) * minute;
+    }
   }
 
-  // Skip a departure only when the character would still be inside at clock-out.
+  // Do not open the passage again after the last full yard stop that fits before clock-out.
   while (start + departureClearance < shift.end) {
-    const outingLength = random(6, 18) * minute;
-    const returnAt = start + outingLength - walkTime - settleTime;
-    outings.push(buildOuting(rig, start, returnAt, random(0.32, 0.68), shift.end));
-    start += outingLength + random(7, 27) * minute;
+    const outing = buildRoamingOuting(rig, start, shift.end, random);
+    if (!outing) break;
+    outings.push(outing);
+    start = outing.activeUntil + random(2, 5) * minute;
   }
-  if (herd) herd.returnStart = herdReturnTime(outings, herd.returnStart);
+  if (herd) herd.returnStart = herdReturnTime(rig, outings, herd.returnStart);
   const cartWindows = rig.route.kind === 'mine' ? buildCartWindows(outings, shift) : undefined;
   const homeAt = Math.max(shift.end, outings.at(-1)?.activeUntil ?? shift.end);
   return { shift: { ...shift, homeAt }, outings, herd, cartWindows };
@@ -294,6 +469,7 @@ function initializeRig(rig, width) {
   const path = createPath(rig, width);
   if (!path.legs.length) throw new Error(`No walkable path for the ${rig.id} manager`);
   Object.assign(rig, { path, speed: 1.06 + phase * 0.12 });
+  if (rig.shiftDoor) rig.indoorPath = createIndoorPath(rig.id, path);
 }
 
 function herdAt(second, release, returnStart) {
@@ -339,9 +515,10 @@ function installRigArt(rig, actor, root, path, getContactShadowArt, attempt) {
   try {
     const poses = Array.from({ length: poseCount },
       (_, index) => actor.getChildByLabel(`Pose ${index}`, true));
-    if (poses.some((pose) => !pose)) throw new Error(`Missing manager poses in ${path}`);
-    for (const [index, pose] of poses.entries()) pose.visible = index === 0;
     if (id === 'merchant') {
+      for (let index = 1; index <= wavePoseCount; index += 1) {
+        poses.push(actor.getChildByLabel(`Wave ${index}`, true));
+      }
       // Cached versions may still include retired bedroll geometry alongside the eight poses.
       for (let index = poseCount; ; index += 1) {
         const retiredPose = actor.getChildByLabel(`Pose ${index}`, true);
@@ -351,6 +528,8 @@ function installRigArt(rig, actor, root, path, getContactShadowArt, attempt) {
       const bedroll = actor.getChildByLabel('Camp Packed', true);
       if (bedroll) bedroll.visible = false;
     }
+    if (poses.some((pose) => !pose)) throw new Error(`Missing manager poses in ${path}`);
+    for (const [index, pose] of poses.entries()) pose.visible = index === 0;
     const { min, max } = poses[0].getLocalBounds();
     const height = max.y - min.y;
     if (!Number.isFinite(height) || height <= 0) throw new Error(`Invalid manager bounds in ${path}`);
@@ -395,6 +574,10 @@ function setVisible(node, visible) {
 }
 
 function setActorVisible(rig, visible) {
+  if (!visible) {
+    rig.rainwearProgress = undefined;
+    rig.rainwearSecond = undefined;
+  }
   const actorChanged = setVisible(rig.actor, visible);
   const shadowChanged = setVisible(rig.shadow, visible);
   return actorChanged || shadowChanged;
@@ -402,7 +585,8 @@ function setActorVisible(rig, visible) {
 
 function hideRig(rig) {
   const actorChanged = setActorVisible(rig, false);
-  return updateTent(rig, 0, 0) || actorChanged;
+  const fadeChanged = updateRainwearFade(rig);
+  return updateTent(rig, 0, 0) || actorChanged || fadeChanged;
 }
 
 function actorIsReady(rig) {
@@ -424,19 +608,24 @@ function doorOpenness(part, schedule, defaultOpen) {
   return Math.min(closingInside, Math.max(outbound, inbound));
 }
 
-function herdDoorOpenness(second, herd) {
-  if (!herd) return 0;
-  const transition = second >= herd.returnStart - doorSettles ? herd.returnStart : herd.release;
-  const age = second - transition;
-  const opening = clamp(1 + (age + clearanceSeconds) / doorSeconds, 0, 1);
-  const closing = clamp(1 - (age - herdTravelSeconds - clearanceSeconds) / doorSeconds, 0, 1);
+function shiftDoorOpenness(second, { shift, outings, herd }) {
+  const last = outings?.at(-1);
+  const managerClear = last ? last.start + last.finish : -Infinity;
+  const herdClear = herd ? herd.returnStart + herdTravelSeconds : -Infinity;
+  const clear = Math.max(managerClear, herdClear);
+  const closeAt = clear > shift.end ? clear + clearanceSeconds : shift.end;
+  const opening = clamp((second - shift.start) / doorSeconds, 0, 1);
+  const closing = clamp(1 - (second - closeAt) / doorSeconds, 0, 1);
   return Math.min(opening, closing);
+}
+
+function smoothStep(progress) {
+  return progress * progress * (3 - 2 * progress);
 }
 
 function turnTowards(from, to, progress) {
   const delta = to - from;
-  const ease = progress * progress * (3 - 2 * progress);
-  return from + Math.atan2(Math.sin(delta), Math.cos(delta)) * ease;
+  return from + Math.atan2(Math.sin(delta), Math.cos(delta)) * smoothStep(progress);
 }
 
 function walkPoint(path, distance, returning, turnAtCorners = false) {
@@ -457,14 +646,44 @@ function walkPoint(path, distance, returning, turnAtCorners = false) {
 }
 
 function walkPose(distance) {
-  return 1 + Math.floor(Math.max(0, distance) / 0.86 * 6) % 6;
+  // Play the authored poses in reverse so the lifted foot swings forward.
+  return walkFrames[Math.floor(Math.max(0, distance) / 0.86 * walkFrames.length) % walkFrames.length];
 }
 
-function displayActor(rig, distance, travelling, returning, endDistance = rig.path.total) {
-  const { path } = rig;
-  const gait = returning ? endDistance - distance : distance;
+function displayRouteStep(rig, step, part, path = rig.path) {
+  const { start, end, from, to, returning, fromYaw, toYaw } = step;
+  const progress = (part - start) / (end - start);
+  const distance = from + (to - from) * progress;
+  const point = walkPoint(path, distance, returning, true);
+  const turnTime = Math.min(roamingTurnSeconds, (end - start) / 2);
+  if (fromYaw !== undefined && part - start < turnTime) {
+    point.yaw = turnTowards(fromYaw, point.yaw, (part - start) / turnTime);
+  }
+  if (toYaw !== undefined && end - part < turnTime) {
+    point.yaw = turnTowards(point.yaw, toYaw, 1 - (end - part) / turnTime);
+  }
+  const pose = from === to ? 0 : walkPose(returning ? path.total - distance : distance);
+  return displayPathActor(rig, distance, point, pose, path);
+}
+
+function displayPathActor(rig, distance, point, pose, path = rig.path) {
   rig.indoors = distance < (path.indoorDistance ?? 0);
-  return placeActor(rig, walkPoint(path, distance, returning), travelling ? walkPose(gait) : 0);
+  return placeActor(rig, point, pose);
+}
+
+function displayIndoor(rig, schedule, second) {
+  const gap = intervalAt(schedule.indoorGaps, second, 'start', 'end');
+  if (!gap) return setActorVisible(rig, false);
+  if (gap.arrival && second < gap.arrival.end) return displayRouteStep(rig, gap.arrival, second, rig.indoorPath);
+  if (gap.departure && second >= gap.departure.start) return displayRouteStep(rig, gap.departure, second, rig.indoorPath);
+  const visit = intervalAt(gap.visits, second, 'start', 'end');
+  if (visit) {
+    const age = (second - visit.start) % visit.period;
+    const step = intervalAt(visit.steps, age, 'start', 'end');
+    if (step) return displayRouteStep(rig, step, age, rig.indoorPath);
+  }
+  rig.indoors = true;
+  return placeActor(rig, gap.parked, 0);
 }
 
 function placeActor(rig, { x, y, z, yaw }, poseIndex, posture = 1) {
@@ -509,7 +728,7 @@ function updateTent(rig, progress, flap, bundle) {
 }
 
 function displayMerchantAtCamp(rig, elapsed, evening) {
-  const { yaw, apron, interior, stash, cargoRoute, emptyWalk, loadedWalk, duration } = rig.camp;
+  const { yaw, roadYaw, apron, interior, stash, cargoRoute, emptyWalk, loadedWalk, duration } = rig.camp;
   if (elapsed < 0 || elapsed >= duration) {
     const actorChanged = setActorVisible(rig, false);
     return updateTent(rig, 1, 0) || actorChanged;
@@ -522,7 +741,6 @@ function displayMerchantAtCamp(rig, elapsed, evening) {
   let pose = 0;
   let posture = 1;
   const inward = yaw + Math.PI;
-  const yardYaw = rig.path.legs[0].yaw;
   const firstLegYaw = cargoRoute.legs[0].yaw;
   const stashYaw = Math.atan2(rig.camp.bundle.x - stash.x, rig.camp.bundle.z - stash.z);
 
@@ -531,8 +749,8 @@ function displayMerchantAtCamp(rig, elapsed, evening) {
     const distance = (reversing ? 1 - amount : amount) * cargoRoute.total;
     point = walkPoint(cargoRoute, distance, reversing, true);
     pose = walkPose(amount * cargoRoute.total);
-    const firstYaw = reversing ? (carrying ? inward : yardYaw) : firstLegYaw;
-    const lastYaw = reversing ? stashYaw : (carrying ? inward : yardYaw);
+    const firstYaw = reversing ? (carrying ? inward : roadYaw) : firstLegYaw;
+    const lastYaw = reversing ? stashYaw : (carrying ? inward : roadYaw);
     if (amount < 0.17) point.yaw = turnTowards(firstYaw, point.yaw, amount / 0.17);
     if (amount > 0.83) point.yaw = turnTowards(point.yaw, lastYaw, (amount - 0.83) / 0.17);
     if (carrying) bundle = bundleOnBack(point);
@@ -548,8 +766,10 @@ function displayMerchantAtCamp(rig, elapsed, evening) {
 
   function workOnTent(amount, pitching) {
     progress = pitching ? amount : 1 - amount;
-    const reach = 0.33 * Math.min(1, 8 * amount, 8 * (1 - amount));
-    point = { ...apron, x: apron.x - reach * Math.sin(yaw), z: apron.z - reach * Math.cos(yaw), yaw: inward };
+    const stroke = 4 * Math.PI * amount;
+    const reach = 0.11 * Math.sin(Math.PI * amount) + 0.11 * (1 - Math.cos(stroke));
+    point = { ...apron, x: apron.x - reach * Math.sin(yaw), z: apron.z - reach * Math.cos(yaw),
+      yaw: inward + 0.12 * Math.sin(stroke) };
     pose = reach > 0.08 ? reachPose : 0;
     if (progress < 0.15) {
       bundle = blendPoint(bundleOnBack(point), { ...campCenter, y: 0.13 }, progress / 0.15, yaw);
@@ -609,50 +829,42 @@ function displayMerchantAtCamp(rig, elapsed, evening) {
 }
 
 function updateMerchant(rig, schedule, second) {
-  const { shift, morningEnd, eveningStart, walkDistance, walkTime, strolls } = schedule;
+  const { shift, morningEnd, eveningStart } = schedule;
   if (schedule.carryFrom !== undefined && second < schedule.carryFrom + rig.camp.duration) {
     return displayMerchantAtCamp(rig, second - schedule.carryFrom, true);
   }
   if (second < morningEnd) return displayMerchantAtCamp(rig, second - shift.start, false);
   if (second >= eveningStart) return displayMerchantAtCamp(rig, second - eveningStart, true);
 
-  const stroll = strolls.find(({ start, end }) => second >= start && second < end);
-  let changed;
-  if (!stroll) changed = displayActor(rig, 0, false, false);
-  else {
-    const returning = second >= stroll.turnAt;
-    const walked = (second - (returning ? stroll.turnAt : stroll.start)) * rig.speed;
-    const distance = returning ? Math.max(0, walkDistance - walked) : Math.min(walkDistance, walked);
-    const walking = returning || second < stroll.start + walkTime;
-    changed = placeActor(rig, walkPoint(rig.path, distance, returning), walking ? walkPose(walked) : 0);
-  }
+  const changed = merchantMotionAt(rig, schedule, second);
   return updateTent(rig, 0, 0) || changed;
 }
 
 function updateRig(rig, schedule, part) {
-  const { speed, site } = rig;
-  const { departure, arrival, wanderStart, wanderDuration, returnAt, returnDistance, finish, endDistance } = schedule;
-  if (part >= departure && part < arrival && part < returnAt) {
-    return displayActor(rig, (part - departure) * speed, true, false);
-  }
-  if (part >= arrival && part < returnAt) {
-    const wanderAge = part - wanderStart;
-    if (wanderAge >= 0 && wanderAge < wanderDuration * 2) {
-      const returning = wanderAge < wanderDuration;
-      const inward = returning ? wanderAge : 2 * wanderDuration - wanderAge;
-      return displayActor(rig, endDistance - inward * speed, true, returning, endDistance);
+  const { departure, finish, steps } = schedule;
+  const step = intervalAt(steps, part, 'start', 'end');
+  if (step) return displayRouteStep(rig, step, part);
+  if (rig.site.liveScene.hasDoor) {
+    if (part >= doorStandbyStarts && part < departure) {
+      return displayPathActor(rig, 0, walkPoint(rig.path, 0, false), 0);
     }
-    return displayActor(rig, endDistance, false, false);
-  }
-  if (part >= returnAt && part < finish) {
-    const distance = Math.max(0, returnDistance - (part - returnAt) * speed);
-    return displayActor(rig, distance, true, true, endDistance);
-  }
-  if (site.liveScene.hasDoor) {
-    if (part >= doorStandbyStarts && part < departure) return displayActor(rig, 0, false, false);
-    if (part >= finish && part < finish + doorSettles) return displayActor(rig, 0, false, true);
+    if (part >= finish && part < finish + doorSettles) {
+      return displayPathActor(rig, 0, walkPoint(rig.path, 0, true), 0);
+    }
   }
   return setActorVisible(rig, false);
+}
+
+function intervalAt(intervals, second, startKey, endKey) {
+  let first = 0;
+  let end = intervals.length;
+  while (first < end) {
+    const middle = (first + end) >>> 1;
+    if (intervals[middle][startKey] <= second) first = middle + 1;
+    else end = middle;
+  }
+  const interval = intervals[first - 1];
+  return interval && second < interval[endKey] ? interval : undefined;
 }
 
 function updateDoorAndActor(rig, schedule, second) {
@@ -661,11 +873,16 @@ function updateDoorAndActor(rig, schedule, second) {
   rig.indoors = false;
   if (rig.camp) return ready && updateMerchant(rig, schedule, second);
 
-  const outing = schedule.outings.find(({ activeFrom, activeUntil }) => second >= activeFrom && second < activeUntil);
+  const outing = intervalAt(schedule.outings, second, 'activeFrom', 'activeUntil');
   const part = outing ? second - outing.start : 0;
-  const managerDoor = liveScene.hasDoor && outing && ready
+  if (rig.shiftDoor) {
+    const doorChanged = liveScene.setDoor(shiftDoorOpenness(second, schedule));
+    const onOuting = outing && part >= outing.departure && part < outing.finish;
+    const actorChanged = ready && (onOuting ? updateRig(rig, outing, part) : displayIndoor(rig, schedule, second));
+    return doorChanged || actorChanged;
+  }
+  const openness = liveScene.hasDoor && outing && ready
     ? doorOpenness(part, outing, liveScene.defaultOpen) : 0;
-  const openness = Math.max(managerDoor, herdDoorOpenness(second, schedule.herd));
   if (liveScene.hasDoor && openness === 0) {
     const doorChanged = liveScene.setDoor(0);
     const actorChanged = ready && (outing ? updateRig(rig, outing, part) : setActorVisible(rig, false));
@@ -675,18 +892,68 @@ function updateDoorAndActor(rig, schedule, second) {
   return (liveScene.hasDoor && liveScene.setDoor(openness)) || actorChanged;
 }
 
-function updateRainwear(rig, raining) {
-  if (!actorIsReady(rig)) return false;
-  const wearingCoat = rig.actor.visible && raining && !rig.indoors;
-  if (wearingCoat) {
+function updateRainwear(rig, raining, second) {
+  if (!actorIsReady(rig) || !rig.actor.visible) return false;
+  const target = raining && !rig.indoors ? 1 : 0;
+  const progress = rig.rainwearProgress ?? target;
+  const elapsed = clamp(second - (rig.rainwearSecond ?? second), 0, 0.1);
+  const step = elapsed / rainwearFadeSeconds;
+  const next = progress + clamp(target - progress, -step, step);
+  rig.rainwearProgress = next;
+  rig.rainwearSecond = second;
+
+  const previousMesh = rig.raincoat?.mesh;
+  if (next > 0) {
     rig.raincoat ??= mountEstateManagerRaincoat(rig.actor, { role: roleFor(rig.id), gender: rig.gender });
     rig.raincoat.setPose(rig.poseIndex);
   }
-  const dryPoseChanged = setVisible(rig.poses[rig.poseIndex], !wearingCoat);
-  if (rig.wearingCoat === wearingCoat) return dryPoseChanged;
-  rig.wearingCoat = wearingCoat;
-  rig.raincoat?.setVisible(wearingCoat);
-  return dryPoseChanged || Boolean(rig.raincoat);
+  rig.raincoat?.setVisible(next > 0);
+  const dryPoseChanged = setVisible(rig.poses[rig.poseIndex], next < 1);
+  return dryPoseChanged || previousMesh !== rig.raincoat?.mesh;
+}
+
+function fadeNode(rig, node, opacity) {
+  if (!node?.visible) return false;
+  let changed = false;
+  if (node instanceof Mesh3D) {
+    const saved = rig.fadingMeshes.get(node);
+    const original = saved ?? node.material;
+    const alpha = original.alpha * opacity;
+    let blend = rig.fadeMaterials.get(original);
+    if (!blend) {
+      blend = original.clone({ alphaMode: 'blend', alpha });
+      rig.fadeMaterials.set(original, blend);
+    } else if (blend.alpha !== alpha) {
+      blend.alpha = alpha;
+      changed = true;
+    }
+    if (!saved) {
+      rig.fadingMeshes.set(node, original);
+      node.material = blend;
+      changed = true;
+    }
+  }
+  for (const child of node.children) {
+    if (fadeNode(rig, child, opacity)) changed = true;
+  }
+  return changed;
+}
+
+function updateRainwearFade(rig) {
+  if (!actorIsReady(rig)) return false;
+  const rainwear = smoothStep(rig.rainwearProgress ?? 0);
+  if (!rig.actor.visible || rainwear === 0 || rainwear === 1) {
+    if (!rig.fadingMeshes?.size) return false;
+    for (const [mesh, original] of rig.fadingMeshes) mesh.material = original;
+    rig.fadingMeshes.clear();
+    return true;
+  }
+  // The outfits use distinct source materials, so their cloned alphas are independent.
+  rig.fadeMaterials ??= new Map();
+  rig.fadingMeshes ??= new Map();
+  const clothesChanged = fadeNode(rig, rig.poses[rig.poseIndex], 1 - rainwear);
+  const coatChanged = fadeNode(rig, rig.raincoat?.mesh, rainwear);
+  return clothesChanged || coatChanged;
 }
 
 function destroyRig(rig) {
@@ -696,6 +963,9 @@ function destroyRig(rig) {
   tent?.destroy();
   if (actor && !actor.destroyed) actor.destroy({ children: true });
   if (shadow && !shadow.destroyed) shadow.destroy();
+  if (rig.fadeMaterials) {
+    for (const blend of rig.fadeMaterials.values()) blend.destroy();
+  }
 }
 
 export function mountEstateManagerRoaming({ sessionSeed }) {
@@ -741,6 +1011,10 @@ export function mountEstateManagerRoaming({ sessionSeed }) {
     return shifts.get(siteId);
   }
 
+  function fallbackHerd(shift, dayRate) {
+    return { release: shift.start + (dayRate > 1 ? 2 : 30), returnStart: shift.end - (dayRate > 1 ? 6 : 45) };
+  }
+
   function scheduleForDay(rig, clock) {
     if (!rig?.site.liveScene) return undefined;
     if (!rig.path) {
@@ -759,6 +1033,7 @@ export function mountEstateManagerRoaming({ sessionSeed }) {
       const shift = { start: civilShift.start / dayRate, end: civilShift.end / dayRate };
       const random = randomForDay(sessionSeed, rig.id, clock.dayKey);
       const schedule = buildSchedule(rig, shift, random, dayRate);
+      if (rig.indoorPath) schedule.indoorGaps = buildIndoorGaps(rig, schedule, random);
       schedule.civilShift = { ...civilShift, homeAt: civilShift.end + (schedule.shift.homeAt - shift.end) * dayRate };
       if (rig.camp && dayRate > 1 && (civilDaySeconds - 19 * hour) / dayRate < rig.camp.duration) {
         // An overnight tent return keeps playing after the preview crosses midnight.
@@ -775,16 +1050,27 @@ export function mountEstateManagerRoaming({ sessionSeed }) {
 
   function applyPose(rig, schedule, second, raining) {
     const moved = updateDoorAndActor(rig, schedule, second);
-    const outfitChanged = updateRainwear(rig, raining);
-    if (!moved && !outfitChanged) return false;
+    const outfitChanged = updateRainwear(rig, raining, second);
+    const faded = updateRainwearFade(rig);
+    if (!moved && !outfitChanged && !faded) return false;
     rig.site.liveScene.invalidate();
     return true;
+  }
+
+  function applyShiftDoor(rig, schedule, clock, second) {
+    if (!schedule) {
+      const dayRate = clock.rate ?? 1;
+      const civilShift = shiftForDay(rig.id, clock.dayKey);
+      const shift = { start: civilShift.start / dayRate, end: civilShift.end / dayRate };
+      schedule = { shift, herd: rig.id === 'livestock' ? fallbackHerd(shift, dayRate) : undefined };
+    }
+    return rig.site.liveScene.setDoor(shiftDoorOpenness(second, schedule));
   }
 
   function poseLoadedRig(rig) {
     if (rig.destroyed || !actorIsReady(rig)) return;
     rig.site.onManagerReady?.();
-    if (!rig.inView || !latestClock) return;
+    if (!rig.inView || !rig.site.art.visible || !latestClock) return;
     const schedule = scheduleForDay(rig, latestClock);
     if (schedule) applyPose(rig, schedule, latestClock.second / (latestClock.rate ?? 1), latestRaining);
   }
@@ -813,7 +1099,8 @@ export function mountEstateManagerRoaming({ sessionSeed }) {
           rigs.set(id, retained);
         } else {
           const phase = hashSite(id) % 997 / 997;
-          rigs.set(id, { id, route, site, gender, phase, requested: false, attempt: 0 });
+          const shiftDoor = id === 'warehouse' || id === 'livestock';
+          rigs.set(id, { id, route, site, gender, phase, shiftDoor, requested: false, attempt: 0 });
         }
       }
       for (const rig of previous.values()) destroyRig(rig);
@@ -831,11 +1118,12 @@ export function mountEstateManagerRoaming({ sessionSeed }) {
     getLivestockHerd(clock) {
       const dayRate = clock.rate ?? 1;
       const second = clock.second / dayRate;
-      const herd = scheduleForDay(livestock, clock)?.herd;
-      if (herd) return herdAt(second, herd.release, herd.returnStart);
-      const shift = shiftForDay('livestock', clock.dayKey);
-      return herdAt(second, shift.start / dayRate + (dayRate > 1 ? 2 : 30),
-        shift.end / dayRate - (dayRate > 1 ? 6 : 45));
+      let herd = scheduleForDay(livestock, clock)?.herd;
+      if (!herd) {
+        const shift = shiftForDay('livestock', clock.dayKey);
+        herd = fallbackHerd({ start: shift.start / dayRate, end: shift.end / dayRate }, dayRate);
+      }
+      return herdAt(second, herd.release, herd.returnStart);
     },
     getMinePhase(clock, fallbackPhase) {
       if (!mine) {
@@ -844,7 +1132,7 @@ export function mountEstateManagerRoaming({ sessionSeed }) {
       }
       const second = clock.second / (clock.rate ?? 1);
       const windows = scheduleForDay(mine, clock)?.cartWindows;
-      const window = windows?.find(({ start, end }) => second >= start && second < end);
+      const window = windows && intervalAt(windows, second, 'start', 'end');
       return window ? ((mineHoldSeconds + second - window.start) % estateMineCycleSeconds) / estateMineCycleSeconds
         : mineHoldPhase;
     },
@@ -865,10 +1153,11 @@ export function mountEstateManagerRoaming({ sessionSeed }) {
           }
           continue;
         }
-        if (!liveScene?.ready) continue;
+        if (!liveScene || (!liveScene.ready && !rig.shiftDoor)) continue;
         const schedule = scheduleForDay(rig, clock);
-        if (schedule) requestArt(rig);
-        if (!rig.inView) {
+        if (schedule && liveScene.ready) requestArt(rig);
+        if (!rig.inView || !liveScene.ready) {
+          if (rig.shiftDoor && applyShiftDoor(rig, schedule, clock, second)) changed = true;
           if (hideRig(rig)) {
             liveScene.invalidate();
             changed = true;
@@ -876,7 +1165,9 @@ export function mountEstateManagerRoaming({ sessionSeed }) {
           continue;
         }
         if (!schedule) {
-          if (liveScene.hasDoor && liveScene.setDoor(0)) changed = true;
+          const doorChanged = rig.shiftDoor ? applyShiftDoor(rig, schedule, clock, second)
+            : liveScene.hasDoor && liveScene.setDoor(0);
+          if (doorChanged) changed = true;
           continue;
         }
         if (applyPose(rig, schedule, second, raining)) changed = true;
@@ -885,10 +1176,16 @@ export function mountEstateManagerRoaming({ sessionSeed }) {
     },
     // While a dialog pauses the map during the opening, visible managers still load so the
     // opening can finish; posing waits for the next active update.
-    requestOpeningArt(visibleIds) {
+    requestOpeningArt(visibleIds, clock = latestClock) {
       if (destroyed) return;
+      latestClock = clock;
       for (const rig of rigs.values()) {
-        if (!visibleIds.has(rig.id) || !rig.site.art.visible || !rig.site.liveScene?.ready) continue;
+        const { art, liveScene } = rig.site;
+        if (!visibleIds.has(rig.id) || !liveScene) continue;
+        if (rig.shiftDoor && clock) {
+          applyShiftDoor(rig, scheduleForDay(rig, clock), clock, clock.second / (clock.rate ?? 1));
+        }
+        if (!art.visible || !liveScene.ready) continue;
         if (!rig.path && !rig.failed) {
           try {
             initializeRig(rig, width);

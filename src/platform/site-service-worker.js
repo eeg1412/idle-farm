@@ -3,10 +3,13 @@ const home = new URL('./', scope);
 const indexPath = new URL('./index.html', scope).pathname;
 const staticAssets = assets.map((asset) => new URL(asset, scope).href);
 const staticURLs = new Set(staticAssets);
-// Content-hashed public files injected by scripts/build-offline.mjs. A hashed name never changes
-// content, so these are served cache-first and kept after their first load.
-const hashedPaths = new Set((typeof hashedAssets === 'undefined' ? [] : hashedAssets)
-  .map((asset) => new URL(asset, scope).pathname));
+const assetCacheName = `idle-manor-assets-v1:${scope.pathname}`;
+const assetIndexURL = new URL('./__idle-manor-asset-index__', scope).href;
+const hashedName = /-[0-9a-f]{8}(?:\.[^/.]+)?$/;
+// The install cache owns the shell and its precached dependencies. Other content-hashed
+// public files can keep their original response across releases while their exact URL is valid.
+const hashedPaths = new Set(hashedAssets.map((asset) => new URL(asset, scope).pathname));
+const assetPaths = new Set([...hashedPaths].filter((path) => !staticURLs.has(new URL(path, scope).href)));
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
@@ -20,7 +23,12 @@ self.addEventListener('install', (event) => {
     headers.delete('content-encoding');
     headers.delete('content-length');
     headers.delete('vary');
-    const shell = new Response(await page.arrayBuffer(), { headers });
+    const body = await page.arrayBuffer();
+    const buildTag = `<meta name="idle-farm-build" content="${cacheName}">`;
+    if (!new TextDecoder().decode(body).includes(buildTag)) {
+      throw new Error('Cannot cache the game page for a different build');
+    }
+    const shell = new Response(body, { headers });
     const cache = await caches.open(cacheName);
     await cache.addAll(staticAssets);
     await cache.put(home.href, shell);
@@ -31,12 +39,51 @@ self.addEventListener('message', (event) => {
   if (event.data?.type === 'IDLE_MANOR_ACTIVATE_UPDATE') event.waitUntil(self.skipWaiting());
 });
 
+async function migrateGlbs(shared, oldBuilds) {
+  // Before this cache existed, downloaded GLBs were stored beside the old shell. Carry only
+  // still-published GLBs forward on upgrade, without copying the old shell or image library.
+  for (const name of oldBuilds) {
+    const cache = await caches.open(name);
+    for (const request of await cache.keys()) {
+      const url = new URL(request.url);
+      if (url.origin !== scope.origin || url.search || !url.pathname.endsWith('.glb') ||
+          !assetPaths.has(url.pathname) || await shared.match(request)) continue;
+      const response = await cache.match(request);
+      if (isCacheableAsset(response)) await shared.put(request, response);
+    }
+  }
+}
+
+async function updateAssetCache() {
+  const names = await caches.keys();
+  const current = names.indexOf(cacheName);
+  if (current < 0) return;
+  // CacheStorage lists names in creation order. A later worker may already be installing.
+  const oldBuilds = names.slice(0, current).filter((key) =>
+    key.startsWith('idle-farm-') || key.startsWith('tianjian-workshop-'));
+  const shared = await caches.open(assetCacheName);
+  const index = await shared.match(assetIndexURL);
+  const previous = await index?.json().catch(() => undefined);
+  if (previous?.build !== cacheName) {
+    if (!previous) await migrateGlbs(shared, oldBuilds);
+    // An already-open tab can still use cached URLs from the preceding release. Older
+    // entries are removed even if no tab ever requests them again.
+    const keep = new Set([...assetPaths, ...(previous?.paths ?? [])]);
+    for (const request of await shared.keys()) {
+      if (request.url !== assetIndexURL && !keep.has(new URL(request.url).pathname)) {
+        await shared.delete(request);
+      }
+    }
+    await shared.put(assetIndexURL, new Response(JSON.stringify({ build: cacheName, paths: [...assetPaths] })));
+  }
+  await Promise.allSettled(oldBuilds.map((key) => caches.delete(key)));
+}
+
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
-    const keys = await caches.keys();
-    await Promise.allSettled(keys.filter((key) =>
-      (key.startsWith('idle-farm-') || key.startsWith('tianjian-workshop-')) && key !== cacheName)
-      .map((key) => caches.delete(key)));
+    // Asset storage failures must not prevent the installed shell from taking control.
+    // Any old build caches left here can be cleaned up at the next activation.
+    await updateAssetCache().catch(() => {});
     await self.clients.claim();
   })());
 });
@@ -52,12 +99,17 @@ async function navigate(request) {
   }
 }
 
-async function loadAsset(request, retain) {
-  const cache = await caches.open(cacheName).catch(() => undefined);
+function isCacheableAsset(response) {
+  return response?.status === 200 && !response.redirected &&
+    !response.headers.get('content-type')?.toLowerCase().includes('text/html');
+}
+
+async function loadAsset(request, name, retain) {
+  const cache = await caches.open(name).catch(() => undefined);
   const cached = await cache?.match(request).catch(() => undefined);
   if (cached) return cached;
   const response = await fetch(request);
-  if (retain && cache && response.ok && !response.redirected) {
+  if (retain && cache && isCacheableAsset(response)) {
     await cache.put(request, response.clone()).catch(() => {});
   }
   return response;
@@ -71,6 +123,14 @@ self.addEventListener('fetch', (event) => {
     if (url.pathname === home.pathname || url.pathname === indexPath) event.respondWith(navigate(request));
     return;
   }
-  const hashed = hashedPaths.has(url.pathname);
-  if (hashed || staticURLs.has(url.href)) event.respondWith(loadAsset(request, hashed));
+  if (request.headers.has('range')) return;
+  if (staticURLs.has(url.href)) {
+    event.respondWith(loadAsset(request, cacheName, hashedPaths.has(url.pathname)));
+    return;
+  }
+  const current = assetPaths.has(url.pathname);
+  const wasHashed = url.pathname.startsWith(scope.pathname) && hashedName.test(url.pathname);
+  if (!url.search && !url.hash && (current || wasHashed)) {
+    event.respondWith(loadAsset(request, assetCacheName, current));
+  }
 });

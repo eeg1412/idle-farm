@@ -1,0 +1,348 @@
+{
+  "id": "robot",
+  "references": [
+    {
+      "name": "1000046894.png",
+      "sha256": "32a1624cffca20bfcfa3b133114f5d4b47831aee500f763cb1953de90257c5a3"
+    },
+    {
+      "name": "1000046895.png",
+      "sha256": "3aa61ec1bc54ac0607b819e1a4b46ec29e068710163641265d6d9cc7b281f0dd"
+    }
+  ],
+  "historicalOriginal": {
+    "path": "assets/source/art/managers/robot/robot-night-shift.png",
+    "sha256": "2e51dc2b5f05c89d143d031ecffe2b2198e4be1561e001c274ecd651e02333bf",
+    "size": [
+      1536,
+      1024
+    ],
+    "tool": "image_gen.imagegen",
+    "prompt": "Game asset production: transparent PNG sprites, two separate ORIGINAL anime pixel-art humanoid farm mechanic robots based closely on the attached two reference concept designs. Side by side on one landscape canvas, female in left half and male in right half, both full-length from hair to boots uncropped, a wide completely empty gap between their silhouettes, aligned feet. Keep the reference girl's silver braid, cream blouse, olive skirt, apron and seed pouch, and the boy's spiky silver hair, cream rolled-up shirt, suspenders, olive trousers and tool pouch. Preserve ivory ceramic robot limbs, brass and charcoal joints, turquoise LEDs and green eyes. New distinct poses: female gently lifts one mechanical hand to greet while the other rests by her apron, male carries a small green diagnostic tablet in the hand near his hip while the other hangs freely. Refined crisp retro 32-bit game pixel artwork, stepped pixel clusters, disciplined compact warm palette, dark selective contour, subtle diagonal shadows, no blurry brushstrokes, rich but readable detail at small display size. NO scenery, no platform, no lettering, no borders, no background shading, absolutely transparent outside silhouette, alpha cutout. Each takes at most 40% of overall width and up to 90% height.",
+    "poses": {
+      "female": "左格，挥手与扶围裙",
+      "male": "右格，手持诊断板"
+    }
+  },
+  "originals": {
+    "female-smile": {
+      "path": "assets/source/art/managers/robot/female-smile-hd.png",
+      "sha256": "04cc0da51bac137e0b6eff7f480dc323485589ed9f7671c0a423da10c4ff7de5",
+      "size": [
+        1086,
+        1448
+      ],
+      "alphaBounds128": [
+        145,
+        10,
+        1006,
+        1448
+      ],
+      "transparentPixels": 679536,
+      "partialAlphaPixels": 892763,
+      "tool": "image_gen.imagegen",
+      "prompt": "Paint a NEW native high-detail single character portrait for a premium rural anime pixel-art farming game, max detail and resolution. Precise confident contrast-rich contour lines, individually delineated metallic finger hinges, eyelashes, iris glints, fabric seams, gold hardware and hair strands, fine discrete pixel-art clusters, no blur, soft focus, dithering haze, or gradient halo. Keep the lovely muted cream olive and brass palette in references with turquoise indicators. Transparent RGBA true empty surroundings and hand gaps, no text, no diffuse cast shadow. Solo subject from all hair at top to waist near bottom, torso continues cleanly beyond bottom edge, portrait-oriented image, identity and work pose clearly readable on a small 2D game HUD. The character should occupy almost the entire image height, face large enough for visible eyebrows, thin expressive mouth, and fine eye lids. Input 1 is the user's original character concept and palette; input 2 is previous gameplay art for exact action, facing, and approximate crop; input 3 is the human manager art-style reference for crisp edge detail and visual scale only. Keep torso in the same gentle three-quarter turn with eyes at viewer, tiny warm closed-mouth smile. Paint the finely stepped detail at native size rather than enlarged pixel blocks. Absolutely no other characters, props behind subject, borders, lettering, scenery or checkerboard. Preserve the silver side braid and flyaway curl, jade eyes, cream puff blouse under olive work dress, brass brass fasteners, articulated ivory hand and forearm. Keep her greeting pose: her raised hand is on viewer's right, palm outward with five slender mechanically segmented fingers fully visible, hand near the shoulder-to-face height, wrist shows circular brass joint, opposite arm down. Mechanical neck and small cyan light visible. The expression and shoulder orientation match the previous portrait."
+    },
+    "female-happy": {
+      "path": "assets/source/art/managers/robot/female-happy-hd.png",
+      "sha256": "6fa7c03ff4d24d9d4e6132fafb82dbb59876d258f13a4f383122663564125477",
+      "size": [
+        1086,
+        1448
+      ],
+      "alphaBounds128": [
+        143,
+        8,
+        1010,
+        1448
+      ],
+      "transparentPixels": 661188,
+      "partialAlphaPixels": 911203,
+      "tool": "image_gen.imagegen",
+      "prompt": "Precisely edit the supplied 2D pixel-anime female robot art for one dialogue expression. Change ONLY interior facial marks (brows, eyes, and mouth where needed) to be genuinely pleased and laughing: smile curves upward, mouth slightly open with small ivory upper teeth, cheeks rise and soften the lower eyelids, sparse tiny warm cheek marks. Exact image framing, scale, hair, skin tone, side-face outlines, ear, silhouette, all clothing, hands, props and body placement are pixel-locked. Preserve gaze, facial geometry, and the neck apparatus. Keep the image matched to input dimensions and composition, with actual transparent RGBA outside the character. No expression symbols or text. Repaint facial lines crisply at native resolution like the source. Return one complete shoulder-and-waist portrait, no grid and no decorative elements."
+    },
+    "female-sad": {
+      "path": "assets/source/art/managers/robot/female-sad-hd.png",
+      "sha256": "6a003226acd980b7483087aaa86c640f6bc88ef0a8b5c5c50362b791fd73d1ba",
+      "size": [
+        1086,
+        1448
+      ],
+      "alphaBounds128": [
+        145,
+        10,
+        1006,
+        1448
+      ],
+      "transparentPixels": 669997,
+      "partialAlphaPixels": 902417,
+      "tool": "image_gen.imagegen",
+      "prompt": "Precisely edit the supplied 2D pixel-anime female robot art for one dialogue expression. Change ONLY interior facial marks (brows, eyes, and mouth where needed) to be sweet and quietly disappointed: eyebrows lift toward the middle, mouth turns gently down, leafy green gaze remains straight at viewer, no tears or blush. Exact image framing, scale, hair, skin tone, side-face outlines, ear, silhouette, all clothing, hands, props and body placement are pixel-locked. Preserve gaze, facial geometry, and the neck apparatus. Keep the image matched to input dimensions and composition, with actual transparent RGBA outside the character. No expression symbols or text. Repaint facial lines crisply at native resolution like the source. Return one complete shoulder-and-waist portrait, no grid and no decorative elements."
+    },
+    "female-angry": {
+      "path": "assets/source/art/managers/robot/female-angry-hd.png",
+      "sha256": "4448980f8f42ec43c420695f2d495e4ea16d06a9df63ee1cd3d477a9a02b660c",
+      "size": [
+        1086,
+        1448
+      ],
+      "alphaBounds128": [
+        145,
+        8,
+        1008,
+        1448
+      ],
+      "transparentPixels": 687749,
+      "partialAlphaPixels": 884317,
+      "tool": "image_gen.imagegen",
+      "prompt": "Precisely edit the supplied 2D pixel-anime female robot art for one dialogue expression. Change ONLY interior facial marks (brows, eyes, and mouth where needed) to be quietly determined annoyance: brows draw down toward nose, eyes stay open, upper lids narrow slightly, small closed tight mouth angles down, no anger veins or blush. Exact image framing, scale, hair, skin tone, side-face outlines, ear, silhouette, all clothing, hands, props and body placement are pixel-locked. Preserve gaze, facial geometry, and the neck apparatus. Keep the image matched to input dimensions and composition, with actual transparent RGBA outside the character. No expression symbols or text. Repaint facial lines crisply at native resolution like the source. Return one complete shoulder-and-waist portrait, no grid and no decorative elements."
+    },
+    "male-smile": {
+      "path": "assets/source/art/managers/robot/male-smile-hd.png",
+      "sha256": "0c3dba1b80af2d30eec43e852be533b2bdd81ade32645a83ce57227e7f73ec84",
+      "size": [
+        1024,
+        1536
+      ],
+      "alphaBounds128": [
+        30,
+        6,
+        994,
+        1536
+      ],
+      "transparentPixels": 614253,
+      "partialAlphaPixels": 958611,
+      "tool": "image_gen.imagegen",
+      "prompt": "Paint a NEW native high-detail single character portrait for a premium rural anime pixel-art farming game, max detail and resolution. Precise confident contrast-rich contour lines, individually delineated metallic finger hinges, eyelashes, iris glints, fabric seams, gold hardware and hair strands, fine discrete pixel-art clusters, no blur, soft focus, dithering haze, or gradient halo. Keep the lovely muted cream olive and brass palette in references with turquoise indicators. Transparent RGBA true empty surroundings and hand gaps, no text, no diffuse cast shadow. Solo subject from all hair at top to waist near bottom, torso continues cleanly beyond bottom edge, portrait-oriented image, identity and work pose clearly readable on a small 2D game HUD. The character should occupy almost the entire image height, face large enough for visible eyebrows, thin expressive mouth, and fine eye lids. Input 1 is the user's original character concept and palette; input 2 is previous gameplay art for exact action, facing, and approximate crop; input 3 is the human manager art-style reference for crisp edge detail and visual scale only. Keep torso in the same gentle three-quarter turn with eyes at viewer, tiny warm closed-mouth smile. Paint the finely stepped detail at native size rather than enlarged pixel blocks. Absolutely no other characters, props behind subject, borders, lettering, scenery or checkerboard. Preserve short tousled silver hair, turquoise eyes, teal neck LEDs, cream rolled-up shirt and brown suspenders with brass buckles. Carry the small olive/brass diagnostic board close to the belly on viewer's right: dark rectangular glass with fine cyan non-letter lines. Keep the carrying hand fully visible and readable, and the relaxed other upper arm angled down. Mechanical cream arms and brass elbows show at waist. Match previous portrait head and shoulder direction."
+    },
+    "male-happy": {
+      "path": "assets/source/art/managers/robot/male-happy-hd.png",
+      "sha256": "42a4485fb6f481eb55e58a8d1fdcf65ee3f2fcd0ca926cdfc5e3f1a07725935d",
+      "size": [
+        1024,
+        1536
+      ],
+      "alphaBounds128": [
+        30,
+        4,
+        994,
+        1536
+      ],
+      "transparentPixels": 622892,
+      "partialAlphaPixels": 949972,
+      "tool": "image_gen.imagegen",
+      "prompt": "Precisely edit the supplied 2D pixel-anime male robot art for one dialogue expression. Change ONLY interior facial marks (brows, eyes, and mouth where needed) to be genuinely pleased and laughing: smile curves upward, mouth slightly open with small ivory upper teeth, cheeks rise and soften the lower eyelids, sparse tiny warm cheek marks. Exact image framing, scale, hair, skin tone, side-face outlines, ear, silhouette, all clothing, hands, props and body placement are pixel-locked. Preserve gaze, facial geometry, and the neck apparatus. Keep the image matched to input dimensions and composition, with actual transparent RGBA outside the character. No expression symbols or text. Repaint facial lines crisply at native resolution like the source. Return one complete shoulder-and-waist portrait, no grid and no decorative elements."
+    },
+    "male-sad": {
+      "path": "assets/source/art/managers/robot/male-sad-hd.png",
+      "sha256": "2b298009fa1fb060478dc23acf5acd9c9c186792d05932cd15e4bb5800f73773",
+      "size": [
+        1024,
+        1536
+      ],
+      "alphaBounds128": [
+        30,
+        4,
+        995,
+        1536
+      ],
+      "transparentPixels": 620578,
+      "partialAlphaPixels": 952286,
+      "tool": "image_gen.imagegen",
+      "prompt": "Precisely edit the supplied 2D pixel-anime male robot art for one dialogue expression. Change ONLY interior facial marks (brows, eyes, and mouth where needed) to be restrained, quietly disappointed: brows lift toward the middle, mouth turns gently down, turquoise gaze remains straight at viewer, no tears or blush. Exact image framing, scale, hair, skin tone, side-face outlines, ear, silhouette, all clothing, hands, props and body placement are pixel-locked. Preserve gaze, facial geometry, and the neck apparatus. Keep the image matched to input dimensions and composition, with actual transparent RGBA outside the character. No expression symbols or text. Repaint facial lines crisply at native resolution like the source. Return one complete shoulder-and-waist portrait, no grid and no decorative elements."
+    },
+    "male-angry": {
+      "path": "assets/source/art/managers/robot/male-angry-hd.png",
+      "sha256": "42e5c00b04c05377077a777d5b65cefa3eb7ac554a1a81e2694c4d5e124cb8c9",
+      "size": [
+        1024,
+        1536
+      ],
+      "alphaBounds128": [
+        30,
+        4,
+        994,
+        1536
+      ],
+      "transparentPixels": 629871,
+      "partialAlphaPixels": 942993,
+      "tool": "image_gen.imagegen",
+      "prompt": "Precisely edit the supplied 2D pixel-anime male robot art for one dialogue expression. Change ONLY interior facial marks (brows, eyes, and mouth where needed) to be quietly determined annoyance: brows draw down toward nose, eyes stay open, upper lids narrow slightly, small closed tight mouth angles down, no anger veins or blush. Exact image framing, scale, hair, skin tone, side-face outlines, ear, silhouette, all clothing, hands, props and body placement are pixel-locked. Preserve gaze, facial geometry, and the neck apparatus. Keep the image matched to input dimensions and composition, with actual transparent RGBA outside the character. No expression symbols or text. Repaint facial lines crisply at native resolution like the source. Return one complete shoulder-and-waist portrait, no grid and no decorative elements."
+    }
+  },
+  "export": {
+    "script": "scripts/export-robot-portraits.py",
+    "anchors": "assets/source/art/managers/robot/anchors.json",
+    "expressionMethod": "独立绘图原稿内的表情部位按同一原画像素坐标合入，保持原画衣着、道具和透明轮廓",
+    "crop": {
+      "female": [
+        0,
+        0,
+        1086,
+        1060
+      ],
+      "male": [
+        0,
+        0,
+        1024,
+        1250
+      ]
+    },
+    "sourceScale": "LANCZOS 向下采样",
+    "logicalSize": [
+      460,
+      289
+    ],
+    "resultSize": [
+      920,
+      578
+    ],
+    "encoding": "lossless WebP"
+  },
+  "portraits": {
+    "female-smile": {
+      "path": "public/art/managers/portraits/robot/female-smile.webp",
+      "sha256": "35643caa2a3a5e4c601c2011c7f4acf76b99478275c1c00efcdc00b1fd8d7eba",
+      "size": [
+        920,
+        578
+      ],
+      "alphaBounds128": [
+        241,
+        17,
+        697,
+        578
+      ],
+      "transparentPixels": 348803,
+      "partialAlphaPixels": 182416,
+      "encoding": "lossless WebP",
+      "matchesBaseAlpha": true
+    },
+    "female-happy": {
+      "path": "public/art/managers/portraits/robot/female-happy.webp",
+      "sha256": "892afe71a139d0b4b40a775a26ea05c3132a825c97e62785d0856db1c939bab7",
+      "size": [
+        920,
+        578
+      ],
+      "alphaBounds128": [
+        241,
+        17,
+        697,
+        578
+      ],
+      "transparentPixels": 348803,
+      "partialAlphaPixels": 182416,
+      "encoding": "lossless WebP",
+      "matchesBaseAlpha": true
+    },
+    "female-sad": {
+      "path": "public/art/managers/portraits/robot/female-sad.webp",
+      "sha256": "503f0526edd67dbf8fc228e7be408185c66c06bc30404a58c22737bb2f953b6d",
+      "size": [
+        920,
+        578
+      ],
+      "alphaBounds128": [
+        241,
+        17,
+        697,
+        578
+      ],
+      "transparentPixels": 348803,
+      "partialAlphaPixels": 182416,
+      "encoding": "lossless WebP",
+      "matchesBaseAlpha": true
+    },
+    "female-angry": {
+      "path": "public/art/managers/portraits/robot/female-angry.webp",
+      "sha256": "b4c18b7e9540d777c597a58437f4ad0f739a8c7e9a503542e8fc01d57b515749",
+      "size": [
+        920,
+        578
+      ],
+      "alphaBounds128": [
+        241,
+        17,
+        697,
+        578
+      ],
+      "transparentPixels": 348803,
+      "partialAlphaPixels": 182416,
+      "encoding": "lossless WebP",
+      "matchesBaseAlpha": true
+    },
+    "male-smile": {
+      "path": "public/art/managers/portraits/robot/male-smile.webp",
+      "sha256": "c918b2e45d48d587386afa6acc5d88c32f858c8c7f3fa7c0839e4f6a6749759a",
+      "size": [
+        920,
+        578
+      ],
+      "alphaBounds128": [
+        221,
+        15,
+        657,
+        578
+      ],
+      "transparentPixels": 380649,
+      "partialAlphaPixels": 150453,
+      "encoding": "lossless WebP",
+      "matchesBaseAlpha": true
+    },
+    "male-happy": {
+      "path": "public/art/managers/portraits/robot/male-happy.webp",
+      "sha256": "58726a5095fd571b5965342e5f636394af933a696f36c7a18e4e845118d14e5f",
+      "size": [
+        920,
+        578
+      ],
+      "alphaBounds128": [
+        221,
+        15,
+        657,
+        578
+      ],
+      "transparentPixels": 380649,
+      "partialAlphaPixels": 150453,
+      "encoding": "lossless WebP",
+      "matchesBaseAlpha": true
+    },
+    "male-sad": {
+      "path": "public/art/managers/portraits/robot/male-sad.webp",
+      "sha256": "e678fdc09cd522faa86dcf26de1e236657ae2b335dedcffc15934e39febd7602",
+      "size": [
+        920,
+        578
+      ],
+      "alphaBounds128": [
+        221,
+        15,
+        657,
+        578
+      ],
+      "transparentPixels": 380649,
+      "partialAlphaPixels": 150453,
+      "encoding": "lossless WebP",
+      "matchesBaseAlpha": true
+    },
+    "male-angry": {
+      "path": "public/art/managers/portraits/robot/male-angry.webp",
+      "sha256": "0e00e9b8ae296f76a7da84a8055a5b1a317933277ed453b223eb93b514a4a3da",
+      "size": [
+        920,
+        578
+      ],
+      "alphaBounds128": [
+        221,
+        15,
+        657,
+        578
+      ],
+      "transparentPixels": 380649,
+      "partialAlphaPixels": 150453,
+      "encoding": "lossless WebP",
+      "matchesBaseAlpha": true
+    }
+  }
+}

@@ -1,0 +1,380 @@
+{
+  "baseline": "0f90d57",
+  "method": "builtin imagegen light/weather edit, one full panorama per variant",
+  "runtimeTransform": "center-crop to 3:1, Lanczos downsample to 960x320, lossless RGB WebP",
+  "variants": [
+    {
+      "role": "refining",
+      "variant": "dawn",
+      "prompt": "Use case: lighting-weather edit.\nAsset type: game environment banner, full-bleed extremely wide 3:1 exact source composition, crisp detailed pixel artwork.\nInput image 1 is the single exact edit target: physically repaint this same scene into dawn. Preserve the original camera, crop, perspective, horizon, width, height and every object and architectural landmark anchored at the same position. Left arched leaded window and purple wisteria, left cabinet of glass bottles and stills, exact bare cream center wall under the existing hanging bronze lamp, right worktable and occupied pots under a stone arch opening onto an orchard and hilltop villa. Preserve the exact foreground floor and rug and the tabletop silhouettes.\nLighting and atmosphere: Clear early dawn just after sunrise. Paint luminous pale apricot and blush-pink low sky fading into powder blue, slanting soft rose light reaching only the exposed openings and threshold, dew sparkle on existing exterior foliage, cool violet-blue long shadows indoors and on sheltered ground. Dawn reads softly lit and distinctly brighter than night, with very pale clear sky, not orange sunset.\nKeep the source's polished detailed game pixel-art rendering with crisp discrete pixel clusters, etched texture and fine contours; hand-draw the local lighting, reflections, shadow directions and sky. Repaint each material to react to the actual atmosphere. Render specific light pools instead of applying a uniform color tint; avoid smooth-painted appearance, photorealism, excessive fog, filters, artificial bloom and clipped deep shadow. Do not zoom, move, resize, replace or add structures or props; no characters, lettering, logo, black bars, panels, padding or frame. The artwork must fill the exact original panorama edge to edge.",
+      "base": "public/art/managers/backgrounds/refining.webp",
+      "source": "assets/source/art/scene-variants/managers/backgrounds/refining-dawn.png",
+      "sourcePixels": [
+        2170,
+        725
+      ],
+      "sourceSha256": "fe04e7cec1f4fa89ce9cc5ae90ee3e2779b08c77fcb3df611642ca28630b2671",
+      "runtime": "public/art/scene-variants/managers/backgrounds/refining-dawn.webp",
+      "runtimePixels": [
+        960,
+        320
+      ],
+      "runtimeSha256": "badaf9d27b3b5790ff43c75742b63f7b0d64eb04f41f0a57ff8a500f432deb89"
+    },
+    {
+      "role": "refining",
+      "variant": "sunset",
+      "prompt": "Use case: lighting-weather edit.\nAsset type: game environment banner, full-bleed extremely wide 3:1 exact source composition, crisp detailed pixel artwork.\nInput image 1 is the single exact edit target: physically repaint this same scene into sunset. Preserve the original camera, crop, perspective, horizon, width, height and every object and architectural landmark anchored at the same position. Left arched leaded window and purple wisteria, left cabinet of glass bottles and stills, exact bare cream center wall under the existing hanging bronze lamp, right worktable and occupied pots under a stone arch opening onto an orchard and hilltop villa. Preserve the exact foreground floor and rug and the tabletop silhouettes.\nLighting and atmosphere: Clear sunset near the horizon. Paint a blazing peach and vermilion glow low on the horizon with lavender above, copper-colored lateral rays and long violet shadows from openings and existing objects, saturated warm reflected light, dusk beginning only in deep corners. Sunset reads rich and distinctly warmer and more saturated than dawn.\nKeep the source's polished detailed game pixel-art rendering with crisp discrete pixel clusters, etched texture and fine contours; hand-draw the local lighting, reflections, shadow directions and sky. Repaint each material to react to the actual atmosphere. Render specific light pools instead of applying a uniform color tint; avoid smooth-painted appearance, photorealism, excessive fog, filters, artificial bloom and clipped deep shadow. Do not zoom, move, resize, replace or add structures or props; no characters, lettering, logo, black bars, panels, padding or frame. The artwork must fill the exact original panorama edge to edge.",
+      "base": "public/art/managers/backgrounds/refining.webp",
+      "source": "assets/source/art/scene-variants/managers/backgrounds/refining-sunset.png",
+      "sourcePixels": [
+        2170,
+        725
+      ],
+      "sourceSha256": "8a1379cf38a0f2de4495385ce34a3ccfc12915fc36d0e87dfb9dac6f8a3b8187",
+      "runtime": "public/art/scene-variants/managers/backgrounds/refining-sunset.webp",
+      "runtimePixels": [
+        960,
+        320
+      ],
+      "runtimeSha256": "32305835f9763bc07fdc8cdfb0fb5c624c8c40ea4b20137ca985903be7674042"
+    },
+    {
+      "role": "refining",
+      "variant": "night",
+      "prompt": "Use case: lighting-weather edit.\nAsset type: game environment banner, full-bleed extremely wide 3:1 exact source composition, crisp detailed pixel artwork.\nInput image 1 is the single exact edit target: physically repaint this same scene into night. Preserve the original camera, crop, perspective, horizon, width, height and every object and architectural landmark anchored at the same position. Left arched leaded window and purple wisteria, left cabinet of glass bottles and stills, exact bare cream center wall under the existing hanging bronze lamp, right worktable and occupied pots under a stone arch opening onto an orchard and hilltop villa. Preserve the exact foreground floor and rug and the tabletop silhouettes.\nLighting and atmosphere: Clear late night. Paint deep indigo sky with sparse tiny stars wherever sky is visible, cool directional moonlight glazing outdoor surfaces, existing lanterns providing small honey-amber pools reflecting on nearby surfaces; shaded areas still readable in a dark blue and purple palette. No precipitation. Everything securely recognizable.\nKeep the source's polished detailed game pixel-art rendering with crisp discrete pixel clusters, etched texture and fine contours; hand-draw the local lighting, reflections, shadow directions and sky. Repaint each material to react to the actual atmosphere. Render specific light pools instead of applying a uniform color tint; avoid smooth-painted appearance, photorealism, excessive fog, filters, artificial bloom and clipped deep shadow. Do not zoom, move, resize, replace or add structures or props; no characters, lettering, logo, black bars, panels, padding or frame. The artwork must fill the exact original panorama edge to edge.",
+      "base": "public/art/managers/backgrounds/refining.webp",
+      "source": "assets/source/art/scene-variants/managers/backgrounds/refining-night.png",
+      "sourcePixels": [
+        2170,
+        725
+      ],
+      "sourceSha256": "e56bd5386fe88d3ec1751ad1b3f8b22191407a143351f15744506ab6d083379f",
+      "runtime": "public/art/scene-variants/managers/backgrounds/refining-night.webp",
+      "runtimePixels": [
+        960,
+        320
+      ],
+      "runtimeSha256": "910bbc0e629278b7d03928991f4f8cc617f79bda3b03d9dbbc91621d66b6aec5"
+    },
+    {
+      "role": "refining",
+      "variant": "rain-day",
+      "prompt": "Use case: lighting-weather edit.\nAsset type: game environment banner, full-bleed extremely wide 3:1 exact source composition, crisp detailed pixel artwork.\nInput image 1 is the single exact edit target: physically repaint this same scene into rain-day. Preserve the original camera, crop, perspective, horizon, width, height and every object and architectural landmark anchored at the same position. Left arched leaded window and purple wisteria, left cabinet of glass bottles and stills, exact bare cream center wall under the existing hanging bronze lamp, right worktable and occupied pots under a stone arch opening onto an orchard and hilltop villa. Preserve the exact foreground floor and rug and the tabletop silhouettes.\nLighting and atmosphere: Steady daytime rainfall under a bright silver-blue overcast sky. Paint silver cyan daylight reflections on wet outside surfaces and window panes, darker wet foliage and outdoor stone, small puddles or ripple accents outside only. Interior is fully dry and illuminated by soft cool diffuse daylight from the existing apertures. Retain strong detail and clear light visibility. Leave active falling rain streaks to the game animation, no foreground overlay.\nKeep the source's polished detailed game pixel-art rendering with crisp discrete pixel clusters, etched texture and fine contours; hand-draw the local lighting, reflections, shadow directions and sky. Repaint each material to react to the actual atmosphere. Render specific light pools instead of applying a uniform color tint; avoid smooth-painted appearance, photorealism, excessive fog, filters, artificial bloom and clipped deep shadow. Do not zoom, move, resize, replace or add structures or props; no characters, lettering, logo, black bars, panels, padding or frame. The artwork must fill the exact original panorama edge to edge.",
+      "base": "public/art/managers/backgrounds/refining.webp",
+      "source": "assets/source/art/scene-variants/managers/backgrounds/refining-rain-day.png",
+      "sourcePixels": [
+        2170,
+        725
+      ],
+      "sourceSha256": "2f1c8b8f03364fd6b051e985860d6900e41a0ca3d4dcdbf40422dbe8703a0dcf",
+      "runtime": "public/art/scene-variants/managers/backgrounds/refining-rain-day.webp",
+      "runtimePixels": [
+        960,
+        320
+      ],
+      "runtimeSha256": "e6e044603cf1b2f18bdbd739af61bb68190a7eb43351336d2f71d2ded6aa8829"
+    },
+    {
+      "role": "refining",
+      "variant": "rain-night",
+      "prompt": "Use case: lighting-weather edit.\nAsset type: game environment banner, full-bleed extremely wide 3:1 exact source composition, crisp detailed pixel artwork.\nInput image 1 is the single exact edit target: physically repaint this same scene into rain-night. Preserve the original camera, crop, perspective, horizon, width, height and every object and architectural landmark anchored at the same position. Left arched leaded window and purple wisteria, left cabinet of glass bottles and stills, exact bare cream center wall under the existing hanging bronze lamp, right worktable and occupied pots under a stone arch opening onto an orchard and hilltop villa. Preserve the exact foreground floor and rug and the tabletop silhouettes.\nLighting and atmosphere: Late-night rainstorm without lightning; paint a dark steel-blue clouded sky without stars, cyan reflections on wet ground outside and moisture on exterior glass, soft localized warm existing lantern lighting against the cool scene, silver and gold small reflections outdoors. Keep indoor/sheltered floors dry and readable, ambient light stays distinctly dark. Leave active falling rain streaks to the game animation, no foreground overlay.\nKeep the source's polished detailed game pixel-art rendering with crisp discrete pixel clusters, etched texture and fine contours; hand-draw the local lighting, reflections, shadow directions and sky. Repaint each material to react to the actual atmosphere. Render specific light pools instead of applying a uniform color tint; avoid smooth-painted appearance, photorealism, excessive fog, filters, artificial bloom and clipped deep shadow. Do not zoom, move, resize, replace or add structures or props; no characters, lettering, logo, black bars, panels, padding or frame. The artwork must fill the exact original panorama edge to edge.",
+      "base": "public/art/managers/backgrounds/refining.webp",
+      "source": "assets/source/art/scene-variants/managers/backgrounds/refining-rain-night.png",
+      "sourcePixels": [
+        2170,
+        725
+      ],
+      "sourceSha256": "01109f34620a9d2b87d0b286a10062ac028072aebc1a98d8c0cb0e48ef43f37b",
+      "runtime": "public/art/scene-variants/managers/backgrounds/refining-rain-night.webp",
+      "runtimePixels": [
+        960,
+        320
+      ],
+      "runtimeSha256": "10db01e21c2af6a22f969f4aaa7916bc42485a58859b4daef3826cbc089719af"
+    },
+    {
+      "role": "research",
+      "variant": "dawn",
+      "prompt": "Use case: lighting-weather edit.\nAsset type: game environment banner, full-bleed extremely wide 3:1 exact source composition, crisp detailed pixel artwork.\nInput image 1 is the single exact edit target: physically repaint this same scene into dawn. Preserve the original camera, crop, perspective, horizon, width, height and every object and architectural landmark anchored at the same position. The arched glass orchard window on the left, central tall teal shelves and ladder and their exact desk and amber task lamp in front, framed botany specimens on the back wall, arched terrace at far right, rug and wood chair. Preserve exact shelf, opening, and desk geometry.\nLighting and atmosphere: Clear early dawn just after sunrise. Paint luminous pale apricot and blush-pink low sky fading into powder blue, slanting soft rose light reaching only the exposed openings and threshold, dew sparkle on existing exterior foliage, cool violet-blue long shadows indoors and on sheltered ground. Dawn reads softly lit and distinctly brighter than night, with very pale clear sky, not orange sunset.\nKeep the source's polished detailed game pixel-art rendering with crisp discrete pixel clusters, etched texture and fine contours; hand-draw the local lighting, reflections, shadow directions and sky. Repaint each material to react to the actual atmosphere. Render specific light pools instead of applying a uniform color tint; avoid smooth-painted appearance, photorealism, excessive fog, filters, artificial bloom and clipped deep shadow. Do not zoom, move, resize, replace or add structures or props; no characters, lettering, logo, black bars, panels, padding or frame. The artwork must fill the exact original panorama edge to edge.",
+      "base": "public/art/managers/backgrounds/research.webp",
+      "source": "assets/source/art/scene-variants/managers/backgrounds/research-dawn.png",
+      "sourcePixels": [
+        2170,
+        725
+      ],
+      "sourceSha256": "d0187206519c11e7baab40df74486ea2c15d9c1cba9af60efe962fc9ed8cd7eb",
+      "runtime": "public/art/scene-variants/managers/backgrounds/research-dawn.webp",
+      "runtimePixels": [
+        960,
+        320
+      ],
+      "runtimeSha256": "7a617e29aab87281b8b1be2549e27d1de49eb53f065e279d061e4e881540b10d"
+    },
+    {
+      "role": "research",
+      "variant": "sunset",
+      "prompt": "Use case: lighting-weather edit.\nAsset type: game environment banner, full-bleed extremely wide 3:1 exact source composition, crisp detailed pixel artwork.\nInput image 1 is the single exact edit target: physically repaint this same scene into sunset. Preserve the original camera, crop, perspective, horizon, width, height and every object and architectural landmark anchored at the same position. The arched glass orchard window on the left, central tall teal shelves and ladder and their exact desk and amber task lamp in front, framed botany specimens on the back wall, arched terrace at far right, rug and wood chair. Preserve exact shelf, opening, and desk geometry.\nLighting and atmosphere: Clear sunset near the horizon. Paint a blazing peach and vermilion glow low on the horizon with lavender above, copper-colored lateral rays and long violet shadows from openings and existing objects, saturated warm reflected light, dusk beginning only in deep corners. Sunset reads rich and distinctly warmer and more saturated than dawn.\nKeep the source's polished detailed game pixel-art rendering with crisp discrete pixel clusters, etched texture and fine contours; hand-draw the local lighting, reflections, shadow directions and sky. Repaint each material to react to the actual atmosphere. Render specific light pools instead of applying a uniform color tint; avoid smooth-painted appearance, photorealism, excessive fog, filters, artificial bloom and clipped deep shadow. Do not zoom, move, resize, replace or add structures or props; no characters, lettering, logo, black bars, panels, padding or frame. The artwork must fill the exact original panorama edge to edge.",
+      "base": "public/art/managers/backgrounds/research.webp",
+      "source": "assets/source/art/scene-variants/managers/backgrounds/research-sunset.png",
+      "sourcePixels": [
+        2170,
+        725
+      ],
+      "sourceSha256": "4e84944aa88a39fe877482df8821db8fc48093feb7e3c25d9198e02fd793896e",
+      "runtime": "public/art/scene-variants/managers/backgrounds/research-sunset.webp",
+      "runtimePixels": [
+        960,
+        320
+      ],
+      "runtimeSha256": "5a6f31c411665da2d6149abdceeff9ca61c07125cc6e652f622b76abc5b1e47c"
+    },
+    {
+      "role": "research",
+      "variant": "night",
+      "prompt": "Use case: lighting-weather edit.\nAsset type: game environment banner, full-bleed extremely wide 3:1 exact source composition, crisp detailed pixel artwork.\nInput image 1 is the single exact edit target: physically repaint this same scene into night. Preserve the original camera, crop, perspective, horizon, width, height and every object and architectural landmark anchored at the same position. The arched glass orchard window on the left, central tall teal shelves and ladder and their exact desk and amber task lamp in front, framed botany specimens on the back wall, arched terrace at far right, rug and wood chair. Preserve exact shelf, opening, and desk geometry.\nLighting and atmosphere: Clear late night. Paint deep indigo sky with sparse tiny stars wherever sky is visible, cool directional moonlight glazing outdoor surfaces, existing lanterns providing small honey-amber pools reflecting on nearby surfaces; shaded areas still readable in a dark blue and purple palette. No precipitation. Everything securely recognizable.\nKeep the source's polished detailed game pixel-art rendering with crisp discrete pixel clusters, etched texture and fine contours; hand-draw the local lighting, reflections, shadow directions and sky. Repaint each material to react to the actual atmosphere. Render specific light pools instead of applying a uniform color tint; avoid smooth-painted appearance, photorealism, excessive fog, filters, artificial bloom and clipped deep shadow. Do not zoom, move, resize, replace or add structures or props; no characters, lettering, logo, black bars, panels, padding or frame. The artwork must fill the exact original panorama edge to edge.",
+      "base": "public/art/managers/backgrounds/research.webp",
+      "source": "assets/source/art/scene-variants/managers/backgrounds/research-night.png",
+      "sourcePixels": [
+        2170,
+        725
+      ],
+      "sourceSha256": "2a048981cc00e16c1259b2fa770154a55da096500fccd6237a5f80b6fb2649d9",
+      "runtime": "public/art/scene-variants/managers/backgrounds/research-night.webp",
+      "runtimePixels": [
+        960,
+        320
+      ],
+      "runtimeSha256": "08581b7b910757ed440f547cae056595375037cbe8051edf5da178579d23b007"
+    },
+    {
+      "role": "research",
+      "variant": "rain-day",
+      "prompt": "Use case: lighting-weather edit.\nAsset type: game environment banner, full-bleed extremely wide 3:1 exact source composition, crisp detailed pixel artwork.\nInput image 1 is the single exact edit target: physically repaint this same scene into rain-day. Preserve the original camera, crop, perspective, horizon, width, height and every object and architectural landmark anchored at the same position. The arched glass orchard window on the left, central tall teal shelves and ladder and their exact desk and amber task lamp in front, framed botany specimens on the back wall, arched terrace at far right, rug and wood chair. Preserve exact shelf, opening, and desk geometry.\nLighting and atmosphere: Steady daytime rainfall under a bright silver-blue overcast sky. Paint silver cyan daylight reflections on wet outside surfaces and window panes, darker wet foliage and outdoor stone, small puddles or ripple accents outside only. Interior is fully dry and illuminated by soft cool diffuse daylight from the existing apertures. Retain strong detail and clear light visibility. Leave active falling rain streaks to the game animation, no foreground overlay.\nKeep the source's polished detailed game pixel-art rendering with crisp discrete pixel clusters, etched texture and fine contours; hand-draw the local lighting, reflections, shadow directions and sky. Repaint each material to react to the actual atmosphere. Render specific light pools instead of applying a uniform color tint; avoid smooth-painted appearance, photorealism, excessive fog, filters, artificial bloom and clipped deep shadow. Do not zoom, move, resize, replace or add structures or props; no characters, lettering, logo, black bars, panels, padding or frame. The artwork must fill the exact original panorama edge to edge.",
+      "base": "public/art/managers/backgrounds/research.webp",
+      "source": "assets/source/art/scene-variants/managers/backgrounds/research-rain-day.png",
+      "sourcePixels": [
+        2170,
+        725
+      ],
+      "sourceSha256": "0afe10a2dab47fd45987dffa4dfdb11154799f95bf996e84f70e81ca1a6198ec",
+      "runtime": "public/art/scene-variants/managers/backgrounds/research-rain-day.webp",
+      "runtimePixels": [
+        960,
+        320
+      ],
+      "runtimeSha256": "bb4fb67148a3be2d3d9b76918199e18bc9a54b7acaf43c7fe4af81ec5f6ddb5a"
+    },
+    {
+      "role": "research",
+      "variant": "rain-night",
+      "prompt": "Use case: lighting-weather edit.\nAsset type: game environment banner, full-bleed extremely wide 3:1 exact source composition, crisp detailed pixel artwork.\nInput image 1 is the single exact edit target: physically repaint this same scene into rain-night. Preserve the original camera, crop, perspective, horizon, width, height and every object and architectural landmark anchored at the same position. The arched glass orchard window on the left, central tall teal shelves and ladder and their exact desk and amber task lamp in front, framed botany specimens on the back wall, arched terrace at far right, rug and wood chair. Preserve exact shelf, opening, and desk geometry.\nLighting and atmosphere: Late-night rainstorm without lightning; paint a dark steel-blue clouded sky without stars, cyan reflections on wet ground outside and moisture on exterior glass, soft localized warm existing lantern lighting against the cool scene, silver and gold small reflections outdoors. Keep indoor/sheltered floors dry and readable, ambient light stays distinctly dark. Leave active falling rain streaks to the game animation, no foreground overlay.\nKeep the source's polished detailed game pixel-art rendering with crisp discrete pixel clusters, etched texture and fine contours; hand-draw the local lighting, reflections, shadow directions and sky. Repaint each material to react to the actual atmosphere. Render specific light pools instead of applying a uniform color tint; avoid smooth-painted appearance, photorealism, excessive fog, filters, artificial bloom and clipped deep shadow. Do not zoom, move, resize, replace or add structures or props; no characters, lettering, logo, black bars, panels, padding or frame. The artwork must fill the exact original panorama edge to edge.",
+      "base": "public/art/managers/backgrounds/research.webp",
+      "source": "assets/source/art/scene-variants/managers/backgrounds/research-rain-night.png",
+      "sourcePixels": [
+        2170,
+        725
+      ],
+      "sourceSha256": "44087d8b7c4c5c599e4bfc0cacc389141e9619304ca0c5e79814dca53a12b706",
+      "runtime": "public/art/scene-variants/managers/backgrounds/research-rain-night.webp",
+      "runtimePixels": [
+        960,
+        320
+      ],
+      "runtimeSha256": "d8d9f47df8ab8c051c151df40f44d5e5f6bb886c0bf2714f10224f4b78694adb"
+    },
+    {
+      "role": "tasks",
+      "variant": "dawn",
+      "prompt": "Use case: lighting-weather edit.\nAsset type: game environment banner, full-bleed extremely wide 3:1 exact source composition, crisp detailed pixel artwork.\nInput image 1 is the single exact edit target: physically repaint this same scene into dawn. Preserve the original camera, crop, perspective, horizon, width, height and every object and architectural landmark anchored at the same position. Outdoor cottage stone-and-timber facade and its stairs on the left, central roofed wooden task board with its existing blank parchment sheets, existing willow directly behind and bench on right, distant windmill and little stream bridge at far right. Preserve the exact structure and positioning. Keep parchment blank as in the original, with no writing.\nLighting and atmosphere: Clear early dawn just after sunrise. Paint luminous pale apricot and blush-pink low sky fading into powder blue, slanting soft rose light reaching only the exposed openings and threshold, dew sparkle on existing exterior foliage, cool violet-blue long shadows indoors and on sheltered ground. Dawn reads softly lit and distinctly brighter than night, with very pale clear sky, not orange sunset.\nKeep the source's polished detailed game pixel-art rendering with crisp discrete pixel clusters, etched texture and fine contours; hand-draw the local lighting, reflections, shadow directions and sky. Repaint each material to react to the actual atmosphere. Render specific light pools instead of applying a uniform color tint; avoid smooth-painted appearance, photorealism, excessive fog, filters, artificial bloom and clipped deep shadow. Do not zoom, move, resize, replace or add structures or props; no characters, lettering, logo, black bars, panels, padding or frame. The artwork must fill the exact original panorama edge to edge.",
+      "base": "public/art/managers/backgrounds/tasks.webp",
+      "source": "assets/source/art/scene-variants/managers/backgrounds/tasks-dawn.png",
+      "sourcePixels": [
+        2170,
+        725
+      ],
+      "sourceSha256": "04aa62945634059190e875dd0fbce95412a4dd691fd27e66add6c6f0e3a52601",
+      "runtime": "public/art/scene-variants/managers/backgrounds/tasks-dawn.webp",
+      "runtimePixels": [
+        960,
+        320
+      ],
+      "runtimeSha256": "915eefce5f38e4134a5a57b0c1488e38588fbac3f26b07c127a7c9fc7fb824b7"
+    },
+    {
+      "role": "tasks",
+      "variant": "sunset",
+      "prompt": "Use case: lighting-weather edit.\nAsset type: game environment banner, full-bleed extremely wide 3:1 exact source composition, crisp detailed pixel artwork.\nInput image 1 is the single exact edit target: physically repaint this same scene into sunset. Preserve the original camera, crop, perspective, horizon, width, height and every object and architectural landmark anchored at the same position. Outdoor cottage stone-and-timber facade and its stairs on the left, central roofed wooden task board with its existing blank parchment sheets, existing willow directly behind and bench on right, distant windmill and little stream bridge at far right. Preserve the exact structure and positioning. Keep parchment blank as in the original, with no writing.\nLighting and atmosphere: Clear sunset near the horizon. Paint a blazing peach and vermilion glow low on the horizon with lavender above, copper-colored lateral rays and long violet shadows from openings and existing objects, saturated warm reflected light, dusk beginning only in deep corners. Sunset reads rich and distinctly warmer and more saturated than dawn.\nKeep the source's polished detailed game pixel-art rendering with crisp discrete pixel clusters, etched texture and fine contours; hand-draw the local lighting, reflections, shadow directions and sky. Repaint each material to react to the actual atmosphere. Render specific light pools instead of applying a uniform color tint; avoid smooth-painted appearance, photorealism, excessive fog, filters, artificial bloom and clipped deep shadow. Do not zoom, move, resize, replace or add structures or props; no characters, lettering, logo, black bars, panels, padding or frame. The artwork must fill the exact original panorama edge to edge.",
+      "base": "public/art/managers/backgrounds/tasks.webp",
+      "source": "assets/source/art/scene-variants/managers/backgrounds/tasks-sunset.png",
+      "sourcePixels": [
+        2170,
+        725
+      ],
+      "sourceSha256": "b6fc64fc953d50dd6803216afe3eed56bdf9b034c1f6ccb1b76431120fcd327c",
+      "runtime": "public/art/scene-variants/managers/backgrounds/tasks-sunset.webp",
+      "runtimePixels": [
+        960,
+        320
+      ],
+      "runtimeSha256": "d00bf4920e938df41a831dc45e45a51490fcdffc462fbd1fff20d918e8a64bd6"
+    },
+    {
+      "role": "tasks",
+      "variant": "night",
+      "prompt": "Use case: lighting-weather edit.\nAsset type: game environment banner, full-bleed extremely wide 3:1 exact source composition, crisp detailed pixel artwork.\nInput image 1 is the single exact edit target: physically repaint this same scene into night. Preserve the original camera, crop, perspective, horizon, width, height and every object and architectural landmark anchored at the same position. Outdoor cottage stone-and-timber facade and its stairs on the left, central roofed wooden task board with its existing blank parchment sheets, existing willow directly behind and bench on right, distant windmill and little stream bridge at far right. Preserve the exact structure and positioning. Keep parchment blank as in the original, with no writing.\nLighting and atmosphere: Clear late night. Paint deep indigo sky with sparse tiny stars wherever sky is visible, cool directional moonlight glazing outdoor surfaces, existing lanterns providing small honey-amber pools reflecting on nearby surfaces; shaded areas still readable in a dark blue and purple palette. No precipitation. Everything securely recognizable.\nKeep the source's polished detailed game pixel-art rendering with crisp discrete pixel clusters, etched texture and fine contours; hand-draw the local lighting, reflections, shadow directions and sky. Repaint each material to react to the actual atmosphere. Render specific light pools instead of applying a uniform color tint; avoid smooth-painted appearance, photorealism, excessive fog, filters, artificial bloom and clipped deep shadow. Do not zoom, move, resize, replace or add structures or props; no characters, lettering, logo, black bars, panels, padding or frame. The artwork must fill the exact original panorama edge to edge.",
+      "base": "public/art/managers/backgrounds/tasks.webp",
+      "source": "assets/source/art/scene-variants/managers/backgrounds/tasks-night.png",
+      "sourcePixels": [
+        2170,
+        725
+      ],
+      "sourceSha256": "7c8006a8a747d2f993d41cb53d948f59b671026ae6f23bbe98d9c88e08a7a6b1",
+      "runtime": "public/art/scene-variants/managers/backgrounds/tasks-night.webp",
+      "runtimePixels": [
+        960,
+        320
+      ],
+      "runtimeSha256": "ef21b1f3cf084288265b3b00c4f166324e9a3ab1d1c3758e5d92171485164e10"
+    },
+    {
+      "role": "tasks",
+      "variant": "rain-day",
+      "prompt": "Use case: lighting-weather edit.\nAsset type: game environment banner, full-bleed extremely wide 3:1 exact source composition, crisp detailed pixel artwork.\nInput image 1 is the single exact edit target: physically repaint this same scene into rain-day. Preserve the original camera, crop, perspective, horizon, width, height and every object and architectural landmark anchored at the same position. Outdoor cottage stone-and-timber facade and its stairs on the left, central roofed wooden task board with its existing blank parchment sheets, existing willow directly behind and bench on right, distant windmill and little stream bridge at far right. Preserve the exact structure and positioning. Keep parchment blank as in the original, with no writing.\nLighting and atmosphere: Steady daytime rainfall under a bright silver-blue overcast sky. Paint silver cyan daylight reflections on wet outside surfaces and window panes, darker wet foliage and outdoor stone, small puddles or ripple accents outside only. Interior is fully dry and illuminated by soft cool diffuse daylight from the existing apertures. Retain strong detail and clear light visibility. Leave active falling rain streaks to the game animation, no foreground overlay.\nKeep the source's polished detailed game pixel-art rendering with crisp discrete pixel clusters, etched texture and fine contours; hand-draw the local lighting, reflections, shadow directions and sky. Repaint each material to react to the actual atmosphere. Render specific light pools instead of applying a uniform color tint; avoid smooth-painted appearance, photorealism, excessive fog, filters, artificial bloom and clipped deep shadow. Do not zoom, move, resize, replace or add structures or props; no characters, lettering, logo, black bars, panels, padding or frame. The artwork must fill the exact original panorama edge to edge.",
+      "base": "public/art/managers/backgrounds/tasks.webp",
+      "source": "assets/source/art/scene-variants/managers/backgrounds/tasks-rain-day.png",
+      "sourcePixels": [
+        2170,
+        725
+      ],
+      "sourceSha256": "d0859bb2de01064e228248c57ac710a5c3b2f435855a6c56ea8a2580b98f1961",
+      "runtime": "public/art/scene-variants/managers/backgrounds/tasks-rain-day.webp",
+      "runtimePixels": [
+        960,
+        320
+      ],
+      "runtimeSha256": "3fd59870e2e5cdb6d9478e158620483f5300cfdf5e343b6ebf2ae35602533979"
+    },
+    {
+      "role": "tasks",
+      "variant": "rain-night",
+      "prompt": "Use case: lighting-weather edit.\nAsset type: game environment banner, full-bleed extremely wide 3:1 exact source composition, crisp detailed pixel artwork.\nInput image 1 is the single exact edit target: physically repaint this same scene into rain-night. Preserve the original camera, crop, perspective, horizon, width, height and every object and architectural landmark anchored at the same position. Outdoor cottage stone-and-timber facade and its stairs on the left, central roofed wooden task board with its existing blank parchment sheets, existing willow directly behind and bench on right, distant windmill and little stream bridge at far right. Preserve the exact structure and positioning. Keep parchment blank as in the original, with no writing.\nLighting and atmosphere: Late-night rainstorm without lightning; paint a dark steel-blue clouded sky without stars, cyan reflections on wet ground outside and moisture on exterior glass, soft localized warm existing lantern lighting against the cool scene, silver and gold small reflections outdoors. Keep indoor/sheltered floors dry and readable, ambient light stays distinctly dark. Leave active falling rain streaks to the game animation, no foreground overlay.\nKeep the source's polished detailed game pixel-art rendering with crisp discrete pixel clusters, etched texture and fine contours; hand-draw the local lighting, reflections, shadow directions and sky. Repaint each material to react to the actual atmosphere. Render specific light pools instead of applying a uniform color tint; avoid smooth-painted appearance, photorealism, excessive fog, filters, artificial bloom and clipped deep shadow. Do not zoom, move, resize, replace or add structures or props; no characters, lettering, logo, black bars, panels, padding or frame. The artwork must fill the exact original panorama edge to edge.",
+      "base": "public/art/managers/backgrounds/tasks.webp",
+      "source": "assets/source/art/scene-variants/managers/backgrounds/tasks-rain-night.png",
+      "sourcePixels": [
+        2170,
+        725
+      ],
+      "sourceSha256": "33062e42c97857b3406125535c517881fefc2824e3ee4b89aae181362652132c",
+      "runtime": "public/art/scene-variants/managers/backgrounds/tasks-rain-night.webp",
+      "runtimePixels": [
+        960,
+        320
+      ],
+      "runtimeSha256": "b373713c45ed2a0fdab9d86938c7e1d4862b9280ed0ba3cfe90ecc4a251ad7a2"
+    },
+    {
+      "role": "warehouse",
+      "variant": "dawn",
+      "prompt": "Use case: lighting-weather edit.\nAsset type: game environment banner, full-bleed extremely wide 3:1 exact source composition, crisp detailed pixel artwork.\nInput image 1 is the single exact edit target: physically repaint this same scene into dawn. Preserve the original camera, crop, perspective, horizon, width, height and every object and architectural landmark anchored at the same position. Indoor timber warehouse with two stone arched windows and lantern/workbench on the left, sacks and stacked crates on left shelves, existing large double open barn doors in the center with a cart in front-left, distant manor through the opening, planked/storage racks and cobbled floor on right. Maintain exact cart, doorway, stonework, windows, racks and floor geometry.\nLighting and atmosphere: Clear early dawn just after sunrise. Paint luminous pale apricot and blush-pink low sky fading into powder blue, slanting soft rose light reaching only the exposed openings and threshold, dew sparkle on existing exterior foliage, cool violet-blue long shadows indoors and on sheltered ground. Dawn reads softly lit and distinctly brighter than night, with very pale clear sky, not orange sunset.\nKeep the source's polished detailed game pixel-art rendering with crisp discrete pixel clusters, etched texture and fine contours; hand-draw the local lighting, reflections, shadow directions and sky. Repaint each material to react to the actual atmosphere. Render specific light pools instead of applying a uniform color tint; avoid smooth-painted appearance, photorealism, excessive fog, filters, artificial bloom and clipped deep shadow. Do not zoom, move, resize, replace or add structures or props; no characters, lettering, logo, black bars, panels, padding or frame. The artwork must fill the exact original panorama edge to edge.",
+      "base": "public/art/managers/backgrounds/warehouse.webp",
+      "source": "assets/source/art/scene-variants/managers/backgrounds/warehouse-dawn.png",
+      "sourcePixels": [
+        2170,
+        725
+      ],
+      "sourceSha256": "ce35198b01b7f6431d0cbcac438aad6e500f0f0e8d4f672425deacd4d13c6406",
+      "runtime": "public/art/scene-variants/managers/backgrounds/warehouse-dawn.webp",
+      "runtimePixels": [
+        960,
+        320
+      ],
+      "runtimeSha256": "1bb81810581afde648522e6bb27d02fa44a020865c479147a2a0c3e8214a17a0"
+    },
+    {
+      "role": "warehouse",
+      "variant": "sunset",
+      "prompt": "Use case: lighting-weather edit.\nAsset type: game environment banner, full-bleed extremely wide 3:1 exact source composition, crisp detailed pixel artwork.\nInput image 1 is the single exact edit target: physically repaint this same scene into sunset. Preserve the original camera, crop, perspective, horizon, width, height and every object and architectural landmark anchored at the same position. Indoor timber warehouse with two stone arched windows and lantern/workbench on the left, sacks and stacked crates on left shelves, existing large double open barn doors in the center with a cart in front-left, distant manor through the opening, planked/storage racks and cobbled floor on right. Maintain exact cart, doorway, stonework, windows, racks and floor geometry.\nLighting and atmosphere: Clear sunset near the horizon. Paint a blazing peach and vermilion glow low on the horizon with lavender above, copper-colored lateral rays and long violet shadows from openings and existing objects, saturated warm reflected light, dusk beginning only in deep corners. Sunset reads rich and distinctly warmer and more saturated than dawn.\nKeep the source's polished detailed game pixel-art rendering with crisp discrete pixel clusters, etched texture and fine contours; hand-draw the local lighting, reflections, shadow directions and sky. Repaint each material to react to the actual atmosphere. Render specific light pools instead of applying a uniform color tint; avoid smooth-painted appearance, photorealism, excessive fog, filters, artificial bloom and clipped deep shadow. Do not zoom, move, resize, replace or add structures or props; no characters, lettering, logo, black bars, panels, padding or frame. The artwork must fill the exact original panorama edge to edge.",
+      "base": "public/art/managers/backgrounds/warehouse.webp",
+      "source": "assets/source/art/scene-variants/managers/backgrounds/warehouse-sunset.png",
+      "sourcePixels": [
+        2170,
+        725
+      ],
+      "sourceSha256": "e23e937c4a9014fed7af2597bf091c4a4b1c596632e03bb322c0df37f4cd63bd",
+      "runtime": "public/art/scene-variants/managers/backgrounds/warehouse-sunset.webp",
+      "runtimePixels": [
+        960,
+        320
+      ],
+      "runtimeSha256": "555fbe3c5f5e1cd2d305100a26c258e4103760e30bdee0a3d554c2bbee640bcc"
+    },
+    {
+      "role": "warehouse",
+      "variant": "night",
+      "prompt": "Use case: lighting-weather edit.\nAsset type: game environment banner, full-bleed extremely wide 3:1 exact source composition, crisp detailed pixel artwork.\nInput image 1 is the single exact edit target: physically repaint this same scene into night. Preserve the original camera, crop, perspective, horizon, width, height and every object and architectural landmark anchored at the same position. Indoor timber warehouse with two stone arched windows and lantern/workbench on the left, sacks and stacked crates on left shelves, existing large double open barn doors in the center with a cart in front-left, distant manor through the opening, planked/storage racks and cobbled floor on right. Maintain exact cart, doorway, stonework, windows, racks and floor geometry.\nLighting and atmosphere: Clear late night. Paint deep indigo sky with sparse tiny stars wherever sky is visible, cool directional moonlight glazing outdoor surfaces, existing lanterns providing small honey-amber pools reflecting on nearby surfaces; shaded areas still readable in a dark blue and purple palette. No precipitation. Everything securely recognizable.\nKeep the source's polished detailed game pixel-art rendering with crisp discrete pixel clusters, etched texture and fine contours; hand-draw the local lighting, reflections, shadow directions and sky. Repaint each material to react to the actual atmosphere. Render specific light pools instead of applying a uniform color tint; avoid smooth-painted appearance, photorealism, excessive fog, filters, artificial bloom and clipped deep shadow. Do not zoom, move, resize, replace or add structures or props; no characters, lettering, logo, black bars, panels, padding or frame. The artwork must fill the exact original panorama edge to edge.",
+      "base": "public/art/managers/backgrounds/warehouse.webp",
+      "source": "assets/source/art/scene-variants/managers/backgrounds/warehouse-night.png",
+      "sourcePixels": [
+        2170,
+        725
+      ],
+      "sourceSha256": "2297b8b660c6a36af32503058fc18e93a67f489a0fb0dc0932ebbcaae50c4a23",
+      "runtime": "public/art/scene-variants/managers/backgrounds/warehouse-night.webp",
+      "runtimePixels": [
+        960,
+        320
+      ],
+      "runtimeSha256": "906b031465b2b49466a937e17b7e17989999c3af63e750dd35af3210bb0c9c8f"
+    },
+    {
+      "role": "warehouse",
+      "variant": "rain-day",
+      "prompt": "Use case: lighting-weather edit.\nAsset type: game environment banner, full-bleed extremely wide 3:1 exact source composition, crisp detailed pixel artwork.\nInput image 1 is the single exact edit target: physically repaint this same scene into rain-day. Preserve the original camera, crop, perspective, horizon, width, height and every object and architectural landmark anchored at the same position. Indoor timber warehouse with two stone arched windows and lantern/workbench on the left, sacks and stacked crates on left shelves, existing large double open barn doors in the center with a cart in front-left, distant manor through the opening, planked/storage racks and cobbled floor on right. Maintain exact cart, doorway, stonework, windows, racks and floor geometry.\nLighting and atmosphere: Steady daytime rainfall under a bright silver-blue overcast sky. Paint silver cyan daylight reflections on wet outside surfaces and window panes, darker wet foliage and outdoor stone, small puddles or ripple accents outside only. Interior is fully dry and illuminated by soft cool diffuse daylight from the existing apertures. Retain strong detail and clear light visibility. Leave active falling rain streaks to the game animation, no foreground overlay.\nKeep the source's polished detailed game pixel-art rendering with crisp discrete pixel clusters, etched texture and fine contours; hand-draw the local lighting, reflections, shadow directions and sky. Repaint each material to react to the actual atmosphere. Render specific light pools instead of applying a uniform color tint; avoid smooth-painted appearance, photorealism, excessive fog, filters, artificial bloom and clipped deep shadow. Do not zoom, move, resize, replace or add structures or props; no characters, lettering, logo, black bars, panels, padding or frame. The artwork must fill the exact original panorama edge to edge.",
+      "base": "public/art/managers/backgrounds/warehouse.webp",
+      "source": "assets/source/art/scene-variants/managers/backgrounds/warehouse-rain-day.png",
+      "sourcePixels": [
+        2170,
+        725
+      ],
+      "sourceSha256": "fa9bfc13e058355d66f7ccc192f41615fa826d628f0192f7f59c6e9d5647c3cf",
+      "runtime": "public/art/scene-variants/managers/backgrounds/warehouse-rain-day.webp",
+      "runtimePixels": [
+        960,
+        320
+      ],
+      "runtimeSha256": "87c501574c3e30d23dd46e659122d56be524cca230e844ee3c4171df00eae88b"
+    },
+    {
+      "role": "warehouse",
+      "variant": "rain-night",
+      "prompt": "Use case: lighting-weather edit.\nAsset type: game environment banner, full-bleed extremely wide 3:1 exact source composition, crisp detailed pixel artwork.\nInput image 1 is the single exact edit target: physically repaint this same scene into rain-night. Preserve the original camera, crop, perspective, horizon, width, height and every object and architectural landmark anchored at the same position. Indoor timber warehouse with two stone arched windows and lantern/workbench on the left, sacks and stacked crates on left shelves, existing large double open barn doors in the center with a cart in front-left, distant manor through the opening, planked/storage racks and cobbled floor on right. Maintain exact cart, doorway, stonework, windows, racks and floor geometry.\nLighting and atmosphere: Late-night rainstorm without lightning; paint a dark steel-blue clouded sky without stars, cyan reflections on wet ground outside and moisture on exterior glass, soft localized warm existing lantern lighting against the cool scene, silver and gold small reflections outdoors. Keep indoor/sheltered floors dry and readable, ambient light stays distinctly dark. Leave active falling rain streaks to the game animation, no foreground overlay.\nKeep the source's polished detailed game pixel-art rendering with crisp discrete pixel clusters, etched texture and fine contours; hand-draw the local lighting, reflections, shadow directions and sky. Repaint each material to react to the actual atmosphere. Render specific light pools instead of applying a uniform color tint; avoid smooth-painted appearance, photorealism, excessive fog, filters, artificial bloom and clipped deep shadow. Do not zoom, move, resize, replace or add structures or props; no characters, lettering, logo, black bars, panels, padding or frame. The artwork must fill the exact original panorama edge to edge.",
+      "base": "public/art/managers/backgrounds/warehouse.webp",
+      "source": "assets/source/art/scene-variants/managers/backgrounds/warehouse-rain-night.png",
+      "sourcePixels": [
+        2170,
+        725
+      ],
+      "sourceSha256": "f24a3606e0c1c442de2816fc4cf232fd544ef08e47cf0066739cd80c40c3dc06",
+      "runtime": "public/art/scene-variants/managers/backgrounds/warehouse-rain-night.webp",
+      "runtimePixels": [
+        960,
+        320
+      ],
+      "runtimeSha256": "22925ae745d1fc5631b7ba8efc5651b1ab9e3b01a2ac51c999487d8bb1d6f924"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "/workspace/scratch/ae6ddce75e7c/weather-west-evidence/full-banner-sheet.png",
+      "sha256": "87274d6c9aad1e16256d6cf85e8012adf7d9dc73b0d6730296ea3d1726ed46d5",
+      "note": "证据图仅本地保存"
+    },
+    {
+      "path": "/workspace/scratch/ae6ddce75e7c/weather-west-evidence/phone-banner-sheet.png",
+      "sha256": "327d59a7201057fa876dea2e9990d7d66da54a681070a3c6eeb4b62e410cf263",
+      "note": "证据图仅本地保存"
+    }
+  ],
+  "runtimeStatus": "未验证游戏运行与真实切换体验"
+}

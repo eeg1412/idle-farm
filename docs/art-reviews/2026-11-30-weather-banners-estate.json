@@ -1,0 +1,575 @@
+{
+  "date": "2026-11-30",
+  "dayBaselineCommit": "0f90d5761c72c49f7c5ed5d0208b37eefb6500e2",
+  "inspect": {
+    "fileDisplay": "960×320",
+    "mobileBannerSimulation": "390×176, centered cover",
+    "sheetCommand": "python3 banner-east-evidence/manifest.py"
+  },
+  "roleGroups": {
+    "estate": {
+      "name": "经营",
+      "dayReference": {
+        "path": "public/art/managers/backgrounds/estate.webp",
+        "sha256": "250a3fd30fe688e71a87b130966870d742715ebacddf269e7bbda1aab93ae52a",
+        "width": 960,
+        "height": 320,
+        "byteLength": 117820,
+        "format": "WEBP"
+      },
+      "variants": {
+        "dawn": {
+          "method": "builtin imagegen lighting-weather edit",
+          "editTarget": "public/art/managers/backgrounds/estate.webp",
+          "generationFile": "exec-b60291cd-151c-4571-9836-6cafff8921c4.png",
+          "prompt": "Use case: lighting-weather. Edit the supplied finished pixel-art game backdrop. Create exactly one complete 3:1 panoramic background painting. Repaint the illumination, cast shadows, distant atmosphere and responsive surface pixels in place. Clear early morning. Pale amber-rose light comes from low right, low mist near the distant valley and horizon, blue-lavender shadows, dew catching light. The mood is brightening and fresh; do not change to sunset. Scene landmarks and camera are locked: Apple tree, barrel and well at far left. Broad half-timbered house centered left, its gable, two flanking lanterns and recessed doorway unchanged. Gate and the road bend toward the right, open lawn, willow, and distant church. Use the input as a close visual geometry reference: do not move, rescale, crop or repeat architecture, horizon, foliage clusters or foreground. Keep 16-bit/32-bit hand-drawn pixel texture with clearly edged, dense small clusters. No blur, overlay, readable text, border or new subjects. The game adds moving raindrops, so communicate the rain through clouds, wet material, puddles/mist and delicate ripple glints, without long painted diagonal rain lines. Keep all geometry of the input within the same central 3:1 panoramic strip, fitted left to right. If the generator uses a taller format, extend only expendable sky and ground beyond the strip on the top and bottom, never put essential objects beyond that strip.",
+          "source": {
+            "path": "assets/source/art/scene-variants/managers/backgrounds/estate-dawn.png",
+            "sha256": "63b5f82fd406ce9c0218a0fbc1c4611263a8d19dab8d64717cc85d6c0bf4b896",
+            "width": 2170,
+            "height": 725,
+            "byteLength": 3458069,
+            "format": "PNG"
+          },
+          "webp": {
+            "path": "public/art/scene-variants/managers/backgrounds/estate-dawn.webp",
+            "sha256": "88fb94943caaf6cd2f312746f7a815b6d24d03fd1763395e3a81aa2d13a3feaa",
+            "width": 960,
+            "height": 320,
+            "byteLength": 126584,
+            "format": "WEBP"
+          },
+          "export": "ImageOps.fit(RGB, (960,320), LANCZOS); WEBP quality=85 method=6"
+        },
+        "sunset": {
+          "method": "builtin imagegen lighting-weather edit",
+          "editTarget": "public/art/managers/backgrounds/estate.webp",
+          "generationFile": "exec-538ff63b-ebab-451a-bebb-553640a4e003.png",
+          "prompt": "Use case: lighting-weather. Closely edit this exact original 3:1 game panorama into a clear dry evening about 25 minutes before sunset. Retain the exact camera, perspective, close silhouettes, horizon ridge, and architecture anchors. The close major landmark is the half-timbered manor with its brick roofs, centered left. Match the exact reference well and apple tree at far left, greenery, two lanterns and doorway, gate pillars and curved cobblestone path to the right. The sun is low off-screen right; light is warm and peach-gold, sky shows a pale pink, pale orange and light lavender evening gradient through a few fine clouds; terrain stays readable, colored long cool shadows to left. Dry, matte individual cobblestones, soil, roof tiles and leaves; no puddles, wet pixels, hard specular shine, rain, damp floor, reflections or blowing mist anywhere. Warm house lanterns barely on, left side muted, olive greens retain distinct natural hue. Detailed small hand-painted pixel clusters with crisp stepped shapes, match the original material and plant pixel style. Preserve the broad complete 3:1 composition and do not add letters, overlays, people or new props. This is fair-weather evening, not blue hour, and not a wet-weather scene.",
+          "source": {
+            "path": "assets/source/art/scene-variants/managers/backgrounds/estate-sunset.png",
+            "sha256": "cd3a3c34f9a6152f0e13af431175cd94c314ee8284b3e70f9e323096010430bd",
+            "width": 2170,
+            "height": 725,
+            "byteLength": 3151902,
+            "format": "PNG"
+          },
+          "webp": {
+            "path": "public/art/scene-variants/managers/backgrounds/estate-sunset.webp",
+            "sha256": "e9f70cf8ba03e6ca1eb86f9cd94dc67891560650d4eb240cb1e933e1671ce156",
+            "width": 960,
+            "height": 320,
+            "byteLength": 121216,
+            "format": "WEBP"
+          },
+          "export": "ImageOps.fit(RGB, (960,320), LANCZOS); WEBP quality=85 method=6",
+          "previousRound": {
+            "generationFile": "exec-edd9b8fd-ea3c-4c92-b15c-9e95faf131c9.png",
+            "reason": "道路或牧场的镜面反光接近雨景，退回重绘干燥地面。"
+          }
+        },
+        "night": {
+          "method": "builtin imagegen lighting-weather edit",
+          "editTarget": "public/art/managers/backgrounds/estate.webp",
+          "generationFile": "exec-8bcd468e-a9c9-4f74-a500-2e92d6b80b5e.png",
+          "prompt": "Use case: lighting-weather. Edit the supplied original game pixel-art backdrop into exactly one complete 3:1 panoramic background painting. Repaint illumination, cast shadows, distant atmosphere, and responsive surface pixels in place. Clear night. Deep blue-indigo sky, a few fine bright stars, gentle cold moonlight on existing rooftops and terrain. Existing windows and lanterns emit localized warm gold. Preserve every landmark and enough dark midtone detail for the game card. Scene landmarks and camera are locked: Apple tree, barrel and well at far left. Broad half-timbered house centered left, its gable, two flanking lanterns and recessed doorway unchanged. Gate and road bend toward the right, open lawn, willow, and distant church. Use the input as a close visual geometry reference; preserve proportions, positions, horizon and foreground. Dense crisp 16-bit/32-bit pixel art, distinct precise outlines, no blurry smoothing. No text, border, new subjects or painted long diagonal raindrops. The game adds moving rain, so communicate weather through wet materials, clouds, mist, glints and puddles. Film strip: all reference landmarks fit within the center 3:1 band (equal-width to the source); if output canvas is taller, add only expendable top and bottom bleed, keep the center panoramic composition intact.",
+          "source": {
+            "path": "assets/source/art/scene-variants/managers/backgrounds/estate-night.png",
+            "sha256": "c54963dfed05fd8658d87395f442165f25d15fd0c00ed03c0138f1b624f9509f",
+            "width": 2170,
+            "height": 725,
+            "byteLength": 3222604,
+            "format": "PNG"
+          },
+          "webp": {
+            "path": "public/art/scene-variants/managers/backgrounds/estate-night.webp",
+            "sha256": "9c91311b3a32f44b92d3c45e93add9e63cb3ee9742091e22ac079fb45534dcb9",
+            "width": 960,
+            "height": 320,
+            "byteLength": 114384,
+            "format": "WEBP"
+          },
+          "export": "ImageOps.fit(RGB, (960,320), LANCZOS); WEBP quality=85 method=6"
+        },
+        "rain-day": {
+          "method": "builtin imagegen lighting-weather edit",
+          "editTarget": "public/art/managers/backgrounds/estate.webp",
+          "generationFile": "exec-aa0cdd41-7945-4deb-a819-f7557c54063c.png",
+          "prompt": "Use case: lighting-weather. Edit the supplied original game pixel-art backdrop into exactly one complete 3:1 panoramic background painting. Repaint illumination, cast shadows, distant atmosphere, and responsive surface pixels in place. Rainy daylight. Substantial grey overcast, wet walls, roofs and flagstones, puddled reflections where runoff naturally pools, softened distant landscape under mist and wet rim highlights. Daylight remains visible through dense cloud, with no glowing sun. Keep open foreground readable. Scene landmarks and camera are locked: Apple tree, barrel and well at far left. Broad half-timbered house centered left, its gable, two flanking lanterns and recessed doorway unchanged. Gate and road bend toward the right, open lawn, willow, and distant church. Use the input as a close visual geometry reference; preserve proportions, positions, horizon and foreground. Dense crisp 16-bit/32-bit pixel art, distinct precise outlines, no blurry smoothing. No text, border, new subjects or painted long diagonal raindrops. The game adds moving rain, so communicate weather through wet materials, clouds, mist, glints and puddles. Film strip: all reference landmarks fit within the center 3:1 band (equal-width to the source); if output canvas is taller, add only expendable top and bottom bleed, keep the center panoramic composition intact.",
+          "source": {
+            "path": "assets/source/art/scene-variants/managers/backgrounds/estate-rain-day.png",
+            "sha256": "f94d4ab01f35a722c71b253d59af2e1a7a2c7b51737da5f491e58df3708ab91f",
+            "width": 2170,
+            "height": 725,
+            "byteLength": 3457424,
+            "format": "PNG"
+          },
+          "webp": {
+            "path": "public/art/scene-variants/managers/backgrounds/estate-rain-day.webp",
+            "sha256": "c4e5547f43feeda605a44ebf09912dc086857cdc84755d8d6177c0efd5da2081",
+            "width": 960,
+            "height": 320,
+            "byteLength": 122648,
+            "format": "WEBP"
+          },
+          "export": "ImageOps.fit(RGB, (960,320), LANCZOS); WEBP quality=85 method=6"
+        },
+        "rain-night": {
+          "method": "builtin imagegen lighting-weather edit",
+          "editTarget": "public/art/managers/backgrounds/estate.webp",
+          "generationFile": "exec-c3565e70-5c0a-4a33-8ace-175848afdbd2.png",
+          "prompt": "Use case: lighting-weather. Edit the supplied original game pixel-art backdrop into exactly one complete 3:1 panoramic background painting. Repaint illumination, cast shadows, distant atmosphere, and responsive surface pixels in place. Rainy night. Deep dark slate-blue overcast, no stars or moon, swollen wet colors and puddles reflecting warm lights from existing lanterns and windows, rim-lit wet surfaces, dense shadow with readable midtones. The scene must feel like rain after dark, not twilight. Scene landmarks and camera are locked: Apple tree, barrel and well at far left. Broad half-timbered house centered left, its gable, two flanking lanterns and recessed doorway unchanged. Gate and road bend toward the right, open lawn, willow, and distant church. Use the input as a close visual geometry reference; preserve proportions, positions, horizon and foreground. Dense crisp 16-bit/32-bit pixel art, distinct precise outlines, no blurry smoothing. No text, border, new subjects or painted long diagonal raindrops. The game adds moving rain, so communicate weather through wet materials, clouds, mist, glints and puddles. Film strip: all reference landmarks fit within the center 3:1 band (equal-width to the source); if output canvas is taller, add only expendable top and bottom bleed, keep the center panoramic composition intact.",
+          "source": {
+            "path": "assets/source/art/scene-variants/managers/backgrounds/estate-rain-night.png",
+            "sha256": "6697ec46ce9236fddfbda8d5f4ddce318b8b1df3869e83ecf9f4550531be0e56",
+            "width": 2170,
+            "height": 725,
+            "byteLength": 3181336,
+            "format": "PNG"
+          },
+          "webp": {
+            "path": "public/art/scene-variants/managers/backgrounds/estate-rain-night.webp",
+            "sha256": "866173856bbce2e3a4e704b34e733eaf56bfc2bc55d8ab024af6286608cbef81",
+            "width": 960,
+            "height": 320,
+            "byteLength": 115156,
+            "format": "WEBP"
+          },
+          "export": "ImageOps.fit(RGB, (960,320), LANCZOS); WEBP quality=85 method=6"
+        }
+      },
+      "verdict": "静态原稿、成品和横幅裁切通过；游戏内切换及用户认可未验证。",
+      "evidence": {
+        "path": "/workspace/scratch/ae6ddce75e7c/banner-east-evidence/estate-published-contact.png",
+        "sha256": "6f4bf54b52f48d3726add88fb212fd1d26263657022b56de23ec9f153a0201db",
+        "width": 1218,
+        "height": 432,
+        "byteLength": 988272,
+        "format": "PNG",
+        "note": "证据图仅本地保存"
+      }
+    },
+    "field": {
+      "name": "田地",
+      "dayReference": {
+        "path": "public/art/managers/backgrounds/field.webp",
+        "sha256": "5fdce95f8ebe19406a6014df9986bf4e2b3c58c0f91ff10682a92a153f01c5ae",
+        "width": 960,
+        "height": 320,
+        "byteLength": 126686,
+        "format": "WEBP"
+      },
+      "variants": {
+        "dawn": {
+          "method": "builtin imagegen lighting-weather edit",
+          "editTarget": "public/art/managers/backgrounds/field.webp",
+          "generationFile": "exec-0e0d683b-cfd4-4d48-83ab-b2a52444d9ad.png",
+          "prompt": "Use case: lighting-weather. Edit the supplied finished pixel-art game backdrop. Create exactly one complete 3:1 panoramic background painting. Repaint the illumination, cast shadows, distant atmosphere and responsive surface pixels in place. Clear early morning. Pale amber-rose light comes from low right, low mist near the distant valley and horizon, blue-lavender shadows, dew catching light. The mood is brightening and fresh; do not change to sunset. Scene landmarks and camera are locked: Stone farmhouse with arched doorway and left foreground tree, left path, single straw scarecrow on the wooden fence, wheat in the midground, vegetable rows at the foreground. Same fence and horizon locations. Use the input as a close visual geometry reference: do not move, rescale, crop or repeat architecture, horizon, foliage clusters or foreground. Keep 16-bit/32-bit hand-drawn pixel texture with clearly edged, dense small clusters. No blur, overlay, readable text, border or new subjects. The game adds moving raindrops, so communicate the rain through clouds, wet material, puddles/mist and delicate ripple glints, without long painted diagonal rain lines. Keep all geometry of the input within the same central 3:1 panoramic strip, fitted left to right. If the generator uses a taller format, extend only expendable sky and ground beyond the strip on the top and bottom, never put essential objects beyond that strip.",
+          "source": {
+            "path": "assets/source/art/scene-variants/managers/backgrounds/field-dawn.png",
+            "sha256": "056e982ad10ae4b93bc2adff146056bb990cd033ff37b8fb67a7bec6fd604cd5",
+            "width": 2170,
+            "height": 725,
+            "byteLength": 3257466,
+            "format": "PNG"
+          },
+          "webp": {
+            "path": "public/art/scene-variants/managers/backgrounds/field-dawn.webp",
+            "sha256": "7157c68813703e07a460c24dacc37c20475120c6b9ac07e9eefe0100bc5c3442",
+            "width": 960,
+            "height": 320,
+            "byteLength": 122102,
+            "format": "WEBP"
+          },
+          "export": "ImageOps.fit(RGB, (960,320), LANCZOS); WEBP quality=85 method=6"
+        },
+        "sunset": {
+          "method": "builtin imagegen lighting-weather edit",
+          "editTarget": "public/art/managers/backgrounds/field.webp",
+          "generationFile": "exec-d875856b-6b62-4c61-8569-9f2b78da4c7d.png",
+          "prompt": "Use case: lighting-weather. Closely edit this exact original 3:1 game panorama into a clear dry evening about 25 minutes before sunset. Retain the exact camera, perspective, close silhouettes, horizon ridge, and architecture anchors. The close stone farmhouse is on the left. Preserve its arched door, left tree, foreground vegetable beds, fence, scarecrow, wheat field and distant chapel at their input locations. The sun is low off-screen right; light is warm and peach-gold, sky shows a pale pink, pale orange and light lavender evening gradient through a few fine clouds; terrain stays readable, colored long cool shadows to left. Dry, matte individual cobblestones, soil, roof tiles and leaves; no puddles, wet pixels, hard specular shine, rain, damp floor, reflections or blowing mist anywhere. Warm house lanterns barely on, left side muted, olive greens retain distinct natural hue. Detailed small hand-painted pixel clusters with crisp stepped shapes, match the original material and plant pixel style. Preserve the broad complete 3:1 composition and do not add letters, overlays, people or new props. This is fair-weather evening, not blue hour, and not a wet-weather scene.",
+          "source": {
+            "path": "assets/source/art/scene-variants/managers/backgrounds/field-sunset.png",
+            "sha256": "fbc237ebade37f20da5cda83aa1fa164c684731446706d585b9a64369b497835",
+            "width": 2170,
+            "height": 725,
+            "byteLength": 2972760,
+            "format": "PNG"
+          },
+          "webp": {
+            "path": "public/art/scene-variants/managers/backgrounds/field-sunset.webp",
+            "sha256": "11fcb61a513b64316aa8caa6d73ea17355d104fdd1016eae05ea7925434fa4ab",
+            "width": 960,
+            "height": 320,
+            "byteLength": 113624,
+            "format": "WEBP"
+          },
+          "export": "ImageOps.fit(RGB, (960,320), LANCZOS); WEBP quality=85 method=6",
+          "previousRound": {
+            "generationFile": "exec-62f15088-75fe-40cc-a9dd-18867ac82164.png",
+            "reason": "道路或牧场的镜面反光接近雨景，退回重绘干燥地面。"
+          }
+        },
+        "night": {
+          "method": "builtin imagegen lighting-weather edit",
+          "editTarget": "public/art/managers/backgrounds/field.webp",
+          "generationFile": "exec-4d041da5-b451-4266-bd66-f51dba68f504.png",
+          "prompt": "Use case: lighting-weather. Edit the supplied original game pixel-art backdrop into exactly one complete 3:1 panoramic background painting. Repaint illumination, cast shadows, distant atmosphere, and responsive surface pixels in place. Clear night. Deep blue-indigo sky, a few fine bright stars, gentle cold moonlight on existing rooftops and terrain. Existing windows and lanterns emit localized warm gold. Preserve every landmark and enough dark midtone detail for the game card. Scene landmarks and camera are locked: Stone farmhouse with arched doorway and left foreground tree, left path, single straw scarecrow on the wooden fence, wheat in the midground, vegetable rows at the foreground. Same fence and horizon locations. Use the input as a close visual geometry reference; preserve proportions, positions, horizon and foreground. Dense crisp 16-bit/32-bit pixel art, distinct precise outlines, no blurry smoothing. No text, border, new subjects or painted long diagonal raindrops. The game adds moving rain, so communicate weather through wet materials, clouds, mist, glints and puddles. Film strip: all reference landmarks fit within the center 3:1 band (equal-width to the source); if output canvas is taller, add only expendable top and bottom bleed, keep the center panoramic composition intact.",
+          "source": {
+            "path": "assets/source/art/scene-variants/managers/backgrounds/field-night.png",
+            "sha256": "a658a95178a2faaba58ecbda1fbfd7e4603243fbd74bfc1978cda0fc947bd043",
+            "width": 2170,
+            "height": 725,
+            "byteLength": 3227168,
+            "format": "PNG"
+          },
+          "webp": {
+            "path": "public/art/scene-variants/managers/backgrounds/field-night.webp",
+            "sha256": "1e34fe0e3b9b4c76d2adad70c0cb7097493a0d6572c4014814fe00163fbb020e",
+            "width": 960,
+            "height": 320,
+            "byteLength": 118314,
+            "format": "WEBP"
+          },
+          "export": "ImageOps.fit(RGB, (960,320), LANCZOS); WEBP quality=85 method=6"
+        },
+        "rain-day": {
+          "method": "builtin imagegen lighting-weather edit",
+          "editTarget": "public/art/managers/backgrounds/field.webp",
+          "generationFile": "exec-156d75e1-f488-4ef8-860a-18e37b714eba.png",
+          "prompt": "Use case: lighting-weather. Edit the supplied original game pixel-art backdrop into exactly one complete 3:1 panoramic background painting. Repaint illumination, cast shadows, distant atmosphere, and responsive surface pixels in place. Rainy daylight. Substantial grey overcast, wet walls, roofs and flagstones, puddled reflections where runoff naturally pools, softened distant landscape under mist and wet rim highlights. Daylight remains visible through dense cloud, with no glowing sun. Keep open foreground readable. Scene landmarks and camera are locked: Stone farmhouse with arched doorway and left foreground tree, left path, single straw scarecrow on the wooden fence, wheat in the midground, vegetable rows at the foreground. Same fence and horizon locations. Use the input as a close visual geometry reference; preserve proportions, positions, horizon and foreground. Dense crisp 16-bit/32-bit pixel art, distinct precise outlines, no blurry smoothing. No text, border, new subjects or painted long diagonal raindrops. The game adds moving rain, so communicate weather through wet materials, clouds, mist, glints and puddles. Film strip: all reference landmarks fit within the center 3:1 band (equal-width to the source); if output canvas is taller, add only expendable top and bottom bleed, keep the center panoramic composition intact.",
+          "source": {
+            "path": "assets/source/art/scene-variants/managers/backgrounds/field-rain-day.png",
+            "sha256": "ef673798e3a2a0f2c6368883b61f7028426f0c9540f950e354f5e88c7b78b94d",
+            "width": 2170,
+            "height": 725,
+            "byteLength": 3427513,
+            "format": "PNG"
+          },
+          "webp": {
+            "path": "public/art/scene-variants/managers/backgrounds/field-rain-day.webp",
+            "sha256": "40b99444d9bf9b1062b3881620a362414ad9536003bfbd2af41564d1be0858ef",
+            "width": 960,
+            "height": 320,
+            "byteLength": 115892,
+            "format": "WEBP"
+          },
+          "export": "ImageOps.fit(RGB, (960,320), LANCZOS); WEBP quality=85 method=6"
+        },
+        "rain-night": {
+          "method": "builtin imagegen lighting-weather edit",
+          "editTarget": "public/art/managers/backgrounds/field.webp",
+          "generationFile": "exec-19546487-d474-4b00-9588-e011d953f364.png",
+          "prompt": "Use case: lighting-weather. Edit the supplied original game pixel-art backdrop into exactly one complete 3:1 panoramic background painting. Repaint illumination, cast shadows, distant atmosphere, and responsive surface pixels in place. Rainy night. Deep dark slate-blue overcast, no stars or moon, swollen wet colors and puddles reflecting warm lights from existing lanterns and windows, rim-lit wet surfaces, dense shadow with readable midtones. The scene must feel like rain after dark, not twilight. Scene landmarks and camera are locked: Stone farmhouse with arched doorway and left foreground tree, left path, single straw scarecrow on the wooden fence, wheat in the midground, vegetable rows at the foreground. Same fence and horizon locations. Use the input as a close visual geometry reference; preserve proportions, positions, horizon and foreground. Dense crisp 16-bit/32-bit pixel art, distinct precise outlines, no blurry smoothing. No text, border, new subjects or painted long diagonal raindrops. The game adds moving rain, so communicate weather through wet materials, clouds, mist, glints and puddles. Film strip: all reference landmarks fit within the center 3:1 band (equal-width to the source); if output canvas is taller, add only expendable top and bottom bleed, keep the center panoramic composition intact.",
+          "source": {
+            "path": "assets/source/art/scene-variants/managers/backgrounds/field-rain-night.png",
+            "sha256": "a901b3eea4f3ee0254ad11ba5e87276a4148856c613b7bfdd1023221de44fa60",
+            "width": 2170,
+            "height": 725,
+            "byteLength": 3095998,
+            "format": "PNG"
+          },
+          "webp": {
+            "path": "public/art/scene-variants/managers/backgrounds/field-rain-night.webp",
+            "sha256": "90c0b032389c1be26737b7dc81d84d1ab5e159b8343196184569eb25d244186c",
+            "width": 960,
+            "height": 320,
+            "byteLength": 106960,
+            "format": "WEBP"
+          },
+          "export": "ImageOps.fit(RGB, (960,320), LANCZOS); WEBP quality=85 method=6"
+        }
+      },
+      "verdict": "静态原稿、成品和横幅裁切通过；游戏内切换及用户认可未验证。",
+      "evidence": {
+        "path": "/workspace/scratch/ae6ddce75e7c/banner-east-evidence/field-published-contact.png",
+        "sha256": "27e83d5508528af84d3046e6bbc211d3f2f20d8d53d21a2d07ea135e7b1ebde6",
+        "width": 1218,
+        "height": 432,
+        "byteLength": 978118,
+        "format": "PNG",
+        "note": "证据图仅本地保存"
+      }
+    },
+    "livestock": {
+      "name": "畜牧",
+      "dayReference": {
+        "path": "public/art/managers/backgrounds/livestock.webp",
+        "sha256": "44eb9addd5333a99df5a275435d86aad932c6d210bd01e9c4736f57ed97b7969",
+        "width": 960,
+        "height": 320,
+        "byteLength": 107670,
+        "format": "WEBP"
+      },
+      "variants": {
+        "dawn": {
+          "method": "builtin imagegen lighting-weather edit",
+          "editTarget": "public/art/managers/backgrounds/livestock.webp",
+          "generationFile": "exec-2bfdced1-2278-414f-9260-3a369d553cf6.png",
+          "prompt": "Use case: lighting-weather. Edit the supplied finished pixel-art game backdrop. Create exactly one complete 3:1 panoramic background painting. Repaint the illumination, cast shadows, distant atmosphere and responsive surface pixels in place. Clear early morning. Pale amber-rose light comes from low right, low mist near the distant valley and horizon, blue-lavender shadows, dew catching light. The mood is brightening and fresh; do not change to sunset. Scene landmarks and camera are locked: Red gabled barn with opened double doors on left-center, a single white sheep within the entrance, hay, barrel, path across the grass, and the long wooden fence in the open right pasture. Distant church right. Keep all in place. Use the input as a close visual geometry reference: do not move, rescale, crop or repeat architecture, horizon, foliage clusters or foreground. Keep 16-bit/32-bit hand-drawn pixel texture with clearly edged, dense small clusters. No blur, overlay, readable text, border or new subjects. The game adds moving raindrops, so communicate the rain through clouds, wet material, puddles/mist and delicate ripple glints, without long painted diagonal rain lines. Keep all geometry of the input within the same central 3:1 panoramic strip, fitted left to right. If the generator uses a taller format, extend only expendable sky and ground beyond the strip on the top and bottom, never put essential objects beyond that strip.",
+          "source": {
+            "path": "assets/source/art/scene-variants/managers/backgrounds/livestock-dawn.png",
+            "sha256": "08a0e4c32e4b5f78701822686fd94e1660b3231bf6e9421f55bcb92347483919",
+            "width": 2172,
+            "height": 724,
+            "byteLength": 3399193,
+            "format": "PNG"
+          },
+          "webp": {
+            "path": "public/art/scene-variants/managers/backgrounds/livestock-dawn.webp",
+            "sha256": "e932ee5aaa551b830688ea329a704e49ea4f99cffaa868a6976a2e0d23cfb496",
+            "width": 960,
+            "height": 320,
+            "byteLength": 120324,
+            "format": "WEBP"
+          },
+          "export": "ImageOps.fit(RGB, (960,320), LANCZOS); WEBP quality=85 method=6"
+        },
+        "sunset": {
+          "method": "builtin imagegen lighting-weather edit",
+          "editTarget": "public/art/managers/backgrounds/livestock.webp",
+          "generationFile": "exec-40df9d25-2e6b-4711-89d9-80b19e30a20f.png",
+          "prompt": "Use case: lighting-weather. Edit this existing game pixel-art banner to a beautiful clear and absolutely dry sunset. Preserve the original 3:1 panorama, red gabled barn, exact width and coordinates of its doors, tiny white sheep leaning into the door, hay stack, barrel, fence, meadow and stony path. Warm amber side lighting across the grass and barn boards, a bright orange-pink sky in the right half with wisps of warm clouds and a late sun outside the frame. Ground surface stays dry, chunky and MATTE in direct light and long shadows; omit ALL puddles, shiny highlights on ground, specular reflections, damp vegetation, wet path, rain or mist. Preserve dense hand-painted pixel clusters and thin readable architectural outlines. No extra animals or other props, no writing, no overlays or frame. High definition game artwork.",
+          "source": {
+            "path": "assets/source/art/scene-variants/managers/backgrounds/livestock-sunset.png",
+            "sha256": "38244fdc864cb91b75c8b38fa866f17ec3f345e524dc35d5fb9cc86ef5a29f28",
+            "width": 2170,
+            "height": 725,
+            "byteLength": 3001219,
+            "format": "PNG"
+          },
+          "webp": {
+            "path": "public/art/scene-variants/managers/backgrounds/livestock-sunset.webp",
+            "sha256": "1cec079d04394d87cf50b8c65d2325dd2202044276012b520d7272422a088a86",
+            "width": 960,
+            "height": 320,
+            "byteLength": 118032,
+            "format": "WEBP"
+          },
+          "export": "ImageOps.fit(RGB, (960,320), LANCZOS); WEBP quality=85 method=6",
+          "previousRound": {
+            "generationFile": "exec-9937e39a-0620-4f3c-87da-db8a15cc5143.png",
+            "reason": "道路或牧场的镜面反光接近雨景，退回重绘干燥地面。"
+          }
+        },
+        "night": {
+          "method": "builtin imagegen lighting-weather edit",
+          "editTarget": "public/art/managers/backgrounds/livestock.webp",
+          "generationFile": "exec-c9b93c6a-854b-41af-8830-1f865920047f.png",
+          "prompt": "Use case: lighting-weather. Edit the supplied original game pixel-art backdrop into exactly one complete 3:1 panoramic background painting. Repaint illumination, cast shadows, distant atmosphere, and responsive surface pixels in place. Clear night. Deep blue-indigo sky, a few fine bright stars, gentle cold moonlight on existing rooftops and terrain. Existing windows and lanterns emit localized warm gold. Preserve every landmark and enough dark midtone detail for the game card. Scene landmarks and camera are locked: Red gabled barn with opened double doors on left-center, a single white sheep within the entrance, hay, barrel, path across the grass, and the long wooden fence in the open right pasture. Distant church right. Keep all in place. Use the input as a close visual geometry reference; preserve proportions, positions, horizon and foreground. Dense crisp 16-bit/32-bit pixel art, distinct precise outlines, no blurry smoothing. No text, border, new subjects or painted long diagonal raindrops. The game adds moving rain, so communicate weather through wet materials, clouds, mist, glints and puddles. Film strip: all reference landmarks fit within the center 3:1 band (equal-width to the source); if output canvas is taller, add only expendable top and bottom bleed, keep the center panoramic composition intact.",
+          "source": {
+            "path": "assets/source/art/scene-variants/managers/backgrounds/livestock-night.png",
+            "sha256": "d5384e69dbdd3c3770ba396e1962feebe1a7d3cdf258475578e13d6ae5212e5b",
+            "width": 2170,
+            "height": 725,
+            "byteLength": 3147071,
+            "format": "PNG"
+          },
+          "webp": {
+            "path": "public/art/scene-variants/managers/backgrounds/livestock-night.webp",
+            "sha256": "cb7b76508c1a677a49948cadd8d66b484cb1cb9a5293f6447a7876f8c31f772f",
+            "width": 960,
+            "height": 320,
+            "byteLength": 111796,
+            "format": "WEBP"
+          },
+          "export": "ImageOps.fit(RGB, (960,320), LANCZOS); WEBP quality=85 method=6"
+        },
+        "rain-day": {
+          "method": "builtin imagegen lighting-weather edit",
+          "editTarget": "public/art/managers/backgrounds/livestock.webp",
+          "generationFile": "exec-f733994d-a85a-4e60-94a0-cf832ef6e8e6.png",
+          "prompt": "Use case: lighting-weather. Edit the supplied original game pixel-art backdrop into exactly one complete 3:1 panoramic background painting. Repaint illumination, cast shadows, distant atmosphere, and responsive surface pixels in place. Rainy daylight. Substantial grey overcast, wet walls, roofs and flagstones, puddled reflections where runoff naturally pools, softened distant landscape under mist and wet rim highlights. Daylight remains visible through dense cloud, with no glowing sun. Keep open foreground readable. Scene landmarks and camera are locked: Red gabled barn with opened double doors on left-center, a single white sheep within the entrance, hay, barrel, path across the grass, and the long wooden fence in the open right pasture. Distant church right. Keep all in place. Use the input as a close visual geometry reference; preserve proportions, positions, horizon and foreground. Dense crisp 16-bit/32-bit pixel art, distinct precise outlines, no blurry smoothing. No text, border, new subjects or painted long diagonal raindrops. The game adds moving rain, so communicate weather through wet materials, clouds, mist, glints and puddles. Film strip: all reference landmarks fit within the center 3:1 band (equal-width to the source); if output canvas is taller, add only expendable top and bottom bleed, keep the center panoramic composition intact.",
+          "source": {
+            "path": "assets/source/art/scene-variants/managers/backgrounds/livestock-rain-day.png",
+            "sha256": "c54df99887f33687f1d1f4bf34403a0189913278454cb6736360d35db2e1f16c",
+            "width": 2170,
+            "height": 725,
+            "byteLength": 3394456,
+            "format": "PNG"
+          },
+          "webp": {
+            "path": "public/art/scene-variants/managers/backgrounds/livestock-rain-day.webp",
+            "sha256": "32d0c048bac0db09e54e4bbb08fd6b2494f30d88d1eb20f1941a3c84ef33abd4",
+            "width": 960,
+            "height": 320,
+            "byteLength": 109814,
+            "format": "WEBP"
+          },
+          "export": "ImageOps.fit(RGB, (960,320), LANCZOS); WEBP quality=85 method=6"
+        },
+        "rain-night": {
+          "method": "builtin imagegen lighting-weather edit",
+          "editTarget": "public/art/managers/backgrounds/livestock.webp",
+          "generationFile": "exec-cc0c105d-6da4-4916-9668-814bf04a971a.png",
+          "prompt": "Use case: lighting-weather. Edit the supplied original game pixel-art backdrop into exactly one complete 3:1 panoramic background painting. Repaint illumination, cast shadows, distant atmosphere, and responsive surface pixels in place. Rainy night. Deep dark slate-blue overcast, no stars or moon, swollen wet colors and puddles reflecting warm lights from existing lanterns and windows, rim-lit wet surfaces, dense shadow with readable midtones. The scene must feel like rain after dark, not twilight. Scene landmarks and camera are locked: Red gabled barn with opened double doors on left-center, a single white sheep within the entrance, hay, barrel, path across the grass, and the long wooden fence in the open right pasture. Distant church right. Keep all in place. Use the input as a close visual geometry reference; preserve proportions, positions, horizon and foreground. Dense crisp 16-bit/32-bit pixel art, distinct precise outlines, no blurry smoothing. No text, border, new subjects or painted long diagonal raindrops. The game adds moving rain, so communicate weather through wet materials, clouds, mist, glints and puddles. Film strip: all reference landmarks fit within the center 3:1 band (equal-width to the source); if output canvas is taller, add only expendable top and bottom bleed, keep the center panoramic composition intact.",
+          "source": {
+            "path": "assets/source/art/scene-variants/managers/backgrounds/livestock-rain-night.png",
+            "sha256": "c1b44e16c4cf9fdf86e87250bd592b8f4ada57bd1225f57635a267f00e763c8f",
+            "width": 2170,
+            "height": 725,
+            "byteLength": 3050788,
+            "format": "PNG"
+          },
+          "webp": {
+            "path": "public/art/scene-variants/managers/backgrounds/livestock-rain-night.webp",
+            "sha256": "a368b9bea3dbef3bb3b47da1c760a1f85e9af00850e89d3586184684b7b41843",
+            "width": 960,
+            "height": 320,
+            "byteLength": 102686,
+            "format": "WEBP"
+          },
+          "export": "ImageOps.fit(RGB, (960,320), LANCZOS); WEBP quality=85 method=6"
+        }
+      },
+      "verdict": "静态原稿、成品和横幅裁切通过；游戏内切换及用户认可未验证。",
+      "evidence": {
+        "path": "/workspace/scratch/ae6ddce75e7c/banner-east-evidence/livestock-published-contact.png",
+        "sha256": "7b267fcf1de8aaf93fe2f6197e58875805472b2cf2eafce1f6cca3664d638ae4",
+        "width": 1218,
+        "height": 432,
+        "byteLength": 975338,
+        "format": "PNG",
+        "note": "证据图仅本地保存"
+      }
+    },
+    "fish": {
+      "name": "鱼塘",
+      "dayReference": {
+        "path": "public/art/managers/backgrounds/fish.webp",
+        "sha256": "7fa15c33df10184b439f57214b6d987d9aabfe6171ea85362e987c2e25f117ee",
+        "width": 960,
+        "height": 320,
+        "byteLength": 103534,
+        "format": "WEBP"
+      },
+      "variants": {
+        "dawn": {
+          "method": "builtin imagegen lighting-weather edit",
+          "editTarget": "public/art/managers/backgrounds/fish.webp",
+          "generationFile": "exec-bd662f2c-51dc-4f80-b9ed-842213ace13c.png",
+          "prompt": "Use case: lighting-weather. Edit the supplied finished pixel-art game backdrop. Create exactly one complete 3:1 panoramic background painting. Repaint the illumination, cast shadows, distant atmosphere and responsive surface pixels in place. Clear early morning. Pale amber-rose light comes from low right, low mist near the distant valley and horizon, blue-lavender shadows, dew catching light. The mood is brightening and fresh; do not change to sunset. Scene landmarks and camera are locked: Apple tree at left, stepped stone path, waterfront stone cottage, vine pergola, wooden dock, single small boat below the dock, flag on the right end, rocky blue water on right. Preserve each shoreline and dock anchor. Use the input as a close visual geometry reference: do not move, rescale, crop or repeat architecture, horizon, foliage clusters or foreground. Keep 16-bit/32-bit hand-drawn pixel texture with clearly edged, dense small clusters. No blur, overlay, readable text, border or new subjects. The game adds moving raindrops, so communicate the rain through clouds, wet material, puddles/mist and delicate ripple glints, without long painted diagonal rain lines. Keep all geometry of the input within the same central 3:1 panoramic strip, fitted left to right. If the generator uses a taller format, extend only expendable sky and ground beyond the strip on the top and bottom, never put essential objects beyond that strip.",
+          "source": {
+            "path": "assets/source/art/scene-variants/managers/backgrounds/fish-dawn.png",
+            "sha256": "39d9ecb5dbd9f0bf271206a1a9510a78e3b4a8b1e2e5ccaf30b9020625a0b7ef",
+            "width": 2170,
+            "height": 725,
+            "byteLength": 3462698,
+            "format": "PNG"
+          },
+          "webp": {
+            "path": "public/art/scene-variants/managers/backgrounds/fish-dawn.webp",
+            "sha256": "d40d372701aa19151111ba7e903067d0b9f5474f7f7b09c55362e68945c41be6",
+            "width": 960,
+            "height": 320,
+            "byteLength": 121220,
+            "format": "WEBP"
+          },
+          "export": "ImageOps.fit(RGB, (960,320), LANCZOS); WEBP quality=85 method=6"
+        },
+        "sunset": {
+          "method": "builtin imagegen lighting-weather edit",
+          "editTarget": "public/art/managers/backgrounds/fish.webp",
+          "generationFile": "exec-46fbecda-e585-4f80-badd-9d90315543e8.png",
+          "prompt": "Use case: lighting-weather. Edit the supplied original game pixel-art backdrop into exactly one complete 3:1 panoramic background painting. Repaint illumination, cast shadows, distant atmosphere, and responsive surface pixels in place. Dry late sunset. Orange and red-gold light rakes across the scene from the right, purple distance, warm direct highlights with longer directional shadows, warm horizon behind the unchanged object silhouettes. Scene landmarks and camera are locked: Apple tree at left, stepped stone path, waterfront stone cottage, vine pergola, wooden dock, single small boat below the dock, flag on the right end, rocky blue water on right. Preserve each shoreline and dock anchor. Use the input as a close visual geometry reference; preserve proportions, positions, horizon and foreground. Dense crisp 16-bit/32-bit pixel art, distinct precise outlines, no blurry smoothing. No text, border, new subjects or painted long diagonal raindrops. The game adds moving rain, so communicate weather through wet materials, clouds, mist, glints and puddles. Film strip: all reference landmarks fit within the center 3:1 band (equal-width to the source); if output canvas is taller, add only expendable top and bottom bleed, keep the center panoramic composition intact.",
+          "source": {
+            "path": "assets/source/art/scene-variants/managers/backgrounds/fish-sunset.png",
+            "sha256": "2294503f27d735d6052ae8d19359d5fdef22ffb4fb9b78c24ead092ef5873c87",
+            "width": 2170,
+            "height": 725,
+            "byteLength": 3191437,
+            "format": "PNG"
+          },
+          "webp": {
+            "path": "public/art/scene-variants/managers/backgrounds/fish-sunset.webp",
+            "sha256": "0990db9c6ef4f3c2036965557b56e5b59fac286f0dfa35346b33b7e989f4c6c0",
+            "width": 960,
+            "height": 320,
+            "byteLength": 117362,
+            "format": "WEBP"
+          },
+          "export": "ImageOps.fit(RGB, (960,320), LANCZOS); WEBP quality=85 method=6"
+        },
+        "night": {
+          "method": "builtin imagegen lighting-weather edit",
+          "editTarget": "public/art/managers/backgrounds/fish.webp",
+          "generationFile": "exec-3fe08c46-7d69-44cd-b789-ed6473e12034.png",
+          "prompt": "Use case: lighting-weather. Edit the supplied original game pixel-art backdrop into exactly one complete 3:1 panoramic background painting. Repaint illumination, cast shadows, distant atmosphere, and responsive surface pixels in place. Clear night. Deep blue-indigo sky, a few fine bright stars, gentle cold moonlight on existing rooftops and terrain. Existing windows and lanterns emit localized warm gold. Preserve every landmark and enough dark midtone detail for the game card. Scene landmarks and camera are locked: Apple tree at left, stepped stone path, waterfront stone cottage, vine pergola, wooden dock, single small boat below the dock, flag on the right end, rocky blue water on right. Preserve each shoreline and dock anchor. Use the input as a close visual geometry reference; preserve proportions, positions, horizon and foreground. Dense crisp 16-bit/32-bit pixel art, distinct precise outlines, no blurry smoothing. No text, border, new subjects or painted long diagonal raindrops. The game adds moving rain, so communicate weather through wet materials, clouds, mist, glints and puddles. Film strip: all reference landmarks fit within the center 3:1 band (equal-width to the source); if output canvas is taller, add only expendable top and bottom bleed, keep the center panoramic composition intact.",
+          "source": {
+            "path": "assets/source/art/scene-variants/managers/backgrounds/fish-night.png",
+            "sha256": "c76e4e1a962560b0d46ac8ca3b295b4b0c41d4b3b25a8cfa333f4b8d8119838b",
+            "width": 2170,
+            "height": 725,
+            "byteLength": 3242155,
+            "format": "PNG"
+          },
+          "webp": {
+            "path": "public/art/scene-variants/managers/backgrounds/fish-night.webp",
+            "sha256": "1b2d0b60ec6f27562701f1cd7239b1b22647a21de9d128d1e88008d1b7852e52",
+            "width": 960,
+            "height": 320,
+            "byteLength": 112902,
+            "format": "WEBP"
+          },
+          "export": "ImageOps.fit(RGB, (960,320), LANCZOS); WEBP quality=85 method=6"
+        },
+        "rain-day": {
+          "method": "builtin imagegen lighting-weather edit",
+          "editTarget": "public/art/managers/backgrounds/fish.webp",
+          "generationFile": "exec-f3e4d742-5af3-412b-a690-8278fc992551.png",
+          "prompt": "Use case: lighting-weather. Edit the supplied original game pixel-art backdrop into exactly one complete 3:1 panoramic background painting. Repaint illumination, cast shadows, distant atmosphere, and responsive surface pixels in place. Rainy daylight. Substantial grey overcast, wet walls, roofs and flagstones, puddled reflections where runoff naturally pools, softened distant landscape under mist and wet rim highlights. Daylight remains visible through dense cloud, with no glowing sun. Keep open foreground readable. Scene landmarks and camera are locked: Apple tree at left, stepped stone path, waterfront stone cottage, vine pergola, wooden dock, single small boat below the dock, flag on the right end, rocky blue water on right. Preserve each shoreline and dock anchor. Use the input as a close visual geometry reference; preserve proportions, positions, horizon and foreground. Dense crisp 16-bit/32-bit pixel art, distinct precise outlines, no blurry smoothing. No text, border, new subjects or painted long diagonal raindrops. The game adds moving rain, so communicate weather through wet materials, clouds, mist, glints and puddles. Film strip: all reference landmarks fit within the center 3:1 band (equal-width to the source); if output canvas is taller, add only expendable top and bottom bleed, keep the center panoramic composition intact.",
+          "source": {
+            "path": "assets/source/art/scene-variants/managers/backgrounds/fish-rain-day.png",
+            "sha256": "de9533f007bc363817cd71d5b53f5547c6b3738d9c804f8a9196a79cb3b179db",
+            "width": 2170,
+            "height": 725,
+            "byteLength": 3500763,
+            "format": "PNG"
+          },
+          "webp": {
+            "path": "public/art/scene-variants/managers/backgrounds/fish-rain-day.webp",
+            "sha256": "b92be9933239dba3a98c7deedfa6c174a0973287b60beec7a5bd32d347a54cae",
+            "width": 960,
+            "height": 320,
+            "byteLength": 112402,
+            "format": "WEBP"
+          },
+          "export": "ImageOps.fit(RGB, (960,320), LANCZOS); WEBP quality=85 method=6"
+        },
+        "rain-night": {
+          "method": "builtin imagegen lighting-weather edit",
+          "editTarget": "public/art/managers/backgrounds/fish.webp",
+          "generationFile": "exec-588bc138-04ca-438a-b706-f824986e7a20.png",
+          "prompt": "Use case: lighting-weather. Edit the supplied original game pixel-art backdrop into exactly one complete 3:1 panoramic background painting. Repaint illumination, cast shadows, distant atmosphere, and responsive surface pixels in place. Rainy night. Deep dark slate-blue overcast, no stars or moon, swollen wet colors and puddles reflecting warm lights from existing lanterns and windows, rim-lit wet surfaces, dense shadow with readable midtones. The scene must feel like rain after dark, not twilight. Scene landmarks and camera are locked: Apple tree at left, stepped stone path, waterfront stone cottage, vine pergola, wooden dock, single small boat below the dock, flag on the right end, rocky blue water on right. Preserve each shoreline and dock anchor. Use the input as a close visual geometry reference; preserve proportions, positions, horizon and foreground. Dense crisp 16-bit/32-bit pixel art, distinct precise outlines, no blurry smoothing. No text, border, new subjects or painted long diagonal raindrops. The game adds moving rain, so communicate weather through wet materials, clouds, mist, glints and puddles. Film strip: all reference landmarks fit within the center 3:1 band (equal-width to the source); if output canvas is taller, add only expendable top and bottom bleed, keep the center panoramic composition intact.",
+          "source": {
+            "path": "assets/source/art/scene-variants/managers/backgrounds/fish-rain-night.png",
+            "sha256": "52029cd05fe7f31f9a7281f04ff436ec32daeac9d0f449c262c4a7a17ae9ea3e",
+            "width": 2170,
+            "height": 725,
+            "byteLength": 2942021,
+            "format": "PNG"
+          },
+          "webp": {
+            "path": "public/art/scene-variants/managers/backgrounds/fish-rain-night.webp",
+            "sha256": "6bf8b06876f167875bde23378cdcee2ca95c4e67b55ea30481a53348e29cf255",
+            "width": 960,
+            "height": 320,
+            "byteLength": 100960,
+            "format": "WEBP"
+          },
+          "export": "ImageOps.fit(RGB, (960,320), LANCZOS); WEBP quality=85 method=6"
+        }
+      },
+      "verdict": "静态原稿、成品和横幅裁切通过；游戏内切换及用户认可未验证。",
+      "evidence": {
+        "path": "/workspace/scratch/ae6ddce75e7c/banner-east-evidence/fish-published-contact.png",
+        "sha256": "995d35b89da2245ce370016736b886abc0ebdf43b41839003f947f1faba0e4ac",
+        "width": 1218,
+        "height": 432,
+        "byteLength": 989304,
+        "format": "PNG",
+        "note": "证据图仅本地保存"
+      }
+    }
+  }
+}

@@ -1,6 +1,6 @@
 import { AccessibilitySystem, Application, Assets, Container, Graphics, RendererType, Text, extensions } from 'pixi.js';
 import { viewportLayout } from '../platform/layout.js';
-import { estateMapAspect, getEstateLayout, mountEstateMap } from './estate-map.js';
+import { estateLandscapeAspect, estateMapAspect, getEstateLayout, mountEstateMap } from './estate-map.js';
 
 const draftKey = 'idle-farm:estate-editor:layout-v1';
 const filename = 'estate-layout.json';
@@ -207,7 +207,8 @@ export async function startEstateEditor(canvas) {
     const retainedLiveScenes = map?.parkLiveScenes();
     mapScene?.destroy({ children: true });
     mapScene = mapBody.addChild(new Container({ label: 'editor-estate-art' }));
-    mapWidth = Math.max(1, Math.floor(fitMap ? Math.min(viewport.width, viewport.height / estateMapAspect) : viewport.width));
+    mapWidth = Math.max(1, Math.floor(fitMap
+      ? Math.min(viewport.width, viewport.height / estateLandscapeAspect) : viewport.width));
     boxes.clear();
     map = mountEstateMap(mapScene, {
       width: mapWidth, onOpen() {}, markDirty, loadImage,
@@ -222,7 +223,7 @@ export async function startEstateEditor(canvas) {
     });
     outline = mapScene.addChild(new Graphics({ label: 'editor-selection' }));
     drawSelection();
-    const nextScroll = focusY === undefined ? scroll : focusY * mapWidth - viewport.height / 2;
+    const nextScroll = focusY === undefined ? scroll : map.terrainTop + focusY * mapWidth - viewport.height / 2;
     scroll = clamp(nextScroll, 0, Math.max(0, map.height - viewport.height));
     updateViewport();
   }
@@ -336,7 +337,7 @@ export async function startEstateEditor(canvas) {
     const sameScreen = width === screen.width && height === screen.height;
     if (layout && sameScreen && Object.keys(inset).every((edge) => layout.inset[edge] === next.inset[edge])) return;
     finishGesture();
-    const focusY = map ? (scroll + viewport.height / 2) / mapWidth : undefined;
+    const focusY = map ? (scroll + viewport.height / 2 - map.terrainTop) / mapWidth : undefined;
     fitMap ??= width >= height;
     if (!sameScreen) app.renderer.resize(width, height);
     layout = next;
@@ -404,7 +405,7 @@ export async function startEstateEditor(canvas) {
 
   function toggleFit() {
     const active = buildings.find(({ id }) => id === selectedId);
-    const focusY = active?.center[1] ?? (scroll + viewport.height / 2) / mapWidth;
+    const focusY = active?.center[1] ?? (scroll + viewport.height / 2 - map.terrainTop) / mapWidth;
     fitMap = !fitMap;
     rebuildMap(focusY);
     updateControls();

@@ -116,7 +116,7 @@ export function mountLivestockAnimation(
     parent.addChild(sprite);
     return sprite;
   };
-  addSprite(scene, textures.barn, 'livestock-barn');
+  const barn = addSprite(scene, textures.barn, 'livestock-barn');
   const layout = livestockLayout(batch.id);
   const bounds = species.product.bounds;
   const matureGrounding = species.grounding[species.stages - 1];
@@ -201,6 +201,7 @@ export function mountLivestockAnimation(
 
   return {
     container,
+    environment: { scene, size: livestockFrameSize, layers: { barn }, actors: scene.children.slice(1) },
     update({ clock, now = clock }) {
       const sample = sampleLivestockAnimation({ batch, clock, now, previousHarvestAt });
       const stageTextures = textures.stages[sample.stage];
