@@ -20,9 +20,8 @@ import items from './items.js';
 import subjects from './subjects.js';
 
 export default {
+  // 只含排版设置；语言代码、自称名与覆盖的浏览器语言登记在 src/i18n/index.js 的 locales。
   meta: {
-    code: 'zh-CN',
-    nativeName: '简体中文',
     fontFamily: 'system-ui, "PingFang SC", "Microsoft YaHei", sans-serif',
     lineBreak: 'cjk',
   },
