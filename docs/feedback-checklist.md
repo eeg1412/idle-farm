@@ -1571,8 +1571,10 @@ PWA更新与图标已完成源审/静态审图并冻结：确认真实保存成�
 
 需求：大地图上所有角色可点按，按开场教学方式（压暗、立绘从底部升起、头顶气泡逐字）说一句台词。台词贴合人物性格：晴天闲逛闲聊 10 句、雨天闲逛 10 句，正在执行动作（经营扫地、田地浇水、畜牧投喂、鱼塘投喂与钓鱼、行脚商挥手）各 10 句，每次随机。首轮只写简体中文，动作台词范围如上。实现分工：`map_chat_text`（`src/locales/zh-CN/dialogue.js`，24 人 600 句）、`map_chat_runtime`（`estate-manager-chat.js` 新建、`estate-manager-roaming.js` 只读查询、`estate-live-scene.js`、`estate-map.js`、`canvas-ui.js`）。见[地图式样](ui/pages/estate.md#角色巡走与卷帘门)。首轮实现已读 diff，构建成功。命中框与人物像素对齐、角色优先于建筑点按、演出效果与气泡排版未实测。
 
-翻译已补齐。de-DE、en-US、es-ES、fr-FR、hi-IN、ja-JP、ko-KR、pt-BR、tr-TR、vi-VN、zh-TW 各自在 `dialogue.js` 增加晴天、雨天及六种动作台词，共 60 池、600 句，专名登记在对应术语表。地图点按沿用 `estate-manager-chat.js` 的取池路径。已读回文本，按字宽估算无超限，待确认译名无。本轮未运行测试、预览、编译、语法或运行时检查，游戏内气泡排版未验证。
+晴天、雨天及六种动作台词的翻译已补齐。de-DE、en-US、es-ES、fr-FR、hi-IN、ja-JP、ko-KR、pt-BR、tr-TR、vi-VN、zh-TW 的 `dialogue.js` 各有 60 池、600 句，专名登记在对应术语表。地图点按沿用 `estate-manager-chat.js` 的取池路径。本轮读回保留的 60 池及新增的 24 池心愿台词，各语言共 84 池、720 句。既有晴雨和动作台词按半角 0.5 全角计均在上限内，按排版字宽 0.55 全角估算，de-DE、es-ES、pt-BR、tr-TR 分别有 11、11、2、1 句略超。待确认译名无。本轮未运行测试、预览、编译、语法或运行时检查，游戏内气泡排版未验证。
 
 # 2026-12-02：大地图心愿气泡与送礼
 
-需求：角色在建筑外闲逛、有今日心愿且当日好感未满时，头顶显示内含心愿物品图标的「想要」气泡；点按角色或气泡出现心愿对话（图标 + 物品名，台词每人 5 种），下方「送礼」按钮打开与现有送礼相同的弹窗；送完后角色开心道谢。实现分工：`map_wish_text`（`dialogue.js` 的 `mapWish`，24 人 120 句）、`map_wish_runtime`（新建 `estate-manager-wish.js`，`estate-manager-roaming.js` 只读查询、`estate-map.js`、`estate-manager-chat.js`、`manager-page.js` 新增 `openManagerGift`、`canvas-ui.js`）。见[地图式样](ui/pages/estate.md#角色巡走与卷帘门)。状态：PM 已读交付，最终构建成功。未验证：气泡尺寸位置与轮换、物品卡片布局、数量弹窗叠开、横屏矮屏遮挡。待翻译：除简体中文外 11 种语言的 `<role>.{female,male}.mapWish`。
+需求：角色在建筑外闲逛、有今日心愿且当日好感未满时，头顶显示内含心愿物品图标的「想要」气泡；点按角色或气泡出现心愿对话（图标 + 物品名，台词每人 5 种），下方「送礼」按钮打开与现有送礼相同的弹窗；送完后角色开心道谢。实现分工：`map_wish_text`（`dialogue.js` 的 `mapWish`，24 人 120 句）、`map_wish_runtime`（新建 `estate-manager-wish.js`，`estate-manager-roaming.js` 只读查询、`estate-map.js`、`estate-manager-chat.js`、`manager-page.js` 新增 `openManagerGift`、`canvas-ui.js`）。见[地图式样](ui/pages/estate.md#角色巡走与卷帘门)。首轮实现已读交付，最终构建成功。气泡尺寸位置与轮换、物品卡片布局、数量弹窗叠开、横屏矮屏遮挡未验证。
+
+心愿翻译已补齐。de-DE、en-US、es-ES、fr-FR、hi-IN、ja-JP、ko-KR、pt-BR、tr-TR、vi-VN、zh-TW 各新增 24 池、120 句 `<role>.{female,male}.mapWish`，并补齐 `estate.mapWish.itemSeparator`。日语和繁体中文使用 `、`，其余九种语言使用半角逗号加空格。`estate-manager-chat.js` 读取心愿池，`canvas-ui.js` 用当前语言的分隔符连接图标和物品名。读回确认每句 `{item}` 恰好一次，按物品名占全角 12 估算无新增超限，无新登记术语或待确认译名。本轮未运行测试、预览、编译、语法或运行时检查，含实际物品名的气泡排版未验证。

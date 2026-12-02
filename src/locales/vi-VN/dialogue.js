@@ -187,6 +187,14 @@ export default {
         'Nước ao dâng rồi. Bên thủy sản bận lắm đây.',
         'Tạnh mưa tìm tôi nhé. Ta chia nhau đống đơn tồn.',
       ],
+      // 用途：大地图点按有心愿的露斐时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        '{item} đứng đầu danh sách hôm nay đấy!',
+        'Cuối sổ ghi gì, đoán xem? {item} đấy!',
+        'Có {item}, chiều tôi xếp việc êm ru!',
+        'Ấy, {item}… Tôi nói vu vơ, đừng ghi nhé.',
+        'Không phải việc đâu. Tôi muốn {item}.',
+      ],
     },
     male: {
       // 用途：维诺有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -265,6 +273,14 @@ export default {
         'Ô à? Tôi quen mặc áo mưa hơn. Rảnh cả hai tay.',
         'Bóng trong vũng méo quá. Tôi vẫn cứ muốn nhìn.',
         'Tôi muốn đi hết vòng sân trước khi tạnh. Quen rồi.',
+      ],
+      // 用途：大地图点按有心愿的维诺时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Có chút việc riêng. Tôi muốn {item}.',
+        'Cuối sổ ghi {item}… Tôi muốn thế.',
+        'Xin ghi: {item}. Việc riêng hôm nay.',
+        'Nếu tiện, tôi muốn {item}. Tùy bạn.',
+        'Nói cho chính xác, tôi muốn {item}.',
       ],
     },
   },
@@ -362,6 +378,14 @@ export default {
           'Quét xong đoạn này, tôi mời bạn uống trà.',
         ],
       },
+      // 用途：大地图点按有心愿的瑟菈时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Ngại quá… Hôm nay tôi muốn {item}.',
+        'Nếu rảnh, bạn tìm giúp tôi {item} nhé?',
+        'Bàn tôi còn chỗ cho {item}.',
+        'Mọi ngày lo cho họ, nay tôi muốn {item}.',
+        'Trời mưa mà có {item} thì hay quá.',
+      ],
     },
     male: {
       // 用途：斐洛有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -456,6 +480,14 @@ export default {
           'Quét xong chỗ này, tôi dẫn bạn đi xem bản đồ mới.',
         ],
       },
+      // 用途：大地图点按有心愿的斐洛时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Này, hôm nay tôi chỉ nghĩ tới {item}!',
+        'Đố bạn tôi muốn gì? {item} chứ gì!',
+        'Bạn tìm {item}, tôi xem đất giúp nhé?',
+        'Đo đất mệt rồi. Có {item} thì tuyệt!',
+        'Đừng chỉ gật! Tôi muốn {item} thật!',
+      ],
     },
   },
   livestock: {
@@ -552,6 +584,14 @@ export default {
           'Ê, đừng liếm tay tôi! Hết thức ăn rồi!',
         ],
       },
+      // 用途：大地图点按有心愿的米绒时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Cả sáng tôi chỉ mong có {item} thôi!',
+        'Cừu con đòi {item}! À… tôi đòi đấy.',
+        'Có {item}, tôi mừng xoay ba vòng luôn!',
+        'Nghe này, nghe này! Tôi muốn {item}!',
+        'Hí hí, nói nhỏ nhé: tôi đang đợi {item}.',
+      ],
     },
     male: {
       // 用途：塔珀有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -646,6 +686,14 @@ export default {
           'Rắc thức ăn phải xem gió. Đứng xuôi gió là được.',
         ],
       },
+      // 用途：大地图点按有心愿的塔珀时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Tôi nghĩ… hôm nay mà có {item} thì hay.',
+        'Thong thả. Rảnh thì mang {item} qua nhé.',
+        '{item}… Chà, nghĩ thôi đã vui.',
+        'Cừu ăn ngon. Tôi cũng mong có {item}. Ha!',
+        'Tôi mong có {item}. Nói ra nhẹ cả lòng.',
+      ],
     },
   },
   field: {
@@ -742,6 +790,14 @@ export default {
           'Đất sẫm màu rồi. Uống đủ rồi đấy.',
         ],
       },
+      // 用途：大地图点按有心愿的莉芙时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        '… Hôm nay, tôi hơi muốn có {item}.',
+        'Nghĩ mãi trên bờ ruộng… Vẫn muốn {item}.',
+        'Có {item}, tôi đặt chỗ nhìn thấy mầm.',
+        'Đừng cười. Tôi mong {item} mấy hôm rồi.',
+        'Mầm cần nước. Tôi thì… muốn {item}.',
+      ],
     },
     male: {
       // 用途：芮可有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -836,6 +892,14 @@ export default {
           'Tưới hết chỗ này, nghỉ lấy hơi.',
         ],
       },
+      // 用途：大地图点按有心愿的芮可时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Tôi muốn {item}. …Thế thôi.',
+        'Ừ. Thiếu {item}. Mua thì tiếc tiền.',
+        'Tiện đường thì mang {item} qua tôi.',
+        'Ngắm {item} mấy bận. Vẫn muốn.',
+        'Vá giỏ đựng hạt rồi. Giờ muốn {item}.',
+      ],
     },
   },
   mine: {
@@ -917,6 +981,14 @@ export default {
         'Mưa. Trong mỏ vẫn khô.',
         '…Giẫm phải nước.',
       ],
+      // 用途：大地图点按有心愿的诺珥时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        '… {item}. Muốn.',
+        'Tôi… muốn {item}.',
+        '{item}… Hôm nay. Muốn.',
+        'Dưới đèn. Muốn đặt {item}.',
+        '… {item}. Cho tôi nhé?',
+      ],
     },
     male: {
       // 用途：赛穆有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -995,6 +1067,14 @@ export default {
         'Tôi sẽ ở gần cửa mỏ cho tới khi mưa tạnh.',
         'Hạ vành mũ xuống, nước sẽ không tràn vào cổ.',
         'Trời này xuống mỏ cần thêm người. Tôi đi cùng.',
+      ],
+      // 用途：大地图点按有心愿的赛穆时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Tôi muốn {item}. Khi nào rảnh hẵng tính.',
+        'Tôi có việc muốn nói. Tôi đang tìm {item}.',
+        'Tan ca có {item} thì trọn một ngày.',
+        'Tôi tìm {item} lâu rồi. Nay vẫn muốn.',
+        'Bên đèn lồng còn chỗ trống cho {item}.',
       ],
     },
   },
@@ -1105,6 +1185,14 @@ export default {
           'Sóng vỗ tới chân, mát ghê! Cá tỉnh chưa nhỉ?',
         ],
       },
+      // 用途：大地图点按有心愿的缇澜时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Hôm nay tôi muốn {item}! Ai tìm trước?',
+        'Thi nào! Xem bạn tìm {item} nhanh cỡ nào!',
+        '{item}! Tôi muốn! Nói đủ to chưa?',
+        'Kéo lưới xong mà có {item} thì đã!',
+        'Cả ngày nghĩ tới {item}! Tôi chịu thua!',
+      ],
     },
     male: {
       // 用途：泊恩有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -1212,6 +1300,14 @@ export default {
           'Câu được con to, tôi chia bạn nửa nồi canh cá.',
         ],
       },
+      // 用途：大地图点按有心愿的泊恩时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Đùa nhé: mơ cũng gọi {item}. Thật đấy.',
+        'Có {item}, tôi cười rung cả thuyền.',
+        'Bạn thuyền biết tôi muốn {item} rồi. Còn bạn?',
+        'Nghĩ tới {item} còn vui hơn câu cá to.',
+        'Nói thật lần này: tôi muốn {item}.',
+      ],
     },
   },
   processing: {
@@ -1293,6 +1389,14 @@ export default {
         'Ướt giày rồi. Về thay đôi khác, làm tiếp.',
         'Trời mưa phải tra thêm dầu cho máy. Nhớ rồi.',
       ],
+      // 用途：大地图点按有心愿的芮塔时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Nói thẳng nhé, tôi muốn {item}!',
+        'Thêm {item} là đủ đồ làm rồi!',
+        '{item}! Đo rồi, còn thiếu đúng thế!',
+        'Vừa đi vừa nói nhé. Nhớ giùm: {item}!',
+        'Có {item}, tôi làm nhanh gấp đôi!',
+      ],
     },
     male: {
       // 用途：柯斐有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -1371,6 +1475,14 @@ export default {
         'Vạt áo mưa ướt rồi. Không sao, về hong một lát.',
         'Bạn lạnh à? Chỗ tôi có bếp. Qua ngồi nhé.',
         'Sau mưa gỗ nở. Chờ vài hôm rồi mới dán keo.',
+      ],
+      // 用途：大地图点按有心愿的柯斐时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Nói từ đầu nhé. Hôm nay tôi muốn {item}.',
+        'Tôi muốn ngắm kỹ cách làm {item}.',
+        'Gõ, nghỉ… Đầu tôi chỉ nghĩ tới {item}.',
+        'Thong thả nhé. Tiện thì mang {item} qua.',
+        'Tôi muốn {item}. …Ừ, đơn giản vậy thôi.',
       ],
     },
   },
@@ -1453,6 +1565,14 @@ export default {
         'Đế giày dính bùn. Cần thảm trước xưởng.',
         'Tạnh mưa sân sẽ sạch. Tôi chờ.',
       ],
+      // 用途：大地图点按有心愿的塞菈时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Tôi muốn {item}. Phải sạch.',
+        'Ngăn sạch nhất còn trống. Đợi {item}.',
+        '{item}… Soi lên đèn chắc đẹp lắm.',
+        'Lau bếp xong rồi. Giờ tôi muốn {item}.',
+        'Có {item} thì đừng để ai chạm vào.',
+      ],
     },
     male: {
       // 用途：诺铎有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -1531,6 +1651,14 @@ export default {
         'Đường trơn. Theo tôi, chỗ tôi bước thì vững.',
         'Không khí lúc mưa thơm như vải lọc mới giặt.',
         'Mưa tạnh, mang một bình nước đây. Tôi chỉ cho xem cặn.',
+      ],
+      // 用途：大地图点按有心愿的诺铎时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Tôi muốn {item}. Phải đúng chuẩn.',
+        'Tìm được {item} thật không? Tôi tin bạn.',
+        'Bình lọc im ắng. Tôi lại nghĩ tới {item}.',
+        'Có {item}, tôi chỉ thêm cho bạn một mẹo.',
+        'Hừ, tôi cũng có thứ muốn đấy: {item}.',
       ],
     },
   },
@@ -1613,6 +1741,14 @@ export default {
         'Trời mưa ít khách, đối sổ lại rõ ràng nhất.',
         'Tạnh mưa qua khuân thùng giúp tôi nhé? Hứa rồi đấy.',
       ],
+      // 用途：大地图点按有心愿的薇珀时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Tách! Danh sách hôm nay chỉ ghi {item}.',
+        'Lục kho chẳng thấy {item}. Bạn có không?',
+        'Tính rồi, hôm nay chỉ còn thiếu {item}!',
+        'Tôi muốn {item}. Ghi sổ phần bạn nhé?',
+        'Đừng cười. Đếm ba lượt, vẫn muốn {item}.',
+      ],
     },
     male: {
       // 用途：米昂有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -1691,6 +1827,14 @@ export default {
         'Mái kho… có chỗ nhỏ nước. Tôi ghi lại rồi.',
         'Mưa gõ áo mưa… như ai gõ cửa khe khẽ.',
         'Chờ tạnh… tôi muốn đứng dưới hiên một lát.',
+      ],
+      // 用途：大地图点按有心愿的米昂时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'À… à thì… tôi muốn {item}.',
+        'Tôi… tôi mong {item} lâu rồi. Được chứ?',
+        'Có {item}… tôi cất vào ngăn trong cùng.',
+        'Đừng… đừng vội. Có {item} thì tốt.',
+        'Nói khẽ nhé: {item}. Bạn… nghe rõ chứ?',
       ],
     },
   },
@@ -1773,6 +1917,14 @@ export default {
         'Sấm cách chớp mấy giây? Tôi đang đếm!',
         'Tạnh mưa có cầu vồng không? Tôi muốn đo độ rộng!',
       ],
+      // 用途：大地图点按有心愿的芙缇时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Tôi muốn nghiên cứu {item}! Ngay hôm nay!',
+        'Tôi vẽ {item} rồi mà chưa thấy tận mắt!',
+        'Cầm {item} thấy thế nào nhỉ? Tò mò quá!',
+        'Nếu có {item}, bàn thí nghiệm đủ bộ!',
+        'Khoan, tôi vừa nghĩ ra: tôi muốn {item}!',
+      ],
     },
     male: {
       // 用途：伊珞有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -1851,6 +2003,14 @@ export default {
         'Ừm? Tôi đứng trong vũng à? …Thảo nào giày lạnh.',
         'Tiếng mưa giúp tập trung. Ít nhất với tôi là vậy.',
         'Tạnh mưa, tôi muốn xem đất nhú lên thứ gì.',
+      ],
+      // 用途：大地图点按有心愿的伊珞时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Tôi muốn {item}. …Đã kiểm chứng rồi.',
+        'Ừm… Tôi đang nghĩ đến {item} ấy mà.',
+        'Trong sổ ghi {item}, kèm ba dấu hỏi.',
+        'Có {item} thì kiểm chứng được. Chắc vậy.',
+        'Ha, ngại thật. Hôm nay tôi mong {item}.',
       ],
     },
   },
@@ -1933,6 +2093,14 @@ export default {
         'Về thay giày ướt đi. Đừng để tôi thấy bạn cảm lạnh.',
         'Tạnh rồi ra quầy uống trà nhé? …Tiện thôi.',
       ],
+      // 用途：大地图点按有心愿的茜梨时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Tôi đâu mong {item}… Ừ thì, hơi mong.',
+        'Giấy ghi {item}. …Đừng đọc to lên!',
+        'Ngăn kéo còn chỗ. Để dành cho {item}.',
+        'Có ai mang {item}, tôi thắt nút cho đẹp.',
+        'Tôi muốn gì à? {item}. …Nói một lần thôi.',
+      ],
     },
     male: {
       // 用途：奥林有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -2011,6 +2179,14 @@ export default {
         'Mưa ít đơn. Vừa hay bổ sung sáp niêm phong.',
         'Giày ướt à? Sau quầy có khăn khô đấy.',
         'Sân trong mưa yên quá. Tôi thích nghe bạn nói thế này.',
+      ],
+      // 用途：大地图点按有心愿的奥林时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Để tôi nói cho trọn câu: tôi muốn {item}.',
+        'Cứ thong thả. Rảnh thì tìm giúp {item} nhé.',
+        'Tôi mong có {item} mấy hôm nay rồi.',
+        '… {item}. Xin lỗi, tôi nói vu vơ thôi.',
+        'Có {item} thì hôm nay là ngày đẹp.',
       ],
     },
   },
@@ -2108,6 +2284,14 @@ export default {
           'Ai đi ngang, mua hay không cũng ghé xem nhé!',
         ],
       },
+      // 用途：大地图点按有心愿的赛琳时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Nói gọn nhé: hôm nay tôi muốn {item}!',
+        'Lùng ba thị trấn rồi. Bạn có {item} chứ?',
+        'Thấy {item} là tôi ưng ngay!',
+        'Nói thẳng nhé. Có {item} không? Tôi muốn.',
+        'Trước khi về, tôi muốn mang theo {item}.',
+      ],
     },
     male: {
       // 用途：洛缇有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -2202,6 +2386,14 @@ export default {
           'Trời đẹp, đông người. Tay tôi phải vẫy mãi thôi.',
         ],
       },
+      // 用途：大地图点按有心愿的洛缇时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Nói chơi… à, thật nhé: tôi muốn {item}.',
+        'Cạnh cân còn chỗ, vừa hay để {item}.',
+        'Tìm {item} mấy năm rồi. Nay lại nhớ.',
+        'Tôi không mặc cả. Chỉ muốn {item} thôi.',
+        'Đố bạn tôi muốn mang gì? {item}. Thật đấy.',
+      ],
     },
   },
 };

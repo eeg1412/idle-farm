@@ -186,6 +186,14 @@ export default {
         'The pond\'s up. The fishery crew\'s in for it!',
         'Find me after the rain. We\'ll split the backlog.',
       ],
+      // 用途：大地图点按有心愿的露斐时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Psst! Top of my wish list: {item}.',
+        'Guess what\'s last on my list? {item}!',
+        'With {item}, I\'d fly through my list!',
+        'Hey, {item}... Off the books, okay?',
+        'My own wish, just for me: {item}.',
+      ],
     },
     male: {
       // 用途：维诺有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -264,6 +272,14 @@ export default {
         'An umbrella? A raincoat keeps both hands free.',
         'That reflection is crooked. I keep looking anyway.',
         'I\'ll finish my usual lap before the rain stops.',
+      ],
+      // 用途：大地图点按有心愿的维诺时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'A personal matter. I\'d like {item}.',
+        'On the back page: {item}. That\'s for me.',
+        'Today\'s entry: {item}. Personal.',
+        'If it\'s no trouble, I\'d like {item}.',
+        'To be precise, I\'d like {item}.',
       ],
     },
   },
@@ -361,6 +377,14 @@ export default {
           'Let me finish this bit, then we\'ll have tea.',
         ],
       },
+      // 用途：大地图点按有心愿的瑟菈时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'It\'s silly, but I\'d love {item} today.',
+        'If you have time, could you find {item}?',
+        'I left a little space here for {item}.',
+        'I stock up for the crew. My wish? {item}.',
+        'Rain and {item} would be lovely.',
+      ],
     },
     male: {
       // 用途：斐洛有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -455,6 +479,14 @@ export default {
           'I\'ll show you my new map when I\'m done here.',
         ],
       },
+      // 用途：大地图点按有心愿的斐洛时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'You know what I can\'t shake? {item}!',
+        'Guess what I want! Give up? {item}!',
+        'Find {item}, and I\'ll survey your land!',
+        'After a long survey, I\'d love {item}!',
+        'Seriously! I\'ve got my heart set on {item}.',
+      ],
     },
   },
   livestock: {
@@ -551,6 +583,14 @@ export default {
           'Hey, quit licking! There\'s no feed on my hand!',
         ],
       },
+      // 用途：大地图点按有心愿的米绒时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'I\'ve wanted {item} all morning!',
+        'The lamb wants {item}! Okay, I do.',
+        'I\'d spin for joy if I had {item}!',
+        'Listen, listen! Today I want {item}!',
+        'Hee hee, I\'m hoping for {item}. Shh!',
+      ],
     },
     male: {
       // 用途：塔珀有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -645,6 +685,14 @@ export default {
           'I check the wind before I scatter the feed.',
         ],
       },
+      // 用途：大地图点按有心愿的塔珀时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Been thinking I\'d like {item} today.',
+        'No rush. If you have time, I\'d like {item}.',
+        '{item}... Just the thought makes me smile.',
+        'The herd\'s fed. Me, I\'m hoping for {item}.',
+        'Here\'s my wish: {item}. There, I said it.',
+      ],
     },
   },
   field: {
@@ -741,6 +789,14 @@ export default {
           'The soil\'s darker now. That\'s enough.',
         ],
       },
+      // 用途：大地图点按有心愿的莉芙时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        '...I\'d like {item} today.',
+        'I thought it over by the field... {item}.',
+        'I\'d keep {item} where I see the shoots.',
+        'Don\'t laugh. I\'ve wanted {item} for days.',
+        'Water for the sprouts. For me... {item}.',
+      ],
     },
     male: {
       // 用途：芮可有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -835,6 +891,14 @@ export default {
           'Finish this patch, then a breather.',
         ],
       },
+      // 用途：大地图点按有心愿的芮可时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'I want {item}. That\'s all.',
+        'Mm. I\'d like {item}. Too dear for me.',
+        'If you\'re passing by, bring {item}.',
+        'I\'ve eyed {item} a lot. Still tempted.',
+        'Seed basket mended. Next up, {item}.',
+      ],
     },
   },
   mine: {
@@ -916,6 +980,14 @@ export default {
         'Rain. Dry underground.',
         '...Stepped in water.',
       ],
+      // 用途：大地图点按有心愿的诺珥时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        '...{item}. Want.',
+        'Me. I want {item}.',
+        '{item}... Want today.',
+        'Under the lamp. {item}.',
+        '...{item}. For me?',
+      ],
     },
     male: {
       // 用途：赛穆有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -994,6 +1066,14 @@ export default {
         'I\'ll stay near the Mine entrance till the rain passes.',
         'Pull your hood low to keep rain off your neck.',
         'In this weather, they need backup below. I\'ll go.',
+      ],
+      // 用途：大地图点按有心愿的赛穆时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'I\'d like {item}. Whenever you have time.',
+        'I wanted to say, I\'m looking for {item}.',
+        '{item} after work would make my day.',
+        'I\'ve been looking for {item} for a while.',
+        'I saved room by the lamp for {item}.',
       ],
     },
   },
@@ -1104,6 +1184,14 @@ export default {
           'Waves at my feet! Nice and cool. Wake up, fish!',
         ],
       },
+      // 用途：大地图点按有心愿的缇澜时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'I want {item}! First one back wins!',
+        'Race you! Let\'s see who finds {item}!',
+        '{item}! YES, PLEASE! Loud enough?',
+        'Nets in, then {item}! Now that\'s living!',
+        '{item} beat me. On my mind all day!',
+      ],
     },
     male: {
       // 用途：泊恩有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -1211,6 +1299,14 @@ export default {
           'I catch a big one, you\'re getting half the soup.',
         ],
       },
+      // 用途：大地图点按有心愿的泊恩时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Joke of the day: I yell {item} in my sleep.',
+        'With {item}, I\'d laugh my boat sideways.',
+        'The whole crew knows I want {item}!',
+        '{item}... Better than a big catch.',
+        'Seriously, for once. I want {item}.',
+      ],
     },
   },
   processing: {
@@ -1292,6 +1388,14 @@ export default {
         'Wet shoes. I\'ll swap \'em and get back to work.',
         'Extra oil for the machines in the rain. Got it.',
       ],
+      // 用途：大地图点按有心愿的芮塔时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Straight to it. I want {item}!',
+        '{item} and I\'m set to finish this job!',
+        'Measured already. All I need is {item}!',
+        'Walk and talk. I want {item}. Got it?',
+        'I\'d work twice as fast with {item}!',
+      ],
     },
     male: {
       // 用途：柯斐有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -1370,6 +1474,14 @@ export default {
         'Hem\'s wet. That\'s all right. I\'ll dry it by the stove.',
         'Cold? Come sit by my stove for a while.',
         'Wood swells after rain. I\'ll wait to glue it.',
+      ],
+      // 用途：大地图点按有心愿的柯斐时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'First things first. I\'d like {item}.',
+        'I\'ve long wanted to look over {item}.',
+        'Tap, pause... Mind\'s still on {item}.',
+        'No hurry. If you have time, bring {item}.',
+        'I\'d like {item}. ...That\'s all.',
       ],
     },
   },
@@ -1452,6 +1564,14 @@ export default {
         'Mud on my soles. The Workshop needs a mat.',
         'The yard\'ll be clean when the rain stops. I\'ll wait.',
       ],
+      // 用途：大地图点按有心愿的塞菈时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'I want {item}. Spotless, please.',
+        'Cleanest shelf\'s empty. For {item}.',
+        '{item}... Must look lovely in the light.',
+        'Stove\'s clean. Now I want {item}.',
+        'If you find {item}, hands off, please.',
+      ],
     },
     male: {
       // 用途：诺铎有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -1530,6 +1650,14 @@ export default {
         'Slick ground. Follow me. My footing\'s firm.',
         'The air smells like freshly rinsed filter cloth.',
         'Catch some rain. I\'ll show you what\'s in it.',
+      ],
+      // 用途：大地图点按有心愿的诺铎时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'I want {item}. Genuine, mind you.',
+        'Can you find genuine {item}? I trust you.',
+        'Filter\'s quiet. I\'m thinking of {item}.',
+        'Find {item} and I\'ll teach you a trick.',
+        'Hmph. I\'ve got a wish too. {item}.',
       ],
     },
   },
@@ -1612,6 +1740,14 @@ export default {
         'Fewer customers. Rain\'s great for balancing the books.',
         'Help me move crates after the rain? That\'s a deal!',
       ],
+      // 用途：大地图点按有心愿的薇珀时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Click! Today\'s wish list: {item}.',
+        'No {item} in stock. Got any?',
+        'Did the count. All I need is {item}!',
+        'I want {item}. Put that on your tab?',
+        'Counted three times. Still want {item}.',
+      ],
     },
     male: {
       // 用途：米昂有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -1690,6 +1826,14 @@ export default {
         'There\'s a drip in the Warehouse roof... I noted it.',
         'Rain on my coat... Like a soft knock at the door.',
         'I think I\'ll stand under the eaves till it stops.',
+      ],
+      // 用途：大地图点按有心愿的米昂时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Um... I-I\'d like {item}.',
+        'I... I\'ve wanted {item}. I-is that okay?',
+        '{item}... I\'d use the back shelf.',
+        'N-no rush... I\'d just like {item}.',
+        'I\'ll whisper it. {item}. D-did you hear?',
       ],
     },
   },
@@ -1772,6 +1916,14 @@ export default {
         'How long from flash to thunder? I\'m counting!',
         'Rainbow after the rain? I want to measure it!',
       ],
+      // 用途：大地图点按有心愿的芙缇时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'I want to study {item}! Today!',
+        'Drew {item} from notes, sight unseen!',
+        'How would {item} feel in my hands?',
+        'Hypothesis: {item} would complete my bench!',
+        'Wait! I just thought of it. I want {item}!',
+      ],
     },
     male: {
       // 用途：伊珞有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -1850,6 +2002,14 @@ export default {
         'I\'m in a puddle? ...Heh. No wonder my feet are cold.',
         'Rain helps people focus. Well, it helps me.',
         'After the rain, I\'ll see what\'s come up in the soil.',
+      ],
+      // 用途：大地图点按有心愿的伊珞时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'I want {item}. ...I\'ve verified that.',
+        'Hm... I\'m mostly thinking about {item}.',
+        'In my notes: {item}. Three question marks.',
+        'With {item}, I could test a theory. Maybe.',
+        'Heh... I admit I\'ve been eyeing {item}.',
       ],
     },
   },
@@ -1932,6 +2092,14 @@ export default {
         'Change those wet shoes later. I won\'t have you sick.',
         'Tea at the counter when it stops? ...If you\'re there.',
       ],
+      // 用途：大地图点按有心愿的茜梨时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        '{item}? Barely crossed my mind. ...Fine.',
+        'I wrote down {item}. Don\'t read aloud!',
+        'That empty drawer slot? It\'s for {item}.',
+        'With {item}, I\'d tie a nicer knot.',
+        'You asked what I want? {item}. Once only.',
+      ],
     },
     male: {
       // 用途：奥林有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -2010,6 +2178,14 @@ export default {
         'Fewer orders in the rain. Time to redo the wax seals.',
         'Wet shoes? There\'s a dry cloth behind the counter.',
         'Rain quiets the yard. I like listening to you here.',
+      ],
+      // 用途：大地图点按有心愿的奥林时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Let me say it plainly. I\'d like {item}.',
+        'No hurry. I\'d like {item} when you\'re free.',
+        'I\'ve been hoping for {item} for a while.',
+        '...{item}. Just thinking aloud, sorry.',
+        '{item} would make today a good day.',
       ],
     },
   },
@@ -2107,6 +2283,14 @@ export default {
           'Just passing? Come look! No need to buy!',
         ],
       },
+      // 用途：大地图点按有心愿的赛琳时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Plain and simple: I want {item} today!',
+        'Three towns and no {item}. Got any?',
+        '{item} caught my eye right off!',
+        'Straight answer. Do you have {item}?',
+        'I\'d like to take {item} home this trip.',
+      ],
     },
     male: {
       // 用途：洛缇有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -2201,6 +2385,14 @@ export default {
           'Fine day, busy crowd. Better keep waving.',
         ],
       },
+      // 用途：大地图点按有心愿的洛缇时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Idle chat... Actually, I\'d like {item}.',
+        'Room by the brass scale for {item}.',
+        'Years looking for {item}. Just came to mind.',
+        'No haggling. I just want {item}.',
+        'Guess what I want most? {item}. Honest.',
+      ],
     },
   },
 };

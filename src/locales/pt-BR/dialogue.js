@@ -187,6 +187,14 @@ export default {
         'A água do viveiro subiu! Vai dar trabalho pro pessoal.',
         'Me procura quando passar. A gente divide o que ficou.',
       ],
+      // 用途：大地图点按有心愿的露斐时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Hoje quero {item}. Já pus no topo da lista!',
+        'Adivinha o que tá no fim da lista? {item}!',
+        'Com {item}, a lista da tarde flui melhor.',
+        'Ah, {item}… É só um comentário, viu?',
+        'Pedido da lista? Não. Eu é que quero {item}.',
+      ],
     },
     male: {
       // 用途：维诺有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -265,6 +273,14 @@ export default {
         'Guarda-chuva? Prefiro a capa. Fico com as mãos livres.',
         'O reflexo na poça sai torto. Mesmo assim, fico olhando.',
         'Quero dar a volta antes de a chuva passar. É hábito.',
+      ],
+      // 用途：大地图点按有心愿的维诺时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Um assunto pessoal. Gostaria de {item}.',
+        'No verso do caderno anotei {item}. Eu quero.',
+        'Vou anotar: {item}. Pra hoje. Uso pessoal.',
+        'Se puder, gostaria de {item}. Sem pressão.',
+        'Para ser preciso, quero {item}. Só isso.',
       ],
     },
   },
@@ -362,6 +378,14 @@ export default {
           'Acabo este trecho e convido você para um chá.',
         ],
       },
+      // 用途：大地图点按有心愿的瑟菈时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Até fico sem jeito… Hoje queria {item}.',
+        'Se tiver tempo, pode buscar {item} pra mim?',
+        'Na mesa há espaço de sobra pra {item}.',
+        'Sempre cuido dos outros. Hoje queria {item}.',
+        'Com essa chuva, bem que eu queria {item}.',
+      ],
     },
     male: {
       // 用途：斐洛有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -456,6 +480,14 @@ export default {
           'Deixa eu acabar aqui e te mostro meu mapa novo.',
         ],
       },
+      // 用途：大地图点按有心愿的斐洛时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Sabe o que não me sai da cabeça? {item}!',
+        'Adivinha o que eu quero? Duvido: {item}!',
+        'Me arranja {item} e eu meço o seu terreno!',
+        'Depois de medir, cai bem ter {item}!',
+        'Nada de só fazer que sim! Quero {item}.',
+      ],
     },
   },
   livestock: {
@@ -552,6 +584,14 @@ export default {
           'Ei, não lambe! Não tem mais ração na minha mão!',
         ],
       },
+      // 用途：大地图点按有心愿的米绒时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Quero tanto {item}! Pensei a manhã toda!',
+        'O cordeirinho quer {item}! Tá, sou eu.',
+        'Com {item}, dou três voltas de alegria!',
+        'Escuta, escuta! Quero {item} hoje!',
+        'Hehe, segredo: tô esperando {item}, viu?',
+      ],
     },
     male: {
       // 用途：塔珀有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -646,6 +686,14 @@ export default {
           'Sinta o vento e jogue a ração na direção dele.',
         ],
       },
+      // 用途：大地图点按有心愿的塔珀时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Andei pensando… Hoje seria bom ter {item}.',
+        'Sem pressa. Se der, me traz {item}.',
+        '{item}… Ê, só de pensar eu já sorrio.',
+        'O rebanho come bem. Eu queria {item}. Ha!',
+        'Meu desejo? {item}. Pronto, até aliviou.',
+      ],
     },
   },
   field: {
@@ -742,6 +790,14 @@ export default {
           'A terra escureceu. Já bebeu o bastante.',
         ],
       },
+      // 用途：大地图点按有心愿的莉芙时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        '… Hoje eu queria {item}. Só um pouquinho.',
+        'Pensei no canteiro… Ainda quero {item}.',
+        'Queria deixar {item} à vista dos brotos.',
+        'Não ri… Faz dias que penso em {item}.',
+        'Os brotos querem água. Eu… quero {item}.',
+      ],
     },
     male: {
       // 用途：芮可有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -836,6 +892,14 @@ export default {
           'Acabo esta parte e faço uma pausa.',
         ],
       },
+      // 用途：大地图点按有心愿的芮可时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Quero {item}. … Só isso.',
+        'Hum. Preciso de {item}, mas quero poupar.',
+        'Se for passar por lá, me traz {item}.',
+        'Já olhei várias vezes. Ainda quero {item}.',
+        'Cesto remendado. Agora só quero {item}.',
+      ],
     },
   },
   mine: {
@@ -917,6 +981,14 @@ export default {
         'Chuva. Mina seca.',
         '… Pisei na água.',
       ],
+      // 用途：大地图点按有心愿的诺珥时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        '… {item}. Quero.',
+        'Eu… quero {item}.',
+        '{item}… Hoje. Quero.',
+        'À luz da lamparina… pôr {item}.',
+        '… Ah. {item}. Pra mim, por favor.',
+      ],
     },
     male: {
       // 用途：赛穆有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -995,6 +1067,14 @@ export default {
         'Vou ficar perto da entrada da mina até a chuva passar.',
         'Abaixe a aba do capuz pra água não entrar pelo pescoço.',
         'Na chuva, é preciso mais alguém na mina. Eu vou.',
+      ],
+      // 用途：大地图点按有心愿的赛穆时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Gostaria de {item}. Quando tiver tempo.',
+        'Preciso dizer algo: ando procurando {item}.',
+        'Com {item} depois do turno, fecho bem o dia.',
+        'Faz tempo que procuro {item}. Ainda quero.',
+        'Ao lado da lamparina, há lugar pra {item}.',
       ],
     },
   },
@@ -1105,6 +1185,14 @@ export default {
           'A onda gelou meus pés! Será que acordou os peixes?',
         ],
       },
+      // 用途：大地图点按有心愿的缇澜时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Quero {item}! Quem trouxer primeiro ganha!',
+        'Duvido que você consiga achar {item} rápido!',
+        '{item}! EU QUERO! Deu pra ouvir bem?',
+        'Depois de puxar a rede, que tal {item}?',
+        'Pensei em {item} o dia todo! Perdi feio!',
+      ],
     },
     male: {
       // 用途：泊恩有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -1212,6 +1300,14 @@ export default {
           'Se pegar um grandão, divido a sopa de peixe com você.',
         ],
       },
+      // 用途：大地图点按有心愿的泊恩时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Quer rir? Sonhei gritando {item}. Juro.',
+        'Com {item}, rio até o barco balançar.',
+        'Meus colegas de barco sabem: quero {item}.',
+        'Prefiro {item} a fisgar um peixão!',
+        'Falando sério, eu queria {item}.',
+      ],
     },
   },
   processing: {
@@ -1293,6 +1389,14 @@ export default {
         'Molhei o sapato. Troco por outro e volto ao serviço.',
         'Chuva pede mais óleo nas máquinas. Anotado.',
       ],
+      // 用途：大地图点按有心愿的芮塔时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Sem rodeios: quero {item}!',
+        'Só preciso de {item} pra fechar o serviço!',
+        '{item}! Já medi. É só o que falta!',
+        'Falo andando: hoje quero {item}. Gravou?',
+        'Com {item}, termino o serviço num piscar!',
+      ],
     },
     male: {
       // 用途：柯斐有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -1371,6 +1475,14 @@ export default {
         'A barra da capa molhou. Depois seco junto ao fogo.',
         'Está com frio? Venha se sentar perto do meu fogão.',
         'A madeira vai inchar. Espero uns dias antes de colar.',
+      ],
+      // 用途：大地图点按有心愿的柯斐时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Do começo… Hoje eu gostaria de {item}.',
+        'Quero ver bem o acabamento de {item}.',
+        'Bato, paro… Só penso em {item}.',
+        'Sem pressa. Se tiver tempo, traga {item}.',
+        'Quero {item}. … Hum, é só isso.',
       ],
     },
   },
@@ -1453,6 +1565,14 @@ export default {
         'Lama na sola. Falta um tapete na porta da oficina.',
         'O pátio vai ficar limpo quando passar. Estou esperando.',
       ],
+      // 用途：大地图点按有心愿的塞菈时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Quero {item}. Sem pó.',
+        'Deixei o nicho limpo. Pra {item}.',
+        'Quero ver o brilho de {item} contra a luz.',
+        'Limpei o fogão. Agora só quero {item}.',
+        'Se tiver {item}, que ninguém toque.',
+      ],
     },
     male: {
       // 用途：诺铎有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -1531,6 +1651,14 @@ export default {
         'Está liso. Siga meus passos que o chão é firme.',
         'O ar da chuva cheira a pano de filtro recém-lavado.',
         'Depois me traga uma jarra. Vai ver o que tem na água.',
+      ],
+      // 用途：大地图点按有心愿的诺铎时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Quero {item}. De primeira, viu?',
+        'Acha {item} de verdade? Vou confiar em você.',
+        'O filtro descansa. Eu penso em {item}.',
+        'Hoje, com {item}, te ensino outro truque.',
+        'Hum, eu também tenho desejos: {item}.',
       ],
     },
   },
@@ -1613,6 +1741,14 @@ export default {
         'Menos gente na chuva. As contas ficam em dia.',
         'Quando a chuva passar, me ajuda com as caixas? Combinado!',
       ],
+      // 用途：大地图点按有心愿的薇珀时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Clic! Lista de hoje: {item}. E só.',
+        'Revirei o estoque. Você tem {item} aí?',
+        'Já fiz as contas. Preciso de {item}!',
+        'Quero {item}. Anoto na sua conta?',
+        'Não ri. Conferi três vezes. Quero {item}.',
+      ],
     },
     male: {
       // 用途：米昂有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -1691,6 +1827,14 @@ export default {
         'Tem uma goteira no armazém… Eu anotei.',
         'Chuva na capa… Parece alguém batendo baixinho na porta.',
         'Até parar… Eu queria ficar um pouquinho no beiral.',
+      ],
+      // 用途：大地图点按有心愿的米昂时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'É-é… Eu queria {item}.',
+        'Eu… sempre quis {item}. P-pode ser?',
+        'Com {item}… eu uso o nicho lá do fundo.',
+        'N-não precisa correr… {item}. Se tiver.',
+        'Bem baixinho: {item}. … V-você ouviu?',
       ],
     },
   },
@@ -1773,6 +1917,14 @@ export default {
         'Quantos segundos entre o raio e o trovão? Tô contando!',
         'Será que dá arco-íris? Quero medir a largura!',
       ],
+      // 用途：大地图点按有心愿的芙缇时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Quero estudar {item}! Hoje mesmo!',
+        'Desenhei {item}! Mas ao vivo nunca vi!',
+        'Qual é a sensação de segurar {item}?',
+        'Se eu tiver {item}, a bancada fica perfeita!',
+        'Peraí, acabei de pensar: quero {item}!',
+      ],
     },
     male: {
       // 用途：伊珞有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -1851,6 +2003,14 @@ export default {
         'Tô na poça?… Ah, por isso meu pé esfriou.',
         'A chuva ajuda na concentração. Comigo, ao menos.',
         'Quando passar, quero ver o que brotou na terra.',
+      ],
+      // 用途：大地图点按有心愿的伊珞时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Quero {item}. … Já verifiquei a conclusão.',
+        'Hum… Tô pensando, sobretudo em {item}.',
+        'Anotei {item} com três interrogações.',
+        'Com {item}, dá pra testar a ideia. Acho.',
+        'He… Confesso que hoje só penso em {item}.',
       ],
     },
   },
@@ -1933,6 +2093,14 @@ export default {
         'Troca esse sapato quando chegar. Não vá resfriar.',
         'Um chá no balcão depois da chuva?… Já vou estar lá.',
       ],
+      // 用途：大地图点按有心愿的茜梨时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Nem tô pensando em {item}… Tá, só um pouco.',
+        'Anotei {item}. … Não lê em voz alta!',
+        'Tem um canto na gaveta. Reservei pra {item}.',
+        'Com {item}, capricho no laço.',
+        'O que eu quero? {item}. … Não repito.',
+      ],
     },
     male: {
       // 用途：奥林有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -2011,6 +2179,14 @@ export default {
         'Menos pedidos na chuva. Vou repor os lacres de cera.',
         'Molhou o sapato? Tem um pano seco atrás do balcão.',
         'O pátio fica tão quieto na chuva. Bom ouvir você assim.',
+      ],
+      // 用途：大地图点按有心愿的奥林时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Vou dizer por inteiro: gostaria de {item}.',
+        'Sem pressa. Quando puder, queria {item}.',
+        'Já faz um tempo que espero por {item}.',
+        '… {item}. Desculpe, só pensei em voz alta.',
+        'Com {item}, meu dia já estaria ganho.',
       ],
     },
   },
@@ -2108,6 +2284,14 @@ export default {
           'Ei, quem tá passando! Pode olhar sem comprar!',
         ],
       },
+      // 用途：大地图点按有心愿的赛琳时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Vou direto: hoje eu quero {item}!',
+        'Rodei três vilas atrás de {item}. Você tem?',
+        'Bati o olho em {item} e já quis levar!',
+        'Sem rodeios: tem {item}? Eu quero.',
+        'Quero levar {item} antes de voltar.',
+      ],
     },
     male: {
       // 用途：洛缇有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -2202,6 +2386,14 @@ export default {
           'Dia bom, muita gente. Minha mão nem descansa.',
         ],
       },
+      // 用途：大地图点按有心愿的洛缇时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Papo à toa… Ou melhor, sério: quero {item}.',
+        'Tem lugar pra {item} ao lado da balança.',
+        'Procuro {item} faz anos. Até lembrei hoje.',
+        'Sem pechincha. Só queria {item}.',
+        'Adivinha o que quero levar? {item}. Juro.',
+      ],
     },
   },
 };

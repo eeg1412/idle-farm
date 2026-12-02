@@ -186,6 +186,14 @@ export default {
         'Havuz kabarmış. Balıkçıların bugün işi var!',
         'Yağmur dinince beni bul. Biriken işleri bölüşürüz.',
       ],
+      // 用途：大地图点按有心愿的露斐时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Bugün ilk sıraya {item} yazdım. Çaktırma!',
+        'Bil bakalım listemin dibinde ne var? {item}!',
+        '{item} olsa işleri şıp diye sıralarım!',
+        'Ah, {item}… Laf arası, görev sayma!',
+        'Bu şahsi. Ben {item} istiyorum.',
+      ],
     },
     male: {
       // 用途：维诺有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -264,6 +272,14 @@ export default {
         'Şemsiye mi? Yağmurlukla iki elim de boş kalıyor.',
         'Su birikintisinde yansımam yamuk. Yine de bakıyorum.',
         'Yağmur dinmeden avluyu bir turlayayım. Alışkanlık.',
+      ],
+      // 用途：大地图点按有心愿的维诺时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Özel bir konu. {item} istiyorum.',
+        'Defterin arkasında {item} yazıyor. Dileğim.',
+        'Not düşeyim: {item}. Bugün, şahsi.',
+        'Müsaitsen {item} isterim. Acelesi yok.',
+        'Tam olarak istediğim şu: {item}.',
       ],
     },
   },
@@ -361,6 +377,14 @@ export default {
           'Şurayı bitireyim, sana çay ısmarlayayım.',
         ],
       },
+      // 用途：大地图点按有心愿的瑟菈时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Söylemeye çekiniyorum… {item} istiyorum.',
+        'Vaktin olursa {item} bulabilir misin?',
+        'Masamda {item} için bir yer var.',
+        'Ekibi ben kollarım. Bugün dileğim {item}.',
+        'Yağmurda {item} ne iyi giderdi.',
+      ],
     },
     male: {
       // 用途：斐洛有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -455,6 +479,14 @@ export default {
           'Şurayı bitireyim, sana yeni planımı göstereyim.',
         ],
       },
+      // 用途：大地图点按有心愿的斐洛时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Bugün aklımda bir tek {item} var!',
+        'Bil bakalım ne istiyorum? {item}!',
+        'Sen {item} bul, ben arazine bakayım!',
+        'Ölçümden sonra {item} olsa şahane!',
+        'Başını sallama, ciddiyim! {item} isterim.',
+      ],
     },
   },
   livestock: {
@@ -551,6 +583,14 @@ export default {
           'Ay, elimi yalama! Elimde yem kalmadı!',
         ],
       },
+      // 用途：大地图点按有心愿的米绒时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Sabahtan beri {item} diye içim gidiyor!',
+        'Kuzu {item} istiyor! Şey, aslında ben.',
+        '{item} olsa sevinçten fır fır dönerim!',
+        'Dinle, dinle! Bugün dileğim {item}!',
+        'Hihi, aramızda… {item} bekliyorum!',
+      ],
     },
     male: {
       // 用途：塔珀有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -645,6 +685,14 @@ export default {
           'Yem saçarken rüzgârı arkana alırsın.',
         ],
       },
+      // 用途：大地图点按有心愿的塔珀时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Şöyle düşündüm… Bugün {item} olsa ne iyi.',
+        'Acele yok. Yolun düşerse {item} getir.',
+        '{item}… Aklıma gelince yüzüm güldü.',
+        'Yemi iştahla yediler. Ben de {item} isterim.',
+        'Dileğim {item}. Dedim, içim rahatladı.',
+      ],
     },
   },
   field: {
@@ -741,6 +789,14 @@ export default {
           'Toprağın rengi koyulaştı. Suyunu aldı.',
         ],
       },
+      // 用途：大地图点按有心愿的莉芙时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        '…Bugün canım {item} istiyor.',
+        'Tarla kenarında düşündüm… {item} isterim.',
+        'Fidelerin yanına {item} koymak isterim.',
+        'Gülme. Günlerdir aklımda {item} var.',
+        'Fideye su. Bana da… {item}.',
+      ],
     },
     male: {
       // 用途：芮可有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -835,6 +891,14 @@ export default {
           'Şurayı da sulayıp soluklanayım.',
         ],
       },
+      // 用途：大地图点按有心愿的芮可时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        '{item} istiyorum. …O kadar.',
+        '{item} eksik. Almaya kıyamadım.',
+        'Yolun düşerse bana {item} getir.',
+        '{item}… Dönüp dönüp baktım. Hâlâ isterim.',
+        'Sepet onarıldı. Sırada {item} var.',
+      ],
     },
   },
   mine: {
@@ -916,6 +980,14 @@ export default {
         'Yağmur. Madenin içi kuru.',
         '…Suya bastım.',
       ],
+      // 用途：大地图点按有心愿的诺珥时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        '…{item}. İsterim.',
+        'Ben… {item} isterim.',
+        '{item}… Bugün isterim.',
+        'Lambanın altına… {item}.',
+        '…Şey. {item}. Verir misin?',
+      ],
     },
     male: {
       // 用途：赛穆有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -994,6 +1066,14 @@ export default {
         'Yağmur dinene dek maden ağzına yakın duracağım.',
         'Siperliği indirirsen ensene su girmez.',
         'Bu havada madene tek başına inilmez. Ben de giderim.',
+      ],
+      // 用途：大地图点按有心愿的赛穆时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        '{item} istiyorum. Acelesi yok.',
+        'Bir ricam var. {item} arıyorum.',
+        'Paydos sonrası {item} olsa gün tamam.',
+        'Çok aradım. Bugün de dileğim {item}.',
+        'Fenerin yanında {item} için yer var.',
       ],
     },
   },
@@ -1104,6 +1184,14 @@ export default {
           'Dalga ayağıma vurdu, oh! Balıklar da uyanmıştır artık!',
         ],
       },
+      // 用途：大地图点按有心愿的缇澜时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Bugün {item} isterim! İlk getiren kazanır!',
+        'Yarışalım! {item} bulman ne kadar sürer?',
+        '{item}! İsterim! Sesim yetti mi?',
+        'Ağları çekince {item} olsa oh derim!',
+        'Bütün gün aklımda {item} var! Yenildim!',
+      ],
     },
     male: {
       // 用途：泊恩有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -1211,6 +1299,14 @@ export default {
           'Bugün büyük balık gelirse çorbanın yarısı senin.',
         ],
       },
+      // 用途：大地图点按有心愿的泊恩时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Şaka gibi, uykuda {item} diyorum. Cidden.',
+        '{item} olsa gülerim, tekne sallanır!',
+        'Tekne arkadaşım biliyor: {item} isterim.',
+        '{item}… Olsa iri balığı bile unuturum.',
+        'Bu kez ciddi: {item} istiyorum.',
+      ],
     },
   },
   processing: {
@@ -1292,6 +1388,14 @@ export default {
         'Ayakkabı ıslandı. Değiştirip işe dönerim.',
         'Yağmurda makineye bir kat daha yağ. Tamam, aklımda.',
       ],
+      // 用途：大地图点按有心愿的芮塔时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Lafı uzatmayayım: {item} istiyorum!',
+        'İşi bitirmek için {item} lazım!',
+        'Ölçtüm! Eksik belli: {item}!',
+        'Yürürken söyleyeyim: {item} isterim!',
+        '{item} olsa işi iki kat hızlı yaparım!',
+      ],
     },
     male: {
       // 用途：柯斐有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -1370,6 +1474,14 @@ export default {
         'Yağmurluğun eteği ıslandı. Döner, ateşte kuruturum.',
         'Üşüdün mü? Bende soba yanıyor, oturabilirsin.',
         'Yağmurdan sonra ağaç şişer. Tutkal işi birkaç gün bekler.',
+      ],
+      // 用途：大地图点按有心愿的柯斐时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Baştan alayım… Bugün dileğim {item}.',
+        '{item}… İşçiliğini bir incelemek isterim.',
+        'Vur, dur… Aklımda hep {item} var.',
+        'Acele yok. Vaktin olursa {item} getir.',
+        '{item} istiyorum. …Bu kadar basit.',
       ],
     },
   },
@@ -1452,6 +1564,14 @@ export default {
         'Tabanlar çamurlu. Atölyenin önüne paspas gerek.',
         'Yağmur dinsin, avlu temiz olacak. Bekliyorum.',
       ],
+      // 用途：大地图点按有心愿的塞菈时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        '{item} istiyorum. Tertemiz olsun.',
+        'En temiz raf boş. {item} için.',
+        '{item}… Işıkta güzel durur.',
+        'Ocağı sildim. Şimdi {item} istiyorum.',
+        '{item} varsa el değmemiş olsun.',
+      ],
     },
     male: {
       // 用途：诺铎有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -1530,6 +1650,14 @@ export default {
         'Yer kaygan. Benim bastığım yerden gel, sağlamdır.',
         'Hava yeni yıkanmış süzme bezi gibi kokuyor.',
         'Yağmur dinince su getir. İçinde neler var, göstereyim.',
+      ],
+      // 用途：大地图点按有心愿的诺铎时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        '{item} istiyorum. Has mal olsun.',
+        '{item} bul, has olsun. Sana güvendim.',
+        'Süzgeç durgun. Benim aklımda {item} var.',
+        '{item} olsa bir numara daha öğretirim.',
+        'Hıh, benim de dileğim var: {item}.',
       ],
     },
   },
@@ -1612,6 +1740,14 @@ export default {
         'Yağmurda müşteri az. Hesabı en iyi bugün tutturuyorum.',
         'Yağmur dinince kasa taşımama yardım edersin, anlaştık?',
       ],
+      // 用途：大地图点按有心愿的薇珀时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Tık! Bugünkü tek dileğim: {item}.',
+        'Depoda {item} yok. Sende var mı?',
+        'Saydım. Bugün tek eksiğim {item}!',
+        '{item} isterim. Hesabına yazayım mı?',
+        'Gülme, üç kez saydım. Dileğim yine {item}.',
+      ],
     },
     male: {
       // 用途：米昂有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -1690,6 +1826,14 @@ export default {
         'Depo çatısında… Bir yer damlatıyor. Not aldım.',
         'Yağmurluğa vuran damlalar… Hafif kapı tıkırtısı gibi.',
         'Yağmur dinene dek… Saçak altında durayım biraz.',
+      ],
+      // 用途：大地图点按有心愿的米昂时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Ş-şey… {item} istiyorum.',
+        'B-ben hep {item} istedim. O-olur mu?',
+        '{item} olsa en dip göze koyarım…',
+        'A-acele yok… {item} olsa yeter.',
+        '{item}… Fısıldadım. D-duydun mu?',
       ],
     },
   },
@@ -1772,6 +1916,14 @@ export default {
         'Şimşekle gök gürültüsü arasında kaç saniye var? Sayıyorum!',
         'Gökkuşağı çıkar mı? Enini ölçmek istiyorum!',
       ],
+      // 用途：大地图点按有心愿的芙缇时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        '{item} incelemek istiyorum! Hem bugün!',
+        '{item} çizdim. Gerçeğini hiç görmedim!',
+        '{item}… Elde nasıl hissettirir acaba?',
+        '{item} olsa deney masam tamam!',
+        'Dur, aklıma geldi! {item} istiyorum!',
+      ],
     },
     male: {
       // 用途：伊珞有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -1850,6 +2002,14 @@ export default {
         'Hı? Suyun içinde miyim? …Heh, ayağım niye soğuk belli.',
         'Yağmur sesi odaklanmayı sağlıyor. En azından bende.',
         'Yağmur dinsin. Topraktan ne çıkmış, bakmak istiyorum.',
+      ],
+      // 用途：大地图点按有心愿的伊珞时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        '{item} istiyorum. …Sonuç doğrulandı.',
+        'Hı… {item} var aklımda. Hep o var.',
+        'Notta {item} yazıyor, üç soru işaretiyle.',
+        '{item} olsa bir varsayımı sınarım. Galiba.',
+        'Biraz utandım… Bugün dileğim {item}.',
       ],
     },
   },
@@ -1932,6 +2092,14 @@ export default {
         'Islak ayakkabını değiştir. Üşüttüğünü görmeyeyim.',
         'Yağmur dinince tezgâhta çay içelim mi? …Yol üstü işte.',
       ],
+      // 用途：大地图点按有心愿的茜梨时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Aklımda {item} falan yok… Eh, azıcık.',
+        'Dilek kâğıdımda {item} var. Sesli okuma!',
+        'Çekmece boş. {item} için ayırdım.',
+        '{item} gelse düğümü daha özenli atarım.',
+        'Dileğim mi? {item}. Bir daha söylemem.',
+      ],
     },
     male: {
       // 用途：奥林有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -2010,6 +2178,14 @@ export default {
         'Yağmurda sipariş az. Mum mühürleri tamamlayayım.',
         'Ayakkabın ıslandı mı? Tezgâh arkasında kuru bez var.',
         'Avlu yağmurda sessiz. Seni böyle dinlemek hoşuma gidiyor.',
+      ],
+      // 用途：大地图点按有心愿的奥林时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Sözümü bitireyim: {item} istiyorum.',
+        'Acele etme. Vaktin olursa {item} isterim.',
+        'Bir süredir {item} olsun diye bekliyorum.',
+        '…{item}. Pardon, sesli düşündüm.',
+        '{item} olsa bugün güzel bir gün olur.',
       ],
     },
   },
@@ -2107,6 +2283,14 @@ export default {
           'Geçip gitme, almasan da bir bak!',
         ],
       },
+      // 用途：大地图点按有心愿的赛琳时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Lafı dolandırmam: Bugün {item} istiyorum!',
+        'Üç kasabada {item} yoktu. Sende var mı?',
+        '{item}! İlk bakışta gözüme kestirdim!',
+        'Lafı dolandırma. {item} var mı? İsterim.',
+        'Dönmeden {item} alıp gitmek isterim.',
+      ],
     },
     male: {
       // 用途：洛缇有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -2201,6 +2385,14 @@ export default {
           'Hava açık, gelen çok. El sallamaya devam.',
         ],
       },
+      // 用途：大地图点按有心愿的洛缇时，说出想要的物品，{item} 为物品名（开场教学式头顶气泡，下方另显示物品图标与名称）｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Laf arası… Aslında ciddi: {item} isterim.',
+        'Terazinin yanı tam {item} için.',
+        '{item}… Yıllardır arıyorum. Yine aklımda.',
+        'Pazarlık yok, {item} istiyorum sadece.',
+        'Dönüşte ne isterim, bil? {item}. Şaka değil.',
+      ],
     },
   },
 };
