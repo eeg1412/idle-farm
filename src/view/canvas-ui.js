@@ -48,7 +48,7 @@ import { robotIntroLines, introLines, orderExplanation, taskExplanation, taskPag
 import { managerTaskGuide } from './manager-help.js';
 import { roboticLine, robotTaskPageLines } from './manager-dialogue.js';
 import {
-  renderWarehouse, renderCatalog, renderTasks, renderSettings, renderFarmSale, renderManagement,
+  renderWarehouse, renderCatalog, renderTasks, renderSettings, renderSaveActions, renderFarmSale, renderManagement,
 } from './management-pages.js';
 
 const palette = {
@@ -99,7 +99,7 @@ for (const [id, item] of Object.entries(data.items)) {
   }
 }
 const uiIconKeys = new Set([...Object.keys(drawnIcons), 'nav-menu', 'nav-workshop', 'nav-warehouse', 'nav-research',
-  ...Object.values(menuIcons), 'menu-language',
+  ...Object.values(menuIcons), 'menu-language', 'menu-save',
   'nav-catalog', 'facility-field', 'facility-empty-field',
   'mining-tab', 'facility-empty-mine', 'mining-buy', 'mining-upgrade', 'mining-yield',
   'mining-research', 'mining-processing', 'mining-cycle', 'mining-refining',
@@ -5338,6 +5338,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     });
   }
 
+  function openSaveDialog() {
+    setDialog(() => t('management.settings.saves'), renderSaveActions, { center: true, maxHeight: 192 });
+  }
+
   function navigationMenuButton(parent, right, top) {
     const layer = new Container();
     parent.addChild(layer);
@@ -5378,7 +5382,6 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const columns = width >= 270 ? 3 : width >= 152 ? 2 : 1;
     const padding = 6;
     const rowHeight = 64;
-    // Settings and Language share the last row below the grid, half a row each.
     const gridRows = Math.ceil((menuPages.length - 1) / columns);
     const contentHeight = (gridRows + 1) * rowHeight + padding * 2;
     const height = Math.max(1, Math.min(contentHeight, frame.height - layout.inset.bottom - 8 - y));
@@ -5396,14 +5399,25 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const iconSize = Math.min(32, Math.max(1, columnWidth - 8));
     const labelSize = Math.min(14, Math.max(6, (columnWidth - 8) / 4));
     const gridPages = menuPages.filter((page) => page !== '设置');
-    const entries = [...gridPages.map((page) => ({ page, icon: menuIcons[page] })),
-      { page: '设置', icon: menuIcons.设置 }, { language: true, icon: 'menu-language' }];
-    for (const [index, { page, icon, language }] of entries.entries()) {
+    const settingsEntry = { page: '设置', icon: menuIcons.设置 };
+    const lastRowEntries = [
+      { icon: 'menu-language', labelKey: 'language.menu', open: openLanguageDialog },
+    ];
+    if (current === homePage) {
+      lastRowEntries.push(
+        { icon: 'menu-save', labelKey: 'management.settings.saves', open: openSaveDialog },
+        settingsEntry,
+      );
+    } else {
+      lastRowEntries.unshift(settingsEntry);
+    }
+    const entries = [...gridPages.map((page) => ({ page, icon: menuIcons[page] })), ...lastRowEntries];
+    for (const [index, { page, icon, labelKey, open }] of entries.entries()) {
       const slot = index - gridPages.length;
       const lastRow = slot >= 0;
-      const tileWidth = lastRow ? columnWidth * columns / 2 : columnWidth;
+      const tileWidth = lastRow ? columnWidth * columns / lastRowEntries.length : columnWidth;
       const tile = new Container();
-      tile.label = language ? 'menu-language' : icon;
+      tile.label = icon;
       tile.position.set(x + padding + (lastRow ? slot * tileWidth : (index % columns) * columnWidth),
         padding + (lastRow ? gridRows : Math.floor(index / columns)) * rowHeight);
       body.addChild(tile);
@@ -5411,12 +5425,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       const surface = panel(tile, 2, 2, Math.max(1, tileWidth - 4), rowHeight - 4,
         focused ? palette.selection : palette.card, focused ? palette.green : palette.line, 8);
       drawImage(tile, icon, (tileWidth - iconSize) / 2, 6, iconSize, iconSize, false, false);
-      textNode(tile, language ? t('language.menu') : page === homePage ? homeLabel() : pageLabel(page), 4, 40, tileWidth - 8, {
+      const label = labelKey ? t(labelKey) : page === homePage ? homeLabel() : pageLabel(page);
+      textNode(tile, label, 4, 40, tileWidth - 8, {
         size: labelSize, align: 'center', weight: '750', wrap: false,
       });
       if (hasClaimableReturn && (page === '经营' || page === '角色管理') ||
           page === '订单中心' && hasDeliverableOrder(world)) drawIndicator(tile, tileWidth - 2, 2);
-      hitAt(surface, tile, 0, 0, tileWidth, rowHeight, language ? openLanguageDialog : () => go(page, { menu: true }));
+      hitAt(surface, tile, 0, 0, tileWidth, rowHeight, open ?? (() => go(page, { menu: true })));
     }
     setupScrollTarget(layer, body, navigationMenu, x, right, y, height, contentHeight, undefined, []);
     layer.addChild(trigger);

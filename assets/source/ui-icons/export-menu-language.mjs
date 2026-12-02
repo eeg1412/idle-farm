@@ -2,9 +2,10 @@ import { mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
-const source = new URL('./raw/menu-language.png', import.meta.url);
-const sprite = new URL('./menu-language.png', import.meta.url);
-const published = new URL('../../../public/ui-icons/menu-language.webp', import.meta.url);
+const icon = process.argv.includes('--save') ? 'menu-save' : 'menu-language';
+const source = new URL(`./raw/${icon}.png`, import.meta.url);
+const sprite = new URL(`./${icon}.png`, import.meta.url);
+const published = new URL(`../../../public/ui-icons/${icon}.webp`, import.meta.url);
 const { data, info } = await sharp(fileURLToPath(source))
   .ensureAlpha().raw().toBuffer({ resolveWithObject: true });
 const { width, height, channels } = info;
@@ -29,7 +30,7 @@ for (let y = cellTop; y < height; y += 1) {
 }
 if (left > right || top > bottom ||
     left <= cellLeft + 1 || top <= cellTop + 1 || right >= width - 2 || bottom >= height - 2) {
-  throw new Error('Language icon requires an isolated sprite with a transparent border.');
+  throw new Error(`${icon} requires an isolated sprite with a transparent border.`);
 }
 const crop = { left: left - 2, top: top - 2, width: right - left + 5, height: bottom - top + 5 };
 const art = await sharp(data, { raw: info }).extract(crop)
@@ -45,7 +46,9 @@ await sharp(centered).webp({ quality: 70, alphaQuality: 100, effort: 6 })
 
 if (process.argv.includes('--review')) {
   const icons = ['menu-map', 'menu-fish', 'menu-research', 'menu-settings', 'menu-language'];
-  const output = new URL('./reviews/language-menu/', import.meta.url);
+  if (icon === 'menu-save') icons.push(icon);
+  const reviewFolder = icon === 'menu-save' ? 'save-menu' : 'language-menu';
+  const output = new URL(`./reviews/${reviewFolder}/`, import.meta.url);
   await mkdir(output, { recursive: true });
   const background = { r: 255, g: 249, b: 238 };
   for (const size of [27, 32, 96]) {

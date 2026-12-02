@@ -35,6 +35,8 @@ python3 scripts/export-item-icons.py --check
 
 右上菜单与设置页的语言入口共用地球和对话气泡图标 `public/ui-icons/menu-language.webp`。导出脚本从透明 2×2 原图的右下格裁切。[图标来源与审图记录](art-reviews/2026-12-02-language-menu-icon.md)
 
+大地图右上菜单的存档管理入口与设置页存档管理区块共用软盘图标 `public/ui-icons/menu-save.webp`，从该图标透明 2×2 原图的右下格裁切。[图标来源与审图记录](art-reviews/2026-12-02-save-menu-icon.md)
+
 ### 设施场景
 
 独立设施场景按 73 种作物、30 种牲畜、30 种鱼及 30 种矿石交付，用于非动画设施详情及素材交付。路径为 `public/art/scene-<ID>.webp`。牲畜与鱼种选择使用独立透明活体图。庄园、料坊与工房的已安排动画区域禁止回退图标、静态场景和程序占位，加载中／失败／资料缺失／卸载均保留区域；素材存在不构成运行回退授权。空设施初始选择图保留。收成明细中的物品图标表示实际产物。

@@ -1030,6 +1030,14 @@ function showClearSave(ui) {
   }, { onClose: () => !state.pending });
 }
 
+export function renderSaveActions(ui) {
+  ui.buttons([
+    { label: t('management.settings.export'), onClick: () => showExportSave(ui) },
+    { label: t('management.settings.import'), onClick: () => showImportSave(ui) },
+  ], { style: 'production' });
+  ui.button(t('management.settings.clear'), () => showClearSave(ui), { tone: 'danger' });
+}
+
 export function renderSettings(ui) {
   const settings = ui.w.settings;
   ui.languageSection();
@@ -1061,13 +1069,7 @@ export function renderSettings(ui) {
       }, { ratio: 0.65, divider: key === 'music' });
     }
   });
-  ui.section(t('management.settings.saves'), 'nav-warehouse', (card) => {
-    card.buttons([
-      { label: t('management.settings.export'), onClick: () => showExportSave(ui) },
-      { label: t('management.settings.import'), onClick: () => showImportSave(ui) },
-    ], { style: 'production' });
-    card.button(t('management.settings.clear'), () => showClearSave(ui), { tone: 'danger' });
-  });
+  ui.section(t('management.settings.saves'), 'menu-save', renderSaveActions);
 }
 
 function farmDetails(ui, offer) {
