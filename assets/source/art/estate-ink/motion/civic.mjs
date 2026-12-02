@@ -1,3 +1,5 @@
+import { ordersSwingAt, ordersSwingHinge, tasksSwingAt, tasksSwingHinge } from './live-poses.mjs';
+
 const turn = Math.PI * 2;
 const bronze = 0x986137;
 const brass = 0xc38a45;
@@ -26,6 +28,11 @@ function link(m, at, x, y, z, rx, ry, width, color, twist = 0, first = 0, last =
 function swing(phase, angle, yaw, hinge = 0) {
   const roll = angle * Math.sin(phase * turn);
   const twist = yaw * Math.sin(phase * turn + 0.65);
+  return pivotSwing({ roll, twist }, hinge);
+}
+
+// Turns about Y by `twist`, then about Z by `roll` around (0, hinge, 0).
+function pivotSwing({ roll, twist }, hinge) {
   const c = Math.cos(roll), s = Math.sin(roll), q = Math.cos(twist), r = Math.sin(twist);
   return (x, y, z) => {
     const dx = x * q + z * r, dy = y - hinge;
@@ -115,12 +122,16 @@ function cage(m, at, bands, colors, bevel) {
   return rings;
 }
 
-function glazing(m, at, roof, bottom, radius, depth, bevel, phase, compact) {
-  const [base, top] = cage(m, at, [[bottom, radius, depth], [roof, radius, depth]], [amberDark], bevel);
+// `part` draws the 'frame' without the glowing panes, only the 'panes', or 'all'.
+function glazing(m, at, roof, bottom, radius, depth, bevel, phase, compact, part = 'all') {
+  const frame = part !== 'panes';
+  const panes = part !== 'frame';
+  const [base, top] = frame
+    ? cage(m, at, [[bottom, radius, depth], [roof, radius, depth]], [amberDark], bevel) : [];
   const outline = cageOutline(bevel);
   const glow = 0.055 * Math.sin(phase * turn + 0.45);
-  for (let i = 0; i < base.length; i += 1) {
-    const next = (i + 1) % base.length;
+  for (let i = 0; i < outline.length; i += 1) {
+    const next = (i + 1) % outline.length;
     const [x, z] = outline[i];
     const [qx, qz] = outline[next];
     const across = (u, y) => at((x + (qx - x) * u) * (radius + 0.012), y, (z + (qz - z) * u) * (depth + 0.012));
@@ -129,7 +140,7 @@ function glazing(m, at, roof, bottom, radius, depth, bevel, phase, compact) {
     const up = across(0.06, roof - 0.051).map((coord, axis) => coord - p[axis]);
     const w = i % 2 ? 8 : 15;
     const h = compact ? 20 : 24;
-    m.face(p, right, up, w, h, (u, v) => {
+    if (panes) m.face(p, right, up, w, h, (u, v) => {
       const dx = (u + 0.5) / w - 0.49;
       const dy = (v + 0.5) / h - 0.51 + glow;
       const heat = (dx / 0.46) ** 2 + (dy / 0.64) ** 2;
@@ -139,6 +150,7 @@ function glazing(m, at, roof, bottom, radius, depth, bevel, phase, compact) {
       if (heat < 0.62) return 0xf9ab43;
       return 0xcb6c2c;
     });
+    if (!frame) continue;
     m.beam(base[i], top[i], compact ? 0.052 : 0.061, i < 2 || i > 6 ? brass : bronze);
     if (!compact && (i === 0 || i === 2 || i === 6)) {
       m.beam(across(0.5, bottom), across(0.5, roof), 0.036, bronze);
@@ -147,20 +159,30 @@ function glazing(m, at, roof, bottom, radius, depth, bevel, phase, compact) {
   }
 }
 
-function tasks(m, phase) {
+function tasksMount(m) {
   m.box(0, -0.15, 0, 0.145, 0.23, 0.137, umber);
   m.box(0, 0.042, 0, 0.225, 0.055, 0.192, bronze);
-  const at = swing(phase, 0.092, 0.067, -0.11);
-  link(m, at, 0, -0.22, 0, 0.151, 0.155, 0.06, bronze);
+}
+
+function tasksLantern(m, at, phase, part = 'all') {
   const bevel = 0.64;
-  cage(m, at, [[-0.744, 0.70, 0.49], [-0.67, 0.70, 0.49], [-0.52, 0.61, 0.414],
-    [-0.43, 0.46, 0.313], [-0.33, 0.29, 0.209], [-0.295, 0.17, 0.154]],
-  [umber, brass, bronze, 0xaa784d, gilt], bevel);
-  glazing(m, at, -0.72, -1.62, 0.535, 0.371, bevel, phase, false);
+  if (part !== 'panes') {
+    link(m, at, 0, -0.22, 0, 0.151, 0.155, 0.06, bronze);
+    cage(m, at, [[-0.744, 0.70, 0.49], [-0.67, 0.70, 0.49], [-0.52, 0.61, 0.414],
+      [-0.43, 0.46, 0.313], [-0.33, 0.29, 0.209], [-0.295, 0.17, 0.154]],
+    [umber, brass, bronze, 0xaa784d, gilt], bevel);
+  }
+  glazing(m, at, -0.72, -1.62, 0.535, 0.371, bevel, phase, false, part);
+  if (part === 'panes') return;
   cage(m, at, [[-1.985, 0.077, 0.075], [-1.94, 0.163, 0.144], [-1.856, 0.18, 0.16],
     [-1.824, 0.265, 0.216], [-1.764, 0.447, 0.324], [-1.697, 0.584, 0.405],
     [-1.635, 0.601, 0.427], [-1.563, 0.557, 0.389]],
   [bronze, brass, umber, bronze, brass, umber, gilt], bevel);
+}
+
+function tasks(m, phase) {
+  tasksMount(m);
+  tasksLantern(m, pivotSwing(tasksSwingAt(phase), tasksSwingHinge[1]), phase);
 }
 
 function merchantLamp(m, phase) {
@@ -178,9 +200,16 @@ function merchantLamp(m, phase) {
   [umber, 0x695950, umber, gilt, brass], bevel);
 }
 
-function orders(m, phase) {
+function ordersMount(m) {
   link(m, identity, 0, -0.07, 0, 0.207, 0.201, 0.079, brass);
-  const at = swing(phase, 0.103, 0.095, -0.24);
+}
+
+function orders(m, phase) {
+  ordersMount(m);
+  ordersSign(m, pivotSwing(ordersSwingAt(phase), ordersSwingHinge[1]));
+}
+
+function ordersSign(m, at) {
   for (let i = 0; i < 4; i += 1) {
     link(m, at, 0, -0.305 - 0.137 * i, 0, 0.064, 0.106, 0.046, i % 2 ? brass : bronze, i % 2 ? 0.64 : -0.6);
   }
@@ -267,6 +296,17 @@ function merchantFlag(m, phase) {
     m.rock(0.086, y, 0.072, 0.056, 0.051, 0.042, brass);
   }
 }
+
+// Live map parts drawn at rest in model space; the map swings the lantern and sign about their hinges.
+export const tasksLiveParts = Object.freeze({
+  mount: tasksMount,
+  lantern: m => tasksLantern(m, identity, 0, 'frame'),
+  panes: (m, phase) => tasksLantern(m, identity, phase, 'panes'),
+});
+export const ordersLiveParts = Object.freeze({
+  mount: ordersMount,
+  sign: m => ordersSign(m, identity),
+});
 
 export const models = {
   operations: { frames: 8, anchor: [0, 0, 0], draw: operations },

@@ -148,17 +148,8 @@ function armSolid(m, rings, color) {
   polygon(m, rings.at(-1), color);
 }
 
-export function drawMerchantWaveArm(m, shoulder, phase, { sleeve, cuff, skin }) {
-  const angle = waveAngles[phase];
-  const elbowX = shoulder + 0.93;
-  const elbowY = 3.03;
-  const along = (distance, depth) => [elbowX + Math.sin(angle) * distance, elbowY + Math.cos(angle) * distance, depth];
-  const raisedStart = [shoulder + 0.11, 2.53, 0.017];
-  const elbow = along(0, 0.45);
-  const bend = armRing(elbow, (1.02 + angle) / 2, 0.248, 0.23);
-  const wrist = armRing(along(0.94, 0.79), angle, 0.188, 0.167);
-  m.rock(...raisedStart, 0.314, 0.314, 0.326, sleeve);
-  armSolid(m, [armRing(raisedStart, 1.02, 0.282, 0.293), bend, wrist], sleeve);
+// The cuff, palm and thumb follow the forearm line given by `along` at `angle`.
+function drawMerchantWaveHand(m, along, angle, wrist, { cuff, skin }) {
   armSolid(m, [wrist, armRing(along(1.07, 0.83), angle, 0.197, 0.165)], cuff);
 
   // The palm faces forward and the thumb opens toward the figure.
@@ -170,9 +161,69 @@ export function drawMerchantWaveArm(m, shoulder, phase, { sleeve, cuff, skin }) 
     0.102, 0.124, 0.090, lighten(skin));
 }
 
+export function drawMerchantWaveArm(m, shoulder, phase, { sleeve, cuff, skin }) {
+  const angle = waveAngles[phase];
+  const elbowX = shoulder + 0.93;
+  const elbowY = 3.03;
+  const along = (distance, depth) => [elbowX + Math.sin(angle) * distance, elbowY + Math.cos(angle) * distance, depth];
+  const raisedStart = [shoulder + 0.11, 2.53, 0.017];
+  const elbow = along(0, 0.45);
+  const bend = armRing(elbow, (1.02 + angle) / 2, 0.248, 0.23);
+  const wrist = armRing(along(0.94, 0.79), angle, 0.188, 0.167);
+  m.rock(...raisedStart, 0.314, 0.314, 0.326, sleeve);
+  armSolid(m, [armRing(raisedStart, 1.02, 0.282, 0.293), bend, wrist], sleeve);
+  drawMerchantWaveHand(m, along, angle, wrist, { cuff, skin });
+}
+
+// Wave pivot in model and GLB coordinates (no axis swap or scale on export): +x figure's right, +y up, +z front.
+const waveElbowDepth = 0.45;
+export function merchantWaveElbow(shoulder) {
+  return [shoulder + 0.93, 3.03, waveElbowDepth];
+}
+
+const waveUpperBend = (1.02 + (waveAngles['Wave 1'] + waveAngles['Wave 3']) / 2) / 2;
+
+// Shoulder and upper sleeve up to the elbow ring, fixed at the middle wave angle. Absolute coordinates.
+export function drawMerchantWaveUpper(m, shoulder, { sleeve }) {
+  const raisedStart = [shoulder + 0.11, 2.53, 0.017];
+  const bend = armRing(merchantWaveElbow(shoulder), waveUpperBend, 0.248, 0.23);
+  m.rock(...raisedStart, 0.314, 0.314, 0.326, sleeve);
+  armSolid(m, [armRing(raisedStart, 1.02, 0.282, 0.293), bend], sleeve);
+}
+
+// Forearm sleeve, cuff, palm and thumb at angle 0, relative to merchantWaveElbow(shoulder).
+// The sleeve starts slightly behind the pivot and an elbow knob covers the joint for every wave angle.
+export function drawMerchantWaveForearm(m, shoulder, { sleeve, cuff, skin }) {
+  const along = (distance, depth) => [0, distance, depth - waveElbowDepth];
+  const wrist = armRing(along(0.94, 0.79), 0, 0.188, 0.167);
+  m.rock(...along(0, waveElbowDepth), 0.215, 0.215, 0.195, sleeve);
+  armSolid(m, [armRing(along(-0.07, 0.425), 0, 0.248, 0.23), wrist], sleeve);
+  drawMerchantWaveHand(m, along, 0, wrist, { cuff, skin });
+}
+
+// Quaternion [x, y, z, w] for the `Wave forearm` node. The source turns the forearm from +y toward +x,
+// which is a rotation of -angle about +z in GLB space.
+export function merchantWaveForearmRotation(angle) {
+  return [0, 0, -Math.sin(angle / 2), Math.cos(angle / 2)];
+}
+
+// One wave: rise to the high angle, swing back and forth once, then return to rest.
+const waveKeys = [
+  [0, waveAngles['Wave 1']], [1 / 3, waveAngles['Wave 3']], [1 / 2, waveAngles['Wave 2']],
+  [2 / 3, waveAngles['Wave 3']], [1, waveAngles['Wave 1']],
+];
+export function merchantWaveAngleAt(progress) {
+  const t = Math.min(1, Math.max(0, Number.isFinite(progress) ? progress : 0));
+  let index = 1;
+  while (index < waveKeys.length - 1 && t > waveKeys[index][0]) index++;
+  const [startTime, from] = waveKeys[index - 1];
+  const [endTime, to] = waveKeys[index];
+  const eased = (1 - Math.cos(Math.PI * (t - startTime) / (endTime - startTime))) / 2;
+  return from + (to - from) * eased;
+}
+
 function drawArms(p, walk, shoulder, part) {
-  const whiteSleeves = p.outfit === 'apron' || p.outfit === 'cape' || p.outfit === 'vest';
-  const sleeve = whiteSleeves ? cream : lighten(p.cloth, 0.17);
+  const sleeve = sleeveColor(p);
   for (const direction of [-1, 1]) {
     const m = part('arm', direction, shoulder);
     if (walk.wave && direction === 1) {
@@ -348,11 +399,7 @@ function drawHeadTie(m) {
   m.rock(-1.065, 4.44, 0.464, 0.114, 0.078, 0.042, bright);
 }
 
-export function drawManager(m, profile, phase = null, part = () => m) {
-  if (profile.id === 'tasks-female') {
-    drawTaskManager(m, 'final', phase, 'roam');
-    return;
-  }
+function resolveManager(profile) {
   const female = profile.id?.endsWith('-female') ?? false;
   const p = {
     skin: 0xe4aa8f, hair: 0x6c4142, hairStyle: female ? 'bob' : 'short',
@@ -360,6 +407,32 @@ export function drawManager(m, profile, phase = null, part = () => m) {
     ...profile,
     hairLight: profile.hairLight ?? lighten(profile.hair ?? 0x6c4142, 0.25),
   };
+  return { female, p, shoulder: female ? 0.63 : 0.73 };
+}
+
+function sleeveColor(p) {
+  const whiteSleeves = p.outfit === 'apron' || p.outfit === 'cape' || p.outfit === 'vest';
+  return whiteSleeves ? cream : lighten(p.cloth, 0.17);
+}
+
+// Shoulder width and colors that drawMerchantWaveUpper / drawMerchantWaveForearm need for a merchant profile.
+export function merchantWaveArm(profile) {
+  const { p, shoulder } = resolveManager(profile);
+  return { shoulder, colors: { sleeve: sleeveColor(p), cuff: p.trim, skin: p.skin } };
+}
+
+// The `Wave 1` stance without the waving (direction 1) arm.
+export function drawMerchantWaveBase(m, profile) {
+  const skip = { litByScene: m.litByScene, rock() {}, triangle() {}, beam() {}, box() {} };
+  drawManager(m, profile, 'Wave 1', (name, direction) => (name === 'arm' && direction === 1 ? skip : m));
+}
+
+export function drawManager(m, profile, phase = null, part = () => m) {
+  if (profile.id === 'tasks-female') {
+    drawTaskManager(m, 'final', phase, 'roam');
+    return;
+  }
+  const { female, p, shoulder } = resolveManager(profile);
   const angle = typeof phase === 'number' ? Math.PI * 2 * phase : 0;
   const walk = {
     forward: typeof phase === 'number' ? Math.cos(angle) : 0,
@@ -367,7 +440,6 @@ export function drawManager(m, profile, phase = null, part = () => m) {
     reach: phase === 'reach',
     wave: merchantWavePhases.includes(phase) ? phase : null,
   };
-  const shoulder = female ? 0.63 : 0.73;
   drawBoots(p, walk, part);
   drawOutfit(part('torso'), p, shoulder, female);
   drawArms(p, walk, shoulder, part);

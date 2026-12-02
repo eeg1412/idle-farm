@@ -107,7 +107,6 @@
       "clearAt": 6,
       "reachAt": 4
     },
-    "defaultOpen": true,
     "shadow": {
       "width": 536,
       "height": 320,
@@ -1174,7 +1173,6 @@
       "clearAt": 6,
       "reachAt": 2
     },
-    "defaultOpen": true,
     "shadow": {
       "width": 536,
       "height": 320,
@@ -1934,7 +1932,6 @@
       "clearAt": 7,
       "reachAt": 2
     },
-    "defaultOpen": true,
     "shadow": {
       "width": 536,
       "height": 320,

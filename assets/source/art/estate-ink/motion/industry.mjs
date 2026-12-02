@@ -1,4 +1,7 @@
 import { mineRailGauge, mineTravel } from '../scenes/mine-track.mjs';
+import {
+  warehouseBlockDrop, warehouseChainBase, warehouseChainPitch, warehouseHookDrop, warehouseWinchAt,
+} from './live-poses.mjs';
 
 const turn = Math.PI * 2;
 const bronze = 0xbb7b3e;
@@ -213,11 +216,8 @@ function chainLink(m, y, index) {
   }
 }
 
-function winch(m, phase) {
+function winchDrum(m, payout) {
   const drum = polarYZ(0, 0);
-  const extension = 0.31 + 0.68 * (1 + Math.cos(turn * phase)) / 2;
-  const payout = -extension / 0.16;
-  const hookY = -0.16 - extension;
   rim(m, drum, {
     outer: 0.096, back: -0.64, front: 0.64, phase: payout, count: 10,
     face: [0x8f5935, timber], edge: [0xaf7744, timber, 0x875634],
@@ -241,14 +241,19 @@ function winch(m, phase) {
   const crank = (radius, x) => drum(payout, radius, x);
   m.beam(crank(0.03, -0.64), crank(0.215, -0.64), 0.065, iron);
   m.beam(crank(0.215, -0.64), crank(0.215, -0.78), 0.075, bronze);
+}
+
+function winchPosts(m) {
   m.beam([-0.04, -0.045, 0.155], [-0.04, -0.24, 0.19], 0.083, bronze);
   m.beam([0.04, -0.045, 0.155], [0.04, -0.24, 0.19], 0.083, brass);
+}
 
-  const linkCount = Math.ceil((extension - 0.055) / 0.115);
-  for (let index = 0; index < linkCount; index += 1) {
-    chainLink(m, hookY + 0.096 + index * 0.115, index);
-  }
-  const block = polarXY(0, hookY - 0.099);
+function winchChainLink(m, hookY, index) {
+  chainLink(m, hookY + warehouseChainBase + index * warehouseChainPitch, index);
+}
+
+function winchBlock(m, hookY) {
+  const block = polarXY(0, hookY - warehouseBlockDrop);
   rim(m, block, {
     outer: 0.149, back: 0.106, front: 0.26, count: 12,
     face: [bronze, timber], edge: [iron, darkTimber],
@@ -257,10 +262,12 @@ function winch(m, phase) {
     inner: 0.094, outer: 0.151, back: 0.24, front: 0.278, count: 12,
     face: [brass, bronze], edge: [darkTimber],
   });
-  m.rock(0, hookY - 0.099, 0.284, 0.048, 0.048, 0.025, ironLight);
-  const swing = 0.13 * Math.sin(turn * phase);
+  m.rock(0, hookY - warehouseBlockDrop, 0.284, 0.048, 0.048, 0.025, ironLight);
+}
+
+function winchHook(m, hookY, swing) {
   const hook = (x, y, z = 0.198) => [x * Math.cos(swing) - y * Math.sin(swing),
-    hookY - 0.205 + x * Math.sin(swing) + y * Math.cos(swing), z];
+    hookY - warehouseHookDrop + x * Math.sin(swing) + y * Math.cos(swing), z];
   const contour = [[0, 0], [0.005, -0.085], [0.085, -0.165], [0.143, -0.233], [0.142, -0.319],
     [0.094, -0.378], [0.017, -0.407], [-0.071, -0.375], [-0.108, -0.317], [-0.094, -0.258]];
   for (let index = 1; index < contour.length; index += 1) {
@@ -272,6 +279,25 @@ function winch(m, phase) {
   m.triangle(hook(-0.125, -0.268, 0.232), hook(-0.069, -0.275, 0.232),
     hook(-0.048, -0.221, 0.232), ironLight);
 }
+
+function winch(m, phase) {
+  const { drum, hookY, links, hook } = warehouseWinchAt(phase);
+  winchDrum(m, drum);
+  winchPosts(m);
+  for (let index = 0; index < links; index += 1) winchChainLink(m, hookY, index);
+  winchBlock(m, hookY);
+  winchHook(m, hookY, hook);
+}
+
+// Live map parts drawn at rest: the drum turns about X, and the chain, block and hook hang from
+// `hookY = 0`, the hook about its pivot at y = -warehouseHookDrop.
+export const warehouseLiveParts = Object.freeze({
+  posts: winchPosts,
+  drum: m => winchDrum(m, 0),
+  link: (m, index) => winchChainLink(m, 0, index),
+  block: m => winchBlock(m, 0),
+  hook: m => winchHook(m, 0, 0),
+});
 
 export const models = Object.freeze({
   mine: Object.freeze({ draw: loadedMineCart }),

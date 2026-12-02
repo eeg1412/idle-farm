@@ -1,6 +1,13 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { createEstateGlb } from './estate-live-glb.mjs';
-import { drawManager, merchantWavePhases } from '../assets/source/art/estate-managers/model.mjs';
+import {
+  drawManager, drawMerchantWaveBase, drawMerchantWaveForearm, drawMerchantWaveUpper, merchantWaveArm,
+  merchantWaveElbow, merchantWaveForearmRotation, merchantWavePhases,
+} from '../assets/source/art/estate-managers/model.mjs';
+import {
+  drawEstateManagerActionPart, estateManagerActionFrames, estateManagerActionName,
+  estateManagerActionPose, estateManagerActionsByRole,
+} from '../assets/source/art/estate-managers/actions.mjs';
 import { farmProfiles } from '../assets/source/art/estate-managers/profiles-farm.mjs';
 import { townProfiles } from '../assets/source/art/estate-managers/profiles-town.mjs';
 
@@ -17,6 +24,7 @@ for (const id of selected) {
 
 const output = new URL('../public/art/estate-live-managers/', import.meta.url);
 const phases = [null, 0, 1 / 6, 2 / 6, 3 / 6, 4 / 6, 5 / 6, 'reach'];
+const compactTransform = vector => vector?.map(value => Math.round(value * 100000) / 100000);
 await mkdir(output, { recursive: true });
 
 for (const profile of profiles) {
@@ -30,6 +38,53 @@ for (const profile of profiles) {
     });
     return doc.add('nodes', { name, mesh });
   });
+  const role = profile.id.replace(/-(female|male)$/, '');
+  const sharedMeshes = new Map();
+  const idleMesh = doc.gltf.nodes[nodes[0]].mesh;
+  for (const kind of estateManagerActionsByRole[role] ?? []) {
+    for (const frame of estateManagerActionFrames[kind].keys()) {
+      const name = estateManagerActionName(kind, frame);
+      const pose = estateManagerActionPose(profile, name);
+      if (!pose) {
+        nodes.push(doc.add('nodes', { name, mesh: idleMesh }));
+        continue;
+      }
+      const children = pose.map(({ part, translation, rotation, scale }) => {
+        let mesh = sharedMeshes.get(part);
+        if (mesh === undefined) {
+          mesh = addSurface(part, { draw: ink => drawEstateManagerActionPart({ ...ink, litByScene: true }, profile, part) }, {
+            atlasSize: [128, 256],
+          });
+          sharedMeshes.set(part, mesh);
+        }
+        return doc.add('nodes', {
+          mesh, translation: compactTransform(translation), rotation: compactTransform(rotation),
+          scale: compactTransform(scale),
+        });
+      });
+      nodes.push(doc.add('nodes', { name, children }));
+    }
+  }
+  if (profile.id.startsWith('merchant-')) {
+    // Smooth waving: body without the waving arm, fixed upper arm, and a forearm turned about the elbow pivot.
+    const { shoulder, colors } = merchantWaveArm(profile);
+    const lit = ink => ({ ...ink, litByScene: true });
+    const base = addSurface('Wave base', { draw: ink => drawMerchantWaveBase(lit(ink), profile) }, { atlasSize: [256, 1024] });
+    const upper = addSurface('Wave upper', { draw: ink => drawMerchantWaveUpper(lit(ink), shoulder, colors) }, {
+      atlasSize: [128, 256],
+    });
+    const forearm = addSurface('Wave forearm', { draw: ink => drawMerchantWaveForearm(lit(ink), shoulder, colors) }, {
+      atlasSize: [128, 256],
+    });
+    nodes.push(
+      doc.add('nodes', { name: 'Wave base', mesh: base }),
+      doc.add('nodes', { name: 'Wave upper', mesh: upper }),
+      doc.add('nodes', {
+        name: 'Wave forearm', mesh: forearm, translation: compactTransform(merchantWaveElbow(shoulder)),
+        rotation: compactTransform(merchantWaveForearmRotation(-0.06)),
+      }),
+    );
+  }
   // A standard viewer opens the idle pose. The estate runtime selects Poses and switches visibility.
   doc.gltf.scenes[0] = { name: 'Idle', nodes: [nodes[0]] };
   doc.add('scenes', { name: 'Poses', nodes });

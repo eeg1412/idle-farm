@@ -66,7 +66,7 @@ const sites = [
   { id: 'field', center: [0.7484, 0.7758], widthRatio: 0.408, motionPeriod: 3.5 },
 
   { id: 'fish', center: [0.6584, 1.2769],
-    widthRatio: 0.504, motionPeriod: 1.4, signLift: 28, hitInsetLeft: 20 / 517 },
+    widthRatio: 0.504, motionPeriod: 1.4, signLift: 83, hitInsetLeft: 20 / 517 },
   { id: 'mine', center: [0.2262, 1.385], widthRatio: 0.38, motionPeriod: estateMineCycleSeconds },
 
   { id: 'processing', center: [0.6515, 1.6266], widthRatio: 0.37, motionPeriod: 8 },
@@ -672,7 +672,7 @@ export function mountEstateMap(parent, {
     for (const entry of visibleEntries) entry.pause();
   }
 
-  return {
+  const map = {
     height,
     terrainTop,
     get openingReady() {
@@ -703,6 +703,7 @@ export function mountEstateMap(parent, {
     },
     pauseAnimations,
     suspend() {
+      if (typeof __DEV_TEST_MODE__ !== 'undefined' && __DEV_TEST_MODE__) roaming?.cancelDevelopmentManagerActions();
       pauseAnimations();
       for (const entry of entries) {
         entry.art.visible = false;
@@ -776,4 +777,20 @@ export function mountEstateMap(parent, {
       return animated;
     },
   };
+  if (typeof __DEV_TEST_MODE__ !== 'undefined' && __DEV_TEST_MODE__) {
+    map.developmentManagerActionScroll = (id) => {
+      const site = entries.find((entry) => entry.id === id)?.managerSite;
+      return site && terrainTop + site.y + (site.liveScene?.offsetY ?? 0) * site.unit;
+    };
+    map.playDevelopmentManagerAction = (id, kind) => {
+      const entry = entries.find((candidate) => candidate.id === id);
+      if (!roaming || !entry?.managerSite.liveScene) return false;
+      const requested = roaming.playDevelopmentManagerAction(id, kind);
+      if (requested === false) return false;
+      entry.loadArt();
+      markDirty();
+      return requested;
+    };
+  }
+  return map;
 }

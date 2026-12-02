@@ -25,12 +25,17 @@ export default defineConfig(({ command, mode, isPreview }) => ({
     name: 'exclude-development-tools',
     apply: 'build',
     generateBundle(_options, bundle) {
+      const devModules = ['/src/game/development-tools.js', '/src/view/estate-development-panel.js'];
+      const devEntries = ['grantDevelopmentTools', 'development-settings-title', 'idle-farm-development',
+        'estate-development-test-button', 'playDevelopmentManagerAction', 'developmentManagerActionScroll',
+        'cancelDevelopmentManagerActions'];
       for (const output of Object.values(bundle)) {
         if (output.type !== 'chunk') continue;
-        const includesModule = Object.keys(output.modules).some((id) =>
-          id.replaceAll('\\', '/').split('?')[0].endsWith('/src/game/development-tools.js'));
-        const includesEntry = ['grantDevelopmentTools', 'development-settings-title', 'idle-farm-development']
-          .some((marker) => output.code.includes(marker));
+        const includesModule = Object.keys(output.modules).some((id) => {
+          const file = id.replaceAll('\\', '/').split('?')[0];
+          return devModules.some((module) => file.endsWith(module));
+        });
+        const includesEntry = devEntries.some((marker) => output.code.includes(marker));
         if (includesModule || includesEntry) this.error('正式构建不能包含开发测试入口或奖励模块。');
       }
     },

@@ -131,6 +131,32 @@ function sparsePlan(data, count, stride, base, dense) {
   return cost < dense.cost ? { base, changes: changes.length, componentType, indices, values, cost } : dense;
 }
 
+// A morph target delta keeps only its moving rows, as a sparse accessor over implicit zeros.
+function targetPlan(data, count, stride) {
+  const changes = [];
+  for (let row = 0; row < count; row++) {
+    for (let offset = row * stride; offset < (row + 1) * stride; offset += 4) {
+      if (data.readFloatLE(offset) !== 0) {
+        changes.push(row);
+        break;
+      }
+    }
+  }
+  // glTF needs at least one sparse row; a still target stores a zero row 0.
+  if (!changes.length) changes.push(0);
+  const componentType = count <= 256 ? 5121 : count <= 65536 ? 5123 : 5125;
+  const IndexArray = { 5121: Uint8Array, 5123: Uint16Array, 5125: Uint32Array }[componentType];
+  const changedRows = Buffer.alloc(changes.length * stride);
+  for (const [row, index] of changes.entries()) data.copy(changedRows, row * stride, index * stride, (index + 1) * stride);
+  return {
+    changes: changes.length,
+    componentType,
+    indices: planView(bytesOf(IndexArray.from(changes)), undefined, changes.length,
+      componentType === 5121 ? undefined : 'INDICES'),
+    values: planView(changedRows, undefined, changes.length, 'ATTRIBUTES'),
+  };
+}
+
 function vertexKeys(surface) {
   const { attributes, count } = surface;
   const positions = attributes.POSITION.data;
@@ -235,8 +261,25 @@ export function packEstateGeometry(gltf, bin) {
   surfaces.sort((a, b) => b.count - a.count);
   const anchors = [];
   for (const surface of surfaces) {
+    const targets = surface.primitive.targets;
+    if (targets) {
+      // Morph targets address the base rows, so a morphed surface keeps its own row order.
+      for (const target of targets) {
+        for (const index of Object.values(target)) {
+          const accessor = gltf.accessors[index];
+          const data = read(accessor);
+          const plan = targetPlan(data, accessor.count, data.length / accessor.count);
+          used.add(index);
+          delete accessor.bufferView;
+          delete accessor.byteOffset;
+          accessor.sparse = { count: plan.changes,
+            indices: { bufferView: output.add(plan.indices), componentType: plan.componentType },
+            values: { bufferView: output.add(plan.values) } };
+        }
+      }
+    }
     let best = planSurface(surface, undefined, surface.count);
-    if (!surface.indices || (gltf.scenes.length === 1 && surfaces.length < 5)) {
+    if (!targets && (!surface.indices || (gltf.scenes.length === 1 && surfaces.length < 5))) {
       const unique = deduplicate(surface);
       if (unique.count < surface.count) {
         const candidate = planSurface(surface, unique.remap, unique.count);
@@ -245,13 +288,13 @@ export function packEstateGeometry(gltf, bin) {
     }
     const anchor = anchors.reduce((closest, candidate) => !closest ||
       Math.abs(candidate.order - surface.order) < Math.abs(closest.order - surface.order) ? candidate : closest, undefined);
-    if (anchor && surface.indices) {
+    if (anchor && surface.indices && !targets) {
       const remap = matchRows(surface, anchor);
       const candidate = planSurface(surface, remap, surface.count, anchor);
       if (candidate.cost < best.cost) best = candidate;
     }
     // A sparse accessor must reference a dense bufferView. Keep each anchor's original count and index layout.
-    if (Object.values(best.attributes).every(plan => !plan.base) && best.count === surface.count) {
+    if (!targets && Object.values(best.attributes).every(plan => !plan.base) && best.count === surface.count) {
       if (Object.entries(best.attributes).every(([name, plan]) => plan.data === surface.attributes[name].data)) {
         anchors.push({ ...surface, attributes: best.attributes });
       }

@@ -1,4 +1,7 @@
 import motion from '../content/estate-live-motion.json' with { type: 'json' };
+import {
+  ordersSwingAt, tasksSwingAt, warehouseChainLinks, warehouseWinchAt,
+} from '../../assets/source/art/estate-ink/motion/live-poses.mjs';
 import { estateMinePose } from './estate-mine-cycle.js';
 
 const turn = Math.PI * 2;
@@ -16,6 +19,107 @@ function requiredNode(model, label) {
   const node = model.getChildByLabel(label, true);
   if (!node) throw new Error(`Missing "${label}" in ${model.label}`);
   return node;
+}
+
+// Continuous rigs of the current GLBs. A GLB without them keeps the whole-pose frames.
+const swingRigs = { tasks: ['Tasks', tasksSwingAt], orders: ['Orders', ordersSwingAt] };
+const morphRigs = new Set(['operations', 'field', 'livestock']);
+const swingSample = {};
+const winchSample = {};
+
+function initRig(state, model, id, count) {
+  if (morphRigs.has(id)) {
+    const mesh = model.getChildByLabel('Motion', true);
+    // Frame 0 is the base mesh, so frame k > 0 is morph target k - 1.
+    if (mesh?.weights?.length !== count - 1) return false;
+    state.weights = mesh.weights;
+    state.weights.fill(0);
+    state.blend = -1;
+    state.blendAmount = 0;
+    return true;
+  }
+  if (swingRigs[id]) {
+    const [label, poseAt] = swingRigs[id];
+    const swing = model.getChildByLabel(label + ' swing', true);
+    if (!swing) return false;
+    state.swing = swing;
+    state.twist = requiredNode(model, label + ' twist');
+    state.poseAt = poseAt;
+    if (id === 'tasks') {
+      // The glowing panes keep their per-frame textures; one set shows at a time.
+      state.panes = Array.from({ length: count }, (_, i) => requiredNode(model, 'Tasks panes ' + i));
+      for (let i = 1; i < count; i++) state.panes[i].visible = false;
+      state.pane = 0;
+    }
+    return true;
+  }
+  if (id === 'warehouse') {
+    const drum = model.getChildByLabel('Warehouse drum', true);
+    if (!drum) return false;
+    state.drum = drum;
+    state.hoist = requiredNode(model, 'Warehouse hoist');
+    state.hoistY = state.hoist.position.y;
+    state.hook = requiredNode(model, 'Warehouse hook');
+    state.links = Array.from({ length: warehouseChainLinks }, (_, i) => requiredNode(model, 'Chain link ' + i));
+    state.shownLinks = -1;
+    return true;
+  }
+  return false;
+}
+
+// Shows `phase` of a `count`-frame loop starting at frame `offset` as a blend of its two neighbours.
+function blendFrames(state, phase, count, offset = 0) {
+  const scaled = phase * count;
+  const index = Math.min(count - 1, Math.max(0, Math.floor(scaled)));
+  const amount = Math.min(1, Math.max(0, scaled - index));
+  const from = offset + index;
+  if (state.blend === from && state.blendAmount === amount) return false;
+  const to = offset + (index + 1) % count;
+  const { weights } = state;
+  weights.fill(0);
+  if (from) weights[from - 1] = 1 - amount;
+  if (to) weights[to - 1] = amount;
+  state.blend = from;
+  state.blendAmount = amount;
+  return true;
+}
+
+function updateSwing(state, phase) {
+  if (state.phase === phase) return false;
+  state.phase = phase;
+  const { roll, twist } = state.poseAt(phase, swingSample);
+  state.twist.rotation.y = twist;
+  state.swing.rotation.z = roll;
+  const { panes } = state;
+  if (panes) {
+    const pane = Math.min(panes.length - 1, Math.floor(phase * panes.length));
+    if (pane !== state.pane) {
+      panes[state.pane].visible = false;
+      panes[pane].visible = true;
+      state.pane = pane;
+    }
+  }
+  return true;
+}
+
+function updateWinch(state, phase) {
+  if (state.phase === phase) return false;
+  state.phase = phase;
+  const { drum, hookY, links, hook } = warehouseWinchAt(phase, winchSample);
+  state.drum.rotation.x = drum;
+  state.hoist.position.y = state.hoistY + hookY;
+  state.hook.rotation.z = hook;
+  if (links !== state.shownLinks) {
+    for (let i = 0; i < state.links.length; i++) state.links[i].visible = i < links;
+    state.shownLinks = links;
+  }
+  return true;
+}
+
+function updateRig(state, phase) {
+  if (state.weights) return blendFrames(state, phase, state.frames);
+  if (state.swing) return updateSwing(state, phase);
+  return updateWinch(state, phase);
 }
 
 function sheepRoute(pasture) {
@@ -60,8 +164,12 @@ function initMotion(model, placement, index) {
   model.scale.set(scale, scale, scale);
   const { frames, walkFrames = 0 } = motion.assets[id];
   state.frames = frames;
-  state.poses = Array.from({ length: frames + walkFrames }, (_, i) => requiredNode(model, 'Pose ' + i));
-  for (let i = 1; i < state.poses.length; i++) state.poses[i].visible = false;
+  state.walkFrames = walkFrames;
+  state.rigged = initRig(state, model, id, frames + walkFrames);
+  if (!state.rigged) {
+    state.poses = Array.from({ length: frames + walkFrames }, (_, i) => requiredNode(model, 'Pose ' + i));
+    for (let i = 1; i < state.poses.length; i++) state.poses[i].visible = false;
+  }
   if (id === 'livestock') state.route = sheepRoute(position);
   if (repeats) {
     model.materials = material => material.clone({ alphaMode: 'blend', alpha: 0 });
@@ -88,7 +196,7 @@ function turnTowards(from, to, amount) {
 }
 
 function updateSheep(state, phase, herd) {
-  const { model, placement, route, frames, poses } = state;
+  const { model, placement, route, frames } = state;
   const progress = Math.max(0, Math.min(1, herd?.progress ?? 1));
   const walking = Boolean(herd?.walking);
   const direction = herd?.direction === -1 ? -1 : 1;
@@ -118,12 +226,13 @@ function updateSheep(state, phase, herd) {
     changed = true;
   }
 
-  const walkFrames = poses.length - frames;
+  const { walkFrames } = state;
+  const pose = state.rigged ? blendFrames : choosePose;
   if (walking && walkFrames) {
     const travelled = direction === 1 ? distance : route.length - distance;
-    return choosePose(state, cycle(travelled, placement.scale * 0.91), walkFrames, frames) || changed;
+    return pose(state, cycle(travelled, placement.scale * 0.91), walkFrames, frames) || changed;
   }
-  return choosePose(state, progress === 0 ? 0 : phase) || changed;
+  return pose(state, progress === 0 ? 0 : phase, frames) || changed;
 }
 
 function updateMine(state, phase) {
@@ -211,7 +320,8 @@ function updateMotion(state, time, phase, now, herd, smokeLevel) {
     choosePose(state, phase);
     return true;
   }
-  return choosePose(state, period ? cycle(time, period) : phase);
+  const sample = period ? cycle(time, period) : phase;
+  return state.rigged ? updateRig(state, sample) : choosePose(state, sample);
 }
 
 function destroyModel(model, materials = []) {

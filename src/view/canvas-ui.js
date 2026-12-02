@@ -559,6 +559,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   const developmentToolsEnabled = typeof __DEV_TEST_MODE__ !== 'undefined' && __DEV_TEST_MODE__;
   let settingsTitleClicks = 0;
   let developmentTitleTarget;
+  let estateDevelopmentPanel;
+  let developmentPanelRequest;
   const root = new Container();
   const clip = inkGraphics();
   app.stage.addChild(root, clip);
@@ -650,8 +652,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   const openingTasks = createLoadingTasks(markDirty);
   const weatherCloudUrl = estateCloudAssetUrl();
   const estateWeatherSession = createEstateWeatherSession();
-  const estateDayMode = new URLSearchParams(browser?.location?.search).get('estateDay');
-  const estateClock = createEstateClock(undefined, { preview: estateDayMode === '60' });
+  let estateDayPreview = new URLSearchParams(browser?.location?.search).get('estateDay') === '60';
+  let estateClock = createEstateClock(undefined, { preview: estateDayPreview });
   const initialSceneTime = estateClock.sample();
   let nightShift = inNightShift(initialSceneTime.second);
   let sceneTime = initialSceneTime;
@@ -990,6 +992,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   function beginOfflineOpening() {
     const preparedArt = openingScreen.completedArt;
     if (!preparedArt || offlineOpening) return;
+    if (developmentToolsEnabled) closeEstateDevelopmentPanel();
     offlineOpening = createLoadingScreen(app, {
       preparedArt, markDirty, onComplete: cancelOfflineOpening,
     });
@@ -1976,7 +1979,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
 
   function activateDialog(dialog) {
-    if (dialog) navigationMenu = undefined;
+    if (dialog) {
+      if (developmentToolsEnabled) closeEstateDevelopmentPanel();
+      navigationMenu = undefined;
+    }
     if (modal === dialog) return;
     if (modal?.sample) delete modal.sampledValue;
     if (modal?.flow === 'merchant-refresh') {
@@ -2336,7 +2342,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     // Only this navigation carries its starter task; history, reloads and other routes never do.
     pendingPageGuide = options.fromTask !== undefined && !intro ? { taskId: options.fromTask, page } : undefined;
     navigationMenu = undefined;
-    if (developmentToolsEnabled) settingsTitleClicks = 0;
+    if (developmentToolsEnabled) {
+      settingsTitleClicks = 0;
+      closeEstateDevelopmentPanel();
+    }
     coast = null;
     rememberContext();
     const changedPage = page !== current;
@@ -2455,7 +2464,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       return;
     }
     navigationMenu = undefined;
-    if (developmentToolsEnabled) settingsTitleClicks = 0;
+    if (developmentToolsEnabled) {
+      settingsTitleClicks = 0;
+      closeEstateDevelopmentPanel();
+    }
     const entry = navigation.read();
     const { page: destination, tab: routeTab, id } = entry.route;
     const page = pageForRoute(destination, routeTab);
@@ -5274,7 +5286,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           lightingEnabled: app.renderer.type === RendererType.WEBGL,
           live3dEnabled: app.renderer.type === RendererType.WEBGL && app.renderer.context?.webGLVersion === 2,
           managerGenders,
-          estateClock,
+          estateClock: developmentToolsEnabled ? { sample: () => estateClock.sample() } : estateClock,
           sessionSeed: estateSessionSeed,
           openingLoads: estateOpeningLoads,
           retainedAtmosphere,
@@ -5343,6 +5355,87 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     settingsTitleClicks = 0;
     point = root.toLocal(event.global);
     void action('grantDevelopmentTools');
+  }
+
+  function canUseEstateDevelopmentPanel() {
+    return current === homePage && estateMap && world && !status?.busy && !waiting &&
+      !openingBlocked() && !onboardingShown() && !modal && !pendingModal && !navigationMenu;
+  }
+
+  function closeEstateDevelopmentPanel() {
+    developmentPanelRequest = undefined;
+    if (estateDevelopmentPanel?.isOpen) estateDevelopmentPanel.close();
+  }
+
+  function playEstateDevelopmentAction(id, kind) {
+    if (!canUseEstateDevelopmentPanel() || scrollTarget?.state !== locals[homePage]) return false;
+    const map = estateMap;
+    const center = map.developmentManagerActionScroll(id);
+    if (!Number.isFinite(center)) return false;
+    const queued = map.playDevelopmentManagerAction(id, kind);
+    if (queued === false) return false;
+    coast = null;
+    changeScroll(center - scrollTarget.height / 2);
+    return queued;
+  }
+
+  function toggleEstateDevelopmentPreview() {
+    if (!canUseEstateDevelopmentPanel()) return false;
+    const preview = !estateDayPreview;
+    const url = new URL(browser.location.href);
+    if (preview) url.searchParams.set('estateDay', '60');
+    else url.searchParams.delete('estateDay');
+    browser.history.replaceState(browser.history.state, '', url);
+    estateDayPreview = preview;
+    estateClock = createEstateClock(undefined, { preview });
+    const now = performance.now();
+    estateClock.start?.(now);
+    nextSceneSample = 0;
+    syncSceneTime(now);
+    markDirty();
+    return true;
+  }
+
+  async function openEstateDevelopmentPanel() {
+    if (typeof __DEV_TEST_MODE__ !== 'undefined' && __DEV_TEST_MODE__) {
+      if (!canUseEstateDevelopmentPanel() || developmentPanelRequest || estateDevelopmentPanel?.isOpen) return;
+      const request = {};
+      developmentPanelRequest = request;
+      coast = null;
+      try {
+        if (!estateDevelopmentPanel) {
+          const { mountEstateDevelopmentPanel } = await import('./estate-development-panel.js');
+          if (developmentPanelRequest !== request || !canUseEstateDevelopmentPanel()) return;
+          estateDevelopmentPanel = mountEstateDevelopmentPanel({
+            document: app.canvas.ownerDocument,
+            playAction: playEstateDevelopmentAction,
+            grantTools: () => canUseEstateDevelopmentPanel() && action('grantDevelopmentTools'),
+            togglePreview: toggleEstateDevelopmentPreview,
+            previewEnabled: () => estateDayPreview,
+          });
+        }
+        app.canvas.focus({ preventScroll: true });
+        estateDevelopmentPanel.open();
+      } catch (error) {
+        if (developmentPanelRequest === request) console.error(error);
+      } finally {
+        if (developmentPanelRequest === request) developmentPanelRequest = undefined;
+      }
+    }
+  }
+
+  function estateDevelopmentButton(parent, left, top) {
+    const focused = !waiting && !navigationMenu && focusIndex === controls.length;
+    const button = panel(parent, left, top, 36, 36, palette.pale, focused ? palette.green : palette.border, 11);
+    button.label = 'estate-development-test-button';
+    const art = inkGraphics();
+    art.position.set(left + 18, top + 18);
+    art.poly([-5, -10, 5, -10, 3, -8, 3, -3, 9, 7, 8, 10, -8, 10, -9, 7, -3, -3, -3, -8])
+      .fill(palette.pale).stroke({ color: palette.ink, width: 1.8, join: 'round' });
+    art.poly([-4, 3, 4, 3, 7, 8, -7, 8]).fill(palette.green);
+    art.circle(1, 0, 1).fill(palette.green);
+    parent.addChild(art);
+    if (!waiting) hitAt(button, parent, left - 6, top - 6, 48, 48, openEstateDevelopmentPanel);
   }
 
   function closeNavigationMenu() {
@@ -5472,7 +5565,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const balanceHeight = 36;
     const balanceTop = top + 12;
     // Coins, then time capsules (spec 10.4); both fit beside the menu button at 320 wide.
-    const room = menuRight - coinX - 43;
+    const room = menuRight - coinX - 43 - (developmentToolsEnabled ? 49 : 0);
     const gap = 6;
     const capsuleWidth = Math.min(100, Math.floor((room - gap) * 0.42));
     const coinWidth = Math.min(128, room - gap - capsuleWidth);
@@ -5487,6 +5580,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (coinWidth >= 48 && capsuleWidth >= 48) {
       balance(coinX + coinWidth + gap, capsuleWidth, 'time-capsule', content.capsules ?? 0n, 'estate-capsule-balance');
     }
+    if (developmentToolsEnabled) estateDevelopmentButton(parent, menuRight - 85, balanceTop);
     return navigationMenuButton(parent, menuRight, balanceTop);
   }
 
@@ -5987,6 +6081,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   wheelCanvas.addEventListener('webglcontextrestored', restoreEstateOutput);
   wheelCanvas.addEventListener('wheel', preventScrollWheel, { passive: false });
   root.on('destroyed', () => {
+    if (developmentToolsEnabled) {
+      developmentPanelRequest = undefined;
+      estateDevelopmentPanel?.destroy();
+      estateDevelopmentPanel = undefined;
+    }
     destroyEstateArea();
     wheelCanvas.removeEventListener('wheel', preventScrollWheel);
     wheelCanvas.removeEventListener('webglcontextrestored', restoreEstateOutput);
@@ -5996,6 +6095,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // Window capture runs before Pixi's canvas/document listeners and the canvas keydown handler.
   // Only activation-triggering input counts: mouse pointerdown, other pointerup, non-Escape keydown.
   function addPendingDirectLinkParents(event) {
+    if (developmentToolsEnabled && estateDevelopmentPanel?.isOpen) return;
     if (offlineOpening || !directLinkParentsPending || event.target !== app.canvas) return;
     if (event.type === 'keydown' ? event.key === 'Escape'
       : (event.pointerType === 'mouse') !== (event.type === 'pointerdown')) return;
@@ -6008,6 +6108,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
 
   app.canvas.addEventListener('keydown', (event) => {
+    if (developmentToolsEnabled) {
+      if (estateDevelopmentPanel?.isOpen) return;
+      if (developmentPanelRequest && event.key === 'Escape') {
+        event.preventDefault();
+        closeEstateDevelopmentPanel();
+        return;
+      }
+    }
     if (offlineOpening) { event.preventDefault(); return; }
     if (openingScreen?.blocking) {
       if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openingScreen.retryFailed(); }
@@ -6247,6 +6355,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
 
   function resetSession() {
+    if (developmentToolsEnabled) closeEstateDevelopmentPanel();
     navigationEpoch += 1;
     destroyEstateArea();
     drawn = undefined;
@@ -6336,6 +6445,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     render(nextLayout, nextWorld, nextStatus, nextProgressTiming) {
       // A new world or status may change anything that reads `world` lazily; render this frame.
       markDirty();
+      if (developmentToolsEnabled && (!nextWorld || nextStatus?.busy)) closeEstateDevelopmentPanel();
       if (nextProgressTiming?.epoch !== undefined && nextProgressTiming.epoch !== progressEpoch) {
         progressEpoch = nextProgressTiming.epoch;
         lastProgressClock = undefined;

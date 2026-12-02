@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-02",
+  "scope": "重制版男女管理员静态源画格，证据图仅本地保存。",
+  "generator": "C:/Users/eeg14/AppData/Local/Temp/estate-manager-work-source-evidence-2026-12-02/render-keyframes.mjs",
+  "shots": [
+    {
+      "path": "C:/Users/eeg14/AppData/Local/Temp/estate-manager-work-source-evidence-2026-12-02/manager-keyframes-female.png",
+      "sha256": "AFBD81190AADF96AFAFB1CA31ACA23335B05793C45E46C07C02A9258E0A0F5B9"
+    },
+    {
+      "path": "C:/Users/eeg14/AppData/Local/Temp/estate-manager-work-source-evidence-2026-12-02/manager-keyframes-male.png",
+      "sha256": "189DD33019A18009737398D6339005A4A36758349FD1B07536256AC0D94BDB01"
+    }
+  ]
+}

@@ -1,6 +1,14 @@
 import { FlatMaterial, Geometry3D, Mesh3D } from '@pixi/3d';
 import routes from '../content/estate-manager-routes.json' with { type: 'json' };
-import { mountEstateManagerRaincoat } from './estate-manager-raincoat.js';
+import workplaces from '../content/estate-manager-workplaces.json' with { type: 'json' };
+import {
+  estateManagerActionDuration, estateManagerActionFrames, estateManagerActionName,
+  estateManagerCarryFrameCount, estateManagerCarryKind, estateManagerWaterStops,
+} from '../../assets/source/art/estate-managers/actions.mjs';
+import {
+  estateManagerEffectJumpLimit, estateManagerEffectParts, estateManagerRaincoatWave, mountEstateManagerRaincoat,
+} from './estate-manager-raincoat.js';
+import { merchantWaveAngleAt } from '../../assets/source/art/estate-managers/model.mjs';
 import { mountEstateMerchantTent } from './estate-merchant-tent.js';
 import { estateMineCycleSeconds } from './estate-mine-cycle.js';
 import { estateModelKey } from './estate-live-scene.js';
@@ -12,6 +20,8 @@ const contactShadowLift = 0.003;
 const poseCount = 8;
 const reachPose = 7;
 const walkFrames = [1, 6, 5, 4, 3, 2];
+// Each part of an action frame keeps position (3), quaternion (4) and scale (3).
+const partTransformSize = 10;
 const wavePoseCount = 3;
 const waveFrames = [8, 9, 10, 9, 10, 9, 8];
 const campCenter = { x: 4.20, y: 0, z: -2.30 };
@@ -29,6 +39,12 @@ const doorSettles = clearanceSeconds + doorSeconds;
 const legacyDoorClearance = 0.55;
 const rainwearFadeSeconds = 0.48;
 const roamingTurnSeconds = 0.45;
+const workEdgeRest = 0.22;
+const workplaceJoinTolerance = 0.01;
+const sameWorkPointDistance = 0.000001;
+const minimumLegLength = 0.000001;
+// Each ordinary outing carries the role's tools and works with this probability.
+const workChance = 0.5;
 const minimumDestinationPause = 1;
 const maximumDestinationPause = 2;
 const herdTravelSeconds = 4.2;
@@ -109,6 +125,7 @@ function createPath({ id, route, site, camp }, width) {
     ? livestockYardRoute.map(([x, z]) => ({ x, y: 0, z }))
     : route.walk.map(mapPoint);
   const path = measurePath([...passage, ...yard], apertureEnd);
+  path.firstYardPoint = yard[0];
   if (liveScene.hasDoor || route.kind === 'mine') {
     const opening = clamp(exact?.reachAt ?? route.reachAt ?? (route.kind === 'mine' ? apertureEnd : 2),
       0, passage.length - 1);
@@ -132,7 +149,8 @@ function measurePath(world, apertureEnd) {
     const dy = end.y - start.y;
     const dz = end.z - start.z;
     const length = Math.hypot(dx, dy, dz);
-    if (length > 0) {
+    // Joined routes can repeat a vertex with rounding error; such a leg has no usable heading.
+    if (length >= minimumLegLength) {
       legs.push({ point: start, dx, dy, dz, start: total, length, yaw: Math.atan2(dx, dz) });
       total += length;
     }
@@ -172,6 +190,259 @@ function routeWalk(rig, start, from, to, fromYaw, toYaw) {
   return { start, end: start + Math.abs(to - from) / rig.speed, from, to, fromYaw, toYaw, returning: to < from };
 }
 
+function workplaceRoute(path, { kind, join, via, point: [x, y, z], yaw, stations }) {
+  const yardStart = Math.max(path.apertureDistance, path.indoorDistance ?? 0);
+  const target = { x, y, z, yaw };
+  // The operations join follows the first map-authored yard point below the stairs.
+  // The other joins use the shed path, the pasture's outer south lane, and the pond's east paving.
+  const anchor = join === 'firstYardPoint' ? path.firstYardPoint : { x: join[0], y: join[1], z: join[2] };
+  let distance;
+  let bestError = workplaceJoinTolerance;
+  for (const leg of path.legs) {
+    const { start, length, point: origin, dx, dy, dz } = leg;
+    if (start + length < yardStart) continue;
+    const projection = ((anchor.x - origin.x) * dx + (anchor.y - origin.y) * dy +
+      (anchor.z - origin.z) * dz) / length ** 2;
+    const progress = clamp(projection, Math.max(0, (yardStart - start) / length), 1);
+    const error = Math.hypot(anchor.x - origin.x - dx * progress, anchor.y - origin.y - dy * progress,
+      anchor.z - origin.z - dz * progress);
+    if (error <= bestError) {
+      bestError = error;
+      distance = start + length * progress;
+    }
+  }
+  if (distance === undefined) return undefined;
+  const points = [walkPoint(path, distance, false), ...via.map(([x, y, z]) => ({ x, y, z })), target];
+  return { kind, distance, branch: measurePath(points), points, point: target, stations };
+}
+
+function workTravelDistance(from, to) {
+  const distance = Math.abs(from - to);
+  return distance < sameWorkPointDistance ? 0 : distance;
+}
+
+function pathPoints(path, from, to) {
+  const lower = Math.min(from, to);
+  const upper = Math.max(from, to);
+  const interior = path.legs.map(({ start }) => start).filter((start) => start > lower && start < upper);
+  if (from > to) interior.reverse();
+  return [from, ...interior, to].map((distance) => walkPoint(path, distance, false));
+}
+
+function samePoint(a, b) {
+  return Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) < minimumLegLength;
+}
+
+// Walk from one work point back along its branch to the shared part of the next branch.
+// Branches that start at different places on the trunk meet through the trunk.
+function transferPath(rig, from, to) {
+  let shared = 0;
+  if (workTravelDistance(from.distance, to.distance) === 0) {
+    const limit = Math.min(from.points.length, to.points.length) - 1;
+    while (shared < limit && samePoint(from.points[shared], to.points[shared])) shared += 1;
+  }
+  const back = from.points.slice(Math.max(0, shared - 1)).reverse();
+  const trunk = shared ? [] : pathPoints(rig.path, from.distance, to.distance);
+  return measurePath([...back, ...trunk, ...to.points.slice(shared)]);
+}
+
+function workAccessTime(rig, workplace, from) {
+  const travel = workTravelDistance(from, workplace.distance) + workTravelDistance(0, workplace.branch.total);
+  return travel / rig.speed || roamingTurnSeconds;
+}
+
+function buildWateringRoutine(rig, first, stations) {
+  const steps = [];
+  const returnPoints = [first];
+  let age = 0;
+  let last = first;
+  const itinerary = [first, ...stations.map(({ point: [x, y, z], yaw, via = [] }) =>
+    ({ x, y, z, yaw, via: via.map(([x, y, z]) => ({ x, y, z })) }))];
+  for (const [index, point] of itinerary.entries()) {
+    if (index > 0) {
+      const path = measurePath([last, ...point.via, point]);
+      returnPoints.push(...point.via, point);
+      steps.push({ start: age, end: age + workEdgeRest, point: last });
+      const walk = routeWalk(rig, age + workEdgeRest, 0, path.total, last.yaw, point.yaw);
+      steps.push({ ...walk, path });
+      steps.push({ start: walk.end, end: walk.end + workEdgeRest, point });
+      age = walk.end + workEdgeRest;
+    }
+    const sourceStart = estateManagerWaterStops[index];
+    const duration = estateManagerWaterStops[index + 1] - sourceStart;
+    steps.push({ start: age, end: age + duration, kind: 'water', point, sourceStart });
+    age += duration;
+    last = point;
+  }
+  const path = measurePath(returnPoints);
+  steps.push({ start: age, end: age + workEdgeRest, point: last });
+  const back = routeWalk(rig, age + workEdgeRest, path.total, 0, last.yaw, first.yaw);
+  steps.push({ ...back, path });
+  return { duration: back.end, steps };
+}
+
+function workDuration(workplace) {
+  return workplace.routine?.duration ?? estateManagerActionDuration[workplace.kind];
+}
+
+function actionIsReady(rig, kind) {
+  // Every action starts and ends in the role's carrying stance, so its carry frames are required too.
+  return rig.workPoseOffsets?.[kind] !== undefined && rig.carryPoseOffset !== undefined;
+}
+
+function workIsReady(rig, work) {
+  return work.kinds.every((kind) => actionIsReady(rig, kind));
+}
+
+// A plan is an ordered list of one role's workplaces visited in a single outing.
+function workPlan(rig, list) {
+  const key = list.map(({ kind }) => kind).join('/');
+  let plan = rig.workPlans.get(key);
+  if (plan) return plan;
+  const transfers = [];
+  let seconds = 0;
+  for (const [index, workplace] of list.entries()) {
+    if (index > 0) {
+      const transfer = transferPath(rig, list[index - 1], workplace);
+      transfers.push(transfer);
+      seconds += transfer.total / rig.speed || roamingTurnSeconds;
+    }
+    seconds += workDuration(workplace);
+  }
+  plan = { workplaces: list, kinds: list.map(({ kind }) => kind), transfers, seconds };
+  rig.workPlans.set(key, plan);
+  return plan;
+}
+
+function workMovements(rig, plan, fromDistance, toDistance, firstPoint, lastPoint) {
+  const { path } = rig;
+  const { workplaces: list, transfers } = plan;
+  const first = list[0];
+  const last = list.at(-1);
+  const moves = [{ path, from: fromDistance, to: first.distance }, { path: first.branch, from: 0, to: first.branch.total }];
+  for (const [index, workplace] of list.entries()) {
+    if (index > 0) moves.push({ path: transfers[index - 1], from: 0, to: transfers[index - 1].total });
+    moves.push({ point: workplace.point, kind: workplace.kind, routine: workplace.routine });
+  }
+  moves.push({ path: last.branch, from: last.branch.total, to: 0 }, { path, from: last.distance, to: toDistance });
+  const movements = [];
+  for (const move of moves) {
+    if (!move.kind && workTravelDistance(move.from, move.to) === 0) continue;
+    // Without a walk before an action, turn in place to face its work target.
+    if (move.kind && (!movements.length || movements.at(-1).kind)) {
+      movements.push({ point: movements.at(-1)?.point ?? firstPoint, toYaw: move.point.yaw });
+    }
+    movements.push(move);
+  }
+  if (movements.at(-1).kind) movements.push({ point: movements.at(-1).point, toYaw: lastPoint.yaw });
+  return movements;
+}
+
+function appendTrip(rig, steps, movements, age, yaw, lastYaw) {
+  const headingAtStart = (step) => step.point?.yaw ?? walkPoint(step.path, step.from, step.to < step.from, true).yaw;
+  for (const [index, movement] of movements.entries()) {
+    if (movement.path) {
+      const next = movements[index + 1];
+      const endYaw = next ? headingAtStart(next) : lastYaw;
+      steps.push({ ...routeWalk(rig, age, movement.from, movement.to, yaw, endYaw), path: movement.path });
+    } else {
+      steps.push({ ...movement, start: age, end: age + (movement.kind ? workDuration(movement) : roamingTurnSeconds) });
+    }
+    const step = steps.at(-1);
+    age = step.end;
+    yaw = step.toYaw ?? step.point.yaw;
+  }
+  return age;
+}
+
+function buildWorkExcursion(rig, outing, plan, herd, random) {
+  const { path } = rig;
+  const first = plan.workplaces[0];
+  const last = plan.workplaces.at(-1);
+  const pauses = outing.steps.filter(({ from, to, start, end }) => from === to &&
+    (!herd || (outing.start + start >= herd.release + herdTravelSeconds + herdExitClearance
+      && outing.start + end <= herd.returnStart - herdEntryClearance)));
+  const pairs = [];
+  for (const begin of pauses) {
+    const workEnds = begin.start + workAccessTime(rig, first, begin.to) + plan.seconds + 2 * workEdgeRest;
+    const finish = pauses.find((pause) => pause.end >= workEnds + workAccessTime(rig, last, pause.to));
+    if (finish) pairs.push({ begin, finish });
+  }
+  if (!pairs.length) return undefined;
+
+  const { begin, finish } = pairs[Math.floor(random(0, pairs.length))];
+  const firstPoint = walkPoint(path, begin.to, begin.returning, true);
+  const lastPoint = walkPoint(path, finish.to, finish.returning, true);
+  const movements = workMovements(rig, plan, begin.to, finish.to, firstPoint, lastPoint);
+  const duration = workAccessTime(rig, first, begin.to) + plan.seconds + workAccessTime(rig, last, finish.to);
+  // Keep the original poses and direction at the two outdoor pauses while replacing their intervening steps.
+  const age = begin.start + (finish.end - begin.start - duration) / 2;
+  const steps = [{ start: begin.start, end: age, point: firstPoint }];
+  const end = appendTrip(rig, steps, movements, age, firstPoint.yaw, lastPoint.yaw);
+  steps.push({ start: end, end: finish.end, point: lastPoint });
+  return { kinds: plan.kinds, start: begin.start, end: finish.end, steps };
+}
+
+// Use the idle gap before the next outing for a complete work trip. The trip keeps the same
+// departure, works first, then roams and returns by the ordinary rules.
+function reserveWorkOuting(rig, ordinary, plan, next, schedule, random) {
+  const { speed, indoorPath, site, route } = rig;
+  const { start } = ordinary;
+  const first = plan.workplaces[0];
+  const last = plan.workplaces.at(-1);
+  const { distance } = first;
+  const departure = route.kind === 'mine' ? clearanceSeconds : 0;
+  const outward = routeWalk(rig, departure, 0, distance);
+  const workDone = outward.end + workAccessTime(rig, first, distance) + plan.seconds +
+    workAccessTime(rig, last, distance) + 2 * workEdgeRest + clearanceSeconds;
+  const stop = { start: outward.end, end: workDone, from: distance, to: distance, returning: false };
+  const closeBy = Math.min(schedule.shift.end, next?.activeFrom ?? Infinity);
+  const limit = closeBy - start - (site.liveScene.hasDoor ? doorSettles : 0);
+  const outing = buildRoamingOuting(rig, start, schedule.shift.end, random, {
+    resume: { age: workDone, distance, steps: [outward, stop] },
+    homeBy: Math.min(limit, workDone + distance / speed + random(0, 60)),
+    mayGoHomeAt: workDone,
+  });
+  if (!outing || outing.activeUntil > closeBy) return undefined;
+  const { herd } = schedule;
+  if (herd) {
+    const indoorClearance = (indoorPath?.legs[0]?.length ?? 0) / speed;
+    if (outing.activeFrom - indoorClearance < herd.release + herdTravelSeconds + herdExitClearance ||
+        outing.activeUntil + indoorClearance > herd.returnStart - herdEntryClearance) return undefined;
+  }
+  const work = buildWorkExcursion(rig, outing, plan, herd, random);
+  return work ? { ...outing, works: [work], carry: true, reserved: true } : undefined;
+}
+
+function scheduleWorkExcursions(rig, schedule, random, allowReservation) {
+  const ready = rig.workplaces.filter(({ kind }) => actionIsReady(rig, kind));
+  if (!ready.length) return;
+  const { outings } = schedule;
+  for (let index = 0; index < outings.length; index += 1) {
+    if (random(0, 1) >= workChance) continue;
+    const order = [...ready];
+    for (let i = order.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(random(0, i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    // Drop trailing actions until the rest fits. Failed fits leave the outing empty-handed.
+    for (let count = order.length; count > 0; count -= 1) {
+      const plan = workPlan(rig, order.slice(0, count));
+      const outing = outings[index];
+      const work = buildWorkExcursion(rig, outing, plan, schedule.herd, random);
+      if (work) {
+        outings[index] = { ...outing, works: [work], carry: true };
+        break;
+      }
+      const reserved = allowReservation && reserveWorkOuting(rig, outing, plan, outings[index + 1], schedule, random);
+      if (reserved) {
+        outings[index] = reserved;
+        break;
+      }
+    }
+  }
+}
+
 function buildRoamingOuting(rig, start, clockOut, random, limits = {}) {
   const { route, path, speed, site } = rig;
   const departure = route.kind === 'mine' ? clearanceSeconds : 0;
@@ -180,15 +451,18 @@ function buildRoamingOuting(rig, start, clockOut, random, limits = {}) {
   const {
     yardEnd = path.total, homeBy = departure + 2 * threshold / speed + random(30, 90), alignReturn = false,
   } = limits;
-  const mayGoHomeAt = limits.homeBy === undefined ? departure + threshold / speed + random(25, 45) : Infinity;
+  const mayGoHomeAt = limits.mayGoHomeAt ??
+    (limits.homeBy === undefined ? departure + threshold / speed + random(25, 45) : Infinity);
   const yardStart = Math.max(path.apertureDistance, threshold);
   const yardSpan = yardEnd - yardStart;
   const innerStop = yardStart + Math.min(0.30, yardSpan * 0.18);
   const minimumLeg = Math.min(1.50, (yardEnd - innerStop) * 0.30);
   const turnBy = clockOut - start;
-  const steps = [];
-  let age = departure;
-  let distance = 0;
+  // A reserved work trip resumes the ordinary roaming from its yard stop.
+  const { resume } = limits;
+  const steps = resume ? [...resume.steps] : [];
+  let age = resume?.age ?? departure;
+  let distance = resume?.distance ?? 0;
   let returning = false;
 
   function travelTo(destination) {
@@ -325,8 +599,21 @@ function merchantMotionAt(rig, schedule, second) {
   if (step) return displayRouteStep(rig, step, part);
   const wave = intervalAt(waves, part, 'start', 'end');
   const progress = wave ? (part - wave.start) / (wave.end - wave.start) : 0;
+  const point = { ...rig.camp.apron, yaw: rig.camp.roadYaw };
+  if (wave && rig.wavePose !== undefined) {
+    const moved = placeActor(rig, point, rig.wavePose);
+    return setWaveAngle(rig, merchantWaveAngleAt(progress)) || moved;
+  }
   const frame = Math.min(waveFrames.length - 1, Math.floor(progress * waveFrames.length));
-  return placeActor(rig, { ...rig.camp.apron, yaw: rig.camp.roadYaw }, wave ? waveFrames[frame] : 0);
+  return placeActor(rig, point, wave ? waveFrames[frame] : 0);
+}
+
+// Same quaternion as merchantWaveForearmRotation(angle), written in place each frame.
+function setWaveAngle(rig, angle) {
+  if (rig.waveAngle === angle) return false;
+  rig.waveAngle = angle;
+  rig.waveArm.quaternion.set(0, 0, -Math.sin(angle / 2), Math.cos(angle / 2));
+  return true;
 }
 
 function herdReturnTime(rig, outings, preferredStart) {
@@ -360,8 +647,10 @@ function buildIndoorGaps(rig, { shift, outings, herd }, random) {
   // In a compressed day the approach can begin indoors before the shutter opens.
   let start = Math.min(shift.start, (outings[0]?.start ?? Infinity) - travel);
   let fromYard = false;
+  // Tools are picked up and put down at the parked spot, so the walks next to a working outing carry them.
+  let previousOuting;
 
-  function append(end, toYard) {
+  function append(end, toYard, nextOuting) {
     const arrival = fromYard ? routeWalk(rig, start, 0, path.total, incomingYaw) : undefined;
     const departure = toYard ? routeWalk(rig, end - travel, path.total, 0, parked.yaw, outgoingYaw) : undefined;
     const idleUntil = Math.min(departure?.start ?? end, shift.end);
@@ -389,13 +678,14 @@ function buildIndoorGaps(rig, { shift, outings, herd }, random) {
       visitFrom = holdUntil;
     }
     visitUntil(idleUntil);
-    gaps.push({ start, end, arrival, departure, visits, parked });
+    gaps.push({ start, end, arrival, departure, visits, parked, previousOuting, nextOuting });
   }
 
   for (const outing of outings) {
-    append(outing.start, true);
+    append(outing.start, true, outing);
     start = outing.start + outing.finish;
     fromYard = true;
+    previousOuting = outing;
   }
   const doorClear = Math.max(shift.end, start, herd ? herd.returnStart + herdTravelSeconds : 0);
   append(Math.max(start + travel, doorClear + doorSettles), false);
@@ -470,6 +760,11 @@ function initializeRig(rig, width) {
   if (!path.legs.length) throw new Error(`No walkable path for the ${rig.id} manager`);
   Object.assign(rig, { path, speed: 1.06 + phase * 0.12 });
   if (rig.shiftDoor) rig.indoorPath = createIndoorPath(rig.id, path);
+  rig.workplaces = workplaces[rig.id]?.map((workplace) => workplaceRoute(path, workplace)).filter(Boolean);
+  rig.workPlans = new Map();
+  for (const workplace of rig.workplaces ?? []) {
+    if (workplace.stations?.length) workplace.routine = buildWateringRoutine(rig, workplace.point, workplace.stations);
+  }
 }
 
 function herdAt(second, release, returnStart) {
@@ -511,7 +806,7 @@ function installRigArt(rig, actor, root, path, getContactShadowArt, attempt) {
     actor.destroy({ children: true });
     return;
   }
-  let shadow, tent;
+  let shadow, tent, wavePose, waveArm;
   try {
     const poses = Array.from({ length: poseCount },
       (_, index) => actor.getChildByLabel(`Pose ${index}`, true));
@@ -527,9 +822,52 @@ function installRigArt(rig, actor, root, path, getContactShadowArt, attempt) {
       }
       const bedroll = actor.getChildByLabel('Camp Packed', true);
       if (bedroll) bedroll.visible = false;
+      // Jointed wave: the arm turns at the elbow every frame. Older GLBs without it keep Wave 1-3.
+      const [waveBase, waveUpper, waveForearm] = ['Wave base', 'Wave upper', 'Wave forearm']
+        .map((label) => actor.getChildByLabel(label, true));
+      if (waveBase && waveUpper && waveForearm) {
+        waveBase.addChild(waveUpper, waveForearm);
+        wavePose = poses.length;
+        poses.push(waveBase);
+      } else {
+        for (const node of [waveBase, waveUpper, waveForearm]) if (node) node.visible = false;
+      }
+      waveArm = wavePose === undefined ? undefined : waveForearm;
     }
     if (poses.some((pose) => !pose)) throw new Error(`Missing manager poses in ${path}`);
     for (const [index, pose] of poses.entries()) pose.visible = index === 0;
+    const workPoseOffsets = {};
+    const workPoseLabels = [];
+    const authoredPoses = new Map();
+    // Pre-action cached GLBs and partial action sets can still use the original walks.
+    if (workplaces[id]) {
+      for (const frame of actor.getChildrenByLabel(/^Action /, true)) {
+        frame.visible = false;
+        authoredPoses.set(frame.label, frame);
+      }
+    }
+    function appendFrames(kind, count) {
+      const labels = Array.from({ length: count }, (_, frame) => estateManagerActionName(kind, frame));
+      const frames = labels.map((label) => authoredPoses.get(label));
+      if (frames.some((frame) => !frame)) return undefined;
+      const offset = poses.length;
+      for (const [index, frame] of frames.entries()) {
+        workPoseLabels[poses.length] = labels[index];
+        poses.push(frame);
+      }
+      return offset;
+    }
+    for (const { kind } of workplaces[id] ?? []) {
+      workPoseOffsets[kind] = appendFrames(kind, estateManagerActionFrames[kind].length);
+    }
+    // Frame 0 holds the role's tools while standing; frames 1-6 match the ordinary walk frames 1-6.
+    const carryKind = workplaces[id] ? estateManagerCarryKind[roleFor(id)] : undefined;
+    const carryPoseOffset = carryKind ? appendFrames(carryKind, estateManagerCarryFrameCount) : undefined;
+    // Authored part transforms stay untouched here; the displayed frame is rewritten from them.
+    const poseTransforms = [];
+    for (const index of workPoseLabels.keys()) {
+      if (workPoseLabels[index] !== undefined) poseTransforms[index] = snapshotFrame(poses[index]);
+    }
     const { min, max } = poses[0].getLocalBounds();
     const height = max.y - min.y;
     if (!Number.isFinite(height) || height <= 0) throw new Error(`Invalid manager bounds in ${path}`);
@@ -539,7 +877,13 @@ function installRigArt(rig, actor, root, path, getContactShadowArt, attempt) {
     shadow = new Mesh3D({ ...getContactShadowArt(), visible: false, y: contactShadowLift, castShadow: false });
     if (id === 'merchant') tent = mountEstateMerchantTent(root);
     root.addChild(actor, shadow);
-    Object.assign(rig, { actor, shadow, tent, poses, poseIndex: 0, scale });
+    Object.assign(rig, { actor, shadow, tent, poses, poseIndex: 0, scale, workPoseOffsets, workPoseLabels, carryPoseOffset,
+      poseTransforms, poseMatches: new Map(), blendedPose: undefined, poseNext: undefined, poseBlend: 0,
+      wavePose, waveArm, waveAngle: undefined,
+      // Effect parts are found by their GLB mesh names; the action frames share these geometries.
+      effectGeometries: new Set(estateManagerEffectParts.map((name) => actor.source?.geometry?.[name]).filter(Boolean)) });
+    // The ordinary timeline is available during preload. Only complete art can reserve an extended trip.
+    if (workPoseLabels.length) rig.scheduleDay = undefined;
   } catch (error) {
     tent?.destroy();
     shadow?.destroy();
@@ -645,12 +989,16 @@ function walkPoint(path, distance, returning, turnAtCorners = false) {
     z: leg.point.z + leg.dz * progress, yaw };
 }
 
-function walkPose(distance) {
-  // Play the authored poses in reverse so the lifted foot swings forward.
-  return walkFrames[Math.floor(Math.max(0, distance) / 0.86 * walkFrames.length) % walkFrames.length];
+function walkPhase(distance) {
+  return Math.max(0, distance) / 0.86 * walkFrames.length;
 }
 
-function displayRouteStep(rig, step, part, path = rig.path) {
+function walkPose(distance) {
+  // Play the authored poses in reverse so the lifted foot swings forward.
+  return walkFrames[Math.floor(walkPhase(distance)) % walkFrames.length];
+}
+
+function displayRouteStep(rig, step, part, path = rig.path, poseOffset = 0) {
   const { start, end, from, to, returning, fromYaw, toYaw } = step;
   const progress = (part - start) / (end - start);
   const distance = from + (to - from) * progress;
@@ -662,20 +1010,130 @@ function displayRouteStep(rig, step, part, path = rig.path) {
   if (toYaw !== undefined && end - part < turnTime) {
     point.yaw = turnTowards(point.yaw, toYaw, 1 - (end - part) / turnTime);
   }
-  const pose = from === to ? 0 : walkPose(returning ? path.total - distance : distance);
-  return displayPathActor(rig, distance, point, pose, path);
+  if (from === to) return displayPathActor(rig, distance, point, poseOffset, path);
+  // Only tool-carrying walk frames have part transforms; whole-body walk poses still switch per step.
+  const phase = walkPhase(returning ? path.total - distance : distance);
+  const stride = Math.floor(phase);
+  const pose = poseOffset + walkFrames[stride % walkFrames.length];
+  const next = poseOffset + walkFrames[(stride + 1) % walkFrames.length];
+  return displayPathActor(rig, distance, point, pose, path, next, phase - stride);
 }
 
-function displayPathActor(rig, distance, point, pose, path = rig.path) {
+function displayPathActor(rig, distance, point, pose, path = rig.path, nextPose, blend = 0) {
   rig.indoors = distance < (path.indoorDistance ?? 0);
-  return placeActor(rig, point, pose);
+  return placeActor(rig, point, pose, 1, nextPose, blend);
+}
+
+function snapshotFrame(frame) {
+  const parts = frame.children;
+  const transforms = new Float64Array(parts.length * partTransformSize);
+  for (const [index, { position: p, quaternion: q, scale: s }] of parts.entries()) {
+    transforms.set([p.x, p.y, p.z, q.x, q.y, q.z, q.w, s.x, s.y, s.z], index * partTransformSize);
+  }
+  return transforms;
+}
+
+function restsInPlace(transforms, offset) {
+  return transforms[offset] === 0 && transforms[offset + 1] === 0 && transforms[offset + 2] === 0
+    && transforms[offset + 3] === 0 && transforms[offset + 4] === 0 && transforms[offset + 5] === 0
+    && transforms[offset + 6] === 1 && transforms[offset + 7] === 1 && transforms[offset + 8] === 1
+    && transforms[offset + 9] === 1;
+}
+
+// Frames blend when they list the same parts in the same order. Parts drawn in place
+// (the walking boots) may differ: both rest at the origin, so the shown frame keeps its own.
+function framesMatch(rig, from, to) {
+  const a = rig.poseTransforms[from];
+  const b = rig.poseTransforms[to];
+  if (!a || !b || a.length !== b.length) return false;
+  const partsA = rig.poses[from].children;
+  const partsB = rig.poses[to].children;
+  if (partsA.length * partTransformSize !== a.length || partsB.length * partTransformSize !== b.length) return false;
+  for (let index = 0; index < partsA.length; index += 1) {
+    const geometry = partsA[index].geometry;
+    if (!geometry) return false;
+    if (geometry === partsB[index].geometry) continue;
+    const offset = index * partTransformSize;
+    if (!partsB[index].geometry || !restsInPlace(a, offset) || !restsInPlace(b, offset)) return false;
+  }
+  return true;
+}
+
+function framesBlend(rig, from, to) {
+  if (!rig.poseTransforms) return false;
+  const key = from * 65536 + to;
+  let match = rig.poseMatches.get(key);
+  if (match === undefined) {
+    match = framesMatch(rig, from, to);
+    rig.poseMatches.set(key, match);
+  }
+  return match;
+}
+
+function writeFrame(rig, index, nextIndex, amount) {
+  const parts = rig.poses[index].children;
+  const a = rig.poseTransforms[index];
+  const b = rig.poseTransforms[nextIndex] ?? a;
+  for (let part = 0, o = 0; part < parts.length; part += 1, o += partTransformSize) {
+    const { position, quaternion, scale, geometry } = parts[part];
+    const share = rig.effectGeometries.has(geometry) && Math.hypot(b[o] - a[o], b[o + 1] - a[o + 1], b[o + 2] - a[o + 2])
+      > estateManagerEffectJumpLimit ? 0 : amount;
+    position.set(a[o] + (b[o] - a[o]) * share, a[o + 1] + (b[o + 1] - a[o + 1]) * share,
+      a[o + 2] + (b[o + 2] - a[o + 2]) * share);
+    // Normalized linear blend along the shorter arc.
+    const sign = a[o + 3] * b[o + 3] + a[o + 4] * b[o + 4] + a[o + 5] * b[o + 5] + a[o + 6] * b[o + 6] < 0 ? -1 : 1;
+    const qx = a[o + 3] + (sign * b[o + 3] - a[o + 3]) * share;
+    const qy = a[o + 4] + (sign * b[o + 4] - a[o + 4]) * share;
+    const qz = a[o + 5] + (sign * b[o + 5] - a[o + 5]) * share;
+    const qw = a[o + 6] + (sign * b[o + 6] - a[o + 6]) * share;
+    const length = Math.sqrt(qx * qx + qy * qy + qz * qz + qw * qw) || 1;
+    quaternion.set(qx / length, qy / length, qz / length, qw / length);
+    scale.set(a[o + 7] + (b[o + 7] - a[o + 7]) * share, a[o + 8] + (b[o + 8] - a[o + 8]) * share,
+      a[o + 9] + (b[o + 9] - a[o + 9]) * share);
+  }
+}
+
+function restoreFrame(rig, index) {
+  const parts = rig.poses[index].children;
+  const transforms = rig.poseTransforms[index];
+  for (let part = 0, o = 0; part < parts.length; part += 1, o += partTransformSize) {
+    const { position, quaternion, scale } = parts[part];
+    position.set(transforms[o], transforms[o + 1], transforms[o + 2]);
+    quaternion.set(transforms[o + 3], transforms[o + 4], transforms[o + 5], transforms[o + 6]);
+    scale.set(transforms[o + 7], transforms[o + 8], transforms[o + 9]);
+  }
+}
+
+// Shows the frame at `index` moved `amount` of the way towards `nextIndex`. A frame left
+// behind or shown without a blend gets its authored transforms back.
+function blendPose(rig, index, nextIndex, amount) {
+  if (!(amount > 0) || nextIndex === undefined || nextIndex === index || !framesBlend(rig, index, nextIndex)) {
+    rig.poseNext = undefined;
+    rig.poseBlend = 0;
+    if (rig.blendedPose === undefined) return false;
+    restoreFrame(rig, rig.blendedPose);
+    rig.blendedPose = undefined;
+    return true;
+  }
+  if (rig.blendedPose === index && rig.poseNext === nextIndex && rig.poseBlend === amount) return false;
+  if (rig.blendedPose !== undefined && rig.blendedPose !== index) restoreFrame(rig, rig.blendedPose);
+  writeFrame(rig, index, nextIndex, amount);
+  rig.blendedPose = index;
+  rig.poseNext = nextIndex;
+  rig.poseBlend = amount;
+  return true;
 }
 
 function displayIndoor(rig, schedule, second) {
   const gap = intervalAt(schedule.indoorGaps, second, 'start', 'end');
   if (!gap) return setActorVisible(rig, false);
-  if (gap.arrival && second < gap.arrival.end) return displayRouteStep(rig, gap.arrival, second, rig.indoorPath);
-  if (gap.departure && second >= gap.departure.start) return displayRouteStep(rig, gap.departure, second, rig.indoorPath);
+  const carry = rig.carryPoseOffset ?? 0;
+  if (gap.arrival && second < gap.arrival.end) {
+    return displayRouteStep(rig, gap.arrival, second, rig.indoorPath, outingCarries(gap.previousOuting) ? carry : 0);
+  }
+  if (gap.departure && second >= gap.departure.start) {
+    return displayRouteStep(rig, gap.departure, second, rig.indoorPath, outingCarries(gap.nextOuting) ? carry : 0);
+  }
   const visit = intervalAt(gap.visits, second, 'start', 'end');
   if (visit) {
     const age = (second - visit.start) % visit.period;
@@ -686,7 +1144,7 @@ function displayIndoor(rig, schedule, second) {
   return placeActor(rig, gap.parked, 0);
 }
 
-function placeActor(rig, { x, y, z, yaw }, poseIndex, posture = 1) {
+function placeActor(rig, { x, y, z, yaw }, poseIndex, posture = 1, nextPose, blend = 0) {
   const { actor, shadow, poses } = rig;
   const { position, rotation } = actor;
   let changed = setActorVisible(rig, true);
@@ -708,6 +1166,7 @@ function placeActor(rig, { x, y, z, yaw }, poseIndex, posture = 1) {
     rig.poseIndex = poseIndex;
     changed = true;
   }
+  if (blendPose(rig, poseIndex, nextPose, blend)) changed = true;
   return changed;
 }
 
@@ -840,16 +1299,78 @@ function updateMerchant(rig, schedule, second) {
   return updateTent(rig, 0, 0) || changed;
 }
 
+function displayWorkStep(rig, step, part) {
+  if (step.routine) {
+    const age = part - step.start;
+    const routine = intervalAt(step.routine.steps, age, 'start', 'end');
+    return routine ? displayWorkStep(rig, routine, age) : placeActor(rig, step.point, rig.carryPoseOffset);
+  }
+  // Every walk, turn and stand within a work trip holds the role's tools.
+  const poseOffset = rig.carryPoseOffset;
+  if (step.path) return displayRouteStep(rig, step, part, step.path, poseOffset);
+  if (step.toYaw !== undefined) {
+    const yaw = turnTowards(step.point.yaw, step.toYaw, (part - step.start) / (step.end - step.start));
+    return placeActor(rig, { ...step.point, yaw }, poseOffset);
+  }
+  if (!step.kind) return placeActor(rig, step.point, poseOffset);
+  const frameStarts = estateManagerActionFrames[step.kind];
+  const elapsed = (step.sourceStart ?? 0) + (part - step.start);
+  let frame = 0;
+  let end = frameStarts.length;
+  while (frame + 1 < end) {
+    const middle = (frame + end) >>> 1;
+    if (frameStarts[middle] <= elapsed) frame = middle;
+    else end = middle;
+  }
+  // Blend towards the next authored frame; the last frame is the held standing pose.
+  const offset = rig.workPoseOffsets[step.kind];
+  const nextStart = frameStarts[frame + 1];
+  const blend = nextStart === undefined ? 0
+    : clamp((elapsed - frameStarts[frame]) / (nextStart - frameStarts[frame]), 0, 1);
+  return placeActor(rig, step.point, offset + frame, 1, offset + frame + 1, blend);
+}
+
+// Sweeping and watering are not done in the rain. Feeding and fishing continue.
+const rainAvoidingKinds = new Set(['sweep', 'water']);
+
+function avoidsRain(outing) {
+  return Boolean(outing.works?.some(({ kinds }) => kinds.some((kind) => rainAvoidingKinds.has(kind))));
+}
+
+// The weather is a session sample, so each working outing reads it once when first shown
+// from the doorway and keeps the result in the day's schedule.
+function decideRain(outing, second, raining, hasDoor) {
+  if (outing.rainSkip !== undefined) return;
+  if (second < (hasDoor ? outing.activeFrom : outing.start + outing.departure)) return;
+  outing.rainSkip = raining && avoidsRain(outing);
+}
+
+// A rain-skipped reserved trip was never part of the ordinary day, so it does not happen.
+function skippedTrip(outing) {
+  return outing?.reserved && outing.rainSkip === true;
+}
+
+function outingCarries(outing) {
+  return Boolean(outing?.carry && outing.rainSkip !== true);
+}
+
 function updateRig(rig, schedule, part) {
-  const { departure, finish, steps } = schedule;
+  const { departure, finish, steps, works } = schedule;
+  // A rain-skipped ordinary outing keeps its original empty-handed roaming.
+  const working = outingCarries(schedule);
+  const work = working && intervalAt(works, part, 'start', 'end');
+  const workStep = work && workIsReady(rig, work) && intervalAt(work.steps, part, 'start', 'end');
+  if (workStep) return displayWorkStep(rig, workStep, part);
+  // A working outing holds the tools from the doorway out and back again.
+  const pose = working && works.every((planned) => workIsReady(rig, planned)) ? rig.carryPoseOffset : 0;
   const step = intervalAt(steps, part, 'start', 'end');
-  if (step) return displayRouteStep(rig, step, part);
+  if (step) return displayRouteStep(rig, step, part, rig.path, pose);
   if (rig.site.liveScene.hasDoor) {
     if (part >= doorStandbyStarts && part < departure) {
-      return displayPathActor(rig, 0, walkPoint(rig.path, 0, false), 0);
+      return displayPathActor(rig, 0, walkPoint(rig.path, 0, false), pose);
     }
     if (part >= finish && part < finish + doorSettles) {
-      return displayPathActor(rig, 0, walkPoint(rig.path, 0, true), 0);
+      return displayPathActor(rig, 0, walkPoint(rig.path, 0, true), pose);
     }
   }
   return setActorVisible(rig, false);
@@ -867,16 +1388,25 @@ function intervalAt(intervals, second, startKey, endKey) {
   return interval && second < interval[endKey] ? interval : undefined;
 }
 
-function updateDoorAndActor(rig, schedule, second) {
+function updateDoorAndActor(rig, schedule, second, raining) {
   const { liveScene } = rig.site;
   const ready = actorIsReady(rig);
   rig.indoors = false;
   if (rig.camp) return ready && updateMerchant(rig, schedule, second);
 
-  const outing = intervalAt(schedule.outings, second, 'activeFrom', 'activeUntil');
+  let outing = intervalAt(schedule.outings, second, 'activeFrom', 'activeUntil');
+  if (outing) decideRain(outing, second, raining, liveScene.hasDoor);
+  // A skipped trip leaves the manager indoors with the door closed, as if it were not scheduled.
+  const skipped = skippedTrip(outing);
+  if (skipped) outing = undefined;
   const part = outing ? second - outing.start : 0;
   if (rig.shiftDoor) {
     const doorChanged = liveScene.setDoor(shiftDoorOpenness(second, schedule));
+    if (skipped) {
+      rig.indoors = true;
+      const parked = schedule.indoorGaps?.[0]?.parked;
+      return doorChanged || (ready && (parked ? placeActor(rig, parked, 0) : setActorVisible(rig, false)));
+    }
     const onOuting = outing && part >= outing.departure && part < outing.finish;
     const actorChanged = ready && (onOuting ? updateRig(rig, outing, part) : displayIndoor(rig, schedule, second));
     return doorChanged || actorChanged;
@@ -905,7 +1435,14 @@ function updateRainwear(rig, raining, second) {
   const previousMesh = rig.raincoat?.mesh;
   if (next > 0) {
     rig.raincoat ??= mountEstateManagerRaincoat(rig.actor, { role: roleFor(rig.id), gender: rig.gender });
-    rig.raincoat.setPose(rig.poseIndex);
+    if (rig.poseIndex === rig.wavePose) {
+      rig.raincoat.setWaveAngle(rig.waveAngle ?? 0);
+      rig.raincoat.setPose(estateManagerRaincoatWave);
+    } else {
+      const blending = rig.blendedPose === rig.poseIndex && rig.poseBlend > 0;
+      rig.raincoat.setPose(rig.workPoseLabels[rig.poseIndex] ?? rig.poseIndex,
+        blending ? rig.workPoseLabels[rig.poseNext] : undefined, blending ? rig.poseBlend : 0);
+    }
   }
   rig.raincoat?.setVisible(next > 0);
   const dryPoseChanged = setVisible(rig.poses[rig.poseIndex], next < 1);
@@ -968,6 +1505,212 @@ function destroyRig(rig) {
   }
 }
 
+// The development panel inserts a work trip into the current schedule. The ordinary
+// door, actor and herd code then plays it like any planned work.
+let mountDevelopmentManagerPlayback, carryDevelopmentOutings;
+if (typeof __DEV_TEST_MODE__ !== 'undefined' && __DEV_TEST_MODE__) {
+  const shiftOuting = (outing, delta) => ({ ...outing, start: outing.start + delta,
+    activeFrom: outing.activeFrom + delta, activeUntil: outing.activeUntil + delta, development: true });
+
+  const shiftStep = (step, delta) => ({ ...step, start: step.start + delta, end: step.end + delta });
+
+  // Back-to-back outings keep room for the indoor walk and the door.
+  const outingGap = (rig) => 1 + (rig.indoorPath ? 2 * rig.indoorPath.total / rig.speed : 0);
+
+  // Postpone later outings only as far as needed to follow the inserted work.
+  function postponeFollowing(rig, outings, from) {
+    for (let index = Math.max(1, from); index < outings.length; index += 1) {
+      const delta = outings[index - 1].activeUntil + outingGap(rig) - outings[index].activeFrom;
+      if (delta <= 0) break;
+      outings[index] = shiftOuting(outings[index], delta);
+    }
+  }
+
+  function afterWorks(works, at) {
+    for (const work of works) {
+      if (at >= work.start && at < work.end) at = work.end;
+    }
+    return at;
+  }
+
+  // Start the work at the next yard stop shown by the outing and delay every later step.
+  function insertIntoOuting(rig, outing, part, plan) {
+    const works = outing.works ?? [];
+    const earliest = afterWorks(works, Math.max(part, outing.departure));
+    for (const [pauseIndex, pause] of outing.steps.entries()) {
+      if (pause.from !== pause.to || pause.end <= earliest) continue;
+      const at = afterWorks(works, Math.max(earliest, pause.start));
+      if (at >= pause.end) continue;
+      const point = walkPoint(rig.path, pause.to, pause.returning, true);
+      const steps = [];
+      const movements = workMovements(rig, plan, pause.to, pause.to, point, point);
+      const end = appendTrip(rig, steps, movements, at, point.yaw, point.yaw);
+      const delta = end - at;
+      const shiftedSteps = outing.steps.map((step, index) => {
+        if (index === pauseIndex && step.start < at) return { ...step, end: step.end + delta };
+        return step.start >= at ? shiftStep(step, delta) : step;
+      });
+      const shiftedWorks = works.map((work) => work.start < at ? work
+        : { ...shiftStep(work, delta), steps: work.steps.map((step) => shiftStep(step, delta)) });
+      shiftedWorks.push({ kinds: plan.kinds, start: at, end, steps, development: true });
+      shiftedWorks.sort((a, b) => a.start - b.start);
+      return { ...outing, steps: shiftedSteps, works: shiftedWorks, carry: true, rainSkip: false, finish: outing.finish + delta,
+        approach: outing.approach + delta, activeUntil: outing.activeUntil + delta, development: true };
+    }
+    return undefined;
+  }
+
+  // End the outing at the current spot and take the ordinary walk home from there.
+  function returnHomeNow(rig, outing, part, step) {
+    const { path, site } = rig;
+    const index = outing.steps.indexOf(step);
+    const pause = step.from === step.to;
+    const progress = pause ? 0 : (part - step.start) / (step.end - step.start);
+    const distance = step.from + (step.to - step.from) * progress;
+    const returning = pause ? step.returning : step.to < step.from;
+    const current = pause ? { ...step, end: part } : { ...step, end: part, to: distance, toYaw: undefined };
+    const fromYaw = returning ? undefined : walkPoint(path, distance, false, true).yaw;
+    const home = routeWalk(rig, part, distance, 0, fromYaw);
+    const finish = home.end;
+    return { ...outing, steps: [...outing.steps.slice(0, index), current, home], finish,
+      approach: Math.max(part, finish - outing.passageTime),
+      activeUntil: outing.start + finish + (site.liveScene.hasDoor ? doorSettles : 0), development: true };
+  }
+
+  // At home, leave on a reserved work trip as soon as the previous outing has cleared the door.
+  function reserveNow(rig, schedule, second, plan, previous) {
+    const { indoorPath, speed, site } = rig;
+    const standby = site.liveScene.hasDoor ? doorStandbyStarts : 0;
+    const indoorTravel = indoorPath ? indoorPath.total / speed : 0;
+    const earliest = previous ? previous.activeUntil + outingGap(rig) : -Infinity;
+    const start = Math.max(second + indoorTravel, earliest) - standby;
+    const random = randomForDay(rig.phase, `${rig.id}/development`, String(second));
+    const outing = reserveWorkOuting(rig, { start }, plan, undefined,
+      { shift: { end: Infinity }, herd: schedule.herd }, random);
+    if (!outing) return undefined;
+    // The request was accepted in dry weather, so the trip does not read the rain again.
+    return { ...outing, works: outing.works.map((work) => ({ ...work, development: true })),
+      development: true, rainSkip: false };
+  }
+
+  function insertionFits(rig, { shift, herd }, outings) {
+    const indoorClearance = (rig.indoorPath?.legs[0]?.length ?? 0) / rig.speed;
+    return outings.every((outing) => {
+      if (!outing.development) return true;
+      // The shift door opens at clock-in; outings before it cannot pass.
+      if (rig.shiftDoor && outing.start + outing.departure < shift.start + doorSeconds) return false;
+      if (!herd) return true;
+      const returnFrom = herd.returnStart - herdEntryClearance;
+      if (outing.activeFrom - indoorClearance < herd.returnStart + herdTravelSeconds + herdExitClearance &&
+          outing.activeUntil + indoorClearance > returnFrom) return false;
+      const outFrom = herd.release + herdTravelSeconds + herdExitClearance;
+      return (outing.works ?? []).every(({ start, end, development }) => !development ||
+        (outing.start + start >= outFrom && outing.start + end <= returnFrom));
+    });
+  }
+
+  function refreshSchedule(rig, schedule) {
+    const { shift, civilShift, outings } = schedule;
+    shift.homeAt = Math.max(shift.end, outings.at(-1)?.activeUntil ?? shift.end);
+    if (civilShift) civilShift.homeAt = civilShift.end + (shift.homeAt - shift.end) * (rig.scheduleRate ?? 1);
+    if (rig.indoorPath) {
+      schedule.indoorGaps = buildIndoorGaps(rig, schedule,
+        randomForDay(rig.phase, `${rig.id}/development-indoor`, String(outings.length)));
+    }
+  }
+
+  function insertWork(rig, schedule, second, kind, raining) {
+    if (raining && rainAvoidingKinds.has(kind)) return false;
+    const workplace = rig.workplaces?.find((candidate) => candidate.kind === kind);
+    if (!workplace || !actionIsReady(rig, kind) || !schedule.outings) return false;
+    const plan = workPlan(rig, [workplace]);
+    const outings = schedule.outings.slice();
+    let index = outings.findIndex((outing) => outing.activeFrom > second);
+    if (index === -1) index = outings.length;
+    // A rain-skipped reserved trip never left the house; the new trip replaces it.
+    if (skippedTrip(outings[index - 1])) {
+      outings.splice(index - 1, 1);
+      index -= 1;
+    }
+    let previous = outings[index - 1];
+    const part = previous && second - previous.start;
+    const outside = previous && second < previous.activeUntil && part < previous.finish;
+    const carrying = outingCarries(previous);
+    // Wait for the empty-handed manager to leave the doorway, then turn back from the yard.
+    if (outside && !carrying && part < previous.departure) return undefined;
+    const inserted = outside && carrying ? insertIntoOuting(rig, previous, part, plan) : undefined;
+    if (inserted) {
+      outings[index - 1] = inserted;
+      postponeFollowing(rig, outings, index);
+    } else {
+      if (outside && !carrying) {
+        const step = intervalAt(previous.steps, part, 'start', 'end');
+        if (!step) return undefined;
+        // Tools are only picked up indoors, so an empty-handed outing goes home first.
+        if (!(step.to === 0 && step.to < step.from)) {
+          previous = returnHomeNow(rig, previous, part, step);
+          outings[index - 1] = previous;
+        }
+      }
+      // At home, or on the way home: leave again with the tools once the door is clear.
+      const outing = reserveNow(rig, schedule, second, plan, previous);
+      if (!outing) return false;
+      outings.splice(index, 0, outing);
+      postponeFollowing(rig, outings, index + 1);
+    }
+    if (!insertionFits(rig, schedule, outings)) return false;
+    schedule.outings = outings;
+    refreshSchedule(rig, schedule);
+    return true;
+  }
+
+  // A trip running past midnight continues at the original pace in the next day's schedule.
+  carryDevelopmentOutings = (rig, previous, schedule, dayLength) => {
+    const carried = previous.outings.filter((outing) => outing.development && outing.activeUntil > dayLength)
+      .map((outing) => shiftOuting(outing, -dayLength));
+    if (!carried.length) return;
+    schedule.outings.unshift(...carried);
+    postponeFollowing(rig, schedule.outings, carried.length);
+    schedule.shift.homeAt = Math.max(schedule.shift.end, schedule.outings.at(-1).activeUntil);
+  };
+
+  mountDevelopmentManagerPlayback = () => {
+    let pending;
+    return {
+      queue(rig, kind) {
+        if (pending || !rig?.site.liveScene || rig.failed || rig.site.liveScene.failed ||
+            !workplaces[rig.id]?.some((workplace) => workplace.kind === kind) ||
+            (actorIsReady(rig) && !actionIsReady(rig, kind))) return false;
+        return new Promise((resolve) => { pending = { rig, kind, resolve }; });
+      },
+      clear() {
+        pending?.resolve(false);
+        pending = undefined;
+      },
+      forget(rig) {
+        if (pending?.rig !== rig) return;
+        pending.resolve(false);
+        pending = undefined;
+      },
+      reportUnavailable(rig) {
+        if (pending?.rig === rig && (rig.failed || rig.site.liveScene.failed)) {
+          pending.resolve(false);
+          pending = undefined;
+        }
+      },
+      update(rig, schedule, second, raining) {
+        if (pending?.rig !== rig || !schedule || !rig.inView || !actorIsReady(rig)) return;
+        const { kind, resolve } = pending;
+        const inserted = insertWork(rig, schedule, second, kind, raining);
+        // Undefined keeps the request until the manager leaves the doorway.
+        if (inserted === undefined) return;
+        pending = undefined;
+        resolve(inserted);
+      },
+    };
+  };
+}
+
 export function mountEstateManagerRoaming({ sessionSeed }) {
   let rigs = new Map();
   let width;
@@ -980,6 +1723,8 @@ export function mountEstateManagerRoaming({ sessionSeed }) {
   let latestRaining = false;
   let shiftDay;
   const shifts = new Map();
+  let development;
+  if (typeof __DEV_TEST_MODE__ !== 'undefined' && __DEV_TEST_MODE__) development = mountDevelopmentManagerPlayback();
 
   function reportFailure(rig, error, attempt = rig.attempt) {
     if (rig.destroyed || rig.attempt !== attempt) return;
@@ -1033,6 +1778,13 @@ export function mountEstateManagerRoaming({ sessionSeed }) {
       const shift = { start: civilShift.start / dayRate, end: civilShift.end / dayRate };
       const random = randomForDay(sessionSeed, rig.id, clock.dayKey);
       const schedule = buildSchedule(rig, shift, random, dayRate);
+      if (rig.workplaces?.length) {
+        scheduleWorkExcursions(rig, schedule, randomForDay(sessionSeed, `${rig.id}/work`, clock.dayKey), dayRate === 1);
+      }
+      if (typeof __DEV_TEST_MODE__ !== 'undefined' && __DEV_TEST_MODE__ && rig.schedule?.outings &&
+          rig.scheduleRate === dayRate && rig.scheduleCycle + 1 === clock.cycleIndex) {
+        carryDevelopmentOutings(rig, rig.schedule, schedule, civilDaySeconds / dayRate);
+      }
       if (rig.indoorPath) schedule.indoorGaps = buildIndoorGaps(rig, schedule, random);
       schedule.civilShift = { ...civilShift, homeAt: civilShift.end + (schedule.shift.homeAt - shift.end) * dayRate };
       if (rig.camp && dayRate > 1 && (civilDaySeconds - 19 * hour) / dayRate < rig.camp.duration) {
@@ -1044,12 +1796,14 @@ export function mountEstateManagerRoaming({ sessionSeed }) {
       rig.schedule = schedule;
       rig.scheduleDay = clock.dayKey;
       rig.scheduleRate = dayRate;
+      rig.scheduleCycle = clock.cycleIndex;
     }
     return rig.schedule;
   }
 
   function applyPose(rig, schedule, second, raining) {
-    const moved = updateDoorAndActor(rig, schedule, second);
+    if (typeof __DEV_TEST_MODE__ !== 'undefined' && __DEV_TEST_MODE__) development.update(rig, schedule, second, raining);
+    const moved = updateDoorAndActor(rig, schedule, second, raining);
     const outfitChanged = updateRainwear(rig, raining, second);
     const faded = updateRainwearFade(rig);
     if (!moved && !outfitChanged && !faded) return false;
@@ -1075,7 +1829,7 @@ export function mountEstateManagerRoaming({ sessionSeed }) {
     if (schedule) applyPose(rig, schedule, latestClock.second / (latestClock.rate ?? 1), latestRaining);
   }
 
-  return {
+  const controller = {
     attach({ width: nextWidth, genders, sites }) {
       const previous = rigs;
       rigs = new Map();
@@ -1091,6 +1845,7 @@ export function mountEstateManagerRoaming({ sessionSeed }) {
           previous.delete(id);
           if (retained.path && (width !== nextWidth || oldSite.x !== site.x ||
               oldSite.y !== site.y || oldSite.unit !== site.unit || oldSite.mapShiftX !== site.mapShiftX)) {
+            if (typeof __DEV_TEST_MODE__ !== 'undefined' && __DEV_TEST_MODE__) development.forget(retained);
             retained.path = undefined;
             retained.scheduleDay = undefined;
           }
@@ -1103,7 +1858,10 @@ export function mountEstateManagerRoaming({ sessionSeed }) {
           rigs.set(id, { id, route, site, gender, phase, shiftDoor, requested: false, attempt: 0 });
         }
       }
-      for (const rig of previous.values()) destroyRig(rig);
+      for (const rig of previous.values()) {
+        if (typeof __DEV_TEST_MODE__ !== 'undefined' && __DEV_TEST_MODE__) development.forget(rig);
+        destroyRig(rig);
+      }
       width = nextWidth;
       mine = rigs.get('mine');
       livestock = rigs.get('livestock');
@@ -1144,6 +1902,7 @@ export function mountEstateManagerRoaming({ sessionSeed }) {
       const second = clock.second / (clock.rate ?? 1);
       for (const rig of rigs.values()) {
         const { liveScene, art } = rig.site;
+        if (typeof __DEV_TEST_MODE__ !== 'undefined' && __DEV_TEST_MODE__) development.reportUnavailable(rig);
         const inRange = visibleIds.has(rig.id);
         rig.inView = inRange && art.visible;
         if (!inRange) {
@@ -1209,6 +1968,7 @@ export function mountEstateManagerRoaming({ sessionSeed }) {
     destroy() {
       if (destroyed) return;
       destroyed = true;
+      if (typeof __DEV_TEST_MODE__ !== 'undefined' && __DEV_TEST_MODE__) development.clear();
       for (const rig of rigs.values()) destroyRig(rig);
       rigs.clear();
       shifts.clear();
@@ -1216,4 +1976,9 @@ export function mountEstateManagerRoaming({ sessionSeed }) {
       contactShadowArt?.material.destroy();
     },
   };
+  if (typeof __DEV_TEST_MODE__ !== 'undefined' && __DEV_TEST_MODE__) {
+    controller.playDevelopmentManagerAction = (siteId, kind) => development.queue(rigs.get(siteId), kind);
+    controller.cancelDevelopmentManagerActions = () => development.clear();
+  }
+  return controller;
 }

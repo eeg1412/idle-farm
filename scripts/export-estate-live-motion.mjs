@@ -1,8 +1,13 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { createEstateGlb } from './estate-live-glb.mjs';
-import { models as civic } from '../assets/source/art/estate-ink/motion/civic.mjs';
+import { models as civic, ordersLiveParts, tasksLiveParts } from '../assets/source/art/estate-ink/motion/civic.mjs';
 import { models as rural } from '../assets/source/art/estate-ink/motion/rural.mjs';
-import { mineLiveParts, models as machinery } from '../assets/source/art/estate-ink/motion/industry.mjs';
+import {
+  mineLiveParts, models as machinery, warehouseLiveParts,
+} from '../assets/source/art/estate-ink/motion/industry.mjs';
+import {
+  ordersSwingHinge, tasksSwingHinge, warehouseChainLinks, warehouseHookDrop,
+} from '../assets/source/art/estate-ink/motion/live-poses.mjs';
 import { models as effects } from '../assets/source/art/estate-ink/motion/vfx.mjs';
 import { models as civicScenes } from '../assets/source/art/estate-ink/scenes/civic.mjs';
 import { models as ruralScenes } from '../assets/source/art/estate-ink/scenes/rural.mjs';
@@ -11,8 +16,10 @@ import { mineTrackFrame } from '../assets/source/art/estate-ink/scenes/mine-trac
 import estate from '../assets/source/art/estate-ink/manifest.json' with { type: 'json' };
 import motionCalibration from '../assets/source/art/estate-ink/motion/calibration.json' with { type: 'json' };
 
-const [upstream] = process.argv.slice(2);
-if (!upstream) throw new Error('Usage: node scripts/export-estate-live-motion.mjs <ink-studio-checkout>');
+const [upstream, ...only] = process.argv.slice(2);
+if (!upstream) throw new Error('Usage: node scripts/export-estate-live-motion.mjs <ink-studio-checkout> [motion IDs...]');
+// Listed IDs limit which GLBs are written; the motion manifest always lists every part.
+const writes = id => !only.length || only.includes(id);
 
 const root = new URL('../', import.meta.url);
 const output = new URL('public/art/estate-live/motion/', root);
@@ -54,11 +61,17 @@ function baseName(id) {
   return 'art/estate-live/motion/' + id + '.glb';
 }
 
+function poseRecord(id, frames) {
+  const walkFrames = models[id].walkFrames ?? 0;
+  return { path: baseName(id), frames, ...(walkFrames ? { walkFrames } : {}) };
+}
+
 async function savePoses(id, frames, origin = models[id].anchor) {
+  const record = poseRecord(id, frames);
+  if (!writes(id)) return record;
   const { doc, addSurface, finish } = createEstateGlb(upstream);
   const model = models[id];
   const scene = doc.gltf.scenes[0];
-  const walkFrames = model.walkFrames ?? 0;
   function addPoses(draw, count, offset = 0) {
     for (let index = 0; index < count; index++) {
       const phase = index / count;
@@ -68,10 +81,91 @@ async function savePoses(id, frames, origin = models[id].anchor) {
     }
   }
   addPoses(model.draw, frames);
-  if (walkFrames) addPoses(model.drawWalk, walkFrames, frames);
+  if (record.walkFrames) addPoses(model.drawWalk, record.walkFrames, frames);
   await writeFile(new URL(id + '.glb', output), finish());
-  return { path: baseName(id), frames, ...(walkFrames ? { walkFrames } : {}) };
+  return record;
 }
+
+// Frames 0..frames-1 sample `draw`, then walk frames sample `drawWalk`; the map blends neighbours.
+async function saveMorph(id, frames) {
+  const record = poseRecord(id, frames);
+  if (!writes(id)) return record;
+  const { doc, addMorphSurface, finish } = createEstateGlb(upstream);
+  const model = models[id];
+  const samples = (draw, count) => Array.from({ length: count }, (_, index) => ({
+    draw: m => draw(m, index / count),
+  }));
+  const poses = [...samples(model.draw, frames), ...samples(model.drawWalk, record.walkFrames ?? 0)];
+  const mesh = addMorphSurface('Motion', poses, { origin: model.anchor, atlasSize });
+  doc.gltf.scenes[0].nodes.push(doc.add('nodes', { name: 'Motion', mesh }));
+  await writeFile(new URL(id + '.glb', output), finish());
+  return record;
+}
+
+const minus = (a, b) => a.map((value, axis) => value - b[axis]);
+const offset = translation => translation.some(Boolean) ? { translation } : {};
+
+// A part's mesh holds its vertices relative to `origin`.
+function partNode(doc, addSurface, name, draw, origin, extra = {}) {
+  const mesh = addSurface(name, { draw }, { origin, atlasSize });
+  return doc.add('nodes', { name, mesh, ...extra });
+}
+
+// A rest-pose mount plus a hanging part drawn about the hinge. The map turns `<label> twist` about
+// Y, then `<label> swing` about Z; extra twist children ride with the hanging part.
+async function saveSwing(id, frames, label, { mount, hanging }, hinge, extras = () => []) {
+  const record = poseRecord(id, frames);
+  if (!writes(id)) return record;
+  const { doc, addSurface, finish } = createEstateGlb(upstream);
+  const { anchor } = models[id];
+  const part = (name, draw, origin) => partNode(doc, addSurface, name, draw, origin);
+  const mountNode = part(label + ' mount', mount, anchor);
+  const children = [part(label + ' hanging', hanging, hinge),
+    ...extras((name, draw) => part(name, draw, hinge))];
+  const twist = doc.add('nodes', { name: label + ' twist', children });
+  const swing = doc.add('nodes', { name: label + ' swing', ...offset(minus(hinge, anchor)), children: [twist] });
+  doc.gltf.scenes[0].nodes.push(mountNode, swing);
+  await writeFile(new URL(id + '.glb', output), finish());
+  return record;
+}
+
+// The drum turns about the model X axis. Hoist children are drawn with `hookY = 0`, and the map
+// lowers the hoist by `hookY` and turns the hook about its pivot.
+async function saveWarehouse(frames) {
+  const id = 'warehouse';
+  const record = poseRecord(id, frames);
+  if (!writes(id)) return record;
+  const { doc, addSurface, finish } = createEstateGlb(upstream);
+  const { anchor } = models[id];
+  const center = [0, 0, 0];
+  const part = (name, draw, origin = center, extra) => partNode(doc, addSurface, name, draw, origin, extra);
+  const posts = part('Warehouse posts', warehouseLiveParts.posts, anchor);
+  const drum = part('Warehouse drum', warehouseLiveParts.drum, center, offset(minus(center, anchor)));
+  const links = Array.from({ length: warehouseChainLinks }, (_, index) =>
+    part('Chain link ' + index, m => warehouseLiveParts.link(m, index)));
+  const block = part('Warehouse block', warehouseLiveParts.block);
+  const pivot = [0, -warehouseHookDrop, 0];
+  const hook = part('Warehouse hook', warehouseLiveParts.hook, pivot, { translation: pivot });
+  const hoist = doc.add('nodes', {
+    name: 'Warehouse hoist', ...offset(minus(center, anchor)), children: [...links, block, hook],
+  });
+  doc.gltf.scenes[0].nodes.push(posts, drum, hoist);
+  await writeFile(new URL(id + '.glb', output), finish());
+  return record;
+}
+
+const exporters = {
+  operations: frames => saveMorph('operations', frames),
+  field: frames => saveMorph('field', frames),
+  livestock: frames => saveMorph('livestock', frames),
+  tasks: frames => saveSwing('tasks', frames, 'Tasks',
+    { mount: tasksLiveParts.mount, hanging: tasksLiveParts.lantern }, tasksSwingHinge,
+    pane => Array.from({ length: frames }, (_, index) =>
+      pane('Tasks panes ' + index, m => tasksLiveParts.panes(m, index / frames)))),
+  orders: frames => saveSwing('orders', frames, 'Orders',
+    { mount: ordersLiveParts.mount, hanging: ordersLiveParts.sign }, ordersSwingHinge),
+  warehouse: saveWarehouse,
+};
 
 await mkdir(output, { recursive: true });
 const assets = {};
@@ -89,7 +183,7 @@ for (const [id, { size, frames }] of Object.entries(props)) {
     };
   }
   placements[id] = [motion];
-  assets[id] = await savePoses(id, frames);
+  assets[id] = await (exporters[id] ?? (count => savePoses(id, count)))(frames);
 }
 
 placements.merchant = [];
@@ -131,16 +225,18 @@ for (const [id, anchor, frames] of [
 
 {
   const id = 'mine';
-  const { doc, addSurface, finish } = createEstateGlb(upstream);
-  const scene = doc.gltf.scenes[0];
-  function part(name, draw, origin) {
-    const mesh = addSurface(name, { draw }, { origin, atlasSize });
-    scene.nodes.push(doc.add('nodes', { name, mesh, translation: origin }));
+  if (writes(id)) {
+    const { doc, addSurface, finish } = createEstateGlb(upstream);
+    const scene = doc.gltf.scenes[0];
+    function part(name, draw, origin) {
+      const mesh = addSurface(name, { draw }, { origin, atlasSize });
+      scene.nodes.push(doc.add('nodes', { name, mesh, translation: origin }));
+    }
+    part('Mine cart', mineLiveParts.chassis);
+    part('Cargo', mineLiveParts.cargo, [0, 0.91, -0.68]);
+    mineLiveParts.wheels.forEach(({ draw, center }, index) => part('Wheel ' + index, draw, center));
+    await writeFile(new URL(id + '.glb', output), finish());
   }
-  part('Mine cart', mineLiveParts.chassis);
-  part('Cargo', mineLiveParts.cargo, [0, 0.91, -0.68]);
-  mineLiveParts.wheels.forEach(({ draw, center }, index) => part('Wheel ' + index, draw, center));
-  await writeFile(new URL(id + '.glb', output), finish());
   assets[id] = { path: baseName(id) };
   placements[id] = [{
     id,
@@ -153,4 +249,4 @@ for (const [id, anchor, frames] of [
 
 await writeFile(new URL('src/content/estate-live-motion.json', root),
   JSON.stringify({ assets, placements }, null, 2) + '\n');
-for (const { path } of Object.values(assets)) console.log('public/' + path);
+for (const [id, { path }] of Object.entries(assets)) if (writes(id)) console.log('public/' + path);
