@@ -13,7 +13,7 @@ import { compact } from './numbers.js';
 import { getLocale, localeTypography, locales, onLocaleChange, setLocale, t } from '../i18n/index.js';
 import { itemName, objectiveTitle } from '../i18n/game-text.js';
 import { homeLabel, pageLabel } from '../i18n/nav-text.js';
-import { drawLanguagePicker } from './language-picker.js';
+import { drawLanguagePicker, languagePickerRows } from './language-picker.js';
 import { gameHistory, pageForRoute, routeForPage } from './navigation.js';
 import { estateMapAssetPaths, mountEstateMap, releaseEstateModels } from './estate-map.js';
 import { createEstateClock } from './estate-day-cycle.js';
@@ -4259,7 +4259,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         drawImage(layer, icon, x + 15, top + (tagHeight - 27) / 2, 27, 27);
         cursor = child.bottom + 17;
       },
-      // The shared language list (single choice); a tap switches the language at once.
+      // The shared language grid (two columns, single choice); a tap switches the language at once.
       languagePicker() {
         const height = drawLanguagePicker(parent, {
           x, y: cursor, width, entries: locales, current: getLocale(), palette,
@@ -5346,7 +5346,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // The menu's 「语言」 cell: closes the menu (activateDialog) and opens the language list.
   function openLanguageDialog() {
     setDialog(() => t('language.title'), (ui) => ui.languagePicker(), {
-      center: true, flow: 'language', maxHeight: Math.max(172, 120 + locales.length * 54),
+      center: true, flow: 'language', maxHeight: Math.max(172, 120 + languagePickerRows(locales.length) * 54),
     });
   }
 
