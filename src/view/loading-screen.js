@@ -24,13 +24,15 @@ const openingRoles = [...new Set(loadingScenes.scenes.map(({ role }) => role))];
 export const openingAssetPaths = () => [openingLogoPath, ...loadingScenes.scenes.map((scene) => scene.path)];
 
 // A single Pixi overlay shares the game's canvas; it never pauses page construction.
-export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryStartup, onComplete }) {
+export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryStartup, onComplete, preparedArt }) {
   const layer = app.stage.addChild(new Container({ label: 'opening-screen' }));
   layer.eventMode = 'static';
   const shade = layer.addChild(new Graphics());
   const art = ['scene', 'logo'].map((name) => {
     const sprite = layer.addChild(new Sprite({ label: 'opening-' + name, roundPixels: true }));
-    sprite.visible = false;
+    const texture = preparedArt?.textures[name];
+    if (texture) sprite.texture = texture;
+    sprite.visible = Boolean(texture);
     sprite.eventMode = 'none';
     return sprite;
   });
@@ -70,7 +72,8 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
     arrange();
   });
   let viewport;
-  let selectedScene;
+  let selectedScene = preparedArt?.scene;
+  let completedArt;
   let shownMs = 0;
   let lastTick;
   let wasVisible = !document.hidden;
@@ -92,12 +95,15 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
   let lastCaption;
   let lastFailure;
   let retrying = false;
+  // A resumed opening starts with the two textures already drawn during cold startup.
+  const preparedTasks = preparedArt && { total: art.length, done: art.length, pending: false, failed: [] };
+  const snapshot = () => preparedTasks ?? tasks.snapshot();
   const stop = (event) => event.stopPropagation();
   for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointertap', 'wheel']) layer.on(type, stop);
   retryButton.eventMode = 'static';
   retryButton.cursor = 'pointer';
   const retryFailed = () => {
-    if (retrying || (!tasks.snapshot().failed.length && !startupProblem)) return;
+    if (!retry || retrying || (!snapshot().failed.length && !startupProblem)) return;
     retrying = true;
     revealedProblem = false;
     fadeAt = undefined;
@@ -129,7 +135,7 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
       .rect(x, y, width, height).fill(0x172b20);
     layer.hitArea = new Rectangle(0, 0, app.screen.width, app.screen.height);
     mask.clear().rect(x, y, width, height).fill(0xffffff);
-    const state = tasks.snapshot();
+    const state = snapshot();
     const hasFailure = state.failed.length > 0 || Boolean(startupProblem);
     let geometry = loadingLayout(viewport, { scene: selectedScene, failed: hasFailure, problem: Boolean(startupProblem) });
     label.style.wordWrapWidth = geometry.label.width;
@@ -180,10 +186,21 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
       });
     });
   }
-  loadArt();
+  function dispose() {
+    if (done) return;
+    done = true;
+    tasks?.finish();
+    document.removeEventListener('visibilitychange', resetVisibleTime);
+    stopLocaleChange();
+    layer.destroy({ children: true });
+    markDirty();
+  }
+  if (!preparedArt) loadArt();
   return {
     get blocking() { return !done && !revealedProblem; },
     get complete() { return done; },
+    get completedArt() { return completedArt; },
+    cancel: dispose,
     setWorld(world) {
       // Called only after restoration/new-save creation has resolved. Lock the one
       // startup draw, including its selected gender, across resource retries.
@@ -215,7 +232,7 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
       lastTick = now;
       wasVisible = visible;
       if (firstCompleteRendered && layer.visible && visible) shownMs += elapsed;
-      const state = tasks.snapshot();
+      const state = snapshot();
       const failed = state.failed.length > 0 || Boolean(startupProblem);
       const total = state.total + 1;
       const completed = state.done + (pageReady ? 1 : 0);
@@ -234,9 +251,10 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
       // Promise continuations may request another redraw or discover dependent textures.
       // Require two quiet rendered frames; an arrival during fading cancels that fade.
       const ready = pageReady && !state.pending && !failed && settled && firstCompleteRendered;
-      if (ready && lastVersion === tasks.version) stableFrames += 1;
+      const version = tasks?.version ?? 0;
+      if (ready && lastVersion === version) stableFrames += 1;
       else { stableFrames = 0; fadeAt = undefined; }
-      lastVersion = tasks.version;
+      lastVersion = version;
       if (!ready || stableFrames < 2 || shownMs < 1000 || document.hidden) {
         if (layer.alpha !== 1) { layer.alpha = 1; markDirty(); }
         return;
@@ -245,11 +263,10 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
       layer.alpha = Math.max(0, 1 - (now - fadeAt) / 300);
       markDirty();
       if (layer.alpha > 0) return;
-      done = true;
-      tasks.finish();
-      document.removeEventListener('visibilitychange', resetVisibleTime);
-      stopLocaleChange();
-      layer.destroy({ children: true });
+      if (!preparedArt) {
+        completedArt = { scene: selectedScene, textures: { scene: art[0].texture, logo: art[1].texture } };
+      }
+      dispose();
       onComplete?.();
     },
   };

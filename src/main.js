@@ -394,13 +394,14 @@ function settleLocally(base, now) {
   return draft;
 }
 
-async function settleOffline(base, now, anchor) {
+async function settleOffline(base, now, anchor, { resume = false } = {}) {
   const release = deferredMerchantRelease;
   const endsOffline = release && release.anchorAt <= anchor;
   const snapshot = release ? { ...base, merchantHold: release.hold } : base;
   if (endsOffline) snapshot.merchantHoldEndsAt = Math.min(release.wallAt, now);
   let draft;
   if (now - base.wallAnchorMs >= offlineWorkerThresholdMs && typeof Worker === 'function') {
+    if (resume && visible) view.beginOfflineOpening();
     status = { busy: true, title: t('boot.status.settling') };
     paint();
     try { draft = await settleInWorker(snapshot, now); }
@@ -781,8 +782,9 @@ app.ticker.add(() => {
 async function resumeOffline(anchor, now) {
   if (!world) return;
   try {
-    await settleOffline(world, now, Math.max(anchor, frontAnchor));
+    await settleOffline(world, now, Math.max(anchor, frontAnchor), { resume: true });
   } catch (error) {
+    view.cancelOfflineOpening();
     if (error.code === 'revision-conflict') staleSave();
     else {
       const failure = { busy: true, title: t('boot.status.offlineSaveFailed'), retry: () =>
@@ -813,7 +815,7 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
     scriptURL: new URL(build ? './sw.js?v=' + encodeURIComponent(build) : './sw.js', document.baseURI),
     build,
     save: () => enqueueCurrent(() => saveForeground(undefined, undefined, true)),
-    canPrompt: () => Boolean(world && visible && !status?.busy && !saveQueue.pending),
+    canPrompt: () => Boolean(world && visible && !status?.busy && !saveQueue.pending && !view.loading),
     showPrompt: (request) => {
       const shown = view.showGameUpdate({ ...request, onDismiss: () => {
         updatePromptOpen = false;

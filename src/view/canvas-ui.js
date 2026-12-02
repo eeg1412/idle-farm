@@ -665,6 +665,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     track: (key, work) => openingTasks.run(key, () => loadWithDeadline(work)),
   };
   let openingScreen;
+  let offlineOpening;
+  const openingBlocked = () => openingScreen?.blocking || Boolean(offlineOpening);
   let progressTiming;
   let progressEpoch;
   let lastProgressClock;
@@ -984,6 +986,33 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       requestRender();
     },
   });
+
+  function beginOfflineOpening() {
+    const preparedArt = openingScreen.completedArt;
+    if (!preparedArt || offlineOpening) return;
+    offlineOpening = createLoadingScreen(app, {
+      preparedArt, markDirty, onComplete: cancelOfflineOpening,
+    });
+    root.eventMode = 'none';
+    pressedPointer = null;
+    treeGesture = false;
+    coast = null;
+    const cancelSlider = sliderDrag?.cancel;
+    sliderDrag = null;
+    endPointer(undefined, true);
+    cancelSlider?.();
+    if (layout) offlineOpening.resize(layout);
+    markDirty();
+  }
+
+  function cancelOfflineOpening() {
+    if (!offlineOpening) return;
+    offlineOpening.cancel();
+    offlineOpening = undefined;
+    root.eventMode = 'static';
+    syncPlotVisibility?.();
+    markDirty();
+  }
 
   // Animation scenes (crop plants, livestock, fish, workshop) load through here and are pinned.
   function loadAnimationImage(url) {
@@ -1704,7 +1733,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const hitArea = new Rectangle(x, y, width, height);
     g.hitArea = hitArea;
     const run = (event) => {
-      if (blockTap || waiting || openingScreen?.blocking) return;
+      if (blockTap || waiting || openingBlocked()) return;
       if (developmentToolsEnabled) settingsTitleClicks = 0;
       if (event) point = root.toLocal(event.global);
       else point = root.toLocal(parent.toGlobal({ x: hitArea.x + hitArea.width / 2, y: hitArea.y + hitArea.height / 2 }));
@@ -1722,7 +1751,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     g.eventMode = 'static';
     g.hitArea = new Rectangle(x, y, width, height);
     g.on('pointertap', (event) => {
-      if (blockTap || waiting || openingScreen?.blocking) return;
+      if (blockTap || waiting || openingBlocked()) return;
       if (developmentToolsEnabled) settingsTitleClicks = 0;
       if (event) point = root.toLocal(event.global);
       else point = root.toLocal(parent.toGlobal({ x: x + width / 2, y: y + height / 2 }));
@@ -1998,7 +2027,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
 
   function showGameUpdate({ accept, isAvailable, onDismiss }) {
-    if (!openingScreen.complete || !world || status?.busy || document.hidden || waiting || modal || pendingModal ||
+    if (!openingScreen.complete || offlineOpening || !world || status?.busy || document.hidden || waiting || modal || pendingModal ||
         navigationMenu || navigation?.returning || building || pendingRender || drag || sliderDrag || treeGesture ||
         pressedPointer !== null || !isAvailable()) return false;
     let message = '';
@@ -5114,7 +5143,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
 
   // Taps anywhere advance the telling; while the task board is lit only it opens (its usual entry).
   function onboardingTap(at) {
-    if (blockTap || openingScreen?.blocking || !onboardingShown()) return;
+    if (blockTap || openingBlocked() || !onboardingShown()) return;
     const session = overlaySession();
     if (session) {
       if (session.tap()) markDirty();
@@ -5276,7 +5305,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     // Configure time-dependent poses before the first composite after remounting.
     const active = !document.hidden && !modal && !pendingModal;
     const now = performance.now();
-    if (resuming) map.update(now, active && openingScreen.complete, active);
+    if (resuming) map.update(now, active && openingScreen.complete && !offlineOpening, active);
     else map.prepareBuildings(now, active);
   }
 
@@ -5705,7 +5734,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     frame.height = height / zoom;
     root.position.set(x, y);
     root.scale.set(zoom);
-    root.eventMode = 'static';
+    root.eventMode = offlineOpening ? 'none' : 'static';
     root.hitArea = new Rectangle(0, 0, frame.width, frame.height);
     clip.clear().rect(x, y, width, height).fill(0xffffff);
     progressBars.clear();
@@ -5728,7 +5757,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     visiblePlotIds.clear();
     imagesInUse = new Set();
     const isHome = current === homePage;
-    const hasWorld = world && !status?.busy;
+    const hasWorld = world && (!status?.busy || Boolean(offlineOpening));
     const showEstate = hasWorld && isHome;
     const estateGeometry = { width: frame.width, height: frame.height, insetTop: inset.top, renderScale: zoom };
     if (!world || (!showEstate && retainedEstate && !sameState(retainedEstate.geometry, estateGeometry))) {
@@ -5860,7 +5889,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
 
   function beginDrag(event, thumb = false) {
-    if (openingScreen?.blocking || onboardingShown() || !scrollTarget?.max || !event.isPrimary || event.button !== 0) return;
+    if (openingBlocked() || onboardingShown() || !scrollTarget?.max || !event.isPrimary || event.button !== 0) return;
     const p = root.toLocal(event.global);
     if (p.x < scrollTarget.x || p.x > scrollTarget.right ||
         p.y < scrollTarget.y || p.y > scrollTarget.y + scrollTarget.height) return;
@@ -5878,6 +5907,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     beginDrag(event);
   });
   root.on('globalpointermove', (event) => {
+    if (offlineOpening) return;
     if (sliderDrag) { sliderDrag(event); return; }
     if (!drag || event.pointerId !== drag.pointerId || !scrollTarget) return;
     const distance = root.toLocal(event.global).y - drag.y;
@@ -5914,7 +5944,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   root.on('pointerupoutside', (event) => endPointer(event));
   root.on('pointercancel', (event) => endPointer(event, true));
   app.canvas.addEventListener('pointerdown', (event) => {
-    if (openingScreen?.blocking) return;
+    if (openingBlocked()) return;
     if (event.isPrimary && event.button === 0) pressedPointer = event.pointerId;
   }, { capture: true });
   function releasePointer(event) {
@@ -5934,7 +5964,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   });
   let scrollWheelEvent;
   root.on('wheel', (event) => {
-    if (openingScreen?.blocking) return;
+    if (openingBlocked()) return;
     if (onboardingShown()) { scrollWheelEvent = event.nativeEvent; return; }
     if (!scrollTarget) return;
     if (navigationMenu) scrollWheelEvent = event.nativeEvent;
@@ -5966,7 +5996,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // Window capture runs before Pixi's canvas/document listeners and the canvas keydown handler.
   // Only activation-triggering input counts: mouse pointerdown, other pointerup, non-Escape keydown.
   function addPendingDirectLinkParents(event) {
-    if (!directLinkParentsPending || event.target !== app.canvas) return;
+    if (offlineOpening || !directLinkParentsPending || event.target !== app.canvas) return;
     if (event.type === 'keydown' ? event.key === 'Escape'
       : (event.pointerType === 'mouse') !== (event.type === 'pointerdown')) return;
     const pending = directLinkParentsPending;
@@ -5978,6 +6008,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
 
   app.canvas.addEventListener('keydown', (event) => {
+    if (offlineOpening) { event.preventDefault(); return; }
     if (openingScreen?.blocking) {
       if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openingScreen.retryFailed(); }
       return;
@@ -6013,7 +6044,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     } else if (controls[activeFocus]?.key?.(event.key)) event.preventDefault();
   });
   app.canvas.addEventListener('paste', (event) => {
-    if (openingScreen?.blocking) return;
+    if (openingBlocked()) return;
     if (modal?.onPaste?.(event)) { event.preventDefault(); return; }
     if (!modal?.onImportText || waiting) return;
     event.preventDefault();
@@ -6021,9 +6052,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (text) Promise.resolve(modal.onImportText(text)).catch(() => toast(t('hud.import.unreadableText')));
   });
   app.canvas.addEventListener('dragover', (event) => {
-    if (modal?.onImportText || modal?.onImportFile) event.preventDefault();
+    if (offlineOpening || modal?.onImportText || modal?.onImportFile) event.preventDefault();
   });
   app.canvas.addEventListener('drop', async (event) => {
+    if (offlineOpening) { event.preventDefault(); return; }
     if (openingScreen?.blocking) return;
     const shown = modal;
     if (!shown?.onImportText && !shown?.onImportFile) return;
@@ -6080,22 +6112,24 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       const estateSettled = !estateMap || estateMap.openingReady;
       openingScreen.update(now, estateSettled && !needsRender && !pendingRender && !building);
     }
+    offlineOpening?.update(now, !needsRender && !pendingRender && !building);
+    const gameShown = openingScreen.complete && !offlineOpening;
     const weatherMapActive = Boolean(estateMap && !document.hidden && !modal && !pendingModal &&
-      openingScreen.complete && !status?.busy);
-    estateWeatherSession.update(now, !document.hidden && openingScreen.complete, weatherMapActive);
+      gameShown && !status?.busy);
+    estateWeatherSession.update(now, !document.hidden && gameShown, weatherMapActive);
     if (!document.hidden && world && !status?.busy) {
       const previousVariant = sceneVariant;
       syncSceneTime(now);
       if (sceneVariant !== previousVariant) syncPlotVisibility?.();
       for (const update of visibleWeatherImages) update(now);
     }
-    audio.setRain?.(current === homePage && world && !status?.busy && openingScreen.complete && !document.hidden
+    audio.setRain?.(current === homePage && world && !status?.busy && gameShown && !document.hidden
       ? estateWeatherSession.rain : 0);
     if (onboardingMount) {
       // An explanation's manager starts rising only after the visible banner manager has sunk;
       // until then its telling stays in the not-yet-risen 'enter' state, where taps are ignored.
       const bannerSinking = taskTalk && current === taskTalk.page && bannerFade < bannerFadeTarget;
-      if (!openingScreen.complete || openingScreen.blocking || document.hidden || status?.busy || bannerSinking) {
+      if (!gameShown || document.hidden || status?.busy || bannerSinking) {
         onboardingMount.pause();
       } else {
         const onboardingUpdate = onboardingMount.update(now);
@@ -6117,7 +6151,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     }
     // An explanation, or the introduction's task-page telling, pauses the task banner's typing;
     // it continues from there afterwards.
-    const speechVisible = !openingScreen.blocking && managerSpeechMount?.visible() && !document.hidden && !status?.busy &&
+    const speechVisible = !openingBlocked() && managerSpeechMount?.visible() && !document.hidden && !status?.busy &&
       !navigationMenu && !taskTalk && !(intro?.stage === 'taskPage' && current === '任务');
     if (!speechVisible && managerSpeechWasVisible) pauseManagerSpeech();
     managerSpeechWasVisible = speechVisible;
@@ -6125,7 +6159,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (speechUpdate?.changed) managerSpeechMount?.startLine();
     else if (speechUpdate) managerSpeechMount?.reveal();
     if (speechUpdate?.audible) audio.typeDialogue?.();
-    const cardVisible = !openingScreen.blocking && managerCardSpeechMount?.visible() && !document.hidden && !status?.busy &&
+    const cardVisible = !openingBlocked() && managerCardSpeechMount?.visible() && !document.hidden && !status?.busy &&
       !navigationMenu;
     const cardSpeechUpdate = managerCardSpeech?.update(now, cardVisible);
     if (cardSpeechUpdate?.changed) managerCardSpeechMount?.startLine();
@@ -6133,7 +6167,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     // Backwards: a finished reply removes its own entry while the loop runs.
     for (let index = managerExtraCardReplies.length - 1; index >= 0; index -= 1) {
       const { speech, mount } = managerExtraCardReplies[index];
-      const extraUpdate = speech.update(now, !openingScreen.blocking && mount.visible() && !document.hidden &&
+      const extraUpdate = speech.update(now, !openingBlocked() && mount.visible() && !document.hidden &&
         !status?.busy && !navigationMenu);
       if (extraUpdate?.changed) mount.startLine();
       else if (extraUpdate) mount.reveal();
@@ -6167,7 +6201,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     }
     if (estateMap) {
       const mapActive = !document.hidden && !modal && !pendingModal;
-      const atmosphereActive = mapActive && openingScreen.complete && !status?.busy;
+      const atmosphereActive = mapActive && gameShown && !status?.busy;
       if (estateMap.update(now, atmosphereActive, mapActive)) markDirty();
     }
     if (coast) markDirty();
@@ -6187,6 +6221,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       estateMap?.renderLiveScenes();
       app.render();
       openingScreen.afterRender();
+      offlineOpening?.afterRender();
     }, undefined, UPDATE_PRIORITY.LOW);
   }
 
@@ -6204,6 +6239,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const resized = !layout || layout.width !== nextLayout.width || layout.height !== nextLayout.height;
     layout = nextLayout;
     openingScreen.resize(nextLayout);
+    offlineOpening?.resize(nextLayout);
     markDirty();
     if (resized) { pressedPointer = null; treeGesture = false; coast = null; endPointer(undefined, true); floating = undefined; }
     // Keep captured pointer targets intact until a drag finishes.
@@ -6287,7 +6323,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     go, toast, float, dialog: setDialog, close: closeDialog, dismiss: dismissDialog, resize, resetSession, isImportingSave,
     showGameUpdate,
     merchantBatchChanged, hasMerchantRefreshNotice,
-    get loading() { return openingScreen.blocking; },
+    beginOfflineOpening, cancelOfflineOpening,
+    get loading() { return openingBlocked(); },
     pauseProgress() {
       // Visibility changes: whatever finishes while hidden or catching up is not replayed.
       yieldBase = false;
@@ -6355,7 +6392,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       }
       if (world && !status?.busy) openingScreen.setWorld(world);
       openingScreen.pageState(Boolean(world && !status?.busy), !world && status && !status.busy ? status : undefined);
-      if (structural) resize(nextLayout);
+      offlineOpening?.pageState(Boolean(world && !status?.busy));
+      // The restored page stays mounted during settlement; rebuild for viewport changes or the committed result.
+      if (structural && (!offlineOpening || !status?.busy || nextLayout !== drawn?.layout)) resize(nextLayout);
       if (world && !status?.busy && !document.hidden) updateBatchDisplays(performance.now());
     },
   };
