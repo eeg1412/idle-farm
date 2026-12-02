@@ -1,4 +1,4 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { kindCounts, productLevels } from './catalog-rules.mjs';
 import { assertCatalogDurationSpacing } from './lib/catalog-duration-spacing.mjs';
 import { applyLongTermBalance, balanceDetails, summarizeGeneratedBalance, taskCoinCaps } from './long-term-balance.mjs';
@@ -199,15 +199,77 @@ if (Object.keys(research).length + initial.length !== Object.keys(items).length)
 const { coinScale } = JSON.parse(scaleJson) ?? {};
 const result = applyLongTermBalance({ initial, items, research }, baseline, coinScale);
 assertCatalogDurationSpacing(result.balanced.items);
+
+// Item and subject names leave the runtime catalogue and go to the zh-CN locale pack (docs/i18n.md).
+const runtimeCatalogue = {
+  ...result.balanced,
+  items: Object.fromEntries(Object.entries(result.balanced.items)
+    .map(([id, { name, subject, ...item }]) => [id, item])),
+};
+const kindLabels = {
+  C: '作物原料', L: '畜牧原料', F: '水产原料', M: '矿业原料',
+  I: '农业中间产物', IL: '畜牧中间产物', IF: '水产中间产物', IM: '矿业中间产物',
+  P: '农业商品', PL: '畜牧商品', PF: '水产商品', PD: '双来源复合商品', PT: '三来源复合商品', PM: '矿业商品',
+};
+// Narrowest single-line item-name container on a 320-logical-pixel portrait screen: the warehouse
+// compact card name row (src/view/management-pages.js, canvas-ui row with compact icon). Page content
+// 300px → two 146px columns → card padding 6 → 134px → minus 29px icon = 105px, 16px type.
+const nameContainer = { label: '仓库紧凑卡片品名行', width: 105, size: 16 };
+const nameLimit = {
+  full: Math.floor(nameContainer.width / nameContainer.size),
+  half: Math.floor(nameContainer.width / (nameContainer.size * 0.55)),
+};
+const fullWidthLength = (text) => [...text].reduce((sum, char) => sum + (char.codePointAt(0) <= 0xff ? 0.5 : 1), 0);
+const quote = (text) => `'${text.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
+const balancedEntries = Object.entries(result.balanced.items);
+const longest = balancedEntries.reduce((best, entry) =>
+  fullWidthLength(entry[1].name) > fullWidthLength(best[1].name) ? entry : best);
+const itemNamesModule = [
+  '// 生成文件，禁止手改。',
+  '// 来源：docs/expansion/05-catalog.md 物品表「名称」列；生成命令：npm run content:generate（scripts/generate-game-data.mjs）。',
+  '// 覆盖范围：全部物品名称，键为物品 ID，顺序同 src/content/game-data.json。',
+  `// 上限依据：320 逻辑像素竖屏下最窄的单行物品名容器为${nameContainer.label}（宽 ${nameContainer.width}px，${nameContainer.size}px 字）。`,
+  `// 当前最长名称：${longest[0]} ${longest[1].name}（全角 ${fullWidthLength(longest[1].name)}）。`,
+  'export default {',
+  ...balancedEntries.flatMap(([id, item]) => [
+    `  // 用途：物品名称（${kindLabels[item.kind] ?? fail(`${id}的品类缺少说明`)}）｜上限：全角 ${nameLimit.full}／半角 ${nameLimit.half}`,
+    `  ${id}: ${quote(item.name)},`,
+  ]),
+  '};',
+  '',
+].join('\n');
+// Subjects use the item-name limit: a subject replaces the item name in production choice labels and
+// facility names (production-pages assignedName), so the same narrowest-container rule applies.
+const subjectEntries = balancedEntries.filter(([, item]) => item.subject);
+const longestSubject = subjectEntries.reduce((best, entry) =>
+  fullWidthLength(entry[1].subject) > fullWidthLength(best[1].subject) ? entry : best);
+const subjectNamesModule = [
+  '// 生成文件，禁止手改。',
+  '// 来源：docs/expansion/02-livestock-fish.md 养殖表「对象」列与 docs/expansion/08-crop-uses.md 种植对象表「种植对象」列；生成命令：npm run content:generate（scripts/generate-game-data.mjs）。',
+  '// 覆盖范围：有养殖／种植对象的物品 ID 的对象名称，键为物品 ID，顺序同 src/content/game-data.json；无对象的 ID 不列出。',
+  `// 上限依据：与 items.js 同口径，320 逻辑像素竖屏下最窄的单行名称容器为${nameContainer.label}（宽 ${nameContainer.width}px，${nameContainer.size}px 字）。`,
+  `// 当前最长名称：${longestSubject[0]} ${longestSubject[1].subject}（全角 ${fullWidthLength(longestSubject[1].subject)}）。`,
+  'export default {',
+  ...subjectEntries.flatMap(([id, item]) => [
+    '  // 用途：养殖/种植对象名称（显示位置：图鉴详情卡「养殖对象／树种 · 名称」、生产页设施名、研究页节点名、管理员帮助）' +
+      `｜上限：全角 ${nameLimit.full}／半角 ${nameLimit.half}`,
+    `  ${id}: ${quote(item.subject)},`,
+  ]),
+  '};',
+  '',
+].join('\n');
+
 const destinations = [
-  ['src/content/game-data.json', result.balanced],
-  ['src/content/task-coin-caps.json', taskCoinCaps(result)],
+  ['src/content/game-data.json', `${JSON.stringify(runtimeCatalogue, null, 2)}\n`],
+  ['src/content/task-coin-caps.json', `${JSON.stringify(taskCoinCaps(result), null, 2)}\n`],
+  ['src/locales/zh-CN/items.js', itemNamesModule],
+  ['src/locales/zh-CN/subjects.js', subjectNamesModule],
 ];
-for (const [path, value] of destinations) {
-  const output = `${JSON.stringify(value, null, 2)}\n`;
+for (const [path, output] of destinations) {
   if (args.has('--check')) {
     if (await read(path) !== output) fail(`${path}与扩展式样不一致。请运行 npm run content:generate。`);
   } else {
+    await mkdir(new URL('./', new URL(path, root)), { recursive: true });
     await writeFile(new URL(path, root), output);
   }
 }

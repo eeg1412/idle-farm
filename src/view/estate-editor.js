@@ -1,6 +1,7 @@
 import { AccessibilitySystem, Application, Assets, Container, Graphics, RendererType, Text, extensions } from 'pixi.js';
 import { viewportLayout } from '../platform/layout.js';
 import { estateLandscapeAspect, estateMapAspect, getEstateLayout, mountEstateMap } from './estate-map.js';
+import { localeTypography, t } from '../i18n/index.js';
 
 const draftKey = 'idle-farm:estate-editor:layout-v1';
 const filename = 'estate-layout.json';
@@ -10,7 +11,6 @@ const colors = {
   paper: 0xf6eddb, line: 0xd6c39d, ink: 0x2a382e, muted: 0x536452,
   soft: 0xfff9ec, disabled: 0xeee3ce, green: 0x35674d, sand: 0xb09a72,
 };
-const fontFamily = 'system-ui, "PingFang SC", "Microsoft YaHei", sans-serif';
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const precise = (value) => Number(value.toFixed(4));
 const copyLayout = (buildings) => buildings.map(({ id, center, widthRatio }) => ({ id, center: [...center], widthRatio }));
@@ -66,16 +66,17 @@ function downloadLayout(buildings) {
 function label(parent, text, x, y, { size = 14, color = colors.ink, weight = '600', centered = false } = {}) {
   const caption = parent.addChild(new Text({
     text,
-    style: { fontFamily, fontSize: size, fontWeight: weight, fill: color },
+    style: { fontFamily: localeTypography().fontFamily, fontSize: size, fontWeight: weight, fill: color },
   }));
   caption.anchor.set(centered ? 0.5 : 0, 0.5);
   caption.position.set(x, y);
   return caption;
 }
 
+// One line; shrinks to the width, no smaller than a quarter of its size.
 function fitLabel(caption, width) {
   caption.scale.set(1);
-  caption.scale.set(Math.min(1, Math.max(0, width) / Math.max(1, caption.width)));
+  caption.scale.set(Math.min(1, Math.max(0.25, Math.max(0, width) / Math.max(1, caption.width))));
 }
 
 function contains({ x, y, width, height }, point) {
@@ -142,7 +143,7 @@ export async function startEstateEditor(canvas) {
         return texture;
       }).catch(() => {
         textures.set(url, undefined);
-        showMessage('部分地图素材加载失败');
+        showMessage(t('estate.editor.assetsFailed'));
       }).finally(() => loading.delete(url)));
     }
     return loading.get(url);
@@ -216,7 +217,7 @@ export async function startEstateEditor(canvas) {
       live3dEnabled: app.renderer.type === RendererType.WEBGL && app.renderer.context?.webGLVersion === 2,
       retainedLiveScenes,
       layoutOverrides: Object.fromEntries(buildings.map((building) => [building.id, building])),
-      guideTaskName: '第一次收成',
+      guideTaskName: t('estate.editor.sampleGuideTask'),
       bind(target, x, y, width, height) {
         boxes.set(target.label.slice('estate-entry-'.length), { x, y, width, height });
       },
@@ -248,7 +249,7 @@ export async function startEstateEditor(canvas) {
     return button;
   }
 
-  function showMessage(message = '拖建筑移动 · 拖空地滚动') {
+  function showMessage(message = t('estate.editor.hint')) {
     if (!instructions) return;
     instructions.text = message;
     fitLabel(instructions, Math.max(0, zoom.x - instructions.x - 8));
@@ -257,17 +258,17 @@ export async function startEstateEditor(canvas) {
 
   function updateControls() {
     const entry = buildings.find(({ id }) => id === selectedId);
-    picker.set(entry ? `选中 ${labels.get(entry.id)} ›` : '选择建筑 ›');
+    picker.set(entry ? t('estate.editor.selected', { name: labels.get(entry.id) }) : t('estate.editor.choose'));
     decrease.set('−', !!entry && entry.widthRatio > minWidthRatio);
     increase.set('＋', !!entry && entry.widthRatio < maxWidthRatio);
-    percent.text = entry ? `${Math.round(100 * entry.widthRatio / initialWidths.get(entry.id))}%` : '缩放';
-    undoButton.set('撤销', undo.length > 0);
+    percent.text = entry ? `${Math.round(100 * entry.widthRatio / initialWidths.get(entry.id))}%` : t('estate.editor.scale');
+    undoButton.set(t('estate.editor.undo'), undo.length > 0);
     const changed = buildings.some(({ center, widthRatio }, index) => {
       const initial = defaults[index];
       return center[0] !== initial.center[0] || center[1] !== initial.center[1] || widthRatio !== initial.widthRatio;
     });
-    reset.set('恢复默认', changed);
-    zoom.set(fitMap ? '放大' : '全图');
+    reset.set(t('estate.editor.reset'), changed);
+    zoom.set(fitMap ? t('estate.editor.zoomIn') : t('estate.editor.fitAll'));
     markDirty();
   }
 
@@ -282,7 +283,7 @@ export async function startEstateEditor(canvas) {
     const bottom = height - Math.ceil(inset.bottom) - 4;
     const narrow = space < 254;
     const headY = top + (narrow ? 26 : 0);
-    const title = label(chrome, '庄园摆放', narrow ? (left + right) / 2 : left, top + (narrow ? 12 : 22), {
+    const title = label(chrome, t('estate.editor.title'), narrow ? (left + right) / 2 : left, top + (narrow ? 12 : 22), {
       size: 18, centered: narrow, weight: '800',
     });
     if (!narrow) fitLabel(title, space - 172);
@@ -298,12 +299,12 @@ export async function startEstateEditor(canvas) {
     mask.clear().rect(viewport.x, viewport.y, viewport.width, viewport.height).fill(0xffffff);
     const exportWidth = narrow ? Math.floor((space - 6) * 0.54) : 90;
     const homeWidth = narrow ? space - 6 - exportWidth : 70;
-    addButton(right - exportWidth - 6 - homeWidth, headY, homeWidth, '返回大地图', () => {
+    addButton(right - exportWidth - 6 - homeWidth, headY, homeWidth, t('estate.editor.backToMap'), () => {
       window.location.hash = '#/farm';
     });
-    addButton(right - exportWidth, headY, exportWidth, '导出 JSON', () => {
+    addButton(right - exportWidth, headY, exportWidth, t('estate.editor.exportJson'), () => {
       downloadLayout(buildings);
-      showMessage('已生成布局文件');
+      showMessage(t('estate.editor.exported'));
     }, true);
     instructions = label(chrome, '', left, helpY + 22, { size: 13, color: colors.muted });
     zoom = addButton(right - 52, helpY, 52, '', toggleFit);
@@ -319,8 +320,8 @@ export async function startEstateEditor(canvas) {
     percent = label(chrome, '', scaleX + scaleButtonWidth + scaleValueWidth / 2, rowY + 22, { centered: true, size: 12 });
     increase = addButton(right - scaleButtonWidth, rowY, scaleButtonWidth, '＋', () => scaleBuilding(1));
     const half = Math.floor((space - 6) / 2);
-    undoButton = addButton(left, rowY + 44, half, '撤销', undoLast);
-    reset = addButton(left + half + 6, rowY + 44, space - half - 6, '恢复默认', restoreDefaults);
+    undoButton = addButton(left, rowY + 44, half, t('estate.editor.undo'), undoLast);
+    reset = addButton(left + half + 6, rowY + 44, space - half - 6, t('estate.editor.reset'), restoreDefaults);
     progress = chrome.addChild(new Graphics().roundRect(0, 0, 4, 100, 2).fill({ color: colors.sand, alpha: 0.8 }));
     progress.x = width - 5;
     updateControls();
@@ -350,7 +351,7 @@ export async function startEstateEditor(canvas) {
     try {
       window.localStorage.setItem(draftKey, JSON.stringify(payload(buildings)));
     } catch {
-      showMessage('草稿未保存，可导出 JSON');
+      showMessage(t('estate.editor.draftUnsaved'));
     }
     updateControls();
   }

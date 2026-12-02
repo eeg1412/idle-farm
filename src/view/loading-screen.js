@@ -3,8 +3,21 @@ import { loadingLayout } from './loading-layout.js';
 import loadingScenes from '../content/loading-scenes.json' with { type: 'json' };
 import { managerDefaultGenders } from '../game/managers.js';
 import { assetUrl } from './asset-url.js';
+import { localeTypography, onLocaleChange, t } from '../i18n/index.js';
 
-const fontFamily = 'system-ui, "PingFang SC", "Microsoft YaHei", sans-serif';
+const minimumFontRatio = 0.25;
+const reportedOverflow = new Set();
+// Single-line text shrinks to fit its box, down to 25% of its base size, with no ellipsis.
+function fitSingleLine(text, baseSize, maxWidth) {
+  text.style.fontSize = baseSize;
+  if (text.width <= maxWidth) return;
+  const size = Math.max(baseSize * minimumFontRatio, baseSize * maxWidth / text.width);
+  text.style.fontSize = size;
+  if (text.width > maxWidth && import.meta.env?.DEV && !reportedOverflow.has(text.text)) {
+    reportedOverflow.add(text.text);
+    console.warn('[i18n] text does not fit at 25% size:', text.text, 'container width:', maxWidth);
+  }
+}
 const openingLogoPath = 'art/loading/logo.webp';
 const openingRoles = [...new Set(loadingScenes.scenes.map(({ role }) => role))];
 // Every opening image the overlay can request (build-time manifest check).
@@ -26,19 +39,36 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
   const track = layer.addChild(new Graphics());
   const fill = layer.addChild(new Graphics());
   const captionSurface = layer.addChild(new Graphics());
-  const label = layer.addChild(new Text({ text: '正在准备庄园', style: {
+  const { fontFamily } = localeTypography();
+  const label = layer.addChild(new Text({ text: t('boot.loading.preparing'), style: {
     fontFamily, fontSize: 15, wordWrap: true, breakWords: true, fontWeight: '700', fill: 0xfff4d6, align: 'center',
   } }));
+  // Container labels are control identities, not display text.
   const retryButton = layer.addChild(new Container({ label: '重试加载' }));
   const retrySurface = retryButton.addChild(new Graphics());
-  const retryLabel = retryButton.addChild(new Text({ text: '重试加载', style: {
+  const retryLabel = retryButton.addChild(new Text({ text: t('boot.loading.retry'), style: {
     fontFamily, fontSize: 16, fontWeight: '800', fill: 0x243d27,
   } }));
   const problemButton = layer.addChild(new Container({ label: '查看存档问题' }));
   const problemSurface = problemButton.addChild(new Graphics());
-  const problemLabel = problemButton.addChild(new Text({ text: '查看存档问题', style: {
+  const problemLabel = problemButton.addChild(new Text({ text: t('boot.loading.showProblem'), style: {
     fontFamily, fontSize: 14, fill: 0xfff4d6,
   } }));
+  const fitButtonLabels = () => {
+    fitSingleLine(retryLabel, 16, 130 - 12);
+    fitSingleLine(problemLabel, 14, 140 - 12);
+  };
+  fitButtonLabels();
+  const stopLocaleChange = onLocaleChange(() => {
+    const typography = localeTypography();
+    for (const text of [label, retryLabel, problemLabel]) text.style.fontFamily = typography.fontFamily;
+    retryLabel.text = t('boot.loading.retry');
+    problemLabel.text = t('boot.loading.showProblem');
+    fitButtonLabels();
+    // The caption is rebuilt from the current language on the next update.
+    lastCaption = undefined;
+    arrange();
+  });
   let viewport;
   let selectedScene;
   let shownMs = 0;
@@ -190,7 +220,8 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
       const total = state.total + 1;
       const completed = state.done + (pageReady ? 1 : 0);
       drawProgress(completed, total);
-      const caption = startupProblem?.title ?? (failed ? '部分资源未能载入，请重试' : `正在加载 ${completed} / ${total}`);
+      const caption = startupProblem?.title ??
+        (failed ? t('boot.loading.failed') : t('boot.loading.progress', { completed, total }));
       if (caption !== lastCaption) { label.text = caption; lastCaption = caption; arrange(); markDirty(); }
       const failureKey = failed + ":" + Boolean(startupProblem);
       if (failureKey !== lastFailure) {
@@ -217,6 +248,7 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
       done = true;
       tasks.finish();
       document.removeEventListener('visibilitychange', resetVisibleTime);
+      stopLocaleChange();
       layer.destroy({ children: true });
       onComplete?.();
     },

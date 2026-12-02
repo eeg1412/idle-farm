@@ -47,6 +47,16 @@ def inputs_for(text):
     return inputs
 
 
+def item_names(filename='items.js'):
+    """Item or subject names from the generated zh-CN locale pack; game-data.json carries neither."""
+    text = (ROOT / 'src/locales/zh-CN' / filename).read_text(encoding='utf-8')
+    names = {}
+    for key, value in re.findall(r"^  ([A-Z]+\d+): '((?:[^'\\]|\\.)*)',$", text, re.M):
+        assert key not in names, key
+        names[key] = re.sub(r'\\(.)', r'\1', value)
+    return names
+
+
 def unique_rows(rows):
     result = {}
     for key, *fields in rows:
@@ -65,6 +75,9 @@ def validate():
     assert game['balanceVersion'] == 'LT-2026-11-v14'
     assert game['initial'] == snapshot['initial'] == ['C01', 'I01']
     items, research = game['items'], game['research']
+    names = item_names()
+    subjects = item_names('subjects.js')
+    assert names.keys() == items.keys()
     catalogue_rows = unique_rows(table_rows('05-catalog.md', '| ID | 名称 | 基础周期下界秒 | 每批投入 |'))
     research_rows = unique_rows(table_rows('06-research.md', '| ID | 名称 | 前置研发或初始品项 |'))
     stock_rows = unique_rows(table_rows('02-livestock-fish.md', '| ID | 对象 | 产物 |', lambda key: key[0] in 'LF'))
@@ -72,7 +85,7 @@ def validate():
                                             lambda key: key.startswith(('IL', 'IF'))))
     assert catalogue_rows.keys() == items.keys()
     assert research_rows.keys() == research.keys() == items.keys() - set(game['initial'])
-    assert len({item['name'] for item in items.values()}) == len(items)
+    assert len(set(names.values())) == len(items)
     assert stock_rows.keys() == {key for key, item in items.items() if item['kind'] in ('L', 'F')}
     assert processing_rows.keys() == {key for key, item in items.items() if item['kind'] in ('IL', 'IF')}
 
@@ -91,11 +104,11 @@ def validate():
         item = items[key]
         kind, number = ID.fullmatch(key).groups()
         inputs = inputs_for(text)
-        assert item['name'] == name and item['inputs'] == inputs and item['kind'] == kind, key
+        assert names[key] == name and item['inputs'] == inputs and item['kind'] == kind, key
         assert re.fullmatch('[1-9]\\d*', seconds) and 1 <= int(seconds) <= 43200, key
         minimum[key] = int(seconds)
         if key in stock_rows:
-            assert stock_rows[key] == [item['subject'], name], key
+            assert stock_rows[key] == [subjects.get(key), name], key
         if key in processing_rows:
             assert processing_rows[key] == [name, text], key
         if inputs:
@@ -192,7 +205,7 @@ def validate():
             name, prerequisites = research_rows[key]
             node = research[key]
             requires = listed_ids(prerequisites)
-            assert name == items[key]['name'] and requires == node['requires'], key
+            assert name == names[key] and requires == node['requires'], key
             assert set(node) == {'coins', 'requires'}, key
             kind = ID.fullmatch(key)[1]
             if kind in ('C', 'L', 'F', 'M'):

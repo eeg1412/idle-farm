@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { dirname, resolve } from 'node:path';
 import sharp from 'sharp';
 import { fileURLToPath } from 'node:url';
+import { itemName } from './lib/item-names.mjs';
 
 const root = new URL('../', import.meta.url);
 const file = (path) => fileURLToPath(new URL(path, root));
@@ -171,7 +172,7 @@ for(const [sheet,ids,xCuts,yCuts] of itemSheets) {
    : {left:xCuts[col],top:yCuts[row],width:right-xCuts[col],height:yCuts[row+1]-yCuts[row]};
   const sprite=await isolated(registry.sources[key].path,cell);
   const output=await writeImage('assets/source/items/overrides/'+id+'.png','public/wiki/icons/'+id+'.webp',sprite.png);
-  registry.items[id]={name:catalog.items[id].name,source:key,cell,index:id === 'M10' ? 0 : index,sourceBounds:sprite.sourceBounds,contentBounds:sprite.contentBounds,...output};
+  registry.items[id]={name:itemName(id),source:key,cell,index:id === 'M10' ? 0 : index,sourceBounds:sprite.sourceBounds,contentBounds:sprite.contentBounds,...output};
  }
 }
 const exportedIds = itemSheets.flatMap(([,ids])=>ids);
@@ -191,7 +192,7 @@ for(const id of exportedIds) {
 }
 await writeFile(file(bottomsPath),JSON.stringify(bottoms,null,2)+'\n');
 if (oreOnly) {
- registry.items.IM10.name = catalog.items.IM10.name;
+ registry.items.IM10.name = itemName('IM10');
  const [background, cart, foreground] = await Promise.all(
   ['background','cart','foreground'].map(layer => readFile(file(registry.scene[layer].png))),
  );

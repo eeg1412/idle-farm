@@ -10,6 +10,10 @@ import workshopVisuals from '../content/workshop-visuals.json' with { type: 'jso
 import tinyLivestock from '../content/tiny-livestock.json' with { type: 'json' };
 import managerPortraits from '../content/manager-portraits.json' with { type: 'json' };
 import { compact } from './numbers.js';
+import { getLocale, localeTypography, locales, onLocaleChange, setLocale, t } from '../i18n/index.js';
+import { itemName, objectiveTitle } from '../i18n/game-text.js';
+import { homeLabel, pageLabel } from '../i18n/nav-text.js';
+import { drawLanguagePicker } from './language-picker.js';
 import { gameHistory, pageForRoute, routeForPage } from './navigation.js';
 import { estateMapAssetPaths, mountEstateMap, releaseEstateModels } from './estate-map.js';
 import { createEstateClock } from './estate-day-cycle.js';
@@ -80,6 +84,7 @@ const drawnIcons = {
   'view-grid': { kind: 'grid' },
   'view-list': { kind: 'list' },
   close: { kind: 'close' },
+  language: { kind: 'globe' },
   ...Object.fromEntries(['left', 'right', 'up', 'down'].flatMap((direction) => [
     ['chevron-' + direction, { kind: 'chevron', direction }],
     ['arrow-' + direction, { kind: 'arrow', direction }],
@@ -114,6 +119,13 @@ const uiIconKeys = new Set([...Object.keys(drawnIcons), 'nav-menu', 'nav-worksho
   ...Object.entries(data.items).filter(([, item]) => item.kind === 'L').map(([id]) => 'livestock-' + id),
   ...Object.entries(data.items).filter(([, item]) => item.kind === 'F').map(([id]) => 'fish-' + id),
 ]);
+// Catalog item name, or empty text for an id outside the catalog.
+const itemTitle = (id) => Object.hasOwn(data.items, id) ? itemName(id) : '';
+// Display title of the starter task shown on the estate's task board, if any.
+function guideTaskTitle(world) {
+  const task = activeGuideTask(world);
+  return task ? objectiveTitle(task) : undefined;
+}
 const number = (value) => typeof value === 'bigint' ? compact(value) : String(value ?? '—');
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 const managerAsset = (id) => typeof id === 'string' && id.startsWith('manager-art:') ? id.slice(12) : undefined;
@@ -254,7 +266,7 @@ const marketMarkSize = (size) => Math.min(15, size);
 function marketMarkLayout(span, size, amount) {
   const iconSize = Math.min(19, size + 2);
   const naturalWidth = iconSize + 2 + amount.width;
-  const fit = Math.min(1, span / naturalWidth);
+  const fit = clampTextScale(span / naturalWidth);
   return { iconSize, fit, width: naturalWidth * fit, height: Math.max(iconSize, amount.height) * fit };
 }
 
@@ -378,6 +390,19 @@ function drawPixelIcon(parent, icon, x, y, width, height) {
           cy + dx * Math.sin(angle) + dy * Math.cos(angle));
       }
       art.poly(points).fill(icon.color ?? palette.ink);
+    } else if (icon.kind === 'globe') {
+      // Language: a globe with a meridian, the equator and two parallels.
+      const radius = 10 * unit;
+      const line = { color: icon.color ?? palette.ink, width: 1.8 * unit, cap: 'round' };
+      const parallel = radius * 0.5;
+      const reach = Math.sqrt(radius * radius - parallel * parallel);
+      art.circle(cx, cy, radius).fill(0xbad9eb).stroke(line);
+      art.ellipse(cx, cy, radius * 0.46, radius).stroke(line);
+      art.moveTo(cx, cy - radius).lineTo(cx, cy + radius)
+        .moveTo(cx - radius, cy).lineTo(cx + radius, cy)
+        .moveTo(cx - reach, cy - parallel).lineTo(cx + reach, cy - parallel)
+        .moveTo(cx - reach, cy + parallel).lineTo(cx + reach, cy + parallel)
+        .stroke(line);
     }
     return parent.addChild(art);
   }
@@ -395,23 +420,92 @@ function drawPixelIcon(parent, icon, x, y, width, height) {
   return parent.addChild(art);
 }
 
+// Font stack and line breaking come from the current language pack (docs/i18n.md#排版).
 function textStyle(width, { size = 16, color = palette.ink, align = 'left', weight = '600', wrap = true }) {
+  const { fontFamily, lineBreak } = localeTypography();
   return {
-    fontFamily: 'system-ui, "PingFang SC", "Microsoft YaHei", sans-serif',
-    fontSize: size, fontWeight: weight, fill: color, align, wordWrap: wrap,
-    wordWrapWidth: Math.max(8, width), breakWords: wrap, lineHeight: Math.ceil(size * 1.36),
+    fontFamily, fontSize: size, fontWeight: weight, fill: color, align, wordWrap: wrap,
+    wordWrapWidth: Math.max(8, width),
+    // Pixi wraps between space-separated tokens and splits only a token wider than the line
+    // between glyphs: 'cjk' text (no spaces) breaks at any glyph, 'word' text between words with
+    // an overlong word split as the fallback.
+    breakWords: wrap && (lineBreak === 'cjk' || lineBreak === 'word'),
+    lineHeight: Math.ceil(size * 1.36),
   };
 }
 
+// Text that does not fit its container shrinks down to this share of its base size; it is never
+// cut off with an ellipsis. At the minimum it stays complete even when it still overflows.
+const minimumTextScale = 0.25;
+const clampTextScale = (fit) => Math.min(1, Math.max(minimumTextScale, fit));
+const unfitTexts = new Set();
+
+function developmentBuild() {
+  try { return Boolean(import.meta.env?.DEV); } catch { return false; }
+}
+
+function warnUnfitText(text, width) {
+  if (!developmentBuild() || unfitTexts.has(text)) return;
+  unfitTexts.add(text);
+  console.warn('[i18n] text overflows its container at 25% size', { text, width });
+}
+
+function setFontSize(label, size) {
+  label.style.fontSize = size;
+  label.style.lineHeight = Math.ceil(size * 1.36);
+}
+
+// Single line: shrinks the font in proportion to the overflow, no smaller than 25% of `base`.
+function fitTextWidth(label, width, base = label.style.fontSize) {
+  if (!(width > 0) || label.width <= width) return label;
+  const minimum = base * minimumTextScale;
+  for (let step = 0; step < 4 && label.width > width && label.style.fontSize > minimum; step += 1) {
+    setFontSize(label, Math.max(minimum, label.style.fontSize * width / label.width));
+  }
+  if (label.width > width) warnUnfitText(label.text, width);
+  return label;
+}
+
+// Wrapped text limited to `maxLines` lines or `maxHeight` pixels: the whole block shrinks, no
+// smaller than 25% of its base size.
+function fitTextBlock(label, { maxLines, maxHeight }) {
+  const minimum = label.style.fontSize * minimumTextScale;
+  const overflows = () => (maxHeight != null && label.height > maxHeight) ||
+    (maxLines != null && CanvasTextMetrics.measureText(label.text, label.style).lines.length > maxLines);
+  while (overflows() && label.style.fontSize > minimum) {
+    setFontSize(label, Math.max(minimum, label.style.fontSize * 0.9));
+  }
+  if (overflows()) warnUnfitText(label.text, label.style.wordWrapWidth);
+  return label;
+}
+
+// `wrap: false` text is one line and shrinks to `width` (see fitTextWidth); `maxLines` or
+// `maxHeight` limits wrapped text (see fitTextBlock). `fit: false` keeps the natural size for
+// measuring probes and callers that fit several nodes together.
 function textNode(parent, value, x, y, width, options = {}) {
-  const { align = 'left' } = options;
+  const { align = 'left', wrap = true, fit = true, maxLines, maxHeight } = options;
   const label = new Text({ text: number(value), style: textStyle(width, options) });
   label.eventMode = 'none';
+  if (fit && !wrap) fitTextWidth(label, width);
+  else if (fit && (maxLines != null || maxHeight != null)) fitTextBlock(label, { maxLines, maxHeight });
   const shift = align === 'right' ? Math.max(0, width - label.width) :
     align === 'center' ? Math.max(0, (width - label.width) / 2) : 0;
   label.position.set(x + shift, y);
   parent.addChild(label);
   return label;
+}
+
+// Natural one-line width of `value` in the current language's font.
+function measureTextWidth(value, size, weight = '600') {
+  return CanvasTextMetrics.measureText(number(value),
+    new TextStyle(textStyle(Infinity, { size, weight, wrap: false }))).width;
+}
+
+// A pure close / back button: an explicit `role` ('close' | 'back'), otherwise a label equal to
+// the common close / back text in the current language.
+function closeOrBackRole(label, role) {
+  if (role === 'close' || role === 'back') return role;
+  return label === t('common.close') ? 'close' : label === t('common.back') ? 'back' : undefined;
 }
 
 function managerBubblePath(g, x, y, width, height) {
@@ -449,7 +543,7 @@ function managerCaption(layer, speech, x, y, width, height, preferredSize, maxLi
     let prefix = '';
     for (const run of rowRuns) {
       const label = textNode(layer, '', left + (prefix ? measure(prefix, size).width : 0), top + lineHeight * row,
-        width, { size, weight: '700', wrap: false, color: run.red ? palette.red : palette.ink });
+        width, { size, weight: '700', wrap: false, fit: false, color: run.red ? palette.red : palette.ink });
       runs.push({ label, glyphs: run.glyphs });
       prefix += run.glyphs.map((glyph) => glyph.text).join('');
     }
@@ -465,17 +559,12 @@ function managerCaption(layer, speech, x, y, width, height, preferredSize, maxLi
 }
 
 function compactLabel(parent, value, x, y, width, options) {
-  const label = textNode(parent, compact(value), x, y, width, { ...options, wrap: false });
+  const label = textNode(parent, compact(value), x, y, width, { ...options, wrap: false, fit: false });
   for (let places = 1; label.width > width && places >= 0; places -= 1) {
     label.text = compact(value, places);
   }
-  if (label.width > width) {
-    label.style.fontSize = Math.max(11, Math.floor(label.style.fontSize * width / label.width));
-  }
-  if (label.width > width) {
-    label.style.wordWrap = true;
-    label.style.breakWords = true;
-  }
+  // Fewer decimal places first, then a smaller font (single-line rule).
+  fitTextWidth(label, width);
   if (options.align === 'right') label.x = x + Math.max(0, width - label.width);
   return label;
 }
@@ -1516,7 +1605,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const cells = entries.map((entry) => {
       const icon = entry.icon && hasIcon(entry.icon) ? entry.icon : undefined;
       const label = textNode(parent, icon || entry.icon ? compact(entry.value) : entry.text, 0, 0, width,
-        { size, color: entry.tone === 'danger' ? palette.red : color, weight: icon ? '700' : '600', wrap: false });
+        { size, color: entry.tone === 'danger' ? palette.red : color, weight: icon ? '700' : '600', wrap: false, fit: false });
       const offset = icon ? iconSize + iconGap : 0;
       const mark = entry.marketRate ? marketMark(parent, width, entry.marketRate, size, trackViewport) : undefined;
       // The mark sits in brackets of the mark's size and the row's text color: "(▲ ×1.2)".
@@ -1684,8 +1773,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const layer = new Container();
     layer.eventMode = 'none';
     parent.addChild(layer);
-    const first = textNode(layer, from, 0, 0, width, { size, color, weight: '800', wrap: false });
-    const last = textNode(layer, to, 0, 0, width, { size, color, weight: '800', wrap: false });
+    const first = textNode(layer, from, 0, 0, width, { size, color, weight: '800', wrap: false, fit: false });
+    const last = textNode(layer, to, 0, 0, width, { size, color, weight: '800', wrap: false, fit: false });
     const iconSize = Math.max(12, size);
     const gap = 5;
     const naturalWidth = first.width + last.width + iconSize + gap * 2;
@@ -1694,7 +1783,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     last.position.set(first.width + gap * 2 + iconSize, (height - last.height) / 2);
     directionIcon(layer, 'right', first.width + gap, (height - iconSize) / 2, iconSize, iconSize,
       { arrow: true, color: arrowColor });
-    const fit = Math.min(1, Math.max(1, width) / naturalWidth);
+    const fit = clampTextScale(Math.max(1, width) / naturalWidth);
     layer.scale.set(fit);
     layer.position.set(x + (align === 'center' ? (width - naturalWidth * fit) / 2 :
       align === 'left' ? 0 : width - naturalWidth * fit), y);
@@ -1754,7 +1843,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       panel(parent, x + 1.5, y + 1, width - 3, height - 5, { color: palette.cream, alpha: 0 },
         green ? null : 0xfff5db, 12);
     }
-    const iconOnly = options.iconOnly ?? (label === '关闭' ? 'close' : label === '返回' ? 'chevron-left' : undefined);
+    const role = closeOrBackRole(label, options.role);
+    const iconOnly = options.iconOnly ?? (role === 'close' ? 'close' : role === 'back' ? 'chevron-left' : undefined);
     if (iconOnly) {
       const size = Math.min(24, Math.max(8, Math.min(width, height) - 8));
       drawImage(parent, iconOnly, x + (width - size) / 2, y + (height - size) / 2, size, size);
@@ -1773,11 +1863,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       const captionWidth = Math.max(1, width - 8 - check - icon - trailing - mid);
       // labelSize: a row-wide size chosen by buttons({ uniformLabel }).
       const size = options.labelSize ?? buttonLabelSize(width, height, label, options);
+      // A wrapped caption shrinks as a block when its lines overflow the button face; a compact
+      // caption stays on one line and scales to the content box.
       const caption = textNode(parent, label, 0, 0, captionWidth,
         { size: Math.max(8, size), align: 'center', color: disabled ? palette.muted : green ? palette.cream : palette.ink,
-          weight: '750', wrap: !options.compactLabel });
-      if (options.compactLabel) caption.scale.set(Math.min(1,
-        captionWidth / Math.max(1, caption.width), contentHeight / Math.max(1, caption.height)));
+          weight: '750', wrap: !options.compactLabel, fit: !options.compactLabel, maxHeight: faceHeight });
+      if (options.compactLabel) caption.scale.set(clampTextScale(Math.min(
+        captionWidth / Math.max(1, caption.width), contentHeight / Math.max(1, caption.height))));
       const midCaption = mid ? textNode(parent, String(options.midText ?? ''), 0, 0, captionWidth,
         { size: Math.max(8, size), color: disabled ? palette.muted : green ? palette.cream : palette.ink,
           weight: '750', wrap: false }) : null;
@@ -1930,25 +2022,26 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       if (waiting || modal !== shown || shown.updateAccepting || invalidated) return;
       shown.updateAccepting = true;
       waiting = true;
-      message = '正在保存并更新…';
+      message = 'saving';
       redraw();
       try {
         const result = await accept();
-        message = result?.ok ? '正在打开新版本…' : result?.message || '暂时无法更新，请稍后重试。';
-      } catch { message = '暂时无法更新，请稍后重试。'; }
+        // A message from the update check is shown as given; the others are hud.update keys.
+        message = result?.ok ? 'opening' : result?.message ? { text: result.message } : 'failed';
+      } catch { message = 'failed'; }
       finally {
         shown.updateAccepting = false;
         waiting = false;
         redraw();
       }
     };
-    setDialog('游戏更新', (ui) => {
-      ui.text('新版本已准备好。');
-      if (message) ui.text(message, { muted: true });
+    setDialog(() => t('hud.update.title'), (ui) => {
+      ui.text(t('hud.update.ready'));
+      if (message) ui.text(typeof message === 'object' ? message.text : t('hud.update.' + message), { muted: true });
       ui.footer((footer) => footer.buttons([
-        { label: '稍后', onClick: closeDialog },
-        { label: '更新游戏', onClick: confirm, tone: 'gold', disabled: invalidated || !isAvailable(),
-          reason: invalidated ? '又有新版本了，请重新打开' : '现在还不能更新' },
+        { label: t('hud.update.later'), onClick: closeDialog },
+        { label: t('hud.update.confirm'), onClick: confirm, tone: 'gold', disabled: invalidated || !isAvailable(),
+          reason: invalidated ? t('hud.update.staleReason') : t('hud.update.unavailableReason') },
       ]));
     }, { center: true, flow: 'game-update', minHeight: 240, maxHeight: 310,
       available: () => !shown?.updateDismissed,
@@ -1957,7 +2050,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     return { invalidate() {
       invalidated = true;
       if (modal !== shown || shown.updateAccepting) return;
-      message = '版本已变化，请稍后再试。';
+      message = 'changed';
       requestRender();
     } };
   }
@@ -2158,8 +2251,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     pendingModal = undefined;
     activateDialog(undefined);
     recordRoute(true);
-    setDialog('行脚商已换货', (panel) => {
-      panel.button('知道了', panel.close, { tone: 'gold' });
+    setDialog(() => t('hud.merchantRestocked'), (panel) => {
+      panel.button(t('common.gotIt'), panel.close, { tone: 'gold' });
     }, { center: true, maxHeight: 172, flow: 'merchant-refresh', afterClose });
     return preemptedOffline;
   }
@@ -2463,8 +2556,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
 
   async function saveAction(name, ...args) {
-    if (waiting) return { ok: false, message: '正在处理存档，请稍候。' };
-    if (typeof saveManagement[name] !== 'function') return { ok: false, message: '当前无法执行这项存档操作。' };
+    if (waiting) return { ok: false, message: t('hud.save.busy') };
+    if (typeof saveManagement[name] !== 'function') return { ok: false, message: t('hud.save.unavailable') };
     waiting = true;
     try {
       // Start native picker/clipboard work in the original input event before rebuilding the view.
@@ -2498,7 +2591,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const icon = rate > 0 ? 'market-up' : 'market-down';
     const markSize = marketMarkSize(size);
     const amount = textNode(layer, marketRateText(rate), 0, 0, width,
-      { size: markSize, color, weight: '800', wrap: false });
+      { size: markSize, color, weight: '800', wrap: false, fit: false });
     // Reserve space for the icon while its texture loads.
     const bounds = marketMarkLayout(width, markSize, amount);
     const { iconSize, fit } = bounds;
@@ -2517,7 +2610,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     layer.position.set(x, y);
     parent.addChild(layer);
     const color = rate > 0 ? palette.green : palette.red;
-    const title = textNode(layer, value, 0, 0, span, { ...options, align: 'left', color, wrap: false });
+    // Measured on one line first; when the mark does not fit beside it the title wraps instead.
+    const title = textNode(layer, value, 0, 0, span, { ...options, align: 'left', color, wrap: false, fit: false });
     const mark = marketMark(layer, span, rate, size, trackViewport);
     const inset = (blockWidth) => align === 'center' ? (span - blockWidth) / 2 : align === 'right' ? span - blockWidth : 0;
     if (marketLabelFits(span, title.text, title.width, mark.width)) {
@@ -2529,7 +2623,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       title.style.wordWrap = options.wrap !== false;
       title.style.breakWords = options.wrap !== false;
       title.style.align = align;
-      if (title.width > span) title.scale.set(span / title.width);
+      if (title.width > span) title.scale.set(clampTextScale(span / title.width));
       title.x = inset(title.width);
       mark.layer.position.set(inset(mark.width), title.height + 1);
     }
@@ -2840,7 +2934,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     function choiceTitle(layer, item, left, top, span, height, size, align = 'left') {
       const title = marketLabel(layer, item.label, left, top, span, item.marketRate,
         { size, align, weight: '800', trackViewport: false });
-      const fit = Math.min(1, height / title.height);
+      const fit = clampTextScale(height / title.height);
       if (fit < 1) {
         if (align === 'center') title.x = left + (title.x - left) * fit + span * (1 - fit) / 2;
         title.scale.set(fit);
@@ -2908,14 +3002,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           const preferredSize = (style === 'production' ? 18 : 16) * scale();
           const minimumSize = Math.min(preferredSize, 12 * scale());
           const info = textNode(parent, aside, x, cursor, Math.max(1, headingWidth - 13),
-            { size: preferredSize, weight: '800', wrap: false });
+            { size: preferredSize, weight: '800', wrap: false, fit: false });
           const maximumAsideWidth = Math.max(1, headingWidth * 0.56 - 13);
           const beside = headingWidth > 160 && info.width * minimumSize / preferredSize <= maximumAsideWidth;
           const available = beside ? maximumAsideWidth : Math.max(1, headingWidth - 13);
-          if (info.width > available) {
-            info.style.fontSize = preferredSize * available / info.width;
-            info.style.lineHeight = Math.ceil(info.style.fontSize * 1.36);
-          }
+          fitTextWidth(info, available);
           const title = marketLabel(parent, value, x, cursor + 2,
             beside ? Math.max(1, headingWidth - info.width - 25) : headingWidth,
             marketRate, { size: size * scale(), weight: '800' });
@@ -2971,11 +3062,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           cursor += t.height + rowGap;
           return;
         }
-        const prefix = textNode(parent, value, x, cursor, width, { ...style, wrap: false });
+        const prefix = textNode(parent, value, x, cursor, width, { ...style, wrap: false, fit: false });
         const tail = textNode(parent, suffix.value, x, cursor, width,
-          { ...style, color: suffix.tone === 'danger' ? palette.red : style.color, wrap: false });
+          { ...style, color: suffix.tone === 'danger' ? palette.red : style.color, wrap: false, fit: false });
         const naturalWidth = prefix.width + tail.width;
-        const fit = Math.min(1, width / naturalWidth);
+        const fit = clampTextScale(width / naturalWidth);
         prefix.scale.set(fit);
         tail.scale.set(fit);
         const inset = width - naturalWidth * fit;
@@ -3197,26 +3288,27 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         // `help` puts a small round 「？」 right after the label text.
         const helpSize = options.help ? Math.round(18 * Math.min(scale(), 1.3)) : 0;
         const helpRoom = helpSize ? helpSize + 6 : 0;
-        if ((options.noWrap || label === '距收获') && value != null && !options.marketRate && !options.valueMarketRate) {
+        if (options.noWrap && value != null && !options.marketRate && !options.valueMarketRate) {
           const nameX = x + icon + (options.pill ? 6 : 0);
           const room = Math.max(1, x + width - nameX - 2);
+          // Name and value share one line and shrink together (single-line rule).
           const name = textNode(parent, label, nameX, start, room,
-            { size, weight: '750', wrap: false });
+            { size, weight: '750', wrap: false, fit: false });
           const help = helpSize ? helpButton(parent, helpSize, options.help) : undefined;
           const amount = textNode(parent, valueStr, nameX, start, room,
-            { size, weight: '800', wrap: false, color: valueColor });
+            { size, weight: '800', wrap: false, fit: false, color: valueColor });
           const nameWidth = name.width;
           let baselineWidth = 0;
           if (options.valueAtClock) {
             // Reserve the longest ordinary minute display so ticking seconds never reflows the row.
-            const measure = textNode(parent, '999 分 59 秒', 0, 0, room, { size, wrap: false });
+            const measure = textNode(parent, t('hud.countdown.widthSample'), 0, 0, room, { size, wrap: false, fit: false });
             baselineWidth = measure.width;
             measure.destroy();
           }
           const height = Math.max(32, minimumHeight, Math.ceil(size * 1.36) + 4, icon);
           const align = () => {
             amount.scale.set(1);
-            const fit = Math.min(1, room / (nameWidth + helpRoom + Math.max(amount.width, baselineWidth) + 6));
+            const fit = clampTextScale(room / (nameWidth + helpRoom + Math.max(amount.width, baselineWidth) + 6));
             name.scale.set(fit);
             amount.scale.set(fit);
             name.y = start + (height - name.height) / 2;
@@ -3236,7 +3328,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         const nameX = x + (options.valueIcon ? 0 : icon) + (options.pill ? 6 : 0);
         // A value with a market mark keeps it on one line: the label takes only the width it needs.
         if (options.valueMarketRate && aWidth < width) {
-          const measure = textNode(parent, label, 0, 0, width, { size, weight: '750', wrap: false });
+          const measure = textNode(parent, label, 0, 0, width, { size, weight: '750', wrap: false, fit: false });
           aWidth = Math.min(aWidth, Math.ceil(nameX - x + measure.width + 12 + helpRoom));
           measure.destroy();
         }
@@ -3291,7 +3383,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         else draw(ui);
       },
       button(label, fn, options = {}) {
-        if (dialogContent && (label === '关闭' || label === '返回')) return;
+        if (dialogContent && closeOrBackRole(label, options.role)) return;
         const h = Math.max(48, Math.ceil(27 * scale()));
         const large = options.style === 'primary' || options.style === 'production';
         const buttonWidth = Math.min(width, options.maxWidth ?? (options.style === 'primary' ? width * 0.86 : width));
@@ -3307,8 +3399,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       },
       // uniformLabel: the whole list stays on one line and every label uses the smallest fitted size.
       buttons(list, { style, size, compact = false, uniformLabel = false } = {}) {
-        if (dialogContent) list = list.filter((item) => item.label !== '关闭' &&
-          !(list.length === 1 && item.label === '返回'));
+        if (dialogContent) list = list.filter((item) => closeOrBackRole(item.label, item.role) !== 'close' &&
+          !(list.length === 1 && closeOrBackRole(item.label, item.role) === 'back'));
         if (!list.length) return;
         const segmented = style === 'segmented' || style === 'framed';
         const filter = style === 'filter';
@@ -3346,12 +3438,18 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         trailingButtons.push({ layer, top: cursor, bottom: child.bottom });
         cursor = child.bottom;
       },
+      // A tab is a string (shown, selected and reported as itself) or { key, label }: the label is
+      // shown, while `selected`, `onSelect` and `indicatorTabs` use the key.
       tabs(values, selected, onSelect, { keepScroll = false, sticky = false, style, size, compact, indicatorTabs } = {}) {
-        const choices = values.map((label) => ({
-          label, onClick: () => { onSelect(label); if (!keepScroll && local.scroll) resetScroll(); },
-          tone: label === selected ? 'green' : 'plain',
-          indicator: indicatorTabs?.has(label),
-        }));
+        const choices = values.map((value) => {
+          const key = typeof value === 'object' && value !== null ? value.key : value;
+          const label = typeof value === 'object' && value !== null ? value.label : value;
+          return {
+            label, onClick: () => { onSelect(key); if (!keepScroll && local.scroll) resetScroll(); },
+            tone: key === selected ? 'green' : 'plain',
+            indicator: indicatorTabs?.has(key),
+          };
+        });
         const buttonOptions = { style, size, compact };
         if (sticky && pinTabs) cursor += pinTabs(cursor, choices, buttonOptions);
         else ui.buttons(choices, buttonOptions);
@@ -3363,8 +3461,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         for (const { label, from, to, tone, minCharacters = 0 } of entries) {
           const size = (style === 'production' ? 15 : 13) * scale();
           const transition = from != null && to != null;
-          const summary = transition ? number(from) + ' 至 ' + number(to) : label;
-          const w = Math.min(width, Math.ceil(Math.max(minCharacters, Array.from(String(summary)).length) * size) + 16);
+          // Natural width of transitionNode: both values, the arrow icon and its two gaps.
+          const textWidth = transition
+            ? measureTextWidth(number(from), size, '800') + Math.max(12, size) + measureTextWidth(number(to), size, '800') + 10
+            : measureTextWidth(label, size);
+          const w = Math.min(width, Math.ceil(Math.max(minCharacters * size, textWidth)) + 16);
           if (center && entries.length === 1) left = x + (width - w) / 2;
           if (left + w > x + width) { cursor += height + gap; left = x; height = 0; }
           const { text: color, fill } = badgeColors(tone);
@@ -3536,7 +3637,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         }
         if (claimHeight) {
           const claim = banner.addChild(new Container());
-          buttonAt(claim, dialogueX + 6, claimTop, dialogueWidth - 12, claimHeight - 2, '收回礼',
+          buttonAt(claim, dialogueX + 6, claimTop, dialogueWidth - 12, claimHeight - 2, t('hud.manager.claim'),
             () => receive(), { tone: 'plain', icon: receiveIcon, compactLabel: true });
         }
         managerBannerMount = {
@@ -3581,8 +3682,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         let rowTop = top + ((reserve ? full : actual) - actual) / 2;
         const drawRow = (id, options) => {
           const room = Math.max(1, width - iconSize - iconGap);
-          const name = textNode(parent, data.items[id]?.name ?? '', 0, 0, room, { ...options, wrap: false });
-          name.scale.set(Math.min(1, room / Math.max(1, name.width)));
+          const name = textNode(parent, itemTitle(id), 0, 0, room, { ...options, wrap: false, fit: false });
+          name.scale.set(clampTextScale(room / Math.max(1, name.width)));
           const left = x + (width - iconSize - iconGap - name.width) / 2;
           drawImage(parent, id, left, rowTop, iconSize, iconSize);
           name.position.set(left + iconSize + iconGap, rowTop + (iconSize - name.height) / 2);
@@ -3604,9 +3705,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         const iconSize = 32;
         const gap = 8;
         const amount = textNode(parent, value, x, top, width,
-          { size: 17 * scale(), weight: '800', wrap: false });
+          { size: 17 * scale(), weight: '800', wrap: false, fit: false });
         const amountWidth = Math.max(1, (width - iconSize - gap * 2) * 0.4);
-        if (amount.width > amountWidth) amount.scale.set(amountWidth / amount.width);
+        if (amount.width > amountWidth) amount.scale.set(clampTextScale(amountWidth / amount.width));
         const nameX = x + iconSize + gap;
         const name = textNode(parent, label, nameX, top, Math.max(1, width - iconSize - gap * 2 - amount.width),
           { size: 16 * scale(), weight: '750' });
@@ -3624,7 +3725,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           const textX = x + (size ? size + 10 : 0);
           const textWidth = Math.max(1, width - (textX - x));
           const nodes = [];
-          const label = marketLabel(parent, title ?? data.items[id]?.name ?? '', textX, top, textWidth,
+          const label = marketLabel(parent, title ?? itemTitle(id), textX, top, textWidth,
             marketRate, { size: titleSize * scale(), weight: '800' });
           nodes.push(label);
           let textHeight = label.height;
@@ -3641,7 +3742,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
             let rowTop = top + textHeight + 4;
             let rowHeight = 0;
             for (const { label: tag, tone } of badges) {
-              const w = Math.min(textWidth, Math.ceil(Array.from(String(tag)).length * fontSize) + 16);
+              const w = Math.min(textWidth, Math.ceil(measureTextWidth(tag, fontSize)) + 16);
               if (left > textX && left + w > textX + textWidth) { rowTop += rowHeight + gap; left = textX; rowHeight = 0; }
               const { text: color, fill } = badgeColors(tone);
               const caption = textNode(parent, tag, left + 5, rowTop + 3, w - 10, { size: fontSize, color, align: 'center' });
@@ -3663,7 +3764,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         }
         const icon = hasIcon(id) ? 60 : 0;
         if (icon) drawImage(parent, id, x, cursor, 52, 52);
-        const label = marketLabel(parent, title ?? data.items[id]?.name ?? '', x + icon, cursor,
+        const label = marketLabel(parent, title ?? itemTitle(id), x + icon, cursor,
           width - icon, marketRate, { size: 18 * scale(), weight: '800' });
         const extra = description == null ? 0 : textNode(parent, description, x + icon, cursor + label.height + 2,
           width - icon, { size: 13 * scale(), color: palette.muted }).height + 2;
@@ -3898,7 +3999,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       },
       // `yieldFloat: false` keeps the slot's yield float off this countdown (a dialog anchors it
       // at the stock row instead through `yieldAnchor`); the slot is watched either way.
-      countdown(label, source, { format, inactiveText = '暂停', inactiveTone = 'plain', yieldFloat = true, ...options } = {}) {
+      countdown(label, source, { format, inactiveText = t('hud.countdown.paused'), inactiveTone = 'plain', yieldFloat = true, ...options } = {}) {
         const target = { ...source };
         if (target.type && target.kind && target.index !== undefined) {
           yieldWatch.set(yieldKey(target), { type: target.type, kind: target.kind, index: target.index });
@@ -3908,7 +4009,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           const batch = currentBatch(target);
           if (!batch) return inactiveText;
           const remaining = batch.end - clock;
-          return format ? format(remaining) : Math.max(0, Math.ceil(remaining / 1000)) + ' 秒';
+          return format ? format(remaining) : t('common.duration.seconds', { seconds: Math.max(0, Math.ceil(remaining / 1000)) });
         };
         ui.row(label, undefined, {
           ...options, noWrap: true, valueAtClock: readValue,
@@ -3991,10 +4092,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         if (title) ui.heading(title, { size: 21 });
         if (width < 195 || scale() > 1.5) {
           for (const { id, label, owned, needed, marketRate, onClick } of rows) {
-            ui.row(label ?? data.items[id]?.name ?? '', number(owned) + ' / ' + number(needed), {
+            ui.row(label ?? itemTitle(id), number(owned) + ' / ' + number(needed), {
               icon: id, marketRate, tone: owned < needed ? 'danger' : 'plain',
             });
-            if (onClick) ui.button('查看来源', onClick);
+            if (onClick) ui.button(t('hud.material.viewSource'), onClick);
           }
           return;
         }
@@ -4004,7 +4105,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         const top = cursor;
         const at = parent.children.length;
         const line = inkGraphics();
-        const headings = [featured ? '' : '材料', '持有', '所需'];
+        const headings = [featured ? '' : t('hud.material.name'), t('hud.material.owned'), t('hud.material.needed')];
         headings.forEach((label, index) => {
           const left = index === 0 ? x + 5 : x + nameWidth + (index - 1) * amountWidth;
           const w = index === 0 ? nameWidth - 5 : amountWidth - 6;
@@ -4016,7 +4117,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           line.moveTo(x, cursor).lineTo(x + width, cursor);
           const icon = hasIcon(id) ? (featured ? 38 : 27) : 0;
           if (icon) drawImage(parent, id, x + 3, cursor + 5, icon - 4, icon - 4);
-          const a = marketLabel(parent, label ?? data.items[id]?.name ?? '', x + icon + 4, cursor + 4,
+          const a = marketLabel(parent, label ?? itemTitle(id), x + icon + 4, cursor + 4,
             nameWidth - icon - 7, marketRate, { size: (featured ? 17 : 14) * scale(), weight: '750' });
           const b = textNode(parent, owned, x + nameWidth, cursor + 4, amountWidth - 6,
             { size: (featured ? 18 : 14) * scale(), align: 'right', color: owned < needed ? palette.red : palette.ink, weight: '800' });
@@ -4158,6 +4259,22 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         drawImage(layer, icon, x + 15, top + (tagHeight - 27) / 2, 27, 27);
         cursor = child.bottom + 17;
       },
+      // The shared language list (single choice); a tap switches the language at once.
+      languagePicker() {
+        const height = drawLanguagePicker(parent, {
+          x, y: cursor, width, entries: locales, current: getLocale(), palette,
+          textNode, inkGraphics,
+          size: 16 * scale(),
+          focused: () => !waiting && controls.length === focusIndex,
+          bind: (target, left, top, w, h, run) => { if (!waiting) hitAt(target, parent, left, top, w, h, run); },
+          select: selectLanguage,
+        });
+        cursor += height + rowGap;
+      },
+      // The settings page's 「语言」 section, styled like `section`.
+      languageSection() {
+        ui.section(t('language.title'), 'language', (child) => child.languagePicker());
+      },
       settingToggle(label, checked, onClick) {
         const top = cursor;
         const caption = textNode(parent, label, x + 4, top + 8, width - 78,
@@ -4254,14 +4371,25 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           const lines = [[]];
           let lineText = '';
           let offset = 0;
-          for (const glyph of Array.from(text)) {
-            if (lineText && measure(lineText + glyph) > statusWidth) { lines.push([]); lineText = ''; }
+          const place = (glyph) => {
             const red = ranges.some(([start, end]) => offset >= start && offset < end);
             const runs = lines.at(-1);
             if (!runs.length || runs.at(-1).red !== red) runs.push({ text: '', red });
             runs.at(-1).text += glyph;
             lineText += glyph;
             offset += glyph.length;
+          };
+          // 'cjk' breaks before any glyph; 'word' keeps each word (with its trailing spaces)
+          // together and splits only a word wider than the line between glyphs.
+          const units = localeTypography().lineBreak === 'word' ? text.match(/\S+\s*|\s+/g) ?? [] : Array.from(text);
+          for (const unit of units) {
+            if (lineText && measure(lineText + unit) > statusWidth) { lines.push([]); lineText = ''; }
+            if (unit.length > 1 && measure(unit) > statusWidth) {
+              for (const glyph of Array.from(unit)) {
+                if (lineText && measure(lineText + glyph) > statusWidth) { lines.push([]); lineText = ''; }
+                place(glyph);
+              }
+            } else for (const glyph of Array.from(unit)) place(glyph);
           }
           layouts.set(item, lines);
           return Math.max(48, titleHeight + lines.length * statusHeight + 11);
@@ -4274,7 +4402,6 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           if (item.icon) drawImage(layer, item.icon, left + 7, top + (height - 32) / 2, 32, 32);
           const title = textNode(layer, item.label, left + 47, top + 4, span - 66,
             { size: titleSize, weight: '800', wrap: false });
-          if (title.width > span - 66) title.style.fontSize *= (span - 66) / title.width;
           layouts.get(item).forEach((runs, row) => {
             let prefix = '';
             for (const run of runs) {
@@ -4395,7 +4522,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           if (item.detail != null) {
             const detail = textNode(layer, item.detail, left + 8, title.y + title.height + 3, span - 16,
               { size: detailSize, color: palette.muted });
-            const fit = Math.min(1, (span - 16) / detail.width, (top + height - 6 - tagSpace - detail.y) / detail.height);
+            const fit = clampTextScale(Math.min((span - 16) / detail.width, (top + height - 6 - tagSpace - detail.y) / detail.height));
             detail.scale.set(fit);
           }
           (item.orderTags ?? []).forEach((tag, index) =>
@@ -5084,12 +5211,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       ordersReady: hasDeliverableOrder(world),
       researchReady,
       returnGiftSites: new Set(hasClaimableReturn ? ['operations'] : []),
-      guideTaskName: activeGuideTask(world)?.name,
+      guideTaskName: guideTaskTitle(world),
       focusedIndex: focusIndex - firstControl,
     };
     const previous = retainedEstate;
+    const locale = getLocale();
+    // Signs and status texts are drawn in the language the map was mounted with.
     if (previous && sameState(previous.geometry, geometry) && previous.merchantUnlocked === merchantUnlocked &&
-        sameState(previous.managerGenders, managerGenders)) {
+        sameState(previous.managerGenders, managerGenders) && previous.locale === locale) {
       parent.addChild(previous.body, previous.mask);
       controls.push(...previous.controls);
       previous.map.setPresentation(presentation);
@@ -5106,7 +5235,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       loadOptionalAnimationImage(weatherCloudUrl);
       const body = new Container({ label: 'estate-map' });
       const mask = inkGraphics().rect(0, 0, width, height).fill(0xffffff);
-      retainedEstate = { body, mask, geometry, merchantUnlocked, managerGenders };
+      retainedEstate = { body, mask, geometry, merchantUnlocked, managerGenders, locale };
       parent.addChild(body, mask);
       body.mask = mask;
       try {
@@ -5209,6 +5338,18 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     redraw();
   }
 
+  function selectLanguage(code) {
+    if (code === getLocale()) return;
+    setLocale(code).catch((error) => console.error(error));
+  }
+
+  // The menu's 「语言」 cell: closes the menu (activateDialog) and opens the language list.
+  function openLanguageDialog() {
+    setDialog(() => t('language.title'), (ui) => ui.languagePicker(), {
+      center: true, flow: 'language', maxHeight: Math.max(172, 120 + locales.length * 54),
+    });
+  }
+
   function navigationMenuButton(parent, right, top) {
     const layer = new Container();
     parent.addChild(layer);
@@ -5249,7 +5390,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const columns = width >= 270 ? 3 : width >= 152 ? 2 : 1;
     const padding = 6;
     const rowHeight = 64;
-    // Settings takes a full row of its own below the grid.
+    // Settings and Language share the last row below the grid, half a row each.
     const gridRows = Math.ceil((menuPages.length - 1) / columns);
     const contentHeight = (gridRows + 1) * rowHeight + padding * 2;
     const height = Math.max(1, Math.min(contentHeight, frame.height - layout.inset.bottom - 8 - y));
@@ -5267,25 +5408,27 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const iconSize = Math.min(32, Math.max(1, columnWidth - 8));
     const labelSize = Math.min(14, Math.max(6, (columnWidth - 8) / 4));
     const gridPages = menuPages.filter((page) => page !== '设置');
-    for (const [index, page] of [...gridPages, '设置'].entries()) {
-      const icon = menuIcons[page];
-      const fullRow = page === '设置';
-      const tileWidth = fullRow ? columnWidth * columns : columnWidth;
+    const entries = [...gridPages.map((page) => ({ page, icon: menuIcons[page] })),
+      { page: '设置', icon: menuIcons.设置 }, { language: true, icon: 'language' }];
+    for (const [index, { page, icon, language }] of entries.entries()) {
+      const slot = index - gridPages.length;
+      const lastRow = slot >= 0;
+      const tileWidth = lastRow ? columnWidth * columns / 2 : columnWidth;
       const tile = new Container();
-      tile.label = icon;
-      tile.position.set(x + padding + (fullRow ? 0 : (index % columns) * columnWidth),
-        padding + (fullRow ? gridRows : Math.floor(index / columns)) * rowHeight);
+      tile.label = language ? 'menu-language' : icon;
+      tile.position.set(x + padding + (lastRow ? slot * tileWidth : (index % columns) * columnWidth),
+        padding + (lastRow ? gridRows : Math.floor(index / columns)) * rowHeight);
       body.addChild(tile);
       const focused = navigationMenu.focusIndex === controls.length;
       const surface = panel(tile, 2, 2, Math.max(1, tileWidth - 4), rowHeight - 4,
         focused ? palette.selection : palette.card, focused ? palette.green : palette.line, 8);
       drawImage(tile, icon, (tileWidth - iconSize) / 2, 6, iconSize, iconSize, false, false);
-      textNode(tile, page === homePage ? '大地图' : page, 4, 40, tileWidth - 8, {
+      textNode(tile, language ? t('language.menu') : page === homePage ? homeLabel() : pageLabel(page), 4, 40, tileWidth - 8, {
         size: labelSize, align: 'center', weight: '750', wrap: false,
       });
       if (hasClaimableReturn && (page === '经营' || page === '角色管理') ||
           page === '订单中心' && hasDeliverableOrder(world)) drawIndicator(tile, tileWidth - 2, 2);
-      hitAt(surface, tile, 0, 0, tileWidth, rowHeight, () => go(page, { menu: true }));
+      hitAt(surface, tile, 0, 0, tileWidth, rowHeight, language ? openLanguageDialog : () => go(page, { menu: true }));
     }
     setupScrollTarget(layer, body, navigationMenu, x, right, y, height, contentHeight, undefined, []);
     layer.addChild(trigger);
@@ -5320,11 +5463,12 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     panel(parent, 0, 0, frame.width, y + height, palette.paper, null, 0);
     parent.addChild(inkGraphics().rect(0, y + height - 1, frame.width, 1).fill(palette.line));
     const backWidth = 48;
-    buttonAt(parent, x, y + 8, backWidth, 43, '返回', back, { iconOnly: 'chevron-left' });
+    buttonAt(parent, x, y + 8, backWidth, 43, t('common.back'), back, { iconOnly: 'chevron-left' });
     const titleRoom = Math.max(1, w - (backWidth + 7) * 2);
     const titleX = x + (w - titleRoom) / 2;
-    const title = textNode(parent, current, titleX, y, titleRoom, {
-      size: Math.min(30, 25 * scale(), titleRoom / current.length), align: 'center', weight: '850',
+    // One line; a name wider than the room shrinks (single-line rule).
+    const title = textNode(parent, pageLabel(current), titleX, y, titleRoom, {
+      size: Math.min(30, 25 * scale()), align: 'center', weight: '850', wrap: false,
     });
     title.y = y + (height - title.height) / 2;
     const menu = hasWorld ? navigationMenuButton(parent, x + w, y + 12) : undefined;
@@ -5545,7 +5689,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       researchReady: !waiting && cachedResearchReadyTabs(world).size > 0,
       claims: Object.keys(managerPages).filter((page) => pageHasManagerReturn(world, page)),
       ordersReady: hasDeliverableOrder(world),
-      guideTaskName: activeGuideTask(world)?.name,
+      guideTaskId: activeGuideTask(world)?.id,
+      locale: getLocale(),
       merchantUnlocked: merchantStatus(world).unlocked,
       managerGenders: estateManagerGenders(world),
     };
@@ -5630,35 +5775,35 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         Math.max(0, Math.min(left, frame.width - left - w)));
     } else {
       const ui = layoutUI(root, left, top + 20, w, {}, Math.max(40, bottom - top));
-      ui.heading(status?.title ?? '正在准备庄园');
+      ui.heading(status?.title ?? t('hud.recovery.preparing'));
       if (status?.message) ui.text(status.message);
       if (status?.recoverable) {
         if (status.confirmRestore) {
           if (status.recovery) {
-            const time = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'medium', timeStyle: 'short' })
+            const time = new Intl.DateTimeFormat(getLocale(), { dateStyle: 'medium', timeStyle: 'short' })
               .format(status.recovery.wallAnchorMs);
-            ui.row('备份时间', time);
+            ui.row(t('hud.recovery.backupTime'), time);
           }
           ui.buttons([
-            { label: '返回', onClick: () => { status.confirmRestore = false; redraw(); } },
-            { label: '确认恢复', onClick: restore, tone: 'gold' },
+            { label: t('common.back'), onClick: () => { status.confirmRestore = false; redraw(); } },
+            { label: t('hud.recovery.confirmRestore'), onClick: restore, tone: 'gold' },
           ]);
-        } else ui.button('恢复上次记录', () => {
+        } else ui.button(t('hud.recovery.restore'), () => {
           status.confirmRestore = true;
           status.confirmReplace = false;
           redraw();
         }, { tone: 'gold' });
       }
-      if (status?.retry) ui.button('重新读取记录', status.retry, { tone: 'gold' });
+      if (status?.retry) ui.button(t('hud.recovery.retry'), status.retry, { tone: 'gold' });
       const removing = Boolean(status?.unsupportedSave);
       if (status?.replaceable || removing) {
         if (status.confirmReplace) {
-          ui.text(removing ? '删除后将清除当前存档和备份，并从新庄园重新开始。' : '新建后将清除这份无法读取的经营记录。');
+          ui.text(removing ? t('hud.recovery.deleteWarning') : t('hud.recovery.replaceWarning'));
           ui.buttons([
-            { label: '取消', disabled: status.replacing, onClick: () => { status.confirmReplace = false; redraw(); } },
-            { label: removing ? '确认删除' : '确认新建', disabled: status.replacing, onClick: replace, tone: 'danger' },
+            { label: t('common.cancel'), disabled: status.replacing, onClick: () => { status.confirmReplace = false; redraw(); } },
+            { label: removing ? t('hud.recovery.confirmDelete') : t('hud.recovery.confirmReplace'), disabled: status.replacing, onClick: replace, tone: 'danger' },
           ]);
-        } else ui.button(removing ? '删除存档' : '新建经营记录', () => {
+        } else ui.button(removing ? t('hud.recovery.delete') : t('hud.recovery.replace'), () => {
           status.confirmReplace = true;
           status.confirmRestore = false;
           redraw();
@@ -5690,13 +5835,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       panel(root, boxLeft + 1, boxY + 1, boxWidth - 2, headerHeight, palette.green, null, 11);
       panel(root, boxLeft + 1, boxY + headerHeight - 12, boxWidth - 2, 13, palette.green, null, 0);
       const titleRoom = Math.max(1, boxWidth - 112);
-      const title = textNode(root, modal.title, boxLeft + 56, boxY, titleRoom, {
-        size: Math.min(26 * Math.min(scale(), 1.45), titleRoom / Math.max(1, Array.from(modal.title).length)),
-        align: 'center', color: palette.cream, weight: '800', wrap: false,
+      // A title may be a function so it follows a language change while the dialog stays open.
+      // One line; a title wider than the room shrinks (single-line rule).
+      const title = textNode(root, typeof modal.title === 'function' ? modal.title() : modal.title, boxLeft + 56, boxY, titleRoom, {
+        size: 26 * Math.min(scale(), 1.45), align: 'center', color: palette.cream, weight: '800', wrap: false,
       });
       title.y = boxY + (headerHeight - title.height) / 2;
       buttonAt(root, boxLeft + boxWidth - 49, boxY + (headerHeight - 44) / 2, 44, 44,
-        '关闭', closeDialog, { iconOnly: 'close' });
+        t('common.close'), closeDialog, { iconOnly: 'close' });
       const pad = 10;
       scrollArea(root, left + pad, boxY + headerHeight + 8, w - pad * 2,
         Math.max(1, boxHeight - headerHeight - 16), modal, modal.draw,
@@ -5869,7 +6015,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (!modal?.onImportText || waiting) return;
     event.preventDefault();
     const text = event.clipboardData?.getData('text/plain');
-    if (text) Promise.resolve(modal.onImportText(text)).catch(() => toast('无法读取导入内容。'));
+    if (text) Promise.resolve(modal.onImportText(text)).catch(() => toast(t('hud.import.unreadableText')));
   });
   app.canvas.addEventListener('dragover', (event) => {
     if (modal?.onImportText || modal?.onImportFile) event.preventDefault();
@@ -5882,7 +6028,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (waiting) return;
     const files = event.dataTransfer?.files;
     if (files?.length !== 1 || !/\.json$/i.test(files[0].name)) {
-      toast('请拖入一份 JSON 存档文件。');
+      toast(t('hud.import.dropJson'));
       return;
     }
     try {
@@ -5892,7 +6038,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           ? await saveAction('readImportFile', files[0]) : await files[0].text();
         if (modal === shown && !waiting) await shown.onImportText(text);
       }
-    } catch (error) { toast(error?.userMessage || '无法读取存档文件。'); }
+    } catch (error) { toast(error?.userMessage || t('hud.import.unreadableFile')); }
   });
   document.addEventListener?.('visibilitychange', () => {
     markDirty();
@@ -5913,6 +6059,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     window.addEventListener(type, markDirty, { passive: true });
   }
   window.visualViewport?.addEventListener('resize', markDirty, { passive: true });
+  // A language change redraws every page in place: row shapes measured in the old language are
+  // dropped and the estate map remounts its signs (estateArea compares the locale). Game state,
+  // routes and open dialogs stay as they are.
+  onLocaleChange(() => {
+    virtualRowShapes.clear();
+    redraw();
+  });
   // Pixi tracks drags that leave the canvas through document-level pointer moves.
   document.addEventListener?.('pointermove', markDirty, { passive: true, capture: true });
   app.ticker.add(() => {

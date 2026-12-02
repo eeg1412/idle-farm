@@ -12,6 +12,7 @@
 | --- | --- |
 | 应用外壳、页面入口、响应式布局 | [全局导航与画布布局](ui/navigation.md) |
 | 缩写、完整整数、数量输入、窄屏 | [数字显示](ui/numbers.md) |
+| 语言包、语言选择、多语言排版 | [多语言](i18n.md) |
 | Dialog、Toast、点击处浮动小字 | [反馈规则](ui/feedback.md) |
 | 管理员胸像、资料、送礼与收礼 | [管理员关系与礼物](tasks/2026-11-18-manager-relationships.md#操作与文案) |
 | 管理员好感、帮助文案与连续升级 | [九项UI与帮助文案](tasks/2026-11-19-manager-ui-nine-adjustments.md) |

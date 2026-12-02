@@ -1,9 +1,11 @@
+import { t } from '../i18n/index.js';
+
 const checkIntervalMs = 15 * 60 * 1000;
 const foregroundCheckGapMs = 60 * 1000;
 // Asset load failures arrive in bursts; they trigger at most one immediate check per gap.
 const failureCheckGapMs = 10 * 1000;
 const takeoverTimeoutMs = 12000;
-const staleMessage = '版本已变化，请稍后再试。';
+const staleMessageKey = 'boot.update.stale';
 
 // Updates are optional: registration/check failures must never block the game.
 // `build` is this page's build (the ?v= of its worker URL). Returns { checkNow }.
@@ -122,24 +124,24 @@ export function startPwaUpdates({ serviceWorker, scriptURL, build, save, canProm
   }
 
   async function accept(worker) {
-    if (accepting || reloaded || !isAvailable(worker)) return { ok: false, message: staleMessage };
+    if (accepting || reloaded || !isAvailable(worker)) return { ok: false, message: t(staleMessageKey) };
     accepting = true;
     try {
       // Only a completed save transaction permits activation or reload. Undefined
       // (including an obsolete queued world epoch) is deliberately not success.
-      if (await save() !== true) return { ok: false, message: '暂时无法保存，请稍后重试。' };
-      if (document.hidden) return { ok: false, message: '请回到游戏后再试。' };
+      if (await save() !== true) return { ok: false, message: t('boot.update.saveFailed') };
+      if (document.hidden) return { ok: false, message: t('boot.update.hidden') };
       if (!isAvailable(worker)) {
-        return { ok: false, message: staleMessage };
+        return { ok: false, message: t(staleMessageKey) };
       }
-      if (!await takeOver(worker)) return { ok: false, message: '暂时无法更新，请稍后重试。' };
+      if (!await takeOver(worker)) return { ok: false, message: t('boot.update.failed') };
       if (!reloaded) {
         reloaded = true;
         reload();
       }
       return { ok: true };
     } catch {
-      return { ok: false, message: '暂时无法更新，请稍后重试。' };
+      return { ok: false, message: t('boot.update.failed') };
     } finally {
       accepting = false;
       refresh();

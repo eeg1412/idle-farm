@@ -12,6 +12,7 @@ import {
   productionDurationMs, quantity, reserve, sell, sellBatch, sellFarm, stationMultiplier, stationOffer, stationRequirements,
   stationUpgradeOffer, tradeOffer,
 } from '../src/game/world.js';
+import { objectiveTitle } from '../src/i18n/game-text.js';
 
 const longObjective = (world, id) => objectives(world).long.find((objective) => objective.id === id);
 const coinScale = BigInt(economyScale.coinScale);
@@ -103,7 +104,7 @@ test('quality milestones count lifetime draws and ignore previous quality levels
   const world = newWorld(0);
   world.quality = { C01: (10n ** 120n).toString(), I01: '100' };
   let goal = longObjective(world, 'qualityMaster');
-  assert.deepEqual([goal.name, goal.current, goal.required, goal.done], ['品质抽取 360 次', 0n, 360n, false]);
+  assert.deepEqual([objectiveTitle(goal), goal.current, goal.required, goal.done], ['品质抽取 360 次', 0n, 360n, false]);
   world.qualityDraws = 359n;
   assert.equal(longObjective(world, 'qualityMaster').done, false);
   world.qualityDraws = 360n;

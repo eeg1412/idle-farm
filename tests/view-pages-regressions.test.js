@@ -12,6 +12,7 @@ import { hoursLabel, renderFarmSale, renderTasks, renderWarehouse } from '../src
 import { renderProduction, renderWorkshop } from '../src/view/production-pages.js';
 import { renderResearch, researchReadyTabs } from '../src/view/research-page.js';
 import { compact } from '../src/view/numbers.js';
+import { itemName, itemSubject, objectiveTitle } from '../src/i18n/game-text.js';
 
 const coinScale = BigInt(economyScale.coinScale);
 
@@ -217,7 +218,7 @@ test('linked sources in the workshop identify the item and open its research con
   for (const [tab, id, station] of [['料坊', 'I03', '料坊位'], ['工房', 'P01', '工房位']]) {
     const view = pageFixture(world, { tab, id });
     renderWorkshop(view.ui);
-    assert.deepEqual(view.find('item', (key) => key === id), [id, catalog.items[id].name, '在' + station + '中选择对应配方']);
+    assert.deepEqual(view.find('item', (key) => key === id), [id, itemName(id), '在' + station + '中选择对应配方']);
     view.click('查看研发条件');
     assert.deepEqual(view.find('go', () => true), ['研究', { tab: '品种配方', id }]);
   }
@@ -317,8 +318,8 @@ test('a claimed full-technology card shows completion and receipt without a revi
   assert.equal(card.some(([kind]) => kind === 'rewards'), false);
   assert.ok(card.some(([kind, [, label]]) => kind === 'titleBar' && label === '已完成'));
   // Another claimed task still lists its reward.
-  const quality = view.calls.findIndex(([kind, args]) => kind === 'heading' && args[0] === objectives(world).long
-    .find(({ id }) => id === 'qualityCollection').name);
+  const quality = view.calls.findIndex(([kind, args]) => kind === 'heading' && args[0] === objectiveTitle(objectives(world).long
+    .find(({ id }) => id === 'qualityCollection')));
   assert.ok(quality >= 0);
 });
 
@@ -380,12 +381,12 @@ test('livestock choices identify the animal while details and upgrades show thei
   options.onClick();
   const details = view.dialog('养殖场详情');
   assert.ok(details.find('feature', (art) => art === 'scene-L01'));
-  assert.ok(details.find('row', (label, value) => label === '产出品项' && value === catalog.items.L01.name));
+  assert.ok(details.find('row', (label, value) => label === '产出品项' && value === itemName('L01')));
 
   view.click('更换品种');
   const choices = view.dialog('选择牲畜');
   assert.deepEqual(choices.find('choiceGrid', () => true)[0].map(({ icon, label }) => [icon, label]), [
-    ['livestock-L01', catalog.items.L01.subject], ['livestock-L10', catalog.items.L10.subject],
+    ['livestock-L01', itemSubject('L01')], ['livestock-L10', itemSubject('L10')],
   ]);
 
   view.click('升级');
@@ -405,7 +406,7 @@ test('all livestock choices use separate animal icons while warehouse art keeps 
   farm.click('更换品种');
   const choices = farm.dialog('选择牲畜').find('choiceGrid', () => true)[0];
   assert.deepEqual(choices.map(({ id, icon, label }) => [id, icon, label]),
-    ids.map((id) => [id, 'livestock-' + id, catalog.items[id].subject]));
+    ids.map((id) => [id, 'livestock-' + id, itemSubject(id)]));
 
   world.inventory = Object.fromEntries(ids.map((id) => [id, 3n]));
   const warehouse = pageFixture(world);
@@ -442,8 +443,9 @@ test('research keeps the recipe and tech camera state and separates both point b
   const points = () => view.find('balance', (label) => label === '高级研发点');
   const recipes = redraw('品种配方');
   const [tabs, , , options] = view.find('tabs', () => true);
-  assert.deepEqual(tabs, ['品种配方', '品质', '经营改良']);
-  assert.deepEqual(options.indicatorTabs, new Set(tabs));
+  assert.deepEqual(tabs.map(({ key }) => key), ['品种配方', '品质', '经营改良']);
+  assert.deepEqual(tabs.map(({ label }) => label), ['品种配方', '品质', '经营改良']);
+  assert.deepEqual(options.indicatorTabs, new Set(tabs.map(({ key }) => key)));
   assert.equal(recipes.nodes.length, Object.keys(catalog.items).length);
   assert.deepEqual(recipes.nodes.find(({ id }) => id === 'P151').requires, catalog.research.P151.requires);
   assert.equal(points(), undefined);
@@ -474,7 +476,7 @@ test('research details show the quality unit price and the value of one base bat
   for (const id of ['C01', 'I01', 'P01']) {
     const item = catalog.items[id];
     tree.onSelect(id);
-    const { find } = view.dialog(item.subject ?? item.name);
+    const { find } = view.dialog(itemSubject(id) ?? itemName(id));
     const [rows] = find('detailRows', (group) => group.some(({ label }) => label === '单价'));
     const price = unitPrice(world, id);
     assert.deepEqual(rows.filter(({ label }) => label.includes('价')), [
@@ -498,7 +500,8 @@ test('research exposes the same market nodes in the full tree and finder filter'
   const [, draw] = view.find('dialog', (title) => title === '查找节点');
   const finder = pageFixture(view.ui.w);
   draw(finder.ui);
-  finder.find('tabs', (tabs) => tabs.includes('市场'))[2]('市场');
+  const marketTabs = finder.find('tabs', (tabs) => tabs.some(({ label }) => label === '市场'));
+  marketTabs[2](marketTabs[0].find(({ label }) => label === '市场').key);
   draw(finder.ui);
   const [matches, select] = finder.find('indexRows', () => true);
   assert.deepEqual(matches, market);
@@ -558,7 +561,7 @@ test('technology details use dedicated art, short effects and only unmet require
   view.ui.w.tech.fishYield = 20;
   const fishCycle = open('fishCycle');
   assert.deepEqual(fishCycle.find('detailRows', () => true)[0].map(({ label, value }) => [label, value]), [
-    ['已研发' + catalog.items.F05.subject, '未达成'],
+    ['已研发' + itemSubject('F05'), '未达成'],
   ]);
 });
 
@@ -651,8 +654,10 @@ test('research finder opens the new brewing gift box details without panning the
   tree.onFind();
   const [, draw] = view.find('dialog', (title) => title === '查找节点');
   const finder = pageFixture(view.ui.w);
-  const filter = (value) => {
-    finder.find('tabs', (tabs) => tabs.includes(value))[2](value);
+  // Tabs are { key, label }: pick the tab by its displayed label and select its internal key.
+  const filter = (label) => {
+    const [tabs, , onSelect] = finder.find('tabs', (items) => items.some((item) => item.label === label));
+    onSelect(tabs.find((item) => item.label === label).key);
     finder.calls.length = 0;
     draw(finder.ui);
   };
@@ -668,10 +673,10 @@ test('research finder opens the new brewing gift box details without panning the
   view.calls.length = 0;
   renderResearch(view.ui);
   assert.equal(tree.view.focus, undefined);
-  assert.ok(view.find('dialog', (title) => title === catalog.items.P180.name));
+  assert.ok(view.find('dialog', (title) => title === itemName('P180')));
   view.calls.length = 0;
   renderResearch(view.ui);
-  assert.equal(view.find('dialog', (title) => title === catalog.items.P180.name), undefined);
+  assert.equal(view.find('dialog', (title) => title === itemName('P180')), undefined);
 });
 
 test('durations of an hour or more read as hours and whole minutes rounded up', () => {

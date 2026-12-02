@@ -1,5 +1,10 @@
 import { catalog } from '../game/world.js';
 import { compact } from './numbers.js';
+import { t } from '../i18n/index.js';
+import { itemName, sourceLabel } from '../i18n/game-text.js';
+
+const sourceList = (item) => item.sources.map(sourceLabel).join(' · ');
+const pieces = (amount) => t('production.chain.pieces', { amount: compact(amount) });
 
 // Upstream: the item's full material chain. Downstream: items made directly from it.
 function chainNodes(id, needs) {
@@ -7,8 +12,8 @@ function chainNodes(id, needs) {
   const node = (key, requires) => {
     const item = catalog.items[key];
     const need = needs?.get(key);
-    return { id: key, icon: key, label: item.name, requires,
-      status: need != null ? '需 ' + compact(need) : item.sources.join(' · '),
+    return { id: key, icon: key, label: itemName(key), requires,
+      status: need != null ? t('production.chain.need', { amount: compact(need) }) : sourceList(item),
       tone: key === id ? 'done' : 'neutral' };
   };
   (function visit(key) {
@@ -43,18 +48,18 @@ function fullChainNodes(id) {
   }
   return [...keys].map((key) => {
     const item = catalog.items[key];
-    return { id: key, icon: key, label: item.name,
+    return { id: key, icon: key, label: itemName(key),
       requires: Object.keys(item.inputs ?? {}).filter((input) => keys.has(input)),
-      status: item.sources.join(' · '), tone: key === id ? 'done' : 'neutral' };
+      status: sourceList(item), tone: key === id ? 'done' : 'neutral' };
   });
 }
 
 export function showProductionChain(ui, id) {
   const item = catalog.items[id];
-  ui.dialog(item.name, (panel) => {
-    panel.item(id, item.name, item.sources.join(' · '));
-    panel.row('当前库存', compact(panel.w.inventory[id] ?? 0n) + ' 件', { compact: true });
-    panel.heading('生产链', { size: 17 });
+  ui.dialog(itemName(id), (panel) => {
+    panel.item(id, itemName(id), sourceList(item));
+    panel.row(t('production.chain.stock'), pieces(panel.w.inventory[id] ?? 0n), { compact: true });
+    panel.heading(t('production.chain.heading'), { size: 17 });
     const view = panel.local.productionChain ??= {};
     panel.tree({
       nodes: fullChainNodes(id), production: true, view,
@@ -67,15 +72,15 @@ export function showProductionChain(ui, id) {
 // while `isCurrent(world)` reports the order as still active.
 export function showItemDetail(ui, id, { needs, isCurrent } = {}) {
   const item = catalog.items[id];
-  ui.dialog(item.name, (panel) => {
+  ui.dialog(itemName(id), (panel) => {
     const orderNeeds = needs && (!isCurrent || isCurrent(panel.w)) ? needs : undefined;
-    panel.item(id, item.name, item.sources.join(' · '));
+    panel.item(id, itemName(id), sourceList(item));
     const need = orderNeeds?.get(id);
-    if (need != null) panel.row('本单需要', compact(need) + ' 件', { compact: true });
-    panel.row('当前库存', compact(panel.w.inventory[id] ?? 0n) + ' 件', { compact: true });
+    if (need != null) panel.row(t('production.chain.orderNeed'), pieces(need), { compact: true });
+    panel.row(t('production.chain.stock'), pieces(panel.w.inventory[id] ?? 0n), { compact: true });
     const nodes = chainNodes(id, orderNeeds);
     if (nodes.length < 2) return;
-    panel.heading('生产链', { size: 17 });
+    panel.heading(t('production.chain.heading'), { size: 17 });
     const view = panel.local.itemChain ??= {};
     panel.tree({
       nodes, production: true, view,

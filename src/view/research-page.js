@@ -4,28 +4,45 @@ import { orderResearchPoints } from '../game/orders.js';
 import { qualityDrawCost, qualityDrawOffer } from '../game/quality.js';
 import { hoursLabel } from './management-pages.js';
 import { compact } from './numbers.js';
+import { t } from '../i18n/index.js';
+import { itemName, itemSubject, sourceLabel, techEffectLabel, techName, techUnitLabel } from '../i18n/game-text.js';
+import { pageLabel } from '../i18n/nav-text.js';
 
 // Names the coin shortfall; falls back to the plain message when cost or coins are unusable.
 const coinShortfall = (cost, coins) =>
-  typeof cost === 'bigint' && typeof coins === 'bigint' && cost > coins ? '金币还差 ' + compact(cost - coins) : '金币还不够';
+  typeof cost === 'bigint' && typeof coins === 'bigint' && cost > coins
+    ? t('research.reason.coinsMissing', { amount: compact(cost - coins) }) : t('research.reason.coinsShort');
 
+// Internal tab and filter values; each is shown through its label function.
 const recipeTab = '品种配方';
 const qualityTab = '品质';
 const techTab = '经营改良';
 const tabs = [recipeTab, qualityTab, techTab];
 const sources = ['全部', '农业', '畜牧', '水产', '矿业'];
-const kinds = ['全部', '原料', '中间产物', '商品'];
+const kinds = ['all', 'raw', 'intermediate', 'product'];
 const techSources = ['全部', '通用', ...sources.slice(1), '市场', '行脚商', '订单'];
+const statusFilters = ['all', 'done', 'ready'];
 // Crop uses include new recipes made with previously available ingredients.
 const cropUseRanges = {
-  纺织与染料: [['C', 51, 52], ['C', 57, 61], ['I', 101, 102], ['I', 109, 117],
+  textile: [['C', 51, 52], ['C', 57, 61], ['I', 101, 102], ['I', 109, 117],
     ['P', 151, 152], ['P', 155, 155], ['P', 161, 169]],
-  药草: [['C', 53, 54], ['C', 62, 65], ['I', 103, 104], ['I', 118, 122],
+  herb: [['C', 53, 54], ['C', 62, 65], ['I', 103, 104], ['I', 118, 122],
     ['P', 153, 154], ['P', 170, 175]],
-  酿造: [['C', 55, 56], ['C', 66, 68], ['I', 105, 108], ['I', 123, 127],
+  brew: [['C', 55, 56], ['C', 66, 68], ['I', 105, 108], ['I', 123, 127],
     ['P', 156, 160], ['P', 176, 180]],
 };
-const cropUses = ['全部用途', ...Object.keys(cropUseRanges)];
+const cropUses = ['all', ...Object.keys(cropUseRanges)];
+
+const kindLabel = (kind) => t('research.kind.' + kind);
+const cropUseLabel = (use) => t('research.cropUse.' + use);
+const statusFilterLabel = (status) => t('research.statusFilter.' + status);
+const levelText = (level) => t('research.common.level', { level });
+const sourceList = (item) => item.sources.map(sourceLabel).join(' · ');
+
+// Tabs keep internal values as keys and show each value's label.
+function labeledTabs(ui, values, labelOf, selected, onSelect, options) {
+  ui.tabs(values.map((key) => ({ key, label: labelOf(key) })), selected, onSelect, options);
+}
 const catalogItems = Object.entries(catalog.items);
 const recipeResearch = Object.entries(catalog.research);
 const techByKey = Object.fromEntries(techDefinitions.map((definition) => [definition.key, definition]));
@@ -68,59 +85,26 @@ const techArt = {
   orderNegotiation: 'tech-order-negotiation',
   orderPremium: 'tech-order-premium',
 };
-const techEffectLabels = {
-  recipeDiscount: '商品配方研发金币减免',
-  appraisal: '后续产出折算高级研发点的倍率',
-  workshopSpeed: '料坊加工与工房制作速度加成',
-  delegation: '离线结算上限',
-  basicResearchRate: '交付订单获得普通研发点的倍率',
-  cropBuy: '购地费用降幅',
-  cropUpgrade: '地块升级费用降幅',
-  cropYield: '田地每批产量加成',
-  cropResearch: '作物与农业加工配方研发金币减免',
-  cropProcessing: '农业中间产物加工速度加成',
-  cropCycle: '田地生产速度加成',
-  cropRefining: '农业来源商品制作速度加成',
-  livestockBuy: '养殖场购置费用降幅',
-  livestockUpgrade: '养殖场升级费用降幅',
-  livestockYield: '养殖场每批产量加成',
-  livestockResearch: '畜牧品种与加工配方研发金币减免',
-  livestockProcessing: '畜牧中间产物加工速度加成',
-  livestockCycle: '养殖场生产速度加成',
-  livestockRefining: '畜牧来源商品制作速度加成',
-  fishBuy: '鱼塘购置费用降幅',
-  fishUpgrade: '鱼塘升级费用降幅',
-  fishYield: '鱼塘每批产量加成',
-  fishResearch: '鱼种与水产加工配方研发金币减免',
-  fishProcessing: '水产中间产物加工速度加成',
-  fishCycle: '鱼塘养殖速度加成',
-  fishRefining: '水产来源商品制作速度加成',
-  miningBuy: '矿洞购置费用降幅',
-  miningUpgrade: '矿洞升级费用降幅',
-  miningYield: '矿洞每批产量加成',
-  miningResearch: '矿种与矿业加工配方研发金币减免',
-  miningProcessing: '矿业中间产物加工速度加成',
-  miningCycle: '矿洞开采速度加成',
-  miningRefining: '矿业来源商品制作速度加成',
-  marketForecast: '明日首次行情',
-  marketManipulation: '每日行情重置次数',
-  marketPromotion: '价格波动时的涨价概率',
-  premiumSales: '新行情最高售价倍率',
-  merchantRestock: '行脚商每日手动换货次数',
-  merchantBargaining: '行脚商售价相对仓库价',
-  orderExpansion: '每日新单及并存高额订单上限',
-  orderNegotiation: '每日可替换订单次数',
-  orderPremium: '高额与挑战订单报酬倍率',
-};
+// Technologies whose effect label comes from research.techEffects.<key>.
+const techEffectKeys = new Set([
+  'recipeDiscount', 'appraisal', 'workshopSpeed', 'delegation', 'basicResearchRate',
+  'cropBuy', 'cropUpgrade', 'cropYield', 'cropResearch', 'cropProcessing', 'cropCycle', 'cropRefining',
+  'livestockBuy', 'livestockUpgrade', 'livestockYield', 'livestockResearch', 'livestockProcessing',
+  'livestockCycle', 'livestockRefining',
+  'fishBuy', 'fishUpgrade', 'fishYield', 'fishResearch', 'fishProcessing', 'fishCycle', 'fishRefining',
+  'miningBuy', 'miningUpgrade', 'miningYield', 'miningResearch', 'miningProcessing', 'miningCycle', 'miningRefining',
+  'marketForecast', 'marketManipulation', 'marketPromotion', 'premiumSales',
+  'merchantRestock', 'merchantBargaining', 'orderExpansion', 'orderNegotiation', 'orderPremium',
+]);
 
 function itemKind(item) {
-  if (item.kind.startsWith('P')) return '商品';
-  if (item.kind.startsWith('I')) return '中间产物';
-  return '原料';
+  if (item.kind.startsWith('P')) return 'product';
+  if (item.kind.startsWith('I')) return 'intermediate';
+  return 'raw';
 }
 
-function researchName(item) {
-  return item.subject ?? item.name;
+function researchName(id) {
+  return itemSubject(id) ?? itemName(id);
 }
 
 function researchIcon(id) {
@@ -136,7 +120,9 @@ function duration(milliseconds) {
   if (deciseconds >= 36000) return hoursLabel(deciseconds / 10);
   const minutes = Math.floor(deciseconds / 600);
   const seconds = (deciseconds % 600) / 10;
-  return minutes ? `${compact(minutes)} 分钟${seconds ? ` ${seconds} 秒` : ''}` : `${seconds} 秒`;
+  if (!minutes) return t('research.time.seconds', { s: seconds });
+  return seconds ? t('research.time.minutesSeconds', { m: compact(minutes), s: seconds })
+    : t('research.time.minutes', { m: compact(minutes) });
 }
 
 // Recipes that list each recipe as a direct research prerequisite.
@@ -159,7 +145,7 @@ function researchNeighborhood(w, target) {
   const node = (id, requires) => {
     const own = catalog.research[id]?.requires ?? [];
     const offer = own.every((key) => unlocked.has(key)) ? researchOffer(w, id, unlocked) : null;
-    return { id, label: researchName(catalog.items[id]), icon: researchIcon(id), requires,
+    return { id, label: researchName(id), icon: researchIcon(id), requires,
       ...researchStatus(w, id, offer, unlocked) };
   };
   const before = catalog.research[target]?.requires ?? [];
@@ -172,12 +158,12 @@ function showResearchTree(ui, id) {
   // Moves the dialog to another middle recipe without a new dialog or history entry.
   const center = (next) => {
     const local = panel.local;
-    local.title = researchName(catalog.items[next]);
+    local.title = researchName(next);
     local.researchCenter = next;
     local.researchTree = { focus: next };
     panel.refresh();
   };
-  ui.dialog(researchName(catalog.items[id]), (dialog) => {
+  ui.dialog(researchName(id), (dialog) => {
     panel = dialog;
     const local = dialog.local;
     const current = local.researchCenter ??= id;
@@ -206,10 +192,10 @@ function showResearchTree(ui, id) {
 }
 
 function researchStatus(w, id, offer, unlocked = null) {
-  if (unlocked ? unlocked.has(id) : w.unlocked.includes(id)) return { status: '已研发', tone: 'done' };
-  if (offer?.eligible && offer.affordable) return { status: '可研发', tone: 'ready' };
-  if (offer?.eligible) return { status: '金币不足', tone: 'locked' };
-  return { status: '前置未完成', tone: 'locked' };
+  if (unlocked ? unlocked.has(id) : w.unlocked.includes(id)) return { status: t('research.status.done'), tone: 'done' };
+  if (offer?.eligible && offer.affordable) return { status: t('research.status.ready'), tone: 'ready' };
+  if (offer?.eligible) return { status: t('research.status.poor'), tone: 'locked' };
+  return { status: t('research.status.locked'), tone: 'locked' };
 }
 
 function researchDetails(ui, id) {
@@ -219,41 +205,41 @@ function researchDetails(ui, id) {
   const offer = researchOffer(ui.w, id);
   const { status, tone } = researchStatus(ui.w, id, offer);
   ui.feature(researchIcon(id), (content) => {
-    content.heading(researchName(item), { size: 30 });
+    content.heading(researchName(id), { size: 30 });
     content.badges([{ label: status, tone: tone === 'ready' ? 'gold' : tone === 'done' ? 'green' : 'plain' }],
       { style: 'production' });
   }, { ratio: 0.42, surface: 'none', align: 'center', style: 'research' });
 
   ui.detailRows([
-    { label: '解锁', value: item.name, icon: id },
-    { label: '单价', value: compact(price) },
-    { label: '每批总价', value: compact(price * BigInt(item.output)) },
-    { label: itemKind(item) === '原料' ? '基础周期' : '基础耗时', value: duration(item.durationMs) },
+    { label: t('research.recipe.unlocks'), value: itemName(id), icon: id },
+    { label: t('research.recipe.unitPrice'), value: compact(price) },
+    { label: t('research.recipe.batchTotal'), value: compact(price * BigInt(item.output)) },
+    { label: t(itemKind(item) === 'raw' ? 'research.recipe.baseCycle' : 'research.recipe.baseDuration'), value: duration(item.durationMs) },
   ], { variant: 'label' });
   if (node?.requires.length) {
-    ui.heading('研发前置');
+    ui.heading(t('research.common.prerequisites'));
     const prerequisites = node.requires.map((key) => ({
-      label: researchName(catalog.items[key]), icon: researchIcon(key),
-      value: ui.w.unlocked.includes(key) ? '已研发' : '未研发',
+      label: researchName(key), icon: researchIcon(key),
+      value: t(ui.w.unlocked.includes(key) ? 'research.status.done' : 'research.status.notDone'),
       onClick: () => showResearch(ui, key),
     }));
     ui.detailRows(prerequisites, { variant: 'stack' });
   }
 
   const showTree = () => {
-    if (hasResearchLinks(id)) ui.button('查看科技树', () => showResearchTree(ui, id));
+    if (hasResearchLinks(id)) ui.button(t('research.recipe.viewTree'), () => showResearchTree(ui, id));
   };
   if (!offer) {
-    if (ui.w.unlocked.includes(id)) ui.button('查看来源', () => ui.go('图鉴', { id }));
+    if (ui.w.unlocked.includes(id)) ui.button(t('research.recipe.viewSource'), () => ui.go('图鉴', { id }));
     showTree();
     return;
   }
 
-  ui.materialTable([{ id: 'coin', label: '金币', owned: ui.w.coins, needed: offer.coins }], { style: 'research' });
+  ui.materialTable([{ id: 'coin', label: t('research.common.coin'), owned: ui.w.coins, needed: offer.coins }], { style: 'research' });
   ui.buttons([
     {
-      label: '研发', tone: 'gold', disabled: !offer.eligible || !offer.affordable,
-      reason: !offer.eligible ? '前置研发还没完成' : coinShortfall(offer.coins, ui.w.coins),
+      label: t('research.recipe.research'), tone: 'gold', disabled: !offer.eligible || !offer.affordable,
+      reason: !offer.eligible ? t('research.reason.researchLocked') : coinShortfall(offer.coins, ui.w.coins),
       onClick: async () => {
         if (await ui.action('research', id)) ui.close();
       },
@@ -263,29 +249,30 @@ function researchDetails(ui, id) {
 }
 
 export function showResearch(ui, id) {
-  ui.dialog(researchName(catalog.items[id]), (dialog) => researchDetails(dialog, id));
+  ui.dialog(researchName(id), (dialog) => researchDetails(dialog, id));
 }
 
 function showQualityDrawResults(ui, result) {
-  ui.dialog('品质抽取结果', (dialog) => {
-    dialog.row('完成抽取', compact(result.count) + ' 次');
+  ui.dialog(t('research.quality.resultTitle'), (dialog) => {
+    dialog.row(t('research.quality.drawn'), t('research.quality.times', { count: compact(result.count) }));
     dialog.scrollList(Object.entries(result.gains).sort(([a], [b]) => a.localeCompare(b)), (row, [id, gain]) => {
-      row.row(catalog.items[id].name, '+' + compact(gain) + ' 级', { icon: id });
+      row.row(itemName(id), t('research.quality.gain', { gain: compact(gain) }), { icon: id });
     });
   });
 }
 
 function renderQuality(ui) {
-  ui.balance('普通研发点', ui.w.basicResearchPoints, { variant: 'efficiency', icon: 'research-point-basic' });
+  ui.balance(t('research.common.basicPoints'), ui.w.basicResearchPoints, { variant: 'efficiency', icon: 'research-point-basic' });
   const points = (type) => compact(orderResearchPoints(ui.w, type));
-  ui.text(`交付订单获得普通研发点：普通 ${points('normal')}／高额 ${points('high')}／挑战 ${points('challenge')}。`
-    + `每抽消耗 ${compact(qualityDrawCost)} 点，随机提升一个已研发品项的品质。`, { muted: true });
+  ui.text(t('research.quality.note', {
+    normal: points('normal'), high: points('high'), challenge: points('challenge'), cost: compact(qualityDrawCost),
+  }), { muted: true });
   const single = qualityDrawOffer(ui.w, 'single');
   const all = qualityDrawOffer(ui.w, 'all');
-  const drawReason = ui.w.basicResearchPoints < qualityDrawCost ? '普通研发点还不够' : '还没研发出任何品种';
+  const drawReason = t(ui.w.basicResearchPoints < qualityDrawCost ? 'research.reason.basicPointsShort' : 'research.reason.nothingResearched');
   ui.buttons([
-    { label: '抽取一次', tone: 'gold', disabled: !single.affordable, reason: drawReason, onClick: () => submit(single) },
-    { label: `全部抽取（${compact(all.count)} 次）`, disabled: !all.affordable, reason: drawReason, onClick: () => submit(all) },
+    { label: t('research.quality.drawOne'), tone: 'gold', disabled: !single.affordable, reason: drawReason, onClick: () => submit(single) },
+    { label: t('research.quality.drawAll', { count: compact(all.count) }), disabled: !all.affordable, reason: drawReason, onClick: () => submit(all) },
   ], { style: 'production', size: 'large' });
 
   async function submit(offer) {
@@ -293,23 +280,25 @@ function renderQuality(ui) {
     if (result) showQualityDrawResults(ui, result);
   }
   const unlocked = new Set(ui.w.unlocked);
-  ui.heading('已研发品项品质');
-  ui.indexRows(catalogItems.filter(([id]) => unlocked.has(id)).map(([id, item]) => ({
-    icon: id, label: item.name, status: '品质 ' + compact(ui.w.quality[id] ?? 1n) + ' 级',
+  ui.heading(t('research.quality.heading'));
+  ui.indexRows(catalogItems.filter(([id]) => unlocked.has(id)).map(([id]) => ({
+    icon: id, label: itemName(id), status: t('research.quality.level', { level: compact(ui.w.quality[id] ?? 1n) }),
   })));
 }
 
 function techEffect(offer, key) {
-  const { label, current, next, unit } = offer.effect;
+  const { effectKey, current, next, unit } = offer.effect;
+  const unitText = techUnitLabel(unit);
   const format = (value) => {
-    if (unit === '分钟') return hoursLabel(value * 60);
-    if (key === 'marketForecast') return value ? '可查看' : '未解锁';
+    if (unit === 'minutes') return hoursLabel(value * 60);
+    if (key === 'marketForecast') return t(value ? 'research.tech.viewable' : 'research.tech.locked');
     if (key === 'basicResearchRate') return `${value}%`;
-    if (key === 'premiumSales' || key === 'merchantBargaining') return `${value.toFixed(2)} ${unit}`;
-    return unit === '%' ? `${value}%` : `${value} ${unit}`;
+    if (key === 'premiumSales' || key === 'merchantBargaining') return `${value.toFixed(2)} ${unitText}`;
+    return unit === 'percent' ? `${value}%` : `${value} ${unitText}`;
   };
   const from = format(current);
-  return { label: techEffectLabels[key] ?? label, value: offer.maxed ? from : { from, to: format(next) } };
+  const label = techEffectKeys.has(key) ? t('research.techEffects.' + key) : techEffectLabel(effectKey);
+  return { label, value: offer.maxed ? from : { from, to: format(next) } };
 }
 
 function techRequirements(ui, definition) {
@@ -317,23 +306,22 @@ function techRequirements(ui, definition) {
   if (definition.prerequisite && (ui.w.tech[definition.prerequisite] ?? 0) < definition.prerequisiteLevel) {
     const prerequisite = techByKey[definition.prerequisite];
     rows.push({
-      label: `${prerequisite.name} ${definition.prerequisiteLevel} 级`,
+      label: t('research.tech.prerequisite', { name: techName(prerequisite.key), level: definition.prerequisiteLevel }),
       icon: techIcon(prerequisite),
-      value: '未达成',
+      value: t('research.common.unmet'),
       onClick: () => showTech(ui, prerequisite),
     });
   }
   if (definition.item && !ui.w.unlocked.includes(definition.item)) {
-    const item = catalog.items[definition.item];
     rows.push({
-      label: `已研发${researchName(item)}`,
+      label: t('research.tech.researched', { name: researchName(definition.item) }),
       icon: researchIcon(definition.item),
-      value: '未达成',
+      value: t('research.common.unmet'),
       onClick: () => showResearch(ui, definition.item),
     });
   }
   if (!rows.length) return;
-  ui.heading('研发前置');
+  ui.heading(t('research.common.prerequisites'));
   ui.detailRows(rows, { variant: 'stack' });
 }
 
@@ -341,9 +329,9 @@ function techDetails(ui, definition, state) {
   const offer = techOffer(ui.w, definition.key);
   if (!offer) return;
   ui.feature(techIcon(definition), (content) => {
-    content.heading(definition.name, { size: 30 });
-    const level = offer.maxed ? { label: `${offer.maxLevel} 级 · 已满级` }
-      : { from: `${compact(offer.level)} 级`, to: `${compact(offer.level + 1)} 级` };
+    content.heading(techName(definition.key), { size: 30 });
+    const level = offer.maxed ? { label: t('research.tech.maxed', { level: offer.maxLevel }) }
+      : { from: levelText(compact(offer.level)), to: levelText(compact(offer.level + 1)) };
     content.badges([level], { style: 'production' });
   }, {
     ratio: 0.42,
@@ -354,15 +342,16 @@ function techDetails(ui, definition, state) {
   ui.detailRows([techEffect(offer, definition.key)], { variant: 'stack' });
   techRequirements(ui, definition);
   if (offer.maxed) {
-    ui.row('高级研发点', compact(ui.w.researchPoints));
+    ui.row(t('research.common.advancedPoints'), compact(ui.w.researchPoints));
     return;
   }
-  ui.materialTable([{ id: 'research-point', label: '高级研发点', owned: ui.w.researchPoints, needed: offer.cost }],
+  ui.materialTable([{ id: 'research-point', label: t('research.common.advancedPoints'), owned: ui.w.researchPoints, needed: offer.cost }],
     { style: 'research' });
   ui.buttons([
     {
-      label: state.pending ? '升级中…' : '确认升级', tone: 'gold', disabled: state.pending || !offer.eligible || !offer.affordable,
-      reason: state.pending ? undefined : !offer.eligible ? '前置科技还没升够' : '高级研发点还不够',
+      label: t(state.pending ? 'research.common.upgrading' : 'research.common.confirmUpgrade'), tone: 'gold',
+      disabled: state.pending || !offer.eligible || !offer.affordable,
+      reason: state.pending ? undefined : t(!offer.eligible ? 'research.reason.techLocked' : 'research.reason.advancedPointsShort'),
       onClick: async () => {
         if (state.pending || !ui.isActive()) return;
         const current = techOffer(ui.currentWorld(), definition.key);
@@ -385,15 +374,15 @@ function techDetails(ui, definition, state) {
 
 function showTech(ui, definition) {
   const state = { pending: false };
-  ui.dialog(definition.name, (dialog) => techDetails(dialog, definition, state));
+  ui.dialog(techName(definition.key), (dialog) => techDetails(dialog, definition, state));
 }
 
 function researchNodes(w) {
   const unlocked = new Set(w.unlocked);
-  return catalogItems.map(([id, item]) => {
+  return catalogItems.map(([id]) => {
     const requires = catalog.research[id]?.requires ?? [];
     const offer = requires.every((key) => unlocked.has(key)) ? researchOffer(w, id, unlocked) : null;
-    return { id, label: researchName(item), icon: researchIcon(id), requires,
+    return { id, label: researchName(id), icon: researchIcon(id), requires,
       ...researchStatus(w, id, offer, unlocked) };
   });
 }
@@ -406,7 +395,7 @@ export function researchPathNodes(w, target) {
     if (nodes.has(id)) return;
     const requires = catalog.research[id]?.requires ?? [];
     const offer = requires.every((key) => unlocked.has(key)) ? researchOffer(w, id, unlocked) : null;
-    nodes.set(id, { id, label: researchName(catalog.items[id]), icon: researchIcon(id), requires,
+    nodes.set(id, { id, label: researchName(id), icon: researchIcon(id), requires,
       ...researchStatus(w, id, offer, unlocked) });
     requires.forEach(visit);
   })(target);
@@ -415,22 +404,23 @@ export function researchPathNodes(w, target) {
 
 function techNodes(w) {
   return techDefinitions.map((definition) => {
-    const { key, name, prerequisite, source } = definition;
+    const { key, prerequisite, source } = definition;
     const offer = techOffer(w, key);
-    const level = `${compact(offer.level)} 级`;
-    let status = `${level} · 点数不足`;
+    const level = compact(offer.level);
+    let statusKey = 'research.tech.statusShort';
     let tone = 'locked';
     if (offer.maxed) {
-      status = `${level} · 已满级`;
+      statusKey = 'research.tech.statusMaxed';
       tone = 'done';
     } else if (!offer.eligible) {
-      status = `${level} · 条件未满足`;
+      statusKey = 'research.tech.statusLocked';
     } else if (offer.affordable) {
-      status = `${level} · 可升级`;
+      statusKey = 'research.tech.statusReady';
       tone = 'ready';
     }
+    const status = t(statusKey, { level });
     return {
-      id: key, label: name, icon: techIcon(definition), status, tone, group: source,
+      id: key, label: techName(key), icon: techIcon(definition), status, tone, group: source,
       requires: prerequisite ? [prerequisite] : [],
     };
   });
@@ -439,12 +429,12 @@ function techNodes(w) {
 export function showNodeFinder(ui, active, readyOnly, onFocus, productionNodes) {
   const efficiency = active === techTab;
   const recipes = active === recipeTab;
-  ui.dialog('查找节点', (dialog) => {
+  ui.dialog(t('research.finder.title'), (dialog) => {
     const nodes = productionNodes ?? (efficiency ? techNodes(dialog.w) : researchNodes(dialog.w));
     const local = dialog.local;
     const source = local.source ?? sources[0];
     const kind = local.kind ?? kinds[0];
-    const status = local.status ?? '全部状态';
+    const status = local.status ?? statusFilters[0];
     const cropUse = local.cropUse ?? cropUses[0];
     const showCropUses = !efficiency && (source === sources[0] || source === '农业');
     const cropRanges = showCropUses ? cropUseRanges[cropUse] : undefined;
@@ -454,16 +444,17 @@ export function showNodeFinder(ui, active, readyOnly, onFocus, productionNodes) 
       local.scroll = 0;
       dialog.refresh();
     };
-    dialog.tabs(efficiency ? techSources : sources, source, (value) => select('source', value),
-      { style: 'filter', compact: true });
-    if (showCropUses) dialog.tabs(cropUses, cropUse, (value) => select('cropUse', value), { style: 'filter' });
-    if (!efficiency) dialog.tabs(kinds, kind, (value) => select('kind', value), { style: 'filter' });
-    if (recipes && !readyOnly) dialog.tabs(['全部状态', '已研发', '可研发'], status,
+    labeledTabs(dialog, efficiency ? techSources : sources, sourceLabel, source,
+      (value) => select('source', value), { style: 'filter', compact: true });
+    if (showCropUses) labeledTabs(dialog, cropUses, cropUseLabel, cropUse, (value) => select('cropUse', value), { style: 'filter' });
+    if (!efficiency) labeledTabs(dialog, kinds, kindLabel, kind, (value) => select('kind', value), { style: 'filter' });
+    if (recipes && !readyOnly) labeledTabs(dialog, statusFilters, statusFilterLabel, status,
       (value) => select('status', value), { style: 'filter' });
     const matches = nodes.filter((node) => {
       const { id } = node;
       if (readyOnly && node.tone !== 'ready') return false;
-      if (!readyOnly && recipes && status !== '全部状态' && node.status !== status) return false;
+      // Recipe status tones: done is 已研发 and ready is 可研发.
+      if (!readyOnly && recipes && status !== statusFilters[0] && node.tone !== status) return false;
       if (efficiency) return source === sources[0] || techByKey[id].source === source;
       const item = catalog.items[id];
       const matchesSource = source === sources[0] || item.sources.includes(source);
@@ -472,7 +463,7 @@ export function showNodeFinder(ui, active, readyOnly, onFocus, productionNodes) 
         item.kind === prefix && rank >= first && rank <= last);
       return matchesSource && matchesUse && (kind === kinds[0] || itemKind(item) === kind);
     });
-    if (!matches.length) dialog.empty('没有符合筛选的节点');
+    if (!matches.length) dialog.empty(t('research.finder.empty'));
     dialog.indexRows(matches, (node) => {
       onFocus(node);
       dialog.close();
@@ -511,7 +502,7 @@ export function renderResearch(ui, readyTabs = researchReadyTabs(ui.w)) {
   delete local.id;
   delete local.openResearchItem;
 
-  ui.tabs(tabs, active, (tab) => {
+  labeledTabs(ui, tabs, pageLabel, active, (tab) => {
     if (tab === active) return;
     local.tab = tab;
     delete local.linkedResearchItem;
@@ -523,7 +514,7 @@ export function renderResearch(ui, readyTabs = researchReadyTabs(ui.w)) {
     renderQuality(ui);
     return;
   }
-  if (efficiency) ui.balance('高级研发点', ui.w.researchPoints, { variant: 'efficiency', icon: 'research-point' });
+  if (efficiency) ui.balance(t('research.common.advancedPoints'), ui.w.researchPoints, { variant: 'efficiency', icon: 'research-point' });
   const panels = local.researchPanels ?? (local.researchPanels = {});
   const panel = panels[active] ?? (panels[active] = { all: {}, ready: {} });
   const nodes = efficiency ? techNodes(ui.w) : researchNodes(ui.w);
@@ -551,6 +542,7 @@ export function renderResearch(ui, readyTabs = researchReadyTabs(ui.w)) {
     nodes: panel.readyOnly ? nodes.filter(({ tone }) => tone === 'ready') : nodes,
     view: viewport(), readyOnly: panel.readyOnly,
     groups: efficiency ? techSources.slice(1) : undefined,
+    groupLabel: efficiency ? sourceLabel : undefined,
     onSelect: select, onFind: () => showNodeFinder(ui, active, panel.readyOnly, find),
     onToggleStatus: () => {
       panel.readyOnly = !panel.readyOnly;

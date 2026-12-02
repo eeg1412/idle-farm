@@ -4,15 +4,21 @@ import { researchOffer, techDefinitions, techOffer } from '../game/advancement.j
 import { qualityDrawOffer } from '../game/quality.js';
 import { activeMerchantHoldQuantity, hasDeliverableOrder } from '../game/orders.js';
 import { compact } from './numbers.js';
-import { helpVoice, productionHelpCopy, taskHelpCopy, tutorialDestination, otherStationCopy, researchHelpCopy, contextHelpCopy } from './manager-help-text.js';
+import { getLocale, t, tList } from '../i18n/index.js';
+import { itemName, itemSubject, sourceLabel, techName } from '../i18n/game-text.js';
+import {
+  helpVoice, productionHelpCopy, taskHelpCopy, tutorialDestination, otherStationCopy, researchHelpCopy, contextHelpCopy,
+  introductionKey,
+} from './manager-help-text.js';
 
 const facilityKinds = { 田地: 'C', 畜牧: 'L', 鱼塘: 'F', 矿洞: 'M' };
 const stationKinds = { 料坊: 'I', 工房: 'P' };
-const placeNames = { C: '田地', L: '养殖场', F: '鱼塘', M: '矿洞', I: '料坊位', P: '工房位' };
-const purchaseNames = { C: '购地', L: '购买养殖场', F: '购买鱼塘', M: '购买矿洞', I: '增设料坊位', P: '增设工房位' };
-const addNames = { C: '一块田', I: '一个料坊位', P: '一个工房位' };
-const assignmentNames = { C: '播种', L: '安排养殖', F: '安排养殖', M: '开采', I: '选择配方', P: '选择配方' };
-const replacementNames = { C: '换种', L: '更换品种', F: '更换品种', M: '更换矿种', I: '更换配方', P: '更换配方' };
+// Display names by kind; the text is read from the language pack when the guidance is built.
+const placeName = (kind) => t('help.places.' + kind);
+const purchaseName = (kind) => t('help.purchases.' + kind);
+const additionKinds = new Set(['C', 'I', 'P']);
+const assignmentName = (kind) => t('help.assignments.' + kind);
+const replacementName = (kind) => t('help.replacements.' + kind);
 const taskCache = new WeakMap();
 const tutorialCache = new WeakMap();
 const researchFocusCache = new WeakMap();
@@ -109,8 +115,6 @@ function slotsFor(world, kind) {
   return world.facilities[kind] ?? world.stations[kind];
 }
 
-const itemName = (id) => catalog.items[id].name;
-
 function researchDetails(world, { goal, step }, listCost) {
   const details = { name: itemName(step), goal: goal === step ? '' : itemName(goal), coins: false };
   if (listCost) {
@@ -124,35 +128,38 @@ function researchDetails(world, { goal, step }, listCost) {
 function lockedStep(world, task, type, speaker) {
   const focus = guideResearchFocus(world, task.id);
   return focus ? taskHelpCopy(speaker, type, {
-    branch: task.branch, ...researchDetails(world, focus, costListed.has(task.id)),
+    branch: sourceLabel(task.branch), ...researchDetails(world, focus, costListed.has(task.id)),
   }) : null;
 }
 
 function purchaseStep(world, kind, speaker) {
   const quote = Object.hasOwn(world.facilities, kind) ? facilityOffer(world, kind) : stationOffer(world, kind);
-  const purchase = purchaseNames[kind];
+  const purchase = purchaseName(kind);
   if (quote && !quote.affordable) return elsewhere(productionHelpCopy(speaker, 'funds', { purchase }));
   if (!slotsFor(world, kind).length) return productionHelpCopy(speaker, 'buy', { purchase });
-  return productionHelpCopy(speaker, addNames[kind] ? 'addMore' : 'buyMore', { purchase, what: addNames[kind] });
+  const addition = additionKinds.has(kind);
+  return productionHelpCopy(speaker, addition ? 'addMore' : 'buyMore', {
+    purchase, what: addition ? t('help.additions.' + kind) : undefined,
+  });
 }
 
 function assignStep(world, kind, id, speaker) {
   const slots = slotsFor(world, kind);
-  const name = catalog.items[id]?.subject ?? catalog.items[id]?.name;
+  const name = itemSubject(id) ?? itemName(id);
   if (!slots.length) return purchaseStep(world, kind, speaker);
-  if (!world.unlocked.includes(id)) return productionHelpCopy(speaker, 'locked', { name: catalog.items[id].name });
+  if (!world.unlocked.includes(id)) return productionHelpCopy(speaker, 'locked', { name: itemName(id) });
   const assigned = slots.find((slot) => slot.recipe === id);
   if (assigned?.batch) return productionHelpCopy(speaker, 'running', { name });
   if (assigned) {
     const missing = (kind === 'I' || kind === 'P') && stationRequirements(world, id, assigned.level)
       .find(({ owned, needed }) => owned < needed);
     return missing ? productionHelpCopy(speaker, 'missing', {
-      name, index: slots.indexOf(assigned) + 1, place: placeNames[kind], item: catalog.items[missing.id].name,
+      name, index: slots.indexOf(assigned) + 1, place: placeName(kind), item: itemName(missing.id),
     }) : productionHelpCopy(speaker, 'ready', { name });
   }
   const index = Math.max(0, slots.findIndex((slot) => !slot.recipe));
-  const button = slots[index].recipe ? replacementNames[kind] : assignmentNames[kind];
-  return productionHelpCopy(speaker, 'empty', { index: index + 1, place: placeNames[kind], button, name });
+  const button = slots[index].recipe ? replacementName(kind) : assignmentName(kind);
+  return productionHelpCopy(speaker, 'empty', { index: index + 1, place: placeName(kind), button, name });
 }
 
 // Some slot is below the target but none below it can pay for one more level: earn coins first.
@@ -178,10 +185,10 @@ function upgradeStep(world, kind, target, speaker) {
   if (!slots.length) return purchaseStep(world, kind, speaker);
   if (!slots.some((slot) => BigInt(slot.level) < target)) return otherStationCopy(speaker);
   if (upgradeNeedsCoins(world, kind, target)) {
-    return elsewhere(productionHelpCopy(speaker, 'upgradeFunds', { place: placeNames[kind], target }));
+    return elsewhere(productionHelpCopy(speaker, 'upgradeFunds', { place: placeName(kind), target }));
   }
   // The copy points to batch upgrade instead of naming a slot or a step count.
-  return productionHelpCopy(speaker, 'upgrade', { place: placeNames[kind], target });
+  return productionHelpCopy(speaker, 'upgrade', { place: placeName(kind), target });
 }
 
 function firstUnlocked(world, predicate) {
@@ -282,7 +289,8 @@ function taskInstruction(world, task, page, speaker) {
 
 const pageRoles = { 任务: 'tasks', 田地: 'field', 畜牧: 'livestock', 鱼塘: 'fish', 矿洞: 'mine',
   料坊: 'processing', 工房: 'refining', 仓库: 'warehouse', 研究: 'research', 图鉴: 'estate', 出售庄园: 'estate', 订单中心: 'orders' };
-const speakerKey = (speaker) => speaker.role + ':' + speaker.gender;
+// The language is part of the key: cached guidance holds text in the language it was built in.
+const speakerKey = (speaker) => speaker.role + ':' + speaker.gender + ':' + getLocale();
 
 // The task page speaks for the active main task, or the first shown unfinished branch task once the main line is
 // done; other pages speak for the active main task or the first branch task whose place matches.
@@ -314,9 +322,9 @@ const kindPages = { C: '田地', L: '畜牧', F: '鱼塘', M: '矿洞', I: '料�
 
 // Coins a task card sends to the warehouse for: where they are spent next, and whether they are still short.
 function earnTarget(world, taskId) {
-  if (taskId === 'firstPlot') return { page: '田地', button: purchaseNames.C, short: !facilityOffer(world, 'C')?.affordable };
+  if (taskId === 'firstPlot') return { page: '田地', button: purchaseName('C'), short: !facilityOffer(world, 'C')?.affordable };
   const entry = upgradeTasks[taskId];
-  return entry ? { page: kindPages[entry[0]], button: '批量管理', short: guideNeedsCoins(world, taskId) } : null;
+  return entry ? { page: kindPages[entry[0]], button: t('help.buttons.batchManage'), short: guideNeedsCoins(world, taskId) } : null;
 }
 
 // Guidance for a task-card arrival: what task `taskId` needs on `page` right now, in the page manager's voice and
@@ -362,7 +370,7 @@ export function managerUpgradeMessages(world, page, speaker) {
     const quote = facilities ? facilityOffer : stationUpgradeOffer;
     // One hint per page when anything can be upgraded; batch upgrade covers every slot at once.
     if (slots.some((slot, index) => quote(world, kind, index, 1n)?.affordable)) {
-      const text = productionHelpCopy(speaker, 'upgradeReady', { place: placeNames[kind] });
+      const text = productionHelpCopy(speaker, 'upgradeReady', { place: placeName(kind) });
       messages.push({ text, priority: 1, emphasis: quotedTerms(text), expression: 'smile' });
     }
   }
@@ -392,7 +400,7 @@ export function managerResearchHelp(world, tab, speaker) {
     for (const definition of techDefinitions) {
       const offer = techOffer(world, definition.key);
       if (!offer?.eligible || !offer.affordable) continue;
-      const text = researchHelpCopy(speaker, 'tech', { name: definition.name });
+      const text = researchHelpCopy(speaker, 'tech', { name: techName(definition.key) });
       messages.push({ text, emphasis: quotedTerms(text), expression: 'smile', priority: 1 });
     }
   }
@@ -403,9 +411,7 @@ export function managerResearchHelp(world, tab, speaker) {
 export function managerContextHelp(role, gender, type, details = {}) {
   const text = contextHelpCopy(role, gender, type, details);
   if (!text) return null;
-  const introductionEmphasis = { 角色管理: ['好感', '今日心愿', '送礼', '切换角色'], 设置: ['声音', '存档'],
-    统计: ['生产状态', '库存估值', '累计收入'], 出售庄园历史: ['时间', '产值'],
-    图鉴: ['材料', '来源', '用途', '研发条件'], 出售庄园: ['高级研发点', '新一轮配置'] };
-  const emphasis = quotedTerms(text, type === 'introduction' ? introductionEmphasis[details.page] ?? [] : []);
+  const introduction = type === 'introduction' ? introductionKey(details.page) : null;
+  const emphasis = quotedTerms(text, introduction ? tList('help.introductionEmphasis.' + introduction) : []);
   return { text, emphasis, expression: type === 'missing' ? 'sad' : 'smile' };
 }

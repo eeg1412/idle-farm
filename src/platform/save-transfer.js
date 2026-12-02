@@ -1,12 +1,13 @@
 import catalog from '../content/game-data.json' with { type: 'json' };
 import { worldSchemaVersion } from '../game/world.js';
+import { t } from '../i18n/index.js';
 import { decodeWorldRecord, encodeWorldRecord } from './world-save.js';
 
 const format = 'idle-farm-save';
 const formatVersion = 2;
 const gameVersion = catalog.version;
 const balanceVersion = catalog.balanceVersion;
-export const saveFormatMessage = '存档格式与当前游戏不匹配。';
+export const saveFormatMessage = () => t('save.error.formatMismatch');
 
 export function saveTransferError(message, cause, code) {
   const error = new Error(message, { cause });
@@ -22,38 +23,38 @@ export function createSaveTransfer({ development = false, browser = window } = {
 
   function decode(text) {
     let packet;
-    try { packet = JSON.parse(text.replace(/^\uFEFF/, '')); }
-    catch (cause) { throw saveTransferError('存档内容无法读取，请选择完整的存档文件。', cause, 'import-invalid-json'); }
+    try { packet = JSON.parse(text.replace(/^﻿/, '')); }
+    catch (cause) { throw saveTransferError(t('save.error.invalidJson'), cause, 'import-invalid-json'); }
     if (!packet || typeof packet !== 'object' || Array.isArray(packet) || packet.format !== format) {
-      throw saveTransferError('这不是放置庄园导出的存档文件，请重新选择。', undefined, 'import-invalid-format');
+      throw saveTransferError(t('save.error.invalidFormat'), undefined, 'import-invalid-format');
     }
     if (packet.formatVersion !== formatVersion || packet.schemaVersion !== worldSchemaVersion) {
-      throw saveTransferError(saveFormatMessage, undefined, 'import-version-mismatch');
+      throw saveTransferError(saveFormatMessage(), undefined, 'import-version-mismatch');
     }
     if (packet.environment !== environment) {
-      throw saveTransferError('存档环境不一致，开发存档与正式存档不能互相导入。', undefined, 'import-environment-mismatch');
+      throw saveTransferError(t('save.error.environmentMismatch'), undefined, 'import-environment-mismatch');
     }
     if (!packet.record || typeof packet.record !== 'object' || Array.isArray(packet.record)) {
-      throw saveTransferError('存档数据不完整或已损坏，无法导入。', undefined, 'import-corrupt-record');
+      throw saveTransferError(t('save.error.corruptRecord'), undefined, 'import-corrupt-record');
     }
     try {
       return { packet, world: decodeWorldRecord(packet.record) };
     } catch (cause) {
       if (cause.code === 'unsupported-version') {
-        throw saveTransferError(saveFormatMessage, cause, 'import-version-mismatch');
+        throw saveTransferError(saveFormatMessage(), cause, 'import-version-mismatch');
       }
-      throw saveTransferError('存档数据不完整或已损坏，无法导入。', cause, 'import-corrupt-record');
+      throw saveTransferError(t('save.error.corruptRecord'), cause, 'import-corrupt-record');
     }
   }
 
   function inspectSave(text) {
     if (typeof text !== 'string' || !text.trim()) {
-      throw saveTransferError('存档内容为空，请重新选择文件或粘贴完整存档。', undefined, 'import-empty');
+      throw saveTransferError(t('save.error.emptyText'), undefined, 'import-empty');
     }
     const { packet, world } = decode(text);
     const candidate = {
       world,
-      version: typeof packet.gameVersion === 'string' && packet.gameVersion ? packet.gameVersion : '未标注',
+      version: typeof packet.gameVersion === 'string' && packet.gameVersion ? packet.gameVersion : t('save.unknownVersion'),
       balanceVersion: typeof packet.balanceVersion === 'string' ? packet.balanceVersion : '',
       summary: {
         coins: world.coins, researchPoints: world.researchPoints,
@@ -68,7 +69,7 @@ export function createSaveTransfer({ development = false, browser = window } = {
 
   function resolveCandidate(candidate) {
     const text = candidate && candidates.get(candidate);
-    if (!text) throw saveTransferError('请重新读取存档后再确认导入。');
+    if (!text) throw saveTransferError(t('save.error.candidateExpired'));
     return decode(text).world;
   }
 
@@ -79,7 +80,7 @@ export function createSaveTransfer({ development = false, browser = window } = {
         format, formatVersion, gameVersion, balanceVersion, schemaVersion: worldSchemaVersion, environment,
         record: encodeWorldRecord(world),
       });
-    } catch (cause) { throw saveTransferError('暂时无法整理存档，请稍后重试。', cause); }
+    } catch (cause) { throw saveTransferError(t('save.error.packFailed'), cause); }
     return {
       filename: `idle-farm-${gameVersion}-${environment}-${new Date().toISOString().replaceAll(':', '-')}.json`,
       text,
@@ -88,7 +89,7 @@ export function createSaveTransfer({ development = false, browser = window } = {
 
   async function readImportFile(file) {
     if (!file || file.size === 0) {
-      throw saveTransferError('存档文件为空，请重新选择完整的存档文件。', undefined, 'import-empty');
+      throw saveTransferError(t('save.error.emptyFile'), undefined, 'import-empty');
     }
     try {
       let text;
@@ -102,43 +103,43 @@ export function createSaveTransfer({ development = false, browser = window } = {
           reader.readAsText(file, 'UTF-8');
         });
       } else {
-        throw saveTransferError('当前浏览器无法读取存档文件，请改用粘贴存档文本。', undefined, 'import-read-unsupported');
+        throw saveTransferError(t('save.error.readUnsupported'), undefined, 'import-read-unsupported');
       }
       if (typeof text !== 'string' || !text.trim()) {
-        throw saveTransferError('存档文件为空，请重新选择完整的存档文件。', undefined, 'import-empty');
+        throw saveTransferError(t('save.error.emptyFile'), undefined, 'import-empty');
       }
       return text;
     } catch (cause) {
       if (cause?.userMessage) throw cause;
-      throw saveTransferError('无法读取所选存档文件，请重新选择或改用粘贴导入。', cause, 'import-read-failed');
+      throw saveTransferError(t('save.error.readFailed'), cause, 'import-read-failed');
     }
   }
 
   async function captureImport() {
     if (typeof browser.showOpenFilePicker !== 'function') {
-      throw saveTransferError('当前浏览器不支持文件选择，请在此面板粘贴存档文本，或拖入 JSON 文件。',
+      throw saveTransferError(t('save.error.pickerUnsupported'),
         undefined, 'import-picker-unsupported');
     }
     let handle;
     try {
       [handle] = await browser.showOpenFilePicker({
         multiple: false,
-        types: [{ description: '放置庄园存档', accept: { 'application/json': ['.json'] } }],
+        types: [{ description: t('save.fileType'), accept: { 'application/json': ['.json'] } }],
       });
     } catch (cause) {
       // 空结果只表示未取得文件，不据此判定用户取消了选择。
       if (cause?.name === 'AbortError') return null;
       if (cause?.name === 'NotAllowedError' || cause?.name === 'SecurityError') {
-        throw saveTransferError('当前页面未获准选择存档文件，可能受隐私模式或权限限制。请在此面板粘贴存档文本，或拖入 JSON 存档文件。',
+        throw saveTransferError(t('save.error.pickerDenied'),
           cause, 'import-picker-denied');
       }
-      throw saveTransferError('无法打开存档文件选择器，请重试，或在此面板粘贴存档文本／拖入 JSON 存档文件。', cause, 'import-picker-failed');
+      throw saveTransferError(t('save.error.pickerFailed'), cause, 'import-picker-failed');
     }
     if (!handle) return null;
     let file;
     try { file = await handle.getFile(); }
     catch (cause) {
-      throw saveTransferError('无法访问所选存档文件，可能受隐私模式或权限限制。请重新选择，或在此面板粘贴存档文本／拖入 JSON 存档文件。', cause, 'import-read-denied');
+      throw saveTransferError(t('save.error.readDenied'), cause, 'import-read-denied');
     }
     return readImportFile(file);
   }
@@ -147,14 +148,14 @@ export function createSaveTransfer({ development = false, browser = window } = {
     try {
       if (!clipboard()?.readText) throw new Error('Clipboard unavailable');
       return await clipboard().readText();
-    } catch (cause) { throw saveTransferError('无法读取剪贴板，请在存档面板粘贴或拖入文件。', cause); }
+    } catch (cause) { throw saveTransferError(t('save.error.clipboardRead'), cause); }
   }
 
   async function copyText(text) {
     try {
       if (!clipboard()?.writeText) throw new Error('Clipboard unavailable');
       await clipboard().writeText(text);
-    } catch (cause) { throw saveTransferError('无法复制存档，请使用下载保存。', cause); }
+    } catch (cause) { throw saveTransferError(t('save.error.copyFailed'), cause); }
   }
 
   async function download({ filename, text }) {
@@ -165,7 +166,7 @@ export function createSaveTransfer({ development = false, browser = window } = {
       link.href = url;
       link.download = filename;
       link.click();
-    } catch (cause) { throw saveTransferError('无法下载存档，请使用复制保存。', cause); }
+    } catch (cause) { throw saveTransferError(t('save.error.downloadFailed'), cause); }
     finally { if (url) browser.setTimeout(() => browser.URL.revokeObjectURL(url), 60000); }
   }
 

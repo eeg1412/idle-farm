@@ -1,30 +1,36 @@
 import { merchantProductionGate, merchantSalesGate, merchantStatus, merchantTradeOffer } from '../game/merchant.js';
 import { managerStatus } from '../game/managers.js';
-import { catalog } from '../game/world.js';
 import { compact } from './numbers.js';
+import { t } from '../i18n/index.js';
+import { itemName } from '../i18n/game-text.js';
+import { pageLabel } from '../i18n/nav-text.js';
 
 const compactRow = { compact: true };
 const note = { fontSize: 13, muted: true };
-const pieces = (count) => compact(count) + ' 件';
-const coins = (value) => compact(value) + ' 金币';
+const pieces = (count) => t('merchant.pieces', { count: compact(count) });
+const coins = (value) => t('merchant.coins', { amount: compact(value) });
 const atPercent = (count, percent) => count * BigInt(percent) / 100n;
 // Names the coin shortfall; keeps the given fallback when cost or balance are unusable.
 const coinShortfall = (cost, balance, fallback) =>
-  typeof cost === 'bigint' && typeof balance === 'bigint' && cost > balance ? '金币还差 ' + compact(cost - balance) : fallback;
+  typeof cost === 'bigint' && typeof balance === 'bigint' && cost > balance
+    ? t('merchant.coinShortfall', { amount: compact(cost - balance) }) : fallback;
+// Internal tab keys (kept by canvas-ui across page switches); labels come from the language pack.
+const tabKeys = ['买入', '卖出'];
+const tabLabel = (key) => t(key === '卖出' ? 'merchant.tab.sell' : 'merchant.tab.buy');
 
 export function renderMerchantEntry(ui) {
-  ui.button('行脚商', () => ui.go('行脚商'), { indicator: Boolean(managerStatus(ui.w, 'merchant')?.claim) });
+  ui.button(pageLabel('行脚商'), () => ui.go('行脚商'), { indicator: Boolean(managerStatus(ui.w, 'merchant')?.claim) });
 }
 
 function restockDialog(ui) {
-  ui.dialog('手动换货', (panel) => {
+  ui.dialog(t('merchant.restock.title'), (panel) => {
     const { day, run, version, unlocked, restocksRemaining } = merchantStatus(panel.w);
-    panel.text('换货会替换当前货架和求购品。');
-    panel.row('今日剩余', compact(restocksRemaining) + ' 次', compactRow);
+    panel.text(t('merchant.restock.body'));
+    panel.row(t('merchant.restock.remaining'), t('merchant.restock.times', { count: compact(restocksRemaining) }), compactRow);
     panel.buttons([
-      { label: '取消', onClick: panel.close },
-      { label: '确认换货', tone: 'gold', disabled: !unlocked || restocksRemaining === 0n,
-        reason: unlocked ? '今天已经换过货了' : '行脚商还没来摆摊',
+      { label: t('common.cancel'), onClick: panel.close },
+      { label: t('merchant.restock.confirm'), tone: 'gold', disabled: !unlocked || restocksRemaining === 0n,
+        reason: unlocked ? t('merchant.restock.usedUp') : t('merchant.restock.notOpen'),
         onClick: () => panel.action('restockMerchant', { day, run, version }) },
     ]);
   }, { center: true, maxHeight: 290 });
@@ -78,7 +84,7 @@ function quantityControls(card, ui, editor, available) {
   const relative = Number(count * 100n / maximum);
   const percent = selectedPercent ?? relative;
   const share = selectedPercent === undefined && count > 0n && relative === 0 ? '<1%' : percent + '%';
-  card.row('已选 ' + pieces(count), share, compactRow);
+  card.row(t('merchant.quantity.selected', { pieces: pieces(count) }), share, compactRow);
   if (maximum > 1n) {
     const setPercent = (value) => setQuantity(ui, editor, atPercent(maximum, value), value);
     if (editor.side === 'sell') {
@@ -99,14 +105,15 @@ function quantityControls(card, ui, editor, available) {
       });
     } else card.slider(percent, setPercent, { bubble: true });
     card.buttons([
-      { label: '1 件', onClick: () => setQuantity(ui, editor, 1n) },
+      { label: t('merchant.quantity.one'), onClick: () => setQuantity(ui, editor, 1n) },
       ...[25, 50, 100].map((value) => ({
-        label: value + '%', onClick: () => setPercent(value), disabled: atPercent(maximum, value) === 0n, reason: '这个比例凑不出一件',
+        label: value + '%', onClick: () => setPercent(value), disabled: atPercent(maximum, value) === 0n,
+        reason: t('merchant.quantity.percentEmpty'),
       })),
     ], { style: 'filter', compact: true });
   }
   if (available > 1n && available < count) {
-    card.button('改选 ' + pieces(available), () => setQuantity(ui, editor, available));
+    card.button(t('merchant.quantity.reselect', { pieces: pieces(available) }), () => setQuantity(ui, editor, available));
   }
 }
 
@@ -114,7 +121,7 @@ function shelf(ui, batch) {
   const { local } = ui;
   const rows = Object.keys(batch.stock).map((id) => merchantTradeOffer(ui.w, 'buy', id, 0n)).filter(Boolean);
   if (!rows.length) {
-    ui.empty('货架暂时没有商品。', { icon: 'menu-merchant' });
+    ui.empty(t('merchant.shelf.empty'), { icon: 'menu-merchant' });
     return;
   }
   const focusIndex = local.focusItem ? rows.findIndex(({ id }) => id === local.focusItem) : -1;
@@ -122,12 +129,12 @@ function shelf(ui, batch) {
   ui.scrollList(rows, (cell, offer) => {
     const { id, stock, unitPrice, maximum } = offer;
     const editor = local.editor?.id === id ? local.editor : undefined;
-    const detail = coins(unitPrice) + '/件 · 剩余 ' + pieces(stock);
+    const detail = t('merchant.shelf.detail', { price: coins(unitPrice), pieces: pieces(stock) });
     cell.card((card) => {
-      card.item(id, catalog.items[id].name, detail);
+      card.item(id, itemName(id), detail);
       if (editor) quantityControls(card, ui, editor, maximum);
-      else if (stock === 0n) card.text('已售罄', note);
-      else if (maximum === 0n) card.text(coinShortfall(unitPrice, ui.w.coins, '金币不足'), note);
+      else if (stock === 0n) card.text(t('merchant.shelf.soldOut'), note);
+      else if (maximum === 0n) card.text(coinShortfall(unitPrice, ui.w.coins, t('merchant.shelf.noCoins')), note);
     }, { padding: 8, style: editor ? undefined : 'subtle',
       onClick: !editor && maximum > 0n ? () => openQuantity(ui, 'buy', id) : undefined });
   }, { focusIndex });
@@ -136,22 +143,22 @@ function shelf(ui, batch) {
 function wantedGoods(ui, wanted) {
   const offer = wanted && merchantTradeOffer(ui.w, 'sell', wanted.id, 0n);
   if (!offer) {
-    ui.empty('本批没有求购品。', { icon: 'menu-merchant' });
+    ui.empty(t('merchant.wanted.empty'), { icon: 'menu-merchant' });
     return;
   }
   const { id, unitPrice, inventory, remaining, maximum } = offer;
   const editor = ui.local.editor;
   ui.card((card) => {
-    card.item(id, catalog.items[id].name, '收购 ' + wanted.multiplier / 100 + ' 倍 · ' + coins(unitPrice) + '/件');
+    card.item(id, itemName(id), t('merchant.wanted.detail', { multiplier: wanted.multiplier / 100, price: coins(unitPrice) }));
     card.stats([
-      { label: '在库', value: pieces(inventory) },
-      { label: '剩余可收', value: pieces(remaining) },
-      { label: '当前可卖', value: pieces(maximum) },
+      { label: t('merchant.wanted.inventory'), value: pieces(inventory) },
+      { label: t('merchant.wanted.remaining'), value: pieces(remaining) },
+      { label: t('merchant.wanted.sellable'), value: pieces(maximum) },
     ]);
     if (editor) quantityControls(card, ui, editor, maximum);
-    else if (remaining === 0n) card.text('本批求购已收满。', note);
-    else if (inventory === 0n) card.text('仓库暂时没有该品项。', note);
-    else card.button('选择数量', () => openQuantity(ui, 'sell', id), { tone: 'green' });
+    else if (remaining === 0n) card.text(t('merchant.wanted.full'), note);
+    else if (inventory === 0n) card.text(t('merchant.wanted.noStock'), note);
+    else card.button(t('merchant.wanted.choose'), () => openQuantity(ui, 'sell', id), { tone: 'green' });
   }, { padding: 8, style: editor ? undefined : 'subtle' });
 }
 
@@ -167,27 +174,27 @@ function quoteChanged(before, after) {
 }
 
 function unavailable(offer, balance) {
-  if (offer.count === 0n) return '请选择至少 1 件。';
+  if (offer.count === 0n) return t('merchant.unavailable.none');
   if (offer.side === 'buy') {
-    if (offer.count > offer.stock) return '货架余量不足，剩余 ' + pieces(offer.stock) + '。';
-    if (offer.total > balance) return '金币不足，还差 ' + coins(offer.total - balance) + '。';
+    if (offer.count > offer.stock) return t('merchant.unavailable.shelfShort', { pieces: pieces(offer.stock) });
+    if (offer.total > balance) return t('merchant.unavailable.coinsShort', { coins: coins(offer.total - balance) });
   } else {
-    if (offer.count > offer.remaining) return '求购余量不足，剩余可收 ' + pieces(offer.remaining) + '。';
-    if (offer.count > offer.inventory) return '仓库库存不足，当前在库 ' + pieces(offer.inventory) + '。';
+    if (offer.count > offer.remaining) return t('merchant.unavailable.wantedShort', { pieces: pieces(offer.remaining) });
+    if (offer.count > offer.inventory) return t('merchant.unavailable.stockShort', { pieces: pieces(offer.inventory) });
   }
-  return offer.canTrade ? undefined : '当前数量无法成交。';
+  return offer.canTrade ? undefined : t('merchant.unavailable.other');
 }
 
 function blockedReason(offer, balance) {
-  if (offer.count === 0n) return '先选个数量吧';
+  if (offer.count === 0n) return t('merchant.blocked.none');
   if (offer.side === 'buy') {
-    if (offer.count > offer.stock) return '货架上没这么多了';
-    if (offer.total > balance) return coinShortfall(offer.total, balance, '金币还不够');
+    if (offer.count > offer.stock) return t('merchant.blocked.shelf');
+    if (offer.total > balance) return coinShortfall(offer.total, balance, t('merchant.blocked.coins'));
   } else {
-    if (offer.count > offer.remaining) return '行脚商收不了这么多';
-    if (offer.count > offer.inventory) return '你的存货不够';
+    if (offer.count > offer.remaining) return t('merchant.blocked.wanted');
+    if (offer.count > offer.inventory) return t('merchant.blocked.stock');
   }
-  return '换个数量再试试';
+  return t('merchant.blocked.other');
 }
 
 function tradeFooter(ui, editor) {
@@ -196,34 +203,35 @@ function tradeFooter(ui, editor) {
   if (!offer) return;
   const quote = preview ? offer : editor.quote;
   const buy = editor.side === 'buy';
-  const label = buy ? '买入' : '卖出';
+  const side = buy ? 'buy' : 'sell';
   const changed = quoteChanged(quote, offer);
   const affectsReserve = !!reserveChanged(quote, offer);
   const maximumReserve = affectsReserve ? offer.reserveAffected : quote?.reserveAffected ?? offer.reserveAffected;
   const blocked = unavailable(offer, ui.w.coins);
   ui.footer((footer) => {
-    footer.row(label + ' ' + pieces(offer.count), coins(offer.total), compactRow);
+    footer.row(t(`merchant.trade.summary.${side}`, { pieces: pieces(offer.count) }), coins(offer.total), compactRow);
     if (blocked) footer.text(blocked, note);
-    else if (buy) footer.text('金币充足 · 余额 ' + coins(ui.w.coins), note);
-    else if (preview) footer.text('松手确定数量', note);
-    else if (editor.holdPending) footer.text('正在预留选定库存…', note);
-    else if (!editor.holdReady) footer.text('无法预留所选库存，请重新选择数量。', note);
-    else footer.text('已预留 ' + pieces(offer.count) + '库存', note);
+    else if (buy) footer.text(t('merchant.trade.balance', { coins: coins(ui.w.coins) }), note);
+    else if (preview) footer.text(t('merchant.trade.release'), note);
+    else if (editor.holdPending) footer.text(t('merchant.trade.reserving'), note);
+    else if (!editor.holdReady) footer.text(t('merchant.trade.reserveFailed'), note);
+    else footer.text(t('merchant.trade.reserved', { pieces: pieces(offer.count) }), note);
     if (changed) {
-      const detail = quote.unitPrice !== offer.unitPrice ? '单价现为 ' + coins(offer.unitPrice) + '/件。' :
-        affectsReserve ? '常驻保留量影响已变更。' : '';
-      footer.text('报价已更新。' + detail, note);
+      const detail = quote.unitPrice !== offer.unitPrice ? t('merchant.trade.newPrice', { price: coins(offer.unitPrice) }) :
+        affectsReserve ? t('merchant.trade.reserveChanged') : '';
+      footer.text(t('merchant.trade.updated', { detail }), note);
     }
-    if (maximumReserve > 0n) footer.text('本次最多动用 ' + pieces(maximumReserve) + '常驻保留库存。', note);
+    if (maximumReserve > 0n) footer.text(t('merchant.trade.reserveMax', { pieces: pieces(maximumReserve) }), note);
     footer.buttons([
-      { label: '取消', onClick: () => {
+      { label: t('common.cancel'), onClick: () => {
         if (editor.holdCount > 0n) void ui.reserveMerchantSale(null);
         delete ui.local.editor;
         ui.refresh();
       } },
-      { label: changed ? '按新报价确认' : '确认' + label, tone: 'gold',
+      { label: changed ? t('merchant.trade.confirmNew') : t(`merchant.trade.confirm.${side}`), tone: 'gold',
         disabled: Boolean(blocked || preview) || (!buy && !editor.holdReady),
-        reason: blocked ? blockedReason(offer, ui.w.coins) : preview || buy || editor.holdPending ? undefined : '正在给这笔买卖备货，稍等一下',
+        reason: blocked ? blockedReason(offer, ui.w.coins) : preview || buy || editor.holdPending ? undefined
+          : t('merchant.trade.preparing'),
         onClick: async () => {
           if (!ui.isActive() || ui.local.editor !== editor || editor.preview ||
               (!buy && (!editor.holdReady || editor.holdCount !== offer.count))) return;
@@ -248,16 +256,17 @@ function waitingForMerchant(ui, { producedCount, salesLevel12 }) {
   const salesProgress = salesReady ? 1 : Number(salesLevel12) / Number(merchantSalesGate);
 
   ui.card((card) => {
-    card.heading('开摊条件', { size: 19, aside: '商人未到', asideNoWrap: true });
+    card.heading(t('merchant.gate.title'), { size: 19, aside: t('merchant.gate.aside'), asideNoWrap: true });
     const condition = (description, progress, fraction, complete) => {
       card.text(description);
       card.text(progress + (complete ? ' ✓' : ''), { ...note, color: complete ? 0x297b34 : undefined });
       card.goalProgress(fraction, { complete });
     };
-    condition(`庄园、料坊、工房共出产 ${merchantProductionGate} 种物品`,
-      `已生产 ${producedCount} / ${merchantProductionGate} 种`, producedCount / merchantProductionGate, productionReady);
-    condition(`在仓库卖出庄园、料坊与工房的产物\n累计得款超过 ${salesTarget} 金币`,
-      `已得款 ${salesAmount} 金币`, salesProgress, salesReady);
+    condition(t('merchant.gate.production', { count: merchantProductionGate }),
+      t('merchant.gate.productionProgress', { count: producedCount, target: merchantProductionGate }),
+      producedCount / merchantProductionGate, productionReady);
+    condition(t('merchant.gate.sales', { amount: salesTarget }),
+      t('merchant.gate.salesProgress', { amount: salesAmount }), salesProgress, salesReady);
   }, { padding: 12 });
 }
 
@@ -265,13 +274,14 @@ export function renderMerchant(ui) {
   const status = merchantStatus(ui.w);
   if (!status.unlocked) return waitingForMerchant(ui, status);
   const tab = ui.local.tab === '卖出' ? '卖出' : '买入';
-  ui.row('金币余额', coins(ui.w.coins), { ...compactRow, icon: 'coin' });
-  ui.tabs(['买入', '卖出'], tab, ui.switchMerchantTab, { style: 'framed', sticky: true });
+  ui.row(t('merchant.balance'), coins(ui.w.coins), { ...compactRow, icon: 'coin' });
+  ui.tabs(tabKeys.map((key) => ({ key, label: tabLabel(key) })), tab, ui.switchMerchantTab,
+    { style: 'framed', sticky: true });
   if (status.restocksRemaining > 0n) {
-    ui.button('手动换货 · 剩 ' + compact(status.restocksRemaining) + ' 次', () => restockDialog(ui));
+    ui.button(t('merchant.restock.button', { count: compact(status.restocksRemaining) }), () => restockDialog(ui));
   }
   if (!status.batch) {
-    ui.empty('暂未进货。', { icon: 'menu-merchant' });
+    ui.empty(t('merchant.empty'), { icon: 'menu-merchant' });
     return;
   }
   if (tab === '买入') shelf(ui, status.batch);

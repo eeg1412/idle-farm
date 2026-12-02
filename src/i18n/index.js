@@ -1,0 +1,173 @@
+// 多语言核心：语言判定、语言包按需加载、词条取值与切换通知。
+// 只依赖动态 import 与可选的 localStorage／navigator，Node 环境下同样可用。
+
+export const fallbackLocale = 'zh-CN';
+export const locales = [{ code: 'zh-CN', nativeName: '简体中文' }]; // 自称名不进语言包
+
+const storageKey = 'idle-farm:locale';
+// 每种语言一个动态入口，构建后各自成块，主包不含语言文本。
+const loaders = {
+  'zh-CN': () => import('../locales/zh-CN/index.js'),
+};
+const simplifiedChinese = /^zh-(cn|hans|sg)$|^zh-hans-/;
+
+const packs = new Map();
+const listeners = new Set();
+const warned = new Set();
+let current = fallbackLocale;
+let storage;
+let pending;
+
+function developmentMode() {
+  try { return Boolean(import.meta.env?.DEV); } catch { return false; }
+}
+
+function warnOnce(key, reason) {
+  if (!developmentMode() || warned.has(key)) return;
+  warned.add(key);
+  console.warn(`[i18n] ${reason}: ${key}`);
+}
+
+function supported(code) {
+  return typeof code === 'string' && locales.some((entry) => entry.code === code);
+}
+
+function matchLocale(tag) {
+  if (typeof tag !== 'string' || !tag) return undefined;
+  const normalized = tag.trim().replaceAll('_', '-').toLowerCase();
+  if (simplifiedChinese.test(normalized)) return 'zh-CN';
+  const exact = locales.find((entry) => entry.code.toLowerCase() === normalized);
+  return exact?.code;
+}
+
+export function resolveLocale(candidates) {
+  const list = Array.isArray(candidates) ? candidates : candidates == null ? [] : [candidates];
+  for (const tag of list) {
+    const code = matchLocale(tag);
+    if (code) return code;
+  }
+  return fallbackLocale;
+}
+
+function readStored() {
+  try {
+    const value = storage?.getItem(storageKey);
+    return supported(value) ? value : undefined;
+  } catch { return undefined; }
+}
+
+function writeStored(code) {
+  try { storage?.setItem(storageKey, code); } catch { /* 写入失败时下次按首次判定处理 */ }
+}
+
+async function loadPack(code) {
+  if (packs.has(code)) return packs.get(code);
+  const module = await loaders[code]();
+  const pack = module.default;
+  packs.set(code, pack);
+  return pack;
+}
+
+async function loadWithFallback(code) {
+  await Promise.all([loadPack(code), code === fallbackLocale ? undefined : loadPack(fallbackLocale)]);
+}
+
+function browserLanguages(env) {
+  if (Object.hasOwn(env, 'languages')) {
+    const value = env.languages;
+    if (Array.isArray(value) && value.length) return value;
+    if (typeof value === 'string') return [value];
+  }
+  const navigator = globalThis.navigator;
+  if (Array.isArray(navigator?.languages) && navigator.languages.length) return [...navigator.languages];
+  return navigator?.language ? [navigator.language] : [];
+}
+
+export async function initI18n(env = { storage: globalThis.localStorage, languages: globalThis.navigator?.languages }) {
+  try { storage = Object.hasOwn(env, 'storage') ? env.storage : globalThis.localStorage; }
+  catch { storage = undefined; }
+  const code = readStored() ?? resolveLocale(browserLanguages(env));
+  await loadWithFallback(code);
+  current = code;
+  return current;
+}
+
+export async function setLocale(code) {
+  if (!supported(code)) throw new Error(`Unsupported locale: ${code}`);
+  if (code === current && packs.has(code)) {
+    pending = undefined;
+    return current;
+  }
+  const request = pending = loadWithFallback(code);
+  await request;
+  // 只采用最后一次请求的结果。
+  if (pending !== request) return current;
+  pending = undefined;
+  current = code;
+  writeStored(code);
+  for (const listener of [...listeners]) {
+    try { listener(code); } catch (error) { console.error(error); }
+  }
+  return current;
+}
+
+export function getLocale() {
+  return current;
+}
+
+function lookup(code, key) {
+  let node = packs.get(code)?.messages;
+  for (const part of key.split('.')) {
+    if (node == null || typeof node !== 'object' || !Object.hasOwn(node, part)) return undefined;
+    node = node[part];
+  }
+  return node;
+}
+
+function find(key) {
+  if (typeof key !== 'string' || !key) return undefined;
+  const value = lookup(current, key);
+  if (value !== undefined) return value;
+  return current === fallbackLocale ? undefined : lookup(fallbackLocale, key);
+}
+
+function format(text, params) {
+  if (!params) return text;
+  return text.replace(/\{(\w+)\}/g, (match, name) =>
+    Object.hasOwn(params, name) ? String(params[name]) : match);
+}
+
+export function t(key, params) {
+  const value = find(key);
+  if (typeof value === 'string') return format(value, params);
+  if (value === undefined) warnOnce(key, 'missing text');
+  else warnOnce(key, 'text is not a string');
+  return String(key);
+}
+
+export function tList(key) {
+  const value = find(key);
+  if (typeof value === 'string') return [value];
+  if (Array.isArray(value)) return value.filter((entry) => typeof entry === 'string');
+  if (value === undefined) warnOnce(key, 'missing text');
+  else warnOnce(key, 'text is not a string list');
+  return [String(key)];
+}
+
+export function hasText(key) {
+  const value = find(key);
+  return typeof value === 'string' || Array.isArray(value);
+}
+
+export function onLocaleChange(listener) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+export function localeTypography() {
+  const meta = packs.get(current)?.meta ?? packs.get(fallbackLocale)?.meta;
+  return {
+    fontFamily: meta?.fontFamily ?? 'system-ui, sans-serif',
+    lineBreak: meta?.lineBreak === 'word' ? 'word' : 'cjk',
+  };
+}

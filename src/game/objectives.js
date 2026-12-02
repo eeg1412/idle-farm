@@ -179,118 +179,106 @@ const sumProduced = (world, predicate) => Object.entries(world.stats.produced)
   .reduce((total, [, count]) => total + count, 0n);
 
 const qualityDraws = (world) => world.qualityDraws;
-const qualityTask = (id) => [id, `品质抽取 ${qualityDrawTaskTargets[id]} 次`, '累计完成 {目标} 次品质抽取',
-  research, qualityDraws, qualityDrawTaskTargets[id]];
+const qualityTask = (id) => [id, research, qualityDraws, qualityDrawTaskTargets[id]];
 
-const plotCondition = '累计购买至少 {目标} 块额外田地';
-const fieldLevelCondition = '将任意一块田地升到 {目标} 级';
-const stationLevelCondition = '将任意料坊位或工房位升到 {目标} 级';
-const recipeCondition = '研发至少 {目标} 种商品配方';
-const codexCondition = '解锁至少 {目标} 种图鉴物品';
-const facilityLevelCondition = '将任意田地、养殖场、鱼塘或矿洞升到 {目标} 级';
-const techCondition = '永久科技的总等级达到 {目标} 级';
-const runCondition = '累计出售庄园至少 {目标} 次';
-
-// Tuples are [id, name, condition, destination, count(world), required = 1n, branch].
+// Tuples are [id, destination, count(world), required = 1n, branch]. Titles and conditions
+// live in the locale (`game.objective.<id>`).
 const mainGuide = [
-  ['firstHarvest', '第一次收成', '让至少 {目标} 份小麦入库', field, (world) => produced(world, 'C01')],
-  ['firstFlour', '磨出面粉', '加工并入库至少 {目标} 份面粉', processing, (world) => produced(world, 'I01')],
-  ['breadRecipe', '研发乡村面包', '解锁乡村面包的商品配方', research, (world) => learned(world, 'P01')],
-  ['firstBread', '烤出乡村面包', '制作并入库至少 {目标} 份乡村面包', refining, (world) => produced(world, 'P01')],
-  ['firstOrder', '完成1件订单', '成功交付至少 {目标} 件订单', destination('订单中心'), (world) => world.stats.ordersCompleted ?? 0n],
-  ['firstSale', '第一次出货', '通过仓库或订单出货至少 {目标} 件', warehouse, (world) => world.stats.sold],
-  ['firstPlot', '扩建田地', plotCondition, field, (world) => world.stats.plots],
-  ['firstUpgrade', '田地升级', fieldLevelCondition, field, (world) => maxLevel(world.facilities.C), 2n],
-  ['firstSeed', '研发甘蔗', '解锁甘蔗种子', research, (world) => learned(world, 'C02')],
-  ['firstSwitch', '改种新作物', '在任意田地种下小麦以外的作物', field,
+  ['firstHarvest', field, (world) => produced(world, 'C01')],
+  ['firstFlour', processing, (world) => produced(world, 'I01')],
+  ['breadRecipe', research, (world) => learned(world, 'P01')],
+  ['firstBread', refining, (world) => produced(world, 'P01')],
+  ['firstOrder', destination('订单中心'), (world) => world.stats.ordersCompleted ?? 0n],
+  ['firstSale', warehouse, (world) => world.stats.sold],
+  ['firstPlot', field, (world) => world.stats.plots],
+  ['firstUpgrade', field, (world) => maxLevel(world.facilities.C), 2n],
+  ['firstSeed', research, (world) => learned(world, 'C02')],
+  ['firstSwitch', field,
     (world) => countWhere(world.facilities.C, (slot) => slot.recipe && slot.recipe !== 'C01')],
-  ['reserveStock', '设置保留量', '为任一物品设置大于 0 的加工保留量', warehouse,
+  ['reserveStock', warehouse,
     (world) => BigInt(Object.keys(world.reserves).length)],
-  ['addProcessor', '添置料坊位', '拥有至少 {目标} 个料坊位', processing, (world) => BigInt(world.stations.I.length), 2n],
-  ['addRefinery', '添置工房位', '拥有至少 {目标} 个工房位', refining, (world) => BigInt(world.stations.P.length), 2n],
-  ['stationUpgrade', '升级工位', stationLevelCondition, processing, (world) => maxLevel(allStations(world)), 2n],
-  ['recipeTrio', '扩充配方', recipeCondition, research, (world) => countWhere(world.unlocked, (id) => id.startsWith('P')), 3n],
-  ['fieldLevel10', '田地十级', fieldLevelCondition, field, (world) => maxLevel(world.facilities.C), 10n],
-  ['codex20', '图鉴收录', codexCondition, codex, unlockedCount, 20n],
+  ['addProcessor', processing, (world) => BigInt(world.stations.I.length), 2n],
+  ['addRefinery', refining, (world) => BigInt(world.stations.P.length), 2n],
+  ['stationUpgrade', processing, (world) => maxLevel(allStations(world)), 2n],
+  ['recipeTrio', research, (world) => countWhere(world.unlocked, (id) => id.startsWith('P')), 3n],
+  ['fieldLevel10', field, (world) => maxLevel(world.facilities.C), 10n],
+  ['codex20', codex, unlockedCount, 20n],
 ];
 
 // Displayed after the first sale. Tasks moved here keep their IDs, conditions and receipts.
-const buyLivestockCondition = '累计购买至少 {目标} 座养殖场';
-const buyFishCondition = '累计购买至少 {目标} 座鱼塘';
-const buyMineCondition = '累计购买至少 {目标} 座矿洞';
 const introductionBranches = [
-  ['livestockIntro', '建造第一座养殖场', buyLivestockCondition, livestock, (world) => world.stats.boughtL, 1n, '畜牧'],
-  ['collectLivestock', '畜牧产物入库', '生产并入库至少 {目标} 份畜牧产物', livestock,
+  ['livestockIntro', livestock, (world) => world.stats.boughtL, 1n, '畜牧'],
+  ['collectLivestock', livestock,
     (world) => sumProduced(world, (item) => item?.kind === 'L'), 1n, '畜牧'],
-  ['buildLivestock', '建造第二座养殖场', buyLivestockCondition, livestock, (world) => world.stats.boughtL, 2n, '畜牧'],
-  ['livestockUpgrade', '养殖场升级', '将任意一座养殖场升到 {目标} 级', livestock,
+  ['buildLivestock', livestock, (world) => world.stats.boughtL, 2n, '畜牧'],
+  ['livestockUpgrade', livestock,
     (world) => maxLevel(world.facilities.L), 5n, '畜牧'],
-  ['firstLivestockProcessing', '加工畜牧原料', '加工并入库至少 {目标} 份畜牧中间产物', processing,
+  ['firstLivestockProcessing', processing,
     (world) => sumProduced(world, (item) => item?.kind === 'IL'), 1n, '畜牧'],
-  ['fishIntro', '建造第一座鱼塘', buyFishCondition, fish, (world) => world.stats.boughtF, 1n, '水产'],
-  ['collectFish', '鱼类入库', '养殖并入库至少 {目标} 条鱼', fish,
+  ['fishIntro', fish, (world) => world.stats.boughtF, 1n, '水产'],
+  ['collectFish', fish,
     (world) => sumProduced(world, (item) => item?.kind === 'F'), 1n, '水产'],
-  ['buildFish', '建造第二座鱼塘', buyFishCondition, fish, (world) => world.stats.boughtF, 2n, '水产'],
-  ['fishUpgrade', '鱼塘升级', '将任意一座鱼塘升到 {目标} 级', fish, (world) => maxLevel(world.facilities.F), 5n, '水产'],
-  ['firstFishProcessing', '加工水产原料', '加工并入库至少 {目标} 份水产中间产物', processing,
+  ['buildFish', fish, (world) => world.stats.boughtF, 2n, '水产'],
+  ['fishUpgrade', fish, (world) => maxLevel(world.facilities.F), 5n, '水产'],
+  ['firstFishProcessing', processing,
     (world) => sumProduced(world, (item) => item?.kind === 'IF'), 1n, '水产'],
-  ['miningIntro', '建造第一座矿洞', buyMineCondition, mining, (world) => world.stats.boughtM, 1n, '矿业'],
-  ['collectMining', '矿产入库', '开采并入库至少 {目标} 份矿产', mining,
+  ['miningIntro', mining, (world) => world.stats.boughtM, 1n, '矿业'],
+  ['collectMining', mining,
     (world) => sumProduced(world, (item) => item?.kind === 'M'), 1n, '矿业'],
-  ['buildMine', '建造第二座矿洞', buyMineCondition, mining, (world) => world.stats.boughtM, 2n, '矿业'],
-  ['miningUpgrade', '矿洞升级', '将任意一座矿洞升到 {目标} 级', mining,
+  ['buildMine', mining, (world) => world.stats.boughtM, 2n, '矿业'],
+  ['miningUpgrade', mining,
     (world) => maxLevel(world.facilities.M), 5n, '矿业'],
-  ['firstMiningProcessing', '加工矿业原料', '加工并入库至少 {目标} 份矿业中间产物', processing,
+  ['firstMiningProcessing', processing,
     (world) => sumProduced(world, (item) => item?.kind === 'IM'), 1n, '矿业'],
-  ['firstMixedProduct', '制作复合商品', '制作并入库至少 {目标} 份复合商品', refining,
+  ['firstMixedProduct', refining,
     (world) => sumProduced(world, (item) => item?.kind.startsWith('P') && item.sources.length >= 2), 1n, '复合'],
-  ['newFarm', '经营交接', runCondition, farmSale, runs, 1n, '经营'],
-  ['firstTech', '永久科技', techCondition, research, techTotal, 1n, '经营'],
-  ['delegationTech', '代管时长', '将永久科技「代管时长」升到 {目标} 级', research,
+  ['newFarm', farmSale, runs, 1n, '经营'],
+  ['firstTech', research, techTotal, 1n, '经营'],
+  ['delegationTech', research,
     (world) => BigInt(world.tech.delegation ?? 0), 1n, '经营'],
 ];
 
 const longTerm = [
-  ['moreFields', '农地扩建', '当前拥有至少 {目标} 块额外田地', field,
+  ['moreFields', field,
     (world) => BigInt(Math.max(0, world.facilities.C.length - 2)), 10n],
-  ['farmIncome', '经营收入', '累计出货收入达到 {目标} 金币', warehouse, (world) => world.stats.lifetimeRevenue, 1_000_000_000_000n * coinScale],
-  ['recipeCollection', '工房配方集', recipeCondition, research,
+  ['farmIncome', warehouse, (world) => world.stats.lifetimeRevenue, 1_000_000_000_000n * coinScale],
+  ['recipeCollection', research,
     (world) => countWhere(world.unlocked, (id) => id.startsWith('P')), 25n],
   qualityTask('qualityCollection'),
-  ['milleCrepe', '南岛珍果千层', '制作并入库至少 {目标} 份该商品', refining, (world) => produced(world, 'P150')],
-  ['itemCollection', '完整图鉴', '解锁图鉴中的全部 {目标} 种物品', codex, unlockedCount, BigInt(Object.keys(catalog.items).length)],
+  ['milleCrepe', refining, (world) => produced(world, 'P150')],
+  ['itemCollection', codex, unlockedCount, BigInt(Object.keys(catalog.items).length)],
   qualityTask('qualityMaster'),
-  ['threeSectorGift', '紫苏双鱼牛汁千层御膳礼盒', '制作并入库至少 {目标} 份该商品', refining, (world) => produced(world, 'PT50')],
-  ['collection100', '图鉴百种', codexCondition, codex, unlockedCount, 100n],
-  ['collection200', '图鉴两百种', codexCondition, codex, unlockedCount, 200n],
-  ['collection300', '图鉴三百种', codexCondition, codex, unlockedCount, 300n],
-  ['collection400', '图鉴四百种', codexCondition, codex, unlockedCount, 400n],
+  ['threeSectorGift', refining, (world) => produced(world, 'PT50')],
+  ['collection100', codex, unlockedCount, 100n],
+  ['collection200', codex, unlockedCount, 200n],
+  ['collection300', codex, unlockedCount, 300n],
+  ['collection400', codex, unlockedCount, 400n],
   qualityTask('quality25'),
   qualityTask('quality50'),
   qualityTask('quality200'),
   qualityTask('quality400'),
-  ['facilityLevel50', '设施五十级', facilityLevelCondition, field, (world) => maxLevel(allFacilities(world)), 50n],
-  ['facilityLevel100', '设施百级', facilityLevelCondition, field, (world) => maxLevel(allFacilities(world)), 100n],
-  ['facilityLevel200', '设施两百级', facilityLevelCondition, field, (world) => maxLevel(allFacilities(world)), 200n],
-  ['facilityLevel400', '设施四百级', facilityLevelCondition, field, (world) => maxLevel(allFacilities(world)), 400n],
-  ['stationLevel10', '工位十级', stationLevelCondition, processing, (world) => maxLevel(allStations(world)), 10n],
-  ['stationLevel50', '工位五十级', stationLevelCondition, processing, (world) => maxLevel(allStations(world)), 50n],
-  ['stationLevel100', '工位百级', stationLevelCondition, processing, (world) => maxLevel(allStations(world)), 100n],
-  ['stationLevel200', '工位两百级', stationLevelCondition, processing, (world) => maxLevel(allStations(world)), 200n],
-  ['techLevel25', '科技累计25级', techCondition, research, techTotal, 25n],
-  ['techLevel100', '科技累计100级', techCondition, research, techTotal, 100n],
-  ['techLevel300', '科技累计300级', techCondition, research, techTotal, 300n],
-  ['techLevel600', '科技累计600级', techCondition, research, techTotal, 600n],
-  ['techLevel900', '科技累计900级', techCondition, research, techTotal, 900n],
-  ['techLevel1200', '科技全满', techCondition, research, techTotal, BigInt(techTotalLevels)],
-  ['runs5', '五次交接', runCondition, farmSale, runs, 5n],
-  ['runs20', '二十次交接', runCondition, farmSale, runs, 20n],
-  ['runs50', '五十次交接', runCondition, farmSale, runs, 50n],
-  ['runs100', '百次交接', runCondition, farmSale, runs, 100n],
-  ['livestockTop', '牛肉庄园', '解锁肉用黄牛品种', research, (world) => learned(world, 'L10')],
-  ['fishTop', '鲟鱼鱼塘', '解锁鲟鱼品种', research, (world) => learned(world, 'F10')],
-  ['miningTop', '宝石矿洞', '解锁紫宝石原矿', research, (world) => learned(world, 'M10')],
-  ['miningProduct', '锡衬铜盘鲈鱼片', '制作并入库至少 {目标} 份该商品', refining, (world) => produced(world, 'PM14')],
+  ['facilityLevel50', field, (world) => maxLevel(allFacilities(world)), 50n],
+  ['facilityLevel100', field, (world) => maxLevel(allFacilities(world)), 100n],
+  ['facilityLevel200', field, (world) => maxLevel(allFacilities(world)), 200n],
+  ['facilityLevel400', field, (world) => maxLevel(allFacilities(world)), 400n],
+  ['stationLevel10', processing, (world) => maxLevel(allStations(world)), 10n],
+  ['stationLevel50', processing, (world) => maxLevel(allStations(world)), 50n],
+  ['stationLevel100', processing, (world) => maxLevel(allStations(world)), 100n],
+  ['stationLevel200', processing, (world) => maxLevel(allStations(world)), 200n],
+  ['techLevel25', research, techTotal, 25n],
+  ['techLevel100', research, techTotal, 100n],
+  ['techLevel300', research, techTotal, 300n],
+  ['techLevel600', research, techTotal, 600n],
+  ['techLevel900', research, techTotal, 900n],
+  ['techLevel1200', research, techTotal, BigInt(techTotalLevels)],
+  ['runs5', farmSale, runs, 5n],
+  ['runs20', farmSale, runs, 20n],
+  ['runs50', farmSale, runs, 50n],
+  ['runs100', farmSale, runs, 100n],
+  ['livestockTop', research, (world) => learned(world, 'L10')],
+  ['fishTop', research, (world) => learned(world, 'F10')],
+  ['miningTop', research, (world) => learned(world, 'M10')],
+  ['miningProduct', refining, (world) => produced(world, 'PM14')],
 ];
 
 function floorTwoSignificantDigits(value) {
@@ -302,7 +290,7 @@ function floorTwoSignificantDigits(value) {
 
 const coinCaps = { ...generatedCoinCaps, firstTech: 1250n * coinScale, delegationTech: 2500n * coinScale };
 for (const [id, gate] of Object.entries(taskProductionGates)) coinCaps[id] = gate / 100n;
-for (const [id, , , , , required] of longTerm) {
+for (const [id, , , required] of longTerm) {
   if (id.startsWith('techLevel')) coinCaps[id] = 1250n * required * coinScale;
 }
 export const taskCoinRewards = Object.freeze(Object.fromEntries(Object.entries({
@@ -315,7 +303,7 @@ export const taskCoinRewards = Object.freeze(Object.fromEntries(Object.entries({
   return [id, capped < reward ? capped : reward];
 })));
 
-function progress(world, [id, name, condition, location, count, required = 1n, branch]) {
+function progress(world, [id, location, count, required = 1n, branch]) {
   // A task whose reward has been issued stays complete forever: later drops in its count
   // (selling the farm resets facilities, stations and fields) never reopen it. Displayed
   // progress is clamped to the target so it never exceeds it.
@@ -325,7 +313,7 @@ function progress(world, [id, name, condition, location, count, required = 1n, b
   const rewarded = world.taskRewards?.includes(id) ?? false;
   const done = rewarded || raw >= required && gateMet;
   const current = rewarded || raw >= required ? required : raw;
-  return { id, name, condition, ...location, current,
+  return { id, ...location, current,
     required, gate, gateMet, done,
     rewardCoins: taskCoinRewards[id], rewardResearchPoints: taskResearchPointRewards[id] ?? 0n,
     rewardCapsules: taskCapsuleRewards[id] ?? 0n, rewarded, ...(branch && { branch }) };

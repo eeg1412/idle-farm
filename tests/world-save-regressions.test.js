@@ -328,7 +328,7 @@ test('v7 transfer validates version and environment before confirmation and repl
     { ...packet, record: { ...packet.record, schemaVersion: undefined } },
   ]) {
     assert.throws(() => production.inspectSave(JSON.stringify(invalid)),
-      { code: 'import-version-mismatch', message: saveFormatMessage });
+      { code: 'import-version-mismatch', message: saveFormatMessage() });
   }
   assert.throws(() => development.inspectSave(text), { code: 'import-environment-mismatch' });
   assert.throws(() => production.inspectSave(development.exportWorld(source).text), { code: 'import-environment-mismatch' });

@@ -7,24 +7,44 @@ import { showProductionChain } from './item-chain.js';
 import { guideNeedsCoins, guideResearchFocus } from './manager-help.js';
 import { managerIds, managerStatus } from '../game/managers.js';
 import { orderItemTags } from '../game/orders.js';
+import { t } from '../i18n/index.js';
+import { itemName, itemSubject, objectiveCondition, objectiveTitle, sourceLabel } from '../i18n/game-text.js';
+import { pageLabel } from '../i18n/nav-text.js';
 
 const entries = Object.entries(catalog.items);
+// Tab values are internal identifiers; the shown text comes from the locale at draw time.
 const typeTabs = ['全部', '原料', '中间产物', '商品'];
 const sourceTabs = ['全部', '农业', '畜牧', '水产', '矿业'];
 const complexityTabs = ['全部', '单类', '双类', '三类', '四类'];
 const facilityTabs = { C: '田地', L: '畜牧', F: '鱼塘', M: '矿洞' };
+const typeKeys = { 原料: 'raw', 中间产物: 'intermediate', 商品: 'product' };
+const complexityKeys = { 单类: 'single', 双类: 'double', 三类: 'triple', 四类: 'quad' };
+
+function typeTabLabel(value) {
+  return typeKeys[value] ? t('management.filters.type.' + typeKeys[value]) : sourceLabel(value);
+}
+
+export function complexityLabel(value) {
+  return complexityKeys[value] ? t('management.filters.complexity.' + complexityKeys[value]) : sourceLabel(value);
+}
+
+// Draws tabs with localized labels while handing the internal value back to onSelect.
+function labeledTabs(ui, values, selected, onSelect, labelOf, options) {
+  const labels = values.map(labelOf);
+  ui.tabs(labels, labelOf(selected), (label) => onSelect(values[labels.indexOf(label)] ?? label), options);
+}
 
 const managementEntries = [
-  { page: '角色管理', icon: 'manager-directory', description: '查看管理员、送礼与切换角色' },
-  { page: '统计', icon: 'statistics', description: '查看产出、收入与经营进度' },
-  { page: '出售庄园历史', icon: 'sale-history', description: '查看历次出售时间与产值' },
-  { page: '图鉴', icon: 'nav-catalog', description: '查阅物品、配方与来源' },
-  { page: '出售庄园', icon: 'sale-reset', description: '预览出售收益与新一轮配置' },
+  { page: '角色管理', icon: 'manager-directory', description: 'management.hub.managers' },
+  { page: '统计', icon: 'statistics', description: 'management.hub.statistics' },
+  { page: '出售庄园历史', icon: 'sale-history', description: 'management.hub.saleHistory' },
+  { page: '图鉴', icon: 'nav-catalog', description: 'management.hub.catalog' },
+  { page: '出售庄园', icon: 'sale-reset', description: 'management.hub.farmSale' },
 ];
 
 export function renderManagement(ui) {
   for (const { page, icon, description } of managementEntries) {
-    ui.card((card) => card.item(icon, page, description), {
+    ui.card((card) => card.item(icon, pageLabel(page), t(description)), {
       padding: 16, gap: 12, style: 'navigation', onClick: () => ui.go(page),
       indicator: page === '角色管理' && managerIds.some((id) => managerStatus(ui.w, id).claim),
     });
@@ -38,7 +58,11 @@ function typeOf(item) {
 }
 
 function typeLabel(item) {
-  return { C: '作物', L: '畜牧原料', F: '水产原料', M: '矿产原料' }[item.kind] ?? typeOf(item);
+  return ['C', 'L', 'F', 'M'].includes(item.kind) ? t('management.kindLabel.' + item.kind) : typeTabLabel(typeOf(item));
+}
+
+function sourcesLabel(item) {
+  return item.sources.map(sourceLabel).join(' · ');
 }
 
 export function productComplexity(item) {
@@ -49,7 +73,9 @@ export function productComplexity(item) {
 export function hoursLabel(seconds) {
   const minutes = Math.ceil(seconds / 60);
   const remainder = minutes % 60;
-  return Math.floor(minutes / 60) + ' 小时' + (remainder ? ' ' + remainder + ' 分' : '');
+  const hours = Math.floor(minutes / 60);
+  return remainder ? t('management.duration.hoursMinutes', { hours, minutes: remainder })
+    : t('management.duration.hours', { hours });
 }
 
 function timeLabel(milliseconds) {
@@ -57,7 +83,9 @@ function timeLabel(milliseconds) {
   if (seconds >= 3600) return hoursLabel(seconds);
   const minutes = Math.floor(seconds / 60);
   const remainder = seconds % 60;
-  return minutes ? minutes + ' 分' + (remainder ? ' ' + remainder + ' 秒' : '') : seconds + ' 秒';
+  if (!minutes) return t('management.duration.seconds', { seconds });
+  return remainder ? t('management.duration.minutesSeconds', { minutes, seconds: remainder })
+    : t('management.duration.minutes', { minutes });
 }
 
 function showFilters(ui) {
@@ -70,10 +98,11 @@ function showFilters(ui) {
     local.scroll = 0;
     ui.refresh();
   };
-  ui.tabs(typeTabs, local.type, (value) => select('type', value), { sticky: true, style: 'framed' });
-  ui.tabs(sourceTabs, local.source, (value) => select('source', value), { style: 'framed', compact: true });
+  labeledTabs(ui, typeTabs, local.type, (value) => select('type', value), typeTabLabel, { sticky: true, style: 'framed' });
+  labeledTabs(ui, sourceTabs, local.source, (value) => select('source', value), sourceLabel, { style: 'framed', compact: true });
   if (local.type === '商品') {
-    ui.tabs(complexityTabs, local.complexity, (value) => select('complexity', value), { style: 'framed', compact: true });
+    labeledTabs(ui, complexityTabs, local.complexity, (value) => select('complexity', value), complexityLabel,
+      { style: 'framed', compact: true });
   }
 }
 
@@ -102,14 +131,15 @@ function showResearch(ui, id) {
 
 function salePanel(ui, id) {
   const state = { percent: 0, pending: false, revised: false };
-  ui.dialog('出售' + catalog.items[id].name, (panel) => {
+  ui.dialog(t('management.warehouse.sale.title', { name: itemName(id) }), (panel) => {
     const chosen = tradeOffer(panel.w, id, state.percent);
     if (!chosen) return;
     panel.card((entry) => {
       entry.feature(chosen.id, (body) => {
-        body.heading(catalog.items[id].name, { size: 18, marketRate: marketRate(panel.w, id) });
-        body.row('当前库存', chosen.inventory, { compact: true, divider: true });
-        body.row('单价', compact(chosen.price) + ' 金币', { compact: true });
+        body.heading(itemName(id), { size: 18, marketRate: marketRate(panel.w, id) });
+        body.row(t('management.warehouse.sale.inventory'), chosen.inventory, { compact: true, divider: true });
+        body.row(t('management.warehouse.sale.unitPrice'), t('management.units.coins', { amount: compact(chosen.price) }),
+          { compact: true });
       }, { ratio: 0.25 });
     }, { padding: 8, gap: 4 });
     panel.slider(state.percent, (percent) => {
@@ -118,18 +148,19 @@ function salePanel(ui, id) {
       state.revised = false;
       panel.refresh();
     }, { bubble: true });
-    panel.row('出售数量', chosen.count, { compact: true, divider: true });
-    panel.row('预计得款', chosen.gain, { compact: true, divider: true });
+    panel.row(t('management.warehouse.sale.count'), chosen.count, { compact: true, divider: true });
+    panel.row(t('management.warehouse.sale.gain'), chosen.gain, { compact: true, divider: true });
     if (chosen.reserveAffected > 0n) {
-      panel.text('本次将动用保留库存 ' + compact(chosen.reserveAffected) + ' 件。');
-      panel.row('出售后库存', compact(chosen.remaining));
+      panel.text(t('management.warehouse.sale.reserveUse', { count: compact(chosen.reserveAffected) }));
+      panel.row(t('management.warehouse.sale.remaining'), compact(chosen.remaining));
     }
-    if (state.revised) panel.text('售价或保留库存有变化，请核对后重新确认。');
+    if (state.revised) panel.text(t('management.warehouse.sale.revised'));
     panel.buttons([
-      { label: '取消', onClick: () => panel.close(), disabled: state.pending },
+      { label: t('common.cancel'), onClick: () => panel.close(), disabled: state.pending },
       {
-        label: '确认出售', tone: 'gold', disabled: !chosen.affordable || state.pending,
-        reason: state.pending ? undefined : chosen.inventory === 0n ? '仓库里还没有存货' : chosen.percent === 0 ? '先选个数量吧' : '比例太小，凑不出一件',
+        label: t('management.warehouse.sale.confirm'), tone: 'gold', disabled: !chosen.affordable || state.pending,
+        reason: state.pending ? undefined : chosen.inventory === 0n ? t('management.warehouse.noStock')
+          : chosen.percent === 0 ? t('management.warehouse.sale.pickAmount') : t('management.warehouse.sale.tooSmall'),
         onClick: async () => {
           if (state.pending) return;
           state.pending = true;
@@ -150,15 +181,18 @@ function salePanel(ui, id) {
 
 // Same wording and basis as the recipe picker: locked orders' items and their recursive inputs.
 function orderTagLabels(tags, id) {
-  return [tags.products.has(id) && '订单商品', tags.materials.has(id) && '订单原料'].filter(Boolean);
+  return [tags.products.has(id) && t('management.warehouse.orderTags.product'),
+    tags.materials.has(id) && t('management.warehouse.orderTags.material')].filter(Boolean);
 }
 
 const orderFilterTabs = ['全部', '订单', '非订单'];
+const orderFilterLabel = (value) => value === '订单' ? t('management.warehouse.batchSale.order')
+  : value === '非订单' ? t('management.warehouse.batchSale.nonOrder') : sourceLabel(value);
 
 function batchSalePanel(ui, filters) {
   const selected = new Set();
   let orderFilter = '全部';
-  ui.dialog('批量管理', (panel) => {
+  ui.dialog(t('management.warehouse.batch'), (panel) => {
     const tags = orderItemTags(panel.w);
     const quotes = warehouseEntries(panel.w, filters)
       .filter(([id]) => quantity(panel.w, id) > 0n)
@@ -169,44 +203,47 @@ function batchSalePanel(ui, filters) {
     for (const id of selected) {
       if (!available.has(id)) selected.delete(id);
     }
-    panel.row('已选品项', selected.size + ' / ' + quotes.length, { compact: true, noWrap: true });
-    panel.buttons(orderFilterTabs.map((label) => ({
-      label, tone: orderFilter === label ? 'green' : 'plain',
+    panel.row(t('management.warehouse.batchSale.selected'), selected.size + ' / ' + quotes.length, { compact: true, noWrap: true });
+    panel.buttons(orderFilterTabs.map((value) => ({
+      label: orderFilterLabel(value), tone: orderFilter === value ? 'green' : 'plain',
       onClick: () => {
-        orderFilter = label;
+        orderFilter = value;
         panel.refresh();
       },
     })), { style: 'filter' });
     panel.buttons([
-      { label: '全选', disabled: selected.size === quotes.length, reason: quotes.length ? '已经全选了' : '仓库里还没有存货', onClick: () => {
-        for (const id of available) selected.add(id);
-        panel.refresh();
-      } },
-      { label: '取消选择', disabled: selected.size === 0, reason: '还没选要卖的东西', onClick: () => {
+      { label: t('management.warehouse.batchSale.selectAll'), disabled: selected.size === quotes.length,
+        reason: quotes.length ? t('management.warehouse.batchSale.allSelected') : t('management.warehouse.noStock'), onClick: () => {
+          for (const id of available) selected.add(id);
+          panel.refresh();
+        } },
+      { label: t('management.warehouse.batchSale.clearSelection'), disabled: selected.size === 0,
+        reason: t('management.warehouse.batchSale.nothingSelected'), onClick: () => {
         selected.clear();
         panel.refresh();
       } },
     ]);
     if (quotes.length) {
       panel.selectionGrid(quotes.map(({ id, inventory, price, gain }) => ({
-        id, icon: id, label: catalog.items[id].name,
-        detail: '库存 ' + compact(inventory) + ' 件\n单价 ' + compact(price) + '\n总价 ' + compact(gain),
+        id, icon: id, label: itemName(id),
+        detail: t('management.warehouse.batchSale.gridDetail',
+          { count: compact(inventory), price: compact(price), total: compact(gain) }),
         marketRate: marketRate(panel.w, id), selected: selected.has(id), orderTags: orderTagLabels(tags, id),
       })), ({ id }) => {
         if (selected.has(id)) selected.delete(id);
         else selected.add(id);
         panel.refresh();
       });
-    } else panel.text('当前筛选无可出售库存。', { muted: true });
-    panel.button('批量出售', () => confirmBatchSale(panel, [...selected]), {
-      tone: 'gold', disabled: selected.size === 0, reason: '还没选要卖的东西',
+    } else panel.text(t('management.warehouse.batchSale.empty'), { muted: true });
+    panel.button(t('management.warehouse.batchSale.sell'), () => confirmBatchSale(panel, [...selected]), {
+      tone: 'gold', disabled: selected.size === 0, reason: t('management.warehouse.batchSale.nothingSelected'),
     });
   });
 }
 
 function confirmBatchSale(ui, ids) {
   const state = { percent: 0, pending: false, revised: false };
-  ui.dialog('批量出售', (panel) => {
+  ui.dialog(t('management.warehouse.batchSale.sell'), (panel) => {
     const quotes = ids.map((id) => tradeOffer(panel.w, id, state.percent));
     const total = { count: 0n, gain: 0n, reserveAffected: 0n };
     for (const quote of quotes) {
@@ -220,23 +257,25 @@ function confirmBatchSale(ui, ids) {
       state.revised = false;
       panel.refresh();
     };
-    panel.row('已选品项', ids.length, { compact: true, noWrap: true });
-    if (state.revised) panel.text('售价或保留库存有变化，请核对后重新确认。');
+    panel.row(t('management.warehouse.batchSale.selected'), ids.length, { compact: true, noWrap: true });
+    if (state.revised) panel.text(t('management.warehouse.sale.revised'));
     panel.slider(state.percent, setPercent, { bubble: true });
     panel.buttons([25, 50, 75, 100].map((percent) => ({
       label: percent + '%', tone: state.percent === percent ? 'green' : 'plain', disabled: state.pending,
       onClick: () => setPercent(percent),
     })), { style: 'filter' });
-    panel.row('出售数量', total.count, { compact: true, divider: true, noWrap: true });
-    panel.row('预计得款', compact(total.gain) + ' 金币', { compact: true, divider: true, noWrap: true });
+    panel.row(t('management.warehouse.sale.count'), total.count, { compact: true, divider: true, noWrap: true });
+    panel.row(t('management.warehouse.sale.gain'), t('management.units.coins', { amount: compact(total.gain) }),
+      { compact: true, divider: true, noWrap: true });
     if (total.reserveAffected > 0n) {
-      panel.text('本次将动用保留库存 ' + compact(total.reserveAffected) + ' 件。');
+      panel.text(t('management.warehouse.sale.reserveUse', { count: compact(total.reserveAffected) }));
     }
     panel.buttons([
-      { label: '取消', onClick: () => panel.close(), disabled: state.pending },
+      { label: t('common.cancel'), onClick: () => panel.close(), disabled: state.pending },
       {
-        label: '确认出售', tone: 'gold', disabled: total.count === 0n || state.pending,
-        reason: state.pending ? undefined : state.percent === 0 ? '先选个数量吧' : '比例太小，凑不出一件',
+        label: t('management.warehouse.sale.confirm'), tone: 'gold', disabled: total.count === 0n || state.pending,
+        reason: state.pending ? undefined : state.percent === 0 ? t('management.warehouse.sale.pickAmount')
+          : t('management.warehouse.sale.tooSmall'),
         onClick: async () => {
           if (state.pending) return;
           state.pending = true;
@@ -266,26 +305,26 @@ export function reservePanel(ui, id) {
     ui.refresh();
   };
   const normalize = (value) => value.replace(/[０-９]/g, (digit) => String(digit.charCodeAt(0) - 0xff10));
-  ui.dialog('加工保留量', (panel) => {
-    panel.item(id, catalog.items[id].name, undefined, { marketRate: marketRate(panel.w, id) });
-    panel.text('工位开批后，库存仍须达到此数量。');
-    panel.row('当前库存', quantity(panel.w, id));
-    panel.text('保留数量');
+  ui.dialog(t('management.warehouse.reserve.title'), (panel) => {
+    panel.item(id, itemName(id), undefined, { marketRate: marketRate(panel.w, id) });
+    panel.text(t('management.warehouse.reserve.hint'));
+    panel.row(t('management.warehouse.reserve.inventory'), quantity(panel.w, id));
+    panel.text(t('management.warehouse.reserve.amount'));
     if (state.digits) panel.fullNumber(BigInt(state.digits));
-    else panel.text('请输入保留量');
+    else panel.text(t('management.warehouse.reserve.placeholder'));
     for (const row of [['1', '2', '3'], ['4', '5', '6'], ['7', '8', '9']]) {
       panel.buttons(row.map((digit) => ({ label: digit, onClick: () => set(state.digits + digit), disabled: state.pending })));
     }
     panel.buttons([
-      { label: '清空', onClick: () => set(''), disabled: state.pending },
+      { label: t('management.warehouse.reserve.clear'), onClick: () => set(''), disabled: state.pending },
       { label: '0', onClick: () => set(state.digits + '0'), disabled: state.pending },
-      { label: '删除', onClick: () => set(state.digits.slice(0, -1)), disabled: state.pending },
+      { label: t('management.warehouse.reserve.delete'), onClick: () => set(state.digits.slice(0, -1)), disabled: state.pending },
     ]);
     panel.buttons([
-      { label: '取消', onClick: () => panel.close(), disabled: state.pending },
+      { label: t('common.cancel'), onClick: () => panel.close(), disabled: state.pending },
       {
-        label: '保存', tone: 'gold', disabled: state.pending || !state.digits,
-        reason: state.pending ? undefined : '先输入数量吧', onClick: async () => {
+        label: t('management.warehouse.reserve.save'), tone: 'gold', disabled: state.pending || !state.digits,
+        reason: state.pending ? undefined : t('management.warehouse.reserve.needDigits'), onClick: async () => {
           if (state.pending || !state.digits) return;
           state.pending = true;
           panel.refresh();
@@ -319,25 +358,26 @@ export function reservePanel(ui, id) {
 function warehouseDetail(ui, id) {
   const item = catalog.items[id];
   if (!item) return;
-  ui.dialog(item.name, (panel) => {
+  ui.dialog(itemName(id), (panel) => {
     const amount = quantity(panel.w, id);
-    panel.item(id, item.name, item.sources.join(' · ') + ' · ' + typeLabel(item), { marketRate: marketRate(panel.w, id) });
+    panel.item(id, itemName(id), sourcesLabel(item) + ' · ' + typeLabel(item), { marketRate: marketRate(panel.w, id) });
     for (const [label, value] of [
-      ['库存', amount],
-      ['品质（级）', BigInt(panel.w.quality[id] ?? 1)],
-      ['单价', marketUnitPrice(panel.w, id)],
-      ['加工保留量', panel.w.reserves[id] ?? 0n],
+      ['management.warehouse.detail.inventory', amount],
+      ['management.warehouse.detail.quality', BigInt(panel.w.quality[id] ?? 1)],
+      ['management.warehouse.detail.unitPrice', marketUnitPrice(panel.w, id)],
+      ['management.warehouse.reserve.title', panel.w.reserves[id] ?? 0n],
     ]) {
-      panel.text(label);
+      panel.text(t(label));
       panel.fullNumber(value);
     }
     panel.buttons([
-      { label: '加工保留量', onClick: () => reservePanel(panel, id) },
-      { label: '出售', tone: 'gold', onClick: () => salePanel(panel, id), disabled: amount <= 0n, reason: '仓库里还没有存货' },
+      { label: t('management.warehouse.reserve.title'), onClick: () => reservePanel(panel, id) },
+      { label: t('management.warehouse.sell'), tone: 'gold', onClick: () => salePanel(panel, id), disabled: amount <= 0n,
+        reason: t('management.warehouse.noStock') },
     ]);
     panel.buttons([
-      { label: '去生产线', onClick: () => showSource(panel, id) },
-      { label: '查看生产链', onClick: () => showProductionChain(panel, id) },
+      { label: t('management.warehouse.detail.goProduction'), onClick: () => showSource(panel, id) },
+      { label: t('management.warehouse.detail.chain'), onClick: () => showProductionChain(panel, id) },
     ]);
   });
 }
@@ -361,26 +401,26 @@ function sampleHourlyProduction(world) {
 }
 
 function showHourlyProduction(ui) {
-  ui.dialog('每小时产出与支出', (panel) => {
+  ui.dialog(t('management.warehouse.hourly.title'), (panel) => {
     const rows = panel.local.sampledValue ?? [];
-    panel.sampleProgress('每 3 秒更新一次');
+    panel.sampleProgress(t('management.warehouse.hourly.sampleEvery'));
     if (!rows.length) {
-      panel.empty('暂无已安排生产的设施或工位。');
+      panel.empty(t('management.warehouse.hourly.empty'));
       return;
     }
     panel.scrollList(rows, (row, { id, produced, consumed, net, starved, short }) => {
       const netValue = hourlyRateLabel(net, true);
       const netTone = netValue === '0' ? undefined : net < 0n ? 'danger' : 'green';
       const badges = [];
-      if (starved) badges.push({ label: '缺料', tone: 'danger' });
-      if (short) badges.push({ label: '不足', tone: 'danger' });
+      if (starved) badges.push({ label: t('management.warehouse.hourly.starved'), tone: 'danger' });
+      if (short) badges.push({ label: t('management.warehouse.hourly.short'), tone: 'danger' });
       row.card((cell) => {
-        cell.item(id, catalog.items[id].name, undefined,
+        cell.item(id, itemName(id), undefined,
           { marketRate: marketRate(panel.w, id), ...(badges.length ? { badges } : {}) });
         cell.stats([
-          { label: '产出', value: hourlyRateLabel(produced) },
-          { label: '支出', value: hourlyRateLabel(consumed) },
-          { label: '净变化', value: netValue, tone: netTone },
+          { label: t('management.warehouse.hourly.produced'), value: hourlyRateLabel(produced) },
+          { label: t('management.warehouse.hourly.consumed'), value: hourlyRateLabel(consumed) },
+          { label: t('management.warehouse.hourly.net'), value: netValue, tone: netTone },
         ]);
       }, { padding: 8, gap: 8 });
     });
@@ -390,31 +430,31 @@ function showHourlyProduction(ui) {
 function marketRows(ui, rates, showPrice) {
   const changes = Object.entries(rates).filter(([, rate]) => rate !== 0);
   if (!changes.length) {
-    ui.empty('暂无品项涨跌', { height: 72 });
+    ui.empty(t('management.warehouse.marketDetail.noChange'), { height: 72 });
     return;
   }
   ui.scrollList(changes, (row, [id, rate], index) => {
-    row.row(catalog.items[id].name, showPrice ? compact(marketUnitPrice(ui.w, id)) + ' 金币' : null,
+    row.row(itemName(id), showPrice ? t('management.units.coins', { amount: compact(marketUnitPrice(ui.w, id)) }) : null,
       { compact: true, divider: index < changes.length - 1, icon: id, marketRate: rate });
   });
 }
 
 function showMarket(ui) {
-  ui.dialog('市场行情', (panel) => {
+  ui.dialog(t('management.warehouse.market'), (panel) => {
     if (!marketIsActive(panel.w)) return;
     const { day, sequence, rates } = panel.w.market;
-    panel.heading('今日行情 · ' + day);
+    panel.heading(t('management.warehouse.marketDetail.today', { day }));
     marketRows(panel, rates, true);
     const forecast = marketForecast(panel.w);
     if (forecast) {
-      panel.heading('明日预测 · ' + forecast.day);
+      panel.heading(t('management.warehouse.marketDetail.tomorrow', { day: forecast.day }));
       marketRows(panel, forecast.rates, false);
     }
     if (panel.w.tech.marketManipulation > 0) {
       const remaining = marketResetsRemaining(panel.w);
-      panel.row('今日剩余重置', remaining + ' 次');
-      panel.button('重置今日行情', () => panel.action('resetMarket', day, sequence), {
-        tone: 'gold', disabled: remaining === 0, reason: '今天的重置次数用完了',
+      panel.row(t('management.warehouse.marketDetail.resetsLeft'), t('management.units.times', { count: remaining }));
+      panel.button(t('management.warehouse.marketDetail.reset'), () => panel.action('resetMarket', day, sequence), {
+        tone: 'gold', disabled: remaining === 0, reason: t('management.warehouse.marketDetail.noResets'),
       });
     }
   });
@@ -424,22 +464,22 @@ export function renderWarehouse(ui) {
   const obtained = warehouseEntries(ui.w);
   if (marketIsActive(ui.w)) {
     ui.buttons([
-      { label: '查看产出／支出图表', onClick: () => showHourlyProduction(ui) },
-      { label: '市场行情', onClick: () => showMarket(ui) },
+      { label: t('management.warehouse.chart'), onClick: () => showHourlyProduction(ui) },
+      { label: t('management.warehouse.market'), onClick: () => showMarket(ui) },
     ]);
-  } else ui.button('查看产出／支出图表', () => showHourlyProduction(ui));
+  } else ui.button(t('management.warehouse.chart'), () => showHourlyProduction(ui));
   ui.local.source ??= '全部';
   ui.local.type ??= '全部';
-  ui.tabs(typeTabs, ui.local.type, (type) => {
+  labeledTabs(ui, typeTabs, ui.local.type, (type) => {
     ui.local.type = type;
     ui.local.scroll = 0;
     ui.refresh();
-  }, { sticky: true, style: 'segmented' });
-  ui.tabs(sourceTabs, ui.local.source, (source) => {
+  }, typeTabLabel, { sticky: true, style: 'segmented' });
+  labeledTabs(ui, sourceTabs, ui.local.source, (source) => {
     ui.local.source = source;
     ui.local.scroll = 0;
     ui.refresh();
-  }, { style: 'filter', compact: true });
+  }, sourceLabel, { style: 'filter', compact: true });
   const filters = { type: ui.local.type, source: ui.local.source };
   const filtered = filters.type === '全部' && filters.source === '全部' ? obtained : warehouseEntries(ui.w, filters);
   const compactView = Boolean(ui.local.compactWarehouse);
@@ -448,61 +488,64 @@ export function renderWarehouse(ui) {
     ui.refresh();
   };
   ui.buttons([
-    { label: '批量管理', tone: 'gold', onClick: () => batchSalePanel(ui, filters),
-      disabled: !filtered.some(([id]) => quantity(ui.w, id) > 0n), reason: '仓库里还没有存货' },
-    { label: '缩小', onClick: () => setCompact(true), disabled: compactView, reason: '已经是缩小视图了' },
-    { label: '放大', onClick: () => setCompact(false), disabled: !compactView, reason: '已经是放大视图了' },
+    { label: t('management.warehouse.batch'), tone: 'gold', onClick: () => batchSalePanel(ui, filters),
+      disabled: !filtered.some(([id]) => quantity(ui.w, id) > 0n), reason: t('management.warehouse.noStock') },
+    { label: t('management.warehouse.shrink'), onClick: () => setCompact(true), disabled: compactView,
+      reason: t('management.warehouse.alreadyCompact') },
+    { label: t('management.warehouse.enlarge'), onClick: () => setCompact(false), disabled: !compactView,
+      reason: t('management.warehouse.alreadyLarge') },
   ]);
   if (!filtered.length) {
     if (!obtained.length) {
       ui.image('warehouse-empty-v1', Math.min(ui.width, 120), { center: true });
-      ui.text('库存 0', { muted: true, align: 'center' });
+      ui.text(t('management.warehouse.emptyStock'), { muted: true, align: 'center' });
       ui.buttons([
-        { label: '前往田地', onClick: () => ui.go('庄园', { tab: '田地' }) },
-        { label: '前往料坊', onClick: () => ui.go('工坊') },
+        { label: t('management.warehouse.goFields'), onClick: () => ui.go('庄园', { tab: '田地' }) },
+        { label: t('management.warehouse.goWorkshop'), onClick: () => ui.go('工坊') },
       ]);
     } else {
-      ui.text('库存 0', { muted: true });
+      ui.text(t('management.warehouse.emptyStock'), { muted: true });
     }
     return;
   }
   const tags = orderItemTags(ui.w);
   // Everything a card shows; the virtual list keys each row's measured shape by these values.
   const cards = filtered.map(([id, item]) => ({
-    id, item,
+    id, item, name: itemName(id),
     orderBadges: orderTagLabels(tags, id).map((label) => ({ label, tone: 'green' })),
     amount: quantity(ui.w, id),
-    quality: compact(ui.w.quality[id] ?? 1n) + ' 级',
-    price: compact(marketUnitPrice(ui.w, id)) + ' 金币',
+    quality: t('management.units.level', { level: compact(ui.w.quality[id] ?? 1n) }),
+    price: t('management.units.coins', { amount: compact(marketUnitPrice(ui.w, id)) }),
     rate: marketRate(ui.w, id),
   }));
-  const cardKey = ({ id, item, orderBadges, amount, quality, price, rate }) => [
-    compactView ? 'compact' : 'large', id, item.name, orderBadges.map(({ label }) => label).join('\u0003'),
+  const cardKey = ({ id, name, orderBadges, amount, quality, price, rate }) => [
+    compactView ? 'compact' : 'large', id, name, orderBadges.map(({ label }) => label).join('\u0003'),
     String(amount), quality, price, String(rate),
   ].join('\u0004');
-  ui.scrollList(cards, (cell, { id, item, orderBadges, amount, quality, price, rate }) => {
+  ui.scrollList(cards, (cell, { id, name, orderBadges, amount, quality, price, rate }) => {
     const open = () => warehouseDetail(ui, id);
     const drawActions = (row) => row.buttons([
-      { label: '详情', onClick: open },
-      { label: '出售', onClick: () => salePanel(ui, id), tone: 'gold', disabled: amount <= 0n, reason: '仓库里还没有存货' },
+      { label: t('management.warehouse.details'), onClick: open },
+      { label: t('management.warehouse.sell'), onClick: () => salePanel(ui, id), tone: 'gold', disabled: amount <= 0n,
+        reason: t('management.warehouse.noStock') },
     ], { style: 'production' });
     if (compactView) {
       cell.card((row) => {
-        row.row(item.name, null, { icon: id, marketRate: rate, compact: true });
+        row.row(name, null, { icon: id, marketRate: rate, compact: true });
         if (orderBadges.length) row.badges(orderBadges);
-        row.row('库存', amount, { compact: true, noWrap: true });
-        row.row('品质', quality, { compact: true, noWrap: true });
-        row.row('单价', price, { compact: true, noWrap: true });
+        row.row(t('management.warehouse.inventory'), amount, { compact: true, noWrap: true });
+        row.row(t('management.warehouse.quality'), quality, { compact: true, noWrap: true });
+        row.row(t('management.warehouse.unitPrice'), price, { compact: true, noWrap: true });
       }, { padding: 6, gap: 4, footer: drawActions });
       return;
     }
     cell.card((row) => {
       row.feature(id, (card) => {
-        card.heading(item.name, { marketRate: rate });
+        card.heading(name, { marketRate: rate });
         if (orderBadges.length) card.badges(orderBadges);
-        card.row('库存', amount, { style: 'metric', compact: true, divider: true, noWrap: true });
-        card.row('品质', quality, { compact: true });
-        card.row('单价', price, { compact: true });
+        card.row(t('management.warehouse.inventory'), amount, { style: 'metric', compact: true, divider: true, noWrap: true });
+        card.row(t('management.warehouse.quality'), quality, { compact: true });
+        card.row(t('management.warehouse.unitPrice'), price, { compact: true });
       }, { ratio: 0.28, onClick: open });
       drawActions(row);
     }, { padding: 8, gap: 6 });
@@ -546,41 +589,47 @@ function renderCatalogDetail(ui, id) {
   const artwork = id === 'PT50' ? 'scene-composite-gift' : id;
   ui.card((header) => {
     header.feature(artwork, (card) => {
-      card.heading(item.name);
+      const name = itemName(id);
+      card.heading(name);
       if (item.level) {
-        card.badges([{ label: productComplexity(item) }, { label: compact(item.level) + ' 级', tone: 'gold' }]);
+        card.badges([{ label: complexityLabel(productComplexity(item)) },
+          { label: t('management.units.level', { level: compact(item.level) }), tone: 'gold' }]);
       } else {
-        card.text(typeLabel(item) + ' · ' + item.sources.join(' · '));
+        card.text(typeLabel(item) + ' · ' + sourcesLabel(item));
       }
-      if (item.subject && item.subject !== item.name) {
-        const subjectLabel = item.kind === 'C' ? '树种' : '养殖对象';
-        card.text(subjectLabel + ' · ' + item.subject);
+      const subject = itemSubject(id);
+      if (subject && subject !== name) {
+        const subjectLabel = item.kind === 'C' ? t('management.catalog.treeSpecies') : t('management.catalog.farmedSubject');
+        card.text(subjectLabel + ' · ' + subject);
       }
-      card.row('基准单价', compact(item.price), { icon: 'coin', compact: true, divider: true });
-      card.row('基础耗时', timeLabel(item.durationMs), { icon: 'clock', compact: true, divider: true });
-      card.row('每批产出', compact(item.output) + ' 件', { icon: 'nav-warehouse', compact: true });
+      card.row(t('management.catalog.basePrice'), compact(item.price), { icon: 'coin', compact: true, divider: true });
+      card.row(t('management.catalog.baseDuration'), timeLabel(item.durationMs), { icon: 'clock', compact: true, divider: true });
+      card.row(t('management.catalog.batchOutput'), t('management.units.pieces', { count: compact(item.output) }),
+        { icon: 'nav-warehouse', compact: true });
     }, { ratio: 0.42, cover: artwork !== id, surface: 'none' });
   }, { padding: 8, gap: 7 });
   const materials = Object.entries(item.inputs);
   if (!materials.length) {
-    ui.card((card) => card.row('获取方式', { C: '农田收获', L: '养殖场产出', F: '鱼塘养殖', M: '矿洞开采' }[item.kind]));
+    ui.card((card) => card.row(t('management.catalog.obtain'),
+      ['C', 'L', 'F', 'M'].includes(item.kind) ? t('management.catalog.obtainBy.' + item.kind) : undefined));
   } else {
     const needed = materials.reduce((sum, [, amount]) => sum + BigInt(amount), 0n);
     ui.card((card) => {
-      card.heading('配方材料', {
-        aside: compact(materials.length) + ' 种 · 共 ' + compact(needed) + ' 件', asideNoWrap: true,
+      card.heading(t('management.catalog.materials'), {
+        aside: t('management.catalog.materialsAside', { kinds: compact(materials.length), count: compact(needed) }),
+        asideNoWrap: true,
       });
       card.detailRows(materials.map(([key, amount]) => ({
-        icon: key, label: catalog.items[key].name, value: compact(amount), onClick: () => openDetail(key),
+        icon: key, label: itemName(key), value: compact(amount), onClick: () => openDetail(key),
       })), { variant: 'recipe' });
     }, { padding: 8, gap: 7 });
   }
   const hasChain = materials.length > 0 || entries.some(([, entry]) => entry.inputs[id] != null);
   ui.buttons([
     open
-      ? { label: '去生产线', onClick: () => showSource(ui, id) }
-      : { label: '查看研发', tone: 'gold', onClick: () => showResearch(ui, id) },
-    ...(hasChain ? [{ label: '查看生产链', onClick: () => showProductionChain(ui, id) }] : []),
+      ? { label: t('management.warehouse.detail.goProduction'), onClick: () => showSource(ui, id) }
+      : { label: t('management.catalog.viewResearch'), tone: 'gold', onClick: () => showResearch(ui, id) },
+    ...(hasChain ? [{ label: t('management.warehouse.detail.chain'), onClick: () => showProductionChain(ui, id) }] : []),
   ]);
 }
 
@@ -597,23 +646,23 @@ export function renderCatalog(ui) {
     return;
   }
   ui.local.onBack = undefined;
-  ui.balance('已解锁', compact(ui.w.unlocked.length) + ' / ' + compact(entries.length), { inline: true });
+  ui.balance(t('management.catalog.unlocked'), compact(ui.w.unlocked.length) + ' / ' + compact(entries.length), { inline: true });
   showFilters(ui);
   const filtered = entries.filter(([, item]) => matchesFilters(ui.local, item));
   if (ui.local.type === '商品') filtered.sort(([, left], [, right]) => left.level - right.level);
   if (!filtered.length) {
-    ui.empty('此类别暂无品项。', { icon: 'menu-catalog' });
+    ui.empty(t('management.catalog.empty'), { icon: 'menu-catalog' });
     return;
   }
-  ui.scrollList(filtered, (cell, [id, item]) => {
+  ui.scrollList(filtered, (cell, [id]) => {
     const open = ui.w.unlocked.includes(id);
-    cell.tile(id, item.name, () => {
+    cell.tile(id, itemName(id), () => {
       ui.local.catalogListParent = catalogViewSnapshot(ui.local);
       ui.local.catalogTrail = [];
       ui.local.catalogId = id;
       ui.local.scroll = 0;
       ui.refresh();
-    }, { description: open ? undefined : '未解锁' });
+    }, { description: open ? undefined : t('management.catalog.locked') });
   }, { columns: 'auto' });
 }
 
@@ -713,16 +762,18 @@ export function renderTasks(ui) {
   ui.local.guideActive = active;
   const pendingCapsules = ui.w.pendingTaskCapsules ?? 0n;
   if (pendingCapsules > 0n) {
-    ui.titleBar('待领时空胶囊 ' + compact(pendingCapsules), '领取', () => ui.action('claimTaskCapsules'), { compact: true });
+    ui.titleBar(t('management.tasks.pendingCapsules', { count: compact(pendingCapsules) }), t('management.tasks.claim'),
+      () => ui.action('claimTaskCapsules'), { compact: true });
   }
   const taskTab = taskTabs.includes(ui.local.tab) ? ui.local.tab : taskTabs[0];
   ui.local.tab = taskTab;
-  ui.tabs(taskTabs, taskTab, (next) => {
+  labeledTabs(ui, taskTabs, taskTab, (next) => {
     if (next === taskTab) return;
     ui.local.tab = next;
     ui.local.scroll = 0;
     ui.refresh();
-  }, { keepScroll: true, sticky: true, style: 'segmented' });
+  }, (value) => t(value === '已完成' ? 'management.tasks.tabs.done' : 'management.tasks.tabs.open'),
+  { keepScroll: true, sticky: true, style: 'segmented' });
   const finished = taskTab === '已完成';
   const longIds = new Set(long.map((goal) => goal.id));
   const stage = active ? guide : [
@@ -735,19 +786,19 @@ export function renderTasks(ui) {
       goal.done && all.findIndex((other) => other.id === goal.id) === index)
     : stage.filter((goal) => !goal.done);
   if (!goals.length) {
-    ui.empty(finished ? '暂无已完成任务。' : '全部任务已完成。', { icon: 'menu-tasks' });
+    ui.empty(finished ? t('management.tasks.emptyDone') : t('management.tasks.emptyOpen'), { icon: 'menu-tasks' });
     return;
   }
   ui.scrollList(goals, (cell, goal) => {
     cell.card((entry) => entry.feature(taskArt[goal.id], (card) => {
-      card.heading(goal.name);
+      card.heading(objectiveTitle(goal));
       const required = compact(goal.required);
-      card.text(goal.condition.replace('{目标}', required));
+      card.text(objectiveCondition(goal));
       // A claimed full-technology card shows no reward amount (docs/ui/pages/tasks.md).
       if (goal.id !== 'techLevel1200' || !goal.rewarded) {
         const rewards = [['coin', goal.rewardCoins], ['research-point', goal.rewardResearchPoints],
           ['time-capsule', goal.rewardCapsules]].filter(([, value]) => value > 0n).map(([icon, value]) => ({ icon, value }));
-        if (goal.gate != null && !goal.gateMet) rewards.push({ text: '需累计产值 ' + compact(goal.gate) });
+        if (goal.gate != null && !goal.gateMet) rewards.push({ text: t('management.tasks.gate', { value: compact(goal.gate) }) });
         card.rewards(rewards, { muted: !goal.rewarded });
       }
       const progress = (goal.done ? required : compact(goal.current)) + ' / ' + required;
@@ -756,12 +807,14 @@ export function renderTasks(ui) {
         : guideNeedsCoins(ui.w, goal.id));
       const { target, tab, ...focus } = earnForLand ? { target: '仓库' } : taskDestination(ui.w, goal);
       const destination = target === '庄园' ? (tab === '畜牧' ? '养殖场' : tab ?? target) : target;
+      const place = destination === '养殖场' ? t('management.tasks.livestockPlace') : pageLabel(destination);
       // Main and branch tasks under 「未完成」 explain themselves through the task manager.
       const help = !finished && !goal.done && !longIds.has(goal.id) ? ui.taskHelp?.(goal.id) : undefined;
-      card.titleBar(progress, goal.done ? '已完成' : earnForLand ? '前往出货' : '前往' + destination,
+      card.titleBar(progress, goal.done ? t('management.tasks.completed') : earnForLand ? t('management.tasks.goSell')
+        : t('management.tasks.goTo', { place }),
         // A starter task's 「前往」 marks the trip so the destination's manager explains the task there.
         () => ui.go(target, { tab, ...focus, ...(!longIds.has(goal.id) && { fromTask: goal.id }) }), {
-          compact: true, disabled: goal.done, reason: '这个任务已经完成了', tone: goal.done ? 'plain' : 'gold', help,
+          compact: true, disabled: goal.done, reason: t('management.tasks.alreadyDone'), tone: goal.done ? 'plain' : 'gold', help,
         });
     }, { ratio: 0.32 }), { padding: 8, gap: 6 });
   });
@@ -781,10 +834,10 @@ function savedResult(result, fallback) {
 async function showExportSave(ui) {
   let file;
   try {
-    file = savedResult(await ui.saveAction('exportSave'), '未能导出存档，请重试。');
+    file = savedResult(await ui.saveAction('exportSave'), t('management.saveExport.failed'));
     if (!file?.text || !file.filename) throw new Error('Missing save export');
   } catch (error) {
-    ui.toast(saveMessage(error, '未能导出存档，请重试。'));
+    ui.toast(saveMessage(error, t('management.saveExport.failed')));
     return;
   }
   const state = { pending: false, message: '' };
@@ -795,26 +848,26 @@ async function showExportSave(ui) {
     panel.refresh();
     try {
       savedResult(await panel.saveAction(method, method === 'download' ? file : file.text),
-        method === 'download' ? '未能下载存档，可以尝试复制存档。' : '未能复制存档，可以尝试下载存档。');
-      state.message = method === 'download' ? '已交给浏览器下载。' : '存档已复制。';
+        method === 'download' ? t('management.saveExport.downloadFailed') : t('management.saveExport.copyFailed'));
+      state.message = method === 'download' ? t('management.saveExport.downloaded') : t('management.saveExport.copied');
     } catch (error) {
       state.message = saveMessage(error,
-        method === 'download' ? '未能下载存档，可以尝试复制存档。' : '未能复制存档，可以尝试下载存档。');
+        method === 'download' ? t('management.saveExport.downloadFailed') : t('management.saveExport.copyFailed'));
     } finally {
       state.pending = false;
       panel.refresh();
     }
   };
-  ui.dialog('导出存档', (panel) => {
+  ui.dialog(t('management.settings.export'), (panel) => {
     panel.card((card) => {
-      card.row('存档版本', panel.saveManagement.version);
+      card.row(t('management.saveExport.version'), panel.saveManagement.version);
       card.text(file.filename, { muted: true });
     }, { padding: 12, gap: 8 });
-    panel.text('下载存档文件，或复制存档以便保存和迁移。');
+    panel.text(t('management.saveExport.hint'));
     if (state.message) panel.text(state.message);
     panel.buttons([
-      { label: '下载存档', tone: 'gold', disabled: state.pending, onClick: () => deliver(panel, 'download') },
-      { label: '复制存档', disabled: state.pending, onClick: () => deliver(panel, 'copyText') },
+      { label: t('management.saveExport.download'), tone: 'gold', disabled: state.pending, onClick: () => deliver(panel, 'download') },
+      { label: t('management.saveExport.copy'), disabled: state.pending, onClick: () => deliver(panel, 'copyText') },
     ], { style: 'production' });
   }, { onClose: () => !state.pending });
 }
@@ -825,13 +878,13 @@ async function replaceSave(panel, state, operation, candidate) {
   if (state.pending) return;
   state.pending = true;
   if (operation === 'importSave') state.failed = false;
-  state.message = operation === 'importSave' ? '正在导入存档，请稍候…' : '正在清除存档，请稍候…';
+  state.message = operation === 'importSave' ? t('management.saveReplace.importing') : t('management.saveReplace.clearing');
   panel.local.scroll = 0;
   panel.refresh();
   let succeeded = false;
   const fallback = operation === 'importSave'
-    ? '未能导入存档，当前经营记录已保留。'
-    : '未能清除存档，当前经营记录已保留。';
+    ? t('management.saveReplace.importFailed')
+    : t('management.saveReplace.clearFailed');
   try {
     const result = await panel.saveAction(operation, ...(candidate ? [candidate] : []));
     succeeded = Boolean(result?.ok);
@@ -839,7 +892,8 @@ async function replaceSave(panel, state, operation, candidate) {
       if (operation === 'importSave') state.failed = true;
       state.message = result?.message || fallback;
     }
-    else panel.toast(result.message || (operation === 'importSave' ? '存档已导入' : '存档已清除，新庄园已准备好'));
+    else panel.toast(result.message || (operation === 'importSave'
+      ? t('management.saveReplace.imported') : t('management.saveReplace.cleared')));
   } catch (error) {
     if (operation === 'importSave') state.failed = true;
     state.message = saveMessage(error, fallback);
@@ -851,24 +905,24 @@ async function replaceSave(panel, state, operation, candidate) {
 
 function confirmImportSave(ui, candidate) {
   const state = { pending: false, message: '', failed: false };
-  ui.dialog('确认导入存档', (panel) => {
+  ui.dialog(t('management.saveImportConfirm.title'), (panel) => {
     const summary = candidate.summary;
-    panel.text(state.message || '存档读取成功，请核对摘要后确认导入。',
+    panel.text(state.message || t('management.saveImportConfirm.ready'),
       { color: state.failed ? saveImportFailureColor : undefined });
-    panel.text('导入后，将用此存档替换当前全部经营记录。');
+    panel.text(t('management.saveImportConfirm.replaceNote'));
     panel.card((card) => {
-      card.row('源存档版本', candidate.version);
-      card.row('金币', summary.coins, { compact: true, icon: 'coin' });
-      card.row('高级研发点', summary.researchPoints, { compact: true });
-      card.row('设施总数（含矿洞）', compact(summary.facilities));
-      card.row('已研发品项', compact(summary.unlocked));
-      card.row('已出售庄园', compact(summary.completedRuns) + ' 次');
+      card.row(t('management.saveImportConfirm.sourceVersion'), candidate.version);
+      card.row(t('management.saveImportConfirm.coins'), summary.coins, { compact: true, icon: 'coin' });
+      card.row(t('management.saveImportConfirm.researchPoints'), summary.researchPoints, { compact: true });
+      card.row(t('management.saveImportConfirm.facilities'), compact(summary.facilities));
+      card.row(t('management.saveImportConfirm.unlocked'), compact(summary.unlocked));
+      card.row(t('management.saveImportConfirm.runs'), t('management.units.times', { count: compact(summary.completedRuns) }));
     }, { padding: 12, gap: 8 });
-    panel.text('不会补算存档导出后的离线收获。', { muted: true });
+    panel.text(t('management.saveImportConfirm.offlineNote'), { muted: true });
     panel.buttons([
-      { label: '取消', disabled: state.pending, onClick: () => panel.close() },
+      { label: t('common.cancel'), disabled: state.pending, onClick: () => panel.close() },
       {
-        label: '确认导入', tone: 'gold', disabled: state.pending,
+        label: t('management.saveImportConfirm.confirm'), tone: 'gold', disabled: state.pending,
         onClick: () => replaceSave(panel, state, 'importSave', candidate),
       },
     ], { style: 'production' });
@@ -888,56 +942,57 @@ function showImportSave(ui) {
   const inspect = (text) => {
     if (state.pending || state.closed || !state.panel?.isActive()) return;
     state.pending = true;
-    showMessage('正在核对存档版本与数据…');
+    showMessage(t('management.saveImport.checking'));
     try {
       const candidate = ui.saveManagement.inspectSave(text);
       if (!candidate?.summary || !candidate.version) throw new Error('Missing import summary');
       state.pending = false;
-      state.message = '存档读取成功，请核对确认面板中的摘要。';
+      state.message = t('management.saveImport.readOk');
       confirmImportSave(ui, candidate);
     } catch (error) {
       state.pending = false;
-      showMessage(saveMessage(error, '无法读取这份存档，请确认文件完整，且存档格式与环境匹配。'), true);
+      showMessage(saveMessage(error, t('management.saveImport.unreadable')), true);
     }
   };
   const receive = async (panel, method, ...args) => {
     if (state.pending || !panel?.isActive()) return;
     state.pending = true;
     state.failed = false;
-    state.message = method === 'captureImport' ? '正在选择并读取存档文件…'
-      : method === 'readClipboard' ? '正在读取剪贴板…' : '正在读取存档文件…';
+    state.message = method === 'captureImport' ? t('management.saveImport.capturing')
+      : method === 'readClipboard' ? t('management.saveImport.readingClipboard') : t('management.saveImport.readingFile');
     panel.local.scroll = 0;
     let text;
     let failed = false;
     try {
-      text = savedResult(await panel.saveAction(method, ...args), '未能读取存档，请使用粘贴或拖入文件。');
+      text = savedResult(await panel.saveAction(method, ...args), t('management.saveImport.readFailed'));
     } catch (error) {
       failed = true;
       state.failed = true;
-      state.message = saveMessage(error, '未能读取存档，请使用粘贴或拖入文件。');
+      state.message = saveMessage(error, t('management.saveImport.readFailed'));
     } finally {
       state.pending = false;
       if (panel.isActive()) panel.refresh();
     }
     if (state.closed || !panel.isActive()) return;
     if (typeof text === 'string') inspect(text);
-    else if (text === null) showMessage('未能取得存档文件：可能已取消选择，或受隐私模式／权限限制。请在此面板粘贴存档文本，或拖入 JSON 存档文件。', true);
+    else if (text === null) showMessage(t('management.saveImport.noFile'), true);
     else if (!failed) {
-      showMessage('没有读取到存档内容，请重新选择文件，或在此面板粘贴存档文本／拖入 JSON 存档文件。', true);
+      showMessage(t('management.saveImport.noContent'), true);
     } else showMessage(state.message, true);
   };
-  ui.dialog('导入存档', (panel) => {
+  ui.dialog(t('management.saveImport.title'), (panel) => {
     state.panel = panel;
     state.closed = false;
-    panel.text(state.message || '请选择存档文件，读取后将显示确认摘要。',
+    panel.text(state.message || t('management.saveImport.intro'),
       { color: state.failed ? saveImportFailureColor : undefined });
-    panel.row('当前版本', panel.saveManagement.version);
-    panel.text('请选择与当前游戏格式和环境匹配的存档。');
-    panel.text('也可以在此页面粘贴存档文本，或拖入一个 JSON 存档文件。', { muted: true });
-    panel.text('读取后会先显示存档摘要，确认后才替换当前记录。');
+    panel.row(t('management.saveImport.currentVersion'), panel.saveManagement.version);
+    panel.text(t('management.saveImport.matchHint'));
+    panel.text(t('management.saveImport.pasteHint'), { muted: true });
+    panel.text(t('management.saveImport.summaryHint'));
     panel.buttons([
-      { label: '选择文件', tone: 'gold', disabled: state.pending, onClick: () => receive(panel, 'captureImport') },
-      { label: '读取剪贴板', disabled: state.pending, onClick: () => receive(panel, 'readClipboard') },
+      { label: t('management.saveImport.chooseFile'), tone: 'gold', disabled: state.pending,
+        onClick: () => receive(panel, 'captureImport') },
+      { label: t('management.saveImport.readClipboard'), disabled: state.pending, onClick: () => receive(panel, 'readClipboard') },
     ], { style: 'production' });
   }, {
     flow: 'save-import',
@@ -953,22 +1008,22 @@ function showImportSave(ui) {
 
 function showClearSave(ui) {
   const state = { pending: false, message: '' };
-  ui.dialog('确认清除存档', (panel) => {
+  ui.dialog(t('management.saveClear.title'), (panel) => {
     if (state.message) panel.text(state.message);
-    panel.text('清除后将从新庄园重新开始。');
+    panel.text(t('management.saveClear.intro'));
     panel.card((card) => {
-      card.titleBar('全部重新开始');
+      card.titleBar(t('management.saveClear.heading'));
       card.detailRows([
-        { icon: 'coin', label: '金币、库存和全部设施' },
-        { icon: 'nav-research', label: '品种、配方、品质和永久科技' },
-        { icon: 'task-product', label: '任务进度、经营记录和出售庄园次数' },
+        { icon: 'coin', label: t('management.saveClear.coins') },
+        { icon: 'nav-research', label: t('management.saveClear.research') },
+        { icon: 'task-product', label: t('management.saveClear.progress') },
       ], { variant: 'pill' });
     }, { padding: 12, gap: 8 });
-    panel.text('需要保留进度时，请先导出存档。');
+    panel.text(t('management.saveClear.exportFirst'));
     panel.buttons([
-      { label: '取消', disabled: state.pending, onClick: () => panel.close() },
+      { label: t('common.cancel'), disabled: state.pending, onClick: () => panel.close() },
       {
-        label: '确认清除', tone: 'danger', disabled: state.pending,
+        label: t('management.saveClear.confirm'), tone: 'danger', disabled: state.pending,
         onClick: () => replaceSave(panel, state, 'clearSave'),
       },
     ], { style: 'production' });
@@ -977,12 +1032,13 @@ function showClearSave(ui) {
 
 export function renderSettings(ui) {
   const settings = ui.w.settings;
-  ui.section('声音', 'settings-sound', (card) => {
+  ui.languageSection();
+  ui.section(t('management.settings.sound'), 'settings-sound', (card) => {
     const preview = ui.local.volumePreview ??= {};
     const lastAudible = ui.local.lastAudible ??= {};
     const channels = [
-      ['music', '音乐', 'settings-music', 70],
-      ['sound', '音效', 'settings-sound', 75],
+      ['music', 'management.settings.music', 'settings-music', 70],
+      ['sound', 'management.settings.soundEffects', 'settings-sound', 75],
     ];
     for (const [key, label, icon, fallbackVolume] of channels) {
       const savedVolume = settings[key];
@@ -993,82 +1049,83 @@ export function renderSettings(ui) {
         delete preview[key];
         ui.refresh();
       };
-      card.row(label, value + '%', { icon, compact: true });
+      card.row(t(label), value + '%', { icon, compact: true });
       card.split((left) => {
         left.slider(value, (next) => {
           preview[key] = next;
           ui.refresh();
         }, { onCommit: save });
       }, (right) => {
-        right.settingToggle('静音', value === 0, () => save(value === 0 ? lastAudible[key] ?? fallbackVolume : 0));
+        right.settingToggle(t('management.settings.mute'), value === 0,
+          () => save(value === 0 ? lastAudible[key] ?? fallbackVolume : 0));
       }, { ratio: 0.65, divider: key === 'music' });
     }
   });
-  ui.section('存档管理', 'nav-warehouse', (card) => {
+  ui.section(t('management.settings.saves'), 'nav-warehouse', (card) => {
     card.buttons([
-      { label: '导出存档', onClick: () => showExportSave(ui) },
-      { label: '导入存档', onClick: () => showImportSave(ui) },
+      { label: t('management.settings.export'), onClick: () => showExportSave(ui) },
+      { label: t('management.settings.import'), onClick: () => showImportSave(ui) },
     ], { style: 'production' });
-    card.button('清除存档', () => showClearSave(ui), { tone: 'danger' });
+    card.button(t('management.settings.clear'), () => showClearSave(ui), { tone: 'danger' });
   });
 }
 
 function farmDetails(ui, offer) {
   const multiplier = Math.floor(offer.multiplierBasisPoints / 10000);
   const decimal = String(offer.multiplierBasisPoints % 10000).padStart(4, '0').replace(/0+$/, '');
-  const multiplierLabel = compact(multiplier) + (decimal ? '.' + decimal : '') + ' 倍';
+  const multiplierLabel = t('management.units.multiplier', { value: compact(multiplier) + (decimal ? '.' + decimal : '') });
   const details = [
-    { icon: 'coin', label: '本轮生产总值', value: compact(offer.productionValue) },
-    { icon: 'nav-workshop', label: '后续生产评估倍率', value: multiplierLabel },
+    { icon: 'coin', label: t('management.farmSale.productionValue'), value: compact(offer.productionValue) },
+    { icon: 'nav-workshop', label: t('management.farmSale.multiplier'), value: multiplierLabel },
   ];
   for (const { icon, label, value } of details) {
     ui.card((card) => card.row(label, value, { icon, style: 'metric', compact: true, divider: false }),
       { padding: 8, gap: 6 });
   }
-  ui.balance('预计获得高级研发点', offer.reward, { variant: 'centered' });
-  const newRun = [{ label: '2 块空田、基础 ' + compact(startingCoins) + ' 金币' }];
+  ui.balance(t('management.farmSale.reward'), offer.reward, { variant: 'centered' });
+  const newRun = [{ label: t('management.farmSale.newRunBase', { coins: compact(startingCoins) }) }];
   if (offer.completedRuns === 0 && !ui.w.taskRewards?.includes('newFarm') &&
     (ui.w.lifetimeProductionValue ?? 0n) >= taskProductionGates.newFarm) {
-    newRun.push({ label: '首次经营交接另奖 ' + compact(taskCoinRewards.newFarm) + ' 金币（仅一次）' });
+    newRun.push({ label: t('management.farmSale.firstBonus', { coins: compact(taskCoinRewards.newFarm) }) });
   }
   const changes = [
-    ['保留', [{ label: '已研发品项、品质、普通研发点、经营改良、任务进度' }]],
-    ['清空', [
-      { label: '田地、养殖场、鱼塘、矿洞' },
-      { label: '库存、金币' },
+    ['management.farmSale.keep', [{ label: t('management.farmSale.keepItems') }]],
+    ['management.farmSale.clear', [
+      { label: t('management.farmSale.clearFacilities') },
+      { label: t('management.farmSale.clearStock') },
     ]],
-    ['料坊与工房重置', [
-      { label: '重置为料坊位、工房位各 1 个' },
-      { label: '原配方、优先生产和未完成批次清空' },
+    ['management.farmSale.reset', [
+      { label: t('management.farmSale.resetSlots') },
+      { label: t('management.farmSale.resetRecipes') },
     ]],
-    ['新一轮', newRun],
+    ['management.farmSale.newRun', newRun],
   ];
   for (const [title, rows] of changes) {
     ui.card((card) => {
-      card.titleBar(title);
+      card.titleBar(t(title));
       card.detailRows(rows, { variant: 'pill' });
     }, { padding: 8, gap: 6 });
   }
 }
 
 // The sale stays gray until the guide main line is done; tapping it floats the reason.
-const guideLockReason = '完成新手任务后可出售';
+const guideLockReason = 'management.farmSale.guideLock';
 
 export function renderFarmSale(ui) {
   const saleOffer = farmSaleOffer(ui.w);
   farmDetails(ui, saleOffer);
-  ui.button('出售庄园', () => {
+  ui.button(t('management.farmSale.sell'), () => {
     const state = { pending: false, revised: false };
-    ui.dialog('确认出售庄园', (panel) => {
+    ui.dialog(t('management.farmSale.confirmTitle'), (panel) => {
       const offer = farmSaleOffer(panel.w);
       farmDetails(panel, offer);
-      if (!offer.reward) panel.text('本次出售可获得 0 点高级研发点。');
-      if (state.revised) panel.text('经营记录或预计点数已变化，请重新确认。');
+      if (!offer.reward) panel.text(t('management.farmSale.zeroReward'));
+      if (state.revised) panel.text(t('management.farmSale.revised'));
       panel.buttons([
-        { label: '继续经营', onClick: () => panel.close(), disabled: state.pending },
+        { label: t('management.farmSale.keepPlaying'), onClick: () => panel.close(), disabled: state.pending },
         {
-          label: '确认出售', tone: 'gold', disabled: state.pending || offer.guideLocked === true,
-          ...(offer.guideLocked === true && { reason: guideLockReason }),
+          label: t('management.farmSale.confirm'), tone: 'gold', disabled: state.pending || offer.guideLocked === true,
+          ...(offer.guideLocked === true && { reason: t(guideLockReason) }),
           onClick: async () => {
             if (state.pending || offer.guideLocked === true) return;
             state.pending = true;
@@ -1087,5 +1144,5 @@ export function renderFarmSale(ui) {
       ]);
     }, { variant: 'farm-sale' });
   }, { tone: 'gold', style: 'primary',
-    ...(saleOffer.guideLocked === true && { disabled: true, reason: guideLockReason }) });
+    ...(saleOffer.guideLocked === true && { disabled: true, reason: t(guideLockReason) }) });
 }

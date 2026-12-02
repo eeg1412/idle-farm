@@ -16,54 +16,54 @@ const merchantBaseMarkup = 200;
 const merchantMarkupReduction = 5;
 
 export const techDefinitions = [
-  { key: 'recipeDiscount', budget: 125_000n, name: '配方笔记', source: '通用' },
-  { key: 'cropBuy', budget: 125_000n, name: '土地议价', source: '农业' },
-  { key: 'cropUpgrade', budget: 125_000n, name: '田地改造', source: '农业' },
-  { key: 'cropYield', budget: 420_000n, baseCost: 150n, name: '丰收栽培', source: '农业' },
-  { key: 'cropResearch', budget: 125_000n, name: '农业研发手册', source: '农业' },
-  { key: 'cropProcessing', budget: 100_000n, name: '农业加工提速', source: '农业' },
-  { key: 'cropCycle', budget: 230_000n, baseCost: 50n, name: '作物周期改良', source: '农业', item: 'C05', prerequisite: 'cropYield', prerequisiteLevel: 20 },
-  { key: 'cropRefining', budget: 230_000n, name: '农业制作专精', source: '农业', item: 'P01', prerequisite: 'cropProcessing', prerequisiteLevel: 20 },
-  { key: 'appraisal', budget: 250_000n, baseCost: 50n, name: '经营评估', source: '通用' },
-  { key: 'workshopSpeed', budget: 320_000n, baseCost: 75n, name: '料坊工房提速', source: '通用' },
-  { key: 'delegation', budget: 140_000n, baseCost: 50n, name: '代管时长', source: '通用' },
-  { key: 'livestockBuy', budget: 125_000n, name: '养殖场议价', source: '畜牧', item: 'L01' },
-  { key: 'livestockUpgrade', budget: 125_000n, name: '养殖场改造', source: '畜牧', item: 'L01' },
-  { key: 'livestockYield', budget: 420_000n, baseCost: 150n, name: '畜群培育', source: '畜牧', item: 'L01' },
-  { key: 'livestockResearch', budget: 125_000n, name: '畜牧研发手册', source: '畜牧', item: 'L01' },
-  { key: 'livestockProcessing', budget: 100_000n, name: '畜牧加工提速', source: '畜牧', item: 'L01' },
-  { key: 'livestockCycle', budget: 230_000n, baseCost: 50n, name: '畜牧周期改良', source: '畜牧', item: 'L05', prerequisite: 'livestockYield', prerequisiteLevel: 20 },
-  { key: 'livestockRefining', budget: 230_000n, name: '畜牧制作专精', source: '畜牧', item: 'PL01', prerequisite: 'livestockProcessing', prerequisiteLevel: 20 },
-  { key: 'fishBuy', budget: 125_000n, name: '鱼塘议价', source: '水产', item: 'F01' },
-  { key: 'fishUpgrade', budget: 125_000n, name: '鱼塘改造', source: '水产', item: 'F01' },
-  { key: 'fishYield', budget: 420_000n, baseCost: 150n, name: '鱼群培育', source: '水产', item: 'F01' },
-  { key: 'fishResearch', budget: 125_000n, name: '水产研发手册', source: '水产', item: 'F01' },
-  { key: 'fishProcessing', budget: 100_000n, name: '水产加工提速', source: '水产', item: 'F01' },
-  { key: 'fishCycle', budget: 230_000n, baseCost: 50n, name: '水产周期改良', source: '水产', item: 'F05', prerequisite: 'fishYield', prerequisiteLevel: 20 },
-  { key: 'fishRefining', budget: 230_000n, name: '水产制作专精', source: '水产', item: 'PF01', prerequisite: 'fishProcessing', prerequisiteLevel: 20 },
-  { key: 'miningBuy', budget: 125_000n, name: '矿洞议价', source: '矿业', item: 'M01' },
-  { key: 'miningUpgrade', budget: 125_000n, name: '矿洞改造', source: '矿业', item: 'M01' },
-  { key: 'miningYield', budget: 420_000n, baseCost: 150n, name: '矿产增收', source: '矿业', item: 'M01' },
-  { key: 'miningResearch', budget: 125_000n, name: '矿业研发手册', source: '矿业', item: 'M01' },
-  { key: 'miningProcessing', budget: 100_000n, name: '矿业加工提速', source: '矿业', item: 'M01' },
-  { key: 'miningCycle', budget: 230_000n, baseCost: 50n, name: '开采周期改良', source: '矿业', item: 'M05', prerequisite: 'miningYield', prerequisiteLevel: 20 },
-  { key: 'miningRefining', budget: 230_000n, name: '矿业制作专精', source: '矿业', item: 'PM01', prerequisite: 'miningProcessing', prerequisiteLevel: 20 },
-  { key: 'basicResearchRate', name: '普通研发点倍率', source: '通用', budget: 200_000n },
-  { key: 'marketForecast', name: '市场预测', source: '市场', costs: [60n] },
-  { key: 'marketManipulation', name: '市场操纵', source: '市场', costs: [50n, 450n, 2_500n] },
-  { key: 'marketPromotion', name: '市场推广', source: '市场',
+  { key: 'recipeDiscount', budget: 125_000n, source: '通用' },
+  { key: 'cropBuy', budget: 125_000n, source: '农业' },
+  { key: 'cropUpgrade', budget: 125_000n, source: '农业' },
+  { key: 'cropYield', budget: 420_000n, baseCost: 150n, source: '农业' },
+  { key: 'cropResearch', budget: 125_000n, source: '农业' },
+  { key: 'cropProcessing', budget: 100_000n, source: '农业' },
+  { key: 'cropCycle', budget: 230_000n, baseCost: 50n, source: '农业', item: 'C05', prerequisite: 'cropYield', prerequisiteLevel: 20 },
+  { key: 'cropRefining', budget: 230_000n, source: '农业', item: 'P01', prerequisite: 'cropProcessing', prerequisiteLevel: 20 },
+  { key: 'appraisal', budget: 250_000n, baseCost: 50n, source: '通用' },
+  { key: 'workshopSpeed', budget: 320_000n, baseCost: 75n, source: '通用' },
+  { key: 'delegation', budget: 140_000n, baseCost: 50n, source: '通用' },
+  { key: 'livestockBuy', budget: 125_000n, source: '畜牧', item: 'L01' },
+  { key: 'livestockUpgrade', budget: 125_000n, source: '畜牧', item: 'L01' },
+  { key: 'livestockYield', budget: 420_000n, baseCost: 150n, source: '畜牧', item: 'L01' },
+  { key: 'livestockResearch', budget: 125_000n, source: '畜牧', item: 'L01' },
+  { key: 'livestockProcessing', budget: 100_000n, source: '畜牧', item: 'L01' },
+  { key: 'livestockCycle', budget: 230_000n, baseCost: 50n, source: '畜牧', item: 'L05', prerequisite: 'livestockYield', prerequisiteLevel: 20 },
+  { key: 'livestockRefining', budget: 230_000n, source: '畜牧', item: 'PL01', prerequisite: 'livestockProcessing', prerequisiteLevel: 20 },
+  { key: 'fishBuy', budget: 125_000n, source: '水产', item: 'F01' },
+  { key: 'fishUpgrade', budget: 125_000n, source: '水产', item: 'F01' },
+  { key: 'fishYield', budget: 420_000n, baseCost: 150n, source: '水产', item: 'F01' },
+  { key: 'fishResearch', budget: 125_000n, source: '水产', item: 'F01' },
+  { key: 'fishProcessing', budget: 100_000n, source: '水产', item: 'F01' },
+  { key: 'fishCycle', budget: 230_000n, baseCost: 50n, source: '水产', item: 'F05', prerequisite: 'fishYield', prerequisiteLevel: 20 },
+  { key: 'fishRefining', budget: 230_000n, source: '水产', item: 'PF01', prerequisite: 'fishProcessing', prerequisiteLevel: 20 },
+  { key: 'miningBuy', budget: 125_000n, source: '矿业', item: 'M01' },
+  { key: 'miningUpgrade', budget: 125_000n, source: '矿业', item: 'M01' },
+  { key: 'miningYield', budget: 420_000n, baseCost: 150n, source: '矿业', item: 'M01' },
+  { key: 'miningResearch', budget: 125_000n, source: '矿业', item: 'M01' },
+  { key: 'miningProcessing', budget: 100_000n, source: '矿业', item: 'M01' },
+  { key: 'miningCycle', budget: 230_000n, baseCost: 50n, source: '矿业', item: 'M05', prerequisite: 'miningYield', prerequisiteLevel: 20 },
+  { key: 'miningRefining', budget: 230_000n, source: '矿业', item: 'PM01', prerequisite: 'miningProcessing', prerequisiteLevel: 20 },
+  { key: 'basicResearchRate', source: '通用', budget: 200_000n },
+  { key: 'marketForecast', source: '市场', costs: [60n] },
+  { key: 'marketManipulation', source: '市场', costs: [50n, 450n, 2_500n] },
+  { key: 'marketPromotion', source: '市场',
     costs: [30n, 50n, 80n, 160n, 300n, 580n, 1_100n, 1_800n, 2_500n, 3_400n] },
-  { key: 'premiumSales', name: '溢价销售', source: '市场',
+  { key: 'premiumSales', source: '市场',
     costs: [40n, 60n, 90n, 210n, 400n, 800n, 1_500n, 2_400n, 3_500n, 6_000n] },
-  { key: 'merchantRestock', name: '商路调度', source: '行脚商',
+  { key: 'merchantRestock', source: '行脚商',
     costs: [30n, 50n, 80n, 160n, 300n, 580n, 1_100n, 1_800n, 2_500n, 3_400n] },
-  { key: 'merchantBargaining', name: '采购议价', source: '行脚商',
+  { key: 'merchantBargaining', source: '行脚商',
     costs: [40n, 60n, 90n, 210n, 400n, 800n, 1_500n, 2_400n, 3_500n, 6_000n] },
-  { key: 'orderExpansion', name: '商路拓展', source: '订单',
+  { key: 'orderExpansion', source: '订单',
     costs: [30n, 50n, 80n, 160n, 300n, 580n, 1_100n, 1_800n, 2_500n] },
-  { key: 'orderNegotiation', name: '客户协商', source: '订单',
+  { key: 'orderNegotiation', source: '订单',
     costs: [40n, 60n, 90n, 210n, 400n, 800n, 1_500n, 2_400n, 3_500n] },
-  { key: 'orderPremium', name: '订单溢价', source: '订单', budget: 200_000n },
+  { key: 'orderPremium', source: '订单', budget: 200_000n },
 ].map((definition) => {
   const costs = definition.costs ?? techCostCurve(definition);
   return { ...definition, costs, maxLevel: costs.length, budget: definition.budget ?? costs.reduce((a, b) => a + b, 0n) };
@@ -97,41 +97,41 @@ export const purchasedTechLevels = (world) => techDefinitions.reduce((sum, { key
 const yieldKeys = { C: 'cropYield', L: 'livestockYield', F: 'fishYield', M: 'miningYield' };
 const researchKeys = { C: 'cropResearch', I: 'cropResearch', L: 'livestockResearch', IL: 'livestockResearch', F: 'fishResearch', IF: 'fishResearch',
   M: 'miningResearch', IM: 'miningResearch' };
-const researchCoinDiscount = ['研发金币降低', 0, discountPerLevel, '%', 100];
+const researchCoinDiscount = ['researchCoinDiscount', 0, discountPerLevel, 'percent', 100];
 const effectDefinitions = {
   recipeDiscount: researchCoinDiscount,
   cropResearch: researchCoinDiscount,
   livestockResearch: researchCoinDiscount,
   fishResearch: researchCoinDiscount,
   miningResearch: researchCoinDiscount,
-  cropYield: ['增产', 0, yieldPerLevel, '%', 100],
-  livestockYield: ['增产', 0, yieldPerLevel, '%', 100],
-  fishYield: ['增产', 0, yieldPerLevel, '%', 100],
-  miningYield: ['增产', 0, yieldPerLevel, '%', 100],
-  appraisal: ['经营评估倍率', 10000, appraisalPerLevel, '倍', 10000],
-  workshopSpeed: ['生产提速', 0, workshopPerLevel, '%', 100],
-  cropProcessing: ['生产提速', 0, processingPerLevel, '%', 100],
-  livestockProcessing: ['生产提速', 0, processingPerLevel, '%', 100],
-  fishProcessing: ['生产提速', 0, processingPerLevel, '%', 100],
-  miningProcessing: ['生产提速', 0, processingPerLevel, '%', 100],
-  cropCycle: ['生产提速', 0, cyclePerLevel, '%', 100],
-  livestockCycle: ['生产提速', 0, cyclePerLevel, '%', 100],
-  fishCycle: ['生产提速', 0, cyclePerLevel, '%', 100],
-  miningCycle: ['生产提速', 0, cyclePerLevel, '%', 100],
-  cropRefining: ['生产提速', 0, processingPerLevel, '%', 100],
-  livestockRefining: ['生产提速', 0, processingPerLevel, '%', 100],
-  fishRefining: ['生产提速', 0, processingPerLevel, '%', 100],
-  miningRefining: ['生产提速', 0, processingPerLevel, '%', 100],
-  basicResearchRate: ['普通研发点倍率', 100, 4, '%'],
-  marketManipulation: ['每日重置次数', 0, 1, '次'],
-  marketForecast: ['明日首次行情', 0, 1, ''],
-  marketPromotion: ['上涨方向概率', marketBaseUpwardChance, marketUpwardChancePerLevel, '%'],
-  premiumSales: ['最高售价倍率', 100 + marketBaseMaximumIncrease, marketMaximumIncreasePerLevel, '倍', 100],
-  merchantRestock: ['每日手动进货次数', 0, 1, '次'],
-  merchantBargaining: ['商人售价倍率', merchantBaseMarkup, -merchantMarkupReduction, '倍', 100],
-  orderExpansion: ['每日生成及并存上限', 3, 1, '单'],
-  orderNegotiation: ['每日可替换次数', 1, 1, '次'],
-  orderPremium: ['新订单报酬倍率', 50, 1, '倍', 10],
+  cropYield: ['yield', 0, yieldPerLevel, 'percent', 100],
+  livestockYield: ['yield', 0, yieldPerLevel, 'percent', 100],
+  fishYield: ['yield', 0, yieldPerLevel, 'percent', 100],
+  miningYield: ['yield', 0, yieldPerLevel, 'percent', 100],
+  appraisal: ['appraisalRate', 10000, appraisalPerLevel, 'multiplier', 10000],
+  workshopSpeed: ['speed', 0, workshopPerLevel, 'percent', 100],
+  cropProcessing: ['speed', 0, processingPerLevel, 'percent', 100],
+  livestockProcessing: ['speed', 0, processingPerLevel, 'percent', 100],
+  fishProcessing: ['speed', 0, processingPerLevel, 'percent', 100],
+  miningProcessing: ['speed', 0, processingPerLevel, 'percent', 100],
+  cropCycle: ['speed', 0, cyclePerLevel, 'percent', 100],
+  livestockCycle: ['speed', 0, cyclePerLevel, 'percent', 100],
+  fishCycle: ['speed', 0, cyclePerLevel, 'percent', 100],
+  miningCycle: ['speed', 0, cyclePerLevel, 'percent', 100],
+  cropRefining: ['speed', 0, processingPerLevel, 'percent', 100],
+  livestockRefining: ['speed', 0, processingPerLevel, 'percent', 100],
+  fishRefining: ['speed', 0, processingPerLevel, 'percent', 100],
+  miningRefining: ['speed', 0, processingPerLevel, 'percent', 100],
+  basicResearchRate: ['basicResearchRate', 100, 4, 'percent'],
+  marketManipulation: ['marketResets', 0, 1, 'times'],
+  marketForecast: ['marketForecast', 0, 1, 'none'],
+  marketPromotion: ['upwardChance', marketBaseUpwardChance, marketUpwardChancePerLevel, 'percent'],
+  premiumSales: ['maxPriceRate', 100 + marketBaseMaximumIncrease, marketMaximumIncreasePerLevel, 'multiplier', 100],
+  merchantRestock: ['merchantRestocks', 0, 1, 'times'],
+  merchantBargaining: ['merchantPriceRate', merchantBaseMarkup, -merchantMarkupReduction, 'multiplier', 100],
+  orderExpansion: ['orderCapacity', 3, 1, 'orders'],
+  orderNegotiation: ['orderReplacements', 1, 1, 'times'],
+  orderPremium: ['orderRewardRate', 50, 1, 'multiplier', 10],
 };
 
 const techLevel = (world, key) => world.tech[key] ?? 0;
@@ -225,19 +225,18 @@ export function techOffer(world, key) {
   const level = techLevel(world, key);
   const requires = [];
   if (definition.prerequisite && techLevel(world, definition.prerequisite) < prerequisiteLevel) {
-    requires.push(`${techByKey[definition.prerequisite].name} ${prerequisiteLevel} 级`);
+    requires.push({ tech: definition.prerequisite, level: prerequisiteLevel });
   }
   if (definition.item && !world.unlocked.includes(definition.item)) {
-    const item = catalog.items[definition.item];
-    requires.push(`已研发${item.subject ?? item.name}`);
+    requires.push({ item: definition.item });
   }
   const maxed = level >= maxLevel;
   const cost = maxed ? 0n : definition.costs[level];
-  const [label, initial, step, unit, divisor = 1] = effectDefinitions[key] ?? ['费用降低', 0, discountPerLevel, '%', 100];
+  const [effectKey, initial, step, unit, divisor = 1] = effectDefinitions[key] ?? ['costDiscount', 0, discountPerLevel, 'percent', 100];
   const nextLevel = Math.min(maxLevel, level + 1);
   const effect = key === 'delegation'
-    ? { label: '离线结算上限', unit: '分钟', current: delegationTime(level) / 60000, next: delegationTime(nextLevel) / 60000 }
-    : { label, unit, current: (initial + level * step) / divisor,
+    ? { effectKey: 'offlineLimit', unit: 'minutes', current: delegationTime(level) / 60000, next: delegationTime(nextLevel) / 60000 }
+    : { effectKey, unit, current: (initial + level * step) / divisor,
       next: (initial + nextLevel * step) / divisor };
   return { level, maxLevel, maxed, cost, eligible: !maxed && requires.length === 0,
     affordable: !maxed && world.researchPoints >= cost, requires, effect };

@@ -1,0 +1,33 @@
+// 简体中文语言包入口：汇总全部分类与排版信息，由 src/i18n/index.js 动态加载。
+import common from './common.js';
+import boot from './boot.js';
+import save from './save.js';
+import nav from './nav.js';
+import hud from './hud.js';
+import language from './language.js';
+import estate from './estate.js';
+import management from './management.js';
+import production from './production.js';
+import research from './research.js';
+import managers from './managers.js';
+import dialogue from './dialogue.js';
+import help from './help.js';
+import orders from './orders.js';
+import merchant from './merchant.js';
+import onboarding from './onboarding.js';
+import game from './game.js';
+import items from './items.js';
+import subjects from './subjects.js';
+
+export default {
+  meta: {
+    code: 'zh-CN',
+    nativeName: '简体中文',
+    fontFamily: 'system-ui, "PingFang SC", "Microsoft YaHei", sans-serif',
+    lineBreak: 'cjk',
+  },
+  messages: {
+    common, boot, save, nav, hud, language, estate, management, production, research,
+    managers, dialogue, help, orders, merchant, onboarding, game, items, subjects,
+  },
+};

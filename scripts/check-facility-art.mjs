@@ -9,6 +9,7 @@ import fishVisuals from '../src/content/fish-visuals.json' with { type: 'json' }
 import fishHabitats from '../src/content/fish-habitats.json' with { type: 'json' };
 import miningVisuals from '../src/content/mining-visuals.json' with { type: 'json' };
 import { fishRegistration, fishSizeLayouts } from '../src/view/fish-layout.js';
+import { itemName, itemSubject } from './lib/item-names.mjs';
 
 import tinyLivestock from '../src/content/tiny-livestock.json' with { type: 'json' };
 
@@ -589,8 +590,8 @@ for (const id of livestock) {
   }
   const expectedStages = definition.slaughter ? 3 : 1;
   const expectedNames = definition.slaughter ? ['young', 'growing', 'mature'] : ['adult'];
-  if (typeof definition.slaughter !== 'boolean' || definition.subject !== catalog.items[id].subject ||
-      definition.product !== catalog.items[id].name || record.slaughter !== definition.slaughter ||
+  if (typeof definition.slaughter !== 'boolean' || definition.subject !== itemSubject(id) ||
+      definition.product !== itemName(id) || record.slaughter !== definition.slaughter ||
       livestockVisuals[id].slaughter !== definition.slaughter || livestockVisuals[id].stages !== expectedStages ||
       definition.stages.length !== expectedStages || record.frames.length !== expectedStages * 4 ||
       JSON.stringify(definition.stages.map(({ name }) => name)) !== JSON.stringify(expectedNames) ||
@@ -930,7 +931,7 @@ for (const id of fish) {
       definition.size !== fishVisuals[id].size || record.size !== definition.size ||
       !Object.hasOwn(fishHabitats, definition.habitat) ||
       fishVisuals[id].habitat !== definition.habitat || record.habitat !== definition.habitat ||
-      definition.subject !== (catalog.items[id].subject ?? catalog.items[id].name) ||
+      definition.subject !== (itemSubject(id) ?? itemName(id)) ||
       record.subject !== definition.subject || !fishManifest.sources[definition.source] ||
       !Array.isArray(definition.stages) || definition.stages.length !== 3 ||
       !Array.isArray(record.stages) || record.stages.length !== 3 ||
@@ -1054,7 +1055,7 @@ for (const id of miningItems) {
   const record = miningManifest.items[id];
   const source = await imageFile(record.png, 96, 96, true);
   const published = await imageFile('public/wiki/icons/' + id + '.webp', 96, 96, true);
-  if (record.name !== catalog.items[id].name || record.path !== 'public/wiki/icons/' + id + '.webp' ||
+  if (record.name !== itemName(id) || record.path !== 'public/wiki/icons/' + id + '.webp' ||
       digest(source) !== record.pngSha256 || digest(published) !== record.sha256 ||
       !miningManifest.sources[record.source]) throw new Error('矿业物品身份或源图登记不符：' + id);
 }

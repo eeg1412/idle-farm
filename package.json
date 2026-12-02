@@ -15,7 +15,7 @@
     "dev": "vite --host 0.0.0.0",
     "build": "node scripts/build-asset-manifest.mjs && vite build && node scripts/build-offline.mjs",
     "preview": "vite preview --host 0.0.0.0",
-    "test": "node --test",
+    "test": "node --import ./tests/setup-i18n.js --test",
     "check": "npm run content:check && npm run art:check && npm test",
     "art:check": "node scripts/check-facility-art.mjs",
     "art:livestock": "node scripts/export-livestock-animation.mjs",

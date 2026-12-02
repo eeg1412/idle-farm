@@ -10,6 +10,9 @@ import { managerCharacters } from './manager-dialogue.js';
 import { managerTutorial, managerUpgradeMessages, managerResearchHelp, managerContextHelp } from './manager-help.js';
 import { robotCharacterHelpCopy } from './manager-help-text.js';
 import { compact } from './numbers.js';
+import { getLocale, t, tList } from '../i18n/index.js';
+import { itemName } from '../i18n/game-text.js';
+import { pageLabel } from '../i18n/nav-text.js';
 
 export const managerPages = {
   任务: 'tasks', 经营: 'estate', 畜牧: 'livestock', 田地: 'field', 矿洞: 'mine', 鱼塘: 'fish',
@@ -20,24 +23,33 @@ export const managerPages = {
 const estateIntroductionPages = new Set(['角色管理', '统计', '出售庄园历史', '图鉴', '出售庄园', '设置']);
 
 const facilities = { field: 'C', livestock: 'L', fish: 'F', mine: 'M' };
-const facilityHelpEmphasis = {
-  field: ['购地', '播下种子', '种子下地', '添块田'],
-  livestock: ['购买养殖场', '选只小家伙', '合适的动物', '盖座养殖场', '添个养殖场'],
-  fish: ['购买鱼塘', '挑种鱼', '鱼种', '建个鱼塘', '添个鱼塘'],
-  mine: ['购买矿洞', '选矿', '矿种', '买一座矿洞', '准备矿洞'],
-};
 const workshops = { processing: 'I', refining: 'P' };
-const contextPlaceNames = { field: '田地', livestock: '养殖场', fish: '鱼塘', mine: '矿洞', processing: '料坊位', refining: '工房位' };
-const assignmentNames = { field: '播种', livestock: '安排养殖', fish: '安排养殖', mine: '开采', processing: '选择配方', refining: '选择配方' };
+// Text is read from the language pack when a page or dialog is drawn.
+const facilityHelpEmphasis = (id) => tList('help.facilityEmphasis.' + id);
+const contextPlaceName = (id) => t('help.places.' + (facilities[id] ?? workshops[id]));
+const assignmentName = (id) => t('help.assignments.' + (facilities[id] ?? workshops[id]));
 const silent = { muted: true, fontSize: 14 };
-const produceForAffinity = '多生产一些物品，就能继续提高好感。';
-const giftTypes = ['全部', '原料', '加工品', '商品'];
-const giftType = (item) => item.kind[0] === 'I' ? '加工品' : item.kind[0] === 'P' ? '商品' : '原料';
-const amount = (value) => compact(value) + ' 金币';
-const pieces = (value) => compact(value) + ' 件';
+const produceForAffinity = () => t('managers.info.produceForAffinity');
+const giftTypes = ['all', 'raw', 'processed', 'product'];
+const giftType = (item) => item.kind[0] === 'I' ? 'processed' : item.kind[0] === 'P' ? 'product' : 'raw';
+const amount = (value) => t('managers.units.coins', { value: compact(value) });
+const pieces = (value) => t('managers.units.pieces', { value: compact(value) });
+const points = (value) => t('managers.units.points', { value });
+const levelText = (level) => t('managers.units.level', { level });
 const portrait = (id, gender, expression) => 'manager-art:portraits/' + id + '/' + gender + '-' + expression;
 const actionIcon = (name) => 'manager-art:icons/' + name;
-const nameOrder = (a, b) => a.localeCompare(b, 'zh-CN');
+const nameOrder = (a, b) => a.localeCompare(b, getLocale());
+const wishText = () => t('managers.gift.wish');
+const availableStatus = (count, wanted) => t('managers.gift.available', { pieces: pieces(count) })
+  + (wanted ? t('managers.gift.wishSuffix') : '');
+const dailyRatio = (gain, cap) => subunits(gain, 100n) + ' / ' + subunits(cap, 100n);
+
+// Filter buttons in the same form as tabs(); the selection is kept by key, never by the shown label.
+function filterButtons(panel, keys, selected, label, onSelect, options) {
+  panel.buttons(keys.map((key) => ({
+    label: label(key), onClick: () => onSelect(key), tone: key === selected ? 'green' : 'plain',
+  })), options);
+}
 
 function subunits(value, base) {
   const whole = value / base;
@@ -63,11 +75,11 @@ function levelProgress(status) {
 }
 
 function giftAffinitySummary(panel, status) {
-  panel.row('好感等级', status.level + ' 级', { compact: true, noWrap: true });
+  panel.row(t('managers.info.level'), levelText(status.level), { compact: true, noWrap: true });
   const { progress, target } = levelProgress(status);
   panel.goalProgress(Number(progress) / Number(target));
-  panel.text('下一级进度 ' + subunits(progress, 100n) + ' / ' + subunits(target, 100n) + ' 点', silent);
-  panel.row('今日好感', subunits(status.dailyGain, 100n) + ' / ' + subunits(status.dailyCap, 100n) + ' 点', {
+  panel.text(t('managers.gift.levelProgress', { progress: subunits(progress, 100n), target: subunits(target, 100n) }), silent);
+  panel.row(t('managers.info.dailyAffinity'), points(dailyRatio(status.dailyGain, status.dailyCap)), {
     compact: true, noWrap: true,
   });
 }
@@ -75,8 +87,9 @@ function giftAffinitySummary(panel, status) {
 function giftGainEntry(status, quote) {
   const atDailyCap = status.dailyGain >= status.dailyCap || Boolean(quote && status.dailyGain + quote.gain >= status.dailyCap);
   return {
-    label: '增加好感',
-    value: (quote ? '+' + subunits(quote.gain, 100n) + ' 点' : '—') + (atDailyCap ? '（已达今日上限）' : ''),
+    label: t('managers.gift.gain'),
+    value: (quote ? t('managers.gift.gainValue', { value: subunits(quote.gain, 100n) }) : '—')
+      + (atDailyCap ? t('managers.gift.atDailyCap') : ''),
     tone: atDailyCap ? 'danger' : 'plain', noWrap: !atDailyCap,
   };
 }
@@ -111,9 +124,9 @@ function managerContextMessages(ui, id, help, researchReady, { role, gender }) {
   if (id === 'tasks' || id === 'estate') return [];
   if (Object.hasOwn(facilities, id)) {
     const slots = world.facilities[facilities[id]];
-    if (!slots.length) return [characterHelpMessage(help('none'), facilityHelpEmphasis[id])];
+    if (!slots.length) return [characterHelpMessage(help('none'), facilityHelpEmphasis(id))];
     return slots.flatMap((slot, index) => slot.recipe ? [] : [managerContextHelp(role, gender, 'empty', {
-      index: index + 1, place: contextPlaceNames[id], button: assignmentNames[id],
+      index: index + 1, place: contextPlaceName(id), button: assignmentName(id),
     })]);
   }
   if (Object.hasOwn(workshops, id)) {
@@ -123,20 +136,20 @@ function managerContextMessages(ui, id, help, researchReady, { role, gender }) {
       if (!station.recipe || station.batch) continue;
       for (const missing of stationRequirements(world, station.recipe, station.level)) {
         if (missing.owned >= missing.needed) continue;
-        const name = catalog.items[missing.id].name;
+        const name = itemName(missing.id);
         messages.push(managerContextHelp(role, gender, 'missing', {
-          index: index + 1, place: contextPlaceNames[id], item: name, button: '查看来源',
+          index: index + 1, place: contextPlaceName(id), item: name, button: t('help.buttons.viewSource'),
         }));
       }
     }
     for (const [index, station] of stations.entries()) if (!station.recipe) messages.push(managerContextHelp(role, gender, 'idle', {
-      index: index + 1, place: contextPlaceNames[id], button: '选择配方',
+      index: index + 1, place: contextPlaceName(id), button: t('help.buttons.chooseRecipe'),
     }));
     return messages;
   }
   if (id === 'warehouse') {
     return Object.keys(world.market?.rates ?? {}).flatMap((key) => {
-      const name = catalog.items[key]?.name;
+      const name = catalog.items[key] ? itemName(key) : undefined;
       const rate = marketRate(world, key);
       return name && world.inventory[key] > 0n && rate !== 0
         ? [{ ...characterHelpMessage(help(name, rate), [name]), ...(rate < 0 ? { expression: 'sad' } : {}) }] : [];
@@ -144,9 +157,11 @@ function managerContextMessages(ui, id, help, researchReady, { role, gender }) {
   }
   if (id === 'research') {
     const tab = managerResearchTab(ui);
-    return tab === '品种配方' && researchReady ? [characterHelpMessage(help(), ['品种配方'])] : [];
+    return tab === '品种配方' && researchReady ? [characterHelpMessage(help(), [pageLabel('品种配方')])] : [];
   }
-  if (id === 'merchant' && !merchantStatus(world).unlocked) return [characterHelpMessage(help(), ['开摊条件'])];
+  if (id === 'merchant' && !merchantStatus(world).unlocked) {
+    return [characterHelpMessage(help(), [t('help.emphasis.merchantConditions')])];
+  }
   if (id === 'orders') {
     const { active } = world.orders;
     if (!active.length) return [characterHelpMessage(help('none'))];
@@ -178,12 +193,12 @@ async function receiveGift(page, panel, status, inCard = false) {
   const result = await panel.action('claimManagerGift', status.claim);
   if (!result || result === true) return;
   // Capsules beyond the holding cap stay ready; main.js shows the holding-limit notice.
-  const received = result.items.map(({ itemId, count }) => ({ icon: itemId, label: catalog.items[itemId].name, count }));
-  if (result.capsules?.added > 0n) received.push({ icon: 'time-capsule', label: '时空胶囊', count: result.capsules.added });
+  const received = result.items.map(({ itemId, count }) => ({ icon: itemId, label: itemName(itemId), count }));
+  if (result.capsules?.added > 0n) received.push({ icon: 'time-capsule', label: t('managers.returns.capsule'), count: result.capsules.added });
   if (!received.length) return;
   const appearance = managerCharacters[status.id][status.gender];
   if (!inCard) showManagerFeedback(page, status.id, appearance.received, false, inCard);
-  panel.dialog('收到回礼', (resultPanel) => {
+  panel.dialog(t('managers.returns.title'), (resultPanel) => {
     resultPanel.scrollList(received, (cell, { icon, label, count }) => {
       cell.row(label, '+' + compact(count), { icon });
     });
@@ -192,7 +207,7 @@ async function receiveGift(page, panel, status, inCard = false) {
 
 export function managerInfo(page, id, { inCard = false } = {}) {
   const role = managerCharacters[id];
-  page.dialog('管理员资料', (panel) => {
+  page.dialog(t('managers.info.title'), (panel) => {
     const status = managerStatus(panel.w, id);
     const character = role[status.gender];
     panel.local.managerRole = id;
@@ -207,28 +222,33 @@ export function managerInfo(page, id, { inCard = false } = {}) {
         panel.advanceManagerSpeech(id, status.gender, { nextGreeting: nextGreetingFor(character) });
       },
     }), { padding: 9, gap: 7 });
-    panel.row('好感等级', status.level + ' 级', { compact: true, noWrap: true });
+    panel.row(t('managers.info.level'), levelText(status.level), { compact: true, noWrap: true });
     const { progress, target } = levelProgress(status);
     panel.goalProgress(Number(progress) / Number(target));
-    panel.text('距下一级 ' + subunits(target - progress, 100n) + ' 点', silent);
+    panel.text(t('managers.info.nextLevel', { value: subunits(target - progress, 100n) }), silent);
     panel.detailRows([
-      { label: '今日好感', value: subunits(status.dailyGain, 100n) + ' / ' + subunits(status.dailyCap, 100n) },
-      ...(status.valueToDailyCap > 0n
-        ? [{ label: '今天涨满还需', value: '普通礼物 ' + amount(status.valueToDailyCap), noWrap: true }] : []),
-      { label: '回礼比例', value: status.returnRate + '%' },
+      { label: t('managers.info.dailyAffinity'), value: dailyRatio(status.dailyGain, status.dailyCap) },
+      ...(status.valueToDailyCap > 0n ? [{
+        label: t('managers.info.toDailyCap'),
+        value: t('managers.info.toDailyCapValue', { amount: amount(status.valueToDailyCap) }), noWrap: true,
+      }] : []),
+      { label: t('managers.info.returnRate'), value: status.returnRate + '%' },
     ]);
-    if (status.dailyGain >= status.dailyCap) panel.text('今日好感已满，仍可送礼。', silent);
-    if (affinityNeedsProduction(status)) panel.text(produceForAffinity, silent);
+    if (status.dailyGain >= status.dailyCap) panel.text(t('managers.info.dailyFull'), silent);
+    if (affinityNeedsProduction(status)) panel.text(produceForAffinity(), silent);
     if (status.wants.length) {
-      panel.heading('今日心愿', { size: 17 });
-      for (const itemId of status.wants) panel.row(catalog.items[itemId].name, '好感 ×2', {
+      panel.heading(t('managers.info.wants'), { size: 17 });
+      for (const itemId of status.wants) panel.row(itemName(itemId), t('managers.info.wantBonus'), {
         icon: itemId, compact: true, noWrap: true,
       });
     }
-    if (status.readyReturn > 0n && !status.claim) panel.text('有合适的物品时可领取回礼。', silent);
+    if (status.readyReturn > 0n && !status.claim) panel.text(t('managers.info.returnWaiting'), silent);
     panel.buttons([
-      ...(status.claim ? [{ label: '收回礼', tone: 'plain', icon: actionIcon('receive'), onClick: () => receiveGift(page, panel, status, inCard) }] : []),
-      { label: '切换角色', tone: 'plain', icon: actionIcon('switch'), onClick: () => panel.action('switchManagerAppearance', id) },
+      ...(status.claim ? [{
+        label: t('managers.info.receive'), tone: 'plain', icon: actionIcon('receive'),
+        onClick: () => receiveGift(page, panel, status, inCard),
+      }] : []),
+      { label: t('managers.banner.switch'), tone: 'plain', icon: actionIcon('switch'), onClick: () => panel.action('switchManagerAppearance', id) },
     ]);
   }, { managerFocus: '管理员资料', managerRole: id, managerInCard: inCard });
 }
@@ -240,42 +260,45 @@ function giftChoices(world, status) {
     if (!item || inventory <= 0n) return [];
     const limit = managerGiftLimit(world, id);
     if (limit.available <= 0n) return [];
-    return [{ id, label: item.name, icon: id, type: giftType(item), wanted: wanted.has(id), ...limit }];
+    return [{ id, label: itemName(id), icon: id, type: giftType(item), wanted: wanted.has(id), ...limit }];
   }).sort((a, b) => Number(b.wanted) - Number(a.wanted) || nameOrder(a.label, b.label));
 }
 
 function giftPicker(page, opener, id, inCard = false) {
-  const state = { type: '全部' };
-  opener.dialog('送礼', (panel) => {
+  const state = { type: 'all' };
+  opener.dialog(t('managers.gift.title'), (panel) => {
     const status = managerStatus(panel.w, id);
     const remaining = managerGiftRemaining(panel.w);
-    panel.row('还能赠送的礼物总值', compact(remaining), { compact: true, noWrap: true });
+    panel.row(t('managers.gift.remaining'), compact(remaining), { compact: true, noWrap: true });
     giftAffinitySummary(panel, status);
     if (remaining === 0n) {
-      panel.text('去仓库卖出物品，就能继续送礼。', silent);
-      panel.button(id === 'warehouse' ? '返回仓库' : '去仓库', () => panel.go('仓库'), { tone: 'gold' });
+      panel.text(t('managers.gift.noAllowance'), silent);
+      panel.button(t(id === 'warehouse' ? 'managers.gift.backToWarehouse' : 'managers.gift.goWarehouse'), () => panel.go('仓库'), { tone: 'gold' });
       return;
     }
     const items = giftChoices(panel.w, status);
     if (!items.length) {
-      panel.empty('没有可送的库存。');
+      panel.empty(t('managers.gift.noStock'));
       return;
     }
     const reset = () => { panel.local.scroll = 0; delete panel.local.indexKeyboard; panel.refresh(); };
-    if (items.length > 8) panel.tabs(giftTypes, state.type, (type) => { state.type = type; reset(); }, { style: 'filter', compact: true });
-    const available = items.filter(({ type }) => state.type === '全部' || type === state.type);
+    if (items.length > 8) {
+      filterButtons(panel, giftTypes, state.type, (type) => t('managers.gift.types.' + type),
+        (type) => { state.type = type; reset(); }, { style: 'filter', compact: true });
+    }
+    const available = items.filter(({ type }) => state.type === 'all' || type === state.type);
     if (!available.length) {
-      panel.empty('没有符合筛选的物品。');
+      panel.empty(t('managers.gift.noMatch'));
       return;
     }
     const eligible = available.filter(({ maximum }) => maximum > 0n);
-    if (eligible.length && affinityNeedsProduction(status)) panel.text(produceForAffinity, silent);
+    if (eligible.length && affinityNeedsProduction(status)) panel.text(produceForAffinity(), silent);
     panel.indexRows(eligible.map((item) => ({
-      ...item, status: '可用 ' + pieces(item.available) + (item.wanted ? ' · 心愿' : ''),
-      statusEmphasis: item.wanted ? ['心愿'] : [],
+      ...item, status: availableStatus(item.available, item.wanted),
+      statusEmphasis: item.wanted ? [wishText()] : [],
     })), (item) => giftQuantity(page, panel, id, item, inCard));
     if (eligible.length < available.length) {
-      panel.text(eligible.length ? '其余物品超出送礼额度。' : '送礼额度不足。', silent);
+      panel.text(t(eligible.length ? 'managers.gift.overLimitSome' : 'managers.gift.overLimitAll'), silent);
     }
   }, { flow: 'manager-gifts', managerFocus: '送礼' });
 }
@@ -299,15 +322,16 @@ function giftQuantity(page, picker, id, item, inCard) {
     state.revised = false;
     panel.refresh();
   };
-  picker.dialog('送出' + item.label, (panel) => {
+  picker.dialog(t('managers.gift.quantityTitle', { item: item.label }), (panel) => {
     const status = managerStatus(panel.w, id);
     const { maximum, unitPrice, available, remaining } = managerGiftLimit(panel.w, item.id);
-    const limitReason = remaining <= 0n ? '今天的礼已经送够了' : available <= 0n ? '这件礼物没有存货了' : '剩下的额度送不起这件';
+    const limitReason = t(remaining <= 0n ? 'managers.gift.reasonDone'
+      : available <= 0n ? 'managers.gift.reasonNoStock' : 'managers.gift.reasonNoBudget');
     const actual = quote(panel.w, state.count);
     const changed = Boolean(actual) && !sameGiftQuote(state.checked, actual);
     giftAffinitySummary(panel, status);
     panel.itemQuantity(item.id, item.label, pieces(state.count));
-    if (status.wants.includes(item.id)) panel.text('今日心愿 · 好感 ×2', silent);
+    if (status.wants.includes(item.id)) panel.text(t('managers.gift.wantLine'), silent);
     panel.slider(state.percent ?? Math.min(100, percentOf(state.count, maximum)),
       (percent) => choose(panel, countAt(percent, maximum), percent), { min: 1, bubble: true });
     const choosePreset = (percent) => {
@@ -316,24 +340,27 @@ function giftQuantity(page, picker, id, item, inCard) {
       else choose(panel, count, percent);
     };
     panel.buttons([
-      { label: '25%', disabled: maximum === 0n, reason: limitReason, onClick: () => choosePreset(25) },
-      { label: '50%', disabled: maximum === 0n, reason: limitReason, onClick: () => choosePreset(50) },
-      { label: '100％', disabled: maximum === 0n, reason: limitReason, onClick: () => {
+      { label: t('managers.gift.preset25'), disabled: maximum === 0n, reason: limitReason, onClick: () => choosePreset(25) },
+      { label: t('managers.gift.preset50'), disabled: maximum === 0n, reason: limitReason, onClick: () => choosePreset(50) },
+      { label: t('managers.gift.preset100'), disabled: maximum === 0n, reason: limitReason, onClick: () => {
         choose(panel, maximum, 100);
       } },
     ], { style: 'filter', compact: true });
     panel.detailRows([
-      { label: '礼物价值', value: amount(state.count * unitPrice), noWrap: true },
+      { label: t('managers.gift.value'), value: amount(state.count * unitPrice), noWrap: true },
       giftGainEntry(status, actual),
-      { label: '明日回礼', value: actual ? subunits(actual.returnValue, 10n) + ' 金币' : '—', noWrap: true },
-    ]);
-    if (!actual) panel.text('当前最多可送 ' + pieces(maximum) + '。', silent);
-    else if (changed || state.revised) panel.text('报价已更新，请核对后送礼。', silent);
-    panel.buttons([
-      { label: '重选物品', onClick: () => panel.close() },
       {
-        label: changed ? '核对报价' : '确认送礼', tone: 'gold', disabled: !actual,
-        reason: maximum === 0n ? limitReason : '超出今天能送的数量了',
+        label: t('managers.gift.tomorrowReturn'),
+        value: actual ? t('managers.units.coins', { value: subunits(actual.returnValue, 10n) }) : '—', noWrap: true,
+      },
+    ]);
+    if (!actual) panel.text(t('managers.gift.maximum', { pieces: pieces(maximum) }), silent);
+    else if (changed || state.revised) panel.text(t('managers.gift.revised'), silent);
+    panel.buttons([
+      { label: t('managers.gift.reselect'), onClick: () => panel.close() },
+      {
+        label: t(changed ? 'managers.gift.check' : 'managers.gift.confirm'), tone: 'gold', disabled: !actual,
+        reason: maximum === 0n ? limitReason : t('managers.gift.reasonTooMany'),
         onClick: async () => {
           if (changed) {
             state.checked = actual;
@@ -384,9 +411,9 @@ export function renderManager(ui, id, researchReady = false, page = Object.keys(
     receive: status.claim ? () => receiveGift(ui, ui, status) : undefined,
     receiveIcon: actionIcon('receive'),
     actions: [
-      { label: '管理员资料', icon: actionIcon('info'), onClick: () => managerInfo(ui, role) },
-      { label: '送礼', icon: actionIcon('gift'), onClick: () => giftPicker(ui, ui, role) },
-      { label: '切换角色', icon: actionIcon('switch'), onClick: () => ui.action('switchManagerAppearance', role) },
+      { label: t('managers.banner.info'), icon: actionIcon('info'), onClick: () => managerInfo(ui, role) },
+      { label: t('managers.banner.gift'), icon: actionIcon('gift'), onClick: () => giftPicker(ui, ui, role) },
+      { label: t('managers.banner.switch'), icon: actionIcon('switch'), onClick: () => ui.action('switchManagerAppearance', role) },
     ],
   });
 }
@@ -404,17 +431,17 @@ export function renderManagerDirectory(ui) {
       card.feature(portrait(id, status.gender, card.managerExpression(id, status.gender, { inCard: true })), (copy) => {
         copy.heading(character.name, { size: 19 });
         copy.text(role.title, silent);
-        copy.text('好感 ' + status.level + ' 级', { fontSize: 15 });
-        copy.row('今日好感', subunits(status.dailyGain, 100n) + ' / ' + subunits(status.dailyCap, 100n) + ' 点', { compact: true, noWrap: true });
+        copy.text(t('managers.directory.level', { level: status.level }), { fontSize: 15 });
+        copy.row(t('managers.info.dailyAffinity'), points(dailyRatio(status.dailyGain, status.dailyCap)), { compact: true, noWrap: true });
         dailyAffinityProgress(copy, status.dailyGain, status.dailyCap);
       }, {
         ratio: 0.32, artAspect: 1.12, cover: true, surface: 'none',
         managerReply: { role: id, gender: status.gender },
       });
       card.buttons([
-        { label: '资料', icon: actionIcon('info'), indicator: Boolean(status.claim), onClick: () => managerInfo(ui, id, { inCard: true }) },
-        { label: '送礼', icon: actionIcon('gift'), onClick: () => giftPicker(ui, ui, id, true) },
-        { label: '切换角色', icon: actionIcon('switch'), onClick: async () => {
+        { label: t('managers.directory.info'), icon: actionIcon('info'), indicator: Boolean(status.claim), onClick: () => managerInfo(ui, id, { inCard: true }) },
+        { label: t('managers.banner.gift'), icon: actionIcon('gift'), onClick: () => giftPicker(ui, ui, id, true) },
+        { label: t('managers.banner.switch'), icon: actionIcon('switch'), onClick: async () => {
           const changed = await ui.action('switchManagerAppearance', id);
           if (changed) {
             delete ui.local.managerSpeechKeys?.[id];
@@ -430,9 +457,11 @@ export function renderManagerDirectory(ui) {
   });
   const claims = managerIds.map((id) => managerStatus(ui.w, id).claim).filter(Boolean);
   ui.footer((footer) => footer.buttons([
-    { label: '全员收礼', tone: 'plain', icon: actionIcon('receive'), disabled: !claims.length, reason: '现在还没有回礼', onClick: () => receiveAll(ui) },
-    { label: '全员送礼', tone: 'gold', icon: actionIcon('gift'), disabled: !giftAllReady(ui.w),
-      reason: managerGiftRemaining(ui.w) <= 0n ? '今天的礼已经送够了' : '仓库里没有能送的东西', onClick: () => giftAll(ui) },
+    { label: t('managers.directory.receiveAll'), tone: 'plain', icon: actionIcon('receive'), disabled: !claims.length,
+      reason: t('managers.directory.noReturns'), onClick: () => receiveAll(ui) },
+    { label: t('managers.directory.giftAll'), tone: 'gold', icon: actionIcon('gift'), disabled: !giftAllReady(ui.w),
+      reason: t(managerGiftRemaining(ui.w) <= 0n ? 'managers.gift.reasonDone' : 'managers.directory.nothingToGive'),
+      onClick: () => giftAll(ui) },
   ]));
 }
 
@@ -442,10 +471,10 @@ async function receiveAll(ui) {
   if (!claims.length) return;
   const result = await ui.action('claimAllManagerGifts', claims);
   if (!result || result === true) return;
-  const received = result.items.map(({ itemId, count }) => ({ icon: itemId, label: catalog.items[itemId].name, count }));
-  if (result.capsules?.added > 0n) received.push({ icon: 'time-capsule', label: '时空胶囊', count: result.capsules.added });
+  const received = result.items.map(({ itemId, count }) => ({ icon: itemId, label: itemName(itemId), count }));
+  if (result.capsules?.added > 0n) received.push({ icon: 'time-capsule', label: t('managers.returns.capsule'), count: result.capsules.added });
   if (!received.length) return;
-  ui.dialog('收到回礼', (panel) => {
+  ui.dialog(t('managers.returns.title'), (panel) => {
     panel.scrollList(received, (cell, { icon, label, count }) => {
       cell.row(label, '+' + compact(count), { icon });
     });
@@ -463,7 +492,7 @@ function giftAllReady(world) {
     !protectedItems.has(itemId) && managerGiftLimit(world, itemId).maximum > 0n);
 }
 
-const giftAllModes = { 送满今日好感: 'cap', 送出全部礼物额度: 'all' };
+const giftAllModes = ['cap', 'all'];
 const savedGiftAllMode = (world) => world.settings.giftAllMode === 'all' ? 'all' : 'cap';
 // Someone can still gain affinity today; otherwise only sending the rest of the allowance applies.
 const giftAllCapOpen = (world) => managerIds.some((id) => {
@@ -481,8 +510,9 @@ const quotePlan = (world, gifts) => {
   const planned = plannedGifts(gifts);
   return planned.length ? quoteGiftAll(world, planned) : null;
 };
-const affinityChange = (before, after, cap) =>
-  subunits(before, 100n) + ' → ' + subunits(after, 100n) + ' / ' + subunits(cap, 100n) + ' 点';
+const affinityChange = (before, after, cap) => t('managers.units.affinityChange', {
+  before: subunits(before, 100n), after: subunits(after, 100n), cap: subunits(cap, 100n),
+});
 
 // Each displayed world is a fresh object, so per-item limits are reused while sliders refresh the same view.
 const giftLimits = new WeakMap();
@@ -544,7 +574,7 @@ function giftAll(page) {
     state.gifts = giftAllPlan(world);
     state.changed = changed;
   };
-  page.dialog('全员送礼', (panel) => {
+  page.dialog(t('managers.directory.giftAll'), (panel) => {
     const world = panel.w;
     let quote = quotePlan(world, state.gifts);
     if (!quote && plannedGifts(state.gifts).length) {
@@ -559,10 +589,10 @@ function giftAll(page) {
     }
     state.shown = quote;
     const planned = plannedGifts(state.gifts);
-    panel.row('礼物总值 / 还能赠送的礼物总值', compact(quote?.value ?? 0n) + ' / ' + compact(managerGiftRemaining(world)), {
+    panel.row(t('managers.giftAll.total'), compact(quote?.value ?? 0n) + ' / ' + compact(managerGiftRemaining(world)), {
       compact: true, noWrap: true,
     });
-    panel.toggle('平均分配', giftAllEven(world), async (on) => {
+    panel.toggle(t('managers.giftAll.even'), giftAllEven(world), async (on) => {
       if (!await panel.quietAction('updateSettings', { giftAllEven: on })) return;
       regenerate(panel.currentWorld(), false);
       panel.refresh();
@@ -570,15 +600,14 @@ function giftAll(page) {
     // No choice is offered once everyone is full today: the plan simply sends the rest of the allowance.
     if (giftAllCapOpen(world)) {
       const mode = savedGiftAllMode(world);
-      panel.tabs(Object.keys(giftAllModes), mode === 'all' ? '送出全部礼物额度' : '送满今日好感', async (label) => {
-        const next = giftAllModes[label];
+      filterButtons(panel, giftAllModes, mode, (key) => t('managers.giftAll.modes.' + key), async (next) => {
         if (next === savedGiftAllMode(panel.currentWorld())) return;
         if (!await panel.quietAction('updateSettings', { giftAllMode: next })) return;
         regenerate(panel.currentWorld(), false);
         panel.refresh();
-      }, { style: 'filter', keepScroll: true });
+      }, { style: 'filter' });
     }
-    if (state.changed) panel.text('条件有变化，请重新确认', silent);
+    if (state.changed) panel.text(t('managers.giftAll.changed'), silent);
     panel.scrollList(managerDirectoryOrder, (cell, id) => {
       const status = managerStatus(world, id);
       const character = managerCharacters[id][status.gender];
@@ -586,20 +615,21 @@ function giftAll(page) {
       const after = quote?.roles[id]?.after ?? status.dailyGain;
       const gifts = planned.filter((gift) => gift.id === id);
       cell.card((card) => {
-        card.item(portrait(id, status.gender, 'smile'), character.name, '今日好感 ' + affinityChange(before, after, status.dailyCap),
+        card.item(portrait(id, status.gender, 'smile'), character.name,
+          t('managers.giftAll.dailyAffinity', { change: affinityChange(before, after, status.dailyCap) }),
           { iconSize: 40, titleSize: 16, crop: true, smooth: true });
         dailyAffinityProgress(card, after, status.dailyCap);
-        if (!gifts.length) card.text('本次不送', silent);
+        if (!gifts.length) card.text(t('managers.giftAll.skip'), silent);
         else card.rewards(gifts.flatMap(({ itemId, count }) => [
           { icon: itemId, value: count },
-          ...(status.wants.includes(itemId) ? [{ text: '心愿', tone: 'danger' }] : []),
+          ...(status.wants.includes(itemId) ? [{ text: wishText(), tone: 'danger' }] : []),
         ]), { fontSize: 14 });
       }, { padding: 8, gap: 5, onClick: () => giftAllRole(panel, state, id) });
     });
     panel.footer((footer) => footer.buttons([
-      { label: '取消', onClick: () => panel.close() },
+      { label: t('common.cancel'), onClick: () => panel.close() },
       {
-        label: '确认送礼', tone: 'gold', disabled: !quote, reason: '先挑件礼物吧',
+        label: t('managers.gift.confirm'), tone: 'gold', disabled: !quote, reason: t('managers.giftAll.pickFirst'),
         onClick: async () => {
           const shown = state.shown;
           if (!shown) return;
@@ -635,21 +665,21 @@ function giftAllRole(opener, state, id) {
     const world = panel.w;
     const status = managerStatus(world, id);
     // Sliders refresh on every move, so this dialog reads the plan without a full quote.
-    panel.row('今日好感', subunits(status.dailyGain, 100n) + ' / ' + subunits(status.dailyCap, 100n) + ' 点', {
+    panel.row(t('managers.info.dailyAffinity'), points(dailyRatio(status.dailyGain, status.dailyCap)), {
       compact: true, noWrap: true,
     });
     dailyAffinityProgress(panel, status.dailyGain, status.dailyCap);
     panel.divider();
     const usage = giftAllUsage(world, state.gifts);
     const mine = state.gifts.filter((gift) => gift.id === id);
-    if (!mine.some(({ count }) => count > 0n)) panel.text('本次不送', silent);
+    if (!mine.some(({ count }) => count > 0n)) panel.text(t('managers.giftAll.skip'), silent);
     for (const gift of mine) {
       // 100% is this item's own stock left after other roles' plans, so moving one slider never
       // moves another; the shared allowance only caps the count when a slider is raised.
       const stock = giftAllStock(world, usage, gift.count, gift.itemId);
       const allowed = giftAllLimit(world, usage, gift.count, gift.itemId);
-      panel.itemQuantity(gift.itemId, catalog.items[gift.itemId].name, pieces(gift.count));
-      if (status.wants.includes(gift.itemId)) panel.rewards([{ text: '心愿', tone: 'danger' }], { fontSize: 13 });
+      panel.itemQuantity(gift.itemId, itemName(gift.itemId), pieces(gift.count));
+      if (status.wants.includes(gift.itemId)) panel.rewards([{ text: wishText(), tone: 'danger' }], { fontSize: 13 });
       const shownPercent = stock > 0n ? Math.min(100, Number((gift.count * 100n + stock - 1n) / stock)) : 0;
       panel.slider(percents.get(gift.itemId) ?? shownPercent, (percent) => {
         const wanted = stock * BigInt(percent) / 100n;
@@ -669,14 +699,14 @@ function giftAllRole(opener, state, id) {
       // Listed by stock so the list keeps its rows (and height) when the shared allowance runs out;
       // rows the allowance can no longer cover are shown disabled.
       const stock = giftAllStock(world, usage, 0n, itemId);
-      return stock > 0n ? [{ id: itemId, label: item.name, icon: itemId, wanted: wanted.has(itemId), stock,
+      return stock > 0n ? [{ id: itemId, label: itemName(itemId), icon: itemId, wanted: wanted.has(itemId), stock,
         disabled: giftAllLimit(world, usage, 0n, itemId) <= 0n }] : [];
     }).sort((a, b) => Number(b.wanted) - Number(a.wanted) || nameOrder(a.label, b.label));
     if (choices.length) {
-      panel.heading('添加礼物', { size: 17 });
+      panel.heading(t('managers.giftAll.add'), { size: 17 });
       panel.indexRows(choices.map((item) => ({
-        ...item, status: '可用 ' + pieces(item.stock) + (item.wanted ? ' · 心愿' : ''),
-        statusEmphasis: item.wanted ? ['心愿'] : [],
+        ...item, status: availableStatus(item.stock, item.wanted),
+        statusEmphasis: item.wanted ? [wishText()] : [],
       })), (item) => {
         state.gifts.push({ id, itemId: item.id, count: 1n });
         state.gifts.sort((a, b) => roleOrder(a) - roleOrder(b));
@@ -685,12 +715,12 @@ function giftAllRole(opener, state, id) {
       });
     }
     panel.footer((footer) => footer.buttons([
-      { label: '本次不送', onClick: () => {
+      { label: t('managers.giftAll.skip'), onClick: () => {
         state.gifts = state.gifts.filter((gift) => gift.id !== id);
         state.changed = false;
         panel.close();
       } },
-      { label: '完成', tone: 'gold', onClick: () => panel.close() },
+      { label: t('managers.giftAll.done'), tone: 'gold', onClick: () => panel.close() },
     ]));
   }, { flow: 'manager-gift-all-role' });
 }

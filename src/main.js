@@ -1,6 +1,6 @@
 import { AccessibilitySystem, Application, extensions, UPDATE_PRIORITY } from 'pixi.js';
 import {
-  advanceWorld, newWorld, settleProduction, catalog,
+  advanceWorld, newWorld, settleProduction,
   buyFacility, upgradeFacility, assignFacility, clearFacility, buyStation, upgradeStation, arrangeStation, clearStation,
   assignProductionBatch, clearProductionBatch, upgradeProductionBatch,
   setStationPriority, reserve, sell, sellBatch, sellFarm, synchronizeWorldCalendar, recordOrderCapacity, completeIntro,
@@ -30,6 +30,8 @@ import { onAssetLoadFailure } from './view/asset-url.js';
 import { createFarmAudio } from './platform/farm-audio.js';
 import { productionAmbienceFor } from './platform/production-ambience-state.js';
 import { trackForPage } from './content/page-bgm.js';
+import { t } from './i18n/index.js';
+import { itemName } from './i18n/game-text.js';
 
 extensions.remove(AccessibilitySystem);
 const app = new Application();
@@ -66,7 +68,7 @@ const enqueueCurrent = (work) => {
   const epoch = worldEpoch;
   return enqueue(() => epoch === worldEpoch ? work() : undefined);
 };
-const longGoalsToast = '长期目标已开放';
+const longGoalsToast = 'boot.toast.longGoals';
 const offlineWorkerThresholdMs = 15 * 60 * 1000;
 const displayRefreshMs = 1000;
 
@@ -302,9 +304,9 @@ function joinToast(...parts) {
 }
 
 function progressToast(before, after, rewards) {
-  const text = completedGuide(before, after) ? longGoalsToast : '';
+  const text = completedGuide(before, after) ? t(longGoalsToast) : '';
   const items = taskRewardItems(rewards);
-  return items.length ? { text, rewards: [{ label: '任务奖励', items }] } : text;
+  return items.length ? { text, rewards: [{ label: t('boot.toast.taskRewards'), items }] } : text;
 }
 
 function showOffline() {
@@ -319,19 +321,21 @@ function showOffline() {
   if (offlineDialogId === report.id) return;
   offlineDialogId = report.id;
   const seconds = Math.floor(report.elapsedMs / 1000);
-  const span = seconds >= 3600 ? Math.floor(seconds / 3600) + ' 小时 ' + Math.floor(seconds % 3600 / 60) + ' 分钟' :
-    seconds >= 60 ? Math.floor(seconds / 60) + ' 分钟 ' + (seconds % 60) + ' 秒' : seconds + ' 秒';
-  view.dialog('离开期间收获', (ui) => {
-    ui.row('结算时长', span);
-    for (const [title, amounts] of [['实际产出', report.produced], ['仓库净变化', report.inventoryDelta]]) {
-      ui.heading(title);
+  const span = seconds >= 3600
+    ? t('common.duration.hoursMinutes', { hours: Math.floor(seconds / 3600), minutes: Math.floor(seconds % 3600 / 60) })
+    : seconds >= 60 ? t('common.duration.minutesSeconds', { minutes: Math.floor(seconds / 60), seconds: seconds % 60 })
+      : t('common.duration.seconds', { seconds });
+  view.dialog(t('boot.offline.title'), (ui) => {
+    ui.row(t('boot.offline.duration'), span);
+    for (const [title, amounts] of [['boot.offline.produced', report.produced], ['boot.offline.inventoryDelta', report.inventoryDelta]]) {
+      ui.heading(t(title));
       const entries = Object.entries(amounts);
-      if (!entries.length) ui.text('无', { muted: true });
+      if (!entries.length) ui.text(t('common.none'), { muted: true });
       else ui.scrollList(entries, (cell, [id, amount]) => {
-        cell.row(catalog.items[id].name, (amount > 0n ? '+' : '') + compact(amount), { icon: id });
+        cell.row(itemName(id), (amount > 0n ? '+' : '') + compact(amount), { icon: id });
       });
     }
-    ui.button('知道了', ui.close, { tone: 'gold' });
+    ui.button(t('common.gotIt'), ui.close, { tone: 'gold' });
   }, { center: true, flow: 'offline-report', available: (current) => current?.pendingOffline?.id === report.id, onClose: () => {
     const anchor = performance.now();
     const now = Date.now();
@@ -344,7 +348,7 @@ function staleSave() {
   uncommittedProgress = undefined;
   deferredMerchantRelease = undefined;
   offlineDialogId = undefined;
-  status = { title: '经营记录已在其他页面更新', message: '请返回正在经营的页面继续。' };
+  status = { title: t('boot.status.staleTitle'), message: t('boot.status.staleMessage') };
   paint();
   view.dismiss();
 }
@@ -369,7 +373,7 @@ async function closeOffline(id, anchorAt, wallAt) {
     return true;
   } catch (error) {
     if (error.code === 'revision-conflict') staleSave();
-    else view.toast('暂时无法关闭收获汇总，请重试');
+    else view.toast(t('boot.offline.closeFailed'));
     return false;
   }
 }
@@ -397,7 +401,7 @@ async function settleOffline(base, now, anchor) {
   if (endsOffline) snapshot.merchantHoldEndsAt = Math.min(release.wallAt, now);
   let draft;
   if (now - base.wallAnchorMs >= offlineWorkerThresholdMs && typeof Worker === 'function') {
-    status = { busy: true, title: '正在整理收获' };
+    status = { busy: true, title: t('boot.status.settling') };
     paint();
     try { draft = await settleInWorker(snapshot, now); }
     catch { draft = settleLocally(snapshot, now); }
@@ -421,7 +425,7 @@ async function settleOffline(base, now, anchor) {
 }
 
 async function initialize(recovery) {
-  status = { busy: true, title: '正在整理收获' };
+  status = { busy: true, title: t('boot.status.settling') };
   paint();
   try {
     if (!db) db = await openWorldSave({ development: __DEV_TEST_MODE__ });
@@ -450,16 +454,16 @@ async function initialize(recovery) {
       try {
         const unsupportedSave = await readUnsupportedWorldSave(db);
         if (!unsupportedSave) { staleSave(); return; }
-        status = { title: '这份经营记录无法读取', message: saveFormatMessage, unsupportedSave };
+        status = { title: t('boot.status.unreadable'), message: saveFormatMessage(), unsupportedSave };
       } catch {
-        status = { title: '暂时无法打开庄园', retry: retryInitialization };
+        status = { title: t('boot.status.openFailed'), retry: retryInitialization };
       }
     } else {
-      status = corrupted && (!backupError || backupError.code === 'corrupt-previous') ? { title: '这份经营记录无法读取',
-        message: backup ? '备份之后的经营进度可能会丢失。' : '没有可用的上次经营记录。',
+      status = corrupted && (!backupError || backupError.code === 'corrupt-previous') ? { title: t('boot.status.unreadable'),
+        message: backup ? t('boot.status.backupLoss') : t('boot.status.noBackup'),
         recovery: backup ? { revision: backup.revision, wallAnchorMs: backup.wallAnchorMs, corruptRevision: error.revision } : null,
         corruptRevision: error.revision, recoverable: Boolean(backup), replaceable: !backup }
-        : { title: '暂时无法打开庄园', retry: retryInitialization };
+        : { title: t('boot.status.openFailed'), retry: retryInitialization };
     }
     paint();
   }
@@ -469,47 +473,51 @@ function feedback(name, args, revenueBefore, after, actionResult, researchBefore
   if (__DEV_TEST_MODE__ && name === 'grantDevelopmentTools') {
     return { toast: '开发测试模式：已解锁全部科技，并追加 1T 金币', sound: 'success' };
   }
-  if (name === 'research') return { toast: '已研发：' + catalog.items[args[0]].name, sound: 'research' };
+  if (name === 'research') return { toast: t('boot.toast.researched', { item: itemName(args[0]) }), sound: 'research' };
   if (name === 'drawQuality') return { sound: 'success', qualityDraw: actionResult };
   if (name === 'giftManager') return { sound: 'success', managerGift: actionResult };
   if (name === 'giftAllManagers') return { sound: 'success', giftAll: actionResult };
   if (name === 'claimManagerGift' || name === 'claimAllManagerGifts') {
     return { sound: 'success', managerGift: actionResult };
   }
-  if (name === 'resetMarket') return { toast: '今日行情已重置', sound: 'success' };
-  if (name === 'useCapsules') return { float: '已快进 ' + actionResult.minutes + ' 分钟', sound: 'success', capsuleUse: actionResult };
+  if (name === 'resetMarket') return { toast: t('boot.toast.marketReset'), sound: 'success' };
+  if (name === 'useCapsules') {
+    return { float: t('boot.toast.capsulesUsed', { minutes: actionResult.minutes }), sound: 'success', capsuleUse: actionResult };
+  }
   if (name === 'claimTaskCapsules') {
-    return { float: actionResult.added > 0n ? '+' + compact(actionResult.added) + ' 时空胶囊' : undefined,
+    return { float: actionResult.added > 0n ? t('boot.toast.capsulesGained', { amount: compact(actionResult.added) }) : undefined,
       sound: actionResult.added > 0n ? 'success' : undefined, capsuleClaim: actionResult };
   }
   if (name === 'buyMerchant' || name === 'sellMerchant') {
     const { id, count, total } = args[0];
     const buying = name === 'buyMerchant';
-    return { toast: (buying ? '已买入 ' : '已卖出 ') + compact(count) + ' 件' + catalog.items[id].name +
-      ' · ' + (buying ? '−' : '+') + compact(total) + ' 金币', sound: buying ? 'success' : 'sell' };
+    const text = t(buying ? 'boot.toast.merchantBought' : 'boot.toast.merchantSold',
+      { count: compact(count), item: itemName(id), total: compact(total) });
+    return { toast: text, sound: buying ? 'success' : 'sell' };
   }
   if (name === 'restockMerchant') return { sound: 'success' };
-  if (name === 'upgradeTech') return { toast: '改良已生效', sound: 'success' };
-  if (name === 'sellFarm') return { toast: '新一轮经营已开始', sound: 'prestige' };
+  if (name === 'upgradeTech') return { toast: t('boot.toast.techUpgraded'), sound: 'success' };
+  if (name === 'sellFarm') return { toast: t('boot.toast.newRun'), sound: 'prestige' };
   if (name === 'sell' || name === 'sellBatch') {
-    return { float: '+' + compact(after.stats.revenue - revenueBefore) + ' 金币', sound: 'sell' };
+    return { float: t('boot.toast.coinsGained', { amount: compact(after.stats.revenue - revenueBefore) }), sound: 'sell' };
   }
   if (name === 'deliverOrder' || name === 'deliverOfferedOrder') {
     const items = rewardItems([['coin', after.stats.revenue - revenueBefore],
       ['research-point-basic', after.basicResearchPoints - researchBefore],
       ['time-capsule', (after.capsules ?? 0n) - capsulesBefore]]);
-    return { toast: items.length ? { text: '已交付', rewards: [{ label: '订单奖励', items }] } : '已交付',
+    const delivered = t('boot.toast.delivered');
+    return { toast: items.length ? { text: delivered, rewards: [{ label: t('boot.toast.orderRewards'), items }] } : delivered,
       sound: 'sell' };
   }
-  if (name === 'buyFacility') return { toast: '已' + ({ C: '购地', L: '购买养殖场', F: '购买鱼塘', M: '购买矿洞' })[args[0]], sound: 'success' };
-  if (name === 'buyStation') return { toast: '已增设' + (args[0] === 'I' ? '料坊位' : '工房位'), sound: 'success' };
+  if (name === 'buyFacility') return { toast: t('boot.toast.buyFacility.' + args[0]), sound: 'success' };
+  if (name === 'buyStation') return { toast: t(args[0] === 'I' ? 'boot.toast.buyStation.I' : 'boot.toast.buyStation.R'), sound: 'success' };
   if (name === 'upgradeFacility' || name === 'upgradeStation' || name === 'upgradeProductionBatch') {
-    return { float: '已升级', sound: 'success' };
+    return { float: t('boot.toast.upgraded'), sound: 'success' };
   }
-  if (name === 'assignProductionBatch') return { float: '已安排' };
-  if (name === 'applyOrderLines') return { float: '已排产', sound: 'success' };
-  if (name === 'clearProductionBatch') return { float: '已清空' };
-  if (name === 'reserve') return { float: '已保存保留量' };
+  if (name === 'assignProductionBatch') return { float: t('boot.toast.assigned') };
+  if (name === 'applyOrderLines') return { float: t('boot.toast.ordersScheduled'), sound: 'success' };
+  if (name === 'clearProductionBatch') return { float: t('boot.toast.cleared') };
+  if (name === 'reserve') return { float: t('boot.toast.reserveSaved') };
   return {};
 }
 
@@ -555,9 +563,9 @@ function dispatch(name, ...args) {
         if (name === 'claimManagerGift') return { ok: false, toast };
         if (name === 'completeIntro') return { ok: false, toast };
         if (name === 'applyOrderLines') return { ok: false, toast };
-        if (name === 'claimAllManagerGifts') return { ok: false, message: joinToast('回礼已变化，请重新领取', toast) };
+        if (name === 'claimAllManagerGifts') return { ok: false, message: joinToast(t('boot.toast.giftsChanged'), toast) };
         const message = ['sell', 'sellBatch', 'sellFarm', 'drawQuality', 'upgradeProductionBatch'].includes(name)
-          ? '报价已更新，请重新确认' : '条件有变化，请重新确认';
+          ? t('boot.toast.quoteChanged') : t('boot.toast.conditionChanged');
         return { ok: false, message: joinToast(message, toast) };
       }
       if (!Object.hasOwn(productionBatchActions, name) && name !== 'claimManagerGift') settleProduction(draft);
@@ -580,7 +588,7 @@ function dispatch(name, ...args) {
         staleSave();
         return { ok: false };
       }
-      return { ok: false, message: '暂时无法保存，请稍后重试' };
+      return { ok: false, message: t('boot.toast.saveFailed') };
     }
   });
 }
@@ -588,7 +596,7 @@ function dispatch(name, ...args) {
 function transferFailure(error, fallback) {
   if (error.code === 'revision-conflict') {
     staleSave();
-    return '经营记录已在其他页面更新，请返回正在经营的页面。';
+    return t('save.error.staleElsewhere');
   }
   return error.userMessage ?? fallback;
 }
@@ -614,7 +622,7 @@ function exportSave() {
   const epoch = worldEpoch;
   return enqueue(async () => {
     if (epoch !== worldEpoch || !world || status?.busy) {
-      throw saveTransferError('经营记录尚未准备好，请稍后再导出。');
+      throw saveTransferError(t('save.error.exportNotReady'));
     }
     try {
       const draft = structuredClone(world);
@@ -625,7 +633,7 @@ function exportSave() {
       if (toast) view.toast(toast);
       return exported;
     } catch (error) {
-      throw saveTransferError(transferFailure(error, '暂时无法导出存档，请稍后重试。'), error);
+      throw saveTransferError(transferFailure(error, t('save.error.exportFailed')), error);
     }
   });
 }
@@ -634,7 +642,7 @@ function importSave(candidate) {
   const epoch = worldEpoch;
   return enqueue(async () => {
     if (epoch !== worldEpoch || !world || status?.busy) {
-      return { ok: false, message: '经营记录已变化，请重新读取存档。' };
+      return { ok: false, message: t('save.error.importChanged') };
     }
     try {
       const draft = transfer.resolveCandidate(candidate);
@@ -645,9 +653,9 @@ function importSave(candidate) {
       recordOrderCapacity(draft);
       const next = await replaceWorldSave(db, draft, world.revision);
       activateReplacement(next);
-      return { ok: true, message: '存档已导入' };
+      return { ok: true, message: t('save.imported') };
     } catch (error) {
-      return { ok: false, message: transferFailure(error, '暂时无法导入存档，请稍后重试。') };
+      return { ok: false, message: transferFailure(error, t('save.error.importFailed')) };
     }
   });
 }
@@ -664,14 +672,14 @@ function clearSave() {
   const epoch = worldEpoch;
   return enqueue(async () => {
     if (epoch !== worldEpoch || !world || status?.busy) {
-      return { ok: false, message: '经营记录已变化，请重新确认。' };
+      return { ok: false, message: t('save.error.clearChanged') };
     }
     try {
       const next = await replaceWorldSave(db, freshSave(), world.revision, { clearBackup: true });
       activateReplacement(next);
-      return { ok: true, message: '存档已清除，新庄园已准备好' };
+      return { ok: true, message: t('save.cleared') };
     } catch (error) {
-      return { ok: false, message: transferFailure(error, '暂时无法清除存档，请稍后重试。') };
+      return { ok: false, message: transferFailure(error, t('save.error.clearFailed')) };
     }
   });
 }
@@ -703,7 +711,7 @@ const view = createGameView(app, dispatch, () => {
         else {
           status = { ...confirmation };
           paint();
-          view.toast('暂时无法删除存档，请稍后重试。');
+          view.toast(t('save.error.deleteFailed'));
         }
       }
       return;
@@ -718,7 +726,7 @@ const view = createGameView(app, dispatch, () => {
       paint();
     } catch (error) {
       if (error.code === 'revision-conflict') staleSave();
-      else view.toast('暂时无法新建经营记录');
+      else view.toast(t('save.error.createFailed'));
     }
   });
 }, (page) => {
@@ -757,7 +765,7 @@ async function saveForeground(anchorAt, wallAt, forUpdate = false) {
     return true;
   } catch (error) {
     if (error.code === 'revision-conflict') staleSave();
-    else if (visible && !forUpdate) view.toast('暂时无法保存经营记录');
+    else if (visible && !forUpdate) view.toast(t('boot.toast.autosaveFailed'));
     return false;
   }
 }
@@ -777,7 +785,7 @@ async function resumeOffline(anchor, now) {
   } catch (error) {
     if (error.code === 'revision-conflict') staleSave();
     else {
-      const failure = { busy: true, title: '暂时无法保存离线收获', retry: () =>
+      const failure = { busy: true, title: t('boot.status.offlineSaveFailed'), retry: () =>
         enqueueCurrent(() => status === failure && resumeOffline(anchor, now)) };
       status = failure;
       paint();

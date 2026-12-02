@@ -15,6 +15,7 @@ import {
 } from './estate-live-scene.js';
 import { estateLiveMotionAssetPaths, mountEstateLiveMotion } from './estate-live-motion.js';
 import { assetUrl, reportAssetLoadFailure } from './asset-url.js';
+import { localeTypography, t } from '../i18n/index.js';
 
 const estateAssetPath = (name) => `art/estate/${name}.webp`;
 export const estateAssetUrl = (name) => assetUrl(estateAssetPath(name));
@@ -54,26 +55,29 @@ function workshopSmokeLevel(clock, shift) {
   return level * level * (3 - 2 * level);
 }
 
+// Sign names come from estate.sites.<id> at mount time (siteLabel).
 // Centers use map-width units on both axes. Registrations use the 536 × 320 art coordinate system.
 const sites = [
-  { id: 'operations', label: '经营', center: [0.7621, 0.3134], widthRatio: 0.38, motionPeriod: 2.7 },
-  { id: 'tasks', label: '任务', center: [0.2131, 0.3063], widthRatio: 0.2, motionPeriod: 3.4 },
+  { id: 'operations', center: [0.7621, 0.3134], widthRatio: 0.38, motionPeriod: 2.7 },
+  { id: 'tasks', center: [0.2131, 0.3063], widthRatio: 0.2, motionPeriod: 3.4 },
 
-  { id: 'livestock', label: '畜牧', center: [0.1947, 0.6626], widthRatio: 0.37, motionPeriod: 2.8 },
-  { id: 'field', label: '田地', center: [0.7484, 0.7758], widthRatio: 0.408, motionPeriod: 3.5 },
+  { id: 'livestock', center: [0.1947, 0.6626], widthRatio: 0.37, motionPeriod: 2.8 },
+  { id: 'field', center: [0.7484, 0.7758], widthRatio: 0.408, motionPeriod: 3.5 },
 
-  { id: 'fish', label: '鱼塘', center: [0.6584, 1.2769],
+  { id: 'fish', center: [0.6584, 1.2769],
     widthRatio: 0.504, motionPeriod: 1.4, signLift: 28, hitInsetLeft: 20 / 517 },
-  { id: 'mine', label: '矿洞', center: [0.2262, 1.385], widthRatio: 0.38, motionPeriod: estateMineCycleSeconds },
+  { id: 'mine', center: [0.2262, 1.385], widthRatio: 0.38, motionPeriod: estateMineCycleSeconds },
 
-  { id: 'processing', label: '料坊', center: [0.6515, 1.6266], widthRatio: 0.37, motionPeriod: 8 },
-  { id: 'refining', label: '工房', center: [0.2226, 1.7611], widthRatio: 0.34, smokePhase: 1.1 },
+  { id: 'processing', center: [0.6515, 1.6266], widthRatio: 0.37, motionPeriod: 8 },
+  { id: 'refining', center: [0.2226, 1.7611], widthRatio: 0.34, smokePhase: 1.1 },
 
-  { id: 'research', label: '研发', center: [0.2596, 2.1034], widthRatio: 0.344 },
-  { id: 'warehouse', label: '仓库', center: [0.7205, 1.94], widthRatio: 0.37, motionPeriod: 6.7 },
-  { id: 'merchant', label: '行脚商', center: [0.4923, 0.504], widthRatio: 0.198 },
-  { id: 'orders', label: '订单中心', center: [0.5017, 0.9955], widthRatio: 0.258, motionPeriod: 3.8 },
+  { id: 'research', center: [0.2596, 2.1034], widthRatio: 0.344 },
+  { id: 'warehouse', center: [0.7205, 1.94], widthRatio: 0.37, motionPeriod: 6.7 },
+  { id: 'merchant', center: [0.4923, 0.504], widthRatio: 0.198 },
+  { id: 'orders', center: [0.5017, 0.9955], widthRatio: 0.258, motionPeriod: 3.8 },
 ];
+
+const siteLabel = (id) => t(`estate.sites.${id}`);
 
 // Every asset the map can request (build-time manifest check).
 export function estateMapAssetPaths() {
@@ -90,7 +94,7 @@ export function releaseEstateModels(keys) {
 }
 
 export function getEstateLayout() {
-  return sites.map(({ id, label, center, widthRatio }) => ({ id, label, center: [...center], widthRatio }));
+  return sites.map(({ id, center, widthRatio }) => ({ id, label: siteLabel(id), center: [...center], widthRatio }));
 }
 
 function emptySprite(label, anchor = [0.5, 0.5]) {
@@ -133,15 +137,16 @@ function taskGuide(parent, name, width, height, buildingTop, signBottom, hudBott
     .stroke({ color: border, width: lineWidth });
   guide.addChild(frame);
   const caption = guide.addChild(new Text({
-    text: `任务 · ${name}`,
+    text: t('estate.guideTask', { name }),
     style: {
-      fontFamily: 'system-ui, "PingFang SC", "Microsoft YaHei", sans-serif',
+      fontFamily: localeTypography().fontFamily,
       fontSize: Math.max(12, Math.min(15, Math.round(width * 0.036))), fontWeight: '800', fill: 0x412918,
     },
   }));
   caption.anchor.set(0.5);
   caption.y = height / 2;
-  const fit = Math.min(1, (span - 12) / caption.width);
+  // One line; shrinks to the bubble, no smaller than a quarter of its size.
+  const fit = Math.min(1, Math.max(0.25, (span - 12) / caption.width));
   caption.scale.set(fit);
   return { layer: guide, left: center - span / 2, right: center + span / 2, top, bottom: top + height };
 }
@@ -265,7 +270,8 @@ export function mountEstateMap(parent, {
   }
 
   const entries = sites.map((site, index) => {
-    const { id, label, hitInsetLeft = 0, signLift = 0 } = site;
+    const { id, hitInsetLeft = 0, signLift = 0 } = site;
+    const label = siteLabel(id);
     const override = layoutOverrides?.[id];
     const [centerX, centerY] = override?.center ?? site.center;
     const widthRatio = override?.widthRatio ?? site.widthRatio;
@@ -300,7 +306,7 @@ export function mountEstateMap(parent, {
     signLayer.addChild(plaque);
 
     const modelStatus = new Text({ text: '', style: {
-      fontFamily: 'system-ui, "PingFang SC", "Microsoft YaHei", sans-serif', fontSize: labelSize,
+      fontFamily: localeTypography().fontFamily, fontSize: labelSize,
       fill: 0x412918, stroke: { color: 0xffedc1, width: 2 },
     } });
     modelStatus.anchor.set(0.5);
@@ -311,8 +317,9 @@ export function mountEstateMap(parent, {
       modelStatus.visible = true;
       markDirty();
     }
-    function showPartError(part, error) {
-      showModelStatus(`${label}${part}加载失败`);
+    // statusKey: estate.status.motionFailed / managerFailed; `part` names it in the console.
+    function showPartError(statusKey, part, error) {
+      showModelStatus(t(`estate.status.${statusKey}`, { name: label }));
       console.error(`庄园 ${id} ${part}加载失败`, error);
       reportAssetLoadFailure();
     }
@@ -339,12 +346,12 @@ export function mountEstateMap(parent, {
       });
       if (renderer) liveScene.motion = liveMotion;
       liveMotion.setSmokeLevel(smokeLevel);
-      if (liveMotion.failed) showModelStatus(`${label}动件加载失败`);
+      if (liveMotion.failed) showModelStatus(t('estate.status.motionFailed', { name: label }));
     }
     if (live3dEnabled) {
       const options = {
         id: variant, unit, markDirty, assetUrl, renderer, renderScale, openingLoads,
-        onMotionError: (error) => showPartError('动件', error),
+        onMotionError: (error) => showPartError('motionFailed', '动件', error),
         onMotionReady: clearRecoveredStatus,
         onReady() {
           if (day) liveScene?.setDaylight(day);
@@ -354,7 +361,7 @@ export function mountEstateMap(parent, {
           mountMotion();
         },
         onError(error) {
-          showModelStatus(`${label}模型加载失败`);
+          showModelStatus(t('estate.status.modelFailed', { name: label }));
           console.error(`庄园 ${id} 模型加载失败`, error);
         },
       };
@@ -370,7 +377,7 @@ export function mountEstateMap(parent, {
     const text = new Text({
       text: label,
       style: {
-        fontFamily: 'system-ui, "PingFang SC", "Microsoft YaHei", sans-serif',
+        fontFamily: localeTypography().fontFamily,
         fontSize: labelSize, fontWeight: '800', fill: 0x412918,
         stroke: { color: 0xffedc1, width: 1.5 },
       },
@@ -379,7 +386,8 @@ export function mountEstateMap(parent, {
     text.y = sign.y;
     plaque.addChild(text);
 
-    if (id === 'orders') text.scale.set(Math.min(1, Math.max(1, signWidth - 10) / Math.max(1, text.width)));
+    // Every sign name stays on one line inside the plaque, no smaller than a quarter of its size.
+    text.scale.set(Math.min(1, Math.max(0.25, Math.max(1, signWidth - 10) / Math.max(1, text.width))));
 
     const marker = plaque.addChild(new Graphics().circle(signWidth / 2 - 7, signTop + 7, 5)
       .fill(0xd85b37).stroke({ color: 0xfff1cf, width: 1.5 }));
@@ -461,14 +469,14 @@ export function mountEstateMap(parent, {
       }
       artRequested = true;
       if (liveScene?.ready || liveScene?.failed) return;
-      showModelStatus(liveScene ? `${label}模型加载中` : '当前设备不支持庄园 3D');
+      showModelStatus(liveScene ? t('estate.status.modelLoading', { name: label }) : t('estate.status.unsupported'));
       liveScene?.load(track);
     }
 
     // Reloads this site's parts whose failed GLB tasks are being retried.
     function retryModels(keys) {
       if (liveScene?.failed && keys.has(estateModelKey(liveScene.modelPath))) {
-        showModelStatus(`${label}模型加载中`);
+        showModelStatus(t('estate.status.modelLoading', { name: label }));
         liveScene.retry(art.visible);
         return;
       }
@@ -516,11 +524,11 @@ export function mountEstateMap(parent, {
       managerSite: { x, y, unit, art, mapShiftX: x - mapCenterX, liveScene, openingLoads,
         onManagerError: (error) => {
           managerFailed = true;
-          showPartError('管理员', error);
+          showPartError('managerFailed', '管理员', error);
         },
         showManagerError: () => {
           managerFailed = true;
-          showModelStatus(`${label}管理员加载失败`);
+          showModelStatus(t('estate.status.managerFailed', { name: label }));
         },
         onManagerReady: () => {
           if (!managerFailed) return;

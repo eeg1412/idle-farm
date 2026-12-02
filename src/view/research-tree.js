@@ -1,4 +1,5 @@
 import { Container, Rectangle } from 'pixi.js';
+import { localeTypography, t } from '../i18n/index.js';
 
 const cardHeight = 104;
 const maxZoom = 1.95;
@@ -144,22 +145,42 @@ function comparisonLayout(nodes, cardWidth, columnGap, rowGap) {
   };
 }
 
+// Captions that still overflow at the minimum size, reported once each in development.
+const overflowWarnings = new Set();
+
+function warnOverflow(value, width) {
+  let development = false;
+  try {
+    development = Boolean(import.meta.env?.DEV);
+  } catch {
+    development = false;
+  }
+  const text = String(value);
+  if (!development || overflowWarnings.has(text)) return;
+  overflowWarnings.add(text);
+  console.warn('[i18n] research map caption overflows at 25% size', { text, width });
+}
+
+// Overflowing captions shrink down to 25% of the base size and keep the full text.
 function fitCaption(parent, value, x, y, width, height, size, color, textNode, options = {}) {
+  const wrap = options.wrap ?? false;
   const label = textNode(parent, value, x, y, width, {
-    size, color, align: 'center', weight: options.weight ?? '700', wrap: options.wrap ?? false,
+    size, color, align: 'center', weight: options.weight ?? '700', wrap,
   });
-  if (options.wrap) label.style.lineHeight = Math.ceil(size * 1.14);
-  if (!options.wrap && label.width > width) {
-    label.style.fontSize = Math.max(9, Math.floor(size * width / label.width));
-    label.style.lineHeight = Math.ceil(label.style.fontSize * 1.36);
+  label.style.fontFamily = localeTypography().fontFamily;
+  const lineHeight = (fontSize) => Math.ceil(fontSize * (wrap ? 1.14 : 1.36));
+  const minimum = size * 0.25;
+  if (wrap) label.style.lineHeight = lineHeight(size);
+  if (!wrap && label.width > width) {
+    label.style.fontSize = Math.max(minimum, Math.floor(size * width / label.width));
+    label.style.lineHeight = lineHeight(label.style.fontSize);
   }
-  if (label.width > width || label.height > height) {
-    const characters = Array.from(String(value));
-    while (characters.length && (label.width > width || label.height > height)) {
-      characters.pop();
-      label.text = `${characters.join('')}…`;
-    }
+  while ((label.width > width || label.height > height) && label.style.fontSize > minimum) {
+    const ratio = Math.min(width / label.width, height / label.height, 0.95);
+    label.style.fontSize = Math.max(minimum, label.style.fontSize * ratio);
+    label.style.lineHeight = lineHeight(label.style.fontSize);
   }
+  if (label.width > width || label.height > height) warnOverflow(value, width);
   label.position.set(x + (width - label.width) / 2, y + (height - label.height) / 2);
   return label;
 }
@@ -313,7 +334,8 @@ function drawCard(parent, place, cardWidth, { inkGraphics, drawImage, textNode }
 
 export function mountResearchTree({ parent, x, y, width, height, nodes, view, drawImage, textNode, buttonAt,
   transitionNode, inkGraphics, requestRender, isWaiting, onSelect, onFind, markGesture, comparison, groups,
-  readyOnly, onToggleStatus, production = false, current, neighborhood = false, textScale = 1 }) {
+  readyOnly, onToggleStatus, production = false, current, neighborhood = false, textScale = 1,
+  groupLabel = (group) => group }) {
   const compact = height < 210;
   // The production chain has no toolbar or legend; its plot starts at the paper edge.
   const plotTop = production ? 8 : compact ? 50 : 77;
@@ -361,7 +383,7 @@ export function mountResearchTree({ parent, x, y, width, height, nodes, view, dr
   const edgeLayer = new Container({ label: 'research-map-edges' });
   content.addChild(edgeLayer);
   for (const { label, y } of graph.headings ?? []) {
-    textNode(content, label, 0, y, graph.width, {
+    textNode(content, groupLabel(label), 0, y, graph.width, {
       size: 16 * Math.min(textScale, 1.25), color: ink, weight: '800',
     }).label = `research-map-group:${label}`;
   }
@@ -428,10 +450,11 @@ export function mountResearchTree({ parent, x, y, width, height, nodes, view, dr
     content.scale.set(view.scale);
     const detail = view.scale >= 0.66 ? 'full' : view.scale >= 0.34 ? 'icon' : 'marker';
     if (nodes.length && !compact && !production) {
-      const label = comparison ? comparison[0] : readyOnly ? `仅显示当前${groups ? '可升级' : '可研发'}项目`
+      const label = comparison ? comparison[0]
+        : readyOnly ? t(groups ? 'research.tree.readyOnlyTech' : 'research.tree.readyOnlyRecipe')
         : detail === 'marker'
-        ? `绿块已完成 · 金块${groups ? '可升级' : '可研发'} · 共 ${nodes.length} 项`
-        : groups ? '棕线前置 · 绿线后续' : '前置在上 · 棕线前置 · 绿线后续';
+        ? t(groups ? 'research.tree.markerTech' : 'research.tree.markerRecipe', { count: nodes.length })
+        : t(groups ? 'research.tree.legendGrouped' : 'research.tree.legend');
       if (legendLabel !== label) {
         legend?.destroy({ children: true });
         legendLabel = label;
@@ -493,7 +516,7 @@ export function mountResearchTree({ parent, x, y, width, height, nodes, view, dr
   view.plotCenter = center;
   paint();
   if (!nodes.length) {
-    const empty = readyOnly ? `暂无${groups ? '可升级' : '可研发'}项目` : '暂无研究项目';
+    const empty = t(readyOnly ? (groups ? 'research.tree.emptyReadyTech' : 'research.tree.emptyReadyRecipe') : 'research.tree.empty');
     fitCaption(viewport, empty, plot.x, center.y - 15, plot.width, 30, 16, muted, textNode);
   }
 
@@ -515,9 +538,10 @@ export function mountResearchTree({ parent, x, y, width, height, nodes, view, dr
   }
 
   if (!production) {
-    if (onFind) control('查找节点', searchWidth, onFind);
-    if (onToggleStatus) control('可研发', filterWidth, onToggleStatus, { ...toolbar, checked: Boolean(readyOnly) });
-    const zoomOptions = { ...toolbar, disabled: !nodes.length, reason: readyOnly ? (groups ? '现在没有可升级的' : '现在没有可研发的') : '这里还是空的' };
+    if (onFind) control(t('research.tree.find'), searchWidth, onFind);
+    if (onToggleStatus) control(t('research.tree.readyToggle'), filterWidth, onToggleStatus, { ...toolbar, checked: Boolean(readyOnly) });
+    const zoomOptions = { ...toolbar, disabled: !nodes.length,
+      reason: t(readyOnly ? (groups ? 'research.tree.noneReadyTech' : 'research.tree.noneReadyRecipe') : 'research.tree.nothing') };
     control('－', zoomWidth, () => zoomAt(view.scale / 1.32, center), zoomOptions);
     control('＋', zoomWidth, () => zoomAt(view.scale * 1.32, center), zoomOptions);
   }

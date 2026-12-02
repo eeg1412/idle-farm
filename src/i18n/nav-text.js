@@ -1,0 +1,54 @@
+// Display names of the internal page and tab keys (src/view/navigation.js routes). The keys,
+// route slugs and URLs keep their values; only what the player reads comes from the nav pack.
+import { t } from './index.js';
+
+const pageKeys = {
+  庄园: 'estate',
+  工坊: 'workshop',
+  田地: 'fields',
+  畜牧: 'livestock',
+  鱼塘: 'fish',
+  矿洞: 'mining',
+  料坊: 'processing',
+  工房: 'refining',
+  仓库: 'warehouse',
+  订单中心: 'orders',
+  行脚商: 'merchant',
+  买入: 'merchantBuy',
+  卖出: 'merchantSell',
+  研究: 'research',
+  品种配方: 'recipes',
+  品质: 'quality',
+  经营改良: 'efficiency',
+  经营: 'management',
+  角色管理: 'managers',
+  统计: 'statistics',
+  出售庄园历史: 'farmSaleHistory',
+  图鉴: 'catalog',
+  用途: 'catalogUses',
+  任务: 'tasks',
+  未完成: 'tasksActive',
+  已完成: 'tasksDone',
+  设置: 'settings',
+  出售庄园: 'farmSale',
+};
+const warned = new Set();
+
+function developmentBuild() {
+  try { return Boolean(import.meta.env?.DEV); } catch { return false; }
+}
+
+export function pageLabel(pageId) {
+  const key = pageKeys[pageId];
+  if (key) return t(`nav.${key}`);
+  if (developmentBuild() && !warned.has(pageId)) {
+    warned.add(pageId);
+    console.warn(`[i18n] no nav text for page: ${pageId}`);
+  }
+  return String(pageId);
+}
+
+// The home page (internal key 庄园) as the menu names it: 「大地图」.
+export function homeLabel() {
+  return t('nav.map');
+}

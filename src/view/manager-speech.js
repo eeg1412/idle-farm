@@ -1,8 +1,18 @@
+import { getLocale, localeTypography } from '../i18n/index.js';
+
 const glyphIntervalMs = 45;
 const readTimeMs = 3000;
+// Grapheme splitting has no language tailoring, so the original 'zh' segmenter is kept for every language.
 const segmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('zh', { granularity: 'grapheme' }) : null;
+const wordSegmenters = new Map();
 const openingMarks = '（【《「『';
 const closingMarks = '，。！？；、：…）】》」』,.!?';
+
+function wordSegmenter(locale) {
+  if (typeof Intl.Segmenter !== 'function') return null;
+  if (!wordSegmenters.has(locale)) wordSegmenters.set(locale, new Intl.Segmenter(locale, { granularity: 'word' }));
+  return wordSegmenters.get(locale);
+}
 
 function speechGlyphs(text, emphasis) {
   const ranges = [];
@@ -139,9 +149,59 @@ function groupForLineBreak(glyphs) {
   return tokens;
 }
 
+// 'word' line breaking: one token per word of the current language; opening marks join the next word and
+// closing marks the previous one, as in groupForLineBreak.
+function groupWordsForLineBreak(glyphs) {
+  const segments = wordSegmenter(getLocale())?.segment(glyphs.map((glyph) => glyph.text).join(''));
+  if (!segments) return glyphs.map((glyph) => [glyph]);
+  const tokens = [];
+  let beginning = [];
+  let index = 0;
+  let offset = 0;
+  for (const { segment } of segments) {
+    const end = offset + segment.length;
+    const word = [];
+    while (index < glyphs.length && offset < end) {
+      word.push(glyphs[index]);
+      offset += glyphs[index].text.length;
+      index += 1;
+    }
+    if (!word.length) continue;
+    const marks = Array.from(segment);
+    if (marks.every((mark) => openingMarks.includes(mark))) beginning.push(...word);
+    else if (tokens.length && !beginning.length && marks.every((mark) => closingMarks.includes(mark))) tokens.at(-1).push(...word);
+    else {
+      tokens.push([...beginning, ...word]);
+      beginning = [];
+    }
+  }
+  if (index < glyphs.length) tokens.push([...beginning, ...glyphs.slice(index)]);
+  else if (beginning.length) tokens.push(beginning);
+  return tokens;
+}
+
+// A word wider than the line is broken glyph by glyph; no ellipsis.
+function splitWideWords(tokens, width, size, measure) {
+  return tokens.flatMap((token) => token.length > 1 && measure(token.map((glyph) => glyph.text).join(''), size).width > width
+    ? token.map((glyph) => [glyph]) : [token]);
+}
+
+const overflowWarnings = new Set();
+
+// Development builds report each text that still overflows at the smallest size once, for revising the language pack.
+function warnOverflow(text, width) {
+  if (!import.meta.env?.DEV || overflowWarnings.has(text)) return;
+  overflowWarnings.add(text);
+  console.warn('[i18n] manager speech overflows at the minimum font size', { text, width });
+}
+
 export function fitManagerSpeech(glyphs, width, height, preferredSize, measure, maxLines = 3) {
-  const tokens = groupForLineBreak(glyphs);
-  for (let size = preferredSize; size >= 7; size -= 1) {
+  const wordBreak = localeTypography().lineBreak === 'word';
+  const grouped = wordBreak ? groupWordsForLineBreak(glyphs) : groupForLineBreak(glyphs);
+  // Smallest size: 25% of the preferred size (docs/i18n.md); at that size the text is shown whole even if it overflows.
+  const minimumSize = Math.max(1, Math.ceil(preferredSize * 0.25));
+  for (let size = preferredSize; size >= minimumSize; size -= 1) {
+    const tokens = wordBreak ? splitWideWords(grouped, width, size, measure) : grouped;
     const lines = [[]];
     let text = '';
     for (const token of tokens) {
@@ -156,7 +216,9 @@ export function fitManagerSpeech(glyphs, width, height, preferredSize, measure, 
       }
     }
     const lineText = lines.map((line) => line.map((glyph) => glyph.text).join('').trimEnd());
-    if (size === 7 || (lines.length <= maxLines && measure(lineText.join('\n'), size).height <= height)) {
+    const fits = lines.length <= maxLines && measure(lineText.join('\n'), size).height <= height;
+    if (fits || size === minimumSize) {
+      if (!fits) warnOverflow(lineText.join(''), width);
       return { lines, lineText, size };
     }
   }
