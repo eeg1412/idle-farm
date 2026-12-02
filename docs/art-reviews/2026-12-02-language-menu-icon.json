@@ -1,0 +1,34 @@
+{
+  "asset": "menu-language",
+  "selectedCell": { "row": 2, "column": 2 },
+  "sources": [
+    {
+      "path": "assets/source/ui-icons/raw/menu-language.png",
+      "sha256": "d707378496a4f5c82c486468e392acf40ee8089d3fed8c36b0e0e147425155b7"
+    },
+    {
+      "path": "assets/source/ui-icons/menu-language.png",
+      "sha256": "35d5c6d25098b7fb19f59b6a11384c16e5f4e42910bb960c5cdbc19f39241669"
+    },
+    {
+      "path": "public/ui-icons/menu-language.webp",
+      "sha256": "aa3ce3fa8a823f706d7a3065407938f450bbcb2e4d443cbdf97b20b6b537666e"
+    }
+  ],
+  "reviewStorage": "证据图仅本地保存",
+  "reviewCommand": "node assets/source/ui-icons/export-menu-language.mjs --review",
+  "reviewImages": [
+    {
+      "path": "assets/source/ui-icons/reviews/language-menu/comparison-27.png",
+      "sha256": "45277b8f39fab93bcc34797885944c352ee65ec87541443ce0d0f6c7d24859ed"
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/language-menu/comparison-32.png",
+      "sha256": "24657490119d7bd1a56f2cb3de2caf563f93bce73c3c69ecef945c62f58ca928"
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/language-menu/comparison-96.png",
+      "sha256": "6af0073154329c88838455db5edadd05d201155218575fa3ead10939823a736a"
+    }
+  ]
+}

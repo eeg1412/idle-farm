@@ -7,7 +7,7 @@ const assetCacheName = `idle-manor-assets-v1:${scope.pathname}`;
 const assetIndexURL = new URL('./__idle-manor-asset-index__', scope).href;
 const hashedName = /-[0-9a-f]{8}(?:\.[^/.]+)?$/;
 // The install cache owns the shell and its precached dependencies. Other content-hashed
-// public files can keep their original response across releases while their exact URL is valid.
+// files can keep their original response across releases while their exact URL is valid.
 const hashedPaths = new Set(hashedAssets.map((asset) => new URL(asset, scope).pathname));
 const assetPaths = new Set([...hashedPaths].filter((path) => !staticURLs.has(new URL(path, scope).href)));
 
@@ -36,7 +36,16 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('message', (event) => {
-  if (event.data?.type === 'IDLE_MANOR_ACTIVATE_UPDATE') event.waitUntil(self.skipWaiting());
+  const data = event.data;
+  if (data?.type === 'IDLE_MANOR_ACTIVATE_UPDATE') event.waitUntil(self.skipWaiting());
+  // A selected pack may already be in use when this worker first claims the page.
+  if (data?.type === 'IDLE_MANOR_CACHE_LOCALE' && data.build === cacheName &&
+      typeof data.code === 'string' && Object.hasOwn(localeAssets, data.code)) {
+    const requests = localeAssets[data.code].map((path) => new URL(path, scope))
+      .filter((url) => assetPaths.has(url.pathname))
+      .map((url) => loadAsset(new Request(url), assetCacheName, true));
+    event.waitUntil(Promise.allSettled(requests));
+  }
 });
 
 async function migrateGlbs(shared, oldBuilds) {

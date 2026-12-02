@@ -9,12 +9,18 @@ export const fallbackLocale = 'zh-CN';
 // 新增语言时只需在此加一项，并在 loaders 加一项同 code 的动态入口。
 export const locales = [
   { code: 'zh-CN', nativeName: '简体中文', matches: ['zh-CN', 'zh-SG', 'zh-Hans', 'zh'] },
+  { code: 'zh-TW', nativeName: '繁體中文', matches: ['zh-Hant', 'zh-TW', 'zh-HK', 'zh-MO'] },
+  { code: 'en-US', nativeName: 'English', matches: ['en'] },
+  { code: 'ja-JP', nativeName: '日本語', matches: ['ja'] },
 ];
 
 const storageKey = 'idle-farm:locale';
 // 每种语言一个动态入口，构建后各自成块，主包不含语言文本。
 const loaders = {
   'zh-CN': () => import('../locales/zh-CN/index.js'),
+  'zh-TW': () => import('../locales/zh-TW/index.js'),
+  'en-US': () => import('../locales/en-US/index.js'),
+  'ja-JP': () => import('../locales/ja-JP/index.js'),
 };
 
 const packs = new Map();
@@ -100,12 +106,18 @@ function browserLanguages(env) {
   return navigator?.language ? [navigator.language] : [];
 }
 
-export async function initI18n(env = { storage: globalThis.localStorage, languages: globalThis.navigator?.languages }) {
+export async function initI18n(env = {}) {
   try { storage = Object.hasOwn(env, 'storage') ? env.storage : globalThis.localStorage; }
   catch { storage = undefined; }
   const code = readStored() ?? resolveLocale(browserLanguages(env));
-  await loadWithFallback(code);
-  current = code;
+  try {
+    await loadWithFallback(code);
+    current = code;
+  } catch (error) {
+    if (code === fallbackLocale) throw error;
+    await loadPack(fallbackLocale);
+    current = fallbackLocale;
+  }
   return current;
 }
 
@@ -113,10 +125,17 @@ export async function setLocale(code) {
   if (!supported(code)) throw new Error(`Unsupported locale: ${code}`);
   if (code === current && packs.has(code)) {
     pending = undefined;
+    writeStored(code);
     return current;
   }
   const request = pending = loadWithFallback(code);
-  await request;
+  try {
+    await request;
+  } catch (error) {
+    if (pending !== request) return current;
+    pending = undefined;
+    throw error;
+  }
   // 只采用最后一次请求的结果。
   if (pending !== request) return current;
   pending = undefined;

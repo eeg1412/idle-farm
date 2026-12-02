@@ -1,0 +1,613 @@
+// 美式英语游戏词条，面向所有英语用户。
+// 逻辑层（src/game）条目的显示文字：任务标题与条件（objective，键为任务 ID）、
+// 永久经营改良名称（tech，键为改良 key）、改良效果标签（techEffect）与单位（techUnit，键为
+// techOffer().effect 的 effectKey／unit）、来源与任务分支分类名称（source）。
+// 由 src/i18n/game-text.js 读取；逻辑层只保存 ID 与内部值，不读取本文件。
+// 上限按 320 逻辑像素竖屏计算：任务卡片文字区约 180px（页宽 304 − 卡片内边距 20 − 配图 88 − 间距 16），
+// 标题 22px、条件 15px；大地图任务气泡宽 128px、12px 字，扣除边距与前缀「任务 · 」后约 72px；
+// 改良节点卡宽 110px（文字区 102px）、14px 字、2 行。
+// 参数：{target} 为已格式化的目标数；{count} 为品质抽取次数。
+export default {
+  objective: {
+    firstHarvest: {
+      // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
+      title: 'First Crop',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Stock {target} Wheat',
+    },
+    firstFlour: {
+      // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
+      title: 'Mill Flour',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Mill and stock {target} Flour',
+    },
+    breadRecipe: {
+      // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
+      title: 'Study Bread',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Unlock the recipe for Bagged Country Bread',
+    },
+    firstBread: {
+      // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
+      title: 'Bake Bread',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Make and stock {target} Bagged Country Bread',
+    },
+    firstOrder: {
+      // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
+      title: 'First Order',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Deliver {target} orders',
+    },
+    firstSale: {
+      // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
+      title: 'First Sale',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Ship {target} goods via Warehouse or orders',
+    },
+    firstPlot: {
+      // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
+      title: 'More Land',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Buy {target} extra fields in total',
+    },
+    firstUpgrade: {
+      // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
+      title: 'Field Level',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Upgrade a field to Lv. {target}',
+    },
+    firstSeed: {
+      // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
+      title: 'Sugarcane',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Unlock Sugarcane seeds',
+    },
+    firstSwitch: {
+      // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
+      title: 'Switch Crop',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Sow a crop other than Wheat',
+    },
+    reserveStock: {
+      // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
+      title: 'Stock Hold',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Set a positive Processing Reserve for any item',
+    },
+    addProcessor: {
+      // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
+      title: 'Add a Mill',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Own {target} Materials Slots',
+    },
+    addRefinery: {
+      // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
+      title: 'Add a Slot',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Own {target} Workshop Slots',
+    },
+    stationUpgrade: {
+      // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
+      title: 'Level Slot',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Upgrade any Materials or Workshop Slot to Lv. {target}',
+    },
+    recipeTrio: {
+      // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
+      title: 'Recipe Set',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Research {target} product recipes',
+    },
+    fieldLevel10: {
+      // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
+      title: 'Field Pro',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Upgrade a field to Lv. {target}',
+    },
+    codex20: {
+      // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
+      title: 'Catalog',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Unlock {target} Catalog items',
+    },
+    livestockIntro: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'First Pen',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Buy {target} pens in total',
+    },
+    collectLivestock: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Stock Meat',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Produce and stock {target} livestock goods',
+    },
+    buildLivestock: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Second Pen',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Buy {target} pens in total',
+    },
+    livestockUpgrade: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Level Pen',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Upgrade a pen to Lv. {target}',
+    },
+    firstLivestockProcessing: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Process Meat',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Process and stock {target} livestock materials',
+    },
+    fishIntro: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'First Pond',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Buy {target} fisheries in total',
+    },
+    collectFish: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Stock Fish',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Raise and stock {target} fish',
+    },
+    buildFish: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Next Pond',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Buy {target} fisheries in total',
+    },
+    fishUpgrade: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Level Pond',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Upgrade a fishery to Lv. {target}',
+    },
+    firstFishProcessing: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Process Fish',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Process and stock {target} fish materials',
+    },
+    miningIntro: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'First Mine',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Buy {target} mines in total',
+    },
+    collectMining: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Stock Ore',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Mine and stock {target} minerals',
+    },
+    buildMine: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Next Mine',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Buy {target} mines in total',
+    },
+    miningUpgrade: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Level Mine',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Upgrade a mine to Lv. {target}',
+    },
+    firstMiningProcessing: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Process Ore',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Process and stock {target} mining materials',
+    },
+    firstMixedProduct: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Mixed Goods',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Make and stock {target} mixed goods',
+    },
+    newFarm: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Manor Sale',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Sell the manor {target} times in total',
+    },
+    firstTech: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Tech Levels',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Reach {target} total permanent upgrade levels',
+    },
+    delegationTech: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Offline Limit',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Raise 「Offline Limit」 to Lv. {target}',
+    },
+    moreFields: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'More Fields',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Currently own {target} extra fields',
+    },
+    farmIncome: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Farm Income',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Earn {target} Coins in shipping revenue',
+    },
+    recipeCollection: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Recipe Book',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Research {target} product recipes',
+    },
+    qualityCollection: {
+      // 用途：任务页任务卡片标题，{count} 为抽取次数｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Draw ×{count}',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Make {target} Quality Draws in total',
+    },
+    milleCrepe: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Tropical Crepe Cake Gift Box',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Make and stock {target} of this product',
+    },
+    itemCollection: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Full Catalog',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Unlock all {target} Catalog items',
+    },
+    qualityMaster: {
+      // 用途：任务页任务卡片标题，{count} 为抽取次数｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Draw ×{count}',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Make {target} Quality Draws in total',
+    },
+    threeSectorGift: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Shiso Fish & Beef Jus Mille-Feuille Gift Box',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Make and stock {target} of this product',
+    },
+    collection100: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Catalog I',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Unlock {target} Catalog items',
+    },
+    collection200: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Catalog II',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Unlock {target} Catalog items',
+    },
+    collection300: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Catalog III',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Unlock {target} Catalog items',
+    },
+    collection400: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Catalog IV',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Unlock {target} Catalog items',
+    },
+    quality25: {
+      // 用途：任务页任务卡片标题，{count} 为抽取次数｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Draw ×{count}',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Make {target} Quality Draws in total',
+    },
+    quality50: {
+      // 用途：任务页任务卡片标题，{count} 为抽取次数｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Draw ×{count}',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Make {target} Quality Draws in total',
+    },
+    quality200: {
+      // 用途：任务页任务卡片标题，{count} 为抽取次数｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Draw ×{count}',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Make {target} Quality Draws in total',
+    },
+    quality400: {
+      // 用途：任务页任务卡片标题，{count} 为抽取次数｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Draw ×{count}',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Make {target} Quality Draws in total',
+    },
+    facilityLevel50: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Facility I',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Upgrade a field, pen, fishery, or mine to Lv. {target}',
+    },
+    facilityLevel100: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Facility II',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Upgrade a field, pen, fishery, or mine to Lv. {target}',
+    },
+    facilityLevel200: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Facility III',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Upgrade a field, pen, fishery, or mine to Lv. {target}',
+    },
+    facilityLevel400: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Facility IV',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Upgrade a field, pen, fishery, or mine to Lv. {target}',
+    },
+    stationLevel10: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Station I',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Upgrade any Materials or Workshop Slot to Lv. {target}',
+    },
+    stationLevel50: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Station II',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Upgrade any Materials or Workshop Slot to Lv. {target}',
+    },
+    stationLevel100: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Station III',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Upgrade any Materials or Workshop Slot to Lv. {target}',
+    },
+    stationLevel200: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Station IV',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Upgrade any Materials or Workshop Slot to Lv. {target}',
+    },
+    techLevel25: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Tech I',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Reach {target} total permanent upgrade levels',
+    },
+    techLevel100: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Tech II',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Reach {target} total permanent upgrade levels',
+    },
+    techLevel300: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Tech III',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Reach {target} total permanent upgrade levels',
+    },
+    techLevel600: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Tech IV',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Reach {target} total permanent upgrade levels',
+    },
+    techLevel900: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Tech V',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Reach {target} total permanent upgrade levels',
+    },
+    techLevel1200: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Tech Master',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Reach {target} total permanent upgrade levels',
+    },
+    runs5: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Sales I',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Sell the manor {target} times in total',
+    },
+    runs20: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Sales II',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Sell the manor {target} times in total',
+    },
+    runs50: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Sales III',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Sell the manor {target} times in total',
+    },
+    runs100: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Sales IV',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Sell the manor {target} times in total',
+    },
+    livestockTop: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Beef Manor',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Unlock Yellow Beef Cattle',
+    },
+    fishTop: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Sturgeon',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Unlock Sturgeon',
+    },
+    miningTop: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Gem Mine',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Unlock Rough Amethyst',
+    },
+    miningProduct: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Wrapped Sea Bass on a Tin-Lined Copper Tray',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Make and stock {target} of this product',
+    },
+  },
+  tech: {
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    recipeDiscount: 'Recipe Notes',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    cropBuy: 'Land Deals',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    cropUpgrade: 'Field Refit',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    cropYield: 'Crop Yield',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    cropResearch: 'Crop Research',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    cropProcessing: 'Crop Prep Speed',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    cropCycle: 'Crop Cycles',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    cropRefining: 'Crop Crafting',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    appraisal: 'Appraisal',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    workshopSpeed: 'Workshop Speed',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    delegation: 'Offline Limit',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    livestockBuy: 'Pen Deals',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    livestockUpgrade: 'Pen Refit',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    livestockYield: 'Herd Yield',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    livestockResearch: 'Herd Research',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    livestockProcessing: 'Herd Prep Speed',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    livestockCycle: 'Herd Cycles',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    livestockRefining: 'Herd Crafting',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    fishBuy: 'Fishery Deals',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    fishUpgrade: 'Fishery Refit',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    fishYield: 'Fish Yield',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    fishResearch: 'Fish Research',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    fishProcessing: 'Fish Prep Speed',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    fishCycle: 'Fish Cycles',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    fishRefining: 'Fish Crafting',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    miningBuy: 'Mine Deals',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    miningUpgrade: 'Mine Refit',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    miningYield: 'Mine Yield',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    miningResearch: 'Mine Research',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    miningProcessing: 'Ore Prep Speed',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    miningCycle: 'Mining Cycles',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    miningRefining: 'Mine Crafting',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    basicResearchRate: 'Research Point Rate',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    marketForecast: 'Market Forecast',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    marketManipulation: 'Market Control',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    marketPromotion: 'Market Promotion',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    premiumSales: 'Premium Sales',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    merchantRestock: 'Trade Logistics',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    merchantBargaining: 'Purchase Deals',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    orderExpansion: 'Trade Expansion',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    orderNegotiation: 'Order Negotiation',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    orderPremium: 'Order Premium',
+  },
+  techEffect: {
+    // 用途：改良详情弹窗效果行标签（研究页对未单列说明的改良使用）｜上限：每行全角 12／半角 21，最多 2 行
+    researchCoinDiscount: 'Research Discount',
+    // 用途：改良详情弹窗效果行标签（研究页对未单列说明的改良使用）｜上限：每行全角 12／半角 21，最多 2 行
+    yield: 'Yield Bonus',
+    // 用途：改良详情弹窗效果行标签（研究页对未单列说明的改良使用）｜上限：每行全角 12／半角 21，最多 2 行
+    appraisalRate: 'Appraisal Multiplier',
+    // 用途：改良详情弹窗效果行标签（研究页对未单列说明的改良使用）｜上限：每行全角 12／半角 21，最多 2 行
+    speed: 'Production Speed',
+    // 用途：改良详情弹窗效果行标签（研究页对未单列说明的改良使用）｜上限：每行全角 12／半角 21，最多 2 行
+    basicResearchRate: 'Research Point Rate',
+    // 用途：改良详情弹窗效果行标签（研究页对未单列说明的改良使用）｜上限：每行全角 12／半角 21，最多 2 行
+    marketResets: 'Daily Price Resets',
+    // 用途：改良详情弹窗效果行标签（研究页对未单列说明的改良使用）｜上限：每行全角 12／半角 21，最多 2 行
+    marketForecast: 'Tomorrow\'s First Prices',
+    // 用途：改良详情弹窗效果行标签（研究页对未单列说明的改良使用）｜上限：每行全角 12／半角 21，最多 2 行
+    upwardChance: 'Chance of a Price Rise',
+    // 用途：改良详情弹窗效果行标签（研究页对未单列说明的改良使用）｜上限：每行全角 12／半角 21，最多 2 行
+    maxPriceRate: 'Max Price Multiplier',
+    // 用途：改良详情弹窗效果行标签（研究页对未单列说明的改良使用）｜上限：每行全角 12／半角 21，最多 2 行
+    merchantRestocks: 'Manual Restocks per Day',
+    // 用途：改良详情弹窗效果行标签（研究页对未单列说明的改良使用）｜上限：每行全角 12／半角 21，最多 2 行
+    merchantPriceRate: 'Merchant Price Multiplier',
+    // 用途：改良详情弹窗效果行标签（研究页对未单列说明的改良使用）｜上限：每行全角 12／半角 21，最多 2 行
+    orderCapacity: 'Daily and Active Order Cap',
+    // 用途：改良详情弹窗效果行标签（研究页对未单列说明的改良使用）｜上限：每行全角 12／半角 21，最多 2 行
+    orderReplacements: 'Daily Order Replacements',
+    // 用途：改良详情弹窗效果行标签（研究页对未单列说明的改良使用）｜上限：每行全角 12／半角 21，最多 2 行
+    orderRewardRate: 'New Order Reward Multiplier',
+    // 用途：改良详情弹窗效果行标签（无效果定义的改良默认值）｜上限：每行全角 12／半角 21，最多 2 行
+    costDiscount: 'Cost Discount',
+    // 用途：改良详情弹窗效果行标签（代管时长）｜上限：每行全角 12／半角 21，最多 2 行
+    offlineLimit: 'Offline Progress Limit',
+  },
+  techUnit: {
+    // 用途：改良详情弹窗效果数值后缀（紧接数值）｜上限：全角 2／半角 4
+    percent: '%',
+    // 用途：改良详情弹窗效果数值后缀（数值后空一格）｜上限：全角 2／半角 4
+    multiplier: '×',
+    // 用途：改良详情弹窗效果数值后缀（数值后空一格）｜上限：全角 2／半角 4
+    times: '×',
+    // 用途：改良详情弹窗效果数值后缀（数值后空一格）｜上限：全角 2／半角 4
+    orders: 'orders',
+    // 用途：代管时长效果单位（研究页按时长格式显示，本词条为单位名）｜上限：全角 2／半角 4
+    minutes: 'min',
+  },
+  source: {
+    // 用途：仓库、图鉴来源筛选页签与研究页分组名称（5 格页签，每格约 56px，15px 字）｜上限：全角 3／半角 6
+    crop: 'Farming',
+    // 用途：仓库、图鉴来源筛选页签与研究页分组名称（5 格页签，每格约 56px，15px 字）｜上限：全角 3／半角 6
+    livestock: 'Livestock',
+    // 用途：仓库、图鉴来源筛选页签与研究页分组名称（5 格页签，每格约 56px，15px 字）｜上限：全角 3／半角 6
+    fish: 'Fishery',
+    // 用途：仓库、图鉴来源筛选页签与研究页分组名称（5 格页签，每格约 56px，15px 字）｜上限：全角 3／半角 6
+    mining: 'Mining',
+    // 用途：研究页经营改良分组名称｜上限：全角 3／半角 6
+    general: 'General',
+    // 用途：仓库、图鉴来源筛选页签「全部」（5 格页签，每格约 56px，15px 字）｜上限：全角 3／半角 6
+    all: 'All',
+    // 用途：任务分支分类名称（复合商品）｜上限：全角 3／半角 6
+    mixed: 'Mixed',
+    // 用途：任务分支分类名称（经营）｜上限：全角 3／半角 6
+    management: 'Management',
+    // 用途：研究页经营改良分组名称｜上限：全角 3／半角 6
+    market: 'Market',
+    // 用途：研究页经营改良分组名称｜上限：全角 3／半角 6
+    merchant: 'Traveling Merchant',
+    // 用途：研究页经营改良分组名称｜上限：全角 3／半角 6
+    orders: 'Orders',
+  },
+};

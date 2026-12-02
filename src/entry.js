@@ -31,6 +31,19 @@ function applyDocumentLocale() {
 applyDocumentLocale();
 onLocaleChange(applyDocumentLocale);
 
+const build = document.querySelector('meta[name="idle-farm-build"]')?.content;
+const serviceWorker = build && navigator.serviceWorker;
+if (serviceWorker) {
+  const cacheCurrentLocale = () => {
+    try {
+      serviceWorker.controller?.postMessage({ type: 'IDLE_MANOR_CACHE_LOCALE', code: getLocale(), build });
+    } catch { /* The controller can become redundant during an update. */ }
+  };
+  serviceWorker.addEventListener('controllerchange', cacheCurrentLocale);
+  onLocaleChange(cacheCurrentLocale);
+  cacheCurrentLocale();
+}
+
 if (estateEditorMode) {
   const { startEstateEditor } = await import('./view/estate-editor.js');
   await startEstateEditor(canvas);

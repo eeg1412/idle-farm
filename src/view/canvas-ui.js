@@ -84,7 +84,6 @@ const drawnIcons = {
   'view-grid': { kind: 'grid' },
   'view-list': { kind: 'list' },
   close: { kind: 'close' },
-  language: { kind: 'globe' },
   ...Object.fromEntries(['left', 'right', 'up', 'down'].flatMap((direction) => [
     ['chevron-' + direction, { kind: 'chevron', direction }],
     ['arrow-' + direction, { kind: 'arrow', direction }],
@@ -100,7 +99,7 @@ for (const [id, item] of Object.entries(data.items)) {
   }
 }
 const uiIconKeys = new Set([...Object.keys(drawnIcons), 'nav-menu', 'nav-workshop', 'nav-warehouse', 'nav-research',
-  ...Object.values(menuIcons),
+  ...Object.values(menuIcons), 'menu-language',
   'nav-catalog', 'facility-field', 'facility-empty-field',
   'mining-tab', 'facility-empty-mine', 'mining-buy', 'mining-upgrade', 'mining-yield',
   'mining-research', 'mining-processing', 'mining-cycle', 'mining-refining',
@@ -390,19 +389,6 @@ function drawPixelIcon(parent, icon, x, y, width, height) {
           cy + dx * Math.sin(angle) + dy * Math.cos(angle));
       }
       art.poly(points).fill(icon.color ?? palette.ink);
-    } else if (icon.kind === 'globe') {
-      // Language: a globe with a meridian, the equator and two parallels.
-      const radius = 10 * unit;
-      const line = { color: icon.color ?? palette.ink, width: 1.8 * unit, cap: 'round' };
-      const parallel = radius * 0.5;
-      const reach = Math.sqrt(radius * radius - parallel * parallel);
-      art.circle(cx, cy, radius).fill(0xbad9eb).stroke(line);
-      art.ellipse(cx, cy, radius * 0.46, radius).stroke(line);
-      art.moveTo(cx, cy - radius).lineTo(cx, cy + radius)
-        .moveTo(cx - radius, cy).lineTo(cx + radius, cy)
-        .moveTo(cx - reach, cy - parallel).lineTo(cx + reach, cy - parallel)
-        .moveTo(cx - reach, cy + parallel).lineTo(cx + reach, cy + parallel)
-        .stroke(line);
     }
     return parent.addChild(art);
   }
@@ -4273,7 +4259,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       },
       // The settings page's 「语言」 section, styled like `section`.
       languageSection() {
-        ui.section(t('language.title'), 'language', (child) => child.languagePicker());
+        ui.section(t('language.title'), 'menu-language', (child) => child.languagePicker());
       },
       settingToggle(label, checked, onClick) {
         const top = cursor;
@@ -5339,8 +5325,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
 
   function selectLanguage(code) {
-    if (code === getLocale()) return;
-    setLocale(code).catch((error) => console.error(error));
+    setLocale(code).catch((error) => {
+      console.error(error);
+      if (!root.destroyed) toast(t('language.networkRequired'));
+    });
   }
 
   // The menu's 「语言」 cell: closes the menu (activateDialog) and opens the language list.
@@ -5409,7 +5397,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const labelSize = Math.min(14, Math.max(6, (columnWidth - 8) / 4));
     const gridPages = menuPages.filter((page) => page !== '设置');
     const entries = [...gridPages.map((page) => ({ page, icon: menuIcons[page] })),
-      { page: '设置', icon: menuIcons.设置 }, { language: true, icon: 'language' }];
+      { page: '设置', icon: menuIcons.设置 }, { language: true, icon: 'menu-language' }];
     for (const [index, { page, icon, language }] of entries.entries()) {
       const slot = index - gridPages.length;
       const lastRow = slot >= 0;

@@ -14,6 +14,11 @@ if (Object.keys(bundled).length !== entries.length ||
   throw new Error(`${manifestFile} 与 public/ 不一致，请重新运行 npm run build。`);
 }
 
+// Vite records each optional locale's chunks from the bundle graph, including split categories.
+const localeChunkFile = 'dist/.vite/offline-locale-chunks.json';
+const localeChunks = JSON.parse(await readFile(localeChunkFile, 'utf8'));
+await rm(localeChunkFile);
+
 // Vite copies public/ into dist/ under the original names. Remove the files the runtime never
 // requests (legacy crop atlases, superseded loading layers; see scripts/asset-manifest.mjs) and
 // give every other non-fixed public file its content-hashed name. public/ sources stay untouched.
@@ -23,14 +28,16 @@ for (const [source, published] of entries) await rename(`dist/${source}`, `dist/
 // PixiJS chunks only fetched on demand (no WebGL, or accessibility enabled) stay in dist but are not precached.
 const onDemandChunk = /^assets\/(?:WebGPURenderer|CanvasRenderer|AccessibilitySystem)-[\w-]+\.js$/;
 
-const hashed = new Set(entries.map(([, published]) => published));
+const hashed = new Set([...entries.map(([, published]) => published), ...Object.values(localeChunks).flat()]);
 const published = (await listFiles('dist')).filter((path) => path !== 'sw.js').sort();
-// The shell and its dependencies are precached; hashed public images load on demand, except the
-// estate backgrounds and nameplates, which the default page can request before worker control.
+// The shell and its dependencies are precached. Optional locales and hashed public images load on demand,
+// except the estate backgrounds and nameplates the default page can request before worker control.
 const assets = published.filter((path) => path !== 'index.html' && !platformFiles.has(path) &&
   !onDemandChunk.test(path) && (!hashed.has(path) || path.startsWith('art/estate/')))
   .map((path) => './' + path);
 const hashedAssets = [...hashed].sort().map((path) => './' + path);
+const localeAssets = Object.fromEntries(Object.entries(localeChunks).map(([code, paths]) =>
+  [code, paths.map((path) => './' + path)]));
 
 // One cache name per published content: worker source plus every published file except index.html.
 const worker = await readFile(new URL('../src/platform/site-service-worker.js', import.meta.url), 'utf8');
@@ -43,7 +50,8 @@ for (const path of published) {
 }
 const cache = 'idle-farm-' + hash.digest('hex').slice(0, 16);
 await writeFile('dist/sw.js', `const cacheName = ${JSON.stringify(cache)};\n` +
-  `const assets = ${JSON.stringify(assets)};\nconst hashedAssets = ${JSON.stringify(hashedAssets)};\n` + worker);
+  `const assets = ${JSON.stringify(assets)};\nconst hashedAssets = ${JSON.stringify(hashedAssets)};\n` +
+  `const localeAssets = ${JSON.stringify(localeAssets)};\n` + worker);
 
 // src/main.js registers ./sw.js?v=<cache> from this tag.
 const html = await readFile('dist/index.html', 'utf8');
