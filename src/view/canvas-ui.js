@@ -5706,15 +5706,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const settingsEntry = { page: '设置', icon: menuIcons.设置 };
     const lastRowEntries = [
       { icon: 'menu-language', labelKey: 'language.menu', open: openLanguageDialog },
+      { icon: 'menu-save', labelKey: 'management.settings.saves', open: openSaveDialog },
+      settingsEntry,
     ];
-    if (current === homePage) {
-      lastRowEntries.push(
-        { icon: 'menu-save', labelKey: 'management.settings.saves', open: openSaveDialog },
-        settingsEntry,
-      );
-    } else {
-      lastRowEntries.unshift(settingsEntry);
-    }
     const entries = [...gridPages.map((page) => ({ page, icon: menuIcons[page] })), ...lastRowEntries];
     for (const [index, { page, icon, labelKey, open }] of entries.entries()) {
       const slot = index - gridPages.length;
