@@ -2,14 +2,20 @@
 // 只依赖动态 import 与可选的 localStorage／navigator，Node 环境下同样可用。
 
 export const fallbackLocale = 'zh-CN';
-export const locales = [{ code: 'zh-CN', nativeName: '简体中文' }]; // 自称名不进语言包
+// 已支持语言。nativeName 为该语言的自称名（不进语言包）。
+// matches 为该语言包覆盖的 BCP 47 标签：浏览器语言候选与某个 match 相等，或以「match + '-'」开头时命中
+// （比较前 trim、'_' 换为 '-'、不区分大小写）；同一候选命中多个 match 时取最长者（最具体者）。
+// 浏览器语言候选按顺序逐个尝试，先命中先用；全部无命中时使用 fallbackLocale。
+// 新增语言时只需在此加一项，并在 loaders 加一项同 code 的动态入口。
+export const locales = [
+  { code: 'zh-CN', nativeName: '简体中文', matches: ['zh-CN', 'zh-SG', 'zh-Hans', 'zh'] },
+];
 
 const storageKey = 'idle-farm:locale';
 // 每种语言一个动态入口，构建后各自成块，主包不含语言文本。
 const loaders = {
   'zh-CN': () => import('../locales/zh-CN/index.js'),
 };
-const simplifiedChinese = /^zh-(cn|hans|sg)$|^zh-hans-/;
 
 const packs = new Map();
 const listeners = new Set();
@@ -34,10 +40,21 @@ function supported(code) {
 
 function matchLocale(tag) {
   if (typeof tag !== 'string' || !tag) return undefined;
-  const normalized = tag.trim().replaceAll('_', '-').toLowerCase();
-  if (simplifiedChinese.test(normalized)) return 'zh-CN';
-  const exact = locales.find((entry) => entry.code.toLowerCase() === normalized);
-  return exact?.code;
+  const candidate = tag.trim().replaceAll('_', '-').toLowerCase();
+  if (!candidate) return undefined;
+  let best;
+  let bestLength = 0;
+  for (const { code, matches } of locales) {
+    for (const match of matches) {
+      const pattern = match.toLowerCase();
+      const hit = candidate === pattern || candidate.startsWith(pattern + '-');
+      if (hit && pattern.length > bestLength) {
+        best = code;
+        bestLength = pattern.length;
+      }
+    }
+  }
+  return best;
 }
 
 export function resolveLocale(candidates) {
