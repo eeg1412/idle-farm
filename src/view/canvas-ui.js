@@ -4597,9 +4597,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
             textNode(layer, tag, left + 8, top + height - 6 - tagSpace + 2 + index * tagLine, span - 16, tagOptions));
         }, { toggle: true });
       },
-      slider(value, onChange, { min = 0, max = 100, step = 1, label = '', bubble = false, onCommit, onCancel } = {}) {
+      slider(value, onChange, { min = 0, max = 100, step = 1, label = '', bubble = false, suffix = '', onCommit, onCancel } = {}) {
         if (label) ui.row(label, value + '%');
-        const top = cursor, usable = Math.max(1, width - 24);
+        // `suffix` (optional text right of the track) reserves the measured width of the widest
+        // value `max + '%'`; without it the track keeps the full width.
+        const suffixSize = 17 * scale();
+        const suffixRoom = suffix ? Math.ceil(measureTextWidth(max + '%', suffixSize, '800')) + 6 : 0;
+        const top = cursor, usable = Math.max(1, width - 24 - suffixRoom);
         const fraction = clamp((value - min) / Math.max(1, max - min), 0, 1);
         const trackY = top + (bubble ? 32 : 20);
         const thumbX = x + 12 + usable * fraction;
@@ -4608,6 +4612,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         if (fraction > 0) g.roundRect(x + 12, trackY, usable * fraction, 10, 5).fill(palette.gold);
         if (!bubble) g.circle(thumbX, trackY + 5, 11).fill(palette.gold).stroke({ color: palette.border, width: 2 });
         parent.addChild(g);
+        if (suffix) {
+          const text = textNode(parent, suffix, x + width - suffixRoom, trackY, suffixRoom,
+            { size: suffixSize, weight: '800', align: 'right', wrap: false, fit: false });
+          text.y = trackY + 5 - text.height / 2;
+        }
         if (bubble) {
           const labelX = clamp(thumbX - 27, x, x + width - 54);
           panel(parent, labelX, top, 54, 24, palette.gold, palette.line, 5);
@@ -4633,7 +4642,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           track.commit = () => onCommit?.(track.current);
           track.cancel = onCancel;
           g.eventMode = 'static';
-          g.hitArea = new Rectangle(x, top, width, 50);
+          g.hitArea = new Rectangle(x, top, width - suffixRoom, 50);
           g.cursor = 'pointer';
           g.on('pointerdown', (event) => {
             event.stopPropagation();

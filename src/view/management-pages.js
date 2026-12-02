@@ -1057,12 +1057,12 @@ export function renderSettings(ui) {
         delete preview[key];
         ui.refresh();
       };
-      card.row(t(label), value + '%', { icon, compact: true });
+      card.row(t(label), null, { icon, compact: true });
       card.split((left) => {
         left.slider(value, (next) => {
           preview[key] = next;
           ui.refresh();
-        }, { onCommit: save });
+        }, { onCommit: save, suffix: value + '%' });
       }, (right) => {
         right.settingToggle(t('management.settings.mute'), value === 0,
           () => save(value === 0 ? lastAudible[key] ?? fallbackVolume : 0));
