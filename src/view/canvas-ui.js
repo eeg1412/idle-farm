@@ -1,7 +1,7 @@
 import { Container, FillGradient, Graphics, ImageSource, Rectangle, RendererType, Sprite, Text, TextStyle, CanvasTextMetrics, Texture, Assets, UPDATE_PRIORITY } from 'pixi.js';
 import data from '../content/game-data.json' with { type: 'json' };
 import { activeGuideTask } from '../game/objectives.js';
-import { managerIds, managerStatus } from '../game/managers.js';
+import { managerDailyCap, managerIds, managerStatus } from '../game/managers.js';
 import { merchantStatus } from '../game/merchant.js';
 import { hasDeliverableOrder } from '../game/orders.js';
 import { capsulesPerMinute } from '../game/capsules.js';
@@ -40,11 +40,11 @@ import { renderResearch, researchReadyTabs } from './research-page.js';
 import { mountResearchTree } from './research-tree.js';
 import { renderMerchant } from './merchant-page.js';
 import { orderRushAffordability, renderOrders } from './order-page.js';
-import { managerPages, renderManager, renderManagerDirectory } from './manager-page.js';
+import { managerPages, openManagerGift, renderManager, renderManagerDirectory } from './manager-page.js';
 import { renderStatistics, renderFarmSaleHistory } from './management-records.js';
 import { createManagerSpeechQueue, fitManagerSpeech } from './manager-speech.js';
 import { createOnboardingSpeech, mountOnboardingOverlay } from './onboarding-overlay.js';
-import { estateManagerChatLine } from './estate-manager-chat.js';
+import { estateManagerChatLine, estateManagerWishLine } from './estate-manager-chat.js';
 import { robotIntroLines, introLines, orderExplanation, taskExplanation, taskPageLines } from './onboarding-text.js';
 import { managerTaskGuide } from './manager-help.js';
 import { roboticLine, robotTaskPageLines } from './manager-dialogue.js';
@@ -508,7 +508,9 @@ function managerBubblePath(g, x, y, width, height) {
     .lineTo(x, y + radius).quadraticCurveTo(x, y, x + radius, y).closePath();
 }
 
-function managerCaption(layer, speech, x, y, width, height, preferredSize, maxLines = 3) {
+// `drawIcon(layer, id, x, y, size)` (optional) draws glyphs that carry an inline `icon` ID: the
+// icon takes the glyph's measured place, and returns a node shown once the glyph is typed.
+function managerCaption(layer, speech, x, y, width, height, preferredSize, maxLines = 3, drawIcon) {
   for (const child of layer.removeChildren()) child.destroy();
   if (!speech) return () => false;
   const styles = new Map();
@@ -524,20 +526,39 @@ function managerCaption(layer, speech, x, y, width, height, preferredSize, maxLi
     const left = x + (width - measure(lineText[row], size).width) / 2;
     const rowRuns = [];
     for (const glyph of glyphs) {
-      if (rowRuns.at(-1)?.red !== glyph.red) rowRuns.push({ red: glyph.red, glyphs: [] });
+      const icon = drawIcon && glyph.icon;
+      if (icon || rowRuns.at(-1)?.icon || rowRuns.at(-1)?.red !== glyph.red) {
+        rowRuns.push({ red: glyph.red, icon, glyphs: [] });
+      }
       rowRuns.at(-1).glyphs.push(glyph);
     }
     let prefix = '';
     for (const run of rowRuns) {
-      const label = textNode(layer, '', left + (prefix ? measure(prefix, size).width : 0), top + lineHeight * row,
-        width, { size, weight: '700', wrap: false, fit: false, color: run.red ? palette.red : palette.ink });
-      runs.push({ label, glyphs: run.glyphs });
+      const runLeft = left + (prefix ? measure(prefix, size).width : 0);
+      const rowTop = top + lineHeight * row;
+      if (run.icon) {
+        // About one character tall, centered in the place its glyph measures.
+        const place = measure(run.glyphs[0].text, size).width;
+        const iconSize = Math.max(1, Math.round(Math.min(size * 1.05, place, lineHeight)));
+        const node = drawIcon(layer, run.icon, runLeft + (place - iconSize) / 2, rowTop + (lineHeight - iconSize) / 2, iconSize);
+        node.visible = false;
+        runs.push({ node, glyphs: run.glyphs });
+      } else {
+        const label = textNode(layer, '', runLeft, rowTop,
+          width, { size, weight: '700', wrap: false, fit: false, color: run.red ? palette.red : palette.ink });
+        runs.push({ label, glyphs: run.glyphs });
+      }
       prefix += run.glyphs.map((glyph) => glyph.text).join('');
     }
   });
   return (shown) => {
     let changed = false;
-    for (const { label, glyphs } of runs) {
+    for (const { label, node, glyphs } of runs) {
+      if (node) {
+        const visible = glyphs[0].order < shown;
+        if (node.visible !== visible) { node.visible = visible; changed = true; }
+        continue;
+      }
       const next = glyphs.filter((glyph) => glyph.order < shown).map((glyph) => glyph.text).join('');
       if (next !== label.text) { label.text = next; changed = true; }
     }
@@ -635,6 +656,23 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   let introChecked = false;
   let taskTalk;
   let onboardingMount;
+  // The overlay was drawn below the open dialog (a map wish talk under its gift dialog).
+  let onboardingUnderModal = false;
+  // The 「送礼」 control drawn inside a map wish talk's bubble, kept when the overlay takes the controls.
+  let extraControls = [];
+  // Stands for an inline item icon in a wish line; measured as text so line fitting counts its width.
+  const wishIconMark = '〓';
+  const wishIconUrls = new Map();
+  // The estate map's wish bubbles read today's wishes and their item icons through these.
+  const managerWish = {
+    getWishes: (role) => managerWishes(role),
+    getIcon: (id) => textures.get(wishIconUrl(id)),
+    loadIcon(id) {
+      const url = wishIconUrl(id);
+      touchImage(url, 'icon');
+      return loadImage(url, false);
+    },
+  };
   let spotlightRect;
   // 0 = task banner shown, 1 = faded out for an explanation.
   let bannerFade = 0;
@@ -4986,8 +5024,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     return gender ? taskExplanation(taskId, role === 'robot' ? 'male' : gender) : null;
   }
 
+  // Whether the overlay is shown and owns input. A map wish talk drawn under its gift dialog
+  // stays visible there, but the dialog owns every tap, key, drag and wheel.
   function onboardingShown() {
-    return Boolean(onboardingMount && !onboardingMount.layer.destroyed);
+    return Boolean(onboardingMount && !onboardingMount.layer.destroyed && !onboardingUnderModal);
   }
 
   // A new estate's first loaded world starts the introduction on the estate map, clear sky first.
@@ -5099,13 +5139,68 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         modal || pendingModal || navigationMenu || intro || taskTalk || onboardingShown()) return;
     const { role, gender } = manager;
     if (!managerPortraits[role]?.[gender]) return;
-    const text = estateManagerChatLine(manager);
+    // A manager showing a wish bubble names every wished item (inline icon + name) and offers one
+    // 「送礼」 button per item below the words.
+    const wishes = manager.wish ? managerWishes(role)?.slice(0, 3) : undefined;
+    const names = wishes?.map((id) => itemName(id));
+    const wishText = wishes?.length ? estateManagerWishLine({ role, gender,
+      item: names.map((name) => wishIconMark + name).join(t('estate.mapWish.itemSeparator')) }) : undefined;
+    const text = wishText || estateManagerChatLine(manager);
     if (!text) return;
-    taskTalk = { page: homePage, mapChat: true,
-      session: createOnboardingSpeech({ role, gender, lines: [{ text, emphasis: [] }] }) };
+    // One icon per mark in the line, in item order (an {item} used twice repeats the items).
+    const marks = wishText ? Array.from(wishText).filter((glyph) => glyph === wishIconMark).length : 0;
+    const line = wishText
+      ? { text, emphasis: names, iconMark: wishIconMark, icons: Array.from({ length: marks }, (_, index) => wishes[index % wishes.length]) }
+      : { text, emphasis: [] };
+    taskTalk = { page: homePage, mapChat: true, wish: wishText ? { role, items: wishes } : undefined,
+      session: createOnboardingSpeech({ role, gender, lines: [line] }) };
     coast = null;
     focusIndex = -1;
     redraw();
+  }
+
+  // Today's wished items of a map manager while its wish bubble may show: daytime (no robot
+  // shift), wishes left and today's affinity below the daily cap. Undefined otherwise.
+  function managerWishes(role) {
+    if (nightShift || !world || status?.busy) return undefined;
+    const relationship = world.managers?.roles?.[role];
+    if (!relationship?.wants?.length || relationship.dailyGain >= managerDailyCap) return undefined;
+    return relationship.wants;
+  }
+
+  // A 「送礼」 button in a wish talk: the talk closes and the usual gift dialogs open for that
+  // manager: only that item's quantity dialog when it can be given, otherwise the item picker. A completed gift brings
+  // the manager back on the map with the usual thank-you line; closing without a gift does not.
+  // The talk stays shown under the dialog; closing the dialog without a gift returns to it.
+  function openMapWishGift(itemId) {
+    const talk = taskTalk?.wish;
+    if (!talk || waiting || modal || pendingModal || !world) return;
+    const shownTalk = taskTalk;
+    // The same members a manager page passes as page/opener: live world, dialogs and the world getter.
+    openManagerGift({ get w() { return world; }, currentWorld: () => world, dialog: setDialog }, talk.role, {
+      itemId,
+      onThanks: (line) => startMapThanks(talk.role, line, shownTalk),
+    });
+  }
+
+  // After a gift from a wish talk: the same talk turns into the thanks in place (the manager stays
+  // risen, its portrait changes expression, the buttons go). Without that talk a new one starts.
+  function startMapThanks(role, line, wishTalk) {
+    if (!line?.text || !world || current !== homePage || !estateMap || modal || pendingModal || intro) return;
+    if (wishTalk && taskTalk === wishTalk && !wishTalk.session.finished) {
+      wishTalk.wish = undefined;
+      wishTalk.expression = line.expression ?? 'smile';
+      wishTalk.session.say([{ text: line.text, emphasis: [] }]);
+      focusIndex = -1;
+      return;
+    }
+    if (taskTalk) return;
+    const gender = managerStatus(world, role)?.gender;
+    if (!gender || !managerPortraits[role]?.[gender]) return;
+    taskTalk = { page: homePage, mapChat: true, expression: line.expression ?? 'smile',
+      session: createOnboardingSpeech({ role, gender, lines: [{ text: line.text, emphasis: [] }] }) };
+    coast = null;
+    focusIndex = -1;
   }
 
   // Banner bubble/words/buttons fade with `bannerFade`; the banner's manager sinks by the same
@@ -5185,6 +5280,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
 
   function drawOnboarding() {
+    extraControls = [];
     if (intro && current === '任务') enterIntroTaskPage();
     // The introduction's task-page telling hides the top banner's manager like an explanation.
     if (intro?.stage === 'taskPage' && current === '任务') {
@@ -5214,8 +5310,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const role = session?.role ?? 'tasks';
     const referenceRole = introShown ? 'tasks' : taskTalk?.referenceRole;
     const art = gender ? managerPortraits[role]?.[gender] : undefined;
-    const url = art ? assetUrl(managerPortraitPath(role, gender, 'smile')) : undefined;
+    // A map thank-you after a wished gift shows the happy portrait.
+    const expression = !introShown && taskTalk?.expression || 'smile';
+    const url = art ? assetUrl(managerPortraitPath(role, gender, expression)) : undefined;
     if (url) touchImage(url, 'scene');
+    const wishExtra = !introShown && taskTalk?.wish && session === taskTalk.session ? mapWishExtra(taskTalk.wish) : undefined;
     onboardingMount = mountOnboardingOverlay(root, {
       width: frame.width, height: frame.height,
       // Keep the arrow and bubble clear of the coin display / top bar.
@@ -5227,13 +5326,70 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         if (cached && !cached.destroyed) mount(cached);
         else loadImage(url).then(mount);
       }),
-      caption: managerCaption,
+      caption: wishExtra ? wishCaption : managerCaption,
       colors: { dim: palette.dark, card: palette.card, border: palette.border, ring: 0xfff0a9, arrow: palette.gold, arrowStroke: 0x76502a },
       onTap: onboardingTap, markDirty,
+      extra: wishExtra,
     });
     // The overlay owns every tap; keyboard input reaches it through the keydown handler.
-    controls = [];
+    controls = [...extraControls];
     focusIndex = -1;
+  }
+
+  // Inside the wish talk's bubble, below the words: one 「送礼」 button per wished item, showing
+  // that item's icon, in rows centered in the bubble. Each opens the gift dialogs on its item.
+  // The bubble is sized for the buttons from the start and shows them with the words.
+  function mapWishLayout(wish, width) {
+    const label = t('managers.banner.gift');
+    const buttonHeight = 44;
+    const gap = 8;
+    // buttonAt: an 18px icon, 3px before the label, 8px label margin and room on both sides.
+    const buttonWidth = Math.ceil(Math.min(width, Math.max(72, measureTextWidth(label, 16, '750') + 18 + 3 + 28)));
+    const perRow = Math.max(1, Math.floor((width + gap) / (buttonWidth + gap)));
+    const buttons = wish.items.map((id, index) => {
+      const row = Math.floor(index / perRow);
+      const inRow = Math.min(perRow, wish.items.length - row * perRow);
+      const rowWidth = inRow * buttonWidth + (inRow - 1) * gap;
+      return { id, x: (width - rowWidth) / 2 + (index % perRow) * (buttonWidth + gap), y: row * (buttonHeight + gap) };
+    });
+    const rows = Math.ceil(wish.items.length / perRow);
+    return { label, buttons, buttonWidth, buttonHeight, height: rows * buttonHeight + (rows - 1) * gap };
+  }
+
+  function mapWishExtra(wish) {
+    return {
+      measure: (width) => mapWishLayout(wish, width).height,
+      draw(container, left, top, width) {
+        const shape = mapWishLayout(wish, width);
+        const first = controls.length;
+        for (const button of shape.buttons) {
+          buttonAt(container, left + button.x, top + button.y, shape.buttonWidth, shape.buttonHeight, shape.label,
+            (event) => {
+              // The button opens the dialogs without advancing the talk underneath.
+              event?.stopPropagation();
+              openMapWishGift(button.id);
+            }, { tone: 'gold', icon: button.id, compactLabel: true });
+        }
+        extraControls = controls.slice(first);
+      },
+    };
+  }
+
+  // Inline item icons in a wish talk's line, drawn where their mark glyph was measured.
+  function wishCaption(layer, speech, x, y, width, height, preferredSize, maxLines) {
+    return managerCaption(layer, speech, x, y, width, height, preferredSize, maxLines, (parent, id, left, top, size) => {
+      const holder = parent.addChild(new Container({ label: 'caption-icon' }));
+      holder.eventMode = 'none';
+      drawImage(holder, id, left, top, size, size, false, false);
+      return holder;
+    });
+  }
+
+  // Item icons for the map's wish bubbles; URLs are kept so the per-frame lookup builds no strings.
+  function wishIconUrl(id) {
+    let url = wishIconUrls.get(id);
+    if (!url) wishIconUrls.set(id, url = assetUrl(itemIconPath(id)));
+    return url;
   }
 
   function destroyEstateArea() {
@@ -5250,6 +5406,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const { width, height } = geometry;
     const merchantUnlocked = merchantStatus(world).unlocked;
     const managerGenders = estateManagerGenders(world);
+    // Wish bubble icons stay in use while the map can show them, so the icon cache keeps them.
+    for (const role of humanManagerIds) {
+      for (const id of managerWishes(role) ?? []) {
+        const url = wishIconUrl(id);
+        if (textures.has(url)) touchImage(url, 'icon');
+      }
+    }
     const firstControl = controls.length;
     const presentation = {
       ordersReady: hasDeliverableOrder(world),
@@ -5288,6 +5451,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           ...presentation,
           onOpen: openEstateSite,
           onManagerTap: startMapChat,
+          managerWish,
           bind(target, x, y, w, h, run) {
             const control = hitAt(target, body, x, y, w, h, run);
             return ({ left, top, right, bottom }) => {
@@ -5956,6 +6120,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     }
 
     if (navigationMenu && menu) drawNavigationMenu(root, menu, hasClaimableReturn);
+    // A map wish talk stays shown under the gift dialog it opened: drawn before the dialog, whose
+    // shade then takes every tap; the dialog's controls replace the talk's.
+    onboardingUnderModal = Boolean(modal && hasWorld && isHome && taskTalk?.wish && taskTalk.page === homePage);
+    if (onboardingUnderModal) {
+      onboardingMount = undefined;
+      drawOnboarding();
+      onboardingUnderModal = Boolean(onboardingMount);
+    }
     if (modal && hasWorld) {
       controls = [];
       const sheetBottom = frame.height - inset.bottom - 7;
@@ -5992,8 +6164,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         Math.max(1, boxHeight - headerHeight - 16), modal, modal.draw,
         fullSheet ? Math.max(0, left + pad - boxLeft) : pad, { captureFooter: true });
     }
-    onboardingMount = undefined;
-    if (hasWorld) drawOnboarding();
+    if (!onboardingUnderModal) {
+      onboardingMount = undefined;
+      if (hasWorld) drawOnboarding();
+    }
     feedbackLayer = new Container();
     feedbackLayer.eventMode = 'passive';
     root.addChild(feedbackLayer);

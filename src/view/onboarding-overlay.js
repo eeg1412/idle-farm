@@ -13,10 +13,13 @@ const easeOut = (value) => 1 - (1 - value) ** 3;
 const easeIn = (value) => value ** 3;
 
 // Time-based state, kept outside display objects so page rebuilds keep the telling's progress.
-// `lines` holds strings (「」 terms in red) or { text, emphasis } entries with their own red terms.
+// `lines` holds strings (「」 terms in red) or { text, emphasis } entries with their own red terms;
+// an entry may add { icons, iconMark } for inline icons (see load()).
+const speechTexts = (lines) => (lines ?? []).map((line) => (typeof line === 'string' ? { text: line } : line))
+  .filter((line) => typeof line?.text === 'string' && line.text);
+
 export function createOnboardingSpeech({ role = 'tasks', gender, lines }) {
-  const texts = (lines ?? []).map((line) => (typeof line === 'string' ? { text: line } : line))
-    .filter((line) => typeof line?.text === 'string' && line.text);
+  let texts = speechTexts(lines);
   // The banner queue supplies glyph segmentation and the 「」 red emphasis ranges.
   const queue = createManagerSpeechQueue(role, gender);
   let index = 0;
@@ -30,9 +33,17 @@ export function createOnboardingSpeech({ role = 'tasks', gender, lines }) {
   let revealPending = false;
 
   function load() {
-    const { text, emphasis } = texts[index];
+    const { text, emphasis, icons, iconMark } = texts[index];
     queue.select({ text, expression: 'smile', emphasis: Array.isArray(emphasis) ? emphasis : quotedTerms(text) });
     line = queue.line;
+    // Optional inline icons: each `iconMark` glyph, in order, carries the next ID of `icons`. The
+    // glyph keeps its text, so line fitting measures its width; the caption draws the icon there.
+    if (iconMark && icons?.length) {
+      let next = 0;
+      for (const glyph of line.glyphs) {
+        if (glyph.text === iconMark && next < icons.length) glyph.icon = icons[next++];
+      }
+    }
     shown = 0;
     typedMs = 0;
     lineChanged = true;
@@ -68,6 +79,26 @@ export function createOnboardingSpeech({ role = 'tasks', gender, lines }) {
         lastTick = undefined;
       }
       return true;
+    },
+    // Continues the same telling with new lines in place: a speaking manager stays risen and
+    // types the first new line; one still rising types it once risen. No lines: it leaves.
+    say(next) {
+      texts = speechTexts(next);
+      index = 0;
+      if (!texts.length) {
+        if (phase !== 'gone' && phase !== 'leave') {
+          phase = 'leave';
+          phaseMs = 0;
+          lastTick = undefined;
+        }
+        return;
+      }
+      load();
+      if (phase === 'leave' || phase === 'gone') {
+        phase = 'enter';
+        phaseMs = 0;
+        lastTick = undefined;
+      }
     },
     pause() { lastTick = undefined; },
     update(now) {
@@ -135,9 +166,12 @@ function arrowShape(g, fill, stroke) {
 // One full-canvas layer that owns every tap while shown (single-canvas hit testing).
 // `session` draws the rising manager; `spotlight` ({ left, top, right, bottom } in this
 // layer's coordinates) leaves that area undimmed and points a bouncing arrow at it.
+// Optional `extra` adds content inside the bubble below the words: `measure(width)` returns
+// its height, and `draw(container, x, y, width, height)` fills an interactive container that
+// shows together with the bubble. The bubble is sized for it from the start.
 export function mountOnboardingOverlay(parent, {
   width, height, insetTop = 0, insetLeft = 0, insetRight = 0, session, spotlight, dim = 0,
-  art, referenceArt = art, requestPortrait, caption, colors, onTap, markDirty,
+  art, referenceArt = art, requestPortrait, caption, colors, onTap, markDirty, extra,
 }) {
   const layer = parent.addChild(new Container({ label: 'onboarding-overlay' }));
   layer.eventMode = 'static';
@@ -182,6 +216,7 @@ export function mountOnboardingOverlay(parent, {
   let words;
   let reveal = () => false;
   let bubbleArea;
+  let extraLayer;
   if (session && !session.finished) {
     figure = layer.addChild(new Container({ label: 'onboarding-manager' }));
     figure.eventMode = 'none';
@@ -217,7 +252,10 @@ export function mountOnboardingOverlay(parent, {
     const bubbleWidth = Math.max(80, Math.min(width - marginLeft - marginRight, 420));
     // Centered in the content area between the margins, above the head.
     const bubbleX = marginLeft + (width - marginLeft - marginRight - bubbleWidth) / 2;
-    const bubbleHeight = lineHeight * 4 + 20;
+    const wordsHeight = lineHeight * 4 + 20;
+    const extraWidth = bubbleWidth - 20;
+    const extraHeight = extra ? Math.max(0, Math.ceil(extra.measure(extraWidth))) : 0;
+    const bubbleHeight = wordsHeight + (extraHeight ? extraHeight + 8 : 0);
     const bubbleY = Math.max(insetTop + 8, portraitTop - 12 - bubbleHeight);
     const tailX = Math.max(bubbleX + 24, Math.min(bubbleX + bubbleWidth - 24, faceX));
     bubble = figure.addChild(bubblePath(new Graphics(), bubbleX, bubbleY, bubbleWidth, bubbleHeight, tailX)
@@ -225,8 +263,13 @@ export function mountOnboardingOverlay(parent, {
     bubble.eventMode = 'none';
     words = figure.addChild(new Container({ label: 'onboarding-dialogue' }));
     words.eventMode = 'none';
-    bubbleArea = { x: bubbleX + 10, y: bubbleY + 6, width: bubbleWidth - 20, height: bubbleHeight - 12, size };
+    bubbleArea = { x: bubbleX + 10, y: bubbleY + 6, width: bubbleWidth - 20, height: wordsHeight - 12, size };
     figureTravel = height - bubbleY + 12;
+    if (extraHeight) {
+      // Outside the non-interactive figure so its controls take taps; shown only with the bubble.
+      extraLayer = layer.addChild(new Container({ label: 'onboarding-bubble-extra' }));
+      extra.draw(extraLayer, bubbleX + 10, bubbleY + wordsHeight - 2, extraWidth, extraHeight);
+    }
   }
 
   function startLine() {
@@ -243,6 +286,7 @@ export function mountOnboardingOverlay(parent, {
     const speaking = session.phase === 'speak';
     bubble.visible = speaking;
     words.visible = speaking;
+    if (extraLayer) extraLayer.visible = speaking;
   }
   if (figure) {
     placeFigure();

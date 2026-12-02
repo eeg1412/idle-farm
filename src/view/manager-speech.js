@@ -180,6 +180,20 @@ function groupWordsForLineBreak(glyphs) {
   return tokens;
 }
 
+// An inline icon glyph (one carrying an item `icon` ID) stays on the line of the token after it.
+// Lines without icons keep their tokens unchanged.
+function joinIconTokens(tokens) {
+  const joined = [];
+  let pending;
+  for (const token of tokens) {
+    const current = pending ? [...pending, ...token] : token;
+    pending = current.at(-1)?.icon ? current : undefined;
+    if (!pending) joined.push(current);
+  }
+  if (pending) joined.push(pending);
+  return joined;
+}
+
 // A word wider than the line is broken glyph by glyph; no ellipsis.
 function splitWideWords(tokens, width, size, measure) {
   return tokens.flatMap((token) => token.length > 1 && measure(token.map((glyph) => glyph.text).join(''), size).width > width
@@ -197,7 +211,7 @@ function warnOverflow(text, width) {
 
 export function fitManagerSpeech(glyphs, width, height, preferredSize, measure, maxLines = 3) {
   const wordBreak = localeTypography().lineBreak === 'word';
-  const grouped = wordBreak ? groupWordsForLineBreak(glyphs) : groupForLineBreak(glyphs);
+  const grouped = joinIconTokens(wordBreak ? groupWordsForLineBreak(glyphs) : groupForLineBreak(glyphs));
   // Smallest size: 25% of the preferred size (docs/i18n.md); at that size the text is shown whole even if it overflows.
   const minimumSize = Math.max(1, Math.ceil(preferredSize * 0.25));
   for (let size = preferredSize; size >= minimumSize; size -= 1) {

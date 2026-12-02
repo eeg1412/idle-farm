@@ -303,11 +303,25 @@ function giftPicker(page, opener, id, inCard = false) {
   }, { flow: 'manager-gifts', managerFocus: '送礼' });
 }
 
+// The gift dialogs opened from outside a manager page (the estate map's wish talk). `opener`
+// provides `w`, `currentWorld` and `dialog`. When `itemId` can be given now, only its quantity dialog opens,
+// without 「重新选择」, and closing it returns to where it was opened; otherwise the picker opens.
+// After a completed gift, `onThanks` receives the usual thank-you line ({ text, expression })
+// instead of a banner reply.
+export function openManagerGift(opener, id, { itemId, onThanks } = {}) {
+  const page = { currentWorld: opener.currentWorld, queueManagerSpeech: (role, gender, line) => onThanks?.(line) };
+  const status = itemId && managerGiftRemaining(opener.w) > 0n ? managerStatus(opener.w, id) : null;
+  const item = status && giftChoices(opener.w, status).find((choice) => choice.id === itemId && choice.maximum > 0n);
+  if (item) giftQuantity(page, opener, id, item, false, true);
+  else giftPicker(page, opener, id);
+}
+
 function sameGiftQuote(a, b) {
   return Boolean(a && b && Object.keys(a).every((key) => a[key] === b[key]));
 }
 
-function giftQuantity(page, picker, id, item, inCard) {
+// `fixed`: opened for one chosen item without the picker underneath, so 「重新选择」 is not shown.
+function giftQuantity(page, picker, id, item, inCard, fixed = false) {
   const quote = (world, count) => quoteManagerGift(world, id, item.id, count);
   const state = { count: 1n, checked: quote(picker.w, 1n), revised: false };
   const percentOf = (count, maximum) => maximum > 0n ? Number((count * 100n + maximum - 1n) / maximum) : 100;
@@ -357,7 +371,7 @@ function giftQuantity(page, picker, id, item, inCard) {
     if (!actual) panel.text(t('managers.gift.maximum', { pieces: pieces(maximum) }), silent);
     else if (changed || state.revised) panel.text(t('managers.gift.revised'), silent);
     panel.buttons([
-      { label: t('managers.gift.reselect'), onClick: () => panel.close() },
+      ...(fixed ? [] : [{ label: t('managers.gift.reselect'), onClick: () => panel.close() }]),
       {
         label: t(changed ? 'managers.gift.check' : 'managers.gift.confirm'), tone: 'gold', disabled: !actual,
         reason: maximum === 0n ? limitReason : t('managers.gift.reasonTooMany'),

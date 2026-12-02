@@ -1784,6 +1784,33 @@ function merchantWavingAt(rig, schedule, second) {
   return Boolean(intervalAt(motion.waves, part, 'start', 'end'));
 }
 
+// The merchant strolls and waves between pitching the tent in the morning and packing it up.
+function merchantStrollingAt(rig, schedule, second) {
+  const { morningEnd, eveningStart } = schedule;
+  if (schedule.carryFrom !== undefined && second < schedule.carryFrom + rig.camp.duration) return false;
+  return second >= morningEnd && second < eveningStart;
+}
+
+// The schedule time (seconds from the outing's start) at which an outing first takes the manager
+// outdoors: its first outward walk crosses the indoor part of the path (the start of the walk for
+// sites without one). A carried work trip that begins earlier counts from its start. The walk
+// part is kept on the outing, as the rain decision is.
+function outdoorPart(rig, outing) {
+  if (outing.outdoorPart === undefined) {
+    const threshold = rig.path?.indoorDistance ?? 0;
+    let part = outing.finish;
+    for (const step of outing.steps ?? []) {
+      if (step.to <= step.from || step.to < threshold) continue;
+      part = step.from >= threshold ? step.start
+        : step.start + (threshold - step.from) / (step.to - step.from) * (step.end - step.start);
+      break;
+    }
+    outing.outdoorPart = part;
+  }
+  const work = outingCarries(outing) ? outing.works?.[0] : undefined;
+  return work && work.start < outing.outdoorPart ? work.start : outing.outdoorPart;
+}
+
 // The work kind a manager is performing: the whole work segment of a working outing counts,
 // including its walks and turns. Walks take the next action's kind, the walk back the last one.
 function chatWorkKind(rig, schedule, second) {
@@ -2093,6 +2120,31 @@ export function mountEstateManagerRoaming({ sessionSeed }) {
           : chatWorkKind(rig, schedule, second);
       }
       return { id: rig.id, role: roleFor(rig.id), gender: rig.gender, activity, raining: latestRaining };
+    },
+    // Calls visit(id, role, gender, x, headY) for every shown manager standing outside its building
+    // (doorstep and yard included) and not in a work segment; the merchant counts while strolling or
+    // waving. x is the feet's center and headY the top of the head, in terrain coordinates.
+    // include(role), when given, skips other managers before any placement work. outdoorSeconds
+    // (schedule seconds, default 0) skips managers who stepped outdoors less than that long ago by
+    // the schedule: the outing's first crossing of the doorway, or the merchant leaving the tent
+    // to stroll. Returning to idle after work later in the same outing is not delayed.
+    forEachIdleOutdoors(visit, include, outdoorSeconds = 0) {
+      if (destroyed || !latestClock) return;
+      const second = latestClock.second / (latestClock.rate ?? 1);
+      for (const rig of rigs.values()) {
+        const { schedule, site } = rig;
+        if (rig.indoors || !schedule || (include && !include(roleFor(rig.id))) || !chatTarget(rig, chatBox)) continue;
+        if (rig.camp) {
+          if (!merchantStrollingAt(rig, schedule, second) || second < schedule.morningEnd + outdoorSeconds) continue;
+        } else {
+          if (chatWorkKind(rig, schedule, second)) continue;
+          if (outdoorSeconds > 0) {
+            const outing = schedule.outings && intervalAt(schedule.outings, second, 'activeFrom', 'activeUntil');
+            if (!outing || second < outing.start + outdoorPart(rig, outing) + outdoorSeconds) continue;
+          }
+        }
+        visit(rig.id, roleFor(rig.id), rig.gender, chatBox.centerX, site.y + (chatHead.y - artCenterY) * site.unit);
+      }
     },
     destroy() {
       if (destroyed) return;

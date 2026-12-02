@@ -33,3 +33,17 @@ export function estateManagerChatLine({ role, gender, activity, raining }) {
   lastLines.set(speaker, line);
   return line;
 }
+
+// The line a manager with a wish bubble says when tapped: one of dialogue.<role>.<gender>.mapWish
+// with {item} replaced by the shown item's name, never the same pick twice in a row. Undefined
+// when the language pack has no such pool.
+export function estateManagerWishLine({ role, gender, item }) {
+  const lines = poolLines(`dialogue.${role}.${gender === 'male' ? 'male' : 'female'}.mapWish`);
+  if (!lines.length) return undefined;
+  const speaker = `wish:${role}/${gender}`;
+  const previous = lastLines.get(speaker);
+  const choices = lines.length > 1 ? lines.filter((line) => line !== previous) : lines;
+  const line = choices[Math.floor(Math.random() * choices.length)] ?? lines[0];
+  lastLines.set(speaker, line);
+  return line.replace(/\{item\}/g, () => item);
+}

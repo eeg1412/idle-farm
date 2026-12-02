@@ -9,6 +9,7 @@ import { mountEstateStreetLamps } from './estate-street-lamps.js';
 import { estateMineCycleSeconds } from './estate-mine-cycle.js';
 import { mountEstateWeather } from './estate-weather.js';
 import { estateManagerAssetPaths, mountEstateManagerRoaming, sampleShift } from './estate-manager-roaming.js';
+import { mountEstateManagerWish } from './estate-manager-wish.js';
 import {
   estateLiveArtBounds, estateLiveArtUnit, estateLiveBuildingAssetPaths, estateLiveViewportPadding, estateModelKey,
   mountEstateLiveScene, unloadEstateLiveSource,
@@ -162,7 +163,7 @@ export function mountEstateMap(parent, {
   merchantUnlocked = true, lightingEnabled = false,
   managerGenders, live3dEnabled = false, retainedLiveScenes, retainedRoaming,
   renderer, renderScale, retainedLighting, freezeLighting,
-  estateClock, sessionSeed, openingLoads, onManagerTap,
+  estateClock, sessionSeed, openingLoads, onManagerTap, managerWish,
 }) {
   const landscapeScale = width / landscapeArtWidth;
   const terrainTop = landscapeContentStart * landscapeScale;
@@ -175,6 +176,8 @@ export function mountEstateMap(parent, {
   const useGameLayout = Boolean(managerGenders) && !layoutOverrides;
   const liveScenes = new Map();
   let roaming;
+  // Wish bubbles over idle managers outdoors; managerWish = { getWishes, getIcon, loadIcon }.
+  let wish;
   parent.once('destroyed', () => {
     roaming?.destroy();
     for (const scene of liveScenes.values()) scene.destroy();
@@ -585,17 +588,30 @@ export function mountEstateMap(parent, {
     const options = { width, genders: managerGenders, sites: managerSites };
     roaming = retainedRoaming ?? mountEstateManagerRoaming({ sessionSeed });
     roaming.attach(options);
+    if (managerWish) wish = mountEstateManagerWish(terrainLayer, { width, ...managerWish });
     // Tapping a shown manager: added after the site entries, so it is hit-tested before the
     // building under the manager. Points outside every manager fall through to the entries.
     if (onManagerTap) {
       const managerHit = controlLayer.addChild(new Container({ label: 'estate-manager-hit' }));
       managerHit.eventMode = 'static';
       managerHit.cursor = 'pointer';
-      managerHit.hitArea = { contains: (x, y) => Boolean(roaming?.hasManagerAt(x, y - terrainTop)) };
+      // A wish bubble and its manager form one target; the bubble is checked first.
+      managerHit.hitArea = { contains: (x, y) => Boolean(wish?.hasBubbleAt(x, y - terrainTop) ||
+        roaming?.hasManagerAt(x, y - terrainTop)) };
       managerHit.on('pointertap', (event) => {
         const local = managerHit.toLocal(event.global);
-        const manager = roaming?.managerAt(local.x, local.y - terrainTop);
-        if (manager) onManagerTap(manager, event);
+        const y = local.y - terrainTop;
+        const bubble = wish?.bubbleAt(local.x, y);
+        if (bubble) {
+          onManagerTap(bubble, event);
+          return;
+        }
+        const manager = roaming?.managerAt(local.x, y);
+        if (!manager) return;
+        // `wish`: the item the manager's bubble shows at the tap, when one is shown.
+        const shown = wish?.shownItem(manager.id);
+        if (shown) manager.wish = shown;
+        onManagerTap(manager, event);
       });
     }
   } else retainedRoaming?.destroy();
@@ -646,6 +662,7 @@ export function mountEstateMap(parent, {
       // Separate thresholds keep outfits stable as rain eases in and out.
       rainwear = rain >= (rainwear ? 0.09 : 0.17);
       if (roaming?.update(clockSample, visibleManagerSites, rainwear)) changed = true;
+      if (wish?.update(now, roaming)) changed = true;
       for (const entry of visibleEntries) {
         if (entry.update(time, now, clockSample, roaming)) changed = true;
       }
