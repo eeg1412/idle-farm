@@ -4341,17 +4341,19 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       languageSection() {
         ui.section(t('language.title'), 'menu-language', (child) => child.languagePicker());
       },
+      // Switch centred in the column with its caption centred below it; the caption is one line
+      // that shrinks to the full column width.
       settingToggle(label, checked, onClick) {
         const top = cursor;
-        const caption = textNode(parent, label, x + 4, top + 8, width - 78,
-          { size: 15 * scale(), weight: '750' });
-        const height = Math.max(48, caption.height + 15);
-        const trackX = x + width - 59;
-        const trackY = top + (height - 25) / 2;
+        const trackX = x + (width - 55) / 2;
+        const trackY = top + 8;
         const hit = inkGraphics().roundRect(trackX, trackY, 55, 25, 12)
           .fill(checked ? palette.green : 0xa39579).stroke({ color: palette.border, width: 1 });
         hit.circle(trackX + (checked ? 42 : 13), trackY + 12.5, 9.5).fill(palette.cream);
         parent.addChild(hit);
+        const caption = textNode(parent, label, x, trackY + 30, width,
+          { size: 13 * scale(), weight: '750', align: 'center', wrap: false });
+        const height = Math.max(48, Math.ceil(caption.y - top + caption.height + 8));
         if (onClick && !waiting) hitAt(hit, parent, x, top, width, height, onClick);
         cursor += height + rowGap;
       },
