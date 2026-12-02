@@ -162,7 +162,7 @@ export function mountEstateMap(parent, {
   merchantUnlocked = true, lightingEnabled = false,
   managerGenders, live3dEnabled = false, retainedLiveScenes, retainedRoaming,
   renderer, renderScale, retainedLighting, freezeLighting,
-  estateClock, sessionSeed, openingLoads,
+  estateClock, sessionSeed, openingLoads, onManagerTap,
 }) {
   const landscapeScale = width / landscapeArtWidth;
   const terrainTop = landscapeContentStart * landscapeScale;
@@ -585,6 +585,19 @@ export function mountEstateMap(parent, {
     const options = { width, genders: managerGenders, sites: managerSites };
     roaming = retainedRoaming ?? mountEstateManagerRoaming({ sessionSeed });
     roaming.attach(options);
+    // Tapping a shown manager: added after the site entries, so it is hit-tested before the
+    // building under the manager. Points outside every manager fall through to the entries.
+    if (onManagerTap) {
+      const managerHit = controlLayer.addChild(new Container({ label: 'estate-manager-hit' }));
+      managerHit.eventMode = 'static';
+      managerHit.cursor = 'pointer';
+      managerHit.hitArea = { contains: (x, y) => Boolean(roaming?.hasManagerAt(x, y - terrainTop)) };
+      managerHit.on('pointertap', (event) => {
+        const local = managerHit.toLocal(event.global);
+        const manager = roaming?.managerAt(local.x, local.y - terrainTop);
+        if (manager) onManagerTap(manager, event);
+      });
+    }
   } else retainedRoaming?.destroy();
 
   function applyDaylight() {

@@ -1566,3 +1566,7 @@ PWA更新与图标已完成源审/静态审图并冻结：确认真实保存成�
 # 2026-11-30：启动时删除格式不匹配的存档
 
 启动存档问题页提供「删除存档」，二次确认后才清除本地记录和备份并进入新庄园。见[任务卡](tasks/2026-11-30-delete-incompatible-save.md)。
+
+# 2026-12-02：大地图点按角色对话
+
+需求：大地图上所有角色可点按，按开场教学方式（压暗、立绘从底部升起、头顶气泡逐字）说一句台词。台词贴合人物性格：晴天闲逛闲聊 10 句、雨天闲逛 10 句，正在执行动作（经营扫地、田地浇水、畜牧投喂、鱼塘投喂与钓鱼、行脚商挥手）各 10 句，每次随机。用户决定本次只写简体中文，动作台词范围如上。实现分工：`map_chat_text`（`src/locales/zh-CN/dialogue.js`，24 人 600 句）、`map_chat_runtime`（`estate-manager-chat.js` 新建、`estate-manager-roaming.js` 只读查询、`estate-live-scene.js`、`estate-map.js`、`canvas-ui.js`）。见[地图式样](ui/pages/estate.md#角色巡走与卷帘门)。状态：PM 已读 diff，最终构建成功。未验证：命中框与人物像素对齐、角色优先于建筑点按、演出效果、气泡上限未实测。待翻译：除简体中文外 11 种语言的 `<role>.{female,male}.mapChat`、`.mapRain` 与 `estate.*.mapWork.sweep`、`field.*.mapWork.water`、`livestock.*.mapWork.feed`、`fish.*.mapWork.feed`、`fish.*.mapWork.fish`、`merchant.*.mapWork.wave`，当前回退简体中文。

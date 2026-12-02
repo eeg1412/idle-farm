@@ -11,7 +11,7 @@ import {
 import { merchantWaveAngleAt } from '../../assets/source/art/estate-managers/model.mjs';
 import { mountEstateMerchantTent } from './estate-merchant-tent.js';
 import { estateMineCycleSeconds } from './estate-mine-cycle.js';
-import { estateModelKey } from './estate-live-scene.js';
+import { estateLiveViewportPadding, estateModelKey } from './estate-live-scene.js';
 
 const artCenterX = 268;
 const artCenterY = 160;
@@ -1711,6 +1711,100 @@ if (typeof __DEV_TEST_MODE__ !== 'undefined' && __DEV_TEST_MODE__) {
   };
 }
 
+// Read-only queries for tapping a manager on the map. They read the pose and schedule the last
+// update left and never change a rig, its schedule or the scene.
+const chatArtWidth = 2 * artCenterX;
+const chatArtHeight = 2 * artCenterY;
+// Body box around the actor's foot point, in world units: half the shoulder width, and the
+// contact shadow's reach below the feet.
+const chatBodyHalfWidth = 0.34;
+const chatFootReach = 0.3;
+// Tap tolerance in map pixels: every side grows by this much, and the box is at least this size.
+const chatTouchSlop = 6;
+const chatMinimumTarget = 44;
+// A manager inside a building is tappable while the door stands at least this open.
+const chatDoorVisible = 0.5;
+const chatFoot = {};
+const chatHead = {};
+const chatBox = {};
+
+// The tappable box of a shown manager in terrain coordinates (the map site's x/y space), or false.
+function chatTarget(rig, out) {
+  const { actor, site } = rig;
+  const scene = site.liveScene;
+  if (!rig.inView || !actorIsReady(rig) || !actor.visible || !scene?.ready || !site.art.visible) return false;
+  if (rig.indoors && !(scene.hasDoor && scene.doorOpenness >= chatDoorVisible)) return false;
+  const { x, y, z } = actor.position;
+  const posture = rig.scale ? actor.scale.y / rig.scale : 1;
+  scene.artFromWorld(x, y, z, chatFoot);
+  scene.artFromWorld(x, y + managerHeight * posture, z, chatHead);
+  // The scene is drawn only within its padded viewport; a manager outside it is not on screen.
+  const pad = estateLiveViewportPadding;
+  if (chatFoot.x < -pad || chatFoot.x > chatArtWidth + pad || chatHead.y > chatArtHeight + pad ||
+      chatFoot.y < -pad) return false;
+  const { unit } = site;
+  const pixels = scene.pixelsPerUnit * unit;
+  const footX = site.x + (chatFoot.x - artCenterX) * unit;
+  const footY = site.y + (chatFoot.y - artCenterY) * unit;
+  const headY = site.y + (chatHead.y - artCenterY) * unit;
+  let left = footX - chatBodyHalfWidth * pixels - chatTouchSlop;
+  let right = footX + chatBodyHalfWidth * pixels + chatTouchSlop;
+  let top = Math.min(headY, footY) - chatTouchSlop;
+  let bottom = footY + chatFootReach * pixels + chatTouchSlop;
+  if (right - left < chatMinimumTarget) {
+    const middle = (left + right) / 2;
+    left = middle - chatMinimumTarget / 2;
+    right = middle + chatMinimumTarget / 2;
+  }
+  if (bottom - top < chatMinimumTarget) {
+    const middle = (top + bottom) / 2;
+    top = middle - chatMinimumTarget / 2;
+    bottom = middle + chatMinimumTarget / 2;
+  }
+  out.left = left;
+  out.right = right;
+  out.top = top;
+  out.bottom = bottom;
+  out.centerX = footX;
+  out.centerY = (headY + footY) / 2;
+  return true;
+}
+
+function merchantWavingAt(rig, schedule, second) {
+  const { morningEnd, eveningStart, blockCount, blockDuration, motionSeed } = schedule;
+  if (schedule.carryFrom !== undefined && second < schedule.carryFrom + rig.camp.duration) return false;
+  if (second < morningEnd || second >= eveningStart) return false;
+  const elapsed = second - morningEnd;
+  const index = Math.min(blockCount - 1, Math.floor(elapsed / blockDuration));
+  // The same seeded block the display builds; computed here without storing it.
+  const motion = schedule.motionBlock === index ? schedule.motion
+    : buildMerchantBlock(rig, schedule, randomForDay(motionSeed, 'merchant/motion', index));
+  const part = Math.max(0, elapsed - index * blockDuration);
+  if (intervalAt(motion.stroll, part, 'start', 'end')) return false;
+  return Boolean(intervalAt(motion.waves, part, 'start', 'end'));
+}
+
+// The work kind a manager is performing: the whole work segment of a working outing counts,
+// including its walks and turns. Walks take the next action's kind, the walk back the last one.
+function chatWorkKind(rig, schedule, second) {
+  const outing = schedule.outings && intervalAt(schedule.outings, second, 'activeFrom', 'activeUntil');
+  if (!outing || skippedTrip(outing) || !outingCarries(outing)) return undefined;
+  const part = second - outing.start;
+  const work = outing.works && intervalAt(outing.works, part, 'start', 'end');
+  if (!work || !workIsReady(rig, work)) return undefined;
+  const step = intervalAt(work.steps, part, 'start', 'end');
+  const index = step ? work.steps.indexOf(step) : -1;
+  if (index >= 0) {
+    for (let next = index; next < work.steps.length; next += 1) {
+      if (work.steps[next].kind) return work.steps[next].kind;
+    }
+    for (let previous = index - 1; previous >= 0; previous -= 1) {
+      if (work.steps[previous].kind) return work.steps[previous].kind;
+    }
+  }
+  return work.kinds[0];
+}
+
 export function mountEstateManagerRoaming({ sessionSeed }) {
   let rigs = new Map();
   let width;
@@ -1819,6 +1913,23 @@ export function mountEstateManagerRoaming({ sessionSeed }) {
       schedule = { shift, herd: rig.id === 'livestock' ? fallbackHerd(shift, dayRate) : undefined };
     }
     return rig.site.liveScene.setDoor(shiftDoorOpenness(second, schedule));
+  }
+
+  // Among overlapping boxes, the manager whose body center is nearest to the point wins.
+  function findManagerAt(x, y) {
+    if (destroyed) return undefined;
+    let best;
+    let bestDistance = Infinity;
+    for (const rig of rigs.values()) {
+      if (!chatTarget(rig, chatBox)) continue;
+      if (x < chatBox.left || x > chatBox.right || y < chatBox.top || y > chatBox.bottom) continue;
+      const distance = Math.hypot(x - chatBox.centerX, y - chatBox.centerY);
+      if (distance < bestDistance) {
+        best = rig;
+        bestDistance = distance;
+      }
+    }
+    return best;
   }
 
   function poseLoadedRig(rig) {
@@ -1964,6 +2075,24 @@ export function mountEstateManagerRoaming({ sessionSeed }) {
         rig.requested = false;
         rig.attempt += 1;
       }
+    },
+    // Whether a shown manager's tappable box contains this terrain point (hover and hit testing).
+    hasManagerAt(x, y) {
+      return Boolean(findManagerAt(x, y));
+    },
+    // The manager tapped at this terrain point: { id, role, gender, activity, raining }, or undefined.
+    // `activity` is the work kind (sweep/water/feed/fish) or 'wave' while performing it.
+    managerAt(x, y) {
+      const rig = findManagerAt(x, y);
+      if (!rig) return undefined;
+      const second = latestClock ? latestClock.second / (latestClock.rate ?? 1) : undefined;
+      const schedule = rig.schedule;
+      let activity;
+      if (schedule && second !== undefined) {
+        activity = rig.camp ? (merchantWavingAt(rig, schedule, second) ? 'wave' : undefined)
+          : chatWorkKind(rig, schedule, second);
+      }
+      return { id: rig.id, role: roleFor(rig.id), gender: rig.gender, activity, raining: latestRaining };
     },
     destroy() {
       if (destroyed) return;

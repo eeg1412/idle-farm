@@ -44,6 +44,7 @@ import { managerPages, renderManager, renderManagerDirectory } from './manager-p
 import { renderStatistics, renderFarmSaleHistory } from './management-records.js';
 import { createManagerSpeechQueue, fitManagerSpeech } from './manager-speech.js';
 import { createOnboardingSpeech, mountOnboardingOverlay } from './onboarding-overlay.js';
+import { estateManagerChatLine } from './estate-manager-chat.js';
 import { robotIntroLines, introLines, orderExplanation, taskExplanation, taskPageLines } from './onboarding-text.js';
 import { managerTaskGuide } from './manager-help.js';
 import { roboticLine, robotTaskPageLines } from './manager-dialogue.js';
@@ -5091,6 +5092,22 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     redraw();
   }
 
+  // A manager tapped on the estate map rises like the introduction's speaker and says one line
+  // for what it is doing. The map keeps running behind the overlay, as during the introduction.
+  function startMapChat(manager) {
+    if (blockTap || waiting || openingBlocked() || !world || status?.busy || current !== homePage || !estateMap ||
+        modal || pendingModal || navigationMenu || intro || taskTalk || onboardingShown()) return;
+    const { role, gender } = manager;
+    if (!managerPortraits[role]?.[gender]) return;
+    const text = estateManagerChatLine(manager);
+    if (!text) return;
+    taskTalk = { page: homePage, mapChat: true,
+      session: createOnboardingSpeech({ role, gender, lines: [{ text, emphasis: [] }] }) };
+    coast = null;
+    focusIndex = -1;
+    redraw();
+  }
+
   // Banner bubble/words/buttons fade with `bannerFade`; the banner's manager sinks by the same
   // progress (ease-in going down, ease-out coming back) until fully below the banner's edge.
   function applyBannerFade(layer, portraitLayer, depth) {
@@ -5270,6 +5287,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           ...geometry,
           ...presentation,
           onOpen: openEstateSite,
+          onManagerTap: startMapChat,
           bind(target, x, y, w, h, run) {
             const control = hitAt(target, body, x, y, w, h, run);
             return ({ left, top, right, bottom }) => {
@@ -6207,6 +6225,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // routes and open dialogs stay as they are.
   onLocaleChange(() => {
     virtualRowShapes.clear();
+    // A map chat line was picked in the old language; it closes instead of showing it.
+    if (taskTalk?.mapChat) taskTalk = undefined;
     redraw();
   });
   // Pixi tracks drags that leave the canvas through document-level pointer moves.

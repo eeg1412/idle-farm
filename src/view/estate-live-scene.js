@@ -386,6 +386,8 @@ export function mountEstateLiveScene(art, options) {
     modelPath: file,
     get ready() { return Boolean(view && !view.destroyed); },
     get failed() { return Boolean(error); },
+    // The door pose last requested through setDoor (0 closed, 1 open); read-only.
+    get doorOpenness() { return openness; },
     get root() { return controller.ready ? view.root : undefined; },
     // The game map can prepare this scene's render target before it scrolls into view.
     get needsOutput() { return Boolean(viewRoot && hooks && controller.ready && !target); },
