@@ -427,13 +427,14 @@ export function estateModel({makeBuilder,SpriteSurface},model,options={}) {
     box(x,y+h*.52,z+.108,w,.045,.051,'gold');
     box(x,y+h-.045,z+.108,w,.045,.067,'wood');
   }
-  function door(x,y,z,w,h,material='wood',{phase=0,hinge=-1,handle=1,part='all'}={}){
+  function door(x,y,z,w,h,material='wood',{phase=0,hinge=-1,handle=1,part='all',jambWidth=.09}={}){
     if(part!=='leaf'){
+      const frameWidth=w+2*jambWidth;
       if(phase===0&&part==='all'){
-        box(x,y,z,w+.18,h+.126,.113,'darkwood');
+        box(x,y,z,frameWidth,h+.126,.113,'darkwood');
       }else{
-        for(const side of [-1,1])box(x+side*(w/2+.045),y,z,.09,h+.035,.113,'darkwood');
-        box(x,y+h+.035,z,w+.18,.091,.113,'darkwood');
+        for(const side of [-1,1])box(x+side*(w/2+jambWidth/2),y,z,jambWidth,h+.035,.113,'darkwood');
+        box(x,y+h+.035,z,frameWidth,.091,.113,'darkwood');
         box(x,y,z,w,.036,.113,'darkwood');
       }
     }

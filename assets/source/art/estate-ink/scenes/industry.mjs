@@ -22,9 +22,9 @@ export const processingWheelMount = {
 };
 
 const entrances = {
-  processing: { x: -1.57, y: 0.18, z: 1.14, width: 1.16, height: 1.89 },
-  refining: { x: 0.23, y: 0.18, z: 1.28, width: 1.20, height: 1.89 },
-  research: { x: -0.72, y: 0.18, z: 1.67, width: 1.20, height: 1.89, hinge: 1 },
+  processing: { x: -1.57, y: 0.18, z: 1.14, width: 1.06, height: 1.89, jambWidth: 0.055 },
+  refining: { x: 0.23, y: 0.18, z: 1.28, width: 1.12, height: 1.89, jambWidth: 0.055 },
+  research: { x: -0.72, y: 0.18, z: 1.67, width: 1.04, height: 1.89, hinge: 1, jambWidth: 0.055 },
 };
 
 export const processingEntrance = entrances.processing;
@@ -135,12 +135,12 @@ function chimney(m, x, y, z, width, height, material) {
 }
 
 function woodEntrance(m, door, phase, stairWidth, steps, tread, landing, material = 'stone', part = 'all') {
-  const { x, y, z, width, height, hinge } = door;
+  const { x, y, z, width, height, hinge, jambWidth } = door;
   if (phase > 0 || part === 'frame') {
     m.box(x, y, z - 0.60, width, height, 0.06, 0x382a24);
     m.box(x, y - 0.045, z - 0.30, width, 0.045, 0.60, 0x6c5846);
   }
-  m.door(x, y, z, width, height, 'wood', { phase, hinge, part });
+  m.door(x, y, z, width, height, 'wood', { phase, hinge, part, jambWidth });
   const ground = 0.015;
   const rise = (y - ground) / steps;
   const sillDepth = 0.12;
@@ -204,7 +204,6 @@ function processing(m, phase = 0, doorPart = 'all') {
   m.box(1.54, sill, -1.69, 0.16, eave - sill, 0.13, 'darkwood');
   m.box(-0.57, 2.56, 1.08, 4.35, 0.14, 0.13, 'darkwood');
   m.box(1.54, 2.56, -0.32, 0.13, 0.14, 2.89, 'darkwood');
-  m.window(-2.45, 0.93, 1.11, 0.16, 0.62);
   m.window(-0.55, 1.06, 1.11, 0.44, 0.62);
   m.window(0.72, 1.47, 1.11, 0.64, 0.69);
   m.box(1.65, 2.85, -0.31, 0.09, 0.35, 0.39, 'darkwood');

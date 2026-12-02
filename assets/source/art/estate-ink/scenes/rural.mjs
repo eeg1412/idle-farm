@@ -24,18 +24,18 @@ const poolWater = 0x258da1;
 const honey = 0xf5d480;
 const fieldRoom = { x: 2.38, z: -1.55, floor: 0.10, eave: 2.34 };
 const fishRoom = { x: -1.30, z: -3.18, floor: 0.12, eave: 2.35 };
-const fieldDoor = { x: fieldRoom.x, y: fieldRoom.floor, z: fieldRoom.z + 0.74, width: 1.12, height: 1.95, hinge: -1 };
-const fishDoor = { x: fishRoom.x + 0.83, y: fishRoom.floor, z: fishRoom.z + 0.67, width: 1.10, height: 1.95, hinge: -1 };
+const fieldDoor = { x: fieldRoom.x, y: fieldRoom.floor, z: fieldRoom.z + 0.74, width: 1.12, height: 1.95, hinge: -1, jambWidth: 0.055 };
+const fishDoor = { x: fishRoom.x + 0.83, y: fishRoom.floor, z: fishRoom.z + 0.67, width: 1.10, height: 1.95, hinge: -1, jambWidth: 0.055 };
 const barnRollup = { x: 0.20, y: 0.25, z: 0.55, width: 2.38, height: 1.99, slats: 10, travel: 2.13 };
 
 function plankFacade(m, opening, west, east, eave, material, part) {
-  const { x, y, z, width, height, hinge } = opening;
+  const { x, y, z, width, height, hinge, jambWidth } = opening;
   const left = x - width / 2;
   const right = x + width / 2;
   m.box((west + left) / 2, y, z, left - west, eave - y, 0.15, material);
   m.box((right + east) / 2, y, z, east - right, eave - y, 0.15, material);
   m.box(x, y + height, z, width, eave - y - height, 0.15, material);
-  m.door(x, y, z, width, height, 'wood', { hinge, part: 'frame' });
+  m.door(x, y, z, width, height, 'wood', { hinge, jambWidth, part: 'frame' });
   if (part === 'all') m.door(x, y, z, width, height, 'wood', { hinge, part: 'leaf', phase: 1 });
 }
 

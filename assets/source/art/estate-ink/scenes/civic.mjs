@@ -269,10 +269,12 @@ function taskOfficeDoor(m, phase, part) {
       m.door(x, y, z, width, height, 0x976039, { phase, hinge, part: 'leaf' });
     }
     if (part === 'leaf') return;
+    const jambWidth = 0.055;
+    const jambOffset = (width + jambWidth) / 2;
     for (const side of [-1, 1]) {
-      m.box(x + side * (width / 2 + 0.055), y, z + 0.025, 0.105, height + 0.07, 0.18, oak);
+      m.box(x + side * (jambOffset + 0.0025), y, z + 0.025, jambWidth, height + 0.07, 0.18, oak);
     }
-    m.box(x, y + height, z + 0.025, width + 0.21, 0.15, 0.20, shadow);
+    m.box(x, y + height, z + 0.025, 2 * jambOffset + jambWidth + 0.005, 0.15, 0.20, shadow);
     m.box(x, y - 0.085, z + 0.08, width + 0.14, 0.085, 0.41, limestone);
     m.box(x, 0, z + 0.31, width + 0.22, 0.10, 0.64, 'stone');
   });
@@ -370,7 +372,7 @@ function tasks(m, phase = 1, doorPart = 'all') {
   m.rock(1.96, 2.48, 0.985, 0.053, 0.066, 0.052, 'iron');
 }
 
-const ordersDoor = { x: 2.84, y: 0.525, z: -0.64, width: 1.20, height: 1.87, hinge: 1 };
+const ordersDoor = { x: 2.84, y: 0.525, z: -0.64, width: 1.12, height: 1.87, hinge: 1 };
 const ordersSideOpening = { bottom: ordersDoor.y, top: ordersDoor.y + ordersDoor.height,
   minZ: ordersDoor.z - ordersDoor.width / 2, maxZ: ordersDoor.z + ordersDoor.width / 2 };
 const ordersDoorYaw = Math.PI / 2;
@@ -378,6 +380,8 @@ const ordersDoorMount = [ordersDoor.x, 0, ordersDoor.z];
 
 function ordersEntrance(m, phase, part = 'all') {
   const { x, y, z, width, height, hinge } = ordersDoor;
+  const jambWidth = 0.055;
+  const jambOffset = (width + jambWidth) / 2;
   m.turn(ordersDoorYaw, ordersDoorMount, () => {
     if (part === 'leaf') {
       m.door(x, y, z, width, height, 0x976039, { phase, hinge, handle: -1, part });
@@ -386,23 +390,24 @@ function ordersEntrance(m, phase, part = 'all') {
     const localZ = z;
     m.box(x, y, localZ - 0.61, width + 0.08, height + 0.034, 0.06, 0x3a2c25);
     m.box(x, y - 0.054, localZ - 0.31, width + 0.04, 0.054, 0.63, 0x78614b);
+    // Keep the visible inner lining just inside the outer casing plane.
     for (const side of [-1, 1]) {
-      m.box(x + side * (width / 2 + 0.016), y, localZ - 0.30, 0.098, height, 0.62, 0x6b5040);
+      m.box(x + side * (jambOffset - 0.004), y, localZ - 0.30, jambWidth, height, 0.62, 0x6b5040);
     }
-    m.box(x, y + height - 0.015, localZ - 0.30, width + 0.13, 0.055, 0.62, shadow);
+    m.box(x, y + height - 0.015, localZ - 0.30, width + 2 * jambWidth, 0.055, 0.62, shadow);
     if (part === 'frame') {
       const casingZ = localZ - 0.040;
       for (const side of [-1, 1]) {
-        m.box(x + side * (width / 2 + 0.045), y, casingZ, 0.09, height + 0.02, 0.113, 'darkwood');
+        m.box(x + side * jambOffset, y, casingZ, jambWidth, height + 0.02, 0.113, 'darkwood');
       }
-      m.box(x, y + height + 0.02, casingZ, width + 0.18, 0.055, 0.113, 'darkwood');
+      m.box(x, y + height + 0.02, casingZ, width + 2 * jambWidth, 0.055, 0.113, 'darkwood');
       m.box(x, y - 0.036, casingZ, width, 0.036, 0.113, 'darkwood');
     } else {
-      m.door(x, y, localZ, width, height, 0x976039, { phase, hinge, handle: -1, part });
+      m.door(x, y, localZ, width, height, 0x976039, { phase, hinge, handle: -1, part, jambWidth });
     }
-    m.box(x, 0.016, localZ + 0.53, width + 0.35, 0.171, 0.48, 'stone');
-    m.box(x, 0.016, localZ + 0.34, width + 0.34, 0.338, 0.43, 'stone');
-    m.box(x, 0.016, localZ + 0.095, width + 0.26, y - 0.016, 0.41, limestone);
+    m.box(x, 0.016, localZ + 0.53, 1.55, 0.171, 0.48, 'stone');
+    m.box(x, 0.016, localZ + 0.34, 1.54, 0.338, 0.43, 'stone');
+    m.box(x, 0.016, localZ + 0.095, 1.46, y - 0.016, 0.41, limestone);
   });
 }
 

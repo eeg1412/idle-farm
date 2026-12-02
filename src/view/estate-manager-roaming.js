@@ -68,7 +68,7 @@ function randomForDay(sessionSeed, id, dayKey) {
   };
 }
 
-function sampleShift(sessionSeed, id, dayKey) {
+export function sampleShift(sessionSeed, id, dayKey) {
   const random = randomForDay(sessionSeed, `${id}/shift`, dayKey);
   const start = Math.floor(random(9 * hour, 10 * hour));
   const end = Math.floor(random(18 * hour, 19 * hour));

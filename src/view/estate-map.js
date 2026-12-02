@@ -8,7 +8,7 @@ import { mountEstateNightGround } from './estate-night-ground.js';
 import { mountEstateStreetLamps } from './estate-street-lamps.js';
 import { estateMineCycleSeconds } from './estate-mine-cycle.js';
 import { mountEstateWeather } from './estate-weather.js';
-import { estateManagerAssetPaths, mountEstateManagerRoaming } from './estate-manager-roaming.js';
+import { estateManagerAssetPaths, mountEstateManagerRoaming, sampleShift } from './estate-manager-roaming.js';
 import {
   estateLiveArtBounds, estateLiveArtUnit, estateLiveBuildingAssetPaths, estateLiveViewportPadding, estateModelKey,
   mountEstateLiveScene, unloadEstateLiveSource,
@@ -39,6 +39,7 @@ const taskGuideArrowHeight = 3;
 const smokeLeadSeconds = 2;
 const smokeHoldSeconds = 2;
 const smokeFadeSeconds = 1.35;
+const civilDaySeconds = 24 * 60 * 60;
 const streetLampsKey = Symbol('estate-street-lamps');
 
 function cycle(time, period) {
@@ -450,10 +451,36 @@ export function mountEstateMap(parent, {
       if (!hotspot.hitArea.contains(local.x, local.y)) hover(false);
     });
 
+    let warehouseHold;
+    function warehousePhase(motionTime, clock, roaming, basePhase) {
+      const shift = roaming.getShift(id, clock);
+      if (clock.second >= shift.start && clock.second < shift.end) return basePhase;
+
+      const daysAgo = clock.second < shift.start ? 1 : 0;
+      const closingDay = clock.cycleIndex - daysAgo;
+      if (warehouseHold?.day === closingDay) return warehouseHold.phase;
+
+      const closingKey = daysAgo ? new Date(closingDay * civilDaySeconds * 1000).toISOString().slice(0, 10) : clock.dayKey;
+      const end = daysAgo ? sampleShift(sessionSeed, id, closingKey).end : shift.end;
+      let sinceClosing = (daysAgo * civilDaySeconds + clock.second - end) / (clock.rate ?? 1);
+      if (clock.epochMs !== undefined) {
+        const closingDate = new Date(clock.epochMs);
+        closingDate.setDate(closingDate.getDate() - daysAgo);
+        closingDate.setHours(0, 0, end, 0);
+        sinceClosing = (clock.epochMs - closingDate.getTime()) / 1000;
+      }
+      const closingPhase = cycle(motionTime - sinceClosing, site.motionPeriod);
+      const phase = closingPhase < 0 ? closingPhase + 1 : closingPhase;
+      warehouseHold = { day: closingDay, phase };
+      return phase;
+    }
+
     function update(time, now, clockSample, roaming) {
       const motionTime = time + index * 0.73;
       const basePhase = site.motionPeriod ? cycle(motionTime, site.motionPeriod) : 0;
-      const phase = id === 'mine' && roaming ? roaming.getMinePhase(clockSample, basePhase) : basePhase;
+      let phase = basePhase;
+      if (id === 'mine' && roaming) phase = roaming.getMinePhase(clockSample, basePhase);
+      if (id === 'warehouse' && liveMotion && roaming) phase = warehousePhase(motionTime, clockSample, roaming, basePhase);
       const animated = id === 'processing' && liveScene?.update(phase);
       const herd = id === 'livestock' ? roaming?.getLivestockHerd(clockSample) : undefined;
       return liveMotion?.update(time + (site.smokePhase ?? 0), phase, now, herd) || animated;
