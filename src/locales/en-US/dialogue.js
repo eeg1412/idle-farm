@@ -160,6 +160,32 @@ export default {
       return: 'I\'ve got your gift. Come by once you\'re done.',
       // 用途：露斐资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Got it? Great, I can cross that off.',
+      // 用途：大地图点击露斐时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Some air. That stack made my eyes cross.',
+        'Look, even the sheep line up for water!',
+        'I counted. More folks out here today.',
+        'That pond bench is mine once I\'m done!',
+        'The mine cart keeps better time than some folks.',
+        'Hey, skip that grass! The field crew just said so.',
+        'Psst. I\'ve got two requests in my pocket, too.',
+        'A little sun and I\'ll sort that afternoon stack.',
+        'Guess what I put first! Nope, not telling!',
+        'One lap tells me who\'s busy and who\'s free.',
+      ],
+      // 用途：大地图点击露斐时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Pocket papers better stay dry. Triple-wrapped!',
+        'Quiet yard in the rain. Easier to sort my stack!',
+        'Oops, puddle! Quit laughing and pull me out!',
+        'This downpour puts outdoor jobs down the list.',
+        'Patter, patter. Even the rain wants its turn!',
+        'No coat? Get under the eaves. I\'ll wait!',
+        'Rain or not, tomorrow\'s list won\'t sort itself!',
+        'My brim drips. I have to write sideways!',
+        'The pond\'s up. The fishery crew\'s in for it!',
+        'Find me after the rain. We\'ll split the backlog.',
+      ],
     },
     male: {
       // 用途：维诺有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -213,6 +239,32 @@ export default {
       return: 'Your return gift is ready. Please claim it.',
       // 用途：维诺资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Handoff complete. ...Thank you for accepting it.',
+      // 用途：大地图点击维诺时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Weather log. Clear, light wind, no irregularities.',
+        'Ledger closed. I try not to think in entries out here.',
+        'The mine cart\'s round trips are remarkably consistent.',
+        'The rows over there are quite straight. I admire that.',
+        'A sheep followed me. I did not log it.',
+        'A fine hour to review today\'s entries in my head.',
+        'Out for a walk as well? Are we headed the same way?',
+        'The Warehouse crates are neatly stacked. I looked twice.',
+        'I\'m looking for a flat stone to write on.',
+        'I thought of a missed request. ...Only a thought.',
+      ],
+      // 用途：大地图点击维诺时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'I fastened every button on my raincoat.',
+        'Ledger in the inner pocket. Quite dry.',
+        'Ink runs in the rain. I\'ll use pencil today.',
+        'Please follow my steps. The ground here is firm.',
+        'Rain began at eight this morning. I made a note.',
+        'Outdoor requests can wait. I\'ll revise each date.',
+        'The rain is loud. Would you repeat that, please?',
+        'An umbrella? A raincoat keeps both hands free.',
+        'That reflection is crooked. I keep looking anyway.',
+        'I\'ll finish my usual lap before the rain stops.',
+      ],
     },
   },
   estate: {
@@ -268,6 +320,47 @@ export default {
       return: 'Your gift is ready. Please pick it up.',
       // 用途：瑟菈资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'There you are. Hold it steady on your way.',
+      // 用途：大地图点击瑟菈时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'I\'m checking on the crew. Everyone looks well.',
+        'Some flowers opened. I\'ll cut two stems for my desk.',
+        'My keys jingle as I walk. Everyone knows I\'m coming.',
+        'It\'s hot in the Field. I\'ve sent some iced tea.',
+        'It\'s cool by the pond. Have a seat if you\'re tired.',
+        'The yard in my atlas still looks as it did on day one.',
+        'The Manor sounds peaceful today. That\'s a comfort.',
+        'Take your time. This little yard is worth a look.',
+        'The Warehouse door needs oil. I\'ve made a note.',
+        'Such lovely weather. Shall we dine out here?',
+      ],
+      // 用途：大地图点击瑟菈时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Rain. You know how fond I am of days like this.',
+        'My old coat leaks at the cuffs. I\'ll manage.',
+        'The crew took cover. How quiet the yard is now.',
+        'Hear the rain on the Warehouse roof? That\'s my music.',
+        'It\'s slippery. Lean on me... Here, let me help.',
+        'Rain can water the Field. The crew gets half a day.',
+        'There\'s ginger broth for anyone caught in the rain.',
+        'Rain darkens the Manor like fresh ink in my atlas.',
+        'The buckets are full. We\'ll use the water tomorrow.',
+        'Come over here, out of the rain. There\'s shelter.',
+      ],
+      mapWork: {
+        // 用途：大地图点击瑟菈时，正在扫地的随机台词（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+        sweep: [
+          'I\'ll compost this pile of leaves by the Field later.',
+          'A clean yard is nicer for everyone coming and going.',
+          'See where I\'ve swept? That bit is still to do.',
+          'A new broom. It sweeps so nicely, doesn\'t it?',
+          'A little to the side, please. Mind the dust.',
+          'A daily sweep makes this yard feel cared for.',
+          'This flagstone takes me back to my first year here.',
+          'The crew offered to sweep. I do enjoy doing it.',
+          'A clean doorstep makes a fine welcome for guests.',
+          'Let me finish this bit, then we\'ll have tea.',
+        ],
+      },
     },
     male: {
       // 用途：斐洛有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -321,6 +414,47 @@ export default {
       return: 'Gift picked. Come admire my taste.',
       // 用途：斐洛资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Well? I picked a good one, didn\'t I?',
+      // 用途：大地图点击斐洛时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Hey, out walking too? Good! I just had an idea.',
+        'See how the Field, pen and pond line up? My plan!',
+        'What about a shade shelter on that lot by the Mine?',
+        'I had a word with a sheep. Not much of a talker.',
+        'I paced out the yard. Off by three from last time. Odd.',
+        'Those clouds over the sea look like a map. See?',
+        'Slow down! I haven\'t finished telling you yet.',
+        'That path behind the Warehouse could use widening.',
+        'In a good mood? You\'ve got a spring in your step!',
+        'Come look. Did I draw this map crooked?',
+      ],
+      // 用途：大地图点击斐洛时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Even in rain, I\'ve got to see if the drains work.',
+        'This coat\'s a size too big. It catches every gust!',
+        'Whoops, puddle! ...It\'s fine, the map\'s dry.',
+        'Can\'t survey, can\'t unfold my map. This rain!',
+        'See that flooded path? I\'ll have to raise it a bit.',
+        'Can you hear me over the rain? You can? Great!',
+        'Good day to sit and go over the plans together!',
+        'The pond\'s up to the bank. Better mark that down.',
+        'My hood keeps slipping. Can you hold it up for me?',
+        'After the rain, this yard\'ll look like a fresh map.',
+      ],
+      mapWork: {
+        // 用途：大地图点击斐洛时，正在扫地的随机台词（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+        sweep: [
+          'Sweep with the wind. Saves half the effort!',
+          'Sweep and survey. This loose flagstone needs work.',
+          'Ha! Sweeping gave me an idea. Want to hear it?',
+          'Don\'t step there! I just swept! ...Oh well.',
+          'What tree dropped this leaf? I\'ve got to find out.',
+          'Once it\'s swept, the lines are easier to measure.',
+          'Grab a broom! Let\'s see who sweeps faster.',
+          'One sweep of this yard is harder than drawing a map.',
+          'You can tell from this corner which way the wind blows.',
+          'I\'ll show you my new map when I\'m done here.',
+        ],
+      },
     },
   },
   livestock: {
@@ -376,6 +510,47 @@ export default {
       return: 'I\'ve got your gift! Come get it!',
       // 用途：米绒资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Got it? Do you like it? Do you?',
+      // 用途：大地图点击米绒时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Out walking! The lamb tried and flopped right down!',
+        'Look, look! Doesn\'t that cloud look like a fat sheep?',
+        'I named every sheep! Wanna hear? It\'ll take a while!',
+        'The pond fish are staring at me. Are they hungry?',
+        'That grass looks tasty. My lambs would agree!',
+        'A lamb licked my hand just now! It tickled!',
+        'Smell that fresh grass? It\'s gorgeous out!',
+        'I\'m looking for a four-leaf clover for my lamb!',
+        'That cart is so loud! My lambs jump every time!',
+        'I\'m off to the sheep pen next. Come with me!',
+      ],
+      // 用途：大地图点击米绒时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'It\'s raining! The lambs all huddled up. So cute!',
+        'My coat\'s yellow! The lambs say I\'m a giant flower!',
+        'Oops, a puddle! Hee hee, let\'s do another!',
+        'Thunder scares my lambs. I\'d better get back!',
+        'Tap tap tap on my hood! I love that sound!',
+        'No raincoat? Come share my hood!',
+        'Wet wool gets so heavy! The lambs stay in today.',
+        'Rain smells different from fresh grass. Can you tell?',
+        'Do you think lambs want to splash in puddles too?',
+        'Will there be a rainbow? I\'ve got to show the lambs!',
+      ],
+      mapWork: {
+        // 用途：大地图点击米绒时，正在给羊撒饲料的随机台词（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+        feed: [
+          'Dinner! Line up! No shoving! ...Nobody listens!',
+          'Slow down, slow down! Nobody\'s taking your dinner!',
+          'Look at that face! Feed all over it! Ha!',
+          'That little one can\'t squeeze in. I\'ll sneak it extra.',
+          'Spread it out or the chubby ones get it all!',
+          'Wanna scatter some? Open your hand like this!',
+          'I could listen to them crunch all day long!',
+          'Baa! That means thank you. I speak lamb!',
+          'Eat up and grow big and strong! Right, right?',
+          'Hey, quit licking! There\'s no feed on my hand!',
+        ],
+      },
     },
     male: {
       // 用途：塔珀有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -429,6 +604,47 @@ export default {
       return: 'I\'ve got your gift. Come by when you\'re close.',
       // 用途：塔珀资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Got it? Take it easy on the way home.',
+      // 用途：大地图点击塔珀时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'A bit of sun does these old bones good.',
+        'A lap at the herd\'s pace. Takes a while. Ha.',
+        'Those sheep eat and flop down. They\'ve got it figured.',
+        'It\'s cool by the pond. Good place to braid a rein.',
+        'No hurry. Work\'s going fine today.',
+        'Found a good stone to file Old Yellow\'s hooves.',
+        'Good grass by the Field. A cut would last days.',
+        'Smell that? Dry hay on the breeze. That\'s nice.',
+        'The herd\'s used to that mine cart rattling by.',
+        'Tired? Soft haystack over there. Let\'s rest.',
+      ],
+      // 用途：大地图点击塔珀时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Well, rain. The herd\'s in. Just looking around.',
+        'Coat\'s a little tight. Worked last year. It\'ll do.',
+        'A little rain does the soil and grass good.',
+        'I patched the shed roof. Should stay dry now.',
+        'You\'re out in it too? Ha. Nothing to do, either.',
+        'Easy now. It\'s slick. Don\'t want you taking a fall.',
+        'Rain like this makes me sleepy. Might nap later.',
+        'The herd eats less in the rain. Easier on me.',
+        'Back at the shed, I\'ll bake a potato for your hands.',
+        'Watch those puddle rings. Settles you right down.',
+      ],
+      mapWork: {
+        // 用途：大地图点击塔珀时，正在给羊撒饲料的随机台词（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+        feed: [
+          'Come eat. Take it slow. Plenty to go around.',
+          'A toss for that stubborn one over there.',
+          'Hear that crunch? They\'re having a good meal.',
+          'A little salt in the feed. They like it.',
+          'That one\'s full and still pushing in. Greedy thing.',
+          'Want a go? No rush. Just a flick of the wrist.',
+          'Watching them eat makes me hungry too. Ha!',
+          'Easy. There\'s enough for every one of you.',
+          'After they eat, I\'ll let them sun themselves.',
+          'I check the wind before I scatter the feed.',
+        ],
+      },
     },
   },
   field: {
@@ -484,6 +700,47 @@ export default {
       return: 'Your gift\'s in the shed. Remember to pick it up.',
       // 用途：莉芙资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Here, take it. Have a close look when you get back.',
+      // 用途：大地图点击莉芙时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'I always stop here. ...One more look at the sprouts.',
+        'Hear that? Wheat whispers. The tree leaves rustle.',
+        'The soil by the sheep pen is a little darker.',
+        'A ladybug landed on my sleeve. I let it stay.',
+        'Thin clouds. Just enough sun for the leaves.',
+        'The moss by the pond is lovely. I stopped to look.',
+        '...A little slower? Then I can keep up.',
+        'The leaves on that tree look pale underneath lately.',
+        'I wonder what to plant there next season.',
+        'Do you like walking here too? It\'s so quiet.',
+      ],
+      // 用途：大地图点击莉芙时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Rain. ...The seedlings can drink on their own today.',
+        'My hood\'s too big. I can barely see the Field.',
+        'Listen. Rain on a leaf sounds different from rain on soil.',
+        'Heavy rain floods the low rows. I\'ll take a look.',
+        'Lots of new shoots after rain. I can\'t wait.',
+        '...Wet shoes. That\'s all right. The Field\'s wet too.',
+        'The worms are out. Watch where you step.',
+        'A fine rain is best. Soft soil, deep roots.',
+        'I watched the rain wash the leaves shiny from the eaves.',
+        'The Field smells like freshly turned soil in the rain.',
+      ],
+      mapWork: {
+        // 用途：大地图点击莉芙时，正在田地浇水的随机台词（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+        water: [
+          'At the roots. The leaves can stay dry.',
+          'Pour slowly. Let the soil soak it up.',
+          'These dry out first. They drink so fast.',
+          '...Look. The leaves perked up.',
+          'My can will be empty at the end of this row.',
+          'I like to water before the sun gets strong.',
+          'It\'s quiet. Crouch and you can hear it soak in.',
+          'A little extra for this one. It wilted yesterday.',
+          'Want to try? Spout low, easy on the sprouts.',
+          'The soil\'s darker now. That\'s enough.',
+        ],
+      },
     },
     male: {
       // 用途：芮可有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -537,6 +794,47 @@ export default {
       return: 'I\'ve got your gift. Come get it.',
       // 用途：芮可资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Take it. Don\'t lose it.',
+      // 用途：大地图点击芮可时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'A quick lap. Might find some fallen seeds.',
+        'That brick will prop up my seed basket.',
+        'Save the sheep dung. Good fertilizer once it\'s dry.',
+        'Pond weeds? Those can go in the compost.',
+        'Mm. The ground\'ll dry fast in this sun.',
+        'Who tossed this rope? Still good. I\'ll keep it.',
+        'Mine cart gravel. Just right for the path.',
+        'Might as well see where I can fit another row.',
+        'Your lace is loose. Tie it before you trip.',
+        'Good sun. I\'ll lay the seeds out this afternoon.',
+      ],
+      // 用途：大地图点击芮可时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Good rain. Saves me hauling water.',
+        'Old burlap sack. Makes a decent raincoat.',
+        'Seed bags are inside. They won\'t get wet.',
+        'Buckets under the eaves. Water for tomorrow.',
+        'No fieldwork. I\'ll fix the hoe.',
+        'Mm. Soaked through. The seedlings are set for days.',
+        'Avoid the mud. Washing takes water.',
+        'It\'s coming down hard. Better clear the ditch.',
+        'No coat? Here, hold this cloth over your head.',
+        'Soft soil after rain. Easier to turn.',
+      ],
+      mapWork: {
+        // 用途：大地图点击芮可时，正在田地浇水的随机台词（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+        water: [
+          'Water the roots. Don\'t waste a drop.',
+          'Well water\'s free. Still needs to last.',
+          'Mm. That row\'s had enough. Next.',
+          'Too much rots roots. Too little wastes time.',
+          'Plugged the hole with wax. Can still use it.',
+          'Move a bit. Your shoes\'ll get wet.',
+          'I water at dusk. Less dries up then.',
+          'These look good. Time well spent.',
+          'Spilled on the path? ...What a waste.',
+          'Finish this patch, then a breather.',
+        ],
+      },
     },
   },
   mine: {
@@ -592,6 +890,32 @@ export default {
       return: '...Gift. Come get it.',
       // 用途：诺珥资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: '...Mm. Hold it tight.',
+      // 用途：大地图点击诺珥时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        '...Outside. Bright.',
+        'Wind. Warmer than below.',
+        '...Mine cart. Moving.',
+        'Sea. Loud. Like down there.',
+        'Sheep. ...Watching me.',
+        '...Out. For a walk.',
+        'Sun. Makes me squint.',
+        'Pond. ...Shadows.',
+        'You. Walking too.',
+        '...Grass. Soft.',
+      ],
+      // 用途：大地图点击诺珥时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        '...Rain.',
+        'Coat. Dripping.',
+        'Mine mouth. Check the water.',
+        '...Rain sounds nice.',
+        'Slick. Go slow.',
+        'Lantern. Covered.',
+        '...Water. Runs downhill.',
+        'You. No raincoat.',
+        'Rain. Dry underground.',
+        '...Stepped in water.',
+      ],
     },
     male: {
       // 用途：赛穆有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -645,6 +969,32 @@ export default {
       return: 'Your gift\'s in the lamp room. Pick it up before you leave.',
       // 用途：赛穆资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'There. Hold it steady.',
+      // 用途：大地图点击赛穆时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'I needed air. The light takes some getting used to.',
+        'The cart\'s back. Every trip\'s been on time today.',
+        'Watch your footing. There are holes out here too.',
+        'The sea air feels good. It\'s cleaner than the mine air.',
+        'A rail\'s loose on the sheep pen. I\'ll tell the crew.',
+        'I don\'t know the work topside. I like watching it.',
+        'The Warehouse light is on. Someone\'s counting stock.',
+        'I carry my lantern by day too. I feel better with it.',
+        'Out for a walk too? Stay clear of the Mine entrance.',
+        'Field soil is much softer than the dirt in the tunnels.',
+      ],
+      // 用途：大地图点击赛穆时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'It\'s raining. I\'ll check the drain at the Mine entrance.',
+        'My raincoat is thick. The mine crew issued it.',
+        'Wet rails mean the cart needs to slow down.',
+        'Stay clear of the Mine entrance. Rain loosens rock.',
+        'The lantern is covered. The rain won\'t put it out.',
+        'Rain sounds dull underground and sharp up here.',
+        'Avoid shallow puddles too. They can hide holes.',
+        'I\'ll stay near the Mine entrance till the rain passes.',
+        'Pull your hood low to keep rain off your neck.',
+        'In this weather, they need backup below. I\'ll go.',
+      ],
     },
   },
   fish: {
@@ -700,6 +1050,60 @@ export default {
       return: 'I\'ve got your gift. Hurry up and get it!',
       // 用途：缇澜资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Hold on tight! If you like it, say it loud!',
+      // 用途：大地图点击缇澜时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Race you around the yard! On your mark...',
+        'Look at those waves! Aren\'t they gorgeous?',
+        'A gull went for my bun! One glare and it bolted!',
+        'The big fish in the pond? I named it Boss!',
+        'Even the sheep can\'t keep up! Ha! I just raced \'em!',
+        'Perfect sun! I\'ll go for a swim in a bit!',
+        'Why so slow? Slacking off or thinking hard?',
+        'I could pass that cart with a fish on my back!',
+        'Loudest in the yard! Wanna challenge me?',
+        'Wind off the sea today! I love that salty smell!',
+      ],
+      // 用途：大地图点击缇澜时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Coats are for scaredy-cats! ...Yeah, I\'m wearing one.',
+        'Call this rain? You should see it out at sea!',
+        'Puddle! Who can jump farther?',
+        'Fish rise in the rain. I\'ll pull nets when it eases!',
+        'Listen! The sea\'s clapping for me!',
+        'Checked every knot. Not a boat got away!',
+        'You\'re soaked! Even I don\'t come ashore that wet!',
+        'Stuck ashore! I\'m itching to get out there!',
+        'That hood blew off twice! Next time it\'s going to sea!',
+        'Shell hunt after the rain! That\'s when the most wash up!',
+      ],
+      mapWork: {
+        // 用途：大地图点击缇澜时，正在给淡水池鱼投料的随机台词（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+        feed: [
+          'Chow time! Let\'s see who\'s fastest!',
+          'That one won again! Ha! Just like me!',
+          'Throw it far! Look how far mine went!',
+          'Too slow? Don\'t blame me if you go hungry!',
+          'All mouths! It\'s rowdier than the dock!',
+          'Wanna throw some? Let\'s see who draws the most fish!',
+          'Eat up! Big fat fish make me look good!',
+          'Ha! It splashed my face! Feisty little thing!',
+          'Save a handful for the ones in the corner.',
+          'Look at \'em fight! That\'s me in a race!',
+        ],
+        // 用途：大地图点击缇澜时，正在海边钓鱼的随机台词（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+        fish: [
+          'My bobber moved! ...Just wind. Doesn\'t count!',
+          'Never lost a fishing match. Not starting now!',
+          'Shh! A big one\'s coming!',
+          'The wind\'s blowing my line sideways. Now that\'s a test!',
+          'Waiting on fish is the worst! Bite already!',
+          'Grab a rod! First catch wins. Loser buys dinner!',
+          'Empty hook? I\'ll give it another hour if I have to!',
+          'Got one! Watch the bucket! Don\'t just stand there!',
+          'Fresh bait. This time I\'m winning.',
+          'Waves at my feet! Nice and cool. Wake up, fish!',
+        ],
+      },
     },
     male: {
       // 用途：泊恩有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -753,6 +1157,60 @@ export default {
       return: 'Your gift\'s below deck. Remember to come get it.',
       // 用途：泊恩资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Hold it tight. Don\'t drop it in the water.',
+      // 用途：大地图点击泊恩时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Stretching my legs. My oar wanted a break too.',
+        'See that sheep? Same blank look as my crewmate.',
+        'Sea\'s flat as a pancake. Makes me want a bite.',
+        'Clank, clank. That cart\'s got better timing than me.',
+        'Solid ground. Easier than walking on deck, ha!',
+        'Those pond fish look at me like I owe them money.',
+        'I\'ve got a new joke. Still working on the punch line.',
+        'You lead. Last time I got lost and wound up at sea.',
+        'A little sun before I get back to patching nets.',
+        'Those gulls are fighting. Should I step in? I\'d lose.',
+      ],
+      // 用途：大地图点击泊恩时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Fish in water, me in rain. We\'re all wet.',
+        'The crew lent me this coat. Smells like salted fish.',
+        'Can\'t sail, so the crew\'s below deck playing cards.',
+        'My hood leaks. Light showers down my neck.',
+        'That rain sounds like beans on deck.',
+        'Jump the puddle? I\'ve stepped in enough water, thanks.',
+        'The boats are double-tied. No worries.',
+        'Rain drowns out the laughs. Ideal time for my jokes.',
+        'No umbrella? Share my coat. ...Bit small, isn\'t it?',
+        'After the rain, I know the best spot for shells.',
+      ],
+      mapWork: {
+        // 用途：大地图点击泊恩时，正在给淡水池鱼投料的随机台词（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+        feed: [
+          'Come and eat! Line up now. No cutting.',
+          'The chubby one won again. Easy there, buddy.',
+          'One handful and the pond\'s boiling. Ha!',
+          'Those mouths! That\'s me at the dinner bell.',
+          'Slow down. Nobody\'s there to pat you on the back.',
+          'I\'ve tasted the feed. ...Kidding! I haven\'t.',
+          'Those shy ones in the corner could use a bit extra.',
+          'Eat up. Remember me when you\'re big.',
+          'Wanna try? Keep your hands up. They nip.',
+          'Pond fish are better behaved. They come when called.',
+        ],
+        // 用途：大地图点击泊恩时，正在海边钓鱼的随机台词（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+        fish: [
+          'Bobber keeps dipping... Oh, just the waves.',
+          'Fishing teaches patience. Dinner\'s a side benefit.',
+          'In this wind, I\'m liable to catch my own hat.',
+          'Caught a boot last time. Today I\'m hoping for a pair.',
+          'Shh. The fish are listening. Keep your voice down.',
+          'Line\'s out. Now it\'s the fish\'s turn to worry.',
+          'Sit on that rock. The waves won\'t reach you there.',
+          'Rod was a gift from the crew. No fish? Blame the rod.',
+          'Waiting for a bite. Want to hear a joke?',
+          'I catch a big one, you\'re getting half the soup.',
+        ],
+      },
     },
   },
   processing: {
@@ -808,6 +1266,32 @@ export default {
       return: 'Gift\'s ready. Come get it!',
       // 用途：芮塔资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Got it? Good. Next!',
+      // 用途：大地图点击芮塔时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Quick lap. Then back in. I\'ve got work to finish.',
+        'How wide\'s this path? Four feet? I\'ll measure later.',
+        'Hear the cart clunk? A wheel\'s off-center.',
+        'That pen\'s doorframe is crooked. Needs straightening.',
+        'Pick up the pace! Even a walk can be efficient.',
+        'A bit of sun, then back. My hands miss the tools.',
+        'New stock from the Warehouse? I\'ll check its grade.',
+        'That sea wind nearly took my plans!',
+        'Straight ridge? Close enough. It\'s barely off.',
+        'Keep up. We can talk and walk.',
+      ],
+      // 用途：大地图点击芮塔时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Rain! Close the workshop windows. Keep the wood dry!',
+        'Sleeves are too long. Rolled twice, still in my way.',
+        'Water\'s that deep? The drain needs widening.',
+        'Plans are in my coat. They\'d better stay dry!',
+        'Rain slows my work. Makes me twitchy. Time for a lap.',
+        'Skip that puddle. Deeper than your shoe. I measured.',
+        'Hard rain. Won\'t let up soon.',
+        'Can\'t hear you over the rain. Speak up!',
+        'Wet shoes. I\'ll swap \'em and get back to work.',
+        'Extra oil for the machines in the rain. Got it.',
+      ],
     },
     male: {
       // 用途：柯斐有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -861,6 +1345,32 @@ export default {
       return: 'Your gift\'s on the bench. Come get it.',
       // 用途：柯斐资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Take it. Careful not to bump it.',
+      // 用途：大地图点击柯斐时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'A walk. I think better with my work set aside.',
+        'Even gaps in that fence. Someone took their time.',
+        'Iron-rimmed wood wheels. I\'d like to see the insides.',
+        'Sea air makes wood take on moisture. Worth noting.',
+        'No rush. This yard isn\'t going anywhere.',
+        'That branch would make a fine mallet handle. Not yet.',
+        'Your steps are steadier than when you first came.',
+        'The Warehouse hinge squeaks. Just needs a little oil.',
+        'I count my steps as I walk. Settles my mind.',
+        'Sheep nibbled that wood. They know a good piece too.',
+      ],
+      // 用途：大地图点击柯斐时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'It\'s raining. I covered the workshop wood yesterday.',
+        'A stiff coat wears in, just like a new mallet.',
+        'Hear how rain sounds different on wood and stone?',
+        'Too damp to plane wood. I\'ll do some detail work.',
+        'Easy. The moss makes these stones slick.',
+        'Water runs east. The ground\'s lower over there.',
+        'Rain like this is good for a story from the top.',
+        'Hem\'s wet. That\'s all right. I\'ll dry it by the stove.',
+        'Cold? Come sit by my stove for a while.',
+        'Wood swells after rain. I\'ll wait to glue it.',
+      ],
     },
   },
   refining: {
@@ -916,6 +1426,32 @@ export default {
       return: 'I set your gift out. Come pick it up.',
       // 用途：塞菈资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Hold it tight. Keep it dust-free.',
+      // 用途：大地图点击塞菈时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Some air. I\'ve been wiping the Workshop all morning.',
+        'The yard\'s fairly clean. Except for that leaf.',
+        'Mine cart kicks up dust. Stay clear.',
+        'Salt air. I\'ll have to wipe my goggles.',
+        'Cute sheep. ...A bit dirty.',
+        'Clear pond. I like things clear.',
+        'Muddy shoes. ...Stay off my path.',
+        'Some sun. The rag can use some too.',
+        'Mm. One lap, then back.',
+        'Smooth flagstone. I could polish it to a shine.',
+      ],
+      // 用途：大地图点击塞菈时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Rain rinsed the dust out of the air. Good.',
+        'New raincoat. Wiped it down last night.',
+        'Mud on my coat. ...I\'ll wipe it off later.',
+        'Damp weather. The stove needs another wipe.',
+        'Avoid the puddle. ...Yes, you.',
+        'Clean rainwater. I\'ll catch some for washing.',
+        'Drops all over my goggles. Can\'t see.',
+        'Mm. A soft rain. I don\'t mind it.',
+        'Mud on my soles. The Workshop needs a mat.',
+        'The yard\'ll be clean when the rain stops. I\'ll wait.',
+      ],
     },
     male: {
       // 用途：诺铎有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -969,6 +1505,32 @@ export default {
       return: 'Your gift\'s ready. Come get it.',
       // 用途：诺铎资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Take it. It\'s a good one.',
+      // 用途：大地图点击诺铎时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'I needed a walk. A filter needs time to settle too.',
+        'See the sea\'s layers? Just like a proper filtrate.',
+        'I can grade the stone in that cart from here.',
+        'Clear pond water? Hmm. It could be clearer.',
+        'Rest your eyes on a walk. Keep your nose working.',
+        'Those crops will wind up in my pot sooner or later.',
+        'Looking around? Learning to observe like me? Good.',
+        'Perfect sun for judging color. Pity I have no sample.',
+        'Gloves off for some air. My fingers went pale.',
+        'They say I\'m glued to my pot. Hmph. I can walk too.',
+      ],
+      // 用途：大地图点击诺铎时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Rain looks clear. It\'s full of impurities. Don\'t drink it.',
+        'I chose this coat myself. Dense weave. Not a drop gets in.',
+        'Damp air calls for a steadier flame.',
+        'Mud settles, puddles clear. Same principle.',
+        'Loud rain, no interruptions. Now I can think.',
+        'Easy, steady rain. It\'ll be a while.',
+        'Wet gloves stick. I leave mine off in the rain.',
+        'Slick ground. Follow me. My footing\'s firm.',
+        'The air smells like freshly rinsed filter cloth.',
+        'Catch some rain. I\'ll show you what\'s in it.',
+      ],
     },
   },
   warehouse: {
@@ -1024,6 +1586,32 @@ export default {
       return: 'I\'ve got your gift. Come pick it up.',
       // 用途：薇珀资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Got it? Dispatch complete!',
+      // 用途：大地图点击薇珀时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Click. That\'s sheep number twelve. Just counting.',
+        'Even on a walk, I bring my counter. Can\'t sit still.',
+        'How many cart trips today? I know. Take a guess.',
+        'That crop goes in my Warehouse. Best learn its face.',
+        'I counted your steps for you. Want the total?',
+        'Count the pond fish? They won\'t hold still!',
+        'Sun time is break time. This spot\'s mine.',
+        'Counted three times. Five people on that boat.',
+        'Who stacked that lot by the Warehouse? Redo it later.',
+        'Halfway around, I remembered an entry. It\'s in my head.',
+      ],
+      // 用途：大地图点击薇珀时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Rain. Better check the Warehouse for leaks.',
+        'Counter\'s in my pocket. No clicks if it gets wet.',
+        'Click. Puddle number five. Quite a haul today.',
+        'Fewer deliveries in the rain. Time for a stroll.',
+        'Stand back. If you splash the Warehouse, I\'ll know.',
+        'Too many raindrops to count. I give up.',
+        'Crates are all raised. They\'ll stay dry.',
+        'This coat catches wind. I look like a bloated crate.',
+        'Fewer customers. Rain\'s great for balancing the books.',
+        'Help me move crates after the rain? That\'s a deal!',
+      ],
     },
     male: {
       // 用途：米昂有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -1077,6 +1665,32 @@ export default {
       return: 'Your g-gift\'s over here...',
       // 用途：米昂资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'You... got it? Good.',
+      // 用途：大地图点击米昂时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Oh... hello. I-I just needed some air.',
+        'Those crates... they look straight from here, too.',
+        'A-a sheep is coming over. It won\'t bite, will it?',
+        'The yard\'s bigger than the Warehouse. It feels odd.',
+        'That cart... I can hear it from the Warehouse too.',
+        'The sea\'s so wide... I get nervous if I can\'t count it.',
+        'Walking too? Then... could we walk together?',
+        'This stone... someone moved it just now.',
+        'The sun\'s strong... I-I\'ll stand in the shade.',
+        'It\'s quiet by the pond... I like quiet places.',
+      ],
+      // 用途：大地图点击米昂时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'R-rain... The crates are inside. They\'ll be fine.',
+        'My coat\'s a little big... The sleeves keep slipping.',
+        'That rain\'s loud... Can you hear me?',
+        'I-I brought those crates in. They didn\'t get wet.',
+        'I go around puddles... Wet shoes make noise.',
+        'Fewer people in the rain... I-I like that, actually.',
+        'No coat? Sh-should I get you one?',
+        'There\'s a drip in the Warehouse roof... I noted it.',
+        'Rain on my coat... Like a soft knock at the door.',
+        'I think I\'ll stand under the eaves till it stops.',
+      ],
     },
   },
   research: {
@@ -1132,6 +1746,32 @@ export default {
       return: 'I\'ve got your gift. Come quick!',
       // 用途：芙缇资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Got it? Tell me, do you like it?',
+      // 用途：大地图点击芙缇时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Walk and observe! That ant\'s load is bigger than it!',
+        'What makes the rings in the pond? Fish or wind?',
+        'I picked some leaves to press in my notebook!',
+        'Why do sheep all graze facing one way? Do you know?',
+        'There might be something new in those cart rocks!',
+        'The sea goes blue, then green. I\'ll write it down!',
+        'I\'ve never seen that flower! ...Oh, wrong angle.',
+        'Your shadow\'s so much shorter than this morning!',
+        'I counted at least seven sounds in the yard!',
+        'Hold still! A bug I\'ve never seen is on your shoulder!',
+      ],
+      // 用途：大地图点击芙缇时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Rain! The worms are out! I\'m going to count them!',
+        'Rings inside rings in the puddles! Gorgeous!',
+        'Notebook\'s in my coat. I want to write now!',
+        'What does rain taste like? ...Nothing. I\'ll log that!',
+        'Look! Why are the drops on that leaf round?',
+        'Stuffy coat. At least my notes stay dry!',
+        'The snails are out! Where do you think they\'re going?',
+        'I bottled some rain. Let\'s see what\'s in it!',
+        'How long from flash to thunder? I\'m counting!',
+        'Rainbow after the rain? I want to measure it!',
+      ],
     },
     male: {
       // 用途：伊珞有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -1185,6 +1825,32 @@ export default {
       return: 'Your gift\'s by my notebook. Come get it.',
       // 用途：伊珞资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Got it? ...Heh, good.',
+      // 用途：大地图点击伊珞时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Mm... Out for a walk. Mostly out to think.',
+        'That sheep stops in one spot. Chance? I\'ll look again.',
+        'The time between waves... Sorry. Counting again.',
+        'That cloud? ...It looks like an unsolved problem.',
+        'The cart ruts look deeper today. I\'ll measure them.',
+        'Pond warmer at dusk? I haven\'t checked yet.',
+        'How long was I standing here? ...Oh, that long?',
+        'That plant has paired leaves. I think. I\'ll check.',
+        'Walks help me think. One of my few verified findings.',
+        'You on the left, me on the right. ...No reason, really.',
+      ],
+      // 用途：大地图点击伊珞时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Rain... Ah, yes. I hadn\'t noticed.',
+        'Someone told me to wear this coat. Heh. Good thing.',
+        'The drops hit at different volumes. Cause unknown.',
+        'Notes in my coat. I\'ll keep this in my head for now.',
+        'Puddle shapes follow the slope. This yard isn\'t flat.',
+        'Rain till dusk? Your evidence? ...Clouds? Fair enough.',
+        'Rain fogs my lens. Hard to see anything in this.',
+        'I\'m in a puddle? ...Heh. No wonder my feet are cold.',
+        'Rain helps people focus. Well, it helps me.',
+        'After the rain, I\'ll see what\'s come up in the soil.',
+      ],
     },
   },
   orders: {
@@ -1240,6 +1906,32 @@ export default {
       return: 'I saved that gift for you. Take it so I can stop fretting.',
       // 用途：茜梨资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'One pull opens it. ...Tell me if you like it.',
+      // 用途：大地图点击茜梨时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Sun break. ...Yes, the parcels are all tied.',
+        'That knot by the pen was ugly. I retied it.',
+        'That tarp\'s loose on the cart. ...Fine, I\'ll fix it.',
+        'Sea wind got your collar. Hold still, I\'ll fix it.',
+        'Why are you following me? ...Fine, walk with me.',
+        'Someone\'s flowers smell sweet clear to the counter.',
+        'Best seat\'s that rock by the pond. You knew that.',
+        'I wasn\'t waiting for you! Just came out, that\'s all.',
+        'One candy in my pocket. ...Here. Take it.',
+        'Those crates have crooked labels. Drives me up a wall.',
+      ],
+      // 用途：大地图点击茜梨时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'I covered the goods first. Quit fussing.',
+        'My hood\'s crooked? ...Why didn\'t you say so?',
+        'No coat again? Get over here. Close to me.',
+        'Rain slows the wagons. What do I tell the customers?',
+        'Lots of puddles. Step where I step. Stay close.',
+        'Rain on a parcel... I tense up just hearing it.',
+        'Double knot on my hood. Won\'t blow off. Is yours tied?',
+        'Nice sound, the rain. ...Who said I wanted to stay?',
+        'Change those wet shoes later. I won\'t have you sick.',
+        'Tea at the counter when it stops? ...If you\'re there.',
+      ],
     },
     male: {
       // 用途：奥林有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -1293,6 +1985,32 @@ export default {
       return: 'I sealed your gift. Come get it when you can.',
       // 用途：奥林资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'It\'s in your hands now. ...That\'s good.',
+      // 用途：大地图点击奥林时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Left my order folder at the counter. Hands free today.',
+        'No rush. Take your time telling me.',
+        'That cart reminds me which shipment goes out next.',
+        'A boat out there. Probably back from a delivery.',
+        'A sheep called to me. I waited for it to finish.',
+        'Most wagons through the yard take this path.',
+        'Clear skies. No rain covers for today\'s goods.',
+        'Been busy lately? Remember to take a break.',
+        'More crates from the Warehouse. Busy afternoon ahead.',
+        'Quiet by the pond. A good place to finish a thought.',
+      ],
+      // 用途：大地图点击奥林时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Rain\'s here. I checked the covers twice before I left.',
+        'Your collar\'s loose. Let me fasten it for you.',
+        'Rain delays deliveries. I\'ll let the customers know.',
+        'Take it slow in the rain. I\'ll walk with you.',
+        'Wagon wheels splash. Stand a little farther in.',
+        'I missed that over the rain. Could you say it again?',
+        'Steady rain. It\'ll probably last until dusk.',
+        'Fewer orders in the rain. Time to redo the wax seals.',
+        'Wet shoes? There\'s a dry cloth behind the counter.',
+        'Rain quiets the yard. I like listening to you here.',
+      ],
     },
   },
   merchant: {
@@ -1348,6 +2066,47 @@ export default {
       return: 'I\'ve got your gift. Come pick it up!',
       // 用途：赛琳资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Hold it tight! No charge, promise!',
+      // 用途：大地图点击赛琳时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Stall\'s busy. I\'m making a round to check prices.',
+        'These goods fetch a fine price in town.',
+        'Fine wool this year. Took me one look to tell.',
+        'That ship\'s in. I\'ll get first look at the cargo.',
+        'That cartload fetches double up north. No lie.',
+        'Quit following me. Tell me what you want to buy.',
+        'I\'ve traveled plenty. This yard\'s among the best.',
+        'Someone tried to haggle. Ha! No chance.',
+        'I\'ll head east. Heard they\'re short on good stock.',
+        'Let the goods sun a bit. Brings out their shine.',
+      ],
+      // 用途：大地图点击赛琳时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Rain\'s here. Oiled tarp\'s on. Stock\'s all there.',
+        'Rain slows trade. Good time to rest my feet.',
+        'Traded for this coat down south. Dry as a bone.',
+        'Roads get rough. I\'ll set out a couple days late.',
+        'No coat? I\'ll sell you one cheap. ...Kidding.',
+        'I know which prices go up with the rain.',
+        'Skip the puddles. Wet shoes won\'t get you far.',
+        'If you shop in this rain, you mean it. Fair price.',
+        'I\'ve logged more miles in rain than sunshine.',
+        'When it clears, first pick of my new stock is yours.',
+      ],
+      mapWork: {
+        // 用途：大地图点击赛琳时，正在摊前挥手招揽路人的随机台词（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+        wave: [
+          'Step right up! Fine goods go fast!',
+          'Go on, feel the goods! That\'s how you tell quality!',
+          'Hey, you over there! Yes, you! Come look!',
+          'Prices marked. Same honest deal for everyone!',
+          'A good pitch takes a clear voice and sharp eyes.',
+          'That\'s three looks this way. They\'ll be over soon.',
+          'Help me hawk? I\'ll give you a tenth. Ha!',
+          'Fresh from up north! Just these few pieces!',
+          'Sore arm or no, a wave brings the stall to life.',
+          'Just passing? Come look! No need to buy!',
+        ],
+      },
     },
     male: {
       // 用途：洛缇有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -1401,6 +2160,47 @@ export default {
       return: 'Your gift\'s in the crate. Come get it.',
       // 用途：洛缇资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Hold on tight. It\'s got some weight.',
+      // 用途：大地图点击洛缇时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'The brass scale\'s minding the stall. I\'m taking a walk.',
+        'Fine plump sheep. ...I don\'t buy live stock, though.',
+        'How much per cart? I reckon I could eyeball it.',
+        'Sea air\'s salty. Better wipe down my brass scale.',
+        'A lap of this yard beats a day on the road.',
+        'There you are. I had a thing to tell you... It\'s gone.',
+        'Even crops. No need to sort them before selling.',
+        'Stock came in? I can tell by the footsteps.',
+        'Sun warms me, warms the scale, softens the talk.',
+        'Slow down, at my age... Kidding. I\'m not that old.',
+      ],
+      // 用途：大地图点击洛缇时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Three wraps on my scale. It\'s bundled up better than me.',
+        'Old coat. Patched twice. Still sound.',
+        'Nobody travels in rain. Business can wait a day.',
+        'Steady rain. Just how I weigh things. No excess.',
+        'Slick road. Easy now. I\'d hate to drop my scale.',
+        'Rain\'s good for a chat. Nobody\'s in a hurry.',
+        'Lovely sky in that puddle. ...Shame I can\'t sell it.',
+        'Rain shifts prices. I\'ll weigh things up first.',
+        'Soaked? Get under my stall awning.',
+        'I\'ll give the mud two days to dry before I set out.',
+      ],
+      mapWork: {
+        // 用途：大地图点击洛缇时，正在摊前挥手招揽路人的随机台词（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+        wave: [
+          'Come browse. Take your time. Look closely.',
+          'Go on, try the scale. It weighs true.',
+          'Don\'t be shy. Looking\'s free.',
+          'Off you go... Say, won\'t you come back for a look?',
+          'Calling customers is like polishing brass. Takes time.',
+          'New stock. Just these few. When it\'s gone, it\'s gone.',
+          'You look familiar... Kidding. Come sit a spell.',
+          'Been waving a while. All regulars so far. That\'s fine.',
+          'Fair price, honest weight. My line for ten years.',
+          'Fine day, busy crowd. Better keep waving.',
+        ],
+      },
     },
   },
 };

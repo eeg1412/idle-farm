@@ -80,6 +80,8 @@
 | 奥林 | Orin | 游戏角色 | 自拟 |
 | 赛琳 | Celine | 游戏角色 | 自拟 |
 | 洛缇 | Loti | 游戏角色 | 自拟 |
+| 老黄 | Old Yellow | 牲畜昵称 | 自拟（沿用英语台词） |
+| 老大 | Boss | 鱼昵称 | 自拟 |
 | 夜班代工机器人 | Night Shift Robot | 游戏角色 | 自拟 |
 | 任务管理员 | Task Manager | 游戏角色 | 自拟 |
 | 庄园管理员 | Manor Manager | 游戏角色 | 自拟 |

@@ -61,6 +61,8 @@
 | 奥林 | Olin | 角色 | 自拟 |
 | 赛琳 | Céline | 角色 | 自拟 |
 | 洛缇 | Loti | 角色 | 自拟 |
+| 老黄 | Le vieux bœuf | 动物昵称（塔珀） | 自拟（沿用既有台词） |
+| 老大 | Chef | 动物昵称（缇澜） | 自拟 |
 | 乡村面包 | Pain de campagne en sachet | 商品 | 自拟 |
 | 南岛珍果千层 | Coffret de gâteau de crêpes aux fruits tropicaux | 商品 | 自拟 |
 | 紫苏双鱼牛汁千层御膳礼盒 | Coffret de mille-feuille aux deux poissons, shiso et jus de bœuf | 商品 | 自拟 |

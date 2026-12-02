@@ -78,6 +78,8 @@
 | 奥林 | Olin | 角色名 | 自拟 |
 | 赛琳 | Celine | 角色名 | 自拟 |
 | 洛缇 | Loti | 角色名 | 自拟 |
+| 老黄 | Amarelão | 牲畜昵称 | 自拟（沿用既有对话译名） |
+| 老大 | Chefão | 鱼昵称 | 自拟 |
 | 黄金香柚 | Yuzu dourado | 作物品项 | 自拟 |
 | 琥珀枇杷 | Nêspera âmbar | 作物品项 | 自拟 |
 | 蜜香花梨 | Marmelo melado | 作物品项 | 自拟 |

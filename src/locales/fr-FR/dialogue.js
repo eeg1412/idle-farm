@@ -160,6 +160,32 @@ export default {
       return: "Ton cadeau est ici. Passe quand tu as fini !",
       // 用途：露斐资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: "Tu l’as ? Alors je barre cette ligne !",
+      // 用途：大地图点击露斐时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        "Je prends l’air. À force de trier, j’y vois trouble.",
+        "Regarde, même les moutons font la queue pour boire.",
+        "J’ai compté. Ça va et vient plus qu’hier, ici !",
+        "Après les fiches, je file au banc près du bassin.",
+        "Ce wagonnet est à l’heure. Lui, au moins !",
+        "Hé, évite l’herbe ! On vient de me le dire aux champs.",
+        "Chut ! J’ai même deux fiches dans la poche.",
+        "Un peu de soleil et je rangerai mieux mes fiches.",
+        "Devine ma première tâche ! Non, je ne te dis pas.",
+        "Un tour de cour et je sais qui a du temps.",
+      ],
+      // 用途：大地图点击露斐时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        "Mes fiches ? Trois couches de papier huilé !",
+        "Sous la pluie, la cour est vide. Je trie mieux !",
+        "Oh, la flaque ! Ris pas, donne-moi la main !",
+        "Avec toute cette pluie, on décale les travaux dehors.",
+        "Ça crépite comme un client qui réclame sa fiche !",
+        "Pas d’imper ? File sous l’auvent. Je t’attends !",
+        "Même sous la pluie, je pense à la priorité de demain.",
+        "Ça goutte de ma capuche. J’écris la tête de biais !",
+        "Le bassin monte. Il y aura du travail à la pisciculture !",
+        "Après la pluie, viens m’aider à trier les fiches !",
+      ],
     },
     male: {
       // 用途：维诺有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -213,6 +239,32 @@ export default {
       return: "Ton cadeau est prêt. Viens le chercher.",
       // 用途：维诺资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: "Retrait confirmé. Merci de l’avoir accepté.",
+      // 用途：大地图点击维诺时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        "Je note le temps. Beau, vent léger. Rien à signaler.",
+        "Registre fermé. J’évite de penser aux lignes en marchant.",
+        "Le wagonnet met presque le même temps à chaque tour.",
+        "Ces sillons sont d’une rectitude admirable.",
+        "Un mouton m’a suivi. Je ne l’ai pas inscrit.",
+        "L’après-midi se prête à une revue mentale des entrées.",
+        "Vous vous promenez ? Bien. Dans le même sens que moi ?",
+        "Les caisses sont si bien rangées que j’ai regardé deux fois.",
+        "Je cherche une pierre bien plate pour écrire.",
+        "Une demande oubliée… Ah, je l’avais bien notée.",
+      ],
+      // 用途：大地图点击维诺时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        "J’ai boutonné mon imperméable jusqu’en haut.",
+        "Le registre est contre moi, au sec sous l’imperméable.",
+        "Sous la pluie, l’encre bave. Je passe au crayon.",
+        "Suivez mes pas. Le sol y est ferme malgré les flaques.",
+        "Début de la pluie à huit heures. C’est noté.",
+        "Je reporterai les travaux dehors, ligne par ligne.",
+        "La pluie couvre votre voix. Pouvez-vous répéter ?",
+        "Un parapluie ? L’imperméable me laisse les mains libres.",
+        "Reflet déformé. Je ne peux m’empêcher de regarder.",
+        "Je finirai mon tour avant l’éclaircie. C’est l’habitude.",
+      ],
     },
   },
   estate: {
@@ -268,6 +320,47 @@ export default {
       return: "Votre cadeau est prêt. Passez le prendre.",
       // 用途：瑟菈资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: "Le voilà. Tenez-le bien en chemin.",
+      // 用途：大地图点击瑟菈时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        "Je passe voir l’équipe. Tout le monde a bonne mine.",
+        "Quelques fleurs ! J’en couperai pour mon bureau.",
+        "Mes clés tintent à chaque pas. On sait que j’arrive.",
+        "Il fait chaud aux champs. J’y fais porter du thé frais.",
+        "Il fait frais au bassin. Allez vous y asseoir un peu.",
+        "Sur mes plans, la cour est comme à votre arrivée.",
+        "Les bruits du manoir sont paisibles aujourd’hui.",
+        "Prenez votre temps, cette petite cour vaut le détour.",
+        "La porte de l’Entrepôt grince. Je pense à l’huiler.",
+        "Par ce beau temps, pourquoi ne pas dîner dans la cour ?",
+      ],
+      // 用途：大地图点击瑟菈时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        "Il pleut. Vous savez comme j’aime ce temps-là.",
+        "Mon vieil imper prend l’eau aux manches. Ça ira.",
+        "L’équipe est à l’abri. La cour est devenue si calme.",
+        "La pluie sur l’Entrepôt, écoutez ! Quelle musique !",
+        "Ça glisse. Tenez-moi… Attendez, je vous tiens.",
+        "La pluie arrose les champs. L’équipe souffle un peu.",
+        "Une soupe au gingembre attend ceux qui ont pris l’eau.",
+        "La pluie fonce le manoir, comme de l’encre fraîche.",
+        "Les seaux sous l’auvent sont pleins pour demain.",
+        "Venez donc sous l’auvent, vous serez à l’abri.",
+      ],
+      mapWork: {
+        // 用途：大地图点击瑟菈时，正在扫地的随机台词（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+        sweep: [
+          "Je mets les feuilles en tas pour le compost.",
+          "L’équipe circule mieux quand la cour est propre.",
+          "Ici c’est balayé, là pas encore. Vous voyez ?",
+          "Mon balai neuf fait un joli bruissement.",
+          "Un pas de côté, que la poussière épargne vos souliers.",
+          "Une cour balayée chaque jour, ça se voit.",
+          "Cette dalle me rappelle mon arrivée au manoir.",
+          "L’équipe offre de m’aider, mais j’aime balayer moi-même.",
+          "Un seuil propre, c’est un bel accueil.",
+          "Je termine ici et je vous offre un thé.",
+        ],
+      },
     },
     male: {
       // 用途：斐洛有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -321,6 +414,47 @@ export default {
       return: "Ton cadeau est prêt. Viens admirer mon choix !",
       // 用途：斐洛资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: "Alors, j’ai bien choisi, hein ?",
+      // 用途：大地图点击斐洛时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        "Oh, tu fais le tour aussi ? J’ai une idée !",
+        "Champs, enclos, bassin, bien alignés. Mon idée !",
+        "Et si on mettait un abri à l’entrée de la mine ?",
+        "J’ai causé à un mouton. Pas de réponse.",
+        "Écart de trois pas avec mon dernier tour. Curieux.",
+        "Ce nuage sur la mer, on dirait une carte, tu vois ?",
+        "Moins vite ! J’ai pas fini mon histoire.",
+        "Le sentier derrière l’Entrepôt, je vais l’élargir.",
+        "T’as l’air de bonne humeur, tu marches d’un bon pas !",
+        "Viens voir. Il est de travers, mon plan ?",
+      ],
+      // 用途：大地图点击斐洛时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        "Sous la pluie, je vérifie que les rigoles évacuent.",
+        "Mon imper est trop grand, il se gonfle au vent !",
+        "Oh, la flaque ! Ouf, j’ai sauvé le plan !",
+        "Impossible de mesurer ou d’ouvrir un plan. Je trépigne !",
+        "Le sentier prend l’eau. Il faudra le surélever.",
+        "Tu m’entends avec cette pluie ? Oui ? Parfait !",
+        "Tiens, on pourrait s’asseoir pour parler des plans.",
+        "Le bassin est presque à ras bord, je le note.",
+        "Ma capuche me tombe sur le nez. Tu la tiens ?",
+        "Après la pluie, la cour sera nette comme un plan neuf.",
+      ],
+      mapWork: {
+        // 用途：大地图点击斐洛时，正在扫地的随机台词（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+        sweep: [
+          "Balaye dans le sens du vent, moitié moins d’effort !",
+          "Tiens, cette dalle se soulève. À réparer !",
+          "Ha ! Une autre idée en balayant. Tu veux l’entendre ?",
+          "Marche pas là ! Je viens de… Bon, trop tard.",
+          "De quel arbre viennent ces feuilles ? À vérifier.",
+          "Une fois balayé, on voit les lignes. Bien pour mesurer.",
+          "Prends un balai, on fait la course ?",
+          "Balayer la cour, c’est plus crevant que tracer un plan.",
+          "Dans ce coin, je vois bien d’où vient le vent.",
+          "Je finis ce coin et je te montre mon dernier plan.",
+        ],
+      },
     },
   },
   livestock: {
@@ -376,6 +510,47 @@ export default {
       return: "J’ai ton cadeau ! Viens vite !",
       // 用途：米绒资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: "Tu l’as ? Il te plaît ? Il te plaît ?",
+      // 用途：大地图点击米绒时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        "Je me promène ! L’agneau m’a suivie puis s’est couché !",
+        "Regarde ce nuage ! On dirait un gros mouton, non ?",
+        "Tous mes moutons ont un nom ! Tu as le temps ?",
+        "Les poissons me regardent ! Tu crois qu’ils ont faim ?",
+        "Cette herbe a l’air bonne, mes moutons diraient pareil !",
+        "L’agneau m’a léché la main ! Ça chatouille !",
+        "Tu sens l’herbe fraîche ? Quel beau temps !",
+        "Je cherche un trèfle à quatre feuilles pour mon agneau !",
+        "Le wagonnet fait sursauter mon agneau à chaque fois !",
+        "Après mon tour je vais à l’enclos, tu viens avec moi ?",
+      ],
+      // 用途：大地图点击米绒时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        "Il pleut ! Oh, les agneaux serrés dans l’abri !",
+        "Mon imper jaune ? Les agneaux disent que c’est une fleur !",
+        "Oh, une flaque ! Hi hi, j’en saute une autre !",
+        "L’orage fait peur aux petits. Je rentre les voir !",
+        "Plic, ploc sur ma capuche. J’adore !",
+        "Pas d’imper ? Viens, on partage ma capuche !",
+        "La laine mouillée pèse lourd. Aujourd’hui ils restent !",
+        "Tu sens ? Ça ne sent pas comme l’herbe fraîche !",
+        "Les agneaux aussi aimeraient sauter dans les flaques ?",
+        "Un arc-en-ciel après ? Je le montrerai aux agneaux !",
+      ],
+      mapWork: {
+        // 用途：大地图点击米绒时，正在给羊撒饲料的随机台词（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+        feed: [
+          "À table ! En rang, pas de bousculade ! … Raté.",
+          "Doucement, personne ne va te prendre ta part !",
+          "Regarde, il en a partout sur le museau ! Ha ha !",
+          "Le petit n’arrive pas à passer. Une poignée pour lui !",
+          "J’en mets partout, sinon les gros prennent tout !",
+          "Tu veux en lancer ? Ouvre la main, comme ça !",
+          "Leur petit bruit en mangeant, j’en veux toute la journée !",
+          "Bêêê ! Ça veut dire merci. Je les comprends !",
+          "Il faut bien manger pour grandir, hein, hein ?",
+          "Hé, ne me lèche pas, j’ai plus rien dans la main !",
+        ],
+      },
     },
     male: {
       // 用途：塔珀有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -429,6 +604,47 @@ export default {
       return: "Ton cadeau est là. Prends-le en passant.",
       // 用途：塔珀资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: "Tiens-le bien. Prends ton temps en route.",
+      // 用途：大地图点击塔珀时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        "Un peu de soleil. Ça fait du bien aux vieux os.",
+        "Un tour de cour, c’est comme promener les bêtes. Ha.",
+        "Le mouton se couche après manger. Lui, il sait vivre.",
+        "Je tresse souvent mes rênes au frais près du bassin.",
+        "On n’est pas pressés. Le travail avance bien.",
+        "Une bonne pierre pour limer les sabots du vieux bœuf.",
+        "En fauchant cette herbe, j’en ai pour des jours.",
+        "Hé, tu sens ? Le vent sent le foin. Ça fait du bien.",
+        "Le wagonnet ferraille, les bêtes s’y sont faites.",
+        "Fatigué ? Viens te poser sur la meule de foin.",
+      ],
+      // 用途：大地图点击塔珀时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        "Il pleut. Les bêtes sont à l’abri, je viens voir.",
+        "Mon imper serre un peu. L’an dernier, pareil. Ça va.",
+        "Il pleut juste assez. L’herbe va bien pousser.",
+        "J’ai réparé le toit l’autre jour. Pas de fuite.",
+        "Toi aussi sous la pluie ? Ha, on a du temps à perdre.",
+        "Va doucement, le sol glisse. Ça fait mal, une chute.",
+        "Ce bruit m’endort. Je ferai un somme en rentrant.",
+        "Les bêtes mangent moins sous la pluie. Ça me repose.",
+        "Je te ferai une pomme de terre rôtie, ça réchauffe.",
+        "Les ronds dans la flaque… Ça apaise.",
+      ],
+      mapWork: {
+        // 用途：大地图点击塔珀时，正在给羊撒饲料的随机台词（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+        feed: [
+          "Allez, mangez. Tout doux, y en a assez.",
+          "Une poignée plus loin pour la têtue qui reste là-bas.",
+          "Tu entends comme ça croque ? Ils se régalent.",
+          "Un peu de sel dans la ration, ils aiment bien.",
+          "Le repu revient se pousser devant. Quel gourmand.",
+          "Tu en lances une poignée ? Tout doux, comme ça.",
+          "À les voir manger, j’ai faim moi aussi. Ha ha.",
+          "Doucement, chacun aura sa part.",
+          "Après le repas, un peu de soleil cet après-midi.",
+          "Pour lancer, prends le vent dans le dos.",
+        ],
+      },
     },
   },
   field: {
@@ -484,6 +700,47 @@ export default {
       return: "Ton cadeau t’attend dans la cabane.",
       // 用途：莉芙资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: "Tiens-le bien. Regarde-le à loisir chez toi.",
+      // 用途：大地图点击莉芙时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        "Au bord du champ, je m’arrête… Encore un œil aux pousses.",
+        "Écoute le blé. Les feuilles ne bruissent pas pareil.",
+        "La terre est plus sombre près de l’enclos.",
+        "Une coccinelle sur ma manche. Je l’ai laissée.",
+        "Nuages fins. Le soleil n’abîmera pas les feuilles.",
+        "La mousse près du bassin est belle. Je l’ai regardée.",
+        "… Marche moins vite. Je pourrai suivre.",
+        "Sous les feuilles de cet arbre, c’est un peu blanc.",
+        "Que planter là-bas la saison prochaine…",
+        "Tu aimes faire le tour, toi aussi ? C’est paisible.",
+      ],
+      // 用途：大地图点击莉芙时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        "Il pleut… Les pousses boiront toutes seules.",
+        "Ma capuche est trop grande. Je ne vois plus le champ.",
+        "Écoute… Ça ne sonne pas pareil sur la terre.",
+        "Si ça forcit, les sillons bas se noieront. Je vais voir.",
+        "Après la pluie, les pousses vont sortir. J’ai hâte.",
+        "… Chaussures mouillées. Le champ aussi. Tant pis.",
+        "Les vers sont sortis. Attention où tu marches.",
+        "Cette bruine ameublit la terre. Les racines s’enfoncent.",
+        "Sous l’auvent, j’ai vu la pluie faire briller les feuilles.",
+        "Sous la pluie, le champ sent la terre retournée.",
+      ],
+      mapWork: {
+        // 用途：大地图点击莉芙时，正在田地浇水的随机台词（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+        water: [
+          "L’eau au pied, pas sur les feuilles.",
+          "Verse doucement. La terre absorbe peu à peu.",
+          "Celles-ci boivent vite. Leur terre sèche plus tôt.",
+          "… Regarde. Les feuilles se redressent.",
+          "Après ce sillon, l’arrosoir sera vide.",
+          "Le matin, le soleil est doux. C’est mieux.",
+          "L’eau s’infiltre sans bruit. Accroupis-toi pour entendre.",
+          "Un peu plus à celle-ci. Elle fanait hier.",
+          "Tu essaies ? Bec bas, à côté de la pousse.",
+          "La terre fonce. Elle a assez bu.",
+        ],
+      },
     },
     male: {
       // 用途：芮可有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -537,6 +794,47 @@ export default {
       return: "J’ai ton cadeau. Viens le chercher.",
       // 用途：芮可资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: "Tiens. Ne l’égare pas.",
+      // 用途：大地图点击芮可时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        "Je fais un tour. Des graines sont peut-être tombées.",
+        "Cette brique calera mon panier à graines.",
+        "Le fumier sec fait du bon engrais. On garde.",
+        "Les algues du bassin iront au compost.",
+        "Mmh. Beau temps. La terre sèche vite.",
+        "Qui a jeté cette corde ? Elle sert encore. Je prends.",
+        "Le gravier du wagonnet, parfait pour le chemin.",
+        "Je vois où on pourrait ajouter un sillon.",
+        "Ton lacet est défait. Noue-le, tu vas tomber.",
+        "Beau soleil. Je ferai sécher les graines tout à l’heure.",
+      ],
+      // 用途：大地图点击芮可时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        "Bonne pluie. Ça m’épargne de porter l’eau.",
+        "Vieil imper taillé dans un sac. Ça tient.",
+        "Les sacs de graines sont rentrés. Au sec.",
+        "Les seaux sous l’auvent. De l’eau pour demain.",
+        "Pas de champ sous la pluie. Je répare la houe.",
+        "Ça a bien trempé. Les pousses ont de quoi boire.",
+        "Évite la boue. Ça coûte de l’eau à laver.",
+        "Ça tombe fort. Je vais vider le fossé.",
+        "Pas d’imper ? Tiens, abrite-toi sous ce tissu.",
+        "Terre meuble après la pluie. Moins d’effort.",
+      ],
+      mapWork: {
+        // 用途：大地图点击芮可时，正在田地浇水的随机台词（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+        water: [
+          "L’eau au pied. Pas une goutte de perdue.",
+          "Eau du puits. Gratuite, mais on l’économise.",
+          "Mmh. Rangée arrosée. La suivante.",
+          "Trop d’eau, ça pourrit. Trop peu, ça sert à rien.",
+          "L’arrosoir fuyait. Un peu de cire, il sert encore.",
+          "Pas là. Tu vas mouiller tes chaussures.",
+          "Le soir. L’eau s’évapore moins.",
+          "Celles-ci poussent bien. Ça valait le coup.",
+          "De l’eau sur le chemin ? … Quel gâchis.",
+          "Je finis ici. Puis une pause.",
+        ],
+      },
     },
   },
   mine: {
@@ -592,6 +890,32 @@ export default {
       return: "… Cadeau. Viens.",
       // 用途：诺珥资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: "… Oui. Tiens-le bien.",
+      // 用途：大地图点击诺珥时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        "… Dehors. Ça brille.",
+        "Le vent. Plus chaud qu’au fond.",
+        "… Le wagonnet roule.",
+        "La mer. Comme dans la mine.",
+        "Mouton. … Il me regarde.",
+        "… Sortir. Marcher.",
+        "Soleil. Yeux plissés.",
+        "Le bassin. … Un reflet.",
+        "Toi aussi. Tu marches.",
+        "… Herbe. Douce.",
+      ],
+      // 用途：大地图点击诺珥时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        "… La pluie.",
+        "L’imper. Ça goutte.",
+        "Entrée de la mine. Voir l’eau.",
+        "… La pluie. Beau bruit.",
+        "Ça glisse. Doucement.",
+        "Lampe. À couvert.",
+        "… L’eau. Vers le bas.",
+        "Toi. Sans imper.",
+        "Pluie. La mine, sèche.",
+        "… Un pied dans l’eau.",
+      ],
     },
     male: {
       // 用途：赛穆有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -645,6 +969,32 @@ export default {
       return: "Ton cadeau est à la lampisterie. Prends-le avant de partir.",
       // 用途：赛穆资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: "Le voilà. Tiens-le fermement.",
+      // 用途：大地图点击赛穆时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        "Je prends l’air. Il faut se faire à la lumière.",
+        "Le wagonnet revient. Tous ses trajets sont à l’heure.",
+        "Regarde où tu marches. La cour aussi a des trous.",
+        "L’air de la mer est plus pur que celui de la mine.",
+        "Une latte de l’enclos bouge. Je vais les prévenir.",
+        "Je connais mal les métiers d’ici. J’aime les observer.",
+        "Il y a de la lumière à l’Entrepôt. On fait les comptes.",
+        "Même de jour, je garde ma lanterne. Ça me rassure.",
+        "Tu te promènes ? D’accord. Évite l’entrée de la mine.",
+        "La terre des champs est bien plus meuble qu’au fond.",
+      ],
+      // 用途：大地图点击赛穆时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        "Il pleut. Je vais vérifier le fossé près de la mine.",
+        "Mon imper de mineur est épais. L’eau ne passe pas.",
+        "On ralentit le wagonnet quand les rails sont mouillés.",
+        "Évite l’entrée. Les pierres se descellent sous la pluie.",
+        "Ma lanterne est couverte. La pluie ne l’éteindra pas.",
+        "Au fond, la pluie sonne sourd. Dehors, le son est net.",
+        "Même peu d’eau peut cacher un trou. Passe à côté.",
+        "Je reste près de la mine jusqu’à la fin de la pluie.",
+        "Baisse ta visière. L’eau n’entrera pas dans ton col.",
+        "Par ce temps, on descend à deux. Je viens.",
+      ],
     },
   },
   fish: {
@@ -700,6 +1050,60 @@ export default {
       return: "Ton cadeau est ici, viens vite !",
       // 用途：缇澜资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: "Tiens-le bien ! S’il te plaît, dis-le haut et fort !",
+      // 用途：大地图点击缇澜时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        "Un tour de cour, ça se joue à la course ! Prêt…",
+        "Regarde-moi ces vagues ! Elles sont belles, hein ?",
+        "Une mouette voulait mon biscuit. Je l’ai fait fuir !",
+        "Le gros du bassin ? Je l’ai baptisé « Chef » !",
+        "J’ai battu un mouton à la course ! Ha ha !",
+        "Le soleil est pile comme il faut. Après, je me baigne !",
+        "Tu traînes ou tu réfléchis ?",
+        "Même avec un poisson sur le dos, je bats le wagonnet !",
+        "J’ai la plus grosse voix ici. Tu veux vérifier ?",
+        "Ça vient du large. Tu sens ce bon vent salé ?",
+      ],
+      // 用途：大地图点击缇澜时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        "L’imper, c’est pour les froussards ! Bon, j’en ai un.",
+        "Ça, de la pluie ? En mer, c’est autre chose !",
+        "Une flaque ! Qui saute le plus loin ?",
+        "Les poissons remontent. On relève les filets après !",
+        "Écoute la mer ! On dirait qu’elle m’applaudit !",
+        "J’ai vérifié les amarres. Pas un bateau n’a filé !",
+        "T’es trempé ! On dirait que c’est toi qui étais en mer !",
+        "Coincée à terre par la pluie ! Ça me démange !",
+        "Deux fois, mon chapeau ! La prochaine, je plonge !",
+        "Après la pluie, concours de coquillages ! Y en aura plein !",
+      ],
+      mapWork: {
+        // 用途：大地图点击缇澜时，正在给淡水池鱼投料的随机台词（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+        feed: [
+          "À table ! Qui nage le plus vite ?",
+          "Encore lui qui rafle tout ! Ha ha, tout moi !",
+          "Lance loin ! Regarde, j’ai lancé plus loin que toi !",
+          "Les traînards, venez pas vous plaindre si vous avez faim !",
+          "Que de bouches ! Plus de remue-ménage qu’au quai !",
+          "Tu lances ? On verra qui attire le plus de poissons !",
+          "Mangez donc ! Il faut que mes poissons en imposent !",
+          "Ha, en pleine figure ! Il a du tempérament, celui-là !",
+          "Garde une poignée pour ceux qui sont dans le coin.",
+          "Ils se battent pour manger ! Comme moi en compétition !",
+        ],
+        // 用途：大地图点击缇澜时，正在海边钓鱼的随机台词（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+        fish: [
+          "Ça a bougé ! … Ah, le vent. Ça compte pas !",
+          "Je n’ai jamais perdu à la pêche. Pas aujourd’hui !",
+          "Chut ! Un gros va passer, je le sens.",
+          "Le vent couche le fil. Enfin un vrai défi !",
+          "C’est pire que d’attendre quelqu’un. Allez, mords !",
+          "Prends une canne ! Qui perd paie le dîner !",
+          "Si ça mord pas, je reste encore une heure !",
+          "Ça mord ! Surveille le seau ! Allez, vite !",
+          "Appât tout neuf. Cette fois je gagne !",
+          "Une vague aux pieds, ça réveille ! Même les poissons ?",
+        ],
+      },
     },
     male: {
       // 用途：泊恩有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -753,6 +1157,60 @@ export default {
       return: "Ton cadeau est dans la cabine. Pense à le prendre.",
       // 用途：泊恩资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: "Tiens-le bien ! Ne le fais pas tomber à l’eau.",
+      // 用途：大地图点击泊恩时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        "Je me dégourdis les jambes. Je laisse ma rame souffler.",
+        "Ce mouton a l’air aussi réveillé que mon équipier.",
+        "Mer plate comme une galette. J’en croquerais bien.",
+        "Le wagonnet tinte. Plus ponctuel que mes blagues !",
+        "On a le pied plus sûr ici que sur un pont. Ha ha.",
+        "Les poissons me regardent comme si je leur devais du fric.",
+        "J’ai une nouvelle blague. Il me manque la chute.",
+        "Passe devant, que je me perde pas encore en mer.",
+        "Un peu de soleil. Ça me donnera du cœur à ravauder.",
+        "Ces mouettes se chamaillent. J’interviens ? Je perdrais.",
+      ],
+      // 用途：大地图点击泊恩时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        "Les poissons dans l’eau, moi sous la pluie. Tous trempés.",
+        "L’imper d’un équipier. Il sent le poisson salé.",
+        "Pas de sortie. L’équipage joue aux cartes en bas.",
+        "Capuche percée. Il bruine jusque dans mon cou.",
+        "On dirait qu’on sème des haricots sur le pont.",
+        "Des flaques ? J’ai assez marché dans l’eau. On contourne.",
+        "J’ai doublé les nœuds aux amarres. Tout va bien.",
+        "Mes blagues sous la pluie ? On n’entend même pas les rires.",
+        "Sans parapluie ? Viens sous mon imper… Ça va être juste.",
+        "Après la pluie, je sais où les coquillages abondent.",
+      ],
+      mapWork: {
+        // 用途：大地图点击泊恩时，正在给淡水池鱼投料的随机台词（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+        feed: [
+          "À table, à table. En file et sans doubler.",
+          "Le gros rafle encore tout. Au régime, mon pote.",
+          "Une poignée et l’eau se met à bouillir. Ha ha.",
+          "Ils ouvrent le bec comme moi à la cloche du dîner.",
+          "Doucement. Une arête de travers et qui va t’aider ?",
+          "J’ai goûté l’appât… Je rigole. J’ai pas goûté.",
+          "Les timides restent au coin. Une poignée de plus là-bas.",
+          "Mangez, grandissez, et ne m’oubliez pas plus tard.",
+          "Tu les nourris ? Main bien haute, ils mordillent.",
+          "Plus sages qu’en mer. Je les appelle et ils arrivent.",
+        ],
+        // 用途：大地图点击泊恩时，正在海边钓鱼的随机台词（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+        fish: [
+          "Ça plongeotte… Ah, c’est la houle.",
+          "On pêche surtout la patience. Et parfois le dîner.",
+          "Avec ce vent, c’est mon chapeau qui va mordre.",
+          "Une botte la dernière fois. Aujourd’hui, je veux la paire.",
+          "Chut, les poissons écoutent. Parle tout bas.",
+          "Le fil est lancé. Aux poissons de s’impatienter.",
+          "Assieds-toi sur ce rocher, loin des vagues.",
+          "Canne d’un équipier. Si je fais chou blanc, c’est sa faute.",
+          "En attendant que ça morde, tu veux une blague ?",
+          "Si j’en prends un gros, je te donne la moitié de la soupe.",
+        ],
+      },
     },
   },
   processing: {
@@ -808,6 +1266,32 @@ export default {
       return: "Ton cadeau est prêt ! Viens le prendre !",
       // 用途：芮塔资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: "Tu l’as ? Bien, au suivant !",
+      // 用途：大地图点击芮塔时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        "Deux pas et je rentre. J’ai encore du boulot.",
+        "La largeur ? Un mètre vingt, à vue de nez. À mesurer.",
+        "Une roue de travers. Écoute le clac-clac du wagonnet.",
+        "Le cadre de l’enclos est de travers. À redresser.",
+        "Accélère ! Même une balade, ça se fait efficacement.",
+        "Un peu de soleil. Puis je retrouve mes outils.",
+        "Je vais voir la qualité du lot qui sort de l’Entrepôt.",
+        "Quel vent au bord de l’eau ! Mon plan a failli s’envoler.",
+        "La bordure est droite ? … À un cheveu près.",
+        "Suis-moi au lieu de me regarder. On parle en marchant.",
+      ],
+      // 用途：大地图点击芮塔时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        "Ferme les fenêtres côté Préparation ! Bois au sec !",
+        "J’ai retroussé mes manches. Trop longues, elles gênent.",
+        "Toute cette eau ? Il faut élargir la rigole.",
+        "Plan sous l’imper. Qu’il ose prendre l’eau !",
+        "Tout traîne sous la pluie ! Je fais un tour, ça me calme.",
+        "Évite la flaque, elle dépasse ton pied. J’ai mesuré.",
+        "Ça tombe sec. Pas près de s’arrêter.",
+        "Parle plus fort ! La pluie couvre tout !",
+        "Pieds mouillés. Je change de chaussures et je m’y remets.",
+        "Les machines, une couche d’huile en plus. C’est noté.",
+      ],
     },
     male: {
       // 用途：柯斐有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -861,6 +1345,32 @@ export default {
       return: "Ton cadeau est sur l’établi. Viens le prendre.",
       // 用途：柯斐资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: "Tiens-le bien. Évite les chocs.",
+      // 用途：大地图点击柯斐时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        "Je laisse l’ouvrage un instant. Je vois plus clair après.",
+        "Ces lattes sont bien espacées. Quelqu’un de patient.",
+        "Roue de bois cerclée de fer. J’aimerais voir l’intérieur.",
+        "Vent du large. Le bois va prendre l’humidité. À noter.",
+        "Ne cours pas. La cour ne va pas s’en aller.",
+        "Cette branche ferait un bon manche. Trop tôt pour la couper.",
+        "Tu as le pas plus sûr qu’à ton arrivée.",
+        "Cette charnière grince. Elle a juste besoin d’huile.",
+        "Je compte mes pas en marchant. Ça m’apaise.",
+        "L’enclos est rongé. Les moutons ont bon goût en bois.",
+      ],
+      // 用途：大地图点击柯斐时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        "Pluie. J’ai couvert le bois de la Préparation hier.",
+        "L’imper raide s’assouplira, comme un maillet neuf.",
+        "Écoute. La pluie sonne autrement sur bois et pierre.",
+        "Par cette humidité, pas de rabot. Juste le travail fin.",
+        "Tout doux. La mousse sur les dalles est glissante.",
+        "L’eau va vers l’est. Le terrain est plus bas par là.",
+        "Par cette pluie, on peut s’asseoir et reprendre au début.",
+        "Le bas de l’imper est mouillé. Le feu le séchera.",
+        "Tu as froid ? Viens un peu près de mon poêle.",
+        "Le bois va gonfler. Après la pluie, attends pour coller.",
+      ],
     },
   },
   refining: {
@@ -916,6 +1426,32 @@ export default {
       return: "Ton cadeau est rangé. Viens le prendre.",
       // 用途：塞菈资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: "Tiens-le bien. Garde-le sans poussière.",
+      // 用途：大地图点击塞菈时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        "Je prends l’air. J’ai astiqué la Fabrication ce matin.",
+        "La cour… Assez propre. Sauf cette feuille.",
+        "Le wagonnet fait de la poussière. Évite son sillage.",
+        "Vent salé. Il faudra essuyer les lunettes.",
+        "Les moutons… Mignons. Un peu sales.",
+        "L’eau du bassin est claire. J’aime ce qui est clair.",
+        "Boue sur tes chaussures. Ne passe pas par mon chemin.",
+        "Un peu de soleil. Pour moi et mon chiffon.",
+        "Mmh. Un tour et je rentre.",
+        "Dalle bien plate. Un coup de chiffon et c’est un miroir.",
+      ],
+      // 用途：大地图点击塞菈时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        "Il pleut. Plus de poussière dans l’air. Parfait.",
+        "Imper neuf. Je l’ai essuyé hier soir.",
+        "De la boue sur l’imper… Je l’essuierai en rentrant.",
+        "Humidité. Un coup de chiffon de plus sur le fourneau.",
+        "Évite les flaques. … Oui, toi.",
+        "Eau de pluie assez propre. J’en prendrai pour laver.",
+        "Lunettes pleines de gouttes. J’y vois flou.",
+        "Mmh. Le bruit de la pluie est doux. Ça me va.",
+        "Semelles pleines de boue. Un paillasson à l’atelier.",
+        "Après la pluie, la cour sera propre. J’attends.",
+      ],
     },
     male: {
       // 用途：诺铎有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -969,6 +1505,32 @@ export default {
       return: "Ton cadeau est prêt. Prends-le.",
       // 用途：诺铎资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: "Tiens-le bien. C’est du bon.",
+      // 用途：大地图点击诺铎时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        "Mon filtre se repose. Moi aussi, je fais un tour.",
+        "Les nuances de la mer, nettes comme un bon filtrat.",
+        "Un coup d’œil au wagonnet et je connais le minerai.",
+        "Claire, l’eau du bassin ? Elle peut mieux faire.",
+        "Même en balade, on s’exerce. Repose l’œil, pas le nez.",
+        "Les récoltes finiront toutes dans mon alambic.",
+        "Tu regardes partout. Tu veux apprendre à voir comme moi ?",
+        "Lumière idéale pour juger un liquide. Pas d’échantillon.",
+        "J’aère mes doigts. Ils ont blanchi sous les gants.",
+        "On me croit rivé à mon filtre. Hum, je marche aussi.",
+      ],
+      // 用途：大地图点击诺铎时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        "L’eau de pluie paraît claire. Impuretés. N’en bois pas.",
+        "J’ai choisi la toile de mon imper. Rien ne passe.",
+        "Plus d’humidité, donc une flamme plus régulière.",
+        "La boue se dépose, l’eau s’éclaircit. Même principe.",
+        "Le bruit de la pluie. Enfin la paix pour réfléchir.",
+        "Cette pluie est lente. Elle va durer.",
+        "Gants mouillés, gants coincés. Donc je les laisse.",
+        "Ça glisse. Suis mes pas, je choisis où je pose le pied.",
+        "Ça sent la toile à filtre fraîchement lavée.",
+        "Après la pluie, apporte un pot d’eau. Tu verras le dépôt.",
+      ],
     },
   },
   warehouse: {
@@ -1024,6 +1586,32 @@ export default {
       return: "J’ai ton cadeau ici. Viens le prendre.",
       // 用途：薇珀资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: "Tu l’as ? Sortie de stock confirmée !",
+      // 用途：大地图点击薇珀时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        "Clic ! Douzième mouton dans la cour. Comme ça, en passant.",
+        "Même en balade, j’ai mon compteur. Ça occupe les mains.",
+        "Combien de trajets aujourd’hui ? Je sais. Devine !",
+        "La récolte ira chez moi. Je tiens à faire connaissance.",
+        "J’ai compté tes pas. Tu veux le total ?",
+        "Combien de poissons ? Zut, ils bougent trop !",
+        "Le soleil, c’est ma pause. Me pique pas la place !",
+        "J’ai recompté trois fois. Cinq personnes sur le bateau.",
+        "Qui a empilé ça devant l’Entrepôt ? C’est de travers !",
+        "Une ligne de compte me revient. Hop, je la note de tête.",
+      ],
+      // 用途：大地图点击薇珀时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        "Il pleut. Je vais voir si le toit de l’Entrepôt fuit.",
+        "Mon compteur est au sec. Mouillé, il ne ferait plus clic.",
+        "Clic ! Cinquième flaque. On est servis aujourd’hui.",
+        "Peu de livraisons sous la pluie. J’en profite pour sortir.",
+        "Éclabousse pas dans l’Entrepôt ou je te retrouve.",
+        "Trop de gouttes pour les compter. Je déclare forfait !",
+        "Caisses surélevées. Même si l’eau rentre, ça ira.",
+        "Mon imper trop grand gonfle comme une caisse.",
+        "Moins de clients. C’est là que mes comptes sont nets.",
+        "Après la pluie, tu m’aides avec les caisses ? Promis ?",
+      ],
     },
     male: {
       // 用途：米昂有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -1077,6 +1665,32 @@ export default {
       return: "Ton ca-cadeau est ici…",
       // 用途：米昂资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: "Tu… Tu l’as bien ? Tant mieux.",
+      // 用途：大地图点击米昂时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        "Ah… Bonjour. Je… je prends l’air.",
+        "Les caisses là-bas… Même d’ici, elles sont bien rangées.",
+        "Le… le mouton approche. Ça ne mord pas, hein ?",
+        "La cour est grande… Plus que l’Entrepôt. Ça change.",
+        "Ce bruit… On entend le wagonnet de l’Entrepôt aussi.",
+        "La mer… Si vaste. Ce qui ne se compte pas m’inquiète.",
+        "Toi aussi tu te promènes ? Alors… on marche ensemble ?",
+        "Cette pierre… Quelqu’un l’a déplacée tout à l’heure.",
+        "Ça… ça tape. Je vais rester à l’ombre de l’arbre.",
+        "Près du bassin, c’est calme… J’aime bien le calme.",
+      ],
+      // 用途：大地图点击米昂时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        "Il… il pleut. Les caisses sont dedans. Tout va bien.",
+        "L’imper… Un peu grand. Les manches glissent.",
+        "La pluie… Quel bruit. Tu arrives à m’entendre ?",
+        "J’ai… j’ai rentré les caisses du seuil. Elles sont sèches.",
+        "Les flaques… J’évite. Les souliers mouillés font du bruit.",
+        "Peu de monde sous la pluie… J’aime assez, en fait.",
+        "Pas d’imper… Tu-tu veux que je t’en apporte un ?",
+        "Une fuite au toit de l’Entrepôt… Je l’ai notée.",
+        "La pluie sur l’imper… Comme si on frappait tout bas.",
+        "Je… je vais rester sous l’auvent jusqu’à l’éclaircie.",
+      ],
     },
   },
   research: {
@@ -1132,6 +1746,32 @@ export default {
       return: "Ton cadeau est ici ! Viens vite !",
       // 用途：芙缇资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: "Tu l’as ? Alors, il te plaît ?",
+      // 用途：大地图点击芙缇时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        "Même en balade, j’observe ! Quel fardeau, cette fourmi !",
+        "Ces ronds dans le bassin, c’est le vent ou les poissons ?",
+        "J’ai pris des feuilles ! Je les mets dans mon carnet.",
+        "Les moutons broutent tous dans le même sens. Pourquoi ?",
+        "Et si ces pierres du wagonnet cachaient une découverte ?",
+        "La mer passe du bleu au vert ! Il faut que je note ça !",
+        "Fleur inconnue ! Ah si… C’est juste l’angle qui change.",
+        "Ton ombre est bien plus courte que ce matin !",
+        "Sept bruits dans la cour, au moins ! Je les ai comptés.",
+        "Ne bouge pas ! Insecte inconnu sur ton épaule !",
+      ],
+      // 用途：大地图点击芙缇时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        "Il pleut ! Les vers sortent. Je vais les compter !",
+        "Les ronds des gouttes s’emboîtent. Que c’est joli !",
+        "Carnet sous l’imper ! Mais je veux noter ça maintenant !",
+        "Quel goût, l’eau de pluie ? Mmh, aucun. Je note !",
+        "Pourquoi les gouttes sur les feuilles sont rondes ?",
+        "Il fait chaud sous l’imper ! Mon carnet reste sec, au moins.",
+        "Les escargots sortent ! Où vont-ils sous la pluie ?",
+        "J’ai pris un flacon de pluie. J’examinerai le contenu !",
+        "Entre l’éclair et le tonnerre, combien de secondes ?",
+        "Un arc-en-ciel après ? Je voudrais mesurer sa largeur !",
+      ],
     },
     male: {
       // 用途：伊珞有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -1185,6 +1825,32 @@ export default {
       return: "Ton cadeau est près de mes notes. Viens le prendre.",
       // 用途：伊珞资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: "Tu l’as ? …Parfait.",
+      // 用途：大地图点击伊珞时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        "Mmh… Je marche et je réfléchis. Je réfléchis surtout.",
+        "Le mouton s’arrête au même endroit. Coïncidence ? À voir.",
+        "Le temps entre les vagues… Pardon, je compte encore.",
+        "Le nuage ? On dirait une question sans réponse.",
+        "Les traces du wagonnet ont creusé. Je vais mesurer.",
+        "Degrés d’écart au bassin, matin et soir ? À vérifier.",
+        "Ça fait longtemps que je suis là ? … Ah oui, quand même.",
+        "Feuilles opposées, je dirais. Je regarde encore.",
+        "Marcher aide à réfléchir. Ça, au moins, je l’ai vérifié.",
+        "Toi à gauche, moi à droite… Ça n’a pas d’importance.",
+      ],
+      // 用途：大地图点击伊珞时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        "De la pluie… Ah oui. Je ne l’avais pas remarquée.",
+        "On m’a rappelé de prendre mon imper. Heureusement.",
+        "Chaque goutte sonne autrement. Cause à vérifier.",
+        "Carnet à l’abri. Pour l’instant, je note de tête.",
+        "La forme des flaques montre que la cour n’est pas plane.",
+        "Pluie jusqu’au soir ? Sur quelle base ? Ah, les nuages.",
+        "La pluie brouille ma loupe. Difficile d’y voir clair.",
+        "Je suis dans une flaque ? Ah, voilà pourquoi j’ai froid.",
+        "La pluie aide à se concentrer. Chez moi, en tout cas.",
+        "Après la pluie, je veux voir ce qui sort de terre.",
+      ],
     },
   },
   orders: {
@@ -1240,6 +1906,32 @@ export default {
       return: "Ce paquet est pour toi. Emporte-le, je pourrai arrêter d’y penser.",
       // 用途：茜梨资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: "Tire sur le bout de ficelle. Dis-moi plus tard s’il te plaît.",
+      // 用途：大地图点击茜梨时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        "Un peu de soleil… J’ai déjà ficelé tous les colis.",
+        "Quel nœud affreux à l’enclos. J’ai dû le refaire.",
+        "La bâche du wagonnet baille… Bon, je vais la remettre.",
+        "Ton col est retourné par le vent. Bouge pas, j’arrange ça.",
+        "Pourquoi tu me suis ? … Bon, d’accord, viens.",
+        "Ça sent les fleurs jusqu’au comptoir. De quel jardin ?",
+        "Le meilleur siège est au bassin. Tu le sais quand même ?",
+        "Moi, t’attendre ? J’étais juste de passage.",
+        "Un bonbon dans ma poche. Un seul… Bon, prends-le.",
+        "Étiquettes de travers sur les caisses. Ça me gêne.",
+      ],
+      // 用途：大地图点击茜梨时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        "J’ai bâché la marchandise. Inutile de t’en faire.",
+        "Ma capuche de travers ? Tu pouvais le dire plus tôt.",
+        "Encore sans imper ? Allez, serre-toi contre moi.",
+        "La pluie retarde les colis. Que dire aux clients ?",
+        "Toutes ces flaques… Mets tes pieds où je mets les miens.",
+        "La pluie sur les colis… Ça me serre le cœur.",
+        "Double nœud à ma capuche, ça tiendra. Et la tienne ?",
+        "La pluie, joli son… J’ai pas dit que je voulais rester.",
+        "Change tes chaussures. Je veux pas que tu prennes froid.",
+        "Un thé au comptoir après ? Comme ça, en passant.",
+      ],
     },
     male: {
       // 用途：奥林有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -1293,6 +1985,32 @@ export default {
       return: "Ton cadeau est scellé. J’attends que tu le prennes.",
       // 用途：奥林资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: "Il est dans tes mains… Tant mieux.",
+      // 用途：大地图点击奥林时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        "Mes commandes sont au comptoir. Les mains libres !",
+        "On n’est pas pressés. Prends le temps de me raconter.",
+        "Le wagonnet me rappelle quel lot doit partir.",
+        "Un bateau au large. Il rentre sans doute de livraison.",
+        "Un mouton bêlait. Je l’ai laissé finir avant de partir.",
+        "C’est le chemin que les chariots prennent le plus.",
+        "Beau temps. Les marchandises se passent de bâche.",
+        "Tu as beaucoup à faire ? Garde un peu de temps pour toi.",
+        "Des caisses sortent de l’Entrepôt. Après-midi chargé.",
+        "Au calme près du bassin, on peut finir une pensée.",
+      ],
+      // 用途：大地图点击奥林时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        "Il pleut. J’ai tiré deux fois sur la bâche avant de sortir.",
+        "Ton imper baille au col. Laisse-moi le boutonner.",
+        "Je préviendrai les clients des retards dus à la pluie.",
+        "Rien ne presse. Allons doucement, je t’accompagne.",
+        "Les roues éclaboussent. Mets-toi un peu en retrait.",
+        "La pluie couvre ta voix. Répète, s’il te plaît.",
+        "La pluie est régulière. Sûrement jusqu’au soir.",
+        "Peu de commandes. Je vais refaire les cachets de cire.",
+        "Chaussures mouillées ? Chiffon sec derrière le comptoir.",
+        "La cour est calme sous la pluie. J’aime bien t’écouter ici.",
+      ],
     },
   },
   merchant: {
@@ -1348,6 +2066,47 @@ export default {
       return: "Ton cadeau est ici. Prends-le !",
       // 用途：赛琳资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: "Tiens-le bien ! C’est cadeau !",
+      // 用途：大地图点击赛琳时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        "L’étal est bien entouré. Je fais le tour des prix.",
+        "Ces produits se vendraient à bon prix en ville.",
+        "La laine est belle cette année. Ça saute aux yeux.",
+        "Ce bateau du large, je vais voir ce qu’il transporte.",
+        "Le chargement du wagonnet vaut le double au nord. Juré.",
+        "Traîne pas derrière moi. Tu veux acheter quoi ?",
+        "J’ai vu du pays. Des cours pareilles, j’en connais peu.",
+        "On a voulu me faire baisser le prix. Ha, peine perdue !",
+        "Retour par l’est. Il paraît qu’il manque du bon tissu.",
+        "Un peu de soleil, et ma marchandise aura plus d’éclat.",
+      ],
+      // 用途：大地图点击赛琳时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        "Il pleut. J’ai bâché l’étal. Rien ne manque.",
+        "Peu d’affaires sous la pluie. Je repose mes jambes.",
+        "Imper troqué au sud. Pas une goutte ne passe. Du bon !",
+        "Routes trempées. Je décale mon départ de deux jours.",
+        "Pas d’imper ? J’en ai un à bon prix… Je plaisante.",
+        "La pluie fera monter certains prix. J’ai l’œil.",
+        "Évite les flaques. On va moins loin les pieds trempés.",
+        "Sous la pluie, seuls les vrais clients viennent. Prix juste.",
+        "J’ai fait plus de route sous la pluie qu’au soleil.",
+        "À l’éclaircie, je sors les nouveautés. Tu choisis d’abord.",
+      ],
+      mapWork: {
+        // 用途：大地图点击赛琳时，正在摊前挥手招揽路人的随机台词（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+        wave: [
+          "Venez voir ! Les bons produits partent vite !",
+          "Ne faites pas que regarder ! Touchez, vous verrez !",
+          "Hé, là-bas ! Oui, vous ! Venez donc voir !",
+          "Prix affichés ! Le même prix juste pour tout le monde !",
+          "Pour attirer le client, voix claire et œil vif !",
+          "Qui jette trois regards par ici finit par s’approcher !",
+          "Tu m’aides à héler ? Je te file dix pour cent ! Ha ha !",
+          "Arrivage du nord ! C’est tout ce que j’en ai rapporté !",
+          "Bras fatigué ou pas, il faut faire vivre l’étal !",
+          "Approchez, même sans acheter ! Venez jeter un œil !",
+        ],
+      },
     },
     male: {
       // 用途：洛缇有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -1401,6 +2160,47 @@ export default {
       return: "Ton cadeau est dans la caisse. Viens le prendre.",
       // 用途：洛缇资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: "Tiens-le bien. Il fait son poids.",
+      // 用途：大地图点击洛缇时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        "La balance garde l’étal, je vais me dégourdir les jambes.",
+        "Bel embonpoint, ce mouton… Je n’achète pas de bêtes !",
+        "Combien porte le wagonnet ? À l’œil, je tombe assez juste.",
+        "Vent salé. Il faudra essuyer ma balance de laiton.",
+        "Un tour ici repose mieux qu’une journée sur la route.",
+        "Tiens, tu es là. Je voulais te dire… J’ai oublié.",
+        "Les récoltes sont régulières. Ça se vend sans trier.",
+        "Des pas à l’Entrepôt. Un nouvel arrivage, je parie.",
+        "Au soleil, ma balance et moi, on se radoucit.",
+        "Moins vite, à mon âge… Je plaisante, je suis jeune !",
+      ],
+      // 用途：大地图点击洛缇时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        "Sous la pluie, ma balance est mieux emmitouflée que moi.",
+        "Vieil imper rapiécé, encore bien solide.",
+        "Personne sur la route. Même le commerce peut souffler.",
+        "Pluie régulière. Comme à ma balance, juste ce qu’il faut.",
+        "Va doucement. Si ma balance tombe, j’en serai malade.",
+        "La pluie invite à bavarder. J’ai tout mon temps.",
+        "Le ciel se reflète dans l’eau. Dommage, ça se vend pas.",
+        "Les prix vont bouger. Je les pèse déjà dans ma tête.",
+        "Trempé ? Viens sous la toile de mon étal.",
+        "Après la pluie, j’attends que la boue sèche pour repartir.",
+      ],
+      mapWork: {
+        // 用途：大地图点击洛缇时，正在摊前挥手招揽路人的随机台词（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+        wave: [
+          "Venez voir. Rien ne presse, prenez le temps de choisir.",
+          "Ma balance est juste. Essayez, vous verrez.",
+          "Approchez donc, regarder ne coûte rien.",
+          "Bonne route… Ou vous voulez bien revenir voir ?",
+          "Héler, comme astiquer la balance, ça se fait sans hâte.",
+          "Du neuf ! Après ces quelques pièces, plus rien. Ha !",
+          "On se connaît ? Je plaisante. Venez vous asseoir.",
+          "Je fais signe et seuls les habitués viennent. Ça me va.",
+          "Prix juste et bon poids, je dis ça depuis dix ans.",
+          "Beau temps, foule dans la cour. Je continue à faire signe.",
+        ],
+      },
     },
   },
 };

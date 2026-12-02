@@ -87,6 +87,7 @@
 | 黄颡鱼 | Cá bò vàng | 鱼种 | https://catalog.ipbes.net/system/assessment/202/references/files/637/original/HighARCS_site_action_plans_Son_La_Viet_Nam.pdf?1375782986=#page=11 |
 | 大黄鱼 | Cá đù vàng lớn | 鱼种 | https://data.sonla.gov.vn/iframe/detail_data/danh-muc-loai-thuy-san-duoc-phep-kinh-doanh-tren-dia-ban-tinh?page=17&page=18 |
 | 老黄 | Vàng Già | 角色绰号 | 自拟 |
+| 老大 | Đại Ca | 鱼的绰号 | 自拟 |
 
 ## 作物、畜牧、水产与养殖对象
 

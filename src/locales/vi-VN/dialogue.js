@@ -161,6 +161,32 @@ export default {
       return: 'Quà đáp lễ ở chỗ tôi. Xong việc thì ghé lấy nhé.',
       // 用途：露斐资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Nhận rồi chứ? Tôi gạch việc này nhé.',
+      // 用途：大地图点击露斐时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Ra hít thở tí. Xếp đơn đến hoa mắt rồi.',
+        'Nhìn kìa, cừu đi uống nước cũng xếp hàng.',
+        'Tôi vừa đếm. Hôm nay sân đông hơn hôm qua.',
+        'Ghế ven ao đẹp đấy. Xếp đơn xong tôi ra ngồi.',
+        'Xe goòng đúng giờ ghê. Hơn khối người ấy.',
+        'Ê, né chỗ cỏ kia nhé. Bên ruộng mới nhắc đấy.',
+        'Bật mí nhé: Trong túi tôi cũng có hai tờ đơn.',
+        'Hong nắng tí, chiều xếp việc mới trơn tru.',
+        'Đố bạn tôi xếp việc gì lên đầu? Bí mật!',
+        'Dạo một vòng là biết ai bận, ai rảnh ngay.',
+      ],
+      // 用途：大地图点击露斐时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Bọc đơn ba lớp giấy dầu rồi. Mong túi áo mưa khô!',
+        'Sân vắng lúc mưa. Tôi lại dễ sắp đơn hơn.',
+        'Ối, giẫm vào vũng rồi! Đừng cười, kéo tôi với.',
+        'Mưa thế này, việc ngoài trời phải dời rồi.',
+        'Mưa lộp bộp nghe như ai đang giục đơn ấy.',
+        'Áo mưa đâu? Mau vào dưới hiên đi, tôi đợi.',
+        'Mưa thì vẫn phải tính mai xếp việc gì trước chứ.',
+        'Nước nhỏ từ vành mũ, tôi phải nghiêng đầu viết.',
+        'Nước ao dâng rồi. Bên thủy sản bận lắm đây.',
+        'Tạnh mưa tìm tôi nhé. Ta chia nhau đống đơn tồn.',
+      ],
     },
     male: {
       // 用途：维诺有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -214,6 +240,32 @@ export default {
       return: 'Quà đáp lễ đã sẵn sàng. Mời đến nhận.',
       // 用途：维诺资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Đã bàn giao… Cảm ơn bạn nhận quà.',
+      // 用途：大地图点击维诺时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Tôi ghi thời tiết trong sân. Nắng, gió nhẹ. Ổn.',
+        'Tôi gập sổ rồi. Tản bộ thì cố đừng nghĩ đến sổ.',
+        'Xe goòng đi về gần như đúng từng ấy thời gian.',
+        'Bạn nhìn luống kia xem. Thẳng tắp. Tôi rất thích.',
+        'Một con cừu vừa theo tôi. Tôi không ghi tên nó.',
+        'Giờ này hợp để nhẩm lại các mục đã ghi hôm nay.',
+        'Bạn cũng đi dạo à? Hay quá. Ta đi cùng hướng chứ?',
+        'Thùng trước kho xếp thẳng hàng. Tôi ngắm thêm chút.',
+        'Tôi tìm một phiến đá phẳng để kê viết.',
+        'Đi dạo lại nghĩ mình sót một đơn. …May là nhầm.',
+      ],
+      // 用途：大地图点击维诺时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Tôi cài áo mưa tới tận cúc trên cùng.',
+        'Sổ nằm sát ngực, trong áo mưa. Vẫn khô.',
+        'Mưa dễ nhòe mực. Hôm nay tôi chỉ dùng bút chì.',
+        'Sân đọng nước. Mời đi theo dấu chân tôi. Đất chắc.',
+        'Mưa bắt đầu lúc tám giờ sáng. Tôi đã ghi rồi.',
+        'Việc ngoài trời phải dời. Tôi sẽ sửa ngày từng đơn.',
+        'Mưa dày hạt quá. Tôi nghe chưa rõ, xin bạn nhắc lại.',
+        'Ô à? Tôi quen mặc áo mưa hơn. Rảnh cả hai tay.',
+        'Bóng trong vũng méo quá. Tôi vẫn cứ muốn nhìn.',
+        'Tôi muốn đi hết vòng sân trước khi tạnh. Quen rồi.',
+      ],
     },
   },
   estate: {
@@ -269,6 +321,47 @@ export default {
       return: 'Quà đáp lễ đã sẵn sàng. Mời bạn đến lấy.',
       // 用途：瑟菈资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Trao tận tay rồi. Cầm chắc trên đường nhé.',
+      // 用途：大地图点击瑟菈时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Tôi ra thăm mọi người. Ai cũng có vẻ khỏe.',
+        'Hoa nở rồi. Lát tôi cắt vài cành cắm trên bàn.',
+        'Mỗi bước chìa khóa lại leng keng. Ai cũng biết tôi tới.',
+        'Ngoài ruộng nắng quá. Tôi nhờ mang trà mát ra rồi.',
+        'Ven ao mát lắm. Nếu mệt, mời bạn ra đó ngồi.',
+        'Trong tập tranh, sân vẫn như ngày bạn mới đến.',
+        'Hôm nay nghe trang trại êm ả, tôi thấy yên lòng.',
+        'Bạn đi chậm thôi. Sân nhỏ, cứ từ từ mà ngắm.',
+        'Cửa kho cần tra dầu. Tôi nhớ rồi.',
+        'Trời đẹp thế này, hay ta ăn tối ngoài sân nhé.',
+      ],
+      // 用途：大地图点击瑟菈时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Mưa rồi. Bạn biết mà, tôi thích trời thế này nhất.',
+        'Áo mưa cũ, cổ tay hơi thấm. Không sao đâu.',
+        'Mọi người trú mưa cả, sân chợt yên hẳn.',
+        'Nghe mưa gõ mái kho kìa. Hay hơn cả nhạc.',
+        'Đường trơn, vịn tôi nhé… À, để tôi đỡ bạn.',
+        'Hôm nay khỏi tưới ruộng, mọi người được nghỉ nửa buổi.',
+        'Bếp có nước gừng. Ai dầm mưa thì uống một bát nhé.',
+        'Mưa làm trang trại sẫm màu, như tranh vừa tô mực.',
+        'Xô dưới hiên đầy rồi. Để dành cho ngày mai nhé.',
+        'Đừng đứng dưới mưa. Qua đây, có mái hiên.',
+      ],
+      mapWork: {
+        // 用途：大地图点击瑟菈时，正在扫地的随机台词（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+        sweep: [
+          'Tôi gom lá thành đống, lát đem ra ruộng ủ phân.',
+          'Sân sạch, mọi người đi lại cũng thấy dễ chịu.',
+          'Chỗ này quét rồi, đằng kia chưa. Bạn thấy chứ?',
+          'Chổi mới bó, quét sàn sạt, vừa tay lắm.',
+          'Mời bạn né một chút, kẻo bụi bám lên giày.',
+          'Quét mỗi ngày, sân mới ra dáng có người chăm.',
+          'Cứ quét tới phiến đá này là tôi nhớ năm mới đến.',
+          'Mọi người bảo để họ quét. Tôi vẫn thích tự làm.',
+          'Quét sạch cửa, khách tới trông cũng tươm tất.',
+          'Quét xong đoạn này, tôi mời bạn uống trà.',
+        ],
+      },
     },
     male: {
       // 用途：斐洛有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -322,6 +415,47 @@ export default {
       return: 'Chọn quà xong rồi. Đến xem mắt chọn đồ của tôi!',
       // 用途：斐洛资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Thế nào? Tôi chọn được đấy chứ?',
+      // 用途：大地图点击斐洛时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Ồ, bạn cũng đi dạo à? Hay quá, tôi vừa có ý này!',
+        'Ruộng, chuồng cừu, ao thẳng đẹp nhỉ? Tôi vẽ đấy!',
+        'Bãi trước cửa mỏ ấy, dựng mái che được không?',
+        'Tôi vừa bắt chuyện với cừu. Nó lờ tôi luôn.',
+        'Đo lại sân, lệch ba bước so với lần trước. Lạ nhỉ!',
+        'Thấy cụm mây ngoài biển giống bản đồ không?',
+        'Đừng đi nhanh thế, tôi còn chưa kể xong!',
+        'Lối sau kho ấy, tôi định lát rộng thêm chút.',
+        'Hôm nay vui nhỉ? Bạn bước cứ như có gió đẩy.',
+        'Lại xem giúp, tôi vẽ bản đồ này có lệch không?',
+      ],
+      // 用途：大地图点击斐洛时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Mưa vẫn phải ra nhìn tận mắt xem rãnh có thoát không!',
+        'Áo mưa rộng quá, mới đi vài bước đã phồng lên.',
+        'Ối, vũng nước! …Không sao, bản đồ vẫn khô.',
+        'Mưa chẳng đo được đất, mở bản đồ là ướt. Bí quá!',
+        'Lối kia đọng nước kìa. Phải đắp cao lên chút.',
+        'Mưa to thế, nghe tôi nói không? Nghe à? Tốt!',
+        'Trời thế này hợp ngồi bàn kỹ chuyện quy hoạch đấy.',
+        'Nước ao sắp ngang bờ rồi. Phải ghi lại mới được.',
+        'Mũ áo mưa cứ tuột. Bạn giữ giúp tôi một chút?',
+        'Tạnh mưa, sân sẽ sạch như bản đồ mới vẽ!',
+      ],
+      mapWork: {
+        // 用途：大地图点击斐洛时，正在扫地的随机台词（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+        sweep: [
+          'Quét cũng có mẹo đấy. Xuôi gió là đỡ mệt hẳn.',
+          'Vừa quét vừa ngó. Phiến đá này kênh rồi, phải sửa.',
+          'Ha, đang quét lại nảy ra ý này. Bạn nghe không?',
+          'Đừng giẫm, mới quét xong! …Thôi, lỡ rồi.',
+          'Lá này từ cây nào nhỉ? Tôi phải đi xem mới được.',
+          'Quét sạch thì thấy vạch trên đất, dễ đo hơn hẳn.',
+          'Bạn cũng lấy chổi à? Thi xem ai quét nhanh nào!',
+          'Quét hết sân còn mệt hơn vẽ cả bản đồ.',
+          'Quét tới góc tường mới biết gió lùa vào đây.',
+          'Quét xong chỗ này, tôi dẫn bạn đi xem bản đồ mới.',
+        ],
+      },
     },
   },
   livestock: {
@@ -377,6 +511,47 @@ export default {
       return: 'Quà đáp lễ ở chỗ tôi! Mau lại lấy!',
       // 用途：米绒资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Nhận rồi à? Thích không? Thích không?',
+      // 用途：大地图点击米绒时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Tôi đi dạo! Cừu con đòi theo mà vài bước đã nằm.',
+        'Nhìn kìa, mây trông như cừu béo ấy, bạn thấy không?',
+        'Cừu nào cũng có tên rồi! Muốn nghe không? Lâu lắm!',
+        'Cá dưới ao cũng nhìn tôi kìa. Chúng nó đói à?',
+        'Cỏ ngoài ruộng trông ngon ghê. Cừu cũng sẽ nghĩ thế!',
+        'Cừu con vừa liếm tay tôi, nhột quá đi!',
+        'Bạn ngửi thấy không? Mùi cỏ non! Trời đẹp quá!',
+        'Tôi tìm cỏ bốn lá. Tìm được sẽ tặng cừu con!',
+        'Xe goòng ồn quá! Lần nào cừu con cũng giật mình.',
+        'Dạo xong tôi ghé chuồng cừu. Đi với tôi nha!',
+      ],
+      // 用途：大地图点击米绒时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Mưa rồi! Cừu con túm tụm trong chuồng, cưng ghê!',
+        'Áo mưa tôi màu vàng. Cừu con bảo giống bông hoa to!',
+        'Ối, giẫm vũng nước rồi! Hì hì, giẫm thêm cái nữa!',
+        'Cừu con sợ sấm. Tôi phải về sớm với chúng thôi.',
+        'Mưa gõ lộp bộp trên mũ, nghe vui tai ghê!',
+        'Bạn không có áo mưa à? Lại đây, che chung mũ nào!',
+        'Lông cừu ướt nặng lắm, hôm nay chúng ở trong chuồng!',
+        'Mùi mưa khác mùi cỏ non. Bạn ngửi ra không?',
+        'Trời mưa, cừu con có muốn ra giẫm vũng không nhỉ?',
+        'Tạnh mưa có cầu vồng không nhỉ? Có thì dẫn cừu đi xem!',
+      ],
+      mapWork: {
+        // 用途：大地图点击米绒时，正在给羊撒饲料的随机台词（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+        feed: [
+          'Ăn nào! Xếp hàng, đừng giành! …Chẳng đứa nào nghe.',
+          'Ăn từ từ thôi! Có ai giành với em đâu!',
+          'Nhìn kìa, ăn dính cả mặt! Ha ha!',
+          'Bé kia chen không vào, tôi lén rắc thêm cho nó.',
+          'Phải rắc đều, kẻo con béo càng béo, con gầy càng gầy!',
+          'Bạn thử rắc một nắm nhé? Xòe tay ra, thế này nè!',
+          'Nghe chúng nhai sột soạt cả ngày cũng không chán!',
+          'Be-e-e! Là cảm ơn đó. Tôi hiểu mà!',
+          'Ăn no mới lớn khỏe được, đúng không, đúng không?',
+          'Ê, đừng liếm tay tôi! Hết thức ăn rồi!',
+        ],
+      },
     },
     male: {
       // 用途：塔珀有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -430,6 +605,47 @@ export default {
       return: 'Quà đáp lễ ở chỗ tôi, tiện đường ghé lấy.',
       // 用途：塔珀资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Giữ chắc nhé, đi thong thả.',
+      // 用途：大地图点击塔珀时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Ra phơi nắng tí, xương cốt khoan khoái hẳn.',
+        'Đi một vòng sân chậm ngang dắt bò đi dạo. Ha.',
+        'Cừu kia ăn no là nằm. Biết hưởng hơn tôi rồi.',
+        'Ven ao mát. Tôi hay ngồi đó bện dây cương.',
+        'Thong thả thôi. Hôm nay việc gì cũng trôi.',
+        'Vừa nhặt hòn đá tốt, mang về mài móng cho Vàng Già.',
+        'Cỏ ven ruộng tốt lắm. Cắt về đủ ăn mấy bữa.',
+        'Ngửi xem, gió thơm mùi cỏ khô. Dễ chịu ghê.',
+        'Xe goòng leng keng một chốc. Đàn cừu quen rồi.',
+        'Mỏi chân à? Đống cỏ kia mềm, cùng nghỉ chút đi.',
+      ],
+      // 用途：大地图点击塔珀时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Mưa rồi. Gia súc vào chuồng cả. Tôi ra ngó tí.',
+        'Áo mưa hơi chật. Năm ngoái mặc thế, vẫn được.',
+        'Mưa nhẹ thôi. Đất no nước thì cỏ mới tốt.',
+        'Mái chuồng tôi vá hôm nọ. Đợt này hết dột rồi.',
+        'Bạn cũng ra dầm mưa à? Ha, cả hai cùng rảnh.',
+        'Cứ đi chậm thôi, đất trơn. Ngã thì đau đấy.',
+        'Nghe mưa buồn ngủ quá. Lát về chợp mắt một tí.',
+        'Trời mưa gia súc ăn ít, tôi cũng đỡ tay.',
+        'Lát về chuồng, tôi nướng củ khoai tây cho bạn ấm tay.',
+        'Nhìn vòng nước loang trong vũng, thấy yên lòng ghê.',
+      ],
+      mapWork: {
+        // 用途：大地图点击塔珀时，正在给羊撒饲料的随机台词（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+        feed: [
+          'Nào, ăn đi. Thong thả thôi, còn nhiều.',
+          'Nắm này rắc xa chút, cho con bướng ngoài rìa.',
+          'Nghe nhai rôm rốp kìa. Ăn ngon lành ghê.',
+          'Tôi trộn tí muối vào thức ăn. Chúng thích lắm.',
+          'Con ăn no lại chen lên. Tham ăn ghê.',
+          'Bạn rắc một nắm nhé? Cứ thong thả, vung tay thôi.',
+          'Nhìn chúng ăn ngon, tôi cũng thấy đói. Ha ha.',
+          'Đừng chen nào. Con nào cũng có phần.',
+          'Ăn xong, chiều cho chúng ra phơi nắng.',
+          'Rắc thức ăn phải xem gió. Đứng xuôi gió là được.',
+        ],
+      },
     },
   },
   field: {
@@ -485,6 +701,47 @@ export default {
       return: 'Quà ở trong lán rồi. Nhớ ghé lấy nhé.',
       // 用途：莉芙资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Cầm chắc nhé. Về ngắm kỹ nữa nhé.',
+      // 用途：大地图点击莉芙时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Đến bờ ruộng là tôi dừng. …Muốn ngắm cây non thêm.',
+        'Nghe xem. Gió qua lúa mì xào xạc, qua lá rì rào.',
+        'Đất bên chuồng cừu sẫm hơn đất ruộng một chút.',
+        'Vừa có bọ rùa đậu trên tay áo. Tôi để yên.',
+        'Mây mỏng. Nắng vừa thôi. Lá sẽ không bị cháy.',
+        'Rêu ven ao lên đẹp. Tôi ngồi xổm ngắm một lúc.',
+        '…Bạn đi chậm chút, tôi mới theo kịp.',
+        'Cây trong sân dạo này mặt dưới lá hơi trắng.',
+        'Tôi đang nghĩ vụ sau nên trồng gì ở mảnh đó.',
+        'Bạn cũng thích dạo quanh sân à? Yên tĩnh nhỉ.',
+      ],
+      // 用途：大地图点击莉芙时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Mưa rồi. …Hôm nay khỏi tưới. Cây non tự uống no.',
+        'Mũ áo mưa hơi rộng. Che mắt, tôi chẳng thấy ruộng.',
+        'Nghe này. Mưa rơi trên lá khác hẳn trên đất.',
+        'Mưa to thì luống thấp sẽ ngập. Tôi phải đi xem.',
+        'Sau mưa, mầm sẽ nhú nhiều. Tôi hơi mong đấy.',
+        '…Ướt giày rồi. Không sao, ruộng cũng ướt mà.',
+        'Giun bò ra rồi. Bạn bước nhẹ, kẻo giẫm phải.',
+        'Mưa bụi thế này là nhất. Đất mềm, rễ bám sâu.',
+        'Tôi đứng dưới hiên, ngắm mưa rửa lá sáng lên.',
+        'Ruộng ngày mưa có mùi như đất vừa xới.',
+      ],
+      mapWork: {
+        // 用途：大地图点击莉芙时，正在田地浇水的随机台词（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+        water: [
+          'Tưới sát gốc nhé. Đừng tưới lên lá.',
+          'Rót chậm thôi. Để đất ngấm từng chút.',
+          'Mấy cây này uống nhanh. Đất mau khô hơn chỗ khác.',
+          '…Bạn xem, lá ngẩng lên rồi.',
+          'Tưới hết luống này là bình cạn.',
+          'Tưới sớm là tốt nhất, nắng còn dịu.',
+          'Nước ngấm khẽ lắm. Phải ngồi xuống mới nghe.',
+          'Cây này tôi tưới thêm chút. Hôm qua hơi héo.',
+          'Bạn thử nhé? Hạ vòi thấp. Đừng xối vào cây non.',
+          'Đất sẫm màu rồi. Uống đủ rồi đấy.',
+        ],
+      },
     },
     male: {
       // 用途：芮可有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -538,6 +795,47 @@ export default {
       return: 'Quà đáp lễ ở chỗ tôi. Đến lấy.',
       // 用途：芮可资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Cầm chắc. Đừng làm mất.',
+      // 用途：大地图点击芮可时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Đi vài bước, tiện xem có hạt giống nào rơi.',
+        'Viên gạch trên bờ luống đem kê giỏ giống vừa đẹp.',
+        'Đừng phí phân cừu. Phơi khô bón tốt lắm.',
+        'Ven ao lắm rong. Vớt về ủ phân được.',
+        'Ừ. Nắng đẹp. Đất mau khô.',
+        'Ai vứt dây này? Còn dùng được, tôi giữ.',
+        'Đá vụn rơi từ xe goòng đem lát đường vừa hay.',
+        'Đang rảnh, xem chỗ nào trồng thêm được một luống.',
+        'Dây giày tuột rồi. Buộc lại kẻo vấp.',
+        'Nắng tốt. Chiều trải hạt giống ra phơi.',
+      ],
+      // 用途：大地图点击芮可时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Mưa tốt. Đỡ phải gánh nước.',
+        'Áo mưa may từ bao tải cũ. Che mưa tốt.',
+        'Túi hạt giống cất cả rồi. Không lo ướt.',
+        'Tôi hứng nước mưa dưới hiên. Mai đem tưới.',
+        'Mưa khỏi ra ruộng. Tiện sửa cuốc.',
+        'Ừ. Mưa ngấm sâu. Cây non đủ uống mấy hôm.',
+        'Đừng dẫm vũng bùn. Rửa giày tốn nước.',
+        'Mưa nặng hạt rồi. Phải tháo nước ở rãnh.',
+        'Bạn cũng ra à? Không áo mưa thì che tạm tấm này.',
+        'Sau mưa đất mềm, xới đỡ tốn sức.',
+      ],
+      mapWork: {
+        // 用途：大地图点击芮可时，正在田地浇水的随机台词（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+        water: [
+          'Tưới sát gốc. Khỏi phí giọt nào.',
+          'Nước giếng miễn tiền, cũng phải dùng dè.',
+          'Ừ. Luống này đủ nước. Sang luống sau.',
+          'Tưới quá thì thối rễ. Ít quá thì công toi.',
+          'Bình thủng một lỗ. Bịt sáp rồi, còn dùng được.',
+          'Đừng đứng đó. Ướt giày đấy.',
+          'Tưới chiều muộn, nước lâu khô hơn.',
+          'Mấy cây này lớn tốt. Bõ công chăm.',
+          'Nước đổ ra đường à? …Phí quá.',
+          'Tưới hết chỗ này, nghỉ lấy hơi.',
+        ],
+      },
     },
   },
   mine: {
@@ -593,6 +891,32 @@ export default {
       return: '…Quà đáp lễ. Đến lấy.',
       // 用途：诺珥资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: '…Ừ. Cầm chắc.',
+      // 用途：大地图点击诺珥时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        '…Bên ngoài. Sáng.',
+        'Gió. Ấm hơn trong mỏ.',
+        '…Xe goòng. Đang chạy.',
+        'Biển. Vang như trong mỏ.',
+        'Cừu. …Nhìn tôi.',
+        '…Ra ngoài. Đi dạo.',
+        'Nắng. Nheo mắt.',
+        'Ao cá. …Có bóng.',
+        'Bạn. Cũng đi.',
+        '…Cỏ. Mềm.',
+      ],
+      // 用途：大地图点击诺珥时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        '…Mưa.',
+        'Áo mưa. Nhỏ giọt.',
+        'Cửa mỏ. Phải xem nước.',
+        '…Tiếng mưa. Hay.',
+        'Đường trơn. Chậm thôi.',
+        'Đèn mỏ. Che rồi.',
+        '…Nước. Chảy xuống thấp.',
+        'Bạn. Không áo mưa.',
+        'Mưa. Trong mỏ vẫn khô.',
+        '…Giẫm phải nước.',
+      ],
     },
     male: {
       // 用途：赛穆有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -646,6 +970,32 @@ export default {
       return: 'Quà ở phòng đèn. Ghé lấy trước khi hết ca.',
       // 用途：赛穆资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Đã trao tận tay. Cầm chắc nhé.',
+      // 用途：大地图点击赛穆时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Ra ngoài lấy hơi. Lúc mới ra, ánh sáng hơi chói.',
+        'Xe goòng về rồi. Tôi đếm, chuyến nào cũng đúng giờ.',
+        'Bạn nhìn dưới chân nhé. Ngoài sân cũng có hố.',
+        'Gió biển dễ chịu, trong lành hơn gió trong mỏ.',
+        'Rào cừu có thanh lỏng. Tôi đi báo bên chăn nuôi.',
+        'Tôi lạ việc ngoài mỏ. Xem người ta làm cũng hay.',
+        'Đèn kho đang sáng. Có người đang kiểm hàng.',
+        'Ban ngày tôi vẫn mang đèn lồng. Thiếu nó không yên.',
+        'Bạn cũng đi dạo à? Được. Đừng đến gần cửa mỏ nhé.',
+        'Đất ruộng mềm hơn đất trong đường hầm nhiều.',
+      ],
+      // 用途：大地图点击赛穆时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Mưa rồi. Tôi phải kiểm tra rãnh thoát nước cửa mỏ.',
+        'Áo mưa do mỏ phát. Dày, nước không thấm qua.',
+        'Ray ướt khi mưa. Xe goòng phải chạy chậm lại.',
+        'Đừng qua cửa mỏ. Trời mưa đá dễ long ra.',
+        'Đèn lồng có chụp rồi. Mưa không dập được.',
+        'Tiếng mưa trong mỏ nghe đục. Ngoài này nghe giòn.',
+        'Đừng giẫm dù vũng nông. Bên dưới có thể có hố.',
+        'Tôi sẽ ở gần cửa mỏ cho tới khi mưa tạnh.',
+        'Hạ vành mũ xuống, nước sẽ không tràn vào cổ.',
+        'Trời này xuống mỏ cần thêm người. Tôi đi cùng.',
+      ],
     },
   },
   fish: {
@@ -701,6 +1051,60 @@ export default {
       return: 'Quà đáp lễ ở chỗ tôi, mau đến lấy!',
       // 用途：缇澜资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Cầm chắc! Thích thì nói to lên!',
+      // 用途：大地图点击缇澜时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Đi dạo cũng thi! Ai vòng hết sân trước? Chuẩn bị!',
+        'Nhìn ra biển đi. Sóng hôm nay đẹp mê, nhỉ!',
+        'Mòng biển tính cướp bánh, tôi lườm cái chạy luôn!',
+        'Con cá to dưới ao ấy, tôi đặt tên nó là Đại Ca!',
+        'Cừu chạy thua tôi hết! Ha ha, vừa thi xong!',
+        'Nắng đẹp quá! Lát nữa tôi xuống biển bơi một vòng!',
+        'Bạn đi chậm thế! Trốn việc hay đang nghĩ gì?',
+        'Xe goòng chậm rì! Tôi vác cá còn chạy nhanh hơn!',
+        'Cả sân tôi giọng to nhất! Không phục thì thi!',
+        'Gió biển đấy! Mặn mặn, thơm ghê!',
+      ],
+      // 用途：大地图点击缇澜时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Áo mưa cho người nhát thôi! …Rồi, tôi cũng mặc.',
+        'Mưa thế này nhằm nhò gì! Ngoài khơi mới gọi là mưa!',
+        'Vũng nước kìa! Thi nhảy xa đi!',
+        'Mưa cá hay nổi! Bớt mưa rồi mới kéo lưới!',
+        'Nghe mưa ào ào trên biển kìa! Như vỗ tay cho tôi!',
+        'Tôi vừa kiểm dây buộc! Chẳng thuyền nào trôi cả!',
+        'Sao ướt nhẹp thế! Trông còn giống vừa đi biển hơn tôi!',
+        'Mưa không ra khơi được! Tôi ngứa ngáy cả người!',
+        'Mũ bay hai lần rồi! Lần nữa tôi đuổi ra tận biển!',
+        'Tạnh mưa thi nhặt vỏ sò nhé! Bãi lúc ấy đầy luôn!',
+      ],
+      mapWork: {
+        // 用途：大地图点击缇澜时，正在给淡水池鱼投料的随机台词（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+        feed: [
+          'Đến giờ ăn! Xem con nào bơi nhanh nhất!',
+          'Con kia lại giành được! Ha ha, y như tôi!',
+          'Rắc xa thêm! Xem này, nắm của tôi bay xa nhất!',
+          'Mấy con chậm chân, đói thì đừng trách tôi nhé!',
+          'Toàn miệng cá! Mặt ao còn náo nhiệt hơn bến!',
+          'Bạn rắc một nắm đi! Thi xem bên ai có nhiều cá hơn!',
+          'Ăn đi, ăn béo lên cho tôi nở mày nở mặt!',
+          'Ha, bắn ướt cả mặt tôi! Con này dữ ghê!',
+          'Đừng rắc hết mồi! Chừa một nắm cho đám trong góc.',
+          'Nhìn chúng tranh ăn kìa! Hăng như tôi lúc thi!',
+        ],
+        // 用途：大地图点击缇澜时，正在海边钓鱼的随机台词（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+        fish: [
+          'Phao động rồi! …À, gió thổi. Không tính!',
+          'Tôi chưa thua câu cá bao giờ! Hôm nay cũng thế!',
+          'Suỵt! Im nào, con to sắp tới rồi.',
+          'Gió biển tạt, dây lệch cả rồi! Đúng dịp thử tay nghề!',
+          'Chờ cá còn sốt ruột hơn chờ người! Cắn mau!',
+          'Bạn câu thi không? Ai câu sau mời người kia ăn!',
+          'Mẻ này mà trượt, tôi ngồi thêm cả tiếng!',
+          'Cắn câu rồi! Trông cái xô giúp tôi, nhanh lên!',
+          'Đổi mồi mới rồi! Phen này đến lượt tôi thắng!',
+          'Sóng vỗ tới chân, mát ghê! Cá tỉnh chưa nhỉ?',
+        ],
+      },
     },
     male: {
       // 用途：泊恩有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -754,6 +1158,60 @@ export default {
       return: 'Quà trong khoang. Nhớ đến lấy.',
       // 用途：泊恩资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Cầm chắc, đừng để rơi xuống nước.',
+      // 用途：大地图点击泊恩时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Ra duỗi chân. Tôi để mái chèo nghỉ trên thuyền.',
+        'Con cừu kia đờ mặt y như bạn thuyền của tôi.',
+        'Biển phẳng như cái bánh. Tôi muốn cắn một miếng.',
+        'Xe goòng leng keng, còn đúng giờ hơn mấy câu đùa của tôi.',
+        'Đi sân vững chân hơn trên thuyền nhiều. Ha ha.',
+        'Cá dưới ao nhìn tôi như thể tôi nợ tiền chúng.',
+        'Tôi vừa nghĩ ra trò đùa mới, còn thiếu đoạn kết.',
+        'Bạn đi trước, tôi theo. Kẻo tôi lại lạc ra biển.',
+        'Phơi nắng tí. Có sức về vá lưới.',
+        'Mòng biển cãi nhau kìa. Đi can à? Thôi, thua chắc.',
+      ],
+      // 用途：大地图点击泊恩时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Mưa rồi. Cá dưới nước, tôi dưới mưa. Ướt như nhau.',
+        'Áo mượn của bạn thuyền, mùi cá mặn. Đừng sát quá.',
+        'Mưa khỏi ra khơi, bạn thuyền túm tụm đánh bài dưới khoang.',
+        'Mũ dột rồi. Trong cổ áo tôi đang có mưa phùn.',
+        'Nghe mưa xem. Như ai rắc đậu trên ván thuyền ấy.',
+        'Lội vũng à? Đời tôi lội đủ rồi. Đi vòng thôi.',
+        'Mưa lớn, tôi buộc thuyền hai nút cả rồi. Yên tâm.',
+        'Mưa át tiếng cười. Kể chuyện dở lúc này là vừa.',
+        'Không ô à? Núp áo mưa với tôi… Hơi chật nhỉ.',
+        'Tạnh mưa nhặt vỏ sò nhé. Tôi biết chỗ nhiều nhất.',
+      ],
+      mapWork: {
+        // 用途：大地图点击泊恩时，正在给淡水池鱼投料的随机台词（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+        feed: [
+          'Ăn thôi, ăn thôi! Xếp hàng, đừng chen ngang!',
+          'Con béo lại giành được. Giảm cân đi, anh bạn.',
+          'Rắc một nắm, mặt ao sôi sùng sục. Ha ha.',
+          'Thấy chúng há miệng không? Tôi nghe chuông ăn cũng thế.',
+          'Ăn chậm thôi. Hóc xương thì ai vỗ lưng cho?',
+          'Tôi nếm mồi rồi… Đùa đấy, có nếm đâu.',
+          'Mấy con trong góc nhát, tôi rắc thêm cho chúng.',
+          'Ăn no, mau lớn. Lớn rồi đừng quên tôi nhé.',
+          'Bạn cho ăn thử à? Coi chừng chìa tay thấp, cá mổ đấy.',
+          'Cá ao ngoan hơn cá biển. Gọi một tiếng là tới.',
+        ],
+        // 用途：大地图点击泊恩时，正在海边钓鱼的随机台词（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+        fish: [
+          'Phao cứ nhấp nhô… Ồ, sóng thôi.',
+          'Câu cá để luyện kiên nhẫn. Tiện câu bữa tối.',
+          'Gió biển thế này, khéo lại câu được cái mũ của tôi.',
+          'Lần trước câu được ủng rách. Nay kiếm nốt chiếc kia.',
+          'Suỵt, cá đang nghe đấy. Nói khẽ thôi.',
+          'Thả dây rồi. Giờ tới lượt cá sốt ruột.',
+          'Bạn ngồi trên tảng kia nhé. Sóng không tới được.',
+          'Bạn thuyền tặng cần này. Không câu được tại cái cần.',
+          'Chờ cá là lúc kể chuyện cười. Bạn muốn nghe không?',
+          'Câu được con to, tôi chia bạn nửa nồi canh cá.',
+        ],
+      },
     },
   },
   processing: {
@@ -809,6 +1267,32 @@ export default {
       return: 'Quà đáp lễ xong rồi, đến lấy!',
       // 用途：芮塔资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Nhận rồi à? Tốt, việc tiếp!',
+      // 用途：大地图点击芮塔时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Đi vài bước rồi về ngay. Còn việc dở.',
+        'Đường rộng bao nhiêu? …Tầm mét hai. Lát đo lại.',
+        'Bánh xe goòng hơi lệch. Nghe lọc cọc không?',
+        'Khung cửa chuồng cừu lệch. Nhìn ngứa mắt. Phải sửa!',
+        'Đi nhanh lên! Dạo cũng phải có hiệu suất chứ.',
+        'Hong nắng tí rồi về. Ngứa tay, muốn cầm đồ nghề.',
+        'Mẻ nguyên liệu mới ra kho, tôi ghé xem chất lượng.',
+        'Gió biển suýt thổi bay bản vẽ của tôi!',
+        'Bờ ruộng thẳng không? …Tạm được, lệch tí thôi.',
+        'Đừng đứng nhìn. Theo cho kịp, vừa đi vừa nói.',
+      ],
+      // 用途：大地图点击芮塔时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Mưa rồi! Đóng cửa sổ xưởng sơ chế. Gỗ kỵ ẩm!',
+        'Tay áo mưa dài quá. Xắn hai vòng vẫn vướng.',
+        'Đọng sâu thế à? Đào rãnh rộng thêm chút mới được.',
+        'Bản vẽ nhét trong áo mưa. Ướt góc nào là biết tay!',
+        'Mưa làm chậm việc. Sốt ruột quá, ra đi một vòng.',
+        'Đừng giẫm vũng đó. Ngập mu bàn chân, tôi đo rồi!',
+        'Mưa xối thế này, còn lâu mới tạnh.',
+        'Mưa ồn quá, nói to lên!',
+        'Ướt giày rồi. Về thay đôi khác, làm tiếp.',
+        'Trời mưa phải tra thêm dầu cho máy. Nhớ rồi.',
+      ],
     },
     male: {
       // 用途：柯斐有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -862,6 +1346,32 @@ export default {
       return: 'Quà ở bàn thợ, đến lấy nhé.',
       // 用途：柯斐资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Cầm chắc. Coi chừng va đập.',
+      // 用途：大地图点击柯斐时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Ra đi dạo. Đặt việc xuống, đầu lại sáng ra.',
+        'Hàng rào kia cách đều nhỉ. Người làm kiên nhẫn đấy.',
+        'Bánh xe goòng bằng gỗ bọc sắt. Tôi muốn tháo xem.',
+        'Gió biển làm gỗ hút ẩm. Phải nhớ mới được.',
+        'Thong thả thôi. Sân có chạy đi đâu mà vội.',
+        'Chạc cây kia làm cán vồ vừa đẹp. Chưa chặt được.',
+        'Bước chân bạn vững hơn hồi mới đến rồi.',
+        'Bản lề kho kêu vì thiếu dầu. Chưa hỏng đâu.',
+        'Tôi đếm bước lúc đi dạo. Thế là lòng yên.',
+        'Gỗ chuồng bị gặm mất góc. Cừu cũng biết chọn gỗ tốt.',
+      ],
+      // 用途：大地图点击柯斐时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Mưa rồi. Tôi phủ gỗ ở xưởng sơ chế từ hôm qua.',
+        'Áo mưa hơi cứng. Mặc lâu sẽ mềm, như vồ mới.',
+        'Nghe này. Mưa gõ lên gỗ khác mưa gõ lên đá.',
+        'Trời ẩm. Hôm nay khỏi bào gỗ, chỉ làm việc tỉ mỉ.',
+        'Đi chậm thôi. Phiến đá có rêu, trơn đấy.',
+        'Nước chảy về phía đông. Đất bên đó thấp hơn chút.',
+        'Mưa thế này hợp ngồi kể một chuyện từ đầu.',
+        'Vạt áo mưa ướt rồi. Không sao, về hong một lát.',
+        'Bạn lạnh à? Chỗ tôi có bếp. Qua ngồi nhé.',
+        'Sau mưa gỗ nở. Chờ vài hôm rồi mới dán keo.',
+      ],
     },
   },
   refining: {
@@ -917,6 +1427,32 @@ export default {
       return: 'Quà để sẵn rồi. Đến lấy nhé.',
       // 用途：塞菈资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Cầm chắc. Coi chừng dính bụi.',
+      // 用途：大地图点击塞菈时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Ra hít thở. Lau xưởng chế tạo cả sáng rồi.',
+        'Sân… cũng sạch. Trừ đám lá kia.',
+        'Xe goòng tung bụi. Đừng đi sau.',
+        'Gió biển có muối. Lát về lau kính bảo hộ.',
+        'Cừu… cũng dễ thương. Hơi bẩn.',
+        'Ao trong thật. Tôi thích đồ trong veo.',
+        'Giày bạn dính bùn. …Đừng đi lối tôi vừa qua.',
+        'Phơi nắng tí. Phơi cả giẻ lau.',
+        'Ừm. Đi một vòng rồi về.',
+        'Phiến đá kia phẳng. Lau lên soi mặt được.',
+      ],
+      // 用途：大地图点击塞菈时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Mưa cuốn hết bụi trong không khí. Tốt.',
+        'Áo mưa mới. Tối qua tôi lau rồi.',
+        'Áo mưa bắn bùn rồi… Về lau lại.',
+        'Trời ẩm. Phải lau bệ lò thêm một lượt.',
+        'Đừng giẫm vũng. …Tôi nói bạn đấy.',
+        'Nước mưa khá sạch. Hứng ít để rửa đồ.',
+        'Kính bảo hộ đọng mưa. Chẳng thấy gì.',
+        'Ừm. Tiếng mưa êm. Tôi không ghét.',
+        'Đế giày dính bùn. Cần thảm trước xưởng.',
+        'Tạnh mưa sân sẽ sạch. Tôi chờ.',
+      ],
     },
     male: {
       // 用途：诺铎有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -970,6 +1506,32 @@ export default {
       return: 'Quà đã chuẩn bị xong. Đến lấy.',
       // 用途：诺铎资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Cầm chắc. Đồ tốt đấy.',
+      // 用途：大地图点击诺铎时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Ra đi dạo. Bình lọc cần nghỉ, người cũng vậy.',
+        'Nhìn màu nước biển kìa. Rõ lớp như dịch lọc tốt.',
+        'Đá trên xe goòng, tôi liếc từ xa là biết tốt xấu.',
+        'Nước ao trong à? Tôi thấy… còn trong thêm được.',
+        'Dạo cũng là luyện. Mắt nghỉ, mũi thì vẫn phải làm.',
+        'Đồ ngoài ruộng rồi cũng vào bình của tôi.',
+        'Bạn nhìn quanh, học cách quan sát của tôi à? Tốt.',
+        'Nắng này xem màu dung dịch là chuẩn. Tiếc thiếu mẫu.',
+        'Tháo găng cho thoáng. Ngón tay bí đến trắng bệch.',
+        'Bảo tôi chỉ biết canh bình à? Hừ, tôi cũng đi dạo.',
+      ],
+      // 用途：大地图点击诺铎时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Nước mưa nhìn trong mà lắm cặn. Đừng uống.',
+        'Áo mưa tôi tự chọn. Vải dày khít, giọt nào cũng chặn.',
+        'Trời mưa ẩm. Phải giữ lửa ổn định hơn.',
+        'Vũng kìa, bùn lắng thì mặt nước trong. Cùng nguyên lý.',
+        'Mưa to, chẳng ai quấy. Vừa hay để suy nghĩ.',
+        'Mưa rả rích thế này chưa tạnh ngay đâu.',
+        'Găng ướt khó tháo. Trời mưa tôi khỏi đeo.',
+        'Đường trơn. Theo tôi, chỗ tôi bước thì vững.',
+        'Không khí lúc mưa thơm như vải lọc mới giặt.',
+        'Mưa tạnh, mang một bình nước đây. Tôi chỉ cho xem cặn.',
+      ],
     },
   },
   warehouse: {
@@ -1025,6 +1587,32 @@ export default {
       return: 'Quà đáp lễ ở chỗ tôi, đến lấy đi.',
       // 用途：薇珀资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Cầm chắc nhé. Đã xuất kho!',
+      // 用途：大地图点击薇珀时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Tách, cừu thứ mười hai trong sân. Tiện tay đếm thôi.',
+        'Đi dạo cũng đem máy đếm. Tay tôi đâu chịu nghỉ.',
+        'Xe goòng chạy mấy chuyến rồi? Tôi biết. Đố bạn.',
+        'Mấy thứ ngoài ruộng rồi sẽ vào kho. Xem mặt trước.',
+        'Tôi đếm bước chân hộ bạn rồi. Muốn nghe không?',
+        'Ao có mấy con cá á? Đếm sao nổi, bơi lung tung!',
+        'Hong nắng cũng là nghỉ ca. Đừng tranh chỗ này.',
+        'Tôi đếm đi đếm lại rồi. Thuyền kia có năm người.',
+        'Ai xếp đống trước cửa kho thế? Lệch rồi, lát xếp lại.',
+        'Dạo nửa vòng lại nhớ một khoản. Nhớ trong đầu rồi.',
+      ],
+      // 用途：大地图点击薇珀时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Mưa rồi. Tôi đi xem kho có dột không.',
+        'Máy đếm trong túi áo mưa. Ướt là bấm hết kêu.',
+        'Tách, vũng thứ năm. Hôm nay lắm vũng thật.',
+        'Mưa ít hàng về. Hiếm khi rảnh, đi rảo tí.',
+        'Đừng đứng cửa kho. Nước bắn vào là tôi tìm bạn đấy.',
+        'Hạt mưa dày quá, đếm không xuể. Tôi chịu thua.',
+        'Thùng kê cao rồi. Nước tràn vào cũng không ngâm được.',
+        'Áo mưa rộng, đón gió phồng lên như cái thùng bụng bự.',
+        'Trời mưa ít khách, đối sổ lại rõ ràng nhất.',
+        'Tạnh mưa qua khuân thùng giúp tôi nhé? Hứa rồi đấy.',
+      ],
     },
     male: {
       // 用途：米昂有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -1078,6 +1666,32 @@ export default {
       return: 'Quà… quà đáp lễ ở chỗ tôi…',
       // 用途：米昂资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Bạn… nhận rồi chứ? Vậy tốt rồi.',
+      // 用途：大地图点击米昂时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'À… chào bạn. Tôi, tôi ra hít thở chút.',
+        'Mấy cái thùng kia… nhìn từ đây vẫn ngay ngắn.',
+        'Cừu… cừu tới kìa. Nó không cắn chứ?',
+        'Sân rộng quá… Rộng hơn kho. Tôi chưa quen lắm.',
+        'Tiếng xe goòng… ở trong kho tôi cũng nghe.',
+        'Biển… rộng quá. Thứ không đếm được làm tôi hơi lo.',
+        'Bạn cũng đi dạo à? Vậy… đi cùng nhé?',
+        'Hòn đá này… lúc nãy ai dời đi rồi.',
+        'Nắng… hơi gắt. Tôi, tôi đứng trong bóng cây thôi.',
+        'Ven ao yên lắm… Tôi thích chỗ yên tĩnh.',
+      ],
+      // 用途：大地图点击米昂时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Mư… mưa rồi. Thùng cất trong kho hết, không sao.',
+        'Áo mưa… hơi rộng. Tay áo cứ tuột xuống.',
+        'Tiếng mưa… to quá. Bạn nghe tôi nói không?',
+        'Tôi… tôi đưa mấy thùng ngoài cửa vào rồi. Vẫn khô.',
+        'Vũng nước… tôi đi vòng. Giày ướt đi kêu lắm.',
+        'Mưa… ít người. Tôi, tôi cũng thích vậy.',
+        'Bạn không mặc áo mưa… Để, để tôi đi lấy một cái nhé?',
+        'Mái kho… có chỗ nhỏ nước. Tôi ghi lại rồi.',
+        'Mưa gõ áo mưa… như ai gõ cửa khe khẽ.',
+        'Chờ tạnh… tôi muốn đứng dưới hiên một lát.',
+      ],
     },
   },
   research: {
@@ -1133,6 +1747,32 @@ export default {
       return: 'Quà đáp lễ ở chỗ tôi, mau đến!',
       // 用途：芙缇资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Nhận chưa? Nói mau, thích không?',
+      // 用途：大地图点击芙缇时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Đi dạo cũng là quan sát! Kiến tha đồ to hơn nó kìa!',
+        'Sao mặt ao gợn từng vòng nhỉ? Do cá hay do gió?',
+        'Tôi hái mấy lá rồi! Về ép vào sổ!',
+        'Sao cừu cứ quay cùng một hướng ăn cỏ? Bạn biết không?',
+        'Đá xe goòng chở ra biết đâu có thứ gì mới!',
+        'Biển lúc xanh lam lúc xanh lục. Phải ghi lại!',
+        'Hoa lạ quá! …À, thấy rồi. Chỉ đổi góc nhìn.',
+        'Bóng bạn ngắn hơn hồi sáng nhiều kìa!',
+        'Tôi đếm tiếng trong sân rồi. Ít nhất bảy loại!',
+        'Khoan, đứng yên! Vai bạn có con bọ tôi chưa thấy!',
+      ],
+      // 用途：大地图点击芙缇时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Mưa rồi! Giun bò ra hết. Tôi phải đếm xem mấy con!',
+        'Mưa rơi vào vũng, vòng lồng vòng! Đẹp quá!',
+        'Sổ ở trong áo mưa, nhưng tôi muốn ghi ngay quá!',
+        'Nước mưa vị gì nhỉ? …Ừm, nhạt. Ghi lại!',
+        'Nhìn này! Sao giọt nước trên lá lại tròn nhỉ?',
+        'Áo mưa bí quá! Nhưng không mặc thì ướt sổ mất!',
+        'Mưa là ốc sên bò ra hết. Chúng đi đâu nhỉ?',
+        'Tôi hứng một chai nước mưa. Về xem trong đó có gì!',
+        'Sấm cách chớp mấy giây? Tôi đang đếm!',
+        'Tạnh mưa có cầu vồng không? Tôi muốn đo độ rộng!',
+      ],
     },
     male: {
       // 用途：伊珞有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -1186,6 +1826,32 @@ export default {
       return: 'Quà cạnh sổ, đến lấy nhé.',
       // 用途：伊珞资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Cầm chắc rồi chứ?… Ha, tốt rồi.',
+      // 用途：大地图点击伊珞时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Ừm… tôi đi dạo. Cũng suy nghĩ. Chủ yếu là suy nghĩ.',
+        'Cừu cứ dừng đúng chỗ ấy. Trùng hợp à? Để xem thêm.',
+        'Khoảng cách giữa các con sóng… À, xin lỗi, lại đếm.',
+        'Mây kia giống gì à? …Giống một câu hỏi chưa có lời giải.',
+        'Vết xe goòng sâu hơn hôm qua một chút. Để tôi đo.',
+        'Nước ao sáng tối chênh bao nhiêu độ? Chưa đo thử.',
+        'Tôi đứng đây bao lâu rồi? …Ừm, lâu đến vậy à.',
+        'Lá cây ven ruộng mọc đối. Có lẽ. Để xem lại.',
+        'Đi dạo giúp suy nghĩ. Hiếm hoi là tôi đã kiểm chứng.',
+        'Bạn đi trái, tôi đi phải. …Không có lý do gì đâu.',
+      ],
+      // 用途：大地图点击伊珞时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Mưa… Ừm, mưa thật. Nãy tôi không để ý.',
+        'Có người nhắc tôi mới mặc áo mưa. À, may thật.',
+        'Tiếng giọt rơi to nhỏ khác nhau. Phải tìm nguyên do.',
+        'Sổ trong áo mưa, chưa viết được. Tạm ghi nhớ vậy.',
+        'Hình vũng tùy địa thế. Sân này không phẳng.',
+        'Mưa đến chiều à? Căn cứ đâu? …Mây à? Có lý.',
+        'Kính lúp dính mưa là mờ. Khó quan sát thật.',
+        'Ừm? Tôi đứng trong vũng à? …Thảo nào giày lạnh.',
+        'Tiếng mưa giúp tập trung. Ít nhất với tôi là vậy.',
+        'Tạnh mưa, tôi muốn xem đất nhú lên thứ gì.',
+      ],
     },
   },
   orders: {
@@ -1241,6 +1907,32 @@ export default {
       return: 'Gói quà để phần bạn đấy. Cầm đi cho tôi khỏi nghĩ mãi.',
       // 用途：茜梨资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Đầu dây để ngoài, kéo là mở… Thích thì quay lại bảo tôi nhé.',
+      // 用途：大地图点击茜梨时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Ra phơi nắng. …Có lười đâu, gói hàng buộc hết rồi.',
+        'Nút ở cổng chuồng cừu xấu quá. Tiện tay tôi buộc lại.',
+        'Bạt xe goòng hở kìa. …Thôi, để tôi che lại.',
+        'Gió biển làm lật cổ áo kìa. Đứng yên, tôi sửa cho.',
+        'Đi dạo mà bám theo tôi làm gì? …Thôi, cùng đi.',
+        'Hoa nhà ai nở mà thơm tới tận quầy thế nhỉ.',
+        'Tảng ven ao ngồi êm nhất. Đừng bảo bạn không biết.',
+        'Tôi đâu có đợi bạn đi qua. Vừa hay ra ngoài thôi.',
+        'Túi có kẹo, đúng một viên. …Này, cầm lấy.',
+        'Thùng mới khiêng ra kho dán nhãn lệch. Nhìn bực ghê.',
+      ],
+      // 用途：大地图点击茜梨时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Tôi che hết hàng mới ra. Lo vớ vẩn.',
+        'Mũ áo mưa lệch à? …Sao không nói sớm.',
+        'Lại quên áo mưa rồi hả? Qua đây, sát vào tôi.',
+        'Mưa giao chậm, khách sẽ giục. Để tôi nghĩ cách nói.',
+        'Lắm vũng quá. Bước đúng chỗ tôi qua, theo sát đấy.',
+        'Mưa gõ lên gói hàng… Nghe là thấy thót ruột.',
+        'Tôi buộc dây áo hai nút, gió khỏi giật. Áo bạn thì sao?',
+        'Mưa nghe hay đấy. …Tôi đâu bảo muốn nán lại.',
+        'Về thay giày ướt đi. Đừng để tôi thấy bạn cảm lạnh.',
+        'Tạnh rồi ra quầy uống trà nhé? …Tiện thôi.',
+      ],
     },
     male: {
       // 用途：奥林有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -1294,6 +1986,32 @@ export default {
       return: 'Quà đã niêm phong. Đợi bạn tới nhận.',
       // 用途：奥林资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Trao tận tay bạn rồi… Tốt quá.',
+      // 用途：大地图点击奥林时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Ra đi dạo. Kẹp đơn để ở quầy, hiếm khi tay rảnh.',
+        'Đi dạo thì cứ thong thả. Bạn muốn nói gì, cứ kể.',
+        'Thấy xe goòng là tôi nhớ lô nào đến lúc gửi.',
+        'Ngoài biển có thuyền. Chắc vừa giao hàng về.',
+        'Cừu vừa be với tôi. Nó nói xong tôi mới đi.',
+        'Trong sân, xe chở hàng hay đi đường này nhất.',
+        'Trời nắng. Hôm nay hàng khỏi cần bạt che mưa.',
+        'Dạo này bận không? Bận mấy cũng nhớ nghỉ nhé.',
+        'Kho lại khiêng mấy thùng ra. Chiều bận rồi đây.',
+        'Ven ao yên lắm. Ngồi đó nghĩ cho hết một câu.',
+      ],
+      // 用途：大地图点击奥林时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Mưa rồi. Trước khi ra tôi kéo bạt hai lượt rồi.',
+        'Cổ áo mưa bạn lỏng kìa, để tôi cài giúp.',
+        'Giao trễ vì mưa. Tôi sẽ báo trước cho khách.',
+        'Đừng vội. Trời mưa cứ đi chậm, tôi đi cùng.',
+        'Bánh xe qua vũng sẽ bắn nước. Bạn đứng vào trong.',
+        'Mưa lớn, tôi sợ nghe sót. Bạn nhắc lại giúp nhé.',
+        'Mưa đều thế này, chắc chưa tạnh trước chiều tối.',
+        'Mưa ít đơn. Vừa hay bổ sung sáp niêm phong.',
+        'Giày ướt à? Sau quầy có khăn khô đấy.',
+        'Sân trong mưa yên quá. Tôi thích nghe bạn nói thế này.',
+      ],
     },
   },
   merchant: {
@@ -1349,6 +2067,47 @@ export default {
       return: 'Quà đáp lễ ở chỗ tôi, đến lấy!',
       // 用途：赛琳资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Cầm chắc! Miễn phí, yên tâm!',
+      // 用途：大地图点击赛琳时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Sạp đông đấy. Tôi đi một vòng ngó giá cả.',
+        'Đồ ở sân này đem ra thị trấn đều bán được giá.',
+        'Lông cừu năm nay đẹp, tôi liếc là biết ngay.',
+        'Tàu ngoài biển chở hàng gì? Để tôi ngó trước đã.',
+        'Hàng xe goòng đem lên phía bắc bán gấp đôi. Thật đấy.',
+        'Đừng chỉ đi theo. Muốn mua gì, nói thẳng.',
+        'Đi nam về bắc bao năm, sân này thuộc hàng nhất nhì.',
+        'Có người vừa ép giá tôi. Ha, đừng hòng.',
+        'Về tôi vòng qua phía đông. Nghe bên đó thiếu đồ tốt.',
+        'Nắng đẹp, hong hàng một lát cho tươi màu hơn.',
+      ],
+      // 用途：大地图点击赛琳时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Mưa rồi, hàng phủ vải dầu rồi. Không thiếu món nào.',
+        'Mưa ế khách, vừa hay cho chân nghỉ một lát.',
+        'Áo mưa đổi ở phía nam đấy. Kín nước. Hàng tốt.',
+        'Mưa khó đi. Chuyến sau chắc lùi hai ngày.',
+        'Quên áo mưa à? Tôi có, bán rẻ cho… Đùa thôi.',
+        'Mưa xuống là vài món lên giá. Tôi biết cả.',
+        'Né vũng đi. Giày ướt thì chẳng đi xa được.',
+        'Lội mưa đi mua là khách cần thật. Tôi tính giá thật.',
+        'Bao năm buôn bán, đi ngày mưa nhiều hơn ngày nắng.',
+        'Tạnh mưa tôi bày hàng mới, cho bạn chọn trước.',
+      ],
+      mapWork: {
+        // 用途：大地图点击赛琳时，正在摊前挥手招揽路人的随机台词（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+        wave: [
+          'Lại xem nào! Hàng tốt không chờ đâu. Chậm là hết!',
+          'Đi ngang đừng chỉ nhìn. Sờ mới biết hàng tốt!',
+          'Ê, đằng kia! Ừ, bạn đấy, lại xem đi!',
+          'Giá ghi rõ rồi. Già trẻ như nhau, giá thật cả!',
+          'Rao hàng cũng là nghề. Giọng vang, mắt phải tinh.',
+          'Người kia liếc sang ba lần rồi. Thế nào cũng ghé.',
+          'Phụ tôi rao nhé? Chia bạn một phần mười, ha ha!',
+          'Hàng mới về! Từ phía bắc, chỉ có mấy món này thôi!',
+          'Mỏi tay vẫn vẫy. Khách thấy vui thì mới ghé.',
+          'Ai đi ngang, mua hay không cũng ghé xem nhé!',
+        ],
+      },
     },
     male: {
       // 用途：洛缇有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -1402,6 +2161,47 @@ export default {
       return: 'Quà đáp lễ trong thùng hàng. Đến lấy nhé.',
       // 用途：洛缇资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Cầm chắc. Đủ lạng đấy.',
+      // 用途：大地图点击洛缇时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Tôi nhờ cái cân trông sạp, ra đi vài bước.',
+        'Cừu kia béo tốt đấy. …Tôi không thu mua con sống.',
+        'Xe goòng chở được bao nhiêu? Tôi ngó là đoán sát.',
+        'Gió biển mặn. Cũng đến lúc lau cái cân rồi.',
+        'Dạo một vòng sân còn sướng hơn đi đường cả ngày.',
+        'Bạn đây rồi. Có chuyện định kể… Ờ, quên mất.',
+        'Cây ngoài ruộng lớn đều. Đem bán khỏi lựa.',
+        'Kho lại nhập hàng hả? Nghe bước chân là tôi biết.',
+        'Nắng làm người với cân đều ấm, nói năng cũng dịu.',
+        'Chậm thôi, ở cái tuổi tôi… Đùa đấy, tôi chưa già.',
+      ],
+      // 用途：大地图点击洛缇时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Mưa rồi. Cân bọc ba lớp vải, dày hơn cả áo tôi.',
+        'Áo mưa cũ vá hai lần rồi. Vẫn bền lắm.',
+        'Mưa chẳng ai lên đường. Thì nghỉ bán một hôm vậy.',
+        'Mưa đều nhỉ. Y như tôi cân hàng, chẳng dư chẳng thiếu.',
+        'Đường trơn, thong thả. Ngã hỏng cân thì tôi xót lắm.',
+        'Mưa hợp nói chuyện. Khách chẳng vội, tôi cũng thế.',
+        'Vũng in bóng trời đẹp nhỉ. …Tiếc là chẳng bán được.',
+        'Mưa là giá nhúc nhích. Để tôi cân nhắc trước đã.',
+        'Ướt rồi à? Qua sạp tôi đi, dưới đó có mái bạt.',
+        'Tạnh mưa, đợi bùn khô hai hôm tôi mới lên đường.',
+      ],
+      mapWork: {
+        // 用途：大地图点击洛缇时，正在摊前挥手招揽路人的随机台词（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+        wave: [
+          'Lại đây xem hàng. Cứ thong thả, xem kỹ rồi tính.',
+          'Bạn ơi, cân chuẩn đấy. Không tin cứ cân thử.',
+          'Đi ngang đừng ngại. Xem có mất tiền đâu.',
+          'Đi thong thả nhé… Ơ, hay quay lại xem chút đi?',
+          'Mời khách cũng như lau cân. Phải có kiên nhẫn.',
+          'Hàng mới đây, chỉ mấy món này. Hết là hết. Ha.',
+          'Bạn đằng kia trông quen… Đùa thôi, lại ngồi chơi!',
+          'Vẫy suốt, toàn người quen tới. Cũng hay.',
+          'Giá thật, cân đủ. Câu ấy tôi nói mười năm rồi.',
+          'Trời đẹp, đông người. Tay tôi phải vẫy mãi thôi.',
+        ],
+      },
     },
   },
 };

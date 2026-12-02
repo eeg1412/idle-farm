@@ -160,6 +160,32 @@ export default {
       return: 'Hediyen bende, işin bitince gel al.',
       // 用途：露斐资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Aldın mı? Bunu da listeden siliyorum.',
+      // 用途：大地图点击露斐时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Bir hava alayım. İşleri sıralamaktan gözüm yoruldu.',
+        'Baksana ağıla, koyunlar bile su içmek için sırada!',
+        'Az önce saydım, bugün avlu dünden daha kalabalık.',
+        'Havuzun yanındaki bank güzel. Liste bitsin, otururum.',
+        'Vagon hep vaktinde. Bazılarına ders olsun!',
+        'Ay, şu çime basma! Tarladakiler daha yeni uyardı.',
+        'Aramızda kalsın, cebimde bile iki iş kâğıdı var.',
+        'Biraz güneşleneyim, öğleden sonranın planı kolaylaşır.',
+        'Bil bakalım en başa hangi işi yazdım? Söylemem ki!',
+        'Avluyu bir turladım mı kim boşta, kim meşgul, anlarım.',
+      ],
+      // 用途：大地图点击露斐时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'İş kâğıtları cebimde. Üç kat yağlı kâğıda sardım!',
+        'Yağmurda avlu boş kalıyor. Listeyi rahatça toparlıyorum.',
+        'Ay, suya bastım! Gülme de çekiver beni.',
+        'Bu yağmurda dışarıdaki işleri erteleyelim bari.',
+        'Şakır şakır! Sanki işler yetişsin diye dürtüyorlar.',
+        'Yağmurluğun nerede? Saçağa koş, beklerim.',
+        'Yağmurda da boş duramam. Yarın ilk iş ne olsun?',
+        'Siperlik damlıyor. Yazarken başımı eğiyorum.',
+        'Havuz kabarmış. Balıkçıların bugün işi var!',
+        'Yağmur dinince beni bul. Biriken işleri bölüşürüz.',
+      ],
     },
     male: {
       // 用途：维诺有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -213,6 +239,32 @@ export default {
       return: 'Karşılık hediyen hazır, gel al.',
       // 用途：维诺资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Teslim tamam. …Aldığın için sağ ol.',
+      // 用途：大地图点击维诺时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Avlunun hava kaydı: Açık, hafif rüzgâr, olağan.',
+        'Defteri kapattım. Yürürken kayıtları düşünmemeye çalışırım.',
+        'Maden vagonu gidip gelince hep aynı süre geçiyor sayılır.',
+        'Tarlanın sıraları dümdüz. Doğrusu hoşuma gidiyor.',
+        'Bir koyun peşime takıldı. Kayda geçirmedim.',
+        'Öğleden sonra, günün kayıtlarını akıldan geçirmeye uygun.',
+        'Siz de mi yürüyüşe çıktınız? Aynı yöne mi gidiyoruz?',
+        'Depo önündeki kasalar pek düzgün. Bir daha baktım.',
+        'Üstünde yazı yazabileceğim düz bir taş arıyorum.',
+        'Eksik kayıt aklıma geldi. …Neyse, yanlış alarm.',
+      ],
+      // 用途：大地图点击维诺时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Yağmurluğumu en üst düğmesine kadar ilikledim.',
+        'Defter göğsümde, yağmurluğun içinde. Islanmaz.',
+        'Yağmurda mürekkep dağılır. Bugün kurşun kalem.',
+        'Su birikmiş. Lütfen benim bastığım yerlere basın.',
+        'Yağmur sabah sekizde başladı. Kayda geçirdim.',
+        'Dış işler ertelenecek. Tarihleri sırayla düzelteceğim.',
+        'Yağmurdan duyamadım. Lütfen tekrar eder misiniz?',
+        'Şemsiye mi? Yağmurlukla iki elim de boş kalıyor.',
+        'Su birikintisinde yansımam yamuk. Yine de bakıyorum.',
+        'Yağmur dinmeden avluyu bir turlayayım. Alışkanlık.',
+      ],
     },
   },
   estate: {
@@ -268,6 +320,47 @@ export default {
       return: 'Hediyen hazır, gel al lütfen.',
       // 用途：瑟菈资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Senin artık. Yolda sıkı tut.',
+      // 用途：大地图点击瑟菈时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Bizimkilere bakayım dedim. Bugün herkesin keyfi yerinde.',
+        'Avluda çiçekler açmış. Birkaç dal kesip masama koyayım.',
+        'Anahtarlar her adımda şıngırdar. Geldiğimi herkes bilir.',
+        'Tarladakiler güneşten yanmış. Soğuk çay yollatayım.',
+        'Havuzun yanı serindir. Yorulduysan orada otur biraz.',
+        'Albümdeki avlu, ilk geldiğin günkü gibi duruyor.',
+        'Bugün çiftlikten tatlı sesler geliyor. İçim rahat.',
+        'Yavaş yürü. Avlu ufak ama seyri güzel.',
+        'Depo kapısı yağ istiyor. Aklımda.',
+        'Hava ne güzel. Akşam yemeğini avluya kuralım mı?',
+      ],
+      // 用途：大地图点击瑟菈时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Yağmur başladı. Bilirsin, en sevdiğim hava.',
+        'Yağmurluk eski. Kol ağzı su alıyor ama olsun.',
+        'Herkes yağmurdan kaçınca avlu sessizleşti.',
+        'Dinle, depo çatısına vuran yağmur ne güzel bir ezgi.',
+        'Yer kaygan. Koluma gir… Dur, ben seninkine gireyim.',
+        'Tarlayı yağmur sular. Bizimkiler yarım gün dinlenir.',
+        'Mutfakta zencefil çorbası var. Islandıysan bir tas iç.',
+        'Yağmur çiftliğin rengini koyulttu. Taze mürekkep gibi.',
+        'Saçağın altındaki kovalar dolmuş. Yarına kalsın.',
+        'Yağmurda durma. Gel, burada saçak var.',
+      ],
+      mapWork: {
+        // 用途：大地图点击瑟菈时，正在扫地的随机台词（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+        sweep: [
+          'Yaprakları topluyorum. Sonra tarlaya gübre yaparız.',
+          'Avlu temiz olunca herkes daha rahat girip çıkar.',
+          'Bak, burayı süpürdüm, şurayı daha değil. Belli, değil mi?',
+          'Yeni bağlanmış süpürge. Hışır hışır, ele de oturuyor.',
+          'Biraz yana çekil lütfen. Ayakkabın toz olmasın.',
+          'Her gün süpürünce avlunun bakıldığı belli oluyor.',
+          'Bu taşı süpürürken ilk geldiğim yılı hatırlarım.',
+          'Bizimkiler yardım ederdi de ben süpürmeyi seviyorum.',
+          'Kapı önü temiz olunca misafire de yakışır.',
+          'Şurayı bitireyim, sana çay ısmarlayayım.',
+        ],
+      },
     },
     male: {
       // 用途：斐洛有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -321,6 +414,47 @@ export default {
       return: 'Hediyeni seçtim. Gel de zevkime bak.',
       // 用途：斐洛资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Nasıl? İyi seçmişim, değil mi?',
+      // 用途：大地图点击斐洛时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Oo, sen de mi gezintiye çıktın? Tam da bir fikrim var!',
+        'Tarla, ağıl, havuz ne güzel dizilmiş! Planı ben çizdim.',
+        'Maden ağzındaki boşluğa bir gölgelik kuralım mı?',
+        'Az önce koyunla lafladım. Yüzüme bile bakmadı.',
+        'Avluyu adımladım. Geçen seferden üç adım farklı. Tuhaf.',
+        'Denizin üstündeki bulut harita gibi, gördün mü?',
+        'O kadar hızlı gitme, lafım daha bitmedi!',
+        'Deponun arka yolunu biraz genişletmeyi düşünüyorum.',
+        'Keyfin yerinde bugün ha? Rüzgâr gibi yürüyorsun.',
+        'Gel bir bak. Şu plan biraz yamuk mu olmuş?',
+      ],
+      // 用途：大地图点击斐洛时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Yağmurda da çıkılır! Tahliye oluğu açık mı, bakayım.',
+        'Yağmurluk bir beden büyük. Yürürken yelken gibi!',
+        'Eyvah, su! …Tamam, haritayı kurtardım.',
+        'Yağmurda ölçüm yok, harita ıslanır. Patlayacağım!',
+        'Bak, patika göl olmuş. Orayı yükseltmek lazım.',
+        'Çok ses var! Sesim geliyor mu? Geliyor mu? Güzel!',
+        'Tam oturup seninle plan konuşmalık hava aslında.',
+        'Havuzun suyu kıyıya dayandı. Bunu not edeyim.',
+        'Kapüşon gözümün önüne düşüp duruyor. Tutuverir misin?',
+        'Yağmur dinince avlu yeni çizilmiş plan gibi olur.',
+      ],
+      mapWork: {
+        // 用途：大地图点击斐洛时，正在扫地的随机台词（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+        sweep: [
+          'Süpürmek de hüner ister! Rüzgâra uy, az yorul.',
+          'Hah, bu taş kalkmış. Süpürürken gördüm, sonra onarırım.',
+          'Ha! Süpürürken bir fikir geldi. Dinlemek ister misin?',
+          'Basma, yeni süpürdüm! …Neyse, bastın artık.',
+          'Bu yaprak hangi ağaçtan düştü? Gidip bakayım.',
+          'Zemin temiz olunca çizgiler görünür. Ölçmek kolaylaşır.',
+          'Sen de süpürge al. Bakalım kim önce bitirecek!',
+          'Avluyu süpürmek plan çizmekten daha yorucuymuş.',
+          'Köşeye gelince anlaşılıyor. Rüzgâr buraya doluyor.',
+          'Şurayı bitireyim, sana yeni planımı göstereyim.',
+        ],
+      },
     },
   },
   livestock: {
@@ -376,6 +510,47 @@ export default {
       return: 'Hediyen bende! Gel al!',
       // 用途：米绒资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Aldın mı? Beğendin mi? Beğendin mi?',
+      // 用途：大地图点击米绒时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Gezintideyim! Kuzu da peşime düştü, iki adımda yattı!',
+        'Bak bak! Şu bulut tombul bir koyun gibi, değil mi?',
+        'Hepsine ad koydum! Sayayım mı? Biraz uzun sürer ama!',
+        'Balıklar da bana bakıyor sanki! Acıktılar mı acaba?',
+        'Çimenler ne iştah açıcı! Koyunlar da öyle diyordur.',
+        'Kuzu elimi yaladı! Ay, nasıl gıdıklandım!',
+        'Kokuyu aldın mı? Taze çimen! Ne güzel hava!',
+        'Dört yapraklı yonca arıyorum! Bulursam kuzuya vereceğim.',
+        'Vagon çok gürültülü! Kuzular her geçişte sıçrıyor.',
+        'Gezinti bitince ağıla gideceğim. Sen de gel, hadi!',
+      ],
+      // 用途：大地图点击米绒时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Yağmur başladı! Kuzular ağıla üşüştü, çok tatlılar!',
+        'Yağmurluğum sarı! Kuzu kocaman çiçeğe benzetti!',
+        'Ay, suya bastım! Hihi, bir daha basayım!',
+        'Kuzular gök gürleyince korkuyor. Yanlarına döneyim!',
+        'Yağmur kapüşona pıt pıt vuruyor. Çok güzel ses!',
+        'Yağmurluğun yok mu? Gel, kapüşonu paylaşalım!',
+        'Yün ıslanınca ağırlaşıyor. Kuzular bugün dışarı çıkmasın!',
+        'Yağmur çimen gibi kokmuyor. Sen de fark ettin mi?',
+        'Kuzular da çıkıp şu sulara basmak ister mi acaba?',
+        'Gökkuşağı çıkar mı? Çıkarsa kuzulara göstereceğim!',
+      ],
+      mapWork: {
+        // 用途：大地图点击米绒时，正在给羊撒饲料的随机台词（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+        feed: [
+          'Yemek vakti! Sıraya girin, kapışmayın! …Dinleyen yok.',
+          'Yavaş yavaş! Kimse kapmayacak yemeğini!',
+          'Şuna bak! Yemi bütün suratına bulaştırmış, hahaha!',
+          'Ufaklık araya giremiyor! Ona gizlice bir avuç daha.',
+          'Yemi eşit saçayım! Tombul şişmesin, cılız aç kalmasın!',
+          'Sen de bir avuç atar mısın? Elini aç, şöyle!',
+          'Hışır hışır yiyorlar! Bütün gün dinlesem bıkmam!',
+          'Meee! Teşekkür ediyor, ben anlıyorum!',
+          'Bol bol yiyin de güçlenin, tamam mı, tamam mı?',
+          'Ay, elimi yalama! Elimde yem kalmadı!',
+        ],
+      },
     },
     male: {
       // 用途：塔珀有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -429,6 +604,47 @@ export default {
       return: 'Hediyen bende, yolun düşerse al.',
       // 用途：塔珀资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'İyi tut, yolda acele etme.',
+      // 用途：大地图点击塔珀时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Biraz güneş iyi geliyor. Kemiklerim bile gevşedi.',
+        'Avlu turu da hayvan gezdirmek kadar ağır gidiyor. Ha.',
+        'Şu koyunlara bak. Karnı tok, keyfi yerinde. Benden iyi.',
+        'Havuz kenarı serin. Dizgin örmeye hep oraya otururum.',
+        'Acele yok, ağır ağır. Bugün işler yolunda.',
+        'Güzel bir taş buldum. Sarıkız’ın toynağını törpülerim.',
+        'Tarla kenarı gür. Biçsem günlerce yeter hayvanlara.',
+        'Gel kokla. Rüzgârda kuru ot kokusu var. Oh.',
+        'Vagon biraz şangırdar. Hayvanlar artık alıştı.',
+        'Yoruldun mu? Şu saman yumuşak. Birlikte soluklanalım.',
+      ],
+      // 用途：大地图点击塔珀时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Yağmur başladı. Hayvanlar ağılda, çıkıp bir bakayım.',
+        'Yağmurluk dar biraz. Geçen yıl da idare ettik.',
+        'Çiseliyor. Toprak suyunu içsin de otlar güzel büyüsün.',
+        'Ağılın çatısını geçen gün onardım. Bu kez akmaz.',
+        'Sen de mi ıslanmaya çıktın? Ha, ikimiz de boşuz demek.',
+        'Yavaş git, kaygan. Düşersen canın yanar.',
+        'Yağmurun sesi uyku getiriyor. Dönünce kestireyim.',
+        'Yağmurda hayvanlar az yiyor. Bana da az iş düşüyor.',
+        'Ağıla dönünce köz patates yaparız, elin ısınır.',
+        'Suya bak. Halka halka… İnsanın içi duruluyor.',
+      ],
+      mapWork: {
+        // 用途：大地图点击塔珀时，正在给羊撒饲料的随机台词（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+        feed: [
+          'Hadi, yiyin bakalım. Ağır ağır, yem bol.',
+          'Şunu uzağa atayım. Kenarda duran inatçıya da kalsın.',
+          'Duyuyor musun? Kıtır kıtır. İştahları iyi.',
+          'Yeme az tuz kattım. Öyle seviyorlar.',
+          'Doyan yine öne sokuldu. Obur seni.',
+          'Bir avuç da sen at. Acele etme, elini şöyle savur.',
+          'Öyle iştahlı yiyorlar ki ben de acıktım. Ha ha.',
+          'İtişmeyin bakalım. Hepinize yeter.',
+          'Karınları doysun, öğleden sonra güneşlenirler.',
+          'Yem saçarken rüzgârı arkana alırsın.',
+        ],
+      },
     },
   },
   field: {
@@ -484,6 +700,47 @@ export default {
       return: 'Hediyen kulübede. Almayı unutma.',
       // 用途：莉芙资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'İyi tut. Dönünce iyice bak.',
+      // 用途：大地图点击莉芙时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Tarla kıyısında ayaklarım duruyor… Fidelere bir bakayım.',
+        'Dinle… Buğday hışırdıyor. Yaprakların sesi başka.',
+        'Ağılın oradaki toprak tarladakinden biraz koyu.',
+        'Koluma uğur böceği kondu. Kovalamadım.',
+        'Bulutlar ince. Güneş tam kararında, yapraklar yanmaz.',
+        'Havuzun kıyısında yosun çok güzel. Çöküp biraz baktım.',
+        '…Biraz yavaş yürü. Yetişirim.',
+        'Avludaki ağacın yaprak altları biraz beyazlamış.',
+        'Gelecek mevsim oraya ne eksem, diye düşünüyorum.',
+        'Avluda yürümeyi sen de sever misin? Sessiz, güzel.',
+      ],
+      // 用途：大地图点击莉芙时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Yağmur başladı… Bugün sulamak yok. Fideler suyunu alır.',
+        'Kapüşon biraz büyük. Tarlayı göremiyorum.',
+        'Dinle… Yağmur yaprağa başka, toprağa başka vuruyor.',
+        'Yağmur artarsa alçak sıralar su toplar. Bir bakayım.',
+        'Yağmurdan sonra filizler çıkar. Görmek istiyorum.',
+        '…Ayakkabım ıslandı. Olsun. Tarla da ıslak.',
+        'Solucanlar çıkmış. Yürürken onlara basma.',
+        'Böyle çise iyi. Toprak yumuşar, kökler derine iner.',
+        'Saçak altından yağmurun yaprakları parlatışını izledim.',
+        'Yağmurda tarla yeni sürülmüş toprak gibi kokuyor.',
+      ],
+      mapWork: {
+        // 用途：大地图点击莉芙时，正在田地浇水的随机台词（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+        water: [
+          'Su köklere. Yapraklara değmesin.',
+          'Ağır ağır dök… Toprak azar azar çeksin.',
+          'Bunlar suyu çabuk içiyor. Toprak daha erken kuruyor.',
+          '…Bak, yapraklar kalktı.',
+          'Bu sırayı bitirince sulama kabı boşalır.',
+          'Sabah sulamak iyi. Güneş henüz yakmıyor.',
+          'Su toprağa işlerken sesi duymak için çömelmek gerek.',
+          'Buna biraz daha vereyim. Dün solgundu.',
+          'Dener misin? Ağzı alçak tut, fideye doğrultma.',
+          'Toprağın rengi koyulaştı. Suyunu aldı.',
+        ],
+      },
     },
     male: {
       // 用途：芮可有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -537,6 +794,47 @@ export default {
       return: 'Hediyen bende, gel al.',
       // 用途：芮可资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'İyi tut. Kaybetme.',
+      // 用途：大地图点击芮可时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Bir tur atayım. Belki yere tohum düşmüştür.',
+        'Şu tuğla tohum sepetinin altına tam olur.',
+        'Koyun gübresi ziyan olmasın. Kuruyunca işe yarar.',
+        'Havuzdaki otları toplayıp gübre yapabiliriz.',
+        'Hı. Hava açık, toprak çabuk kurur.',
+        'Bu ipi kim atmış? İşe yarar daha, alayım.',
+        'Vagondan düşen taşlar yola döşenir.',
+        'Boşken bakayım, bir sıra daha ekecek yer var mı.',
+        'Bağcığın açılmış. Bağla, takılma.',
+        'Güneş iyi. Öğleden sonra tohumları serip kuruturum.',
+      ],
+      // 用途：大地图点击芮可时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Yağmur iyi. Su taşımaya gerek kalmaz.',
+        'Yağmurluğu eski çuvaldan yaptım. Su geçirmiyor.',
+        'Tohum torbaları içerde. Islanmaz.',
+        'Saçakta kovalar var. Suyu yarın tarlada kullanırım.',
+        'Yağmurda tarla yok. Çapayı onarırım.',
+        'Hı. Toprak suya doydu. Fidelere birkaç gün yeter.',
+        'Çamura basma. Yıkamaya su gider.',
+        'Yağmur arttı. Kanaldan biraz su salmalı.',
+        'Sen de mi çıktın? Yağmurluğun yok. Şu bezi başına tut.',
+        'Yağmurdan sonra toprak yumuşar. Sürmesi kolay.',
+      ],
+      mapWork: {
+        // 用途：大地图点击芮可时，正在田地浇水的随机台词（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+        water: [
+          'Su köke. Bir damla ziyan olmasın.',
+          'Kuyu suyu bedava ama idareli kullanmalı.',
+          'Hı. Bu sıra doydu. Sıradaki.',
+          'Fazlası kökü çürütür, azı işe yaramaz.',
+          'Kabın deliğini mumla tıkadım. Hâlâ işe yarar.',
+          'Orada durma. Ayakkabın ıslanır.',
+          'Akşam sulayınca su hemen uçup gitmez.',
+          'Bunlar iyi büyümüş. Emeğe değmiş.',
+          'Su yola mı döküldü? …Yazık.',
+          'Şurayı da sulayıp soluklanayım.',
+        ],
+      },
     },
   },
   mine: {
@@ -592,6 +890,32 @@ export default {
       return: '…Hediye. Gel al.',
       // 用途：诺珥资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: '…Hı. İyi tut.',
+      // 用途：大地图点击诺珥时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        '…Dışarısı. Aydınlık.',
+        'Rüzgâr. Madendekinden sıcak.',
+        '…Vagon. Gidiyor.',
+        'Deniz. Sesi… Maden gibi.',
+        'Koyun. …Bana bakıyor.',
+        '…Dışarı çıktım. Biraz yürüyüş.',
+        'Güneş. Gözüm kamaştı.',
+        'Havuz. …Gölgeler var.',
+        'Sen de… Yürüyorsun.',
+        '…Otlar. Yumuşak.',
+      ],
+      // 用途：大地图点击诺珥时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        '…Yağmur.',
+        'Yağmurluk. Su damlıyor.',
+        'Maden ağzı. Suya bakmalı.',
+        '…Yağmurun sesi. Güzel.',
+        'Yer kaygan. Yavaş.',
+        'Lamba. Siperliği takılı.',
+        '…Su. Aşağıya akıyor.',
+        'Sen. Yağmurluğun yok.',
+        'Yağmur. Madenin içi kuru.',
+        '…Suya bastım.',
+      ],
     },
     male: {
       // 用途：赛穆有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -645,6 +969,32 @@ export default {
       return: 'Hediyen lamba odasında. İş bitmeden al.',
       // 用途：赛穆资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Senindir. İyi tut.',
+      // 用途：大地图点击赛穆时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Hava almaya çıktım. Dışarının ışığı önce göz alıyor.',
+        'Vagon döndü. Saydım, bugün seferler tam vaktinde.',
+        'Önüne bakarak yürü. Avluda da çukurlar var.',
+        'Denizden iyi esiyor. Madenin havasından daha temiz.',
+        'Ağıl çitinde bir tahta gevşemiş. Oradakilere söylerim.',
+        'Dışarıdaki işleri bilmem. İzlemesi ilginç geliyor.',
+        'Deponun ışığı yanıyor. Biri mal sayıyor olmalı.',
+        'Feneri gündüz de taşırım. Onsuz içim rahat etmez.',
+        'Sen de mi yürüyorsun? İyi. Maden ağzına yaklaşma.',
+        'Tarlanın toprağı tüneldekinden çok daha yumuşak.',
+      ],
+      // 用途：大地图点击赛穆时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Yağmur başladı. Maden ağzındaki oluğu kontrol edeyim.',
+        'Yağmurluk kalın, madenden verdiler. Su geçirmiyor.',
+        'Yağmurda raylar ıslanır. Vagon yavaş gitmeli.',
+        'Maden ağzına gitme. Yağmurda taşlar gevşer.',
+        'Fenerin kapağı takılı. Yağmur söndüremez.',
+        'Yağmur dışarıda çıtırdar. Tünelde sesi boğuk çıkar.',
+        'Su sığ görünse de basma. Altında çukur olabilir.',
+        'Yağmur dinene dek maden ağzına yakın duracağım.',
+        'Siperliği indirirsen ensene su girmez.',
+        'Bu havada madene tek başına inilmez. Ben de giderim.',
+      ],
     },
   },
   fish: {
@@ -700,6 +1050,60 @@ export default {
       return: 'Hediyen bende, çabuk gel al!',
       // 用途：缇澜资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Sıkı tut! Beğendiysen yüksek sesle söyle!',
+      // 用途：大地图点击缇澜时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Yürüyüşte de yarış var! Avluyu ilk kim turlar? Hazır…',
+        'Denize bak! Dalgalar güzel bugün, değil mi?',
+        'Martı çöreğimi kapacaktı. Ters ters baktım, kaçtı!',
+        'Havuzdaki koca balığa ad koydum: Reis!',
+        'Koyunlar bile beni geçemez! Ha ha, denedik!',
+        'Güneş tam kararında! Birazdan denizde yüzerim!',
+        'Bu ne yavaşlık? Kaytarıyor musun, düşünüyor musun?',
+        'Vagon çok yavaş! Sırtımda balıkla bile geçerim!',
+        'Avluda en gür ses benimki! İnanmazsan yarışalım!',
+        'Bugün denizden esiyor! Mis gibi tuz kokusu!',
+      ],
+      // 用途：大地图点击缇澜时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Yağmurluk korkaklar için! …Peki, ben de giydim.',
+        'Bu da yağmur mu? Denizdeki yağmuru gör sen!',
+        'Su birikintisi! Bakalım kim daha uzağa atlayacak!',
+        'Yağmurda balık yüzeye çıkar. Dinince ağı toplarız!',
+        'Denize vuran yağmuru dinle! Bana alkış tutuyor sanki!',
+        'Teknelerin bağını kontrol ettim. Biri bile kaçmamış!',
+        'Bu ne hâl! Sanki denizden ben değil de sen çıktın!',
+        'Yağmurda denize açılamıyorum ya, içim içime sığmıyor!',
+        'Rüzgâr şapkamı iki kez uçurdu! Bir daha olursa denize atlarım!',
+        'Yağmur dinsin, kabuk toplayıp yarışalım! Kıyı dolar!',
+      ],
+      mapWork: {
+        // 用途：大地图点击缇澜时，正在给淡水池鱼投料的随机台词（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+        feed: [
+          'Yemek vakti! Bakalım kim en hızlı yüzüyor!',
+          'Yine o kaptı! Ha ha, aynı ben!',
+          'Uzağa saç! Bak, benimki en uzağa gitti!',
+          'Ağır kalanlar aç kalırsa bana kızmasın!',
+          'Su yüzeyi ağız dolu! İskele bile bu kadar şen değil!',
+          'Sen de saç! Bakalım kimin yanına daha çok balık gelir!',
+          'Yiyin de tombul olun! Ben de sizinle övüneyim!',
+          'Ha! Yüzüme su sıçrattı. Bunun huyu sert!',
+          'Hepsini birden atma, köşedekilere de bir avuç kalsın.',
+          'Nasıl da kapışıyorlar! Tıpkı yarışta ben!',
+        ],
+        // 用途：大地图点击缇澜时，正在海边钓鱼的随机台词（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+        fish: [
+          'Şamandıra oynadı! …Yok, rüzgârmış. Sayılmaz!',
+          'Balıkta hiç yenilmedim! Bugün de yenilmem!',
+          'Şşş! Ses etme, koca balık geliyor.',
+          'Rüzgâr karşıdan, misina eğri! Tam ustalık sınavı!',
+          'Balık beklemek insan beklemekten beter! Isır artık!',
+          'Sen de olta at! İlk tutan kazanır, yemek öbüründen!',
+          'Bu atış boşsa bir saat daha otururum!',
+          'Takıldı! Kovaya göz kulak ol, durma öyle!',
+          'Yemi tazeledim. Bu kez zafer benim!',
+          'Dalga ayağıma vurdu, oh! Balıklar da uyanmıştır artık!',
+        ],
+      },
     },
     male: {
       // 用途：泊恩有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -753,6 +1157,60 @@ export default {
       return: 'Hediyen kamarada. Almayı unutma.',
       // 用途：泊恩资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'İyi tut, suya düşmesin.',
+      // 用途：大地图点击泊恩时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Bacaklarımı açayım. Kürek teknede, o da dinlensin.',
+        'Şu koyun aynı tekne arkadaşım gibi boş boş bakıyor.',
+        'Deniz lavaş gibi dümdüz. Isırasım geldi.',
+        'Vagon yine şıngırdıyor. Şakalarımdan dakik çıktı.',
+        'Avluda yürümek teknede yürümekten daha kolaymış. Ha!',
+        'Havuzdaki balıklar borcum varmış gibi bakıyor.',
+        'Yeni bir şaka buldum. Bir sonu eksik.',
+        'Sen önden git, ben yine yolumu şaşırıp denize dalmayayım.',
+        'Biraz güneş iyi gelir. Sonra ağı dinç kafayla onarırım.',
+        'Martılar kavga ediyor. Ayırsam mı? Gücüm yetmez ki.',
+      ],
+      // 用途：大地图点击泊恩时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Balık suda, ben yağmurda. Islanmayan kalmadı.',
+        'Yağmurluk tekne arkadaşımdan. Tuzlu balık kokuyor!',
+        'Denize çıkılmıyor. Bizimkiler kamarada iskambil oynuyor.',
+        'Kapüşon su alıyor. Ensemde hafif yağmur var.',
+        'Dinle, sanki güverteye fasulye serpiyorlar.',
+        'Suya mı basalım? Ömrüm su içinde geçti, dolanalım.',
+        'Yağmur sert. Tekneleri çift düğümledim, merak etme.',
+        'Yağmurda şaka iyi. Gülen varsa da duyulmuyor!',
+        'Şemsiyen yok mu? Yağmurluğuma gir… Pek sığmadık.',
+        'Yağmur sonrası kabuk en çok nereye vurur, bilirim.',
+      ],
+      mapWork: {
+        // 用途：大地图点击泊恩时，正在给淡水池鱼投料的随机台词（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+        feed: [
+          'Yemek vakti, yemek vakti! Sıraya girin, araya kaynamayın.',
+          'Tombul olan yine kaptı! Biraz zayıfla be kardeş.',
+          'Bir avuç atınca sular kaynıyor, ha ha.',
+          'Ağızlar nasıl açıldı! Yemek zili çalınca aynı ben.',
+          'Yavaş yiyin. Kılçık takılırsa sırtınıza vuramam.',
+          'Yemin tadına baktım… Şaka şaka, bakmadım.',
+          'Köşedekiler utangaç. O tarafa biraz fazla atayım.',
+          'Yiyin de büyüyün. Büyüyünce beni unutmayın.',
+          'Sen de mi atacaksın? Elini indirme, gagalarlar.',
+          'Havuzdakiler denizdekilerden uslu. Çağırınca geliyorlar.',
+        ],
+        // 用途：大地图点击泊恩时，正在海边钓鱼的随机台词（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+        fish: [
+          'Şamandıra batıp çıkıyor… Aa, dalgaymış.',
+          'Balık tutarken sabır avlarız, arada da akşam yemeği.',
+          'Bu rüzgârda şapkam oltaya takılıp gidecek.',
+          'Geçen sefer delik çizme çıktı. Bugün çiftini arıyorum.',
+          'Şşş, balıklar dinliyor. Alçak sesle konuşalım.',
+          'Misinayı saldım. Şimdi balıklar sabırsızlansın.',
+          'Şu taşa otur. Dalga oraya ulaşmaz.',
+          'Oltayı tekne arkadaşım verdi. Balık yoksa suçu oltada.',
+          'Balık beklerken şaka iyi gider. Anlatayım mı?',
+          'Bugün büyük balık gelirse çorbanın yarısı senin.',
+        ],
+      },
     },
   },
   processing: {
@@ -808,6 +1266,32 @@ export default {
       return: 'Hediyen hazır, gel al!',
       // 用途：芮塔资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Aldın mı? Güzel, sıradaki!',
+      // 用途：大地图点击芮塔时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'İki adım atayım, hemen dönerim. İşim yarım kaldı.',
+        'Yol ne kadar geniş? Bir metre yirmi gibi. Sonra ölçerim.',
+        'Vagonun tekeri yamuk gidiyor. Duy, takır tukur!',
+        'Ağılın kapı kasası yamuk! Birine düzelttireyim.',
+        'Hızlan! Yürüyüşte de vakit kaybetme.',
+        'Biraz güneş, sonra iş başı. Elim alet arıyor.',
+        'Depodan çıkan malın kalitesine bir göz atayım.',
+        'Kıyıda rüzgâr sert, çizimimi az daha uçuruyordu!',
+        'Tarla sınırı düz mü? …Eh, çok sapmamış.',
+        'Bakıp durma. Yetiş, yürürken anlat.',
+      ],
+      // 用途：大地图点击芮塔时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Yağmur başladı! İşlemehanenin camını kapat, tahta şişer!',
+        'Yağmurluğun kollarını iki kat kıvırdım. Hâlâ engel!',
+        'Su bu kadar mı derin? Oluğu biraz genişletmeli.',
+        'Çizim yağmurluğumda. Bir köşesi ıslanmasın da!',
+        'Yağmurda iş ağır gidiyor. Sıkıldım, tura çıktım.',
+        'O çukura basma! Ayağını aşar, ölçtüm.',
+        'Yağmur sıkı bastırdı. Öyle çabuk dinmez.',
+        'Yağmur çok sesli, yüksek konuş!',
+        'Ayakkabı ıslandı. Değiştirip işe dönerim.',
+        'Yağmurda makineye bir kat daha yağ. Tamam, aklımda.',
+      ],
     },
     male: {
       // 用途：柯斐有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -861,6 +1345,32 @@ export default {
       return: 'Hediyen tezgâhta, gel al.',
       // 用途：柯斐资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'İyi tut. Bir yere çarpmasın.',
+      // 用途：大地图点击柯斐时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Biraz yürüyeyim. İşe ara verince kafam açılıyor.',
+        'Çit araları eşit. Yapan sabırlıymış.',
+        'Vagon tekeri ahşap, üstü demir. İçine bakmak isterim.',
+        'Denizden esiyor. Ahşap biraz nem çeker, aklımda olsun.',
+        'Acele etme. Avlu burada duruyor, kaçmaz.',
+        'Şu daldan güzel tokmak sapı olur. Daha kesilmez ama.',
+        'Artık ilk günkünden daha sağlam adım atıyorsun.',
+        'Depo kapısı gıcırdıyor. Bozuk değil, yağ istiyor.',
+        'Yürürken adımlarımı sayarım. İçim sakinleşir.',
+        'Ağıl tahtası kemirilmiş. Koyun da iyi tahtadan anlıyor.',
+      ],
+      // 用途：大地图点击柯斐时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Yağmur başladı. İşlemehanedeki tahtaları dün örttüm.',
+        'Yağmurluk sert ama giydikçe yumuşar. Yeni tokmak gibi.',
+        'Dinle, yağmur tahtaya başka, taşa başka vuruyor.',
+        'Hava nemli. Bugün talaş işi yok, ince iş yapacağım.',
+        'Yavaş yürü. Taştaki yosun kaydırır.',
+        'Su doğuya akıyor. Demek o taraf biraz daha alçak.',
+        'Bu havada oturup bir şeyi baştan anlatmak güzel olur.',
+        'Yağmurluğun eteği ıslandı. Döner, ateşte kuruturum.',
+        'Üşüdün mü? Bende soba yanıyor, oturabilirsin.',
+        'Yağmurdan sonra ağaç şişer. Tutkal işi birkaç gün bekler.',
+      ],
     },
   },
   refining: {
@@ -916,6 +1426,32 @@ export default {
       return: 'Hediyen hazır, gel al.',
       // 用途：塞菈资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'İyi tut. Tozlanmasın.',
+      // 用途：大地图点击塞菈时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Hava alayım. Bütün sabah atölyeyi sildim.',
+        'Avlu… Temiz sayılır. Şu yaprak hariç.',
+        'Vagon toz kaldırır. Arkasından gitme.',
+        'Deniz havası tuzlu. Gözlüğü dönünce sileceğim.',
+        'Koyunlar… Sevimli. Biraz kirli ama.',
+        'Havuz suyu berrak. Berrak olanı severim.',
+        'Ayakkabın çamurlu. …Geçtiğim yere basma.',
+        'Biraz güneş. Bezi de serip kurutayım.',
+        'Hı. Bir tur, sonra geri.',
+        'Şu taş dümdüz. Silsem ayna olur.',
+      ],
+      // 用途：大地图点击塞菈时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Yağmur yağdı, havadaki toz gitti. Güzel.',
+        'Yağmurluk yeni. Dün akşam sildim.',
+        'Yağmurluk çamur oldu… Dönünce silerim.',
+        'Yağmurda nem çok. Ocağı bir kez daha silmek gerek.',
+        'Suya basma. …Sana diyorum.',
+        'Yağmur suyu temiz sayılır. Yıkamak için biraz toplayalım.',
+        'Gözlüğüm yağmur damlası dolu. Göremiyorum.',
+        'Hı. Yağmurun huzurlu bir sesi var. Fena değil.',
+        'Tabanlar çamurlu. Atölyenin önüne paspas gerek.',
+        'Yağmur dinsin, avlu temiz olacak. Bekliyorum.',
+      ],
     },
     male: {
       // 用途：诺铎有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -969,6 +1505,32 @@ export default {
       return: 'Hediyen hazır, gel al.',
       // 用途：诺铎资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'İyi tut. Sağlam maldır.',
+      // 用途：大地图点击诺铎时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Biraz yürüyeyim. Süzgeç de insan da dinlenmeli.',
+        'Denizin renkleri kat kat. Tıpkı iyi bir süzüntü gibi.',
+        'Vagondaki taşın kalitesini uzaktan anlarım.',
+        'Havuz berrak mı? Bence… Daha berrak olabilir.',
+        'Gezinti de idman sayılır. Göz dinlenir, burun dinlenmez.',
+        'Tarladakiler er geç benim kabıma girer.',
+        'Etrafa mı bakıyorsun? Beni örnek alıyorsun demek. İyi.',
+        'Bu ışıkta sıvının rengi iyi görünür. Numunem yok ki.',
+        'Eldiveni çıkardım. Parmaklar havasızlıktan bembeyaz.',
+        'Hep süzgecin başındaymışım. Hıh, yürümeyi de bilirim.',
+      ],
+      // 用途：大地图点击诺铎时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Yağmur temiz görünür. İçinde çok şey var, içme.',
+        'Yağmurluğu ben seçtim. Sık dokuma, su geçirmez.',
+        'Yağmurda nem artar. Ateşi daha sabit tutmak gerek.',
+        'Şu suya bak. Çamur çöker, üstü durulur. Usul budur.',
+        'Yağmurun sesi çok. İyi, yalnız kalıp düşünürüm.',
+        'Sakin yağıyor. Öyle çabuk dinmez.',
+        'Islak eldiven çıkmıyor. Yağmurda takmıyorum.',
+        'Yer kaygan. Benim bastığım yerden gel, sağlamdır.',
+        'Hava yeni yıkanmış süzme bezi gibi kokuyor.',
+        'Yağmur dinince su getir. İçinde neler var, göstereyim.',
+      ],
     },
   },
   warehouse: {
@@ -1024,6 +1586,32 @@ export default {
       return: 'Hediyen bende, gel al.',
       // 用途：薇珀资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Aldın, depodan çıkış tamam!',
+      // 用途：大地图点击薇珀时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Tık! Avludaki on ikinci koyun. Öylesine sayıverdim.',
+        'Gezintiye sayacımla çıktım. Elim boş durmuyor.',
+        'Vagon bugün kaç sefer yaptı? Ben biliyorum, tahmin et!',
+        'Tarladakiler hasatta depoma gelecek. Tanışayım şimdiden.',
+        'Kaç adım attın, az önce saydım. Söyleyeyim mi?',
+        'Havuzda kaç balık mı var? Durmuyorlar ki sayayım!',
+        'Güneşlenmek de mola sayılır. Yerimi kapma.',
+        'Kıyıdaki tekneyi üç kez saydım. Beş kişi var.',
+        'Depo önünde kim yığdı bunları? Yamuk. Baştan dizilmeli.',
+        'Gezintide bir hesap aklıma geldi. Yazmadım, aklımda.',
+      ],
+      // 用途：大地图点击薇珀时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Yağmur başladı. Depo su alıyor mu, bir bakayım.',
+        'Sayaç yağmurluğun cebinde. Islanırsa tıklamaz.',
+        'Tık! Beşinci su birikintisi. Bugün de ne çok var!',
+        'Yağmurda az mal gelir. Boş kalmışken gezeyim.',
+        'Depo kapısında durma. Su girerse senden bilirim!',
+        'Yağmur çok sık. Damlaları sayamadım, pes.',
+        'Kasaları yükselttim. Su girse de ıslanmazlar.',
+        'Yağmurluk büyük. Rüzgâr dolunca şişkin kutu gibiyim.',
+        'Yağmurda müşteri az. Hesabı en iyi bugün tutturuyorum.',
+        'Yağmur dinince kasa taşımama yardım edersin, anlaştık?',
+      ],
     },
     male: {
       // 用途：米昂有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -1077,6 +1665,32 @@ export default {
       return: 'H-hediyen bende…',
       // 用途：米昂资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'A-aldın mı? İyi öyleyse.',
+      // 用途：大地图点击米昂时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Aa… Merhaba. B-ben biraz hava almaya çıktım.',
+        'Oradaki kasalar… Buradan da düzgün görünüyor.',
+        'K-koyun geliyor… Isırmaz, değil mi?',
+        'Avlu büyük… Depodan da büyük. Alışık değilim.',
+        'Vagonun sesi… Depodan da duyuyorum.',
+        'Deniz… Ucu bucağı yok. Sayamayınca tedirgin oluyorum.',
+        'Sen de mi yürüyorsun? O zaman… birlikte mi?',
+        'Şu taş… Biri az önce yerini değiştirdi.',
+        'Güneş… Biraz yakıyor. B-ben gölgede durayım.',
+        'Havuzun yanı sessiz… Sessiz yerleri severim.',
+      ],
+      // 用途：大地图点击米昂时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Y-yağmur başladı… Kasalar içerde, iyiler.',
+        'Yağmurluk… Biraz büyük. Kolları aşağı kayıyor.',
+        'Yağmur… Çok sesli. Beni duyabiliyor musun?',
+        'B-ben kapıdaki kasaları içeri aldım. Islanmadılar.',
+        'Su birikintisi… Dolanayım. Islak ayakkabı ses yapar.',
+        'Yağmurda… İnsan az. B-ben seviyorum aslında.',
+        'Yağmurluğun yok… İ-istersen bir tane getireyim mi?',
+        'Depo çatısında… Bir yer damlatıyor. Not aldım.',
+        'Yağmurluğa vuran damlalar… Hafif kapı tıkırtısı gibi.',
+        'Yağmur dinene dek… Saçak altında durayım biraz.',
+      ],
     },
   },
   research: {
@@ -1132,6 +1746,32 @@ export default {
       return: 'Hediyen bende, çabuk gel!',
       // 用途：芙缇资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Aldın mı? Söyle, beğendin mi?',
+      // 用途：大地图点击芙缇时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Gezintide de gözlem var! Karıncanın yükü kendinden iri!',
+        'Havuzda niye halkalar var? Balıktan mı, rüzgârdan mı?',
+        'Birkaç yaprak aldım! Defterimin arasına koyacağım!',
+        'Koyunlar neden hep aynı yöne bakarak otlar? Bilir misin?',
+        'Vagonun getirdiği taşlarda yeni bir şey olabilir!',
+        'Deniz bir mavi, bir yeşil! Bunu not etmeliyim!',
+        'Bu çiçek yeni! …Aa, görmüştüm, başka açıdanmış.',
+        'Gölgen sabahtan beri ne kadar kısalmış!',
+        'Avlunun seslerini saydım! En az yedi çeşit var!',
+        'Dur, kıpırdama! Omzunda hiç görmediğim bir böcek var!',
+      ],
+      // 用途：大地图点击芙缇时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Yağmur başladı! Solucanlar çıkmış, hepsini sayacağım!',
+        'Suya her damla düştüğünde bir halka daha! Ne güzel!',
+        'Defter yağmurlukta ama hemen not almak istiyorum!',
+        'Yağmurun tadı nasıl? …Hm, tadı yok. Yazayım bunu!',
+        'Bak, yaprak üstündeki damla neden yuvarlak?',
+        'Yağmurluk bunaltıyor ama defter ıslanmasın diye şart!',
+        'Salyangozlar çıkmış! Nereye gidiyorlar acaba?',
+        'Bir şişe yağmur suyu aldım. Bakalım içinde ne var!',
+        'Şimşekle gök gürültüsü arasında kaç saniye var? Sayıyorum!',
+        'Gökkuşağı çıkar mı? Enini ölçmek istiyorum!',
+      ],
     },
     male: {
       // 用途：伊珞有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -1185,6 +1825,32 @@ export default {
       return: 'Hediyen not defterinin yanında. Gel al.',
       // 用途：伊珞资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Aldın mı? …Heh, iyi.',
+      // 用途：大地图点击伊珞时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Hm… Yürüyüşe çıktım. Daha çok düşünmeye aslında.',
+        'Koyun hep aynı yerde duruyor. Tesadüf mü? Yine bakayım.',
+        'Dalgaların arası… Heh, kusura bakma, yine sayıyorum.',
+        'Bulut neye benziyor mu? …Çözülmemiş bir soruya bence.',
+        'Vagon izi dünkünden biraz derin. Bir ölçeyim.',
+        'Havuz sabah akşam kaç derece fark ediyor? Ölçmedim daha.',
+        'Burada ne kadar durdum? …Hm, o kadar oldu mu?',
+        'Yapraklar karşılıklı. Sanırım. Bir daha bakayım.',
+        'Yürümek düşündürür. Doğruladığım nadir sonuçlardan.',
+        'Sen soldan, ben sağdan. …Yok, özel bir sebebi yok.',
+      ],
+      // 用途：大地图点击伊珞时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Yağmur… Hm, evet. Fark etmemiştim.',
+        'Yağmurluğu hatırlattılar da giydim. Heh, iyi olmuş.',
+        'Damlaların sesi bir değil. Nedenine bakmak lazım.',
+        'Defter yağmurlukta. Yazamıyorum, aklımda tutayım.',
+        'Su birikintileri zemini gösteriyor. Avlu düz değil.',
+        'Akşama dek mi? Dayanağın ne? …Bulut mu? Olabilir.',
+        'Büyüteç damlayla bulanıyor. Yağmurda gözlem zor.',
+        'Hı? Suyun içinde miyim? …Heh, ayağım niye soğuk belli.',
+        'Yağmur sesi odaklanmayı sağlıyor. En azından bende.',
+        'Yağmur dinsin. Topraktan ne çıkmış, bakmak istiyorum.',
+      ],
     },
   },
   orders: {
@@ -1240,6 +1906,32 @@ export default {
       return: 'Paketi sana ayırdım. Al da aklım kalmasın.',
       // 用途：茜梨资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'İpin ucunu dışta bıraktım. Çekince açılır. Beğenirsen söyle.',
+      // 用途：大地图点击茜梨时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Güneşlenmeye çıktım… Kaytarmıyorum, paketler bağlı.',
+        'Ağılın ipini ne çirkin bağlamışlar. Yeniden bağladım.',
+        'Vagonun yükü açık kalmış… Neyse, örterim ben.',
+        'Kıyıda rüzgâr sert. Yakan kalkmış. Dur, düzelteyim.',
+        'Yürüyüş bu, niye peşimdesin? …İyi, gel beraber gidelim.',
+        'Kimin çiçeği açtıysa tezgâha kadar kokusu geldi.',
+        'Havuz yanında en iyi oturulan taşı biliyorsundur artık.',
+        'Seni beklemiyordum. Öylesine çıktım işte.',
+        'Cebimde şeker var, bir tane. …Al bakalım.',
+        'Depodan çıkan kasaların etiketi yamuk. Gözüme batıyor.',
+      ],
+      // 用途：大地图点击茜梨时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Çıkmadan yükü örttüm. Boşuna telaşlanma.',
+        'Kapüşonum mu yamuk? …Daha önce söyleseydin ya.',
+        'Yine yağmurluk giymemişsin. Gel, yanıma sokul.',
+        'Teslimat gecikir. Müşteri sorarsa ne desem acaba.',
+        'Su çok. Benim bastığım yerlere bas, ayrılma.',
+        'Yağmur pakete vurunca… İçim rahat etmiyor.',
+        'Yağmurluğa çift düğüm attım. Rüzgâr açamaz. Seninki?',
+        'Yağmurun sesi güzel… Kalmak istiyorum demedim ama.',
+        'Islak ayakkabını değiştir. Üşüttüğünü görmeyeyim.',
+        'Yağmur dinince tezgâhta çay içelim mi? …Yol üstü işte.',
+      ],
     },
     male: {
       // 用途：奥林有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -1293,6 +1985,32 @@ export default {
       return: 'Hediye mühürlü, gelmeni bekliyorum.',
       // 用途：奥林资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Eline ulaştı. …İyi.',
+      // 用途：大地图点击奥林时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Sipariş dosyası tezgâhta. Ellerim boşken yürüyeyim.',
+        'Acele yok. Anlatacağın varsa ağır ağır anlat.',
+        'Vagonu görünce sıradaki sevkiyat aklıma geliyor.',
+        'Denizde bir tekne var. Teslimattan dönüyordur.',
+        'Koyun bana meledi. Sözünü bitirmesini bekledim.',
+        'Yük arabalarının en sık geçtiği avlu yolu bu.',
+        'Hava açık. Bugünkü yükü örtmeye gerek yok.',
+        'Bu aralar yoğun musun? Arada dinlenmeyi unutma.',
+        'Depodan yine kasalar çıktı. Öğleden sonra iş çok.',
+        'Havuz kenarı sessiz. İnsan cümlesini tamamlayabiliyor.',
+      ],
+      // 用途：大地图点击奥林时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Çıkmadan yağmur örtüsünü iki kez gerdim.',
+        'Yağmurluğunun yakası gevşek. İlikleyeyim mi?',
+        'Yağmurda teslimat gecikir. Müşteriye önceden söylerim.',
+        'Acele etme, yağmurda yavaş yürüyelim. Ben yanındayım.',
+        'Arabanın tekeri su sıçratır. Biraz içeri çekil.',
+        'Yağmurdan bir kısmını kaçırdım. Tekrar eder misin?',
+        'Yağmur düzenli yağıyor. Akşamdan önce dinmez gibi.',
+        'Yağmurda sipariş az. Mum mühürleri tamamlayayım.',
+        'Ayakkabın ıslandı mı? Tezgâh arkasında kuru bez var.',
+        'Avlu yağmurda sessiz. Seni böyle dinlemek hoşuma gidiyor.',
+      ],
     },
   },
   merchant: {
@@ -1348,6 +2066,47 @@ export default {
       return: 'Hediyen bende, gel al!',
       // 用途：赛琳资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'İyi tut! Ücretsiz, merak etme!',
+      // 用途：大地图点击赛琳时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Tezgâh kalabalık. Ben de çıktım, piyasaya bakıyorum.',
+        'Bu avlunun malı kasabada iyi para eder.',
+        'Bu yıl yünün kalitesi iyi. Bakınca anlaşılıyor.',
+        'Denizden gelen teknede ne mal var, ilk ben bakayım.',
+        'Vagondaki mal kuzeyde iki katına gider. Ciddiyim.',
+        'Peşimden dolanma, ne alacaksan söyle.',
+        'Diyar diyar gezdim. Bunun gibi avlu zor bulunur.',
+        'Biri fiyat kırdırmaya çalıştı. Hah, avucunu yaladı!',
+        'Dönüşte doğudan geçeceğim. İyi kumaş kıtmış orada.',
+        'Güneş güzel. Malı havalandırınca rengi parlar.',
+      ],
+      // 用途：大地图点击赛琳时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Yağmur başladı. Raflara muşamba çektim. Mal tam.',
+        'Yağmurda iş kesat. Ben de soluklanıyorum.',
+        'Yağmurluğu güneyde takas ettim. Su geçirmez, iyi mal.',
+        'Yağmur yolları bozar. Birkaç gün geç çıkarım artık.',
+        'Yağmurluğun yok mu? Ucuza veririm… Şaka şaka.',
+        'Yağmur başladı mı bazı mallar zamlanır. Ben bilirim.',
+        'Suya basma. Ayakkabın ıslakken fazla yol gidemezsin.',
+        'Yağmurda gelen ciddi alıcıdır. Ona gerçek fiyatı veririm.',
+        'Al sat derken yağmurda güneşten çok yol yaptım.',
+        'Yağmur dinsin, yeni malları dizeyim. İlk sen seç.',
+      ],
+      mapWork: {
+        // 用途：大地图点击赛琳时，正在摊前挥手招揽路人的随机台词（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+        wave: [
+          'Gel bak! İyi mal beklemez, geç kalırsan biter!',
+          'Yolcu! Bakmakla olmaz, dokun da kalitesini gör!',
+          'Heey! Oradaki, sana diyorum. Gel, bir bak!',
+          'Fiyat yazıyor. Yaşlı genç fark etmez, şişirme yok!',
+          'Çağırmak da hüner ister. Ses gür, göz açık olacak.',
+          'Şu kişi üç kez baktı. Kesin uğrayacak.',
+          'Sen de seslen! Payın onda bir, ha ha!',
+          'Yeni mal geldi! Kuzeyden, eldekiler bu kadar!',
+          'Kol yorulsa da sallayacaksın. Müşteri canlılık ister.',
+          'Geçip gitme, almasan da bir bak!',
+        ],
+      },
     },
     male: {
       // 用途：洛缇有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -1401,6 +2160,47 @@ export default {
       return: 'Hediyen mal sandığında. Gel al.',
       // 用途：洛缇资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'İyi tut. Ağırdır.',
+      // 用途：大地图点击洛缇时，晴天闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapChat: [
+        'Tezgâha terazi bakıyor. Ben bir tur atayım dedim.',
+        'Koyun iyi semirmiş. …Canlı hayvan almam ama.',
+        'Vagon kaç yük çeker? Göz kararı epey yakın söylerim.',
+        'Deniz havası tuzlu. Pirinç teraziyi silmeli.',
+        'Bir avlu turu, bütün gün yol gitmekten daha rahat.',
+        'Buradasın demek. Bir şey diyecektim… Unuttum.',
+        'Tarladakiler hep aynı boy. Satarken ayıklamak gerekmez.',
+        'Adımlardan belli. Depoya yine mal geldi, değil mi?',
+        'Güneş beni de teraziyi de ısıtır. Dilim yumuşar.',
+        'Yavaş, benim yaşımda… Şaka, daha yaşlanmadım.',
+      ],
+      // 用途：大地图点击洛缇时，雨天穿雨衣闲逛的随机闲聊（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+      mapRain: [
+        'Yağmur! Terazi üç kat beze sarılı, benden kalın.',
+        'Yağmurluk eski. İki yama yedi, hâlâ sağlam.',
+        'Yağmurda yola çıkan yok. Ticaret de bir gün dinlensin.',
+        'Bak ne eşit yağıyor. Terazim gibi, ne eksik ne fazla.',
+        'Yol kaygan, ağır git. Terazim düşerse içim acır.',
+        'Yağmurda muhabbet güzel. Müşteri de ben de acele etmeyiz.',
+        'Suya gök yansımış. Güzel… Satılmıyor, yazık.',
+        'Yağmurda fiyat oynar. Kafamda bir tartayım.',
+        'Islandın mı? Tezgâhıma gel, üstünde bez örtü var.',
+        'Yağmur dinsin, çamur iki gün kurusun. Sonra çıkarım.',
+      ],
+      mapWork: {
+        // 用途：大地图点击洛缇时，正在摊前挥手招揽路人的随机台词（开场教学式头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行；本池单句全角 34 以内
+        wave: [
+          'Gel, mallara bir bak. Acele yok, iyice incele.',
+          'Terazim şaşmaz. İnanmazsan kendin tart.',
+          'Geçenler çekinmesin. Bakmak bedava.',
+          'Güle güle… Dur, bir daha bakmaz mısın?',
+          'Müşteri çağırmak teraziyi silmek gibi. Sabır işi.',
+          'Yeni mal geldi. Bu kadar, bitince yok. Ha.',
+          'Oradaki! Tanıdık geldin… Şaka, gel de otur.',
+          'El salladım salladım, hep tanıdıklar geldi. İyi bari.',
+          'Fiyatı dürüst, ağırlığı tam. On yıldır böyle derim.',
+          'Hava açık, gelen çok. El sallamaya devam.',
+        ],
+      },
     },
   },
 };

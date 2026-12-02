@@ -38,6 +38,8 @@
 | 芙缇／伊珞 | फ़ूती／ईलो | 研发管理员 | [角色原名](../../src/locales/en-US/managers.js) |
 | 茜梨／奥林 | सेरी／ओरिन | 订单管理员 | [角色原名](../../src/locales/en-US/managers.js) |
 | 赛琳／洛缇 | सेलीन／लोटी | 行脚商 | [角色原名](../../src/locales/en-US/managers.js) |
+| 老黄 | बूढ़ा पीला | 塔珀提到的牲口昵称 | [既有印地语对白](../../src/locales/hi-IN/dialogue.js) |
+| 老大 | सरदार | 缇澜给池中大鱼起的昵称 | 自拟 |
 | 紫苏／山椒／香柚 | शिसो／सांशो／युज़ु | 调味植物与柑橘的音译 | [日本农林水产省和食指南](https://www.maff.go.jp/j/shokusan/gaisyoku/pamphlet/pdf/washoku_english.pdf#page=47) |
 | 大福／御萩／铜锣烧／羊羹 | दाइफ़ुकु／ओहागी／दोरायाकी／योकान | 日本点心音译 | [日本农林水产省传统点心](https://www.maff.go.jp/e/policies/market/dento_syoku/bunrui/kasirui.html) |
 | 白玉／玄米茶 | शिरातामा／गेनमाइचा | 米粉团子与烘米绿茶 | [白玉](https://www.maff.go.jp/e/policies/market/k_ryouri/search_menu/7330/index.html)，[玄米茶](https://www.maff.go.jp/e/data/publish/attach/pdf/index-151.pdf#page=5) |

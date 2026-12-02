@@ -120,3 +120,4 @@ Türkçe oyun metinlerinde kullanılan adlar ve özel terimler.
 | 赛琳 | Selin | Karakter | 自拟 |
 | 洛缇 | Loti | Karakter | 自拟 |
 | 老黄 | Sarıkız | Diyalog adı | 自拟 |
+| 老大 | Reis | Balık lakabı | 自拟 |
