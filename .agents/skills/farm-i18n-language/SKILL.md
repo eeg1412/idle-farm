@@ -34,6 +34,12 @@ const loaders = {
 
 ## 3. 建立语言包
 
+**文件编码**：全部文件为 UTF-8（无 BOM），与目标语言无关。日文不用 Shift_JIS／EUC-JP，繁体不用 Big5，简体不用 GBK／GB2312；语言代码只决定文字内容，不决定文件编码。
+
+- 用编辑工具写文件。必须用 PowerShell 写入时，禁止 `Set-Content`、`Add-Content`、`Out-File` 与 `>` 的默认编码（Windows PowerShell 5.1 会写成系统代码页或带 BOM），改用 `[System.IO.File]::WriteAllText($path, $text, (New-Object System.Text.UTF8Encoding $false))`。
+- 写入后读回文件，确认译文字符正常显示、无乱码（如 `�`、`ç»`、`繧`），文件开头无 BOM（前三字节不是 `EF BB BF`）。
+- 换行符与 `src/locales/zh-CN/` 现有文件一致。
+
 1. 复制 `src/locales/zh-CN/` 的文件结构到 `src/locales/<code>/`：`index.js` 与[分类表](../../../docs/i18n.md#分类)中的全部分类文件，文件名、对象嵌套与键完全一致。
 2. `index.js` 的 `meta` 只含排版设置：
    - `fontFamily`：只用系统字体栈，按该语言常用系统字体排列，末尾为通用族名。例：繁体 `'system-ui, "PingFang TC", "Microsoft JhengHei", sans-serif'`；英文 `'system-ui, "Segoe UI", Roboto, sans-serif'`。现行设定不下载字体文件；目标语言的文字在主流设备系统字体中缺失，或需要特定风格字体时，报告 PM，由用户决定字体授权、体积与缓存方案。
@@ -108,6 +114,7 @@ const loaders = {
 
 - [ ] `locales` 与 `loaders` 已登记，`matches` 覆盖目标地区且不误夺其他语言的标签。
 - [ ] `src/locales/<code>/` 分类文件与键集合和简体中文一致（`items.js`／`subjects.js` 缺译项列出）。
+- [ ] 全部新文件与术语表为 UTF-8（无 BOM），读回无乱码。
 - [ ] 参数、「」、台词池条数与顺序、固定名词译法已逐条核对。
 - [ ] 专有名词已登记术语表；上网查证的词附链接，「未证实」译名已列出待用户确认。
 - [ ] `meta.fontFamily` 与 `lineBreak` 已设置。
