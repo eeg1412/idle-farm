@@ -1,0 +1,153 @@
+// 越南语，覆盖全部越南语标签（vi）。
+export default {
+  // 用途：件数，count 为缩写数字，嵌在行、统计与提示中｜上限：全角 3／半角 6（不含数字）
+  pieces: '{count} món',
+  // 用途：金币金额，amount 为缩写数字｜上限：全角 4／半角 8（不含数字）
+  coins: '{amount} vàng',
+  // 用途：金币不足时的差额提示（货架卡灰字 13px、按钮红色原因浮字 15px，宽约 284px），amount 为缩写数字｜上限：全角 18／半角 34
+  coinShortfall: 'Thiếu {amount} vàng',
+  // 用途：顶部金币余额行标题，左侧附金币图标（行标题区约 125px，16px 字）｜上限：全角 7／半角 14
+  balance: 'Số dư vàng',
+  // 用途：尚无批次时的空状态标题（卡内文字宽 276px，15px 粗体）｜上限：全角 18／半角 33
+  empty: 'Chưa nhập hàng.',
+  tab: {
+    // 用途：买入／卖出页签（两枚并排，每枚文字区约 136px，16px 字）｜上限：全角 8／半角 15
+    buy: 'Mua',
+    // 用途：同上｜上限：全角 8／半角 15
+    sell: 'Bán',
+  },
+  restock: {
+    // 用途：页内手动换货按钮，count 为剩余次数（按钮文字区约 272px，16px 字）｜上限：全角 17／半角 30
+    button: 'Đổi hàng · Còn {count} lượt',
+    // 用途：手动换货弹窗标题（标题区 192px，26px 字）｜上限：全角 7／半角 13
+    title: 'Đổi hàng thủ công',
+    // 用途：手动换货弹窗正文（284px，16px 字）｜上限：每行全角 17／半角 32，最多 2 行
+    body: 'Đổi toàn bộ hàng bày bán và mặt hàng cần mua.',
+    // 用途：弹窗数据行标题（行标题区约 142px，16px 字）｜上限：全角 8／半角 16
+    remaining: 'Còn lại hôm nay',
+    // 用途：弹窗数据行值，count 为次数｜上限：全角 8／半角 16
+    times: '{count} lượt',
+    // 用途：弹窗确认按钮（两键并排，文字区约 122px，16px 字）｜上限：全角 7／半角 13
+    confirm: 'Xác nhận đổi hàng',
+    // 用途：确认换货灰显时的红色原因浮字（宽约 284px，15px 字）｜上限：全角 18／半角 34
+    usedUp: 'Hôm nay đã đổi hàng rồi',
+    // 用途：同上（未开摊）｜上限：全角 18／半角 34
+    notOpen: 'Thương nhân lưu động chưa mở quầy',
+  },
+  quantity: {
+    // 用途：数量编辑行标题，pieces 为件数文字（卡内行标题区约 144px，16px 字）｜上限：全角 9／半角 16
+    selected: 'Đã chọn {pieces}',
+    // 用途：数量快捷键「1 件」（四键并排，每键文字区约 56px，14px 字）｜上限：全角 4／半角 7
+    one: '1 món',
+    // 用途：比例快捷键灰显时的红色原因浮字（宽约 284px，15px 字）｜上限：全角 18／半角 34
+    percentEmpty: 'Tỷ lệ này chưa đủ một món',
+    // 用途：改选为可交易上限的按钮，pieces 为件数文字（按钮文字区约 256px，16px 字）｜上限：全角 16／半角 29
+    reselect: 'Chọn lại {pieces}',
+  },
+  shelf: {
+    // 用途：货架为空时的空状态标题（276px，15px 粗体）｜上限：全角 18／半角 33
+    empty: 'Tạm hết hàng trên kệ.',
+    // 用途：货架商品名下的说明行，price 为金币文字、pieces 为件数文字（文字区约 230px，13px 字）｜上限：全角 17／半角 32
+    detail: '{price}/món · Còn {pieces}',
+    // 用途：货架卡灰字（卡内宽 288px，13px 字）｜上限：全角 22／半角 40
+    soldOut: 'Hết hàng',
+    // 用途：货架卡灰字（金额不可用时）｜上限：全角 22／半角 40
+    noCoins: 'Thiếu vàng',
+  },
+  wanted: {
+    // 用途：无求购品时的空状态标题（276px，15px 粗体）｜上限：全角 18／半角 33
+    empty: 'Đợt này không có mặt hàng cần mua.',
+    // 用途：求购商品名下的说明行，multiplier 为倍数、price 为金币文字（约 230px，13px 字）｜上限：全角 17／半角 32
+    detail: 'Thu mua ×{multiplier} · {price}/món',
+    // 用途：求购卡三栏统计标题（每栏文字区约 88px，13px 字）｜上限：全角 6／半角 12
+    inventory: 'Trong kho',
+    // 用途：同上｜上限：全角 6／半角 12
+    remaining: 'Còn mua',
+    // 用途：同上｜上限：全角 6／半角 12
+    sellable: 'Có thể bán',
+    // 用途：求购卡灰字（卡内宽 288px，13px 字）｜上限：全角 22／半角 40
+    full: 'Đợt này đã mua đủ.',
+    // 用途：求购卡灰字｜上限：全角 22／半角 40
+    noStock: 'Kho chưa có mặt hàng này.',
+    // 用途：求购卡绿色按钮（按钮文字区约 256px，16px 字）｜上限：全角 16／半角 29
+    choose: 'Chọn số lượng',
+  },
+  unavailable: {
+    // 用途：成交底栏灰字（底栏宽 284px，13px 字）｜上限：每行全角 21／半角 39，最多 2 行
+    none: 'Hãy chọn ít nhất 1 món.',
+    // 用途：同上，pieces 为件数文字｜上限：每行全角 21／半角 39，最多 2 行
+    shelfShort: 'Trên kệ chỉ còn {pieces}.',
+    // 用途：同上，coins 为金币文字｜上限：每行全角 21／半角 39，最多 2 行
+    coinsShort: 'Thiếu {coins}.',
+    // 用途：同上，pieces 为件数文字｜上限：每行全角 21／半角 39，最多 2 行
+    wantedShort: 'Thương nhân chỉ mua thêm {pieces}.',
+    // 用途：同上，pieces 为件数文字｜上限：每行全角 21／半角 39，最多 2 行
+    stockShort: 'Kho chỉ còn {pieces}.',
+    // 用途：同上｜上限：每行全角 21／半角 39，最多 2 行
+    other: 'Không thể giao dịch số lượng này.',
+  },
+  blocked: {
+    // 用途：成交按钮灰显时点按的红色原因浮字（宽约 284px，15px 字）｜上限：全角 18／半角 34
+    none: 'Chọn số lượng trước nhé',
+    // 用途：同上｜上限：全角 18／半角 34
+    shelf: 'Trên kệ không còn đủ hàng',
+    // 用途：同上（差额不可用时）｜上限：全角 18／半角 34
+    coins: 'Chưa đủ vàng',
+    // 用途：同上｜上限：全角 18／半角 34
+    wanted: 'Thương nhân không mua nhiều đến thế',
+    // 用途：同上｜上限：全角 18／半角 34
+    stock: 'Kho của bạn không đủ hàng',
+    // 用途：同上｜上限：全角 18／半角 34
+    other: 'Hãy thử lại với số lượng khác',
+  },
+  trade: {
+    summary: {
+      // 用途：成交底栏数据行标题，pieces 为件数文字（行标题区约 142px，16px 字）｜上限：全角 8／半角 16
+      buy: 'Mua {pieces}',
+      // 用途：同上｜上限：全角 8／半角 16
+      sell: 'Bán {pieces}',
+    },
+    // 用途：成交底栏灰字，coins 为金币文字（284px，13px 字）｜上限：每行全角 21／半角 39，最多 2 行
+    balance: 'Đủ vàng · Số dư {coins}',
+    // 用途：成交底栏灰字（拖动滑杆时）｜上限：每行全角 21／半角 39，最多 2 行
+    release: 'Thả tay để chốt số lượng',
+    // 用途：成交底栏灰字｜上限：每行全角 21／半角 39，最多 2 行
+    reserving: 'Đang giữ hàng đã chọn…',
+    // 用途：成交底栏灰字｜上限：每行全角 21／半角 39，最多 2 行
+    reserveFailed: 'Không giữ được hàng đã chọn. Hãy chọn lại số lượng.',
+    // 用途：成交底栏灰字，pieces 为件数文字｜上限：每行全角 21／半角 39，最多 2 行
+    reserved: 'Đã giữ {pieces} trong kho',
+    // 用途：报价变化时的底栏灰字，detail 为 newPrice 或 reserveChanged 或空｜上限：每行全角 21／半角 39，最多 2 行
+    updated: 'Báo giá đã đổi. {detail}',
+    // 用途：嵌入 updated 的单价说明，price 为金币文字｜上限：全角 14／半角 26
+    newPrice: 'Đơn giá mới là {price}/món.',
+    // 用途：嵌入 updated 的保留量说明｜上限：全角 14／半角 26
+    reserveChanged: 'Mức ảnh hưởng của lượng giữ lại đã đổi.',
+    // 用途：成交底栏灰字，pieces 为件数文字｜上限：每行全角 21／半角 39，最多 2 行
+    reserveMax: 'Lần này có thể dùng tối đa {pieces} hàng giữ lại.',
+    // 用途：成交底栏确认按钮（报价已变化时；两键并排，文字区约 122px，16px 字）｜上限：全角 7／半角 13
+    confirmNew: 'Chốt giá mới',
+    confirm: {
+      // 用途：成交底栏确认按钮｜上限：全角 7／半角 13
+      buy: 'Xác nhận mua',
+      // 用途：同上｜上限：全角 7／半角 13
+      sell: 'Xác nhận bán',
+    },
+    // 用途：卖出确认灰显（预留中）时的红色原因浮字（宽约 284px，15px 字）｜上限：全角 18／半角 34
+    preparing: 'Đang chuẩn bị hàng cho giao dịch này. Chờ một chút nhé.',
+  },
+  gate: {
+    // 用途：开摊条件卡标题（右侧另有旁注，标题区约 170px，19px 字）｜上限：全角 8／半角 16
+    title: 'Điều kiện mở quầy',
+    // 用途：开摊条件卡标题右侧旁注（约 90px，15px 字）｜上限：全角 6／半角 10
+    aside: 'Thương nhân chưa đến',
+    // 用途：开摊条件一，count 为种类数（卡内宽 280px，16px 字）｜上限：每行全角 17／半角 31，最多 2 行
+    production: 'Sản xuất {count} loại ở trang trại, Xưởng sơ chế và Xưởng chế tạo',
+    // 用途：开摊条件一进度灰字，count 为已生产种类、target 为目标（280px，13px 字）｜上限：全角 21／半角 39
+    productionProgress: 'Đã sản xuất {count} / {target} loại',
+    // 用途：开摊条件二，amount 为缩写金额；\n 为固定换行（280px，16px 字）｜上限：每行全角 17／半角 31，最多 3 行
+    sales: 'Bán sản phẩm của trang trại, Xưởng sơ chế và Xưởng chế tạo trong Kho\nTổng thu trên {amount} vàng',
+    // 用途：开摊条件二进度灰字，amount 为缩写金额（280px，13px 字）｜上限：全角 21／半角 39
+    salesProgress: 'Đã thu {amount} vàng',
+  },
+};

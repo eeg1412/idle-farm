@@ -1,0 +1,612 @@
+// 标准德语（de-DE），适用于所有德语用户。
+// 永久经营改良名称（tech，键为改良 key）、改良效果标签（techEffect）与单位（techUnit，键为
+// techOffer().effect 的 effectKey／unit）、来源与任务分支分类名称（source）。
+// 由 src/i18n/game-text.js 读取；逻辑层只保存 ID 与内部值，不读取本文件。
+// 上限按 320 逻辑像素竖屏计算：任务卡片文字区约 180px（页宽 304 − 卡片内边距 20 − 配图 88 − 间距 16），
+// 标题 22px、条件 15px；大地图任务气泡宽 128px、12px 字，扣除边距与前缀「任务 · 」后约 72px；
+// 改良节点卡宽 110px（文字区 102px）、14px 字、2 行。
+// 参数：{target} 为已格式化的目标数；{count} 为品质抽取次数。
+export default {
+  objective: {
+    firstHarvest: {
+      // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
+      title: 'Erste Ernte',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Mindestens {target} Portionen Weizen einlagern',
+    },
+    firstFlour: {
+      // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
+      title: 'Mehl mahlen',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Mindestens {target} Portionen Mehl mahlen und einlagern',
+    },
+    breadRecipe: {
+      // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
+      title: 'Landbrot erforschen',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Das Warenrezept für Landbrot freischalten',
+    },
+    firstBread: {
+      // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
+      title: 'Landbrot backen',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Mindestens {target} Portionen Landbrot backen und einlagern',
+    },
+    firstOrder: {
+      // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
+      title: 'Erster Auftrag',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Mindestens {target} Aufträge liefern',
+    },
+    firstSale: {
+      // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
+      title: 'Erster Verkauf',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Mindestens {target} Stück im Lager verkaufen oder per Auftrag liefern',
+    },
+    firstPlot: {
+      // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
+      title: 'Mehr Felder',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Insgesamt mindestens {target} weitere Felder kaufen',
+    },
+    firstUpgrade: {
+      // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
+      title: 'Feldausbau',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Ein Feld auf Stufe {target} ausbauen',
+    },
+    firstSeed: {
+      // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
+      title: 'Zuckerrohr erforschen',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Zuckerrohrsaat freischalten',
+    },
+    firstSwitch: {
+      // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
+      title: 'Neue Kultur anbauen',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Eine andere Pflanze als Weizen auf einem Feld anbauen',
+    },
+    reserveStock: {
+      // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
+      title: 'Reserve festlegen',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Eine positive Verarbeitungsreserve für einen Artikel festlegen',
+    },
+    addProcessor: {
+      // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
+      title: 'Mehr Verarbeitungsplätze',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Mindestens {target} Verarbeitungsplätze besitzen',
+    },
+    addRefinery: {
+      // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
+      title: 'Mehr Fertigungsplätze',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Mindestens {target} Fertigungsplätze besitzen',
+    },
+    stationUpgrade: {
+      // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
+      title: 'Arbeitsplatz ausbauen',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Einen Verarbeitungs- oder Fertigungsplatz auf Stufe {target} ausbauen',
+    },
+    recipeTrio: {
+      // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
+      title: 'Rezeptsammlung',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Mindestens {target} Warenrezepte erforschen',
+    },
+    fieldLevel10: {
+      // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
+      title: 'Feld auf Stufe 10',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Ein Feld auf Stufe {target} ausbauen',
+    },
+    codex20: {
+      // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
+      title: 'Katalog erweitern',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Mindestens {target} Katalogartikel freischalten',
+    },
+    livestockIntro: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Erster Stall',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Insgesamt mindestens {target} Ställe kaufen',
+    },
+    collectLivestock: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Erster Stallertrag',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Mindestens {target} tierische Erzeugnisse produzieren und einlagern',
+    },
+    buildLivestock: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Zweiter Stall',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Insgesamt mindestens {target} Ställe kaufen',
+    },
+    livestockUpgrade: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Stallausbau',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Einen Stall auf Stufe {target} ausbauen',
+    },
+    firstLivestockProcessing: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Tierprodukte verarbeiten',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Mindestens {target} tierische Zwischenprodukte herstellen und einlagern',
+    },
+    fishIntro: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Erster Fischteich',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Insgesamt mindestens {target} Fischteiche kaufen',
+    },
+    collectFish: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Erster Fisch',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Mindestens {target} Fische züchten und einlagern',
+    },
+    buildFish: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Zweiter Fischteich',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Insgesamt mindestens {target} Fischteiche kaufen',
+    },
+    fishUpgrade: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Teichausbau',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Einen Fischteich auf Stufe {target} ausbauen',
+    },
+    firstFishProcessing: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Fisch verarbeiten',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Mindestens {target} Zwischenprodukte aus Fisch herstellen und einlagern',
+    },
+    miningIntro: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Erstes Bergwerk',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Insgesamt mindestens {target} Bergwerke kaufen',
+    },
+    collectMining: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Erster Bergbauertrag',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Mindestens {target} Portionen Bergbaurohstoffe abbauen und einlagern',
+    },
+    buildMine: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Zweites Bergwerk',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Insgesamt mindestens {target} Bergwerke kaufen',
+    },
+    miningUpgrade: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Bergwerksausbau',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Ein Bergwerk auf Stufe {target} ausbauen',
+    },
+    firstMiningProcessing: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Bergbaurohstoffe verarbeiten',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Mindestens {target} Zwischenprodukte aus dem Bergbau herstellen und einlagern',
+    },
+    firstMixedProduct: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Kombinierte Ware',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Mindestens {target} kombinierte Waren herstellen und einlagern',
+    },
+    newFarm: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Gutübergabe',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Insgesamt mindestens {target} Gutverkäufe abschließen',
+    },
+    firstTech: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Dauerhafte Technik',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Insgesamt {target} dauerhafte Technikstufen erreichen',
+    },
+    delegationTech: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Vertretungsdauer',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Die dauerhafte Technik 「Vertretungsdauer」 auf Stufe {target} ausbauen',
+    },
+    moreFields: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Weitere Felder',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Derzeit mindestens {target} zusätzliche Felder besitzen',
+    },
+    farmIncome: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Betriebseinkommen',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Mit Verkäufen insgesamt {target} Goldmünzen einnehmen',
+    },
+    recipeCollection: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Fertigungsrezepte',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Mindestens {target} Warenrezepte erforschen',
+    },
+    qualityCollection: {
+      // 用途：任务页任务卡片标题，{count} 为抽取次数｜上限：每行全角 8／半角 14，最多 2 行
+      title: '{count} Qualitätsziehungen',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Insgesamt {target} Qualitätsziehungen abschließen',
+    },
+    milleCrepe: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Südsee-Früchtecrêpetorte',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Mindestens {target} Stück dieser Ware herstellen und einlagern',
+    },
+    itemCollection: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Vollständiger Katalog',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Alle {target} Katalogartikel freischalten',
+    },
+    qualityMaster: {
+      // 用途：任务页任务卡片标题，{count} 为抽取次数｜上限：每行全角 8／半角 14，最多 2 行
+      title: '{count} Qualitätsziehungen',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Insgesamt {target} Qualitätsziehungen abschließen',
+    },
+    threeSectorGift: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Geschenkbox mit Shiso-Zweifischlasagne in Rinderjus',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Mindestens {target} Stück dieser Ware herstellen und einlagern',
+    },
+    collection100: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: '100 Katalogartikel',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Mindestens {target} Katalogartikel freischalten',
+    },
+    collection200: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: '200 Katalogartikel',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Mindestens {target} Katalogartikel freischalten',
+    },
+    collection300: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: '300 Katalogartikel',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Mindestens {target} Katalogartikel freischalten',
+    },
+    collection400: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: '400 Katalogartikel',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Mindestens {target} Katalogartikel freischalten',
+    },
+    quality25: {
+      // 用途：任务页任务卡片标题，{count} 为抽取次数｜上限：每行全角 8／半角 14，最多 2 行
+      title: '{count} Qualitätsziehungen',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Insgesamt {target} Qualitätsziehungen abschließen',
+    },
+    quality50: {
+      // 用途：任务页任务卡片标题，{count} 为抽取次数｜上限：每行全角 8／半角 14，最多 2 行
+      title: '{count} Qualitätsziehungen',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Insgesamt {target} Qualitätsziehungen abschließen',
+    },
+    quality200: {
+      // 用途：任务页任务卡片标题，{count} 为抽取次数｜上限：每行全角 8／半角 14，最多 2 行
+      title: '{count} Qualitätsziehungen',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Insgesamt {target} Qualitätsziehungen abschließen',
+    },
+    quality400: {
+      // 用途：任务页任务卡片标题，{count} 为抽取次数｜上限：每行全角 8／半角 14，最多 2 行
+      title: '{count} Qualitätsziehungen',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Insgesamt {target} Qualitätsziehungen abschließen',
+    },
+    facilityLevel50: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Anlage auf Stufe 50',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Ein Feld, einen Stall, einen Fischteich oder ein Bergwerk auf Stufe {target} ausbauen',
+    },
+    facilityLevel100: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Anlage auf Stufe 100',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Ein Feld, einen Stall, einen Fischteich oder ein Bergwerk auf Stufe {target} ausbauen',
+    },
+    facilityLevel200: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Anlage auf Stufe 200',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Ein Feld, einen Stall, einen Fischteich oder ein Bergwerk auf Stufe {target} ausbauen',
+    },
+    facilityLevel400: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Anlage auf Stufe 400',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Ein Feld, einen Stall, einen Fischteich oder ein Bergwerk auf Stufe {target} ausbauen',
+    },
+    stationLevel10: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Platz auf Stufe 10',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Einen Verarbeitungs- oder Fertigungsplatz auf Stufe {target} ausbauen',
+    },
+    stationLevel50: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Platz auf Stufe 50',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Einen Verarbeitungs- oder Fertigungsplatz auf Stufe {target} ausbauen',
+    },
+    stationLevel100: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Platz auf Stufe 100',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Einen Verarbeitungs- oder Fertigungsplatz auf Stufe {target} ausbauen',
+    },
+    stationLevel200: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Platz auf Stufe 200',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Einen Verarbeitungs- oder Fertigungsplatz auf Stufe {target} ausbauen',
+    },
+    techLevel25: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: '25 Technikstufen',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Insgesamt {target} dauerhafte Technikstufen erreichen',
+    },
+    techLevel100: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: '100 Technikstufen',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Insgesamt {target} dauerhafte Technikstufen erreichen',
+    },
+    techLevel300: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: '300 Technikstufen',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Insgesamt {target} dauerhafte Technikstufen erreichen',
+    },
+    techLevel600: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: '600 Technikstufen',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Insgesamt {target} dauerhafte Technikstufen erreichen',
+    },
+    techLevel900: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: '900 Technikstufen',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Insgesamt {target} dauerhafte Technikstufen erreichen',
+    },
+    techLevel1200: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Technikmaximum',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Insgesamt {target} dauerhafte Technikstufen erreichen',
+    },
+    runs5: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Fünf Gutübergaben',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Insgesamt mindestens {target} Gutverkäufe abschließen',
+    },
+    runs20: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Zwanzig Gutübergaben',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Insgesamt mindestens {target} Gutverkäufe abschließen',
+    },
+    runs50: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Fünfzig Gutübergaben',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Insgesamt mindestens {target} Gutverkäufe abschließen',
+    },
+    runs100: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Hundert Gutübergaben',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Insgesamt mindestens {target} Gutverkäufe abschließen',
+    },
+    livestockTop: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Rindergut',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Fleischrinder freischalten',
+    },
+    fishTop: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Störteich',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Störe freischalten',
+    },
+    miningTop: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Edelsteinbergwerk',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Rohamethyst freischalten',
+    },
+    miningProduct: {
+      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Verpackte Wolfsbarschfilets auf verzinnter Kupferplatte',
+      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Mindestens {target} Stück dieser Ware herstellen und einlagern',
+    },
+  },
+  tech: {
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    recipeDiscount: 'Rezeptnotizen',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    cropBuy: 'Grundstücksverhandlung',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    cropUpgrade: 'Feldumbau',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    cropYield: 'Ertragreicher Anbau',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    cropResearch: 'Handbuch Landwirtschaft',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    cropProcessing: 'Schnellere Agrarverarbeitung',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    cropCycle: 'Kürzere Anbauzyklen',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    cropRefining: 'Spezialisierung auf Agrarwaren',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    appraisal: 'Betriebsbewertung',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    workshopSpeed: 'Schnellere Werkstätten',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    delegation: 'Vertretungsdauer',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    livestockBuy: 'Stallverhandlung',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    livestockUpgrade: 'Stallumbau',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    livestockYield: 'Herdenzucht',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    livestockResearch: 'Handbuch Tierhaltung',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    livestockProcessing: 'Schnellere Tierverarbeitung',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    livestockCycle: 'Kürzere Tierzuchtzyklen',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    livestockRefining: 'Spezialisierung auf Tierwaren',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    fishBuy: 'Teichverhandlung',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    fishUpgrade: 'Teichumbau',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    fishYield: 'Fischzucht',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    fishResearch: 'Handbuch Fischzucht',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    fishProcessing: 'Schnellere Fischverarbeitung',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    fishCycle: 'Kürzere Fischzuchtzyklen',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    fishRefining: 'Spezialisierung auf Fischwaren',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    miningBuy: 'Bergwerksverhandlung',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    miningUpgrade: 'Bergwerksumbau',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    miningYield: 'Höhere Fördermenge',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    miningResearch: 'Handbuch Bergbau',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    miningProcessing: 'Schnellere Mineralverarbeitung',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    miningCycle: 'Kürzere Abbauzyklen',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    miningRefining: 'Spezialisierung auf Bergbauwaren',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    basicResearchRate: 'Forschungspunktefaktor',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    marketForecast: 'Marktprognose',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    marketManipulation: 'Marktsteuerung',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    marketPromotion: 'Absatzförderung',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    premiumSales: 'Premiumverkauf',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    merchantRestock: 'Handelsplanung',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    merchantBargaining: 'Einkaufsverhandlung',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    orderExpansion: 'Handelsausbau',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    orderNegotiation: 'Kundenverhandlung',
+    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
+    orderPremium: 'Auftragsprämie',
+  },
+  techEffect: {
+    // 用途：改良详情弹窗效果行标签（研究页对未单列说明的改良使用）｜上限：每行全角 12／半角 21，最多 2 行
+    researchCoinDiscount: 'Forschungsrabatt',
+    // 用途：改良详情弹窗效果行标签（研究页对未单列说明的改良使用）｜上限：每行全角 12／半角 21，最多 2 行
+    yield: 'Mehr Ertrag',
+    // 用途：改良详情弹窗效果行标签（研究页对未单列说明的改良使用）｜上限：每行全角 12／半角 21，最多 2 行
+    appraisalRate: 'Bewertungsfaktor',
+    // 用途：改良详情弹窗效果行标签（研究页对未单列说明的改良使用）｜上限：每行全角 12／半角 21，最多 2 行
+    speed: 'Höheres Produktionstempo',
+    // 用途：改良详情弹窗效果行标签（研究页对未单列说明的改良使用）｜上限：每行全角 12／半角 21，最多 2 行
+    basicResearchRate: 'Forschungspunktefaktor',
+    // 用途：改良详情弹窗效果行标签（研究页对未单列说明的改良使用）｜上限：每行全角 12／半角 21，最多 2 行
+    marketResets: 'Tägliche Preiswechsel',
+    // 用途：改良详情弹窗效果行标签（研究页对未单列说明的改良使用）｜上限：每行全角 12／半角 21，最多 2 行
+    marketForecast: 'Erste Marktpreise von morgen',
+    // 用途：改良详情弹窗效果行标签（研究页对未单列说明的改良使用）｜上限：每行全角 12／半角 21，最多 2 行
+    upwardChance: 'Chance auf Preisanstieg',
+    // 用途：改良详情弹窗效果行标签（研究页对未单列说明的改良使用）｜上限：每行全角 12／半角 21，最多 2 行
+    maxPriceRate: 'Höchster Preisfaktor',
+    // 用途：改良详情弹窗效果行标签（研究页对未单列说明的改良使用）｜上限：每行全角 12／半角 21，最多 2 行
+    merchantRestocks: 'Manuelle Sortimentswechsel pro Tag',
+    // 用途：改良详情弹窗效果行标签（研究页对未单列说明的改良使用）｜上限：每行全角 12／半角 21，最多 2 行
+    merchantPriceRate: 'Händlerpreisfaktor',
+    // 用途：改良详情弹窗效果行标签（研究页对未单列说明的改良使用）｜上限：每行全角 12／半角 21，最多 2 行
+    orderCapacity: 'Tages- und Bestandslimit',
+    // 用途：改良详情弹窗效果行标签（研究页对未单列说明的改良使用）｜上限：每行全角 12／半角 21，最多 2 行
+    orderReplacements: 'Auftragswechsel pro Tag',
+    // 用途：改良详情弹窗效果行标签（研究页对未单列说明的改良使用）｜上限：每行全角 12／半角 21，最多 2 行
+    orderRewardRate: 'Vergütungsfaktor neuer Aufträge',
+    // 用途：改良详情弹窗效果行标签（无效果定义的改良默认值）｜上限：每行全角 12／半角 21，最多 2 行
+    costDiscount: 'Kostenrabatt',
+    // 用途：改良详情弹窗效果行标签（代管时长）｜上限：每行全角 12／半角 21，最多 2 行
+    offlineLimit: 'Offline-Zeitlimit',
+  },
+  techUnit: {
+    // 用途：改良详情弹窗效果数值后缀（紧接数值）｜上限：全角 2／半角 4
+    percent: '%',
+    // 用途：改良详情弹窗效果数值后缀（数值后空一格）｜上限：全角 2／半角 4
+    multiplier: '×',
+    // 用途：改良详情弹窗效果数值后缀（数值后空一格）｜上限：全角 2／半角 4
+    times: 'Mal',
+    // 用途：改良详情弹窗效果数值后缀（数值后空一格）｜上限：全角 2／半角 4
+    orders: 'Aufträge',
+    // 用途：代管时长效果单位（研究页按时长格式显示，本词条为单位名）｜上限：全角 2／半角 4
+    minutes: 'Min.',
+  },
+  source: {
+    // 用途：仓库、图鉴来源筛选页签与研究页分组名称（5 格页签，每格约 56px，15px 字）｜上限：全角 3／半角 6
+    crop: 'Landwirtschaft',
+    // 用途：仓库、图鉴来源筛选页签与研究页分组名称（5 格页签，每格约 56px，15px 字）｜上限：全角 3／半角 6
+    livestock: 'Tierhaltung',
+    // 用途：仓库、图鉴来源筛选页签与研究页分组名称（5 格页签，每格约 56px，15px 字）｜上限：全角 3／半角 6
+    fish: 'Fischzucht',
+    // 用途：仓库、图鉴来源筛选页签与研究页分组名称（5 格页签，每格约 56px，15px 字）｜上限：全角 3／半角 6
+    mining: 'Bergbau',
+    // 用途：研究页经营改良分组名称｜上限：全角 3／半角 6
+    general: 'Allgemein',
+    // 用途：仓库、图鉴来源筛选页签「全部」（5 格页签，每格约 56px，15px 字）｜上限：全角 3／半角 6
+    all: 'Alles',
+    // 用途：任务分支分类名称（复合商品）｜上限：全角 3／半角 6
+    mixed: 'Kombiniert',
+    // 用途：任务分支分类名称（经营）｜上限：全角 3／半角 6
+    management: 'Verwaltung',
+    // 用途：研究页经营改良分组名称｜上限：全角 3／半角 6
+    market: 'Markt',
+    // 用途：研究页经营改良分组名称｜上限：全角 3／半角 6
+    merchant: 'Wanderhändler',
+    // 用途：研究页经营改良分组名称｜上限：全角 3／半角 6
+    orders: 'Aufträge',
+  },
+};

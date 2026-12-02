@@ -1,0 +1,255 @@
+// Español de España para todas las variantes de español (es).
+export default {
+  // 用途：订单卡与详情中件数，如「12 件」（compact 后的数字作 count）｜上限：全角 8／半角 15
+  pieces: '{count} u.',
+  // 用途：放弃订单、胶囊加速弹窗的取消按钮（弹窗两键并排，每键文字区约 122px，16px 字）｜上限：全角 7／半角 13
+  keep: 'Volver',
+  // 用途：订单已不存在时详情、排产弹窗的提示与排产受阻原因（弹窗内容 284px，16px 字）｜上限：全角 17／半角 32
+  ended: 'Pedido cerrado',
+  // 用途：订单页顶部当前倒计时卡片值「还要 {time}」（占位卡内宽 276px，15px 字）｜上限：全角 18／半角 33
+  countdown: 'Faltan {time}',
+  type: {
+    // 用途：订单卡商品名下的种类徽章（两枚徽章并排，每枚文字区约 92px，15px 字；缩小视图 11px）｜上限：全角 6／半角 11
+    high: 'Alto valor',
+    // 用途：订单卡种类徽章（同上）｜上限：全角 6／半角 11
+    normal: 'Normal',
+    // 用途：订单卡种类徽章（同上）｜上限：全角 6／半角 11
+    challenge: 'Desafío',
+  },
+  status: {
+    // 用途：订单卡状态徽章（同种类徽章）｜上限：全角 6／半角 11
+    open: 'Sin aceptar',
+    // 用途：订单卡状态徽章｜上限：全角 6／半角 11
+    ready: 'Listo',
+    // 用途：订单卡状态徽章｜上限：全角 6／半角 11
+    stocking: 'Preparando',
+  },
+  rate: {
+    // 用途：「当前产能」「标准完成时间」行的红色值（卡内行值区约 140px，16px 字）｜上限：全角 8／半角 15
+    notResearched: 'Sin investigar',
+    // 用途：「当前产能」「标准完成时间」行的红色值｜上限：全角 8／半角 15
+    notArranged: 'Sin asignar',
+    // 用途：「当前产能」行的红色值｜上限：全角 8／半角 15
+    noMaterial: 'Falta material',
+  },
+  row: {
+    // 用途：订单卡数据行标题（卡内行标题区约 140px，16px 字）｜上限：全角 8／半角 15
+    hourly: 'Producción',
+    // 用途：订单卡、详情与排产弹窗数据行标题｜上限：全角 8／半角 15
+    eta: 'Tiempo estimado',
+    // 用途：未接受订单卡数据行标题，右侧附「？」按钮（行标题区约 110px，16px 字）｜上限：全角 6／半角 12
+    standardTime: 'Tiempo base',
+    // 用途：订单卡数据行标题｜上限：全角 8／半角 15
+    required: 'Unidades',
+    // 用途：订单卡数据行标题｜上限：全角 8／半角 15
+    stock: 'Existencias',
+    // 用途：订单卡报酬组标题｜上限：全角 8／半角 15
+    reward: 'Recompensa',
+    // 用途：排产弹窗产线数行标题（弹窗行标题区约 142px，16px 字）｜上限：全角 8／半角 16
+    lines: 'Líneas',
+  },
+  eta: {
+    // 用途：「预计完成时间」行的绿色值（行值区约 140px，16px 字）｜上限：全角 8／半角 15
+    ready: 'Completado',
+    // 用途：「预计完成时间」行的灰色值｜上限：全角 8／半角 15
+    computing: 'Calculando',
+    // 用途：「预计完成时间」行的红色值｜上限：全角 8／半角 15
+    unknown: 'Sin estimación',
+  },
+  time: {
+    // 用途：剩余时长（不足 1 小时、整分钟），用于行值与倒计时｜上限：全角 8／半角 15
+    minutes: '{minutes} min',
+    // 用途：剩余时长（不足 1 小时、含秒）｜上限：全角 8／半角 15
+    minutesSeconds: '{minutes} min {seconds} s',
+    // 用途：剩余时长（不足 1 分钟）｜上限：全角 8／半角 15
+    seconds: '{seconds} s',
+  },
+  float: {
+    // 用途：替换订单成功后的浮字（页面宽 304px，15px 字）｜上限：全角 20／半角 36
+    replaced: 'Pedido cambiado',
+  },
+  abandon: {
+    // 用途：放弃订单弹窗标题（标题区 192px，26px 字）｜上限：全角 7／半角 13
+    title: 'Dejar pedido',
+    // 用途：放弃订单弹窗正文，item 为物品名、count 为件数（弹窗内容 284px，16px 字）｜上限：每行全角 17／半角 32，最多 3 行
+    question: '¿Abandonas el pedido de 「{item}」 ×{count}?',
+    // 用途：放弃订单弹窗红色确认按钮（两键并排，文字区约 122px，16px 字）｜上限：全角 7／半角 13
+    confirm: 'Confirmar',
+    note: {
+      // 用途：放弃高额订单的灰色说明（弹窗内容 284px，14px 字）｜上限：每行全角 20／半角 36，最多 2 行
+      high: 'Sin recompensa. Cuenta para el límite de pedidos de alto valor.',
+      // 用途：放弃普通订单的灰色说明｜上限：每行全角 20／半角 36，最多 2 行
+      normal: 'Se cancela sin recompensa.',
+      // 用途：放弃挑战订单的灰色说明｜上限：每行全角 20／半角 36，最多 2 行
+      challenge: 'Sin recompensa. Los desafíos se reanudan en 2 h.',
+    },
+  },
+  place: {
+    // 用途：排产受阻原因与排产卡位置名（排产卡两列，每列文字区约 126px，12px 字，后接编号）｜上限：全角 6／半角 12
+    C: 'Campo',
+    // 用途：同上｜上限：全角 6／半角 12
+    L: 'Granja',
+    // 用途：同上｜上限：全角 6／半角 12
+    F: 'Estanque',
+    // 用途：同上｜上限：全角 6／半角 12
+    M: 'Mina',
+    // 用途：同上｜上限：全角 6／半角 12
+    I: 'Pto. procesado',
+    // 用途：同上｜上限：全角 6／半角 12
+    P: 'Pto. fabricación',
+  },
+  blocked: {
+    // 用途：排产按钮灰显时点按的红色原因浮字与排产弹窗灰字（宽约 284px，15px 字）｜上限：全角 18／半角 34
+    stockReady: 'Ya hay stock para entregar',
+    // 用途：同上，place 为设施名｜上限：全角 18／半角 34
+    missingFacility: 'Falta: {place}',
+    // 用途：同上，place 为设施名｜上限：全角 18／半角 34
+    noSlot: 'Sin plazas libres: {place}',
+    // 用途：同上，item 为物品名｜上限：全角 18／半角 34
+    locked: 'Falta la receta de 「{item}」',
+    // 用途：同上｜上限：全角 18／半角 34
+    covered: 'Producción ya programada',
+    // 用途：同上｜上限：全角 18／半角 34
+    other: 'No se puede programar ahora',
+  },
+  planTab: {
+    // 用途：排产弹窗筛选页签（至多三枚并排，每枚文字区约 77px，14px 字）｜上限：全角 5／半角 10
+    raw: 'Materia',
+    // 用途：同上｜上限：全角 5／半角 10
+    intermediate: 'Intermedio',
+    // 用途：同上｜上限：全角 5／半角 10
+    product: 'Producto',
+  },
+  plan: {
+    // 用途：排产弹窗标题（标题区 192px，26px 字）｜上限：全角 7／半角 13
+    title: 'Programar',
+    // 用途：排产卡左上位置标签，place 为设施名、number 为序号（文字区约 126px，12px 字）｜上限：全角 10／半角 19
+    slot: '{place}{number}',
+    // 用途：排产弹窗确认按钮（两键并排，文字区约 122px，16px 字）｜上限：全角 7／半角 13
+    confirm: 'Confirmar',
+    // 用途：无改动时点按确认按钮的红色原因浮字｜上限：全角 18／半角 34
+    noChange: 'Cambios innecesarios',
+    // 用途：确认排产失败的红色浮字｜上限：全角 18／半角 34
+    changed: 'La situación ha cambiado',
+  },
+  action: {
+    // 用途：已接受订单卡三键之一（三键并排，每键文字区约 72px，16px 字）｜上限：全角 4／半角 8
+    plan: 'Asignar',
+    // 用途：已接受订单卡三键之一｜上限：全角 4／半角 8
+    deliver: 'Entregar',
+    // 用途：交付按钮灰显时点按的红色原因浮字（宽约 284px，15px 字）｜上限：全角 18／半角 34
+    deliverShort: 'Falta stock para entregar',
+    // 用途：已接受订单卡三键之一｜上限：全角 4／半角 8
+    abandon: 'Dejar',
+    // 用途：未接受订单卡两键之一（两键并排，每键文字区约 120px，16px 字）｜上限：全角 7／半角 13
+    deliverNow: 'Entregar ya',
+    // 用途：未接受订单卡两键之一｜上限：全角 7／半角 13
+    accept: 'Aceptar',
+    // 用途：未接受订单卡两键之一｜上限：全角 7／半角 13
+    replace: 'Cambiar',
+    // 用途：替换按钮灰显时点按的红色原因浮字｜上限：全角 18／半角 34
+    replaceUsedUp: 'Sin cambios disponibles hoy',
+    // 用途：同上（挑战订单）｜上限：全角 18／半角 34
+    replaceNoChallenge: 'No hay otro producto para el desafío',
+    // 用途：同上（高额、普通订单）｜上限：全角 18／半角 34
+    replaceNoCandidate: 'Fabrica más productos distintos',
+  },
+  chain: {
+    // 用途：订单详情生产链节点状态，count 为所需件数（节点文字区约 88px，11px 字）｜上限：全角 8／半角 14
+    need: 'Faltan {count}',
+    // 用途：同上，未研发节点｜上限：全角 8／半角 14
+    needLocked: 'Sin receta · faltan {count}',
+  },
+  detail: {
+    // 用途：订单详情弹窗标题（标题区 192px，26px 字）｜上限：全角 7／半角 13
+    title: 'Datos del pedido',
+    // 用途：订单详情生产链小标题或页签（页签两枚并排，每枚文字区约 120px，14px 字）｜上限：全角 8／半角 15
+    chain: 'Cadena',
+    // 用途：订单详情页签｜上限：全角 8／半角 15
+    tree: 'Árbol tecnológico',
+  },
+  placeholder: {
+    // 用途：空位占位卡标题（卡内文字宽 276px，15px 粗体）｜上限：全角 18／半角 33
+    firstProduct: 'Fabrica tu primer producto',
+    // 用途：首件商品制作中的倒计时，item 为物品名、time 为剩余时长（276px，15px 字）｜上限：全角 18／半角 33
+    firstProductBatch: '{item}: faltan {time}',
+    // 用途：占位卡灰色提示（276px，13px 字）｜上限：每行全角 21／半角 38，最多 2 行
+    firstProductHint: 'Fabrica algo en Fabricación',
+    // 用途：占位卡标题｜上限：全角 18／半角 33
+    afterFirst: 'Aún no llegan pedidos',
+    // 用途：占位卡提示，minutes 为分钟数｜上限：每行全角 21／半角 38，最多 2 行
+    afterFirstHint: 'Tras el primer producto, espera unos {minutes} min',
+    // 用途：占位卡标题｜上限：全角 18／半角 33
+    noCandidate: 'Faltan productos para nuevos pedidos',
+    // 用途：占位卡提示｜上限：每行全角 21／半角 38，最多 2 行
+    noCandidateHint: 'Fabrica más productos distintos',
+    // 用途：占位卡标题｜上限：全角 18／半角 33
+    slotsFull: 'Has alcanzado el límite',
+    // 用途：占位卡提示｜上限：每行全角 21／半角 38，最多 2 行
+    slotsFullHint: 'Entrega o abandona un pedido para recibir otro',
+    // 用途：占位卡标题｜上限：全角 18／半角 33
+    tomorrow: 'Se acabaron los pedidos de hoy',
+    // 用途：占位卡提示｜上限：每行全角 21／半角 38，最多 2 行
+    tomorrowHint: 'Mañana llegarán más pedidos',
+    // 用途：定时出单占位卡标题｜上限：全角 18／半角 33
+    scheduled: 'Próximo pedido en camino',
+    // 用途：挑战订单冷却占位卡标题｜上限：全角 18／半角 33
+    cooldown: 'Desafíos en pausa',
+  },
+  rush: {
+    // 用途：胶囊加速弹窗正文，count 为胶囊数、question 为下方问句（弹窗内容 284px，16px 字）｜上限：每行全角 17／半角 32，最多 3 行
+    cost: 'Usar {count} cápsulas espaciotemporales. {question}',
+    // 用途：出单加速弹窗标题（标题区 192px，26px 字）｜上限：全角 7／半角 13
+    orderTitle: 'Adelantar',
+    // 用途：出单加速弹窗问句，接在 cost 之后｜上限：全角 10／半角 18
+    orderQuestion: '¿Generar pedido ya?',
+    // 用途：出单加速已不可用时的灰色提示（284px，16px 字）｜上限：全角 17／半角 32
+    orderEnded: 'No se puede acelerar ahora',
+    // 用途：挑战冷却加速弹窗标题（标题区 192px，26px 字）｜上限：全角 7／半角 13
+    challengeTitle: 'Acortar pausa',
+    // 用途：挑战冷却加速弹窗问句，接在 cost 之后｜上限：全角 10／半角 18
+    challengeQuestion: '¿Reanudar ahora?',
+    // 用途：挑战冷却已结束时的灰色提示｜上限：全角 17／半角 32
+    challengeEnded: 'La pausa de los desafíos ha terminado',
+    // 用途：占位卡加速按钮中胶囊图标前的文字（按钮约 160px，扣除图标与数字后约 80px，16px 字）｜上限：全角 5／半角 9
+    buttonPrefix: 'Acelerar (',
+    // 用途：加速按钮中胶囊图标后的数量，count 为缩写数字｜上限：全角 3／半角 7（不含数字）
+    buttonCount: '{count})',
+    // 用途：加速按钮灰显时点按的红色原因浮字（宽约 284px，15px 字）｜上限：全角 18／半角 34
+    short: 'Faltan cápsulas espaciotemporales',
+  },
+  summary: {
+    // 用途：订单页顶部数据行标题，左侧附胶囊图标（行标题区约 125px，15px 字）｜上限：全角 8／半角 15
+    capsules: 'Cápsulas',
+    // 用途：订单页顶部数据行标题（行标题区约 152px，15px 字）｜上限：全角 10／半角 18
+    highToday: 'Alto valor hoy',
+    // 用途：订单页顶部数据行标题｜上限：全角 10／半角 18
+    replacedToday: 'Cambios de hoy',
+    // 用途：今日已用／上限的值，used、limit 为数字｜上限：全角 10／半角 18
+    used: '{used} / {limit}',
+  },
+  view: {
+    // 用途：订单页视图切换两键之一（两键并排，每键文字区约 128px，16px 字）｜上限：全角 8／半角 14
+    shrink: 'Reducir',
+    // 用途：同上｜上限：全角 8／半角 14
+    enlarge: 'Ampliar',
+    // 用途：缩小键灰显时的红色原因浮字（宽约 284px，15px 字）｜上限：全角 18／半角 34
+    shrinkDone: 'Ya estás en la vista reducida',
+    // 用途：放大键灰显时的红色原因浮字｜上限：全角 18／半角 34
+    enlargeDone: 'Ya estás en la vista ampliada',
+  },
+  compactCard: {
+    // 用途：缩小视图订单卡件数行，count 为件数（两列卡，每卡文字区约 126px，13px 字）｜上限：全角 9／半角 17
+    need: 'Faltan {count} u.',
+    // 用途：缩小视图订单卡报酬行开头标签，后接报酬图标与数字（13px 字）｜上限：全角 3／半角 6
+    reward: 'Premio',
+  },
+  help: {
+    standardTime: {
+      // 用途：「标准完成时间」行「？」由订单管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
+      female: 'Es lo que tardarías si dedicaras todos los puestos de Fabricación a este producto. ¡Ten listos los materiales!',
+      // 用途：同上（男）｜上限：每行全角 17／半角 32，最多 4 行
+      male: 'Tiempo que requieren todos los puestos de Fabricación dedicados a este producto. La preparación de materiales va aparte.',
+    },
+  },
+};

@@ -12,6 +12,14 @@ export const locales = [
   { code: 'zh-TW', nativeName: '繁體中文', matches: ['zh-Hant', 'zh-TW', 'zh-HK', 'zh-MO'] },
   { code: 'en-US', nativeName: 'English', matches: ['en'] },
   { code: 'ja-JP', nativeName: '日本語', matches: ['ja'] },
+  { code: 'vi-VN', nativeName: 'Tiếng Việt', matches: ['vi'] },
+  { code: 'pt-BR', nativeName: 'Português (Brasil)', matches: ['pt'] },
+  { code: 'hi-IN', nativeName: 'हिन्दी', matches: ['hi'] },
+  { code: 'es-ES', nativeName: 'Español', matches: ['es'] },
+  { code: 'tr-TR', nativeName: 'Türkçe', matches: ['tr'] },
+  { code: 'de-DE', nativeName: 'Deutsch', matches: ['de'] },
+  { code: 'fr-FR', nativeName: 'Français', matches: ['fr'] },
+  { code: 'ko-KR', nativeName: '한국어', matches: ['ko'] },
 ];
 
 const storageKey = 'idle-farm:locale';
@@ -21,6 +29,14 @@ const loaders = {
   'zh-TW': () => import('../locales/zh-TW/index.js'),
   'en-US': () => import('../locales/en-US/index.js'),
   'ja-JP': () => import('../locales/ja-JP/index.js'),
+  'vi-VN': () => import('../locales/vi-VN/index.js'),
+  'pt-BR': () => import('../locales/pt-BR/index.js'),
+  'hi-IN': () => import('../locales/hi-IN/index.js'),
+  'es-ES': () => import('../locales/es-ES/index.js'),
+  'tr-TR': () => import('../locales/tr-TR/index.js'),
+  'de-DE': () => import('../locales/de-DE/index.js'),
+  'fr-FR': () => import('../locales/fr-FR/index.js'),
+  'ko-KR': () => import('../locales/ko-KR/index.js'),
 };
 
 const packs = new Map();
