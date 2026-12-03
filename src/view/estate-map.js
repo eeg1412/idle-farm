@@ -577,6 +577,24 @@ export function mountEstateMap(parent, {
       },
       // The entry's own hit area in map coordinates.
       bounds,
+      // Whether the nameplate or task guide is drawn over terrain point (px, py). The plaque, the
+      // guide and its pointer open this entry, so they count where the entry's hit area holds the
+      // point; the focus frame's outer ring is decoration and counts by its drawn box.
+      coversAt(px, py) {
+        if (!plaque.visible) return false;
+        const plateLeft = plaqueX - signWidth / 2;
+        const plateTop = y + signTop;
+        if (focus.visible && px >= plateLeft - 3 && px <= plateLeft + signWidth + 3 &&
+            py >= plateTop - 3 && py <= plateTop + signHeight + 3) return true;
+        const mapY = py + terrainTop;
+        if (px < bounds.left || px > bounds.right || mapY < bounds.top || mapY > bounds.bottom) return false;
+        if (px >= plateLeft && px <= plateLeft + signWidth && py >= plateTop && py <= plateTop + signHeight) return true;
+        if (!guide) return false;
+        if (px >= guide.left && px <= guide.right && py >= guide.top && py <= guide.bottom) return true;
+        // The pointer sits under a guide above the building, or above one placed below the sign.
+        const arrowTop = guide.top >= signBottom ? guide.top - taskGuideArrowHeight : guide.bottom;
+        return px >= plaqueX - 5 && px <= plaqueX + 5 && py >= arrowTop && py <= arrowTop + taskGuideArrowHeight;
+      },
     };
   });
   applyImage('sign', (texture) => {
@@ -599,14 +617,39 @@ export function mountEstateMap(parent, {
     roaming.attach(options);
     if (managerWish) wish = mountEstateManagerWish(terrainLayer, { width, ...managerWish });
     // Tapping a shown manager: added after the site entries, so it is hit-tested before the
-    // building under the manager. Points outside every manager fall through to the entries.
+    // building under the manager. Only the manager's visible pixels count; every other point,
+    // including a manager hidden behind a building, falls through to the entries.
     if (onManagerTap) {
       const managerHit = controlLayer.addChild(new Container({ label: 'estate-manager-hit' }));
       managerHit.eventMode = 'static';
       managerHit.cursor = 'pointer';
+      // Map layers drawn over a manager's building scene at terrain point (x, y). Nameplates and task
+      // guides cover every scene; a tap there opens their entry. Building scenes later in the layer
+      // and the street lamps cover with their opaque pixels. An unknown answer counts as covered.
+      const covered = (site, x, y, wait) => {
+        for (const entry of entries) if (entry.coversAt(x, y)) return true;
+        let above = false;
+        for (const entry of entries) {
+          const { managerSite } = entry;
+          if (!above) {
+            above = managerSite === site;
+            continue;
+          }
+          if (!entry.art.visible || !managerSite.liveScene) continue;
+          if (managerSite.liveScene.probe(x - managerSite.x, y - managerSite.y, undefined, wait) !== false) return true;
+        }
+        return Boolean(streetLamps) && streetLamps.probe(x, y, wait) !== false;
+      };
+      const tapProbe = { wait: true, covered };
+      const hoverProbe = { wait: false, covered };
+      // Presses and releases need the answer within the event; hover reads it back asynchronously.
+      const probeFor = () => {
+        const type = renderer?.events?.pointer?.type;
+        return type === 'pointerdown' || type?.startsWith('pointerup') ? tapProbe : hoverProbe;
+      };
       // A wish bubble and its manager form one target; the bubble is checked first.
       managerHit.hitArea = { contains: (x, y) => Boolean(wish?.hasBubbleAt(x, y - terrainTop) ||
-        roaming?.hasManagerAt(x, y - terrainTop)) };
+        roaming?.hasManagerAt(x, y - terrainTop, probeFor())) };
       managerHit.on('pointertap', (event) => {
         const local = managerHit.toLocal(event.global);
         const y = local.y - terrainTop;
@@ -615,7 +658,7 @@ export function mountEstateMap(parent, {
           onManagerTap(bubble, event);
           return;
         }
-        const manager = roaming?.managerAt(local.x, y);
+        const manager = roaming?.managerAt(local.x, y, tapProbe);
         if (!manager) return;
         // `wish`: the item the manager's bubble shows at the tap, when one is shown.
         const shown = wish?.shownItem(manager.id);

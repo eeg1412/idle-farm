@@ -1715,25 +1715,20 @@ if (typeof __DEV_TEST_MODE__ !== 'undefined' && __DEV_TEST_MODE__) {
 // update left and never change a rig, its schedule or the scene.
 const chatArtWidth = 2 * artCenterX;
 const chatArtHeight = 2 * artCenterY;
-// Body box around the actor's foot point, in world units: half the shoulder width, and the
-// contact shadow's reach below the feet.
-const chatBodyHalfWidth = 0.34;
-const chatFootReach = 0.3;
-// Tap tolerance in map pixels: every side grows by this much, and the box is at least this size.
-const chatTouchSlop = 6;
-const chatMinimumTarget = 44;
-// A manager inside a building is tappable while the door stands at least this open.
-const chatDoorVisible = 0.5;
+// Candidate box around the actor, in world units from the foot point: one manager height to each
+// side, above the head and below the feet, so held tools and work poses stay inside it. Only
+// points inside the box are tested against the drawn pixels.
+const chatReach = managerHeight;
 const chatFoot = {};
 const chatHead = {};
 const chatBox = {};
+const chatCandidates = [];
 
-// The tappable box of a shown manager in terrain coordinates (the map site's x/y space), or false.
+// The candidate box of a shown manager in terrain coordinates (the map site's x/y space), or false.
 function chatTarget(rig, out) {
   const { actor, site } = rig;
   const scene = site.liveScene;
   if (!rig.inView || !actorIsReady(rig) || !actor.visible || !scene?.ready || !site.art.visible) return false;
-  if (rig.indoors && !(scene.hasDoor && scene.doorOpenness >= chatDoorVisible)) return false;
   const { x, y, z } = actor.position;
   const posture = rig.scale ? actor.scale.y / rig.scale : 1;
   scene.artFromWorld(x, y, z, chatFoot);
@@ -1747,24 +1742,10 @@ function chatTarget(rig, out) {
   const footX = site.x + (chatFoot.x - artCenterX) * unit;
   const footY = site.y + (chatFoot.y - artCenterY) * unit;
   const headY = site.y + (chatHead.y - artCenterY) * unit;
-  let left = footX - chatBodyHalfWidth * pixels - chatTouchSlop;
-  let right = footX + chatBodyHalfWidth * pixels + chatTouchSlop;
-  let top = Math.min(headY, footY) - chatTouchSlop;
-  let bottom = footY + chatFootReach * pixels + chatTouchSlop;
-  if (right - left < chatMinimumTarget) {
-    const middle = (left + right) / 2;
-    left = middle - chatMinimumTarget / 2;
-    right = middle + chatMinimumTarget / 2;
-  }
-  if (bottom - top < chatMinimumTarget) {
-    const middle = (top + bottom) / 2;
-    top = middle - chatMinimumTarget / 2;
-    bottom = middle + chatMinimumTarget / 2;
-  }
-  out.left = left;
-  out.right = right;
-  out.top = top;
-  out.bottom = bottom;
+  out.left = footX - chatReach * pixels;
+  out.right = footX + chatReach * pixels;
+  out.top = Math.min(headY, footY) - chatReach * pixels;
+  out.bottom = Math.max(headY, footY) + chatReach * pixels;
   out.centerX = footX;
   out.centerY = (headY + footY) / 2;
   return true;
@@ -1942,21 +1923,32 @@ export function mountEstateManagerRoaming({ sessionSeed }) {
     return rig.site.liveScene.setDoor(shiftDoorOpenness(second, schedule));
   }
 
-  // Among overlapping boxes, the manager whose body center is nearest to the point wins.
-  function findManagerAt(x, y) {
+  // The manager drawn at this terrain point. Managers whose candidate boxes hold the point are
+  // tried nearest body center first; the first whose own pixels show there wins. A manager hidden
+  // behind its building, another manager or a doorway shows no pixel there. `probe.wait` reads the
+  // pixel back at once (taps); otherwise the answer of an earlier asynchronous read is used
+  // (hover). `probe.covered(site, x, y, wait)`, when given, reports map layers drawn over the
+  // manager's scene at the point; true or undefined (unknown) hides the manager there.
+  function findManagerAt(x, y, probe) {
     if (destroyed) return undefined;
-    let best;
-    let bestDistance = Infinity;
+    chatCandidates.length = 0;
     for (const rig of rigs.values()) {
       if (!chatTarget(rig, chatBox)) continue;
       if (x < chatBox.left || x > chatBox.right || y < chatBox.top || y > chatBox.bottom) continue;
-      const distance = Math.hypot(x - chatBox.centerX, y - chatBox.centerY);
-      if (distance < bestDistance) {
-        best = rig;
-        bestDistance = distance;
-      }
+      chatCandidates.push({ rig, distance: Math.hypot(x - chatBox.centerX, y - chatBox.centerY) });
     }
-    return best;
+    if (chatCandidates.length > 1) chatCandidates.sort((a, b) => a.distance - b.distance);
+    const wait = Boolean(probe?.wait);
+    let found;
+    for (const { rig } of chatCandidates) {
+      const { site } = rig;
+      if (site.liveScene.probe(x - site.x, y - site.y, rig.actor, wait) !== true) continue;
+      if (probe?.covered && probe.covered(site, x, y, wait) !== false) continue;
+      found = rig;
+      break;
+    }
+    chatCandidates.length = 0;
+    return found;
   }
 
   function poseLoadedRig(rig) {
@@ -2103,14 +2095,15 @@ export function mountEstateManagerRoaming({ sessionSeed }) {
         rig.attempt += 1;
       }
     },
-    // Whether a shown manager's tappable box contains this terrain point (hover and hit testing).
-    hasManagerAt(x, y) {
-      return Boolean(findManagerAt(x, y));
+    // Whether a shown manager's visible pixels cover this terrain point (hover and hit testing).
+    // `probe` is { wait, covered } as findManagerAt describes.
+    hasManagerAt(x, y, probe) {
+      return Boolean(findManagerAt(x, y, probe));
     },
     // The manager tapped at this terrain point: { id, role, gender, activity, raining }, or undefined.
     // `activity` is the work kind (sweep/water/feed/fish) or 'wave' while performing it.
-    managerAt(x, y) {
-      const rig = findManagerAt(x, y);
+    managerAt(x, y, probe) {
+      const rig = findManagerAt(x, y, probe);
       if (!rig) return undefined;
       const second = latestClock ? latestClock.second / (latestClock.rate ?? 1) : undefined;
       const schedule = rig.schedule;

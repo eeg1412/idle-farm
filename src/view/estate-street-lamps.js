@@ -2,6 +2,7 @@ import { CanvasSource, Color, Container, RenderTexture, Sprite, Texture } from '
 import { CubeGeometry, CylinderGeometry, DirectionalLight, Material3D, Mesh3D, PointLight, View3D } from '@pixi/3d';
 import lampSites from '../content/estate-street-lamps.json' with { type: 'json' };
 import { estatePitchCos, estatePitchSin, linearToSrgb } from './estate-light-space.js';
+import { createEstateOutputProbe } from './estate-live-scene.js';
 
 const worldUnitToMapWidth = 0.04;
 const artPixelsPerUnit = 24;
@@ -143,6 +144,10 @@ export function mountEstateStreetLamps(groundParent, lampParent, options) {
   let nightLevel = 0;
   let previousLighting;
   const color = new Color();
+  // Pixel probes (see `probe`). The version changes whenever the shared lamp target is redrawn.
+  let outputVersion = 0;
+  const outputProbe = createEstateOutputProbe();
+  const probePoint = { x: 0, y: 0 };
 
   function placeOutput() {
     const { renderScale } = hooks;
@@ -173,6 +178,7 @@ export function mountEstateStreetLamps(groundParent, lampParent, options) {
     if (!targetDirty) return;
     renderer.render({ container: viewRoot, target, clear: true, clearColor: [0, 0, 0, 0] });
     targetDirty = false;
+    outputVersion += 1;
   }
 
   const controller = {
@@ -247,6 +253,20 @@ export function mountEstateStreetLamps(groundParent, lampParent, options) {
       return visibleCount > 0 || entries.some(({ glow }) => glow.visible);
     },
     renderOutput,
+    // Whether a shown lamp covers terrain point (x, y) with a fully opaque pixel, read from the
+    // shared lamp target as createEstateOutputProbe describes: `wait` reads back at once, otherwise
+    // the answer comes from an asynchronous read and is undefined until it arrives. A point off
+    // every lamp answers false.
+    probe(x, y, wait) {
+      if (!hooks || !target || !lampLayer.parent) return false;
+      for (const { lamp } of entries) {
+        if (!lamp.visible || !outputProbe.pixel(lampLayer.worldTransform, x, y, lamp, target, probePoint)) continue;
+        const covered = outputProbe.read(hooks.renderer, viewRoot, view, target, outputVersion,
+          probePoint.x, probePoint.y, undefined, wait);
+        if (covered !== false) return covered;
+      }
+      return false;
+    },
     invalidate() { targetDirty = true; },
     park() {
       hooks = undefined;
@@ -255,6 +275,7 @@ export function mountEstateStreetLamps(groundParent, lampParent, options) {
       return controller;
     },
     destroy() {
+      outputProbe.release();
       groundLayer.destroy({ children: true });
       lampLayer.destroy({ children: true });
       target?.destroy(true);

@@ -114,6 +114,205 @@ function bindDoors(model, doors, id) {
   });
 }
 
+// Pixel probes for a 3D view composited on the game map through a RenderTexture (`target`) shown
+// by sprites. `pixel` finds the target pixel a sprite shows at a point; `read` renders exactly
+// that pixel again and reads it back. With `node` (a shown part of the view), the answer is
+// whether the node is visible there: the pixel rendered with and without it differs. Without
+// `node`, whether the pixel is fully opaque. `wait` reads back at once; otherwise the answer is
+// the last one an asynchronous read (pixel buffer and fence, collected without waiting by a later
+// call) settled, undefined until one has. Undefined also means no answer can be read (no WebGL 2
+// or a lost context). Probes never touch `target`, the owner's dirty state or redraw requests.
+// `version` is the owner's output version: it changes whenever the target is redrawn.
+export function createEstateOutputProbe() {
+  let textures;
+  let buffer;
+  // The context that made `buffer` and the pending fence.
+  let bufferGl;
+  let readback;
+  let readbackFrame;
+  const results = new Map();
+  let resultsVersion = -1;
+  const settled = new Map();
+  const pixels = new Uint8Array(8);
+
+  function context(renderer) {
+    const gl = renderer?.gl;
+    if (!gl || renderer.context?.webGLVersion !== 2 || gl.isContextLost()) return undefined;
+    return gl;
+  }
+
+  // Two 1×1 targets with the output's resolution and multisampling: with and without the probed node.
+  function ensureTextures(target) {
+    const { resolution, antialias } = target.source;
+    if (textures?.[0].source.resolution === resolution && textures[0].source.antialias === antialias) return;
+    for (const texture of textures ?? []) texture.destroy(true);
+    textures = [0, 1].map(() => {
+      const texture = RenderTexture.create({ width: 1 / resolution, height: 1 / resolution, resolution, antialias,
+        scaleMode: 'nearest' });
+      // Exactly one physical pixel, whatever the floating-point product of the logical size.
+      texture.source.resize(1 / resolution, 1 / resolution, resolution);
+      return texture;
+    });
+  }
+
+  function draw(renderer, viewRoot, texture) {
+    renderer.render({ container: viewRoot, target: texture, clear: true, clearColor: [0, 0, 0, 0] });
+    // Resolve a multisampled target into its texture before it is read.
+    renderer.renderTarget.adaptor.finishRenderPass(renderer.renderTarget.getRenderTarget(texture));
+  }
+
+  // Draws target pixel (column, row) into the probe targets. The owner centers `view` on its
+  // target; shifting the view left and up by the pixel's offset puts that pixel's area at the probe
+  // target's origin, unscaled. The camera keeps its projection, which the view maps onto the
+  // clipped frame, so the same lights, materials, depth and samples give the pixel the target holds.
+  function drawAll(renderer, viewRoot, view, target, column, row, node) {
+    ensureTextures(target);
+    const { resolution } = target.source;
+    const keepX = view.position.x;
+    const keepY = view.position.y;
+    view.position.set(keepX - column / resolution, keepY - row / resolution);
+    try {
+      draw(renderer, viewRoot, textures[0]);
+      if (node) {
+        node.visible = false;
+        try {
+          draw(renderer, viewRoot, textures[1]);
+        } finally {
+          node.visible = true;
+        }
+      }
+    } finally {
+      view.position.set(keepX, keepY);
+    }
+  }
+
+  function bindTexture(renderer, index) {
+    const renderTarget = renderer.renderTarget.getRenderTarget(textures[index]);
+    renderer.renderTarget.adaptor.bindFramebuffer(renderer.renderTarget.getGpuRenderTarget(renderTarget)
+      .resolveTargetFramebuffer);
+  }
+
+  function value(node) {
+    if (!node) return pixels[3] === 255;
+    for (let i = 0; i < 4; i++) if (pixels[i] !== pixels[i + 4]) return true;
+    return false;
+  }
+
+  function settle(key, version, answer) {
+    settled.delete(key);
+    settled.set(key, { version, value: answer });
+    // A few recent points; the oldest goes first.
+    if (settled.size > 8) settled.delete(settled.keys().next().value);
+  }
+
+  function readNow(gl, renderer, viewRoot, view, target, version, key, column, row, node) {
+    if (resultsVersion !== version) {
+      results.clear();
+      resultsVersion = version;
+    }
+    const cached = results.get(key);
+    if (cached !== undefined) return cached;
+    drawAll(renderer, viewRoot, view, target, column, row, node);
+    const count = node ? 2 : 1;
+    for (let i = 0; i < count; i++) {
+      bindTexture(renderer, i);
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixels, i * 4);
+    }
+    const answer = value(node);
+    results.set(key, answer);
+    settle(key, version, answer);
+    return answer;
+  }
+
+  // Collects a finished asynchronous read without waiting.
+  function poll(gl) {
+    if (!readback) return;
+    if (!gl.isSync(readback.fence) || !gl.isBuffer(buffer)) {
+      readback = undefined;
+      return;
+    }
+    if (gl.getSyncParameter(readback.fence, gl.SYNC_STATUS) !== gl.SIGNALED) return;
+    gl.deleteSync(readback.fence);
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, buffer);
+    gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, pixels);
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+    const { key, version, node } = readback;
+    readback = undefined;
+    settle(key, version, value(node));
+  }
+
+  function start(gl, renderer, viewRoot, view, target, version, key, column, row, node) {
+    drawAll(renderer, viewRoot, view, target, column, row, node);
+    if (!buffer || !gl.isBuffer(buffer)) {
+      bufferGl = gl;
+      buffer = gl.createBuffer();
+      gl.bindBuffer(gl.PIXEL_PACK_BUFFER, buffer);
+      gl.bufferData(gl.PIXEL_PACK_BUFFER, pixels.byteLength, gl.STREAM_READ);
+    } else gl.bindBuffer(gl.PIXEL_PACK_BUFFER, buffer);
+    const count = node ? 2 : 1;
+    for (let i = 0; i < count; i++) {
+      bindTexture(renderer, i);
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, i * 4);
+    }
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+    readback = { key, version, node, fence: gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0) };
+    gl.flush();
+  }
+
+  return {
+    // The target pixel `sprite` shows at point (x, y) of the container whose world transform is
+    // `place`, from the transforms of the last canvas render and the sprite's roundPixels snapping;
+    // false outside the sprite.
+    pixel(place, x, y, sprite, target, out) {
+      const { resolution } = target.source;
+      const globalX = (place.a * x + place.c * y + place.tx) * resolution;
+      const globalY = (place.b * x + place.d * y + place.ty) * resolution;
+      const { a, b, c, d, tx, ty } = sprite.worldTransform;
+      if (b !== 0 || c !== 0 || !(a > 0) || !(d > 0)) return false;
+      // roundPixels snaps vertices to whole canvas pixels, counting rows from the bottom edge.
+      const left = Math.floor((tx - a * sprite.anchor.x * target.width) * resolution + 0.5);
+      const top = Math.ceil((ty - d * sprite.anchor.y * target.height) * resolution - 0.5);
+      const column = Math.floor((globalX - left) / a);
+      const row = Math.floor((globalY - top) / d);
+      if (column < 0 || row < 0 || column >= target.source.pixelWidth || row >= target.source.pixelHeight) return false;
+      out.x = column;
+      out.y = row;
+      return true;
+    },
+    read(renderer, viewRoot, view, target, version, column, row, node, wait) {
+      const gl = context(renderer);
+      if (!gl) return undefined;
+      const key = `${column}:${row}:${node ? node.uid : ''}`;
+      if (wait) return readNow(gl, renderer, viewRoot, view, target, version, key, column, row, node);
+      // A new read starts when none is in flight, this pixel's answer is missing or older than the
+      // current output, and no read started in this animation frame.
+      poll(gl);
+      const known = settled.get(key);
+      if (!readback && known?.version !== version) {
+        const frame = globalThis.document?.timeline?.currentTime;
+        if (frame === undefined || frame !== readbackFrame) {
+          readbackFrame = frame;
+          start(gl, renderer, viewRoot, view, target, version, key, column, row, node);
+        }
+      }
+      return known?.value;
+    },
+    release() {
+      const gl = bufferGl;
+      const live = gl && !gl.isContextLost();
+      if (live && readback && gl.isSync(readback.fence)) gl.deleteSync(readback.fence);
+      readback = undefined;
+      if (live && buffer && gl.isBuffer(buffer)) gl.deleteBuffer(buffer);
+      buffer = undefined;
+      bufferGl = undefined;
+      for (const texture of textures ?? []) texture.destroy(true);
+      textures = undefined;
+      results.clear();
+      settled.clear();
+    },
+  };
+}
+
 export function mountEstateLiveScene(art, options) {
   const { id } = options;
   const registration = buildings[id];
@@ -154,6 +353,10 @@ export function mountEstateLiveScene(art, options) {
   let wheel;
   let phase = 0;
   let openness = 0;
+  // Pixel probes (see `probe`). The version changes whenever the composited output is redrawn.
+  let outputVersion = 0;
+  const outputProbe = createEstateOutputProbe();
+  const probePoint = { x: 0, y: 0 };
 
   function placeView(node) {
     const { unit } = hooks;
@@ -175,6 +378,7 @@ export function mountEstateLiveScene(art, options) {
     target.destroy(true);
     target = undefined;
     outputDirty = true;
+    outputVersion += 1;
   }
 
   function renderOutput() {
@@ -194,6 +398,7 @@ export function mountEstateLiveScene(art, options) {
     if (!outputDirty) return;
     renderer.render({ container: viewRoot, target, clear: true, clearColor: [0, 0, 0, 0] });
     outputDirty = false;
+    outputVersion += 1;
   }
 
   function placeOutput() {
@@ -398,6 +603,20 @@ export function mountEstateLiveScene(art, options) {
     invalidate,
     renderOutput,
     releaseOutput,
+    // Reads the composited output pixel under art point (x, y) of a drawn game-map scene. With
+    // `node` (a shown part of this scene), whether the node is visible there: rendering the pixel
+    // with and without it gives different colors. Without `node`, whether this scene covers the
+    // pixel opaquely. A point outside the drawn output answers false. `wait` reads back at once;
+    // otherwise the answer comes from an asynchronous read a later call collects, and is undefined
+    // until then. Undefined also means no answer can be read (no WebGL 2 or a lost context).
+    // Probes never touch the output target, its dirty state or the map's redraw requests.
+    probe(x, y, node, wait) {
+      if (!viewRoot || !hooks || !controller.ready || !target || !layer.parent || !output.visible ||
+          (node && !node.visible)) return false;
+      if (!outputProbe.pixel(layer.worldTransform, x, y, output, target, probePoint)) return false;
+      return outputProbe.read(hooks.renderer, viewRoot, view, target, outputVersion, probePoint.x, probePoint.y,
+        node, wait);
+    },
     load,
     // An opening retry after the failed GLB left the Assets cache.
     retry(track) {
@@ -497,6 +716,7 @@ export function mountEstateLiveScene(art, options) {
       return controller;
     },
     destroy() {
+      outputProbe.release();
       hooks = undefined;
       motion?.destroy();
       motion = undefined;
