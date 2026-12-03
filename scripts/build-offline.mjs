@@ -11,7 +11,7 @@ const { manifest, isUnpublished } = await createAssetManifest();
 const entries = Object.entries(manifest);
 if (Object.keys(bundled).length !== entries.length ||
     entries.some(([source, published]) => bundled[source] !== published)) {
-  throw new Error(`${manifestFile} 与 public/ 不一致，请重新运行 npm run build。`);
+  throw new Error(`${manifestFile} 与 public/ 不一致，请重新运行本次使用的完整构建命令。`);
 }
 
 // Vite records each optional locale's chunks from the bundle graph, including split categories.

@@ -1,11 +1,11 @@
 # Sites 发布
 
-目标为未来公开的静态 Sites 项目。当前准备了源码和构建配置，供创建真实 Site 后接入。
+GPT 每次发布或更新 ChatGPT Sites 必须从当次仓库源码执行 `npm run build-dev`，并上传该次构建生成的 `dist/`。该产物提供[开发测试工具和独立开发存档](development.md#开发测试模式)。[Cloudflare Pages 正式发布](cloudflare.md)使用 `npm run build`。
 
-1. 在 Sites 创建站点后，将返回的 `project_id` 写入 `.openai/hosting.json`。保留 `static.directory` 为 `dist`。
-2. 在同一源码版本运行 `npm ci`、`npm run check`、`npm run build`。`npm run build` 依次生成资源清单、运行 Vite、处理离线发布，规则见[性能规约 §6](performance.md#6-构建与发布scriptsbuild-offlinemjs)。确认以下产物存在：`dist/index.html` 含 `<meta name="idle-farm-build">`；`dist/sw.js`；`dist/_headers`；`dist/art/`、`dist/ui-icons/`、`dist/wiki/icons/` 中的图片为 `name-<8位哈希>.webp` 发布名。
-3. 使用 Sites 的源码流程提交并打包同一版本。通过真实地址检验首屏、存档、横竖屏和断网重开。
-4. 在 Sites 中将访问范围设为公开，部署验证过的版本。使用未登录浏览器访问公开 URL 验证。
+1. 复用既有 Sites 项目时，保留 `.openai/hosting.json` 的 `project_id` 和 `static.directory: dist`。首次创建项目时，登记 Sites 返回的 `project_id`。
+2. 在同一源码版本运行 `npm ci` 和 `npm run build-dev`。验证获用户授权时，在构建前执行 `npm run check`。`build-dev` 依次生成资源清单、运行 Vite、处理离线发布。产物包括带 `<meta name="idle-farm-build">` 的 `dist/index.html`、`dist/sw.js`、`dist/_headers`，以及 `dist/art/`、`dist/ui-icons/`、`dist/wiki/icons/` 中使用 `name-<8位哈希>.webp` 发布名的图片。[性能规约 §6](performance.md#6-构建与发布scriptsbuild-offlinemjs)
+3. 用 Sites 源码流程提交同一版本并发布其 `dist/`。在用户授权验证时，通过真实地址检查首屏、开发测试入口、开发存档、横竖屏和断网重开。
+4. 公开发布时将 Sites 访问范围设为公开。访问验证使用未登录浏览器。
  
 ## 缓存头与部署依赖
 
@@ -29,6 +29,6 @@
 - 发布目标若不是 Cloudflare Pages，`_headers` 是否生效（需确认实际托管平台的缓存头配置方式）。
 - 上线后以真实地址检查 `sw.js?v=` 的响应头、首页 meta 与一次完整更新流程（未验证，需用户授权）。
 
-前端资源随构建分发。玩家经营记录留在访问该站点的浏览器 IndexedDB 中。站点域名变化会使用另一份浏览器存档空间。
+前端资源随构建分发。ChatGPT Sites 的经营记录使用站点浏览器的 IndexedDB 数据库 `idle-farm-v7-development`。此前正式构建的存档仍在同一源的 `idle-farm-v7` 数据库中。站点域名变化会使用另一份浏览器存档空间。
 
 官方参考：[创建 Site](https://learn.chatgpt.com/docs/sites/creating-a-site)、[发布和分享](https://learn.chatgpt.com/docs/sites/publishing-and-sharing)。

@@ -9,7 +9,7 @@
 | `src/game/quality.js` | 品质抽取报价与事务；普通点发放在 `src/game/orders.js` 的 `deliverOrder` |
 | `src/game/market.js` | 有效自然日、三轮行情、市场科技效果、倍率校验、重置与预测、成交计价 |
 | `src/game/managers.js` | 各岗位好感、每日心愿、共用送礼额度、送礼报价和回礼结算 |
-| `src/game/development-tools.js` | 仅开发服务器动态加载的科技与金币发放动作，正式构建排除 |
+| `src/game/development-tools.js` | 本地开发服务器和 `build-dev` 动态加载的开发发放动作，正式构建排除 |
 | `src/game/objectives.js` | 入门路径、养殖引导和长期目标 |
 | `src/platform/world-save.js` | IndexedDB 读写、字段白名单与结构校验、修订号保护和备份恢复 |
 | `src/platform/layout.js` | 竖屏响应式布局与横屏最大宽度 |
@@ -35,7 +35,7 @@
 
 v1.14 使用 `schemaVersion=3`、`prestigeLedgerVersion=LT-2026-11-v7`，存档交换使用 `formatVersion=2`。数量和金额在运行时使用 BigInt，写入 IndexedDB 时编码为十进制字符串。模拟与动作使用同一存档提交边界。备份与修订号校验在同一事务中处理。
 
-`vite.config.js` 在编译时仅对开发服务器启用 `__DEV_TEST_MODE__`。设置页的 11 次连续点击通过 `src/main.js` 的动作队列在同一存档事务中发放。开发服务器使用 `idle-farm-v7-development` 数据库，正式构建使用 `idle-farm-v7`。构建期拦截器禁止产物包含开发入口、奖励模块或开发存档标识。
+`vite.config.js` 在开发服务器和 `build-dev` 中启用 `__DEV_TEST_MODE__`。设置页标题连点和大地图测试面板通过 `src/main.js` 的同一动作队列发放并提交存档事务。两种开发入口均使用 `idle-farm-v7-development` 数据库，正式构建使用 `idle-farm-v7`。正式构建的排除检查覆盖开发入口、奖励模块、地图测试面板和手动演出接口。
 
 畜牧视觉布局位于 `assets/livestock/layout.json`，以显式 `slaughter` 区分成年附属产品与三阶段肉用动物；生成数据、资源检查和 UI 使用相同登记，覆盖目录全部牲畜。选择网格用 `public/ui-icons/livestock-<ID>.webp` 活体图，仓库与动画共用 `public/wiki/icons/<ID>.webp` 产出图，动画按视觉登记的产品边界定位。路径中的 `wiki` 为历史目录名。用户报告选择图不可辨识后，相关反馈已重新打开；完整资源链或构建通过不代表实际选择界面已经验收。
 

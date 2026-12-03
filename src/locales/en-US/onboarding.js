@@ -240,9 +240,9 @@ export default {
     },
     firstMixedProduct: {
       // 用途：任务 firstMixedProduct 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Some goods need materials from two or more industries. Now that they\'re running, try making one.',
+      female: 'Try making and stocking any mixed good in the Workshop. The recipe uses materials from two or more industries.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Make one good in the Workshop using materials from two or more industries.',
+      male: 'Make and stock any mixed good in the Workshop. Its recipe uses materials from at least two industries.',
     },
     newFarm: {
       // 用途：任务 newFarm 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行

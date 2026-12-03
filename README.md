@@ -13,13 +13,17 @@ npm ci
 npm run build
 ```
 
-`npm run preview` 预览 `dist/`。生产构建生成离线缓存脚本，开发模式下保留热更新。
+`npm run dev` 启动带热更新的本地开发服务器。`npm run build` 和 `npm run build-dev` 都生成带离线缓存的 `dist/`。`npm run preview` 提供当前 `dist/`，开发工具是否启用由生成该产物的构建命令决定。
 
-本地开发使用 `npm run dev`。在开发服务器的 `/#/settings` 页面连续点击页头「设置」11 下，即可解锁全部品种与配方、将全部 42 项经营改良升至各自上限，并追加 1T 金币。开发存档独立保存，所有 Build 产物及预览均不提供此入口，具体规则见[开发测试模式](docs/development.md#开发测试模式)。
+`npm run dev` 和 `npm run build-dev` 启用大地图测试面板和设置页的开发发放入口。在 `/#/settings` 连续点击页头「设置」11 下，即可解锁全部品种与配方、将全部 42 项经营改良升至各自上限、追加 1T 金币，并把时空胶囊设为 144,000。开发存档独立保存。具体规则见[开发测试模式](docs/development.md#开发测试模式)。
+
+## ChatGPT Sites 发布
+
+GPT 每次发布或更新 ChatGPT Sites 都必须执行 `npm run build-dev`，上传该次构建生成的 `dist/`。详见 [Sites 发布](docs/sites.md)。
 
 ## Cloudflare 发布
 
-完成 [Cloudflare Pages 配置](docs/cloudflare.md)后，先运行 `npm run build`，再运行 `npm run publish:cloudflare`，将已有 `dist/` 上传到 Pages 项目 `idle-farm`。发布指令不自动构建；原有 [Sites 发布流程](docs/sites.md)继续保留。
+完成 [Cloudflare Pages 配置](docs/cloudflare.md)后，先运行 `npm run build`，再运行 `npm run publish:cloudflare`，将正式版 `dist/` 上传到 Pages 项目 `idle-farm`。发布指令只上传当前构建产物。
 
 ## 从哪里开始
 

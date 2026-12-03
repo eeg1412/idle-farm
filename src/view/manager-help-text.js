@@ -120,6 +120,14 @@ export function tutorialDestination(speaker, destination, text) {
   return t('help.destination.' + voice, { place: pageLabel(destination), text });
 }
 
+export function mixedProductContext(task, text) {
+  return t('help.mixedProduct.context', { task, text });
+}
+
+export function mixedProductNotScheduled(details) {
+  return t('help.mixedProduct.notScheduled', { name: details.name, slot: slot(details), button: details.button });
+}
+
 const otherStationRoles = new Set(['tasks', 'processing', 'refining']);
 
 export function otherStationCopy(speaker) {

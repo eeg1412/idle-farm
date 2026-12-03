@@ -240,9 +240,9 @@ export default {
     },
     firstMixedProduct: {
       // 用途：任务 firstMixedProduct 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Für manche Waren brauchst du Rohstoffe aus mehreren Bereichen. Jetzt, wo alles läuft, probier so eine Ware aus.',
+      female: 'Stell in der Fertigung eine kombinierte Ware her und lagere sie ein. Das Rezept nutzt Material aus mindestens zwei Bereichen.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Kombinierte Waren brauchen Rohstoffe aus mindestens zwei Bereichen. Stelle ein Stück in der Fertigung her.',
+      male: 'Stelle eine kombinierte Ware in der Fertigung her und lagere sie ein. Das Rezept nutzt Material aus mindestens zwei Bereichen.',
     },
     newFarm: {
       // 用途：任务 newFarm 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行

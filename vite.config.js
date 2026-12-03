@@ -1,5 +1,7 @@
 import { defineConfig } from 'vite';
 
+const developmentBuildMode = 'development-tools';
+
 function localeForModule(id) {
   return id?.replaceAll('\\', '/').split('?')[0].match(/\/src\/locales\/([^/]+)\//)?.[1];
 }
@@ -19,9 +21,13 @@ function staticChunks(bundle, roots) {
 export default defineConfig(({ command, mode, isPreview }) => ({
   base: './',
   build: { target: 'es2022' },
-  // A build must disable this even when --mode development or NODE_ENV=development is used.
-  define: { __DEV_TEST_MODE__: JSON.stringify(command === 'serve' && !isPreview && mode === 'development') },
-  plugins: [{
+  define: {
+    __DEV_TEST_MODE__: JSON.stringify(
+      (command === 'serve' && !isPreview && mode === 'development') ||
+      (command === 'build' && mode === developmentBuildMode),
+    ),
+  },
+  plugins: [mode !== developmentBuildMode && {
     name: 'exclude-development-tools',
     apply: 'build',
     generateBundle(_options, bundle) {

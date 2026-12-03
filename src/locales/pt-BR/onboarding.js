@@ -240,9 +240,9 @@ export default {
     },
     firstMixedProduct: {
       // 用途：任务 firstMixedProduct 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Alguns produtos pedem insumos de dois ou mais setores. Com as linhas funcionando, experimente montar um desses.',
+      female: 'Faça e armazene um produto combinado na Fabricação. A receita leva insumos de dois ou mais setores.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Produtos combinados exigem insumos de dois ou mais setores. Fabrique uma unidade.',
+      male: 'Fabrique e armazene um produto combinado na Fabricação. A receita usa insumos de pelo menos dois setores.',
     },
     newFarm: {
       // 用途：任务 newFarm 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行

@@ -237,9 +237,9 @@ export default {
     },
     firstMixedProduct: {
       // 用途：任务 firstMixedProduct 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Có món phải ghép nguyên liệu từ ít nhất hai ngành. Các dây chuyền đã chạy rồi, thử làm một món nhé.',
+      female: 'Làm và nhập kho một món hàng kết hợp ở Xưởng chế tạo nhé. Công thức dùng nguyên liệu từ ít nhất hai ngành.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Hàng kết hợp cần nguyên liệu từ ít nhất hai ngành. Chế tạo một món ở Xưởng chế tạo để hoàn thành.',
+      male: 'Làm và nhập kho một món hàng kết hợp ở Xưởng chế tạo. Công thức cần nguyên liệu từ ít nhất hai ngành.',
     },
     newFarm: {
       // 用途：任务 newFarm 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行

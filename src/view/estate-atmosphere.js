@@ -2,6 +2,7 @@ import { Container, Rectangle, Sprite, Texture } from 'pixi.js';
 import {
   estateAtmosphereTiming, estateBirdCount, estateBirdPassAt, estateBirdPose, estateBirdRoute,
 } from './estate-atmosphere-layout.js';
+import { mountEstateFireflies } from './estate-fireflies.js';
 import { assetUrl } from './asset-url.js';
 
 // Session-wide visible flight clock. A map instance may be destroyed when a
@@ -17,7 +18,7 @@ export const estateBirdAssetPath = 'art/estate/atmosphere/birds.webp';
 
 // The fixed bird URL uses the existing pinned animation/Assets cache. This instance
 // owns only its sprites and four Texture views, never their shared source.
-export function mountEstateAtmosphere(parent, { width, height, loadImage, markDirty }) {
+export function mountEstateAtmosphere(parent, { width, height, loadImage, markDirty, firefliesEnabled = false }) {
   const layer = parent.addChild(new Container({ label: 'estate-atmosphere' }));
   layer.eventMode = 'none';
   layer.interactiveChildren = false;
@@ -28,6 +29,7 @@ export function mountEstateAtmosphere(parent, { width, height, loadImage, markDi
     sprite.visible = false;
     return sprite;
   });
+  const fireflies = firefliesEnabled ? mountEstateFireflies(layer, width, height) : undefined;
   const birdPoses = birds.map(() => ({}));
   let disposed = false;
   let requested = false;
@@ -76,8 +78,13 @@ export function mountEstateAtmosphere(parent, { width, height, loadImage, markDi
   layer.once('destroyed', release);
 
   const atmosphere = {
-    matches(nextWidth, nextHeight) { return !disposed && width === nextWidth && height === nextHeight; },
-    pause() { lastNow = undefined; },
+    matches(nextWidth, nextHeight, nextFirefliesEnabled = false) {
+      return !disposed && width === nextWidth && height === nextHeight && firefliesEnabled === nextFirefliesEnabled;
+    },
+    pause() {
+      lastNow = undefined;
+      fireflies?.pause();
+    },
     // `amount` only gates future launches; `nextTint` follows the terrain tint.
     // Returns true when a visible bird's color changed.
     setDaylight(amount, nextTint) {
@@ -91,14 +98,16 @@ export function mountEstateAtmosphere(parent, { width, height, loadImage, markDi
       }
       return changed;
     },
+    setFireflyNightLevel(level) { return fireflies?.setNightLevel(level); },
+    updateFireflies(now, active) { return fireflies?.update(now, active); },
     park() {
-      lastNow = undefined;
+      atmosphere.pause();
       layer.removeFromParent();
       return atmosphere;
     },
     attach(nextParent) {
       nextParent.addChild(layer);
-      lastNow = undefined;
+      atmosphere.pause();
       return atmosphere;
     },
     destroy() {
@@ -111,6 +120,7 @@ export function mountEstateAtmosphere(parent, { width, height, loadImage, markDi
       if (viewportTop !== top || viewportHeight !== visible) lastPaint = -Infinity;
       viewportTop = top;
       viewportHeight = visible;
+      fireflies?.setViewport(top, visible);
     },
     update(now, active, allowNewPasses) {
       if (disposed || layer.destroyed) return false;

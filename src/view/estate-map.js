@@ -41,6 +41,7 @@ const smokeLeadSeconds = 2;
 const smokeHoldSeconds = 2;
 const smokeFadeSeconds = 1.35;
 const civilDaySeconds = 24 * 60 * 60;
+const fireflyTwilightSeconds = 20 * 60;
 const streetLampsKey = Symbol('estate-street-lamps');
 
 function cycle(time, period) {
@@ -55,6 +56,12 @@ function workshopSmokeLevel(clock, shift) {
   const fade = smokeFadeSeconds * rate;
   const level = Math.max(0, Math.min(1, (clock.second - fadeInAt) / fade, (fadeOutAt + fade - clock.second) / fade));
   return level * level * (3 - 2 * level);
+}
+
+function fireflyNightLevel({ second, sunrise, sunset, night }) {
+  const nightEdgeSeconds = second >= sunset ? second - sunset : sunrise - second;
+  const edge = Math.max(0, Math.min(1, nightEdgeSeconds / fireflyTwilightSeconds));
+  return night * edge * edge * (3 - 2 * edge);
 }
 
 // Sign names come from estate.sites.<id> at mount time (siteLabel).
@@ -225,10 +232,12 @@ export function mountEstateMap(parent, {
   // The map viewport still clips them; global HUD/navigation/modals are siblings
   // mounted later by canvas-ui and remain above this entire map.
   let atmosphere;
-  if (retainedAtmosphere?.matches(width, height)) atmosphere = retainedAtmosphere.attach(parent);
+  if (retainedAtmosphere?.matches(width, height, useGameLayout)) atmosphere = retainedAtmosphere.attach(parent);
   else {
     retainedAtmosphere?.destroy();
-    atmosphere = mountEstateAtmosphere(parent, { width, height, loadImage: loadAtmosphereImage, markDirty });
+    atmosphere = mountEstateAtmosphere(parent, {
+      width, height, loadImage: loadAtmosphereImage, markDirty, firefliesEnabled: useGameLayout,
+    });
   }
   for (const layer of [backgroundLayer, buildingLayer, signLayer]) layer.eventMode = 'none';
   const backgrounds = landscapeStrips.map(({ name, label, start, end }) => {
@@ -626,6 +635,7 @@ export function mountEstateMap(parent, {
     }
     // Birds share the terrain tint; frozen/retained lighting carries both via `day` and `birdDaylight`.
     if (atmosphere.setDaylight(birdDaylight, tint)) changed = true;
+    if (atmosphere.setFireflyNightLevel(fireflyNightLevel(day))) changed = true;
     if (groundLight?.setDaylight(day, castGroundShadows)) groundLightPending = true;
     if (streetLamps?.setDaylight(day)) changed = true;
     for (const entry of visibleEntries) {
@@ -803,6 +813,7 @@ export function mountEstateMap(parent, {
       let animated = prepareBuildings(now, buildingsActive);
       if (refreshGroundLighting()) animated = true;
       if (atmosphere.update(now, atmosphereActive, (weatherSession?.rain ?? 0) === 0)) animated = true;
+      if (atmosphere.updateFireflies(now, atmosphereActive)) animated = true;
       if (weather?.update(now, atmosphereActive, day)) animated = true;
       return animated;
     },

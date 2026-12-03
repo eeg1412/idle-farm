@@ -237,9 +237,9 @@ export default {
     },
     firstMixedProduct: {
       // 用途：任务 firstMixedProduct 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Algunos productos llevan materias primas de varios sectores. ¡Ahora que ya funcionan todos, prueba a hacer uno!',
+      female: 'Fabrica y almacena un producto mixto en Fabricación. Su receta usa materiales de al menos dos sectores.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Fabrica un producto mixto. Requiere materias primas de dos o más sectores.',
+      male: 'Fabrica y almacena cualquier producto mixto en Fabricación. La receta combina materiales de al menos dos sectores.',
     },
     newFarm: {
       // 用途：任务 newFarm 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行

@@ -240,9 +240,9 @@ export default {
     },
     firstMixedProduct: {
       // 用途：任务 firstMixedProduct 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: "Certains produits réunissent plusieurs filières. Maintenant que tout tourne, essaie d’en fabriquer un !",
+      female: "Fabrique et stocke un produit fini multifilière en Fabrication. Sa recette utilise des matériaux d’au moins deux filières.",
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: "Fabriquez en Fabrication un produit utilisant des matériaux d’au moins deux filières.",
+      male: "Fabriquez et stockez un produit fini multifilière en Fabrication. Sa recette utilise des matériaux d’au moins deux filières.",
     },
     newFarm: {
       // 用途：任务 newFarm 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行

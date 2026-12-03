@@ -812,6 +812,12 @@ export default {
     // 用途：男管理员·任务页引导开头说明去处｜上限：前缀全角 8 以内；整段多行，单段建议全角 33 以内（管理员气泡）
     male: "Ça se fait dans 「{place}」. {text}",
   },
+  mixedProduct: {
+    // 用途：复合商品任务引导开头标明任务标题（管理员气泡）｜上限：多行，单段建议全角 33 以内（管理员气泡）
+    context: "Tâche 「{task}」. {text}",
+    // 用途：复合商品尚未排产时提示相应工位和按钮（管理员气泡）｜上限：多行，单段建议全角 33 以内（管理员气泡）
+    notScheduled: "Production de 「{name}」 pas encore programmée. Au {slot}, appuie sur 「{button}」.",
+  },
   // 工位升级任务中本类工位已达标、需升级另一类工位时的提示。
   otherStation: {
     // 用途：机器人·另一类工位升级提示｜上限：多行，单段建议全角 33 以内（管理员气泡）

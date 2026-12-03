@@ -44,7 +44,7 @@
 1. **路径统一用正斜杠。** 不要用 `node:path` 的 `join` 拼发布路径。在 Windows 上它会产生反斜杠，导致路径过滤与清单匹配失效，`sw.js` 自己也被列进预缓存。
 2. **只预缓存首屏必需的文件。** WebGPU、Canvas 渲染器和无障碍分块只在需要时加载，不预缓存，但保留在 `dist` 中。升级 Vite 或 Pixi 后要核对分块名是否还能匹配。
 3. **不发布运行时不加载的资源。** C02 起的作物旧图集按 `loadPlotTextures` 的规则从 `dist` 中删除，源文件不动。删除规则位于 `scripts/asset-manifest.mjs`，修改加载规则时必须同步修改。
-4. **构建顺序固定为清单 → Vite → 离线处理。** `npm run build` 依次运行 `scripts/build-asset-manifest.mjs`、`vite build`、`scripts/build-offline.mjs`。
+4. **构建顺序固定为清单 → Vite → 离线处理。** `npm run build` 与 `npm run build-dev` 依次运行 `scripts/build-asset-manifest.mjs`、Vite 构建和 `scripts/build-offline.mjs`。`build-dev` 通过 Vite 的 `development-tools` 模式启用开发测试工具。
    - 清单步骤按[发布文件名与资源网址](assets.md#发布文件名与资源网址)生成 `src/content/asset-manifest.json`，并用 `runtimeAssetPaths()` 核对，缺项即失败；发布名与其他发布名或源文件同名时同样失败。
    - 离线步骤重新计算清单，与打包进 JS 的清单不一致时失败；随后删除不发布文件，把 `dist/` 中的非固定名文件改为哈希发布名。
 5. **缓存名由发布内容决定。** 缓存名为 `idle-farm-` 加 sha256 前 16 位十六进制，输入依次为 `site-service-worker.js` 源码，以及 `dist/` 中除 `sw.js`、`index.html` 外每个文件的路径（以 `\0` 结尾）和内容，路径按字典序。同一缓存名只对应同一内容。缓存名以 `<meta name="idle-farm-build" content="<缓存名>">` 写入 `dist/index.html` 的 `</head>` 前；`dist/sw.js` 开头注入 `cacheName`、`assets`（安装清单）与 `hashedAssets`（全部哈希发布名）。

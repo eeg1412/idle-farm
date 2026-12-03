@@ -240,9 +240,9 @@ export default {
     },
     firstMixedProduct: {
       // 用途：任务 firstMixedProduct 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: ' Kimi mamul için iki ya da daha çok alanın malzemesi gerekiyor. Hatlar hazırsa bir tane dene!',
+      female: 'Atölyede bir karma mamul üretip depola. Tarifinde en az iki sektörden malzeme var.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: ' Karma mamuller en az iki alandan ham madde ister. Atölyede bir tane üret.',
+      male: 'Atölyede herhangi bir karma mamul üret ve depola. Tarifi en az iki sektörün malzemelerini içerir.',
     },
     newFarm: {
       // 用途：任务 newFarm 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行

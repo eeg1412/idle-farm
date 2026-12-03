@@ -43,12 +43,13 @@
 
 这是用户明确要求的开发专用额外行为，不改变正式版玩法与正常研发规则。
 
-- 仅 `npm run dev` 对应的 Vite `serve`、`mode: development` 启用。在 `/#/settings` 设置页连续点击页头标题「设置」11 下，第 11 下通过现有动作与存档事务发放。离开设置页或点击其他控件时清除未完成的点击计数。
+- `npm run dev`（Vite 开发服务器，`mode: development`）和 `npm run build-dev`（Vite 构建，`mode: development-tools`）启用开发测试模式。在 `/#/settings` 连续点击页头标题「设置」11 下，第 11 下通过现有动作与存档事务发放。离开设置页或点击其他控件时清除未完成的点击计数。
 - 开发模式大地图的菜单图标左侧有测试图标，打开原生 HTML 对话框。面板提供经营扫地、田地浇水、畜牧投喂、鱼塘投喂和钓鱼，切换地图现实时间与 60 秒一天，并可在确认后调用同一开发存档发放动作。选中管理员动作后定位到建筑，资源就绪时关闭面板，角色沿工作路线演出。HTML 对话框用于此开发测试入口。见[开发地图测试面板](tasks/2026-12-02-estate-development-panel.md)。
 - 发放内容为全部品种与配方解锁、42 项经营改良达到各自上限，以及追加1T金币，即 `1_000_000_000_000n`，并把时空胶囊持有数设为 144,000（[式样](expansion/10-time-capsule.md#109-开发测试模式)）。使用 `techDefinitions[].maxLevel`，金币按BigInt运算并按现有规则序列化；品质等级没有上限，不属于「全部科技满级」。
 - 发放不得冒充正常经营事件，不增加生产、出售、售货收入或其他累计经营统计。成功反馈应在保存事务提交后出现；失败不得留下部分发放结果。
-- 开发环境使用独立 IndexedDB 数据库 `idle-farm-v7-development`，正式环境使用 `idle-farm-v7`。开发测试获得的金币与科技不得写入正式存档。
-- 开关由 Vite 命令类型与模式在编译时决定。所有 `vite build`，包括 `vite build --mode development`，均排除设置页标题触发器、发放模块、地图测试入口、HTML 面板和手动演出接口；构建产物及 `npm run preview` 中均无开发测试功能。
+- 开发环境使用独立 IndexedDB 数据库 `idle-farm-v7-development`，正式环境使用 `idle-farm-v7`。导出文件带对应的环境标记，导入仅接受同环境存档。
+- 普通 `npm run build` 和 `vite build --mode development` 都排除设置页标题触发器、发放模块、地图测试入口、HTML 面板和手动演出接口，并执行构建期排除检查。`npm run preview` 提供当前 `dist/`，开发工具是否启用取决于构建产物。
+- GPT 每次发布或更新 ChatGPT Sites 执行 [`npm run build-dev`](sites.md)。[Cloudflare Pages 正式发布](cloudflare.md)执行 `npm run build`。两条命令按相同顺序生成资源清单、运行 Vite 和处理离线产物。
 - 本功能的开发不构成运行测试或预览的授权。仍遵守本页的验证限制，全部模块完成后由主管执行最终编译。
 
 ## 素材

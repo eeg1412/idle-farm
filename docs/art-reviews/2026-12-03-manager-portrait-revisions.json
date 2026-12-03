@@ -1,0 +1,327 @@
+{
+  "baseCommit": "c188b50",
+  "reviewStorage": "证据图仅本地保存",
+  "compositionScript": {
+    "path": "portrait-integration-evidence/prepare.py",
+    "command": "在工作区父目录的原始素材状态下执行 python portrait-integration-evidence/prepare.py"
+  },
+  "exportRules": {
+    "reference": "scripts/export-manager-art.py",
+    "sourceBustHeight": 566,
+    "resample": "nearest",
+    "topPadding": 6,
+    "webpMethod": 6,
+    "webpQuality": 88,
+    "webpAlphaQuality": 100
+  },
+  "approvedAndReviewedSheets": [
+    {
+      "path": "idle-farm-portrait-revisions.png",
+      "sha256": "2a839b9d7338688254c562e33d74279966a792be0fc23069defea73390dee249"
+    },
+    {
+      "path": "portrait-integration-evidence/old-new-fullbody.png",
+      "sha256": "fd52033219fa5ba6fc00b14a9f9884addef6db518aa6d231e81f19c44c2e31fb"
+    },
+    {
+      "path": "portrait-integration-evidence/old-new-export.png",
+      "sha256": "aeee99f554656c6db3486d5dcf4e63ad25c86fd4113899db3ea832685667327d"
+    }
+  ],
+  "localSourceMaterials": [
+    {
+      "path": "assemble-revised-portraits.py",
+      "sha256": "9535bc25c615e007ede9b1f216453cf0045457ecc4138a701d8c4a6ab215865d"
+    },
+    {
+      "path": "prepare-face-references.py",
+      "sha256": "8a34af2d820c592a8d2cf25ca5f41712cc89c819a9ad5b48aa855a6eebf65109"
+    },
+    {
+      "path": "portrait-edit-meta.json",
+      "sha256": "1be0b7820a1fa82b0b90f41b0c4e56a3380a1d1fa9eca06618aa919e6abeed5f"
+    },
+    {
+      "path": "face-reference-0.png",
+      "sha256": "f315bf406c2ecfc32811877e6054b63f7b4eb7b67c900f89c8521e57a5857ceb"
+    },
+    {
+      "path": "face-reference-1.png",
+      "sha256": "100e0969cf1606a08fb7a8c9cb464d91f1c640307bc72fb262ad98334887a135"
+    },
+    {
+      "path": "edited-face-0.png",
+      "sha256": "a708262d374b634b4800b810d2e539d62f8d561532f9f3d6a07471700e1c2d0e"
+    },
+    {
+      "path": "edited-face-1.png",
+      "sha256": "c935f56c1d551f8f6a950c3d075bc01a76792e3525a9a3e8ee1383188b86fdf0"
+    }
+  ],
+  "portraits": {
+    "21B": {
+      "source": "docs/Pixel-Characters-Complete-Pack/立绘/11_行脚商/行脚商_女_高兴.png",
+      "sourceSha256": "65e8e0c056703475f5c4508187b7f51c2dc47b16a92edf8c1f81fc8f8704c66c",
+      "originalSourceSha256": "27df8be0b890cee678869d65c172feadfe782d1c02b0481c7b70237721bfd92f",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "sourceRgbChangedBounds": [
+        535,
+        218,
+        596,
+        274
+      ],
+      "sourceAlphaUnchanged": true,
+      "approvedFullBodyAndChestPixelsMatch": true,
+      "runtime": "public/art/managers/portraits/merchant/female-happy.webp",
+      "runtimeSha256": "0239cdcf10fbcfe11131fff63ff83bebd5e9eb19d748281f3c1426d19fbdc60b",
+      "sharedSourceCrop": [
+        0,
+        0,
+        1006,
+        566
+      ],
+      "runtimeGeometry": {
+        "width": 503,
+        "height": 289,
+        "faceX": 234.0,
+        "inkLeft": 44,
+        "inkRight": 440
+      },
+      "runtimeAlphaUnchanged": true
+    },
+    "07B": {
+      "source": "docs/Pixel-Characters-Complete-Pack/立绘/04_农田管理/农田管理_女_高兴.png",
+      "sourceSha256": "43c4b8aa46d5b6db9de6d4db9276bc371bda87609d99222561fd5f704121c694",
+      "originalSourceSha256": "10c253a1c92ffe5ba44ead94226c12429ab04a261c6a3d37c3d30cf15c652a91",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "sourceRgbChangedBounds": [
+        504,
+        213,
+        566,
+        262
+      ],
+      "sourceAlphaUnchanged": true,
+      "approvedFullBodyAndChestPixelsMatch": true,
+      "runtime": "public/art/managers/portraits/field/female-happy.webp",
+      "runtimeSha256": "fc1be5c11462a05444378905a76dbc8221eb1ff394cf3754a5863e6c84d4b42c",
+      "sharedSourceCrop": [
+        36,
+        0,
+        990,
+        566
+      ],
+      "runtimeGeometry": {
+        "width": 477,
+        "height": 289,
+        "faceX": 256.0,
+        "inkLeft": 20,
+        "inkRight": 414
+      },
+      "runtimeAlphaUnchanged": true
+    },
+    "11B": {
+      "source": "docs/Pixel-Characters-Complete-Pack/立绘/06_渔场管理/渔场管理_女_高兴.png",
+      "sourceSha256": "8b3941afa8769706e0d56843313044ff0f01a2b20757132acd0ff460c17c6ada",
+      "originalSourceSha256": "14086902679b11e17c9533e5145a9e933e004cc330768bcba6b827b983e1651f",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "sourceRgbChangedBounds": [
+        493,
+        219,
+        575,
+        295
+      ],
+      "sourceAlphaUnchanged": true,
+      "approvedFullBodyAndChestPixelsMatch": true,
+      "runtime": "public/art/managers/portraits/fish/female-happy.webp",
+      "runtimeSha256": "442ceb3edfa50a0b078b7af506cbb68fed9d0bb93978792537294ff3078eb688",
+      "sharedSourceCrop": [
+        0,
+        0,
+        1004,
+        566
+      ],
+      "runtimeGeometry": {
+        "width": 502,
+        "height": 289,
+        "faceX": 241.5,
+        "inkLeft": 4,
+        "inkRight": 449
+      },
+      "runtimeAlphaUnchanged": true
+    },
+    "20B": {
+      "source": "docs/Pixel-Characters-Complete-Pack/立绘/10_研发管理/研发管理_男_高兴.png",
+      "sourceSha256": "2a599cf03f63004d6b5cac438cbc984ebe26cdba16979639b81489d16c9471b8",
+      "originalSourceSha256": "16229537652e6d09e9fd0b40b76ff2a4d5aafb9ef26e54309a363d0f33bbe01f",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "sourceRgbChangedBounds": [
+        491,
+        177,
+        566,
+        229
+      ],
+      "sourceAlphaUnchanged": true,
+      "approvedFullBodyAndChestPixelsMatch": true,
+      "runtime": "public/art/managers/portraits/research/male-happy.webp",
+      "runtimeSha256": "5ea08ff71e2d8c4b61e2ec4684e9156eee333ad017d5688a67ac6a29214752db",
+      "sharedSourceCrop": [
+        0,
+        0,
+        1024,
+        566
+      ],
+      "runtimeGeometry": {
+        "width": 512,
+        "height": 289,
+        "faceX": 237.0,
+        "inkLeft": 83,
+        "inkRight": 438
+      },
+      "runtimeAlphaUnchanged": true
+    },
+    "02A": {
+      "source": "docs/Pixel-Characters-Complete-Pack/立绘/01_任务管理/任务管理_男_微笑.png",
+      "sourceSha256": "1c6b6c15f0c40aec490ea471b8b131984eca86d305c98e3b17b12e3b9412f178",
+      "originalSourceSha256": "722567eb390bf7d373b5822f2a183913a8bdfe87aa19f85e4ff6c56cb48726aa",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "sourceRgbChangedBounds": [
+        453,
+        97,
+        493,
+        135
+      ],
+      "sourceAlphaUnchanged": true,
+      "approvedFullBodyAndChestPixelsMatch": true,
+      "runtime": "public/art/managers/portraits/tasks/male-smile.webp",
+      "runtimeSha256": "11ac1000a531ceece3a6d3dc5558c7910dd817807c61b79c82f1c3b674db33f2",
+      "sharedSourceCrop": [
+        0,
+        0,
+        1004,
+        566
+      ],
+      "runtimeGeometry": {
+        "width": 502,
+        "height": 289,
+        "faceX": 247.0,
+        "inkLeft": 101,
+        "inkRight": 416
+      },
+      "runtimeAlphaUnchanged": true
+    },
+    "02B": {
+      "source": "docs/Pixel-Characters-Complete-Pack/立绘/01_任务管理/任务管理_男_高兴.png",
+      "sourceSha256": "bf336295b2d7866861690b6aafde0bf061a310b1312977432356cbf3d5ed7699",
+      "originalSourceSha256": "554e2bd33a727a25332a5b676bf1b542167f0b550686b8fbcfede1c1f37f861a",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "sourceRgbChangedBounds": [
+        453,
+        97,
+        493,
+        135
+      ],
+      "sourceAlphaUnchanged": true,
+      "approvedFullBodyAndChestPixelsMatch": true,
+      "runtime": "public/art/managers/portraits/tasks/male-happy.webp",
+      "runtimeSha256": "72717e4b089f3d8cd14c5ecc5c178b289b38069625237cddbc870bc54dac51ec",
+      "sharedSourceCrop": [
+        0,
+        0,
+        1004,
+        566
+      ],
+      "runtimeGeometry": {
+        "width": 502,
+        "height": 289,
+        "faceX": 247.0,
+        "inkLeft": 101,
+        "inkRight": 416
+      },
+      "runtimeAlphaUnchanged": true
+    },
+    "02C": {
+      "source": "docs/Pixel-Characters-Complete-Pack/立绘/01_任务管理/任务管理_男_生气.png",
+      "sourceSha256": "86c3fba709148dacb6e91b5573ea0f0a9e469db71e4532ea24cd1c6046a64a0d",
+      "originalSourceSha256": "a300ef6a6be39de1cde78eedbe511f5c5c0c969508bfe16932c159e254832d20",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "sourceRgbChangedBounds": [
+        453,
+        97,
+        493,
+        135
+      ],
+      "sourceAlphaUnchanged": true,
+      "approvedFullBodyAndChestPixelsMatch": true,
+      "runtime": "public/art/managers/portraits/tasks/male-angry.webp",
+      "runtimeSha256": "5e449a0e97972da37911056b880d263440d5459f05d825d7e8cfedce6738ace9",
+      "sharedSourceCrop": [
+        0,
+        0,
+        1004,
+        566
+      ],
+      "runtimeGeometry": {
+        "width": 502,
+        "height": 289,
+        "faceX": 247.0,
+        "inkLeft": 101,
+        "inkRight": 416
+      },
+      "runtimeAlphaUnchanged": true
+    },
+    "02D": {
+      "source": "docs/Pixel-Characters-Complete-Pack/立绘/01_任务管理/任务管理_男_不高兴.png",
+      "sourceSha256": "bf1e702c30dca3b087a6591f4faefc8c6f88d3ce31ec59f150640fe6f000a9a8",
+      "originalSourceSha256": "f4e68980a378d3441148428bc1cd900dca23bc85e95e8ec04084b7746eccb080",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "sourceRgbChangedBounds": [
+        453,
+        97,
+        493,
+        135
+      ],
+      "sourceAlphaUnchanged": true,
+      "approvedFullBodyAndChestPixelsMatch": true,
+      "runtime": "public/art/managers/portraits/tasks/male-sad.webp",
+      "runtimeSha256": "49af5dd5c13c1d8e778faa7f3f6ea6298f1ded1aef1d78d9c4febe378d9ba303",
+      "sharedSourceCrop": [
+        0,
+        0,
+        1004,
+        566
+      ],
+      "runtimeGeometry": {
+        "width": 502,
+        "height": 289,
+        "faceX": 247.0,
+        "inkLeft": 101,
+        "inkRight": 416
+      },
+      "runtimeAlphaUnchanged": true
+    }
+  }
+}

@@ -5,10 +5,10 @@ import { qualityDrawOffer } from '../game/quality.js';
 import { activeMerchantHoldQuantity, hasDeliverableOrder } from '../game/orders.js';
 import { compact } from './numbers.js';
 import { getLocale, t, tList } from '../i18n/index.js';
-import { itemName, itemSubject, sourceLabel, techName } from '../i18n/game-text.js';
+import { itemName, itemSubject, objectiveTitle, sourceLabel, techName } from '../i18n/game-text.js';
 import {
   helpVoice, productionHelpCopy, taskHelpCopy, tutorialDestination, otherStationCopy, researchHelpCopy, contextHelpCopy,
-  introductionKey,
+  introductionKey, mixedProductContext, mixedProductNotScheduled,
 } from './manager-help-text.js';
 
 const facilityKinds = { 田地: 'C', 畜牧: 'L', 鱼塘: 'F', 矿洞: 'M' };
@@ -24,7 +24,7 @@ const tutorialCache = new WeakMap();
 const researchFocusCache = new WeakMap();
 const upgradeCache = new WeakMap();
 const researchHelpCache = new WeakMap();
-// Every 「」 term is a button or page name and is always red; extra terms cover unquoted keywords.
+// Every 「」 term is emphasized; extra terms cover unquoted keywords.
 const quotedTerms = (text, extra = []) => [...new Set([...extra, ...[...text.matchAll(/「([^」]+)」/g)].map((match) => match[1])])];
 const tutorial = (text, emphasis = []) => ({ text, emphasis, priority: 2, expression: 'smile' });
 // Guidance that already names where to go (sell in the warehouse, the next task's page) takes no destination prefix.
@@ -46,12 +46,14 @@ function guideState(world) {
   return state;
 }
 
+const isMixedProduct = (item) => item?.kind.startsWith('P') && item.sources.length >= 2;
+
 // Tasks whose item may still be locked: the guide then names the nearest item to research (see guideResearchFocus).
 const researchGoals = {
   collectLivestock: (item) => item.kind === 'L', collectFish: (item) => item.kind === 'F',
   collectMining: (item) => item.kind === 'M', firstLivestockProcessing: (item) => item.kind === 'IL',
   firstFishProcessing: (item) => item.kind === 'IF', firstMiningProcessing: (item) => item.kind === 'IM',
-  firstMixedProduct: (item) => item.kind.startsWith('P') && item.sources.length >= 2,
+  firstMixedProduct: isMixedProduct,
   recipeTrio: (item) => item.kind.startsWith('P'),
 };
 // Mining research is costly, so its guidance lists the target's coins.
@@ -143,12 +145,12 @@ function purchaseStep(world, kind, speaker) {
   });
 }
 
-function assignStep(world, kind, id, speaker) {
+function assignStep(world, kind, id, speaker, { scheduledSlot, notScheduledCopy } = {}) {
   const slots = slotsFor(world, kind);
   const name = itemSubject(id) ?? itemName(id);
   if (!slots.length) return purchaseStep(world, kind, speaker);
   if (!world.unlocked.includes(id)) return productionHelpCopy(speaker, 'locked', { name: itemName(id) });
-  const assigned = slots.find((slot) => slot.recipe === id);
+  const assigned = scheduledSlot ?? slots.find((slot) => slot.recipe === id);
   if (assigned?.batch) return productionHelpCopy(speaker, 'running', { name });
   if (assigned) {
     const missing = (kind === 'I' || kind === 'P') && stationRequirements(world, id, assigned.level)
@@ -159,7 +161,8 @@ function assignStep(world, kind, id, speaker) {
   }
   const index = Math.max(0, slots.findIndex((slot) => !slot.recipe));
   const button = slots[index].recipe ? replacementName(kind) : assignmentName(kind);
-  return productionHelpCopy(speaker, 'empty', { index: index + 1, place: placeName(kind), button, name });
+  const details = { index: index + 1, place: placeName(kind), button, name };
+  return notScheduledCopy ? notScheduledCopy(details) : productionHelpCopy(speaker, 'empty', details);
 }
 
 // Some slot is below the target but none below it can pay for one more level: earn coins first.
@@ -195,6 +198,15 @@ function firstUnlocked(world, predicate) {
   return world.unlocked.find((id) => predicate(catalog.items[id]));
 }
 
+function mixedProductStep(world, task, speaker) {
+  const slots = slotsFor(world, 'P');
+  const qualifies = (slot) => isMixedProduct(catalog.items[slot.recipe]);
+  const scheduledSlot = slots.find((slot) => slot.batch && qualifies(slot)) ?? slots.find(qualifies);
+  const id = scheduledSlot?.recipe ?? firstUnlocked(world, isMixedProduct);
+  return id ? assignStep(world, 'P', id, speaker, { scheduledSlot, notScheduledCopy: mixedProductNotScheduled })
+    : lockedStep(world, task, 'mixedLocked', speaker);
+}
+
 // Locked order still short of stock: the one with the fewest pieces left, after the merchant's hold.
 function orderStock(world, speaker) {
   const left = (order) => {
@@ -211,13 +223,24 @@ function orderWaiting(world, speaker) {
   const minutes = Math.max(1, Math.ceil((world.orders.nextAttemptMs - world.clockMs) / 60000));
   const next = guideState(world).main.find((task) => task.id !== 'firstOrder');
   const page = next && taskPage(world, next);
-  const step = next && spoken(taskInstruction(world, next, page, speaker));
+  const step = next && taskInstruction(world, next, page, speaker);
   return elsewhere(taskHelpCopy(speaker, 'orderWaiting', {
     minutes, next: step?.text ?? '', page: step?.here ? page : '',
   }));
 }
 
-function taskInstruction(world, task, page, speaker) {
+function taskContext(task, text) {
+  return text && task.id === 'firstMixedProduct' ? mixedProductContext(objectiveTitle(task), text) : text;
+}
+
+function taskInstruction(world, task, page, speaker, showDestination = false) {
+  const step = spoken(taskStep(world, task, page, speaker));
+  if (!step) return null;
+  const text = showDestination && step.here ? tutorialDestination(speaker, page, step.text) : step.text;
+  return { text: taskContext(task, text), here: step.here };
+}
+
+function taskStep(world, task, page, speaker) {
   if (speaker.role === 'robot') speaker = { ...speaker, page };
   switch (task.id) {
     case 'firstHarvest': return assignStep(world, 'C', 'C01', speaker);
@@ -276,10 +299,7 @@ function taskInstruction(world, task, page, speaker) {
       const id = firstUnlocked(world, (item) => item.kind === kind);
       return id ? assignStep(world, 'I', id, speaker) : lockedStep(world, task, 'processingLocked', speaker);
     }
-    case 'firstMixedProduct': {
-      const id = firstUnlocked(world, (item) => item.kind.startsWith('P') && item.sources.length >= 2);
-      return id ? assignStep(world, 'P', id, speaker) : lockedStep(world, task, 'mixedLocked', speaker);
-    }
+    case 'firstMixedProduct': return mixedProductStep(world, task, speaker);
     // The sale stays closed until the main line is done (farmSaleOffer.guideLocked); that copy names 「任务」 itself.
     case 'newFarm': return activeGuideTask(world) ? elsewhere(taskHelpCopy(speaker, 'newFarmLocked'))
       : taskHelpCopy(speaker, task.gateMet ? 'newFarm' : 'newFarmGate');
@@ -307,11 +327,8 @@ export function managerTutorial(world, page, speaker) {
   let result = null;
   if (task) {
     const destination = taskPage(world, task);
-    const step = spoken(taskInstruction(world, task, page === '任务' ? destination : page, speaker));
-    if (step) {
-      const text = page === '任务' && step.here ? tutorialDestination(speaker, destination, step.text) : step.text;
-      result = { ...tutorial(text, quotedTerms(text)), taskId: task.id };
-    }
+    const step = taskInstruction(world, task, page === '任务' ? destination : page, speaker, page === '任务');
+    if (step) result = { ...tutorial(step.text, quotedTerms(step.text)), taskId: task.id };
   }
   cached.set(key, result);
   return result;
@@ -342,13 +359,13 @@ export function managerTaskGuide(world, taskId, page, speaker) {
   if (task && !task.done) {
     const own = task.tab ?? task.target;
     if (taskId === 'stationUpgrade' ? page === '料坊' || page === '工房' : page === own) {
-      text = spoken(taskInstruction(world, task, page, speaker))?.text ?? null;
+      text = taskInstruction(world, task, page, speaker)?.text ?? null;
     } else if (page === '仓库') {
       const earn = earnTarget(world, taskId);
       if (earn) text = taskHelpCopy(speaker, earn.short ? 'earn' : 'earnDone', earn);
     } else if (page === '研究') {
-      text = guideResearchFocus(world, taskId) ? spoken(taskInstruction(world, task, page, speaker))?.text ?? null
-        : researchGoals[taskId] ? taskHelpCopy(speaker, 'researchDone', { page: own }) : null;
+      text = guideResearchFocus(world, taskId) ? taskInstruction(world, task, page, speaker)?.text ?? null
+        : researchGoals[taskId] ? taskContext(task, taskHelpCopy(speaker, 'researchDone', { page: own })) : null;
     }
   }
   const result = text ? { text, emphasis: quotedTerms(text), expression: 'smile' } : null;
