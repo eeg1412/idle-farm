@@ -160,7 +160,7 @@ export default {
     // 用途：选择配方弹窗标题｜上限：全角 12／半角 22
     recipe: 'Chọn công thức',
     // 用途：选择设施品种时无可选项的说明（15px，宽约 270px）｜上限：每行全角 18／半角 32，最多 2 行
-    noneVarieties: 'Nghiên cứu giống tương ứng để sử dụng.',
+    noneVarieties: 'Nghiên cứu mở giống tương ứng để sử dụng.',
     // 用途：选择配方时无可选项的空状态（15px，宽约 270px）｜上限：每行全角 18／半角 32，最多 2 行
     noneRecipes: 'Chưa nghiên cứu công thức nào.',
     // 用途：选择弹窗右上图标按钮的提示，切到详细显示（17px 浮动提示）｜上限：全角 15／半角 27
@@ -363,8 +363,6 @@ export default {
     facilityNote: 'Bố trí sản xuất ở {place}',
     // 用途：料坊／工房页聚焦未安排配方时的说明，place 为工位名｜上限：每行全角 15／半角 27，最多 2 行
     stationNote: 'Chọn công thức ở {place}',
-    // 用途：聚焦未研发品项时的按钮（整宽约 270px）｜上限：全角 17／半角 31
-    viewResearchRequirement: 'Xem điều kiện nghiên cứu',
     // 用途：料坊／工房页筛选后无工位的空状态（15px，宽约 290px）｜上限：每行全角 19／半角 35，最多 2 行
     noStations: 'Không có ô nào khớp bộ lọc.',
     emptyHint: {

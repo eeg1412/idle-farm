@@ -213,25 +213,22 @@ test('workshop shows usable stock and reserve controls without listing deducted 
   renderWorkshop(view.ui);
 });
 
-test('linked sources in the workshop identify the item and open its research conditions', () => {
+test('linked sources in the workshop identify the item without linking locked items to the recipe atlas', () => {
   const world = newWorld(0);
   for (const [tab, id, station] of [['料坊', 'I03', '料坊位'], ['工房', 'P01', '工房位']]) {
     const view = pageFixture(world, { tab, id });
     renderWorkshop(view.ui);
     assert.deepEqual(view.find('item', (key) => key === id), [id, itemName(id), '在' + station + '中选择对应配方']);
-    view.click('查看研发条件');
-    assert.deepEqual(view.find('go', () => true), ['研究', { tab: '品种配方', id }]);
+    assert.equal(view.find('go', () => true), undefined);
   }
   for (const id of ['I999', 'C01', 'P01']) {
     const view = pageFixture(world, { tab: '料坊', id });
     renderWorkshop(view.ui);
     assert.equal(view.find('item', () => true), undefined);
-    assert.equal(view.find('button', (label) => label === '查看研发条件'), undefined);
   }
   const unlocked = pageFixture(world, { tab: '料坊', id: 'I01' });
   renderWorkshop(unlocked.ui);
   assert.ok(unlocked.find('item', (id) => id === 'I01'));
-  assert.equal(unlocked.find('button', (label) => label === '查看研发条件'), undefined);
 });
 
 test('workshop replacement explains immediate changes and shows the new recipe waiting for materials', () => {
@@ -443,11 +440,14 @@ test('research keeps the recipe and tech camera state and separates both point b
   const points = () => view.find('balance', (label) => label === '高级研发点');
   const recipes = redraw('品种配方');
   const [tabs, , , options] = view.find('tabs', () => true);
-  assert.deepEqual(tabs.map(({ key }) => key), ['品种配方', '品质', '经营改良']);
-  assert.deepEqual(tabs.map(({ label }) => label), ['品种配方', '品质', '经营改良']);
-  assert.deepEqual(options.indicatorTabs, new Set(tabs.map(({ key }) => key)));
-  assert.equal(recipes.nodes.length, Object.keys(catalog.items).length);
-  assert.deepEqual(recipes.nodes.find(({ id }) => id === 'P151').requires, catalog.research.P151.requires);
+  assert.deepEqual(tabs.map(({ key }) => key), ['品质', '品种配方', '经营改良']);
+  assert.deepEqual(tabs.map(({ label }) => label), ['研究', '配方图谱', '经营改良']);
+  // The recipe atlas is a preview and never carries the indicator.
+  assert.deepEqual(options.indicatorTabs, new Set(['品质', '经营改良']));
+  // The recipe atlas holds unlocked recipes only.
+  assert.deepEqual(recipes.nodes.map(({ id }) => id).sort(),
+    world.unlocked.filter((id) => Object.hasOwn(catalog.items, id)).sort());
+  assert.equal(recipes.onToggleStatus, undefined);
   assert.equal(points(), undefined);
   recipes.view.zoom = 0.72;
   assert.equal(redraw('品质'), undefined);
@@ -465,25 +465,34 @@ test('research keeps the recipe and tech camera state and separates both point b
   assert.equal(redraw('品种配方').view.zoom, 0.72);
 });
 
-test('research details show the quality unit price and the value of one base batch', () => {
+test('research opens on the research tab and the recipe atlas previews unlocked recipes only', () => {
   const world = newWorld(0);
-  world.quality.C01 = '3';
-  world.productionValue = 100_000n;
-  world.market = { day: '2026-11-17', used: 0, sequence: 0, rates: { C01: 200 } };
+  world.coins = 100_000n * coinScale;
+  world.unlocked.push('P01');
+  const opened = pageFixture(world, {});
+  renderResearch(opened.ui);
+  assert.equal(opened.ui.local.tab, '品质');
   const view = pageFixture(world, { tab: '品种配方' });
   renderResearch(view.ui);
   const [tree] = view.find('tree', () => true);
   for (const id of ['C01', 'I01', 'P01']) {
-    const item = catalog.items[id];
     tree.onSelect(id);
-    const { find } = view.dialog(itemSubject(id) ?? itemName(id));
-    const [rows] = find('detailRows', (group) => group.some(({ label }) => label === '单价'));
-    const price = unitPrice(world, id);
-    assert.deepEqual(rows.filter(({ label }) => label.includes('价')), [
-      { label: '单价', value: compact(price) },
-      { label: '每批总价', value: compact(price * BigInt(item.output)) },
-    ]);
+    const details = view.dialog(itemSubject(id) ?? itemName(id));
+    const [rows] = details.find('detailRows', (group) => group.some(({ label }) => label === '解锁'));
+    assert.deepEqual(rows.map(({ label }) => label), ['解锁', catalog.items[id].kind.startsWith('C') ? '基础周期' : '基础耗时']);
+    assert.equal(details.find('materialTable', () => true), undefined);
+    assert.equal(details.find('badges', () => true), undefined);
+    assert.equal(details.find('buttons', (buttons) => buttons.some(({ label }) => label === '研发')), undefined);
   }
+  const ids = tree.nodes.map(({ id }) => id);
+  assert.ok(ids.includes('P01'));
+  assert.ok(!ids.includes('C02'));
+  assert.ok(tree.nodes.every(({ status, tone }) => status === '已解锁' && tone === 'done'));
+  // A link to a locked item opens the research tab without a recipe detail.
+  const locked = pageFixture(world, { tab: '品种配方', id: 'C02', openResearchItem: true });
+  renderResearch(locked.ui);
+  assert.equal(locked.ui.local.tab, '品质');
+  assert.equal(locked.find('dialog', () => true), undefined);
 });
 
 test('research exposes the same market nodes in the full tree and finder filter', () => {
@@ -561,7 +570,7 @@ test('technology details use dedicated art, short effects and only unmet require
   view.ui.w.tech.fishYield = 20;
   const fishCycle = open('fishCycle');
   assert.deepEqual(fishCycle.find('detailRows', () => true)[0].map(({ label, value }) => [label, value]), [
-    ['已研发' + itemSubject('F05'), '未达成'],
+    ['已解锁' + itemSubject('F05'), '未达成'],
   ]);
 });
 
@@ -572,17 +581,29 @@ test('quality offers single and all draws without a target, and only ordinary po
   world.basicResearchPoints = 650n;
   assert.ok(researchReadyTabs(world).has('品质'));
   const view = pageFixture(world, { tab: '品质' });
+  let unlocked = [];
   view.ui.action = (...args) => {
     view.calls.push(['action', args]);
-    return { count: 6n, gains: { C01: 4n, I01: 2n } };
+    return { count: 6n, gains: { C01: 4n, I01: 2n }, unlocked };
   };
   renderResearch(view.ui);
   assert.equal(view.find('indexRows', () => true)[1], undefined);
-  await view.click('全部抽取（6 次）');
+  await view.click('全部研究（6 次）');
   assert.deepEqual(view.find('action', () => true), ['drawQuality', 'all', qualityDrawOffer(world, 'all')]);
-  const results = view.dialog('品质抽取结果');
+  const results = view.dialog('研究结果');
   assert.ok(results.find('row', (label, value) => label === '小麦' && value === '+4 级'));
   assert.ok(results.find('row', (label, value) => label === '面粉' && value === '+2 级'));
+  // Without new recipes there is no new recipe section and no reveal.
+  assert.equal(results.find('heading', (label) => label === '获得新配方！'), undefined);
+  assert.equal(results.find('unlockReveal', () => true), undefined);
+  unlocked = ['P01'];
+  await view.click('全部研究（6 次）');
+  const withRecipe = view.dialog('研究结果');
+  const headings = withRecipe.calls.filter(([name]) => name === 'heading').map(([, [label]]) => label);
+  assert.deepEqual(headings, ['获得新配方！', '品质提升']);
+  const [entries, options] = withRecipe.find('unlockReveal', () => true);
+  assert.deepEqual(entries, [{ icon: 'P01', label: itemSubject('P01') ?? itemName('P01'), value: '已解锁' }]);
+  assert.equal(typeof options.startedAt, 'number');
   world.basicResearchPoints = 99n;
   renderResearch(view.ui);
   assert.ok(!researchReadyTabs(world).has('品质'));
@@ -648,7 +669,10 @@ test('production details show facility yield technology and station upgrades sta
 });
 
 test('research finder opens the new brewing gift box details without panning the tree', () => {
-  const view = pageFixture(newWorld(0), { tab: '品种配方' });
+  // The recipe atlas and its finder list unlocked recipes only, so every recipe is unlocked here.
+  const world = newWorld(0);
+  world.unlocked = Object.keys(catalog.items);
+  const view = pageFixture(world, { tab: '品种配方' });
   renderResearch(view.ui);
   const [tree] = view.find('tree', () => true);
   tree.onFind();

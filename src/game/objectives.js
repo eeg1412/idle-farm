@@ -102,6 +102,12 @@ export const taskResearchPointRewards = Object.freeze({
   runs100: 8_000n,
 });
 
+// Fixed basic research point rewards, committed with the task settlement. The first flour pays for the
+// opening research draw.
+export const taskBasicResearchPointRewards = Object.freeze({
+  firstFlour: 100n,
+});
+
 // Time-capsule rewards (expansion spec 10.6). Tasks not listed here grant none.
 export const taskCapsuleRewards = Object.freeze({
   firstSale: 300n,
@@ -316,6 +322,7 @@ function progress(world, [id, location, count, required = 1n, branch]) {
   return { id, ...location, current,
     required, gate, gateMet, done,
     rewardCoins: taskCoinRewards[id], rewardResearchPoints: taskResearchPointRewards[id] ?? 0n,
+    rewardBasicResearchPoints: taskBasicResearchPointRewards[id] ?? 0n,
     rewardCapsules: taskCapsuleRewards[id] ?? 0n, rewarded, ...(branch && { branch }) };
 }
 
@@ -355,6 +362,7 @@ export function settleTaskRewards(world) {
   const ids = [];
   let coins = 0n;
   let researchPoints = 0n;
+  let basicResearchPoints = 0n;
   let capsuleReward = 0n;
   for (const task of tasks) {
     if (!task.done || rewarded.has(task.id)) continue;
@@ -362,11 +370,13 @@ export function settleTaskRewards(world) {
     ids.push(task.id);
     coins += task.rewardCoins;
     researchPoints += task.rewardResearchPoints;
+    basicResearchPoints += task.rewardBasicResearchPoints;
     capsuleReward += task.rewardCapsules;
   }
   world.taskRewards = [...previous, ...ids];
   world.coins += coins;
   world.researchPoints += researchPoints;
+  world.basicResearchPoints = (world.basicResearchPoints ?? 0n) + basicResearchPoints;
   // Only receipts issued in this settlement grant capsules. Holdings have no cap, so overflow is
   // always 0n; pendingTaskCapsules only holds what older saves left waiting.
   let capsules = 0n;
@@ -377,7 +387,7 @@ export function settleTaskRewards(world) {
     capsuleOverflow = granted.remaining;
     if (capsuleOverflow > 0n) world.pendingTaskCapsules = (world.pendingTaskCapsules ?? 0n) + capsuleOverflow;
   }
-  return { ids, coins, researchPoints, capsules, capsuleOverflow };
+  return { ids, coins, researchPoints, basicResearchPoints, capsules, capsuleOverflow };
 }
 
 // Moves capsules that older saves left pending into holdings (all of them; there is no cap).

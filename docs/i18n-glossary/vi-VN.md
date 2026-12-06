@@ -26,7 +26,9 @@
 | 经营改良 | Cải tiến | 界面 | 自拟 |
 | 经营 | Quản lý trang trại | 界面 | 自拟 |
 | 图鉴 | Danh mục | 界面 | 自拟 |
-| 品种配方 | Giống & công thức | 界面 | 自拟 |
+| 配方图谱 | Công thức（页签）／Sổ công thức | 界面 | 自拟 |
+| 研究一次 | Nghiên cứu 1 lần | 界面 | 自拟 |
+| 全部研究 | Nghiên cứu hết | 界面 | 自拟 |
 | 订单中心 | Đơn hàng | 界面 | 自拟 |
 | 高额订单 | Đơn giá trị cao | 游戏术语 | 自拟 |
 | 普通订单 | Đơn thường | 游戏术语 | 自拟 |

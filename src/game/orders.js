@@ -17,30 +17,37 @@ const orderTypes = new Set(['high', 'normal', 'challenge']);
 export const orderLimit = (world) => 3 + (world.tech.orderExpansion ?? 0);
 export const orderReplacementLimit = (world) => 1 + (world.tech.orderNegotiation ?? 0);
 export const normalOrderLimit = 6;
-// Restore limit: saves from before single challenges may hold up to three offered challenges until they expire.
+// Restore limit for timed challenges: saves from before single challenges may hold up to three offered
+// timed challenges until they expire. Unlock challenges have no limit.
 export const challengeOrderLimit = 3;
-// Abandoning an accepted challenge stops new challenge orders for two hours of operating time.
+// Abandoning an accepted timed challenge stops new timed challenges for two hours of operating time.
 export const challengeCooldownMs = 7_200_000;
 // Each delivered order grants basic research points by type, scaled by the basic research rate tech.
-export const orderResearchBase = { normal: 50n, high: 100n, challenge: 200n };
+export const orderResearchBase = { normal: 50n, high: 100n, challenge: 300n };
 export const orderResearchPoints = (world, type) =>
   orderResearchBase[type] * BigInt(basicResearchRatePercent(world)) / 100n;
-// Delivery points plus a challenge's pioneer reward, scaled together by the basic research rate tech.
-export const orderResearchReward = (world, order) =>
-  (orderResearchBase[order.type] + (order.pioneer ?? 0n)) * BigInt(basicResearchRatePercent(world)) / 100n;
+// Delivery points of an order, scaled by the basic research rate tech.
+export const orderResearchReward = (world, order) => orderResearchPoints(world, order.type);
 // A delivered challenge lets the next three high orders for its product pay 2 times more.
 const challengeBoostOrders = 3;
-const challengeCapsules = 1000n;
+// The first completed challenge (either origin) for each product grants these capsules once per account.
+export const challengeCapsules = 2000n;
+// Challenge origins: 'unlock' follows a research draw unlocking the product; 'timed' comes from checkpoints.
+const challengeOrigins = new Set(['unlock', 'timed']);
+const isTimedChallenge = (order) => order.type === 'challenge' && order.origin !== 'unlock';
+const isUnlockChallenge = (order) => order.type === 'challenge' && order.origin === 'unlock';
 
 export function newOrders(day = null) {
   return { day, generated: 0, replaced: 0, sequence: 0n, candidates: [], capacity: {}, nextAttemptMs: null,
     active: [], delivered: {}, boost: {}, challengeHoldUntilMs: null };
 }
 
-// Selling the farm clears this run's deliveries and boosts; today's quotas and the challenge cooldown stay.
+// Selling the farm clears this run's orders, deliveries and boosts; today's quotas, the challenge cooldown
+// and every unlock challenge (status, count and reward unchanged) stay.
 export function resetOrderRun(world) {
-  const { day, generated, replaced, sequence, challengeHoldUntilMs } = world.orders;
-  world.orders = { ...newOrders(day), generated, replaced, sequence, challengeHoldUntilMs };
+  const { day, generated, replaced, sequence, challengeHoldUntilMs, active } = world.orders;
+  world.orders = { ...newOrders(day), generated, replaced, sequence, challengeHoldUntilMs,
+    active: active.filter(isUnlockChallenge) };
 }
 
 // Raise each product's recorded peak full-load output (hundredths per hour) for this run from an
@@ -62,8 +69,9 @@ export function raiseOrderCapacity(world, forecast) {
 export function synchronizeOrders(world, day) {
   const orders = world.orders;
   if (!validCalendarDay(day) || (orders.day !== null && day <= orders.day)) return;
+  // Offered orders expire at the day change; unlock challenges never expire.
   world.orders = { ...orders, day, generated: 0, replaced: 0,
-    active: orders.active.filter((order) => order.status === 'locked') };
+    active: orders.active.filter((order) => order.status === 'locked' || isUnlockChallenge(order)) };
 }
 
 // Candidates come from recorded capacity (raiseOrderCapacity); an acquisition only tells the
@@ -85,32 +93,17 @@ function unusedCandidates(orders, type) {
 
 const durationOf = (id) => catalog.items[id].durationMs;
 
-// Recipes still to research before the product can be made: the product and its transitive research
-// prerequisites that are not unlocked (an unlocked recipe ends the walk). Its size is the research gap.
-function missingResearch(id, unlocked) {
-  const missing = new Set();
-  (function visit(key) {
-    if (missing.has(key) || unlocked.has(key)) return;
-    missing.add(key);
-    for (const required of catalog.research[key]?.requires ?? []) visit(required);
-  })(id);
-  return [...missing];
-}
-const maxChallengeGap = 3;
-
-// Base: the longest candidate (positive recorded peak), ties to the smallest ID. Pool: catalog products
-// that are not candidates this run (sorted by ID) within three research steps (gap ≤ 3); when none are,
-// those with the smallest gap.
+// Base: the longest candidate (positive recorded peak), ties to the smallest ID. Pool: researched products
+// (sorted by ID) with no recorded capacity this run that no current unlock challenge asks for.
 function challengePlan(world) {
   const eligible = eligibleCandidates(world.orders).sort();
   if (!eligible.length) return null;
   let base = eligible[0];
   for (const id of eligible) if (durationOf(id) > durationOf(base)) base = id;
   const known = new Set(eligible);
+  const reserved = new Set(world.orders.active.filter(isUnlockChallenge).map((order) => order.item));
   const unlocked = new Set(world.unlocked);
-  const unknown = products.filter((id) => !known.has(id)).map((id) => [id, missingResearch(id, unlocked).length]);
-  const nearest = Math.max(maxChallengeGap, Math.min(...unknown.map(([, gap]) => gap)));
-  return { base, pool: unknown.filter(([, gap]) => gap <= nearest).map(([id]) => id) };
+  return { base, pool: products.filter((id) => unlocked.has(id) && !known.has(id) && !reserved.has(id)) };
 }
 
 // R(S): the shortest product at least as long as the base, otherwise the longest shorter one.
@@ -135,9 +128,11 @@ function challengeTarget(world) {
 }
 
 const challengeHeld = (orders, atMs) => orders.challengeHoldUntilMs !== null && atMs < orders.challengeHoldUntilMs;
-// Challenges need at least one candidate this run, no challenge order and no running cooldown.
+const timedChallenges = (orders) => orders.active.filter(isTimedChallenge);
+// Timed challenges need at least one candidate this run, no timed challenge order, no running cooldown and
+// a target; unlock challenges do not count.
 const canGenerateChallenge = (world, atMs) => eligibleCandidates(world.orders).length >= 1 &&
-  !challengeHeld(world.orders, atMs) && ofType(world.orders, 'challenge').length === 0 &&
+  !challengeHeld(world.orders, atMs) && timedChallenges(world.orders).length === 0 &&
   challengeTarget(world) !== null;
 const canGenerateNormal = (orders) => ofType(orders, 'normal').length < normalOrderLimit &&
   unusedCandidates(orders, 'normal').length > 0;
@@ -216,22 +211,29 @@ function baseHourlyOutput(id) {
 }
 
 // The target is priced at quality 1. Count = max(1, min(ceil(V / 2U), ceil(C0 × H / 100))) with H drawn
-// from 8–24 whole hours; reward = count × floor((U × rate + 5) / 10). The pioneer reward in basic research
-// points is fixed at generation: 100 + 100 × the number of research steps still missing.
-function makeChallenge(world, target, sequence) {
+// from 8–24 whole hours (no first-order cap); rate = 130 + L tenths; reward = count × floor((U × rate + 5) / 10).
+// capsules shows the first-completion grant still open for this product when generated.
+function makeChallenge(world, target, sequence, origin = 'timed') {
   const price = BigInt(catalog.items[target].price);
   const byValue = ceilDiv(world.productionValue, 2n * price);
   const hourly = baseHourlyOutput(target);
   const byCapacity = ceilDiv(hourly * orderHours(world, sequence), 100n);
   const count = orderCount(byValue, byCapacity);
-  const missing = missingResearch(target, new Set(world.unlocked));
-  const pioneer = 100n + 100n * BigInt(missing.length);
   const capsules = (world.challengeCapsuleItems ?? []).includes(target) ? 0n : challengeCapsules;
-  // +1× per research step still missing, fixed at generation.
-  const rate = 80n + premiumLevel(world) + 10n * BigInt(missing.length);
-  return { id: sequence.toString(), type: 'challenge', item: target, status: 'offered', count,
-    reward: count * ((price * rate + 5n) / 10n), rewardRate: Number(rate * 10n),
-    bonus: 0n, pioneer, capsules };
+  const rate = 130n + premiumLevel(world);
+  return { id: sequence.toString(), type: 'challenge', origin, item: target, status: 'offered', count,
+    reward: count * ((price * rate + 5n) / 10n), rewardRate: Number(rate * 10n), bonus: 0n, capsules };
+}
+
+// A research draw that unlocks a product adds its unlock challenge in the same transaction. It takes no
+// quota or slot, never expires and cannot be replaced. Returns false (nothing added) for a non-product or a
+// product another challenge already asks for.
+export function addUnlockChallenge(world, item) {
+  if (!isProduct(item) || world.orders.active.some((order) => order.type === 'challenge' && order.item === item)) {
+    return false;
+  }
+  addOrder(world, makeChallenge(world, item, world.orders.sequence + 1n, 'unlock'));
+  return true;
 }
 
 function addOrder(world, order, changes = {}) {
@@ -332,10 +334,10 @@ export function rushOrder(world, dayEndMs) {
 }
 
 // Capsules to end the challenge cooldown now: 100 per started minute left; null while there is no
-// running cooldown or a challenge order exists.
+// running cooldown or a timed challenge order exists.
 export function challengeCooldownRushCost(world) {
   const orders = world.orders;
-  if (!challengeHeld(orders, world.clockMs) || ofType(orders, 'challenge').length > 0) return null;
+  if (!challengeHeld(orders, world.clockMs) || timedChallenges(orders).length > 0) return null;
   return capsuleRushCostAt(orders.challengeHoldUntilMs, world.clockMs);
 }
 
@@ -432,11 +434,12 @@ export function acceptOrder(world, id) {
   const order = lookup(world, id);
   if (order?.status !== 'offered') return false;
   updateOffer(world, order, { ...order, status: 'locked' });
-  // Accepting one challenge withdraws the other offered challenges.
-  if (order.type === 'challenge') {
+  // Accepting a timed challenge withdraws other offered timed challenges (older saves may hold several);
+  // unlock challenges stay.
+  if (isTimedChallenge(order)) {
     const orders = world.orders;
     world.orders = { ...orders, active: orders.active.filter((entry) =>
-      entry.type !== 'challenge' || entry.status !== 'offered') };
+      !isTimedChallenge(entry) || entry.status !== 'offered') };
   }
   return true;
 }
@@ -450,8 +453,9 @@ export function abandonOrder(world, id) {
   const order = lookup(world, id);
   if (order?.status !== 'locked') return false;
   endOrder(world, order);
-  // An abandoned challenge stops challenge orders for two hours; day changes and farm sales keep it.
-  if (order.type === 'challenge') {
+  // An abandoned timed challenge stops timed challenges for two hours; day changes and farm sales keep it.
+  // An abandoned unlock challenge is simply removed; its product returns to the timed challenge pool.
+  if (isTimedChallenge(order)) {
     world.orders = { ...world.orders, challengeHoldUntilMs: world.clockMs + challengeCooldownMs };
   }
   return true;
@@ -476,11 +480,10 @@ export function deliverOrder(world, id) {
     world.orders = { ...orders, delivered: { ...orders.delivered, [item]: (orders.delivered[item] ?? 0) + 1 } };
   } else if (order.type === 'challenge') {
     world.orders = { ...orders, boost: { ...orders.boost, [item]: challengeBoostOrders } };
-    // The first completed challenge for each product grants its time capsules once per account.
-    const capsules = order.capsules ?? 0n;
+    // The first completed challenge (either origin) for each product grants its time capsules once per account.
     const claimed = world.challengeCapsuleItems ?? [];
-    if (capsules > 0n && !claimed.includes(item)) {
-      world.capsules = (world.capsules ?? 0n) + capsules;
+    if (!claimed.includes(item)) {
+      world.capsules = (world.capsules ?? 0n) + challengeCapsules;
       world.challengeCapsuleItems = [...claimed, item];
     }
   }
@@ -501,25 +504,11 @@ export function deliverOfferedOrder(world, id) {
   return deliverOrder(world, id);
 }
 
-// Offered challenges draw from untried products, excluding every current challenge product, within
-// base–2×base duration; an empty range falls back to R over the remaining untried products.
-function challengeReplacements(world) {
-  const orders = world.orders;
-  const plan = challengePlan(world);
-  if (!plan) return [];
-  const taken = new Set(ofType(orders, 'challenge').map((order) => order.item));
-  const rest = plan.pool.filter((id) => !taken.has(id));
-  const floor = durationOf(plan.base);
-  const ranged = rest.filter((id) => durationOf(id) >= floor && durationOf(id) <= 2 * floor);
-  if (ranged.length) return ranged;
-  const fallback = pickTarget(rest, floor);
-  return fallback === null ? [] : [fallback];
-}
-
+// Challenges (either origin) cannot be replaced.
 function replacementCandidates(world, order) {
   const orders = world.orders;
-  if (order?.status !== 'offered' || orders.replaced >= orderReplacementLimit(world)) return [];
-  if (order.type === 'challenge') return challengeReplacements(world);
+  if (order?.status !== 'offered' || order.type === 'challenge' ||
+    orders.replaced >= orderReplacementLimit(world)) return [];
   if (eligibleCandidates(orders).length < 3) return [];
   return unusedCandidates(orders, order.type);
 }
@@ -533,12 +522,8 @@ export function replaceOrder(world, id) {
   const sequence = world.orders.sequence + 1n;
   const item = chooseItem(world, candidates);
   const changes = { sequence, replaced: world.orders.replaced + 1 };
-  if (previous.type === 'challenge') {
-    updateOffer(world, previous, makeChallenge(world, item, sequence), changes);
-  } else {
-    const next = makeOffer(world, item, sequence, previous.type);
-    updateOffer(world, previous, next, previous.type === 'high' ? { ...changes, ...consumeBoost(world.orders, item) } : changes);
-  }
+  const next = makeOffer(world, item, sequence, previous.type);
+  updateOffer(world, previous, next, previous.type === 'high' ? { ...changes, ...consumeBoost(world.orders, item) } : changes);
   return true;
 }
 
@@ -601,24 +586,34 @@ export function restoreOrders(raw, world, parseAmount = orderAmount) {
   requireField(eligible.size === candidates.length, 'candidates');
   requireField(nextAttemptMs === null || (Number.isSafeInteger(nextAttemptMs) && nextAttemptMs > world.clockMs &&
     nextAttemptMs - world.clockMs <= intervalMs && eligible.size > 0), 'nextAttemptMs');
-  requireField(Array.isArray(active) && (nextAttemptMs !== null || active.length === 0), 'active');
-  const limits = { high: orderLimit(world), normal: normalOrderLimit, challenge: challengeOrderLimit };
+  const claimedCapsules = new Set(Array.isArray(world.challengeCapsuleItems) ? world.challengeCapsuleItems : []);
+  // Before this run's first order checkpoint only unlock challenges (kept across farm sales) can exist.
+  const unlockRecord = (order) => order !== null && typeof order === 'object' && order.type === 'challenge' &&
+    order.origin === 'unlock';
+  requireField(Array.isArray(active) && (nextAttemptMs !== null || active.every(unlockRecord)), 'active');
+  // Timed challenges keep the old restore limit; unlock challenges have none.
+  const limits = { high: orderLimit(world), normal: normalOrderLimit, timed: challengeOrderLimit, unlock: Infinity };
   const ids = new Set();
-  const items = { high: new Set(), normal: new Set(), challenge: new Set() };
+  const items = { high: new Set(), normal: new Set(), timed: new Set(), unlock: new Set() };
   const restored = Array.from(active, (order, index) => {
     const field = 'orders.active.' + index;
     requireField(order !== null && typeof order === 'object' && !Array.isArray(order), field);
     const { id, item, status } = order;
     const type = Object.hasOwn(order, 'type') ? order.type : 'high';
-    requireField(orderTypes.has(type) && items[type].size < limits[type], field + '.type');
+    requireField(orderTypes.has(type), field + '.type');
+    // Challenges saved before origins are timed challenges.
+    const origin = type !== 'challenge' ? null : Object.hasOwn(order, 'origin') ? order.origin : 'timed';
+    requireField(origin === null || challengeOrigins.has(origin), field + '.origin');
+    const bucket = origin ?? type;
+    requireField(items[bucket].size < limits[bucket], field + '.type');
     requireField(typeof id === 'string' && decimal.test(id) && id !== '0' &&
       BigInt(id) <= sequence && !ids.has(id), field + '.id');
-    // Challenge targets may be any catalog product, including ones never produced or researched.
-    requireField((type === 'challenge' ? isProduct(item) : eligible.has(item)) && !items[type].has(item),
+    // Challenge targets may be any catalog product here; ones not researched are removed below.
+    requireField((type === 'challenge' ? isProduct(item) : eligible.has(item)) && !items[bucket].has(item),
       field + '.item');
     requireField(status === 'offered' || status === 'locked', field + '.status');
     ids.add(id);
-    items[type].add(item);
+    items[bucket].add(item);
     const restoredOrder = { id, type, item, status, count: parseAmount(order.count, field + '.count', 1n),
       reward: parseAmount(order.reward, field + '.reward', 1n) };
     // Orders saved before reward rates have none; it is not reconstructed.
@@ -632,18 +627,22 @@ export function restoreOrders(raw, world, parseAmount = orderAmount) {
       restoredOrder.standardMs = order.standardMs;
     }
     if (type !== 'challenge') return restoredOrder;
-    // Challenges saved before order balancing have no coin bonus or capsules; challenges saved before the
-    // pioneer reward have none. A legacy coin bonus stays included in the saved reward.
-    return { ...restoredOrder,
+    // Challenges saved before order balancing have no coin bonus; a legacy coin bonus stays included in the
+    // saved reward. A legacy pioneer reward is dropped. capsules shows the first-completion grant still open.
+    parseAmount(Object.hasOwn(order, 'pioneer') ? order.pioneer : '0', field + '.pioneer', 0n);
+    parseAmount(Object.hasOwn(order, 'capsules') ? order.capsules : '0', field + '.capsules', 0n);
+    return { ...restoredOrder, origin,
       bonus: parseAmount(Object.hasOwn(order, 'bonus') ? order.bonus : '0', field + '.bonus', 0n),
-      pioneer: parseAmount(Object.hasOwn(order, 'pioneer') ? order.pioneer : '0', field + '.pioneer', 0n),
-      capsules: parseAmount(Object.hasOwn(order, 'capsules') ? order.capsules : '0', field + '.capsules', 0n) };
+      capsules: claimedCapsules.has(item) ? 0n : challengeCapsules };
   });
-  // An accepted challenge never coexists with another challenge order.
-  const challenges = restored.filter((order) => order.type === 'challenge');
-  requireField(!challenges.some((order) => order.status === 'locked') || challenges.length === 1, 'active.challenge');
+  // An accepted timed challenge never coexists with another timed challenge order.
+  const timed = restored.filter(isTimedChallenge);
+  requireField(!timed.some((order) => order.status === 'locked') || timed.length === 1, 'active.challenge');
+  // Challenges for products not researched are removed; older saves get no unlock challenges.
+  const researched = new Set(world.unlocked ?? []);
   return { day, generated, replaced, sequence, candidates: [...candidates].sort(), capacity, nextAttemptMs,
-    active: restored, delivered, boost, challengeHoldUntilMs };
+    active: restored.filter((order) => order.type !== 'challenge' || researched.has(order.item)),
+    delivered, boost, challengeHoldUntilMs };
 }
 
 // Product ID → positive integer.

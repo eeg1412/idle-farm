@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  claimTaskCapsules, objectives, settleTaskRewards, taskCapsuleRewards, taskCapsuleRewardTotal,
+  claimTaskCapsules, objectives, settleTaskRewards, taskBasicResearchPointRewards, taskCapsuleRewards,
+  taskCapsuleRewardTotal,
 } from '../src/game/objectives.js';
 import { newWorld } from '../src/game/world.js';
 
@@ -77,4 +78,18 @@ test('receipts issued before the update are not re-granted', () => {
   assert.equal(result.capsules, 0n);
   assert.equal(world.capsules, 0n);
   assert.equal(world.pendingTaskCapsules, 0n);
+});
+
+test('the first flour grants 100 basic research points once in the same settlement', () => {
+  assert.deepEqual(taskBasicResearchPointRewards, { firstFlour: 100n });
+  const world = settledWorld();
+  world.basicResearchPoints = 7n;
+  world.stats.produced = { C01: 1n, I01: 1n };
+  const result = settleTaskRewards(world);
+  assert.deepEqual([result.ids, result.basicResearchPoints, result.researchPoints], [['firstHarvest', 'firstFlour'], 100n, 0n]);
+  assert.equal(world.basicResearchPoints, 107n);
+  assert.equal(settleTaskRewards(world).basicResearchPoints, 0n);
+  assert.equal(world.basicResearchPoints, 107n);
+  const flour = objectives(world).guide.find(({ id }) => id === 'firstFlour');
+  assert.equal(flour.rewardBasicResearchPoints, 100n);
 });

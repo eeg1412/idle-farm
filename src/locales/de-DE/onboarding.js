@@ -60,9 +60,9 @@ export default {
     },
     breadRecipe: {
       // 用途：任务 breadRecipe 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Mit dem Mehl geht es weiter. Erforsche das Rezept für Landbrot, dann kann es ans Backen gehen.',
+      female: 'Mit dem Mehl geht es weiter. Einmal mit Forschungspunkten forschen, dann kennst du das Landbrotrezept und es kann ans Backen gehen.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Aus Mehl werden Waren. Schalte zuerst das Landbrotrezept frei. Die Fertigung folgt danach.',
+      male: 'Aus Mehl werden Waren. Einmal mit Forschungspunkten forschen schaltet das Landbrotrezept frei. Die Fertigung folgt danach.',
     },
     firstBread: {
       // 用途：任务 firstBread 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
@@ -78,9 +78,9 @@ export default {
     },
     firstSale: {
       // 用途：任务 firstSale 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Erst beim Verkauf wird aus den Waren Gold. Damit finanzierst du Ausbau und Forschung.',
+      female: 'Erst beim Verkauf wird aus den Waren Gold. Damit finanzierst du Ausbau und Verbesserungen.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Verkäufe bringen Goldmünzen. Das ist das Kapital für Ausbau und Forschung.',
+      male: 'Verkäufe bringen Goldmünzen. Das ist das Kapital für Ausbau und Verbesserungen.',
     },
     firstPlot: {
       // 用途：任务 firstPlot 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
@@ -96,9 +96,9 @@ export default {
     },
     firstSeed: {
       // 用途：任务 firstSeed 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Mit Weizen allein kommst du nicht weit. Erforsche Zuckerrohr, dann hast du einen weiteren Rohstoff.',
+      female: 'Mit Weizen allein kommst du nicht weit. Forsche noch einmal und schalte Zuckerrohr frei, dann hast du einen weiteren Rohstoff.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Bisher ist nur Weizen verfügbar. Schalte Zuckerrohr als weiteren Rohstoff frei.',
+      male: 'Bisher ist nur Weizen verfügbar. Noch einmal forschen schaltet Zuckerrohr als weiteren Rohstoff frei.',
     },
     firstSwitch: {
       // 用途：任务 firstSwitch 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
@@ -132,7 +132,7 @@ export default {
     },
     recipeTrio: {
       // 用途：任务 recipeTrio 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Mit mehreren Rezepten bist du flexibler. Sammle nach und nach drei Warenrezepte.',
+      female: 'Mit mehreren Rezepten bist du flexibler. Forsche ein paar Mal und sammle nach und nach drei Warenrezepte.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
       male: 'Erforsche insgesamt drei Warenrezepte. Mehr Auswahl vereinfacht die Produktionsplanung.',
     },

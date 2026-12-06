@@ -1,6 +1,6 @@
 import { activeGuideTask, objectives } from '../game/objectives.js';
 import { catalog, facilityOffer, stationOffer, stationUpgradeOffer, stationRequirements } from '../game/world.js';
-import { researchOffer, techDefinitions, techOffer } from '../game/advancement.js';
+import { techDefinitions, techOffer } from '../game/advancement.js';
 import { qualityDrawOffer } from '../game/quality.js';
 import { activeMerchantHoldQuantity, hasDeliverableOrder } from '../game/orders.js';
 import { compact } from './numbers.js';
@@ -56,8 +56,6 @@ const researchGoals = {
   firstMixedProduct: isMixedProduct,
   recipeTrio: (item) => item.kind.startsWith('P'),
 };
-// Mining research is costly, so its guidance lists the target's coins.
-const costListed = new Set(['collectMining', 'firstMiningProcessing']);
 const researchIds = Object.keys(catalog.research).filter((id) => Object.hasOwn(catalog.items, id)).sort();
 
 // Recipes still to research for `id`, prerequisites first: the first entry has every prerequisite unlocked.
@@ -73,8 +71,8 @@ function researchPlan(id, unlocked) {
   return plan;
 }
 
-// Nearest locked item matching `predicate`: fewest recipes to research, then the lowest total discounted research coins,
-// then the smallest ID. `step` is the recipe to research now on the way to `goal`.
+// Nearest locked item matching `predicate`: fewest recipes to unlock, then the smallest ID.
+// `step` is the recipe that research draws can unlock now on the way to `goal`.
 function nearestResearch(world, predicate) {
   const unlocked = new Set(world.unlocked);
   let best = null;
@@ -82,10 +80,7 @@ function nearestResearch(world, predicate) {
     if (unlocked.has(id) || !predicate(catalog.items[id])) continue;
     const plan = researchPlan(id, unlocked);
     if (!plan.every((key) => Object.hasOwn(catalog.research, key))) continue;
-    const coins = plan.reduce((sum, key) => sum + researchOffer(world, key, unlocked).coins, 0n);
-    if (!best || plan.length < best.plan.length || plan.length === best.plan.length && coins < best.coins) {
-      best = { goal: id, plan, coins };
-    }
+    if (!best || plan.length < best.plan.length) best = { goal: id, plan };
   }
   return best && { goal: best.goal, step: best.plan[0] };
 }
@@ -117,20 +112,15 @@ function slotsFor(world, kind) {
   return world.facilities[kind] ?? world.stations[kind];
 }
 
-function researchDetails(world, { goal, step }, listCost) {
-  const details = { name: itemName(step), goal: goal === step ? '' : itemName(goal), coins: false };
-  if (listCost) {
-    const offer = researchOffer(world, goal);
-    if (offer) details.cost = { name: itemName(goal), coins: compact(offer.coins) };
-  }
-  const offer = researchOffer(world, step);
-  return offer && !offer.affordable ? { ...details, coins: world.coins < offer.coins } : details;
+// points: basic research points are short of one research draw.
+function researchDetails(world, { goal, step }) {
+  return { name: itemName(step), goal: goal === step ? '' : itemName(goal), points: !qualityDrawOffer(world, 'single').affordable };
 }
 
 function lockedStep(world, task, type, speaker) {
   const focus = guideResearchFocus(world, task.id);
   return focus ? taskHelpCopy(speaker, type, {
-    branch: sourceLabel(task.branch), ...researchDetails(world, focus, costListed.has(task.id)),
+    branch: sourceLabel(task.branch), ...researchDetails(world, focus),
   }) : null;
 }
 
@@ -253,15 +243,13 @@ function taskStep(world, task, page, speaker) {
       if (world.orders.active.some((order) => order.status === 'locked')) return orderStock(world, speaker);
       return taskHelpCopy(speaker, 'firstOrder');
     }
-    case 'breadRecipe': {
-      const offer = researchOffer(world, 'P01');
-      return offer && !offer.affordable
-        ? taskHelpCopy(speaker, 'breadLack', { name: itemName('P01'), coins: world.coins < offer.coins })
-        : taskHelpCopy(speaker, 'breadRecipe');
-    }
+    case 'breadRecipe':
+      // The first draw always unlocks 乡村面包; without points for one draw the guide says where points come from.
+      return qualityDrawOffer(world, 'single').affordable ? taskHelpCopy(speaker, 'breadRecipe')
+        : taskHelpCopy(speaker, 'breadLack', { name: itemName('P01'), points: true });
     case 'recipeTrio': {
       const focus = guideResearchFocus(world, task.id);
-      return focus ? taskHelpCopy(speaker, 'recipeNext', researchDetails(world, focus, false)) : taskHelpCopy(speaker, task.id);
+      return focus ? taskHelpCopy(speaker, 'recipeNext', researchDetails(world, focus)) : taskHelpCopy(speaker, task.id);
     }
     case 'firstTech': {
       const ready = techDefinitions.some((definition) => {

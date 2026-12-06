@@ -18,6 +18,10 @@ export default {
     // 用途：订单卡种类徽章（同上）｜上限：全角 6／半角 11
     challenge: "Challenge Order",
   },
+  origin: {
+    // 用途：解锁新配方后生成的挑战订单在种类徽章旁的额外徽章（三枚徽章并排，每枚文字区约 60px，15px 字；缩小视图 11px）｜上限：全角 4／半角 7
+    unlock: "New Recipe",
+  },
   status: {
     // 用途：订单卡状态徽章（同种类徽章）｜上限：全角 6／半角 11
     open: "Unaccepted",
@@ -28,7 +32,7 @@ export default {
   },
   rate: {
     // 用途：「当前产能」「标准完成时间」行的红色值（卡内行值区约 140px，16px 字）｜上限：全角 8／半角 15
-    notResearched: "Unresearched",
+    notResearched: "Locked",
     // 用途：「当前产能」「标准完成时间」行的红色值｜上限：全角 8／半角 15
     notArranged: "Unassigned",
     // 用途：「当前产能」行的红色值｜上限：全角 8／半角 15
@@ -151,24 +155,20 @@ export default {
     replace: "Replace",
     // 用途：替换按钮灰显时点按的红色原因浮字｜上限：全角 18／半角 34
     replaceUsedUp: "No replacements left today",
-    // 用途：同上（挑战订单）｜上限：全角 18／半角 34
-    replaceNoChallenge: "No other product available for a challenge",
-    // 用途：同上（高额、普通订单）｜上限：全角 18／半角 34
+    // 用途：同上（高额、普通订单；挑战订单不显示替换按钮）｜上限：全角 18／半角 34
     replaceNoCandidate: "Make more kinds of products to replace this order",
   },
   chain: {
     // 用途：订单详情生产链节点状态，count 为所需件数（节点文字区约 88px，11px 字）｜上限：全角 8／半角 14
     need: "Need {count}",
-    // 用途：同上，未研发节点｜上限：全角 8／半角 14
-    needLocked: "Unresearched · Need {count}",
+    // 用途：同上，未解锁节点｜上限：全角 8／半角 14
+    needLocked: "Locked · Need {count}",
   },
   detail: {
     // 用途：订单详情弹窗标题（标题区 192px，26px 字）｜上限：全角 7／半角 13
     title: "Order Details",
-    // 用途：订单详情生产链小标题或页签（页签两枚并排，每枚文字区约 120px，14px 字）｜上限：全角 8／半角 15
+    // 用途：订单详情生产链小标题（17px 字，宽约 270px）｜上限：全角 8／半角 15
     chain: "Production Chain",
-    // 用途：订单详情页签｜上限：全角 8／半角 15
-    tree: "Tech Tree",
   },
   placeholder: {
     // 用途：空位占位卡标题（卡内文字宽 276px，15px 粗体）｜上限：全角 18／半角 33

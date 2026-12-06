@@ -1,6 +1,6 @@
 import { Container, Graphics, Rectangle, Text } from 'pixi.js';
 import { guide, inGuide, longTerm } from '../game/tasks.js';
-import { appraisalOffer, catalog, farmSaleOffer, plotPrice, quantity, researchOffer } from '../game/state.js';
+import { appraisalOffer, catalog, farmSaleOffer, plotPrice, quantity } from '../game/state.js';
 import { compact } from './numbers.js';
 
 const pages = ['田地', '料坊工房', '仓库', '研究'];
@@ -15,7 +15,6 @@ export function createFarm(app, dispatch) {
   let taskPage = 0;
   let recipePicker = null;
   let recipePage = 0;
-  let researchPage = 0;
   let saleOrigin = '田地';
   let confirmingSale = false;
   let salePending = false;
@@ -63,7 +62,6 @@ export function createFarm(app, dispatch) {
     recipePicker = null;
     confirmingSale = false;
     focused = 0;
-    if (page === '研究') researchPage = 0;
     if (page !== '任务') taskPage = 0;
     else followCurrentTask = true;
     redraw();
@@ -229,31 +227,6 @@ export function createFarm(app, dispatch) {
       if (appraisal) {
         button('升级经营评估 · ' + compact(appraisal.cost), left, row + 99, widthIn,
           appraisal.affordable ? execute('upgradeAppraisal') : null);
-      }
-      const ids = ['P01', ...Object.keys(catalog.research).filter((id) => id !== 'P01')];
-      const options = ids.map((id) => [id, researchOffer(model, id)])
-        .filter(([, offer]) => offer?.eligible);
-      if (options.length === 0) {
-        label('暂无可研发项目', left, row + 153, 18);
-      } else {
-        researchPage = Math.min(researchPage, options.length - 1);
-        const [id, offer] = options[researchPage];
-        label(catalog.items[id].name, left, row + 153, 18);
-        label('持有 / 所需', left, row + 182, 13);
-        label('金币 ' + compact(model.coins) + ' / ' + compact(offer.coins), left, row + 204, 15);
-        offer.costs.forEach(([item, count], index) => {
-          label(catalog.items[item].name + ' ' + compact(quantity(model, item)) + ' / ' + compact(count),
-            left, row + 227 + index * 23, 15);
-        });
-        const actionY = row + 234 + offer.costs.length * 23;
-        button('研发', left, actionY, options.length > 1 ? half : widthIn,
-          offer.affordable ? execute('research', id) : null);
-        if (options.length > 1) {
-          button('下一个项目', left + half + 8, actionY, half, () => {
-            researchPage = (researchPage + 1) % options.length;
-            redraw();
-          });
-        }
       }
     } else {
       const guiding = inGuide(model);

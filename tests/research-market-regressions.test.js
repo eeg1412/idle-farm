@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { accountRandom } from '../src/game/account-random.js';
-import { researchHourMs as hour, techDefinitions, techOffer, unitPrice, upgradeTech } from '../src/game/advancement.js';
+import {
+  researchHourMs as hour, researchUnlockChanceBasisPoints, techDefinitions, techOffer, unitPrice, upgradeTech,
+} from '../src/game/advancement.js';
 import {
   localCalendarDay, marketForecast, marketIsActive, marketRate, marketResetsRemaining, marketUnitPrice, resetMarket,
   synchronizeMarket,
@@ -38,7 +40,8 @@ test('old records keep previous receipts and qualities while market and ordinary
   const world = newWorld(wall, seed);
   world.quality.C01 = '400';
   world.researchPoints = 190n;
-  world.tech = Object.fromEntries(techDefinitions.slice(0, 21).map(({ key }) => [key, 50]));
+  world.tech = Object.fromEntries(techDefinitions.slice(0, 21)
+    .map(({ key, maxLevel }) => [key, Math.min(50, maxLevel)]));
   const completed = [...Object.keys(qualityDrawTaskTargets), 'techLevel1200'];
   world.taskRewards = completed;
   const old = encodeWorldRecord(world);
@@ -68,7 +71,7 @@ test('old records keep previous receipts and qualities while market and ordinary
   ]) assert.throws(() => decodeWorldRecord({ ...old, ...change }), { code: 'corrupt-transfer' });
 });
 
-test('full technology pays at 1762 only once and preserves an older receipt', () => {
+test('full technology pays at 1587 only once and preserves an older receipt', () => {
   const fullTechId = 'techLevel1200';
   const world = newWorld(wall, seed);
   world.tech = Object.fromEntries(techDefinitions.map(({ key, maxLevel }) => [key, maxLevel]));
@@ -77,9 +80,9 @@ test('full technology pays at 1762 only once and preserves an older receipt', ()
   assert.ok(!settleTaskRewards(world).ids.includes(fullTechId));
   const before = world.coins;
   assert.ok(upgradeTech(world, 'orderPremium'));
-  assert.deepEqual(settleTaskRewards(world), { ids: [fullTechId], coins: 11_000_000n, researchPoints: 0n,
+  assert.deepEqual(settleTaskRewards(world), { ids: [fullTechId], coins: 9_900_000n, researchPoints: 0n, basicResearchPoints: 0n,
     capsules: 20_000n, capsuleOverflow: 0n });
-  assert.equal(world.coins - before, 11_000_000n);
+  assert.equal(world.coins - before, 9_900_000n);
   assert.equal(settleTaskRewards(world).coins, 0n);
 
   const old = encodeWorldRecord(world);
@@ -270,4 +273,42 @@ test('market trade prices round each unit and invalidate an entire stale batch w
     [before.productionValue, before.lifetimeProductionValue, before.prestigeCredit]);
   // The first-shipment task pays coins only.
   assert.equal(settleTaskRewards(world).researchPoints, 0n);
+});
+
+test('research manuals above 15 levels fold back into high research points at the old prices', () => {
+  const world = newWorld(wall, seed);
+  world.researchPoints = 10n;
+  world.tech = { cropResearch: 15, appraisal: 30 };
+  const old = encodeWorldRecord(world);
+  old.tech = { ...old.tech, recipeDiscount: 20, miningResearch: 50 };
+  const imported = decodeWorldRecord(old);
+  assert.deepEqual(imported.tech, { cropResearch: 15, appraisal: 30, recipeDiscount: 15, miningResearch: 15 });
+  // Old levels 16-20 cost 954 + 1,087 + 1,220 + 1,353 + 1,486; old levels 16-50 cost 125,000 - 3,535.
+  assert.equal(imported.researchPoints, 10n + 6_100n + 121_465n);
+  assert.equal(decodeWorldRecord(encodeWorldRecord(imported)).researchPoints, imported.researchPoints);
+  // Each manual adds 0.2% to the 10% unlock chance.
+  assert.deepEqual(techOffer(imported, 'recipeDiscount').effect,
+    { effectKey: 'unlockChance', unit: 'percent', current: 3, next: 3 });
+  assert.deepEqual(techOffer(world, 'recipeDiscount').effect,
+    { effectKey: 'unlockChance', unit: 'percent', current: 0, next: 0.2 });
+  assert.equal(researchUnlockChanceBasisPoints(imported), 1000 + 20 * 45);
+});
+
+test('records from before research draws get 500 basic research points once and new farms get none', () => {
+  const world = newWorld(wall, seed);
+  world.basicResearchPoints = 30n;
+  assert.equal(world.researchDrawGrant, true);
+  const current = decodeWorldRecord(encodeWorldRecord(world));
+  assert.deepEqual([current.basicResearchPoints, current.researchDrawGrant], [30n, true]);
+  const old = encodeWorldRecord(world);
+  delete old.researchDrawGrant;
+  const imported = decodeWorldRecord(old);
+  assert.deepEqual([imported.basicResearchPoints, imported.researchDrawGrant], [530n, true]);
+  // Reading the same old record again gives the same result; saving keeps the receipt.
+  assert.equal(decodeWorldRecord(old).basicResearchPoints, 530n);
+  assert.equal(decodeWorldRecord(encodeWorldRecord(imported)).basicResearchPoints, 530n);
+  imported.legacyGuideCompleted = true;
+  assert.ok(sellFarm(imported, farmSaleOffer(imported)));
+  assert.equal(decodeWorldRecord(encodeWorldRecord(imported)).basicResearchPoints, 530n);
+  assert.throws(() => decodeWorldRecord({ ...old, researchDrawGrant: false }), { code: 'corrupt-transfer' });
 });

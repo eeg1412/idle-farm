@@ -13,7 +13,8 @@ Türkçe oyun metinlerinde kullanılan adlar ve özel terimler.
 | 经营改良 | İyileştirmeler | Arayüz | 自拟 |
 | 永久科技 | Kalıcı Teknoloji | Oyun terimi | 自拟 |
 | 代管时长 | Vardiya Süresi | Teknoloji adı | 自拟 |
-| 品质抽取 | Kalite Çekilişi | Oyun terimi | 自拟 |
+| 研究（页签） | Araştırma | Oyun terimi | 自拟 |
+| 研究一次（按钮） | Bir Kez Araştır | Arayüz | 自拟 |
 | 田地 | Tarla | Tesis | 模型知识 |
 | 养殖场 | Ağıl | Tesis | 模型知识 |
 | 畜牧 | Hayvancılık | Üretim alanı | 模型知识 |
@@ -25,7 +26,7 @@ Türkçe oyun metinlerinde kullanılan adlar ve özel terimler.
 | 料坊位 | İşleme Tezgâhı | Üretim yeri | 自拟 |
 | 工房位 | Atölye Tezgâhı | Üretim yeri | 自拟 |
 | 研发 | Araştırma | Arayüz | 模型知识 |
-| 品种配方 | Tarifler | Arayüz | 自拟 |
+| 配方图谱 | Tarifler | Arayüz | 自拟 |
 | 仓库 | Depo | Arayüz | 模型知识 |
 | 行脚商 | Gezgin Tüccar | Karakter unvanı / sayfa | 自拟 |
 | 订单中心 | Siparişler | Arayüz | 自拟 |

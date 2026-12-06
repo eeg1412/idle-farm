@@ -3,8 +3,8 @@
 // 「」内为按钮或页面名称，界面按「」自动标红；译文中按钮名称须与对应按钮文字一致，并保留可识别的引号。
 // 「管理员气泡」：320 逻辑像素竖屏下管理员横幅气泡，文字宽约 165px，基准 14px 字，3 行内放下，超出整体缩小字号；
 // 单行约全角 11／半角 21，故正文上限写作「多行，单段建议全角 33 以内（管理员气泡）」。
-// 参数：{slot} 为「第 N 个 设施」短语（见 format.slot）；{name}、{item}、{goal}、{costName} 为物品名；{purchase}、{button} 为按钮名；
-// {place} 为设施名或页面名；{target} 为目标等级；{what} 为扩建对象；{minutes}、{left}、{coins} 为已格式化数字；{branch} 为来源分类名；
+// 参数：{slot} 为「第 N 个 设施」短语（见 format.slot）；{name}、{item}、{goal} 为物品名；{purchase}、{button} 为按钮名；
+// {place} 为设施名或页面名；{target} 为目标等级；{what} 为扩建对象；{minutes}、{left} 为已格式化数字；{branch} 为来源分类名；
 // {next} 为下一项任务的完整引导句；{text} 为引导正文。
 export default {
   format: {
@@ -59,7 +59,7 @@ export default {
       // 用途：机器人·空位排产引导（页面情境提示，未指定品种）｜上限：多行，单段建议全角 33 以内（管理员气泡）
       emptyUnnamed: '{slot} đang trống. Bấm 「{button}」 để chọn giống.',
       // 用途：机器人·目标品种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      locked: '「{name}」 còn khóa. Vào 「Giống & công thức」, đủ điều kiện thì 「Nghiên cứu」 rồi quay lại.',
+      locked: '「{name}」 còn khóa. Vào trang Nghiên cứu bấm 「Nghiên cứu 1 lần」, rút trúng rồi quay lại.',
       // 用途：机器人·目标品种生产中｜上限：多行，单段建议全角 33 以内（管理员气泡）
       running: 'Đang làm 「{name}」. Hết giờ tự nhập kho và tính vào nhiệm vụ.',
       // 用途：机器人·目标品种已排产待开工｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -90,7 +90,7 @@ export default {
         // 用途：露斐·空位排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: 'Dùng {slot} nhé. Bấm 「{button}」, chọn 「{name}」.',
         // 用途：露斐·目标未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: '「{name}」 còn khóa. Tìm trong 「Giống & công thức」, đủ điều kiện thì 「Nghiên cứu」 rồi quay lại.',
+        locked: '「{name}」 còn khóa. Vào trang Nghiên cứu bấm 「Nghiên cứu 1 lần」, trúng rồi quay lại xếp nhé.',
         // 用途：露斐·目标生产中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: 'Đang làm 「{name}」. Chờ hết giờ, nhập kho là được tính.',
         // 用途：露斐·目标已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -118,7 +118,7 @@ export default {
         // 用途：维诺·空位排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: 'Xếp 「{name}」 vào {slot}. Bấm 「{button}」 để chọn.',
         // 用途：维诺·目标未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'Mở 「{name}」 trước. Vào 「Giống & công thức」, đủ điều kiện thì 「Nghiên cứu」 rồi quay lại.',
+        locked: 'Mở 「{name}」 trước. Vào trang Nghiên cứu bấm 「Nghiên cứu 1 lần」, trúng rồi quay lại.',
         // 用途：维诺·目标生产中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: 'Đang làm 「{name}」. Chờ hết mẻ. Nhiệm vụ tính lúc nhập kho.',
         // 用途：维诺·目标已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -144,7 +144,7 @@ export default {
         // 用途：莉芙·空田播种｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: '{slot} còn trống. Bấm 「{button}」 để gieo 「{name}」 nhé.',
         // 用途：莉芙·作物未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'Chưa có hạt 「{name}」. Vào 「Giống & công thức」, đủ điều kiện thì bấm 「Nghiên cứu」.',
+        locked: 'Chưa có hạt 「{name}」. Vào trang Nghiên cứu bấm 「Nghiên cứu 1 lần」, biết đâu trúng đấy.',
         // 用途：莉芙·作物生长中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 đang lớn. Hết giờ, thu hoạch tự vào Kho.',
         // 用途：莉芙·作物已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -164,7 +164,7 @@ export default {
         // 用途：芮可·空田播种｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: 'Uổng đất {slot}. Bấm 「{button}」, gieo 「{name}」.',
         // 用途：芮可·作物未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'Chưa có hạt 「{name}」. Vào 「Giống & công thức」, đủ điều kiện thì 「Nghiên cứu」.',
+        locked: 'Chưa có hạt 「{name}」. Vào trang Nghiên cứu bấm 「Nghiên cứu 1 lần」, trúng rồi trồng.',
         // 用途：芮可·作物生长中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: 'Để 「{name}」 lớn. Hết giờ, tự vào Kho.',
         // 用途：芮可·作物已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -188,7 +188,7 @@ export default {
         // 用途：米绒·空栏安排养殖｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: '{slot} trống trơn! Bấm 「{button}」 đón 「{name}」 vào nào!',
         // 用途：米绒·品种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'Muốn nuôi 「{name}」? Vào 「Giống & công thức」, đủ điều kiện thì bấm 「Nghiên cứu」!',
+        locked: 'Muốn nuôi 「{name}」? Vào trang Nghiên cứu bấm 「Nghiên cứu 1 lần」, rút trúng nó nhé!',
         // 用途：米绒·养殖中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 đang ăn ngon lành! Hết giờ là có hàng trong Kho!',
         // 用途：米绒·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -210,7 +210,7 @@ export default {
         // 用途：塔珀·空栏安排养殖｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: '{slot} còn trống. Nuôi 「{name}」 nhé? Bấm 「{button}」 để chọn.',
         // 用途：塔珀·品种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'Cần mở 「{name}」 trước. Xem 「Giống & công thức」, đủ điều kiện thì 「Nghiên cứu」.',
+        locked: '「{name}」 còn khóa. Vào trang Nghiên cứu bấm 「Nghiên cứu 1 lần」, trúng rồi nuôi.',
         // 用途：塔珀·养殖中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: 'Đang nuôi 「{name}」. Cứ chờ hết giờ, hàng tự vào Kho.',
         // 用途：塔珀·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -234,7 +234,7 @@ export default {
         // 用途：缇澜·空塘安排养殖｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: 'Nuôi 「{name}」 ở {slot}! Bấm 「{button}」 rồi chọn!',
         // 用途：缇澜·鱼种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'Mở 「{name}」 trong 「Giống & công thức」. Đủ điều kiện thì 「Nghiên cứu」, tôi đợi!',
+        locked: '「{name}」 còn khóa. Vào trang Nghiên cứu bấm 「Nghiên cứu 1 lần」, trúng là tôi nuôi ngay!',
         // 用途：缇澜·养殖中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 đang lớn, tôi trông mẻ này! Hết giờ tự vào Kho.',
         // 用途：缇澜·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -256,7 +256,7 @@ export default {
         // 用途：泊恩·空塘安排养殖｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: '{slot} vắng quá. Bấm 「{button}」 thả 「{name}」 vào nhé.',
         // 用途：泊恩·鱼种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'Chưa mở 「{name}」 thì có câu cũng chẳng được. Vào 「Giống & công thức」, đủ điều kiện thì 「Nghiên cứu」.',
+        locked: '「{name}」 còn khóa thì có câu cũng chẳng được. Vào trang Nghiên cứu bấm 「Nghiên cứu 1 lần」 thử vận may.',
         // 用途：泊恩·养殖中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 đang lớn. Giục thì cá cũng chẳng bơi nhanh hơn. Hết giờ tự vào Kho.',
         // 用途：泊恩·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -280,7 +280,7 @@ export default {
         // 用途：诺珥·空矿洞安排开采｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: '{slot}. Bấm 「{button}」, chọn 「{name}」.',
         // 用途：诺珥·矿种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: '「{name}」… chưa mở. Vào 「Giống & công thức」, đủ điều kiện thì 「Nghiên cứu」.',
+        locked: '「{name}」… còn khóa. Trang Nghiên cứu, 「Nghiên cứu 1 lần」.',
         // 用途：诺珥·开采中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: 'Đang đào 「{name}」. Chờ hết giờ, tự nhập kho.',
         // 用途：诺珥·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -302,7 +302,7 @@ export default {
         // 用途：赛穆·空矿洞安排开采｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: 'Khai thác ở {slot}. Bấm 「{button}」, chọn 「{name}」.',
         // 用途：赛穆·矿种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'Chưa thể đào 「{name}」. Vào 「Giống & công thức」, đủ điều kiện thì 「Nghiên cứu」 rồi quay lại.',
+        locked: 'Chưa thể đào 「{name}」. Vào trang Nghiên cứu bấm 「Nghiên cứu 1 lần」, trúng rồi quay lại.',
         // 用途：赛穆·开采中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: 'Để 「{name}」 đào tiếp. Hết giờ tự vào Kho.',
         // 用途：赛穆·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -324,7 +324,7 @@ export default {
         // 用途：芮塔·空工位选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: 'Đặt 「{name}」 ở {slot}. Bấm 「{button}」 để chọn.',
         // 用途：芮塔·配方未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: '「{name}」 còn khóa. Vào 「Giống & công thức」, đủ điều kiện thì 「Nghiên cứu」.',
+        locked: '「{name}」 còn khóa. Trang Nghiên cứu, bấm 「Nghiên cứu 1 lần」.',
         // 用途：芮塔·加工中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: 'Đang làm 「{name}」. Hết giờ tự vào Kho.',
         // 用途：芮塔·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -350,7 +350,7 @@ export default {
         // 用途：柯斐·空工位选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: 'Làm 「{name}」 ở {slot} nhé. Bấm 「{button}」, chọn trong danh sách.',
         // 用途：柯斐·配方未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'Chưa biết cách làm 「{name}」. Vào 「Giống & công thức」, đủ điều kiện thì 「Nghiên cứu」 rồi quay lại.',
+        locked: 'Chưa biết cách làm 「{name}」. Vào trang Nghiên cứu bấm 「Nghiên cứu 1 lần」, trúng rồi quay lại.',
         // 用途：柯斐·加工中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 cần thêm chút thời gian. Xong mẻ tự vào Kho.',
         // 用途：柯斐·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -378,7 +378,7 @@ export default {
         // 用途：塞菈·空工位选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: '{slot} còn sạch, làm 「{name}」 nhé. Bấm 「{button}」 để chọn.',
         // 用途：塞菈·配方未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'Chưa có công thức 「{name}」. Vào 「Giống & công thức」, đủ điều kiện thì 「Nghiên cứu」.',
+        locked: 'Chưa có công thức 「{name}」. Vào trang Nghiên cứu bấm 「Nghiên cứu 1 lần」.',
         // 用途：塞菈·制作中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: 'Để 「{name}」 làm tiếp. Hết giờ thành phẩm tự vào Kho.',
         // 用途：塞菈·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -402,7 +402,7 @@ export default {
         // 用途：诺铎·空工位选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: 'Tôi chỉ bạn làm 「{name}」. Ở {slot}, bấm 「{button}」 rồi chọn từ danh sách.',
         // 用途：诺铎·配方未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'Chưa biết làm 「{name}」. Vào 「Giống & công thức」, đủ điều kiện thì 「Nghiên cứu」 rồi mới làm.',
+        locked: 'Chưa có công thức 「{name}」. Vào trang Nghiên cứu bấm 「Nghiên cứu 1 lần」, trúng rồi mới làm.',
         // 用途：诺铎·制作中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 chưa tới lửa, chờ nhé. Hết giờ, thành phẩm tự vào Kho.',
         // 用途：诺铎·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -418,57 +418,51 @@ export default {
       },
     },
   },
-  // 研发引导分句：按顺序拼接 need（有前置目标时）、here／go／away（所在页面）、cost（列出研发费用时）、lack（金币不足时），各为完整句。
+  // 研究引导分句：按顺序拼接 need（有前置目标时）、here／go／away（所在页面）、lack／points（普通研发点不足时），各为完整句。
   research: {
     robot: {
-      // 用途：机器人·研发引导前置说明分句｜上限：单句建议全角 20 以内（管理员气泡）
+      // 用途：机器人·研究引导前置说明分句｜上限：单句建议全角 20 以内（管理员气泡）
       dependency: '「{goal}」 cần mở 「{name}」 trước.',
-      // 用途：机器人·在研究页时的研发操作分句｜上限：单句建议全角 30 以内（管理员气泡）
-      here: 'Chọn 「{name}」 trong 「Giống & công thức」, đủ điều kiện thì 「Nghiên cứu」.',
-      // 用途：机器人·在其他页时的研发操作分句｜上限：单句建议全角 33 以内（管理员气泡）
-      away: 'Vào 「Giống & công thức」 chọn 「{name}」, đủ điều kiện thì 「Nghiên cứu」.',
-      // 用途：机器人·研发费用分句（矿业相关任务）｜上限：单句建议全角 20 以内（管理员气泡）
-      cost: 'Nghiên cứu 「{costName}」 tốn {coins} vàng.',
-      // 用途：机器人·研发金币不足分句｜上限：单句建议全角 20 以内（管理员气泡）
-      funds: 'Thiếu vàng. Vào Kho 「Bán」 hàng.',
+      // 用途：机器人·在研究页时的研究操作分句｜上限：单句建议全角 30 以内（管理员气泡）
+      here: 'Ở 「Nghiên cứu」 bấm 「Nghiên cứu 1 lần」, có thể rút trúng 「{name}」.',
+      // 用途：机器人·在其他页时的研究操作分句｜上限：单句建议全角 33 以内（管理员气泡）
+      away: 'Vào trang Nghiên cứu bấm 「Nghiên cứu 1 lần」, có thể rút trúng 「{name}」.',
+      // 用途：机器人·普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
+      points: 'Thiếu điểm NC thường. Hãy giao đơn trước.',
     },
     female: {
-      // 用途：女管理员·研发引导前置说明分句｜上限：单句建议全角 20 以内（管理员气泡）
+      // 用途：女管理员·研究引导前置说明分句｜上限：单句建议全角 20 以内（管理员气泡）
       need: 'Muốn làm 「{goal}」 thì cần 「{name}」 trước.',
-      // 用途：女管理员·在研究页时的研发操作分句｜上限：单句建议全角 20 以内（管理员气泡）
-      here: 'Bấm 「{name}」 ở đây rồi 「Nghiên cứu」.',
-      // 用途：女管理员·任务页引导（已带「前往」前缀）的研发操作分句｜上限：单句建议全角 22 以内（管理员气泡）
-      go: 'Trong 「Giống & công thức」, bấm 「{name}」 rồi 「Nghiên cứu」.',
-      // 用途：女管理员·在生产页时的研发操作分句｜上限：单句建议全角 24 以内（管理员气泡）
-      away: 'Vào 「Giống & công thức」, bấm 「{name}」 rồi 「Nghiên cứu」.',
-      // 用途：女管理员·研发费用分句｜上限：单句建议全角 20 以内（管理员气泡）
-      cost: 'Nghiên cứu 「{costName}」 cần {coins} vàng.',
-      // 用途：女管理员·研发金币不足分句｜上限：单句建议全角 20 以内（管理员气泡）
-      lack: 'Thiếu vàng rồi, vào Kho 「Bán」 vài món nhé.',
+      // 用途：女管理员·在研究页时的研究操作分句｜上限：单句建议全角 20 以内（管理员气泡）
+      here: 'Bấm 「Nghiên cứu 1 lần」 ở đây, có thể trúng 「{name}」.',
+      // 用途：女管理员·任务页引导（已带「前往」前缀）的研究操作分句｜上限：单句建议全角 22 以内（管理员气泡）
+      go: 'Bấm 「Nghiên cứu 1 lần」, có thể trúng 「{name}」.',
+      // 用途：女管理员·在生产页时的研究操作分句｜上限：单句建议全角 24 以内（管理员气泡）
+      away: 'Vào trang Nghiên cứu bấm 「Nghiên cứu 1 lần」, có thể trúng 「{name}」.',
+      // 用途：女管理员·普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
+      lack: 'Chưa đủ điểm NC thường, đi giao đơn trước nhé.',
     },
     male: {
-      // 用途：男管理员·研发引导前置说明分句｜上限：单句建议全角 20 以内（管理员气泡）
+      // 用途：男管理员·研究引导前置说明分句｜上限：单句建议全角 20 以内（管理员气泡）
       need: '「{goal}」 cần 「{name}」 trước.',
-      // 用途：男管理员·在研究页时的研发操作分句｜上限：单句建议全角 20 以内（管理员气泡）
-      here: 'Bấm 「{name}」 rồi 「Nghiên cứu」.',
-      // 用途：男管理员·任务页引导（已带「前往」前缀）的研发操作分句｜上限：单句建议全角 22 以内（管理员气泡）
-      go: 'Trong 「Giống & công thức」, bấm 「{name}」, 「Nghiên cứu」.',
-      // 用途：男管理员·在生产页时的研发操作分句｜上限：单句建议全角 24 以内（管理员气泡）
-      away: 'Vào 「Giống & công thức」, bấm 「{name}」 rồi 「Nghiên cứu」.',
-      // 用途：男管理员·研发费用分句｜上限：单句建议全角 20 以内（管理员气泡）
-      cost: 'Mở 「{costName}」 tốn {coins} vàng.',
-      // 用途：男管理员·研发金币不足分句｜上限：单句建议全角 20 以内（管理员气泡）
-      lack: 'Thiếu vàng. Vào Kho 「Bán」 bớt hàng.',
+      // 用途：男管理员·在研究页时的研究操作分句｜上限：单句建议全角 20 以内（管理员气泡）
+      here: 'Bấm 「Nghiên cứu 1 lần」, có tỉ lệ ra 「{name}」.',
+      // 用途：男管理员·任务页引导（已带「前往」前缀）的研究操作分句｜上限：单句建议全角 22 以内（管理员气泡）
+      go: '「Nghiên cứu 1 lần」, có tỉ lệ ra 「{name}」.',
+      // 用途：男管理员·在生产页时的研究操作分句｜上限：单句建议全角 24 以内（管理员气泡）
+      away: 'Vào trang Nghiên cứu bấm 「Nghiên cứu 1 lần」, có tỉ lệ ra 「{name}」.',
+      // 用途：男管理员·普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
+      lack: 'Thiếu điểm NC thường. Giao đơn trước.',
     },
   },
   // 新手任务引导，按任务 ID。robot、female、male 为通用版本（female／male 由任务管理员等未专设台词的角色使用）；
   // roles.<角色> 为该角色专设台词，缺少的条目回退到同性别通用版本。
   // orderWaiting 三种形态：无后续任务、Next 接下一项引导、Go 先说前往的页面再接引导。
-  // recipeNext、collectLocked、processingLocked、mixedLocked 之后接研发引导分句；breadLack 之后接金币不足分句。
+  // recipeNext、collectLocked、processingLocked、mixedLocked 之后接研究引导分句；breadLack 之后接普通研发点不足分句。
   tasks: {
     robot: {
-      // 用途：机器人·「解锁乡村面包配方」任务引导｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      breadRecipe: 'Mở công thức 「Bánh mì quê đóng túi」. Chọn trong 「Giống & công thức」, đủ vàng thì 「Nghiên cứu」.',
+      // 用途：机器人·「解锁乡村面包」任务引导｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      breadRecipe: 'Mở công thức 「Bánh mì quê đóng túi」. Ở 「Nghiên cứu」 bấm 「Nghiên cứu 1 lần」 là mở.',
       // 用途：机器人·首张订单待接受｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstOrder: 'Chọn một đơn rồi 「Nhận đơn」. Đủ hàng, bấm 「Giao hàng」.',
       // 用途：机器人·出单计时未启动｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -483,24 +477,24 @@ export default {
       orderReady: 'Có đơn đủ hàng. Mở đơn rồi bấm 「Giao hàng」.',
       // 用途：机器人·已接订单尚缺货｜上限：多行，单段建议全角 33 以内（管理员气泡）
       orderStock: 'Còn thiếu {left} 「{item}」. Đủ hàng thì bấm 「Giao hàng」.',
-      // 用途：机器人·面包配方研发条件不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      breadLack: 'Chưa đủ điều kiện nghiên cứu 「{name}」.',
-      // 用途：机器人·面包配方研发金币不足时追加的分句｜上限：单句建议全角 20 以内（管理员气泡）
-      breadLackCoins: 'Vào Kho 「Bán」 hàng để có đủ vàng.',
+      // 用途：机器人·面包配方暂不能解锁｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      breadLack: 'Tạm chưa mở được 「{name}」.',
+      // 用途：机器人·面包配方研究所需普通研发点不足时追加的分句｜上限：单句建议全角 20 以内（管理员气泡）
+      breadLackPoints: 'Thiếu điểm NC thường, hãy giao đơn trước.',
       // 用途：机器人·首次出售任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstSale: 'Vào Kho 「Bán」, chọn số lượng rồi 「Xác nhận bán」. Hoặc đủ hàng thì 「Giao hàng」 trong Đơn hàng.',
       // 用途：机器人·解锁甘蔗任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstSeed: 'Mở 「Mía」. Chọn trong 「Giống & công thức」, đủ vàng thì bấm 「Nghiên cứu」.',
+      firstSeed: 'Mở 「Mía」. Ở 「Nghiên cứu」 bấm 「Nghiên cứu 1 lần」 là mở.',
       // 用途：机器人·首次换种任务（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstSwitch: 'Mới có lúa mì. Mở 「Mía」 trong 「Giống & công thức」 rồi về Ruộng, bấm 「Đổi cây」 và chọn mía.',
+      firstSwitch: 'Mới có lúa mì. Vào trang Nghiên cứu bấm 「Nghiên cứu 1 lần」 mở 「Mía」, rồi về Ruộng bấm 「Đổi cây」 và chọn mía.',
       // 用途：机器人·设置加工保留量任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
       reserveStock: 'Mở chi tiết một món, chọn 「Lượng giữ lại」, nhập số lớn hơn 0 rồi 「Lưu」.',
       // 用途：机器人·解锁3种商品配方任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      recipeTrio: 'Mở 3 công thức hàng bán. Chọn món chưa mở trong 「Giống & công thức」, đủ vàng thì 「Nghiên cứu」.',
+      recipeTrio: 'Mở 3 công thức hàng bán. Ở 「Nghiên cứu」 bấm 「Nghiên cứu 1 lần」, trúng công thức hàng mới là được tính.',
       // 用途：机器人·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
       recipeNext: 'Chưa đủ công thức hàng bán.',
       // 用途：机器人·图鉴20种任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      codex20: 'Mở 20 loại cho Danh mục. Chọn mục còn thiếu, 「Xem nghiên cứu」, đủ điều kiện thì 「Nghiên cứu」.',
+      codex20: 'Mở 20 loại cho Danh mục. Vào trang Nghiên cứu bấm 「Nghiên cứu 1 lần」, món mới trúng được tự ghi vào.',
       // 用途：机器人·分支品种未解锁，{branch} 为来源分类，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
       collectLocked: 'Chưa mở giống {branch}.',
       // 用途：机器人·分支加工配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
@@ -525,12 +519,12 @@ export default {
       earn: 'Thiếu vàng. 「Bán」 bớt hàng. Đủ vàng, về 「{place}」 bấm 「{button}」.',
       // 用途：机器人·仓库页金币已够｜上限：多行，单段建议全角 33 以内（管理员气泡）
       earnDone: 'Đã đủ vàng. Về 「{place}」 bấm 「{button}」.',
-      // 用途：机器人·研究页该任务研发已满足，{place} 为生产页｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      researchDone: 'Đã đủ điều kiện nghiên cứu. Về 「{place}」 để xếp sản xuất.',
+      // 用途：机器人·研究页该任务目标已解锁，{place} 为生产页｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      researchDone: 'Mục tiêu đã mở. Về 「{place}」 để xếp sản xuất.',
     },
     female: {
       // 用途：女管理员通用·解锁乡村面包配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      breadRecipe: 'Mở công thức trước, làm bánh sau. Chọn 「Bánh mì quê đóng túi」 trong 「Giống & công thức」, đủ vàng thì 「Nghiên cứu」.',
+      breadRecipe: 'Mở công thức trước, làm bánh sau. Vào 「Nghiên cứu」 bấm 「Nghiên cứu 1 lần」 là học được 「Bánh mì quê đóng túi」.',
       // 用途：女管理员通用·首张订单待接受｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstOrder: 'Chọn một đơn, bấm 「Nhận đơn」. Đủ hàng trong Kho thì 「Giao hàng」.',
       // 用途：女管理员通用·出单计时未启动｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -545,22 +539,22 @@ export default {
       orderReady: 'Đủ hàng rồi, mở đơn và bấm 「Giao hàng」 nhé.',
       // 用途：女管理员通用·已接订单缺货｜上限：多行，单段建议全角 33 以内（管理员气泡）
       orderStock: 'Đã nhận đơn, còn thiếu {left} {item}. Đủ hàng thì 「Giao hàng」 nhé.',
-      // 用途：女管理员通用·面包配方研发条件不足，之后接金币不足分句｜上限：单句建议全角 20 以内（管理员气泡）
-      breadLack: 'Còn thiếu chút nữa mới nghiên cứu được 「{name}」.',
+      // 用途：女管理员通用·面包配方暂不能解锁，之后接普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
+      breadLack: 'Còn thiếu chút nữa mới mở được 「{name}」.',
       // 用途：女管理员通用·首次出售｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstSale: 'Vào Kho bấm 「Bán」 rồi 「Xác nhận bán」, hoặc gom đủ hàng để giao đơn đã nhận.',
       // 用途：女管理员通用·解锁甘蔗｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstSeed: 'Mở mía trước nhé. Chọn 「Mía」 trong 「Giống & công thức」, đủ vàng thì 「Nghiên cứu」.',
+      firstSeed: 'Mở mía trước nhé. Vào 「Nghiên cứu」 bấm 「Nghiên cứu 1 lần」 là xong.',
       // 用途：女管理员通用·首次换种（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstSwitch: 'Giờ chỉ trồng được lúa mì. Mở 「Mía」 trong 「Giống & công thức」 rồi về Ruộng, bấm 「Đổi cây」 và chọn mía.',
+      firstSwitch: 'Giờ chỉ trồng được lúa mì. Vào trang Nghiên cứu bấm 「Nghiên cứu 1 lần」 mở 「Mía」, rồi về Ruộng bấm 「Đổi cây」 chọn mía.',
       // 用途：女管理员通用·设置加工保留量｜上限：多行，单段建议全角 33 以内（管理员气泡）
       reserveStock: 'Chừa liệu cho mẻ sau nhé. Mở chi tiết món, bấm 「Lượng giữ lại」, nhập số lớn hơn 0 rồi 「Lưu」.',
       // 用途：女管理员通用·解锁3种商品配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      recipeTrio: 'Cần mở 3 công thức hàng bán. Chọn từng món chưa mở trong 「Giống & công thức」, đủ vàng thì 「Nghiên cứu」.',
+      recipeTrio: 'Cần mở tổng cộng 3 công thức hàng bán. Ở 「Nghiên cứu」 bấm 「Nghiên cứu 1 lần」 vài lần, trúng công thức hàng mới là tính.',
       // 用途：女管理员通用·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
       recipeNext: 'Mở thêm một công thức hàng bán nhé.',
       // 用途：女管理员通用·图鉴20种｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      codex20: 'Danh mục cần 20 loại đã mở. Chọn mục còn thiếu, 「Xem nghiên cứu」 xem điều kiện, đủ rồi 「Nghiên cứu」.',
+      codex20: 'Danh mục cần 20 loại đã mở. Vào trang Nghiên cứu bấm 「Nghiên cứu 1 lần」, món mới trúng đều được ghi vào.',
       // 用途：女管理员通用·分支品种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
       collectLocked: '{branch} chưa có giống.',
       // 用途：女管理员通用·分支加工配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
@@ -584,7 +578,7 @@ export default {
     },
     male: {
       // 用途：男管理员通用·解锁乡村面包配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      breadRecipe: 'Chỉ mở công thức 「Bánh mì quê đóng túi」, sản xuất sau. Chọn trong 「Giống & công thức」, đủ vàng thì 「Nghiên cứu」.',
+      breadRecipe: 'Chỉ mở công thức 「Bánh mì quê đóng túi」, sản xuất sau. Ở 「Nghiên cứu」 bấm 「Nghiên cứu 1 lần」.',
       // 用途：男管理员通用·首张订单待接受｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstOrder: 'Bấm 「Nhận đơn」, nhớ số lượng. Đủ hàng trong Kho thì 「Giao hàng」.',
       // 用途：男管理员通用·出单计时未启动｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -599,22 +593,22 @@ export default {
       orderReady: 'Có đơn đủ hàng. Bấm 「Giao hàng」.',
       // 用途：男管理员通用·已接订单缺货｜上限：多行，单段建议全角 33 以内（管理员气泡）
       orderStock: 'Còn thiếu {left} {item}. Gom đủ rồi bấm 「Giao hàng」.',
-      // 用途：男管理员通用·面包配方研发条件不足，之后接金币不足分句｜上限：单句建议全角 20 以内（管理员气泡）
-      breadLack: 'Chưa đủ điều kiện nghiên cứu 「{name}」.',
+      // 用途：男管理员通用·面包配方暂不能解锁，之后接普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
+      breadLack: 'Tạm thời chưa mở được 「{name}」.',
       // 用途：男管理员通用·首次出售｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstSale: 'Bán một món. Chọn 「Xác nhận bán」 trong Kho hoặc 「Giao hàng」 trong Đơn hàng.',
       // 用途：男管理员通用·解锁甘蔗｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstSeed: 'Mở 「Mía」. Chọn trong 「Giống & công thức」, đủ vàng thì 「Nghiên cứu」.',
+      firstSeed: 'Cần mở 「Mía」. Ở 「Nghiên cứu」 bấm 「Nghiên cứu 1 lần」.',
       // 用途：男管理员通用·首次换种（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstSwitch: 'Chỉ có lúa mì. Mở 「Mía」 trong 「Giống & công thức」, về Ruộng rồi bấm 「Đổi cây」 để chọn mía.',
+      firstSwitch: 'Chỉ có lúa mì. Vào trang Nghiên cứu bấm 「Nghiên cứu 1 lần」 mở 「Mía」, về Ruộng bấm 「Đổi cây」 chọn nó. Hai bước.',
       // 用途：男管理员通用·设置加工保留量｜上限：多行，单段建议全角 33 以内（管理员气泡）
       reserveStock: 'Cần lưu mức giữ lại lớn hơn 0. Mở chi tiết món, bấm 「Lượng giữ lại」, nhập số rồi 「Lưu」.',
       // 用途：男管理员通用·解锁3种商品配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      recipeTrio: 'Cần mở 3 công thức hàng bán. Chọn món chưa mở trong 「Giống & công thức」, đủ vàng thì 「Nghiên cứu」.',
+      recipeTrio: 'Cần mở 3 công thức hàng bán, chỉ sản xuất thì không tính. Ở 「Nghiên cứu」 bấm 「Nghiên cứu 1 lần」, trúng công thức hàng mới mới tính.',
       // 用途：男管理员通用·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
       recipeNext: 'Cần mở thêm công thức hàng bán.',
       // 用途：男管理员通用·图鉴20种｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      codex20: 'Danh mục cần 20 loại đã mở. Chọn mục còn thiếu, 「Xem nghiên cứu」, đủ điều kiện thì 「Nghiên cứu」.',
+      codex20: 'Danh mục cần 20 loại đã mở. Vào trang Nghiên cứu bấm 「Nghiên cứu 1 lần」, món mới trúng đều tính.',
       // 用途：男管理员通用·分支品种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
       collectLocked: '{branch} chưa có giống đã mở.',
       // 用途：男管理员通用·分支加工配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
@@ -640,17 +634,17 @@ export default {
       research: {
         female: {
           // 用途：研发管理员芙缇·研究页解锁乡村面包配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          breadRecipe: 'Tò mò bánh mì làm sao không? Chọn 「Bánh mì quê đóng túi」 trong 「Giống & công thức」, đủ vàng thì 「Nghiên cứu」!',
+          breadRecipe: 'Công thức bánh mì trông thế nào nhỉ, tò mò không? Bấm 「Nghiên cứu 1 lần」 là học được 「Bánh mì quê đóng túi」!',
           // 用途：芙缇·研究页解锁甘蔗｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          firstSeed: 'Nghiên cứu mía nhé! Chọn 「Mía」 trong 「Giống & công thức」, đủ vàng thì 「Nghiên cứu」.',
+          firstSeed: 'Tiếp theo là mía! Bấm 「Nghiên cứu 1 lần」, mở ngay.',
           // 用途：芙缇·研究页解锁3种商品配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          recipeTrio: 'Mở 3 công thức để làm thêm hàng! Chọn món chưa mở trong 「Giống & công thức」, đủ vàng thì 「Nghiên cứu」!',
+          recipeTrio: 'Mở thêm công thức để làm thêm hàng! Bấm 「Nghiên cứu 1 lần」 vài lần, trúng công thức hàng mới là tính, đủ 3 món!',
           // 用途：芙缇·研究页首次经营改良｜上限：多行，单段建议全角 33 以内（管理员气泡）
           firstTech: 'Cải tiến xong sẽ ra sao nhỉ? Chọn mục chưa tối đa trong 「Cải tiến」, đủ điểm NC cao cấp thì 「Xác nhận nâng cấp」!',
           // 用途：芙缇·研究页升级代管时长｜上限：多行，单段建议全角 33 以内（管理员气泡）
           delegationTech: 'Thử kéo dài thời gian trông nom nhé! Vào 「Cải tiến」 chọn 「Thời gian trông nom」, đủ điểm NC cao cấp thì 「Xác nhận nâng cấp」.',
-          // 用途：芙缇·面包配方研发条件不足，之后接金币不足分句｜上限：单句建议全角 20 以内（管理员气泡）
-          breadLack: 'Chưa nghiên cứu được 「{name}」. Còn thiếu gì nhỉ?',
+          // 用途：芙缇·面包配方暂不能解锁，之后接普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
+          breadLack: 'Chưa mở được 「{name}」. Còn thiếu gì nhỉ?',
           // 用途：芙缇·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
           recipeNext: 'Mở thêm một công thức hàng bán nhé!',
           // 用途：芙缇·分支品种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
@@ -663,22 +657,22 @@ export default {
           firstTechPoints: 'Điểm NC cao cấp từ đâu? 「Bán trang trại」! Có điểm rồi vào 「Cải tiến」, bấm 「Xác nhận nâng cấp」.',
           // 用途：芙缇·代管时长高级研发点不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
           delegationTechPoints: 'Muốn trông nom lâu hơn? 「Bán trang trại」 lấy điểm NC cao cấp rồi chọn 「Thời gian trông nom」「Xác nhận nâng cấp」.',
-          // 用途：芙缇·该任务研发已满足，{place} 为生产页｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          researchDone: 'Nghiên cứu xong rồi! Về 「{place}」 xếp sản xuất, xem ra sao nhé!',
+          // 用途：芙缇·该任务目标已解锁，{place} 为生产页｜上限：多行，单段建议全角 33 以内（管理员气泡）
+          researchDone: 'Mục này mở rồi! Về 「{place}」 xếp sản xuất, xem ra sao nhé!',
         },
         male: {
           // 用途：研发管理员伊珞·研究页解锁乡村面包配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          breadRecipe: 'Chỉ cần mở công thức, chưa cần làm bánh. Chọn 「Bánh mì quê đóng túi」 trong 「Giống & công thức」, đủ vàng thì 「Nghiên cứu」.',
+          breadRecipe: 'Chỉ cần mở công thức, chưa cần làm bánh. Bấm 「Nghiên cứu 1 lần」 là 「Bánh mì quê đóng túi」 được mở.',
           // 用途：伊珞·研究页解锁甘蔗｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          firstSeed: 'Mở 「Mía」 trong 「Giống & công thức」. Xem từng điều kiện, đủ vàng thì 「Nghiên cứu」.',
+          firstSeed: 'Mục tiêu là 「Mía」. Bấm 「Nghiên cứu 1 lần」 là mở.',
           // 用途：伊珞·研究页解锁3种商品配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          recipeTrio: 'Tính đến 3 công thức hàng bán đã mở. Chọn món chưa mở trong 「Giống & công thức」, đủ vàng thì 「Nghiên cứu」.',
+          recipeTrio: 'Tính đến 3 công thức hàng bán đã mở. Bấm 「Nghiên cứu 1 lần」, trúng công thức hàng mới mới tính.',
           // 用途：伊珞·研究页首次经营改良｜上限：多行，单段建议全角 33 以内（管理员气泡）
           firstTech: 'Dùng điểm NC cao cấp. Chọn mục chưa tối đa trong 「Cải tiến」, đủ điểm thì 「Xác nhận nâng cấp」.',
           // 用途：伊珞·研究页升级代管时长｜上限：多行，单段建议全角 33 以内（管理员气泡）
           delegationTech: 'Chọn 「Thời gian trông nom」 trong 「Cải tiến」. Ừm… đủ điểm NC cao cấp thì 「Xác nhận nâng cấp」.',
-          // 用途：伊珞·面包配方研发条件不足，之后接金币不足分句｜上限：单句建议全角 20 以内（管理员气泡）
-          breadLack: 'Chưa đủ điều kiện nghiên cứu 「{name}」.',
+          // 用途：伊珞·面包配方暂不能解锁，之后接普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
+          breadLack: 'Hiện chưa mở được 「{name}」.',
           // 用途：伊珞·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
           recipeNext: 'Chưa có 3 công thức hàng bán.',
           // 用途：伊珞·分支品种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
@@ -691,8 +685,8 @@ export default {
           firstTechPoints: 'Chỉ 「Bán trang trại」 mới có điểm NC cao cấp. Có điểm thì vào 「Cải tiến」, bấm 「Xác nhận nâng cấp」.',
           // 用途：伊珞·代管时长高级研发点不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
           delegationTechPoints: 'Chỉ 「Bán trang trại」 mới có điểm NC cao cấp. Vào 「Cải tiến」 chọn 「Thời gian trông nom」 rồi 「Xác nhận nâng cấp」.',
-          // 用途：伊珞·该任务研发已满足，{place} 为生产页｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          researchDone: 'Đã đủ điều kiện nghiên cứu. Về 「{place}」 xếp sản xuất.',
+          // 用途：伊珞·该任务目标已解锁，{place} 为生产页｜上限：多行，单段建议全角 33 以内（管理员气泡）
+          researchDone: 'Mục này đã mở. Về 「{place}」 xếp sản xuất.',
         },
       },
       warehouse: {
@@ -720,7 +714,7 @@ export default {
       estate: {
         female: {
           // 用途：庄园管理员瑟菈·图鉴20种｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          codex20: 'Danh mục cần 20 loại đã mở. Chọn mục còn thiếu, 「Xem nghiên cứu」 xem điều kiện, đủ rồi 「Nghiên cứu」.',
+          codex20: 'Danh mục cần 20 loại đã mở. Vào trang Nghiên cứu bấm 「Nghiên cứu 1 lần」, món mới trúng đều được ghi vào.',
           // 用途：瑟菈·出售庄园产值未达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
           newFarmGate: 'Sản xuất thêm cho đủ giá trị bàn giao. Đủ rồi, vào 「Bán trang trại」 xem tiền thu và mục đặt lại, bấm 「Xác nhận bán」.',
           // 用途：瑟菈·出售庄园产值已达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -730,7 +724,7 @@ export default {
         },
         male: {
           // 用途：庄园管理员斐洛·图鉴20种｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          codex20: 'Còn thiếu mấy loại? Chọn mục chưa có, 「Xem nghiên cứu」, đủ điều kiện thì 「Nghiên cứu」. Đủ 20 loại là xong.',
+          codex20: 'Còn thiếu mấy loại? Vào trang Nghiên cứu bấm 「Nghiên cứu 1 lần」, món mới trúng đều tính. Đủ 20 loại là xong.',
           // 用途：斐洛·出售庄园产值未达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
           newFarmGate: 'Muốn bàn giao ngay à? Sản xuất thêm cho đủ giá trị, rồi 「Bán trang trại」 xem tiền thu và 「Xác nhận bán」.',
           // 用途：斐洛·出售庄园产值已达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -764,11 +758,11 @@ export default {
       field: {
         female: {
           // 用途：农田管理员莉芙·首次换种（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          firstSwitch: 'Muốn đổi cây à? Chỉ có lúa mì. Mở 「Mía」 trong 「Giống & công thức」, về Ruộng bấm 「Đổi cây」 rồi chọn mía.',
+          firstSwitch: 'Muốn đổi cây à? Chỉ có lúa mì. Vào trang Nghiên cứu bấm 「Nghiên cứu 1 lần」 mở 「Mía」, về Ruộng bấm 「Đổi cây」 rồi chọn mía.',
         },
         male: {
           // 用途：农田管理员芮可·首次换种（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          firstSwitch: 'Chưa có giống khác. Mở 「Mía」 trong 「Giống & công thức」, về Ruộng bấm 「Đổi cây」 rồi chọn mía.',
+          firstSwitch: 'Chưa có giống khác. Vào trang Nghiên cứu bấm 「Nghiên cứu 1 lần」 mở 「Mía」, về Ruộng bấm 「Đổi cây」 rồi chọn nó.',
         },
       },
       livestock: {
@@ -841,29 +835,29 @@ export default {
       male: 'Ô chế tạo đủ cấp. Đến lượt loại kia. Bấm 「Nâng cấp」 rồi 「Xác nhận nâng cấp」.',
     },
   },
-  // 研究页品质抽取与经营改良提示；qualityAll 在可全部抽取时追加在 quality 之后，{name} 为经营改良名称。
+  // 研究页「研究」页签与经营改良提示；qualityAll 在可研究多次时追加在 quality 之后，{name} 为经营改良名称。
   researchHelp: {
     robot: {
-      // 用途：机器人·品质页可抽取｜上限：单句建议全角 22 以内（管理员气泡）
-      quality: 'Đủ điểm NC thường. Bấm 「Rút một lượt」.',
-      // 用途：机器人·品质页可全部抽取时追加的分句｜上限：单句建议全角 14 以内（管理员气泡）
-      qualityAll: 'Bấm 「Rút hết」 để rút hàng loạt.',
+      // 用途：机器人·研究页签可研究｜上限：单句建议全角 22 以内（管理员气泡）
+      quality: 'Đủ điểm NC thường. Bấm 「Nghiên cứu 1 lần」.',
+      // 用途：机器人·研究页签可研究多次时追加的分句｜上限：单句建议全角 14 以内（管理员气泡）
+      qualityAll: 'Bấm 「Nghiên cứu hết」 để làm hàng loạt.',
       // 用途：机器人·经营改良可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
       tech: 'Có thể nâng 「{name}」 trong 「Cải tiến」. Xem hiệu quả và giá rồi 「Xác nhận nâng cấp」.',
     },
     female: {
-      // 用途：芙缇·品质页可抽取｜上限：单句建议全角 22 以内（管理员气泡）
-      quality: 'Đủ điểm NC thường để rút chất lượng! Ra gì nhỉ? Bấm 「Rút một lượt」!',
-      // 用途：芙缇·品质页可全部抽取时追加的分句｜上限：单句建议全角 14 以内（管理员气泡）
-      qualityAll: 'Nôn nóng thì bấm 「Rút hết」.',
+      // 用途：芙缇·研究页签可研究｜上限：单句建议全角 22 以内（管理员气泡）
+      quality: 'Đủ điểm NC thường để nghiên cứu! Ra gì nhỉ? Bấm 「Nghiên cứu 1 lần」!',
+      // 用途：芙缇·研究页签可研究多次时追加的分句｜上限：单句建议全角 14 以内（管理员气泡）
+      qualityAll: 'Nôn nóng thì bấm 「Nghiên cứu hết」.',
       // 用途：芙缇·经营改良可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
       tech: 'Có thể nâng 「{name}」 trong 「Cải tiến」! Xem hiệu quả rồi 「Xác nhận nâng cấp」 nhé!',
     },
     male: {
-      // 用途：伊珞·品质页可抽取｜上限：单句建议全角 22 以内（管理员气泡）
-      quality: 'Đủ điểm NC thường để rút chất lượng. Bấm 「Rút một lượt」.',
-      // 用途：伊珞·品质页可全部抽取时追加的分句｜上限：单句建议全角 14 以内（管理员气泡）
-      qualityAll: 'Muốn dùng hết điểm thì 「Rút hết」.',
+      // 用途：伊珞·研究页签可研究｜上限：单句建议全角 22 以内（管理员气泡）
+      quality: 'Đủ điểm NC thường cho một lần. Bấm 「Nghiên cứu 1 lần」.',
+      // 用途：伊珞·研究页签可研究多次时追加的分句｜上限：单句建议全角 14 以内（管理员气泡）
+      qualityAll: 'Muốn dùng hết điểm thì 「Nghiên cứu hết」.',
       // 用途：伊珞·经营改良可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
       tech: 'Đủ điều kiện nâng 「{name}」 trong 「Cải tiến」. Xem hiệu quả và giá rồi 「Xác nhận nâng cấp」.',
     },
@@ -957,8 +951,8 @@ export default {
     warehouseDown: 'Giá bán 「{name}」 tại Kho giảm hôm nay. Bấm 「Bán」 xem số lượng và giá.',
     // 用途：机器人·仓库页某物品今日售价上调｜上限：多行，单段建议全角 33 以内（管理员气泡）
     warehouseUp: 'Giá bán 「{name}」 tại Kho tăng hôm nay. Bấm 「Bán」 xem số lượng và giá.',
-    // 用途：机器人·研究页有可研发项目｜上限：多行，单段建议全角 33 以内（管理员气泡）
-    research: 'Có mục đủ điều kiện. Vào 「Giống & công thức」 kiểm tra yêu cầu và vàng rồi 「Nghiên cứu」.',
+    // 用途：机器人·配方图谱页签上提示普通研发点够研究｜上限：多行，单段建议全角 33 以内（管理员气泡）
+    research: 'Đủ điểm NC thường. Vào 「Nghiên cứu」 bấm 「Nghiên cứu 1 lần」.',
     // 用途：机器人·行脚商未开摊｜上限：多行，单段建议全角 33 以内（管理员气泡）
     merchant: 'Thương nhân lưu động chưa mở quầy. Xem mục còn thiếu trong 「Điều kiện mở quầy」.',
     orders: {
@@ -1083,10 +1077,10 @@ export default {
       },
     },
     research: {
-      // 用途：芙缇·有可研发项目｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      female: { ready: 'Có mục nghiên cứu được rồi! Vào 「Giống & công thức」 xem thử, đủ điều kiện thì 「Nghiên cứu」!' },
-      // 用途：伊珞·有可研发项目｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      male: { ready: 'Có mục đủ điều kiện. Vào 「Giống & công thức」 xem yêu cầu và vàng rồi 「Nghiên cứu」.' },
+      // 用途：芙缇·配方图谱页签上提示普通研发点够研究｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      female: { ready: 'Đủ điểm NC thường rồi! Vào 「Nghiên cứu」 bấm 「Nghiên cứu 1 lần」, biết đâu ra công thức mới!' },
+      // 用途：伊珞·配方图谱页签上提示普通研发点够研究｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      male: { ready: 'Đủ điểm NC thường. Vào 「Nghiên cứu」 bấm 「Nghiên cứu 1 lần」.' },
     },
     merchant: {
       // 用途：赛琳·行脚商未开摊｜上限：多行，单段建议全角 33 以内（管理员气泡）

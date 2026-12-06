@@ -60,9 +60,9 @@ export default {
     },
     breadRecipe: {
       // 用途：任务 breadRecipe 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: "On peut faire mieux avec cette farine. Apprends la recette du pain de campagne avant d’allumer le four.",
+      female: "On peut faire mieux avec cette farine. Une recherche avec tes points de recherche ordinaires t’apprend la recette du pain de campagne, puis on allume le four.",
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: "Débloquez la recette du pain de campagne. La fabrication viendra ensuite.",
+      male: "Après la farine, les produits. Une recherche avec vos points de recherche ordinaires débloque la recette du pain de campagne. La fabrication viendra ensuite.",
     },
     firstBread: {
       // 用途：任务 firstBread 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
@@ -78,9 +78,9 @@ export default {
     },
     firstSale: {
       // 用途：任务 firstSale 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: "C’est en vendant qu’on gagne des pièces d’or pour agrandir et faire des recherches.",
+      female: "C’est en vendant qu’on gagne des pièces d’or pour agrandir et améliorer.",
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: "Les ventes rapportent les pièces d’or nécessaires à l’expansion et à la recherche.",
+      male: "Les ventes rapportent les pièces d’or nécessaires à l’expansion et aux améliorations.",
     },
     firstPlot: {
       // 用途：任务 firstPlot 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
@@ -96,9 +96,9 @@ export default {
     },
     firstSeed: {
       // 用途：任务 firstSeed 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: "Avec le blé seul, on est vite à court d’idées. La canne à sucre ouvre une nouvelle filière !",
+      female: "Avec le blé seul, on est vite à court d’idées. Une recherche de plus pour la canne à sucre, et voilà une nouvelle matière première !",
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: "Débloquez la canne à sucre pour diversifier les matières premières.",
+      male: "Seul le blé est cultivé. Une recherche de plus débloque la canne à sucre comme nouvelle matière première.",
     },
     firstSwitch: {
       // 用途：任务 firstSwitch 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
@@ -132,9 +132,9 @@ export default {
     },
     recipeTrio: {
       // 用途：任务 recipeTrio 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: "Avec plus de recettes, tu ne dépends plus d’un seul produit. Apprends-en trois !",
+      female: "Avec plus de recettes, tu ne dépends plus d’un seul produit. Fais quelques recherches et réunis-en trois !",
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: "Recherchez trois recettes de produits finis pour diversifier la production.",
+      male: "Obtenez par la recherche trois recettes de produits finis pour diversifier la production.",
     },
     fieldLevel10: {
       // 用途：任务 fieldLevel10 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行

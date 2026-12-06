@@ -60,9 +60,9 @@ export default {
     },
     breadRecipe: {
       // 用途：任务 breadRecipe 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: ' Unu mamule dönüştürelim. Fırına geçmeden önce Paketli Köy Ekmeği tarifini araştır.',
+      female: ' Unu mamule dönüştürelim. Araştırma Puanı ile bir kez araştır, Paketli Köy Ekmeği tarifini öğren; sonra fırına geçeriz.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: ' Unun ardından mamul gelir. Önce Paketli Köy Ekmeği tarifini aç. Üretim sonraki adımda.',
+      male: ' Unun ardından mamul gelir. Araştırma Puanı harcayıp bir kez araştır, Paketli Köy Ekmeği tarifini aç. Üretim sonraki adımda.',
     },
     firstBread: {
       // 用途：任务 firstBread 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
@@ -78,9 +78,9 @@ export default {
     },
     firstSale: {
       // 用途：任务 firstSale 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: ' Ürün satınca altın kazanırsın. Genişletme ve araştırma için bu gelir lazım.',
+      female: ' Ürün satınca altın kazanırsın. Genişletme ve geliştirme için bu gelir lazım.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: ' Satılan mallar altına dönüşür. Genişletme ve araştırma bu gelirle finanse edilir.',
+      male: ' Satılan mallar altına dönüşür. Genişletme ve geliştirme bu gelirle finanse edilir.',
     },
     firstPlot: {
       // 用途：任务 firstPlot 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
@@ -96,9 +96,9 @@ export default {
     },
     firstSeed: {
       // 用途：任务 firstSeed 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: ' Sadece buğdayla az şey yapabiliyoruz. Şeker Kamışı araştırırsan yeni bir ham madden olur.',
+      female: ' Sadece buğdayla az şey yapabiliyoruz. Bir kez daha araştırıp Şeker Kamışı açarsan yeni bir ham madden olur.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: ' Şu anda tek ekin buğday. Şeker Kamışı açılırsa ham madde çeşitliliği artar.',
+      male: ' Şu anda tek ekin buğday. Bir kez daha araştırıp Şeker Kamışı açarsan ham madde çeşidi bir artar.',
     },
     firstSwitch: {
       // 用途：任务 firstSwitch 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
@@ -132,9 +132,9 @@ export default {
     },
     recipeTrio: {
       // 用途：任务 recipeTrio 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: ' Daha çok tarifin olunca hep aynı mamulü yapmazsın. Önce üç tarife ulaşalım!',
+      female: ' Daha çok tarifin olunca hep aynı mamulü yapmazsın. Birkaç kez araştır, üç tarife ulaşalım!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: ' Üç mamul tarifi araştır. Daha fazla çeşit üretim planını esnek kılar.',
+      male: ' Araştırmayla çıkan mamul tarifleri üçe ulaşmalı. Daha fazla çeşit üretim planını esnek kılar.',
     },
     fieldLevel10: {
       // 用途：任务 fieldLevel10 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行

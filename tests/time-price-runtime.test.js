@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import economyScale from '../src/content/economy-scale.json' with { type: 'json' };
 import {
-  research, researchOffer, techDefinitions, techTotalLevels, techOffer, unitPrice, upgradeTech,
+  researchOffer, researchUnlockChanceBasisPoints, techDefinitions, techTotalLevels, techOffer, unitPrice, upgradeTech,
 } from '../src/game/advancement.js';
 import { drawQuality, qualityDrawOffer } from '../src/game/quality.js';
 import { objectives, settleTaskRewards, taskResearchPointRewards } from '../src/game/objectives.js';
@@ -32,7 +32,16 @@ function beginFlour() {
   assert.ok(arrangeStation(world, 'I', 0, 'I01'));
   advanceWorld(world, 26_000);
   assert.deepEqual(settleTaskRewards(world).ids, ['firstHarvest', 'firstFlour']);
+  // The first flour pays for the opening research draw.
+  assert.equal(world.basicResearchPoints, 100n);
   return world;
+}
+
+// Recipes unlock through research draws; these setups unlock a recipe whose prerequisites are met directly.
+function unlockRecipe(world, id) {
+  if (!researchOffer(world, id)?.eligible) return false;
+  world.unlocked.push(id);
+  return true;
 }
 
 test('the first warehouse sale grants task coins only and leaves both research point balances unchanged', () => {
@@ -50,12 +59,13 @@ test('the first warehouse sale grants task coins only and leaves both research p
   assert.ok(sell(world, 'C01', 25, quote));
   assert.equal(world.researchPoints, 0n);
   assert.deepEqual(settleTaskRewards(world), { ids: ['firstSale'], coins: 710n * coinScale, researchPoints: 0n,
-    capsules: 300n, capsuleOverflow: 0n });
+    basicResearchPoints: 0n, capsules: 300n, capsuleOverflow: 0n });
   assert.equal(world.coins, 1_680n * coinScale);
   assert.equal(world.researchPoints, 0n);
   assert.equal(world.lifetimeProductionValue, 4n * wheatPrice);
   assert.equal(world.prestigeCredit, activityRoot(4n * wheatPrice) * 10_000n);
-  assert.deepEqual(settleTaskRewards(world), { ids: [], coins: 0n, researchPoints: 0n, capsules: 0n, capsuleOverflow: 0n });
+  assert.deepEqual(settleTaskRewards(world), { ids: [], coins: 0n, researchPoints: 0n, basicResearchPoints: 0n,
+    capsules: 0n, capsuleOverflow: 0n });
 
   assert.equal(world.basicResearchPoints, 0n);
   assert.equal(qualityDrawOffer(world).affordable, false);
@@ -78,10 +88,13 @@ test('the first warehouse sale grants task coins only and leaves both research p
 test('six draws are deterministic when submitted together and stale or unavailable quotes make no changes', () => {
   const world = newWorld(0, '0123456789abcdef0123456789abcdef');
   world.basicResearchPoints = 650n;
+  // With bread and sugarcane already unlocked, every draw follows the 10% unlock chance.
+  world.unlocked.push('P01', 'C02');
   world.quality = { C01: '7', I01: '3' };
   world.inventory = { C01: 5n, I01: 8n };
   const all = qualityDrawOffer(world, 'all');
-  assert.deepEqual(all, { mode: 'all', count: 6n, cost: 600n, sequence: 0n, affordable: true });
+  assert.deepEqual(all, { mode: 'all', count: 6n, cost: 600n, sequence: 0n, unlockChanceBasisPoints: 1000,
+    affordable: true });
   const before = structuredClone(world);
   for (const mode of [0n, -1n, 1, '3', 'C01']) {
     assert.equal(qualityDrawOffer(world, mode), null);
@@ -94,7 +107,7 @@ test('six draws are deterministic when submitted together and stale or unavailab
   assert.equal(drawQuality(sequential, 'all', all), false);
   const result = drawQuality(world, 'all', all);
   assert.equal(result.count, 6n);
-  assert.equal(Object.values(result.gains).reduce((sum, n) => sum + n, 0n), 6n);
+  assert.equal(Object.values(result.gains).reduce((sum, n) => sum + n, 0n) + BigInt(result.unlocked.length), 6n);
   assert.deepEqual(world, sequential);
   assert.deepEqual([world.basicResearchPoints, world.qualityDraws, world.coins, world.researchPoints],
     [50n, 6n, before.coins, before.researchPoints]);
@@ -169,7 +182,7 @@ test('starting resources fund bread, the first barn, and the first pond at the e
   assert.equal(bread.coins, 1_330n * coinScale);
   assert.equal(bread.inventory.I01, 12n);
   assert.equal(bread.inventory.C01, 4n);
-  assert.ok(research(bread, 'P01'));
+  assert.ok(unlockRecipe(bread, 'P01'));
   assert.ok(arrangeStation(bread, 'P', 0, 'P01'));
   advanceWorld(bread, 56_999);
   assert.equal(bread.stats.produced.P01, undefined);
@@ -184,7 +197,7 @@ test('starting resources fund bread, the first barn, and the first pond at the e
     const world = beginFlour();
     assert.ok(clearStation(world, 'I', 0));
     advanceWorld(world, researchAt);
-    assert.ok(research(world, id));
+    assert.ok(unlockRecipe(world, id));
     assert.ok(buyFacility(world, kind));
     assert.ok(assignFacility(world, kind, 0, id));
     advanceWorld(world, collectionAt - 1);
@@ -198,29 +211,29 @@ test('starting resources fund bread, the first barn, and the first pond at the e
 test('the first cross-sector product can be supplied from the starter farm within ten minutes', () => {
   const world = beginFlour();
   assert.ok(clearStation(world, 'I', 0));
-  assert.ok(research(world, 'L01'));
+  assert.ok(unlockRecipe(world, 'L01'));
   assert.ok(buyFacility(world, 'L'));
   assert.ok(assignFacility(world, 'L', 0, 'L01'));
   advanceWorld(world, 56_000);
   assert.ok(settleTaskRewards(world).ids.includes('collectLivestock'));
   assert.ok(arrangeStation(world, 'I', 0, 'I01'));
   advanceWorld(world, 60_000);
-  assert.ok(research(world, 'L02'));
+  assert.ok(unlockRecipe(world, 'L02'));
   assert.ok(buyFacility(world, 'L'));
   assert.ok(assignFacility(world, 'L', 1, 'L02'));
   advanceWorld(world, 116_000);
-  assert.ok(research(world, 'IL01'));
+  assert.ok(unlockRecipe(world, 'IL01'));
   assert.ok(buyStation(world, 'I'));
   assert.ok(arrangeStation(world, 'I', 1, 'IL01'));
   advanceWorld(world, 146_000);
-  assert.ok(research(world, 'IL02'));
+  assert.ok(unlockRecipe(world, 'IL02'));
   advanceWorld(world, 212_000);
   assert.ok(settleTaskRewards(world).ids.includes('firstLivestockProcessing'));
   advanceWorld(world, 224_000);
   assert.equal(world.inventory.I01, 156n);
   assert.ok(arrangeStation(world, 'I', 0, 'IL02'));
   advanceWorld(world, 319_000);
-  assert.ok(research(world, 'PD01'));
+  assert.ok(unlockRecipe(world, 'PD01'));
   assert.ok(arrangeStation(world, 'P', 0, 'PD01'));
   assert.deepEqual(world.stations.P[0].batch.inputs, { I01: 2n, IL01: 2n, IL02: 2n });
   advanceWorld(world, 550_000);
@@ -231,7 +244,7 @@ test('the first cross-sector product can be supplied from the starter farm withi
 
 test('6, 12, 24, 48 and 72-hour offline caps match repeated live ticks with wheat, flour and bread moving through the chain', () => {
   const start = beginFlour();
-  assert.ok(research(start, 'P01'));
+  assert.ok(unlockRecipe(start, 'P01'));
   assert.ok(arrangeStation(start, 'P', 0, 'P01'));
   for (const [level, hours] of [[0, 6], [10, 12], [20, 24], [35, 48], [50, 72]]) {
     const online = structuredClone(start);
@@ -253,14 +266,14 @@ test('6, 12, 24, 48 and 72-hour offline caps match repeated live ticks with whea
     assert.equal(updateWorldWallTime(offline, late), 0);
     assert.equal(offline.merchant.day, localCalendarDay(late));
     assert.deepEqual({ ...offline, market: null }, { ...online, market: null });
-    // Offline time grants no basic research points.
-    assert.equal(offline.basicResearchPoints, 0n);
+    // Offline time grants no basic research points; only the first-flour reward remains.
+    assert.equal(offline.basicResearchPoints, start.basicResearchPoints);
     const produced = offline.stats.produced;
     const wheat = 4n * BigInt(Math.floor(offline.clockMs / 12_000));
     const flourBatches = BigInt(Math.floor((offline.clockMs - 12_000) / 14_000));
     const bread = BigInt(Math.floor((offline.clockMs - 26_000) / 31_000));
     assert.deepEqual(produced, { C01: wheat, I01: 12n * flourBatches, P01: bread });
-    // Researching P01 spends coins only, so the stock is the production balance alone.
+    // Unlocking P01 consumes no stock, so the stock is the production balance alone.
     assert.equal(offline.inventory.C01, wheat - 2n * (flourBatches + 1n));
     assert.equal(offline.inventory.I01, 12n * flourBatches - 2n * (bread + 1n));
     assert.equal(offline.inventory.P01, bread);
@@ -330,34 +343,24 @@ test('later completions use the current price and appraisal without revaluing ea
   assert.equal(farmSaleOffer(world).reward, 1n);
 });
 
-test('the research handbook discounts only the coin price and a declined quote has no side effects', () => {
+test('research quotes report prerequisites only and the research manuals raise the unlock chance', () => {
   const world = newWorld(0);
-  const full = researchOffer(world, 'P01');
-  const coins = BigInt(catalog.research.P01.coins);
-  assert.deepEqual([full.coins, full.costs], [coins, []]);
-  world.tech.recipeDiscount = 50;
-  // The full recipe notes take 50% off the coins, rounded up.
-  const price = (coins + 1n) / 2n;
-  world.coins = price - 1n;
-  world.inventory = { C01: 2n, I01: 4n };
-  const discounted = researchOffer(world, 'P01');
-  assert.deepEqual([discounted.coins, discounted.costs, discounted.affordable], [price, [], false]);
-  const before = structuredClone(world);
-  assert.equal(research(world, 'constructor'), false);
-  assert.equal(research(world, 'P01'), false);
-  assert.deepEqual(world, before);
-  world.coins = price;
-  assert.ok(research(world, 'P01'));
-  assert.deepEqual(world.inventory, { C01: 2n, I01: 4n });
-  assert.equal(world.coins, 0n);
-  assert.equal(world.researchPoints, 0n);
+  assert.deepEqual(researchOffer(world, 'P01'), { eligible: true, requires: [] });
+  assert.deepEqual(researchOffer(world, 'C03'), { eligible: false, requires: ['C02'] });
+  assert.equal(researchOffer(world, 'constructor'), null);
+  assert.equal(researchOffer(world, 'C01'), null);
+  assert.equal(researchUnlockChanceBasisPoints(world), 1000);
+  world.tech.recipeDiscount = 15;
+  assert.equal(researchUnlockChanceBasisPoints(world), 1300);
+  for (const key of ['cropResearch', 'livestockResearch', 'fishResearch', 'miningResearch']) world.tech[key] = 15;
+  assert.equal(researchUnlockChanceBasisPoints(world), 2500);
 });
 
 test('per-technology costs use exact segment quotas, prerequisites and task scope', () => {
   const world = newWorld(0);
-  world.researchPoints = 6_723_660n;
+  world.researchPoints = 6_298_660n;
   assert.equal(techDefinitions.length, 42);
-  assert.equal(techTotalLevels, 1_762);
+  assert.equal(techTotalLevels, 1_587);
   assert.equal(techOffer(world, 'qualityDiscount'), null);
   assert.equal(upgradeTech(world, 'fishQuality'), false);
   assert.equal(upgradeTech(world, 'livestockYield'), false);
@@ -404,14 +407,21 @@ test('per-technology costs use exact segment quotas, prerequisites and task scop
     orderExpansion: [30n, 50n, 80n, 160n, 300n, 580n, 1_100n, 1_800n, 2_500n],
     orderNegotiation: [40n, 60n, 90n, 210n, 400n, 800n, 1_500n, 2_400n, 3_500n],
   };
+  // The five research manuals share 15 levels totalling 40,000 points.
+  const manualCosts = [25n, 64n, 181n, 376n, 649n, 1_000n, 1_429n, 1_936n, 2_521n, 3_184n, 3_925n, 4_744n,
+    5_641n, 6_616n, 7_709n];
+  assert.equal(sum(manualCosts), 40_000n);
+  for (const key of ['recipeDiscount', 'cropResearch', 'livestockResearch', 'fishResearch', 'miningResearch']) {
+    fixedCosts[key] = manualCosts;
+  }
   const miningBudgets = {
     miningBuy: 125_000n, miningUpgrade: 125_000n, miningYield: 420_000n,
-    miningResearch: 125_000n, miningProcessing: 100_000n, miningCycle: 230_000n, miningRefining: 230_000n,
+    miningResearch: 40_000n, miningProcessing: 100_000n, miningCycle: 230_000n, miningRefining: 230_000n,
   };
   for (const { key, maxLevel, budget, costs, baseCost = 25n } of techDefinitions) {
     if (Object.hasOwn(miningBudgets, key)) {
       assert.equal(budget, miningBudgets[key], key);
-      assert.equal(maxLevel, 50, key);
+      assert.equal(maxLevel, key === 'miningResearch' ? 15 : 50, key);
     }
     assert.equal(sum(costs), budget, key);
     for (let index = 1; index < costs.length; index += 1) assert.ok(costs[index] > costs[index - 1], key);
@@ -445,7 +455,7 @@ test('per-technology costs use exact segment quotas, prerequisites and task scop
   const tasks = objectives(world);
   assert.equal(tasks.guide.length, 17);
   assert.equal(tasks.long.length, 38);
-  assert.equal(tasks.long.find(({ id }) => id === 'techLevel1200').current, 1_762n);
+  assert.equal(tasks.long.find(({ id }) => id === 'techLevel1200').current, 1_587n);
   assert.equal(tasks.long.find(({ id }) => id === 'techLevel1200').done, true);
   world.stats.sold = 1n;
   assert.equal(objectives(world).guide.length, 36);

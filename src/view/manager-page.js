@@ -95,10 +95,12 @@ function giftGainEntry(status, quote) {
 }
 
 function managerResearchTab(ui) {
-  const requested = ['品种配方', '品质', '经营改良'].includes(ui.local.tab) ? ui.local.tab : '品种配方';
-  const linked = ui.local.id && Object.hasOwn(catalog.items, ui.local.id);
-  return linked && (requested === '经营改良' || (requested === '品质' && !ui.w.unlocked.includes(ui.local.id)))
-    ? '品种配方' : requested;
+  const item = ui.local.id && Object.hasOwn(catalog.items, ui.local.id);
+  const linked = item && ui.w.unlocked.includes(ui.local.id);
+  // Same choice as renderResearch: the research tab, or the recipe atlas for a link to an unlocked recipe.
+  const requested = ['品种配方', '品质', '经营改良'].includes(ui.local.tab) ? ui.local.tab : linked ? '品种配方' : '品质';
+  if (linked && requested === '经营改良') return '品种配方';
+  return item && !linked && requested === '品种配方' ? '品质' : requested;
 }
 
 function managerHelp(ui, id, help, researchReady, page, speaker) {
@@ -106,7 +108,8 @@ function managerHelp(ui, id, help, researchReady, page, speaker) {
   const tutorial = managerTutorial(world, page, speaker);
   const tab = managerResearchTab(ui);
   const techTutorial = tutorial && ['firstTech', 'delegationTech'].includes(tutorial.taskId);
-  const showTutorial = id !== 'research' || (tab === '经营改良' ? techTutorial : tab === '品种配方' && !techTutorial);
+  // Recipe tasks are done by research draws, so their guide speaks on the research tab.
+  const showTutorial = id !== 'research' || (tab === '经营改良' ? techTutorial : tab === '品质' && !techTutorial);
   return [
     showTutorial ? tutorial : null,
     ...managerContextMessages(ui, id, help, researchReady, speaker),
@@ -157,7 +160,8 @@ function managerContextMessages(ui, id, help, researchReady, { role, gender }) {
   }
   if (id === 'research') {
     const tab = managerResearchTab(ui);
-    return tab === '品种配方' && researchReady ? [characterHelpMessage(help(), [pageLabel('品种配方')])] : [];
+    // On the recipe atlas, a research draw that can be afforded is pointed out on the research tab.
+    return tab === '品种配方' && researchReady ? [characterHelpMessage(help(), [pageLabel('品质')])] : [];
   }
   if (id === 'merchant' && !merchantStatus(world).unlocked) {
     return [characterHelpMessage(help(), [t('help.emphasis.merchantConditions')])];

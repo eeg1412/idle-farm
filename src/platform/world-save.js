@@ -1,5 +1,5 @@
 import catalog from '../content/game-data.json' with { type: 'json' };
-import { techMaxLevels } from '../game/advancement.js';
+import { foldResearchManualLevels, techMaxLevels } from '../game/advancement.js';
 import { managerDailyCap, managerIds, managerWishUnlockCount, newManagers,
   validManagerAffinityRemainder } from '../game/managers.js';
 import { validCalendarDay, validMarketRate } from '../game/market.js';
@@ -545,8 +545,7 @@ function orderRecord(world, merchant, market, convert) {
     capacity: Object.fromEntries(Object.entries(orders.capacity).map(([item, peak]) => [item, peak.toString()])),
     active: orders.active.map((order) => ({
     ...order, count: order.count.toString(), reward: order.reward.toString(),
-    ...(order.type === 'challenge' && { bonus: order.bonus.toString(),
-      pioneer: (order.pioneer ?? 0n).toString(), capsules: order.capsules.toString() }),
+    ...(order.type === 'challenge' && { bonus: order.bonus.toString(), capsules: order.capsules.toString() }),
   })) };
 }
 
@@ -558,8 +557,20 @@ function challengeCapsuleItemRecord(world) {
   return [...items];
 }
 
+const researchDrawGrantPoints = 500n;
+
+// Adds a refund to a converted amount: a BigInt when decoding, a decimal string when encoding.
+function withRefund(amount, refund) {
+  if (refund === 0n) return amount;
+  return typeof amount === 'bigint' ? amount + refund : (BigInt(amount) + refund).toString();
+}
+
 function amounts(world, convert, convertSigned) {
-  const tech = object(world.tech, 'tech');
+  // Research manuals above their current 15 levels fold back into high research points.
+  const { tech, refund: manualRefund } = foldResearchManualLevels(object(world.tech, 'tech'));
+  // The research draw catch-up receipt: absent only in records from before the update.
+  const researchDrawGrantMissing = !Object.hasOwn(world, 'researchDrawGrant');
+  if (!researchDrawGrantMissing) valid(world.researchDrawGrant === true, 'researchDrawGrant');
   for (const [key, level] of Object.entries(tech)) {
     valid(Object.hasOwn(techMaxLevels, key) && integer(level, `tech.${key}`) <= techMaxLevels[key], `tech.${key}`);
   }
@@ -595,8 +606,12 @@ function amounts(world, convert, convertSigned) {
     taskRewards: taskRewardIds(world),
     coins: convert(world.coins, 'coins'),
     productionValue: convert(world.productionValue, 'productionValue'),
-    researchPoints: convert(world.researchPoints, 'researchPoints'),
-    basicResearchPoints: convert(Object.hasOwn(world, 'basicResearchPoints') ? world.basicResearchPoints : '0', 'basicResearchPoints'),
+    researchPoints: withRefund(convert(world.researchPoints, 'researchPoints'), manualRefund),
+    // Records from before research draws unlocked recipes get 500 basic research points once.
+    basicResearchPoints: withRefund(
+      convert(Object.hasOwn(world, 'basicResearchPoints') ? world.basicResearchPoints : '0', 'basicResearchPoints'),
+      researchDrawGrantMissing ? researchDrawGrantPoints : 0n),
+    researchDrawGrant: true,
     qualityDraws: convert(Object.hasOwn(world, 'qualityDraws') ? world.qualityDraws : '0', 'qualityDraws'),
     accountSeed,
     capsules,

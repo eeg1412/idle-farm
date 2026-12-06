@@ -1,6 +1,5 @@
 import catalog from '../content/game-data.json' with { type: 'json' };
 
-const basis = 10000n;
 const discountPerLevel = 100;
 const appraisalPerLevel = 200;
 const workshopPerLevel = 200;
@@ -15,12 +14,20 @@ export const marketMaximumIncreasePerLevel = 11;
 const merchantBaseMarkup = 200;
 const merchantMarkupReduction = 5;
 
+// The five research manuals raise the recipe unlock chance of research draws (15 levels each).
+const researchManualCosts = [25n, 64n, 181n, 376n, 649n, 1_000n, 1_429n, 1_936n, 2_521n, 3_184n, 3_925n, 4_744n,
+  5_641n, 6_616n, 7_709n];
+export const researchManualKeys = ['recipeDiscount', 'cropResearch', 'livestockResearch', 'fishResearch', 'miningResearch'];
+// Unlock chance of a research draw in basis points: 1000 plus 20 per manual level (2500 at full level).
+const researchUnlockBaseBasisPoints = 1000;
+const researchUnlockPerLevel = 20;
+
 export const techDefinitions = [
-  { key: 'recipeDiscount', budget: 125_000n, source: '通用' },
+  { key: 'recipeDiscount', costs: researchManualCosts, source: '通用' },
   { key: 'cropBuy', budget: 125_000n, source: '农业' },
   { key: 'cropUpgrade', budget: 125_000n, source: '农业' },
   { key: 'cropYield', budget: 420_000n, baseCost: 150n, source: '农业' },
-  { key: 'cropResearch', budget: 125_000n, source: '农业' },
+  { key: 'cropResearch', costs: researchManualCosts, source: '农业' },
   { key: 'cropProcessing', budget: 100_000n, source: '农业' },
   { key: 'cropCycle', budget: 230_000n, baseCost: 50n, source: '农业', item: 'C05', prerequisite: 'cropYield', prerequisiteLevel: 20 },
   { key: 'cropRefining', budget: 230_000n, source: '农业', item: 'P01', prerequisite: 'cropProcessing', prerequisiteLevel: 20 },
@@ -30,21 +37,21 @@ export const techDefinitions = [
   { key: 'livestockBuy', budget: 125_000n, source: '畜牧', item: 'L01' },
   { key: 'livestockUpgrade', budget: 125_000n, source: '畜牧', item: 'L01' },
   { key: 'livestockYield', budget: 420_000n, baseCost: 150n, source: '畜牧', item: 'L01' },
-  { key: 'livestockResearch', budget: 125_000n, source: '畜牧', item: 'L01' },
+  { key: 'livestockResearch', costs: researchManualCosts, source: '畜牧', item: 'L01' },
   { key: 'livestockProcessing', budget: 100_000n, source: '畜牧', item: 'L01' },
   { key: 'livestockCycle', budget: 230_000n, baseCost: 50n, source: '畜牧', item: 'L05', prerequisite: 'livestockYield', prerequisiteLevel: 20 },
   { key: 'livestockRefining', budget: 230_000n, source: '畜牧', item: 'PL01', prerequisite: 'livestockProcessing', prerequisiteLevel: 20 },
   { key: 'fishBuy', budget: 125_000n, source: '水产', item: 'F01' },
   { key: 'fishUpgrade', budget: 125_000n, source: '水产', item: 'F01' },
   { key: 'fishYield', budget: 420_000n, baseCost: 150n, source: '水产', item: 'F01' },
-  { key: 'fishResearch', budget: 125_000n, source: '水产', item: 'F01' },
+  { key: 'fishResearch', costs: researchManualCosts, source: '水产', item: 'F01' },
   { key: 'fishProcessing', budget: 100_000n, source: '水产', item: 'F01' },
   { key: 'fishCycle', budget: 230_000n, baseCost: 50n, source: '水产', item: 'F05', prerequisite: 'fishYield', prerequisiteLevel: 20 },
   { key: 'fishRefining', budget: 230_000n, source: '水产', item: 'PF01', prerequisite: 'fishProcessing', prerequisiteLevel: 20 },
   { key: 'miningBuy', budget: 125_000n, source: '矿业', item: 'M01' },
   { key: 'miningUpgrade', budget: 125_000n, source: '矿业', item: 'M01' },
   { key: 'miningYield', budget: 420_000n, baseCost: 150n, source: '矿业', item: 'M01' },
-  { key: 'miningResearch', budget: 125_000n, source: '矿业', item: 'M01' },
+  { key: 'miningResearch', costs: researchManualCosts, source: '矿业', item: 'M01' },
   { key: 'miningProcessing', budget: 100_000n, source: '矿业', item: 'M01' },
   { key: 'miningCycle', budget: 230_000n, baseCost: 50n, source: '矿业', item: 'M05', prerequisite: 'miningYield', prerequisiteLevel: 20 },
   { key: 'miningRefining', budget: 230_000n, source: '矿业', item: 'PM01', prerequisite: 'miningProcessing', prerequisiteLevel: 20 },
@@ -95,15 +102,36 @@ export const techMaxLevels = Object.fromEntries(techDefinitions.map(({ key, maxL
 export const techTotalLevels = techDefinitions.reduce((sum, { maxLevel }) => sum + maxLevel, 0);
 export const purchasedTechLevels = (world) => techDefinitions.reduce((sum, { key }) => sum + (world.tech[key] ?? 0), 0);
 const yieldKeys = { C: 'cropYield', L: 'livestockYield', F: 'fishYield', M: 'miningYield' };
-const researchKeys = { C: 'cropResearch', I: 'cropResearch', L: 'livestockResearch', IL: 'livestockResearch', F: 'fishResearch', IF: 'fishResearch',
-  M: 'miningResearch', IM: 'miningResearch' };
-const researchCoinDiscount = ['researchCoinDiscount', 0, discountPerLevel, 'percent', 100];
+
+// Before research draws unlocked recipes, each manual had 50 levels on the default 125,000-point curve.
+// Save migration refunds the levels above 15 at these prices.
+const legacyResearchManualCosts = techCostCurve({ key: 'recipeDiscount', budget: 125_000n });
+
+// Folds manual levels above the current maximum back into high research points. Returns the refund and
+// the folded technology levels; levels within the maximum, and levels the old curve never had, are unchanged.
+export function foldResearchManualLevels(tech) {
+  const folded = { ...tech };
+  let refund = 0n;
+  for (const key of researchManualKeys) {
+    const level = folded[key];
+    const maxLevel = techByKey[key].maxLevel;
+    if (!Number.isSafeInteger(level) || level <= maxLevel || level > legacyResearchManualCosts.length) continue;
+    for (let index = maxLevel; index < level; index += 1) {
+      refund += legacyResearchManualCosts[index];
+    }
+    folded[key] = maxLevel;
+  }
+  return { tech: folded, refund };
+}
+
+// Each manual adds 0.2% (shown as percent: level × 2 / 10).
+const unlockChanceEffect = ['unlockChance', 0, 2, 'percent', 10];
 const effectDefinitions = {
-  recipeDiscount: researchCoinDiscount,
-  cropResearch: researchCoinDiscount,
-  livestockResearch: researchCoinDiscount,
-  fishResearch: researchCoinDiscount,
-  miningResearch: researchCoinDiscount,
+  recipeDiscount: unlockChanceEffect,
+  cropResearch: unlockChanceEffect,
+  livestockResearch: unlockChanceEffect,
+  fishResearch: unlockChanceEffect,
+  miningResearch: unlockChanceEffect,
   cropYield: ['yield', 0, yieldPerLevel, 'percent', 100],
   livestockYield: ['yield', 0, yieldPerLevel, 'percent', 100],
   fishYield: ['yield', 0, yieldPerLevel, 'percent', 100],
@@ -180,34 +208,21 @@ export function rate(world, id) {
   return Math.min(25000, base + processingPerLevel * (crop + livestock + fish + mining));
 }
 
-function discounted(amount, reduction) {
-  return (amount * BigInt(10000 - reduction) + basis - 1n) / basis;
-}
-
-function pay(world, offer) {
-  world.coins -= offer.coins;
-}
-
+// Recipes unlock only through research draws; this reports prerequisite state for previews.
 // `unlocked` is an optional Set built once from world.unlocked by callers that make many offers.
 export function researchOffer(world, id, unlocked = null) {
   const isUnlocked = unlocked ? (key) => unlocked.has(key) : (key) => world.unlocked.includes(key);
   const node = catalog.research[id];
   if (!Object.hasOwn(catalog.research, id) || isUnlocked(id)) return null;
-
   const requires = node.requires.filter((required) => !isUnlocked(required));
-  const eligible = requires.length === 0;
-  const reduction = discount(world, researchKeys[catalog.items[id].kind] ?? 'recipeDiscount');
-  const coins = discounted(BigInt(node.coins), reduction);
-  // Research spends coins only; `costs` stays an empty list until view callers stop iterating it.
-  return { eligible, affordable: world.coins >= coins, coins, costs: [], requires };
+  return { eligible: requires.length === 0, requires };
 }
 
-export function research(world, id) {
-  const offer = researchOffer(world, id);
-  if (!offer?.eligible || !offer.affordable) return false;
-  pay(world, offer);
-  world.unlocked.push(id);
-  return true;
+// Unlock chance of one research draw in basis points: 1000 + 20 × the five manuals' level sum.
+export function researchUnlockChanceBasisPoints(world) {
+  const levels = researchManualKeys.reduce((sum, key) =>
+    sum + Math.min(techLevel(world, key), techByKey[key].maxLevel), 0);
+  return researchUnlockBaseBasisPoints + researchUnlockPerLevel * levels;
 }
 
 const priceAtQuality = (base, level) => base + (level - 1n) * ((base + 5n) / 10n);

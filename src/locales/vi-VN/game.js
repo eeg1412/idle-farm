@@ -15,7 +15,7 @@ export default {
     },
     breadRecipe: {
       // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
-      title: 'Nghiên cứu bánh mì quê đóng túi',
+      title: 'Mở bánh mì quê đóng túi',
       // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
       condition: 'Mở khóa công thức bánh mì quê đóng túi',
     },
@@ -51,7 +51,7 @@ export default {
     },
     firstSeed: {
       // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
-      title: 'Nghiên cứu mía',
+      title: 'Mở mía',
       // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
       condition: 'Mở khóa giống mía',
     },
@@ -89,7 +89,7 @@ export default {
       // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
       title: 'Mở rộng công thức',
       // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
-      condition: 'Nghiên cứu ít nhất {target} công thức hàng hóa',
+      condition: 'Mở ít nhất {target} công thức hàng hóa',
     },
     fieldLevel10: {
       // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
@@ -233,13 +233,13 @@ export default {
       // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
       title: 'Bộ công thức chế tạo',
       // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
-      condition: 'Nghiên cứu ít nhất {target} công thức hàng hóa',
+      condition: 'Mở ít nhất {target} công thức hàng hóa',
     },
     qualityCollection: {
-      // 用途：任务页任务卡片标题，{count} 为抽取次数｜上限：每行全角 8／半角 14，最多 2 行
-      title: 'Rút chất lượng {count} lượt',
+      // 用途：任务页任务卡片标题，{count} 为研究次数｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Nghiên cứu {count} lần',
       // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
-      condition: 'Hoàn thành tổng cộng {target} lượt rút chất lượng',
+      condition: 'Hoàn thành tổng cộng {target} lần nghiên cứu',
     },
     milleCrepe: {
       // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
@@ -254,10 +254,10 @@ export default {
       condition: 'Mở khóa đủ {target} mục trong Danh mục',
     },
     qualityMaster: {
-      // 用途：任务页任务卡片标题，{count} 为抽取次数｜上限：每行全角 8／半角 14，最多 2 行
-      title: 'Rút chất lượng {count} lượt',
+      // 用途：任务页任务卡片标题，{count} 为研究次数｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Nghiên cứu {count} lần',
       // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
-      condition: 'Hoàn thành tổng cộng {target} lượt rút chất lượng',
+      condition: 'Hoàn thành tổng cộng {target} lần nghiên cứu',
     },
     threeSectorGift: {
       // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
@@ -290,28 +290,28 @@ export default {
       condition: 'Mở khóa ít nhất {target} mục trong Danh mục',
     },
     quality25: {
-      // 用途：任务页任务卡片标题，{count} 为抽取次数｜上限：每行全角 8／半角 14，最多 2 行
-      title: 'Rút chất lượng {count} lượt',
+      // 用途：任务页任务卡片标题，{count} 为研究次数｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Nghiên cứu {count} lần',
       // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
-      condition: 'Hoàn thành tổng cộng {target} lượt rút chất lượng',
+      condition: 'Hoàn thành tổng cộng {target} lần nghiên cứu',
     },
     quality50: {
-      // 用途：任务页任务卡片标题，{count} 为抽取次数｜上限：每行全角 8／半角 14，最多 2 行
-      title: 'Rút chất lượng {count} lượt',
+      // 用途：任务页任务卡片标题，{count} 为研究次数｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Nghiên cứu {count} lần',
       // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
-      condition: 'Hoàn thành tổng cộng {target} lượt rút chất lượng',
+      condition: 'Hoàn thành tổng cộng {target} lần nghiên cứu',
     },
     quality200: {
-      // 用途：任务页任务卡片标题，{count} 为抽取次数｜上限：每行全角 8／半角 14，最多 2 行
-      title: 'Rút chất lượng {count} lượt',
+      // 用途：任务页任务卡片标题，{count} 为研究次数｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Nghiên cứu {count} lần',
       // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
-      condition: 'Hoàn thành tổng cộng {target} lượt rút chất lượng',
+      condition: 'Hoàn thành tổng cộng {target} lần nghiên cứu',
     },
     quality400: {
-      // 用途：任务页任务卡片标题，{count} 为抽取次数｜上限：每行全角 8／半角 14，最多 2 行
-      title: 'Rút chất lượng {count} lượt',
+      // 用途：任务页任务卡片标题，{count} 为研究次数｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Nghiên cứu {count} lần',
       // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
-      condition: 'Hoàn thành tổng cộng {target} lượt rút chất lượng',
+      condition: 'Hoàn thành tổng cộng {target} lần nghiên cứu',
     },
     facilityLevel50: {
       // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
@@ -533,8 +533,8 @@ export default {
     orderPremium: 'Tăng thưởng đơn hàng',
   },
   techEffect: {
-    // 用途：改良详情弹窗效果行标签（研究页对未单列说明的改良使用）｜上限：每行全角 12／半角 21，最多 2 行
-    researchCoinDiscount: 'Giảm vàng nghiên cứu',
+    // 用途：改良详情弹窗效果行标签，研究解锁新配方的概率（研究页对未单列说明的改良使用）｜上限：每行全角 12／半角 21，最多 2 行
+    unlockChance: 'Tỉ lệ mở công thức mới',
     // 用途：改良详情弹窗效果行标签（研究页对未单列说明的改良使用）｜上限：每行全角 12／半角 21，最多 2 行
     yield: 'Tăng sản lượng',
     // 用途：改良详情弹窗效果行标签（研究页对未单列说明的改良使用）｜上限：每行全角 12／半角 21，最多 2 行

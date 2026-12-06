@@ -2,8 +2,8 @@
 // 「」内为按钮或页面名称，界面按「」自动标红；译文中按钮名称须与对应按钮文字一致，并保留可识别的引号。
 // 「管理员气泡」：320 逻辑像素竖屏下管理员横幅气泡，文字宽约 165px，基准 14px 字，3 行内放下，超出整体缩小字号；
 // 单行约全角 11／半角 21，故正文上限写作「多行，单段建议全角 33 以内（管理员气泡）」。
-// 参数：{slot} 为「第 N 个 设施」短语（见 format.slot）；{name}、{item}、{goal}、{costName} 为物品名；{purchase}、{button} 为按钮名；
-// {place} 为设施名或页面名；{target} 为目标等级；{what} 为扩建对象；{minutes}、{left}、{coins} 为已格式化数字；{branch} 为来源分类名；
+// 参数：{slot} 为「第 N 个 设施」短语（见 format.slot）；{name}、{item}、{goal} 为物品名；{purchase}、{button} 为按钮名；
+// {place} 为设施名或页面名；{target} 为目标等级；{what} 为扩建对象；{minutes}、{left} 为已格式化数字；{branch} 为来源分类名；
 // {next} 为下一项任务的完整引导句；{text} 为引导正文。
 export default {
   format: {
@@ -58,7 +58,7 @@ export default {
       // 用途：机器人·空位排产引导（页面情境提示，未指定品种）｜上限：多行，单段建议全角 33 以内（管理员气泡）
       emptyUnnamed: '{slot} frei. Unter 「{button}」 eine Sorte wählen.',
       // 用途：机器人·目标品种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      locked: '「{name}」 gesperrt. In der Forschung unter 「Rezepte」 bei erfüllten Bedingungen 「Erforschen」 drücken, dann zurück.',
+      locked: '「{name}」 gesperrt. In der Forschung 「Einmal forschen」 drücken, nach dem Treffer zurückkehren.',
       // 用途：机器人·目标品种生产中｜上限：多行，单段建议全角 33 以内（管理员气泡）
       running: '「{name}」 in Produktion. Bei Ablauf geht die Charge ins Lager und zählt für die Aufgabe.',
       // 用途：机器人·目标品种已排产待开工｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -89,7 +89,7 @@ export default {
         // 用途：露斐·空位排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: '{slot} passt gut. Tippe auf 「{button}」 und wähle 「{name}」.',
         // 用途：露斐·目标未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: '「{name}」 ist noch gesperrt. In der Forschung unter 「Rezepte」 suchen, bei erfüllten Bedingungen auf 「Erforschen」 tippen und zurückkommen.',
+        locked: '「{name}」 ist noch gesperrt. Tippe in der Forschung auf 「Einmal forschen」 und komm zurück, wenn es klappt.',
         // 用途：露斐·目标生产中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 läuft schon. Sobald die Charge im Lager ist, zählt sie.',
         // 用途：露斐·目标已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -117,7 +117,7 @@ export default {
         // 用途：维诺·空位排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: '「{name}」 kommt auf {slot}. Über 「{button}」 auswählen.',
         // 用途：维诺·目标未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'Entsperre erst 「{name}」. In der Forschung unter 「Rezepte」 bei erfüllten Bedingungen 「Erforschen」 wählen, dann zurück.',
+        locked: 'Entsperre erst 「{name}」: In der Forschung 「Einmal forschen」 wählen, nach dem Treffer zurück.',
         // 用途：维诺·目标生产中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 läuft. Warte den Countdown ab. Die Aufgabe zählt den Eingang im Lager.',
         // 用途：维诺·目标已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -143,7 +143,7 @@ export default {
         // 用途：莉芙·空田播种｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: '{slot} liegt brach. Tippe auf 「{button}」 und säe 「{name}」 aus.',
         // 用途：莉芙·作物未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'Für 「{name}」 fehlt das Saatgut. Schau in der Forschung unter 「Rezepte」 nach und wähle 「Erforschen」, sobald alles bereit ist.',
+        locked: 'Für 「{name}」 fehlt das Saatgut. Tippe in der Forschung auf 「Einmal forschen」, vielleicht klappt es!',
         // 用途：莉芙·作物生长中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 wächst. Warte den Countdown ab. Die Ernte kommt von allein ins Lager.',
         // 用途：莉芙·作物已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -163,7 +163,7 @@ export default {
         // 用途：芮可·空田播种｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: 'Schade um {slot}. Tippe auf 「{button}」 und säe 「{name}」.',
         // 用途：芮可·作物未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'Saatgut für 「{name}」 fehlt. In der Forschung unter 「Rezepte」 bei erfüllten Bedingungen 「Erforschen」 wählen.',
+        locked: 'Saatgut für 「{name}」 fehlt. In der Forschung 「Einmal forschen」, nach dem Treffer säen.',
         // 用途：芮可·作物生长中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 wächst, lass es in Ruhe. Nach dem Countdown geht die Ernte ins Lager.',
         // 用途：芮可·作物已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -187,7 +187,7 @@ export default {
         // 用途：米绒·空栏安排养殖｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: '{slot} ist ganz leer! Tippe auf 「{button}」 und lass 「{name}」 einziehen!',
         // 用途：米绒·品种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'Du willst 「{name}」 halten? Geh in der Forschung zu 「Rezepte」 und tippe, sobald alles da ist, auf 「Erforschen」!',
+        locked: 'Du willst 「{name}」 halten? Tippe in der Forschung auf 「Einmal forschen」 und hol es dir!',
         // 用途：米绒·养殖中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 lässt es sich schmecken! Nach dem Countdown kommt der Ertrag von allein ins Lager.',
         // 用途：米绒·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -209,7 +209,7 @@ export default {
         // 用途：塔珀·空栏安排养殖｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: '{slot} ist noch leer. Wie wär’s mit 「{name}」? Über 「{button}」 auswählen.',
         // 用途：塔珀·品种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: '「{name}」 muss erst erforscht werden. Schau in der Forschung unter 「Rezepte」 nach und tippe bei erfüllten Bedingungen auf 「Erforschen」.',
+        locked: '「{name}」 ist noch gesperrt. In der Forschung 「Einmal forschen」 tippen, nach dem Treffer halten.',
         // 用途：塔珀·养殖中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 wächst in Ruhe heran. Nach dem Countdown kommt der Ertrag von allein ins Lager.',
         // 用途：塔珀·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -233,7 +233,7 @@ export default {
         // 用途：缇澜·空塘安排养殖｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: 'In {slot} kommt 「{name}」! Tippe auf 「{button}」 und wähle den Fisch!',
         // 用途：缇澜·鱼种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: '「{name}」 fehlt noch! Geh in der Forschung zu 「Rezepte」 und tippe, sobald alles bereit ist, auf 「Erforschen」!',
+        locked: '「{name}」 ist noch gesperrt. Tippe in der Forschung auf 「Einmal forschen」, dann züchte ich es!',
         // 用途：缇澜·养殖中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 wächst schon. Ich bleibe dran! Nach dem Countdown geht der Ertrag ins Lager.',
         // 用途：缇澜·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -255,7 +255,7 @@ export default {
         // 用途：泊恩·空塘安排养殖｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: '{slot} ist so leer, dass es hallt. Setz 「{name}」 ein. Tippe auf 「{button}」.',
         // 用途：泊恩·鱼种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: '「{name}」 beißt noch nicht an. In der Forschung unter 「Rezepte」 bei erfüllten Bedingungen 「Erforschen」 drücken.',
+        locked: '「{name}」 ist gesperrt, da beißt nichts an. In der Forschung 「Einmal forschen」 und Glück versuchen.',
         // 用途：泊恩·养殖中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 wächst. Hetzen hilft beim Schwimmen auch nicht. Nach dem Countdown kommt der Ertrag ins Lager.',
         // 用途：泊恩·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -279,7 +279,7 @@ export default {
         // 用途：诺珥·空矿洞安排开采｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: '{slot}. Tippe auf 「{button}」. Wähle 「{name}」.',
         // 用途：诺珥·矿种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: '「{name}」 … fehlt noch. Forschung, 「Rezepte」. Sobald alles da ist, 「Erforschen」.',
+        locked: '「{name}」 … gesperrt. Forschung, 「Einmal forschen」.',
         // 用途：诺珥·开采中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 wird abgebaut. Countdown abwarten. Geht von selbst ins Lager.',
         // 用途：诺珥·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -301,7 +301,7 @@ export default {
         // 用途：赛穆·空矿洞安排开采｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: 'Abbau in {slot}. Tippe auf 「{button}」 und wähle 「{name}」.',
         // 用途：赛穆·矿种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: '「{name}」 ist noch gesperrt. In der Forschung unter 「Rezepte」 bei erfüllten Bedingungen 「Erforschen」 wählen, dann zurück.',
+        locked: '「{name}」 kann noch nicht abgebaut werden. In der Forschung 「Einmal forschen」, nach dem Treffer zurück.',
         // 用途：赛穆·开采中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 wird abgebaut. Lass es laufen. Nach dem Countdown geht der Ertrag von allein ins Lager.',
         // 用途：赛穆·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -323,7 +323,7 @@ export default {
         // 用途：芮塔·空工位选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: '「{name}」 kommt auf {slot}. Tippe auf 「{button}」 und wähle es.',
         // 用途：芮塔·配方未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: '「{name}」 ist gesperrt. Forschung, 「Rezepte」. Sobald alles da ist, 「Erforschen」.',
+        locked: '「{name}」 ist gesperrt. Forschung, 「Einmal forschen」.',
         // 用途：芮塔·加工中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 läuft. Countdown abwarten. Geht von selbst ins Lager.',
         // 用途：芮塔·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -349,7 +349,7 @@ export default {
         // 用途：柯斐·空工位选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: 'Mach 「{name}」 zuerst auf {slot}. Tippe auf 「{button}」 und wähle das Rezept aus der Liste.',
         // 用途：柯斐·配方未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'Das Rezept für 「{name}」 fehlt. Schau in der Forschung unter 「Rezepte」 nach, tippe auf 「Erforschen」, sobald alles da ist, und komm zurück.',
+        locked: 'Das Rezept für 「{name}」 fehlt. Tippe in der Forschung auf 「Einmal forschen」 und komm nach dem Treffer zurück.',
         // 用途：柯斐·加工中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 ist in Arbeit und braucht noch etwas Zeit. Nach dem Countdown geht die Charge von allein ins Lager.',
         // 用途：柯斐·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -377,7 +377,7 @@ export default {
         // 用途：塞菈·空工位选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: 'Die Arbeitsfläche von {slot} ist sauber. Fertige 「{name}」. Über 「{button}」 auswählen.',
         // 用途：塞菈·配方未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'Für 「{name}」 fehlt das Rezept. In der Forschung unter 「Rezepte」 bei erfüllten Bedingungen 「Erforschen」 wählen.',
+        locked: 'Für 「{name}」 fehlt das Rezept. In der Forschung 「Einmal forschen」 wählen.',
         // 用途：塞菈·制作中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 ist in Arbeit. Lass es laufen. Nach dem Countdown kommt die Ware von allein ins Lager.',
         // 用途：塞菈·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -401,7 +401,7 @@ export default {
         // 用途：诺铎·空工位选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: 'Ich zeig dir 「{name}」. Tippe bei {slot} auf 「{button}」 und such das Rezept in der Liste.',
         // 用途：诺铎·配方未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'Das Rezept für 「{name}」 fehlt. In der Forschung unter 「Rezepte」 bei erfüllten Bedingungen 「Erforschen」 und dann loslegen.',
+        locked: 'Das Rezept für 「{name}」 fehlt. In der Forschung 「Einmal forschen」, nach dem Treffer loslegen.',
         // 用途：诺铎·制作中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 braucht noch etwas. Nach dem Countdown geht die fertige Ware von selbst ins Lager.',
         // 用途：诺铎·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -417,57 +417,51 @@ export default {
       },
     },
   },
-  // 研发引导分句：按顺序拼接 need（有前置目标时）、here／go／away（所在页面）、cost（列出研发费用时）、lack（金币不足时），各为完整句。
+  // 研究引导分句：按顺序拼接 need（有前置目标时）、here／go／away（所在页面）、lack／points（普通研发点不足时），各为完整句。
   research: {
     robot: {
-      // 用途：机器人·研发引导前置说明分句｜上限：单句建议全角 20 以内（管理员气泡）
+      // 用途：机器人·研究引导前置说明分句｜上限：单句建议全角 20 以内（管理员气泡）
       dependency: 'Voraussetzung für 「{goal}」 ist 「{name}」.',
-      // 用途：机器人·在研究页时的研发操作分句｜上限：单句建议全角 30 以内（管理员气泡）
-      here: 'Unter 「Rezepte」 den Eintrag 「{name}」 wählen und, sobald alles bereit ist, 「Erforschen」 drücken.',
-      // 用途：机器人·在其他页时的研发操作分句｜上限：单句建议全角 33 以内（管理员气泡）
-      away: 'In der Forschung unter 「Rezepte」 den Eintrag 「{name}」 wählen und bei erfüllten Bedingungen 「Erforschen」 drücken.',
-      // 用途：机器人·研发费用分句（矿业相关任务）｜上限：单句建议全角 20 以内（管理员气泡）
-      cost: 'Forschungskosten für 「{costName}」: {coins} Goldmünzen.',
-      // 用途：机器人·研发金币不足分句｜上限：单句建议全角 20 以内（管理员气泡）
-      funds: 'Zu wenig Goldmünzen. Bitte Waren im Lager 「Verkaufen」.',
+      // 用途：机器人·在研究页时的研究操作分句｜上限：单句建议全角 30 以内（管理员气泡）
+      here: 'Unter 「Forschung」 「Einmal forschen」 drücken. 「{name}」 kann erscheinen.',
+      // 用途：机器人·在其他页时的研究操作分句｜上限：单句建议全角 33 以内（管理员气泡）
+      away: 'In der Forschung 「Einmal forschen」 drücken. 「{name}」 kann erscheinen.',
+      // 用途：机器人·普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
+      points: 'Zu wenig Forschungspunkte. Zuerst Aufträge liefern.',
     },
     female: {
-      // 用途：女管理员·研发引导前置说明分句｜上限：单句建议全角 20 以内（管理员气泡）
+      // 用途：女管理员·研究引导前置说明分句｜上限：单句建议全角 20 以内（管理员气泡）
       need: 'Für 「{goal}」 brauchen wir zuerst 「{name}」.',
-      // 用途：女管理员·在研究页时的研发操作分句｜上限：单句建议全角 20 以内（管理员气泡）
-      here: 'Tippe hier auf 「{name}」 und dann auf 「Erforschen」.',
-      // 用途：女管理员·任务页引导（已带「前往」前缀）的研发操作分句｜上限：单句建议全角 22 以内（管理员气泡）
-      go: 'Tippe unter 「Rezepte」 auf 「{name}」 und dann auf 「Erforschen」.',
-      // 用途：女管理员·在生产页时的研发操作分句｜上限：单句建议全角 24 以内（管理员气泡）
-      away: 'Geh in der Forschung zu 「Rezepte」. Tippe auf 「{name}」 und dann auf 「Erforschen」.',
-      // 用途：女管理员·研发费用分句｜上限：单句建议全角 20 以内（管理员气泡）
-      cost: '「{costName}」 zu erforschen kostet {coins} Goldmünzen.',
-      // 用途：女管理员·研发金币不足分句｜上限：单句建议全角 20 以内（管理员气泡）
-      lack: 'Es fehlen Goldmünzen. Im Lager erst ein paar Waren 「Verkaufen」.',
+      // 用途：女管理员·在研究页时的研究操作分句｜上限：单句建议全角 20 以内（管理员气泡）
+      here: 'Tippe hier auf 「Einmal forschen」, vielleicht kommt 「{name}」.',
+      // 用途：女管理员·任务页引导（已带「前往」前缀）的研究操作分句｜上限：单句建议全角 22 以内（管理员气泡）
+      go: 'Tippe auf 「Einmal forschen」, vielleicht kommt 「{name}」.',
+      // 用途：女管理员·在生产页时的研究操作分句｜上限：单句建议全角 24 以内（管理员气泡）
+      away: 'Tippe in der Forschung auf 「Einmal forschen」, vielleicht kommt 「{name}」.',
+      // 用途：女管理员·普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
+      lack: 'Zu wenig Forschungspunkte. Liefere erst Aufträge.',
     },
     male: {
-      // 用途：男管理员·研发引导前置说明分句｜上限：单句建议全角 20 以内（管理员气泡）
+      // 用途：男管理员·研究引导前置说明分句｜上限：单句建议全角 20 以内（管理员气泡）
       need: '「{goal}」 setzt 「{name}」 voraus.',
-      // 用途：男管理员·在研究页时的研发操作分句｜上限：单句建议全角 20 以内（管理员气泡）
-      here: 'Tippe auf 「{name}」, dann auf 「Erforschen」.',
-      // 用途：男管理员·任务页引导（已带「前往」前缀）的研发操作分句｜上限：单句建议全角 22 以内（管理员气泡）
-      go: 'Unter 「Rezepte」 den Eintrag 「{name}」 antippen, dann 「Erforschen」.',
-      // 用途：男管理员·在生产页时的研发操作分句｜上限：单句建议全角 24 以内（管理员气泡）
-      away: 'Geh in der Forschung zu 「Rezepte」. Tippe auf 「{name}」, dann auf 「Erforschen」.',
-      // 用途：男管理员·研发费用分句｜上限：单句建议全角 20 以内（管理员气泡）
-      cost: 'Die Forschung für 「{costName}」 kostet {coins} Goldmünzen.',
-      // 用途：男管理员·研发金币不足分句｜上限：单句建议全角 20 以内（管理员气泡）
-      lack: 'Zu wenig Goldmünzen. Im Lager Waren 「Verkaufen」.',
+      // 用途：男管理员·在研究页时的研究操作分句｜上限：单句建议全角 20 以内（管理员气泡）
+      here: 'Tippe auf 「Einmal forschen」, mit Glück kommt 「{name}」.',
+      // 用途：男管理员·任务页引导（已带「前往」前缀）的研究操作分句｜上限：单句建议全角 22 以内（管理员气泡）
+      go: '「Einmal forschen」, mit Glück kommt 「{name}」.',
+      // 用途：男管理员·在生产页时的研究操作分句｜上限：单句建议全角 24 以内（管理员气泡）
+      away: 'In der Forschung 「Einmal forschen」 tippen, mit Glück kommt 「{name}」.',
+      // 用途：男管理员·普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
+      lack: 'Zu wenig Forschungspunkte. Erst Aufträge liefern.',
     },
   },
   // 新手任务引导，按任务 ID。robot、female、male 为通用版本（female／male 由任务管理员等未专设台词的角色使用）；
   // roles.<角色> 为该角色专设台词，缺少的条目回退到同性别通用版本。
   // orderWaiting 三种形态：无后续任务、Next 接下一项引导、Go 先说前往的页面再接引导。
-  // recipeNext、collectLocked、processingLocked、mixedLocked 之后接研发引导分句；breadLack 之后接金币不足分句。
+  // recipeNext、collectLocked、processingLocked、mixedLocked 之后接研究引导分句；breadLack 之后接普通研发点不足分句。
   tasks: {
     robot: {
-      // 用途：机器人·「解锁乡村面包配方」任务引导｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      breadRecipe: 'Ziel: Rezept für 「Landbrot im Beutel」 freischalten. Unter 「Rezepte」 auswählen und mit genug Gold 「Erforschen」 drücken.',
+      // 用途：机器人·「解锁乡村面包」任务引导｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      breadRecipe: 'Ziel: Rezept für 「Landbrot im Beutel」 freischalten. Unter 「Forschung」 「Einmal forschen」 drücken.',
       // 用途：机器人·首张订单待接受｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstOrder: 'Einen Auftrag wählen und 「Annehmen」 drücken. Mit vollständigem Bestand 「Liefern」 wählen.',
       // 用途：机器人·出单计时未启动｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -482,24 +476,24 @@ export default {
       orderReady: 'Auftrag lieferbereit. Auftrag öffnen und 「Liefern」 drücken.',
       // 用途：机器人·已接订单尚缺货｜上限：多行，单段建议全角 33 以内（管理员气泡）
       orderStock: 'Es fehlen {left} Stk. 「{item}」. Bestand ergänzen und 「Liefern」 drücken.',
-      // 用途：机器人·面包配方研发条件不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      breadLack: 'Forschungsvoraussetzungen für 「{name}」 fehlen.',
-      // 用途：机器人·面包配方研发金币不足时追加的分句｜上限：单句建议全角 20 以内（管理员气泡）
-      breadLackCoins: 'Bitte Waren im Lager 「Verkaufen」, um Goldmünzen zu erhalten.',
+      // 用途：机器人·面包配方暂不能解锁｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      breadLack: '「{name}」 kann noch nicht freigeschaltet werden.',
+      // 用途：机器人·面包配方研究所需普通研发点不足时追加的分句｜上限：单句建议全角 20 以内（管理员气泡）
+      breadLackPoints: 'Zu wenig Forschungspunkte. Zuerst Aufträge liefern.',
       // 用途：机器人·首次出售任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstSale: 'Im Lager 「Verkaufen」 wählen, Menge festlegen und 「Verkauf bestätigen」 drücken. Bei vollständigem Auftragsbestand alternativ 「Liefern」 wählen.',
       // 用途：机器人·解锁甘蔗任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstSeed: 'Ziel: 「Zuckerrohr」 freischalten. Unter 「Rezepte」 auswählen und mit genug Gold 「Erforschen」 drücken.',
+      firstSeed: 'Ziel: 「Zuckerrohr」 freischalten. Unter 「Forschung」 「Einmal forschen」 drücken.',
       // 用途：机器人·首次换种任务（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstSwitch: 'Derzeit ist Weizen verfügbar. Unter 「Rezepte」 in der Forschung 「Zuckerrohr」 erforschen, dann auf dem Feld über 「Anbau wechseln」 Zuckerrohr wählen.',
+      firstSwitch: 'Derzeit ist Weizen verfügbar. In der Forschung mit 「Einmal forschen」 「Zuckerrohr」 freischalten, dann auf dem Feld über 「Anbau wechseln」 Zuckerrohr wählen.',
       // 用途：机器人·设置加工保留量任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
       reserveStock: 'Artikeldetails öffnen, 「Verarbeitungsreserve」 wählen, positive Menge eingeben und 「Speichern」 drücken.',
       // 用途：机器人·解锁3种商品配方任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      recipeTrio: 'Ziel: Drei Warenrezepte freischalten. Unter 「Rezepte」 ein gesperrtes Rezept wählen, bei ausreichendem Gold 「Erforschen」 drücken.',
+      recipeTrio: 'Ziel: Drei Warenrezepte freischalten. Unter 「Forschung」 「Einmal forschen」 drücken. Jedes neue Warenrezept zählt.',
       // 用途：机器人·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
       recipeNext: 'Zielzahl der Warenrezepte noch nicht erreicht.',
       // 用途：机器人·图鉴20种任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      codex20: 'Katalogziel: 20 freigeschaltete Artikel. Fehlenden Eintrag wählen, 「Forschung ansehen」 öffnen, prüfen und bei erfüllten Bedingungen 「Erforschen」 drücken.',
+      codex20: 'Katalogziel: 20 freigeschaltete Artikel. In der Forschung 「Einmal forschen」 drücken. Neue Artikel werden automatisch erfasst.',
       // 用途：机器人·分支品种未解锁，{branch} 为来源分类，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
       collectLocked: 'In {branch} ist noch keine Sorte freigeschaltet.',
       // 用途：机器人·分支加工配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
@@ -524,12 +518,12 @@ export default {
       earn: 'Zu wenig Goldmünzen. Vorräte 「Verkaufen」, dann zu 「{place}」 zurückkehren und 「{button}」 drücken.',
       // 用途：机器人·仓库页金币已够｜上限：多行，单段建议全角 33 以内（管理员气泡）
       earnDone: 'Goldbestand ausreichend. Zu 「{place}」 zurückkehren und 「{button}」 drücken.',
-      // 用途：机器人·研究页该任务研发已满足，{place} 为生产页｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      researchDone: 'Forschungsvoraussetzungen erfüllt. Zu 「{place}」 zurückkehren und die Produktion einplanen.',
+      // 用途：机器人·研究页该任务目标已解锁，{place} 为生产页｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      researchDone: 'Ziel freigeschaltet. Zu 「{place}」 zurückkehren und die Produktion einplanen.',
     },
     female: {
       // 用途：女管理员通用·解锁乡村面包配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      breadRecipe: 'Erst kommt das Rezept, dann das Brot. Tippe unter 「Rezepte」 auf 「Landbrot im Beutel」 und mit genug Gold auf 「Erforschen」.',
+      breadRecipe: 'Erst kommt das Rezept, dann das Brot. Tippe unter 「Forschung」 auf 「Einmal forschen」, dann kennst du 「Landbrot im Beutel」.',
       // 用途：女管理员通用·首张订单待接受｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstOrder: 'Such dir einen Auftrag aus und tippe auf 「Annehmen」. Sobald alles im Lager ist, kannst du 「Liefern」.',
       // 用途：女管理员通用·出单计时未启动｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -544,22 +538,22 @@ export default {
       orderReady: 'Alles da! Öffne den Auftrag und tippe auf 「Liefern」.',
       // 用途：女管理员通用·已接订单缺货｜上限：多行，单段建议全角 33 以内（管理员气泡）
       orderStock: 'Der Auftrag läuft. Es fehlen {left} Stk. {item}. Sobald alles da ist, tippe auf 「Liefern」.',
-      // 用途：女管理员通用·面包配方研发条件不足，之后接金币不足分句｜上限：单句建议全角 20 以内（管理员气泡）
-      breadLack: 'Für die Forschung zu 「{name}」 fehlt noch etwas.',
+      // 用途：女管理员通用·面包配方暂不能解锁，之后接普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
+      breadLack: 'Für 「{name}」 fehlt noch ein bisschen.',
       // 用途：女管理员通用·首次出售｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstSale: 'Tippe im Lager auf 「Verkaufen」 und dann auf 「Verkauf bestätigen」. Du kannst auch einen angenommenen Auftrag erfüllen.',
       // 用途：女管理员通用·解锁甘蔗｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstSeed: 'Schalte zuerst Zuckerrohr frei. Tippe unter 「Rezepte」 auf 「Zuckerrohr」 und mit genug Gold auf 「Erforschen」.',
+      firstSeed: 'Schalte zuerst Zuckerrohr frei. Tippe unter 「Forschung」 auf 「Einmal forschen」.',
       // 用途：女管理员通用·首次换种（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstSwitch: 'Momentan kannst du Weizen säen. Erforsche 「Zuckerrohr」 unter 「Rezepte」 und wähle es auf dem Feld über 「Anbau wechseln」.',
+      firstSwitch: 'Momentan kannst du Weizen säen. Schalte in der Forschung mit 「Einmal forschen」 「Zuckerrohr」 frei und wähle es auf dem Feld über 「Anbau wechseln」.',
       // 用途：女管理员通用·设置加工保留量｜上限：多行，单段建议全角 33 以内（管理员气泡）
       reserveStock: 'Leg etwas für die Verarbeitung zurück. Öffne Artikeldetails und 「Verarbeitungsreserve」. Gib eine Menge über null ein und tippe auf 「Speichern」.',
       // 用途：女管理员通用·解锁3种商品配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      recipeTrio: 'Schalte insgesamt drei Warenrezepte frei. Wähle unter 「Rezepte」 ein gesperrtes Rezept und tippe mit genug Gold auf 「Erforschen」. Eins nach dem anderen.',
+      recipeTrio: 'Schalte insgesamt drei Warenrezepte frei. Tippe unter 「Forschung」 öfter auf 「Einmal forschen」. Jedes neue Warenrezept zählt.',
       // 用途：女管理员通用·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
       recipeNext: 'Schalte ein weiteres Warenrezept frei.',
       // 用途：女管理员通用·图鉴20种｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      codex20: 'Für den Katalog zählen 20 freigeschaltete Artikel. Wähle einen fehlenden Eintrag und 「Forschung ansehen」. Ist alles da, tippe auf 「Erforschen」.',
+      codex20: 'Für den Katalog zählen 20 freigeschaltete Artikel. Tippe in der Forschung auf 「Einmal forschen」. Neue Artikel kommen automatisch hinein.',
       // 用途：女管理员通用·分支品种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
       collectLocked: 'In {branch} ist noch keine Sorte frei.',
       // 用途：女管理员通用·分支加工配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
@@ -583,7 +577,7 @@ export default {
     },
     male: {
       // 用途：男管理员通用·解锁乡村面包配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      breadRecipe: 'Jetzt das Rezept für 「Landbrot im Beutel」 freischalten. Produziert wird als Nächstes. Unter 「Rezepte」 öffnen und mit genug Gold 「Erforschen」 wählen.',
+      breadRecipe: 'Jetzt das Rezept für 「Landbrot im Beutel」 freischalten. Produziert wird als Nächstes. Unter 「Forschung」 「Einmal forschen」 tippen.',
       // 用途：男管理员通用·首张订单待接受｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstOrder: 'Tippe auf 「Annehmen」 und merk dir die Menge. Sobald der Bestand reicht, tippe auf 「Liefern」.',
       // 用途：男管理员通用·出单计时未启动｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -598,22 +592,22 @@ export default {
       orderReady: 'Ein Auftrag ist bereit. Tippe auf 「Liefern」.',
       // 用途：男管理员通用·已接订单缺货｜上限：多行，单段建议全角 33 以内（管理员气泡）
       orderStock: 'Zum Auftrag fehlen {left} Stk. {item}. Sobald alles da ist, tippe auf 「Liefern」.',
-      // 用途：男管理员通用·面包配方研发条件不足，之后接金币不足分句｜上限：单句建议全角 20 以内（管理员气泡）
-      breadLack: 'Für 「{name}」 fehlen Forschungsvoraussetzungen.',
+      // 用途：男管理员通用·面包配方暂不能解锁，之后接普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
+      breadLack: '「{name}」 lässt sich noch nicht freischalten.',
       // 用途：男管理员通用·首次出售｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstSale: 'Im Lager mit 「Verkauf bestätigen」 verkaufen oder unter Aufträge 「Liefern」 drücken. Ein Stück genügt.',
       // 用途：男管理员通用·解锁甘蔗｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstSeed: 'Ziel ist 「Zuckerrohr」. Unter 「Rezepte」 öffnen und mit genug Gold auf 「Erforschen」 tippen.',
+      firstSeed: 'Ziel ist 「Zuckerrohr」. Unter 「Forschung」 auf 「Einmal forschen」 tippen.',
       // 用途：男管理员通用·首次换种（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstSwitch: 'Bisher haben wir Weizen. Unter 「Rezepte」 in der Forschung 「Zuckerrohr」 erforschen, dann auf dem Feld über 「Anbau wechseln」 wählen. Zwei Schritte.',
+      firstSwitch: 'Bisher haben wir Weizen. In der Forschung mit 「Einmal forschen」 「Zuckerrohr」 freischalten, dann auf dem Feld über 「Anbau wechseln」 wählen. Zwei Schritte.',
       // 用途：男管理员通用·设置加工保留量｜上限：多行，单段建议全角 33 以内（管理员气泡）
       reserveStock: 'Es zählt die gespeicherte Menge über null. Öffne Artikeldetails und 「Verarbeitungsreserve」, gib die Menge ein und tippe auf 「Speichern」.',
       // 用途：男管理员通用·解锁3种商品配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      recipeTrio: 'Es zählen drei Freischaltungen von Warenrezepten. Unter 「Rezepte」 ein gesperrtes Rezept öffnen und mit genug Gold auf 「Erforschen」 tippen.',
+      recipeTrio: 'Es zählen drei freigeschaltete Warenrezepte, Produktion allein reicht nicht. Unter 「Forschung」 「Einmal forschen」 tippen. Nur neue Warenrezepte zählen.',
       // 用途：男管理员通用·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
       recipeNext: 'Weitere Warenrezepte freischalten.',
       // 用途：男管理员通用·图鉴20种｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      codex20: 'Der Katalog braucht 20 freigeschaltete Artikel. Fehlenden Eintrag wählen, 「Forschung ansehen」 und, sobald alles da ist, 「Erforschen」.',
+      codex20: 'Der Katalog braucht 20 freigeschaltete Artikel. In der Forschung 「Einmal forschen」 tippen. Jeder neue Artikel zählt.',
       // 用途：男管理员通用·分支品种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
       collectLocked: 'In {branch} sind noch keine Sorten frei.',
       // 用途：男管理员通用·分支加工配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
@@ -639,17 +633,17 @@ export default {
       research: {
         female: {
           // 用途：研发管理员芙缇·研究页解锁乡村面包配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          breadRecipe: 'Neugierig aufs Brotrezept? Tippe unter 「Rezepte」 auf 「Landbrot im Beutel」 und mit genug Gold auf 「Erforschen」!',
+          breadRecipe: 'Neugierig aufs Brotrezept? Tippe auf 「Einmal forschen」, dann kennst du 「Landbrot im Beutel」!',
           // 用途：芙缇·研究页解锁甘蔗｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          firstSeed: 'Als Nächstes Zuckerrohr! Tippe unter 「Rezepte」 auf 「Zuckerrohr」 und mit genug Gold auf 「Erforschen」.',
+          firstSeed: 'Als Nächstes Zuckerrohr! Tippe auf 「Einmal forschen」, schon ist es frei.',
           // 用途：芙缇·研究页解锁3种商品配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          recipeTrio: 'Mit neuen Warenrezepten können wir mehr herstellen! Wähle unter 「Rezepte」 gesperrte Rezepte und tippe mit genug Gold auf 「Erforschen」. Insgesamt drei.',
+          recipeTrio: 'Mit neuen Warenrezepten können wir mehr herstellen! Tippe öfter auf 「Einmal forschen」. Jedes neue Warenrezept zählt, insgesamt drei.',
           // 用途：芙缇·研究页首次经营改良｜上限：多行，单段建议全角 33 以内（管理员气泡）
           firstTech: 'Was bringt wohl ein Ausbau? Wähle unter 「Verbesserungen」 eine offene Stufe und mit genug Premium-Forschungspunkten 「Ausbau bestätigen」!',
           // 用途：芙缇·研究页升级代管时长｜上限：多行，单段建议全角 33 以内（管理员气泡）
           delegationTech: 'Kann die Vertretung länger dauern? Probier’s! Wähle unter 「Verbesserungen」 die 「Vertretungsdauer」 und mit genug Premium-Forschungspunkten 「Ausbau bestätigen」.',
-          // 用途：芙缇·面包配方研发条件不足，之后接金币不足分句｜上限：单句建议全角 20 以内（管理员气泡）
-          breadLack: 'Was fehlt noch für die Forschung zu 「{name}」?',
+          // 用途：芙缇·面包配方暂不能解锁，之后接普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
+          breadLack: '「{name}」 lässt sich noch nicht freischalten. Was fehlt nur?',
           // 用途：芙缇·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
           recipeNext: 'Schalte noch ein Warenrezept frei!',
           // 用途：芙缇·分支品种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
@@ -662,22 +656,22 @@ export default {
           firstTechPoints: 'Woher kommen Premium-Forschungspunkte? Aus 「Gut verkaufen」! Dann geht’s unter 「Verbesserungen」 mit 「Ausbau bestätigen」 weiter.',
           // 用途：芙缇·代管时长高级研发点不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
           delegationTechPoints: 'Längere Vertretung? Hol über 「Gut verkaufen」 Premium-Forschungspunkte! Dann 「Vertretungsdauer」 und 「Ausbau bestätigen」.',
-          // 用途：芙缇·该任务研发已满足，{place} 为生产页｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          researchDone: 'Erforscht! Geh zurück zu 「{place}」, plane die Produktion und schau, was daraus wird!',
+          // 用途：芙缇·该任务目标已解锁，{place} 为生产页｜上限：多行，单段建议全角 33 以内（管理员气泡）
+          researchDone: 'Schon freigeschaltet! Geh zurück zu 「{place}」, plane die Produktion und schau, was daraus wird!',
         },
         male: {
           // 用途：研发管理员伊珞·研究页解锁乡村面包配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          breadRecipe: 'Erst wird das Rezept freigeschaltet. Tippe unter 「Rezepte」 auf 「Landbrot im Beutel」 und mit genug Gold auf 「Erforschen」.',
+          breadRecipe: 'Erst wird das Rezept freigeschaltet, Brot backen wir später. Tippe auf 「Einmal forschen」, dann ist 「Landbrot im Beutel」 frei.',
           // 用途：伊珞·研究页解锁甘蔗｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          firstSeed: 'Es geht um 「Zuckerrohr」. Öffne es unter 「Rezepte」, prüfe die Bedingungen und wähle mit genug Gold 「Erforschen」.',
+          firstSeed: 'Es geht um 「Zuckerrohr」. Tippe auf 「Einmal forschen」, dann ist es frei.',
           // 用途：伊珞·研究页解锁3种商品配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          recipeTrio: 'Drei freigeschaltete Warenrezepte zählen. Such unter 「Rezepte」 die gesperrten und tippe mit genug Gold auf 「Erforschen」.',
+          recipeTrio: 'Es zählen freigeschaltete Warenrezepte, bis drei. Tippe auf 「Einmal forschen」. Nur neue Warenrezepte zählen.',
           // 用途：伊珞·研究页首次经营改良｜上限：多行，单段建议全角 33 以内（管理员气泡）
           firstTech: 'Hier brauchst du Premium-Forschungspunkte. Wähle unter 「Verbesserungen」 eine offene Stufe und dann 「Ausbau bestätigen」.',
           // 用途：伊珞·研究页升级代管时长｜上限：多行，单段建议全角 33 以内（管理员气泡）
           delegationTech: 'Die 「Vertretungsdauer」 steht unter 「Verbesserungen」. … Ja, mit genug Premium-Forschungspunkten auf 「Ausbau bestätigen」 tippen.',
-          // 用途：伊珞·面包配方研发条件不足，之后接金币不足分句｜上限：单句建议全角 20 以内（管理员气泡）
-          breadLack: 'Für die Forschung zu 「{name}」 fehlt noch etwas.',
+          // 用途：伊珞·面包配方暂不能解锁，之后接普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
+          breadLack: '「{name}」 lässt sich derzeit nicht freischalten.',
           // 用途：伊珞·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
           recipeNext: 'Es sind noch keine drei Warenrezepte freigeschaltet.',
           // 用途：伊珞·分支品种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
@@ -690,8 +684,8 @@ export default {
           firstTechPoints: 'Premium-Forschungspunkte gibt es über 「Gut verkaufen」. Danach unter 「Verbesserungen」 auf 「Ausbau bestätigen」 tippen.',
           // 用途：伊珞·代管时长高级研发点不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
           delegationTechPoints: 'Premium-Forschungspunkte gibt es über 「Gut verkaufen」. Dann unter 「Verbesserungen」 「Vertretungsdauer」 und 「Ausbau bestätigen」 wählen.',
-          // 用途：伊珞·该任务研发已满足，{place} 为生产页｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          researchDone: 'Die Forschung ist erledigt. Geh zurück zu 「{place}」 und plane die Produktion.',
+          // 用途：伊珞·该任务目标已解锁，{place} 为生产页｜上限：多行，单段建议全角 33 以内（管理员气泡）
+          researchDone: 'Schon freigeschaltet. Geh zurück zu 「{place}」 und plane die Produktion.',
         },
       },
       warehouse: {
@@ -719,7 +713,7 @@ export default {
       estate: {
         female: {
           // 用途：庄园管理员瑟菈·图鉴20种｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          codex20: 'Bitte schalte 20 Artikel für den Katalog frei. Wähle einen fehlenden Eintrag, prüfe unter 「Forschung ansehen」 die Bedingungen und tippe bei erfüllten Bedingungen auf 「Erforschen」.',
+          codex20: 'Bitte schalte 20 Artikel für den Katalog frei. Tippe in der Forschung auf 「Einmal forschen」. Neue Artikel werden automatisch erfasst.',
           // 用途：瑟菈·出售庄园产值未达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
           newFarmGate: 'Für die Übergabe fehlt noch Produktionswert. Produziere bitte weiter. Dann unter 「Gut verkaufen」 Erlös und Rücksetzungen prüfen und 「Verkauf bestätigen」 wählen.',
           // 用途：瑟菈·出售庄园产值已达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -729,7 +723,7 @@ export default {
         },
         male: {
           // 用途：庄园管理员斐洛·图鉴20种｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          codex20: 'Wie viel fehlt im Katalog? Wähle einen fehlenden Eintrag, prüfe 「Forschung ansehen」 und tippe bei erfüllten Bedingungen auf 「Erforschen」. Insgesamt 20.',
+          codex20: 'Wie viel fehlt im Katalog? Tippe in der Forschung auf 「Einmal forschen」. Jeder neue Artikel zählt, insgesamt 20.',
           // 用途：斐洛·出售庄园产值未达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
           newFarmGate: 'Schon bereit zur Übergabe? Es fehlt Produktionswert. Produziere noch etwas, prüfe unter 「Gut verkaufen」 den Erlös und wähle 「Verkauf bestätigen」.',
           // 用途：斐洛·出售庄园产值已达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -763,11 +757,11 @@ export default {
       field: {
         female: {
           // 用途：农田管理员莉芙·首次换种（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          firstSwitch: 'Lust auf etwas anderes als Weizen? Erforsche 「Zuckerrohr」 in der Forschung unter 「Rezepte」 und wähle es dann auf dem Feld über 「Anbau wechseln」.',
+          firstSwitch: 'Lust auf etwas anderes als Weizen? Schalte in der Forschung mit 「Einmal forschen」 「Zuckerrohr」 frei und wähle es dann auf dem Feld über 「Anbau wechseln」.',
         },
         male: {
           // 用途：农田管理员芮可·首次换种（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          firstSwitch: 'Für den Wechsel brauchst du Saatgut. Erforsche 「Zuckerrohr」 in der Forschung unter 「Rezepte」 und wähle es dann auf dem Feld über 「Anbau wechseln」.',
+          firstSwitch: 'Für den Wechsel brauchst du Saatgut. Schalte in der Forschung mit 「Einmal forschen」 「Zuckerrohr」 frei und wähle es dann auf dem Feld über 「Anbau wechseln」.',
         },
       },
       livestock: {
@@ -840,29 +834,29 @@ export default {
       male: 'Der Fertigungsplatz ist fertig. Beim anderen Typ 「Ausbauen」 und dann 「Ausbau bestätigen」 wählen.',
     },
   },
-  // 研究页品质抽取与经营改良提示；qualityAll 在可全部抽取时追加在 quality 之后，{name} 为经营改良名称。
+  // 研究页「研究」页签与经营改良提示；qualityAll 在可研究多次时追加在 quality 之后，{name} 为经营改良名称。
   researchHelp: {
     robot: {
-      // 用途：机器人·品质页可抽取｜上限：单句建议全角 22 以内（管理员气泡）
-      quality: 'Forschungspunkte für eine Ziehung vorhanden. 「Einmal ziehen」 drücken.',
-      // 用途：机器人·品质页可全部抽取时追加的分句｜上限：单句建议全角 14 以内（管理员气泡）
-      qualityAll: 'Für mehrere Ziehungen 「Alle ziehen」 drücken.',
+      // 用途：机器人·研究页签可研究｜上限：单句建议全角 22 以内（管理员气泡）
+      quality: 'Forschungspunkte reichen. 「Einmal forschen」 drücken.',
+      // 用途：机器人·研究页签可研究多次时追加的分句｜上限：单句建议全角 14 以内（管理员气泡）
+      qualityAll: 'Für mehrere: 「Alle forschen」.',
       // 用途：机器人·经营改良可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
       tech: 'Unter 「Verbesserungen」 ist 「{name}」 ausbaubar. Wirkung und Preis prüfen und 「Ausbau bestätigen」 drücken.',
     },
     female: {
-      // 用途：芙缇·品质页可抽取｜上限：单句建议全角 22 以内（管理员气泡）
-      quality: 'Die Forschungspunkte reichen! Was ziehst du wohl diesmal? Tippe auf 「Einmal ziehen」!',
-      // 用途：芙缇·品质页可全部抽取时追加的分句｜上限：单句建议全角 14 以内（管理员气泡）
-      qualityAll: 'Wenn du’s eilig hast, wähle 「Alle ziehen」.',
+      // 用途：芙缇·研究页签可研究｜上限：单句建议全角 22 以内（管理员气泡）
+      quality: 'Die Forschungspunkte reichen! Was kommt wohl diesmal? Tippe auf 「Einmal forschen」!',
+      // 用途：芙缇·研究页签可研究多次时追加的分句｜上限：单句建议全角 14 以内（管理员气泡）
+      qualityAll: 'Eilig? 「Alle forschen」.',
       // 用途：芙缇·经营改良可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
       tech: 'Unter 「Verbesserungen」 kann 「{name}」 eine Stufe höher! Schau dir die Wirkung an und tippe auf 「Ausbau bestätigen」!',
     },
     male: {
-      // 用途：伊珞·品质页可抽取｜上限：单句建议全角 22 以内（管理员气泡）
-      quality: 'Die Forschungspunkte reichen für eine Ziehung. Tippe auf 「Einmal ziehen」.',
-      // 用途：伊珞·品质页可全部抽取时追加的分句｜上限：单句建议全角 14 以内（管理员气泡）
-      qualityAll: 'Verwende alle verfügbaren Punkte mit 「Alle ziehen」.',
+      // 用途：伊珞·研究页签可研究｜上限：单句建议全角 22 以内（管理员气泡）
+      quality: 'Die Forschungspunkte reichen für einmal. Tippe auf 「Einmal forschen」.',
+      // 用途：伊珞·研究页签可研究多次时追加的分句｜上限：单句建议全角 14 以内（管理员气泡）
+      qualityAll: 'Alle Punkte nutzen: 「Alle forschen」.',
       // 用途：伊珞·经营改良可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
       tech: 'Unter 「Verbesserungen」 ist 「{name}」 ausbaubar. Prüfe Wirkung und Preis, dann wähle 「Ausbau bestätigen」.',
     },
@@ -956,8 +950,8 @@ export default {
     warehouseDown: 'Lagerpreis für 「{name}」 heute gesunken. Über 「Verkaufen」 Menge und Preis prüfen.',
     // 用途：机器人·仓库页某物品今日售价上调｜上限：多行，单段建议全角 33 以内（管理员气泡）
     warehouseUp: 'Lagerpreis für 「{name}」 heute gestiegen. Über 「Verkaufen」 Menge und Preis prüfen.',
-    // 用途：机器人·研究页有可研发项目｜上限：多行，单段建议全角 33 以内（管理员气泡）
-    research: 'Forschung verfügbar. Unter 「Rezepte」 Voraussetzungen und Gold prüfen und 「Erforschen」 drücken.',
+    // 用途：机器人·配方图谱页签上提示普通研发点够研究｜上限：多行，单段建议全角 33 以内（管理员气泡）
+    research: 'Forschungspunkte reichen. Unter 「Forschung」 「Einmal forschen」 drücken.',
     // 用途：机器人·行脚商未开摊｜上限：多行，单段建议全角 33 以内（管理员气泡）
     merchant: 'Der Wanderhändler hat noch geschlossen. Offene Bedingungen unter 「Standöffnung」 prüfen.',
     orders: {
@@ -1082,10 +1076,10 @@ export default {
       },
     },
     research: {
-      // 用途：芙缇·有可研发项目｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      female: { ready: 'Da lässt sich etwas erforschen! Schau unter 「Rezepte」 nach und tippe, sobald alles da ist, auf 「Erforschen」!' },
-      // 用途：伊珞·有可研发项目｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      male: { ready: 'Ein Eintrag ist bereit. Prüfe unter 「Rezepte」 Voraussetzungen und Gold und tippe auf 「Erforschen」.' },
+      // 用途：芙缇·配方图谱页签上提示普通研发点够研究｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      female: { ready: 'Die Forschungspunkte reichen! Tippe unter 「Forschung」 auf 「Einmal forschen」, vielleicht gibt es ein neues Rezept!' },
+      // 用途：伊珞·配方图谱页签上提示普通研发点够研究｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      male: { ready: 'Die Forschungspunkte reichen. Unter 「Forschung」 auf 「Einmal forschen」 tippen.' },
     },
     merchant: {
       // 用途：赛琳·行脚商未开摊｜上限：多行，单段建议全角 33 以内（管理员气泡）

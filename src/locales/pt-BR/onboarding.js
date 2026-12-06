@@ -60,9 +60,9 @@ export default {
     },
     breadRecipe: {
       // 用途：任务 breadRecipe 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Dá para fazer mais coisa com a farinha. Aprenda a receita do pão rústico em pacote para poder assar.',
+      female: 'Dá para ir além da farinha. Uma pesquisa com pontos de pesquisa básicos ensina a receita do pão rústico em pacote, e aí dá para assar.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Após a farinha, vem o produto. Desbloqueie agora a receita do pão rústico em pacote. A fabricação vem na próxima tarefa.',
+      male: 'Após a farinha, vem o produto. Gaste pontos de pesquisa básicos em uma pesquisa para desbloquear o pão rústico em pacote. A fabricação vem depois.',
     },
     firstBread: {
       // 用途：任务 firstBread 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
@@ -78,9 +78,9 @@ export default {
     },
     firstSale: {
       // 用途：任务 firstSale 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'O estoque só vira moedas depois que você vende. É essa renda que põe as melhorias e as pesquisas para funcionar.',
+      female: 'O estoque só vira moedas depois que você vende. É essa renda que põe as expansões e melhorias para funcionar.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'A venda converte produtos em moedas. Essa receita financia expansão e pesquisa.',
+      male: 'A venda converte produtos em moedas. Essa receita financia expansão e melhorias.',
     },
     firstPlot: {
       // 用途：任务 firstPlot 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
@@ -96,9 +96,9 @@ export default {
     },
     firstSeed: {
       // 用途：任务 firstSeed 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Só o trigo limita o que dá para fazer. Pesquise cana-de-açúcar para ter outra matéria-prima.',
+      female: 'Só o trigo limita o que dá para fazer. Pesquise mais uma vez para desbloquear cana-de-açúcar e ter outra matéria-prima.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'O trigo é a única cultura disponível. Desbloquear cana-de-açúcar acrescenta uma matéria-prima.',
+      male: 'O trigo é a única cultura disponível. Mais uma pesquisa desbloqueia cana-de-açúcar e acrescenta uma matéria-prima.',
     },
     firstSwitch: {
       // 用途：任务 firstSwitch 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
@@ -132,9 +132,9 @@ export default {
     },
     recipeTrio: {
       // 用途：任务 recipeTrio 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Aprenda mais receitas para variar a fabricação. Vá juntando até ter três.',
+      female: 'Com mais receitas, você não fica preso a um produto só. Pesquise mais vezes e vá juntando até ter três.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Pesquise três receitas de produtos. A variedade dá mais opções de produção.',
+      male: 'Obtenha três receitas de produtos pela pesquisa. A variedade dá mais opções de produção.',
     },
     fieldLevel10: {
       // 用途：任务 fieldLevel10 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行

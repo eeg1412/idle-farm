@@ -3,13 +3,11 @@ export default {
   common: {
     // 用途：等级显示（徽章、行值）｜上限：全角 6／半角 11
     level: 'Nivel {level}',
-    // 用途：金币余额表行名（15px，宽约 120px）｜上限：全角 8／半角 14
-    coin: 'Monedas',
     // 用途：高级研发点余额栏与余额表行名（15px，宽约 150px）｜上限：全角 10／半角 18
     advancedPoints: 'Puntos avanzados de investigación',
     // 用途：普通研发点余额栏（15px，宽约 150px）｜上限：全角 10／半角 18
     basicPoints: 'Puntos básicos de investigación',
-    // 用途：前置条件小标题（22px，宽约 270px）｜上限：全角 12／半角 22
+    // 用途：配方详情与经营改良详情的前置条件小标题（22px，宽约 270px）｜上限：全角 12／半角 22
     prerequisites: 'Requisitos',
     // 用途：前置条件行值「未达成」（15px，宽约 100px）｜上限：全角 6／半角 12
     unmet: 'Pendiente',
@@ -19,23 +17,17 @@ export default {
     upgrading: 'Mejorando…',
   },
   reason: {
-    // 用途：金币不足的禁用原因提示（浮动提示 17px，宽约 260px）｜上限：全角 15／半角 27
-    coinsShort: 'Faltan monedas',
-    // 用途：金币差额的禁用原因提示，amount 为缩写数字｜上限：全角 15／半角 27
-    coinsMissing: 'Faltan {amount} monedas',
-    // 用途：研发按钮禁用原因｜上限：全角 15／半角 27
-    researchLocked: 'Falta investigar los requisitos',
     // 用途：经营改良升级按钮禁用原因｜上限：全角 15／半角 27
     techLocked: 'Falta mejorar los requisitos',
     // 用途：经营改良升级按钮禁用原因｜上限：全角 15／半角 27
     advancedPointsShort: 'Faltan puntos avanzados de investigación',
-    // 用途：品质抽取按钮禁用原因｜上限：全角 15／半角 27
+    // 用途：研究按钮禁用原因｜上限：全角 15／半角 27
     basicPointsShort: 'Faltan puntos básicos de investigación',
-    // 用途：品质抽取按钮禁用原因｜上限：全角 15／半角 27
-    nothingResearched: 'Aún no has investigado ninguna variedad',
+    // 用途：研究按钮禁用原因｜上限：全角 15／半角 27
+    nothingResearched: 'Nada desbloqueado aún',
   },
   time: {
-    // 用途：研发详情「基础周期／基础耗时」值，秒（15px，宽约 150px）｜上限：全角 10／半角 18
+    // 用途：配方详情「基础周期／基础耗时」值，秒（15px，宽约 150px）｜上限：全角 10／半角 18
     seconds: '{s} s',
     // 用途：同上，整分钟｜上限：全角 10／半角 18
     minutes: '{m} min',
@@ -63,61 +55,43 @@ export default {
     // 用途：同上，酿造｜上限：全角 4／半角 7
     brew: 'Fermentación',
   },
-  statusFilter: {
-    // 用途：查找节点弹窗研发状态筛选页签（15px，三列约 85px）｜上限：全角 5／半角 10
-    all: 'Todos los estados',
-    // 用途：同上，已研发｜上限：全角 5／半角 10
-    done: 'Investigado',
-    // 用途：同上，可研发｜上限：全角 5／半角 10
-    ready: 'Disponible',
-  },
   status: {
-    // 用途：研发节点状态（树卡片 10.5px，卡内宽约 92px；详情徽章 15px）｜上限：全角 8／半角 15
-    done: 'Investigado',
-    // 用途：同上，可研发｜上限：全角 8／半角 15
-    ready: 'Disponible',
-    // 用途：同上，金币不足｜上限：全角 8／半角 15
-    poor: 'Faltan monedas',
-    // 用途：同上，前置未完成｜上限：全角 8／半角 15
-    locked: 'Faltan requisitos',
-    // 用途：研发前置行值「未研发」（15px，宽约 100px）｜上限：全角 6／半角 12
-    notDone: 'Sin investigar',
+    // 用途：配方图谱节点状态（树卡片 10.5px，卡内宽约 92px）；研究结果弹窗新配方行值｜上限：全角 8／半角 15
+    done: 'Desbloqueado',
   },
   recipe: {
-    // 用途：研发详情行标签「解锁」（标签列 15px，宽约 100px）｜上限：全角 6／半角 12
+    // 用途：配方详情行标签「解锁」（标签列 15px，宽约 100px）｜上限：全角 6／半角 12
     unlocks: 'Desbloquea',
-    // 用途：研发详情行标签「单价」｜上限：全角 6／半角 12
-    unitPrice: 'Precio unitario',
-    // 用途：研发详情行标签「每批总价」｜上限：全角 6／半角 12
-    batchTotal: 'Valor del lote',
-    // 用途：研发详情行标签，原料的周期｜上限：全角 6／半角 12
+    // 用途：配方详情行标签，原料的周期｜上限：全角 6／半角 12
     baseCycle: 'Ciclo base',
-    // 用途：研发详情行标签，加工品的耗时｜上限：全角 6／半角 12
+    // 用途：配方详情行标签，加工品的耗时｜上限：全角 6／半角 12
     baseDuration: 'Tiempo base',
-    // 用途：查看科技树按钮（整宽约 270px，15px 字）｜上限：全角 17／半角 31
-    viewTree: 'Ver árbol',
+    // 用途：配方详情查看直接前置与后续配方的按钮（整宽约 270px，15px 字）｜上限：全角 17／半角 31
+    viewTree: 'Ver recetas relacionadas',
     // 用途：查看来源按钮（整宽约 270px）｜上限：全角 17／半角 31
     viewSource: 'Ver origen',
-    // 用途：研发按钮（整宽约 270px）｜上限：全角 17／半角 31
-    research: 'Investigar',
   },
   quality: {
-    // 用途：品质抽取结果弹窗标题（18px，宽约 220px）｜上限：全角 12／半角 22
-    resultTitle: 'Resultado del sorteo',
-    // 用途：抽取结果行标签（15px，宽约 130px）｜上限：全角 8／半角 15
-    drawn: 'Sorteo completado',
-    // 用途：抽取次数值｜上限：全角 8／半角 15
+    // 用途：研究结果弹窗标题（18px，宽约 220px）｜上限：全角 12／半角 22
+    resultTitle: 'Resultado',
+    // 用途：研究结果行标签（15px，宽约 130px）｜上限：全角 8／半角 15
+    drawn: 'Investigaciones',
+    // 用途：研究次数值｜上限：全角 8／半角 15
     times: '{count} tiradas',
-    // 用途：抽取结果每行品质提升值（15px，宽约 100px）｜上限：全角 6／半角 12
+    // 用途：研究结果弹窗品质提升栏小标题（17px，宽约 270px）｜上限：全角 15／半角 28
+    gainsHeading: 'Mejora de calidad',
+    // 用途：研究结果弹窗新配方栏小标题，排在品质提升栏之前（17px，宽约 270px）｜上限：全角 15／半角 28
+    unlockedHeading: '¡Receta nueva!',
+    // 用途：研究结果每行品质提升值（15px，宽约 100px）｜上限：全角 6／半角 12
     gain: '+{gain} niv.',
-    // 用途：品质页说明，各订单普通研发点与每抽消耗（13px，宽约 290px）｜上限：每行全角 22／半角 40，最多 4 行
-    note: 'Cada pedido da puntos básicos de investigación: normal {normal}, alto valor {high} y desafío {challenge}. Cada tirada gasta {cost} puntos y mejora la calidad de un artículo investigado al azar.',
-    // 用途：抽取一次按钮（两列大按钮约 135px，15px 字）｜上限：全角 8／半角 15
-    drawOne: 'Una tirada',
-    // 用途：全部抽取按钮，count 为次数｜上限：全角 8／半角 15
-    drawAll: 'Todas ({count})',
-    // 用途：已研发品项品质小标题（22px，宽约 290px）｜上限：全角 13／半角 23
-    heading: 'Calidad de los artículos investigados',
+    // 用途：研究页签「解锁新配方概率」行标签，值为百分数（行标签 15px，宽约 180px）｜上限：全角 12／半角 21
+    unlockChance: 'Prob. de receta nueva',
+    // 用途：研究一次按钮（两列大按钮约 135px，15px 字）｜上限：全角 8／半角 15
+    drawOne: 'Investigar una vez',
+    // 用途：全部研究按钮，count 为次数｜上限：全角 8／半角 15
+    drawAll: 'Investigar todo ({count})',
+    // 用途：已解锁品项品质小标题（22px，宽约 290px）｜上限：全角 13／半角 23
+    heading: 'Calidad de artículos',
     // 用途：品质列表行状态（13px，宽约 100px）｜上限：全角 7／半角 14
     level: 'Calidad {level}',
   },
@@ -131,7 +105,7 @@ export default {
     // 用途：前置经营改良等级要求，name 为经营改良名（15px，宽约 170px）｜上限：全角 11／半角 20
     prerequisite: '{name} · Niv. {level}',
     // 用途：前置品项要求，name 为品种名｜上限：全角 11／半角 20
-    researched: 'Investigado: {name}',
+    researched: 'Desbloqueado: {name}',
     // 用途：研发树经营改良节点状态，点数不足（10.5px，卡内宽约 92px）｜上限：全角 8／半角 15
     statusShort: 'Niv. {level} · Sin puntos',
     // 用途：同上，已满级｜上限：全角 8／半角 15
@@ -143,8 +117,8 @@ export default {
   },
   // 用途：经营改良效果名（详情弹窗效果行标签，15px，宽约 270px 堆叠排列）｜上限：全角 18／半角 32
   techEffects: {
-    // 用途：商品配方研发减免｜上限：全角 18／半角 32
-    recipeDiscount: 'Descuento al investigar recetas de productos',
+    // 用途：配方笔记，研究解锁新配方的概率｜上限：全角 18／半角 32
+    recipeDiscount: 'Probabilidad de receta nueva',
     // 用途：鉴定｜上限：全角 18／半角 32
     appraisal: 'Factor de conversión de producción a puntos avanzados de investigación',
     // 用途：工坊提速｜上限：全角 18／半角 32
@@ -159,8 +133,8 @@ export default {
     cropUpgrade: 'Descuento al mejorar campos',
     // 用途：农业产量｜上限：全角 18／半角 32
     cropYield: 'Producción por lote en campos',
-    // 用途：农业研发｜上限：全角 18／半角 32
-    cropResearch: 'Descuento al investigar cultivos y recetas agrícolas',
+    // 用途：农业研发手册，研究解锁新配方的概率｜上限：全角 18／半角 32
+    cropResearch: 'Probabilidad de receta nueva',
     // 用途：农业加工｜上限：全角 18／半角 32
     cropProcessing: 'Velocidad de procesado agrícola',
     // 用途：农业周期｜上限：全角 18／半角 32
@@ -173,8 +147,8 @@ export default {
     livestockUpgrade: 'Descuento al mejorar granjas',
     // 用途：畜牧产量｜上限：全角 18／半角 32
     livestockYield: 'Producción por lote en granjas',
-    // 用途：畜牧研发｜上限：全角 18／半角 32
-    livestockResearch: 'Descuento al investigar ganado y recetas ganaderas',
+    // 用途：畜牧研发手册，研究解锁新配方的概率｜上限：全角 18／半角 32
+    livestockResearch: 'Probabilidad de receta nueva',
     // 用途：畜牧加工｜上限：全角 18／半角 32
     livestockProcessing: 'Velocidad de procesado ganadero',
     // 用途：畜牧周期｜上限：全角 18／半角 32
@@ -187,8 +161,8 @@ export default {
     fishUpgrade: 'Descuento al mejorar estanques',
     // 用途：水产产量｜上限：全角 18／半角 32
     fishYield: 'Producción por lote en estanques',
-    // 用途：水产研发｜上限：全角 18／半角 32
-    fishResearch: 'Descuento al investigar especies y recetas acuícolas',
+    // 用途：水产研发手册，研究解锁新配方的概率｜上限：全角 18／半角 32
+    fishResearch: 'Probabilidad de receta nueva',
     // 用途：水产加工｜上限：全角 18／半角 32
     fishProcessing: 'Velocidad de procesado acuícola',
     // 用途：水产周期｜上限：全角 18／半角 32
@@ -201,8 +175,8 @@ export default {
     miningUpgrade: 'Descuento al mejorar minas',
     // 用途：矿业产量｜上限：全角 18／半角 32
     miningYield: 'Producción por lote en minas',
-    // 用途：矿业研发｜上限：全角 18／半角 32
-    miningResearch: 'Descuento al investigar minerales y recetas mineras',
+    // 用途：矿业研发手册，研究解锁新配方的概率｜上限：全角 18／半角 32
+    miningResearch: 'Probabilidad de receta nueva',
     // 用途：矿业加工｜上限：全角 18／半角 32
     miningProcessing: 'Velocidad de procesado minero',
     // 用途：矿业周期｜上限：全角 18／半角 32
@@ -237,30 +211,24 @@ export default {
   tree: {
     // 用途：研发树工具条查找按钮（15px，按钮宽约 100px）｜上限：全角 6／半角 12
     find: 'Buscar',
-    // 用途：研发树工具条「只看可研发」开关（15px，开关宽约 82px，含勾选框）｜上限：全角 4／半角 7
-    readyToggle: 'Disponible',
+    // 用途：经营改良树工具条「只看可升级」开关（15px，开关宽约 82px，含勾选框）｜上限：全角 4／半角 7
+    readyToggleTech: 'Mejora',
     // 用途：研发树图例，仅显示可升级（12px，宽约 274px）｜上限：全角 22／半角 41
     readyOnlyTech: 'Solo mejoras disponibles',
-    // 用途：研发树图例，仅显示可研发｜上限：全角 22／半角 41
-    readyOnlyRecipe: 'Solo investigaciones disponibles',
     // 用途：研发树缩到色块时的图例（经营改良），count 为节点数｜上限：全角 22／半角 41
     markerTech: 'Verde: completo · oro: mejorable · {count} en total',
-    // 用途：研发树缩到色块时的图例（品种配方）｜上限：全角 22／半角 41
-    markerRecipe: 'Verde: completo · oro: investigable · {count} en total',
+    // 用途：配方图谱缩到色块时的图例，图谱只含已解锁配方，count 为节点数｜上限：全角 22／半角 41
+    markerRecipe: 'Recetas desbloqueadas · {count} en total',
     // 用途：经营改良树图例｜上限：全角 22／半角 41
     legendGrouped: 'Marrón: requisitos · verde: siguientes',
-    // 用途：品种配方树图例｜上限：全角 22／半角 41
+    // 用途：配方图谱图例｜上限：全角 22／半角 41
     legend: 'Requisitos arriba · marrón: anteriores · verde: siguientes',
     // 用途：研发树空状态，只看可升级（16px，宽约 274px）｜上限：全角 17／半角 31
     emptyReadyTech: 'No hay mejoras disponibles',
-    // 用途：研发树空状态，只看可研发｜上限：全角 17／半角 31
-    emptyReadyRecipe: 'No hay investigaciones disponibles',
     // 用途：研发树空状态｜上限：全角 17／半角 31
     empty: 'No hay proyectos de investigación',
     // 用途：缩放按钮禁用原因，只看可升级且为空（17px 浮动提示，宽约 260px）｜上限：全角 15／半角 27
     noneReadyTech: 'Sin mejoras',
-    // 用途：缩放按钮禁用原因，只看可研发且为空｜上限：全角 15／半角 27
-    noneReadyRecipe: 'Sin investigaciones',
     // 用途：缩放按钮禁用原因，树为空｜上限：全角 15／半角 27
     nothing: 'Aún vacío',
   },

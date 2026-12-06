@@ -15,7 +15,7 @@ export default {
     },
     breadRecipe: {
       // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
-      title: 'Investigar pan rústico',
+      title: 'Pan rústico',
       // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
       condition: 'Desbloquea la receta de la bolsa de pan rústico',
     },
@@ -51,7 +51,7 @@ export default {
     },
     firstSeed: {
       // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
-      title: 'Investigar caña de azúcar',
+      title: 'Caña de azúcar',
       // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
       condition: 'Desbloquea las semillas de caña de azúcar',
     },
@@ -89,7 +89,7 @@ export default {
       // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
       title: 'Ampliar recetas',
       // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
-      condition: 'Investiga al menos {target} recetas de productos',
+      condition: 'Desbloquea al menos {target} recetas de productos',
     },
     fieldLevel10: {
       // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
@@ -233,13 +233,13 @@ export default {
       // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
       title: 'Recetario de Fabricación',
       // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
-      condition: 'Investiga al menos {target} recetas de productos',
+      condition: 'Desbloquea al menos {target} recetas de productos',
     },
     qualityCollection: {
-      // 用途：任务页任务卡片标题，{count} 为抽取次数｜上限：每行全角 8／半角 14，最多 2 行
-      title: '{count} tiradas de calidad',
+      // 用途：任务页任务卡片标题，{count} 为研究次数｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Investigar {count} veces',
       // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
-      condition: 'Completa {target} tiradas de calidad en total',
+      condition: 'Completa {target} investigaciones en total',
     },
     milleCrepe: {
       // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
@@ -254,10 +254,10 @@ export default {
       condition: 'Desbloquea los {target} artículos del Catálogo',
     },
     qualityMaster: {
-      // 用途：任务页任务卡片标题，{count} 为抽取次数｜上限：每行全角 8／半角 14，最多 2 行
-      title: '{count} tiradas de calidad',
+      // 用途：任务页任务卡片标题，{count} 为研究次数｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Investigar {count} veces',
       // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
-      condition: 'Completa {target} tiradas de calidad en total',
+      condition: 'Completa {target} investigaciones en total',
     },
     threeSectorGift: {
       // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
@@ -290,28 +290,28 @@ export default {
       condition: 'Desbloquea al menos {target} artículos del Catálogo',
     },
     quality25: {
-      // 用途：任务页任务卡片标题，{count} 为抽取次数｜上限：每行全角 8／半角 14，最多 2 行
-      title: '{count} tiradas de calidad',
+      // 用途：任务页任务卡片标题，{count} 为研究次数｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Investigar {count} veces',
       // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
-      condition: 'Completa {target} tiradas de calidad en total',
+      condition: 'Completa {target} investigaciones en total',
     },
     quality50: {
-      // 用途：任务页任务卡片标题，{count} 为抽取次数｜上限：每行全角 8／半角 14，最多 2 行
-      title: '{count} tiradas de calidad',
+      // 用途：任务页任务卡片标题，{count} 为研究次数｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Investigar {count} veces',
       // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
-      condition: 'Completa {target} tiradas de calidad en total',
+      condition: 'Completa {target} investigaciones en total',
     },
     quality200: {
-      // 用途：任务页任务卡片标题，{count} 为抽取次数｜上限：每行全角 8／半角 14，最多 2 行
-      title: '{count} tiradas de calidad',
+      // 用途：任务页任务卡片标题，{count} 为研究次数｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Investigar {count} veces',
       // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
-      condition: 'Completa {target} tiradas de calidad en total',
+      condition: 'Completa {target} investigaciones en total',
     },
     quality400: {
-      // 用途：任务页任务卡片标题，{count} 为抽取次数｜上限：每行全角 8／半角 14，最多 2 行
-      title: '{count} tiradas de calidad',
+      // 用途：任务页任务卡片标题，{count} 为研究次数｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Investigar {count} veces',
       // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
-      condition: 'Completa {target} tiradas de calidad en total',
+      condition: 'Completa {target} investigaciones en total',
     },
     facilityLevel50: {
       // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
@@ -533,8 +533,8 @@ export default {
     orderPremium: 'Prima por pedido',
   },
   techEffect: {
-    // 用途：改良详情弹窗效果行标签（研究页对未单列说明的改良使用）｜上限：每行全角 12／半角 21，最多 2 行
-    researchCoinDiscount: 'Menor coste de investigación',
+    // 用途：改良详情弹窗效果行标签，研究解锁新配方的概率（研究页对未单列说明的改良使用）｜上限：每行全角 12／半角 21，最多 2 行
+    unlockChance: 'Prob. de receta nueva',
     // 用途：改良详情弹窗效果行标签（研究页对未单列说明的改良使用）｜上限：每行全角 12／半角 21，最多 2 行
     yield: 'Más producción',
     // 用途：改良详情弹窗效果行标签（研究页对未单列说明的改良使用）｜上限：每行全角 12／半角 21，最多 2 行

@@ -52,7 +52,7 @@ export default {
       // 用途：机器人·空位排产引导（页面情境提示，未指定品种）｜上限：多行，单段建议全角 33 以内（管理员气泡）
       emptyUnnamed: '{slot} sin asignar. Pulsa 「{button}」 y elige una variedad.',
       // 用途：机器人·目标品种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      locked: '「{name}」 requiere investigación. Abre 「Recetas」 en Investigación y pulsa 「Investigar」 cuando se cumplan los requisitos.',
+      locked: '「{name}」 no está desbloqueado. Pulsa 「Investigar una vez」 en Investigación y vuelve cuando salga.',
       // 用途：机器人·目标品种生产中｜上限：多行，单段建议全角 33 以内（管理员气泡）
       running: '「{name}」 en producción. Al acabar el tiempo, irá al almacén y contará para la tarea.',
       // 用途：机器人·目标品种已排产待开工｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -83,7 +83,7 @@ export default {
         // 用途：露斐·空位排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: 'Ponlo en {slot}. Pulsa 「{button}」 y elige 「{name}」.',
         // 用途：露斐·目标未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'Todavía no tienes 「{name}」. Búscalo en 「Recetas」 de Investigación y, cuando puedas, pulsa 「Investigar」.',
+        locked: 'Todavía no tienes 「{name}」. Pulsa 「Investigar una vez」 en Investigación y vuelve cuando salga.',
         // 用途：露斐·目标生产中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: 'Ya está en marcha 「{name}」. Espera al fin del contador para que llegue al almacén y cuente para la tarea.',
         // 用途：露斐·目标已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -111,7 +111,7 @@ export default {
         // 用途：维诺·空位排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: 'Asigna 「{name}」 a {slot}. Pulsa 「{button}」 y elígelo.',
         // 用途：维诺·目标未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'Desbloquea 「{name}」. Abre 「Recetas」 en Investigación y pulsa 「Investigar」 cuando puedas.',
+        locked: 'Desbloquea 「{name}」: pulsa 「Investigar una vez」 en Investigación y vuelve cuando salga.',
         // 用途：维诺·目标生产中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 en producción. Contará para la tarea al llegar al almacén, al final del lote.',
         // 用途：维诺·目标已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -137,7 +137,7 @@ export default {
         // 用途：莉芙·空田播种｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: 'La tierra de {slot} está vacía. Pulsa 「{button}」 y planta 「{name}」.',
         // 用途：莉芙·作物未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'Aún no tienes semillas de 「{name}」. Mira los requisitos en 「Recetas」 de Investigación y pulsa 「Investigar」.',
+        locked: 'Aún no tienes semillas de 「{name}」. Pulsa 「Investigar una vez」 en Investigación, ¡a lo mejor sale!',
         // 用途：莉芙·作物生长中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 está creciendo. Cuando acabe el contador, la cosecha entrará sola en el almacén.',
         // 用途：莉芙·作物已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -157,7 +157,7 @@ export default {
         // 用途：芮可·空田播种｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: '{slot} vacío. Qué pena. Pulsa 「{button}」 y planta 「{name}」.',
         // 用途：芮可·作物未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'No hay semillas de 「{name}」. Ve a 「Recetas」 en Investigación y, cuando puedas, pulsa 「Investigar」.',
+        locked: 'No hay semillas de 「{name}」. Pulsa 「Investigar una vez」 en Investigación y siémbrala cuando salga.',
         // 用途：芮可·作物生长中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: 'Deja crecer 「{name}」. Cuando acabe el contador, irá al almacén.',
         // 用途：芮可·作物已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -181,7 +181,7 @@ export default {
         // 用途：米绒·空栏安排养殖｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: '¡{slot} está vacío! Pulsa 「{button}」 y trae a 「{name}」.',
         // 用途：米绒·品种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: '¿Quieres criar 「{name}」? Ve a 「Recetas」 en Investigación y, si cumples los requisitos, ¡pulsa 「Investigar」!',
+        locked: '¿Quieres criar 「{name}」? ¡Pulsa 「Investigar una vez」 en Investigación y consíguelo!',
         // 用途：米绒·养殖中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '¡「{name}」 come que da gusto! Al acabar el contador, la producción irá al almacén.',
         // 用途：米绒·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -203,7 +203,7 @@ export default {
         // 用途：塔珀·空栏安排养殖｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: '{slot} está vacío. ¿Qué tal 「{name}」? Pulsa 「{button}」 y elígelo.',
         // 用途：塔珀·品种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'Antes tienes que investigar 「{name}」. Mira 「Recetas」 en Investigación y, cuando puedas, pulsa 「Investigar」.',
+        locked: '「{name}」 no está desbloqueado. Pulsa 「Investigar una vez」 en Investigación y críalo cuando salga.',
         // 用途：塔珀·养殖中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: 'Estamos criando 「{name}」. Dale tiempo. Al acabar el contador, la producción irá al almacén.',
         // 用途：塔珀·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -227,7 +227,7 @@ export default {
         // 用途：缇澜·空塘安排养殖｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: '¡En {slot} va 「{name}」! Pulsa 「{button}」 y elígelo.',
         // 用途：缇澜·鱼种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'Aún no tienes 「{name}」. Ve a 「Recetas」 en Investigación y pulsa 「Investigar」 cuando puedas. ¡Te espero!',
+        locked: '「{name}」 no está desbloqueado. Pulsa 「Investigar una vez」 en Investigación, ¡y yo lo crío!',
         // 用途：缇澜·养殖中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '¡Vigilo el crecimiento de 「{name}」! Al acabar el contador, irá al almacén.',
         // 用途：缇澜·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -249,7 +249,7 @@ export default {
         // 用途：泊恩·空塘安排养殖｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: 'En {slot} se oye hasta el eco. Pulsa 「{button}」 y mete a 「{name}」.',
         // 用途：泊恩·鱼种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'Sin investigar 「{name}」, ni con anzuelo. Ve a 「Recetas」 en Investigación y pulsa 「Investigar」 cuando puedas.',
+        locked: '「{name}」 no está desbloqueado, ni con anzuelo. Prueba suerte con 「Investigar una vez」 en Investigación.',
         // 用途：泊恩·养殖中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 sigue creciendo. Ni con prisas nada más rápido. Cuando acabe el contador, irá al almacén.',
         // 用途：泊恩·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -273,7 +273,7 @@ export default {
         // 用途：诺珥·空矿洞安排开采｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: '{slot}. Pulsa 「{button}」. Elige 「{name}」.',
         // 用途：诺珥·矿种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: '「{name}」… pendiente. Ve a 「Recetas」 en Investigación y pulsa 「Investigar」 cuando puedas.',
+        locked: '「{name}」… bloqueado. Investigación, 「Investigar una vez」.',
         // 用途：诺珥·开采中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: 'Extrayendo 「{name}」. Espera al fin del contador. Irá al almacén.',
         // 用途：诺珥·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -295,7 +295,7 @@ export default {
         // 用途：赛穆·空矿洞安排开采｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: 'Extrae en {slot}. Pulsa 「{button}」 y selecciona 「{name}」.',
         // 用途：赛穆·矿种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'Aún no puedes extraer 「{name}」. Abre 「Recetas」 en Investigación, cumple los requisitos y pulsa 「Investigar」.',
+        locked: 'Aún no puedes extraer 「{name}」. Pulsa 「Investigar una vez」 en Investigación y vuelve cuando salga.',
         // 用途：赛穆·开采中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: 'Estás extrayendo 「{name}」. Déjalo terminar. Al acabar el contador, irá al almacén.',
         // 用途：赛穆·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -317,7 +317,7 @@ export default {
         // 用途：芮塔·空工位选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: 'Haz 「{name}」 en {slot}. Pulsa 「{button}」 y elígelo.',
         // 用途：芮塔·配方未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'Falta 「{name}」. Abre 「Recetas」 en Investigación y pulsa 「Investigar」 cuando puedas.',
+        locked: 'Falta 「{name}」. Investigación, 「Investigar una vez」.',
         // 用途：芮塔·加工中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 en marcha. Al acabar el contador, irá al almacén.',
         // 用途：芮塔·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -343,7 +343,7 @@ export default {
         // 用途：柯斐·空工位选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: 'Primero prepara 「{name}」 en {slot}. Pulsa 「{button}」, búscalo en la lista y elígelo.',
         // 用途：柯斐·配方未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'Aún te falta la receta de 「{name}」. Mira 「Recetas」 en Investigación y pulsa 「Investigar」 cuando puedas.',
+        locked: 'Aún te falta la receta de 「{name}」. Pulsa 「Investigar una vez」 en Investigación y vuelve cuando salga.',
         // 用途：柯斐·加工中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: 'Ya se está haciendo 「{name}」. Cuando termine el contador, el lote irá al almacén.',
         // 用途：柯斐·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -371,7 +371,7 @@ export default {
         // 用途：塞菈·空工位选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: 'La mesa de {slot} está limpia. Haz 「{name}」. Pulsa 「{button}」 y elígelo.',
         // 用途：塞菈·配方未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'Falta la receta de 「{name}」. Abre 「Recetas」 en Investigación y pulsa 「Investigar」 cuando cumplas los requisitos.',
+        locked: 'Falta la receta de 「{name}」. Pulsa 「Investigar una vez」 en Investigación.',
         // 用途：塞菈·制作中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: 'Estamos haciendo 「{name}」. Déjalo acabar. Cuando termine el contador, irá al almacén.',
         // 用途：塞菈·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -395,7 +395,7 @@ export default {
         // 用途：诺铎·空工位选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: 'Te enseño a hacer 「{name}」. En {slot}, pulsa 「{button}」 y elígelo en la lista.',
         // 用途：诺铎·配方未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'Falta la receta de 「{name}」. Ve a 「Recetas」 en Investigación y pulsa 「Investigar」 cuando puedas.',
+        locked: 'Falta la receta de 「{name}」. Pulsa 「Investigar una vez」 en Investigación y fabrícalo cuando salga.',
         // 用途：诺铎·制作中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: 'A 「{name}」 aún le falta cocción. Espera al contador. Luego se guardará en el almacén.',
         // 用途：诺铎·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -411,57 +411,51 @@ export default {
       },
     },
   },
-  // 研发引导分句：按顺序拼接 need（有前置目标时）、here／go／away（所在页面）、cost（列出研发费用时）、lack（金币不足时），各为完整句。
+  // 研究引导分句：按顺序拼接 need（有前置目标时）、here／go／away（所在页面）、lack／points（普通研发点不足时），各为完整句。
   research: {
     robot: {
-      // 用途：机器人·研发引导前置说明分句｜上限：单句建议全角 20 以内（管理员气泡）
+      // 用途：机器人·研究引导前置说明分句｜上限：单句建议全角 20 以内（管理员气泡）
       dependency: '「{goal}」 requiere 「{name}」.',
-      // 用途：机器人·在研究页时的研发操作分句｜上限：单句建议全角 30 以内（管理员气泡）
-      here: 'En 「Recetas」, elige 「{name}」 y pulsa 「Investigar」 cuando cumplas los requisitos.',
-      // 用途：机器人·在其他页时的研发操作分句｜上限：单句建议全角 33 以内（管理员气泡）
-      away: 'Abre 「Recetas」 en Investigación, elige 「{name}」 y pulsa 「Investigar」 cuando puedas.',
-      // 用途：机器人·研发费用分句（矿业相关任务）｜上限：单句建议全角 20 以内（管理员气泡）
-      cost: 'Investigar 「{costName}」 cuesta {coins} monedas.',
-      // 用途：机器人·研发金币不足分句｜上限：单句建议全角 20 以内（管理员气泡）
-      funds: 'Faltan monedas. Pulsa 「Vender」 en Almacén.',
+      // 用途：机器人·在研究页时的研究操作分句｜上限：单句建议全角 30 以内（管理员气泡）
+      here: 'En 「Investigación」, pulsa 「Investigar una vez」. Puede salir 「{name}」.',
+      // 用途：机器人·在其他页时的研究操作分句｜上限：单句建议全角 33 以内（管理员气泡）
+      away: 'Ve a Investigación y pulsa 「Investigar una vez」. Puede salir 「{name}」.',
+      // 用途：机器人·普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
+      points: 'Faltan puntos básicos de investigación. Entrega pedidos primero.',
     },
     female: {
-      // 用途：女管理员·研发引导前置说明分句｜上限：单句建议全角 20 以内（管理员气泡）
+      // 用途：女管理员·研究引导前置说明分句｜上限：单句建议全角 20 以内（管理员气泡）
       need: 'Para hacer 「{goal}」, antes necesitas 「{name}」.',
-      // 用途：女管理员·在研究页时的研发操作分句｜上限：单句建议全角 20 以内（管理员气泡）
-      here: 'Pulsa aquí 「{name}」 y luego 「Investigar」.',
-      // 用途：女管理员·任务页引导（已带「前往」前缀）的研发操作分句｜上限：单句建议全角 22 以内（管理员气泡）
-      go: 'En 「Recetas」, pulsa 「{name}」 y luego 「Investigar」.',
-      // 用途：女管理员·在生产页时的研发操作分句｜上限：单句建议全角 24 以内（管理员气泡）
-      away: 'Ve a 「Recetas」 en Investigación, pulsa 「{name}」 y luego 「Investigar」.',
-      // 用途：女管理员·研发费用分句｜上限：单句建议全角 20 以内（管理员气泡）
-      cost: 'Investigar 「{costName}」 cuesta {coins} monedas.',
-      // 用途：女管理员·研发金币不足分句｜上限：单句建议全角 20 以内（管理员气泡）
-      lack: 'Aún te faltan monedas. Pulsa 「Vender」 en Almacén.',
+      // 用途：女管理员·在研究页时的研究操作分句｜上限：单句建议全角 20 以内（管理员气泡）
+      here: 'Pulsa aquí 「Investigar una vez」, puede salir 「{name}」.',
+      // 用途：女管理员·任务页引导（已带「前往」前缀）的研究操作分句｜上限：单句建议全角 22 以内（管理员气泡）
+      go: 'Pulsa 「Investigar una vez」, puede salir 「{name}」.',
+      // 用途：女管理员·在生产页时的研究操作分句｜上限：单句建议全角 24 以内（管理员气泡）
+      away: 'Ve a Investigación y pulsa 「Investigar una vez」, puede salir 「{name}」.',
+      // 用途：女管理员·普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
+      lack: 'Te faltan puntos básicos de investigación. Entrega pedidos primero.',
     },
     male: {
-      // 用途：男管理员·研发引导前置说明分句｜上限：单句建议全角 20 以内（管理员气泡）
+      // 用途：男管理员·研究引导前置说明分句｜上限：单句建议全角 20 以内（管理员气泡）
       need: 'Para 「{goal}」, primero 「{name}」.',
-      // 用途：男管理员·在研究页时的研发操作分句｜上限：单句建议全角 20 以内（管理员气泡）
-      here: 'Pulsa 「{name}」 y luego 「Investigar」.',
-      // 用途：男管理员·任务页引导（已带「前往」前缀）的研发操作分句｜上限：单句建议全角 22 以内（管理员气泡）
-      go: 'En 「Recetas」, pulsa 「{name}」 y 「Investigar」.',
-      // 用途：男管理员·在生产页时的研发操作分句｜上限：单句建议全角 24 以内（管理员气泡）
-      away: 'Abre 「Recetas」 de Investigación. Pulsa 「{name}」 y luego 「Investigar」.',
-      // 用途：男管理员·研发费用分句｜上限：单句建议全角 20 以内（管理员气泡）
-      cost: '「{costName}」 cuesta {coins} monedas de investigar.',
-      // 用途：男管理员·研发金币不足分句｜上限：单句建议全角 20 以内（管理员气泡）
-      lack: 'Faltan monedas. Pulsa 「Vender」 en Almacén.',
+      // 用途：男管理员·在研究页时的研究操作分句｜上限：单句建议全角 20 以内（管理员气泡）
+      here: 'Pulsa 「Investigar una vez」, con suerte sale 「{name}」.',
+      // 用途：男管理员·任务页引导（已带「前往」前缀）的研究操作分句｜上限：单句建议全角 22 以内（管理员气泡）
+      go: '「Investigar una vez」, con suerte sale 「{name}」.',
+      // 用途：男管理员·在生产页时的研究操作分句｜上限：单句建议全角 24 以内（管理员气泡）
+      away: 'En Investigación, pulsa 「Investigar una vez」, con suerte sale 「{name}」.',
+      // 用途：男管理员·普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
+      lack: 'Faltan puntos básicos de investigación. Entrega pedidos.',
     },
   },
   // 新手任务引导，按任务 ID。robot、female、male 为通用版本（female／male 由任务管理员等未专设台词的角色使用）；
   // roles.<角色> 为该角色专设台词，缺少的条目回退到同性别通用版本。
   // orderWaiting 三种形态：无后续任务、Next 接下一项引导、Go 先说前往的页面再接引导。
-  // recipeNext、collectLocked、processingLocked、mixedLocked 之后接研发引导分句；breadLack 之后接金币不足分句。
+  // recipeNext、collectLocked、processingLocked、mixedLocked 之后接研究引导分句；breadLack 之后接普通研发点不足分句。
   tasks: {
     robot: {
-      // 用途：机器人·「解锁乡村面包配方」任务引导｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      breadRecipe: 'Desbloquea la receta de 「Bolsa de pan rústico」. Elígela en 「Recetas」 y, si tienes monedas, pulsa 「Investigar」.',
+      // 用途：机器人·「解锁乡村面包」任务引导｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      breadRecipe: 'Desbloquea la receta de 「Bolsa de pan rústico」. Pulsa 「Investigar una vez」 en 「Investigación」.',
       // 用途：机器人·首张订单待接受｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstOrder: 'Elige un pedido y pulsa 「Aceptar」. Cuando tengas existencias, pulsa 「Entregar」.',
       // 用途：机器人·出单计时未启动｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -476,24 +470,24 @@ export default {
       orderReady: 'Hay un pedido listo. Ábrelo y pulsa 「Entregar」.',
       // 用途：机器人·已接订单尚缺货｜上限：多行，单段建议全角 33 以内（管理员气泡）
       orderStock: 'Faltan {left} u. de 「{item}」. Reúnelas y pulsa 「Entregar」.',
-      // 用途：机器人·面包配方研发条件不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      breadLack: 'Faltan requisitos para investigar 「{name}」.',
-      // 用途：机器人·面包配方研发金币不足时追加的分句｜上限：单句建议全角 20 以内（管理员气泡）
-      breadLackCoins: 'Pulsa 「Vender」 en Almacén para reunir monedas.',
+      // 用途：机器人·面包配方暂不能解锁｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      breadLack: 'Aún no se puede desbloquear 「{name}」.',
+      // 用途：机器人·面包配方研究所需普通研发点不足时追加的分句｜上限：单句建议全角 20 以内（管理员气泡）
+      breadLackPoints: 'Faltan puntos básicos de investigación. Entrega pedidos primero.',
       // 用途：机器人·首次出售任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstSale: 'En Almacén, pulsa 「Vender」, elige una cantidad y pulsa 「Confirmar venta」. También puedes pulsar 「Entregar」 en Pedidos si ya tienes existencias.',
       // 用途：机器人·解锁甘蔗任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstSeed: 'Desbloquea 「Caña de azúcar」. Elígela en 「Recetas」 y pulsa 「Investigar」 cuando tengas monedas.',
+      firstSeed: 'Desbloquea 「Caña de azúcar」. Pulsa 「Investigar una vez」 en 「Investigación」.',
       // 用途：机器人·首次换种任务（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstSwitch: 'Por ahora solo puedes cultivar trigo. Investiga 「Caña de azúcar」 en 「Recetas」 y elígela en Campos con 「Cambiar cultivo」.',
+      firstSwitch: 'Por ahora solo puedes cultivar trigo. Desbloquea 「Caña de azúcar」 con 「Investigar una vez」 en Investigación y elígela en Campos con 「Cambiar cultivo」.',
       // 用途：机器人·设置加工保留量任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
       reserveStock: 'Abre los detalles de un artículo, elige 「Reserva de materiales」, indica una cantidad mayor que 0 y pulsa 「Guardar」.',
       // 用途：机器人·解锁3种商品配方任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      recipeTrio: 'Desbloquea tres recetas de productos. En 「Recetas」, elige una pendiente y pulsa 「Investigar」 cuando tengas monedas.',
+      recipeTrio: 'Desbloquea tres recetas de productos. Pulsa 「Investigar una vez」 en 「Investigación」. Cada receta de producto nueva cuenta.',
       // 用途：机器人·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
       recipeNext: 'Faltan recetas de productos.',
       // 用途：机器人·图鉴20种任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      codex20: 'Desbloquea veinte artículos del Catálogo. Elige uno bloqueado, pulsa 「Ver investigación」 y, cuando cumplas los requisitos, 「Investigar」.',
+      codex20: 'Desbloquea veinte artículos del Catálogo. Pulsa 「Investigar una vez」 en Investigación. Los artículos nuevos se registran solos.',
       // 用途：机器人·分支品种未解锁，{branch} 为来源分类，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
       collectLocked: 'Aún no hay variedades desbloqueadas en {branch}.',
       // 用途：机器人·分支加工配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
@@ -518,12 +512,12 @@ export default {
       earn: 'Faltan monedas. Elige existencias y pulsa 「Vender」. Cuando tengas suficiente, vuelve a 「{place}」 y pulsa 「{button}」.',
       // 用途：机器人·仓库页金币已够｜上限：多行，单段建议全角 33 以内（管理员气泡）
       earnDone: 'Ya tienes suficientes monedas. Vuelve a 「{place}」 y pulsa 「{button}」.',
-      // 用途：机器人·研究页该任务研发已满足，{place} 为生产页｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      researchDone: 'Cumples los requisitos. Vuelve a 「{place}」 y asigna la producción.',
+      // 用途：机器人·研究页该任务目标已解锁，{place} 为生产页｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      researchDone: 'Objetivo desbloqueado. Vuelve a 「{place}」 y asigna la producción.',
     },
     female: {
       // 用途：女管理员通用·解锁乡村面包配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      breadRecipe: 'De momento toca aprender la receta. En 「Recetas」, abre 「Bolsa de pan rústico」 y, si te llega, pulsa 「Investigar」.',
+      breadRecipe: 'De momento toca aprender la receta. Pulsa 「Investigar una vez」 en 「Investigación」 y aprenderás 「Bolsa de pan rústico」.',
       // 用途：女管理员通用·首张订单待接受｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstOrder: 'Elige un pedido y pulsa 「Aceptar」. Cuando tengas todo en el almacén, pulsa 「Entregar」.',
       // 用途：女管理员通用·出单计时未启动｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -538,22 +532,22 @@ export default {
       orderReady: '¡Ya tienes todo! Abre el pedido y pulsa 「Entregar」.',
       // 用途：女管理员通用·已接订单缺货｜上限：多行，单段建议全角 33 以内（管理员气泡）
       orderStock: 'Faltan {left} u. de {item}. Consíguelas y pulsa 「Entregar」.',
-      // 用途：女管理员通用·面包配方研发条件不足，之后接金币不足分句｜上限：单句建议全角 20 以内（管理员气泡）
-      breadLack: 'Todavía falta algo para investigar 「{name}」.',
+      // 用途：女管理员通用·面包配方暂不能解锁，之后接普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
+      breadLack: 'Todavía falta un poco para desbloquear 「{name}」.',
       // 用途：女管理员通用·首次出售｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstSale: 'En Almacén, pulsa 「Vender」 y luego 「Confirmar venta」. También puedes preparar y entregar un pedido.',
       // 用途：女管理员通用·解锁甘蔗｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstSeed: 'Empieza con la caña de azúcar. En 「Recetas」, pulsa 「Caña de azúcar」 y luego 「Investigar」 cuando tengas monedas.',
+      firstSeed: 'Empieza con la caña de azúcar. Pulsa 「Investigar una vez」 en 「Investigación」 y listo.',
       // 用途：女管理员通用·首次换种（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstSwitch: 'Solo tenemos trigo. Investiga 「Caña de azúcar」 en 「Recetas」 y luego elígela en Campos con 「Cambiar cultivo」.',
+      firstSwitch: 'Solo tenemos trigo. Desbloquea 「Caña de azúcar」 con 「Investigar una vez」 en Investigación y luego elígela en Campos con 「Cambiar cultivo」.',
       // 用途：女管理员通用·设置加工保留量｜上限：多行，单段建议全角 33 以内（管理员气泡）
       reserveStock: 'Reserva un poco para más adelante. Abre un artículo, pulsa 「Reserva de materiales」, escribe un número mayor que 0 y pulsa 「Guardar」.',
       // 用途：女管理员通用·解锁3种商品配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      recipeTrio: '¡Vamos a por tres recetas de productos! Escoge una pendiente en 「Recetas」 y pulsa 「Investigar」 cuando tengas monedas.',
+      recipeTrio: '¡Vamos a por tres recetas de productos! Pulsa varias veces 「Investigar una vez」 en 「Investigación」. Cada receta nueva cuenta.',
       // 用途：女管理员通用·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
       recipeNext: '¡Desbloquea otra receta de producto!',
       // 用途：女管理员通用·图鉴20种｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      codex20: 'Necesitas veinte artículos desbloqueados en el Catálogo. Abre uno pendiente, pulsa 「Ver investigación」 y luego 「Investigar」 cuando puedas.',
+      codex20: 'Necesitas veinte artículos desbloqueados en el Catálogo. Pulsa 「Investigar una vez」 en Investigación. Los nuevos se registran solos.',
       // 用途：女管理员通用·分支品种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
       collectLocked: 'Aún no hay variedades de {branch}.',
       // 用途：女管理员通用·分支加工配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
@@ -577,7 +571,7 @@ export default {
     },
     male: {
       // 用途：男管理员通用·解锁乡村面包配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      breadRecipe: 'Solo necesitas la receta de 「Bolsa de pan rústico」. Abre el producto en 「Recetas」 y pulsa 「Investigar」 cuando tengas monedas.',
+      breadRecipe: 'Solo necesitas la receta de 「Bolsa de pan rústico」. Producir viene después. Pulsa 「Investigar una vez」 en 「Investigación」.',
       // 用途：男管理员通用·首张订单待接受｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstOrder: 'Pulsa 「Aceptar」 en un pedido. Fíjate en la cantidad y, cuando la tengas, pulsa 「Entregar」.',
       // 用途：男管理员通用·出单计时未启动｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -592,22 +586,22 @@ export default {
       orderReady: 'Hay un pedido listo. Pulsa 「Entregar」.',
       // 用途：男管理员通用·已接订单缺货｜上限：多行，单段建议全角 33 以内（管理员气泡）
       orderStock: 'Faltan {left} u. de {item}. Reúnelas y pulsa 「Entregar」.',
-      // 用途：男管理员通用·面包配方研发条件不足，之后接金币不足分句｜上限：单句建议全角 20 以内（管理员气泡）
-      breadLack: 'Todavía faltan requisitos para 「{name}」.',
+      // 用途：男管理员通用·面包配方暂不能解锁，之后接普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
+      breadLack: 'Aún no se puede desbloquear 「{name}」.',
       // 用途：男管理员通用·首次出售｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstSale: 'Pulsa 「Confirmar venta」 en Almacén o 「Entregar」 en Pedidos. Basta una unidad.',
       // 用途：男管理员通用·解锁甘蔗｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstSeed: 'El objetivo es desbloquear 「Caña de azúcar」. Ábrela en 「Recetas」 y pulsa 「Investigar」 cuando puedas.',
+      firstSeed: 'El objetivo es desbloquear 「Caña de azúcar」. Pulsa 「Investigar una vez」 en 「Investigación」.',
       // 用途：男管理员通用·首次换种（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstSwitch: 'Solo está disponible el trigo. Investiga 「Caña de azúcar」 en 「Recetas」 y elígela en Campos con 「Cambiar cultivo」.',
+      firstSwitch: 'Solo está disponible el trigo. Desbloquea 「Caña de azúcar」 con 「Investigar una vez」 en Investigación y elígela en Campos con 「Cambiar cultivo」. Dos pasos.',
       // 用途：男管理员通用·设置加工保留量｜上限：多行，单段建议全角 33 以内（管理员气泡）
       reserveStock: 'La reserva guardada debe ser mayor que 0. Abre un artículo, pulsa 「Reserva de materiales」, pon una cantidad y pulsa 「Guardar」.',
       // 用途：男管理员通用·解锁3种商品配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      recipeTrio: 'Hay que desbloquear tres recetas de productos. En 「Recetas」, elige un producto pendiente y pulsa 「Investigar」 cuando tengas monedas.',
+      recipeTrio: 'Hay que desbloquear tres recetas de productos; producir no cuenta. Pulsa 「Investigar una vez」 en 「Investigación」. Solo cuentan las recetas nuevas.',
       // 用途：男管理员通用·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
       recipeNext: 'Aún tienes recetas de productos que desbloquear.',
       // 用途：男管理员通用·图鉴20种｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      codex20: 'El Catálogo cuenta los artículos desbloqueados. Reúne veinte. Pulsa 「Ver investigación」 en uno pendiente y luego 「Investigar」.',
+      codex20: 'El Catálogo cuenta los artículos desbloqueados. Reúne veinte. Pulsa 「Investigar una vez」 en Investigación; cada artículo nuevo cuenta.',
       // 用途：男管理员通用·分支品种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
       collectLocked: 'No hay variedades desbloqueadas de {branch}.',
       // 用途：男管理员通用·分支加工配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
@@ -633,17 +627,17 @@ export default {
       research: {
         female: {
           // 用途：研发管理员芙缇·研究页解锁乡村面包配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          breadRecipe: '¿Qué llevará ese pan? En 「Recetas」, abre 「Bolsa de pan rústico」 y pulsa 「Investigar」 cuando tengas monedas.',
+          breadRecipe: '¿Cómo será la receta del pan? ¡Pulsa 「Investigar una vez」 y aprenderás 「Bolsa de pan rústico」!',
           // 用途：芙缇·研究页解锁甘蔗｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          firstSeed: '¡Investiguemos la caña de azúcar! Abre 「Caña de azúcar」 en 「Recetas」 y, si te llega, pulsa 「Investigar」.',
+          firstSeed: '¡Ahora la caña de azúcar! Pulsa 「Investigar una vez」 y quedará desbloqueada.',
           // 用途：芙缇·研究页解锁3种商品配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          recipeTrio: '¡Con más recetas podrás hacer más cosas! Desbloquea tres productos en 「Recetas」 con 「Investigar」.',
+          recipeTrio: '¡Con más recetas podrás hacer más cosas! Pulsa varias veces 「Investigar una vez」. Cada receta nueva cuenta, tres en total.',
           // 用途：芙缇·研究页首次经营改良｜上限：多行，单段建议全角 33 以内（管理员气泡）
           firstTech: '¿Qué cambiará al mejorar? En 「Mejoras」, escoge una que admita mejoras y, si tienes puntos avanzados de investigación, pulsa 「Confirmar」.',
           // 用途：芙缇·研究页升级代管时长｜上限：多行，单段建议全角 33 以内（管理员气泡）
           delegationTech: '¿Podemos producir más tiempo sin conexión? En 「Mejoras」, busca 「Tiempo de gestión」 y, si tienes puntos avanzados de investigación, pulsa 「Confirmar」.',
-          // 用途：芙缇·面包配方研发条件不足，之后接金币不足分句｜上限：单句建议全角 20 以内（管理员气泡）
-          breadLack: 'Aún no puedes investigar 「{name}」. ¿Qué falta?',
+          // 用途：芙缇·面包配方暂不能解锁，之后接普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
+          breadLack: 'Aún no puedes desbloquear 「{name}」. ¿Qué falta?',
           // 用途：芙缇·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
           recipeNext: '¡Desbloquea otra receta de producto!',
           // 用途：芙缇·分支品种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
@@ -656,22 +650,22 @@ export default {
           firstTechPoints: '¿De dónde salen los puntos avanzados de investigación? ¡De 「Vender finca」! Después, abre 「Mejoras」 y pulsa 「Confirmar」.',
           // 用途：芙缇·代管时长高级研发点不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
           delegationTechPoints: 'Para producir más tiempo sin conexión, consigue puntos avanzados de investigación en 「Vender finca」. Luego elige 「Tiempo de gestión」 y pulsa 「Confirmar」.',
-          // 用途：芙缇·该任务研发已满足，{place} 为生产页｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          researchDone: '¡Ya está investigado! Vuelve a 「{place}」 y asigna la producción. ¡A ver qué sale!',
+          // 用途：芙缇·该任务目标已解锁，{place} 为生产页｜上限：多行，单段建议全角 33 以内（管理员气泡）
+          researchDone: '¡Ya está desbloqueado! Vuelve a 「{place}」 y asigna la producción. ¡A ver qué sale!',
         },
         male: {
           // 用途：研发管理员伊珞·研究页解锁乡村面包配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          breadRecipe: 'Ahora toca desbloquear la receta. Abre 「Bolsa de pan rústico」 en 「Recetas」 y pulsa 「Investigar」 cuando puedas.',
+          breadRecipe: 'Ahora solo toca desbloquear la receta; el pan, después. Pulsa 「Investigar una vez」 y 「Bolsa de pan rústico」 quedará desbloqueado.',
           // 用途：伊珞·研究页解锁甘蔗｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          firstSeed: 'El objetivo es 「Caña de azúcar」. Ábrela en 「Recetas」, revisa los requisitos y pulsa 「Investigar」 cuando tengas monedas.',
+          firstSeed: 'El objetivo es 「Caña de azúcar」. Pulsa 「Investigar una vez」 y quedará desbloqueada.',
           // 用途：伊珞·研究页解锁3种商品配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          recipeTrio: 'Tienen que ser tres recetas de productos desbloqueadas. Busca las pendientes en 「Recetas」 y pulsa 「Investigar」 cuando te llegue.',
+          recipeTrio: 'Cuentan las recetas de productos desbloqueadas, hasta tres. Pulsa 「Investigar una vez」. Solo cuentan las nuevas.',
           // 用途：伊珞·研究页首次经营改良｜上限：多行，单段建议全角 33 以内（管理员气泡）
           firstTech: 'En 「Mejoras」 se usan puntos avanzados de investigación. Elige una que puedas subir y pulsa 「Confirmar」.',
           // 用途：伊珞·研究页升级代管时长｜上限：多行，单段建议全角 33 以内（管理员气泡）
           delegationTech: 'Para producir más tiempo sin conexión, busca 「Tiempo de gestión」 en 「Mejoras」. Si tienes puntos avanzados de investigación… pulsa 「Confirmar」.',
-          // 用途：伊珞·面包配方研发条件不足，之后接金币不足分句｜上限：单句建议全角 20 以内（管理员气泡）
-          breadLack: 'Faltan requisitos para 「{name}」.',
+          // 用途：伊珞·面包配方暂不能解锁，之后接普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
+          breadLack: 'Ahora mismo no se puede desbloquear 「{name}」.',
           // 用途：伊珞·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
           recipeNext: 'Aún faltan recetas para llegar a tres.',
           // 用途：伊珞·分支品种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
@@ -684,8 +678,8 @@ export default {
           firstTechPoints: 'Los puntos avanzados de investigación se obtienen en 「Vender finca」. Después ve a 「Mejoras」 y pulsa 「Confirmar」.',
           // 用途：伊珞·代管时长高级研发点不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
           delegationTechPoints: 'Los puntos avanzados de investigación se obtienen en 「Vender finca」. Después abre 「Mejoras」, elige 「Tiempo de gestión」 y pulsa 「Confirmar」.',
-          // 用途：伊珞·该任务研发已满足，{place} 为生产页｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          researchDone: 'La investigación ya está lista. Vuelve a 「{place}」 y asigna la producción.',
+          // 用途：伊珞·该任务目标已解锁，{place} 为生产页｜上限：多行，单段建议全角 33 以内（管理员气泡）
+          researchDone: 'Ya está desbloqueado. Vuelve a 「{place}」 y asigna la producción.',
         },
       },
       warehouse: {
@@ -713,7 +707,7 @@ export default {
       estate: {
         female: {
           // 用途：庄园管理员瑟菈·图鉴20种｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          codex20: 'Completa veinte artículos del Catálogo. Abre uno pendiente, pulsa 「Ver investigación」 y luego 「Investigar」 cuando puedas.',
+          codex20: 'Completa veinte artículos del Catálogo. Pulsa 「Investigar una vez」 en Investigación; los nuevos se registran solos.',
           // 用途：瑟菈·出售庄园产值未达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
           newFarmGate: 'Aún necesitas producir más para vender. Cuando alcances el valor requerido, abre 「Vender finca」, revisa los ingresos y qué se reinicia y pulsa 「Confirmar venta」.',
           // 用途：瑟菈·出售庄园产值已达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -723,7 +717,7 @@ export default {
         },
         male: {
           // 用途：庄园管理员斐洛·图鉴20种｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          codex20: '¿Cuántos artículos faltan? Abre uno pendiente, pulsa 「Ver investigación」 y luego 「Investigar」. Llegamos a veinte y listo.',
+          codex20: '¿Cuántos artículos faltan? Pulsa 「Investigar una vez」 en Investigación; cada nuevo cuenta. Llegamos a veinte y listo.',
           // 用途：斐洛·出售庄园产值未达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
           newFarmGate: '¿Ya quieres vender? Falta un poco de producción. Cuando llegues, revisa los ingresos en 「Vender finca」 y pulsa 「Confirmar venta」.',
           // 用途：斐洛·出售庄园产值已达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -757,11 +751,11 @@ export default {
       field: {
         female: {
           // 用途：农田管理员莉芙·首次换种（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          firstSwitch: '¿Probamos otro cultivo? Ahora solo tienes trigo. Investiga 「Caña de azúcar」 en 「Recetas」 y elígela en Campos con 「Cambiar cultivo」.',
+          firstSwitch: '¿Probamos otro cultivo? Ahora solo tienes trigo. Desbloquea 「Caña de azúcar」 con 「Investigar una vez」 en Investigación y elígela en Campos con 「Cambiar cultivo」.',
         },
         male: {
           // 用途：农田管理员芮可·首次换种（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          firstSwitch: 'Faltan semillas para cambiar. Investiga 「Caña de azúcar」 en 「Recetas」 y elígela en Campos con 「Cambiar cultivo」.',
+          firstSwitch: 'Faltan semillas para cambiar. Desbloquea 「Caña de azúcar」 con 「Investigar una vez」 en Investigación y elígela en Campos con 「Cambiar cultivo」.',
         },
       },
       livestock: {
@@ -834,29 +828,29 @@ export default {
       male: 'Fabricación ya tiene el nivel. Ahora toca el otro tipo. Pulsa 「Mejorar」 y luego 「Confirmar」.',
     },
   },
-  // 研究页品质抽取与经营改良提示；qualityAll 在可全部抽取时追加在 quality 之后，{name} 为经营改良名称。
+  // 研究页「研究」页签与经营改良提示；qualityAll 在可研究多次时追加在 quality 之后，{name} 为经营改良名称。
   researchHelp: {
     robot: {
-      // 用途：机器人·品质页可抽取｜上限：单句建议全角 22 以内（管理员气泡）
-      quality: 'Tienes puntos básicos de investigación suficientes. Pulsa 「Una tirada」.',
-      // 用途：机器人·品质页可全部抽取时追加的分句｜上限：单句建议全角 14 以内（管理员气泡）
-      qualityAll: 'Para usar todos los puntos, pulsa 「Todas」.',
+      // 用途：机器人·研究页签可研究｜上限：单句建议全角 22 以内（管理员气泡）
+      quality: 'Tienes puntos básicos de investigación suficientes. Pulsa 「Investigar una vez」.',
+      // 用途：机器人·研究页签可研究多次时追加的分句｜上限：单句建议全角 14 以内（管理员气泡）
+      qualityAll: 'Para varias, pulsa 「Investigar todo」.',
       // 用途：机器人·经营改良可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
       tech: 'Ya puedes subir 「{name}」 en 「Mejoras」. Revisa el efecto y el precio y pulsa 「Confirmar」.',
     },
     female: {
-      // 用途：芙缇·品质页可抽取｜上限：单句建议全角 22 以内（管理员气泡）
-      quality: '¡Ya tienes puntos básicos de investigación para calidad! ¿Qué saldrá? Pulsa 「Una tirada」.',
-      // 用途：芙缇·品质页可全部抽取时追加的分句｜上限：单句建议全角 14 以内（管理员气泡）
-      qualityAll: 'Si no puedes esperar, pulsa 「Todas」.',
+      // 用途：芙缇·研究页签可研究｜上限：单句建议全角 22 以内（管理员气泡）
+      quality: '¡Ya tienes puntos básicos de investigación! ¿Qué saldrá esta vez? Pulsa 「Investigar una vez」.',
+      // 用途：芙缇·研究页签可研究多次时追加的分句｜上限：单句建议全角 14 以内（管理员气泡）
+      qualityAll: '¿Prisa? 「Investigar todo」.',
       // 用途：芙缇·经营改良可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
       tech: '¡Ya puedes subir 「{name}」 en 「Mejoras」! Mira qué cambia y, si te convence, pulsa 「Confirmar」.',
     },
     male: {
-      // 用途：伊珞·品质页可抽取｜上限：单句建议全角 22 以内（管理员气泡）
-      quality: 'Tienes suficientes puntos básicos de investigación para mejorar la calidad. Pulsa 「Una tirada」.',
-      // 用途：伊珞·品质页可全部抽取时追加的分句｜上限：单句建议全角 14 以内（管理员气泡）
-      qualityAll: 'Para gastar todos los puntos, pulsa 「Todas」.',
+      // 用途：伊珞·研究页签可研究｜上限：单句建议全角 22 以内（管理员气泡）
+      quality: 'Tienes puntos básicos de investigación para una investigación. Pulsa 「Investigar una vez」.',
+      // 用途：伊珞·研究页签可研究多次时追加的分句｜上限：单句建议全角 14 以内（管理员气泡）
+      qualityAll: 'Para gastarlos, 「Investigar todo」.',
       // 用途：伊珞·经营改良可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
       tech: 'Puedes subir 「{name}」 en 「Mejoras」. Revisa el precio y el efecto y pulsa 「Confirmar」.',
     },
@@ -950,8 +944,8 @@ export default {
     warehouseDown: 'Hoy ha bajado el precio de 「{name}」 en Almacén. Pulsa 「Vender」 para ver la cantidad y el precio.',
     // 用途：机器人·仓库页某物品今日售价上调｜上限：多行，单段建议全角 33 以内（管理员气泡）
     warehouseUp: 'Hoy ha subido el precio de 「{name}」 en Almacén. Pulsa 「Vender」 para ver la cantidad y el precio.',
-    // 用途：机器人·研究页有可研发项目｜上限：多行，单段建议全角 33 以内（管理员气泡）
-    research: 'Hay investigaciones disponibles. Comprueba requisitos y monedas en 「Recetas」 y pulsa 「Investigar」.',
+    // 用途：机器人·配方图谱页签上提示普通研发点够研究｜上限：多行，单段建议全角 33 以内（管理员气泡）
+    research: 'Tienes puntos básicos de investigación suficientes. En 「Investigación」, pulsa 「Investigar una vez」.',
     // 用途：机器人·行脚商未开摊｜上限：多行，单段建议全角 33 以内（管理员气泡）
     merchant: 'El mercader aún no ha abierto. Consulta qué falta en 「Apertura」.',
     orders: {
@@ -1076,10 +1070,10 @@ export default {
       },
     },
     research: {
-      // 用途：芙缇·有可研发项目｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      female: { ready: '¡Hay algo que puedes investigar! Mira qué es en 「Recetas」 y pulsa 「Investigar」 cuando puedas.' },
-      // 用途：伊珞·有可研发项目｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      male: { ready: 'Ya cumples los requisitos de algún proyecto. Revisa los requisitos y monedas en 「Recetas」 y pulsa 「Investigar」.' },
+      // 用途：芙缇·配方图谱页签上提示普通研发点够研究｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      female: { ready: '¡Ya tienes puntos básicos de investigación! Pulsa 「Investigar una vez」 en 「Investigación」, ¡quizá salga una receta nueva!' },
+      // 用途：伊珞·配方图谱页签上提示普通研发点够研究｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      male: { ready: 'Tienes puntos básicos de investigación suficientes. En 「Investigación」, pulsa 「Investigar una vez」.' },
     },
     merchant: {
       // 用途：赛琳·行脚商未开摊｜上限：多行，单段建议全角 33 以内（管理员气泡）

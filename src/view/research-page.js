@@ -1,6 +1,5 @@
 import { catalog } from '../game/world.js';
-import { researchOffer, techDefinitions, techOffer, unitPrice } from '../game/advancement.js';
-import { orderResearchPoints } from '../game/orders.js';
+import { techDefinitions, techOffer } from '../game/advancement.js';
 import { qualityDrawCost, qualityDrawOffer } from '../game/quality.js';
 import { hoursLabel } from './management-pages.js';
 import { compact } from './numbers.js';
@@ -8,20 +7,15 @@ import { t } from '../i18n/index.js';
 import { itemName, itemSubject, sourceLabel, techEffectLabel, techName, techUnitLabel } from '../i18n/game-text.js';
 import { pageLabel } from '../i18n/nav-text.js';
 
-// Names the coin shortfall; falls back to the plain message when cost or coins are unusable.
-const coinShortfall = (cost, coins) =>
-  typeof cost === 'bigint' && typeof coins === 'bigint' && cost > coins
-    ? t('research.reason.coinsMissing', { amount: compact(cost - coins) }) : t('research.reason.coinsShort');
-
 // Internal tab and filter values; each is shown through its label function.
+// 品质 is the research (draw) tab and 品种配方 the recipe atlas; the keys stay for routes and saved links.
 const recipeTab = '品种配方';
 const qualityTab = '品质';
 const techTab = '经营改良';
-const tabs = [recipeTab, qualityTab, techTab];
+const tabs = [qualityTab, recipeTab, techTab];
 const sources = ['全部', '农业', '畜牧', '水产', '矿业'];
 const kinds = ['all', 'raw', 'intermediate', 'product'];
 const techSources = ['全部', '通用', ...sources.slice(1), '市场', '行脚商', '订单'];
-const statusFilters = ['all', 'done', 'ready'];
 // Crop uses include new recipes made with previously available ingredients.
 const cropUseRanges = {
   textile: [['C', 51, 52], ['C', 57, 61], ['I', 101, 102], ['I', 109, 117],
@@ -35,7 +29,6 @@ const cropUses = ['all', ...Object.keys(cropUseRanges)];
 
 const kindLabel = (kind) => t('research.kind.' + kind);
 const cropUseLabel = (use) => t('research.cropUse.' + use);
-const statusFilterLabel = (status) => t('research.statusFilter.' + status);
 const levelText = (level) => t('research.common.level', { level });
 const sourceList = (item) => item.sources.map(sourceLabel).join(' · ');
 
@@ -134,23 +127,32 @@ for (const [id, node] of recipeResearch) {
   }
 }
 
-function hasResearchLinks(id) {
-  return Boolean(catalog.research[id]?.requires.length || researchDependents.has(id));
+// The recipe atlas shows unlocked recipes only, so every node it draws carries the unlocked status.
+function atlasNode(id, requires) {
+  return { id, label: researchName(id), icon: researchIcon(id), requires,
+    status: t('research.status.done'), tone: 'done' };
 }
 
-// The recipe with its direct prerequisites and the recipes that directly require it.
-// Only links to the recipe itself are kept; status uses each recipe's full prerequisites.
-function researchNeighborhood(w, target) {
+// Unlocked direct prerequisites and unlocked direct dependents of `id`.
+function unlockedLinks(w, id) {
   const unlocked = new Set(w.unlocked);
-  const node = (id, requires) => {
-    const own = catalog.research[id]?.requires ?? [];
-    const offer = own.every((key) => unlocked.has(key)) ? researchOffer(w, id, unlocked) : null;
-    return { id, label: researchName(id), icon: researchIcon(id), requires,
-      ...researchStatus(w, id, offer, unlocked) };
+  return {
+    before: (catalog.research[id]?.requires ?? []).filter((key) => unlocked.has(key)),
+    after: (researchDependents.get(id) ?? []).filter((key) => unlocked.has(key)),
   };
-  const before = catalog.research[target]?.requires ?? [];
-  return [...before.map((key) => node(key, [])), node(target, before),
-    ...(researchDependents.get(target) ?? []).map((key) => node(key, [target]))];
+}
+
+function hasResearchLinks(w, id) {
+  const { before, after } = unlockedLinks(w, id);
+  return Boolean(before.length || after.length);
+}
+
+// The recipe with its unlocked direct prerequisites and the unlocked recipes that directly require it.
+// Only links to the recipe itself are kept.
+function researchNeighborhood(w, target) {
+  const { before, after } = unlockedLinks(w, target);
+  return [...before.map((key) => atlasNode(key, [])), atlasNode(target, before),
+    ...after.map((key) => atlasNode(key, [target]))];
 }
 
 function showResearchTree(ui, id) {
@@ -191,84 +193,77 @@ function showResearchTree(ui, id) {
   });
 }
 
-function researchStatus(w, id, offer, unlocked = null) {
-  if (unlocked ? unlocked.has(id) : w.unlocked.includes(id)) return { status: t('research.status.done'), tone: 'done' };
-  if (offer?.eligible && offer.affordable) return { status: t('research.status.ready'), tone: 'ready' };
-  if (offer?.eligible) return { status: t('research.status.poor'), tone: 'locked' };
-  return { status: t('research.status.locked'), tone: 'locked' };
-}
-
+// Preview of an unlocked recipe: recipes are unlocked by research draws, so the detail has no unlock action
+// and no status badge.
 function researchDetails(ui, id) {
   const item = catalog.items[id];
-  const price = unitPrice(ui.w, id);
   const node = catalog.research[id];
-  const offer = researchOffer(ui.w, id);
-  const { status, tone } = researchStatus(ui.w, id, offer);
   ui.feature(researchIcon(id), (content) => {
     content.heading(researchName(id), { size: 30 });
-    content.badges([{ label: status, tone: tone === 'ready' ? 'gold' : tone === 'done' ? 'green' : 'plain' }],
-      { style: 'production' });
   }, { ratio: 0.42, surface: 'none', align: 'center', style: 'research' });
 
   ui.detailRows([
     { label: t('research.recipe.unlocks'), value: itemName(id), icon: id },
-    { label: t('research.recipe.unitPrice'), value: compact(price) },
-    { label: t('research.recipe.batchTotal'), value: compact(price * BigInt(item.output)) },
     { label: t(itemKind(item) === 'raw' ? 'research.recipe.baseCycle' : 'research.recipe.baseDuration'), value: duration(item.durationMs) },
   ], { variant: 'label' });
   if (node?.requires.length) {
     ui.heading(t('research.common.prerequisites'));
+    // Prerequisites of an unlocked recipe are unlocked too; a locked one (older save) is listed without a link.
     const prerequisites = node.requires.map((key) => ({
       label: researchName(key), icon: researchIcon(key),
-      value: t(ui.w.unlocked.includes(key) ? 'research.status.done' : 'research.status.notDone'),
-      onClick: () => showResearch(ui, key),
+      onClick: ui.w.unlocked.includes(key) ? () => showResearch(ui, key) : undefined,
     }));
     ui.detailRows(prerequisites, { variant: 'stack' });
   }
 
-  const showTree = () => {
-    if (hasResearchLinks(id)) ui.button(t('research.recipe.viewTree'), () => showResearchTree(ui, id));
-  };
-  if (!offer) {
-    if (ui.w.unlocked.includes(id)) ui.button(t('research.recipe.viewSource'), () => ui.go('图鉴', { id }));
-    showTree();
-    return;
-  }
-
-  ui.materialTable([{ id: 'coin', label: t('research.common.coin'), owned: ui.w.coins, needed: offer.coins }], { style: 'research' });
-  ui.buttons([
-    {
-      label: t('research.recipe.research'), tone: 'gold', disabled: !offer.eligible || !offer.affordable,
-      reason: !offer.eligible ? t('research.reason.researchLocked') : coinShortfall(offer.coins, ui.w.coins),
-      onClick: async () => {
-        if (await ui.action('research', id)) ui.close();
-      },
-    },
-  ], { style: 'production' });
-  showTree();
+  if (ui.w.unlocked.includes(id)) ui.button(t('research.recipe.viewSource'), () => ui.go('图鉴', { id }));
+  if (hasResearchLinks(ui.w, id)) ui.button(t('research.recipe.viewTree'), () => showResearchTree(ui, id));
 }
 
 export function showResearch(ui, id) {
   ui.dialog(researchName(id), (dialog) => researchDetails(dialog, id));
 }
 
+// New recipes first, in draw order, revealed with a gold burst (unlockReveal); then the quality gains.
+// A section without entries is left out.
 function showQualityDrawResults(ui, result) {
   ui.dialog(t('research.quality.resultTitle'), (dialog) => {
     dialog.row(t('research.quality.drawn'), t('research.quality.times', { count: compact(result.count) }));
-    dialog.scrollList(Object.entries(result.gains).sort(([a], [b]) => a.localeCompare(b)), (row, [id, gain]) => {
-      row.row(itemName(id), t('research.quality.gain', { gain: compact(gain) }), { icon: id });
-    });
+    const unlocked = result.unlocked ?? [];
+    if (unlocked.length) {
+      dialog.heading(t('research.quality.unlockedHeading'), { size: 17 });
+      // Kept on the dialog so a refresh continues the reveal instead of replaying it.
+      const startedAt = dialog.local.unlockRevealAt ??= performance.now();
+      dialog.unlockReveal(unlocked.map((id) => ({
+        icon: researchIcon(id), label: researchName(id), value: t('research.status.done'),
+      })), { startedAt });
+    }
+    const gains = Object.entries(result.gains ?? {}).sort(([a], [b]) => a.localeCompare(b));
+    if (gains.length) {
+      dialog.heading(t('research.quality.gainsHeading'), { size: 17 });
+      dialog.scrollList(gains, (row, [id, gain]) => {
+        row.row(itemName(id), t('research.quality.gain', { gain: compact(gain) }), { icon: id });
+      });
+    }
   });
+}
+
+// Basis points (1/10000) as a percentage without trailing zeros, such as 10% or 10.2%.
+function chancePercent(basisPoints) {
+  return `${Number((Number(basisPoints) / 100).toFixed(2))}%`;
+}
+
+// Some recipe can still be drawn: not unlocked yet with every prerequisite unlocked.
+function hasDrawableRecipe(world) {
+  const unlocked = new Set(world.unlocked);
+  return recipeResearch.some(([id, node]) => !unlocked.has(id) && node.requires.every((key) => unlocked.has(key)));
 }
 
 function renderQuality(ui) {
   ui.balance(t('research.common.basicPoints'), ui.w.basicResearchPoints, { variant: 'efficiency', icon: 'research-point-basic' });
-  const points = (type) => compact(orderResearchPoints(ui.w, type));
-  ui.text(t('research.quality.note', {
-    normal: points('normal'), high: points('high'), challenge: points('challenge'), cost: compact(qualityDrawCost),
-  }), { muted: true });
   const single = qualityDrawOffer(ui.w, 'single');
   const all = qualityDrawOffer(ui.w, 'all');
+  if (hasDrawableRecipe(ui.w)) ui.row(t('research.quality.unlockChance'), chancePercent(single.unlockChanceBasisPoints ?? 0));
   const drawReason = t(ui.w.basicResearchPoints < qualityDrawCost ? 'research.reason.basicPointsShort' : 'research.reason.nothingResearched');
   ui.buttons([
     { label: t('research.quality.drawOne'), tone: 'gold', disabled: !single.affordable, reason: drawReason, onClick: () => submit(single) },
@@ -291,6 +286,8 @@ function techEffect(offer, key) {
   const unitText = techUnitLabel(unit);
   const format = (value) => {
     if (unit === 'minutes') return hoursLabel(value * 60);
+    // The unlock chance moves in 0.2% steps; rounding keeps binary fractions out of the label.
+    if (effectKey === 'unlockChance') return `${Number(Number(value).toFixed(2))}%`;
     if (key === 'marketForecast') return t(value ? 'research.tech.viewable' : 'research.tech.locked');
     if (key === 'basicResearchRate') return `${value}%`;
     if (key === 'premiumSales' || key === 'merchantBargaining') return `${value.toFixed(2)} ${unitText}`;
@@ -317,7 +314,6 @@ function techRequirements(ui, definition) {
       label: t('research.tech.researched', { name: researchName(definition.item) }),
       icon: researchIcon(definition.item),
       value: t('research.common.unmet'),
-      onClick: () => showResearch(ui, definition.item),
     });
   }
   if (!rows.length) return;
@@ -377,29 +373,12 @@ function showTech(ui, definition) {
   ui.dialog(techName(definition.key), (dialog) => techDetails(dialog, definition, state));
 }
 
+// Recipe atlas nodes: unlocked recipes only, in catalog order. The tree lays out this subset afresh
+// (atlasLayout layers by prerequisites present in the list), so locked recipes leave no gaps.
 function researchNodes(w) {
   const unlocked = new Set(w.unlocked);
-  return catalogItems.map(([id]) => {
-    const requires = catalog.research[id]?.requires ?? [];
-    const offer = requires.every((key) => unlocked.has(key)) ? researchOffer(w, id, unlocked) : null;
-    return { id, label: researchName(id), icon: researchIcon(id), requires,
-      ...researchStatus(w, id, offer, unlocked) };
-  });
-}
-
-// The item and every recipe it transitively requires, with research status.
-export function researchPathNodes(w, target) {
-  const unlocked = new Set(w.unlocked);
-  const nodes = new Map();
-  (function visit(id) {
-    if (nodes.has(id)) return;
-    const requires = catalog.research[id]?.requires ?? [];
-    const offer = requires.every((key) => unlocked.has(key)) ? researchOffer(w, id, unlocked) : null;
-    nodes.set(id, { id, label: researchName(id), icon: researchIcon(id), requires,
-      ...researchStatus(w, id, offer, unlocked) });
-    requires.forEach(visit);
-  })(target);
-  return [...nodes.values()];
+  return catalogItems.filter(([id]) => unlocked.has(id))
+    .map(([id]) => atlasNode(id, catalog.research[id]?.requires ?? []));
 }
 
 function techNodes(w) {
@@ -426,15 +405,14 @@ function techNodes(w) {
   });
 }
 
+// The recipe finder lists the atlas nodes, which are unlocked recipes only; readyOnly applies to technologies.
 export function showNodeFinder(ui, active, readyOnly, onFocus, productionNodes) {
   const efficiency = active === techTab;
-  const recipes = active === recipeTab;
   ui.dialog(t('research.finder.title'), (dialog) => {
     const nodes = productionNodes ?? (efficiency ? techNodes(dialog.w) : researchNodes(dialog.w));
     const local = dialog.local;
     const source = local.source ?? sources[0];
     const kind = local.kind ?? kinds[0];
-    const status = local.status ?? statusFilters[0];
     const cropUse = local.cropUse ?? cropUses[0];
     const showCropUses = !efficiency && (source === sources[0] || source === '农业');
     const cropRanges = showCropUses ? cropUseRanges[cropUse] : undefined;
@@ -448,13 +426,9 @@ export function showNodeFinder(ui, active, readyOnly, onFocus, productionNodes) 
       (value) => select('source', value), { style: 'filter', compact: true });
     if (showCropUses) labeledTabs(dialog, cropUses, cropUseLabel, cropUse, (value) => select('cropUse', value), { style: 'filter' });
     if (!efficiency) labeledTabs(dialog, kinds, kindLabel, kind, (value) => select('kind', value), { style: 'filter' });
-    if (recipes && !readyOnly) labeledTabs(dialog, statusFilters, statusFilterLabel, status,
-      (value) => select('status', value), { style: 'filter' });
     const matches = nodes.filter((node) => {
       const { id } = node;
-      if (readyOnly && node.tone !== 'ready') return false;
-      // Recipe status tones: done is 已研发 and ready is 可研发.
-      if (!readyOnly && recipes && status !== statusFilters[0] && node.tone !== status) return false;
+      if (efficiency && readyOnly && node.tone !== 'ready') return false;
       if (efficiency) return source === sources[0] || techByKey[id].source === source;
       const item = catalog.items[id];
       const matchesSource = source === sources[0] || item.sources.includes(source);
@@ -473,13 +447,7 @@ export function showNodeFinder(ui, active, readyOnly, onFocus, productionNodes) 
 
 export function researchReadyTabs(world) {
   const readyTabs = new Set();
-  const unlocked = new Set(world.unlocked);
-  if (recipeResearch.some(([id, node]) => {
-    if (unlocked.has(id) || !node.requires.every((required) => unlocked.has(required))) return false;
-    const offer = researchOffer(world, id, unlocked);
-    return offer?.eligible && offer.affordable;
-  })) readyTabs.add(recipeTab);
-
+  // The recipe atlas is a preview with no action of its own, so it never carries the indicator.
   if (qualityDrawOffer(world).affordable) readyTabs.add(qualityTab);
 
   if (techDefinitions.some(({ key }) => {
@@ -492,10 +460,12 @@ export function researchReadyTabs(world) {
 export function renderResearch(ui, readyTabs = researchReadyTabs(ui.w)) {
   const local = ui.local;
   const { id, openResearchItem } = local;
-  const linked = id && Object.hasOwn(catalog.items, id);
-  const requested = tabs.includes(local.tab) ? local.tab : recipeTab;
-  const active = linked && (requested === techTab ||
-    (requested === qualityTab && !ui.w.unlocked.includes(id))) ? recipeTab : requested;
+  // Only an unlocked recipe links into the atlas; a locked item opens the research tab without a detail.
+  const linked = id && Object.hasOwn(catalog.items, id) && ui.w.unlocked.includes(id);
+  // The research tab opens by default; a link to an unlocked recipe without a tab opens the recipe atlas.
+  const requested = tabs.includes(local.tab) ? local.tab : linked ? recipeTab : qualityTab;
+  const active = linked && requested === techTab ? recipeTab
+    : !linked && requested === recipeTab && id && Object.hasOwn(catalog.items, id) ? qualityTab : requested;
   local.tab = active;
   local.activeResearchTab = active;
   if (linked) local.linkedResearchItem = id;
@@ -517,6 +487,8 @@ export function renderResearch(ui, readyTabs = researchReadyTabs(ui.w)) {
   if (efficiency) ui.balance(t('research.common.advancedPoints'), ui.w.researchPoints, { variant: 'efficiency', icon: 'research-point' });
   const panels = local.researchPanels ?? (local.researchPanels = {});
   const panel = panels[active] ?? (panels[active] = { all: {}, ready: {} });
+  // The 可升级 filter belongs to the technology tree; the recipe atlas already shows unlocked recipes only.
+  if (!efficiency) panel.readyOnly = false;
   const nodes = efficiency ? techNodes(ui.w) : researchNodes(ui.w);
   const select = (key) => efficiency ? showTech(ui, techByKey[key]) : showResearch(ui, key);
   const viewport = () => panel.readyOnly ? panel.ready : panel.all;
@@ -544,9 +516,9 @@ export function renderResearch(ui, readyTabs = researchReadyTabs(ui.w)) {
     groups: efficiency ? techSources.slice(1) : undefined,
     groupLabel: efficiency ? sourceLabel : undefined,
     onSelect: select, onFind: () => showNodeFinder(ui, active, panel.readyOnly, find),
-    onToggleStatus: () => {
+    onToggleStatus: efficiency ? () => {
       panel.readyOnly = !panel.readyOnly;
       ui.refresh();
-    },
+    } : undefined,
   });
 }

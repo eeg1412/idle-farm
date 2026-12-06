@@ -5,7 +5,7 @@ import {
   assignProductionBatch, clearProductionBatch, upgradeProductionBatch,
   setStationPriority, reserve, sell, sellBatch, sellFarm, synchronizeWorldCalendar, recordOrderCapacity, completeIntro,
 } from './game/world.js';
-import { research, upgradeTech } from './game/advancement.js';
+import { upgradeTech } from './game/advancement.js';
 import { localCalendarDay, resetMarket } from './game/market.js';
 import { buyMerchant, reserveMerchantSale, restockMerchant, sellMerchant, visitMerchant } from './game/merchant.js';
 import { acceptOrder, deliverOrder, deliverOfferedOrder, abandonOrder, replaceOrder, rushOrder, rushChallengeCooldown } from './game/orders.js';
@@ -89,7 +89,7 @@ const orderActions = { acceptOrder, deliverOrder, deliverOfferedOrder, abandonOr
 const actions = {
   buyFacility, upgradeFacility, assignFacility, clearFacility, buyStation, upgradeStation, arrangeStation, clearStation,
   ...productionBatchActions,
-  setStationPriority, reserve, sell, sellBatch, sellFarm, research, drawQuality, upgradeTech, resetMarket, updateSettings,
+  setStationPriority, reserve, sell, sellBatch, sellFarm, drawQuality, upgradeTech, resetMarket, updateSettings,
   buyMerchant, sellMerchant, restockMerchant, visitMerchant,
   ...orderActions,
   giftManager, giftAllManagers, claimManagerGift, claimAllManagerGifts, switchManagerAppearance,
@@ -293,7 +293,7 @@ function rewardItems(entries) {
 
 function taskRewardItems(rewards) {
   return rewardItems([['coin', rewards?.coins], ['research-point', rewards?.researchPoints],
-    ['time-capsule', rewards?.capsules]]);
+    ['research-point-basic', rewards?.basicResearchPoints], ['time-capsule', rewards?.capsules]]);
 }
 
 // Joins toast parts with 「 · 」; every reward group from every part follows the joined text in order.
@@ -474,8 +474,10 @@ function feedback(name, args, revenueBefore, after, actionResult, researchBefore
   if (__DEV_TEST_MODE__ && name === 'grantDevelopmentTools') {
     return { toast: '开发测试模式：已解锁全部科技，并追加 1T 金币', sound: 'success' };
   }
-  if (name === 'research') return { toast: t('boot.toast.researched', { item: itemName(args[0]) }), sound: 'research' };
-  if (name === 'drawQuality') return { sound: 'success', qualityDraw: actionResult };
+  // The result carries the quality gains and the recipes unlocked in draw order; the research page shows both.
+  if (name === 'drawQuality') {
+    return { sound: actionResult?.unlocked?.length ? 'research' : 'success', qualityDraw: actionResult };
+  }
   if (name === 'giftManager') return { sound: 'success', managerGift: actionResult };
   if (name === 'giftAllManagers') return { sound: 'success', giftAll: actionResult };
   if (name === 'claimManagerGift' || name === 'claimAllManagerGifts') {

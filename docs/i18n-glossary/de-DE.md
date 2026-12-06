@@ -11,7 +11,7 @@
 | 工房位 | Fertigungsplatz | 设施工位 | 自拟 |
 | 仓库 | Lager | 场所 | 模型知识 |
 | 研究 | Forschung | 界面 | 模型知识 |
-| 品种配方 | Rezepte | 界面 | 自拟 |
+| 配方图谱 | Rezepte | 界面 | 自拟 |
 | 经营改良 | Verbesserungen | 界面 | 自拟 |
 | 角色管理 | Personal | 界面 | 自拟 |
 | 任务 | Aufgaben | 界面 | 模型知识 |

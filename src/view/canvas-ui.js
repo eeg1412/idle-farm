@@ -4086,6 +4086,80 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       yieldAnchor(source) {
         yieldAnchor(parent, local, source, x + width, cursor);
       },
+      // Newly unlocked recipes, one gold card each: the icon pops in over a flash and turning gold rays,
+      // card after card. `startedAt` (performance.now() of the first showing, kept by the caller) lets a
+      // rebuilt dialog continue the reveal instead of restarting it; afterwards the faint rays keep turning
+      // slowly while the dialog is open. The per-frame update is dropped with the next build (yieldNodes).
+      unlockReveal(entries, { startedAt = performance.now() } = {}) {
+        const height = 64;
+        const iconSize = 44;
+        const rayCount = 12;
+        const duration = 1100;
+        const stagger = 180;
+        const easeOut = (p) => 1 - (1 - p) ** 3;
+        const easeBack = (p) => 1 + 2.2 * (p - 1) ** 3 + 1.2 * (p - 1) ** 2;
+        const cards = entries.map(({ icon, label, value }, index) => {
+          const top = cursor;
+          panel(parent, x, top, width, height, 0xfff4d6, palette.gold, 12);
+          const cx = x + 36;
+          const cy = top + height / 2;
+          const rays = inkGraphics();
+          for (let ray = 0; ray < rayCount; ray += 1) {
+            const angle = ray / rayCount * Math.PI * 2;
+            const spread = Math.PI / rayCount * 0.45;
+            rays.poly([0, 0, Math.cos(angle - spread) * 34, Math.sin(angle - spread) * 34,
+              Math.cos(angle + spread) * 34, Math.sin(angle + spread) * 34]);
+          }
+          rays.fill({ color: palette.gold, alpha: 0.9 });
+          rays.position.set(cx, cy);
+          const flash = inkGraphics().circle(0, 0, 26).fill({ color: 0xfffbe6, alpha: 1 });
+          flash.position.set(cx, cy);
+          const holder = new Container();
+          holder.eventMode = 'none';
+          holder.position.set(cx, cy);
+          parent.addChild(rays, flash, holder);
+          drawImage(holder, icon, -iconSize / 2, -iconSize / 2, iconSize, iconSize);
+          const textX = x + 72;
+          const textWidth = Math.max(1, width - (textX - x) - 10);
+          const name = textNode(parent, label, textX, top, textWidth, { size: 17 * scale(), weight: '800' });
+          const note = value ? textNode(parent, value, textX, top, textWidth,
+            { size: 13 * scale(), weight: '750', color: palette.green, wrap: false }) : null;
+          const textHeight = name.height + (note ? note.height + 2 : 0);
+          name.y = top + (height - textHeight) / 2;
+          if (note) note.y = name.y + name.height + 2;
+          cursor += height + rowGap;
+          return { rays, flash, holder, delay: index * stagger, settled: false };
+        });
+        // The rays keep turning slowly (one turn per spinPeriod) while the dialog stays open; the angle counts
+        // from startedAt, so a rebuilt dialog continues without a jump. Flash and icon pop play once and then hold.
+        const spinPeriod = 9000;
+        const paint = (now) => {
+          for (const card of cards) {
+            const { rays, flash, holder, delay } = card;
+            if (rays.destroyed) return false;
+            const elapsed = now - startedAt - delay;
+            rays.rotation = Math.max(0, elapsed) / spinPeriod * Math.PI * 2;
+            if (card.settled) continue;
+            const p = clamp(elapsed / duration, 0, 1);
+            rays.scale.set(0.35 + 0.65 * easeOut(p));
+            rays.alpha = p < 1 ? Math.min(1, p * 4) * (1 - 0.6 * p) : 0.4;
+            flash.scale.set(0.4 + 1.3 * p);
+            flash.alpha = p < 1 ? (1 - p) * 0.95 : 0;
+            flash.visible = p < 1;
+            holder.scale.set(p >= 0.6 ? 1 : Math.max(0, easeBack(p / 0.6)));
+            card.settled = p >= 1;
+          }
+          return true;
+        };
+        // One callback for every card. The next build clears yieldNodes (dialog closed or rebuilt), and a
+        // destroyed ray container ends it, so nothing keeps running after the result dialog is gone.
+        const update = (now) => {
+          if (!paint(now)) return false;
+          markDirty();
+          return true;
+        };
+        if (cards.length && paint(performance.now())) yieldNodes.add(update);
+      },
       goalProgress(fraction, { complete = false } = {}) {
         const height = 8;
         // An unfinished goal keeps a visible gap even when its progress rounds to 100%.
@@ -6081,7 +6155,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       const drawPage = current === '研究' ? (ui) => renderResearch(ui, readyTabs) : pages[current];
       const manager = managerPages[current];
       const draw = manager ? (ui) => {
-        renderManager(ui, manager, readyTabs.has('品种配方'), current);
+        renderManager(ui, manager, readyTabs.has('品质'), current);
         drawPage(ui);
       } : drawPage;
       scrollArea(root, left, top, w, Math.max(40, bottom - top), locals[current], draw,

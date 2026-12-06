@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { IDBFactory } from 'fake-indexeddb';
 import {
-  rate, research, researchOffer, techDefinitions, techOffer, techTotalLevels, upgradeTech,
+  rate, researchOffer, techDefinitions, techOffer, techTotalLevels, upgradeTech,
 } from '../src/game/advancement.js';
 import { objectives, settleTaskRewards, taskResearchPointRewards } from '../src/game/objectives.js';
 import { drawQuality, qualityDrawOffer } from '../src/game/quality.js';
@@ -62,7 +62,7 @@ test('legacy saves default absent mining fields and preserve earned full-tech re
     'lifetimeProductionValue', 'prestigeCredit']) assert.deepEqual(loaded[key], world[key]);
   assert.deepEqual(loaded.facilities.C, world.facilities.C);
   const full = objectives(loaded).long.find(({ id }) => id === 'techLevel1200');
-  assert.equal(full.required, 1_762n);
+  assert.equal(full.required, 1_587n);
   assert.equal(full.done, true);
   assert.equal(full.rewarded, true);
   assert.equal(settleTaskRewards(loaded).ids.includes('techLevel1200'), false);
@@ -143,12 +143,13 @@ test('mining contributes identically to direct and wall-time offline advancement
 
 test('mining tech keeps the seven water-sector budgets, prerequisites and combined speed cap', () => {
   assert.equal(techDefinitions.length, 42);
-  assert.equal(techTotalLevels, 1_762);
+  assert.equal(techTotalLevels, 1_587);
   const budget = techDefinitions.reduce((sum, { costs }) => sum + costs.reduce((a, b) => a + b, 0n), 0n);
-  assert.equal(budget, 6_723_660n);
+  assert.equal(budget, 6_298_660n);
   const mining = techDefinitions.filter(({ source }) => source === '矿业');
   assert.equal(mining.length, 7);
-  for (const definition of mining) assert.equal(definition.maxLevel, 50);
+  // The mining research manual has 15 levels; the other six mining technologies have 50.
+  for (const definition of mining) assert.equal(definition.maxLevel, definition.key === 'miningResearch' ? 15 : 50);
   assert.ok(Object.values(taskResearchPointRewards).reduce((sum, points) => sum + points, 0n) * 100n <= budget * 2n);
   const world = fundedWorld();
   world.researchPoints = budget;
@@ -173,34 +174,33 @@ test('mining tech keeps the seven water-sector budgets, prerequisites and combin
   }
 });
 
-test('mining research uses one coin handbook and enters the unchanged global quality draw pool', () => {
+test('mining recipes unlock only through research draws that match single and bulk draws', () => {
   // 30 ores, 36 intermediates and 83 mining products.
   assert.equal(miningIds.length, 149);
   const world = fundedWorld();
   world.unlocked = world.unlocked.filter((id) => id !== 'IM13');
-  const coins = BigInt(catalog.research.IM13.coins);
-  // Only the mining handbook discounts mining research; the recipe notes do not.
-  world.tech.recipeDiscount = 50;
-  assert.equal(researchOffer(world, 'IM13').coins, coins);
-  world.tech.miningResearch = 50;
-  const offer = researchOffer(world, 'IM13');
-  assert.deepEqual([offer.coins, offer.costs], [(coins + 1n) / 2n, []]);
+  // Research quotes only report prerequisites; recipes cost no coins.
+  assert.deepEqual(researchOffer(world, 'IM13'), { eligible: true, requires: [] });
+  world.tech.miningResearch = 15;
   const stock = { ...world.inventory };
-  const before = world.coins;
-  assert.ok(research(world, 'IM13'));
-  assert.equal(before - world.coins, offer.coins);
-  assert.deepEqual(world.inventory, stock);
-  assert.ok(world.unlocked.includes('IM13'));
-  assert.equal(world.quality.IM13, undefined);
+  const coins = world.coins;
   world.basicResearchPoints = 4000n;
   assert.equal(qualityDrawOffer(world).cost, 100n);
+  assert.equal(qualityDrawOffer(world).unlockChanceBasisPoints, 1300);
   const singles = structuredClone(world);
   const bulk = structuredClone(world);
-  for (let i = 0; i < 40; i += 1) assert.ok(drawQuality(singles, 'single'));
-  assert.ok(drawQuality(bulk, 'all'));
+  const unlockedBySingles = [];
+  for (let i = 0; i < 40; i += 1) {
+    const result = drawQuality(singles, 'single');
+    assert.ok(result);
+    unlockedBySingles.push(...result.unlocked);
+  }
+  assert.deepEqual(drawQuality(bulk, 'all').unlocked, unlockedBySingles);
   assert.deepEqual(bulk.quality, singles.quality);
+  assert.deepEqual(bulk.unlocked, singles.unlocked);
   assert.equal(bulk.qualityDraws, singles.qualityDraws);
   assert.equal(bulk.accountSeed, singles.accountSeed);
+  assert.deepEqual([bulk.coins, bulk.inventory], [coins, stock]);
 });
 
 test('mining saves and transfers retain quantities, snapshots, random sequence and receipts', async (t) => {

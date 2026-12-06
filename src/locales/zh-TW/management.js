@@ -252,8 +252,6 @@ export default {
     materials: '配方材料',
     // 用途：配方卡标题右侧说明，参数为已格式化数字（约 130px，14px 字）｜上限：全角 9／半角 16
     materialsAside: '{kinds} 種 · 共 {count} 件',
-    // 用途：图鉴详情未解锁时的按钮（两等分，约 141px，16px 字）｜上限：全角 8／半角 16
-    viewResearch: '查看研發',
   },
   tasks: {
     tabs: {

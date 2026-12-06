@@ -57,9 +57,9 @@ export default {
     },
     breadRecipe: {
       // 用途：任务 breadRecipe 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Bột mì còn làm được nhiều thứ. Học công thức bánh mì quê đóng túi trước để lát nữa đem nướng nhé.',
+      female: 'Bột mì còn làm được nhiều thứ. Dùng điểm NC thường nghiên cứu một lần là học được công thức bánh mì quê đóng túi, rồi mới đem nướng nhé.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Sau bột mì là hàng hóa. Mở khóa công thức bánh mì quê đóng túi trước rồi mới sản xuất.',
+      male: 'Sau bột mì là hàng hóa. Tốn điểm NC thường nghiên cứu một lần để mở công thức bánh mì quê đóng túi, sản xuất ở bước sau.',
     },
     firstBread: {
       // 用途：任务 firstBread 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
@@ -75,9 +75,9 @@ export default {
     },
     firstSale: {
       // 用途：任务 firstSale 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Bán hàng mới thu được vàng. Có vàng mới mở rộng và nghiên cứu tiếp được.',
+      female: 'Bán hàng mới thu được vàng. Có vàng mới mở rộng và nâng cấp tiếp được.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Bán hàng để thu vàng. Vàng là nguồn vốn để mở rộng và nghiên cứu.',
+      male: 'Bán hàng để thu vàng. Vàng là nguồn vốn để mở rộng và nâng cấp.',
     },
     firstPlot: {
       // 用途：任务 firstPlot 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
@@ -93,9 +93,9 @@ export default {
     },
     firstSeed: {
       // 用途：任务 firstSeed 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Trồng mỗi lúa mì thì chẳng làm được bao nhiêu thứ. Nghiên cứu mía để có thêm nguyên liệu nhé.',
+      female: 'Trồng mỗi lúa mì thì chẳng làm được bao nhiêu thứ. Nghiên cứu thêm một lần để mở mía, có thêm nguyên liệu nhé.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Hiện chỉ có lúa mì. Mở khóa mía để tăng thêm một loại nguyên liệu.',
+      male: 'Hiện chỉ có lúa mì. Nghiên cứu thêm một lần để mở mía, tăng thêm một loại nguyên liệu.',
     },
     firstSwitch: {
       // 用途：任务 firstSwitch 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
@@ -129,9 +129,9 @@ export default {
     },
     recipeTrio: {
       // 用途：任务 recipeTrio 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Có thêm công thức thì đỡ phải làm mãi một món. Dần dần gom đủ ba công thức nhé.',
+      female: 'Có thêm công thức thì đỡ phải làm mãi một món. Nghiên cứu thêm vài lần, dần gom đủ ba công thức nhé.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Tích lũy đủ ba công thức hàng hóa để có thêm lựa chọn sản xuất.',
+      male: 'Tích lũy đủ ba công thức hàng hóa rút được từ nghiên cứu để có thêm lựa chọn sản xuất.',
     },
     fieldLevel10: {
       // 用途：任务 fieldLevel10 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行

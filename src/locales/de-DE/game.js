@@ -5,7 +5,7 @@
 // 上限按 320 逻辑像素竖屏计算：任务卡片文字区约 180px（页宽 304 − 卡片内边距 20 − 配图 88 − 间距 16），
 // 标题 22px、条件 15px；大地图任务气泡宽 128px、12px 字，扣除边距与前缀「任务 · 」后约 72px；
 // 改良节点卡宽 110px（文字区 102px）、14px 字、2 行。
-// 参数：{target} 为已格式化的目标数；{count} 为品质抽取次数。
+// 参数：{target} 为已格式化的目标数；{count} 为研究次数。
 export default {
   objective: {
     firstHarvest: {
@@ -22,7 +22,7 @@ export default {
     },
     breadRecipe: {
       // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
-      title: 'Landbrot erforschen',
+      title: 'Landbrot',
       // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
       condition: 'Das Warenrezept für Landbrot freischalten',
     },
@@ -58,7 +58,7 @@ export default {
     },
     firstSeed: {
       // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
-      title: 'Zuckerrohr erforschen',
+      title: 'Zuckerrohr',
       // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
       condition: 'Zuckerrohrsaat freischalten',
     },
@@ -96,7 +96,7 @@ export default {
       // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
       title: 'Rezeptsammlung',
       // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
-      condition: 'Mindestens {target} Warenrezepte erforschen',
+      condition: 'Mindestens {target} Warenrezepte freischalten',
     },
     fieldLevel10: {
       // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
@@ -240,13 +240,13 @@ export default {
       // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
       title: 'Fertigungsrezepte',
       // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
-      condition: 'Mindestens {target} Warenrezepte erforschen',
+      condition: 'Mindestens {target} Warenrezepte freischalten',
     },
     qualityCollection: {
-      // 用途：任务页任务卡片标题，{count} 为抽取次数｜上限：每行全角 8／半角 14，最多 2 行
-      title: '{count} Qualitätsziehungen',
+      // 用途：任务页任务卡片标题，{count} 为研究次数｜上限：每行全角 8／半角 14，最多 2 行
+      title: '{count}× forschen',
       // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
-      condition: 'Insgesamt {target} Qualitätsziehungen abschließen',
+      condition: 'Insgesamt {target}-mal forschen',
     },
     milleCrepe: {
       // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
@@ -261,10 +261,10 @@ export default {
       condition: 'Alle {target} Katalogartikel freischalten',
     },
     qualityMaster: {
-      // 用途：任务页任务卡片标题，{count} 为抽取次数｜上限：每行全角 8／半角 14，最多 2 行
-      title: '{count} Qualitätsziehungen',
+      // 用途：任务页任务卡片标题，{count} 为研究次数｜上限：每行全角 8／半角 14，最多 2 行
+      title: '{count}× forschen',
       // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
-      condition: 'Insgesamt {target} Qualitätsziehungen abschließen',
+      condition: 'Insgesamt {target}-mal forschen',
     },
     threeSectorGift: {
       // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
@@ -297,28 +297,28 @@ export default {
       condition: 'Mindestens {target} Katalogartikel freischalten',
     },
     quality25: {
-      // 用途：任务页任务卡片标题，{count} 为抽取次数｜上限：每行全角 8／半角 14，最多 2 行
-      title: '{count} Qualitätsziehungen',
+      // 用途：任务页任务卡片标题，{count} 为研究次数｜上限：每行全角 8／半角 14，最多 2 行
+      title: '{count}× forschen',
       // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
-      condition: 'Insgesamt {target} Qualitätsziehungen abschließen',
+      condition: 'Insgesamt {target}-mal forschen',
     },
     quality50: {
-      // 用途：任务页任务卡片标题，{count} 为抽取次数｜上限：每行全角 8／半角 14，最多 2 行
-      title: '{count} Qualitätsziehungen',
+      // 用途：任务页任务卡片标题，{count} 为研究次数｜上限：每行全角 8／半角 14，最多 2 行
+      title: '{count}× forschen',
       // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
-      condition: 'Insgesamt {target} Qualitätsziehungen abschließen',
+      condition: 'Insgesamt {target}-mal forschen',
     },
     quality200: {
-      // 用途：任务页任务卡片标题，{count} 为抽取次数｜上限：每行全角 8／半角 14，最多 2 行
-      title: '{count} Qualitätsziehungen',
+      // 用途：任务页任务卡片标题，{count} 为研究次数｜上限：每行全角 8／半角 14，最多 2 行
+      title: '{count}× forschen',
       // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
-      condition: 'Insgesamt {target} Qualitätsziehungen abschließen',
+      condition: 'Insgesamt {target}-mal forschen',
     },
     quality400: {
-      // 用途：任务页任务卡片标题，{count} 为抽取次数｜上限：每行全角 8／半角 14，最多 2 行
-      title: '{count} Qualitätsziehungen',
+      // 用途：任务页任务卡片标题，{count} 为研究次数｜上限：每行全角 8／半角 14，最多 2 行
+      title: '{count}× forschen',
       // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
-      condition: 'Insgesamt {target} Qualitätsziehungen abschließen',
+      condition: 'Insgesamt {target}-mal forschen',
     },
     facilityLevel50: {
       // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
@@ -540,8 +540,8 @@ export default {
     orderPremium: 'Auftragsprämie',
   },
   techEffect: {
-    // 用途：改良详情弹窗效果行标签（研究页对未单列说明的改良使用）｜上限：每行全角 12／半角 21，最多 2 行
-    researchCoinDiscount: 'Forschungsrabatt',
+    // 用途：改良详情弹窗效果行标签，研究解锁新配方的概率（研究页对未单列说明的改良使用）｜上限：每行全角 12／半角 21，最多 2 行
+    unlockChance: 'Chance auf neues Rezept',
     // 用途：改良详情弹窗效果行标签（研究页对未单列说明的改良使用）｜上限：每行全角 12／半角 21，最多 2 行
     yield: 'Mehr Ertrag',
     // 用途：改良详情弹窗效果行标签（研究页对未单列说明的改良使用）｜上限：每行全角 12／半角 21，最多 2 行

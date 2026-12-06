@@ -125,10 +125,6 @@ function showSource(ui, id) {
   else ui.go('工坊', { tab: typeOf(item) === '商品' ? '工房' : '料坊', id });
 }
 
-function showResearch(ui, id) {
-  ui.go('研究', { tab: '品种配方', id });
-}
-
 function salePanel(ui, id) {
   const state = { percent: 0, pending: false, revised: false };
   ui.dialog(t('management.warehouse.sale.title', { name: itemName(id) }), (panel) => {
@@ -625,10 +621,9 @@ function renderCatalogDetail(ui, id) {
     }, { padding: 8, gap: 7 });
   }
   const hasChain = materials.length > 0 || entries.some(([, entry]) => entry.inputs[id] != null);
+  // A locked item has no link to the recipe atlas, which previews unlocked recipes only.
   ui.buttons([
-    open
-      ? { label: t('management.warehouse.detail.goProduction'), onClick: () => showSource(ui, id) }
-      : { label: t('management.catalog.viewResearch'), tone: 'gold', onClick: () => showResearch(ui, id) },
+    ...(open ? [{ label: t('management.warehouse.detail.goProduction'), onClick: () => showSource(ui, id) }] : []),
     ...(hasChain ? [{ label: t('management.warehouse.detail.chain'), onClick: () => showProductionChain(ui, id) }] : []),
   ]);
 }
@@ -695,12 +690,13 @@ const taskArt = {
 const taskTabs = ['未完成', '已完成'];
 const featuredGoals = ['buildLivestock', 'collectFish', 'firstLivestockProcessing', 'firstMixedProduct'];
 // View-side navigation detail for task buttons: research tab, focused item or tech key, workshop source.
-const recipeFocus = (id) => ({ tab: '品种配方', ...(id && { id }) });
+// Recipes are unlocked by research draws, so unlocking tasks land on the research tab.
+const drawFocus = { tab: '品质' };
 const taskFocus = {
   firstHarvest: { id: 'C01' }, firstFlour: { id: 'I01' }, firstBread: { id: 'P01' },
   milleCrepe: { id: 'P150' }, threeSectorGift: { id: 'PT50' }, miningProduct: { id: 'PM14' },
-  breadRecipe: recipeFocus('P01'), firstSeed: recipeFocus('C02'), livestockTop: recipeFocus('L10'),
-  fishTop: recipeFocus('F10'), miningTop: recipeFocus('M10'), recipeTrio: recipeFocus(), recipeCollection: recipeFocus(),
+  breadRecipe: drawFocus, firstSeed: drawFocus, livestockTop: drawFocus,
+  fishTop: drawFocus, miningTop: drawFocus, recipeTrio: drawFocus, recipeCollection: drawFocus,
   ...Object.fromEntries(Object.keys(qualityDrawTaskTargets).map((id) => [id, { tab: '品质' }])),
   ...Object.fromEntries(['firstTech', 'techLevel25', 'techLevel100', 'techLevel300', 'techLevel600', 'techLevel900',
     'techLevel1200'].map((id) => [id, { tab: '经营改良' }])),
@@ -734,9 +730,9 @@ function highestSlot(world, kinds) {
 }
 
 function taskDestination(world, goal) {
-  // A task whose item is still locked lands on the recipe the task manager names (same rule as the banner).
+  // A task whose item is still locked lands on the research tab, where the task manager's guide speaks.
   const research = !goal.done && guideResearchFocus(world, goal.id);
-  if (research) return { target: '研究', ...recipeFocus(research.step) };
+  if (research) return { target: '研究', ...drawFocus };
   const kinds = upgradeTaskKinds[goal.id];
   if (kinds) {
     const best = highestSlot(world, kinds);
@@ -797,7 +793,7 @@ export function renderTasks(ui) {
       // A claimed full-technology card shows no reward amount (docs/ui/pages/tasks.md).
       if (goal.id !== 'techLevel1200' || !goal.rewarded) {
         const rewards = [['coin', goal.rewardCoins], ['research-point', goal.rewardResearchPoints],
-          ['time-capsule', goal.rewardCapsules]].filter(([, value]) => value > 0n).map(([icon, value]) => ({ icon, value }));
+          ['research-point-basic', goal.rewardBasicResearchPoints], ['time-capsule', goal.rewardCapsules]].filter(([, value]) => value > 0n).map(([icon, value]) => ({ icon, value }));
         if (goal.gate != null && !goal.gateMet) rewards.push({ text: t('management.tasks.gate', { value: compact(goal.gate) }) });
         card.rewards(rewards, { muted: !goal.rewarded });
       }

@@ -24,9 +24,10 @@
 | 仓库 | Warehouse | 游戏术语 | 自拟 |
 | 研究 | Research | 游戏术语 | 自拟 |
 | 图鉴 | Catalog | 游戏术语 | 自拟 |
-| 品种配方 | Recipes | 游戏术语 | 自拟 |
+| 配方图谱 | Recipes | 游戏术语 | 自拟 |
 | 经营改良 | Upgrades | 游戏术语 | 自拟 |
-| 品质抽取 | Quality Draw | 游戏术语 | 自拟 |
+| 研究一次 | Research Once | 界面操作 | 自拟 |
+| 全部研究 | Research All | 界面操作 | 自拟 |
 | 代管时长 | Offline Limit | 游戏术语 | 自拟 |
 | 订单中心 | Order Center | 游戏术语 | 自拟 |
 | 行脚商 | Traveling Merchant | 游戏术语 | 自拟 |
@@ -38,7 +39,7 @@
 | 普通订单 | Normal Order | 游戏术语 | 自拟 |
 | 高额订单 | High-Value Order | 游戏术语 | 自拟 |
 | 挑战订单 | Challenge Order | 游戏术语 | 自拟 |
-| 研发 | Research | 界面操作 | 自拟 |
+| 解锁（配方） | Unlock | 界面操作 | 自拟 |
 | 加工保留量 | Processing Reserve | 界面操作 | 自拟 |
 | 查看生产链 | View Production Chain | 界面操作 | 自拟 |
 | 排产 | Schedule | 界面操作 | 自拟 |

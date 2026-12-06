@@ -2,8 +2,8 @@
 // 「」内为按钮或页面名称，界面按「」自动标红；译文中按钮名称须与对应按钮文字一致，并保留可识别的引号。
 // 「管理员气泡」：320 逻辑像素竖屏下管理员横幅气泡，文字宽约 165px，基准 14px 字，3 行内放下，超出整体缩小字号；
 // 单行约全角 11／半角 21，故正文上限写作「多行，单段建议全角 33 以内（管理员气泡）」。
-// 参数：{slot} 为「第 N 个 设施」短语（见 format.slot）；{name}、{item}、{goal}、{costName} 为物品名；{purchase}、{button} 为按钮名；
-// {place} 为设施名或页面名；{target} 为目标等级；{what} 为扩建对象；{minutes}、{left}、{coins} 为已格式化数字；{branch} 为来源分类名；
+// 参数：{slot} 为「第 N 个 设施」短语（见 format.slot）；{name}、{item}、{goal} 为物品名；{purchase}、{button} 为按钮名；
+// {place} 为设施名或页面名；{target} 为目标等级；{what} 为扩建对象；{minutes}、{left} 为已格式化数字；{branch} 为来源分类名；
 // {next} 为下一项任务的完整引导句；{text} 为引导正文。
 export default {
   format: {
@@ -58,7 +58,7 @@ export default {
       // 用途：机器人·空位排产引导（页面情境提示，未指定品种）｜上限：多行，单段建议全角 33 以内（管理员气泡）
       emptyUnnamed: '{slot} boş. 「{button}」 ile bir tür seç.',
       // 用途：机器人·目标品种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      locked: '「{name}」 kilitli. 「Tarifler」de koşulları karşıla, 「Araştır」 ve dönüp üretime al.',
+      locked: '「{name}」 kilitli. Araştırma sayfasında 「Bir Kez Araştır」, çıkınca üretime dön.',
       // 用途：机器人·目标品种生产中｜上限：多行，单段建议全角 33 以内（管理员气泡）
       running: '「{name}」 üretiliyor. Süre dolunca depoya girer ve göreve sayılır.',
       // 用途：机器人·目标品种已排产待开工｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -89,7 +89,7 @@ export default {
         // 用途：露斐·空位排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: '{slot} uygun. 「{button}」 ile 「{name}」 seç.',
         // 用途：露斐·目标未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: '「{name}」 kilitli. 「Tarifler」de bul, koşullar tamamlanınca 「Araştır」 ve üretime al.',
+        locked: '「{name}」 kilitli. Araştırma sayfasında 「Bir Kez Araştır」, çıkınca üretime al.',
         // 用途：露斐·目标生产中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 hazırlanıyor. Süre bitip depoya girince göreve sayılır.',
         // 用途：露斐·目标已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -117,7 +117,7 @@ export default {
         // 用途：维诺·空位排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: '{slot} için 「{name}」. 「{button}」 ile seç.',
         // 用途：维诺·目标未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'Önce 「{name}」 açılsın. 「Tarifler」de koşullar tamamlanınca 「Araştır」, sonra üretime dön.',
+        locked: 'Önce 「{name}」 açılsın: Araştırma sayfasında 「Bir Kez Araştır」, çıkınca üretime dön.',
         // 用途：维诺·目标生产中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 üretiliyor. Parti bitip depoya girince göreve sayılır.',
         // 用途：维诺·目标已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -143,7 +143,7 @@ export default {
         // 用途：莉芙·空田播种｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: '{slot} boş kaldı. 「{button}」 ile 「{name}」 ekelim.',
         // 用途：莉芙·作物未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: '「{name}」 tohumu yok. Araştırma › 「Tarifler」de koşullara bak, hazırsa 「Araştır」.',
+        locked: '「{name}」 tohumu yok. Araştırma sayfasında 「Bir Kez Araştır」, belki çıkar.',
         // 用途：莉芙·作物生长中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 büyüyor. Süre dolunca hasat kendiliğinden depoya girer.',
         // 用途：莉芙·作物已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -163,7 +163,7 @@ export default {
         // 用途：芮可·空田播种｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: '{slot} boş, yazık. 「{button}」 ile 「{name}」 ek.',
         // 用途：芮可·作物未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: '「{name}」 tohumu yok. Araştırma › 「Tarifler」de koşullar tamamsa 「Araştır」.',
+        locked: '「{name}」 tohumu yok. Araştırma sayfasında 「Bir Kez Araştır」, çıkınca ek.',
         // 用途：芮可·作物生长中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 büyüyor, dokunma. Süre sonunda depoya girer.',
         // 用途：芮可·作物已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -187,7 +187,7 @@ export default {
         // 用途：米绒·空栏安排养殖｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: '{slot} bomboş! 「{button}」 ile 「{name}」 getir!',
         // 用途：米绒·品种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: '「{name}」 mi yetiştireceksin? Araştırma › 「Tarifler」de koşullar tamamsa 「Araştır」!',
+        locked: '「{name}」 mi yetiştireceksin? Araştırma sayfasında 「Bir Kez Araştır」, çıkar onu!',
         // 用途：米绒·养殖中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 afiyetle yiyor! Süre dolunca ürün depoya girer!',
         // 用途：米绒·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -209,7 +209,7 @@ export default {
         // 用途：塔珀·空栏安排养殖｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: '{slot} boş. 「{name}」 yetiştirelim mi? 「{button}」 ile seç.',
         // 用途：塔珀·品种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'Önce 「{name}」 açılsın. Araştırma › 「Tarifler」de koşullar tamamsa 「Araştır」.',
+        locked: '「{name}」 kilitli. Araştırma sayfasında 「Bir Kez Araştır」, çıkınca yetiştir.',
         // 用途：塔珀·养殖中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 yetişiyor, acele yok. Süre dolunca ürün depoya girer.',
         // 用途：塔珀·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -233,7 +233,7 @@ export default {
         // 用途：缇澜·空塘安排养殖｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: '{slot} için 「{name}」! 「{button}」 ile seç!',
         // 用途：缇澜·鱼种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: '「{name}」 kilitli. Araştırma › 「Tarifler」de koşullar tamamsa 「Araştır」. Bekliyorum!',
+        locked: '「{name}」 kilitli. Araştırma sayfasında 「Bir Kez Araştır」, çıkınca ben bakarım!',
         // 用途：缇澜·养殖中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 büyüyor! Bu parti bende. Süre sonunda depoya girer.',
         // 用途：缇澜·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -255,7 +255,7 @@ export default {
         // 用途：泊恩·空塘安排养殖｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: '{slot} bomboş. 「{name}」 koyalım, 「{button}」 yeter.',
         // 用途：泊恩·鱼种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: '「{name}」 oltaya gelmez, kilitli. Araştırma › 「Tarifler」de koşullar tamamsa 「Araştır」.',
+        locked: '「{name}」 oltaya gelmez, kilitli. Araştırma sayfasında 「Bir Kez Araştır」, şansını dene.',
         // 用途：泊恩·养殖中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 büyüyor, acele ettirme. Süre sonunda depoya girer.',
         // 用途：泊恩·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -279,7 +279,7 @@ export default {
         // 用途：诺珥·空矿洞安排开采｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: '{slot}. 「{button}」 ile 「{name}」 seç.',
         // 用途：诺珥·矿种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: '「{name}」… kilitli. Araştırma › 「Tarifler」de koşullar tamamsa 「Araştır」.',
+        locked: '「{name}」… kilitli. Araştırma, 「Bir Kez Araştır」.',
         // 用途：诺珥·开采中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 çıkarılıyor. Süre dolunca depoya girer.',
         // 用途：诺珥·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -301,7 +301,7 @@ export default {
         // 用途：赛穆·空矿洞安排开采｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: '{slot} kullanılsın. 「{button}」 ile 「{name}」 seç.',
         // 用途：赛穆·矿种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: '「{name}」 kilitli. Araştırma › 「Tarifler」de koşullar tamamsa 「Araştır」 ve madene dön.',
+        locked: '「{name}」 kazılamaz. Araştırma sayfasında 「Bir Kez Araştır」, çıkınca madene dön.',
         // 用途：赛穆·开采中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 çıkarılıyor, elleme. Süre dolunca ürün depoya girer.',
         // 用途：赛穆·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -323,7 +323,7 @@ export default {
         // 用途：芮塔·空工位选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: '{slot} için 「{name}」. 「{button}」 ile seç.',
         // 用途：芮塔·配方未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: '「{name}」 kilitli. Araştırma › 「Tarifler」de koşullar tamamsa 「Araştır」.',
+        locked: '「{name}」 kilitli. Araştırma sayfasında 「Bir Kez Araştır」.',
         // 用途：芮塔·加工中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 yapılıyor. Sürenin sonunda depoya girer.',
         // 用途：芮塔·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -349,7 +349,7 @@ export default {
         // 用途：柯斐·空工位选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: 'Önce {slot} için 「{name}」 yapalım. 「{button}」 ile listeden seç.',
         // 用途：柯斐·配方未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: '「{name}」 tarifi kilitli. Araştırma › 「Tarifler」de koşullar tamamsa 「Araştır」 ve geri dön.',
+        locked: '「{name}」 tarifi kilitli. Araştırma sayfasında 「Bir Kez Araştır」, çıkınca geri dön.',
         // 用途：柯斐·加工中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 hazırlanıyor. Bu parti süre dolunca depoya girer.',
         // 用途：柯斐·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -377,7 +377,7 @@ export default {
         // 用途：塞菈·空工位选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: '{slot} temiz. 「{name}」 yapalım, 「{button}」 ile seç.',
         // 用途：塞菈·配方未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: '「{name}」 tarifi kilitli. Araştırma › 「Tarifler」de koşullar hazırsa 「Araştır」.',
+        locked: '「{name}」 tarifi yok. Araştırma sayfasında 「Bir Kez Araştır」.',
         // 用途：塞菈·制作中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 yapılıyor, elleme. Süre dolunca ürün depoya girer.',
         // 用途：塞菈·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -401,7 +401,7 @@ export default {
         // 用途：诺铎·空工位选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: '「{name}」 yapmayı göstereyim. {slot} için 「{button}」 ile listeden seç.',
         // 用途：诺铎·配方未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: '「{name}」 tarifi kilitli. Araştırma › 「Tarifler」de koşullar tamamsa 「Araştır」 ve üretime dön.',
+        locked: '「{name}」 tarifi kilitli. Araştırma sayfasında 「Bir Kez Araştır」, çıkınca üret.',
         // 用途：诺铎·制作中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 daha pişmedi, bekle. Süre sonunda ürün depoya girer.',
         // 用途：诺铎·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -417,57 +417,51 @@ export default {
       },
     },
   },
-  // 研发引导分句：按顺序拼接 need（有前置目标时）、here／go／away（所在页面）、cost（列出研发费用时）、lack（金币不足时），各为完整句。
+  // 研究引导分句：按顺序拼接 need（有前置目标时）、here／go／away（所在页面）、lack／points（普通研发点不足时），各为完整句。
   research: {
     robot: {
-      // 用途：机器人·研发引导前置说明分句｜上限：单句建议全角 20 以内（管理员气泡）
+      // 用途：机器人·研究引导前置说明分句｜上限：单句建议全角 20 以内（管理员气泡）
       dependency: '「{goal}」 için önce 「{name}」 gerek.',
-      // 用途：机器人·在研究页时的研发操作分句｜上限：单句建议全角 30 以内（管理员气泡）
-      here: '「Tarifler」de 「{name}」 seç. Koşullar tamamsa 「Araştır」.',
-      // 用途：机器人·在其他页时的研发操作分句｜上限：单句建议全角 33 以内（管理员气泡）
-      away: 'Araştırma › 「Tarifler」de 「{name}」 seç. Koşullar tamamsa 「Araştır」.',
-      // 用途：机器人·研发费用分句（矿业相关任务）｜上限：单句建议全角 20 以内（管理员气泡）
-      cost: '「{costName}」 için {coins} Altın gerek.',
-      // 用途：机器人·研发金币不足分句｜上限：单句建议全角 20 以内（管理员气泡）
-      funds: 'Altın yetersiz. Depodan ürün 「Sat」.',
+      // 用途：机器人·在研究页时的研究操作分句｜上限：单句建议全角 30 以内（管理员气泡）
+      here: '「Araştırma」 sekmesinde 「Bir Kez Araştır」. 「{name}」 çıkabilir.',
+      // 用途：机器人·在其他页时的研究操作分句｜上限：单句建议全角 33 以内（管理员气泡）
+      away: 'Araştırma sayfasında 「Bir Kez Araştır」. 「{name}」 çıkabilir.',
+      // 用途：机器人·普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
+      points: 'Araştırma Puanı yetersiz. Önce sipariş teslim et.',
     },
     female: {
-      // 用途：女管理员·研发引导前置说明分句｜上限：单句建议全角 20 以内（管理员气泡）
+      // 用途：女管理员·研究引导前置说明分句｜上限：单句建议全角 20 以内（管理员气泡）
       need: '「{goal}」 yapmak için 「{name}」 gerek.',
-      // 用途：女管理员·在研究页时的研发操作分句｜上限：单句建议全角 20 以内（管理员气泡）
-      here: 'Burada 「{name}」 seçip 「Araştır」.',
-      // 用途：女管理员·任务页引导（已带「前往」前缀）的研发操作分句｜上限：单句建议全角 22 以内（管理员气泡）
-      go: '「Tarifler」de 「{name}」 seçip 「Araştır」.',
-      // 用途：女管理员·在生产页时的研发操作分句｜上限：单句建议全角 24 以内（管理员气泡）
-      away: 'Araştırma › 「Tarifler」de 「{name}」 seçip 「Araştır」.',
-      // 用途：女管理员·研发费用分句｜上限：单句建议全角 20 以内（管理员气泡）
-      cost: '「{costName}」 için {coins} Altın gerek.',
-      // 用途：女管理员·研发金币不足分句｜上限：单句建议全角 20 以内（管理员气泡）
-      lack: 'Altın yetmiyor, önce depodan ürün 「Sat」.',
+      // 用途：女管理员·在研究页时的研究操作分句｜上限：单句建议全角 20 以内（管理员气泡）
+      here: 'Burada 「Bir Kez Araştır」, 「{name}」 çıkabilir.',
+      // 用途：女管理员·任务页引导（已带「前往」前缀）的研究操作分句｜上限：单句建议全角 22 以内（管理员气泡）
+      go: '「Bir Kez Araştır」, 「{name}」 çıkabilir.',
+      // 用途：女管理员·在生产页时的研究操作分句｜上限：单句建议全角 24 以内（管理员气泡）
+      away: 'Araştırma sayfasında 「Bir Kez Araştır」, 「{name}」 çıkabilir.',
+      // 用途：女管理员·普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
+      lack: 'Araştırma Puanı yetmiyor, önce sipariş teslim et.',
     },
     male: {
-      // 用途：男管理员·研发引导前置说明分句｜上限：单句建议全角 20 以内（管理员气泡）
+      // 用途：男管理员·研究引导前置说明分句｜上限：单句建议全角 20 以内（管理员气泡）
       need: '「{goal}」 için önce 「{name}」 lazım.',
-      // 用途：男管理员·在研究页时的研发操作分句｜上限：单句建议全角 20 以内（管理员气泡）
-      here: '「{name}」 seç ve 「Araştır」.',
-      // 用途：男管理员·任务页引导（已带「前往」前缀）的研发操作分句｜上限：单句建议全角 22 以内（管理员气泡）
-      go: '「Tarifler」de 「{name}」 seç, 「Araştır」.',
-      // 用途：男管理员·在生产页时的研发操作分句｜上限：单句建议全角 24 以内（管理员气泡）
-      away: 'Araştırma › 「Tarifler」de 「{name}」 seç, 「Araştır」.',
-      // 用途：男管理员·研发费用分句｜上限：单句建议全角 20 以内（管理员气泡）
-      cost: '「{costName}」 araştırması {coins} Altın.',
-      // 用途：男管理员·研发金币不足分句｜上限：单句建议全角 20 以内（管理员气泡）
-      lack: 'Altın yetersiz. Depodan birkaç ürün 「Sat」.',
+      // 用途：男管理员·在研究页时的研究操作分句｜上限：单句建议全角 20 以内（管理员气泡）
+      here: '「Bir Kez Araştır」, 「{name}」 çıkma olasılığı var.',
+      // 用途：男管理员·任务页引导（已带「前往」前缀）的研究操作分句｜上限：单句建议全角 22 以内（管理员气泡）
+      go: '「Bir Kez Araştır」, 「{name}」 çıkabilir.',
+      // 用途：男管理员·在生产页时的研究操作分句｜上限：单句建议全角 24 以内（管理员气泡）
+      away: 'Araştırma sayfasında 「Bir Kez Araştır」, 「{name}」 çıkabilir.',
+      // 用途：男管理员·普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
+      lack: 'Araştırma Puanı yetersiz, sipariş teslim et.',
     },
   },
   // 新手任务引导，按任务 ID。robot、female、male 为通用版本（female／male 由任务管理员等未专设台词的角色使用）；
   // roles.<角色> 为该角色专设台词，缺少的条目回退到同性别通用版本。
   // orderWaiting 三种形态：无后续任务、Next 接下一项引导、Go 先说前往的页面再接引导。
-  // recipeNext、collectLocked、processingLocked、mixedLocked 之后接研发引导分句；breadLack 之后接金币不足分句。
+  // recipeNext、collectLocked、processingLocked、mixedLocked 之后接研究引导分句；breadLack 之后接普通研发点不足分句。
   tasks: {
     robot: {
-      // 用途：机器人·「解锁乡村面包配方」任务引导｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      breadRecipe: 'Hedef 「Paketli Köy Ekmeği」 tarifini açmak. 「Tarifler」de seç, Altın yetince 「Araştır」.',
+      // 用途：机器人·「解锁乡村面包」任务引导｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      breadRecipe: 'Hedef 「Paketli Köy Ekmeği」 tarifini açmak. 「Araştırma」 sekmesinde 「Bir Kez Araştır」 yeterli.',
       // 用途：机器人·首张订单待接受｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstOrder: 'Bir sipariş seçip 「Kabul Et」. Stok tamamlanınca 「Teslim Et」.',
       // 用途：机器人·出单计时未启动｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -482,24 +476,24 @@ export default {
       orderReady: 'Teslime hazır sipariş var. Siparişi aç ve 「Teslim Et」.',
       // 用途：机器人·已接订单尚缺货｜上限：多行，单段建议全角 33 以内（管理员气泡）
       orderStock: 'Sipariş için {left} adet 「{item}」 eksik. Stok tamamlanınca 「Teslim Et」.',
-      // 用途：机器人·面包配方研发条件不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      breadLack: '「{name}」 araştırma koşulları eksik.',
-      // 用途：机器人·面包配方研发金币不足时追加的分句｜上限：单句建议全角 20 以内（管理员气泡）
-      breadLackCoins: 'Altın toplamak için depodan ürün 「Sat」.',
+      // 用途：机器人·面包配方暂不能解锁｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      breadLack: '「{name}」 şimdilik açılamıyor.',
+      // 用途：机器人·面包配方研究所需普通研发点不足时追加的分句｜上限：单句建议全角 20 以内（管理员气泡）
+      breadLackPoints: 'Araştırma Puanı yetersiz, önce sipariş teslim et.',
       // 用途：机器人·首次出售任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstSale: 'Depoda 「Sat」, miktarı seç ve 「Satışı Onayla」. Veya sipariş stokunu tamamlayıp 「Teslim Et」.',
       // 用途：机器人·解锁甘蔗任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstSeed: 'Hedef 「Şeker Kamışı」. 「Tarifler」de seç, Altın yetince 「Araştır」.',
+      firstSeed: 'Hedef 「Şeker Kamışı」nı açmak. 「Araştırma」 sekmesinde 「Bir Kez Araştır」 yeterli.',
       // 用途：机器人·首次换种任务（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstSwitch: 'Şimdilik yalnızca buğday ekilebilir. Araştırma › 「Tarifler」de 「Şeker Kamışı」nı aç. Tarlada 「Ekin Değiştir」 ile seç.',
+      firstSwitch: 'Şimdilik yalnızca buğday ekilebilir. Araştırma sayfasında 「Bir Kez Araştır」 ile 「Şeker Kamışı」nı aç. Tarlada 「Ekin Değiştir」 ile seç.',
       // 用途：机器人·设置加工保留量任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
       reserveStock: 'Bir ürünün ayrıntılarında 「Ayrılan Stok」u seç. Sıfırdan büyük miktar girip 「Kaydet」.',
       // 用途：机器人·解锁3种商品配方任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      recipeTrio: 'Üç ürün tarifi aç. 「Tarifler」de kilitli bir ürün seç, Altın yetince 「Araştır」.',
+      recipeTrio: 'Üç ürün tarifi aç. 「Araştırma」 sekmesinde 「Bir Kez Araştır」; çıkan yeni ürün tarifi sayılır.',
       // 用途：机器人·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
       recipeNext: 'Açılan ürün tarifi sayısı yetersiz.',
       // 用途：机器人·图鉴20种任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      codex20: 'Katalogda yirmi tür aç. Kilitli ürünü seçip 「Araştırmayı Gör」 ile koşullara bak. Hazırsa 「Araştır」.',
+      codex20: 'Katalogda yirmi tür aç. Araştırma sayfasında 「Bir Kez Araştır」; çıkan yeni ürünler kataloğa girer.',
       // 用途：机器人·分支品种未解锁，{branch} 为来源分类，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
       collectLocked: '{branch} türleri kilitli.',
       // 用途：机器人·分支加工配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
@@ -524,12 +518,12 @@ export default {
       earn: 'Altın yetersiz. Depodan ürün 「Sat」. Altın yetince 「{place}」 sayfasına dönüp 「{button}」.',
       // 用途：机器人·仓库页金币已够｜上限：多行，单段建议全角 33 以内（管理员气泡）
       earnDone: 'Altın yeterli. 「{place}」 sayfasına dönüp 「{button}」.',
-      // 用途：机器人·研究页该任务研发已满足，{place} 为生产页｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      researchDone: 'Araştırma tamam. 「{place}」 sayfasına dön ve üretime al.',
+      // 用途：机器人·研究页该任务目标已解锁，{place} 为生产页｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      researchDone: 'Hedef açıldı. 「{place}」 sayfasına dön ve üretime al.',
     },
     female: {
       // 用途：女管理员通用·解锁乡村面包配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      breadRecipe: 'Şimdilik tarifini öğrenelim, ekmek sonra. 「Tarifler」de 「Paketli Köy Ekmeği」ni seç, Altın yetince 「Araştır」.',
+      breadRecipe: 'Şimdilik tarifini öğrenelim, ekmek sonra. 「Araştırma」 sekmesinde 「Bir Kez Araştır」, 「Paketli Köy Ekmeği」 açılır.',
       // 用途：女管理员通用·首张订单待接受｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstOrder: 'Bir sipariş seçip 「Kabul Et」, stok hazırsa 「Teslim Et」.',
       // 用途：女管理员通用·出单计时未启动｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -544,22 +538,22 @@ export default {
       orderReady: 'Stok tamam. Siparişi açıp 「Teslim Et」.',
       // 用途：女管理员通用·已接订单缺货｜上限：多行，单段建议全角 33 以内（管理员气泡）
       orderStock: 'Sipariş alındı. {left} adet {item} eksik, tamamlanınca 「Teslim Et」.',
-      // 用途：女管理员通用·面包配方研发条件不足，之后接金币不足分句｜上限：单句建议全角 20 以内（管理员气泡）
-      breadLack: '「{name}」 araştırması için az kaldı.',
+      // 用途：女管理员通用·面包配方暂不能解锁，之后接普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
+      breadLack: '「{name}」 için az kaldı.',
       // 用途：女管理员通用·首次出售｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstSale: 'Depoda 「Sat」 ve 「Satışı Onayla」. Ya da kabul ettiğin siparişi tamamlayıp teslim et.',
       // 用途：女管理员通用·解锁甘蔗｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstSeed: 'Önce şeker kamışı açılsın. 「Tarifler」de 「Şeker Kamışı」nı seç, Altın yetince 「Araştır」.',
+      firstSeed: 'Önce şeker kamışı açılsın. 「Araştırma」 sekmesinde 「Bir Kez Araştır」 yeter.',
       // 用途：女管理员通用·首次换种（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstSwitch: 'Şimdilik yalnız buğday ekilir. Araştırma › 「Tarifler」de 「Şeker Kamışı」nı aç, tarlada 「Ekin Değiştir」 ile seç.',
+      firstSwitch: 'Şimdilik yalnız buğday ekilir. Araştırma sayfasında 「Bir Kez Araştır」 ile 「Şeker Kamışı」nı aç, tarlada 「Ekin Değiştir」 ile seç.',
       // 用途：女管理员通用·设置加工保留量｜上限：多行，单段建议全角 33 以内（管理员气泡）
       reserveStock: 'İşlemeye malzeme ayır. Bir ürün ayrıntısını aç, 「Ayrılan Stok」 için sıfırdan büyük miktar gir ve 「Kaydet」.',
       // 用途：女管理员通用·解锁3种商品配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      recipeTrio: 'Üç ürün tarifi gerek. 「Tarifler」de kilitli bir ürün seç, Altın yetince 「Araştır」. Sırayla açalım.',
+      recipeTrio: 'Üç ürün tarifi gerek. 「Araştırma」 sekmesinde birkaç kez 「Bir Kez Araştır」; yeni ürün tarifi çıkınca sayılır.',
       // 用途：女管理员通用·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
       recipeNext: 'Bir ürün tarifi daha aç.',
       // 用途：女管理员通用·图鉴20种｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      codex20: 'Kataloğa yirmi tür ekle. Kilitli ürünü seç, 「Araştırmayı Gör」 ile koşullara bak. Hazırsa 「Araştır」.',
+      codex20: 'Kataloğa yirmi tür ekle. Araştırma sayfasında 「Bir Kez Araştır」; çıkan yeni ürünler kataloğa girer.',
       // 用途：女管理员通用·分支品种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
       collectLocked: '{branch} türü henüz yok.',
       // 用途：女管理员通用·分支加工配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
@@ -583,7 +577,7 @@ export default {
     },
     male: {
       // 用途：男管理员通用·解锁乡村面包配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      breadRecipe: '「Paketli Köy Ekmeği」 tarifi açılacak, üretim sonra. 「Tarifler」de seç, Altın yetince 「Araştır」.',
+      breadRecipe: '「Paketli Köy Ekmeği」 tarifi açılacak, üretim sonra. 「Araştırma」 sekmesinde 「Bir Kez Araştır」.',
       // 用途：男管理员通用·首张订单待接受｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstOrder: 'Bir siparişi 「Kabul Et」, adedi not al. Stok yeterliyse 「Teslim Et」.',
       // 用途：男管理员通用·出单计时未启动｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -598,22 +592,22 @@ export default {
       orderReady: 'Bir sipariş hazır. 「Teslim Et」.',
       // 用途：男管理员通用·已接订单缺货｜上限：多行，单段建议全角 33 以内（管理员气泡）
       orderStock: 'Aldığın siparişe {left} adet {item} eksik. Tamamlanınca 「Teslim Et」.',
-      // 用途：男管理员通用·面包配方研发条件不足，之后接金币不足分句｜上限：单句建议全角 20 以内（管理员气泡）
-      breadLack: '「{name}」 araştırmasının koşulları eksik.',
+      // 用途：男管理员通用·面包配方暂不能解锁，之后接普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
+      breadLack: '「{name}」 şimdilik açılamaz.',
       // 用途：男管理员通用·首次出售｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstSale: 'Bir adet sat. Depoda 「Satışı Onayla」 ya da Siparişlerde 「Teslim Et」.',
       // 用途：男管理员通用·解锁甘蔗｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstSeed: 'Hedef 「Şeker Kamışı」. 「Tarifler」de seç, Altın yetince 「Araştır」.',
+      firstSeed: 'Hedef 「Şeker Kamışı」. 「Araştırma」 sekmesinde 「Bir Kez Araştır」.',
       // 用途：男管理员通用·首次换种（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstSwitch: 'Şimdilik yalnız buğday var. Araştırma › 「Tarifler」de 「Şeker Kamışı」nı aç, tarlaya dönüp 「Ekin Değiştir」 ile seç.',
+      firstSwitch: 'Şimdilik yalnız buğday var. Araştırma sayfasında 「Bir Kez Araştır」 ile 「Şeker Kamışı」nı aç, tarlaya dönüp 「Ekin Değiştir」 ile seç.',
       // 用途：男管理员通用·设置加工保留量｜上限：多行，单段建议全角 33 以内（管理员气泡）
       reserveStock: 'Kaydedilen stok sıfırdan büyük olmalı. Herhangi bir ürün ayrıntısında 「Ayrılan Stok」a miktarı gir ve 「Kaydet」.',
       // 用途：男管理员通用·解锁3种商品配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      recipeTrio: 'Üç ürün tarifi açmak gerek. 「Tarifler」de kilitli bir ürün seç, Altın yetince 「Araştır」. Üretim sayılmaz.',
+      recipeTrio: 'Üç ürün tarifi açmak gerek, üretim sayılmaz. 「Araştırma」 sekmesinde 「Bir Kez Araştır」; yalnız yeni ürün tarifi sayılır.',
       // 用途：男管理员通用·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
       recipeNext: 'Daha fazla ürün tarifi aç.',
       // 用途：男管理员通用·图鉴20种｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      codex20: 'Kataloğa yirmi açık ürün gerek. Kilitli ürünü seç, 「Araştırmayı Gör」 ile koşullara bak. Hazırsa 「Araştır」.',
+      codex20: 'Kataloğa yirmi açık ürün gerek. Araştırma sayfasında 「Bir Kez Araştır」; çıkan yeni ürünler sayılır.',
       // 用途：男管理员通用·分支品种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
       collectLocked: '{branch} türleri kilitli.',
       // 用途：男管理员通用·分支加工配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
@@ -639,16 +633,16 @@ export default {
       research: {
         female: {
           // 用途：研发管理员芙缇·研究页解锁乡村面包配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          breadRecipe: 'Ekmek tarifini merak etmiyor musun? 「Tarifler」de 「Paketli Köy Ekmeği」ni seç, Altın yetince 「Araştır」!',
+          breadRecipe: 'Ekmek tarifi nasıl acaba, merak etmiyor musun? 「Bir Kez Araştır」, 「Paketli Köy Ekmeği」 açılsın!',
           // 用途：芙缇·研究页解锁甘蔗｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          firstSeed: 'Şimdi şeker kamışını açalım! 「Tarifler」de 「Şeker Kamışı」nı seç, Altın yetince 「Araştır」.',
+          firstSeed: 'Sırada şeker kamışı var! 「Bir Kez Araştır」, hemen açılır.',
           // 用途：芙缇·研究页解锁3种商品配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          recipeTrio: 'Üç tarif açarsak daha çok şey yaparız! 「Tarifler」de kilitli ürün seç, Altın yetince 「Araştır」.',
+          recipeTrio: 'Üç tarif açarsak daha çok şey yaparız! Birkaç kez 「Bir Kez Araştır」; yeni ürün tarifi çıkınca sayılır.',
           // 用途：芙缇·研究页首次经营改良｜上限：多行，单段建议全角 33 以内（管理员气泡）
           firstTech: 'İyileştirince nasıl olur acaba? 「İyileştirmeler」de seviyesi dolmamış olanı seç, İleri Araştırma Puanı yetince 「Yükselt」!',
           // 用途：芙缇·研究页升级代管时长｜上限：多行，单段建议全角 33 以内（管理员气泡）
           delegationTech: 'Gözetim daha uzun sürebilir mi? 「İyileştirmeler」de 「Vardiya Süresi」ni seç, İleri Araştırma Puanı yetince 「Yükselt」.',
-          // 用途：芙缇·面包配方研发条件不足，之后接金币不足分句｜上限：单句建议全角 20 以内（管理员气泡）
+          // 用途：芙缇·面包配方暂不能解锁，之后接普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
           breadLack: '「{name}」 daha açılamıyor. Ne eksik acaba?',
           // 用途：芙缇·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
           recipeNext: 'Bir ürün tarifi daha açalım!',
@@ -662,22 +656,22 @@ export default {
           firstTechPoints: 'İleri Araştırma Puanı nereden mi gelir? 「Çiftliği Sat」! Puanla 「İyileştirmeler」de 「Yükselt」.',
           // 用途：芙缇·代管时长高级研发点不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
           delegationTechPoints: 'Gözetim uzasın mı? 「Çiftliği Sat」 ile İleri Araştırma Puanı al! 「Vardiya Süresi」ni seç, 「Yükselt」.',
-          // 用途：芙缇·该任务研发已满足，{place} 为生产页｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          researchDone: 'Bu araştırma tamam! 「{place}」 sayfasına dön, üretime al ve ne olacak gör!',
+          // 用途：芙缇·该任务目标已解锁，{place} 为生产页｜上限：多行，单段建议全角 33 以内（管理员气泡）
+          researchDone: 'Bu açıldı bile! 「{place}」 sayfasına dön, üretime al ve ne olacak gör!',
         },
         male: {
           // 用途：研发管理员伊珞·研究页解锁乡村面包配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          breadRecipe: 'Bu adım tarif için, ekmek sonra. 「Tarifler」de 「Paketli Köy Ekmeği」ni seç, Altın yetince 「Araştır」.',
+          breadRecipe: 'Bu adım tarif için, ekmek sonra. 「Bir Kez Araştır」, 「Paketli Köy Ekmeği」 açılır.',
           // 用途：伊珞·研究页解锁甘蔗｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          firstSeed: 'Hedef 「Şeker Kamışı」. 「Tarifler」de aç, koşulları incele. Altın yetince 「Araştır」.',
+          firstSeed: 'Hedef 「Şeker Kamışı」. 「Bir Kez Araştır」 ile açılır.',
           // 用途：伊珞·研究页解锁3种商品配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          recipeTrio: 'Üç açık ürün tarifi gerek. 「Tarifler」de kilitli bir ürün seç, Altın yetince 「Araştır」.',
+          recipeTrio: 'Açılan ürün tarifleri sayılır, üçe kadar. 「Bir Kez Araştır」; yalnız yeni ürün tarifi sayılır.',
           // 用途：伊珞·研究页首次经营改良｜上限：多行，单段建议全角 33 以内（管理员气泡）
           firstTech: 'İleri Araştırma Puanı gerek. 「İyileştirmeler」de seviyesi dolmamış olanı seç, puan yetince 「Yükselt」.',
           // 用途：伊珞·研究页升级代管时长｜上限：多行，单段建议全角 33 以内（管理员气泡）
           delegationTech: '「İyileştirmeler」de 「Vardiya Süresi」ni seç. …İleri Araştırma Puanı yetince 「Yükselt」.',
-          // 用途：伊珞·面包配方研发条件不足，之后接金币不足分句｜上限：单句建议全角 20 以内（管理员气泡）
-          breadLack: '「{name}」 araştırma koşulları eksik.',
+          // 用途：伊珞·面包配方暂不能解锁，之后接普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
+          breadLack: '「{name}」 şu an açılamıyor.',
           // 用途：伊珞·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
           recipeNext: 'Henüz üç ürün tarifi yok.',
           // 用途：伊珞·分支品种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
@@ -690,8 +684,8 @@ export default {
           firstTechPoints: 'İleri Araştırma Puanı için 「Çiftliği Sat」. Puan gelince 「İyileştirmeler」de 「Yükselt」.',
           // 用途：伊珞·代管时长高级研发点不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
           delegationTechPoints: 'İleri Araştırma Puanı 「Çiftliği Sat」 ile gelir. 「İyileştirmeler」de 「Vardiya Süresi」ni seç, 「Yükselt」.',
-          // 用途：伊珞·该任务研发已满足，{place} 为生产页｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          researchDone: 'Araştırma tamam. 「{place}」 sayfasına dön ve üretime al.',
+          // 用途：伊珞·该任务目标已解锁，{place} 为生产页｜上限：多行，单段建议全角 33 以内（管理员气泡）
+          researchDone: 'Bu açıldı. 「{place}」 sayfasına dön ve üretime al.',
         },
       },
       warehouse: {
@@ -719,7 +713,7 @@ export default {
       estate: {
         female: {
           // 用途：庄园管理员瑟菈·图鉴20种｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          codex20: 'Katalogda yirmi tür aç. Kilitli ürünü seç, 「Araştırmayı Gör」 ile koşullara bak. Hazırsa 「Araştır」.',
+          codex20: 'Katalogda yirmi tür aç, açılan her tür sayılır. Araştırma sayfasında 「Bir Kez Araştır」; çıkan yeni ürünler kataloğa girer.',
           // 用途：瑟菈·出售庄园产值未达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
           newFarmGate: 'Devir için biraz daha üret. Değer yetince 「Çiftliği Sat」ta gelir ve sıfırlananlara bak, 「Satışı Onayla」.',
           // 用途：瑟菈·出售庄园产值已达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -729,7 +723,7 @@ export default {
         },
         male: {
           // 用途：庄园管理员斐洛·图鉴20种｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          codex20: 'Katalogda kaç tür kaldı? Kilitli üründe 「Araştırmayı Gör」, koşullar tamamsa 「Araştır」. Toplam yirmi tür gerek.',
+          codex20: 'Katalogda kaç tür kaldı? Araştırma sayfasında 「Bir Kez Araştır」; çıkan yeni ürünler sayılır. Toplam yirmi tür gerek.',
           // 用途：斐洛·出售庄园产值未达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
           newFarmGate: 'Şimdiden devir mi? Biraz daha üret. Değer yetince 「Çiftliği Sat」ta gelire bak, 「Satışı Onayla」.',
           // 用途：斐洛·出售庄园产值已达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -763,11 +757,11 @@ export default {
       field: {
         female: {
           // 用途：农田管理员莉芙·首次换种（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          firstSwitch: 'Başka ekin mi istersin? Şimdilik buğday var. Araştırma › 「Tarifler」de 「Şeker Kamışı」nı aç, tarlada 「Ekin Değiştir」 ile seç.',
+          firstSwitch: 'Başka ekin mi istersin? Şimdilik buğday var. Araştırma sayfasında 「Bir Kez Araştır」 ile 「Şeker Kamışı」nı aç, tarlada 「Ekin Değiştir」 ile seç.',
         },
         male: {
           // 用途：农田管理员芮可·首次换种（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          firstSwitch: 'Başka tohum yok. Araştırma › 「Tarifler」de 「Şeker Kamışı」nı aç, tarlada 「Ekin Değiştir」 ile seç.',
+          firstSwitch: 'Başka tohum yok. Araştırma sayfasında 「Bir Kez Araştır」 ile 「Şeker Kamışı」nı aç, tarlada 「Ekin Değiştir」 ile seç.',
         },
       },
       livestock: {
@@ -840,29 +834,29 @@ export default {
       male: 'Atölye tezgâhları tamam. Diğer türde 「Yükselt」, sonra açılan pencerede 「Yükselt」.',
     },
   },
-  // 研究页品质抽取与经营改良提示；qualityAll 在可全部抽取时追加在 quality 之后，{name} 为经营改良名称。
+  // 研究页「研究」页签与经营改良提示；qualityAll 在可研究多次时追加在 quality 之后，{name} 为经营改良名称。
   researchHelp: {
     robot: {
-      // 用途：机器人·品质页可抽取｜上限：单句建议全角 22 以内（管理员气泡）
-      quality: 'Araştırma Puanı yeterli. 「Bir Kez Çek」.',
-      // 用途：机器人·品质页可全部抽取时追加的分句｜上限：单句建议全角 14 以内（管理员气泡）
-      qualityAll: 'Toplu çekim için 「Tümünü Çek」.',
+      // 用途：机器人·研究页签可研究｜上限：单句建议全角 22 以内（管理员气泡）
+      quality: 'Araştırma Puanı yeterli. 「Bir Kez Araştır」.',
+      // 用途：机器人·研究页签可研究多次时追加的分句｜上限：单句建议全角 14 以内（管理员气泡）
+      qualityAll: 'Toplu için 「Tümünü Araştır」.',
       // 用途：机器人·经营改良可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
       tech: '「İyileştirmeler」de 「{name}」 yükseltilebilir. Etki ve fiyata bak, 「Yükselt」.',
     },
     female: {
-      // 用途：芙缇·品质页可抽取｜上限：单句建议全角 22 以内（管理员气泡）
-      quality: 'Kalite çekmeye Araştırma Puanı yetiyor. Ne çıkacak acaba? 「Bir Kez Çek」!',
-      // 用途：芙缇·品质页可全部抽取时追加的分句｜上限：单句建议全角 14 以内（管理员气泡）
-      qualityAll: 'Bekleyemezsen 「Tümünü Çek」.',
+      // 用途：芙缇·研究页签可研究｜上限：单句建议全角 22 以内（管理员气泡）
+      quality: 'Araştırmaya Araştırma Puanı yetiyor. Ne çıkacak acaba? 「Bir Kez Araştır」!',
+      // 用途：芙缇·研究页签可研究多次时追加的分句｜上限：单句建议全角 14 以内（管理员气泡）
+      qualityAll: 'Bekleyemezsen 「Tümünü Araştır」.',
       // 用途：芙缇·经营改良可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
       tech: '「İyileştirmeler」de 「{name}」 bir seviye daha çıkabilir! Etkiye bak, istersen 「Yükselt」!',
     },
     male: {
-      // 用途：伊珞·品质页可抽取｜上限：单句建议全角 22 以内（管理员气泡）
-      quality: 'Bir kalite çekimine Araştırma Puanı yetiyor. 「Bir Kez Çek」.',
-      // 用途：伊珞·品质页可全部抽取时追加的分句｜上限：单句建议全角 14 以内（管理员气泡）
-      qualityAll: 'Puanları kullanmak için 「Tümünü Çek」.',
+      // 用途：伊珞·研究页签可研究｜上限：单句建议全角 22 以内（管理员气泡）
+      quality: 'Bir araştırmaya Araştırma Puanı yetiyor. 「Bir Kez Araştır」.',
+      // 用途：伊珞·研究页签可研究多次时追加的分句｜上限：单句建议全角 14 以内（管理员气泡）
+      qualityAll: 'Hepsine 「Tümünü Araştır」.',
       // 用途：伊珞·经营改良可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
       tech: '「İyileştirmeler」de 「{name}」 hazır. Etki ve fiyatı incele, 「Yükselt」.',
     },
@@ -956,8 +950,8 @@ export default {
     warehouseDown: '「{name}」 bugün depoda daha ucuza gider. 「Sat」 ile adet ve fiyata bak.',
     // 用途：机器人·仓库页某物品今日售价上调｜上限：多行，单段建议全角 33 以内（管理员气泡）
     warehouseUp: '「{name}」 bugün depoda daha pahalıya gider. 「Sat」 ile adet ve fiyata bak.',
-    // 用途：机器人·研究页有可研发项目｜上限：多行，单段建议全角 33 以内（管理员气泡）
-    research: 'Araştırılabilir tarif var. 「Tarifler」de önkoşullara ve Altına bak, sonra 「Araştır」.',
+    // 用途：机器人·配方图谱页签上提示普通研发点够研究｜上限：多行，单段建议全角 33 以内（管理员气泡）
+    research: 'Araştırma Puanı yeterli. 「Araştırma」 sekmesinde 「Bir Kez Araştır」.',
     // 用途：机器人·行脚商未开摊｜上限：多行，单段建议全角 33 以内（管理员气泡）
     merchant: 'Gezgin Tüccar henüz tezgâh açmadı. 「Geliş Koşulları」na bak.',
     orders: {
@@ -1082,10 +1076,10 @@ export default {
       },
     },
     research: {
-      // 用途：芙缇·有可研发项目｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      female: { ready: 'Araştırılabilir bir tarif var! 「Tarifler」de bul, koşulları karşıladıysan 「Araştır」!' },
-      // 用途：伊珞·有可研发项目｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      male: { ready: 'Araştırma hazır. 「Tarifler」de önkoşullara ve Altına bak, sonra 「Araştır」.' },
+      // 用途：芙缇·配方图谱页签上提示普通研发点够研究｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      female: { ready: 'Araştırma Puanı yetti! 「Araştırma」 sekmesinde 「Bir Kez Araştır」, belki yeni tarif çıkar!' },
+      // 用途：伊珞·配方图谱页签上提示普通研发点够研究｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      male: { ready: 'Araştırmaya Araştırma Puanı yetiyor. 「Araştırma」 sekmesinde 「Bir Kez Araştır」.' },
     },
     merchant: {
       // 用途：赛琳·行脚商未开摊｜上限：多行，单段建议全角 33 以内（管理员气泡）

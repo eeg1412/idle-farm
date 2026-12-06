@@ -3,10 +3,13 @@ import test from 'node:test';
 import catalog from '../src/content/game-data.json' with { type: 'json' };
 import { basicResearchRatePercent, unitPrice } from '../src/game/advancement.js';
 import { managerGiftRemaining } from '../src/game/managers.js';
+import { localCalendarDay } from '../src/game/market.js';
 import { objectives, settleTaskRewards } from '../src/game/objectives.js';
+import { drawQuality, qualityDrawOffer } from '../src/game/quality.js';
 import {
-  abandonOrder, acceptOrder, canDeliverOrder, canReplaceOrder, challengeCooldownMs, deliverOrder, hasDeliverableOrder,
-  orderItemTags, orderRushCost, raiseOrderCapacity, replaceOrder, rushOrder,
+  abandonOrder, acceptOrder, addUnlockChallenge, canDeliverOrder, canReplaceOrder, challengeCooldownMs, deliverOrder,
+  hasDeliverableOrder,
+  orderItemTags, orderRushCost, raiseOrderCapacity, replaceOrder, rushOrder, synchronizeOrders,
 } from '../src/game/orders.js';
 import {
   advanceWorld, arrangeStation, buyStation, farmSaleOffer, newWorld, orderStandardTime, productionDurationMs, sellFarm,
@@ -83,7 +86,7 @@ test('midnight resets quotas before simultaneous completions price the first sta
   world.orders.replaced = 1;
   world.orders.sequence = 4n;
   world.coins = 1_000_000n;
-  world.unlocked.push('I02', 'P01', 'P02');
+  world.unlocked.push('I02', 'P01', 'P02', 'P03');
   world.inventory = { I01: 3n, I02: 1n };
   assert.ok(buyStation(world, 'P'));
   assert.ok(arrangeStation(world, 'P', 1, 'P02'));
@@ -99,9 +102,12 @@ test('midnight resets quotas before simultaneous completions price the first sta
   updateWorldWallTime(world, start + 64_000 + halfHour);
   updateWorldWallTime(offline, start + 64_000 + halfHour);
   assert.deepEqual(offline.orders, world.orders);
-  // The timed checkpoint adds the second high order, then a challenge once any candidate exists.
+  // The timed checkpoint adds the second high order, then a timed challenge for the researched product
+  // not made this run.
   assert.deepEqual(world.orders.active.map(({ type }) => type), ['high', 'high', 'challenge']);
   assert.deepEqual(world.orders.active.filter(({ type }) => type === 'high').map(({ item }) => item), ['P01', 'P02']);
+  assert.deepEqual(world.orders.active.filter(({ type }) => type === 'challenge').map(({ item, origin }) => [item, origin]),
+    [['P03', 'timed']]);
 });
 
 test('an offline half-hour offer cannot see a later pending completion in the same catch-up', () => {
@@ -132,7 +138,7 @@ test('an offline half-hour offer cannot see a later pending completion in the sa
 test('migration keeps zero-stock products and long tasks without starting the timer or refunding quota on handover', () => {
   const world = newWorld(afternoon);
   world.inventory = { P02: 0n, P03: 2n, I01: 4n };
-  world.unlocked.push('P01', 'P02', 'P03');
+  world.unlocked.push('P01', 'P02', 'P03', 'P04');
   world.taskRewards = objectives(world).guide.filter(({ id }) => id !== 'firstOrder').map(({ id }) => id);
   const legacy = encodeWorldRecord(world);
   delete legacy.orders;
@@ -161,10 +167,11 @@ test('migration keeps zero-stock products and long tasks without starting the ti
   assert.ok(acceptOrder(loaded, replacement.id));
   assert.equal(canReplaceOrder(loaded, replacement.id), false);
   advanceWorld(loaded, 31_000 + 2 * halfHour);
-  // The first timed checkpoint adds a high order and one challenge (near in research); the second only a
-  // high order.
+  // The first timed checkpoint adds a high order and one timed challenge (the researched product P04 not
+  // made this run); the second only a high order.
   const types = loaded.orders.active.map(({ type }) => type);
   assert.deepEqual(types, ['high', 'high', 'challenge', 'high']);
+  assert.equal(loaded.orders.active[2].item, 'P04');
   assert.ok(sellFarm(loaded, farmSaleOffer(loaded)));
   assert.deepEqual(loaded.orders.active, []);
   assert.deepEqual(loaded.orders.candidates, []);
@@ -208,33 +215,19 @@ test('order size is the smaller of half the run value and 8-24 hours of the peak
   assert.deepEqual(restored.orders.capacity, {});
 });
 
-// Recipes still to research for a product: itself and its transitive prerequisites not yet unlocked.
-function missingResearch(world, id) {
-  const unlocked = new Set(world.unlocked);
-  const missing = new Set();
-  (function visit(key) {
-    if (missing.has(key) || unlocked.has(key)) return;
-    missing.add(key);
-    for (const required of catalog.research[key]?.requires ?? []) visit(required);
-  })(id);
-  return [...missing];
-}
-
-// Challenge targets stay within three research steps whenever such untried products exist.
+// Timed challenge targets are researched products with no recorded capacity this run.
 function assertChallengeTargets(world, targets, candidates) {
-  const gaps = Object.keys(catalog.items).filter((id) => catalog.items[id].kind.startsWith('P') &&
-    !candidates.includes(id)).map((id) => missingResearch(world, id).length);
-  const limit = Math.max(3, Math.min(...gaps));
   for (const item of targets) {
     assert.ok(!candidates.includes(item));
-    assert.ok(missingResearch(world, item).length <= limit);
+    assert.ok(world.unlocked.includes(item));
   }
 }
 
 test("after today's high orders a checkpoint adds one challenge and a small normal order", () => {
   const world = newWorld(afternoon);
-  // P02 and P03 join the candidates below, so their recipes are researched as in real play.
-  world.unlocked.push('P01', 'I02', 'I03', 'P02', 'P03');
+  // P02 and P03 join the candidates below, so their recipes are researched as in real play; P04 stays a
+  // researched product never made this run.
+  world.unlocked.push('P01', 'I02', 'I03', 'P02', 'P03', 'P04');
   world.inventory = { I01: 2n };
   world.orders.generated = 3;
   assert.ok(arrangeStation(world, 'P', 0, 'P01'));
@@ -251,21 +244,19 @@ test("after today's high orders a checkpoint adds one challenge and a small norm
   // The target is chosen against the candidates at generation time.
   assertChallengeTargets(world, targets, ['P01']);
   raiseOrderCapacity(world, [{ id: 'P02', produced: 10_000n }, { id: 'P03', produced: 10_000n }]);
-  const candidates = ['P01', 'P02', 'P03'];
   advanceWorld(world, due + halfHour);
   // With a challenge already on offer, the next checkpoint only adds a normal order.
   assert.deepEqual(world.orders.active.map(({ type }) => type), ['challenge', 'normal', 'normal']);
   const normal = world.orders.active.find(({ type }) => type === 'normal');
   for (const challenge of challenges) {
-    // Eight times plus one per missing research step, without a coin bonus; the pioneer reward is
-    // 100 + 100 × gap basic research points.
-    const gap = BigInt(missingResearch(world, challenge.item).length);
+    // Thirteen times plus the order premium level, without a coin bonus or pioneer reward.
     const price = BigInt(catalog.items[challenge.item].price);
+    assert.equal(challenge.origin, 'timed');
     assert.equal(challenge.bonus, 0n);
-    assert.equal(challenge.pioneer, 100n + 100n * gap);
-    assert.equal(challenge.reward, challenge.count * ((price * (80n + 10n * gap) + 5n) / 10n));
-    assert.equal(challenge.capsules, 1000n);
-    assert.equal(challenge.rewardRate, Number((80n + 10n * gap) * 10n));
+    assert.ok(!Object.hasOwn(challenge, 'pioneer'));
+    assert.equal(challenge.reward, challenge.count * ((price * 130n + 5n) / 10n));
+    assert.equal(challenge.capsules, 2000n);
+    assert.equal(challenge.rewardRate, 1300);
     assert.ok(!Object.hasOwn(challenge, 'standardMs'));
   }
   // A normal order asks for 1-4 hours of the recorded peak and pays twice the unit price.
@@ -278,17 +269,14 @@ test("after today's high orders a checkpoint adds one challenge and a small norm
   assert.equal(world.orders.generated, 3);
   const restored = decodeWorldRecord(encodeWorldRecord(world));
   assert.deepEqual(restored.orders, world.orders);
-  // An offered challenge can be replaced by another untried product.
-  assert.ok(canReplaceOrder(world, challenges[0].id));
+  // Challenges cannot be replaced; a refusal changes nothing.
+  assert.equal(canReplaceOrder(world, challenges[0].id), false);
   const replaced = decodeWorldRecord(encodeWorldRecord(world));
-  assert.ok(replaceOrder(replaced, challenges[0].id));
-  const replacement = replaced.orders.active.find(({ id }) => id === replaced.orders.sequence.toString());
-  assert.equal(replacement.type, 'challenge');
-  assert.ok(!targets.includes(replacement.item));
-  assertChallengeTargets(replaced, [replacement.item], candidates);
-  assert.equal(replaced.orders.replaced, 1);
-  // Delivering a challenge pays its fixed coin reward, grants 200 plus the pioneer reward in basic research
-  // points scaled by the basic research rate, grants capsules once per product and boosts high orders.
+  assert.equal(replaceOrder(replaced, challenges[0].id), false);
+  assert.deepEqual(replaced.orders, restored.orders);
+  assert.equal(replaced.orders.replaced, 0);
+  // Delivering a challenge pays its fixed coin reward, grants 300 basic research points scaled by the
+  // basic research rate, grants 2,000 capsules once per product and boosts high orders.
   const delivered = decodeWorldRecord(encodeWorldRecord(world));
   const [first] = challenges;
   assert.ok(acceptOrder(delivered, first.id));
@@ -296,9 +284,9 @@ test("after today's high orders a checkpoint adds one challenge and a small norm
   delivered.inventory[first.item] = first.count;
   const before = { coins: delivered.coins, capsules: delivered.capsules, points: delivered.basicResearchPoints };
   assert.ok(deliverOrder(delivered, first.id));
-  assert.deepEqual([delivered.coins - before.coins, delivered.capsules - before.capsules], [first.reward, 1000n]);
+  assert.deepEqual([delivered.coins - before.coins, delivered.capsules - before.capsules], [first.reward, 2000n]);
   assert.equal(delivered.basicResearchPoints - before.points,
-    (200n + first.pioneer) * BigInt(basicResearchRatePercent(delivered)) / 100n);
+    300n * BigInt(basicResearchRatePercent(delivered)) / 100n);
   assert.deepEqual(delivered.challengeCapsuleItems, [first.item]);
   assert.deepEqual([delivered.orders.boost, delivered.orders.delivered], [{ [first.item]: 3 }, {}]);
   const reloaded = decodeWorldRecord(encodeWorldRecord(delivered));
@@ -360,7 +348,7 @@ test('high orders decay with repeated deliveries and spend a challenge boost', (
 
 test('time capsules bring the next order checkpoint forward', () => {
   const world = newWorld(afternoon);
-  world.unlocked.push('P01');
+  world.unlocked.push('P01', 'P03');
   world.inventory = { I01: 2n };
   // Before the first product there is no timer to rush.
   assert.equal(orderRushCost(world), null);
@@ -382,7 +370,7 @@ test('time capsules bring the next order checkpoint forward', () => {
   assert.ok(rushOrder(world));
   assert.deepEqual([world.capsules, world.clockMs, world.orders.generated, world.orders.nextAttemptMs],
     [2_000n, rushedAt, 2, rushedAt + halfHour]);
-  // The rushed checkpoint adds the second high order and, with candidates present, a challenge.
+  // The rushed checkpoint adds the second high order and a timed challenge for the researched P03.
   assert.deepEqual(world.orders.active.map(({ type }) => type), ['high', 'high', 'challenge']);
   assert.deepEqual(world.orders.active.filter(({ type }) => type === 'high').map(({ item }) => item), ['P01', 'P02']);
   // With every candidate already asked for and a challenge on offer, the next checkpoint cannot generate
@@ -412,4 +400,121 @@ test('orders saved before order types load as high orders', () => {
   assert.deepEqual([loaded.orders.challengeHoldUntilMs, loaded.orders.delivered, loaded.orders.boost,
     loaded.challengeCapsuleItems], [null, {}, {}, []]);
   assert.ok(!Object.hasOwn(loaded.orders, 'challengeHold'));
+});
+
+test('the opening draws unlock bread then sugarcane and the bread unlock challenge outlives days and farm sales', () => {
+  const world = newWorld(afternoon);
+  world.basicResearchPoints = 200n;
+  const offer = qualityDrawOffer(world);
+  assert.equal(offer.unlockChanceBasisPoints, 1000);
+  const first = drawQuality(world, 'single', offer);
+  assert.deepEqual([first.count, first.gains, first.unlocked], [1n, {}, ['P01']]);
+  assert.ok(world.unlocked.includes('P01'));
+  // The unlock challenge takes the next order ID but no quota; with no run value it asks for one piece.
+  const [challenge] = world.orders.active;
+  const price = BigInt(catalog.items.P01.price);
+  assert.deepEqual([challenge.id, challenge.type, challenge.origin, challenge.item, challenge.status, challenge.count],
+    ['1', 'challenge', 'unlock', 'P01', 'offered', 1n]);
+  assert.deepEqual([challenge.reward, challenge.rewardRate, challenge.bonus, challenge.capsules],
+    [(price * 130n + 5n) / 10n, 1300, 0n, 2000n]);
+  assert.ok(!Object.hasOwn(challenge, 'pioneer'));
+  assert.deepEqual([world.orders.sequence, world.orders.generated, world.orders.nextAttemptMs], [1n, 0, null]);
+  assert.equal(canReplaceOrder(world, challenge.id), false);
+  assert.equal(replaceOrder(world, challenge.id), false);
+  // The second draw unlocks sugarcane, which is not a product and adds no order.
+  const second = drawQuality(world, 'single');
+  assert.deepEqual(second.unlocked, ['C02']);
+  assert.deepEqual([world.orders.active.length, world.basicResearchPoints, world.qualityDraws], [1, 0n, 2n]);
+  // An unlock challenge saved before this run's first checkpoint loads back unchanged.
+  const restored = decodeWorldRecord(encodeWorldRecord(world));
+  assert.deepEqual(restored.orders, world.orders);
+  // A day change keeps the offered unlock challenge.
+  synchronizeOrders(restored, localCalendarDay(afternoon + 86_400_000));
+  assert.deepEqual(restored.orders.active, [challenge]);
+  // Selling the farm keeps it with its status, count and reward.
+  assert.ok(acceptOrder(restored, challenge.id));
+  restored.legacyGuideCompleted = true;
+  assert.ok(sellFarm(restored, farmSaleOffer(restored)));
+  assert.deepEqual(restored.orders.active, [{ ...challenge, status: 'locked' }]);
+  assert.deepEqual([restored.orders.candidates, restored.orders.nextAttemptMs], [[], null]);
+  const sold = decodeWorldRecord(encodeWorldRecord(restored));
+  assert.deepEqual(sold.orders, restored.orders);
+  // Abandoning an unlock challenge removes it without a cooldown.
+  assert.ok(abandonOrder(sold, challenge.id));
+  assert.deepEqual([sold.orders.active, sold.orders.challengeHoldUntilMs], [[], null]);
+  // Delivering one grants 300 scaled basic research points and the first-completion capsules.
+  const delivered = decodeWorldRecord(encodeWorldRecord(restored));
+  delivered.inventory.P01 = 1n;
+  const before = { points: delivered.basicResearchPoints, capsules: delivered.capsules };
+  assert.ok(deliverOrder(delivered, challenge.id));
+  assert.deepEqual([delivered.basicResearchPoints - before.points, delivered.capsules - before.capsules],
+    [300n, 2000n]);
+  assert.deepEqual(delivered.challengeCapsuleItems, ['P01']);
+});
+
+test('timed challenges skip unlock challenge products and count only timed challenges', () => {
+  const world = newWorld(afternoon);
+  world.unlocked.push('P01', 'I02', 'P02');
+  world.inventory = { I01: 2n };
+  assert.ok(addUnlockChallenge(world, 'P02'));
+  assert.equal(addUnlockChallenge(world, 'P02'), false);
+  assert.equal(addUnlockChallenge(world, 'C01'), false);
+  assert.ok(arrangeStation(world, 'P', 0, 'P01'));
+  advanceWorld(world, world.stations.P[0].batch.end);
+  assert.deepEqual(world.orders.active.map(({ type, item }) => [type, item]), [['challenge', 'P02'], ['high', 'P01']]);
+  const due = world.orders.nextAttemptMs;
+  // The only researched product not made this run already has an unlock challenge.
+  advanceWorld(world, due);
+  assert.equal(world.orders.active.length, 2);
+  world.unlocked.push('P03');
+  advanceWorld(world, due + halfHour);
+  const timed = world.orders.active.at(-1);
+  assert.deepEqual([timed.type, timed.origin, timed.item], ['challenge', 'timed', 'P03']);
+  // Accepting the timed challenge keeps the offered unlock challenge.
+  assert.ok(acceptOrder(world, timed.id));
+  assert.deepEqual(world.orders.active.map(({ origin, status }) => [origin ?? null, status]),
+    [['unlock', 'offered'], [null, 'offered'], ['timed', 'locked']]);
+  // Older challenges load as timed challenges without their pioneer reward; challenges for products not
+  // researched are removed.
+  const legacy = encodeWorldRecord(world);
+  const saved = legacy.orders.active.find(({ id }) => id === timed.id);
+  delete saved.origin;
+  saved.pioneer = '300';
+  saved.capsules = '1000';
+  const loaded = decodeWorldRecord(legacy);
+  const migrated = loaded.orders.active.find(({ id }) => id === timed.id);
+  assert.deepEqual([migrated.origin, migrated.capsules, Object.hasOwn(migrated, 'pioneer')], ['timed', 2000n, false]);
+  legacy.unlocked = legacy.unlocked.filter((id) => id !== 'P03');
+  const pruned = decodeWorldRecord(legacy);
+  assert.deepEqual(pruned.orders.active.map(({ type, item }) => [type, item]), [['challenge', 'P02'], ['high', 'P01']]);
+});
+
+test('research draws follow the unlockable pool draw by draw and replay from the saved sequence', () => {
+  const world = newWorld(afternoon);
+  world.unlocked.push('P01', 'C02');
+  for (const key of ['recipeDiscount', 'cropResearch', 'livestockResearch', 'fishResearch', 'miningResearch']) {
+    world.tech[key] = 15;
+  }
+  world.basicResearchPoints = 100n * 60n;
+  const offer = qualityDrawOffer(world, 'all');
+  assert.equal(offer.unlockChanceBasisPoints, 2500);
+  const replay = structuredClone(world);
+  const before = new Set(world.unlocked);
+  const result = drawQuality(world, 'all', offer);
+  assert.deepEqual(drawQuality(replay, 'all', offer), result);
+  assert.deepEqual(replay.orders, world.orders);
+  const qualityGains = Object.values(result.gains).reduce((sum, gain) => sum + gain, 0n);
+  assert.equal(qualityGains + BigInt(result.unlocked.length), 60n);
+  // Each unlocked recipe had every prerequisite unlocked when it was drawn.
+  const known = new Set(before);
+  for (const id of result.unlocked) {
+    assert.ok(!known.has(id) && catalog.research[id].requires.every((required) => known.has(required)));
+    known.add(id);
+  }
+  assert.deepEqual(world.unlocked, [...before, ...result.unlocked]);
+  // Quality gains only go to recipes unlocked before the draw that raised them.
+  for (const id of Object.keys(result.gains)) assert.ok(known.has(id));
+  // Every unlocked product got its unlock challenge in unlock order.
+  const products = result.unlocked.filter((id) => catalog.items[id].kind.startsWith('P'));
+  assert.deepEqual(world.orders.active.map(({ item, origin }) => [item, origin]), products.map((id) => [id, 'unlock']));
 });

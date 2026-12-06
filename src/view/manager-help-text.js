@@ -42,23 +42,22 @@ export function productionHelpCopy(speaker, type, details) {
   return productionLine('tasks', voice.gender, type, details);
 }
 
-// Research guidance pieces. d.name: the item to research now; d.goal: the item it leads to ('' when the same);
-// d.cost: optional { name, coins } research cost to list; d.coins: coins are short.
+// Research guidance pieces. d.name: the item research draws can unlock now; d.goal: the item it leads to
+// ('' when the same); d.points: basic research points are short of one draw.
 // mode 'here' (research page), 'go' (after a destination prefix) or 'away' (other pages).
 function researchGuide(d, male, mode) {
   const base = 'help.research.' + (male ? 'male' : 'female') + '.';
   return (d.goal ? t(base + 'need', { goal: d.goal, name: d.name }) : '') + t(base + mode, { name: d.name })
-    + (d.cost ? t(base + 'cost', { costName: d.cost.name, coins: d.cost.coins }) : '') + researchLack(d, male);
+    + researchLack(d, male);
 }
 function researchLack(d, male) {
-  return d.coins ? t('help.research.' + (male ? 'male' : 'female') + '.lack') : '';
+  return d.points ? t('help.research.' + (male ? 'male' : 'female') + '.lack') : '';
 }
 
 function robotResearchGuide(d, page) {
   const dependency = d.goal ? t('help.research.robot.dependency', { goal: d.goal, name: d.name }) : '';
-  const cost = d.cost ? t('help.research.robot.cost', { costName: d.cost.name, coins: d.cost.coins }) : '';
-  const funds = d.coins ? t('help.research.robot.funds') : '';
-  return dependency + t('help.research.robot.' + (page === '研究' ? 'here' : 'away'), { name: d.name }) + cost + funds;
+  const points = d.points ? t('help.research.robot.points') : '';
+  return dependency + t('help.research.robot.' + (page === '研究' ? 'here' : 'away'), { name: d.name }) + points;
 }
 
 // Task guidance. Entries per voice; specialized role tables fall back to the voice's general table.
@@ -99,7 +98,7 @@ export function taskHelpCopy(speaker, type, details = {}) {
     if (!robotTaskTypes.includes(type)) return undefined;
     const base = 'help.tasks.robot.';
     if (type === 'orderWaiting') return t(orderWaitingKey(base, details), taskParams(details));
-    if (type === 'breadLack') return t(base + type, details) + (details.coins ? t(base + 'breadLackCoins') : '');
+    if (type === 'breadLack') return t(base + type, details) + (details.points ? t(base + 'breadLackPoints') : '');
     if (lockedTypes.has(type)) return t(base + type, details) + robotResearchGuide(details, speaker.page);
     return t(base + type, taskParams(details));
   }

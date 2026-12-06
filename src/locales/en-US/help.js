@@ -2,8 +2,8 @@
 // 「」内为按钮或页面名称，界面按「」自动标红；译文中按钮名称须与对应按钮文字一致，并保留可识别的引号。
 // 「管理员气泡」：320 逻辑像素竖屏下管理员横幅气泡，文字宽约 165px，基准 14px 字，3 行内放下，超出整体缩小字号；
 // 单行约全角 11／半角 21，故正文上限写作「多行，单段建议全角 33 以内（管理员气泡）」。
-// 参数：{slot} 为「第 N 个 设施」短语（见 format.slot）；{name}、{item}、{goal}、{costName} 为物品名；{purchase}、{button} 为按钮名；
-// {place} 为设施名或页面名；{target} 为目标等级；{what} 为扩建对象；{minutes}、{left}、{coins} 为已格式化数字；{branch} 为来源分类名；
+// 参数：{slot} 为「第 N 个 设施」短语（见 format.slot）；{name}、{item}、{goal} 为物品名；{purchase}、{button} 为按钮名；
+// {place} 为设施名或页面名；{target} 为目标等级；{what} 为扩建对象；{minutes}、{left} 为已格式化数字；{branch} 为来源分类名；
 // {next} 为下一项任务的完整引导句；{text} 为引导正文。
 export default {
   format: {
@@ -58,7 +58,7 @@ export default {
       // 用途：机器人·空位排产引导（页面情境提示，未指定品种）｜上限：多行，单段建议全角 33 以内（管理员气泡）
       emptyUnnamed: '{slot} unassigned. Press 「{button}」 and select a variety.',
       // 用途：机器人·目标品种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      locked: '「{name}」 locked. Meet its requirements in Research → 「Recipes」, press 「Research」, then return.',
+      locked: '「{name}」 locked. On the Research page, press 「Research Once」. Return once it’s drawn.',
       // 用途：机器人·目标品种生产中｜上限：多行，单段建议全角 33 以内（管理员气泡）
       running: '「{name}」 in production. It counts toward the task on arrival in storage.',
       // 用途：机器人·目标品种已排产待开工｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -89,7 +89,7 @@ export default {
         // 用途：露斐·空位排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: 'Let’s use {slot}. Tap 「{button}」 and pick 「{name}」.',
         // 用途：露斐·目标未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'Before assigning 「{name}」, find it under Research → 「Recipes」. Meet its requirements and tap 「Research」.',
+        locked: '「{name}」 isn’t unlocked yet. Tap 「Research Once」 on the Research page, then come back once you draw it.',
         // 用途：露斐·目标生产中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 is underway. It counts once the timer ends and the goods arrive in storage.',
         // 用途：露斐·目标已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -117,7 +117,7 @@ export default {
         // 用途：维诺·空位排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: 'Assign 「{name}」 to {slot}. Tap 「{button}」 to pick it.',
         // 用途：维诺·目标未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'Unlock 「{name}」 first. Meet its requirements in Research → 「Recipes」, tap 「Research」, then return.',
+        locked: 'Unlock 「{name}」 first: tap 「Research Once」 on the Research page, then return once drawn.',
         // 用途：维诺·目标生产中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 is underway. The task counts it when this batch reaches storage.',
         // 用途：维诺·目标已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -143,7 +143,7 @@ export default {
         // 用途：莉芙·空田播种｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: '{slot} is bare. Tap 「{button}」 and plant 「{name}」.',
         // 用途：莉芙·作物未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'We need 「{name}」 seeds. See Research → 「Recipes」, meet the requirements, and tap 「Research」.',
+        locked: 'No 「{name}」 seeds yet. Tap 「Research Once」 on the Research page. You might draw it!',
         // 用途：莉芙·作物生长中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 is growing. When the timer ends, the crop goes right to storage.',
         // 用途：莉芙·作物已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -163,7 +163,7 @@ export default {
         // 用途：芮可·空田播种｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: '{slot} is going to waste. Tap 「{button}」 and plant 「{name}」.',
         // 用途：芮可·作物未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'No 「{name}」 seeds. Meet the requirements in Research → 「Recipes」, then tap 「Research」.',
+        locked: 'No 「{name}」 seeds. Tap 「Research Once」 on the Research page, then plant once drawn.',
         // 用途：芮可·作物生长中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: 'Let 「{name}」 grow. At the end of the timer, it goes right to storage.',
         // 用途：芮可·作物已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -187,7 +187,7 @@ export default {
         // 用途：米绒·空栏安排养殖｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: '{slot} is empty! Tap 「{button}」 and bring in 「{name}」!',
         // 用途：米绒·品种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'Want 「{name}」? Meet the requirements in Research → 「Recipes」 and tap 「Research」!',
+        locked: 'Want 「{name}」? Go tap 「Research Once」 on the Research page and draw it!',
         // 用途：米绒·养殖中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 is eating well! The goods go right to storage when the timer ends!',
         // 用途：米绒·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -209,7 +209,7 @@ export default {
         // 用途：塔珀·空栏安排养殖｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: '{slot} is open. How about 「{name}」? Tap 「{button}」 to choose it.',
         // 用途：塔珀·品种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'Unlock 「{name}」 first. See Research → 「Recipes」 and tap 「Research」 when you qualify.',
+        locked: '「{name}」 is locked. Tap 「Research Once」 on the Research page, then raise it once drawn.',
         // 用途：塔珀·养殖中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 is doing fine. When the timer ends, the goods go to storage.',
         // 用途：塔珀·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -233,7 +233,7 @@ export default {
         // 用途：缇澜·空塘安排养殖｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: 'Stock {slot} with 「{name}」! Tap 「{button}」 and pick it!',
         // 用途：缇澜·鱼种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'I’m waiting on 「{name}」! Meet its requirements in Research → 「Recipes」, then tap 「Research」!',
+        locked: '「{name}」 is locked. Tap 「Research Once」 on the Research page. Once it’s drawn, I’ll raise it!',
         // 用途：缇澜·养殖中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 is growing. I’m on it! The batch goes right to storage when the timer ends.',
         // 用途：缇澜·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -255,7 +255,7 @@ export default {
         // 用途：泊恩·空塘安排养殖｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: 'I can hear the echo in {slot}. Tap 「{button}」 to make room for 「{name}」.',
         // 用途：泊恩·鱼种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'You can’t fish for 「{name}」 yet. Meet its requirements under Research → 「Recipes」, then tap 「Research」.',
+        locked: 'You can’t fish for 「{name}」 yet. Try your luck with 「Research Once」 on the Research page.',
         // 用途：泊恩·养殖中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 won’t swim any faster if you hurry it. When the timer ends, it goes to storage.',
         // 用途：泊恩·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -279,7 +279,7 @@ export default {
         // 用途：诺珥·空矿洞安排开采｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: '{slot}. Tap 「{button}」 and pick 「{name}」.',
         // 用途：诺珥·矿种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: '「{name}」…locked. Meet the requirements in Research → 「Recipes」, then tap 「Research」.',
+        locked: '「{name}」…locked. Research page. 「Research Once」.',
         // 用途：诺珥·开采中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 is being mined. Wait out the timer. The ore goes to storage.',
         // 用途：诺珥·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -301,7 +301,7 @@ export default {
         // 用途：赛穆·空矿洞安排开采｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: 'Use {slot}. Tap 「{button}」 and select 「{name}」.',
         // 用途：赛穆·矿种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'You can’t mine 「{name}」 yet. In Research → 「Recipes」, meet its requirements, tap 「Research」, then return.',
+        locked: 'You can’t mine 「{name}」 yet. Tap 「Research Once」 on the Research page, then return once drawn.',
         // 用途：赛穆·开采中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: 'Leave 「{name}」 to finish. At the end of the timer, it goes straight to storage.',
         // 用途：赛穆·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -323,7 +323,7 @@ export default {
         // 用途：芮塔·空工位选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: 'Put 「{name}」 in {slot}. Tap 「{button}」 to pick it.',
         // 用途：芮塔·配方未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: '「{name}」 is locked. Meet its requirements in Research → 「Recipes」, then tap 「Research」.',
+        locked: '「{name}」 is locked. Research page, 「Research Once」.',
         // 用途：芮塔·加工中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 is in progress. When the timer ends, it goes straight to storage.',
         // 用途：芮塔·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -349,7 +349,7 @@ export default {
         // 用途：柯斐·空工位选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: 'Let’s make 「{name}」 in {slot}. Tap 「{button}」 and pick it from the list.',
         // 用途：柯斐·配方未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'We don’t know the 「{name}」 recipe. In Research → 「Recipes」, meet its requirements, tap 「Research」, then return.',
+        locked: 'We don’t know the 「{name}」 recipe. Tap 「Research Once」 on the Research page, then return once drawn.',
         // 用途：柯斐·加工中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 still needs time. When the timer ends, the batch goes straight to storage.',
         // 用途：柯斐·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -377,7 +377,7 @@ export default {
         // 用途：塞菈·空工位选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: 'The bench in {slot} is clear. Let’s make 「{name}」. Tap 「{button}」 to pick it.',
         // 用途：塞菈·配方未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'We need the 「{name}」 recipe. Meet the requirements in Research → 「Recipes」, then tap 「Research」.',
+        locked: 'We need the 「{name}」 recipe. Tap 「Research Once」 on the Research page.',
         // 用途：塞菈·制作中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: 'Leave 「{name}」 to finish. When the timer ends, the goods go straight to storage.',
         // 用途：塞菈·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -401,7 +401,7 @@ export default {
         // 用途：诺铎·空工位选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: 'I’ll show you how to make 「{name}」. Tap 「{button}」 at {slot} and pick it from the list.',
         // 用途：诺铎·配方未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'You need the 「{name}」 recipe first. Meet the requirements in Research → 「Recipes」, then tap 「Research」.',
+        locked: 'You need the 「{name}」 recipe first. Tap 「Research Once」 on the Research page, then make it once drawn.',
         // 用途：诺铎·制作中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 isn’t done yet. When the timer ends, the goods go straight to storage.',
         // 用途：诺铎·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -417,57 +417,51 @@ export default {
       },
     },
   },
-  // 研发引导分句：按顺序拼接 need（有前置目标时）、here／go／away（所在页面）、cost（列出研发费用时）、lack（金币不足时），各为完整句。
+  // 研究引导分句：按顺序拼接 need（有前置目标时）、here／go／away（所在页面）、lack／points（普通研发点不足时），各为完整句。
   research: {
     robot: {
-      // 用途：机器人·研发引导前置说明分句｜上限：单句建议全角 20 以内（管理员气泡）
+      // 用途：机器人·研究引导前置说明分句｜上限：单句建议全角 20 以内（管理员气泡）
       dependency: '「{goal}」 requires 「{name}」.',
-      // 用途：机器人·在研究页时的研发操作分句｜上限：单句建议全角 30 以内（管理员气泡）
-      here: 'Select 「{name}」 in 「Recipes」 and press 「Research」 once eligible.',
-      // 用途：机器人·在其他页时的研发操作分句｜上限：单句建议全角 33 以内（管理员气泡）
-      away: 'Go to Research → 「Recipes」. Select 「{name}」 and press 「Research」 once eligible.',
-      // 用途：机器人·研发费用分句（矿业相关任务）｜上限：单句建议全角 20 以内（管理员气泡）
-      cost: 'Researching 「{costName}」 costs {coins} coins.',
-      // 用途：机器人·研发金币不足分句｜上限：单句建议全角 20 以内（管理员气泡）
-      funds: 'Insufficient funds. 「Sell」 stock in the Warehouse.',
+      // 用途：机器人·在研究页时的研究操作分句｜上限：单句建议全角 30 以内（管理员气泡）
+      here: 'Press 「Research Once」 in 「Research」 for a chance at 「{name}」.',
+      // 用途：机器人·在其他页时的研究操作分句｜上限：单句建议全角 33 以内（管理员气泡）
+      away: 'Go to the Research page and press 「Research Once」 for a chance at 「{name}」.',
+      // 用途：机器人·普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
+      points: 'Research Points insufficient. Deliver orders first.',
     },
     female: {
-      // 用途：女管理员·研发引导前置说明分句｜上限：单句建议全角 20 以内（管理员气泡）
+      // 用途：女管理员·研究引导前置说明分句｜上限：单句建议全角 20 以内（管理员气泡）
       need: 'To make 「{goal}」, start with 「{name}」.',
-      // 用途：女管理员·在研究页时的研发操作分句｜上限：单句建议全角 20 以内（管理员气泡）
-      here: 'Tap 「{name}」 here, then 「Research」.',
-      // 用途：女管理员·任务页引导（已带「前往」前缀）的研发操作分句｜上限：单句建议全角 22 以内（管理员气泡）
-      go: 'Tap 「{name}」 in 「Recipes」, then 「Research」.',
-      // 用途：女管理员·在生产页时的研发操作分句｜上限：单句建议全角 24 以内（管理员气泡）
-      away: 'Go to Research → 「Recipes」, tap 「{name}」, then 「Research」.',
-      // 用途：女管理员·研发费用分句｜上限：单句建议全角 20 以内（管理员气泡）
-      cost: 'You’ll need {coins} coins to research 「{costName}」.',
-      // 用途：女管理员·研发金币不足分句｜上限：单句建议全角 20 以内（管理员气泡）
-      lack: 'A little short? 「Sell」 some Warehouse stock first.',
+      // 用途：女管理员·在研究页时的研究操作分句｜上限：单句建议全角 20 以内（管理员气泡）
+      here: 'Tap 「Research Once」 here for a chance at 「{name}」.',
+      // 用途：女管理员·任务页引导（已带「前往」前缀）的研究操作分句｜上限：单句建议全角 22 以内（管理员气泡）
+      go: 'Tap 「Research Once」 for a chance at 「{name}」.',
+      // 用途：女管理员·在生产页时的研究操作分句｜上限：单句建议全角 24 以内（管理员气泡）
+      away: 'Go to the Research page and tap 「Research Once」 for a chance at 「{name}」.',
+      // 用途：女管理员·普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
+      lack: 'Not enough Research Points. Deliver some orders first.',
     },
     male: {
-      // 用途：男管理员·研发引导前置说明分句｜上限：单句建议全角 20 以内（管理员气泡）
+      // 用途：男管理员·研究引导前置说明分句｜上限：单句建议全角 20 以内（管理员气泡）
       need: '「{goal}」 needs 「{name}」 first.',
-      // 用途：男管理员·在研究页时的研发操作分句｜上限：单句建议全角 20 以内（管理员气泡）
-      here: 'Tap 「{name}」, then 「Research」.',
-      // 用途：男管理员·任务页引导（已带「前往」前缀）的研发操作分句｜上限：单句建议全角 22 以内（管理员气泡）
-      go: 'In 「Recipes」, tap 「{name}」, then 「Research」.',
-      // 用途：男管理员·在生产页时的研发操作分句｜上限：单句建议全角 24 以内（管理员气泡）
-      away: 'Open Research → 「Recipes」 and tap 「{name}」, then 「Research」.',
-      // 用途：男管理员·研发费用分句｜上限：单句建议全角 20 以内（管理员气泡）
-      cost: '「{costName}」 costs {coins} coins to research.',
-      // 用途：男管理员·研发金币不足分句｜上限：单句建议全角 20 以内（管理员气泡）
-      lack: 'Short on coins? 「Sell」 Warehouse stock.',
+      // 用途：男管理员·在研究页时的研究操作分句｜上限：单句建议全角 20 以内（管理员气泡）
+      here: 'Tap 「Research Once」. 「{name}」 may come up.',
+      // 用途：男管理员·任务页引导（已带「前往」前缀）的研究操作分句｜上限：单句建议全角 22 以内（管理员气泡）
+      go: '「Research Once」. 「{name}」 may come up.',
+      // 用途：男管理员·在生产页时的研究操作分句｜上限：单句建议全角 24 以内（管理员气泡）
+      away: 'On the Research page, tap 「Research Once」. 「{name}」 may come up.',
+      // 用途：男管理员·普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
+      lack: 'Short on Research Points. Deliver orders first.',
     },
   },
   // 新手任务引导，按任务 ID。robot、female、male 为通用版本（female／male 由任务管理员等未专设台词的角色使用）；
   // roles.<角色> 为该角色专设台词，缺少的条目回退到同性别通用版本。
   // orderWaiting 三种形态：无后续任务、Next 接下一项引导、Go 先说前往的页面再接引导。
-  // recipeNext、collectLocked、processingLocked、mixedLocked 之后接研发引导分句；breadLack 之后接金币不足分句。
+  // recipeNext、collectLocked、processingLocked、mixedLocked 之后接研究引导分句；breadLack 之后接普通研发点不足分句。
   tasks: {
     robot: {
-      // 用途：机器人·「解锁乡村面包配方」任务引导｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      breadRecipe: 'Goal: unlock 「Bagged Country Bread」. Select it in 「Recipes」 and press 「Research」 once funded.',
+      // 用途：机器人·「解锁乡村面包」任务引导｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      breadRecipe: 'Goal: unlock the 「Bagged Country Bread」 recipe. Press 「Research Once」 in 「Research」 to unlock it.',
       // 用途：机器人·首张订单待接受｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstOrder: 'Select an order and press 「Accept」. When all stock is ready, press 「Deliver」.',
       // 用途：机器人·出单计时未启动｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -482,24 +476,24 @@ export default {
       orderReady: 'An order is ready. Open it and press 「Deliver」.',
       // 用途：机器人·已接订单尚缺货｜上限：多行，单段建议全角 33 以内（管理员气泡）
       orderStock: 'Order needs {left} more 「{item}」. Once stocked, press 「Deliver」.',
-      // 用途：机器人·面包配方研发条件不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      breadLack: 'Research requirements for 「{name}」 aren’t met.',
-      // 用途：机器人·面包配方研发金币不足时追加的分句｜上限：单句建议全角 20 以内（管理员气泡）
-      breadLackCoins: '「Sell」 Warehouse stock to raise the funds.',
+      // 用途：机器人·面包配方暂不能解锁｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      breadLack: '「{name}」 can’t be unlocked yet.',
+      // 用途：机器人·面包配方研究所需普通研发点不足时追加的分句｜上限：单句建议全角 20 以内（管理员气泡）
+      breadLackPoints: 'Research Points insufficient. Deliver orders first.',
       // 用途：机器人·首次出售任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstSale: 'In the Warehouse, press 「Sell」, choose a quantity, then 「Confirm Sale」. Or stock an order and press 「Deliver」 in the Order Center.',
       // 用途：机器人·解锁甘蔗任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstSeed: 'Goal: unlock 「Sugarcane」. Select it in 「Recipes」 and press 「Research」 once funded.',
+      firstSeed: 'Goal: unlock 「Sugarcane」. Press 「Research Once」 in 「Research」 to unlock it.',
       // 用途：机器人·首次换种任务（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstSwitch: 'Only Wheat is available. Unlock 「Sugarcane」 in Research → 「Recipes」. Return to Field, press 「Switch Crop」, and select Sugarcane.',
+      firstSwitch: 'Only Wheat is available. Press 「Research Once」 on the Research page to unlock 「Sugarcane」. Return to Field, press 「Switch Crop」, and select Sugarcane.',
       // 用途：机器人·设置加工保留量任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
       reserveStock: 'Open an item’s details, choose 「Processing Reserve」, enter a positive amount, then press 「Save」.',
       // 用途：机器人·解锁3种商品配方任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      recipeTrio: 'Unlock 3 product recipes. Select a locked product in 「Recipes」 and press 「Research」 once funded.',
+      recipeTrio: 'Unlock 3 product recipes. Press 「Research Once」 in 「Research」. Each new product recipe drawn counts.',
       // 用途：机器人·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
       recipeNext: 'More product recipes are required.',
       // 用途：机器人·图鉴20种任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      codex20: 'Unlock 20 entries in the Catalog. Select a locked item, press 「View Research」, then 「Research」 once eligible.',
+      codex20: 'Unlock 20 entries in the Catalog. Press 「Research Once」 on the Research page. New items drawn are added automatically.',
       // 用途：机器人·分支品种未解锁，{branch} 为来源分类，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
       collectLocked: 'No {branch} varieties unlocked.',
       // 用途：机器人·分支加工配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
@@ -524,12 +518,12 @@ export default {
       earn: 'Insufficient coins. 「Sell」 stock, then return to 「{place}」 and press 「{button}」 once funded.',
       // 用途：机器人·仓库页金币已够｜上限：多行，单段建议全角 33 以内（管理员气泡）
       earnDone: 'Funds available. Return to 「{place}」 and press 「{button}」.',
-      // 用途：机器人·研究页该任务研发已满足，{place} 为生产页｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      researchDone: 'Research requirements met. Return to 「{place}」 and assign production.',
+      // 用途：机器人·研究页该任务目标已解锁，{place} 为生产页｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      researchDone: 'Target unlocked. Return to 「{place}」 and assign production.',
     },
     female: {
       // 用途：女管理员通用·解锁乡村面包配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      breadRecipe: 'Recipe first, baking next. Select 「Bagged Country Bread」 under 「Recipes」, then tap 「Research」 once funded.',
+      breadRecipe: 'Recipe first, baking next. Tap 「Research Once」 in 「Research」 to learn 「Bagged Country Bread」.',
       // 用途：女管理员通用·首张订单待接受｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstOrder: 'Pick an order and tap 「Accept」. Once you have the stock, tap 「Deliver」.',
       // 用途：女管理员通用·出单计时未启动｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -544,22 +538,22 @@ export default {
       orderReady: 'The goods are ready. Open the order and tap 「Deliver」.',
       // 用途：女管理员通用·已接订单缺货｜上限：多行，单段建议全角 33 以内（管理员气泡）
       orderStock: 'Order accepted. We still need {left} more {item}. When ready, tap 「Deliver」.',
-      // 用途：女管理员通用·面包配方研发条件不足，之后接金币不足分句｜上限：单句建议全角 20 以内（管理员气泡）
-      breadLack: '「{name}」 is nearly ready to research.',
+      // 用途：女管理员通用·面包配方暂不能解锁，之后接普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
+      breadLack: '「{name}」 is almost within reach.',
       // 用途：女管理员通用·首次出售｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstSale: 'Tap 「Sell」 and 「Confirm Sale」 in the Warehouse, or deliver a stocked order.',
       // 用途：女管理员通用·解锁甘蔗｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstSeed: 'Let’s unlock Sugarcane. Pick 「Sugarcane」 in 「Recipes」 and tap 「Research」 once funded.',
+      firstSeed: 'Let’s unlock Sugarcane. Just tap 「Research Once」 in 「Research」.',
       // 用途：女管理员通用·首次换种（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstSwitch: 'We only have Wheat. Unlock 「Sugarcane」 in Research → 「Recipes」, then go to Field and tap 「Switch Crop」 to pick it.',
+      firstSwitch: 'We only have Wheat. Tap 「Research Once」 on the Research page to unlock 「Sugarcane」, then go to Field and tap 「Switch Crop」 to pick it.',
       // 用途：女管理员通用·设置加工保留量｜上限：多行，单段建议全角 33 以内（管理员气泡）
       reserveStock: 'Save some for processing. Open any item, choose 「Processing Reserve」, enter a positive amount, and tap 「Save」.',
       // 用途：女管理员通用·解锁3种商品配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      recipeTrio: 'Let’s unlock 3 product recipes. Pick a locked product in 「Recipes」 and tap 「Research」 once funded. One at a time.',
+      recipeTrio: 'Let’s unlock 3 product recipes. Tap 「Research Once」 in 「Research」 a few times. Each new product recipe counts.',
       // 用途：女管理员通用·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
       recipeNext: 'Unlock one more product recipe.',
       // 用途：女管理员通用·图鉴20种｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      codex20: 'The Catalog needs 20 unlocked entries. Pick a locked item, tap 「View Research」, then 「Research」 once eligible.',
+      codex20: 'The Catalog needs 20 unlocked entries. Tap 「Research Once」 on the Research page. Every new item you draw gets added.',
       // 用途：女管理员通用·分支品种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
       collectLocked: 'No {branch} varieties yet.',
       // 用途：女管理员通用·分支加工配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
@@ -583,7 +577,7 @@ export default {
     },
     male: {
       // 用途：男管理员通用·解锁乡村面包配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      breadRecipe: 'Just unlock 「Bagged Country Bread」, then make it next. Open it in 「Recipes」 and tap 「Research」 once funded.',
+      breadRecipe: 'Just unlock 「Bagged Country Bread」, then make it next. Tap 「Research Once」 in 「Research」.',
       // 用途：男管理员通用·首张订单待接受｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstOrder: 'Tap 「Accept」, note the quantity, then tap 「Deliver」 once stocked.',
       // 用途：男管理员通用·出单计时未启动｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -598,22 +592,22 @@ export default {
       orderReady: 'One order is stocked. Tap 「Deliver」.',
       // 用途：男管理员通用·已接订单缺货｜上限：多行，单段建议全角 33 以内（管理员气泡）
       orderStock: 'Your order needs {left} more {item}. Once stocked, tap 「Deliver」.',
-      // 用途：男管理员通用·面包配方研发条件不足，之后接金币不足分句｜上限：单句建议全角 20 以内（管理员气泡）
-      breadLack: '「{name}」 still has unmet requirements.',
+      // 用途：男管理员通用·面包配方暂不能解锁，之后接普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
+      breadLack: '「{name}」 can’t be unlocked yet.',
       // 用途：男管理员通用·首次出售｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstSale: 'Tap 「Confirm Sale」 in the Warehouse or 「Deliver」 in the Order Center. One sale is enough.',
       // 用途：男管理员通用·解锁甘蔗｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstSeed: 'Unlock 「Sugarcane」. Open it in 「Recipes」 and tap 「Research」 once funded.',
+      firstSeed: 'Unlock 「Sugarcane」. Tap 「Research Once」 in 「Research」.',
       // 用途：男管理员通用·首次换种（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstSwitch: 'Only Wheat is available. Unlock 「Sugarcane」 in Research → 「Recipes」, then return to Field and tap 「Switch Crop」 to pick it.',
+      firstSwitch: 'Only Wheat is available. Tap 「Research Once」 on the Research page to unlock 「Sugarcane」, then return to Field and tap 「Switch Crop」 to pick it. Two steps.',
       // 用途：男管理员通用·设置加工保留量｜上限：多行，单段建议全角 33 以内（管理员气泡）
       reserveStock: 'The saved reserve must be positive. Open any item, choose 「Processing Reserve」, enter an amount, and tap 「Save」.',
       // 用途：男管理员通用·解锁3种商品配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      recipeTrio: 'Unlock 3 product recipes. Production alone won’t count. Pick a locked product in 「Recipes」 and tap 「Research」 once funded.',
+      recipeTrio: 'Unlock 3 product recipes. Production alone won’t count. Tap 「Research Once」 in 「Research」. Only new product recipes drawn count.',
       // 用途：男管理员通用·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
       recipeNext: 'More product recipes to unlock.',
       // 用途：男管理员通用·图鉴20种｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      codex20: 'The Catalog counts 20 unlocked items. Pick a locked entry, tap 「View Research」, then 「Research」 once eligible.',
+      codex20: 'The Catalog counts 20 unlocked items. Tap 「Research Once」 on the Research page. Every new item drawn counts.',
       // 用途：男管理员通用·分支品种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
       collectLocked: 'No {branch} varieties unlocked.',
       // 用途：男管理员通用·分支加工配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
@@ -639,17 +633,17 @@ export default {
       research: {
         female: {
           // 用途：研发管理员芙缇·研究页解锁乡村面包配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          breadRecipe: 'Curious about the bread recipe? Pick 「Bagged Country Bread」 in 「Recipes」 and tap 「Research」 once funded!',
+          breadRecipe: 'Aren’t you curious what the bread recipe looks like? Tap 「Research Once」 to learn 「Bagged Country Bread」!',
           // 用途：芙缇·研究页解锁甘蔗｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          firstSeed: 'Let’s research Sugarcane next! Pick 「Sugarcane」 in 「Recipes」 and tap 「Research」 once funded.',
+          firstSeed: 'Sugarcane’s next! Tap 「Research Once」 to unlock it.',
           // 用途：芙缇·研究页解锁3种商品配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          recipeTrio: 'More recipes mean more goods! Pick locked products in 「Recipes」 and tap 「Research」 once funded. Get 3 in all.',
+          recipeTrio: 'More recipes mean more goods! Tap 「Research Once」 a few times. Each new product recipe counts. Get 3 in all.',
           // 用途：芙缇·研究页首次经营改良｜上限：多行，单段建议全角 33 以内（管理员气泡）
           firstTech: 'What will an upgrade change? Pick an uncapped one in 「Upgrades」 and tap 「Confirm Upgrade」 once you have the Advanced Research Points!',
           // 用途：芙缇·研究页升级代管时长｜上限：多行，单段建议全角 33 以内（管理员气泡）
           delegationTech: 'Want longer offline coverage? Pick 「Offline Limit」 in 「Upgrades」 and tap 「Confirm Upgrade」 once you have the Advanced Research Points.',
-          // 用途：芙缇·面包配方研发条件不足，之后接金币不足分句｜上限：单句建议全角 20 以内（管理员气泡）
-          breadLack: '「{name}」 isn’t ready to research. What are we missing?',
+          // 用途：芙缇·面包配方暂不能解锁，之后接普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
+          breadLack: '「{name}」 can’t be unlocked yet. What are we missing?',
           // 用途：芙缇·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
           recipeNext: 'Let’s unlock one more product recipe!',
           // 用途：芙缇·分支品种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
@@ -662,22 +656,22 @@ export default {
           firstTechPoints: 'Where do Advanced Research Points come from? 「Sell Manor」! Then go to 「Upgrades」 and tap 「Confirm Upgrade」.',
           // 用途：芙缇·代管时长高级研发点不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
           delegationTechPoints: 'Want longer offline coverage? Get Advanced Research Points via 「Sell Manor」! Then pick 「Offline Limit」 and tap 「Confirm Upgrade」.',
-          // 用途：芙缇·该任务研发已满足，{place} 为生产页｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          researchDone: 'Research complete! Return to 「{place}」, set up production, and see what happens!',
+          // 用途：芙缇·该任务目标已解锁，{place} 为生产页｜上限：多行，单段建议全角 33 以内（管理员气泡）
+          researchDone: 'It’s unlocked! Return to 「{place}」, set up production, and see what happens!',
         },
         male: {
           // 用途：研发管理员伊珞·研究页解锁乡村面包配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          breadRecipe: 'Just unlock the recipe for now. Pick 「Bagged Country Bread」 in 「Recipes」 and tap 「Research」 once funded.',
+          breadRecipe: 'Just unlock the recipe for now. Tap 「Research Once」 and 「Bagged Country Bread」 will unlock.',
           // 用途：伊珞·研究页解锁甘蔗｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          firstSeed: 'The goal is 「Sugarcane」. Open it in 「Recipes」, read the requirements, and tap 「Research」 once funded.',
+          firstSeed: 'The goal is 「Sugarcane」. Tap 「Research Once」 to unlock it.',
           // 用途：伊珞·研究页解锁3种商品配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          recipeTrio: 'You need 3 unlocked product recipes. Find a locked one in 「Recipes」 and tap 「Research」 once funded.',
+          recipeTrio: 'You need 3 unlocked product recipes. Tap 「Research Once」. Only new product recipes drawn count.',
           // 用途：伊珞·研究页首次经营改良｜上限：多行，单段建议全角 33 以内（管理员气泡）
           firstTech: 'This takes Advanced Research Points. Pick an uncapped upgrade in 「Upgrades」 and tap 「Confirm Upgrade」 once you have enough.',
           // 用途：伊珞·研究页升级代管时长｜上限：多行，单段建议全角 33 以内（管理员气泡）
           delegationTech: 'For longer offline coverage, pick 「Offline Limit」 in 「Upgrades」. …Yes, tap 「Confirm Upgrade」 once you have the Advanced Research Points.',
-          // 用途：伊珞·面包配方研发条件不足，之后接金币不足分句｜上限：单句建议全角 20 以内（管理员气泡）
-          breadLack: '「{name}」 still has unmet research requirements.',
+          // 用途：伊珞·面包配方暂不能解锁，之后接普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
+          breadLack: '「{name}」 can’t be unlocked right now.',
           // 用途：伊珞·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
           recipeNext: 'You have fewer than 3 product recipes.',
           // 用途：伊珞·分支品种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
@@ -690,8 +684,8 @@ export default {
           firstTechPoints: '「Sell Manor」 is the source of Advanced Research Points. Then tap 「Confirm Upgrade」 in 「Upgrades」.',
           // 用途：伊珞·代管时长高级研发点不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
           delegationTechPoints: 'Get Advanced Research Points via 「Sell Manor」. Then open 「Upgrades」, choose 「Offline Limit」, and tap 「Confirm Upgrade」.',
-          // 用途：伊珞·该任务研发已满足，{place} 为生产页｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          researchDone: 'Research requirements are met. Return to 「{place}」 to assign production.',
+          // 用途：伊珞·该任务目标已解锁，{place} 为生产页｜上限：多行，单段建议全角 33 以内（管理员气泡）
+          researchDone: 'It’s unlocked. Return to 「{place}」 to assign production.',
         },
       },
       warehouse: {
@@ -719,7 +713,7 @@ export default {
       estate: {
         female: {
           // 用途：庄园管理员瑟菈·图鉴20种｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          codex20: 'Please unlock 20 Catalog entries. Pick a locked item, tap 「View Research」, then 「Research」 once eligible.',
+          codex20: 'Please unlock 20 Catalog entries. Tap 「Research Once」 on the Research page. Every new item drawn gets added.',
           // 用途：瑟菈·出售庄园产值未达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
           newFarmGate: 'Please keep producing until the handover threshold is met. Review rewards and resets in 「Sell Manor」, then tap 「Confirm Sale」.',
           // 用途：瑟菈·出售庄园产值已达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -729,7 +723,7 @@ export default {
         },
         male: {
           // 用途：庄园管理员斐洛·图鉴20种｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          codex20: 'How many more Catalog items? Pick a locked entry, tap 「View Research」, then 「Research」 once eligible. Get 20 in all.',
+          codex20: 'How many more Catalog items? Tap 「Research Once」 on the Research page. Every new item drawn counts. Get 20 in all.',
           // 用途：斐洛·出售庄园产值未达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
           newFarmGate: 'Handover already? Output value is still short. Keep producing, then review the rewards in 「Sell Manor」 and tap 「Confirm Sale」.',
           // 用途：斐洛·出售庄园产值已达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -763,11 +757,11 @@ export default {
       field: {
         female: {
           // 用途：农田管理员莉芙·首次换种（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          firstSwitch: 'Want to try another crop? We only have Wheat. Unlock 「Sugarcane」 in Research → 「Recipes」, then tap 「Switch Crop」 in Field and choose it.',
+          firstSwitch: 'Want to try another crop? We only have Wheat. Tap 「Research Once」 on the Research page to unlock 「Sugarcane」, then tap 「Switch Crop」 in Field and choose it.',
         },
         male: {
           // 用途：农田管理员芮可·首次换种（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          firstSwitch: 'No other seeds yet. Unlock 「Sugarcane」 in Research → 「Recipes」, then tap 「Switch Crop」 in Field and choose it.',
+          firstSwitch: 'No other seeds yet. Tap 「Research Once」 on the Research page to unlock 「Sugarcane」, then tap 「Switch Crop」 in Field and choose it.',
         },
       },
       livestock: {
@@ -840,29 +834,29 @@ export default {
       male: 'The workshop slot is set. At the other slot type, tap 「Upgrade」 and 「Confirm Upgrade」.',
     },
   },
-  // 研究页品质抽取与经营改良提示；qualityAll 在可全部抽取时追加在 quality 之后，{name} 为经营改良名称。
+  // 研究页「研究」页签与经营改良提示；qualityAll 在可研究多次时追加在 quality 之后，{name} 为经营改良名称。
   researchHelp: {
     robot: {
-      // 用途：机器人·品质页可抽取｜上限：单句建议全角 22 以内（管理员气泡）
-      quality: 'Research Points sufficient. Press 「Draw Once」.',
-      // 用途：机器人·品质页可全部抽取时追加的分句｜上限：单句建议全角 14 以内（管理员气泡）
-      qualityAll: 'For a batch draw, press 「Draw All」.',
+      // 用途：机器人·研究页签可研究｜上限：单句建议全角 22 以内（管理员气泡）
+      quality: 'Research Points sufficient. Press 「Research Once」.',
+      // 用途：机器人·研究页签可研究多次时追加的分句｜上限：单句建议全角 14 以内（管理员气泡）
+      qualityAll: 'To research in bulk, press 「Research All」.',
       // 用途：机器人·经营改良可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
       tech: '「{name}」 can upgrade in 「Upgrades」. Review effects and cost, then press 「Confirm Upgrade」.',
     },
     female: {
-      // 用途：芙缇·品质页可抽取｜上限：单句建议全角 22 以内（管理员气泡）
-      quality: 'Enough Research Points to draw for quality! What will it be? Tap 「Draw Once」!',
-      // 用途：芙缇·品质页可全部抽取时追加的分句｜上限：单句建议全角 14 以内（管理员气泡）
-      qualityAll: 'Can’t wait? Tap 「Draw All」.',
+      // 用途：芙缇·研究页签可研究｜上限：单句建议全角 22 以内（管理员气泡）
+      quality: 'Enough Research Points to research! What will we get? Tap 「Research Once」!',
+      // 用途：芙缇·研究页签可研究多次时追加的分句｜上限：单句建议全角 14 以内（管理员气泡）
+      qualityAll: 'Can’t wait? Tap 「Research All」.',
       // 用途：芙缇·经营改良可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
       tech: '「{name}」 can gain a level in 「Upgrades」! Check the effect, then 「Confirm Upgrade」 when ready!',
     },
     male: {
-      // 用途：伊珞·品质页可抽取｜上限：单句建议全角 22 以内（管理员气泡）
-      quality: 'You have enough Research Points for one quality draw. Tap 「Draw Once」.',
-      // 用途：伊珞·品质页可全部抽取时追加的分句｜上限：单句建议全角 14 以内（管理员气泡）
-      qualityAll: 'To use all the points you can, tap 「Draw All」.',
+      // 用途：伊珞·研究页签可研究｜上限：单句建议全角 22 以内（管理员气泡）
+      quality: 'You have enough Research Points to research once. Tap 「Research Once」.',
+      // 用途：伊珞·研究页签可研究多次时追加的分句｜上限：单句建议全角 14 以内（管理员气泡）
+      qualityAll: 'To use all your points, tap 「Research All」.',
       // 用途：伊珞·经营改良可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
       tech: '「{name}」 meets the requirements in 「Upgrades」. Review effects and cost, then 「Confirm Upgrade」.',
     },
@@ -956,8 +950,8 @@ export default {
     warehouseDown: 'The Warehouse price for 「{name}」 fell today. Press 「Sell」 to review the amount and price.',
     // 用途：机器人·仓库页某物品今日售价上调｜上限：多行，单段建议全角 33 以内（管理员气泡）
     warehouseUp: 'The Warehouse price for 「{name}」 rose today. Press 「Sell」 to review the amount and price.',
-    // 用途：机器人·研究页有可研发项目｜上限：多行，单段建议全角 33 以内（管理员气泡）
-    research: 'Research available. In 「Recipes」, review requirements and cost, then press 「Research」.',
+    // 用途：机器人·配方图谱页签上提示普通研发点够研究｜上限：多行，单段建议全角 33 以内（管理员气泡）
+    research: 'Research Points sufficient. Go to 「Research」 and press 「Research Once」.',
     // 用途：机器人·行脚商未开摊｜上限：多行，单段建议全角 33 以内（管理员气泡）
     merchant: 'The Traveling Merchant is closed. See the unmet 「Opening Requirements」 requirements.',
     orders: {
@@ -1082,10 +1076,10 @@ export default {
       },
     },
     research: {
-      // 用途：芙缇·有可研发项目｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      female: { ready: 'There’s something we can research! Find it in 「Recipes」, then tap 「Research」 once eligible!' },
-      // 用途：伊珞·有可研发项目｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      male: { ready: 'A recipe meets the requirements. Check prerequisites and cost in 「Recipes」, then tap 「Research」.' },
+      // 用途：芙缇·配方图谱页签上提示普通研发点够研究｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      female: { ready: 'We have enough Research Points! Go to 「Research」 and tap 「Research Once」. Maybe a new recipe!' },
+      // 用途：伊珞·配方图谱页签上提示普通研发点够研究｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      male: { ready: 'You have enough Research Points. In 「Research」, tap 「Research Once」.' },
     },
     merchant: {
       // 用途：赛琳·行脚商未开摊｜上限：多行，单段建议全角 33 以内（管理员气泡）

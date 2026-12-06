@@ -451,7 +451,7 @@ export function mountResearchTree({ parent, x, y, width, height, nodes, view, dr
     const detail = view.scale >= 0.66 ? 'full' : view.scale >= 0.34 ? 'icon' : 'marker';
     if (nodes.length && !compact && !production) {
       const label = comparison ? comparison[0]
-        : readyOnly ? t(groups ? 'research.tree.readyOnlyTech' : 'research.tree.readyOnlyRecipe')
+        : readyOnly ? t('research.tree.readyOnlyTech')
         : detail === 'marker'
         ? t(groups ? 'research.tree.markerTech' : 'research.tree.markerRecipe', { count: nodes.length })
         : t(groups ? 'research.tree.legendGrouped' : 'research.tree.legend');
@@ -516,7 +516,7 @@ export function mountResearchTree({ parent, x, y, width, height, nodes, view, dr
   view.plotCenter = center;
   paint();
   if (!nodes.length) {
-    const empty = t(readyOnly ? (groups ? 'research.tree.emptyReadyTech' : 'research.tree.emptyReadyRecipe') : 'research.tree.empty');
+    const empty = t(readyOnly ? 'research.tree.emptyReadyTech' : 'research.tree.empty');
     fitCaption(viewport, empty, plot.x, center.y - 15, plot.width, 30, 16, muted, textNode);
   }
 
@@ -539,9 +539,9 @@ export function mountResearchTree({ parent, x, y, width, height, nodes, view, dr
 
   if (!production) {
     if (onFind) control(t('research.tree.find'), searchWidth, onFind);
-    if (onToggleStatus) control(t('research.tree.readyToggle'), filterWidth, onToggleStatus, { ...toolbar, checked: Boolean(readyOnly) });
+    if (onToggleStatus) control(t('research.tree.readyToggleTech'), filterWidth, onToggleStatus, { ...toolbar, checked: Boolean(readyOnly) });
     const zoomOptions = { ...toolbar, disabled: !nodes.length,
-      reason: t(readyOnly ? (groups ? 'research.tree.noneReadyTech' : 'research.tree.noneReadyRecipe') : 'research.tree.nothing') };
+      reason: t(readyOnly ? 'research.tree.noneReadyTech' : 'research.tree.nothing') };
     control('－', zoomWidth, () => zoomAt(view.scale / 1.32, center), zoomOptions);
     control('＋', zoomWidth, () => zoomAt(view.scale * 1.32, center), zoomOptions);
   }

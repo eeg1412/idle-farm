@@ -57,9 +57,9 @@ export default {
     },
     breadRecipe: {
       // 用途：任务 breadRecipe 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'La harina da para más. Investiga la receta de la bolsa de pan rústico y luego podremos hornear.',
+      female: 'La harina da para más. Investiga una vez con puntos básicos de investigación, aprenderás la receta de la bolsa de pan rústico y luego podremos hornear.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'El siguiente paso es fabricar. Desbloquea primero la receta de la bolsa de pan rústico.',
+      male: 'El siguiente paso es fabricar. Investiga una vez con puntos básicos de investigación para desbloquear la receta de la bolsa de pan rústico.',
     },
     firstBread: {
       // 用途：任务 firstBread 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
@@ -75,9 +75,9 @@ export default {
     },
     firstSale: {
       // 用途：任务 firstSale 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: '¡Vende lo que has hecho y ganarás monedas! Con ellas podrás ampliar la finca e investigar.',
+      female: '¡Vende lo que has hecho y ganarás monedas! Con ellas podrás ampliar y mejorar la finca.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'La venta de artículos da monedas para financiar las ampliaciones y la investigación.',
+      male: 'La venta de artículos da monedas para financiar las ampliaciones y las mejoras.',
     },
     firstPlot: {
       // 用途：任务 firstPlot 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
@@ -93,9 +93,9 @@ export default {
     },
     firstSeed: {
       // 用途：任务 firstSeed 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Con trigo solo podemos hacer unas cuantas cosas. Investiga la caña de azúcar y tendrás una materia prima nueva.',
+      female: 'Con trigo solo podemos hacer unas cuantas cosas. Investiga otra vez para desbloquear la caña de azúcar y tendrás una materia prima nueva.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Hasta ahora solo podías cultivar trigo. Desbloquea la caña de azúcar para ampliar la variedad.',
+      male: 'Hasta ahora solo podías cultivar trigo. Investiga otra vez para desbloquear la caña de azúcar y ampliar la variedad.',
     },
     firstSwitch: {
       // 用途：任务 firstSwitch 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
@@ -129,9 +129,9 @@ export default {
     },
     recipeTrio: {
       // 用途：任务 recipeTrio 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: '¡Con más recetas no tendrás que fabricar siempre lo mismo! Intenta conseguir tres.',
+      female: '¡Con más recetas no tendrás que fabricar siempre lo mismo! Investiga unas cuantas veces hasta conseguir tres.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Investiga tres recetas de productos en total. Tendrás más opciones al organizar la producción.',
+      male: 'Consigue con la investigación tres recetas de productos en total. Tendrás más opciones al organizar la producción.',
     },
     fieldLevel10: {
       // 用途：任务 fieldLevel10 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行

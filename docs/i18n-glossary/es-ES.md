@@ -25,10 +25,10 @@
 | 工房位 | Puesto de fabricación | 工位 | 自拟 |
 | 仓库 | Almacén | 界面 | 自拟 |
 | 研究 | Investigación | 界面 | 自拟 |
-| 研发 | Investigar | 操作 | 自拟 |
-| 品种配方 | Recetas | 界面 | 自拟 |
+| 研究一次 | Investigar una vez | 操作 | 自拟 |
+| 配方图谱 | Recetas | 界面 | 自拟 |
 | 品质 | Calidad | 界面 | 自拟 |
-| 品质抽取 | Tirada de calidad | 游戏术语 | 自拟 |
+| 全部研究 | Investigar todo | 操作 | 自拟 |
 | 经营改良 | Mejoras | 界面 | 自拟 |
 | 代管时长 | Tiempo de gestión | 经营改良 | 自拟 |
 | 订单中心 | Pedidos | 界面 | 自拟 |

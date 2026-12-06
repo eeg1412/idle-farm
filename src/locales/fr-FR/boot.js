@@ -60,8 +60,6 @@ export default {
     taskRewards: "Récompenses de tâches",
     // 用途：顶部提示内的奖励分组名，后接奖励图标与数量（提示文字区宽 226px，15px 字）｜上限：全角 6／半角 10
     orderRewards: "Récompenses de commandes",
-    // 用途：研发完成的顶部提示，参数为物品名称（提示文字区宽 226px，15px 字，可换行）｜上限：每行全角 15／半角 27，最多 2 行
-    researched: "Recherche terminée : {item}",
     // 用途：重置今日行情后的顶部提示（提示文字区宽 226px，15px 字）｜上限：全角 15／半角 27
     marketReset: "Cours du jour réinitialisés",
     // 用途：使用时空胶囊后的中央浮字，参数为分钟数（浮字宽 210px，17px 字）｜上限：全角 12／半角 22
@@ -108,7 +106,7 @@ export default {
     reserveSaved: "Réserve enregistrée",
     // 用途：一键领取回礼时回礼已变化的提示（提示文字区宽 226px，15px 字，可换行）｜上限：每行全角 15／半角 27，最多 2 行
     giftsChanged: "Cadeaux modifiés. Réclamez-les à nouveau.",
-    // 用途：出售、品质抽取或批次升级时报价已变化的提示（提示文字区宽 226px，15px 字，可换行）｜上限：每行全角 15／半角 27，最多 2 行
+    // 用途：出售、研究或批次升级时报价已变化的提示（提示文字区宽 226px，15px 字，可换行）｜上限：每行全角 15／半角 27，最多 2 行
     quoteChanged: "Prix modifié. Confirmez à nouveau.",
     // 用途：其他操作条件已变化的提示（提示文字区宽 226px，15px 字，可换行）｜上限：每行全角 15／半角 27，最多 2 行
     conditionChanged: "Conditions modifiées. Confirmez à nouveau.",

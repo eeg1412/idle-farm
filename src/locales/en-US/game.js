@@ -6,7 +6,7 @@
 // 上限按 320 逻辑像素竖屏计算：任务卡片文字区约 180px（页宽 304 − 卡片内边距 20 − 配图 88 − 间距 16），
 // 标题 22px、条件 15px；大地图任务气泡宽 128px、12px 字，扣除边距与前缀「任务 · 」后约 72px；
 // 改良节点卡宽 110px（文字区 102px）、14px 字、2 行。
-// 参数：{target} 为已格式化的目标数；{count} 为品质抽取次数。
+// 参数：{target} 为已格式化的目标数；{count} 为研究次数。
 export default {
   objective: {
     firstHarvest: {
@@ -23,7 +23,7 @@ export default {
     },
     breadRecipe: {
       // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
-      title: 'Study Bread',
+      title: 'Unlock Bread',
       // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
       condition: 'Unlock the recipe for Bagged Country Bread',
     },
@@ -59,7 +59,7 @@ export default {
     },
     firstSeed: {
       // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
-      title: 'Sugarcane',
+      title: 'Get Sugarcane',
       // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
       condition: 'Unlock Sugarcane seeds',
     },
@@ -97,7 +97,7 @@ export default {
       // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
       title: 'Recipe Set',
       // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
-      condition: 'Research {target} product recipes',
+      condition: 'Unlock {target} product recipes',
     },
     fieldLevel10: {
       // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
@@ -241,13 +241,13 @@ export default {
       // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
       title: 'Recipe Book',
       // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
-      condition: 'Research {target} product recipes',
+      condition: 'Unlock {target} product recipes',
     },
     qualityCollection: {
-      // 用途：任务页任务卡片标题，{count} 为抽取次数｜上限：每行全角 8／半角 14，最多 2 行
-      title: 'Draw ×{count}',
+      // 用途：任务页任务卡片标题，{count} 为研究次数｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Research ×{count}',
       // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
-      condition: 'Make {target} Quality Draws in total',
+      condition: 'Research {target} times in total',
     },
     milleCrepe: {
       // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
@@ -262,10 +262,10 @@ export default {
       condition: 'Unlock all {target} Catalog items',
     },
     qualityMaster: {
-      // 用途：任务页任务卡片标题，{count} 为抽取次数｜上限：每行全角 8／半角 14，最多 2 行
-      title: 'Draw ×{count}',
+      // 用途：任务页任务卡片标题，{count} 为研究次数｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Research ×{count}',
       // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
-      condition: 'Make {target} Quality Draws in total',
+      condition: 'Research {target} times in total',
     },
     threeSectorGift: {
       // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
@@ -298,28 +298,28 @@ export default {
       condition: 'Unlock {target} Catalog items',
     },
     quality25: {
-      // 用途：任务页任务卡片标题，{count} 为抽取次数｜上限：每行全角 8／半角 14，最多 2 行
-      title: 'Draw ×{count}',
+      // 用途：任务页任务卡片标题，{count} 为研究次数｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Research ×{count}',
       // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
-      condition: 'Make {target} Quality Draws in total',
+      condition: 'Research {target} times in total',
     },
     quality50: {
-      // 用途：任务页任务卡片标题，{count} 为抽取次数｜上限：每行全角 8／半角 14，最多 2 行
-      title: 'Draw ×{count}',
+      // 用途：任务页任务卡片标题，{count} 为研究次数｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Research ×{count}',
       // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
-      condition: 'Make {target} Quality Draws in total',
+      condition: 'Research {target} times in total',
     },
     quality200: {
-      // 用途：任务页任务卡片标题，{count} 为抽取次数｜上限：每行全角 8／半角 14，最多 2 行
-      title: 'Draw ×{count}',
+      // 用途：任务页任务卡片标题，{count} 为研究次数｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Research ×{count}',
       // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
-      condition: 'Make {target} Quality Draws in total',
+      condition: 'Research {target} times in total',
     },
     quality400: {
-      // 用途：任务页任务卡片标题，{count} 为抽取次数｜上限：每行全角 8／半角 14，最多 2 行
-      title: 'Draw ×{count}',
+      // 用途：任务页任务卡片标题，{count} 为研究次数｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Research ×{count}',
       // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
-      condition: 'Make {target} Quality Draws in total',
+      condition: 'Research {target} times in total',
     },
     facilityLevel50: {
       // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
@@ -541,8 +541,8 @@ export default {
     orderPremium: 'Order Premium',
   },
   techEffect: {
-    // 用途：改良详情弹窗效果行标签（研究页对未单列说明的改良使用）｜上限：每行全角 12／半角 21，最多 2 行
-    researchCoinDiscount: 'Research Discount',
+    // 用途：改良详情弹窗效果行标签，研究解锁新配方的概率（研究页对未单列说明的改良使用）｜上限：每行全角 12／半角 21，最多 2 行
+    unlockChance: 'New recipe chance per research',
     // 用途：改良详情弹窗效果行标签（研究页对未单列说明的改良使用）｜上限：每行全角 12／半角 21，最多 2 行
     yield: 'Yield Bonus',
     // 用途：改良详情弹窗效果行标签（研究页对未单列说明的改良使用）｜上限：每行全角 12／半角 21，最多 2 行

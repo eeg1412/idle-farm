@@ -60,9 +60,9 @@ export default {
     },
     breadRecipe: {
       // 用途：任务 breadRecipe 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Flour can go a step further. Learn the Bagged Country Bread recipe so we can start baking.',
+      female: 'Flour can go a step further. Spend Research Points to research once and learn the Bagged Country Bread recipe, then we can bake.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Unlock the Bagged Country Bread recipe. Production comes next.',
+      male: 'Spend Research Points to research once and unlock the Bagged Country Bread recipe. Production comes next.',
     },
     firstBread: {
       // 用途：任务 firstBread 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
@@ -78,9 +78,9 @@ export default {
     },
     firstSale: {
       // 用途：任务 firstSale 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Sell goods for Coins. That money keeps your expansions and research going.',
+      female: 'Sell goods for Coins. That money keeps your expansions and upgrades going.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Sell goods to earn Coins for expansion and research.',
+      male: 'Sell goods to earn Coins for expansions and upgrades.',
     },
     firstPlot: {
       // 用途：任务 firstPlot 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
@@ -96,9 +96,9 @@ export default {
     },
     firstSeed: {
       // 用途：任务 firstSeed 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'There\'s only so much you can make from Wheat. Research Sugarcane for a new ingredient.',
+      female: 'There\'s only so much you can make from Wheat. Research once more to unlock Sugarcane, a new ingredient.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Wheat is your only crop so far. Unlock Sugarcane for another raw material.',
+      male: 'Wheat is your only crop so far. Research once more to unlock Sugarcane for another raw material.',
     },
     firstSwitch: {
       // 用途：任务 firstSwitch 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
@@ -132,9 +132,9 @@ export default {
     },
     recipeTrio: {
       // 用途：任务 recipeTrio 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'More recipes mean you can make more than one thing. Let\'s work up to three.',
+      female: 'More recipes mean you can make more than one thing. Research a few more times and work up to three.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Unlock three finished goods recipes for more production options.',
+      male: 'Draw three product recipes through research for more production options.',
     },
     fieldLevel10: {
       // 用途：任务 fieldLevel10 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行

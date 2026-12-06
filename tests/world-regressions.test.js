@@ -5,7 +5,7 @@ import economyScale from '../src/content/economy-scale.json' with { type: 'json'
 import generatedCoinCaps from '../src/content/task-coin-caps.json' with { type: 'json' };
 import { objectives, settleTaskRewards, taskCoinRewards, taskProductionGates } from '../src/game/objectives.js';
 import {
-  delegationHours, delegationMilliseconds, research,
+  delegationHours, delegationMilliseconds, researchOffer,
 } from '../src/game/advancement.js';
 import {
   advanceWorld, arrangeStation, assignFacility, buyFacility, buyStation, catalog, facilityOffer, farmSaleOffer, newWorld,
@@ -17,17 +17,19 @@ import { objectiveTitle } from '../src/i18n/game-text.js';
 const longObjective = (world, id) => objectives(world).long.find((objective) => objective.id === id);
 const coinScale = BigInt(economyScale.coinScale);
 
-test('the textile chain can be researched in the first run and produces a complete batch at each stage', () => {
+// Recipes unlock through research draws; these setups unlock a recipe whose prerequisites are met directly.
+function unlockRecipe(world, id) {
+  if (!researchOffer(world, id)?.eligible) return false;
+  world.unlocked.push(id);
+  return true;
+}
+
+test('the textile chain can be unlocked in the first run and produces a complete batch at each stage', () => {
   const world = newWorld(0);
-  world.inventory = { C01: 24n, I01: 8n };
-  assert.equal(research(world, 'C51'), false);
-  assert.equal(world.coins, 600n * coinScale);
-  assert.deepEqual(world.inventory, { C01: 24n, I01: 8n });
-  world.coins = BigInt(catalog.research.C51.coins);
   world.inventory = { C01: 6n, I01: 14n };
-  assert.ok(research(world, 'C51'));
-  assert.equal(world.coins, 0n);
-  // Research spends coins only and leaves the stock untouched.
+  assert.ok(unlockRecipe(world, 'C51'));
+  // Unlocking costs no coins and leaves the stock untouched.
+  assert.equal(world.coins, 600n * coinScale);
   assert.deepEqual(world.inventory, { C01: 6n, I01: 14n });
   assert.ok(assignFacility(world, 'C', 0, 'C51'));
   const cottonDuration = productionDurationMs(world, 'C51');
@@ -35,13 +37,11 @@ test('the textile chain can be researched in the first run and produces a comple
   assert.equal(quantity(world, 'C51'), 16n);
 
   world.inventory.I101 = 32n;
-  assert.equal(research(world, 'P151'), false);
+  assert.equal(unlockRecipe(world, 'P151'), false);
   assert.equal(quantity(world, 'I101'), 32n);
   world.inventory.I101 = 0n;
-  world.coins = BigInt(catalog.research.I101.coins);
   world.inventory.C51 = 4n;
-  assert.ok(research(world, 'I101'));
-  assert.equal(world.coins, 0n);
+  assert.ok(unlockRecipe(world, 'I101'));
   assert.equal(quantity(world, 'C51'), 4n);
   // Clear the cotton so the yarn station has to wait for two harvests to start.
   world.inventory.C51 = 0n;
@@ -50,11 +50,9 @@ test('the textile chain can be researched in the first run and produces a comple
   advanceWorld(world, world.clockMs + 2 * cottonDuration + productionDurationMs(world, 'I101'));
   assert.equal(quantity(world, 'I101'), 4n);
 
-  world.coins = BigInt(catalog.research.P151.coins);
-  assert.ok(research(world, 'P151'));
-  assert.equal(world.coins, 0n);
+  assert.ok(unlockRecipe(world, 'P151'));
   assert.equal(quantity(world, 'I101'), 4n);
-  assert.equal(research(world, 'P151'), false);
+  assert.equal(unlockRecipe(world, 'P151'), false);
   assert.equal(world.completedRuns, 0);
   assert.equal(world.wallAnchorMs, 0);
   assert.ok(arrangeStation(world, 'P', 0, 'P151'));
@@ -462,7 +460,7 @@ test('scaled task rewards use the lower of each base reward and the rounded cap'
   assert.equal(taskCoinRewards.fieldLevel10, 46_000n * coinScale);
   assert.equal(taskCoinRewards.firstTech, roundCap(1_250n * coinScale));
   assert.equal(taskCoinRewards.delegationTech, roundCap(2_500n * coinScale));
-  assert.equal(taskCoinRewards.techLevel1200, roundCap(1_250n * 1_762n * coinScale));
+  assert.equal(taskCoinRewards.techLevel1200, roundCap(1_250n * 1_587n * coinScale));
 });
 
 test('农地扩建 counts the extra fields currently owned, not lifetime purchases', () => {

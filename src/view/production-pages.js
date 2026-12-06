@@ -256,7 +256,7 @@ function batchReplace(ui, kind, targets, source, action) {
       : dlg.w.unlocked.filter((id) => catalog.items[id]?.kind === kind);
     if (!choices.length) {
       dlg.empty(t(workshop ? 'production.batch.noneRecipes' : 'production.batch.noneVarieties'));
-      dlg.button(t('production.common.goResearch'), () => dlg.go('研究', { tab: '品种配方' }), confirm);
+      dlg.button(t('production.common.goResearch'), () => dlg.go('研究', { tab: '品质' }), confirm);
       return;
     }
     replacementChoices(dlg, kind, choices, (id) =>
@@ -453,7 +453,7 @@ function chooseFacility(ui, kind, index) {
     const label = assignmentLabel(kind, Boolean(facility.batch));
     if (!choices.length) {
       dlg.text(t('production.choose.noneVarieties'));
-      dlg.button(t('production.common.goResearch'), () => dlg.go('研究', { tab: '品种配方' }), confirm);
+      dlg.button(t('production.common.goResearch'), () => dlg.go('研究', { tab: '品质' }), confirm);
     } else {
       replacementChoices(dlg, kind, choices, (id) => id === facility.recipe && (!facility.batch || facility.batch.id === id),
         ({ id }) => submit(dlg, 'assignFacility', [kind, index, id], null, t('production.assign.done', { action: label })));
@@ -636,7 +636,8 @@ function facilityCard(ui, kind, index, facility) {
   });
 }
 
-function sourceSummary(ui, kind, id, note, { buttonTone = 'gold' } = {}) {
+// A locked item gets no link to the recipe atlas, which previews unlocked recipes only.
+function sourceSummary(ui, kind, id, note) {
   const item = catalog.items[id];
   if (item?.kind?.[0] !== kind) return;
   ui.card((card) => {
@@ -647,9 +648,6 @@ function sourceSummary(ui, kind, id, note, { buttonTone = 'gold' } = {}) {
       else body.item(id, itemName(id), note);
     }
     else facilityPreview(body, kind, id, note);
-    if (!ui.w.unlocked.includes(id)) {
-      body.button(t('production.page.viewResearchRequirement'), () => body.go('研究', { tab: '品种配方', id }), { tone: buttonTone });
-    }
   });
 }
 
@@ -817,7 +815,7 @@ function chooseRecipe(ui, kind, index, source) {
     }, { sticky: true, style: 'filter', compact: true });
     if (!choices.length) {
       dlg.empty(t('production.choose.noneRecipes'));
-      dlg.button(t('production.common.goResearch'), () => dlg.go('研究', { tab: '品种配方' }), confirm);
+      dlg.button(t('production.common.goResearch'), () => dlg.go('研究', { tab: '品质' }), confirm);
     } else {
       replacementChoices(dlg, kind, choices, (id) => id === station.recipe && (!station.batch || station.batch.id === id),
         ({ id }) => submit(dlg, 'arrangeStation', [kind, index, id], null,
@@ -1094,7 +1092,7 @@ export function renderWorkshop(ui, kind = ui.local.tab === '工房' ? 'P' : 'I')
   const list = scope(ui.w);
   const compactMode = productionLayout(ui, kind, list, scope, source);
   const sourceIndex = focus ? list.findIndex(({ slot }) => slot.recipe === focus || slot.batch?.id === focus) : -1;
-  if (sourceIndex < 0) sourceSummary(ui, kind, focus, t('production.page.stationNote', { place: stationName(kind) }), { buttonTone: 'plain' });
+  if (sourceIndex < 0) sourceSummary(ui, kind, focus, t('production.page.stationNote', { place: stationName(kind) }));
   if (list.length) {
     const focusIndex = productionFocusIndex(local, kind, list.length - 1, focus, sourceIndex, list);
     ui.scrollList(list, (cell, { slot, index }) => {

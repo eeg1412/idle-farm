@@ -20,7 +20,8 @@
 | 行脚商 | Mercador（入口）、Mercador ambulante（角色称号） | 角色称号 | 自拟 |
 | 订单中心 | Pedidos | 页面 | 自拟 |
 | 研究 | Pesquisa | 页面 | 自拟 |
-| 品种配方 | Espécies e receitas | 页签 | 自拟 |
+| 配方图谱 | Receitas | 页签 | 自拟 |
+| 研究一次（按钮） | Pesquisar 1 vez | 界面操作 | 自拟 |
 | 经营改良 | Melhorias | 页签 | 自拟 |
 | 经营 | Gestão | 页面 | 自拟 |
 | 图鉴 | Catálogo | 页面 | 自拟 |
