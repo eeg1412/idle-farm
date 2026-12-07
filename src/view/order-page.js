@@ -39,7 +39,7 @@ function hourlyChange(ui, order, rates) {
   if (value) tone = 'danger';
   else {
     const label = hourlyRateLabel(rate.net, true);
-    value = t('orders.pieces', { count: label });
+    value = t('orders.perHour', { count: label });
     tone = label === '0' ? undefined : rate.net < 0n ? 'danger' : 'green';
   }
   ui.row(t('orders.row.hourly'), value, { compact: true, tone });
