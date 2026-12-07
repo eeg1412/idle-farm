@@ -103,11 +103,53 @@ export const taskResearchPointRewards = Object.freeze({
 });
 
 // Fixed basic research point rewards, committed with the task settlement. The first flour pays for the
-// opening research draw; the first seed pays for two more draws.
+// opening research draw; the first seed pays for two more draws. Long-term tasks pay a fixed table
+// (24,200 in total); amounts are granted as listed and never multiplied by the basic research point rate.
 export const taskBasicResearchPointRewards = Object.freeze({
   firstFlour: 100n,
   firstSeed: 200n,
+  moreFields: 300n,
+  farmIncome: 500n,
+  recipeCollection: 300n,
+  qualityCollection: 300n,
+  milleCrepe: 800n,
+  itemCollection: 1_000n,
+  qualityMaster: 500n,
+  threeSectorGift: 1_000n,
+  collection100: 300n,
+  collection200: 500n,
+  collection300: 800n,
+  collection400: 1_000n,
+  quality25: 300n,
+  quality50: 500n,
+  quality200: 800n,
+  quality400: 1_000n,
+  facilityLevel50: 300n,
+  facilityLevel100: 500n,
+  facilityLevel200: 800n,
+  facilityLevel400: 1_000n,
+  stationLevel10: 300n,
+  stationLevel50: 500n,
+  stationLevel100: 800n,
+  stationLevel200: 1_000n,
+  techLevel25: 300n,
+  techLevel100: 500n,
+  techLevel300: 500n,
+  techLevel600: 800n,
+  techLevel900: 800n,
+  techLevel1200: 1_000n,
+  runs5: 300n,
+  runs20: 500n,
+  runs50: 800n,
+  runs100: 1_000n,
+  livestockTop: 500n,
+  fishTop: 500n,
+  miningTop: 800n,
+  miningProduct: 800n,
 });
+export const taskBasicResearchPointRewardTotal = Object.values(taskBasicResearchPointRewards)
+  .reduce((total, value) => total + value, 0n);
+if (taskBasicResearchPointRewardTotal !== 24_500n) throw new Error('任务普通研发点奖励合计须为 24,500');
 
 // Time-capsule rewards (expansion spec 10.6). Tasks not listed here grant none.
 export const taskCapsuleRewards = Object.freeze({

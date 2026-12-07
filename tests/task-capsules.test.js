@@ -81,7 +81,19 @@ test('receipts issued before the update are not re-granted', () => {
 });
 
 test('the first flour grants 100 basic research points once in the same settlement', () => {
-  assert.deepEqual(taskBasicResearchPointRewards, { firstFlour: 100n });
+  assert.deepEqual(taskBasicResearchPointRewards, {
+    firstFlour: 100n, firstSeed: 200n,
+    moreFields: 300n, farmIncome: 500n, recipeCollection: 300n, qualityCollection: 300n,
+    milleCrepe: 800n, itemCollection: 1_000n, qualityMaster: 500n, threeSectorGift: 1_000n,
+    collection100: 300n, collection200: 500n, collection300: 800n, collection400: 1_000n,
+    quality25: 300n, quality50: 500n, quality200: 800n, quality400: 1_000n,
+    facilityLevel50: 300n, facilityLevel100: 500n, facilityLevel200: 800n, facilityLevel400: 1_000n,
+    stationLevel10: 300n, stationLevel50: 500n, stationLevel100: 800n, stationLevel200: 1_000n,
+    techLevel25: 300n, techLevel100: 500n, techLevel300: 500n, techLevel600: 800n, techLevel900: 800n, techLevel1200: 1_000n,
+    runs5: 300n, runs20: 500n, runs50: 800n, runs100: 1_000n,
+    livestockTop: 500n, fishTop: 500n, miningTop: 800n, miningProduct: 800n,
+  });
+  assert.equal(Object.values(taskBasicResearchPointRewards).reduce((sum, value) => sum + value, 0n), 24_500n);
   const world = settledWorld();
   world.basicResearchPoints = 7n;
   world.stats.produced = { C01: 1n, I01: 1n };
