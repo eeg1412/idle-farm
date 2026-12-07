@@ -90,12 +90,11 @@ function chainNeeds(world, root, gap) {
 
 const tagged = (tags, slot) => [slot.recipe, slot.batch?.id].some((id) => id && (tags.products.has(id) || tags.materials.has(id)));
 
-// Empty slots, then slots waiting for inputs, then running slots by least progress; higher level first.
-// Progress is measured at `clockMs` (the preview's clock when confirming); a batch started after it
-// counts as negative progress and comes first among the running slots.
-function candidatePool(world, kind, tags, clockMs) {
+// Empty slots, then slots waiting for inputs, then running slots by least progress at the world
+// clock; higher level first.
+function candidatePool(world, kind, tags) {
   const tier = (slot) => !slot.batch ? (slot.recipe ? 1 : 0) : 2;
-  const clock = BigInt(clockMs);
+  const clock = BigInt(world.clockMs);
   const entries = slotGroup(world, kind).map((slot, index) => ({ slot, index }))
     .filter(({ slot }) => !tagged(tags, slot));
   return entries.sort((a, b) => {
@@ -180,22 +179,16 @@ function allocate(world, root, items, net, existing, pools, rootLines) {
   return { chosen, balanced };
 }
 
-// Changes as a multiset of (kind, from, to); slot index and running state are left out.
-const changeKey = ({ kind, from, to }) => JSON.stringify([kind, from, to]);
+// Shape of one preview change { kind, index, from, to } from the view (untrusted input).
 const validChange = (change) => change !== null && typeof change === 'object' && typeof change.kind === 'string' &&
+  Number.isSafeInteger(change.index) && change.index >= 0 &&
   (change.from === null || typeof change.from === 'string') && typeof change.to === 'string';
+const slotKinds = new Set([...facilityKinds, 'I', 'P']);
 
-function sameChangeSet(planned, expected) {
-  if (planned.length !== expected.length) return false;
-  const counts = new Map();
-  for (const change of expected) counts.set(changeKey(change), (counts.get(changeKey(change)) ?? 0) + 1);
-  for (const change of planned) {
-    const key = changeKey(change);
-    const left = counts.get(key) ?? 0;
-    if (left === 0) return false;
-    counts.set(key, left - 1);
-  }
-  return true;
+// Gap of the ordered product: count - (stock - merchant hold), the hold-adjusted stock floored at zero.
+function orderGap(world, order) {
+  const held = quantity(world, order.item) - activeMerchantHoldQuantity(world, order.item);
+  return BigInt(order.count) - (held > 0n ? held : 0n);
 }
 
 // Mutates `world`; callers run it on a copy.
@@ -215,12 +208,10 @@ function lockedOrder(world, orderId) {
   return order?.status === 'locked' ? order : null;
 }
 
-// `clockMs` orders the running slots of the selection pools (see candidatePool).
-function planChanges(world, order, requestedLines, clockMs = world.clockMs) {
+function planChanges(world, order, requestedLines) {
   const root = order.item;
   if (!catalog.items[root]) return { status: 'blocked', reason: 'notAccepted' };
-  const held = quantity(world, root) - activeMerchantHoldQuantity(world, root);
-  const gap = BigInt(order.count) - (held > 0n ? held : 0n);
+  const gap = orderGap(world, order);
   if (gap <= 0n) return { status: 'blocked', reason: 'stockReady' };
 
   const { items, net } = chainNeeds(world, root, gap);
@@ -231,7 +222,7 @@ function planChanges(world, order, requestedLines, clockMs = world.clockMs) {
 
   const tags = orderItemTags(world);
   const pools = new Map();
-  for (const kind of new Set(items.map(slotKind))) pools.set(kind, candidatePool(world, kind, tags, clockMs));
+  for (const kind of new Set(items.map(slotKind))) pools.set(kind, candidatePool(world, kind, tags));
   const existing = new Map(items.map((id) => [id, existingLines(world, id)]));
 
   // Range of new product lines. min: one, or none when the product already has lines. max: the
@@ -296,12 +287,10 @@ function plannedCompletion(world, order) {
 
 // `completion: false` skips the copy and the completion estimate (for button states).
 // `rootLines` picks the new product lines within rootRange (clamped); omitted, the recommended count.
-// Every result carries `clockMs`, the world clock the plan was computed at.
 export function planOrderLines(world, orderId, { completion = true, rootLines } = {}) {
-  const clockMs = world.clockMs;
   const order = lockedOrder(world, orderId);
-  if (!order) return { status: 'blocked', reason: 'notAccepted', clockMs };
-  const plan = { ...planChanges(world, order, rootLines), clockMs };
+  if (!order) return { status: 'blocked', reason: 'notAccepted' };
+  const plan = planChanges(world, order, rootLines);
   if (plan.status !== 'ok' || !completion) return plan;
   const copy = structuredClone(world);
   const estimate = executeChanges(copy, plan.changes)
@@ -310,19 +299,31 @@ export function planOrderLines(world, orderId, { completion = true, rootLines } 
   return { ...plan, completion: estimate };
 }
 
-// Recomputes with the same rootLines, ordering running slots by progress at `previewClockMs` (the
-// preview's clockMs; world.clockMs when missing or not finite), and runs the recomputed plan when it
-// uses the same rootLines and matches the preview's changes as a multiset of (kind, from, to).
-export function applyOrderLines(world, orderId, expectedChanges, rootLines, previewClockMs) {
+// Runs the preview's own changes (docs/tasks/2026-12-07-order-plan-execute-preview.md) without
+// recomputing the plan. Refused (false, world unchanged) unless the order is still locked, its gap is
+// above zero, `changes` is non-empty and every change still holds: a facility or station kind, an
+// existing slot index, no (kind, index) twice, the slot's recipe equals `from` (null for none), the
+// slot carries no order tag, and `to` is a researched item.
+export function applyOrderLines(world, orderId, changes) {
   const order = lockedOrder(world, orderId);
-  if (!order || !Array.isArray(expectedChanges) || !expectedChanges.every(validChange)) return false;
-  const clockMs = Number.isFinite(previewClockMs) ? Math.trunc(previewClockMs) : world.clockMs;
-  const plan = planChanges(world, order, rootLines, clockMs);
-  if (plan.status !== 'ok' || !plan.changes.length || plan.rootLines !== rootLines ||
-      !sameChangeSet(plan.changes, expectedChanges)) return false;
-  // Work on a copy so a refused arrangement leaves the world untouched.
+  if (!order || orderGap(world, order) <= 0n) return false;
+  if (!Array.isArray(changes) || !changes.length || !changes.every(validChange)) return false;
+  const tags = orderItemTags(world);
+  const seen = new Set();
+  for (const { kind, index, from, to } of changes) {
+    if (!slotKinds.has(kind)) return false;
+    const slot = slotGroup(world, kind)[index];
+    const key = `${kind}:${index}`;
+    if (!slot || seen.has(key)) return false;
+    seen.add(key);
+    if ((slot.recipe ?? null) !== from || tagged(tags, slot)) return false;
+    if (!catalog.items[to] || !world.unlocked.includes(to)) return false;
+  }
+  // Only the checked fields reach executeChanges. Work on a copy so a refused arrangement leaves the
+  // world untouched.
+  const planned = changes.map(({ kind, index, to }) => ({ kind, index, to }));
   const copy = structuredClone(world);
-  if (!executeChanges(copy, plan.changes)) return false;
+  if (!executeChanges(copy, planned)) return false;
   for (const key of Object.keys(world)) if (!Object.hasOwn(copy, key)) delete world[key];
   Object.assign(world, copy);
   return true;

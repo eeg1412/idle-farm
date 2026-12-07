@@ -52,7 +52,7 @@ PM 拥有本文件，负责读 diff 与最终编译。本次未授权测试、�
 ## 追加需求：产线数量拉杆（用户确认）
 
 - 预览弹窗顶部（预计完成时间下方）加拉杆，调整订单商品新增产线数量；上游产线按比例自动配平。默认值为系统推荐的平衡值。拖动时变更列表与预计完成时间随拉杆重算（玩家操作驱动，不随经营状态实时更新）。
-- 接口扩充：`planOrderLines(world, orderId, { completion, rootLines })`，结果增加 `rootRange: { min, max, recommended }` 与实际采用的 `rootLines`；不传 `rootLines` 时采用 `recommended`。`applyOrderLines(world, orderId, expectedChanges, rootLines)` 按同一 `rootLines` 重算，比较时忽略 `running`（批次进度变化不使确认失败）。2026-12-01 起确认比较规则改为按改动集合匹配并以预览时刻排序运行中产线，见[排产确认](2026-12-01-order-plan-confirm.md)。
+- 接口扩充：`planOrderLines(world, orderId, { completion, rootLines })`，结果增加 `rootRange: { min, max, recommended }` 与实际采用的 `rootLines`；不传 `rootLines` 时采用 `recommended`。`applyOrderLines(world, orderId, expectedChanges, rootLines)` 按同一 `rootLines` 重算，比较时忽略 `running`（批次进度变化不使确认失败）。2026-12-01 起确认比较规则改为按改动集合匹配并以预览时刻排序运行中产线，见[排产确认](2026-12-01-order-plan-confirm.md)。2026-12-07 起确认改为逐条核对后执行预览方案本身，不再重算比较，`applyOrderLines(world, orderId, changes)`，见[照预览执行](2026-12-07-order-plan-execute-preview.md)。
 
 ## 已知局限
 

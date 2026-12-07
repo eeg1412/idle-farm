@@ -193,7 +193,7 @@ function planChangeGrid(panel, changes) {
 }
 
 // Preview fixed at opening; only a new slider value or a failed confirm retakes the snapshot (on the next draw,
-// from the world it receives). Confirming sends that snapshot's changes, line count and clock for applyOrderLines to match.
+// from the world it receives). Confirming sends that snapshot's changes for applyOrderLines to check and run as shown.
 function showPlan(ui, order) {
   ui.dialog(t('orders.plan.title'), (panel) => {
     const local = panel.local;
@@ -250,9 +250,11 @@ function showPlan(ui, order) {
       { label: t('common.cancel'), onClick: panel.close },
       { label: t('orders.plan.confirm'), tone: 'gold', disabled: !plan.changes.length, reason: t('orders.plan.noChange'), onClick: async () => {
         if (!panel.isActive()) return;
-        if (!await panel.action('applyOrderLines', current.id, plan.changes, plan.rootLines, plan.clockMs)) {
+        if (!await panel.action('applyOrderLines', current.id, plan.changes)) {
           if (!panel.isActive()) return;
-          panel.float(t('orders.plan.changed'), { tone: 'danger' });
+          // The refused action has already committed; the live world tells a covered gap apart.
+          const now = planOrderLines(panel.currentWorld(), current.id, { completion: false });
+          panel.float(t(now.reason === 'stockReady' ? 'orders.blocked.stockReady' : 'orders.plan.changed'), { tone: 'danger' });
           // Retaken on the next draw with the current world and the current line count.
           local.planSnapshot = undefined;
           panel.refresh();
