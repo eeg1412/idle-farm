@@ -1,4 +1,4 @@
-import { Container, FillGradient, Graphics, ImageSource, Rectangle, RendererType, Sprite, Text, TextStyle, CanvasTextMetrics, Texture, Assets, UPDATE_PRIORITY } from 'pixi.js';
+import { CanvasSource, Container, FillGradient, Graphics, ImageSource, Rectangle, RendererType, Sprite, Text, TextStyle, CanvasTextMetrics, Texture, Assets, UPDATE_PRIORITY } from 'pixi.js';
 import data from '../content/game-data.json' with { type: 'json' };
 import { activeGuideTask } from '../game/objectives.js';
 import { managerDailyCap, managerIds, managerStatus } from '../game/managers.js';
@@ -93,7 +93,7 @@ const drawnIcons = {
 const heroKeys = new Set(['fields', 'livestock', 'fish', 'mining', 'workshop', 'warehouse', 'research',
   'tasks-banner', 'catalog-banner', 'sale-banner', 'settings-banner', 'merchant-banner', 'merchant-waiting']);
 const sceneKeys = new Set(['scene-wheat', 'scene-empty-field', 'scene-hen', 'scene-empty-barn',
-  'scene-fish', 'scene-empty-pond', 'scene-empty-mine', 'scene-composite-gift']);
+  'scene-fish', 'scene-empty-pond', 'scene-empty-mine']);
 for (const [id, item] of Object.entries(data.items)) {
   if (['C', 'L', 'F', 'M'].includes(item.kind)) {
     sceneKeys.add('scene-' + id);
@@ -306,6 +306,9 @@ const challengeCooldownActive = (world) => {
 // Texture LRU limits for page icons and facility scenes. Animation textures are never evicted.
 const iconCacheLimit = 200;
 const sceneCacheLimit = 40;
+// Locked-item silhouettes: one flat color at a fixed opacity over the icon's own alpha outline.
+const silhouetteColor = '#3b2f25';
+const silhouetteAlpha = 0.55;
 // Upper bound on how long an unchanged frame may stay on screen without a render.
 const idleRenderMs = 1000;
 // Space kept around the middle float's text area; a press inside it moves the float above the press.
@@ -751,6 +754,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   const smoothImages = new Set();
   // Linear, mipmapped views of nearest-sampled images for strong downscaling (shared pixels, own GPU texture).
   const smoothTextures = new Map();
+  // Silhouette copies of loaded images (url -> texture), generated once per source image.
+  const silhouetteTextures = new Map();
   const failedImages = new Set();
   const loadingImages = new Map();
   // LRU order (oldest first) of page icons and scenes drawn by drawImage, url -> category.
@@ -1102,6 +1107,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         imageUse.delete(url);
         smoothTextures.get(url)?.destroy(true);
         smoothTextures.delete(url);
+        silhouetteTextures.get(url)?.texture.destroy(true);
+        silhouetteTextures.delete(url);
         count -= 1;
         // Assets.unload destroys the texture and drops it from the Assets caches; a later
         // drawImage reloads it (normally from the browser HTTP cache).
@@ -1569,6 +1576,31 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     return smooth;
   }
 
+  // `silhouette` draws through a cached copy whose opaque pixels are one flat color, keeping the
+  // image's alpha outline; it is rebuilt only when the url's source image changes.
+  function silhouetteTexture(url, texture) {
+    const resource = texture.source.resource;
+    let entry = silhouetteTextures.get(url);
+    if (entry?.resource !== resource) {
+      entry?.texture.destroy(true);
+      const { width, height } = texture.source;
+      const source = new CanvasSource({
+        width, height, resolution: 1, transparent: true,
+        alphaMode: 'premultiply-alpha-on-upload', scaleMode: texture.source.scaleMode,
+      });
+      const context = source.context2D;
+      context.drawImage(resource, 0, 0, width, height);
+      context.globalCompositeOperation = 'source-in';
+      context.globalAlpha = silhouetteAlpha;
+      context.fillStyle = silhouetteColor;
+      context.fillRect(0, 0, width, height);
+      source.update();
+      entry = { resource, texture: new Texture({ source }) };
+      silhouetteTextures.set(url, entry);
+    }
+    return entry.texture;
+  }
+
   function drawEmptyFacilityImage(parent, id, box, crop, scene, trackViewport) {
     const { name, outdoor, rainShelter } = emptyFacilityWeather[id];
     const { x, y, width, height } = box;
@@ -1585,7 +1617,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     else setVisible(true);
   }
 
-  function drawImage(parent, id, x, y, w, h, crop = false, trackViewport = true, { smooth = false } = {}) {
+  function drawImage(parent, id, x, y, w, h, crop = false, trackViewport = true, { smooth = false, silhouette = false } = {}) {
     if (!id || w < 1 || h < 1) return;
     if (drawnIcons[id]) { drawPixelIcon(parent, drawnIcons[id], x, y, w, h); return; }
     const manager = managerAsset(id);
@@ -1600,7 +1632,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     touchImage(url, scene || manager && !manager.startsWith('icons/') ? 'scene' : hero ? undefined : 'icon');
     const portraitOf = manager?.match(/^portraits\/([^/]+)\/(female|male)-/);
     if (portraitOf) preloadGiftPortraits(portraitOf[1], portraitOf[2]);
-    const shown = (texture) => smooth ? smoothTexture(url, texture) : texture;
+    const shown = (texture) => silhouette ? silhouetteTexture(url, texture) : smooth ? smoothTexture(url, texture) : texture;
     if (trackViewport && scrollImages) {
       const layer = new Container();
       layer.eventMode = 'none';
@@ -3039,7 +3071,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         const mount = (treeHeight) => mountResearchTree({
           ...options, parent: owner, x, y: top, width, height: treeHeight,
           // The tree manages its own viewport as its content moves and zooms.
-          drawImage: (layer, id, left, top, w, h) => drawImage(layer, id, left, top, w, h, false, false),
+          drawImage: (layer, id, left, top, w, h, imageOptions) => drawImage(layer, id, left, top, w, h, false, false, imageOptions),
           textNode, transitionNode, buttonAt, inkGraphics, requestRender, textScale: scale(),
           isWaiting: () => waiting || (local.routeKey ? modal !== local : Boolean(modal)),
           markGesture(active) {
@@ -3347,7 +3379,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         if (background) background.label = 'detail-row-background';
         const minimumHeight = background ? 33 : compactRow ? 32 : 0;
         const icon = options.icon && (hasIcon(options.icon) || sceneKeys.has(options.icon)) ? (compactRow ? 29 : 28) : 0;
-        if (icon && !options.valueIcon) drawImage(parent, options.icon, x, cursor + 1, icon - 3, icon - 3);
+        if (icon && !options.valueIcon) drawImage(parent, options.icon, x, cursor + 1, icon - 3, icon - 3, false, true,
+          { silhouette: options.silhouette });
         const size = (compactRow ? 16 : 15) * scale();
         const valueColor = options.tone === 'danger' ? palette.red : options.tone === 'green' ? palette.green :
           options.tone === 'muted' ? palette.muted : palette.ink;
@@ -3419,7 +3452,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           : marketLabel(parent, valueStr, valueLeft, valueTop, valueWidth, options.valueMarketRate,
             { size: amountSize, align: 'right', weight: '800', color: valueColor });
         if (icon && options.valueIcon) drawImage(parent, options.icon, x + width - icon - (options.onClick ? 20 : 0),
-          b?.y ?? cursor, icon - 3, icon - 3);
+          b?.y ?? cursor, icon - 3, icon - 3, false, true, { silhouette: options.silhouette });
         if (options.onClick) {
           const markerY = b ? b.y + (b.height - 16) / 2 : cursor + 3;
           directionIcon(parent, 'right', x + width - 17, markerY, 16, 16);
@@ -3440,15 +3473,15 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         cursor += height + (compactRow ? 3 : rowGap);
       },
       detailRows(entries, { variant = 'label' } = {}) {
-        const draw = (group) => entries.forEach(({ label, value, icon, tone, marketRate, onClick, noWrap }, index) => {
+        const draw = (group) => entries.forEach(({ label, value, icon, silhouette, tone, marketRate, onClick, noWrap }, index) => {
           group.row(label, value, {
-            icon, tone, marketRate, compact: true, divider: variant === 'label' && index < entries.length - 1, onClick, noWrap,
+            icon, silhouette, tone, marketRate, compact: true, divider: variant === 'label' && index < entries.length - 1, onClick, noWrap,
             valueIcon: variant === 'label' && value != null, pill: variant === 'pill' && scale() <= 1.2,
           });
         });
         if (variant === 'recipe') {
           for (const entry of entries) ui.card((group) => group.row(entry.label, entry.value,
-            { icon: entry.icon, compact: true, onClick: entry.onClick }), { padding: 6, gap: 4 });
+            { icon: entry.icon, silhouette: entry.silhouette, compact: true, onClick: entry.onClick }), { padding: 6, gap: 4 });
         } else if (variant === 'label') ui.card(draw, { padding: 7, gap: 6, style: 'subtle' });
         else draw(ui);
       },
@@ -3791,7 +3824,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         amount.position.set(x + width - amount.width, top + (height - amount.height) / 2);
         cursor += height + rowGap;
       },
-      item(id, title, description, { marketRate, iconSize, badges, badgeSize = 13, titleSize = 18, crop = false, smooth = false } = {}) {
+      item(id, title, description, { marketRate, iconSize, badges, badgeSize = 13, titleSize = 18, crop = false, smooth = false,
+        silhouette = false } = {}) {
         if (iconSize != null || badges) {
           // Icon on the left; title, description and badges stacked on the right and centered on the icon.
           const top = cursor;
@@ -3832,19 +3866,19 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           const height = Math.max(size, textHeight);
           const shift = (height - textHeight) / 2;
           if (shift) for (const node of nodes) node.y += shift;
-          if (size) drawImage(parent, id, x, top + (height - size) / 2, size, size, crop, true, { smooth });
+          if (size) drawImage(parent, id, x, top + (height - size) / 2, size, size, crop, true, { smooth, silhouette });
           cursor += height + rowGap;
           return;
         }
         const icon = hasIcon(id) ? 60 : 0;
-        if (icon) drawImage(parent, id, x, cursor, 52, 52);
+        if (icon) drawImage(parent, id, x, cursor, 52, 52, false, true, { silhouette });
         const label = marketLabel(parent, title ?? itemTitle(id), x + icon, cursor,
           width - icon, marketRate, { size: 18 * scale(), weight: '800' });
         const extra = description == null ? 0 : textNode(parent, description, x + icon, cursor + label.height + 2,
           width - icon, { size: 13 * scale(), color: palette.muted }).height + 2;
         cursor += Math.max(icon ? 52 : 0, label.height + extra) + rowGap;
       },
-      feature(id, draw, { ratio = 0.31, onClick, style, surface, align, artAspect, cover,
+      feature(id, draw, { ratio = 0.31, onClick, style, surface, align, artAspect, cover, silhouette = false,
         plotAnimation, livestockAnimation, fishAnimation, miningAnimation, workshopAnimation, animationOnly = false, managerReply } = {}) {
         const top = cursor;
         const workshop = Boolean(workshopAnimation?.id);
@@ -3904,7 +3938,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
               { inCard: Boolean(managerReply) || Boolean(local.managerInCard) });
             mountManagerPortrait(parent, speech, artX + inset, artY + inset, imageWidth, imageHeight, crop,
               options.observeScroll, options.viewport, availableHeight);
-          } else drawImage(parent, id, artX + inset, artY + inset, imageWidth, imageHeight, crop);
+          } else drawImage(parent, id, artX + inset, artY + inset, imageWidth, imageHeight, crop, true, { silhouette });
         }
         if (!stacked) parent.addChild(inkGraphics().rect(x + artWidth + 7, top, 1, height)
           .fill(palette.line));
@@ -4378,7 +4412,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         });
         cursor += rowGap;
       },
-      tile(id, label, onClick, { description } = {}) {
+      tile(id, label, onClick, { description, silhouette = false } = {}) {
         const top = cursor;
         const size = Math.min(width - 20, 138);
         const artX = x + (width - size) / 2;
@@ -4396,7 +4430,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         };
         if (options.rowSurfaces) options.rowSurfaces.push({ height, surface });
         else surface(height);
-        drawImage(parent, id, artX, top + 8, size, size);
+        drawImage(parent, id, artX, top + 8, size, size, false, true, { silhouette });
         cursor += height + rowGap;
       },
       card(draw, { padding = 10, gap = 9, style, onClick, showArrow = true, cornerAction, footer, bleedWorkshopArt = false, indicator = false } = {}) {

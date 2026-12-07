@@ -39,18 +39,6 @@ function labeledTabs(ui, values, labelOf, selected, onSelect, options) {
 const catalogItems = Object.entries(catalog.items);
 const recipeResearch = Object.entries(catalog.research);
 const techByKey = Object.fromEntries(techDefinitions.map((definition) => [definition.key, definition]));
-const livestockArt = {
-  L01: 'facility-hen',
-  L02: 'facility-buffalo',
-  L03: 'facility-mallard',
-  L04: 'facility-goat',
-  L05: 'facility-goose',
-  L06: 'facility-pig',
-  L07: 'facility-rabbit',
-  L08: 'livestock-L08',
-  L09: 'facility-muscovy',
-  L10: 'facility-cattle',
-};
 const techSourceArt = {
   通用: 'nav-research',
   农业: 'tech-farm',
@@ -100,8 +88,9 @@ function researchName(id) {
   return itemSubject(id) ?? itemName(id);
 }
 
+// Livestock recipes show the live animal selection art; every other recipe shows its item icon.
 function researchIcon(id) {
-  return livestockArt[id] ?? id;
+  return catalog.items[id]?.kind === 'L' ? 'livestock-' + id : id;
 }
 
 function techIcon(definition) {

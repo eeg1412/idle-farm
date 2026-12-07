@@ -316,13 +316,13 @@ function drawCard(parent, place, cardWidth, { inkGraphics, drawImage, textNode }
     .fill(selected || bright ? 0xfff9ee : 0xf8edd9);
   tile.addChild(skin);
   if (!captions) {
-    drawImage(tile, node.icon, (cardWidth - 54) / 2, 21, 54, 54);
+    drawImage(tile, node.icon, (cardWidth - 54) / 2, 21, 54, 54, { silhouette: node.silhouette });
     tile.addChild(inkGraphics().circle(cardWidth - 13, cardHeight - 12, 5)
       .fill(tone.marker).stroke({ color: tone.fill, width: 1.1 }));
     return tile;
   }
 
-  drawImage(tile, node.icon, (cardWidth - 42) / 2, 7, 42, 42);
+  drawImage(tile, node.icon, (cardWidth - 42) / 2, 7, 42, 42, { silhouette: node.silhouette });
   const titleSize = 14 * Math.min(textScale, 1.23);
   fitCaption(tile, node.label, 4, 46, cardWidth - 8, 39, titleSize, ink, textNode, { wrap: true, weight: '800' });
   if (node.status) {

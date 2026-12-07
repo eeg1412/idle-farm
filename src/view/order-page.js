@@ -323,7 +323,7 @@ function orderRequirements(product, count) {
   return needed;
 }
 
-// Researched recipes are green; unresearched ones are grey and say so.
+// Researched recipes are green; unresearched ones are grey, say so and draw their icon as a silhouette.
 function productionNodes(product, needed, unlocked) {
   const nodes = new Map();
   function visit(id) {
@@ -332,7 +332,7 @@ function productionNodes(product, needed, unlocked) {
     const requires = Object.keys(item.inputs ?? {});
     const researched = unlocked.has(id);
     const count = compact(needed.get(id) ?? 0n);
-    nodes.set(id, { id, icon: id, label: itemName(id), requires,
+    nodes.set(id, { id, icon: id, silhouette: !researched, label: itemName(id), requires,
       status: t(researched ? 'orders.chain.need' : 'orders.chain.needLocked', { count }), tone: researched ? 'done' : 'locked' });
     requires.forEach(visit);
   }

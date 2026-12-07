@@ -582,9 +582,8 @@ function renderCatalogDetail(ui, id) {
     ui.local.scroll = 0;
     ui.refresh();
   };
-  const artwork = id === 'PT50' ? 'scene-composite-gift' : id;
   ui.card((header) => {
-    header.feature(artwork, (card) => {
+    header.feature(id, (card) => {
       const name = itemName(id);
       card.heading(name);
       if (item.level) {
@@ -602,7 +601,7 @@ function renderCatalogDetail(ui, id) {
       card.row(t('management.catalog.baseDuration'), timeLabel(item.durationMs), { icon: 'clock', compact: true, divider: true });
       card.row(t('management.catalog.batchOutput'), t('management.units.pieces', { count: compact(item.output) }),
         { icon: 'nav-warehouse', compact: true });
-    }, { ratio: 0.42, cover: artwork !== id, surface: 'none' });
+    }, { ratio: 0.42, surface: 'none', silhouette: !open });
   }, { padding: 8, gap: 7 });
   const materials = Object.entries(item.inputs);
   if (!materials.length) {
@@ -615,8 +614,9 @@ function renderCatalogDetail(ui, id) {
         aside: t('management.catalog.materialsAside', { kinds: compact(materials.length), count: compact(needed) }),
         asideNoWrap: true,
       });
+      const unlocked = new Set(ui.w.unlocked);
       card.detailRows(materials.map(([key, amount]) => ({
-        icon: key, label: itemName(key), value: compact(amount), onClick: () => openDetail(key),
+        icon: key, silhouette: !unlocked.has(key), label: itemName(key), value: compact(amount), onClick: () => openDetail(key),
       })), { variant: 'recipe' });
     }, { padding: 8, gap: 7 });
   }
@@ -657,7 +657,7 @@ export function renderCatalog(ui) {
       ui.local.catalogId = id;
       ui.local.scroll = 0;
       ui.refresh();
-    }, { description: open ? undefined : t('management.catalog.locked') });
+    }, { description: open ? undefined : t('management.catalog.locked'), silhouette: !open });
   }, { columns: 'auto' });
 }
 
