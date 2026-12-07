@@ -678,7 +678,9 @@ export function mountEstateMap(parent, {
     }
     // Birds share the terrain tint; frozen/retained lighting carries both via `day` and `birdDaylight`.
     if (atmosphere.setDaylight(birdDaylight, tint)) changed = true;
-    if (atmosphere.setFireflyNightLevel(fireflyNightLevel(day))) changed = true;
+    // Fireflies fade out with the rain transition and return when it clears.
+    const fireflyLevel = fireflyNightLevel(day) * (1 - (weatherSession?.rain ?? 0));
+    if (atmosphere.setFireflyNightLevel(fireflyLevel)) changed = true;
     if (groundLight?.setDaylight(day, castGroundShadows)) groundLightPending = true;
     if (streetLamps?.setDaylight(day)) changed = true;
     for (const entry of visibleEntries) {
