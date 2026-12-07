@@ -4291,22 +4291,34 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         const iconSize = icon && hasIcon(icon) ? Math.round(18 * Math.min(scale(), 1.5)) : 0;
         const iconRoom = iconSize ? iconSize + 4 : 0;
         const narrow = width < 195 || scale() > 1.5;
+        const colorOf = (state) => state === 'owned' ? palette.muted : palette.ink;
         let headerHeight = 0;
         const columns = [];
+        let costTexts = [];
+        let blockLeft = 0;
         if (!narrow) {
           const levelWidth = Math.floor(width * 0.26);
           const costWidth = Math.floor(width * 0.34);
           columns.push([x + 6, levelWidth - 8, 'left'], [x + levelWidth, costWidth - 6, 'left'],
             [x + levelWidth + costWidth, width - levelWidth - costWidth - 8, 'right']);
+          // The cost column is one centered block (icon + number), left aligned inside: measure every
+          // cost first (after auto-shrink) so all rows share the block's left edge.
+          const [costX, costW] = columns[1];
+          const measure = new Container();
+          costTexts = rows.map(({ cost, state }) => textNode(measure, cost, 0, 0, costW - iconRoom,
+            { size, weight: '800', color: colorOf(state), wrap: false }));
+          const blockWidth = Math.min(costW, iconRoom + Math.max(...costTexts.map((text) => text.width)));
+          blockLeft = costX + (costW - blockWidth) / 2;
           headings.forEach((label, index) => {
             const [left, w, align] = columns[index];
-            textNode(parent, label, left, top + 3, w, { size: 13 * scale(), align, color: palette.muted });
+            const from = index === 1 ? blockLeft : left;
+            textNode(parent, label, from, top + 3, w - (from - left), { size: 13 * scale(), align, color: palette.muted });
           });
           headerHeight = Math.ceil(23 * scale());
           cursor += headerHeight;
         }
         const rowHeight = Math.ceil(30 * scale());
-        for (const { level, cost, effect, state } of rows) {
+        rows.forEach(({ level, cost, effect, state }, index) => {
           const rowTop = cursor;
           if (rowTop > top) line.moveTo(x, rowTop).lineTo(x + width, rowTop);
           // Painted once the row height is known; added first so it stays under the row text.
@@ -4314,7 +4326,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           // Owned rows dim the icon as well as the text so the whole row reads as muted.
           const iconLayer = state === 'owned' ? parent.addChild(new Container()) : parent;
           if (state === 'owned') { iconLayer.alpha = 0.5; iconLayer.eventMode = 'none'; }
-          const color = state === 'owned' ? palette.muted : palette.ink;
+          const color = colorOf(state);
           let height;
           if (narrow) {
             // Level on its own line, then icon + cost · effect; no column is dropped.
@@ -4325,22 +4337,22 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
               width - 12 - iconRoom, { size, weight: '800', color });
             height = Math.max(b.y + b.height, valueTop + iconSize) - rowTop + 5;
           } else {
-            const [[levelX, levelW], [costX, costW], [effectX, effectW]] = columns;
+            const [[levelX, levelW], , [effectX, effectW]] = columns;
             const a = textNode(parent, level, levelX, rowTop, levelW, { size, weight: '750', color, wrap: false });
-            // Icon fixed at the column's left edge; the cost follows it, left aligned.
-            const b = textNode(parent, cost, costX + iconRoom, rowTop, costW - iconRoom,
-              { size, weight: '800', color, wrap: false });
+            // Measured above; moved into the row so it draws over the row background.
+            const b = parent.addChild(costTexts[index]);
+            b.x = blockLeft + iconRoom;
             const c = textNode(parent, effect, effectX, rowTop, effectW,
               { size, weight: '800', color, align: 'right', wrap: false });
             height = Math.max(rowHeight, a.height + 6, b.height + 6, c.height + 6);
             a.y = rowTop + (height - a.height) / 2;
             c.y = rowTop + (height - c.height) / 2;
             b.y = rowTop + (height - b.height) / 2;
-            if (iconSize) drawImage(iconLayer, icon, costX, rowTop + (height - iconSize) / 2, iconSize, iconSize);
+            if (iconSize) drawImage(iconLayer, icon, blockLeft, rowTop + (height - iconSize) / 2, iconSize, iconSize);
           }
           if (background) paintPanel(background, x + 1, rowTop + 1, width - 2, height - 1, palette.selection, null, 0);
           cursor += height;
-        }
+        });
         if (headerHeight) parent.setChildIndex(panel(parent, x + 1, top + 1, width - 2, headerHeight - 1, palette.pale, null, 5), at);
         const border = panel(parent, x, top, width, cursor - top, palette.card, palette.line, 6);
         parent.setChildIndex(border, at);
