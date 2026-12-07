@@ -1133,6 +1133,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const rain = outdoor && mountSceneRain(layer, { ...box, sheltered });
     let visible;
     let requestedVariant;
+    // A mounted layer keeps its current scene in use while scrolled out, so trimming cannot evict it.
+    const keepScene = () => touchImage(assetUrl(pathFor(sceneVariant)), 'scene');
+    keepScene();
     function update(now) {
       if (layer.destroyed) {
         visibleWeatherImages.delete(update);
@@ -1173,6 +1176,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       } else {
         visibleWeatherImages.delete(update);
         requestedVariant = undefined;
+        keepScene();
       }
     };
   }
@@ -3625,9 +3629,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         let portraitUrl;
         let pendingPortrait;
         const showPortrait = () => {
-          if (!portraitVisible) return;
           const expression = speech.line?.expression ?? 'smile';
           const url = assetUrl(managerPortraitPath(role, gender, expression));
+          if (!portraitVisible) {
+            // Scrolled out: keep the current portrait in use without starting a load.
+            touchImage(url, 'scene');
+            return;
+          }
           portraitUrl = url;
           touchImage(url, 'scene');
           preloadGiftPortraits(role, gender);
@@ -3687,7 +3695,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           const pinnedY = pinned ? Math.max(scroll, pinned.top) : Infinity;
           const covered = pinned && dialogueX < pinned.right && dialogueX + dialogueWidth > pinned.left &&
             bubbleY < pinnedY + pinned.height && bubbleY + bubbleHeight > pinnedY;
-          bubbleVisible = !covered && bubbleY >= scroll && bubbleY + bubbleHeight <= scroll + viewport.height;
+          bubbleVisible = !covered && bubbleY + bubbleHeight > scroll && bubbleY < scroll + viewport.height;
           if (!bubbleVisible) speech.pause();
           showPortrait();
         };
