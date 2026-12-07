@@ -269,9 +269,9 @@ export function mountEstateMap(parent, {
     }
   } else retainedWeather?.destroy();
 
-  const groundLight = lightingEnabled && mountEstateGroundLight(groundLightLayer, width, terrainHeight);
+  const groundLight = lightingEnabled ? mountEstateGroundLight(groundLightLayer, width, terrainHeight) : undefined;
   if (groundLight) parent.once('destroyed', () => groundLight.destroy());
-  const nightGround = useGameLayout && live3dEnabled && mountEstateNightGround(groundLightLayer);
+  const nightGround = useGameLayout && live3dEnabled ? mountEstateNightGround(groundLightLayer) : undefined;
   if (nightGround) parent.once('destroyed', () => nightGround.destroy());
   let streetLamps;
   if (streetLampLayer) {
