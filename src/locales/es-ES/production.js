@@ -356,7 +356,7 @@ export default {
       // 用途：同上（男）｜上限：每行全角 17／半角 32，最多 4 行
       male: 'Si varios puestos compiten por un material, arranca antes la prioridad alta. Si falta harina, va al pan. Si sobra, no hace falta.',
     },
-    // 用途：原料分配值「优先」｜上限：全角 8／半角 15
+    // 用途：原料分配值「优先」，也用作工位卡标签徽章（15px）｜上限：全角 4／半角 10
     priorityHigh: 'Alta',
     // 用途：原料分配值「普通」｜上限：全角 8／半角 15
     priorityNormal: 'Normal',

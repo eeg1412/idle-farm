@@ -144,11 +144,11 @@ export default {
     // 用途：开摊条件卡标题右侧旁注（约 90px，15px 字）｜上限：全角 6／半角 10
     aside: 'Händler unterwegs',
     // 用途：开摊条件一，count 为种类数（卡内宽 280px，16px 字）｜上限：每行全角 17／半角 31，最多 2 行
-    production: 'Erzeuge {count} verschiedene Artikel auf dem Gut, in der Verarbeitung und in der Fertigung.',
+    production: 'Erzeuge {count} verschiedene Rohstoffe oder Zwischenprodukte.',
     // 用途：开摊条件一进度灰字，count 为已生产种类、target 为目标（280px，13px 字）｜上限：全角 21／半角 39
     productionProgress: '{count} / {target} Artikel produziert',
     // 用途：开摊条件二，amount 为缩写金额；\n 为固定换行（280px，16px 字）｜上限：每行全角 17／半角 31，最多 3 行
-    sales: 'Verkaufe Erzeugnisse des Guts, der Verarbeitung und der Fertigung im Lager\nfür insgesamt mehr als {amount} Goldmünzen.',
+    sales: 'Verkaufe Rohstoffe und Zwischenprodukte im Lager\nfür insgesamt mehr als {amount} Goldmünzen.',
     // 用途：开摊条件二进度灰字，amount 为缩写金额（280px，13px 字）｜上限：全角 21／半角 39
     salesProgress: 'Eingenommen: {amount} Goldmünzen',
   },

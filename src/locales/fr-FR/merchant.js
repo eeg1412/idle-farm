@@ -145,11 +145,11 @@ export default {
     // 用途：开摊条件卡标题右侧旁注（约 90px，15px 字）｜上限：全角 6／半角 10
     aside: "Marchand absent",
     // 用途：开摊条件一，count 为种类数（卡内宽 280px，16px 字）｜上限：每行全角 17／半角 31，最多 2 行
-    production: "Produire {count} articles distincts au Manoir, en Préparation ou en Fabrication",
+    production: "Produire {count} types de Matières premières ou d’Intermédiaires",
     // 用途：开摊条件一进度灰字，count 为已生产种类、target 为目标（280px，13px 字）｜上限：全角 21／半角 39
     productionProgress: "Articles produits : {count} / {target}",
     // 用途：开摊条件二，amount 为缩写金额；\n 为固定换行（280px，16px 字）｜上限：每行全角 17／半角 31，最多 3 行
-    sales: "Vendre dans l’Entrepôt des articles du Manoir et des Ateliers.\nDépasser {amount} pièces d’or de recettes.",
+    sales: "Vendre Matières premières et Intermédiaires à l’Entrepôt.\nDépasser {amount} pièces d’or de recettes.",
     // 用途：开摊条件二进度灰字，amount 为缩写金额（280px，13px 字）｜上限：全角 21／半角 39
     salesProgress: "Recettes : {amount} pièces d’or",
   },

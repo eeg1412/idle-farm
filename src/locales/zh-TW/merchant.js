@@ -144,11 +144,11 @@ export default {
     // 用途：开摊条件卡标题右侧旁注（约 90px，15px 字）｜上限：全角 6／半角 10
     aside: '商人未到',
     // 用途：开摊条件一，count 为种类数（卡内宽 280px，16px 字）｜上限：每行全角 17／半角 31，最多 2 行
-    production: '莊園、料坊、工房共出產 {count} 種物品',
+    production: '出產 {count} 種原料或中間產物',
     // 用途：开摊条件一进度灰字，count 为已生产种类、target 为目标（280px，13px 字）｜上限：全角 21／半角 39
     productionProgress: '已生產 {count} / {target} 種',
     // 用途：开摊条件二，amount 为缩写金额；\n 为固定换行（280px，16px 字）｜上限：每行全角 17／半角 31，最多 3 行
-    sales: '在倉庫賣出莊園、料坊與工房的產物\n累計收入超過 {amount} 金幣',
+    sales: '在倉庫賣出原料和中間產物\n累計收入超過 {amount} 金幣',
     // 用途：开摊条件二进度灰字，amount 为缩写金额（280px，13px 字）｜上限：全角 21／半角 39
     salesProgress: '累計銷售額 {amount} 金幣',
   },

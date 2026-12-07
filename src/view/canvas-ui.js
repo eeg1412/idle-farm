@@ -3881,7 +3881,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         cursor += Math.max(icon ? 52 : 0, label.height + extra) + rowGap;
       },
       feature(id, draw, { ratio = 0.31, onClick, style, surface, align, artAspect, cover, silhouette = false,
-        plotAnimation, livestockAnimation, fishAnimation, miningAnimation, workshopAnimation, animationOnly = false, managerReply } = {}) {
+        plotAnimation, livestockAnimation, fishAnimation, miningAnimation, workshopAnimation, animationOnly = false, managerReply,
+        copyClick = false } = {}) {
         const top = cursor;
         const workshop = Boolean(workshopAnimation?.id);
         const strip = workshop ? options.workshopStrip : undefined;
@@ -3909,7 +3910,19 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         if (onClick && !waiting) {
           const hit = inkGraphics();
           parent.addChild(hit);
-          hitAt(hit, parent, artX, artY, artWidth, artHeight, onClick);
+          const control = hitAt(hit, parent, artX, artY, artWidth, artHeight, onClick);
+          if (copyClick) {
+            // copyClick: the copy's own rectangle runs the same tap. The surface sits below the copy, so
+            // a control inside the copy is hit first and the tap never reaches this sibling; it shares
+            // the art's control and adds no keyboard stop.
+            const copyHit = inkGraphics();
+            parent.addChildAt(copyHit, parent.getChildIndex(copy));
+            copyHit.eventMode = 'static';
+            copyHit.cursor = 'pointer';
+            copyHit.hitArea = new Rectangle(drawX, drawY + copy.y, width - (drawX - x),
+              Math.max(0, child.bottom - drawY - rowGap));
+            copyHit.on('pointertap', control.run);
+          }
         }
         const inset = scene ? 0 : 2;
         const crop = cover || scene || heroKeys.has(id);
@@ -4271,7 +4284,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         };
         if (update(progressClock(performance.now()))) progressBars.add(update);
       },
-      materialTable(rows, { style, title } = {}) {
+      materialTable(rows, { style, title, ownedLabel } = {}) {
         if (!rows.length) return;
         if (title) ui.heading(title, { size: 21 });
         if (width < 195 || scale() > 1.5) {
@@ -4289,7 +4302,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         const top = cursor;
         const at = parent.children.length;
         const line = inkGraphics();
-        const headings = [featured ? '' : t('hud.material.name'), t('hud.material.owned'), t('hud.material.needed')];
+        const headings = [featured ? '' : t('hud.material.name'), ownedLabel ?? t('hud.material.owned'), t('hud.material.needed')];
         headings.forEach((label, index) => {
           const left = index === 0 ? x + 5 : x + nameWidth + (index - 1) * amountWidth;
           const w = index === 0 ? nameWidth - 5 : amountWidth - 6;

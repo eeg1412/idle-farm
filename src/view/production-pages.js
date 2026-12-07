@@ -1,6 +1,6 @@
 import {
   batchUpgradeOffer, catalog, facilityOffer, productionDurationMs, quantity, stationMultiplier, stationOffer,
-  stationRequirements, stationUpgradeOffer, unitPrice,
+  stationRequirements, stationUpgradeOffer,
 } from '../game/world.js';
 import { marketRate, marketUnitPrice } from '../game/market.js';
 import { orderItemTags } from '../game/orders.js';
@@ -228,7 +228,7 @@ function batchOutput(world, kind, index, slot, id, upgradeQuote) {
   return {
     label: t(active ? 'production.output.thisBatch' : 'production.output.nextBatch'),
     amount: t(workshop ? 'production.common.pieces' : 'production.common.portions', { amount: compact(amount) }),
-    total: BigInt(amount) * unitPrice(world, id),
+    total: BigInt(amount) * marketUnitPrice(world, id),
   };
 }
 
@@ -581,7 +581,7 @@ function facilityCard(ui, kind, index, facility) {
           tone: 'green', style: 'production',
         });
       }, {
-        ratio: 0.36, style: 'facility', artAspect: 0.97, align: 'center', onClick: openDetails,
+        ratio: 0.36, style: 'facility', artAspect: 0.97, align: 'center', onClick: openDetails, copyClick: true,
         animationOnly: Boolean(id),
       });
       return;
@@ -608,7 +608,7 @@ function facilityCard(ui, kind, index, facility) {
           t('production.common.portions', { amount: compact(amount) }), {
             style: 'metric', icon: id, marketRate: name === product ? 0 : todayRate,
           });
-        copy.row(t('production.output.total'), compact(BigInt(amount) * unitPrice(ui.w, id)), { style: 'metric' });
+        copy.row(t('production.output.total'), compact(BigInt(amount) * marketUnitPrice(ui.w, id)), { style: 'metric' });
       }
       if (active) {
         const reference = { type: 'facility', kind, index };
@@ -620,7 +620,7 @@ function facilityCard(ui, kind, index, facility) {
       }
       if (kind !== 'L') copy.buttons(actions, { style: 'production' });
     }, {
-      ratio: 0.36, style: 'facility', artAspect: facilityArtAspects[kind], onClick: openDetails,
+      ratio: 0.36, style: 'facility', artAspect: facilityArtAspects[kind], onClick: openDetails, copyClick: true,
       animationOnly: true,
       plotAnimation: crop && active ? { batch: active, index } : undefined,
       livestockAnimation: kind === 'L' && active ? { batch: active, index } : undefined,
@@ -892,7 +892,9 @@ function requirementRows(ui, recipe, { withLinks = false, style, level = '1' } =
   if (!recipe) return [];
   const requirements = stationRequirements(ui.w, recipe, BigInt(level));
   if (!requirements.length) return requirements;
-  ui.materialTable(requirements.map((row) => ({ ...row, label: itemName(row.id), marketRate: marketRate(ui.w, row.id) })), { style });
+  ui.materialTable(requirements.map((row) => ({ ...row, label: itemName(row.id), marketRate: marketRate(ui.w, row.id) })), {
+    style, ownedLabel: t('hud.material.available'),
+  });
   if (withLinks) for (const { id, owned, needed } of requirements) {
     if (owned < needed) sourceButton(ui, id);
   }
@@ -1020,6 +1022,7 @@ function stationCard(ui, kind, index, station, source) {
   const item = catalog.items[id];
   const badge = stationBadge(ui.w, station);
   const level = { label: levelText(station.level) };
+  const priority = station.priority ? [{ label: t('production.station.priorityHigh') }] : [];
   const openDetails = () => stationDetails(ui, kind, index);
   const upgradeQuote = stationUpgradeOffer(ui.w, kind, index, 1n);
   const upgrade = {
@@ -1030,13 +1033,13 @@ function stationCard(ui, kind, index, station, source) {
     if (!item) {
       body.feature(emptyStationArt[kind], (copy) => {
         copy.heading(emptySlotName(kind), { style: 'production' });
-        copy.badges([level, badge], { style: 'production' });
+        copy.badges([level, badge, ...priority], { style: 'production' });
         copy.buttons([
           { label: t('production.assign.recipeChoose'), tone: 'green', onClick: () => chooseRecipe(ui, kind, index, source) },
           upgrade,
         ], { style: 'production' });
       }, {
-        ratio: 0.35, style: 'workshop', align: 'center', onClick: openDetails,
+        ratio: 0.35, style: 'workshop', align: 'center', onClick: openDetails, copyClick: true,
         animationOnly: Boolean(id),
       });
       stationProgress(body, active, kind, index);
@@ -1048,6 +1051,7 @@ function stationCard(ui, kind, index, station, source) {
         level,
         badge,
         ...(orderLine(ui.w, id) ? [orderTag()] : []),
+        ...priority,
       ], { style: 'production' });
       copy.stats([
         { label: t('production.station.stock'), value: compact(quantity(ui.w, id)) },
@@ -1057,7 +1061,7 @@ function stationCard(ui, kind, index, station, source) {
         },
       ], { style: 'workshop' });
     }, {
-      onClick: openDetails, workshopAnimation: { kind, index, id },
+      onClick: openDetails, copyClick: true, workshopAnimation: { kind, index, id },
     });
     stationProgress(body, active, kind, index);
     body.text(t(active ? 'production.station.nextMaterials' : 'production.station.materials'), { muted: true });
