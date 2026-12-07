@@ -423,6 +423,10 @@ export default {
     unusable: "Fast forward unavailable.",
     // 用途：快捷按钮超出可选上限的禁用原因（17px 浮动提示）｜上限：全角 15／半角 27
     tooMany: "Can't use that many Time Capsules",
+    // 用途：快捷按钮超出可选上限且由料坊／工房停工截断时的禁用原因（17px 浮动提示）｜上限：全角 15／半角 27
+    stalled: "Not enough materials",
+    // 用途：快捷按钮超出可选上限且由单次 2 小时上限限制时的禁用原因（17px 浮动提示）｜上限：全角 15／半角 27
+    useLimit: "Up to 2 hours per use",
     // 用途：胶囊不足的禁用原因｜上限：全角 15／半角 27
     notEnough: "Not enough Time Capsules",
     // 用途：有生产但无法加速的禁用原因｜上限：全角 15／半角 27

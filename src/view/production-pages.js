@@ -4,7 +4,7 @@ import {
 } from '../game/world.js';
 import { marketRate, marketUnitPrice } from '../game/market.js';
 import { orderItemTags } from '../game/orders.js';
-import { capsuleStep, capsulesPerMinute, capsuleUseOffer, previewCapsuleUse } from '../game/capsules.js';
+import { capsuleStep, capsulesPerMinute, capsuleUseLimit, capsuleUseOffer, previewCapsuleUse } from '../game/capsules.js';
 import { hoursLabel, reservePanel } from './management-pages.js';
 import { compact } from './numbers.js';
 import { t } from '../i18n/index.js';
@@ -698,6 +698,14 @@ function capsuleReason(world, kind) {
   return t(slots.some((slot) => slot.recipe && slot.batch) ? 'production.capsule.nothingToSpeed' : 'production.capsule.idle');
 }
 
+// Shortcut disabled reason: the first limit that equals the selectable maximum (stall, per-use cap, owned, guard).
+function capsuleLimitReason(offer) {
+  if (offer.stallMinutes !== null && offer.minutes === offer.stallMinutes) return t('production.capsule.stalled');
+  if (offer.minutes === Number(capsuleUseLimit / capsulesPerMinute)) return t('production.capsule.useLimit');
+  if (offer.minutes === Number(offer.owned / capsulesPerMinute)) return t('production.capsule.notEnough');
+  return t('production.capsule.tooMany');
+}
+
 function accelerate(ui, kind) {
   const state = { offer: null, amount: 0n, batches: 0n, pending: false };
   const quote = (world) => {
@@ -732,7 +740,7 @@ function accelerate(ui, kind) {
         tone: usable && target === amount ? 'gold' : 'plain',
         // Shortcuts beyond the selectable maximum are disabled rather than clamped.
         disabled: state.pending || !usable || target > offer.maximum,
-        reason: state.pending ? undefined : !usable ? capsuleReason(dlg.w, kind) : t('production.capsule.tooMany'),
+        reason: state.pending ? undefined : !usable ? capsuleReason(dlg.w, kind) : capsuleLimitReason(offer),
         onClick: () => choose(dlg, target),
       };
     }));

@@ -174,7 +174,7 @@ const countWhere = (list, predicate) => BigInt(list.filter(predicate).length);
 const maxLevel = (list) => list.reduce((highest, entry) => {
   const level = BigInt(entry.level ?? '1');
   return level > highest ? level : highest;
-}, 1n);
+}, 0n);
 const techTotal = (world) => BigInt(purchasedTechLevels(world));
 const allStations = (world) => [...world.stations.I, ...world.stations.P];
 const allFacilities = (world) => Object.values(world.facilities).flat();

@@ -423,6 +423,10 @@ export default {
     unusable: 'Vorspulen derzeit unmöglich.',
     // 用途：快捷按钮超出可选上限的禁用原因（17px 浮动提示）｜上限：全角 15／半角 27
     tooMany: 'So viele Zeitkapseln lassen sich hier nicht einsetzen',
+    // 用途：快捷按钮超出可选上限且由料坊／工房停工截断时的禁用原因（17px 浮动提示）｜上限：全角 15／半角 27
+    stalled: 'Zu wenig Material',
+    // 用途：快捷按钮超出可选上限且由单次 2 小时上限限制时的禁用原因（17px 浮动提示）｜上限：全角 15／半角 27
+    useLimit: 'Max. 2 Std. pro Einsatz',
     // 用途：胶囊不足的禁用原因｜上限：全角 15／半角 27
     notEnough: 'Zu wenig Zeitkapseln',
     // 用途：有生产但无法加速的禁用原因｜上限：全角 15／半角 27
