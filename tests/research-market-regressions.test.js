@@ -257,10 +257,10 @@ test('market trade prices round each unit and invalidate an entire stale batch w
   const plain = tradeOffer(world, 'C01', 100);
   const flour = tradeOffer(world, 'I01', 100);
   assert.equal(marketRate(world, 'C01'), 0);
-  assert.equal(plain.price, 165n);
+  assert.equal(plain.price, 152n);
   world.market = { ...world.market, rates: { C01: -90, I01: 90 } };
   const before = structuredClone(world);
-  assert.equal(marketUnitPrice(world, 'C01'), 17n);
+  assert.equal(marketUnitPrice(world, 'C01'), 15n);
   assert.equal(marketUnitPrice(world, 'I01'), (unitPrice(world, 'I01') * 190n + 50n) / 100n);
   const quotes = [plain, flour].map((expectedQuote) => ({ id: expectedQuote.id, percent: 100, expectedQuote }));
   assert.equal(sellBatch(world, quotes), false);

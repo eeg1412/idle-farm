@@ -16,7 +16,8 @@ import {
 
 const coinScale = BigInt(economyScale.coinScale);
 const wheatPrice = 30n * coinScale;
-const qualityTwoWheatPrice = 33n * coinScale;
+// Quality 2 adds 1% of the base price, rounded on the total.
+const qualityTwoWheatPrice = wheatPrice + (wheatPrice + 50n) / 100n;
 const pointCost = integerSquareRoot(1_000_000n ** 2n * coinScale);
 const activityRoot = (value) => integerSquareRoot(49n * value);
 

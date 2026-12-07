@@ -26,6 +26,17 @@ const baseHourly = (id) => {
 };
 // ceil(count × 100 × 1 hour / C) for C hundredths per hour.
 const standardMs = (count, hourly) => Number((count * 360_000_000n + hourly - 1n) / hourly);
+const hourMs = 3_600_000;
+// Basic research points of a delivered order: max(type minimum 50/100/300, floor(1000 × s × (8 + h) /
+// 2,764,800) from its rewardMs), a quarter for unlock challenges, scaled by the basic research rate.
+const orderPoints = (world, order) => {
+  const seconds = BigInt(Math.floor(order.rewardMs / 1000));
+  const time = 1000n * seconds * (8n + seconds / 3600n) / 2_764_800n;
+  const floor = { normal: 50n, high: 100n, challenge: 300n }[order.type];
+  const points = time > floor ? time : floor;
+  const base = order.type === 'challenge' && order.origin === 'unlock' ? points / 4n : points;
+  return base * BigInt(basicResearchRatePercent(world)) / 100n;
+};
 // Every refining station making the product at full speed, each rounded to hundredths per hour.
 const refiningHourly = (world, id) => {
   const duration = BigInt(productionDurationMs(world, id));
@@ -184,7 +195,7 @@ test('migration keeps zero-stock products and long tasks without starting the ti
   assert.equal(loaded.orders.nextAttemptMs, end + halfHour);
 });
 
-test('order size is the smaller of half the run value and 8-24 hours of the peak output', () => {
+test('order size is the smaller of half the run value and the drawn hours of the peak output', () => {
   const world = newWorld(afternoon);
   world.unlocked.push('P01');
   world.inventory = { I01: 2n };
@@ -204,9 +215,12 @@ test('order size is the smaller of half the run value and 8-24 hours of the peak
   assert.deepEqual(world.orders.active.map(({ type }) => type), ['high']);
   const [offer] = world.orders.active;
   assert.equal(offer.item, 'P01');
-  // Before the first-order task pays out, high orders are capped at 10 pieces, below 8 hours of the peak.
-  assert.ok((peak * 8n + 99n) / 100n > 10n);
+  // Before the first-order task pays out, high orders are capped at 10 pieces, below 3 hours of the peak.
+  assert.ok((peak * 3n + 99n) / 100n > 10n);
   assert.equal(offer.count, 10n);
+  // The reward time is the standard time of the capped count at the recorded peak (shorter than 3 hours).
+  assert.ok(standardMs(10n, peak) < 3 * hourMs);
+  assert.equal(offer.rewardMs, standardMs(10n, peak));
   // The recorded peak survives a save round trip and is cleared by selling the farm.
   const restored = decodeWorldRecord(encodeWorldRecord(world));
   assert.equal(restored.orders.capacity.P01, peak);
@@ -255,9 +269,12 @@ test("after today's high orders a checkpoint adds one challenge and a small norm
     assert.equal(challenge.bonus, 0n);
     assert.ok(!Object.hasOwn(challenge, 'pioneer'));
     assert.equal(challenge.reward, challenge.count * ((price * 130n + 5n) / 10n));
-    assert.equal(challenge.capsules, 2000n);
+    assert.ok(!Object.hasOwn(challenge, 'capsules'));
     assert.equal(challenge.rewardRate, 1300);
     assert.ok(!Object.hasOwn(challenge, 'standardMs'));
+    // Reward time: the standard time at the target's base output, capped at the drawn 8–24 hours.
+    const standard = standardMs(challenge.count, baseHourly(challenge.item));
+    assert.ok(challenge.rewardMs <= standard && challenge.rewardMs >= Math.min(standard, 8 * hourMs));
   }
   // A normal order asks for 1-4 hours of the recorded peak and pays twice the unit price.
   const peak = world.orders.capacity.P01;
@@ -266,6 +283,9 @@ test("after today's high orders a checkpoint adds one challenge and a small norm
   assert.equal(normal.reward, normal.count * 2n * unitPrice(world, 'P01'));
   assert.equal(normal.rewardRate, 200);
   assert.ok(!Object.hasOwn(normal, 'standardMs'));
+  // Reward time: the standard time at the recorded peak, capped at the drawn 1–4 hours.
+  assert.ok([1n, 2n, 3n, 4n].some((hours) => normal.count === (peak * hours + 99n) / 100n &&
+    normal.rewardMs === Math.min(standardMs(normal.count, peak), Number(hours) * hourMs)));
   assert.equal(world.orders.generated, 3);
   const restored = decodeWorldRecord(encodeWorldRecord(world));
   assert.deepEqual(restored.orders, world.orders);
@@ -275,8 +295,8 @@ test("after today's high orders a checkpoint adds one challenge and a small norm
   assert.equal(replaceOrder(replaced, challenges[0].id), false);
   assert.deepEqual(replaced.orders, restored.orders);
   assert.equal(replaced.orders.replaced, 0);
-  // Delivering a challenge pays its fixed coin reward, grants 300 basic research points scaled by the
-  // basic research rate, grants 2,000 capsules once per product and boosts high orders.
+  // Delivering a challenge pays its fixed coin reward, grants max(300, reward-time points) basic research
+  // points scaled by the basic research rate, grants 2,000 capsules once per product and boosts high orders.
   const delivered = decodeWorldRecord(encodeWorldRecord(world));
   const [first] = challenges;
   assert.ok(acceptOrder(delivered, first.id));
@@ -285,8 +305,7 @@ test("after today's high orders a checkpoint adds one challenge and a small norm
   const before = { coins: delivered.coins, capsules: delivered.capsules, points: delivered.basicResearchPoints };
   assert.ok(deliverOrder(delivered, first.id));
   assert.deepEqual([delivered.coins - before.coins, delivered.capsules - before.capsules], [first.reward, 2000n]);
-  assert.equal(delivered.basicResearchPoints - before.points,
-    300n * BigInt(basicResearchRatePercent(delivered)) / 100n);
+  assert.equal(delivered.basicResearchPoints - before.points, orderPoints(delivered, first));
   assert.deepEqual(delivered.challengeCapsuleItems, [first.item]);
   assert.deepEqual([delivered.orders.boost, delivered.orders.delivered], [{ [first.item]: 3 }, {}]);
   const reloaded = decodeWorldRecord(encodeWorldRecord(delivered));
@@ -394,9 +413,19 @@ test('orders saved before order types load as high orders', () => {
   delete legacy.challengeCapsuleItems;
   // The old day-long flag migrates to no cooldown.
   legacy.orders.challengeHold = true;
-  for (const order of legacy.orders.active) delete order.type;
+  // Orders saved before reward times get one computed from the recorded peak, capped at 24 hours; a
+  // stored standard time is dropped.
+  for (const order of legacy.orders.active) {
+    delete order.type;
+    delete order.rewardMs;
+    order.standardMs = 1_000;
+  }
   const loaded = decodeWorldRecord(legacy);
   assert.deepEqual(loaded.orders.active.map(({ type, item }) => [type, item]), [['high', 'P01']]);
+  const [migrated] = loaded.orders.active;
+  assert.equal(migrated.rewardMs,
+    Math.min(standardMs(migrated.count, loaded.orders.capacity.P01), 24 * hourMs));
+  assert.ok(!Object.hasOwn(migrated, 'standardMs'));
   assert.deepEqual([loaded.orders.challengeHoldUntilMs, loaded.orders.delivered, loaded.orders.boost,
     loaded.challengeCapsuleItems], [null, {}, {}, []]);
   assert.ok(!Object.hasOwn(loaded.orders, 'challengeHold'));
@@ -415,8 +444,10 @@ test('the opening draws unlock bread then sugarcane and the bread unlock challen
   const price = BigInt(catalog.items.P01.price);
   assert.deepEqual([challenge.id, challenge.type, challenge.origin, challenge.item, challenge.status, challenge.count],
     ['1', 'challenge', 'unlock', 'P01', 'offered', 1n]);
-  assert.deepEqual([challenge.reward, challenge.rewardRate, challenge.bonus, challenge.capsules],
-    [(price * 130n + 5n) / 10n, 1300, 0n, 2000n]);
+  // One loaf takes far less than 8 hours, so the reward time is its standard time at the base output.
+  assert.deepEqual([challenge.reward, challenge.rewardRate, challenge.bonus, challenge.rewardMs],
+    [(price * 130n + 5n) / 10n, 1300, 0n, standardMs(1n, baseHourly('P01'))]);
+  assert.ok(!Object.hasOwn(challenge, 'capsules'));
   assert.ok(!Object.hasOwn(challenge, 'pioneer'));
   assert.deepEqual([world.orders.sequence, world.orders.generated, world.orders.nextAttemptMs], [1n, 0, null]);
   assert.equal(canReplaceOrder(world, challenge.id), false);
@@ -442,13 +473,15 @@ test('the opening draws unlock bread then sugarcane and the bread unlock challen
   // Abandoning an unlock challenge removes it without a cooldown.
   assert.ok(abandonOrder(sold, challenge.id));
   assert.deepEqual([sold.orders.active, sold.orders.challengeHoldUntilMs], [[], null]);
-  // Delivering one grants 300 scaled basic research points and the first-completion capsules.
+  // Delivering one grants a quarter of max(300, its reward-time points) basic research points, scaled, and
+  // the first-completion capsules. One loaf's reward time is far below the minimum, so this is 75 scaled.
+  assert.equal(orderPoints(restored, challenge), 75n * BigInt(basicResearchRatePercent(restored)) / 100n);
   const delivered = decodeWorldRecord(encodeWorldRecord(restored));
   delivered.inventory.P01 = 1n;
   const before = { points: delivered.basicResearchPoints, capsules: delivered.capsules };
   assert.ok(deliverOrder(delivered, challenge.id));
   assert.deepEqual([delivered.basicResearchPoints - before.points, delivered.capsules - before.capsules],
-    [300n, 2000n]);
+    [orderPoints(delivered, challenge), 2000n]);
   assert.deepEqual(delivered.challengeCapsuleItems, ['P01']);
 });
 
@@ -483,7 +516,8 @@ test('timed challenges skip unlock challenge products and count only timed chall
   saved.capsules = '1000';
   const loaded = decodeWorldRecord(legacy);
   const migrated = loaded.orders.active.find(({ id }) => id === timed.id);
-  assert.deepEqual([migrated.origin, migrated.capsules, Object.hasOwn(migrated, 'pioneer')], ['timed', 2000n, false]);
+  assert.deepEqual([migrated.origin, Object.hasOwn(migrated, 'capsules'), Object.hasOwn(migrated, 'pioneer'),
+    migrated.rewardMs], ['timed', false, false, timed.rewardMs]);
   legacy.unlocked = legacy.unlocked.filter((id) => id !== 'P03');
   const pruned = decodeWorldRecord(legacy);
   assert.deepEqual(pruned.orders.active.map(({ type, item }) => [type, item]), [['challenge', 'P02'], ['high', 'P01']]);

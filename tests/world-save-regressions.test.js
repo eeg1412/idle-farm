@@ -494,7 +494,8 @@ test('a catalog update preserves paid inputs and timing while valuing completion
   const cancelled = structuredClone(loaded);
   assert.equal(clearStation(cancelled, 'I', 0), true);
   assert.equal(cancelled.inventory.C01, 10n);
-  const currentPrice = 111n;
+  // Quality 2 adds 1% of the new 101 base price, rounded: 102.
+  const currentPrice = 102n;
   assert.equal(sell(loaded, 'I01', 100, staleOffer), false);
   assert.deepEqual(loaded, world);
   const currentOffer = tradeOffer(loaded, 'I01', 100);

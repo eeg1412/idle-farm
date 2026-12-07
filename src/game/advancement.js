@@ -231,7 +231,8 @@ export function researchUnlockChanceBasisPoints(world) {
     researchUnlockPerLevel * Math.min(techLevel(world, 'recipeDiscount'), recipeNoteMaxLevel);
 }
 
-const priceAtQuality = (base, level) => base + (level - 1n) * ((base + 5n) / 10n);
+// Each quality level above 1 adds 1% of the base price, rounded on the total.
+const priceAtQuality = (base, level) => base + ((level - 1n) * base + 50n) / 100n;
 const qualityLevel = (world, id) => BigInt(world.quality[id] ?? '1');
 
 export function unitPrice(world, id) {

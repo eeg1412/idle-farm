@@ -4,8 +4,11 @@ import { basicResearchRatePercent, unitPrice } from './advancement.js';
 import { localCalendarDay, validCalendarDay } from './market.js';
 
 const intervalMs = 30 * 60 * 1000;
-// An order asks for at most this many hours (inclusive, drawn per order) of the product's peak output.
-const capacityHours = [8n, 24n];
+// A high order asks for at most H hours of the product's peak output, H drawn uniformly from these twelve
+// values (three bands of four whole hours).
+const highHours = [3n, 4n, 5n, 6n, 9n, 10n, 11n, 12n, 21n, 22n, 23n, 24n];
+// A challenge asks for at most 8–24 whole hours (inclusive, drawn per order) of the target's base output.
+const challengeHours = [8n, 24n];
 // A normal order asks for 1–4 whole hours of the product's peak output.
 const normalHours = [1n, 4n];
 const decimal = /^(0|[1-9]\d*)$/;
@@ -22,16 +25,31 @@ export const normalOrderLimit = 6;
 export const challengeOrderLimit = 3;
 // Abandoning an accepted timed challenge stops new timed challenges for two hours of operating time.
 export const challengeCooldownMs = 7_200_000;
-// Each delivered order grants basic research points by type, scaled by the basic research rate tech.
-export const orderResearchBase = { normal: 50n, high: 100n, challenge: 300n };
-export const orderResearchPoints = (world, type) =>
-  orderResearchBase[type] * BigInt(basicResearchRatePercent(world)) / 100n;
-// Delivery points of an order, scaled by the basic research rate tech.
-export const orderResearchReward = (world, order) => orderResearchPoints(world, order.type);
+const hourMs = 3_600_000n;
+// Basic research points for an order's reward time ms: s = floor(ms / 1000), h = floor(s / 3600),
+// floor(1000 × s × (8 + h) / 2,764,800); longer orders pay more per second.
+const timePoints = (ms) => {
+  const seconds = BigInt(Math.floor(ms / 1000));
+  return 1000n * seconds * (8n + seconds / 3600n) / 2_764_800n;
+};
+// Minimum basic research points of a delivered order by type, before the basic research rate.
+const orderResearchFloor = { normal: 50n, high: 100n, challenge: 300n };
+// Delivery points of an order: max(type minimum, points of its fixed rewardMs), a quarter (rounded down)
+// for unlock challenges, scaled by the basic research rate tech at delivery.
+export function orderResearchReward(world, order) {
+  const time = timePoints(order.rewardMs);
+  const floor = orderResearchFloor[order.type];
+  const points = time > floor ? time : floor;
+  const base = isUnlockChallenge(order) ? points / 4n : points;
+  return base * BigInt(basicResearchRatePercent(world)) / 100n;
+}
 // A delivered challenge lets the next three high orders for its product pay 2 times more.
 const challengeBoostOrders = 3;
 // The first completed challenge (either origin) for each product grants these capsules once per account.
 export const challengeCapsules = 2000n;
+// Capsules a delivery would grant now: the first-completion grant of a challenge still open for its product.
+export const orderCapsuleReward = (world, order) => order.type === 'challenge' &&
+  !(world.challengeCapsuleItems ?? []).includes(order.item) ? challengeCapsules : 0n;
 // Challenge origins: 'unlock' follows a research draw unlocking the product; 'timed' comes from checkpoints.
 const challengeOrigins = new Set(['unlock', 'timed']);
 const isTimedChallenge = (order) => order.type === 'challenge' && order.origin !== 'unlock';
@@ -142,8 +160,12 @@ function chooseItem(world, candidates) {
   return candidates[Number(draw(BigInt(candidates.length)))];
 }
 
-function orderHours(world, sequence) {
-  const [fewestHours, mostHours] = capacityHours;
+function highOrderHours(world, sequence) {
+  return highHours[Number(accountRandom(world.accountSeed, 'order-hours', sequence)(BigInt(highHours.length)))];
+}
+
+function challengeOrderHours(world, sequence) {
+  const [fewestHours, mostHours] = challengeHours;
   return fewestHours + accountRandom(world.accountSeed, 'order-hours', sequence)(mostHours - fewestHours + 1n);
 }
 
@@ -156,6 +178,15 @@ const ceilDiv = (numerator, denominator) => (numerator + denominator - 1n) / den
 const atLeastOne = (count) => count > 0n ? count : 1n;
 const orderCount = (byValue, byCapacity) => atLeastOne(byValue < byCapacity ? byValue : byCapacity);
 const premiumLevel = (world) => BigInt(world.tech.orderPremium ?? 0);
+
+// Reward time in ms: min(ceil(count × 100 × 3,600,000 / hourly), hours × 3,600,000), hourly in hundredths
+// per hour. Written when an order is generated or replaced and never changed afterwards.
+function rewardTime(count, hourly, hours) {
+  const cap = hours * hourMs;
+  if (hourly <= 0n) return Number(cap);
+  const standard = ceilDiv(count * 100n * hourMs, hourly);
+  return Number(standard < cap ? standard : cap);
+}
 
 // High orders: per piece floor((U × (50 + L + B) × d + 50) / 100) with d = max(5, 10 − k) tenths for the
 // product's k high deliveries this run and B = 20 while a challenge boost remains. With k = 0 and no
@@ -184,24 +215,26 @@ const firstOrderCap = 10n;
 const firstOrderCount = (world, count) =>
   (world.taskRewards ?? []).includes('firstOrder') || count <= firstOrderCap ? count : firstOrderCap;
 
-// High: count = max(1, min(ceil(V / 2U), ceil(peak hourly output × H))), H drawn from 8–24 whole hours;
+// High: count = max(1, min(ceil(V / 2U), ceil(peak hourly output × H))), H drawn from highHours;
 // capped at 10 while the first-order task reward is unissued.
 // Normal: count = max(1, ceil(peak hourly output × H)), H drawn from 1–4 whole hours; each piece pays 2U.
-// rewardRate records the per-piece multiplier in hundredths for display.
+// rewardRate records the per-piece multiplier in hundredths for display; rewardMs uses the peak and H.
 function makeOffer(world, item, sequence, type = 'high') {
   const price = unitPrice(world, item);
   const peak = world.orders.capacity[item] ?? 0n;
   if (type === 'normal') {
-    const count = atLeastOne(ceilDiv(peak * normalOrderHours(world, sequence), 100n));
+    const hours = normalOrderHours(world, sequence);
+    const count = atLeastOne(ceilDiv(peak * hours, 100n));
     return { id: sequence.toString(), type, item, status: 'offered', count, reward: count * 2n * price,
-      rewardRate: 200 };
+      rewardRate: 200, rewardMs: rewardTime(count, peak, hours) };
   }
+  const hours = highOrderHours(world, sequence);
   const byValue = ceilDiv(world.productionValue, 2n * price);
-  const byCapacity = ceilDiv(peak * orderHours(world, sequence), 100n);
+  const byCapacity = ceilDiv(peak * hours, 100n);
   const count = firstOrderCount(world, orderCount(byValue, byCapacity));
   const rate = highRate(world, item);
   return { id: sequence.toString(), type, item, status: 'offered', count, reward: count * ((price * rate + 50n) / 100n),
-    rewardRate: Number(rate) };
+    rewardRate: Number(rate), rewardMs: rewardTime(count, peak, hours) };
 }
 
 // One level-1 station without technology, in hundredths per hour, rounded like forecastHourlyProduction.
@@ -211,18 +244,19 @@ function baseHourlyOutput(id) {
 }
 
 // The target is priced at quality 1. Count = max(1, min(ceil(V / 2U), ceil(C0 × H / 100))) with H drawn
-// from 8–24 whole hours (no first-order cap); rate = 130 + L tenths; reward = count × floor((U × rate + 5) / 10).
-// capsules shows the first-completion grant still open for this product when generated.
+// from 8–24 whole hours (no first-order cap); rate = 130 + L tenths; reward = count × floor((U × rate + 5) / 10);
+// rewardMs uses C0 and H.
 function makeChallenge(world, target, sequence, origin = 'timed') {
   const price = BigInt(catalog.items[target].price);
   const byValue = ceilDiv(world.productionValue, 2n * price);
   const hourly = baseHourlyOutput(target);
-  const byCapacity = ceilDiv(hourly * orderHours(world, sequence), 100n);
+  const hours = challengeOrderHours(world, sequence);
+  const byCapacity = ceilDiv(hourly * hours, 100n);
   const count = orderCount(byValue, byCapacity);
-  const capsules = (world.challengeCapsuleItems ?? []).includes(target) ? 0n : challengeCapsules;
   const rate = 130n + premiumLevel(world);
   return { id: sequence.toString(), type: 'challenge', origin, item: target, status: 'offered', count,
-    reward: count * ((price * rate + 5n) / 10n), rewardRate: Number(rate * 10n), bonus: 0n, capsules };
+    reward: count * ((price * rate + 5n) / 10n), rewardRate: Number(rate * 10n), bonus: 0n,
+    rewardMs: rewardTime(count, hourly, hours) };
 }
 
 // A research draw that unlocks a product adds its unlock challenge in the same transaction. It takes no
@@ -586,7 +620,6 @@ export function restoreOrders(raw, world, parseAmount = orderAmount) {
   requireField(eligible.size === candidates.length, 'candidates');
   requireField(nextAttemptMs === null || (Number.isSafeInteger(nextAttemptMs) && nextAttemptMs > world.clockMs &&
     nextAttemptMs - world.clockMs <= intervalMs && eligible.size > 0), 'nextAttemptMs');
-  const claimedCapsules = new Set(Array.isArray(world.challengeCapsuleItems) ? world.challengeCapsuleItems : []);
   // Before this run's first order checkpoint only unlock challenges (kept across farm sales) can exist.
   const unlockRecord = (order) => order !== null && typeof order === 'object' && order.type === 'challenge' &&
     order.origin === 'unlock';
@@ -621,19 +654,27 @@ export function restoreOrders(raw, world, parseAmount = orderAmount) {
       requireField(Number.isSafeInteger(order.rewardRate) && order.rewardRate >= 100, field + '.rewardRate');
       restoredOrder.rewardRate = order.rewardRate;
     }
-    // Only orders saved while standard times were stored have one; it is kept but no longer shown.
+    // A legacy stored standard time is checked and dropped.
     if (Object.hasOwn(order, 'standardMs')) {
       requireField(Number.isSafeInteger(order.standardMs) && order.standardMs > 0, field + '.standardMs');
-      restoredOrder.standardMs = order.standardMs;
+    }
+    // Orders saved before reward times get one computed once: hourly output from the recorded peak (the
+    // product's base output for challenges or without a positive peak), capped at 24 h (normal 4 h).
+    if (Object.hasOwn(order, 'rewardMs')) {
+      requireField(Number.isSafeInteger(order.rewardMs) && order.rewardMs > 0, field + '.rewardMs');
+      restoredOrder.rewardMs = order.rewardMs;
+    } else {
+      const peak = type === 'challenge' ? 0n : capacity[item] ?? 0n;
+      restoredOrder.rewardMs = rewardTime(restoredOrder.count, peak > 0n ? peak : baseHourlyOutput(item),
+        type === 'normal' ? normalHours[1] : 24n);
     }
     if (type !== 'challenge') return restoredOrder;
     // Challenges saved before order balancing have no coin bonus; a legacy coin bonus stays included in the
-    // saved reward. A legacy pioneer reward is dropped. capsules shows the first-completion grant still open.
+    // saved reward. Legacy pioneer rewards and stored capsules are checked and dropped.
     parseAmount(Object.hasOwn(order, 'pioneer') ? order.pioneer : '0', field + '.pioneer', 0n);
     parseAmount(Object.hasOwn(order, 'capsules') ? order.capsules : '0', field + '.capsules', 0n);
     return { ...restoredOrder, origin,
-      bonus: parseAmount(Object.hasOwn(order, 'bonus') ? order.bonus : '0', field + '.bonus', 0n),
-      capsules: claimedCapsules.has(item) ? 0n : challengeCapsules };
+      bonus: parseAmount(Object.hasOwn(order, 'bonus') ? order.bonus : '0', field + '.bonus', 0n) };
   });
   // An accepted timed challenge never coexists with another timed challenge order.
   const timed = restored.filter(isTimedChallenge);

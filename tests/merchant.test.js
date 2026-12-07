@@ -90,14 +90,14 @@ test('opening requires ten level 1–2 completions and more than 1M in warehouse
     world.quality.C02 = String(quality);
     return world;
   }
-  const exact = pricedWorld(399_991);
+  const exact = pricedWorld(3_952_471);
   assert.equal(marketUnitPrice(exact, 'C02'), 1_000_000n);
   assert.ok(sell(exact, 'C02', 100));
   assert.equal(merchantStatus(exact).unlocked, false);
-  const nine = pricedWorld(39_999_991, [...crops(9), 'P01']);
+  const nine = pricedWorld(395_256_819, [...crops(9), 'P01']);
   assert.ok(sell(nine, 'C02', 100));
   assert.equal(merchantStatus(nine).unlocked, false);
-  const refinedOnly = pricedWorld(39_999_991);
+  const refinedOnly = pricedWorld(395_256_819);
   refinedOnly.inventory.P01 = 1_000_000n;
   assert.ok(sell(refinedOnly, 'P01', 100));
   assert.equal(refinedOnly.merchant.sales[3], 1_000_000n * marketUnitPrice(refinedOnly, 'P01'));
@@ -112,7 +112,7 @@ test('full orders use the smaller budget and current sale proceeds as the unit c
     world.productionValue = productionValue;
     world.inventory = Object.fromEntries(ids.map((id) => [id, 1n]));
     world.inventory.C01 = 0n;
-    world.quality = { C01: '100000000', C02: '39999991' };
+    world.quality = { C01: '100000000', C02: '395256819' };
     world.market = { day, sequence: 0, used: 0, rates: { C02: -90 } };
     assert.equal(marketUnitPrice(world, 'C02'), 100_000_000n);
     assert.ok(sell(world, 'C02', 100));

@@ -3,7 +3,7 @@ import { compact } from './numbers.js';
 import { showItemDetail } from './item-chain.js';
 import { hourlyRateLabel, hoursLabel } from './management-pages.js';
 import { planOrderLines } from '../game/order-plan.js';
-import { canDeliverOffered, canDeliverOrder, capsuleRushCostAt, challengeCooldownRushCost, canReplaceOrder, orderLimit, orderPlaceholders, orderReplacementLimit, orderResearchReward, orderRushCost } from '../game/orders.js';
+import { canDeliverOffered, canDeliverOrder, capsuleRushCostAt, challengeCooldownRushCost, canReplaceOrder, orderCapsuleReward, orderLimit, orderPlaceholders, orderReplacementLimit, orderResearchReward, orderRushCost } from '../game/orders.js';
 import { t } from '../i18n/index.js';
 import { itemName, sourceLabel } from '../i18n/game-text.js';
 
@@ -89,7 +89,7 @@ function rewardEntries(world, order) {
   const rate = typeof order.rewardRate === 'number' ? order.rewardRate - 100 : 0;
   const entries = [{ icon: 'coin', value: order.reward, marketRate: rate || undefined },
     { icon: 'research-point-basic', value: orderResearchReward(world, order) }];
-  const capsules = order.capsules ?? 0n;
+  const capsules = orderCapsuleReward(world, order);
   if (capsules > 0n) entries.push({ icon: 'time-capsule', value: capsules });
   return entries;
 }
