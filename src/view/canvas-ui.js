@@ -4296,7 +4296,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         if (!narrow) {
           const levelWidth = Math.floor(width * 0.26);
           const costWidth = Math.floor(width * 0.34);
-          columns.push([x + 6, levelWidth - 8, 'left'], [x + levelWidth, costWidth - 6, 'right'],
+          columns.push([x + 6, levelWidth - 8, 'left'], [x + levelWidth, costWidth - 6, 'left'],
             [x + levelWidth + costWidth, width - levelWidth - costWidth - 8, 'right']);
           headings.forEach((label, index) => {
             const [left, w, align] = columns[index];
@@ -4327,15 +4327,16 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           } else {
             const [[levelX, levelW], [costX, costW], [effectX, effectW]] = columns;
             const a = textNode(parent, level, levelX, rowTop, levelW, { size, weight: '750', color, wrap: false });
-            const b = textNode(parent, cost, costX, rowTop, costW - iconRoom,
-              { size, weight: '800', color, align: 'right', wrap: false });
+            // Icon fixed at the column's left edge; the cost follows it, left aligned.
+            const b = textNode(parent, cost, costX + iconRoom, rowTop, costW - iconRoom,
+              { size, weight: '800', color, wrap: false });
             const c = textNode(parent, effect, effectX, rowTop, effectW,
               { size, weight: '800', color, align: 'right', wrap: false });
             height = Math.max(rowHeight, a.height + 6, b.height + 6, c.height + 6);
             a.y = rowTop + (height - a.height) / 2;
             c.y = rowTop + (height - c.height) / 2;
-            b.position.set(costX + costW - b.width, rowTop + (height - b.height) / 2);
-            if (iconSize) drawImage(iconLayer, icon, b.x - iconRoom, rowTop + (height - iconSize) / 2, iconSize, iconSize);
+            b.y = rowTop + (height - b.height) / 2;
+            if (iconSize) drawImage(iconLayer, icon, costX, rowTop + (height - iconSize) / 2, iconSize, iconSize);
           }
           if (background) paintPanel(background, x + 1, rowTop + 1, width - 2, height - 1, palette.selection, null, 0);
           cursor += height;
