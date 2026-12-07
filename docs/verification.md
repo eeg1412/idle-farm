@@ -12,7 +12,7 @@ codex execpolicy check --rules .codex/rules/project.rules -- git push origin mai
 
 最终编译按发布目标选择。`npm run build-dev` 生成 ChatGPT Sites 候选产物，`npm run build` 生成 Cloudflare Pages 正式候选产物。
 
-`npm run balance:check` 运行目录检查与新档开局（E-13 首面包、首畜牧、首水产、首复合商品时限）。长线场景为历史工具，不再维护，不属于验收，只在显式参数 `--legacy-scenarios` 时运行。满级测时可用 `npm run balance:tech-time -- --days=<观察日数> --visit=<回访间隔列表>`，只输出天数、不判定通过；该工具尚未在现行 42 项经营改良下运行，待用户授权。
+`npm run balance:check` 运行目录检查与新档开局（E-13 首面包、首畜牧、首水产、首复合商品时限）。长线场景为历史工具，不再维护，不属于验收，只在显式参数 `--legacy-scenarios` 时运行。满级测时可用 `npm run balance:tech-time -- --days=<观察日数> --visit=<回访间隔列表>`，只输出天数、不判定通过；该工具尚未在现行 38 项经营改良下运行，待用户授权。
 
 `npm test` 运行 `tests/` 下的 `*.test.js`。`tests/legacy/` 中的历史测试（如建于游戏初期的画布输入回归）不再维护，不参与 `npm test`。
 

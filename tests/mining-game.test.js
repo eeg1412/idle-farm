@@ -141,15 +141,16 @@ test('mining contributes identically to direct and wall-time offline advancement
   }
 });
 
-test('mining tech keeps the seven water-sector budgets, prerequisites and combined speed cap', () => {
-  assert.equal(techDefinitions.length, 42);
+test('mining tech keeps the six water-sector budgets, prerequisites and combined speed cap', () => {
+  assert.equal(techDefinitions.length, 38);
   assert.equal(techTotalLevels, 1_587);
   const budget = techDefinitions.reduce((sum, { costs }) => sum + costs.reduce((a, b) => a + b, 0n), 0n);
   assert.equal(budget, 6_298_660n);
   const mining = techDefinitions.filter(({ source }) => source === '矿业');
-  assert.equal(mining.length, 7);
-  // The mining research manual has 15 levels; the other six mining technologies have 50.
-  for (const definition of mining) assert.equal(definition.maxLevel, definition.key === 'miningResearch' ? 15 : 50);
+  assert.equal(mining.length, 6);
+  // The mining research manual merged into the recipe notes; all six mining technologies have 50 levels.
+  assert.ok(!mining.some(({ key }) => key === 'miningResearch'));
+  for (const definition of mining) assert.equal(definition.maxLevel, 50);
   assert.ok(Object.values(taskResearchPointRewards).reduce((sum, points) => sum + points, 0n) * 100n <= budget * 2n);
   const world = fundedWorld();
   world.researchPoints = budget;
@@ -181,7 +182,7 @@ test('mining recipes unlock only through research draws that match single and bu
   world.unlocked = world.unlocked.filter((id) => id !== 'IM13');
   // Research quotes only report prerequisites; recipes cost no coins.
   assert.deepEqual(researchOffer(world, 'IM13'), { eligible: true, requires: [] });
-  world.tech.miningResearch = 15;
+  world.tech.recipeDiscount = 15;
   const stock = { ...world.inventory };
   const coins = world.coins;
   world.basicResearchPoints = 4000n;

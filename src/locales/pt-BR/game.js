@@ -463,8 +463,6 @@ export default {
     // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
     cropYield: 'Cultivo produtivo',
     // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
-    cropResearch: 'Manual de pesquisa agrícola',
-    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
     cropProcessing: 'Processamento agrícola ágil',
     // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
     cropCycle: 'Ciclos agrícolas mais curtos',
@@ -483,8 +481,6 @@ export default {
     // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
     livestockYield: 'Criação de rebanhos',
     // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
-    livestockResearch: 'Manual de pesquisa pecuária',
-    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
     livestockProcessing: 'Processamento pecuário ágil',
     // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
     livestockCycle: 'Ciclos pecuários mais curtos',
@@ -497,8 +493,6 @@ export default {
     // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
     fishYield: 'Criação de cardumes',
     // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
-    fishResearch: 'Manual de pesquisa de pescado',
-    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
     fishProcessing: 'Processamento de pescado ágil',
     // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
     fishCycle: 'Ciclos de criação de peixes mais curtos',
@@ -510,8 +504,6 @@ export default {
     miningUpgrade: 'Reforma de minas',
     // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
     miningYield: 'Extração produtiva',
-    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
-    miningResearch: 'Manual de pesquisa de mineração',
     // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
     miningProcessing: 'Processamento mineral ágil',
     // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行

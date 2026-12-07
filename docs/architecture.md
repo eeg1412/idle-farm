@@ -5,7 +5,7 @@
 | `src/content/game-data.json` | 839 项品类与产出、676 条生产配方和 837 项研发 |
 | `src/content/livestock-visuals.json` | 由畜牧布局生成的全部牲畜视觉登记，显式分类与阶段，不进入经营状态 |
 | `src/game/world.js` | 四类设施及两类工位、事件调度、库存与保留量、报价与周回 |
-| `src/game/advancement.js` | 品种与配方研发、品质计价、42 项经营改良及叠加规则 |
+| `src/game/advancement.js` | 品种与配方研发、品质计价、38 项经营改良及叠加规则 |
 | `src/game/quality.js` | 品质抽取报价与事务；普通点发放在 `src/game/orders.js` 的 `deliverOrder` |
 | `src/game/market.js` | 有效自然日、三轮行情、市场科技效果、倍率校验、重置与预测、成交计价 |
 | `src/game/managers.js` | 各岗位好感、每日心愿、共用送礼额度、送礼报价和回礼结算 |

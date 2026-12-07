@@ -359,6 +359,8 @@ export function newWorld(now = 0, accountSeed = now.toString(16).padStart(32, '0
     capsules: 0n, pendingTaskCapsules: 0n, challengeCapsuleItems: [],
     // New farms start after the research draw update and get no catch-up basic research points.
     researchDrawGrant: true,
+    // New farms start with the five research manuals already merged into recipe notes.
+    researchManualsMerged: true,
     ...newPrestigeLedger(),
     facilities: startingFacilities(null), stations: { I: [emptyStation(0)], P: [emptyStation(1)] },
     stats: { produced: {}, sold: 0n, plots: 0n, revenue: 0n, warehouseRevenue: 0n, lifetimeRevenue: 0n,

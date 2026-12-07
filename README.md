@@ -15,7 +15,7 @@ npm run build
 
 `npm run dev` 启动带热更新的本地开发服务器。`npm run build` 和 `npm run build-dev` 都生成带离线缓存的 `dist/`。`npm run preview` 提供当前 `dist/`，开发工具是否启用由生成该产物的构建命令决定。
 
-`npm run dev` 和 `npm run build-dev` 启用大地图测试面板和设置页的开发发放入口。在 `/#/settings` 连续点击页头「设置」11 下，即可解锁全部品种与配方、将全部 42 项经营改良升至各自上限、追加 1T 金币，并把时空胶囊设为 144,000。开发存档独立保存。具体规则见[开发测试模式](docs/development.md#开发测试模式)。
+`npm run dev` 和 `npm run build-dev` 启用大地图测试面板和设置页的开发发放入口。在 `/#/settings` 连续点击页头「设置」11 下，即可解锁全部品种与配方、将全部 38 项经营改良升至各自上限、追加 1T 金币，并把时空胶囊设为 144,000。开发存档独立保存。具体规则见[开发测试模式](docs/development.md#开发测试模式)。
 
 ## ChatGPT Sites 发布
 

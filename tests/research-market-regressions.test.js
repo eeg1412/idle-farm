@@ -275,23 +275,57 @@ test('market trade prices round each unit and invalidate an entire stale batch w
   assert.equal(settleTaskRewards(world).researchPoints, 0n);
 });
 
-test('research manuals above 15 levels fold back into high research points at the old prices', () => {
+test('old records merge the five research manuals into the recipe notes and refund the price difference', () => {
+  const sum = (values) => values.reduce((a, b) => a + b, 0n);
+  // Former 15-level manual curve; the recipe notes repeat each step five times for 75 levels.
+  const manualCosts = [25n, 64n, 181n, 376n, 649n, 1_000n, 1_429n, 1_936n, 2_521n, 3_184n, 3_925n, 4_744n,
+    5_641n, 6_616n, 7_709n];
+  const notesCosts = manualCosts.flatMap((cost) => Array(5).fill(cost));
   const world = newWorld(wall, seed);
+  assert.equal(world.researchManualsMerged, true);
   world.researchPoints = 10n;
-  world.tech = { cropResearch: 15, appraisal: 30 };
+  world.tech = { appraisal: 30 };
   const old = encodeWorldRecord(world);
-  old.tech = { ...old.tech, recipeDiscount: 20, miningResearch: 50 };
+  delete old.researchManualsMerged;
+  old.tech = { ...old.tech, recipeDiscount: 20, cropResearch: 15, livestockResearch: 3, miningResearch: 50 };
   const imported = decodeWorldRecord(old);
-  assert.deepEqual(imported.tech, { cropResearch: 15, appraisal: 30, recipeDiscount: 15, miningResearch: 15 });
-  // Old levels 16-20 cost 954 + 1,087 + 1,220 + 1,353 + 1,486; old levels 16-50 cost 125,000 - 3,535.
-  assert.equal(imported.researchPoints, 10n + 6_100n + 121_465n);
-  assert.equal(decodeWorldRecord(encodeWorldRecord(imported)).researchPoints, imported.researchPoints);
-  // Each manual adds 0.2% to the 10% unlock chance.
-  assert.deepEqual(techOffer(imported, 'recipeDiscount').effect,
-    { effectKey: 'unlockChance', unit: 'percent', current: 3, next: 3 });
+  // Levels 20 and 50 first fold back to 15 at the old 50-level prices:
+  // old levels 16-20 cost 954 + 1,087 + 1,220 + 1,353 + 1,486 = 6,100; old levels 16-50 cost 125,000 - 3,535 = 121,465.
+  // Then S = 15 + 15 + 3 + 15 = 48 merges into the recipe notes.
+  assert.deepEqual(imported.tech, { appraisal: 30, recipeDiscount: 48 });
+  assert.equal(imported.researchManualsMerged, true);
+  // paid = 3 × 40,000 + (25 + 64 + 181) = 120,270; cost = 5 × 8,181 + 3 × 3,184 = 50,457; refund 69,813.
+  const paid = 3n * sum(manualCosts) + sum(manualCosts.slice(0, 3));
+  const cost = sum(notesCosts.slice(0, 48));
+  assert.deepEqual([paid, cost], [120_270n, 50_457n]);
+  assert.equal(imported.researchPoints, 10n + 6_100n + 121_465n + (paid - cost));
+  assert.equal(imported.researchPoints, 197_388n);
+  // The unlock chance is the same before and after the merge: 1000 + 20 × 48.
+  assert.equal(researchUnlockChanceBasisPoints(imported), 1960);
+  // Reading the same old record again gives the same result; saving keeps the receipt and the merged level.
+  assert.equal(decodeWorldRecord(old).researchPoints, 197_388n);
+  const resaved = decodeWorldRecord(encodeWorldRecord(imported));
+  assert.deepEqual([resaved.tech, resaved.researchPoints, resaved.researchManualsMerged],
+    [{ appraisal: 30, recipeDiscount: 48 }, 197_388n, true]);
   assert.deepEqual(techOffer(world, 'recipeDiscount').effect,
     { effectKey: 'unlockChance', unit: 'percent', current: 0, next: 0.2 });
-  assert.equal(researchUnlockChanceBasisPoints(imported), 1000 + 20 * 45);
+});
+
+test('records with the merged-manual receipt load recipe notes above 15 unchanged and reject deleted manuals', () => {
+  const world = newWorld(wall, seed);
+  world.researchPoints = 10n;
+  world.tech = { recipeDiscount: 40, appraisal: 30 };
+  const record = encodeWorldRecord(world);
+  assert.equal(record.researchManualsMerged, true);
+  const loaded = decodeWorldRecord(record);
+  assert.deepEqual([loaded.tech, loaded.researchPoints], [{ recipeDiscount: 40, appraisal: 30 }, 10n]);
+  assert.equal(researchUnlockChanceBasisPoints(loaded), 1000 + 20 * 40);
+  assert.equal(techOffer(loaded, 'recipeDiscount').effect.current, 8);
+  for (const tech of [
+    { recipeDiscount: 40, cropResearch: 1 }, { livestockResearch: 15 }, { fishResearch: 3 }, { miningResearch: 15 },
+    { recipeDiscount: 76 },
+  ]) assert.throws(() => decodeWorldRecord({ ...record, tech }), { code: 'corrupt-transfer' });
+  assert.throws(() => decodeWorldRecord({ ...record, researchManualsMerged: false }), { code: 'corrupt-transfer' });
 });
 
 test('records from before research draws get 500 basic research points once and new farms get none', () => {

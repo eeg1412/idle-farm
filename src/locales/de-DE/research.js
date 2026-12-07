@@ -135,8 +135,6 @@ export default {
     cropUpgrade: 'Rabatt auf Feldausbau',
     // 用途：农业产量｜上限：全角 18／半角 32
     cropYield: 'Mehr Ertrag je Feldcharge',
-    // 用途：农业研发手册，研究解锁新配方的概率｜上限：全角 18／半角 32
-    cropResearch: 'Chance auf neue Rezepte',
     // 用途：农业加工｜上限：全角 18／半角 32
     cropProcessing: 'Schnellere Verarbeitung landwirtschaftlicher Zwischenprodukte',
     // 用途：农业周期｜上限：全角 18／半角 32
@@ -149,8 +147,6 @@ export default {
     livestockUpgrade: 'Rabatt auf Stallausbau',
     // 用途：畜牧产量｜上限：全角 18／半角 32
     livestockYield: 'Mehr Ertrag je Stallcharge',
-    // 用途：畜牧研发手册，研究解锁新配方的概率｜上限：全角 18／半角 32
-    livestockResearch: 'Chance auf neue Rezepte',
     // 用途：畜牧加工｜上限：全角 18／半角 32
     livestockProcessing: 'Schnellere Verarbeitung von Tierprodukten',
     // 用途：畜牧周期｜上限：全角 18／半角 32
@@ -163,8 +159,6 @@ export default {
     fishUpgrade: 'Rabatt auf Teichausbau',
     // 用途：水产产量｜上限：全角 18／半角 32
     fishYield: 'Mehr Ertrag je Teichcharge',
-    // 用途：水产研发手册，研究解锁新配方的概率｜上限：全角 18／半角 32
-    fishResearch: 'Chance auf neue Rezepte',
     // 用途：水产加工｜上限：全角 18／半角 32
     fishProcessing: 'Schnellere Verarbeitung von Fischprodukten',
     // 用途：水产周期｜上限：全角 18／半角 32
@@ -177,8 +171,6 @@ export default {
     miningUpgrade: 'Rabatt auf Bergwerksausbau',
     // 用途：矿业产量｜上限：全角 18／半角 32
     miningYield: 'Mehr Ertrag je Bergwerkscharge',
-    // 用途：矿业研发手册，研究解锁新配方的概率｜上限：全角 18／半角 32
-    miningResearch: 'Chance auf neue Rezepte',
     // 用途：矿业加工｜上限：全角 18／半角 32
     miningProcessing: 'Schnellere Verarbeitung von Bergbauprodukten',
     // 用途：矿业周期｜上限：全角 18／半角 32

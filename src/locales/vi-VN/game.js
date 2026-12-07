@@ -456,8 +456,6 @@ export default {
     // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
     cropYield: 'Canh tác năng suất cao',
     // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
-    cropResearch: 'Cẩm nang nghiên cứu nông nghiệp',
-    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
     cropProcessing: 'Tăng tốc sơ chế nông sản',
     // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
     cropCycle: 'Cải tiến chu kỳ cây trồng',
@@ -476,8 +474,6 @@ export default {
     // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
     livestockYield: 'Phát triển đàn vật nuôi',
     // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
-    livestockResearch: 'Cẩm nang nghiên cứu chăn nuôi',
-    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
     livestockProcessing: 'Tăng tốc sơ chế đồ chăn nuôi',
     // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
     livestockCycle: 'Cải tiến chu kỳ chăn nuôi',
@@ -490,8 +486,6 @@ export default {
     // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
     fishYield: 'Phát triển đàn cá',
     // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
-    fishResearch: 'Cẩm nang nghiên cứu thủy sản',
-    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
     fishProcessing: 'Tăng tốc sơ chế thủy sản',
     // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
     fishCycle: 'Cải tiến chu kỳ thủy sản',
@@ -503,8 +497,6 @@ export default {
     miningUpgrade: 'Cải tạo mỏ',
     // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
     miningYield: 'Tăng sản lượng khoáng sản',
-    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
-    miningResearch: 'Cẩm nang nghiên cứu khai khoáng',
     // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
     miningProcessing: 'Tăng tốc sơ chế khoáng sản',
     // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行

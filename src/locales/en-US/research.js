@@ -135,8 +135,6 @@ export default {
     cropUpgrade: "Field upgrade discount",
     // 用途：农业产量｜上限：全角 18／半角 32
     cropYield: "Field yield bonus",
-    // 用途：农业研发手册，研究解锁新配方的概率｜上限：全角 18／半角 32
-    cropResearch: "New recipe chance per research",
     // 用途：农业加工｜上限：全角 18／半角 32
     cropProcessing: "Crop intermediate processing speed bonus",
     // 用途：农业周期｜上限：全角 18／半角 32
@@ -149,8 +147,6 @@ export default {
     livestockUpgrade: "Pen upgrade discount",
     // 用途：畜牧产量｜上限：全角 18／半角 32
     livestockYield: "Livestock yield bonus",
-    // 用途：畜牧研发手册，研究解锁新配方的概率｜上限：全角 18／半角 32
-    livestockResearch: "New recipe chance per research",
     // 用途：畜牧加工｜上限：全角 18／半角 32
     livestockProcessing: "Livestock intermediate processing speed bonus",
     // 用途：畜牧周期｜上限：全角 18／半角 32
@@ -163,8 +159,6 @@ export default {
     fishUpgrade: "Fishery upgrade discount",
     // 用途：水产产量｜上限：全角 18／半角 32
     fishYield: "Fishery yield bonus",
-    // 用途：水产研发手册，研究解锁新配方的概率｜上限：全角 18／半角 32
-    fishResearch: "New recipe chance per research",
     // 用途：水产加工｜上限：全角 18／半角 32
     fishProcessing: "Fishery intermediate processing speed bonus",
     // 用途：水产周期｜上限：全角 18／半角 32
@@ -177,8 +171,6 @@ export default {
     miningUpgrade: "Mine upgrade discount",
     // 用途：矿业产量｜上限：全角 18／半角 32
     miningYield: "Mine yield bonus",
-    // 用途：矿业研发手册，研究解锁新配方的概率｜上限：全角 18／半角 32
-    miningResearch: "New recipe chance per research",
     // 用途：矿业加工｜上限：全角 18／半角 32
     miningProcessing: "Mining intermediate processing speed bonus",
     // 用途：矿业周期｜上限：全角 18／半角 32

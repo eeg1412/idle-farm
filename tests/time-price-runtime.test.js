@@ -343,7 +343,7 @@ test('later completions use the current price and appraisal without revaluing ea
   assert.equal(farmSaleOffer(world).reward, 1n);
 });
 
-test('research quotes report prerequisites only and the research manuals raise the unlock chance', () => {
+test('research quotes report prerequisites only and the recipe notes raise the unlock chance', () => {
   const world = newWorld(0);
   assert.deepEqual(researchOffer(world, 'P01'), { eligible: true, requires: [] });
   assert.deepEqual(researchOffer(world, 'C03'), { eligible: false, requires: ['C02'] });
@@ -352,14 +352,20 @@ test('research quotes report prerequisites only and the research manuals raise t
   assert.equal(researchUnlockChanceBasisPoints(world), 1000);
   world.tech.recipeDiscount = 15;
   assert.equal(researchUnlockChanceBasisPoints(world), 1300);
-  for (const key of ['cropResearch', 'livestockResearch', 'fishResearch', 'miningResearch']) world.tech[key] = 15;
+  // Each recipe-notes level adds 20 basis points; 75 levels reach 25%.
+  world.tech.recipeDiscount = 40;
+  assert.equal(researchUnlockChanceBasisPoints(world), 1800);
+  world.tech.recipeDiscount = 75;
   assert.equal(researchUnlockChanceBasisPoints(world), 2500);
 });
 
 test('per-technology costs use exact segment quotas, prerequisites and task scope', () => {
   const world = newWorld(0);
   world.researchPoints = 6_298_660n;
-  assert.equal(techDefinitions.length, 42);
+  assert.equal(techDefinitions.length, 38);
+  for (const key of ['cropResearch', 'livestockResearch', 'fishResearch', 'miningResearch']) {
+    assert.ok(!techDefinitions.some((definition) => definition.key === key), key);
+  }
   assert.equal(techTotalLevels, 1_587);
   assert.equal(techOffer(world, 'qualityDiscount'), null);
   assert.equal(upgradeTech(world, 'fishQuality'), false);
@@ -407,24 +413,28 @@ test('per-technology costs use exact segment quotas, prerequisites and task scop
     orderExpansion: [30n, 50n, 80n, 160n, 300n, 580n, 1_100n, 1_800n, 2_500n],
     orderNegotiation: [40n, 60n, 90n, 210n, 400n, 800n, 1_500n, 2_400n, 3_500n],
   };
-  // The five research manuals share 15 levels totalling 40,000 points.
+  // The recipe notes repeat each step of the former 15-level manual curve five times: 75 levels, 200,000 points.
   const manualCosts = [25n, 64n, 181n, 376n, 649n, 1_000n, 1_429n, 1_936n, 2_521n, 3_184n, 3_925n, 4_744n,
     5_641n, 6_616n, 7_709n];
   assert.equal(sum(manualCosts), 40_000n);
-  for (const key of ['recipeDiscount', 'cropResearch', 'livestockResearch', 'fishResearch', 'miningResearch']) {
-    fixedCosts[key] = manualCosts;
-  }
+  fixedCosts.recipeDiscount = manualCosts.flatMap((cost) => Array(5).fill(cost));
+  assert.equal(fixedCosts.recipeDiscount.length, 75);
+  assert.equal(sum(fixedCosts.recipeDiscount), 200_000n);
+  assert.equal(techDefinitions.find(({ key }) => key === 'recipeDiscount').maxLevel, 75);
   const miningBudgets = {
     miningBuy: 125_000n, miningUpgrade: 125_000n, miningYield: 420_000n,
-    miningResearch: 40_000n, miningProcessing: 100_000n, miningCycle: 230_000n, miningRefining: 230_000n,
+    miningProcessing: 100_000n, miningCycle: 230_000n, miningRefining: 230_000n,
   };
   for (const { key, maxLevel, budget, costs, baseCost = 25n } of techDefinitions) {
     if (Object.hasOwn(miningBudgets, key)) {
       assert.equal(budget, miningBudgets[key], key);
-      assert.equal(maxLevel, key === 'miningResearch' ? 15 : 50, key);
+      assert.equal(maxLevel, 50, key);
     }
     assert.equal(sum(costs), budget, key);
-    for (let index = 1; index < costs.length; index += 1) assert.ok(costs[index] > costs[index - 1], key);
+    // Recipe-notes prices repeat in runs of five; every other curve rises strictly.
+    for (let index = 1; index < costs.length; index += 1) {
+      assert.ok(key === 'recipeDiscount' ? costs[index] >= costs[index - 1] : costs[index] > costs[index - 1], key);
+    }
     if (maxLevel === 50) {
       const firstTen = Array.from({ length: 10 }, (_, i) =>
         key === 'delegation' && i === 0 ? 15n : baseCost / 25n * BigInt(25 + 5 * i + i * i));

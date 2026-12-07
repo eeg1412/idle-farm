@@ -136,8 +136,6 @@ export default {
     cropUpgrade: "Remise sur les améliorations de champs",
     // 用途：农业产量｜上限：全角 18／半角 32
     cropYield: "Rendement des champs par lot",
-    // 用途：农业研发手册，研究解锁新配方的概率｜上限：全角 18／半角 32
-    cropResearch: "Chance de nouvelle recette",
     // 用途：农业加工｜上限：全角 18／半角 32
     cropProcessing: "Vitesse de préparation des matières agricoles",
     // 用途：农业周期｜上限：全角 18／半角 32
@@ -150,8 +148,6 @@ export default {
     livestockUpgrade: "Remise sur les améliorations d’enclos",
     // 用途：畜牧产量｜上限：全角 18／半角 32
     livestockYield: "Rendement des enclos par lot",
-    // 用途：畜牧研发手册，研究解锁新配方的概率｜上限：全角 18／半角 32
-    livestockResearch: "Chance de nouvelle recette",
     // 用途：畜牧加工｜上限：全角 18／半角 32
     livestockProcessing: "Vitesse de préparation des matières d’élevage",
     // 用途：畜牧周期｜上限：全角 18／半角 32
@@ -164,8 +160,6 @@ export default {
     fishUpgrade: "Remise sur les améliorations de bassins",
     // 用途：水产产量｜上限：全角 18／半角 32
     fishYield: "Rendement des bassins par lot",
-    // 用途：水产研发手册，研究解锁新配方的概率｜上限：全角 18／半角 32
-    fishResearch: "Chance de nouvelle recette",
     // 用途：水产加工｜上限：全角 18／半角 32
     fishProcessing: "Vitesse de préparation des matières piscicoles",
     // 用途：水产周期｜上限：全角 18／半角 32
@@ -178,8 +172,6 @@ export default {
     miningUpgrade: "Remise sur les améliorations de mines",
     // 用途：矿业产量｜上限：全角 18／半角 32
     miningYield: "Rendement des mines par lot",
-    // 用途：矿业研发手册，研究解锁新配方的概率｜上限：全角 18／半角 32
-    miningResearch: "Chance de nouvelle recette",
     // 用途：矿业加工｜上限：全角 18／半角 32
     miningProcessing: "Vitesse de préparation des minéraux",
     // 用途：矿业周期｜上限：全角 18／半角 32

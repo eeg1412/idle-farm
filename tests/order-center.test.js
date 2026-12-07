@@ -492,9 +492,7 @@ test('timed challenges skip unlock challenge products and count only timed chall
 test('research draws follow the unlockable pool draw by draw and replay from the saved sequence', () => {
   const world = newWorld(afternoon);
   world.unlocked.push('P01', 'C02');
-  for (const key of ['recipeDiscount', 'cropResearch', 'livestockResearch', 'fishResearch', 'miningResearch']) {
-    world.tech[key] = 15;
-  }
+  world.tech.recipeDiscount = 75;
   world.basicResearchPoints = 100n * 60n;
   const offer = qualityDrawOffer(world, 'all');
   assert.equal(offer.unlockChanceBasisPoints, 2500);

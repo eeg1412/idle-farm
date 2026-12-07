@@ -135,8 +135,6 @@ export default {
     cropUpgrade: 'Desconto na melhoria de terrenos',
     // 用途：农业产量｜上限：全角 18／半角 32
     cropYield: 'Bônus de produção por lote na lavoura',
-    // 用途：农业研发手册，研究解锁新配方的概率｜上限：全角 18／半角 32
-    cropResearch: 'Chance de nova receita na pesquisa',
     // 用途：农业加工｜上限：全角 18／半角 32
     cropProcessing: 'Bônus de velocidade no processamento de intermediários agrícolas',
     // 用途：农业周期｜上限：全角 18／半角 32
@@ -149,8 +147,6 @@ export default {
     livestockUpgrade: 'Desconto na melhoria de criatórios',
     // 用途：畜牧产量｜上限：全角 18／半角 32
     livestockYield: 'Bônus de produção por lote no criatório',
-    // 用途：畜牧研发手册，研究解锁新配方的概率｜上限：全角 18／半角 32
-    livestockResearch: 'Chance de nova receita na pesquisa',
     // 用途：畜牧加工｜上限：全角 18／半角 32
     livestockProcessing: 'Bônus de velocidade no processamento de intermediários pecuários',
     // 用途：畜牧周期｜上限：全角 18／半角 32
@@ -163,8 +159,6 @@ export default {
     fishUpgrade: 'Desconto na melhoria de viveiros',
     // 用途：水产产量｜上限：全角 18／半角 32
     fishYield: 'Bônus de produção por lote no viveiro',
-    // 用途：水产研发手册，研究解锁新配方的概率｜上限：全角 18／半角 32
-    fishResearch: 'Chance de nova receita na pesquisa',
     // 用途：水产加工｜上限：全角 18／半角 32
     fishProcessing: 'Bônus de velocidade no processamento de intermediários de pescado',
     // 用途：水产周期｜上限：全角 18／半角 32
@@ -177,8 +171,6 @@ export default {
     miningUpgrade: 'Desconto na melhoria de minas',
     // 用途：矿业产量｜上限：全角 18／半角 32
     miningYield: 'Bônus de produção por lote na mina',
-    // 用途：矿业研发手册，研究解锁新配方的概率｜上限：全角 18／半角 32
-    miningResearch: 'Chance de nova receita na pesquisa',
     // 用途：矿业加工｜上限：全角 18／半角 32
     miningProcessing: 'Bônus de velocidade no processamento de intermediários minerais',
     // 用途：矿业周期｜上限：全角 18／半角 32

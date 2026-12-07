@@ -1,5 +1,5 @@
 import catalog from '../content/game-data.json' with { type: 'json' };
-import { foldResearchManualLevels, techMaxLevels } from '../game/advancement.js';
+import { mergeResearchManualLevels, techMaxLevels } from '../game/advancement.js';
 import { managerDailyCap, managerIds, managerWishUnlockCount, newManagers,
   validManagerAffinityRemainder } from '../game/managers.js';
 import { validCalendarDay, validMarketRate } from '../game/market.js';
@@ -566,8 +566,13 @@ function withRefund(amount, refund) {
 }
 
 function amounts(world, convert, convertSigned) {
-  // Research manuals above their current 15 levels fold back into high research points.
-  const { tech, refund: manualRefund } = foldResearchManualLevels(object(world.tech, 'tech'));
+  // The research manual merge receipt: absent only in records from before the five manuals merged into
+  // recipe notes. Those records merge their manual levels and get the overpaid points back.
+  const researchManualsMergeMissing = !Object.hasOwn(world, 'researchManualsMerged');
+  if (!researchManualsMergeMissing) valid(world.researchManualsMerged === true, 'researchManualsMerged');
+  const { tech, refund: manualRefund, invalid: manualLevelsInvalid = false } = researchManualsMergeMissing
+    ? mergeResearchManualLevels(object(world.tech, 'tech')) : { tech: object(world.tech, 'tech'), refund: 0n };
+  valid(!manualLevelsInvalid, 'tech');
   // The research draw catch-up receipt: absent only in records from before the update.
   const researchDrawGrantMissing = !Object.hasOwn(world, 'researchDrawGrant');
   if (!researchDrawGrantMissing) valid(world.researchDrawGrant === true, 'researchDrawGrant');
@@ -612,6 +617,7 @@ function amounts(world, convert, convertSigned) {
       convert(Object.hasOwn(world, 'basicResearchPoints') ? world.basicResearchPoints : '0', 'basicResearchPoints'),
       researchDrawGrantMissing ? researchDrawGrantPoints : 0n),
     researchDrawGrant: true,
+    researchManualsMerged: true,
     qualityDraws: convert(Object.hasOwn(world, 'qualityDraws') ? world.qualityDraws : '0', 'qualityDraws'),
     accountSeed,
     capsules,

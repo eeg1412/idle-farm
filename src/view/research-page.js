@@ -60,7 +60,7 @@ const techSourceArt = {
 };
 const techArt = {
   miningBuy: 'mining-buy', miningUpgrade: 'mining-upgrade', miningYield: 'mining-yield',
-  miningResearch: 'mining-research', miningProcessing: 'mining-processing',
+  miningProcessing: 'mining-processing',
   miningCycle: 'mining-cycle', miningRefining: 'mining-refining',
   appraisal: 'sale-retain',
   delegation: 'clock',
@@ -81,11 +81,11 @@ const techArt = {
 // Technologies whose effect label comes from research.techEffects.<key>.
 const techEffectKeys = new Set([
   'recipeDiscount', 'appraisal', 'workshopSpeed', 'delegation', 'basicResearchRate',
-  'cropBuy', 'cropUpgrade', 'cropYield', 'cropResearch', 'cropProcessing', 'cropCycle', 'cropRefining',
-  'livestockBuy', 'livestockUpgrade', 'livestockYield', 'livestockResearch', 'livestockProcessing',
+  'cropBuy', 'cropUpgrade', 'cropYield', 'cropProcessing', 'cropCycle', 'cropRefining',
+  'livestockBuy', 'livestockUpgrade', 'livestockYield', 'livestockProcessing',
   'livestockCycle', 'livestockRefining',
-  'fishBuy', 'fishUpgrade', 'fishYield', 'fishResearch', 'fishProcessing', 'fishCycle', 'fishRefining',
-  'miningBuy', 'miningUpgrade', 'miningYield', 'miningResearch', 'miningProcessing', 'miningCycle', 'miningRefining',
+  'fishBuy', 'fishUpgrade', 'fishYield', 'fishProcessing', 'fishCycle', 'fishRefining',
+  'miningBuy', 'miningUpgrade', 'miningYield', 'miningProcessing', 'miningCycle', 'miningRefining',
   'marketForecast', 'marketManipulation', 'marketPromotion', 'premiumSales',
   'merchantRestock', 'merchantBargaining', 'orderExpansion', 'orderNegotiation', 'orderPremium',
 ]);

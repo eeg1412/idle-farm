@@ -135,8 +135,6 @@ export default {
     cropUpgrade: 'Tarla yükseltme indirimi',
     // 用途：农业产量｜上限：全角 18／半角 32
     cropYield: 'Tarla parti verimi artışı',
-    // 用途：农业研发手册，研究解锁新配方的概率｜上限：全角 18／半角 32
-    cropResearch: 'Araştırmada yeni tarif çıkma olasılığı',
     // 用途：农业加工｜上限：全角 18／半角 32
     cropProcessing: 'Tarım ara ürünü işleme hızı',
     // 用途：农业周期｜上限：全角 18／半角 32
@@ -149,8 +147,6 @@ export default {
     livestockUpgrade: 'Ağıl yükseltme indirimi',
     // 用途：畜牧产量｜上限：全角 18／半角 32
     livestockYield: 'Ağıl parti verimi artışı',
-    // 用途：畜牧研发手册，研究解锁新配方的概率｜上限：全角 18／半角 32
-    livestockResearch: 'Araştırmada yeni tarif çıkma olasılığı',
     // 用途：畜牧加工｜上限：全角 18／半角 32
     livestockProcessing: 'Hayvansal ara ürün işleme hızı',
     // 用途：畜牧周期｜上限：全角 18／半角 32
@@ -163,8 +159,6 @@ export default {
     fishUpgrade: 'Balık havuzu yükseltme indirimi',
     // 用途：水产产量｜上限：全角 18／半角 32
     fishYield: 'Balık havuzu parti verimi artışı',
-    // 用途：水产研发手册，研究解锁新配方的概率｜上限：全角 18／半角 32
-    fishResearch: 'Araştırmada yeni tarif çıkma olasılığı',
     // 用途：水产加工｜上限：全角 18／半角 32
     fishProcessing: 'Su ürünü işleme hızı',
     // 用途：水产周期｜上限：全角 18／半角 32
@@ -177,8 +171,6 @@ export default {
     miningUpgrade: 'Maden yükseltme indirimi',
     // 用途：矿业产量｜上限：全角 18／半角 32
     miningYield: 'Maden parti verimi artışı',
-    // 用途：矿业研发手册，研究解锁新配方的概率｜上限：全角 18／半角 32
-    miningResearch: 'Araştırmada yeni tarif çıkma olasılığı',
     // 用途：矿业加工｜上限：全角 18／半角 32
     miningProcessing: 'Maden ara ürünü işleme hızı',
     // 用途：矿业周期｜上限：全角 18／半角 32

@@ -133,8 +133,6 @@ export default {
     cropUpgrade: 'Giảm phí nâng cấp ruộng',
     // 用途：农业产量｜上限：全角 18／半角 32
     cropYield: 'Tăng sản lượng mỗi mẻ ở ruộng',
-    // 用途：农业研发手册，研究解锁新配方的概率｜上限：全角 18／半角 32
-    cropResearch: 'Tỉ lệ nghiên cứu ra công thức mới',
     // 用途：农业加工｜上限：全角 18／半角 32
     cropProcessing: 'Tăng tốc độ sơ chế bán thành phẩm nông nghiệp',
     // 用途：农业周期｜上限：全角 18／半角 32
@@ -147,8 +145,6 @@ export default {
     livestockUpgrade: 'Giảm phí nâng cấp trại chăn nuôi',
     // 用途：畜牧产量｜上限：全角 18／半角 32
     livestockYield: 'Tăng sản lượng mỗi mẻ ở trại',
-    // 用途：畜牧研发手册，研究解锁新配方的概率｜上限：全角 18／半角 32
-    livestockResearch: 'Tỉ lệ nghiên cứu ra công thức mới',
     // 用途：畜牧加工｜上限：全角 18／半角 32
     livestockProcessing: 'Tăng tốc độ sơ chế bán thành phẩm chăn nuôi',
     // 用途：畜牧周期｜上限：全角 18／半角 32
@@ -161,8 +157,6 @@ export default {
     fishUpgrade: 'Giảm phí nâng cấp ao cá',
     // 用途：水产产量｜上限：全角 18／半角 32
     fishYield: 'Tăng sản lượng mỗi mẻ ở ao cá',
-    // 用途：水产研发手册，研究解锁新配方的概率｜上限：全角 18／半角 32
-    fishResearch: 'Tỉ lệ nghiên cứu ra công thức mới',
     // 用途：水产加工｜上限：全角 18／半角 32
     fishProcessing: 'Tăng tốc độ sơ chế bán thành phẩm thủy sản',
     // 用途：水产周期｜上限：全角 18／半角 32
@@ -175,8 +169,6 @@ export default {
     miningUpgrade: 'Giảm phí nâng cấp mỏ',
     // 用途：矿业产量｜上限：全角 18／半角 32
     miningYield: 'Tăng sản lượng mỗi mẻ ở mỏ',
-    // 用途：矿业研发手册，研究解锁新配方的概率｜上限：全角 18／半角 32
-    miningResearch: 'Tỉ lệ nghiên cứu ra công thức mới',
     // 用途：矿业加工｜上限：全角 18／半角 32
     miningProcessing: 'Tăng tốc độ sơ chế bán thành phẩm khai khoáng',
     // 用途：矿业周期｜上限：全角 18／半角 32
