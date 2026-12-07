@@ -47,9 +47,9 @@ imagegen 透明网格原稿 → 96×96 透明 `assets/source/items/overrides/<ID
 
 在 96×96 下逐件审包装、封口、内容、透明边缘，以及名称与包装是否一致。只能认出料理或餐具、认不出零售包装时退回重画。
 
-## 5. 视图接入（可选）
+## 5. 视图接入
 
-农业用途 P 在 `src/view/research-page.js` 的 `cropUseRanges` 追加 `['P', <n>, <n>]`。其余（精制选择、仓库、图鉴等级徽章、研究树、精制科技）按 `sources` 自动覆盖；任务 `milleCrepe`、`threeSectorGift` 不改，「完整图鉴」目标随总数自动增加。
+无需改代码：界面（精制选择、仓库、图鉴等级徽章、研究树、精制科技）按 `sources` 自动覆盖；任务 `milleCrepe`、`threeSectorGift` 不改，「完整图鉴」目标随总数自动增加。
 
 ## 完成清单
 
@@ -57,4 +57,4 @@ imagegen 透明网格原稿 → 96×96 透明 `assets/source/items/overrides/<ID
 - [ ] 08 等级表连续登记；kindCounts；计数文字与 07 记录。
 - [ ] 生成器写出目录及动态任务上限，运行周期和基础批量符合 07。 图标源图、overrides 登记、发布图及审图结论齐备。
 - [ ] 通过[跨品类周期差校验](../../../../docs/expansion/07-balance-validation.md#新增品项周期差)，按 07 §7.3 核对 E-06、E-31，按 07 §7.4 核对 E-12、E-14。
-- [ ] 用途筛选（如需）；差异说明。
+- [ ] 差异说明。

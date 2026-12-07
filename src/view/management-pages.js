@@ -15,17 +15,11 @@ const entries = Object.entries(catalog.items);
 // Tab values are internal identifiers; the shown text comes from the locale at draw time.
 const typeTabs = ['全部', '原料', '中间产物', '商品'];
 const sourceTabs = ['全部', '农业', '畜牧', '水产', '矿业'];
-const complexityTabs = ['全部', '单类', '双类', '三类', '四类'];
 const facilityTabs = { C: '田地', L: '畜牧', F: '鱼塘', M: '矿洞' };
 const typeKeys = { 原料: 'raw', 中间产物: 'intermediate', 商品: 'product' };
-const complexityKeys = { 单类: 'single', 双类: 'double', 三类: 'triple', 四类: 'quad' };
 
 function typeTabLabel(value) {
   return typeKeys[value] ? t('management.filters.type.' + typeKeys[value]) : sourceLabel(value);
-}
-
-export function complexityLabel(value) {
-  return complexityKeys[value] ? t('management.filters.complexity.' + complexityKeys[value]) : sourceLabel(value);
 }
 
 // Draws tabs with localized labels while handing the internal value back to onSelect.
@@ -57,16 +51,14 @@ function typeOf(item) {
   return '原料';
 }
 
-function typeLabel(item) {
-  return ['C', 'L', 'F', 'M'].includes(item.kind) ? t('management.kindLabel.' + item.kind) : typeTabLabel(typeOf(item));
-}
-
 function sourcesLabel(item) {
   return item.sources.map(sourceLabel).join(' · ');
 }
 
-export function productComplexity(item) {
-  return complexityTabs[item.sources.length] ?? '全部';
+// Detail subtitle: raw materials show their type tab label and sources; intermediates and products show only the type.
+function itemSubtitle(item) {
+  const type = typeOf(item);
+  return type === '原料' ? typeTabLabel(type) + ' · ' + sourcesLabel(item) : typeTabLabel(type);
 }
 
 // Durations of 60 minutes or more: whole minutes rounded up, no seconds.
@@ -92,7 +84,6 @@ function showFilters(ui) {
   const local = ui.local;
   local.type ??= '全部';
   local.source ??= '全部';
-  local.complexity ??= '全部';
   const select = (key, value) => {
     local[key] = value;
     local.scroll = 0;
@@ -100,16 +91,11 @@ function showFilters(ui) {
   };
   labeledTabs(ui, typeTabs, local.type, (value) => select('type', value), typeTabLabel, { sticky: true, style: 'framed' });
   labeledTabs(ui, sourceTabs, local.source, (value) => select('source', value), sourceLabel, { style: 'framed', compact: true });
-  if (local.type === '商品') {
-    labeledTabs(ui, complexityTabs, local.complexity, (value) => select('complexity', value), complexityLabel,
-      { style: 'framed', compact: true });
-  }
 }
 
 function matchesFilters(local, item) {
   return (local.type === '全部' || local.type === typeOf(item)) &&
-    (local.source === '全部' || item.sources.includes(local.source)) &&
-    (local.type !== '商品' || local.complexity === '全部' || local.complexity === productComplexity(item));
+    (local.source === '全部' || item.sources.includes(local.source));
 }
 
 function warehouseEntries(world, { type = '全部', source = '全部' } = {}) {
@@ -356,7 +342,7 @@ function warehouseDetail(ui, id) {
   if (!item) return;
   ui.dialog(itemName(id), (panel) => {
     const amount = quantity(panel.w, id);
-    panel.item(id, itemName(id), sourcesLabel(item) + ' · ' + typeLabel(item), { marketRate: marketRate(panel.w, id) });
+    panel.item(id, itemName(id), itemSubtitle(item), { marketRate: marketRate(panel.w, id) });
     for (const [label, value] of [
       ['management.warehouse.detail.inventory', amount],
       ['management.warehouse.detail.quality', BigInt(panel.w.quality[id] ?? 1)],
@@ -554,7 +540,6 @@ function catalogViewSnapshot(local) {
     scroll: local.scroll ?? 0,
     type: local.type,
     source: local.source,
-    complexity: local.complexity,
   };
 }
 
@@ -586,12 +571,7 @@ function renderCatalogDetail(ui, id) {
     header.feature(id, (card) => {
       const name = itemName(id);
       card.heading(name);
-      if (item.level) {
-        card.badges([{ label: complexityLabel(productComplexity(item)) },
-          { label: t('management.units.level', { level: compact(item.level) }), tone: 'gold' }]);
-      } else {
-        card.text(typeLabel(item) + ' · ' + sourcesLabel(item));
-      }
+      card.text(itemSubtitle(item));
       const subject = itemSubject(id);
       if (subject && subject !== name) {
         const subjectLabel = item.kind === 'C' ? t('management.catalog.treeSpecies') : t('management.catalog.farmedSubject');

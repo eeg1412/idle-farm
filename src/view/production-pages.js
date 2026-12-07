@@ -5,7 +5,7 @@ import {
 import { marketRate, marketUnitPrice } from '../game/market.js';
 import { orderItemTags } from '../game/orders.js';
 import { capsuleStep, capsulesPerMinute, capsuleUseOffer, previewCapsuleUse } from '../game/capsules.js';
-import { complexityLabel, hoursLabel, productComplexity, reservePanel } from './management-pages.js';
+import { hoursLabel, reservePanel } from './management-pages.js';
 import { compact } from './numbers.js';
 import { t } from '../i18n/index.js';
 import { itemName, itemSubject, sourceLabel } from '../i18n/game-text.js';
@@ -1033,11 +1033,9 @@ function stationCard(ui, kind, index, station, source) {
       stationProgress(body, active, kind, index);
       return;
     }
-    const complexity = kind === 'P' ? complexityLabel(productComplexity(item)) : sourceLabel(item.sources[0]);
     body.feature(id, (copy) => {
       copy.heading(itemName(id), { style: 'production', marketRate: marketRate(ui.w, id) });
       copy.badges([
-        { label: complexity },
         level,
         badge,
         ...(orderLine(ui.w, id) ? [orderTag()] : []),

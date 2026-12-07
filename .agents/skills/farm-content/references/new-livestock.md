@@ -35,9 +35,9 @@
 
 产物图、选择图、回退、各期四帧源图与成品、脚印／口部登记分别下结论；动画未通过不进发布构建。
 
-## 5. 视图接入（视图所有者）
+## 5. 视图接入
 
-`src/view/research-page.js` 的 `livestockArt` 追加 `L11: 'livestock-L11'`，否则研究页显示产物图。其余按 `kind: 'L'` 自动覆盖；任务 `livestockTop`（L10）不改。
+无需改代码：研究页按 `kind: 'L'` 自动使用活体选择图 `public/ui-icons/livestock-<ID>.webp`，其余界面同样按 `kind: 'L'` 自动覆盖；任务 `livestockTop`（L10）不改。
 
 ## 6. PM 收尾
 
@@ -48,4 +48,4 @@
 - [ ] 05 周期与配方、06 前置；02／03／04／08 按品类同步；更新计数。
 - [ ] 生成器写出目录及动态任务上限，运行周期和基础批量符合 07，并通过[跨品类周期差校验](../../../../docs/expansion/07-balance-validation.md#新增品项周期差)。
 - [ ] 产物图 overrides、选择图、场景源图、进食 idle、`livestock-visuals.json`。
-- [ ] 审图结论；研究页图标映射；差异说明。
+- [ ] 审图结论；差异说明。

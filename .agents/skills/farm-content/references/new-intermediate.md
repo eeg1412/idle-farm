@@ -40,9 +40,9 @@
 
 按「物品」用途在 96px 与放大视图审：形态正确、无包装、与名称一致、透明边缘干净。
 
-## 5. 视图接入（可选）
+## 5. 视图接入
 
-农业用途 I 在 `src/view/research-page.js` 的 `cropUseRanges` 追加 `['I', <n>, <n>]`。其余按 `game-data.json` 自动覆盖。
+无需改代码：界面按 `game-data.json` 自动覆盖。
 
 ## 完成清单
 
@@ -50,4 +50,4 @@
 - [ ] kindCounts；计数文字与 07 记录；生成器写出 `game-data.json`。
 - [ ] 通过[跨品类周期差校验](../../../../docs/expansion/07-balance-validation.md#新增品项周期差)，按 07 §7.3 核对 E-06、E-31，按 07 §7.4 核对 E-12、E-14。
 - [ ] 图标源图、overrides 登记、`public/wiki/icons/<ID>.webp`；审图结论。
-- [ ] 用途筛选（如需）；差异说明。
+- [ ] 差异说明。

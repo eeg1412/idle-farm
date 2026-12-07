@@ -59,7 +59,7 @@ description: 新增或修改《放置农场》的作物、牲畜、鱼类、中�
 | 目录所有者（一名） | `docs/expansion/02/03/04/05/06/07/08`、`README.md`、`01` 计数文字、`scripts/catalog-rules.mjs`；授权后运行生成器写 `src/content/game-data.json` 与 `src/content/task-coin-caps.json` | 式样行、计数文字、kindCounts、生成结果 |
 | 素材所有者（每类一名） | 对应美术 skill 的 `assets/…`、`public/art/…`、`public/ui-icons/…`、视觉登记 JSON；`assets/source/items/overrides*` 与 `public/wiki/icons/` 只设一名图标所有者 | 原图、成品、登记 |
 | 审图者 | `docs/art-reviews/<日期>-<主题>.md` | farm-art-review 结论 |
-| 视图所有者（按需） | `src/view/research-page.js` 等 | 用途筛选、图标映射 |
+| 视图所有者（按需） | `src/view/` 下任务卡指定的文件 | 标准新增品项不需要改视图；只在任务卡列出界面改动时设此所有者 |
 | PM | `AGENTS.md`、`docs/economy-guidelines.md`、`docs/feedback-checklist.md`、任务卡 | 整合、最终编译、`npm run art:check` |
 
 顺序：目录所有者冻结 ID／名称／基础周期／配方并生成 → 素材所有者开工（图标与动画可并行，导出在生成后）→ 审图 → 视图接入 → PM 最终编译。

@@ -16,19 +16,8 @@ const tabs = [qualityTab, recipeTab, techTab];
 const sources = ['全部', '农业', '畜牧', '水产', '矿业'];
 const kinds = ['all', 'raw', 'intermediate', 'product'];
 const techSources = ['全部', '通用', ...sources.slice(1), '市场', '行脚商', '订单'];
-// Crop uses include new recipes made with previously available ingredients.
-const cropUseRanges = {
-  textile: [['C', 51, 52], ['C', 57, 61], ['I', 101, 102], ['I', 109, 117],
-    ['P', 151, 152], ['P', 155, 155], ['P', 161, 169]],
-  herb: [['C', 53, 54], ['C', 62, 65], ['I', 103, 104], ['I', 118, 122],
-    ['P', 153, 154], ['P', 170, 175]],
-  brew: [['C', 55, 56], ['C', 66, 68], ['I', 105, 108], ['I', 123, 127],
-    ['P', 156, 160], ['P', 176, 180]],
-};
-const cropUses = ['all', ...Object.keys(cropUseRanges)];
 
 const kindLabel = (kind) => t('research.kind.' + kind);
-const cropUseLabel = (use) => t('research.cropUse.' + use);
 const levelText = (level) => t('research.common.level', { level });
 const sourceList = (item) => item.sources.map(sourceLabel).join(' · ');
 
@@ -431,9 +420,6 @@ export function showNodeFinder(ui, active, readyOnly, onFocus, productionNodes) 
     const local = dialog.local;
     const source = local.source ?? sources[0];
     const kind = local.kind ?? kinds[0];
-    const cropUse = local.cropUse ?? cropUses[0];
-    const showCropUses = !efficiency && (source === sources[0] || source === '农业');
-    const cropRanges = showCropUses ? cropUseRanges[cropUse] : undefined;
     const select = (key, value) => {
       local[key] = value;
       local.indexKeyboard = 0;
@@ -442,7 +428,6 @@ export function showNodeFinder(ui, active, readyOnly, onFocus, productionNodes) 
     };
     labeledTabs(dialog, efficiency ? techSources : sources, sourceLabel, source,
       (value) => select('source', value), { style: 'filter', compact: true });
-    if (showCropUses) labeledTabs(dialog, cropUses, cropUseLabel, cropUse, (value) => select('cropUse', value), { style: 'filter' });
     if (!efficiency) labeledTabs(dialog, kinds, kindLabel, kind, (value) => select('kind', value), { style: 'filter' });
     const matches = nodes.filter((node) => {
       const { id } = node;
@@ -450,10 +435,7 @@ export function showNodeFinder(ui, active, readyOnly, onFocus, productionNodes) 
       if (efficiency) return source === sources[0] || techByKey[id].source === source;
       const item = catalog.items[id];
       const matchesSource = source === sources[0] || item.sources.includes(source);
-      const rank = Number(id.slice(1));
-      const matchesUse = !cropRanges || cropRanges.some(([prefix, first, last]) =>
-        item.kind === prefix && rank >= first && rank <= last);
-      return matchesSource && matchesUse && (kind === kinds[0] || itemKind(item) === kind);
+      return matchesSource && (kind === kinds[0] || itemKind(item) === kind);
     });
     if (!matches.length) dialog.empty(t('research.finder.empty'));
     dialog.indexRows(matches, (node) => {

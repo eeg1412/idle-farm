@@ -47,16 +47,6 @@ export default {
     // 用途：同上，商品｜上限：全角 4／半角 7
     product: 'Mamul',
   },
-  cropUse: {
-    // 用途：查找节点弹窗作物用途筛选页签（15px，四列约 60px）｜上限：全角 4／半角 7
-    all: 'Tüm Kullanımlar',
-    // 用途：同上，纺织与染料｜上限：全角 4／半角 7
-    textile: 'Tekstil ve Boya',
-    // 用途：同上，药草｜上限：全角 4／半角 7
-    herb: 'Şifalı Otlar',
-    // 用途：同上，酿造｜上限：全角 4／半角 7
-    brew: 'Mayalama',
-  },
   status: {
     // 用途：配方图谱节点状态（树卡片 10.5px，卡内宽约 92px）；研究结果弹窗新配方行值｜上限：全角 8／半角 15
     done: 'Açıldı',
