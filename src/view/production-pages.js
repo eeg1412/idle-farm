@@ -957,8 +957,12 @@ function stationDetails(ui, kind, index, compactMode = false) {
     const pieces = (amount) => t('production.common.pieces', { amount: compact(amount) });
     dlg.badges([stationBadge(dlg.w, station)], { style: 'production' });
     dlg.row(t('production.common.levelLabel'), levelText(station.level));
+    const priorityRow = () => dlg.row(t('production.station.priority'),
+      t(station.priority ? 'production.station.priorityHigh' : 'production.station.priorityNormal'),
+      { help: dlg.pageHelp?.('priority', stationManagers[kind]) });
     if (item) {
       dlg.item(id, itemName(id), sourceList(item), { marketRate: marketRate(dlg.w, id) });
+      priorityRow();
       // The dialog's yield float rises from the stock amount instead of the countdown.
       dlg.yieldAnchor({ type: 'station', kind, index });
       dlg.row(t('production.station.stock'), pieces(quantity(dlg.w, id)));
@@ -985,10 +989,10 @@ function stationDetails(ui, kind, index, compactMode = false) {
         }
         reserveButtons(dlg, requirements, kind);
       }
-    } else stationProgress(dlg, active, kind, index, { yieldFloat: false });
-    dlg.row(t('production.station.priority'), t(station.priority ? 'production.station.priorityHigh' : 'production.station.priorityNormal'),
-      { help: dlg.pageHelp?.('priority', stationManagers[kind]) });
-    dlg.text(t('production.station.priorityHint'), { muted: true });
+    } else {
+      priorityRow();
+      stationProgress(dlg, active, kind, index, { yieldFloat: false });
+    }
     dlg.buttons([
       {
         label: t(station.priority ? 'production.station.setNormal' : 'production.station.setHigh'),

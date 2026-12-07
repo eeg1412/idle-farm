@@ -33,7 +33,6 @@
 
 | 键 | 文字 |
 |---|---|
-| `production.station.priorityHint` | 原料不够分时，优先的工位先开工。 |
 | `management.warehouse.reserve.help.female` | 比如小麦留 100，料坊只磨多出来的，这 100 份留着卖或交订单。设成 0 就是不留。 |
 | `management.warehouse.reserve.help.male` | 设了留存数量，料坊和工房只用超出的部分。例如小麦留 100，这 100 份可留着出售或交单。设为 0 即不留。 |
 | `production.station.priorityHelp.female` | 几个工位抢同一种原料时，标了优先的先拿。比如面粉不够，先供做面包的那台。原料够用时不用管。 |
@@ -43,7 +42,7 @@
 
 | 任务 | 负责人 | 可编辑文件 | 输出 |
 |---|---|---|---|
-| PH-1 | 子代理 page-help | `src/view/canvas-ui.js`、`src/view/management-pages.js`、`src/view/production-pages.js`、`src/view/onboarding-text.js` | 通用「？」讲解机制，接入留存数量弹窗和工位详情的「原料分配」行；工位详情新增 `priorityHint` 灰字 |
+| PH-1 | 子代理 page-help | `src/view/canvas-ui.js`、`src/view/management-pages.js`、`src/view/production-pages.js`、`src/view/onboarding-text.js` | 通用「？」讲解机制，接入留存数量弹窗和工位详情的「原料分配」行；原料分配行位于当前库存行正上方（产物名称下方），空工位无当前库存行时位于等级行下方 |
 | PH-2 | 子代理 reserve-text | 12 个语言的 `management.js`、`production.js`、`game.js`、`help.js`、`onboarding.js`、`merchant.js`；`docs/ui/pages/warehouse.md`、`docs/ui/pages/workshop.md`、`docs/game-design.md` | 改名、新增词条（12 种语言）、文档 |
 
 两项任务没有共享文件。接口为上表中的新增键名，可以并行进行。

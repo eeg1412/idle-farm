@@ -352,8 +352,6 @@ export default {
     adjustReserveOf: "Set Keep in Stock · {item}",
     // 用途：工位详情行标签「原料分配」，右侧附「？」按钮（15px，宽约 130px）｜上限：全角 8／半角 15
     priority: "Allocation",
-    // 用途：工位详情「原料分配」行下方灰字说明（工位详情弹窗宽约 280px，16px 字）｜上限：每行全角 17／半角 31，最多 2 行
-    priorityHint: "When materials run short, High slots start first.",
     priorityHelp: {
       // 用途：「原料分配」行「？」由该工位所属类型（料坊／工房）管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
       female: "When slots fight over one material, High slots grab it first. Short on Flour? The bread slot gets it first. Plenty? Ignore it.",

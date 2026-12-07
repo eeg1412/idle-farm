@@ -350,8 +350,6 @@ export default {
     adjustReserveOf: 'Stock mínimo · {item}',
     // 用途：工位详情行标签「原料分配」，右侧附「？」按钮（15px，宽约 130px）｜上限：全角 8／半角 15
     priority: 'Reparto',
-    // 用途：工位详情「原料分配」行下方灰字说明（工位详情弹窗宽约 280px，16px 字）｜上限：每行全角 17／半角 31，最多 2 行
-    priorityHint: 'Si falta material, arrancan antes los de prioridad alta.',
     priorityHelp: {
       // 用途：「原料分配」行「？」由该工位所属类型（料坊／工房）管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
       female: 'Si varios puestos piden el mismo material, los de prioridad alta van antes. ¿Falta harina? Primero el pan. Si sobra, da igual.',
