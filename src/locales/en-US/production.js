@@ -354,14 +354,16 @@ export default {
     priority: "Allocation",
     priorityHelp: {
       // 用途：「原料分配」行「？」由该工位所属类型（料坊／工房）管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
-      female: "When slots fight over one material, High slots grab it first. Short on Flour? The bread slot gets it first. Plenty? Ignore it.",
+      female: "Slots sharing a material go in order: High, Order, then the rest. Short on Flour? The High bread slot goes first.",
       // 用途：同上（男）｜上限：每行全角 17／半角 32，最多 4 行
-      male: "When slots compete for one material, High slots start first. If Flour is short, the bread slot gets it. With enough, no need.",
+      male: "Slots sharing a material start in order: High, Order, others. If Flour is short, a High bread slot goes first.",
     },
     // 用途：原料分配值「优先」，也用作工位卡标签徽章（15px）｜上限：全角 4／半角 10
     priorityHigh: "High",
     // 用途：原料分配值「普通」｜上限：全角 8／半角 15
     priorityNormal: "Normal",
+    // 用途：原料分配值「订单」（未手动优先的订单工位）｜上限：全角 8／半角 15
+    priorityOrder: "Order",
     // 用途：切换为普通优先级按钮（两列约 125px）｜上限：全角 8／半角 15
     setNormal: "Set Normal",
     // 用途：切换为优先按钮｜上限：全角 8／半角 15

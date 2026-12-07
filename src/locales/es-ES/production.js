@@ -352,14 +352,16 @@ export default {
     priority: 'Reparto',
     priorityHelp: {
       // 用途：「原料分配」行「？」由该工位所属类型（料坊／工房）管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Si varios puestos piden el mismo material, los de prioridad alta van antes. ¿Falta harina? Primero el pan. Si sobra, da igual.',
+      female: 'Si comparten material, va primero Alta, luego Pedido y luego el resto. ¿Falta harina? Primero el pan en Alta.',
       // 用途：同上（男）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Si varios puestos compiten por un material, arranca antes la prioridad alta. Si falta harina, va al pan. Si sobra, no hace falta.',
+      male: 'Si comparten un material, arrancan antes Alta, luego Pedido y después el resto. Si falta harina, va al pan en Alta.',
     },
     // 用途：原料分配值「优先」，也用作工位卡标签徽章（15px）｜上限：全角 4／半角 10
     priorityHigh: 'Alta',
     // 用途：原料分配值「普通」｜上限：全角 8／半角 15
     priorityNormal: 'Normal',
+    // 用途：原料分配值「订单」（未手动优先的订单工位）｜上限：全角 8／半角 15
+    priorityOrder: 'Pedido',
     // 用途：切换为普通优先级按钮（两列约 125px）｜上限：全角 8／半角 15
     setNormal: 'Poner normal',
     // 用途：切换为优先按钮｜上限：全角 8／半角 15

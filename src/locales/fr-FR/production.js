@@ -355,14 +355,16 @@ export default {
     priority: "Répartition",
     priorityHelp: {
       // 用途：「原料分配」行「？」由该工位所属类型（料坊／工房）管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
-      female: "Des postes veulent la même matière ? La priorité haute se sert d’abord. Farine rare ? Le pain d’abord. Sinon, rien à faire.",
+      female: "Même matière demandée ? Haute se sert d’abord, puis Commande, puis le reste. Farine rare ? Le pain en Haute d’abord.",
       // 用途：同上（男）｜上限：每行全角 17／半角 32，最多 4 行
-      male: "Postes en concurrence : la priorité haute démarre d’abord. Si la farine manque, le pain passe avant. Sinon, rien à régler.",
+      male: "Postes en concurrence : Haute d’abord, puis Commande, puis le reste. Farine rare : le pain en Haute d’abord.",
     },
     // 用途：原料分配值「优先」，也用作工位卡标签徽章（15px）｜上限：全角 4／半角 10
     priorityHigh: "Haute",
     // 用途：原料分配值「普通」｜上限：全角 8／半角 15
     priorityNormal: "Normale",
+    // 用途：原料分配值「订单」（未手动优先的订单工位）｜上限：全角 8／半角 15
+    priorityOrder: "Commande",
     // 用途：切换为普通优先级按钮（两列约 125px）｜上限：全角 8／半角 15
     setNormal: "Priorité normale",
     // 用途：切换为优先按钮｜上限：全角 8／半角 15

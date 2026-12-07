@@ -968,7 +968,8 @@ function stationDetails(ui, kind, index, compactMode = false) {
     dlg.badges([stationBadge(dlg.w, station)], { style: 'production' });
     dlg.row(t('production.common.levelLabel'), levelText(station.level));
     const priorityRow = () => dlg.row(t('production.station.priority'),
-      t(station.priority ? 'production.station.priorityHigh' : 'production.station.priorityNormal'),
+      t(station.priority ? 'production.station.priorityHigh'
+        : orderLine(dlg.w, station.recipe) ? 'production.station.priorityOrder' : 'production.station.priorityNormal'),
       { help: dlg.pageHelp?.('priority', stationManagers[kind]) });
     if (item) {
       dlg.item(id, itemName(id), sourceList(item), { marketRate: marketRate(dlg.w, id) });
@@ -1030,7 +1031,7 @@ function stationCard(ui, kind, index, station, source) {
   const item = catalog.items[id];
   const badge = stationBadge(ui.w, station);
   const level = { label: levelText(station.level) };
-  const priority = station.priority ? [{ label: t('production.station.priorityHigh') }] : [];
+  const priority = station.priority ? [{ label: t('production.station.priorityHigh'), tone: 'priority' }] : [];
   const openDetails = () => stationDetails(ui, kind, index);
   const upgradeQuote = stationUpgradeOffer(ui.w, kind, index, 1n);
   const upgrade = {

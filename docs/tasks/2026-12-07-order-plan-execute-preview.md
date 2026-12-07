@@ -21,7 +21,7 @@
 3. 每条改动：`kind` 为设施或工位类别；`index` 为该类别现有序号的整数；同一 `(kind, index)` 不重复；该产线当前配方等于 `from`（`null` 对应无配方）；该产线当前不带「订单」标签（沿用 `tagged(orderItemTags(world), slot)`）；`to` 已研发。
 4. 改动非空。
 
-执行沿用 `executeChanges`：先把涉及的料坊位、工房位设为「优先」，再按改动安排配方，在副本上执行，任一步失败世界不变。不再重算方案，不比较推荐数量与改动集合；`rootLines`、`previewClockMs` 不再作为确认参数。
+执行沿用 `executeChanges`：按改动安排配方（2026-12-07 起不再设「优先」，见[工位开批顺序](2026-12-07-order-station-priority.md)），在副本上执行，任一步失败世界不变。不再重算方案，不比较推荐数量与改动集合；`rootLines`、`previewClockMs` 不再作为确认参数。
 
 失败反馈：
 

@@ -3045,9 +3045,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     }
     function badgeColors(tone) {
       return {
-        text: tone === 'blocked' ? 0xffffff : tone === 'danger' ? palette.red :
+        text: tone === 'blocked' || tone === 'priority' ? 0xffffff : tone === 'danger' ? palette.red :
           tone === 'green' ? palette.cream : palette.ink,
-        fill: tone === 'blocked' ? palette.red : tone === 'gold' ? palette.gold :
+        fill: tone === 'blocked' ? palette.red : tone === 'priority' ? 0xd9531e : tone === 'gold' ? palette.gold :
           tone === 'green' ? palette.green : tone === 'blue' ? 0xbad9eb : tone === 'purple' ? 0xd9c8ec :
           tone === 'teal' ? 0xb5e0d6 : tone === 'orange' ? 0xf8cfa6 : palette.pale,
       };

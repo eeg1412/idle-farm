@@ -352,14 +352,16 @@ export default {
     priority: 'Chia nguyên liệu',
     priorityHelp: {
       // 用途：「原料分配」行「？」由该工位所属类型（料坊／工房）管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Nhiều ô tranh cùng nguyên liệu thì ô ưu tiên lấy trước. Thiếu bột mì thì ô làm bánh mì được trước. Đủ dùng thì khỏi lo.',
+      female: 'Tranh nguyên liệu thì ô ưu tiên lấy trước, rồi ô đơn hàng, sau cùng ô khác. Thiếu bột mì thì ô bánh mì ưu tiên trước.',
       // 用途：同上（男）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Khi nhiều ô dùng chung nguyên liệu, ô ưu tiên khởi động trước. Thiếu bột mì thì ô làm bánh mì trước. Đủ thì không cần đặt.',
+      male: 'Ô dùng chung nguyên liệu theo thứ tự: ô ưu tiên, ô đơn hàng, rồi ô khác. Thiếu bột mì thì ô bánh mì ưu tiên trước.',
     },
     // 用途：原料分配值「优先」，也用作工位卡标签徽章（15px）｜上限：全角 4／半角 10
     priorityHigh: 'Ưu tiên',
     // 用途：原料分配值「普通」｜上限：全角 8／半角 15
     priorityNormal: 'Thường',
+    // 用途：原料分配值「订单」（未手动优先的订单工位）｜上限：全角 8／半角 15
+    priorityOrder: 'Đơn hàng',
     // 用途：切换为普通优先级按钮（两列约 125px）｜上限：全角 8／半角 15
     setNormal: 'Đặt mức thường',
     // 用途：切换为优先按钮｜上限：全角 8／半角 15

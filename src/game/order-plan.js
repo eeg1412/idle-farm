@@ -2,8 +2,7 @@ import catalog from '../content/game-data.json' with { type: 'json' };
 import { facilityYieldBasis } from './advancement.js';
 import { activeMerchantHoldQuantity, orderItemTags } from './orders.js';
 import {
-  actualHourlyProduction, assignProductionBatch, availableToProduce, orderCompletion, productionDurationMs, quantity, setStationPriority,
-  stationMultiplier,
+  actualHourlyProduction, assignProductionBatch, availableToProduce, orderCompletion, productionDurationMs, quantity, stationMultiplier,
 } from './world.js';
 
 // Order line planning (docs/tasks/2026-11-28-order-line-plan.md).
@@ -192,11 +191,9 @@ function orderGap(world, order) {
 }
 
 // Mutates `world`; callers run it on a copy.
+// Only arranges recipes; manual station priority is left as it is. A station given an item of the
+// locked order's chain joins the order tier of orderedStations at the settlement after its arrangement.
 function executeChanges(world, changes) {
-  for (const { kind, index } of changes) {
-    // Priority first, so the settlement after each arrangement already serves the order chain.
-    if (!facilityKinds.has(kind) && !setStationPriority(world, kind, index, true)) return false;
-  }
   for (const { kind, index, to } of changes) {
     if (!assignProductionBatch(world, kind, [index], to)) return false;
   }

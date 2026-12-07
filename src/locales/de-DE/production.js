@@ -354,14 +354,16 @@ export default {
     priority: 'Zuteilung',
     priorityHelp: {
       // 用途：「原料分配」行「？」由该工位所属类型（料坊／工房）管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Wollen mehrere Plätze dasselbe Material, kriegen bevorzugte es zuerst. Fehlt Mehl, geht es erst ans Brot. Reicht alles, egal.',
+      female: 'Bei gleichem Material zuerst Bevorzugt, dann Auftrag, dann der Rest. Fehlt Mehl, geht es erst ans bevorzugte Brot.',
       // 用途：同上（男）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Teilen sich Plätze ein Material, starten bevorzugte zuerst. Fehlt Mehl, geht es erst ans Brot. Reicht es, ist nichts zu tun.',
+      male: 'Bei geteiltem Material starten Bevorzugt, dann Auftrag, dann der Rest. Fehlt Mehl, startet erst das bevorzugte Brot.',
     },
     // 用途：原料分配值「优先」，也用作工位卡标签徽章（15px）｜上限：全角 4／半角 10
     priorityHigh: 'Bevorzugt',
     // 用途：原料分配值「普通」｜上限：全角 8／半角 15
     priorityNormal: 'Normal',
+    // 用途：原料分配值「订单」（未手动优先的订单工位）｜上限：全角 8／半角 15
+    priorityOrder: 'Auftrag',
     // 用途：切换为普通优先级按钮（两列约 125px）｜上限：全角 8／半角 15
     setNormal: 'Normal setzen',
     // 用途：切换为优先按钮｜上限：全角 8／半角 15

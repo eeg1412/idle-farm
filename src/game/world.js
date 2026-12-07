@@ -7,8 +7,8 @@ import {
   newMerchant, recordMerchantProduction, recordMerchantSales, reserveMerchantSale, resetMerchantRun, synchronizeMerchant,
 } from './merchant.js';
 import {
-  activeMerchantHoldQuantity, attemptScheduledOrder, newOrders, raiseOrderCapacity, recordOrderAcquisition, recordOrderProduction,
-  resetOrderRun, synchronizeOrders,
+  activeMerchantHoldQuantity, attemptScheduledOrder, newOrders, orderItemTags, raiseOrderCapacity, recordOrderAcquisition,
+  recordOrderProduction, resetOrderRun, synchronizeOrders,
 } from './orders.js';
 import { activeGuideTask } from './objectives.js';
 import { newPrestigeLedger, prestigeLedgerOffer, productionContributionBatch, settlePrestigeLedger } from './prestige-ledger.js';
@@ -453,9 +453,16 @@ export function stationRequirements(world, id, level = 1n) {
   }));
 }
 
+// Start order of workshop and studio stations: manual priority first, then stations whose recipe is
+// an accepted order's product or one of its upstream materials, then the rest; purchase order within
+// each tier. The order tier follows the current locked orders and is not saved.
 export function orderedStations(world) {
-  const stations = [...world.stations.I, ...world.stations.P];
-  return stations.sort((a, b) => Number(b.priority) - Number(a.priority) || a.order - b.order);
+  const { products, materials } = orderItemTags(world);
+  const tier = (station) => station.priority ? 0
+    : products.has(station.recipe) || materials.has(station.recipe) ? 1 : 2;
+  const stations = [...world.stations.I, ...world.stations.P].map((station) => ({ station, tier: tier(station) }));
+  stations.sort((a, b) => a.tier - b.tier || a.station.order - b.station.order);
+  return stations.map(({ station }) => station);
 }
 
 // Caller guarantees the facility is idle and has a recipe.
