@@ -121,8 +121,8 @@ export default {
     updated: 'Báo giá đã đổi. {detail}',
     // 用途：嵌入 updated 的单价说明，price 为金币文字｜上限：全角 14／半角 26
     newPrice: 'Đơn giá mới là {price}/món.',
-    // 用途：嵌入 updated 的保留量说明｜上限：全角 14／半角 26
-    reserveChanged: 'Mức ảnh hưởng của lượng giữ lại đã đổi.',
+    // 用途：嵌入 updated 的留存数量说明｜上限：全角 14／半角 26
+    reserveChanged: 'Lượng giữ lại đã đổi.',
     // 用途：成交底栏灰字，pieces 为件数文字｜上限：每行全角 21／半角 39，最多 2 行
     reserveMax: 'Lần này có thể dùng tối đa {pieces} hàng giữ lại.',
     // 用途：成交底栏确认按钮（报价已变化时；两键并排，文字区约 122px，16px 字）｜上限：全角 7／半角 13

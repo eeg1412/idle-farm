@@ -45,7 +45,7 @@ import { renderStatistics, renderFarmSaleHistory } from './management-records.js
 import { createManagerSpeechQueue, fitManagerSpeech } from './manager-speech.js';
 import { createOnboardingSpeech, mountOnboardingOverlay } from './onboarding-overlay.js';
 import { estateManagerChatLine, estateManagerWishLine } from './estate-manager-chat.js';
-import { robotIntroLines, introLines, orderExplanation, taskExplanation, taskPageLines } from './onboarding-text.js';
+import { robotIntroLines, introLines, pageExplanation, taskExplanation, taskPageLines } from './onboarding-text.js';
 import { managerTaskGuide } from './manager-help.js';
 import { roboticLine, robotTaskPageLines } from './manager-dialogue.js';
 import {
@@ -3062,9 +3062,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       // The task page's explanation trigger, or undefined when the task has no explanation.
       taskHelp: (taskId) => (!local.routeKey && current === '任务' && taskExplanationText(taskId)
         ? () => startTaskExplanation(taskId) : undefined),
-      // The order page's explanation trigger (also inside dialogs opened there), or undefined.
-      orderHelp: (topic) => (current === '订单中心' && (!local.routeKey || local.ownerPage === '订单中心') &&
-        orderExplanationText(topic) ? () => startOrderExplanation(topic) : undefined),
+      // A manager page's 「？」 trigger (also inside dialogs opened there): `role` (the page's own
+      // manager unless given) explains `topic`. Undefined off such a page or without a line.
+      pageHelp: (topic, role = managerPages[current]) => (role && managerPages[current] &&
+        (!local.routeKey || local.ownerPage === current) && pageExplanationText(topic, role)
+        ? () => startPageExplanation(topic, role) : undefined),
       tree(options) {
         const owner = parent;
         const top = cursor;
@@ -5326,24 +5328,27 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     redraw();
   }
 
-  function orderExplanationText(topic) {
-    const role = onDutyRole('orders');
+  // The line `manager` (or the night robot in its place, always in the male voice) says for a
+  // page 「？」 topic; null when the speaker has no appearance or the topic no line.
+  function pageExplanationText(topic, manager) {
+    const role = onDutyRole(manager);
     const gender = dutyAppearance(role);
-    return gender ? orderExplanation(topic, role === 'robot' ? 'male' : gender) : null;
+    return gender ? pageExplanation(topic, role === 'robot' ? 'male' : gender) : null;
   }
 
-  // The order page's 「？」: its manager rises and explains, on the page or over the order dialog
+  // A manager page's 「？」: the named manager rises and explains, on the page or over a dialog
   // opened from it. The dialog stays open as it is (its content and scroll are kept in `modal`);
-  // the overlay is drawn after it, so it covers the dialog until the telling ends.
-  function startOrderExplanation(topic) {
-    if (taskTalk || intro || current !== '订单中心' || pendingModal || navigationMenu) return;
-    const role = onDutyRole('orders');
+  // the overlay is drawn after it, so it covers the dialog until the telling ends. The page's
+  // banner manager sinks meanwhile and comes back afterwards.
+  function startPageExplanation(topic, manager) {
+    if (taskTalk || intro || !managerPages[current] || pendingModal || navigationMenu) return;
+    const role = onDutyRole(manager);
     const gender = dutyAppearance(role);
-    const text = orderExplanationText(topic);
+    const text = pageExplanationText(topic, manager);
     if (!text) return;
     const line = role === 'robot' ? roboticLine({ text }) : text;
-    taskTalk = { page: '订单中心', session: createOnboardingSpeech({ role, gender, lines: [line] }) };
-    moveTaskBanner('订单中心', true);
+    taskTalk = { page: current, session: createOnboardingSpeech({ role, gender, lines: [line] }) };
+    moveTaskBanner(current, true);
     focusIndex = -1;
     redraw();
   }
@@ -6560,6 +6565,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   });
   app.canvas.addEventListener('paste', (event) => {
     if (openingBlocked()) return;
+    // A telling over a dialog owns input like its keys: the dialog's entry stays as it was.
+    if (onboardingShown()) { event.preventDefault(); return; }
     if (modal?.onPaste?.(event)) { event.preventDefault(); return; }
     if (!modal?.onImportText || waiting) return;
     event.preventDefault();

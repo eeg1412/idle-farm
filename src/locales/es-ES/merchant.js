@@ -121,10 +121,10 @@ export default {
     updated: 'La oferta ha cambiado. {detail}',
     // 用途：嵌入 updated 的单价说明，price 为金币文字｜上限：全角 14／半角 26
     newPrice: 'El nuevo precio es de {price}/u.',
-    // 用途：嵌入 updated 的保留量说明｜上限：全角 14／半角 26
-    reserveChanged: 'Ha cambiado la cantidad disponible de la reserva.',
+    // 用途：嵌入 updated 的留存数量说明｜上限：全角 14／半角 26
+    reserveChanged: 'Cambió el stock mínimo.',
     // 用途：成交底栏灰字，pieces 为件数文字｜上限：每行全角 21／半角 39，最多 2 行
-    reserveMax: 'Puedes usar hasta {pieces} de la reserva permanente.',
+    reserveMax: 'Puedes usar hasta {pieces} del stock mínimo.',
     // 用途：成交底栏确认按钮（报价已变化时；两键并排，文字区约 122px，16px 字）｜上限：全角 7／半角 13
     confirmNew: 'Confirmar la nueva oferta',
     confirm: {

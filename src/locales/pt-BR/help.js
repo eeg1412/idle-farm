@@ -489,8 +489,8 @@ export default {
       firstSeed: 'Meta: desbloquear 「Cana-de-açúcar」. Em 「Pesquisa」, toque em 「Pesquisar 1 vez」 para desbloquear.',
       // 用途：机器人·首次换种任务（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstSwitch: 'Só o trigo está disponível. Em Pesquisa, toque em 「Pesquisar 1 vez」 para desbloquear 「Cana-de-açúcar」. Volte à lavoura e use 「Trocar cultura」.',
-      // 用途：机器人·设置加工保留量任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      reserveStock: 'Abra os detalhes de um item, selecione 「Reserva de processamento」, digite um valor maior que 0 e toque em 「Salvar」.',
+      // 用途：机器人·设置留存数量任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      reserveStock: 'Abra os detalhes de um item, selecione 「Estoque mínimo」, digite um valor maior que 0 e toque em 「Salvar」.',
       // 用途：机器人·解锁3种商品配方任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
       recipeTrio: 'Desbloqueie três receitas de produtos. Em 「Pesquisa」, toque em 「Pesquisar 1 vez」. Cada nova receita de produto conta.',
       // 用途：机器人·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
@@ -553,8 +553,8 @@ export default {
       firstSeed: 'Desbloqueie a cana primeiro. Em 「Pesquisa」, é só tocar em 「Pesquisar 1 vez」.',
       // 用途：女管理员通用·首次换种（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstSwitch: 'Por enquanto só dá pra plantar trigo. Em Pesquisa, toque em 「Pesquisar 1 vez」 para desbloquear 「Cana-de-açúcar」. Volte à lavoura e toque em 「Trocar cultura」.',
-      // 用途：女管理员通用·设置加工保留量｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      reserveStock: 'Guarde um pouco de insumo para depois. Abra os detalhes de um item, toque em 「Reserva de processamento」, digite algo acima de 0 e toque em 「Salvar」.',
+      // 用途：女管理员通用·设置留存数量｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      reserveStock: 'Guarde um pouco de insumo para depois. Abra os detalhes de um item, toque em 「Estoque mínimo」, digite algo acima de 0 e toque em 「Salvar」.',
       // 用途：女管理员通用·解锁3种商品配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
       recipeTrio: 'A meta é desbloquear três receitas de produtos. Toque algumas vezes em 「Pesquisar 1 vez」 em 「Pesquisa」. Cada receita nova conta.',
       // 用途：女管理员通用·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
@@ -609,8 +609,8 @@ export default {
       firstSeed: 'O alvo é 「Cana-de-açúcar」. Em 「Pesquisa」, toque em 「Pesquisar 1 vez」.',
       // 用途：男管理员通用·首次换种（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstSwitch: 'Você só tem trigo. Em Pesquisa, toque em 「Pesquisar 1 vez」 para desbloquear 「Cana-de-açúcar」, volte à lavoura e toque em 「Trocar cultura」. São dois passos.',
-      // 用途：男管理员通用·设置加工保留量｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      reserveStock: 'Vale o valor salvo, acima de 0. Abra os detalhes de um item, toque em 「Reserva de processamento」, digite o valor e toque em 「Salvar」.',
+      // 用途：男管理员通用·设置留存数量｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      reserveStock: 'Vale o valor salvo, acima de 0. Abra os detalhes de um item, toque em 「Estoque mínimo」, digite o valor e toque em 「Salvar」.',
       // 用途：男管理员通用·解锁3种商品配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
       recipeTrio: 'A tarefa conta três receitas desbloqueadas. Produzir não conta. Em 「Pesquisa」, toque em 「Pesquisar 1 vez」. Só receita nova de produto conta.',
       // 用途：男管理员通用·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
@@ -711,8 +711,8 @@ export default {
         female: {
           // 用途：仓库管理员薇珀·首次出售｜上限：多行，单段建议全角 33 以内（管理员气泡）
           firstSale: 'Para vender comigo, escolha a quantidade e toque em 「Confirmar venda」. Se aceitou um pedido, toque em 「Entregar」 quando tiver tudo.',
-          // 用途：薇珀·设置加工保留量｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          reserveStock: 'Abra os detalhes de um item, toque em 「Reserva de processamento」, digite um número acima de 0 e toque em 「Salvar」. A quantidade é com você.',
+          // 用途：薇珀·设置留存数量｜上限：多行，单段建议全角 33 以内（管理员气泡）
+          reserveStock: 'Abra os detalhes de um item, toque em 「Estoque mínimo」, digite um número acima de 0 e toque em 「Salvar」. A quantidade é com você.',
           // 用途：薇珀·任务卡送来赚金币，{place} 为回去的页面，{button} 为要按的按钮｜上限：多行，单段建议全角 33 以内（管理员气泡）
           earn: 'Falta dinheiro? Venda do estoque. Escolha alguns itens e toque em 「Vender」. Depois volte a 「{place}」 e toque em 「{button}」.',
           // 用途：薇珀·金币已够｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -721,8 +721,8 @@ export default {
         male: {
           // 用途：仓库管理员米昂·首次出售｜上限：多行，单段建议全角 33 以内（管理员气泡）
           firstSale: 'Então… no armazém, toque em 「Vender」, escolha a quantidade e toque em 「Confirmar venda」. Também dá para reunir um pedido e tocar em 「Entregar」… se quiser.',
-          // 用途：米昂·设置加工保留量｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          reserveStock: 'Eu deixaria material separado pro processamento. Abra os detalhes de um item, toque em 「Reserva de processamento」, digite algo acima de 0… e toque em 「Salvar」.',
+          // 用途：米昂·设置留存数量｜上限：多行，单段建议全角 33 以内（管理员气泡）
+          reserveStock: 'Eu deixaria material separado pro processamento. Abra os detalhes de um item, toque em 「Estoque mínimo」, digite algo acima de 0… e toque em 「Salvar」.',
           // 用途：米昂·任务卡送来赚金币｜上限：多行，单段建议全角 33 以内（管理员气泡）
           earn: 'É… ainda faltam moedas. Escolha uns itens e toque em 「Vender」… depois volte a 「{place}」 e toque em 「{button}」.',
           // 用途：米昂·金币已够｜上限：多行，单段建议全角 33 以内（管理员气泡）

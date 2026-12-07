@@ -71,9 +71,9 @@ export default {
     },
     reserveStock: {
       // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
-      title: 'Stock Hold',
+      title: 'Keep Stock',
       // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
-      condition: 'Set a positive Processing Reserve for any item',
+      condition: 'Set a positive Keep in Stock for any item',
     },
     addProcessor: {
       // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10

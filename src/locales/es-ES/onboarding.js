@@ -105,9 +105,9 @@ export default {
     },
     reserveStock: {
       // 用途：任务 reserveStock 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Fija una reserva para guardar existencias. Por ejemplo, si reservas algo de trigo, ¡los talleres no lo convertirán todo en harina!',
+      female: 'Fija un stock mínimo para guardar existencias. Por ejemplo, si dejas algo de trigo, ¡los talleres no lo convertirán todo en harina!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Procesado y Fabricación respetan la reserva al arrancar automáticamente. Si reservas trigo, parte quedará sin moler.',
+      male: 'Procesado y Fabricación respetan el stock mínimo al arrancar automáticamente. Si fijas uno para el trigo, parte quedará sin moler.',
     },
     addProcessor: {
       // 用途：任务 addProcessor 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行

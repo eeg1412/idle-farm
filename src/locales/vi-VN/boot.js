@@ -99,7 +99,7 @@ export default {
     ordersScheduled: 'Đã lên lịch sản xuất',
     // 用途：清空产线后的中央浮字（浮字宽 210px，17px 字）｜上限：全角 12／半角 22
     cleared: 'Đã dọn trống',
-    // 用途：保存仓库保留量后的中央浮字（浮字宽 210px，17px 字）｜上限：全角 12／半角 22
+    // 用途：保存仓库留存数量后的中央浮字（浮字宽 210px，17px 字）｜上限：全角 12／半角 22
     reserveSaved: 'Đã lưu lượng giữ lại',
     // 用途：一键领取回礼时回礼已变化的提示（提示文字区宽 226px，15px 字，可换行）｜上限：每行全角 15／半角 27，最多 2 行
     giftsChanged: 'Quà đáp lễ đã thay đổi. Hãy nhận lại.',

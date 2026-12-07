@@ -3,7 +3,7 @@ export default {
   units: {
     // 用途：金额数值后缀（仓库单价、统计金额、出售弹窗），{amount} 为已格式化数字｜上限：全角 8／半角 15
     coins: '{amount} monedas',
-    // 用途：件数数值后缀（图鉴每批产出、保留库存提示），{count} 为已格式化数字｜上限：全角 8／半角 15
+    // 用途：件数数值后缀（图鉴每批产出、留存库存提示），{count} 为已格式化数字｜上限：全角 8／半角 15
     pieces: '{count} u.',
     // 用途：等级数值后缀（仓库品质、图鉴商品等级徽章），{level} 为已格式化数字｜上限：全角 6／半角 11
     level: 'Niv. {level}',
@@ -97,11 +97,11 @@ export default {
       // 用途：出售与批量出售弹窗行名（行名区约 140px，16px 字）｜上限：全角 8／半角 15
       gain: 'Ingreso previsto',
       // 用途：出售弹窗提示，{count} 为已格式化件数（弹窗宽约 280px，16px 字）｜上限：每行全角 17／半角 31，最多 2 行
-      reserveUse: 'Se usarán {count} u. de la reserva.',
+      reserveUse: 'Se usarán {count} u. del stock mínimo.',
       // 用途：出售弹窗行名（行名区约 140px，16px 字）｜上限：全角 8／半角 15
       remaining: 'Stock tras la venta',
       // 用途：出售与批量出售价格变化提示（弹窗宽约 280px，16px 字）｜上限：每行全角 17／半角 31，最多 2 行
-      revised: 'Ha cambiado el precio o la reserva. Revisa y confirma de nuevo.',
+      revised: 'Cambió el precio o el stock mínimo. Revisa y confirma.',
       // 用途：出售与批量出售确认按钮（两等分，约 137px，16px 字）｜上限：全角 8／半角 15
       confirm: 'Confirmar venta',
       // 用途：确认出售按钮禁用原因（浮动提示，约 240px，15px 字）｜上限：全角 16／半角 29
@@ -132,21 +132,27 @@ export default {
       sell: 'Vender lotes',
     },
     reserve: {
-      // 用途：加工保留量弹窗标题与物品详情按钮（标题约 188px，26px 字）｜上限：全角 7／半角 13
-      title: 'Reserva de materiales',
-      // 用途：加工保留量弹窗说明（弹窗宽约 280px，16px 字）｜上限：每行全角 17／半角 31，最多 2 行
-      hint: 'Al empezar un lote deben quedar al menos estas unidades en el almacén.',
-      // 用途：加工保留量弹窗行名（行名区约 140px，16px 字）｜上限：全角 8／半角 15
+      // 用途：留存数量弹窗标题与物品详情按钮（标题约 188px，26px 字）｜上限：全角 7／半角 13
+      title: 'Stock mínimo',
+      // 用途：留存数量弹窗说明，右侧附「？」按钮（弹窗宽约 280px，16px 字）｜上限：每行全角 17／半角 31，最多 2 行
+      hint: 'Los talleres usan solo el excedente; ventas y pedidos, todo.',
+      help: {
+        // 用途：留存数量弹窗「？」由当前页面管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
+        female: 'Si dejas 100 de trigo, el molino solo muele el resto y esas 100 quedan para vender o pedidos. Con 0 no se guarda nada.',
+        // 用途：同上（男）｜上限：每行全角 17／半角 32，最多 4 行
+        male: 'Con stock mínimo, los talleres solo usan el excedente. Si fijas 100 de trigo, esas 100 quedan para vender o pedidos. 0 = nada.',
+      },
+      // 用途：留存数量弹窗行名（行名区约 140px，16px 字）｜上限：全角 8／半角 15
       inventory: 'Existencias',
-      // 用途：加工保留量弹窗数字上方标题（弹窗宽约 280px，16px 字）｜上限：全角 17／半角 31
-      amount: 'Cantidad reservada',
-      // 用途：加工保留量未输入时的占位（弹窗宽约 280px，16px 字）｜上限：全角 17／半角 31
-      placeholder: 'Introduce la reserva',
-      // 用途：加工保留量键盘按钮（三等分，约 89px，16px 字）｜上限：全角 5／半角 10
+      // 用途：留存数量弹窗数字上方标题（弹窗宽约 280px，16px 字）｜上限：全角 17／半角 31
+      amount: 'Stock mínimo',
+      // 用途：留存数量未输入时的占位（弹窗宽约 280px，16px 字）｜上限：全角 17／半角 31
+      placeholder: 'Introduce el stock mínimo',
+      // 用途：留存数量键盘按钮（三等分，约 89px，16px 字）｜上限：全角 5／半角 10
       clear: 'Vaciar',
-      // 用途：加工保留量键盘按钮（三等分，约 89px，16px 字）｜上限：全角 5／半角 10
+      // 用途：留存数量键盘按钮（三等分，约 89px，16px 字）｜上限：全角 5／半角 10
       delete: 'Borrar',
-      // 用途：加工保留量保存按钮（两等分，约 137px，16px 字）｜上限：全角 8／半角 15
+      // 用途：留存数量保存按钮（两等分，约 137px，16px 字）｜上限：全角 8／半角 15
       save: 'Guardar',
       // 用途：「保存」禁用原因（浮动提示，约 240px，15px 字）｜上限：全角 16／半角 29
       needDigits: 'Introduce una cantidad',

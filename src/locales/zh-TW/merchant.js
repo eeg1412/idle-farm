@@ -123,10 +123,10 @@ export default {
     updated: '報價已更新。{detail}',
     // 用途：嵌入 updated 的单价说明，price 为金币文字｜上限：全角 14／半角 26
     newPrice: '單價現為 {price}/件。',
-    // 用途：嵌入 updated 的保留量说明｜上限：全角 14／半角 26
-    reserveChanged: '常駐保留量影響已變更。',
+    // 用途：嵌入 updated 的留存数量说明｜上限：全角 14／半角 26
+    reserveChanged: '留存數量影響已變更。',
     // 用途：成交底栏灰字，pieces 为件数文字｜上限：每行全角 21／半角 39，最多 2 行
-    reserveMax: '可動用的常駐保留庫存上限為 {pieces}。',
+    reserveMax: '可動用的留存庫存上限為 {pieces}。',
     // 用途：成交底栏确认按钮（报价已变化时；两键并排，文字区约 122px，16px 字）｜上限：全角 7／半角 13
     confirmNew: '按新報價確認',
     confirm: {

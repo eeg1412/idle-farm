@@ -899,12 +899,15 @@ function requirementRows(ui, recipe, { withLinks = false, style, level = '1' } =
   return requirements;
 }
 
-function reserveButtons(ui, requirements) {
+// The manager of a workshop station's kind: 料坊 for I stations, 工房 for P stations.
+const stationManagers = { I: 'processing', P: 'refining' };
+
+function reserveButtons(ui, requirements, kind) {
   const blocked = requirements.filter(({ id, owned, needed }) => owned < needed && quantity(ui.w, id) >= needed);
   for (const { id } of blocked) {
     const label = blocked.length === 1 ? t('production.station.adjustReserve')
       : t('production.station.adjustReserveOf', { item: itemName(id) });
-    ui.button(label, () => reservePanel(ui, id));
+    ui.button(label, () => reservePanel(ui, id, stationManagers[kind]));
   }
 }
 
@@ -980,10 +983,12 @@ function stationDetails(ui, kind, index, compactMode = false) {
         if (compactMode && requirements.length && requirements.every(({ owned, needed }) => owned >= needed)) {
           dlg.button(t('production.station.viewSources'), () => openSources(dlg, requirements));
         }
-        reserveButtons(dlg, requirements);
+        reserveButtons(dlg, requirements, kind);
       }
     } else stationProgress(dlg, active, kind, index, { yieldFloat: false });
-    dlg.row(t('production.station.priority'), t(station.priority ? 'production.station.priorityHigh' : 'production.station.priorityNormal'));
+    dlg.row(t('production.station.priority'), t(station.priority ? 'production.station.priorityHigh' : 'production.station.priorityNormal'),
+      { help: dlg.pageHelp?.('priority', stationManagers[kind]) });
+    dlg.text(t('production.station.priorityHint'), { muted: true });
     dlg.buttons([
       {
         label: t(station.priority ? 'production.station.setNormal' : 'production.station.setHigh'),
@@ -1057,7 +1062,7 @@ function stationCard(ui, kind, index, station, source) {
     if (requirements.length) actions.push({ label: t('production.station.viewSources'), onClick: () => openSources(ui, requirements) });
     actions.push(upgrade);
     body.buttons(actions, { style: 'production' });
-    reserveButtons(body, requirements);
+    reserveButtons(body, requirements, kind);
   }, {
     style: 'production',
     bleedWorkshopArt: Boolean(item),

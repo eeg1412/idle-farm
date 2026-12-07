@@ -316,8 +316,8 @@ export default {
     producing: 'Đang sản xuất',
     // 用途：工位状态徽章，等待安排｜上限：全角 6／半角 11
     waitingAssign: 'Chờ bố trí',
-    // 用途：工位状态徽章，材料已被保留量占用｜上限：全角 6／半角 11
-    reserved: 'Đã giữ nguyên liệu',
+    // 用途：工位状态徽章，材料已被留存数量占用｜上限：全角 6／半角 11
+    reserved: 'Bị giữ lại',
     // 用途：工位状态徽章，等待材料｜上限：全角 6／半角 11
     waitingMaterials: 'Chờ nguyên liệu',
     // 用途：工位倒计时标签（13px，宽约 80px）｜上限：全角 6／半角 11
@@ -344,15 +344,23 @@ export default {
     sourcesTitle: 'Xem nguồn nguyên liệu',
     // 用途：单一材料来源按钮，item 为物品名（整宽约 270px，15px 字）｜上限：全角 17／半角 31
     sourceOf: 'Xem nguồn · {item}',
-    // 用途：调整保留量按钮（整宽约 270px）｜上限：全角 17／半角 31
+    // 用途：调整留存数量按钮（整宽约 270px）｜上限：全角 17／半角 31
     adjustReserve: 'Chỉnh lượng giữ lại',
-    // 用途：调整保留量按钮，多材料时附物品名｜上限：全角 17／半角 31
+    // 用途：调整留存数量按钮，多材料时附物品名｜上限：全角 17／半角 31
     adjustReserveOf: 'Chỉnh lượng giữ lại · {item}',
-    // 用途：工位详情行标签「用料优先级」（15px，宽约 130px）｜上限：全角 8／半角 15
-    priority: 'Ưu tiên nguyên liệu',
-    // 用途：用料优先级值「优先」｜上限：全角 8／半角 15
+    // 用途：工位详情行标签「原料分配」，右侧附「？」按钮（15px，宽约 130px）｜上限：全角 8／半角 15
+    priority: 'Chia nguyên liệu',
+    // 用途：工位详情「原料分配」行下方灰字说明（工位详情弹窗宽约 280px，16px 字）｜上限：每行全角 17／半角 31，最多 2 行
+    priorityHint: 'Khi thiếu nguyên liệu, ô ưu tiên khởi động trước.',
+    priorityHelp: {
+      // 用途：「原料分配」行「？」由该工位所属类型（料坊／工房）管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
+      female: 'Nhiều ô tranh cùng nguyên liệu thì ô ưu tiên lấy trước. Thiếu bột mì thì ô làm bánh mì được trước. Đủ dùng thì khỏi lo.',
+      // 用途：同上（男）｜上限：每行全角 17／半角 32，最多 4 行
+      male: 'Khi nhiều ô dùng chung nguyên liệu, ô ưu tiên khởi động trước. Thiếu bột mì thì ô làm bánh mì trước. Đủ thì không cần đặt.',
+    },
+    // 用途：原料分配值「优先」｜上限：全角 8／半角 15
     priorityHigh: 'Ưu tiên',
-    // 用途：用料优先级值「普通」｜上限：全角 8／半角 15
+    // 用途：原料分配值「普通」｜上限：全角 8／半角 15
     priorityNormal: 'Thường',
     // 用途：切换为普通优先级按钮（两列约 125px）｜上限：全角 8／半角 15
     setNormal: 'Đặt mức thường',

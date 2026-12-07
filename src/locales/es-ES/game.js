@@ -63,9 +63,9 @@ export default {
     },
     reserveStock: {
       // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
-      title: 'Fijar una reserva',
+      title: 'Stock mínimo',
       // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
-      condition: 'Fija una reserva superior a 0 para un artículo',
+      condition: 'Fija un stock mínimo superior a 0 para un artículo',
     },
     addProcessor: {
       // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10

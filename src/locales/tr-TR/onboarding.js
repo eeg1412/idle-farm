@@ -108,9 +108,9 @@ export default {
     },
     reserveStock: {
       // 用途：任务 reserveStock 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: ' Saklamak istediğin ürüne ayrılan stok ayarı koy. İşlemehane ve atölye otomatik çalışınca ona dokunmaz. Biraz buğday ayırırsan hepsi un olmaz!',
+      female: ' Saklamak istediğin ürün için saklanan stok ayarla. İşlemehane ve atölye otomatik çalışınca ona dokunmaz. Biraz buğday saklarsan hepsi un olmaz!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: ' Ayrılan stok, işlemehane ve atölyenin otomatik partilerinde kullanılmaz. Buğday ayırırsan hepsi öğütülmez.',
+      male: ' Saklanan stok, işlemehane ve atölyenin otomatik partilerinde kullanılmaz. Buğday saklarsan hepsi öğütülmez.',
     },
     addProcessor: {
       // 用途：任务 addProcessor 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行

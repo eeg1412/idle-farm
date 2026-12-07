@@ -108,9 +108,9 @@ export default {
     },
     reserveStock: {
       // 用途：任务 reserveStock 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: "Fixe une réserve pour mettre des articles de côté. Par exemple, garde du blé pour éviter qu’il finisse tout en farine !",
+      female: "Fixe un stock minimum pour mettre des articles de côté. Par exemple, garde du blé pour éviter qu’il finisse tout en farine !",
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: "Les Ateliers respectent la réserve au début des lots automatiques. Réservez du blé pour qu’il en reste après la mouture.",
+      male: "Les Ateliers respectent le stock minimum au lancement automatique des lots. Avec du blé gardé, il en reste après la mouture.",
     },
     addProcessor: {
       // 用途：任务 addProcessor 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行

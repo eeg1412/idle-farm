@@ -108,9 +108,9 @@ export default {
     },
     reserveStock: {
       // 用途：任务 reserveStock 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Set a reserve so workshops leave those supplies alone. Keep some Wheat back and it won\'t all be milled.',
+      female: 'Set Keep in Stock so workshops leave those supplies alone. Keep some Wheat back and it won\'t all be milled.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Both workshops skip reserved stock when starting batches. For example, reserve Wheat to keep it from being milled.',
+      male: 'Both workshops skip kept stock when starting batches. For example, keep some Wheat so it isn\'t all milled.',
     },
     addProcessor: {
       // 用途：任务 addProcessor 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行

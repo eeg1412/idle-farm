@@ -101,8 +101,8 @@ export default {
     ordersScheduled: "Orders scheduled",
     // 用途：清空产线后的中央浮字（浮字宽 210px，17px 字）｜上限：全角 12／半角 22
     cleared: "Cleared",
-    // 用途：保存仓库保留量后的中央浮字（浮字宽 210px，17px 字）｜上限：全角 12／半角 22
-    reserveSaved: "Reserve saved",
+    // 用途：保存仓库留存数量后的中央浮字（浮字宽 210px，17px 字）｜上限：全角 12／半角 22
+    reserveSaved: "Keep in Stock saved",
     // 用途：一键领取回礼时回礼已变化的提示（提示文字区宽 226px，15px 字，可换行）｜上限：每行全角 15／半角 27，最多 2 行
     giftsChanged: "Gifts changed. Claim again.",
     // 用途：出售、研究或批次升级时报价已变化的提示（提示文字区宽 226px，15px 字，可换行）｜上限：每行全角 15／半角 27，最多 2 行

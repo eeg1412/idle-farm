@@ -68,7 +68,7 @@ function hasOrderLine(world, item) {
 // Unaccepted orders: time for the current production to make the count.
 function standardTime(ui, order) {
   const ms = orderStandardTime(ui.w, order);
-  const help = ui.orderHelp?.('standardTime');
+  const help = ui.pageHelp?.('standardTime', 'orders');
   if (ms !== null) ui.row(t('orders.row.standardTime'), remainingTime(ms), { compact: true, help });
   else ui.row(t('orders.row.standardTime'), t('orders.rate.notArranged'), { compact: true, tone: 'danger', help });
 }

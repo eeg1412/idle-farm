@@ -490,8 +490,8 @@ export default {
       firstSeed: "Objectif : débloquer 「Canne à sucre」. Dans 「Recherche」, appuyer sur 「Rechercher une fois」.",
       // 用途：机器人·首次换种任务（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstSwitch: "Seul le blé est disponible. Débloquer 「Canne à sucre」 avec 「Rechercher une fois」 dans Recherche. Dans Champs, faire 「Changer de culture」 et choisir la canne à sucre.",
-      // 用途：机器人·设置加工保留量任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      reserveStock: "Ouvrir la fiche d’un article, choisir 「Réserve permanente」, saisir une quantité supérieure à zéro, puis 「Enregistrer」.",
+      // 用途：机器人·设置留存数量任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      reserveStock: "Ouvrir la fiche d’un article, choisir 「Stock minimum」, saisir une quantité supérieure à zéro, puis 「Enregistrer」.",
       // 用途：机器人·解锁3种商品配方任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
       recipeTrio: "Objectif : débloquer trois recettes de produits finis. Dans 「Recherche」, appuyer sur 「Rechercher une fois」. Chaque nouvelle recette de produit fini compte.",
       // 用途：机器人·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
@@ -554,8 +554,8 @@ export default {
       firstSeed: "Commence par débloquer la canne à sucre. Dans 「Recherche」, fais 「Rechercher une fois」.",
       // 用途：女管理员通用·首次换种（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstSwitch: "Tu peux seulement semer du blé. Débloque 「Canne à sucre」 avec 「Rechercher une fois」 dans Recherche, puis reviens dans Champs, fais 「Changer de culture」 et choisis-la.",
-      // 用途：女管理员通用·设置加工保留量｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      reserveStock: "Garde des matières pour la suite. Ouvre la fiche d’un article, choisis 「Réserve permanente」, saisis une quantité supérieure à zéro et fais 「Enregistrer」.",
+      // 用途：女管理员通用·设置留存数量｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      reserveStock: "Garde des matières pour la suite. Ouvre la fiche d’un article, choisis 「Stock minimum」, saisis une quantité supérieure à zéro et fais 「Enregistrer」.",
       // 用途：女管理员通用·解锁3种商品配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
       recipeTrio: "Il faut débloquer trois recettes de produits finis au total. Dans 「Recherche」, fais plusieurs fois 「Rechercher une fois」. Chaque nouvelle recette compte.",
       // 用途：女管理员通用·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
@@ -610,8 +610,8 @@ export default {
       firstSeed: "Il faut débloquer 「Canne à sucre」. Dans 「Recherche」, fais 「Rechercher une fois」.",
       // 用途：男管理员通用·首次换种（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstSwitch: "Seul le blé est disponible. Débloque 「Canne à sucre」 avec 「Rechercher une fois」 dans Recherche. Reviens dans Champs, fais 「Changer de culture」 et choisis-la. Deux étapes.",
-      // 用途：男管理员通用·设置加工保留量｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      reserveStock: "La réserve enregistrée doit dépasser zéro. Ouvre la fiche d’un article, choisis 「Réserve permanente」, saisis la quantité et fais 「Enregistrer」.",
+      // 用途：男管理员通用·设置留存数量｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      reserveStock: "La quantité enregistrée doit dépasser zéro. Ouvre la fiche d’un article, choisis 「Stock minimum」, saisis la quantité et fais 「Enregistrer」.",
       // 用途：男管理员通用·解锁3种商品配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
       recipeTrio: "Seul le déblocage compte. Il faut trois recettes de produits finis. Dans 「Recherche」, fais 「Rechercher une fois」. Seules les nouvelles recettes comptent.",
       // 用途：男管理员通用·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
@@ -712,8 +712,8 @@ export default {
         female: {
           // 用途：仓库管理员薇珀·首次出售｜上限：多行，单段建议全角 33 以内（管理员气泡）
           firstSale: "Choisis la quantité à vendre ici, puis fais 「Confirmer」. Si tu as une commande acceptée, réunis le stock et fais 「Livrer」, ça compte aussi.",
-          // 用途：薇珀·设置加工保留量｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          reserveStock: "Ouvre la fiche d’un article et choisis 「Réserve permanente」. Saisis une quantité supérieure à zéro et fais 「Enregistrer」. À toi de fixer la quantité.",
+          // 用途：薇珀·设置留存数量｜上限：多行，单段建议全角 33 以内（管理员气泡）
+          reserveStock: "Ouvre la fiche d’un article et choisis 「Stock minimum」. Saisis une quantité supérieure à zéro et fais 「Enregistrer」. À toi de fixer la quantité.",
           // 用途：薇珀·任务卡送来赚金币，{place} 为回去的页面，{button} 为要按的按钮｜上限：多行，单段建议全角 33 以内（管理员气泡）
           earn: "S’il manque de l’or, choisis du stock à 「Vendre」. Quand le solde suffit, reviens à 「{place}」 et appuie sur 「{button}」.",
           // 用途：薇珀·金币已够｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -722,8 +722,8 @@ export default {
         male: {
           // 用途：仓库管理员米昂·首次出售｜上限：多行，单段建议全角 33 以内（管理员气泡）
           firstSale: "Euh… À l’Entrepôt, fais 「Vendre」, choisis la quantité, puis fais 「Confirmer」. Réunir le stock d’une commande et faire 「Livrer」… ça marche aussi.",
-          // 用途：米昂·设置加工保留量｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          reserveStock: "J’aimerais garder de quoi préparer les prochains lots. Ouvre la fiche d’un article, choisis 「Réserve permanente」, saisis une quantité supérieure à zéro… puis fais 「Enregistrer」.",
+          // 用途：米昂·设置留存数量｜上限：多行，单段建议全角 33 以内（管理员气泡）
+          reserveStock: "J’aimerais garder de quoi préparer les prochains lots. Ouvre la fiche d’un article, choisis 「Stock minimum」, saisis une quantité supérieure à zéro… puis fais 「Enregistrer」.",
           // 用途：米昂·任务卡送来赚金币｜上限：多行，单段建议全角 33 以内（管理员气泡）
           earn: "Euh… Il manque quelques pièces d’or. Choisis des articles à 「Vendre」… Quand le solde suffit, reviens à 「{place}」 et appuie sur 「{button}」.",
           // 用途：米昂·金币已够｜上限：多行，单段建议全角 33 以内（管理员气泡）

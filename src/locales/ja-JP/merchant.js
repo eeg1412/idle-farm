@@ -123,10 +123,10 @@ export default {
     updated: '見積もりが更新されました。{detail}',
     // 用途：嵌入 updated 的单价说明，price 为金币文字｜上限：全角 14／半角 26
     newPrice: '現在の単価は1個{price}です。',
-    // 用途：嵌入 updated 的保留量说明｜上限：全角 14／半角 26
-    reserveChanged: '常時取り置きの条件が変わりました。',
+    // 用途：嵌入 updated 的留存数量说明｜上限：全角 14／半角 26
+    reserveChanged: '残す在庫が変わりました。',
     // 用途：成交底栏灰字，pieces 为件数文字｜上限：每行全角 21／半角 39，最多 2 行
-    reserveMax: '今回は常時取り置きの在庫から最大{pieces}使えます。',
+    reserveMax: '今回は残す在庫から最大{pieces}使えます。',
     // 用途：成交底栏确认按钮（报价已变化时；两键并排，文字区约 122px，16px 字）｜上限：全角 7／半角 13
     confirmNew: '新しい見積もりで確認',
     confirm: {

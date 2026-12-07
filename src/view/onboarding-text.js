@@ -38,3 +38,18 @@ export function orderExplanation(topic, gender) {
   const key = `orders.help.${topic}.${voice(gender)}`;
   return hasText(key) ? t(key) : null;
 }
+
+// Language-pack keys of the other page 「？」 topics (one variant per voice).
+const pageExplanationKeys = {
+  reserve: 'management.warehouse.reserve.help',
+  priority: 'production.station.priorityHelp',
+};
+
+// The line a page manager says for a 「？」 topic, in that manager's voice; null without text.
+// Topics without their own key here are order-page topics (orders.help.<topic>).
+export function pageExplanation(topic, gender) {
+  const base = pageExplanationKeys[topic];
+  if (!base) return orderExplanation(topic, gender);
+  const key = `${base}.${voice(gender)}`;
+  return hasText(key) ? t(key) : null;
+}

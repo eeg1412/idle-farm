@@ -108,9 +108,9 @@ export default {
     },
     reserveStock: {
       // 用途：任务 reserveStock 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Leg eine Reserve fest, dann bleiben die Artikel beim automatischen Start in Verarbeitung und Fertigung im Lager. So wird zum Beispiel aus deinem Weizen nicht alles zu Mehl.',
+      female: 'Leg einen Mindestbestand fest, dann bleiben die Artikel beim automatischen Start in Verarbeitung und Fertigung im Lager. So wird zum Beispiel aus deinem Weizen nicht alles zu Mehl.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Die Reserve bleibt beim automatischen Chargenstart in Verarbeitung und Fertigung im Lager. Mit einer Weizenreserve wird nur ein Teil gemahlen.',
+      male: 'Der Mindestbestand bleibt beim automatischen Chargenstart in Verarbeitung und Fertigung im Lager. Mit einem Mindestbestand für Weizen wird nur ein Teil gemahlen.',
     },
     addProcessor: {
       // 用途：任务 addProcessor 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行

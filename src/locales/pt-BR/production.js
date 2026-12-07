@@ -318,8 +318,8 @@ export default {
     producing: 'Em produção',
     // 用途：工位状态徽章，等待安排｜上限：全角 6／半角 11
     waitingAssign: 'Aguardando definição',
-    // 用途：工位状态徽章，材料已被保留量占用｜上限：全角 6／半角 11
-    reserved: 'Materiais reservados',
+    // 用途：工位状态徽章，材料已被留存数量占用｜上限：全角 6／半角 11
+    reserved: 'Retido',
     // 用途：工位状态徽章，等待材料｜上限：全角 6／半角 11
     waitingMaterials: 'Aguardando materiais',
     // 用途：工位倒计时标签（13px，宽约 80px）｜上限：全角 6／半角 11
@@ -346,15 +346,23 @@ export default {
     sourcesTitle: 'Ver origem dos materiais',
     // 用途：单一材料来源按钮，item 为物品名（整宽约 270px，15px 字）｜上限：全角 17／半角 31
     sourceOf: 'Ver origem · {item}',
-    // 用途：调整保留量按钮（整宽约 270px）｜上限：全角 17／半角 31
-    adjustReserve: 'Ajustar reserva',
-    // 用途：调整保留量按钮，多材料时附物品名｜上限：全角 17／半角 31
-    adjustReserveOf: 'Ajustar reserva · {item}',
-    // 用途：工位详情行标签「用料优先级」（15px，宽约 130px）｜上限：全角 8／半角 15
-    priority: 'Prioridade de insumos',
-    // 用途：用料优先级值「优先」｜上限：全角 8／半角 15
+    // 用途：调整留存数量按钮（整宽约 270px）｜上限：全角 17／半角 31
+    adjustReserve: 'Ajustar estoque mínimo',
+    // 用途：调整留存数量按钮，多材料时附物品名｜上限：全角 17／半角 31
+    adjustReserveOf: 'Ajustar estoque mínimo · {item}',
+    // 用途：工位详情行标签「原料分配」，右侧附「？」按钮（15px，宽约 130px）｜上限：全角 8／半角 15
+    priority: 'Distribuição',
+    // 用途：工位详情「原料分配」行下方灰字说明（工位详情弹窗宽约 280px，16px 字）｜上限：每行全角 17／半角 31，最多 2 行
+    priorityHint: 'Se faltar insumo, postos com prioridade começam antes.',
+    priorityHelp: {
+      // 用途：「原料分配」行「？」由该工位所属类型（料坊／工房）管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
+      female: 'Se vários postos querem o mesmo insumo, os com prioridade pegam antes. Falta farinha? Vai primeiro pro pão. Se sobra, tanto faz.',
+      // 用途：同上（男）｜上限：每行全角 17／半角 32，最多 4 行
+      male: 'Quando postos disputam um insumo, os com prioridade começam antes. Se faltar farinha, o pão vem primeiro. Com sobra, não precisa.',
+    },
+    // 用途：原料分配值「优先」｜上限：全角 8／半角 15
     priorityHigh: 'Prioridade',
-    // 用途：用料优先级值「普通」｜上限：全角 8／半角 15
+    // 用途：原料分配值「普通」｜上限：全角 8／半角 15
     priorityNormal: 'Normal',
     // 用途：切换为普通优先级按钮（两列约 125px）｜上限：全角 8／半角 15
     setNormal: 'Definir como normal',

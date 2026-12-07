@@ -490,7 +490,7 @@ export default {
       firstSeed: 'Mở 「Mía」. Ở 「Nghiên cứu」 bấm 「Nghiên cứu 1 lần」 là mở.',
       // 用途：机器人·首次换种任务（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstSwitch: 'Mới có lúa mì. Vào trang Nghiên cứu bấm 「Nghiên cứu 1 lần」 mở 「Mía」, rồi về Ruộng bấm 「Đổi cây」 và chọn mía.',
-      // 用途：机器人·设置加工保留量任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      // 用途：机器人·设置留存数量任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
       reserveStock: 'Mở chi tiết một món, chọn 「Lượng giữ lại」, nhập số lớn hơn 0 rồi 「Lưu」.',
       // 用途：机器人·解锁3种商品配方任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
       recipeTrio: 'Mở 3 công thức hàng bán. Ở 「Nghiên cứu」 bấm 「Nghiên cứu 1 lần」, trúng công thức hàng mới là được tính.',
@@ -554,7 +554,7 @@ export default {
       firstSeed: 'Mở mía trước nhé. Vào 「Nghiên cứu」 bấm 「Nghiên cứu 1 lần」 là xong.',
       // 用途：女管理员通用·首次换种（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstSwitch: 'Giờ chỉ trồng được lúa mì. Vào trang Nghiên cứu bấm 「Nghiên cứu 1 lần」 mở 「Mía」, rồi về Ruộng bấm 「Đổi cây」 chọn mía.',
-      // 用途：女管理员通用·设置加工保留量｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      // 用途：女管理员通用·设置留存数量｜上限：多行，单段建议全角 33 以内（管理员气泡）
       reserveStock: 'Chừa liệu cho mẻ sau nhé. Mở chi tiết món, bấm 「Lượng giữ lại」, nhập số lớn hơn 0 rồi 「Lưu」.',
       // 用途：女管理员通用·解锁3种商品配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
       recipeTrio: 'Cần mở tổng cộng 3 công thức hàng bán. Ở 「Nghiên cứu」 bấm 「Nghiên cứu 1 lần」 vài lần, trúng công thức hàng mới là tính.',
@@ -610,7 +610,7 @@ export default {
       firstSeed: 'Cần mở 「Mía」. Ở 「Nghiên cứu」 bấm 「Nghiên cứu 1 lần」.',
       // 用途：男管理员通用·首次换种（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstSwitch: 'Chỉ có lúa mì. Vào trang Nghiên cứu bấm 「Nghiên cứu 1 lần」 mở 「Mía」, về Ruộng bấm 「Đổi cây」 chọn nó. Hai bước.',
-      // 用途：男管理员通用·设置加工保留量｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      // 用途：男管理员通用·设置留存数量｜上限：多行，单段建议全角 33 以内（管理员气泡）
       reserveStock: 'Cần lưu mức giữ lại lớn hơn 0. Mở chi tiết món, bấm 「Lượng giữ lại」, nhập số rồi 「Lưu」.',
       // 用途：男管理员通用·解锁3种商品配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
       recipeTrio: 'Cần mở 3 công thức hàng bán, chỉ sản xuất thì không tính. Ở 「Nghiên cứu」 bấm 「Nghiên cứu 1 lần」, trúng công thức hàng mới mới tính.',
@@ -712,7 +712,7 @@ export default {
         female: {
           // 用途：仓库管理员薇珀·首次出售｜上限：多行，单段建议全角 33 以内（管理员气泡）
           firstSale: 'Bán ở đây, chọn số lượng rồi 「Xác nhận bán」. Đủ hàng thì 「Giao hàng」 đơn đã nhận cũng tính.',
-          // 用途：薇珀·设置加工保留量｜上限：多行，单段建议全角 33 以内（管理员气泡）
+          // 用途：薇珀·设置留存数量｜上限：多行，单段建议全角 33 以内（管理员气泡）
           reserveStock: 'Mở chi tiết món, bấm 「Lượng giữ lại」, nhập số lớn hơn 0 rồi 「Lưu」. Giữ bao nhiêu tùy bạn.',
           // 用途：薇珀·任务卡送来赚金币，{place} 为回去的页面，{button} 为要按的按钮｜上限：多行，单段建议全角 33 以内（管理员气泡）
           earn: 'Thiếu tiền thì chọn vài món 「Bán」. Đủ rồi về 「{place}」 bấm 「{button}」.',
@@ -722,7 +722,7 @@ export default {
         male: {
           // 用途：仓库管理员米昂·首次出售｜上限：多行，单段建议全角 33 以内（管理员气泡）
           firstSale: 'Ừm… ở Kho bấm 「Bán」, chọn lượng rồi 「Xác nhận bán」. Đủ hàng để 「Giao hàng」 cũng được.',
-          // 用途：米昂·设置加工保留量｜上限：多行，单段建议全角 33 以内（管理员气泡）
+          // 用途：米昂·设置留存数量｜上限：多行，单段建议全角 33 以内（管理员气泡）
           reserveStock: 'Tôi muốn chừa liệu… Mở chi tiết món, bấm 「Lượng giữ lại」, nhập số lớn hơn 0 rồi 「Lưu」.',
           // 用途：米昂·任务卡送来赚金币｜上限：多行，单段建议全角 33 以内（管理员气泡）
           earn: 'Ừm… còn thiếu vàng. Chọn vài món 「Bán」. Đủ rồi về 「{place}」 bấm 「{button}」.',

@@ -1,4 +1,4 @@
-// 经营分类词条：经营入口页、仓库（出售、批量管理、加工保留量、产出图表、市场行情）、图鉴、任务页、 本包供所有英语用户使用，以美国英语为准。
+// 经营分类词条：经营入口页、仓库（出售、批量管理、留存数量、产出图表、市场行情）、图鉴、任务页、 本包供所有英语用户使用，以美国英语为准。
 // 设置页（声音、存档导入导出与清除）、出售庄园、统计与出售庄园历史。
 // 上限按 320 逻辑像素竖屏估算：页面内容宽约 288px，卡片内容宽约 272px，弹窗内容宽约 280px，
 // 弹窗标题区约 188px（26px 字）。全角 = 宽 ÷ 字号，半角 = 宽 ÷（字号 × 0.55），均向下取整。
@@ -6,7 +6,7 @@ export default {
   units: {
     // 用途：金额数值后缀（仓库单价、统计金额、出售弹窗），{amount} 为已格式化数字｜上限：全角 8／半角 15
     coins: "{amount} Coins",
-    // 用途：件数数值后缀（图鉴每批产出、保留库存提示），{count} 为已格式化数字｜上限：全角 8／半角 15
+    // 用途：件数数值后缀（图鉴每批产出、留存库存提示），{count} 为已格式化数字｜上限：全角 8／半角 15
     pieces: "{count} units",
     // 用途：等级数值后缀（仓库品质、图鉴商品等级徽章），{level} 为已格式化数字｜上限：全角 6／半角 11
     level: "Lv. {level}",
@@ -100,11 +100,11 @@ export default {
       // 用途：出售与批量出售弹窗行名（行名区约 140px，16px 字）｜上限：全角 8／半角 15
       gain: "Estimated Proceeds",
       // 用途：出售弹窗提示，{count} 为已格式化件数（弹窗宽约 280px，16px 字）｜上限：每行全角 17／半角 31，最多 2 行
-      reserveUse: "Uses {count} units from your reserve.",
+      reserveUse: "Uses {count} units of kept stock.",
       // 用途：出售弹窗行名（行名区约 140px，16px 字）｜上限：全角 8／半角 15
       remaining: "Stock After Sale",
       // 用途：出售与批量出售价格变化提示（弹窗宽约 280px，16px 字）｜上限：每行全角 17／半角 31，最多 2 行
-      revised: "The price or reserve changed. Review and confirm again.",
+      revised: "The price or kept stock changed. Review and confirm again.",
       // 用途：出售与批量出售确认按钮（两等分，约 137px，16px 字）｜上限：全角 8／半角 15
       confirm: "Confirm Sale",
       // 用途：确认出售按钮禁用原因（浮动提示，约 240px，15px 字）｜上限：全角 16／半角 29
@@ -135,21 +135,27 @@ export default {
       sell: "Sell Selected",
     },
     reserve: {
-      // 用途：加工保留量弹窗标题与物品详情按钮（标题约 188px，26px 字）｜上限：全角 7／半角 13
-      title: "Processing Reserve",
-      // 用途：加工保留量弹窗说明（弹窗宽约 280px，16px 字）｜上限：每行全角 17／半角 31，最多 2 行
-      hint: "Keep this much stock after a slot starts a batch.",
-      // 用途：加工保留量弹窗行名（行名区约 140px，16px 字）｜上限：全角 8／半角 15
+      // 用途：留存数量弹窗标题与物品详情按钮（标题约 188px，26px 字）｜上限：全角 7／半角 13
+      title: "Keep in Stock",
+      // 用途：留存数量弹窗说明，右侧附「？」按钮（弹窗宽约 280px，16px 字）｜上限：每行全角 17／半角 31，最多 2 行
+      hint: "Workshops use only the excess; sales and orders use all.",
+      help: {
+        // 用途：留存数量弹窗「？」由当前页面管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
+        female: "Say you keep 100 Wheat: the mill only grinds the extra, and those 100 stay for selling or orders. Set 0 to keep none.",
+        // 用途：同上（男）｜上限：每行全角 17／半角 32，最多 4 行
+        male: "With Keep in Stock set, workshops only use the excess. Keep 100 Wheat and those 100 stay for sale or orders. 0 keeps none.",
+      },
+      // 用途：留存数量弹窗行名（行名区约 140px，16px 字）｜上限：全角 8／半角 15
       inventory: "Current Stock",
-      // 用途：加工保留量弹窗数字上方标题（弹窗宽约 280px，16px 字）｜上限：全角 17／半角 31
-      amount: "Reserve Quantity",
-      // 用途：加工保留量未输入时的占位（弹窗宽约 280px，16px 字）｜上限：全角 17／半角 31
-      placeholder: "Enter reserve quantity",
-      // 用途：加工保留量键盘按钮（三等分，约 89px，16px 字）｜上限：全角 5／半角 10
+      // 用途：留存数量弹窗数字上方标题（弹窗宽约 280px，16px 字）｜上限：全角 17／半角 31
+      amount: "Quantity to Keep",
+      // 用途：留存数量未输入时的占位（弹窗宽约 280px，16px 字）｜上限：全角 17／半角 31
+      placeholder: "Enter quantity to keep",
+      // 用途：留存数量键盘按钮（三等分，约 89px，16px 字）｜上限：全角 5／半角 10
       clear: "Clear",
-      // 用途：加工保留量键盘按钮（三等分，约 89px，16px 字）｜上限：全角 5／半角 10
+      // 用途：留存数量键盘按钮（三等分，约 89px，16px 字）｜上限：全角 5／半角 10
       delete: "Delete",
-      // 用途：加工保留量保存按钮（两等分，约 137px，16px 字）｜上限：全角 8／半角 15
+      // 用途：留存数量保存按钮（两等分，约 137px，16px 字）｜上限：全角 8／半角 15
       save: "Save",
       // 用途：「保存」禁用原因（浮动提示，约 240px，15px 字）｜上限：全角 16／半角 29
       needDigits: "Enter a quantity first",

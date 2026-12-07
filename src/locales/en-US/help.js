@@ -488,8 +488,8 @@ export default {
       firstSeed: 'Goal: unlock 「Sugarcane」. Press 「Research Once」 in 「Research」 to unlock it.',
       // 用途：机器人·首次换种任务（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstSwitch: 'Only Wheat is available. Press 「Research Once」 on the Research page to unlock 「Sugarcane」. Return to Field, press 「Switch Crop」, and select Sugarcane.',
-      // 用途：机器人·设置加工保留量任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      reserveStock: 'Open an item’s details, choose 「Processing Reserve」, enter a positive amount, then press 「Save」.',
+      // 用途：机器人·设置留存数量任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      reserveStock: 'Open an item’s details, choose 「Keep in Stock」, enter a positive amount, then press 「Save」.',
       // 用途：机器人·解锁3种商品配方任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
       recipeTrio: 'Unlock 3 product recipes. Press 「Research Once」 in 「Research」. Each new product recipe drawn counts.',
       // 用途：机器人·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
@@ -552,8 +552,8 @@ export default {
       firstSeed: 'Let’s unlock Sugarcane. Just tap 「Research Once」 in 「Research」.',
       // 用途：女管理员通用·首次换种（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstSwitch: 'We only have Wheat. Tap 「Research Once」 on the Research page to unlock 「Sugarcane」, then go to Field and tap 「Switch Crop」 to pick it.',
-      // 用途：女管理员通用·设置加工保留量｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      reserveStock: 'Save some for processing. Open any item, choose 「Processing Reserve」, enter a positive amount, and tap 「Save」.',
+      // 用途：女管理员通用·设置留存数量｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      reserveStock: 'Save some for processing. Open any item, choose 「Keep in Stock」, enter a positive amount, and tap 「Save」.',
       // 用途：女管理员通用·解锁3种商品配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
       recipeTrio: 'Let’s unlock 3 product recipes. Tap 「Research Once」 in 「Research」 a few times. Each new product recipe counts.',
       // 用途：女管理员通用·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
@@ -608,8 +608,8 @@ export default {
       firstSeed: 'Unlock 「Sugarcane」. Tap 「Research Once」 in 「Research」.',
       // 用途：男管理员通用·首次换种（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstSwitch: 'Only Wheat is available. Tap 「Research Once」 on the Research page to unlock 「Sugarcane」, then return to Field and tap 「Switch Crop」 to pick it. Two steps.',
-      // 用途：男管理员通用·设置加工保留量｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      reserveStock: 'The saved reserve must be positive. Open any item, choose 「Processing Reserve」, enter an amount, and tap 「Save」.',
+      // 用途：男管理员通用·设置留存数量｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      reserveStock: 'The saved amount must be positive. Open any item, choose 「Keep in Stock」, enter an amount, and tap 「Save」.',
       // 用途：男管理员通用·解锁3种商品配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
       recipeTrio: 'Unlock 3 product recipes. Production alone won’t count. Tap 「Research Once」 in 「Research」. Only new product recipes drawn count.',
       // 用途：男管理员通用·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
@@ -710,8 +710,8 @@ export default {
         female: {
           // 用途：仓库管理员薇珀·首次出售｜上限：多行，单段建议全角 33 以内（管理员气泡）
           firstSale: 'Sell with me. Set the amount, then 「Confirm Sale」. If you took an order, 「Deliver」 counts too.',
-          // 用途：薇珀·设置加工保留量｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          reserveStock: 'Open any item detail, tap 「Processing Reserve」, enter a positive amount, then 「Save」. You decide how much.',
+          // 用途：薇珀·设置留存数量｜上限：多行，单段建议全角 33 以内（管理员气泡）
+          reserveStock: 'Open any item detail, tap 「Keep in Stock」, enter a positive amount, then 「Save」. You decide how much.',
           // 用途：薇珀·任务卡送来赚金币，{place} 为回去的页面，{button} 为要按的按钮｜上限：多行，单段建议全角 33 以内（管理员气泡）
           earn: 'Short on coins? Pick stock to 「Sell」. Once you have enough, return to 「{place}」 and tap 「{button}」.',
           // 用途：薇珀·金币已够｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -720,8 +720,8 @@ export default {
         male: {
           // 用途：仓库管理员米昂·首次出售｜上限：多行，单段建议全角 33 以内（管理员气泡）
           firstSale: 'Well… tap 「Sell」 in the Warehouse, set the amount, then 「Confirm Sale」. Or 「Deliver」 a stocked order.',
-          // 用途：米昂·设置加工保留量｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          reserveStock: 'I’d like to save some for processing. Open any item, tap 「Processing Reserve」, enter a positive amount… then 「Save」.',
+          // 用途：米昂·设置留存数量｜上限：多行，单段建议全角 33 以内（管理员气泡）
+          reserveStock: 'I’d like to save some for processing. Open any item, tap 「Keep in Stock」, enter a positive amount… then 「Save」.',
           // 用途：米昂·任务卡送来赚金币｜上限：多行，单段建议全角 33 以内（管理员气泡）
           earn: 'Well… we’re short on coins. Pick stock to 「Sell」, then return to 「{place}」 and tap 「{button}」.',
           // 用途：米昂·金币已够｜上限：多行，单段建议全角 33 以内（管理员气泡）

@@ -488,8 +488,8 @@ export default {
       firstSeed: 'Hedef 「Şeker Kamışı」nı açmak. 「Araştırma」 sekmesinde 「Bir Kez Araştır」 yeterli.',
       // 用途：机器人·首次换种任务（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstSwitch: 'Şimdilik yalnızca buğday ekilebilir. Araştırma sayfasında 「Bir Kez Araştır」 ile 「Şeker Kamışı」nı aç. Tarlada 「Ekin Değiştir」 ile seç.',
-      // 用途：机器人·设置加工保留量任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      reserveStock: 'Bir ürünün ayrıntılarında 「Ayrılan Stok」u seç. Sıfırdan büyük miktar girip 「Kaydet」.',
+      // 用途：机器人·设置留存数量任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      reserveStock: 'Bir ürünün ayrıntılarında 「Saklanan Stok」u seç. Sıfırdan büyük miktar girip 「Kaydet」.',
       // 用途：机器人·解锁3种商品配方任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
       recipeTrio: 'Üç ürün tarifi aç. 「Araştırma」 sekmesinde 「Bir Kez Araştır」; çıkan yeni ürün tarifi sayılır.',
       // 用途：机器人·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
@@ -552,8 +552,8 @@ export default {
       firstSeed: 'Önce şeker kamışı açılsın. 「Araştırma」 sekmesinde 「Bir Kez Araştır」 yeter.',
       // 用途：女管理员通用·首次换种（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstSwitch: 'Şimdilik yalnız buğday ekilir. Araştırma sayfasında 「Bir Kez Araştır」 ile 「Şeker Kamışı」nı aç, tarlada 「Ekin Değiştir」 ile seç.',
-      // 用途：女管理员通用·设置加工保留量｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      reserveStock: 'İşlemeye malzeme ayır. Bir ürün ayrıntısını aç, 「Ayrılan Stok」 için sıfırdan büyük miktar gir ve 「Kaydet」.',
+      // 用途：女管理员通用·设置留存数量｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      reserveStock: 'İşlemeye malzeme ayır. Bir ürün ayrıntısını aç, 「Saklanan Stok」 için sıfırdan büyük miktar gir ve 「Kaydet」.',
       // 用途：女管理员通用·解锁3种商品配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
       recipeTrio: 'Üç ürün tarifi gerek. 「Araştırma」 sekmesinde birkaç kez 「Bir Kez Araştır」; yeni ürün tarifi çıkınca sayılır.',
       // 用途：女管理员通用·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
@@ -608,8 +608,8 @@ export default {
       firstSeed: 'Hedef 「Şeker Kamışı」. 「Araştırma」 sekmesinde 「Bir Kez Araştır」.',
       // 用途：男管理员通用·首次换种（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstSwitch: 'Şimdilik yalnız buğday var. Araştırma sayfasında 「Bir Kez Araştır」 ile 「Şeker Kamışı」nı aç, tarlaya dönüp 「Ekin Değiştir」 ile seç.',
-      // 用途：男管理员通用·设置加工保留量｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      reserveStock: 'Kaydedilen stok sıfırdan büyük olmalı. Herhangi bir ürün ayrıntısında 「Ayrılan Stok」a miktarı gir ve 「Kaydet」.',
+      // 用途：男管理员通用·设置留存数量｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      reserveStock: 'Kaydedilen stok sıfırdan büyük olmalı. Herhangi bir ürün ayrıntısında 「Saklanan Stok」a miktarı gir ve 「Kaydet」.',
       // 用途：男管理员通用·解锁3种商品配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
       recipeTrio: 'Üç ürün tarifi açmak gerek, üretim sayılmaz. 「Araştırma」 sekmesinde 「Bir Kez Araştır」; yalnız yeni ürün tarifi sayılır.',
       // 用途：男管理员通用·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
@@ -710,8 +710,8 @@ export default {
         female: {
           // 用途：仓库管理员薇珀·首次出售｜上限：多行，单段建议全角 33 以内（管理员气泡）
           firstSale: 'Burada miktarı seç ve 「Satışı Onayla」. Aldığın siparişi tamamlayıp 「Teslim Et」 de olur.',
-          // 用途：薇珀·设置加工保留量｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          reserveStock: 'Bir ürün ayrıntısında 「Ayrılan Stok」a sıfırdan büyük bir miktar gir, 「Kaydet」. Ne kadar kalacağı sana bağlı.',
+          // 用途：薇珀·设置留存数量｜上限：多行，单段建议全角 33 以内（管理员气泡）
+          reserveStock: 'Bir ürün ayrıntısında 「Saklanan Stok」a sıfırdan büyük bir miktar gir, 「Kaydet」. Ne kadar kalacağı sana bağlı.',
           // 用途：薇珀·任务卡送来赚金币，{place} 为回去的页面，{button} 为要按的按钮｜上限：多行，单段建议全角 33 以内（管理员气泡）
           earn: 'Para eksikse birkaç ürün 「Sat」. Yeterince olunca 「{place}」 sayfasına dönüp 「{button}」.',
           // 用途：薇珀·金币已够｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -720,8 +720,8 @@ export default {
         male: {
           // 用途：仓库管理员米昂·首次出售｜上限：多行，单段建议全角 33 以内（管理员气泡）
           firstSale: 'Şey… Depoda 「Sat」, miktarı seç ve 「Satışı Onayla」. Sipariş hazırsa 「Teslim Et」 de olur.',
-          // 用途：米昂·设置加工保留量｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          reserveStock: 'İşleme için ayıralım… Bir ürün ayrıntısında 「Ayrılan Stok」a sıfırdan büyük miktar gir ve 「Kaydet」.',
+          // 用途：米昂·设置留存数量｜上限：多行，单段建议全角 33 以内（管理员气泡）
+          reserveStock: 'İşleme için ayıralım… Bir ürün ayrıntısında 「Saklanan Stok」a sıfırdan büyük miktar gir ve 「Kaydet」.',
           // 用途：米昂·任务卡送来赚金币｜上限：多行，单段建议全角 33 以内（管理员气泡）
           earn: 'Şey… Biraz Altın lazım. Birkaç ürün 「Sat」, sonra 「{place}」 sayfasına dönüp 「{button}」.',
           // 用途：米昂·金币已够｜上限：多行，单段建议全角 33 以内（管理员气泡）

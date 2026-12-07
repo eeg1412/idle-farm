@@ -123,10 +123,10 @@ export default {
     updated: '견적이 바뀌었습니다. {detail}',
     // 用途：嵌入 updated 的单价说明，price 为金币文字｜上限：全角 14／半角 26
     newPrice: '새 단가는 개당 {price}입니다.',
-    // 用途：嵌入 updated 的保留量说明｜上限：全角 14／半角 26
-    reserveChanged: '고정 보관량 적용이 바뀌었습니다.',
+    // 用途：嵌入 updated 的留存数量说明｜上限：全角 14／半角 26
+    reserveChanged: '남길 수량이 바뀌었습니다.',
     // 用途：成交底栏灰字，pieces 为件数文字｜上限：每行全角 21／半角 39，最多 2 行
-    reserveMax: '이번에는 고정 보관 재고 중 {pieces}까지 사용할 수 있습니다.',
+    reserveMax: '이번에는 남긴 재고 중 {pieces}까지 사용할 수 있습니다.',
     // 用途：成交底栏确认按钮（报价已变化时；两键并排，文字区约 122px，16px 字）｜上限：全角 7／半角 13
     confirmNew: '새 견적 확인',
     confirm: {

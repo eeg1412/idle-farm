@@ -279,7 +279,8 @@ function confirmBatchSale(ui, ids) {
   });
 }
 
-export function reservePanel(ui, id) {
+// `manager`: the role whose manager explains the reserve from the 「？」 (the opening page's).
+export function reservePanel(ui, id, manager) {
   const state = { digits: (ui.w.reserves[id] ?? 0n).toString(), pending: false };
   const set = (value) => {
     if (state.pending) return;
@@ -291,7 +292,7 @@ export function reservePanel(ui, id) {
     panel.item(id, itemName(id), undefined, { marketRate: marketRate(panel.w, id) });
     panel.text(t('management.warehouse.reserve.hint'));
     panel.row(t('management.warehouse.reserve.inventory'), quantity(panel.w, id));
-    panel.text(t('management.warehouse.reserve.amount'));
+    panel.row(t('management.warehouse.reserve.amount'), null, { help: panel.pageHelp?.('reserve', manager) });
     if (state.digits) panel.fullNumber(BigInt(state.digits));
     else panel.text(t('management.warehouse.reserve.placeholder'));
     for (const row of [['1', '2', '3'], ['4', '5', '6'], ['7', '8', '9']]) {
@@ -353,7 +354,7 @@ function warehouseDetail(ui, id) {
       panel.fullNumber(value);
     }
     panel.buttons([
-      { label: t('management.warehouse.reserve.title'), onClick: () => reservePanel(panel, id) },
+      { label: t('management.warehouse.reserve.title'), onClick: () => reservePanel(panel, id, 'warehouse') },
       { label: t('management.warehouse.sell'), tone: 'gold', onClick: () => salePanel(panel, id), disabled: amount <= 0n,
         reason: t('management.warehouse.noStock') },
     ]);

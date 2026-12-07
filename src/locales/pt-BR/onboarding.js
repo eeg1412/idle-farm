@@ -108,9 +108,9 @@ export default {
     },
     reserveStock: {
       // 用途：任务 reserveStock 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Reserve o que quer guardar. O processamento e a fabricação automáticos deixam essa parte quieta. Se guardar um pouco de trigo, ele não vira todo farinha.',
+      female: 'Defina um estoque mínimo para o que quer guardar. O processamento e a fabricação automáticos deixam essa parte quieta. Se guardar um pouco de trigo, ele não vira todo farinha.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'A reserva impede o uso automático dessa parte do estoque no processamento e na fabricação. Por exemplo, reserve trigo para que sobre após a moagem.',
+      male: 'O estoque mínimo impede o uso automático dessa parte no processamento e na fabricação. Por exemplo, guarde trigo para que sobre após a moagem.',
     },
     addProcessor: {
       // 用途：任务 addProcessor 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行

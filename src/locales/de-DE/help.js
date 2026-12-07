@@ -489,8 +489,8 @@ export default {
       firstSeed: 'Ziel: 「Zuckerrohr」 freischalten. Unter 「Forschung」 「Einmal forschen」 drücken.',
       // 用途：机器人·首次换种任务（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstSwitch: 'Derzeit ist Weizen verfügbar. In der Forschung mit 「Einmal forschen」 「Zuckerrohr」 freischalten, dann auf dem Feld über 「Anbau wechseln」 Zuckerrohr wählen.',
-      // 用途：机器人·设置加工保留量任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      reserveStock: 'Artikeldetails öffnen, 「Verarbeitungsreserve」 wählen, positive Menge eingeben und 「Speichern」 drücken.',
+      // 用途：机器人·设置留存数量任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      reserveStock: 'Artikeldetails öffnen, 「Mindestbestand」 wählen, positive Menge eingeben und 「Speichern」 drücken.',
       // 用途：机器人·解锁3种商品配方任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
       recipeTrio: 'Ziel: Drei Warenrezepte freischalten. Unter 「Forschung」 「Einmal forschen」 drücken. Jedes neue Warenrezept zählt.',
       // 用途：机器人·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
@@ -553,8 +553,8 @@ export default {
       firstSeed: 'Schalte zuerst Zuckerrohr frei. Tippe unter 「Forschung」 auf 「Einmal forschen」.',
       // 用途：女管理员通用·首次换种（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstSwitch: 'Momentan kannst du Weizen säen. Schalte in der Forschung mit 「Einmal forschen」 「Zuckerrohr」 frei und wähle es auf dem Feld über 「Anbau wechseln」.',
-      // 用途：女管理员通用·设置加工保留量｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      reserveStock: 'Leg etwas für die Verarbeitung zurück. Öffne Artikeldetails und 「Verarbeitungsreserve」. Gib eine Menge über null ein und tippe auf 「Speichern」.',
+      // 用途：女管理员通用·设置留存数量｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      reserveStock: 'Leg etwas für die Verarbeitung zurück. Öffne Artikeldetails und 「Mindestbestand」. Gib eine Menge über null ein und tippe auf 「Speichern」.',
       // 用途：女管理员通用·解锁3种商品配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
       recipeTrio: 'Schalte insgesamt drei Warenrezepte frei. Tippe unter 「Forschung」 öfter auf 「Einmal forschen」. Jedes neue Warenrezept zählt.',
       // 用途：女管理员通用·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
@@ -609,8 +609,8 @@ export default {
       firstSeed: 'Ziel ist 「Zuckerrohr」. Unter 「Forschung」 auf 「Einmal forschen」 tippen.',
       // 用途：男管理员通用·首次换种（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstSwitch: 'Bisher haben wir Weizen. In der Forschung mit 「Einmal forschen」 「Zuckerrohr」 freischalten, dann auf dem Feld über 「Anbau wechseln」 wählen. Zwei Schritte.',
-      // 用途：男管理员通用·设置加工保留量｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      reserveStock: 'Es zählt die gespeicherte Menge über null. Öffne Artikeldetails und 「Verarbeitungsreserve」, gib die Menge ein und tippe auf 「Speichern」.',
+      // 用途：男管理员通用·设置留存数量｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      reserveStock: 'Es zählt die gespeicherte Menge über null. Öffne Artikeldetails und 「Mindestbestand」, gib die Menge ein und tippe auf 「Speichern」.',
       // 用途：男管理员通用·解锁3种商品配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
       recipeTrio: 'Es zählen drei freigeschaltete Warenrezepte, Produktion allein reicht nicht. Unter 「Forschung」 「Einmal forschen」 tippen. Nur neue Warenrezepte zählen.',
       // 用途：男管理员通用·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
@@ -711,8 +711,8 @@ export default {
         female: {
           // 用途：仓库管理员薇珀·首次出售｜上限：多行，单段建议全角 33 以内（管理员气泡）
           firstSale: 'Verkauf hier: Menge wählen und 「Verkauf bestätigen」. Einen erfüllten Auftrag über 「Liefern」 abzugeben zählt auch.',
-          // 用途：薇珀·设置加工保留量｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          reserveStock: 'Öffne Artikeldetails und 「Verarbeitungsreserve」. Gib eine Menge über null ein und tippe auf 「Speichern」. Wie viel du zurücklegst, entscheidest du.',
+          // 用途：薇珀·设置留存数量｜上限：多行，单段建议全角 33 以内（管理员气泡）
+          reserveStock: 'Öffne Artikeldetails und 「Mindestbestand」. Gib eine Menge über null ein und tippe auf 「Speichern」. Wie viel du zurücklegst, entscheidest du.',
           // 用途：薇珀·任务卡送来赚金币，{place} 为回去的页面，{button} 为要按的按钮｜上限：多行，单段建议全角 33 以内（管理员气泡）
           earn: 'Fehlt Gold? Such im Lager Waren zum 「Verkaufen」 aus. Sobald es reicht, geh zu 「{place}」 und tippe auf 「{button}」.',
           // 用途：薇珀·金币已够｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -721,8 +721,8 @@ export default {
         male: {
           // 用途：仓库管理员米昂·首次出售｜上限：多行，单段建议全角 33 以内（管理员气泡）
           firstSale: 'Also … im Lager 「Verkaufen」, Menge wählen und 「Verkauf bestätigen」. Ein vollständiger Auftrag über 「Liefern」 zählt … auch.',
-          // 用途：米昂·设置加工保留量｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          reserveStock: 'Für die Verarbeitung würde ich etwas zurücklegen. Öffne Artikeldetails und 「Verarbeitungsreserve」, gib eine Menge über null ein … dann 「Speichern」.',
+          // 用途：米昂·设置留存数量｜上限：多行，单段建议全角 33 以内（管理员气泡）
+          reserveStock: 'Für die Verarbeitung würde ich etwas zurücklegen. Öffne Artikeldetails und 「Mindestbestand」, gib eine Menge über null ein … dann 「Speichern」.',
           // 用途：米昂·任务卡送来赚金币｜上限：多行，单段建议全角 33 以内（管理员气泡）
           earn: 'Also … es fehlt noch Gold. Such Waren zum 「Verkaufen」. Wenn es reicht, geh zurück zu 「{place}」 und tippe auf 「{button}」.',
           // 用途：米昂·金币已够｜上限：多行，单段建议全角 33 以内（管理员气泡）

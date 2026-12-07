@@ -70,9 +70,9 @@ export default {
     },
     reserveStock: {
       // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
-      title: 'Definir reserva',
+      title: 'Estoque mínimo',
       // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
-      condition: 'Defina uma reserva de processamento maior que 0 para qualquer item',
+      condition: 'Defina um estoque mínimo maior que 0 para qualquer item',
     },
     addProcessor: {
       // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10

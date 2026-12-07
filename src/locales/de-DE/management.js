@@ -6,7 +6,7 @@ export default {
   units: {
     // 用途：金额数值后缀（仓库单价、统计金额、出售弹窗），{amount} 为已格式化数字｜上限：全角 8／半角 15
     coins: '{amount} Goldmünzen',
-    // 用途：件数数值后缀（图鉴每批产出、保留库存提示），{count} 为已格式化数字｜上限：全角 8／半角 15
+    // 用途：件数数值后缀（图鉴每批产出、留存库存提示），{count} 为已格式化数字｜上限：全角 8／半角 15
     pieces: '{count} Stk.',
     // 用途：等级数值后缀（仓库品质、图鉴商品等级徽章），{level} 为已格式化数字｜上限：全角 6／半角 11
     level: 'Stufe {level}',
@@ -100,11 +100,11 @@ export default {
       // 用途：出售与批量出售弹窗行名（行名区约 140px，16px 字）｜上限：全角 8／半角 15
       gain: 'Voraussichtlicher Erlös',
       // 用途：出售弹窗提示，{count} 为已格式化件数（弹窗宽约 280px，16px 字）｜上限：每行全角 17／半角 31，最多 2 行
-      reserveUse: 'Dabei werden {count} Stück aus der Reserve verkauft.',
+      reserveUse: 'Dabei werden {count} Stück aus dem Mindestbestand verkauft.',
       // 用途：出售弹窗行名（行名区约 140px，16px 字）｜上限：全角 8／半角 15
       remaining: 'Restbestand',
       // 用途：出售与批量出售价格变化提示（弹窗宽约 280px，16px 字）｜上限：每行全角 17／半角 31，最多 2 行
-      revised: 'Preis oder Reserve geändert. Prüfe beides und bestätige erneut.',
+      revised: 'Preis oder Mindestbestand geändert. Bitte erneut bestätigen.',
       // 用途：出售与批量出售确认按钮（两等分，约 137px，16px 字）｜上限：全角 8／半角 15
       confirm: 'Verkauf bestätigen',
       // 用途：确认出售按钮禁用原因（浮动提示，约 240px，15px 字）｜上限：全角 16／半角 29
@@ -135,21 +135,27 @@ export default {
       sell: 'Auswahl verkaufen',
     },
     reserve: {
-      // 用途：加工保留量弹窗标题与物品详情按钮（标题约 188px，26px 字）｜上限：全角 7／半角 13
-      title: 'Verarbeitungsreserve',
-      // 用途：加工保留量弹窗说明（弹窗宽约 280px，16px 字）｜上限：每行全角 17／半角 31，最多 2 行
-      hint: 'Dieser Vorrat muss nach dem Chargenstart im Lager bleiben.',
-      // 用途：加工保留量弹窗行名（行名区约 140px，16px 字）｜上限：全角 8／半角 15
+      // 用途：留存数量弹窗标题与物品详情按钮（标题约 188px，26px 字）｜上限：全角 7／半角 13
+      title: 'Mindestbestand',
+      // 用途：留存数量弹窗说明，右侧附「？」按钮（弹窗宽约 280px，16px 字）｜上限：每行全角 17／半角 31，最多 2 行
+      hint: 'Werkstätten nutzen nur den Überschuss; Verkauf und Aufträge frei.',
+      help: {
+        // 用途：留存数量弹窗「？」由当前页面管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
+        female: 'Sagen wir 100 Weizen: Die Mühle mahlt nur, was darüber liegt. Die 100 bleiben für Verkauf oder Aufträge. 0 heißt: nichts.',
+        // 用途：同上（男）｜上限：每行全角 17／半角 32，最多 4 行
+        male: 'Mit Mindestbestand nutzen Werkstätten nur den Überschuss. Bei 100 Weizen bleiben 100 für Verkauf oder Aufträge. 0 = keiner.',
+      },
+      // 用途：留存数量弹窗行名（行名区约 140px，16px 字）｜上限：全角 8／半角 15
       inventory: 'Lagerbestand',
-      // 用途：加工保留量弹窗数字上方标题（弹窗宽约 280px，16px 字）｜上限：全角 17／半角 31
-      amount: 'Reservemenge',
-      // 用途：加工保留量未输入时的占位（弹窗宽约 280px，16px 字）｜上限：全角 17／半角 31
-      placeholder: 'Reservemenge eingeben',
-      // 用途：加工保留量键盘按钮（三等分，约 89px，16px 字）｜上限：全角 5／半角 10
+      // 用途：留存数量弹窗数字上方标题（弹窗宽约 280px，16px 字）｜上限：全角 17／半角 31
+      amount: 'Mindestbestand',
+      // 用途：留存数量未输入时的占位（弹窗宽约 280px，16px 字）｜上限：全角 17／半角 31
+      placeholder: 'Mindestbestand eingeben',
+      // 用途：留存数量键盘按钮（三等分，约 89px，16px 字）｜上限：全角 5／半角 10
       clear: 'Leeren',
-      // 用途：加工保留量键盘按钮（三等分，约 89px，16px 字）｜上限：全角 5／半角 10
+      // 用途：留存数量键盘按钮（三等分，约 89px，16px 字）｜上限：全角 5／半角 10
       delete: 'Löschen',
-      // 用途：加工保留量保存按钮（两等分，约 137px，16px 字）｜上限：全角 8／半角 15
+      // 用途：留存数量保存按钮（两等分，约 137px，16px 字）｜上限：全角 8／半角 15
       save: 'Speichern',
       // 用途：「保存」禁用原因（浮动提示，约 240px，15px 字）｜上限：全角 16／半角 29
       needDigits: 'Gib zuerst eine Menge ein.',

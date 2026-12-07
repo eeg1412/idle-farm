@@ -1,5 +1,5 @@
 // 法国标准法语，覆盖 fr。
-// 经营分类词条：经营入口页、仓库（出售、批量管理、加工保留量、产出图表、市场行情）、图鉴、任务页、
+// 经营分类词条：经营入口页、仓库（出售、批量管理、留存数量、产出图表、市场行情）、图鉴、任务页、
 // 设置页（声音、存档导入导出与清除）、出售庄园、统计与出售庄园历史。
 // 上限按 320 逻辑像素竖屏估算：页面内容宽约 288px，卡片内容宽约 272px，弹窗内容宽约 280px，
 // 弹窗标题区约 188px（26px 字）。全角 = 宽 ÷ 字号，半角 = 宽 ÷（字号 × 0.55），均向下取整。
@@ -7,7 +7,7 @@ export default {
   units: {
     // 用途：金额数值后缀（仓库单价、统计金额、出售弹窗），{amount} 为已格式化数字｜上限：全角 8／半角 15
     coins: "{amount} pièces d’or",
-    // 用途：件数数值后缀（图鉴每批产出、保留库存提示），{count} 为已格式化数字｜上限：全角 8／半角 15
+    // 用途：件数数值后缀（图鉴每批产出、留存库存提示），{count} 为已格式化数字｜上限：全角 8／半角 15
     pieces: "{count} u.",
     // 用途：等级数值后缀（仓库品质、图鉴商品等级徽章），{level} 为已格式化数字｜上限：全角 6／半角 11
     level: "Niv. {level}",
@@ -101,11 +101,11 @@ export default {
       // 用途：出售与批量出售弹窗行名（行名区约 140px，16px 字）｜上限：全角 8／半角 15
       gain: "Recette estimée",
       // 用途：出售弹窗提示，{count} 为已格式化件数（弹窗宽约 280px，16px 字）｜上限：每行全角 17／半角 31，最多 2 行
-      reserveUse: "Cette vente utilisera {count} unités de la réserve.",
+      reserveUse: "Cette vente utilisera {count} unités du stock minimum.",
       // 用途：出售弹窗行名（行名区约 140px，16px 字）｜上限：全角 8／半角 15
       remaining: "Stock après vente",
       // 用途：出售与批量出售价格变化提示（弹窗宽约 280px，16px 字）｜上限：每行全角 17／半角 31，最多 2 行
-      revised: "Le prix ou la réserve a changé. Vérifiez et confirmez à nouveau.",
+      revised: "Prix ou stock minimum modifié. Vérifiez et confirmez.",
       // 用途：出售与批量出售确认按钮（两等分，约 137px，16px 字）｜上限：全角 8／半角 15
       confirm: "Confirmer",
       // 用途：确认出售按钮禁用原因（浮动提示，约 240px，15px 字）｜上限：全角 16／半角 29
@@ -136,21 +136,27 @@ export default {
       sell: "Vendre en lot",
     },
     reserve: {
-      // 用途：加工保留量弹窗标题与物品详情按钮（标题约 188px，26px 字）｜上限：全角 7／半角 13
-      title: "Réserve permanente",
-      // 用途：加工保留量弹窗说明（弹窗宽约 280px，16px 字）｜上限：每行全角 17／半角 31，最多 2 行
-      hint: "Ce stock doit rester disponible après le début d’un lot.",
-      // 用途：加工保留量弹窗行名（行名区约 140px，16px 字）｜上限：全角 8／半角 15
+      // 用途：留存数量弹窗标题与物品详情按钮（标题约 188px，26px 字）｜上限：全角 7／半角 13
+      title: "Stock minimum",
+      // 用途：留存数量弹窗说明，右侧附「？」按钮（弹窗宽约 280px，16px 字）｜上限：每行全角 17／半角 31，最多 2 行
+      hint: "Seul le surplus part en atelier ; vente et livraison libres.",
+      help: {
+        // 用途：留存数量弹窗「？」由当前页面管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
+        female: "Garde 100 Blé : le moulin ne moud que le surplus, et ces 100 restent pour la vente ou les commandes. À 0, rien n’est gardé.",
+        // 用途：同上（男）｜上限：每行全角 17／半角 32，最多 4 行
+        male: "Avec un stock minimum, les ateliers ne prennent que le surplus. 100 Blé gardés restent pour vente ou commandes. 0 = aucun.",
+      },
+      // 用途：留存数量弹窗行名（行名区约 140px，16px 字）｜上限：全角 8／半角 15
       inventory: "Stock actuel",
-      // 用途：加工保留量弹窗数字上方标题（弹窗宽约 280px，16px 字）｜上限：全角 17／半角 31
-      amount: "Quantité réservée",
-      // 用途：加工保留量未输入时的占位（弹窗宽约 280px，16px 字）｜上限：全角 17／半角 31
-      placeholder: "Saisissez la quantité",
-      // 用途：加工保留量键盘按钮（三等分，约 89px，16px 字）｜上限：全角 5／半角 10
+      // 用途：留存数量弹窗数字上方标题（弹窗宽约 280px，16px 字）｜上限：全角 17／半角 31
+      amount: "Stock minimum",
+      // 用途：留存数量未输入时的占位（弹窗宽约 280px，16px 字）｜上限：全角 17／半角 31
+      placeholder: "Saisissez le stock minimum",
+      // 用途：留存数量键盘按钮（三等分，约 89px，16px 字）｜上限：全角 5／半角 10
       clear: "Vider",
-      // 用途：加工保留量键盘按钮（三等分，约 89px，16px 字）｜上限：全角 5／半角 10
+      // 用途：留存数量键盘按钮（三等分，约 89px，16px 字）｜上限：全角 5／半角 10
       delete: "Supprimer",
-      // 用途：加工保留量保存按钮（两等分，约 137px，16px 字）｜上限：全角 8／半角 15
+      // 用途：留存数量保存按钮（两等分，约 137px，16px 字）｜上限：全角 8／半角 15
       save: "Enregistrer",
       // 用途：「保存」禁用原因（浮动提示，约 240px，15px 字）｜上限：全角 16／半角 29
       needDigits: "Saisissez une quantité",
