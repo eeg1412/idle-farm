@@ -239,6 +239,14 @@ export function unitPrice(world, id) {
   return Object.hasOwn(catalog.items, id) ? priceAtQuality(BigInt(item.price), qualityLevel(world, id)) : 0n;
 }
 
+// Cumulative effect of one tech at a given level; techOffer uses the same math for current/next.
+export function techEffectAt(key, level) {
+  if (!Object.hasOwn(techByKey, key)) return null;
+  if (key === 'delegation') return { effectKey: 'offlineLimit', unit: 'minutes', value: delegationTime(level) / 60000 };
+  const [effectKey, initial, step, unit, divisor = 1] = effectDefinitions[key] ?? ['costDiscount', 0, discountPerLevel, 'percent', 100];
+  return { effectKey, unit, value: (initial + level * step) / divisor };
+}
+
 export function techOffer(world, key) {
   if (!Object.hasOwn(techByKey, key)) return null;
   const definition = techByKey[key];
@@ -253,12 +261,9 @@ export function techOffer(world, key) {
   }
   const maxed = level >= maxLevel;
   const cost = maxed ? 0n : definition.costs[level];
-  const [effectKey, initial, step, unit, divisor = 1] = effectDefinitions[key] ?? ['costDiscount', 0, discountPerLevel, 'percent', 100];
   const nextLevel = Math.min(maxLevel, level + 1);
-  const effect = key === 'delegation'
-    ? { effectKey: 'offlineLimit', unit: 'minutes', current: delegationTime(level) / 60000, next: delegationTime(nextLevel) / 60000 }
-    : { effectKey, unit, current: (initial + level * step) / divisor,
-      next: (initial + nextLevel * step) / divisor };
+  const { effectKey, unit, value: current } = techEffectAt(key, level);
+  const effect = { effectKey, unit, current, next: techEffectAt(key, nextLevel).value };
   return { level, maxLevel, maxed, cost, eligible: !maxed && requires.length === 0,
     affordable: !maxed && world.researchPoints >= cost, requires, effect };
 }

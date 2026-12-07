@@ -4281,6 +4281,71 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         parent.addChild(line.stroke({ color: palette.line, width: 1 }));
         cursor += rowGap;
       },
+      // Read-only level list: owned rows muted, the next level highlighted; rows carry no hit areas.
+      levelTable(rows, { headings = [], icon } = {}) {
+        if (!rows.length) return;
+        const top = cursor;
+        const at = parent.children.length;
+        const line = inkGraphics();
+        const size = 14 * scale();
+        const iconSize = icon && hasIcon(icon) ? Math.round(18 * Math.min(scale(), 1.5)) : 0;
+        const iconRoom = iconSize ? iconSize + 4 : 0;
+        const narrow = width < 195 || scale() > 1.5;
+        let headerHeight = 0;
+        const columns = [];
+        if (!narrow) {
+          const levelWidth = Math.floor(width * 0.26);
+          const costWidth = Math.floor(width * 0.34);
+          columns.push([x + 6, levelWidth - 8, 'left'], [x + levelWidth, costWidth - 6, 'right'],
+            [x + levelWidth + costWidth, width - levelWidth - costWidth - 8, 'right']);
+          headings.forEach((label, index) => {
+            const [left, w, align] = columns[index];
+            textNode(parent, label, left, top + 3, w, { size: 13 * scale(), align, color: palette.muted });
+          });
+          headerHeight = Math.ceil(23 * scale());
+          cursor += headerHeight;
+        }
+        const rowHeight = Math.ceil(30 * scale());
+        for (const { level, cost, effect, state } of rows) {
+          const rowTop = cursor;
+          if (rowTop > top) line.moveTo(x, rowTop).lineTo(x + width, rowTop);
+          // Painted once the row height is known; added first so it stays under the row text.
+          const background = state === 'next' ? parent.addChild(inkGraphics()) : null;
+          // Owned rows dim the icon as well as the text so the whole row reads as muted.
+          const iconLayer = state === 'owned' ? parent.addChild(new Container()) : parent;
+          if (state === 'owned') { iconLayer.alpha = 0.5; iconLayer.eventMode = 'none'; }
+          const color = state === 'owned' ? palette.muted : palette.ink;
+          let height;
+          if (narrow) {
+            // Level on its own line, then icon + cost · effect; no column is dropped.
+            const a = textNode(parent, level, x + 6, rowTop + 4, width - 12, { size, weight: '750', color });
+            const valueTop = a.y + a.height + 2;
+            if (iconSize) drawImage(iconLayer, icon, x + 6, valueTop, iconSize, iconSize);
+            const b = textNode(parent, cost + ' · ' + effect, x + 6 + iconRoom, valueTop,
+              width - 12 - iconRoom, { size, weight: '800', color });
+            height = Math.max(b.y + b.height, valueTop + iconSize) - rowTop + 5;
+          } else {
+            const [[levelX, levelW], [costX, costW], [effectX, effectW]] = columns;
+            const a = textNode(parent, level, levelX, rowTop, levelW, { size, weight: '750', color, wrap: false });
+            const b = textNode(parent, cost, costX, rowTop, costW - iconRoom,
+              { size, weight: '800', color, align: 'right', wrap: false });
+            const c = textNode(parent, effect, effectX, rowTop, effectW,
+              { size, weight: '800', color, align: 'right', wrap: false });
+            height = Math.max(rowHeight, a.height + 6, b.height + 6, c.height + 6);
+            a.y = rowTop + (height - a.height) / 2;
+            c.y = rowTop + (height - c.height) / 2;
+            b.position.set(costX + costW - b.width, rowTop + (height - b.height) / 2);
+            if (iconSize) drawImage(iconLayer, icon, b.x - iconRoom, rowTop + (height - iconSize) / 2, iconSize, iconSize);
+          }
+          if (background) paintPanel(background, x + 1, rowTop + 1, width - 2, height - 1, palette.selection, null, 0);
+          cursor += height;
+        }
+        if (headerHeight) parent.setChildIndex(panel(parent, x + 1, top + 1, width - 2, headerHeight - 1, palette.pale, null, 5), at);
+        const border = panel(parent, x, top, width, cursor - top, palette.card, palette.line, 6);
+        parent.setChildIndex(border, at);
+        parent.addChild(line.stroke({ color: palette.line, width: 1 }));
+        cursor += rowGap;
+      },
       tile(id, label, onClick, { description } = {}) {
         const top = cursor;
         const size = Math.min(width - 20, 138);

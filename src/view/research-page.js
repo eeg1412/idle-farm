@@ -1,5 +1,5 @@
 import { catalog } from '../game/world.js';
-import { techDefinitions, techOffer } from '../game/advancement.js';
+import { techDefinitions, techEffectAt, techOffer } from '../game/advancement.js';
 import { qualityDrawCost, qualityDrawOffer } from '../game/quality.js';
 import { hoursLabel } from './management-pages.js';
 import { compact } from './numbers.js';
@@ -281,18 +281,21 @@ function renderQuality(ui) {
   })));
 }
 
+// Shared by the effect row and the level table; the table writes multipliers as `×{value}`.
+function formatTechEffect(key, { effectKey, unit }, value, { table = false } = {}) {
+  if (unit === 'minutes') return hoursLabel(value * 60);
+  // The unlock chance moves in 0.2% steps; rounding keeps binary fractions out of the label.
+  if (effectKey === 'unlockChance') return `${Number(Number(value).toFixed(2))}%`;
+  if (key === 'marketForecast') return t(value ? 'research.tech.viewable' : 'research.tech.locked');
+  if (key === 'basicResearchRate') return `${value}%`;
+  const shown = key === 'premiumSales' || key === 'merchantBargaining' ? value.toFixed(2) : value;
+  if (table && unit === 'multiplier') return t('research.tech.multiplierShort', { value: shown });
+  return unit === 'percent' ? `${shown}%` : `${shown} ${techUnitLabel(unit)}`;
+}
+
 function techEffect(offer, key) {
-  const { effectKey, current, next, unit } = offer.effect;
-  const unitText = techUnitLabel(unit);
-  const format = (value) => {
-    if (unit === 'minutes') return hoursLabel(value * 60);
-    // The unlock chance moves in 0.2% steps; rounding keeps binary fractions out of the label.
-    if (effectKey === 'unlockChance') return `${Number(Number(value).toFixed(2))}%`;
-    if (key === 'marketForecast') return t(value ? 'research.tech.viewable' : 'research.tech.locked');
-    if (key === 'basicResearchRate') return `${value}%`;
-    if (key === 'premiumSales' || key === 'merchantBargaining') return `${value.toFixed(2)} ${unitText}`;
-    return unit === 'percent' ? `${value}%` : `${value} ${unitText}`;
-  };
+  const { effectKey, current, next } = offer.effect;
+  const format = (value) => formatTechEffect(key, offer.effect, value);
   const from = format(current);
   const label = techEffectKeys.has(key) ? t('research.techEffects.' + key) : techEffectLabel(effectKey);
   return { label, value: offer.maxed ? from : { from, to: format(next) } };
@@ -339,10 +342,36 @@ function techDetails(ui, definition, state) {
   techRequirements(ui, definition);
   if (offer.maxed) {
     ui.row(t('research.common.advancedPoints'), compact(ui.w.researchPoints));
+    techLevelTable(ui, definition, offer);
     return;
   }
   ui.materialTable([{ id: 'research-point', label: t('research.common.advancedPoints'), owned: ui.w.researchPoints, needed: offer.cost }],
     { style: 'research' });
+  // Drawn before the upgrade button: the dialog pins trailing buttons as its fixed footer, so the
+  // table ends the scrolling content and the button keeps its footer place.
+  techLevelTable(ui, definition, offer);
+  techUpgradeButton(ui, definition, state, offer);
+}
+
+// Every level 1..max with its own cost and the cumulative effect at that level.
+function techLevelTable(ui, definition, offer) {
+  const rows = definition.costs.slice(0, offer.maxLevel).map((cost, index) => {
+    const level = index + 1;
+    const effect = techEffectAt(definition.key, level);
+    return {
+      level: levelText(compact(level)),
+      cost: compact(cost),
+      effect: formatTechEffect(definition.key, effect, effect.value, { table: true }),
+      state: level <= offer.level ? 'owned' : level === offer.level + 1 ? 'next' : 'normal',
+    };
+  });
+  ui.levelTable(rows, {
+    headings: [t('research.tech.tableLevel'), t('research.tech.tableCost'), t('research.tech.tableEffect')],
+    icon: 'research-point',
+  });
+}
+
+function techUpgradeButton(ui, definition, state, offer) {
   ui.buttons([
     {
       label: t(state.pending ? 'research.common.upgrading' : 'research.common.confirmUpgrade'), tone: 'gold',
