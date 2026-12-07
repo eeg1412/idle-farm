@@ -263,4 +263,26 @@ export default {
       male: 'Offlineproduktion wird bis zur Dauer der Vertretung angerechnet. Ein Ausbau verlängert diese Dauer.',
     },
   },
+  // 畜牧／水产／矿业支线任务（livestockIntro、buildLivestock、collectLivestock 及鱼塘、矿洞同类任务）的「？」讲解，
+  // 点击时该类尚无已解锁品种时替代 tasks 中的讲解；键为设施种类 L 养殖场／F 鱼塘／M 矿洞。
+  varietyLocked: {
+    L: {
+      // 用途：畜牧支线任务讲解，尚无牲畜品种（女声）｜上限：每行全角 17／半角 32，最多 4 行
+      female: 'Ein Stall braucht erst eine Tierart. Forsche ein paar Mal, vielleicht wird eine frei. Dann geht die Zucht los!',
+      // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+      male: 'Tierarten werden erforscht, vorher ist kein Stall kaufbar. Forsche mehrmals, mit Glück wird eine frei.',
+    },
+    F: {
+      // 用途：水产支线任务讲解，尚无鱼种（女声）｜上限：每行全角 17／半角 32，最多 4 行
+      female: 'Ein Fischteich braucht erst eine Fischart. Forsche ein paar Mal, vielleicht wird eine frei. Dann geht die Zucht los!',
+      // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+      male: 'Fischarten werden erforscht, vorher ist kein Fischteich kaufbar. Forsche mehrmals, mit Glück wird eine frei.',
+    },
+    M: {
+      // 用途：矿业支线任务讲解，尚无矿种（女声）｜上限：每行全角 17／半角 32，最多 4 行
+      female: 'Ein Bergwerk braucht erst ein Mineral. Forsche ein paar Mal, vielleicht wird eins frei. Dann geht der Abbau los!',
+      // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+      male: 'Minerale werden erforscht, vorher ist kein Bergwerk kaufbar. Forsche mehrmals, mit Glück wird eins frei.',
+    },
+  },
 };

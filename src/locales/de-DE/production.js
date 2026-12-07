@@ -55,6 +55,15 @@ export default {
     confirm: 'Kauf bestätigen',
     // 用途：购买按钮禁用原因提示（浮动提示 17px，宽约 260px）｜上限：全角 15／半角 27
     full: 'Ausbaugrenze erreicht',
+    // 用途：养殖场／鱼塘／矿洞购买按钮禁用原因提示，该类尚无已解锁品种（浮动提示 17px，宽约 260px）｜上限：全角 15／半角 27
+    varietyLocked: {
+      // 用途：养殖场｜上限：全角 15／半角 27
+      L: 'Erst Tierart erforschen',
+      // 用途：鱼塘｜上限：全角 15／半角 27
+      F: 'Erst Fischart erforschen',
+      // 用途：矿洞｜上限：全角 15／半角 27
+      M: 'Erst Mineral erforschen',
+    },
   },
   // 用途：时空胶囊加速对象名，代入「加速{place}」标题｜上限：全角 5／半角 9
   capsuleCategory: {
@@ -376,6 +385,15 @@ export default {
       F: 'Kaufe einen Fischteich, um die Zucht zu beginnen.',
       // 用途：矿洞页无矿洞的空状态｜上限：每行全角 19／半角 35，最多 2 行
       M: 'Kaufe ein Bergwerk, um mit dem Abbau zu beginnen.',
+    },
+    // 无设施且该类尚无已解锁品种时的空状态，下方带「前往研究」按钮（15px，宽约 290px）。
+    researchHint: {
+      // 用途：畜牧页空状态｜上限：每行全角 19／半角 35，最多 2 行
+      L: 'Forsche ein paar Mal, mit Glück wird eine Tierart frei.',
+      // 用途：鱼塘页空状态｜上限：每行全角 19／半角 35，最多 2 行
+      F: 'Forsche ein paar Mal, mit Glück wird eine Fischart frei.',
+      // 用途：矿洞页空状态｜上限：每行全角 19／半角 35，最多 2 行
+      M: 'Forsche ein paar Mal, mit Glück wird ein Mineral frei.',
     },
   },
   capsule: {

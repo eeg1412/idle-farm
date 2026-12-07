@@ -263,4 +263,26 @@ export default {
       male: "La production hors ligne est limitée par 「Durée hors ligne」. Montez son niveau pour prolonger cette durée.",
     },
   },
+  // 畜牧／水产／矿业支线任务（livestockIntro、buildLivestock、collectLivestock 及鱼塘、矿洞同类任务）的「？」讲解，
+  // 点击时该类尚无已解锁品种时替代 tasks 中的讲解；键为设施种类 L 养殖场／F 鱼塘／M 矿洞。
+  varietyLocked: {
+    L: {
+      // 用途：畜牧支线任务讲解，尚无牲畜品种（女声）｜上限：每行全角 17／半角 32，最多 4 行
+      female: "Pour acheter un enclos, il faut une race à élever. Fais quelques recherches, tu pourrais en débloquer une. Ensuite, place à l’élevage !",
+      // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+      male: "Les races animales se débloquent par la recherche, sans elles pas d’enclos. Lancez quelques recherches pour tenter votre chance.",
+    },
+    F: {
+      // 用途：水产支线任务讲解，尚无鱼种（女声）｜上限：每行全角 17／半角 32，最多 4 行
+      female: "Pour acheter un bassin, il faut des poissons à élever. Fais quelques recherches, tu pourrais en débloquer. Ensuite, place à l’élevage !",
+      // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+      male: "Les poissons se débloquent par la recherche, sans eux pas de bassin. Lancez quelques recherches pour tenter votre chance.",
+    },
+    M: {
+      // 用途：矿业支线任务讲解，尚无矿种（女声）｜上限：每行全角 17／半角 32，最多 4 行
+      female: "Pour acheter une mine, il faut un minerai à extraire. Fais quelques recherches, tu pourrais en débloquer un. Ensuite, place à l’extraction !",
+      // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+      male: "Les minerais se débloquent par la recherche, sans eux pas de mine. Lancez quelques recherches pour tenter votre chance.",
+    },
+  },
 };

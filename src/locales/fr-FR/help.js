@@ -3,8 +3,8 @@
 // 「」内为按钮或页面名称，界面按「」自动标红；译文中按钮名称须与对应按钮文字一致，并保留可识别的引号。
 // 「管理员气泡」：320 逻辑像素竖屏下管理员横幅气泡，文字宽约 165px，基准 14px 字，3 行内放下，超出整体缩小字号；
 // 单行约全角 11／半角 21，故正文上限写作「多行，单段建议全角 33 以内（管理员气泡）」。
-// 参数：{slot} 为「第 N 个 设施」短语（见 format.slot）；{name}、{item}、{goal} 为物品名；{purchase}、{button} 为按钮名；
-// {place} 为设施名或页面名；{target} 为目标等级；{what} 为扩建对象；{minutes}、{left} 为已格式化数字；{branch} 为来源分类名；
+// 参数：{slot} 为「第 N 个 设施」短语（见 format.slot）；{name}、{item} 为物品名；{purchase}、{button} 为按钮名；
+// {place} 为设施名或页面名；{target} 为目标等级；{what} 为扩建对象（addMore）或研究可解锁的对象类别（见 research.targets）；{minutes}、{left} 为已格式化数字；{branch} 为来源分类名；
 // {next} 为下一项任务的完整引导句；{text} 为引导正文。
 export default {
   format: {
@@ -418,39 +418,41 @@ export default {
       },
     },
   },
-  // 研究引导分句：按顺序拼接 need（有前置目标时）、here／go／away（所在页面）、lack／points（普通研发点不足时），各为完整句。
+  // 研究引导分句：按顺序拼接 here／go／away（所在页面）、lack／points（普通研发点不足时），各为完整句。
+  // {what} 为 targets 中的解锁对象类别；研究抽取有随机性，分句只说「有机会解锁」，不点名具体项目。
+  // 法语：targets 采用不带冠词、以辅音开头的复数名词，可直接接在 des／de／sans 之后。
   research: {
+    // 用途：研究引导分句与无品种购置提示中的解锁对象类别，按 L 牲畜／F 鱼／M 矿／IL 畜牧加工／IF 水产加工／IM 矿业加工／
+    // mixed 多来源商品／product 商品｜上限：每项全角 8／半角 15
+    targets: {
+      L: "races animales", F: "poissons", M: "minerais", IL: "recettes d’élevage", IF: "recettes de poisson", IM: "recettes minières",
+      mixed: "recettes multifilières", product: "recettes de produits",
+    },
     robot: {
-      // 用途：机器人·研究引导前置说明分句｜上限：单句建议全角 20 以内（管理员气泡）
-      dependency: "Prérequis de 「{goal}」 : 「{name}」.",
       // 用途：机器人·在研究页时的研究操作分句｜上限：单句建议全角 30 以内（管理员气泡）
-      here: "Dans 「Recherche」, appuyer sur 「Rechercher une fois」. 「{name}」 peut sortir.",
+      here: "Dans 「Recherche」, appuyer plusieurs fois sur 「Rechercher une fois」. Chance de débloquer des {what}.",
       // 用途：机器人·在其他页时的研究操作分句｜上限：单句建议全角 33 以内（管理员气泡）
-      away: "Dans Recherche, appuyer sur 「Rechercher une fois」. 「{name}」 peut sortir.",
+      away: "Dans Recherche, appuyer plusieurs fois sur 「Rechercher une fois」. Chance de débloquer des {what}.",
       // 用途：机器人·普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
       points: "Points de recherche ordinaires insuffisants. Livrer d’abord des commandes.",
     },
     female: {
-      // 用途：女管理员·研究引导前置说明分句｜上限：单句建议全角 20 以内（管理员气泡）
-      need: "Pour faire 「{goal}」, il faut d’abord 「{name}」.",
-      // 用途：女管理员·在研究页时的研究操作分句｜上限：单句建议全角 20 以内（管理员气泡）
-      here: "Ici, appuie sur 「Rechercher une fois」, 「{name}」 peut sortir.",
-      // 用途：女管理员·任务页引导（已带「前往」前缀）的研究操作分句｜上限：单句建议全角 22 以内（管理员气泡）
-      go: "Appuie sur 「Rechercher une fois」, 「{name}」 peut sortir.",
+      // 用途：女管理员·在研究页时的研究操作分句｜上限：单句建议全角 26 以内（管理员气泡）
+      here: "Ici, appuie plusieurs fois sur 「Rechercher une fois」, tu pourrais débloquer des {what}.",
+      // 用途：女管理员·任务页引导（已带「前往」前缀）的研究操作分句｜上限：单句建议全角 24 以内（管理员气泡）
+      go: "Appuie plusieurs fois sur 「Rechercher une fois」, tu pourrais débloquer des {what}.",
       // 用途：女管理员·在生产页时的研究操作分句｜上限：单句建议全角 24 以内（管理员气泡）
-      away: "Dans Recherche, appuie sur 「Rechercher une fois」, 「{name}」 peut sortir.",
+      away: "Fais quelques recherches dans Recherche, tu pourrais débloquer des {what}.",
       // 用途：女管理员·普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
       lack: "Pas assez de points de recherche ordinaires. Livre d’abord des commandes.",
     },
     male: {
-      // 用途：男管理员·研究引导前置说明分句｜上限：单句建议全角 20 以内（管理员气泡）
-      need: "「{goal}」 exige d’abord 「{name}」.",
-      // 用途：男管理员·在研究页时的研究操作分句｜上限：单句建议全角 20 以内（管理员气泡）
-      here: "「Rechercher une fois」, avec un peu de chance 「{name}」.",
-      // 用途：男管理员·任务页引导（已带「前往」前缀）的研究操作分句｜上限：单句建议全角 22 以内（管理员气泡）
-      go: "「Rechercher une fois」, avec un peu de chance 「{name}」.",
+      // 用途：男管理员·在研究页时的研究操作分句｜上限：单句建议全角 24 以内（管理员气泡）
+      here: "Appuie plusieurs fois sur 「Rechercher une fois」, avec un peu de chance des {what} se débloquent.",
+      // 用途：男管理员·任务页引导（已带「前往」前缀）的研究操作分句｜上限：单句建议全角 24 以内（管理员气泡）
+      go: "「Rechercher une fois」 plusieurs fois, avec un peu de chance des {what} se débloquent.",
       // 用途：男管理员·在生产页时的研究操作分句｜上限：单句建议全角 24 以内（管理员气泡）
-      away: "Recherche → 「Rechercher une fois」, avec un peu de chance 「{name}」.",
+      away: "Recherche → plusieurs recherches, avec un peu de chance des {what} se débloquent.",
       // 用途：男管理员·普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
       lack: "Points de recherche ordinaires insuffisants. Livre des commandes.",
     },
@@ -458,7 +460,8 @@ export default {
   // 新手任务引导，按任务 ID。robot、female、male 为通用版本（female／male 由任务管理员等未专设台词的角色使用）；
   // roles.<角色> 为该角色专设台词，缺少的条目回退到同性别通用版本。
   // orderWaiting 三种形态：无后续任务、Next 接下一项引导、Go 先说前往的页面再接引导。
-  // recipeNext、collectLocked、processingLocked、mixedLocked 之后接研究引导分句；breadLack 之后接普通研发点不足分句。
+  // recipeNext、collectLocked、processingLocked、mixedLocked、purchaseLocked 之后接研究引导分句；breadLack 之后接普通研发点不足分句。
+  // purchaseLocked：养殖场／鱼塘／矿洞所属类别尚无已解锁品种、不能购置时，{what} 为解锁对象类别（见 research.targets），{purchase} 为购置按钮名。
   tasks: {
     robot: {
       // 用途：机器人·「解锁乡村面包」任务引导｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -501,6 +504,8 @@ export default {
       processingLocked: "{branch} : aucune recette de préparation débloquée.",
       // 用途：机器人·多来源商品配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
       mixedLocked: "Aucune recette de produit à sources multiples débloquée.",
+      // 用途：机器人·该类无已解锁品种、不能购置，之后接研发引导分句｜上限：单句建议全角 18 以内（管理员气泡）
+      purchaseLocked: "Pas encore de {what} disponibles. 「{purchase}」 impossible.",
       // 用途：机器人·出售庄园产值未达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
       newFarmGate: "Valeur totale produite insuffisante pour la cession. Continuer à produire. Ensuite, dans 「Vendre le manoir」, vérifier le gain et les réinitialisations, puis 「Confirmer」.",
       // 用途：机器人·出售庄园产值已达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -521,6 +526,8 @@ export default {
       earnDone: "Solde suffisant. Revenir à 「{place}」 et appuyer sur 「{button}」.",
       // 用途：机器人·研究页该任务目标已解锁，{place} 为生产页｜上限：多行，单段建议全角 33 以内（管理员气泡）
       researchDone: "Objectif débloqué. Revenir à 「{place}」 pour programmer la production.",
+      // 用途：机器人·研究页该购置任务所需品种已解锁，{place} 为设施页，{purchase} 为购置按钮名｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      researchDonePurchase: "Variété débloquée. Revenir à 「{place}」 et appuyer sur 「{purchase}」.",
     },
     female: {
       // 用途：女管理员通用·解锁乡村面包配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -561,6 +568,8 @@ export default {
       processingLocked: "{branch} : aucune recette de préparation pour le moment.",
       // 用途：女管理员通用·多来源商品配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
       mixedLocked: "Il manque une recette de produit à sources multiples.",
+      // 用途：女管理员通用·该类无已解锁品种、不能购置，之后接研发引导分句｜上限：单句建议全角 18 以内（管理员气泡）
+      purchaseLocked: "Pas encore de {what}, 「{purchase}」 devra attendre.",
       // 用途：女管理员通用·出售庄园产值未达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
       newFarmGate: "Continue à produire pour atteindre le seuil de cession. Ensuite, ouvre 「Vendre le manoir」, regarde le gain et les réinitialisations, puis fais 「Confirmer」.",
       // 用途：女管理员通用·出售庄园产值已达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -615,6 +624,8 @@ export default {
       processingLocked: "{branch} : aucune recette de préparation.",
       // 用途：男管理员通用·多来源商品配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
       mixedLocked: "Aucune recette de produit à sources multiples.",
+      // 用途：男管理员通用·该类无已解锁品种、不能购置，之后接研发引导分句｜上限：单句建议全角 18 以内（管理员气泡）
+      purchaseLocked: "Sans {what}, pas de 「{purchase}」 pour l’instant.",
       // 用途：男管理员通用·出售庄园产值未达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
       newFarmGate: "Continue à produire pour atteindre le seuil de cession. Ouvre 「Vendre le manoir」, vérifie le gain et les réinitialisations, puis fais 「Confirmer」.",
       // 用途：男管理员通用·出售庄园产值已达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -648,17 +659,21 @@ export default {
           // 用途：芙缇·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
           recipeNext: "Débloquons une autre recette de produit fini !",
           // 用途：芙缇·分支品种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-          collectLocked: "{branch} : commence par cette recherche pour les variétés !",
+          collectLocked: "{branch} : les variétés se cachent dans la recherche !",
           // 用途：芙缇·分支加工配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
           processingLocked: "{branch} : envie de voir la recette de préparation ?",
           // 用途：芙缇·多来源商品配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
           mixedLocked: "Qu’est-ce qu’on pourrait fabriquer en mêlant plusieurs sources ?",
+          // 用途：芙缇·该类无已解锁品种、不能购置，之后接研发引导分句｜上限：单句建议全角 18 以内（管理员气泡）
+          purchaseLocked: "Sans {what}, pas question de 「{purchase}」 !",
           // 用途：芙缇·首次经营改良高级研发点不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
           firstTechPoints: "Comment avoir des points de recherche avancés ? Avec 「Vendre le manoir」 ! Ensuite, dans 「Améliorations」, fais 「Confirmer」.",
           // 用途：芙缇·代管时长高级研发点不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
           delegationTechPoints: "Tu veux produire plus longtemps hors ligne ? 「Vendre le manoir」 donne des points de recherche avancés. Puis choisis 「Durée hors ligne」 et fais 「Confirmer」.",
           // 用途：芙缇·该任务目标已解锁，{place} 为生产页｜上限：多行，单段建议全角 33 以内（管理员气泡）
           researchDone: "C’est débloqué ! Retourne à 「{place}」, programme la production et regarde ce que ça donne !",
+          // 用途：芙缇·购置任务所需品种已解锁，{place} 为设施页，{purchase} 为购置按钮名｜上限：多行，单段建议全角 33 以内（管理员气泡）
+          researchDonePurchase: "La variété est débloquée ! Retourne à 「{place}」, appuie sur 「{purchase}」 et c’est parti !",
         },
         male: {
           // 用途：研发管理员伊珞·研究页解锁乡村面包配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -676,17 +691,21 @@ export default {
           // 用途：伊珞·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
           recipeNext: "Il faut atteindre trois recettes de produits finis.",
           // 用途：伊珞·分支品种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-          collectLocked: "{branch} : commence par cette recherche pour les variétés.",
+          collectLocked: "{branch} : les variétés se débloquent par la recherche.",
           // 用途：伊珞·分支加工配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-          processingLocked: "{branch} : il manque une recette de préparation. Regarde celle-ci.",
+          processingLocked: "{branch} : il manque encore une recette de préparation.",
           // 用途：伊珞·多来源商品配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-          mixedLocked: "Pour les produits à sources multiples, commence par cette recette.",
+          mixedLocked: "Aucune recette de produit à sources multiples pour l’instant.",
+          // 用途：伊珞·该类无已解锁品种、不能购置，之后接研发引导分句｜上限：单句建议全角 18 以内（管理员气泡）
+          purchaseLocked: "Sans {what}, 「{purchase}」 n’est pas encore possible.",
           // 用途：伊珞·首次经营改良高级研发点不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
           firstTechPoints: "Seul 「Vendre le manoir」 donne des points de recherche avancés. Ensuite, dans 「Améliorations」, fais 「Confirmer」.",
           // 用途：伊珞·代管时长高级研发点不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
           delegationTechPoints: "Seul 「Vendre le manoir」 donne des points de recherche avancés. Ensuite, dans 「Améliorations」, choisis 「Durée hors ligne」 et fais 「Confirmer」.",
           // 用途：伊珞·该任务目标已解锁，{place} 为生产页｜上限：多行，单段建议全角 33 以内（管理员气泡）
           researchDone: "C’est débloqué. Retourne à 「{place}」 pour programmer la production.",
+          // 用途：伊珞·购置任务所需品种已解锁，{place} 为设施页，{purchase} 为购置按钮名｜上限：多行，单段建议全角 33 以内（管理员气泡）
+          researchDonePurchase: "La variété est déjà débloquée. Retourne à 「{place}」 et appuie sur 「{purchase}」.",
         },
       },
       warehouse: {
@@ -766,22 +785,46 @@ export default {
         },
       },
       livestock: {
-        // 用途：米绒·畜牧品种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-        female: { collectLocked: "Débloque d’abord une variété à élever !" },
-        // 用途：塔珀·畜牧品种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-        male: { collectLocked: "Il reste à étudier une variété." },
+        female: {
+          // 用途：米绒·畜牧品种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
+          collectLocked: "Débloque d’abord une variété à élever !",
+          // 用途：米绒·无牲畜品种、不能购买养殖场，之后接研发引导分句｜上限：单句建议全角 18 以内（管理员气泡）
+          purchaseLocked: "Pas encore de petites bêtes à élever, l’enclos attendra !",
+        },
+        male: {
+          // 用途：塔珀·畜牧品种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
+          collectLocked: "Il reste à étudier une variété.",
+          // 用途：塔珀·无牲畜品种、不能购买养殖场，之后接研发引导分句｜上限：单句建议全角 18 以内（管理员气泡）
+          purchaseLocked: "Pas encore de race à élever, l’enclos peut attendre.",
+        },
       },
       fish: {
-        // 用途：缇澜·鱼种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-        female: { collectLocked: "Débloque d’abord une espèce de poisson, après je prends le relais !" },
-        // 用途：泊恩·鱼种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-        male: { collectLocked: "À attendre sans poisson, tu ne pêcheras rien." },
+        female: {
+          // 用途：缇澜·鱼种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
+          collectLocked: "Débloque d’abord une espèce de poisson, après je prends le relais !",
+          // 用途：缇澜·无鱼种、不能购买鱼塘，之后接研发引导分句｜上限：单句建议全角 18 以内（管理员气泡）
+          purchaseLocked: "Pas de poissons à élever, le bassin attendra !",
+        },
+        male: {
+          // 用途：泊恩·鱼种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
+          collectLocked: "À attendre sans poisson, tu ne pêcheras rien.",
+          // 用途：泊恩·无鱼种、不能购买鱼塘，之后接研发引导分句｜上限：单句建议全角 18 以内（管理员气泡）
+          purchaseLocked: "Sans poissons, un bassin, c’est juste de l’eau.",
+        },
       },
       mine: {
-        // 用途：诺珥·矿种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-        female: { collectLocked: "… Débloque d’abord un minerai." },
-        // 用途：赛穆·矿种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-        male: { collectLocked: "Étudie d’abord un minerai, puis lance l’extraction." },
+        female: {
+          // 用途：诺珥·矿种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
+          collectLocked: "… Débloque d’abord un minerai.",
+          // 用途：诺珥·无矿种、不能购买矿洞，之后接研发引导分句｜上限：单句建议全角 18 以内（管理员气泡）
+          purchaseLocked: "… Pas de minerai. La mine, pas encore.",
+        },
+        male: {
+          // 用途：赛穆·矿种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
+          collectLocked: "Étudie d’abord un minerai, puis lance l’extraction.",
+          // 用途：赛穆·无矿种、不能购买矿洞，之后接研发引导分句｜上限：单句建议全角 18 以内（管理员气泡）
+          purchaseLocked: "Aucun minerai pour l’instant, impossible d’acheter une mine.",
+        },
       },
       processing: {
         // 用途：芮塔·分支加工配方未解锁，{branch} 为来源分类，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
@@ -947,6 +990,8 @@ export default {
   robotCharacter: {
     // 用途：机器人·尚无田地／养殖场／鱼塘／矿洞时的购置提示，{purchase} 为购置按钮名｜上限：多行，单段建议全角 33 以内（管理员气泡）
     purchase: "Sélectionner 「{purchase}」. Vérifier le prix et appuyer sur 「Confirmer l’achat」.",
+    // 用途：机器人·尚无养殖场／鱼塘／矿洞且该类无已解锁品种时的提示，{what} 为解锁对象类别（见 research.targets）｜上限：多行，单段建议全角 33 以内（管理员气泡）
+    purchaseLocked: "Aucun élément disponible parmi les {what}. Dans Recherche, appuyer plusieurs fois sur 「Rechercher une fois」. Déblocage possible.",
     // 用途：机器人·仓库页某物品今日售价下调，{name} 为物品名｜上限：多行，单段建议全角 33 以内（管理员气泡）
     warehouseDown: "Le prix de 「{name}」 baisse aujourd’hui à l’Entrepôt. Appuyer sur 「Vendre」 pour voir la quantité et le prix.",
     // 用途：机器人·仓库页某物品今日售价上调｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -964,7 +1009,8 @@ export default {
       none: "Aucune commande en cours. Les nouvelles commandes s’afficheront ici.",
     },
   },
-  // 各角色在自己页面的情境提示（help）。none：尚无设施；empty：有空位；missing：工位缺料（{name} 为材料）；idle：工位闲置。
+  // 各角色在自己页面的情境提示（help）。none：尚无设施；locked：尚无设施且该类无已解锁品种；empty：有空位；
+  // missing：工位缺料（{name} 为材料）；idle：工位闲置。
   character: {
     tasks: {
       // 用途：露斐·下一项任务提示，{name} 为任务名｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -984,12 +1030,16 @@ export default {
         empty: "Cet enclos est libre ! Appuie sur 「Lancer l’élevage」 et va choisir une petite bête !",
         // 用途：米绒·尚无养殖场｜上限：多行，单段建议全角 33 以内（管理员气泡）
         none: "Ajoute un enclos ! 「Acheter un enclos」 → 「Confirmer l’achat」. Ensuite, place aux petites bêtes !",
+        // 用途：米绒·尚无养殖场且无牲畜品种｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        locked: "Pas encore de petites bêtes à élever ! Fais quelques recherches dans Recherche, tu pourrais débloquer des races animales !",
       },
       male: {
         // 用途：塔珀·有空栏｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: "Cet enclos est libre. Appuie sur 「Lancer l’élevage」 et choisis le bon animal.",
         // 用途：塔珀·尚无养殖场｜上限：多行，单段建议全角 33 以内（管理员气泡）
         none: "Il faut un enclos pour accueillir les bêtes. 「Acheter un enclos」, puis 「Confirmer l’achat」 si le prix te va.",
+        // 用途：塔珀·尚无养殖场且无牲畜品种｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        locked: "Pas encore de race à élever. Fais quelques recherches dans Recherche, tu pourrais débloquer des races animales.",
       },
     },
     field: {
@@ -1012,12 +1062,16 @@ export default {
         empty: "… Mine vide. Appuie sur 「Extraire」 et choisis un minerai.",
         // 用途：诺珥·尚无矿洞｜上限：多行，单段建议全角 33 以内（管理员气泡）
         none: "… Il faut une mine. 「Acheter une mine」, puis 「Confirmer l’achat」.",
+        // 用途：诺珥·尚无矿洞且无矿种｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        locked: "… Pas de minerai. Recherche, plusieurs fois. Peut-être un déblocage.",
       },
       male: {
         // 用途：赛穆·有空矿洞｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: "La mine est prête. Il manque le type de minerai. Appuie sur 「Extraire」 et fais ton choix.",
         // 用途：赛穆·尚无矿洞｜上限：多行，单段建议全角 33 以内（管理员气泡）
         none: "Il faut une mine pour extraire. 「Acheter une mine」, vérifie le prix, puis 「Confirmer l’achat」.",
+        // 用途：赛穆·尚无矿洞且无矿种｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        locked: "Aucun minerai, la mine ne peut pas encore être achetée. Fais quelques recherches dans Recherche, tu pourrais débloquer des minerais.",
       },
     },
     fish: {
@@ -1026,12 +1080,16 @@ export default {
         empty: "Ce bassin, je m’en charge ! Appuie sur 「Lancer l’élevage」 et choisis un poisson.",
         // 用途：缇澜·尚无鱼塘｜上限：多行，单段建议全角 33 以内（管理员气泡）
         none: "Pour les poissons, il faut un bassin ! 「Acheter un bassin」, puis 「Confirmer l’achat」 !",
+        // 用途：缇澜·尚无鱼塘且无鱼种｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        locked: "Pas de poissons à élever ! Fais quelques recherches dans Recherche, tu pourrais en débloquer. Ensuite, je m’en occupe !",
       },
       male: {
         // 用途：泊恩·有空塘｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: "Le bassin est prêt. Les poissons manquent à l’appel. Appuie sur 「Lancer l’élevage」 et choisis-en un.",
         // 用途：泊恩·尚无鱼塘｜上限：多行，单段建议全角 33 以内（管理员气泡）
         none: "Il faut un bassin pour les poissons. 「Acheter un bassin」, puis 「Confirmer l’achat」 si le prix te plaît.",
+        // 用途：泊恩·尚无鱼塘且无鱼种｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        locked: "Sans poissons, un bassin, c’est juste de l’eau. Fais quelques recherches dans Recherche, tu pourrais en débloquer.",
       },
     },
     processing: {

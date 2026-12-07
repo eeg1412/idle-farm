@@ -263,4 +263,26 @@ export default {
       male: 'Offline production is limited by management time. Upgrade it to extend that time.',
     },
   },
+  // 畜牧／水产／矿业支线任务（livestockIntro、buildLivestock、collectLivestock 及鱼塘、矿洞同类任务）的「？」讲解，
+  // 点击时该类尚无已解锁品种时替代 tasks 中的讲解；键为设施种类 L 养殖场／F 鱼塘／M 矿洞。
+  varietyLocked: {
+    L: {
+      // 用途：畜牧支线任务讲解，尚无牲畜品种（女声）｜上限：每行全角 17／半角 32，最多 4 行
+      female: 'You can buy a pen once you have a breed to raise. Research a few times on the Research page for a chance to unlock one!',
+      // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+      male: 'Animal breeds are unlocked by research. No pen can be bought before that. Research a few times for a chance to unlock one.',
+    },
+    F: {
+      // 用途：水产支线任务讲解，尚无鱼种（女声）｜上限：每行全角 17／半角 32，最多 4 行
+      female: 'You can buy a fishery once you have a fish species. Research a few times on the Research page for a chance to unlock one!',
+      // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+      male: 'Fish species are unlocked by research. No fishery can be bought before that. Research a few times for a chance to unlock one.',
+    },
+    M: {
+      // 用途：矿业支线任务讲解，尚无矿种（女声）｜上限：每行全角 17／半角 32，最多 4 行
+      female: 'You can buy a mine once you have an ore type. Research a few times on the Research page for a chance to unlock one!',
+      // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+      male: 'Ore types are unlocked by research. No mine can be bought before that. Research a few times for a chance to unlock one.',
+    },
+  },
 };

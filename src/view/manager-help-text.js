@@ -42,47 +42,45 @@ export function productionHelpCopy(speaker, type, details) {
   return productionLine('tasks', voice.gender, type, details);
 }
 
-// Research guidance pieces. d.name: the item research draws can unlock now; d.goal: the item it leads to
-// ('' when the same); d.points: basic research points are short of one draw.
+// Research guidance pieces. d.what: the kind of item research draws may unlock (help.research.targets);
+// draws are random, so no single item is named. d.points: basic research points are short of one draw.
 // mode 'here' (research page), 'go' (after a destination prefix) or 'away' (other pages).
 function researchGuide(d, male, mode) {
-  const base = 'help.research.' + (male ? 'male' : 'female') + '.';
-  return (d.goal ? t(base + 'need', { goal: d.goal, name: d.name }) : '') + t(base + mode, { name: d.name })
-    + researchLack(d, male);
+  return t('help.research.' + (male ? 'male' : 'female') + '.' + mode, { what: d.what }) + researchLack(d, male);
 }
 function researchLack(d, male) {
   return d.points ? t('help.research.' + (male ? 'male' : 'female') + '.lack') : '';
 }
 
 function robotResearchGuide(d, page) {
-  const dependency = d.goal ? t('help.research.robot.dependency', { goal: d.goal, name: d.name }) : '';
   const points = d.points ? t('help.research.robot.points') : '';
-  return dependency + t('help.research.robot.' + (page === '研究' ? 'here' : 'away'), { name: d.name }) + points;
+  return t('help.research.robot.' + (page === '研究' ? 'here' : 'away'), { what: d.what }) + points;
 }
 
 // Task guidance. Entries per voice; specialized role tables fall back to the voice's general table.
 const generalTaskTypes = ['breadRecipe', 'firstOrder', 'orderProduction', 'orderWaiting', 'orderReady', 'orderStock', 'breadLack',
   'firstSale', 'firstSeed', 'firstSwitch', 'reserveStock', 'recipeTrio', 'recipeNext', 'codex20', 'collectLocked',
-  'processingLocked', 'mixedLocked', 'newFarmGate', 'newFarm', 'newFarmLocked', 'firstTech', 'delegationTech',
+  'processingLocked', 'mixedLocked', 'purchaseLocked', 'newFarmGate', 'newFarm', 'newFarmLocked', 'firstTech', 'delegationTech',
   'firstTechPoints', 'delegationTechPoints'];
-const robotTaskTypes = [...generalTaskTypes, 'earn', 'earnDone', 'researchDone'];
+const robotTaskTypes = [...generalTaskTypes, 'earn', 'earnDone', 'researchDone', 'researchDonePurchase'];
 const researchTaskTypes = ['breadRecipe', 'firstSeed', 'recipeTrio', 'firstTech', 'delegationTech', 'breadLack', 'recipeNext',
-  'collectLocked', 'processingLocked', 'mixedLocked', 'firstTechPoints', 'delegationTechPoints', 'researchDone'];
+  'collectLocked', 'processingLocked', 'mixedLocked', 'purchaseLocked', 'firstTechPoints', 'delegationTechPoints', 'researchDone',
+  'researchDonePurchase'];
 const roleTaskTypes = {
   research: say(researchTaskTypes, researchTaskTypes),
   warehouse: say(['firstSale', 'reserveStock', 'earn', 'earnDone'], ['firstSale', 'reserveStock', 'earn', 'earnDone']),
   estate: say(['codex20', 'newFarmGate', 'newFarm', 'newFarmLocked'], ['codex20', 'newFarmGate', 'newFarm', 'newFarmLocked']),
   orders: say(['firstOrder', 'orderProduction', 'orderWaiting', 'orderStock', 'orderReady'], ['firstOrder']),
   field: say(['firstSwitch'], ['firstSwitch']),
-  livestock: say(['collectLocked'], ['collectLocked']),
-  fish: say(['collectLocked'], ['collectLocked']),
-  mine: say(['collectLocked'], ['collectLocked']),
+  livestock: say(['collectLocked', 'purchaseLocked'], ['collectLocked', 'purchaseLocked']),
+  fish: say(['collectLocked', 'purchaseLocked'], ['collectLocked', 'purchaseLocked']),
+  mine: say(['collectLocked', 'purchaseLocked'], ['collectLocked', 'purchaseLocked']),
   processing: say(['processingLocked'], ['processingLocked']),
   refining: say(['mixedLocked'], ['mixedLocked']),
 };
 // The research step mode each table's locked-item lines continue with.
 const researchModes = { research: 'here', livestock: 'away', fish: 'away', mine: 'away', processing: 'away', refining: 'away' };
-const lockedTypes = new Set(['recipeNext', 'collectLocked', 'processingLocked', 'mixedLocked']);
+const lockedTypes = new Set(['recipeNext', 'collectLocked', 'processingLocked', 'mixedLocked', 'purchaseLocked']);
 
 function taskParams(details) {
   return { ...details, place: details.page ? pageLabel(details.page) : '' };
@@ -164,12 +162,15 @@ export function contextHelpCopy(role, gender, type, details) {
 }
 
 const robotPurchase = (kind) => t('help.robotCharacter.purchase', { purchase: t('help.purchases.' + kind) });
+// 'locked': no facility yet and no unlocked variety of its kind, so research comes before the purchase.
+const robotFacilityHelp = (kind) => (entry) => entry === 'locked'
+  ? t('help.robotCharacter.purchaseLocked', { what: t('help.research.targets.' + kind) }) : robotPurchase(kind);
 
 export const robotCharacterHelpCopy = {
   field: () => robotPurchase('C'),
-  livestock: () => robotPurchase('L'),
-  fish: () => robotPurchase('F'),
-  mine: () => robotPurchase('M'),
+  livestock: robotFacilityHelp('L'),
+  fish: robotFacilityHelp('F'),
+  mine: robotFacilityHelp('M'),
   warehouse: (name, rate) => t(rate < 0 ? 'help.robotCharacter.warehouseDown' : 'help.robotCharacter.warehouseUp', { name }),
   research: () => t('help.robotCharacter.research'),
   merchant: () => t('help.robotCharacter.merchant'),
@@ -178,7 +179,10 @@ export const robotCharacterHelpCopy = {
 
 const characterLine = (role, gender, entry, params) => t('help.character.' + role + '.' + gender + '.' + entry, params);
 const byGender = (line) => say((...args) => line('female', ...args), (...args) => line('male', ...args));
-const facilityHelp = (role) => byGender((gender, kind) => characterLine(role, gender, kind === 'empty' ? 'empty' : 'none'));
+// Entries: 'empty' (a slot is free), 'locked' (no facility and no unlocked variety of its kind; livestock, fish and
+// mine only), otherwise 'none' (no facility yet).
+const facilityHelp = (role) => byGender((gender, kind) => characterLine(role, gender,
+  kind === 'empty' ? 'empty' : kind === 'locked' && role !== 'field' ? 'locked' : 'none'));
 const workshopHelp = (role) => byGender((gender, name) => name
   ? characterLine(role, gender, 'missing', { name }) : characterLine(role, gender, 'idle'));
 

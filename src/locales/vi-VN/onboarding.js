@@ -260,4 +260,26 @@ export default {
       male: 'Sản xuất ngoại tuyến tính theo Thời gian trông nom. Nâng cấp để kéo dài thời gian được tính.',
     },
   },
+  // 畜牧／水产／矿业支线任务（livestockIntro、buildLivestock、collectLivestock 及鱼塘、矿洞同类任务）的「？」讲解，
+  // 点击时该类尚无已解锁品种时替代 tasks 中的讲解；键为设施种类 L 养殖场／F 鱼塘／M 矿洞。
+  varietyLocked: {
+    L: {
+      // 用途：畜牧支线任务讲解，尚无牲畜品种（女声）｜上限：每行全角 17／半角 32，最多 4 行
+      female: 'Có giống để nuôi mới mua được trại chăn nuôi. Sang trang Nghiên cứu thử vài lần, có cơ hội mở giống vật nuôi, mở rồi là nuôi được ngay nhé.',
+      // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+      male: 'Giống vật nuôi mở bằng nghiên cứu, chưa mở thì chưa mua được trại chăn nuôi. Sang trang Nghiên cứu thử vài lần, có cơ hội mở.',
+    },
+    F: {
+      // 用途：水产支线任务讲解，尚无鱼种（女声）｜上限：每行全角 17／半角 32，最多 4 行
+      female: 'Có giống cá để nuôi mới mua được ao cá. Sang trang Nghiên cứu thử vài lần, có cơ hội mở giống cá, mở rồi là nuôi được ngay nhé.',
+      // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+      male: 'Giống cá mở bằng nghiên cứu, chưa mở thì chưa mua được ao cá. Sang trang Nghiên cứu thử vài lần, có cơ hội mở.',
+    },
+    M: {
+      // 用途：矿业支线任务讲解，尚无矿种（女声）｜上限：每行全角 17／半角 32，最多 4 行
+      female: 'Có loại khoáng sản để đào mới mua được mỏ. Sang trang Nghiên cứu thử vài lần, có cơ hội mở loại khoáng sản, mở rồi là khai thác được ngay nhé.',
+      // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+      male: 'Loại khoáng sản mở bằng nghiên cứu, chưa mở thì chưa mua được mỏ. Sang trang Nghiên cứu thử vài lần, có cơ hội mở.',
+    },
+  },
 };

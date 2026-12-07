@@ -145,8 +145,9 @@ function coinShortfall(cost, coins) {
   return t('production.reason.coinsMissing', { amount: compact(cost - coins) });
 }
 
-// Purchases are blocked either by the slot limit or by coins.
-function purchaseReason(quote, coins) {
+// Purchases are blocked by a missing variety of the facility's kind first, then by the slot limit or by coins.
+function purchaseReason(quote, coins, kind) {
+  if (quote?.varietyLocked) return t('production.purchase.varietyLocked.' + kind);
   return quote?.atLimit ? t('production.purchase.full') : coinShortfall(quote?.cost, coins);
 }
 
@@ -469,7 +470,7 @@ function purchaseFacility(ui, kind) {
     dlg.row(t('production.purchase.countAfter'), compact(BigInt(dlg.w.facilities[kind].length) + 1n));
     dialogButtons(dlg, t('production.purchase.confirm'), () => submit(dlg, 'buyFacility', [kind], () => {
       ui.local.focusPurchasedKind = kind;
-    }), !quote.affordable, undefined, purchaseReason(quote, dlg.w.coins));
+    }), !quote.affordable, undefined, purchaseReason(quote, dlg.w.coins, kind));
   });
 }
 
@@ -777,6 +778,7 @@ export function renderProduction(ui, kind = facilityTabs[ui.local.tab] ?? 'C') {
   const focus = catalog.items[ui.local.id]?.kind === kind ? ui.local.id : null;
   const sourceIndex = focus ? list.findIndex(({ slot }) => slot.recipe === focus || slot.batch?.id === focus) : -1;
   if (sourceIndex < 0) sourceSummary(ui, kind, focus, t('production.page.facilityNote', { place: facilityName(kind) }));
+  const quote = facilityOffer(ui.w, kind);
   if (list.length) {
     const focusIndex = productionFocusIndex(ui.local, kind, list.length - 1, focus, sourceIndex, list);
     ui.scrollList(list, (cell, { slot, index }) => {
@@ -784,13 +786,18 @@ export function renderProduction(ui, kind = facilityTabs[ui.local.tab] ?? 'C') {
       else facilityCard(cell, kind, index, slot);
     }, { columns: compactMode ? 'auto' : 1, focusIndex });
   } else {
-    ui.empty(t('production.page.emptyHint.' + kind), { icon: emptyListIcons[kind] });
+    // Without an unlocked variety of this kind the facility cannot be bought yet: point to research instead.
+    ui.empty(t((quote?.varietyLocked ? 'production.page.researchHint.' : 'production.page.emptyHint.') + kind), {
+      icon: emptyListIcons[kind],
+      ...(quote?.varietyLocked && {
+        action: { label: t('production.common.goResearch'), onClick: () => ui.go('研究', { tab: '品质' }) },
+      }),
+    });
   }
-  const quote = facilityOffer(ui.w, kind);
   // Fixed page footer: must stay the last draw call of the page.
   ui.footer(capsuleFooter(ui, kind, {
     label: purchaseLabel(kind), onClick: () => purchaseFacility(ui, kind), disabled: !quote?.affordable,
-    reason: purchaseReason(quote, ui.w.coins),
+    reason: purchaseReason(quote, ui.w.coins, kind),
   }));
 }
 

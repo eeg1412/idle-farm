@@ -48,52 +48,37 @@ function guideState(world) {
 
 const isMixedProduct = (item) => item?.kind.startsWith('P') && item.sources.length >= 2;
 
-// Tasks whose item may still be locked: the guide then names the nearest item to research (see guideResearchFocus).
+const ofKind = (kind) => (item) => item.kind === kind;
+// Tasks whose item may still be locked, with the kind of item research draws may unlock for them
+// (help.research.targets). The livestock, fish and mine purchase tasks also wait for research while their
+// facility kind has no unlocked variety, since the facility cannot be bought before (facilityOffer.varietyLocked).
 const researchGoals = {
-  collectLivestock: (item) => item.kind === 'L', collectFish: (item) => item.kind === 'F',
-  collectMining: (item) => item.kind === 'M', firstLivestockProcessing: (item) => item.kind === 'IL',
-  firstFishProcessing: (item) => item.kind === 'IF', firstMiningProcessing: (item) => item.kind === 'IM',
-  firstMixedProduct: isMixedProduct,
-  recipeTrio: (item) => item.kind.startsWith('P'),
+  livestockIntro: ['L', ofKind('L')], buildLivestock: ['L', ofKind('L')], collectLivestock: ['L', ofKind('L')],
+  fishIntro: ['F', ofKind('F')], buildFish: ['F', ofKind('F')], collectFish: ['F', ofKind('F')],
+  miningIntro: ['M', ofKind('M')], buildMine: ['M', ofKind('M')], collectMining: ['M', ofKind('M')],
+  firstLivestockProcessing: ['IL', ofKind('IL')], firstFishProcessing: ['IF', ofKind('IF')],
+  firstMiningProcessing: ['IM', ofKind('IM')],
+  firstMixedProduct: ['mixed', isMixedProduct],
+  recipeTrio: ['product', (item) => item.kind.startsWith('P')],
 };
+// Purchase tasks among them: once a variety is unlocked the research page sends the player back to buy.
+const purchaseGoals = { livestockIntro: 'L', buildLivestock: 'L', fishIntro: 'F', buildFish: 'F', miningIntro: 'M', buildMine: 'M' };
 const researchIds = Object.keys(catalog.research).filter((id) => Object.hasOwn(catalog.items, id)).sort();
 
-// Recipes still to research for `id`, prerequisites first: the first entry has every prerequisite unlocked.
-function researchPlan(id, unlocked) {
-  const plan = [];
-  const seen = new Set();
-  (function visit(key) {
-    if (seen.has(key) || unlocked.has(key)) return;
-    seen.add(key);
-    for (const required of catalog.research[key]?.requires ?? []) visit(required);
-    plan.push(key);
-  })(id);
-  return plan;
-}
-
-// Nearest locked item matching `predicate`: fewest recipes to unlock, then the smallest ID.
-// `step` is the recipe that research draws can unlock now on the way to `goal`.
-function nearestResearch(world, predicate) {
-  const unlocked = new Set(world.unlocked);
-  let best = null;
-  for (const id of researchIds) {
-    if (unlocked.has(id) || !predicate(catalog.items[id])) continue;
-    const plan = researchPlan(id, unlocked);
-    if (!plan.every((key) => Object.hasOwn(catalog.research, key))) continue;
-    if (!best || plan.length < best.plan.length) best = { goal: id, plan };
-  }
-  return best && { goal: best.goal, step: best.plan[0] };
-}
-
-// The research the guide and the task card's 「前往」 point to while the task's item is locked; null otherwise.
+// While the task's item is locked, the guide and the task card's 「前往」 point to research: { target } names the kind
+// of item research draws may unlock. Draws are random, so no single item or prerequisite is named. Null otherwise.
 export function guideResearchFocus(world, taskId) {
-  const predicate = researchGoals[taskId];
-  if (!predicate) return null;
+  const goal = researchGoals[taskId];
+  if (!goal) return null;
   let cached = researchFocusCache.get(world);
   if (!cached) { cached = new Map(); researchFocusCache.set(world, cached); }
   if (cached.has(taskId)) return cached.get(taskId);
-  const ready = taskId !== 'recipeTrio' && world.unlocked.some((id) => catalog.items[id] && predicate(catalog.items[id]));
-  const focus = ready ? null : nearestResearch(world, predicate);
+  const [target, predicate] = goal;
+  const matches = (id) => catalog.items[id] && predicate(catalog.items[id]);
+  const ready = taskId !== 'recipeTrio' && world.unlocked.some(matches);
+  const unlocked = new Set(world.unlocked);
+  const locked = !ready && researchIds.some((id) => !unlocked.has(id) && matches(id));
+  const focus = locked ? { target } : null;
   cached.set(taskId, focus);
   return focus;
 }
@@ -112,9 +97,9 @@ function slotsFor(world, kind) {
   return world.facilities[kind] ?? world.stations[kind];
 }
 
-// points: basic research points are short of one research draw.
-function researchDetails(world, { goal, step }) {
-  return { name: itemName(step), goal: goal === step ? '' : itemName(goal), points: !qualityDrawOffer(world, 'single').affordable };
+// what: the kind of item research may unlock; points: basic research points are short of one research draw.
+function researchDetails(world, { target }) {
+  return { what: t('help.research.targets.' + target), points: !qualityDrawOffer(world, 'single').affordable };
 }
 
 function lockedStep(world, task, type, speaker) {
@@ -127,6 +112,10 @@ function lockedStep(world, task, type, speaker) {
 function purchaseStep(world, kind, speaker) {
   const quote = Object.hasOwn(world.facilities, kind) ? facilityOffer(world, kind) : stationOffer(world, kind);
   const purchase = purchaseName(kind);
+  // No unlocked variety of this kind: the facility cannot be bought yet, so the step is research.
+  if (quote?.varietyLocked) {
+    return taskHelpCopy(speaker, 'purchaseLocked', { purchase, ...researchDetails(world, { target: kind }) });
+  }
   if (quote && !quote.affordable) return elsewhere(productionHelpCopy(speaker, 'funds', { purchase }));
   if (!slotsFor(world, kind).length) return productionHelpCopy(speaker, 'buy', { purchase });
   const addition = additionKinds.has(kind);
@@ -353,7 +342,8 @@ export function managerTaskGuide(world, taskId, page, speaker) {
       if (earn) text = taskHelpCopy(speaker, earn.short ? 'earn' : 'earnDone', earn);
     } else if (page === '研究') {
       text = guideResearchFocus(world, taskId) ? taskInstruction(world, task, page, speaker)?.text ?? null
-        : researchGoals[taskId] ? taskContext(task, taskHelpCopy(speaker, 'researchDone', { page: own })) : null;
+        : purchaseGoals[taskId] ? taskHelpCopy(speaker, 'researchDonePurchase', { page: own, purchase: purchaseName(purchaseGoals[taskId]) })
+          : researchGoals[taskId] ? taskContext(task, taskHelpCopy(speaker, 'researchDone', { page: own })) : null;
     }
   }
   const result = text ? { text, emphasis: quotedTerms(text), expression: 'smile' } : null;

@@ -56,6 +56,15 @@ export default {
     confirm: "Confirmer l’achat",
     // 用途：购买按钮禁用原因提示（浮动提示 17px，宽约 260px）｜上限：全角 15／半角 27
     full: "Capacité maximale atteinte",
+    // 用途：养殖场／鱼塘／矿洞购买按钮禁用原因提示，该类尚无已解锁品种（浮动提示 17px，宽约 260px）｜上限：全角 15／半角 27
+    varietyLocked: {
+      // 用途：养殖场｜上限：全角 15／半角 27
+      L: "Débloquez d’abord une race",
+      // 用途：鱼塘｜上限：全角 15／半角 27
+      F: "Débloquez d’abord un poisson",
+      // 用途：矿洞｜上限：全角 15／半角 27
+      M: "Débloquez d’abord un minerai",
+    },
   },
   // 用途：时空胶囊加速对象名，代入「加速{place}」标题｜上限：全角 5／半角 9
   capsuleCategory: {
@@ -377,6 +386,15 @@ export default {
       F: "Achetez un bassin pour élever des poissons.",
       // 用途：矿洞页无矿洞的空状态｜上限：每行全角 19／半角 35，最多 2 行
       M: "Achetez une mine pour extraire du minerai.",
+    },
+    // 无设施且该类尚无已解锁品种时的空状态，下方带「前往研究」按钮（15px，宽约 290px）。
+    researchHint: {
+      // 用途：畜牧页空状态｜上限：每行全角 19／半角 35，最多 2 行
+      L: "Faites quelques recherches : une race pourrait se débloquer.",
+      // 用途：鱼塘页空状态｜上限：每行全角 19／半角 35，最多 2 行
+      F: "Faites quelques recherches : un poisson pourrait se débloquer.",
+      // 用途：矿洞页空状态｜上限：每行全角 19／半角 35，最多 2 行
+      M: "Faites quelques recherches : un minerai pourrait se débloquer.",
     },
   },
   capsule: {

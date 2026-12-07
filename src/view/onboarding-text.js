@@ -1,6 +1,7 @@
 // Onboarding copy: the task manager's opening lines and short per-task explanations (female / male voices).
 // The lines live in the language pack (onboarding.js, orders.js); each function reads them when called.
 import { hasText, t, tList } from '../i18n/index.js';
+import { facilityOffer } from '../game/world.js';
 
 const voice = (gender) => (gender === 'male' ? 'male' : 'female');
 
@@ -16,7 +17,18 @@ export function introLines(gender) {
   return tList(`onboarding.intro.${voice(gender)}`);
 }
 
-export function taskExplanation(taskId, gender) {
+// Branch tasks whose facility cannot be bought before a variety of its kind is unlocked.
+const varietyTasks = {
+  livestockIntro: 'L', buildLivestock: 'L', collectLivestock: 'L',
+  fishIntro: 'F', buildFish: 'F', collectFish: 'F',
+  miningIntro: 'M', buildMine: 'M', collectMining: 'M',
+};
+
+// `world` is the world shown when the explanation is opened; without an unlocked variety the
+// branch tasks explain the research step instead.
+export function taskExplanation(taskId, gender, world) {
+  const kind = varietyTasks[taskId];
+  if (kind && world && facilityOffer(world, kind)?.varietyLocked) return t(`onboarding.varietyLocked.${kind}.${voice(gender)}`);
   const key = `onboarding.tasks.${taskId}.${voice(gender)}`;
   return hasText(key) ? t(key) : null;
 }

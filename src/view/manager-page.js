@@ -1,4 +1,4 @@
-import { catalog, stationRequirements } from '../game/world.js';
+import { catalog, facilityOffer, stationRequirements } from '../game/world.js';
 import { marketRate } from '../game/market.js';
 import { merchantStatus } from '../game/merchant.js';
 import { hasDeliverableOrder } from '../game/orders.js';
@@ -127,7 +127,11 @@ function managerContextMessages(ui, id, help, researchReady, { role, gender }) {
   if (id === 'tasks' || id === 'estate') return [];
   if (Object.hasOwn(facilities, id)) {
     const slots = world.facilities[facilities[id]];
-    if (!slots.length) return [characterHelpMessage(help('none'), facilityHelpEmphasis(id))];
+    if (!slots.length) {
+      // No unlocked variety of this kind: the facility cannot be bought yet, so the line points to research.
+      const entry = facilityOffer(world, facilities[id])?.varietyLocked ? 'locked' : 'none';
+      return [characterHelpMessage(help(entry), facilityHelpEmphasis(id))];
+    }
     return slots.flatMap((slot, index) => slot.recipe ? [] : [managerContextHelp(role, gender, 'empty', {
       index: index + 1, place: contextPlaceName(id), button: assignmentName(id),
     })]);

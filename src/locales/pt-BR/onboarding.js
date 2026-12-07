@@ -263,4 +263,26 @@ export default {
       male: 'A produção offline depende do tempo de gestão offline. Melhore essa tecnologia para ampliar o período contabilizado.',
     },
   },
+  // 畜牧／水产／矿业支线任务（livestockIntro、buildLivestock、collectLivestock 及鱼塘、矿洞同类任务）的「？」讲解，
+  // 点击时该类尚无已解锁品种时替代 tasks 中的讲解；键为设施种类 L 养殖场／F 鱼塘／M 矿洞。
+  varietyLocked: {
+    L: {
+      // 用途：畜牧支线任务讲解，尚无牲畜品种（女声）｜上限：每行全角 17／半角 32，最多 4 行
+      female: 'Pra comprar um criatório, você precisa de uma raça pra criar. Pesquise algumas vezes e pode ser que desbloqueie uma. Aí é só criar!',
+      // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+      male: 'As raças animais são desbloqueadas pela pesquisa; antes disso não dá para comprar criatório. Pesquise algumas vezes para ter a chance.',
+    },
+    F: {
+      // 用途：水产支线任务讲解，尚无鱼种（女声）｜上限：每行全角 17／半角 32，最多 4 行
+      female: 'Pra comprar um viveiro, você precisa de peixe pra criar. Pesquise algumas vezes e pode ser que desbloqueie algum. Aí é só criar!',
+      // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+      male: 'Os peixes são desbloqueados pela pesquisa; antes disso não dá para comprar viveiro. Pesquise algumas vezes para ter a chance.',
+    },
+    M: {
+      // 用途：矿业支线任务讲解，尚无矿种（女声）｜上限：每行全角 17／半角 32，最多 4 行
+      female: 'Pra comprar uma mina, você precisa de um minério pra extrair. Pesquise algumas vezes e pode ser que desbloqueie um. Aí é só extrair!',
+      // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+      male: 'Os minérios são desbloqueados pela pesquisa; antes disso não dá para comprar mina. Pesquise algumas vezes para ter a chance.',
+    },
+  },
 };

@@ -2,8 +2,8 @@
 // 「」内为按钮或页面名称，界面按「」自动标红；译文中按钮名称须与对应按钮文字一致，并保留可识别的引号。
 // 「管理员气泡」：320 逻辑像素竖屏下管理员横幅气泡，文字宽约 165px，基准 14px 字，3 行内放下，超出整体缩小字号；
 // 单行约全角 11／半角 21，故正文上限写作「多行，单段建议全角 33 以内（管理员气泡）」。
-// 参数：{slot} 为「第 N 个 设施」短语（见 format.slot）；{name}、{item}、{goal} 为物品名；{purchase}、{button} 为按钮名；
-// {place} 为设施名或页面名；{target} 为目标等级；{what} 为扩建对象；{minutes}、{left} 为已格式化数字；{branch} 为来源分类名；
+// 参数：{slot} 为「第 N 个 设施」短语（见 format.slot）；{name}、{item} 为物品名；{purchase}、{button} 为按钮名；
+// {place} 为设施名或页面名；{target} 为目标等级；{what} 为扩建对象（addMore）或研究可解锁的对象类别（见 research.targets）；{minutes}、{left} 为已格式化数字；{branch} 为来源分类名；
 // {next} 为下一项任务的完整引导句；{text} 为引导正文。
 export default {
   format: {
@@ -417,39 +417,40 @@ export default {
       },
     },
   },
-  // 研究引导分句：按顺序拼接 need（有前置目标时）、here／go／away（所在页面）、lack／points（普通研发点不足时），各为完整句。
+  // 研究引导分句：按顺序拼接 here／go／away（所在页面）、lack／points（普通研发点不足时），各为完整句。
+  // {what} 为 targets 中的解锁对象类别；研究抽取有随机性，分句只说「有机会解锁」，不点名具体项目。
   research: {
+    // 用途：研究引导分句与无品种购置提示中的解锁对象类别，按 L 牲畜／F 鱼／M 矿／IL 畜牧加工／IF 水产加工／IM 矿业加工／
+    // mixed 多来源商品／product 商品｜上限：每项全角 8／半角 15
+    targets: {
+      L: 'hayvan türü', F: 'balık türü', M: 'cevher türü', IL: 'hayvansal işleme tarifi', IF: 'balık işleme tarifi',
+      IM: 'cevher işleme tarifi', mixed: 'karma ürün tarifi', product: 'ürün tarifi',
+    },
     robot: {
-      // 用途：机器人·研究引导前置说明分句｜上限：单句建议全角 20 以内（管理员气泡）
-      dependency: '「{goal}」 için önce 「{name}」 gerek.',
       // 用途：机器人·在研究页时的研究操作分句｜上限：单句建议全角 30 以内（管理员气泡）
-      here: '「Araştırma」 sekmesinde 「Bir Kez Araştır」. 「{name}」 çıkabilir.',
+      here: '「Araştırma」 sekmesinde birkaç kez 「Bir Kez Araştır」. Şansla {what} açılabilir.',
       // 用途：机器人·在其他页时的研究操作分句｜上限：单句建议全角 33 以内（管理员气泡）
-      away: 'Araştırma sayfasında 「Bir Kez Araştır」. 「{name}」 çıkabilir.',
+      away: 'Araştırma sayfasında birkaç kez 「Bir Kez Araştır」. Şansla {what} açılabilir.',
       // 用途：机器人·普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
       points: 'Araştırma Puanı yetersiz. Önce sipariş teslim et.',
     },
     female: {
-      // 用途：女管理员·研究引导前置说明分句｜上限：单句建议全角 20 以内（管理员气泡）
-      need: '「{goal}」 yapmak için 「{name}」 gerek.',
-      // 用途：女管理员·在研究页时的研究操作分句｜上限：单句建议全角 20 以内（管理员气泡）
-      here: 'Burada 「Bir Kez Araştır」, 「{name}」 çıkabilir.',
-      // 用途：女管理员·任务页引导（已带「前往」前缀）的研究操作分句｜上限：单句建议全角 22 以内（管理员气泡）
-      go: '「Bir Kez Araştır」, 「{name}」 çıkabilir.',
+      // 用途：女管理员·在研究页时的研究操作分句｜上限：单句建议全角 26 以内（管理员气泡）
+      here: 'Burada birkaç kez 「Bir Kez Araştır」, şansla {what} açılabilir.',
+      // 用途：女管理员·任务页引导（已带「前往」前缀）的研究操作分句｜上限：单句建议全角 24 以内（管理员气泡）
+      go: 'Birkaç kez 「Bir Kez Araştır」, şansla {what} açılabilir.',
       // 用途：女管理员·在生产页时的研究操作分句｜上限：单句建议全角 24 以内（管理员气泡）
-      away: 'Araştırma sayfasında 「Bir Kez Araştır」, 「{name}」 çıkabilir.',
+      away: 'Araştırma sayfasında birkaç kez araştır, şansla {what} açılabilir.',
       // 用途：女管理员·普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
       lack: 'Araştırma Puanı yetmiyor, önce sipariş teslim et.',
     },
     male: {
-      // 用途：男管理员·研究引导前置说明分句｜上限：单句建议全角 20 以内（管理员气泡）
-      need: '「{goal}」 için önce 「{name}」 lazım.',
-      // 用途：男管理员·在研究页时的研究操作分句｜上限：单句建议全角 20 以内（管理员气泡）
-      here: '「Bir Kez Araştır」, 「{name}」 çıkma olasılığı var.',
-      // 用途：男管理员·任务页引导（已带「前往」前缀）的研究操作分句｜上限：单句建议全角 22 以内（管理员气泡）
-      go: '「Bir Kez Araştır」, 「{name}」 çıkabilir.',
+      // 用途：男管理员·在研究页时的研究操作分句｜上限：单句建议全角 24 以内（管理员气泡）
+      here: 'Birkaç kez 「Bir Kez Araştır」, bir ihtimal {what} açılabilir.',
+      // 用途：男管理员·任务页引导（已带「前往」前缀）的研究操作分句｜上限：单句建议全角 24 以内（管理员气泡）
+      go: '「Bir Kez Araştır」 birkaç kez, bir ihtimal {what} açılabilir.',
       // 用途：男管理员·在生产页时的研究操作分句｜上限：单句建议全角 24 以内（管理员气泡）
-      away: 'Araştırma sayfasında 「Bir Kez Araştır」, 「{name}」 çıkabilir.',
+      away: 'Araştırma sayfasında birkaç kez araştır, bir ihtimal {what} açılabilir.',
       // 用途：男管理员·普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
       lack: 'Araştırma Puanı yetersiz, sipariş teslim et.',
     },
@@ -457,7 +458,8 @@ export default {
   // 新手任务引导，按任务 ID。robot、female、male 为通用版本（female／male 由任务管理员等未专设台词的角色使用）；
   // roles.<角色> 为该角色专设台词，缺少的条目回退到同性别通用版本。
   // orderWaiting 三种形态：无后续任务、Next 接下一项引导、Go 先说前往的页面再接引导。
-  // recipeNext、collectLocked、processingLocked、mixedLocked 之后接研究引导分句；breadLack 之后接普通研发点不足分句。
+  // recipeNext、collectLocked、processingLocked、mixedLocked、purchaseLocked 之后接研究引导分句；breadLack 之后接普通研发点不足分句。
+  // purchaseLocked：养殖场／鱼塘／矿洞所属类别尚无已解锁品种、不能购置时，{what} 为解锁对象类别（见 research.targets），{purchase} 为购置按钮名。
   tasks: {
     robot: {
       // 用途：机器人·「解锁乡村面包」任务引导｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -500,6 +502,8 @@ export default {
       processingLocked: '{branch} işleme tarifleri kilitli.',
       // 用途：机器人·多来源商品配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
       mixedLocked: 'Birden çok kaynaktan beslenen ürün tarifleri kilitli.',
+      // 用途：机器人·该类无已解锁品种、不能购置，之后接研发引导分句｜上限：单句建议全角 18 以内（管理员气泡）
+      purchaseLocked: 'Açılmış {what} yok; 「{purchase}」 şu an olmaz.',
       // 用途：机器人·出售庄园产值未达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
       newFarmGate: 'Üretim değeri devir için yetersiz. Hedefe ulaşınca 「Çiftliği Sat」ta gelir ve sıfırlananları incele, 「Satışı Onayla」.',
       // 用途：机器人·出售庄园产值已达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -520,6 +524,8 @@ export default {
       earnDone: 'Altın yeterli. 「{place}」 sayfasına dönüp 「{button}」.',
       // 用途：机器人·研究页该任务目标已解锁，{place} 为生产页｜上限：多行，单段建议全角 33 以内（管理员气泡）
       researchDone: 'Hedef açıldı. 「{place}」 sayfasına dön ve üretime al.',
+      // 用途：机器人·研究页该购置任务所需品种已解锁，{place} 为设施页，{purchase} 为购置按钮名｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      researchDonePurchase: 'Tür açıldı. 「{place}」 sayfasına dön ve 「{purchase}」.',
     },
     female: {
       // 用途：女管理员通用·解锁乡村面包配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -560,6 +566,8 @@ export default {
       processingLocked: '{branch} işleme tarifi henüz yok.',
       // 用途：女管理员通用·多来源商品配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
       mixedLocked: 'Birden çok kaynaklı ürün tarifi henüz yok.',
+      // 用途：女管理员通用·该类无已解锁品种、不能购置，之后接研发引导分句｜上限：单句建议全角 18 以内（管理员气泡）
+      purchaseLocked: 'Henüz {what} yok, 「{purchase}」 şimdilik olmaz.',
       // 用途：女管理员通用·出售庄园产值未达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
       newFarmGate: 'Devir için üretime devam. Değer yetince 「Çiftliği Sat」ta gelir ve sıfırlananlara bakıp 「Satışı Onayla」.',
       // 用途：女管理员通用·出售庄园产值已达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -614,6 +622,8 @@ export default {
       processingLocked: '{branch} işleme tarifi eksik.',
       // 用途：男管理员通用·多来源商品配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
       mixedLocked: 'Birden çok kaynaklı ürün tarifleri kilitli.',
+      // 用途：男管理员通用·该类无已解锁品种、不能购置，之后接研发引导分句｜上限：单句建议全角 18 以内（管理员气泡）
+      purchaseLocked: 'Daha {what} yok, 「{purchase}」 olmaz.',
       // 用途：男管理员通用·出售庄园产值未达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
       newFarmGate: 'Devir için üretim değeri eksik. Üret, sonra 「Çiftliği Sat」ta gelir ve sıfırlananlara bakıp 「Satışı Onayla」.',
       // 用途：男管理员通用·出售庄园产值已达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -647,17 +657,21 @@ export default {
           // 用途：芙缇·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
           recipeNext: 'Bir ürün tarifi daha açalım!',
           // 用途：芙缇·分支品种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-          collectLocked: '{branch} türleri için bu araştırmayla başla!',
+          collectLocked: '{branch} türleri araştırmada saklı!',
           // 用途：芙缇·分支加工配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
           processingLocked: '{branch} işleme tariflerini merak etmiyor musun?',
           // 用途：芙缇·多来源商品配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
           mixedLocked: 'Farklı kaynakları birleştirince ne çıkar acaba?',
+          // 用途：芙缇·该类无已解锁品种、不能购置，之后接研发引导分句｜上限：单句建议全角 18 以内（管理员气泡）
+          purchaseLocked: 'Hiç {what} yokken 「{purchase}」 olur mu hiç!',
           // 用途：芙缇·首次经营改良高级研发点不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
           firstTechPoints: 'İleri Araştırma Puanı nereden mi gelir? 「Çiftliği Sat」! Puanla 「İyileştirmeler」de 「Yükselt」.',
           // 用途：芙缇·代管时长高级研发点不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
           delegationTechPoints: 'Gözetim uzasın mı? 「Çiftliği Sat」 ile İleri Araştırma Puanı al! 「Vardiya Süresi」ni seç, 「Yükselt」.',
           // 用途：芙缇·该任务目标已解锁，{place} 为生产页｜上限：多行，单段建议全角 33 以内（管理员气泡）
           researchDone: 'Bu açıldı bile! 「{place}」 sayfasına dön, üretime al ve ne olacak gör!',
+          // 用途：芙缇·购置任务所需品种已解锁，{place} 为设施页，{purchase} 为购置按钮名｜上限：多行，单段建议全角 33 以内（管理员气泡）
+          researchDonePurchase: 'Tür açıldı! 「{place}」 sayfasına dön, 「{purchase}」 ve hemen işe koyul!',
         },
         male: {
           // 用途：研发管理员伊珞·研究页解锁乡村面包配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -675,17 +689,21 @@ export default {
           // 用途：伊珞·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
           recipeNext: 'Henüz üç ürün tarifi yok.',
           // 用途：伊珞·分支品种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-          collectLocked: '{branch} türleri için bu araştırmayla başla.',
+          collectLocked: '{branch} türleri araştırmayla açılır.',
           // 用途：伊珞·分支加工配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-          processingLocked: '{branch} işleme tarifi eksik. Önce buna bak.',
+          processingLocked: '{branch} işleme tarifi henüz eksik.',
           // 用途：伊珞·多来源商品配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-          mixedLocked: 'Farklı kaynaklı ürün tariflerinden önce buna bak.',
+          mixedLocked: 'Farklı kaynaklı ürün tarifi henüz yok.',
+          // 用途：伊珞·该类无已解锁品种、不能购置，之后接研发引导分句｜上限：单句建议全角 18 以内（管理员气泡）
+          purchaseLocked: 'Henüz {what} yok, 「{purchase}」 şimdilik mümkün değil.',
           // 用途：伊珞·首次经营改良高级研发点不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
           firstTechPoints: 'İleri Araştırma Puanı için 「Çiftliği Sat」. Puan gelince 「İyileştirmeler」de 「Yükselt」.',
           // 用途：伊珞·代管时长高级研发点不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
           delegationTechPoints: 'İleri Araştırma Puanı 「Çiftliği Sat」 ile gelir. 「İyileştirmeler」de 「Vardiya Süresi」ni seç, 「Yükselt」.',
           // 用途：伊珞·该任务目标已解锁，{place} 为生产页｜上限：多行，单段建议全角 33 以内（管理员气泡）
           researchDone: 'Bu açıldı. 「{place}」 sayfasına dön ve üretime al.',
+          // 用途：伊珞·购置任务所需品种已解锁，{place} 为设施页，{purchase} 为购置按钮名｜上限：多行，单段建议全角 33 以内（管理员气泡）
+          researchDonePurchase: 'Tür açıldı. 「{place}」 sayfasına dön ve 「{purchase}」.',
         },
       },
       warehouse: {
@@ -765,22 +783,46 @@ export default {
         },
       },
       livestock: {
-        // 用途：米绒·畜牧品种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-        female: { collectLocked: 'Önce yetiştirecek bir tür aç!' },
-        // 用途：塔珀·畜牧品种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-        male: { collectLocked: 'Tür henüz araştırılmadı.' },
+        female: {
+          // 用途：米绒·畜牧品种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
+          collectLocked: 'Önce yetiştirecek bir tür aç!',
+          // 用途：米绒·无牲畜品种、不能购买养殖场，之后接研发引导分句｜上限：单句建议全角 18 以内（管理员气泡）
+          purchaseLocked: 'Bakacak minik yok, ağıl biraz beklesin!',
+        },
+        male: {
+          // 用途：塔珀·畜牧品种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
+          collectLocked: 'Tür henüz araştırılmadı.',
+          // 用途：塔珀·无牲畜品种、不能购买养殖场，之后接研发引导分句｜上限：单句建议全角 18 以内（管理员气泡）
+          purchaseLocked: 'Yetiştirecek tür yok, ağıla acele yok.',
+        },
       },
       fish: {
-        // 用途：缇澜·鱼种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-        female: { collectLocked: 'Önce balık türü aç, gerisi bende!' },
-        // 用途：泊恩·鱼种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-        male: { collectLocked: 'Balık türü yoksa beklemekle balık gelmez.' },
+        female: {
+          // 用途：缇澜·鱼种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
+          collectLocked: 'Önce balık türü aç, gerisi bende!',
+          // 用途：缇澜·无鱼种、不能购买鱼塘，之后接研发引导分句｜上限：单句建议全角 18 以内（管理员气泡）
+          purchaseLocked: 'Balık türü yok, havuz biraz beklesin!',
+        },
+        male: {
+          // 用途：泊恩·鱼种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
+          collectLocked: 'Balık türü yoksa beklemekle balık gelmez.',
+          // 用途：泊恩·无鱼种、不能购买鱼塘，之后接研发引导分句｜上限：单句建议全角 18 以内（管理员气泡）
+          purchaseLocked: 'Balık türü yoksa havuzda ancak su beslersin.',
+        },
       },
       mine: {
-        // 用途：诺珥·矿种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-        female: { collectLocked: '…Önce cevher türünü aç.' },
-        // 用途：赛穆·矿种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-        male: { collectLocked: 'Önce cevheri araştır, sonra çıkar.' },
+        female: {
+          // 用途：诺珥·矿种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
+          collectLocked: '…Önce cevher türünü aç.',
+          // 用途：诺珥·无矿种、不能购买矿洞，之后接研发引导分句｜上限：单句建议全角 18 以内（管理员气泡）
+          purchaseLocked: '…Cevher türü yok. Maden, henüz alınamaz.',
+        },
+        male: {
+          // 用途：赛穆·矿种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
+          collectLocked: 'Önce cevheri araştır, sonra çıkar.',
+          // 用途：赛穆·无矿种、不能购买矿洞，之后接研发引导分句｜上限：单句建议全角 18 以内（管理员气泡）
+          purchaseLocked: 'Cevher türü yok, maden şimdilik alınamaz.',
+        },
       },
       processing: {
         // 用途：芮塔·分支加工配方未解锁，{branch} 为来源分类，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
@@ -946,6 +988,8 @@ export default {
   robotCharacter: {
     // 用途：机器人·尚无田地／养殖场／鱼塘／矿洞时的购置提示，{purchase} 为购置按钮名｜上限：多行，单段建议全角 33 以内（管理员气泡）
     purchase: '「{purchase}」, fiyatı kontrol ettikten sonra 「Satın Al」.',
+    // 用途：机器人·尚无养殖场／鱼塘／矿洞且该类无已解锁品种时的提示，{what} 为解锁对象类别（见 research.targets）｜上限：多行，单段建议全角 33 以内（管理员气泡）
+    purchaseLocked: 'Kullanılabilir {what} bulunamadı. Araştırma sayfasında birkaç kez 「Bir Kez Araştır」; şansla açılabilir.',
     // 用途：机器人·仓库页某物品今日售价下调，{name} 为物品名｜上限：多行，单段建议全角 33 以内（管理员气泡）
     warehouseDown: '「{name}」 bugün depoda daha ucuza gider. 「Sat」 ile adet ve fiyata bak.',
     // 用途：机器人·仓库页某物品今日售价上调｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -963,7 +1007,8 @@ export default {
       none: 'Sipariş yok. Yeni siparişler burada görünür.',
     },
   },
-  // 各角色在自己页面的情境提示（help）。none：尚无设施；empty：有空位；missing：工位缺料（{name} 为材料）；idle：工位闲置。
+  // 各角色在自己页面的情境提示（help）。none：尚无设施；locked：尚无设施且该类无已解锁品种；empty：有空位；
+  // missing：工位缺料（{name} 为材料）；idle：工位闲置。
   character: {
     tasks: {
       // 用途：露斐·下一项任务提示，{name} 为任务名｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -983,12 +1028,16 @@ export default {
         empty: 'Boş ağıl var! 「Yetiştirmeye Başla」 ile bir minik seç!',
         // 用途：米绒·尚无养殖场｜上限：多行，单段建议全角 33 以内（管理员气泡）
         none: 'Önce bir ağıl ekle! 「Ağıl Al」 ve 「Satın Al」 ile yetiştirmeye başla!',
+        // 用途：米绒·尚无养殖场且无牲畜品种｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        locked: 'Bakacak minik yok! Araştırma sayfasında birkaç kez araştır, şansla hayvan türü açılabilir!',
       },
       male: {
         // 用途：塔珀·有空栏｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: 'Bu ağıl boş, daha yer var. 「Yetiştirmeye Başla」 ile uygun bir hayvan seç.',
         // 用途：塔珀·尚无养殖场｜上限：多行，单段建议全角 33 以内（管理员气泡）
         none: 'Hayvanlara yer lazım. 「Ağıl Al」, fiyat uygunsa 「Satın Al」.',
+        // 用途：塔珀·尚无养殖场且无牲畜品种｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        locked: 'Yetiştirecek tür yok. Araştırma sayfasında birkaç kez araştır, bir ihtimal hayvan türü açılabilir.',
       },
     },
     field: {
@@ -1011,12 +1060,16 @@ export default {
         empty: '…Maden boş. 「Kazıya Başla」 ile cevher seç.',
         // 用途：诺珥·尚无矿洞｜上限：多行，单段建议全角 33 以内（管理员气泡）
         none: '…Önce maden al. 「Maden Al」, 「Satın Al」.',
+        // 用途：诺珥·尚无矿洞且无矿种｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        locked: '…Cevher türü yok. Araştırma sayfası, birkaç kez araştır. Açılabilir.',
       },
       male: {
         // 用途：赛穆·有空矿洞｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: 'Maden hazır, cevher seçilmedi. 「Kazıya Başla」 ile listeden seç.',
         // 用途：赛穆·尚无矿洞｜上限：多行，单段建议全角 33 以内（管理员气泡）
         none: 'Kazıdan önce maden al. 「Maden Al」, fiyata bak ve 「Satın Al」.',
+        // 用途：赛穆·尚无矿洞且无矿种｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        locked: 'Cevher türü yok, maden şimdilik alınamaz. Araştırma sayfasında birkaç kez araştır, cevher türü açılabilir.',
       },
     },
     fish: {
@@ -1025,12 +1078,16 @@ export default {
         empty: 'Bu havuz bende! 「Yetiştirmeye Başla」 ile balık seç.',
         // 用途：缇澜·尚无鱼塘｜上限：多行，单段建议全角 33 以内（管理员气泡）
         none: 'Balık için havuz lazım! 「Balık Havuzu Al」 ve 「Satın Al」!',
+        // 用途：缇澜·尚无鱼塘且无鱼种｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        locked: 'Balık türü yok! Araştırma sayfasında birkaç kez araştır, şansla balık türü açılabilir, sonra bana bırak!',
       },
       male: {
         // 用途：泊恩·有空塘｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: 'Havuz hazır, balıklar henüz yok. 「Yetiştirmeye Başla」 ile bir tür seç.',
         // 用途：泊恩·尚无鱼塘｜上限：多行，单段建议全角 33 以内（管理员气泡）
         none: 'Havuz yoksa balık da yok. 「Balık Havuzu Al」, fiyat uygunsa 「Satın Al」.',
+        // 用途：泊恩·尚无鱼塘且无鱼种｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        locked: 'Balık türü yoksa havuzda ancak su beslersin. Araştırma sayfasında birkaç kez araştır, balık türü açılabilir.',
       },
     },
     processing: {

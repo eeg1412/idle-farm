@@ -263,4 +263,26 @@ export default {
       male: ' Çevrimdışı üretim Vardiya Süresine göre hesaplanır. Yükseltme bu süreyi uzatır.',
     },
   },
+  // 畜牧／水产／矿业支线任务（livestockIntro、buildLivestock、collectLivestock 及鱼塘、矿洞同类任务）的「？」讲解，
+  // 点击时该类尚无已解锁品种时替代 tasks 中的讲解；键为设施种类 L 养殖场／F 鱼塘／M 矿洞。
+  varietyLocked: {
+    L: {
+      // 用途：畜牧支线任务讲解，尚无牲畜品种（女声）｜上限：每行全角 17／半角 32，最多 4 行
+      female: 'Ağıl almak için yetiştirecek bir tür gerek. Araştırma sayfasında birkaç kez araştır; şansla hayvan türü açılabilir, açılınca hemen yetiştirirsin.',
+      // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+      male: 'Hayvan türleri araştırmayla açılır; açılmadan ağıl alınamaz. Araştırma sayfasında birkaç kez araştır, açılma şansı var.',
+    },
+    F: {
+      // 用途：水产支线任务讲解，尚无鱼种（女声）｜上限：每行全角 17／半角 32，最多 4 行
+      female: 'Havuz almak için yetiştirecek bir balık türü gerek. Araştırma sayfasında birkaç kez araştır; şansla balık türü açılabilir, açılınca hemen yetiştirirsin.',
+      // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+      male: 'Balık türleri araştırmayla açılır; açılmadan havuz alınamaz. Araştırma sayfasında birkaç kez araştır, açılma şansı var.',
+    },
+    M: {
+      // 用途：矿业支线任务讲解，尚无矿种（女声）｜上限：每行全角 17／半角 32，最多 4 行
+      female: 'Maden almak için çıkarılacak bir cevher türü gerek. Araştırma sayfasında birkaç kez araştır; şansla cevher türü açılabilir, açılınca hemen kazarsın.',
+      // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+      male: 'Cevher türleri araştırmayla açılır; açılmadan maden alınamaz. Araştırma sayfasında birkaç kez araştır, açılma şansı var.',
+    },
+  },
 };

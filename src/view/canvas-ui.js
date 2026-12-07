@@ -5203,7 +5203,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   function taskExplanationText(taskId) {
     const role = onDutyRole('tasks');
     const gender = dutyAppearance(role);
-    return gender ? taskExplanation(taskId, role === 'robot' ? 'male' : gender) : null;
+    return gender ? taskExplanation(taskId, role === 'robot' ? 'male' : gender, world) : null;
   }
 
   // Whether the overlay is shown and owns input. A map wish talk drawn under its gift dialog

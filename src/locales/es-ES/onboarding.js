@@ -260,4 +260,26 @@ export default {
       male: 'La producción sin conexión se calcula según Tiempo de gestión. Mejora este límite para que cuente un periodo más largo.',
     },
   },
+  // 畜牧／水产／矿业支线任务（livestockIntro、buildLivestock、collectLivestock 及鱼塘、矿洞同类任务）的「？」讲解，
+  // 点击时该类尚无已解锁品种时替代 tasks 中的讲解；键为设施种类 L 养殖场／F 鱼塘／M 矿洞。
+  varietyLocked: {
+    L: {
+      // 用途：畜牧支线任务讲解，尚无牲畜品种（女声）｜上限：每行全角 17／半角 32，最多 4 行
+      female: 'Para comprar una granja necesitas una raza que criar. Investiga unas cuantas veces y puede que desbloquees una. ¡Luego, a criar!',
+      // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+      male: 'Las razas de ganado se desbloquean investigando; antes no se puede comprar una granja. Investiga varias veces para tener opciones.',
+    },
+    F: {
+      // 用途：水产支线任务讲解，尚无鱼种（女声）｜上限：每行全角 17／半角 32，最多 4 行
+      female: 'Para comprar un estanque necesitas peces que criar. Investiga unas cuantas veces y puede que desbloquees alguno. ¡Luego, a criar!',
+      // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+      male: 'Los peces se desbloquean investigando; antes no se puede comprar un estanque. Investiga varias veces para tener opciones.',
+    },
+    M: {
+      // 用途：矿业支线任务讲解，尚无矿种（女声）｜上限：每行全角 17／半角 32，最多 4 行
+      female: 'Para comprar una mina necesitas un mineral que extraer. Investiga unas cuantas veces y puede que desbloquees uno. ¡Luego, a extraer!',
+      // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+      male: 'Los minerales se desbloquean investigando; antes no se puede comprar una mina. Investiga varias veces para tener opciones.',
+    },
+  },
 };

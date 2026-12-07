@@ -728,8 +728,11 @@ export function facilityOffer(world, kind, index = null, steps = 1n) {
   if (index === null) {
     const count = facilities.length;
     const atLimit = count >= facilityLimit;
+    // Livestock, fish and mine sites need at least one unlocked variety of their kind before purchase.
+    const varietyLocked = kind !== 'C' && !world.unlocked.some((id) => catalog.items[id]?.kind === kind);
     const cost = discounted(world, geometric(facilityBuyBase, facilityGrowth, Math.max(0, count - type.free)), type.buy);
-    return { cost, count, limit: facilityLimit, atLimit, affordable: !atLimit && world.coins >= cost,
+    return { cost, count, limit: facilityLimit, atLimit, varietyLocked,
+      affordable: !varietyLocked && !atLimit && world.coins >= cost,
       target: null, currentOutput: null, output: null, currentNextOutput: null, nextOutput: null, durationMs: null };
   }
   if (!Number.isInteger(index)) return null;
