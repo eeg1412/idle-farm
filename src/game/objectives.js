@@ -103,9 +103,10 @@ export const taskResearchPointRewards = Object.freeze({
 });
 
 // Fixed basic research point rewards, committed with the task settlement. The first flour pays for the
-// opening research draw.
+// opening research draw; the first seed pays for two more draws.
 export const taskBasicResearchPointRewards = Object.freeze({
   firstFlour: 100n,
+  firstSeed: 200n,
 });
 
 // Time-capsule rewards (expansion spec 10.6). Tasks not listed here grant none.
