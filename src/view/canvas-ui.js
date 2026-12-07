@@ -4318,31 +4318,35 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           cursor += headerHeight;
         }
         const rowHeight = Math.ceil(30 * scale());
+        // Each row lives in its own layer so rows outside the scroll viewport are skipped when drawing.
+        const rowLayers = [];
         rows.forEach(({ level, cost, effect, state }, index) => {
           const rowTop = cursor;
+          const row = parent.addChild(new Container());
+          row.eventMode = 'none';
           if (rowTop > top) line.moveTo(x, rowTop).lineTo(x + width, rowTop);
           // Painted once the row height is known; added first so it stays under the row text.
-          const background = state === 'next' ? parent.addChild(inkGraphics()) : null;
+          const background = state === 'next' ? row.addChild(inkGraphics()) : null;
           // Owned rows dim the icon as well as the text so the whole row reads as muted.
-          const iconLayer = state === 'owned' ? parent.addChild(new Container()) : parent;
+          const iconLayer = state === 'owned' ? row.addChild(new Container()) : row;
           if (state === 'owned') { iconLayer.alpha = 0.5; iconLayer.eventMode = 'none'; }
           const color = colorOf(state);
           let height;
           if (narrow) {
             // Level on its own line, then icon + cost · effect; no column is dropped.
-            const a = textNode(parent, level, x + 6, rowTop + 4, width - 12, { size, weight: '750', color });
+            const a = textNode(row, level, x + 6, rowTop + 4, width - 12, { size, weight: '750', color });
             const valueTop = a.y + a.height + 2;
             if (iconSize) drawImage(iconLayer, icon, x + 6, valueTop, iconSize, iconSize);
-            const b = textNode(parent, cost + ' · ' + effect, x + 6 + iconRoom, valueTop,
+            const b = textNode(row, cost + ' · ' + effect, x + 6 + iconRoom, valueTop,
               width - 12 - iconRoom, { size, weight: '800', color });
             height = Math.max(b.y + b.height, valueTop + iconSize) - rowTop + 5;
           } else {
             const [[levelX, levelW], , [effectX, effectW]] = columns;
-            const a = textNode(parent, level, levelX, rowTop, levelW, { size, weight: '750', color, wrap: false });
+            const a = textNode(row, level, levelX, rowTop, levelW, { size, weight: '750', color, wrap: false });
             // Measured above; moved into the row so it draws over the row background.
-            const b = parent.addChild(costTexts[index]);
+            const b = row.addChild(costTexts[index]);
             b.x = blockLeft + iconRoom;
-            const c = textNode(parent, effect, effectX, rowTop, effectW,
+            const c = textNode(row, effect, effectX, rowTop, effectW,
               { size, weight: '800', color, align: 'right', wrap: false });
             height = Math.max(rowHeight, a.height + 6, b.height + 6, c.height + 6);
             a.y = rowTop + (height - a.height) / 2;
@@ -4351,12 +4355,19 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
             if (iconSize) drawImage(iconLayer, icon, blockLeft, rowTop + (height - iconSize) / 2, iconSize, iconSize);
           }
           if (background) paintPanel(background, x + 1, rowTop + 1, width - 2, height - 1, palette.selection, null, 0);
+          rowLayers.push({ layer: row, top: rowTop, bottom: rowTop + height });
           cursor += height;
         });
         if (headerHeight) parent.setChildIndex(panel(parent, x + 1, top + 1, width - 2, headerHeight - 1, palette.pale, null, 5), at);
         const border = panel(parent, x, top, width, cursor - top, palette.card, palette.line, 6);
         parent.setChildIndex(border, at);
         parent.addChild(line.stroke({ color: palette.line, width: 1 }));
+        // Same viewport rule as scrollList rows; without a scroll observer every row stays visible.
+        if (options.observeScroll && options.viewport) options.observeScroll((scroll) => {
+          for (const { layer, top: rowTop, bottom } of rowLayers) {
+            layer.visible = withinScrollViewport(rowTop, bottom, scroll, options.viewport, x, x + width);
+          }
+        });
         cursor += rowGap;
       },
       tile(id, label, onClick, { description } = {}) {
@@ -6370,6 +6381,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (event && activePointer && event.pointerId !== activePointer.pointerId) return;
     const wasDragging = Boolean(drag || sliderDrag);
     const mapDrag = drag && !sliderDrag && bareEstatePage() && scrollTarget?.state === locals[homePage];
+    // A content drag that moved past the tap threshold changed only the scroll offset, which
+    // changeScroll already applied in place (as wheel scrolling does), and blockTap kept every tap
+    // handler from running. With no deferred rebuild pending it needs a repaint, not a rebuild.
+    // Plain taps (no movement) and scrollbar-thumb drags keep the rebuild.
+    const scrollOnly = drag && !sliderDrag && !drag.thumb && blockTap && !needsRender;
     const finishSlider = cancelled && sliderDrag?.cancel ? sliderDrag.cancel : sliderDrag?.commit;
     const now = performance.now();
     if (drag && blockTap && !drag.thumb && !cancelled &&
@@ -6380,7 +6396,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     sliderDrag = null;
     finishSlider?.();
     if (blockTap) setTimeout(() => { blockTap = false; }, 0);
-    if (mapDrag) markDirty();
+    if (mapDrag || scrollOnly) markDirty();
     else if (wasDragging) requestRender();
   }
   root.on('pointerup', (event) => endPointer(event));
