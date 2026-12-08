@@ -368,7 +368,7 @@ function warehouseDetail(ui, id) {
 export function hourlyRateLabel(rate, signed = false) {
   const whole = rate / 100n;
   const sign = whole < 0n ? '−' : signed && whole > 0n ? '+' : '';
-  return sign + compact(whole < 0n ? -whole : whole, 0, 1000n);
+  return sign + compact(whole < 0n ? -whole : whole, 2, 1000n);
 }
 
 function compareHourlyRates(left, right) {

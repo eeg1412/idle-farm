@@ -165,7 +165,7 @@ test('farm batch upgrades quote all chosen plots and only submit after confirmat
   assert.deepEqual(dialog.find('action', () => true), ['upgradeProductionBatch', 'C', [0, 1], 5n, expected.cost, false]);
 });
 
-test('warehouse hourly chart truncates all rates and abbreviates from a thousand', () => {
+test('warehouse hourly chart truncates rates to whole units and abbreviates from a thousand with two truncated decimals', () => {
   const view = pageFixture(newWorld(0));
   renderWarehouse(view.ui);
   view.click('查看产出／支出图表');
@@ -175,15 +175,17 @@ test('warehouse hourly chart truncates all rates and abbreviates from a thousand
     { id: 'C03', produced: 0n, consumed: 99n, net: -99n },
     { id: 'C04', produced: 99n, consumed: 0n, net: 99n },
     { id: 'C05', produced: 99_999n, consumed: 199n, net: 99_800n },
+    { id: 'C06', produced: 399_999n, consumed: 190_000n, net: 209_999n },
   ] });
   const rates = chart.calls.filter(([name]) => name === 'stats')
     .map(([, [columns]]) => columns.map(({ value }) => value));
   assert.deepEqual(rates, [
     ['1K', '0', '+1K'],
-    ['1M', '2M', '−500K'],
+    ['1.5M', '2M', '−500K'],
     ['0', '0', '0'],
     ['0', '0', '0'],
     ['999', '1', '+998'],
+    ['3.99K', '1.9K', '+2.09K'],
   ]);
 });
 
