@@ -1177,6 +1177,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       if (visible === shown) return;
       visible = shown;
       layer.visible = shown;
+      // Pixi rewrites a visible mask left behind by a hidden layer (pixijs#12295), so hide it together.
+      clip.visible = shown;
       if (shown) {
         visibleWeatherImages.add(update);
         update(performance.now());
