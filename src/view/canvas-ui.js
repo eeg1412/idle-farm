@@ -42,7 +42,7 @@ import { renderMerchant } from './merchant-page.js';
 import { orderRushAffordability, renderOrders } from './order-page.js';
 import { managerPages, openManagerGift, renderManager, renderManagerDirectory } from './manager-page.js';
 import { renderStatistics, renderFarmSaleHistory } from './management-records.js';
-import { createManagerSpeechQueue, fitManagerSpeech } from './manager-speech.js';
+import { createManagerSpeechQueue, fitManagerSpeech, managerSpeechReadMs, managerSpeechTypingMs } from './manager-speech.js';
 import { createOnboardingSpeech, mountOnboardingOverlay } from './onboarding-overlay.js';
 import { estateManagerChatLine, estateManagerWishLine } from './estate-manager-chat.js';
 import { robotIntroLines, introLines, pageExplanation, taskExplanation, taskPageLines } from './onboarding-text.js';
@@ -1769,12 +1769,18 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   function mountManagerPortrait(parent, speech, x, y, width, height, crop, observeScroll, viewport, availableHeight) {
     const portrait = parent.addChild(new Sprite({ texture: Texture.EMPTY, roundPixels: true, label: 'manager-card-portrait' }));
     portrait.eventMode = 'none';
-    portrait.visible = false;
+    let mask;
     if (crop) {
-      const mask = parent.addChild(inkGraphics().rect(x, y, width, height).fill(0xffffff));
+      mask = parent.addChild(inkGraphics().rect(x, y, width, height).fill(0xffffff));
       mask.eventMode = 'none';
       portrait.mask = mask;
     }
+    const setShown = (shown) => {
+      portrait.visible = shown;
+      // Pixi rewrites a visible mask left behind by a hidden portrait (pixijs#12295), so hide it together.
+      if (mask) mask.visible = shown;
+    };
+    setShown(false);
     let visible = !observeScroll;
     let portraitUrl;
     let pendingPortrait;
@@ -1791,7 +1797,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         portrait.texture = texture;
         portrait.scale.set(factor);
         portrait.position.set(x + (width - texture.width * factor) / 2, y + (height - texture.height * factor) / 2);
-        portrait.visible = visible;
+        setShown(visible);
         markDirty();
       };
       const cached = textures.get(url);
@@ -1810,7 +1816,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (observeScroll) observeScroll((scroll) => {
       visible = withinScrollViewport(y, y + height, scroll, viewport ?? { height: availableHeight }, x, x + width);
       if (!visible) portrait.texture = Texture.EMPTY;
-      portrait.visible = visible && portrait.texture !== Texture.EMPTY && !portrait.texture.destroyed;
+      setShown(visible && portrait.texture !== Texture.EMPTY && !portrait.texture.destroyed);
       show();
     });
     else show();
@@ -2242,17 +2248,20 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     else requestRender();
   }
 
-  // Several directory cards reply at once. Cards on screen when called type their line; off-screen
-  // cards get the whole line at once, so they never type or sound and only hold once scrolled in.
+  // Several directory cards reply at once on one real-time clock. Cards on screen when called type
+  // their line; off-screen cards get the whole line at once, so they never type or sound. Every
+  // reply ends together when the longest line would have typed out and been read, visible or not.
   // Earlier card replies of other roles end as with a single reply.
   function queueManagerReplies(entries) {
     if (!entries.length) return;
     const owner = locals[current];
     const roles = entries.map(({ role }) => role);
     releaseManagerCardReply(owner, roles);
+    const startsAt = performance.now();
+    const endsAt = startsAt + Math.max(...entries.map(({ line }) => managerSpeechTypingMs(line))) + managerSpeechReadMs;
     for (const { role, gender, line } of entries) {
       conversationFor(owner, role, gender, undefined, { inCard: true })
-        .enqueue(line, { complete: !managerCardOnScreen.get(role) });
+        .enqueue(line, { complete: !managerCardOnScreen.get(role), startsAt, endsAt });
     }
     owner.managerReplyRoles = roles;
     requestRender();

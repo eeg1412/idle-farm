@@ -10,6 +10,8 @@
 
 追加（GIFT-REPLY-3）：用户改为屏幕外角色也建立气泡（卡片平时显示资料信息，不是日常台词位置），经确认选择「直接整句显示」。`queueManagerReplies` 恢复为全部收礼角色排队；屏幕外角色以 `enqueue(line, { complete: true })` 排队（`manager-speech.js` 新增选项，回复成为当前句时直接显示整句），表情同步切换，不逐字、无打字音，滚入屏幕后累计停留 3 秒结束（PM 决定，与逐字播完后的停留相同）。docs/ui.md、全员送礼任务卡同步。状态：已实装，PM 已读 diff；PM 最终构建成功；未运行测试或游戏，画面未验证。
 
+追加（GIFT-REPLY-4）：用户要求不论屏幕内外，气泡消失时间一致。全员送礼的回复共用按真实时间的截止时刻（确认时 `performance.now()` 起，最长一句逐字时长＋3 秒）：`manager-speech.js` 新增 `managerSpeechTypingMs`、`managerSpeechReadMs` 导出与 `enqueue` 的 `startsAt`/`endsAt` 定时回复，到期不论可见都结束；屏幕内卡片逐字进度随时钟推进，滚出期间不出声，重新可见首帧跳到应到位置且无音效；屏幕外仍整句。不带 `endsAt` 的单人送礼与横幅保持可见计时。docs/ui.md、全员送礼任务卡同步。状态：已实装，PM 已读 diff 并核对每帧 `now` 同为 `performance.now()`；PM 最终构建成功；未运行测试或游戏，画面未验证。
+
 ## 2026-12-07 订单当前产能加单位
 
 用户反馈订单中心「当前产能 +232 件」看不出单位，到仓库图表才确认是每小时。用户决定只加单位「件/小时」，正负号与颜色保留，仓库图表不改。同批反馈的出售庄园原因提示，用户决定本次不做。任务卡：OR-1，子代理 order-rate，可编辑 `src/view/order-page.js`（仅 `hourlyChange`）、12 种语言的 `orders.js`、`docs/ui/pages/orders.md`；未授权验证。新增 12 种语言 `orders.perHour`（如「{count} 件/小时」「{count} units/h」），`hourlyChange` 改用该键，红色原因值不加单位，`orders.pieces` 不变。状态：已实装，PM 已读 diff；未运行编译、测试或预览，hi-IN 长数值可能超出注释上限并按排版规则缩字号，画面未验证。

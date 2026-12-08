@@ -34,6 +34,14 @@ function speechGlyphs(text, emphasis) {
   }));
 }
 
+// Read hold after a line has typed out in full.
+export const managerSpeechReadMs = readTimeMs;
+
+// Time a line takes to type out in full, before its read hold.
+export function managerSpeechTypingMs({ text, emphasis = [] }) {
+  return speechGlyphs(text, emphasis).length * glyphIntervalMs;
+}
+
 export function createManagerSpeechQueue(role, gender) {
   let base;
   let reply;
@@ -71,10 +79,13 @@ export function createManagerSpeechQueue(role, gender) {
     activate(reply && (!base || reply.line.priority >= base.line.priority) ? reply : base);
   }
 
-  // `complete` shows the whole reply at once: it skips typing (so no typing sound)
-  // and goes straight to the visible read hold.
-  function enqueue(line, { complete = false } = {}) {
+  // `complete` shows the whole reply at once: it skips typing (so no typing sound).
+  // With `endsAt` the reply is timed by real time from `startsAt`: typing position follows the
+  // clock whether or not it is visible, and the reply ends at `endsAt` even while hidden.
+  // Without `endsAt` it types and holds only while visible.
+  function enqueue(line, { complete = false, startsAt, endsAt } = {}) {
     reply = entry(line, 3);
+    if (endsAt !== undefined) Object.assign(reply, { complete, startsAt, endsAt, silentNext: false });
     chooseActive();
     if (complete && active === reply) reply.shown = reply.line.glyphs.length;
   }
@@ -103,8 +114,18 @@ export function createManagerSpeechQueue(role, gender) {
     get shown() { return active?.shown ?? 0; },
     pause() { lastTick = undefined; },
     update(now, visible) {
+      // A timed reply ends at its deadline whether or not it is on screen.
+      if (reply?.endsAt !== undefined && now >= reply.endsAt) {
+        reply = undefined;
+        chooseActive();
+        lastTick = visible ? now : undefined;
+        changed = false;
+        return { changed: true, audible: false };
+      }
       if (!visible) {
         lastTick = undefined;
+        // The first visible frame after hiding jumps to the clock's position without sound.
+        if (active?.endsAt !== undefined) active.silentNext = true;
         return;
       }
       const elapsed = lastTick === undefined ? 0 : Math.max(0, now - lastTick);
@@ -114,6 +135,18 @@ export function createManagerSpeechQueue(role, gender) {
         return { changed: true, audible: false };
       }
       if (!active) return;
+      if (active.endsAt !== undefined) {
+        const length = active.line.glyphs.length;
+        const next = active.complete ? length
+          : Math.min(length, Math.max(0, Math.floor((now - active.startsAt) / glyphIntervalMs)));
+        const silent = active.silentNext;
+        active.silentNext = false;
+        if (next <= active.shown) return;
+        const audible = !silent && active.line.glyphs.slice(active.shown, next)
+          .some(({ text, order }) => order % 3 === 0 && /\S/u.test(text));
+        active.shown = next;
+        return { changed: false, audible };
+      }
       if (active.shown === active.line.glyphs.length) {
         active.holdMs = Math.min(readTimeMs, active.holdMs + elapsed);
         if (active.holdMs < readTimeMs || active !== reply) return;
