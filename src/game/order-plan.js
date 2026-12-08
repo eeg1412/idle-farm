@@ -21,14 +21,20 @@ import {
 // D(x) is the full-speed draw of x (rate x input / output) by the counted consumers after the plan:
 // every slot whose recipe takes x and either carries the order tag (its recipe is a product or
 // material of a locked order, this one included) or has manual priority, plus the plan's new lines.
-// A slot the plan takes from the pool stops drawing on its old recipe's inputs. New lines for x are
-// added in selection order until S(x) plus the line count making x reaches D(x), or one round of
-// batches (sum of per-batch outputs of the lines making x) reaches need(x); an item with no line at
-// all gets at least one. A shortfall of at most one unit per line making x reads as covered.
+// A slot the plan takes from the pool stops drawing on its old recipe's inputs. A shortfall of at most
+// one unit per line making x reads as covered.
 //
-// When a pool runs dry, the plan counts a virtual line instead: one more slot of that kind in short,
-// supplying (and drawing) at the level-1 rate, so that freeing that many slots of any level suffices.
-// Virtual lines never reach the changes. A count T is fully balanced when it needs no virtual line.
+// Arranging T >= E product lines (T above zero) takes slots from the same candidate pools in selection
+// order, in three steps: step 0, the T - E new product lines; step A (chain complete), in topological
+// order, one line for every upstream item without any line; step B (balance), in topological order,
+// lines for each upstream item x until S(x) plus the line count making x reaches D(x), or one round of
+// batches (sum of per-batch outputs of the lines making x) reaches need(x).
+//
+// When a pool runs dry, the plan counts a virtual line instead and goes on: it supplies and draws as
+// a line at the kind's lower median level (the levels of all slots of the kind sorted ascending, the
+// one at index floor((n - 1) / 2)). Virtual lines never reach the changes. Those of step 0 and step A
+// count in missing (kind -> lines, exact); those of step B in extra (kind -> lines, estimated). T is
+// chain complete when missing is empty and fully balanced when missing and extra are both empty.
 //
 // Slots with manual priority (stations only) are never chosen and never taken down.
 //
@@ -45,19 +51,21 @@ import {
 // The plan picks T, the product's total line count; E is the lines it has now (rootRange.current).
 // The range runs from min (E when another locked order's chain also holds the product; otherwise the
 // product's lines on priority slots, zero when it has none) to max. Counts are tried one by one from
-// max(E, 1) up to the number of slots of the product's kind, stopping at the first count that is not
-// fully balanced; max is the last fully balanced count. When E is above zero and T = E is not fully
-// balanced, max is E. When E is zero and T = 1 is not fully balanced, the plan is 'noSlot' with the
-// short of T = 1. The recommended T is E clamped to the range.
+// max(E, 1) up to capacity (the number of slots of the product's kind), stopping at the first count
+// that is not fully balanced; max is the last fully balanced count. When E is above zero and T = E is
+// not fully balanced (chain complete or not), max is E and the plan is 'ok' with the real lines it
+// could arrange. When E is zero: T = 1 not chain complete gives 'noSlot' with short = the missing of
+// T = 1 (no extra); T = 1 chain complete but not fully balanced gives max = 1. The recommended T is E
+// clamped to the range.
 //
 // T = 0 = E: no change.
 //
-// T >= E, T above zero: T - E new product lines, then upstream lines toward the balance in
-// topological order; slots the pools cannot give count as short. No line is taken down.
+// T >= E, T above zero: steps 0, A and B above. No line is taken down.
 //
-// short (Array<{ kind, count }>, kinds in first-shortfall order) comes with an 'ok' plan when T = E
-// above zero is not fully balanced (the short of T = E), or else when T = max above zero and a
-// further product line fits the product's kind (the short of T = max + 1).
+// short (Array<{ kind, count }>: missing and extra added per kind, kinds in first-shortfall order)
+// comes with an 'ok' plan when the chosen T is above zero and not fully balanced (the short of that
+// T), or else when T = max above zero and max is below capacity (the short of T = max + 1, with
+// shortNext: true). An empty short brings neither field.
 //
 // T < E: E - T product lines are taken down, idle slots first, then running ones by least progress,
 // lower level first, then higher index first. Upstream lines stay as they are.
@@ -266,33 +274,35 @@ function existingLines(world, id) {
 }
 
 // Arranges the product at `total` lines (see the header): new product and upstream lines from the
-// pools, or product lines taken down when `total` is below the existing count. `short` maps a kind to
-// the virtual lines it needed, in first-shortfall order (empty when fully balanced and when taking
-// down). Chosen entries carry the item the change concerns and `to` (null for a take-down).
+// pools, or product lines taken down when `total` is below the existing count. `missing` and `extra`
+// map a kind to the virtual lines of steps 0 and A and of step B, in first-shortfall order (both empty
+// when taking down). Chosen entries carry the item the change concerns and `to` (null for a take-down).
 function allocate(world, plan, total) {
-  const { root, items, need, existing, pools, tags } = plan;
+  const { root, items, need, existing, pools, tags, medians } = plan;
   const chosen = [];
-  const short = new Map();
+  const missing = new Map();
+  const extra = new Map();
   const rootKind = slotKind(root);
   const current = Number(existing.get(root).lines);
   if (total < current) {
     for (const entry of removalOrder(world, rootKind, root).slice(0, current - total)) {
       chosen.push({ kind: rootKind, entry, item: root, to: null });
     }
-    return { chosen, short };
+    return { chosen, missing, extra };
   }
-  if (total === 0) return { chosen, short };
+  if (total === 0) return { chosen, missing, extra };
   const taken = new Map();
   const draw = new Map(plan.draw);
   const shift = (kind, id, level, sign) => {
     for (const [input, value] of lineDraw(world, kind, id, level)) draw.set(input, (draw.get(input) ?? 0n) + sign * value);
   };
   const states = new Map(items.map((id) => [id, { id, kind: slotKind(id), ...existing.get(id) }]));
-  // One more line of `state` from its pool, or a virtual level-1 line when the pool is empty.
-  const add = (state) => {
+  // One more line of `state` from its pool, or a virtual line at the kind's lower median level when
+  // the pool is empty, counted in `short`.
+  const add = (state, short) => {
     const pool = pools.get(state.kind);
     const next = taken.get(state.kind) ?? 0;
-    let level = '1';
+    let level = medians.get(state.kind);
     if (next < pool.length) {
       const entry = pool[next];
       taken.set(state.kind, next + 1);
@@ -309,21 +319,37 @@ function allocate(world, plan, total) {
     state.round += line.output;
     shift(state.kind, state.id, level, 1n);
   };
+  // Step 0: the new product lines.
   const rootState = states.get(root);
-  for (let count = current; count < total; count += 1) add(rootState);
-  for (const id of items) {
-    if (id === root) continue;
-    const state = states.get(id);
-    while (state.lines === 0n || (state.rate + state.lines < (draw.get(id) ?? 0n) && state.round < need.get(id))) add(state);
+  for (let count = current; count < total; count += 1) add(rootState, missing);
+  const upstream = items.filter((id) => id !== root).map((id) => states.get(id));
+  // Step A: one line for every upstream item without any line.
+  for (const state of upstream) if (state.lines === 0n) add(state, missing);
+  // Step B: the balance.
+  for (const state of upstream) {
+    while (state.rate + state.lines < (draw.get(state.id) ?? 0n) && state.round < need.get(state.id)) add(state, extra);
   }
   // Group the changes by item: product first, then upstream in topological order; within an item,
   // selection order (the sort is stable).
   const rank = new Map(items.map((id, index) => [id, index]));
   chosen.sort((a, b) => rank.get(a.item) - rank.get(b.item));
-  return { chosen, short };
+  return { chosen, missing, extra };
 }
 
-const shortList = (short) => [...short].map(([kind, count]) => ({ kind, count }));
+// Lower median level of all slots of `kind` (sorted ascending, index floor((n - 1) / 2)).
+function medianLevel(world, kind) {
+  const levels = slotGroup(world, kind).map((slot) => BigInt(slot.level ?? '1')).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  return levels.length ? String(levels[Math.floor((levels.length - 1) / 2)]) : '1';
+}
+
+const balanced = (result) => result.missing.size === 0 && result.extra.size === 0;
+
+// missing and extra added per kind; missing kinds first (steps 0 and A run before step B).
+function shortList({ missing, extra }) {
+  const short = new Map(missing);
+  for (const [kind, count] of extra) short.set(kind, (short.get(kind) ?? 0) + count);
+  return [...short].map(([kind, count]) => ({ kind, count }));
+}
 
 // Shape of one preview change { kind, index, from, to } from the view (untrusted input).
 const validChange = (change) => change !== null && typeof change === 'object' && typeof change.kind === 'string' &&
@@ -373,7 +399,8 @@ function planChanges(world, order, requestedLines) {
   const pools = new Map();
   for (const kind of new Set(items.map(slotKind))) pools.set(kind, candidatePool(world, kind, tags, surplus));
   const existing = new Map(items.map((id) => [id, existingLines(world, id)]));
-  const plan = { root, items, need, existing, pools, tags, draw: countedDraw(world, tags) };
+  const medians = new Map([...pools.keys()].map((kind) => [kind, medianLevel(world, kind)]));
+  const plan = { root, items, need, existing, pools, tags, medians, draw: countedDraw(world, tags) };
   const trials = new Map();
   const attempt = (total) => {
     if (!trials.has(total)) trials.set(total, allocate(world, plan, total));
@@ -387,12 +414,11 @@ function planChanges(world, order, requestedLines) {
   const current = Number(existing.get(root).lines);
   const capacity = slotGroup(world, rootKind).length;
   const start = Math.max(current, 1);
-  let max = current;
-  if (attempt(start).short.size === 0) {
-    max = start;
-    for (let total = start + 1; total <= capacity && attempt(total).short.size === 0; total += 1) max = total;
-  } else if (current === 0) {
-    const short = shortList(attempt(1).short);
+  let max = start;
+  if (balanced(attempt(start))) {
+    for (let total = start + 1; total <= capacity && balanced(attempt(total)); total += 1) max = total;
+  } else if (current === 0 && attempt(1).missing.size) {
+    const short = shortList({ missing: attempt(1).missing, extra: new Map() });
     return { status: 'blocked', reason: 'noSlot', kind: short[0].kind, short };
   }
   const pinned = slotGroup(world, rootKind).filter((slot) => slot.recipe === root && slot.priority === true).length;
@@ -407,10 +433,16 @@ function planChanges(world, order, requestedLines) {
   const changes = result.chosen.map(({ kind, entry, to }) => ({
     kind, index: entry.index, from: entry.slot.recipe ?? null, to, running: Boolean(entry.slot.batch),
   }));
-  let short = null;
-  if (rootLines === current && current > 0 && result.short.size) short = result.short;
-  else if (rootLines === max && rootLines >= 1 && max < capacity) short = attempt(max + 1).short;
-  return short?.size ? { status: 'ok', changes, rootRange, rootLines, short: shortList(short) } : { status: 'ok', changes, rootRange, rootLines };
+  const base = { status: 'ok', changes, rootRange, rootLines };
+  if (rootLines >= 1 && !balanced(result)) {
+    const short = shortList(result);
+    return short.length ? { ...base, short } : base;
+  }
+  if (rootLines >= 1 && rootLines === max && max < capacity) {
+    const short = shortList(attempt(max + 1));
+    return short.length ? { ...base, short, shortNext: true } : base;
+  }
+  return base;
 }
 
 // Completion after the plan ran on `world` (a copy). Running lines and stock come first

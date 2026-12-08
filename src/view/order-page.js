@@ -156,7 +156,8 @@ function blockedReason(plan) {
   const place = placeName(plan.kind);
   if (plan.reason === 'missingFacility' && place) return t('orders.blocked.missingFacility', { place });
   const short = plan.reason === 'noSlot' ? shortTexts(plan.short) : [];
-  if (short.length) return short.join(t('orders.plan.shortSeparator'));
+  // One line per slot kind in the reason float.
+  if (short.length) return short.join('\n');
   if (plan.reason === 'noSlot' && place) return t('orders.blocked.noSlot', { place });
   if (plan.reason === 'locked' && catalog.items[plan.item]) return t('orders.blocked.locked', { item: itemName(plan.item) });
   if (plan.reason === 'notAccepted') return t('orders.ended');
@@ -239,7 +240,10 @@ function showPlan(ui, order) {
       return;
     }
     // Slot shortfall of this snapshot, one line per kind; a new snapshot replaces or clears it.
-    for (const text of shortTexts(plan.short)) panel.text(text, { muted: true });
+    // shortNext: the shortfall belongs to one more product line, so a heading names that case first.
+    const short = shortTexts(plan.short);
+    if (short.length && plan.shortNext) panel.text(t('orders.plan.shortNext'), { muted: true });
+    for (const text of short) panel.text(text, { muted: true });
     const tabs = planTabs.map((tab) => ({ ...tab, label: t(`orders.planTab.${tab.key}`),
       changes: plan.changes.filter((change) => tab.kinds.includes(change.kind)) }))
       .filter((tab) => tab.changes.length);
