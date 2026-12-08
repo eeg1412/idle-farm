@@ -71,9 +71,12 @@ export function createManagerSpeechQueue(role, gender) {
     activate(reply && (!base || reply.line.priority >= base.line.priority) ? reply : base);
   }
 
-  function enqueue(line) {
+  // `complete` shows the whole reply at once: it skips typing (so no typing sound)
+  // and goes straight to the visible read hold.
+  function enqueue(line, { complete = false } = {}) {
     reply = entry(line, 3);
     chooseActive();
+    if (complete && active === reply) reply.shown = reply.line.glyphs.length;
   }
 
   function offer(line) {

@@ -672,8 +672,10 @@ function giftAll(page) {
               line: { text: randomLine(wanted ? character.wantedThanks : character.thanks), expression: wanted ? 'happy' : 'smile' },
             };
           });
-          panel.close();
+          // Queue before closing: closing snapshots and later restores the page state, so replies
+          // queued afterwards would be overwritten by the restore.
           page.queueManagerReplies(replies);
+          panel.close();
         },
       },
     ]));

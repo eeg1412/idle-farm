@@ -2208,6 +2208,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
 
   // Roles whose directory cards show a reply bubble; a plain array so view-state copies keep it.
   const managerReplying = (owner, role) => Boolean(owner.managerReplyRoles?.includes(role));
+  // Whether each role's directory card currently intersects the list viewport; kept out of
+  // view state so history snapshots never copy it. Each page build's scroll observers overwrite it.
+  const managerCardOnScreen = new Map();
 
   function dropManagerReplyRole(owner, role) {
     const roles = owner.managerReplyRoles?.filter((entry) => entry !== role);
@@ -2239,14 +2242,17 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     else requestRender();
   }
 
-  // Several directory cards reply at once; earlier card replies of other roles end as with a single reply.
+  // Several directory cards reply at once. Cards on screen when called type their line; off-screen
+  // cards get the whole line at once, so they never type or sound and only hold once scrolled in.
+  // Earlier card replies of other roles end as with a single reply.
   function queueManagerReplies(entries) {
     if (!entries.length) return;
     const owner = locals[current];
     const roles = entries.map(({ role }) => role);
     releaseManagerCardReply(owner, roles);
     for (const { role, gender, line } of entries) {
-      conversationFor(owner, role, gender, undefined, { inCard: true }).enqueue(line);
+      conversationFor(owner, role, gender, undefined, { inCard: true })
+        .enqueue(line, { complete: !managerCardOnScreen.get(role) });
     }
     owner.managerReplyRoles = roles;
     requestRender();
@@ -4027,6 +4033,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           .fill(palette.line));
         if (managerReply) {
           const { role, gender } = managerReply;
+          if (local === locals[current]) {
+            managerCardOnScreen.set(role, !options.observeScroll);
+            options.observeScroll?.((scroll) => {
+              managerCardOnScreen.set(role, withinScrollViewport(top, top + height, scroll,
+                options.viewport ?? { height: availableHeight }, x, x + width));
+            });
+          }
           const speech = conversationFor(local, role, gender, undefined, { inCard: true });
           if (managerReplying(local, role) && !speech.replying) dropManagerReplyRole(local, role);
           if (!managerReplying(local, role) && speech.replying) {

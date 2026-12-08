@@ -2,6 +2,14 @@
 
 按实际源码接入、构建和交付结果维护；未运行的验收不得记为通过。用户重新报告的问题应重新打开。
 
+## 2026-12-08 全员送礼后卡片无台词与表情（重开 2026-11-23（三十七））
+
+用户反馈角色管理列表单人送礼有台词和表情变化，全员送礼没有。根因：确认按钮先 `panel.close()` 再 `queueManagerReplies`；关闭弹窗时 `returnToRecordedParent` 已截取页面状态并 `history.back()`，后退恢复用该快照覆盖页面，删除随后写入的 `managerReplyRoles`，卡片回到日常台词与 smile。单人送礼的 `closeManagerGift` 在截取前排队，故正常。任务卡 GIFT-REPLY-1（单一所有者，仅 `src/view/manager-page.js` `giftAll` 确认分支）：改为先排队各角色收礼台词（心愿 happy／否则 smile）再关闭弹窗；失败分支、台词与表情规则、单人送礼、canvas-ui.js 不变。状态：已实装，PM 已读 diff；未运行测试或游戏，卡片台词与表情画面未验证。
+
+追加（GIFT-REPLY-2）：用户要求节约性能，只有当前屏幕显示的角色出现台词和表情。`canvas-ui.js` 目录卡片绘制时按滚动观察者把各角色卡片是否与列表可视区相交记入闭包 `managerCardOnScreen`（不进视图状态与历史快照，只在 `locals[current]` 页面登记）；`queueManagerReplies` 只为可见角色排队，屏幕外角色不建气泡、不挂起播放，滚到时显示日常台词与 smile。docs/ui.md、全员送礼任务卡同步。状态：已实装，PM 已读 diff 并核对页面滚动区状态与观察者即时调用；PM 最终构建成功；未运行测试或游戏，画面未验证。
+
+追加（GIFT-REPLY-3）：用户改为屏幕外角色也建立气泡（卡片平时显示资料信息，不是日常台词位置），经确认选择「直接整句显示」。`queueManagerReplies` 恢复为全部收礼角色排队；屏幕外角色以 `enqueue(line, { complete: true })` 排队（`manager-speech.js` 新增选项，回复成为当前句时直接显示整句），表情同步切换，不逐字、无打字音，滚入屏幕后累计停留 3 秒结束（PM 决定，与逐字播完后的停留相同）。docs/ui.md、全员送礼任务卡同步。状态：已实装，PM 已读 diff；PM 最终构建成功；未运行测试或游戏，画面未验证。
+
 ## 2026-12-07 订单当前产能加单位
 
 用户反馈订单中心「当前产能 +232 件」看不出单位，到仓库图表才确认是每小时。用户决定只加单位「件/小时」，正负号与颜色保留，仓库图表不改。同批反馈的出售庄园原因提示，用户决定本次不做。任务卡：OR-1，子代理 order-rate，可编辑 `src/view/order-page.js`（仅 `hourlyChange`）、12 种语言的 `orders.js`、`docs/ui/pages/orders.md`；未授权验证。新增 12 种语言 `orders.perHour`（如「{count} 件/小时」「{count} units/h」），`hourlyChange` 改用该键，红色原因值不加单位，`orders.pieces` 不变。状态：已实装，PM 已读 diff；未运行编译、测试或预览，hi-IN 长数值可能超出注释上限并按排版规则缩字号，画面未验证。
