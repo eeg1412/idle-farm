@@ -145,10 +145,18 @@ function orderPlan(world, orderId) {
   return plans.get(orderId);
 }
 
+// One text per slot kind the plan's short list still lacks, e.g. 料坊位不足（差 2）.
+function shortTexts(short) {
+  return (short ?? []).filter((entry) => placeName(entry.kind) && entry.count > 0)
+    .map((entry) => t('orders.plan.short', { place: placeName(entry.kind), count: String(entry.count) }));
+}
+
 function blockedReason(plan) {
   if (plan.reason === 'stockReady') return t('orders.blocked.stockReady');
   const place = placeName(plan.kind);
   if (plan.reason === 'missingFacility' && place) return t('orders.blocked.missingFacility', { place });
+  const short = plan.reason === 'noSlot' ? shortTexts(plan.short) : [];
+  if (short.length) return short.join(t('orders.plan.shortSeparator'));
   if (plan.reason === 'noSlot' && place) return t('orders.blocked.noSlot', { place });
   if (plan.reason === 'locked' && catalog.items[plan.item]) return t('orders.blocked.locked', { item: itemName(plan.item) });
   if (plan.reason === 'notAccepted') return t('orders.ended');
@@ -230,6 +238,8 @@ function showPlan(ui, order) {
       panel.footer((footer) => footer.buttons([{ label: t('common.cancel'), onClick: panel.close }]));
       return;
     }
+    // Slot shortfall of this snapshot, one line per kind; a new snapshot replaces or clears it.
+    for (const text of shortTexts(plan.short)) panel.text(text, { muted: true });
     const tabs = planTabs.map((tab) => ({ ...tab, label: t(`orders.planTab.${tab.key}`),
       changes: plan.changes.filter((change) => tab.kinds.includes(change.kind)) }))
       .filter((tab) => tab.changes.length);
