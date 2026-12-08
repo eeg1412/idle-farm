@@ -34,19 +34,20 @@ import {
 // in take-down order, a slot is surplus while the remaining rate plus the remaining line count stays
 // at or above C(x); the walk stops at the first slot that is not.
 //
-// The plan picks T, the product's total line count; E is the lines it has now. The range runs from
-// min (one when E is zero; E when another locked order's chain also holds the product; otherwise the
-// product's lines on priority slots) to max. New lines run up to the product's candidates less those
-// the chain's lineless items of the same kind need: when E is zero, max is that count and 'noSlot'
-// follows when it is below one, or when another kind's candidates cannot give each of its lineless
-// items one line; when E is above zero, max is E plus that count (never below E) and neither check
-// applies. The recommended T is E plus the new lines the former rule picks: from what one batch
-// round needs, one line less at a time until the upstream balances (none, or one when E is zero,
-// when nothing balances); it never takes a line down.
+// The plan picks T, the product's total line count; E is the lines it has now (rootRange.current).
+// The range runs from min (E when another locked order's chain also holds the product; otherwise the
+// product's lines on priority slots, zero when it has none) to max. New lines run up to the product's
+// candidates less those the chain's lineless items of the same kind need: when E is zero, max is that
+// count and 'noSlot' follows when it is below one, or when another kind's candidates cannot give each
+// of its lineless items one line; when E is above zero, max is E plus that count (never below E) and
+// neither check applies. The recommended T is E clamped to the range.
 //
-// T >= E: T - E new product lines; every upstream item without a line gets one, then lines toward
-// the balance in topological order while candidates last; when even one each does not fit, 'noSlot'
-// (with rootRange and rootLines when the range offers more than one count). No line is taken down.
+// T = 0 = E: no change.
+//
+// T >= E, T above zero: T - E new product lines; every upstream item without a line gets one, then
+// lines toward the balance in topological order while candidates last; when even one each does not
+// fit, 'noSlot' (with rootRange and rootLines when the range offers more than one count). No line is
+// taken down.
 //
 // T < E: E - T product lines are taken down, idle slots first, then running ones by least progress,
 // lower level first, then higher index first. Upstream lines stay as they are.
@@ -259,6 +260,7 @@ function allocate(world, root, items, net, existing, pools, total) {
     }
     return { chosen, balanced: true };
   }
+  if (total === 0) return { chosen, balanced: true };
   let rootRate = existing.get(root).rate;
   for (let count = current; count < total; count += 1) {
     const entry = take(rootKind);
@@ -344,10 +346,10 @@ function planChanges(world, order, requestedLines) {
   for (const kind of new Set(items.map(slotKind))) pools.set(kind, candidatePool(world, kind, tags, surplus));
   const existing = new Map(items.map((id) => [id, existingLines(world, id)]));
 
-  // Range of the product's total lines (see the header). New lines: none, or one when the product has
-  // no line, up to the product's candidates less the one line every upstream item without any line
-  // still needs from the same pool; when the product has no line, other pools must cover their own
-  // such items. Product lines on priority slots are never taken down.
+  // Range of the product's total lines (see the header). New lines run up to the product's candidates
+  // less the one line every upstream item without any line still needs from the same pool; when the
+  // product has no line, at least one must fit and other pools must cover their own such items.
+  // Product lines on priority slots are never taken down; the default keeps the current count.
   const shared = otherOrderItems(world, order.id);
   const rootKind = slotKind(root);
   const rootExisting = existing.get(root);
@@ -361,29 +363,15 @@ function planChanges(world, order, requestedLines) {
   for (const [kind, count] of minimum) {
     if (current === 0 && kind !== rootKind && pools.get(kind).length < count) return { status: 'blocked', reason: 'noSlot', kind };
   }
-  const addMin = current > 0 ? 0 : 1;
   const addMax = pools.get(rootKind).length - (minimum.get(rootKind) ?? 0);
   const pinned = slotGroup(world, rootKind).filter((slot) => slot.recipe === root && slot.priority === true).length;
-  const min = current === 0 ? 1 : shared.has(root) ? current : pinned;
+  const min = shared.has(root) ? current : pinned;
   const max = current === 0 ? addMax : current + Math.max(addMax, 0);
-  if (max < min) return { status: 'blocked', reason: 'noSlot', kind: rootKind };
+  if (max < Math.max(min, 1)) return { status: 'blocked', reason: 'noSlot', kind: rootKind };
 
-  // Recommended new lines: from as many as one batch round needs to cover the gap, down to the first
-  // count whose upstream balances; the fewest new lines when none does.
-  let roundLines = 0;
-  let round = rootExisting.round;
-  for (const { slot } of pools.get(rootKind)) {
-    if (round >= gap || roundLines >= addMax) break;
-    round += batchOutput(world, rootKind, root, slot.level ?? '1');
-    roundLines += 1;
-  }
-  let recommendedNew = addMin;
-  for (let lines = Math.max(roundLines, addMin); lines > addMin; lines -= 1) {
-    if (allocate(world, root, items, net, existing, pools, current + lines).balanced) { recommendedNew = lines; break; }
-  }
   const clamp = (lines) => Math.min(max, Math.max(min, lines));
-  const recommended = clamp(current + recommendedNew);
-  const rootRange = { min, max, recommended };
+  const recommended = clamp(current);
+  const rootRange = { min, max, recommended, current };
   const rootLines = Number.isInteger(requestedLines) ? clamp(requestedLines) : recommended;
 
   const result = allocate(world, root, items, net, existing, pools, rootLines);

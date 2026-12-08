@@ -215,7 +215,9 @@ function showPlan(ui, order) {
     }
     if (range && range.max > range.min) {
       const lines = local.planRootLines ?? range.recommended;
-      panel.row(t('orders.row.lines'), String(lines), { compact: true, noWrap: true });
+      const linesValue = range.current === undefined || lines === range.current ? String(lines)
+        : t('orders.plan.lineChange', { from: String(range.current), to: String(lines) });
+      panel.row(t('orders.row.lines'), linesValue, { compact: true, noWrap: true });
       panel.slider(lines, (next) => {
         if (next === local.planRootLines) return;
         local.planRootLines = next;
