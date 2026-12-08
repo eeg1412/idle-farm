@@ -212,9 +212,15 @@ function showQualityDrawResults(ui, result) {
       dialog.heading(t('research.quality.unlockedHeading'), { size: 17 });
       // Kept on the dialog so a refresh continues the reveal instead of replaying it.
       const startedAt = dialog.local.unlockRevealAt ??= performance.now();
-      dialog.unlockReveal(unlocked.map((id) => ({
-        icon: researchIcon(id), label: researchName(id), value: t('research.status.done'),
-      })), { startedAt });
+      // Each new recipe sits in its own clickable card that opens the recipe detail above this dialog;
+      // closing the detail returns here. The start time steps per card to keep the reveal's 180 ms stagger.
+      unlocked.forEach((id, index) => {
+        dialog.card((card) => card.unlockReveal([{
+          icon: researchIcon(id), label: researchName(id), value: t('research.status.done'),
+        }], { startedAt: startedAt + index * 180 }), {
+          padding: 6, gap: 6, style: 'subtle', onClick: () => showResearch(dialog, id),
+        });
+      });
     }
     const gains = Object.entries(result.gains ?? {}).sort(([a], [b]) => a.localeCompare(b));
     if (gains.length) {
@@ -252,11 +258,38 @@ function renderQuality(ui) {
     const result = await ui.action('drawQuality', offer.mode, offer);
     if (result) showQualityDrawResults(ui, result);
   }
-  const unlocked = new Set(ui.w.unlocked);
   ui.heading(t('research.quality.heading'));
-  ui.indexRows(catalogItems.filter(([id]) => unlocked.has(id)).map(([id]) => ({
-    icon: id, label: itemName(id), status: t('research.quality.level', { level: compact(ui.w.quality[id] ?? 1n) }),
-  })));
+  renderQualityGrid(ui);
+}
+
+// Unlocked items as a choice grid under the warehouse's kind tabs and source filter. Cells show the item
+// (livestock as its product name and icon) with its quality level; a cell opens that recipe's detail.
+function renderQualityGrid(ui) {
+  const local = ui.local;
+  const kind = kinds.includes(local.qualityKind) ? local.qualityKind : kinds[0];
+  const source = sources.includes(local.qualitySource) ? local.qualitySource : sources[0];
+  const select = (key, value) => {
+    local[key] = value;
+    local.scroll = 0;
+    local.indexKeyboard = 0;
+    ui.refresh();
+  };
+  labeledTabs(ui, kinds, kindLabel, kind, (value) => select('qualityKind', value), { sticky: true, style: 'segmented' });
+  labeledTabs(ui, sources, sourceLabel, source, (value) => select('qualitySource', value),
+    { style: 'filter', compact: true });
+  const unlocked = new Set(ui.w.unlocked);
+  const items = catalogItems.filter(([id, item]) => unlocked.has(id) &&
+    (kind === kinds[0] || itemKind(item) === kind) &&
+    (source === sources[0] || item.sources.includes(source)))
+    .map(([id]) => ({
+      id, icon: id, label: itemName(id),
+      duration: t('research.quality.level', { level: compact(ui.w.quality[id] ?? 1n) }),
+    }));
+  if (!items.length) {
+    ui.empty(t('research.quality.empty'));
+    return;
+  }
+  ui.choiceGrid(items, (item) => showResearch(ui, item.id));
 }
 
 // Shared by the effect row and the level table; the table writes multipliers as `×{value}`.

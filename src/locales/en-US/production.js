@@ -259,13 +259,13 @@ export default {
     // 用途：缩小视图按钮（三列约 80px）｜上限：全角 5／半角 9
     zoomOut: "Zoom Out",
     // 用途：缩小按钮禁用原因（17px 浮动提示）｜上限：全角 15／半角 27
-    zoomedOut: "Already zoomed out",
+    zoomedOut: "Already at the smallest view",
     // 用途：升级弹窗步进按钮「最高可升」（四列约 60px，15px 字）｜上限：全角 4／半角 7
     maxUpgrade: "Max Upgrade",
     // 用途：放大视图按钮（三列约 80px）｜上限：全角 5／半角 9
     zoomIn: "Zoom In",
     // 用途：放大按钮禁用原因｜上限：全角 15／半角 27
-    zoomedIn: "Already zoomed in",
+    zoomedIn: "Already at the largest view",
   },
   output: {
     // 用途：进行中批次的产出前缀「本批」（与数量同行，13px）｜上限：全角 3／半角 5

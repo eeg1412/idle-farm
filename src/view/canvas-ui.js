@@ -274,6 +274,15 @@ function marketLabelFits(span, title, titleWidth, markWidth) {
   return titleWidth + marketLabelGap + markWidth <= span && !title.includes('\n');
 }
 
+// Grid cards (choiceGrid, productionTiles) show the market rate in the card's top-left corner as
+// white-stroked text, drawn last so it stays readable over the icon.
+function choiceRateBadge(layer, rate, cardLeft, cardTop, cardSpan) {
+  const badge = textNode(layer, marketRateText(rate), cardLeft + 5, cardTop + 4, cardSpan - 10,
+    { size: 12, color: rate > 0 ? palette.green : palette.red, weight: '900', wrap: false });
+  badge.style.stroke = { color: 0xffffff, width: 3, join: 'round' };
+  return badge;
+}
+
 function copyViewState(value, seen = new Map()) {
   if (typeof value === 'function') return undefined;
   if (!value || typeof value !== 'object') return value;
@@ -2681,10 +2690,47 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const upper = Math.max(top, scroll);
     const lower = Math.min(bottom, scroll + viewport.height);
     if (upper >= lower) return false;
-    const { pinned } = viewport;
-    const pinnedTop = pinned && Math.max(scroll, pinned.top);
-    return !pinned || upper < pinnedTop || lower > pinnedTop + pinned.height ||
-      left < pinned.left || right > pinned.right;
+    for (const band of pinnedBands(viewport.pins, scroll)) {
+      if (upper >= band.top && lower <= band.bottom && left >= band.left && right <= band.right) return false;
+    }
+    return true;
+  }
+
+  // Sticky rows of one scroll area stack in creation order. Row i stays at its content top until
+  // that top reaches the bottom of the rows stuck above it (`offset`), then stays there.
+  function pinnedRowY(pin, scroll) {
+    return Math.max(pin.offset, pin.top - scroll);
+  }
+
+  // The areas the sticky rows cover at `scroll`, in content coordinates; touching rows merge into
+  // one band. A row that has not stuck yet covers only its own place in the content.
+  const pinnedBandCache = new WeakMap();
+  const noPinnedBands = [];
+  function pinnedBands(pins, scroll) {
+    if (!pins?.length) return noPinnedBands;
+    const cached = pinnedBandCache.get(pins);
+    if (cached && cached.scroll === scroll && cached.count === pins.length) return cached.bands;
+    const bands = [];
+    for (const pin of pins) {
+      const top = Math.max(scroll + pin.offset, pin.top);
+      const last = bands.at(-1);
+      if (last && top <= last.bottom + 0.5) last.bottom = top + pin.height;
+      else bands.push({ top, bottom: top + pin.height, left: pin.left, right: pin.right });
+    }
+    pinnedBandCache.set(pins, { scroll, count: pins.length, bands });
+    return bands;
+  }
+
+  // Height of the sticky rows stuck at the viewport top once content at `top` is scrolled to sit
+  // directly below them: every sticky row placed above that content.
+  function pinnedHeightAbove(viewport, top) {
+    let height = 0;
+    for (const pin of viewport?.pins ?? noPinnedBands) if (pin.top < top) height += pin.height;
+    return height;
+  }
+
+  function placePinnedRows(pins, y, scroll) {
+    if (pins) for (const pin of pins) pin.layer.y = y + pinnedRowY(pin, scroll);
   }
 
   function marketMark(parent, width, rate, size, trackViewport) {
@@ -2745,7 +2791,15 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const resetScroll = () => { local.scroll = 0; redraw(); };
     const choiceGap = (columns) => columns > 1 ? 7 : 4;
     const choiceCellWidth = (columns) => (width + choiceGap(columns)) / columns - choiceGap(columns);
-    function scrollChoices(items, onSelect, columns, heights, draw, { toggle = false } = {}) {
+    // Column count of choiceGrid; productionTiles uses the detailed (not icon-only) count.
+    const choiceColumns = (iconsOnly) => {
+      const largeType = scale() > 1.55;
+      const minimum = iconsOnly ? 48 : largeType ? 131 : 99;
+      const limit = iconsOnly ? 8 : largeType ? 2 : 4;
+      return clamp(Math.floor((width + 7) / (minimum + 7)), 1, limit);
+    };
+    // `focusAt` (item index) scrolls the page so that item's row starts at the top of the viewport.
+    function scrollChoices(items, onSelect, columns, heights, draw, { toggle = false, focusAt = -1 } = {}) {
       if (!items.length) return;
       const top = cursor;
       const gap = choiceGap(columns);
@@ -2758,6 +2812,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         nextTop += height + gap;
       }
       const listHeight = rows.at(-1).bottom - top;
+      const focusRow = focusAt >= 0 ? rows[Math.floor(focusAt / columns)] : undefined;
+      if (focusRow) local.scroll = Math.max(0, focusRow.top - pinnedHeightAbove(options.viewport, focusRow.top));
       const list = new Container();
       list.eventMode = 'none';
       parent.addChild(list);
@@ -3000,7 +3056,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         });
         rows.push(row);
         if (focusAt >= index && focusAt < index + count) {
-          local.scroll = Math.max(0, top - (viewport.pinned?.height ?? 0));
+          local.scroll = Math.max(0, top - pinnedHeightAbove(viewport, top));
         }
         cursor = row.bottom;
       }
@@ -3728,10 +3784,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           portraitVisible = withinScrollViewport(top, top + height, scroll, viewport, left, right);
           setWeatherVisible(portraitVisible);
           portrait.visible = portraitVisible && portrait.texture !== Texture.EMPTY && !portrait.texture.destroyed;
-          const pinned = viewport.pinned;
-          const pinnedY = pinned ? Math.max(scroll, pinned.top) : Infinity;
-          const covered = pinned && dialogueX < pinned.right && dialogueX + dialogueWidth > pinned.left &&
-            bubbleY < pinnedY + pinned.height && bubbleY + bubbleHeight > pinnedY;
+          const covered = pinnedBands(viewport.pins, scroll).some((band) => dialogueX < band.right &&
+            dialogueX + dialogueWidth > band.left && bubbleY < band.bottom && bubbleY + bubbleHeight > band.top);
           bubbleVisible = !covered && bubbleY + bubbleHeight > scroll && bubbleY < scroll + viewport.height;
           if (!bubbleVisible) speech.pause();
           showPortrait();
@@ -4634,7 +4688,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           row.bottom = next;
           rows.push(row);
           if (focusIndex >= index && focusIndex < index + count) {
-            local.scroll = Math.max(0, top - (options.viewport?.pinned?.height ?? 0));
+            local.scroll = Math.max(0, top - pinnedHeightAbove(options.viewport, top));
           }
           cursor = next;
         }
@@ -4714,10 +4768,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       },
       choiceGrid(items, onSelect, { iconsOnly = false } = {}) {
         const font = Math.min(17, 13 * scale());
-        const largeType = scale() > 1.55;
-        const minimum = iconsOnly ? 48 : largeType ? 131 : 99;
-        const limit = iconsOnly ? 8 : largeType ? 2 : 4;
-        const columns = clamp(Math.floor((width + 7) / (minimum + 7)), 1, limit);
+        const columns = choiceColumns(iconsOnly);
         const padding = 6;
         const iconSize = 32;
         const titleGap = 2;
@@ -4732,13 +4783,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         // Icon-only cells stack order tags as equal lines; each grid row takes its tallest stack.
         const infoLine = 18;
         const infoLines = (item) => item.orderTags?.length ?? 0;
-        // Market rate sits in the card's top-left corner as white-stroked text, drawn last so it stays readable over the icon.
-        const rateBadge = (layer, rate, cardLeft, cardTop, cardSpan) => {
-          const badge = textNode(layer, marketRateText(rate), cardLeft + 5, cardTop + 4, cardSpan - 10,
-            { size: 12, color: rate > 0 ? palette.green : palette.red, weight: '900', wrap: false });
-          badge.style.stroke = { color: 0xffffff, width: 3, join: 'round' };
-          return badge;
-        };
+        const rateBadge = choiceRateBadge;
         let heights = [];
         if (iconsOnly) {
           for (const [index, item] of items.entries()) {
@@ -4792,6 +4837,93 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           content.position.set(left, top + (height - tagTop - tags.length * tagLine) / 2);
           if (item.marketRate) rateBadge(layer, item.marketRate, left, top, span);
         });
+      },
+      // Production slots as the smallest list: choiceGrid's detailed columns and card style, each tile
+      // with icon, name (green / red by market rate, rate badge top left), an optional red status line,
+      // order tags and, for a slot with `source` ({ type, kind, index }), a batch progress bar at the
+      // bottom. Every source is watched for yield floats like a countdown; a drawn tile shows its
+      // slot's float above the bar. The bar advances per frame from the live batch; tiles exist only
+      // while their row is within the viewport. `focusIndex` scrolls to that tile's row.
+      productionTiles(items, onSelect, { focusIndex: focusAt = -1 } = {}) {
+        const font = Math.min(17, 13 * scale());
+        const columns = choiceColumns(false);
+        const padding = 6;
+        const iconSize = 32;
+        const titleGap = 2;
+        const detailGap = 3;
+        const barGap = 5;
+        const barHeight = 6;
+        const titleOptions = { size: font, align: 'center', weight: '800', trackViewport: false };
+        const statusOptions = { size: Math.max(10, font - 2), align: 'center', color: palette.red, weight: '700', wrap: false };
+        const tagOptions = { size: 10, align: 'center', color: palette.green, weight: '800', wrap: false };
+        const tagLine = Math.ceil(tagOptions.size * 1.36) + 2;
+        const cellWidth = choiceCellWidth(columns);
+        const titleWidth = Math.max(1, cellWidth - 10);
+        const statusWidth = cellWidth - 8;
+        const titleStyle = new TextStyle(textStyle(titleWidth, titleOptions));
+        const statusHeight = Math.ceil(statusOptions.size * 1.36);
+        const heights = [];
+        for (const [index, item] of items.entries()) {
+          if (item.source) yieldWatch.set(yieldKey(item.source), { type: item.source.type, kind: item.source.kind, index: item.source.index });
+          const titleHeight = CanvasTextMetrics.measureText(number(item.label), titleStyle).height;
+          const height = Math.ceil(padding * 2 + iconSize + titleGap + titleHeight +
+            (item.status ? detailGap + statusHeight : 0) + (item.orderTags?.length ?? 0) * tagLine +
+            (item.source ? barGap + barHeight : 0));
+          const row = Math.floor(index / columns);
+          heights[row] = Math.max(heights[row] ?? 0, height);
+        }
+        scrollChoices(items, onSelect, columns, heights, (layer, item, left, top, span, height) => {
+          const card = panel(layer, left, top, span, height, palette.card, palette.line, 11);
+          card.label = 'production-tile:' + item.key;
+          const tags = item.orderTags ?? [];
+          const barTop = top + height - padding - barHeight;
+          const contentHeight = item.source ? barTop - barGap - top : height;
+          const content = new Container({ label: 'production-tile-content:' + item.key });
+          content.eventMode = 'none';
+          layer.addChild(content);
+          drawImage(content, item.icon, (span - iconSize) / 2, 0, iconSize, iconSize, false, false);
+          const title = textNode(content, item.label, 5, iconSize + titleGap, titleWidth, item.marketRate
+            ? { ...titleOptions, color: item.marketRate > 0 ? palette.green : palette.red } : titleOptions);
+          let bottom = title.y + title.height;
+          if (item.status) {
+            const status = textNode(content, item.status, 4, bottom + detailGap, statusWidth, statusOptions);
+            bottom = status.y + status.height;
+          }
+          tags.forEach((tag, index) => textNode(content, tag, 0, bottom + 2 + index * tagLine, span, tagOptions));
+          content.position.set(left, top + (contentHeight - bottom - tags.length * tagLine) / 2);
+          if (item.source) {
+            const target = { ...item.source };
+            const barLeft = left + 8;
+            const barWidth = Math.max(1, span - 16);
+            const track = panel(layer, barLeft, barTop, barWidth, barHeight, palette.line, null, barHeight / 2);
+            track.label = 'batch-progress-track';
+            const fill = inkGraphics();
+            fill.label = 'batch-progress-fill';
+            layer.addChild(fill);
+            const epoch = navigationEpoch;
+            let previous = -1;
+            // A tile scrolled out of view is destroyed with its bar, which ends this update.
+            const update = (clock) => {
+              if (fill.destroyed || epoch !== navigationEpoch) return false;
+              const active = currentBatch(target);
+              const raw = active && active.end > active.start
+                ? barWidth * clamp((clock - active.start) / (active.end - active.start), 0, 1) : 0;
+              // Redraw only when the fill moves by a whole device pixel.
+              const pixel = 1 / ((layout?.scale || 1) * (app.renderer.resolution || 1));
+              const filled = raw >= barWidth ? barWidth : Math.min(barWidth, Math.round(raw / pixel) * pixel);
+              if (filled !== previous) {
+                markDirty();
+                fill.clear();
+                if (filled > 0) fill.roundRect(barLeft, barTop, filled, barHeight, Math.min(filled / 2, barHeight / 2)).fill(palette.leaf);
+                previous = filled;
+              }
+              return true;
+            };
+            if (update(progressClock(performance.now()))) progressBars.add(update);
+            yieldAnchor(layer, local, target, left + span - 4, barTop - 1);
+          }
+          if (item.marketRate) choiceRateBadge(layer, item.marketRate, left, top, span);
+        }, { focusAt });
       },
       selectionGrid(items, onSelect) {
         const columns = width >= 374 ? 3 : width >= 206 ? 2 : 1;
@@ -4927,7 +5059,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     return ui;
   }
 
-  function observePlots(plots, { body, state, x, right, y, height, pinned }) {
+  function observePlots(plots, { body, state, x, right, y, height, pins }) {
     const tab = state.tab;
     const maskLeft = Math.max(0, x);
     const maskRight = Math.min(frame.width, right);
@@ -4944,8 +5076,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         for (const plot of activePlots) unmountPlot(plot);
         return;
       }
-      // Once pinned, the tabs stay at the top of the scroll mask.
-      const pinnedTop = pinned && Math.max(scroll, pinned.top);
+      // Stuck tab rows stack at the top of the scroll mask.
+      const bands = pinnedBands(pins, scroll);
       // An open dialog keeps the plots it does not wholly hide playing behind its shade. The
       // opening screen keeps its previous behaviour of mounting regardless of a dialog.
       const cover = !openingScreen.blocking && modalCover;
@@ -4955,8 +5087,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         const right = Math.min(plot.bounds.right, maskRight);
         const top = Math.max(plot.bounds.top, scroll + maskTop);
         const bottom = Math.min(plot.bounds.bottom, scroll + maskBottom);
-        const covered = pinned && left >= pinned.left && right <= pinned.right &&
-          top >= pinnedTop && bottom <= pinnedTop + pinned.height ||
+        const covered = bands.some((band) => left >= band.left && right <= band.right &&
+          top >= band.top && bottom <= band.bottom) ||
           cover && left >= cover.left && right <= cover.right &&
           top - scroll + y >= cover.top && bottom - scroll + y <= cover.bottom;
         if (left >= right || top >= bottom || covered) {
@@ -5099,8 +5231,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const mask = inkGraphics().rect(x - bleed, y, width + bleed * 2, height).fill(0xffffff);
     parent.addChild(body, mask);
     body.mask = mask;
-    let pinned;
-    const viewport = { height };
+    // Sticky tab rows in content order; each stacks below the rows stuck above it.
+    const pins = [];
+    const viewport = { height, pins };
     const pinTabs = (top, choices, buttonOptions) => {
       const layer = new Container();
       parent.addChild(layer);
@@ -5109,8 +5242,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       group.buttons(choices, buttonOptions);
       const backdrop = panel(layer, x, 0, width, group.bottom, palette.paper, null, 0);
       layer.setChildIndex(backdrop, 0);
-      pinned = { layer, top, left: x, right: x + width, height: group.bottom };
-      viewport.pinned = pinned;
+      const offset = pins.reduce((sum, pin) => sum + pin.height, 0);
+      pins.push({ layer, top, offset, left: x, right: x + width, height: group.bottom });
       return group.bottom;
     };
     const scrollObservers = [];
@@ -5176,14 +5309,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       }
     });
     setupScrollTarget(parent, body, state, x - bleed, x + width + bleed, y, height,
-      Math.max(footerTop ?? ui.bottom, fillBottom) + 5, pinned, scrollObservers);
+      Math.max(footerTop ?? ui.bottom, fillBottom) + 5, pins, scrollObservers);
     if (plots.length) {
       syncPlotVisibility = observePlots(plots, scrollTarget);
       scrollObservers.push(syncPlotVisibility);
     }
   }
 
-  function setupScrollTarget(parent, body, state, x, right, y, height, contentHeight, pinned, scrollObservers) {
+  function setupScrollTarget(parent, body, state, x, right, y, height, contentHeight, pins, scrollObservers) {
     const max = Math.max(0, contentHeight - height);
     state.scroll = clamp(state.scroll ?? 0, 0, max);
     state.onScrollChange?.(state.scroll);
@@ -5191,8 +5324,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (navigation?.active && state === locals[current]) navigation.active.scroll = state.scroll;
     if (state === locals[current]) rememberContext();
     body.y = y - state.scroll;
-    if (pinned) pinned.layer.y = y + Math.max(0, pinned.top - state.scroll);
-    scrollTarget = { body, state, max, x, right, y, height, pinned, scrollObservers };
+    placePinnedRows(pins, y, state.scroll);
+    scrollTarget = { body, state, max, x, right, y, height, pins, scrollObservers };
     if (max > 0) {
       const thumbH = Math.max(22, height * height / (height + max));
       const trackX = scrollTarget.right;
@@ -5749,14 +5882,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
 
   function changeScroll(value, active = true) {
     if (!scrollTarget) return;
-    const { max, body, state, y, thumb, thumbRange, pinned, scrollObservers } = scrollTarget;
+    const { max, body, state, y, thumb, thumbRange, pins, scrollObservers } = scrollTarget;
     state.scroll = clamp(value, 0, max);
     state.onScrollChange?.(state.scroll);
     for (const observe of scrollObservers) observe(state.scroll);
     if (navigation?.active && state === locals[current]) navigation.active.scroll = state.scroll;
     if (state === locals[current]) rememberContext();
     body.y = y - state.scroll;
-    if (pinned) pinned.layer.y = y + Math.max(0, pinned.top - state.scroll);
+    placePinnedRows(pins, y, state.scroll);
     if (thumb) thumb.y = y + thumbRange * (state.scroll / max);
     if (active) scrollActivity = performance.now();
     updateScrollThumb(performance.now());

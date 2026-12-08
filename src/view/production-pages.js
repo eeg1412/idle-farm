@@ -393,20 +393,60 @@ function manageProduction(ui, kind, scope, source) {
   });
 }
 
+// Production list zoom levels: full cards, compact cards, tiles (icon, name, progress bar).
+const zoomFull = 0;
+const zoomCompact = 1;
+const zoomTiles = 2;
+
+// Page-local zoom level; a page state from before the tile level keeps its compactProduction choice.
+function productionZoom(local) {
+  if ([zoomFull, zoomCompact, zoomTiles].includes(local.productionZoom)) return local.productionZoom;
+  return local.compactProduction ? zoomCompact : zoomFull;
+}
+
 function productionLayout(ui, kind, list, scope, source) {
-  const zoomedOut = Boolean(ui.local.compactProduction);
+  const level = productionZoom(ui.local);
   function zoom(value) {
-    ui.local.compactProduction = value;
+    ui.local.productionZoom = value;
+    delete ui.local.compactProduction;
     ui.refresh();
   }
   ui.buttons([
     { label: t('production.manage.button'), tone: 'gold', disabled: !list.length,
       reason: t(isWorkshop(kind) && source !== sources[0] && ui.w.stations[kind].length ? 'production.manage.noneInFilter' : 'production.manage.noneYet',
         { place: placeName(kind) }), onClick: () => manageProduction(ui, kind, scope, source) },
-    { label: t('production.manage.zoomOut'), disabled: zoomedOut, reason: t('production.manage.zoomedOut'), onClick: () => zoom(true) },
-    { label: t('production.manage.zoomIn'), disabled: !zoomedOut, reason: t('production.manage.zoomedIn'), onClick: () => zoom(false) },
+    { label: t('production.manage.zoomOut'), disabled: level === zoomTiles, reason: t('production.manage.zoomedOut'), onClick: () => zoom(level + 1) },
+    { label: t('production.manage.zoomIn'), disabled: level === zoomFull, reason: t('production.manage.zoomedIn'), onClick: () => zoom(level - 1) },
   ], { style: 'production' });
-  return zoomedOut;
+  return level;
+}
+
+// One tile of the smallest zoom level. Empty slots show the empty facility art and name without a bar;
+// a station that cannot produce shows its status in red under the name.
+function productionTile(world, kind, index, slot) {
+  const workshop = isWorkshop(kind);
+  const id = slot.batch?.id ?? slot.recipe;
+  const badge = workshop ? stationBadge(world, slot) : null;
+  const status = badge?.tone === 'blocked' ? badge.label : undefined;
+  if (!id) return { key: index, index, empty: true, icon: emptyStationArt[kind] ?? emptyFacilityRowArt(kind), label: emptySlotName(kind), status };
+  const rate = marketRate(world, id);
+  return {
+    key: index, index, icon: id, label: productName(id), status,
+    ...(rate && { marketRate: rate }),
+    ...(orderLine(world, id) && { orderTags: [orderTag().label] }),
+    source: { type: workshop ? 'station' : 'facility', kind, index },
+  };
+}
+
+function productionTiles(ui, kind, list, focusIndex, source) {
+  const workshop = isWorkshop(kind);
+  ui.productionTiles(list.map(({ slot, index }) => productionTile(ui.w, kind, index, slot)), ({ index, empty }) => {
+    if (empty) {
+      if (workshop) chooseRecipe(ui, kind, index, source);
+      else chooseFacility(ui, kind, index);
+    } else if (workshop) stationDetails(ui, kind, index, true, { actions: true, source });
+    else facilityDetails(ui, kind, index, true, { actions: true });
+  }, { focusIndex });
 }
 
 function compactProductionCard(ui, kind, index, slot, source) {
@@ -526,7 +566,8 @@ function improveFacility(ui, kind, index) {
   }, { variant: 'facility-upgrade' });
 }
 
-function facilityDetails(ui, kind, index, compactMode = false) {
+// `actions` (opened from a tile, which has no buttons of its own) adds the replace and upgrade entries.
+function facilityDetails(ui, kind, index, compactMode = false, { actions = false } = {}) {
   ui.dialog(t('production.common.detailsTitle', { place: facilityName(kind) }), (dlg) => {
     const facility = dlg.w.facilities[kind][index];
     if (!facility) return;
@@ -553,6 +594,14 @@ function facilityDetails(ui, kind, index, compactMode = false) {
         if (output != null && output !== facility.batch?.amount) dlg.row(t('production.output.nextBatchOutput'), portions(output));
         dlg.row(t('production.output.nextDuration'), remainingTime(productionDurationMs(dlg.w, facility.recipe)));
       }
+    }
+    if (actions && id) {
+      const quote = facilityOffer(dlg.w, kind, index, 1n);
+      dlg.buttons([
+        { label: assignmentLabel(kind, true), onClick: () => chooseFacility(dlg, kind, index) },
+        { label: t('production.common.upgrade'), tone: 'gold', onClick: () => improveFacility(dlg, kind, index),
+          disabled: !quote?.affordable, reason: coinShortfall(quote?.cost, dlg.w.coins) },
+      ], { style: 'production' });
     }
     if (compactMode && id) {
       const label = facilityName(kind);
@@ -782,14 +831,16 @@ function facilitySlots(world, kind) {
 export function renderProduction(ui, kind = facilityTabs[ui.local.tab] ?? 'C') {
   const scope = (world) => facilitySlots(world, kind);
   const list = scope(ui.w);
-  const compactMode = productionLayout(ui, kind, list, scope);
+  const zoomLevel = productionLayout(ui, kind, list, scope);
+  const compactMode = zoomLevel === zoomCompact;
   const focus = catalog.items[ui.local.id]?.kind === kind ? ui.local.id : null;
   const sourceIndex = focus ? list.findIndex(({ slot }) => slot.recipe === focus || slot.batch?.id === focus) : -1;
   if (sourceIndex < 0) sourceSummary(ui, kind, focus, t('production.page.facilityNote', { place: facilityName(kind) }));
   const quote = facilityOffer(ui.w, kind);
   if (list.length) {
     const focusIndex = productionFocusIndex(ui.local, kind, list.length - 1, focus, sourceIndex, list);
-    ui.scrollList(list, (cell, { slot, index }) => {
+    if (zoomLevel === zoomTiles) productionTiles(ui, kind, list, focusIndex);
+    else ui.scrollList(list, (cell, { slot, index }) => {
       if (compactMode) compactProductionCard(cell, kind, index, slot);
       else facilityCard(cell, kind, index, slot);
     }, { columns: compactMode ? 'auto' : 1, focusIndex });
@@ -955,7 +1006,9 @@ function openSources(ui, requirements) {
   });
 }
 
-function stationDetails(ui, kind, index, compactMode = false) {
+// `actions` (opened from a tile, which has no buttons of its own) adds the replace-recipe entry; `source`
+// is the page's source filter for the recipe choice.
+function stationDetails(ui, kind, index, compactMode = false, { actions = false, source = sources[0] } = {}) {
   ui.dialog(t('production.common.detailsTitle', { place: stationName(kind) }), (dlg) => {
     const station = dlg.w.stations[kind][index];
     if (!station) return;
@@ -1005,6 +1058,7 @@ function stationDetails(ui, kind, index, compactMode = false) {
       stationProgress(dlg, active, kind, index, { yieldFloat: false });
     }
     dlg.buttons([
+      ...(actions && id ? [{ label: t('production.assign.recipeReplace'), onClick: () => chooseRecipe(dlg, kind, index, source) }] : []),
       {
         label: t(station.priority ? 'production.station.setNormal' : 'production.station.setHigh'),
         onClick: async () => {
@@ -1117,12 +1171,14 @@ export function renderWorkshop(ui, kind = ui.local.tab === '工房' ? 'P' : 'I')
   }, { style: 'filter', compact: true });
   const scope = (world) => workshopSlots(world, kind, source);
   const list = scope(ui.w);
-  const compactMode = productionLayout(ui, kind, list, scope, source);
+  const zoomLevel = productionLayout(ui, kind, list, scope, source);
+  const compactMode = zoomLevel === zoomCompact;
   const sourceIndex = focus ? list.findIndex(({ slot }) => slot.recipe === focus || slot.batch?.id === focus) : -1;
   if (sourceIndex < 0) sourceSummary(ui, kind, focus, t('production.page.stationNote', { place: stationName(kind) }));
   if (list.length) {
     const focusIndex = productionFocusIndex(local, kind, list.length - 1, focus, sourceIndex, list);
-    ui.scrollList(list, (cell, { slot, index }) => {
+    if (zoomLevel === zoomTiles) productionTiles(ui, kind, list, focusIndex, source);
+    else ui.scrollList(list, (cell, { slot, index }) => {
       if (compactMode) compactProductionCard(cell, kind, index, slot, source);
       else stationCard(cell, kind, index, slot, source);
     }, { columns: compactMode ? 'auto' : 1, focusIndex });

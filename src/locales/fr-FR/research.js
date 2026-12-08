@@ -39,7 +39,7 @@ export default {
   },
   // 筛选值的显示名；内部筛选值不变
   kind: {
-    // 用途：查找节点弹窗品类筛选页签（15px，四列约 60px）｜上限：全角 4／半角 7
+    // 用途：查找节点弹窗品类筛选页签（15px，四列约 60px）；研究页品质网格上方品类页签（四等分约 70px）｜上限：全角 4／半角 7
     all: "Tout",
     // 用途：同上，原料｜上限：全角 4／半角 7
     raw: "Matières premières",
@@ -85,8 +85,10 @@ export default {
     drawAll: "Tout rechercher ({count})",
     // 用途：已解锁品项品质小标题（22px，宽约 290px）｜上限：全角 13／半角 23
     heading: "Qualité des articles",
-    // 用途：品质列表行状态（13px，宽约 100px）｜上限：全角 7／半角 14
+    // 用途：研究页品质网格格子第二行（约 11px，320 宽两列，格内宽约 138px，单行超宽缩字号）｜上限：全角 12／半角 22
     level: "Qualité niv. {level}",
+    // 用途：研究页品质网格筛选无结果（15px，宽约 270px）｜上限：每行全角 18／半角 32，最多 2 行
+    empty: "Aucun article correspondant",
   },
   tech: {
     // 用途：经营改良满级徽章（15px，宽约 270px）｜上限：全角 16／半角 29

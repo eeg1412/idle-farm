@@ -257,13 +257,13 @@ export default {
     // 用途：缩小视图按钮（三列约 80px）｜上限：全角 5／半角 9
     zoomOut: 'Thu nhỏ',
     // 用途：缩小按钮禁用原因（17px 浮动提示）｜上限：全角 15／半角 27
-    zoomedOut: 'Đã ở chế độ thu nhỏ',
+    zoomedOut: 'Đã ở chế độ nhỏ nhất',
     // 用途：升级弹窗步进按钮「最高可升」（四列约 60px，15px 字）｜上限：全角 4／半角 7
     maxUpgrade: 'Cấp tối đa có thể nâng',
     // 用途：放大视图按钮（三列约 80px）｜上限：全角 5／半角 9
     zoomIn: 'Phóng to',
     // 用途：放大按钮禁用原因｜上限：全角 15／半角 27
-    zoomedIn: 'Đã ở chế độ phóng to',
+    zoomedIn: 'Đã ở chế độ lớn nhất',
   },
   output: {
     // 用途：进行中批次的产出前缀「本批」（与数量同行，13px）｜上限：全角 3／半角 5
