@@ -4211,6 +4211,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       // card after card. `startedAt` (performance.now() of the first showing, kept by the caller) lets a
       // rebuilt dialog continue the reveal instead of restarting it; afterwards the faint rays keep turning
       // slowly while the dialog is open. The per-frame update is dropped with the next build (yieldNodes).
+      // An entry's optional `onClick` makes its card tappable without changing how it is drawn.
       unlockReveal(entries, { startedAt = performance.now() } = {}) {
         const height = 64;
         const iconSize = 44;
@@ -4219,9 +4220,12 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         const stagger = 180;
         const easeOut = (p) => 1 - (1 - p) ** 3;
         const easeBack = (p) => 1 + 2.2 * (p - 1) ** 3 + 1.2 * (p - 1) ** 2;
-        const cards = entries.map(({ icon, label, value }, index) => {
+        const cards = entries.map(({ icon, label, value, onClick }, index) => {
           const top = cursor;
-          panel(parent, x, top, width, height, 0xfff4d6, palette.gold, 12);
+          // An entry with `onClick` taps (and keyboard-focuses) on its gold plate; focus turns the outline green.
+          const focused = onClick && !waiting && controls.length === focusIndex;
+          const plate = panel(parent, x, top, width, height, 0xfff4d6, focused ? palette.green : palette.gold, 12);
+          if (onClick && !waiting) hitAt(plate, parent, x, top, width, height, onClick);
           const cx = x + 36;
           const cy = top + height / 2;
           const rays = inkGraphics();

@@ -212,15 +212,11 @@ function showQualityDrawResults(ui, result) {
       dialog.heading(t('research.quality.unlockedHeading'), { size: 17 });
       // Kept on the dialog so a refresh continues the reveal instead of replaying it.
       const startedAt = dialog.local.unlockRevealAt ??= performance.now();
-      // Each new recipe sits in its own clickable card that opens the recipe detail above this dialog;
-      // closing the detail returns here. The start time steps per card to keep the reveal's 180 ms stagger.
-      unlocked.forEach((id, index) => {
-        dialog.card((card) => card.unlockReveal([{
-          icon: researchIcon(id), label: researchName(id), value: t('research.status.done'),
-        }], { startedAt: startedAt + index * 180 }), {
-          padding: 6, gap: 6, style: 'subtle', onClick: () => showResearch(dialog, id),
-        });
-      });
+      // Tapping a new recipe's card opens its recipe detail above this dialog; closing the detail returns here.
+      dialog.unlockReveal(unlocked.map((id) => ({
+        icon: researchIcon(id), label: researchName(id), value: t('research.status.done'),
+        onClick: () => showResearch(dialog, id),
+      })), { startedAt });
     }
     const gains = Object.entries(result.gains ?? {}).sort(([a], [b]) => a.localeCompare(b));
     if (gains.length) {
