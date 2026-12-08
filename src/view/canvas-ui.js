@@ -3779,6 +3779,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       },
       // Recipe swap: old (muted) ▼ new, each row icon + name centered as a group. `reserve` keeps the
       // height of a full swap even when `from` is empty, so cards of one grid row stay equal and centered.
+      // A null `to` (line removed) draws the idle label in place of the new recipe row.
       recipeChange(from, to, { reserve = true } = {}) {
         const top = cursor;
         const iconSize = 28;
@@ -3806,7 +3807,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
             .fill(palette.muted));
           rowTop += arrowBlock;
         }
-        drawRow(to, { size: 14 * scale(), weight: '800', color: palette.ink });
+        if (to) drawRow(to, { size: 14 * scale(), weight: '800', color: palette.ink });
+        else {
+          // to === null: the slot is cleared; the second row shows the idle label in the name style, without an icon.
+          const label = textNode(parent, t('orders.plan.idle'), 0, 0, width,
+            { size: 14 * scale(), weight: '800', color: palette.ink, wrap: false, fit: false });
+          label.scale.set(clampTextScale(width / Math.max(1, label.width)));
+          label.position.set(x + (width - label.width) / 2, rowTop + (iconSize - label.height) / 2);
+        }
         cursor = top + (reserve ? full : actual) + rowGap;
       },
       itemQuantity(id, label, value) {

@@ -116,8 +116,6 @@ export default {
     // 用途：同上，item 为物品名｜上限：全角 18／半角 34
     locked: 'Rezept für 「{item}」 fehlt',
     // 用途：同上｜上限：全角 18／半角 34
-    covered: 'Bereits eingeplant',
-    // 用途：同上｜上限：全角 18／半角 34
     other: 'Planung derzeit nicht möglich',
   },
   planTab: {
@@ -139,6 +137,8 @@ export default {
     noChange: 'Keine Änderung nötig',
     // 用途：确认排产失败的红色浮字｜上限：全角 18／半角 34
     changed: 'Lage geändert. Plane erneut.',
+    // 用途：排产卡中撤下工位的去向文字，替代新配方的图标与名称（排产卡两列，每列文字区约 126px，14px 粗体）｜上限：全角 9／半角 16
+    idle: 'Frei',
   },
   action: {
     // 用途：已接受订单卡三键之一（三键并排，每键文字区约 72px，16px 字）｜上限：全角 4／半角 8

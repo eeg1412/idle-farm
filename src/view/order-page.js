@@ -151,12 +151,11 @@ function blockedReason(plan) {
   if (plan.reason === 'missingFacility' && place) return t('orders.blocked.missingFacility', { place });
   if (plan.reason === 'noSlot' && place) return t('orders.blocked.noSlot', { place });
   if (plan.reason === 'locked' && catalog.items[plan.item]) return t('orders.blocked.locked', { item: itemName(plan.item) });
-  if (plan.reason === 'covered') return t('orders.blocked.covered');
   if (plan.reason === 'notAccepted') return t('orders.ended');
   return t('orders.blocked.other');
 }
 
-// Tab by the line producing the new recipe; raw materials are grouped by industry inside their tab.
+// Tab by the changed slot's line kind (removed lines included); raw materials are grouped by industry inside their tab.
 // key is the tab's identity; its label is read from the language pack when drawn.
 const planTabs = [
   { key: 'raw', kinds: ['C', 'L', 'F', 'M'] },
@@ -167,7 +166,7 @@ const planTabs = [
 const industrySources = { C: '农业', L: '畜牧', F: '水产', M: '矿业' };
 
 // The whole plan and its completion text are fixed when taken; later world updates do not redraw them.
-// rootLines undefined asks for the recommended count of new lines for the order's product.
+// rootLines is the total line count for the order's product (existing plus new); undefined asks for the recommended one.
 function planSnapshot(world, orderId, rootLines) {
   const plan = planOrderLines(world, orderId, rootLines === undefined ? undefined : { rootLines });
   if (plan.status !== 'ok') return { plan };
@@ -204,11 +203,12 @@ function showPlan(ui, order) {
       return;
     }
     const { plan, completion } = local.planSnapshot ??= planSnapshot(panel.w, current.id, local.planRootLines);
-    if (plan.status === 'ok') {
+    // A blocked count still carries its range, so the slider stays to pick another count.
+    if (plan.rootRange) {
       local.planRootLines = plan.rootLines;
       local.planRange = plan.rootRange;
     }
-    // The range from the last workable plan keeps the slider usable even if one count turns out blocked.
+    // The last known range keeps the slider usable even if a blocked plan comes without one.
     const range = local.planRange;
     if (plan.status === 'ok') {
       panel.row(t('orders.row.eta'), completion.value, { compact: true, noWrap: true, tone: completion.tone });
@@ -252,7 +252,7 @@ function showPlan(ui, order) {
         if (!panel.isActive()) return;
         if (!await panel.action('applyOrderLines', current.id, plan.changes)) {
           if (!panel.isActive()) return;
-          // The refused action has already committed; the live world tells a covered gap apart.
+          // The refused action has already committed; the live world tells a stock-ready order apart.
           const now = planOrderLines(panel.currentWorld(), current.id, { completion: false });
           panel.float(t(now.reason === 'stockReady' ? 'orders.blocked.stockReady' : 'orders.plan.changed'), { tone: 'danger' });
           // Retaken on the next draw with the current world and the current line count.
@@ -268,7 +268,8 @@ function showPlan(ui, order) {
 
 function planButton(ui, order, inDetail) {
   const plan = orderPlan(ui.w, order.id);
-  const blocked = plan.status !== 'ok';
+  // A blocked plan with a choosable range still opens the preview, where another line count can be picked.
+  const blocked = plan.status !== 'ok' && !(plan.rootRange && plan.rootRange.max > plan.rootRange.min);
   return { label: t('orders.action.plan'), tone: 'gold', disabled: blocked, reason: blocked ? blockedReason(plan) : undefined,
     blockCardTap: !inDetail, onClick: () => showPlan(ui, order) };
 }
