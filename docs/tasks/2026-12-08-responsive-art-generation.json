@@ -1,0 +1,513 @@
+{
+  "generatedAt": "2026-12-08",
+  "timeZone": "Asia/Tokyo",
+  "tool": "built-in image_gen.imagegen",
+  "promptSource": "docs/tasks/2026-12-08-responsive-art-prompts.md",
+  "openingScenes": {
+    "generatedSize": [
+      1672,
+      941
+    ],
+    "sourceSize": [
+      2048,
+      1152
+    ],
+    "sourceTransform": "等比居中裁切并以 Lanczos 重采样",
+    "faceBoundsSpace": "交付源图像素坐标。坐标为接入用目测值，安全区实装未验证。",
+    "scenes": [
+      {
+        "id": "tasks-female",
+        "promptId": "A1",
+        "source": "assets/source/art/loading/solo-landscape/tasks/female.png",
+        "inputs": [
+          "public/art/loading/scenes/tasks-female.webp",
+          "public/art/managers/portraits/tasks/female-smile.webp"
+        ],
+        "prompt": "Widescreen 16:9 landscape illustration, 2048x1152, the horizontal extension of the attached portrait illustration.\nKeep the exact same art style: detailed Japanese anime illustration, warm golden lighting, soft painterly shading, rich cozy countryside-fantasy palette.\nSame character as the reference: identical face, hairstyle, hair color, eye color, outfit, accessories and body proportions. Same action, same props, same location as the portrait illustration; only widen the camera and extend the environment naturally to the left and right.\nKeep the head direction and body orientation of the reference; do not turn the body to a straight frontal pose.\nComposition: character centered, face in the middle area of the image (about 30–35% from the top), hands and main props near the center. Keep the top-center area calm and low-detail (sky, roof eaves, window light or tree canopy) for a logo overlay. Keep the bottom 15% calm and low-detail (floor, ground, table surface) for a loading bar. Important content must stay inside the central 75% width and central 82% height, because edges will be cropped on different screens.\nNo text, no letters, no signs with writing, no watermark, no UI, no frame, no border, no extra characters.\n\nA young woman with a brown bob, round glasses and a navy beret with a gold badge, wearing a navy cape with a blue bow, sits at a wooden desk on a garden terrace sorting small cards into a wooden tray; teacup, quill and ink nearby. Extend the rose garden terrace, balustrade and the stone manor in the background to both sides.",
+        "faceBounds": {
+          "x": 919,
+          "y": 307,
+          "width": 204,
+          "height": 173
+        },
+        "faceBoundsStatus": "estimated"
+      },
+      {
+        "id": "tasks-male",
+        "promptId": "A2",
+        "source": "assets/source/art/loading/solo-landscape/tasks/male.png",
+        "inputs": [
+          "public/art/loading/scenes/tasks-male.webp",
+          "public/art/managers/portraits/tasks/male-smile.webp"
+        ],
+        "prompt": "Widescreen 16:9 landscape illustration, 2048x1152, the horizontal extension of the attached portrait illustration.\nKeep the exact same art style: detailed Japanese anime illustration, warm golden lighting, soft painterly shading, rich cozy countryside-fantasy palette.\nSame character as the reference: identical face, hairstyle, hair color, eye color, outfit, accessories and body proportions. Same action, same props, same location as the portrait illustration; only widen the camera and extend the environment naturally to the left and right.\nKeep the head direction and body orientation of the reference; do not turn the body to a straight frontal pose.\nComposition: character centered, face in the middle area of the image (about 30–35% from the top), hands and main props near the center. Keep the top-center area calm and low-detail (sky, roof eaves, window light or tree canopy) for a logo overlay. Keep the bottom 15% calm and low-detail (floor, ground, table surface) for a loading bar. Important content must stay inside the central 75% width and central 82% height, because edges will be cropped on different screens.\nNo text, no letters, no signs with writing, no watermark, no UI, no frame, no border, no extra characters.\n\nA young man with dark navy hair and glasses, in a navy coat with gold trim, writes with a quill in a large ledger at a wooden desk; hourglass, brass lamp, stacked envelopes. Extend the cozy study: tall bookshelves, a night-blue arched window, warm lamp light.",
+        "faceBounds": {
+          "x": 954,
+          "y": 298,
+          "width": 218,
+          "height": 196
+        },
+        "faceBoundsStatus": "estimated",
+        "foreheadMarkRevision": {
+          "date": "2026-12-08",
+          "tool": "built-in image_gen.imagegen",
+          "change": "移除维诺额头的红色花形印记。两版保留原构图，通过局部蒙版回贴修绘结果。",
+          "inputs": {
+            "landscape": "assets/source/art/loading/review-vino-forehead/local-inputs/landscape.png",
+            "portrait": "assets/source/art/loading/review-vino-forehead/local-inputs/portrait.png",
+            "portraitReference": "public/art/managers/portraits/tasks/male-smile.webp"
+          },
+          "prompt": "Use case: precise-object-edit.\nImage 1 is the exact cropped target. Image 2 is Vino's current clean character portrait, identity reference only. Make a microscopic local edit to Image 1: remove the dark red eight-petal flower mark from the exposed forehead on the viewer's left, just above the eyebrow. Replace the full mark and any red halo with normal unmarked forehead skin in the same warm peach color, local shading and original illustration texture as the surrounding skin. Do not touch the hairline, hair, eyebrow, eye, eyeglasses, expression, face angle, lighting or any other pixels. Preserve Image 1's exact square crop, composition, framing and feature locations, at the same scale. Your return should be Image 1 with only the mark removed. No symbols, scars, freckles, blemishes or text added.",
+          "patchBounds": {
+            "landscape": {
+              "x": 1022,
+              "y": 310,
+              "width": 38,
+              "height": 40
+            },
+            "portrait": {
+              "x": 525,
+              "y": 350,
+              "width": 43,
+              "height": 43
+            }
+          },
+          "portraitSource": "assets/source/art/loading/solo/tasks/male.png",
+          "portraitRuntime": "public/art/loading/scenes/tasks-male.webp",
+          "localEvidence": "编辑前底图、裁片和工具返回图仅本地保存。"
+        }
+      },
+      {
+        "id": "estate-female",
+        "promptId": "A3",
+        "source": "assets/source/art/loading/solo-landscape/estate/female.png",
+        "inputs": [
+          "public/art/loading/scenes/estate-female.webp",
+          "public/art/managers/portraits/estate/female-smile.webp"
+        ],
+        "prompt": "Widescreen 16:9 landscape illustration, 2048x1152, the horizontal extension of the attached portrait illustration.\nKeep the exact same art style: detailed Japanese anime illustration, warm golden lighting, soft painterly shading, rich cozy countryside-fantasy palette.\nSame character as the reference: identical face, hairstyle, hair color, eye color, outfit, accessories and body proportions. Same action, same props, same location as the portrait illustration; only widen the camera and extend the environment naturally to the left and right.\nKeep the head direction and body orientation of the reference; do not turn the body to a straight frontal pose.\nComposition: character centered, face in the middle area of the image (about 30–35% from the top), hands and main props near the center. Keep the top-center area calm and low-detail (sky, roof eaves, window light or tree canopy) for a logo overlay. Keep the bottom 15% calm and low-detail (floor, ground, table surface) for a loading bar. Important content must stay inside the central 75% width and central 82% height, because edges will be cropped on different screens.\nNo text, no letters, no signs with writing, no watermark, no UI, no frame, no border, no extra characters.\n\nA dark-skinned young woman with burgundy braided hair and a ribbon, in a purple velvet coat with a lace jabot, sits at a round table with an open book, teacup and a ring of keys. Extend the manor courtyard garden with wisteria, flower beds and the stone manor house.",
+        "faceBounds": {
+          "x": 927,
+          "y": 265,
+          "width": 179,
+          "height": 172
+        },
+        "faceBoundsStatus": "estimated"
+      },
+      {
+        "id": "estate-male",
+        "promptId": "A4",
+        "source": "assets/source/art/loading/solo-landscape/estate/male.png",
+        "inputs": [
+          "public/art/loading/scenes/estate-male.webp",
+          "public/art/managers/portraits/estate/male-smile.webp"
+        ],
+        "prompt": "Widescreen 16:9 landscape illustration, 2048x1152, the horizontal extension of the attached portrait illustration.\nKeep the exact same art style: detailed Japanese anime illustration, warm golden lighting, soft painterly shading, rich cozy countryside-fantasy palette.\nSame character as the reference: identical face, hairstyle, hair color, eye color, outfit, accessories and body proportions. Same action, same props, same location as the portrait illustration; only widen the camera and extend the environment naturally to the left and right.\nKeep the head direction and body orientation of the reference; do not turn the body to a straight frontal pose.\nComposition: character centered, face in the middle area of the image (about 30–35% from the top), hands and main props near the center. Keep the top-center area calm and low-detail (sky, roof eaves, window light or tree canopy) for a logo overlay. Keep the bottom 15% calm and low-detail (floor, ground, table surface) for a loading bar. Important content must stay inside the central 75% width and central 82% height, because edges will be cropped on different screens.\nNo text, no letters, no signs with writing, no watermark, no UI, no frame, no border, no extra characters.\n\nA young man with brown hair, a green cap with a feather and a green coat, leans over a table pointing at an estate map with a brass compass. Extend the manor garden: fountain, hedges, flower beds, the manor building and blue sky.",
+        "faceBounds": {
+          "x": 936,
+          "y": 281,
+          "width": 173,
+          "height": 159
+        },
+        "faceBoundsStatus": "estimated"
+      },
+      {
+        "id": "livestock-female",
+        "promptId": "A5",
+        "source": "assets/source/art/loading/solo-landscape/livestock/female.png",
+        "inputs": [
+          "public/art/loading/scenes/livestock-female.webp",
+          "public/art/managers/portraits/livestock/female-smile.webp"
+        ],
+        "prompt": "Widescreen 16:9 landscape illustration, 2048x1152, the horizontal extension of the attached portrait illustration.\nKeep the exact same art style: detailed Japanese anime illustration, warm golden lighting, soft painterly shading, rich cozy countryside-fantasy palette.\nSame character as the reference: identical face, hairstyle, hair color, eye color, outfit, accessories and body proportions. Same action, same props, same location as the portrait illustration; only widen the camera and extend the environment naturally to the left and right.\nKeep the head direction and body orientation of the reference; do not turn the body to a straight frontal pose.\nComposition: character centered, face in the middle area of the image (about 30–35% from the top), hands and main props near the center. Keep the top-center area calm and low-detail (sky, roof eaves, window light or tree canopy) for a logo overlay. Keep the bottom 15% calm and low-detail (floor, ground, table surface) for a loading bar. Important content must stay inside the central 75% width and central 82% height, because edges will be cropped on different screens.\nNo text, no letters, no signs with writing, no watermark, no UI, no frame, no border, no extra characters.\n\nA young woman with orange hair, a white headscarf, red neckerchief and brown vest, kneels in hay wrapping a small lamb in a plaid blanket. Extend the wooden barn interior with hay bales, rope, lanterns, and an open barn door to a sunset meadow and fence.",
+        "faceBounds": {
+          "x": 928,
+          "y": 285,
+          "width": 185,
+          "height": 168
+        },
+        "faceBoundsStatus": "estimated"
+      },
+      {
+        "id": "livestock-male",
+        "promptId": "A6",
+        "source": "assets/source/art/loading/solo-landscape/livestock/male.png",
+        "inputs": [
+          "public/art/loading/scenes/livestock-male.webp",
+          "public/art/managers/portraits/livestock/male-smile.webp"
+        ],
+        "prompt": "Widescreen 16:9 landscape illustration, 2048x1152, the horizontal extension of the attached portrait illustration.\nKeep the exact same art style: detailed Japanese anime illustration, warm golden lighting, soft painterly shading, rich cozy countryside-fantasy palette.\nSame character as the reference: identical face, hairstyle, hair color, eye color, outfit, accessories and body proportions. Same action, same props, same location as the portrait illustration; only widen the camera and extend the environment naturally to the left and right.\nKeep the head direction and body orientation of the reference; do not turn the body to a straight frontal pose.\nComposition: character centered, face in the middle area of the image (about 30–35% from the top), hands and main props near the center. Keep the top-center area calm and low-detail (sky, roof eaves, window light or tree canopy) for a logo overlay. Keep the bottom 15% calm and low-detail (floor, ground, table surface) for a loading bar. Important content must stay inside the central 75% width and central 82% height, because edges will be cropped on different screens.\nNo text, no letters, no signs with writing, no watermark, no UI, no frame, no border, no extra characters.\n\nA young man with curly brown hair, a brown wide-brim hat, sheepskin vest and red scarf, brushes a brown-and-white cow that nuzzles him happily. Extend the wooden barn with hay, a milk can, and an open view to green pasture.",
+        "faceBounds": {
+          "x": 891,
+          "y": 275,
+          "width": 183,
+          "height": 154
+        },
+        "faceBoundsStatus": "estimated"
+      },
+      {
+        "id": "field-female",
+        "promptId": "A7",
+        "source": "assets/source/art/loading/solo-landscape/field/female.png",
+        "inputs": [
+          "public/art/loading/scenes/field-female.webp",
+          "public/art/managers/portraits/field/female-smile.webp"
+        ],
+        "prompt": "Widescreen 16:9 landscape illustration, 2048x1152, the horizontal extension of the attached portrait illustration.\nKeep the exact same art style: detailed Japanese anime illustration, warm golden lighting, soft painterly shading, rich cozy countryside-fantasy palette.\nSame character as the reference: identical face, hairstyle, hair color, eye color, outfit, accessories and body proportions. Same action, same props, same location as the portrait illustration; only widen the camera and extend the environment naturally to the left and right.\nKeep the head direction and body orientation of the reference; do not turn the body to a straight frontal pose.\nComposition: character centered, face in the middle area of the image (about 30–35% from the top), hands and main props near the center. Keep the top-center area calm and low-detail (sky, roof eaves, window light or tree canopy) for a logo overlay. Keep the bottom 15% calm and low-detail (floor, ground, table surface) for a loading bar. Important content must stay inside the central 75% width and central 82% height, because edges will be cropped on different screens.\nNo text, no letters, no signs with writing, no watermark, no UI, no frame, no border, no extra characters.\n\nA young woman with long wavy blonde hair and a straw hat with flowers, white blouse and green apron, crouches planting seedlings in a raised garden bed; watering can beside her. Extend the vegetable garden rows, greenhouse, flowering trees and a village on the hills.",
+        "faceBounds": {
+          "x": 987,
+          "y": 286,
+          "width": 153,
+          "height": 173
+        },
+        "faceBoundsStatus": "estimated"
+      },
+      {
+        "id": "field-male",
+        "promptId": "A8",
+        "source": "assets/source/art/loading/solo-landscape/field/male.png",
+        "inputs": [
+          "public/art/loading/scenes/field-male.webp",
+          "public/art/managers/portraits/field/male-smile.webp"
+        ],
+        "prompt": "Widescreen 16:9 landscape illustration, 2048x1152, the horizontal extension of the attached portrait illustration.\nKeep the exact same art style: detailed Japanese anime illustration, warm golden lighting, soft painterly shading, rich cozy countryside-fantasy palette.\nSame character as the reference: identical face, hairstyle, hair color, eye color, outfit, accessories and body proportions. Same action, same props, same location as the portrait illustration; only widen the camera and extend the environment naturally to the left and right.\nKeep the head direction and body orientation of the reference; do not turn the body to a straight frontal pose.\nComposition: character centered, face in the middle area of the image (about 30–35% from the top), hands and main props near the center. Keep the top-center area calm and low-detail (sky, roof eaves, window light or tree canopy) for a logo overlay. Keep the bottom 15% calm and low-detail (floor, ground, table surface) for a loading bar. Important content must stay inside the central 75% width and central 82% height, because edges will be cropped on different screens.\nNo text, no letters, no signs with writing, no watermark, no UI, no frame, no border, no extra characters.\n\nA tan young man with a long braid, straw hat decorated with wheat and flowers, olive work clothes, crouches sowing seeds into plowed furrows; seed sack and hoe nearby. Extend the plowed fields, wheat, wooden fences, farmhouses and blue sky.",
+        "faceBounds": {
+          "x": 930,
+          "y": 317,
+          "width": 188,
+          "height": 147
+        },
+        "faceBoundsStatus": "estimated"
+      },
+      {
+        "id": "mine-female",
+        "promptId": "A9",
+        "source": "assets/source/art/loading/solo-landscape/mine/female.png",
+        "inputs": [
+          "public/art/loading/scenes/mine-female.webp",
+          "public/art/managers/portraits/mine/female-smile.webp"
+        ],
+        "promptFile": "assets/source/art/loading/solo-landscape/mine/female.prompt.txt",
+        "faceBounds": {
+          "x": 938,
+          "y": 358,
+          "width": 176,
+          "height": 130
+        },
+        "faceBoundsStatus": "estimated"
+      },
+      {
+        "id": "mine-male",
+        "promptId": "A10",
+        "source": "assets/source/art/loading/solo-landscape/mine/male.png",
+        "inputs": [
+          "public/art/loading/scenes/mine-male.webp",
+          "public/art/managers/portraits/mine/male-smile.webp"
+        ],
+        "promptFile": "assets/source/art/loading/solo-landscape/mine/male.prompt.txt",
+        "faceBounds": {
+          "x": 968,
+          "y": 306,
+          "width": 176,
+          "height": 140
+        },
+        "faceBoundsStatus": "estimated"
+      },
+      {
+        "id": "fish-female",
+        "promptId": "A11",
+        "source": "assets/source/art/loading/solo-landscape/fish/female.png",
+        "inputs": [
+          "public/art/loading/scenes/fish-female.webp",
+          "public/art/managers/portraits/fish/female-smile.webp"
+        ],
+        "promptFile": "assets/source/art/loading/solo-landscape/fish/female.prompt.txt",
+        "faceBounds": {
+          "x": 984,
+          "y": 326,
+          "width": 138,
+          "height": 134
+        },
+        "faceBoundsStatus": "estimated"
+      },
+      {
+        "id": "fish-male",
+        "promptId": "A12",
+        "source": "assets/source/art/loading/solo-landscape/fish/male.png",
+        "inputs": [
+          "public/art/loading/scenes/fish-male.webp",
+          "public/art/managers/portraits/fish/male-smile.webp"
+        ],
+        "promptFile": "assets/source/art/loading/solo-landscape/fish/male.prompt.txt",
+        "faceBounds": {
+          "x": 904,
+          "y": 320,
+          "width": 190,
+          "height": 138
+        },
+        "faceBoundsStatus": "estimated"
+      },
+      {
+        "id": "processing-female",
+        "promptId": "A13",
+        "source": "assets/source/art/loading/solo-landscape/processing/female.png",
+        "inputs": [
+          "public/art/loading/scenes/processing-female.webp",
+          "public/art/managers/portraits/processing/female-smile.webp"
+        ],
+        "promptFile": "assets/source/art/loading/solo-landscape/processing/female.prompt.txt",
+        "faceBounds": {
+          "x": 994,
+          "y": 432,
+          "width": 200,
+          "height": 142
+        },
+        "faceBoundsStatus": "estimated"
+      },
+      {
+        "id": "processing-male",
+        "promptId": "A14",
+        "source": "assets/source/art/loading/solo-landscape/processing/male.png",
+        "inputs": [
+          "public/art/loading/scenes/processing-male.webp",
+          "public/art/managers/portraits/processing/male-smile.webp"
+        ],
+        "promptFile": "assets/source/art/loading/solo-landscape/processing/male.prompt.txt",
+        "faceBounds": {
+          "x": 928,
+          "y": 350,
+          "width": 216,
+          "height": 158
+        },
+        "faceBoundsStatus": "estimated"
+      },
+      {
+        "id": "refining-female",
+        "promptId": "A15",
+        "source": "assets/source/art/loading/solo-landscape/refining/female.png",
+        "inputs": [
+          "public/art/loading/scenes/refining-female.webp",
+          "public/art/managers/portraits/refining/female-smile.webp"
+        ],
+        "promptFile": "assets/source/art/loading/solo-landscape/refining/female.prompt.txt",
+        "faceBounds": {
+          "x": 910,
+          "y": 386,
+          "width": 266,
+          "height": 186
+        },
+        "faceBoundsStatus": "estimated"
+      },
+      {
+        "id": "refining-male",
+        "promptId": "A16",
+        "source": "assets/source/art/loading/solo-landscape/refining/male.png",
+        "inputs": [
+          "public/art/loading/scenes/refining-male.webp",
+          "public/art/managers/portraits/refining/male-smile.webp"
+        ],
+        "promptFile": "assets/source/art/loading/solo-landscape/refining/male.prompt.txt",
+        "faceBounds": {
+          "x": 896,
+          "y": 296,
+          "width": 182,
+          "height": 122
+        },
+        "faceBoundsStatus": "estimated"
+      },
+      {
+        "id": "warehouse-female",
+        "promptId": "A17",
+        "source": "assets/source/art/loading/solo-landscape/warehouse/female.png",
+        "inputs": [
+          "public/art/loading/scenes/warehouse-female.webp",
+          "public/art/managers/portraits/warehouse/female-smile.webp"
+        ],
+        "prompt": "Widescreen 16:9 landscape illustration, 2048x1152, the horizontal extension of the attached portrait illustration.\nKeep the exact same art style: detailed Japanese anime illustration, warm golden lighting, soft painterly shading, rich cozy countryside-fantasy palette.\nSame character as the reference: identical face, hairstyle, hair color, eye color, outfit, accessories and body proportions. Same action, same props, same location as the portrait illustration; only widen the camera and extend the environment naturally to the left and right.\nKeep the head direction and body orientation of the reference; do not turn the body to a straight frontal pose.\nComposition: character centered, face in the middle area of the image (about 30–35% from the top), hands and main props near the center. Keep the top-center area calm and low-detail (sky, roof eaves, window light or tree canopy) for a logo overlay. Keep the bottom 15% calm and low-detail (floor, ground, table surface) for a loading bar. Important content must stay inside the central 75% width and central 82% height, because edges will be cropped on different screens.\nNo text, no letters, no signs with writing, no watermark, no UI, no frame, no border, no extra characters.\n\nA young woman with a brown hair bun, glasses and a red vest with a bow, stamps a seal on a wooden crate. Extend the warehouse: tall shelves of crates and sacks, wooden beams, bright doorway light.\n\nInput roles: first reference is the scene and governs the working pose, gaze and body orientation. Second reference is character-identity only and its pose is not used. Keep the face wholly within x 640–1408 and y 340–720. Keep x 512–1536, y 102–340 quiet for the logo and y 880–1050 quiet for the progress bar. Full-bleed, opaque PNG.",
+        "faceBounds": {
+          "x": 954,
+          "y": 346,
+          "width": 202,
+          "height": 180
+        },
+        "faceBoundsStatus": "estimated"
+      },
+      {
+        "id": "warehouse-male",
+        "promptId": "A18",
+        "source": "assets/source/art/loading/solo-landscape/warehouse/male.png",
+        "inputs": [
+          "public/art/loading/scenes/warehouse-male.webp",
+          "public/art/managers/portraits/warehouse/male-smile.webp"
+        ],
+        "prompt": "Widescreen 16:9 landscape illustration, 2048x1152, the horizontal extension of the attached portrait illustration.\nKeep the exact same art style: detailed Japanese anime illustration, warm golden lighting, soft painterly shading, rich cozy countryside-fantasy palette.\nSame character as the reference: identical face, hairstyle, hair color, eye color, outfit, accessories and body proportions. Same action, same props, same location as the portrait illustration; only widen the camera and extend the environment naturally to the left and right.\nKeep the head direction and body orientation of the reference; do not turn the body to a straight frontal pose.\nComposition: character centered, face in the middle area of the image (about 30–35% from the top), hands and main props near the center. Keep the top-center area calm and low-detail (sky, roof eaves, window light or tree canopy) for a logo overlay. Keep the bottom 15% calm and low-detail (floor, ground, table surface) for a loading bar. Important content must stay inside the central 75% width and central 82% height, because edges will be cropped on different screens.\nNo text, no letters, no signs with writing, no watermark, no UI, no frame, no border, no extra characters.\n\nA blond young man with a green cap, striped sweater, green vest and work gloves, places a box onto a warehouse shelf. Extend the warehouse aisles, shelves of goods, baskets and an open door to a sunny courtyard.\n\nInput roles: first reference is the scene and governs the working pose, gaze and body orientation. Second reference is character-identity only and its pose is not used. Keep the face wholly within x 640–1408 and y 340–720. Keep x 512–1536, y 102–340 quiet for the logo and y 880–1050 quiet for the progress bar. Full-bleed, opaque PNG.",
+        "faceBounds": {
+          "x": 924,
+          "y": 320,
+          "width": 186,
+          "height": 142
+        },
+        "faceBoundsStatus": "estimated"
+      },
+      {
+        "id": "research-female",
+        "promptId": "A19",
+        "source": "assets/source/art/loading/solo-landscape/research/female.png",
+        "inputs": [
+          "public/art/loading/scenes/research-female.webp",
+          "public/art/managers/portraits/research/female-smile.webp"
+        ],
+        "prompt": "Widescreen 16:9 landscape illustration, 2048x1152, the horizontal extension of the attached portrait illustration.\nKeep the exact same art style: detailed Japanese anime illustration, warm golden lighting, soft painterly shading, rich cozy countryside-fantasy palette.\nSame character as the reference: identical face, hairstyle, hair color, eye color, outfit, accessories and body proportions. Same action, same props, same location as the portrait illustration; only widen the camera and extend the environment naturally to the left and right.\nKeep the head direction and body orientation of the reference; do not turn the body to a straight frontal pose.\nComposition: character centered, face in the middle area of the image (about 30–35% from the top), hands and main props near the center. Keep the top-center area calm and low-detail (sky, roof eaves, window light or tree canopy) for a logo overlay. Keep the bottom 15% calm and low-detail (floor, ground, table surface) for a loading bar. Important content must stay inside the central 75% width and central 82% height, because edges will be cropped on different screens.\nNo text, no letters, no signs with writing, no watermark, no UI, no frame, no border, no extra characters.\n\nA young woman with long lavender braided hair, purple hat with a gem, glasses and a purple coat, sits at a desk with a glowing turquoise flask and an open herbal book; small potion bottles. Extend the research lab with arched windows, shelves of jars, hanging plants and a brass telescope.\n\nInput roles: first reference is the scene and governs the working pose, gaze and body orientation. Second reference is character-identity only and its pose is not used. Keep the face wholly within x 640–1408 and y 340–720. Keep x 512–1536, y 102–340 quiet for the logo and y 880–1050 quiet for the progress bar. Full-bleed, opaque PNG.",
+        "faceBounds": {
+          "x": 948,
+          "y": 346,
+          "width": 204,
+          "height": 182
+        },
+        "faceBoundsStatus": "estimated"
+      },
+      {
+        "id": "research-male",
+        "promptId": "A20",
+        "source": "assets/source/art/loading/solo-landscape/research/male.png",
+        "inputs": [
+          "public/art/loading/scenes/research-male.webp",
+          "public/art/managers/portraits/research/male-smile.webp"
+        ],
+        "prompt": "Widescreen 16:9 landscape illustration, 2048x1152, the horizontal extension of the attached portrait illustration.\nKeep the exact same art style: detailed Japanese anime illustration, warm golden lighting, soft painterly shading, rich cozy countryside-fantasy palette.\nSame character as the reference: identical face, hairstyle, hair color, eye color, outfit, accessories and body proportions. Same action, same props, same location as the portrait illustration; only widen the camera and extend the environment naturally to the left and right.\nKeep the head direction and body orientation of the reference; do not turn the body to a straight frontal pose.\nComposition: character centered, face in the middle area of the image (about 30–35% from the top), hands and main props near the center. Keep the top-center area calm and low-detail (sky, roof eaves, window light or tree canopy) for a logo overlay. Keep the bottom 15% calm and low-detail (floor, ground, table surface) for a loading bar. Important content must stay inside the central 75% width and central 82% height, because edges will be cropped on different screens.\nNo text, no letters, no signs with writing, no watermark, no UI, no frame, no border, no extra characters.\n\nA young man with silver hair and glasses, navy coat, examines a green leaf through a magnifying glass over an open herbal book. Extend the study with bookshelves, specimen drawers, potted herbs and windows.\n\nInput roles: first reference is the scene and governs the working pose, gaze and body orientation. Second reference is character-identity only and its pose is not used. Keep the face wholly within x 640–1408 and y 340–720. Keep x 512–1536, y 102–340 quiet for the logo and y 880–1050 quiet for the progress bar. Full-bleed, opaque PNG.",
+        "faceBounds": {
+          "x": 922,
+          "y": 310,
+          "width": 220,
+          "height": 207
+        },
+        "faceBoundsStatus": "estimated"
+      },
+      {
+        "id": "merchant-female",
+        "promptId": "A21",
+        "source": "assets/source/art/loading/solo-landscape/merchant/female.png",
+        "inputs": [
+          "public/art/loading/scenes/merchant-female.webp",
+          "public/art/managers/portraits/merchant/female-smile.webp"
+        ],
+        "prompt": "Widescreen 16:9 landscape illustration, 2048x1152, the horizontal extension of the attached portrait illustration.\nKeep the exact same art style: detailed Japanese anime illustration, warm golden lighting, soft painterly shading, rich cozy countryside-fantasy palette.\nSame character as the reference: identical face, hairstyle, hair color, eye color, outfit, accessories and body proportions. Same action, same props, same location as the portrait illustration; only widen the camera and extend the environment naturally to the left and right.\nKeep the head direction and body orientation of the reference; do not turn the body to a straight frontal pose.\nComposition: character centered, face in the middle area of the image (about 30–35% from the top), hands and main props near the center. Keep the top-center area calm and low-detail (sky, roof eaves, window light or tree canopy) for a logo overlay. Keep the bottom 15% calm and low-detail (floor, ground, table surface) for a loading bar. Important content must stay inside the central 75% width and central 82% height, because edges will be cropped on different screens.\nNo text, no letters, no signs with writing, no watermark, no UI, no frame, no border, no extra characters.\n\nA young woman with pink-red hair, a hat with a feather and a red cape, proudly displays an ornate patterned carpet on a merchant cart full of goods and plush toys. Extend the outdoor village road, cart wheels, flowers, distant houses and blue sky.\n\nInput roles: first reference is the scene and governs the working pose, gaze and body orientation. Second reference is character-identity only and its pose is not used. Keep the face wholly within x 640–1408 and y 340–720. Keep x 512–1536, y 102–340 quiet for the logo and y 880–1050 quiet for the progress bar. Full-bleed, opaque PNG.",
+        "faceBounds": {
+          "x": 962,
+          "y": 292,
+          "width": 156,
+          "height": 156
+        },
+        "faceBoundsStatus": "estimated"
+      },
+      {
+        "id": "merchant-male",
+        "promptId": "A22",
+        "source": "assets/source/art/loading/solo-landscape/merchant/male.png",
+        "inputs": [
+          "public/art/loading/scenes/merchant-male.webp",
+          "public/art/managers/portraits/merchant/male-smile.webp"
+        ],
+        "prompt": "Widescreen 16:9 landscape illustration, 2048x1152, the horizontal extension of the attached portrait illustration.\nKeep the exact same art style: detailed Japanese anime illustration, warm golden lighting, soft painterly shading, rich cozy countryside-fantasy palette.\nSame character as the reference: identical face, hairstyle, hair color, eye color, outfit, accessories and body proportions. Same action, same props, same location as the portrait illustration; only widen the camera and extend the environment naturally to the left and right.\nKeep the head direction and body orientation of the reference; do not turn the body to a straight frontal pose.\nComposition: character centered, face in the middle area of the image (about 30–35% from the top), hands and main props near the center. Keep the top-center area calm and low-detail (sky, roof eaves, window light or tree canopy) for a logo overlay. Keep the bottom 15% calm and low-detail (floor, ground, table surface) for a loading bar. Important content must stay inside the central 75% width and central 82% height, because edges will be cropped on different screens.\nNo text, no letters, no signs with writing, no watermark, no UI, no frame, no border, no extra characters.\n\nA tan young man with a teal headscarf and green embroidered coat weighs goods on a brass balance scale at a merchant stall with rolled carpets, small chests and spice pouches. Extend the stall canopy, goods and village street.\n\nInput roles: first reference is the scene and governs the working pose, gaze and body orientation. Second reference is character-identity only and its pose is not used. Keep the face wholly within x 640–1408 and y 340–720. Keep x 512–1536, y 102–340 quiet for the logo and y 880–1050 quiet for the progress bar. Full-bleed, opaque PNG.",
+        "faceBounds": {
+          "x": 942,
+          "y": 302,
+          "width": 168,
+          "height": 154
+        },
+        "faceBoundsStatus": "estimated"
+      },
+      {
+        "id": "orders-female",
+        "promptId": "A23",
+        "source": "assets/source/art/loading/solo-landscape/orders/female.png",
+        "inputs": [
+          "public/art/loading/scenes/orders-female.webp",
+          "public/art/managers/portraits/orders/female-smile.webp"
+        ],
+        "prompt": "Widescreen 16:9 landscape illustration, 2048x1152, the horizontal extension of the attached portrait illustration.\nKeep the exact same art style: detailed Japanese anime illustration, warm golden lighting, soft painterly shading, rich cozy countryside-fantasy palette.\nSame character as the reference: identical face, hairstyle, hair color, eye color, outfit, accessories and body proportions. Same action, same props, same location as the portrait illustration; only widen the camera and extend the environment naturally to the left and right.\nKeep the head direction and body orientation of the reference; do not turn the body to a straight frontal pose.\nComposition: character centered, face in the middle area of the image (about 30–35% from the top), hands and main props near the center. Keep the top-center area calm and low-detail (sky, roof eaves, window light or tree canopy) for a logo overlay. Keep the bottom 15% calm and low-detail (floor, ground, table surface) for a loading bar. Important content must stay inside the central 75% width and central 82% height, because edges will be cropped on different screens.\nNo text, no letters, no signs with writing, no watermark, no UI, no frame, no border, no extra characters.\n\nA young woman with short red hair holds her hat down with one hand in a sudden gust of wind and grabs the blue tag of a parcel with the other hand; leather satchel. Outdoors beside a delivery post building with a bell, cobblestone village street, blue sky, leaves blowing in the wind.\n\nInput roles: first reference is the scene and governs the working pose, gaze and body orientation. Second reference is character-identity only and its pose is not used. Keep the face wholly within x 640–1408 and y 340–720. Keep x 512–1536, y 102–340 quiet for the logo and y 880–1050 quiet for the progress bar. Full-bleed, opaque PNG.",
+        "faceBounds": {
+          "x": 912,
+          "y": 388,
+          "width": 208,
+          "height": 190
+        },
+        "faceBoundsStatus": "estimated"
+      },
+      {
+        "id": "orders-male",
+        "promptId": "A24",
+        "source": "assets/source/art/loading/solo-landscape/orders/male.png",
+        "inputs": [
+          "public/art/loading/scenes/orders-male.webp",
+          "public/art/managers/portraits/orders/male-smile.webp"
+        ],
+        "prompt": "Widescreen 16:9 landscape illustration, 2048x1152, the horizontal extension of the attached portrait illustration.\nKeep the exact same art style: detailed Japanese anime illustration, warm golden lighting, soft painterly shading, rich cozy countryside-fantasy palette.\nSame character as the reference: identical face, hairstyle, hair color, eye color, outfit, accessories and body proportions. Same action, same props, same location as the portrait illustration; only widen the camera and extend the environment naturally to the left and right.\nKeep the head direction and body orientation of the reference; do not turn the body to a straight frontal pose.\nComposition: character centered, face in the middle area of the image (about 30–35% from the top), hands and main props near the center. Keep the top-center area calm and low-detail (sky, roof eaves, window light or tree canopy) for a logo overlay. Keep the bottom 15% calm and low-detail (floor, ground, table surface) for a loading bar. Important content must stay inside the central 75% width and central 82% height, because edges will be cropped on different screens.\nNo text, no letters, no signs with writing, no watermark, no UI, no frame, no border, no extra characters.\n\nA young man with brown hair in a mustard jacket ties down the blue waterproof tarp over the cargo of a covered wooden wagon. Extend the country road, stone wall, fields and cypress trees under a cloudy sky.\n\nInput roles: first reference is the scene and governs the working pose, gaze and body orientation. Second reference is character-identity only and its pose is not used. Keep the face wholly within x 640–1408 and y 340–720. Keep x 512–1536, y 102–340 quiet for the logo and y 880–1050 quiet for the progress bar. Full-bleed, opaque PNG.",
+        "faceBounds": {
+          "x": 900,
+          "y": 332,
+          "width": 210,
+          "height": 192
+        },
+        "faceBoundsStatus": "estimated"
+      }
+    ],
+    "facePlacementNote": "按目测坐标，16 张脸部框的上沿 y 小于重绘清单指定的 330 px。"
+  },
+  "estateSides": {
+    "generatedSize": [
+      832,
+      1890
+    ],
+    "sourceSize": [
+      960,
+      2326
+    ],
+    "sourceTransform": "按高度等比最近邻缩放，裁掉外缘。逐行锁定原地图边缘，非水段以 7 px 短带过渡；右侧水塘在目标 y 1236–1420 对齐，水面以 24 px 短带过渡。",
+    "referenceLayers": [
+      {
+        "path": "public/art/estate/background.webp",
+        "y": 224
+      },
+      {
+        "path": "public/art/estate/background-bottom.webp",
+        "y": 2102
+      },
+      {
+        "path": "public/art/estate/background-top.webp",
+        "y": 0
+      }
+    ],
+    "triptych": "assets/source/art/map-foliage-review/responsive-estate-side/triptych.png",
+    "triptychSize": [
+      2736,
+      2326
+    ],
+    "localEvidence": "参考拼图和三联拼图仅本地保存。",
+    "scenes": [
+      {
+        "id": "left",
+        "promptId": "B1",
+        "source": "assets/source/art/estate-side/left.png",
+        "inputs": [
+          "assets/source/art/map-foliage-review/responsive-estate-side/reference.png"
+        ],
+        "promptFile": "assets/source/art/estate-side/left.prompt.txt"
+      },
+      {
+        "id": "right",
+        "promptId": "B2",
+        "source": "assets/source/art/estate-side/right.png",
+        "inputs": [
+          "assets/source/art/map-foliage-review/responsive-estate-side/reference.png"
+        ],
+        "promptFile": "assets/source/art/estate-side/right.prompt.txt"
+      }
+    ],
+    "revision": "按追加要求，两侧绘制连续森林林冠，右侧仅保留与原图相连的水塘和岸线。",
+    "localGeneratedSources": [
+      "assets/source/art/map-foliage-review/responsive-estate-side/forest-left-generated.png",
+      "assets/source/art/map-foliage-review/responsive-estate-side/forest-right-generated.png"
+    ]
+  }
+}

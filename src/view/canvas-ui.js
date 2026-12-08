@@ -16,6 +16,7 @@ import { homeLabel, pageLabel } from '../i18n/nav-text.js';
 import { drawLanguagePicker, languagePickerRows } from './language-picker.js';
 import { gameHistory, pageForRoute, routeForPage } from './navigation.js';
 import { estateMapAssetPaths, mountEstateMap, releaseEstateModels } from './estate-map.js';
+import { estateSideAssetPaths } from './estate-side-scenery.js';
 import { createEstateClock } from './estate-day-cycle.js';
 import { createEstateWeatherSession } from './estate-weather.js';
 import { inNightShift, mountSceneRain, sceneActorTints, sceneVariantAt, sceneVariantPath, sceneVariants } from './scene-weather.js';
@@ -254,6 +255,7 @@ export function runtimeAssetPaths() {
     }
   }
   for (const path of estateMapAssetPaths()) add(path);
+  for (const path of estateSideAssetPaths()) add(path);
   add(estateBirdAssetPath);
   add(estateCloudAssetPath);
   add(estateAnimalCloudAssetPath);
@@ -469,12 +471,17 @@ function fitTextBlock(label, { maxLines, maxHeight }) {
   return label;
 }
 
+// Text resolution while the UI is zoomed above 1 (renderer resolution × zoom), so zoomed text
+// stays sharp; null keeps Pixi's automatic renderer resolution (zoom 1).
+let zoomedTextResolution = null;
+
 // `wrap: false` text is one line and shrinks to `width` (see fitTextWidth); `maxLines` or
 // `maxHeight` limits wrapped text (see fitTextBlock). `fit: false` keeps the natural size for
 // measuring probes and callers that fit several nodes together.
 function textNode(parent, value, x, y, width, options = {}) {
   const { align = 'left', wrap = true, fit = true, maxLines, maxHeight } = options;
   const label = new Text({ text: number(value), style: textStyle(width, options) });
+  if (zoomedTextResolution) label.resolution = zoomedTextResolution;
   label.eventMode = 'none';
   if (fit && !wrap) fitTextWidth(label, width);
   else if (fit && (maxLines != null || maxHeight != null)) fitTextBlock(label, { maxLines, maxHeight });
@@ -768,6 +775,18 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // Animations parked during a rebuild, keyed by type/slot/batch, waiting to be re-attached.
   const retainedAnimations = new Map();
   const frame = { width: 0, height: 0 };
+  // Safe-area insets in logical frame units: the layout carries CSS pixels, the frame is CSS ÷ zoom.
+  function safeInset() {
+    const { inset, scale: zoom } = layout;
+    return { top: inset.top / zoom, right: inset.right / zoom, bottom: inset.bottom / zoom, left: inset.left / zoom };
+  }
+  // Home map column: the full frame width in portrait; in landscape a centered column
+  // min(frame width, max(390, round(frame height × 0.75))) wide, side scenery filling the rest.
+  function estateColumn() {
+    const width = frame.width > frame.height
+      ? Math.min(frame.width, Math.max(390, Math.round(frame.height * 0.75))) : frame.width;
+    return { left: Math.round((frame.width - width) / 2), width };
+  }
 
   const scale = () => 1;
   function pauseManagerSpeech() {
@@ -972,11 +991,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     return openingTasks.run('textures:' + key, work).catch(() => {});
   }
 
-  function loadOpeningImage(url, scaleMode = 'linear') {
+  // `required = false` loads outside the opening tasks (e.g. the other orientation's art after a
+  // rotation): it neither delays the opening's completion nor joins its failure retry.
+  function loadOpeningImage(url, scaleMode = 'linear', required = true) {
     // Opening URLs belong only to this overlay. Its two selected textures have
     // no icon/scene LRU category and retain the existing cache ownership.
     if (scaleMode === 'linear') smoothImages.add(url);
-    return loadImage(url);
+    return loadImage(url, required);
   }
 
   function unavailableTextures(key) {
@@ -5547,7 +5568,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (introShown && intro.stage === 'spotlight') {
       const bounds = estateMap.siteBounds('tasks');
       const scroll = locals[homePage].scroll ?? 0;
-      spotlight = bounds && { left: bounds.left, right: bounds.right, top: bounds.top - scroll, bottom: bounds.bottom - scroll };
+      // Map bounds are column-local; the landscape map column starts `mapLeft` into the frame.
+      const mapLeft = estateColumn().left;
+      spotlight = bounds && { left: bounds.left + mapLeft, right: bounds.right + mapLeft,
+        top: bounds.top - scroll, bottom: bounds.bottom - scroll };
     }
     spotlightRect = spotlight;
     const gender = session?.gender;
@@ -5559,10 +5583,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const url = art ? assetUrl(managerPortraitPath(role, gender, expression)) : undefined;
     if (url) touchImage(url, 'scene');
     const wishExtra = !introShown && taskTalk?.wish && session === taskTalk.session ? mapWishExtra(taskTalk.wish) : undefined;
+    const inset = safeInset();
     onboardingMount = mountOnboardingOverlay(root, {
       width: frame.width, height: frame.height,
       // Keep the arrow and bubble clear of the coin display / top bar.
-      insetTop: layout.inset.top + 50, insetLeft: layout.inset.left, insetRight: layout.inset.right,
+      insetTop: inset.top + 50, insetLeft: inset.left, insetRight: inset.right,
       session, spotlight, dim: 0.55, art,
       referenceArt: role === 'robot' && referenceRole && gender ? managerPortraits[referenceRole]?.[gender] : undefined,
       requestPortrait: url && ((mount) => {
@@ -5647,7 +5672,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
 
   function estateArea(parent, geometry, researchReady, hasClaimableReturn) {
-    const { width, height } = geometry;
+    const { width, height, left, frameWidth } = geometry;
     const merchantUnlocked = merchantStatus(world).unlocked;
     const managerGenders = estateManagerGenders(world);
     // Wish bubble icons stay in use while the map can show them, so the icon cache keeps them.
@@ -5685,7 +5710,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       // Optional map decoration is never requested by direct-linked subpages.
       loadOptionalAnimationImage(weatherCloudUrl);
       const body = new Container({ label: 'estate-map' });
-      const mask = inkGraphics().rect(0, 0, width, height).fill(0xffffff);
+      body.x = left;
+      // The mask spans the whole frame: beside a landscape column the map body also draws the side
+      // art, sky and weather (estate-map `span`); buildings and controls stay in the column.
+      const mask = inkGraphics().rect(0, 0, frameWidth, height).fill(0xffffff);
       retainedEstate = { body, mask, geometry, merchantUnlocked, managerGenders, locale };
       parent.addChild(body, mask);
       body.mask = mask;
@@ -5725,6 +5753,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           weatherSession: estateWeatherSession,
           getWeatherCloud: () => textures.get(weatherCloudUrl),
           merchantUnlocked,
+          // Map-local frame extent; portrait gives the column itself.
+          span: { left: 0 - left, width: frameWidth },
         });
       } catch (error) {
         retainedAtmosphere?.destroy();
@@ -5738,8 +5768,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const { body, map } = retainedEstate;
     const resuming = !estateMap;
     estateMap = map;
-    setupScrollTarget(parent, body, locals[homePage], 0, width, 0, height, map.height, undefined,
-      [(scroll) => map.setViewport(scroll, height)]);
+    const state = locals[homePage];
+    // A new map width keeps the same part of the map in view: scroll ÷ map height is preserved.
+    if (state.mapHeight > 0 && state.mapHeight !== map.height) state.scroll = (state.scroll ?? 0) * map.height / state.mapHeight;
+    state.mapHeight = map.height;
+    const observers = [(scroll) => map.setViewport(scroll, height)];
+    // Drag, wheel and the scrollbar cover the whole frame width (side scenery included; it has no
+    // tap targets), the track at the frame's right edge. Portrait: the column is the frame.
+    setupScrollTarget(parent, body, state, 0, frameWidth, 0, height, map.height, undefined, observers);
     // Configure time-dependent poses before the first composite after remounting.
     const active = !document.hidden && !modal && !pendingModal;
     const now = performance.now();
@@ -5925,14 +5961,15 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     layer.addChild(outside);
     controls = [control];
 
-    const width = Math.min(288, Math.max(1, right - layout.inset.left - 8));
+    const inset = safeInset();
+    const width = Math.min(288, Math.max(1, right - inset.left - 8));
     const x = right - width;
     const columns = width >= 270 ? 3 : width >= 152 ? 2 : 1;
     const padding = 6;
     const rowHeight = 64;
     const gridRows = Math.ceil((menuPages.length - 1) / columns);
     const contentHeight = (gridRows + 1) * rowHeight + padding * 2;
-    const height = Math.max(1, Math.min(contentHeight, frame.height - layout.inset.bottom - 8 - y));
+    const height = Math.max(1, Math.min(contentHeight, frame.height - inset.bottom - 8 - y));
     panel(layer, x, y, width, height, palette.card, palette.border, 11);
 
     const viewport = new Container();
@@ -6051,8 +6088,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         // The toast stays beneath a floating label, as when both were direct children.
         feedbackLayer.addChildAt(layer, 0);
         const source = notices;
-        const inset = layout.inset.top;
-        const width = frame.width - 28;
+        const inset = safeInset().top;
+        // The map column on the estate map, the 520 content column above 550 logical width.
+        const { left: toastLeft, width } = toastBox();
+        const textLeft = toastLeft + 9;
         const top = inset + 69;
         const size = 15 * Math.min(1.45, scale());
         let bubble;
@@ -6064,19 +6103,19 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           bubble.eventMode = 'none';
           const entries = [...(text ? [{ text: text + ' ·' }] : []), ...rewards.flatMap((group, index) =>
             [{ text: (index ? '· ' : '') + group.label }, ...group.items])];
-          contentHeight = rewardFlow(bubble, entries, 23, 0, width - 66,
+          contentHeight = rewardFlow(bubble, entries, textLeft, 0, width - 66,
             { size, color: palette.cream, align: 'center', trackViewport: false });
         } else {
-          bubble = textNode(layer, source.message, 23, top, width - 66,
+          bubble = textNode(layer, source.message, textLeft, top, width - 66,
             { size, color: palette.cream, align: 'center' });
           contentHeight = bubble.height;
         }
         const height = Math.max(48, contentHeight + 15);
         bubble.y = top + (height - contentHeight) / 2;
-        const bg = panel(layer, 14, top, width, height, palette.dark, null);
+        const bg = panel(layer, toastLeft, top, width, height, palette.dark, null);
         bg.eventMode = 'none';
         layer.setChildIndex(bg, 0);
-        const closeLeft = 14 + width - 48;
+        const closeLeft = toastLeft + width - 48;
         const closeTop = top + (height - 48) / 2;
         const close = layer.addChild(inkGraphics());
         close.eventMode = 'static';
@@ -6122,11 +6161,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       label.style.fill = floating.tone === 'danger' ? palette.red : palette.ink;
       label.style.stroke = { color: palette.cream, width: 4, join: 'round' };
       floatNode = { source: floating, layer: label, shift: label.x, textHeight: label.height };
+      // Centered floats keep to the same column as the toast, edge to edge.
+      const column = feedbackColumn();
       if (floating.placement === undefined) {
         // Middle text area: the label's box over its whole rise, widened by `floatMargin` on every side.
         const top = (frame.height - label.height) / 2;
         const at = floating.at;
-        const covered = at && Math.abs(at.x - frame.width / 2) <= w / 2 + floatMargin &&
+        const covered = at && Math.abs(at.x - (column.left + column.width / 2)) <= w / 2 + floatMargin &&
           at.y >= top - rise - floatMargin && at.y <= top + label.height + floatMargin;
         floating.placement = covered ? 'press' : 'middle';
       }
@@ -6142,7 +6183,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         // Solid black under the text (its measured width plus 16 px on each side); only the rest
         // fades to clear at the canvas edges, with at least 4% of the width left to fade per side.
         const solidHalf = label.width / 2 + 16;
-        const fadeEnd = clamp(0.5 - solidHalf / frame.width, 0.04, 0.5);
+        const fadeEnd = clamp(0.5 - solidHalf / column.width, 0.04, 0.5);
         const gradient = new FillGradient({
           type: 'linear', start: { x: 0, y: 0 }, end: { x: 1, y: 0 }, textureSpace: 'local',
           colorStops: [
@@ -6152,11 +6193,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
             { offset: 1, color: 'rgba(0,0,0,0)' },
           ],
         });
-        const band = layer.addChild(new Graphics().rect(0, 0, frame.width, floatNode.textHeight + padY * 2).fill(gradient));
+        const band = layer.addChild(new Graphics().rect(0, 0, column.width, floatNode.textHeight + padY * 2).fill(gradient));
         band.eventMode = 'none';
-        label.position.set((frame.width - w) / 2 + floatNode.shift, padY);
+        label.position.set((column.width - w) / 2 + floatNode.shift, padY);
         layer.addChild(label);
-        floatNode = { source: floating, layer, gradient, textHeight: floatNode.textHeight, padY };
+        floatNode = { source: floating, layer, gradient, textHeight: floatNode.textHeight, padY, left: column.left };
       }
     }
     if (floating.placement === 'press') {
@@ -6170,9 +6211,29 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       floatNode.layer.position.set(x + floatNode.shift, y);
     } else {
       // Centered floats stay in place, hold, then only fade out.
-      floatNode.layer.position.set(0, (frame.height - floatNode.textHeight) / 2 - floatNode.padY);
+      floatNode.layer.position.set(floatNode.left, (frame.height - floatNode.textHeight) / 2 - floatNode.padY);
       floatNode.layer.alpha = 1 - clamp((age - floatHold) / floatFade, 0, 1);
     }
+  }
+
+  // The column feedback keeps to: the map column on the estate map, the 520 content column above
+  // 550 logical width (build's left/w), otherwise the whole frame.
+  function feedbackColumn() {
+    if (current === homePage && estateMap) return estateColumn();
+    if (frame.width <= 550) return { left: 0, width: frame.width };
+    const inset = safeInset();
+    const margin = (frame.width - 520) / 2;
+    const left = Math.max(margin, inset.left + 6);
+    return { left, width: Math.max(80, frame.width - left - Math.max(margin, inset.right + 6)) };
+  }
+
+  // The toast box: 14 inside the map column or the frame; the content column itself above 550.
+  function toastBox() {
+    const column = feedbackColumn();
+    if (current !== homePage || !estateMap) {
+      if (frame.width > 550) return column;
+    }
+    return { left: column.left + 14, width: column.width - 28 };
   }
 
   function bareEstatePage() {
@@ -6243,9 +6304,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
 
   function build() {
-    const { x, y, width, height, scale: zoom, inset } = layout;
+    const { x, y, width, height, scale: zoom } = layout;
     frame.width = width / zoom;
     frame.height = height / zoom;
+    const inset = safeInset();
+    zoomedTextResolution = zoom > 1 ? (app.renderer.resolution || 1) * zoom : null;
     root.position.set(x, y);
     root.scale.set(zoom);
     root.eventMode = offlineOpening ? 'none' : 'static';
@@ -6273,7 +6336,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const isHome = current === homePage;
     const hasWorld = world && (!status?.busy || Boolean(offlineOpening));
     const showEstate = hasWorld && isHome;
-    const estateGeometry = { width: frame.width, height: frame.height, insetTop: inset.top, renderScale: zoom };
+    const column = estateColumn();
+    const estateGeometry = { width: column.width, height: frame.height, insetTop: inset.top, renderScale: zoom,
+      left: column.left, frameWidth: frame.width };
     if (!world || (!showEstate && retainedEstate && !sameState(retainedEstate.geometry, estateGeometry))) {
       destroyEstateArea();
     } else if (retainedEstate) {
@@ -6307,7 +6372,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const bottom = frame.height - inset.bottom - 5;
     if (showEstate) {
       const hud = new Container();
-      menu = homeHud(hud, world, inset);
+      // The HUD stays inside the map column (its edges, or the safe area when that is further in).
+      menu = homeHud(hud, world, { top: inset.top, left: Math.max(inset.left, column.left),
+        right: Math.max(inset.right, frame.width - column.left - column.width) });
       estateArea(root, estateGeometry, readyTabs.size > 0, hasClaimableReturn);
       root.addChild(hud);
     } else if (hasWorld) {
@@ -6380,8 +6447,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         modal.maxHeight ?? Infinity);
       const boxY = modal.center ? (frame.height - boxHeight) / 2 : sheetBottom - boxHeight;
       const fullSheet = variant === 'warehouse-sale' || variant === 'facility-upgrade';
-      const boxLeft = fullSheet ? inset.left + 2 : left;
-      const boxWidth = fullSheet ? frame.width - boxLeft - inset.right - 2 : w;
+      // Above 550 logical width, full sheets stay with the 520 content column (6 beyond each side).
+      const columnSheet = fullSheet && frame.width > 550;
+      const boxLeft = columnSheet ? left - 6 : fullSheet ? inset.left + 2 : left;
+      const boxWidth = columnSheet ? w + 12 : fullSheet ? frame.width - boxLeft - inset.right - 2 : w;
       panel(root, boxLeft, boxY, boxWidth, boxHeight, palette.card, palette.border, 12);
       modalCover = { left: boxLeft, top: boxY, right: boxLeft + boxWidth, bottom: boxY + boxHeight };
       if (fullSheet) panel(root, boxLeft + 4, boxY + 4, boxWidth - 8, boxHeight - 8, palette.card, palette.line, 9);

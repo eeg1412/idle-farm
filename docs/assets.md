@@ -170,11 +170,11 @@ V5实际来源和人工嘴／脚登记见 `assets/livestock/feeding-prompts-v5.m
 
 ## 管理员场景 CG 开屏
 
-运行素材为 `public/art/loading/scenes/{role}-{gender}.webp` 共 24 张完整人物场景 CG 与原 `public/art/loading/logo.webp`。人物与环境绘在同一张画中，按当前立绘和角色性格设计工作动作。各幅独立使用内置绘图生成，源文件位于 `assets/source/art/loading/solo/{role}/`。订单中心两张场景采用 nearest 采样，其余开屏图和 Logo 沿用 linear 采样。
+运行素材为 `public/art/loading/scenes/{role}-{gender}.webp` 共 24 张完整人物场景 CG 与原 `public/art/loading/logo.webp`。人物与环境绘在同一张画中，按当前立绘和角色性格设计工作动作。各幅独立使用内置绘图生成，源文件位于 `assets/source/art/loading/solo/{role}/`。横屏开屏另有 `public/art/loading/scenes-landscape/{role}-{gender}.webp` 共 24 张 2048×1152 横版 CG，源图位于 `assets/source/art/loading/solo-landscape/{role}/{gender}.png`，按原尺寸以 sharp 导出 WebP（订单两张质量 90，其余质量 70，effort 6）；`src/content/loading-scenes.json` 在各场景的 `landscape` 字段登记横版发布图。订单中心竖版与横版各两张场景采用 nearest 采样，其余开屏图和 Logo 沿用 linear 采样。
 
-每次启动等存档恢复或新档建立后，从 12 个岗位各自已选形象中均匀选一张并锁定。新档按 `managerDefaultGenders` 默认六女六男，订单中心选男性；旧档保留已有岗位选择，缺订单岗位时补男性。只加载抽中的 CG 和 Logo，与当前可见页面资源并行。真实加载任务全成功且完整开屏可见至少 1000ms 后，以 300ms 淡出。失败继续原重试／查看存档问题，后台页面持续准备；开屏期间原对白与输入阻断保持。
+每次启动等存档恢复或新档建立后，从 12 个岗位各自已选形象中均匀选一张并锁定。新档按 `managerDefaultGenders` 默认六女六男，订单中心选男性；旧档保留已有岗位选择，缺订单岗位时补男性。只加载抽中角色当前朝向的 CG 和 Logo，与当前可见页面资源并行；旋转时请求对应朝向的变体，到达前显示已加载的另一变体。真实加载任务全成功且完整开屏可见至少 1000ms 后，以 300ms 淡出。失败继续原重试／查看存档问题，后台页面持续准备；开屏期间原对白与输入阻断保持。
 
-CG 采用纵向近景构图。顶部 Logo 和底部进度控件避开脸部，画面边缘可裁切身体与环境。Logo 区域保留窗、天光等自然环境。`loading-layout.js` 为运行与静态渲染共享几何，manifest 登记实际尺寸与 faceBounds。分别对照角色身份、源图、成品及四尺寸开屏画面审图，运行验收单列。[原 22 套开屏审图](art-reviews/2026-11-20-solo-manager-loading.md) · [订单男女新设计审图](art-reviews/2026-11-22-order-art-redesign-v2.md)
+竖版 CG 采用纵向近景构图。顶部 Logo 和底部进度控件避开脸部，画面边缘可裁切身体与环境。横版 CG 以覆盖方式铺满横屏画面，Logo 与进度控件位置见[平台适配](game-design.md#101-技术栈与渲染边界)。Logo 区域保留窗、天光等自然环境。`loading-layout.js` 为运行与静态渲染共享几何，manifest 登记实际尺寸与 faceBounds。分别对照角色身份、源图、成品及四尺寸开屏画面审图，运行验收单列。[原 22 套开屏审图](art-reviews/2026-11-20-solo-manager-loading.md) · [订单男女新设计审图](art-reviews/2026-11-22-order-art-redesign-v2.md)
 
 订单两张开屏原画位于 `assets/source/art/loading/solo/orders/redesign-v2/{female,male}-scene-v3.png`，均为 1024×1536 独立完整场景，各自以对应人物全身立绘作为身份输入。茜梨在室外突风中抬手压住帽子，另一手抓住包裹的蓝签；奥林在乡路篷车旁系稳货物的防雨罩。两场景分别呈现茜梨护好货物的细心和奥林守住交付承诺的耐心。`src/content/loading-scenes.json` 分别登记发布图 `art/loading/scenes/orders-female.webp` 和 `art/loading/scenes/orders-male.webp`，faceBounds 按各自新原画登记。
 
@@ -207,6 +207,10 @@ CG 采用纵向近景构图。顶部 Logo 和底部进度控件避开脸部，�
 用户明确撤回上述六种草树及阳光。删除新增植物运行布局/图层/加载/视口条目和全部public植物资源，以及阳光Sprite/请求/pose/发布纹理；草树导出脚本删除，气氛导出脚本仅保留鸟。原生源图、真实生成记录和历史审阅资料保留在`assets/source/art/`，不作为运行素材发布，不重绘认可底图或原建筑。
 
 当前地图层序为认可底图→原建筑→随机飞鸟→门牌→控件。鸟沿用原生四帧、每趟固定随机路线、开屏后首趟必飞并按会话级定时器每19.2秒一趟（切页与重建不触发新趟）、暂停续飞原趟及有限共享缓存；阳光和新增草树不再请求或显示，原底图内已有植被不变。交付见[撤除与差分任务卡](tasks/2026-11-19-remove-foliage-sunlight-diff.md)。
+
+### 横屏地图侧景
+
+横屏大地图两侧使用 `public/art/estate/side-left.webp` 与 `public/art/estate/side-right.webp`，各 960×2326，与地图底图同一坐标系，WebP 质量 90。源图为 `assets/source/art/estate-side/left.png`、`right.png`，原图保留；与地图接缝处经一次性脚本修正（方法与参数见同目录 `README.md`），修接缝版为同目录 `left-seam-v1.png`、`right-seam-v1.png`，发布图由修接缝版导出。运行规则见[平台适配](game-design.md#101-技术栈与渲染边界)。
 
 ### 行脚商旅行摊车（2026-11-19）
 

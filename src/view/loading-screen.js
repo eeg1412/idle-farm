@@ -21,16 +21,31 @@ function fitSingleLine(text, baseSize, maxWidth) {
 const openingLogoPath = 'art/loading/logo.webp';
 const openingRoles = [...new Set(loadingScenes.scenes.map(({ role }) => role))];
 // Every opening image the overlay can request (build-time manifest check).
-export const openingAssetPaths = () => [openingLogoPath, ...loadingScenes.scenes.map((scene) => scene.path)];
+export const openingAssetPaths = () => [openingLogoPath,
+  ...loadingScenes.scenes.flatMap((scene) => [scene.path, scene.landscape.path])];
+// Each scene has a portrait image (the scene entry itself) and a landscape image.
+const sceneVariant = (scene, orientation) => (orientation === 'landscape' ? scene.landscape : scene);
+const orientationOf = (box) => (box && box.width >= box.height ? 'landscape' : 'portrait');
 
 // A single Pixi overlay shares the game's canvas; it never pauses page construction.
-export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryStartup, onComplete, preparedArt }) {
+export function createLoadingScreen(app, { tasks, load: loadOption, markDirty, retry, retryStartup, onComplete, preparedArt }) {
+  // An offline opening reuses the loader captured with the completed art.
+  const load = loadOption ?? preparedArt?.load;
   const layer = app.stage.addChild(new Container({ label: 'opening-screen' }));
   layer.eventMode = 'static';
   const shade = layer.addChild(new Graphics());
+  // Loaded scene textures by orientation. The scene sprite shows the current
+  // orientation's texture, or the other one until the current one arrives.
+  const sceneTextures = { portrait: preparedArt?.textures.portrait, landscape: preparedArt?.textures.landscape };
+  const requestedVariants = new Set();
+  // Optional (non-startup) scene variants whose load failed; not requested again.
+  const abandonedVariants = new Set();
+  // Only the startup orientation's scene counts toward progress and completion.
+  let requiredOrientation;
   const art = ['scene', 'logo'].map((name) => {
     const sprite = layer.addChild(new Sprite({ label: 'opening-' + name, roundPixels: true }));
-    const texture = preparedArt?.textures[name];
+    const texture = name === 'logo' ? preparedArt?.textures.logo
+      : sceneTextures.portrait ?? sceneTextures.landscape;
     if (texture) sprite.texture = texture;
     sprite.visible = Boolean(texture);
     sprite.eventMode = 'none';
@@ -137,11 +152,18 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
     mask.clear().rect(x, y, width, height).fill(0xffffff);
     const state = snapshot();
     const hasFailure = state.failed.length > 0 || Boolean(startupProblem);
-    let geometry = loadingLayout(viewport, { scene: selectedScene, failed: hasFailure, problem: Boolean(startupProblem) });
+    // Show the current orientation's scene; until it arrives, keep the other loaded one,
+    // covered with the current orientation's geometry.
+    const current = orientationOf(viewport);
+    const other = current === 'landscape' ? 'portrait' : 'landscape';
+    const shown = sceneTextures[current] ? current : sceneTextures[other] ? other : undefined;
+    if (shown) { art[0].texture = sceneTextures[shown]; art[0].visible = true; }
+    const sceneArt = selectedScene && sceneVariant(selectedScene, shown ?? current);
+    let geometry = loadingLayout(viewport, { scene: sceneArt, failed: hasFailure, problem: Boolean(startupProblem) });
     label.style.wordWrapWidth = geometry.label.width;
     label.style.fontSize = geometry.label.fontSize;
     label.anchor.set(0.5, 0);
-    geometry = loadingLayout(viewport, { scene: selectedScene, failed: hasFailure, problem: Boolean(startupProblem), labelHeight: label.height, labelWidth: label.width });
+    geometry = loadingLayout(viewport, { scene: sceneArt, failed: hasFailure, problem: Boolean(startupProblem), labelHeight: label.height, labelWidth: label.width });
     for (const [index, sprite] of art.entries()) {
       if (!sprite.visible) continue;
       const texture = sprite.texture;
@@ -172,19 +194,34 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
     problemButton.hitArea = new Rectangle(-70, -17, 140, 34);
     markDirty();
   }
+  // Requests at most one outstanding load per image; a settled required failure may be
+  // requested again (resource retry or the next rotation).
+  function request(key, path, scaleMode, apply, required = true) {
+    if (!load || requestedVariants.has(key) || abandonedVariants.has(key)) return;
+    requestedVariants.add(key);
+    load(assetUrl(path), scaleMode, required).then((texture) => {
+      // A failed optional image stays failed for this session: keep the loaded one.
+      if (!texture && !required) abandonedVariants.add(key);
+      if (!texture || texture.destroyed || done || layer.destroyed) return;
+      apply(texture);
+      arrange();
+    }).finally(() => requestedVariants.delete(key));
+  }
   function loadArt() {
-    art.forEach((sprite, index) => {
-      if (sprite.visible) return;
-      if (index === 0 && !selectedScene) return;
-      const scene = index === 0 ? selectedScene : undefined;
-      const url = assetUrl(scene ? scene.path : openingLogoPath);
-      load(url, scene?.role === 'orders' ? 'nearest' : 'linear').then((texture) => {
-        if (!texture || texture.destroyed || done || sprite.destroyed) return;
-        sprite.texture = texture;
-        sprite.visible = true;
-        arrange();
-      });
-    });
+    if (done) return;
+    const logo = art[1];
+    if (!logo.visible) request('logo', openingLogoPath, 'linear', (texture) => { logo.texture = texture; logo.visible = true; });
+    if (!selectedScene) return;
+    const current = orientationOf(viewport ?? app.screen);
+    if (!preparedArt) requiredOrientation ??= current;
+    for (const orientation of new Set([requiredOrientation, current])) {
+      if (!orientation || sceneTextures[orientation]) continue;
+      // Only the startup orientation's scene counts toward progress, completion and retry;
+      // the other orientation is optional and never blocks the opening.
+      request(orientation, sceneVariant(selectedScene, orientation).path,
+        selectedScene.role === 'orders' ? 'nearest' : 'linear',
+        (texture) => { sceneTextures[orientation] = texture; }, orientation === requiredOrientation);
+    }
   }
   function dispose() {
     if (done) return;
@@ -212,7 +249,8 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
       loadArt();
       arrange();
     },
-    resize(next) { viewport = next; if (!done) arrange(); },
+    // Rotation requests the new orientation's scene when it is missing (see loadArt).
+    resize(next) { viewport = next; if (!done) { loadArt(); arrange(); } },
     retryArt: loadArt,
     retryFailed,
     pageState(ready, problem) {
@@ -264,7 +302,9 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
       markDirty();
       if (layer.alpha > 0) return;
       if (!preparedArt) {
-        completedArt = { scene: selectedScene, textures: { scene: art[0].texture, logo: art[1].texture } };
+        // The offline opening reuses every loaded scene variant and requests a missing one
+        // through the same loader.
+        completedArt = { scene: selectedScene, textures: { ...sceneTextures, logo: art[1].texture }, load };
       }
       dispose();
       onComplete?.();

@@ -10,7 +10,24 @@ const anchors = [
 const haloRadius = 7;
 const paintIntervalMs = 1000 / 30;
 
-export function mountEstateFireflies(parent, width, height) {
+// The anchor set repeats once per map width across the frame span ({ left, width }, map-local;
+// the column is tile 0), keeping the column's density beside a landscape column. A firefly's size
+// and reach follow the map `width`.
+function fireflyAnchors(width, span) {
+  const list = anchors.map(([x, y]) => [x * width, y]);
+  if (!span) return list;
+  const right = span.left + span.width;
+  for (let tile = Math.floor(span.left / width); tile * width < right; tile += 1) {
+    if (tile === 0) continue;
+    for (const [x, y] of anchors) {
+      const at = (tile + x) * width;
+      if (at >= span.left && at <= right) list.push([at, y]);
+    }
+  }
+  return list;
+}
+
+export function mountEstateFireflies(parent, width, height, span) {
   const layer = parent.addChild(new Container({ label: 'estate-fireflies', eventMode: 'none', visible: false }));
   layer.interactiveChildren = false;
 
@@ -22,13 +39,13 @@ export function mountEstateFireflies(parent, width, height) {
   layer.once('destroyed', () => glow.destroy());
 
   const scale = Math.max(0.8, Math.min(1.25, width / 390));
-  const particles = anchors.map(([x, y], index) => {
+  const particles = fireflyAnchors(width, span).map(([x, y], index) => {
     const node = layer.addChild(new Graphics(glow));
     node.scale.set(scale * (0.78 + 0.08 * (index % 5)));
     node.visible = false;
     return {
       node,
-      x: x * width,
+      x,
       y: y * height,
       reachX: (10 + 3 * (index % 4)) * scale,
       reachY: (6 + 2 * (index % 3)) * scale,

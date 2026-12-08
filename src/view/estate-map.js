@@ -8,6 +8,7 @@ import { mountEstateNightGround } from './estate-night-ground.js';
 import { mountEstateStreetLamps } from './estate-street-lamps.js';
 import { estateMineCycleSeconds } from './estate-mine-cycle.js';
 import { mountEstateWeather } from './estate-weather.js';
+import { mountEstateSideScenery } from './estate-side-scenery.js';
 import { estateManagerAssetPaths, mountEstateManagerRoaming, sampleShift } from './estate-manager-roaming.js';
 import { mountEstateManagerWish } from './estate-manager-wish.js';
 import {
@@ -121,7 +122,7 @@ function fitSprite(sprite, texture, width, height) {
   sprite.visible = true;
 }
 
-function taskGuide(parent, name, width, height, buildingTop, signBottom, hudBottom, focused) {
+function taskGuide(parent, name, width, height, buildingTop, signBottom, hudBottom, focused, textResolution) {
   const span = Math.min(160, Math.round(width * 0.4));
   const margin = 4;
   const center = Math.max(margin + span / 2, Math.min(width - margin - span / 2, parent.x));
@@ -152,6 +153,7 @@ function taskGuide(parent, name, width, height, buildingTop, signBottom, hudBott
       fontSize: Math.max(12, Math.min(15, Math.round(width * 0.036))), fontWeight: '800', fill: 0x412918,
     },
   }));
+  if (textResolution) caption.resolution = textResolution;
   caption.anchor.set(0.5);
   caption.y = height / 2;
   // One line; shrinks to the bubble, no smaller than a quarter of its size.
@@ -170,9 +172,15 @@ export function mountEstateMap(parent, {
   merchantUnlocked = true, lightingEnabled = false,
   managerGenders, live3dEnabled = false, retainedLiveScenes, retainedRoaming,
   renderer, renderScale, retainedLighting, freezeLighting,
-  estateClock, sessionSeed, openingLoads, onManagerTap, managerWish,
+  estateClock, sessionSeed, openingLoads, onManagerTap, managerWish, span,
 }) {
   const landscapeScale = width / landscapeArtWidth;
+  // The frame's horizontal extent in map-local coordinates. Portrait: the map column itself. A
+  // landscape column is narrower than the frame; side art, sky and weather fill the whole span,
+  // while buildings, roads and their lights stay in the column. Sizes still follow `width`.
+  const spanLeft = Math.min(0, span?.left ?? 0);
+  const spanWidth = Math.max(width - spanLeft, span?.width ?? width);
+  const environmentSpan = { left: spanLeft, width: spanWidth };
   const terrainTop = landscapeContentStart * landscapeScale;
   const terrainHeight = Math.round(width * estateMapAspect);
   const height = landscapeArtHeight * landscapeScale;
@@ -201,6 +209,8 @@ export function mountEstateMap(parent, {
   const guideHeight = Math.max(18, Math.min(20, Math.round(width * 0.05)));
   // The coin display ends 48px below the top safe inset. Guide placement uses terrain coordinates.
   const hudBottom = (insetTop === undefined ? 0 : insetTop + 50) - terrainTop;
+  // Above zoom 1 the map's texts render at renderer resolution × zoom so they stay sharp.
+  const textResolution = renderer && renderScale > 1 ? (renderer.resolution || 1) * renderScale : null;
   function applyTexture(url, mount) {
     const cached = getImage?.(url);
     // A rebuild can render before a resolved promise's continuation runs.
@@ -232,14 +242,18 @@ export function mountEstateMap(parent, {
   // The map viewport still clips them; global HUD/navigation/modals are siblings
   // mounted later by canvas-ui and remain above this entire map.
   let atmosphere;
-  if (retainedAtmosphere?.matches(width, height, useGameLayout)) atmosphere = retainedAtmosphere.attach(parent);
+  if (retainedAtmosphere?.matches(width, height, useGameLayout, environmentSpan)) atmosphere = retainedAtmosphere.attach(parent);
   else {
     retainedAtmosphere?.destroy();
     atmosphere = mountEstateAtmosphere(parent, {
-      width, height, loadImage: loadAtmosphereImage, markDirty, firefliesEnabled: useGameLayout,
+      width, height, span: environmentSpan, loadImage: loadAtmosphereImage, markDirty, firefliesEnabled: useGameLayout,
     });
   }
   for (const layer of [backgroundLayer, buildingLayer, signLayer]) layer.eventMode = 'none';
+  // Landscape side art beside the column, under every other layer; optional map decoration.
+  const sideScenery = mountEstateSideScenery(backgroundLayer, {
+    width, spanLeft, spanRight: spanLeft + spanWidth, assetUrl, getImage, loadImage: loadAtmosphereImage, markDirty,
+  });
   const backgrounds = landscapeStrips.map(({ name, label, start, end }) => {
     const sprite = backgroundLayer.addChild(emptySprite(label, [0, 0]));
     sprite.y = start * landscapeScale;
@@ -258,12 +272,13 @@ export function mountEstateMap(parent, {
   // existing atmosphere but stays inside its scrolling mask, below global UI.
   let weather;
   if (weatherSession) {
-    if (retainedWeather?.matches(width, height, terrainHeight, weatherSession)) {
+    if (retainedWeather?.matches(width, height, terrainHeight, weatherSession, environmentSpan)) {
       weather = retainedWeather.attach(weatherShadowLayer, parent);
     } else {
       retainedWeather?.destroy();
       weather = mountEstateWeather(weatherShadowLayer, parent, {
-        width, height, shadowHeight: terrainHeight, session: weatherSession, getCloudTexture: getWeatherCloud,
+        width, height, span: environmentSpan, shadowHeight: terrainHeight, session: weatherSession,
+        getCloudTexture: getWeatherCloud,
         loadAnimalImage: loadAtmosphereImage, markDirty,
       });
     }
@@ -322,6 +337,7 @@ export function mountEstateMap(parent, {
       fontFamily: localeTypography().fontFamily, fontSize: labelSize,
       fill: 0x412918, stroke: { color: 0xffedc1, width: 2 },
     } });
+    if (textResolution) modelStatus.resolution = textResolution;
     modelStatus.anchor.set(0.5);
     modelStatus.visible = false;
 
@@ -395,6 +411,7 @@ export function mountEstateMap(parent, {
         stroke: { color: 0xffedc1, width: 1.5 },
       },
     });
+    if (textResolution) text.resolution = textResolution;
     text.anchor.set(0.5);
     text.y = sign.y;
     plaque.addChild(text);
@@ -420,7 +437,7 @@ export function mountEstateMap(parent, {
     function setGuide(name, focused) {
       guide?.layer.destroy({ children: true });
       guideName = name;
-      guide = name ? taskGuide(plaque, name, width, guideHeight, buildingTop, signBottom, hudBottom, focused) : undefined;
+      guide = name ? taskGuide(plaque, name, width, guideHeight, buildingTop, signBottom, hudBottom, focused, textResolution) : undefined;
       const top = Math.min(buildingTop, guide?.top ?? buildingTop);
       presentationTop = top;
       const bottom = Math.max(signBottom, buildingBottom, guide?.bottom ?? signBottom);
@@ -676,6 +693,7 @@ export function mountEstateMap(parent, {
       sprite.tint = tint;
       changed = true;
     }
+    if (sideScenery?.setTint(tint)) changed = true;
     // Birds share the terrain tint; frozen/retained lighting carries both via `day` and `birdDaylight`.
     if (atmosphere.setDaylight(birdDaylight, tint)) changed = true;
     // Fireflies fade out with the rain transition and return when it clears.

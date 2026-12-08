@@ -58,8 +58,8 @@ function selectShadowBands(allowed, required, count) {
 function changeShadowCount(stream, nextCount) {
   if (nextCount === stream.targetCount) return;
   let active = 0;
-  for (let index = 0; index < stream.clouds.length; index += 1) {
-    if (stream.clouds[index]) active |= 1 << index;
+  for (let index = 0; index < stream.lanes.length; index += 1) {
+    if (stream.lanes[index].length) active |= 1 << index;
   }
   const growing = nextCount >= stream.count;
   stream.desiredBands = selectShadowBands(growing ? allShadowBands : active, growing ? active : 0, nextCount);
@@ -71,7 +71,11 @@ function cloudBounds(shape) {
     : estateAnimalCloudVisibleBounds[shape - estateCloudVariantCount];
 }
 
-function sampleShadow(startedAt, viewportWidth, initial, ordinaryReady, animalReady, band) {
+// `domain` ({ start, end }, map-width units) is the horizontal stretch clouds cross: { 0, 1 } for
+// the map column, wider beside a landscape column. Sizes and speeds stay in map-width units.
+const columnDomain = Object.freeze({ start: 0, end: 1 });
+
+function sampleShadow(startedAt, viewportWidth, initial, ordinaryReady, animalReady, band, domain) {
   const ordinaryCount = ordinaryReady ? estateCloudVariantCount : 0;
   const available = ordinaryCount + (animalReady ? estateAnimalCloudVariantCount : 0);
   const pick = Math.floor(Math.random() * available);
@@ -83,9 +87,10 @@ function sampleShadow(startedAt, viewportWidth, initial, ordinaryReady, animalRe
   const reservedHalfHeight = width * 0.24 / (2 * shadowSafeAspect);
   const laneTop = band / shadowBandCount + shadowBandGap / 2 + reservedHalfHeight;
   const laneBottom = (band + 1) / shadowBandCount - shadowBandGap / 2 - reservedHalfHeight;
-  // Put the actual visible leading edge one logical pixel inside the map.
+  // Put the actual visible leading edge one logical pixel inside the domain.
   // The entire transparent frame margin remains outside and causes no wait.
-  const x = initial ? Math.random() : 1 / viewportWidth - width * ((bounds.left + bounds.width) / 256 - 0.5);
+  const x = initial ? domain.start + Math.random() * (domain.end - domain.start)
+    : domain.start + 1 / viewportWidth - width * ((bounds.left + bounds.width) / 256 - 0.5);
   return {
     shape, width, x, startedAt,
     y: laneTop + Math.random() * (laneBottom - laneTop),
@@ -97,8 +102,10 @@ function createShadowStream(time) {
   const targetCount = shadowCount();
   return {
     targetCount, desiredBands: selectShadowBands(allShadowBands, 0, targetCount),
-    count: 0, clouds: Array(shadowBandCount).fill(undefined), followers: Array(shadowBandCount).fill(undefined),
-    nextCountAt: time + shadowRoundMs(), fadeAt: time, initialized: false,
+    // lanes[band]: that band's silhouettes in exit order; the last may be a follower still waiting
+    // to enter. The map column holds at most the current one and its follower.
+    count: 0, lanes: Array.from({ length: shadowBandCount }, () => []),
+    nextCountAt: time + shadowRoundMs(), fadeAt: time, initialized: false, domain: undefined,
   };
 }
 
@@ -110,8 +117,8 @@ function visibleEdges(cloud, time) {
     leading: x + cloud.width * ((bounds.left + bounds.width) / 256 - 0.5) };
 }
 
-function exitTime(cloud) {
-  return cloud.startedAt + (1 - visibleEdges(cloud, cloud.startedAt).trailing) / cloud.speed;
+function exitTime(cloud, domain) {
+  return cloud.startedAt + (domain.end - visibleEdges(cloud, cloud.startedAt).trailing) / cloud.speed;
 }
 
 // Minimum horizontal spacing between a silhouette and the one following it in its band.
@@ -119,40 +126,74 @@ const followerGap = 0.04;
 
 // The next silhouette of a band enters at the left edge as soon as the current one starts
 // leaving on the right. Entry waits longer only when a faster follower would otherwise
-// close within `followerGap` before the current one has fully left.
-function sampleFollower(cloud, time, viewportWidth, ordinaryReady, animalReady, band) {
-  const follower = sampleShadow(0, viewportWidth, false, ordinaryReady, animalReady, band);
-  const exitedAt = exitTime(cloud);
-  const leaving = cloud.startedAt + (1 - visibleEdges(cloud, cloud.startedAt).leading) / cloud.speed;
-  const travel = 1 - followerGap - 1 / viewportWidth;
+// close within `followerGap` before the current one has fully left. In a wider domain the next
+// one enters once the latest has crossed one map width (its leading edge at start + 1), so a band
+// keeps the column's spacing; the column's start + 1 is its right edge.
+function sampleFollower(cloud, time, viewportWidth, ordinaryReady, animalReady, band, domain) {
+  const follower = sampleShadow(0, viewportWidth, false, ordinaryReady, animalReady, band, domain);
+  const exitedAt = exitTime(cloud, domain);
+  const leaving = cloud.startedAt + (domain.start + 1 - visibleEdges(cloud, cloud.startedAt).leading) / cloud.speed;
+  const travel = (domain.end - domain.start) - followerGap - 1 / viewportWidth;
   follower.startedAt = Math.max(time, leaving, exitedAt - travel / follower.speed, exitedAt - travel / cloud.speed);
   return follower;
 }
 
-function advanceShadowStream(stream, time, viewportWidth, ordinaryReady, animalReady) {
+function shadowAt(cloud, time) {
+  return cloud.x + Math.max(0, time - cloud.startedAt) * cloud.speed;
+}
+
+// A wider domain (landscape span) adds silhouettes at about one map width apart where a band has
+// none, so its density matches the column's at once; they keep their own sizes and speeds.
+function fillShadowLane(lane, time, viewportWidth, ordinaryReady, animalReady, band, domain) {
+  for (let at = domain.start + Math.random(); at < domain.end; at += 1) {
+    if (lane.some((cloud) => Math.abs(shadowAt(cloud, time) - at) < 0.95)) continue;
+    const cloud = sampleShadow(time, viewportWidth, true, ordinaryReady, animalReady, band, domain);
+    cloud.x = at;
+    lane.push(cloud);
+  }
+  lane.sort((a, b) => exitTime(a, domain) - exitTime(b, domain));
+}
+
+function advanceShadowStream(stream, time, viewportWidth, ordinaryReady, animalReady, domain) {
   if (!stream || viewportWidth <= 0 || (!ordinaryReady && !animalReady)) return;
   const initial = !stream.initialized;
   if (initial) stream.fadeAt = time;
-  for (let index = 0; index < stream.clouds.length; index += 1) {
+  // The map column keeps one current silhouette and one follower per band; a wider domain keeps
+  // as many as its width holds at the column's spacing.
+  const wide = domain.end - domain.start > 1;
+  // A changed domain (rotation or resize) keeps every silhouette already moving where it is;
+  // followers not yet entered were placed for the old edges and are drawn again for the new ones.
+  const domainChanged = stream.domain !== undefined &&
+    (stream.domain.start !== domain.start || stream.domain.end !== domain.end);
+  stream.domain = { start: domain.start, end: domain.end };
+  for (let index = 0; index < stream.lanes.length; index += 1) {
     const wanted = Boolean(stream.desiredBands & 1 << index);
-    let cloud = stream.clouds[index];
-    let follower = stream.followers[index];
-    if (!cloud && wanted) {
-      cloud = sampleShadow(time, viewportWidth, initial, ordinaryReady, animalReady, index);
+    const lane = stream.lanes[index];
+    if (domainChanged && lane.length) {
+      while (lane.length && lane[lane.length - 1].startedAt > time) lane.pop();
+      if (!lane.length) stream.count -= 1;
+    }
+    if (!lane.length && wanted) {
+      lane.push(sampleShadow(time, viewportWidth, initial, ordinaryReady, animalReady, index, domain));
       stream.count += 1;
     }
-    while (cloud) {
-      // A band leaving the count keeps silhouettes already on screen but admits no new one.
-      if (!wanted && follower && follower.startedAt > time) follower = undefined;
-      if (wanted && !follower) follower = sampleFollower(cloud, time, viewportWidth, ordinaryReady, animalReady, index);
-      if (time < exitTime(cloud)) break;
-      // Each slot advances at its own exit; other silhouettes continue without a batch barrier.
-      cloud = follower;
-      follower = undefined;
-      if (!cloud) stream.count -= 1;
+    if (wide && lane.length && wanted && (initial || domainChanged)) {
+      fillShadowLane(lane, time, viewportWidth, ordinaryReady, animalReady, index, domain);
     }
-    stream.clouds[index] = cloud;
-    stream.followers[index] = follower;
+    while (lane.length) {
+      // A band leaving the count keeps silhouettes already on screen but admits no new one.
+      const last = lane[lane.length - 1];
+      if (!wanted && lane.length > 1 && last.startedAt > time) lane.pop();
+      const latest = lane[lane.length - 1];
+      if (wanted && (lane.length === 1 || (wide && latest.startedAt <= time))) {
+        lane.push(sampleFollower(latest, time, viewportWidth, ordinaryReady, animalReady, index, domain));
+      }
+      // Each slot advances at its own exit; other silhouettes continue without a batch barrier.
+      const exited = lane.findIndex((cloud) => time >= exitTime(cloud, domain));
+      if (exited < 0) break;
+      lane.splice(exited, 1);
+      if (!lane.length) stream.count -= 1;
+    }
   }
   stream.initialized = true;
 }
@@ -223,19 +264,28 @@ export function createEstateWeatherSession() {
     },
     get rain() { return rain; },
     get motionMs() { return motionMs; },
-    advanceShadows(viewportWidth, ordinaryReady, animalReady) {
-      advanceShadowStream(shadowStream, motionMs, viewportWidth, ordinaryReady, animalReady);
+    // `domain` (map-width units) defaults to the map column; a landscape map passes its frame span.
+    advanceShadows(viewportWidth, ordinaryReady, animalReady, domain = columnDomain) {
+      advanceShadowStream(shadowStream, motionMs, viewportWidth, ordinaryReady, animalReady, domain);
     },
     get shadowBatch() { return shadowStream; },
   };
 }
 
-// Twenty pooled cloud silhouettes (two per band) on the ground and 72 shared white-texture rain
+// Twenty pooled cloud silhouettes (two per band; more across a wide span) on the ground and 72 (more across a wide span) shared white-texture rain
 // streaks. Only their transforms/alpha change; these holders survive equal-size
 // rebuilds and their source textures remain owned by the pinned Assets cache.
+// `span` ({ left, width }, map-local) is the frame's horizontal extent: beside a landscape column
+// the shade, rain and cloud shadows cover all of it. Streak and cloud sizes follow the map `width`;
+// rain gains streaks in proportion to the span so its density matches the column's.
 export function mountEstateWeather(groundParent, foregroundParent, {
-  width, height, shadowHeight, session, getCloudTexture, loadAnimalImage, markDirty,
+  width, height, span = { left: 0, width }, shadowHeight, session, getCloudTexture, loadAnimalImage, markDirty,
 }) {
+  const spanLeft = span.left;
+  const spanWidth = span.width;
+  const wide = spanLeft !== 0 || spanWidth !== width;
+  const shadowDomain = wide ? { start: spanLeft / width, end: (spanLeft + spanWidth) / width } : columnDomain;
+  const rainCount = wide ? Math.max(72, Math.round(72 * spanWidth / width)) : 72;
   const ground = new Container({ label: 'estate-cloud-shadows' });
   const front = new Container({ label: 'estate-rain' });
   front.visible = false;
@@ -245,8 +295,10 @@ export function mountEstateWeather(groundParent, foregroundParent, {
   }
   groundParent.addChild(ground);
   foregroundParent.addChild(front);
-  // Two per band: the current silhouette and the follower that enters while it leaves.
-  const shadows = Array.from({ length: shadowBandCount * 2 }, (_, index) => {
+  // Per band: the current silhouette and the follower that enters while it leaves; a wide span
+  // holds one more per map width it adds.
+  const perBand = wide ? Math.ceil(spanWidth / width) + 2 : 2;
+  const shadows = Array.from({ length: shadowBandCount * perBand }, (_, index) => {
     const sprite = ground.addChild(new Sprite({ label: `estate-cloud-shadow-${index}`, roundPixels: true }));
     sprite.anchor.set(0.5);
     sprite.tint = 0x213e4c;
@@ -256,14 +308,15 @@ export function mountEstateWeather(groundParent, foregroundParent, {
   });
   const shade = front.addChild(new Sprite({ texture: Texture.WHITE, label: 'estate-rain-shade' }));
   shade.tint = 0x172b43;
-  shade.width = width;
+  shade.x = spanLeft;
+  shade.width = spanWidth;
   shade.height = height;
   shade.alpha = 0;
   shade.eventMode = 'none';
   const streaks = front.addChild(new Container({ label: 'estate-rain-streaks' }));
   streaks.eventMode = 'none';
   streaks.interactiveChildren = false;
-  const rain = Array.from({ length: 72 }, (_, index) => {
+  const rain = Array.from({ length: rainCount }, (_, index) => {
     const sprite = streaks.addChild(new Sprite({ texture: Texture.WHITE, label: `estate-rain-${index}` }));
     sprite.anchor.set(0.5);
     sprite.tint = 0xddebf2;
@@ -284,9 +337,9 @@ export function mountEstateWeather(groundParent, foregroundParent, {
   ground.once('destroyed', release);
   front.once('destroyed', release);
   const weather = {
-    matches(nextWidth, nextHeight, nextShadowHeight, nextSession) {
+    matches(nextWidth, nextHeight, nextShadowHeight, nextSession, nextSpan = { left: 0, width: nextWidth }) {
       return !disposed && width === nextWidth && height === nextHeight && shadowHeight === nextShadowHeight &&
-        session === nextSession;
+        session === nextSession && spanLeft === nextSpan.left && spanWidth === nextSpan.width;
     },
     park() {
       ground.removeFromParent();
@@ -330,13 +383,13 @@ export function mountEstateWeather(groundParent, foregroundParent, {
       cloudFrames ??= estateCloudFrames(getCloudTexture());
       ground.alpha = (1 - amount) * 0.13 * (day ? Math.min(1, day.strength * 1.8) : 1);
       ground.visible = ground.alpha > 0;
-      if (ground.visible) session.advanceShadows(width, Boolean(cloudFrames), Boolean(animalFrames));
+      if (ground.visible) session.advanceShadows(width, Boolean(cloudFrames), Boolean(animalFrames), shadowDomain);
       const stream = session.shadowBatch;
       const initialFade = stream ? Math.min(1, Math.max(0, (time - stream.fadeAt) / 2000)) : 0;
       for (let index = 0; index < shadows.length; index += 1) {
         const sprite = shadows[index];
-        const band = index >> 1;
-        const cloud = index & 1 ? stream?.followers[band] : stream?.clouds[band];
+        const band = Math.floor(index / perBand);
+        const cloud = stream?.lanes[band][index - band * perBand];
         const frames = cloud?.shape < estateCloudVariantCount ? cloudFrames : animalFrames;
         const variant = cloud?.shape < estateCloudVariantCount ? cloud?.shape : cloud?.shape - estateCloudVariantCount;
         const x = cloud ? cloud.x + Math.max(0, time - cloud.startedAt) * cloud.speed : 0;
@@ -354,7 +407,7 @@ export function mountEstateWeather(groundParent, foregroundParent, {
         for (let index = 0; index < rain.length; index += 1) {
           const sprite = rain[index];
           const fall = time * (0.00064 + index % 5 * 0.000035);
-          sprite.position.set((fraction(index * 0.61803398875 - fall * 0.24) * 1.16 - 0.08) * width,
+          sprite.position.set(spanLeft + (fraction(index * 0.61803398875 - fall * 0.24) * 1.16 - 0.08) * spanWidth,
             -24 + fraction(index * 0.41421356237 + fall) * (viewportHeight + 48));
           sprite.alpha = amount * (0.22 + index % 4 * 0.055) * (1 - 0.55 * (day?.night ?? 0));
         }

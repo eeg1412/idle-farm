@@ -18,7 +18,20 @@ export const estateBirdAssetPath = 'art/estate/atmosphere/birds.webp';
 
 // The fixed bird URL uses the existing pinned animation/Assets cache. This instance
 // owns only its sprites and four Texture views, never their shared source.
-export function mountEstateAtmosphere(parent, { width, height, loadImage, markDirty, firefliesEnabled = false }) {
+// `span` ({ left, width }, map-local) is the frame's horizontal extent: a landscape map column is
+// narrower than the frame and the sky covers all of it. Bird size still follows the map `width`.
+export function mountEstateAtmosphere(parent, {
+  width, height, span = { left: 0, width }, loadImage, markDirty, firefliesEnabled = false,
+}) {
+  const spanLeft = span.left;
+  const spanWidth = span.width;
+  const spanRight = spanLeft + spanWidth;
+  const wide = spanLeft !== 0 || spanWidth !== width;
+  // Across a wider span a flock keeps the column's flight speed: its flight lasts longer by the
+  // route-length ratio, capped so a pass still ends before the next one starts.
+  const { flightMs: baseFlightMs, passEveryMs, birdDelayMs, firstBirdMs, flapMs } = estateAtmosphereTiming;
+  const flightStretch = wide ? Math.max(1, Math.min((spanWidth + width * 0.2) / (width * 1.2),
+    (passEveryMs - (estateBirdCount - 1) * birdDelayMs - 1000) / baseFlightMs)) : 1;
   const layer = parent.addChild(new Container({ label: 'estate-atmosphere' }));
   layer.eventMode = 'none';
   layer.interactiveChildren = false;
@@ -29,7 +42,7 @@ export function mountEstateAtmosphere(parent, { width, height, loadImage, markDi
     sprite.visible = false;
     return sprite;
   });
-  const fireflies = firefliesEnabled ? mountEstateFireflies(layer, width, height) : undefined;
+  const fireflies = firefliesEnabled ? mountEstateFireflies(layer, width, height, span) : undefined;
   const birdPoses = birds.map(() => ({}));
   let disposed = false;
   let requested = false;
@@ -77,9 +90,20 @@ export function mountEstateAtmosphere(parent, { width, height, loadImage, markDi
   // be parked across an equivalent map rebuild before the old parent dies.
   layer.once('destroyed', release);
 
+  // The column pose on a clock slowed by `flightStretch` within this bird's flight; wing beats
+  // keep their real-time rate.
+  function stretchedPose(elapsed, index) {
+    const start = firstBirdMs + flightPass * passEveryMs + index * birdDelayMs;
+    const local = elapsed - start;
+    const pose = estateBirdPose(start + local / flightStretch, index, width, flightRoute, birdPoses[index]);
+    pose.frame = Math.floor(Math.max(0, local) / flapMs + index) % 4;
+    return pose;
+  }
+
   const atmosphere = {
-    matches(nextWidth, nextHeight, nextFirefliesEnabled = false) {
-      return !disposed && width === nextWidth && height === nextHeight && firefliesEnabled === nextFirefliesEnabled;
+    matches(nextWidth, nextHeight, nextFirefliesEnabled = false, nextSpan = { left: 0, width: nextWidth }) {
+      return !disposed && width === nextWidth && height === nextHeight && firefliesEnabled === nextFirefliesEnabled &&
+        spanLeft === nextSpan.left && spanWidth === nextSpan.width;
     },
     pause() {
       lastNow = undefined;
@@ -170,8 +194,7 @@ export function mountEstateAtmosphere(parent, { width, height, loadImage, markDi
         }
         if (launch) {
           flightPass = pass;
-          const { firstBirdMs, passEveryMs, flightMs, birdDelayMs } = estateAtmosphereTiming;
-          flightEndsAt = firstBirdMs + pass * passEveryMs + flightMs + (birds.length - 1) * birdDelayMs;
+          flightEndsAt = firstBirdMs + pass * passEveryMs + baseFlightMs * flightStretch + (birds.length - 1) * birdDelayMs;
           if (pass > estateBirdSession.startedPass) estateBirdSession.startedPass = pass;
           // Display-only randomness is sampled once, never during this pass's
           // motion, and is independent of game seeds and saved state.
@@ -180,6 +203,12 @@ export function mountEstateAtmosphere(parent, { width, height, loadImage, markDi
           // Put the leading bird at the visible edge immediately on the first
           // pass; later passes retain their full off-map entry routes.
           if (pass === 0) flightRoute.startX = width * (flightRoute.direction > 0 ? -0.02 : 1.02);
+          if (wide) {
+            // Enter and leave outside the frame span instead of the column.
+            const entry = pass === 0 ? 0.02 : 0.10;
+            flightRoute.startX = flightRoute.direction > 0 ? spanLeft - width * entry : spanRight + width * entry;
+            flightRoute.endX = flightRoute.direction > 0 ? spanRight + width * 0.10 : spanLeft - width * 0.10;
+          }
         }
         for (let index = 0; index < birds.length; index += 1) {
           const bird = birds[index];
@@ -190,7 +219,8 @@ export function mountEstateAtmosphere(parent, { width, height, loadImage, markDi
             bird.visible = false;
             continue;
           }
-          const pose = estateBirdPose(elapsed, index, width, flightRoute, birdPoses[index]);
+          const pose = flightStretch === 1 ? estateBirdPose(elapsed, index, width, flightRoute, birdPoses[index])
+            : stretchedPose(elapsed, index);
           if (bird.visible !== pose.visible) changed = true;
           bird.visible = pose.visible;
           if (!pose.visible) continue;

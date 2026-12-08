@@ -12,7 +12,7 @@
 | `src/game/development-tools.js` | 本地开发服务器和 `build-dev` 动态加载的开发发放动作，正式构建排除 |
 | `src/game/objectives.js` | 入门路径、养殖引导和长期目标 |
 | `src/platform/world-save.js` | IndexedDB 读写、字段白名单与结构校验、修订号保护和备份恢复 |
-| `src/platform/layout.js` | 竖屏响应式布局与横屏最大宽度 |
+| `src/platform/layout.js` | 横竖屏响应式布局：铺满画布尺寸、安全区与界面缩放 |
 | `src/platform/farm-audio.js` | 游戏音乐、操作音效和音量 |
 | `src/view/canvas-ui.js` | PixiJS 页面与 Dialog、响应式排版、滚动、键盘焦点和按需贴图 |
 | `src/view/manager-page.js`、`src/view/manager-dialogue.js` | 各岗位关系区、统一管理列表、资料、送收礼及 22 套姓名与独立对白 |

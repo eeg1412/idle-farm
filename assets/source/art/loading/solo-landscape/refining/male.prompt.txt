@@ -1,0 +1,10 @@
+Use case: illustration-story. Extend an existing game loading illustration. Image 1 is the portrait scene reference and source of its setting, action, pose, props, and art style. Image 2 is the character identity reference only. Follow image 1 for specific tools and gestures when a written scene summary differs.
+Widescreen 16:9 landscape illustration, 2048x1152, the horizontal extension of the attached portrait illustration.
+Keep the exact same art style: detailed Japanese anime illustration, warm golden lighting, soft painterly shading, rich cozy countryside-fantasy palette.
+Same character as the reference: identical face, hairstyle, hair color, eye color, outfit, accessories and body proportions. Same action, same props, same location as the portrait illustration; only widen the camera and extend the environment naturally to the left and right.
+Keep the head direction and body orientation of the reference; do not turn the body to a straight frontal pose.
+Composition: character centered, face in the middle area of the image (about 30–35% from the top), hands and main props near the center. Keep the top-center area calm and low-detail (sky, roof eaves, window light or tree canopy) for a logo overlay. Keep the bottom 15% calm and low-detail (floor, ground, table surface) for a loading bar. Important content must stay inside the central 75% width and central 82% height, because edges will be cropped on different screens.
+No text, no letters, no signs with writing, no watermark, no UI, no frame, no border, no extra characters.
+
+A tan young man with tied dark hair, red-brown jacket and leather apron full of tools, pours golden oil through a glass funnel; lavender and oil bottles on the bench. Extend the refining room with shelves of bottles, wisteria and an arched window to vineyards.
+Coordinate targets on the final canvas: face inside x640?1408 and y340?720. Keep x512?1536 and y102?340 calm for the logo. Keep y880?1050 quiet for the progress bar.

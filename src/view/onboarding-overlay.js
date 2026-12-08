@@ -221,10 +221,28 @@ export function mountOnboardingOverlay(parent, {
     figure = layer.addChild(new Container({ label: 'onboarding-manager' }));
     figure.eventMode = 'none';
     figure.interactiveChildren = false;
+    const size = width < 350 ? 15 : 17;
+    const lineHeight = Math.ceil(size * 1.36);
+    const marginLeft = Math.max(16, insetLeft + 12);
+    const marginRight = Math.max(16, insetRight + 12);
+    const bubbleWidth = Math.max(80, Math.min(width - marginLeft - marginRight, 420));
+    // Centered in the content area between the margins, above the head.
+    const bubbleX = marginLeft + (width - marginLeft - marginRight - bubbleWidth) / 2;
+    const wordsHeight = lineHeight * 4 + 20;
+    const extraWidth = bubbleWidth - 20;
+    const extraHeight = extra ? Math.max(0, Math.ceil(extra.measure(extraWidth))) : 0;
+    const bubbleHeight = wordsHeight + (extraHeight ? extraHeight + 8 : 0);
     const inkSpan = Math.min(width * 0.62, 300);
     // A substitute speaker uses the original speaker's display height, with its own anchors.
     const referenceScale = inkSpan / Math.max(1, referenceArt.inkRight - referenceArt.inkLeft);
-    const scale = referenceScale * (referenceArt.height / art.height);
+    let scale = referenceScale * (referenceArt.height / art.height);
+    // Landscape: the risen portrait (92% of its height shows) shrinks so the bubble above its
+    // head stays below the top inset; at least 120 px of it shows. Portrait screens are unchanged.
+    if (width > height) {
+      const room = Math.max(120, height - insetTop - 20 - bubbleHeight);
+      const shown = art.height * scale * 0.92;
+      if (shown > room) scale *= room / shown;
+    }
     const portraitHeight = art.height * scale;
     // The portrait keeps the source facing and rises at the bottom center: the middle of its
     // ink (inkLeft–inkRight) lines up with the center of the content width between the insets.
@@ -245,17 +263,6 @@ export function mountOnboardingOverlay(parent, {
       portrait.visible = true;
       markDirty();
     });
-    const size = width < 350 ? 15 : 17;
-    const lineHeight = Math.ceil(size * 1.36);
-    const marginLeft = Math.max(16, insetLeft + 12);
-    const marginRight = Math.max(16, insetRight + 12);
-    const bubbleWidth = Math.max(80, Math.min(width - marginLeft - marginRight, 420));
-    // Centered in the content area between the margins, above the head.
-    const bubbleX = marginLeft + (width - marginLeft - marginRight - bubbleWidth) / 2;
-    const wordsHeight = lineHeight * 4 + 20;
-    const extraWidth = bubbleWidth - 20;
-    const extraHeight = extra ? Math.max(0, Math.ceil(extra.measure(extraWidth))) : 0;
-    const bubbleHeight = wordsHeight + (extraHeight ? extraHeight + 8 : 0);
     const bubbleY = Math.max(insetTop + 8, portraitTop - 12 - bubbleHeight);
     const tailX = Math.max(bubbleX + 24, Math.min(bubbleX + bubbleWidth - 24, faceX));
     bubble = figure.addChild(bubblePath(new Graphics(), bubbleX, bubbleY, bubbleWidth, bubbleHeight, tailX)
