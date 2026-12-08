@@ -415,7 +415,7 @@ test('crop technology and catalog changes preserve the persisted open-batch snap
   assert.deepEqual(raw.facilities.C[0].planting, planting);
   assert.deepEqual(raw.facilities.C[0].batch, { ...batch, amount: '6' });
   for (const [key, value] of [['yieldBase', '0'], ['yieldBase', 2], ['facilityYieldBasis', 15100],
-    ['facilityYieldBasis', 20200], ['facilityYieldBasis', '15000'], ['amount', '7']]) {
+    ['facilityYieldBasis', 50200], ['facilityYieldBasis', '15000'], ['amount', '7']]) {
     const corrupt = structuredClone(raw);
     corrupt.facilities.C[0].batch[key] = value;
     assert.throws(() => decodeWorldRecord(corrupt), { code: 'corrupt-transfer' });

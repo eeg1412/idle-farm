@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import economyScale from '../src/content/economy-scale.json' with { type: 'json' };
 import {
-  researchOffer, researchUnlockChanceBasisPoints, techDefinitions, techTotalLevels, techOffer, unitPrice, upgradeTech,
+  appraisalMultiplierBasisPoints, facilityYieldBasis, researchOffer, researchUnlockChanceBasisPoints, techDefinitions,
+  techTotalLevels, techOffer, unitPrice, upgradeTech,
 } from '../src/game/advancement.js';
 import { drawQuality, qualityDrawOffer } from '../src/game/quality.js';
 import { objectives, settleTaskRewards, taskResearchPointRewards } from '../src/game/objectives.js';
@@ -360,14 +361,79 @@ test('research quotes report prerequisites only and the recipe notes raise the u
   assert.equal(researchUnlockChanceBasisPoints(world), 2500);
 });
 
+// Frozen cost curves of the 29 curved technologies. Levels 1 to 20 keep the former 50-level curve built from
+// `frontBudget` and `baseCost`; from level 21 a `ratio` segment multiplies the previous level's cost by
+// ratio / 10000 rounded down and a `flat` segment charges one price, each through its last level `through`.
+// `anchors` lists single-level costs by level, `firstFifty` the sum of levels 1 to 50, `total` the full price.
+const techSectors = ['crop', 'livestock', 'fish', 'mining'];
+const sectorTechKeys = (suffix) => techSectors.map((sector) => sector + suffix);
+const speedSegments = [{ through: 35, ratio: 11500n }, { through: 50, ratio: 12700n }];
+const frozenTechCurves = [
+  { keys: sectorTechKeys('Yield'), frontBudget: 420_000n, baseCost: 150n, maxLevel: 200,
+    segments: [{ through: 50, ratio: 10700n }, { through: 200, ratio: 10160n }],
+    anchors: { 20: 4_989n, 21: 5_338n, 30: 9_806n, 35: 13_750n, 50: 37_924n, 51: 38_530n, 100: 83_834n,
+      150: 185_361n, 200: 409_888n },
+    firstFifty: 539_751n, total: 24_163_963n },
+  { keys: ['appraisal'], frontBudget: 250_000n, baseCost: 50n, maxLevel: 200,
+    segments: [{ through: 50, ratio: 10800n }, { through: 200, ratio: 10180n }],
+    anchors: { 20: 2_972n, 21: 3_209n, 35: 9_415n, 50: 29_852n, 51: 30_389n, 100: 72_800n, 150: 177_594n,
+      200: 433_285n },
+    firstFifty: 382_293n, total: 23_202_776n },
+  { keys: sectorTechKeys('Processing'), frontBudget: 100_000n, baseCost: 25n, maxLevel: 50, segments: speedSegments,
+    anchors: { 20: 1_189n, 21: 1_367n, 35: 9_656n, 36: 12_263n, 50: 348_165n }, total: 1_665_243n },
+  { keys: sectorTechKeys('Refining'), frontBudget: 230_000n, baseCost: 25n, maxLevel: 50, segments: speedSegments,
+    anchors: { 20: 2_736n, 21: 3_146n, 35: 22_237n, 36: 28_240n, 50: 801_831n }, total: 3_833_078n },
+  { keys: sectorTechKeys('Cycle'), frontBudget: 230_000n, baseCost: 50n, maxLevel: 50, segments: speedSegments,
+    anchors: { 20: 2_734n, 21: 3_144n, 35: 22_228n, 36: 28_229n, 50: 801_510n }, total: 3_832_971n },
+  { keys: ['workshopSpeed'], frontBudget: 320_000n, baseCost: 75n, maxLevel: 50, segments: speedSegments,
+    anchors: { 20: 3_804n, 21: 4_374n, 35: 30_935n, 36: 39_287n, 50: 1_115_533n }, total: 5_334_940n },
+  { keys: ['basicResearchRate', 'orderPremium'], frontBudget: 200_000n, baseCost: 25n, maxLevel: 50,
+    segments: [{ through: 35, ratio: 11500n }, { through: 50, ratio: 12500n }],
+    anchors: { 20: 2_379n, 21: 2_735n, 35: 19_336n, 36: 24_170n, 50: 549_531n }, total: 2_795_593n },
+  { keys: [...sectorTechKeys('Buy'), ...sectorTechKeys('Upgrade')], frontBudget: 125_000n, baseCost: 25n, maxLevel: 50,
+    segments: [{ through: 50, ratio: 11500n }],
+    anchors: { 20: 1_486n, 21: 1_708n, 35: 12_062n, 50: 98_127n }, total: 750_658n },
+  { keys: ['delegation'], frontBudget: 140_000n, baseCost: 50n, maxLevel: 50,
+    segments: [{ through: 35, flat: 5_000n }, { through: 50, flat: 20_000n }],
+    anchors: { 20: 1_663n, 21: 5_000n, 35: 5_000n, 36: 20_000n, 50: 20_000n }, total: 386_995n },
+];
+const frozenTechCurveByKey = Object.fromEntries(frozenTechCurves.flatMap((curve) => curve.keys.map((key) => [key, curve])));
+const sumCosts = (values) => values.reduce((a, b) => a + b, 0n);
+
+// The former 50-level curve, written out here independently of the game module: ten quadratic levels, then
+// two 20-level arithmetic segments that spend a quarter and the rest of the remaining budget.
+function formerTechCostCurve({ key, budget, baseCost }) {
+  const costs = Array.from({ length: 10 }, (_, i) =>
+    key === 'delegation' && i === 0 ? 15n : baseCost / 25n * BigInt(25 + 5 * i + i * i));
+  const remainder = budget - sumCosts(costs);
+  const middle = remainder / 4n;
+  for (const quota of [middle, remainder - middle]) {
+    const previous = costs.at(-1);
+    const extra = quota - 20n * previous - 210n;
+    const tail = extra % 210n;
+    for (let i = 1n; i <= 20n; i += 1n) {
+      costs.push(previous + i + i * (extra / 210n) + tail / 20n + (i > 20n - tail % 20n ? 1n : 0n));
+    }
+  }
+  return costs;
+}
+
+function frozenTechCosts(curve, key) {
+  const costs = formerTechCostCurve({ key, budget: curve.frontBudget, baseCost: curve.baseCost }).slice(0, 20);
+  for (const { through, ratio, flat } of curve.segments) {
+    while (costs.length < through) costs.push(flat ?? costs.at(-1) * ratio / 10000n);
+  }
+  return costs;
+}
+
 test('per-technology costs use exact segment quotas, prerequisites and task scope', () => {
   const world = newWorld(0);
-  world.researchPoints = 6_298_660n;
+  world.researchPoints = 174_770_841n;
   assert.equal(techDefinitions.length, 38);
   for (const key of ['cropResearch', 'livestockResearch', 'fishResearch', 'miningResearch']) {
     assert.ok(!techDefinitions.some((definition) => definition.key === key), key);
   }
-  assert.equal(techTotalLevels, 1_587);
+  assert.equal(techTotalLevels, 2_337);
   assert.equal(techOffer(world, 'qualityDiscount'), null);
   assert.equal(upgradeTech(world, 'fishQuality'), false);
   assert.equal(upgradeTech(world, 'livestockYield'), false);
@@ -422,38 +488,31 @@ test('per-technology costs use exact segment quotas, prerequisites and task scop
   assert.equal(fixedCosts.recipeDiscount.length, 75);
   assert.equal(sum(fixedCosts.recipeDiscount), 200_000n);
   assert.equal(techDefinitions.find(({ key }) => key === 'recipeDiscount').maxLevel, 75);
-  const miningBudgets = {
-    miningBuy: 125_000n, miningUpgrade: 125_000n, miningYield: 420_000n,
-    miningProcessing: 100_000n, miningCycle: 230_000n, miningRefining: 230_000n,
-  };
-  for (const { key, maxLevel, budget, costs, baseCost = 25n } of techDefinitions) {
-    if (Object.hasOwn(miningBudgets, key)) {
-      assert.equal(budget, miningBudgets[key], key);
-      assert.equal(maxLevel, 50, key);
-    }
+  for (const { key, maxLevel, budget, costs } of techDefinitions) {
+    const curve = frozenTechCurveByKey[key];
+    // `budget` is the full price of the technology.
     assert.equal(sum(costs), budget, key);
-    // Recipe-notes prices repeat in runs of five; every other curve rises strictly.
+    // Recipe-notes prices repeat in runs of five and delegation charges one price per stretch from level 21;
+    // every other curve rises strictly.
     for (let index = 1; index < costs.length; index += 1) {
-      assert.ok(key === 'recipeDiscount' ? costs[index] >= costs[index - 1] : costs[index] > costs[index - 1], key);
+      const flat = key === 'recipeDiscount' || (key === 'delegation' && index > 20);
+      assert.ok(flat ? costs[index] >= costs[index - 1] : costs[index] > costs[index - 1], key + ' ' + (index + 1));
     }
-    if (maxLevel === 50) {
+    if (curve) {
+      assert.equal(maxLevel, curve.maxLevel, key);
+      assert.equal(budget, curve.total, key);
       const firstTen = Array.from({ length: 10 }, (_, i) =>
-        key === 'delegation' && i === 0 ? 15n : baseCost / 25n * BigInt(25 + 5 * i + i * i));
+        key === 'delegation' && i === 0 ? 15n : curve.baseCost / 25n * BigInt(25 + 5 * i + i * i));
       assert.deepEqual(costs.slice(0, 10), firstTen, key);
-      const middle = (budget - sum(firstTen)) / 4n;
-      assert.equal(sum(costs.slice(10, 30)), middle, key);
-      for (const [offset, quota] of [[10, middle], [30, budget - sum(firstTen) - middle]]) {
-        const previous = costs[offset - 1];
-        const extra = quota - 20n * previous - 210n;
-        const tail = extra % 210n;
-        for (let i = 1; i <= 20; i += 1) {
-          const expected = previous + BigInt(i) + BigInt(i) * (extra / 210n) + tail / 20n +
-            (BigInt(i) > 20n - tail % 20n ? 1n : 0n);
-          assert.equal(costs[offset + i - 1], expected, key + ' ' + (offset + i));
-        }
-      }
+      // Levels 1 to 20 keep the former curve; later levels follow the segments of the technology's role.
+      const former = formerTechCostCurve({ key, budget: curve.frontBudget, baseCost: curve.baseCost });
+      assert.equal(sum(former), curve.frontBudget, key);
+      assert.deepEqual(costs.slice(0, 20), former.slice(0, 20), key);
+      assert.deepEqual(costs, frozenTechCosts(curve, key), key);
+    } else {
+      assert.ok(Object.hasOwn(fixedCosts, key), key);
+      assert.deepEqual(costs, fixedCosts[key], key);
     }
-    if (Object.hasOwn(fixedCosts, key)) assert.deepEqual(costs, fixedCosts[key], key);
     for (let level = 0; level < maxLevel; level += 1) {
       const before = world.researchPoints;
       assert.ok(upgradeTech(world, key), key);
@@ -466,9 +525,72 @@ test('per-technology costs use exact segment quotas, prerequisites and task scop
   const tasks = objectives(world);
   assert.equal(tasks.guide.length, 17);
   assert.equal(tasks.long.length, 38);
-  assert.equal(tasks.long.find(({ id }) => id === 'techLevel1200').current, 1_587n);
+  assert.equal(tasks.long.find(({ id }) => id === 'techLevel1200').current, 2_337n);
   assert.equal(tasks.long.find(({ id }) => id === 'techLevel1200').done, true);
   world.stats.sold = 1n;
   assert.equal(objectives(world).guide.length, 36);
-  assert.equal(Object.values(taskResearchPointRewards).reduce((total, amount) => total + amount, 0n), 40_151n);
+  assert.deepEqual({ ...taskResearchPointRewards }, { collection200: 500n, runs5: 200n });
+  assert.equal(Object.values(taskResearchPointRewards).reduce((total, amount) => total + amount, 0n), 700n);
+});
+
+test('category cost curves keep levels 1 to 20 and match the frozen anchors, totals and group sums', () => {
+  const byKey = Object.fromEntries(techDefinitions.map((definition) => [definition.key, definition]));
+  let curved = 0;
+  for (const curve of frozenTechCurves) {
+    for (const key of curve.keys) {
+      const { costs, maxLevel } = byKey[key];
+      curved += 1;
+      assert.equal(maxLevel, curve.maxLevel, key);
+      assert.equal(costs.length, curve.maxLevel, key);
+      for (const [level, cost] of Object.entries(curve.anchors)) assert.equal(costs[level - 1], cost, key + ' ' + level);
+      // Levels 1 to 20 cost the same as on the former 50-level curve.
+      const former = formerTechCostCurve({ key, budget: curve.frontBudget, baseCost: curve.baseCost });
+      assert.equal(former.length, 50, key);
+      assert.equal(sumCosts(former), curve.frontBudget, key);
+      assert.deepEqual(costs.slice(0, 20), former.slice(0, 20), key);
+      if (curve.firstFifty !== undefined) assert.equal(sumCosts(costs.slice(0, 50)), curve.firstFifty, key);
+      assert.equal(sumCosts(costs), curve.total, key);
+    }
+  }
+  assert.equal(curved, 29);
+  // Delegation charges 5,000 on each of levels 21 to 35 and 20,000 on each of levels 36 to 50.
+  assert.deepEqual(byKey.delegation.costs.slice(20), [...Array(15).fill(5_000n), ...Array(15).fill(20_000n)]);
+  // Recipe notes and the eight short technologies keep their fixed tables.
+  assert.deepEqual([byKey.recipeDiscount.maxLevel, sumCosts(byKey.recipeDiscount.costs)], [75, 200_000n]);
+  assert.deepEqual(techDefinitions.filter(({ key }) => !Object.hasOwn(frozenTechCurveByKey, key)).map(({ key, maxLevel }) => [key, maxLevel]), [
+    ['recipeDiscount', 75], ['marketForecast', 1], ['marketManipulation', 3], ['marketPromotion', 10], ['premiumSales', 10],
+    ['merchantRestock', 10], ['merchantBargaining', 10], ['orderExpansion', 9], ['orderNegotiation', 9],
+  ]);
+
+  assert.equal(techDefinitions.length, 38);
+  assert.equal(techTotalLevels, 2_337);
+  assert.equal(sumCosts(techDefinitions.flatMap(({ costs }) => costs)), 174_770_841n);
+  const groups = {};
+  for (const { source, maxLevel, costs } of techDefinitions) {
+    groups[source] ??= { levels: 0, points: 0n };
+    groups[source].levels += maxLevel;
+    groups[source].points += sumCosts(costs);
+  }
+  // Each industry holds two discounts, yield, processing, cycle and refining: 50 + 50 + 200 + 50 + 50 + 50 levels.
+  assert.deepEqual(groups, {
+    通用: { levels: 425, points: 31_920_304n },
+    农业: { levels: 450, points: 34_996_571n },
+    畜牧: { levels: 450, points: 34_996_571n },
+    水产: { levels: 450, points: 34_996_571n },
+    矿业: { levels: 450, points: 34_996_571n },
+    市场: { levels: 24, points: 28_060n },
+    行脚商: { levels: 20, points: 25_000n },
+    订单: { levels: 68, points: 2_811_193n },
+  });
+
+  // Yield and appraisal keep 200 basis points per level and reach 5x at level 200.
+  const world = newWorld(0);
+  for (const [kind, key] of [['C', 'cropYield'], ['L', 'livestockYield'], ['F', 'fishYield'], ['M', 'miningYield']]) {
+    world.tech[key] = 50;
+    assert.equal(facilityYieldBasis(world, kind), 20_000, key);
+    world.tech[key] = 200;
+    assert.equal(facilityYieldBasis(world, kind), 50_000, key);
+  }
+  world.tech.appraisal = 200;
+  assert.equal(appraisalMultiplierBasisPoints(world), 50_000);
 });

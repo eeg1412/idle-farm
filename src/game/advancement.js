@@ -27,36 +27,57 @@ const legacyResearchManualKeys = ['recipeDiscount', 'cropResearch', 'livestockRe
 const researchUnlockBaseBasisPoints = 1000;
 const researchUnlockPerLevel = 20;
 
+// Levels 1 to 20 of every curved technology keep the prices of the former 50-level curve.
+const legacyFrontLevels = 20;
+// Cost curves from level 21 on, one per business role. Each segment runs through its last level `through`.
+// A `ratio` segment multiplies the previous level's cost by ratio / 10000 and rounds down; a `flat` segment
+// charges the same cost on every level.
+const techCostCurves = {
+  // Facility yield multiplies all output of one industry. 200 levels reach 5x, so the tail stays shallow.
+  yield: [{ through: 50, ratio: 10700n }, { through: 200, ratio: 10160n }],
+  // Appraisal multiplies the farm sale reward itself. 200 levels reach 5x on a slightly steeper tail.
+  appraisal: [{ through: 50, ratio: 10800n }, { through: 200, ratio: 10180n }],
+  // Cycle, processing, refining and workshop speed shorten batches under the combined speed ceiling.
+  // The effect stays at 50 levels, so the last 15 levels climb fastest.
+  speed: [{ through: 35, ratio: 11500n }, { through: 50, ratio: 12700n }],
+  // Basic research rate and order premium raise income indirectly through research points and orders.
+  indirect: [{ through: 35, ratio: 11500n }, { through: 50, ratio: 12500n }],
+  // Purchase and upgrade discounts only lower coin prices; one steady ratio covers levels 21 to 50.
+  discount: [{ through: 50, ratio: 11500n }],
+  // Delegation extends the offline limit along fixed anchors at levels 35 and 50; each stretch has one price.
+  delegation: [{ through: 35, flat: 5_000n }, { through: 50, flat: 20_000n }],
+};
+
 export const techDefinitions = [
   { key: 'recipeDiscount', costs: recipeNoteCosts, source: '通用' },
-  { key: 'cropBuy', budget: 125_000n, source: '农业' },
-  { key: 'cropUpgrade', budget: 125_000n, source: '农业' },
-  { key: 'cropYield', budget: 420_000n, baseCost: 150n, source: '农业' },
-  { key: 'cropProcessing', budget: 100_000n, source: '农业' },
-  { key: 'cropCycle', budget: 230_000n, baseCost: 50n, source: '农业', item: 'C05', prerequisite: 'cropYield', prerequisiteLevel: 20 },
-  { key: 'cropRefining', budget: 230_000n, source: '农业', item: 'P01', prerequisite: 'cropProcessing', prerequisiteLevel: 20 },
-  { key: 'appraisal', budget: 250_000n, baseCost: 50n, source: '通用' },
-  { key: 'workshopSpeed', budget: 320_000n, baseCost: 75n, source: '通用' },
-  { key: 'delegation', budget: 140_000n, baseCost: 50n, source: '通用' },
-  { key: 'livestockBuy', budget: 125_000n, source: '畜牧', item: 'L01' },
-  { key: 'livestockUpgrade', budget: 125_000n, source: '畜牧', item: 'L01' },
-  { key: 'livestockYield', budget: 420_000n, baseCost: 150n, source: '畜牧', item: 'L01' },
-  { key: 'livestockProcessing', budget: 100_000n, source: '畜牧', item: 'L01' },
-  { key: 'livestockCycle', budget: 230_000n, baseCost: 50n, source: '畜牧', item: 'L05', prerequisite: 'livestockYield', prerequisiteLevel: 20 },
-  { key: 'livestockRefining', budget: 230_000n, source: '畜牧', item: 'PL01', prerequisite: 'livestockProcessing', prerequisiteLevel: 20 },
-  { key: 'fishBuy', budget: 125_000n, source: '水产', item: 'F01' },
-  { key: 'fishUpgrade', budget: 125_000n, source: '水产', item: 'F01' },
-  { key: 'fishYield', budget: 420_000n, baseCost: 150n, source: '水产', item: 'F01' },
-  { key: 'fishProcessing', budget: 100_000n, source: '水产', item: 'F01' },
-  { key: 'fishCycle', budget: 230_000n, baseCost: 50n, source: '水产', item: 'F05', prerequisite: 'fishYield', prerequisiteLevel: 20 },
-  { key: 'fishRefining', budget: 230_000n, source: '水产', item: 'PF01', prerequisite: 'fishProcessing', prerequisiteLevel: 20 },
-  { key: 'miningBuy', budget: 125_000n, source: '矿业', item: 'M01' },
-  { key: 'miningUpgrade', budget: 125_000n, source: '矿业', item: 'M01' },
-  { key: 'miningYield', budget: 420_000n, baseCost: 150n, source: '矿业', item: 'M01' },
-  { key: 'miningProcessing', budget: 100_000n, source: '矿业', item: 'M01' },
-  { key: 'miningCycle', budget: 230_000n, baseCost: 50n, source: '矿业', item: 'M05', prerequisite: 'miningYield', prerequisiteLevel: 20 },
-  { key: 'miningRefining', budget: 230_000n, source: '矿业', item: 'PM01', prerequisite: 'miningProcessing', prerequisiteLevel: 20 },
-  { key: 'basicResearchRate', source: '通用', budget: 200_000n },
+  { key: 'cropBuy', curve: 'discount', frontBudget: 125_000n, source: '农业' },
+  { key: 'cropUpgrade', curve: 'discount', frontBudget: 125_000n, source: '农业' },
+  { key: 'cropYield', curve: 'yield', frontBudget: 420_000n, baseCost: 150n, source: '农业' },
+  { key: 'cropProcessing', curve: 'speed', frontBudget: 100_000n, source: '农业' },
+  { key: 'cropCycle', curve: 'speed', frontBudget: 230_000n, baseCost: 50n, source: '农业', item: 'C05', prerequisite: 'cropYield', prerequisiteLevel: 20 },
+  { key: 'cropRefining', curve: 'speed', frontBudget: 230_000n, source: '农业', item: 'P01', prerequisite: 'cropProcessing', prerequisiteLevel: 20 },
+  { key: 'appraisal', curve: 'appraisal', frontBudget: 250_000n, baseCost: 50n, source: '通用' },
+  { key: 'workshopSpeed', curve: 'speed', frontBudget: 320_000n, baseCost: 75n, source: '通用' },
+  { key: 'delegation', curve: 'delegation', frontBudget: 140_000n, baseCost: 50n, source: '通用' },
+  { key: 'livestockBuy', curve: 'discount', frontBudget: 125_000n, source: '畜牧', item: 'L01' },
+  { key: 'livestockUpgrade', curve: 'discount', frontBudget: 125_000n, source: '畜牧', item: 'L01' },
+  { key: 'livestockYield', curve: 'yield', frontBudget: 420_000n, baseCost: 150n, source: '畜牧', item: 'L01' },
+  { key: 'livestockProcessing', curve: 'speed', frontBudget: 100_000n, source: '畜牧', item: 'L01' },
+  { key: 'livestockCycle', curve: 'speed', frontBudget: 230_000n, baseCost: 50n, source: '畜牧', item: 'L05', prerequisite: 'livestockYield', prerequisiteLevel: 20 },
+  { key: 'livestockRefining', curve: 'speed', frontBudget: 230_000n, source: '畜牧', item: 'PL01', prerequisite: 'livestockProcessing', prerequisiteLevel: 20 },
+  { key: 'fishBuy', curve: 'discount', frontBudget: 125_000n, source: '水产', item: 'F01' },
+  { key: 'fishUpgrade', curve: 'discount', frontBudget: 125_000n, source: '水产', item: 'F01' },
+  { key: 'fishYield', curve: 'yield', frontBudget: 420_000n, baseCost: 150n, source: '水产', item: 'F01' },
+  { key: 'fishProcessing', curve: 'speed', frontBudget: 100_000n, source: '水产', item: 'F01' },
+  { key: 'fishCycle', curve: 'speed', frontBudget: 230_000n, baseCost: 50n, source: '水产', item: 'F05', prerequisite: 'fishYield', prerequisiteLevel: 20 },
+  { key: 'fishRefining', curve: 'speed', frontBudget: 230_000n, source: '水产', item: 'PF01', prerequisite: 'fishProcessing', prerequisiteLevel: 20 },
+  { key: 'miningBuy', curve: 'discount', frontBudget: 125_000n, source: '矿业', item: 'M01' },
+  { key: 'miningUpgrade', curve: 'discount', frontBudget: 125_000n, source: '矿业', item: 'M01' },
+  { key: 'miningYield', curve: 'yield', frontBudget: 420_000n, baseCost: 150n, source: '矿业', item: 'M01' },
+  { key: 'miningProcessing', curve: 'speed', frontBudget: 100_000n, source: '矿业', item: 'M01' },
+  { key: 'miningCycle', curve: 'speed', frontBudget: 230_000n, baseCost: 50n, source: '矿业', item: 'M05', prerequisite: 'miningYield', prerequisiteLevel: 20 },
+  { key: 'miningRefining', curve: 'speed', frontBudget: 230_000n, source: '矿业', item: 'PM01', prerequisite: 'miningProcessing', prerequisiteLevel: 20 },
+  { key: 'basicResearchRate', source: '通用', curve: 'indirect', frontBudget: 200_000n },
   { key: 'marketForecast', source: '市场', costs: [60n] },
   { key: 'marketManipulation', source: '市场', costs: [50n, 450n, 2_500n] },
   { key: 'marketPromotion', source: '市场',
@@ -71,13 +92,26 @@ export const techDefinitions = [
     costs: [30n, 50n, 80n, 160n, 300n, 580n, 1_100n, 1_800n, 2_500n] },
   { key: 'orderNegotiation', source: '订单',
     costs: [40n, 60n, 90n, 210n, 400n, 800n, 1_500n, 2_400n, 3_500n] },
-  { key: 'orderPremium', source: '订单', budget: 200_000n },
+  { key: 'orderPremium', source: '订单', curve: 'indirect', frontBudget: 200_000n },
 ].map((definition) => {
-  const costs = definition.costs ?? techCostCurve(definition);
-  return { ...definition, costs, maxLevel: costs.length, budget: definition.budget ?? costs.reduce((a, b) => a + b, 0n) };
+  const costs = definition.costs ?? techCosts(definition);
+  // `budget` is the full price of the technology: the sum of all level costs.
+  return { ...definition, costs, maxLevel: costs.length, budget: costs.reduce((a, b) => a + b, 0n) };
 });
 
-function techCostCurve({ key, budget, baseCost = 25n }) {
+// Level costs of a curved technology: the first 20 levels of the former curve built from `frontBudget`,
+// then the segments of its curve type, each level derived from the one before.
+function techCosts({ key, curve, frontBudget, baseCost }) {
+  if (!Object.hasOwn(techCostCurves, curve)) throw new Error('Technology has no cost curve: ' + key);
+  const costs = legacyTechCostCurve({ key, budget: frontBudget, baseCost }).slice(0, legacyFrontLevels);
+  for (const { through, ratio, flat } of techCostCurves[curve]) {
+    while (costs.length < through) costs.push(flat ?? costs.at(-1) * ratio / 10000n);
+  }
+  return costs;
+}
+
+// The former 50-level curve. It still prices levels 1 to 20 and the research manual refunds of save migration.
+function legacyTechCostCurve({ key, budget, baseCost = 25n }) {
   const costs = Array.from({ length: 10 }, (_, level) => {
     const k = BigInt(level);
     return baseCost / 25n * (25n + 5n * k + k * k);
@@ -103,10 +137,13 @@ export const techMaxLevels = Object.fromEntries(techDefinitions.map(({ key, maxL
 export const techTotalLevels = techDefinitions.reduce((sum, { maxLevel }) => sum + maxLevel, 0);
 export const purchasedTechLevels = (world) => techDefinitions.reduce((sum, { key }) => sum + (world.tech[key] ?? 0), 0);
 const yieldKeys = { C: 'cropYield', L: 'livestockYield', F: 'fishYield', M: 'miningYield' };
+// Highest facility yield basis a batch can record: 10000 plus the yield step at the yield level cap (50000).
+export const maxFacilityYieldBasis = 10000 +
+  yieldPerLevel * Math.max(...Object.values(yieldKeys).map((key) => techMaxLevels[key]));
 
 // Before research draws unlocked recipes, each manual had 50 levels on the default 125,000-point curve.
 // Save migration refunds the levels above 15 at these prices.
-const legacyResearchManualCosts = techCostCurve({ key: 'recipeDiscount', budget: 125_000n });
+const legacyResearchManualCosts = legacyTechCostCurve({ key: 'recipeDiscount', budget: 125_000n });
 const legacyResearchManualMaxLevel = researchManualCosts.length;
 const costPrefix = (costs, level) => costs.slice(0, level).reduce((sum, cost) => sum + cost, 0n);
 

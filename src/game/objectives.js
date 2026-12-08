@@ -93,18 +93,12 @@ const baseCoinRewards = {
 // enter T/credit or the appraisal multiplier.
 export const taskResearchPointRewards = Object.freeze({
   collection200: 500n,
-  collection300: 2_000n,
-  collection400: 6_000n,
-  itemCollection: 19_451n,
   runs5: 200n,
-  runs20: 1_000n,
-  runs50: 3_000n,
-  runs100: 8_000n,
 });
 
 // Fixed basic research point rewards, committed in the same transaction as the task settlement.
 // Starter main-line and industry-branch tasks pay the fixed amounts below (27,100 in total);
-// long-term tasks pay a fixed table (24,200 in total). Task rewards are granted as listed and never
+// long-term tasks pay a fixed table (61,100 in total). Task rewards are granted as listed and never
 // multiplied by the basic research point rate.
 export const taskBasicResearchPointRewards = Object.freeze({
   firstFlour: 100n,
@@ -145,13 +139,13 @@ export const taskBasicResearchPointRewards = Object.freeze({
   recipeCollection: 300n,
   qualityCollection: 300n,
   milleCrepe: 800n,
-  itemCollection: 1_000n,
+  itemCollection: 20_000n,
   qualityMaster: 500n,
   threeSectorGift: 1_000n,
   collection100: 300n,
   collection200: 500n,
-  collection300: 800n,
-  collection400: 1_000n,
+  collection300: 3_000n,
+  collection400: 5_000n,
   quality25: 300n,
   quality50: 500n,
   quality200: 800n,
@@ -171,9 +165,9 @@ export const taskBasicResearchPointRewards = Object.freeze({
   techLevel900: 800n,
   techLevel1200: 1_000n,
   runs5: 300n,
-  runs20: 500n,
-  runs50: 800n,
-  runs100: 1_000n,
+  runs20: 2_000n,
+  runs50: 4_000n,
+  runs100: 8_000n,
   livestockTop: 500n,
   fishTop: 500n,
   miningTop: 800n,
@@ -181,7 +175,7 @@ export const taskBasicResearchPointRewards = Object.freeze({
 });
 export const taskBasicResearchPointRewardTotal = Object.values(taskBasicResearchPointRewards)
   .reduce((total, value) => total + value, 0n);
-if (taskBasicResearchPointRewardTotal !== 51_300n) throw new Error('任务普通研发点奖励合计须为 51,300');
+if (taskBasicResearchPointRewardTotal !== 88_200n) throw new Error('任务普通研发点奖励合计须为 88,200');
 
 // Time-capsule rewards (expansion spec 10.6). Tasks not listed here grant none.
 export const taskCapsuleRewards = Object.freeze({

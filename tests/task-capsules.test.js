@@ -82,18 +82,25 @@ test('receipts issued before the update are not re-granted', () => {
 
 test('the first flour grants 100 basic research points once in the same settlement', () => {
   assert.deepEqual(taskBasicResearchPointRewards, {
-    firstFlour: 100n, firstSeed: 200n,
+    firstFlour: 100n, firstOrder: 300n, firstSale: 300n, firstPlot: 500n, firstUpgrade: 500n,
+    firstSeed: 1_000n, firstSwitch: 1_000n, reserveStock: 500n, addProcessor: 1_000n, addRefinery: 1_000n,
+    stationUpgrade: 1_000n, recipeTrio: 1_500n, fieldLevel10: 2_000n, codex20: 3_000n,
+    livestockIntro: 500n, collectLivestock: 500n, buildLivestock: 300n, livestockUpgrade: 500n,
+    firstLivestockProcessing: 1_000n,
+    fishIntro: 500n, collectFish: 500n, buildFish: 300n, fishUpgrade: 500n, firstFishProcessing: 1_000n,
+    miningIntro: 500n, collectMining: 500n, buildMine: 300n, miningUpgrade: 500n, firstMiningProcessing: 1_000n,
+    firstMixedProduct: 2_000n, newFarm: 2_000n, firstTech: 500n, delegationTech: 500n,
     moreFields: 300n, farmIncome: 500n, recipeCollection: 300n, qualityCollection: 300n,
-    milleCrepe: 800n, itemCollection: 1_000n, qualityMaster: 500n, threeSectorGift: 1_000n,
-    collection100: 300n, collection200: 500n, collection300: 800n, collection400: 1_000n,
+    milleCrepe: 800n, itemCollection: 20_000n, qualityMaster: 500n, threeSectorGift: 1_000n,
+    collection100: 300n, collection200: 500n, collection300: 3_000n, collection400: 5_000n,
     quality25: 300n, quality50: 500n, quality200: 800n, quality400: 1_000n,
     facilityLevel50: 300n, facilityLevel100: 500n, facilityLevel200: 800n, facilityLevel400: 1_000n,
     stationLevel10: 300n, stationLevel50: 500n, stationLevel100: 800n, stationLevel200: 1_000n,
     techLevel25: 300n, techLevel100: 500n, techLevel300: 500n, techLevel600: 800n, techLevel900: 800n, techLevel1200: 1_000n,
-    runs5: 300n, runs20: 500n, runs50: 800n, runs100: 1_000n,
+    runs5: 300n, runs20: 2_000n, runs50: 4_000n, runs100: 8_000n,
     livestockTop: 500n, fishTop: 500n, miningTop: 800n, miningProduct: 800n,
   });
-  assert.equal(Object.values(taskBasicResearchPointRewards).reduce((sum, value) => sum + value, 0n), 24_500n);
+  assert.equal(Object.values(taskBasicResearchPointRewards).reduce((sum, value) => sum + value, 0n), 88_200n);
   const world = settledWorld();
   world.basicResearchPoints = 7n;
   world.stats.produced = { C01: 1n, I01: 1n };

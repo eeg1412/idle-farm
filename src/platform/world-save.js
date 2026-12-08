@@ -1,5 +1,5 @@
 import catalog from '../content/game-data.json' with { type: 'json' };
-import { mergeResearchManualLevels, techMaxLevels } from '../game/advancement.js';
+import { maxFacilityYieldBasis, mergeResearchManualLevels, techMaxLevels } from '../game/advancement.js';
 import { managerDailyCap, managerIds, managerWishUnlockCount, newManagers,
   validManagerAffinityRemainder } from '../game/managers.js';
 import { validCalendarDay, validMarketRate } from '../game/market.js';
@@ -722,7 +722,7 @@ function validateFacilityLists(world, key, kinds) {
       if (key === 'facilities') {
         decimal(batch.yieldBase, `${field}.batch.yieldBase`, 1n);
         const basis = integer(batch.facilityYieldBasis, `${field}.batch.facilityYieldBasis`);
-        valid(basis >= 10000 && basis <= 20000 && basis % 200 === 0, `${field}.batch.facilityYieldBasis`);
+        valid(basis >= 10000 && basis <= maxFacilityYieldBasis && basis % 200 === 0, `${field}.batch.facilityYieldBasis`);
         valid(amount === facilitySnapshotOutput(batch, level), `${field}.batch.amount`);
       }
       const start = timePoint(batch.start, `${field}.batch.start`);

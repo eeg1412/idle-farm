@@ -62,7 +62,7 @@ test('legacy saves default absent mining fields and preserve earned full-tech re
     'lifetimeProductionValue', 'prestigeCredit']) assert.deepEqual(loaded[key], world[key]);
   assert.deepEqual(loaded.facilities.C, world.facilities.C);
   const full = objectives(loaded).long.find(({ id }) => id === 'techLevel1200');
-  assert.equal(full.required, 1_587n);
+  assert.equal(full.required, 2_337n);
   assert.equal(full.done, true);
   assert.equal(full.rewarded, true);
   assert.equal(settleTaskRewards(loaded).ids.includes('techLevel1200'), false);
@@ -143,15 +143,16 @@ test('mining contributes identically to direct and wall-time offline advancement
 
 test('mining tech keeps the six water-sector budgets, prerequisites and combined speed cap', () => {
   assert.equal(techDefinitions.length, 38);
-  assert.equal(techTotalLevels, 1_587);
+  assert.equal(techTotalLevels, 2_337);
   const budget = techDefinitions.reduce((sum, { costs }) => sum + costs.reduce((a, b) => a + b, 0n), 0n);
-  assert.equal(budget, 6_298_660n);
+  assert.equal(budget, 174_770_841n);
   const mining = techDefinitions.filter(({ source }) => source === '矿业');
   assert.equal(mining.length, 6);
-  // The mining research manual merged into the recipe notes; all six mining technologies have 50 levels.
+  // The mining research manual merged into the recipe notes; mining yield has 200 levels and the other five have 50.
   assert.ok(!mining.some(({ key }) => key === 'miningResearch'));
-  for (const definition of mining) assert.equal(definition.maxLevel, 50);
-  assert.ok(Object.values(taskResearchPointRewards).reduce((sum, points) => sum + points, 0n) * 100n <= budget * 2n);
+  for (const { key, maxLevel } of mining) assert.equal(maxLevel, key === 'miningYield' ? 200 : 50, key);
+  // Task high research points are a fixed list, independent of the total technology cost.
+  assert.deepEqual({ ...taskResearchPointRewards }, { collection200: 500n, runs5: 200n });
   const world = fundedWorld();
   world.researchPoints = budget;
   world.tech.miningYield = 19;

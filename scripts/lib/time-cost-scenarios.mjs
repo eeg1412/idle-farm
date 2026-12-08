@@ -382,7 +382,7 @@ export function checkOpening() {
     [17, 19, 38]);
   assert.deepEqual(long.filter(({ id }) => id.startsWith('quality')).map(({ id }) => id).sort(),
     ['qualityCollection', 'qualityMaster', 'quality25', 'quality50', 'quality200', 'quality400'].sort());
-  assert.equal(sum(Object.values(taskResearchPointRewards)), 40_151n);
+  assert.equal(sum(Object.values(taskResearchPointRewards)), 700n);
 
   return { breadSeconds: 57, livestockSeconds, fishSeconds, mixedId: 'PD01', mixedSeconds,
     mixedUnlockSeconds: Object.fromEntries(Object.entries(mixed.unlockTimes).map(([id, ms]) => [id, ms / 1000])),

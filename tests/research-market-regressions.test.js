@@ -71,7 +71,7 @@ test('old records keep previous receipts and qualities while market and ordinary
   ]) assert.throws(() => decodeWorldRecord({ ...old, ...change }), { code: 'corrupt-transfer' });
 });
 
-test('full technology pays at 1587 only once and preserves an older receipt', () => {
+test('full technology pays at 2337 only once and preserves an older receipt', () => {
   const fullTechId = 'techLevel1200';
   const world = newWorld(wall, seed);
   world.tech = Object.fromEntries(techDefinitions.map(({ key, maxLevel }) => [key, maxLevel]));
@@ -80,9 +80,9 @@ test('full technology pays at 1587 only once and preserves an older receipt', ()
   assert.ok(!settleTaskRewards(world).ids.includes(fullTechId));
   const before = world.coins;
   assert.ok(upgradeTech(world, 'orderPremium'));
-  assert.deepEqual(settleTaskRewards(world), { ids: [fullTechId], coins: 9_900_000n, researchPoints: 0n, basicResearchPoints: 0n,
+  assert.deepEqual(settleTaskRewards(world), { ids: [fullTechId], coins: 14_000_000n, researchPoints: 0n, basicResearchPoints: 0n,
     capsules: 20_000n, capsuleOverflow: 0n });
-  assert.equal(world.coins - before, 9_900_000n);
+  assert.equal(world.coins - before, 14_000_000n);
   assert.equal(settleTaskRewards(world).coins, 0n);
 
   const old = encodeWorldRecord(world);
