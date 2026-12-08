@@ -242,8 +242,9 @@ export function taskCoinCaps({ balanced, scale }) {
     codex20: halfCheapest(allCosts, 20 - balanced.initial.length),
     recipeCollection: halfCheapest(recipeCosts, 25),
     milleCrepe: BigInt(balanced.research.P150.coins) / 2n,
-    itemCollection: halfCheapest(allCosts, allCosts.length),
     threeSectorGift: BigInt(balanced.research.PT50.coins) / 2n,
+    // Only the fixed collection tiers 100–400 pay coins; rule-driven tiers from 500 up pay none
+    // (src/game/objectives.js), so they get no cap.
     collection100: halfCheapest(allCosts, 100 - balanced.initial.length),
     collection200: halfCheapest(allCosts, 200 - balanced.initial.length),
     collection300: halfCheapest(allCosts, 300 - balanced.initial.length),

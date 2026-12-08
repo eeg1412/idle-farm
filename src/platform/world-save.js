@@ -594,7 +594,8 @@ function amounts(world, convert, convertSigned) {
   const capsules = convert(Object.hasOwn(world, 'capsules') ? world.capsules : '0', 'capsules');
   const pendingTaskCapsules = convert(Object.hasOwn(world, 'pendingTaskCapsules') ? world.pendingTaskCapsules : '0',
     'pendingTaskCapsules');
-  valid(BigInt(pendingTaskCapsules) <= taskCapsuleRewardTotal, 'pendingTaskCapsules');
+  // Capsules left pending by a since-retired task still count toward the ceiling.
+  valid(BigInt(pendingTaskCapsules) <= taskCapsuleRewardTotal + retiredTaskCapsuleRewardTotal, 'pendingTaskCapsules');
   const result = {
     schemaVersion: world.schemaVersion,
     revision: world.revision,
@@ -663,14 +664,21 @@ function facilityRecords(world) {
   }) };
 }
 
+// Receipts of tasks that no longer exist. They are dropped on load and import and never written
+// back; rewards already paid for them stay as they are.
+const retiredTaskIds = new Set(['itemCollection']);
+// Capsule rewards those tasks once paid (itemCollection: 20,000).
+const retiredTaskCapsuleRewardTotal = 20_000n;
+
 function taskRewardIds(world) {
   const ids = world.taskRewards;
   valid(
     Array.isArray(ids) && new Set(ids).size === ids.length &&
-      ids.every((id) => typeof id === 'string' && Object.hasOwn(taskCoinRewards, id)),
+      ids.every((id) => typeof id === 'string' &&
+        (retiredTaskIds.has(id) || Object.hasOwn(taskCoinRewards, id))),
     'taskRewards',
   );
-  return [...ids];
+  return ids.filter((id) => !retiredTaskIds.has(id));
 }
 
 function validateRecipe(id, kind, field) {

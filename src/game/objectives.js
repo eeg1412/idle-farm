@@ -17,6 +17,38 @@ const research = destination('研究');
 const codex = destination('图鉴');
 const farmSale = destination('出售庄园');
 
+// Catalog collection series: one long-term task per 100 catalog items, derived from the catalog
+// size, so a catalog that grows past another hundred gains its tier without a code change.
+// Tiers 100–400 keep the fixed reward tables below; later tiers follow one shared rule.
+export const collectionTaskStep = 100;
+export const collectionTaskId = (tier) => `collection${tier}`;
+export const collectionTaskTiers = Object.freeze(Array.from(
+  { length: Math.floor(Object.keys(catalog.items).length / collectionTaskStep) },
+  (_, index) => (index + 1) * collectionTaskStep,
+));
+export const fixedCollectionTaskTiers = Object.freeze([100, 200, 300, 400]);
+export const dynamicCollectionTaskTiers = Object.freeze(
+  collectionTaskTiers.filter((tier) => !fixedCollectionTaskTiers.includes(tier)));
+const dynamicCollectionTaskIds = new Set(dynamicCollectionTaskTiers.map(collectionTaskId));
+// True for a rule-driven tier (500 and up); the view uses it to pick the shared locale entry.
+export const isDynamicCollectionTask = (id) => dynamicCollectionTaskIds.has(id);
+
+// Rule for tiers of 500 and up: no coins (the ID stays in taskCoinRewards with 0 so saved
+// receipts remain known tasks), 2,000 basic research points and no advanced points for every
+// tier. Capsules start at 10,000 for tier 500 and add 1,000 per 100-item tier, capped at
+// 20,000 from tier 1,500: min(20,000, 10,000 + 1,000 × (tier − 500) / 100).
+export const dynamicCollectionCoinReward = 0n;
+export const dynamicCollectionBasicResearchPointReward = 2_000n;
+export const dynamicCollectionCapsuleRewardCap = 20_000n;
+export const dynamicCollectionCapsuleReward = (tier) => {
+  const reward = 10_000n + 1_000n * (BigInt(tier - 500) / BigInt(collectionTaskStep));
+  return reward < dynamicCollectionCapsuleRewardCap ? reward : dynamicCollectionCapsuleRewardCap;
+};
+// Builds the reward entries of every rule-driven tier from a per-tier reward function.
+const dynamicCollectionRewards = (rewardForTier) => Object.fromEntries(
+  dynamicCollectionTaskTiers.map((tier) => [collectionTaskId(tier), rewardForTier(tier)]));
+const sumRewards = (rewards) => Object.values(rewards).reduce((total, value) => total + value, 0n);
+
 // The base rewards also cap the recalculated amounts after applying coinScale.
 const baseCoinRewards = {
   firstHarvest: 340n,
@@ -59,7 +91,6 @@ const baseCoinRewards = {
   farmIncome: 43_000_000_000n,
   recipeCollection: 14_000_000n,
   milleCrepe: 460_000_000_000_000n,
-  itemCollection: 2_800_000_000_000_000n,
   threeSectorGift: 2_700_000_000_000_000n,
   collection100: 1_100_000_000n,
   collection200: 290_000_000_000n,
@@ -98,9 +129,9 @@ export const taskResearchPointRewards = Object.freeze({
 
 // Fixed basic research point rewards, committed in the same transaction as the task settlement.
 // Starter main-line and industry-branch tasks pay the fixed amounts below (27,100 in total);
-// long-term tasks pay a fixed table (61,100 in total). Task rewards are granted as listed and never
-// multiplied by the basic research point rate.
-export const taskBasicResearchPointRewards = Object.freeze({
+// long-term tasks outside the rule-driven collection tiers pay a fixed table (27,100 in total).
+// Task rewards are granted as listed and never multiplied by the basic research point rate.
+const fixedBasicResearchPointRewards = Object.freeze({
   firstFlour: 100n,
   firstOrder: 300n,
   firstSale: 300n,
@@ -139,13 +170,12 @@ export const taskBasicResearchPointRewards = Object.freeze({
   recipeCollection: 300n,
   qualityCollection: 300n,
   milleCrepe: 800n,
-  itemCollection: 20_000n,
   qualityMaster: 500n,
   threeSectorGift: 1_000n,
   collection100: 300n,
   collection200: 500n,
-  collection300: 3_000n,
-  collection400: 5_000n,
+  collection300: 1_500n,
+  collection400: 2_000n,
   quality25: 300n,
   quality50: 500n,
   quality200: 800n,
@@ -165,20 +195,28 @@ export const taskBasicResearchPointRewards = Object.freeze({
   techLevel900: 800n,
   techLevel1200: 1_000n,
   runs5: 300n,
-  runs20: 2_000n,
-  runs50: 4_000n,
-  runs100: 8_000n,
+  runs20: 1_000n,
+  runs50: 1_500n,
+  runs100: 2_000n,
   livestockTop: 500n,
   fishTop: 500n,
   miningTop: 800n,
   miningProduct: 800n,
 });
-export const taskBasicResearchPointRewardTotal = Object.values(taskBasicResearchPointRewards)
-  .reduce((total, value) => total + value, 0n);
-if (taskBasicResearchPointRewardTotal !== 88_200n) throw new Error('任务普通研发点奖励合计须为 88,200');
+// The fixed part is pinned; the full total also counts the rule-driven collection tiers and
+// follows the catalog size.
+export const fixedTaskBasicResearchPointRewardTotal = sumRewards(fixedBasicResearchPointRewards);
+if (fixedTaskBasicResearchPointRewardTotal !== 54_200n) {
+  throw new Error('固定任务普通研发点奖励合计须为 54,200');
+}
+export const taskBasicResearchPointRewards = Object.freeze({
+  ...fixedBasicResearchPointRewards,
+  ...dynamicCollectionRewards(() => dynamicCollectionBasicResearchPointReward),
+});
+export const taskBasicResearchPointRewardTotal = sumRewards(taskBasicResearchPointRewards);
 
 // Time-capsule rewards (expansion spec 10.6). Tasks not listed here grant none.
-export const taskCapsuleRewards = Object.freeze({
+const fixedCapsuleRewards = Object.freeze({
   firstSale: 300n,
   collectLivestock: 500n,
   collectFish: 500n,
@@ -211,7 +249,6 @@ export const taskCapsuleRewards = Object.freeze({
   collection200: 2_000n,
   collection300: 4_000n,
   collection400: 8_000n,
-  itemCollection: 20_000n,
   qualityCollection: 300n,
   quality25: 1_000n,
   quality50: 2_000n,
@@ -225,8 +262,14 @@ export const taskCapsuleRewards = Object.freeze({
   fishTop: 1_000n,
   miningTop: 2_000n,
 });
-export const taskCapsuleRewardTotal = Object.values(taskCapsuleRewards).reduce((total, value) => total + value, 0n);
-if (taskCapsuleRewardTotal !== 186_100n) throw new Error('任务胶囊奖励合计须为 186,100');
+// As above: only the fixed part is pinned.
+export const fixedTaskCapsuleRewardTotal = sumRewards(fixedCapsuleRewards);
+if (fixedTaskCapsuleRewardTotal !== 166_100n) throw new Error('固定任务胶囊奖励合计须为 166,100');
+export const taskCapsuleRewards = Object.freeze({
+  ...fixedCapsuleRewards,
+  ...dynamicCollectionRewards(dynamicCollectionCapsuleReward),
+});
+export const taskCapsuleRewardTotal = sumRewards(taskCapsuleRewards);
 
 // Lifetime production value T (prestige ledger) each gated task needs before it counts as done.
 export const taskProductionGates = Object.freeze({
@@ -257,7 +300,8 @@ const qualityDraws = (world) => world.qualityDraws;
 const qualityTask = (id) => [id, research, qualityDraws, qualityDrawTaskTargets[id]];
 
 // Tuples are [id, destination, count(world), required = 1n, branch]. Titles and conditions
-// live in the locale (`game.objective.<id>`).
+// live in the locale (`game.objective.<id>`; rule-driven collection tiers share
+// `game.objective.collectionTier`).
 const mainGuide = [
   ['firstHarvest', field, (world) => produced(world, 'C01')],
   ['firstFlour', processing, (world) => produced(world, 'I01')],
@@ -321,13 +365,13 @@ const longTerm = [
     (world) => countWhere(world.unlocked, (id) => id.startsWith('P')), 25n],
   qualityTask('qualityCollection'),
   ['milleCrepe', refining, (world) => produced(world, 'P150')],
-  ['itemCollection', codex, unlockedCount, BigInt(Object.keys(catalog.items).length)],
   qualityTask('qualityMaster'),
   ['threeSectorGift', refining, (world) => produced(world, 'PT50')],
   ['collection100', codex, unlockedCount, 100n],
   ['collection200', codex, unlockedCount, 200n],
   ['collection300', codex, unlockedCount, 300n],
   ['collection400', codex, unlockedCount, 400n],
+  ...dynamicCollectionTaskTiers.map((tier) => [collectionTaskId(tier), codex, unlockedCount, BigInt(tier)]),
   qualityTask('quality25'),
   qualityTask('quality50'),
   qualityTask('quality200'),
@@ -368,15 +412,18 @@ for (const [id, gate] of Object.entries(taskProductionGates)) coinCaps[id] = gat
 for (const [id, , , required] of longTerm) {
   if (id.startsWith('techLevel')) coinCaps[id] = 1250n * required * coinScale;
 }
-export const taskCoinRewards = Object.freeze(Object.fromEntries(Object.entries({
-  ...baseCoinRewards, ...Object.fromEntries(Object.entries(qualityDrawTaskTargets).map(([id, target]) => [id, 100n * target])),
-}).map(([id, baseReward]) => {
-  const reward = baseReward * coinScale;
-  if (Object.hasOwn(qualityDrawTaskTargets, id)) return [id, BigInt(generatedCoinCaps[id])];
-  if (!Object.hasOwn(coinCaps, id)) return [id, reward];
-  const capped = floorTwoSignificantDigits(BigInt(coinCaps[id]));
-  return [id, capped < reward ? capped : reward];
-})));
+export const taskCoinRewards = Object.freeze({
+  ...Object.fromEntries(Object.entries({
+    ...baseCoinRewards, ...Object.fromEntries(Object.entries(qualityDrawTaskTargets).map(([id, target]) => [id, 100n * target])),
+  }).map(([id, baseReward]) => {
+    const reward = baseReward * coinScale;
+    if (Object.hasOwn(qualityDrawTaskTargets, id)) return [id, BigInt(generatedCoinCaps[id])];
+    if (!Object.hasOwn(coinCaps, id)) return [id, reward];
+    const capped = floorTwoSignificantDigits(BigInt(coinCaps[id]));
+    return [id, capped < reward ? capped : reward];
+  })),
+  ...dynamicCollectionRewards(() => dynamicCollectionCoinReward),
+});
 
 function progress(world, [id, location, count, required = 1n, branch]) {
   // A task whose reward has been issued stays complete forever: later drops in its count

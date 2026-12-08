@@ -6,7 +6,7 @@ import { drawQuality, qualityDrawOffer } from '../../src/game/quality.js';
 import { qualityDrawTaskTargets } from '../../src/game/quality-tasks.js';
 import { localCalendarDay, marketRate, synchronizeMarket } from '../../src/game/market.js';
 import { integerSquareRoot } from '../../src/game/prestige-ledger.js';
-import { objectives, settleTaskRewards, taskResearchPointRewards } from '../../src/game/objectives.js';
+import { collectionTaskTiers, objectives, settleTaskRewards, taskResearchPointRewards } from '../../src/game/objectives.js';
 
 const { catalog } = game;
 const { items } = catalog;
@@ -379,7 +379,8 @@ export function checkOpening() {
 
   const { guide, long } = objectives(sale.world);
   assert.deepEqual([guide.filter((task) => !task.branch).length, guide.filter((task) => task.branch).length, long.length],
-    [17, 19, 38]);
+    // 33 fixed long-term tasks plus one collection task per 100 catalog items.
+    [17, 19, 33 + collectionTaskTiers.length]);
   assert.deepEqual(long.filter(({ id }) => id.startsWith('quality')).map(({ id }) => id).sort(),
     ['qualityCollection', 'qualityMaster', 'quality25', 'quality50', 'quality200', 'quality400'].sort());
   assert.equal(sum(Object.values(taskResearchPointRewards)), 700n);

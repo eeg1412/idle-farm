@@ -544,3 +544,48 @@ test('stale recovery and replacement cannot overwrite a repaired record', async 
   assert.deepEqual(await readWorldSave(second), first.value);
   assert.equal((await readWorldSave(second, 'previous')).revision, 1);
 });
+
+test('a receipt of the retired full-catalog task is dropped on load and import while unknown ids stay rejected', async (t) => {
+  const db = await freshDatabase(t);
+  const world = newWorld(0);
+  world.coins = 12_345n;
+  world.researchPoints = 67n;
+  world.basicResearchPoints = 890n;
+  world.capsules = 21_000n;
+  world.taskRewards = ['firstFlour', 'collection100'];
+  world.revision = await writeWorldSave(db, world);
+  const kept = [...world.taskRewards];
+  const withRetired = ['firstFlour', 'itemCollection', 'collection100'];
+  const stored = await rawRecord(db, 'current', (record) => ({ ...record, taskRewards: withRetired }));
+  assert.deepEqual(stored.taskRewards, kept);
+  assert.deepEqual((await rawRecord(db, 'current')).taskRewards, withRetired);
+
+  // Loading drops only the retired id; the other receipts and every balance stay as saved.
+  const loaded = await readWorldSave(db);
+  assert.deepEqual(loaded.taskRewards, kept);
+  assert.deepEqual(loaded, world);
+  assert.equal(objectives(loaded).long.some(({ id }) => id === 'itemCollection'), false);
+
+  // The next save no longer writes the retired id.
+  loaded.revision = await writeWorldSave(db, loaded);
+  assert.deepEqual((await rawRecord(db, 'current')).taskRewards, kept);
+
+  // Importing an exchange file that still carries the receipt behaves the same way.
+  const transfer = createSaveTransfer({ browser: {} });
+  const packet = JSON.parse(transfer.exportWorld(world).text);
+  assert.deepEqual(packet.record.taskRewards, kept);
+  packet.record.taskRewards = withRetired;
+  const candidate = transfer.inspectSave(JSON.stringify(packet));
+  assert.deepEqual(candidate.world.taskRewards, kept);
+  assert.deepEqual(transfer.resolveCandidate(candidate), world);
+  assert.deepEqual(decodeWorldRecord({ ...stored, taskRewards: withRetired }).taskRewards, kept);
+
+  // Any other unknown id still fails validation, with or without the retired id beside it.
+  for (const taskRewards of [['firstFlour', 'unknownTask'], ['itemCollection', 'unknownTask']]) {
+    assert.throws(() => decodeWorldRecord({ ...stored, taskRewards }), { code: 'corrupt-transfer' });
+    packet.record.taskRewards = taskRewards;
+    assert.throws(() => transfer.inspectSave(JSON.stringify(packet)), { code: 'import-corrupt-record' });
+  }
+  await rawRecord(db, 'current', (record) => ({ ...record, taskRewards: ['firstFlour', 'unknownTask'] }));
+  await assert.rejects(readWorldSave(db), { code: 'corrupt-current' });
+});

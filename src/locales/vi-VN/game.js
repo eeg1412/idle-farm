@@ -247,12 +247,6 @@ export default {
       // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
       condition: 'Làm và nhập kho ít nhất {target} phần hàng này',
     },
-    itemCollection: {
-      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
-      title: 'Đầy đủ danh mục',
-      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
-      condition: 'Mở khóa đủ {target} mục trong Danh mục',
-    },
     qualityMaster: {
       // 用途：任务页任务卡片标题，{count} 为研究次数｜上限：每行全角 8／半角 14，最多 2 行
       title: 'Nghiên cứu {count} lần',
@@ -287,6 +281,12 @@ export default {
       // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
       title: 'Danh mục bốn trăm loại',
       // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Mở khóa ít nhất {target} mục trong Danh mục',
+    },
+    collectionTier: {
+      // 用途：任务页任务卡片标题，500 种起的图鉴档位共用，{target} 为档位数｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Danh mục {target} loại',
+      // 用途：任务页任务卡片条件说明，500 种起的图鉴档位共用｜上限：多行，每行全角 12／半角 21，容器随内容增高
       condition: 'Mở khóa ít nhất {target} mục trong Danh mục',
     },
     quality25: {

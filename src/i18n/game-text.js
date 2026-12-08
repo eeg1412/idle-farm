@@ -46,12 +46,15 @@ export function techUnitLabel(unit) {
   return unit === 'none' ? '' : t(`game.techUnit.${unit}`);
 }
 
-// Quality-draw titles carry their draw count; other titles ignore the parameter.
-export function objectiveTitle(task) {
-  return t(`game.objective.${task.id}.title`, { count: String(task.required) });
+// `entry` is the entry ID under game.objective, chosen by the caller; it defaults to the task ID.
+// Quality-draw titles carry their draw count and shared collection-tier titles their target;
+// other titles ignore the parameters.
+export function objectiveTitle(task, entry = task.id) {
+  return t(`game.objective.${entry}.title`, { count: String(task.required), target: compact(task.required) });
 }
 
+// `entry` is chosen by the caller and defaults to the task ID.
 // The target is formatted the same way the task card formats `required`.
-export function objectiveCondition(task) {
-  return t(`game.objective.${task.id}.condition`, { target: compact(task.required) });
+export function objectiveCondition(task, entry = task.id) {
+  return t(`game.objective.${entry}.condition`, { target: compact(task.required) });
 }

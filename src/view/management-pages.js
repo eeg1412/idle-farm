@@ -1,6 +1,6 @@
 import { actualHourlyProduction, catalog, facilityOffer, farmSaleOffer, quantity, startingCoins, tradeOffer } from '../game/world.js';
 import { marketForecast, marketIsActive, marketRate, marketResetsRemaining, marketUnitPrice } from '../game/market.js';
-import { objectives, taskCoinRewards, taskProductionGates } from '../game/objectives.js';
+import { collectionTaskId, collectionTaskTiers, isDynamicCollectionTask, objectives, taskCoinRewards, taskProductionGates } from '../game/objectives.js';
 import { qualityDrawTaskTargets } from '../game/quality-tasks.js';
 import { compact } from './numbers.js';
 import { showProductionChain } from './item-chain.js';
@@ -653,13 +653,14 @@ const taskArt = {
   miningUpgrade: 'mining-tab', miningTop: 'mining-tab', miningProduct: 'mining-tab',
   firstOrder: 'menu-orders', firstSale: 'nav-warehouse', farmIncome: 'nav-warehouse',
   recipeCollection: 'nav-research', qualityCollection: 'nav-research', qualityMaster: 'nav-research',
-  newFarm: 'sale-retain', itemCollection: 'nav-catalog',
+  newFarm: 'sale-retain',
   firstUpgrade: 'scene-wheat', firstSeed: 'nav-research', firstSwitch: 'scene-wheat',
   reserveStock: 'nav-warehouse', addProcessor: 'task-process', addRefinery: 'task-product',
   stationUpgrade: 'task-process',
   recipeTrio: 'nav-research', fieldLevel10: 'scene-wheat', codex20: 'nav-catalog',
   livestockUpgrade: 'scene-hen', fishUpgrade: 'scene-fish', firstTech: 'tech-farm', delegationTech: 'sale-retain',
-  collection100: 'nav-catalog', collection200: 'nav-catalog', collection300: 'nav-catalog', collection400: 'nav-catalog',
+  // Every catalog collection tier, including the ones derived from the catalog size.
+  ...Object.fromEntries(collectionTaskTiers.map((tier) => [collectionTaskId(tier), 'nav-catalog'])),
   quality25: 'nav-research', quality50: 'nav-research', quality200: 'nav-research', quality400: 'nav-research',
   facilityLevel50: 'scene-wheat', facilityLevel100: 'scene-wheat', facilityLevel200: 'scene-wheat',
   facilityLevel400: 'scene-wheat', stationLevel10: 'task-process', stationLevel50: 'task-process',
@@ -733,6 +734,11 @@ function taskDestination(world, goal) {
   };
 }
 
+// Catalog collection tiers derived from the catalog size (500 and up) share one locale entry.
+function objectiveEntryId(goal) {
+  return isDynamicCollectionTask(goal.id) ? 'collectionTier' : goal.id;
+}
+
 export function renderTasks(ui) {
   const { guide, active, long } = objectives(ui.w);
   if (ui.local.guideActive === true && !active) ui.local.scroll = 0;
@@ -768,9 +774,10 @@ export function renderTasks(ui) {
   }
   ui.scrollList(goals, (cell, goal) => {
     cell.card((entry) => entry.feature(taskArt[goal.id], (card) => {
-      card.heading(objectiveTitle(goal));
+      const entryId = objectiveEntryId(goal);
+      card.heading(objectiveTitle(goal, entryId));
       const required = compact(goal.required);
-      card.text(objectiveCondition(goal));
+      card.text(objectiveCondition(goal, entryId));
       // A claimed full-technology card shows no reward amount (docs/ui/pages/tasks.md).
       if (goal.id !== 'techLevel1200' || !goal.rewarded) {
         const rewards = [['coin', goal.rewardCoins], ['research-point', goal.rewardResearchPoints],

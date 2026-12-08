@@ -23,7 +23,7 @@ python3 scripts/export-item-icons.py
 python3 scripts/export-item-icons.py --check
 ```
 
-导出使用 Python 3 与 Pillow（启用 WebP 支持）。既有 300 个图标沿用 `src/content/catalog.json` 的顺序。现行 839 项依据[扩展配方总表](expansion/05-catalog.md)。修改扩展后运行 `python3 scripts/validate-expansion-spec.py`。
+导出使用 Python 3 与 Pillow（启用 WebP 支持）。既有 300 个图标沿用 `src/content/catalog.json` 的顺序。现行 839 项依据[扩展配方总表](expansion/05-catalog.md)。修改扩展后运行 `node scripts/validate-expansion-spec.mjs`。
 
 发布图目录 `public/wiki/icons/` 是游戏运行时的物品图标来源，仓库、产物栏、畜牧与鱼塘动画、导出脚本和素材检查均引用该路径。路径中的 `wiki` 为历史名称：早期独立配方 Wiki 已删除，该目录与其中图标保留不动。
 

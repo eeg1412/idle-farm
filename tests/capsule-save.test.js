@@ -65,12 +65,14 @@ test('capsule holdings have no cap; other capsule fields keep their limits', () 
   const record = encodeWorldRecord(capsuleWorld());
   const accepted = structuredClone(record);
   accepted.capsules = '1000000000000';
-  accepted.pendingTaskCapsules = String(taskCapsuleRewardTotal);
+  // Pending capsules may reach the task table total plus the 20,000 of the retired full-catalog task.
+  const pendingLimit = taskCapsuleRewardTotal + 20_000n;
+  accepted.pendingTaskCapsules = String(pendingLimit);
   assert.equal(decodeWorldRecord(accepted).capsules, 10n ** 12n);
-  assert.equal(decodeWorldRecord(accepted).pendingTaskCapsules, 186_100n);
+  assert.equal(decodeWorldRecord(accepted).pendingTaskCapsules, pendingLimit);
 
   for (const [key, value] of [['capsules', '-1'], ['capsules', 5],
-    ['pendingTaskCapsules', '186101'], ['pendingTaskCapsules', '-1'], ['pendingTaskCapsules', '1.5']]) {
+    ['pendingTaskCapsules', String(pendingLimit + 1n)], ['pendingTaskCapsules', '-1'], ['pendingTaskCapsules', '1.5']]) {
     const invalid = structuredClone(record);
     invalid[key] = value;
     rejects(invalid);

@@ -21,7 +21,7 @@ description: 在《放置庄园》新增功能、页面、按钮、提示、弹�
 | --- | --- |
 | 关闭、返回、确认、取消按钮 | 只用 `common.close`／`common.back`／`common.confirm`／`common.cancel` |
 | 新页面或新页签名称 | `nav.js`，并在 `src/i18n/nav-text.js` 的映射中登记内部键 |
-| 新任务（`src/game/objectives.js`） | `game.js` 的 `objective.<任务ID>.title`／`.condition`，条件中的目标数写 `{target}` |
+| 新任务（`src/game/objectives.js`） | `game.js` 的 `objective.<任务ID>.title`／`.condition`，条件中的目标数写 `{target}`；按规则批量生成的任务系列共用一条带 `{target}` 的词条，不按档位逐条新增（现有例子：图鉴系列 500 档起的 `objective.collectionTier`），任务页把该词条 ID 传给 `objectiveTitle`／`objectiveCondition` |
 | 新经营改良（`src/game/advancement.js`） | `game.js` 的 `tech.<key>`；新效果键与单位键写入 `techEffect.*`／`techUnit.*` |
 | 新来源分类值 | `game.js` 的 `source.*`，并在 `src/i18n/game-text.js` 的对照表登记 |
 | 新品项名称、养殖／种植对象名称 | 只写目录式样 `docs/expansion/05`／`02`／`08`，运行 `npm run content:generate` 生成 `items.js`／`subjects.js`；禁止手改这两个文件，流程见 farm-content |

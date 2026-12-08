@@ -254,12 +254,6 @@ export default {
       // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
       condition: 'Fabrique e armazene pelo menos {target} un. deste produto',
     },
-    itemCollection: {
-      // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
-      title: 'Catálogo completo',
-      // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
-      condition: 'Desbloqueie todos os {target} itens do catálogo',
-    },
     qualityMaster: {
       // 用途：任务页任务卡片标题，{count} 为研究次数｜上限：每行全角 8／半角 14，最多 2 行
       title: '{count} pesquisas',
@@ -294,6 +288,12 @@ export default {
       // 用途：任务页任务卡片标题｜上限：每行全角 8／半角 14，最多 2 行
       title: 'Quatrocentos itens no catálogo',
       // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
+      condition: 'Desbloqueie pelo menos {target} itens do catálogo',
+    },
+    collectionTier: {
+      // 用途：任务页任务卡片标题，500 种起的图鉴档位共用，{target} 为档位数｜上限：每行全角 8／半角 14，最多 2 行
+      title: '{target} itens no catálogo',
+      // 用途：任务页任务卡片条件说明，500 种起的图鉴档位共用｜上限：多行，每行全角 12／半角 21，容器随内容增高
       condition: 'Desbloqueie pelo menos {target} itens do catálogo',
     },
     quality25: {

@@ -524,7 +524,12 @@ test('per-technology costs use exact segment quotas, prerequisites and task scop
   assert.equal(world.researchPoints, 0n);
   const tasks = objectives(world);
   assert.equal(tasks.guide.length, 17);
-  assert.equal(tasks.long.length, 38);
+  // 33 fixed long-term tasks plus one collection task per 100 catalog items (41 for tiers 100 to 800).
+  const collectionTierCount = Math.floor(Object.keys(catalog.items).length / 100);
+  assert.equal(tasks.long.length, 33 + collectionTierCount);
+  assert.equal(tasks.long.filter(({ id }) => /^collection\d+$/.test(id)).length, collectionTierCount);
+  if (collectionTierCount === 8) assert.equal(tasks.long.length, 41);
+  assert.equal(tasks.long.some(({ id }) => id === 'itemCollection'), false);
   assert.equal(tasks.long.find(({ id }) => id === 'techLevel1200').current, 2_337n);
   assert.equal(tasks.long.find(({ id }) => id === 'techLevel1200').done, true);
   world.stats.sold = 1n;

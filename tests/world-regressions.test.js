@@ -463,6 +463,34 @@ test('scaled task rewards use the lower of each base reward and the rounded cap'
   assert.equal(taskCoinRewards.techLevel1200, roundCap(1_250n * 2_337n * coinScale));
 });
 
+test('collection tiers 100 to 400 pay their generated coin cap floored to two significant digits and later tiers pay no coins', () => {
+  const roundCap = (cap) => BigInt(cap.toString().replace(/^(\d{2})(\d+)$/, (_, head, tail) => head + '0'.repeat(tail.length)));
+  const tiers = Array.from({ length: Math.floor(Object.keys(catalog.items).length / 100) }, (_, index) => (index + 1) * 100);
+  assert.ok(tiers.length >= 8);
+  const fixedTiers = tiers.filter((tier) => tier <= 400);
+  assert.deepEqual(fixedTiers, [100, 200, 300, 400]);
+  for (const tier of fixedTiers) {
+    const id = 'collection' + tier;
+    assert.ok(Object.hasOwn(generatedCoinCaps, id), id);
+    assert.match(generatedCoinCaps[id], /^[1-9]\d*$/, id);
+    assert.equal(taskCoinRewards[id], roundCap(generatedCoinCaps[id]), id);
+  }
+  // Tiers from 500 keep their coin key at 0 and have no generated cap.
+  for (const tier of tiers.filter((entry) => entry >= 500)) {
+    const id = 'collection' + tier;
+    assert.equal(Object.hasOwn(generatedCoinCaps, id), false, id);
+    assert.ok(Object.hasOwn(taskCoinRewards, id), id);
+    assert.equal(taskCoinRewards[id], 0n, id);
+  }
+  // The generated file lists tiers 100 to 400 in ascending order as one run.
+  const capIds = Object.keys(generatedCoinCaps);
+  const start = capIds.indexOf('collection100');
+  assert.deepEqual(capIds.slice(start, start + fixedTiers.length), fixedTiers.map((tier) => 'collection' + tier));
+  assert.deepEqual(capIds.filter((id) => /^collection\d+$/.test(id)), fixedTiers.map((tier) => 'collection' + tier));
+  assert.deepEqual(Object.keys(taskCoinRewards).filter((id) => /^collection\d+$/.test(id)).sort((a, b) => a.length - b.length || (a < b ? -1 : 1)),
+    tiers.map((tier) => 'collection' + tier));
+});
+
 test('农地扩建 counts the extra fields currently owned, not lifetime purchases', () => {
   const world = newWorld(0);
   world.stats.plots = 12n;
