@@ -181,7 +181,8 @@ function researchDetails(ui, id) {
   }, { ratio: 0.42, surface: 'none', align: 'center', style: 'research' });
 
   ui.detailRows([
-    { label: t('research.recipe.unlocks'), value: itemName(id), icon: id },
+    { label: t('research.recipe.unlocks'), value: itemName(id), icon: id, iconBeforeValue: true },
+    { label: t('research.recipe.quality'), value: t('research.recipe.qualityLevel', { level: compact(ui.w.quality[id] ?? 1n) }) },
     { label: t(itemKind(item) === 'raw' ? 'research.recipe.baseCycle' : 'research.recipe.baseDuration'), value: duration(item.durationMs) },
   ], { variant: 'label' });
   if (node?.requires.length) {
@@ -254,6 +255,11 @@ function renderQuality(ui) {
     const result = await ui.action('drawQuality', offer.mode, offer);
     if (result) showQualityDrawResults(ui, result);
   }
+  // A kind or source filter change places the quality list heading directly below the sticky tabs.
+  if (ui.local.qualityAnchor) {
+    ui.scrollAnchor();
+    delete ui.local.qualityAnchor;
+  }
   ui.heading(t('research.quality.heading'));
   renderQualityGrid(ui);
 }
@@ -266,13 +272,13 @@ function renderQualityGrid(ui) {
   const source = sources.includes(local.qualitySource) ? local.qualitySource : sources[0];
   const select = (key, value) => {
     local[key] = value;
-    local.scroll = 0;
+    local.qualityAnchor = true;
     local.indexKeyboard = 0;
     ui.refresh();
   };
-  labeledTabs(ui, kinds, kindLabel, kind, (value) => select('qualityKind', value), { sticky: true, style: 'segmented' });
+  labeledTabs(ui, kinds, kindLabel, kind, (value) => select('qualityKind', value), { keepScroll: true, sticky: true, style: 'segmented' });
   labeledTabs(ui, sources, sourceLabel, source, (value) => select('qualitySource', value),
-    { style: 'filter', compact: true });
+    { keepScroll: true, style: 'filter', compact: true });
   const unlocked = new Set(ui.w.unlocked);
   const items = catalogItems.filter(([id, item]) => unlocked.has(id) &&
     (kind === kinds[0] || itemKind(item) === kind) &&

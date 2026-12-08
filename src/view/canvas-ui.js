@@ -3501,7 +3501,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         const amountSize = (metric || comparison ? 20 : compactRow ? 17 : 15) * scale();
         const sameLine = !options.stack && value != null && scale() <= 1.45 && valueStr.length * amountSize * 0.55 <= width - aWidth;
         let b;
-        const valueLeft = sameLine ? x + aWidth : x;
+        // `iconBeforeValue` draws the value icon left of the value text; the pair stays right-aligned.
+        const iconFirst = Boolean(icon && options.valueIcon && options.iconBeforeValue);
+        const valueLeft = (sameLine ? x + aWidth : x) + (iconFirst ? icon : 0);
         const valueTop = sameLine ? cursor : cursor + a.height + 2;
         const valueWidth = Math.max(1, (sameLine ? width - aWidth : width) -
           (options.valueIcon ? icon : 0) - (options.onClick ? 20 : 0));
@@ -3511,7 +3513,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
               arrowColor: comparison ? 0xce8918 : options.tone === 'danger' ? palette.red : palette.ink })
           : marketLabel(parent, valueStr, valueLeft, valueTop, valueWidth, options.valueMarketRate,
             { size: amountSize, align: 'right', weight: '800', color: valueColor });
-        if (icon && options.valueIcon) drawImage(parent, options.icon, x + width - icon - (options.onClick ? 20 : 0),
+        if (icon && options.valueIcon) drawImage(parent, options.icon,
+          iconFirst && b ? b.x - icon : x + width - icon - (options.onClick ? 20 : 0),
           b?.y ?? cursor, icon - 3, icon - 3, false, true, { silhouette: options.silhouette });
         if (options.onClick) {
           const markerY = b ? b.y + (b.height - 16) / 2 : cursor + 3;
@@ -3533,9 +3536,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         cursor += height + (compactRow ? 3 : rowGap);
       },
       detailRows(entries, { variant = 'label' } = {}) {
-        const draw = (group) => entries.forEach(({ label, value, icon, silhouette, tone, marketRate, onClick, noWrap }, index) => {
+        const draw = (group) => entries.forEach(({ label, value, icon, silhouette, tone, marketRate, onClick, noWrap, iconBeforeValue }, index) => {
           group.row(label, value, {
             icon, silhouette, tone, marketRate, compact: true, divider: variant === 'label' && index < entries.length - 1, onClick, noWrap,
+            iconBeforeValue,
             valueIcon: variant === 'label' && value != null, pill: variant === 'pill' && scale() <= 1.2,
           });
         });
@@ -5031,6 +5035,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           } });
         }
         cursor += 50;
+      },
+      // Scrolls so the content drawn next starts directly below the sticky rows above it; the
+      // scroll target clamps the value to the scrollable range once the content height is known.
+      scrollAnchor() {
+        local.scroll = Math.max(0, cursor - pinnedHeightAbove(options.viewport, cursor));
       },
       get bottom() { return cursor; },
       get footerBlocks() { return trailingButtons; },

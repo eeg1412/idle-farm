@@ -54,6 +54,10 @@ export default {
   recipe: {
     // 用途：配方详情行标签「解锁」（标签列 15px，宽约 100px）｜上限：全角 6／半角 12
     unlocks: 'Schaltet frei',
+    // 用途：配方详情行标签「品质」，位于「解锁」行下（标签列 15px，宽约 100px）｜上限：全角 6／半角 12
+    quality: 'Qualität',
+    // 用途：配方详情「品质」行的值，该品项当前品质等级（值列约 82px，17px 字，右对齐）｜上限：全角 4／半角 8（含 {level} 展开）
+    qualityLevel: 'Stufe {level}',
     // 用途：配方详情行标签，原料的周期｜上限：全角 6／半角 12
     baseCycle: 'Grundzyklus',
     // 用途：配方详情行标签，加工品的耗时｜上限：全角 6／半角 12
