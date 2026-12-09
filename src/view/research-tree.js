@@ -18,6 +18,13 @@ const tones = {
   neutral: { fill: 0xeceddd, text: 0x4d5941, marker: 0xa2aa8d, rim: 0xc4bd9f },
 };
 
+// Logical height a production tree needs to show `rows` full card rows at its largest normal zoom (1):
+// the cards, the production row gaps (44), the plot's 8px paper edge above and below and the 10px
+// opening inset on each side. Card size does not follow the text scale.
+export function productionTreeHeight(rows) {
+  return rows * cardHeight + (rows - 1) * 44 + 2 * 8 + 2 * 10;
+}
+
 function dependencyPlaces(nodes) {
   const byId = new Map(nodes.map((node, order) => [node.id, {
     node, key: node.id, order, before: [], after: [],
@@ -670,4 +677,40 @@ export function mountResearchTree({ parent, x, y, width, height, nodes, view, dr
     window.removeEventListener('blur', cancelAll);
     if (pointers.size) markGesture(false);
   });
+
+  return {
+    // The task guide's view of a node whose `guide` mark is `key`: a control-like target
+    // { guide, parent, x, y, width, height, run } in the tree's own coordinates, clipped to the plot,
+    // or undefined when no node carries the mark. A card not wholly inside the plot (or drawn
+    // smaller than its full card) is first panned to the plot's center at normal zoom or larger.
+    // `run` activates the node as a tap on it does.
+    guideTarget(key) {
+      if (viewport.destroyed) return undefined;
+      const place = graph.places.find((entry) => entry.key === entry.node.id && entry.node.guide === key);
+      if (!place) return undefined;
+      const bounds = () => {
+        const left = view.x + place.x * view.scale;
+        const top = view.y + place.y * view.scale;
+        return { left, top, right: left + cardWidth * view.scale, bottom: top + cardHeight * view.scale };
+      };
+      let card = bounds();
+      if (view.scale < 0.66 || card.left < plot.x || card.right > plot.x + plot.width ||
+          card.top < plot.y || card.bottom > plot.y + plot.height) {
+        view.scale = clamp(Math.max(view.scale, normalZoom), minZoom, maxZoom);
+        view.x = center.x - (place.x + cardWidth / 2) * view.scale;
+        view.y = center.y - (place.y + cardHeight / 2) * view.scale;
+        paint();
+        card = bounds();
+      }
+      const left = Math.max(plot.x, card.left);
+      const top = Math.max(plot.y, card.top);
+      const right = Math.min(plot.x + plot.width, card.right);
+      const bottom = Math.min(plot.y + plot.height, card.bottom);
+      if (right <= left || bottom <= top) return undefined;
+      return {
+        guide: key, parent: viewport, x: left, y: top, width: right - left, height: bottom - top,
+        run: () => { if (!viewport.destroyed && !isWaiting()) activate(place); },
+      };
+    },
+  };
 }

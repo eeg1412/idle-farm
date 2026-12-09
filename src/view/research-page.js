@@ -387,7 +387,7 @@ function techLevelTable(ui, definition, offer) {
 function techUpgradeButton(ui, definition, state, offer) {
   ui.buttons([
     {
-      label: t(state.pending ? 'research.common.upgrading' : 'research.common.confirmUpgrade'), tone: 'gold',
+      label: t(state.pending ? 'research.common.upgrading' : 'research.common.confirmUpgrade'), tone: 'gold', guide: 'confirm.tech',
       disabled: state.pending || !offer.eligible || !offer.affordable,
       reason: state.pending ? undefined : t(!offer.eligible ? 'research.reason.techLocked' : 'research.reason.advancedPointsShort'),
       onClick: async () => {
@@ -545,8 +545,10 @@ export function renderResearch(ui, readyTabs = researchReadyTabs(ui.w)) {
   delete local.foundResearchItem;
   if (!efficiency && found && Object.hasOwn(catalog.items, found)) select(found);
   const find = efficiency ? focus : (node) => { local.foundResearchItem = node.id; };
+  const shown = panel.readyOnly ? nodes.filter(({ tone }) => tone === 'ready') : nodes;
   ui.tree({
-    nodes: panel.readyOnly ? nodes.filter(({ tone }) => tone === 'ready') : nodes,
+    // Technology nodes carry the guide mark `tech.<key>`; the finder rows built from the same nodes do not.
+    nodes: efficiency ? shown.map((node) => ({ ...node, guide: 'tech.' + node.id })) : shown,
     view: viewport(), readyOnly: panel.readyOnly,
     groups: efficiency ? techSources.slice(1) : undefined,
     groupLabel: efficiency ? sourceLabel : undefined,

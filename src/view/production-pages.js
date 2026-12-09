@@ -132,10 +132,10 @@ async function clearProduction(ui, action, kind, index, label, panel) {
   ui.float?.(t('production.common.cleared', { place: label }));
 }
 
-function dialogButtons(ui, label, action, disabled = false, style, reason) {
+function dialogButtons(ui, label, action, disabled = false, style, reason, guide) {
   ui.buttons([
     { label: t('common.cancel'), onClick: () => ui.close() },
-    { label, tone: 'gold', disabled, reason, onClick: action },
+    { label, tone: 'gold', disabled, reason, onClick: action, ...(guide && { guide }) },
   ], { style });
 }
 
@@ -174,6 +174,7 @@ function replacementChoices(dialog, kind, choices, isSelected, onSelect) {
     orderTags: [products.has(id) && t('production.choose.orderProduct'),
       materials.has(id) && t('production.choose.orderMaterial')].filter(Boolean),
     selected: isSelected(id),
+    guide: 'choice.' + id,
     ...(assignments && { assignmentSummary: t('production.choose.assignedCount', { count: compact(assignments.get(id) ?? 0) }) }),
   }));
   // Order products first, then order materials; Array#sort is stable, so each group keeps its order.
@@ -428,13 +429,14 @@ function productionTile(world, kind, index, slot) {
   const id = slot.batch?.id ?? slot.recipe;
   const badge = workshop ? stationBadge(world, slot) : null;
   const status = badge?.tone === 'blocked' ? badge.label : undefined;
-  if (!id) return { key: index, index, empty: true, icon: emptyStationArt[kind] ?? emptyFacilityRowArt(kind), label: emptySlotName(kind), status };
+  if (!id) return { key: index, index, empty: true, icon: emptyStationArt[kind] ?? emptyFacilityRowArt(kind), label: emptySlotName(kind), status, guide: 'slot.' + kind + '.' + index + '.open' };
   const rate = marketRate(world, id);
   return {
     key: index, index, icon: id, label: productName(id), status,
     ...(rate && { marketRate: rate }),
     ...(orderLine(world, id) && { orderTags: [orderTag().label] }),
     source: { type: workshop ? 'station' : 'facility', kind, index },
+    guide: 'slot.' + kind + '.' + index + '.open',
   };
 }
 
@@ -460,7 +462,7 @@ function compactProductionCard(ui, kind, index, slot, source) {
   ui.card((body) => {
     body.row(id ? productName(id) : emptySlotName(kind), undefined, {
       compact: true, icon: id ?? (emptyStationArt[kind] ?? emptyFacilityRowArt(kind)),
-      marketRate: marketRate(ui.w, id), onClick: openDetails,
+      marketRate: marketRate(ui.w, id), onClick: openDetails, guide: 'slot.' + kind + '.' + index + '.open',
     });
     const level = levelText(slot.level);
     const status = workshop ? stationBadge(ui.w, slot) : null;
@@ -477,8 +479,8 @@ function compactProductionCard(ui, kind, index, slot, source) {
   }, {
     padding: 7, style: 'production',
     footer: (actions) => actions.buttons([
-      { label: assignmentLabel(kind, Boolean(id)), tone: id ? 'plain' : 'green', onClick: choose },
-      { label: t('production.common.upgrade'), tone: 'gold', onClick: improve, disabled: !upgradeQuote?.affordable, reason: coinShortfall(upgradeQuote?.cost, ui.w.coins) },
+      { label: assignmentLabel(kind, Boolean(id)), tone: id ? 'plain' : 'green', onClick: choose, guide: 'slot.' + kind + '.' + index + (id ? '.switch' : '.assign') },
+      { label: t('production.common.upgrade'), tone: 'gold', onClick: improve, disabled: !upgradeQuote?.affordable, reason: coinShortfall(upgradeQuote?.cost, ui.w.coins), guide: 'slot.' + kind + '.' + index + '.upgrade' },
     ]),
   });
 }
@@ -510,7 +512,7 @@ function purchaseFacility(ui, kind) {
     dlg.row(t('production.purchase.countAfter'), compact(BigInt(dlg.w.facilities[kind].length) + 1n));
     dialogButtons(dlg, t('production.purchase.confirm'), () => submit(dlg, 'buyFacility', [kind], () => {
       ui.local.focusPurchasedKind = kind;
-    }), !quote.affordable, undefined, purchaseReason(quote, dlg.w.coins, kind));
+    }), !quote.affordable, undefined, purchaseReason(quote, dlg.w.coins, kind), 'confirm.purchase');
   });
 }
 
@@ -562,7 +564,7 @@ function improveFacility(ui, kind, index) {
       t('production.common.upgradedTo', { level: compact(quote.target) }), {
         keepOpen: true, state,
         isCurrent: () => currentUpgradeQuote(dlg, facilityOffer, kind, index, selected.steps, quote),
-      }), state.pending || !quote.affordable, 'production', state.pending ? undefined : coinShortfall(quote.cost, dlg.w.coins));
+      }), state.pending || !quote.affordable, 'production', state.pending ? undefined : coinShortfall(quote.cost, dlg.w.coins), 'confirm.upgrade');
   }, { variant: 'facility-upgrade' });
 }
 
@@ -598,9 +600,9 @@ function facilityDetails(ui, kind, index, compactMode = false, { actions = false
     if (actions && id) {
       const quote = facilityOffer(dlg.w, kind, index, 1n);
       dlg.buttons([
-        { label: assignmentLabel(kind, true), onClick: () => chooseFacility(dlg, kind, index) },
+        { label: assignmentLabel(kind, true), onClick: () => chooseFacility(dlg, kind, index), guide: 'slot.' + kind + '.' + index + '.switch' },
         { label: t('production.common.upgrade'), tone: 'gold', onClick: () => improveFacility(dlg, kind, index),
-          disabled: !quote?.affordable, reason: coinShortfall(quote?.cost, dlg.w.coins) },
+          disabled: !quote?.affordable, reason: coinShortfall(quote?.cost, dlg.w.coins), guide: 'slot.' + kind + '.' + index + '.upgrade' },
       ], { style: 'production' });
     }
     if (compactMode && id) {
@@ -609,7 +611,7 @@ function facilityDetails(ui, kind, index, compactMode = false, { actions = false
     } else if (!id) {
       const quote = facilityOffer(dlg.w, kind, index, 1n);
       dlg.button(t('production.common.upgrade'), () => improveFacility(dlg, kind, index), {
-        ...confirm, disabled: !quote?.affordable, reason: coinShortfall(quote?.cost, dlg.w.coins),
+        ...confirm, disabled: !quote?.affordable, reason: coinShortfall(quote?.cost, dlg.w.coins), guide: 'slot.' + kind + '.' + index + '.upgrade',
       });
     }
   });
@@ -627,20 +629,20 @@ function facilityCard(ui, kind, index, facility) {
       body.feature(facilityImage(kind), (copy) => {
         copy.heading(emptySlotName(kind), { style: 'production' });
         copy.button(assignmentLabel(kind, false), () => chooseFacility(ui, kind, index), {
-          tone: 'green', style: 'production',
+          tone: 'green', style: 'production', guide: 'slot.' + kind + '.' + index + '.assign',
         });
       }, {
-        ratio: 0.36, style: 'facility', artAspect: 0.97, align: 'center', onClick: openDetails, copyClick: true,
+        ratio: 0.36, style: 'facility', artAspect: 0.97, align: 'center', onClick: openDetails, copyClick: true, guide: 'slot.' + kind + '.' + index + '.open',
         animationOnly: Boolean(id),
       });
       return;
     }
     const upgradeQuote = facilityOffer(ui.w, kind, index, 1n);
     const actions = [
-      { label: assignmentLabel(kind, true), onClick: () => chooseFacility(ui, kind, index) },
+      { label: assignmentLabel(kind, true), onClick: () => chooseFacility(ui, kind, index), guide: 'slot.' + kind + '.' + index + '.switch' },
       {
         label: t('production.common.upgrade'), tone: 'gold', onClick: () => improveFacility(ui, kind, index),
-        disabled: !upgradeQuote?.affordable, reason: coinShortfall(upgradeQuote?.cost, ui.w.coins),
+        disabled: !upgradeQuote?.affordable, reason: coinShortfall(upgradeQuote?.cost, ui.w.coins), guide: 'slot.' + kind + '.' + index + '.upgrade',
       },
     ];
     body.feature(facilityImage(kind, id), (copy) => {
@@ -669,7 +671,7 @@ function facilityCard(ui, kind, index, facility) {
       }
       if (kind !== 'L') copy.buttons(actions, { style: 'production' });
     }, {
-      ratio: 0.36, style: 'facility', artAspect: facilityArtAspects[kind], onClick: openDetails, copyClick: true,
+      ratio: 0.36, style: 'facility', artAspect: facilityArtAspects[kind], onClick: openDetails, copyClick: true, guide: 'slot.' + kind + '.' + index + '.open',
       animationOnly: true,
       plotAnimation: crop && active ? { batch: active, index } : undefined,
       livestockAnimation: kind === 'L' && active ? { batch: active, index } : undefined,
@@ -855,7 +857,7 @@ export function renderProduction(ui, kind = facilityTabs[ui.local.tab] ?? 'C') {
   }
   // Fixed page footer: must stay the last draw call of the page.
   ui.footer(capsuleFooter(ui, kind, {
-    label: purchaseLabel(kind), onClick: () => purchaseFacility(ui, kind), disabled: !quote?.affordable,
+    label: purchaseLabel(kind), onClick: () => purchaseFacility(ui, kind), disabled: !quote?.affordable, guide: 'purchase.' + kind,
     reason: purchaseReason(quote, ui.w.coins, kind),
   }));
 }
@@ -900,7 +902,7 @@ function purchaseStation(ui, kind) {
     dialogButtons(dlg, t('production.purchase.confirm'), () => submit(dlg, 'buyStation', [kind], () => {
       ui.local['workshopSource' + kind] = sources[0];
       ui.local.focusPurchasedKind = kind;
-    }), !quote.affordable, undefined, purchaseReason(quote, dlg.w.coins));
+    }), !quote.affordable, undefined, purchaseReason(quote, dlg.w.coins), 'confirm.purchase');
   });
 }
 
@@ -939,7 +941,7 @@ function improveStation(ui, kind, index) {
       t('production.common.upgradedTo', { level: compact(quote.target) }), {
         keepOpen: true, state,
         isCurrent: () => currentUpgradeQuote(dlg, stationUpgradeOffer, kind, index, selected.steps, quote),
-      }), state.pending || !quote.affordable, 'production', state.pending ? undefined : coinShortfall(quote.cost, dlg.w.coins));
+      }), state.pending || !quote.affordable, 'production', state.pending ? undefined : coinShortfall(quote.cost, dlg.w.coins), 'confirm.upgrade');
   }, { variant: 'facility-upgrade' });
 }
 
@@ -1058,7 +1060,7 @@ function stationDetails(ui, kind, index, compactMode = false, { actions = false,
       stationProgress(dlg, active, kind, index, { yieldFloat: false });
     }
     dlg.buttons([
-      ...(actions && id ? [{ label: t('production.assign.recipeReplace'), onClick: () => chooseRecipe(dlg, kind, index, source) }] : []),
+      ...(actions && id ? [{ label: t('production.assign.recipeReplace'), onClick: () => chooseRecipe(dlg, kind, index, source), guide: 'slot.' + kind + '.' + index + '.switch' }] : []),
       {
         label: t(station.priority ? 'production.station.setNormal' : 'production.station.setHigh'),
         onClick: async () => {
@@ -1069,7 +1071,7 @@ function stationDetails(ui, kind, index, compactMode = false, { actions = false,
       },
       {
         label: t('production.common.upgrade'), tone: 'gold', onClick: () => improveStation(dlg, kind, index),
-        disabled: !quote?.affordable, reason: coinShortfall(quote?.cost, dlg.w.coins),
+        disabled: !quote?.affordable, reason: coinShortfall(quote?.cost, dlg.w.coins), guide: 'slot.' + kind + '.' + index + '.upgrade',
       },
     ], { style: 'production' });
     if (compactMode && id) {
@@ -1090,7 +1092,7 @@ function stationCard(ui, kind, index, station, source) {
   const upgradeQuote = stationUpgradeOffer(ui.w, kind, index, 1n);
   const upgrade = {
     label: t('production.common.upgrade'), tone: 'gold', onClick: () => improveStation(ui, kind, index),
-    disabled: !upgradeQuote?.affordable, reason: coinShortfall(upgradeQuote?.cost, ui.w.coins),
+    disabled: !upgradeQuote?.affordable, reason: coinShortfall(upgradeQuote?.cost, ui.w.coins), guide: 'slot.' + kind + '.' + index + '.upgrade',
   };
   ui.card((body) => {
     if (!item) {
@@ -1098,11 +1100,11 @@ function stationCard(ui, kind, index, station, source) {
         copy.heading(emptySlotName(kind), { style: 'production' });
         copy.badges([level, badge, ...priority], { style: 'production' });
         copy.buttons([
-          { label: t('production.assign.recipeChoose'), tone: 'green', onClick: () => chooseRecipe(ui, kind, index, source) },
+          { label: t('production.assign.recipeChoose'), tone: 'green', onClick: () => chooseRecipe(ui, kind, index, source), guide: 'slot.' + kind + '.' + index + '.assign' },
           upgrade,
         ], { style: 'production' });
       }, {
-        ratio: 0.35, style: 'workshop', align: 'center', onClick: openDetails, copyClick: true,
+        ratio: 0.35, style: 'workshop', align: 'center', onClick: openDetails, copyClick: true, guide: 'slot.' + kind + '.' + index + '.open',
         animationOnly: Boolean(id),
       });
       stationProgress(body, active, kind, index);
@@ -1124,12 +1126,12 @@ function stationCard(ui, kind, index, station, source) {
         },
       ], { style: 'workshop' });
     }, {
-      onClick: openDetails, copyClick: true, workshopAnimation: { kind, index, id },
+      onClick: openDetails, copyClick: true, workshopAnimation: { kind, index, id }, guide: 'slot.' + kind + '.' + index + '.open',
     });
     stationProgress(body, active, kind, index);
     body.text(t(active ? 'production.station.nextMaterials' : 'production.station.materials'), { muted: true });
     const requirements = requirementRows(body, station.recipe, { style: 'workshop', level: station.level });
-    const actions = [{ label: t('production.assign.recipeReplace'), onClick: () => chooseRecipe(ui, kind, index, source) }];
+    const actions = [{ label: t('production.assign.recipeReplace'), onClick: () => chooseRecipe(ui, kind, index, source), guide: 'slot.' + kind + '.' + index + '.switch' }];
     if (requirements.length) actions.push({ label: t('production.station.viewSources'), onClick: () => openSources(ui, requirements) });
     actions.push(upgrade);
     body.buttons(actions, { style: 'production' });
@@ -1186,7 +1188,7 @@ export function renderWorkshop(ui, kind = ui.local.tab === '工房' ? 'P' : 'I')
   const quote = stationOffer(ui.w, kind);
   // Fixed page footer: must stay the last draw call of the page.
   ui.footer(capsuleFooter(ui, kind, {
-    label: t('production.purchase.station', { place: stationName(kind) }), onClick: () => purchaseStation(ui, kind), disabled: !quote?.affordable,
+    label: t('production.purchase.station', { place: stationName(kind) }), onClick: () => purchaseStation(ui, kind), disabled: !quote?.affordable, guide: 'purchase.' + kind,
     reason: purchaseReason(quote, ui.w.coins),
   }));
 }

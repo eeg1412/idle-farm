@@ -37,7 +37,8 @@ import { mountWorkshopAnimation, syncWorkshopMotion, workshopIconIds, workshopTe
 import miningVisuals from '../content/mining-visuals.json' with { type: 'json' };
 import { mountMiningAnimation } from './mining-animation.js';
 import { renderResearch, researchReadyTabs } from './research-page.js';
-import { mountResearchTree } from './research-tree.js';
+import { mountResearchTree, productionTreeHeight } from './research-tree.js';
+import { taskGuideChain } from './task-guide.js';
 import { renderMerchant } from './merchant-page.js';
 import { orderRushAffordability, renderOrders } from './order-page.js';
 import { managerPages, openManagerGift, renderManager, renderManagerDirectory } from './manager-page.js';
@@ -691,8 +692,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   let bannerFadeTarget = 0;
   // The page whose top banner `bannerFade` applies to; banners elsewhere draw as usual.
   let bannerPage;
-  // A 「前往」 from a starter task: { taskId, page } until that page is built.
+  // A 「前往」 from a starter task: { taskId, page, focus } until that page is built.
   let pendingPageGuide;
+  // Deep-button guide after that page's telling: { taskId, page, chain } (task-guide.js). Not saved.
+  let taskGuide;
+  // The lit control of the shown task guide: { rect, run, final } in root coordinates.
+  let taskGuideSpot;
+  // Research trees mounted in the current build; each offers guideTarget(key).
+  let guideTrees = [];
   let lastBannerFadeAt;
   let lastResearchReady;
   // Any change to the stage sets this; the stage is rendered only on dirty frames (plus a slow
@@ -1046,6 +1053,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const preparedArt = openingScreen.completedArt;
     if (!preparedArt || offlineOpening) return;
     if (developmentToolsEnabled) closeEstateDevelopmentPanel();
+    endTaskGuide();
     offlineOpening = createLoadingScreen(app, {
       preparedArt, markDirty, onComplete: cancelOfflineOpening,
     });
@@ -1822,7 +1830,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     else show();
   }
 
-  function hitAt(g, parent, x, y, width, height, fn) {
+  // `guide` (optional) names the control for the task guide (task-guide.js); it rides on the control.
+  function hitAt(g, parent, x, y, width, height, fn, guide) {
     g.eventMode = 'static';
     g.cursor = 'pointer';
     const hitArea = new Rectangle(x, y, width, height);
@@ -1836,6 +1845,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     };
     g.on('pointertap', run);
     const control = { run, parent, x, y, width, height };
+    if (guide) control.guide = guide;
     controls.push(control);
     return control;
   }
@@ -2048,12 +2058,12 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       const hitWidth = Math.max(options.touchSize ?? 48, width);
       const hitHeight = Math.max(options.touchSize ?? 48, height);
       if (!disabled) hitAt(g, parent, x - (hitWidth - width) / 2, y - (hitHeight - height) / 2,
-        hitWidth, hitHeight, fn);
+        hitWidth, hitHeight, fn, options.guide);
       else if (reason) reasonHitAt(g, parent, x - (hitWidth - width) / 2, y - (hitHeight - height) / 2,
         hitWidth, hitHeight, reason);
       return;
     }
-    if (!disabled) hitAt(g, parent, x, y, width, height, fn);
+    if (!disabled) hitAt(g, parent, x, y, width, height, fn, options.guide);
     else if (reason) reasonHitAt(g, parent, x, y, width, height, reason);
     else if (options.blockCardTap) {
       // A disabled action on a clickable card still owns its part of the card surface.
@@ -2128,6 +2138,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (!openingScreen.complete || offlineOpening || !world || status?.busy || document.hidden || waiting || modal || pendingModal ||
         navigationMenu || navigation?.returning || building || pendingRender || drag || sliderDrag || treeGesture ||
         pressedPointer !== null || !isAvailable()) return false;
+    endTaskGuide();
     let message = '';
     let invalidated = false;
     let shown;
@@ -2441,7 +2452,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const tab = page === destination ? options.tab : undefined;
     if (!Object.hasOwn(pages, page) || navigation?.returning) return;
     // Only this navigation carries its starter task; history, reloads and other routes never do.
-    pendingPageGuide = options.fromTask !== undefined && !intro ? { taskId: options.fromTask, page } : undefined;
+    pendingPageGuide = options.fromTask !== undefined && !intro ? { taskId: options.fromTask, page,
+      focus: { tab: options.tab, id: options.id, slot: options.slot, source: options.source } } : undefined;
     navigationMenu = undefined;
     if (developmentToolsEnabled) {
       settingsTitleClicks = 0;
@@ -2895,6 +2907,18 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           if (item && (toggle || !item.selected)) onSelect(item);
         });
         control.height = rows[0].height;
+        // Items with a `guide` mark each give the task guide their own cell; one keyboard stop stays.
+        const guideCells = [];
+        items.forEach((item, index) => {
+          if (!item.guide) return;
+          const row = rows[Math.floor(index / columns)];
+          guideCells.push({ guide: item.guide, parent, x: x + (index % columns) * (cellWidth + gap), y: row.top,
+            width: cellWidth, height: row.height, run: () => {
+              selected = index;
+              control.run();
+            } });
+        });
+        if (guideCells.length) control.guideCells = guideCells;
         control.key = (key) => {
           const stepByKey = { ArrowDown: columns, ArrowUp: -columns, ArrowLeft: -1, ArrowRight: 1 };
           if (!Object.hasOwn(stepByKey, key)) return false;
@@ -2957,7 +2981,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
             height, touches,
             controls: registered.map((control) => {
               const at = scratch.toLocal({ x: control.x, y: control.y }, control.parent);
-              return { x: at.x, dy: at.y, width: control.width, height: control.height };
+              return { x: at.x, dy: at.y, width: control.width, height: control.height, guide: control.guide };
             }),
           };
         } finally {
@@ -3057,6 +3081,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         shape.controls.forEach((control, at) => {
           const placeholder = {
             parent: owner, x: control.x, y: top + control.dy, width: control.width, height: control.height,
+            // Rows outside the viewport keep their guide marks, so the task guide can scroll to them.
+            ...(control.guide && { guide: control.guide }),
             run(event) {
               const real = materialize(row, at);
               if (real && real !== placeholder) real.run(event);
@@ -3143,7 +3169,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       tree(options) {
         const owner = parent;
         const top = cursor;
-        const mount = (treeHeight) => mountResearchTree({
+        // Each mounted tree offers its guide-marked nodes to the task guide (guideTrees).
+        const mount = (treeHeight) => guideTrees.push(mountResearchTree({
           ...options, parent: owner, x, y: top, width, height: treeHeight,
           // The tree manages its own viewport as its content moves and zooms.
           drawImage: (layer, id, left, top, w, h, imageOptions) => drawImage(layer, id, left, top, w, h, false, false, imageOptions),
@@ -3154,14 +3181,19 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
             if (active) coast = null;
             else if (needsRender) requestRender();
           },
-        });
+        }));
+        // A production tree shows two card rows at least, but leaves 56px of the scroll viewport
+        // outside it to drag the body; a viewport too short for both keeps one full card row.
+        const minimum = (viewportHeight) => Math.max(
+          Math.min(productionTreeHeight(2), viewportHeight - 56),
+          Math.min(productionTreeHeight(1), viewportHeight));
         if (options.production && fillers) {
-          const minimum = 170;
-          fillers.push({ top, minimum, mount });
-          cursor += minimum;
+          const reserved = minimum(options.viewport?.height ?? availableHeight);
+          fillers.push({ top, minimum, mount, reserved });
+          cursor += reserved;
           return;
         }
-        const treeHeight = options.production ? Math.max(170, Math.floor(availableHeight * 0.66))
+        const treeHeight = options.production ? Math.max(minimum(availableHeight), Math.floor(availableHeight * 0.66))
           : Math.max(120, availableHeight - cursor - 5);
         mount(treeHeight);
         cursor += treeHeight;
@@ -3543,7 +3575,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         if (options.onClick && !waiting) {
           const hit = inkGraphics();
           parent.addChild(hit);
-          hitAt(hit, parent, x, start, width, height, options.onClick);
+          hitAt(hit, parent, x, start, width, height, options.onClick, options.guide);
         }
         // Drawn after any row hit so the 「？」 owns its spot; centered on the label's first line.
         if (helpSize) helpButton(parent, helpSize, options.help).position.set(a.x + a.width + 4 + helpSize / 2,
@@ -3965,7 +3997,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       },
       feature(id, draw, { ratio = 0.31, onClick, style, surface, align, artAspect, cover, silhouette = false,
         plotAnimation, livestockAnimation, fishAnimation, miningAnimation, workshopAnimation, animationOnly = false, managerReply,
-        copyClick = false } = {}) {
+        copyClick = false, guide } = {}) {
         const top = cursor;
         const workshop = Boolean(workshopAnimation?.id);
         const strip = workshop ? options.workshopStrip : undefined;
@@ -3993,7 +4025,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         if (onClick && !waiting) {
           const hit = inkGraphics();
           parent.addChild(hit);
-          const control = hitAt(hit, parent, artX, artY, artWidth, artHeight, onClick);
+          const control = hitAt(hit, parent, artX, artY, artWidth, artHeight, onClick, guide);
           if (copyClick) {
             // copyClick: the copy's own rectangle runs the same tap. The surface sits below the copy, so
             // a control inside the copy is hit first and the tap never reaches this sibling; it shares
@@ -4521,7 +4553,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         });
         cursor += rowGap;
       },
-      tile(id, label, onClick, { description, silhouette = false } = {}) {
+      tile(id, label, onClick, { description, silhouette = false, guide } = {}) {
         const top = cursor;
         const size = Math.min(width - 20, 138);
         const artX = x + (width - size) / 2;
@@ -4535,14 +4567,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
             onClick && controls.length === focusIndex ? palette.green : palette.border, 13);
           bg.label = 'catalog-tile';
           parent.setChildIndex(bg, parent.getChildIndex(title));
-          if (onClick && !waiting) hitAt(bg, parent, x, top, width, rowHeight, onClick);
+          if (onClick && !waiting) hitAt(bg, parent, x, top, width, rowHeight, onClick, guide);
         };
         if (options.rowSurfaces) options.rowSurfaces.push({ height, surface });
         else surface(height);
         drawImage(parent, id, artX, top + 8, size, size, false, true, { silhouette });
         cursor += height + rowGap;
       },
-      card(draw, { padding = 10, gap = 9, style, onClick, showArrow = true, cornerAction, footer, bleedWorkshopArt = false, indicator = false } = {}) {
+      card(draw, { padding = 10, gap = 9, style, onClick, showArrow = true, cornerAction, footer, bleedWorkshopArt = false, indicator = false, guide } = {}) {
         const top = cursor;
         const layer = new Container();
         parent.addChild(layer);
@@ -4574,7 +4606,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         if (border) border.label = 'workshop-card-outline';
         const arrow = onClick && showArrow ? directionIcon(layer, 'right',
           x + width - padding - 18, top + (height - 22) / 2, 18, 22, { color: palette.green }) : undefined;
-        const control = onClick && !waiting ? hitAt(bg, layer, x, top, width, height, onClick) : undefined;
+        const control = onClick && !waiting ? hitAt(bg, layer, x, top, width, height, onClick, guide) : undefined;
         const surface = (rowHeight) => {
           paintPanel(bg, x, top, width, rowHeight, palette.card, border ? null : outline, radius);
           paintPanel(shadow, x, top + 3, width, rowHeight, { color: 0x886643, alpha: 0.10 }, null, radius);
@@ -4602,7 +4634,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           if (!waiting) hitAt(hit, layer, cornerX, cornerY, cornerSize, cornerSize, (event) => {
               event?.stopPropagation();
               cornerAction.onClick?.();
-            });
+            }, cornerAction.guide);
         }
         if (indicator) drawIndicator(layer, x + width - 6, top + 6);
         cursor += height + gap;
@@ -5310,10 +5342,15 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     }
     // Fill the visible space between the content above and the fixed footer.
     let fillBottom = 0;
-    for (const { top, minimum, mount } of ui.fillers) {
-      const treeHeight = Math.max(minimum, Math.floor(height - top - 5));
+    let contentBottom = footerTop ?? ui.bottom;
+    const reservedBottom = contentBottom;
+    for (const { top, minimum, mount, reserved } of ui.fillers) {
+      // The minimum is measured against the viewport left after the fixed footer.
+      const treeHeight = Math.max(minimum(height), Math.floor(height - top - 5));
       mount(treeHeight);
       fillBottom = Math.max(fillBottom, top + treeHeight);
+      // A tree that ends the body gives back the reserved space it did not use.
+      if (top + reserved === reservedBottom) contentBottom -= Math.max(0, reserved - treeHeight);
     }
     const bodyImages = [];
     for (const image of images) {
@@ -5344,7 +5381,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       }
     });
     setupScrollTarget(parent, body, state, x - bleed, x + width + bleed, y, height,
-      Math.max(footerTop ?? ui.bottom, fillBottom) + 5, pins, scrollObservers);
+      Math.max(contentBottom, fillBottom) + 5, pins, scrollObservers);
     if (plots.length) {
       syncPlotVisibility = observePlots(plots, scrollTarget);
       scrollObservers.push(syncPlotVisibility);
@@ -5448,6 +5485,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const gender = dutyAppearance(role) ?? 'female';
     const lines = role === 'robot' ? robotIntroLines(gender) : introLines(gender);
     estateWeatherSession.setSunnyLock(true);
+    endTaskGuide();
     intro = { stage: 'speech', role, gender, session: createOnboardingSpeech({ role, gender, lines }) };
     locals[homePage].scroll = 0;
     if (current !== homePage || modal || pendingModal || navigationMenu) go(homePage);
@@ -5485,7 +5523,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (!gender || !managerPortraits[role]?.[gender]) return;
     const guide = managerTaskGuide(world, pending.taskId, current, { role, gender });
     if (!guide?.text) return;
-    taskTalk = { page: current, referenceRole, session: createOnboardingSpeech({ role, gender, lines: [guide] }) };
+    // `pageGuide` marks this telling as a 「前往」 guide: its end may start the deep-button guide.
+    taskTalk = { page: current, referenceRole, pageGuide: pending,
+      session: createOnboardingSpeech({ role, gender, lines: [guide] }) };
+    taskGuide = undefined;
     hideBannerAtOnce(current);
   }
 
@@ -5655,9 +5696,127 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // The manager has left: the banner's manager comes back and its sentence continues.
   function endTaskExplanation() {
     if (!taskTalk) return;
-    const { page } = taskTalk;
+    const { page, pageGuide } = taskTalk;
     taskTalk = undefined;
     moveTaskBanner(page, false);
+    // A 「前往」 guide's telling (not a 「？」 explanation) leads into the deep-button guide, when
+    // the task has one on this page (docs/ui/pages/tasks.md#前往演出).
+    if (pageGuide && pageGuide.page === current && world && !intro) {
+      const chain = taskGuideChain(world, pageGuide.taskId, current, pageGuide.focus ?? {});
+      taskGuide = chain ? { taskId: pageGuide.taskId, page: current, chain } : undefined;
+    }
+    requestRender();
+  }
+
+  // Ends the deep-button guide; the next build draws no overlay for it.
+  function endTaskGuide() {
+    if (!taskGuide && !taskGuideSpot) return;
+    taskGuide = undefined;
+    taskGuideSpot = undefined;
+    requestRender();
+  }
+
+  // The first mark of the guide's chain (nearest to the final button) that is on screen now:
+  // a control of this build (dialog controls only while a dialog is open), a guide cell of a
+  // choice grid, or a marked research-tree node. Returns a control-like target or undefined.
+  function findTaskGuideTarget(chain) {
+    for (let step = 0; step < chain.length; step += 1) {
+      const key = chain[step];
+      for (const control of controls) {
+        if (control.guide === key) return { control, step };
+        const cell = control.guideCells?.find((entry) => entry.guide === key);
+        if (cell) return { control: cell, step };
+      }
+      for (const tree of guideTrees) {
+        const node = tree?.guideTarget?.(key);
+        if (node) return { control: node, step };
+      }
+    }
+    return undefined;
+  }
+
+  // Scrolls the current scroll area so the target is wholly visible (top first when taller than
+  // the viewport) and returns its rectangle in root coordinates, clipped to what is shown; undefined
+  // when nothing of it is on the canvas.
+  function revealTaskGuideTarget(target) {
+    const { parent, x, y, width, height } = target;
+    if (!parent || parent.destroyed) return undefined;
+    let inBody = false;
+    if (scrollTarget) {
+      let container = parent;
+      while (container && container !== scrollTarget.body) container = container.parent;
+      inBody = Boolean(container);
+    }
+    if (inBody) {
+      const { body, state, height: viewHeight, pins } = scrollTarget;
+      const start = body.toLocal(parent.toGlobal({ x, y }));
+      const end = body.toLocal(parent.toGlobal({ x: x + width, y: y + height }));
+      const pinned = pinnedHeightAbove({ pins }, start.y);
+      const scroll = state.scroll ?? 0;
+      let next = scroll;
+      if (start.y < scroll + pinned || end.y - start.y > viewHeight - pinned) next = start.y - pinned;
+      else if (end.y > scroll + viewHeight) next = end.y - viewHeight;
+      if (next !== scroll) changeScroll(next, false);
+    } else {
+      // Outside a scroll area a hidden layer means the control is not shown.
+      for (let layer = parent; layer && layer !== root; layer = layer.parent) {
+        if (!layer.visible || layer.alpha <= 0) return undefined;
+      }
+    }
+    const a = root.toLocal(parent.toGlobal({ x, y }));
+    const b = root.toLocal(parent.toGlobal({ x: x + width, y: y + height }));
+    let left = Math.min(a.x, b.x);
+    let top = Math.min(a.y, b.y);
+    let right = Math.max(a.x, b.x);
+    let bottom = Math.max(a.y, b.y);
+    if (inBody) {
+      const pinned = pinnedHeightAbove({ pins: scrollTarget.pins }, scrollTarget.body.toLocal(parent.toGlobal({ x, y })).y);
+      left = Math.max(left, scrollTarget.x);
+      right = Math.min(right, scrollTarget.right);
+      top = Math.max(top, scrollTarget.y + pinned);
+      bottom = Math.min(bottom, scrollTarget.y + scrollTarget.height);
+    }
+    left = Math.max(0, left);
+    top = Math.max(0, top);
+    right = Math.min(frame.width, right);
+    bottom = Math.min(frame.height, bottom);
+    return right > left && bottom > top ? { left, top, right, bottom } : undefined;
+  }
+
+  // The deep-button guide's spotlight for this build, or undefined when the guide is not shown.
+  // While an action runs or a dialog is about to open the overlay stays without a spotlight (input
+  // held); otherwise a chain with no mark on screen ends the guide at once.
+  function taskGuideSpotlight() {
+    taskGuideSpot = undefined;
+    if (!taskGuide) return undefined;
+    if (taskGuide.page !== current || intro || !world || status?.busy || navigationMenu ||
+        (modal && modal.flow === 'game-update')) {
+      taskGuide = undefined;
+      return undefined;
+    }
+    if ((waiting && !quietWaiting) || pendingModal) return { hold: true };
+    const found = findTaskGuideTarget(taskGuide.chain);
+    const rect = found && revealTaskGuideTarget(found.control);
+    if (!rect) {
+      taskGuide = undefined;
+      return undefined;
+    }
+    taskGuideSpot = { rect, run: found.control.run, final: found.step === 0 };
+    return { rect };
+  }
+
+  // A tap during the deep-button guide: inside the spotlight it runs the lit control; the final
+  // button ends the guide. Taps elsewhere do nothing.
+  function taskGuideTap(at) {
+    const spot = taskGuideSpot;
+    if (!spot || waiting || !at) return;
+    const { rect } = spot;
+    if (at.x < rect.left || at.x > rect.right || at.y < rect.top || at.y > rect.bottom) return;
+    if (spot.final) {
+      taskGuide = undefined;
+      taskGuideSpot = undefined;
+    }
+    spot.run();
     requestRender();
   }
 
@@ -5685,6 +5844,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       if (session.tap()) markDirty();
       return;
     }
+    if (taskGuideSpot) {
+      taskGuideTap(at);
+      return;
+    }
     if (intro?.stage !== 'spotlight' || waiting || !spotlightRect) return;
     if (at && (at.x < spotlightRect.left || at.x > spotlightRect.right ||
         at.y < spotlightRect.top || at.y > spotlightRect.bottom)) return;
@@ -5710,7 +5873,23 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (overlaySession()?.finished) onboardingFinished();
     const introShown = Boolean(intro && (intro.stage === 'taskPage' ? current === '任务' : current === homePage && estateMap));
     const session = overlaySession();
-    if (!introShown && !session) return;
+    taskGuideSpot = undefined;
+    if (!introShown && !session) {
+      // The deep-button guide: dim and a lit ring with its arrow, no manager and no words.
+      const guide = taskGuideSpotlight();
+      if (!guide) return;
+      onboardingMount = mountOnboardingOverlay(root, {
+        width: frame.width, height: frame.height,
+        insetTop: layout.inset.top + 50, insetLeft: layout.inset.left, insetRight: layout.inset.right,
+        spotlight: guide.rect, dim: 0.55,
+        colors: { dim: palette.dark, card: palette.card, border: palette.border, ring: 0xfff0a9, arrow: palette.gold, arrowStroke: 0x76502a },
+        onTap: onboardingTap, markDirty,
+      });
+      // The overlay owns every tap; keyboard input does not reach the page's controls.
+      controls = [];
+      focusIndex = -1;
+      return;
+    }
     let spotlight;
     if (introShown && intro.stage === 'spotlight') {
       const bounds = estateMap.siteBounds('tasks');
@@ -6455,6 +6634,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     }
     for (const child of root.removeChildren()) child.destroy({ children: true });
     controls = [];
+    guideTrees = [];
     scrollTarget = undefined;
     if (developmentToolsEnabled) developmentTitleTarget = undefined;
     panel(root, 0, 0, frame.width, frame.height, palette.paper, null, 0);
@@ -6536,6 +6716,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     }
     if (modal && hasWorld) {
       controls = [];
+      guideTrees = [];
       const sheetBottom = frame.height - inset.bottom - 7;
       const shade = inkGraphics().rect(0, 0, frame.width, frame.height)
         .fill({ color: palette.dark, alpha: modal.variant === 'warehouse-sale' ? 0.36 : 0.64 });
@@ -6993,6 +7174,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     bannerFade = bannerFadeTarget = 0;
     bannerPage = undefined;
     pendingPageGuide = undefined;
+    taskGuide = undefined;
+    taskGuideSpot = undefined;
     managerConversations.clear();
     managerCandidates.clear();
     managerTapTimes.clear();

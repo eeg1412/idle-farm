@@ -292,35 +292,39 @@ export function reservePanel(ui, id, manager) {
     panel.item(id, itemName(id), undefined, { marketRate: marketRate(panel.w, id) });
     panel.text(t('management.warehouse.reserve.hint'));
     panel.row(t('management.warehouse.reserve.inventory'), quantity(panel.w, id));
-    panel.row(t('management.warehouse.reserve.amount'), null, { help: panel.pageHelp?.('reserve', manager) });
-    if (state.digits) panel.fullNumber(BigInt(state.digits));
-    else panel.text(t('management.warehouse.reserve.placeholder'));
-    for (const row of [['1', '2', '3'], ['4', '5', '6'], ['7', '8', '9']]) {
-      panel.buttons(row.map((digit) => ({ label: digit, onClick: () => set(state.digits + digit), disabled: state.pending })));
-    }
-    panel.buttons([
-      { label: t('management.warehouse.reserve.clear'), onClick: () => set(''), disabled: state.pending },
-      { label: '0', onClick: () => set(state.digits + '0'), disabled: state.pending },
-      { label: t('management.warehouse.reserve.delete'), onClick: () => set(state.digits.slice(0, -1)), disabled: state.pending },
-    ]);
-    panel.buttons([
-      { label: t('common.cancel'), onClick: () => panel.close(), disabled: state.pending },
-      {
-        label: t('management.warehouse.reserve.save'), tone: 'gold', disabled: state.pending || !state.digits,
-        reason: state.pending ? undefined : t('management.warehouse.reserve.needDigits'), onClick: async () => {
-          if (state.pending || !state.digits) return;
-          state.pending = true;
-          panel.refresh();
-          if (await panel.action('reserve', id, BigInt(state.digits))) {
-            panel.close();
-          } else {
-            state.pending = false;
+    // The amount row, the typed value and the keypad stay pinned together at the bottom.
+    panel.footer((footer) => {
+      footer.row(t('management.warehouse.reserve.amount'), null, { help: panel.pageHelp?.('reserve', manager) });
+      if (state.digits) footer.fullNumber(BigInt(state.digits));
+      else footer.text(t('management.warehouse.reserve.placeholder'));
+      for (const row of [['1', '2', '3'], ['4', '5', '6'], ['7', '8', '9']]) {
+        footer.buttons(row.map((digit) => ({ label: digit, onClick: () => set(state.digits + digit), disabled: state.pending })));
+      }
+      footer.buttons([
+        { label: t('management.warehouse.reserve.clear'), onClick: () => set(''), disabled: state.pending },
+        { label: '0', onClick: () => set(state.digits + '0'), disabled: state.pending },
+        { label: t('management.warehouse.reserve.delete'), onClick: () => set(state.digits.slice(0, -1)), disabled: state.pending },
+      ]);
+      footer.buttons([
+        { label: t('common.cancel'), onClick: () => panel.close(), disabled: state.pending },
+        {
+          label: t('management.warehouse.reserve.save'), tone: 'gold', disabled: state.pending || !state.digits,
+          reason: state.pending ? undefined : t('management.warehouse.reserve.needDigits'), onClick: async () => {
+            if (state.pending || !state.digits) return;
+            state.pending = true;
             panel.refresh();
-          }
+            if (await panel.action('reserve', id, BigInt(state.digits))) {
+              panel.close();
+            } else {
+              state.pending = false;
+              panel.refresh();
+            }
+          },
         },
-      },
-    ]);
+      ]);
+    });
   }, {
+    minHeight: 480,
     onKeyDown(event) {
       if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return false;
       const key = normalize(event.key);
@@ -354,7 +358,7 @@ function warehouseDetail(ui, id) {
       panel.fullNumber(value);
     }
     panel.buttons([
-      { label: t('management.warehouse.reserve.title'), onClick: () => reservePanel(panel, id, 'warehouse') },
+      { label: t('management.warehouse.reserve.title'), onClick: () => reservePanel(panel, id, 'warehouse'), guide: 'item.reserve' },
       { label: t('management.warehouse.sell'), tone: 'gold', onClick: () => salePanel(panel, id), disabled: amount <= 0n,
         reason: t('management.warehouse.noStock') },
     ]);
@@ -505,12 +509,15 @@ export function renderWarehouse(ui) {
     compactView ? 'compact' : 'large', id, name, orderBadges.map(({ label }) => label).join('\u0003'),
     String(amount), quality, price, String(rate),
   ].join('\u0004');
+  // Guide marks: the first row's details button and the first in-stock row's sell button.
+  const firstId = cards[0].id;
+  const firstStockId = cards.find(({ amount }) => amount > 0n)?.id;
   ui.scrollList(cards, (cell, { id, name, orderBadges, amount, quality, price, rate }) => {
     const open = () => warehouseDetail(ui, id);
     const drawActions = (row) => row.buttons([
-      { label: t('management.warehouse.details'), onClick: open },
+      { label: t('management.warehouse.details'), onClick: open, ...(id === firstId && { guide: 'warehouse.detail' }) },
       { label: t('management.warehouse.sell'), onClick: () => salePanel(ui, id), tone: 'gold', disabled: amount <= 0n,
-        reason: t('management.warehouse.noStock') },
+        reason: t('management.warehouse.noStock'), ...(id === firstStockId && { guide: 'warehouse.sell' }) },
     ], { style: 'production' });
     if (compactView) {
       cell.card((row) => {
@@ -1110,7 +1117,7 @@ export function renderFarmSale(ui) {
       panel.buttons([
         { label: t('management.farmSale.keepPlaying'), onClick: () => panel.close(), disabled: state.pending },
         {
-          label: t('management.farmSale.confirm'), tone: 'gold', disabled: state.pending || offer.guideLocked === true,
+          label: t('management.farmSale.confirm'), tone: 'gold', disabled: state.pending || offer.guideLocked === true, guide: 'farmSale.confirm',
           ...(offer.guideLocked === true && { reason: t(guideLockReason) }),
           onClick: async () => {
             if (state.pending || offer.guideLocked === true) return;
@@ -1129,6 +1136,6 @@ export function renderFarmSale(ui) {
         },
       ]);
     }, { variant: 'farm-sale' });
-  }, { tone: 'gold', style: 'primary',
+  }, { tone: 'gold', style: 'primary', guide: 'farmSale.open',
     ...(saleOffer.guideLocked === true && { disabled: true, reason: t(guideLockReason) }) });
 }
