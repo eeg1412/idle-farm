@@ -147,6 +147,34 @@ export default {
   C72: 'Nanmu Logs',
   // 用途：物品名称（作物原料）｜上限：全角 6／半角 11
   C73: 'Sandalwood Logs',
+  // 用途：物品名称（作物原料）｜上限：全角 6／半角 11
+  C74: 'Licorice',
+  // 用途：物品名称（作物原料）｜上限：全角 6／半角 11
+  C75: 'Ginger',
+  // 用途：物品名称（作物原料）｜上限：全角 6／半角 11
+  C76: 'Kudzu Root',
+  // 用途：物品名称（作物原料）｜上限：全角 6／半角 11
+  C77: 'Peony Root',
+  // 用途：物品名称（作物原料）｜上限：全角 6／半角 11
+  C78: 'Bupleurum',
+  // 用途：物品名称（作物原料）｜上限：全角 6／半角 11
+  C79: 'Astragalus',
+  // 用途：物品名称（作物原料）｜上限：全角 6／半角 11
+  C80: 'Dong Quai',
+  // 用途：物品名称（作物原料）｜上限：全角 6／半角 11
+  C81: 'Rehmannia',
+  // 用途：物品名称（作物原料）｜上限：全角 6／半角 11
+  C82: 'Cinnamon',
+  // 用途：物品名称（作物原料）｜上限：全角 6／半角 11
+  C83: 'Red Dates',
+  // 用途：物品名称（作物原料）｜上限：全角 6／半角 11
+  C84: 'Ginseng',
+  // 用途：物品名称（作物原料）｜上限：全角 6／半角 11
+  C85: 'Honeysuckle',
+  // 用途：物品名称（作物原料）｜上限：全角 6／半角 11
+  C86: 'Balloonflower Root',
+  // 用途：物品名称（作物原料）｜上限：全角 6／半角 11
+  C87: 'Bitter Almonds',
   // 用途：物品名称（畜牧原料）｜上限：全角 6／半角 11
   L01: 'Eggs',
   // 用途：物品名称（畜牧原料）｜上限：全角 6／半角 11
@@ -207,6 +235,10 @@ export default {
   L29: 'Silkworm Cocoons',
   // 用途：物品名称（畜牧原料）｜上限：全角 6／半角 11
   L30: 'Wagyu Beef',
+  // 用途：物品名称（畜牧原料）｜上限：全角 6／半角 11
+  L31: 'Velvet Antler',
+  // 用途：物品名称（畜牧原料）｜上限：全角 6／半角 11
+  L32: 'Black Donkey Hide',
   // 用途：物品名称（水产原料）｜上限：全角 6／半角 11
   F01: 'Crucian Carp',
   // 用途：物品名称（水产原料）｜上限：全角 6／半角 11
@@ -267,6 +299,12 @@ export default {
   F29: 'Monkfish',
   // 用途：物品名称（水产原料）｜上限：全角 6／半角 11
   F30: 'Bluefin Tuna',
+  // 用途：物品名称（水产原料）｜上限：全角 6／半角 11
+  F31: 'Oyster',
+  // 用途：物品名称（水产原料）｜上限：全角 6／半角 11
+  F32: 'Chinese Softshell Turtle',
+  // 用途：物品名称（水产原料）｜上限：全角 6／半角 11
+  F33: 'Cuttlefish',
   // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
   I01: 'Flour',
   // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
@@ -541,6 +579,42 @@ export default {
   I136: 'Sandalwood Boards',
   // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
   I137: 'Sandalwood Powder',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I138: 'Roasted Licorice Slices',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I139: 'Dried Ginger Slices',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I140: 'Kudzu Powder',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I141: 'Toasted Peony Root Slices',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I142: 'Vinegar-Cured Bupleurum',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I143: 'Roasted Astragalus Slices',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I144: 'Wine-Cured Dong Quai',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I145: 'Prepared Rehmannia Paste',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I146: 'Crushed Cinnamon',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I147: 'Date Paste',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I148: 'Red Ginseng Slices',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I149: 'Honeysuckle Distillate',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I150: 'Ginger-Date-Cinnamon Brew',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I151: 'Siwu Herbal Paste',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I152: 'Ginseng-Astragalus Brew',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I153: 'Bupleurum-Peony Paste',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I154: 'Balloonflower Root Powder',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I155: 'Bitter Almond Meal',
   // 用途：物品名称（畜牧中间产物）｜上限：全角 6／半角 11
   IL01: 'Liquid Whole Eggs',
   // 用途：物品名称（畜牧中间产物）｜上限：全角 6／半角 11
@@ -601,6 +675,10 @@ export default {
   IL29: 'Raw Silk',
   // 用途：物品名称（畜牧中间产物）｜上限：全角 6／半角 11
   IL30: 'Sliced Wagyu',
+  // 用途：物品名称（畜牧中间产物）｜上限：全角 6／半角 11
+  IL31: 'Velvet Antler Slices',
+  // 用途：物品名称（畜牧中间产物）｜上限：全角 6／半角 11
+  IL32: 'Ejiao Blocks',
   // 用途：物品名称（水产中间产物）｜上限：全角 6／半角 11
   IF01: 'Minced Crucian Carp',
   // 用途：物品名称（水产中间产物）｜上限：全角 6／半角 11
@@ -661,6 +739,12 @@ export default {
   IF29: 'Monkfish Liver',
   // 用途：物品名称（水产中间产物）｜上限：全角 6／半角 11
   IF30: 'Tuna Belly',
+  // 用途：物品名称（水产中间产物）｜上限：全角 6／半角 11
+  IF31: 'Calcined Oyster Shell Powder',
+  // 用途：物品名称（水产中间产物）｜上限：全角 6／半角 11
+  IF32: 'Vinegar-Cured Turtle Shell',
+  // 用途：物品名称（水产中间产物）｜上限：全角 6／半角 11
+  IF33: 'Cuttlebone Powder',
   // 用途：物品名称（农业商品）｜上限：全角 6／半角 11
   P01: 'Bagged Country Bread',
   // 用途：物品名称（农业商品）｜上限：全角 6／半角 11
@@ -1041,6 +1125,32 @@ export default {
   P189: 'Cartoned Nanmu-Camphor Storage Chest',
   // 用途：物品名称（农业商品）｜上限：全角 6／半角 11
   P190: 'Sandalwood Carving Gift Box',
+  // 用途：物品名称（农业商品）｜上限：全角 6／半角 11
+  P191: 'Shakuyakukanzoto Sachet',
+  // 用途：物品名称（农业商品）｜上限：全角 6／半角 11
+  P192: 'Keishito Box',
+  // 用途：物品名称（农业商品）｜上限：全角 6／半角 11
+  P193: 'Kakkonto Sachet',
+  // 用途：物品名称（农业商品）｜上限：全角 6／半角 11
+  P194: 'Shosaikoto Box',
+  // 用途：物品名称（农业商品）｜上限：全角 6／半角 11
+  P195: 'Tokishakuyakusan Sachet',
+  // 用途：物品名称（农业商品）｜上限：全角 6／半角 11
+  P196: 'Kamishoyosan Box',
+  // 用途：物品名称（农业商品）｜上限：全角 6／半角 11
+  P197: 'Hachimijiogan Box',
+  // 用途：物品名称（农业商品）｜上限：全角 6／半角 11
+  P198: 'Hochuekkito Box',
+  // 用途：物品名称（农业商品）｜上限：全角 6／半角 11
+  P199: 'Juzentaihoto Gift Box',
+  // 用途：物品名称（农业商品）｜上限：全角 6／半角 11
+  P200: 'Ryukakusan Box',
+  // 用途：物品名称（农业商品）｜上限：全角 6／半角 11
+  P201: 'Yupingfeng Granules Sachet',
+  // 用途：物品名称（农业商品）｜上限：全角 6／半角 11
+  P202: 'Liuwei Dihuang Pills Box',
+  // 用途：物品名称（农业商品）｜上限：全角 6／半角 11
+  P203: 'Shengmai Drink Box',
   // 用途：物品名称（畜牧商品）｜上限：全角 6／半角 11
   PL01: 'Sealed Egg Custard Cup',
   // 用途：物品名称（畜牧商品）｜上限：全角 6／半角 11
@@ -1271,6 +1381,18 @@ export default {
   PD34: 'Canned Cured Bama Pork and Swamp Eel Stew',
   // 用途：物品名称（双来源复合商品）｜上限：全角 6／半角 11
   PD35: 'Wagyu and Tuna Gift Box',
+  // 用途：物品名称（双来源复合商品）｜上限：全角 6／半角 11
+  PD36: 'Shakanzoto Box',
+  // 用途：物品名称（双来源复合商品）｜上限：全角 6／半角 11
+  PD37: 'Unkeito Box',
+  // 用途：物品名称（双来源复合商品）｜上限：全角 6／半角 11
+  PD38: 'Compound Ejiao Syrup Box',
+  // 用途：物品名称（双来源复合商品）｜上限：全角 6／半角 11
+  PD39: 'Anchusan Sachet',
+  // 用途：物品名称（双来源复合商品）｜上限：全角 6／半角 11
+  PD40: 'Wubei Powder Sachet',
+  // 用途：物品名称（双来源复合商品）｜上限：全角 6／半角 11
+  PD41: 'Biejia Jian Pills Box',
   // 用途：物品名称（三来源复合商品）｜上限：全角 6／半角 11
   PT01: 'Crucian Milk and Egg Puff Bag',
   // 用途：物品名称（三来源复合商品）｜上限：全角 6／半角 11
@@ -1381,6 +1503,12 @@ export default {
   PT54: 'Boxed Fir-Plank Bama Pork and Grouper',
   // 用途：物品名称（三来源复合商品）｜上限：全角 6／半角 11
   PT55: 'Sandalwood Gift Box Wagyu and Tuna Feast',
+  // 用途：物品名称（三来源复合商品）｜上限：全角 6／半角 11
+  PT56: 'Wuji Baifeng Pills Box',
+  // 用途：物品名称（三来源复合商品）｜上限：全角 6／半角 11
+  PT57: 'Dading Fengzhu Box',
+  // 用途：物品名称（三来源复合商品）｜上限：全角 6／半角 11
+  PT58: 'Ginseng-Antler Ejiao Paste Gift Box',
   // 用途：物品名称（矿业原料）｜上限：全角 6／半角 11
   M01: 'Rock Salt',
   // 用途：物品名称（矿业原料）｜上限：全角 6／半角 11
@@ -1441,6 +1569,16 @@ export default {
   M29: 'Rough Sapphire',
   // 用途：物品名称（矿业原料）｜上限：全角 6／半角 11
   M30: 'Rough Diamond',
+  // 用途：物品名称（矿业原料）｜上限：全角 6／半角 11
+  M31: 'Raw Gypsum',
+  // 用途：物品名称（矿业原料）｜上限：全角 6／半角 11
+  M32: 'Raw Talc',
+  // 用途：物品名称（矿业原料）｜上限：全角 6／半角 11
+  M33: 'Mirabilite Ore',
+  // 用途：物品名称（矿业原料）｜上限：全角 6／半角 11
+  M34: 'Magnetite Ore',
+  // 用途：物品名称（矿业原料）｜上限：全角 6／半角 11
+  M35: 'Hematite Ore',
   // 用途：物品名称（矿业中间产物）｜上限：全角 6／半角 11
   IM01: 'Refined Salt',
   // 用途：物品名称（矿业中间产物）｜上限：全角 6／半角 11
@@ -1513,6 +1651,16 @@ export default {
   IM35: 'Sapphire Blank',
   // 用途：物品名称（矿业中间产物）｜上限：全角 6／半角 11
   IM36: 'Diamond Blank',
+  // 用途：物品名称（矿业中间产物）｜上限：全角 6／半角 11
+  IM37: 'Raw Gypsum Powder',
+  // 用途：物品名称（矿业中间产物）｜上限：全角 6／半角 11
+  IM38: 'Levigated Talc Powder',
+  // 用途：物品名称（矿业中间产物）｜上限：全角 6／半角 11
+  IM39: 'Refined Mirabilite',
+  // 用途：物品名称（矿业中间产物）｜上限：全角 6／半角 11
+  IM40: 'Calcined Magnetite Powder',
+  // 用途：物品名称（矿业中间产物）｜上限：全角 6／半角 11
+  IM41: 'Calcined Hematite Powder',
   // 用途：物品名称（矿业商品）｜上限：全角 6／半角 11
   PM01: 'Cast-Iron Coal Stove Carton',
   // 用途：物品名称（矿业商品）｜上限：全角 6／半角 11
@@ -1679,4 +1827,28 @@ export default {
   PM82: 'Sandalwood Porcelain Tea, Cod and Kumis Gift Box',
   // 用途：物品名称（矿业商品）｜上限：全角 6／半角 11
   PM83: 'Manor Four Corners Feast Gift Box',
+  // 用途：物品名称（矿业商品）｜上限：全角 6／半角 11
+  PM84: 'Maxing Ganshi Decoction Sachet',
+  // 用途：物品名称（矿业商品）｜上限：全角 6／半角 11
+  PM85: 'Byakkokaninjinto Box',
+  // 用途：物品名称（矿业商品）｜上限：全角 6／半角 11
+  PM86: 'Bofutsushosan Sachet',
+  // 用途：物品名称（矿业商品）｜上限：全角 6／半角 11
+  PM87: 'Xuanfu Daizhe Decoction Box',
+  // 用途：物品名称（矿业商品）｜上限：全角 6／半角 11
+  PM88: 'Honeysuckle Distillate Bottle',
+  // 用途：物品名称（矿业商品）｜上限：全角 6／半角 11
+  PM89: 'Erlong Zuoci Pills Bottle',
+  // 用途：物品名称（矿业商品）｜上限：全角 6／半角 11
+  PM90: 'Choreito Box',
+  // 用途：物品名称（矿业商品）｜上限：全角 6／半角 11
+  PM91: 'Honey Loquat Syrup Bottle',
+  // 用途：物品名称（矿业商品）｜上限：全角 6／半角 11
+  PM92: 'Dong Quai Ginger Lamb Soup Tin Can',
+  // 用途：物品名称（矿业商品）｜上限：全角 6／半角 11
+  PM93: 'Oyster-Magnetite Anshen Pills Bottle',
+  // 用途：物品名称（矿业商品）｜上限：全角 6／半角 11
+  PM94: 'Gypsum-Turtle Shell Paste Box',
+  // 用途：物品名称（矿业商品）｜上限：全角 6／半角 11
+  PM95: 'Magnetite Oyster Ginseng-Antler Pills Gift Box',
 };

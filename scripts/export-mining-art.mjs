@@ -45,8 +45,8 @@ if (registrationStageFlag !== -1 && (!contentExpansion || !registrationStage || 
 }
 const idsInRange = (prefix, first, last) =>
  Array.from({length:last-first+1}, (_,index) => prefix+String(first+index).padStart(2,'0'));
-const expandedOres = idsInRange('M',11,30);
-const expandedItems = [...expandedOres, ...idsInRange('IM',17,36), ...idsInRange('PM',24,83)];
+const expandedOres = idsInRange('M',11,35);
+const expandedItems = [...expandedOres, ...idsInRange('IM',17,41), ...idsInRange('PM',24,95)];
 const uiNames = ['mining-tab','facility-empty-mine','mining-buy','mining-upgrade','mining-yield','mining-research','mining-processing','mining-cycle','mining-refining'];
 const registryPath = file('assets/mining/registration.json');
 const visualsPath = file('src/content/mining-visuals.json');

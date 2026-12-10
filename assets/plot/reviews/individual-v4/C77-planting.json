@@ -1,0 +1,102 @@
+{
+  "source": "assets/plot/crop-layout.json#fieldGeometry",
+  "rows": 9,
+  "projection": {
+    "mode": "field-homography",
+    "rowVanishingPoint": [
+      -697.049,
+      -81.083
+    ],
+    "columnVanishingPoint": [
+      866.308,
+      -148.178
+    ],
+    "origin": [
+      203.477,
+      68.01
+    ],
+    "depthPerUnit": -0.0444738,
+    "columnSpacingU": 0.55,
+    "columnInsetU": 0.2,
+    "rows": [
+      {
+        "index": 0,
+        "v": -0.5
+      },
+      {
+        "index": 1,
+        "v": 0.5
+      },
+      {
+        "index": 2,
+        "v": 1.5
+      },
+      {
+        "index": 3,
+        "v": 2.5
+      },
+      {
+        "index": 4,
+        "v": 3.5
+      },
+      {
+        "index": 5,
+        "v": 4.5
+      },
+      {
+        "index": 6,
+        "v": 5.5
+      },
+      {
+        "index": 7,
+        "v": 6.5
+      },
+      {
+        "index": 8,
+        "v": 7.5
+      }
+    ],
+    "columns": [
+      {
+        "index": 0,
+        "u": 0.2
+      },
+      {
+        "index": 1,
+        "u": 0.732222
+      },
+      {
+        "index": 2,
+        "u": 1.264444
+      },
+      {
+        "index": 3,
+        "u": 1.796667
+      },
+      {
+        "index": 4,
+        "u": 2.328889
+      },
+      {
+        "index": 5,
+        "u": 2.861111
+      },
+      {
+        "index": 6,
+        "u": 3.393333
+      },
+      {
+        "index": 7,
+        "u": 3.925556
+      },
+      {
+        "index": 8,
+        "u": 4.457778
+      },
+      {
+        "index": 9,
+        "u": 4.99
+      }
+    ]
+  }
+}

@@ -313,3 +313,71 @@
 | 鳕鱼 | マダラ | 養殖魚 | 模型知识 |
 | 石斑鱼 | チャイロマルハタ | 養殖魚 | [JAMSTEC・チャイロマルハタ](https://www.godac.jamstec.go.jp/bismal/j/view/9004760) |
 | 鮟鱇 | キアンコウ | 養殖魚 | 模型知识 |
+
+## 汉方与中药品项
+
+| 原文 | 译名 | 类别 | 依据 |
+| --- | --- | --- | --- |
+| 甘草 | 甘草 | 药材与加工物 | 模型知识 |
+| 生姜 | 生ショウガ | 药材与加工物 | 模型知识 |
+| 葛根 | 葛根 | 药材与加工物 | 模型知识 |
+| 芍药 | 芍薬 | 药材与加工物 | 模型知识 |
+| 柴胡 | 柴胡 | 药材与加工物 | 模型知识 |
+| 黄芪 | 黄耆 | 药材与加工物 | 模型知识 |
+| 当归 | 当帰 | 药材与加工物 | 模型知识 |
+| 地黄 | 地黄 | 药材与加工物 | 模型知识 |
+| 肉桂 | 肉桂 | 药材与加工物 | 模型知识 |
+| 红枣 | ナツメ | 药材与加工物 | 模型知识 |
+| 人参 | 人参 | 药材与加工物 | 模型知识 |
+| 金银花 | 金銀花 | 药材与加工物 | 模型知识 |
+| 桔梗 | 桔梗 | 药材与加工物 | 模型知识 |
+| 苦杏仁 | 杏仁 | 药材与加工物 | 模型知识 |
+| 鹿茸 | 鹿茸 | 药材与加工物 | 模型知识 |
+| 乌驴皮 | 黒ロバの皮 | 药材与加工物 | 模型知识 |
+| 牡蛎 | カキ | 药材与加工物 | 模型知识 |
+| 中华鳖 | シナスッポン | 药材与加工物 | 模型知识 |
+| 乌贼 | コウイカ | 药材与加工物 | 模型知识 |
+| 石膏原矿 | 石膏原石 | 药材与加工物 | 模型知识 |
+| 滑石原矿 | 滑石原石 | 药材与加工物 | 模型知识 |
+| 芒硝原矿 | 芒硝原石 | 药材与加工物 | 模型知识 |
+| 磁石原矿 | 磁石原石 | 药材与加工物 | 模型知识 |
+| 赭石原矿 | 代赭石原石 | 药材与加工物 | 模型知识 |
+| 四物药膏 | 四物膏 | 药材与加工物 | 模型知识 |
+| 阿胶块 | 阿膠の塊 | 药材与加工物 | 模型知识 |
+| 海螵蛸粉 | 海螵蛸粉 | 药材与加工物 | 模型知识 |
+| 芍药甘草汤 | 芍薬甘草湯 | 配方名 | [JP XVIII](https://www.mhlw.go.jp/content/11120000/000788459.pdf#page=97) |
+| 桂枝汤 | 桂枝湯 | 配方名 | [MHLW](https://www.mhlw.go.jp/file/06-Seisakujouhou-11120000-Iyakushokuhinkyoku/0000160072.pdf) |
+| 葛根汤 | 葛根湯 | 配方名 | [JP XVIII](https://www.mhlw.go.jp/content/11120000/000788459.pdf) |
+| 小柴胡汤 | 小柴胡湯 | 配方名 | [MHLW](https://www.mhlw.go.jp/file/06-Seisakujouhou-11120000-Iyakushokuhinkyoku/0000160072.pdf) |
+| 当归芍药散 | 当帰芍薬散 | 配方名 | [JP XVIII Supplement II](https://www.mhlw.go.jp/web/t_doc?dataId=00tc8617&dataType=1&pageNo=1) |
+| 加味逍遥散 | 加味逍遙散 | 配方名 | [JP XVIII](https://www.mhlw.go.jp/web/t_doc?dataId=00tc5961&dataType=1&pageNo=1) |
+| 八味地黄丸 | 八味地黄丸 | 配方名 | [MHLW](https://www.mhlw.go.jp/file/06-Seisakujouhou-11120000-Iyakushokuhinkyoku/0000160072.pdf) |
+| 补中益气汤 | 補中益気湯 | 配方名 | [MHLW](https://www.mhlw.go.jp/file/06-Seisakujouhou-11120000-Iyakushokuhinkyoku/0000160072.pdf) |
+| 十全大补汤 | 十全大補湯 | 配方名 | [MHLW](https://www.mhlw.go.jp/file/06-Seisakujouhou-11120000-Iyakushokuhinkyoku/0000160072.pdf) |
+| 龙角散 | 龍角散 | 配方名 | [Ryukakusan](https://www.ryukakusan.co.jp/ryukakusan/jp) |
+| 玉屏风颗粒 | 玉屏風顆粒 | 配方名 | 模型知识 |
+| 六味地黄丸 | 六味地黄丸 | 配方名 | 模型知识 |
+| 生脉饮 | 生脈飲 | 配方名 | 模型知识 |
+| 炙甘草汤 | 炙甘草湯 | 配方名 | [MHLW](https://www.mhlw.go.jp/file/06-Seisakujouhou-11120000-Iyakushokuhinkyoku/0000160072.pdf) |
+| 温经汤 | 温経湯 | 配方名 | [MHLW](https://www.mhlw.go.jp/file/06-Seisakujouhou-11120000-Iyakushokuhinkyoku/0000160072.pdf) |
+| 复方阿胶浆 | 複方阿膠漿 | 配方名 | 模型知识 |
+| 安中散 | 安中散 | 配方名 | [MHLW](https://www.mhlw.go.jp/file/06-Seisakujouhou-11120000-Iyakushokuhinkyoku/0000160072.pdf) |
+| 乌贝散 | 烏貝散 | 配方名 | 模型知识 |
+| 鳖甲煎丸 | 鼈甲煎丸 | 配方名 | 模型知识 |
+| 乌鸡白凤丸 | 烏鶏白鳳丸 | 配方名 | [Kandokanpo](https://www.kandokanpo.com/articles/7) |
+| 大定风珠 | 大定風珠 | 配方名 | [Seishindo](https://www.seishin-do.co.jp/kampo/dictionary/02ta/) |
+| 参茸阿胶滋补膏 | 参茸阿膠滋補膏 | 配方名 | [本批式样](../tasks/2026-12-10-kampo-tcm-recipes.md) |
+| 麻杏甘石汤 | 麻杏甘石湯 | 配方名 | [MHLW](https://www.mhlw.go.jp/file/06-Seisakujouhou-11120000-Iyakushokuhinkyoku/0000160072.pdf) |
+| 白虎加人参汤 | 白虎加人参湯 | 配方名 | [MHLW](https://www.mhlw.go.jp/file/06-Seisakujouhou-11120000-Iyakushokuhinkyoku/0000160072.pdf) |
+| 防风通圣散 | 防風通聖散 | 配方名 | [MHLW](https://www.mhlw.go.jp/file/06-Seisakujouhou-11120000-Iyakushokuhinkyoku/0000160072.pdf) |
+| 旋覆代赭汤 | 旋覆代赭湯 | 配方名 | [Seishindo](https://www.seishin-do.co.jp/kampo/dictionary/02sa/) |
+| 金银花露 | 金銀花露 | 配方名 | 模型知识 |
+| 耳聋左慈丸 | 耳聾左慈丸 | 配方名 | 模型知识 |
+| 猪苓汤 | 猪苓湯 | 配方名 | [MHLW](https://www.mhlw.go.jp/file/06-Seisakujouhou-11120000-Iyakushokuhinkyoku/0000160072.pdf) |
+| 蜜炼枇杷膏 | 蜜煉枇杷膏 | 配方名 | [本批式样](../tasks/2026-12-10-kampo-tcm-recipes.md) |
+| 当归生姜羊肉汤 | 当帰生姜羊肉湯 | 配方名 | 模型知识 |
+| 牡蛎磁石安神丸 | 牡蛎磁石安神丸 | 配方名 | [本批式样](../tasks/2026-12-10-kampo-tcm-recipes.md) |
+| 石膏鳖甲清热膏 | 石膏鼈甲清熱膏 | 配方名 | [本批式样](../tasks/2026-12-10-kampo-tcm-recipes.md) |
+| 磁牡参茸安神丸 | 磁牡参茸安神丸 | 配方名 | [本批式样](../tasks/2026-12-10-kampo-tcm-recipes.md) |
+| 马鹿 | アカシカ | 养殖对象 | [Nipponica](https://kotobank.jp/word/%E3%81%82%E3%81%8B%E3%81%97%E3%81%8B-3140539) |
+| 乌头驴 | 黒毛ロバ | 养殖对象 | 未证实，按毛色与动物名描述 |

@@ -1,0 +1,602 @@
+{
+  "alphaFloor": 38,
+  "maxPlantExtent": 280,
+  "cuts": {
+    "C75": {
+      "sown": {
+        "path": "assets/plot/crop-atlases/C74-C87/C74-C77-v1.png",
+        "bounds": {
+          "left": 0,
+          "top": 290,
+          "width": 247,
+          "height": 300
+        }
+      },
+      "seedling": {
+        "path": "assets/plot/crop-atlases/C74-C87/C74-C77-v1.png",
+        "bounds": {
+          "left": 247,
+          "top": 290,
+          "width": 293,
+          "height": 300
+        }
+      },
+      "growing": {
+        "path": "assets/plot/crop-atlases/C74-C87/C74-C77-v1.png",
+        "bounds": {
+          "left": 540,
+          "top": 290,
+          "width": 350,
+          "height": 300
+        }
+      },
+      "mature": {
+        "path": "assets/plot/crop-atlases/C74-C87/C74-C77-v1.png",
+        "bounds": {
+          "left": 890,
+          "top": 290,
+          "width": 375,
+          "height": 300
+        }
+      }
+    },
+    "C76": {
+      "sown": {
+        "path": "assets/plot/crop-atlases/C74-C87/C74-C77-v1.png",
+        "bounds": {
+          "left": 0,
+          "top": 590,
+          "width": 247,
+          "height": 310
+        }
+      },
+      "seedling": {
+        "path": "assets/plot/crop-atlases/C74-C87/C74-C77-v1.png",
+        "bounds": {
+          "left": 247,
+          "top": 590,
+          "width": 293,
+          "height": 310
+        }
+      },
+      "growing": {
+        "path": "assets/plot/crop-atlases/C74-C87/C74-C77-v1.png",
+        "bounds": {
+          "left": 540,
+          "top": 590,
+          "width": 350,
+          "height": 310
+        }
+      },
+      "mature": {
+        "path": "assets/plot/crop-atlases/C74-C87/C74-C77-v1.png",
+        "bounds": {
+          "left": 890,
+          "top": 590,
+          "width": 375,
+          "height": 310
+        }
+      }
+    },
+    "C77": {
+      "sown": {
+        "path": "assets/plot/crop-atlases/C74-C87/C74-C77-v1.png",
+        "bounds": {
+          "left": 0,
+          "top": 900,
+          "width": 247,
+          "height": 343
+        }
+      },
+      "seedling": {
+        "path": "assets/plot/crop-atlases/C74-C87/C74-C77-v1.png",
+        "bounds": {
+          "left": 247,
+          "top": 900,
+          "width": 293,
+          "height": 343
+        }
+      },
+      "growing": {
+        "path": "assets/plot/crop-atlases/C74-C87/C74-C77-v1.png",
+        "bounds": {
+          "left": 540,
+          "top": 900,
+          "width": 350,
+          "height": 343
+        }
+      },
+      "mature": {
+        "path": "assets/plot/crop-atlases/C74-C87/C74-C77-v1.png",
+        "bounds": {
+          "left": 890,
+          "top": 900,
+          "width": 375,
+          "height": 343
+        }
+      }
+    },
+    "C79": {
+      "sown": {
+        "path": "assets/plot/crop-atlases/C74-C87/C79-C81-sown-v2.png",
+        "bounds": {
+          "left": 0,
+          "top": 0,
+          "width": 724,
+          "height": 724
+        }
+      },
+      "seedling": {
+        "path": "assets/plot/crop-atlases/C74-C87/C78-C81-v1.png",
+        "bounds": {
+          "left": 245,
+          "top": 310,
+          "width": 277,
+          "height": 294
+        }
+      },
+      "growing": {
+        "path": "assets/plot/crop-atlases/C74-C87/C78-C81-v1.png",
+        "bounds": {
+          "left": 522,
+          "top": 310,
+          "width": 353,
+          "height": 294
+        }
+      },
+      "mature": {
+        "path": "assets/plot/crop-atlases/C74-C87/C78-C81-v1.png",
+        "bounds": {
+          "left": 875,
+          "top": 310,
+          "width": 379,
+          "height": 294
+        }
+      }
+    },
+    "C80": {
+      "sown": {
+        "path": "assets/plot/crop-atlases/C74-C87/C79-C81-sown-v2.png",
+        "bounds": {
+          "left": 724,
+          "top": 0,
+          "width": 724,
+          "height": 724
+        }
+      },
+      "seedling": {
+        "path": "assets/plot/crop-atlases/C74-C87/C78-C81-v1.png",
+        "bounds": {
+          "left": 245,
+          "top": 604,
+          "width": 277,
+          "height": 316
+        }
+      },
+      "growing": {
+        "path": "assets/plot/crop-atlases/C74-C87/C78-C81-v1.png",
+        "bounds": {
+          "left": 522,
+          "top": 604,
+          "width": 353,
+          "height": 316
+        }
+      },
+      "mature": {
+        "path": "assets/plot/crop-atlases/C74-C87/C78-C81-v1.png",
+        "bounds": {
+          "left": 875,
+          "top": 604,
+          "width": 379,
+          "height": 316
+        }
+      }
+    },
+    "C81": {
+      "sown": {
+        "path": "assets/plot/crop-atlases/C74-C87/C79-C81-sown-v2.png",
+        "bounds": {
+          "left": 1448,
+          "top": 0,
+          "width": 724,
+          "height": 724
+        }
+      },
+      "seedling": {
+        "path": "assets/plot/crop-atlases/C74-C87/C78-C81-v1.png",
+        "bounds": {
+          "left": 245,
+          "top": 920,
+          "width": 277,
+          "height": 334
+        }
+      },
+      "growing": {
+        "path": "assets/plot/crop-atlases/C74-C87/C78-C81-v1.png",
+        "bounds": {
+          "left": 522,
+          "top": 920,
+          "width": 353,
+          "height": 334
+        }
+      },
+      "mature": {
+        "path": "assets/plot/crop-atlases/C74-C87/C78-C81-v1.png",
+        "bounds": {
+          "left": 875,
+          "top": 920,
+          "width": 379,
+          "height": 334
+        }
+      }
+    },
+    "C82": {
+      "sown": {
+        "path": "assets/plot/crop-atlases/C74-C87/C82-C83-v1.png",
+        "bounds": {
+          "left": 0,
+          "top": 0,
+          "width": 330,
+          "height": 444
+        }
+      },
+      "seedling": {
+        "path": "assets/plot/crop-atlases/C74-C87/C82-C83-v1.png",
+        "bounds": {
+          "left": 330,
+          "top": 0,
+          "width": 410,
+          "height": 444
+        }
+      },
+      "growing": {
+        "path": "assets/plot/crop-atlases/C74-C87/C82-C83-v1.png",
+        "bounds": {
+          "left": 740,
+          "top": 0,
+          "width": 465,
+          "height": 444
+        }
+      },
+      "mature": {
+        "path": "assets/plot/crop-atlases/C74-C87/C82-C83-v1.png",
+        "bounds": {
+          "left": 1205,
+          "top": 0,
+          "width": 569,
+          "height": 444
+        }
+      },
+      "bare": {
+        "path": "assets/plot/repeat-harvest/kampo-tcm/C82-C83-bare-v1.png",
+        "bounds": {
+          "left": 0,
+          "top": 0,
+          "width": 991,
+          "height": 793
+        },
+        "normalizedSheet": "assets/plot/repeat-harvest/kampo-tcm/C82-C83-bare-v1-normalized.png",
+        "cell": {
+          "left": 0,
+          "top": 0,
+          "width": 320,
+          "height": 320
+        }
+      }
+    },
+    "C83": {
+      "sown": {
+        "path": "assets/plot/crop-atlases/C74-C87/C82-C83-v1.png",
+        "bounds": {
+          "left": 0,
+          "top": 444,
+          "width": 330,
+          "height": 443
+        }
+      },
+      "seedling": {
+        "path": "assets/plot/crop-atlases/C74-C87/C82-C83-v1.png",
+        "bounds": {
+          "left": 330,
+          "top": 444,
+          "width": 410,
+          "height": 443
+        }
+      },
+      "growing": {
+        "path": "assets/plot/crop-atlases/C74-C87/C82-C83-v1.png",
+        "bounds": {
+          "left": 740,
+          "top": 444,
+          "width": 465,
+          "height": 443
+        }
+      },
+      "mature": {
+        "path": "assets/plot/crop-atlases/C74-C87/C82-C83-v1.png",
+        "bounds": {
+          "left": 1205,
+          "top": 444,
+          "width": 569,
+          "height": 443
+        }
+      },
+      "bare": {
+        "path": "assets/plot/repeat-harvest/kampo-tcm/C82-C83-bare-v1.png",
+        "bounds": {
+          "left": 0,
+          "top": 793,
+          "width": 991,
+          "height": 795
+        },
+        "normalizedSheet": "assets/plot/repeat-harvest/kampo-tcm/C82-C83-bare-v1-normalized.png",
+        "cell": {
+          "left": 0,
+          "top": 320,
+          "width": 320,
+          "height": 320
+        }
+      }
+    },
+    "C84": {
+      "sown": {
+        "path": "assets/plot/crop-atlases/C74-C87/C84-C87-v1.png",
+        "bounds": {
+          "left": 0,
+          "top": 0,
+          "width": 239,
+          "height": 330
+        }
+      },
+      "seedling": {
+        "path": "assets/plot/crop-atlases/C74-C87/C84-C87-v1.png",
+        "bounds": {
+          "left": 239,
+          "top": 0,
+          "width": 273,
+          "height": 330
+        }
+      },
+      "growing": {
+        "path": "assets/plot/crop-atlases/C74-C87/C84-C87-v1.png",
+        "bounds": {
+          "left": 512,
+          "top": 0,
+          "width": 315,
+          "height": 330
+        }
+      },
+      "mature": {
+        "path": "assets/plot/crop-atlases/C74-C87/C84-C86-mature-v2.png",
+        "bounds": {
+          "left": 0,
+          "top": 0,
+          "width": 887,
+          "height": 887
+        }
+      }
+    },
+    "C85": {
+      "sown": {
+        "path": "assets/plot/crop-atlases/C74-C87/C84-C87-v1.png",
+        "bounds": {
+          "left": 0,
+          "top": 330,
+          "width": 239,
+          "height": 275
+        }
+      },
+      "seedling": {
+        "path": "assets/plot/crop-atlases/C74-C87/C84-C87-v1.png",
+        "bounds": {
+          "left": 239,
+          "top": 330,
+          "width": 273,
+          "height": 275
+        }
+      },
+      "growing": {
+        "path": "assets/plot/crop-atlases/C74-C87/C84-C87-v1.png",
+        "bounds": {
+          "left": 512,
+          "top": 330,
+          "width": 315,
+          "height": 275
+        }
+      },
+      "mature": {
+        "path": "assets/plot/crop-atlases/C74-C87/C84-C87-v1.png",
+        "bounds": {
+          "left": 827,
+          "top": 330,
+          "width": 434,
+          "height": 275
+        }
+      },
+      "bare": {
+        "path": "assets/plot/repeat-harvest/kampo-tcm/C85-C87-bare-v1.png",
+        "bounds": {
+          "left": 0,
+          "top": 0,
+          "width": 1004,
+          "height": 780
+        },
+        "normalizedSheet": "assets/plot/repeat-harvest/kampo-tcm/C85-C87-bare-v1-normalized.png",
+        "cell": {
+          "left": 0,
+          "top": 0,
+          "width": 320,
+          "height": 320
+        }
+      }
+    },
+    "C86": {
+      "sown": {
+        "path": "assets/plot/crop-atlases/C74-C87/C84-C87-v1.png",
+        "bounds": {
+          "left": 0,
+          "top": 605,
+          "width": 239,
+          "height": 320
+        }
+      },
+      "seedling": {
+        "path": "assets/plot/crop-atlases/C74-C87/C84-C87-v1.png",
+        "bounds": {
+          "left": 239,
+          "top": 605,
+          "width": 273,
+          "height": 320
+        }
+      },
+      "growing": {
+        "path": "assets/plot/crop-atlases/C74-C87/C84-C87-v1.png",
+        "bounds": {
+          "left": 512,
+          "top": 605,
+          "width": 315,
+          "height": 320
+        }
+      },
+      "mature": {
+        "path": "assets/plot/crop-atlases/C74-C87/C84-C86-mature-v2.png",
+        "bounds": {
+          "left": 887,
+          "top": 0,
+          "width": 887,
+          "height": 887
+        }
+      }
+    },
+    "C87": {
+      "sown": {
+        "path": "assets/plot/crop-atlases/C74-C87/C84-C87-v1.png",
+        "bounds": {
+          "left": 0,
+          "top": 925,
+          "width": 239,
+          "height": 322
+        }
+      },
+      "seedling": {
+        "path": "assets/plot/crop-atlases/C74-C87/C84-C87-v1.png",
+        "bounds": {
+          "left": 239,
+          "top": 925,
+          "width": 273,
+          "height": 322
+        }
+      },
+      "growing": {
+        "path": "assets/plot/crop-atlases/C74-C87/C84-C87-v1.png",
+        "bounds": {
+          "left": 512,
+          "top": 925,
+          "width": 315,
+          "height": 322
+        }
+      },
+      "mature": {
+        "path": "assets/plot/crop-atlases/C74-C87/C84-C87-v1.png",
+        "bounds": {
+          "left": 827,
+          "top": 925,
+          "width": 434,
+          "height": 322
+        }
+      },
+      "bare": {
+        "path": "assets/plot/repeat-harvest/kampo-tcm/C85-C87-bare-v1.png",
+        "bounds": {
+          "left": 0,
+          "top": 780,
+          "width": 1004,
+          "height": 787
+        },
+        "normalizedSheet": "assets/plot/repeat-harvest/kampo-tcm/C85-C87-bare-v1-normalized.png",
+        "cell": {
+          "left": 0,
+          "top": 320,
+          "width": 320,
+          "height": 320
+        }
+      }
+    },
+    "C74": {
+      "sown": {
+        "path": "assets/plot/crop-atlases/C74-C87/C74-v2.png",
+        "bounds": {
+          "left": 0,
+          "top": 0,
+          "width": 384,
+          "height": 724
+        }
+      },
+      "seedling": {
+        "path": "assets/plot/crop-atlases/C74-C87/C74-v2.png",
+        "bounds": {
+          "left": 384,
+          "top": 0,
+          "width": 346,
+          "height": 724
+        }
+      },
+      "growing": {
+        "path": "assets/plot/crop-atlases/C74-C87/C74-v2.png",
+        "bounds": {
+          "left": 730,
+          "top": 0,
+          "width": 690,
+          "height": 724
+        }
+      },
+      "mature": {
+        "path": "assets/plot/crop-atlases/C74-C87/C74-v2.png",
+        "bounds": {
+          "left": 1420,
+          "top": 0,
+          "width": 752,
+          "height": 724
+        }
+      }
+    },
+    "C78": {
+      "sown": {
+        "path": "assets/plot/crop-atlases/C74-C87/C78-v2.png",
+        "bounds": {
+          "left": 0,
+          "top": 0,
+          "width": 430,
+          "height": 724
+        }
+      },
+      "seedling": {
+        "path": "assets/plot/crop-atlases/C74-C87/C78-v2.png",
+        "bounds": {
+          "left": 430,
+          "top": 0,
+          "width": 560,
+          "height": 724
+        }
+      },
+      "growing": {
+        "path": "assets/plot/crop-atlases/C74-C87/C78-v2.png",
+        "bounds": {
+          "left": 990,
+          "top": 0,
+          "width": 560,
+          "height": 724
+        }
+      },
+      "mature": {
+        "path": "assets/plot/crop-atlases/C74-C87/C78-v2.png",
+        "bounds": {
+          "left": 1550,
+          "top": 0,
+          "width": 622,
+          "height": 724
+        }
+      }
+    }
+  }
+}

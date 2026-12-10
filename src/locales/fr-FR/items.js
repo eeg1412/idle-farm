@@ -148,6 +148,34 @@ export default {
   C72: "Grumes de nanmu",
   // 用途：物品名称（作物原料）｜上限：全角 6／半角 11
   C73: "Grumes de santal",
+  // 用途：物品名称（作物原料）｜上限：全角 6／半角 11
+  C74: 'Réglisse',
+  // 用途：物品名称（作物原料）｜上限：全角 6／半角 11
+  C75: 'Gingembre',
+  // 用途：物品名称（作物原料）｜上限：全角 6／半角 11
+  C76: 'Racine de kudzu',
+  // 用途：物品名称（作物原料）｜上限：全角 6／半角 11
+  C77: 'Racine de pivoine',
+  // 用途：物品名称（作物原料）｜上限：全角 6／半角 11
+  C78: 'Buplèvre',
+  // 用途：物品名称（作物原料）｜上限：全角 6／半角 11
+  C79: 'Astragale',
+  // 用途：物品名称（作物原料）｜上限：全角 6／半角 11
+  C80: 'Dong quai',
+  // 用途：物品名称（作物原料）｜上限：全角 6／半角 11
+  C81: 'Rehmannia',
+  // 用途：物品名称（作物原料）｜上限：全角 6／半角 11
+  C82: 'Cannelle',
+  // 用途：物品名称（作物原料）｜上限：全角 6／半角 11
+  C83: 'Jujubes rouges',
+  // 用途：物品名称（作物原料）｜上限：全角 6／半角 11
+  C84: 'Ginseng',
+  // 用途：物品名称（作物原料）｜上限：全角 6／半角 11
+  C85: 'Chèvrefeuille',
+  // 用途：物品名称（作物原料）｜上限：全角 6／半角 11
+  C86: 'Racine de platycodon',
+  // 用途：物品名称（作物原料）｜上限：全角 6／半角 11
+  C87: 'Amandes amères',
   // 用途：物品名称（畜牧原料）｜上限：全角 6／半角 11
   L01: "Œufs de poule",
   // 用途：物品名称（畜牧原料）｜上限：全角 6／半角 11
@@ -208,6 +236,10 @@ export default {
   L29: "Cocons de ver à soie",
   // 用途：物品名称（畜牧原料）｜上限：全角 6／半角 11
   L30: "Bœuf wagyu",
+  // 用途：物品名称（畜牧原料）｜上限：全角 6／半角 11
+  L31: 'Bois de cerf en velours',
+  // 用途：物品名称（畜牧原料）｜上限：全角 6／半角 11
+  L32: 'Peau d’âne noir',
   // 用途：物品名称（水产原料）｜上限：全角 6／半角 11
   F01: "Carassin",
   // 用途：物品名称（水产原料）｜上限：全角 6／半角 11
@@ -268,6 +300,12 @@ export default {
   F29: "Baudroie",
   // 用途：物品名称（水产原料）｜上限：全角 6／半角 11
   F30: "Thon rouge",
+  // 用途：物品名称（水产原料）｜上限：全角 6／半角 11
+  F31: 'Huître',
+  // 用途：物品名称（水产原料）｜上限：全角 6／半角 11
+  F32: 'Tortue chinoise à carapace molle',
+  // 用途：物品名称（水产原料）｜上限：全角 6／半角 11
+  F33: 'Seiche',
   // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
   I01: "Farine",
   // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
@@ -542,6 +580,42 @@ export default {
   I136: "Planches de santal",
   // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
   I137: "Poudre de santal",
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I138: 'Tranches de réglisse grillée',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I139: 'Lamelles de gingembre séché',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I140: 'Poudre de kudzu',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I141: 'Tranches de pivoine grillée',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I142: 'Buplèvre au vinaigre',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I143: 'Tranches d’astragale grillée',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I144: 'Dong quai au vin',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I145: 'Pâte de rehmannia préparée',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I146: 'Cannelle concassée',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I147: 'Pâte de jujube',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I148: 'Tranches de ginseng rouge',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I149: 'Distillat de chèvrefeuille',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I150: 'Décoction gingembre-jujube-cannelle',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I151: 'Pâte de plantes Siwu',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I152: 'Décoction ginseng-astragale',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I153: 'Pâte de buplèvre et pivoine',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I154: 'Poudre de racine de platycodon',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I155: 'Farine d’amandes amères',
   // 用途：物品名称（畜牧中间产物）｜上限：全角 6／半角 11
   IL01: "Œufs entiers liquides",
   // 用途：物品名称（畜牧中间产物）｜上限：全角 6／半角 11
@@ -602,6 +676,10 @@ export default {
   IL29: "Soie grège",
   // 用途：物品名称（畜牧中间产物）｜上限：全角 6／半角 11
   IL30: "Tranches de wagyu",
+  // 用途：物品名称（畜牧中间产物）｜上限：全角 6／半角 11
+  IL31: 'Lamelles de bois de cerf en velours',
+  // 用途：物品名称（畜牧中间产物）｜上限：全角 6／半角 11
+  IL32: 'Blocs d’ejiao',
   // 用途：物品名称（水产中间产物）｜上限：全角 6／半角 11
   IF01: "Chair de carassin hachée",
   // 用途：物品名称（水产中间产物）｜上限：全角 6／半角 11
@@ -662,6 +740,12 @@ export default {
   IF29: "Foie de baudroie",
   // 用途：物品名称（水产中间产物）｜上限：全角 6／半角 11
   IF30: "Ventrèche de thon",
+  // 用途：物品名称（水产中间产物）｜上限：全角 6／半角 11
+  IF31: 'Poudre de coquille d’huître calcinée',
+  // 用途：物品名称（水产中间产物）｜上限：全角 6／半角 11
+  IF32: 'Carapace de tortue au vinaigre',
+  // 用途：物品名称（水产中间产物）｜上限：全角 6／半角 11
+  IF33: 'Poudre d’os de seiche',
   // 用途：物品名称（农业商品）｜上限：全角 6／半角 11
   P01: "Pain de campagne en sachet",
   // 用途：物品名称（农业商品）｜上限：全角 6／半角 11
@@ -1042,6 +1126,32 @@ export default {
   P189: "Rangement à deux niveaux en nanmu et camphrier en carton",
   // 用途：物品名称（农业商品）｜上限：全角 6／半角 11
   P190: "Coffret de sculpture en santal",
+  // 用途：物品名称（农业商品）｜上限：全角 6／半角 11
+  P191: 'Shakuyakukanzoto en sachet',
+  // 用途：物品名称（农业商品）｜上限：全角 6／半角 11
+  P192: 'Keishito en boîte',
+  // 用途：物品名称（农业商品）｜上限：全角 6／半角 11
+  P193: 'Kakkonto en sachet',
+  // 用途：物品名称（农业商品）｜上限：全角 6／半角 11
+  P194: 'Shosaikoto en boîte',
+  // 用途：物品名称（农业商品）｜上限：全角 6／半角 11
+  P195: 'Tokishakuyakusan en sachet',
+  // 用途：物品名称（农业商品）｜上限：全角 6／半角 11
+  P196: 'Kamishoyosan en boîte',
+  // 用途：物品名称（农业商品）｜上限：全角 6／半角 11
+  P197: 'Hachimijiogan en boîte',
+  // 用途：物品名称（农业商品）｜上限：全角 6／半角 11
+  P198: 'Hochuekkito en boîte',
+  // 用途：物品名称（农业商品）｜上限：全角 6／半角 11
+  P199: 'Juzentaihoto en coffret cadeau',
+  // 用途：物品名称（农业商品）｜上限：全角 6／半角 11
+  P200: 'Ryukakusan en boîte',
+  // 用途：物品名称（农业商品）｜上限：全角 6／半角 11
+  P201: 'Granulés de Yupingfeng en sachet',
+  // 用途：物品名称（农业商品）｜上限：全角 6／半角 11
+  P202: 'Pilules Liuwei Dihuang en boîte',
+  // 用途：物品名称（农业商品）｜上限：全角 6／半角 11
+  P203: 'Boisson Shengmai en boîte',
   // 用途：物品名称（畜牧商品）｜上限：全角 6／半角 11
   PL01: "Crème lait-œuf en pot scellé",
   // 用途：物品名称（畜牧商品）｜上限：全角 6／半角 11
@@ -1272,6 +1382,18 @@ export default {
   PD34: "Ragoût de porc de Bama salé et anguille des marais en conserve",
   // 用途：物品名称（双来源复合商品）｜上限：全角 6／半角 11
   PD35: "Coffret duo wagyu-thon",
+  // 用途：物品名称（双来源复合商品）｜上限：全角 6／半角 11
+  PD36: 'Shakanzoto en boîte',
+  // 用途：物品名称（双来源复合商品）｜上限：全角 6／半角 11
+  PD37: 'Unkeito en boîte',
+  // 用途：物品名称（双来源复合商品）｜上限：全角 6／半角 11
+  PD38: 'Sirop composé d’ejiao en boîte',
+  // 用途：物品名称（双来源复合商品）｜上限：全角 6／半角 11
+  PD39: 'Anchusan en sachet',
+  // 用途：物品名称（双来源复合商品）｜上限：全角 6／半角 11
+  PD40: 'Poudre Wubei en sachet',
+  // 用途：物品名称（双来源复合商品）｜上限：全角 6／半角 11
+  PD41: 'Pilules Biejia Jian en boîte',
   // 用途：物品名称（三来源复合商品）｜上限：全角 6／半角 11
   PT01: "Feuilletés carassin-lait-œuf en sachet",
   // 用途：物品名称（三来源复合商品）｜上限：全角 6／半角 11
@@ -1382,6 +1504,12 @@ export default {
   PT54: "Porc de Bama et mérou grillés sur cunninghamia en boîte",
   // 用途：物品名称（三来源复合商品）｜上限：全角 6／半角 11
   PT55: "Festin wagyu-thon en coffret de santal",
+  // 用途：物品名称（三来源复合商品）｜上限：全角 6／半角 11
+  PT56: 'Pilules Wuji Baifeng en boîte',
+  // 用途：物品名称（三来源复合商品）｜上限：全角 6／半角 11
+  PT57: 'Dading Fengzhu en boîte',
+  // 用途：物品名称（三来源复合商品）｜上限：全角 6／半角 11
+  PT58: 'Pâte d’ejiao, ginseng et bois de cerf en coffret cadeau',
   // 用途：物品名称（矿业原料）｜上限：全角 6／半角 11
   M01: "Sel gemme",
   // 用途：物品名称（矿业原料）｜上限：全角 6／半角 11
@@ -1442,6 +1570,16 @@ export default {
   M29: "Saphir brut",
   // 用途：物品名称（矿业原料）｜上限：全角 6／半角 11
   M30: "Diamant brut",
+  // 用途：物品名称（矿业原料）｜上限：全角 6／半角 11
+  M31: 'Gypse brut',
+  // 用途：物品名称（矿业原料）｜上限：全角 6／半角 11
+  M32: 'Talc brut',
+  // 用途：物品名称（矿业原料）｜上限：全角 6／半角 11
+  M33: 'Minerai de mirabilite',
+  // 用途：物品名称（矿业原料）｜上限：全角 6／半角 11
+  M34: 'Minerai de magnétite',
+  // 用途：物品名称（矿业原料）｜上限：全角 6／半角 11
+  M35: 'Minerai d’hématite',
   // 用途：物品名称（矿业中间产物）｜上限：全角 6／半角 11
   IM01: "Sel raffiné",
   // 用途：物品名称（矿业中间产物）｜上限：全角 6／半角 11
@@ -1514,6 +1652,16 @@ export default {
   IM35: "Ébauche de saphir",
   // 用途：物品名称（矿业中间产物）｜上限：全角 6／半角 11
   IM36: "Ébauche de diamant",
+  // 用途：物品名称（矿业中间产物）｜上限：全角 6／半角 11
+  IM37: 'Poudre de gypse brut',
+  // 用途：物品名称（矿业中间产物）｜上限：全角 6／半角 11
+  IM38: 'Talc lévigé',
+  // 用途：物品名称（矿业中间产物）｜上限：全角 6／半角 11
+  IM39: 'Mirabilite raffinée',
+  // 用途：物品名称（矿业中间产物）｜上限：全角 6／半角 11
+  IM40: 'Poudre de magnétite calcinée',
+  // 用途：物品名称（矿业中间产物）｜上限：全角 6／半角 11
+  IM41: 'Poudre d’hématite calcinée',
   // 用途：物品名称（矿业商品）｜上限：全角 6／半角 11
   PM01: "Poêle à charbon en fonte en carton",
   // 用途：物品名称（矿业商品）｜上限：全角 6／半角 11
@@ -1680,4 +1828,28 @@ export default {
   PM82: "Coffret santal et porcelaine pour le thé, cabillaud et koumis",
   // 用途：物品名称（矿业商品）｜上限：全角 6／半角 11
   PM83: "Coffret des délices du manoir aux quatre filières",
+  // 用途：物品名称（矿业商品）｜上限：全角 6／半角 11
+  PM84: 'Décoction Maxing Ganshi en sachet',
+  // 用途：物品名称（矿业商品）｜上限：全角 6／半角 11
+  PM85: 'Byakkokaninjinto en boîte',
+  // 用途：物品名称（矿业商品）｜上限：全角 6／半角 11
+  PM86: 'Bofutsushosan en sachet',
+  // 用途：物品名称（矿业商品）｜上限：全角 6／半角 11
+  PM87: 'Décoction Xuanfu Daizhe en boîte',
+  // 用途：物品名称（矿业商品）｜上限：全角 6／半角 11
+  PM88: 'Distillat de chèvrefeuille en bouteille',
+  // 用途：物品名称（矿业商品）｜上限：全角 6／半角 11
+  PM89: 'Pilules Erlong Zuoci en bouteille',
+  // 用途：物品名称（矿业商品）｜上限：全角 6／半角 11
+  PM90: 'Choreito en boîte',
+  // 用途：物品名称（矿业商品）｜上限：全角 6／半角 11
+  PM91: 'Sirop de nèfle du Japon au miel en bouteille',
+  // 用途：物品名称（矿业商品）｜上限：全角 6／半角 11
+  PM92: 'Soupe d’agneau, dong quai et gingembre en boîte de fer-blanc',
+  // 用途：物品名称（矿业商品）｜上限：全角 6／半角 11
+  PM93: 'Pilules Anshen à l’huître et à la magnétite en bouteille',
+  // 用途：物品名称（矿业商品）｜上限：全角 6／半角 11
+  PM94: 'Pâte de gypse et de carapace de tortue en boîte',
+  // 用途：物品名称（矿业商品）｜上限：全角 6／半角 11
+  PM95: 'Pilules à la magnétite, huître, ginseng et bois de cerf en coffret cadeau',
 };

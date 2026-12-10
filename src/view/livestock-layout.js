@@ -30,6 +30,8 @@ export const livestockSizeById = {
   L28: 'large', // 巴马香猪
   L29: 'small', // 家蚕
   L30: 'large', // 黑毛和牛
+  L31: 'large', // 马鹿
+  L32: 'large', // 乌头驴
 };
 
 // All placements use the atlas' fixed anatomical registration (138, 270).

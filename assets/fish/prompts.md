@@ -1,6 +1,7 @@
 # 鱼类三期 idle 原画提示词与来源
 
 F11–F30 的源图和修订记录见 [扩展鱼类原画](prompts-expansion-2026-11-28.md)。
+F31–F33 的源图和实际提示词见 [传统医药水产品原画](prompts-kampo-2026-12-10.md)。
 
 海／河鱼塘新增原画与实际提示词见 [habitat-prompts.md](habitat-prompts.md)。本文件保留120帧鱼类原画来源。
 

@@ -1892,5 +1892,201 @@
       "matureSource": "assets/plot/crops/C73/mature.png",
       "decision": "原木来自成熟树干，采伐使用整株收获。四期各有独立原画，成熟阶段为站立的整树。"
     }
+  },
+  "C74": {
+    "mode": "wholePlant",
+    "harvestedPart": "甘草根",
+    "repeatBare": {
+      "status": "notApplicable",
+      "sourcePath": null,
+      "reusePhase": null
+    },
+    "review": {
+      "growingSource": "assets/plot/crops/C74/growing.png",
+      "matureSource": "assets/plot/crops/C74/mature.png",
+      "decision": "原图四阶段按配方式样绘制。收获时按整株采收，下一批重新播种。"
+    }
+  },
+  "C75": {
+    "mode": "wholePlant",
+    "harvestedPart": "生姜根茎",
+    "repeatBare": {
+      "status": "notApplicable",
+      "sourcePath": null,
+      "reusePhase": null
+    },
+    "review": {
+      "growingSource": "assets/plot/crops/C75/growing.png",
+      "matureSource": "assets/plot/crops/C75/mature.png",
+      "decision": "原图四阶段按配方式样绘制。收获时按整株采收，下一批重新播种。"
+    }
+  },
+  "C76": {
+    "mode": "wholePlant",
+    "harvestedPart": "葛根块根",
+    "repeatBare": {
+      "status": "notApplicable",
+      "sourcePath": null,
+      "reusePhase": null
+    },
+    "review": {
+      "growingSource": "assets/plot/crops/C76/growing.png",
+      "matureSource": "assets/plot/crops/C76/mature.png",
+      "decision": "原图四阶段按配方式样绘制。收获时按整株采收，下一批重新播种。"
+    }
+  },
+  "C77": {
+    "mode": "wholePlant",
+    "harvestedPart": "芍药根",
+    "repeatBare": {
+      "status": "notApplicable",
+      "sourcePath": null,
+      "reusePhase": null
+    },
+    "review": {
+      "growingSource": "assets/plot/crops/C77/growing.png",
+      "matureSource": "assets/plot/crops/C77/mature.png",
+      "decision": "原图四阶段按配方式样绘制。收获时按整株采收，下一批重新播种。"
+    }
+  },
+  "C78": {
+    "mode": "wholePlant",
+    "harvestedPart": "整株柴胡",
+    "repeatBare": {
+      "status": "notApplicable",
+      "sourcePath": null,
+      "reusePhase": null
+    },
+    "review": {
+      "growingSource": "assets/plot/crops/C78/growing.png",
+      "matureSource": "assets/plot/crops/C78/mature.png",
+      "decision": "原图四阶段按配方式样绘制。收获时按整株采收，下一批重新播种。"
+    }
+  },
+  "C79": {
+    "mode": "wholePlant",
+    "harvestedPart": "黄芪根",
+    "repeatBare": {
+      "status": "notApplicable",
+      "sourcePath": null,
+      "reusePhase": null
+    },
+    "review": {
+      "growingSource": "assets/plot/crops/C79/growing.png",
+      "matureSource": "assets/plot/crops/C79/mature.png",
+      "decision": "原图四阶段按配方式样绘制。收获时按整株采收，下一批重新播种。"
+    }
+  },
+  "C80": {
+    "mode": "wholePlant",
+    "harvestedPart": "当归根",
+    "repeatBare": {
+      "status": "notApplicable",
+      "sourcePath": null,
+      "reusePhase": null
+    },
+    "review": {
+      "growingSource": "assets/plot/crops/C80/growing.png",
+      "matureSource": "assets/plot/crops/C80/mature.png",
+      "decision": "原图四阶段按配方式样绘制。收获时按整株采收，下一批重新播种。"
+    }
+  },
+  "C81": {
+    "mode": "wholePlant",
+    "harvestedPart": "地黄块根",
+    "repeatBare": {
+      "status": "notApplicable",
+      "sourcePath": null,
+      "reusePhase": null
+    },
+    "review": {
+      "growingSource": "assets/plot/crops/C81/growing.png",
+      "matureSource": "assets/plot/crops/C81/mature.png",
+      "decision": "原图四阶段按配方式样绘制。收获时按整株采收，下一批重新播种。"
+    }
+  },
+  "C82": {
+    "mode": "retainedPlant",
+    "harvestedPart": "肉桂树皮",
+    "repeatBare": {
+      "status": "approvedArtwork",
+      "sourcePath": "assets/plot/crops/C82/bare.png",
+      "reusePhase": null
+    },
+    "review": {
+      "growingSource": "assets/plot/crops/C82/growing.png",
+      "matureSource": "assets/plot/crops/C82/mature.png",
+      "decision": "独立成年裸株与成熟株通过同根脚及 130×138 静态配对审阅，保留成株骨架并移除采收部分。"
+    }
+  },
+  "C83": {
+    "mode": "retainedPlant",
+    "harvestedPart": "红枣果实",
+    "repeatBare": {
+      "status": "approvedArtwork",
+      "sourcePath": "assets/plot/crops/C83/bare.png",
+      "reusePhase": null
+    },
+    "review": {
+      "growingSource": "assets/plot/crops/C83/growing.png",
+      "matureSource": "assets/plot/crops/C83/mature.png",
+      "decision": "独立成年裸株与成熟株通过同根脚及 130×138 静态配对审阅，保留成株骨架并移除采收部分。"
+    }
+  },
+  "C84": {
+    "mode": "wholePlant",
+    "harvestedPart": "人参根",
+    "repeatBare": {
+      "status": "notApplicable",
+      "sourcePath": null,
+      "reusePhase": null
+    },
+    "review": {
+      "growingSource": "assets/plot/crops/C84/growing.png",
+      "matureSource": "assets/plot/crops/C84/mature.png",
+      "decision": "原图四阶段按配方式样绘制。收获时按整株采收，下一批重新播种。"
+    }
+  },
+  "C85": {
+    "mode": "retainedPlant",
+    "harvestedPart": "金银花花蕾及花",
+    "repeatBare": {
+      "status": "approvedArtwork",
+      "sourcePath": "assets/plot/crops/C85/bare.png",
+      "reusePhase": null
+    },
+    "review": {
+      "growingSource": "assets/plot/crops/C85/growing.png",
+      "matureSource": "assets/plot/crops/C85/mature.png",
+      "decision": "独立成年裸株与成熟株通过同根脚及 130×138 静态配对审阅，保留成株骨架并移除采收部分。"
+    }
+  },
+  "C86": {
+    "mode": "wholePlant",
+    "harvestedPart": "桔梗根",
+    "repeatBare": {
+      "status": "notApplicable",
+      "sourcePath": null,
+      "reusePhase": null
+    },
+    "review": {
+      "growingSource": "assets/plot/crops/C86/growing.png",
+      "matureSource": "assets/plot/crops/C86/mature.png",
+      "decision": "原图四阶段按配方式样绘制。收获时按整株采收，下一批重新播种。"
+    }
+  },
+  "C87": {
+    "mode": "retainedPlant",
+    "harvestedPart": "杏果内的苦杏仁",
+    "repeatBare": {
+      "status": "approvedArtwork",
+      "sourcePath": "assets/plot/crops/C87/bare.png",
+      "reusePhase": null
+    },
+    "review": {
+      "growingSource": "assets/plot/crops/C87/growing.png",
+      "matureSource": "assets/plot/crops/C87/mature.png",
+      "decision": "独立成年裸株与成熟株通过同根脚及 130×138 静态配对审阅，保留成株骨架并移除采收部分。"
+    }
   }
 }

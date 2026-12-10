@@ -149,6 +149,34 @@ export default {
   C72: 'Zhennan Tomruğu',
   // 用途：物品名称（作物原料）｜上限：全角 6／半角 11
   C73: 'Sandal Tomruğu',
+  // 用途：物品名称（作物原料）｜上限：全角 6／半角 11
+  C74: 'Meyan',
+  // 用途：物品名称（作物原料）｜上限：全角 6／半角 11
+  C75: 'Zencefil',
+  // 用途：物品名称（作物原料）｜上限：全角 6／半角 11
+  C76: 'Kudzu kökü',
+  // 用途：物品名称（作物原料）｜上限：全角 6／半角 11
+  C77: 'Şakayık kökü',
+  // 用途：物品名称（作物原料）｜上限：全角 6／半角 11
+  C78: 'Tavşankulağı',
+  // 用途：物品名称（作物原料）｜上限：全角 6／半角 11
+  C79: 'Geven kökü',
+  // 用途：物品名称（作物原料）｜上限：全角 6／半角 11
+  C80: 'Dong quai',
+  // 用途：物品名称（作物原料）｜上限：全角 6／半角 11
+  C81: 'Rehmannia',
+  // 用途：物品名称（作物原料）｜上限：全角 6／半角 11
+  C82: 'Tarçın',
+  // 用途：物品名称（作物原料）｜上限：全角 6／半角 11
+  C83: 'Kırmızı hünnap',
+  // 用途：物品名称（作物原料）｜上限：全角 6／半角 11
+  C84: 'Ginseng',
+  // 用途：物品名称（作物原料）｜上限：全角 6／半角 11
+  C85: 'Hanımeli',
+  // 用途：物品名称（作物原料）｜上限：全角 6／半角 11
+  C86: 'Balon çiçeği kökü',
+  // 用途：物品名称（作物原料）｜上限：全角 6／半角 11
+  C87: 'Acı badem',
   // 用途：物品名称（畜牧原料）｜上限：全角 6／半角 11
   L01: 'Tavuk Yumurtası',
   // 用途：物品名称（畜牧原料）｜上限：全角 6／半角 11
@@ -209,6 +237,10 @@ export default {
   L29: 'İpek Kozası',
   // 用途：物品名称（畜牧原料）｜上限：全角 6／半角 11
   L30: 'Wagyu Eti',
+  // 用途：物品名称（畜牧原料）｜上限：全角 6／半角 11
+  L31: 'Kadife geyik boynuzu',
+  // 用途：物品名称（畜牧原料）｜上限：全角 6／半角 11
+  L32: 'Kara eşek derisi',
   // 用途：物品名称（水产原料）｜上限：全角 6／半角 11
   F01: 'Havuz Sazanı',
   // 用途：物品名称（水产原料）｜上限：全角 6／半角 11
@@ -269,6 +301,12 @@ export default {
   F29: 'Fener Balığı',
   // 用途：物品名称（水产原料）｜上限：全角 6／半角 11
   F30: 'Mavi Yüzgeçli Orkinos',
+  // 用途：物品名称（水产原料）｜上限：全角 6／半角 11
+  F31: 'İstiridye',
+  // 用途：物品名称（水产原料）｜上限：全角 6／半角 11
+  F32: 'Çin yumuşak kabuklu kaplumbağası',
+  // 用途：物品名称（水产原料）｜上限：全角 6／半角 11
+  F33: 'Mürekkep balığı',
   // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
   I01: 'Buğday Unu',
   // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
@@ -543,6 +581,42 @@ export default {
   I136: 'Sandal Tahtası',
   // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
   I137: 'Sandal Tozu',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I138: 'Kavrulmuş meyan dilimleri',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I139: 'Kuru zencefil dilimleri',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I140: 'Kudzu tozu',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I141: 'Kavrulmuş şakayık dilimleri',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I142: 'Sirkeli tavşankulağı',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I143: 'Kavrulmuş geven dilimleri',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I144: 'Şarapta işlenmiş dong quai',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I145: 'Pişmiş rehmannia macunu',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I146: 'Kırık tarçın',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I147: 'Hünnap ezmesi',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I148: 'Kırmızı ginseng dilimleri',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I149: 'Hanımeli distilatı',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I150: 'Zencefil-hünnap-tarçın kaynatması',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I151: 'Siwu bitki macunu',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I152: 'Ginseng-geven kaynatması',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I153: 'Tavşankulağı-şakayık macunu',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I154: 'Balon çiçeği kökü tozu',
+  // 用途：物品名称（农业中间产物）｜上限：全角 6／半角 11
+  I155: 'Acı badem unu',
   // 用途：物品名称（畜牧中间产物）｜上限：全角 6／半角 11
   IL01: 'Çırpılmış Yumurta',
   // 用途：物品名称（畜牧中间产物）｜上限：全角 6／半角 11
@@ -603,6 +677,10 @@ export default {
   IL29: 'Ham İpek',
   // 用途：物品名称（畜牧中间产物）｜上限：全角 6／半角 11
   IL30: 'Wagyu Dilimleri',
+  // 用途：物品名称（畜牧中间产物）｜上限：全角 6／半角 11
+  IL31: 'Kadife geyik boynuzu dilimleri',
+  // 用途：物品名称（畜牧中间产物）｜上限：全角 6／半角 11
+  IL32: 'Ejiao blokları',
   // 用途：物品名称（水产中间产物）｜上限：全角 6／半角 11
   IF01: 'Havuz Sazanı Ezmesi',
   // 用途：物品名称（水产中间产物）｜上限：全角 6／半角 11
@@ -663,6 +741,12 @@ export default {
   IF29: 'Fener Balığı Ciğeri',
   // 用途：物品名称（水产中间产物）｜上限：全角 6／半角 11
   IF30: 'Orkinos Karın Eti',
+  // 用途：物品名称（水产中间产物）｜上限：全角 6／半角 11
+  IF31: 'Kalsine istiridye kabuğu tozu',
+  // 用途：物品名称（水产中间产物）｜上限：全角 6／半角 11
+  IF32: 'Sirkeli kaplumbağa kabuğu',
+  // 用途：物品名称（水产中间产物）｜上限：全角 6／半角 11
+  IF33: 'Mürekkep balığı kemiği tozu',
   // 用途：物品名称（农业商品）｜上限：全角 6／半角 11
   P01: 'Paketli Köy Ekmeği',
   // 用途：物品名称（农业商品）｜上限：全角 6／半角 11
@@ -1043,6 +1127,32 @@ export default {
   P189: 'Kartonda Zhennan ve Kâfur Saklama Sandığı',
   // 用途：物品名称（农业商品）｜上限：全角 6／半角 11
   P190: 'Sandal Oyması Hediye Kutusu',
+  // 用途：物品名称（农业商品）｜上限：全角 6／半角 11
+  P191: 'Shakuyakukanzoto poşeti',
+  // 用途：物品名称（农业商品）｜上限：全角 6／半角 11
+  P192: 'Keishito kutusu',
+  // 用途：物品名称（农业商品）｜上限：全角 6／半角 11
+  P193: 'Kakkonto poşeti',
+  // 用途：物品名称（农业商品）｜上限：全角 6／半角 11
+  P194: 'Shosaikoto kutusu',
+  // 用途：物品名称（农业商品）｜上限：全角 6／半角 11
+  P195: 'Tokishakuyakusan poşeti',
+  // 用途：物品名称（农业商品）｜上限：全角 6／半角 11
+  P196: 'Kamishoyosan kutusu',
+  // 用途：物品名称（农业商品）｜上限：全角 6／半角 11
+  P197: 'Hachimijiogan kutusu',
+  // 用途：物品名称（农业商品）｜上限：全角 6／半角 11
+  P198: 'Hochuekkito kutusu',
+  // 用途：物品名称（农业商品）｜上限：全角 6／半角 11
+  P199: 'Juzentaihoto hediye kutusu',
+  // 用途：物品名称（农业商品）｜上限：全角 6／半角 11
+  P200: 'Ryukakusan kutusu',
+  // 用途：物品名称（农业商品）｜上限：全角 6／半角 11
+  P201: 'Yupingfeng granülü poşeti',
+  // 用途：物品名称（农业商品）｜上限：全角 6／半角 11
+  P202: 'Liuwei Dihuang hapları kutusu',
+  // 用途：物品名称（农业商品）｜上限：全角 6／半角 11
+  P203: 'Shengmai içeceği kutusu',
   // 用途：物品名称（畜牧商品）｜上限：全角 6／半角 11
   PL01: 'Kapaklı Kapta Yumurta Muhallebisi',
   // 用途：物品名称（畜牧商品）｜上限：全角 6／半角 11
@@ -1273,6 +1383,18 @@ export default {
   PD34: 'Kürlenmiş Bama Domuzu ve Bataklık Yılan Balığı Yahnisi Konservesi',
   // 用途：物品名称（双来源复合商品）｜上限：全角 6／半角 11
   PD35: 'Wagyu ve Orkinos Hediye Kutusu',
+  // 用途：物品名称（双来源复合商品）｜上限：全角 6／半角 11
+  PD36: 'Shakanzoto kutusu',
+  // 用途：物品名称（双来源复合商品）｜上限：全角 6／半角 11
+  PD37: 'Unkeito kutusu',
+  // 用途：物品名称（双来源复合商品）｜上限：全角 6／半角 11
+  PD38: 'Bileşik ejiao şurubu kutusu',
+  // 用途：物品名称（双来源复合商品）｜上限：全角 6／半角 11
+  PD39: 'Anchusan poşeti',
+  // 用途：物品名称（双来源复合商品）｜上限：全角 6／半角 11
+  PD40: 'Wubei tozu poşeti',
+  // 用途：物品名称（双来源复合商品）｜上限：全角 6／半角 11
+  PD41: 'Biejia Jian hapları kutusu',
   // 用途：物品名称（三来源复合商品）｜上限：全角 6／半角 11
   PT01: 'Paketli Havuz Sazanlı Sütlü Yumurta Milföyü',
   // 用途：物品名称（三来源复合商品）｜上限：全角 6／半角 11
@@ -1383,6 +1505,12 @@ export default {
   PT54: 'Kutuda Göknar Tahtasında Bama Domuzu ve Orfoz',
   // 用途：物品名称（三来源复合商品）｜上限：全角 6／半角 11
   PT55: 'Sandal Hediye Kutusunda Wagyu ve Orkinos Şöleni',
+  // 用途：物品名称（三来源复合商品）｜上限：全角 6／半角 11
+  PT56: 'Wuji Baifeng hapları kutusu',
+  // 用途：物品名称（三来源复合商品）｜上限：全角 6／半角 11
+  PT57: 'Dading Fengzhu kutusu',
+  // 用途：物品名称（三来源复合商品）｜上限：全角 6／半角 11
+  PT58: 'Ginseng ve geyik boynuzlu ejiao macunu hediye kutusu',
   // 用途：物品名称（矿业原料）｜上限：全角 6／半角 11
   M01: 'Kaya Tuzu',
   // 用途：物品名称（矿业原料）｜上限：全角 6／半角 11
@@ -1443,6 +1571,16 @@ export default {
   M29: 'Ham Safir',
   // 用途：物品名称（矿业原料）｜上限：全角 6／半角 11
   M30: 'Ham Elmas',
+  // 用途：物品名称（矿业原料）｜上限：全角 6／半角 11
+  M31: 'Ham alçıtaşı',
+  // 用途：物品名称（矿业原料）｜上限：全角 6／半角 11
+  M32: 'Ham talk',
+  // 用途：物品名称（矿业原料）｜上限：全角 6／半角 11
+  M33: 'Mirabilit cevheri',
+  // 用途：物品名称（矿业原料）｜上限：全角 6／半角 11
+  M34: 'Manyetit cevheri',
+  // 用途：物品名称（矿业原料）｜上限：全角 6／半角 11
+  M35: 'Hematit cevheri',
   // 用途：物品名称（矿业中间产物）｜上限：全角 6／半角 11
   IM01: 'Rafine Tuz',
   // 用途：物品名称（矿业中间产物）｜上限：全角 6／半角 11
@@ -1515,6 +1653,16 @@ export default {
   IM35: 'Safir Taslağı',
   // 用途：物品名称（矿业中间产物）｜上限：全角 6／半角 11
   IM36: 'Elmas Taslağı',
+  // 用途：物品名称（矿业中间产物）｜上限：全角 6／半角 11
+  IM37: 'Ham alçıtaşı tozu',
+  // 用途：物品名称（矿业中间产物）｜上限：全角 6／半角 11
+  IM38: 'Yıkanmış talk tozu',
+  // 用途：物品名称（矿业中间产物）｜上限：全角 6／半角 11
+  IM39: 'Arıtılmış mirabilit',
+  // 用途：物品名称（矿业中间产物）｜上限：全角 6／半角 11
+  IM40: 'Kalsine manyetit tozu',
+  // 用途：物品名称（矿业中间产物）｜上限：全角 6／半角 11
+  IM41: 'Kalsine hematit tozu',
   // 用途：物品名称（矿业商品）｜上限：全角 6／半角 11
   PM01: 'Kartonda Dökme Demir Kömür Sobası',
   // 用途：物品名称（矿业商品）｜上限：全角 6／半角 11
@@ -1681,4 +1829,28 @@ export default {
   PM82: 'Sandal, Porselen Çay Seti, Morina ve Kımız Hediye Kutusu',
   // 用途：物品名称（矿业商品）｜上限：全角 6／半角 11
   PM83: 'Çiftliğin Dört Yöre Şöleni Hediye Kutusu',
+  // 用途：物品名称（矿业商品）｜上限：全角 6／半角 11
+  PM84: 'Maxing Ganshi kaynatması poşeti',
+  // 用途：物品名称（矿业商品）｜上限：全角 6／半角 11
+  PM85: 'Byakkokaninjinto kutusu',
+  // 用途：物品名称（矿业商品）｜上限：全角 6／半角 11
+  PM86: 'Bofutsushosan poşeti',
+  // 用途：物品名称（矿业商品）｜上限：全角 6／半角 11
+  PM87: 'Xuanfu Daizhe kaynatması kutusu',
+  // 用途：物品名称（矿业商品）｜上限：全角 6／半角 11
+  PM88: 'Hanımeli distilatı şişesi',
+  // 用途：物品名称（矿业商品）｜上限：全角 6／半角 11
+  PM89: 'Erlong Zuoci hapları şişesi',
+  // 用途：物品名称（矿业商品）｜上限：全角 6／半角 11
+  PM90: 'Choreito kutusu',
+  // 用途：物品名称（矿业商品）｜上限：全角 6／半角 11
+  PM91: 'Ballı yenidünya şurubu şişesi',
+  // 用途：物品名称（矿业商品）｜上限：全角 6／半角 11
+  PM92: 'Dong quai ve zencefilli kuzu çorbası teneke konservesi',
+  // 用途：物品名称（矿业商品）｜上限：全角 6／半角 11
+  PM93: 'İstiridye-manyetit Anshen hapları şişesi',
+  // 用途：物品名称（矿业商品）｜上限：全角 6／半角 11
+  PM94: 'Alçıtaşı ve kaplumbağa kabuğu macunu kutusu',
+  // 用途：物品名称（矿业商品）｜上限：全角 6／半角 11
+  PM95: 'Manyetit, istiridye, ginseng ve geyik boynuzu hapları hediye kutusu',
 };

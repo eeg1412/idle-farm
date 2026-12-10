@@ -1,4 +1,4 @@
-export const kindCounts = { C: 73, L: 30, F: 30, M: 30, I: 137, IL: 30, IF: 30, IM: 36, P: 190, PL: 40, PF: 40, PD: 35, PT: 55, PM: 83 };
+export const kindCounts = { C: 87, L: 32, F: 33, M: 35, I: 155, IL: 32, IF: 33, IM: 41, P: 203, PL: 40, PF: 40, PD: 41, PT: 58, PM: 95 };
 
 // Frozen original series lengths: ranks up to these keep the derived level
 // bands 3·(⌈rank·10/length⌉−1)+sourceCount, so appending never shifts them.

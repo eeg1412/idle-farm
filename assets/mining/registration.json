@@ -611,6 +611,269 @@
         0,
         724
       ]
+    },
+    "F31-I145": {
+      "path": "assets/source/items/raw/kampo-F31-I145.png",
+      "sha256": "c5f12bb4aadfadbab70901fa747e24de8c934e7674ac20d9c1728c1d3469afbd",
+      "width": 1263,
+      "height": 1246,
+      "ids": [
+        "F31",
+        "F32",
+        "F33",
+        "M31",
+        "M32",
+        "M33",
+        "M34",
+        "M35",
+        "I138",
+        "I139",
+        "I140",
+        "I141",
+        "I142",
+        "I143",
+        "I144",
+        "I145"
+      ],
+      "generatedWith": "built-in image_gen",
+      "prompt": "Use case: stylized-concept. Asset type: one transparent raster atlas of inventory icons for Idle Manor, a handcrafted 16-bit pixel-art farm game. Existing supplied icon(s) are style and pixel detail reference only, never repeat their subjects. Draw firm staircase silhouettes, carefully clustered 1–4 pixel color shapes and compact readable designs, with warm colored shadow outlines and precise top-left lighting. Game-native pixel art with crisp nearest-neighbor edges, not smooth vector, painterly, voxel, smeared, photorealistic or artificially filtered. Shape and internal detail must survive scaling each isolated cell to 96×96. Show retail packages closed with an obvious real physical seal. Front labels have pictograms only and absolutely no lettering or numbering. Open prep containers have visibly open rims and no seals or lids. Entire background including margins and gutters is genuinely transparent alpha, with no canvas, checkerboard, shadows, grid lines, labels, framing or base panels. Do not draw cast shadows beyond the item silhouette.\nRender a 4 column by 4 row image atlas of exactly 16 isolated subject groups on an invisible evenly-spaced grid. Each axis is divided into 4 equal columns and 4 equal rows. Center one item inside its designated cell and use only the middle 65% of the cell: every icon fully inside its own cell with generous gutters. Item positions and order are mandatory, never substitute or duplicate an item. Each item uses top-front 3/4 perspective.\nRow 1 left to right: one thick gray-white deeply layered wavy oyster shell, half-open and showing pearlescent inside | Chinese softshell turtle with a flat smooth leathery olive carapace, pointed snout and four soft webbed feet | ivory cuttlefish, dark brown transverse tiger markings, broad oval body, a fin skirt and short arms | snow-white semitranslucent gypsum ore in a chunky silky fibrous cluster.\nRow 2 left to right: pale sage-white waxy layered talc ore block | colorless and milky-white prismatic cluster of mirabilite ore needles | heavy sharp-edged metallic iron-black magnetite ore | reddish brown oolitic hematite ore with small charcoal iron-gray raised bumps.\nRow 3 left to right: small bamboo sieve holding toasted yellow-brown diagonal-cut licorice slices | unwrapped heap of pale yellow dry ginger flakes with curled edges | open earthenware bowl of snow-white powdered kudzu starch | small wooden tray of round ivory dry peony root slices, slightly toasted rims.\nRow 4 left to right: unwrapped heap of glossy dark brown fibrous shredded bupleurum strips | loose warm gold thin diagonal-cut astragalus root chips | loose oily tan angled slices of angelica root | lidless black ceramic mortar with glossy almost-black thick rehmannia paste.",
+      "references": [
+        "assets/source/items/overrides/C73.png",
+        "assets/source/items/overrides/I137.png"
+      ],
+      "xCuts": [
+        0,
+        316,
+        632,
+        947,
+        1263
+      ],
+      "yCuts": [
+        0,
+        312,
+        623,
+        935,
+        1246
+      ]
+    },
+    "I146-IM37": {
+      "path": "assets/source/items/raw/kampo-I146-IM37.png",
+      "sha256": "9a901684a66cb037d32d85bea45446a382e4aaaaf025ea3da012039f2fe31763",
+      "width": 1275,
+      "height": 1234,
+      "ids": [
+        "I146",
+        "I147",
+        "I148",
+        "I149",
+        "I150",
+        "I151",
+        "I152",
+        "I153",
+        "I154",
+        "I155",
+        "IL31",
+        "IL32",
+        "IF31",
+        "IF32",
+        "IF33",
+        "IM37"
+      ],
+      "generatedWith": "built-in image_gen",
+      "prompt": "Use case: stylized-concept. Asset type: one transparent raster atlas of inventory icons for Idle Manor, a handcrafted 16-bit pixel-art farm game. Existing supplied icon(s) are style and pixel detail reference only, never repeat their subjects. Draw firm staircase silhouettes, carefully clustered 1–4 pixel color shapes and compact readable designs, with warm colored shadow outlines and precise top-left lighting. Game-native pixel art with crisp nearest-neighbor edges, not smooth vector, painterly, voxel, smeared, photorealistic or artificially filtered. Shape and internal detail must survive scaling each isolated cell to 96×96. Show retail packages closed with an obvious real physical seal. Front labels have pictograms only and absolutely no lettering or numbering. Open prep containers have visibly open rims and no seals or lids. Entire background including margins and gutters is genuinely transparent alpha, with no canvas, checkerboard, shadows, grid lines, labels, framing or base panels. Do not draw cast shadows beyond the item silhouette.\nRender a 4 column by 4 row image atlas of exactly 16 isolated subject groups on an invisible evenly-spaced grid. Each axis is divided into 4 equal columns and 4 equal rows. Center one item inside its designated cell and use only the middle 65% of the cell: every icon fully inside its own cell with generous gutters. Item positions and order are mandatory, never substitute or duplicate an item. Each item uses top-front 3/4 perspective.\nRow 1 left to right: a loose pile of reddish brown jagged cinnamon bark fragments and short twigs | open cream porcelain bowl containing dense dark red jujube paste | loose dark red-brown glossy round cross-cut red ginseng slices | open transparent spout beaker of clear honeysuckle distillate, with a small white and yellow honeysuckle sprig.\nRow 2 left to right: open low brown earthenware decoction pot with clearly visible amber liquid | lidless celadon mortar brimming with dark brown herbal paste | open traditional small decoction jug with honey amber liquid visible from above | open white porcelain bowl of deep olive amber herbal paste.\nRow 3 left to right: open broad shallow white porcelain saucer heaped with beige-white balloonflower powder | open wooden bowl holding pale warm yellow apricot kernel powder | thin cream-colored deer antler slices with delicate honeycomb cross sections in shallow wooden tray | loose polished dark amber-black rectangular slabs of translucent donkey-hide gelatin.\nRow 4 left to right: open earthenware bowl of fine ash-white powder with half of an oyster shell alongside | shallow bamboo tray of toasted yellow flat softshell turtle shell chips | open white porcelain dish of fine snow-white powder and a pale boat-shaped cuttlebone alongside | open rough red clay bowl filled with bright crystalline white powdered gypsum.",
+      "references": [
+        "assets/source/items/overrides/I137.png"
+      ],
+      "xCuts": [
+        0,
+        319,
+        638,
+        956,
+        1275
+      ],
+      "yCuts": [
+        0,
+        309,
+        617,
+        926,
+        1234
+      ]
+    },
+    "IM38-P202": {
+      "path": "assets/source/items/raw/kampo-IM38-P202.png",
+      "sha256": "5c999a6c03afe85588331bb0061cdcc5540b68b0fa110d310294954101ea6304",
+      "width": 1261,
+      "height": 1247,
+      "ids": [
+        "IM38",
+        "IM39",
+        "IM40",
+        "IM41",
+        "P191",
+        "P192",
+        "P193",
+        "P194",
+        "P195",
+        "P196",
+        "P197",
+        "P198",
+        "P199",
+        "P200",
+        "P201",
+        "P202"
+      ],
+      "generatedWith": "built-in image_gen",
+      "prompt": "Use case: stylized-concept. Asset type: one transparent raster atlas of inventory icons for Idle Manor, a handcrafted 16-bit pixel-art farm game. Existing supplied icon(s) are style and pixel detail reference only, never repeat their subjects. Draw firm staircase silhouettes, carefully clustered 1–4 pixel color shapes and compact readable designs, with warm colored shadow outlines and precise top-left lighting. Game-native pixel art with crisp nearest-neighbor edges, not smooth vector, painterly, voxel, smeared, photorealistic or artificially filtered. Shape and internal detail must survive scaling each isolated cell to 96×96. Show retail packages closed with an obvious real physical seal. Front labels have pictograms only and absolutely no lettering or numbering. Open prep containers have visibly open rims and no seals or lids. Entire background including margins and gutters is genuinely transparent alpha, with no canvas, checkerboard, shadows, grid lines, labels, framing or base panels. Do not draw cast shadows beyond the item silhouette.\nRender a 4 column by 4 row image atlas of exactly 16 isolated subject groups on an invisible evenly-spaced grid. Each axis is divided into 4 equal columns and 4 equal rows. Center one item inside its designated cell and use only the middle 65% of the cell: every icon fully inside its own cell with generous gutters. Item positions and order are mandatory, never substitute or duplicate an item. Each item uses top-front 3/4 perspective.\nRow 1 left to right: open pale jade porcelain plate of silky soft white talc powder | open glass dish of fine glinting white needle-shaped mirabilite crystals | open dark iron mortar containing black granular calcined magnetite powder with mineral specks | open unglazed tan bowl of fine brick-red hematite powder.\nRow 2 left to right: sealed standing kraft paper pouch with serrated heat-sealed top, cream vertical label and pink peony emblem | closed ivory flip-top paper carton with vermilion tamper seal spanning the fold, cinnamon emblem, one slim sealed granule sachet beside it | indigo and beige standing sealed zip pouch with purple kudzu blossoms and leaves, visible reinforced top closure | sealed tall pale yellow-green granule carton with a cream washi-style vertical panel and tamper strip across top flap.\nRow 3 left to right: blush pink and ivory standing matte herb pouch with pressed seam at top and peony and angelica motif | warm apricot paper drawer box kept tightly closed by a tamper-evident band, slim gold trim and mint leaf illustration | amber brown and cream closed flap-top medicinal carton, vertical washi panel, paper tamper sticker crossing flap and a dark herbal pill vignette | deep brown and gold-yellow sealed flip-top carton with a gold closure sticker and ginseng root, astragalus and citrus peel illustration.\nRow 4 left to right: deep crimson gold-foil rigid closed gift carton with a sealed clear window showing foil medicine pouches | original fictional ivory and blue closed rectangular throat-powder box with classical lozenge and mint motif, a sealed pale-blue sachet beside it | sage green and cream upright crimped pouch with decorative folding-screen and yellow root emblem | red-white Chinese-style medicine carton with a bordered front pill panel and visible tamper-locked top flap.",
+      "references": [
+        "assets/source/items/overrides/P190.png",
+        "assets/source/items/overrides/I137.png"
+      ],
+      "xCuts": [
+        0,
+        315,
+        631,
+        946,
+        1261
+      ],
+      "yCuts": [
+        0,
+        312,
+        624,
+        935,
+        1247
+      ]
+    },
+    "P203-PM87": {
+      "path": "assets/source/items/raw/kampo-P203-PM87.png",
+      "sha256": "9ce030235a945778fab6aa1641c8c739b1b21f27981113146f8a269e16bf2435",
+      "width": 1261,
+      "height": 1247,
+      "ids": [
+        "P203",
+        "PD36",
+        "PD37",
+        "PD38",
+        "PD39",
+        "PD40",
+        "PD41",
+        "PT56",
+        "PT57",
+        "PT58",
+        "PM84",
+        "PM85",
+        "PM86",
+        "PM87"
+      ],
+      "generatedWith": "built-in image_gen",
+      "prompt": "Use case: stylized-concept. Asset type: one transparent raster atlas of inventory icons for Idle Manor, a handcrafted 16-bit pixel-art farm game. Existing supplied icon(s) are style and pixel detail reference only, never repeat their subjects. Draw firm staircase silhouettes, carefully clustered 1–4 pixel color shapes and compact readable designs, with warm colored shadow outlines and precise top-left lighting. Game-native pixel art with crisp nearest-neighbor edges, not smooth vector, painterly, voxel, smeared, photorealistic or artificially filtered. Shape and internal detail must survive scaling each isolated cell to 96×96. Show retail packages closed with an obvious real physical seal. Front labels have pictograms only and absolutely no lettering or numbering. Open prep containers have visibly open rims and no seals or lids. Entire background including margins and gutters is genuinely transparent alpha, with no canvas, checkerboard, shadows, grid lines, labels, framing or base panels. Do not draw cast shadows beyond the item silhouette.\nRender a 4 column by 4 row image atlas of exactly 14 isolated subject groups on an invisible evenly-spaced grid. Each axis is divided into 4 equal columns and 4 equal rows. Center one item inside its designated cell and use only the middle 65% of the cell: every icon fully inside its own cell with generous gutters. Item positions and order are mandatory, never substitute or duplicate an item. Each item uses top-front 3/4 perspective.\nRow 1 left to right: warm red tall retail oral tonic carton with gold trim, complete top seal, red ginseng emblem and geometric fretwork | ochre red and gold long flip-top herbal carton with intact paper seal, licorice and dark gelatin block emblems | warm scarlet and ivory tall paper carton with vertical washi panel, gold tamper seal and a sprig of mugwort | deep brown Chinese-style tall retail carton with gold cloud curling embroidery motif and a dark gelatin cube medallion, intact tamper sticker.\nRow 2 left to right: sky blue and cream upright moisture-tight crimped foil pouch with a cinnamon twig and oyster shell emblem | white and marine blue standing powder pouch with prominent ribbed crimped seam on top and a slender cuttlebone emblem | dark jade green and antique gold flip-top paper pill carton with intact side closure band and turtle-shell pill emblem | rich vermilion hinged Chinese style pill carton with gold trim, visible tamper sticker and white phoenix emblem surrounded by herbs.\nRow 3 left to right: misty blue gold-trim rigid Chinese paper medicine box, red paper sealed belly band, shell and herb emblem | closed crimson brocade-pattern rigid presentation gift box with two doors and latched gold clasp, ginseng and deer antler emblem | standing pale white and slate blue-gray foil pouch with heat-crimped top, almond kernel and white crystal emblem | ice blue and silvery white sealed flip-top herbal carton with tiger and ginseng emblem and intact closure strip.\nRow 4 left to right: high contrast yellow and forest green sealed foil zip pouch with obvious pressed top and ornate formal vertical label without text; dried herbs motif | horizontally oriented terracotta red and ash-gray flap-top carton with visible side paper seal and dark red hematite emblem | empty fully alpha-transparent cell | empty fully alpha-transparent cell.",
+      "references": [
+        "assets/source/items/overrides/P190.png",
+        "assets/source/items/overrides/PM81.png"
+      ],
+      "xCuts": [
+        0,
+        315,
+        631,
+        946,
+        1261
+      ],
+      "yCuts": [
+        0,
+        312,
+        624,
+        935,
+        1247
+      ]
+    },
+    "PM88-PM95": {
+      "path": "assets/source/items/raw/kampo-PM88-PM95.png",
+      "sha256": "b0b18fdabef9f36617e3d3ac199761dddc812099d5eb6d35d9cfa0397767223a",
+      "width": 1774,
+      "height": 887,
+      "ids": [
+        "PM88",
+        "PM89",
+        "PM90",
+        "PM91",
+        "PM92",
+        "PM93",
+        "PM94",
+        "PM95"
+      ],
+      "generatedWith": "built-in image_gen",
+      "prompt": "Use case: stylized-concept. Asset type: one transparent raster atlas of inventory icons for Idle Manor, a handcrafted 16-bit pixel-art farm game. Existing supplied icon(s) are style and pixel detail reference only, never repeat their subjects. Draw firm staircase silhouettes, carefully clustered 1–4 pixel color shapes and compact readable designs, with warm colored shadow outlines and precise top-left lighting. Game-native pixel art with crisp nearest-neighbor edges, not smooth vector, painterly, voxel, smeared, photorealistic or artificially filtered. Shape and internal detail must survive scaling each isolated cell to 96×96. Show retail packages closed with an obvious real physical seal. Front labels have pictograms only and absolutely no lettering or numbering. Open prep containers have visibly open rims and no seals or lids. Entire background including margins and gutters is genuinely transparent alpha, with no canvas, checkerboard, shadows, grid lines, labels, framing or base panels. Do not draw cast shadows beyond the item silhouette.\nRender a 4 column by 2 row image atlas of exactly 8 isolated subject groups on an invisible evenly-spaced grid. Each axis is divided into 4 equal columns and 2 equal rows. Center one item inside its designated cell and use only the middle 65% of the cell: every icon fully inside its own cell with generous gutters. Item positions and order are mandatory, never substitute or duplicate an item. Each item uses top-front 3/4 perspective.\nRow 1 left to right: tall slender clear glass bottle of light golden honeysuckle mixture, green-and-white tamper-evident cap and a label with honeysuckle and mint leaves | thick transparent iron-gray tinted glass bottle visibly containing dark-brown pills, sealed gold screw cap and a magnetite and herb illustration | water-blue and ivory long paper herbal carton with intact paper tamper strip and visible folded flap, one sealed foil granule sachet propped beside it | rounded shoulder dark brown transparent glass loquat-syrup bottle with red-and-gold tamper-evident screw cap and a loquat fruit and honey drop illustration.\nRow 2 left to right: closed warm gold and rusty red cylindrical metal food tin with crisp sealed pull-tab top and a label illustration of ginger, angelica root and a soup swirl | midnight-blue glass medicine bottle with silver screw cap wrapped in a visible seal band, dark round pills visible through tinted glass and a shell and crescent moon emblem | tall bamboo-green and snow-white paper medicinal paste carton with intact closure sticker and gypsum crystal and jade shell emblem | black lacquer gold-trim closed double-door display gift box with a fastened copper clasp, pill-and-cloud emblem with roots, antlers, shell and black mineral.",
+      "references": [
+        "assets/source/items/overrides/P190.png",
+        "assets/source/items/overrides/PM81.png"
+      ],
+      "xCuts": [
+        0,
+        444,
+        887,
+        1331,
+        1774
+      ],
+      "yCuts": [
+        0,
+        444,
+        887
+      ]
+    },
+    "P192-PM90-paper": {
+      "path": "assets/source/items/raw/kampo-P192-PM90-paper.png",
+      "sha256": "f30783e7397b333a23e924dbb4773ae81c0510c85127882e0a17da95068b12b9",
+      "width": 1774,
+      "height": 887,
+      "ids": [
+        "P192",
+        "P193",
+        "P199",
+        "P200",
+        "PD39",
+        "PM84",
+        "PM86",
+        "PM90"
+      ],
+      "generatedWith": "built-in image_gen",
+      "prompt": "Use case: stylized-concept. Transparent 4-column by 2-row sprite atlas of eight isolated handcrafted 16-bit pixel-art retail inventory icons for Idle Manor. Each item exactly centered in its cell, width and height at most 63% of cell, no grid lines. Use reference only for shape language and tiny crisp pixel clusters, never copy objects. Pixel-perfect stepped edges and selective colored outlines, top-left light, 3/4 view, icons must be readable at 96x96. Full true alpha background and gutters, no flooring, text, numbers, checkerboard, external cast shadows or labels between icons. Keep every package obviously closed with visible folded tabs, crimp seams or tamper strip. Every pouch or sachet is opaque matte kraft paper or washi with paper grain and no metallic shine. Each label is a pictogram of the contents with no lettering.\nRow 1 from left to right: closed ivory flip-top paper carton with vermilion tamper seal spanning the fold, cinnamon emblem, one slim sealed matte cream paper granule envelope beside it | standing indigo and beige thick paper herb pouch, top folded and crimp-sealed, with purple kudzu blossoms and leaves | deep crimson gold-stamped rigid closed paper gift carton with a clear sealed window showing cream paper medicine pouches | original fictional ivory and blue closed rectangular throat-powder paper box with classical lozenge and mint motif, a sealed pale-blue paper sachet beside it.\nRow 2 from left to right: sky blue and cream standing matte paper pouch, visibly heat-crimped top, with a cinnamon twig and oyster shell emblem | standing pale white and slate blue-gray matte paper pouch with heat-crimped top, almond kernel and white crystal emblem | high contrast yellow and forest green sealed matte paper pouch with obvious pressed top, ornate formal vertical label free of text and dried herbs motif | water-blue and ivory long paper herbal carton with an intact paper tamper strip and visible folded flap, one sealed slim cream paper granule sachet propped beside it.",
+      "references": [
+        "assets/source/items/overrides/P190.png",
+        "assets/source/items/overrides/PM81.png"
+      ],
+      "xCuts": [
+        0,
+        444,
+        887,
+        1331,
+        1774
+      ],
+      "yCuts": [
+        0,
+        444,
+        887
+      ]
+    },
+    "PM85-white-tiger": {
+      "path": "assets/source/items/raw/kampo-PM85-white-tiger.png",
+      "sha256": "1d3568a5280af349a750a395ae776f7664c149dee327c374e413c37bbeae7814",
+      "width": 1254,
+      "height": 1254,
+      "ids": [
+        "PM85"
+      ],
+      "generatedWith": "built-in image_gen",
+      "prompt": "Use case: stylized-concept. One transparent handcrafted 16-bit pixel-art inventory icon for Idle Manor, a SEALED original unbranded ice-blue and silvery-white flip-top paper herbal carton. Clear flap seam and intact white paper closure strip crossing the lid. Front printed label has a crisp WHITE tiger: tiger's coat is white and pale powder blue with dark navy stripes, NO orange or yellow coloration on tiger, and a separate pale ginseng root illustration. Paper grain suggested only with small crisp shaded pixel clusters. One closed carton, centered and isolated at top-front 3/4 view, broad transparency on every edge, no other objects, no ground shadow, no lettering, no logo. At 96x96 the white tiger and closure must register. Existing image is only a reference for precise hand-clustered pixel style and block size.",
+      "references": [
+        "assets/source/items/overrides/P190.png"
+      ],
+      "xCuts": [
+        0,
+        1254
+      ],
+      "yCuts": [
+        0,
+        1254
+      ]
     }
   },
   "items": {
@@ -4636,6 +4899,600 @@
       "path": "public/wiki/icons/PM68.webp",
       "pngSha256": "4f6671e2b61c32296b8fa6651bb83447546dc2f441341382a8ea48a5e3361655",
       "sha256": "93ee25d3051ffd1de895d4297f5a3f070add877fb23630a56aef92a49e97cbdf"
+    },
+    "M31": {
+      "name": "石膏原矿",
+      "source": "F31-I145",
+      "cell": {
+        "left": 947,
+        "top": 0,
+        "width": 316,
+        "height": 312
+      },
+      "index": 3,
+      "sourceBounds": {
+        "left": 962,
+        "top": 67,
+        "width": 258,
+        "height": 224
+      },
+      "contentBounds": {
+        "x": 8,
+        "y": 13,
+        "width": 80,
+        "height": 69
+      },
+      "png": "assets/source/items/overrides/M31.png",
+      "path": "public/wiki/icons/M31.webp",
+      "pngSha256": "1cfeba48053495465f74e4b65c0cbfdb4654eadc13b6ecceeab686cecbad8549",
+      "sha256": "6ea14cff14db11e9a0ee07c619701540a2a1c020b18cd19fe63dafc08d1949c3"
+    },
+    "M32": {
+      "name": "滑石原矿",
+      "source": "F31-I145",
+      "cell": {
+        "left": 0,
+        "top": 312,
+        "width": 316,
+        "height": 311
+      },
+      "index": 4,
+      "sourceBounds": {
+        "left": 41,
+        "top": 380,
+        "width": 251,
+        "height": 207
+      },
+      "contentBounds": {
+        "x": 8,
+        "y": 15,
+        "width": 80,
+        "height": 66
+      },
+      "png": "assets/source/items/overrides/M32.png",
+      "path": "public/wiki/icons/M32.webp",
+      "pngSha256": "d169667cb887752d1fb36783fe1f406cfb518a8b6098ca55091521eacd918e85",
+      "sha256": "3d7eaa01d1f4576fa771c5ee68152633a7d6f8d14ae8588a5fb9062b114e6075"
+    },
+    "M33": {
+      "name": "芒硝原矿",
+      "source": "F31-I145",
+      "cell": {
+        "left": 316,
+        "top": 312,
+        "width": 316,
+        "height": 311
+      },
+      "index": 5,
+      "sourceBounds": {
+        "left": 348,
+        "top": 382,
+        "width": 256,
+        "height": 205
+      },
+      "contentBounds": {
+        "x": 8,
+        "y": 16,
+        "width": 80,
+        "height": 64
+      },
+      "png": "assets/source/items/overrides/M33.png",
+      "path": "public/wiki/icons/M33.webp",
+      "pngSha256": "1e4e027b4581b759d5b8abedf23f7d37e4ca249182158d7ac0001984463ac791",
+      "sha256": "71a6e9bbd6154d9b986b60c2283c534ea5bdaf702b8b87422856d8a11707c4a9"
+    },
+    "M34": {
+      "name": "磁石原矿",
+      "source": "F31-I145",
+      "cell": {
+        "left": 632,
+        "top": 312,
+        "width": 315,
+        "height": 311
+      },
+      "index": 6,
+      "sourceBounds": {
+        "left": 653,
+        "top": 373,
+        "width": 259,
+        "height": 214
+      },
+      "contentBounds": {
+        "x": 8,
+        "y": 15,
+        "width": 80,
+        "height": 66
+      },
+      "png": "assets/source/items/overrides/M34.png",
+      "path": "public/wiki/icons/M34.webp",
+      "pngSha256": "2d59fbb04fc8d462fc926b1c285bafdbf05f9e7c72a9e5e315a707567c606e23",
+      "sha256": "96cdda5d79af51c1a688c3350a97a8b49d00715836a1123529c436487ecc74ec"
+    },
+    "M35": {
+      "name": "赭石原矿",
+      "source": "F31-I145",
+      "cell": {
+        "left": 947,
+        "top": 312,
+        "width": 316,
+        "height": 311
+      },
+      "index": 7,
+      "sourceBounds": {
+        "left": 962,
+        "top": 376,
+        "width": 257,
+        "height": 207
+      },
+      "contentBounds": {
+        "x": 8,
+        "y": 16,
+        "width": 80,
+        "height": 64
+      },
+      "png": "assets/source/items/overrides/M35.png",
+      "path": "public/wiki/icons/M35.webp",
+      "pngSha256": "04b91c4e80b58e7ab391254fe16894814d1fc2da5570bb6bdeb88d23ce6b9e2d",
+      "sha256": "ae332c39ca737118db3dfd5eb650791e7f0fcc7a0f445bb2c895e7b98b803017"
+    },
+    "IM37": {
+      "name": "生石膏粉",
+      "source": "I146-IM37",
+      "cell": {
+        "left": 956,
+        "top": 926,
+        "width": 319,
+        "height": 308
+      },
+      "index": 15,
+      "sourceBounds": {
+        "left": 975,
+        "top": 971,
+        "width": 254,
+        "height": 217
+      },
+      "contentBounds": {
+        "x": 8,
+        "y": 14,
+        "width": 80,
+        "height": 68
+      },
+      "png": "assets/source/items/overrides/IM37.png",
+      "path": "public/wiki/icons/IM37.webp",
+      "pngSha256": "8b1f349257e994c18b7e20693f1468279f4886fd265410017679f2cfeb356124",
+      "sha256": "2683bdcfdc4cc14eb7fc6cdb8c30fe4afde74719e32219fb858a9d73332081f2"
+    },
+    "IM38": {
+      "name": "飞滑石粉",
+      "source": "IM38-P202",
+      "cell": {
+        "left": 0,
+        "top": 0,
+        "width": 315,
+        "height": 312
+      },
+      "index": 0,
+      "sourceBounds": {
+        "left": 41,
+        "top": 81,
+        "width": 265,
+        "height": 187
+      },
+      "contentBounds": {
+        "x": 8,
+        "y": 20,
+        "width": 80,
+        "height": 56
+      },
+      "png": "assets/source/items/overrides/IM38.png",
+      "path": "public/wiki/icons/IM38.webp",
+      "pngSha256": "b71c150822ff064b027582e843b1a63c6fe0902d99eb834ab497c879d41eac97",
+      "sha256": "e890c12d7f4298fb9e8e63fe31063600d07b615d4d2f80a1d84e79a1ae22e1bc"
+    },
+    "IM39": {
+      "name": "精制芒硝",
+      "source": "IM38-P202",
+      "cell": {
+        "left": 315,
+        "top": 0,
+        "width": 316,
+        "height": 312
+      },
+      "index": 1,
+      "sourceBounds": {
+        "left": 350,
+        "top": 72,
+        "width": 251,
+        "height": 195
+      },
+      "contentBounds": {
+        "x": 8,
+        "y": 17,
+        "width": 80,
+        "height": 62
+      },
+      "png": "assets/source/items/overrides/IM39.png",
+      "path": "public/wiki/icons/IM39.webp",
+      "pngSha256": "d477d921a359b42f88c85649c611b781ad62b9206965439ceb5ad3828c7f458c",
+      "sha256": "8dcfca1538ddd35b2fd8e2c9413be09cbda1161b6f976b996bcf520a7ee151de"
+    },
+    "IM40": {
+      "name": "煅磁石粉",
+      "source": "IM38-P202",
+      "cell": {
+        "left": 631,
+        "top": 0,
+        "width": 315,
+        "height": 312
+      },
+      "index": 2,
+      "sourceBounds": {
+        "left": 653,
+        "top": 59,
+        "width": 265,
+        "height": 221
+      },
+      "contentBounds": {
+        "x": 8,
+        "y": 14,
+        "width": 80,
+        "height": 68
+      },
+      "png": "assets/source/items/overrides/IM40.png",
+      "path": "public/wiki/icons/IM40.webp",
+      "pngSha256": "e38004da5d6eba191976d8b7002c168fdb4637b907f2cce6dfd9bb3324c3cfe0",
+      "sha256": "ec0c779a5dd10440473312c1fb40eff267e57a536848cec9c2df4d110d750450"
+    },
+    "IM41": {
+      "name": "煅赭石粉",
+      "source": "IM38-P202",
+      "cell": {
+        "left": 946,
+        "top": 0,
+        "width": 315,
+        "height": 312
+      },
+      "index": 3,
+      "sourceBounds": {
+        "left": 963,
+        "top": 75,
+        "width": 256,
+        "height": 205
+      },
+      "contentBounds": {
+        "x": 8,
+        "y": 16,
+        "width": 80,
+        "height": 64
+      },
+      "png": "assets/source/items/overrides/IM41.png",
+      "path": "public/wiki/icons/IM41.webp",
+      "pngSha256": "01420255d9edfcbc9dea6fe1368685b93df076f9e2acd2d2b620db9b791adcf9",
+      "sha256": "4595bbba7b138b9ba5e9e54206d2e9519ffe0ee4f1e5ceb837a0b4c45ac5a81b"
+    },
+    "PM85": {
+      "name": "盒装白虎加人参汤",
+      "source": "PM85-white-tiger",
+      "cell": {
+        "left": 0,
+        "top": 0,
+        "width": 1254,
+        "height": 1254
+      },
+      "index": 0,
+      "sourceBounds": {
+        "left": 165,
+        "top": 115,
+        "width": 922,
+        "height": 991
+      },
+      "contentBounds": {
+        "x": 11,
+        "y": 8,
+        "width": 75,
+        "height": 81
+      },
+      "png": "assets/source/items/overrides/PM85.png",
+      "path": "public/wiki/icons/PM85.webp",
+      "pngSha256": "20f0a51df5f1e21de8423e984095eba352530b36d977d1574395eba6028e020c",
+      "sha256": "615476344fb72707bafa9123aed7b9f3e79c8ee5d6cc913af03c11134fbc4cc7"
+    },
+    "PM87": {
+      "name": "盒装旋覆代赭汤",
+      "source": "P203-PM87",
+      "cell": {
+        "left": 315,
+        "top": 935,
+        "width": 316,
+        "height": 312
+      },
+      "index": 13,
+      "sourceBounds": {
+        "left": 344,
+        "top": 976,
+        "width": 257,
+        "height": 190
+      },
+      "contentBounds": {
+        "x": 8,
+        "y": 18,
+        "width": 80,
+        "height": 59
+      },
+      "png": "assets/source/items/overrides/PM87.png",
+      "path": "public/wiki/icons/PM87.webp",
+      "pngSha256": "089ae58654edbb91e64c5d01d683a8afc9280c6ad731ac8a72e96d2fdac5a8c3",
+      "sha256": "f397a61b8d734271ca01596a1205e27af969409ed288f85acd06a4e96f6a26e1"
+    },
+    "PM88": {
+      "name": "瓶装金银花露",
+      "source": "PM88-PM95",
+      "cell": {
+        "left": 0,
+        "top": 0,
+        "width": 444,
+        "height": 444
+      },
+      "index": 0,
+      "sourceBounds": {
+        "left": 142,
+        "top": 24,
+        "width": 168,
+        "height": 400
+      },
+      "contentBounds": {
+        "x": 31,
+        "y": 7,
+        "width": 34,
+        "height": 82
+      },
+      "png": "assets/source/items/overrides/PM88.png",
+      "path": "public/wiki/icons/PM88.webp",
+      "pngSha256": "6ea90c55923c36e6c96d6a9210c3034756952d1285d09a0b8a46cc15edb44f2f",
+      "sha256": "4089092fd6189a2e190041293f5e85af4b026ed66c4848627ca9d6c21eb93c8e"
+    },
+    "PM89": {
+      "name": "瓶装耳聋左慈丸",
+      "source": "PM88-PM95",
+      "cell": {
+        "left": 444,
+        "top": 0,
+        "width": 443,
+        "height": 444
+      },
+      "index": 1,
+      "sourceBounds": {
+        "left": 535,
+        "top": 25,
+        "width": 261,
+        "height": 399
+      },
+      "contentBounds": {
+        "x": 21,
+        "y": 8,
+        "width": 53,
+        "height": 81
+      },
+      "png": "assets/source/items/overrides/PM89.png",
+      "path": "public/wiki/icons/PM89.webp",
+      "pngSha256": "aa62ce913257237b5aca5540e80243be058324ec1843bf32bde5b74ca8e93169",
+      "sha256": "b6ece834aa3f313905f8409fd84de2a7b0eb17dff23c97724cd9b5bfa6cada05"
+    },
+    "PM91": {
+      "name": "瓶装蜜炼枇杷膏",
+      "source": "PM88-PM95",
+      "cell": {
+        "left": 1331,
+        "top": 0,
+        "width": 443,
+        "height": 444
+      },
+      "index": 3,
+      "sourceBounds": {
+        "left": 1423,
+        "top": 24,
+        "width": 257,
+        "height": 400
+      },
+      "contentBounds": {
+        "x": 22,
+        "y": 7,
+        "width": 52,
+        "height": 82
+      },
+      "png": "assets/source/items/overrides/PM91.png",
+      "path": "public/wiki/icons/PM91.webp",
+      "pngSha256": "e62c321df407eb98ccd861f58d509315757c691de0a57f7ae26cf4699c7ef1a0",
+      "sha256": "f7d8659a46ba04aae5ce0bc3df06f802adf1f9b7c484fd37b0b1a6994a83ed56"
+    },
+    "PM92": {
+      "name": "铁罐装当归生姜羊肉汤",
+      "source": "PM88-PM95",
+      "cell": {
+        "left": 0,
+        "top": 444,
+        "width": 444,
+        "height": 443
+      },
+      "index": 4,
+      "sourceBounds": {
+        "left": 54,
+        "top": 487,
+        "width": 336,
+        "height": 375
+      },
+      "contentBounds": {
+        "x": 11,
+        "y": 8,
+        "width": 73,
+        "height": 81
+      },
+      "png": "assets/source/items/overrides/PM92.png",
+      "path": "public/wiki/icons/PM92.webp",
+      "pngSha256": "6368a51bedd2ff4f227ed8b39a6b6a5e0d4e7aeb7caa6a30e49004bce2e7f16d",
+      "sha256": "180143b804a1c8819adbbc0499dca4027c1b335d42c63dc587c353d77427377b"
+    },
+    "PM93": {
+      "name": "瓶装牡蛎磁石安神丸",
+      "source": "PM88-PM95",
+      "cell": {
+        "left": 444,
+        "top": 444,
+        "width": 443,
+        "height": 443
+      },
+      "index": 5,
+      "sourceBounds": {
+        "left": 521,
+        "top": 472,
+        "width": 288,
+        "height": 390
+      },
+      "contentBounds": {
+        "x": 18,
+        "y": 7,
+        "width": 59,
+        "height": 82
+      },
+      "png": "assets/source/items/overrides/PM93.png",
+      "path": "public/wiki/icons/PM93.webp",
+      "pngSha256": "42760a53b2556a8872fb6b7e826551545994a3437773770d1a9495ad5fd10140",
+      "sha256": "d74705243f86b086fe3bcb6166b76bc524d306899d548918b48d1da26210e2b0"
+    },
+    "PM94": {
+      "name": "盒装石膏鳖甲清热膏",
+      "source": "PM88-PM95",
+      "cell": {
+        "left": 887,
+        "top": 444,
+        "width": 444,
+        "height": 443
+      },
+      "index": 6,
+      "sourceBounds": {
+        "left": 950,
+        "top": 477,
+        "width": 309,
+        "height": 379
+      },
+      "contentBounds": {
+        "x": 15,
+        "y": 8,
+        "width": 66,
+        "height": 81
+      },
+      "png": "assets/source/items/overrides/PM94.png",
+      "path": "public/wiki/icons/PM94.webp",
+      "pngSha256": "292d8926d8c76867e58b6928ef221b51451c46f7dc74bc6a45568a1045cce0b5",
+      "sha256": "561207722e2c1ad03aff61520bbf288b31c36e40961b9a513a376dc5610ec274"
+    },
+    "PM95": {
+      "name": "礼盒装磁牡参茸安神丸",
+      "source": "PM88-PM95",
+      "cell": {
+        "left": 1331,
+        "top": 444,
+        "width": 443,
+        "height": 443
+      },
+      "index": 7,
+      "sourceBounds": {
+        "left": 1366,
+        "top": 492,
+        "width": 371,
+        "height": 347
+      },
+      "contentBounds": {
+        "x": 8,
+        "y": 10,
+        "width": 81,
+        "height": 76
+      },
+      "png": "assets/source/items/overrides/PM95.png",
+      "path": "public/wiki/icons/PM95.webp",
+      "pngSha256": "cd30b07f96396a4d7ffd707d187f574cd2135e02fd91b1855cc99c6cfcb2614a",
+      "sha256": "04ce34bd1cf3550eb6c79ae67e1a64548d6253a83df37e595de1740ec3a16c21"
+    },
+    "PM84": {
+      "name": "袋装麻杏甘石汤",
+      "source": "P192-PM90-paper",
+      "cell": {
+        "left": 444,
+        "top": 444,
+        "width": 443,
+        "height": 443
+      },
+      "index": 5,
+      "sourceBounds": {
+        "left": 507,
+        "top": 486,
+        "width": 314,
+        "height": 372
+      },
+      "contentBounds": {
+        "x": 13,
+        "y": 7,
+        "width": 69,
+        "height": 82
+      },
+      "png": "assets/source/items/overrides/PM84.png",
+      "path": "public/wiki/icons/PM84.webp",
+      "pngSha256": "037badaff1d9ba8e010bd4ef6e75272cd02862d3a48fb5658f1b880ad796c5d9",
+      "sha256": "d3c01ef8343e66cc0d8a3a0ceebf63189457b1fd1afd8f39288013035d41a839"
+    },
+    "PM86": {
+      "name": "袋装防风通圣散",
+      "source": "P192-PM90-paper",
+      "cell": {
+        "left": 887,
+        "top": 444,
+        "width": 444,
+        "height": 443
+      },
+      "index": 6,
+      "sourceBounds": {
+        "left": 951,
+        "top": 483,
+        "width": 307,
+        "height": 373
+      },
+      "contentBounds": {
+        "x": 14,
+        "y": 8,
+        "width": 67,
+        "height": 81
+      },
+      "png": "assets/source/items/overrides/PM86.png",
+      "path": "public/wiki/icons/PM86.webp",
+      "pngSha256": "1cbd9d67e1dd33ebe5cb1c9eb05621cc2f838316e6c2ece44bde0ec2a2c63478",
+      "sha256": "b3256e426599feef8239ee826318af06c094af4eb1df144de7f7f531a51cd113"
+    },
+    "PM90": {
+      "name": "盒装猪苓汤",
+      "source": "P192-PM90-paper",
+      "cell": {
+        "left": 1331,
+        "top": 444,
+        "width": 443,
+        "height": 443
+      },
+      "index": 7,
+      "sourceBounds": {
+        "left": 1351,
+        "top": 509,
+        "width": 393,
+        "height": 345
+      },
+      "contentBounds": {
+        "x": 8,
+        "y": 13,
+        "width": 81,
+        "height": 71
+      },
+      "png": "assets/source/items/overrides/PM90.png",
+      "path": "public/wiki/icons/PM90.webp",
+      "pngSha256": "c25b530f4f0285feb82a192966df0da041cb58ec0447829423485967ee80741d",
+      "sha256": "65da3c5df522c40b9ab1c66c503f7d224306b277604f6992922376ddbfea90f1"
     }
   },
   "ui": {
@@ -5300,6 +6157,71 @@
         "cave-foreground"
       ],
       "icon": "public/wiki/icons/M30.webp"
+    },
+    "M31": {
+      "png": "assets/mining/png/scene-M31.png",
+      "path": "public/art/scene-M31.webp",
+      "pngSha256": "2d40be2b6d3da4d2e384f237166daa40658623550118e31308fdbfc18b50d2c5",
+      "sha256": "dd8c222a2695f05e56f7c8ff1606de7c814e635b73a739503bfb2132f5e74d78",
+      "layers": [
+        "background",
+        "empty-cart",
+        "canonical-item-icon",
+        "cave-foreground"
+      ],
+      "icon": "public/wiki/icons/M31.webp"
+    },
+    "M32": {
+      "png": "assets/mining/png/scene-M32.png",
+      "path": "public/art/scene-M32.webp",
+      "pngSha256": "3a50e160ea9e20ff2a99a87e84e4547d4c8e79985b929ffedf5e67a5b4dcbdf5",
+      "sha256": "a595904f7b8a9f61e95549a03c48f7380b890a9c47680c46bdb2397ba30df4e8",
+      "layers": [
+        "background",
+        "empty-cart",
+        "canonical-item-icon",
+        "cave-foreground"
+      ],
+      "icon": "public/wiki/icons/M32.webp"
+    },
+    "M33": {
+      "png": "assets/mining/png/scene-M33.png",
+      "path": "public/art/scene-M33.webp",
+      "pngSha256": "e2058f655dae9aed80633472ea3ef3f14953797be1026fda8b20d735b036d86f",
+      "sha256": "f661fac805f6f10e6765f5b46ade800dced9881643347106b8b10d5d1fcbbce1",
+      "layers": [
+        "background",
+        "empty-cart",
+        "canonical-item-icon",
+        "cave-foreground"
+      ],
+      "icon": "public/wiki/icons/M33.webp"
+    },
+    "M34": {
+      "png": "assets/mining/png/scene-M34.png",
+      "path": "public/art/scene-M34.webp",
+      "pngSha256": "2f876bf187a15575a6d7d06ba189a962e0c99133a7f623a797d7ca14caababa4",
+      "sha256": "8d1eba7aa91251299864a178f0a2146ad4092f9b326933ebf8680eb40b3945af",
+      "layers": [
+        "background",
+        "empty-cart",
+        "canonical-item-icon",
+        "cave-foreground"
+      ],
+      "icon": "public/wiki/icons/M34.webp"
+    },
+    "M35": {
+      "png": "assets/mining/png/scene-M35.png",
+      "path": "public/art/scene-M35.webp",
+      "pngSha256": "6f87053c88408d046f7d02f047adc271b0d12f6b88e66b2844bd47261060dfd0",
+      "sha256": "ce0d1008fc487d8ccafdb0df93a9d89bce3755b74cc708e90fb40207619014ce",
+      "layers": [
+        "background",
+        "empty-cart",
+        "canonical-item-icon",
+        "cave-foreground"
+      ],
+      "icon": "public/wiki/icons/M35.webp"
     }
   }
 }

@@ -35,7 +35,9 @@
       "l29-expansion-v2": "raw/l29-expansion-feeding-v2.png",
       "l27-expansion-v1": "raw/l27-expansion-feeding-v1.png",
       "l30-expansion-v1": "raw/l30-expansion-feeding-v1.png",
-      "l28-expansion-v2": "raw/l28-expansion-feeding-v2.png"
+      "l28-expansion-v2": "raw/l28-expansion-feeding-v2.png",
+      "l31-kampo-v1": "raw/l31-kampo-feeding-v1.png",
+      "l32-kampo-v1": "raw/l32-kampo-feeding-v1.png"
     }
   },
   "animalRoot": {
@@ -8221,6 +8223,688 @@
         },
         "canonicalPath": "public/wiki/icons/L28.webp",
         "sha256": "55cb964b38cefb10887a44b7bb1c660bba816c106624bf4034afc231fd9f8160",
+        "sourceSize": [
+          96,
+          96
+        ],
+        "boundsAlphaThreshold": 64
+      }
+    },
+    "L31": {
+      "subject": "马鹿",
+      "product": "鹿茸",
+      "slaughter": false,
+      "source": "l31-kampo-v1",
+      "stages": [
+        {
+          "name": "adult",
+          "row": 0,
+          "maxWidth": 228,
+          "maxHeight": 171,
+          "supportBandHeight": 12,
+          "supportMaterial": "opaque-feet",
+          "sourceAnchors": [
+            [
+              121,
+              225
+            ],
+            [
+              361,
+              225
+            ],
+            [
+              601,
+              225
+            ],
+            [
+              841,
+              225
+            ]
+          ],
+          "sourceCanvas": {
+            "left": -91,
+            "top": -152,
+            "width": 228,
+            "height": 171
+          },
+          "sourceScale": 1,
+          "anchorMethod": "Same lateral ground reference centered between rear and front hoof positions in all four hand-read cells. The lowest foreground sole is the vertical anchor. One stage canvas and scale retain original jaw movement.",
+          "feeding": {
+            "x": 219,
+            "y": 278,
+            "radiusX": 25,
+            "radiusY": 6,
+            "kind": "greens"
+          },
+          "feedingSource": {
+            "source": "l31-kampo-v1",
+            "referenceFrame": 0,
+            "sourceMouth": [
+              202,
+              230
+            ],
+            "method": "Manual reference-frame mouth/beak ground-contact point in original source coordinates, transformed by the shared anatomical foot registration and stageScale. The independent compound-feed image ground anchor is 3 scene pixels below the contact point; food is absent from animal pixels.",
+            "mouthBounds": {
+              "x": 194,
+              "y": 253,
+              "width": 46,
+              "height": 30
+            },
+            "sourceMouthBounds": {
+              "x": 177,
+              "y": 208,
+              "width": 46,
+              "height": 30
+            },
+            "mouthBoundsMethod": "A compact common local region of the low mouth/beak near/below the foot plane across the four drawn feeding poses; raised head areas above the foot plane are not exempt. Bounds are kept strictly in front of the explicit foot supportXRange, with a small lower-lip margin, and inverse-mapped to reference source frame 0 for static review."
+          },
+          "supportXRange": [
+            79,
+            193
+          ],
+          "grounding": {
+            "x": 137.5,
+            "y": 269,
+            "radiusX": 57.5,
+            "radiusY": 9
+          },
+          "footprint": {
+            "referenceFrame": 0,
+            "framePath": "assets/livestock/animals/L31/adult-0.png",
+            "alphaThreshold": 128,
+            "region": {
+              "x": 0,
+              "y": 258,
+              "width": 320,
+              "height": 16
+            },
+            "supportMaterial": "opaque-feet",
+            "supportXRange": [
+              79,
+              193
+            ],
+            "supportSelection": "Opaque supporting hooves/paws in the registered lower-foot region.",
+            "bounds": {
+              "x": 82,
+              "y": 258,
+              "width": 111,
+              "height": 13
+            },
+            "contacts": [
+              {
+                "x": 92,
+                "y": 269,
+                "bounds": {
+                  "x": 82,
+                  "y": 258,
+                  "width": 20,
+                  "height": 11
+                }
+              },
+              {
+                "x": 123.5,
+                "y": 267,
+                "bounds": {
+                  "x": 114,
+                  "y": 258,
+                  "width": 19,
+                  "height": 9
+                }
+              },
+              {
+                "x": 154.5,
+                "y": 271,
+                "bounds": {
+                  "x": 145,
+                  "y": 258,
+                  "width": 19,
+                  "height": 13
+                }
+              },
+              {
+                "x": 183,
+                "y": 268,
+                "bounds": {
+                  "x": 173,
+                  "y": 258,
+                  "width": 20,
+                  "height": 10
+                }
+              }
+            ],
+            "method": "Reference frame 0 only: connected support feet in the registered lower-foot region; ellipse center spans the stance extrema and rear/front toe-bottom ground contacts. Same geometry for all idle frames; animal registration and transforms are unchanged."
+          }
+        }
+      ],
+      "productVisual": {
+        "icon": "L31",
+        "bounds": {
+          "x": 8,
+          "y": 15,
+          "width": 80,
+          "height": 66
+        },
+        "canonicalPath": "public/wiki/icons/L31.webp",
+        "sha256": "8b70da6c663b0f5490969f89792dfb4dac427c861fa9267de02adff4d0b7a650",
+        "sourceSize": [
+          96,
+          96
+        ],
+        "boundsAlphaThreshold": 64
+      }
+    },
+    "L32": {
+      "subject": "乌头驴",
+      "product": "乌驴皮",
+      "slaughter": true,
+      "source": "l32-kampo-v1",
+      "stages": [
+        {
+          "name": "young",
+          "row": 0,
+          "maxWidth": 135,
+          "maxHeight": 127,
+          "supportBandHeight": 11,
+          "supportMaterial": "opaque-feet",
+          "sourceAnchors": [
+            [
+              128,
+              228
+            ],
+            [
+              367,
+              228
+            ],
+            [
+              605,
+              228
+            ],
+            [
+              843,
+              228
+            ]
+          ],
+          "sourceCanvas": {
+            "left": -64,
+            "top": -149,
+            "width": 180,
+            "height": 169
+          },
+          "cellRects": [
+            {
+              "left": 35,
+              "top": 78,
+              "width": 214,
+              "height": 169
+            },
+            {
+              "left": 279,
+              "top": 78,
+              "width": 208,
+              "height": 169
+            },
+            {
+              "left": 515,
+              "top": 78,
+              "width": 219,
+              "height": 169
+            },
+            {
+              "left": 754,
+              "top": 78,
+              "width": 220,
+              "height": 169
+            }
+          ],
+          "sourceScale": 0.75,
+          "anchorMethod": "Manually registered the matching grounded hoof stance center and lowest foreground sole from each drawn sprite. All four sprites share the stage crop and scale, leaving the drawn jaw motion in place.",
+          "feeding": {
+            "x": 196,
+            "y": 275,
+            "radiusX": 16,
+            "radiusY": 4,
+            "kind": "hay"
+          },
+          "feedingSource": {
+            "source": "l32-kampo-v1",
+            "referenceFrame": 0,
+            "sourceMouth": [
+              205,
+              231
+            ],
+            "method": "Manual reference-frame mouth/beak ground-contact point in original source coordinates, transformed by the shared anatomical foot registration and stageScale. The independent compound-feed image ground anchor is 3 scene pixels below the contact point; food is absent from animal pixels.",
+            "mouthBounds": {
+              "x": 179,
+              "y": 252,
+              "width": 48,
+              "height": 33
+            },
+            "sourceMouthBounds": {
+              "x": 182.667,
+              "y": 204,
+              "width": 64,
+              "height": 44
+            },
+            "mouthBoundsMethod": "A compact common local region of the low mouth/beak near/below the foot plane across the four drawn feeding poses; raised head areas above the foot plane are not exempt. Bounds are kept strictly in front of the explicit foot supportXRange, with a small lower-lip margin, and inverse-mapped to reference source frame 0 for static review."
+          },
+          "supportXRange": [
+            102,
+            178
+          ],
+          "grounding": {
+            "x": 140,
+            "y": 269,
+            "radiusX": 39,
+            "radiusY": 6
+          },
+          "footprint": {
+            "referenceFrame": 0,
+            "framePath": "assets/livestock/animals/L32/young-0.png",
+            "alphaThreshold": 128,
+            "region": {
+              "x": 0,
+              "y": 259,
+              "width": 320,
+              "height": 15
+            },
+            "supportMaterial": "opaque-feet",
+            "supportXRange": [
+              102,
+              178
+            ],
+            "supportSelection": "Opaque supporting hooves/paws in the registered lower-foot region.",
+            "bounds": {
+              "x": 103,
+              "y": 259,
+              "width": 74,
+              "height": 12
+            },
+            "contacts": [
+              {
+                "x": 111.5,
+                "y": 271,
+                "bounds": {
+                  "x": 103,
+                  "y": 259,
+                  "width": 17,
+                  "height": 12
+                }
+              },
+              {
+                "x": 131,
+                "y": 267,
+                "bounds": {
+                  "x": 125,
+                  "y": 259,
+                  "width": 12,
+                  "height": 8
+                }
+              },
+              {
+                "x": 149.5,
+                "y": 271,
+                "bounds": {
+                  "x": 141,
+                  "y": 259,
+                  "width": 17,
+                  "height": 12
+                }
+              },
+              {
+                "x": 170.5,
+                "y": 268,
+                "bounds": {
+                  "x": 164,
+                  "y": 259,
+                  "width": 13,
+                  "height": 9
+                }
+              }
+            ],
+            "method": "Reference frame 0 only: connected support feet in the registered lower-foot region; ellipse center spans the stance extrema and rear/front toe-bottom ground contacts. Same geometry for all idle frames; animal registration and transforms are unchanged."
+          }
+        },
+        {
+          "name": "growing",
+          "row": 1,
+          "maxWidth": 173,
+          "maxHeight": 150,
+          "supportBandHeight": 12,
+          "supportMaterial": "opaque-feet",
+          "sourceAnchors": [
+            [
+              130,
+              470
+            ],
+            [
+              369,
+              470
+            ],
+            [
+              607,
+              470
+            ],
+            [
+              845,
+              470
+            ]
+          ],
+          "sourceCanvas": {
+            "left": -83,
+            "top": -154,
+            "width": 201,
+            "height": 174
+          },
+          "cellRects": [
+            {
+              "left": 35,
+              "top": 319,
+              "width": 214,
+              "height": 172
+            },
+            {
+              "left": 279,
+              "top": 319,
+              "width": 208,
+              "height": 172
+            },
+            {
+              "left": 515,
+              "top": 319,
+              "width": 219,
+              "height": 172
+            },
+            {
+              "left": 754,
+              "top": 319,
+              "width": 220,
+              "height": 172
+            }
+          ],
+          "sourceScale": 0.86,
+          "anchorMethod": "Manually registered the matching grounded hoof stance center and lowest foreground sole from each drawn sprite. All four sprites share the stage crop and scale, leaving the drawn jaw motion in place.",
+          "feeding": {
+            "x": 207,
+            "y": 276,
+            "radiusX": 21,
+            "radiusY": 5,
+            "kind": "hay"
+          },
+          "feedingSource": {
+            "source": "l32-kampo-v1",
+            "referenceFrame": 0,
+            "sourceMouth": [
+              210,
+              474
+            ],
+            "method": "Manual reference-frame mouth/beak ground-contact point in original source coordinates, transformed by the shared anatomical foot registration and stageScale. The independent compound-feed image ground anchor is 3 scene pixels below the contact point; food is absent from animal pixels.",
+            "mouthBounds": {
+              "x": 188,
+              "y": 250,
+              "width": 49,
+              "height": 35
+            },
+            "sourceMouthBounds": {
+              "x": 188.14,
+              "y": 446.744,
+              "width": 56.977,
+              "height": 40.698
+            },
+            "mouthBoundsMethod": "A compact common local region of the low mouth/beak near/below the foot plane across the four drawn feeding poses; raised head areas above the foot plane are not exempt. Bounds are kept strictly in front of the explicit foot supportXRange, with a small lower-lip margin, and inverse-mapped to reference source frame 0 for static review."
+          },
+          "supportXRange": [
+            91,
+            186
+          ],
+          "grounding": {
+            "x": 140,
+            "y": 270,
+            "radiusX": 47,
+            "radiusY": 8
+          },
+          "footprint": {
+            "referenceFrame": 0,
+            "framePath": "assets/livestock/animals/L32/growing-0.png",
+            "alphaThreshold": 128,
+            "region": {
+              "x": 0,
+              "y": 258,
+              "width": 320,
+              "height": 16
+            },
+            "supportMaterial": "opaque-feet",
+            "supportXRange": [
+              91,
+              186
+            ],
+            "supportSelection": "Opaque supporting hooves/paws in the registered lower-foot region.",
+            "bounds": {
+              "x": 95,
+              "y": 258,
+              "width": 90,
+              "height": 14
+            },
+            "contacts": [
+              {
+                "x": 104,
+                "y": 272,
+                "bounds": {
+                  "x": 95,
+                  "y": 258,
+                  "width": 18,
+                  "height": 14
+                }
+              },
+              {
+                "x": 127.5,
+                "y": 268,
+                "bounds": {
+                  "x": 119,
+                  "y": 258,
+                  "width": 17,
+                  "height": 10
+                }
+              },
+              {
+                "x": 152.5,
+                "y": 272,
+                "bounds": {
+                  "x": 144,
+                  "y": 258,
+                  "width": 17,
+                  "height": 14
+                }
+              },
+              {
+                "x": 177,
+                "y": 268,
+                "bounds": {
+                  "x": 169,
+                  "y": 258,
+                  "width": 16,
+                  "height": 10
+                }
+              }
+            ],
+            "method": "Reference frame 0 only: connected support feet in the registered lower-foot region; ellipse center spans the stance extrema and rear/front toe-bottom ground contacts. Same geometry for all idle frames; animal registration and transforms are unchanged."
+          }
+        },
+        {
+          "name": "mature",
+          "row": 2,
+          "maxWidth": 224,
+          "maxHeight": 194,
+          "supportBandHeight": 13,
+          "supportMaterial": "opaque-feet",
+          "sourceAnchors": [
+            [
+              130,
+              710
+            ],
+            [
+              369,
+              710
+            ],
+            [
+              607,
+              710
+            ],
+            [
+              845,
+              710
+            ]
+          ],
+          "sourceCanvas": {
+            "left": -98,
+            "top": -173,
+            "width": 224,
+            "height": 194
+          },
+          "cellRects": [
+            {
+              "left": 35,
+              "top": 540,
+              "width": 214,
+              "height": 193
+            },
+            {
+              "left": 279,
+              "top": 540,
+              "width": 208,
+              "height": 193
+            },
+            {
+              "left": 515,
+              "top": 540,
+              "width": 219,
+              "height": 193
+            },
+            {
+              "left": 754,
+              "top": 540,
+              "width": 220,
+              "height": 193
+            }
+          ],
+          "sourceScale": 1,
+          "anchorMethod": "Manually registered the matching grounded hoof stance center and lowest foreground sole from each drawn sprite. All four sprites share the stage crop and scale, leaving the drawn jaw motion in place.",
+          "feeding": {
+            "x": 229,
+            "y": 279,
+            "radiusX": 25,
+            "radiusY": 6,
+            "kind": "hay"
+          },
+          "feedingSource": {
+            "source": "l32-kampo-v1",
+            "referenceFrame": 0,
+            "sourceMouth": [
+              221,
+              716
+            ],
+            "method": "Manual reference-frame mouth/beak ground-contact point in original source coordinates, transformed by the shared anatomical foot registration and stageScale. The independent compound-feed image ground anchor is 3 scene pixels below the contact point; food is absent from animal pixels.",
+            "mouthBounds": {
+              "x": 201,
+              "y": 250,
+              "width": 49,
+              "height": 37
+            },
+            "sourceMouthBounds": {
+              "x": 193,
+              "y": 690,
+              "width": 49,
+              "height": 37
+            },
+            "mouthBoundsMethod": "A compact common local region of the low mouth/beak near/below the foot plane across the four drawn feeding poses; raised head areas above the foot plane are not exempt. Bounds are kept strictly in front of the explicit foot supportXRange, with a small lower-lip margin, and inverse-mapped to reference source frame 0 for static review."
+          },
+          "supportXRange": [
+            75,
+            200
+          ],
+          "grounding": {
+            "x": 138.5,
+            "y": 269,
+            "radiusX": 62.5,
+            "radiusY": 10
+          },
+          "footprint": {
+            "referenceFrame": 0,
+            "framePath": "assets/livestock/animals/L32/mature-0.png",
+            "alphaThreshold": 128,
+            "region": {
+              "x": 0,
+              "y": 257,
+              "width": 320,
+              "height": 17
+            },
+            "supportMaterial": "opaque-feet",
+            "supportXRange": [
+              75,
+              200
+            ],
+            "supportSelection": "Opaque supporting hooves/paws in the registered lower-foot region.",
+            "bounds": {
+              "x": 78,
+              "y": 257,
+              "width": 121,
+              "height": 14
+            },
+            "contacts": [
+              {
+                "x": 89,
+                "y": 271,
+                "bounds": {
+                  "x": 78,
+                  "y": 257,
+                  "width": 22,
+                  "height": 14
+                }
+              },
+              {
+                "x": 120.5,
+                "y": 267,
+                "bounds": {
+                  "x": 110,
+                  "y": 257,
+                  "width": 21,
+                  "height": 10
+                }
+              },
+              {
+                "x": 155.5,
+                "y": 271,
+                "bounds": {
+                  "x": 144,
+                  "y": 257,
+                  "width": 23,
+                  "height": 14
+                }
+              },
+              {
+                "x": 189,
+                "y": 268,
+                "bounds": {
+                  "x": 179,
+                  "y": 257,
+                  "width": 20,
+                  "height": 11
+                }
+              }
+            ],
+            "method": "Reference frame 0 only: connected support feet in the registered lower-foot region; ellipse center spans the stance extrema and rear/front toe-bottom ground contacts. Same geometry for all idle frames; animal registration and transforms are unchanged."
+          }
+        }
+      ],
+      "productVisual": {
+        "icon": "L32",
+        "bounds": {
+          "x": 8,
+          "y": 17,
+          "width": 81,
+          "height": 62
+        },
+        "canonicalPath": "public/wiki/icons/L32.webp",
+        "sha256": "989d74bd7696c75194764720e43eab733792712e604e66bfd54973df7320365e",
         "sourceSize": [
           96,
           96

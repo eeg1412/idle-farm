@@ -1782,5 +1782,125 @@
         "height": 63
       }
     }
+  },
+  "L31": {
+    "stages": 1,
+    "slaughter": false,
+    "feedTexture": {
+      "path": "./art/livestock/feed-v8.webp",
+      "size": [
+        128,
+        64
+      ],
+      "bounds": {
+        "x": 4,
+        "y": 4,
+        "width": 120,
+        "height": 56
+      },
+      "anchor": [
+        64,
+        60
+      ]
+    },
+    "feeding": [
+      {
+        "x": 219,
+        "y": 278,
+        "radiusX": 25,
+        "radiusY": 6,
+        "kind": "greens"
+      }
+    ],
+    "grounding": [
+      {
+        "x": 137.5,
+        "y": 269,
+        "radiusX": 57.5,
+        "radiusY": 9
+      }
+    ],
+    "product": {
+      "icon": "L31",
+      "bounds": {
+        "x": 8,
+        "y": 15,
+        "width": 80,
+        "height": 66
+      }
+    }
+  },
+  "L32": {
+    "stages": 3,
+    "slaughter": true,
+    "feedTexture": {
+      "path": "./art/livestock/feed-v8.webp",
+      "size": [
+        128,
+        64
+      ],
+      "bounds": {
+        "x": 4,
+        "y": 4,
+        "width": 120,
+        "height": 56
+      },
+      "anchor": [
+        64,
+        60
+      ]
+    },
+    "feeding": [
+      {
+        "x": 196,
+        "y": 275,
+        "radiusX": 16,
+        "radiusY": 4,
+        "kind": "hay"
+      },
+      {
+        "x": 207,
+        "y": 276,
+        "radiusX": 21,
+        "radiusY": 5,
+        "kind": "hay"
+      },
+      {
+        "x": 229,
+        "y": 279,
+        "radiusX": 25,
+        "radiusY": 6,
+        "kind": "hay"
+      }
+    ],
+    "grounding": [
+      {
+        "x": 140,
+        "y": 269,
+        "radiusX": 39,
+        "radiusY": 6
+      },
+      {
+        "x": 140,
+        "y": 270,
+        "radiusX": 47,
+        "radiusY": 8
+      },
+      {
+        "x": 138.5,
+        "y": 269,
+        "radiusX": 62.5,
+        "radiusY": 10
+      }
+    ],
+    "product": {
+      "icon": "L32",
+      "bounds": {
+        "x": 8,
+        "y": 17,
+        "width": 81,
+        "height": 62
+      }
+    }
   }
 }

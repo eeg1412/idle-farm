@@ -148,5 +148,20 @@
     "stages": 3,
     "size": "large",
     "habitat": "sea"
+  },
+  "F31": {
+    "stages": 3,
+    "size": "small",
+    "habitat": "sea"
+  },
+  "F32": {
+    "stages": 3,
+    "size": "medium",
+    "habitat": "river"
+  },
+  "F33": {
+    "stages": 3,
+    "size": "medium",
+    "habitat": "sea"
   }
 }

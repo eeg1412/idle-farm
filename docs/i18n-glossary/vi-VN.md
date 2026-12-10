@@ -255,3 +255,71 @@
 | 家蚕 | Tằm nhà | 畜牧品种 | 模型知识 |
 | 黑毛和牛 | Bò đen Wagyu | 畜牧品种 | 模型知识 |
 | 花鲈 | Cá vược đốm | 鱼种 | 模型知识 |
+
+## 汉方与中药品项
+
+| 原文 | 译名 | 类别 | 依据 |
+| --- | --- | --- | --- |
+| 甘草 | Cam thảo | 药材与加工物 | 模型知识 |
+| 生姜 | Gừng tươi | 药材与加工物 | 模型知识 |
+| 葛根 | Cát căn | 药材与加工物 | 模型知识 |
+| 芍药 | Thược dược | 药材与加工物 | 模型知识 |
+| 柴胡 | Sài hồ | 药材与加工物 | 模型知识 |
+| 黄芪 | Hoàng kỳ | 药材与加工物 | 模型知识 |
+| 当归 | Đương quy | 药材与加工物 | 模型知识 |
+| 地黄 | Địa hoàng | 药材与加工物 | 模型知识 |
+| 肉桂 | Nhục quế | 药材与加工物 | 模型知识 |
+| 红枣 | Táo đỏ | 药材与加工物 | 模型知识 |
+| 人参 | Nhân sâm | 药材与加工物 | 模型知识 |
+| 金银花 | Kim ngân hoa | 药材与加工物 | 模型知识 |
+| 桔梗 | Cát cánh | 药材与加工物 | 模型知识 |
+| 苦杏仁 | Hạnh nhân đắng | 药材与加工物 | 模型知识 |
+| 鹿茸 | Nhung hươu | 药材与加工物 | 模型知识 |
+| 乌驴皮 | Da lừa đen | 药材与加工物 | 模型知识 |
+| 牡蛎 | Hàu | 药材与加工物 | 模型知识 |
+| 中华鳖 | Ba ba Trung Hoa | 药材与加工物 | 模型知识 |
+| 乌贼 | Mực nang | 药材与加工物 | 模型知识 |
+| 石膏原矿 | Thạch cao thô | 药材与加工物 | 模型知识 |
+| 滑石原矿 | Hoạt thạch thô | 药材与加工物 | 模型知识 |
+| 芒硝原矿 | Quặng mang tiêu | 药材与加工物 | 模型知识 |
+| 磁石原矿 | Quặng từ thạch | 药材与加工物 | 模型知识 |
+| 赭石原矿 | Quặng đại giả thạch | 药材与加工物 | 模型知识 |
+| 四物药膏 | Cao Tứ vật | 药材与加工物 | 模型知识 |
+| 阿胶块 | Miếng a giao | 药材与加工物 | 模型知识 |
+| 海螵蛸粉 | Bột hải phiêu tiêu | 药材与加工物 | 模型知识 |
+| 芍药甘草汤 | Thược dược cam thảo thang | 配方名 | 模型知识 |
+| 桂枝汤 | Quế chi thang | 配方名 | 模型知识 |
+| 葛根汤 | Cát căn thang | 配方名 | 模型知识 |
+| 小柴胡汤 | Tiểu sài hồ thang | 配方名 | 模型知识 |
+| 当归芍药散 | Đương quy thược dược tán | 配方名 | 模型知识 |
+| 加味逍遥散 | Gia vị tiêu dao tán | 配方名 | 模型知识 |
+| 八味地黄丸 | Bát vị địa hoàng hoàn | 配方名 | 模型知识 |
+| 补中益气汤 | Bổ trung ích khí thang | 配方名 | 模型知识 |
+| 十全大补汤 | Thập toàn đại bổ thang | 配方名 | 模型知识 |
+| 龙角散 | Long giác tán | 配方名 | 模型知识 |
+| 玉屏风颗粒 | Cốm ngọc bình phong | 配方名 | 模型知识 |
+| 六味地黄丸 | Lục vị địa hoàng hoàn | 配方名 | 模型知识 |
+| 生脉饮 | Sinh mạch ẩm | 配方名 | 模型知识 |
+| 炙甘草汤 | Chích cam thảo thang | 配方名 | 模型知识 |
+| 温经汤 | Ôn kinh thang | 配方名 | 模型知识 |
+| 复方阿胶浆 | Dịch a giao phối hợp | 配方名 | 模型知识 |
+| 安中散 | An trung tán | 配方名 | 模型知识 |
+| 乌贝散 | Ô bối tán | 配方名 | 模型知识 |
+| 鳖甲煎丸 | Miết giáp tiễn hoàn | 配方名 | 模型知识 |
+| 乌鸡白凤丸 | Ô kê bạch phụng hoàn | 配方名 | 模型知识 |
+| 大定风珠 | Đại định phong châu | 配方名 | 模型知识 |
+| 参茸阿胶滋补膏 | Cao bổ sâm nhung a giao | 配方名 | [本批式样](../tasks/2026-12-10-kampo-tcm-recipes.md) |
+| 麻杏甘石汤 | Ma hạnh cam thạch thang | 配方名 | 模型知识 |
+| 白虎加人参汤 | Bạch hổ gia nhân sâm thang | 配方名 | 模型知识 |
+| 防风通圣散 | Phòng phong thông thánh tán | 配方名 | 模型知识 |
+| 旋覆代赭汤 | Toàn phúc đại giả thang | 配方名 | 模型知识 |
+| 金银花露 | Kim ngân hoa lộ | 配方名 | 模型知识 |
+| 耳聋左慈丸 | Nhĩ lung tả từ hoàn | 配方名 | 模型知识 |
+| 猪苓汤 | Trư linh thang | 配方名 | 模型知识 |
+| 蜜炼枇杷膏 | Cao tỳ bà mật ong | 配方名 | [本批式样](../tasks/2026-12-10-kampo-tcm-recipes.md) |
+| 当归生姜羊肉汤 | Canh thịt cừu gừng đương quy | 配方名 | 模型知识 |
+| 牡蛎磁石安神丸 | Mẫu lệ từ thạch an thần hoàn | 配方名 | [本批式样](../tasks/2026-12-10-kampo-tcm-recipes.md) |
+| 石膏鳖甲清热膏 | Cao thạch cao miết giáp thanh nhiệt | 配方名 | [本批式样](../tasks/2026-12-10-kampo-tcm-recipes.md) |
+| 磁牡参茸安神丸 | Từ mẫu sâm nhung an thần hoàn | 配方名 | [本批式样](../tasks/2026-12-10-kampo-tcm-recipes.md) |
+| 马鹿 | Hươu đỏ | 养殖对象 | 模型知识 |
+| 乌头驴 | Lừa đen | 养殖对象 | 未证实，按毛色与动物名描述 |

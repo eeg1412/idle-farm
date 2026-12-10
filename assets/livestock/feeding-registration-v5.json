@@ -27,7 +27,9 @@
     "l29-expansion-v2": "raw/l29-expansion-feeding-v2.png",
     "l27-expansion-v1": "raw/l27-expansion-feeding-v1.png",
     "l30-expansion-v1": "raw/l30-expansion-feeding-v1.png",
-    "l28-expansion-v2": "raw/l28-expansion-feeding-v2.png"
+    "l28-expansion-v2": "raw/l28-expansion-feeding-v2.png",
+    "l31-kampo-v1": "raw/l31-kampo-feeding-v1.png",
+    "l32-kampo-v1": "raw/l32-kampo-feeding-v1.png"
   },
   "species": {
     "L01": {
@@ -2403,6 +2405,264 @@
             178
           ],
           "anchorMethod": "Registered by manually locating each frame?s matching planted anatomical ground contact on the original grid. One shared relative canvas and scale throughout the stage."
+        }
+      ]
+    },
+    "L31": {
+      "key": "l31-kampo-v1",
+      "kind": "greens",
+      "stages": [
+        {
+          "anchors": [
+            [
+              121,
+              225
+            ],
+            [
+              361,
+              225
+            ],
+            [
+              601,
+              225
+            ],
+            [
+              841,
+              225
+            ]
+          ],
+          "canvas": [
+            -91,
+            -152,
+            228,
+            171
+          ],
+          "mouth": [
+            202,
+            230
+          ],
+          "supportXRange": [
+            79,
+            193
+          ],
+          "mouthBounds": {
+            "x": 194,
+            "y": 253,
+            "width": 46,
+            "height": 30
+          },
+          "scale": 1,
+          "anchorMethod": "Same lateral ground reference centered between rear and front hoof positions in all four hand-read cells. The lowest foreground sole is the vertical anchor. One stage canvas and scale retain original jaw movement."
+        }
+      ]
+    },
+    "L32": {
+      "key": "l32-kampo-v1",
+      "kind": "hay",
+      "stages": [
+        {
+          "anchors": [
+            [
+              128,
+              228
+            ],
+            [
+              367,
+              228
+            ],
+            [
+              605,
+              228
+            ],
+            [
+              843,
+              228
+            ]
+          ],
+          "canvas": [
+            -64,
+            -149,
+            180,
+            169
+          ],
+          "mouth": [
+            205,
+            231
+          ],
+          "supportXRange": [
+            102,
+            178
+          ],
+          "mouthBounds": {
+            "x": 179,
+            "y": 252,
+            "width": 48,
+            "height": 33
+          },
+          "scale": 0.75,
+          "cellRects": [
+            {
+              "left": 35,
+              "top": 78,
+              "width": 214,
+              "height": 169
+            },
+            {
+              "left": 279,
+              "top": 78,
+              "width": 208,
+              "height": 169
+            },
+            {
+              "left": 515,
+              "top": 78,
+              "width": 219,
+              "height": 169
+            },
+            {
+              "left": 754,
+              "top": 78,
+              "width": 220,
+              "height": 169
+            }
+          ],
+          "anchorMethod": "Manually registered the matching grounded hoof stance center and lowest foreground sole from each drawn sprite. All four sprites share the stage crop and scale, leaving the drawn jaw motion in place."
+        },
+        {
+          "anchors": [
+            [
+              130,
+              470
+            ],
+            [
+              369,
+              470
+            ],
+            [
+              607,
+              470
+            ],
+            [
+              845,
+              470
+            ]
+          ],
+          "canvas": [
+            -83,
+            -154,
+            201,
+            174
+          ],
+          "mouth": [
+            210,
+            474
+          ],
+          "supportXRange": [
+            91,
+            186
+          ],
+          "mouthBounds": {
+            "x": 188,
+            "y": 250,
+            "width": 49,
+            "height": 35
+          },
+          "scale": 0.86,
+          "cellRects": [
+            {
+              "left": 35,
+              "top": 319,
+              "width": 214,
+              "height": 172
+            },
+            {
+              "left": 279,
+              "top": 319,
+              "width": 208,
+              "height": 172
+            },
+            {
+              "left": 515,
+              "top": 319,
+              "width": 219,
+              "height": 172
+            },
+            {
+              "left": 754,
+              "top": 319,
+              "width": 220,
+              "height": 172
+            }
+          ],
+          "anchorMethod": "Manually registered the matching grounded hoof stance center and lowest foreground sole from each drawn sprite. All four sprites share the stage crop and scale, leaving the drawn jaw motion in place."
+        },
+        {
+          "anchors": [
+            [
+              130,
+              710
+            ],
+            [
+              369,
+              710
+            ],
+            [
+              607,
+              710
+            ],
+            [
+              845,
+              710
+            ]
+          ],
+          "canvas": [
+            -98,
+            -173,
+            224,
+            194
+          ],
+          "mouth": [
+            221,
+            716
+          ],
+          "supportXRange": [
+            75,
+            200
+          ],
+          "mouthBounds": {
+            "x": 201,
+            "y": 250,
+            "width": 49,
+            "height": 37
+          },
+          "scale": 1,
+          "cellRects": [
+            {
+              "left": 35,
+              "top": 540,
+              "width": 214,
+              "height": 193
+            },
+            {
+              "left": 279,
+              "top": 540,
+              "width": 208,
+              "height": 193
+            },
+            {
+              "left": 515,
+              "top": 540,
+              "width": 219,
+              "height": 193
+            },
+            {
+              "left": 754,
+              "top": 540,
+              "width": 220,
+              "height": 193
+            }
+          ],
+          "anchorMethod": "Manually registered the matching grounded hoof stance center and lowest foreground sole from each drawn sprite. All four sprites share the stage crop and scale, leaving the drawn jaw motion in place."
         }
       ]
     }
