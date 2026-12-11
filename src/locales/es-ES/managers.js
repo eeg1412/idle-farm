@@ -258,6 +258,96 @@ export default {
     // 用途：资料弹窗收回礼按钮｜上限：全角 5／半角 10
     receive: 'Recoger',
   },
+  passive: {
+    // 用途：管理员资料「岗位专长」区块标题（284px，16px 字）｜上限：全角 17／半角 32
+    heading: 'Especialidad',
+    // 用途：管理员资料未解锁专长效果，effect 为一级效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+    unlock: 'Desde el nivel 1: {effect}',
+    // 用途：管理员资料下一等级专长效果，effect 为下一级效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+    next: 'Siguiente nivel: {effect}',
+    // 用途：管理员资料专长达到最高等级的状态文字（284px，14px 字）｜上限：全角 20／半角 36
+    maximum: 'Al máximo',
+    roles: {
+      field: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Cosecha abundante',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: '{chanceBp}% de probabilidad de cosechar un 50% más',
+      },
+      livestock: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Cuidados atentos',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: 'Velocidad ganadera +{rateBp}%',
+      },
+      fish: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Gran captura',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: '{chanceBp}% de probabilidad de duplicar la pesca',
+      },
+      mine: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Prospección experta',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: 'Velocidad minera +{rateBp}%',
+      },
+      processing: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Ahorro de materiales',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: '{chanceBp}% de probabilidad de recuperar la mitad de los materiales',
+      },
+      refining: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Trabajo artesano',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: '{chanceBp}% de probabilidad de producir un 50% más',
+      },
+      warehouse: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Contactos comerciales',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: '+{slots} huecos de cotización para existencias',
+      },
+      merchant: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Cliente habitual',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: 'Presupuesto +{budgetPercent}%, huecos +{slots}, peticiones al doble {wantedHighTickets}/30, extras de expedición +{expeditionBonusPercent}%',
+      },
+      orders: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Acuerdo de confianza',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: 'Puntos de investigación de pedidos +{researchBonusPercent}%, mínimo en pedidos de alto valor {decayFloorPercent}%',
+      },
+      research: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Notas de inspiración',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: 'Desbloqueo +{unlockChanceBp} puntos porcentuales, {doubleChanceBp}% de probabilidad de duplicar la mejora de calidad',
+      },
+      estate: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Reputación de la finca',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: 'Límite diario de afinidad +{dailyCapBonus} para todos, monedas iniciales +{startingCoinsBonusPercent}%',
+      },
+      tasks: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Planificación eficaz',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: '{seconds} s por cada 100 cápsulas espaciotemporales',
+      },
+      robot: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Turno de precisión',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: 'Velocidad +{rateBp}% en tandas iniciadas de 22:00 a 06:00',
+      },
+    },
+  },
   returns: {
     // 用途：领取回礼后的结果弹窗标题｜上限：全角 12／半角 22
     title: 'Regalo recibido',

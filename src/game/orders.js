@@ -1,6 +1,7 @@
 import catalog from '../content/game-data.json' with { type: 'json' };
 import { accountRandom } from './account-random.js';
 import { basicResearchRatePercent, unitPrice } from './advancement.js';
+import { managerOrderDecayFloor, managerPassiveLevel } from './manager-affinity.js';
 import { localCalendarDay, validCalendarDay } from './market.js';
 
 const intervalMs = 30 * 60 * 1000;
@@ -35,13 +36,14 @@ const timePoints = (ms) => {
 // Minimum basic research points of a delivered order by type, before the basic research rate.
 const orderResearchFloor = { normal: 50n, high: 100n, challenge: 300n };
 // Delivery points of an order: max(type minimum, points of its fixed rewardMs), a quarter (rounded down)
-// for unlock challenges, scaled by the basic research rate tech at delivery.
+// for unlock challenges, then scaled by the basic research rate tech and the order manager at delivery.
 export function orderResearchReward(world, order) {
   const time = timePoints(order.rewardMs);
   const floor = orderResearchFloor[order.type];
   const points = time > floor ? time : floor;
   const base = isUnlockChallenge(order) ? points / 4n : points;
-  return base * BigInt(basicResearchRatePercent(world)) / 100n;
+  const withTech = base * BigInt(basicResearchRatePercent(world)) / 100n;
+  return withTech * BigInt(100 + 2 * managerPassiveLevel(world, 'orders')) / 100n;
 }
 // A delivered challenge lets the next three high orders for its product pay 2 times more.
 const challengeBoostOrders = 3;
@@ -188,14 +190,15 @@ function rewardTime(count, hourly, hours) {
   return Number(standard < cap ? standard : cap);
 }
 
-// High orders: per piece floor((U × (50 + L + B) × d + 50) / 100) with d = max(5, 10 − k) tenths for the
-// product's k high deliveries this run and B = 20 while a challenge boost remains. With k = 0 and no
-// boost this equals floor((U × (50 + L) + 5) / 10), the merchant's per-unit rounding.
+// High orders: per piece floor((U × (50 + L + B) × d + 50) / 100) with d = max(floor, 10 − k) tenths for the
+// product's k high deliveries this run. The manager sets the floor, and B = 20 while a challenge boost remains.
+// With k = 0 and no boost this equals floor((U × (50 + L) + 5) / 10), the merchant's per-unit rounding.
 // The rate is (50 + L + B) × d in hundredths of the unit price.
 function highRate(world, item) {
   const orders = world.orders;
   const delivered = BigInt(orders.delivered[item] ?? 0);
-  const decay = delivered >= 5n ? 5n : 10n - delivered;
+  const floor = BigInt(managerOrderDecayFloor(managerPassiveLevel(world, 'orders')) / 10);
+  const decay = 10n - delivered < floor ? floor : 10n - delivered;
   const boost = (orders.boost[item] ?? 0) > 0 ? 20n : 0n;
   return (50n + premiumLevel(world) + boost) * decay;
 }
@@ -495,9 +498,11 @@ export function abandonOrder(world, id) {
   return true;
 }
 
-export function deliverOrder(world, id) {
+export function deliverOrder(world, id, expectedResearch) {
   const order = lookup(world, id);
   if (!deliverable(world, order)) return false;
+  const research = orderResearchReward(world, order);
+  if (expectedResearch !== undefined && research !== expectedResearch) return false;
   const { item, count, reward } = order;
   world.inventory[item] -= count;
   world.coins += reward;
@@ -507,7 +512,7 @@ export function deliverOrder(world, id) {
   world.stats.ordersCompleted += 1n;
   world.stats.orderRevenue = (world.stats.orderRevenue ?? 0n) + reward;
   world.stats.lifetimeOrderRevenue = (world.stats.lifetimeOrderRevenue ?? 0n) + reward;
-  world.basicResearchPoints += orderResearchReward(world, order);
+  world.basicResearchPoints += research;
   endOrder(world, order);
   const orders = world.orders;
   if (order.type === 'high') {
@@ -532,8 +537,9 @@ export function canDeliverOffered(world, id) {
     (world.inventory[order.item] ?? 0n) - activeMerchantHoldQuantity(world, order.item) >= order.count;
 }
 
-export function deliverOfferedOrder(world, id) {
+export function deliverOfferedOrder(world, id, expectedResearch) {
   if (!canDeliverOffered(world, id)) return false;
+  if (expectedResearch !== undefined && orderResearchReward(world, lookup(world, id)) !== expectedResearch) return false;
   acceptOrder(world, id);
   return deliverOrder(world, id);
 }

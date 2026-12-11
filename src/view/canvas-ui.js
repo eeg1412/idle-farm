@@ -1,10 +1,10 @@
 import { CanvasSource, Container, FillGradient, Graphics, ImageSource, Rectangle, RendererType, Sprite, Text, TextStyle, CanvasTextMetrics, Texture, Assets, UPDATE_PRIORITY } from 'pixi.js';
 import data from '../content/game-data.json' with { type: 'json' };
 import { activeGuideTask } from '../game/objectives.js';
-import { managerDailyCap, managerIds, managerStatus } from '../game/managers.js';
+import { managerDailyAffinityCap, managerIds, managerStatus } from '../game/managers.js';
 import { merchantStatus } from '../game/merchant.js';
 import { hasDeliverableOrder } from '../game/orders.js';
-import { capsulesPerMinute } from '../game/capsules.js';
+import { capsulesPerMinute, capsuleStepDurationMs } from '../game/capsules.js';
 import { canSpawnEstateSurprise } from '../game/estate-surprise.js';
 import cropVisuals from '../content/crop-visuals.runtime.json' with { type: 'json' };
 import workshopVisuals from '../content/workshop-visuals.json' with { type: 'json' };
@@ -40,7 +40,8 @@ import { mountMiningAnimation } from './mining-animation.js';
 import { renderResearch, researchReadyTabs } from './research-page.js';
 import { mountResearchTree, productionTreeHeight } from './research-tree.js';
 import { taskGuideChain } from './task-guide.js';
-import { renderMerchant } from './merchant-page.js';
+import { merchantEntryIndicator, renderMerchant } from './merchant-page.js';
+import { expeditionRewardReady } from './merchant-expedition.js';
 import { orderRushAffordability, renderOrders } from './order-page.js';
 import { managerPages, openManagerGift, renderManager, renderManagerDirectory } from './manager-page.js';
 import { renderStatistics, renderFarmSaleHistory } from './management-records.js';
@@ -111,6 +112,7 @@ const uiIconKeys = new Set([...Object.keys(drawnIcons), 'nav-menu', 'nav-worksho
   'sale-retain', 'sale-reset', 'tech-water', 'tech-farm', 'tech-livestock', 'tech-workshop',
   'tech-market-forecast', 'tech-market-manipulation', 'tech-market-promotion', 'tech-premium-sales', 'tech-basic-research-rate',
   'tech-merchant-restock', 'tech-merchant-bargaining',
+  'expedition-suburb', 'expedition-harbor', 'expedition-capital',
   'tech-order-expansion', 'tech-order-negotiation', 'tech-order-premium',
   'facility-buffalo', 'facility-mallard', 'facility-goat', 'facility-goose', 'facility-pig',
   'facility-rabbit', 'facility-sheep', 'facility-muscovy', 'facility-cattle',
@@ -861,7 +863,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     for (const [key, entry] of yieldFloats) if (now - entry.started >= yieldFloatMs) yieldFloats.delete(key);
     if (!yieldWatch.size) return;
     const spent = (previous.capsules ?? 0n) - (next.capsules ?? 0n);
-    const skipped = spent > 0n ? Number(spent / capsulesPerMinute) * 60_000 : 0;
+    const skipped = spent > 0n ? Number(spent / capsulesPerMinute) * capsuleStepDurationMs(next) : 0;
     const changed = [];
     const advancedKinds = new Set();
     for (const [key, source] of yieldWatch) {
@@ -1398,7 +1400,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   function syncLivestockBatches(nextWorld, harvestNow) {
     const present = new Set();
     const spent = harvestNow === undefined ? 0n : (world.capsules ?? 0n) - (nextWorld.capsules ?? 0n);
-    const skipped = spent > 0n ? Number(spent / capsulesPerMinute) * 60_000 : 0;
+    const skipped = spent > 0n ? Number(spent / capsulesPerMinute) * capsuleStepDurationMs(nextWorld) : 0;
     for (const [index, facility] of (nextWorld?.facilities.L ?? []).entries()) {
       const batch = facility.batch;
       if (!batch || !Object.hasOwn(livestockSpecies, batch.id)) continue;
@@ -2385,6 +2387,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
 
   function merchantBatchChanged(afterClose) {
     if (current !== '行脚商') return false;
+    // Shelf changes do not invalidate expedition cargo or its independent quote.
+    if (locals.行脚商.tab === '远征') return false;
     const preemptedOffline = modal?.flow === 'offline-report' || pendingModal?.flow === 'offline-report';
     clearMerchantPage(false);
     pendingModal = undefined;
@@ -3948,14 +3952,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         amount.position.set(x + width - amount.width, top + (height - amount.height) / 2);
         cursor += height + rowGap;
       },
-      item(id, title, description, { marketRate, iconSize, badges, badgeSize = 13, titleSize = 18, crop = false, smooth = false,
+      item(id, title, description, { marketRate, iconSize, badges, badgeSize = 13, titleSize = 18, crop = false, smooth = false, rightInset = 0,
         silhouette = false } = {}) {
         if (iconSize != null || badges) {
           // Icon on the left; title, description and badges stacked on the right and centered on the icon.
           const top = cursor;
           const size = hasIcon(id) ? iconSize ?? 52 : 0;
           const textX = x + (size ? size + 10 : 0);
-          const textWidth = Math.max(1, width - (textX - x));
+          const textWidth = Math.max(1, width - (textX - x) - rightInset);
           const nodes = [];
           const label = marketLabel(parent, title ?? itemTitle(id), textX, top, textWidth,
             marketRate, { size: titleSize * scale(), weight: '800' });
@@ -5467,7 +5471,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     delete locals[page].id;
     delete locals[page].positionedSourceId;
     delete locals[page].linkedResearchItem;
-    go(page);
+    go(page, id === 'merchant' && expeditionRewardReady(world) ? { tab: '远征' } : undefined);
   }
 
   function syncSceneTime(now) {
@@ -5650,7 +5654,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   function managerWishes(role) {
     if (nightShift || !world || status?.busy) return undefined;
     const relationship = world.managers?.roles?.[role];
-    if (!relationship?.wants?.length || relationship.dailyGain >= managerDailyCap) return undefined;
+    if (!relationship?.wants?.length || relationship.dailyGain >= managerDailyAffinityCap(world)) return undefined;
     return relationship.wants;
   }
 
@@ -6040,6 +6044,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const firstControl = controls.length;
     const presentation = {
       ordersReady: hasDeliverableOrder(world),
+      merchantReady: merchantEntryIndicator(world),
       researchReady,
       returnGiftSites: new Set(hasClaimableReturn ? ['operations'] : []),
       guideTaskName: guideTaskTitle(world),
@@ -6371,8 +6376,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         size: labelSize, align: 'center', weight: '750', wrap: false,
       });
       if (hasClaimableReturn && (page === '经营' || page === '角色管理') ||
-          page === '订单中心' && hasDeliverableOrder(world)) drawIndicator(tile, tileWidth - 2, 2);
-      hitAt(surface, tile, 0, 0, tileWidth, rowHeight, open ?? (() => go(page, { menu: true })));
+          page === '订单中心' && hasDeliverableOrder(world) ||
+          page === '行脚商' && merchantEntryIndicator(world)) drawIndicator(tile, tileWidth - 2, 2);
+      hitAt(surface, tile, 0, 0, tileWidth, rowHeight, open ?? (() => go(page, {
+        menu: true, tab: page === '行脚商' && expeditionRewardReady(world) ? '远征' : undefined,
+      })));
     }
     setupScrollTarget(layer, body, navigationMenu, x, right, y, height, contentHeight, undefined, []);
     layer.addChild(trigger);
@@ -6634,6 +6642,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       researchReady: !waiting && cachedResearchReadyTabs(world).size > 0,
       claims: Object.keys(managerPages).filter((page) => pageHasManagerReturn(world, page)),
       ordersReady: hasDeliverableOrder(world),
+      merchantReady: merchantEntryIndicator(world),
       guideTaskId: activeGuideTask(world)?.id,
       locale: getLocale(),
       merchantUnlocked: merchantStatus(world).unlocked,
@@ -7315,6 +7324,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         nextStatus !== drawn.status ||
         nextProgressTiming?.epoch !== drawn.epoch || !sameState(nextWorld, drawn.world, clockOnlyFields) ||
         challengeCooldownActive(nextWorld) !== challengeCooldownActive(drawn.world) ||
+        ((current === homePage || current === '行脚商' || current === '出售庄园' || navigationMenu) &&
+          expeditionRewardReady(nextWorld) !== expeditionRewardReady(drawn.world)) ||
         // On the order page a falling rush price may make a disabled rush button affordable: rebuild once then.
         (current === '订单中心' && orderRushAffordability(nextWorld) !== orderRushAffordability(drawn.world));
       // The bare estate map draws only `homeViewKey`; dialogs and the menu read more of `world`.

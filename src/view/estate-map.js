@@ -166,7 +166,7 @@ let hoveredSite = null;
 
 export function mountEstateMap(parent, {
   width, insetTop, onOpen, bind, markDirty, getImage, loadImage, loadAtmosphereImage = loadImage,
-  researchReady, ordersReady, returnGiftSites, guideTaskName, focusedIndex, layoutOverrides, retainedAtmosphere,
+  researchReady, ordersReady, merchantReady, returnGiftSites, guideTaskName, focusedIndex, layoutOverrides, retainedAtmosphere,
   weatherSession, getWeatherCloud, retainedWeather,
   merchantUnlocked = true, lightingEnabled = false,
   managerGenders, live3dEnabled = false, retainedLiveScenes, retainedRoaming,
@@ -441,17 +441,18 @@ export function mountEstateMap(parent, {
     setGuide(id === 'tasks' ? guideTaskName : undefined, focus.visible);
     const updateHitArea = bind(hotspot, bounds.left, bounds.top, bounds.right - bounds.left, bounds.bottom - bounds.top,
       () => onOpen(id));
-    function setPresentation({ researchReady, ordersReady, returnGiftSites, guideTaskName, focusedIndex }) {
+    function setPresentation({ researchReady, ordersReady, merchantReady, returnGiftSites, guideTaskName, focusedIndex }) {
       const focused = index === focusedIndex;
       const name = id === 'tasks' ? guideTaskName : undefined;
-      marker.visible = Boolean(returnGiftSites?.has(id) || (id === 'research' && researchReady) || (id === 'orders' && ordersReady));
+      marker.visible = Boolean(returnGiftSites?.has(id) || (id === 'research' && researchReady) ||
+        (id === 'orders' && ordersReady) || (id === 'merchant' && merchantReady));
       if (name !== guideName || (guide && focus.visible !== focused)) {
         setGuide(name, focused);
         updateHitArea?.(bounds);
       }
       focus.visible = focused;
     }
-    setPresentation({ researchReady, ordersReady, returnGiftSites, guideTaskName, focusedIndex });
+    setPresentation({ researchReady, ordersReady, merchantReady, returnGiftSites, guideTaskName, focusedIndex });
     // A still pointer gets no new pointerover when a layout replacement changes the plaque.
     const hover = (on) => {
       if (on) hoveredSite = id;

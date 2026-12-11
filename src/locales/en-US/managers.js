@@ -260,6 +260,96 @@ export default {
     // 用途：资料弹窗收回礼按钮｜上限：全角 5／半角 10
     receive: 'Claim Gift',
   },
+  passive: {
+    // 用途：管理员资料「岗位专长」区块标题（284px，16px 字）｜上限：全角 17／半角 32
+    heading: 'Specialty',
+    // 用途：管理员资料未解锁专长效果，effect 为一级效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+    unlock: 'Unlocks at Lv. 1: {effect}',
+    // 用途：管理员资料下一等级专长效果，effect 为下一级效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+    next: 'Next level: {effect}',
+    // 用途：管理员资料专长达到最高等级的状态文字（284px，14px 字）｜上限：全角 20／半角 36
+    maximum: 'Maxed',
+    roles: {
+      field: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Bountiful Tending',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: '{chanceBp}% chance of 50% extra crops',
+      },
+      livestock: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Attentive Care',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: 'Livestock speed +{rateBp}%',
+      },
+      fish: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Great Catch',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: '{chanceBp}% chance of double catch',
+      },
+      mine: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Expert Prospecting',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: 'Mining speed +{rateBp}%',
+      },
+      processing: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Material Saver',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: '{chanceBp}% chance to return half the inputs',
+      },
+      refining: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Quality Craft',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: '{chanceBp}% chance of 50% extra goods',
+      },
+      warehouse: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Stock Market Contacts',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: '+{slots} market slots for stocked goods',
+      },
+      merchant: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Preferred Customer',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: 'Stock budget +{budgetPercent}%, slots +{slots}, double-price requests {wantedHighTickets}/30, expedition rewards +{expeditionBonusPercent}% (RP and Capsules)',
+      },
+      orders: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Trusted Supplier',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: 'Order Research Points +{researchBonusPercent}%, high-value repeat floor {decayFloorPercent}%',
+      },
+      research: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Notes of Inspiration',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: 'Unlock chance +{unlockChanceBp} pp, {doubleChanceBp}% chance of double quality gain',
+      },
+      estate: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Estate Reputation',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: 'Daily Affinity cap +{dailyCapBonus} for all, new-run Coins +{startingCoinsBonusPercent}%',
+      },
+      tasks: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Efficient Planning',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: '{seconds}s per 100 Time Capsules',
+      },
+      robot: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Precision Shift',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: 'Batch speed +{rateBp}% for starts from 22:00 to 06:00',
+      },
+    },
+  },
   returns: {
     // 用途：领取回礼后的结果弹窗标题｜上限：全角 12／半角 22
     title: 'Gift Received',

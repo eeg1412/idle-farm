@@ -260,6 +260,96 @@ export default {
     // 用途：资料弹窗收回礼按钮｜上限：全角 5／半角 10
     receive: 'Resgatar',
   },
+  passive: {
+    // 用途：管理员资料「岗位专长」区块标题（284px，16px 字）｜上限：全角 17／半角 32
+    heading: 'Especialidade',
+    // 用途：管理员资料未解锁专长效果，effect 为一级效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+    unlock: 'Libera no nível 1: {effect}',
+    // 用途：管理员资料下一等级专长效果，effect 为下一级效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+    next: 'Próximo nível: {effect}',
+    // 用途：管理员资料专长达到最高等级的状态文字（284px，14px 字）｜上限：全角 20／半角 36
+    maximum: 'No máximo',
+    roles: {
+      field: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Colheita farta',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: '{chanceBp}% de chance de colher 50% a mais',
+      },
+      livestock: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Cuidado atento',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: 'Velocidade da pecuária +{rateBp}%',
+      },
+      fish: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Pesca farta',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: '{chanceBp}% de chance de dobrar a pesca',
+      },
+      mine: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Prospecção precisa',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: 'Velocidade da mineração +{rateBp}%',
+      },
+      processing: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Economia de material',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: '{chanceBp}% de chance de recuperar metade dos insumos',
+      },
+      refining: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Trabalho artesanal',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: '{chanceBp}% de chance de produzir 50% a mais',
+      },
+      warehouse: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Contatos no mercado',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: '+{slots} vagas de cotação para produtos em estoque',
+      },
+      merchant: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Cliente fiel',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: 'Orçamento +{budgetPercent}%, vagas +{slots}, pedidos a preço dobrado {wantedHighTickets}/30, extras de expedição +{expeditionBonusPercent}%',
+      },
+      orders: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Acordo de confiança',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: 'Pontos de pesquisa dos pedidos +{researchBonusPercent}%, piso para pedidos de alto valor {decayFloorPercent}%',
+      },
+      research: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Notas de inspiração',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: 'Desbloqueio +{unlockChanceBp} p.p., {doubleChanceBp}% de chance de dobrar o ganho de qualidade',
+      },
+      estate: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Reputação da fazenda',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: 'Limite diário de afinidade +{dailyCapBonus} para todos, moedas iniciais +{startingCoinsBonusPercent}%',
+      },
+      tasks: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Planejamento eficiente',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: '{seconds} s a cada 100 cápsulas do tempo',
+      },
+      robot: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Turno de precisão',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: 'Velocidade +{rateBp}% em lotes iniciados das 22h às 6h',
+      },
+    },
+  },
   returns: {
     // 用途：领取回礼后的结果弹窗标题｜上限：全角 12／半角 22
     title: 'Retribuição recebida',

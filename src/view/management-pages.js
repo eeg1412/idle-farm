@@ -1,4 +1,4 @@
-import { actualHourlyProduction, catalog, facilityOffer, farmSaleOffer, quantity, startingCoins, tradeOffer } from '../game/world.js';
+import { actualHourlyProduction, catalog, facilityOffer, farmSaleOffer, quantity, tradeOffer } from '../game/world.js';
 import { marketForecast, marketIsActive, marketRate, marketResetsRemaining, marketUnitPrice } from '../game/market.js';
 import { collectionTaskId, collectionTaskTiers, isDynamicCollectionTask, objectives, taskCoinRewards, taskProductionGates } from '../game/objectives.js';
 import { qualityDrawTaskTargets } from '../game/quality-tasks.js';
@@ -1077,7 +1077,7 @@ function farmDetails(ui, offer) {
       { padding: 8, gap: 6 });
   }
   ui.balance(t('management.farmSale.reward'), offer.reward, { variant: 'centered' });
-  const newRun = [{ label: t('management.farmSale.newRunBase', { coins: compact(startingCoins) }) }];
+  const newRun = [{ label: t('management.farmSale.newRunBase', { coins: compact(offer.startingCoins) }) }];
   if (offer.completedRuns === 0 && !ui.w.taskRewards?.includes('newFarm') &&
     (ui.w.lifetimeProductionValue ?? 0n) >= taskProductionGates.newFarm) {
     newRun.push({ label: t('management.farmSale.firstBonus', { coins: compact(taskCoinRewards.newFarm) }) });
@@ -1110,9 +1110,11 @@ export function renderFarmSale(ui) {
   farmDetails(ui, saleOffer);
   ui.button(t('management.farmSale.sell'), () => {
     const state = { pending: false, revised: false };
-    ui.dialog(t('management.farmSale.confirmTitle'), (panel) => {
+    ui.dialog(() => t('management.farmSale.confirmTitle'), (panel) => {
       const offer = farmSaleOffer(panel.w);
       farmDetails(panel, offer);
+      if (offer.expeditionState === 'active') panel.text(t('management.farmSale.expeditionActive'));
+      if (offer.expeditionState === 'ready') panel.text(t('management.farmSale.expeditionReady'));
       if (!offer.reward) panel.text(t('management.farmSale.zeroReward'));
       if (state.revised) panel.text(t('management.farmSale.revised'));
       panel.buttons([

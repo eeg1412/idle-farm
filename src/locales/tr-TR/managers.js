@@ -260,6 +260,96 @@ export default {
     // 用途：资料弹窗收回礼按钮｜上限：全角 5／半角 10
     receive: 'Karşılığı Al',
   },
+  passive: {
+    // 用途：管理员资料「岗位专长」区块标题（284px，16px 字）｜上限：全角 17／半角 32
+    heading: 'Uzmanlık',
+    // 用途：管理员资料未解锁专长效果，effect 为一级效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+    unlock: '1. seviyede açılır: {effect}',
+    // 用途：管理员资料下一等级专长效果，effect 为下一级效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+    next: 'Sonraki seviye: {effect}',
+    // 用途：管理员资料专长达到最高等级的状态文字（284px，14px 字）｜上限：全角 20／半角 36
+    maximum: 'En yüksek',
+    roles: {
+      field: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Bereketli Bakım',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: '%{chanceBp} olasılıkla %50 fazla hasat',
+      },
+      livestock: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Özenli Bakım',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: 'Hayvancılık hızı +%{rateBp}',
+      },
+      fish: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Bereketli Av',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: '%{chanceBp} olasılıkla iki kat balık',
+      },
+      mine: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Usta Maden Arama',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: 'Madencilik hızı +%{rateBp}',
+      },
+      processing: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Malzeme Tasarrufu',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: '%{chanceBp} olasılıkla girdilerin yarısını geri al',
+      },
+      refining: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Usta İşi',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: '%{chanceBp} olasılıkla %50 fazla ürün',
+      },
+      warehouse: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Pazar Bağlantıları',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: 'Stoktaki ürünlere +{slots} fiyat kotası',
+      },
+      merchant: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Müdavim Ayrıcalığı',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: 'Stok bütçesi +%{budgetPercent}, raf +{slots}, çift fiyatlı talepler {wantedHighTickets}/30, sefer ganimeti +%{expeditionBonusPercent}',
+      },
+      orders: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Güvenilir Tedarik',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: 'Sipariş araştırma puanı +%{researchBonusPercent}, yüksek bedelli sipariş alt sınırı %{decayFloorPercent}',
+      },
+      research: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'İlham Defteri',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: 'Açılma olasılığı +{unlockChanceBp} yüzde puanı, çift kalite artışı olasılığı %{doubleChanceBp}',
+      },
+      estate: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Çiftlik İtibarı',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: 'Herkes için günlük yakınlık sınırı +{dailyCapBonus}, başlangıç altını +%{startingCoinsBonusPercent}',
+      },
+      tasks: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Verimli Planlama',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: '100 zaman kapsülü başına {seconds} sn',
+      },
+      robot: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Hassas Gece Vardiyası',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: '22.00–06.00 arasında başlayan partilerde hız +%{rateBp}',
+      },
+    },
+  },
   returns: {
     // 用途：领取回礼后的结果弹窗标题｜上限：全角 12／半角 22
     title: 'Hediye Karşılığı',

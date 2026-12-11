@@ -398,6 +398,10 @@ export default {
     confirm: 'Jetzt zurücksetzen',
   },
   farmSale: {
+    // 用途：出售庄园确认弹窗内的在途提示（284px，16px）｜上限：每行全角 17／半角 32，最多 2 行
+    expeditionActive: "Der Verkauf beendet die laufende Expedition.",
+    // 用途：出售庄园确认弹窗内的待领提示（284px，16px）｜上限：每行全角 17／半角 32，最多 2 行
+    expeditionReady: "Beim Verkauf verfallen offene Expeditionsbelohnungen.",
     // 用途：出售庄园指标卡行名（卡片内约 272px 的左半，16px 字）｜上限：全角 8／半角 15
     productionValue: 'Produktionswert dieses Durchlaufs',
     // 用途：出售庄园指标卡行名（卡片内约 272px 的左半，16px 字）｜上限：全角 8／半角 15

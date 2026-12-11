@@ -3,6 +3,7 @@ import {
   marketBaseMaximumIncrease, marketBaseUpwardChance, marketMaximumIncreasePerLevel, marketUpwardChancePerLevel,
   techMaxLevels, unitPrice,
 } from './advancement.js';
+import { managerPassiveLevel } from './manager-affinity.js';
 
 export const marketProductionGate = 100_000n;
 
@@ -52,10 +53,7 @@ export function marketIsActive(world) {
   return world.productionValue >= marketProductionGate && world.market?.rates != null;
 }
 
-function generateRates({ accountSeed, unlocked, tech }, day, sequence) {
-  const available = [...unlocked].sort();
-  const count = Math.min(available.length, Math.max(1, Math.floor(available.length / 10)));
-  const uniformBelow = accountRandom(accountSeed, 'market:' + day, sequence);
+function sampleRates(available, count, tech, uniformBelow) {
   for (let index = 0; index < count; index += 1) {
     const swap = index + Number(uniformBelow(BigInt(available.length - index)));
     [available[index], available[swap]] = [available[swap], available[index]];
@@ -70,6 +68,20 @@ function generateRates({ accountSeed, unlocked, tech }, day, sequence) {
     const rate = directions[index] > 0 ? positiveRate(magnitude, premiumLevel) : -magnitude || 0;
     return [id, rate];
   }));
+}
+
+function generateRates(world, day, sequence) {
+  const { accountSeed, unlocked, tech, inventory } = world;
+  const available = [...unlocked].sort();
+  const count = Math.min(available.length, Math.max(1, Math.floor(available.length / 10)));
+  const rates = sampleRates(available, count, tech, accountRandom(accountSeed, 'market:' + day, sequence));
+  const level = managerPassiveLevel(world, 'warehouse');
+  if (level === 0) return rates;
+  const stocked = available.filter((id) => !Object.hasOwn(rates, id) && (inventory?.[id] ?? 0n) > 0n).sort();
+  if (stocked.length === 0) return rates;
+  const extra = sampleRates(stocked, Math.min(level, stocked.length), tech,
+    accountRandom(accountSeed, 'market-warehouse:' + day, sequence));
+  return { ...rates, ...extra };
 }
 
 export function synchronizeMarket(world, day) {

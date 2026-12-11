@@ -258,6 +258,96 @@ export default {
     // 用途：资料弹窗收回礼按钮｜上限：全角 5／半角 10
     receive: 'Nhận quà',
   },
+  passive: {
+    // 用途：管理员资料「岗位专长」区块标题（284px，16px 字）｜上限：全角 17／半角 32
+    heading: 'Sở trường',
+    // 用途：管理员资料未解锁专长效果，effect 为一级效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+    unlock: 'Mở ở cấp 1: {effect}',
+    // 用途：管理员资料下一等级专长效果，effect 为下一级效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+    next: 'Cấp tiếp: {effect}',
+    // 用途：管理员资料专长达到最高等级的状态文字（284px，14px 字）｜上限：全角 20／半角 36
+    maximum: 'Tối đa',
+    roles: {
+      field: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Chăm vụ bội thu',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: '{chanceBp}% cơ hội thu hoạch thêm 50%',
+      },
+      livestock: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Chăn nuôi tận tâm',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: 'Tốc độ chăn nuôi +{rateBp}%',
+      },
+      fish: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Mẻ cá lớn',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: '{chanceBp}% cơ hội thu gấp đôi cá',
+      },
+      mine: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Thăm dò tinh quặng',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: 'Tốc độ khai mỏ +{rateBp}%',
+      },
+      processing: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Tiết kiệm nguyên liệu',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: '{chanceBp}% cơ hội hoàn lại nửa nguyên liệu',
+      },
+      refining: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Tay nghề tinh xảo',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: '{chanceBp}% cơ hội sản xuất thêm 50%',
+      },
+      warehouse: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Mối buôn trong kho',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: '+{slots} suất giá thị trường cho hàng trong kho',
+      },
+      merchant: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Ưu đãi khách quen',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: 'Ngân sách nhập +{budgetPercent}%, ô kệ +{slots}, đơn mua giá gấp đôi {wantedHighTickets}/30, đặc sản viễn chinh +{expeditionBonusPercent}%',
+      },
+      orders: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Giao kèo tín nhiệm',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: 'Điểm nghiên cứu đơn hàng +{researchBonusPercent}%, mức sàn đơn giá trị cao {decayFloorPercent}%',
+      },
+      research: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Sổ cảm hứng',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: 'Cơ hội mở khóa +{unlockChanceBp} điểm %, cơ hội tăng phẩm chất gấp đôi {doubleChanceBp}%',
+      },
+      estate: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Danh tiếng trang viên',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: 'Giới hạn thiện cảm mỗi ngày +{dailyCapBonus} cho tất cả, vàng khởi đầu vòng mới +{startingCoinsBonusPercent}%',
+      },
+      tasks: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Điều phối hiệu quả',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: 'Tua {seconds} giây mỗi 100 viên nang thời không',
+      },
+      robot: {
+        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        name: 'Ca đêm chính xác',
+        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
+        effect: 'Tốc độ +{rateBp}% cho mẻ bắt đầu từ 22:00 đến 06:00',
+      },
+    },
+  },
   returns: {
     // 用途：领取回礼后的结果弹窗标题｜上限：全角 12／半角 22
     title: 'Đã nhận quà đáp lễ',

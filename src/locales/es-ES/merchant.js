@@ -1,5 +1,105 @@
 // Español de España para todas las variantes de español (es).
 export default {
+  expedition: {
+    // 用途：远征顶部剩余发车行标题（206px，16px 字）｜上限：全角 12／半角 23
+    departures: "Salidas restantes hoy",
+    // 用途：远征装货区标题（304px，19px 字）｜上限：全角 16／半角 29
+    cargo: "Carga",
+    // 用途：装货区一键按钮（约 145px，15px 字）｜上限：全角 9／半角 17
+    auto: "Carga automática",
+    // 用途：装货区清空按钮（约 145px，15px 字）｜上限：全角 9／半角 17
+    clear: "Vaciar",
+    // 用途：远征空货槽按钮（约 294px，18px 字）｜上限：全角 16／半角 29
+    add: "+ Elegir carga",
+    // 用途：已装货槽右上角移除图标的控件名称，无可见文本；复用按钮文字约束（约 145px，15px 字）｜上限：全角 9／半角 17
+    remove: "Quitar carga",
+    // 用途：远征选货弹窗标题（192px，26px 字）｜上限：全角 7／半角 13
+    choose: "Elegir carga",
+    // 用途：无可装货物时的选货／调整弹窗短句（284px，13px 字）｜上限：每行全角 21／半角 39，最多 2 行
+    noCargo: "No hay carga disponible",
+    // 用途：远征底栏出发按钮（294px，18px 字）和确认弹窗标题（192px，26px 字），取较紧上限｜上限：全角 7／半角 13
+    start: "Partir",
+    // 用途：出发确认弹窗商路名下短提示（约 234px，13px 字）｜上限：每行全角 18／半角 32，最多 2 行
+    confirm: "La caravana sale de inmediato.",
+    // 用途：远征到达后的底栏按钮（约 294px，18px 字）｜上限：全角 16／半角 29
+    claim: "Cobrar recompensas",
+    // 用途：远征出发确认报价变化短提示（284px，13px 字）｜上限：每行全角 21／半角 39，最多 2 行
+    changed: "Cotización actualizada",
+    // 用途：远征货槽／数量/确认的留存变动提示，count 含数量单位（约 284px，13px 字）｜上限：每行全角 21／半角 39，最多 2 行
+    reserve: "Usa {count} de la reserva",
+    // 用途：远征货值条下方满载提示（304px，13px 字）｜上限：每行全角 23／半角 42，最多 2 行
+    full: "Límite de carga alcanzado",
+    // 用途：远征货值进度行／确认货值行标题（约 193px，16px 字）｜上限：全角 12／半角 21
+    value: "Valor de la carga",
+    // 用途：远征数量弹窗图标旁估值说明，amount 含货币名（约 232px，13px 字）｜上限：每行全角 17／半角 32，最多 2 行
+    unitValue: "Valor por unidad {amount}",
+    // 用途：远征底栏及途中收益标题（约 284px，18px 字）｜上限：全角 15／半角 28
+    estimate: "Retorno previsto",
+    // 用途：远征返程收益标题（约 284px，18px 字）｜上限：全角 15／半角 28
+    rewards: "Recompensas",
+    // 用途：远征收益卡及底栏金币名称（最窄约 90px，13px 字）｜上限：每行全角 6／半角 12，最多 2 行
+    coins: "Monedas",
+    // 用途：远征收益卡及底栏普通研发点名称（最窄约 90px，13px 字）｜上限：每行全角 6／半角 12，最多 2 行
+    research: "Puntos de investigación",
+    // 用途：远征收益卡及底栏时空胶囊名称（最窄约 90px，13px 字）｜上限：每行全角 6／半角 12，最多 2 行
+    capsules: "Cápsulas del tiempo",
+    // 用途：远征途中剩余时间行标题（约 192px，16px 字）｜上限：全角 12／半角 21
+    remaining: "Tiempo restante",
+    // 用途：商路徽标旁途中状态（约 238px，13px 字）｜上限：每行全角 18／半角 33，最多 2 行
+    traveling: "En ruta",
+    // 用途：商路徽标旁已归来状态（约 238px，13px 字）｜上限：每行全角 18／半角 33，最多 2 行
+    arrived: "La caravana ha regresado",
+    // 用途：商路卡徽标旁标题，name 为商路名、time 为时长（约 214px，18px 字）｜上限：每行全角 11／半角 21，最多 2 行
+    routeTime: "{name} · {time}",
+    // 用途：商路卡徽标旁等级和门槛，rule 为货品规则、amount 为金币数（约 214px，13px 字）｜上限：每行全角 16／半角 29，最多 3 行
+    routeMinimum: "{rule} · Mínimo {amount}",
+    // 用途：商路卡货款倍率与普通研发点范围（288px，13px 字）｜上限：每行全角 22／半角 40，最多 2 行
+    routeRewards: "Monedas ×{rate} · Investigación {research}",
+    // 用途：商路卡时空胶囊范围（288px，13px 字）｜上限：每行全角 22／半角 40，最多 2 行
+    routeCapsules: "Cápsulas del tiempo {capsules}",
+    routes: {
+      suburb: {
+        // 用途：商路卡徽标旁路线名，嵌在时长标题内（约 214px，18px 字）｜上限：每行全角 11／半角 21，最多 2 行
+        name: "Mercado de las afueras",
+        // 用途：商路卡徽标旁路线等级条件，嵌在门槛行内（约 214px，13px 字）｜上限：每行全角 16／半角 29，最多 2 行
+        rule: "Carga de nivel 1–3",
+      },
+      harbor: {
+        // 用途：商路卡徽标旁路线名，嵌在时长标题内（约 214px，18px 字）｜上限：每行全角 11／半角 21，最多 2 行
+        name: "Puerto costero",
+        // 用途：商路卡徽标旁路线等级条件，嵌在门槛行内（约 214px，13px 字）｜上限：每行全角 16／半角 29，最多 2 行
+        rule: "Al menos 1 artículo de nivel 2 o 3",
+      },
+      capital: {
+        // 用途：商路卡徽标旁路线名，嵌在时长标题内（约 214px，18px 字）｜上限：每行全角 11／半角 21，最多 2 行
+        name: "Ruta de la capital",
+        // 用途：商路卡徽标旁路线等级条件，嵌在门槛行内（约 214px，13px 字）｜上限：每行全角 16／半角 29，最多 2 行
+        rule: "Solo productos de nivel 3",
+      },
+    },
+    blocked: {
+      // 用途：远征出发按钮灰显与确认区短提示（路线失效，284px，15px 字）｜上限：每行全角 18／半角 34，最多 2 行
+      route: "Ruta no disponible",
+      // 用途：远征出发按钮灰显与确认区短提示（尚未开摊，284px，15px 字）｜上限：每行全角 18／半角 34，最多 2 行
+      locked: "El mercader está cerrado",
+      // 用途：远征出发按钮灰显与确认区短提示（已有远征，284px，15px 字）｜上限：每行全角 18／半角 34，最多 2 行
+      busy: "Ya hay una caravana",
+      // 用途：远征出发按钮灰显与确认区短提示（每日次数用尽，284px，15px 字）｜上限：每行全角 18／半角 34，最多 2 行
+      dailyLimit: "No quedan salidas hoy",
+      // 用途：远征出发按钮灰显与确认区短提示（装货项失效，284px，15px 字）｜上限：每行全角 18／半角 34，最多 2 行
+      cargo: "Vuelve a elegir la carga",
+      // 用途：远征出发按钮灰显与确认区短提示（货品等级不符，284px，15px 字）｜上限：每行全角 18／半角 34，最多 2 行
+      tier: "Nivel de carga no válido",
+      // 用途：远征出发按钮灰显与确认区短提示（库存件数不足，284px，15px 字）｜上限：每行全角 18／半角 34，最多 2 行
+      stock: "Existencias insuficientes",
+      // 用途：远征出发按钮灰显与确认区短提示（超出满载范围，284px，15px 字）｜上限：每行全角 18／半角 34，最多 2 行
+      cap: "Reduce la cantidad de carga",
+      // 用途：远征出发按钮灰显与确认区短提示（临海商港缺高阶货，284px，15px 字）｜上限：每行全角 18／半角 34，最多 2 行
+      highTier: "Incluye carga de nivel 2 o 3",
+      // 用途：远征出发按钮灰显与确认区短提示（未达最低货值，284px，15px 字）｜上限：每行全角 18／半角 34，最多 2 行
+      value: "Valor de carga insuficiente",
+    },
+  },
   // 用途：件数，count 为缩写数字，嵌在行、统计与提示中｜上限：全角 3／半角 6（不含数字）
   pieces: '{count} u.',
   // 用途：金币金额，amount 为缩写数字｜上限：全角 4／半角 8（不含数字）

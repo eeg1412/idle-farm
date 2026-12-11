@@ -8,6 +8,7 @@ import {
 import { upgradeTech } from './game/advancement.js';
 import { localCalendarDay, resetMarket } from './game/market.js';
 import { buyMerchant, reserveMerchantSale, restockMerchant, sellMerchant, visitMerchant } from './game/merchant.js';
+import { claimExpedition, startExpedition } from './game/expedition.js';
 import { acceptOrder, deliverOrder, deliverOfferedOrder, abandonOrder, replaceOrder, rushOrder, rushChallengeCooldown } from './game/orders.js';
 import { applyOrderLines } from './game/order-plan.js';
 import {
@@ -27,6 +28,7 @@ import { startPwaUpdates } from './platform/pwa-update.js';
 import { createSaveTransfer, saveFormatMessage, saveTransferError } from './platform/save-transfer.js';
 import { compact } from './view/numbers.js';
 import { createGameView } from './view/canvas-ui.js';
+import { capsuleDuration } from './view/production-pages.js';
 import { onAssetLoadFailure } from './view/asset-url.js';
 import { createFarmAudio } from './platform/farm-audio.js';
 import { productionAmbienceFor } from './platform/production-ambience-state.js';
@@ -104,12 +106,15 @@ const actions = {
   buyFacility, upgradeFacility, assignFacility, clearFacility, buyStation, upgradeStation, arrangeStation, clearStation,
   ...productionBatchActions,
   setStationPriority, reserve, sell, sellBatch, sellFarm, drawQuality, upgradeTech, resetMarket, updateSettings,
-  buyMerchant, sellMerchant, restockMerchant, visitMerchant,
+  buyMerchant, sellMerchant, restockMerchant, visitMerchant, startExpedition, claimExpedition,
   ...orderActions,
   giftManager, giftAllManagers, claimManagerGift, claimAllManagerGifts, switchManagerAppearance,
   useCapsules, claimTaskCapsules, rushOrder, rushChallengeCooldown, applyOrderLines, completeIntro, claimEstateSurprise,
 };
-const merchantActions = new Set(['buyMerchant', 'sellMerchant', 'restockMerchant', 'visitMerchant', 'reserveMerchantSale']);
+const merchantActions = new Set([
+  'buyMerchant', 'sellMerchant', 'restockMerchant', 'visitMerchant', 'reserveMerchantSale',
+  'startExpedition', 'claimExpedition',
+]);
 
 if (__DEV_TEST_MODE__) {
   const { grantDevelopmentTools } = await import('./game/development-tools.js');
@@ -157,6 +162,8 @@ function paint() {
     display = projectWorld(world);
     const wallAt = Date.now();
     advanceForeground(display, false, now, wallAt);
+    // A capsule quote made from this projection uses the same wall time at its operating clock.
+    display.wallAnchorMs = Math.max(display.wallAnchorMs, wallAt);
     updateEstateSurprise(display, now, wallAt, visibleSince);
     if (!display.managers.day || localCalendarDay(wallAt) > display.managers.day) synchronizeWorldCalendar(display, wallAt);
     // The projection stores whole milliseconds; keep the remaining frame phase in its anchor.
@@ -177,15 +184,16 @@ function paint() {
       }
     }
   }
-  // Reproject at the actual production boundary, even between regular snapshots, and when the
-  // challenge cooldown ends so the order page drops its cooldown card at that moment.
+  // Reproject at production, challenge cooldown and expedition boundaries between regular snapshots.
   const holdUntil = display.orders.challengeHoldUntilMs;
   const holdEnd = holdUntil !== null && holdUntil > display.clockMs ? holdUntil : Infinity;
+  const expeditionEnd = display.expedition?.active?.endMs ?? 0;
+  const expeditionDue = expeditionEnd > display.clockMs ? expeditionEnd - display.clockMs : Infinity;
   const surpriseRemaining = display.estateSurprise?.cooldownMs;
   const surpriseDue = currentPage === '庄园' && !display.introPending && surpriseRemaining > 0
     ? surpriseRemaining : Infinity;
   nextDisplayAt = anchor + Math.min(displayRefreshMs, nextEnd - display.clockMs,
-    (display.orders.nextAttemptMs ?? Infinity) - display.clockMs, holdEnd - display.clockMs, surpriseDue);
+    (display.orders.nextAttemptMs ?? Infinity) - display.clockMs, holdEnd - display.clockMs, surpriseDue, expeditionDue);
 }
 function resize() {
   viewportResizePending = false;
@@ -534,7 +542,8 @@ function feedback(name, args, revenueBefore, after, actionResult, researchBefore
   }
   if (name === 'resetMarket') return { toast: t('boot.toast.marketReset'), sound: 'success' };
   if (name === 'useCapsules') {
-    return { float: t('boot.toast.capsulesUsed', { minutes: actionResult.minutes }), sound: 'success', capsuleUse: actionResult };
+    const duration = capsuleDuration(actionResult.durationMs);
+    return { float: t('boot.toast.capsulesUsed', { duration }), sound: 'success', capsuleUse: actionResult };
   }
   if (name === 'claimTaskCapsules') {
     return { float: actionResult.added > 0n ? t('boot.toast.capsulesGained', { amount: compact(actionResult.added) }) : undefined,
@@ -548,6 +557,12 @@ function feedback(name, args, revenueBefore, after, actionResult, researchBefore
     return { toast: text, sound: buying ? 'success' : 'sell' };
   }
   if (name === 'restockMerchant') return { sound: 'success' };
+  if (name === 'startExpedition') return { sound: 'success' };
+  if (name === 'claimExpedition') {
+    const { coinReward, researchReward, capsuleReward } = actionResult;
+    const items = rewardItems([['coin', coinReward], ['research-point-basic', researchReward], ['time-capsule', capsuleReward]]);
+    return { toast: { rewards: [{ label: t('merchant.expedition.rewards'), items }] }, sound: 'success' };
+  }
   if (name === 'upgradeTech') return { toast: t('boot.toast.techUpgraded'), sound: 'success' };
   if (name === 'sellFarm') return { toast: t('boot.toast.newRun'), sound: 'prestige' };
   if (name === 'sell' || name === 'sellBatch') {
@@ -582,11 +597,11 @@ function applyAction(name, draft, args, wallAt) {
     return claimEstateSurprise(draft);
   }
   if (Object.hasOwn(orderActions, name)) {
-    const [shown] = args;
+    const [shown, expectedResearch] = args;
     const order = draft.orders.active.find((entry) => entry.id === shown?.id);
     if (!order || order.status !== shown.status || order.item !== shown.item ||
         order.count !== shown.count || order.reward !== shown.reward) return false;
-    return orderActions[name](draft, order.id);
+    return orderActions[name](draft, order.id, expectedResearch);
   }
   return name === 'sellFarm' ? actions[name](draft, ...args, wallAt) : actions[name](draft, ...args);
 }
@@ -627,12 +642,13 @@ function dispatch(name, ...args) {
         if (name === 'completeIntro' || name === 'claimEstateSurprise') return { ok: false, toast };
         if (name === 'applyOrderLines') return { ok: false, toast };
         if (name === 'claimAllManagerGifts') return { ok: false, message: joinToast(t('boot.toast.giftsChanged'), toast) };
-        const message = ['sell', 'sellBatch', 'sellFarm', 'drawQuality', 'upgradeProductionBatch'].includes(name)
+        const message = ['sell', 'sellBatch', 'sellFarm', 'drawQuality', 'upgradeProductionBatch', 'startExpedition',
+          'deliverOrder', 'deliverOfferedOrder', 'useCapsules'].includes(name)
           ? t('boot.toast.quoteChanged') : t('boot.toast.conditionChanged');
         return { ok: false, message: joinToast(message, toast) };
       }
       if (!Object.hasOwn(productionBatchActions, name) && name !== 'claimManagerGift' &&
-          name !== 'claimEstateSurprise') settleProduction(draft);
+          name !== 'claimEstateSurprise' && name !== 'startExpedition') settleProduction(draft);
       // Arrangements, levels and technology only change through actions; keep order size caps current.
       recordOrderCapacity(draft);
       const toast = await commit(draft, anchor);

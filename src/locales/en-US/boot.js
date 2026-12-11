@@ -61,8 +61,8 @@ export default {
     orderRewards: "Order Rewards",
     // 用途：重置今日行情后的顶部提示（提示文字区宽 226px，15px 字）｜上限：全角 15／半角 27
     marketReset: "Today's market has reset",
-    // 用途：使用时空胶囊后的中央浮字，参数为分钟数（浮字宽 210px，17px 字）｜上限：全角 12／半角 22
-    capsulesUsed: "Skipped {minutes} min",
+    // 用途：使用时空胶囊后的中央浮字，duration 为实际快进时长（浮字宽 210px，17px 字）｜上限：全角 12／半角 22
+    capsulesUsed: 'Skipped {duration}',
     // 用途：领取时空胶囊后的中央浮字，参数为已格式化数量（浮字宽 210px，17px 字）｜上限：全角 12／半角 22
     capsulesGained: "+{amount} Time Capsules",
     // 用途：向行脚商买入后的顶部提示，参数为件数、物品名称与金额（提示文字区宽 226px，15px 字，可换行）｜上限：每行全角 15／半角 27，最多 3 行

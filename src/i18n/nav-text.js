@@ -16,6 +16,7 @@ const pageKeys = {
   行脚商: 'merchant',
   买入: 'merchantBuy',
   卖出: 'merchantSell',
+  远征: 'merchantExpedition',
   研究: 'research',
   品种配方: 'recipes',
   品质: 'quality',

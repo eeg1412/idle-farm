@@ -3,7 +3,8 @@ import { marketRate } from '../game/market.js';
 import { merchantStatus } from '../game/merchant.js';
 import { hasDeliverableOrder } from '../game/orders.js';
 import {
-  giftAllProtectedItems, managerGiftLimit, managerGiftRemaining, managerIds, managerStatus, planGiftAll, quoteGiftAll,
+  giftAllProtectedItems, managerDailyAffinityCap, managerGiftLimit, managerGiftRemaining, managerIds,
+  managerPassiveSummary, managerRewardLevelCap, managerStatus, planGiftAll, quoteGiftAll,
   quoteManagerGift,
 } from '../game/managers.js';
 import { managerCharacters } from './manager-dialogue.js';
@@ -85,7 +86,8 @@ function giftAffinitySummary(panel, status) {
 }
 
 function giftGainEntry(status, quote) {
-  const atDailyCap = status.dailyGain >= status.dailyCap || Boolean(quote && status.dailyGain + quote.gain >= status.dailyCap);
+  const capRises = quote && status.id === 'estate' && status.level < managerRewardLevelCap && quote.level > status.level;
+  const atDailyCap = status.dailyGain >= status.dailyCap || Boolean(quote && !capRises && status.dailyGain + quote.gain >= status.dailyCap);
   return {
     label: t('managers.gift.gain'),
     value: (quote ? t('managers.gift.gainValue', { value: subunits(quote.gain, 100n) }) : '—')
@@ -213,9 +215,30 @@ async function receiveGift(page, panel, status, inCard = false) {
   }, { flow: 'manager-return-result' });
 }
 
+function passiveEffect(id, effect) {
+  const values = { ...effect };
+  const formatter = new Intl.NumberFormat(getLocale());
+  for (const key of ['chanceBp', 'rateBp', 'unlockChanceBp', 'doubleChanceBp']) {
+    if (key in effect) values[key] = formatter.format(effect[key] / 100);
+  }
+  if ('stepMs' in effect) values.seconds = effect.stepMs / 1000;
+  return t('managers.passive.roles.' + id + '.effect', values);
+}
+
+function managerSpecialty(panel, id) {
+  const { level, current, next } = managerPassiveSummary(panel.w, id);
+  panel.heading(t('managers.passive.heading'), { size: 16 });
+  panel.text(t('managers.passive.roles.' + id + '.name'), { fontSize: 15, muted: level === 0 });
+  if (level > 0) panel.text(passiveEffect(id, current), { fontSize: 14 });
+  if (next) panel.text(t(level === 0 ? 'managers.passive.unlock' : 'managers.passive.next', {
+    effect: passiveEffect(id, next),
+  }), silent);
+  else panel.text(t('managers.passive.maximum'), silent);
+}
+
 export function managerInfo(page, id, { inCard = false } = {}) {
   const role = managerCharacters[id];
-  page.dialog(t('managers.info.title'), (panel) => {
+  page.dialog(() => t('managers.info.title'), (panel) => {
     const status = managerStatus(panel.w, id);
     const character = role[status.gender];
     panel.local.managerRole = id;
@@ -242,6 +265,7 @@ export function managerInfo(page, id, { inCard = false } = {}) {
       }] : []),
       { label: t('managers.info.returnRate'), value: status.returnRate + '%' },
     ]);
+    managerSpecialty(panel, id);
     if (status.dailyGain >= status.dailyCap) panel.text(t('managers.info.dailyFull'), silent);
     if (affinityNeedsProduction(status)) panel.text(produceForAffinity(), silent);
     if (status.wants.length) {
@@ -591,13 +615,16 @@ function fitGiftAllPlan(world, gifts) {
 }
 
 function giftAll(page) {
-  const state = { gifts: giftAllPlan(page.currentWorld()), changed: false };
+  const initialWorld = page.currentWorld();
+  const state = { gifts: giftAllPlan(initialWorld), changed: false, checkedCap: managerDailyAffinityCap(initialWorld) };
   const regenerate = (world, changed) => {
     state.gifts = giftAllPlan(world);
     state.changed = changed;
   };
   page.dialog(t('managers.directory.giftAll'), (panel) => {
     const world = panel.w;
+    const dailyCap = managerDailyAffinityCap(world);
+    const revisedCap = state.checkedCap !== dailyCap;
     let quote = quotePlan(world, state.gifts);
     if (!quote && plannedGifts(state.gifts).length) {
       // Production keeps consuming stock while the dialog is open; keep the player's plan and only
@@ -609,7 +636,6 @@ function giftAll(page) {
       regenerate(world, true);
       quote = quotePlan(world, state.gifts);
     }
-    state.shown = quote;
     const planned = plannedGifts(state.gifts);
     panel.row(t('managers.giftAll.total'), compact(quote?.value ?? 0n) + ' / ' + compact(managerGiftRemaining(world)), {
       compact: true, noWrap: true,
@@ -629,18 +655,19 @@ function giftAll(page) {
         panel.refresh();
       }, { style: 'filter' });
     }
-    if (state.changed) panel.text(t('managers.giftAll.changed'), silent);
+    if (state.changed || revisedCap) panel.text(t('managers.giftAll.changed'), silent);
     panel.scrollList(managerDirectoryOrder, (cell, id) => {
       const status = managerStatus(world, id);
       const character = managerCharacters[id][status.gender];
       const before = quote?.roles[id]?.before ?? status.dailyGain;
       const after = quote?.roles[id]?.after ?? status.dailyGain;
+      const projectedCap = quote?.dailyCap ?? status.dailyCap;
       const gifts = planned.filter((gift) => gift.id === id);
       cell.card((card) => {
         card.item(portrait(id, status.gender, 'smile'), character.name,
-          t('managers.giftAll.dailyAffinity', { change: affinityChange(before, after, status.dailyCap) }),
+          t('managers.giftAll.dailyAffinity', { change: affinityChange(before, after, projectedCap) }),
           { iconSize: 40, titleSize: 16, crop: true, smooth: true });
-        dailyAffinityProgress(card, after, status.dailyCap);
+        dailyAffinityProgress(card, after, projectedCap);
         if (!gifts.length) card.text(t('managers.giftAll.skip'), silent);
         else card.rewards(gifts.flatMap(({ itemId, count }) => [
           { icon: itemId, value: count },
@@ -651,11 +678,16 @@ function giftAll(page) {
     panel.footer((footer) => footer.buttons([
       { label: t('common.cancel'), onClick: () => panel.close() },
       {
-        label: t('managers.gift.confirm'), tone: 'gold', disabled: !quote, reason: t('managers.giftAll.pickFirst'),
+        label: t(revisedCap ? 'managers.gift.check' : 'managers.gift.confirm'), tone: 'gold',
+        disabled: !quote, reason: t('managers.giftAll.pickFirst'),
         onClick: async () => {
-          const shown = state.shown;
-          if (!shown) return;
-          const result = await panel.action('giftAllManagers', shown.gifts);
+          if (!quote) return;
+          if (revisedCap) {
+            state.checkedCap = dailyCap;
+            panel.refresh();
+            return;
+          }
+          const result = await panel.action('giftAllManagers', quote.gifts);
           if (!result) {
             // The action already toasts 「条件有变化，请重新确认」; avoid repeating it here. Keep the
             // player's edits and trim to the current stock; the render rebuilds only if that fails.

@@ -2,6 +2,7 @@ import catalog from '../content/game-data.json' with { type: 'json' };
 import economyScale from '../content/economy-scale.json' with { type: 'json' };
 import { accountRandom } from './account-random.js';
 import { merchantMarkup, merchantRestockLimit } from './advancement.js';
+import { managerPassiveLevel } from './manager-affinity.js';
 import { marketUnitPrice, validCalendarDay } from './market.js';
 
 export const merchantProductionGate = 10;
@@ -54,8 +55,22 @@ export function merchantStatus(world) {
     day, run: world.completedRuns, version, lockedReason };
 }
 
-function shelfSize(produced) {
-  return Math.max(1, Math.floor(Object.keys(produced).length / 10));
+function shelfSize(produced, level) {
+  return Math.max(1, Math.floor(Object.keys(produced).length / 10)) + Math.floor(level / 3);
+}
+
+function restockBudget(amount, scale, level) {
+  return amount * BigInt(scale) * BigInt(100 + 5 * level) / 100n;
+}
+
+function wantedMultiplier(world, sequence, level) {
+  const uniformBelow = accountRandom(world.accountSeed, 'merchant:wanted-multiplier', sequence);
+  if (level === 0) {
+    return merchantPurchaseMultipliers[Number(uniformBelow(BigInt(merchantPurchaseMultipliers.length)))];
+  }
+  const lowTickets = BigInt(10 - Math.floor(level / 2));
+  const ticket = uniformBelow(30n);
+  return merchantPurchaseMultipliers[ticket < lowTickets ? 0 : ticket < lowTickets + 10n ? 1 : 2];
 }
 
 function compareAmounts(a, b) {
@@ -112,19 +127,19 @@ function fullRestock(world, salesTotal, manual) {
   const merchant = world.merchant;
   if (!world.accountSeed) return false;
   const sequence = merchant.sequence + 1n;
-  const budget = min(salesTotal * BigInt(economyScale.merchantSalesMultiplier),
-    world.productionValue * BigInt(economyScale.merchantProductionMultiplier));
+  const level = managerPassiveLevel(world, 'merchant');
+  const budget = min(restockBudget(salesTotal, economyScale.merchantSalesMultiplier, level),
+    restockBudget(world.productionValue, economyScale.merchantProductionMultiplier, level));
   const stock = {};
   const candidates = rankedCandidates(world, salesTotal, sequence);
-  const initialCost = fillShelf(stock, candidates, [], shelfSize(merchant.produced), budget);
+  const initialCost = fillShelf(stock, candidates, [], shelfSize(merchant.produced, level), budget);
   if (initialCost === 0n) return false;
   const wantedIds = Object.keys(merchant.produced).sort().filter((id) => !Object.hasOwn(stock, id));
   const uniformBelow = accountRandom(world.accountSeed, 'merchant:wanted', sequence);
   const id = wantedIds.length ? wantedIds[Number(uniformBelow(BigInt(wantedIds.length)))] : undefined;
   const wantedCount = id ? budget / (10n * marketUnitPrice(world, id)) : 0n;
   const capacity = wantedCount > 0n ? wantedCount : 1n;
-  const multiplierRoll = accountRandom(world.accountSeed, 'merchant:wanted-multiplier', sequence);
-  const multiplier = merchantPurchaseMultipliers[Number(multiplierRoll(BigInt(merchantPurchaseMultipliers.length)))];
+  const multiplier = wantedMultiplier(world, sequence, level);
   const wanted = id ? { id, capacity, remaining: capacity, multiplier } : null;
   const batch = { id: sequence, stock, wanted, baseline: salesTotal, initialCost, initialCostIsUpperBound: false,
     spent: 0n, pending: [], trades: 0n };
@@ -157,14 +172,15 @@ export function restockMerchant(world, expected) {
 function refill(world, batch, additionalSales = 0n) {
   if (!batch?.pending.length) return batch;
   const salesTotal = merchantStatus(world).salesTotal + additionalSales;
-  const salesRoom = (salesTotal - batch.baseline) * BigInt(economyScale.merchantSalesMultiplier);
-  const productionRoom = world.productionValue * BigInt(economyScale.merchantProductionMultiplier) - batch.initialCost;
+  const level = managerPassiveLevel(world, 'merchant');
+  const salesRoom = restockBudget(salesTotal - batch.baseline, economyScale.merchantSalesMultiplier, level);
+  const productionRoom = restockBudget(world.productionValue, economyScale.merchantProductionMultiplier, level) - batch.initialCost;
   const budget = min(salesRoom, productionRoom) - batch.spent;
   if (budget <= 0n) return batch;
   const stock = { ...batch.stock };
   const pending = batch.pending.map((id) => ({ id, price: marketUnitPrice(world, id) }))
     .filter(({ price }) => price <= salesTotal);
-  const slots = shelfSize(world.merchant.produced) - Object.keys(stock).length;
+  const slots = shelfSize(world.merchant.produced, level) - Object.keys(stock).length;
   const excluded = Object.keys(stock);
   if (batch.wanted) excluded.push(batch.wanted.id);
   const candidates = slots > 0 ? rankedCandidates(world, salesTotal, batch.id, excluded) : [];

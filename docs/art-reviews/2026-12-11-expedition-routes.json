@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-11",
+  "source": {
+    "path": "assets/source/ui-icons/raw/expedition-routes.png",
+    "sha256": "47cfe1ede8479f5c2994d2185ce0a9babc854a3ea8ff07893a5e2aaaa10ae0ef"
+  },
+  "published": [
+    {
+      "id": "suburb",
+      "path": "public/ui-icons/expedition-suburb.webp",
+      "sha256": "87d7b6ae19211ffffa88469995586a38ac0af8e7e9f47adbf87aeb046af19ad8"
+    },
+    {
+      "id": "harbor",
+      "path": "public/ui-icons/expedition-harbor.webp",
+      "sha256": "bb0087d3f02623d0f037fa4fd3542f446ee6851ba5e3318fbd24effa0a1278d9"
+    },
+    {
+      "id": "capital",
+      "path": "public/ui-icons/expedition-capital.webp",
+      "sha256": "90194c8aecb409a165d031db1e4f1b8b8e5dfd563d8aa94451c6cecf85dacb5b"
+    }
+  ],
+  "evidencePolicy": "证据图仅本地保存",
+  "evidence": [
+    {
+      "path": "assets/source/ui-icons/reviews/expedition-routes/comparison-40.png",
+      "sha256": "33ae4e4ae3850805ea7b2fb49c0b76bd45f9afe6065b1e4e0074ff1e2203bde7"
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/expedition-routes/comparison-192.png",
+      "sha256": "f2731ff0342da4634a07eebbca16175869bff3b272febcbb61762a5966764ab2"
+    }
+  ]
+}

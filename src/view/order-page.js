@@ -324,8 +324,11 @@ function planButton(ui, order, inDetail) {
 }
 
 function orderActions(ui, order, inDetail = false) {
+  const researchReward = orderResearchReward(ui.w, order);
   const submit = async (action) => {
-    if (!ui.isActive() || !await ui.action(action, order)) return;
+    if (!ui.isActive()) return;
+    const args = action === 'deliverOrder' || action === 'deliverOfferedOrder' ? [order, researchReward] : [order];
+    if (!await ui.action(action, ...args)) return;
     if (successFloat[action]) ui.float(successFloat[action](order));
     if (inDetail && action !== 'acceptOrder' && ui.isActive()) ui.close();
   };

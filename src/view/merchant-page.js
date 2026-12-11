@@ -1,5 +1,6 @@
 import { merchantProductionGate, merchantSalesGate, merchantStatus, merchantTradeOffer } from '../game/merchant.js';
 import { managerStatus } from '../game/managers.js';
+import { expeditionRewardReady, renderMerchantExpedition } from './merchant-expedition.js';
 import { compact } from './numbers.js';
 import { t } from '../i18n/index.js';
 import { itemName } from '../i18n/game-text.js';
@@ -15,11 +16,16 @@ const coinShortfall = (cost, balance, fallback) =>
   typeof cost === 'bigint' && typeof balance === 'bigint' && cost > balance
     ? t('merchant.coinShortfall', { amount: compact(cost - balance) }) : fallback;
 // Internal tab keys (kept by canvas-ui across page switches); labels come from the language pack.
-const tabKeys = ['买入', '卖出'];
-const tabLabel = (key) => t(key === '卖出' ? 'merchant.tab.sell' : 'merchant.tab.buy');
+const tabKeys = ['买入', '卖出', '远征'];
+const tabLabel = (key) => key === '远征' ? pageLabel(key) : t(key === '卖出' ? 'merchant.tab.sell' : 'merchant.tab.buy');
+
+export function merchantEntryIndicator(world) {
+  return Boolean(managerStatus(world, 'merchant')?.claim) || expeditionRewardReady(world);
+}
 
 export function renderMerchantEntry(ui) {
-  ui.button(pageLabel('行脚商'), () => ui.go('行脚商'), { indicator: Boolean(managerStatus(ui.w, 'merchant')?.claim) });
+  ui.button(pageLabel('行脚商'), () => ui.go('行脚商', expeditionRewardReady(ui.currentWorld()) ? { tab: '远征' } : undefined),
+    { indicator: merchantEntryIndicator(ui.w) });
 }
 
 function restockDialog(ui) {
@@ -273,10 +279,11 @@ function waitingForMerchant(ui, { producedCount, salesLevel12 }) {
 export function renderMerchant(ui) {
   const status = merchantStatus(ui.w);
   if (!status.unlocked) return waitingForMerchant(ui, status);
-  const tab = ui.local.tab === '卖出' ? '卖出' : '买入';
+  const tab = tabKeys.includes(ui.local.tab) ? ui.local.tab : '买入';
   ui.row(t('merchant.balance'), coins(ui.w.coins), { ...compactRow, icon: 'coin' });
   ui.tabs(tabKeys.map((key) => ({ key, label: tabLabel(key) })), tab, ui.switchMerchantTab,
-    { style: 'framed', sticky: true });
+    { style: 'framed', sticky: true, indicatorTabs: expeditionRewardReady(ui.w) ? new Set(['远征']) : undefined });
+  if (tab === '远征') return renderMerchantExpedition(ui);
   if (status.restocksRemaining > 0n) {
     ui.button(t('merchant.restock.button', { count: compact(status.restocksRemaining) }), () => restockDialog(ui));
   }
