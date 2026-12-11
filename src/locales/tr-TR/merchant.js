@@ -25,8 +25,6 @@ export default {
     confirm: "Kervan hemen yola çıkar.",
     // 用途：远征到达后的底栏按钮（约 294px，18px 字）｜上限：全角 16／半角 29
     claim: "Ödülleri al",
-    // 用途：远征出发确认报价变化短提示（284px，13px 字）｜上限：每行全角 21／半角 39，最多 2 行
-    changed: "Teklif güncellendi",
     // 用途：远征货槽／数量/确认的留存变动提示，count 含数量单位（约 284px，13px 字）｜上限：每行全角 21／半角 39，最多 2 行
     reserve: "Ayrılan stoktan {count} kullanılır",
     // 用途：远征货值条下方满载提示（304px，13px 字）｜上限：每行全角 23／半角 42，最多 2 行

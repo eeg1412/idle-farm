@@ -640,9 +640,9 @@ function dispatch(name, ...args) {
         if (name === 'giftManager') return { ok: false, toast, staleManagerGift: true };
         if (name === 'claimManagerGift') return { ok: false, toast };
         if (name === 'completeIntro' || name === 'claimEstateSurprise') return { ok: false, toast };
-        if (name === 'applyOrderLines') return { ok: false, toast };
+        if (name === 'applyOrderLines' || name === 'startExpedition') return { ok: false, toast };
         if (name === 'claimAllManagerGifts') return { ok: false, message: joinToast(t('boot.toast.giftsChanged'), toast) };
-        const message = ['sell', 'sellBatch', 'sellFarm', 'drawQuality', 'upgradeProductionBatch', 'startExpedition',
+        const message = ['sell', 'sellBatch', 'sellFarm', 'drawQuality', 'upgradeProductionBatch',
           'deliverOrder', 'deliverOfferedOrder', 'useCapsules'].includes(name)
           ? t('boot.toast.quoteChanged') : t('boot.toast.conditionChanged');
         return { ok: false, message: joinToast(message, toast) };

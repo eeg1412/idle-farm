@@ -23,8 +23,6 @@ export default {
     confirm: "La caravana sale de inmediato.",
     // 用途：远征到达后的底栏按钮（约 294px，18px 字）｜上限：全角 16／半角 29
     claim: "Cobrar recompensas",
-    // 用途：远征出发确认报价变化短提示（284px，13px 字）｜上限：每行全角 21／半角 39，最多 2 行
-    changed: "Cotización actualizada",
     // 用途：远征货槽／数量/确认的留存变动提示，count 含数量单位（约 284px，13px 字）｜上限：每行全角 21／半角 39，最多 2 行
     reserve: "Usa {count} de la reserva",
     // 用途：远征货值条下方满载提示（304px，13px 字）｜上限：每行全角 23／半角 42，最多 2 行

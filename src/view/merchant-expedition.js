@@ -188,19 +188,16 @@ function confirmDeparture(ui, draft, initial) {
   const { routeId } = draft;
   const cargo = cargoFor(draft);
   let expected = initial;
-  let changed = false;
   ui.dialog(() => label('start'), (panel) => {
     const actual = expeditionOffer(panel.w, routeId, cargo);
     const inRun = isCurrent(panel.w, draft, routeId);
     if (inRun && actual.valid && !expeditionOfferMatches(actual, expected)) {
       expected = actual;
-      changed = true;
     }
     panel.item(routeIcon(routeId), routeName(routeId), label('confirm'), { iconSize: 40 });
     panel.row(label('value'), coins(actual.cargoValue), compactRow);
     if (actual.valid) rewardRows(panel, actual);
     reserveNote(panel, actual);
-    if (changed) panel.text(label('changed'), note);
     const reason = inRun ? blockedReason(actual) : label('blocked.busy');
     if (reason) panel.text(reason, note);
     panel.footer((footer) => footer.button(t('common.confirm'), async () => {
