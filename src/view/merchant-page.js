@@ -16,7 +16,7 @@ const coinShortfall = (cost, balance, fallback) =>
   typeof cost === 'bigint' && typeof balance === 'bigint' && cost > balance
     ? t('merchant.coinShortfall', { amount: compact(cost - balance) }) : fallback;
 // Internal tab keys (kept by canvas-ui across page switches); labels come from the language pack.
-const tabKeys = ['买入', '卖出', '远征'];
+const tabKeys = ['远征', '买入', '卖出'];
 const tabLabel = (key) => key === '远征' ? pageLabel(key) : t(key === '卖出' ? 'merchant.tab.sell' : 'merchant.tab.buy');
 
 export function merchantEntryIndicator(world) {
