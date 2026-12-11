@@ -109,8 +109,8 @@ export default {
     levelLabel: 'Cấp',
     // 用途：前往研究页按钮（整宽约 270px）｜上限：全角 17／半角 31
     goResearch: 'Đến Nghiên cứu',
-    // 用途：生产卡片、最小视图与批量管理「订单×N」标签徽章，count 为需要该物品的已接受订单数（15px）｜上限：全角 5／半角 9
-    orderTag: 'Đơn ×{count}',
+    // 用途：生产卡片、最小视图与批量管理「订单」标签徽章（15px）｜上限：全角 4／半角 7
+    orderTag: 'Đơn hàng',
     // 用途：清空后浮动提示，place 为设施或工位名（17px，宽约 260px）｜上限：全角 15／半角 27
     cleared: 'Đã dọn trống {place}',
     // 用途：卡片角落与详情弹窗的清空按钮，place 为设施或工位名（整宽约 270px）｜上限：全角 10／半角 18
@@ -176,10 +176,8 @@ export default {
     showDetails: 'Xem chi tiết',
     // 用途：选择弹窗右上图标按钮的提示，切到仅图标｜上限：全角 15／半角 27
     showIcons: 'Chỉ xem biểu tượng',
-    // 用途：选择格中的订单商品标签（10px，格宽约 80px）｜上限：全角 7／半角 13
-    orderProduct: 'Hàng theo đơn',
-    // 用途：选择格中的订单原料标签（10px，格宽约 80px）｜上限：全角 7／半角 13
-    orderMaterial: 'Nguyên liệu theo đơn',
+    // 用途：选择格子「订单×N」标记，count 为生产链包含该物品的已接受订单数（10px，格宽约 80px）｜上限：全角 6／半角 11
+    orderCount: 'Đơn ×{count}',
     // 用途：选择格中已安排数量（12px，格宽约 80px）｜上限：全角 6／半角 12
     assignedCount: 'Đã bố trí {count} dây chuyền',
   },

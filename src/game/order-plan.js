@@ -67,12 +67,12 @@ import {
 // T), or else when T = max above zero and max is below capacity (the short of T = max + 1, with
 // shortNext: true). An empty short brings neither field.
 //
-// T < E: E - T product lines are taken down, idle slots first, then running ones by least progress,
-// lower level first, then higher index first. Upstream lines stay as they are unless `clearUpstream`
-// is set, in which case non-priority upstream lines (skipping any locked order's product) are also
-// taken down in topological order while remaining supply plus remaining lines stays at or above the
-// remaining counted draw (or all non-priority lines when the draw drops to zero), cascading draw
-// reductions to further upstream inputs.
+// T < E: E - T product lines are taken down in `changes`, idle slots first, then running ones by least
+// progress, lower level first, then higher index first. Non-priority upstream lines (skipping any
+// locked order's product) that become surplus in topological order — while remaining supply plus
+// remaining lines stays at or above the remaining counted draw (or all non-priority lines when the
+// draw drops to zero), cascading draw reductions to further upstream inputs — are returned separately
+// in `optionalChanges` for the player to pick individually.
 //
 // A change { kind, index, from, to } arranges `to` on the slot; `to` null takes the line `from` down.
 // Changes run take-downs first, then arrangements.
@@ -278,11 +278,11 @@ function existingLines(world, id) {
 }
 
 // Arranges the product at `total` lines (see the header): new product and upstream lines from the
-// pools, or product lines (and optionally surplus non-priority upstream lines) taken down when
-// `total` is below the existing count. `missing` and `extra` map a kind to the virtual lines of
-// steps 0 and A and of step B, in first-shortfall order (both empty when taking down). Chosen
-// entries carry the item the change concerns and `to` (null for a take-down).
-function allocate(world, plan, total, clearUpstream = false) {
+// pools, or product lines taken down in `chosen` (with surplus non-priority upstream lines in
+// `optional`) when `total` is below the existing count. `missing` and `extra` map a kind to the
+// virtual lines of steps 0 and A and of step B, in first-shortfall order (both empty when taking
+// down). Chosen entries carry the item the change concerns and `to` (null for a take-down).
+function allocate(world, plan, total) {
   const { root, items, need, existing, pools, tags, medians } = plan;
   const chosen = [];
   const missing = new Map();
@@ -294,14 +294,12 @@ function allocate(world, plan, total, clearUpstream = false) {
   };
   if (total < current) {
     const removed = removalOrder(world, rootKind, root).slice(0, current - total);
-    for (const entry of removed) {
-      chosen.push({ kind: rootKind, entry, item: root, to: null });
-    }
-    if (!clearUpstream) return { chosen, missing, extra };
     const draw = new Map(plan.draw);
     for (const entry of removed) {
+      chosen.push({ kind: rootKind, entry, item: root, to: null });
       shift(draw, rootKind, root, entry.slot.level ?? '1', -1n);
     }
+    const optional = [];
     for (const id of items) {
       if (id === root || tags.products.has(id)) continue;
       const kind = slotKind(id);
@@ -314,10 +312,10 @@ function allocate(world, plan, total, clearUpstream = false) {
         rate = left;
         lines -= 1n;
         shift(draw, kind, id, level, -1n);
-        chosen.push({ kind, entry, item: id, to: null });
+        optional.push({ kind, entry, item: id, to: null });
       }
     }
-    return { chosen, missing, extra };
+    return { chosen, optional, missing, extra };
   }
   if (total === 0) return { chosen, missing, extra };
   const taken = new Map();
@@ -403,30 +401,25 @@ function executeChanges(world, changes) {
   return true;
 }
 
-// Counts slots outside this order's chain whose recipe directly consumes at least one upstream item
-// (`upstreamUsers`, deduplicated per slot) and, per upstream item, how many such slots consume it.
-function upstreamConsumers(world, items, root) {
+// Counts, per upstream item, how many slots outside this order's chain have a recipe that directly
+// consumes it.
+function upstreamItemUsers(world, items, root) {
   const chain = new Set(items);
   const upstream = new Set(items.filter((id) => id !== root));
-  let upstreamUsers = 0;
   const itemUsers = new Map();
-  if (!upstream.size) return { upstreamUsers, itemUsers };
+  if (!upstream.size) return itemUsers;
   for (const kind of slotKinds) {
     for (const slot of slotGroup(world, kind)) {
       const recipe = slot.recipe;
       if (!recipe || chain.has(recipe)) continue;
       const inputs = catalog.items[recipe]?.inputs;
       if (!inputs) continue;
-      let matched = false;
       for (const id of Object.keys(inputs)) {
-        if (!upstream.has(id)) continue;
-        matched = true;
-        itemUsers.set(id, (itemUsers.get(id) ?? 0) + 1);
+        if (upstream.has(id)) itemUsers.set(id, (itemUsers.get(id) ?? 0) + 1);
       }
-      if (matched) upstreamUsers += 1;
     }
   }
-  return { upstreamUsers, itemUsers };
+  return itemUsers;
 }
 
 function lockedOrder(world, orderId) {
@@ -434,7 +427,7 @@ function lockedOrder(world, orderId) {
   return order?.status === 'locked' ? order : null;
 }
 
-function planChanges(world, order, requestedLines, clearUpstream = false) {
+function planChanges(world, order, requestedLines) {
   const root = order.item;
   if (!catalog.items[root]) return { status: 'blocked', reason: 'notAccepted' };
   const gap = orderGap(world, order);
@@ -481,16 +474,22 @@ function planChanges(world, order, requestedLines, clearUpstream = false) {
   const rootRange = { min, max, recommended, current };
   const rootLines = Number.isInteger(requestedLines) ? clamp(requestedLines) : recommended;
 
-  const result = rootLines < current ? allocate(world, plan, rootLines, clearUpstream) : attempt(rootLines);
-  const { upstreamUsers, itemUsers } = upstreamConsumers(world, items, root);
-  const changes = result.chosen.map(({ kind, entry, item, to }) => {
-    const users = to === null && item !== root ? (itemUsers.get(item) ?? 0) : 0;
-    return {
-      kind, index: entry.index, from: entry.slot.recipe ?? null, to, running: Boolean(entry.slot.batch),
-      ...(users > 0 ? { users } : {}),
-    };
-  });
-  const base = { status: 'ok', changes, rootRange, rootLines, upstreamUsers };
+  const result = attempt(rootLines);
+  const changes = result.chosen.map(({ kind, entry, to }) => ({
+    kind, index: entry.index, from: entry.slot.recipe ?? null, to, running: Boolean(entry.slot.batch),
+  }));
+  let optionalChanges;
+  if (result.optional?.length) {
+    const itemUsers = upstreamItemUsers(world, items, root);
+    optionalChanges = result.optional.map(({ kind, entry, item, to }) => {
+      const users = itemUsers.get(item) ?? 0;
+      return {
+        kind, index: entry.index, from: entry.slot.recipe ?? null, to, running: Boolean(entry.slot.batch),
+        ...(users > 0 ? { users } : {}),
+      };
+    });
+  }
+  const base = { status: 'ok', changes, rootRange, rootLines, ...(optionalChanges ? { optionalChanges } : {}) };
   if (rootLines >= 1 && !balanced(result)) {
     const short = shortList(result);
     return short.length ? { ...base, short } : base;
@@ -521,11 +520,10 @@ function plannedCompletion(world, order) {
 
 // `completion: false` skips the copy and the completion estimate (for button states).
 // `rootLines` picks the product's total lines within rootRange (clamped); omitted, the recommended count.
-// `clearUpstream: true` also takes down surplus non-priority upstream lines when reducing product lines.
-export function planOrderLines(world, orderId, { completion = true, rootLines, clearUpstream = false } = {}) {
+export function planOrderLines(world, orderId, { completion = true, rootLines } = {}) {
   const order = lockedOrder(world, orderId);
   if (!order) return { status: 'blocked', reason: 'notAccepted' };
-  const plan = planChanges(world, order, rootLines, Boolean(clearUpstream));
+  const plan = planChanges(world, order, rootLines);
   if (plan.status !== 'ok' || !completion) return plan;
   const copy = structuredClone(world);
   const estimate = executeChanges(copy, plan.changes)

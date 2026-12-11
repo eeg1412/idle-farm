@@ -176,11 +176,8 @@ const industrySources = { C: '农业', L: '畜牧', F: '水产', M: '矿业' };
 
 // The whole plan and its completion text are fixed when taken; later world updates do not redraw them.
 // rootLines is the total line count for the order's product (existing plus new); undefined asks for the recommended one.
-function planSnapshot(world, orderId, rootLines, clearUpstream = false) {
-  const plan = planOrderLines(world, orderId, {
-    ...(rootLines !== undefined && { rootLines }),
-    ...(clearUpstream && { clearUpstream: true }),
-  });
+function planSnapshot(world, orderId, rootLines) {
+  const plan = planOrderLines(world, orderId, rootLines === undefined ? undefined : { rootLines });
   if (plan.status !== 'ok') return { plan };
   const eta = plan.completion;
   const completion = eta?.status === 'ready' ? { value: t('orders.eta.ready'), tone: 'green' }
@@ -189,19 +186,23 @@ function planSnapshot(world, orderId, rootLines, clearUpstream = false) {
   return { plan, completion };
 }
 
+const slotKey = (change) => `${change.kind}:${change.index}`;
+
 // Place at the top left, then the centered swap block; every card reserves a full swap's height.
-function planChangeCard(cell, change) {
+function planChangeCard(cell, change, selectedUpstream, toggle) {
+  const checked = change.optional ? selectedUpstream.has(slotKey(change)) : undefined;
   cell.card((card) => {
     const slot = t('orders.plan.slot', { place: placeName(change.kind), number: change.index + 1 });
-    card.text(change.users > 0 ? t('orders.plan.slotUsers', { slot, count: String(change.users) }) : slot, { fontSize: 12, muted: true });
+    card.text(change.users > 0 ? t('orders.plan.slotUsers', { slot, count: String(change.users) }) : slot,
+      change.optional ? { fontSize: 12, muted: true, rightInset: 22, wrap: false } : { fontSize: 12, muted: true });
     card.recipeChange(change.from, change.to);
     // gap is the space below the card: 8 matches scrollList's 8px column gap.
-  }, { padding: 6, gap: 8, showArrow: false });
+  }, { padding: 6, gap: 8, showArrow: false, ...(change.optional && { checked, onClick: () => toggle(change) }) });
 }
 
 // 'auto' gives equal-height cards, two per row on regular widths.
-function planChangeGrid(panel, changes) {
-  panel.scrollList(changes, planChangeCard, { columns: 'auto' });
+function planChangeGrid(panel, changes, selectedUpstream, toggle) {
+  panel.scrollList(changes, (cell, change) => planChangeCard(cell, change, selectedUpstream, toggle), { columns: 'auto' });
 }
 
 // Preview fixed at opening; only a new slider value or a failed confirm retakes the snapshot (on the next draw,
@@ -215,7 +216,9 @@ function showPlan(ui, order) {
       panel.footer((footer) => footer.buttons([{ label: t('common.cancel'), onClick: panel.close }]));
       return;
     }
-    const { plan, completion } = local.planSnapshot ??= planSnapshot(panel.w, current.id, local.planRootLines, Boolean(local.planClearUpstream));
+    if (!local.planSnapshot) local.selectedUpstream = new Set();
+    const { plan, completion } = local.planSnapshot ??= planSnapshot(panel.w, current.id, local.planRootLines);
+    const selectedUpstream = local.selectedUpstream ??= new Set();
     // A blocked count still carries its range, so the slider stays to pick another count.
     if (plan.rootRange) {
       local.planRootLines = plan.rootLines;
@@ -237,13 +240,6 @@ function showPlan(ui, order) {
         local.planSnapshot = undefined;
         panel.refresh();
       }, { min: range.min, max: range.max });
-      if (range.current !== undefined && lines < range.current) {
-        panel.button(t('orders.plan.clearUpstream', { count: String(plan.upstreamUsers ?? 0) }), () => {
-          local.planClearUpstream = !local.planClearUpstream;
-          local.planSnapshot = undefined;
-          panel.refresh();
-        }, { checked: Boolean(local.planClearUpstream) });
-      }
     }
     if (plan.status !== 'ok') {
       panel.text(blockedReason(plan), { muted: true });
@@ -255,8 +251,13 @@ function showPlan(ui, order) {
     const short = shortTexts(plan.short);
     if (short.length && plan.shortNext) panel.text(t('orders.plan.shortNext'), { muted: true });
     for (const text of short) panel.text(text, { muted: true });
+    const optionalChanges = plan.optionalChanges ?? [];
+    const allChanges = [
+      ...plan.changes,
+      ...optionalChanges.map((change) => ({ ...change, optional: true })),
+    ];
     const tabs = planTabs.map((tab) => ({ ...tab, label: t(`orders.planTab.${tab.key}`),
-      changes: plan.changes.filter((change) => tab.kinds.includes(change.kind)) }))
+      changes: allChanges.filter((change) => tab.kinds.includes(change.kind)) }))
       .filter((tab) => tab.changes.length);
     const selected = tabs.find((tab) => tab.key === panel.local.planTab) ?? tabs[0];
     if (tabs.length > 1) {
@@ -265,19 +266,40 @@ function showPlan(ui, order) {
         panel.refresh();
       }, { style: 'filter', compact: true });
     }
+    const optionalInTab = selected ? selected.changes.filter((change) => change.optional) : [];
+    if (optionalInTab.length) {
+      const selectedCount = optionalInTab.filter((change) => selectedUpstream.has(slotKey(change))).length;
+      panel.buttons([
+        { label: t('production.manage.selectAll'), disabled: selectedCount === optionalInTab.length, reason: t('production.manage.allSelected'), onClick: () => {
+          for (const change of optionalInTab) selectedUpstream.add(slotKey(change));
+          panel.refresh();
+        } },
+        { label: t('production.manage.deselect'), disabled: !selectedCount, reason: t('orders.plan.noneSelected'), onClick: () => {
+          for (const change of optionalInTab) selectedUpstream.delete(slotKey(change));
+          panel.refresh();
+        } },
+      ]);
+    }
+    const toggleUpstream = (change) => {
+      const key = slotKey(change);
+      if (selectedUpstream.has(key)) selectedUpstream.delete(key);
+      else selectedUpstream.add(key);
+      panel.refresh();
+    };
     if (selected?.key === 'raw') {
       for (const kind of selected.kinds) {
         const group = selected.changes.filter((change) => change.kind === kind);
         if (!group.length) continue;
         panel.heading(sourceLabel(industrySources[kind]), { size: 16 });
-        planChangeGrid(panel, group);
+        planChangeGrid(panel, group, selectedUpstream, toggleUpstream);
       }
-    } else if (selected) planChangeGrid(panel, selected.changes);
+    } else if (selected) planChangeGrid(panel, selected.changes, selectedUpstream, toggleUpstream);
+    const submitted = [...plan.changes, ...optionalChanges.filter((change) => selectedUpstream.has(slotKey(change)))];
     panel.footer((footer) => footer.buttons([
       { label: t('common.cancel'), onClick: panel.close },
-      { label: t('orders.plan.confirm'), tone: 'gold', disabled: !plan.changes.length, reason: t('orders.plan.noChange'), onClick: async () => {
+      { label: t('orders.plan.confirm'), tone: 'gold', disabled: !submitted.length, reason: t('orders.plan.noChange'), onClick: async () => {
         if (!panel.isActive()) return;
-        if (!await panel.action('applyOrderLines', current.id, plan.changes)) {
+        if (!await panel.action('applyOrderLines', current.id, submitted)) {
           if (!panel.isActive()) return;
           // The refused action has already committed; the live world tells a stock-ready order apart.
           const now = planOrderLines(panel.currentWorld(), current.id, { completion: false });

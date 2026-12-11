@@ -48,18 +48,19 @@ function sourceTabs(ui, selected, onSelect, options) {
 // Footer state per displayed world and kind. capsuleUseOffer simulates the category, so it runs at
 // most once per world object, never per frame.
 const capsuleFooterStates = new WeakMap();
-// Accepted order counts per item (products and upstream materials), per displayed world.
-const orderLineCounts = new WeakMap();
-const orderTag = (count) => ({ label: t('production.common.orderTag', { count }), tone: 'gold' });
+// Items of accepted orders plus every upstream material, per displayed world.
+const orderLineItems = new WeakMap();
+const orderTag = () => ({ label: t('production.common.orderTag'), tone: 'gold' });
 
-function orderLineCount(world, id) {
-  if (!id) return 0;
-  let counts = orderLineCounts.get(world);
-  if (!counts) {
-    counts = orderItemTags(world).counts;
-    orderLineCounts.set(world, counts);
+function orderLine(world, id) {
+  if (!id) return false;
+  let items = orderLineItems.get(world);
+  if (!items) {
+    const { products, materials } = orderItemTags(world);
+    items = new Set([...products, ...materials]);
+    orderLineItems.set(world, items);
   }
-  return counts.get(id) ?? 0;
+  return items.has(id);
 }
 
 function productName(id) {
@@ -167,15 +168,17 @@ function replacementChoices(dialog, kind, choices, isSelected, onSelect) {
       if (recipe) assignments.set(recipe, (assignments.get(recipe) ?? 0) + 1);
     }
   }
-  const { products, materials } = orderItemTags(dialog.w);
-  const items = choices.map((id) => ({
-    ...productionChoice(dialog.w, kind, id),
-    orderTags: [products.has(id) && t('production.choose.orderProduct'),
-      materials.has(id) && t('production.choose.orderMaterial')].filter(Boolean),
-    selected: isSelected(id),
-    guide: 'choice.' + id,
-    ...(assignments && { assignmentSummary: t('production.choose.assignedCount', { count: compact(assignments.get(id) ?? 0) }) }),
-  }));
+  const { products, materials, counts } = orderItemTags(dialog.w);
+  const items = choices.map((id) => {
+    const orderCount = counts.get(id) ?? 0;
+    return {
+      ...productionChoice(dialog.w, kind, id),
+      orderTags: orderCount > 0 ? [t('production.choose.orderCount', { count: orderCount })] : [],
+      selected: isSelected(id),
+      guide: 'choice.' + id,
+      ...(assignments && { assignmentSummary: t('production.choose.assignedCount', { count: compact(assignments.get(id) ?? 0) }) }),
+    };
+  });
   // Order products first, then order materials; Array#sort is stable, so each group keeps its order.
   const orderRank = (item) => (products.has(item.id) ? 0 : materials.has(item.id) ? 1 : 2);
   items.sort((a, b) => orderRank(a) - orderRank(b));
@@ -371,7 +374,6 @@ function manageProduction(ui, kind, scope, source) {
       const id = slot.batch?.id ?? slot.recipe;
       const output = id ? batchOutput(dlg.w, kind, index, slot, id) : null;
       const slotLabel = t('production.manage.slot', { index: index + 1, level: compact(slot.level) });
-      const orderCount = orderLineCount(dlg.w, id);
       return {
         id: index,
         icon: id ?? (emptyStationArt[kind] ?? emptyFacilityRowArt(kind)),
@@ -379,7 +381,7 @@ function manageProduction(ui, kind, scope, source) {
         detail: output ? slotLabel + '\n' + t('production.output.line', { label: output.label, amount: output.amount })
           + '\n' + t('production.manage.total', { total: compact(output.total) }) : slotLabel,
         marketRate: marketRate(dlg.w, id), selected: selected.has(index),
-        ...(orderCount > 0 && { orderTags: [orderTag(orderCount).label] }),
+        ...(orderLine(dlg.w, id) && { orderTags: [orderTag().label] }),
       };
     }), ({ id }) => {
       if (selected.has(id)) selected.delete(id);
@@ -431,11 +433,10 @@ function productionTile(world, kind, index, slot) {
   const status = badge?.tone === 'blocked' ? badge.label : undefined;
   if (!id) return { key: index, index, empty: true, icon: emptyStationArt[kind] ?? emptyFacilityRowArt(kind), label: emptySlotName(kind), status, guide: 'slot.' + kind + '.' + index + '.open' };
   const rate = marketRate(world, id);
-  const orderCount = orderLineCount(world, id);
   return {
     key: index, index, icon: id, label: productName(id), status,
     ...(rate && { marketRate: rate }),
-    ...(orderCount > 0 && { orderTags: [orderTag(orderCount).label] }),
+    ...(orderLine(world, id) && { orderTags: [orderTag().label] }),
     source: { type: workshop ? 'station' : 'facility', kind, index },
     guide: 'slot.' + kind + '.' + index + '.open',
   };
@@ -471,8 +472,7 @@ function compactProductionCard(ui, kind, index, slot, source) {
     if (status?.tone === 'blocked') {
       body.text(level + ' · ', { ...textOptions, suffix: { value: status.label, tone: 'danger' } });
     } else body.text(status ? level + ' · ' + status.label : level, textOptions);
-    const orderCount = orderLineCount(ui.w, id);
-    if (orderCount > 0) body.badges([orderTag(orderCount)], { style: 'production' });
+    if (orderLine(ui.w, id)) body.badges([orderTag()], { style: 'production' });
     const output = id ? batchOutput(ui.w, kind, index, slot, id, upgradeQuote) : null;
     if (output) body.text(t('production.output.compactLine', { label: output.label, amount: output.amount, total: compact(output.total) }), { fontSize: 13 });
     if (slot.batch) body.countdown(t(workshop ? 'production.station.remaining' : 'production.facilityDetail.untilHarvest'), {
@@ -653,8 +653,7 @@ function facilityCard(ui, kind, index, facility) {
       const name = assignedName(id);
       const product = productName(id);
       copy.heading(name, { style: 'production', aside: crop && !todayRate ? level : undefined, marketRate: name === product ? todayRate : 0 });
-      const orderCount = orderLineCount(ui.w, id);
-      const badges = [...(!crop || todayRate ? [{ label: level }] : []), ...(orderCount > 0 ? [orderTag(orderCount)] : [])];
+      const badges = [...(!crop || todayRate ? [{ label: level }] : []), ...(orderLine(ui.w, id) ? [orderTag()] : [])];
       if (badges.length) copy.badges(badges, { style: 'production' });
       const amount = active?.amount ?? upgradeQuote?.currentOutput;
       if (amount != null) {
@@ -1027,7 +1026,7 @@ function stationDetails(ui, kind, index, compactMode = false, { actions = false,
     dlg.row(t('production.common.levelLabel'), levelText(station.level));
     const priorityRow = () => dlg.row(t('production.station.priority'),
       t(station.priority ? 'production.station.priorityHigh'
-        : orderLineCount(dlg.w, station.recipe) > 0 ? 'production.station.priorityOrder' : 'production.station.priorityNormal'),
+        : orderLine(dlg.w, station.recipe) ? 'production.station.priorityOrder' : 'production.station.priorityNormal'),
       { help: dlg.pageHelp?.('priority', stationManagers[kind]) });
     if (item) {
       dlg.item(id, itemName(id), sourceList(item), { marketRate: marketRate(dlg.w, id) });
@@ -1115,11 +1114,10 @@ function stationCard(ui, kind, index, station, source) {
     }
     body.feature(id, (copy) => {
       copy.heading(itemName(id), { style: 'production', marketRate: marketRate(ui.w, id) });
-      const orderCount = orderLineCount(ui.w, id);
       copy.badges([
         level,
         badge,
-        ...(orderCount > 0 ? [orderTag(orderCount)] : []),
+        ...(orderLine(ui.w, id) ? [orderTag()] : []),
         ...priority,
       ], { style: 'production' });
       copy.stats([

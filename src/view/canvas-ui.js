@@ -3264,10 +3264,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         if (label && !beside) ui.button(label, fn, { tone: 'gold', ...options });
       },
       text(value, options = {}) {
-        const { fontSize = 15, muted = false, color, align, suffix } = options;
+        const { fontSize = 15, muted = false, color, align, suffix, rightInset = 0, wrap } = options;
         const style = { size: fontSize * scale(), color: color ?? (muted ? palette.muted : palette.ink) };
         if (!suffix) {
-          const t = textNode(parent, value, x, cursor, width, { ...style, align });
+          const t = textNode(parent, value, x, cursor, Math.max(1, width - rightInset),
+            { ...style, align, ...(wrap !== undefined && { wrap }) });
           cursor += t.height + rowGap;
           return;
         }
@@ -4574,7 +4575,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         drawImage(parent, id, artX, top + 8, size, size, false, true, { silhouette });
         cursor += height + rowGap;
       },
-      card(draw, { padding = 10, gap = 9, style, onClick, showArrow = true, cornerAction, footer, bleedWorkshopArt = false, indicator = false, guide } = {}) {
+      card(draw, { padding = 10, gap = 9, style, onClick, showArrow = true, cornerAction, footer, bleedWorkshopArt = false, indicator = false, checked, guide } = {}) {
         const top = cursor;
         const layer = new Container();
         parent.addChild(layer);
@@ -4598,8 +4599,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           bottom = actions.bottom;
         }
         const height = bottom - top + Math.max(2, padding - 5);
+        const hasCheck = typeof checked === 'boolean';
         const focused = onClick && controls.length === focusIndex;
-        const outline = focused ? palette.green : style === 'subtle' ? palette.line : palette.border;
+        const fill = hasCheck && checked ? palette.selection : palette.card;
+        const outline = focused || (hasCheck && checked) ? palette.green : style === 'subtle' ? palette.line : palette.border;
         const shadow = layer.addChildAt(inkGraphics(), 0);
         const bg = layer.addChildAt(inkGraphics(), 1);
         const border = bleedWorkshopArt ? layer.addChild(inkGraphics()) : undefined;
@@ -4608,7 +4611,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           x + width - padding - 18, top + (height - 22) / 2, 18, 22, { color: palette.green }) : undefined;
         const control = onClick && !waiting ? hitAt(bg, layer, x, top, width, height, onClick, guide) : undefined;
         const surface = (rowHeight) => {
-          paintPanel(bg, x, top, width, rowHeight, palette.card, border ? null : outline, radius);
+          paintPanel(bg, x, top, width, rowHeight, fill, border ? null : outline, radius);
           paintPanel(shadow, x, top + 3, width, rowHeight, { color: 0x886643, alpha: 0.10 }, null, radius);
           border?.roundRect(x, top, width, rowHeight, radius).stroke({ color: outline, width: 1.1 });
           if (footerLayer) footerLayer.y = rowHeight - height;
@@ -4635,6 +4638,15 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
               event?.stopPropagation();
               cornerAction.onClick?.();
             }, cornerAction.guide);
+        }
+        if (hasCheck) {
+          const checkX = x + width - padding - 18;
+          const checkY = top + padding;
+          panel(layer, checkX, checkY, 18, 18, checked ? palette.green : palette.cream,
+            checked ? palette.green : palette.border, 4);
+          if (checked) layer.addChild(inkGraphics().moveTo(checkX + 4, checkY + 9)
+            .lineTo(checkX + 8, checkY + 13).lineTo(checkX + 14, checkY + 5)
+            .stroke({ color: palette.cream, width: 2, cap: 'round', join: 'round' }));
         }
         if (indicator) drawIndicator(layer, x + width - 6, top + 6);
         cursor += height + gap;
@@ -4990,15 +5002,25 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       selectionGrid(items, onSelect) {
         const columns = width >= 374 ? 3 : width >= 206 ? 2 : 1;
         const titleSize = 14 * scale();
-        const titleHeight = Math.ceil(titleSize * 1.36) * 2 + 1;
+        const titleMaxHeight = Math.ceil(titleSize * 1.36) * 2 + 1;
         const detailSize = 12 * scale();
-        const detailLines = items.some(({ detail }) => detail?.split('\n').length >= 3) ? 3 : 2;
-        // Optional order tags use the choiceGrid tag style; grids without tags keep their height.
         const tagOptions = { size: 10, color: palette.green, weight: '800', wrap: false };
         const tagLine = Math.ceil(tagOptions.size * 1.36) + 2;
-        const tagSpace = Math.max(0, ...items.map(({ orderTags }) => orderTags?.length ?? 0)) * tagLine;
-        const height = 43 + titleHeight + Math.ceil(detailSize * 1.36) * detailLines + 7 + tagSpace;
-        scrollChoices(items, onSelect, columns, height, (layer, item, left, top, span) => {
+        const cellWidth = choiceCellWidth(columns);
+        const textWidth = Math.max(1, cellWidth - 16);
+        const titleStyle = new TextStyle(textStyle(textWidth, { size: titleSize, weight: '800' }));
+        const detailStyle = new TextStyle(textStyle(textWidth, { size: detailSize }));
+        const heights = [];
+        for (const [index, item] of items.entries()) {
+          const titleMeasured = Math.min(titleMaxHeight, Math.ceil(CanvasTextMetrics.measureText(number(item.label), titleStyle).height));
+          const detailMeasured = item.detail != null ? Math.ceil(CanvasTextMetrics.measureText(number(item.detail), detailStyle).height) : 0;
+          const tags = item.orderTags ?? [];
+          const cardHeight = 39 + titleMeasured + (item.detail != null ? 3 + detailMeasured : 0)
+            + (tags.length ? 2 + tags.length * tagLine : 0) + 6;
+          const row = Math.floor(index / columns);
+          heights[row] = Math.max(heights[row] ?? 0, cardHeight);
+        }
+        scrollChoices(items, onSelect, columns, heights, (layer, item, left, top, span, height) => {
           const card = panel(layer, left, top, span, height,
             item.selected ? palette.selection : palette.card, item.selected ? palette.green : palette.line, 9);
           card.label = 'selection-choice:' + item.id;
@@ -5010,15 +5032,20 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           if (item.selected) layer.addChild(inkGraphics().moveTo(checkX + 4, checkY + 9)
             .lineTo(checkX + 8, checkY + 13).lineTo(checkX + 14, checkY + 5)
             .stroke({ color: palette.cream, width: 2, cap: 'round', join: 'round' }));
-          const title = choiceTitle(layer, item, left + 8, top + 39, span - 16, titleHeight, titleSize);
+          const title = choiceTitle(layer, item, left + 8, top + 39, span - 16, titleMaxHeight, titleSize);
+          let y = title.y + title.height;
+          const tags = item.orderTags ?? [];
           if (item.detail != null) {
-            const detail = textNode(layer, item.detail, left + 8, title.y + title.height + 3, span - 16,
+            const tagReserve = tags.length ? 2 + tags.length * tagLine : 0;
+            const detail = textNode(layer, item.detail, left + 8, y + 3, span - 16,
               { size: detailSize, color: palette.muted });
-            const fit = clampTextScale(Math.min((span - 16) / detail.width, (top + height - 6 - tagSpace - detail.y) / detail.height));
-            detail.scale.set(fit);
+            const fit = clampTextScale(Math.min((span - 16) / Math.max(1, detail.width),
+              (top + height - 6 - tagReserve - detail.y) / Math.max(1, detail.height)));
+            if (fit < 1) detail.scale.set(fit);
+            y = detail.y + detail.height;
           }
-          (item.orderTags ?? []).forEach((tag, index) =>
-            textNode(layer, tag, left + 8, top + height - 6 - tagSpace + 2 + index * tagLine, span - 16, tagOptions));
+          tags.forEach((tag, index) =>
+            textNode(layer, tag, left + 8, y + 2 + index * tagLine, span - 16, tagOptions));
         }, { toggle: true });
       },
       slider(value, onChange, { min = 0, max = 100, step = 1, label = '', bubble = false, suffix = '', onCommit, onCancel } = {}) {
