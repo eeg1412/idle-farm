@@ -89,8 +89,7 @@ function guardMinutes(world, kind) {
 // Saves accept negative start times, so the shifted start keeps the true batch length.
 const earlier = (at, durationMs) => at - durationMs;
 
-// Shift the category's running slots back by the skipped duration so animations read the new progress.
-// Save validation requires nonnegative starts, so a start that would precede clock zero is held at 0.
+// Shift running slots back by the skipped duration so animations read the new progress.
 function shiftSlots(slots, durationMs) {
   for (const slot of slots) {
     if (!slot.batch) continue;
@@ -104,9 +103,8 @@ function addProduced(produced, id, count) {
   produced[id] = (produced[id] ?? 0n) + count;
 }
 
-function advanceFacilities(world, kind, durationMs) {
+function advanceFacilities(world, kind, facilities, durationMs) {
   const clockMs = world.clockMs;
-  const facilities = world.facilities[kind];
   const pending = [];
   facilities.forEach((facility, rank) => {
     if (!facility.recipe) return;
@@ -145,10 +143,9 @@ function advanceFacilities(world, kind, durationMs) {
 
 // Event-by-event station run on the virtual timeline [clockMs, clockMs + durationMs].
 // `apply` deposits through the normal production path; otherwise only inventory is tracked.
-function runStations(world, kind, durationMs, apply) {
+function runStations(world, stations, durationMs, apply) {
   const clockMs = world.clockMs;
   const target = clockMs + durationMs;
-  const stations = ownStations(world, kind);
   const heap = [];
   const enqueue = (entry) => pushEvent(heap, entry);
   for (const station of stations) if (station.batch) enqueue(station);
@@ -228,7 +225,8 @@ function quote(world, kind) {
     offer.guardMinutes = guardMinutes(sim, kind);
     minutes = Math.min(minutes, offer.guardMinutes);
     if (minutes > 0) {
-      const run = runStations(projectProduction(sim), kind, minutes * minuteMs, false);
+      const draft = projectProduction(sim);
+      const run = runStations(draft, ownStations(draft, kind), minutes * minuteMs, false);
       timeline = run.timeline;
       if (run.stallAt !== null) {
         offer.stallMinutes = Math.floor(run.stallAt / minuteMs);
@@ -271,6 +269,21 @@ export function useCapsules(world, kind, capsules) {
   const minutes = Number(capsules / capsulesPerMinute);
   const durationMs = minutes * minuteMs;
   const { batches, produced } = stationKinds.has(kind)
-    ? runStations(world, kind, durationMs, true) : advanceFacilities(world, kind, durationMs);
+    ? runStations(world, ownStations(world, kind), durationMs, true)
+    : advanceFacilities(world, kind, world.facilities[kind], durationMs);
   return { kind, capsules, minutes, durationMs, batches, produced };
+}
+
+export function advanceSingleProductionSlot(world, target, durationMs) {
+  const { slotKind, index, itemId } = target ?? {};
+  if (!capsuleKinds.includes(slotKind) || !Number.isInteger(index) || index < 0 ||
+      !Number.isSafeInteger(durationMs) || durationMs <= 0 ||
+      !Number.isSafeInteger(world.clockMs + durationMs)) return false;
+  const station = stationKinds.has(slotKind);
+  const slot = (station ? world.stations : world.facilities)[slotKind][index];
+  if (!slot?.recipe || !slot.batch || slot.batch.id !== itemId) return false;
+  const { batches, produced } = station
+    ? runStations(world, [slot], durationMs, true)
+    : advanceFacilities(world, slotKind, [slot], durationMs);
+  return { batches, produced };
 }

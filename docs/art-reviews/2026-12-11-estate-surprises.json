@@ -1,0 +1,135 @@
+{
+  "asset": "estate-surprises",
+  "skinOrder": ["balloon-red", "balloon-blue", "balloon-gold"],
+  "reviewStorage": "证据图仅本地保存",
+  "reviewCommand": "node scripts/review-estate-surprise-balloons.mjs",
+  "promptsPath": "assets/source/estate/surprise-balloons-prompts.md",
+  "exportCommand": "node scripts/export-estate-surprise-balloons.mjs",
+  "references": [
+    {
+      "path": "public/art/estate/background.webp",
+      "sha256": "e7c2ce1e9f4d71ab7ad5c6b2928012f227c22c7a0978bd805062915508cda803"
+    },
+    {
+      "path": "public/art/estate/background-bottom.webp",
+      "sha256": "4133529f8b16adf8e76541d98e1a5348df947ab92c627f9a45b15dceb433d657"
+    },
+    {
+      "path": "public/art/estate/background-top.webp",
+      "sha256": "c1fc06ca5e75088904f747f756c43c9a56618a95e836426a66a8978417b60ee3"
+    },
+    {
+      "path": "public/art/estate/sign.webp",
+      "sha256": "22a26aec0c839a4fb1882ebc6dcb0f21f1cb44d1a6bba060d854de980b9c6c7f"
+    }
+  ],
+  "source": {
+    "path": "assets/source/estate/raw/surprise-balloons.png",
+    "sha256": "8691a4ba6dfb6da93e5f1fa05333f52ff3b49ccb41504804df45073241c5f8c0"
+  },
+  "revisions": [
+    {
+      "id": "ESTATE-SURPRISE-01",
+      "status": "不合格退回",
+      "promptsSha256": "481db8093d04582a052efefb49546ba4749440aff60cf04694cb8dd735b0aa0d",
+      "assets": [
+        {
+          "path": "public/art/estate/surprise-balloon-red.webp",
+          "sha256": "1a9b9631188309279a1024e82cc8e181e4c8ffe4512a2e8ca6a995d9182a8a77"
+        },
+        {
+          "path": "public/art/estate/surprise-balloon-blue.webp",
+          "sha256": "42f23af28e3fd0643305587611b467dcad1038402646bec70483c4bae4959524"
+        },
+        {
+          "path": "public/art/estate/surprise-balloon-gold.webp",
+          "sha256": "b34971328c4e177427c354270bf4712ce4a8a3b16b86787f32aada26005274a0"
+        }
+      ],
+      "reviewImages": [
+        {
+          "path": "assets/source/ui-icons/reviews/estate-surprises/revision-1/source.png",
+          "sha256": "6baded37fdf7b6c6a814a60239e5bcb78dcffaa4bd817574ee6c4b80a4a3bac3"
+        },
+        {
+          "path": "assets/source/ui-icons/reviews/estate-surprises/revision-1/skin-detail.png",
+          "sha256": "1d3df8251538d0394179c006bf552587ebe20886becc482eec65fd3c31114dc5"
+        },
+        {
+          "path": "assets/source/ui-icons/reviews/estate-surprises/revision-1/map-reference.png",
+          "sha256": "c46f85c317cd2fe04ee3ace1b021ed1399157cc137751203ab6910a61cd4ad49"
+        },
+        {
+          "path": "assets/source/ui-icons/reviews/estate-surprises/revision-1/map-day-32x48.png",
+          "sha256": "e852c475f17e01cc3a2a847650e863684f31c11e358e0f073cc46054c72b2536"
+        },
+        {
+          "path": "assets/source/ui-icons/reviews/estate-surprises/revision-1/map-day-4x.png",
+          "sha256": "680e2e49b73cc1e2307c9ec7d1b1a6d04b23fcde3eef7fa9f555c2878e0aa8a3"
+        },
+        {
+          "path": "assets/source/ui-icons/reviews/estate-surprises/revision-1/map-night-32x48.png",
+          "sha256": "69ea93b3c321408771ff6e80097173bf768bc1b3dc10eb1aa04c0afaa822aeaa"
+        },
+        {
+          "path": "assets/source/ui-icons/reviews/estate-surprises/revision-1/map-night-4x.png",
+          "sha256": "f066b651c1751a9075eff04717a9776981b112f3f471146facac7ddcfb62de35"
+        }
+      ]
+    },
+    {
+      "id": "ESTATE-SURPRISE-02",
+      "status": "通过静态素材复查",
+      "promptsSha256": "bad83d973341720db1e4d7e279aebe20e5a933228fb130e098a452da1176320e",
+      "assets": [
+        {
+          "path": "public/art/estate/surprise-balloon-red.webp",
+          "sha256": "c122bb1f93b246f7498b4d2f1fdb918a0158bdbcf6206b94bb69aaccd9f141e3"
+        },
+        {
+          "path": "public/art/estate/surprise-balloon-blue.webp",
+          "sha256": "4cbbf48211cdd9c06f1a2fa8e22df7059ac77fc7c4a37c458fdfce133e9c46b5"
+        },
+        {
+          "path": "public/art/estate/surprise-balloon-gold.webp",
+          "sha256": "8a6a8039cb576cf755886bd861eca515112775f18745432d860b16f4269ee762"
+        }
+      ],
+      "pixelEvidence": {
+        "canvas": { "width": 96, "height": 144 },
+        "inclusiveAlphaBounds": { "left": 17, "top": 14, "right": 78, "bottom": 128 },
+        "alphaDifferencesFromRed": { "blue": 0, "gold": 0 }
+      },
+      "reviewImages": [
+        {
+          "path": "assets/source/ui-icons/reviews/estate-surprises/source.png",
+          "sha256": "6baded37fdf7b6c6a814a60239e5bcb78dcffaa4bd817574ee6c4b80a4a3bac3"
+        },
+        {
+          "path": "assets/source/ui-icons/reviews/estate-surprises/skin-detail.png",
+          "sha256": "8d817a56c3fcfb188a0cd19347ca31a8cce7fe4925f7872d06bd21d545aecdbd"
+        },
+        {
+          "path": "assets/source/ui-icons/reviews/estate-surprises/map-reference.png",
+          "sha256": "c46f85c317cd2fe04ee3ace1b021ed1399157cc137751203ab6910a61cd4ad49"
+        },
+        {
+          "path": "assets/source/ui-icons/reviews/estate-surprises/map-day-32x48.png",
+          "sha256": "52777d00582518ad8015f976e3523d6b8f1b987c05ee3426ad7d7b29cb2be297"
+        },
+        {
+          "path": "assets/source/ui-icons/reviews/estate-surprises/map-day-4x.png",
+          "sha256": "82abaab53d113d40751fffa4598455c16f03c42252adc4809eefe683f63056ba"
+        },
+        {
+          "path": "assets/source/ui-icons/reviews/estate-surprises/map-night-32x48.png",
+          "sha256": "cda42e3e8cc38c704188a1170264cf0ad89f9d2015497ec8a6677e3351b065ff"
+        },
+        {
+          "path": "assets/source/ui-icons/reviews/estate-surprises/map-night-4x.png",
+          "sha256": "40363ebde031cd5a63254e4bba865d7f67baef1294b296e89039288be3bdeb2c"
+        }
+      ]
+    }
+  ]
+}

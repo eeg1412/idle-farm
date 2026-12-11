@@ -1,5 +1,6 @@
 import catalog from '../content/game-data.json' with { type: 'json' };
 import { maxFacilityYieldBasis, mergeResearchManualLevels, techMaxLevels } from '../game/advancement.js';
+import { estateSurpriseCooldownMaxMs, estateSurpriseDailyCap, normalizeEstateSurprise } from '../game/estate-surprise.js';
 import { managerDailyCap, managerIds, managerWishUnlockCount, newManagers,
   validManagerAffinityRemainder } from '../game/managers.js';
 import { validCalendarDay, validMarketRate } from '../game/market.js';
@@ -572,6 +573,17 @@ function challengeCapsuleItemRecord(world) {
   return [...items];
 }
 
+function estateSurpriseRecord(world) {
+  const field = 'estateSurprise';
+  if (Object.hasOwn(world, field)) object(world.estateSurprise, field);
+  const state = normalizeEstateSurprise(world);
+  valid(validCalendarDay(state.day), `${field}.day`);
+  valid(integer(state.claimed, `${field}.claimed`) <= estateSurpriseDailyCap, `${field}.claimed`);
+  valid(integer(state.cooldownMs, `${field}.cooldownMs`) <= estateSurpriseCooldownMaxMs, `${field}.cooldownMs`);
+  integer(state.sequence, `${field}.sequence`);
+  return state;
+}
+
 const researchDrawGrantPoints = 500n;
 
 // Adds a refund to a converted amount: a BigInt when decoding, a decimal string when encoding.
@@ -639,6 +651,7 @@ function amounts(world, convert, convertSigned) {
     qualityDraws: convert(Object.hasOwn(world, 'qualityDraws') ? world.qualityDraws : '0', 'qualityDraws'),
     accountSeed,
     capsules,
+    estateSurprise: estateSurpriseRecord(world),
     pendingTaskCapsules,
     challengeCapsuleItems: challengeCapsuleItemRecord(world),
     market,

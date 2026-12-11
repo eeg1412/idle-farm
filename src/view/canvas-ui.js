@@ -5,6 +5,7 @@ import { managerDailyCap, managerIds, managerStatus } from '../game/managers.js'
 import { merchantStatus } from '../game/merchant.js';
 import { hasDeliverableOrder } from '../game/orders.js';
 import { capsulesPerMinute } from '../game/capsules.js';
+import { canSpawnEstateSurprise } from '../game/estate-surprise.js';
 import cropVisuals from '../content/crop-visuals.runtime.json' with { type: 'json' };
 import workshopVisuals from '../content/workshop-visuals.json' with { type: 'json' };
 import tinyLivestock from '../content/tiny-livestock.json' with { type: 'json' };
@@ -306,7 +307,7 @@ function restoreViewState(target, saved) {
 }
 // Fields no page draws statically: the projected clock moves them every frame, and the save
 // revision changes on every commit (including the 5-second autosave) without any visible effect.
-const clockOnlyFields = new Set(['clockMs', 'wallAnchorMs', 'revision']);
+const clockOnlyFields = new Set(['clockMs', 'wallAnchorMs', 'revision', 'estateSurprise']);
 // The order page shows a cooldown card only while the challenge cooldown runs; its end at a clock time
 // (no data change) flips this once and rebuilds then.
 const challengeCooldownActive = (world) => {
@@ -686,6 +687,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       return loadImage(url, false);
     },
   };
+  const estateSurpriseState = { balloon: null, feedback: null };
+  function clearEstateSurprise() {
+    estateSurpriseState.balloon = null;
+    estateSurpriseState.feedback = null;
+  }
   let spotlightRect;
   // 0 = task banner shown, 1 = faded out for an explanation.
   let bannerFade = 0;
@@ -6070,6 +6076,25 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           onOpen: openEstateSite,
           onManagerTap: startMapChat,
           managerWish,
+          estateSurprise: {
+            state: estateSurpriseState,
+            canSpawn: () => Boolean(world && !status?.busy && canSpawnEstateSurprise({
+              estateSurprise: world.estateSurprise, introPending: world.introPending,
+              wallAnchorMs: Math.max(world.wallAnchorMs, Date.now()),
+            })),
+            isBlocked: () => blockTap || waiting || openingBlocked() || modal || pendingModal || navigationMenu ||
+              onboardingShown() || document.hidden || status?.busy || current !== homePage,
+            async onClaim() {
+              const surprise = world?.estateSurprise;
+              if (!surprise) return { ok: false };
+              const result = await dispatch('claimEstateSurprise', surprise.day, surprise.sequence);
+              if (result?.message || result?.toast) toast(result.message || result.toast);
+              return result;
+            },
+            loadImage: loadOptionalAnimationImage,
+            getIcon: managerWish.getIcon,
+            loadIcon: managerWish.loadIcon,
+          },
           bind(target, x, y, w, h, run) {
             const control = hitAt(target, body, x, y, w, h, run);
             return ({ left, top, right, bottom }) => {
@@ -7172,6 +7197,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   function resetSession() {
     if (developmentToolsEnabled) closeEstateDevelopmentPanel();
     navigationEpoch += 1;
+    clearEstateSurprise();
     destroyEstateArea();
     drawn = undefined;
     navigationMenu = undefined;
@@ -7263,6 +7289,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       // A new world or status may change anything that reads `world` lazily; render this frame.
       markDirty();
       if (developmentToolsEnabled && (!nextWorld || nextStatus?.busy)) closeEstateDevelopmentPanel();
+      if (nextWorld?.estateSurprise?.day !== world?.estateSurprise?.day || nextWorld?.introPending) {
+        clearEstateSurprise();
+      }
       if (nextProgressTiming?.epoch !== undefined && nextProgressTiming.epoch !== progressEpoch) {
         progressEpoch = nextProgressTiming.epoch;
         lastProgressClock = undefined;

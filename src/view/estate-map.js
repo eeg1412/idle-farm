@@ -8,6 +8,7 @@ import { mountEstateNightGround } from './estate-night-ground.js';
 import { mountEstateStreetLamps } from './estate-street-lamps.js';
 import { estateMineCycleSeconds } from './estate-mine-cycle.js';
 import { mountEstateWeather } from './estate-weather.js';
+import { estateSurpriseAssetPaths, mountEstateSurprise } from './estate-surprise.js';
 import { estateManagerAssetPaths, mountEstateManagerRoaming, sampleShift } from './estate-manager-roaming.js';
 import { mountEstateManagerWish } from './estate-manager-wish.js';
 import {
@@ -91,7 +92,7 @@ const siteLabel = (id) => t(`estate.sites.${id}`);
 // Every asset the map can request (build-time manifest check).
 export function estateMapAssetPaths() {
   return [...landscapeStrips.map(({ name }) => name), 'sign'].map(estateAssetPath).concat(
-    estateManagerAssetPaths(), estateLiveBuildingAssetPaths(), estateLiveMotionAssetPaths(),
+    estateManagerAssetPaths(), estateLiveBuildingAssetPaths(), estateLiveMotionAssetPaths(), estateSurpriseAssetPaths(),
   );
 }
 
@@ -170,7 +171,7 @@ export function mountEstateMap(parent, {
   merchantUnlocked = true, lightingEnabled = false,
   managerGenders, live3dEnabled = false, retainedLiveScenes, retainedRoaming,
   renderer, renderScale, retainedLighting, freezeLighting,
-  estateClock, sessionSeed, openingLoads, onManagerTap, managerWish,
+  estateClock, sessionSeed, openingLoads, onManagerTap, managerWish, estateSurprise,
 }) {
   const landscapeScale = width / landscapeArtWidth;
   const terrainTop = landscapeContentStart * landscapeScale;
@@ -224,21 +225,11 @@ export function mountEstateMap(parent, {
   const streetLampLayer = useGameLayout && live3dEnabled && renderer &&
     terrainLayer.addChild(new Container({ label: 'estate-road-furniture', eventMode: 'none' }));
   const signLayer = terrainLayer.addChild(new Container({ label: 'estate-sign-layer' }));
-  const weatherShadowLayer = terrainLayer.addChild(new Container({ label: 'estate-weather-shadow-layer' }));
+  const weatherShadowLayer = new Container({ label: 'estate-weather-shadow-layer' });
+  if (!estateSurprise) terrainLayer.addChild(weatherShadowLayer);
   const controlLayer = parent.addChild(new Container({ label: 'estate-control-layer' }));
   weatherShadowLayer.eventMode = 'none';
   weatherShadowLayer.interactiveChildren = false;
-  // Read-only birds cover the map's buildings, nameplates, and task guides.
-  // The map viewport still clips them; global HUD/navigation/modals are siblings
-  // mounted later by canvas-ui and remain above this entire map.
-  let atmosphere;
-  if (retainedAtmosphere?.matches(width, height, useGameLayout)) atmosphere = retainedAtmosphere.attach(parent);
-  else {
-    retainedAtmosphere?.destroy();
-    atmosphere = mountEstateAtmosphere(parent, {
-      width, height, loadImage: loadAtmosphereImage, markDirty, firefliesEnabled: useGameLayout,
-    });
-  }
   for (const layer of [backgroundLayer, buildingLayer, signLayer]) layer.eventMode = 'none';
   const backgrounds = landscapeStrips.map(({ name, label, start, end }) => {
     const sprite = backgroundLayer.addChild(emptySprite(label, [0, 0]));
@@ -254,8 +245,24 @@ export function mountEstateMap(parent, {
     return sprite;
   });
 
-  // Cloud shadows cover buildings/plaques and remain below birds. Rain covers the map's
-  // existing atmosphere but stays inside its scrolling mask, below global UI.
+  // The playable map places the surprise above the terrain and its controls, below weather and HUD.
+  const surprise = estateSurprise && mountEstateSurprise(parent, {
+    ...estateSurprise, width, height, hudBottom: hudBottom + terrainTop, getImage, markDirty,
+  });
+  if (surprise) {
+    weatherShadowLayer.y = terrainTop;
+    parent.addChild(weatherShadowLayer);
+  }
+  // Birds remain above the clouds, while the global HUD and dialogs are above the entire map.
+  let atmosphere;
+  if (retainedAtmosphere?.matches(width, height, useGameLayout)) atmosphere = retainedAtmosphere.attach(parent);
+  else {
+    retainedAtmosphere?.destroy();
+    atmosphere = mountEstateAtmosphere(parent, {
+      width, height, loadImage: loadAtmosphereImage, markDirty, firefliesEnabled: useGameLayout,
+    });
+  }
+  // Clouds and rain stay inside the scrolling mask, below global UI.
   let weather;
   if (weatherSession) {
     if (retainedWeather?.matches(width, height, terrainHeight, weatherSession)) {
@@ -754,6 +761,7 @@ export function mountEstateMap(parent, {
     dayTick = -1;
     atmosphere.pause();
     weather?.pause();
+    surprise?.pause();
     for (const entry of visibleEntries) entry.pause();
   }
 
@@ -807,6 +815,7 @@ export function mountEstateMap(parent, {
       for (const [key, request] of imageRequests) if (keys.has(key)) request();
       for (const entry of entries) entry.retryModels(keys);
       roaming?.retryFailed(keys);
+      surprise?.retryFailedAssets(keys);
     },
     siteBounds(id) {
       const bounds = entries.find((entry) => entry.id === id)?.bounds;
@@ -819,6 +828,7 @@ export function mountEstateMap(parent, {
       preparedViewportHeight = viewportHeight;
       atmosphere.setViewport(scroll, viewportHeight);
       weather?.setViewport(scroll, viewportHeight);
+      surprise?.setViewport(scroll, viewportHeight);
       streetLamps?.setViewport(scroll - terrainTop, viewportHeight);
       const viewportEnd = scroll + viewportHeight;
       visibleEntries.length = 0;
@@ -859,6 +869,7 @@ export function mountEstateMap(parent, {
       if (refreshGroundLighting()) animated = true;
       if (atmosphere.update(now, atmosphereActive, (weatherSession?.rain ?? 0) === 0)) animated = true;
       if (atmosphere.updateFireflies(now, atmosphereActive)) animated = true;
+      if (surprise?.update(now, atmosphereActive)) animated = true;
       if (weather?.update(now, atmosphereActive, day)) animated = true;
       return animated;
     },

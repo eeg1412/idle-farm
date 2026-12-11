@@ -1,6 +1,7 @@
 import catalog from '../content/game-data.json' with { type: 'json' };
 import { appraisalMultiplierBasisPoints, delegationMilliseconds, discount, facilityYieldBasis, rate, unitPrice } from './advancement.js';
 import { coinScale } from './coin-scale.js';
+import { newEstateSurprise } from './estate-surprise.js';
 import { localCalendarDay, marketUnitPrice, synchronizeMarket } from './market.js';
 import { newManagers, resetManagerRun, synchronizeManagerCalendar } from './managers.js';
 import {
@@ -357,6 +358,7 @@ export function newWorld(now = 0, accountSeed = now.toString(16).padStart(32, '0
     accountSeed, qualityDraws: 0n, market: null, merchant: newMerchant(day),
     managers: newManagers(day), orders: newOrders(day), productionValue: 0n, completedRuns: 0, farmSaleHistory: [],
     capsules: 0n, pendingTaskCapsules: 0n, challengeCapsuleItems: [],
+    estateSurprise: newEstateSurprise(day),
     // New farms start after the research draw update and get no catch-up basic research points.
     researchDrawGrant: true,
     // New farms start with the five research manuals already merged into recipe notes.
@@ -1082,6 +1084,7 @@ export function sellFarm(world, expectedOffer, soldAt = world.wallAnchorMs) {
   resetOrderRun(world);
   resetMerchantRun(world);
   resetManagerRun(world);
+  // Estate surprise limits and cooldown belong to the account across farm sales.
   world.inventory = {};
   world.reserves = {};
   world.facilities = startingFacilities(null);
