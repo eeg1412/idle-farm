@@ -259,92 +259,178 @@ export default {
     receive: 'Recoger',
   },
   passive: {
-    // 用途：管理员资料「岗位专长」区块标题（284px，16px 字）｜上限：全角 17／半角 32
-    heading: 'Especialidad',
-    // 用途：管理员资料未解锁专长效果，effect 为一级效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
-    unlock: 'Desde el nivel 1: {effect}',
-    // 用途：管理员资料下一等级专长效果，effect 为下一级效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
-    next: 'Siguiente nivel: {effect}',
-    // 用途：管理员资料专长达到最高等级的状态文字（284px，14px 字）｜上限：全角 20／半角 36
-    maximum: 'Al máximo',
+    // 用途：管理员资料「岗位专长」明细首行左列标签（detailRows 单行，卡内宽约 266px，16px 字，与专长名同行）｜上限：全角 4／半角 8
+    label: 'Especialidad',
+    // 用途：管理员资料「岗位专长」首行右列，好感满级时的专长名，{name} 为专长名（与标签同行，约 196px，16px 字）｜上限：全角 12／半角 22（含专长名）
+    maxed: '{name} (máx.)',
+    // 用途：管理员资料专长效果行右列，当前值到下一级值，{current}、{next} 为已格式化的效果值（16px 字）｜上限：两侧各半角 6，合计半角 15
+    change: '{current} → {next}',
     roles: {
       field: {
-        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        // 用途：管理员资料「岗位专长」首行右列的专长名（与标签同行，16px 字）｜上限：全角 8／半角 15（满级另加「已满」后缀）
         name: 'Cosecha abundante',
-        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
-        effect: '{chanceBp}% de probabilidad de cosechar un 50% más',
+        chance: {
+          // 用途：管理员资料专长效果行左列标签（detailRows 单行，卡内宽约 266px，16px 字，右列留约 115px）｜上限：全角 9／半角 16
+          label: 'Prob. +50% cosecha',
+          // 用途：管理员资料专长效果行右列的效果值，{value} 为已按语言格式化的数字｜上限：半角 6（含数字）
+          value: '{value}%',
+        },
       },
       livestock: {
-        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        // 用途：管理员资料「岗位专长」首行右列的专长名（与标签同行，16px 字）｜上限：全角 8／半角 15（满级另加「已满」后缀）
         name: 'Cuidados atentos',
-        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
-        effect: 'Velocidad ganadera +{rateBp}%',
+        rate: {
+          // 用途：管理员资料专长效果行左列标签（detailRows 单行，卡内宽约 266px，16px 字，右列留约 115px）｜上限：全角 9／半角 16
+          label: 'Velocidad ganadera',
+          // 用途：管理员资料专长效果行右列的效果值，{value} 为已按语言格式化的数字｜上限：半角 6（含数字）
+          value: '+{value}%',
+        },
       },
       fish: {
-        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        // 用途：管理员资料「岗位专长」首行右列的专长名（与标签同行，16px 字）｜上限：全角 8／半角 15（满级另加「已满」后缀）
         name: 'Gran captura',
-        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
-        effect: '{chanceBp}% de probabilidad de duplicar la pesca',
+        chance: {
+          // 用途：管理员资料专长效果行左列标签（detailRows 单行，卡内宽约 266px，16px 字，右列留约 115px）｜上限：全角 9／半角 16
+          label: 'Prob. pesca doble',
+          // 用途：管理员资料专长效果行右列的效果值，{value} 为已按语言格式化的数字｜上限：半角 6（含数字）
+          value: '{value}%',
+        },
       },
       mine: {
-        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        // 用途：管理员资料「岗位专长」首行右列的专长名（与标签同行，16px 字）｜上限：全角 8／半角 15（满级另加「已满」后缀）
         name: 'Prospección experta',
-        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
-        effect: 'Velocidad minera +{rateBp}%',
+        rate: {
+          // 用途：管理员资料专长效果行左列标签（detailRows 单行，卡内宽约 266px，16px 字，右列留约 115px）｜上限：全角 9／半角 16
+          label: 'Velocidad minera',
+          // 用途：管理员资料专长效果行右列的效果值，{value} 为已按语言格式化的数字｜上限：半角 6（含数字）
+          value: '+{value}%',
+        },
       },
       processing: {
-        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        // 用途：管理员资料「岗位专长」首行右列的专长名（与标签同行，16px 字）｜上限：全角 8／半角 15（满级另加「已满」后缀）
         name: 'Ahorro de materiales',
-        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
-        effect: '{chanceBp}% de probabilidad de recuperar la mitad de los materiales',
+        chance: {
+          // 用途：管理员资料专长效果行左列标签（detailRows 单行，卡内宽约 266px，16px 字，右列留约 115px）｜上限：全角 9／半角 16
+          label: 'Prob. recuperar mitad',
+          // 用途：管理员资料专长效果行右列的效果值，{value} 为已按语言格式化的数字｜上限：半角 6（含数字）
+          value: '{value}%',
+        },
       },
       refining: {
-        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        // 用途：管理员资料「岗位专长」首行右列的专长名（与标签同行，16px 字）｜上限：全角 8／半角 15（满级另加「已满」后缀）
         name: 'Trabajo artesano',
-        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
-        effect: '{chanceBp}% de probabilidad de producir un 50% más',
+        chance: {
+          // 用途：管理员资料专长效果行左列标签（detailRows 单行，卡内宽约 266px，16px 字，右列留约 115px）｜上限：全角 9／半角 16
+          label: 'Prob. +50% producción',
+          // 用途：管理员资料专长效果行右列的效果值，{value} 为已按语言格式化的数字｜上限：半角 6（含数字）
+          value: '{value}%',
+        },
       },
       warehouse: {
-        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        // 用途：管理员资料「岗位专长」首行右列的专长名（与标签同行，16px 字）｜上限：全角 8／半角 15（满级另加「已满」后缀）
         name: 'Contactos comerciales',
-        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
-        effect: '+{slots} huecos de cotización para existencias',
+        slots: {
+          // 用途：管理员资料专长效果行左列标签（detailRows 单行，卡内宽约 266px，16px 字，右列留约 115px）｜上限：全角 9／半角 16
+          label: 'Huecos de cotización',
+          // 用途：管理员资料专长效果行右列的效果值，{value} 为已按语言格式化的数字｜上限：半角 6（含数字）
+          value: '+{value}',
+        },
       },
       merchant: {
-        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        // 用途：管理员资料「岗位专长」首行右列的专长名（与标签同行，16px 字）｜上限：全角 8／半角 15（满级另加「已满」后缀）
         name: 'Cliente habitual',
-        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
-        effect: 'Presupuesto +{budgetPercent}%, huecos +{slots}, peticiones al doble {wantedHighTickets}/30, extras de expedición +{expeditionBonusPercent}%',
+        budget: {
+          // 用途：管理员资料专长效果行左列标签（detailRows 单行，卡内宽约 266px，16px 字，右列留约 115px）｜上限：全角 9／半角 16
+          label: 'Presupuesto',
+          // 用途：管理员资料专长效果行右列的效果值，{value} 为已按语言格式化的数字｜上限：半角 6（含数字）
+          value: '+{value}%',
+        },
+        slots: {
+          // 用途：管理员资料专长效果行左列标签（detailRows 单行，卡内宽约 266px，16px 字，右列留约 115px）｜上限：全角 9／半角 16
+          label: 'Huecos de estante',
+          // 用途：管理员资料专长效果行右列的效果值，{value} 为已按语言格式化的数字｜上限：半角 6（含数字）
+          value: '+{value}',
+        },
+        wanted: {
+          // 用途：管理员资料专长效果行左列标签（detailRows 单行，卡内宽约 266px，16px 字，右列留约 115px）｜上限：全角 9／半角 16
+          label: 'Peticiones al doble',
+          // 用途：管理员资料专长效果行右列的效果值，{value} 为已按语言格式化的数字｜上限：半角 6（含数字）
+          value: '{value}/30',
+        },
+        expedition: {
+          // 用途：管理员资料专长效果行左列标签（detailRows 单行，卡内宽约 266px，16px 字，右列留约 115px）｜上限：全角 9／半角 16
+          label: 'Extras de expedición',
+          // 用途：管理员资料专长效果行右列的效果值，{value} 为已按语言格式化的数字｜上限：半角 6（含数字）
+          value: '+{value}%',
+        },
       },
       orders: {
-        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        // 用途：管理员资料「岗位专长」首行右列的专长名（与标签同行，16px 字）｜上限：全角 8／半角 15（满级另加「已满」后缀）
         name: 'Acuerdo de confianza',
-        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
-        effect: 'Puntos de investigación de pedidos +{researchBonusPercent}%, mínimo en pedidos de alto valor {decayFloorPercent}%',
+        research: {
+          // 用途：管理员资料专长效果行左列标签（detailRows 单行，卡内宽约 266px，16px 字，右列留约 115px）｜上限：全角 9／半角 16
+          label: 'Investigación pedidos',
+          // 用途：管理员资料专长效果行右列的效果值，{value} 为已按语言格式化的数字｜上限：半角 6（含数字）
+          value: '+{value}%',
+        },
+        decayFloor: {
+          // 用途：管理员资料专长效果行左列标签（detailRows 单行，卡内宽约 266px，16px 字，右列留约 115px）｜上限：全角 9／半角 16
+          label: 'Mínimo alto valor',
+          // 用途：管理员资料专长效果行右列的效果值，{value} 为已按语言格式化的数字｜上限：半角 6（含数字）
+          value: '{value}%',
+        },
       },
       research: {
-        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        // 用途：管理员资料「岗位专长」首行右列的专长名（与标签同行，16px 字）｜上限：全角 8／半角 15（满级另加「已满」后缀）
         name: 'Notas de inspiración',
-        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
-        effect: 'Desbloqueo +{unlockChanceBp} puntos porcentuales, {doubleChanceBp}% de probabilidad de duplicar la mejora de calidad',
+        unlock: {
+          // 用途：管理员资料专长效果行左列标签（detailRows 单行，卡内宽约 266px，16px 字，右列留约 115px）｜上限：全角 9／半角 16
+          label: 'Prob. desbloqueo',
+          // 用途：管理员资料专长效果行右列的效果值，{value} 为已按语言格式化的数字｜上限：半角 6（含数字）
+          value: '+{value}%',
+        },
+        double: {
+          // 用途：管理员资料专长效果行左列标签（detailRows 单行，卡内宽约 266px，16px 字，右列留约 115px）｜上限：全角 9／半角 16
+          label: 'Prob. calidad doble',
+          // 用途：管理员资料专长效果行右列的效果值，{value} 为已按语言格式化的数字｜上限：半角 6（含数字）
+          value: '{value}%',
+        },
       },
       estate: {
-        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        // 用途：管理员资料「岗位专长」首行右列的专长名（与标签同行，16px 字）｜上限：全角 8／半角 15（满级另加「已满」后缀）
         name: 'Reputación de la finca',
-        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
-        effect: 'Límite diario de afinidad +{dailyCapBonus} para todos, monedas iniciales +{startingCoinsBonusPercent}%',
+        dailyCap: {
+          // 用途：管理员资料专长效果行左列标签（detailRows 单行，卡内宽约 266px，16px 字，右列留约 115px）｜上限：全角 9／半角 16
+          label: 'Límite diario afinidad',
+          // 用途：管理员资料专长效果行右列的效果值，{value} 为已按语言格式化的数字｜上限：半角 6（含数字）
+          value: '+{value}',
+        },
+        startingCoins: {
+          // 用途：管理员资料专长效果行左列标签（detailRows 单行，卡内宽约 266px，16px 字，右列留约 115px）｜上限：全角 9／半角 16
+          label: 'Monedas iniciales',
+          // 用途：管理员资料专长效果行右列的效果值，{value} 为已按语言格式化的数字｜上限：半角 6（含数字）
+          value: '+{value}%',
+        },
       },
       tasks: {
-        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        // 用途：管理员资料「岗位专长」首行右列的专长名（与标签同行，16px 字）｜上限：全角 8／半角 15（满级另加「已满」后缀）
         name: 'Planificación eficaz',
-        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
-        effect: '{seconds} s por cada 100 cápsulas espaciotemporales',
+        step: {
+          // 用途：管理员资料专长效果行左列标签（detailRows 单行，卡内宽约 266px，16px 字，右列留约 115px）｜上限：全角 9／半角 16
+          label: 'Por 100 cápsulas',
+          // 用途：管理员资料专长效果行右列的效果值，{value} 为已按语言格式化的数字｜上限：半角 6（含数字）
+          value: '{value} s',
+        },
       },
       robot: {
-        // 用途：管理员资料对应岗位的专长名（284px，15px 字）｜上限：全角 18／半角 34
+        // 用途：管理员资料「岗位专长」首行右列的专长名（与标签同行，16px 字）｜上限：全角 8／半角 15（满级另加「已满」后缀）
         name: 'Turno de precisión',
-        // 用途：管理员资料对应岗位的专长数值效果（284px，14px 字）｜上限：每行全角 20／半角 36，最多 5 行
-        effect: 'Velocidad +{rateBp}% en tandas iniciadas de 22:00 a 06:00',
+        rate: {
+          // 用途：管理员资料专长效果行左列标签（detailRows 单行，卡内宽约 266px，16px 字，右列留约 115px）｜上限：全角 9／半角 16
+          label: 'Velocidad (22–6 h)',
+          // 用途：管理员资料专长效果行右列的效果值，{value} 为已按语言格式化的数字｜上限：半角 6（含数字）
+          value: '+{value}%',
+        },
       },
     },
   },

@@ -53,8 +53,6 @@ export default {
     capsules: "Zaman kapsülü",
     // 用途：远征途中剩余时间行标题（约 192px，16px 字）｜上限：全角 12／半角 21
     remaining: "Kalan süre",
-    // 用途：远征中卡片进度条下方的胶囊加速按钮（卡内约 272px，16px 字）｜上限：全角 17／半角 30
-    rush: "Zaman kapsülüyle hızlandır",
     // 用途：远征胶囊加速确认弹窗标题（标题区 192px，26px 字）｜上限：全角 7／半角 13
     rushTitle: "Hızlandır",
     // 用途：远征胶囊加速弹窗问句，填入 orders.rush.cost 的 question（284px，16px 字）｜上限：全角 14／半角 26

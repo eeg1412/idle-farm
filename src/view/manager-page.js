@@ -215,25 +215,41 @@ async function receiveGift(page, panel, status, inCard = false) {
   }, { flow: 'manager-return-result' });
 }
 
-function passiveEffect(id, effect) {
-  const values = { ...effect };
-  const formatter = new Intl.NumberFormat(getLocale());
-  for (const key of ['chanceBp', 'rateBp', 'unlockChanceBp', 'doubleChanceBp']) {
-    if (key in effect) values[key] = formatter.format(effect[key] / 100);
-  }
-  if ('stepMs' in effect) values.seconds = effect.stepMs / 1000;
-  return t('managers.passive.roles.' + id + '.effect', values);
-}
+// Each specialty row: [locale key under managers.passive.roles.<id>, summary field, display divisor].
+// Basis points show as percent (÷100); stepMs shows as seconds (÷1000).
+const passiveRows = {
+  field: [['chance', 'chanceBp', 100]],
+  livestock: [['rate', 'rateBp', 100]],
+  fish: [['chance', 'chanceBp', 100]],
+  mine: [['rate', 'rateBp', 100]],
+  processing: [['chance', 'chanceBp', 100]],
+  refining: [['chance', 'chanceBp', 100]],
+  warehouse: [['slots', 'slots']],
+  merchant: [['budget', 'budgetPercent'], ['slots', 'slots'], ['wanted', 'wantedHighTickets'],
+    ['expedition', 'expeditionBonusPercent']],
+  orders: [['research', 'researchBonusPercent'], ['decayFloor', 'decayFloorPercent']],
+  research: [['unlock', 'unlockChanceBp', 100], ['double', 'doubleChanceBp', 100]],
+  estate: [['dailyCap', 'dailyCapBonus'], ['startingCoins', 'startingCoinsBonusPercent']],
+  tasks: [['step', 'stepMs', 1000]],
+  robot: [['rate', 'rateBp', 100]],
+};
 
 function managerSpecialty(panel, id) {
-  const { level, current, next } = managerPassiveSummary(panel.w, id);
-  panel.heading(t('managers.passive.heading'), { size: 16 });
-  panel.text(t('managers.passive.roles.' + id + '.name'), { fontSize: 15, muted: level === 0 });
-  if (level > 0) panel.text(passiveEffect(id, current), { fontSize: 14 });
-  if (next) panel.text(t(level === 0 ? 'managers.passive.unlock' : 'managers.passive.next', {
-    effect: passiveEffect(id, next),
-  }), silent);
-  else panel.text(t('managers.passive.maximum'), silent);
+  const { current, next } = managerPassiveSummary(panel.w, id);
+  const formatter = new Intl.NumberFormat(getLocale());
+  const base = 'managers.passive.roles.' + id;
+  const name = t(base + '.name');
+  panel.detailRows([
+    { label: t('managers.passive.label'), value: next ? name : t('managers.passive.maxed', { name }), noWrap: true },
+    ...passiveRows[id].map(([key, field, divisor = 1]) => {
+      const format = (effect) => t(base + '.' + key + '.value', { value: formatter.format(effect[field] / divisor) });
+      return {
+        label: t(base + '.' + key + '.label'),
+        value: next ? t('managers.passive.change', { current: format(current), next: format(next) }) : format(current),
+        noWrap: true,
+      };
+    }),
+  ]);
 }
 
 export function managerInfo(page, id, { inCard = false } = {}) {

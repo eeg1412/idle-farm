@@ -1,6 +1,7 @@
 import { unitPrice } from '../game/advancement.js';
 import { expeditionCargoCandidates, expeditionCargoMaximum, expeditionOffer, expeditionOfferMatches,
   expeditionDailyCap, expeditionRushCost, expeditionStatus, suggestExpeditionCargo } from '../game/expedition.js';
+import { capsuleRushCostAt } from '../game/orders.js';
 import { itemName } from '../i18n/game-text.js';
 import { t } from '../i18n/index.js';
 import { compact } from './numbers.js';
@@ -301,6 +302,18 @@ function confirmExpeditionRush(ui) {
   }, { center: true, maxHeight: 260 });
 }
 
+// Same face as the order page's rush button: label, capsule icon, then the price, which follows the clock frame
+// by frame. midText only sizes the button for the longest count it can show (the price only falls, but a
+// compact count such as "12K" is shorter than "9,900").
+function rushButton(cost, endMs, disabled) {
+  const longest = [cost, cost < 9900n ? cost : 9900n].map((value) => compact(value))
+    .reduce((a, b) => b.length > a.length ? b : a);
+  return { midIcon: 'time-capsule', midIconSize: 26,
+    midText: t('orders.rush.buttonCount', { count: longest }),
+    midTextAtClock: (clock) => t('orders.rush.buttonCount', { count: compact(capsuleRushCostAt(endMs, clock)) }),
+    tone: 'plain', disabled, reason: t('production.capsule.notEnough') };
+}
+
 function renderTravel(ui, { active, state }) {
   const ready = state === 'ready';
   ui.card((card) => {
@@ -312,9 +325,8 @@ function renderTravel(ui, { active, state }) {
       card.batchProgress({ start: active.startMs, end: active.endMs });
       const cost = expeditionRushCost(ui.w);
       if (cost !== null) {
-        card.button(label('rush'), () => confirmExpeditionRush(ui), {
-          disabled: (ui.w.capsules ?? 0n) < cost, reason: t('production.capsule.notEnough'),
-        });
+        card.button(t('orders.rush.buttonPrefix'), () => confirmExpeditionRush(ui),
+          rushButton(cost, active.endMs, (ui.w.capsules ?? 0n) < cost));
       }
     }
     card.heading(label(ready ? 'rewards' : 'estimate'), { size: 18 });
