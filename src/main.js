@@ -8,7 +8,7 @@ import {
 import { upgradeTech } from './game/advancement.js';
 import { localCalendarDay, resetMarket } from './game/market.js';
 import { buyMerchant, reserveMerchantSale, restockMerchant, sellMerchant, visitMerchant } from './game/merchant.js';
-import { claimExpedition, startExpedition } from './game/expedition.js';
+import { claimExpedition, rushExpedition, startExpedition } from './game/expedition.js';
 import { acceptOrder, deliverOrder, deliverOfferedOrder, abandonOrder, replaceOrder, rushOrder, rushChallengeCooldown } from './game/orders.js';
 import { applyOrderLines } from './game/order-plan.js';
 import {
@@ -106,14 +106,14 @@ const actions = {
   buyFacility, upgradeFacility, assignFacility, clearFacility, buyStation, upgradeStation, arrangeStation, clearStation,
   ...productionBatchActions,
   setStationPriority, reserve, sell, sellBatch, sellFarm, drawQuality, upgradeTech, resetMarket, updateSettings,
-  buyMerchant, sellMerchant, restockMerchant, visitMerchant, startExpedition, claimExpedition,
+  buyMerchant, sellMerchant, restockMerchant, visitMerchant, startExpedition, claimExpedition, rushExpedition,
   ...orderActions,
   giftManager, giftAllManagers, claimManagerGift, claimAllManagerGifts, switchManagerAppearance,
   useCapsules, claimTaskCapsules, rushOrder, rushChallengeCooldown, applyOrderLines, completeIntro, claimEstateSurprise,
 };
 const merchantActions = new Set([
   'buyMerchant', 'sellMerchant', 'restockMerchant', 'visitMerchant', 'reserveMerchantSale',
-  'startExpedition', 'claimExpedition',
+  'startExpedition', 'claimExpedition', 'rushExpedition',
 ]);
 
 if (__DEV_TEST_MODE__) {
@@ -558,7 +558,7 @@ function feedback(name, args, revenueBefore, after, actionResult, researchBefore
   }
   if (name === 'restockMerchant') return { sound: 'success' };
   if (name === 'startExpedition') return { sound: 'success' };
-  if (name === 'claimExpedition') {
+  if (name === 'claimExpedition' || name === 'rushExpedition') {
     const { coinReward, researchReward, capsuleReward } = actionResult;
     const items = rewardItems([['coin', coinReward], ['research-point-basic', researchReward], ['time-capsule', capsuleReward]]);
     return { toast: { rewards: [{ label: t('merchant.expedition.rewards'), items }] }, sound: 'success' };
@@ -643,7 +643,7 @@ function dispatch(name, ...args) {
         if (name === 'applyOrderLines' || name === 'startExpedition') return { ok: false, toast };
         if (name === 'claimAllManagerGifts') return { ok: false, message: joinToast(t('boot.toast.giftsChanged'), toast) };
         const message = ['sell', 'sellBatch', 'sellFarm', 'drawQuality', 'upgradeProductionBatch',
-          'deliverOrder', 'deliverOfferedOrder', 'useCapsules'].includes(name)
+          'deliverOrder', 'deliverOfferedOrder', 'useCapsules', 'rushExpedition'].includes(name)
           ? t('boot.toast.quoteChanged') : t('boot.toast.conditionChanged');
         return { ok: false, message: joinToast(message, toast) };
       }

@@ -3,6 +3,7 @@ import { grantCapsules } from './capsules.js';
 import { managerPassiveLevel } from './managers.js';
 import { validCalendarDay } from './market.js';
 import { merchantItemTier, merchantStatus } from './merchant.js';
+import { capsuleRushCostAt } from './orders.js';
 import { settleProduction } from './world.js';
 
 export const expeditionDailyCap = 3;
@@ -235,13 +236,37 @@ export function startExpedition(world, routeId, cargo, expectedOffer) {
   return true;
 }
 
-export function claimExpedition(world) {
-  const state = expeditionRecord(world);
-  if (!state.active || world.clockMs < state.active.endMs) return false;
+// Pays the active caravan's fixed rewards and clears it; the caller has checked that one is active.
+function payExpedition(world, state) {
   const { routeId, coinReward, researchReward, capsuleReward } = state.active;
   world.coins += coinReward;
   world.basicResearchPoints += researchReward;
   if (capsuleReward > 0n) grantCapsules(world, capsuleReward);
   world.expedition = { ...state, active: null };
   return { routeId, coinReward, researchReward, capsuleReward };
+}
+
+export function claimExpedition(world) {
+  const state = expeditionRecord(world);
+  if (!state.active || world.clockMs < state.active.endMs) return false;
+  return payExpedition(world, state);
+}
+
+// Capsules to bring the travelling caravan back now: 100 per started minute left, the same price as the
+// challenge cooldown rush. Returned even when the holding is short (rushExpedition refuses then); null while
+// no caravan travels or it has already arrived.
+export function expeditionRushCost(world) {
+  const { active } = expeditionRecord(world);
+  if (!active || world.clockMs >= active.endMs) return null;
+  return capsuleRushCostAt(active.endMs, world.clockMs);
+}
+
+// Spend capsules to end the caravan's trip and pay its rewards in the same transaction. The world clock and
+// today's departures do not move. expectedCost is the price the player confirmed; any other price, or a
+// refusal, changes nothing.
+export function rushExpedition(world, expectedCost) {
+  const cost = expeditionRushCost(world);
+  if (cost === null || cost !== expectedCost || (world.capsules ?? 0n) < cost) return false;
+  world.capsules = (world.capsules ?? 0n) - cost;
+  return { ...payExpedition(world, expeditionRecord(world)), capsulesUsed: cost };
 }

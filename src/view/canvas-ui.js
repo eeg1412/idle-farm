@@ -41,7 +41,7 @@ import { renderResearch, researchReadyTabs } from './research-page.js';
 import { mountResearchTree, productionTreeHeight } from './research-tree.js';
 import { taskGuideChain } from './task-guide.js';
 import { merchantEntryIndicator, renderMerchant } from './merchant-page.js';
-import { expeditionRewardReady } from './merchant-expedition.js';
+import { expeditionRewardReady, expeditionRushAffordability } from './merchant-expedition.js';
 import { orderRushAffordability, renderOrders } from './order-page.js';
 import { managerPages, openManagerGift, renderManager, renderManagerDirectory } from './manager-page.js';
 import { renderStatistics, renderFarmSaleHistory } from './management-records.js';
@@ -4354,12 +4354,17 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         };
         if (cards.length && paint(performance.now())) yieldNodes.add(update);
       },
-      goalProgress(fraction, { complete = false } = {}) {
+      // marker (0–1, optional) draws a thin tick across the bar, such as a minimum threshold.
+      goalProgress(fraction, { complete = false, marker } = {}) {
         const height = 8;
         // An unfinished goal keeps a visible gap even when its progress rounds to 100%.
         const filled = complete ? width : clamp(Math.round(width * fraction), 0, Math.max(0, width - 5));
         panel(parent, x, cursor, width, height, palette.line, null, height / 2);
         if (filled > 0) panel(parent, x, cursor, filled, height, complete ? palette.green : palette.gold, null, height / 2);
+        if (typeof marker === 'number' && Number.isFinite(marker)) {
+          const tickX = x + clamp(Math.round(width * marker), 1, Math.max(1, width - 1)) - 1;
+          parent.addChild(inkGraphics().rect(tickX, cursor - 2, 2, height + 4).fill(palette.ink));
+        }
         cursor += height + rowGap;
       },
       space(height) {
@@ -4850,9 +4855,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
             { color: palette.green });
         });
       },
-      choiceGrid(items, onSelect, { iconsOnly = false } = {}) {
+      // columns (optional) fixes the column count instead of fitting it to the width.
+      choiceGrid(items, onSelect, { iconsOnly = false, columns: fixedColumns } = {}) {
         const font = Math.min(17, 13 * scale());
-        const columns = choiceColumns(iconsOnly);
+        const columns = fixedColumns ?? choiceColumns(iconsOnly);
         const padding = 6;
         const iconSize = 32;
         const titleGap = 2;
@@ -7327,7 +7333,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         ((current === homePage || current === '行脚商' || current === '出售庄园' || navigationMenu) &&
           expeditionRewardReady(nextWorld) !== expeditionRewardReady(drawn.world)) ||
         // On the order page a falling rush price may make a disabled rush button affordable: rebuild once then.
-        (current === '订单中心' && orderRushAffordability(nextWorld) !== orderRushAffordability(drawn.world));
+        (current === '订单中心' && orderRushAffordability(nextWorld) !== orderRushAffordability(drawn.world)) ||
+        // A falling caravan rush price may make its disabled button affordable: rebuild once then.
+        (current === '行脚商' && expeditionRushAffordability(nextWorld) !== expeditionRushAffordability(drawn.world));
       // The bare estate map draws only `homeViewKey`; dialogs and the menu read more of `world`.
       if (structural && drawn?.homeKey && current === homePage && nextWorld && !nextStatus?.busy &&
           !modal && !pendingModal && !navigationMenu && nextLayout === layout && drawn.layout === nextLayout &&

@@ -1,6 +1,6 @@
 import { unitPrice } from '../game/advancement.js';
 import { expeditionCargoCandidates, expeditionCargoMaximum, expeditionOffer, expeditionOfferMatches,
-  expeditionDailyCap, expeditionStatus, suggestExpeditionCargo } from '../game/expedition.js';
+  expeditionDailyCap, expeditionRushCost, expeditionStatus, suggestExpeditionCargo } from '../game/expedition.js';
 import { itemName } from '../i18n/game-text.js';
 import { t } from '../i18n/index.js';
 import { compact } from './numbers.js';
@@ -20,6 +20,13 @@ const emptySlots = () => Array(slotCount).fill(null);
 export function expeditionRewardReady(world) {
   const active = world?.expedition?.active;
   return Boolean(active && world.clockMs >= active.endMs);
+}
+
+// Whether the caravan rush is affordable at the world's clock ('' when it cannot be rushed). The price falls as
+// the clock moves; a view that rebuilds when this key changes turns a disabled rush button usable.
+export function expeditionRushAffordability(world) {
+  const cost = world?.expedition ? expeditionRushCost(world) : null;
+  return cost === null ? '' : (world.capsules ?? 0n) >= cost ? '1' : '0';
 }
 
 function clockLabel(ms) {
@@ -46,7 +53,14 @@ function rewardRows(ui, reward, prefix) {
 }
 
 function blockedReason(offer) {
+  if (offer.reason === 'value') return label('blocked.value', { amount: compact(offer.vMin - offer.cargoValue) });
   if (!offer.valid) return label(`blocked.${offer.reason ?? 'cargo'}`);
+}
+
+// Pieces a picked good loads at once: as many as fit, keeping the item's reserve when stock above it exists.
+function fillCount(world, maximum, id, inventory) {
+  const free = inventory - (world.reserves[id] ?? 0n);
+  return min(maximum, free > 1n ? free : 1n);
 }
 
 function reserveNote(ui, offer, id) {
@@ -55,13 +69,38 @@ function reserveNote(ui, offer, id) {
   if (count > 0n) ui.text(label('reserve', { count: pieces(count) }), note);
 }
 
-function renderRoute(ui, draft, route) {
-  const selected = draft.routeId === route.id;
+// Switching keeps the loaded goods the new route accepts: in slot order, each count is clamped to what still
+// fits after the goods kept before it; goods that no longer fit at all leave the list.
+function switchRoute(ui, draft, routeId) {
+  const world = ui.currentWorld();
+  const slots = emptySlots();
+  let removed = false;
+  for (const [index, entry] of draft.slots.entries()) {
+    if (!entry) continue;
+    const maximum = expeditionCargoMaximum(world, routeId, slots.filter(Boolean), entry.id);
+    if (maximum < 1n) removed = true;
+    else slots[index] = { id: entry.id, count: min(entry.count, maximum) };
+  }
+  draft.routeId = routeId;
+  draft.slots = slots;
+  if (removed) ui.toast(label('routeRemoved'));
+  ui.refresh();
+}
+
+// Three route cells side by side (badge, name, duration); the selected route's terms show below them.
+function renderRoutes(ui, draft, routes) {
+  ui.choiceGrid(routes.map((route) => ({
+    id: route.id, icon: routeIcon(route.id), label: routeName(route.id),
+    duration: t('management.duration.hours', { hours: route.durationMs / 3_600_000 }),
+    selected: draft.routeId === route.id,
+  })), (item) => {
+    if (!ui.isActive() || draft.routeId === item.id) return;
+    switchRoute(ui, draft, item.id);
+  }, { columns: routes.length });
+  const route = routes.find(({ id }) => id === draft.routeId);
+  if (!route) return;
   ui.card((card) => {
-    const time = t('management.duration.hours', { hours: route.durationMs / 3_600_000 });
-    card.item(routeIcon(route.id), label('routeTime', { name: routeName(route.id), time }),
-      label('routeMinimum', { rule: label(`routes.${route.id}.rule`), amount: compact(route.vMin) }),
-      { iconSize: 40, rightInset: 24 });
+    card.text(label('routeMinimum', { rule: label(`routes.${route.id}.rule`), amount: compact(route.vMin) }), note);
     card.text(label('routeRewards', {
       rate: (Number(route.coinRateBp) / 10_000).toFixed(2),
       research: `${compact(route.researchMin)}–${compact(route.researchMax)}`,
@@ -69,12 +108,7 @@ function renderRoute(ui, draft, route) {
     if (route.capsuleMax > 0n) card.text(label('routeCapsules', {
       capsules: `${compact(route.capsuleMin)}–${compact(route.capsuleMax)}`,
     }), note);
-  }, { padding: 8, style: 'subtle', checked: selected, onClick: () => {
-    if (!ui.isActive() || selected) return;
-    draft.routeId = route.id;
-    draft.slots = emptySlots();
-    ui.refresh();
-  }, showArrow: false });
+  }, { padding: 8, style: 'subtle', showArrow: false });
 }
 
 function isCurrent(world, draft, routeId) {
@@ -87,20 +121,27 @@ function openCargoPicker(ui, draft, slotIndex) {
     if (!isCurrent(panel.w, draft, routeId)) return;
     const cargo = cargoFor(draft);
     const selected = new Set(cargo.map(({ id }) => id));
+    // Each row shows the pieces a pick loads and their value; the most valuable load comes first.
     const candidates = expeditionCargoCandidates(panel.w, routeId, cargo)
-      .filter(({ id, maximum }) => !selected.has(id) && maximum > 0n);
+      .filter(({ id, maximum }) => !selected.has(id) && maximum > 0n)
+      .map((candidate) => {
+        const count = fillCount(panel.w, candidate.maximum, candidate.id, candidate.inventory);
+        return { ...candidate, count, load: count * candidate.unit };
+      })
+      .sort((a, b) => a.load !== b.load ? (a.load > b.load ? -1 : 1) : a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
     if (!candidates.length) return panel.text(label('noCargo'), note);
-    panel.scrollList(candidates, (cell, { id, inventory, unit }) => {
+    panel.scrollList(candidates, (cell, { id, count, load }) => {
       cell.card((card) => card.item(id, itemName(id),
-        t('merchant.shelf.detail', { price: coins(unit), pieces: pieces(inventory) }), { iconSize: 36 }),
+        label('pickDetail', { pieces: pieces(count), amount: coins(load) }), { iconSize: 36 }),
       { padding: 8, style: 'subtle', onClick: () => {
         const current = panel.currentWorld();
         if (!panel.isActive() || !isCurrent(current, draft, routeId) || draft.slots[slotIndex]) return;
-        if (expeditionCargoMaximum(current, routeId, cargoFor(draft), id) < 1n) return panel.refresh();
-        draft.slots[slotIndex] = { id, count: 1n };
+        const maximum = expeditionCargoMaximum(current, routeId, cargoFor(draft), id);
+        if (maximum < 1n) return panel.refresh();
+        draft.slots[slotIndex] = { id, count: fillCount(current, maximum, id, current.inventory[id] ?? 0n) };
         void panel.close();
       } });
-    }, { virtual: { key: ({ id, inventory, unit }) => `expedition:${id}:${inventory}:${unit}` } });
+    }, { virtual: { key: ({ id, count, load }) => `expedition:${id}:${count}:${load}` } });
   }, { available: (world) => isCurrent(world, draft, routeId) });
 }
 
@@ -180,7 +221,10 @@ function renderCargo(ui, draft, offer) {
   }
   const full = offer.cargoValue >= offer.vCap;
   ui.row(label('value'), `${compact(offer.cargoValue)} / ${compact(offer.vCap)}`, compactRow);
-  ui.goalProgress(offer.fillPercent / 100, { complete: full });
+  // The tick marks the route's minimum value on the bar, which ends at the full-load cap.
+  const marker = offer.vCap > 0n ? Number(offer.vMin * 10_000n / offer.vCap) / 10_000 : undefined;
+  ui.goalProgress(offer.fillPercent / 100, { complete: full, marker });
+  ui.text(label('bounds', { min: compact(offer.vMin), cap: compact(offer.vCap) }), note);
   if (full) ui.text(label('full'), note);
 }
 
@@ -217,18 +261,44 @@ function renderWaitingExpedition(ui, status, draft) {
   const { routes, remainingToday } = status;
   const offer = expeditionOffer(ui.w, draft.routeId, cargoFor(draft));
   ui.row(label('departures'), `${remainingToday} / ${expeditionDailyCap}`, compactRow);
-  for (const route of routes) renderRoute(ui, draft, route);
+  renderRoutes(ui, draft, routes);
   renderCargo(ui, draft, offer);
   const reason = blockedReason(offer);
   ui.footer((footer) => {
     if (offer.valid || (offer.reason === 'dailyLimit' && offer.coinReward > 0n)) {
-      footer.text(label('estimate'), note);
+      footer.text(label('footerEstimate'), note);
       footer.stats(rewardEntries(offer).map(({ label: name, value }) => ({ label: name, value })));
     }
     if (reason) footer.text(reason, note);
     footer.button(label('start'), () => confirmDeparture(ui, draft, offer),
       { tone: 'gold', disabled: Boolean(reason), reason });
   });
+}
+
+// The price is recalculated from the world each time the dialog draws and sent along as the confirmed price.
+// Once the caravan has arrived (or is gone), only a note and the close button remain.
+function confirmExpeditionRush(ui) {
+  ui.dialog(() => label('rushTitle'), (panel) => {
+    const cost = expeditionRushCost(panel.w);
+    if (cost === null) {
+      panel.text(label('arrived'), { muted: true });
+      panel.buttons([{ label: t('common.close'), onClick: panel.close }]);
+      return;
+    }
+    panel.text(t('orders.rush.cost', { count: compact(cost), question: label('rushQuestion') }));
+    const short = (panel.w.capsules ?? 0n) < cost;
+    const reason = t('production.capsule.notEnough');
+    if (short) panel.text(reason, note);
+    panel.buttons([
+      { label: t('orders.keep'), onClick: panel.close },
+      { label: t('common.confirm'), tone: 'gold', disabled: short, reason, onClick: async () => {
+        if (!panel.isActive()) return;
+        if (expeditionRushCost(panel.currentWorld()) !== cost) return panel.refresh();
+        if (!await panel.action('rushExpedition', cost) || !panel.isActive()) return;
+        await panel.close();
+      } },
+    ]);
+  }, { center: true, maxHeight: 260 });
 }
 
 function renderTravel(ui, { active, state }) {
@@ -240,6 +310,12 @@ function renderTravel(ui, { active, state }) {
         ...compactRow, valueAtClock: (clock) => clockLabel(active.endMs - clock),
       });
       card.batchProgress({ start: active.startMs, end: active.endMs });
+      const cost = expeditionRushCost(ui.w);
+      if (cost !== null) {
+        card.button(label('rush'), () => confirmExpeditionRush(ui), {
+          disabled: (ui.w.capsules ?? 0n) < cost, reason: t('production.capsule.notEnough'),
+        });
+      }
     }
     card.heading(label(ready ? 'rewards' : 'estimate'), { size: 18 });
     rewardRows(card, active, ready ? '+' : '');
