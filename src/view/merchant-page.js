@@ -279,7 +279,7 @@ function waitingForMerchant(ui, { producedCount, salesLevel12 }) {
 export function renderMerchant(ui) {
   const status = merchantStatus(ui.w);
   if (!status.unlocked) return waitingForMerchant(ui, status);
-  const tab = tabKeys.includes(ui.local.tab) ? ui.local.tab : '买入';
+  const tab = tabKeys.includes(ui.local.tab) ? ui.local.tab : '远征';
   ui.row(t('merchant.balance'), coins(ui.w.coins), { ...compactRow, icon: 'coin' });
   ui.tabs(tabKeys.map((key) => ({ key, label: tabLabel(key) })), tab, ui.switchMerchantTab,
     { style: 'framed', sticky: true, indicatorTabs: expeditionRewardReady(ui.w) ? new Set(['远征']) : undefined });

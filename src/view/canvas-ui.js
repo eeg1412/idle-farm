@@ -2362,7 +2362,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
 
   function sameMerchantTab(first, second) {
-    return (first ?? '买入') === (second ?? '买入');
+    return (first ?? '远征') === (second ?? '远征');
   }
 
   function prepareMerchantNavigation(page, tab) {
@@ -2388,7 +2388,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   function merchantBatchChanged(afterClose) {
     if (current !== '行脚商') return false;
     // Shelf changes do not invalidate expedition cargo or its independent quote.
-    if (locals.行脚商.tab === '远征') return false;
+    if ((locals.行脚商.tab ?? '远征') === '远征') return false;
     const preemptedOffline = modal?.flow === 'offline-report' || pendingModal?.flow === 'offline-report';
     clearMerchantPage(false);
     pendingModal = undefined;
