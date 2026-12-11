@@ -562,18 +562,26 @@ export function replaceOrder(world, id) {
 }
 
 export function orderItemTags(world) {
-  const products = new Set(world.orders.active.filter((order) => order.status === 'locked').map((order) => order.item));
+  const products = new Set();
   const materials = new Set();
-  const pending = [...products];
-  while (pending.length) {
-    const inputs = catalog.items[pending.pop()].inputs;
-    for (const item of Object.keys(inputs ?? {})) {
-      if (materials.has(item)) continue;
-      materials.add(item);
-      pending.push(item);
+  const counts = new Map();
+  for (const order of world.orders.active) {
+    if (order.status !== 'locked' || !catalog.items[order.item]) continue;
+    products.add(order.item);
+    const seen = new Set([order.item]);
+    const pending = [order.item];
+    while (pending.length) {
+      const inputs = catalog.items[pending.pop()]?.inputs;
+      for (const item of Object.keys(inputs ?? {})) {
+        materials.add(item);
+        if (seen.has(item)) continue;
+        seen.add(item);
+        pending.push(item);
+      }
     }
+    for (const item of seen) counts.set(item, (counts.get(item) ?? 0) + 1);
   }
-  return { products, materials };
+  return { products, materials, counts };
 }
 
 function requireField(condition, field) {

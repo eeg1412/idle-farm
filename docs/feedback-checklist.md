@@ -2,6 +2,26 @@
 
 按实际源码接入、构建和交付结果维护；未运行的验收不得记为通过。用户重新报告的问题应重新打开。
 
+## 2026-12-11 各页面卡片缩小放大档位持久化
+
+用户反馈各页面卡片的缩小／放大档位未写入数据库，每次重启游戏都需要重新调整。改为通过存档设置持久化保存各页面的卡片缩放／紧凑档位。
+- CZ-1（状态与存档设置）：`world.settings.cardZoom` 持久化保存 `{ C, L, F, M, I, P, warehouse, orders }`，其中田地 `C`、畜牧 `L`、鱼塘 `F`、矿洞 `M`、料坊 `I`、工房 `P` 各自独立保存 `0`（普通）／`1`（紧凑）／`2`（最小图块），仓库 `warehouse` 与订单中心 `orders` 各自独立保存 `0`（普通）／`1`（缩小）；经 `updateSettings` 静默提交存档事务写入 IndexedDB（随存档导出／导入），出售庄园后保留；旧档缺少该字段时各项默认按 `0`（普通）处理，不提升 `schemaVersion`。
+- CZ-2（视图接入）：六类生产页、仓库与订单中心的缩小／放大控件改为从 `world.settings.cardZoom` 读取并经 `updateSettings` 写入对应档位。
+- CZ-3（文档同步）：同步 `docs/ui/pages/fields.md`、`docs/ui/pages/workshop.md`、`docs/ui/pages/orders.md`、`docs/ui/pages/warehouse.md` 与本清单。
+
+状态：CZ-1／CZ-2／CZ-3 已实装，PM 已读 diff，最终 `npm run build` 成功；未运行测试与游戏预览，持久化读写、旧档兼容及各页面交互未验证。
+
+## 2026-12-11 排产减线可选腾空上游与批量管理订单标签
+
+用户要求两项改动：1. 订单排产减线时，二级和一级上游产线是否腾空由玩家决定，默认不腾空，勾选复选框后腾空；2. 批量管理产线时，列表显示产线是否为订单。规格与任务卡见[排产减线可选腾空上游与批量管理订单标签](tasks/2026-12-11-order-plan-clear-upstream.md)。
+- OPCU-1（`src/game/order-plan.js`）：`planOrderLines` 新增 `clearUpstream`（默认 `false`），`T < E` 且 `clearUpstream === true` 时先撤订单商品产线并扣减计入用量，再按拓扑序（消费者先于原料）跳过任一已接受订单的商品，逐条撤下多余非「优先」上游产线并级联扣减；`applyOrderLines` 校验撤下项属于本订单生产链，商品线不在其他已接受订单生产链上、上游线不为任一已接受订单商品，手动「优先」工位仍拒绝。
+- OPCU-2（`src/view/order-page.js`、`src/view/production-pages.js`、12 语言 `orders.js`）：排产预览弹窗在拉杆值小于当前产线数时于拉杆下方显示默认未勾选的「同时腾空上游产线」复选按钮（词条 `orders.plan.clearUpstream`），切换即重算方案、预计完成时间与变更页签，拉杆值不小于当前产线数时隐藏；六类设施与工坊的批量管理列表为订单商品或其上游原料产线显示「订单」标签（复用 `production.common.orderTag` 与 `selectionGrid` 的 `orderTags` 样式）。
+- OPCU-3（文档）：新建任务式样并同步 `docs/game-design.md`、`docs/ui/pages/orders.md`、`docs/ui/pages/fields.md`、`docs/ui/pages/workshop.md` 与本清单。
+
+状态：已实装，PM 已读 diff，最终 `npm run build` 成功；未运行测试与游戏预览，界面显示与交互未验证。
+
+追加（OPCU-3b）：用户补充两项需求：1. 产线订单标签显示涉及的订单数「订单×N」（N 为生产链包含该物品的已接受订单数，覆盖田地、畜牧、鱼塘、矿洞、料坊、工房的普通卡、紧凑卡、最小视图与批量管理列表）；2. 排产腾空上游复选框显示本订单生产链之外直接消耗上游原料的其他产线数（「同时腾空上游产线（N 条在用）」），勾选后每张共用上游撤下卡片左上角同步显示「{设施位置} · N 条在用」（含其他订单与普通产线）。规格与文档已同步至[排产减线可选腾空上游与批量管理订单标签](tasks/2026-12-11-order-plan-clear-upstream.md)、`docs/game-design.md`、`docs/ui/pages/orders.md`、`docs/ui/pages/fields.md`、`docs/ui/pages/workshop.md` 与本清单。追加项状态：OPCU-1b/2b/3b 已实装，PM 已读 diff，最终 `npm run build` 成功；未运行测试与游戏预览，界面显示与交互未验证。
+
 ## 2026-12-10 汉方与中药配方扩展
 
 用户要求按[配方式样](tasks/2026-12-10-kampo-tcm-recipes.md)制作新配方并使用绘图技能。目标为新增 24 种原料、28 种中间产物与 34 款有明确包装的商品，交付 86 个像素物品图标、19 种作物／牲畜／水产的设施资源与 12 语言显示名称。按照生产投入和研发前置接入现有设施与研究抽取。用户已授权内容生成和全部资源齐备后的最终检查与构建。

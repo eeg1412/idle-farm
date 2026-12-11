@@ -72,15 +72,27 @@ const longGoalsToast = 'boot.toast.longGoals';
 const offlineWorkerThresholdMs = 15 * 60 * 1000;
 const displayRefreshMs = 1000;
 
+const cardZoomLimits = { C: 2, L: 2, F: 2, M: 2, I: 2, P: 2, warehouse: 1, orders: 1 };
+const defaultCardZoom = { C: 0, L: 0, F: 0, M: 0, I: 0, P: 0, warehouse: 0, orders: 0 };
+
+function validCardZoomPartial(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  return Object.entries(value).every(([key, level]) =>
+    Object.hasOwn(cardZoomLimits, key) && Number.isInteger(level) && level >= 0 && level <= cardZoomLimits[key]);
+}
+
 function updateSettings(draft, partial) {
-  if (!partial || typeof partial !== 'object') return false;
+  if (!partial || typeof partial !== 'object' || Array.isArray(partial)) return false;
   for (const [key, value] of Object.entries(partial)) {
     const valid = ['pickerIconsOnly', 'giftAllEven', 'batchUpgradeEven'].includes(key) ? typeof value === 'boolean' :
       key === 'giftAllMode' ? value === 'cap' || value === 'all' :
+      key === 'cardZoom' ? validCardZoomPartial(value) :
       ['music', 'sound'].includes(key) && Number.isInteger(value) && value >= 0 && value <= 100;
     if (!valid) return false;
   }
-  Object.assign(draft.settings, partial);
+  const { cardZoom, ...rest } = partial;
+  Object.assign(draft.settings, rest);
+  if (cardZoom) draft.settings.cardZoom = { ...defaultCardZoom, ...draft.settings.cardZoom, ...cardZoom };
   return true;
 }
 

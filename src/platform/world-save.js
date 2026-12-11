@@ -17,6 +17,7 @@ const signedDecimalPattern = /^(0|-?[1-9]\d*)$/;
 const facilityKinds = ['C', 'L', 'F', 'M'];
 const stationKinds = ['I', 'P'];
 const limits = { C: 40, L: 40, F: 40, M: 40, I: 48, P: 32 };
+const cardZoomLimits = { C: 2, L: 2, F: 2, M: 2, I: 2, P: 2, warehouse: 1, orders: 1 };
 const seedPattern = /^[0-9a-f]{32}$/;
 
 export class WorldSaveError extends Error {
@@ -255,6 +256,20 @@ function valid(condition, field) {
 function object(value, field) {
   valid(value !== null && typeof value === 'object' && !Array.isArray(value), field);
   return value;
+}
+
+function validateCardZoom(value) {
+  const source = object(value, 'settings.cardZoom');
+  for (const [key, level] of Object.entries(source)) {
+    valid(Object.hasOwn(cardZoomLimits, key) && Number.isInteger(level) &&
+      level >= 0 && level <= cardZoomLimits[key], `settings.cardZoom.${key}`);
+  }
+  return source;
+}
+
+function recordCardZoom(settings) {
+  const source = Object.hasOwn(settings, 'cardZoom') ? validateCardZoom(settings.cardZoom) : {};
+  return Object.fromEntries(Object.keys(cardZoomLimits).map((key) => [key, source[key] ?? 0]));
 }
 
 function integer(value, field) {
@@ -581,8 +596,10 @@ function amounts(world, convert, convertSigned) {
   }
   const pendingOffline = Object.hasOwn(world, 'pendingOffline') && offlineAmounts(world.pendingOffline, convert, convertSigned);
   if (pendingOffline) valid(pendingOffline.id <= world.revision, 'pendingOffline.id');
+  const settings = object(world.settings, 'settings');
   const { music, sound, pickerIconsOnly = false, giftAllMode = 'cap', giftAllEven = false,
-    batchUpgradeEven = false } = object(world.settings, 'settings');
+    batchUpgradeEven = false } = settings;
+  const cardZoom = recordCardZoom(settings);
   const accountSeed = Object.hasOwn(world, 'accountSeed') ? world.accountSeed : null;
   valid(accountSeed === null || typeof accountSeed === 'string' && seedPattern.test(accountSeed), 'accountSeed');
   const market = Object.hasOwn(world, 'market') ? marketRecord(world.market, world.unlocked, accountSeed) : null;
@@ -608,7 +625,7 @@ function amounts(world, convert, convertSigned) {
     quality: world.quality,
     tech,
     facilities: facilityRecords(world),
-    settings: { music, sound, pickerIconsOnly, giftAllMode, giftAllEven, batchUpgradeEven },
+    settings: { music, sound, pickerIconsOnly, giftAllMode, giftAllEven, batchUpgradeEven, cardZoom },
     taskRewards: taskRewardIds(world),
     coins: convert(world.coins, 'coins'),
     productionValue: convert(world.productionValue, 'productionValue'),
@@ -764,6 +781,7 @@ function validateWorld(world) {
   if (Object.hasOwn(settings, 'giftAllMode')) {
     valid(settings.giftAllMode === 'cap' || settings.giftAllMode === 'all', 'settings.giftAllMode');
   }
+  if (Object.hasOwn(settings, 'cardZoom')) validateCardZoom(settings.cardZoom);
   for (const key of ['music', 'sound']) {
     valid(Number.isFinite(settings[key]) && settings[key] >= 0, `settings.${key}`);
   }

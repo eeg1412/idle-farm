@@ -176,8 +176,11 @@ const industrySources = { C: '农业', L: '畜牧', F: '水产', M: '矿业' };
 
 // The whole plan and its completion text are fixed when taken; later world updates do not redraw them.
 // rootLines is the total line count for the order's product (existing plus new); undefined asks for the recommended one.
-function planSnapshot(world, orderId, rootLines) {
-  const plan = planOrderLines(world, orderId, rootLines === undefined ? undefined : { rootLines });
+function planSnapshot(world, orderId, rootLines, clearUpstream = false) {
+  const plan = planOrderLines(world, orderId, {
+    ...(rootLines !== undefined && { rootLines }),
+    ...(clearUpstream && { clearUpstream: true }),
+  });
   if (plan.status !== 'ok') return { plan };
   const eta = plan.completion;
   const completion = eta?.status === 'ready' ? { value: t('orders.eta.ready'), tone: 'green' }
@@ -189,7 +192,8 @@ function planSnapshot(world, orderId, rootLines) {
 // Place at the top left, then the centered swap block; every card reserves a full swap's height.
 function planChangeCard(cell, change) {
   cell.card((card) => {
-    card.text(t('orders.plan.slot', { place: placeName(change.kind), number: change.index + 1 }), { fontSize: 12, muted: true });
+    const slot = t('orders.plan.slot', { place: placeName(change.kind), number: change.index + 1 });
+    card.text(change.users > 0 ? t('orders.plan.slotUsers', { slot, count: String(change.users) }) : slot, { fontSize: 12, muted: true });
     card.recipeChange(change.from, change.to);
     // gap is the space below the card: 8 matches scrollList's 8px column gap.
   }, { padding: 6, gap: 8, showArrow: false });
@@ -211,7 +215,7 @@ function showPlan(ui, order) {
       panel.footer((footer) => footer.buttons([{ label: t('common.cancel'), onClick: panel.close }]));
       return;
     }
-    const { plan, completion } = local.planSnapshot ??= planSnapshot(panel.w, current.id, local.planRootLines);
+    const { plan, completion } = local.planSnapshot ??= planSnapshot(panel.w, current.id, local.planRootLines, Boolean(local.planClearUpstream));
     // A blocked count still carries its range, so the slider stays to pick another count.
     if (plan.rootRange) {
       local.planRootLines = plan.rootLines;
@@ -233,6 +237,13 @@ function showPlan(ui, order) {
         local.planSnapshot = undefined;
         panel.refresh();
       }, { min: range.min, max: range.max });
+      if (range.current !== undefined && lines < range.current) {
+        panel.button(t('orders.plan.clearUpstream', { count: String(plan.upstreamUsers ?? 0) }), () => {
+          local.planClearUpstream = !local.planClearUpstream;
+          local.planSnapshot = undefined;
+          panel.refresh();
+        }, { checked: Boolean(local.planClearUpstream) });
+      }
     }
     if (plan.status !== 'ok') {
       panel.text(blockedReason(plan), { muted: true });
@@ -499,10 +510,11 @@ export function renderOrders(ui) {
   ui.row(t('orders.summary.capsules'), compact(ui.w.capsules ?? 0n), { icon: 'time-capsule' });
   ui.row(t('orders.summary.highToday'), t('orders.summary.used', { used: generated, limit: orderLimit(ui.w) }));
   ui.row(t('orders.summary.replacedToday'), t('orders.summary.used', { used: replaced, limit: orderReplacementLimit(ui.w) }));
-  const small = Boolean(ui.local.compactOrders);
+  const small = (ui.w.settings?.cardZoom?.orders ?? 0) === 1;
   const setCompact = (value) => {
-    ui.local.compactOrders = value;
-    ui.refresh();
+    const next = value ? 1 : 0;
+    if (next === (ui.w.settings?.cardZoom?.orders ?? 0)) return;
+    ui.quietAction('updateSettings', { cardZoom: { orders: next } });
   };
   ui.buttons([
     { label: t('orders.view.shrink'), disabled: small, reason: t('orders.view.shrinkDone'), onClick: () => setCompact(true) },

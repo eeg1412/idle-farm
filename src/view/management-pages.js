@@ -469,10 +469,11 @@ export function renderWarehouse(ui) {
   }, sourceLabel, { style: 'filter', compact: true });
   const filters = { type: ui.local.type, source: ui.local.source };
   const filtered = filters.type === '全部' && filters.source === '全部' ? obtained : warehouseEntries(ui.w, filters);
-  const compactView = Boolean(ui.local.compactWarehouse);
+  const compactView = (ui.w.settings?.cardZoom?.warehouse ?? 0) === 1;
   const setCompact = (value) => {
-    ui.local.compactWarehouse = value;
-    ui.refresh();
+    const next = value ? 1 : 0;
+    if (next === (ui.w.settings?.cardZoom?.warehouse ?? 0)) return;
+    ui.quietAction('updateSettings', { cardZoom: { warehouse: next } });
   };
   ui.buttons([
     { label: t('management.warehouse.batch'), tone: 'gold', onClick: () => batchSalePanel(ui, filters),
