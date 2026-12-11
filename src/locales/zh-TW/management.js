@@ -467,7 +467,7 @@ export default {
     // 用途：统计订单卡行名（卡片内约 136px，16px 字）｜上限：全角 8／半角 15
     orders: '訂單',
     // 用途：统计订单卡灰字，参数为已格式化数字（卡片内约 256px，14px 字）｜上限：每行全角 18／半角 33，最多 2 行
-    orderQuota: '今日高額訂單 {generated} / {limit} · 今日替換 {replaced} / {replaceLimit}',
+    orderQuota: '今日接單額度 {used} / {limit} · 今日替換 {replaced} / {replaceLimit}',
     // 用途：统计订单卡灰字，参数为已格式化数字（卡片内约 256px，14px 字）｜上限：每行全角 18／半角 33，最多 2 行
     orderStates: '未接受 {offered} · 待備貨 {preparing} · 可交付 {ready}',
     // 用途：统计生产线卡灰字（料坊外），参数为已格式化数字（卡片内约 256px，14px 字）｜上限：每行全角 18／半角 33，最多 2 行

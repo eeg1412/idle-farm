@@ -464,7 +464,7 @@ export default {
     // 用途：统计订单卡行名（卡片内约 136px，16px 字）｜上限：全角 8／半角 15
     orders: 'Đơn hàng',
     // 用途：统计订单卡灰字，参数为已格式化数字（卡片内约 256px，14px 字）｜上限：每行全角 18／半角 33，最多 2 行
-    orderQuota: 'Đơn giá trị cao hôm nay {generated} / {limit} · Lượt đổi {replaced} / {replaceLimit}',
+    orderQuota: 'Hạn mức hôm nay {used} / {limit} · Lượt đổi {replaced} / {replaceLimit}',
     // 用途：统计订单卡灰字，参数为已格式化数字（卡片内约 256px，14px 字）｜上限：每行全角 18／半角 33，最多 2 行
     orderStates: 'Chưa nhận {offered} · Chờ hàng {preparing} · Có thể giao {ready}',
     // 用途：统计生产线卡灰字（料坊外），参数为已格式化数字（卡片内约 256px，14px 字）｜上限：每行全角 18／半角 33，最多 2 行

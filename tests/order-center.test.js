@@ -7,8 +7,8 @@ import { localCalendarDay } from '../src/game/market.js';
 import { objectives, settleTaskRewards } from '../src/game/objectives.js';
 import { drawQuality, qualityDrawOffer } from '../src/game/quality.js';
 import {
-  abandonOrder, acceptOrder, addUnlockChallenge, canDeliverOrder, canReplaceOrder, challengeCooldownMs, deliverOrder,
-  hasDeliverableOrder,
+  abandonOrder, acceptOrder, addUnlockChallenge, canDeliverOffered, canDeliverOrder, canReplaceOrder, challengeCooldownMs,
+  deliverOfferedOrder, deliverOrder, hasDeliverableOrder, highBudgetHours, orderPlaceholders,
   orderItemTags, orderRushCost, raiseOrderCapacity, replaceOrder, rushOrder, synchronizeOrders,
 } from '../src/game/orders.js';
 import {
@@ -27,15 +27,30 @@ const baseHourly = (id) => {
 // ceil(count × 100 × 1 hour / C) for C hundredths per hour.
 const standardMs = (count, hourly) => Number((count * 360_000_000n + hourly - 1n) / hourly);
 const hourMs = 3_600_000;
-// Basic research points of a delivered order: max(type minimum 50/100/300, floor(1000 × s × (8 + h) /
-// 2,764,800) from its rewardMs), a quarter for unlock challenges, scaled by the basic research rate.
+// Basic research points of a delivered order: fixed + perHour × s / 3600 (normal 40 + 5, high 100 + 30,
+// challenge 240 + 20) from s = floor(rewardMs / 1000), a quarter for unlock challenges, at least
+// legacyResearch, scaled by the basic research rate (the order manager is level 0 in these tests).
 const orderPoints = (world, order) => {
+  const seconds = BigInt(Math.floor(order.rewardMs / 1000));
+  const [fixed, perHour] = { normal: [40n, 5n], high: [100n, 30n], challenge: [240n, 20n] }[order.type];
+  const raw = fixed + perHour * seconds / 3600n;
+  const points = order.type === 'challenge' && order.origin === 'unlock' ? raw / 4n : raw;
+  const base = (order.legacyResearch ?? 0n) > points ? order.legacyResearch : points;
+  return base * BigInt(basicResearchRatePercent(world)) / 100n;
+};
+// Base points of the formula before the order budget, written into migrated orders as legacyResearch.
+const legacyPoints = (order) => {
   const seconds = BigInt(Math.floor(order.rewardMs / 1000));
   const time = 1000n * seconds * (8n + seconds / 3600n) / 2_764_800n;
   const floor = { normal: 50n, high: 100n, challenge: 300n }[order.type];
   const points = time > floor ? time : floor;
-  const base = order.type === 'challenge' && order.origin === 'unlock' ? points / 4n : points;
-  return base * BigInt(basicResearchRatePercent(world)) / 100n;
+  return order.type === 'challenge' && order.origin === 'unlock' ? points / 4n : points;
+};
+const tierHourValues = [1, 2, 6, 12, 24];
+// A high order's hours: ceil(rewardMs / 1 h), at least 1 and at most its tier hours.
+const assertHighHours = (order) => {
+  assert.ok(tierHourValues.includes(order.tierHours));
+  assert.equal(order.hours, Math.min(order.tierHours, Math.max(1, Math.ceil(order.rewardMs / hourMs))));
 };
 // Every refining station making the product at full speed, each rounded to hundredths per hour.
 const refiningHourly = (world, id) => {
@@ -55,10 +70,13 @@ test('the first delivery pays the fixed per-piece rounded price and both tasks o
   assert.ok(arrangeStation(world, 'P', 0, 'P02'));
   advanceWorld(world, world.stations.P[0].batch.end);
   const [offer] = world.orders.active;
-  // 7,831 × 5.5 rounds to 43,071 for each of the three pieces.
-  assert.deepEqual([offer.type, offer.item, offer.count, offer.reward, offer.rewardRate],
-    ['high', 'P02', 3n, 129_213n, 550]);
+  // Three pieces take far less than an hour, so the order uses one budget hour and earns the 10-point rush
+  // fee: 7,831 × 6.5 rounds to 50,902 for each of the three pieces.
+  assert.deepEqual([offer.type, offer.item, offer.count, offer.reward, offer.rewardRate, offer.hours],
+    ['high', 'P02', 3n, 152_706n, 650, 1]);
+  assertHighHours(offer);
   assert.ok(acceptOrder(world, offer.id));
+  assert.deepEqual([world.orders.acceptedHours, world.orders.active[0].acceptDay], [1, world.orders.day]);
   assert.equal(world.inventory.P02, 1n);
   assert.equal(canDeliverOrder(world, offer.id), false);
   assert.equal(deliverOrder(world, offer.id), false);
@@ -76,7 +94,9 @@ test('the first delivery pays the fixed per-piece rounded price and both tasks o
   assert.ok(deliverOrder(restored, offer.id));
   assert.deepEqual([restored.inventory.P02, restored.stats.sold, restored.stats.ordersCompleted], [0n, 3n, 1n]);
   assert.deepEqual([restored.coins - before.coins, restored.stats.revenue, restored.stats.lifetimeRevenue],
-    [129_213n, 129_213n, 129_213n]);
+    [152_706n, 152_706n, 152_706n]);
+  // Delivery adds the reward time to the product's delivered total and returns no budget.
+  assert.deepEqual([restored.orders.deliveredMs, restored.orders.acceptedHours], [{ P02: offer.rewardMs }, 1]);
   assert.deepEqual([restored.productionValue, restored.lifetimeProductionValue, restored.prestigeCredit],
     [before.value, before.lifetime, before.credit]);
   assert.equal(managerGiftRemaining(restored), 0n);
@@ -95,6 +115,7 @@ test('midnight resets quotas before simultaneous completions price the first sta
   const world = newWorld(start);
   world.orders.generated = 3;
   world.orders.replaced = 1;
+  world.orders.acceptedHours = highBudgetHours(world);
   world.orders.sequence = 4n;
   world.coins = 1_000_000n;
   world.unlocked.push('I02', 'P01', 'P02', 'P03');
@@ -108,7 +129,8 @@ test('midnight resets quotas before simultaneous completions price the first sta
   assert.deepEqual(world.orders.active, []);
   updateWorldWallTime(world, start + 64_000);
   const [first] = world.orders.active;
-  assert.deepEqual([first.item, first.count, world.orders.generated, world.orders.replaced], ['P01', 3n, 1, 0]);
+  assert.deepEqual([first.item, first.count, world.orders.generated, world.orders.replaced, world.orders.acceptedHours],
+    ['P01', 3n, 1, 0, 0]);
   assert.equal(world.productionValue, 9_811n);
   updateWorldWallTime(world, start + 64_000 + halfHour);
   updateWorldWallTime(offline, start + 64_000 + halfHour);
@@ -163,7 +185,9 @@ test('migration keeps zero-stock products and long tasks without starting the ti
   assert.deepEqual(loaded.orders.candidates, ['P02', 'P03']);
   assert.deepEqual(loaded.orders.capacity, {});
   assert.equal(loaded.orders.nextAttemptMs, null);
-  assert.deepEqual([loaded.orders.challengeHoldUntilMs, loaded.orders.delivered, loaded.orders.boost], [null, {}, {}]);
+  assert.deepEqual([loaded.orders.challengeHoldUntilMs, loaded.orders.deliveredMs, loaded.orders.boost,
+    loaded.orders.acceptedHours], [null, {}, {}, 0]);
+  assert.ok(!Object.hasOwn(loaded.orders, 'delivered'));
   // Legacy candidates only become eligible once a peak is recorded for them.
   raiseOrderCapacity(loaded, [{ id: 'P02', produced: 10_000n }, { id: 'P03', produced: 10_000n }]);
   assert.ok(arrangeStation(loaded, 'P', 0, 'P01'));
@@ -175,7 +199,9 @@ test('migration keeps zero-stock products and long tasks without starting the ti
   assert.ok(replaceOrder(loaded, first.id));
   const [replacement] = loaded.orders.active;
   assert.notEqual(replacement.item, 'P01');
+  assertHighHours(replacement);
   assert.ok(acceptOrder(loaded, replacement.id));
+  assert.equal(loaded.orders.acceptedHours, replacement.hours);
   assert.equal(canReplaceOrder(loaded, replacement.id), false);
   advanceWorld(loaded, 31_000 + 2 * halfHour);
   // The first timed checkpoint adds a high order and one timed challenge (the researched product P04 not
@@ -186,13 +212,35 @@ test('migration keeps zero-stock products and long tasks without starting the ti
   assert.ok(sellFarm(loaded, farmSaleOffer(loaded)));
   assert.deepEqual(loaded.orders.active, []);
   assert.deepEqual(loaded.orders.candidates, []);
-  assert.deepEqual([loaded.orders.generated, loaded.orders.replaced, loaded.orders.nextAttemptMs], [3, 1, null]);
+  // Selling keeps today's generated and replaced counts and the used budget; cleared orders return nothing.
+  assert.deepEqual([loaded.orders.generated, loaded.orders.replaced, loaded.orders.nextAttemptMs,
+    loaded.orders.acceptedHours, loaded.orders.deliveredMs], [3, 1, null, replacement.hours, {}]);
   loaded.inventory.I01 = 2n;
   assert.ok(arrangeStation(loaded, 'P', 0, 'P01'));
   const end = loaded.stations.P[0].batch.end;
   advanceWorld(loaded, end);
-  assert.deepEqual(loaded.orders.active, []);
+  // With budget left, the new run's first product still gets its first order.
+  assert.deepEqual(loaded.orders.active.map(({ type, item }) => [type, item]), [['high', 'P01']]);
+  assert.equal(loaded.orders.generated, 4);
   assert.equal(loaded.orders.nextAttemptMs, end + halfHour);
+});
+
+test('the first order of a new run needs at least one budget hour left', () => {
+  const world = newWorld(afternoon);
+  world.unlocked.push('P01');
+  world.inventory = { I01: 2n };
+  world.orders.acceptedHours = highBudgetHours(world);
+  assert.equal(highBudgetHours(world), 36);
+  world.tech.orderExpansion = 9;
+  assert.equal(highBudgetHours(world), 144);
+  world.tech.orderExpansion = 0;
+  assert.ok(arrangeStation(world, 'P', 0, 'P01'));
+  const end = world.stations.P[0].batch.end;
+  advanceWorld(world, end);
+  assert.deepEqual([world.orders.active, world.orders.generated, world.orders.nextAttemptMs], [[], 0, end + halfHour]);
+  // The day's budget is used up and no high order was generated today, so no normal order can start and
+  // the only researched product has no challenge: only the day limit is shown.
+  assert.deepEqual(orderPlaceholders(world, end + 4 * halfHour), [{ kind: 'dailyLimit', dueMs: end + 4 * halfHour }]);
 });
 
 test('order size is the smaller of half the run value and the drawn hours of the peak output', () => {
@@ -215,12 +263,15 @@ test('order size is the smaller of half the run value and the drawn hours of the
   assert.deepEqual(world.orders.active.map(({ type }) => type), ['high']);
   const [offer] = world.orders.active;
   assert.equal(offer.item, 'P01');
-  // Before the first-order task pays out, high orders are capped at 10 pieces, below 3 hours of the peak.
-  assert.ok((peak * 3n + 99n) / 100n > 10n);
+  // Before the first-order task pays out, high orders are capped at 10 pieces, below 1 hour of the peak.
+  assert.ok((peak + 99n) / 100n > 10n);
   assert.equal(offer.count, 10n);
-  // The reward time is the standard time of the capped count at the recorded peak (shorter than 3 hours).
-  assert.ok(standardMs(10n, peak) < 3 * hourMs);
+  // The reward time is the standard time of the capped count at the recorded peak (shorter than 1 hour), so
+  // the order uses one budget hour whatever tier it drew.
+  assert.ok(standardMs(10n, peak) < hourMs);
   assert.equal(offer.rewardMs, standardMs(10n, peak));
+  assertHighHours(offer);
+  assert.equal(offer.hours, 1);
   // The recorded peak survives a save round trip and is cleared by selling the farm.
   const restored = decodeWorldRecord(encodeWorldRecord(world));
   assert.equal(restored.orders.capacity.P01, peak);
@@ -244,9 +295,10 @@ test("after today's high orders a checkpoint adds one challenge and a small norm
   world.unlocked.push('P01', 'I02', 'I03', 'P02', 'P03', 'P04');
   world.inventory = { I01: 2n };
   world.orders.generated = 3;
+  world.orders.acceptedHours = highBudgetHours(world);
   assert.ok(arrangeStation(world, 'P', 0, 'P01'));
   advanceWorld(world, world.stations.P[0].batch.end);
-  // The first product starts the timer but today's high orders are already used up.
+  // The first product starts the timer but today's budget is used up; three high orders were generated today.
   assert.deepEqual(world.orders.active, []);
   assert.deepEqual(world.orders.candidates, ['P01']);
   const due = world.orders.nextAttemptMs;
@@ -295,8 +347,8 @@ test("after today's high orders a checkpoint adds one challenge and a small norm
   assert.equal(replaceOrder(replaced, challenges[0].id), false);
   assert.deepEqual(replaced.orders, restored.orders);
   assert.equal(replaced.orders.replaced, 0);
-  // Delivering a challenge pays its fixed coin reward, grants max(300, reward-time points) basic research
-  // points scaled by the basic research rate, grants 2,000 capsules once per product and boosts high orders.
+  // Delivering a challenge pays its fixed coin reward, grants 240 + 20 per reward hour basic research points
+  // scaled by the basic research rate, grants 2,000 capsules once per product and boosts high orders.
   const delivered = decodeWorldRecord(encodeWorldRecord(world));
   const [first] = challenges;
   assert.ok(acceptOrder(delivered, first.id));
@@ -307,7 +359,9 @@ test("after today's high orders a checkpoint adds one challenge and a small norm
   assert.deepEqual([delivered.coins - before.coins, delivered.capsules - before.capsules], [first.reward, 2000n]);
   assert.equal(delivered.basicResearchPoints - before.points, orderPoints(delivered, first));
   assert.deepEqual(delivered.challengeCapsuleItems, [first.item]);
-  assert.deepEqual([delivered.orders.boost, delivered.orders.delivered], [{ [first.item]: 3 }, {}]);
+  // Challenges neither use budget nor add delivered reward time.
+  assert.deepEqual([delivered.orders.boost, delivered.orders.deliveredMs, delivered.orders.acceptedHours],
+    [{ [first.item]: 3 }, {}, highBudgetHours(delivered)]);
   const reloaded = decodeWorldRecord(encodeWorldRecord(delivered));
   assert.deepEqual(reloaded.challengeCapsuleItems, [first.item]);
   reloaded.legacyGuideCompleted = true;
@@ -329,40 +383,70 @@ test("after today's high orders a checkpoint adds one challenge and a small norm
     [[], [], abandonedAt + challengeCooldownMs]);
 });
 
-test('high orders decay with repeated deliveries and spend a challenge boost', () => {
+test('high orders decay with delivered reward time and spend a challenge boost on delivery', () => {
+  const twelveHours = 43_200_000;
   const world = newWorld(afternoon);
   world.unlocked.push('P01');
   world.inventory = { I01: 2n };
-  world.orders.delivered = { P01: 3 };
+  world.orders.deliveredMs = { P01: 3 * twelveHours };
   world.orders.boost = { P01: 1 };
   assert.ok(arrangeStation(world, 'P', 0, 'P01'));
   advanceWorld(world, world.stations.P[0].batch.end);
   const [offer] = world.orders.active;
   assert.equal(offer.type, 'high');
-  // k = 3 gives 0.7 times; the boost adds 2 times before the decay: floor((U × 70 × 7 + 50) / 100).
-  assert.equal(offer.reward, offer.count * ((unitPrice(world, 'P01') * 70n * 7n + 50n) / 100n));
-  assert.equal(offer.rewardRate, 490);
+  // The capped first order uses one budget hour (rush fee 10). k = 3 gives 0.7 times; the boost adds
+  // 2 times before the decay: floor((U × (50 + 20 + 10) × 7 + 50) / 100).
+  assert.equal(offer.hours, 1);
+  assert.equal(offer.reward, offer.count * ((unitPrice(world, 'P01') * 80n * 7n + 50n) / 100n));
+  assert.equal(offer.rewardRate, 560);
   assert.ok(!Object.hasOwn(offer, 'standardMs'));
-  assert.deepEqual(world.orders.boost, {});
-  // Without a boost, k = 3 is 0.5 × 0.7 = 3.5 times.
-  const plain = newWorld(afternoon);
-  plain.unlocked.push('P01');
-  plain.inventory = { I01: 2n };
-  plain.orders.delivered = { P01: 3 };
-  assert.ok(arrangeStation(plain, 'P', 0, 'P01'));
-  advanceWorld(plain, plain.stations.P[0].batch.end);
-  const [plainOffer] = plain.orders.active;
-  assert.equal(plainOffer.rewardRate, 350);
-  assert.equal(plainOffer.reward, plainOffer.count * ((unitPrice(plain, 'P01') * 350n + 50n) / 100n));
+  // Generating the boosted order marks it without spending the boost.
+  assert.equal(offer.boosted, true);
+  assert.deepEqual(world.orders.boost, { P01: 1 });
+  // Without a boost, k = 3 is 0.6 × 0.7 = 4.2 times; one millisecond short of 36 hours is k = 2 (0.8).
+  const plainOffer = (deliveredMs) => {
+    const plain = newWorld(afternoon);
+    plain.unlocked.push('P01');
+    plain.inventory = { I01: 2n };
+    plain.orders.deliveredMs = { P01: deliveredMs };
+    assert.ok(arrangeStation(plain, 'P', 0, 'P01'));
+    advanceWorld(plain, plain.stations.P[0].batch.end);
+    const [order] = plain.orders.active;
+    assert.ok(!Object.hasOwn(order, 'boosted'));
+    assert.equal(order.reward, order.count * ((unitPrice(plain, 'P01') * BigInt(order.rewardRate) + 50n) / 100n));
+    return order.rewardRate;
+  };
+  assert.equal(plainOffer(3 * twelveHours), 420);
+  assert.equal(plainOffer(3 * twelveHours - 1), 480);
+  // The decay never drops below the order manager's floor (0.5 at level 0).
+  assert.equal(plainOffer(9 * twelveHours), 300);
   assert.ok(acceptOrder(world, offer.id));
   world.inventory.P01 = offer.count;
   assert.ok(deliverOrder(world, offer.id));
-  assert.deepEqual(world.orders.delivered, { P01: 4 });
+  // Delivering the boosted order adds its reward time and spends the boost.
+  assert.deepEqual([world.orders.deliveredMs, world.orders.boost], [{ P01: 3 * twelveHours + offer.rewardMs }, {}]);
   const restored = decodeWorldRecord(encodeWorldRecord(world));
-  assert.deepEqual(restored.orders.delivered, { P01: 4 });
+  assert.deepEqual(restored.orders.deliveredMs, { P01: 3 * twelveHours + offer.rewardMs });
   restored.legacyGuideCompleted = true;
   assert.ok(sellFarm(restored, farmSaleOffer(restored)));
-  assert.deepEqual([restored.orders.delivered, restored.orders.boost], [{}, {}]);
+  assert.deepEqual([restored.orders.deliveredMs, restored.orders.boost], [{}, {}]);
+});
+
+test('a boost stays until a boosted high order is delivered', () => {
+  const world = newWorld(afternoon);
+  world.unlocked.push('P01');
+  world.inventory = { I01: 2n };
+  world.orders.boost = { P01: 3 };
+  assert.ok(arrangeStation(world, 'P', 0, 'P01'));
+  advanceWorld(world, world.stations.P[0].batch.end);
+  const [offer] = world.orders.active;
+  assert.equal(offer.boosted, true);
+  // Abandoning the accepted boosted order spends nothing and returns today's budget.
+  assert.ok(acceptOrder(world, offer.id));
+  assert.equal(world.orders.acceptedHours, offer.hours);
+  assert.ok(abandonOrder(world, offer.id));
+  assert.deepEqual([world.orders.boost, world.orders.acceptedHours, world.orders.challengeHoldUntilMs],
+    [{ P01: 3 }, 0, null]);
 });
 
 test('time capsules bring the next order checkpoint forward', () => {
@@ -392,12 +476,27 @@ test('time capsules bring the next order checkpoint forward', () => {
   // The rushed checkpoint adds the second high order and a timed challenge for the researched P03.
   assert.deepEqual(world.orders.active.map(({ type }) => type), ['high', 'high', 'challenge']);
   assert.deepEqual(world.orders.active.filter(({ type }) => type === 'high').map(({ item }) => item), ['P01', 'P02']);
-  // With every candidate already asked for and a challenge on offer, the next checkpoint cannot generate
-  // and cannot be rushed.
-  assert.equal(orderRushCost(world), null);
-  assert.equal(rushOrder(world), false);
+  for (const order of world.orders.active.filter(({ type }) => type === 'high')) assertHighHours(order);
+  // Every candidate is already asked for and a challenge is on offer, but the next checkpoint rotates the
+  // offered high order with the smallest ID, so it can still be rushed.
+  assert.equal(orderRushCost(world), 3_000n);
+  const [oldest, newer] = world.orders.active.filter(({ type }) => type === 'high');
+  world.capsules = 3_000n;
+  assert.ok(rushOrder(world));
+  const highs = world.orders.active.filter(({ type }) => type === 'high');
+  // P01 is the only candidate free once its order is withdrawn; the board keeps two high orders.
+  assert.deepEqual(highs.map(({ id, item }) => [id, item]), [[newer.id, 'P02'], [world.orders.sequence.toString(), 'P01']]);
+  assert.ok(!world.orders.active.includes(oldest));
+  assert.deepEqual([world.capsules, world.orders.generated], [0n, 3]);
   const restored = decodeWorldRecord(encodeWorldRecord(world));
   assert.deepEqual(restored.orders, world.orders);
+  // Once every high order is accepted nothing rotates: the free high slot has no candidate left. With three
+  // high orders generated today a normal order can come, so the checkpoint can still be rushed.
+  for (const { id } of highs) assert.ok(acceptOrder(world, id));
+  assert.equal(world.orders.acceptedHours, highs.reduce((sum, { hours }) => sum + hours, 0));
+  assert.deepEqual(orderPlaceholders(world, world.clockMs + 4 * halfHour),
+    [{ kind: 'noCandidate', dueMs: world.orders.nextAttemptMs }]);
+  assert.equal(orderRushCost(world), 3_000n);
 });
 
 test('orders saved before order types load as high orders', () => {
@@ -406,9 +505,14 @@ test('orders saved before order types load as high orders', () => {
   world.inventory = { I01: 2n };
   assert.ok(arrangeStation(world, 'P', 0, 'P01'));
   advanceWorld(world, world.stations.P[0].batch.end);
+  // A save from the current format rejects a high order without its budget hours.
+  const broken = encodeWorldRecord(world);
+  delete broken.orders.active[0].hours;
+  assert.throws(() => decodeWorldRecord(broken), { code: 'corrupt-transfer' });
   const legacy = encodeWorldRecord(world);
   delete legacy.orders.challengeHoldUntilMs;
-  delete legacy.orders.delivered;
+  delete legacy.orders.acceptedHours;
+  delete legacy.orders.deliveredMs;
   delete legacy.orders.boost;
   delete legacy.challengeCapsuleItems;
   // The old day-long flag migrates to no cooldown.
@@ -418,6 +522,8 @@ test('orders saved before order types load as high orders', () => {
   for (const order of legacy.orders.active) {
     delete order.type;
     delete order.rewardMs;
+    delete order.hours;
+    delete order.tierHours;
     order.standardMs = 1_000;
   }
   const loaded = decodeWorldRecord(legacy);
@@ -426,9 +532,100 @@ test('orders saved before order types load as high orders', () => {
   assert.equal(migrated.rewardMs,
     Math.min(standardMs(migrated.count, loaded.orders.capacity.P01), 24 * hourMs));
   assert.ok(!Object.hasOwn(migrated, 'standardMs'));
-  assert.deepEqual([loaded.orders.challengeHoldUntilMs, loaded.orders.delivered, loaded.orders.boost,
-    loaded.challengeCapsuleItems], [null, {}, {}, []]);
-  assert.ok(!Object.hasOwn(loaded.orders, 'challengeHold'));
+  // Saves from before the order budget: no budget used, budget hours from the reward time, the smallest
+  // tier holding them, no acceptDay or boosted mark, and the old base research points kept as a minimum.
+  const hours = Math.min(24, Math.max(1, Math.ceil(migrated.rewardMs / hourMs)));
+  assert.deepEqual([migrated.hours, migrated.tierHours], [hours, tierHourValues.find((value) => value >= hours)]);
+  assert.ok(!Object.hasOwn(migrated, 'acceptDay') && !Object.hasOwn(migrated, 'boosted'));
+  assert.equal(migrated.legacyResearch, legacyPoints(migrated));
+  assert.deepEqual([loaded.orders.challengeHoldUntilMs, loaded.orders.deliveredMs, loaded.orders.boost,
+    loaded.orders.acceptedHours, loaded.challengeCapsuleItems], [null, {}, {}, 0, []]);
+  assert.ok(!Object.hasOwn(loaded.orders, 'challengeHold') && !Object.hasOwn(loaded.orders, 'delivered'));
+  // legacyResearch is saved as a decimal string and survives the round trip.
+  const saved = encodeWorldRecord(loaded);
+  assert.equal(saved.orders.active[0].legacyResearch, migrated.legacyResearch.toString());
+  assert.deepEqual(decodeWorldRecord(saved).orders, loaded.orders);
+});
+
+test('delivery counts saved before the order budget become 12 hours of delivered reward time each', () => {
+  const world = newWorld(afternoon);
+  world.unlocked.push('P01', 'P02');
+  raiseOrderCapacity(world, [{ id: 'P01', produced: 10_000n }, { id: 'P02', produced: 10_000n }]);
+  const legacy = encodeWorldRecord(world);
+  delete legacy.orders.acceptedHours;
+  delete legacy.orders.deliveredMs;
+  legacy.orders.delivered = { P01: 2, P02: 5 };
+  const loaded = decodeWorldRecord(legacy);
+  assert.deepEqual(loaded.orders.deliveredMs, { P01: 2 * 43_200_000, P02: 5 * 43_200_000 });
+  assert.ok(!Object.hasOwn(loaded.orders, 'delivered'));
+  // The old counts are still checked.
+  legacy.orders.delivered = { P01: 0 };
+  assert.throws(() => decodeWorldRecord(legacy), { code: 'corrupt-transfer' });
+  // A current save checks the used budget against today's budget.
+  const over = encodeWorldRecord(world);
+  over.orders.acceptedHours = highBudgetHours(world) + 1;
+  assert.throws(() => decodeWorldRecord(over), { code: 'corrupt-transfer' });
+});
+
+test('accepting high orders uses the daily budget and withdraws offers that no longer fit', () => {
+  const world = newWorld(afternoon);
+  const day = world.orders.day;
+  raiseOrderCapacity(world, ['P01', 'P02', 'P03'].map((id) => ({ id, produced: 10_000n })));
+  const high = (id, item, hours) => ({ id, type: 'high', item, status: 'offered', count: 1n, reward: 1_000n,
+    rewardRate: 500, rewardMs: hours * hourMs, tierHours: hours, hours });
+  world.orders = { ...world.orders, sequence: 3n, nextAttemptMs: world.clockMs + halfHour,
+    active: [high('1', 'P01', 24), high('2', 'P02', 12), high('3', 'P03', 2)] };
+  assert.equal(highBudgetHours(world), 36);
+  // An order larger than the remaining budget can neither be accepted nor delivered at once.
+  world.orders.acceptedHours = 30;
+  world.inventory.P02 = 1n;
+  assert.equal(canDeliverOffered(world, '2'), false);
+  assert.equal(deliverOfferedOrder(world, '2'), false);
+  assert.equal(acceptOrder(world, '2'), false);
+  world.orders.acceptedHours = 0;
+  assert.ok(acceptOrder(world, '1'));
+  // 12 left: the 12-hour and 2-hour offers still fit.
+  assert.deepEqual([world.orders.acceptedHours, world.orders.active.map(({ id, status }) => [id, status])],
+    [24, [['1', 'locked'], ['2', 'offered'], ['3', 'offered']]]);
+  assert.equal(world.orders.active[0].acceptDay, day);
+  assert.ok(acceptOrder(world, '3'));
+  // 10 left: the 12-hour offer is withdrawn.
+  assert.deepEqual([world.orders.acceptedHours, world.orders.active.map(({ id, status }) => [id, status])],
+    [26, [['1', 'locked'], ['3', 'locked']]]);
+  // Accepting again changes nothing.
+  assert.equal(acceptOrder(world, '3'), false);
+  assert.equal(world.orders.acceptedHours, 26);
+  assert.deepEqual(decodeWorldRecord(encodeWorldRecord(world)).orders, world.orders);
+  // One high slot is free and P02 is an unused candidate again, so one placeholder shows the next checkpoint.
+  assert.deepEqual(orderPlaceholders(world, world.clockMs + 4 * halfHour),
+    [{ kind: 'scheduled', dueMs: world.orders.nextAttemptMs }]);
+  // Abandoning an order accepted today returns its hours.
+  assert.ok(abandonOrder(world, '3'));
+  assert.equal(world.orders.acceptedHours, 24);
+  // The day change restarts the budget; an order accepted on an earlier day returns nothing.
+  synchronizeOrders(world, localCalendarDay(afternoon + 86_400_000));
+  assert.equal(world.orders.acceptedHours, 0);
+  assert.deepEqual(world.orders.active.map(({ id }) => id), ['1']);
+  assert.ok(abandonOrder(world, '1'));
+  assert.equal(world.orders.acceptedHours, 0);
+});
+
+test('delivering an offered high order at once uses its budget and withdraws offers that no longer fit', () => {
+  const world = newWorld(afternoon);
+  raiseOrderCapacity(world, ['P01', 'P02'].map((id) => ({ id, produced: 10_000n })));
+  const high = (id, item, hours) => ({ id, type: 'high', item, status: 'offered', count: 1n, reward: 1_000n,
+    rewardRate: 500, rewardMs: hours * hourMs, tierHours: hours, hours });
+  world.orders = { ...world.orders, sequence: 2n, nextAttemptMs: world.clockMs + halfHour,
+    active: [high('1', 'P01', 24), high('2', 'P02', 24)] };
+  world.inventory.P01 = 1n;
+  assert.ok(canDeliverOffered(world, '1'));
+  const points = world.basicResearchPoints;
+  assert.ok(deliverOfferedOrder(world, '1'));
+  // A 24-hour high order grants 100 + 30 × 24 = 820 basic research points before the rate.
+  assert.equal(world.basicResearchPoints - points, 820n * BigInt(basicResearchRatePercent(world)) / 100n);
+  // 12 left: the other 24-hour offer is withdrawn; the delivered order counts its reward time.
+  assert.deepEqual([world.orders.acceptedHours, world.orders.active, world.orders.deliveredMs],
+    [24, [], { P01: 24 * hourMs }]);
 });
 
 test('the opening draws unlock bread then sugarcane and the bread unlock challenge outlives days and farm sales', () => {
@@ -473,9 +670,9 @@ test('the opening draws unlock bread then sugarcane and the bread unlock challen
   // Abandoning an unlock challenge removes it without a cooldown.
   assert.ok(abandonOrder(sold, challenge.id));
   assert.deepEqual([sold.orders.active, sold.orders.challengeHoldUntilMs], [[], null]);
-  // Delivering one grants a quarter of max(300, its reward-time points) basic research points, scaled, and
-  // the first-completion capsules. One loaf's reward time is far below the minimum, so this is 75 scaled.
-  assert.equal(orderPoints(restored, challenge), 75n * BigInt(basicResearchRatePercent(restored)) / 100n);
+  // Delivering one grants a quarter of 240 + 20 per reward hour basic research points, scaled, and the
+  // first-completion capsules. One loaf takes well under an hour, so this is 240 / 4 = 60 scaled.
+  assert.equal(orderPoints(restored, challenge), 60n * BigInt(basicResearchRatePercent(restored)) / 100n);
   const delivered = decodeWorldRecord(encodeWorldRecord(restored));
   delivered.inventory.P01 = 1n;
   const before = { points: delivered.basicResearchPoints, capsules: delivered.capsules };

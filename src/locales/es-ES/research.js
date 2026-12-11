@@ -191,8 +191,8 @@ export default {
     merchantRestock: 'Renovaciones diarias del mercader',
     // 用途：采购议价｜上限：全角 18／半角 32
     merchantBargaining: 'Precio del mercader respecto al del almacén',
-    // 用途：商路拓展｜上限：全角 18／半角 32
-    orderExpansion: 'Límites diario y simultáneo de pedidos de alto valor',
+    // 用途：商路拓展详情效果行标签，右侧值为并存订单张数｜上限：全角 18／半角 32
+    orderExpansion: 'Cupo +12/nivel · Límite simultáneo',
     // 用途：客户协商｜上限：全角 18／半角 32
     orderNegotiation: 'Cambios de pedido por día',
     // 用途：订单溢价｜上限：全角 18／半角 32

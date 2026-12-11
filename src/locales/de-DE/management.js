@@ -467,7 +467,7 @@ export default {
     // 用途：统计订单卡行名（卡片内约 136px，16px 字）｜上限：全角 8／半角 15
     orders: 'Aufträge',
     // 用途：统计订单卡灰字，参数为已格式化数字（卡片内约 256px，14px 字）｜上限：每行全角 18／半角 33，最多 2 行
-    orderQuota: 'Lukrative Aufträge heute {generated} / {limit} · Wechsel heute {replaced} / {replaceLimit}',
+    orderQuota: 'Kontingent heute {used} / {limit} · Wechsel heute {replaced} / {replaceLimit}',
     // 用途：统计订单卡灰字，参数为已格式化数字（卡片内约 256px，14px 字）｜上限：每行全角 18／半角 33，最多 2 行
     orderStates: 'Offen {offered} · In Vorbereitung {preparing} · Lieferbereit {ready}',
     // 用途：统计生产线卡灰字（料坊外），参数为已格式化数字（卡片内约 256px，14px 字）｜上限：每行全角 18／半角 33，最多 2 行

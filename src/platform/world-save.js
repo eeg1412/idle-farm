@@ -582,11 +582,14 @@ function orderRecord(world, merchant, market, convert) {
   };
   const orders = restoreOrders(world.orders, { ...world, merchant, market }, toAmount);
   if (convert === decimal) return orders;
+  // acceptedHours, deliveredMs and the order fields hours, tierHours, acceptDay and boosted are plain
+  // numbers, strings or booleans and pass through unchanged.
   return { ...orders, sequence: orders.sequence.toString(),
     capacity: Object.fromEntries(Object.entries(orders.capacity).map(([item, peak]) => [item, peak.toString()])),
     active: orders.active.map((order) => ({
     ...order, count: order.count.toString(), reward: order.reward.toString(),
     ...(order.type === 'challenge' && { bonus: order.bonus.toString() }),
+    ...(order.legacyResearch !== undefined && { legacyResearch: order.legacyResearch.toString() }),
   })) };
 }
 
