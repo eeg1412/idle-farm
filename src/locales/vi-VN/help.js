@@ -30,8 +30,8 @@ export default {
     chooseRecipe: 'Chọn công thức',
   },
   emphasis: {
-    // 用途：行脚商未开摊提示中额外标红的词，须与行脚商页「开摊条件」区块标题一致｜上限：全角 6／半角 12
-    merchantConditions: 'Điều kiện mở quầy',
+    // 用途：买卖未开放提示中额外标红的词，须与行脚商页买入／卖出条件卡标题（merchant.gate.title）一致｜上限：全角 6／半角 12
+    merchantConditions: "Điều kiện mua bán",
   },
   // 用途：田地／畜牧／鱼塘／矿洞页尚无设施时提示中额外标红的词（未出现在正文中的词不显示）｜上限：每项全角 6／半角 12
   facilityEmphasis: {
@@ -998,8 +998,10 @@ export default {
     warehouseUp: 'Giá bán 「{name}」 tại Kho tăng hôm nay. Bấm 「Bán」 xem số lượng và giá.',
     // 用途：机器人·配方图谱页签上提示普通研发点够研究｜上限：多行，单段建议全角 33 以内（管理员气泡）
     research: 'Đủ điểm NC thường. Vào 「Nghiên cứu」 bấm 「Nghiên cứu 1 lần」.',
-    // 用途：机器人·行脚商未开摊｜上限：多行，单段建议全角 33 以内（管理员气泡）
-    merchant: 'Thương nhân lưu động chưa mở quầy. Xem mục còn thiếu trong 「Điều kiện mở quầy」.',
+    // 用途：机器人·买卖未开放（买入／卖出页签）｜上限：多行，单段建议全角 33 以内（管理员气泡）
+    merchant: "Mua bán chưa mở. Xem mục còn thiếu trong 「Điều kiện mua bán」.",
+    // 用途：机器人·远征页签未开放（行脚商页「远征」页签，指向「远征条件」卡）｜上限：多行，单段建议全角 33 以内（管理员气泡）
+    merchantExpedition: "Viễn hành chưa mở. Xem mục còn thiếu trong 「Điều kiện viễn hành」.",
     orders: {
       // 用途：机器人·订单中心有可交付订单｜上限：多行，单段建议全角 33 以内（管理员气泡）
       ready: 'Có đơn đủ hàng. Mở đơn rồi bấm 「Giao hàng」.',
@@ -1141,10 +1143,18 @@ export default {
       male: { ready: 'Đủ điểm NC thường. Vào 「Nghiên cứu」 bấm 「Nghiên cứu 1 lần」.' },
     },
     merchant: {
-      // 用途：赛琳·行脚商未开摊｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      female: { closed: 'Chưa mở quầy đâu. Xem 「Điều kiện mở quầy」 còn thiếu gì, đủ rồi quay lại buôn bán nhé!' },
-      // 用途：洛缇·行脚商未开摊｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      male: { closed: 'Chưa dựng quầy, khoan chọn hàng. Xem 「Điều kiện mở quầy」, đủ rồi quay lại nhé.' },
+      // 用途：赛琳·买卖未开放（买入／卖出页签）｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      female: {
+        closed: "Chưa mua bán được đâu. Xem 「Điều kiện mua bán」 còn thiếu gì, đủ rồi quay lại buôn bán nhé!",
+        // 用途：赛琳·远征页签未开放（指向「远征条件」卡）｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        expedition: "Đoàn buôn chưa sẵn sàng đâu. Xem 「Điều kiện viễn hành」 còn thiếu gì, đủ rồi mình lên đường nhé!",
+      },
+      // 用途：洛缇·买卖未开放（买入／卖出页签）｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      male: {
+        closed: "Chưa mua bán được, khoan chọn hàng. Xem 「Điều kiện mua bán」, đủ rồi quay lại nhé.",
+        // 用途：洛缇·远征页签未开放（指向「远征条件」卡）｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        expedition: "Đoàn buôn chưa sẵn sàng, khoan đã. Xem 「Điều kiện viễn hành」, đủ rồi hãy lên đường.",
+      },
     },
     orders: {
       female: {

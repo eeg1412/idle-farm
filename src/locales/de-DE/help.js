@@ -29,8 +29,8 @@ export default {
     chooseRecipe: 'Rezept wählen',
   },
   emphasis: {
-    // 用途：行脚商未开摊提示中额外标红的词，须与行脚商页「开摊条件」区块标题一致｜上限：全角 6／半角 12
-    merchantConditions: 'Standöffnung',
+    // 用途：买卖未开放提示中额外标红的词，须与行脚商页买入／卖出条件卡标题（merchant.gate.title）一致｜上限：全角 6／半角 12
+    merchantConditions: "Handelsbedingungen",
   },
   // 用途：田地／畜牧／鱼塘／矿洞页尚无设施时提示中额外标红的词（未出现在正文中的词不显示）｜上限：每项全角 6／半角 12
   facilityEmphasis: {
@@ -997,8 +997,10 @@ export default {
     warehouseUp: 'Lagerpreis für 「{name}」 heute gestiegen. Über 「Verkaufen」 Menge und Preis prüfen.',
     // 用途：机器人·配方图谱页签上提示普通研发点够研究｜上限：多行，单段建议全角 33 以内（管理员气泡）
     research: 'Forschungspunkte reichen. Unter 「Forschung」 「Einmal forschen」 drücken.',
-    // 用途：机器人·行脚商未开摊｜上限：多行，单段建议全角 33 以内（管理员气泡）
-    merchant: 'Der Wanderhändler hat noch geschlossen. Offene Bedingungen unter 「Standöffnung」 prüfen.',
+    // 用途：机器人·买卖未开放（买入／卖出页签）｜上限：多行，单段建议全角 33 以内（管理员气泡）
+    merchant: "Der Handel ist noch nicht freigeschaltet. Offene Punkte unter 「Handelsbedingungen」 prüfen.",
+    // 用途：机器人·远征页签未开放（行脚商页「远征」页签，指向「远征条件」卡）｜上限：多行，单段建议全角 33 以内（管理员气泡）
+    merchantExpedition: "Handelszüge sind noch nicht freigeschaltet. Offene Punkte unter 「Handelszug-Bedingungen」 prüfen.",
     orders: {
       // 用途：机器人·订单中心有可交付订单｜上限：多行，单段建议全角 33 以内（管理员气泡）
       ready: 'Auftrag lieferbereit. Auftrag öffnen und 「Liefern」 drücken.',
@@ -1140,10 +1142,18 @@ export default {
       male: { ready: 'Die Forschungspunkte reichen. Unter 「Forschung」 auf 「Einmal forschen」 tippen.' },
     },
     merchant: {
-      // 用途：赛琳·行脚商未开摊｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      female: { closed: 'Der Stand ist noch zu. Schau unten unter 「Standöffnung」, was fehlt. Dann können wir handeln!' },
-      // 用途：洛缇·行脚商未开摊｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      male: { closed: 'Der Stand ist noch zu. Schau unten unter 「Standöffnung」, was fehlt, und komm wieder, sobald es reicht.' },
+      // 用途：赛琳·买卖未开放（买入／卖出页签）｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      female: {
+        closed: "Handeln geht noch nicht. Schau unten unter 「Handelsbedingungen」, was fehlt. Dann können wir handeln!",
+        // 用途：赛琳·远征页签未开放（指向「远征条件」卡）｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        expedition: "Der Handelszug ist noch nicht bereit. Schau unter 「Handelszug-Bedingungen」, was fehlt, dann geht’s los!",
+      },
+      // 用途：洛缇·买卖未开放（买入／卖出页签）｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      male: {
+        closed: "Noch kein Handel, such dir noch nichts aus. Schau unten unter 「Handelsbedingungen」 und komm wieder, sobald es reicht.",
+        // 用途：洛缇·远征页签未开放（指向「远征条件」卡）｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        expedition: "Der Handelszug ist noch nicht bereit. Schau unten unter 「Handelszug-Bedingungen」 und komm wieder, sobald es reicht.",
+      },
     },
     orders: {
       female: {

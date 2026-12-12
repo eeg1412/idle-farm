@@ -90,8 +90,8 @@ export default {
     blocked: {
       // 用途：远征出发按钮灰显与确认区短提示（路线失效，284px，15px 字）｜上限：每行全角 18／半角 34，最多 2 行
       route: "Ruta no disponible",
-      // 用途：远征出发按钮灰显与确认区短提示（尚未开摊，284px，15px 字）｜上限：每行全角 18／半角 34，最多 2 行
-      locked: "El mercader está cerrado",
+      // 用途：远征出发按钮灰显与确认区短提示（远征尚未开放，284px，15px 字）｜上限：每行全角 18／半角 34，最多 2 行
+      locked: "Expediciones aún no disponibles",
       // 用途：远征出发按钮灰显与确认区短提示（已有远征，284px，15px 字）｜上限：每行全角 18／半角 34，最多 2 行
       busy: "Ya hay una caravana",
       // 用途：远征出发按钮灰显与确认区短提示（每日次数用尽，284px，15px 字）｜上限：每行全角 18／半角 34，最多 2 行
@@ -141,8 +141,8 @@ export default {
     confirm: 'Confirmar renovación',
     // 用途：确认换货灰显时的红色原因浮字（宽约 284px，15px 字）｜上限：全角 18／半角 34
     usedUp: 'Ya has renovado las existencias hoy',
-    // 用途：同上（未开摊）｜上限：全角 18／半角 34
-    notOpen: 'El mercader aún no ha abierto',
+    // 用途：同上（买卖未开放）｜上限：全角 18／半角 34
+    notOpen: "El comercio aún no está disponible",
   },
   quantity: {
     // 用途：数量编辑行标题，pieces 为件数文字（卡内行标题区约 144px，16px 字）｜上限：全角 9／半角 16
@@ -249,17 +249,17 @@ export default {
   gate: {
     // 用途：远征页签未开放时的条件卡标题（无旁注，卡内宽约 280px，19px 字）｜上限：全角 14／半角 26
     expeditionTitle: "Requisitos de expedición",
-    // 用途：开摊条件卡标题（右侧另有旁注，标题区约 170px，19px 字）｜上限：全角 8／半角 16
-    title: 'Apertura',
-    // 用途：开摊条件卡标题右侧旁注（约 90px，15px 字）｜上限：全角 6／半角 10
+    // 用途：买入／卖出页签的买卖条件卡标题（远征未开放时右侧另有旁注，标题区约 170px，19px 字）｜上限：全角 8／半角 16
+    title: "Requisitos de comercio",
+    // 用途：买卖条件卡标题右侧旁注，仅远征未开放时显示（约 90px，15px 字）｜上限：全角 6／半角 10
     aside: 'Mercader ausente',
-    // 用途：开摊条件一，count 为种类数（卡内宽 280px，16px 字）｜上限：每行全角 17／半角 31，最多 2 行
+    // 用途：买卖条件一，count 为种类数（卡内宽 280px，16px 字）｜上限：每行全角 17／半角 31，最多 2 行
     production: 'Produce {count} tipos distintos de Materia o Intermedio',
-    // 用途：开摊条件一进度灰字，count 为已生产种类、target 为目标（280px，13px 字）｜上限：全角 21／半角 39
+    // 用途：买卖条件一进度灰字，count 为已生产种类、target 为目标（280px，13px 字）｜上限：全角 21／半角 39
     productionProgress: '{count} / {target} artículos producidos',
-    // 用途：开摊条件二，amount 为缩写金额；\n 为固定换行（280px，16px 字）｜上限：每行全角 17／半角 31，最多 3 行
+    // 用途：买卖条件二，amount 为缩写金额；\n 为固定换行（280px，16px 字）｜上限：每行全角 17／半角 31，最多 3 行
     sales: 'Vende Materia o Intermedio en Almacén\nConsigue más de {amount} monedas en total',
-    // 用途：开摊条件二进度灰字，amount 为缩写金额（280px，13px 字）｜上限：全角 21／半角 39
+    // 用途：买卖条件二进度灰字，amount 为缩写金额（280px，13px 字）｜上限：全角 21／半角 39
     salesProgress: 'Has ingresado {amount} monedas',
   },
 };

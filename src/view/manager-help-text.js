@@ -173,7 +173,7 @@ export const robotCharacterHelpCopy = {
   mine: robotFacilityHelp('M'),
   warehouse: (name, rate) => t(rate < 0 ? 'help.robotCharacter.warehouseDown' : 'help.robotCharacter.warehouseUp', { name }),
   research: () => t('help.robotCharacter.research'),
-  merchant: () => t('help.robotCharacter.merchant'),
+  merchant: (entry) => t(entry === 'expedition' ? 'help.robotCharacter.merchantExpedition' : 'help.robotCharacter.merchant'),
   orders: (kind) => ['ready', 'pending', 'none'].includes(kind) ? t('help.robotCharacter.orders.' + kind) : undefined,
 };
 
@@ -197,6 +197,6 @@ export const characterHelpCopy = {
   refining: workshopHelp('refining'),
   warehouse: byGender((gender, name, rate) => characterLine('warehouse', gender, rate < 0 ? 'down' : 'up', { name })),
   research: byGender((gender) => characterLine('research', gender, 'ready')),
-  merchant: byGender((gender) => characterLine('merchant', gender, 'closed')),
+  merchant: byGender((gender, entry) => characterLine('merchant', gender, entry === 'expedition' ? 'expedition' : 'closed')),
   orders: byGender((gender, kind) => ['ready', 'pending', 'none'].includes(kind) ? characterLine('orders', gender, kind) : undefined),
 };

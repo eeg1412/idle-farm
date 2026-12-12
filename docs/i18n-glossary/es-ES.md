@@ -36,7 +36,7 @@
 | 高额订单 | Pedido de alto valor | 订单 | 自拟 |
 | 挑战订单 | Pedido de desafío | 订单 | 自拟 |
 | 行脚商 | Mercader | 角色 | 自拟 |
-| 开摊条件 | Apertura | 界面 | 自拟 |
+| 买卖条件 | Requisitos de comercio | 界面 | 自拟 |
 | 角色管理 | Personal | 界面 | 自拟 |
 | 经营 | Gestión | 界面 | 自拟 |
 | 统计 | Estadísticas | 界面 | 自拟 |

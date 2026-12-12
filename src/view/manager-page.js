@@ -1,6 +1,7 @@
 import { catalog, facilityOffer, stationRequirements } from '../game/world.js';
 import { marketRate } from '../game/market.js';
 import { merchantStatus } from '../game/merchant.js';
+import { expeditionStatus } from '../game/expedition.js';
 import { hasDeliverableOrder } from '../game/orders.js';
 import {
   giftAllProtectedItems, managerDailyAffinityCap, managerGiftLimit, managerGiftRemaining, managerIds,
@@ -171,8 +172,14 @@ function managerContextMessages(ui, id, help, researchReady, { role, gender }) {
     // On the recipe atlas, a research draw that can be afforded is pointed out on the research tab.
     return tab === '品种配方' && researchReady ? [characterHelpMessage(help(), [pageLabel('品质')])] : [];
   }
-  if (id === 'merchant' && !merchantStatus(world).unlocked) {
-    return [characterHelpMessage(help(), [t('help.emphasis.merchantConditions')])];
+  if (id === 'merchant') {
+    // Same tab choice as renderMerchant. The expedition tab has its own gate (production only), so the
+    // stall's opening line belongs to the buy and sell tabs.
+    if (!['买入', '卖出'].includes(ui.local.tab)) {
+      return expeditionStatus(world).unlocked ? []
+        : [characterHelpMessage(help('expedition'), [t('merchant.gate.expeditionTitle')])];
+    }
+    if (!merchantStatus(world).unlocked) return [characterHelpMessage(help('closed'), [t('help.emphasis.merchantConditions')])];
   }
   if (id === 'orders') {
     const { active } = world.orders;

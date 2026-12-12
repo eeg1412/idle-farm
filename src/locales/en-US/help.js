@@ -29,8 +29,8 @@ export default {
     chooseRecipe: 'Choose Recipe',
   },
   emphasis: {
-    // 用途：行脚商未开摊提示中额外标红的词，须与行脚商页「开摊条件」区块标题一致｜上限：全角 6／半角 12
-    merchantConditions: 'Opening Requirements',
+    // 用途：买卖未开放提示中额外标红的词，须与行脚商页买入／卖出条件卡标题（merchant.gate.title）一致｜上限：全角 6／半角 12
+    merchantConditions: "Trading Requirements",
   },
   // 用途：田地／畜牧／鱼塘／矿洞页尚无设施时提示中额外标红的词（未出现在正文中的词不显示）｜上限：每项全角 6／半角 12
   facilityEmphasis: {
@@ -996,8 +996,10 @@ export default {
     warehouseUp: 'The Warehouse price for 「{name}」 rose today. Press 「Sell」 to review the amount and price.',
     // 用途：机器人·配方图谱页签上提示普通研发点够研究｜上限：多行，单段建议全角 33 以内（管理员气泡）
     research: 'Research Points sufficient. Go to 「Research」 and press 「Research Once」.',
-    // 用途：机器人·行脚商未开摊｜上限：多行，单段建议全角 33 以内（管理员气泡）
-    merchant: 'The Traveling Merchant is closed. See the unmet 「Opening Requirements」 requirements.',
+    // 用途：机器人·买卖未开放（买入／卖出页签）｜上限：多行，单段建议全角 33 以内（管理员气泡）
+    merchant: "Trading is not open yet. See the unmet 「Trading Requirements」.",
+    // 用途：机器人·远征页签未开放（行脚商页「远征」页签，指向「远征条件」卡）｜上限：多行，单段建议全角 33 以内（管理员气泡）
+    merchantExpedition: "Expeditions are not open yet. See the unmet 「Expedition Requirements」.",
     orders: {
       // 用途：机器人·订单中心有可交付订单｜上限：多行，单段建议全角 33 以内（管理员气泡）
       ready: 'An order is ready. Open it and press 「Deliver」.',
@@ -1139,10 +1141,18 @@ export default {
       male: { ready: 'You have enough Research Points. In 「Research」, tap 「Research Once」.' },
     },
     merchant: {
-      // 用途：赛琳·行脚商未开摊｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      female: { closed: 'We’re still closed. See what’s missing under 「Opening Requirements」 and come back ready to trade!' },
-      // 用途：洛缇·行脚商未开摊｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      male: { closed: 'The stall is still closed. Check 「Opening Requirements」 below. Come back once you qualify.' },
+      // 用途：赛琳·买卖未开放（买入／卖出页签）｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      female: {
+        closed: "We can’t trade yet. See what’s missing under 「Trading Requirements」 and come back ready to deal!",
+        // 用途：赛琳·远征页签未开放（指向「远征条件」卡）｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        expedition: "The caravan isn’t ready yet. See what’s missing under 「Expedition Requirements」, then we set off!",
+      },
+      // 用途：洛缇·买卖未开放（买入／卖出页签）｜上限：多行，单段建议全角 33 以内（管理员气泡）
+      male: {
+        closed: "No trading yet, so hold off on picking goods. Check 「Trading Requirements」 below and come back once you qualify.",
+        // 用途：洛缇·远征页签未开放（指向「远征条件」卡）｜上限：多行，单段建议全角 33 以内（管理员气泡）
+        expedition: "The caravan isn’t ready. Check 「Expedition Requirements」 below. We leave once you qualify.",
+      },
     },
     orders: {
       female: {

@@ -90,8 +90,8 @@ export default {
     blocked: {
       // 用途：远征出发按钮灰显与确认区短提示（路线失效，284px，15px 字）｜上限：每行全角 18／半角 34，最多 2 行
       route: "Tuyến không khả dụng",
-      // 用途：远征出发按钮灰显与确认区短提示（尚未开摊，284px，15px 字）｜上限：每行全角 18／半角 34，最多 2 行
-      locked: "Thương nhân chưa mở hàng",
+      // 用途：远征出发按钮灰显与确认区短提示（远征尚未开放，284px，15px 字）｜上限：每行全角 18／半角 34，最多 2 行
+      locked: "Viễn hành chưa mở",
       // 用途：远征出发按钮灰显与确认区短提示（已有远征，284px，15px 字）｜上限：每行全角 18／半角 34，最多 2 行
       busy: "Đã có đoàn buôn",
       // 用途：远征出发按钮灰显与确认区短提示（每日次数用尽，284px，15px 字）｜上限：每行全角 18／半角 34，最多 2 行
@@ -141,8 +141,8 @@ export default {
     confirm: 'Xác nhận đổi hàng',
     // 用途：确认换货灰显时的红色原因浮字（宽约 284px，15px 字）｜上限：全角 18／半角 34
     usedUp: 'Hôm nay đã đổi hàng rồi',
-    // 用途：同上（未开摊）｜上限：全角 18／半角 34
-    notOpen: 'Thương nhân lưu động chưa mở quầy',
+    // 用途：同上（买卖未开放）｜上限：全角 18／半角 34
+    notOpen: "Mua bán chưa mở",
   },
   quantity: {
     // 用途：数量编辑行标题，pieces 为件数文字（卡内行标题区约 144px，16px 字）｜上限：全角 9／半角 16
@@ -249,17 +249,17 @@ export default {
   gate: {
     // 用途：远征页签未开放时的条件卡标题（无旁注，卡内宽约 280px，19px 字）｜上限：全角 14／半角 26
     expeditionTitle: "Điều kiện viễn hành",
-    // 用途：开摊条件卡标题（右侧另有旁注，标题区约 170px，19px 字）｜上限：全角 8／半角 16
-    title: 'Điều kiện mở quầy',
-    // 用途：开摊条件卡标题右侧旁注（约 90px，15px 字）｜上限：全角 6／半角 10
+    // 用途：买入／卖出页签的买卖条件卡标题（远征未开放时右侧另有旁注，标题区约 170px，19px 字）｜上限：全角 8／半角 16
+    title: "Điều kiện mua bán",
+    // 用途：买卖条件卡标题右侧旁注，仅远征未开放时显示（约 90px，15px 字）｜上限：全角 6／半角 10
     aside: 'Thương nhân chưa đến',
-    // 用途：开摊条件一，count 为种类数（卡内宽 280px，16px 字）｜上限：每行全角 17／半角 31，最多 2 行
+    // 用途：买卖条件一，count 为种类数（卡内宽 280px，16px 字）｜上限：每行全角 17／半角 31，最多 2 行
     production: 'Sản xuất {count} loại Nguyên liệu hoặc Bán thành phẩm',
-    // 用途：开摊条件一进度灰字，count 为已生产种类、target 为目标（280px，13px 字）｜上限：全角 21／半角 39
+    // 用途：买卖条件一进度灰字，count 为已生产种类、target 为目标（280px，13px 字）｜上限：全角 21／半角 39
     productionProgress: 'Đã sản xuất {count} / {target} loại',
-    // 用途：开摊条件二，amount 为缩写金额；\n 为固定换行（280px，16px 字）｜上限：每行全角 17／半角 31，最多 3 行
+    // 用途：买卖条件二，amount 为缩写金额；\n 为固定换行（280px，16px 字）｜上限：每行全角 17／半角 31，最多 3 行
     sales: 'Bán Nguyên liệu hoặc Bán thành phẩm trong Kho\nTổng thu trên {amount} vàng',
-    // 用途：开摊条件二进度灰字，amount 为缩写金额（280px，13px 字）｜上限：全角 21／半角 39
+    // 用途：买卖条件二进度灰字，amount 为缩写金额（280px，13px 字）｜上限：全角 21／半角 39
     salesProgress: 'Đã thu {amount} vàng',
   },
 };

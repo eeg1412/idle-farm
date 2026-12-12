@@ -268,6 +268,8 @@ function productionCondition(card, producedCount, target) {
 }
 
 function waitingForMerchant(ui, { producedCount, salesLevel12 }) {
+  // Once expeditions are open the merchant is already here, so the "not arrived" note is left out.
+  const arrived = expeditionStatus(ui.w).unlocked;
   const salesReady = salesLevel12 > merchantSalesGate;
   const salesTarget = compact(merchantSalesGate);
   const sales = compact(salesLevel12);
@@ -275,7 +277,7 @@ function waitingForMerchant(ui, { producedCount, salesLevel12 }) {
   const salesProgress = salesReady ? 1 : Number(salesLevel12) / Number(merchantSalesGate);
 
   ui.card((card) => {
-    card.heading(t('merchant.gate.title'), { size: 19, aside: t('merchant.gate.aside'), asideNoWrap: true });
+    card.heading(t('merchant.gate.title'), { size: 19, aside: arrived ? undefined : t('merchant.gate.aside'), asideNoWrap: true });
     productionCondition(card, producedCount, merchantProductionGate);
     gateCondition(card, t('merchant.gate.sales', { amount: salesTarget }),
       t('merchant.gate.salesProgress', { amount: salesAmount }), salesProgress, salesReady);
