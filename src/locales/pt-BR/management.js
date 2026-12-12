@@ -191,6 +191,12 @@ export default {
       net: 'Variação líquida',
     },
     marketDetail: {
+      tabs: {
+        // 用途：市场行情弹窗列表上方页签（两枚并排，每枚文字区约 130px，15px 字）｜上限：全角 8／半角 15
+        rising: "Em alta",
+        // 用途：同上｜上限：全角 8／半角 15
+        falling: "Em baixa",
+      },
       // 用途：市场行情无涨跌时的空状态（弹窗宽约 280px，16px 字）｜上限：全角 17／半角 31
       noChange: 'Sem variação de preços',
       // 用途：市场行情小标题，{day} 为日期（弹窗宽约 280px，18px 字）｜上限：全角 15／半角 28

@@ -4,7 +4,9 @@ import { estateSurpriseCooldownMaxMs, estateSurpriseDailyCap, normalizeEstateSur
 import { expeditionDailyCap, newExpedition, validExpeditionRoute } from '../game/expedition.js';
 import { managerDailyAffinityCap, managerIds, managerPassiveLevel, managerWishUnlockCount, newManagers,
   validManagerAffinityRemainder } from '../game/managers.js';
-import { validCalendarDay, validMarketRate } from '../game/market.js';
+import {
+  marketRisingSlots, restoreMarketRates, restoreNewItemBoosts, validCalendarDay, validMarketRate,
+} from '../game/market.js';
 import { merchantItemTier, merchantProductionGate, merchantPurchaseMultipliers, merchantSalesGate, newMerchant } from '../game/merchant.js';
 import { legacyGuideCompleted, taskCapsuleRewardTotal, taskCoinRewards } from '../game/objectives.js';
 import { restoreOrders } from '../game/orders.js';
@@ -376,7 +378,7 @@ export function initializeAccountSeed(world) {
   return world.accountSeed;
 }
 
-function marketRecord(value, unlocked, seed, warehouseLevel) {
+function marketRecord(value, unlocked, seed, promotionLevel, warehouseLevel) {
   if (value === null) return null;
   const { day, sequence, used, rates } = object(value, 'market');
   valid(validCalendarDay(day), 'market.day');
@@ -389,12 +391,14 @@ function marketRecord(value, unlocked, seed, warehouseLevel) {
   valid(seed !== null, 'market.seed');
   const ids = new Set(unlocked);
   const entries = Object.entries(object(rates, 'market.rates'));
-  const slotLimit = Math.max(1, Math.floor(ids.size / 10)) + warehouseLevel;
-  valid(entries.length >= 1 && entries.length <= slotLimit, 'market.rates');
+  // Older records also hold 0 and falling rates; they count toward the limit and are dropped on load,
+  // since falling rates are derived. A day may hold no rising rate when every free slot went to new items.
+  const slotLimit = marketRisingSlots(ids.size, promotionLevel) + warehouseLevel;
+  valid(entries.length <= slotLimit, 'market.rates');
   for (const [id, rate] of entries) {
     valid(ids.has(id) && validMarketRate(rate), `market.rates.${id}`);
   }
-  return { day, sequence, used, rates: Object.fromEntries(entries) };
+  return { day, sequence, used, rates: restoreMarketRates(Object.fromEntries(entries)) };
 }
 
 function merchantRecord(value, world, market, seed, warehouseRevenue, merchantLevel, convert) {
@@ -484,14 +488,15 @@ function merchantRecord(value, world, market, seed, warehouseRevenue, merchantLe
   return state;
 }
 
-function managerRecord(world, merchant, seed, warehouseRevenue, dailyCap, convert) {
+function managerRecord(world, merchant, seed, revenue, dailyCap, convert) {
   const legacy = !Object.hasOwn(world, 'managers');
   const managers = legacy ? newManagers(merchant.day, { legacyAllFemale: true }) : object(world.managers, 'managers');
   const { day, spent, roles } = managers;
   valid(day === null || validCalendarDay(day), 'managers.day');
   const amount = (value, field) => convert(legacy ? String(value) : value, `managers.${field}`);
   const savedSpent = amount(spent, 'spent');
-  valid(BigInt(savedSpent) <= BigInt(warehouseRevenue), 'managers.spent');
+  // Gifts are funded by all operating income of the run (warehouse, orders and expeditions).
+  valid(BigInt(savedSpent) <= BigInt(revenue), 'managers.spent');
   const affinitySpent = amount(Object.hasOwn(managers, 'affinitySpent') ? managers.affinitySpent : '0', 'affinitySpent');
   valid(BigInt(affinitySpent) <= BigInt(savedSpent) && BigInt(affinitySpent) <= BigInt(world.productionValue),
     'managers.affinitySpent');
@@ -536,20 +541,39 @@ function managerRecord(world, merchant, seed, warehouseRevenue, dailyCap, conver
   return { day, spent: savedSpent, affinitySpent, roles: savedRoles };
 }
 
+// Goods on the caravan's cart, already taken out of the warehouse. Records from before staged cargo carry none.
+function expeditionCargoRecord(expedition, convert) {
+  if (!Object.hasOwn(expedition, 'cargo')) return [];
+  const cargo = expedition.cargo;
+  valid(Array.isArray(cargo), 'expedition.cargo');
+  const seen = new Set();
+  return cargo.map((entry, index) => {
+    const field = `expedition.cargo.${index}`;
+    const { id, count } = object(entry, field);
+    valid(typeof id === 'string' && Object.hasOwn(catalog.items, id) && !seen.has(id), field + '.id');
+    seen.add(id);
+    return { id, count: convert(count, field + '.count', 1n) };
+  });
+}
+
 function expeditionRecord(world, convert) {
   if (!Object.hasOwn(world, 'expedition')) return newExpedition(world.merchant?.day ?? null);
   const { day, usedToday, active } = object(world.expedition, 'expedition');
   valid(day === null || validCalendarDay(day), 'expedition.day');
   valid(integer(usedToday, 'expedition.usedToday') <= expeditionDailyCap, 'expedition.usedToday');
-  if (active === null) return { day, usedToday, active };
+  const cargo = expeditionCargoRecord(world.expedition, convert);
+  // The remembered route; records from before it was saved carry none (null: the first route).
+  const routeId = world.expedition.routeId ?? null;
+  valid(routeId === null || validExpeditionRoute(routeId), 'expedition.routeId');
+  if (active === null) return { day, usedToday, routeId, cargo, active };
   const field = 'expedition.active';
-  const { routeId, startMs, endMs, cargoValue, coinReward, researchReward, capsuleReward } = object(active, field);
-  valid(validExpeditionRoute(routeId), field + '.routeId');
+  const { routeId: activeRoute, startMs, endMs, cargoValue, coinReward, researchReward, capsuleReward } = object(active, field);
+  valid(validExpeditionRoute(activeRoute), field + '.routeId');
   integer(startMs, field + '.startMs');
   valid(integer(endMs, field + '.endMs') > startMs, field + '.endMs');
   return {
-    day, usedToday, active: {
-      routeId, startMs, endMs,
+    day, usedToday, routeId, cargo, active: {
+      routeId: activeRoute, startMs, endMs,
       cargoValue: convert(cargoValue, field + '.cargoValue', 1n),
       coinReward: convert(coinReward, field + '.coinReward'),
       researchReward: convert(researchReward, field + '.researchReward'),
@@ -647,11 +671,11 @@ function amounts(world, convert, convertSigned) {
     return [id, { affinity: BigInt(convert(affinity ?? '0', `managers.roles.${id}.affinity`)) }];
   })) } };
   const market = Object.hasOwn(world, 'market') ? marketRecord(world.market, world.unlocked, accountSeed,
-    managerPassiveLevel(affinityWorld, 'warehouse')) : null;
+    tech.marketPromotion ?? 0, managerPassiveLevel(affinityWorld, 'warehouse')) : null;
   const stats = recordStats(world.stats, convert);
   const merchant = merchantRecord(world.merchant, world, market, accountSeed, stats.warehouseRevenue,
     managerPassiveLevel(affinityWorld, 'merchant'), convert);
-  const managers = managerRecord(world, merchant, accountSeed, stats.warehouseRevenue,
+  const managers = managerRecord(world, merchant, accountSeed, stats.revenue,
     managerDailyAffinityCap(affinityWorld), convert);
   const orders = orderRecord(world, merchant, market, convert);
   // Time capsules arrived without a schema bump; older records start both balances at zero.
@@ -691,6 +715,8 @@ function amounts(world, convert, convertSigned) {
     pendingTaskCapsules,
     challengeCapsuleItems: challengeCapsuleItemRecord(world),
     market,
+    // New item boosts arrived without a schema bump; older records read as none.
+    newItemBoosts: restoreNewItemBoosts(Object.hasOwn(world, 'newItemBoosts') ? world.newItemBoosts : null, world.unlocked),
     merchant,
     managers,
     orders,

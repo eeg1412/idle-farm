@@ -3,15 +3,15 @@ export default {
   expedition: {
     // 用途：远征顶部剩余发车行标题（206px，16px 字）｜上限：全角 12／半角 23
     departures: "Salidas restantes hoy",
-    // 用途：远征装货区标题，含货种上限（304px，19px 字）｜上限：全角 16／半角 29
-    cargo: "Carga (hasta 3 tipos)",
+    // 用途：远征装货区标题（304px，19px 字）｜上限：全角 16／半角 29
+    cargo: "Carga",
     // 用途：装货区一键按钮（约 145px，15px 字）｜上限：全角 9／半角 17
     auto: "Carga automática",
     // 用途：装货区清空按钮（约 145px，15px 字）｜上限：全角 9／半角 17
     clear: "Vaciar",
     // 用途：远征空货槽按钮（约 294px，18px 字）｜上限：全角 16／半角 29
     add: "+ Elegir carga",
-    // 用途：已装货槽右上角移除图标的控件名称，无可见文本；复用按钮文字约束（约 145px，15px 字）｜上限：全角 9／半角 17
+    // 用途：远征货物数量弹窗底栏移除按钮（与确认并排，文字区约 122px，16px 字）｜上限：全角 7／半角 13
     remove: "Quitar carga",
     // 用途：远征选货弹窗标题（192px，26px 字）｜上限：全角 7／半角 13
     choose: "Elegir carga",
@@ -29,6 +29,8 @@ export default {
     claim: "Cobrar recompensas",
     // 用途：远征货槽／数量/确认的留存变动提示，count 含数量单位（约 284px，13px 字）｜上限：每行全角 21／半角 39，最多 2 行
     reserve: "Usa {count} de la reserva",
+    // 用途：远征装货区已装货网格下方提示，车上有货时显示（304px，13px 字）｜上限：每行全角 23／半角 42，最多 2 行
+    onCart: "La carga ya salió del almacén; quitarla o vaciar la devuelve",
     // 用途：远征货值条下方满载提示（304px，13px 字）｜上限：每行全角 23／半角 42，最多 2 行
     full: "Límite de carga alcanzado",
     // 用途：远征货值进度条下方门槛与满载短文，min、cap 为缩写数字（304px，13px 字）｜上限：全角 23／半角 42
@@ -76,13 +78,13 @@ export default {
         // 用途：商路选择格内路线名，三格并排（格内文字区约 87px，13px 字，可换行）｜上限：每行全角 6／半角 12，最多 2 行
         name: "Puerto costero",
         // 用途：选中商路详情卡的等级条件，嵌在门槛行内（卡内约 288px，13px 字）｜上限：每行全角 22／半角 40，最多 2 行
-        rule: "Al menos 1 artículo de nivel 2 o 3",
+        rule: "Carga de nivel 1–3",
       },
       capital: {
         // 用途：商路选择格内路线名，三格并排（格内文字区约 87px，13px 字，可换行）｜上限：每行全角 6／半角 12，最多 2 行
         name: "Ruta de la capital",
         // 用途：选中商路详情卡的等级条件，嵌在门槛行内（卡内约 288px，13px 字）｜上限：每行全角 22／半角 40，最多 2 行
-        rule: "Solo productos de nivel 3",
+        rule: "Carga de nivel 1–3",
       },
     },
     blocked: {
@@ -245,6 +247,8 @@ export default {
     preparing: 'Preparando la operación…',
   },
   gate: {
+    // 用途：远征页签未开放时的条件卡标题（无旁注，卡内宽约 280px，19px 字）｜上限：全角 14／半角 26
+    expeditionTitle: "Requisitos de expedición",
     // 用途：开摊条件卡标题（右侧另有旁注，标题区约 170px，19px 字）｜上限：全角 8／半角 16
     title: 'Apertura',
     // 用途：开摊条件卡标题右侧旁注（约 90px，15px 字）｜上限：全角 6／半角 10

@@ -186,7 +186,7 @@ export default {
     // 用途：市场操纵｜上限：全角 18／半角 32
     marketManipulation: '일일 시세 갱신 횟수',
     // 用途：市场推广｜上限：全角 18／半角 32
-    marketPromotion: '시세 변동 시 가격 상승 확률',
+    marketPromotion: "가격 상승 품목 비율",
     // 用途：溢价销售｜上限：全角 18／半角 32
     premiumSales: '갱신 시 판매가 최대 배율',
     // 用途：商路调度｜上限：全角 18／半角 32

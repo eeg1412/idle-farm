@@ -186,7 +186,7 @@ export default {
     // 用途：市场操纵｜上限：全角 18／半角 32
     marketManipulation: 'Redefinições diárias de cotação',
     // 用途：市场推广｜上限：全角 18／半角 32
-    marketPromotion: 'Chance de aumento de preço nas oscilações',
+    marketPromotion: "Parcela de itens em alta",
     // 用途：溢价销售｜上限：全角 18／半角 32
     premiumSales: 'Multiplicador máximo de venda na nova cotação',
     // 用途：商路调度｜上限：全角 18／半角 32

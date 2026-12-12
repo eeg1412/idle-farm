@@ -186,7 +186,7 @@ export default {
     // 用途：市场操纵｜上限：全角 18／半角 32
     marketManipulation: 'Günlük piyasa yenileme hakkı',
     // 用途：市场推广｜上限：全角 18／半角 32
-    marketPromotion: 'Dalgalanmada fiyat artışı olasılığı',
+    marketPromotion: "Yükselen ürün oranı",
     // 用途：溢价销售｜上限：全角 18／半角 32
     premiumSales: 'Yeni piyasa tavan fiyat çarpanı',
     // 用途：商路调度｜上限：全角 18／半角 32

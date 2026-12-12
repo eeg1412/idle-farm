@@ -94,13 +94,13 @@
 ### 3.7 `warehouse` 仓库管理（薇珀 / 米昂）——「清仓门路」
 - **触发入口**：`generateRates`、`synchronizeMarket`、`resetMarket`、`marketForecast`（`src/game/market.js`）。
 - **规则**：
-  - 每日首次生成行情或玩家使用「市场操纵」手动重置行情时，先完整执行原有的基础行情抽取（`max(1, floor(unlocked.length / 10))` 项），原随机流 `market:<day>` 序列**完全不变**。
-  - 基础抽取完成后，若 `L > 0`，构造在库候选池 `inStockPool`：筛选 `world.unlocked` 中满足 `(world.inventory[id] ?? 0n) > 0n` 且**不在**基础已抽中列表中的品项，按 ID 字典序排序。
+  - 每日首次生成行情或玩家使用「市场操纵」手动重置行情时，先完整执行基础涨价名单抽取（[经营式样 §1.4a](../expansion/01-operations.md#14a-市场行情)），随机流 `market:<day>` 不受追加席位影响。
+  - 基础抽取完成后，若 `L > 0`，构造在库候选池 `inStockPool`：筛选 `world.unlocked` 中满足 `(world.inventory[id] ?? 0n) > 0n`、**不在**基础涨价名单中、且在该有效日没有生效中新品涨价的品项，按 ID 字典序排序。
   - 取额外名额 `extraCount = Math.min(L, inStockPool.length)`。
-  - 若 `extraCount > 0`，使用独立随机流 `accountRandom(accountSeed, 'market-warehouse:' + day, sequence)`，沿用与基础行情完全相同的三轮抽样逻辑（无放回抽 `extraCount` 项 → 按当前「市场推广」等级抽方向 → 按当前「溢价销售」等级抽幅度并折算 `positiveRate`），结果合并写入当日 `market.rates`。
+  - 若 `extraCount > 0`，使用独立随机流 `accountRandom(accountSeed, 'market-warehouse:' + day, sequence)` 无放回抽 `extraCount` 项，全部为涨价，不抽方向；每项按基础涨价名单相同规则从 10%–90% 九档抽原始正幅，按当前「溢价销售」等级折算 `positiveRate`，结果合并写入当日 `market.rates`。（[全品行情与远征出货口](2026-12-12-market-all-items-expedition-outlet.md)）
 - **次日预测（`marketForecast`）口径**：
   - 预测次日首次行情时，以**预测当刻**的 `world.inventory` 作为 `inStockPool` 输入并一并展示。若至次日首次行情生成时库存状态未变，结果完全一致；若次日开盘前库存发生变化，以次日生成当刻的实际库存为准。
-- **不改变**：单品售价上限、跌价倍率、`validMarketRate` 校验、本轮产值 100,000 解锁门槛均不变。
+- **不改变**：单品售价上限、跌价规则、`validMarketRate` 校验、本轮产值 100,000 解锁门槛均不变。
 
 ### 3.8 `merchant` 行脚商（赛琳 / 洛缇）——「熟客议价」
 - **触发入口**：行脚商完整进货与补货（`src/game/merchant.js`）；远征商队报价与出发结算（`src/game/expedition.js`）。
@@ -260,7 +260,7 @@ flowchart LR
 3. 料坊「精准省料」在 `amount === 1n` 时不返料，任何配方净材料消耗严格大于 0。
 4. 次日时空胶囊回礼触发条件固定为 `dailyGain >= 30_000n`，不随 `estate` 被动提高。
 5. 活动权益（`prestige-ledger.js`）与离线代管时长（`delegationLimitMs`）保持现行公式不变。
-6. 市场基础 10% 抽取的 `accountRandom` 随机流顺序与结果保持不变，`warehouse` 额外席位只从独立流追加。
+6. 市场基础涨价名单抽取的 `accountRandom` 随机流顺序与结果不受追加席位影响，`warehouse` 额外席位只从独立流追加。
 7. 存档 `schemaVersion=3`、`formatVersion=2` 与既有旧档白名单读档逻辑不变；0 级好感时全游戏数值与改版前逐字节一致。
 
 ---
@@ -270,7 +270,7 @@ flowchart LR
 - **全 0 级回归**：全部 13 岗位好感为 0 级时，生产周期、产量、行情、行脚商预算、研究概率、订单研发点、胶囊时长、售庄初始金币与改版前完全一致。
 - **逐岗位 1 级 / 5 级 / 10 级 / 15 级边界**：验证 `L=15` 与 `L=10` 效果完全一致，无越界溢出。
 - **小批量与整数边界**：`field`（2 件小麦触发变 3 件）、`refining`（1 件面包触发变 2 件）、`processing`（投入 1 件不返料、投入 2 件返 1 件、投入 3 件返 1 件）。
-- **仓库方案 B**：空仓不追加；有 3 种未上榜库存且 `L=10` 时只追加 3 项；重置行情按当刻库存重抽；不扰动基础 10% 名单。
+- **仓库方案 B**：空仓不追加；有 3 种未上榜库存且 `L=10` 时只追加 3 项；重置行情按当刻库存重抽；不扰动基础涨价名单；追加项全部为涨价。
 - **在线 / 离线 / 快进一致性**：`field`/`fish` 在 `capsules.js` 闭合快进为 O(1) 且不超时；`robot` 跨越 22:00/06:00 的离线结算按各批开批时刻准确区分提速与非提速。
 - **庄园与任务管理员边界**：`estate` 升至 10 级后，全员可涨至 450 点/日，但任意岗位当日仅涨满 300 点次日仍正常获得胶囊回礼；`tasks` 升至 10 级后，建筑加速每 100 胶囊快进 90 秒，定时挑战冷却加速仍为 100 胶囊/分钟。
 - **UI 实机检查**：在 320 逻辑宽竖屏下检查 13 个角色资料弹窗的「岗位专长」行无截断、无重叠、多语言切换正常。

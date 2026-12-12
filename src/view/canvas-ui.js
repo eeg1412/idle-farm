@@ -2,7 +2,7 @@ import { CanvasSource, Container, FillGradient, Graphics, ImageSource, Rectangle
 import data from '../content/game-data.json' with { type: 'json' };
 import { activeGuideTask } from '../game/objectives.js';
 import { managerDailyAffinityCap, managerIds, managerStatus } from '../game/managers.js';
-import { merchantStatus } from '../game/merchant.js';
+import { expeditionStatus, stagedCargo } from '../game/expedition.js';
 import { hasDeliverableOrder } from '../game/orders.js';
 import { capsulesPerMinute, capsuleStepDurationMs } from '../game/capsules.js';
 import { canSpawnEstateSurprise } from '../game/estate-surprise.js';
@@ -125,6 +125,8 @@ const uiIconKeys = new Set([...Object.keys(drawnIcons), 'nav-menu', 'nav-worksho
 ]);
 // Catalog item name, or empty text for an id outside the catalog.
 const itemTitle = (id) => Object.hasOwn(data.items, id) ? itemName(id) : '';
+// Goods are on the caravan's cart and it has not departed: the map's merchant stall shows a bubble.
+const merchantCartWaiting = (world) => stagedCargo(world).length > 0 && !world.expedition?.active;
 // Display title of the starter task shown on the estate's task board, if any.
 function guideTaskTitle(world) {
   const task = activeGuideTask(world);
@@ -3623,26 +3625,35 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         cursor += height + rowGap;
       },
       // uniformLabel: the whole list stays on one line and every label uses the smallest fitted size.
-      buttons(list, { style, size, compact = false, uniformLabel = false } = {}) {
+      // trailing: optional { icon, label, onClick } square icon button at the right end of the first row;
+      // the buttons share the remaining width.
+      buttons(list, { style, size, compact = false, uniformLabel = false, trailing } = {}) {
         if (dialogContent) list = list.filter((item) => closeOrBackRole(item.label, item.role) !== 'close' &&
           !(list.length === 1 && closeOrBackRole(item.label, item.role) === 'back'));
         if (!list.length) return;
         const segmented = style === 'segmented' || style === 'framed';
         const filter = style === 'filter';
         const gap = segmented || compact ? 2 : 6;
-        const count = compact ? Math.max(1, Math.floor((width + gap) / (36 + gap))) :
-          width >= 240 && scale() <= 1.6 ? 4 :
-          ((width >= 180 && segmented) || (width >= 225 && style === 'production')) && scale() <= 1.6 ? 3 : 2;
+        const trailingSize = trailing ? Math.max(44, Math.ceil(26 * scale())) : 0;
+        const trailingGap = trailing ? 6 : 0;
+        const rowWidth = width - trailingSize - trailingGap;
+        const count = compact ? Math.max(1, Math.floor((rowWidth + gap) / (36 + gap))) :
+          rowWidth >= 240 && scale() <= 1.6 ? 4 :
+          ((rowWidth >= 180 && segmented) || (rowWidth >= 225 && style === 'production')) && scale() <= 1.6 ? 3 : 2;
         const rowCount = Math.ceil(list.length / count);
         const perLine = uniformLabel ? list.length
           : compact ? Math.ceil(list.length / rowCount) : Math.min(count, list.length);
         const height = Math.max(size === 'large' ? 53 : filter ? (compact ? 44 : 43) : 48, Math.ceil(26 * scale()));
+        if (trailing) {
+          buttonAt(parent, x + width - trailingSize, cursor + (height - trailingSize) / 2, trailingSize, trailingSize,
+            trailing.label, trailing.onClick, { iconOnly: trailing.icon });
+        }
         for (let i = 0; i < list.length; i += perLine) {
           const part = list.slice(i, i + perLine);
-          const buttonWidth = (width - (part.length - 1) * gap) / part.length;
+          const buttonWidth = (rowWidth - (part.length - 1) * gap) / part.length;
           if (segmented) {
-            panel(parent, x, cursor + 1, width, height, 0xe9d7b9, null, height / 2);
-            panel(parent, x, cursor, width, height, palette.pale, palette.border, height / 2);
+            panel(parent, x, cursor + 1, rowWidth, height, 0xe9d7b9, null, height / 2);
+            panel(parent, x, cursor, rowWidth, height, palette.pale, palette.border, height / 2);
           }
           const optionsOf = (item) => ({
             emphasis: segmented || style === 'production', segment: segmented, compactLabel: compact, ...item,
@@ -3665,7 +3676,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       },
       // A tab is a string (shown, selected and reported as itself) or { key, label }: the label is
       // shown, while `selected`, `onSelect` and `indicatorTabs` use the key.
-      tabs(values, selected, onSelect, { keepScroll = false, sticky = false, style, size, compact, indicatorTabs } = {}) {
+      // trailing: optional { icon, label, onClick } icon button kept on the same row, right of the tabs.
+      tabs(values, selected, onSelect, { keepScroll = false, sticky = false, style, size, compact, indicatorTabs, trailing } = {}) {
         const choices = values.map((value) => {
           const key = typeof value === 'object' && value !== null ? value.key : value;
           const label = typeof value === 'object' && value !== null ? value.label : value;
@@ -3675,7 +3687,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
             indicator: indicatorTabs?.has(key),
           };
         });
-        const buttonOptions = { style, size, compact };
+        const buttonOptions = { style, size, compact, ...(trailing && { trailing }) };
         if (sticky && pinTabs) cursor += pinTabs(cursor, choices, buttonOptions);
         else ui.buttons(choices, buttonOptions);
       },
@@ -5336,7 +5348,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     };
   }
 
-  function scrollArea(parent, x, y, width, height, state, draw, bleed = 0, { captureFooter = false } = {}) {
+  // backdrop: fill behind sticky tab rows; matches the container colour so the pinned row shows no band.
+  function scrollArea(parent, x, y, width, height, state, draw, bleed = 0,
+    { captureFooter = false, backdrop = palette.paper } = {}) {
     const body = new Container();
     const mask = inkGraphics().rect(x - bleed, y, width + bleed * 2, height).fill(0xffffff);
     parent.addChild(body, mask);
@@ -5350,8 +5364,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       layer.mask = mask;
       const group = layoutUI(layer, x + 2, 4, width - 4, state, height);
       group.buttons(choices, buttonOptions);
-      const backdrop = panel(layer, x, 0, width, group.bottom, palette.paper, null, 0);
-      layer.setChildIndex(backdrop, 0);
+      const fill = panel(layer, x, 0, width, group.bottom, backdrop, null, 0);
+      layer.setChildIndex(fill, 0);
       const offset = pins.reduce((sum, pin) => sum + pin.height, 0);
       pins.push({ layer, top, offset, left: x, right: x + width, height: group.bottom });
       return group.bottom;
@@ -5477,7 +5491,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     delete locals[page].id;
     delete locals[page].positionedSourceId;
     delete locals[page].linkedResearchItem;
-    go(page, id === 'merchant' && expeditionRewardReady(world) ? { tab: '远征' } : undefined);
+    go(page, id === 'merchant' && (expeditionRewardReady(world) || merchantCartWaiting(world)) ? { tab: '远征' } : undefined);
   }
 
   function syncSceneTime(now) {
@@ -6038,7 +6052,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
 
   function estateArea(parent, geometry, researchReady, hasClaimableReturn) {
     const { width, height } = geometry;
-    const merchantUnlocked = merchantStatus(world).unlocked;
+    // The stall shows its open model once expeditions open; buying and selling keep their own gate.
+    const merchantUnlocked = expeditionStatus(world).unlocked;
     const managerGenders = estateManagerGenders(world);
     // Wish bubble icons stay in use while the map can show them, so the icon cache keeps them.
     for (const role of humanManagerIds) {
@@ -6054,6 +6069,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       researchReady,
       returnGiftSites: new Set(hasClaimableReturn ? ['operations'] : []),
       guideTaskName: guideTaskTitle(world),
+      merchantGuide: merchantCartWaiting(world) ? t('estate.merchantCart') : undefined,
       focusedIndex: focusIndex - firstControl,
     };
     const previous = retainedEstate;
@@ -6650,8 +6666,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       ordersReady: hasDeliverableOrder(world),
       merchantReady: merchantEntryIndicator(world),
       guideTaskId: activeGuideTask(world)?.id,
+      merchantCart: merchantCartWaiting(world),
       locale: getLocale(),
-      merchantUnlocked: merchantStatus(world).unlocked,
+      merchantUnlocked: expeditionStatus(world).unlocked,
       managerGenders: estateManagerGenders(world),
     };
   }
@@ -6816,7 +6833,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       const pad = 10;
       scrollArea(root, left + pad, boxY + headerHeight + 8, w - pad * 2,
         Math.max(1, boxHeight - headerHeight - 16), modal, modal.draw,
-        fullSheet ? Math.max(0, left + pad - boxLeft) : pad, { captureFooter: true });
+        fullSheet ? Math.max(0, left + pad - boxLeft) : pad, { captureFooter: true, backdrop: palette.card });
     }
     if (!onboardingUnderModal) {
       onboardingMount = undefined;

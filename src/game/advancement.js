@@ -8,8 +8,9 @@ const processingPerLevel = 50;
 const cyclePerLevel = 100;
 const yieldPerLevel = 200;
 
-export const marketBaseUpwardChance = 50;
-export const marketUpwardChancePerLevel = 1;
+// Share of unlocked items drawn into each day's rising list, in percent: 10 plus 1 per market promotion level.
+export const marketBaseRisingShare = 10;
+export const marketRisingSharePerLevel = 1;
 export const marketBaseMaximumIncrease = 90;
 export const marketMaximumIncreasePerLevel = 11;
 const merchantBaseMarkup = 200;
@@ -198,7 +199,7 @@ const effectDefinitions = {
   basicResearchRate: ['basicResearchRate', 100, 4, 'percent'],
   marketManipulation: ['marketResets', 0, 1, 'times'],
   marketForecast: ['marketForecast', 0, 1, 'none'],
-  marketPromotion: ['upwardChance', marketBaseUpwardChance, marketUpwardChancePerLevel, 'percent'],
+  marketPromotion: ['risingShare', marketBaseRisingShare, marketRisingSharePerLevel, 'percent'],
   premiumSales: ['maxPriceRate', 100 + marketBaseMaximumIncrease, marketMaximumIncreasePerLevel, 'multiplier', 100],
   merchantRestock: ['merchantRestocks', 0, 1, 'times'],
   merchantBargaining: ['merchantPriceRate', merchantBaseMarkup, -merchantMarkupReduction, 'multiplier', 100],

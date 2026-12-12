@@ -184,7 +184,7 @@ export default {
     // 用途：市场操纵｜上限：全角 18／半角 32
     marketManipulation: 'Cambios de precios por día',
     // 用途：市场推广｜上限：全角 18／半角 32
-    marketPromotion: 'Probabilidad de subida cuando el precio cambia',
+    marketPromotion: "Cuota de artículos al alza",
     // 用途：溢价销售｜上限：全角 18／半角 32
     premiumSales: 'Factor máximo de los nuevos precios',
     // 用途：商路调度｜上限：全角 18／半角 32

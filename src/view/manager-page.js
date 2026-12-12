@@ -157,11 +157,13 @@ function managerContextMessages(ui, id, help, researchReady, { role, gender }) {
     return messages;
   }
   if (id === 'warehouse') {
-    return Object.keys(world.market?.rates ?? {}).flatMap((key) => {
+    // Only price rises are reported; falls never queue a line. Candidates are today's market rates
+    // plus new item boosts, which marketRate also applies before the market gate.
+    const candidates = new Set([...Object.keys(world.market?.rates ?? {}), ...Object.keys(world.newItemBoosts ?? {})]);
+    return [...candidates].flatMap((key) => {
       const name = catalog.items[key] ? itemName(key) : undefined;
       const rate = marketRate(world, key);
-      return name && world.inventory[key] > 0n && rate !== 0
-        ? [{ ...characterHelpMessage(help(name, rate), [name]), ...(rate < 0 ? { expression: 'sad' } : {}) }] : [];
+      return name && world.inventory[key] > 0n && rate > 0 ? [characterHelpMessage(help(name, rate), [name])] : [];
     });
   }
   if (id === 'research') {

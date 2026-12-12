@@ -547,7 +547,7 @@ export default {
     // 用途：改良详情弹窗效果行标签（研究页对未单列说明的改良使用）｜上限：每行全角 12／半角 21，最多 2 行
     marketForecast: 'Yarının İlk Piyasası',
     // 用途：改良详情弹窗效果行标签（研究页对未单列说明的改良使用）｜上限：每行全角 12／半角 21，最多 2 行
-    upwardChance: 'Fiyat Artış Olasılığı',
+    risingShare: "Yükselen ürün oranı",
     // 用途：改良详情弹窗效果行标签（研究页对未单列说明的改良使用）｜上限：每行全角 12／半角 21，最多 2 行
     maxPriceRate: 'Tavan Fiyat Çarpanı',
     // 用途：改良详情弹窗效果行标签（研究页对未单列说明的改良使用）｜上限：每行全角 12／半角 21，最多 2 行

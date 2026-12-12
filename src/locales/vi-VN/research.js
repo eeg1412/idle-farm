@@ -184,7 +184,7 @@ export default {
     // 用途：市场操纵｜上限：全角 18／半角 32
     marketManipulation: 'Lượt đặt lại giá mỗi ngày',
     // 用途：市场推广｜上限：全角 18／半角 32
-    marketPromotion: 'Xác suất giá tăng khi biến động',
+    marketPromotion: "Tỷ lệ mặt hàng tăng giá",
     // 用途：溢价销售｜上限：全角 18／半角 32
     premiumSales: 'Hệ số giá bán tối đa của giá mới',
     // 用途：商路调度｜上限：全角 18／半角 32

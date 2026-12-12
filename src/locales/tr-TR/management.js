@@ -191,6 +191,12 @@ export default {
       net: 'Net Değişim',
     },
     marketDetail: {
+      tabs: {
+        // 用途：市场行情弹窗列表上方页签（两枚并排，每枚文字区约 130px，15px 字）｜上限：全角 8／半角 15
+        rising: "Yükselen",
+        // 用途：同上｜上限：全角 8／半角 15
+        falling: "Düşen",
+      },
       // 用途：市场行情无涨跌时的空状态（弹窗宽约 280px，16px 字）｜上限：全角 17／半角 31
       noChange: 'Fiyat değişikliği yok',
       // 用途：市场行情小标题，{day} 为日期（弹窗宽约 280px，18px 字）｜上限：全角 15／半角 28

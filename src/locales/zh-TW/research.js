@@ -186,7 +186,7 @@ export default {
     // 用途：市场操纵｜上限：全角 18／半角 32
     marketManipulation: '每日行情重置次數',
     // 用途：市场推广｜上限：全角 18／半角 32
-    marketPromotion: '行情波動時的漲價機率',
+    marketPromotion: "漲價名額比例",
     // 用途：溢价销售｜上限：全角 18／半角 32
     premiumSales: '新行情最高售價倍率',
     // 用途：商路调度｜上限：全角 18／半角 32

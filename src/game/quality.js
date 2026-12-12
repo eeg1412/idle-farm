@@ -2,6 +2,7 @@ import catalog from '../content/game-data.json' with { type: 'json' };
 import { accountRandom } from './account-random.js';
 import { researchUnlockChanceBasisPoints } from './advancement.js';
 import { managerPassiveLevel } from './manager-affinity.js';
+import { grantNewItemBoosts } from './market.js';
 import { addUnlockChallenge } from './orders.js';
 
 export const qualityDrawCost = 100n;
@@ -105,6 +106,8 @@ export function drawQuality(world, mode, expectedOffer) {
   if (newlyUnlocked.length) {
     world.unlocked = [...world.unlocked, ...newlyUnlocked];
     for (const id of newlyUnlocked) addUnlockChallenge(world, id);
+    // Every newly unlocked item, fixed unlocks included, sells at the new item boost today and tomorrow.
+    grantNewItemBoosts(world, newlyUnlocked);
   }
   return { count: offer.count, gains, unlocked: newlyUnlocked };
 }

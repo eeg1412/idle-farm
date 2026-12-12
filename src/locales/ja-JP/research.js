@@ -186,7 +186,7 @@ export default {
     // 用途：市场操纵｜上限：全角 18／半角 32
     marketManipulation: '1日の相場リセット回数',
     // 用途：市场推广｜上限：全角 18／半角 32
-    marketPromotion: '相場変動時の値上がり確率',
+    marketPromotion: "値上がり枠の割合",
     // 用途：溢价销售｜上限：全角 18／半角 32
     premiumSales: '新相場の最大売価倍率',
     // 用途：商路调度｜上限：全角 18／半角 32

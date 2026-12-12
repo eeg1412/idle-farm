@@ -147,7 +147,7 @@ function taskGuide(parent, name, width, height, buildingTop, signBottom, hudBott
     .stroke({ color: border, width: lineWidth });
   guide.addChild(frame);
   const caption = guide.addChild(new Text({
-    text: t('estate.guideTask', { name }),
+    text: name,
     style: {
       fontFamily: localeTypography().fontFamily,
       fontSize: Math.max(12, Math.min(15, Math.round(width * 0.036))), fontWeight: '800', fill: 0x412918,
@@ -166,7 +166,7 @@ let hoveredSite = null;
 
 export function mountEstateMap(parent, {
   width, insetTop, onOpen, bind, markDirty, getImage, loadImage, loadAtmosphereImage = loadImage,
-  researchReady, ordersReady, merchantReady, returnGiftSites, guideTaskName, focusedIndex, layoutOverrides, retainedAtmosphere,
+  researchReady, ordersReady, merchantReady, returnGiftSites, guideTaskName, merchantGuide, focusedIndex, layoutOverrides, retainedAtmosphere,
   weatherSession, getWeatherCloud, retainedWeather,
   merchantUnlocked = true, lightingEnabled = false,
   managerGenders, live3dEnabled = false, retainedLiveScenes, retainedRoaming,
@@ -427,7 +427,7 @@ export function mountEstateMap(parent, {
     function setGuide(name, focused) {
       guide?.layer.destroy({ children: true });
       guideName = name;
-      guide = name ? taskGuide(plaque, name, width, guideHeight, buildingTop, signBottom, hudBottom, focused) : undefined;
+      guide = name ? taskGuide(plaque, id === 'tasks' ? t('estate.guideTask', { name }) : name, width, guideHeight, buildingTop, signBottom, hudBottom, focused) : undefined;
       const top = Math.min(buildingTop, guide?.top ?? buildingTop);
       presentationTop = top;
       const bottom = Math.max(signBottom, buildingBottom, guide?.bottom ?? signBottom);
@@ -438,12 +438,15 @@ export function mountEstateMap(parent, {
       Object.assign(bounds, { left, top: hitTop + terrainTop, right, bottom: bottom + terrainTop });
     }
     focus.visible = index === focusedIndex;
-    setGuide(id === 'tasks' ? guideTaskName : undefined, focus.visible);
+    // Bubbles above a site: the starter task on the task board; on the merchant stall, a loaded but undeparted cart.
+    const siteGuide = (presentation) => id === 'tasks' ? presentation.guideTaskName
+      : id === 'merchant' ? presentation.merchantGuide : undefined;
+    setGuide(siteGuide({ guideTaskName, merchantGuide }), focus.visible);
     const updateHitArea = bind(hotspot, bounds.left, bounds.top, bounds.right - bounds.left, bounds.bottom - bounds.top,
       () => onOpen(id));
-    function setPresentation({ researchReady, ordersReady, merchantReady, returnGiftSites, guideTaskName, focusedIndex }) {
+    function setPresentation({ researchReady, ordersReady, merchantReady, returnGiftSites, guideTaskName, merchantGuide, focusedIndex }) {
       const focused = index === focusedIndex;
-      const name = id === 'tasks' ? guideTaskName : undefined;
+      const name = siteGuide({ guideTaskName, merchantGuide });
       marker.visible = Boolean(returnGiftSites?.has(id) || (id === 'research' && researchReady) ||
         (id === 'orders' && ordersReady) || (id === 'merchant' && merchantReady));
       if (name !== guideName || (guide && focus.visible !== focused)) {
@@ -452,7 +455,7 @@ export function mountEstateMap(parent, {
       }
       focus.visible = focused;
     }
-    setPresentation({ researchReady, ordersReady, merchantReady, returnGiftSites, guideTaskName, focusedIndex });
+    setPresentation({ researchReady, ordersReady, merchantReady, returnGiftSites, guideTaskName, merchantGuide, focusedIndex });
     // A still pointer gets no new pointerover when a layout replacement changes the plaque.
     const hover = (on) => {
       if (on) hoveredSite = id;
@@ -755,6 +758,7 @@ export function mountEstateMap(parent, {
   // Rebuilt terrain and retained buildings share the same light sample while a dialog pauses it.
   if (day) applyDaylight();
   let currentGuideTaskName = guideTaskName;
+  let currentMerchantGuide = merchantGuide;
   let viewportScroll;
   let preparedViewportHeight;
   let viewportDirty = true;
@@ -810,6 +814,8 @@ export function mountEstateMap(parent, {
       for (const entry of entries) entry.setPresentation(presentation);
       viewportDirty ||= currentGuideTaskName !== presentation.guideTaskName;
       currentGuideTaskName = presentation.guideTaskName;
+      viewportDirty ||= currentMerchantGuide !== presentation.merchantGuide;
+      currentMerchantGuide = presentation.merchantGuide;
     },
     // Opening retry: the failed assets have left the shared cache; their consumers load again.
     retryFailedAssets(keys) {

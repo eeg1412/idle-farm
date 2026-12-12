@@ -1,5 +1,6 @@
 import { merchantProductionGate, merchantSalesGate, merchantStatus, merchantTradeOffer } from '../game/merchant.js';
 import { managerStatus } from '../game/managers.js';
+import { expeditionStatus } from '../game/expedition.js';
 import { expeditionRewardReady, renderMerchantExpedition } from './merchant-expedition.js';
 import { compact } from './numbers.js';
 import { t } from '../i18n/index.js';
@@ -253,8 +254,20 @@ function tradeFooter(ui, editor) {
   });
 }
 
+// One gate condition: its text, a progress line (green with a tick once met) and the progress bar.
+function gateCondition(card, description, progress, fraction, complete) {
+  card.text(description);
+  card.text(progress + (complete ? ' ✓' : ''), { ...note, color: complete ? 0x297b34 : undefined });
+  card.goalProgress(fraction, { complete });
+}
+
+function productionCondition(card, producedCount, target) {
+  gateCondition(card, t('merchant.gate.production', { count: target }),
+    t('merchant.gate.productionProgress', { count: producedCount, target }),
+    producedCount / target, producedCount >= target);
+}
+
 function waitingForMerchant(ui, { producedCount, salesLevel12 }) {
-  const productionReady = producedCount >= merchantProductionGate;
   const salesReady = salesLevel12 > merchantSalesGate;
   const salesTarget = compact(merchantSalesGate);
   const sales = compact(salesLevel12);
@@ -263,27 +276,32 @@ function waitingForMerchant(ui, { producedCount, salesLevel12 }) {
 
   ui.card((card) => {
     card.heading(t('merchant.gate.title'), { size: 19, aside: t('merchant.gate.aside'), asideNoWrap: true });
-    const condition = (description, progress, fraction, complete) => {
-      card.text(description);
-      card.text(progress + (complete ? ' ✓' : ''), { ...note, color: complete ? 0x297b34 : undefined });
-      card.goalProgress(fraction, { complete });
-    };
-    condition(t('merchant.gate.production', { count: merchantProductionGate }),
-      t('merchant.gate.productionProgress', { count: producedCount, target: merchantProductionGate }),
-      producedCount / merchantProductionGate, productionReady);
-    condition(t('merchant.gate.sales', { amount: salesTarget }),
+    productionCondition(card, producedCount, merchantProductionGate);
+    gateCondition(card, t('merchant.gate.sales', { amount: salesTarget }),
       t('merchant.gate.salesProgress', { amount: salesAmount }), salesProgress, salesReady);
+  }, { padding: 12 });
+}
+
+// Expeditions open on the production condition alone.
+function waitingForExpedition(ui, { producedCount, requiredProduced }) {
+  ui.card((card) => {
+    card.heading(t('merchant.gate.expeditionTitle'), { size: 19 });
+    productionCondition(card, producedCount, requiredProduced);
   }, { padding: 12 });
 }
 
 export function renderMerchant(ui) {
   const status = merchantStatus(ui.w);
-  if (!status.unlocked) return waitingForMerchant(ui, status);
   const tab = tabKeys.includes(ui.local.tab) ? ui.local.tab : '远征';
+  // All three tabs always show; a tab whose feature is not open yet shows its own gate card.
   ui.row(t('merchant.balance'), coins(ui.w.coins), { ...compactRow, icon: 'coin' });
   ui.tabs(tabKeys.map((key) => ({ key, label: tabLabel(key) })), tab, ui.switchMerchantTab,
     { style: 'framed', sticky: true, indicatorTabs: expeditionRewardReady(ui.w) ? new Set(['远征']) : undefined });
-  if (tab === '远征') return renderMerchantExpedition(ui);
+  if (tab === '远征') {
+    const expedition = expeditionStatus(ui.w);
+    return expedition.unlocked ? renderMerchantExpedition(ui) : waitingForExpedition(ui, expedition);
+  }
+  if (!status.unlocked) return waitingForMerchant(ui, status);
   if (status.restocksRemaining > 0n) {
     ui.button(t('merchant.restock.button', { count: compact(status.restocksRemaining) }), () => restockDialog(ui));
   }

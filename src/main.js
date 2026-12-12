@@ -9,7 +9,7 @@ import {
 import { upgradeTech } from './game/advancement.js';
 import { localCalendarDay, resetMarket } from './game/market.js';
 import { buyMerchant, reserveMerchantSale, restockMerchant, sellMerchant, visitMerchant } from './game/merchant.js';
-import { claimExpedition, rushExpedition, startExpedition } from './game/expedition.js';
+import { claimExpedition, loadExpeditionCargo, rushExpedition, startExpedition } from './game/expedition.js';
 import { acceptOrder, deliverOfferedOrder, replaceOrder, rushOrder, rushChallengeCooldown } from './game/orders.js';
 import { applyOrderLines } from './game/order-plan.js';
 import {
@@ -109,14 +109,15 @@ const actions = {
   buyFacility, upgradeFacility, assignFacility, clearFacility, buyStation, upgradeStation, arrangeStation, clearStation,
   ...productionBatchActions,
   setStationPriority, reserve, sell, sellBatch, sellFarm, drawQuality, upgradeTech, resetMarket, updateSettings,
-  buyMerchant, sellMerchant, restockMerchant, visitMerchant, startExpedition, claimExpedition, rushExpedition,
+  buyMerchant, sellMerchant, restockMerchant, visitMerchant,
+  loadExpeditionCargo, startExpedition, claimExpedition, rushExpedition,
   ...orderActions,
   giftManager, giftAllManagers, claimManagerGift, claimAllManagerGifts, switchManagerAppearance,
   useCapsules, claimTaskCapsules, rushOrder, rushChallengeCooldown, applyOrderLines, completeIntro, claimEstateSurprise,
 };
 const merchantActions = new Set([
   'buyMerchant', 'sellMerchant', 'restockMerchant', 'visitMerchant', 'reserveMerchantSale',
-  'startExpedition', 'claimExpedition', 'rushExpedition',
+  'loadExpeditionCargo', 'startExpedition', 'claimExpedition', 'rushExpedition',
 ]);
 
 if (__DEV_TEST_MODE__) {
@@ -643,7 +644,9 @@ function dispatch(name, ...args) {
         if (name === 'giftManager') return { ok: false, toast, staleManagerGift: true };
         if (name === 'claimManagerGift') return { ok: false, toast };
         if (name === 'completeIntro' || name === 'claimEstateSurprise') return { ok: false, toast };
-        if (name === 'applyOrderLines' || name === 'startExpedition') return { ok: false, toast };
+        if (name === 'applyOrderLines' || name === 'startExpedition' || name === 'loadExpeditionCargo') {
+          return { ok: false, toast };
+        }
         if (name === 'claimAllManagerGifts') return { ok: false, message: joinToast(t('boot.toast.giftsChanged'), toast) };
         const message = ['sell', 'sellBatch', 'sellFarm', 'drawQuality', 'upgradeProductionBatch',
           'deliverOrder', 'deliverOfferedOrder', 'useCapsules', 'rushExpedition'].includes(name)

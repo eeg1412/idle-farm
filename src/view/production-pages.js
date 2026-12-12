@@ -50,11 +50,11 @@ const orderLineItems = new WeakMap();
 const orderTag = () => ({ label: t('production.common.orderTag'), tone: 'gold' });
 // Number of locked orders a line is planned for (its plan binding); 0 for an ordinary line.
 const planCount = (slot) => slot?.plans?.length ?? 0;
-const planTag = (count) => ({ label: t('production.common.planTag', { count }), tone: 'blue' });
+// Like the order badge, the plan badge carries no ×N count.
+const planTag = () => ({ label: t('production.common.planTag'), tone: 'blue' });
 // The order badge followed by the plan badge, each only when it applies.
 function lineTags(world, id, slot) {
-  const count = planCount(slot);
-  return [...(orderLine(world, id) ? [orderTag()] : []), ...(count ? [planTag(count)] : [])];
+  return [...(orderLine(world, id) ? [orderTag()] : []), ...(planCount(slot) ? [planTag()] : [])];
 }
 
 // The same tags as one text line for grids (minimal view, batch management): joined when both apply.
@@ -198,13 +198,6 @@ function purchaseReason(quote, coins, kind) {
 
 function replacementChoices(dialog, kind, choices, isSelected, onSelect) {
   const iconsOnly = dialog.w.settings.pickerIconsOnly;
-  dialog.iconButton(iconsOnly ? 'view-list' : 'view-grid',
-    t(iconsOnly ? 'production.choose.showDetails' : 'production.choose.showIcons'), async () => {
-    if (!await dialog.action('updateSettings', { pickerIconsOnly: !iconsOnly })) return;
-    dialog.local.scroll = 0;
-    dialog.local.indexKeyboard = 0;
-    dialog.refresh();
-  }, { align: 'right' });
   let assignments;
   if (!iconsOnly) {
     assignments = new Map();
@@ -214,11 +207,17 @@ function replacementChoices(dialog, kind, choices, isSelected, onSelect) {
     }
   }
   const { products, materials, counts } = orderItemTags(dialog.w);
+  const plans = planOrders(dialog.w, kind);
   const items = choices.map((id) => {
     const orderCount = counts.get(id) ?? 0;
+    const planned = plans.get(id)?.size ?? 0;
+    const order = orderCount > 0 ? t('production.choose.orderCount', { count: orderCount }) : null;
+    const plan = planned > 0 ? t('production.choose.planCount', { count: planned }) : null;
+    // Order and plan marks share one info line, joined when both apply.
+    const tag = order && plan ? t('production.common.tagJoin', { a: order, b: plan }) : order ?? plan;
     return {
       ...productionChoice(dialog.w, kind, id),
-      orderTags: orderCount > 0 ? [t('production.choose.orderCount', { count: orderCount })] : [],
+      orderTags: tag ? [tag] : [],
       selected: isSelected(id),
       guide: 'choice.' + id,
       ...(assignments && { assignmentSummary: t('production.choose.assignedCount', { count: compact(assignments.get(id) ?? 0) }) }),
@@ -228,6 +227,62 @@ function replacementChoices(dialog, kind, choices, isSelected, onSelect) {
   const orderRank = (item) => (products.has(item.id) ? 0 : materials.has(item.id) ? 1 : 2);
   items.sort((a, b) => orderRank(a) - orderRank(b));
   dialog.choiceGrid(items, onSelect, { iconsOnly });
+}
+
+// Distinct plan-bound order IDs per recipe over the lines of `kind`.
+function planOrders(world, kind) {
+  const plans = new Map();
+  const slots = (isWorkshop(kind) ? world.stations[kind] : world.facilities[kind]) ?? [];
+  for (const slot of slots) {
+    if (!slot?.recipe || !planCount(slot)) continue;
+    const orders = plans.get(slot.recipe) ?? new Set();
+    for (const order of slot.plans) orders.add(order);
+    plans.set(slot.recipe, orders);
+  }
+  return plans;
+}
+
+// Choice-grid filter keys; 'all' first and default.
+const choiceFilterKeys = ['all', 'rising', 'order', 'plan'];
+// Selected choice filter per entry (e.g. 'assign.C', 'batch.I'), kept for the game session only, not saved.
+const choiceFilters = new Map();
+
+// Draws the 「全部｜涨价｜订单｜排产」 row for `entry`, with the icon/detail view toggle at its right end,
+// and returns its selected key.
+function choiceFilterTabs(dialog, entry) {
+  const selected = choiceFilters.get(entry) ?? choiceFilterKeys[0];
+  const iconsOnly = dialog.w.settings.pickerIconsOnly;
+  const trailing = {
+    icon: iconsOnly ? 'view-list' : 'view-grid',
+    label: t(iconsOnly ? 'production.choose.showDetails' : 'production.choose.showIcons'),
+    onClick: async () => {
+      if (!await dialog.action('updateSettings', { pickerIconsOnly: !iconsOnly })) return;
+      dialog.local.scroll = 0;
+      dialog.local.indexKeyboard = 0;
+      dialog.refresh();
+    },
+  };
+  dialog.tabs(choiceFilterKeys.map((key) => ({ key, label: t('production.choose.filter.' + key) })), selected, (value) => {
+    choiceFilters.set(entry, value);
+    dialog.local.scroll = 0;
+    dialog.local.indexKeyboard = 0;
+    dialog.refresh();
+  }, { sticky: true, style: 'filter', compact: true, trailing });
+  return selected;
+}
+
+// Keeps the choices matching `filter`; order is unchanged.
+function filterChoices(world, kind, choices, filter) {
+  if (filter === 'rising') return choices.filter((id) => marketRate(world, id) > 0);
+  if (filter === 'order') {
+    const { counts } = orderItemTags(world);
+    return choices.filter((id) => (counts.get(id) ?? 0) > 0);
+  }
+  if (filter === 'plan') {
+    const plans = planOrders(world, kind);
+    return choices.filter((id) => plans.has(id));
+  }
+  return choices;
 }
 
 function isWorkshop(kind) {
@@ -303,8 +358,9 @@ function batchReplace(ui, kind, targets, source, action) {
       dlg.local.indexKeyboard = 0;
       dlg.refresh();
     }, { sticky: true, style: 'filter', compact: true });
-    const choices = workshop ? workshopRecipes(dlg, kind, filter)
-      : dlg.w.unlocked.filter((id) => catalog.items[id]?.kind === kind);
+    const choiceFilter = choiceFilterTabs(dlg, 'batch.' + kind);
+    const choices = filterChoices(dlg.w, kind, workshop ? workshopRecipes(dlg, kind, filter)
+      : dlg.w.unlocked.filter((id) => catalog.items[id]?.kind === kind), choiceFilter);
     if (!choices.length) {
       dlg.empty(t(workshop ? 'production.batch.noneRecipes' : 'production.batch.noneVarieties'));
       dlg.button(t('production.common.goResearch'), () => dlg.go('研究', { tab: '品质' }), confirm);
@@ -545,7 +601,8 @@ function chooseFacility(ui, kind, index) {
   ui.dialog(title, (dlg) => {
     const facility = dlg.w.facilities[kind][index];
     if (!facility) return;
-    const choices = dlg.w.unlocked.filter((id) => catalog.items[id]?.kind === kind);
+    const choiceFilter = choiceFilterTabs(dlg, 'assign.' + kind);
+    const choices = filterChoices(dlg.w, kind, dlg.w.unlocked.filter((id) => catalog.items[id]?.kind === kind), choiceFilter);
     const label = assignmentLabel(kind, Boolean(facility.batch));
     if (!choices.length) {
       dlg.text(t('production.choose.noneVarieties'));
@@ -935,13 +992,14 @@ function chooseRecipe(ui, kind, index, source) {
   ui.dialog(t('production.choose.recipe'), (dlg) => {
     const station = dlg.w.stations[kind][index];
     if (!station) return;
-    const choices = workshopRecipes(dlg, kind, sourceFilter);
     sourceTabs(dlg, sourceFilter, (value) => {
       sourceFilter = value;
       dlg.local.scroll = 0;
       dlg.local.indexKeyboard = 0;
       dlg.refresh();
     }, { sticky: true, style: 'filter', compact: true });
+    const choiceFilter = choiceFilterTabs(dlg, 'assign.' + kind);
+    const choices = filterChoices(dlg.w, kind, workshopRecipes(dlg, kind, sourceFilter), choiceFilter);
     if (!choices.length) {
       dlg.empty(t('production.choose.noneRecipes'));
       dlg.button(t('production.common.goResearch'), () => dlg.go('研究', { tab: '品质' }), confirm);

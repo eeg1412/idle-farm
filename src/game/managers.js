@@ -198,7 +198,8 @@ export function resetManagerRun(world) {
 }
 
 export function managerGiftRemaining(world) {
-  const balance = world.stats.warehouseRevenue - world.managers.spent;
+  // Every operating income of the run funds gifts: warehouse sales, orders and expeditions.
+  const balance = world.stats.revenue - world.managers.spent;
   return balance > 0n ? balance : 0n;
 }
 

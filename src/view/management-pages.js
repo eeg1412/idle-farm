@@ -1,7 +1,8 @@
 import { actualHourlyProduction, catalog, facilityOffer, farmSaleOffer, quantity, tradeOffer } from '../game/world.js';
-import { marketForecast, marketIsActive, marketRate, marketResetsRemaining, marketUnitPrice } from '../game/market.js';
+import { marketBoard, marketForecast, marketIsActive, marketRate, marketResetsRemaining, marketUnitPrice } from '../game/market.js';
 import { collectionTaskId, collectionTaskTiers, isDynamicCollectionTask, objectives, taskCoinRewards, taskProductionGates } from '../game/objectives.js';
 import { qualityDrawTaskTargets } from '../game/quality-tasks.js';
+import { unitPrice } from '../game/advancement.js';
 import { compact } from './numbers.js';
 import { showProductionChain } from './item-chain.js';
 import { guideNeedsCoins, guideResearchFocus } from './manager-help.js';
@@ -414,35 +415,60 @@ function showHourlyProduction(ui) {
   }, { sample: sampleHourlyProduction, sampleEveryMs: 3000 });
 }
 
-function marketRows(ui, rates, showPrice) {
-  const changes = Object.entries(rates).filter(([, rate]) => rate !== 0);
-  if (!changes.length) {
+// Market dialog tabs: board keys of marketBoard / marketForecast; labels come from the language pack.
+const marketTabs = ['rising', 'falling'];
+
+// Unit price at a forecast rate, rounded like marketUnitPrice (which uses today's rate).
+function forecastUnitPrice(world, id, rate) {
+  const price = unitPrice(world, id);
+  if (price === 0n) return 0n;
+  const rounded = (price * BigInt(100 + rate) + 50n) / 100n;
+  return rounded > 0n ? rounded : 1n;
+}
+
+// One day's rising or falling goods as the normal choice grid (icon, name, trade price, rate
+// badge); only visible cards load their icons. `forecast` prices the entries at their own rate.
+function marketGrid(ui, entries, forecast = false) {
+  if (!entries?.length) {
     ui.empty(t('management.warehouse.marketDetail.noChange'), { height: 72 });
     return;
   }
-  ui.scrollList(changes, (row, [id, rate], index) => {
-    row.row(itemName(id), showPrice ? t('management.units.coins', { amount: compact(marketUnitPrice(ui.w, id)) }) : null,
-      { compact: true, divider: index < changes.length - 1, icon: id, marketRate: rate });
-  });
+  ui.choiceGrid(entries.map(({ id, rate }) => ({
+    id, icon: id, label: itemName(id), marketRate: rate,
+    duration: t('management.units.coins', {
+      amount: compact(forecast ? forecastUnitPrice(ui.w, id, rate) : marketUnitPrice(ui.w, id)),
+    }),
+  })), undefined);
 }
 
 function showMarket(ui) {
   ui.dialog(t('management.warehouse.market'), (panel) => {
     if (!marketIsActive(panel.w)) return;
-    const { day, sequence, rates } = panel.w.market;
-    panel.heading(t('management.warehouse.marketDetail.today', { day }));
-    marketRows(panel, rates, true);
+    const board = marketBoard(panel.w);
+    if (!board) return;
+    const { day, sequence } = panel.w.market;
+    const tab = marketTabs.includes(panel.local.marketTab) ? panel.local.marketTab : 'rising';
+    // One tab choice covers today's board and the forecast below it.
+    panel.tabs(marketTabs.map((key) => ({ key, label: t('management.warehouse.marketDetail.tabs.' + key) })), tab, (key) => {
+      panel.local.marketTab = key;
+      panel.refresh();
+    }, { style: 'filter', compact: true });
+    panel.heading(t('management.warehouse.marketDetail.today', { day: board.day }));
+    marketGrid(panel, board[tab]);
     const forecast = marketForecast(panel.w);
     if (forecast) {
       panel.heading(t('management.warehouse.marketDetail.tomorrow', { day: forecast.day }));
-      marketRows(panel, forecast.rates, false);
+      marketGrid(panel, forecast[tab], true);
     }
     if (panel.w.tech.marketManipulation > 0) {
       const remaining = marketResetsRemaining(panel.w);
       panel.row(t('management.warehouse.marketDetail.resetsLeft'), t('management.units.times', { count: remaining }));
-      panel.button(t('management.warehouse.marketDetail.reset'), () => panel.action('resetMarket', day, sequence), {
-        tone: 'gold', disabled: remaining === 0, reason: t('management.warehouse.marketDetail.noResets'),
-      });
+      panel.button(t('management.warehouse.marketDetail.reset'), async () => {
+        // A reset keeps the chosen tab and brings the list back to its top.
+        if (!await panel.action('resetMarket', day, sequence) || !panel.isActive()) return;
+        panel.local.scroll = 0;
+        panel.refresh();
+      }, { tone: 'gold', disabled: remaining === 0, reason: t('management.warehouse.marketDetail.noResets') });
     }
   });
 }

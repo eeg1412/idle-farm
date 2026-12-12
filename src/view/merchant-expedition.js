@@ -1,12 +1,11 @@
 import { unitPrice } from '../game/advancement.js';
 import { expeditionCargoCandidates, expeditionCargoMaximum, expeditionOffer, expeditionOfferMatches,
-  expeditionDailyCap, expeditionRushCost, expeditionStatus, suggestExpeditionCargo } from '../game/expedition.js';
+  expeditionDailyCap, expeditionRushCost, expeditionStatus, stagedCargo, suggestExpeditionCargo } from '../game/expedition.js';
 import { capsuleRushCostAt } from '../game/orders.js';
 import { itemName } from '../i18n/game-text.js';
 import { t } from '../i18n/index.js';
 import { compact } from './numbers.js';
 
-const slotCount = 3;
 const routeIcon = (id) => `expedition-${id}`;
 const routeName = (id) => t(`merchant.expedition.routes.${id}.name`);
 const label = (key, data) => t(`merchant.expedition.${key}`, data);
@@ -15,8 +14,8 @@ const compactRow = { compact: true, noWrap: true };
 const min = (a, b) => a < b ? a : b;
 const pieces = (count) => t('merchant.pieces', { count: compact(count) });
 const coins = (value) => t('merchant.coins', { amount: compact(value) });
-const cargoFor = (draft) => draft.slots.filter(Boolean);
-const emptySlots = () => Array(slotCount).fill(null);
+// The goods on the caravan's cart (already taken out of the warehouse) in list order; the number of kinds is not
+// limited. The page keeps no copy of its own: every change is committed through loadExpeditionCargo.
 
 export function expeditionRewardReady(world) {
   const active = world?.expedition?.active;
@@ -70,20 +69,34 @@ function reserveNote(ui, offer, id) {
   if (count > 0n) ui.text(label('reserve', { count: pieces(count) }), note);
 }
 
-// Switching keeps the loaded goods the new route accepts: in slot order, each count is clamped to what still
-// fits after the goods kept before it; goods that no longer fit at all leave the list.
-function switchRoute(ui, draft, routeId) {
-  const world = ui.currentWorld();
-  const slots = emptySlots();
+// The cart's goods the route accepts: in list order, each count is clamped to what still fits after the goods
+// kept before it; goods that no longer fit at all leave the list.
+function routeCargo(world, routeId, cargo, productionValue) {
+  const kept = [];
   let removed = false;
-  for (const [index, entry] of draft.slots.entries()) {
-    if (!entry) continue;
-    const maximum = expeditionCargoMaximum(world, routeId, slots.filter(Boolean), entry.id);
+  for (const entry of cargo) {
+    const maximum = expeditionCargoMaximum(world, routeId, kept, entry.id, productionValue);
     if (maximum < 1n) removed = true;
-    else slots[index] = { id: entry.id, count: min(entry.count, maximum) };
+    else kept.push({ id: entry.id, count: min(entry.count, maximum) });
   }
+  return { cargo: kept, removed };
+}
+
+// The route the player last selected is saved with the cart; none saved (or unknown) means the first route.
+function savedRoute(world, routes) {
+  const saved = world.expedition?.routeId;
+  return (routes.find(({ id }) => id === saved) ?? routes[0]).id;
+}
+
+// Switching commits the clamped cart (the clamped-off pieces go back to the warehouse) together with the selected
+// route, which is saved; the route only changes once that commit succeeds.
+async function switchRoute(ui, draft, routeId) {
+  const world = ui.currentWorld();
+  const current = stagedCargo(world);
+  const { cargo, removed } = routeCargo(world, routeId, current, draft.productionValue);
+  if (!await ui.action('loadExpeditionCargo', cargo, routeId)) return ui.isActive() && ui.refresh();
+  if (!ui.isActive() || ui.local.expedition !== draft) return;
   draft.routeId = routeId;
-  draft.slots = slots;
   if (removed) ui.toast(label('routeRemoved'));
   ui.refresh();
 }
@@ -96,7 +109,7 @@ function renderRoutes(ui, draft, routes) {
     selected: draft.routeId === route.id,
   })), (item) => {
     if (!ui.isActive() || draft.routeId === item.id) return;
-    switchRoute(ui, draft, item.id);
+    void switchRoute(ui, draft, item.id);
   }, { columns: routes.length });
   const route = routes.find(({ id }) => id === draft.routeId);
   if (!route) return;
@@ -116,14 +129,14 @@ function isCurrent(world, draft, routeId) {
   return world.completedRuns === draft.run && !world.expedition?.active && draft.routeId === routeId;
 }
 
-function openCargoPicker(ui, draft, slotIndex) {
-  const { routeId } = draft;
+function openCargoPicker(ui, draft) {
+  const { routeId, productionValue } = draft;
   ui.dialog(() => label('choose'), (panel) => {
     if (!isCurrent(panel.w, draft, routeId)) return;
-    const cargo = cargoFor(draft);
+    const cargo = stagedCargo(panel.w);
     const selected = new Set(cargo.map(({ id }) => id));
     // Each row shows the pieces a pick loads and their value; the most valuable load comes first.
-    const candidates = expeditionCargoCandidates(panel.w, routeId, cargo)
+    const candidates = expeditionCargoCandidates(panel.w, routeId, cargo, productionValue)
       .filter(({ id, maximum }) => !selected.has(id) && maximum > 0n)
       .map((candidate) => {
         const count = fillCount(panel.w, candidate.maximum, candidate.id, candidate.inventory);
@@ -134,27 +147,30 @@ function openCargoPicker(ui, draft, slotIndex) {
     panel.scrollList(candidates, (cell, { id, count, load }) => {
       cell.card((card) => card.item(id, itemName(id),
         label('pickDetail', { pieces: pieces(count), amount: coins(load) }), { iconSize: 36 }),
-      { padding: 8, style: 'subtle', onClick: () => {
+      { padding: 8, style: 'subtle', onClick: async () => {
         const current = panel.currentWorld();
-        if (!panel.isActive() || !isCurrent(current, draft, routeId) || draft.slots[slotIndex]) return;
-        const maximum = expeditionCargoMaximum(current, routeId, cargoFor(draft), id);
+        const loaded = stagedCargo(current);
+        if (!panel.isActive() || !isCurrent(current, draft, routeId) || loaded.some((entry) => entry.id === id)) return;
+        const maximum = expeditionCargoMaximum(current, routeId, loaded, id, productionValue);
         if (maximum < 1n) return panel.refresh();
-        draft.slots[slotIndex] = { id, count: fillCount(current, maximum, id, current.inventory[id] ?? 0n) };
-        void panel.close();
+        const next = [...loaded, { id, count: fillCount(current, maximum, id, current.inventory[id] ?? 0n) }];
+        if (!await panel.action('loadExpeditionCargo', next)) return panel.isActive() && panel.refresh();
+        if (panel.isActive()) void panel.close();
       } });
     }, { virtual: { key: ({ id, count, load }) => `expedition:${id}:${count}:${load}` } });
   }, { available: (world) => isCurrent(world, draft, routeId) });
 }
 
-function openCargoQuantity(ui, draft, slotIndex) {
-  const { routeId } = draft;
-  const original = draft.slots[slotIndex];
-  const { id } = original;
-  let selected = original.count;
+function openCargoQuantity(ui, draft, id) {
+  const { routeId, productionValue } = draft;
+  const loaded = ui.isActive() ? stagedCargo(ui.currentWorld()).find((entry) => entry.id === id) : undefined;
+  if (!loaded) return;
+  let selected = loaded.count;
+  const onCart = (world) => isCurrent(world, draft, routeId) && stagedCargo(world).some((entry) => entry.id === id);
   ui.dialog(() => itemName(id), (panel) => {
-    if (!isCurrent(panel.w, draft, routeId)) return;
-    const cargo = cargoFor(draft);
-    const maximum = expeditionCargoMaximum(panel.w, routeId, cargo, id);
+    if (!onCart(panel.w)) return;
+    const cargo = stagedCargo(panel.w);
+    const maximum = expeditionCargoMaximum(panel.w, routeId, cargo, id, productionValue);
     const count = min(selected, maximum);
     const percent = maximum > 0n ? Number(count * 100n / maximum) : 0;
     panel.item(id, itemName(id), label('unitValue', { amount: coins(unitPrice(panel.w, id)) }), { iconSize: 42 });
@@ -171,55 +187,62 @@ function openCargoQuantity(ui, draft, slotIndex) {
           reason: t('merchant.quantity.percentEmpty'), onClick: () => setCount(at(value)) }))],
       { style: 'filter', compact: true });
     }
+    // Preview only: the dialog's count is committed by the confirm button.
     const draftCargo = cargo.map((entry) => entry.id === id ? { id, count } : entry);
-    if (count > 0n) reserveNote(panel, expeditionOffer(panel.w, routeId, draftCargo), id);
+    if (count > 0n) reserveNote(panel, expeditionOffer(panel.w, routeId, draftCargo, productionValue), id);
     else panel.text(label('noCargo'), note);
-    panel.footer((footer) => footer.button(t('common.confirm'), () => {
+    // Both buttons commit the whole cart with this good changed; the other goods stay as they are on the cart.
+    const commit = async (change) => {
       const current = panel.currentWorld();
-      if (!panel.isActive() || !isCurrent(current, draft, routeId) || draft.slots[slotIndex] !== original) return;
-      if (count > expeditionCargoMaximum(current, routeId, cargoFor(draft), id)) return panel.refresh();
-      draft.slots[slotIndex] = { id, count };
-      void panel.close();
-    }, { disabled: count === 0n, tone: 'gold' }));
-  }, { center: true, available: (world) => isCurrent(world, draft, routeId) });
+      if (!panel.isActive() || !onCart(current)) return;
+      const loaded = stagedCargo(current);
+      if (change === 'set' && count > expeditionCargoMaximum(current, routeId, loaded, id, productionValue)) {
+        return panel.refresh();
+      }
+      const next = change === 'remove' ? loaded.filter((entry) => entry.id !== id)
+        : loaded.map((entry) => entry.id === id ? { id, count } : entry);
+      if (!await panel.action('loadExpeditionCargo', next)) return panel.isActive() && panel.refresh();
+      if (panel.isActive()) void panel.close();
+    };
+    // The grid has no per-card remove control, so this dialog removes the good as well.
+    panel.footer((footer) => footer.buttons([
+      { label: label('remove'), onClick: () => commit('remove') },
+      { label: t('common.confirm'), tone: 'gold', disabled: count === 0n, onClick: () => commit('set') },
+    ]));
+  }, { center: true, available: onCart });
 }
 
+// Loaded goods as the icon-only choice grid (count on the info line below each icon); tapping one opens its
+// quantity dialog, where it can also be removed.
 function renderCargo(ui, draft, offer) {
-  const cargo = cargoFor(draft);
+  const cargo = stagedCargo(ui.w);
+  const submit = async (next) => {
+    if (!await ui.action('loadExpeditionCargo', next) && ui.isActive()) ui.refresh();
+  };
   ui.heading(label('cargo'), { size: 19 });
   ui.buttons([
     { label: label('auto'), onClick: () => {
-      if (!ui.isActive()) return;
-      const suggested = suggestExpeditionCargo(ui.currentWorld(), draft.routeId);
+      const current = ui.currentWorld();
+      if (!ui.isActive() || !isCurrent(current, draft, draft.routeId)) return;
+      const suggested = suggestExpeditionCargo(current, draft.routeId, draft.productionValue);
       if (!suggested.length) return ui.toast(label('noCargo'));
-      draft.slots = emptySlots();
-      for (const [index, entry] of suggested.entries()) draft.slots[index] = entry;
-      ui.refresh();
+      void submit(suggested.map(({ id, count }) => ({ id, count })));
     } },
     { label: label('clear'), disabled: !cargo.length, onClick: () => {
-      draft.slots = emptySlots();
-      ui.refresh();
+      if (!ui.isActive() || !stagedCargo(ui.currentWorld()).length) return;
+      void submit([]);
     } },
   ], { style: 'filter', compact: true });
-  for (const [index, entry] of draft.slots.entries()) {
-    if (!entry) {
-      ui.button(label('add'), () => openCargoPicker(ui, draft, index), {
-        disabled: offer.cargoValue >= offer.vCap, reason: label('full'),
-      });
-      continue;
-    }
-    const { id, count } = entry;
-    ui.card((card) => {
-      card.split((left) => left.item(id, itemName(id), pieces(count), { iconSize: 36 }),
-        (right) => right.text(compact(unitPrice(ui.w, id) * count), { align: 'right', rightInset: 33, wrap: false }),
-        { ratio: 0.67 });
-      reserveNote(card, offer, id);
-    }, { padding: 8, style: 'subtle', showArrow: false, onClick: () => openCargoQuantity(ui, draft, index),
-      cornerAction: { label: label('remove'), onClick: () => {
-        draft.slots[index] = null;
-        ui.refresh();
-      } } });
+  ui.button(label('add'), () => openCargoPicker(ui, draft), {
+    disabled: offer.cargoValue >= offer.vCap, reason: label('full'),
+  });
+  if (cargo.length) {
+    ui.choiceGrid(cargo.map(({ id, count }) => ({
+      id, icon: id, label: itemName(id), orderTags: [pieces(count)],
+    })), ({ id }) => openCargoQuantity(ui, draft, id), { iconsOnly: true });
+    ui.text(label('onCart'), note);
   }
+  reserveNote(ui, offer);
   const full = offer.cargoValue >= offer.vCap;
   ui.row(label('value'), `${compact(offer.cargoValue)} / ${compact(offer.vCap)}`, compactRow);
   // The tick marks the route's minimum value on the bar, which ends at the full-load cap.
@@ -230,11 +253,10 @@ function renderCargo(ui, draft, offer) {
 }
 
 function confirmDeparture(ui, draft, initial) {
-  const { routeId } = draft;
-  const cargo = cargoFor(draft);
+  const { routeId, productionValue } = draft;
   let expected = initial;
   ui.dialog(() => label('start'), (panel) => {
-    const actual = expeditionOffer(panel.w, routeId, cargo);
+    const actual = expeditionOffer(panel.w, routeId, undefined, productionValue);
     const inRun = isCurrent(panel.w, draft, routeId);
     if (inRun && actual.valid && !expeditionOfferMatches(actual, expected)) {
       expected = actual;
@@ -248,11 +270,10 @@ function confirmDeparture(ui, draft, initial) {
     panel.footer((footer) => footer.button(t('common.confirm'), async () => {
       const current = panel.currentWorld();
       if (!panel.isActive() || !isCurrent(current, draft, routeId)) return;
-      const latest = expeditionOffer(current, routeId, cargo);
+      const latest = expeditionOffer(current, routeId, undefined, productionValue);
       if (!expeditionOfferMatches(latest, expected)) return panel.refresh();
-      if (await panel.action('startExpedition', routeId, cargo, expected)) {
-        draft.slots = emptySlots();
-        if (panel.isActive()) void panel.close();
+      if (await panel.action('startExpedition', routeId, expected, productionValue) && panel.isActive()) {
+        void panel.close();
       }
     }, { tone: 'gold', disabled: Boolean(reason), reason }));
   }, { center: true, available: (world) => isCurrent(world, draft, routeId) });
@@ -260,8 +281,10 @@ function confirmDeparture(ui, draft, initial) {
 
 function renderWaitingExpedition(ui, status, draft) {
   const { routes, remainingToday } = status;
-  const offer = expeditionOffer(ui.w, draft.routeId, cargoFor(draft));
+  const offer = expeditionOffer(ui.w, draft.routeId, undefined, draft.productionValue);
   ui.row(label('departures'), `${remainingToday} / ${expeditionDailyCap}`, compactRow);
+  // Today's departures used up: a placeholder replaces routes, cargo and departure until the day changes.
+  if (remainingToday <= 0 && !stagedCargo(ui.w).length) return ui.empty(label('blocked.dailyLimit'));
   renderRoutes(ui, draft, routes);
   renderCargo(ui, draft, offer);
   const reason = blockedReason(offer);
@@ -336,15 +359,18 @@ function renderTravel(ui, { active, state }) {
 }
 
 export function renderMerchantExpedition(ui) {
-  const status = expeditionStatus(ui.w);
+  let status = expeditionStatus(ui.w);
   const run = ui.w.completedRuns;
+  // canvas-ui replaces the merchant page's locals whenever the page is left or its tab changes, so a missing
+  // draft marks an entry to this tab: the production value P is recorded here once and holds for the whole stay
+  // (rebuilds, closed dialogs and day changes keep it). A new run (farm sold) starts a new draft as well.
   if (ui.local.expedition?.run !== run) {
-    ui.local.expedition = { run, routeId: status.routes[0].id, slots: emptySlots() };
+    const productionValue = ui.w.productionValue;
+    ui.local.expedition = { run, routeId: savedRoute(ui.w, status.routes), productionValue };
   }
   const draft = ui.local.expedition;
+  // Route terms (minimum value on the route card) follow the same fixed P as the cargo bar.
+  status = expeditionStatus(ui.w, draft.productionValue);
   if (status.state === 'idle') renderWaitingExpedition(ui, status, draft);
-  else {
-    if (draft.slots.some(Boolean)) draft.slots = emptySlots();
-    renderTravel(ui, status);
-  }
+  else renderTravel(ui, status);
 }

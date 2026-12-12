@@ -1,27 +1,26 @@
 import { unitPrice } from './advancement.js';
 import { grantCapsules } from './capsules.js';
 import { managerPassiveLevel } from './managers.js';
-import { validCalendarDay } from './market.js';
-import { merchantItemTier, merchantStatus } from './merchant.js';
-import { capsuleRushCostAt } from './orders.js';
+import { marketRate, validCalendarDay } from './market.js';
+import { merchantItemTier, merchantProductionGate } from './merchant.js';
+import { capsuleRushCostAt, orderItemTags } from './orders.js';
 import { settleProduction } from './world.js';
 
 export const expeditionDailyCap = 3;
-const cargoLimit = 3;
 const allTiers = Object.freeze([1, 2, 3]);
 const routeConfigs = Object.freeze({
   suburb: Object.freeze({
-    id: 'suburb', durationMs: 7_200_000, allowedTiers: allTiers, requireHighTier: false,
+    id: 'suburb', durationMs: 7_200_000, allowedTiers: allTiers,
     minFloor: 200_000n, minRateBp: 100n, coinRateBp: 13_000n,
     researchMin: 60n, researchMax: 100n, capsuleMin: 0n, capsuleMax: 0n,
   }),
   harbor: Object.freeze({
-    id: 'harbor', durationMs: 14_400_000, allowedTiers: allTiers, requireHighTier: true,
+    id: 'harbor', durationMs: 14_400_000, allowedTiers: allTiers,
     minFloor: 500_000n, minRateBp: 200n, coinRateBp: 11_500n,
     researchMin: 160n, researchMax: 260n, capsuleMin: 60n, capsuleMax: 100n,
   }),
   capital: Object.freeze({
-    id: 'capital', durationMs: 28_800_000, allowedTiers: Object.freeze([3]), requireHighTier: false,
+    id: 'capital', durationMs: 28_800_000, allowedTiers: allTiers,
     minFloor: 1_000_000n, minRateBp: 400n, coinRateBp: 11_000n,
     researchMin: 220n, researchMax: 360n, capsuleMin: 160n, capsuleMax: 260n,
   }),
@@ -33,7 +32,7 @@ export const validExpeditionRoute = (id) => typeof id === 'string' && Object.has
 const routeFor = (id) => validExpeditionRoute(id) ? routeConfigs[id] : undefined;
 
 export function newExpedition(day = null) {
-  return { day, usedToday: 0, active: null };
+  return { day, usedToday: 0, routeId: null, cargo: [], active: null };
 }
 
 function expeditionRecord(world) {
@@ -48,12 +47,28 @@ export function synchronizeExpedition(world, day) {
   return changed;
 }
 
+// Selling the farm clears the warehouse; goods on the cart go with it and are not returned.
 export function resetExpeditionRun(world) {
-  world.expedition = { ...expeditionRecord(world), active: null };
+  world.expedition = { ...expeditionRecord(world), cargo: [], active: null };
 }
 
-function valueBounds(world, route) {
-  const vMin = max(route.minFloor, world.productionValue * route.minRateBp / 10_000n);
+// Goods on the caravan's cart: already taken out of the warehouse, kept until departure or unloading.
+export function stagedCargo(world) {
+  return world.expedition?.cargo ?? [];
+}
+
+function stagedCount(world, id) {
+  return stagedCargo(world).find((entry) => entry.id === id)?.count ?? 0n;
+}
+
+// What a cargo line may draw on: the warehouse stock plus the pieces of that item already on the cart.
+function loadable(world, id) {
+  return (world.inventory[id] ?? 0n) + stagedCount(world, id);
+}
+
+// P is the production value the expedition page fixed on entry; callers without one use the current value.
+function valueBounds(route, productionValue) {
+  const vMin = max(route.minFloor, productionValue * route.minRateBp / 10_000n);
   return { vMin, vCap: vMin * 3n };
 }
 
@@ -61,16 +76,27 @@ function specialtyMultiplier(world) {
   return BigInt(100 + 3 * managerPassiveLevel(world, 'merchant'));
 }
 
-export function expeditionStatus(world) {
+// Distinct tier 1 and 2 items really completed this run, as the merchant's production condition counts them.
+function producedCount(world) {
+  return Object.values(world.merchant?.produced ?? {}).filter((tier) => tier <= 2).length;
+}
+
+// Expeditions open on the production condition alone; warehouse sales do not count.
+function expeditionUnlocked(world) {
+  return producedCount(world) >= merchantProductionGate;
+}
+
+export function expeditionStatus(world, productionValue = world.productionValue) {
   const { day, usedToday, active } = expeditionRecord(world);
   const remainingMs = active ? Math.max(0, active.endMs - world.clockMs) : 0;
   const multiplier = specialtyMultiplier(world);
   return {
-    unlocked: Boolean(world.merchant && merchantStatus(world).unlocked), day, usedToday,
+    unlocked: expeditionUnlocked(world), producedCount: producedCount(world), requiredProduced: merchantProductionGate,
+    day, usedToday, cargo: stagedCargo(world),
     remainingToday: Math.max(0, expeditionDailyCap - usedToday), active,
     state: !active ? 'idle' : remainingMs > 0 ? 'active' : 'ready', remainingMs,
     routes: Object.values(routeConfigs).map((route) => ({
-      ...route, ...valueBounds(world, route),
+      ...route, ...valueBounds(route, productionValue),
       researchMin: route.researchMin * multiplier / 100n, researchMax: route.researchMax * multiplier / 100n,
       capsuleMin: route.capsuleMin * multiplier / 100n, capsuleMax: route.capsuleMax * multiplier / 100n,
     })),
@@ -78,7 +104,7 @@ export function expeditionStatus(world) {
 }
 
 function cargoEntries(world, route, cargo) {
-  if (!Array.isArray(cargo) || cargo.length > cargoLimit) return { reason: 'cargo', entries: [] };
+  if (!Array.isArray(cargo)) return { reason: 'cargo', entries: [] };
   const entries = [];
   const seen = new Set();
   for (const line of cargo) {
@@ -89,7 +115,7 @@ function cargoEntries(world, route, cargo) {
     const tier = merchantItemTier(id);
     if (!route.allowedTiers.includes(tier)) return { reason: 'tier', entries: [] };
     seen.add(id);
-    const inventory = world.inventory[id] ?? 0n;
+    const inventory = loadable(world, id);
     const reserved = world.reserves[id] ?? 0n;
     const reserveAffected = min(inventory, reserved) - min(max(0n, inventory - count), reserved);
     const unit = unitPrice(world, id);
@@ -105,10 +131,10 @@ function fitsValueCap(entries, cargoValue, vCap) {
   return entries.some(({ unit }) => cargoValue - unit < vCap);
 }
 
-export function expeditionOffer(world, routeId, cargo) {
+export function expeditionOffer(world, routeId, cargo = stagedCargo(world), productionValue = world.productionValue) {
   const route = routeFor(routeId);
   const { day, usedToday, active } = expeditionRecord(world);
-  const { vMin, vCap } = route ? valueBounds(world, route) : { vMin: 0n, vCap: 0n };
+  const { vMin, vCap } = route ? valueBounds(route, productionValue) : { vMin: 0n, vCap: 0n };
   const { reason: cargoReason, entries } = route ? cargoEntries(world, route, cargo) : { reason: 'route', entries: [] };
   const cargoValue = entries.reduce((sum, entry) => sum + entry.value, 0n);
   const effectiveValue = min(cargoValue, vCap);
@@ -116,12 +142,11 @@ export function expeditionOffer(world, routeId, cargo) {
     .map(({ id, reserveAffected: count }) => ({ id, count }));
   let reason = cargoReason;
   if (route && !reason) {
-    if (!world.merchant || !merchantStatus(world).unlocked) reason = 'locked';
+    if (!expeditionUnlocked(world)) reason = 'locked';
     else if (active) reason = 'busy';
     else if (usedToday >= expeditionDailyCap) reason = 'dailyLimit';
     else if (entries.some(({ count, inventory }) => count > inventory)) reason = 'stock';
     else if (!fitsValueCap(entries, cargoValue, vCap)) reason = 'cap';
-    else if (entries.length && route.requireHighTier && !entries.some(({ tier }) => tier >= 2)) reason = 'highTier';
     else if (cargoValue < vMin) reason = 'value';
   }
   let coinReward = 0n;
@@ -158,23 +183,26 @@ export function expeditionOfferMatches(actual, expected) {
 
 function cargoMaximum(cargo, vCap, id, inventory, unit) {
   const other = cargo.filter((entry) => entry.id !== id);
-  if (other.length >= cargoLimit || other.some((entry) => entry.unit > vCap)) return 0n;
+  if (other.some((entry) => entry.unit > vCap)) return 0n;
   const remaining = vCap - other.reduce((sum, entry) => sum + entry.value, 0n);
   if (remaining <= 0n || unit <= 0n) return 0n;
   if (unit > vCap) return other.length ? 0n : min(inventory, 1n);
   return min(inventory, (remaining + unit - 1n) / unit);
 }
 
-export function expeditionCargoMaximum(world, routeId, cargo, id) {
+export function expeditionCargoMaximum(world, routeId, cargo, id, productionValue = world.productionValue) {
   const route = routeFor(routeId);
   if (!route?.allowedTiers.includes(merchantItemTier(id))) return 0n;
   const { reason, entries } = cargoEntries(world, route, cargo);
   if (reason) return 0n;
-  return cargoMaximum(entries, valueBounds(world, route).vCap, id, world.inventory[id] ?? 0n, unitPrice(world, id));
+  return cargoMaximum(entries, valueBounds(route, productionValue).vCap, id, loadable(world, id), unitPrice(world, id));
 }
 
+// Items in the warehouse or on the cart, each with its loadable count (warehouse plus cart).
 function rankedCargo(world, route, available) {
-  return Object.entries(world.inventory).flatMap(([id, inventory]) => {
+  const ids = new Set([...Object.keys(world.inventory), ...stagedCargo(world).map(({ id }) => id)]);
+  return [...ids].flatMap((id) => {
+    const inventory = loadable(world, id);
     const tier = merchantItemTier(id);
     const quantity = available(id, inventory);
     if (quantity <= 0n || !route.allowedTiers.includes(tier)) return [];
@@ -186,50 +214,100 @@ function rankedCargo(world, route, available) {
   });
 }
 
-export function expeditionCargoCandidates(world, routeId, cargo = []) {
+export function expeditionCargoCandidates(world, routeId, cargo = stagedCargo(world),
+  productionValue = world.productionValue) {
   const route = routeFor(routeId);
   if (!route) return [];
   const { reason, entries } = cargoEntries(world, route, cargo);
   if (reason) return [];
-  const { vCap } = valueBounds(world, route);
+  const { vCap } = valueBounds(route, productionValue);
   return rankedCargo(world, route, (_id, inventory) => inventory)
     .map(({ id, tier, inventory, unit, value }) => ({
       id, tier, inventory, unit, value, maximum: cargoMaximum(entries, vCap, id, inventory, unit),
     }));
 }
 
-export function suggestExpeditionCargo(world, routeId) {
+// Products of lines that carry an order plan binding (the "planned ×N" badge).
+function plannedProducts(world) {
+  const ids = new Set();
+  for (const group of [world.facilities, world.stations]) {
+    for (const slots of Object.values(group ?? {})) {
+      for (const slot of slots ?? []) if (slot?.plans?.length && slot.recipe) ids.add(slot.recipe);
+    }
+  }
+  return ids;
+}
+
+// One-tap loading: unlocked items with stock above their reserve, leaving out products of accepted,
+// undelivered orders and products of planned lines. Deepest fall first, highest rise last (a new item boost
+// counts at its rate); ties by loadable value descending, then by ID. Each item fills what is left of the cap;
+// a first item whose single piece exceeds the cap travels as one piece. A total under the minimum is still
+// returned. Manual loading is not limited by these exclusions.
+export function suggestExpeditionCargo(world, routeId, productionValue = world.productionValue) {
   const route = routeFor(routeId);
   if (!route) return [];
-  const candidates = rankedCargo(world, route, (id, inventory) => max(0n, inventory - (world.reserves[id] ?? 0n)));
-  const required = route.requireHighTier ? candidates.find((candidate) => candidate.tier >= 2) : null;
-  if (route.requireHighTier && !required) return [];
-  const selected = (required ? [required, ...candidates.filter((candidate) => candidate !== required)] : candidates)
-    .slice(0, cargoLimit);
-  const { vCap } = valueBounds(world, route);
+  const unlocked = new Set(world.unlocked);
+  const ordered = orderItemTags(world).products;
+  const planned = plannedProducts(world);
+  const candidates = rankedCargo(world, route, (id, inventory) =>
+    !unlocked.has(id) || ordered.has(id) || planned.has(id) ? 0n : max(0n, inventory - (world.reserves[id] ?? 0n)))
+    .filter(({ unit }) => unit > 0n)
+    .map((candidate) => ({ ...candidate, rate: marketRate(world, candidate.id) }))
+    .sort((a, b) => {
+      if (a.rate !== b.rate) return a.rate - b.rate;
+      if (a.value !== b.value) return a.value > b.value ? -1 : 1;
+      return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+    });
+  const { vCap } = valueBounds(route, productionValue);
   const cargo = [];
-  let remaining = vCap;
-  for (const { id, unit, quantity } of selected) {
-    if (remaining <= 0n) break;
-    let count = min(quantity, remaining / unit);
-    if (count === 0n && remaining === vCap) count = 1n;
+  let loaded = 0n;
+  for (const { id, unit, quantity } of candidates) {
+    if (loaded >= vCap) break;
+    let count = min(quantity, (vCap - loaded) / unit);
+    if (count === 0n && cargo.length === 0) count = 1n;
     if (count === 0n) continue;
     cargo.push({ id, count });
-    remaining -= count * unit;
+    loaded += count * unit;
   }
   return cargo;
 }
 
-export function startExpedition(world, routeId, cargo, expectedOffer) {
-  const offer = expeditionOffer(world, routeId, cargo);
+// The selected route is remembered (routeId; null means the first route): passing routeId also selects it.
+// Replaces the whole cart: the goods on it go back to the warehouse, then the new list is taken out. An empty
+// list unloads the cart. Each line may use the warehouse stock plus that item's pieces already on the cart; any
+// malformed line, an item the caravan does not carry, a line over that amount, a travelling caravan or locked
+// expeditions refuse the whole change and leave the world as it was.
+export function loadExpeditionCargo(world, cargo, routeId) {
+  if (routeId !== undefined && !validExpeditionRoute(routeId)) return false;
+  if (!expeditionUnlocked(world) || expeditionRecord(world).active || !Array.isArray(cargo)) return false;
+  // Once today's departures are used up nothing more is loaded; emptying the cart stays allowed.
+  if (cargo.length && expeditionRecord(world).usedToday >= expeditionDailyCap) return false;
+  const seen = new Set();
+  for (const line of cargo) {
+    const { id, count } = line ?? {};
+    if (typeof id !== 'string' || typeof count !== 'bigint' || count <= 0n || seen.has(id) ||
+        !allTiers.includes(merchantItemTier(id)) || count > loadable(world, id)) return false;
+    seen.add(id);
+  }
+  for (const { id, count } of stagedCargo(world)) world.inventory[id] = (world.inventory[id] ?? 0n) + count;
+  const loaded = cargo.map(({ id, count }) => ({ id, count }));
+  for (const { id, count } of loaded) world.inventory[id] -= count;
+  world.expedition = { ...expeditionRecord(world), cargo: loaded, ...(routeId !== undefined && { routeId }) };
+  return true;
+}
+
+// Departs with the goods on the cart, valued against the production value P the page fixed on entry.
+export function startExpedition(world, routeId, expectedOffer, productionValue) {
+  if (typeof productionValue !== 'bigint' || productionValue < 0n ||
+      productionValue > world.productionValue) return false;
+  const offer = expeditionOffer(world, routeId, stagedCargo(world), productionValue);
   if (!expeditionOfferMatches(offer, expectedOffer)) return false;
   const startMs = world.clockMs;
   const endMs = startMs + routeFor(routeId).durationMs;
   if (!Number.isSafeInteger(startMs) || startMs < 0 || !Number.isSafeInteger(endMs)) return false;
-  for (const { id, count } of offer.cargo) world.inventory[id] -= count;
   const { cargoValue, coinReward, researchReward, capsuleReward } = offer;
   world.expedition = {
-    ...expeditionRecord(world), usedToday: offer.usedToday + 1,
+    ...expeditionRecord(world), usedToday: offer.usedToday + 1, cargo: [],
     active: { routeId, startMs, endMs, cargoValue, coinReward, researchReward, capsuleReward },
   };
   settleProduction(world);
@@ -240,6 +318,10 @@ export function startExpedition(world, routeId, cargo, expectedOffer) {
 function payExpedition(world, state) {
   const { routeId, coinReward, researchReward, capsuleReward } = state.active;
   world.coins += coinReward;
+  // Expedition proceeds are operating income; they stay out of production value, warehouse, order and
+  // merchant sales.
+  world.stats.revenue += coinReward;
+  world.stats.lifetimeRevenue += coinReward;
   world.basicResearchPoints += researchReward;
   if (capsuleReward > 0n) grantCapsules(world, capsuleReward);
   world.expedition = { ...state, active: null };

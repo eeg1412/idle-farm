@@ -187,7 +187,7 @@ export default {
     // 用途：市场操纵｜上限：全角 18／半角 32
     marketManipulation: "Réinitialisations quotidiennes des cours",
     // 用途：市场推广｜上限：全角 18／半角 32
-    marketPromotion: "Probabilité d’une hausse des prix",
+    marketPromotion: "Part d’articles en hausse",
     // 用途：溢价销售｜上限：全角 18／半角 32
     premiumSales: "Multiplicateur maximal du prix de vente",
     // 用途：商路调度｜上限：全角 18／半角 32
