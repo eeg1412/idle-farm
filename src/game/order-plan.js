@@ -17,15 +17,16 @@ import {
 //
 // Rate model: rates are full-speed items per hour x 10^12 at the slot's current level, floored per
 // line. For each upstream item x, consumers before their inputs, the supply S(x) after the plan is the
-// rate of every slot making x (priority slots included) plus the plan's new lines for x. The target
-// D(x) is the full-speed draw of x (rate x input / output) by the counted consumers after the plan:
-// every slot whose recipe takes x and either carries the order tag (its recipe is a product or
-// material of a locked order, this one included) or has manual priority, plus the plan's new lines.
+// rate of every slot making x (priority slots included) plus the plan's new lines for x, minus the
+// lines it takes down. The target D(x) is the full-speed draw of x (rate x input / output) by the
+// counted consumers after the plan: every slot whose recipe takes x and either carries the order tag
+// (its recipe is a product or material of a locked order, this one included) or has manual priority,
+// plus the plan's new lines, minus the lines it takes down.
 // A slot the plan takes from the pool stops drawing on its old recipe's inputs. A shortfall of at most
 // one unit per line making x reads as covered.
 //
 // Arranging T >= E product lines (T above zero) takes slots from the same candidate pools in selection
-// order, in three steps: step 0, the T - E new product lines; step A (chain complete), in topological
+// order, in three steps (step B runs per item inside the upstream step below): step 0, the T - E new product lines; step A (chain complete), in topological
 // order, one line for every upstream item without any line; step B (balance), in topological order,
 // lines for each upstream item x until S(x) plus the line count making x reaches D(x), or one round of
 // batches (sum of per-batch outputs of the lines making x) reaches need(x).
@@ -38,40 +39,46 @@ import {
 //
 // Slots with manual priority (stations only) are never chosen and never taken down.
 //
-// Candidate slots of a kind, in selection order: idle slots (no recipe, no batch); then surplus
-// lines of other orders; then the other slots without order tag (waiting for inputs, then running by
-// least progress). Within idle and other slots, higher level first, then lower index; surplus lines
-// follow the take-down order below. Surplus lines are judged once on the current world for each item
-// x in another locked order's inputs that is no locked order's product and not in this order's chain:
-// supply S(x) is the full-speed rate of every slot making x, consumption C(x) the full-speed draw of x
-// by every slot whose recipe takes x (rate x input / output). Walking the non-priority slots making x
-// in take-down order, a slot is surplus while the remaining rate plus the remaining line count stays
-// at or above C(x); the walk stops at the first slot that is not.
+// Bindings (docs/tasks/2026-12-12-order-plan-binding.md): slot.plans lists the locked order IDs a
+// slot was planned for (decimal strings, BigInt ascending, no duplicates; absent when empty or when
+// the slot has no recipe). A slot is removable for order O when its bindings are exactly {O} and it
+// has no manual priority. Only removable lines of this order are ever taken down; slots bound to
+// other orders keep their lines and their bindings.
+//
+// Candidate slots of a kind, in selection order: idle slots (no recipe, no batch); then the other
+// slots without order tag and without bindings (waiting for inputs, then running by least progress).
+// Within each, higher level first, then lower index. Slots the plan takes down carry this order's
+// binding and order tag, so they are never candidates. The trials for max use the same pools.
 //
 // The plan picks T, the product's total line count; E is the lines it has now (rootRange.current).
-// The range runs from min (E when another locked order's chain also holds the product; otherwise the
-// product's lines on priority slots, zero when it has none) to max. Counts are tried one by one from
-// max(E, 1) up to capacity (the number of slots of the product's kind), stopping at the first count
-// that is not fully balanced; max is the last fully balanced count. When E is above zero and T = E is
-// not fully balanced (chain complete or not), max is E and the plan is 'ok' with the real lines it
-// could arrange. When E is zero: T = 1 not chain complete gives 'noSlot' with short = the missing of
-// T = 1 (no extra); T = 1 chain complete but not fully balanced gives max = 1. The recommended T is E
-// clamped to the range.
+// The range runs from min = E - (the product's removable lines for this order) to max. Counts are
+// tried one by one from max(E, 1) up to capacity (the number of slots of the product's kind),
+// stopping at the first count that is not fully balanced; max is the last fully balanced count. When E
+// is above zero and T = E is not fully balanced (chain complete or not), max is E and the plan is 'ok'
+// with the real lines it could arrange. When E is zero: T = 1 not chain complete gives 'noSlot' with
+// short = the missing of T = 1 (no extra); T = 1 chain complete but not fully balanced gives max = 1.
+// The recommended T is E clamped to the range.
 //
-// T = 0 = E: no change.
+// Product step: T < E takes E - T removable product lines down in take-down order (idle slots first,
+// then running ones by least progress, lower level first, then higher index first); T > E is step 0;
+// T = E leaves the product as it is. Lines are added (steps 0, A and B) only when T >= 1 and T >= E.
 //
-// T >= E, T above zero: steps 0, A and B above. No line is taken down.
+// Upstream step, after step A, in topological order (all consumers of x already counted, the plan's
+// take-downs no longer supplying or drawing, its new lines supplying and drawing): when lines may be
+// added and S(x) + L(x) < D(x), step B adds lines for x. Otherwise the removable lines of x for this
+// order are checked in take-down order: a line is taken down while (S(x) - its rate) + (L(x) - 1)
+// stays at or above D(x), its rate leaving S(x) and its draw leaving the targets of its inputs; the
+// check stops at the first line that does not pass. An item is either added to or trimmed, never
+// both. Trimming runs for every T, T = E and T = 0 included.
 //
 // short (Array<{ kind, count }>: missing and extra added per kind, kinds in first-shortfall order)
-// comes with an 'ok' plan when the chosen T is above zero and not fully balanced (the short of that
-// T), or else when T = max above zero and max is below capacity (the short of T = max + 1, with
-// shortNext: true). An empty short brings neither field.
-//
-// T < E: E - T product lines are taken down, idle slots first, then running ones by least progress,
-// lower level first, then higher index first. Upstream lines stay as they are.
+// comes with an 'ok' plan when the chosen T is above zero, at least E and not fully balanced (the
+// short of that T), or else when T = max above zero and max is below capacity (the short of T = max +
+// 1, with shortNext: true). An empty short brings neither field; T < E never brings it.
 //
 // A change { kind, index, from, to } arranges `to` on the slot; `to` null takes the line `from` down.
-// Changes run take-downs first, then arrangements.
+// Changes run take-downs first, then arrangements; then the arranged slots are bound to {this order}
+// and every other bound slot whose recipe is in this order's chain gains this order's binding.
 
 const facilityKinds = new Set(['C', 'L', 'F', 'M']);
 const slotKinds = new Set([...facilityKinds, 'I', 'P']);
@@ -152,19 +159,10 @@ function countedDraw(world, tags) {
 }
 
 const tagged = (tags, slot) => [slot.recipe, slot.batch?.id].some((id) => id && (tags.products.has(id) || tags.materials.has(id)));
-
-// Items in the chains of the locked orders other than `orderId` (their products and all inputs).
-function otherOrderItems(world, orderId) {
-  const items = new Set();
-  const pending = world.orders.active.filter((order) => order.status === 'locked' && order.id !== orderId).map((order) => order.item);
-  while (pending.length) {
-    const id = pending.pop();
-    if (items.has(id) || !catalog.items[id]) continue;
-    items.add(id);
-    pending.push(...Object.keys(catalog.items[id].inputs ?? {}));
-  }
-  return items;
-}
+const bound = (slot) => Boolean(slot.plans?.length);
+// Bound to exactly {orderId} and no manual priority (see the header).
+const removable = (slot, orderId) => slot.priority !== true && slot.plans?.length === 1 && slot.plans[0] === orderId;
+const byOrderId = (a, b) => { const x = BigInt(a); const y = BigInt(b); return x < y ? -1 : x > y ? 1 : 0; };
 
 // Take-down order: idle slots first, then running slots by least progress at the world clock; lower
 // level first, then higher index first.
@@ -186,57 +184,20 @@ function removalCompare(world) {
   };
 }
 
-// Non-priority slots making `id`, in take-down order.
-function removalOrder(world, kind, id) {
+// Removable slots of order `orderId` making `id` (see the header), in take-down order.
+function removalOrder(world, kind, id, orderId) {
   return slotGroup(world, kind).map((slot, index) => ({ slot, index }))
-    .filter(({ slot }) => slot.recipe === id && slot.priority !== true)
+    .filter(({ slot }) => slot.recipe === id && removable(slot, orderId))
     .sort(removalCompare(world));
 }
 
-// Surplus lines of other orders (see the header), judged once on the current world: item -> its
-// surplus slots in take-down order. `exclude` is this order's chain.
-function surplusLines(world, tags, exclude) {
-  const supply = new Map();
-  const draw = new Map();
-  for (const kind of slotKinds) {
-    for (const slot of slotGroup(world, kind)) {
-      const id = slot.recipe;
-      if (!id || !catalog.items[id]) continue;
-      const rate = lineFor(world, kind, id, slot.level ?? '1').rate;
-      supply.set(id, (supply.get(id) ?? 0n) + rate);
-      const output = BigInt(catalog.items[id].output);
-      for (const [input, amount] of Object.entries(catalog.items[id].inputs ?? {})) {
-        draw.set(input, (draw.get(input) ?? 0n) + rate * BigInt(amount) / output);
-      }
-    }
-  }
-  const surplus = new Map();
-  for (const id of tags.materials) {
-    if (tags.products.has(id) || exclude.has(id)) continue;
-    const kind = slotKind(id);
-    if (!kind) continue;
-    const consumed = draw.get(id) ?? 0n;
-    let rate = supply.get(id) ?? 0n;
-    let lines = BigInt(slotGroup(world, kind).filter((slot) => slot.recipe === id).length);
-    const spare = [];
-    for (const entry of removalOrder(world, kind, id)) {
-      const left = rate - lineFor(world, kind, id, entry.slot.level ?? '1').rate;
-      if (left + lines - 1n < consumed) break;
-      rate = left;
-      lines -= 1n;
-      spare.push(entry);
-    }
-    if (spare.length) surplus.set(id, spare);
-  }
-  return surplus;
-}
-
-// Candidates of `kind` in selection order (see the header); slots with manual priority never.
-function candidatePool(world, kind, tags, surplus) {
+// Candidates of `kind` in selection order (see the header); slots with manual priority, order tag or
+// bindings never.
+function candidatePool(world, kind, tags) {
   const tier = (slot) => !slot.batch ? (slot.recipe ? 1 : 0) : 2;
   const clock = BigInt(world.clockMs);
   const free = slotGroup(world, kind).map((slot, index) => ({ slot, index }))
-    .filter(({ slot }) => slot.priority !== true && !tagged(tags, slot));
+    .filter(({ slot }) => slot.priority !== true && !tagged(tags, slot) && !bound(slot));
   free.sort((a, b) => {
     const tiers = tier(a.slot) - tier(b.slot);
     if (tiers) return tiers;
@@ -251,9 +212,7 @@ function candidatePool(world, kind, tags, surplus) {
     if (levels) return levels > 0n ? 1 : -1;
     return a.index - b.index;
   });
-  const spare = [...surplus].filter(([id]) => slotKind(id) === kind).flatMap(([, entries]) => entries)
-    .sort(removalCompare(world));
-  return [...free.filter(({ slot }) => tier(slot) === 0), ...spare, ...free.filter(({ slot }) => tier(slot) !== 0)];
+  return [...free.filter(({ slot }) => tier(slot) === 0), ...free.filter(({ slot }) => tier(slot) !== 0)];
 }
 
 // Full-speed rate, line count and one-round batch output of every slot already making `id`.
@@ -273,24 +232,20 @@ function existingLines(world, id) {
   return { rate, lines, round };
 }
 
-// Arranges the product at `total` lines (see the header): new product and upstream lines from the
-// pools, or product lines taken down when `total` is below the existing count. `missing` and `extra`
-// map a kind to the virtual lines of steps 0 and A and of step B, in first-shortfall order (both empty
-// when taking down). Chosen entries carry the item the change concerns and `to` (null for a take-down).
+// Arranges the product at `total` lines (see the header): the product step (new lines from the pools,
+// or removable product lines taken down when `total` is below the existing count), step A when lines
+// may be added, then the upstream step (step B or trimming per item). `missing` and `extra` map a kind
+// to the virtual lines of steps 0 and A and of step B, in first-shortfall order (both empty when no
+// line may be added). Chosen entries carry the item the change concerns and `to` (null for a
+// take-down).
 function allocate(world, plan, total) {
-  const { root, items, need, existing, pools, tags, medians } = plan;
+  const { root, items, need, existing, pools, tags, medians, orderId } = plan;
   const chosen = [];
   const missing = new Map();
   const extra = new Map();
   const rootKind = slotKind(root);
   const current = Number(existing.get(root).lines);
-  if (total < current) {
-    for (const entry of removalOrder(world, rootKind, root).slice(0, current - total)) {
-      chosen.push({ kind: rootKind, entry, item: root, to: null });
-    }
-    return { chosen, missing, extra };
-  }
-  if (total === 0) return { chosen, missing, extra };
+  const growing = total >= 1 && total >= current;
   const taken = new Map();
   const draw = new Map(plan.draw);
   const shift = (kind, id, level, sign) => {
@@ -319,15 +274,38 @@ function allocate(world, plan, total) {
     state.round += line.output;
     shift(state.kind, state.id, level, 1n);
   };
-  // Step 0: the new product lines.
+  // Takes the existing removable line `entry` of `state` down: it no longer supplies nor draws.
+  const remove = (state, entry) => {
+    const level = entry.slot.level ?? '1';
+    const line = lineFor(world, state.kind, state.id, level);
+    state.rate -= line.rate;
+    state.lines -= 1n;
+    state.round -= line.output;
+    shift(state.kind, state.id, level, -1n);
+    chosen.push({ kind: state.kind, entry, item: state.id, to: null });
+  };
+  // Product step: removable product lines taken down, or step 0 (the new product lines).
   const rootState = states.get(root);
-  for (let count = current; count < total; count += 1) add(rootState, missing);
+  if (total < current) {
+    for (const entry of removalOrder(world, rootKind, root, orderId).slice(0, current - total)) remove(rootState, entry);
+  } else {
+    for (let count = current; count < total; count += 1) add(rootState, missing);
+  }
   const upstream = items.filter((id) => id !== root).map((id) => states.get(id));
   // Step A: one line for every upstream item without any line.
-  for (const state of upstream) if (state.lines === 0n) add(state, missing);
-  // Step B: the balance.
+  if (growing) for (const state of upstream) if (state.lines === 0n) add(state, missing);
+  // Upstream step: step B (the balance) or trimming, per item in topological order.
   for (const state of upstream) {
-    while (state.rate + state.lines < (draw.get(state.id) ?? 0n) && state.round < need.get(state.id)) add(state, extra);
+    const target = () => draw.get(state.id) ?? 0n;
+    if (growing && state.rate + state.lines < target()) {
+      while (state.rate + state.lines < target() && state.round < need.get(state.id)) add(state, extra);
+      continue;
+    }
+    for (const entry of removalOrder(world, state.kind, state.id, orderId)) {
+      const rate = lineFor(world, state.kind, state.id, entry.slot.level ?? '1').rate;
+      if (state.rate - rate + state.lines - 1n < target()) break;
+      remove(state, entry);
+    }
   }
   // Group the changes by item: product first, then upstream in topological order; within an item,
   // selection order (the sort is stable).
@@ -377,6 +355,21 @@ function executeChanges(world, changes) {
   return true;
 }
 
+// Mutates `world`; runs on the copy after executeChanges (docs/tasks/2026-12-12-order-plan-binding.md
+// rule 2). Every arranged slot is bound to {order} alone. Every other slot whose recipe is in the
+// order's chain (product and inputs, as orderItemTags) and whose bindings are non-empty and lack the
+// order gains it, manual priority stations included; unbound slots stay unbound.
+function bindOrderLines(world, order, planned) {
+  for (const { kind, index, to } of planned) if (to !== null) slotGroup(world, kind)[index].plans = [order.id];
+  const chain = new Set(topologicalChain(order.item));
+  for (const kind of slotKinds) {
+    for (const slot of slotGroup(world, kind)) {
+      if (!chain.has(slot.recipe) || !bound(slot) || slot.plans.includes(order.id)) continue;
+      slot.plans = [...slot.plans, order.id].sort(byOrderId);
+    }
+  }
+}
+
 function lockedOrder(world, orderId) {
   const order = world.orders.active.find((entry) => entry.id === orderId);
   return order?.status === 'locked' ? order : null;
@@ -395,21 +388,19 @@ function planChanges(world, order, requestedLines) {
   if (missing !== undefined) return { status: 'blocked', reason: 'missingFacility', kind: missing };
 
   const tags = orderItemTags(world);
-  const surplus = surplusLines(world, tags, new Set(items));
   const pools = new Map();
-  for (const kind of new Set(items.map(slotKind))) pools.set(kind, candidatePool(world, kind, tags, surplus));
+  for (const kind of new Set(items.map(slotKind))) pools.set(kind, candidatePool(world, kind, tags));
   const existing = new Map(items.map((id) => [id, existingLines(world, id)]));
   const medians = new Map([...pools.keys()].map((kind) => [kind, medianLevel(world, kind)]));
-  const plan = { root, items, need, existing, pools, tags, medians, draw: countedDraw(world, tags) };
+  const plan = { root, items, need, existing, pools, tags, medians, orderId: order.id, draw: countedDraw(world, tags) };
   const trials = new Map();
   const attempt = (total) => {
     if (!trials.has(total)) trials.set(total, allocate(world, plan, total));
     return trials.get(total);
   };
 
-  // Range of the product's total lines (see the header). Product lines on priority slots are never
-  // taken down; the default keeps the current count.
-  const shared = otherOrderItems(world, order.id);
+  // Range of the product's total lines (see the header). Only the product's removable lines for this
+  // order can be taken down; the default keeps the current count.
   const rootKind = slotKind(root);
   const current = Number(existing.get(root).lines);
   const capacity = slotGroup(world, rootKind).length;
@@ -421,8 +412,7 @@ function planChanges(world, order, requestedLines) {
     const short = shortList({ missing: attempt(1).missing, extra: new Map() });
     return { status: 'blocked', reason: 'noSlot', kind: short[0].kind, short };
   }
-  const pinned = slotGroup(world, rootKind).filter((slot) => slot.recipe === root && slot.priority === true).length;
-  const min = shared.has(root) ? current : pinned;
+  const min = current - removalOrder(world, rootKind, root, order.id).length;
 
   const clamp = (lines) => Math.min(max, Math.max(min, lines));
   const recommended = clamp(current);
@@ -434,7 +424,9 @@ function planChanges(world, order, requestedLines) {
     kind, index: entry.index, from: entry.slot.recipe ?? null, to, running: Boolean(entry.slot.batch),
   }));
   const base = { status: 'ok', changes, rootRange, rootLines };
-  if (rootLines >= 1 && !balanced(result)) {
+  // Only a plan that may add lines (T >= 1 and T >= E) shows a shortfall.
+  if (rootLines < 1 || rootLines < current) return base;
+  if (!balanced(result)) {
     const short = shortList(result);
     return short.length ? { ...base, short } : base;
   }
@@ -480,20 +472,14 @@ export function planOrderLines(world, orderId, { completion = true, rootLines } 
 // recomputing the plan. Refused (false, world unchanged) unless the order is still locked, its gap is
 // above zero, `changes` is non-empty and every change still holds: a facility or station kind, an
 // existing slot index, no (kind, index) twice, the slot's recipe equals `from` (null for none) and the
-// slot has no manual priority. An arrangement also needs `to` a researched item and a slot without
-// order tag, or a slot whose recipe has surplus lines (judged as in the plan on the current world)
-// with no more of that recipe's slots taken than it has surplus lines; a take-down (`to` null) needs
-// `from` in the order product's recipe chain and outside the chains of the other locked orders.
-// Take-downs run before arrangements.
+// slot has no manual priority. A take-down (`to` null) needs a slot removable for this order (bound to
+// exactly this order); an arrangement needs `to` a researched item and a slot without order tag and
+// without bindings. Take-downs run before arrangements; then the bindings are written (bindOrderLines).
 export function applyOrderLines(world, orderId, changes) {
   const order = lockedOrder(world, orderId);
   if (!order || orderGap(world, order) <= 0n) return false;
   if (!Array.isArray(changes) || !changes.length || !changes.every(validChange)) return false;
   const tags = orderItemTags(world);
-  const chain = new Set(topologicalChain(order.item));
-  const shared = otherOrderItems(world, order.id);
-  const surplus = surplusLines(world, tags, chain);
-  const reused = new Map();
   const seen = new Set();
   for (const { kind, index, from, to } of changes) {
     if (!slotKinds.has(kind)) return false;
@@ -503,20 +489,18 @@ export function applyOrderLines(world, orderId, changes) {
     seen.add(key);
     if ((slot.recipe ?? null) !== from || slot.priority === true) return false;
     if (to === null) {
-      if (!chain.has(from) || shared.has(from)) return false;
+      if (!removable(slot, order.id)) return false;
       continue;
     }
     if (!catalog.items[to] || !world.unlocked.includes(to)) return false;
-    if (!tagged(tags, slot)) continue;
-    const count = (reused.get(from) ?? 0) + 1;
-    if (from === null || count > (surplus.get(from)?.length ?? 0)) return false;
-    reused.set(from, count);
+    if (tagged(tags, slot) || bound(slot)) return false;
   }
   // Only the checked fields reach executeChanges. Work on a copy so a refused arrangement leaves the
   // world untouched.
   const planned = changes.map(({ kind, index, to }) => ({ kind, index, to }));
   const copy = structuredClone(world);
   if (!executeChanges(copy, planned)) return false;
+  bindOrderLines(copy, order, planned);
   for (const key of Object.keys(world)) if (!Object.hasOwn(copy, key)) delete world[key];
   Object.assign(world, copy);
   return true;

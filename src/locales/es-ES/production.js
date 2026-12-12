@@ -111,6 +111,10 @@ export default {
     goResearch: 'Ir a Investigación',
     // 用途：生产卡片「订单」标签徽章（15px）｜上限：全角 4／半角 7
     orderTag: 'Pedido',
+    // 用途：生产卡片「排产 ×N」徽章，紧接「订单」徽章，count 为该产线绑定的订单张数（15px）｜上限：全角 6／半角 11（含数字）
+    planTag: 'Plan ×{count}',
+    // 用途：最小视图格子标签行，把「订单」与「排产 ×N」拼成一行，a 为订单标签、b 为排产标签（格宽约 144px，10px 字，单行超宽缩字号）｜上限：拼接结果全角 14／半角 26
+    tagJoin: '{a} · {b}',
     // 用途：清空后浮动提示，place 为设施或工位名（17px，宽约 260px）｜上限：全角 15／半角 27
     cleared: 'Sin producción · {place}',
     // 用途：卡片角落与详情弹窗的清空按钮，place 为设施或工位名（整宽约 270px）｜上限：全角 10／半角 18
@@ -125,6 +129,19 @@ export default {
     upgrading: 'Mejorando…',
     // 用途：升级成功浮动提示（17px，宽约 260px）｜上限：全角 15／半角 27
     upgradedTo: 'Nivel {level} alcanzado',
+  },
+  // 用途：手动改动排产线（换种／换配方、清空、批量更换与停止）前的确认弹窗
+  planChange: {
+    // 用途：确认弹窗标题（标题区 192px，26px 字）｜上限：全角 7／半角 13
+    title: 'Cambiar línea programada',
+    // 用途：单条改动排产线的确认正文（弹窗内容 284px，16px 字）｜上限：每行全角 17／半角 32，最多 3 行
+    single: 'Esta línea dejará de abastecer pedidos y ya no se retirará con ellos automáticamente.',
+    // 用途：批量改动的确认正文，count 为将被实际改动的排产线条数（弹窗内容 284px，16px 字）｜上限：每行全角 17／半角 32，最多 4 行
+    batch: 'Hay {count} líneas programadas entre las seleccionadas. Tras el cambio dejarán de abastecer pedidos y ya no se retirarán con ellos automáticamente.',
+    // 用途：确认弹窗取消按钮，关闭确认回到原弹窗或页面（两键并排，每键文字区约 122px，16px 字）｜上限：全角 7／半角 13
+    keep: 'Volver',
+    // 用途：确认弹窗确认按钮，提交原操作（两键并排，每键文字区约 122px，16px 字）｜上限：全角 7／半角 13
+    confirm: 'Cambiar',
   },
   reason: {
     // 用途：金币不足的禁用原因提示（浮动提示 17px，宽约 260px）｜上限：全角 15／半角 27

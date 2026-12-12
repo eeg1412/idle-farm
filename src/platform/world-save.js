@@ -636,6 +636,10 @@ function amounts(world, convert, convertSigned) {
     stations: stationBatches(world.stations, convert),
     ...(pendingOffline && { pendingOffline }),
   };
+  // Order plans run after the orders are restored, so plans of removed challenges are dropped too.
+  const lockedOrderIds = new Set(orders.active.filter((order) => order.status === 'locked').map((order) => order.id));
+  result.facilities = linePlanRecords(result.facilities, 'facilities', facilityKinds, lockedOrderIds);
+  result.stations = linePlanRecords(result.stations, 'stations', stationKinds, lockedOrderIds);
   // Freeze the old guide's stage once, while its original receipt and progress evidence is available.
   const oldGuide = Object.hasOwn(world, 'legacyGuideCompleted') ? world.legacyGuideCompleted
     : !Object.hasOwn(world, 'orders') && legacyGuideCompleted(result);
@@ -662,6 +666,28 @@ function facilityRecords(world) {
     const mining = object(source, `facilities.M.${index}.mining`);
     return { ...slot, mining: { id: mining.id, startedAt: mining.startedAt, durationMs: mining.durationMs } };
   }) };
+}
+
+const orderIdPattern = /^[1-9]\d*$/;
+
+// Locked order IDs each production line is planned for, ascending by value without repeats. A missing
+// field is an empty set; IDs of orders no longer locked are dropped and an empty set is not written.
+function linePlanRecords(lists, key, kinds, lockedOrderIds) {
+  const records = { ...lists };
+  for (const kind of kinds) {
+    if (!Array.isArray(lists[kind])) continue;
+    records[kind] = lists[kind].map((slot, index) => {
+      if (slot === null || typeof slot !== 'object' || !Object.hasOwn(slot, 'plans')) return slot;
+      const field = `${key}.${kind}.${index}.plans`;
+      const { plans, ...line } = slot;
+      valid(Array.isArray(plans) && plans.every((id, position) => typeof id === 'string' && orderIdPattern.test(id) &&
+        (position === 0 || BigInt(plans[position - 1]) < BigInt(id))), field);
+      valid(slot.recipe !== null || plans.length === 0, field);
+      const kept = plans.filter((id) => lockedOrderIds.has(id));
+      return kept.length > 0 ? { ...line, plans: kept } : line;
+    });
+  }
+  return records;
 }
 
 // Receipts of tasks that no longer exist. They are dropped on load and import and never written

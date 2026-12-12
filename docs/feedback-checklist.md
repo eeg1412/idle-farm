@@ -2,6 +2,10 @@
 
 按实际源码接入、构建和交付结果维护；未运行的验收不得记为通过。用户重新报告的问题应重新打开。
 
+## 2026-12-12 排产绑定
+
+用户反馈：「当前订单中心的排产会自动调整产线，但是如果减少产线的话，除了商品，其他产线是需要用户手动来调整是否需要减少。这样的体验最终不大好。」用户要求排产时给产线打绑定订单的标签，卡片显示「排产 ×N」，一条产线可绑定多张订单；减少排产时自动撤下只绑定本订单的产线，共用产线全部订单清零后才撤。规则与任务卡见[排产绑定](tasks/2026-12-12-order-plan-binding.md)。完成条件：排产写入绑定与共用；拉杆下限按可撤产线计算，减线与拉杆为 0 时上游按比例修剪；删除多余线；确认校验改为可撤产线与未绑定产线；交付或放弃时解绑、按订单链转绑最小 ID 订单或清空归零产线；手动换配方、清空、批量更换与停止作用于排产线时弹「改动排产产线」确认并解绑；三种视图显示「排产 ×N」；存档 `plans` 读写与失效 ID 清理。接入点：OPB-1 `src/game/order-plan.js`、`src/game/world.js`、`src/main.js`（`orderActions`）；OPB-2 `src/platform/world-save.js`；OPB-3 `src/view/production-pages.js`、`src/locales/*/production.js`；OPB-4 `docs/game-design.md`、`docs/ui/pages/orders.md`、`docs/ui/pages/fields.md`、`docs/ui/pages/workshop.md` 与四份旧任务卡修订指引。待确认：订单结束转绑最小 ID 订单与「优先」排产线不解绑按式样书待确认 1、2 写入正文；批次作废与退料、放弃确认弹窗是否补提示见式样书待确认 3、4。状态：未验证（未运行编译、测试或游戏）。
+
 ## 2026-12-08 全员送礼后卡片无台词与表情（重开 2026-11-23（三十七））
 
 用户反馈角色管理列表单人送礼有台词和表情变化，全员送礼没有。根因：确认按钮先 `panel.close()` 再 `queueManagerReplies`；关闭弹窗时 `returnToRecordedParent` 已截取页面状态并 `history.back()`，后退恢复用该快照覆盖页面，删除随后写入的 `managerReplyRoles`，卡片回到日常台词与 smile。单人送礼的 `closeManagerGift` 在截取前排队，故正常。任务卡 GIFT-REPLY-1（单一所有者，仅 `src/view/manager-page.js` `giftAll` 确认分支）：改为先排队各角色收礼台词（心愿 happy／否则 smile）再关闭弹窗；失败分支、台词与表情规则、单人送礼、canvas-ui.js 不变。状态：已实装，PM 已读 diff；未运行测试或游戏，卡片台词与表情画面未验证。

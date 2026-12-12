@@ -4,11 +4,12 @@ import {
   buyFacility, upgradeFacility, assignFacility, clearFacility, buyStation, upgradeStation, arrangeStation, clearStation,
   assignProductionBatch, clearProductionBatch, upgradeProductionBatch,
   setStationPriority, reserve, sell, sellBatch, sellFarm, synchronizeWorldCalendar, recordOrderCapacity, completeIntro,
+  deliverLockedOrder, abandonLockedOrder,
 } from './game/world.js';
 import { upgradeTech } from './game/advancement.js';
 import { localCalendarDay, resetMarket } from './game/market.js';
 import { buyMerchant, reserveMerchantSale, restockMerchant, sellMerchant, visitMerchant } from './game/merchant.js';
-import { acceptOrder, deliverOrder, deliverOfferedOrder, abandonOrder, replaceOrder, rushOrder, rushChallengeCooldown } from './game/orders.js';
+import { acceptOrder, deliverOfferedOrder, replaceOrder, rushOrder, rushChallengeCooldown } from './game/orders.js';
 import { applyOrderLines } from './game/order-plan.js';
 import {
   claimAllManagerGifts, claimManagerGift, giftAllManagers, giftManager, switchManagerAppearance,
@@ -85,7 +86,9 @@ function updateSettings(draft, partial) {
 }
 
 const productionBatchActions = { assignProductionBatch, clearProductionBatch, upgradeProductionBatch };
-const orderActions = { acceptOrder, deliverOrder, deliverOfferedOrder, abandonOrder, replaceOrder };
+const orderActions = {
+  acceptOrder, deliverOrder: deliverLockedOrder, deliverOfferedOrder, abandonOrder: abandonLockedOrder, replaceOrder,
+};
 const actions = {
   buyFacility, upgradeFacility, assignFacility, clearFacility, buyStation, upgradeStation, arrangeStation, clearStation,
   ...productionBatchActions,

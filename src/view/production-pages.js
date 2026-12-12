@@ -51,6 +51,46 @@ const capsuleFooterStates = new WeakMap();
 // Items of accepted orders plus every upstream material, per displayed world.
 const orderLineItems = new WeakMap();
 const orderTag = () => ({ label: t('production.common.orderTag'), tone: 'gold' });
+// Number of locked orders a line is planned for (its plan binding); 0 for an ordinary line.
+const planCount = (slot) => slot?.plans?.length ?? 0;
+const planTag = (count) => ({ label: t('production.common.planTag', { count }), tone: 'blue' });
+// The order badge followed by the plan badge, each only when it applies.
+function lineTags(world, id, slot) {
+  const count = planCount(slot);
+  return [...(orderLine(world, id) ? [orderTag()] : []), ...(count ? [planTag(count)] : [])];
+}
+
+function slotAt(world, kind, index) {
+  return (isWorkshop(kind) ? world.stations[kind] : world.facilities[kind])?.[index];
+}
+
+// Plan lines among `indices` that a manual change actually alters: every plan line when clearing
+// (`id` undefined), only those whose recipe differs from `id` when assigning.
+function changedPlanLines(world, kind, indices, id) {
+  return indices.filter((index) => {
+    const slot = slotAt(world, kind, index);
+    return planCount(slot) && (id === undefined || slot.recipe !== id);
+  }).length;
+}
+
+// A manual change to plan lines asks first; `single` picks the one-line text, otherwise `count` is
+// shown. 「再想想」 only closes the confirmation (back to `origin` or the page); 「改吧」 closes it and
+// runs `commit`, the unchanged original submission. Without plan lines `commit` runs directly.
+function confirmPlanChange(ui, count, single, commit, origin) {
+  if (!count) return commit();
+  ui.dialog(t('production.planChange.title'), (panel) => {
+    panel.text(single ? t('production.planChange.single') : t('production.planChange.batch', { count }));
+    panel.buttons([
+      { label: t('production.planChange.keep'), onClick: panel.close },
+      { label: t('production.planChange.confirm'), tone: 'gold', onClick: async () => {
+        if (!panel.isActive()) return;
+        await panel.close();
+        if (panel.isActive() || (origin && !origin.isActive())) return;
+        commit();
+      } },
+    ]);
+  }, { center: true, maxHeight: 260 });
+}
 
 function orderLine(world, id) {
   if (!id) return false;
@@ -123,13 +163,15 @@ function currentUpgradeQuote(ui, offer, kind, index, steps, quote) {
   return current?.affordable && current.cost === quote.cost && current.target === quote.target;
 }
 
-async function clearProduction(ui, action, kind, index, label, panel) {
-  if (!await ui.action(action, kind, index)) return;
-  ui.local.id = null;
-  delete ui.local.positionedSourceId;
-  if (panel) panel.close();
-  else ui.refresh();
-  ui.float?.(t('production.common.cleared', { place: label }));
+function clearProduction(ui, action, kind, index, label, panel) {
+  return confirmPlanChange(ui, changedPlanLines(ui.currentWorld(), kind, [index]), true, async () => {
+    if (!await ui.action(action, kind, index)) return;
+    ui.local.id = null;
+    delete ui.local.positionedSourceId;
+    if (panel) panel.close();
+    else ui.refresh();
+    ui.float?.(t('production.common.cleared', { place: label }));
+  }, panel);
 }
 
 function dialogButtons(ui, label, action, disabled = false, style, reason, guide) {
@@ -244,8 +286,10 @@ function batchReplace(ui, kind, targets, source, action) {
     if (chosen) {
       const { icon, label, marketRate: rate } = productionChoice(dlg.w, kind, chosen);
       dlg.item(icon, label, t('production.batch.applyTo', { count: targets.length }), { marketRate: rate });
-      dialogButtons(dlg, t('production.batch.confirmAction', { action }), () => submit(dlg, 'assignProductionBatch', [kind, targets, chosen], null,
-        t('production.batch.applied', { count: targets.length })));
+      dialogButtons(dlg, t('production.batch.confirmAction', { action }), () => confirmPlanChange(dlg,
+        changedPlanLines(dlg.currentWorld(), kind, targets, chosen), false,
+        () => submit(dlg, 'assignProductionBatch', [kind, targets, chosen], null,
+          t('production.batch.applied', { count: targets.length })), dlg));
       return;
     }
     if (workshop) sourceTabs(dlg, filter, (value) => {
@@ -276,8 +320,10 @@ function batchClear(ui, kind, targets) {
     const slots = workshop ? dlg.w.stations[kind] : dlg.w.facilities[kind];
     const occupied = targets.map((index) => slots[index]).filter((slot) => slot?.recipe || slot?.batch || slot?.planting);
     dlg.row(t('production.batch.clearCount'), String(occupied.length));
-    dialogButtons(dlg, t('production.batch.confirmClear'), () => submit(dlg, 'clearProductionBatch', [kind, targets], null,
-      t('production.batch.cleared')), !occupied.length, undefined,
+    dialogButtons(dlg, t('production.batch.confirmClear'), () => confirmPlanChange(dlg,
+      changedPlanLines(dlg.currentWorld(), kind, targets), false,
+      () => submit(dlg, 'clearProductionBatch', [kind, targets], null, t('production.batch.cleared')), dlg),
+    !occupied.length, undefined,
     t('production.batch.allEmpty', { place: placeName(kind) }));
   });
 }
@@ -431,10 +477,12 @@ function productionTile(world, kind, index, slot) {
   const status = badge?.tone === 'blocked' ? badge.label : undefined;
   if (!id) return { key: index, index, empty: true, icon: emptyStationArt[kind] ?? emptyFacilityRowArt(kind), label: emptySlotName(kind), status, guide: 'slot.' + kind + '.' + index + '.open' };
   const rate = marketRate(world, id);
+  // The order and plan tags share one tag line: joined when both apply.
+  const [first, second] = lineTags(world, id, slot).map(({ label }) => label);
   return {
     key: index, index, icon: id, label: productName(id), status,
     ...(rate && { marketRate: rate }),
-    ...(orderLine(world, id) && { orderTags: [orderTag().label] }),
+    ...(first && { orderTags: [second ? t('production.common.tagJoin', { a: first, b: second }) : first] }),
     source: { type: workshop ? 'station' : 'facility', kind, index },
     guide: 'slot.' + kind + '.' + index + '.open',
   };
@@ -470,7 +518,8 @@ function compactProductionCard(ui, kind, index, slot, source) {
     if (status?.tone === 'blocked') {
       body.text(level + ' · ', { ...textOptions, suffix: { value: status.label, tone: 'danger' } });
     } else body.text(status ? level + ' · ' + status.label : level, textOptions);
-    if (orderLine(ui.w, id)) body.badges([orderTag()], { style: 'production' });
+    const tags = lineTags(ui.w, id, slot);
+    if (tags.length) body.badges(tags, { style: 'production' });
     const output = id ? batchOutput(ui.w, kind, index, slot, id, upgradeQuote) : null;
     if (output) body.text(t('production.output.compactLine', { label: output.label, amount: output.amount, total: compact(output.total) }), { fontSize: 13 });
     if (slot.batch) body.countdown(t(workshop ? 'production.station.remaining' : 'production.facilityDetail.untilHarvest'), {
@@ -499,7 +548,8 @@ function chooseFacility(ui, kind, index) {
       dlg.button(t('production.common.goResearch'), () => dlg.go('研究', { tab: '品质' }), confirm);
     } else {
       replacementChoices(dlg, kind, choices, (id) => id === facility.recipe && (!facility.batch || facility.batch.id === id),
-        ({ id }) => submit(dlg, 'assignFacility', [kind, index, id], null, t('production.assign.done', { action: label })));
+        ({ id }) => confirmPlanChange(dlg, changedPlanLines(dlg.currentWorld(), kind, [index], id), true,
+          () => submit(dlg, 'assignFacility', [kind, index, id], null, t('production.assign.done', { action: label })), dlg));
     }
   });
 }
@@ -651,7 +701,7 @@ function facilityCard(ui, kind, index, facility) {
       const name = assignedName(id);
       const product = productName(id);
       copy.heading(name, { style: 'production', aside: crop && !todayRate ? level : undefined, marketRate: name === product ? todayRate : 0 });
-      const badges = [...(!crop || todayRate ? [{ label: level }] : []), ...(orderLine(ui.w, id) ? [orderTag()] : [])];
+      const badges = [...(!crop || todayRate ? [{ label: level }] : []), ...lineTags(ui.w, id, facility)];
       if (badges.length) copy.badges(badges, { style: 'production' });
       const amount = active?.amount ?? upgradeQuote?.currentOutput;
       if (amount != null) {
@@ -886,8 +936,9 @@ function chooseRecipe(ui, kind, index, source) {
       dlg.button(t('production.common.goResearch'), () => dlg.go('研究', { tab: '品质' }), confirm);
     } else {
       replacementChoices(dlg, kind, choices, (id) => id === station.recipe && (!station.batch || station.batch.id === id),
-        ({ id }) => submit(dlg, 'arrangeStation', [kind, index, id], null,
-          t(station.batch ? 'production.assign.recipeSwitched' : 'production.assign.recipeArranged')));
+        ({ id }) => confirmPlanChange(dlg, changedPlanLines(dlg.currentWorld(), kind, [index], id), true,
+          () => submit(dlg, 'arrangeStation', [kind, index, id], null,
+            t(station.batch ? 'production.assign.recipeSwitched' : 'production.assign.recipeArranged')), dlg));
     }
   });
 }
@@ -1115,7 +1166,7 @@ function stationCard(ui, kind, index, station, source) {
       copy.badges([
         level,
         badge,
-        ...(orderLine(ui.w, id) ? [orderTag()] : []),
+        ...lineTags(ui.w, id, station),
         ...priority,
       ], { style: 'production' });
       copy.stats([

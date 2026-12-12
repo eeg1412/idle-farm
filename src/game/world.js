@@ -7,8 +7,8 @@ import {
   newMerchant, recordMerchantProduction, recordMerchantSales, reserveMerchantSale, resetMerchantRun, synchronizeMerchant,
 } from './merchant.js';
 import {
-  activeMerchantHoldQuantity, attemptScheduledOrder, newOrders, orderItemTags, raiseOrderCapacity, recordOrderAcquisition,
-  recordOrderProduction, resetOrderRun, synchronizeOrders,
+  abandonOrder, activeMerchantHoldQuantity, attemptScheduledOrder, deliverOrder, newOrders, orderItemTags, raiseOrderCapacity,
+  recordOrderAcquisition, recordOrderProduction, resetOrderRun, synchronizeOrders,
 } from './orders.js';
 import { activeGuideTask } from './objectives.js';
 import { newPrestigeLedger, prestigeLedgerOffer, productionContributionBatch, settlePrestigeLedger } from './prestige-ledger.js';
@@ -915,6 +915,8 @@ export function assignProductionBatch(world, kind, indices, id) {
   if ((selection.station ? itemKind?.[0] : itemKind) !== kind || !world.unlocked.includes(id)) return false;
   for (const slot of selection.slots) {
     if (kind === 'M' && slot.recipe !== id) delete slot.mining;
+    // A changed recipe ends every order plan binding of the slot (docs/tasks/2026-12-12-order-plan-binding.md rule 6.4).
+    if (slot.recipe !== id) delete slot.plans;
     if (slot.batch && slot.batch.id !== id) {
       if (selection.station) cancelStationBatch(world, slot);
       else slot.batch = null;
@@ -934,6 +936,8 @@ export function clearProductionBatch(world, kind, indices) {
   if (!configured.length) return false;
   for (const slot of configured) {
     slot.recipe = null;
+    // A cleared slot has no recipe and so no order plan bindings (rule 1.3, rule 6.4).
+    delete slot.plans;
     if (station) {
       if (slot.batch) cancelStationBatch(world, slot);
       slot.priority = false;
@@ -987,6 +991,67 @@ export function setStationPriority(world, kind, index, priority) {
   station.priority = priority;
   settleProduction(world);
   return true;
+}
+
+const byOrderId = (a, b) => { const x = BigInt(a); const y = BigInt(b); return x < y ? -1 : x > y ? 1 : 0; };
+
+// Ends the order plan bindings of `orderId` (docs/tasks/2026-12-12-order-plan-binding.md rule 5): the
+// ID leaves every slot's bindings. A slot left without bindings whose recipe is in the chain (product
+// and inputs, followed recursively) of another locked order is bound to the lowest such order ID
+// instead; otherwise a slot without manual priority is cleared (clearProductionBatch: facility
+// batches are dropped, station batches return their inputs) and a slot with manual priority keeps
+// producing without bindings. Slots still bound to other orders keep producing.
+export function releaseOrderLines(world, orderId) {
+  const chains = world.orders.active.filter((order) => order.status === 'locked' && order.id !== orderId)
+    .sort((a, b) => byOrderId(a.id, b.id))
+    .map((order) => {
+      const items = new Set();
+      const pending = [order.item];
+      while (pending.length) {
+        const id = pending.pop();
+        if (items.has(id) || !catalog.items[id]) continue;
+        items.add(id);
+        pending.push(...Object.keys(catalog.items[id].inputs ?? {}));
+      }
+      return { id: order.id, items };
+    });
+  const cleared = new Map();
+  for (const [kind, group] of [...Object.keys(facilityTypes).map((key) => [key, world.facilities[key] ?? []]),
+    ...Object.keys(stationTypes).map((key) => [key, world.stations[key] ?? []])]) {
+    group.forEach((slot, index) => {
+      if (!slot.plans?.includes(orderId)) return;
+      const plans = slot.plans.filter((id) => id !== orderId);
+      if (plans.length) {
+        slot.plans = plans;
+        return;
+      }
+      const heir = chains.find((chain) => chain.items.has(slot.recipe));
+      if (heir) {
+        slot.plans = [heir.id];
+        return;
+      }
+      delete slot.plans;
+      if (slot.priority === true) return;
+      cleared.set(kind, [...(cleared.get(kind) ?? []), index]);
+    });
+  }
+  for (const [kind, indices] of cleared) clearProductionBatch(world, kind, indices);
+}
+
+// Delivers a locked order (orders.js deliverOrder) and then ends its order plan bindings in the same
+// action; the result is deliverOrder's.
+export function deliverLockedOrder(world, id) {
+  const result = deliverOrder(world, id);
+  if (result) releaseOrderLines(world, id);
+  return result;
+}
+
+// Abandons a locked order (orders.js abandonOrder) and then ends its order plan bindings in the same
+// action; the result is abandonOrder's.
+export function abandonLockedOrder(world, id) {
+  const result = abandonOrder(world, id);
+  if (result) releaseOrderLines(world, id);
+  return result;
 }
 
 export function reserve(world, id, amount) {
