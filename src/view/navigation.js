@@ -3,7 +3,7 @@ const routes = {
   工坊: ['workshop', { 料坊: 'processing', 工房: 'refining' }],
   仓库: ['warehouse', {}],
   订单中心: ['orders', {}],
-  行脚商: ['merchant', { 买入: 'buy', 卖出: 'sell' }],
+  行脚商: ['merchant', { 买入: 'buy', 卖出: 'sell', 远征: 'expedition' }],
   研究: ['research', { 品种配方: 'recipes', 品质: 'quality', 经营改良: 'efficiency' }],
   经营: ['management', {}],
   角色管理: ['managers', {}],

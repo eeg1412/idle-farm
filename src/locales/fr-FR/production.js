@@ -112,7 +112,7 @@ export default {
     levelLabel: "Niveau",
     // 用途：前往研究页按钮（整宽约 270px）｜上限：全角 17／半角 31
     goResearch: "Voir la Recherche",
-    // 用途：生产卡片「订单」标签徽章（15px）｜上限：全角 4／半角 7
+    // 用途：生产卡片、最小视图与批量管理「订单」标签徽章（15px）｜上限：全角 4／半角 7
     orderTag: "Commande",
     // 用途：生产卡片「排产 ×N」徽章，紧接「订单」徽章，count 为该产线绑定的订单张数（15px）｜上限：全角 6／半角 11（含数字）
     planTag: "Plan ×{count}",
@@ -196,10 +196,8 @@ export default {
     showDetails: "Afficher les détails",
     // 用途：选择弹窗右上图标按钮的提示，切到仅图标｜上限：全角 15／半角 27
     showIcons: "Afficher les icônes seules",
-    // 用途：选择格中的订单商品标签（10px，格宽约 80px）｜上限：全角 7／半角 13
-    orderProduct: "Produit de commande",
-    // 用途：选择格中的订单原料标签（10px，格宽约 80px）｜上限：全角 7／半角 13
-    orderMaterial: "Matière de commande",
+    // 用途：选择格子「订单×N」标记，count 为生产链包含该物品的已接受订单数（10px，格宽约 80px）｜上限：全角 6／半角 11
+    orderCount: 'Commande ×{count}',
     // 用途：选择格中已安排数量（12px，格宽约 80px）｜上限：全角 6／半角 12
     assignedCount: "Lignes affectées : {count}",
   },
@@ -445,8 +443,8 @@ export default {
     tooMany: "La quantité dépasse la limite",
     // 用途：快捷按钮超出可选上限且由料坊／工房停工截断时的禁用原因（17px 浮动提示）｜上限：全角 15／半角 27
     stalled: "Matériaux insuffisants",
-    // 用途：快捷按钮超出可选上限且由单次 2 小时上限限制时的禁用原因（17px 浮动提示）｜上限：全角 15／半角 27
-    useLimit: "2 h max par utilisation",
+    // 用途：触及胶囊单次消耗上限的快捷按钮禁用原因，amount 为数量（17px 浮动提示）｜上限：全角 15／半角 27
+    useLimit: '{amount} max par utilisation',
     // 用途：胶囊不足的禁用原因｜上限：全角 15／半角 27
     notEnough: "Capsules temporelles insuffisantes",
     // 用途：有生产但无法加速的禁用原因｜上限：全角 15／半角 27

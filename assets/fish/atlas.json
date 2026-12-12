@@ -221,6 +221,27 @@
       "width": 1254,
       "height": 1254,
       "normalized": "assets/fish/normalized/F30.png"
+    },
+    "F31": {
+      "path": "assets/fish/raw/F31-idle-v1.png",
+      "sha256": "446022bf9d70a2fa587310953c6fdd0259fc15bb01cc9a4317e09cccfb524594",
+      "width": 1254,
+      "height": 1254,
+      "normalized": "assets/fish/normalized/F31.png"
+    },
+    "F32": {
+      "path": "assets/fish/raw/F32-idle-v1.png",
+      "sha256": "f2069572072f9358a92823c941daa175069519e9e1a2209b413a3e9c6524925a",
+      "width": 1254,
+      "height": 1254,
+      "normalized": "assets/fish/normalized/F32.png"
+    },
+    "F33": {
+      "path": "assets/fish/raw/F33-idle-v1.png",
+      "sha256": "3da9fee238509395682f2bf7a02cfd6c18dca7c070e80953d5a6bd6a2e3548a4",
+      "width": 1254,
+      "height": 1254,
+      "normalized": "assets/fish/normalized/F33.png"
     }
   },
   "species": {
@@ -8165,6 +8186,801 @@
         "path": "public/art/scene-F30.webp",
         "sha256": "88930e5a714e3def5202f36a49a293a1a69ef088e47b4b0960e5e6a9314d5251",
         "layout": "large",
+        "habitat": "sea",
+        "layers": [
+          "habitat-background",
+          "mature-fish",
+          "water-tint"
+        ]
+      },
+      "habitat": "sea"
+    },
+    "F31": {
+      "subject": "牡蛎",
+      "size": "small",
+      "stages": [
+        {
+          "name": "fry",
+          "stageScale": 0.76,
+          "sourceCanvas": {
+            "left": -60,
+            "top": -78,
+            "width": 134,
+            "height": 101
+          },
+          "anchor": {
+            "x": 60,
+            "y": 78,
+            "definition": "下壳近侧中央浅色倒尖纹与壳褶交点，开壳时随固定下壳注册。"
+          },
+          "frames": [
+            {
+              "source": "F31",
+              "cell": 0,
+              "sourceAnchor": [
+                143,
+                192
+              ],
+              "anchorMethod": "下壳近侧中央浅色倒尖纹与壳褶交点，开壳时随固定下壳注册。",
+              "fixedAnchor": [
+                160,
+                210
+              ],
+              "path": "assets/fish/animals/F31/fry-0.png",
+              "sha256": "68bbeef4a673edcf96cabd7155b9baee074e4d57f031576b67c199198d0d9466"
+            },
+            {
+              "source": "F31",
+              "cell": 1,
+              "sourceAnchor": [
+                386,
+                194
+              ],
+              "anchorMethod": "下壳近侧中央浅色倒尖纹与壳褶交点，开壳时随固定下壳注册。",
+              "fixedAnchor": [
+                160,
+                210
+              ],
+              "path": "assets/fish/animals/F31/fry-1.png",
+              "sha256": "802997522819f28a37bdcec08c561affc903137ced8d0ff7ac7f05b3d26a5b28"
+            },
+            {
+              "source": "F31",
+              "cell": 2,
+              "sourceAnchor": [
+                629,
+                194
+              ],
+              "anchorMethod": "下壳近侧中央浅色倒尖纹与壳褶交点，开壳时随固定下壳注册。",
+              "fixedAnchor": [
+                160,
+                210
+              ],
+              "path": "assets/fish/animals/F31/fry-2.png",
+              "sha256": "0efed14845cde996a43d9c6780d7acd30282e352892e96197ab819bbab7c32aa"
+            },
+            {
+              "source": "F31",
+              "cell": 3,
+              "sourceAnchor": [
+                869,
+                194
+              ],
+              "anchorMethod": "下壳近侧中央浅色倒尖纹与壳褶交点，开壳时随固定下壳注册。",
+              "fixedAnchor": [
+                160,
+                210
+              ],
+              "path": "assets/fish/animals/F31/fry-3.png",
+              "sha256": "96f7716fb192e70b8ad0adaf32234f5c2cb35d03fa967843f347acc4219f14c8"
+            }
+          ]
+        },
+        {
+          "name": "growing",
+          "stageScale": 0.76,
+          "sourceCanvas": {
+            "left": -87,
+            "top": -111,
+            "width": 184,
+            "height": 138
+          },
+          "anchor": {
+            "x": 87,
+            "y": 111,
+            "definition": "下壳近侧中央浅色倒尖纹与壳褶交点，开壳时随固定下壳注册。"
+          },
+          "frames": [
+            {
+              "source": "F31",
+              "cell": 5,
+              "sourceAnchor": [
+                141,
+                440
+              ],
+              "anchorMethod": "下壳近侧中央浅色倒尖纹与壳褶交点，开壳时随固定下壳注册。",
+              "fixedAnchor": [
+                160,
+                210
+              ],
+              "path": "assets/fish/animals/F31/growing-0.png",
+              "sha256": "a61b022b84c556d826b2ad0684eb33be80cfd0f6ca1ea527c37565c94c2d30a7"
+            },
+            {
+              "source": "F31",
+              "cell": 6,
+              "sourceAnchor": [
+                381,
+                443
+              ],
+              "anchorMethod": "下壳近侧中央浅色倒尖纹与壳褶交点，开壳时随固定下壳注册。",
+              "fixedAnchor": [
+                160,
+                210
+              ],
+              "path": "assets/fish/animals/F31/growing-1.png",
+              "sha256": "254802ec60ec9ec690cb04caa9b3a79ec8cf025870ad3563afafc1156c9b4d72"
+            },
+            {
+              "source": "F31",
+              "cell": 7,
+              "sourceAnchor": [
+                625,
+                442
+              ],
+              "anchorMethod": "下壳近侧中央浅色倒尖纹与壳褶交点，开壳时随固定下壳注册。",
+              "fixedAnchor": [
+                160,
+                210
+              ],
+              "path": "assets/fish/animals/F31/growing-2.png",
+              "sha256": "33637e82ad11c857c052c3edf08423c136231064f461eea0f434e8d03bf099fa"
+            },
+            {
+              "source": "F31",
+              "cell": 8,
+              "sourceAnchor": [
+                872,
+                439
+              ],
+              "anchorMethod": "下壳近侧中央浅色倒尖纹与壳褶交点，开壳时随固定下壳注册。",
+              "fixedAnchor": [
+                160,
+                210
+              ],
+              "path": "assets/fish/animals/F31/growing-3.png",
+              "sha256": "780499a5d0b1dc483993e7dd89aec6ca09190579aab79ce33d713d2f729f9e0b"
+            }
+          ]
+        },
+        {
+          "name": "mature",
+          "stageScale": 0.76,
+          "sourceCanvas": {
+            "left": -113,
+            "top": -138,
+            "width": 240,
+            "height": 178
+          },
+          "anchor": {
+            "x": 113,
+            "y": 138,
+            "definition": "下壳近侧中央浅色倒尖纹与壳褶交点，开壳时随固定下壳注册。"
+          },
+          "frames": [
+            {
+              "source": "F31",
+              "cell": 10,
+              "sourceAnchor": [
+                139,
+                683
+              ],
+              "anchorMethod": "下壳近侧中央浅色倒尖纹与壳褶交点，开壳时随固定下壳注册。",
+              "fixedAnchor": [
+                160,
+                210
+              ],
+              "path": "assets/fish/animals/F31/mature-0.png",
+              "sha256": "f9a1df17f39a9b7e0b82ad7146577f7124a7a0fba6de5c8476d24ca3ef96dbb0"
+            },
+            {
+              "source": "F31",
+              "cell": 11,
+              "sourceAnchor": [
+                383,
+                684
+              ],
+              "anchorMethod": "下壳近侧中央浅色倒尖纹与壳褶交点，开壳时随固定下壳注册。",
+              "fixedAnchor": [
+                160,
+                210
+              ],
+              "path": "assets/fish/animals/F31/mature-1.png",
+              "sha256": "2e642c375acd899524d2a2671f43d064dfa148676ab14780e10874b5de942617"
+            },
+            {
+              "source": "F31",
+              "cell": 12,
+              "sourceAnchor": [
+                621,
+                683
+              ],
+              "anchorMethod": "下壳近侧中央浅色倒尖纹与壳褶交点，开壳时随固定下壳注册。",
+              "fixedAnchor": [
+                160,
+                210
+              ],
+              "path": "assets/fish/animals/F31/mature-2.png",
+              "sha256": "60eeff02a77e14fc32ec010d41b9ccb1b1f124cd133fb9b83ef5b09f6a360760"
+            },
+            {
+              "source": "F31",
+              "cell": 13,
+              "sourceAnchor": [
+                869,
+                682
+              ],
+              "anchorMethod": "下壳近侧中央浅色倒尖纹与壳褶交点，开壳时随固定下壳注册。",
+              "fixedAnchor": [
+                160,
+                210
+              ],
+              "path": "assets/fish/animals/F31/mature-3.png",
+              "sha256": "a668c3c9f3aea2b50fabed05ee6a9dd7cdfa070954eda5baa39a4a81e4b2bfc0"
+            }
+          ]
+        }
+      ],
+      "atlas": {
+        "path": "public/art/fish/animals/F31.webp",
+        "sha256": "6c77f566762e2161e00eacf983d73418ef2f76414cd16504dacd63257458405a",
+        "width": 1280,
+        "height": 960
+      },
+      "animalIcon": {
+        "path": "public/ui-icons/fish-F31.webp",
+        "sourceStage": "mature",
+        "sourceFrame": 0,
+        "sha256": "3253541c76b7f070da5c7d051cf28adcd05401f84f66b83ae4157fce324b0a0e"
+      },
+      "fallback": {
+        "source": "assets/source/art/scene-F31.png",
+        "sourceSha256": "3e0008be09ada6261ddaf3407dce016fc70204172071fa72d6fd8fc01cc333cd",
+        "sourceStage": "mature",
+        "sourceFrame": 0,
+        "path": "public/art/scene-F31.webp",
+        "sha256": "dd5e7c1b1e3f863b00ef90b0388d78e5ea3b890bc000d30e8d3a1f7cdbbace9e",
+        "layout": "small",
+        "habitat": "sea",
+        "layers": [
+          "habitat-background",
+          "mature-fish",
+          "water-tint"
+        ]
+      },
+      "habitat": "sea"
+    },
+    "F32": {
+      "subject": "中华鳖",
+      "size": "medium",
+      "stages": [
+        {
+          "name": "fry",
+          "stageScale": 0.76,
+          "sourceCanvas": {
+            "left": -100,
+            "top": -51,
+            "width": 172,
+            "height": 103
+          },
+          "anchor": {
+            "x": 100,
+            "y": 51,
+            "definition": "软甲前缘与近侧肩颈交接的浅色弧线末端，独立于划动鳍足。"
+          },
+          "frames": [
+            {
+              "source": "F32",
+              "cell": 0,
+              "sourceAnchor": [
+                173,
+                167
+              ],
+              "anchorMethod": "软甲前缘与近侧肩颈交接的浅色弧线末端，独立于划动鳍足。",
+              "fixedAnchor": [
+                160,
+                210
+              ],
+              "path": "assets/fish/animals/F32/fry-0.png",
+              "sha256": "2420a4e08352acbb2194cb7a148e3a258ca8a8010aa336d68739e6c8a3a4925d"
+            },
+            {
+              "source": "F32",
+              "cell": 1,
+              "sourceAnchor": [
+                408,
+                167
+              ],
+              "anchorMethod": "软甲前缘与近侧肩颈交接的浅色弧线末端，独立于划动鳍足。",
+              "fixedAnchor": [
+                160,
+                210
+              ],
+              "path": "assets/fish/animals/F32/fry-1.png",
+              "sha256": "621b69f209608d717f6ba81fabb81453baa1c8c23b2600b0c585fceb68eb2868"
+            },
+            {
+              "source": "F32",
+              "cell": 2,
+              "sourceAnchor": [
+                645,
+                167
+              ],
+              "anchorMethod": "软甲前缘与近侧肩颈交接的浅色弧线末端，独立于划动鳍足。",
+              "fixedAnchor": [
+                160,
+                210
+              ],
+              "path": "assets/fish/animals/F32/fry-2.png",
+              "sha256": "5cf2cc379b779177b205a9c9837f3d48385805d933e13a3c5055cf1ef7254c4f"
+            },
+            {
+              "source": "F32",
+              "cell": 3,
+              "sourceAnchor": [
+                881,
+                167
+              ],
+              "anchorMethod": "软甲前缘与近侧肩颈交接的浅色弧线末端，独立于划动鳍足。",
+              "fixedAnchor": [
+                160,
+                210
+              ],
+              "path": "assets/fish/animals/F32/fry-3.png",
+              "sha256": "7387f54d7b5d3f44daac04f6d7c68bd0c433fde3cf46c66109ede13aa96bbc08"
+            }
+          ]
+        },
+        {
+          "name": "growing",
+          "stageScale": 0.76,
+          "sourceCanvas": {
+            "left": -137,
+            "top": -55,
+            "width": 220,
+            "height": 129
+          },
+          "anchor": {
+            "x": 137,
+            "y": 55,
+            "definition": "软甲前缘与近侧肩颈交接的浅色弧线末端，独立于划动鳍足。"
+          },
+          "frames": [
+            {
+              "source": "F32",
+              "cell": 5,
+              "sourceAnchor": [
+                178,
+                389
+              ],
+              "anchorMethod": "软甲前缘与近侧肩颈交接的浅色弧线末端，独立于划动鳍足。",
+              "fixedAnchor": [
+                160,
+                210
+              ],
+              "path": "assets/fish/animals/F32/growing-0.png",
+              "sha256": "2d42cedbad762c899d01b9bc5dcf6042aa172c0a8983426d2cdf0f90d7789032"
+            },
+            {
+              "source": "F32",
+              "cell": 6,
+              "sourceAnchor": [
+                416,
+                389
+              ],
+              "anchorMethod": "软甲前缘与近侧肩颈交接的浅色弧线末端，独立于划动鳍足。",
+              "fixedAnchor": [
+                160,
+                210
+              ],
+              "path": "assets/fish/animals/F32/growing-1.png",
+              "sha256": "7e121d6ec47c3325094855a1778d013febe5aabf71c743a465dbaccb54b30ef7"
+            },
+            {
+              "source": "F32",
+              "cell": 7,
+              "sourceAnchor": [
+                655,
+                389
+              ],
+              "anchorMethod": "软甲前缘与近侧肩颈交接的浅色弧线末端，独立于划动鳍足。",
+              "fixedAnchor": [
+                160,
+                210
+              ],
+              "path": "assets/fish/animals/F32/growing-2.png",
+              "sha256": "dc4178c24dc127d60a4991d210446ea8d3d2b0ec9479c59892f6e66202371128"
+            },
+            {
+              "source": "F32",
+              "cell": 8,
+              "sourceAnchor": [
+                892,
+                389
+              ],
+              "anchorMethod": "软甲前缘与近侧肩颈交接的浅色弧线末端，独立于划动鳍足。",
+              "fixedAnchor": [
+                160,
+                210
+              ],
+              "path": "assets/fish/animals/F32/growing-3.png",
+              "sha256": "ec87bba49212214474a0a5dcb30e8cab175cb1387a73d7a1df9e38d951b2d985"
+            }
+          ]
+        },
+        {
+          "name": "mature",
+          "stageScale": 0.76,
+          "sourceCanvas": {
+            "left": -158,
+            "top": -64,
+            "width": 250,
+            "height": 153
+          },
+          "anchor": {
+            "x": 158,
+            "y": 64,
+            "definition": "软甲前缘与近侧肩颈交接的浅色弧线末端，独立于划动鳍足。"
+          },
+          "frames": [
+            {
+              "source": "F32",
+              "cell": 10,
+              "sourceAnchor": [
+                181,
+                620
+              ],
+              "anchorMethod": "软甲前缘与近侧肩颈交接的浅色弧线末端，独立于划动鳍足。",
+              "fixedAnchor": [
+                160,
+                210
+              ],
+              "path": "assets/fish/animals/F32/mature-0.png",
+              "sha256": "578fefb175f79d9a92246f39fe5cb2f8d42c45e25187c00b91cf0e9d328acb1c"
+            },
+            {
+              "source": "F32",
+              "cell": 11,
+              "sourceAnchor": [
+                422,
+                620
+              ],
+              "anchorMethod": "软甲前缘与近侧肩颈交接的浅色弧线末端，独立于划动鳍足。",
+              "fixedAnchor": [
+                160,
+                210
+              ],
+              "path": "assets/fish/animals/F32/mature-1.png",
+              "sha256": "03e0e90359934cd78e1aad00095c5c6feb47083c71fd1313316526558c8d2085"
+            },
+            {
+              "source": "F32",
+              "cell": 12,
+              "sourceAnchor": [
+                659,
+                619
+              ],
+              "anchorMethod": "软甲前缘与近侧肩颈交接的浅色弧线末端，独立于划动鳍足。",
+              "fixedAnchor": [
+                160,
+                210
+              ],
+              "path": "assets/fish/animals/F32/mature-2.png",
+              "sha256": "574808b63de41d97b8bf942aa04944f4e08ac115826659d92a60918b8f7b1c34"
+            },
+            {
+              "source": "F32",
+              "cell": 13,
+              "sourceAnchor": [
+                899,
+                620
+              ],
+              "anchorMethod": "软甲前缘与近侧肩颈交接的浅色弧线末端，独立于划动鳍足。",
+              "fixedAnchor": [
+                160,
+                210
+              ],
+              "path": "assets/fish/animals/F32/mature-3.png",
+              "sha256": "0cc41e6e89ab873215f7ee7883241462a128bbbf1c140c28bde1be1d89b4d29d"
+            }
+          ]
+        }
+      ],
+      "atlas": {
+        "path": "public/art/fish/animals/F32.webp",
+        "sha256": "31794c0bb449d4b24f782802c4a304d90b8665cfaf9cbce47b0954fabe3e341c",
+        "width": 1280,
+        "height": 960
+      },
+      "animalIcon": {
+        "path": "public/ui-icons/fish-F32.webp",
+        "sourceStage": "mature",
+        "sourceFrame": 0,
+        "sha256": "10a41d96517e6d817deac9f97c7aa96012862b0a1dce1bfcfef8ee5ef3ae5cc2"
+      },
+      "fallback": {
+        "source": "assets/source/art/scene-F32.png",
+        "sourceSha256": "bb16b756e46920448fac392e86d8460c8fdda94879cc53367e243a1134d6714a",
+        "sourceStage": "mature",
+        "sourceFrame": 0,
+        "path": "public/art/scene-F32.webp",
+        "sha256": "b92867f8aad8379ebca13a12f0dfc36c1b83041757535507c56861876a0ba0d7",
+        "layout": "medium",
+        "habitat": "river",
+        "layers": [
+          "habitat-background",
+          "mature-fish",
+          "water-tint"
+        ]
+      },
+      "habitat": "river"
+    },
+    "F33": {
+      "subject": "乌贼",
+      "size": "medium",
+      "stages": [
+        {
+          "name": "fry",
+          "stageScale": 0.76,
+          "sourceCanvas": {
+            "left": -96,
+            "top": -47,
+            "width": 165,
+            "height": 107
+          },
+          "anchor": {
+            "x": 96,
+            "y": 47,
+            "definition": "眼后沿与外套膜前缘的交接点，固定头部与外套膜，膜鳍和腕足局部摆动。"
+          },
+          "frames": [
+            {
+              "source": "F33",
+              "cell": 0,
+              "sourceAnchor": [
+                169,
+                152
+              ],
+              "anchorMethod": "眼后沿与外套膜前缘的交接点，固定头部与外套膜，膜鳍和腕足局部摆动。",
+              "fixedAnchor": [
+                160,
+                210
+              ],
+              "path": "assets/fish/animals/F33/fry-0.png",
+              "sha256": "b8b9fd9f502a3f4fa699f4885ef6a87292407f1723505d5269f5103adbbf0446"
+            },
+            {
+              "source": "F33",
+              "cell": 1,
+              "sourceAnchor": [
+                410,
+                149
+              ],
+              "anchorMethod": "眼后沿与外套膜前缘的交接点，固定头部与外套膜，膜鳍和腕足局部摆动。",
+              "fixedAnchor": [
+                160,
+                210
+              ],
+              "path": "assets/fish/animals/F33/fry-1.png",
+              "sha256": "656787be1f887e62275a3aa3c84d62f8d83da036d752bdb60b0804c2bbc991fa"
+            },
+            {
+              "source": "F33",
+              "cell": 2,
+              "sourceAnchor": [
+                648,
+                149
+              ],
+              "anchorMethod": "眼后沿与外套膜前缘的交接点，固定头部与外套膜，膜鳍和腕足局部摆动。",
+              "fixedAnchor": [
+                160,
+                210
+              ],
+              "path": "assets/fish/animals/F33/fry-2.png",
+              "sha256": "56b866d9834315fecb59b3e636557952b18616fb9ef97bc281a559a6e5981d1c"
+            },
+            {
+              "source": "F33",
+              "cell": 3,
+              "sourceAnchor": [
+                887,
+                151
+              ],
+              "anchorMethod": "眼后沿与外套膜前缘的交接点，固定头部与外套膜，膜鳍和腕足局部摆动。",
+              "fixedAnchor": [
+                160,
+                210
+              ],
+              "path": "assets/fish/animals/F33/fry-3.png",
+              "sha256": "cba7bb1f726b96af58542096de3e3c39a63d604d43352b1728acf551855a53c0"
+            }
+          ]
+        },
+        {
+          "name": "growing",
+          "stageScale": 0.76,
+          "sourceCanvas": {
+            "left": -135,
+            "top": -63,
+            "width": 216,
+            "height": 142
+          },
+          "anchor": {
+            "x": 135,
+            "y": 63,
+            "definition": "眼后沿与外套膜前缘的交接点，固定头部与外套膜，膜鳍和腕足局部摆动。"
+          },
+          "frames": [
+            {
+              "source": "F33",
+              "cell": 5,
+              "sourceAnchor": [
+                181,
+                382
+              ],
+              "anchorMethod": "眼后沿与外套膜前缘的交接点，固定头部与外套膜，膜鳍和腕足局部摆动。",
+              "fixedAnchor": [
+                160,
+                210
+              ],
+              "path": "assets/fish/animals/F33/growing-0.png",
+              "sha256": "b1aacd77d4fae1e0f719d5da8615d9a89d3179922fb68095abd40c8e5475b36e"
+            },
+            {
+              "source": "F33",
+              "cell": 6,
+              "sourceAnchor": [
+                419,
+                380
+              ],
+              "anchorMethod": "眼后沿与外套膜前缘的交接点，固定头部与外套膜，膜鳍和腕足局部摆动。",
+              "fixedAnchor": [
+                160,
+                210
+              ],
+              "path": "assets/fish/animals/F33/growing-1.png",
+              "sha256": "492714e1e0b25e0dd059e692bc87921081ab7d3a772624fd6ee6e8ab33415459"
+            },
+            {
+              "source": "F33",
+              "cell": 7,
+              "sourceAnchor": [
+                658,
+                381
+              ],
+              "anchorMethod": "眼后沿与外套膜前缘的交接点，固定头部与外套膜，膜鳍和腕足局部摆动。",
+              "fixedAnchor": [
+                160,
+                210
+              ],
+              "path": "assets/fish/animals/F33/growing-2.png",
+              "sha256": "66832c996b1732ed632315df8c7644669b9591faec26f47b1f089d710e2b068a"
+            },
+            {
+              "source": "F33",
+              "cell": 8,
+              "sourceAnchor": [
+                902,
+                383
+              ],
+              "anchorMethod": "眼后沿与外套膜前缘的交接点，固定头部与外套膜，膜鳍和腕足局部摆动。",
+              "fixedAnchor": [
+                160,
+                210
+              ],
+              "path": "assets/fish/animals/F33/growing-3.png",
+              "sha256": "cf0ab0455a483af5da30348a0462b9bce99e957b10c5ec183f68f6670bf132b8"
+            }
+          ]
+        },
+        {
+          "name": "mature",
+          "stageScale": 0.76,
+          "sourceCanvas": {
+            "left": -164,
+            "top": -70,
+            "width": 251,
+            "height": 158
+          },
+          "anchor": {
+            "x": 164,
+            "y": 70,
+            "definition": "眼后沿与外套膜前缘的交接点，固定头部与外套膜，膜鳍和腕足局部摆动。"
+          },
+          "frames": [
+            {
+              "source": "F33",
+              "cell": 10,
+              "sourceAnchor": [
+                192,
+                607
+              ],
+              "anchorMethod": "眼后沿与外套膜前缘的交接点，固定头部与外套膜，膜鳍和腕足局部摆动。",
+              "fixedAnchor": [
+                160,
+                210
+              ],
+              "path": "assets/fish/animals/F33/mature-0.png",
+              "sha256": "820ff6e5c20e7bb9f70c28a92ec5dae527ac74bf707405a0d71c1e6f41855844"
+            },
+            {
+              "source": "F33",
+              "cell": 11,
+              "sourceAnchor": [
+                434,
+                607
+              ],
+              "anchorMethod": "眼后沿与外套膜前缘的交接点，固定头部与外套膜，膜鳍和腕足局部摆动。",
+              "fixedAnchor": [
+                160,
+                210
+              ],
+              "path": "assets/fish/animals/F33/mature-1.png",
+              "sha256": "4613b75a9d975dffbd3feaef0607b87d04dcfc3214a8db73eddb282c8b8af3b0"
+            },
+            {
+              "source": "F33",
+              "cell": 12,
+              "sourceAnchor": [
+                676,
+                607
+              ],
+              "anchorMethod": "眼后沿与外套膜前缘的交接点，固定头部与外套膜，膜鳍和腕足局部摆动。",
+              "fixedAnchor": [
+                160,
+                210
+              ],
+              "path": "assets/fish/animals/F33/mature-2.png",
+              "sha256": "f83de425b40e8fe5f3a566e914844a0741274eeba94084372dadaf3dd9e22c9c"
+            },
+            {
+              "source": "F33",
+              "cell": 13,
+              "sourceAnchor": [
+                914,
+                606
+              ],
+              "anchorMethod": "眼后沿与外套膜前缘的交接点，固定头部与外套膜，膜鳍和腕足局部摆动。",
+              "fixedAnchor": [
+                160,
+                210
+              ],
+              "path": "assets/fish/animals/F33/mature-3.png",
+              "sha256": "d825a8b5e5673997681d15bd0801efa2047113f5b9eebe6dcfc5ff5c899a2228"
+            }
+          ]
+        }
+      ],
+      "atlas": {
+        "path": "public/art/fish/animals/F33.webp",
+        "sha256": "240cff4394311fed489fe8f7a82c29ed36a0e7be2c1cfa0edf7fa10a26e0f93e",
+        "width": 1280,
+        "height": 960
+      },
+      "animalIcon": {
+        "path": "public/ui-icons/fish-F33.webp",
+        "sourceStage": "mature",
+        "sourceFrame": 0,
+        "sha256": "3c2233973a1cad27cec6eec2c0b926405463df0f49f331264d1ba573ebbc92c3"
+      },
+      "fallback": {
+        "source": "assets/source/art/scene-F33.png",
+        "sourceSha256": "6828ac7d3ea1d90e0567a3a85da3ef20d4db8ce25ae0a417fa177c2a63dc1b11",
+        "sourceStage": "mature",
+        "sourceFrame": 0,
+        "path": "public/art/scene-F33.webp",
+        "sha256": "b5336e85925edb7dc761ecccceac4f17858eb9eb64f34678aa745aa406ef76a9",
+        "layout": "medium",
         "habitat": "sea",
         "layers": [
           "habitat-background",

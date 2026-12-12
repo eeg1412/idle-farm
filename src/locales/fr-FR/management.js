@@ -399,6 +399,10 @@ export default {
     confirm: "Confirmer",
   },
   farmSale: {
+    // 用途：出售庄园确认弹窗内的在途提示（284px，16px）｜上限：每行全角 17／半角 32，最多 2 行
+    expeditionActive: "La vente met fin à l’expédition en cours.",
+    // 用途：出售庄园确认弹窗内的待领提示（284px，16px）｜上限：每行全角 17／半角 32，最多 2 行
+    expeditionReady: "La vente annule les récompenses d’expédition à retirer.",
     // 用途：出售庄园指标卡行名（卡片内约 272px 的左半，16px 字）｜上限：全角 8／半角 15
     productionValue: "Valeur produite depuis la dernière vente",
     // 用途：出售庄园指标卡行名（卡片内约 272px 的左半，16px 字）｜上限：全角 8／半角 15
@@ -464,7 +468,7 @@ export default {
     // 用途：统计订单卡行名（卡片内约 136px，16px 字）｜上限：全角 8／半角 15
     orders: "Commandes",
     // 用途：统计订单卡灰字，参数为已格式化数字（卡片内约 256px，14px 字）｜上限：每行全角 18／半角 33，最多 2 行
-    orderQuota: "Fortes valeurs du jour {generated} / {limit} · remplacements {replaced} / {replaceLimit}",
+    orderQuota: "Quota du jour {used} / {limit} · remplacements {replaced} / {replaceLimit}",
     // 用途：统计订单卡灰字，参数为已格式化数字（卡片内约 256px，14px 字）｜上限：每行全角 18／半角 33，最多 2 行
     orderStates: "En attente {offered} · à approvisionner {preparing} · prêtes à livrer {ready}",
     // 用途：统计生产线卡灰字（料坊外），参数为已格式化数字（卡片内约 256px，14px 字）｜上限：每行全角 18／半角 33，最多 2 行

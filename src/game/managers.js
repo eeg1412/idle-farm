@@ -1,9 +1,16 @@
 import catalog from '../content/game-data.json' with { type: 'json' };
 import { accountRandom } from './account-random.js';
 import { grantCapsules } from './capsules.js';
+import {
+  managerAffinityLevel, managerAffinityThreshold, managerOrderDecayFloor, managerPassiveLevel, managerRewardLevelCap,
+} from './manager-affinity.js';
 import { marketUnitPrice, validCalendarDay } from './market.js';
 import { orderItemTags, recordOrderAcquisition } from './orders.js';
 import { availableToProduce, settleProduction } from './world.js';
+
+export {
+  managerAffinityLevel, managerAffinityThreshold, managerAffinityThresholds, managerPassiveLevel, managerRewardLevelCap,
+} from './manager-affinity.js';
 
 export const managerIds = Object.freeze(['tasks', 'estate', 'livestock', 'field', 'mine', 'fish',
   'processing', 'refining', 'warehouse', 'research', 'merchant', 'orders', 'robot']);
@@ -24,19 +31,11 @@ export const managerDefaultGenders = Object.freeze({
 });
 export const managerDailyCap = 30_000n;
 export const managerWishUnlockCount = 10;
-// Cumulative thresholds for levels 0-10 in 1/100 affinity points; later levels follow managerAffinityThreshold.
-export const managerAffinityThresholds = Object.freeze([
-  0n, 30n, 360n, 750n, 1_500n, 3_600n, 8_700n, 18_000n, 36_000n, 66_000n, 109_500n,
-].map((points) => points * 100n));
 const affinityUnitCosts = [100n, 100n, 100n, 1_000n, 10_000n, 100_000n,
   1_000_000n, 10_000_000n, 50_000_000n, 300_000_000n].map((goldPerPoint) => goldPerPoint / 100n);
-const tableTopLevel = managerAffinityThresholds.length - 1;
-const tableTopThreshold = managerAffinityThresholds[tableTopLevel];
-// Level 10 and above share the level-10 return rate and capsule range.
-export const managerRewardLevelCap = 10;
 const capsuleRanges = [[0n, 100n], [0n, 200n], [50n, 300n], [150n, 450n], [250n, 600n], [400n, 850n],
   [600n, 1_100n], [800n, 1_400n], [1_100n, 1_800n], [1_400n, 2_200n], [1_800n, 2_700n]];
-const giftQuoteTerms = ['day', 'run', 'spent', 'unitPrice', 'gain', 'affinityCharge', 'affinityRemainder', 'returnValue'];
+const giftQuoteTerms = ['day', 'run', 'spent', 'unitPrice', 'dailyCap', 'gain', 'affinityCharge', 'affinityRemainder', 'returnValue'];
 const min = (a, b) => a < b ? a : b;
 
 function newRelationship(gender) {
@@ -50,34 +49,33 @@ export function newManagers(day = null, { legacyAllFemale = false } = {}) {
       [id, newRelationship(legacyAllFemale && id !== 'orders' ? 'female' : managerDefaultGenders[id])])) };
 }
 
-// Cumulative affinity (1/100 points) needed for `level`; from level 10, R(L) = 43,500 + 7,500 x (L - 9) points.
-export function managerAffinityThreshold(level) {
-  if (level <= tableTopLevel) return managerAffinityThresholds[level];
-  const n = BigInt(level - tableTopLevel);
-  return tableTopThreshold + (43_500n * n + 3_750n * n * (n + 1n)) * 100n;
+export function managerDailyAffinityCap(world) {
+  return managerDailyCap + BigInt(managerPassiveLevel(world, 'estate')) * 1_500n;
 }
 
-export function managerAffinityLevel(affinity) {
-  if (affinity < tableTopThreshold) {
-    return managerAffinityThresholds.findLastIndex((threshold) => affinity >= threshold);
-  }
-  // Closed form: largest n with 3,750n^2 + 47,250n <= whole points above level 10, then exact correction.
-  const excess = affinity / 100n - tableTopThreshold / 100n;
-  let n = (integerSquareRoot(47_250n * 47_250n + 15_000n * excess) - 47_250n) / 7_500n;
-  const above = (k) => 3_750n * k * k + 47_250n * k;
-  while (n > 0n && above(n) > excess) n -= 1n;
-  while (above(n + 1n) <= excess) n += 1n;
-  return tableTopLevel + Number(n);
-}
+const passiveEffects = {
+  field: (level) => ({ chanceBp: 200 * level }),
+  livestock: (level) => ({ rateBp: 150 * level }),
+  fish: (level) => ({ chanceBp: 100 * level }),
+  mine: (level) => ({ rateBp: 150 * level }),
+  processing: (level) => ({ chanceBp: 150 * level }),
+  refining: (level) => ({ chanceBp: 150 * level }),
+  warehouse: (level) => ({ slots: level }),
+  merchant: (level) => ({ budgetPercent: 5 * level, slots: Math.floor(level / 3),
+    wantedLowTickets: 10 - Math.floor(level / 2), wantedHighTickets: 10 + Math.floor(level / 2),
+    expeditionBonusPercent: 3 * level }),
+  orders: (level) => ({ researchBonusPercent: 2 * level, decayFloorPercent: managerOrderDecayFloor(level) }),
+  research: (level) => ({ unlockChanceBp: 30 * level, doubleChanceBp: 200 * level }),
+  estate: (level) => ({ dailyCapBonus: 15 * level, startingCoinsBonusPercent: 10 * level }),
+  tasks: (level) => ({ stepMs: 60_000 + 3_000 * level }),
+  robot: (level) => ({ rateBp: 100 * level }),
+};
 
-function integerSquareRoot(value) {
-  if (value < 2n) return value;
-  let root = 1n << BigInt(Math.ceil(value.toString(2).length / 2));
-  for (;;) {
-    const next = (root + value / root) >> 1n;
-    if (next >= root) return root;
-    root = next;
-  }
+export function managerPassiveSummary(world, roleId) {
+  if (!Object.hasOwn(passiveEffects, roleId)) return null;
+  const level = managerPassiveLevel(world, roleId);
+  const effect = passiveEffects[roleId];
+  return { level, current: effect(level), next: level < managerRewardLevelCap ? effect(level + 1) : null };
 }
 
 const managerLevel = managerAffinityLevel;
@@ -90,12 +88,12 @@ function rewardLevel(level) {
   return Math.min(level, managerRewardLevelCap);
 }
 
-function affinityCeiling(affinity, dailyGain) {
-  return affinity + managerDailyCap - dailyGain;
+function affinityCeiling(affinity, dailyGain, dailyCap) {
+  return affinity + dailyCap - dailyGain;
 }
 
-export function validManagerAffinityRemainder(affinity, dailyGain, remainder) {
-  return affinityCeiling(affinity, dailyGain) === affinity ? remainder === 0n
+export function validManagerAffinityRemainder(affinity, dailyGain, remainder, dailyCap = managerDailyCap) {
+  return dailyGain === dailyCap ? remainder === 0n
     : remainder < managerAffinityUnitCost(managerLevel(affinity));
 }
 
@@ -104,8 +102,9 @@ function affinityFundingRemaining(world) {
   return remaining > 0n ? remaining : 0n;
 }
 
-function valueToDailyCap({ affinity, dailyGain, affinityRemainder }) {
-  const limit = affinityCeiling(affinity, dailyGain);
+function valueToDailyCap(world, id, dailyCap = managerDailyAffinityCap(world)) {
+  let { affinity, dailyGain, affinityRemainder } = world.managers.roles[id];
+  const limit = affinityCeiling(affinity, dailyGain, dailyCap);
   let value = 0n;
   for (let level = managerLevel(affinity); affinity < limit; level += 1) {
     const end = min(limit, managerAffinityThreshold(level + 1));
@@ -115,8 +114,8 @@ function valueToDailyCap({ affinity, dailyGain, affinityRemainder }) {
   return value - affinityRemainder;
 }
 
-function affinityOffer(role, giftValue, multiplier) {
-  const limit = affinityCeiling(role.affinity, role.dailyGain);
+function affinityOffer(role, giftValue, multiplier, dailyCap) {
+  const limit = affinityCeiling(role.affinity, role.dailyGain, dailyCap);
   if (limit === role.affinity) return { gain: 0n, affinityCharge: 0n, affinityRemainder: 0n };
 
   const weightedGift = giftValue * multiplier;
@@ -236,13 +235,14 @@ export function managerStatus(world, id) {
   const role = roles[id];
   const { gender, affinity, dailyGain, wants, currentReturn, readyReturn, sequence, readyCapsules } = role;
   const level = managerLevel(affinity);
+  const dailyCap = managerDailyAffinityCap(world);
   const run = world.completedRuns;
   const claimable = readyCapsules > 0n || returnCandidates(world, readyReturn, true).length > 0;
   const claim = day && claimable ? { id, day, run, sequence } : null;
   return { id, day, run, gender, affinity, level, threshold: managerAffinityThreshold(level),
     nextThreshold: managerAffinityThreshold(level + 1),
-    dailyGain, dailyCap: managerDailyCap, affinityFundingRemaining: affinityFundingRemaining(world),
-    valueToDailyCap: valueToDailyCap(role), wants, currentReturn, readyReturn, readyCapsules,
+    dailyGain, dailyCap, affinityFundingRemaining: affinityFundingRemaining(world),
+    valueToDailyCap: valueToDailyCap(world, id, dailyCap), wants, currentReturn, readyReturn, readyCapsules,
     returnRate: 50 + 10 * rewardLevel(level), claim };
 }
 
@@ -254,9 +254,10 @@ export function quoteManagerGift(world, id, itemId, count) {
   const role = roles[id];
   const value = count * unitPrice;
   const wanted = role.wants.includes(itemId);
-  const progress = affinityOffer(role, min(value, affinityFundingRemaining(world)), wanted ? 2n : 1n);
+  const dailyCap = managerDailyAffinityCap(world);
+  const progress = affinityOffer(role, min(value, affinityFundingRemaining(world)), wanted ? 2n : 1n, dailyCap);
   const level = managerLevel(role.affinity + progress.gain);
-  return { id, itemId, count, day, run: world.completedRuns, spent, unitPrice, value, ...progress,
+  return { id, itemId, count, day, run: world.completedRuns, spent, unitPrice, dailyCap, value, ...progress,
     returnValue: value * BigInt(5 + rewardLevel(level)), level, wanted };
 }
 
@@ -287,7 +288,8 @@ function giftAllWorld(world) {
 
 // Roles still short of today's cap, largest shortfall first, then in managerIds order.
 function rolesByShortfall(world, ids) {
-  return ids.map((id) => [id, valueToDailyCap(world.managers.roles[id]), managerIds.indexOf(id)])
+  const dailyCap = managerDailyAffinityCap(world);
+  return ids.map((id) => [id, valueToDailyCap(world, id, dailyCap), managerIds.indexOf(id)])
     .filter(([, shortfall]) => shortfall > 0n)
     .sort(([, a, first], [, b, second]) => a > b ? -1 : a < b ? 1 : first - second)
     .map(([id]) => id);
@@ -385,7 +387,8 @@ function evenGiftAllToCap(simulation, protectedItems, give, capOpen) {
     stockValue += available * unitPrice;
   }
   if (stockValue < pool) pool = stockValue;
-  const needs = managerIds.map((id) => [id, valueToDailyCap(simulation.managers.roles[id])])
+  const dailyCap = managerDailyAffinityCap(simulation);
+  const needs = managerIds.map((id) => [id, valueToDailyCap(simulation, id, dailyCap)])
     .filter(([, need]) => need > 0n);
   const ascending = [...needs].sort(([, a], [, b]) => a < b ? -1 : a > b ? 1 : 0);
   let level = null;
@@ -403,7 +406,7 @@ function evenGiftAllToCap(simulation, protectedItems, give, capOpen) {
     let budget = level === null || need < level ? need : level;
     const wishes = simulation.managers.roles[id].wants.filter((itemId) => !protectedItems.has(itemId));
     for (const itemId of [...wishes, ...items]) {
-      if (budget <= 0n || !capOpen() || valueToDailyCap(simulation.managers.roles[id]) <= 0n) break;
+      if (budget <= 0n || !capOpen() || valueToDailyCap(simulation, id) <= 0n) break;
       const best = leastGiftForMostGain(simulation, id, itemId);
       if (!best) continue;
       const byBudget = budget / best.unitPrice;
@@ -425,37 +428,49 @@ export function planGiftAll(world, mode, { even = false } = {}) {
   const received = new Map();
   const give = (quote) => {
     giftManager(simulation, quote);
+    const raisedCap = quote.dailyCap !== managerDailyAffinityCap(simulation);
+    // A gift that changes the cap must retain its place relative to every other role's gifts.
+    if (raisedCap) byKey.clear();
     addPlannedGift(plan, byKey, quote);
+    if (raisedCap) byKey.clear();
     received.set(quote.id, (received.get(quote.id) ?? 0n) + quote.value);
   };
   const capOpen = () => affinityFundingRemaining(simulation) > 0n && managerGiftRemaining(simulation) > 0n;
 
   if (mode === 'cap' && even) {
-    evenGiftAllToCap(simulation, protectedItems, give, capOpen);
+    let dailyCap;
+    do {
+      dailyCap = managerDailyAffinityCap(simulation);
+      evenGiftAllToCap(simulation, protectedItems, give, capOpen);
+    } while (capOpen() && dailyCap < managerDailyAffinityCap(simulation));
     return plan;
   }
 
   // Wishes first: each wished item goes to the roles wanting it, largest shortfall first.
   const wishes = [...new Set(managerIds.flatMap((id) => simulation.managers.roles[id].wants))]
     .filter((itemId) => !protectedItems.has(itemId)).sort();
-  for (const itemId of wishes) {
-    if (!capOpen()) break;
-    const wanting = managerIds.filter((id) => simulation.managers.roles[id].wants.includes(itemId));
-    for (const id of rolesByShortfall(simulation, wanting)) {
-      const quote = leastGiftForMostGain(simulation, id, itemId);
-      if (quote) give(quote);
+  let dailyCap;
+  do {
+    dailyCap = managerDailyAffinityCap(simulation);
+    for (const itemId of wishes) {
+      if (!capOpen()) break;
+      const wanting = managerIds.filter((id) => simulation.managers.roles[id].wants.includes(itemId));
+      for (const id of rolesByShortfall(simulation, wanting)) {
+        const quote = leastGiftForMostGain(simulation, id, itemId);
+        if (quote) give(quote);
+      }
     }
-  }
 
-  // Then top up every remaining shortfall from the other giftable stock.
-  const items = giftableItems(simulation, protectedItems);
-  for (const id of rolesByShortfall(simulation, managerIds)) {
-    for (const itemId of items) {
-      if (!capOpen() || valueToDailyCap(simulation.managers.roles[id]) <= 0n) break;
-      const quote = leastGiftForMostGain(simulation, id, itemId);
-      if (quote) give(quote);
+    // Then top up every remaining shortfall from the other giftable stock.
+    const items = giftableItems(simulation, protectedItems);
+    for (const id of rolesByShortfall(simulation, managerIds)) {
+      for (const itemId of items) {
+        if (!capOpen() || valueToDailyCap(simulation, id) <= 0n) break;
+        const quote = leastGiftForMostGain(simulation, id, itemId);
+        if (quote) give(quote);
+      }
     }
-  }
+  } while (capOpen() && dailyCap < managerDailyAffinityCap(simulation));
 
   if (mode === 'all' && even) {
     evenGiftAll(simulation, giftableItems(simulation, protectedItems), received, give);
@@ -499,7 +514,7 @@ export function quoteGiftAll(world, gifts) {
     role.wanted ||= quote.wanted;
     value += quote.value;
   }
-  return { gifts: quotes, roles, value, remainingAfter: managerGiftRemaining(simulation) };
+  return { gifts: quotes, roles, value, dailyCap: managerDailyAffinityCap(simulation), remainingAfter: managerGiftRemaining(simulation) };
 }
 
 export function giftAllManagers(world, expected) {

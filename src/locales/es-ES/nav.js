@@ -1,5 +1,7 @@
 // Español de España para todas las variantes de español (es).
 export default {
+  // 用途：行脚商远征页签（三个分段，文字区约 92px，23px 字）｜上限：全角 4／半角 7
+  merchantExpedition: "Expedición",
   // 用途：右上菜单格子名称（首页大地图）｜上限：全角 6／半角 10
   map: 'Mapa',
   // 用途：内部页面「庄园」作为目的地显示时的名称（任务目的地等）｜上限：全角 6／半角 10

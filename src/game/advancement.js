@@ -1,4 +1,5 @@
 import catalog from '../content/game-data.json' with { type: 'json' };
+import { managerPassiveLevel } from './manager-affinity.js';
 
 const discountPerLevel = 100;
 const appraisalPerLevel = 200;
@@ -230,26 +231,31 @@ export const delegationHours = (world) => delegationMilliseconds(world) / resear
 export const basicResearchRatePercent = (world) => 100 + 4 * techLevel(world, 'basicResearchRate');
 export const facilityYieldBasis = (world, kind) => 10000 + yieldPerLevel * techLevel(world, yieldKeys[kind]);
 
-export function rate(world, id) {
+export function rate(world, id, atMs) {
   const item = catalog.items[id];
   if (!item) return 10000;
-  if (item.kind === 'C') return 10000 + cyclePerLevel * techLevel(world, 'cropCycle');
-  if (item.kind === 'L') return 10000 + cyclePerLevel * techLevel(world, 'livestockCycle');
-  if (item.kind === 'F') return 10000 + cyclePerLevel * techLevel(world, 'fishCycle');
-  if (item.kind === 'M') return 10000 + cyclePerLevel * techLevel(world, 'miningCycle');
+  const robotLevel = atMs === undefined ? 0 : managerPassiveLevel(world, 'robot');
+  const localHour = robotLevel > 0 ? new Date(atMs).getHours() : NaN;
+  const nightRate = localHour >= 22 || localHour < 6 ? 100 * robotLevel : 0;
+  if (item.kind === 'C') return 10000 + cyclePerLevel * techLevel(world, 'cropCycle') + nightRate;
+  if (item.kind === 'L') return 10000 + cyclePerLevel * techLevel(world, 'livestockCycle') +
+    150 * managerPassiveLevel(world, 'livestock') + nightRate;
+  if (item.kind === 'F') return 10000 + cyclePerLevel * techLevel(world, 'fishCycle') + nightRate;
+  if (item.kind === 'M') return 10000 + cyclePerLevel * techLevel(world, 'miningCycle') +
+    150 * managerPassiveLevel(world, 'mine') + nightRate;
 
   const base = 10000 + workshopPerLevel * techLevel(world, 'workshopSpeed');
-  if (item.kind === 'IL') return base + processingPerLevel * techLevel(world, 'livestockProcessing');
-  if (item.kind === 'IF') return base + processingPerLevel * techLevel(world, 'fishProcessing');
-  if (item.kind === 'IM') return base + processingPerLevel * techLevel(world, 'miningProcessing');
-  if (item.kind === 'I') return base + processingPerLevel * techLevel(world, 'cropProcessing');
+  if (item.kind === 'IL') return base + processingPerLevel * techLevel(world, 'livestockProcessing') + nightRate;
+  if (item.kind === 'IF') return base + processingPerLevel * techLevel(world, 'fishProcessing') + nightRate;
+  if (item.kind === 'IM') return base + processingPerLevel * techLevel(world, 'miningProcessing') + nightRate;
+  if (item.kind === 'I') return base + processingPerLevel * techLevel(world, 'cropProcessing') + nightRate;
 
   const crop = item.sources.includes('农业') ? techLevel(world, 'cropRefining') : 0;
   const livestock = item.sources.includes('畜牧') ? techLevel(world, 'livestockRefining') : 0;
   const fish = item.sources.includes('水产') ? techLevel(world, 'fishRefining') : 0;
   const mining = item.sources.includes('矿业') ? techLevel(world, 'miningRefining') : 0;
   // Four industry sources may coexist; keep the existing combined speed ceiling.
-  return Math.min(25000, base + processingPerLevel * (crop + livestock + fish + mining));
+  return Math.min(25000, base + processingPerLevel * (crop + livestock + fish + mining)) + nightRate;
 }
 
 // Recipes unlock only through research draws; this reports prerequisite state for previews.
@@ -262,10 +268,11 @@ export function researchOffer(world, id, unlocked = null) {
   return { eligible: requires.length === 0, requires };
 }
 
-// Unlock chance of one research draw in basis points: 1000 + 20 × the recipe note level.
+// Add the research manager's affinity bonus after the recipe note cap.
 export function researchUnlockChanceBasisPoints(world) {
   return researchUnlockBaseBasisPoints +
-    researchUnlockPerLevel * Math.min(techLevel(world, 'recipeDiscount'), recipeNoteMaxLevel);
+    researchUnlockPerLevel * Math.min(techLevel(world, 'recipeDiscount'), recipeNoteMaxLevel) +
+    30 * managerPassiveLevel(world, 'research');
 }
 
 // Each quality level above 1 adds 1% of the base price, rounded on the total.

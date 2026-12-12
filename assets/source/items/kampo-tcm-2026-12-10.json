@@ -1,0 +1,2608 @@
+{
+  "atlases": {
+    "C74-L32": {
+      "path": "assets/source/items/raw/kampo-C74-L32.png",
+      "sha256": "d7d94829f8633133ad9542bde104a12f771cc4789b29a7e864782c52b08e5511",
+      "width": 1263,
+      "height": 1246,
+      "ids": [
+        "C74",
+        "C75",
+        "C76",
+        "C77",
+        "C78",
+        "C79",
+        "C80",
+        "C81",
+        "C82",
+        "C83",
+        "C84",
+        "C85",
+        "C86",
+        "C87",
+        "L31",
+        "L32"
+      ],
+      "generatedWith": "built-in image_gen",
+      "prompt": "Use case: stylized-concept. Asset type: one transparent raster atlas of inventory icons for Idle Manor, a handcrafted 16-bit pixel-art farm game. Existing supplied icon(s) are style and pixel detail reference only, never repeat their subjects. Draw firm staircase silhouettes, carefully clustered 1–4 pixel color shapes and compact readable designs, with warm colored shadow outlines and precise top-left lighting. Game-native pixel art with crisp nearest-neighbor edges, not smooth vector, painterly, voxel, smeared, photorealistic or artificially filtered. Shape and internal detail must survive scaling each isolated cell to 96×96. Show retail packages closed with an obvious real physical seal. Front labels have pictograms only and absolutely no lettering or numbering. Open prep containers have visibly open rims and no seals or lids. Entire background including margins and gutters is genuinely transparent alpha, with no canvas, checkerboard, shadows, grid lines, labels, framing or base panels. Do not draw cast shadows beyond the item silhouette.\nRender a 4 column by 4 row image atlas of exactly 16 isolated subject groups on an invisible evenly-spaced grid. Each axis is divided into 4 equal columns and 4 equal rows. Center one item inside its designated cell and use only the middle 65% of the cell: every icon fully inside its own cell with generous gutters. Item positions and order are mandatory, never substitute or duplicate an item. Each item uses top-front 3/4 perspective.\nRow 1 left to right: bundle of thin tawny licorice roots with a few small pinnate leaves | plump branched golden tan ginger rhizome | tapering brown-skinned kudzu root with one white-fleshed cross section | large layered pink-white peony flower with thick pale white peony roots.\nRow 2 left to right: long slender dark bupleurum taproot plus a thin stalk with tiny yellow umbel flowers | pale yellow bundle of long cylindrical fibrous astragalus roots | fat tan many-forked angelica root with distinctive rings near its crown | a cluster of fleshy orange-yellow fresh rehmannia tubers.\nRow 3 left to right: a few cinnamon bark tubes curled into reddish brown spirals | cluster of glossy ripe red jujubes with little green leaves | pale cream human-shaped ginseng taproot and fine rootlets with a bright red berry cluster | sprig of thin tubular yellow and ivory honeysuckle buds with green leaves.\nRow 4 left to right: light spindle-shaped balloonflower root and a five-lobed violet-blue balloonflower | two split apricot pits beside heart-shaped light brown bitter apricot kernels | a detached pair of naturally branched deer velvet antlers with soft rich brown furry surface, rounded tips, no blood | a fold of glossy deep-black cured donkey hide, rolled and tidy, no animal, no blood.",
+      "references": [
+        "assets/source/items/overrides/C73.png"
+      ],
+      "xCuts": [
+        0,
+        316,
+        632,
+        947,
+        1263
+      ],
+      "yCuts": [
+        0,
+        312,
+        623,
+        935,
+        1246
+      ],
+      "rowXCuts": {
+        "2": [
+          0,
+          316,
+          632,
+          926,
+          1263
+        ],
+        "3": [
+          0,
+          316,
+          620,
+          924,
+          1263
+        ]
+      }
+    },
+    "F31-I145": {
+      "path": "assets/source/items/raw/kampo-F31-I145.png",
+      "sha256": "c5f12bb4aadfadbab70901fa747e24de8c934e7674ac20d9c1728c1d3469afbd",
+      "width": 1263,
+      "height": 1246,
+      "ids": [
+        "F31",
+        "F32",
+        "F33",
+        "M31",
+        "M32",
+        "M33",
+        "M34",
+        "M35",
+        "I138",
+        "I139",
+        "I140",
+        "I141",
+        "I142",
+        "I143",
+        "I144",
+        "I145"
+      ],
+      "generatedWith": "built-in image_gen",
+      "prompt": "Use case: stylized-concept. Asset type: one transparent raster atlas of inventory icons for Idle Manor, a handcrafted 16-bit pixel-art farm game. Existing supplied icon(s) are style and pixel detail reference only, never repeat their subjects. Draw firm staircase silhouettes, carefully clustered 1–4 pixel color shapes and compact readable designs, with warm colored shadow outlines and precise top-left lighting. Game-native pixel art with crisp nearest-neighbor edges, not smooth vector, painterly, voxel, smeared, photorealistic or artificially filtered. Shape and internal detail must survive scaling each isolated cell to 96×96. Show retail packages closed with an obvious real physical seal. Front labels have pictograms only and absolutely no lettering or numbering. Open prep containers have visibly open rims and no seals or lids. Entire background including margins and gutters is genuinely transparent alpha, with no canvas, checkerboard, shadows, grid lines, labels, framing or base panels. Do not draw cast shadows beyond the item silhouette.\nRender a 4 column by 4 row image atlas of exactly 16 isolated subject groups on an invisible evenly-spaced grid. Each axis is divided into 4 equal columns and 4 equal rows. Center one item inside its designated cell and use only the middle 65% of the cell: every icon fully inside its own cell with generous gutters. Item positions and order are mandatory, never substitute or duplicate an item. Each item uses top-front 3/4 perspective.\nRow 1 left to right: one thick gray-white deeply layered wavy oyster shell, half-open and showing pearlescent inside | Chinese softshell turtle with a flat smooth leathery olive carapace, pointed snout and four soft webbed feet | ivory cuttlefish, dark brown transverse tiger markings, broad oval body, a fin skirt and short arms | snow-white semitranslucent gypsum ore in a chunky silky fibrous cluster.\nRow 2 left to right: pale sage-white waxy layered talc ore block | colorless and milky-white prismatic cluster of mirabilite ore needles | heavy sharp-edged metallic iron-black magnetite ore | reddish brown oolitic hematite ore with small charcoal iron-gray raised bumps.\nRow 3 left to right: small bamboo sieve holding toasted yellow-brown diagonal-cut licorice slices | unwrapped heap of pale yellow dry ginger flakes with curled edges | open earthenware bowl of snow-white powdered kudzu starch | small wooden tray of round ivory dry peony root slices, slightly toasted rims.\nRow 4 left to right: unwrapped heap of glossy dark brown fibrous shredded bupleurum strips | loose warm gold thin diagonal-cut astragalus root chips | loose oily tan angled slices of angelica root | lidless black ceramic mortar with glossy almost-black thick rehmannia paste.",
+      "references": [
+        "assets/source/items/overrides/C73.png",
+        "assets/source/items/overrides/I137.png"
+      ],
+      "xCuts": [
+        0,
+        316,
+        632,
+        947,
+        1263
+      ],
+      "yCuts": [
+        0,
+        312,
+        623,
+        935,
+        1246
+      ]
+    },
+    "I146-IM37": {
+      "path": "assets/source/items/raw/kampo-I146-IM37.png",
+      "sha256": "9a901684a66cb037d32d85bea45446a382e4aaaaf025ea3da012039f2fe31763",
+      "width": 1275,
+      "height": 1234,
+      "ids": [
+        "I146",
+        "I147",
+        "I148",
+        "I149",
+        "I150",
+        "I151",
+        "I152",
+        "I153",
+        "I154",
+        "I155",
+        "IL31",
+        "IL32",
+        "IF31",
+        "IF32",
+        "IF33",
+        "IM37"
+      ],
+      "generatedWith": "built-in image_gen",
+      "prompt": "Use case: stylized-concept. Asset type: one transparent raster atlas of inventory icons for Idle Manor, a handcrafted 16-bit pixel-art farm game. Existing supplied icon(s) are style and pixel detail reference only, never repeat their subjects. Draw firm staircase silhouettes, carefully clustered 1–4 pixel color shapes and compact readable designs, with warm colored shadow outlines and precise top-left lighting. Game-native pixel art with crisp nearest-neighbor edges, not smooth vector, painterly, voxel, smeared, photorealistic or artificially filtered. Shape and internal detail must survive scaling each isolated cell to 96×96. Show retail packages closed with an obvious real physical seal. Front labels have pictograms only and absolutely no lettering or numbering. Open prep containers have visibly open rims and no seals or lids. Entire background including margins and gutters is genuinely transparent alpha, with no canvas, checkerboard, shadows, grid lines, labels, framing or base panels. Do not draw cast shadows beyond the item silhouette.\nRender a 4 column by 4 row image atlas of exactly 16 isolated subject groups on an invisible evenly-spaced grid. Each axis is divided into 4 equal columns and 4 equal rows. Center one item inside its designated cell and use only the middle 65% of the cell: every icon fully inside its own cell with generous gutters. Item positions and order are mandatory, never substitute or duplicate an item. Each item uses top-front 3/4 perspective.\nRow 1 left to right: a loose pile of reddish brown jagged cinnamon bark fragments and short twigs | open cream porcelain bowl containing dense dark red jujube paste | loose dark red-brown glossy round cross-cut red ginseng slices | open transparent spout beaker of clear honeysuckle distillate, with a small white and yellow honeysuckle sprig.\nRow 2 left to right: open low brown earthenware decoction pot with clearly visible amber liquid | lidless celadon mortar brimming with dark brown herbal paste | open traditional small decoction jug with honey amber liquid visible from above | open white porcelain bowl of deep olive amber herbal paste.\nRow 3 left to right: open broad shallow white porcelain saucer heaped with beige-white balloonflower powder | open wooden bowl holding pale warm yellow apricot kernel powder | thin cream-colored deer antler slices with delicate honeycomb cross sections in shallow wooden tray | loose polished dark amber-black rectangular slabs of translucent donkey-hide gelatin.\nRow 4 left to right: open earthenware bowl of fine ash-white powder with half of an oyster shell alongside | shallow bamboo tray of toasted yellow flat softshell turtle shell chips | open white porcelain dish of fine snow-white powder and a pale boat-shaped cuttlebone alongside | open rough red clay bowl filled with bright crystalline white powdered gypsum.",
+      "references": [
+        "assets/source/items/overrides/I137.png"
+      ],
+      "xCuts": [
+        0,
+        319,
+        638,
+        956,
+        1275
+      ],
+      "yCuts": [
+        0,
+        309,
+        617,
+        926,
+        1234
+      ]
+    },
+    "IM38-P202": {
+      "path": "assets/source/items/raw/kampo-IM38-P202.png",
+      "sha256": "5c999a6c03afe85588331bb0061cdcc5540b68b0fa110d310294954101ea6304",
+      "width": 1261,
+      "height": 1247,
+      "ids": [
+        "IM38",
+        "IM39",
+        "IM40",
+        "IM41",
+        "P191",
+        "P192",
+        "P193",
+        "P194",
+        "P195",
+        "P196",
+        "P197",
+        "P198",
+        "P199",
+        "P200",
+        "P201",
+        "P202"
+      ],
+      "generatedWith": "built-in image_gen",
+      "prompt": "Use case: stylized-concept. Asset type: one transparent raster atlas of inventory icons for Idle Manor, a handcrafted 16-bit pixel-art farm game. Existing supplied icon(s) are style and pixel detail reference only, never repeat their subjects. Draw firm staircase silhouettes, carefully clustered 1–4 pixel color shapes and compact readable designs, with warm colored shadow outlines and precise top-left lighting. Game-native pixel art with crisp nearest-neighbor edges, not smooth vector, painterly, voxel, smeared, photorealistic or artificially filtered. Shape and internal detail must survive scaling each isolated cell to 96×96. Show retail packages closed with an obvious real physical seal. Front labels have pictograms only and absolutely no lettering or numbering. Open prep containers have visibly open rims and no seals or lids. Entire background including margins and gutters is genuinely transparent alpha, with no canvas, checkerboard, shadows, grid lines, labels, framing or base panels. Do not draw cast shadows beyond the item silhouette.\nRender a 4 column by 4 row image atlas of exactly 16 isolated subject groups on an invisible evenly-spaced grid. Each axis is divided into 4 equal columns and 4 equal rows. Center one item inside its designated cell and use only the middle 65% of the cell: every icon fully inside its own cell with generous gutters. Item positions and order are mandatory, never substitute or duplicate an item. Each item uses top-front 3/4 perspective.\nRow 1 left to right: open pale jade porcelain plate of silky soft white talc powder | open glass dish of fine glinting white needle-shaped mirabilite crystals | open dark iron mortar containing black granular calcined magnetite powder with mineral specks | open unglazed tan bowl of fine brick-red hematite powder.\nRow 2 left to right: sealed standing kraft paper pouch with serrated heat-sealed top, cream vertical label and pink peony emblem | closed ivory flip-top paper carton with vermilion tamper seal spanning the fold, cinnamon emblem, one slim sealed granule sachet beside it | indigo and beige standing sealed zip pouch with purple kudzu blossoms and leaves, visible reinforced top closure | sealed tall pale yellow-green granule carton with a cream washi-style vertical panel and tamper strip across top flap.\nRow 3 left to right: blush pink and ivory standing matte herb pouch with pressed seam at top and peony and angelica motif | warm apricot paper drawer box kept tightly closed by a tamper-evident band, slim gold trim and mint leaf illustration | amber brown and cream closed flap-top medicinal carton, vertical washi panel, paper tamper sticker crossing flap and a dark herbal pill vignette | deep brown and gold-yellow sealed flip-top carton with a gold closure sticker and ginseng root, astragalus and citrus peel illustration.\nRow 4 left to right: deep crimson gold-foil rigid closed gift carton with a sealed clear window showing foil medicine pouches | original fictional ivory and blue closed rectangular throat-powder box with classical lozenge and mint motif, a sealed pale-blue sachet beside it | sage green and cream upright crimped pouch with decorative folding-screen and yellow root emblem | red-white Chinese-style medicine carton with a bordered front pill panel and visible tamper-locked top flap.",
+      "references": [
+        "assets/source/items/overrides/P190.png",
+        "assets/source/items/overrides/I137.png"
+      ],
+      "xCuts": [
+        0,
+        315,
+        631,
+        946,
+        1261
+      ],
+      "yCuts": [
+        0,
+        312,
+        624,
+        935,
+        1247
+      ]
+    },
+    "P203-PM87": {
+      "path": "assets/source/items/raw/kampo-P203-PM87.png",
+      "sha256": "9ce030235a945778fab6aa1641c8c739b1b21f27981113146f8a269e16bf2435",
+      "width": 1261,
+      "height": 1247,
+      "ids": [
+        "P203",
+        "PD36",
+        "PD37",
+        "PD38",
+        "PD39",
+        "PD40",
+        "PD41",
+        "PT56",
+        "PT57",
+        "PT58",
+        "PM84",
+        "PM85",
+        "PM86",
+        "PM87"
+      ],
+      "generatedWith": "built-in image_gen",
+      "prompt": "Use case: stylized-concept. Asset type: one transparent raster atlas of inventory icons for Idle Manor, a handcrafted 16-bit pixel-art farm game. Existing supplied icon(s) are style and pixel detail reference only, never repeat their subjects. Draw firm staircase silhouettes, carefully clustered 1–4 pixel color shapes and compact readable designs, with warm colored shadow outlines and precise top-left lighting. Game-native pixel art with crisp nearest-neighbor edges, not smooth vector, painterly, voxel, smeared, photorealistic or artificially filtered. Shape and internal detail must survive scaling each isolated cell to 96×96. Show retail packages closed with an obvious real physical seal. Front labels have pictograms only and absolutely no lettering or numbering. Open prep containers have visibly open rims and no seals or lids. Entire background including margins and gutters is genuinely transparent alpha, with no canvas, checkerboard, shadows, grid lines, labels, framing or base panels. Do not draw cast shadows beyond the item silhouette.\nRender a 4 column by 4 row image atlas of exactly 14 isolated subject groups on an invisible evenly-spaced grid. Each axis is divided into 4 equal columns and 4 equal rows. Center one item inside its designated cell and use only the middle 65% of the cell: every icon fully inside its own cell with generous gutters. Item positions and order are mandatory, never substitute or duplicate an item. Each item uses top-front 3/4 perspective.\nRow 1 left to right: warm red tall retail oral tonic carton with gold trim, complete top seal, red ginseng emblem and geometric fretwork | ochre red and gold long flip-top herbal carton with intact paper seal, licorice and dark gelatin block emblems | warm scarlet and ivory tall paper carton with vertical washi panel, gold tamper seal and a sprig of mugwort | deep brown Chinese-style tall retail carton with gold cloud curling embroidery motif and a dark gelatin cube medallion, intact tamper sticker.\nRow 2 left to right: sky blue and cream upright moisture-tight crimped foil pouch with a cinnamon twig and oyster shell emblem | white and marine blue standing powder pouch with prominent ribbed crimped seam on top and a slender cuttlebone emblem | dark jade green and antique gold flip-top paper pill carton with intact side closure band and turtle-shell pill emblem | rich vermilion hinged Chinese style pill carton with gold trim, visible tamper sticker and white phoenix emblem surrounded by herbs.\nRow 3 left to right: misty blue gold-trim rigid Chinese paper medicine box, red paper sealed belly band, shell and herb emblem | closed crimson brocade-pattern rigid presentation gift box with two doors and latched gold clasp, ginseng and deer antler emblem | standing pale white and slate blue-gray foil pouch with heat-crimped top, almond kernel and white crystal emblem | ice blue and silvery white sealed flip-top herbal carton with tiger and ginseng emblem and intact closure strip.\nRow 4 left to right: high contrast yellow and forest green sealed foil zip pouch with obvious pressed top and ornate formal vertical label without text; dried herbs motif | horizontally oriented terracotta red and ash-gray flap-top carton with visible side paper seal and dark red hematite emblem | empty fully alpha-transparent cell | empty fully alpha-transparent cell.",
+      "references": [
+        "assets/source/items/overrides/P190.png",
+        "assets/source/items/overrides/PM81.png"
+      ],
+      "xCuts": [
+        0,
+        315,
+        631,
+        946,
+        1261
+      ],
+      "yCuts": [
+        0,
+        312,
+        624,
+        935,
+        1247
+      ]
+    },
+    "PM88-PM95": {
+      "path": "assets/source/items/raw/kampo-PM88-PM95.png",
+      "sha256": "b0b18fdabef9f36617e3d3ac199761dddc812099d5eb6d35d9cfa0397767223a",
+      "width": 1774,
+      "height": 887,
+      "ids": [
+        "PM88",
+        "PM89",
+        "PM90",
+        "PM91",
+        "PM92",
+        "PM93",
+        "PM94",
+        "PM95"
+      ],
+      "generatedWith": "built-in image_gen",
+      "prompt": "Use case: stylized-concept. Asset type: one transparent raster atlas of inventory icons for Idle Manor, a handcrafted 16-bit pixel-art farm game. Existing supplied icon(s) are style and pixel detail reference only, never repeat their subjects. Draw firm staircase silhouettes, carefully clustered 1–4 pixel color shapes and compact readable designs, with warm colored shadow outlines and precise top-left lighting. Game-native pixel art with crisp nearest-neighbor edges, not smooth vector, painterly, voxel, smeared, photorealistic or artificially filtered. Shape and internal detail must survive scaling each isolated cell to 96×96. Show retail packages closed with an obvious real physical seal. Front labels have pictograms only and absolutely no lettering or numbering. Open prep containers have visibly open rims and no seals or lids. Entire background including margins and gutters is genuinely transparent alpha, with no canvas, checkerboard, shadows, grid lines, labels, framing or base panels. Do not draw cast shadows beyond the item silhouette.\nRender a 4 column by 2 row image atlas of exactly 8 isolated subject groups on an invisible evenly-spaced grid. Each axis is divided into 4 equal columns and 2 equal rows. Center one item inside its designated cell and use only the middle 65% of the cell: every icon fully inside its own cell with generous gutters. Item positions and order are mandatory, never substitute or duplicate an item. Each item uses top-front 3/4 perspective.\nRow 1 left to right: tall slender clear glass bottle of light golden honeysuckle mixture, green-and-white tamper-evident cap and a label with honeysuckle and mint leaves | thick transparent iron-gray tinted glass bottle visibly containing dark-brown pills, sealed gold screw cap and a magnetite and herb illustration | water-blue and ivory long paper herbal carton with intact paper tamper strip and visible folded flap, one sealed foil granule sachet propped beside it | rounded shoulder dark brown transparent glass loquat-syrup bottle with red-and-gold tamper-evident screw cap and a loquat fruit and honey drop illustration.\nRow 2 left to right: closed warm gold and rusty red cylindrical metal food tin with crisp sealed pull-tab top and a label illustration of ginger, angelica root and a soup swirl | midnight-blue glass medicine bottle with silver screw cap wrapped in a visible seal band, dark round pills visible through tinted glass and a shell and crescent moon emblem | tall bamboo-green and snow-white paper medicinal paste carton with intact closure sticker and gypsum crystal and jade shell emblem | black lacquer gold-trim closed double-door display gift box with a fastened copper clasp, pill-and-cloud emblem with roots, antlers, shell and black mineral.",
+      "references": [
+        "assets/source/items/overrides/P190.png",
+        "assets/source/items/overrides/PM81.png"
+      ],
+      "xCuts": [
+        0,
+        444,
+        887,
+        1331,
+        1774
+      ],
+      "yCuts": [
+        0,
+        444,
+        887
+      ]
+    },
+    "P192-PM90-paper": {
+      "path": "assets/source/items/raw/kampo-P192-PM90-paper.png",
+      "sha256": "f30783e7397b333a23e924dbb4773ae81c0510c85127882e0a17da95068b12b9",
+      "width": 1774,
+      "height": 887,
+      "ids": [
+        "P192",
+        "P193",
+        "P199",
+        "P200",
+        "PD39",
+        "PM84",
+        "PM86",
+        "PM90"
+      ],
+      "generatedWith": "built-in image_gen",
+      "prompt": "Use case: stylized-concept. Transparent 4-column by 2-row sprite atlas of eight isolated handcrafted 16-bit pixel-art retail inventory icons for Idle Manor. Each item exactly centered in its cell, width and height at most 63% of cell, no grid lines. Use reference only for shape language and tiny crisp pixel clusters, never copy objects. Pixel-perfect stepped edges and selective colored outlines, top-left light, 3/4 view, icons must be readable at 96x96. Full true alpha background and gutters, no flooring, text, numbers, checkerboard, external cast shadows or labels between icons. Keep every package obviously closed with visible folded tabs, crimp seams or tamper strip. Every pouch or sachet is opaque matte kraft paper or washi with paper grain and no metallic shine. Each label is a pictogram of the contents with no lettering.\nRow 1 from left to right: closed ivory flip-top paper carton with vermilion tamper seal spanning the fold, cinnamon emblem, one slim sealed matte cream paper granule envelope beside it | standing indigo and beige thick paper herb pouch, top folded and crimp-sealed, with purple kudzu blossoms and leaves | deep crimson gold-stamped rigid closed paper gift carton with a clear sealed window showing cream paper medicine pouches | original fictional ivory and blue closed rectangular throat-powder paper box with classical lozenge and mint motif, a sealed pale-blue paper sachet beside it.\nRow 2 from left to right: sky blue and cream standing matte paper pouch, visibly heat-crimped top, with a cinnamon twig and oyster shell emblem | standing pale white and slate blue-gray matte paper pouch with heat-crimped top, almond kernel and white crystal emblem | high contrast yellow and forest green sealed matte paper pouch with obvious pressed top, ornate formal vertical label free of text and dried herbs motif | water-blue and ivory long paper herbal carton with an intact paper tamper strip and visible folded flap, one sealed slim cream paper granule sachet propped beside it.",
+      "references": [
+        "assets/source/items/overrides/P190.png",
+        "assets/source/items/overrides/PM81.png"
+      ],
+      "xCuts": [
+        0,
+        444,
+        887,
+        1331,
+        1774
+      ],
+      "yCuts": [
+        0,
+        444,
+        887
+      ]
+    },
+    "I147-plain": {
+      "path": "assets/source/items/raw/kampo-I147-plain.png",
+      "sha256": "0d8ed0cfe8fedc609aad5f36da6e6db85fc3e89063134fd1cd10e54486e2077b",
+      "width": 1254,
+      "height": 1254,
+      "ids": [
+        "I147"
+      ],
+      "generatedWith": "built-in image_gen",
+      "prompt": "Use case: stylized-concept. A single transparent 16-bit game pixel-art inventory icon for Idle Manor, read at 96×96. OPEN plain off-white unpainted porcelain bowl filled with thick glossy dark brick-red jujube paste. Bare wholly undecorated ivory exterior, absolutely no painted ornament, motifs, colored details, banding or patterns on the porcelain. Visible open rim, top-front 3/4 view. Clear stepped outlines and small pixel clusters like the existing pixel-game icon reference (style only). Entire background transparent, wide gutters all around one icon, no props, no garnish, no lid, no external shadow or floor.",
+      "references": [
+        "assets/source/items/overrides/I137.png"
+      ],
+      "xCuts": [
+        0,
+        1254
+      ],
+      "yCuts": [
+        0,
+        1254
+      ]
+    },
+    "PT57-turtle": {
+      "path": "assets/source/items/raw/kampo-PT57-turtle.png",
+      "sha256": "30c590f9b8ace417ee22cfa2d3695207760180b884e8d3d1c32fcd1e36265dde",
+      "width": 1254,
+      "height": 1254,
+      "ids": [
+        "PT57"
+      ],
+      "generatedWith": "built-in image_gen",
+      "prompt": "Use case: stylized-concept. Create one true-alpha pixel-art inventory icon for the existing Idle Manor farm game: the modern East Asian retail carton for Da Ding Feng Zhu, small medicinal pills. This is original fictional unbranded packaging. Classic traditionally styled rigid paper medicine carton locked shut by red tamper paper belly band crossing the closed lid, muted ceramic sky-blue paper with crisp gold trim. Front label prints clearly recognizable oval olive-brown plated turtle carapace with four symmetrical scutes, medicinal herb leaf sprig, and a tiny vignette of 3 brown medicinal balls. The image of the turtle shell is a printed icon on the closed box; no mollusk shell, no scallop, no bowl, no external objects. Game-native steeped staircase pixel edges, clean small distinctive color clusters as in reference purely for style, clear top-front 3/4, must read at 96x96, no text. One compact item centered with broad true transparent margins, no backdrop, no ground, no external shadow.",
+      "references": [
+        "assets/source/items/overrides/P190.png"
+      ],
+      "xCuts": [
+        0,
+        1254
+      ],
+      "yCuts": [
+        0,
+        1254
+      ]
+    },
+    "PM85-white-tiger": {
+      "path": "assets/source/items/raw/kampo-PM85-white-tiger.png",
+      "sha256": "1d3568a5280af349a750a395ae776f7664c149dee327c374e413c37bbeae7814",
+      "width": 1254,
+      "height": 1254,
+      "ids": [
+        "PM85"
+      ],
+      "generatedWith": "built-in image_gen",
+      "prompt": "Use case: stylized-concept. One transparent handcrafted 16-bit pixel-art inventory icon for Idle Manor, a SEALED original unbranded ice-blue and silvery-white flip-top paper herbal carton. Clear flap seam and intact white paper closure strip crossing the lid. Front printed label has a crisp WHITE tiger: tiger's coat is white and pale powder blue with dark navy stripes, NO orange or yellow coloration on tiger, and a separate pale ginseng root illustration. Paper grain suggested only with small crisp shaded pixel clusters. One closed carton, centered and isolated at top-front 3/4 view, broad transparency on every edge, no other objects, no ground shadow, no lettering, no logo. At 96x96 the white tiger and closure must register. Existing image is only a reference for precise hand-clustered pixel style and block size.",
+      "references": [
+        "assets/source/items/overrides/P190.png"
+      ],
+      "xCuts": [
+        0,
+        1254
+      ],
+      "yCuts": [
+        0,
+        1254
+      ]
+    }
+  },
+  "items": {
+    "C74": {
+      "name": "甘草",
+      "atlas": "C74-L32",
+      "cellBounds": [
+        0,
+        0,
+        316,
+        312
+      ],
+      "sourceBounds": [
+        46,
+        57,
+        304,
+        308
+      ],
+      "contentBounds": [
+        8,
+        9,
+        88,
+        87
+      ],
+      "source": "assets/source/items/overrides/C74.png",
+      "webp": "public/wiki/icons/C74.webp",
+      "sourceSha256": "84aebcc88c91963d6bcdf26bdda4f4aa0111aed40d7ac78ab99f387e4217e1cb",
+      "webpSha256": "2933e39ef2ec01e66a64707b50f4bb7a06f3cfe8de404699f6b8d41ae7ae0ab8"
+    },
+    "C75": {
+      "name": "生姜",
+      "atlas": "C74-L32",
+      "cellBounds": [
+        316,
+        0,
+        632,
+        312
+      ],
+      "sourceBounds": [
+        350,
+        71,
+        592,
+        293
+      ],
+      "contentBounds": [
+        8,
+        11,
+        88,
+        84
+      ],
+      "source": "assets/source/items/overrides/C75.png",
+      "webp": "public/wiki/icons/C75.webp",
+      "sourceSha256": "9d07f97dfd7bd8fbe770b9815099fe46f1893fe2a37cd9da17acc2142bea78cc",
+      "webpSha256": "30787d70db5e91a646dc3e52c22a81584c23af0388fe7db85d3cf8db5a2dcd86"
+    },
+    "C76": {
+      "name": "葛根",
+      "atlas": "C74-L32",
+      "cellBounds": [
+        632,
+        0,
+        947,
+        312
+      ],
+      "sourceBounds": [
+        645,
+        57,
+        898,
+        305
+      ],
+      "contentBounds": [
+        8,
+        8,
+        88,
+        88
+      ],
+      "source": "assets/source/items/overrides/C76.png",
+      "webp": "public/wiki/icons/C76.webp",
+      "sourceSha256": "3b78dfc86b3f5f1c1655185856751ddaadb637b29a92f0288a6e23a71fd640f5",
+      "webpSha256": "21f298a0c8921e19b21759fd81bf4edd6485f75a3f7d1b13dfc6067fd4a7ad8c"
+    },
+    "C77": {
+      "name": "芍药",
+      "atlas": "C74-L32",
+      "cellBounds": [
+        947,
+        0,
+        1263,
+        312
+      ],
+      "sourceBounds": [
+        947,
+        56,
+        1211,
+        311
+      ],
+      "contentBounds": [
+        7,
+        9,
+        88,
+        86
+      ],
+      "source": "assets/source/items/overrides/C77.png",
+      "webp": "public/wiki/icons/C77.webp",
+      "sourceSha256": "dc7fe780813a8369d9532e53e1ae06e4e8a5ea5cdcc7209cfa6f264c5b725e6a",
+      "webpSha256": "f2fe4a42a83c7bb79f00aa7fd3d82c3cb5a94a5e4faf327b5651b2567e73cf8e"
+    },
+    "C78": {
+      "name": "柴胡",
+      "atlas": "C74-L32",
+      "cellBounds": [
+        0,
+        312,
+        316,
+        623
+      ],
+      "sourceBounds": [
+        49,
+        350,
+        299,
+        608
+      ],
+      "contentBounds": [
+        8,
+        8,
+        87,
+        88
+      ],
+      "source": "assets/source/items/overrides/C78.png",
+      "webp": "public/wiki/icons/C78.webp",
+      "sourceSha256": "e1479488fee41243732b137b61e49a4682a6894ef869d2f7d6d90c033998d76a",
+      "webpSha256": "1ab407f2a31b29549c3d230e53cbf66d6e288531bf3975b565c1191bc1f52a03"
+    },
+    "C79": {
+      "name": "黄芪",
+      "atlas": "C74-L32",
+      "cellBounds": [
+        316,
+        312,
+        632,
+        623
+      ],
+      "sourceBounds": [
+        341,
+        365,
+        593,
+        600
+      ],
+      "contentBounds": [
+        8,
+        10,
+        88,
+        86
+      ],
+      "source": "assets/source/items/overrides/C79.png",
+      "webp": "public/wiki/icons/C79.webp",
+      "sourceSha256": "5075027efb0a1247298d43c3d579f00511a7d282009c80a498991fe0123f9e07",
+      "webpSha256": "f01256e257cd9dc8b28ef1f336546980a9edd94937dc3b3259f55ec5e72f2aeb"
+    },
+    "C80": {
+      "name": "当归",
+      "atlas": "C74-L32",
+      "cellBounds": [
+        632,
+        312,
+        947,
+        623
+      ],
+      "sourceBounds": [
+        634,
+        357,
+        893,
+        601
+      ],
+      "contentBounds": [
+        8,
+        10,
+        88,
+        85
+      ],
+      "source": "assets/source/items/overrides/C80.png",
+      "webp": "public/wiki/icons/C80.webp",
+      "sourceSha256": "a943f6948440b4c63ce3b5ed689c7845bedbc3244377001fe07ae995e8bc4008",
+      "webpSha256": "b3a75f536dd093fee0fd37df0c7ae1e55311dc6bbd40c6edc42080eab702167b"
+    },
+    "C81": {
+      "name": "地黄",
+      "atlas": "C74-L32",
+      "cellBounds": [
+        947,
+        312,
+        1263,
+        623
+      ],
+      "sourceBounds": [
+        955,
+        364,
+        1208,
+        590
+      ],
+      "contentBounds": [
+        8,
+        12,
+        88,
+        83
+      ],
+      "source": "assets/source/items/overrides/C81.png",
+      "webp": "public/wiki/icons/C81.webp",
+      "sourceSha256": "2b83bfdb210d1ae947bc0911f4213f49bca36d28583b5e2fa2e911662a6b398a",
+      "webpSha256": "a11c686556644cdba5f54a9214ea444537f9b44282d16de2e61137d676a3b117"
+    },
+    "C82": {
+      "name": "肉桂",
+      "atlas": "C74-L32",
+      "cellBounds": [
+        0,
+        623,
+        316,
+        935
+      ],
+      "sourceBounds": [
+        45,
+        659,
+        301,
+        891
+      ],
+      "contentBounds": [
+        8,
+        11,
+        88,
+        85
+      ],
+      "source": "assets/source/items/overrides/C82.png",
+      "webp": "public/wiki/icons/C82.webp",
+      "sourceSha256": "0c9bfc6e61cf6099ba5415a83113007a68c9aa4a71fd9263e4f57a9332e75a3b",
+      "webpSha256": "066a4a55e48ae9c8d98439b10f31cd5ddf9df9dbf1698e0be8340885cc412a80"
+    },
+    "C83": {
+      "name": "红枣",
+      "atlas": "C74-L32",
+      "cellBounds": [
+        316,
+        623,
+        632,
+        935
+      ],
+      "sourceBounds": [
+        342,
+        647,
+        590,
+        897
+      ],
+      "contentBounds": [
+        7,
+        8,
+        88,
+        88
+      ],
+      "source": "assets/source/items/overrides/C83.png",
+      "webp": "public/wiki/icons/C83.webp",
+      "sourceSha256": "1c605b41f0be97fd7e0bb8ef979dbd8008eac7aef01f0c22991f9b87ac39c813",
+      "webpSha256": "630431dc26be90b90bbd996d10a249749a501dec785144528e84e2377a276855"
+    },
+    "C84": {
+      "name": "人参",
+      "atlas": "C74-L32",
+      "cellBounds": [
+        632,
+        623,
+        926,
+        935
+      ],
+      "sourceBounds": [
+        635,
+        629,
+        899,
+        914
+      ],
+      "contentBounds": [
+        11,
+        8,
+        85,
+        88
+      ],
+      "source": "assets/source/items/overrides/C84.png",
+      "webp": "public/wiki/icons/C84.webp",
+      "sourceSha256": "0f1279543b4a72630fd79cd6d84484cb228e518da770019d1fb2ea219bed1515",
+      "webpSha256": "d3279755992ffbb86955443f8ae3a38e586b78aee2f00fc3c7214cbe10c3e6eb"
+    },
+    "C85": {
+      "name": "金银花",
+      "atlas": "C74-L32",
+      "cellBounds": [
+        926,
+        623,
+        1263,
+        935
+      ],
+      "sourceBounds": [
+        940,
+        649,
+        1215,
+        900
+      ],
+      "contentBounds": [
+        8,
+        11,
+        88,
+        84
+      ],
+      "source": "assets/source/items/overrides/C85.png",
+      "webp": "public/wiki/icons/C85.webp",
+      "sourceSha256": "8f6f5787103998d75f3939f45789ccf6545006ec9907e649d0362fd6bd6f8f57",
+      "webpSha256": "1959e7e904aac8a7eb39f55d75da735681797e6a42bb880eed93207488f2238c"
+    },
+    "C86": {
+      "name": "桔梗",
+      "atlas": "C74-L32",
+      "cellBounds": [
+        0,
+        935,
+        316,
+        1246
+      ],
+      "sourceBounds": [
+        38,
+        951,
+        304,
+        1214
+      ],
+      "contentBounds": [
+        8,
+        8,
+        88,
+        87
+      ],
+      "source": "assets/source/items/overrides/C86.png",
+      "webp": "public/wiki/icons/C86.webp",
+      "sourceSha256": "82f6c46183395cb151abcc8c43b61c096cce08fe40b277a5e6bf842e04ca053b",
+      "webpSha256": "ddc507aef989db6eeb3de122f36710c0eee89d0933e08204146cab104d3edd30"
+    },
+    "C87": {
+      "name": "苦杏仁",
+      "atlas": "C74-L32",
+      "cellBounds": [
+        316,
+        935,
+        620,
+        1246
+      ],
+      "sourceBounds": [
+        342,
+        982,
+        593,
+        1192
+      ],
+      "contentBounds": [
+        8,
+        14,
+        88,
+        81
+      ],
+      "source": "assets/source/items/overrides/C87.png",
+      "webp": "public/wiki/icons/C87.webp",
+      "sourceSha256": "45a7fde75c90b24ba880b05e3627bb75693bdf196a4c77479b17b1926dbd0bd2",
+      "webpSha256": "262fc7fd09e1d137eec2b08c29e6a5865073f113d554c75e6ad84582ff82f540"
+    },
+    "L31": {
+      "name": "鹿茸",
+      "atlas": "C74-L32",
+      "cellBounds": [
+        620,
+        935,
+        924,
+        1246
+      ],
+      "sourceBounds": [
+        629,
+        964,
+        909,
+        1195
+      ],
+      "contentBounds": [
+        8,
+        15,
+        88,
+        81
+      ],
+      "source": "assets/source/items/overrides/L31.png",
+      "webp": "public/wiki/icons/L31.webp",
+      "sourceSha256": "2e916b2bd27470549911e576000d25dd55f237f6f22b4b2f9e01fe65dd94ced3",
+      "webpSha256": "8b70da6c663b0f5490969f89792dfb4dac427c861fa9267de02adff4d0b7a650"
+    },
+    "L32": {
+      "name": "乌驴皮",
+      "atlas": "C74-L32",
+      "cellBounds": [
+        924,
+        935,
+        1263,
+        1246
+      ],
+      "sourceBounds": [
+        937,
+        983,
+        1217,
+        1201
+      ],
+      "contentBounds": [
+        8,
+        17,
+        88,
+        79
+      ],
+      "source": "assets/source/items/overrides/L32.png",
+      "webp": "public/wiki/icons/L32.webp",
+      "sourceSha256": "65768b1e7114f6cb90c79652d5289d0f70a4d11fca616527a504567f44fef8a2",
+      "webpSha256": "989d74bd7696c75194764720e43eab733792712e604e66bfd54973df7320365e"
+    },
+    "F31": {
+      "name": "牡蛎",
+      "atlas": "F31-I145",
+      "cellBounds": [
+        0,
+        0,
+        316,
+        312
+      ],
+      "sourceBounds": [
+        44,
+        57,
+        298,
+        291
+      ],
+      "contentBounds": [
+        8,
+        11,
+        88,
+        85
+      ],
+      "source": "assets/source/items/overrides/F31.png",
+      "webp": "public/wiki/icons/F31.webp",
+      "sourceSha256": "d23d8610fb8e5318693b7c39ae523cb9092de7a200550b675a2613010220527c",
+      "webpSha256": "ad204c2235ecd8388d74eedb5a1afefc3fd63d5edc3b8b839572df16eb3d637b"
+    },
+    "F32": {
+      "name": "中华鳖",
+      "atlas": "F31-I145",
+      "cellBounds": [
+        316,
+        0,
+        632,
+        312
+      ],
+      "sourceBounds": [
+        348,
+        100,
+        611,
+        280
+      ],
+      "contentBounds": [
+        8,
+        21,
+        88,
+        75
+      ],
+      "source": "assets/source/items/overrides/F32.png",
+      "webp": "public/wiki/icons/F32.webp",
+      "sourceSha256": "1ab8622ac697d15941f43119479483ba1fd205d74e62d3109e26ad618482ca0c",
+      "webpSha256": "92240503e22d11e1349ea405284cc70b627c16c5aeac4a97fadbc1adc60abe66"
+    },
+    "F33": {
+      "name": "乌贼",
+      "atlas": "F31-I145",
+      "cellBounds": [
+        632,
+        0,
+        947,
+        312
+      ],
+      "sourceBounds": [
+        644,
+        82,
+        914,
+        288
+      ],
+      "contentBounds": [
+        8,
+        17,
+        88,
+        78
+      ],
+      "source": "assets/source/items/overrides/F33.png",
+      "webp": "public/wiki/icons/F33.webp",
+      "sourceSha256": "411a3575a7560a37f9e1743f70aa05fccf43a0fb2cee682aba8aeed4a94e2efa",
+      "webpSha256": "e3e7cc5fdb95f7e321c28f3a3e2f97fa62a44733227af215edae1ff55991a818"
+    },
+    "M31": {
+      "name": "石膏原矿",
+      "atlas": "F31-I145",
+      "cellBounds": [
+        947,
+        0,
+        1263,
+        312
+      ],
+      "sourceBounds": [
+        962,
+        67,
+        1220,
+        291
+      ],
+      "contentBounds": [
+        8,
+        13,
+        88,
+        82
+      ],
+      "source": "assets/source/items/overrides/M31.png",
+      "webp": "public/wiki/icons/M31.webp",
+      "sourceSha256": "1cfeba48053495465f74e4b65c0cbfdb4654eadc13b6ecceeab686cecbad8549",
+      "webpSha256": "6ea14cff14db11e9a0ee07c619701540a2a1c020b18cd19fe63dafc08d1949c3"
+    },
+    "M32": {
+      "name": "滑石原矿",
+      "atlas": "F31-I145",
+      "cellBounds": [
+        0,
+        312,
+        316,
+        623
+      ],
+      "sourceBounds": [
+        41,
+        380,
+        292,
+        587
+      ],
+      "contentBounds": [
+        8,
+        15,
+        88,
+        81
+      ],
+      "source": "assets/source/items/overrides/M32.png",
+      "webp": "public/wiki/icons/M32.webp",
+      "sourceSha256": "d169667cb887752d1fb36783fe1f406cfb518a8b6098ca55091521eacd918e85",
+      "webpSha256": "3d7eaa01d1f4576fa771c5ee68152633a7d6f8d14ae8588a5fb9062b114e6075"
+    },
+    "M33": {
+      "name": "芒硝原矿",
+      "atlas": "F31-I145",
+      "cellBounds": [
+        316,
+        312,
+        632,
+        623
+      ],
+      "sourceBounds": [
+        348,
+        382,
+        604,
+        587
+      ],
+      "contentBounds": [
+        8,
+        16,
+        88,
+        80
+      ],
+      "source": "assets/source/items/overrides/M33.png",
+      "webp": "public/wiki/icons/M33.webp",
+      "sourceSha256": "1e4e027b4581b759d5b8abedf23f7d37e4ca249182158d7ac0001984463ac791",
+      "webpSha256": "71a6e9bbd6154d9b986b60c2283c534ea5bdaf702b8b87422856d8a11707c4a9"
+    },
+    "M34": {
+      "name": "磁石原矿",
+      "atlas": "F31-I145",
+      "cellBounds": [
+        632,
+        312,
+        947,
+        623
+      ],
+      "sourceBounds": [
+        653,
+        373,
+        912,
+        587
+      ],
+      "contentBounds": [
+        8,
+        15,
+        88,
+        81
+      ],
+      "source": "assets/source/items/overrides/M34.png",
+      "webp": "public/wiki/icons/M34.webp",
+      "sourceSha256": "2d59fbb04fc8d462fc926b1c285bafdbf05f9e7c72a9e5e315a707567c606e23",
+      "webpSha256": "96cdda5d79af51c1a688c3350a97a8b49d00715836a1123529c436487ecc74ec"
+    },
+    "M35": {
+      "name": "赭石原矿",
+      "atlas": "F31-I145",
+      "cellBounds": [
+        947,
+        312,
+        1263,
+        623
+      ],
+      "sourceBounds": [
+        962,
+        376,
+        1219,
+        583
+      ],
+      "contentBounds": [
+        8,
+        16,
+        88,
+        80
+      ],
+      "source": "assets/source/items/overrides/M35.png",
+      "webp": "public/wiki/icons/M35.webp",
+      "sourceSha256": "04b91c4e80b58e7ab391254fe16894814d1fc2da5570bb6bdeb88d23ce6b9e2d",
+      "webpSha256": "ae332c39ca737118db3dfd5eb650791e7f0fcc7a0f445bb2c895e7b98b803017"
+    },
+    "I138": {
+      "name": "炙甘草片",
+      "atlas": "F31-I145",
+      "cellBounds": [
+        0,
+        623,
+        316,
+        935
+      ],
+      "sourceBounds": [
+        39,
+        672,
+        303,
+        900
+      ],
+      "contentBounds": [
+        8,
+        13,
+        88,
+        82
+      ],
+      "source": "assets/source/items/overrides/I138.png",
+      "webp": "public/wiki/icons/I138.webp",
+      "sourceSha256": "015853de7f6263b91ceac7a6d257d7fa28ff6c866c613af38f20fda3fbd0557c",
+      "webpSha256": "2908caa164b755b76fbac3825ca8b217e6fe73f811bcfc4a8f4ec7641e05fc49"
+    },
+    "I139": {
+      "name": "干姜片",
+      "atlas": "F31-I145",
+      "cellBounds": [
+        316,
+        623,
+        632,
+        935
+      ],
+      "sourceBounds": [
+        339,
+        688,
+        608,
+        884
+      ],
+      "contentBounds": [
+        8,
+        19,
+        88,
+        77
+      ],
+      "source": "assets/source/items/overrides/I139.png",
+      "webp": "public/wiki/icons/I139.webp",
+      "sourceSha256": "57c2199704c545fbbb4ba3ace623d90d3077142632dc400934d9010907ff1b37",
+      "webpSha256": "ebef67e21cbf2ed735af55ad1ebae0817cb64d1180a20f44d5e597aa37eb15aa"
+    },
+    "I140": {
+      "name": "葛根粉",
+      "atlas": "F31-I145",
+      "cellBounds": [
+        632,
+        623,
+        947,
+        935
+      ],
+      "sourceBounds": [
+        649,
+        685,
+        911,
+        898
+      ],
+      "contentBounds": [
+        8,
+        15,
+        88,
+        80
+      ],
+      "source": "assets/source/items/overrides/I140.png",
+      "webp": "public/wiki/icons/I140.webp",
+      "sourceSha256": "0f454c1fcbebb9022e10a1193bc7395ffb84f99be6f4a8949051924964df3141",
+      "webpSha256": "0016c35c97879942d407f06e6f9d8016d60d8043fd49d2201dae2c1456a7152a"
+    },
+    "I141": {
+      "name": "炒白芍片",
+      "atlas": "F31-I145",
+      "cellBounds": [
+        947,
+        623,
+        1263,
+        935
+      ],
+      "sourceBounds": [
+        947,
+        691,
+        1222,
+        895
+      ],
+      "contentBounds": [
+        7,
+        18,
+        88,
+        77
+      ],
+      "source": "assets/source/items/overrides/I141.png",
+      "webp": "public/wiki/icons/I141.webp",
+      "sourceSha256": "9abe7ac4a8bc628c4fc1f5d78af8cf5bbd73b9bec05af6c55cc6ea68c24a013c",
+      "webpSha256": "52baa5a9548201a83a2d2d985bf88a7271d2ea06aa9826bffbd1c31e3319d89e"
+    },
+    "I142": {
+      "name": "醋柴胡丝",
+      "atlas": "F31-I145",
+      "cellBounds": [
+        0,
+        935,
+        316,
+        1246
+      ],
+      "sourceBounds": [
+        38,
+        985,
+        304,
+        1193
+      ],
+      "contentBounds": [
+        8,
+        17,
+        88,
+        79
+      ],
+      "source": "assets/source/items/overrides/I142.png",
+      "webp": "public/wiki/icons/I142.webp",
+      "sourceSha256": "a103438e4f9a3b5bfec8b2601df262c3d22b1ed7fdf0b847b9145acd16e4741c",
+      "webpSha256": "cfe164459dca5918e97e06c2c85657ff63f58e7ccca29912e3a2d5f77f9bb00c"
+    },
+    "I143": {
+      "name": "炙黄芪片",
+      "atlas": "F31-I145",
+      "cellBounds": [
+        316,
+        935,
+        632,
+        1246
+      ],
+      "sourceBounds": [
+        339,
+        994,
+        603,
+        1172
+      ],
+      "contentBounds": [
+        8,
+        20,
+        88,
+        75
+      ],
+      "source": "assets/source/items/overrides/I143.png",
+      "webp": "public/wiki/icons/I143.webp",
+      "sourceSha256": "92c30b6b35c05556e262a490e4e9b2117f7d37939611d518f3096b507fb8b232",
+      "webpSha256": "7e1d94e17e6a6bae3b48d072ab7352e84c555626aafc3c7762f739b28bcc22f5"
+    },
+    "I144": {
+      "name": "酒当归片",
+      "atlas": "F31-I145",
+      "cellBounds": [
+        632,
+        935,
+        947,
+        1246
+      ],
+      "sourceBounds": [
+        635,
+        984,
+        910,
+        1193
+      ],
+      "contentBounds": [
+        8,
+        17,
+        88,
+        79
+      ],
+      "source": "assets/source/items/overrides/I144.png",
+      "webp": "public/wiki/icons/I144.webp",
+      "sourceSha256": "c0f51f029ab54778f63704bfefcba90104cc40757ca089672de657848ebff7bf",
+      "webpSha256": "3a160a3113892191f84d54464f3ba6548e8b4168a0120e7c7a1337f1484c8ffb"
+    },
+    "I145": {
+      "name": "熟地黄膏",
+      "atlas": "F31-I145",
+      "cellBounds": [
+        947,
+        935,
+        1263,
+        1246
+      ],
+      "sourceBounds": [
+        955,
+        982,
+        1223,
+        1206
+      ],
+      "contentBounds": [
+        8,
+        14,
+        88,
+        81
+      ],
+      "source": "assets/source/items/overrides/I145.png",
+      "webp": "public/wiki/icons/I145.webp",
+      "sourceSha256": "bd7888cddc0bf65bd12d0996cfe3a9b75b0d54a8e7074971b8c8f5e863eb4112",
+      "webpSha256": "f88f293d6fbd256874b0edfdcde473fabfd41bb0e183aa79e6b17fd4ac7b4915"
+    },
+    "I146": {
+      "name": "肉桂碎",
+      "atlas": "I146-IM37",
+      "cellBounds": [
+        0,
+        0,
+        319,
+        309
+      ],
+      "sourceBounds": [
+        44,
+        66,
+        303,
+        276
+      ],
+      "contentBounds": [
+        8,
+        15,
+        88,
+        81
+      ],
+      "source": "assets/source/items/overrides/I146.png",
+      "webp": "public/wiki/icons/I146.webp",
+      "sourceSha256": "3686e9bed835554692af3c7403fab6f92ff6ce8c7da95c1e8eec3ef0be2611ce",
+      "webpSha256": "69644461c445aac2aba0c91d825788b708d78e46b8e6996aedde94f68d1a7b90"
+    },
+    "I148": {
+      "name": "红参片",
+      "atlas": "I146-IM37",
+      "cellBounds": [
+        638,
+        0,
+        956,
+        309
+      ],
+      "sourceBounds": [
+        653,
+        75,
+        918,
+        276
+      ],
+      "contentBounds": [
+        8,
+        18,
+        88,
+        78
+      ],
+      "source": "assets/source/items/overrides/I148.png",
+      "webp": "public/wiki/icons/I148.webp",
+      "sourceSha256": "72e5bd83b633ddaa962202f67ba2658c8501a288483f8572a1436778c593074f",
+      "webpSha256": "12f31808347bde503c9e080850a80edb854b037eba87ea7bd94d54ecea2463ec"
+    },
+    "I149": {
+      "name": "金银花露",
+      "atlas": "I146-IM37",
+      "cellBounds": [
+        956,
+        0,
+        1275,
+        309
+      ],
+      "sourceBounds": [
+        976,
+        61,
+        1231,
+        290
+      ],
+      "contentBounds": [
+        8,
+        12,
+        88,
+        84
+      ],
+      "source": "assets/source/items/overrides/I149.png",
+      "webp": "public/wiki/icons/I149.webp",
+      "sourceSha256": "b0a65d21975178db2d16f59420fa5395028d0fdf4c9780fe03a263acf4a94816",
+      "webpSha256": "f5536734e4c53e4623eb22c7c96c30ec3535ae638ac6cb819b216b86334f538e"
+    },
+    "I150": {
+      "name": "姜枣桂枝煎",
+      "atlas": "I146-IM37",
+      "cellBounds": [
+        0,
+        309,
+        319,
+        617
+      ],
+      "sourceBounds": [
+        35,
+        367,
+        312,
+        584
+      ],
+      "contentBounds": [
+        8,
+        16,
+        88,
+        80
+      ],
+      "source": "assets/source/items/overrides/I150.png",
+      "webp": "public/wiki/icons/I150.webp",
+      "sourceSha256": "5baef93a8b96e93beeb2df994db81698d5ccd0c71f8a5b3e7f6d3a80f2bbe327",
+      "webpSha256": "d38e94297e35fef9d81b9e7401329417b5e4a48f35d863512660ab4b4edbbbcf"
+    },
+    "I151": {
+      "name": "四物药膏",
+      "atlas": "I146-IM37",
+      "cellBounds": [
+        319,
+        309,
+        638,
+        617
+      ],
+      "sourceBounds": [
+        358,
+        357,
+        601,
+        586
+      ],
+      "contentBounds": [
+        8,
+        10,
+        88,
+        85
+      ],
+      "source": "assets/source/items/overrides/I151.png",
+      "webp": "public/wiki/icons/I151.webp",
+      "sourceSha256": "2c06524a245e6330604d89fd5dc9aebee05e1d3b44938fa015fd0d6aed222d96",
+      "webpSha256": "632c1e9b300a8931664be74b6835f3c4ca5bff9fc3164a654a1ac8c980af31cd"
+    },
+    "I152": {
+      "name": "参芪益气煎",
+      "atlas": "I146-IM37",
+      "cellBounds": [
+        638,
+        309,
+        956,
+        617
+      ],
+      "sourceBounds": [
+        661,
+        359,
+        920,
+        586
+      ],
+      "contentBounds": [
+        8,
+        13,
+        88,
+        83
+      ],
+      "source": "assets/source/items/overrides/I152.png",
+      "webp": "public/wiki/icons/I152.webp",
+      "sourceSha256": "2bea625cc6222a5adb717c65160cc78b20814d78be1bbb5a4c05b42733a232be",
+      "webpSha256": "c4db4610ac415c5a55dd747602da1a6c25d628ce9ea388e2f9e6a01a6836578f"
+    },
+    "I153": {
+      "name": "柴芍疏肝膏",
+      "atlas": "I146-IM37",
+      "cellBounds": [
+        956,
+        309,
+        1275,
+        617
+      ],
+      "sourceBounds": [
+        970,
+        367,
+        1232,
+        580
+      ],
+      "contentBounds": [
+        8,
+        15,
+        88,
+        80
+      ],
+      "source": "assets/source/items/overrides/I153.png",
+      "webp": "public/wiki/icons/I153.webp",
+      "sourceSha256": "7f1e43f0ab7c6621e0ffed85dcb452f6c7ba5b72eca7d9858644e72f94ebb318",
+      "webpSha256": "cb42d8186fc9de03b667fd48bae267b370286ac6947cf189843e87c0d96d9613"
+    },
+    "I154": {
+      "name": "桔梗粉",
+      "atlas": "I146-IM37",
+      "cellBounds": [
+        0,
+        617,
+        319,
+        926
+      ],
+      "sourceBounds": [
+        31,
+        682,
+        308,
+        873
+      ],
+      "contentBounds": [
+        8,
+        20,
+        88,
+        75
+      ],
+      "source": "assets/source/items/overrides/I154.png",
+      "webp": "public/wiki/icons/I154.webp",
+      "sourceSha256": "aa3a6fda3999b97c0d4475eb579ee9862228ddd763722f45add2aab3e401e0f5",
+      "webpSha256": "f2ae867602afa202317eb14c40708ca2507aebe1981898a6b61495d4aea1411f"
+    },
+    "I155": {
+      "name": "苦杏仁粉",
+      "atlas": "I146-IM37",
+      "cellBounds": [
+        319,
+        617,
+        638,
+        926
+      ],
+      "sourceBounds": [
+        350,
+        678,
+        606,
+        885
+      ],
+      "contentBounds": [
+        8,
+        15,
+        88,
+        81
+      ],
+      "source": "assets/source/items/overrides/I155.png",
+      "webp": "public/wiki/icons/I155.webp",
+      "sourceSha256": "72df99e9350de51a4964846163331d2589c3776a7b04c6e8cbd456b1d1d49922",
+      "webpSha256": "f53476292ec4800939f76952613f84e172b9ea4065cc69502f68d79766d071fb"
+    },
+    "IL31": {
+      "name": "鹿茸片",
+      "atlas": "I146-IM37",
+      "cellBounds": [
+        638,
+        617,
+        956,
+        926
+      ],
+      "sourceBounds": [
+        639,
+        684,
+        923,
+        879
+      ],
+      "contentBounds": [
+        8,
+        20,
+        88,
+        76
+      ],
+      "source": "assets/source/items/overrides/IL31.png",
+      "webp": "public/wiki/icons/IL31.webp",
+      "sourceSha256": "8e98da3b6d83a3fd486d718196c8f843158428f7b5211af7715e43d961c8f535",
+      "webpSha256": "8c5e7664e1954d7678e2ca240b5a4786329a8c702c7b8f64f4aa7a7b58a8296a"
+    },
+    "IL32": {
+      "name": "阿胶块",
+      "atlas": "I146-IM37",
+      "cellBounds": [
+        956,
+        617,
+        1275,
+        926
+      ],
+      "sourceBounds": [
+        965,
+        676,
+        1238,
+        876
+      ],
+      "contentBounds": [
+        8,
+        19,
+        88,
+        77
+      ],
+      "source": "assets/source/items/overrides/IL32.png",
+      "webp": "public/wiki/icons/IL32.webp",
+      "sourceSha256": "d2bdb595794c775081e4806126329ac21c8a7fc3d4bb908af2002561a7dc3ca3",
+      "webpSha256": "cb9d5d1e2880cbfd96b4a9df2f2d374c544560b792ccb84000e5d78758b66be7"
+    },
+    "IF31": {
+      "name": "煅牡蛎粉",
+      "atlas": "I146-IM37",
+      "cellBounds": [
+        0,
+        926,
+        319,
+        1234
+      ],
+      "sourceBounds": [
+        27,
+        972,
+        305,
+        1188
+      ],
+      "contentBounds": [
+        8,
+        17,
+        88,
+        79
+      ],
+      "source": "assets/source/items/overrides/IF31.png",
+      "webp": "public/wiki/icons/IF31.webp",
+      "sourceSha256": "44b3256484fa72fbc325f24aaf3bf3ad7aa927e0cadbe17cd96bf878b791fb11",
+      "webpSha256": "76952a83466398efec09e35b6f733547a7a34aa5787043369922b0953a6d37bc"
+    },
+    "IF32": {
+      "name": "醋鳖甲片",
+      "atlas": "I146-IM37",
+      "cellBounds": [
+        319,
+        926,
+        638,
+        1234
+      ],
+      "sourceBounds": [
+        339,
+        975,
+        609,
+        1181
+      ],
+      "contentBounds": [
+        8,
+        17,
+        88,
+        78
+      ],
+      "source": "assets/source/items/overrides/IF32.png",
+      "webp": "public/wiki/icons/IF32.webp",
+      "sourceSha256": "d84a64b7076e76a6c4c5bd53c285d9ce8695a7bbdb418d4c4e2571437ed85b59",
+      "webpSha256": "c64290c1c234c9ed87e1ea2ebdf18168fd3ca2149087dae24d5ca2932f9deb4a"
+    },
+    "IF33": {
+      "name": "海螵蛸粉",
+      "atlas": "I146-IM37",
+      "cellBounds": [
+        638,
+        926,
+        956,
+        1234
+      ],
+      "sourceBounds": [
+        643,
+        979,
+        932,
+        1185
+      ],
+      "contentBounds": [
+        8,
+        19,
+        88,
+        77
+      ],
+      "source": "assets/source/items/overrides/IF33.png",
+      "webp": "public/wiki/icons/IF33.webp",
+      "sourceSha256": "a5e87f63a705b532a6e617da0e0bf4af7c187ccd5801a98ed95dc2fa7e8143b2",
+      "webpSha256": "d37953263566f03d671919fdea4077278fd4ea40777c09e9572600de4ad3fa0b"
+    },
+    "IM37": {
+      "name": "生石膏粉",
+      "atlas": "I146-IM37",
+      "cellBounds": [
+        956,
+        926,
+        1275,
+        1234
+      ],
+      "sourceBounds": [
+        975,
+        971,
+        1229,
+        1188
+      ],
+      "contentBounds": [
+        8,
+        14,
+        88,
+        82
+      ],
+      "source": "assets/source/items/overrides/IM37.png",
+      "webp": "public/wiki/icons/IM37.webp",
+      "sourceSha256": "8b1f349257e994c18b7e20693f1468279f4886fd265410017679f2cfeb356124",
+      "webpSha256": "2683bdcfdc4cc14eb7fc6cdb8c30fe4afde74719e32219fb858a9d73332081f2"
+    },
+    "IM38": {
+      "name": "飞滑石粉",
+      "atlas": "IM38-P202",
+      "cellBounds": [
+        0,
+        0,
+        315,
+        312
+      ],
+      "sourceBounds": [
+        41,
+        81,
+        306,
+        268
+      ],
+      "contentBounds": [
+        8,
+        20,
+        88,
+        76
+      ],
+      "source": "assets/source/items/overrides/IM38.png",
+      "webp": "public/wiki/icons/IM38.webp",
+      "sourceSha256": "b71c150822ff064b027582e843b1a63c6fe0902d99eb834ab497c879d41eac97",
+      "webpSha256": "e890c12d7f4298fb9e8e63fe31063600d07b615d4d2f80a1d84e79a1ae22e1bc"
+    },
+    "IM39": {
+      "name": "精制芒硝",
+      "atlas": "IM38-P202",
+      "cellBounds": [
+        315,
+        0,
+        631,
+        312
+      ],
+      "sourceBounds": [
+        350,
+        72,
+        601,
+        267
+      ],
+      "contentBounds": [
+        8,
+        17,
+        88,
+        79
+      ],
+      "source": "assets/source/items/overrides/IM39.png",
+      "webp": "public/wiki/icons/IM39.webp",
+      "sourceSha256": "d477d921a359b42f88c85649c611b781ad62b9206965439ceb5ad3828c7f458c",
+      "webpSha256": "8dcfca1538ddd35b2fd8e2c9413be09cbda1161b6f976b996bcf520a7ee151de"
+    },
+    "IM40": {
+      "name": "煅磁石粉",
+      "atlas": "IM38-P202",
+      "cellBounds": [
+        631,
+        0,
+        946,
+        312
+      ],
+      "sourceBounds": [
+        653,
+        59,
+        918,
+        280
+      ],
+      "contentBounds": [
+        8,
+        14,
+        88,
+        82
+      ],
+      "source": "assets/source/items/overrides/IM40.png",
+      "webp": "public/wiki/icons/IM40.webp",
+      "sourceSha256": "e38004da5d6eba191976d8b7002c168fdb4637b907f2cce6dfd9bb3324c3cfe0",
+      "webpSha256": "ec0c779a5dd10440473312c1fb40eff267e57a536848cec9c2df4d110d750450"
+    },
+    "IM41": {
+      "name": "煅赭石粉",
+      "atlas": "IM38-P202",
+      "cellBounds": [
+        946,
+        0,
+        1261,
+        312
+      ],
+      "sourceBounds": [
+        963,
+        75,
+        1219,
+        280
+      ],
+      "contentBounds": [
+        8,
+        16,
+        88,
+        80
+      ],
+      "source": "assets/source/items/overrides/IM41.png",
+      "webp": "public/wiki/icons/IM41.webp",
+      "sourceSha256": "01420255d9edfcbc9dea6fe1368685b93df076f9e2acd2d2b620db9b791adcf9",
+      "webpSha256": "4595bbba7b138b9ba5e9e54206d2e9519ffe0ee4f1e5ceb837a0b4c45ac5a81b"
+    },
+    "P191": {
+      "name": "袋装芍药甘草汤",
+      "atlas": "IM38-P202",
+      "cellBounds": [
+        0,
+        312,
+        315,
+        624
+      ],
+      "sourceBounds": [
+        51,
+        339,
+        290,
+        608
+      ],
+      "contentBounds": [
+        12,
+        8,
+        83,
+        88
+      ],
+      "source": "assets/source/items/overrides/P191.png",
+      "webp": "public/wiki/icons/P191.webp",
+      "sourceSha256": "05aa6ae7e47da09ebd161872a064d4217a4746ea5da264acad05a9b2d37e71f4",
+      "webpSha256": "459859096d142c64fa0d0701b98082d12dc1a713bf0ccbdb4399f04d2de8df71"
+    },
+    "P194": {
+      "name": "盒装小柴胡汤",
+      "atlas": "IM38-P202",
+      "cellBounds": [
+        946,
+        312,
+        1261,
+        624
+      ],
+      "sourceBounds": [
+        995,
+        333,
+        1190,
+        608
+      ],
+      "contentBounds": [
+        20,
+        8,
+        76,
+        88
+      ],
+      "source": "assets/source/items/overrides/P194.png",
+      "webp": "public/wiki/icons/P194.webp",
+      "sourceSha256": "1e676647917a75b70c982a2a0cb1391e4e4d78d5d7efa7d1cc2111acbf351ecb",
+      "webpSha256": "a64dbe3a82a44ffaeabb849f8f51882ddc1ac613ae3c51d28993a7eb4f11716a"
+    },
+    "P195": {
+      "name": "袋装当归芍药散",
+      "atlas": "IM38-P202",
+      "cellBounds": [
+        0,
+        624,
+        315,
+        935
+      ],
+      "sourceBounds": [
+        51,
+        645,
+        280,
+        905
+      ],
+      "contentBounds": [
+        13,
+        8,
+        83,
+        88
+      ],
+      "source": "assets/source/items/overrides/P195.png",
+      "webp": "public/wiki/icons/P195.webp",
+      "sourceSha256": "7f9fcb90368622e1f2aebf7a4a25fca71e20f9b117c15519b296d2d7fea903df",
+      "webpSha256": "a9b11b1aa56ac4e6ef0d9ae07f22ad7e940cb9f966561604cc78c6ae64c73537"
+    },
+    "P196": {
+      "name": "盒装加味逍遥散",
+      "atlas": "IM38-P202",
+      "cellBounds": [
+        315,
+        624,
+        631,
+        935
+      ],
+      "sourceBounds": [
+        325,
+        682,
+        611,
+        883
+      ],
+      "contentBounds": [
+        8,
+        20,
+        88,
+        76
+      ],
+      "source": "assets/source/items/overrides/P196.png",
+      "webp": "public/wiki/icons/P196.webp",
+      "sourceSha256": "aa3893fca2b39fd7b66a2e6ee593b97437e62c3223ab85d6621777b586d18966",
+      "webpSha256": "9f750321f5ffd2189e5af33b282127e1f2075d88d902ea782c1684b3bfe68538"
+    },
+    "P197": {
+      "name": "盒装八味地黄丸",
+      "atlas": "IM38-P202",
+      "cellBounds": [
+        631,
+        624,
+        946,
+        935
+      ],
+      "sourceBounds": [
+        664,
+        645,
+        898,
+        902
+      ],
+      "contentBounds": [
+        11,
+        8,
+        84,
+        88
+      ],
+      "source": "assets/source/items/overrides/P197.png",
+      "webp": "public/wiki/icons/P197.webp",
+      "sourceSha256": "f05a7bfdbb52ea4ed162d2cb1c064b4d9932c28542c819d302b7ccf7c8b727dc",
+      "webpSha256": "bf4df5764ad9376fe39c8c9184853c931a55192eccc69b39843aa33fba806049"
+    },
+    "P198": {
+      "name": "盒装补中益气汤",
+      "atlas": "IM38-P202",
+      "cellBounds": [
+        946,
+        624,
+        1261,
+        935
+      ],
+      "sourceBounds": [
+        975,
+        645,
+        1217,
+        901
+      ],
+      "contentBounds": [
+        10,
+        8,
+        86,
+        88
+      ],
+      "source": "assets/source/items/overrides/P198.png",
+      "webp": "public/wiki/icons/P198.webp",
+      "sourceSha256": "bd0a686f04b2d16c62d511811f1a2d8d1b2687747b8987d2a308da0b7226091b",
+      "webpSha256": "09e7a9150223dc8982600edacf5612096207ba7a90f5ba159b1f5dbdedd653d7"
+    },
+    "P201": {
+      "name": "袋装玉屏风颗粒",
+      "atlas": "IM38-P202",
+      "cellBounds": [
+        631,
+        935,
+        946,
+        1247
+      ],
+      "sourceBounds": [
+        665,
+        944,
+        899,
+        1210
+      ],
+      "contentBounds": [
+        13,
+        8,
+        83,
+        88
+      ],
+      "source": "assets/source/items/overrides/P201.png",
+      "webp": "public/wiki/icons/P201.webp",
+      "sourceSha256": "578674fdc4f68413ded9eb83754a55b23a0a2333aba75979bb3bd8ea576bad08",
+      "webpSha256": "f1fd3b5d94b5f6d1c5ddc2e005ae928c508b0879215853d2c93703263807ff68"
+    },
+    "P202": {
+      "name": "盒装六味地黄丸",
+      "atlas": "IM38-P202",
+      "cellBounds": [
+        946,
+        935,
+        1261,
+        1247
+      ],
+      "sourceBounds": [
+        967,
+        954,
+        1219,
+        1198
+      ],
+      "contentBounds": [
+        8,
+        8,
+        88,
+        87
+      ],
+      "source": "assets/source/items/overrides/P202.png",
+      "webp": "public/wiki/icons/P202.webp",
+      "sourceSha256": "aa2f5090ce31659e74fc9a62c349c9923bab59dc0bca8d0921cbc654b45f5ae8",
+      "webpSha256": "90c6895f90aa6cad576250bc4734b1d108eb0277fa49871f1cbc92ef4fbfe430"
+    },
+    "P203": {
+      "name": "盒装生脉饮",
+      "atlas": "P203-PM87",
+      "cellBounds": [
+        0,
+        0,
+        315,
+        312
+      ],
+      "sourceBounds": [
+        83,
+        31,
+        266,
+        302
+      ],
+      "contentBounds": [
+        20,
+        8,
+        75,
+        88
+      ],
+      "source": "assets/source/items/overrides/P203.png",
+      "webp": "public/wiki/icons/P203.webp",
+      "sourceSha256": "7b882d3df75257b731fa818b0f97638c660717a5ca95dcd5ad634f17cf5902b7",
+      "webpSha256": "b0cfe04eac5d8d1f2c63203311deaf44e4518d07383ae17b05d79c6ba3c5cd81"
+    },
+    "PD36": {
+      "name": "盒装炙甘草汤",
+      "atlas": "P203-PM87",
+      "cellBounds": [
+        315,
+        0,
+        631,
+        312
+      ],
+      "sourceBounds": [
+        393,
+        37,
+        566,
+        301
+      ],
+      "contentBounds": [
+        22,
+        8,
+        74,
+        88
+      ],
+      "source": "assets/source/items/overrides/PD36.png",
+      "webp": "public/wiki/icons/PD36.webp",
+      "sourceSha256": "a3e01ec95d63a8e9f0629138d40b032de5e1edb0725c39a1837915df706fd5af",
+      "webpSha256": "acca2e082ee4be88130137da2bb7b289ac2b1db608ef57a651034049ae84b46c"
+    },
+    "PD37": {
+      "name": "盒装温经汤",
+      "atlas": "P203-PM87",
+      "cellBounds": [
+        631,
+        0,
+        946,
+        312
+      ],
+      "sourceBounds": [
+        691,
+        38,
+        886,
+        299
+      ],
+      "contentBounds": [
+        17,
+        8,
+        78,
+        88
+      ],
+      "source": "assets/source/items/overrides/PD37.png",
+      "webp": "public/wiki/icons/PD37.webp",
+      "sourceSha256": "d8f981e552d586dee185b272d02dc9c57e29ec75f20a908dd51233b6723c6025",
+      "webpSha256": "53c09ee6a87476122c537c8697cb28402b916ed2893a82dbe3d6111cae4d42a9"
+    },
+    "PD38": {
+      "name": "盒装复方阿胶浆",
+      "atlas": "P203-PM87",
+      "cellBounds": [
+        946,
+        0,
+        1261,
+        312
+      ],
+      "sourceBounds": [
+        1004,
+        31,
+        1200,
+        302
+      ],
+      "contentBounds": [
+        18,
+        8,
+        77,
+        88
+      ],
+      "source": "assets/source/items/overrides/PD38.png",
+      "webp": "public/wiki/icons/PD38.webp",
+      "sourceSha256": "6b10098839b87028d0b970814c9063fd0bc60c6aac67316ebb8169737d67849e",
+      "webpSha256": "7f92e5afd2cc5353d5f17dc566fddbaf048fcbb714a6798c4c20b9be30be65cf"
+    },
+    "PD40": {
+      "name": "袋装乌贝散",
+      "atlas": "P203-PM87",
+      "cellBounds": [
+        315,
+        312,
+        631,
+        624
+      ],
+      "sourceBounds": [
+        376,
+        345,
+        577,
+        597
+      ],
+      "contentBounds": [
+        15,
+        8,
+        80,
+        88
+      ],
+      "source": "assets/source/items/overrides/PD40.png",
+      "webp": "public/wiki/icons/PD40.webp",
+      "sourceSha256": "0ff759ed950d7b5799d3077758b3a58cb8677e1775f4c43b3a70a21303198946",
+      "webpSha256": "02dd9a0832a4f89cff4e4cadcde96f5814c200dbd4f8b19e6c1b9478270a73c7"
+    },
+    "PD41": {
+      "name": "盒装鳖甲煎丸",
+      "atlas": "P203-PM87",
+      "cellBounds": [
+        631,
+        312,
+        946,
+        624
+      ],
+      "sourceBounds": [
+        683,
+        344,
+        888,
+        596
+      ],
+      "contentBounds": [
+        15,
+        8,
+        80,
+        88
+      ],
+      "source": "assets/source/items/overrides/PD41.png",
+      "webp": "public/wiki/icons/PD41.webp",
+      "sourceSha256": "09959989c97a9b1bf175ae0739bf136d9a5d340067a6886ed83954f98131a74b",
+      "webpSha256": "ba96be7761eacce49924d62d8365f5d8dadddfb6cdf08f29aecd0308118de19d"
+    },
+    "PT56": {
+      "name": "盒装乌鸡白凤丸",
+      "atlas": "P203-PM87",
+      "cellBounds": [
+        946,
+        312,
+        1261,
+        624
+      ],
+      "sourceBounds": [
+        964,
+        378,
+        1225,
+        581
+      ],
+      "contentBounds": [
+        8,
+        17,
+        88,
+        79
+      ],
+      "source": "assets/source/items/overrides/PT56.png",
+      "webp": "public/wiki/icons/PT56.webp",
+      "sourceSha256": "f91ff94773f889b95385349649423daee207d653a4e3a3451fce1c0651a850b9",
+      "webpSha256": "5263d2a47c464c61ba8cf8f91c1548be86ab397603d7fc9ad50d9b595259ac4f"
+    },
+    "PT57": {
+      "name": "盒装大定风珠",
+      "atlas": "PT57-turtle",
+      "cellBounds": [
+        0,
+        0,
+        1254,
+        1254
+      ],
+      "sourceBounds": [
+        256,
+        199,
+        989,
+        1000
+      ],
+      "contentBounds": [
+        10,
+        7,
+        85,
+        89
+      ],
+      "source": "assets/source/items/overrides/PT57.png",
+      "webp": "public/wiki/icons/PT57.webp",
+      "sourceSha256": "bb23e1e5dedd38978da3fb88a3b92b93fdce4cd951e27b07ef2a034ffefc6071",
+      "webpSha256": "f107a28d453db7e5be64d206a071a2278a8d09d5cabd51fa184e19607afaf737"
+    },
+    "PT58": {
+      "name": "礼盒装参茸阿胶滋补膏",
+      "atlas": "P203-PM87",
+      "cellBounds": [
+        315,
+        624,
+        631,
+        935
+      ],
+      "sourceBounds": [
+        350,
+        647,
+        599,
+        893
+      ],
+      "contentBounds": [
+        8,
+        8,
+        88,
+        87
+      ],
+      "source": "assets/source/items/overrides/PT58.png",
+      "webp": "public/wiki/icons/PT58.webp",
+      "sourceSha256": "606b9e1705245f634dcc2e0c5c443f3701e98fe582aff4d66ab47acc5612b26d",
+      "webpSha256": "cf9b222d9337031d6cde6b766dd7d0a45b7a92cce3bcab171bff3b51fea7efba"
+    },
+    "PM85": {
+      "name": "盒装白虎加人参汤",
+      "atlas": "PM85-white-tiger",
+      "cellBounds": [
+        0,
+        0,
+        1254,
+        1254
+      ],
+      "sourceBounds": [
+        165,
+        115,
+        1087,
+        1106
+      ],
+      "contentBounds": [
+        11,
+        8,
+        86,
+        89
+      ],
+      "source": "assets/source/items/overrides/PM85.png",
+      "webp": "public/wiki/icons/PM85.webp",
+      "sourceSha256": "20f0a51df5f1e21de8423e984095eba352530b36d977d1574395eba6028e020c",
+      "webpSha256": "615476344fb72707bafa9123aed7b9f3e79c8ee5d6cc913af03c11134fbc4cc7"
+    },
+    "PM87": {
+      "name": "盒装旋覆代赭汤",
+      "atlas": "P203-PM87",
+      "cellBounds": [
+        315,
+        935,
+        631,
+        1247
+      ],
+      "sourceBounds": [
+        344,
+        976,
+        601,
+        1166
+      ],
+      "contentBounds": [
+        8,
+        18,
+        88,
+        77
+      ],
+      "source": "assets/source/items/overrides/PM87.png",
+      "webp": "public/wiki/icons/PM87.webp",
+      "sourceSha256": "089ae58654edbb91e64c5d01d683a8afc9280c6ad731ac8a72e96d2fdac5a8c3",
+      "webpSha256": "f397a61b8d734271ca01596a1205e27af969409ed288f85acd06a4e96f6a26e1"
+    },
+    "PM88": {
+      "name": "瓶装金银花露",
+      "atlas": "PM88-PM95",
+      "cellBounds": [
+        0,
+        0,
+        444,
+        444
+      ],
+      "sourceBounds": [
+        142,
+        24,
+        310,
+        424
+      ],
+      "contentBounds": [
+        31,
+        7,
+        65,
+        89
+      ],
+      "source": "assets/source/items/overrides/PM88.png",
+      "webp": "public/wiki/icons/PM88.webp",
+      "sourceSha256": "6ea90c55923c36e6c96d6a9210c3034756952d1285d09a0b8a46cc15edb44f2f",
+      "webpSha256": "4089092fd6189a2e190041293f5e85af4b026ed66c4848627ca9d6c21eb93c8e"
+    },
+    "PM89": {
+      "name": "瓶装耳聋左慈丸",
+      "atlas": "PM88-PM95",
+      "cellBounds": [
+        444,
+        0,
+        887,
+        444
+      ],
+      "sourceBounds": [
+        535,
+        25,
+        796,
+        424
+      ],
+      "contentBounds": [
+        21,
+        8,
+        74,
+        89
+      ],
+      "source": "assets/source/items/overrides/PM89.png",
+      "webp": "public/wiki/icons/PM89.webp",
+      "sourceSha256": "aa62ce913257237b5aca5540e80243be058324ec1843bf32bde5b74ca8e93169",
+      "webpSha256": "b6ece834aa3f313905f8409fd84de2a7b0eb17dff23c97724cd9b5bfa6cada05"
+    },
+    "PM91": {
+      "name": "瓶装蜜炼枇杷膏",
+      "atlas": "PM88-PM95",
+      "cellBounds": [
+        1331,
+        0,
+        1774,
+        444
+      ],
+      "sourceBounds": [
+        1423,
+        24,
+        1680,
+        424
+      ],
+      "contentBounds": [
+        22,
+        7,
+        74,
+        89
+      ],
+      "source": "assets/source/items/overrides/PM91.png",
+      "webp": "public/wiki/icons/PM91.webp",
+      "sourceSha256": "e62c321df407eb98ccd861f58d509315757c691de0a57f7ae26cf4699c7ef1a0",
+      "webpSha256": "f7d8659a46ba04aae5ce0bc3df06f802adf1f9b7c484fd37b0b1a6994a83ed56"
+    },
+    "PM92": {
+      "name": "铁罐装当归生姜羊肉汤",
+      "atlas": "PM88-PM95",
+      "cellBounds": [
+        0,
+        444,
+        444,
+        887
+      ],
+      "sourceBounds": [
+        54,
+        487,
+        390,
+        862
+      ],
+      "contentBounds": [
+        11,
+        8,
+        84,
+        89
+      ],
+      "source": "assets/source/items/overrides/PM92.png",
+      "webp": "public/wiki/icons/PM92.webp",
+      "sourceSha256": "6368a51bedd2ff4f227ed8b39a6b6a5e0d4e7aeb7caa6a30e49004bce2e7f16d",
+      "webpSha256": "180143b804a1c8819adbbc0499dca4027c1b335d42c63dc587c353d77427377b"
+    },
+    "PM93": {
+      "name": "瓶装牡蛎磁石安神丸",
+      "atlas": "PM88-PM95",
+      "cellBounds": [
+        444,
+        444,
+        887,
+        887
+      ],
+      "sourceBounds": [
+        521,
+        472,
+        809,
+        862
+      ],
+      "contentBounds": [
+        18,
+        7,
+        77,
+        89
+      ],
+      "source": "assets/source/items/overrides/PM93.png",
+      "webp": "public/wiki/icons/PM93.webp",
+      "sourceSha256": "42760a53b2556a8872fb6b7e826551545994a3437773770d1a9495ad5fd10140",
+      "webpSha256": "d74705243f86b086fe3bcb6166b76bc524d306899d548918b48d1da26210e2b0"
+    },
+    "PM94": {
+      "name": "盒装石膏鳖甲清热膏",
+      "atlas": "PM88-PM95",
+      "cellBounds": [
+        887,
+        444,
+        1331,
+        887
+      ],
+      "sourceBounds": [
+        950,
+        477,
+        1259,
+        856
+      ],
+      "contentBounds": [
+        15,
+        8,
+        81,
+        89
+      ],
+      "source": "assets/source/items/overrides/PM94.png",
+      "webp": "public/wiki/icons/PM94.webp",
+      "sourceSha256": "292d8926d8c76867e58b6928ef221b51451c46f7dc74bc6a45568a1045cce0b5",
+      "webpSha256": "561207722e2c1ad03aff61520bbf288b31c36e40961b9a513a376dc5610ec274"
+    },
+    "PM95": {
+      "name": "礼盒装磁牡参茸安神丸",
+      "atlas": "PM88-PM95",
+      "cellBounds": [
+        1331,
+        444,
+        1774,
+        887
+      ],
+      "sourceBounds": [
+        1366,
+        492,
+        1737,
+        839
+      ],
+      "contentBounds": [
+        8,
+        10,
+        89,
+        86
+      ],
+      "source": "assets/source/items/overrides/PM95.png",
+      "webp": "public/wiki/icons/PM95.webp",
+      "sourceSha256": "cd30b07f96396a4d7ffd707d187f574cd2135e02fd91b1855cc99c6cfcb2614a",
+      "webpSha256": "04ce34bd1cf3550eb6c79ae67e1a64548d6253a83df37e595de1740ec3a16c21"
+    },
+    "P192": {
+      "name": "盒装桂枝汤",
+      "atlas": "P192-PM90-paper",
+      "cellBounds": [
+        0,
+        0,
+        444,
+        444
+      ],
+      "sourceBounds": [
+        54,
+        56,
+        402,
+        412
+      ],
+      "contentBounds": [
+        8,
+        7,
+        88,
+        89
+      ],
+      "source": "assets/source/items/overrides/P192.png",
+      "webp": "public/wiki/icons/P192.webp",
+      "sourceSha256": "00d638f41a77abe526cc40bbddfa8da0ce161cb1806467104243d30eca9148f4",
+      "webpSha256": "e76e998b76dbb44ec3b9a05b3dcf8253caf6beaaeb4db62caf4086bfdb834ec1"
+    },
+    "P193": {
+      "name": "袋装葛根汤",
+      "atlas": "P192-PM90-paper",
+      "cellBounds": [
+        444,
+        0,
+        887,
+        444
+      ],
+      "sourceBounds": [
+        507,
+        38,
+        824,
+        415
+      ],
+      "contentBounds": [
+        14,
+        8,
+        82,
+        89
+      ],
+      "source": "assets/source/items/overrides/P193.png",
+      "webp": "public/wiki/icons/P193.webp",
+      "sourceSha256": "637b2e49198cd676fe66919e2bc07b94bebf8e0ecc8edd7a1666569d9f0e95a9",
+      "webpSha256": "f0fb19e69091e8be76325b9cc5db484c494041c5490b45e1bae25dc6ad1eb6e3"
+    },
+    "P199": {
+      "name": "礼盒装十全大补汤",
+      "atlas": "P192-PM90-paper",
+      "cellBounds": [
+        887,
+        0,
+        1331,
+        444
+      ],
+      "sourceBounds": [
+        938,
+        41,
+        1274,
+        403
+      ],
+      "contentBounds": [
+        10,
+        7,
+        86,
+        89
+      ],
+      "source": "assets/source/items/overrides/P199.png",
+      "webp": "public/wiki/icons/P199.webp",
+      "sourceSha256": "6be9af2b029f148dd7072b2eb44e9ac755e7e57ca084e97f9ac46b255bf34a9b",
+      "webpSha256": "3bd6eb14fd7dc4206cb399aed63e2b32e99846107c6ff8809a43ef6826e5c716"
+    },
+    "P200": {
+      "name": "盒装龙角散",
+      "atlas": "P192-PM90-paper",
+      "cellBounds": [
+        1331,
+        0,
+        1774,
+        444
+      ],
+      "sourceBounds": [
+        1359,
+        91,
+        1744,
+        414
+      ],
+      "contentBounds": [
+        8,
+        14,
+        89,
+        82
+      ],
+      "source": "assets/source/items/overrides/P200.png",
+      "webp": "public/wiki/icons/P200.webp",
+      "sourceSha256": "0085864b7e454074e19f0d5f28defcae3ad038cb676091e767b8ebc28b31c561",
+      "webpSha256": "87c71c44f1e398bf84e2169718e7569f1673fa7600d04aa4d5c083373f0659ac"
+    },
+    "PD39": {
+      "name": "袋装安中散",
+      "atlas": "P192-PM90-paper",
+      "cellBounds": [
+        0,
+        444,
+        444,
+        887
+      ],
+      "sourceBounds": [
+        62,
+        482,
+        376,
+        856
+      ],
+      "contentBounds": [
+        14,
+        7,
+        81,
+        89
+      ],
+      "source": "assets/source/items/overrides/PD39.png",
+      "webp": "public/wiki/icons/PD39.webp",
+      "sourceSha256": "c963388fa484194c0f9bb98da01fa1db5fbae89a6e8c860be43cdaee0059ec3b",
+      "webpSha256": "2bd5b5f0462c11de301cb4ec276a5a65039f2946bcbe007bec6bce04526be940"
+    },
+    "PM84": {
+      "name": "袋装麻杏甘石汤",
+      "atlas": "P192-PM90-paper",
+      "cellBounds": [
+        444,
+        444,
+        887,
+        887
+      ],
+      "sourceBounds": [
+        507,
+        486,
+        821,
+        858
+      ],
+      "contentBounds": [
+        13,
+        7,
+        82,
+        89
+      ],
+      "source": "assets/source/items/overrides/PM84.png",
+      "webp": "public/wiki/icons/PM84.webp",
+      "sourceSha256": "037badaff1d9ba8e010bd4ef6e75272cd02862d3a48fb5658f1b880ad796c5d9",
+      "webpSha256": "d3c01ef8343e66cc0d8a3a0ceebf63189457b1fd1afd8f39288013035d41a839"
+    },
+    "PM86": {
+      "name": "袋装防风通圣散",
+      "atlas": "P192-PM90-paper",
+      "cellBounds": [
+        887,
+        444,
+        1331,
+        887
+      ],
+      "sourceBounds": [
+        951,
+        483,
+        1258,
+        856
+      ],
+      "contentBounds": [
+        14,
+        8,
+        81,
+        89
+      ],
+      "source": "assets/source/items/overrides/PM86.png",
+      "webp": "public/wiki/icons/PM86.webp",
+      "sourceSha256": "1cbd9d67e1dd33ebe5cb1c9eb05621cc2f838316e6c2ece44bde0ec2a2c63478",
+      "webpSha256": "b3256e426599feef8239ee826318af06c094af4eb1df144de7f7f531a51cd113"
+    },
+    "PM90": {
+      "name": "盒装猪苓汤",
+      "atlas": "P192-PM90-paper",
+      "cellBounds": [
+        1331,
+        444,
+        1774,
+        887
+      ],
+      "sourceBounds": [
+        1351,
+        509,
+        1744,
+        854
+      ],
+      "contentBounds": [
+        8,
+        13,
+        89,
+        84
+      ],
+      "source": "assets/source/items/overrides/PM90.png",
+      "webp": "public/wiki/icons/PM90.webp",
+      "sourceSha256": "c25b530f4f0285feb82a192966df0da041cb58ec0447829423485967ee80741d",
+      "webpSha256": "65da3c5df522c40b9ab1c66c503f7d224306b277604f6992922376ddbfea90f1"
+    },
+    "I147": {
+      "name": "枣泥膏",
+      "atlas": "I147-plain",
+      "cellBounds": [
+        0,
+        0,
+        1254,
+        1254
+      ],
+      "sourceBounds": [
+        233,
+        345,
+        1021,
+        1008
+      ],
+      "contentBounds": [
+        7,
+        14,
+        89,
+        82
+      ],
+      "source": "assets/source/items/overrides/I147.png",
+      "webp": "public/wiki/icons/I147.webp",
+      "sourceSha256": "763702b9083b07596d0d1289ff526534232a838a2612cdf38d6ec2f3b2280ef6",
+      "webpSha256": "70555d9a4423a20aaf44686b0545f9fc0805594b060de78457e4e9f23c0142f8"
+    }
+  }
+}

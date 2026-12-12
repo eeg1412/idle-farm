@@ -306,3 +306,71 @@
 | 蓝鳍金枪鱼 | Thon rouge | 种植／养殖对象 · F30 | 模型知识 |
 
 待确认译名保留对应的目录 ID。方言品种和缺少标准法语名称的物种采用描述译名。
+
+## 汉方与中药品项
+
+| 原文 | 译名 | 类别 | 依据 |
+| --- | --- | --- | --- |
+| 甘草 | Réglisse | 药材与加工物 | 模型知识 |
+| 生姜 | Gingembre | 药材与加工物 | 模型知识 |
+| 葛根 | Racine de kudzu | 药材与加工物 | 模型知识 |
+| 芍药 | Racine de pivoine | 药材与加工物 | 模型知识 |
+| 柴胡 | Buplèvre | 药材与加工物 | 模型知识 |
+| 黄芪 | Astragale | 药材与加工物 | 模型知识 |
+| 当归 | Dong quai | 药材与加工物 | 模型知识 |
+| 地黄 | Rehmannia | 药材与加工物 | 模型知识 |
+| 肉桂 | Cannelle | 药材与加工物 | 模型知识 |
+| 红枣 | Jujubes rouges | 药材与加工物 | 模型知识 |
+| 人参 | Ginseng | 药材与加工物 | 模型知识 |
+| 金银花 | Chèvrefeuille | 药材与加工物 | 模型知识 |
+| 桔梗 | Racine de platycodon | 药材与加工物 | 模型知识 |
+| 苦杏仁 | Amandes amères | 药材与加工物 | 模型知识 |
+| 鹿茸 | Bois de cerf en velours | 药材与加工物 | 模型知识 |
+| 乌驴皮 | Peau d’âne noir | 药材与加工物 | 模型知识 |
+| 牡蛎 | Huître | 药材与加工物 | 模型知识 |
+| 中华鳖 | Tortue chinoise à carapace molle | 药材与加工物 | 模型知识 |
+| 乌贼 | Seiche | 药材与加工物 | 模型知识 |
+| 石膏原矿 | Gypse brut | 药材与加工物 | 模型知识 |
+| 滑石原矿 | Talc brut | 药材与加工物 | 模型知识 |
+| 芒硝原矿 | Minerai de mirabilite | 药材与加工物 | 模型知识 |
+| 磁石原矿 | Minerai de magnétite | 药材与加工物 | 模型知识 |
+| 赭石原矿 | Minerai d’hématite | 药材与加工物 | 模型知识 |
+| 四物药膏 | Pâte de plantes Siwu | 药材与加工物 | 模型知识 |
+| 阿胶块 | Blocs d’ejiao | 药材与加工物 | 模型知识 |
+| 海螵蛸粉 | Poudre d’os de seiche | 药材与加工物 | 模型知识 |
+| 芍药甘草汤 | Shakuyakukanzoto | 配方名 | 模型知识 |
+| 桂枝汤 | Keishito | 配方名 | 模型知识 |
+| 葛根汤 | Kakkonto | 配方名 | 模型知识 |
+| 小柴胡汤 | Shosaikoto | 配方名 | 模型知识 |
+| 当归芍药散 | Tokishakuyakusan | 配方名 | 模型知识 |
+| 加味逍遥散 | Kamishoyosan | 配方名 | 模型知识 |
+| 八味地黄丸 | Hachimijiogan | 配方名 | 模型知识 |
+| 补中益气汤 | Hochuekkito | 配方名 | 模型知识 |
+| 十全大补汤 | Juzentaihoto | 配方名 | 模型知识 |
+| 龙角散 | Ryukakusan | 配方名 | 模型知识 |
+| 玉屏风颗粒 | Granulés de Yupingfeng | 配方名 | 模型知识 |
+| 六味地黄丸 | Pilules Liuwei Dihuang | 配方名 | 模型知识 |
+| 生脉饮 | Boisson Shengmai | 配方名 | 模型知识 |
+| 炙甘草汤 | Shakanzoto | 配方名 | 模型知识 |
+| 温经汤 | Unkeito | 配方名 | 模型知识 |
+| 复方阿胶浆 | Sirop composé d’ejiao | 配方名 | 模型知识 |
+| 安中散 | Anchusan | 配方名 | 模型知识 |
+| 乌贝散 | Poudre Wubei | 配方名 | 模型知识 |
+| 鳖甲煎丸 | Pilules Biejia Jian | 配方名 | 模型知识 |
+| 乌鸡白凤丸 | Pilules Wuji Baifeng | 配方名 | 模型知识 |
+| 大定风珠 | Dading Fengzhu | 配方名 | 模型知识 |
+| 参茸阿胶滋补膏 | Pâte d’ejiao, ginseng et bois de cerf | 配方名 | [本批式样](../tasks/2026-12-10-kampo-tcm-recipes.md) |
+| 麻杏甘石汤 | Décoction Maxing Ganshi | 配方名 | 模型知识 |
+| 白虎加人参汤 | Byakkokaninjinto | 配方名 | 模型知识 |
+| 防风通圣散 | Bofutsushosan | 配方名 | 模型知识 |
+| 旋覆代赭汤 | Décoction Xuanfu Daizhe | 配方名 | 模型知识 |
+| 金银花露 | Distillat de chèvrefeuille | 配方名 | 模型知识 |
+| 耳聋左慈丸 | Pilules Erlong Zuoci | 配方名 | 模型知识 |
+| 猪苓汤 | Choreito | 配方名 | 模型知识 |
+| 蜜炼枇杷膏 | Sirop de nèfle du Japon au miel | 配方名 | [本批式样](../tasks/2026-12-10-kampo-tcm-recipes.md) |
+| 当归生姜羊肉汤 | Soupe d’agneau, dong quai et gingembre | 配方名 | 模型知识 |
+| 牡蛎磁石安神丸 | Pilules Anshen à l’huître et à la magnétite | 配方名 | [本批式样](../tasks/2026-12-10-kampo-tcm-recipes.md) |
+| 石膏鳖甲清热膏 | Pâte de gypse et de carapace de tortue | 配方名 | [本批式样](../tasks/2026-12-10-kampo-tcm-recipes.md) |
+| 磁牡参茸安神丸 | Pilules à la magnétite, huître, ginseng et bois de cerf | 配方名 | [本批式样](../tasks/2026-12-10-kampo-tcm-recipes.md) |
+| 马鹿 | Cerf élaphe | 养殖对象 | 模型知识 |
+| 乌头驴 | Âne noir | 养殖对象 | 未证实，按毛色与动物名描述 |

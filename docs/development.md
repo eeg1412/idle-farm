@@ -68,19 +68,19 @@
 
 ### 作物成长动画
 
-新增或改画作物使用 [farm-crops](../.agents/skills/farm-crops/SKILL.md) 及其按 ID 交付清单。交付覆盖目录全部 73 种作物。C69–C73 沿用农田选择、单株四期和采收路径。
+新增或改画作物使用 [farm-crops](../.agents/skills/farm-crops/SKILL.md) 及其按 ID 交付清单。交付覆盖目录全部 87 种作物。C69–C73 沿用农田选择、单株四期和采收路径。
 
 1. 以作物目录 ID 交付种子、幼苗、成长期、成熟期四种前景。植物原画用透明 5×5 网格绘制，独立单株保留足够格间空隙。逐格核对品种、花果、根脚和透明边，再裁切。成长期和成熟期必须有该品种的整株特征，成熟期的收获物画在植株上。
-2. 全目录按 `assets/plot/crop-layout.json` 显式分大、中、小。C02–C73 使用每期独立单株图片，运行对每个根位创建一个 Sprite，不能把多棵树烘焙成一张整田前景替代逐株绘制。四期共用同一组固定根位。中、大型按 `crop-layout.json` 的 `fieldGeometry`（从田地底图实测的田垄线族、左右田地侧边与土面轮廓，附测量方法）建立田面透视：列族平行于田地左右侧边并汇向其消失点，排沿实测田垄脊线，排距随透视平滑递增、不得跳变；栅格铺满可见可种田面直到画面左右与近端边缘，边缘植株允许被130／320画框裁切，根脚须在实测土面轮廓内，不落草地或栅栏。近端不贴土／草分界：根脚离土面下沿至少留当地排距的 1/4（不少于 8px，`fieldGeometry.nearEdge`）；不满足的网格点沿所在列向远端后收，与同列前一株至少隔半排，不直接剔除；外侧列贴右下草线、后收仍不够的少数点，再沿所在田垄向田内平移不超过 0.35 列距（`fieldGeometry.sideEdge`），并与邻株保持距离，不整列加大内缩；仍放不下才剔除并报告。禁止用手标田垄端点充当列边界、为避免裁切空出边缘、固定两列窄带或跨排筛掉整排。根脚贴合背景，近大远小，远端按可用高度保留完整树冠，不被画面上缘截断。小型作物沿用 `furrows.json` 原根位。小麦原图、密度与尺寸保留。图层为天空、田地、后排逐株精灵、洒水器、水滴与飞溅、前排逐株精灵，前排可遮喷水。320图、根位叠图和130×138素材合成只用于审摆位，不能作为运行前景。
-3. 唯一正式转换逻辑为 `node scripts/export-crop-animation.mjs`，Python旧入口仅以标准库转发Node，不再默认导出整田图，也不因缺Pillow阻断。C02–C73 从 `assets/plot/crops/<ID>/{sown,seedling,growing,mature}.png` 分别导出一株；持久派生PNG在 `assets/plot/plants/<ID>/`，发布 `public/art/plot/plants/<ID>/<phase>.webp`，质量70、保留透明。`crop-visuals.json` 每ID登记 mode/size、roots（含x/y/row/column/scale/maxHeight）及每期 path/width/height/anchorX/anchorY/baseScale/source。loader加载四张独立单株，runtime逐根实例化，只在阶段切换时改各株texture/pivot/scale，根位固定；不在runtime测bbox。旧C02+整田图集已从发布目录移除，源图仍在 assets/，仅保留历史，不能作为活跃交付。C01仍从已认可wheat-0..3.png原稿使用fieldAtlas整幅例外，仅绘完整前景，不水平截麦穗、不虚构单株目录。
+2. 全目录按 `assets/plot/crop-layout.json` 显式分大、中、小。C02–C87 使用每期独立单株图片，运行对每个根位创建一个 Sprite，不能把多棵树烘焙成一张整田前景替代逐株绘制。四期共用同一组固定根位。中、大型按 `crop-layout.json` 的 `fieldGeometry`（从田地底图实测的田垄线族、左右田地侧边与土面轮廓，附测量方法）建立田面透视：列族平行于田地左右侧边并汇向其消失点，排沿实测田垄脊线，排距随透视平滑递增、不得跳变；栅格铺满可见可种田面直到画面左右与近端边缘，边缘植株允许被130／320画框裁切，根脚须在实测土面轮廓内，不落草地或栅栏。近端不贴土／草分界：根脚离土面下沿至少留当地排距的 1/4（不少于 8px，`fieldGeometry.nearEdge`）；不满足的网格点沿所在列向远端后收，与同列前一株至少隔半排，不直接剔除；外侧列贴右下草线、后收仍不够的少数点，再沿所在田垄向田内平移不超过 0.35 列距（`fieldGeometry.sideEdge`），并与邻株保持距离，不整列加大内缩；仍放不下才剔除并报告。禁止用手标田垄端点充当列边界、为避免裁切空出边缘、固定两列窄带或跨排筛掉整排。根脚贴合背景，近大远小，远端按可用高度保留完整树冠，不被画面上缘截断。小型作物沿用 `furrows.json` 原根位。小麦原图、密度与尺寸保留。图层为天空、田地、后排逐株精灵、洒水器、水滴与飞溅、前排逐株精灵，前排可遮喷水。320图、根位叠图和130×138素材合成只用于审摆位，不能作为运行前景。
+3. 唯一正式转换逻辑为 `node scripts/export-crop-animation.mjs`，Python旧入口仅以标准库转发Node，不再默认导出整田图，也不因缺Pillow阻断。C02–C87 从 `assets/plot/crops/<ID>/{sown,seedling,growing,mature}.png` 分别导出一株；持久派生PNG在 `assets/plot/plants/<ID>/`，发布 `public/art/plot/plants/<ID>/<phase>.webp`，质量70、保留透明。`crop-visuals.json` 每ID登记 mode/size、roots（含x/y/row/column/scale/maxHeight）及每期 path/width/height/anchorX/anchorY/baseScale/source。loader加载四张独立单株，runtime逐根实例化，只在阶段切换时改各株texture/pivot/scale，根位固定；不在runtime测bbox。旧C02+整田图集已从发布目录移除，源图仍在 assets/，仅保留历史，不能作为活跃交付。C01仍从已认可wheat-0..3.png原稿使用fieldAtlas整幅例外，仅绘完整前景，不水平截麦穗、不虚构单株目录。
 4. 作物另按 `crop-harvest.json` 显式分 `wholePlant`（整株采收）和 `retainedPlant`（保留植株采果、花或叶），与大小分类独立。展示没有保底，跟随真实批次时长 T 分三档（每阶段至少1秒，另留1秒）：整株采收 T≥5秒完整四期；3秒≤T<5秒只播种子与成熟两期；T<3秒只显示成熟期，不逐批淡出。前两档成熟末尾逐株层同步300ms淡出、留空30ms再种子。保留植株首次换种按首批时长套用同样四期三档，后续展示周期只在成年采后状态与成熟状态间变化：T≥3秒两态各占半程交替，不足3秒只显示成熟状态；成年植株底层不随采收消失。必须审现有真实单株能否作为成年采后状态；幼树不能放大冒充成年无果树。需补画时使用内置绘图工具从成熟单株精确编辑，保留独立源图、来源和实际根脚／尺度。每个真实批次从自身起点开始展示，不再放慢或跨批次延续相位；展示不新增经营事件。减弱动态设置已删除。
    C设施可选 `planting:{id,start,duration}` 保存首次换种的模拟起点与首批实际时长。同品种、升级和自动续批保留，换种重置；首轮直接按 `duration` 套用三档，结束后进入成年采收循环。已安排作物的地块直接保存播种起点和首批时长。存档版本、经济产量和任务计数不变。
-5. PixiJS只为可见活跃种植卡创建动画，最近邻绘制。C02–C73 按需加载该品种四张单株，四张齐全才创建逐株实例；C01仅加载原fieldAtlas。天空、田地和洒水器共用。滚出、换页、后台与弹窗底板完全遮住时卸载，普通弹窗打开时背后可见的动画继续播放；加载中／资源失败／资料缺失时保留动画区域，不显示回退图标、静态设施图或程序占位；所有WebP排除启动预缓存。
+5. PixiJS只为可见活跃种植卡创建动画，最近邻绘制。C02–C87 按需加载该品种四张单株，四张齐全才创建逐株实例；C01仅加载原fieldAtlas。天空、田地和洒水器共用。滚出、换页、后台与弹窗底板完全遮住时卸载，普通弹窗打开时背后可见的动画继续播放；加载中／资源失败／资料缺失时保留动画区域，不显示回退图标、静态设施图或程序占位；所有WebP排除启动预缓存。
 6. 正式构建的 `npm run art:check` 要覆盖目录中每一个作物 ID。发布前核对所有图集的尺寸、透明度、四帧完整性和 ID 对应，检查典型作物的种植位置及切换；在线检查按用户授权和 [验收步骤](verification.md) 执行。
 
 ### 畜牧动画
 
-畜牧动画的交付范围覆盖目录全部 30 种牲畜。新增或改画使用 [farm-livestock](../.agents/skills/farm-livestock/SKILL.md) 及其交付清单，新增 ID 同步交付全部资源。经营数据、收成和任务统计保持原有规则。棚舍牲畜的体型由 `src/view/livestock-layout.js` 按 ID 显式登记，小、中、大型分别显示三、二、一只。`src/content/tiny-livestock.json` 登记极小牲畜及其专用设施布局，每种极小牲畜在其设施画面中显示六只。动物、对应数量产物和各自程序阴影随站位深度缩放，按远到近绘制；展示数量不改变经济批量。
+畜牧动画的交付范围覆盖目录全部 32 种牲畜。新增或改画使用 [farm-livestock](../.agents/skills/farm-livestock/SKILL.md) 及其交付清单，新增 ID 同步交付全部资源。经营数据、收成和任务统计保持原有规则。棚舍牲畜的体型由 `src/view/livestock-layout.js` 按 ID 显式登记，小、中、大型分别显示三、二、一只。`src/content/tiny-livestock.json` 登记极小牲畜及其专用设施布局，每种极小牲畜在其设施画面中显示六只。动物、对应数量产物和各自程序阴影随站位深度缩放，按远到近绘制；展示数量不改变经济批量。
 
 以下编号条款规定棚舍牲畜的动画和共享资源。极小牲畜采用文末的专用布局与产物时序。
 
@@ -109,7 +109,7 @@
 
 ### 鱼塘动画
 
-用户要求基于畜牧资源流程建立鱼塘专用技能 [farm-fish](../.agents/skills/farm-fish/SKILL.md)。按目录全部 `kind: F` 的 30 种鱼交付。新增 ID 同步物品图、独立透明活鱼选择图、三期动画、同 ID 静态场景与来源。原仓库渔获图默认保留，不把它当作活鱼动画帧。
+用户要求基于畜牧资源流程建立鱼塘专用技能 [farm-fish](../.agents/skills/farm-fish/SKILL.md)。按目录全部 `kind: F` 的 33 种水产交付。新增 ID 同步物品图、独立透明活鱼选择图、三期动画、同 ID 静态场景与来源。原仓库渔获图默认保留，不把它当作活鱼动画帧。
 
 1. 每鱼在 `layout.species[].habitat` 显式登记 `river/sea`，生成 `fish-visuals.json`；采用两套固定背景 `public/art/fish/river-pond.webp` 和 `sea-pond.webp`，均 320×320。本轮新原稿为 `raw/river-pond-v2.png`、`sea-pond-v1.png`，持久 PNG 在 `assets/fish/ponds/`；旧单一 `pond.webp` 保留历史，不再活跃加载。河海分类按[养殖展示说明](expansion/02-livestock-fish.md#鱼塘背景分类)，不改变经济或新增盐度规则。
 2. 每种鱼显式登记体型 `small/medium/large`，分别显示三、二、一只；站位按远到近布置并保留近大远小。原画分别交鱼苗、成长、成熟三期，每期四张独立 idle，不能把同一静态图缩放冒充成长或循环。
@@ -146,7 +146,7 @@
 
 新增矿业品项在 05／06 登记 M／IM／PM、生产配方及研发条件，在 08 登记 PM 等级。生成时，新品基础周期与全目录其他品项必须严格相差超过 10 秒，固定 525 旧品之间的历史豁免不得扩大。按冻结 ID 生成图标，独立审阅原画、WebP 及复用运行布局的合成分镜，由 PM 整合完整视图并统一编译。首轮矿业转换与经济差异见[矿业任务卡](tasks/2026-11-17-mining.md)；第二次扩展的交付范围见[品项扩展任务卡](tasks/2026-11-28-content-expansion.md)。
 
-现行输入来自[目录及生产配方](expansion/05-catalog.md)、[研发条件](expansion/06-research.md)、[养殖对象](expansion/02-livestock-fish.md)和[显式等级](expansion/08-crop-uses.md)。先按[工时与研发公式](expansion/07-balance-validation.md)修订式样，再由唯一生成所有者运行 `npm run content:generate`。生成器保留稳定 ID、配方拓扑、研发前置及耗材种类，重算批量、周期、基价、研发金币及耗材数量，以及目录相关的任务金币上限。`src/content/game-data.json` 的格式为 1.14，经济版本为 LT-2026-11-v13。完整目录含 839 项物品、676 条生产配方和 837 项研发。`src/content/balance-baseline-v114.json` 保留历史快照。运行验证按前述授权要求执行。
+现行输入来自[目录及生产配方](expansion/05-catalog.md)、[研发条件](expansion/06-research.md)、[养殖对象](expansion/02-livestock-fish.md)和[显式等级](expansion/08-crop-uses.md)。先按[工时与研发公式](expansion/07-balance-validation.md)修订式样，再由唯一生成所有者运行 `npm run content:generate`。生成器保留稳定 ID、配方拓扑、研发前置及耗材种类，重算批量、周期、基价、研发金币及耗材数量，以及目录相关的任务金币上限。`src/content/game-data.json` 的格式为 1.14，经济版本为 LT-2026-11-v14。完整目录含 925 项物品、738 条生产配方和 923 项研发。`src/content/balance-baseline-v114.json` 保留历史快照。运行验证按前述授权要求执行。
 
 
 ### 行为边界交代（2026-11-20）

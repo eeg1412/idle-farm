@@ -191,8 +191,8 @@ export default {
     merchantRestock: 'Lượt đổi hàng thủ công mỗi ngày',
     // 用途：采购议价｜上限：全角 18／半角 32
     merchantBargaining: 'Giá bán của thương nhân so với giá kho',
-    // 用途：商路拓展｜上限：全角 18／半角 32
-    orderExpansion: 'Giới hạn đơn mới mỗi ngày và đơn giá trị cao cùng lúc',
+    // 用途：商路拓展详情效果行标签，右侧值为并存订单张数｜上限：全角 18／半角 32
+    orderExpansion: 'Hạn mức +12/cấp, giới hạn đơn cùng lúc',
     // 用途：客户协商｜上限：全角 18／半角 32
     orderNegotiation: 'Lượt đổi đơn mỗi ngày',
     // 用途：订单溢价｜上限：全角 18／半角 32

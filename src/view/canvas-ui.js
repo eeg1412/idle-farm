@@ -1,10 +1,11 @@
 import { CanvasSource, Container, FillGradient, Graphics, ImageSource, Rectangle, RendererType, Sprite, Text, TextStyle, CanvasTextMetrics, Texture, Assets, UPDATE_PRIORITY } from 'pixi.js';
 import data from '../content/game-data.json' with { type: 'json' };
 import { activeGuideTask } from '../game/objectives.js';
-import { managerDailyCap, managerIds, managerStatus } from '../game/managers.js';
+import { managerDailyAffinityCap, managerIds, managerStatus } from '../game/managers.js';
 import { merchantStatus } from '../game/merchant.js';
 import { hasDeliverableOrder } from '../game/orders.js';
-import { capsulesPerMinute } from '../game/capsules.js';
+import { capsulesPerMinute, capsuleStepDurationMs } from '../game/capsules.js';
+import { canSpawnEstateSurprise } from '../game/estate-surprise.js';
 import cropVisuals from '../content/crop-visuals.runtime.json' with { type: 'json' };
 import workshopVisuals from '../content/workshop-visuals.json' with { type: 'json' };
 import tinyLivestock from '../content/tiny-livestock.json' with { type: 'json' };
@@ -39,7 +40,8 @@ import { mountMiningAnimation } from './mining-animation.js';
 import { renderResearch, researchReadyTabs } from './research-page.js';
 import { mountResearchTree, productionTreeHeight } from './research-tree.js';
 import { taskGuideChain } from './task-guide.js';
-import { renderMerchant } from './merchant-page.js';
+import { merchantEntryIndicator, renderMerchant } from './merchant-page.js';
+import { expeditionRewardReady, expeditionRushAffordability } from './merchant-expedition.js';
 import { orderRushAffordability, renderOrders } from './order-page.js';
 import { managerPages, openManagerGift, renderManager, renderManagerDirectory } from './manager-page.js';
 import { renderStatistics, renderFarmSaleHistory } from './management-records.js';
@@ -110,6 +112,7 @@ const uiIconKeys = new Set([...Object.keys(drawnIcons), 'nav-menu', 'nav-worksho
   'sale-retain', 'sale-reset', 'tech-water', 'tech-farm', 'tech-livestock', 'tech-workshop',
   'tech-market-forecast', 'tech-market-manipulation', 'tech-market-promotion', 'tech-premium-sales', 'tech-basic-research-rate',
   'tech-merchant-restock', 'tech-merchant-bargaining',
+  'expedition-suburb', 'expedition-harbor', 'expedition-capital',
   'tech-order-expansion', 'tech-order-negotiation', 'tech-order-premium',
   'facility-buffalo', 'facility-mallard', 'facility-goat', 'facility-goose', 'facility-pig',
   'facility-rabbit', 'facility-sheep', 'facility-muscovy', 'facility-cattle',
@@ -306,7 +309,7 @@ function restoreViewState(target, saved) {
 }
 // Fields no page draws statically: the projected clock moves them every frame, and the save
 // revision changes on every commit (including the 5-second autosave) without any visible effect.
-const clockOnlyFields = new Set(['clockMs', 'wallAnchorMs', 'revision']);
+const clockOnlyFields = new Set(['clockMs', 'wallAnchorMs', 'revision', 'estateSurprise']);
 // The order page shows a cooldown card only while the challenge cooldown runs; its end at a clock time
 // (no data change) flips this once and rebuilds then.
 const challengeCooldownActive = (world) => {
@@ -686,6 +689,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       return loadImage(url, false);
     },
   };
+  const estateSurpriseState = { balloon: null, feedback: null };
+  function clearEstateSurprise() {
+    estateSurpriseState.balloon = null;
+    estateSurpriseState.feedback = null;
+  }
   let spotlightRect;
   // 0 = task banner shown, 1 = faded out for an explanation.
   let bannerFade = 0;
@@ -855,7 +863,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     for (const [key, entry] of yieldFloats) if (now - entry.started >= yieldFloatMs) yieldFloats.delete(key);
     if (!yieldWatch.size) return;
     const spent = (previous.capsules ?? 0n) - (next.capsules ?? 0n);
-    const skipped = spent > 0n ? Number(spent / capsulesPerMinute) * 60_000 : 0;
+    const skipped = spent > 0n ? Number(spent / capsulesPerMinute) * capsuleStepDurationMs(next) : 0;
     const changed = [];
     const advancedKinds = new Set();
     for (const [key, source] of yieldWatch) {
@@ -1392,7 +1400,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   function syncLivestockBatches(nextWorld, harvestNow) {
     const present = new Set();
     const spent = harvestNow === undefined ? 0n : (world.capsules ?? 0n) - (nextWorld.capsules ?? 0n);
-    const skipped = spent > 0n ? Number(spent / capsulesPerMinute) * 60_000 : 0;
+    const skipped = spent > 0n ? Number(spent / capsulesPerMinute) * capsuleStepDurationMs(nextWorld) : 0;
     for (const [index, facility] of (nextWorld?.facilities.L ?? []).entries()) {
       const batch = facility.batch;
       if (!batch || !Object.hasOwn(livestockSpecies, batch.id)) continue;
@@ -2354,7 +2362,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
 
   function sameMerchantTab(first, second) {
-    return (first ?? '买入') === (second ?? '买入');
+    return (first ?? '远征') === (second ?? '远征');
   }
 
   function prepareMerchantNavigation(page, tab) {
@@ -2379,6 +2387,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
 
   function merchantBatchChanged(afterClose) {
     if (current !== '行脚商') return false;
+    // Shelf changes do not invalidate expedition cargo or its independent quote.
+    if ((locals.行脚商.tab ?? '远征') === '远征') return false;
     const preemptedOffline = modal?.flow === 'offline-report' || pendingModal?.flow === 'offline-report';
     clearMerchantPage(false);
     pendingModal = undefined;
@@ -3264,10 +3274,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         if (label && !beside) ui.button(label, fn, { tone: 'gold', ...options });
       },
       text(value, options = {}) {
-        const { fontSize = 15, muted = false, color, align, suffix } = options;
+        const { fontSize = 15, muted = false, color, align, suffix, rightInset = 0, wrap } = options;
         const style = { size: fontSize * scale(), color: color ?? (muted ? palette.muted : palette.ink) };
         if (!suffix) {
-          const t = textNode(parent, value, x, cursor, width, { ...style, align });
+          const t = textNode(parent, value, x, cursor, Math.max(1, width - rightInset),
+            { ...style, align, ...(wrap !== undefined && { wrap }) });
           cursor += t.height + rowGap;
           return;
         }
@@ -3941,14 +3952,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         amount.position.set(x + width - amount.width, top + (height - amount.height) / 2);
         cursor += height + rowGap;
       },
-      item(id, title, description, { marketRate, iconSize, badges, badgeSize = 13, titleSize = 18, crop = false, smooth = false,
+      item(id, title, description, { marketRate, iconSize, badges, badgeSize = 13, titleSize = 18, crop = false, smooth = false, rightInset = 0,
         silhouette = false } = {}) {
         if (iconSize != null || badges) {
           // Icon on the left; title, description and badges stacked on the right and centered on the icon.
           const top = cursor;
           const size = hasIcon(id) ? iconSize ?? 52 : 0;
           const textX = x + (size ? size + 10 : 0);
-          const textWidth = Math.max(1, width - (textX - x));
+          const textWidth = Math.max(1, width - (textX - x) - rightInset);
           const nodes = [];
           const label = marketLabel(parent, title ?? itemTitle(id), textX, top, textWidth,
             marketRate, { size: titleSize * scale(), weight: '800' });
@@ -4343,12 +4354,17 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         };
         if (cards.length && paint(performance.now())) yieldNodes.add(update);
       },
-      goalProgress(fraction, { complete = false } = {}) {
+      // marker (0–1, optional) draws a thin tick across the bar, such as a minimum threshold.
+      goalProgress(fraction, { complete = false, marker } = {}) {
         const height = 8;
         // An unfinished goal keeps a visible gap even when its progress rounds to 100%.
         const filled = complete ? width : clamp(Math.round(width * fraction), 0, Math.max(0, width - 5));
         panel(parent, x, cursor, width, height, palette.line, null, height / 2);
         if (filled > 0) panel(parent, x, cursor, filled, height, complete ? palette.green : palette.gold, null, height / 2);
+        if (typeof marker === 'number' && Number.isFinite(marker)) {
+          const tickX = x + clamp(Math.round(width * marker), 1, Math.max(1, width - 1)) - 1;
+          parent.addChild(inkGraphics().rect(tickX, cursor - 2, 2, height + 4).fill(palette.ink));
+        }
         cursor += height + rowGap;
       },
       space(height) {
@@ -4574,7 +4590,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         drawImage(parent, id, artX, top + 8, size, size, false, true, { silhouette });
         cursor += height + rowGap;
       },
-      card(draw, { padding = 10, gap = 9, style, onClick, showArrow = true, cornerAction, footer, bleedWorkshopArt = false, indicator = false, guide } = {}) {
+      card(draw, { padding = 10, gap = 9, style, onClick, showArrow = true, cornerAction, footer, bleedWorkshopArt = false, indicator = false, checked, guide } = {}) {
         const top = cursor;
         const layer = new Container();
         parent.addChild(layer);
@@ -4598,8 +4614,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           bottom = actions.bottom;
         }
         const height = bottom - top + Math.max(2, padding - 5);
+        const hasCheck = typeof checked === 'boolean';
         const focused = onClick && controls.length === focusIndex;
-        const outline = focused ? palette.green : style === 'subtle' ? palette.line : palette.border;
+        const fill = hasCheck && checked ? palette.selection : palette.card;
+        const outline = focused || (hasCheck && checked) ? palette.green : style === 'subtle' ? palette.line : palette.border;
         const shadow = layer.addChildAt(inkGraphics(), 0);
         const bg = layer.addChildAt(inkGraphics(), 1);
         const border = bleedWorkshopArt ? layer.addChild(inkGraphics()) : undefined;
@@ -4608,7 +4626,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           x + width - padding - 18, top + (height - 22) / 2, 18, 22, { color: palette.green }) : undefined;
         const control = onClick && !waiting ? hitAt(bg, layer, x, top, width, height, onClick, guide) : undefined;
         const surface = (rowHeight) => {
-          paintPanel(bg, x, top, width, rowHeight, palette.card, border ? null : outline, radius);
+          paintPanel(bg, x, top, width, rowHeight, fill, border ? null : outline, radius);
           paintPanel(shadow, x, top + 3, width, rowHeight, { color: 0x886643, alpha: 0.10 }, null, radius);
           border?.roundRect(x, top, width, rowHeight, radius).stroke({ color: outline, width: 1.1 });
           if (footerLayer) footerLayer.y = rowHeight - height;
@@ -4635,6 +4653,15 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
               event?.stopPropagation();
               cornerAction.onClick?.();
             }, cornerAction.guide);
+        }
+        if (hasCheck) {
+          const checkX = x + width - padding - 18;
+          const checkY = top + padding;
+          panel(layer, checkX, checkY, 18, 18, checked ? palette.green : palette.cream,
+            checked ? palette.green : palette.border, 4);
+          if (checked) layer.addChild(inkGraphics().moveTo(checkX + 4, checkY + 9)
+            .lineTo(checkX + 8, checkY + 13).lineTo(checkX + 14, checkY + 5)
+            .stroke({ color: palette.cream, width: 2, cap: 'round', join: 'round' }));
         }
         if (indicator) drawIndicator(layer, x + width - 6, top + 6);
         cursor += height + gap;
@@ -4828,9 +4855,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
             { color: palette.green });
         });
       },
-      choiceGrid(items, onSelect, { iconsOnly = false } = {}) {
+      // columns (optional) fixes the column count instead of fitting it to the width.
+      choiceGrid(items, onSelect, { iconsOnly = false, columns: fixedColumns } = {}) {
         const font = Math.min(17, 13 * scale());
-        const columns = choiceColumns(iconsOnly);
+        const columns = fixedColumns ?? choiceColumns(iconsOnly);
         const padding = 6;
         const iconSize = 32;
         const titleGap = 2;
@@ -4990,15 +5018,25 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       selectionGrid(items, onSelect) {
         const columns = width >= 374 ? 3 : width >= 206 ? 2 : 1;
         const titleSize = 14 * scale();
-        const titleHeight = Math.ceil(titleSize * 1.36) * 2 + 1;
+        const titleMaxHeight = Math.ceil(titleSize * 1.36) * 2 + 1;
         const detailSize = 12 * scale();
-        const detailLines = items.some(({ detail }) => detail?.split('\n').length >= 3) ? 3 : 2;
-        // Optional order tags use the choiceGrid tag style; grids without tags keep their height.
         const tagOptions = { size: 10, color: palette.green, weight: '800', wrap: false };
         const tagLine = Math.ceil(tagOptions.size * 1.36) + 2;
-        const tagSpace = Math.max(0, ...items.map(({ orderTags }) => orderTags?.length ?? 0)) * tagLine;
-        const height = 43 + titleHeight + Math.ceil(detailSize * 1.36) * detailLines + 7 + tagSpace;
-        scrollChoices(items, onSelect, columns, height, (layer, item, left, top, span) => {
+        const cellWidth = choiceCellWidth(columns);
+        const textWidth = Math.max(1, cellWidth - 16);
+        const titleStyle = new TextStyle(textStyle(textWidth, { size: titleSize, weight: '800' }));
+        const detailStyle = new TextStyle(textStyle(textWidth, { size: detailSize }));
+        const heights = [];
+        for (const [index, item] of items.entries()) {
+          const titleMeasured = Math.min(titleMaxHeight, Math.ceil(CanvasTextMetrics.measureText(number(item.label), titleStyle).height));
+          const detailMeasured = item.detail != null ? Math.ceil(CanvasTextMetrics.measureText(number(item.detail), detailStyle).height) : 0;
+          const tags = item.orderTags ?? [];
+          const cardHeight = 39 + titleMeasured + (item.detail != null ? 3 + detailMeasured : 0)
+            + (tags.length ? 2 + tags.length * tagLine : 0) + 6;
+          const row = Math.floor(index / columns);
+          heights[row] = Math.max(heights[row] ?? 0, cardHeight);
+        }
+        scrollChoices(items, onSelect, columns, heights, (layer, item, left, top, span, height) => {
           const card = panel(layer, left, top, span, height,
             item.selected ? palette.selection : palette.card, item.selected ? palette.green : palette.line, 9);
           card.label = 'selection-choice:' + item.id;
@@ -5010,15 +5048,20 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           if (item.selected) layer.addChild(inkGraphics().moveTo(checkX + 4, checkY + 9)
             .lineTo(checkX + 8, checkY + 13).lineTo(checkX + 14, checkY + 5)
             .stroke({ color: palette.cream, width: 2, cap: 'round', join: 'round' }));
-          const title = choiceTitle(layer, item, left + 8, top + 39, span - 16, titleHeight, titleSize);
+          const title = choiceTitle(layer, item, left + 8, top + 39, span - 16, titleMaxHeight, titleSize);
+          let y = title.y + title.height;
+          const tags = item.orderTags ?? [];
           if (item.detail != null) {
-            const detail = textNode(layer, item.detail, left + 8, title.y + title.height + 3, span - 16,
+            const tagReserve = tags.length ? 2 + tags.length * tagLine : 0;
+            const detail = textNode(layer, item.detail, left + 8, y + 3, span - 16,
               { size: detailSize, color: palette.muted });
-            const fit = clampTextScale(Math.min((span - 16) / detail.width, (top + height - 6 - tagSpace - detail.y) / detail.height));
-            detail.scale.set(fit);
+            const fit = clampTextScale(Math.min((span - 16) / Math.max(1, detail.width),
+              (top + height - 6 - tagReserve - detail.y) / Math.max(1, detail.height)));
+            if (fit < 1) detail.scale.set(fit);
+            y = detail.y + detail.height;
           }
-          (item.orderTags ?? []).forEach((tag, index) =>
-            textNode(layer, tag, left + 8, top + height - 6 - tagSpace + 2 + index * tagLine, span - 16, tagOptions));
+          tags.forEach((tag, index) =>
+            textNode(layer, tag, left + 8, y + 2 + index * tagLine, span - 16, tagOptions));
         }, { toggle: true });
       },
       slider(value, onChange, { min = 0, max = 100, step = 1, label = '', bubble = false, suffix = '', onCommit, onCancel } = {}) {
@@ -5434,7 +5477,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     delete locals[page].id;
     delete locals[page].positionedSourceId;
     delete locals[page].linkedResearchItem;
-    go(page);
+    go(page, id === 'merchant' && expeditionRewardReady(world) ? { tab: '远征' } : undefined);
   }
 
   function syncSceneTime(now) {
@@ -5617,7 +5660,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   function managerWishes(role) {
     if (nightShift || !world || status?.busy) return undefined;
     const relationship = world.managers?.roles?.[role];
-    if (!relationship?.wants?.length || relationship.dailyGain >= managerDailyCap) return undefined;
+    if (!relationship?.wants?.length || relationship.dailyGain >= managerDailyAffinityCap(world)) return undefined;
     return relationship.wants;
   }
 
@@ -6007,6 +6050,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const firstControl = controls.length;
     const presentation = {
       ordersReady: hasDeliverableOrder(world),
+      merchantReady: merchantEntryIndicator(world),
       researchReady,
       returnGiftSites: new Set(hasClaimableReturn ? ['operations'] : []),
       guideTaskName: guideTaskTitle(world),
@@ -6043,6 +6087,25 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           onOpen: openEstateSite,
           onManagerTap: startMapChat,
           managerWish,
+          estateSurprise: {
+            state: estateSurpriseState,
+            canSpawn: () => Boolean(world && !status?.busy && canSpawnEstateSurprise({
+              estateSurprise: world.estateSurprise, introPending: world.introPending,
+              wallAnchorMs: Math.max(world.wallAnchorMs, Date.now()),
+            })),
+            isBlocked: () => blockTap || waiting || openingBlocked() || modal || pendingModal || navigationMenu ||
+              onboardingShown() || document.hidden || status?.busy || current !== homePage,
+            async onClaim() {
+              const surprise = world?.estateSurprise;
+              if (!surprise) return { ok: false };
+              const result = await dispatch('claimEstateSurprise', surprise.day, surprise.sequence);
+              if (result?.message || result?.toast) toast(result.message || result.toast);
+              return result;
+            },
+            loadImage: loadOptionalAnimationImage,
+            getIcon: managerWish.getIcon,
+            loadIcon: managerWish.loadIcon,
+          },
           bind(target, x, y, w, h, run) {
             const control = hitAt(target, body, x, y, w, h, run);
             return ({ left, top, right, bottom }) => {
@@ -6319,8 +6382,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         size: labelSize, align: 'center', weight: '750', wrap: false,
       });
       if (hasClaimableReturn && (page === '经营' || page === '角色管理') ||
-          page === '订单中心' && hasDeliverableOrder(world)) drawIndicator(tile, tileWidth - 2, 2);
-      hitAt(surface, tile, 0, 0, tileWidth, rowHeight, open ?? (() => go(page, { menu: true })));
+          page === '订单中心' && hasDeliverableOrder(world) ||
+          page === '行脚商' && merchantEntryIndicator(world)) drawIndicator(tile, tileWidth - 2, 2);
+      hitAt(surface, tile, 0, 0, tileWidth, rowHeight, open ?? (() => go(page, {
+        menu: true, tab: page === '行脚商' && expeditionRewardReady(world) ? '远征' : undefined,
+      })));
     }
     setupScrollTarget(layer, body, navigationMenu, x, right, y, height, contentHeight, undefined, []);
     layer.addChild(trigger);
@@ -6582,6 +6648,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       researchReady: !waiting && cachedResearchReadyTabs(world).size > 0,
       claims: Object.keys(managerPages).filter((page) => pageHasManagerReturn(world, page)),
       ordersReady: hasDeliverableOrder(world),
+      merchantReady: merchantEntryIndicator(world),
       guideTaskId: activeGuideTask(world)?.id,
       locale: getLocale(),
       merchantUnlocked: merchantStatus(world).unlocked,
@@ -7145,6 +7212,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   function resetSession() {
     if (developmentToolsEnabled) closeEstateDevelopmentPanel();
     navigationEpoch += 1;
+    clearEstateSurprise();
     destroyEstateArea();
     drawn = undefined;
     navigationMenu = undefined;
@@ -7236,6 +7304,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       // A new world or status may change anything that reads `world` lazily; render this frame.
       markDirty();
       if (developmentToolsEnabled && (!nextWorld || nextStatus?.busy)) closeEstateDevelopmentPanel();
+      if (nextWorld?.estateSurprise?.day !== world?.estateSurprise?.day || nextWorld?.introPending) {
+        clearEstateSurprise();
+      }
       if (nextProgressTiming?.epoch !== undefined && nextProgressTiming.epoch !== progressEpoch) {
         progressEpoch = nextProgressTiming.epoch;
         lastProgressClock = undefined;
@@ -7259,8 +7330,12 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         nextStatus !== drawn.status ||
         nextProgressTiming?.epoch !== drawn.epoch || !sameState(nextWorld, drawn.world, clockOnlyFields) ||
         challengeCooldownActive(nextWorld) !== challengeCooldownActive(drawn.world) ||
+        ((current === homePage || current === '行脚商' || current === '出售庄园' || navigationMenu) &&
+          expeditionRewardReady(nextWorld) !== expeditionRewardReady(drawn.world)) ||
         // On the order page a falling rush price may make a disabled rush button affordable: rebuild once then.
-        (current === '订单中心' && orderRushAffordability(nextWorld) !== orderRushAffordability(drawn.world));
+        (current === '订单中心' && orderRushAffordability(nextWorld) !== orderRushAffordability(drawn.world)) ||
+        // A falling caravan rush price may make its disabled button affordable: rebuild once then.
+        (current === '行脚商' && expeditionRushAffordability(nextWorld) !== expeditionRushAffordability(drawn.world));
       // The bare estate map draws only `homeViewKey`; dialogs and the menu read more of `world`.
       if (structural && drawn?.homeKey && current === homePage && nextWorld && !nextStatus?.busy &&
           !modal && !pendingModal && !navigationMenu && nextLayout === layout && drawn.layout === nextLayout &&

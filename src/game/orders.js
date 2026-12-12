@@ -1,12 +1,23 @@
 import catalog from '../content/game-data.json' with { type: 'json' };
 import { accountRandom } from './account-random.js';
 import { basicResearchRatePercent, unitPrice } from './advancement.js';
+import { managerOrderDecayFloor, managerPassiveLevel } from './manager-affinity.js';
 import { localCalendarDay, validCalendarDay } from './market.js';
 
 const intervalMs = 30 * 60 * 1000;
-// A high order asks for at most H hours of the product's peak output, H drawn uniformly from these twelve
-// values (three bands of four whole hours).
-const highHours = [3n, 4n, 5n, 6n, 9n, 10n, 11n, 12n, 21n, 22n, 23n, 24n];
+// A high order asks for at most H hours of the product's peak output. H comes from one of three tiers:
+// rush 1 or 2, regular 6 or 12, large 24 (see highOrderHours).
+const highTiers = [[1, 2], [6, 12], [24]];
+const tierHourValues = new Set(highTiers.flat());
+const tierIndex = (tierHours) => highTiers.findIndex((values) => values.includes(tierHours));
+// Accepting a high order uses its hours of the daily budget; one budget hour is one hour of the product's
+// peak output, not clock time.
+export const highBudgetHours = (world) => 12 * (3 + (world.tech.orderExpansion ?? 0));
+const remainingHours = (world) => highBudgetHours(world) - world.orders.acceptedHours;
+// Budget hours an order of rewardMs takes: ceil(rewardMs / 1 h), at least 1 and at most its tier hours.
+const budgetHours = (rewardMs, tierHours) => Math.min(tierHours, Math.max(1, Math.ceil(rewardMs / 3_600_000)));
+// High-order decay drops one tenth per 12 hours of reward time delivered for the product this run.
+const decayStepMs = 43_200_000;
 // A challenge asks for at most 8–24 whole hours (inclusive, drawn per order) of the target's base output.
 const challengeHours = [8n, 24n];
 // A normal order asks for 1–4 whole hours of the product's peak output.
@@ -26,24 +37,30 @@ export const challengeOrderLimit = 3;
 // Abandoning an accepted timed challenge stops new timed challenges for two hours of operating time.
 export const challengeCooldownMs = 7_200_000;
 const hourMs = 3_600_000n;
-// Basic research points for an order's reward time ms: s = floor(ms / 1000), h = floor(s / 3600),
-// floor(1000 × s × (8 + h) / 2,764,800); longer orders pay more per second.
-const timePoints = (ms) => {
-  const seconds = BigInt(Math.floor(ms / 1000));
-  return 1000n * seconds * (8n + seconds / 3600n) / 2_764_800n;
-};
-// Minimum basic research points of a delivered order by type, before the basic research rate.
-const orderResearchFloor = { normal: 50n, high: 100n, challenge: 300n };
-// Delivery points of an order: max(type minimum, points of its fixed rewardMs), a quarter (rounded down)
-// for unlock challenges, scaled by the basic research rate tech at delivery.
+// Basic research points by type: fixed + perHour × s / 3600 with s = floor(rewardMs / 1000).
+const researchTerms = { normal: [40n, 5n], high: [100n, 30n], challenge: [240n, 20n] };
+// Delivery points of an order: its linear base, a quarter (rounded down) for unlock challenges, at least
+// legacyResearch for orders saved before the linear formula, then scaled by the basic research rate tech and
+// the order manager at delivery.
 export function orderResearchReward(world, order) {
-  const time = timePoints(order.rewardMs);
-  const floor = orderResearchFloor[order.type];
-  const points = time > floor ? time : floor;
-  const base = isUnlockChallenge(order) ? points / 4n : points;
-  return base * BigInt(basicResearchRatePercent(world)) / 100n;
+  const [fixed, perHour] = researchTerms[order.type];
+  const raw = fixed + perHour * BigInt(Math.floor(order.rewardMs / 1000)) / 3600n;
+  const points = isUnlockChallenge(order) ? raw / 4n : raw;
+  const legacy = order.legacyResearch ?? 0n;
+  const base = legacy > points ? legacy : points;
+  const withTech = base * BigInt(basicResearchRatePercent(world)) / 100n;
+  return withTech * BigInt(100 + 2 * managerPassiveLevel(world, 'orders')) / 100n;
 }
-// A delivered challenge lets the next three high orders for its product pay 2 times more.
+// Base points of the formula before 2026-12-11 (type minimum or the convex reward-time function, a quarter
+// for unlock challenges); only used to give migrated orders their legacyResearch.
+function legacyResearchPoints(type, origin, rewardMs) {
+  const seconds = BigInt(Math.floor(rewardMs / 1000));
+  const time = 1000n * seconds * (8n + seconds / 3600n) / 2_764_800n;
+  const floor = { normal: 50n, high: 100n, challenge: 300n }[type];
+  const points = time > floor ? time : floor;
+  return origin === 'unlock' ? points / 4n : points;
+}
+// A delivered challenge boosts the next three delivered high orders for its product by 2 times.
 const challengeBoostOrders = 3;
 // The first completed challenge (either origin) for each product grants these capsules once per account.
 export const challengeCapsules = 2000n;
@@ -55,16 +72,19 @@ const challengeOrigins = new Set(['unlock', 'timed']);
 const isTimedChallenge = (order) => order.type === 'challenge' && order.origin !== 'unlock';
 const isUnlockChallenge = (order) => order.type === 'challenge' && order.origin === 'unlock';
 
+// generated counts today's generated high orders (rotations included, replacements not); it only decides
+// when normal orders start. acceptedHours is today's used high-order budget.
 export function newOrders(day = null) {
-  return { day, generated: 0, replaced: 0, sequence: 0n, candidates: [], capacity: {}, nextAttemptMs: null,
-    active: [], delivered: {}, boost: {}, challengeHoldUntilMs: null };
+  return { day, generated: 0, replaced: 0, acceptedHours: 0, sequence: 0n, candidates: [], capacity: {},
+    nextAttemptMs: null, active: [], deliveredMs: {}, boost: {}, challengeHoldUntilMs: null };
 }
 
-// Selling the farm clears this run's orders, deliveries and boosts; today's quotas, the challenge cooldown
-// and every unlock challenge (status, count and reward unchanged) stay.
+// Selling the farm clears this run's orders, delivered reward times and boosts; today's used budget,
+// generated and replaced counts, the challenge cooldown and every unlock challenge (status, count and reward
+// unchanged) stay. Cleared orders return no budget.
 export function resetOrderRun(world) {
-  const { day, generated, replaced, sequence, challengeHoldUntilMs, active } = world.orders;
-  world.orders = { ...newOrders(day), generated, replaced, sequence, challengeHoldUntilMs,
+  const { day, generated, replaced, acceptedHours, sequence, challengeHoldUntilMs, active } = world.orders;
+  world.orders = { ...newOrders(day), generated, replaced, acceptedHours, sequence, challengeHoldUntilMs,
     active: active.filter(isUnlockChallenge) };
 }
 
@@ -87,8 +107,9 @@ export function raiseOrderCapacity(world, forecast) {
 export function synchronizeOrders(world, day) {
   const orders = world.orders;
   if (!validCalendarDay(day) || (orders.day !== null && day <= orders.day)) return;
-  // Offered orders expire at the day change; unlock challenges never expire.
-  world.orders = { ...orders, day, generated: 0, replaced: 0,
+  // Offered orders expire at the day change; unlock challenges never expire. Accepted orders stay and use no
+  // budget of the new day.
+  world.orders = { ...orders, day, generated: 0, replaced: 0, acceptedHours: 0,
     active: orders.active.filter((order) => order.status === 'locked' || isUnlockChallenge(order)) };
 }
 
@@ -160,8 +181,22 @@ function chooseItem(world, candidates) {
   return candidates[Number(draw(BigInt(candidates.length)))];
 }
 
-function highOrderHours(world, sequence) {
-  return highHours[Number(accountRandom(world.accountSeed, 'order-hours', sequence)(BigInt(highHours.length)))];
+// H of a high order (a Number), or null below one budget hour left. Each tier keeps its values within the
+// remaining budget and tiers without one drop out; T is the tiers with the fewest offered high orders
+// (by tierHours, `offered` excludes a replaced order) in rush, regular, large order. With n drawn from 0–11,
+// the tier is T[n mod |T|] and H its value V[floor(n / |T|) mod |V|].
+function highOrderHours(world, sequence, offered) {
+  const remaining = remainingHours(world);
+  const tiers = highTiers.map((values, tier) => ({ tier, values: values.filter((hours) => hours <= remaining) }))
+    .filter(({ values }) => values.length > 0);
+  if (!tiers.length) return null;
+  const counts = tiers.map(({ tier }) => offered.filter((order) => tierIndex(order.tierHours) === tier).length);
+  const fewest = Math.min(...counts);
+  const fewestTiers = tiers.filter((_, index) => counts[index] === fewest);
+  const draw = accountRandom(world.accountSeed, 'order-hours', sequence)(12n);
+  const size = BigInt(fewestTiers.length);
+  const { values } = fewestTiers[Number(draw % size)];
+  return values[Number((draw / size) % BigInt(values.length))];
 }
 
 function challengeOrderHours(world, sequence) {
@@ -188,26 +223,30 @@ function rewardTime(count, hourly, hours) {
   return Number(standard < cap ? standard : cap);
 }
 
-// High orders: per piece floor((U × (50 + L + B) × d + 50) / 100) with d = max(5, 10 − k) tenths for the
-// product's k high deliveries this run and B = 20 while a challenge boost remains. With k = 0 and no
-// boost this equals floor((U × (50 + L) + 5) / 10), the merchant's per-unit rounding.
-// The rate is (50 + L + B) × d in hundredths of the unit price.
-function highRate(world, item) {
+// Rush fee in rate points by the order's budget hours: up to 2 → 10, 3–12 → 5, 13 or more → 0.
+const rushBonus = (hours) => hours <= 2 ? 10n : hours <= 12 ? 5n : 0n;
+
+// High orders: per piece floor((U × (50 + L + B + R) × d + 50) / 100) with d = max(floor, 10 − k) tenths,
+// k = floor(reward time delivered for the product this run / 12 h). The manager sets the floor, B = 20 while
+// the product has a challenge boost left and R is the rush fee. The rate is (50 + L + B + R) × d in
+// hundredths of the unit price.
+function highRate(world, item, hours) {
   const orders = world.orders;
-  const delivered = BigInt(orders.delivered[item] ?? 0);
-  const decay = delivered >= 5n ? 5n : 10n - delivered;
+  const steps = BigInt(Math.floor((orders.deliveredMs[item] ?? 0) / decayStepMs));
+  const floor = BigInt(managerOrderDecayFloor(managerPassiveLevel(world, 'orders')) / 10);
+  const decay = 10n - steps < floor ? floor : 10n - steps;
   const boost = (orders.boost[item] ?? 0) > 0 ? 20n : 0n;
-  return (50n + premiumLevel(world) + boost) * decay;
+  return (50n + premiumLevel(world) + boost + rushBonus(hours)) * decay;
 }
 
-// Generating or replacing a high order for a boosted product uses up one boost.
-function consumeBoost(orders, item) {
+// Delivering a boosted high order uses up one of its product's boosts.
+function spendBoost(orders, item) {
   const left = orders.boost[item] ?? 0;
-  if (left <= 0) return {};
+  if (left <= 0) return orders.boost;
   const boost = { ...orders.boost };
   if (left > 1) boost[item] = left - 1;
   else delete boost[item];
-  return { boost };
+  return boost;
 }
 
 // Until the first-order task reward has been issued, a high order holds at most 10 pieces.
@@ -215,11 +254,15 @@ const firstOrderCap = 10n;
 const firstOrderCount = (world, count) =>
   (world.taskRewards ?? []).includes('firstOrder') || count <= firstOrderCap ? count : firstOrderCap;
 
-// High: count = max(1, min(ceil(V / 2U), ceil(peak hourly output × H))), H drawn from highHours;
-// capped at 10 while the first-order task reward is unissued.
+const offeredHigh = (orders, except = null) => orders.active.filter((order) =>
+  order.type === 'high' && order.status === 'offered' && order !== except);
+
+// High: count = max(1, min(ceil(V / 2U), ceil(peak hourly output × H))), H from highOrderHours (`replaced` is
+// the order being replaced, left out of the tier counts); capped at 10 while the first-order task reward is
+// unissued. tierHours records H and hours the budget hours; boosted marks an order priced with a boost.
 // Normal: count = max(1, ceil(peak hourly output × H)), H drawn from 1–4 whole hours; each piece pays 2U.
 // rewardRate records the per-piece multiplier in hundredths for display; rewardMs uses the peak and H.
-function makeOffer(world, item, sequence, type = 'high') {
+function makeOffer(world, item, sequence, type = 'high', replaced = null) {
   const price = unitPrice(world, item);
   const peak = world.orders.capacity[item] ?? 0n;
   if (type === 'normal') {
@@ -228,13 +271,16 @@ function makeOffer(world, item, sequence, type = 'high') {
     return { id: sequence.toString(), type, item, status: 'offered', count, reward: count * 2n * price,
       rewardRate: 200, rewardMs: rewardTime(count, peak, hours) };
   }
-  const hours = highOrderHours(world, sequence);
+  const tierHours = highOrderHours(world, sequence, offeredHigh(world.orders, replaced));
   const byValue = ceilDiv(world.productionValue, 2n * price);
-  const byCapacity = ceilDiv(peak * hours, 100n);
+  const byCapacity = ceilDiv(peak * BigInt(tierHours), 100n);
   const count = firstOrderCount(world, orderCount(byValue, byCapacity));
-  const rate = highRate(world, item);
+  const rewardMs = rewardTime(count, peak, BigInt(tierHours));
+  const hours = budgetHours(rewardMs, tierHours);
+  const rate = highRate(world, item, hours);
   return { id: sequence.toString(), type, item, status: 'offered', count, reward: count * ((price * rate + 50n) / 100n),
-    rewardRate: Number(rate), rewardMs: rewardTime(count, peak, hours) };
+    rewardRate: Number(rate), rewardMs, tierHours, hours,
+    ...((world.orders.boost[item] ?? 0) > 0 && { boosted: true }) };
 }
 
 // One level-1 station without technology, in hundredths per hour, rounded like forecastHourlyProduction.
@@ -260,7 +306,7 @@ function makeChallenge(world, target, sequence, origin = 'timed') {
 }
 
 // A research draw that unlocks a product adds its unlock challenge in the same transaction. It takes no
-// quota or slot, never expires and cannot be replaced. Returns false (nothing added) for a non-product or a
+// budget, limit or slot, never expires and cannot be replaced. Returns false (nothing added) for a non-product or a
 // product another challenge already asks for.
 export function addUnlockChallenge(world, item) {
   if (!isProduct(item) || world.orders.active.some((order) => order.type === 'challenge' && order.item === item)) {
@@ -275,28 +321,57 @@ function addOrder(world, order, changes = {}) {
   world.orders = { ...orders, ...changes, sequence: BigInt(order.id), active: [...orders.active, order] };
 }
 
-function generateHighOrder(world, firstItem) {
+// The high order a timed checkpoint would add, or null: none below one budget hour left; with a free high
+// slot and an unused candidate a new order; otherwise the offered high order with the smallest ID is withdrawn
+// (`withdrawn`) and a new one drawn from the candidates unused without it. Nothing when every high order is
+// accepted or no candidate remains.
+function highPlan(world) {
   const orders = world.orders;
-  const limit = orderLimit(world);
-  if (orders.generated >= limit || ofType(orders, 'high').length >= limit) return false;
-  const candidates = unusedCandidates(orders, 'high');
-  if (!candidates.length || (firstItem !== undefined && !candidates.includes(firstItem))) return false;
-  const item = firstItem ?? chooseItem(world, candidates);
-  addOrder(world, makeOffer(world, item, orders.sequence + 1n),
-    { generated: orders.generated + 1, ...consumeBoost(orders, item) });
+  if (remainingHours(world) < 1) return null;
+  const unused = unusedCandidates(orders, 'high');
+  if (ofType(orders, 'high').length < orderLimit(world) && unused.length) return { withdrawn: null, candidates: unused };
+  const offered = offeredHigh(orders);
+  if (!offered.length) return null;
+  const withdrawn = offered.reduce((oldest, order) => BigInt(order.id) < BigInt(oldest.id) ? order : oldest);
+  const candidates = unusedCandidates({ ...orders, active: orders.active.filter((order) => order !== withdrawn) }, 'high');
+  return candidates.length ? { withdrawn, candidates } : null;
+}
+
+const addHighOrder = (world, item) =>
+  addOrder(world, makeOffer(world, item, world.orders.sequence + 1n), { generated: world.orders.generated + 1 });
+
+// The first product's order: one high order for that product while budget and a free slot remain.
+function generateFirstOrder(world, item) {
+  const orders = world.orders;
+  if (remainingHours(world) < 1 || ofType(orders, 'high').length >= orderLimit(world) ||
+    !unusedCandidates(orders, 'high').includes(item)) return false;
+  addHighOrder(world, item);
   return true;
 }
 
-// Each timed checkpoint: (1) a high order while today's quota lasts; (2) one challenge (T1) when allowed;
-// (3) a normal order only if the quota was already used up when the checkpoint began. Products of different types do not exclude each other.
+// A withdrawn or rotated order returns nothing and spends no boost.
+function generateHighOrder(world) {
+  const plan = highPlan(world);
+  if (!plan) return false;
+  if (plan.withdrawn) {
+    const orders = world.orders;
+    world.orders = { ...orders, active: orders.active.filter((order) => order !== plan.withdrawn) };
+  }
+  addHighOrder(world, chooseItem(world, plan.candidates));
+  return true;
+}
+
+// Each timed checkpoint: (1) a new or rotated high order (highPlan); (2) one challenge (T1) when allowed;
+// (3) a normal order only if today's generated high orders had reached orderLimit when the checkpoint began.
+// Products of different types do not exclude each other.
 function generateOrder(world, atMs = world.clockMs) {
-  const quotaUsed = world.orders.generated >= orderLimit(world);
-  let generated = !quotaUsed && generateHighOrder(world);
+  const normalReady = world.orders.generated >= orderLimit(world);
+  let generated = generateHighOrder(world);
   if (canGenerateChallenge(world, atMs)) {
     addOrder(world, makeChallenge(world, challengeTarget(world), world.orders.sequence + 1n));
     generated = true;
   }
-  if (quotaUsed && canGenerateNormal(world.orders)) {
+  if (normalReady && canGenerateNormal(world.orders)) {
     const item = chooseItem(world, unusedCandidates(world.orders, 'normal'));
     addOrder(world, makeOffer(world, item, world.orders.sequence + 1n, 'normal'));
     generated = true;
@@ -308,7 +383,7 @@ function generateOrder(world, atMs = world.clockMs) {
 export function recordOrderProduction(world, id, atMs = world.clockMs) {
   if (!recordOrderAcquisition(world, id) || world.orders.nextAttemptMs !== null) return false;
   world.orders = { ...world.orders, nextAttemptMs: atMs + intervalMs };
-  return generateHighOrder(world, id);
+  return generateFirstOrder(world, id);
 }
 
 export function attemptScheduledOrder(world, atMs = world.clockMs) {
@@ -326,18 +401,14 @@ const rushDayEnd = (value) => typeof value === 'number' ? value
 
 // The pending checkpoint may be rushed when the timer runs, it falls before the local day ends (when the
 // caller supplies dayEndMs, the operating-clock time of the next local midnight) and generating at the
-// current clock would add an order: while today's high quota lasts, a high order (slots and an unused
-// candidate) or a challenge; once it is used up, a challenge or a normal order. Challenge cooldown is
-// checked at clockMs.
+// current clock would add an order: a new or rotated high order, a challenge, or (once today's generated
+// high orders reached orderLimit) a normal order. Challenge cooldown is checked at clockMs.
 function rushDueMs(world, dayEndMs) {
   const orders = world.orders;
   const due = orders.nextAttemptMs;
   if (due === null || due <= world.clockMs || (dayEndMs !== undefined && due >= dayEndMs)) return null;
-  const limit = orderLimit(world);
-  const ready = orders.generated < limit
-    ? (ofType(orders, 'high').length < limit && unusedCandidates(orders, 'high').length > 0) ||
-      canGenerateChallenge(world, world.clockMs)
-    : canGenerateChallenge(world, world.clockMs) || canGenerateNormal(orders);
+  const ready = highPlan(world) !== null || canGenerateChallenge(world, world.clockMs) ||
+    (orders.generated >= orderLimit(world) && canGenerateNormal(orders));
   return ready ? due : null;
 }
 
@@ -409,33 +480,43 @@ function earliestProductBatch(world) {
 
 // Read-only forecast of today's remaining order slots, one entry each, in generation order.
 // dayEndMs is the next local midnight mapped onto the operating clock (supplied by the view).
+// Below one budget hour left: the day's limit, then what the next checkpoint brings (challenge or normal).
+// Before the first product: the first order and the free high slots after it. Otherwise one entry per free
+// high slot; with none free, the next rotation while a high order is offered, else slotsFull.
 export function orderPlaceholders(world, dayEndMs) {
   const orders = world.orders;
   const limit = orderLimit(world);
-  if (orders.generated >= limit) {
+  if (remainingHours(world) < 1) {
     const placeholders = [{ kind: 'dailyLimit', dueMs: dayEndMs }];
     const dueMs = orders.nextAttemptMs;
     if (dueMs === null || dueMs >= dayEndMs) return placeholders;
+    // Normal orders only come once today's generated high orders reached orderLimit; without that only a
+    // challenge can come.
+    const normalReady = orders.generated >= limit;
     let kind = 'noCandidate';
-    if (canGenerateChallenge(world, dueMs) || canGenerateNormal(orders)) kind = 'scheduled';
+    if (canGenerateChallenge(world, dueMs) || (normalReady && canGenerateNormal(orders))) kind = 'scheduled';
+    else if (!normalReady) return placeholders;
     else if (ofType(orders, 'normal').length >= normalOrderLimit) kind = 'slotsFull';
     placeholders.push({ kind, dueMs });
     return placeholders;
   }
-  const remaining = limit - orders.generated;
+  const free = limit - ofType(orders, 'high').length;
   const placeholders = [];
   if (orders.nextAttemptMs === null) {
     const found = earliestProductBatch(world);
     placeholders.push({ kind: 'firstProduct', batch: found?.batch ?? null, source: found?.source ?? null });
-    for (let i = 1; i < remaining; i += 1) placeholders.push({ kind: 'afterFirst', afterMinutes: i * intervalMs / 60000 });
+    for (let i = 1; i < free; i += 1) placeholders.push({ kind: 'afterFirst', afterMinutes: i * intervalMs / 60000 });
     return placeholders;
   }
+  if (free <= 0) {
+    const dueMs = orders.nextAttemptMs;
+    if (!offeredHigh(orders).length) return [{ kind: 'slotsFull', dueMs }];
+    return [{ kind: dueMs >= dayEndMs ? 'tomorrow' : 'scheduled', dueMs }];
+  }
   const unused = unusedCandidates(orders, 'high').length;
-  const highActive = ofType(orders, 'high').length;
-  for (let i = 0; i < remaining; i += 1) {
+  for (let i = 0; i < free; i += 1) {
     const dueMs = orders.nextAttemptMs + i * intervalMs;
     if (unused <= i) placeholders.push({ kind: 'noCandidate', dueMs });
-    else if (highActive + i >= limit) placeholders.push({ kind: 'slotsFull', dueMs });
     else if (dueMs >= dayEndMs) placeholders.push({ kind: 'tomorrow', dueMs });
     else placeholders.push({ kind: 'scheduled', dueMs });
   }
@@ -464,9 +545,22 @@ function updateOffer(world, previous, next, changes = {}) {
   world.orders = { ...orders, ...changes, active: orders.active.map((order) => order === previous ? next : order) };
 }
 
+// A high order needs its hours within the remaining budget. Accepting it uses them, records the day in
+// acceptDay and withdraws every offered high order that no longer fits the budget left.
 export function acceptOrder(world, id) {
   const order = lookup(world, id);
   if (order?.status !== 'offered') return false;
+  if (order.type === 'high') {
+    if (order.hours > remainingHours(world)) return false;
+    const { day, acceptedHours } = world.orders;
+    updateOffer(world, order, { ...order, status: 'locked', ...(day !== null && { acceptDay: day }) },
+      { acceptedHours: acceptedHours + order.hours });
+    const left = remainingHours(world);
+    const orders = world.orders;
+    world.orders = { ...orders, active: orders.active.filter((entry) =>
+      entry.type !== 'high' || entry.status !== 'offered' || entry.hours <= left) };
+    return true;
+  }
   updateOffer(world, order, { ...order, status: 'locked' });
   // Accepting a timed challenge withdraws other offered timed challenges (older saves may hold several);
   // unlock challenges stay.
@@ -487,6 +581,10 @@ export function abandonOrder(world, id) {
   const order = lookup(world, id);
   if (order?.status !== 'locked') return false;
   endOrder(world, order);
+  // A high order accepted today returns its budget hours; one accepted on an earlier day returns nothing.
+  if (order.type === 'high' && order.acceptDay !== undefined && order.acceptDay === world.orders.day) {
+    world.orders = { ...world.orders, acceptedHours: world.orders.acceptedHours - order.hours };
+  }
   // An abandoned timed challenge stops timed challenges for two hours; day changes and farm sales keep it.
   // An abandoned unlock challenge is simply removed; its product returns to the timed challenge pool.
   if (isTimedChallenge(order)) {
@@ -495,9 +593,11 @@ export function abandonOrder(world, id) {
   return true;
 }
 
-export function deliverOrder(world, id) {
+export function deliverOrder(world, id, expectedResearch) {
   const order = lookup(world, id);
   if (!deliverable(world, order)) return false;
+  const research = orderResearchReward(world, order);
+  if (expectedResearch !== undefined && research !== expectedResearch) return false;
   const { item, count, reward } = order;
   world.inventory[item] -= count;
   world.coins += reward;
@@ -507,11 +607,13 @@ export function deliverOrder(world, id) {
   world.stats.ordersCompleted += 1n;
   world.stats.orderRevenue = (world.stats.orderRevenue ?? 0n) + reward;
   world.stats.lifetimeOrderRevenue = (world.stats.lifetimeOrderRevenue ?? 0n) + reward;
-  world.basicResearchPoints += orderResearchReward(world, order);
+  world.basicResearchPoints += research;
   endOrder(world, order);
   const orders = world.orders;
   if (order.type === 'high') {
-    world.orders = { ...orders, delivered: { ...orders.delivered, [item]: (orders.delivered[item] ?? 0) + 1 } };
+    // Delivered reward time drives the product's decay; a boosted order spends one boost.
+    world.orders = { ...orders, deliveredMs: { ...orders.deliveredMs, [item]: (orders.deliveredMs[item] ?? 0) + order.rewardMs },
+      ...(order.boosted && { boost: spendBoost(orders, item) }) };
   } else if (order.type === 'challenge') {
     world.orders = { ...orders, boost: { ...orders.boost, [item]: challengeBoostOrders } };
     // The first completed challenge (either origin) for each product grants its time capsules once per account.
@@ -525,24 +627,27 @@ export function deliverOrder(world, id) {
 }
 
 // An offered order whose free stock (minus the merchant hold) covers its count can be accepted and
-// delivered in one action with the same settlement as accepting and then delivering it.
+// delivered in one action with the same settlement as accepting and then delivering it; a high order also
+// needs its hours within the remaining budget.
 export function canDeliverOffered(world, id) {
   const order = lookup(world, id);
-  return order?.status === 'offered' &&
+  return order?.status === 'offered' && (order.type !== 'high' || order.hours <= remainingHours(world)) &&
     (world.inventory[order.item] ?? 0n) - activeMerchantHoldQuantity(world, order.item) >= order.count;
 }
 
-export function deliverOfferedOrder(world, id) {
+export function deliverOfferedOrder(world, id, expectedResearch) {
   if (!canDeliverOffered(world, id)) return false;
+  if (expectedResearch !== undefined && orderResearchReward(world, lookup(world, id)) !== expectedResearch) return false;
   acceptOrder(world, id);
   return deliverOrder(world, id);
 }
 
-// Challenges (either origin) cannot be replaced.
+// Challenges (either origin) cannot be replaced; a high order needs at least one budget hour left to draw
+// its new hours.
 function replacementCandidates(world, order) {
   const orders = world.orders;
   if (order?.status !== 'offered' || order.type === 'challenge' ||
-    orders.replaced >= orderReplacementLimit(world)) return [];
+    orders.replaced >= orderReplacementLimit(world) || (order.type === 'high' && remainingHours(world) < 1)) return [];
   if (eligibleCandidates(orders).length < 3) return [];
   return unusedCandidates(orders, order.type);
 }
@@ -555,25 +660,33 @@ export function replaceOrder(world, id) {
   if (!candidates.length) return false;
   const sequence = world.orders.sequence + 1n;
   const item = chooseItem(world, candidates);
-  const changes = { sequence, replaced: world.orders.replaced + 1 };
-  const next = makeOffer(world, item, sequence, previous.type);
-  updateOffer(world, previous, next, previous.type === 'high' ? { ...changes, ...consumeBoost(world.orders, item) } : changes);
+  // The replaced order is left out of the tier counts; generated and acceptedHours stay.
+  const next = makeOffer(world, item, sequence, previous.type, previous);
+  updateOffer(world, previous, next, { sequence, replaced: world.orders.replaced + 1 });
   return true;
 }
 
 export function orderItemTags(world) {
-  const products = new Set(world.orders.active.filter((order) => order.status === 'locked').map((order) => order.item));
+  const products = new Set();
   const materials = new Set();
-  const pending = [...products];
-  while (pending.length) {
-    const inputs = catalog.items[pending.pop()].inputs;
-    for (const item of Object.keys(inputs ?? {})) {
-      if (materials.has(item)) continue;
-      materials.add(item);
-      pending.push(item);
+  const counts = new Map();
+  for (const order of world.orders.active) {
+    if (order.status !== 'locked' || !catalog.items[order.item]) continue;
+    products.add(order.item);
+    const seen = new Set([order.item]);
+    const pending = [order.item];
+    while (pending.length) {
+      const inputs = catalog.items[pending.pop()]?.inputs;
+      for (const item of Object.keys(inputs ?? {})) {
+        materials.add(item);
+        if (seen.has(item)) continue;
+        seen.add(item);
+        pending.push(item);
+      }
     }
+    for (const item of seen) counts.set(item, (counts.get(item) ?? 0) + 1);
   }
-  return { products, materials };
+  return { products, materials, counts };
 }
 
 function requireField(condition, field) {
@@ -599,8 +712,18 @@ export function restoreOrders(raw, world, parseAmount = orderAmount) {
   // The old day-long challengeHold flag (any value) migrates to no cooldown.
   const challengeHoldUntilMs = Object.hasOwn(raw, 'challengeHoldUntilMs') ? raw.challengeHoldUntilMs : null;
   requireField(challengeHoldUntilMs === null || Number.isSafeInteger(challengeHoldUntilMs), 'challengeHoldUntilMs');
-  // Saves from before order balancing start with no deliveries or boosts.
-  const delivered = productCounts(Object.hasOwn(raw, 'delivered') ? raw.delivered : {}, 'delivered');
+  // Saves from before the order budget (no acceptedHours) start with none used today; their delivery counts
+  // become 12 hours of delivered reward time each, keeping the decay step. Saves from before order balancing
+  // start with no deliveries or boosts.
+  const legacy = !Object.hasOwn(raw, 'acceptedHours');
+  const acceptedHours = legacy ? 0 : raw.acceptedHours;
+  requireField(Number.isInteger(acceptedHours) && acceptedHours >= 0 && acceptedHours <= highBudgetHours(world),
+    'acceptedHours');
+  const deliveredMs = legacy
+    ? Object.fromEntries(Object.entries(productCounts(Object.hasOwn(raw, 'delivered') ? raw.delivered : {}, 'delivered'))
+      .map(([item, count]) => [item, count * decayStepMs]))
+    : productCounts(raw.deliveredMs, 'deliveredMs');
+  requireField(Object.values(deliveredMs).every(Number.isSafeInteger), 'deliveredMs');
   const boost = productCounts(Object.hasOwn(raw, 'boost') ? raw.boost : {}, 'boost');
   // Saves from before order capacity start empty; the app records current capacity on load.
   const rawCapacity = Object.hasOwn(raw, 'capacity') ? raw.capacity : {};
@@ -611,7 +734,7 @@ export function restoreOrders(raw, world, parseAmount = orderAmount) {
     return [item, parseAmount(peak, 'orders.capacity.' + item, 0n)];
   }));
   requireField(day === null || validCalendarDay(day), 'day');
-  requireField(Number.isInteger(generated) && generated >= 0 && generated <= orderLimit(world), 'generated');
+  requireField(Number.isSafeInteger(generated) && generated >= 0, 'generated');
   requireField(Number.isInteger(replaced) && replaced >= 0 && replaced <= orderReplacementLimit(world), 'replaced');
   const sequence = parseAmount(raw.sequence, 'orders.sequence', 0n);
   requireField(sequence >= BigInt(generated + replaced), 'sequence');
@@ -668,6 +791,33 @@ export function restoreOrders(raw, world, parseAmount = orderAmount) {
       restoredOrder.rewardMs = rewardTime(restoredOrder.count, peak > 0n ? peak : baseHourlyOutput(item),
         type === 'normal' ? normalHours[1] : 24n);
     }
+    // Orders saved before the order budget keep at least their old base research points.
+    if (legacy) restoredOrder.legacyResearch = legacyResearchPoints(type, origin, restoredOrder.rewardMs);
+    else if (Object.hasOwn(order, 'legacyResearch')) {
+      restoredOrder.legacyResearch = parseAmount(order.legacyResearch, field + '.legacyResearch', 0n);
+    }
+    if (type === 'high') {
+      if (legacy) {
+        // Their budget hours come from the reward time (at most 24); the tier is the smallest that holds them.
+        // They get no acceptDay (abandoning returns nothing) and no boosted mark (the boost was spent).
+        restoredOrder.hours = budgetHours(restoredOrder.rewardMs, 24);
+        restoredOrder.tierHours = highTiers.flat().find((hours) => hours >= restoredOrder.hours);
+        return restoredOrder;
+      }
+      const { tierHours, hours } = order;
+      requireField(tierHourValues.has(tierHours), field + '.tierHours');
+      requireField(Number.isInteger(hours) && hours >= 1 && hours <= tierHours, field + '.hours');
+      Object.assign(restoredOrder, { tierHours, hours });
+      if (Object.hasOwn(order, 'acceptDay')) {
+        requireField(status === 'locked' && validCalendarDay(order.acceptDay), field + '.acceptDay');
+        restoredOrder.acceptDay = order.acceptDay;
+      }
+      if (Object.hasOwn(order, 'boosted')) {
+        requireField(order.boosted === true, field + '.boosted');
+        restoredOrder.boosted = true;
+      }
+      return restoredOrder;
+    }
     if (type !== 'challenge') return restoredOrder;
     // Challenges saved before order balancing have no coin bonus; a legacy coin bonus stays included in the
     // saved reward. Legacy pioneer rewards and stored capsules are checked and dropped.
@@ -681,9 +831,9 @@ export function restoreOrders(raw, world, parseAmount = orderAmount) {
   requireField(!timed.some((order) => order.status === 'locked') || timed.length === 1, 'active.challenge');
   // Challenges for products not researched are removed; older saves get no unlock challenges.
   const researched = new Set(world.unlocked ?? []);
-  return { day, generated, replaced, sequence, candidates: [...candidates].sort(), capacity, nextAttemptMs,
-    active: restored.filter((order) => order.type !== 'challenge' || researched.has(order.item)),
-    delivered, boost, challengeHoldUntilMs };
+  return { day, generated, replaced, acceptedHours, sequence, candidates: [...candidates].sort(), capacity,
+    nextAttemptMs, active: restored.filter((order) => order.type !== 'challenge' || researched.has(order.item)),
+    deliveredMs, boost, challengeHoldUntilMs };
 }
 
 // Product ID → positive integer.

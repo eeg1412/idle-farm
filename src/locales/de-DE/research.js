@@ -193,8 +193,8 @@ export default {
     merchantRestock: 'Sortimentswechsel beim Wanderhändler je Tag',
     // 用途：采购议价｜上限：全角 18／半角 32
     merchantBargaining: 'Händlerpreis im Verhältnis zum Lagerpreis',
-    // 用途：商路拓展｜上限：全角 18／半角 32
-    orderExpansion: 'Tageslimit für neue und Limit für gleichzeitige lukrative Aufträge',
+    // 用途：商路拓展详情效果行标签，右侧值为并存订单张数｜上限：全角 18／半角 32
+    orderExpansion: 'Kontingent +12/Stufe, Auftragslimit',
     // 用途：客户协商｜上限：全角 18／半角 32
     orderNegotiation: 'Auftragswechsel je Tag',
     // 用途：订单溢价｜上限：全角 18／半角 32

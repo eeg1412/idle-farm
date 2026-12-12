@@ -193,8 +193,8 @@ export default {
     merchantRestock: "Daily merchant restocks",
     // 用途：采购议价｜上限：全角 18／半角 32
     merchantBargaining: "Merchant price rate",
-    // 用途：商路拓展｜上限：全角 18／半角 32
-    orderExpansion: "Daily/active High-Value caps",
+    // 用途：商路拓展详情效果行标签，右侧值为并存订单张数｜上限：全角 18／半角 32
+    orderExpansion: "Quota +12/Lv. · Active order cap",
     // 用途：客户协商｜上限：全角 18／半角 32
     orderNegotiation: "Daily order replacements",
     // 用途：订单溢价｜上限：全角 18／半角 32

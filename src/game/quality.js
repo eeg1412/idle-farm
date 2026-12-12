@@ -1,6 +1,7 @@
 import catalog from '../content/game-data.json' with { type: 'json' };
 import { accountRandom } from './account-random.js';
 import { researchUnlockChanceBasisPoints } from './advancement.js';
+import { managerPassiveLevel } from './manager-affinity.js';
 import { addUnlockChallenge } from './orders.js';
 
 export const qualityDrawCost = 100n;
@@ -9,6 +10,7 @@ export const qualityDrawCost = 100n;
 const fixedUnlocks = ['P01', 'C02', 'I02', 'P02'];
 const researchIds = Object.keys(catalog.research).filter((id) => Object.hasOwn(catalog.items, id)).sort();
 const unlockChanceScale = 10000n;
+const qualityQuoteTerms = ['mode', 'count', 'cost', 'sequence', 'unlockChanceBasisPoints', 'doubleChanceBasisPoints'];
 
 export function qualityDrawOffer(world, mode = 'single') {
   if (mode !== 'single' && mode !== 'all') return null;
@@ -16,6 +18,7 @@ export function qualityDrawOffer(world, mode = 'single') {
   const count = mode === 'all' ? funded : 1n;
   return { mode, count, cost: count * qualityDrawCost, sequence: world.qualityDraws,
     unlockChanceBasisPoints: researchUnlockChanceBasisPoints(world),
+    doubleChanceBasisPoints: 200 * managerPassiveLevel(world, 'research'),
     affordable: count > 0n && count <= funded && world.unlocked.length > 0 && Boolean(world.accountSeed) };
 }
 
@@ -41,9 +44,10 @@ function unlockTarget(world, unlocked, pool, chance, sequence) {
 export function drawQuality(world, mode, expectedOffer) {
   const offer = qualityDrawOffer(world, mode);
   if (!offer?.affordable || (expectedOffer !== undefined &&
-    ['mode', 'count', 'cost', 'sequence'].some((key) => offer[key] !== expectedOffer?.[key]))) return false;
+    qualityQuoteTerms.some((key) => offer[key] !== expectedOffer?.[key]))) return false;
 
   const chance = BigInt(offer.unlockChanceBasisPoints);
+  const doubleChance = BigInt(offer.doubleChanceBasisPoints);
   const unlocked = new Set(world.unlocked);
   const newlyUnlocked = [];
   const gains = {};
@@ -52,11 +56,22 @@ export function drawQuality(world, mode, expectedOffer) {
   let minimum;
   let minimumCount;
   let candidateCount;
+  const updateMinimum = () => {
+    minimum = levels[0];
+    minimumCount = 0;
+    for (const level of levels) {
+      if (level < minimum) {
+        minimum = level;
+        minimumCount = 1;
+      } else if (level === minimum) {
+        minimumCount += 1;
+      }
+    }
+  };
   const rebuild = () => {
     ids = [...unlocked].sort();
     levels = ids.map((id) => BigInt(world.quality[id] ?? '1') + (gains[id] ?? 0n));
-    minimum = levels.reduce((left, right) => left < right ? left : right);
-    minimumCount = levels.filter((level) => level === minimum).length;
+    updateMinimum();
     candidateCount = BigInt(ids.length);
   };
   rebuild();
@@ -77,12 +92,12 @@ export function drawQuality(world, mode, expectedOffer) {
       index = Number(uniformBelow(candidateCount));
     } while (uniformBelow(4n + levels[index] - minimum) >= 4n);
     const previous = levels[index];
-    levels[index] += 1n;
-    gains[ids[index]] = (gains[ids[index]] ?? 0n) + 1n;
-    if (previous === minimum && --minimumCount === 0) {
-      minimum += 1n;
-      minimumCount = levels.filter((level) => level === minimum).length;
-    }
+    const doubled = doubleChance > 0n &&
+      accountRandom(world.accountSeed, 'quality-double', sequence)(unlockChanceScale) < doubleChance;
+    const gain = doubled ? 2n : 1n;
+    levels[index] += gain;
+    gains[ids[index]] = (gains[ids[index]] ?? 0n) + gain;
+    if (previous === minimum && --minimumCount === 0) updateMinimum();
   }
   for (const id of Object.keys(gains)) world.quality[id] = (BigInt(world.quality[id] ?? '1') + gains[id]).toString();
   world.basicResearchPoints -= offer.cost;

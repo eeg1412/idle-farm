@@ -1,6 +1,8 @@
 import catalog from '../content/game-data.json' with { type: 'json' };
 import { maxFacilityYieldBasis, mergeResearchManualLevels, techMaxLevels } from '../game/advancement.js';
-import { managerDailyCap, managerIds, managerWishUnlockCount, newManagers,
+import { estateSurpriseCooldownMaxMs, estateSurpriseDailyCap, normalizeEstateSurprise } from '../game/estate-surprise.js';
+import { expeditionDailyCap, newExpedition, validExpeditionRoute } from '../game/expedition.js';
+import { managerDailyAffinityCap, managerIds, managerPassiveLevel, managerWishUnlockCount, newManagers,
   validManagerAffinityRemainder } from '../game/managers.js';
 import { validCalendarDay, validMarketRate } from '../game/market.js';
 import { merchantItemTier, merchantProductionGate, merchantPurchaseMultipliers, merchantSalesGate, newMerchant } from '../game/merchant.js';
@@ -17,6 +19,7 @@ const signedDecimalPattern = /^(0|-?[1-9]\d*)$/;
 const facilityKinds = ['C', 'L', 'F', 'M'];
 const stationKinds = ['I', 'P'];
 const limits = { C: 40, L: 40, F: 40, M: 40, I: 48, P: 32 };
+const cardZoomLimits = { C: 2, L: 2, F: 2, M: 2, I: 2, P: 2, warehouse: 1, orders: 1 };
 const seedPattern = /^[0-9a-f]{32}$/;
 
 export class WorldSaveError extends Error {
@@ -257,6 +260,20 @@ function object(value, field) {
   return value;
 }
 
+function validateCardZoom(value) {
+  const source = object(value, 'settings.cardZoom');
+  for (const [key, level] of Object.entries(source)) {
+    valid(Object.hasOwn(cardZoomLimits, key) && Number.isInteger(level) &&
+      level >= 0 && level <= cardZoomLimits[key], `settings.cardZoom.${key}`);
+  }
+  return source;
+}
+
+function recordCardZoom(settings) {
+  const source = Object.hasOwn(settings, 'cardZoom') ? validateCardZoom(settings.cardZoom) : {};
+  return Object.fromEntries(Object.keys(cardZoomLimits).map((key) => [key, source[key] ?? 0]));
+}
+
 function integer(value, field) {
   valid(Number.isSafeInteger(value) && value >= 0, field);
   return value;
@@ -359,7 +376,7 @@ export function initializeAccountSeed(world) {
   return world.accountSeed;
 }
 
-function marketRecord(value, unlocked, seed) {
+function marketRecord(value, unlocked, seed, warehouseLevel) {
   if (value === null) return null;
   const { day, sequence, used, rates } = object(value, 'market');
   valid(validCalendarDay(day), 'market.day');
@@ -372,14 +389,15 @@ function marketRecord(value, unlocked, seed) {
   valid(seed !== null, 'market.seed');
   const ids = new Set(unlocked);
   const entries = Object.entries(object(rates, 'market.rates'));
-  valid(entries.length >= 1 && entries.length <= Math.max(1, Math.floor(ids.size / 10)), 'market.rates');
+  const slotLimit = Math.max(1, Math.floor(ids.size / 10)) + warehouseLevel;
+  valid(entries.length >= 1 && entries.length <= slotLimit, 'market.rates');
   for (const [id, rate] of entries) {
     valid(ids.has(id) && validMarketRate(rate), `market.rates.${id}`);
   }
   return { day, sequence, used, rates: Object.fromEntries(entries) };
 }
 
-function merchantRecord(value, world, market, seed, warehouseRevenue, convert) {
+function merchantRecord(value, world, market, seed, warehouseRevenue, merchantLevel, convert) {
   const legacy = !Object.hasOwn(world, 'merchant');
   const source = legacy ? newMerchant(market?.day ?? null) : object(value, 'merchant');
   const { day, freeUsed, manualUsed, sequence, version, produced, sales, batch } = source;
@@ -438,7 +456,8 @@ function merchantRecord(value, world, market, seed, warehouseRevenue, convert) {
   const stock = quantityMap(batch.stock, 'merchant.batch.stock', convert);
   const ids = Object.keys(stock);
   const stockedUnits = Object.values(stock).reduce((total, count) => total + BigInt(count), 0n);
-  valid(ids.length >= 1 && ids.length <= Math.floor(entries.length / merchantProductionGate) &&
+  const shelfLimit = Math.floor(entries.length / merchantProductionGate) + Math.floor(merchantLevel / 3);
+  valid(ids.length >= 1 && ids.length <= shelfLimit &&
     ids.every((id) => state.produced[id] === 1 || state.produced[id] === 2) &&
     stockedUnits <= BigInt(initialCost) + BigInt(spent), 'merchant.batch.stock');
   valid(Array.isArray(batch.pending), 'merchant.batch.pending');
@@ -465,7 +484,7 @@ function merchantRecord(value, world, market, seed, warehouseRevenue, convert) {
   return state;
 }
 
-function managerRecord(world, merchant, seed, warehouseRevenue, convert) {
+function managerRecord(world, merchant, seed, warehouseRevenue, dailyCap, convert) {
   const legacy = !Object.hasOwn(world, 'managers');
   const managers = legacy ? newManagers(merchant.day, { legacyAllFemale: true }) : object(world.managers, 'managers');
   const { day, spent, roles } = managers;
@@ -494,11 +513,11 @@ function managerRecord(world, merchant, seed, warehouseRevenue, convert) {
     valid(gender === 'female' || gender === 'male', `managers.${field}.gender`);
     const savedAffinity = roleAmount(affinity, 'affinity');
     const savedDailyGain = roleAmount(dailyGain, 'dailyGain');
-    valid(BigInt(savedDailyGain) <= managerDailyCap && BigInt(savedDailyGain) <= BigInt(savedAffinity),
+    valid(BigInt(savedDailyGain) <= dailyCap && BigInt(savedDailyGain) <= BigInt(savedAffinity),
       `managers.${field}.dailyGain`);
     const affinityRemainder = roleAmount(Object.hasOwn(role, 'affinityRemainder') ? role.affinityRemainder : '0',
       'affinityRemainder');
-    valid(validManagerAffinityRemainder(BigInt(savedAffinity), BigInt(savedDailyGain), BigInt(affinityRemainder)) &&
+    valid(validManagerAffinityRemainder(BigInt(savedAffinity), BigInt(savedDailyGain), BigInt(affinityRemainder), dailyCap) &&
       (day !== null || BigInt(affinityRemainder) === 0n), `managers.${field}.affinityRemainder`);
     valid(Array.isArray(wants) && wants.length <= 3 && new Set(wants).size === wants.length &&
       wants.every((itemId) => typeof itemId === 'string' && Object.hasOwn(merchant.produced, itemId)),
@@ -515,6 +534,28 @@ function managerRecord(world, merchant, seed, warehouseRevenue, convert) {
   valid(!hasWishes || allOriginalWishes && day !== null && seed !== null &&
     Object.keys(merchant.produced).length > managerWishUnlockCount, 'managers.wants');
   return { day, spent: savedSpent, affinitySpent, roles: savedRoles };
+}
+
+function expeditionRecord(world, convert) {
+  if (!Object.hasOwn(world, 'expedition')) return newExpedition(world.merchant?.day ?? null);
+  const { day, usedToday, active } = object(world.expedition, 'expedition');
+  valid(day === null || validCalendarDay(day), 'expedition.day');
+  valid(integer(usedToday, 'expedition.usedToday') <= expeditionDailyCap, 'expedition.usedToday');
+  if (active === null) return { day, usedToday, active };
+  const field = 'expedition.active';
+  const { routeId, startMs, endMs, cargoValue, coinReward, researchReward, capsuleReward } = object(active, field);
+  valid(validExpeditionRoute(routeId), field + '.routeId');
+  integer(startMs, field + '.startMs');
+  valid(integer(endMs, field + '.endMs') > startMs, field + '.endMs');
+  return {
+    day, usedToday, active: {
+      routeId, startMs, endMs,
+      cargoValue: convert(cargoValue, field + '.cargoValue', 1n),
+      coinReward: convert(coinReward, field + '.coinReward'),
+      researchReward: convert(researchReward, field + '.researchReward'),
+      capsuleReward: convert(capsuleReward, field + '.capsuleReward'),
+    },
+  };
 }
 
 function farmSaleHistoryRecords(world, convert) {
@@ -541,11 +582,14 @@ function orderRecord(world, merchant, market, convert) {
   };
   const orders = restoreOrders(world.orders, { ...world, merchant, market }, toAmount);
   if (convert === decimal) return orders;
+  // acceptedHours, deliveredMs and the order fields hours, tierHours, acceptDay and boosted are plain
+  // numbers, strings or booleans and pass through unchanged.
   return { ...orders, sequence: orders.sequence.toString(),
     capacity: Object.fromEntries(Object.entries(orders.capacity).map(([item, peak]) => [item, peak.toString()])),
     active: orders.active.map((order) => ({
     ...order, count: order.count.toString(), reward: order.reward.toString(),
     ...(order.type === 'challenge' && { bonus: order.bonus.toString() }),
+    ...(order.legacyResearch !== undefined && { legacyResearch: order.legacyResearch.toString() }),
   })) };
 }
 
@@ -555,6 +599,17 @@ function challengeCapsuleItemRecord(world) {
   valid(Array.isArray(items) && new Set(items).size === items.length && items.every((id) => typeof id === 'string' &&
     Object.hasOwn(catalog.items, id) && catalog.items[id].kind.startsWith('P')), 'challengeCapsuleItems');
   return [...items];
+}
+
+function estateSurpriseRecord(world) {
+  const field = 'estateSurprise';
+  if (Object.hasOwn(world, field)) object(world.estateSurprise, field);
+  const state = normalizeEstateSurprise(world);
+  valid(validCalendarDay(state.day), `${field}.day`);
+  valid(integer(state.claimed, `${field}.claimed`) <= estateSurpriseDailyCap, `${field}.claimed`);
+  valid(integer(state.cooldownMs, `${field}.cooldownMs`) <= estateSurpriseCooldownMaxMs, `${field}.cooldownMs`);
+  integer(state.sequence, `${field}.sequence`);
+  return state;
 }
 
 const researchDrawGrantPoints = 500n;
@@ -581,14 +636,23 @@ function amounts(world, convert, convertSigned) {
   }
   const pendingOffline = Object.hasOwn(world, 'pendingOffline') && offlineAmounts(world.pendingOffline, convert, convertSigned);
   if (pendingOffline) valid(pendingOffline.id <= world.revision, 'pendingOffline.id');
+  const settings = object(world.settings, 'settings');
   const { music, sound, pickerIconsOnly = false, giftAllMode = 'cap', giftAllEven = false,
-    batchUpgradeEven = false } = object(world.settings, 'settings');
+    batchUpgradeEven = false } = settings;
+  const cardZoom = recordCardZoom(settings);
   const accountSeed = Object.hasOwn(world, 'accountSeed') ? world.accountSeed : null;
   valid(accountSeed === null || typeof accountSeed === 'string' && seedPattern.test(accountSeed), 'accountSeed');
-  const market = Object.hasOwn(world, 'market') ? marketRecord(world.market, world.unlocked, accountSeed) : null;
+  const affinityWorld = { managers: { roles: Object.fromEntries(['estate', 'merchant', 'warehouse'].map((id) => {
+    const affinity = world.managers?.roles?.[id]?.affinity;
+    return [id, { affinity: BigInt(convert(affinity ?? '0', `managers.roles.${id}.affinity`)) }];
+  })) } };
+  const market = Object.hasOwn(world, 'market') ? marketRecord(world.market, world.unlocked, accountSeed,
+    managerPassiveLevel(affinityWorld, 'warehouse')) : null;
   const stats = recordStats(world.stats, convert);
-  const merchant = merchantRecord(world.merchant, world, market, accountSeed, stats.warehouseRevenue, convert);
-  const managers = managerRecord(world, merchant, accountSeed, stats.warehouseRevenue, convert);
+  const merchant = merchantRecord(world.merchant, world, market, accountSeed, stats.warehouseRevenue,
+    managerPassiveLevel(affinityWorld, 'merchant'), convert);
+  const managers = managerRecord(world, merchant, accountSeed, stats.warehouseRevenue,
+    managerDailyAffinityCap(affinityWorld), convert);
   const orders = orderRecord(world, merchant, market, convert);
   // Time capsules arrived without a schema bump; older records start both balances at zero.
   const capsules = convert(Object.hasOwn(world, 'capsules') ? world.capsules : '0', 'capsules');
@@ -608,7 +672,7 @@ function amounts(world, convert, convertSigned) {
     quality: world.quality,
     tech,
     facilities: facilityRecords(world),
-    settings: { music, sound, pickerIconsOnly, giftAllMode, giftAllEven, batchUpgradeEven },
+    settings: { music, sound, pickerIconsOnly, giftAllMode, giftAllEven, batchUpgradeEven, cardZoom },
     taskRewards: taskRewardIds(world),
     coins: convert(world.coins, 'coins'),
     productionValue: convert(world.productionValue, 'productionValue'),
@@ -622,6 +686,8 @@ function amounts(world, convert, convertSigned) {
     qualityDraws: convert(Object.hasOwn(world, 'qualityDraws') ? world.qualityDraws : '0', 'qualityDraws'),
     accountSeed,
     capsules,
+    estateSurprise: estateSurpriseRecord(world),
+    expedition: expeditionRecord(world, convert),
     pendingTaskCapsules,
     challengeCapsuleItems: challengeCapsuleItemRecord(world),
     market,
@@ -790,6 +856,7 @@ function validateWorld(world) {
   if (Object.hasOwn(settings, 'giftAllMode')) {
     valid(settings.giftAllMode === 'cap' || settings.giftAllMode === 'all', 'settings.giftAllMode');
   }
+  if (Object.hasOwn(settings, 'cardZoom')) validateCardZoom(settings.cardZoom);
   for (const key of ['music', 'sound']) {
     valid(Number.isFinite(settings[key]) && settings[key] >= 0, `settings.${key}`);
   }

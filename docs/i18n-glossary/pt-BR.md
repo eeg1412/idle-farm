@@ -287,3 +287,71 @@
 | 红宝石原矿 | Rubi bruto | 原料 | 模型知识 |
 | 蓝宝石原矿 | Safira bruta | 原料 | 模型知识 |
 | 钻石原矿 | Diamante bruto | 原料 | 模型知识 |
+
+## 汉方与中药品项
+
+| 原文 | 译名 | 类别 | 依据 |
+| --- | --- | --- | --- |
+| 甘草 | Alcaçuz | 药材与加工物 | 模型知识 |
+| 生姜 | Gengibre | 药材与加工物 | 模型知识 |
+| 葛根 | Raiz de kudzu | 药材与加工物 | 模型知识 |
+| 芍药 | Raiz de peônia | 药材与加工物 | 模型知识 |
+| 柴胡 | Bupleuro | 药材与加工物 | 模型知识 |
+| 黄芪 | Astrágalo | 药材与加工物 | 模型知识 |
+| 当归 | Dong quai | 药材与加工物 | 模型知识 |
+| 地黄 | Rehmânia | 药材与加工物 | 模型知识 |
+| 肉桂 | Canela | 药材与加工物 | 模型知识 |
+| 红枣 | Jujubas vermelhas | 药材与加工物 | 模型知识 |
+| 人参 | Ginseng | 药材与加工物 | 模型知识 |
+| 金银花 | Madressilva | 药材与加工物 | 模型知识 |
+| 桔梗 | Raiz de platicodonte | 药材与加工物 | 模型知识 |
+| 苦杏仁 | Amêndoas amargas | 药材与加工物 | 模型知识 |
+| 鹿茸 | Galhada aveludada | 药材与加工物 | 模型知识 |
+| 乌驴皮 | Pele de burro preto | 药材与加工物 | 模型知识 |
+| 牡蛎 | Ostra | 药材与加工物 | 模型知识 |
+| 中华鳖 | Tartaruga-chinesa-de-casco-mole | 药材与加工物 | 模型知识 |
+| 乌贼 | Sépia | 药材与加工物 | 模型知识 |
+| 石膏原矿 | Gipsita bruta | 药材与加工物 | 模型知识 |
+| 滑石原矿 | Talco bruto | 药材与加工物 | 模型知识 |
+| 芒硝原矿 | Minério de mirabilita | 药材与加工物 | 模型知识 |
+| 磁石原矿 | Minério de magnetita | 药材与加工物 | 模型知识 |
+| 赭石原矿 | Minério de hematita | 药材与加工物 | 模型知识 |
+| 四物药膏 | Pasta herbal Siwu | 药材与加工物 | 模型知识 |
+| 阿胶块 | Blocos de ejiao | 药材与加工物 | 模型知识 |
+| 海螵蛸粉 | Osso de sépia em pó | 药材与加工物 | 模型知识 |
+| 芍药甘草汤 | Shakuyakukanzoto | 配方名 | 模型知识 |
+| 桂枝汤 | Keishito | 配方名 | 模型知识 |
+| 葛根汤 | Kakkonto | 配方名 | 模型知识 |
+| 小柴胡汤 | Shosaikoto | 配方名 | 模型知识 |
+| 当归芍药散 | Tokishakuyakusan | 配方名 | 模型知识 |
+| 加味逍遥散 | Kamishoyosan | 配方名 | 模型知识 |
+| 八味地黄丸 | Hachimijiogan | 配方名 | 模型知识 |
+| 补中益气汤 | Hochuekkito | 配方名 | 模型知识 |
+| 十全大补汤 | Juzentaihoto | 配方名 | 模型知识 |
+| 龙角散 | Ryukakusan | 配方名 | 模型知识 |
+| 玉屏风颗粒 | Grânulos de Yupingfeng | 配方名 | 模型知识 |
+| 六味地黄丸 | Pílulas Liuwei Dihuang | 配方名 | 模型知识 |
+| 生脉饮 | Bebida Shengmai | 配方名 | 模型知识 |
+| 炙甘草汤 | Shakanzoto | 配方名 | 模型知识 |
+| 温经汤 | Unkeito | 配方名 | 模型知识 |
+| 复方阿胶浆 | Xarope composto de ejiao | 配方名 | 模型知识 |
+| 安中散 | Anchusan | 配方名 | 模型知识 |
+| 乌贝散 | Pó Wubei | 配方名 | 模型知识 |
+| 鳖甲煎丸 | Pílulas Biejia Jian | 配方名 | 模型知识 |
+| 乌鸡白凤丸 | Pílulas Wuji Baifeng | 配方名 | 模型知识 |
+| 大定风珠 | Dading Fengzhu | 配方名 | 模型知识 |
+| 参茸阿胶滋补膏 | Pasta de ejiao, ginseng e galhada | 配方名 | [本批式样](../tasks/2026-12-10-kampo-tcm-recipes.md) |
+| 麻杏甘石汤 | Decocção Maxing Ganshi | 配方名 | 模型知识 |
+| 白虎加人参汤 | Byakkokaninjinto | 配方名 | 模型知识 |
+| 防风通圣散 | Bofutsushosan | 配方名 | 模型知识 |
+| 旋覆代赭汤 | Decocção Xuanfu Daizhe | 配方名 | 模型知识 |
+| 金银花露 | Destilado de madressilva | 配方名 | 模型知识 |
+| 耳聋左慈丸 | Pílulas Erlong Zuoci | 配方名 | 模型知识 |
+| 猪苓汤 | Choreito | 配方名 | 模型知识 |
+| 蜜炼枇杷膏 | Xarope de nêspera com mel | 配方名 | [本批式样](../tasks/2026-12-10-kampo-tcm-recipes.md) |
+| 当归生姜羊肉汤 | Sopa de cordeiro, dong quai e gengibre | 配方名 | 模型知识 |
+| 牡蛎磁石安神丸 | Pílulas Anshen de ostra e magnetita | 配方名 | [本批式样](../tasks/2026-12-10-kampo-tcm-recipes.md) |
+| 石膏鳖甲清热膏 | Pasta de gipsita e casco de tartaruga | 配方名 | [本批式样](../tasks/2026-12-10-kampo-tcm-recipes.md) |
+| 磁牡参茸安神丸 | Pílulas de magnetita, ostra, ginseng e galhada | 配方名 | [本批式样](../tasks/2026-12-10-kampo-tcm-recipes.md) |
+| 马鹿 | Veado-vermelho | 养殖对象 | 模型知识 |
+| 乌头驴 | Burro preto | 养殖对象 | 未证实，按毛色与动物名描述 |

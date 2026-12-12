@@ -736,6 +736,146 @@
         "农业"
       ]
     },
+    "C74": {
+      "durationMs": 1766000,
+      "output": "2",
+      "price": "2603378",
+      "inputs": {},
+      "kind": "C",
+      "sources": [
+        "农业"
+      ]
+    },
+    "C75": {
+      "durationMs": 1845000,
+      "output": "2",
+      "price": "2841300",
+      "inputs": {},
+      "kind": "C",
+      "sources": [
+        "农业"
+      ]
+    },
+    "C76": {
+      "durationMs": 2035000,
+      "output": "2",
+      "price": "3456108",
+      "inputs": {},
+      "kind": "C",
+      "sources": [
+        "农业"
+      ]
+    },
+    "C77": {
+      "durationMs": 2075000,
+      "output": "2",
+      "price": "3593208",
+      "inputs": {},
+      "kind": "C",
+      "sources": [
+        "农业"
+      ]
+    },
+    "C78": {
+      "durationMs": 2163000,
+      "output": "2",
+      "price": "3904215",
+      "inputs": {},
+      "kind": "C",
+      "sources": [
+        "农业"
+      ]
+    },
+    "C79": {
+      "durationMs": 2246000,
+      "output": "2",
+      "price": "4209378",
+      "inputs": {},
+      "kind": "C",
+      "sources": [
+        "农业"
+      ]
+    },
+    "C80": {
+      "durationMs": 2301000,
+      "output": "2",
+      "price": "4417920",
+      "inputs": {},
+      "kind": "C",
+      "sources": [
+        "农业"
+      ]
+    },
+    "C81": {
+      "durationMs": 2371000,
+      "output": "2",
+      "price": "4690628",
+      "inputs": {},
+      "kind": "C",
+      "sources": [
+        "农业"
+      ]
+    },
+    "C82": {
+      "durationMs": 2513000,
+      "output": "2",
+      "price": "5268923",
+      "inputs": {},
+      "kind": "C",
+      "sources": [
+        "农业"
+      ]
+    },
+    "C83": {
+      "durationMs": 2577000,
+      "output": "2",
+      "price": "5540550",
+      "inputs": {},
+      "kind": "C",
+      "sources": [
+        "农业"
+      ]
+    },
+    "C84": {
+      "durationMs": 2877000,
+      "output": "2",
+      "price": "6904800",
+      "inputs": {},
+      "kind": "C",
+      "sources": [
+        "农业"
+      ]
+    },
+    "C85": {
+      "durationMs": 3109000,
+      "output": "2",
+      "price": "8062673",
+      "inputs": {},
+      "kind": "C",
+      "sources": [
+        "农业"
+      ]
+    },
+    "C86": {
+      "durationMs": 3535000,
+      "output": "2",
+      "price": "10422358",
+      "inputs": {},
+      "kind": "C",
+      "sources": [
+        "农业"
+      ]
+    },
+    "C87": {
+      "durationMs": 3695000,
+      "output": "2",
+      "price": "11386758",
+      "inputs": {},
+      "kind": "C",
+      "sources": [
+        "农业"
+      ]
+    },
     "L01": {
       "durationMs": 30000,
       "output": "2",
@@ -1036,6 +1176,26 @@
         "畜牧"
       ]
     },
+    "L31": {
+      "durationMs": 3823000,
+      "output": "2",
+      "price": "12188998",
+      "inputs": {},
+      "kind": "L",
+      "sources": [
+        "畜牧"
+      ]
+    },
+    "L32": {
+      "durationMs": 3896000,
+      "output": "2",
+      "price": "12658753",
+      "inputs": {},
+      "kind": "L",
+      "sources": [
+        "畜牧"
+      ]
+    },
     "F01": {
       "durationMs": 42000,
       "output": "2",
@@ -1330,6 +1490,36 @@
       "durationMs": 4711000,
       "output": "2",
       "price": "18506378",
+      "inputs": {},
+      "kind": "F",
+      "sources": [
+        "水产"
+      ]
+    },
+    "F31": {
+      "durationMs": 3943000,
+      "output": "2",
+      "price": "12965898",
+      "inputs": {},
+      "kind": "F",
+      "sources": [
+        "水产"
+      ]
+    },
+    "F32": {
+      "durationMs": 3983000,
+      "output": "2",
+      "price": "13230198",
+      "inputs": {},
+      "kind": "F",
+      "sources": [
+        "水产"
+      ]
+    },
+    "F33": {
+      "durationMs": 4029000,
+      "output": "2",
+      "price": "13537440",
       "inputs": {},
       "kind": "F",
       "sources": [
@@ -3065,6 +3255,230 @@
         "农业"
       ]
     },
+    "I138": {
+      "durationMs": 2057000,
+      "output": "4",
+      "price": "3279200",
+      "inputs": {
+        "C74": "2"
+      },
+      "kind": "I",
+      "sources": [
+        "农业"
+      ]
+    },
+    "I139": {
+      "durationMs": 2174000,
+      "output": "3",
+      "price": "4857682",
+      "inputs": {
+        "C75": "2"
+      },
+      "kind": "I",
+      "sources": [
+        "农业"
+      ]
+    },
+    "I140": {
+      "durationMs": 3954000,
+      "output": "2",
+      "price": "19743640",
+      "inputs": {
+        "C76": "2"
+      },
+      "kind": "I",
+      "sources": [
+        "农业"
+      ]
+    },
+    "I141": {
+      "durationMs": 4040000,
+      "output": "3",
+      "price": "13731511",
+      "inputs": {
+        "C77": "2"
+      },
+      "kind": "I",
+      "sources": [
+        "农业"
+      ]
+    },
+    "I142": {
+      "durationMs": 4051000,
+      "output": "2",
+      "price": "20987555",
+      "inputs": {
+        "C78": "2"
+      },
+      "kind": "I",
+      "sources": [
+        "农业"
+      ]
+    },
+    "I143": {
+      "durationMs": 4196000,
+      "output": "2",
+      "price": "22536016",
+      "inputs": {
+        "C79": "2"
+      },
+      "kind": "I",
+      "sources": [
+        "农业"
+      ]
+    },
+    "I144": {
+      "durationMs": 4231000,
+      "output": "2",
+      "price": "23041320",
+      "inputs": {
+        "C80": "2"
+      },
+      "kind": "I",
+      "sources": [
+        "农业"
+      ]
+    },
+    "I145": {
+      "durationMs": 4329000,
+      "output": "3",
+      "price": "16120715",
+      "inputs": {
+        "C81": "2"
+      },
+      "kind": "I",
+      "sources": [
+        "农业"
+      ]
+    },
+    "I146": {
+      "durationMs": 4340000,
+      "output": "3",
+      "price": "16530577",
+      "inputs": {
+        "C82": "2"
+      },
+      "kind": "I",
+      "sources": [
+        "农业"
+      ]
+    },
+    "I147": {
+      "durationMs": 4378000,
+      "output": "2",
+      "price": "25385103",
+      "inputs": {
+        "C83": "2"
+      },
+      "kind": "I",
+      "sources": [
+        "农业"
+      ]
+    },
+    "I148": {
+      "durationMs": 4403000,
+      "output": "2",
+      "price": "26722540",
+      "inputs": {
+        "C84": "2"
+      },
+      "kind": "I",
+      "sources": [
+        "农业"
+      ]
+    },
+    "I149": {
+      "durationMs": 4469000,
+      "output": "2",
+      "price": "28232907",
+      "inputs": {
+        "C85": "2"
+      },
+      "kind": "I",
+      "sources": [
+        "农业"
+      ]
+    },
+    "I150": {
+      "durationMs": 12516000,
+      "output": "2",
+      "price": "204641815",
+      "inputs": {
+        "I139": "1",
+        "I147": "1",
+        "I146": "1"
+      },
+      "kind": "I",
+      "sources": [
+        "农业"
+      ]
+    },
+    "I151": {
+      "durationMs": 13751000,
+      "output": "2",
+      "price": "243984756",
+      "inputs": {
+        "I144": "1",
+        "I145": "1",
+        "I141": "1"
+      },
+      "kind": "I",
+      "sources": [
+        "农业"
+      ]
+    },
+    "I152": {
+      "durationMs": 11490000,
+      "output": "2",
+      "price": "184890856",
+      "inputs": {
+        "I148": "1",
+        "I143": "1",
+        "I138": "1"
+      },
+      "kind": "I",
+      "sources": [
+        "农业"
+      ]
+    },
+    "I153": {
+      "durationMs": 11693000,
+      "output": "2",
+      "price": "173417746",
+      "inputs": {
+        "I142": "1",
+        "I141": "1",
+        "I138": "1"
+      },
+      "kind": "I",
+      "sources": [
+        "农业"
+      ]
+    },
+    "I154": {
+      "durationMs": 4480000,
+      "output": "2",
+      "price": "29933866",
+      "inputs": {
+        "C86": "2"
+      },
+      "kind": "I",
+      "sources": [
+        "农业"
+      ]
+    },
+    "I155": {
+      "durationMs": 4491000,
+      "output": "2",
+      "price": "30647332",
+      "inputs": {
+        "C87": "2"
+      },
+      "kind": "I",
+      "sources": [
+        "农业"
+      ]
+    },
     "IL01": {
       "durationMs": 66000,
       "output": "8",
@@ -3429,6 +3843,30 @@
         "畜牧"
       ]
     },
+    "IL31": {
+      "durationMs": 4502000,
+      "output": "2",
+      "price": "31243880",
+      "inputs": {
+        "L31": "2"
+      },
+      "kind": "IL",
+      "sources": [
+        "畜牧"
+      ]
+    },
+    "IL32": {
+      "durationMs": 4611000,
+      "output": "2",
+      "price": "32699675",
+      "inputs": {
+        "L32": "2"
+      },
+      "kind": "IL",
+      "sources": [
+        "畜牧"
+      ]
+    },
     "IF01": {
       "durationMs": 93000,
       "output": "5",
@@ -3786,6 +4224,42 @@
       "price": "21373396",
       "inputs": {
         "F30": "2"
+      },
+      "kind": "IF",
+      "sources": [
+        "水产"
+      ]
+    },
+    "IF31": {
+      "durationMs": 4622000,
+      "output": "2",
+      "price": "33001080",
+      "inputs": {
+        "F31": "2"
+      },
+      "kind": "IF",
+      "sources": [
+        "水产"
+      ]
+    },
+    "IF32": {
+      "durationMs": 4633000,
+      "output": "2",
+      "price": "33276522",
+      "inputs": {
+        "F32": "2"
+      },
+      "kind": "IF",
+      "sources": [
+        "水产"
+      ]
+    },
+    "IF33": {
+      "durationMs": 4659000,
+      "output": "2",
+      "price": "33742807",
+      "inputs": {
+        "F33": "2"
       },
       "kind": "IF",
       "sources": [
@@ -6650,6 +7124,202 @@
       ],
       "level": 28
     },
+    "P191": {
+      "durationMs": 4971000,
+      "output": "1",
+      "price": "90821550",
+      "inputs": {
+        "I141": "2",
+        "I138": "2"
+      },
+      "kind": "P",
+      "sources": [
+        "农业"
+      ],
+      "level": 7
+    },
+    "P192": {
+      "durationMs": 19716000,
+      "output": "1",
+      "price": "1068667443",
+      "inputs": {
+        "I150": "1",
+        "I141": "1",
+        "I138": "1"
+      },
+      "kind": "P",
+      "sources": [
+        "农业"
+      ],
+      "level": 22
+    },
+    "P193": {
+      "durationMs": 15626000,
+      "output": "1",
+      "price": "843348241",
+      "inputs": {
+        "I140": "2",
+        "I150": "1",
+        "I138": "1"
+      },
+      "kind": "P",
+      "sources": [
+        "农业"
+      ],
+      "level": 22
+    },
+    "P194": {
+      "durationMs": 22309000,
+      "output": "1",
+      "price": "1474855736",
+      "inputs": {
+        "I153": "1",
+        "I148": "1",
+        "I139": "1",
+        "I147": "1"
+      },
+      "kind": "P",
+      "sources": [
+        "农业"
+      ],
+      "level": 25
+    },
+    "P195": {
+      "durationMs": 4777000,
+      "output": "1",
+      "price": "122519434",
+      "inputs": {
+        "I144": "2",
+        "I141": "2"
+      },
+      "kind": "P",
+      "sources": [
+        "农业"
+      ],
+      "level": 10
+    },
+    "P196": {
+      "durationMs": 18026000,
+      "output": "1",
+      "price": "951733994",
+      "inputs": {
+        "I153": "1",
+        "I144": "1",
+        "I139": "1",
+        "I119": "1"
+      },
+      "kind": "P",
+      "sources": [
+        "农业"
+      ],
+      "level": 19
+    },
+    "P197": {
+      "durationMs": 5877000,
+      "output": "1",
+      "price": "146095690",
+      "inputs": {
+        "I145": "2",
+        "I146": "2"
+      },
+      "kind": "P",
+      "sources": [
+        "农业"
+      ],
+      "level": 10
+    },
+    "P198": {
+      "durationMs": 19612000,
+      "output": "1",
+      "price": "1168552419",
+      "inputs": {
+        "I152": "1",
+        "I142": "1",
+        "I144": "1",
+        "I46": "1"
+      },
+      "kind": "P",
+      "sources": [
+        "农业"
+      ],
+      "level": 25
+    },
+    "P199": {
+      "durationMs": 29619000,
+      "output": "1",
+      "price": "2577052516",
+      "inputs": {
+        "I152": "1",
+        "I151": "1",
+        "I146": "1"
+      },
+      "kind": "P",
+      "sources": [
+        "农业"
+      ],
+      "level": 28
+    },
+    "P200": {
+      "durationMs": 5218000,
+      "output": "1",
+      "price": "195890242",
+      "inputs": {
+        "I154": "2",
+        "I155": "2",
+        "I138": "1",
+        "I119": "1"
+      },
+      "kind": "P",
+      "sources": [
+        "农业"
+      ],
+      "level": 19
+    },
+    "P201": {
+      "durationMs": 8094000,
+      "output": "1",
+      "price": "255935652",
+      "inputs": {
+        "I143": "2",
+        "I138": "1",
+        "I147": "1"
+      },
+      "kind": "P",
+      "sources": [
+        "农业"
+      ],
+      "level": 16
+    },
+    "P202": {
+      "durationMs": 10848000,
+      "output": "1",
+      "price": "331076440",
+      "inputs": {
+        "I145": "2",
+        "I141": "1",
+        "I138": "1"
+      },
+      "kind": "P",
+      "sources": [
+        "农业"
+      ],
+      "level": 16
+    },
+    "P203": {
+      "durationMs": 9122000,
+      "output": "1",
+      "price": "297895380",
+      "inputs": {
+        "I148": "2",
+        "I145": "1",
+        "I138": "1"
+      },
+      "kind": "P",
+      "sources": [
+        "农业"
+      ],
+      "level": 16
+    },
     "PL01": {
       "durationMs": 220000,
       "output": "1",
@@ -8397,6 +9067,105 @@
       ],
       "level": 26
     },
+    "PD36": {
+      "durationMs": 25272000,
+      "output": "1",
+      "price": "1791209160",
+      "inputs": {
+        "I150": "1",
+        "I145": "1",
+        "I138": "1",
+        "IL32": "1"
+      },
+      "kind": "PD",
+      "sources": [
+        "农业",
+        "畜牧"
+      ],
+      "level": 26
+    },
+    "PD37": {
+      "durationMs": 26484000,
+      "output": "1",
+      "price": "1996157933",
+      "inputs": {
+        "I151": "1",
+        "I146": "1",
+        "I139": "1",
+        "I104": "1",
+        "IL32": "1"
+      },
+      "kind": "PD",
+      "sources": [
+        "农业",
+        "畜牧"
+      ],
+      "level": 26
+    },
+    "PD38": {
+      "durationMs": 10366000,
+      "output": "1",
+      "price": "427585982",
+      "inputs": {
+        "I148": "1",
+        "I145": "1",
+        "IL32": "2"
+      },
+      "kind": "PD",
+      "sources": [
+        "农业",
+        "畜牧"
+      ],
+      "level": 20
+    },
+    "PD39": {
+      "durationMs": 7104000,
+      "output": "1",
+      "price": "250965573",
+      "inputs": {
+        "I146": "2",
+        "I138": "1",
+        "IF31": "2"
+      },
+      "kind": "PD",
+      "sources": [
+        "农业",
+        "水产"
+      ],
+      "level": 17
+    },
+    "PD40": {
+      "durationMs": 7719000,
+      "output": "1",
+      "price": "261934616",
+      "inputs": {
+        "I138": "1",
+        "I140": "1",
+        "IF33": "2"
+      },
+      "kind": "PD",
+      "sources": [
+        "农业",
+        "水产"
+      ],
+      "level": 17
+    },
+    "PD41": {
+      "durationMs": 16799000,
+      "output": "1",
+      "price": "1024721501",
+      "inputs": {
+        "I153": "1",
+        "I146": "1",
+        "IF32": "2"
+      },
+      "kind": "PD",
+      "sources": [
+        "农业",
+        "水产"
+      ],
+      "level": 23
+    },
     "PT01": {
       "durationMs": 410000,
       "output": "1",
@@ -9532,6 +10301,63 @@
       ],
       "level": 30
     },
+    "PT56": {
+      "durationMs": 25778000,
+      "output": "1",
+      "price": "2069586730",
+      "inputs": {
+        "I151": "1",
+        "IL26": "2",
+        "IF32": "1",
+        "IL13": "1"
+      },
+      "kind": "PT",
+      "sources": [
+        "农业",
+        "畜牧",
+        "水产"
+      ],
+      "level": 27
+    },
+    "PT57": {
+      "durationMs": 31570000,
+      "output": "1",
+      "price": "2948349234",
+      "inputs": {
+        "I151": "1",
+        "I138": "1",
+        "IL32": "1",
+        "IL03": "1",
+        "IF32": "1",
+        "IF31": "1"
+      },
+      "kind": "PT",
+      "sources": [
+        "农业",
+        "畜牧",
+        "水产"
+      ],
+      "level": 30
+    },
+    "PT58": {
+      "durationMs": 31005000,
+      "output": "1",
+      "price": "2851023865",
+      "inputs": {
+        "I152": "1",
+        "IL31": "1",
+        "IL32": "1",
+        "IF31": "1",
+        "IL13": "1"
+      },
+      "kind": "PT",
+      "sources": [
+        "农业",
+        "畜牧",
+        "水产"
+      ],
+      "level": 30
+    },
     "M01": {
       "durationMs": 755000,
       "output": "2",
@@ -9826,6 +10652,56 @@
       "durationMs": 9509000,
       "output": "2",
       "price": "75374673",
+      "inputs": {},
+      "kind": "M",
+      "sources": [
+        "矿业"
+      ]
+    },
+    "M31": {
+      "durationMs": 4069000,
+      "output": "2",
+      "price": "13807473",
+      "inputs": {},
+      "kind": "M",
+      "sources": [
+        "矿业"
+      ]
+    },
+    "M32": {
+      "durationMs": 4167000,
+      "output": "2",
+      "price": "14480325",
+      "inputs": {},
+      "kind": "M",
+      "sources": [
+        "矿业"
+      ]
+    },
+    "M33": {
+      "durationMs": 4207000,
+      "output": "2",
+      "price": "14759558",
+      "inputs": {},
+      "kind": "M",
+      "sources": [
+        "矿业"
+      ]
+    },
+    "M34": {
+      "durationMs": 4257000,
+      "output": "2",
+      "price": "15112350",
+      "inputs": {},
+      "kind": "M",
+      "sources": [
+        "矿业"
+      ]
+    },
+    "M35": {
+      "durationMs": 4318000,
+      "output": "2",
+      "price": "15548398",
       "inputs": {},
       "kind": "M",
       "sources": [
@@ -10270,6 +11146,66 @@
       "price": "174089266",
       "inputs": {
         "M30": "2"
+      },
+      "kind": "IM",
+      "sources": [
+        "矿业"
+      ]
+    },
+    "IM37": {
+      "durationMs": 4682000,
+      "output": "2",
+      "price": "34155190",
+      "inputs": {
+        "M31": "2"
+      },
+      "kind": "IM",
+      "sources": [
+        "矿业"
+      ]
+    },
+    "IM38": {
+      "durationMs": 4733000,
+      "output": "2",
+      "price": "35114915",
+      "inputs": {
+        "M32": "2"
+      },
+      "kind": "IM",
+      "sources": [
+        "矿业"
+      ]
+    },
+    "IM39": {
+      "durationMs": 4744000,
+      "output": "1",
+      "price": "70796293",
+      "inputs": {
+        "M33": "2"
+      },
+      "kind": "IM",
+      "sources": [
+        "矿业"
+      ]
+    },
+    "IM40": {
+      "durationMs": 4755000,
+      "output": "2",
+      "price": "35721937",
+      "inputs": {
+        "M34": "2"
+      },
+      "kind": "IM",
+      "sources": [
+        "矿业"
+      ]
+    },
+    "IM41": {
+      "durationMs": 4766000,
+      "output": "2",
+      "price": "36090535",
+      "inputs": {
+        "M35": "2"
       },
       "kind": "IM",
       "sources": [
@@ -11595,6 +12531,219 @@
         "矿业"
       ],
       "level": 31
+    },
+    "PM84": {
+      "durationMs": 5151000,
+      "output": "1",
+      "price": "197856348",
+      "inputs": {
+        "I155": "2",
+        "I138": "1",
+        "IM37": "2"
+      },
+      "kind": "PM",
+      "sources": [
+        "农业",
+        "矿业"
+      ],
+      "level": 17
+    },
+    "PM85": {
+      "durationMs": 8500000,
+      "output": "1",
+      "price": "309538125",
+      "inputs": {
+        "I148": "1",
+        "I138": "1",
+        "IM37": "2"
+      },
+      "kind": "PM",
+      "sources": [
+        "农业",
+        "矿业"
+      ],
+      "level": 17
+    },
+    "PM86": {
+      "durationMs": 19769000,
+      "output": "1",
+      "price": "1416874432",
+      "inputs": {
+        "I154": "1",
+        "I139": "1",
+        "I69": "1",
+        "IM37": "1",
+        "IM38": "1",
+        "IM39": "1"
+      },
+      "kind": "PM",
+      "sources": [
+        "农业",
+        "矿业"
+      ],
+      "level": 26
+    },
+    "PM87": {
+      "durationMs": 12541000,
+      "output": "1",
+      "price": "628830125",
+      "inputs": {
+        "I148": "1",
+        "I139": "1",
+        "I147": "1",
+        "IM41": "2"
+      },
+      "kind": "PM",
+      "sources": [
+        "农业",
+        "矿业"
+      ],
+      "level": 23
+    },
+    "PM88": {
+      "durationMs": 6229000,
+      "output": "1",
+      "price": "163200665",
+      "inputs": {
+        "I149": "2",
+        "I138": "1",
+        "I119": "1",
+        "IM03": "1"
+      },
+      "kind": "PM",
+      "sources": [
+        "农业",
+        "矿业"
+      ],
+      "level": 11
+    },
+    "PM89": {
+      "durationMs": 11634000,
+      "output": "1",
+      "price": "519587366",
+      "inputs": {
+        "I145": "1",
+        "I142": "1",
+        "IM40": "2",
+        "IM03": "1"
+      },
+      "kind": "PM",
+      "sources": [
+        "农业",
+        "矿业"
+      ],
+      "level": 20
+    },
+    "PM90": {
+      "durationMs": 9255000,
+      "output": "1",
+      "price": "360439831",
+      "inputs": {
+        "I138": "1",
+        "IL32": "1",
+        "IM38": "2"
+      },
+      "kind": "PM",
+      "sources": [
+        "农业",
+        "畜牧",
+        "矿业"
+      ],
+      "level": 21
+    },
+    "PM91": {
+      "durationMs": 17342000,
+      "output": "1",
+      "price": "897503898",
+      "inputs": {
+        "I51": "2",
+        "I154": "1",
+        "I155": "1",
+        "I138": "1",
+        "IL13": "2",
+        "IM03": "1"
+      },
+      "kind": "PM",
+      "sources": [
+        "农业",
+        "畜牧",
+        "矿业"
+      ],
+      "level": 24
+    },
+    "PM92": {
+      "durationMs": 4788000,
+      "output": "1",
+      "price": "125990900",
+      "inputs": {
+        "I144": "2",
+        "I139": "2",
+        "IL08": "2",
+        "IM05": "1"
+      },
+      "kind": "PM",
+      "sources": [
+        "农业",
+        "畜牧",
+        "矿业"
+      ],
+      "level": 12
+    },
+    "PM93": {
+      "durationMs": 23090000,
+      "output": "1",
+      "price": "1600363089",
+      "inputs": {
+        "I153": "1",
+        "IF31": "1",
+        "IM40": "1",
+        "IM03": "1"
+      },
+      "kind": "PM",
+      "sources": [
+        "农业",
+        "水产",
+        "矿业"
+      ],
+      "level": 24
+    },
+    "PM94": {
+      "durationMs": 18706000,
+      "output": "1",
+      "price": "1069001135",
+      "inputs": {
+        "I149": "1",
+        "I142": "1",
+        "IF32": "1",
+        "IM37": "1"
+      },
+      "kind": "PM",
+      "sources": [
+        "农业",
+        "水产",
+        "矿业"
+      ],
+      "level": 24
+    },
+    "PM95": {
+      "durationMs": 31308000,
+      "output": "1",
+      "price": "2907871820",
+      "inputs": {
+        "I152": "1",
+        "IL31": "1",
+        "IF31": "1",
+        "IM40": "1",
+        "IL13": "1"
+      },
+      "kind": "PM",
+      "sources": [
+        "农业",
+        "畜牧",
+        "水产",
+        "矿业"
+      ],
+      "level": 31
     }
   },
   "research": {
@@ -12030,6 +13179,90 @@
         "C72"
       ]
     },
+    "C74": {
+      "coins": "2078389",
+      "requires": [
+        "C65"
+      ]
+    },
+    "C75": {
+      "coins": "3905067",
+      "requires": [
+        "C74"
+      ]
+    },
+    "C76": {
+      "coins": "4261950",
+      "requires": [
+        "C75"
+      ]
+    },
+    "C77": {
+      "coins": "5184162",
+      "requires": [
+        "C76"
+      ]
+    },
+    "C78": {
+      "coins": "5389812",
+      "requires": [
+        "C77"
+      ]
+    },
+    "C79": {
+      "coins": "5856323",
+      "requires": [
+        "C78"
+      ]
+    },
+    "C80": {
+      "coins": "6314067",
+      "requires": [
+        "C79"
+      ]
+    },
+    "C81": {
+      "coins": "6626880",
+      "requires": [
+        "C80"
+      ]
+    },
+    "C82": {
+      "coins": "7035942",
+      "requires": [
+        "C81"
+      ]
+    },
+    "C83": {
+      "coins": "7903385",
+      "requires": [
+        "C82"
+      ]
+    },
+    "C84": {
+      "coins": "8310825",
+      "requires": [
+        "C83"
+      ]
+    },
+    "C85": {
+      "coins": "10357200",
+      "requires": [
+        "C84"
+      ]
+    },
+    "C86": {
+      "coins": "12094010",
+      "requires": [
+        "C85"
+      ]
+    },
+    "C87": {
+      "coins": "15633537",
+      "requires": [
+        "C86"
+      ]
+    },
     "L01": {
       "coins": "1725",
       "requires": [
@@ -12210,6 +13443,18 @@
         "L29"
       ]
     },
+    "L31": {
+      "coins": "26467250",
+      "requires": [
+        "L30"
+      ]
+    },
+    "L32": {
+      "coins": "18283497",
+      "requires": [
+        "L31"
+      ]
+    },
     "F01": {
       "coins": "2625",
       "requires": [
@@ -12388,6 +13633,24 @@
       "coins": "25929335",
       "requires": [
         "F29"
+      ]
+    },
+    "F31": {
+      "coins": "27759567",
+      "requires": [
+        "F30"
+      ]
+    },
+    "F32": {
+      "coins": "19448847",
+      "requires": [
+        "F31"
+      ]
+    },
+    "F33": {
+      "coins": "19845297",
+      "requires": [
+        "F32"
       ]
     },
     "I02": {
@@ -13291,6 +14554,122 @@
         "C73"
       ]
     },
+    "I138": {
+      "coins": "9776921",
+      "requires": [
+        "C74"
+      ]
+    },
+    "I139": {
+      "coins": "10830149",
+      "requires": [
+        "C75"
+      ]
+    },
+    "I140": {
+      "coins": "23292458",
+      "requires": [
+        "C76"
+      ]
+    },
+    "I141": {
+      "coins": "24295793",
+      "requires": [
+        "C77"
+      ]
+    },
+    "I142": {
+      "coins": "24696119",
+      "requires": [
+        "C78"
+      ]
+    },
+    "I143": {
+      "coins": "26502403",
+      "requires": [
+        "C79"
+      ]
+    },
+    "I144": {
+      "coins": "27063094",
+      "requires": [
+        "C80"
+      ]
+    },
+    "I145": {
+      "coins": "28378978",
+      "requires": [
+        "C81"
+      ]
+    },
+    "I146": {
+      "coins": "28958428",
+      "requires": [
+        "C82"
+      ]
+    },
+    "I147": {
+      "coins": "29594209",
+      "requires": [
+        "C83"
+      ]
+    },
+    "I148": {
+      "coins": "30738084",
+      "requires": [
+        "C84"
+      ]
+    },
+    "I149": {
+      "coins": "40190392",
+      "requires": [
+        "C85"
+      ]
+    },
+    "I150": {
+      "coins": "243858339",
+      "requires": [
+        "I139",
+        "I147",
+        "I146"
+      ]
+    },
+    "I151": {
+      "coins": "296044807",
+      "requires": [
+        "I144",
+        "I145",
+        "I141"
+      ]
+    },
+    "I152": {
+      "coins": "242705495",
+      "requires": [
+        "I148",
+        "I143",
+        "I138"
+      ]
+    },
+    "I153": {
+      "coins": "196666398",
+      "requires": [
+        "I142",
+        "I141",
+        "I138"
+      ]
+    },
+    "I154": {
+      "coins": "43532101",
+      "requires": [
+        "C86"
+      ]
+    },
+    "I155": {
+      "coins": "44885321",
+      "requires": [
+        "C87"
+      ]
+    },
     "IL01": {
       "coins": "8745",
       "requires": [
@@ -13475,6 +14854,18 @@
         "L30"
       ]
     },
+    "IL31": {
+      "coins": "46002902",
+      "requires": [
+        "L31"
+      ]
+    },
+    "IL32": {
+      "coins": "48095556",
+      "requires": [
+        "L32"
+      ]
+    },
     "IF01": {
       "coins": "16125",
       "requires": [
@@ -13656,6 +15047,24 @@
       "coins": "63589237",
       "requires": [
         "F30"
+      ]
+    },
+    "IF31": {
+      "coins": "48616602",
+      "requires": [
+        "F31"
+      ]
+    },
+    "IF32": {
+      "coins": "49085172",
+      "requires": [
+        "F32"
+      ]
+    },
+    "IF33": {
+      "coins": "49819950",
+      "requires": [
+        "F33"
       ]
     },
     "P01": {
@@ -15186,6 +16595,111 @@
         "I137"
       ]
     },
+    "P191": {
+      "coins": "77092507",
+      "requires": [
+        "I141",
+        "I138"
+      ]
+    },
+    "P192": {
+      "coins": "627876920",
+      "requires": [
+        "I150",
+        "I141",
+        "I138"
+      ]
+    },
+    "P193": {
+      "coins": "628053569",
+      "requires": [
+        "I140",
+        "I150",
+        "I138"
+      ]
+    },
+    "P194": {
+      "coins": "1068101431",
+      "requires": [
+        "I153",
+        "I148",
+        "I139",
+        "I147"
+      ]
+    },
+    "P195": {
+      "coins": "147569172",
+      "requires": [
+        "I144",
+        "I141"
+      ]
+    },
+    "P196": {
+      "coins": "619277667",
+      "requires": [
+        "I153",
+        "I144",
+        "I139",
+        "I119"
+      ]
+    },
+    "P197": {
+      "coins": "153446494",
+      "requires": [
+        "I145",
+        "I146"
+      ]
+    },
+    "P198": {
+      "coins": "835216502",
+      "requires": [
+        "I152",
+        "I142",
+        "I144",
+        "I46"
+      ]
+    },
+    "P199": {
+      "coins": "1811594565",
+      "requires": [
+        "I152",
+        "I151",
+        "I146"
+      ]
+    },
+    "P200": {
+      "coins": "340996084",
+      "requires": [
+        "I154",
+        "I155",
+        "I138",
+        "I119"
+      ]
+    },
+    "P201": {
+      "coins": "236539288",
+      "requires": [
+        "I143",
+        "I138",
+        "I147"
+      ]
+    },
+    "P202": {
+      "coins": "197644447",
+      "requires": [
+        "I145",
+        "I141",
+        "I138"
+      ]
+    },
+    "P203": {
+      "coins": "238952434",
+      "requires": [
+        "I148",
+        "I145",
+        "I138"
+      ]
+    },
     "PL01": {
       "coins": "48694",
       "requires": [
@@ -16093,6 +17607,57 @@
         "IF30"
       ]
     },
+    "PD36": {
+      "coins": "1216556870",
+      "requires": [
+        "I150",
+        "I145",
+        "I138",
+        "IL32"
+      ]
+    },
+    "PD37": {
+      "coins": "1374671361",
+      "requires": [
+        "I151",
+        "I146",
+        "I139",
+        "I104",
+        "IL32"
+      ]
+    },
+    "PD38": {
+      "coins": "419953199",
+      "requires": [
+        "I148",
+        "I145",
+        "IL32"
+      ]
+    },
+    "PD39": {
+      "coins": "286396929",
+      "requires": [
+        "I146",
+        "I138",
+        "IF31"
+      ]
+    },
+    "PD40": {
+      "coins": "273255282",
+      "requires": [
+        "I138",
+        "I140",
+        "IF33"
+      ]
+    },
+    "PD41": {
+      "coins": "878244924",
+      "requires": [
+        "I153",
+        "I146",
+        "IF32"
+      ]
+    },
     "PT01": {
       "coins": "227399",
       "requires": [
@@ -16733,6 +18298,36 @@
         "I136"
       ]
     },
+    "PT56": {
+      "coins": "1591454660",
+      "requires": [
+        "I151",
+        "IL26",
+        "IF32",
+        "IL13"
+      ]
+    },
+    "PT57": {
+      "coins": "2252552372",
+      "requires": [
+        "I151",
+        "I138",
+        "IL32",
+        "IL03",
+        "IF32",
+        "IF31"
+      ]
+    },
+    "PT58": {
+      "coins": "2231607136",
+      "requires": [
+        "I152",
+        "IL31",
+        "IL32",
+        "IF31",
+        "IL13"
+      ]
+    },
     "M01": {
       "coins": "473559",
       "requires": [
@@ -16911,6 +18506,36 @@
       "coins": "105260187",
       "requires": [
         "M29"
+      ]
+    },
+    "M31": {
+      "coins": "113062010",
+      "requires": [
+        "M30"
+      ]
+    },
+    "M32": {
+      "coins": "20711210",
+      "requires": [
+        "M31"
+      ]
+    },
+    "M33": {
+      "coins": "21720488",
+      "requires": [
+        "M32"
+      ]
+    },
+    "M34": {
+      "coins": "22139337",
+      "requires": [
+        "M33"
+      ]
+    },
+    "M35": {
+      "coins": "22668525",
+      "requires": [
+        "M34"
       ]
     },
     "IM01": {
@@ -17133,6 +18758,36 @@
       "coins": "257974651",
       "requires": [
         "M30"
+      ]
+    },
+    "IM37": {
+      "coins": "50468772",
+      "requires": [
+        "M31"
+      ]
+    },
+    "IM38": {
+      "coins": "51995409",
+      "requires": [
+        "M32"
+      ]
+    },
+    "IM39": {
+      "coins": "52477521",
+      "requires": [
+        "M33"
+      ]
+    },
+    "IM40": {
+      "coins": "53041050",
+      "requires": [
+        "M34"
+      ]
+    },
+    "IM41": {
+      "coins": "53694542",
+      "requires": [
+        "M35"
       ]
     },
     "PM01": {
@@ -17767,6 +19422,116 @@
         "IF29",
         "I136",
         "IM33"
+      ]
+    },
+    "PM84": {
+      "coins": "355965037",
+      "requires": [
+        "I155",
+        "I138",
+        "IM37"
+      ]
+    },
+    "PM85": {
+      "coins": "315048713",
+      "requires": [
+        "I148",
+        "I138",
+        "IM37"
+      ]
+    },
+    "PM86": {
+      "coins": "1351062015",
+      "requires": [
+        "I154",
+        "I139",
+        "I69",
+        "IM37",
+        "IM38",
+        "IM39"
+      ]
+    },
+    "PM87": {
+      "coins": "648064518",
+      "requires": [
+        "I148",
+        "I139",
+        "I147",
+        "IM41"
+      ]
+    },
+    "PM88": {
+      "coins": "155666889",
+      "requires": [
+        "I149",
+        "I138",
+        "I119",
+        "IM03"
+      ]
+    },
+    "PM89": {
+      "coins": "496943158",
+      "requires": [
+        "I145",
+        "I142",
+        "IM40",
+        "IM03"
+      ]
+    },
+    "PM90": {
+      "coins": "365364599",
+      "requires": [
+        "I138",
+        "IL32",
+        "IM38"
+      ]
+    },
+    "PM91": {
+      "coins": "679911293",
+      "requires": [
+        "I51",
+        "I154",
+        "I155",
+        "I138",
+        "IL13",
+        "IM03"
+      ]
+    },
+    "PM92": {
+      "coins": "163463938",
+      "requires": [
+        "I144",
+        "I139",
+        "IL08",
+        "IM05"
+      ]
+    },
+    "PM93": {
+      "coins": "1187225517",
+      "requires": [
+        "I153",
+        "IF31",
+        "IM40",
+        "IM03"
+      ]
+    },
+    "PM94": {
+      "coins": "864727557",
+      "requires": [
+        "I149",
+        "I142",
+        "IF32",
+        "IM37"
+      ]
+    },
+    "PM95": {
+      "coins": "2279948680",
+      "requires": [
+        "I152",
+        "IL31",
+        "IF31",
+        "IM40",
+        "IL13"
       ]
     }
   }

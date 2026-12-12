@@ -1,0 +1,142 @@
+{
+  "C74": {
+    "path": "assets/source/art/facility-sheets/kampo-tcm-crops/C74-C77-v1.png",
+    "bounds": {
+      "left": 224,
+      "top": 4,
+      "width": 435,
+      "height": 435
+    },
+    "original": "assets/source/art/scene-C74.png"
+  },
+  "C75": {
+    "path": "assets/source/art/facility-sheets/kampo-tcm-crops/C74-C77-v1.png",
+    "bounds": {
+      "left": 1111,
+      "top": 4,
+      "width": 435,
+      "height": 435
+    },
+    "original": "assets/source/art/scene-C75.png"
+  },
+  "C76": {
+    "path": "assets/source/art/facility-sheets/kampo-tcm-crops/C74-C77-v1.png",
+    "bounds": {
+      "left": 224,
+      "top": 448,
+      "width": 435,
+      "height": 435
+    },
+    "original": "assets/source/art/scene-C76.png"
+  },
+  "C77": {
+    "path": "assets/source/art/facility-sheets/kampo-tcm-crops/C74-C77-v1.png",
+    "bounds": {
+      "left": 1111,
+      "top": 448,
+      "width": 435,
+      "height": 435
+    },
+    "original": "assets/source/art/scene-C77.png"
+  },
+  "C78": {
+    "path": "assets/source/art/facility-sheets/kampo-tcm-crops/C78-C81-v1.png",
+    "bounds": {
+      "left": 224,
+      "top": 4,
+      "width": 435,
+      "height": 435
+    },
+    "original": "assets/source/art/scene-C78.png"
+  },
+  "C79": {
+    "path": "assets/source/art/facility-sheets/kampo-tcm-crops/C78-C81-v1.png",
+    "bounds": {
+      "left": 1111,
+      "top": 4,
+      "width": 435,
+      "height": 435
+    },
+    "original": "assets/source/art/scene-C79.png"
+  },
+  "C80": {
+    "path": "assets/source/art/facility-sheets/kampo-tcm-crops/C78-C81-v1.png",
+    "bounds": {
+      "left": 224,
+      "top": 448,
+      "width": 435,
+      "height": 435
+    },
+    "original": "assets/source/art/scene-C80.png"
+  },
+  "C81": {
+    "path": "assets/source/art/facility-sheets/kampo-tcm-crops/C78-C81-v1.png",
+    "bounds": {
+      "left": 1111,
+      "top": 448,
+      "width": 435,
+      "height": 435
+    },
+    "original": "assets/source/art/scene-C81.png"
+  },
+  "C82": {
+    "path": "assets/source/art/facility-sheets/kampo-tcm-crops/C82-C85-v1.png",
+    "bounds": {
+      "left": 224,
+      "top": 4,
+      "width": 435,
+      "height": 435
+    },
+    "original": "assets/source/art/scene-C82.png"
+  },
+  "C83": {
+    "path": "assets/source/art/facility-sheets/kampo-tcm-crops/C82-C85-v1.png",
+    "bounds": {
+      "left": 1111,
+      "top": 4,
+      "width": 435,
+      "height": 435
+    },
+    "original": "assets/source/art/scene-C83.png"
+  },
+  "C84": {
+    "path": "assets/source/art/facility-sheets/kampo-tcm-crops/C82-C85-v1.png",
+    "bounds": {
+      "left": 224,
+      "top": 448,
+      "width": 435,
+      "height": 435
+    },
+    "original": "assets/source/art/scene-C84.png"
+  },
+  "C85": {
+    "path": "assets/source/art/facility-sheets/kampo-tcm-crops/C82-C85-v1.png",
+    "bounds": {
+      "left": 1111,
+      "top": 448,
+      "width": 435,
+      "height": 435
+    },
+    "original": "assets/source/art/scene-C85.png"
+  },
+  "C86": {
+    "path": "assets/source/art/facility-sheets/kampo-tcm-crops/C86-C87-v1.png",
+    "bounds": {
+      "left": 178,
+      "top": 4,
+      "width": 435,
+      "height": 435
+    },
+    "original": "assets/source/art/scene-C86.png"
+  },
+  "C87": {
+    "path": "assets/source/art/facility-sheets/kampo-tcm-crops/C86-C87-v1.png",
+    "bounds": {
+      "left": 1065,
+      "top": 4,
+      "width": 435,
+      "height": 435
+    },
+    "original": "assets/source/art/scene-C87.png"
+  }
+}

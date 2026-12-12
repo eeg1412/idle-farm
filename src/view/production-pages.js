@@ -4,7 +4,7 @@ import {
 } from '../game/world.js';
 import { marketRate, marketUnitPrice } from '../game/market.js';
 import { orderItemTags } from '../game/orders.js';
-import { capsuleStep, capsulesPerMinute, capsuleUseLimit, capsuleUseOffer, previewCapsuleUse } from '../game/capsules.js';
+import { capsuleStep, capsuleUseLimit, capsuleUseOffer, previewCapsuleUse } from '../game/capsules.js';
 import { hoursLabel, reservePanel } from './management-pages.js';
 import { compact } from './numbers.js';
 import { t } from '../i18n/index.js';
@@ -29,10 +29,7 @@ const stationBadgeKeys = ['producing', 'waitingAssign', 'reserved', 'waitingMate
 
 const confirm = { tone: 'gold' };
 
-const capsuleShortcuts = [
-  { minutes: 1, amount: capsulesPerMinute }, { minutes: 10, amount: capsulesPerMinute * 10n },
-  { minutes: 60, amount: capsulesPerMinute * 60n }, { amount: 'max' },
-];
+const capsuleShortcuts = [capsuleStep, capsuleStep * 10n, capsuleStep * 60n, 'max'];
 
 const facilityName = (kind) => t('production.facility.' + kind);
 const stationName = (kind) => t('production.stationName.' + kind);
@@ -58,6 +55,12 @@ const planTag = (count) => ({ label: t('production.common.planTag', { count }), 
 function lineTags(world, id, slot) {
   const count = planCount(slot);
   return [...(orderLine(world, id) ? [orderTag()] : []), ...(count ? [planTag(count)] : [])];
+}
+
+// The same tags as one text line for grids (minimal view, batch management): joined when both apply.
+function lineTagText(world, id, slot) {
+  const [first, second] = lineTags(world, id, slot).map(({ label }) => label);
+  return first ? [second ? t('production.common.tagJoin', { a: first, b: second }) : first] : null;
 }
 
 function slotAt(world, kind, index) {
@@ -210,15 +213,17 @@ function replacementChoices(dialog, kind, choices, isSelected, onSelect) {
       if (recipe) assignments.set(recipe, (assignments.get(recipe) ?? 0) + 1);
     }
   }
-  const { products, materials } = orderItemTags(dialog.w);
-  const items = choices.map((id) => ({
-    ...productionChoice(dialog.w, kind, id),
-    orderTags: [products.has(id) && t('production.choose.orderProduct'),
-      materials.has(id) && t('production.choose.orderMaterial')].filter(Boolean),
-    selected: isSelected(id),
-    guide: 'choice.' + id,
-    ...(assignments && { assignmentSummary: t('production.choose.assignedCount', { count: compact(assignments.get(id) ?? 0) }) }),
-  }));
+  const { products, materials, counts } = orderItemTags(dialog.w);
+  const items = choices.map((id) => {
+    const orderCount = counts.get(id) ?? 0;
+    return {
+      ...productionChoice(dialog.w, kind, id),
+      orderTags: orderCount > 0 ? [t('production.choose.orderCount', { count: orderCount })] : [],
+      selected: isSelected(id),
+      guide: 'choice.' + id,
+      ...(assignments && { assignmentSummary: t('production.choose.assignedCount', { count: compact(assignments.get(id) ?? 0) }) }),
+    };
+  });
   // Order products first, then order materials; Array#sort is stable, so each group keeps its order.
   const orderRank = (item) => (products.has(item.id) ? 0 : materials.has(item.id) ? 1 : 2);
   items.sort((a, b) => orderRank(a) - orderRank(b));
@@ -425,6 +430,7 @@ function manageProduction(ui, kind, scope, source) {
         detail: output ? slotLabel + '\n' + t('production.output.line', { label: output.label, amount: output.amount })
           + '\n' + t('production.manage.total', { total: compact(output.total) }) : slotLabel,
         marketRate: marketRate(dlg.w, id), selected: selected.has(index),
+        ...(lineTagText(dlg.w, id, slot) && { orderTags: lineTagText(dlg.w, id, slot) }),
       };
     }), ({ id }) => {
       if (selected.has(id)) selected.delete(id);
@@ -445,18 +451,17 @@ const zoomFull = 0;
 const zoomCompact = 1;
 const zoomTiles = 2;
 
-// Page-local zoom level; a page state from before the tile level keeps its compactProduction choice.
-function productionZoom(local) {
-  if ([zoomFull, zoomCompact, zoomTiles].includes(local.productionZoom)) return local.productionZoom;
-  return local.compactProduction ? zoomCompact : zoomFull;
+// Persisted zoom level per production kind.
+function productionZoom(world, kind) {
+  const value = world.settings?.cardZoom?.[kind];
+  return [zoomFull, zoomCompact, zoomTiles].includes(value) ? value : zoomFull;
 }
 
 function productionLayout(ui, kind, list, scope, source) {
-  const level = productionZoom(ui.local);
+  const level = productionZoom(ui.w, kind);
   function zoom(value) {
-    ui.local.productionZoom = value;
-    delete ui.local.compactProduction;
-    ui.refresh();
+    if (value === level) return;
+    ui.quietAction('updateSettings', { cardZoom: { [kind]: value } });
   }
   ui.buttons([
     { label: t('production.manage.button'), tone: 'gold', disabled: !list.length,
@@ -477,12 +482,11 @@ function productionTile(world, kind, index, slot) {
   const status = badge?.tone === 'blocked' ? badge.label : undefined;
   if (!id) return { key: index, index, empty: true, icon: emptyStationArt[kind] ?? emptyFacilityRowArt(kind), label: emptySlotName(kind), status, guide: 'slot.' + kind + '.' + index + '.open' };
   const rate = marketRate(world, id);
-  // The order and plan tags share one tag line: joined when both apply.
-  const [first, second] = lineTags(world, id, slot).map(({ label }) => label);
+  const tagText = lineTagText(world, id, slot);
   return {
     key: index, index, icon: id, label: productName(id), status,
     ...(rate && { marketRate: rate }),
-    ...(first && { orderTags: [second ? t('production.common.tagJoin', { a: first, b: second }) : first] }),
+    ...(tagText && { orderTags: tagText }),
     source: { type: workshop ? 'station' : 'facility', kind, index },
     guide: 'slot.' + kind + '.' + index + '.open',
   };
@@ -769,16 +773,22 @@ function productionFocusIndex(local, kind, purchasedIndex, sourceId, sourceIndex
   return sourceIndex;
 }
 
-function capsuleDuration(minutes) {
-  const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
-  if (!hours) return t('production.time.capsuleMinutes', { m: rest });
-  return rest ? t('production.time.capsuleHoursMinutes', { h: hours, m: rest }) : t('production.time.capsuleHours', { h: hours });
+export function capsuleDuration(durationMs) {
+  const seconds = Math.floor(durationMs / 1000);
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor(seconds % 3600 / 60);
+  const rest = seconds % 60;
+  if (hours === 0 && minutes === 0 && rest > 0) return t('production.time.seconds', { s: rest });
+  if (hours === 0 && rest > 0) return t('production.time.minutesSeconds', { m: minutes, s: rest });
+  if (hours === 0) return t('production.time.capsuleMinutes', { m: minutes });
+  const span = minutes > 0 ? t('production.time.capsuleHoursMinutes', { h: hours, m: minutes })
+    : t('production.time.capsuleHours', { h: hours });
+  return rest === 0 ? span : span + ' ' + t('production.time.seconds', { s: rest });
 }
 
 // Disabled when the category has no running batch, fewer capsules than one step, or a selectable
 // maximum of 0 (spec 10.4). Facilities have no stall cutoff, so only stations simulate; one step is
-// enough to tell whether the maximum is 0 (stall or guard inside the first minute).
+// enough to tell whether the maximum is 0 (stall or guard within one step).
 function capsuleUsable(world, kind) {
   let states = capsuleFooterStates.get(world);
   if (!states) capsuleFooterStates.set(world, states = new Map());
@@ -802,42 +812,43 @@ function capsuleReason(world, kind) {
 // Shortcut disabled reason: the first limit that equals the selectable maximum (stall, per-use cap, owned, guard).
 function capsuleLimitReason(offer) {
   if (offer.stallMinutes !== null && offer.minutes === offer.stallMinutes) return t('production.capsule.stalled');
-  if (offer.minutes === Number(capsuleUseLimit / capsulesPerMinute)) return t('production.capsule.useLimit');
-  if (offer.minutes === Number(offer.owned / capsulesPerMinute)) return t('production.capsule.notEnough');
+  if (offer.maximum === capsuleUseLimit) return t('production.capsule.useLimit', { amount: compact(capsuleUseLimit) });
+  if (offer.maximum === offer.owned / capsuleStep * capsuleStep) return t('production.capsule.notEnough');
   return t('production.capsule.tooMany');
 }
 
 function accelerate(ui, kind) {
-  const state = { offer: null, amount: 0n, batches: 0n, pending: false };
+  const state = { world: null, offer: null, amount: 0n, preview: null, pending: false };
   const quote = (world) => {
+    state.world = world;
     state.offer = capsuleUseOffer(world, kind);
     const { maximum } = state.offer;
     state.amount = state.amount > maximum ? maximum : state.amount || (maximum < capsuleStep ? maximum : capsuleStep);
-    state.batches = state.amount === maximum ? state.offer.batches : previewCapsuleUse(world, kind, state.amount).batches;
+    state.preview = state.amount === maximum ? state.offer : previewCapsuleUse(world, kind, state.amount);
   };
   const choose = (dlg, amount) => {
     if (state.pending) return;
     const { maximum } = state.offer;
-    const next = amount === 'max' ? maximum : amount < capsuleStep ? capsuleStep : amount > maximum ? maximum : amount;
+    const next = amount < capsuleStep ? capsuleStep : amount > maximum ? maximum : amount;
     if (next === state.amount || next <= 0n) return;
     const world = dlg.currentWorld();
     const preview = previewCapsuleUse(world, kind, next);
     if (preview.valid) {
       state.amount = next;
-      state.batches = preview.batches;
+      state.preview = preview;
     } else quote(world);
     dlg.refresh();
   };
-  ui.dialog(t('production.capsule.title', { place: t('production.capsuleCategory.' + kind) }), (dlg) => {
-    if (!state.offer) quote(dlg.currentWorld());
-    const { offer, amount } = state;
+  ui.dialog(() => t('production.capsule.title', { place: t('production.capsuleCategory.' + kind) }), (dlg) => {
+    if (state.world !== dlg.w) quote(dlg.w);
+    const { offer, amount, preview } = state;
     const usable = offer.maximum > 0n;
     dlg.itemQuantity('time-capsule', t('production.capsule.name'), compact(offer.owned));
     dlg.stepper(compact(amount, 2, 10n ** 15n), () => choose(dlg, amount - capsuleStep), () => choose(dlg, amount + capsuleStep));
     dlg.buttons(capsuleShortcuts.map((shortcut) => {
-      const target = shortcut.amount === 'max' ? offer.maximum : shortcut.amount;
+      const target = shortcut === 'max' ? offer.maximum : shortcut;
       return {
-        label: shortcut.amount === 'max' ? t('production.capsule.max') : capsuleDuration(shortcut.minutes),
+        label: shortcut === 'max' ? t('production.capsule.max') : compact(target),
         tone: usable && target === amount ? 'gold' : 'plain',
         // Shortcuts beyond the selectable maximum are disabled rather than clamped.
         disabled: state.pending || !usable || target > offer.maximum,
@@ -846,9 +857,9 @@ function accelerate(ui, kind) {
       };
     }));
     dlg.detailRows([
-      { label: t('production.capsule.duration'), value: capsuleDuration(Number(amount / capsulesPerMinute)) },
+      { label: t('production.capsule.duration'), value: capsuleDuration(preview.durationMs) },
       { label: t('production.capsule.cost'), value: compact(amount) },
-      { label: t('production.capsule.batches'), value: compact(state.batches) },
+      { label: t('production.capsule.batches'), value: compact(preview.batches) },
     ]);
     if (!usable) dlg.text(t('production.capsule.unusable'), { muted: true });
     dialogButtons(dlg, t(state.pending ? 'production.capsule.accelerating' : 'production.capsule.accelerate'), async () => {
@@ -856,7 +867,7 @@ function accelerate(ui, kind) {
       state.pending = true;
       dlg.refresh();
       try {
-        if (await dlg.action('useCapsules', kind, amount)) {
+        if (await dlg.action('useCapsules', kind, amount, preview.durationMs, preview.batches)) {
           dlg.close();
           return;
         }

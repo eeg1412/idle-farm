@@ -574,7 +574,10 @@
         70,
         71,
         72,
-        73
+        73,
+        82,
+        83,
+        87
       ]
     },
     "vine": {
@@ -596,7 +599,9 @@
         47,
         48,
         55,
-        56
+        56,
+        76,
+        85
       ]
     },
     "broad": {
@@ -640,7 +645,16 @@
         62,
         63,
         64,
-        65
+        65,
+        74,
+        75,
+        77,
+        78,
+        79,
+        80,
+        81,
+        84,
+        86
       ]
     }
   },
@@ -748,7 +762,21 @@
     "C70": "large",
     "C71": "large",
     "C72": "large",
-    "C73": "large"
+    "C73": "large",
+    "C74": "medium",
+    "C75": "medium",
+    "C76": "large",
+    "C77": "medium",
+    "C78": "small",
+    "C79": "medium",
+    "C80": "medium",
+    "C81": "small",
+    "C82": "large",
+    "C83": "large",
+    "C84": "small",
+    "C85": "medium",
+    "C86": "medium",
+    "C87": "large"
   },
   "repeatBare": {
     "C05": {
@@ -1587,6 +1615,118 @@
       "cell": {
         "left": 1280,
         "top": 0,
+        "width": 320,
+        "height": 320
+      }
+    },
+    "C82": {
+      "sourcePath": "assets/plot/crops/C82/bare.png",
+      "anchorX": 160.5,
+      "anchorY": 276,
+      "expectedRoot": {
+        "x": 155,
+        "y": 273
+      },
+      "anchorMethod": "One-time registration at the opaque anatomical soil contact in each isolated edit.",
+      "scaleToMature": 1,
+      "method": "shared-mature-source-placement",
+      "sourceSheet": "assets/plot/repeat-harvest/kampo-tcm/C82-C83-mature-reference.png",
+      "editedSheet": "assets/plot/repeat-harvest/kampo-tcm/C82-C83-bare-v1.png",
+      "normalizedSheet": "assets/plot/repeat-harvest/kampo-tcm/C82-C83-bare-v1-normalized.png",
+      "cellSpace": "normalizedSheet",
+      "normalization": {
+        "sourceWidth": 991,
+        "sourceHeight": 1588,
+        "width": 320,
+        "height": 640
+      },
+      "cell": {
+        "left": 0,
+        "top": 0,
+        "width": 320,
+        "height": 320
+      }
+    },
+    "C83": {
+      "sourcePath": "assets/plot/crops/C83/bare.png",
+      "anchorX": 155.5,
+      "anchorY": 276,
+      "expectedRoot": {
+        "x": 154.5,
+        "y": 274
+      },
+      "anchorMethod": "One-time registration at the opaque anatomical soil contact in each isolated edit.",
+      "scaleToMature": 1,
+      "method": "shared-mature-source-placement",
+      "sourceSheet": "assets/plot/repeat-harvest/kampo-tcm/C82-C83-mature-reference.png",
+      "editedSheet": "assets/plot/repeat-harvest/kampo-tcm/C82-C83-bare-v1.png",
+      "normalizedSheet": "assets/plot/repeat-harvest/kampo-tcm/C82-C83-bare-v1-normalized.png",
+      "cellSpace": "normalizedSheet",
+      "normalization": {
+        "sourceWidth": 991,
+        "sourceHeight": 1588,
+        "width": 320,
+        "height": 640
+      },
+      "cell": {
+        "left": 0,
+        "top": 320,
+        "width": 320,
+        "height": 320
+      }
+    },
+    "C85": {
+      "sourcePath": "assets/plot/crops/C85/bare.png",
+      "anchorX": 156.5,
+      "anchorY": 275,
+      "expectedRoot": {
+        "x": 151,
+        "y": 269
+      },
+      "anchorMethod": "One-time registration at the opaque anatomical soil contact in each isolated edit.",
+      "scaleToMature": 1,
+      "method": "shared-mature-source-placement",
+      "sourceSheet": "assets/plot/repeat-harvest/kampo-tcm/C85-C87-mature-reference.png",
+      "editedSheet": "assets/plot/repeat-harvest/kampo-tcm/C85-C87-bare-v1.png",
+      "normalizedSheet": "assets/plot/repeat-harvest/kampo-tcm/C85-C87-bare-v1-normalized.png",
+      "cellSpace": "normalizedSheet",
+      "normalization": {
+        "sourceWidth": 1004,
+        "sourceHeight": 1567,
+        "width": 320,
+        "height": 640
+      },
+      "cell": {
+        "left": 0,
+        "top": 0,
+        "width": 320,
+        "height": 320
+      }
+    },
+    "C87": {
+      "sourcePath": "assets/plot/crops/C87/bare.png",
+      "anchorX": 150.5,
+      "anchorY": 268,
+      "expectedRoot": {
+        "x": 149.5,
+        "y": 269
+      },
+      "anchorMethod": "One-time registration at the opaque anatomical soil contact in each isolated edit.",
+      "scaleToMature": 1,
+      "method": "shared-mature-source-placement",
+      "sourceSheet": "assets/plot/repeat-harvest/kampo-tcm/C85-C87-mature-reference.png",
+      "editedSheet": "assets/plot/repeat-harvest/kampo-tcm/C85-C87-bare-v1.png",
+      "normalizedSheet": "assets/plot/repeat-harvest/kampo-tcm/C85-C87-bare-v1-normalized.png",
+      "cellSpace": "normalizedSheet",
+      "normalization": {
+        "sourceWidth": 1004,
+        "sourceHeight": 1567,
+        "width": 320,
+        "height": 640
+      },
+      "cell": {
+        "left": 0,
+        "top": 320,
         "width": 320,
         "height": 320
       }

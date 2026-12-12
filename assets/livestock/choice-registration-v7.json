@@ -1040,6 +1040,72 @@
         }
       ],
       "promptFile": "assets/livestock/choice-prompts-v7.md"
+    },
+    "L31": {
+      "source": "raw/l31-kampo-choice-v1.png",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "sourceSha256": "859f1e78ce92f10cc1d684d5599a28e52ca8028d9cb97230daa76dfd7ac97edf",
+      "stage": "adult",
+      "pose": "head-up",
+      "frame": 0,
+      "sourceCell": [
+        0,
+        0
+      ],
+      "rectangle": {
+        "left": 0,
+        "top": 0,
+        "width": 1254,
+        "height": 1254
+      },
+      "generatedWith": "built-in image_gen",
+      "referenceFrames": [
+        {
+          "path": "assets/livestock/animals/L31/adult-0.png",
+          "sha256": "acbeb219e0ae87a05015885a398de6481a1d8b6f3775422c030ef433231a25ad"
+        },
+        {
+          "path": "assets/livestock/animals/L31/adult-3.png",
+          "sha256": "e88670c6a720268c6c643edb398479777c3355fa7ed9c97ece4025691e9f2343"
+        }
+      ],
+      "promptFile": "assets/livestock/kampo-prompts.md"
+    },
+    "L32": {
+      "source": "raw/l32-kampo-choice-v1.png",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "sourceSha256": "af254551f82aedc5ac35f97d36cf6395f70d7a16550959972b11c8a73b9dd56f",
+      "stage": "mature",
+      "pose": "head-up",
+      "frame": 0,
+      "sourceCell": [
+        0,
+        0
+      ],
+      "rectangle": {
+        "left": 0,
+        "top": 0,
+        "width": 1254,
+        "height": 1254
+      },
+      "generatedWith": "built-in image_gen",
+      "referenceFrames": [
+        {
+          "path": "assets/livestock/animals/L32/mature-0.png",
+          "sha256": "4db9cd4bfa216975705df5af332c938e994249032f1fe3f654124d71c0c2d5a4"
+        },
+        {
+          "path": "assets/livestock/animals/L32/mature-3.png",
+          "sha256": "7c845117afd307596e75bafe75a5484a66486c6be24adf4f92978092a5a6edac"
+        }
+      ],
+      "promptFile": "assets/livestock/kampo-prompts.md"
     }
   }
 }

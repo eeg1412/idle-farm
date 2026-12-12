@@ -109,7 +109,7 @@ export default {
     levelLabel: 'Cấp',
     // 用途：前往研究页按钮（整宽约 270px）｜上限：全角 17／半角 31
     goResearch: 'Đến Nghiên cứu',
-    // 用途：生产卡片「订单」标签徽章（15px）｜上限：全角 4／半角 7
+    // 用途：生产卡片、最小视图与批量管理「订单」标签徽章（15px）｜上限：全角 4／半角 7
     orderTag: 'Đơn hàng',
     // 用途：生产卡片「排产 ×N」徽章，紧接「订单」徽章，count 为该产线绑定的订单张数（15px）｜上限：全角 6／半角 11（含数字）
     planTag: 'Lịch ×{count}',
@@ -193,10 +193,8 @@ export default {
     showDetails: 'Xem chi tiết',
     // 用途：选择弹窗右上图标按钮的提示，切到仅图标｜上限：全角 15／半角 27
     showIcons: 'Chỉ xem biểu tượng',
-    // 用途：选择格中的订单商品标签（10px，格宽约 80px）｜上限：全角 7／半角 13
-    orderProduct: 'Hàng theo đơn',
-    // 用途：选择格中的订单原料标签（10px，格宽约 80px）｜上限：全角 7／半角 13
-    orderMaterial: 'Nguyên liệu theo đơn',
+    // 用途：选择格子「订单×N」标记，count 为生产链包含该物品的已接受订单数（10px，格宽约 80px）｜上限：全角 6／半角 11
+    orderCount: 'Đơn ×{count}',
     // 用途：选择格中已安排数量（12px，格宽约 80px）｜上限：全角 6／半角 12
     assignedCount: 'Đã bố trí {count} dây chuyền',
   },
@@ -442,8 +440,8 @@ export default {
     tooMany: 'Không thể dùng nhiều viên nang thời không đến vậy',
     // 用途：快捷按钮超出可选上限且由料坊／工房停工截断时的禁用原因（17px 浮动提示）｜上限：全角 15／半角 27
     stalled: 'Không đủ nguyên liệu',
-    // 用途：快捷按钮超出可选上限且由单次 2 小时上限限制时的禁用原因（17px 浮动提示）｜上限：全角 15／半角 27
-    useLimit: 'Mỗi lần tối đa 2 giờ',
+    // 用途：触及胶囊单次消耗上限的快捷按钮禁用原因，amount 为数量（17px 浮动提示）｜上限：全角 15／半角 27
+    useLimit: 'Tối đa {amount} mỗi lần',
     // 用途：胶囊不足的禁用原因｜上限：全角 15／半角 27
     notEnough: 'Chưa đủ viên nang thời không',
     // 用途：有生产但无法加速的禁用原因｜上限：全角 15／半角 27

@@ -47,6 +47,8 @@ export default {
     eta: 'Previsão de conclusão',
     // 用途：未接受订单卡数据行标题，右侧附「？」按钮（行标题区约 110px，16px 字）｜上限：全角 6／半角 12
     standardTime: 'Tempo padrão',
+    // 用途：未接受高额订单卡与详情的数据行标题，值为纯数字（卡内行标题区约 140px，16px 字）｜上限：全角 8／半角 15
+    quota: 'Custo de cota',
     // 用途：订单卡数据行标题｜上限：全角 8／半角 15
     required: 'Quantidade exigida',
     // 用途：订单卡数据行标题｜上限：全角 8／半角 15
@@ -85,7 +87,7 @@ export default {
     confirm: 'Confirmar abandono',
     note: {
       // 用途：放弃高额订单的灰色说明（弹窗内容 284px，14px 字）｜上限：每行全角 20／半角 36，最多 2 行
-      high: 'O pedido será cancelado sem pagamento e ocupará uma vaga premium de hoje.',
+      high: 'O pedido será cancelado sem pagamento.',
       // 用途：放弃普通订单的灰色说明｜上限：每行全角 20／半角 36，最多 2 行
       normal: 'O pedido será cancelado sem pagamento.',
       // 用途：放弃挑战订单的灰色说明｜上限：每行全角 20／半角 36，最多 2 行
@@ -232,7 +234,7 @@ export default {
     // 用途：订单页顶部数据行标题，左侧附胶囊图标（行标题区约 125px，15px 字）｜上限：全角 8／半角 15
     capsules: 'Cápsulas do tempo',
     // 用途：订单页顶部数据行标题（行标题区约 152px，15px 字）｜上限：全角 10／半角 18
-    highToday: 'Premium de hoje',
+    quotaToday: 'Cota diária',
     // 用途：订单页顶部数据行标题｜上限：全角 10／半角 18
     replacedToday: 'Trocas de hoje',
     // 用途：今日已用／上限的值，used、limit 为数字｜上限：全角 10／半角 18
@@ -251,6 +253,8 @@ export default {
   compactCard: {
     // 用途：缩小视图订单卡件数行，count 为件数（两列卡，每卡文字区约 126px，13px 字）｜上限：全角 9／半角 17
     need: 'Exige {count} un.',
+    // 用途：缩小视图未接受高额订单卡的占用额度行，count 为数字（两列卡，每卡文字区约 126px，13px 字）｜上限：全角 9／半角 17（不含数字）
+    quota: 'Cota {count}',
     // 用途：缩小视图订单卡报酬行开头标签，后接报酬图标与数字（13px 字）｜上限：全角 3／半角 6
     reward: 'Pagamento',
   },

@@ -1,8 +1,11 @@
 import catalog from '../content/game-data.json' with { type: 'json' };
+import { accountRandom } from './account-random.js';
 import { appraisalMultiplierBasisPoints, delegationMilliseconds, discount, facilityYieldBasis, rate, unitPrice } from './advancement.js';
 import { coinScale } from './coin-scale.js';
+import { newEstateSurprise } from './estate-surprise.js';
+import { expeditionStatus, newExpedition, resetExpeditionRun, synchronizeExpedition } from './expedition.js';
 import { localCalendarDay, marketUnitPrice, synchronizeMarket } from './market.js';
-import { newManagers, resetManagerRun, synchronizeManagerCalendar } from './managers.js';
+import { managerPassiveLevel, newManagers, resetManagerRun, synchronizeManagerCalendar } from './managers.js';
 import {
   newMerchant, recordMerchantProduction, recordMerchantSales, reserveMerchantSale, resetMerchantRun, synchronizeMerchant,
 } from './merchant.js';
@@ -110,9 +113,9 @@ function upgradeSteps(world, steps, costFor) {
   return lower || 1n;
 }
 
-export function productionDurationMs(world, id) {
+export function productionDurationMs(world, id, atMs) {
   const item = catalog.items[id];
-  return item ? Math.ceil(item.durationMs * 10000 / rate(world, id)) : null;
+  return item ? Math.ceil(item.durationMs * 10000 / rate(world, id, atMs)) : null;
 }
 
 function greatestCommonDivisor(a, b) {
@@ -340,8 +343,8 @@ export function recordOrderCapacity(world) {
   return raiseOrderCapacity(world, actualHourlyProduction(world));
 }
 
-function makeBatch(world, id, amount) {
-  return { id, amount: String(amount), start: world.clockMs, end: world.clockMs + productionDurationMs(world, id) };
+function makeBatch(world, id, amount, wallAt) {
+  return { id, amount: String(amount), start: world.clockMs, end: world.clockMs + productionDurationMs(world, id, wallAt) };
 }
 
 function startingFacilities(recipe) {
@@ -354,9 +357,10 @@ export function newWorld(now = 0, accountSeed = now.toString(16).padStart(32, '0
     schemaVersion: worldSchemaVersion, revision: 0, clockMs: 0, wallAnchorMs: now, coins: startingCoins,
     inventory: {}, reserves: {}, unlocked: [...catalog.initial], quality: {}, tech: {},
     researchPoints: 0n, basicResearchPoints: 0n,
-    accountSeed, qualityDraws: 0n, market: null, merchant: newMerchant(day),
+    accountSeed, qualityDraws: 0n, market: null, merchant: newMerchant(day), expedition: newExpedition(day),
     managers: newManagers(day), orders: newOrders(day), productionValue: 0n, completedRuns: 0, farmSaleHistory: [],
     capsules: 0n, pendingTaskCapsules: 0n, challengeCapsuleItems: [],
+    estateSurprise: newEstateSurprise(day),
     // New farms start after the research draw update and get no catch-up basic research points.
     researchDrawGrant: true,
     // New farms start with the five research manuals already merged into recipe notes.
@@ -366,7 +370,7 @@ export function newWorld(now = 0, accountSeed = now.toString(16).padStart(32, '0
     stats: { produced: {}, sold: 0n, plots: 0n, revenue: 0n, warehouseRevenue: 0n, lifetimeRevenue: 0n,
       ordersCompleted: 0n, orderRevenue: 0n, lifetimeOrderRevenue: 0n, boughtL: 0n, boughtF: 0n, boughtM: 0n },
     taskRewards: [], legacyGuideCompleted: false, introPending: true, settings: { music: 0, sound: 0, pickerIconsOnly: false, giftAllMode: 'cap', giftAllEven: false,
-      batchUpgradeEven: false },
+      batchUpgradeEven: false, cardZoom: { C: 0, L: 0, F: 0, M: 0, I: 0, P: 0, warehouse: 0, orders: 0 } },
   };
   settleProduction(world);
   return world;
@@ -466,11 +470,11 @@ export function orderedStations(world) {
 }
 
 // Caller guarantees the facility is idle and has a recipe.
-export function startFacility(world, kind, facility, onStart) {
+export function startFacility(world, kind, facility, onStart, wallAt = world.wallAnchorMs) {
   const base = catalogOutput(facility.recipe);
   const yieldBasis = facilityYieldBasis(world, kind);
   const count = multiplyFacilityYield(base, yieldBasis, facility.level);
-  facility.batch = { ...makeBatch(world, facility.recipe, count), yieldBase: String(base), facilityYieldBasis: yieldBasis };
+  facility.batch = { ...makeBatch(world, facility.recipe, count, wallAt), yieldBase: String(base), facilityYieldBasis: yieldBasis };
   if (kind === 'C' && (!facility.planting || facility.planting.id !== facility.batch.id)) {
     facility.planting = {
       id: facility.batch.id, start: facility.batch.start,
@@ -485,7 +489,7 @@ export function startFacility(world, kind, facility, onStart) {
 }
 
 // Caller guarantees the station is idle and has a recipe; returns false (no mutation) when short of inputs.
-function startStation(world, station, onStart) {
+function startStation(world, station, onStart, wallAt) {
   const level = station.level;
   const materials = stationRequirements(world, station.recipe, level);
   if (materials.some(({ owned, needed }) => owned < needed)) return false;
@@ -494,22 +498,22 @@ function startStation(world, station, onStart) {
     world.inventory[id] = quantity(world, id) - needed;
     inputs[id] = needed;
   }
-  station.batch = { ...makeBatch(world, station.recipe, stationOutput(station.recipe, level)), inputs };
+  station.batch = { ...makeBatch(world, station.recipe, stationOutput(station.recipe, level), wallAt), inputs };
   onStart?.(station);
   return true;
 }
 
 // `facilityGroups` defaults to every facility; a capsule fast-forward passes only its own slots.
-function startProduction(world, stations, onStart, facilityGroups = world.facilities) {
+function startProduction(world, stations, onStart, facilityGroups = world.facilities, wallAt = world.wallAnchorMs) {
   for (const [kind, facilities] of Object.entries(facilityGroups)) {
     for (const facility of facilities) {
       if (facility.batch || !facility.recipe) continue;
-      startFacility(world, kind, facility, onStart);
+      startFacility(world, kind, facility, onStart, wallAt);
     }
   }
   for (const station of stations) {
     if (station.batch || !station.recipe) continue;
-    startStation(world, station, onStart);
+    startStation(world, station, onStart, wallAt);
   }
 }
 
@@ -542,9 +546,9 @@ export function productionRestarter(world, stations, onStart, facilityGroups = w
   };
   let scanned = false;
 
-  return (completed, depositedIds) => {
+  return (completed, depositedIds, wallAt = world.wallAnchorMs) => {
     if (!distinct || !scanned) {
-      startProduction(world, stations, onStart, facilityGroups);
+      startProduction(world, stations, onStart, facilityGroups, wallAt);
       if (!distinct) return;
       scanned = true;
       waiting.clear();
@@ -562,12 +566,12 @@ export function productionRestarter(world, stations, onStart, facilityGroups = w
       for (const station of waiting.get(id) ?? []) ready.add(station);
     }
     facilities.sort((a, b) => facilityKinds.get(a).rank - facilityKinds.get(b).rank);
-    for (const facility of facilities) startFacility(world, facilityKinds.get(facility).kind, facility, onStart);
+    for (const facility of facilities) startFacility(world, facilityKinds.get(facility).kind, facility, onStart, wallAt);
     const candidates = [...ready].sort((a, b) => stationRanks.get(a) - stationRanks.get(b));
     for (const station of candidates) {
       unblock(station);
       if (station.batch || !station.recipe) continue;
-      if (!startStation(world, station, onStart)) block(station);
+      if (!startStation(world, station, onStart, wallAt)) block(station);
     }
   };
 }
@@ -576,9 +580,60 @@ export function settleProduction(world) {
   startProduction(world, orderedStations(world));
 }
 
-export function deposit(world, batch, contributions, wallAt) {
+const productionPassives = {
+  C: { role: 'field', scope: 'passive-field', chancePerLevel: 200 },
+  F: { role: 'fish', scope: 'passive-fish', chancePerLevel: 100 },
+  I: { role: 'processing', scope: 'passive-proc', chancePerLevel: 150 },
+  P: { role: 'refining', scope: 'passive-ref', chancePerLevel: 150 },
+};
+
+const passiveChanceScale = 10_000n;
+const passiveExtraAmount = (kind, count) => kind === 'F' ? count : ceilDiv(count, 2n);
+const productionPassiveRoll = (world, scope, slotIndex, at) =>
+  accountRandom(world.accountSeed, `${scope}:${slotIndex}`, BigInt(at));
+
+export function completeProductionBatch(world, kind, slotIndex, batch, depositedIds, contributions, wallAt) {
   const { id } = batch;
-  const count = BigInt(batch.amount);
+  let count = BigInt(batch.amount);
+  const passive = productionPassives[kind];
+  const chance = passive ? passive.chancePerLevel * managerPassiveLevel(world, passive.role) : 0;
+  if (chance > 0 && productionPassiveRoll(world, passive.scope, slotIndex, batch.end)(passiveChanceScale) < BigInt(chance)) {
+    if (kind === 'I') {
+      for (const [inputId, amount] of Object.entries(batch.inputs ?? {})) {
+        const refund = BigInt(amount) / 2n;
+        if (refund === 0n) continue;
+        world.inventory[inputId] = quantity(world, inputId) + refund;
+        depositedIds?.add(inputId);
+      }
+    } else count += passiveExtraAmount(kind, count);
+  }
+  if (contributions) deposit(world, batch, contributions, wallAt, count);
+  else world.inventory[id] = quantity(world, id) + count;
+  depositedIds?.add(id);
+  return count;
+}
+
+// In a closed fast-forward, only the first batch may have a different locked amount.
+export function facilityCompletionBonuses(world, kind, slotIndex, first, next, repeats) {
+  const passive = productionPassives[kind];
+  const chance = passive ? passive.chancePerLevel * managerPassiveLevel(world, passive.role) : 0;
+  if (chance === 0) return [0n, 0n];
+  const batches = 1n + BigInt(repeats);
+  const totalChance = BigInt(chance) * batches;
+  const remainder = totalChance % passiveChanceScale;
+  const roll = productionPassiveRoll(world, `${passive.scope}-cap`, slotIndex, world.clockMs);
+  const hits = totalChance / passiveChanceScale + (remainder > 0n && roll(passiveChanceScale) < remainder ? 1n : 0n);
+  if (hits === 0n) return [0n, 0n];
+  // Use the repeat amount for all hits when rounding gives the same bonus; otherwise assign
+  // the first snapshot a proportional share of the selected batches in the same random stream.
+  const firstExtra = passiveExtraAmount(kind, BigInt(first.amount));
+  const nextExtra = passiveExtraAmount(kind, BigInt(next.amount));
+  const firstHit = firstExtra === nextExtra || roll(batches) < hits ? 1n : 0n;
+  return [firstHit * firstExtra, (hits - firstHit) * nextExtra];
+}
+
+export function deposit(world, batch, contributions, wallAt, count = BigInt(batch.amount)) {
+  const { id } = batch;
   world.inventory[id] = quantity(world, id) + count;
   const value = count * unitPrice(world, id);
   // Within one advance the appraisal multiplier is fixed, so the credit is batched and flushed once.
@@ -638,16 +693,22 @@ export function advanceWorld(world, targetMs, {
   const stations = orderedStations(world);
   const heap = [];
   const enqueue = (entry) => pushEvent(heap, entry);
-  for (const entry of [...Object.values(world.facilities).flat(), ...stations]) {
-    if (entry.batch) enqueue(entry);
+  const slotIdentities = new Map();
+  // The saved lists are append-only within the run. The position identifies each slot's
+  // random stream without storing a separate ID or depending on station scheduling order.
+  for (const [kind, slots] of Object.entries({ ...world.facilities, ...world.stations })) {
+    slots.forEach((slot, index) => slotIdentities.set(slot, { kind, index }));
   }
+  for (const entry of [...Object.values(world.facilities).flat(), ...stations]) if (entry.batch) enqueue(entry);
 
   const restart = productionRestarter(world, stations, enqueue);
   if (heap[0]?.batch.end !== world.clockMs && (world.clockMs < targetMs || !deferFinalStarts)) {
-    restart([], []);
+    restart([], [], orderWallStartMs);
   }
   const contributions = productionContributionBatch(world);
-  synchronizeOrders(world, localCalendarDay(orderWallStartMs));
+  const startDay = localCalendarDay(orderWallStartMs);
+  synchronizeOrders(world, startDay);
+  synchronizeExpedition(world, startDay);
   let midnight = nextOrderMidnight(startMs, orderWallStartMs);
   let completedAny = false;
   try {
@@ -655,10 +716,13 @@ export function advanceWorld(world, targetMs, {
       const eventAt = Math.min(heap[0]?.batch.end ?? Infinity, world.orders.nextAttemptMs ?? Infinity, midnight);
       if (eventAt > targetMs) break;
       world.clockMs = eventAt;
+      const elapsed = eventAt - startMs;
+      const eventWallAt = orderWallStartMs + elapsed;
       if (eventAt === midnight) {
-        const wallAt = orderWallStartMs + (eventAt - startMs);
-        synchronizeOrders(world, localCalendarDay(wallAt));
-        midnight = nextOrderMidnight(eventAt, wallAt);
+        const day = localCalendarDay(eventWallAt);
+        synchronizeOrders(world, day);
+        synchronizeExpedition(world, day);
+        midnight = nextOrderMidnight(eventAt, eventWallAt);
       }
       // Keep the existing deposit/merchant and restart order. Only the first order's
       // item uses the permanent station position to break ties among finished goods.
@@ -669,7 +733,8 @@ export function advanceWorld(world, targetMs, {
       while (heap[0]?.batch.end === eventAt) {
         const entry = popEvent(heap);
         const { id } = entry.batch;
-        deposit(world, entry.batch, contributions, wallStartMs + (eventAt - startMs));
+        const { kind, index } = slotIdentities.get(entry);
+        completeProductionBatch(world, kind, index, entry.batch, depositedIds, contributions, wallStartMs + elapsed);
         if (recordOrderAcquisition(world, id) && world.orders.nextAttemptMs === null) {
           // Old saves can contain equal order numbers. The saved product-slot list breaks that tie.
           if (!firstStation || entry.order < firstStation.order ||
@@ -678,14 +743,13 @@ export function advanceWorld(world, targetMs, {
             firstStation = entry;
           }
         }
-        depositedIds.add(id);
         entry.batch = null;
         completed.push(entry);
       }
       if (completed.length) completedAny = true;
       if (firstProduct !== null) recordOrderProduction(world, firstProduct, eventAt);
       else if (world.orders.nextAttemptMs === eventAt) attemptScheduledOrder(world, eventAt);
-      if (completed.length && (eventAt !== targetMs || !deferFinalStarts)) restart(completed, depositedIds);
+      if (completed.length && (eventAt !== targetMs || !deferFinalStarts)) restart(completed, depositedIds, eventWallAt);
     }
   } finally {
     contributions.flush();
@@ -723,6 +787,7 @@ export function updateWorldWallTime(world, now) {
 export function synchronizeWorldCalendar(world, wallMs) {
   const day = localCalendarDay(wallMs);
   synchronizeOrders(world, day);
+  synchronizeExpedition(world, day);
   synchronizeMarket(world, day);
   synchronizeMerchant(world, day);
   synchronizeManagerCalendar(world, day);
@@ -1039,17 +1104,17 @@ export function releaseOrderLines(world, orderId) {
 }
 
 // Delivers a locked order (orders.js deliverOrder) and then ends its order plan bindings in the same
-// action; the result is deliverOrder's.
-export function deliverLockedOrder(world, id) {
-  const result = deliverOrder(world, id);
+// action; extra arguments (expectedResearch) pass through and the result is deliverOrder's.
+export function deliverLockedOrder(world, id, ...rest) {
+  const result = deliverOrder(world, id, ...rest);
   if (result) releaseOrderLines(world, id);
   return result;
 }
 
 // Abandons a locked order (orders.js abandonOrder) and then ends its order plan bindings in the same
 // action; the result is abandonOrder's.
-export function abandonLockedOrder(world, id) {
-  const result = abandonOrder(world, id);
+export function abandonLockedOrder(world, id, ...rest) {
+  const result = abandonOrder(world, id, ...rest);
   if (result) releaseOrderLines(world, id);
   return result;
 }
@@ -1117,6 +1182,8 @@ export function farmSaleOffer(world) {
   const multiplierBasisPoints = appraisalMultiplierBasisPoints(world);
   return {
     completedRuns: world.completedRuns, productionValue, multiplierBasisPoints,
+    expeditionState: expeditionStatus(world).state,
+    startingCoins: startingCoins * BigInt(100 + 10 * managerPassiveLevel(world, 'estate')) / 100n,
     stationCount: world.stations.I.length + world.stations.P.length,
     plotCount: world.facilities.C.length, livestockCount: world.facilities.L.length,
     pondCount: world.facilities.F.length,
@@ -1131,7 +1198,7 @@ export function sellFarm(world, expectedOffer, soldAt = world.wallAnchorMs) {
   const actual = farmSaleOffer(world);
   const check = ['completedRuns', 'productionValue', 'multiplierBasisPoints', 'reward',
     'stationCount', 'plotCount', 'livestockCount', 'pondCount', 'mineCount', 'prestigeLedgerVersion',
-    'lifetimeProductionValue', 'prestigeCredit'];
+    'lifetimeProductionValue', 'prestigeCredit', 'expeditionState', 'startingCoins'];
   if (!expectedOffer || check.some((key) => actual[key] !== expectedOffer[key])) return false;
   if (actual.guideLocked) return false;
   settlePrestigeLedger(world);
@@ -1139,7 +1206,7 @@ export function sellFarm(world, expectedOffer, soldAt = world.wallAnchorMs) {
     run: world.completedRuns + 1, soldAt, productionValue: world.productionValue,
   }];
   world.completedRuns += 1;
-  world.coins = startingCoins;
+  world.coins = actual.startingCoins;
   world.productionValue = 0n;
   world.stats.revenue = 0n;
   world.stats.warehouseRevenue = 0n;
@@ -1147,6 +1214,8 @@ export function sellFarm(world, expectedOffer, soldAt = world.wallAnchorMs) {
   resetOrderRun(world);
   resetMerchantRun(world);
   resetManagerRun(world);
+  resetExpeditionRun(world);
+  // Estate surprise limits and cooldown belong to the account across farm sales.
   world.inventory = {};
   world.reserves = {};
   world.facilities = startingFacilities(null);

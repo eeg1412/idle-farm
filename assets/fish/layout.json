@@ -40,7 +40,10 @@
       "F27": "raw/F27-idle-v1.png",
       "F28": "raw/F28-idle-v1.png",
       "F29": "raw/F29-idle-v1.png",
-      "F30": "raw/F30-idle-v1.png"
+      "F30": "raw/F30-idle-v1.png",
+      "F31": "raw/F31-idle-v1.png",
+      "F32": "raw/F32-idle-v1.png",
+      "F33": "raw/F33-idle-v1.png"
     },
     "ponds": {
       "river": {
@@ -6356,6 +6359,615 @@
               "top": 542,
               "width": 246,
               "height": 167
+            }
+          ]
+        }
+      ],
+      "habitat": "sea"
+    },
+    "F31": {
+      "source": "F31",
+      "subject": "牡蛎",
+      "size": "small",
+      "stages": [
+        {
+          "name": "fry",
+          "cells": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "stageScale": 0.76,
+          "sourceCanvas": {
+            "left": -60,
+            "top": -78,
+            "width": 134,
+            "height": 101
+          },
+          "anchor": {
+            "x": 60,
+            "y": 78,
+            "definition": "下壳近侧中央浅色倒尖纹与壳褶交点，开壳时随固定下壳注册。"
+          },
+          "sourceAnchors": [
+            [
+              143,
+              192
+            ],
+            [
+              386,
+              194
+            ],
+            [
+              629,
+              194
+            ],
+            [
+              869,
+              194
+            ]
+          ],
+          "cellRects": [
+            {
+              "left": 0,
+              "top": 95,
+              "width": 270,
+              "height": 131
+            },
+            {
+              "left": 270,
+              "top": 95,
+              "width": 240,
+              "height": 131
+            },
+            {
+              "left": 510,
+              "top": 95,
+              "width": 245,
+              "height": 131
+            },
+            {
+              "left": 755,
+              "top": 95,
+              "width": 255,
+              "height": 131
+            }
+          ]
+        },
+        {
+          "name": "growing",
+          "cells": [
+            5,
+            6,
+            7,
+            8
+          ],
+          "stageScale": 0.76,
+          "sourceCanvas": {
+            "left": -87,
+            "top": -111,
+            "width": 184,
+            "height": 138
+          },
+          "anchor": {
+            "x": 87,
+            "y": 111,
+            "definition": "下壳近侧中央浅色倒尖纹与壳褶交点，开壳时随固定下壳注册。"
+          },
+          "sourceAnchors": [
+            [
+              141,
+              440
+            ],
+            [
+              381,
+              443
+            ],
+            [
+              625,
+              442
+            ],
+            [
+              872,
+              439
+            ]
+          ],
+          "cellRects": [
+            {
+              "left": 0,
+              "top": 315,
+              "width": 270,
+              "height": 164
+            },
+            {
+              "left": 270,
+              "top": 315,
+              "width": 240,
+              "height": 164
+            },
+            {
+              "left": 510,
+              "top": 315,
+              "width": 245,
+              "height": 164
+            },
+            {
+              "left": 755,
+              "top": 315,
+              "width": 255,
+              "height": 164
+            }
+          ]
+        },
+        {
+          "name": "mature",
+          "cells": [
+            10,
+            11,
+            12,
+            13
+          ],
+          "stageScale": 0.76,
+          "sourceCanvas": {
+            "left": -113,
+            "top": -138,
+            "width": 240,
+            "height": 178
+          },
+          "anchor": {
+            "x": 113,
+            "y": 138,
+            "definition": "下壳近侧中央浅色倒尖纹与壳褶交点，开壳时随固定下壳注册。"
+          },
+          "sourceAnchors": [
+            [
+              139,
+              683
+            ],
+            [
+              383,
+              684
+            ],
+            [
+              621,
+              683
+            ],
+            [
+              869,
+              682
+            ]
+          ],
+          "cellRects": [
+            {
+              "left": 0,
+              "top": 531,
+              "width": 273,
+              "height": 202
+            },
+            {
+              "left": 273,
+              "top": 531,
+              "width": 242,
+              "height": 202
+            },
+            {
+              "left": 515,
+              "top": 531,
+              "width": 243,
+              "height": 202
+            },
+            {
+              "left": 758,
+              "top": 531,
+              "width": 252,
+              "height": 202
+            }
+          ]
+        }
+      ],
+      "habitat": "sea"
+    },
+    "F32": {
+      "source": "F32",
+      "subject": "中华鳖",
+      "size": "medium",
+      "stages": [
+        {
+          "name": "fry",
+          "cells": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "stageScale": 0.76,
+          "sourceCanvas": {
+            "left": -100,
+            "top": -51,
+            "width": 172,
+            "height": 103
+          },
+          "anchor": {
+            "x": 100,
+            "y": 51,
+            "definition": "软甲前缘与近侧肩颈交接的浅色弧线末端，独立于划动鳍足。"
+          },
+          "sourceAnchors": [
+            [
+              173,
+              167
+            ],
+            [
+              408,
+              167
+            ],
+            [
+              645,
+              167
+            ],
+            [
+              881,
+              167
+            ]
+          ],
+          "cellRects": [
+            {
+              "left": 0,
+              "top": 95,
+              "width": 270,
+              "height": 131
+            },
+            {
+              "left": 270,
+              "top": 95,
+              "width": 240,
+              "height": 131
+            },
+            {
+              "left": 510,
+              "top": 95,
+              "width": 244,
+              "height": 131
+            },
+            {
+              "left": 754,
+              "top": 95,
+              "width": 256,
+              "height": 131
+            }
+          ]
+        },
+        {
+          "name": "growing",
+          "cells": [
+            5,
+            6,
+            7,
+            8
+          ],
+          "stageScale": 0.76,
+          "sourceCanvas": {
+            "left": -137,
+            "top": -55,
+            "width": 220,
+            "height": 129
+          },
+          "anchor": {
+            "x": 137,
+            "y": 55,
+            "definition": "软甲前缘与近侧肩颈交接的浅色弧线末端，独立于划动鳍足。"
+          },
+          "sourceAnchors": [
+            [
+              178,
+              389
+            ],
+            [
+              416,
+              389
+            ],
+            [
+              655,
+              389
+            ],
+            [
+              892,
+              389
+            ]
+          ],
+          "cellRects": [
+            {
+              "left": 0,
+              "top": 315,
+              "width": 270,
+              "height": 164
+            },
+            {
+              "left": 270,
+              "top": 315,
+              "width": 240,
+              "height": 164
+            },
+            {
+              "left": 510,
+              "top": 315,
+              "width": 236,
+              "height": 164
+            },
+            {
+              "left": 746,
+              "top": 315,
+              "width": 264,
+              "height": 164
+            }
+          ]
+        },
+        {
+          "name": "mature",
+          "cells": [
+            10,
+            11,
+            12,
+            13
+          ],
+          "stageScale": 0.76,
+          "sourceCanvas": {
+            "left": -158,
+            "top": -64,
+            "width": 250,
+            "height": 153
+          },
+          "anchor": {
+            "x": 158,
+            "y": 64,
+            "definition": "软甲前缘与近侧肩颈交接的浅色弧线末端，独立于划动鳍足。"
+          },
+          "sourceAnchors": [
+            [
+              181,
+              620
+            ],
+            [
+              422,
+              620
+            ],
+            [
+              659,
+              619
+            ],
+            [
+              899,
+              620
+            ]
+          ],
+          "cellRects": [
+            {
+              "left": 0,
+              "top": 531,
+              "width": 269,
+              "height": 202
+            },
+            {
+              "left": 269,
+              "top": 531,
+              "width": 238,
+              "height": 202
+            },
+            {
+              "left": 507,
+              "top": 531,
+              "width": 236,
+              "height": 202
+            },
+            {
+              "left": 743,
+              "top": 531,
+              "width": 267,
+              "height": 202
+            }
+          ]
+        }
+      ],
+      "habitat": "river"
+    },
+    "F33": {
+      "source": "F33",
+      "subject": "乌贼",
+      "size": "medium",
+      "stages": [
+        {
+          "name": "fry",
+          "cells": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "stageScale": 0.76,
+          "sourceCanvas": {
+            "left": -96,
+            "top": -47,
+            "width": 165,
+            "height": 107
+          },
+          "anchor": {
+            "x": 96,
+            "y": 47,
+            "definition": "眼后沿与外套膜前缘的交接点，固定头部与外套膜，膜鳍和腕足局部摆动。"
+          },
+          "sourceAnchors": [
+            [
+              169,
+              152
+            ],
+            [
+              410,
+              149
+            ],
+            [
+              648,
+              149
+            ],
+            [
+              887,
+              151
+            ]
+          ],
+          "cellRects": [
+            {
+              "left": 0,
+              "top": 95,
+              "width": 270,
+              "height": 131
+            },
+            {
+              "left": 270,
+              "top": 95,
+              "width": 240,
+              "height": 131
+            },
+            {
+              "left": 510,
+              "top": 95,
+              "width": 240,
+              "height": 131
+            },
+            {
+              "left": 750,
+              "top": 95,
+              "width": 260,
+              "height": 131
+            }
+          ]
+        },
+        {
+          "name": "growing",
+          "cells": [
+            5,
+            6,
+            7,
+            8
+          ],
+          "stageScale": 0.76,
+          "sourceCanvas": {
+            "left": -135,
+            "top": -63,
+            "width": 216,
+            "height": 142
+          },
+          "anchor": {
+            "x": 135,
+            "y": 63,
+            "definition": "眼后沿与外套膜前缘的交接点，固定头部与外套膜，膜鳍和腕足局部摆动。"
+          },
+          "sourceAnchors": [
+            [
+              181,
+              382
+            ],
+            [
+              419,
+              380
+            ],
+            [
+              658,
+              381
+            ],
+            [
+              902,
+              383
+            ]
+          ],
+          "cellRects": [
+            {
+              "left": 0,
+              "top": 315,
+              "width": 271,
+              "height": 164
+            },
+            {
+              "left": 271,
+              "top": 315,
+              "width": 240,
+              "height": 164
+            },
+            {
+              "left": 511,
+              "top": 315,
+              "width": 235,
+              "height": 164
+            },
+            {
+              "left": 746,
+              "top": 315,
+              "width": 264,
+              "height": 164
+            }
+          ]
+        },
+        {
+          "name": "mature",
+          "cells": [
+            10,
+            11,
+            12,
+            13
+          ],
+          "stageScale": 0.76,
+          "sourceCanvas": {
+            "left": -164,
+            "top": -70,
+            "width": 251,
+            "height": 158
+          },
+          "anchor": {
+            "x": 164,
+            "y": 70,
+            "definition": "眼后沿与外套膜前缘的交接点，固定头部与外套膜，膜鳍和腕足局部摆动。"
+          },
+          "sourceAnchors": [
+            [
+              192,
+              607
+            ],
+            [
+              434,
+              607
+            ],
+            [
+              676,
+              607
+            ],
+            [
+              914,
+              606
+            ]
+          ],
+          "cellRects": [
+            {
+              "left": 0,
+              "top": 531,
+              "width": 272,
+              "height": 202
+            },
+            {
+              "left": 272,
+              "top": 531,
+              "width": 240,
+              "height": 202
+            },
+            {
+              "left": 512,
+              "top": 531,
+              "width": 240,
+              "height": 202
+            },
+            {
+              "left": 752,
+              "top": 531,
+              "width": 258,
+              "height": 202
             }
           ]
         }

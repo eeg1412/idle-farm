@@ -193,8 +193,8 @@ export default {
     merchantRestock: 'Renovações manuais diárias do mercador',
     // 用途：采购议价｜上限：全角 18／半角 32
     merchantBargaining: 'Preço do mercador em relação ao armazém',
-    // 用途：商路拓展｜上限：全角 18／半角 32
-    orderExpansion: 'Limite diário e simultâneo de pedidos premium',
+    // 用途：商路拓展详情效果行标签，右侧值为并存订单张数｜上限：全角 18／半角 32
+    orderExpansion: 'Cota +12/nível · Limite simultâneo',
     // 用途：客户协商｜上限：全角 18／半角 32
     orderNegotiation: 'Trocas de pedido por dia',
     // 用途：订单溢价｜上限：全角 18／半角 32

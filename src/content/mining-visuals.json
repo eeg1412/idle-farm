@@ -197,6 +197,26 @@
     "M30": {
       "icon": "wiki/icons/M30.webp",
       "scene": "art/scene-M30.webp"
+    },
+    "M31": {
+      "icon": "wiki/icons/M31.webp",
+      "scene": "art/scene-M31.webp"
+    },
+    "M32": {
+      "icon": "wiki/icons/M32.webp",
+      "scene": "art/scene-M32.webp"
+    },
+    "M33": {
+      "icon": "wiki/icons/M33.webp",
+      "scene": "art/scene-M33.webp"
+    },
+    "M34": {
+      "icon": "wiki/icons/M34.webp",
+      "scene": "art/scene-M34.webp"
+    },
+    "M35": {
+      "icon": "wiki/icons/M35.webp",
+      "scene": "art/scene-M35.webp"
     }
   }
 }

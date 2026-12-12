@@ -2,7 +2,7 @@ import { catalog } from '../game/world.js';
 import { purchasedTechLevels, techTotalLevels } from '../game/advancement.js';
 import { marketUnitPrice } from '../game/market.js';
 import { compact } from './numbers.js';
-import { canDeliverOrder, orderLimit, orderReplacementLimit } from '../game/orders.js';
+import { canDeliverOrder, highBudgetHours, orderReplacementLimit } from '../game/orders.js';
 import { t } from '../i18n/index.js';
 
 const silent = { muted: true, fontSize: 14 };
@@ -50,13 +50,13 @@ export function renderStatistics(ui) {
       { label: t('management.statistics.orderRevenue'), value: money(world.stats.orderRevenue) },
       { label: t('management.statistics.inventoryValue'), value: money(inventoryEstimate(world)) },
     ].map((entry) => ({ ...entry, noWrap: true })));
-    const { active, generated, replaced } = world.orders;
+    const { active, acceptedHours, replaced } = world.orders;
     const offered = active.filter((order) => order.status !== 'locked').length;
     const ready = active.filter((order) => order.status === 'locked' && canDeliverOrder(world, order.id)).length;
     ui.card((card) => {
       card.row(t('management.statistics.orders'), count(active.length), { compact: true });
       card.text(t('management.statistics.orderQuota', {
-        generated: count(generated), limit: count(orderLimit(world)),
+        used: count(acceptedHours), limit: count(highBudgetHours(world)),
         replaced: count(replaced), replaceLimit: count(orderReplacementLimit(world)),
       }), silent);
       card.text(t('management.statistics.orderStates', {

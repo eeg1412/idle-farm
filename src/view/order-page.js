@@ -3,7 +3,7 @@ import { compact } from './numbers.js';
 import { showItemDetail } from './item-chain.js';
 import { hourlyRateLabel, hoursLabel } from './management-pages.js';
 import { planOrderLines } from '../game/order-plan.js';
-import { canDeliverOffered, canDeliverOrder, capsuleRushCostAt, challengeCooldownRushCost, canReplaceOrder, orderCapsuleReward, orderLimit, orderPlaceholders, orderReplacementLimit, orderResearchReward, orderRushCost } from '../game/orders.js';
+import { canDeliverOffered, canDeliverOrder, capsuleRushCostAt, challengeCooldownRushCost, canReplaceOrder, highBudgetHours, orderCapsuleReward, orderPlaceholders, orderReplacementLimit, orderResearchReward, orderRushCost } from '../game/orders.js';
 import { t } from '../i18n/index.js';
 import { itemName, sourceLabel } from '../i18n/game-text.js';
 
@@ -11,6 +11,9 @@ import { itemName, sourceLabel } from '../i18n/game-text.js';
 const orderType = (order) => order.type ?? 'high';
 const typeTones = { high: 'purple', normal: 'teal', challenge: 'orange' };
 const pieces = (count) => t('orders.pieces', { count: compact(count) });
+// Quota points an offered high-value order takes when accepted; null for other orders or data without hours.
+const offeredQuota = (order) => orderType(order) === 'high' && order.status === 'offered' && order.hours != null
+  ? compact(String(order.hours)) : null;
 
 function typeTag(order) {
   const type = orderType(order);
@@ -76,6 +79,8 @@ function standardTime(ui, order) {
 function quantities(ui, order, rates) {
   const accepted = order.status === 'locked';
   ui.row(t('orders.row.required'), pieces(order.count), { compact: true });
+  const quota = offeredQuota(order);
+  if (quota !== null) ui.row(t('orders.row.quota'), quota, { compact: true });
   ui.row(t('orders.row.stock'), pieces(ui.w.inventory[order.item] ?? 0n), { compact: true });
   hourlyChange(ui, order, rates);
   if (accepted) expectedCompletion(ui, order);
@@ -291,8 +296,11 @@ function planButton(ui, order, inDetail) {
 }
 
 function orderActions(ui, order, inDetail = false) {
+  const researchReward = orderResearchReward(ui.w, order);
   const submit = async (action) => {
-    if (!ui.isActive() || !await ui.action(action, order)) return;
+    if (!ui.isActive()) return;
+    const args = action === 'deliverOrder' || action === 'deliverOfferedOrder' ? [order, researchReward] : [order];
+    if (!await ui.action(action, ...args)) return;
     if (successFloat[action]) ui.float(successFloat[action](order));
     if (inDetail && action !== 'acceptOrder' && ui.isActive()) ui.close();
   };
@@ -495,14 +503,15 @@ function challengeCooldownCard(cell, ui, cost) {
 }
 
 export function renderOrders(ui) {
-  const { active, generated, replaced } = ui.w.orders;
+  const { active, acceptedHours, replaced } = ui.w.orders;
   ui.row(t('orders.summary.capsules'), compact(ui.w.capsules ?? 0n), { icon: 'time-capsule' });
-  ui.row(t('orders.summary.highToday'), t('orders.summary.used', { used: generated, limit: orderLimit(ui.w) }));
+  ui.row(t('orders.summary.quotaToday'), t('orders.summary.used', { used: acceptedHours ?? 0, limit: highBudgetHours(ui.w) }));
   ui.row(t('orders.summary.replacedToday'), t('orders.summary.used', { used: replaced, limit: orderReplacementLimit(ui.w) }));
-  const small = Boolean(ui.local.compactOrders);
+  const small = (ui.w.settings?.cardZoom?.orders ?? 0) === 1;
   const setCompact = (value) => {
-    ui.local.compactOrders = value;
-    ui.refresh();
+    const next = value ? 1 : 0;
+    if (next === (ui.w.settings?.cardZoom?.orders ?? 0)) return;
+    ui.quietAction('updateSettings', { cardZoom: { orders: next } });
   };
   ui.buttons([
     { label: t('orders.view.shrink'), disabled: small, reason: t('orders.view.shrinkDone'), onClick: () => setCompact(true) },
@@ -531,6 +540,8 @@ export function renderOrders(ui) {
       orderProduct(card, order, small, small ? 11 : undefined);
       if (small) {
         card.text(t('orders.compactCard.need', { count: compact(order.count) }), { fontSize: 13 });
+        const quota = offeredQuota(order);
+        if (quota !== null) card.text(t('orders.compactCard.quota', { count: quota }), { fontSize: 13 });
         card.rewards([{ text: t('orders.compactCard.reward'), tight: true }, ...rewardEntries(ui.w, order)], { fontSize: 13 });
       } else {
         quantities(card, order, rates);

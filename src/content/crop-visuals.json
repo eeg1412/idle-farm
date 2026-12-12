@@ -44917,5 +44917,9117 @@
         }
       }
     ]
+  },
+  "C74": {
+    "mode": "individual",
+    "size": "medium",
+    "harvestMode": "wholePlant",
+    "planting": {
+      "source": "assets/plot/crop-layout.json#fieldGeometry",
+      "rows": 9,
+      "projection": {
+        "mode": "field-homography",
+        "rowVanishingPoint": [
+          -697.049,
+          -81.083
+        ],
+        "columnVanishingPoint": [
+          866.308,
+          -148.178
+        ],
+        "origin": [
+          203.477,
+          68.01
+        ],
+        "depthPerUnit": -0.0444738,
+        "columnSpacingU": 0.55,
+        "columnInsetU": 0.2,
+        "rows": [
+          {
+            "index": 0,
+            "v": -0.5
+          },
+          {
+            "index": 1,
+            "v": 0.5
+          },
+          {
+            "index": 2,
+            "v": 1.5
+          },
+          {
+            "index": 3,
+            "v": 2.5
+          },
+          {
+            "index": 4,
+            "v": 3.5
+          },
+          {
+            "index": 5,
+            "v": 4.5
+          },
+          {
+            "index": 6,
+            "v": 5.5
+          },
+          {
+            "index": 7,
+            "v": 6.5
+          },
+          {
+            "index": 8,
+            "v": 7.5
+          }
+        ],
+        "columns": [
+          {
+            "index": 0,
+            "u": 0.2
+          },
+          {
+            "index": 1,
+            "u": 0.732222
+          },
+          {
+            "index": 2,
+            "u": 1.264444
+          },
+          {
+            "index": 3,
+            "u": 1.796667
+          },
+          {
+            "index": 4,
+            "u": 2.328889
+          },
+          {
+            "index": 5,
+            "u": 2.861111
+          },
+          {
+            "index": 6,
+            "u": 3.393333
+          },
+          {
+            "index": 7,
+            "u": 3.925556
+          },
+          {
+            "index": 8,
+            "u": 4.457778
+          },
+          {
+            "index": 9,
+            "u": 4.99
+          }
+        ]
+      }
+    },
+    "roots": [
+      {
+        "x": 271,
+        "y": 72,
+        "row": 0,
+        "column": 2,
+        "v": -0.5,
+        "scale": 0.7318222222222222,
+        "maxHeight": 64
+      },
+      {
+        "x": 295,
+        "y": 76,
+        "row": 0,
+        "column": 3,
+        "v": -0.5,
+        "scale": 0.7385777777777778,
+        "maxHeight": 68
+      },
+      {
+        "x": 219,
+        "y": 78,
+        "row": 1,
+        "column": 1,
+        "v": 0.5,
+        "scale": 0.7419555555555555,
+        "maxHeight": 70
+      },
+      {
+        "x": 242,
+        "y": 82,
+        "row": 1,
+        "column": 2,
+        "v": 0.5,
+        "scale": 0.7487111111111111,
+        "maxHeight": 74
+      },
+      {
+        "x": 164,
+        "y": 85,
+        "row": 2,
+        "column": 0,
+        "v": 1.5,
+        "scale": 0.7537777777777778,
+        "maxHeight": 77
+      },
+      {
+        "x": 267,
+        "y": 87,
+        "row": 1,
+        "column": 3,
+        "v": 0.5,
+        "scale": 0.7571555555555556,
+        "maxHeight": 79
+      },
+      {
+        "x": 187,
+        "y": 89,
+        "row": 2,
+        "column": 1,
+        "v": 1.5,
+        "scale": 0.7605333333333333,
+        "maxHeight": 81
+      },
+      {
+        "x": 293,
+        "y": 91,
+        "row": 1,
+        "column": 4,
+        "v": 0.5,
+        "scale": 0.7639111111111111,
+        "maxHeight": 83
+      },
+      {
+        "x": 211,
+        "y": 94,
+        "row": 2,
+        "column": 2,
+        "v": 1.5,
+        "scale": 0.7689777777777778,
+        "maxHeight": 86
+      },
+      {
+        "x": 129,
+        "y": 97,
+        "row": 3,
+        "column": 0,
+        "v": 2.5,
+        "scale": 0.7740444444444444,
+        "maxHeight": 89
+      },
+      {
+        "x": 236,
+        "y": 99,
+        "row": 2,
+        "column": 3,
+        "v": 1.5,
+        "scale": 0.7774222222222222,
+        "maxHeight": 91
+      },
+      {
+        "x": 152,
+        "y": 102,
+        "row": 3,
+        "column": 1,
+        "v": 2.5,
+        "scale": 0.7824888888888889,
+        "maxHeight": 94
+      },
+      {
+        "x": 263,
+        "y": 104,
+        "row": 2,
+        "column": 4,
+        "v": 1.5,
+        "scale": 0.7858666666666666,
+        "maxHeight": 96
+      },
+      {
+        "x": 176,
+        "y": 107,
+        "row": 3,
+        "column": 2,
+        "v": 2.5,
+        "scale": 0.7909333333333333,
+        "maxHeight": 99
+      },
+      {
+        "x": 291,
+        "y": 109,
+        "row": 2,
+        "column": 5,
+        "v": 1.5,
+        "scale": 0.7943111111111111,
+        "maxHeight": 101
+      },
+      {
+        "x": 90,
+        "y": 110,
+        "row": 4,
+        "column": 0,
+        "v": 3.5,
+        "scale": 0.7959999999999999,
+        "maxHeight": 102
+      },
+      {
+        "x": 201,
+        "y": 112,
+        "row": 3,
+        "column": 3,
+        "v": 2.5,
+        "scale": 0.7993777777777777,
+        "maxHeight": 104
+      },
+      {
+        "x": 113,
+        "y": 115,
+        "row": 4,
+        "column": 1,
+        "v": 3.5,
+        "scale": 0.8044444444444444,
+        "maxHeight": 107
+      },
+      {
+        "x": 228,
+        "y": 118,
+        "row": 3,
+        "column": 4,
+        "v": 2.5,
+        "scale": 0.8095111111111111,
+        "maxHeight": 110
+      },
+      {
+        "x": 137,
+        "y": 121,
+        "row": 4,
+        "column": 2,
+        "v": 3.5,
+        "scale": 0.8145777777777777,
+        "maxHeight": 113
+      },
+      {
+        "x": 46,
+        "y": 124,
+        "row": 5,
+        "column": 0,
+        "v": 4.5,
+        "scale": 0.8196444444444444,
+        "maxHeight": 116
+      },
+      {
+        "x": 257,
+        "y": 124,
+        "row": 3,
+        "column": 5,
+        "v": 2.5,
+        "scale": 0.8196444444444444,
+        "maxHeight": 116
+      },
+      {
+        "x": 163,
+        "y": 128,
+        "row": 4,
+        "column": 3,
+        "v": 3.5,
+        "scale": 0.8264,
+        "maxHeight": 120
+      },
+      {
+        "x": 69,
+        "y": 131,
+        "row": 5,
+        "column": 1,
+        "v": 4.5,
+        "scale": 0.8314666666666666,
+        "maxHeight": 123
+      },
+      {
+        "x": 288,
+        "y": 131,
+        "row": 3,
+        "column": 6,
+        "v": 2.5,
+        "scale": 0.8314666666666666,
+        "maxHeight": 123
+      },
+      {
+        "x": 190,
+        "y": 134,
+        "row": 4,
+        "column": 4,
+        "v": 3.5,
+        "scale": 0.8365333333333334,
+        "maxHeight": 126
+      },
+      {
+        "x": 93,
+        "y": 137,
+        "row": 5,
+        "column": 2,
+        "v": 4.5,
+        "scale": 0.8416,
+        "maxHeight": 129
+      },
+      {
+        "x": 320,
+        "y": 138,
+        "row": 3,
+        "column": 7,
+        "v": 2.5,
+        "scale": 0.8432888888888889,
+        "maxHeight": 130
+      },
+      {
+        "x": 219,
+        "y": 141,
+        "row": 4,
+        "column": 5,
+        "v": 3.5,
+        "scale": 0.8483555555555555,
+        "maxHeight": 133
+      },
+      {
+        "x": 119,
+        "y": 145,
+        "row": 5,
+        "column": 3,
+        "v": 4.5,
+        "scale": 0.855111111111111,
+        "maxHeight": 137
+      },
+      {
+        "x": 20,
+        "y": 148,
+        "row": 6,
+        "column": 1,
+        "v": 5.5,
+        "scale": 0.8601777777777777,
+        "maxHeight": 140
+      },
+      {
+        "x": 251,
+        "y": 149,
+        "row": 4,
+        "column": 6,
+        "v": 3.5,
+        "scale": 0.8618666666666667,
+        "maxHeight": 141
+      },
+      {
+        "x": 147,
+        "y": 152,
+        "row": 5,
+        "column": 4,
+        "v": 4.5,
+        "scale": 0.8669333333333333,
+        "maxHeight": 144
+      },
+      {
+        "x": 44,
+        "y": 156,
+        "row": 6,
+        "column": 2,
+        "v": 5.5,
+        "scale": 0.8736888888888888,
+        "maxHeight": 148
+      },
+      {
+        "x": 284,
+        "y": 157,
+        "row": 4,
+        "column": 7,
+        "v": 3.5,
+        "scale": 0.8753777777777778,
+        "maxHeight": 149
+      },
+      {
+        "x": 177,
+        "y": 161,
+        "row": 5,
+        "column": 5,
+        "v": 4.5,
+        "scale": 0.8821333333333333,
+        "maxHeight": 153
+      },
+      {
+        "x": 70,
+        "y": 164,
+        "row": 6,
+        "column": 3,
+        "v": 5.5,
+        "scale": 0.8872,
+        "maxHeight": 156
+      },
+      {
+        "x": 320,
+        "y": 166,
+        "row": 4,
+        "column": 8,
+        "v": 3.5,
+        "scale": 0.8905777777777777,
+        "maxHeight": 158
+      },
+      {
+        "x": 208,
+        "y": 169,
+        "row": 5,
+        "column": 6,
+        "v": 4.5,
+        "scale": 0.8956444444444445,
+        "maxHeight": 161
+      },
+      {
+        "x": 98,
+        "y": 173,
+        "row": 6,
+        "column": 4,
+        "v": 5.5,
+        "scale": 0.9024,
+        "maxHeight": 165
+      },
+      {
+        "x": 243,
+        "y": 179,
+        "row": 5,
+        "column": 7,
+        "v": 4.5,
+        "scale": 0.9125333333333333,
+        "maxHeight": 171
+      },
+      {
+        "x": 128,
+        "y": 182,
+        "row": 6,
+        "column": 5,
+        "v": 5.5,
+        "scale": 0.9176,
+        "maxHeight": 174
+      },
+      {
+        "x": 14,
+        "y": 186,
+        "row": 7,
+        "column": 3,
+        "v": 6.5,
+        "scale": 0.9243555555555555,
+        "maxHeight": 178
+      },
+      {
+        "x": 280,
+        "y": 189,
+        "row": 5,
+        "column": 8,
+        "v": 4.5,
+        "scale": 0.9294222222222221,
+        "maxHeight": 181
+      },
+      {
+        "x": 160,
+        "y": 193,
+        "row": 6,
+        "column": 6,
+        "v": 5.5,
+        "scale": 0.9361777777777778,
+        "maxHeight": 185
+      },
+      {
+        "x": 42,
+        "y": 196,
+        "row": 7,
+        "column": 4,
+        "v": 6.5,
+        "scale": 0.9412444444444444,
+        "maxHeight": 188
+      },
+      {
+        "x": 320,
+        "y": 197,
+        "row": 5,
+        "column": 9,
+        "v": 4.43,
+        "u": 4.95,
+        "pulledBackFrom": {
+          "x": 320,
+          "y": 200
+        },
+        "scale": 0.9429333333333333,
+        "maxHeight": 189
+      },
+      {
+        "x": 195,
+        "y": 204,
+        "row": 6,
+        "column": 7,
+        "v": 5.5,
+        "scale": 0.9547555555555556,
+        "maxHeight": 196
+      },
+      {
+        "x": 72,
+        "y": 208,
+        "row": 7,
+        "column": 5,
+        "v": 6.5,
+        "scale": 0.9615111111111111,
+        "maxHeight": 200
+      },
+      {
+        "x": 233,
+        "y": 216,
+        "row": 6,
+        "column": 8,
+        "v": 5.5,
+        "scale": 0.9750222222222222,
+        "maxHeight": 208
+      },
+      {
+        "x": 104,
+        "y": 220,
+        "row": 7,
+        "column": 6,
+        "v": 6.5,
+        "scale": 0.9817777777777777,
+        "maxHeight": 212
+      },
+      {
+        "x": 25,
+        "y": 229,
+        "row": 8,
+        "column": 5,
+        "v": 7.23,
+        "pulledBackFrom": {
+          "x": 6,
+          "y": 237
+        },
+        "scale": 0.9969777777777777,
+        "maxHeight": 221
+      },
+      {
+        "x": 274,
+        "y": 229,
+        "row": 6,
+        "column": 9,
+        "v": 5.5,
+        "scale": 0.9969777777777777,
+        "maxHeight": 221
+      },
+      {
+        "x": 139,
+        "y": 233,
+        "row": 7,
+        "column": 7,
+        "v": 6.5,
+        "scale": 1.0037333333333334,
+        "maxHeight": 225
+      },
+      {
+        "x": 55,
+        "y": 243,
+        "row": 8,
+        "column": 6,
+        "v": 7.26,
+        "pulledBackFrom": {
+          "x": 38,
+          "y": 252
+        },
+        "scale": 1.0206222222222223,
+        "maxHeight": 235
+      },
+      {
+        "x": 178,
+        "y": 248,
+        "row": 7,
+        "column": 8,
+        "v": 6.5,
+        "scale": 1.0290666666666666,
+        "maxHeight": 240
+      },
+      {
+        "x": 216,
+        "y": 254,
+        "row": 7,
+        "column": 9,
+        "v": 6.37,
+        "u": 4.85,
+        "pulledBackFrom": {
+          "x": 220,
+          "y": 263
+        },
+        "scale": 1.0392,
+        "maxHeight": 246
+      },
+      {
+        "x": 91,
+        "y": 258,
+        "row": 8,
+        "column": 7,
+        "v": 7.25,
+        "pulledBackFrom": {
+          "x": 74,
+          "y": 268
+        },
+        "scale": 1.0459555555555555,
+        "maxHeight": 250
+      },
+      {
+        "x": 137,
+        "y": 271,
+        "row": 8,
+        "column": 8,
+        "v": 7.15,
+        "pulledBackFrom": {
+          "x": 113,
+          "y": 285
+        },
+        "scale": 1.067911111111111,
+        "maxHeight": 263
+      }
+    ],
+    "stages": [
+      {
+        "phase": "sown",
+        "path": "art/plot/plants/C74/sown.webp",
+        "width": 73,
+        "height": 58,
+        "anchorX": 36.5,
+        "anchorY": 29,
+        "baseScale": 0.13793103448275862,
+        "source": {
+          "path": "assets/plot/crops/C74/sown.png",
+          "bounds": {
+            "left": 124,
+            "top": 131,
+            "width": 73,
+            "height": 58
+          }
+        }
+      },
+      {
+        "phase": "seedling",
+        "path": "art/plot/plants/C74/seedling.webp",
+        "width": 142,
+        "height": 124,
+        "anchorX": 59.5,
+        "anchorY": 123,
+        "baseScale": 0.1267605633802817,
+        "source": {
+          "path": "assets/plot/crops/C74/seedling.png",
+          "bounds": {
+            "left": 89,
+            "top": 98,
+            "width": 142,
+            "height": 124
+          }
+        }
+      },
+      {
+        "phase": "growing",
+        "path": "art/plot/plants/C74/growing.webp",
+        "width": 280,
+        "height": 266,
+        "anchorX": 133,
+        "anchorY": 265,
+        "baseScale": 0.20614285714285713,
+        "source": {
+          "path": "assets/plot/crops/C74/growing.png",
+          "bounds": {
+            "left": 20,
+            "top": 27,
+            "width": 280,
+            "height": 266
+          }
+        }
+      },
+      {
+        "phase": "mature",
+        "path": "art/plot/plants/C74/mature.webp",
+        "width": 263,
+        "height": 280,
+        "anchorX": 120,
+        "anchorY": 279,
+        "baseScale": 0.2813688212927757,
+        "source": {
+          "path": "assets/plot/crops/C74/mature.png",
+          "bounds": {
+            "left": 29,
+            "top": 20,
+            "width": 263,
+            "height": 280
+          }
+        }
+      }
+    ]
+  },
+  "C75": {
+    "mode": "individual",
+    "size": "medium",
+    "harvestMode": "wholePlant",
+    "planting": {
+      "source": "assets/plot/crop-layout.json#fieldGeometry",
+      "rows": 9,
+      "projection": {
+        "mode": "field-homography",
+        "rowVanishingPoint": [
+          -697.049,
+          -81.083
+        ],
+        "columnVanishingPoint": [
+          866.308,
+          -148.178
+        ],
+        "origin": [
+          203.477,
+          68.01
+        ],
+        "depthPerUnit": -0.0444738,
+        "columnSpacingU": 0.55,
+        "columnInsetU": 0.2,
+        "rows": [
+          {
+            "index": 0,
+            "v": -0.5
+          },
+          {
+            "index": 1,
+            "v": 0.5
+          },
+          {
+            "index": 2,
+            "v": 1.5
+          },
+          {
+            "index": 3,
+            "v": 2.5
+          },
+          {
+            "index": 4,
+            "v": 3.5
+          },
+          {
+            "index": 5,
+            "v": 4.5
+          },
+          {
+            "index": 6,
+            "v": 5.5
+          },
+          {
+            "index": 7,
+            "v": 6.5
+          },
+          {
+            "index": 8,
+            "v": 7.5
+          }
+        ],
+        "columns": [
+          {
+            "index": 0,
+            "u": 0.2
+          },
+          {
+            "index": 1,
+            "u": 0.732222
+          },
+          {
+            "index": 2,
+            "u": 1.264444
+          },
+          {
+            "index": 3,
+            "u": 1.796667
+          },
+          {
+            "index": 4,
+            "u": 2.328889
+          },
+          {
+            "index": 5,
+            "u": 2.861111
+          },
+          {
+            "index": 6,
+            "u": 3.393333
+          },
+          {
+            "index": 7,
+            "u": 3.925556
+          },
+          {
+            "index": 8,
+            "u": 4.457778
+          },
+          {
+            "index": 9,
+            "u": 4.99
+          }
+        ]
+      }
+    },
+    "roots": [
+      {
+        "x": 271,
+        "y": 72,
+        "row": 0,
+        "column": 2,
+        "v": -0.5,
+        "scale": 0.7318222222222222,
+        "maxHeight": 64
+      },
+      {
+        "x": 295,
+        "y": 76,
+        "row": 0,
+        "column": 3,
+        "v": -0.5,
+        "scale": 0.7385777777777778,
+        "maxHeight": 68
+      },
+      {
+        "x": 219,
+        "y": 78,
+        "row": 1,
+        "column": 1,
+        "v": 0.5,
+        "scale": 0.7419555555555555,
+        "maxHeight": 70
+      },
+      {
+        "x": 242,
+        "y": 82,
+        "row": 1,
+        "column": 2,
+        "v": 0.5,
+        "scale": 0.7487111111111111,
+        "maxHeight": 74
+      },
+      {
+        "x": 164,
+        "y": 85,
+        "row": 2,
+        "column": 0,
+        "v": 1.5,
+        "scale": 0.7537777777777778,
+        "maxHeight": 77
+      },
+      {
+        "x": 267,
+        "y": 87,
+        "row": 1,
+        "column": 3,
+        "v": 0.5,
+        "scale": 0.7571555555555556,
+        "maxHeight": 79
+      },
+      {
+        "x": 187,
+        "y": 89,
+        "row": 2,
+        "column": 1,
+        "v": 1.5,
+        "scale": 0.7605333333333333,
+        "maxHeight": 81
+      },
+      {
+        "x": 293,
+        "y": 91,
+        "row": 1,
+        "column": 4,
+        "v": 0.5,
+        "scale": 0.7639111111111111,
+        "maxHeight": 83
+      },
+      {
+        "x": 211,
+        "y": 94,
+        "row": 2,
+        "column": 2,
+        "v": 1.5,
+        "scale": 0.7689777777777778,
+        "maxHeight": 86
+      },
+      {
+        "x": 129,
+        "y": 97,
+        "row": 3,
+        "column": 0,
+        "v": 2.5,
+        "scale": 0.7740444444444444,
+        "maxHeight": 89
+      },
+      {
+        "x": 236,
+        "y": 99,
+        "row": 2,
+        "column": 3,
+        "v": 1.5,
+        "scale": 0.7774222222222222,
+        "maxHeight": 91
+      },
+      {
+        "x": 152,
+        "y": 102,
+        "row": 3,
+        "column": 1,
+        "v": 2.5,
+        "scale": 0.7824888888888889,
+        "maxHeight": 94
+      },
+      {
+        "x": 263,
+        "y": 104,
+        "row": 2,
+        "column": 4,
+        "v": 1.5,
+        "scale": 0.7858666666666666,
+        "maxHeight": 96
+      },
+      {
+        "x": 176,
+        "y": 107,
+        "row": 3,
+        "column": 2,
+        "v": 2.5,
+        "scale": 0.7909333333333333,
+        "maxHeight": 99
+      },
+      {
+        "x": 291,
+        "y": 109,
+        "row": 2,
+        "column": 5,
+        "v": 1.5,
+        "scale": 0.7943111111111111,
+        "maxHeight": 101
+      },
+      {
+        "x": 90,
+        "y": 110,
+        "row": 4,
+        "column": 0,
+        "v": 3.5,
+        "scale": 0.7959999999999999,
+        "maxHeight": 102
+      },
+      {
+        "x": 201,
+        "y": 112,
+        "row": 3,
+        "column": 3,
+        "v": 2.5,
+        "scale": 0.7993777777777777,
+        "maxHeight": 104
+      },
+      {
+        "x": 113,
+        "y": 115,
+        "row": 4,
+        "column": 1,
+        "v": 3.5,
+        "scale": 0.8044444444444444,
+        "maxHeight": 107
+      },
+      {
+        "x": 228,
+        "y": 118,
+        "row": 3,
+        "column": 4,
+        "v": 2.5,
+        "scale": 0.8095111111111111,
+        "maxHeight": 110
+      },
+      {
+        "x": 137,
+        "y": 121,
+        "row": 4,
+        "column": 2,
+        "v": 3.5,
+        "scale": 0.8145777777777777,
+        "maxHeight": 113
+      },
+      {
+        "x": 46,
+        "y": 124,
+        "row": 5,
+        "column": 0,
+        "v": 4.5,
+        "scale": 0.8196444444444444,
+        "maxHeight": 116
+      },
+      {
+        "x": 257,
+        "y": 124,
+        "row": 3,
+        "column": 5,
+        "v": 2.5,
+        "scale": 0.8196444444444444,
+        "maxHeight": 116
+      },
+      {
+        "x": 163,
+        "y": 128,
+        "row": 4,
+        "column": 3,
+        "v": 3.5,
+        "scale": 0.8264,
+        "maxHeight": 120
+      },
+      {
+        "x": 69,
+        "y": 131,
+        "row": 5,
+        "column": 1,
+        "v": 4.5,
+        "scale": 0.8314666666666666,
+        "maxHeight": 123
+      },
+      {
+        "x": 288,
+        "y": 131,
+        "row": 3,
+        "column": 6,
+        "v": 2.5,
+        "scale": 0.8314666666666666,
+        "maxHeight": 123
+      },
+      {
+        "x": 190,
+        "y": 134,
+        "row": 4,
+        "column": 4,
+        "v": 3.5,
+        "scale": 0.8365333333333334,
+        "maxHeight": 126
+      },
+      {
+        "x": 93,
+        "y": 137,
+        "row": 5,
+        "column": 2,
+        "v": 4.5,
+        "scale": 0.8416,
+        "maxHeight": 129
+      },
+      {
+        "x": 320,
+        "y": 138,
+        "row": 3,
+        "column": 7,
+        "v": 2.5,
+        "scale": 0.8432888888888889,
+        "maxHeight": 130
+      },
+      {
+        "x": 219,
+        "y": 141,
+        "row": 4,
+        "column": 5,
+        "v": 3.5,
+        "scale": 0.8483555555555555,
+        "maxHeight": 133
+      },
+      {
+        "x": 119,
+        "y": 145,
+        "row": 5,
+        "column": 3,
+        "v": 4.5,
+        "scale": 0.855111111111111,
+        "maxHeight": 137
+      },
+      {
+        "x": 20,
+        "y": 148,
+        "row": 6,
+        "column": 1,
+        "v": 5.5,
+        "scale": 0.8601777777777777,
+        "maxHeight": 140
+      },
+      {
+        "x": 251,
+        "y": 149,
+        "row": 4,
+        "column": 6,
+        "v": 3.5,
+        "scale": 0.8618666666666667,
+        "maxHeight": 141
+      },
+      {
+        "x": 147,
+        "y": 152,
+        "row": 5,
+        "column": 4,
+        "v": 4.5,
+        "scale": 0.8669333333333333,
+        "maxHeight": 144
+      },
+      {
+        "x": 44,
+        "y": 156,
+        "row": 6,
+        "column": 2,
+        "v": 5.5,
+        "scale": 0.8736888888888888,
+        "maxHeight": 148
+      },
+      {
+        "x": 284,
+        "y": 157,
+        "row": 4,
+        "column": 7,
+        "v": 3.5,
+        "scale": 0.8753777777777778,
+        "maxHeight": 149
+      },
+      {
+        "x": 177,
+        "y": 161,
+        "row": 5,
+        "column": 5,
+        "v": 4.5,
+        "scale": 0.8821333333333333,
+        "maxHeight": 153
+      },
+      {
+        "x": 70,
+        "y": 164,
+        "row": 6,
+        "column": 3,
+        "v": 5.5,
+        "scale": 0.8872,
+        "maxHeight": 156
+      },
+      {
+        "x": 320,
+        "y": 166,
+        "row": 4,
+        "column": 8,
+        "v": 3.5,
+        "scale": 0.8905777777777777,
+        "maxHeight": 158
+      },
+      {
+        "x": 208,
+        "y": 169,
+        "row": 5,
+        "column": 6,
+        "v": 4.5,
+        "scale": 0.8956444444444445,
+        "maxHeight": 161
+      },
+      {
+        "x": 98,
+        "y": 173,
+        "row": 6,
+        "column": 4,
+        "v": 5.5,
+        "scale": 0.9024,
+        "maxHeight": 165
+      },
+      {
+        "x": 243,
+        "y": 179,
+        "row": 5,
+        "column": 7,
+        "v": 4.5,
+        "scale": 0.9125333333333333,
+        "maxHeight": 171
+      },
+      {
+        "x": 128,
+        "y": 182,
+        "row": 6,
+        "column": 5,
+        "v": 5.5,
+        "scale": 0.9176,
+        "maxHeight": 174
+      },
+      {
+        "x": 14,
+        "y": 186,
+        "row": 7,
+        "column": 3,
+        "v": 6.5,
+        "scale": 0.9243555555555555,
+        "maxHeight": 178
+      },
+      {
+        "x": 280,
+        "y": 189,
+        "row": 5,
+        "column": 8,
+        "v": 4.5,
+        "scale": 0.9294222222222221,
+        "maxHeight": 181
+      },
+      {
+        "x": 160,
+        "y": 193,
+        "row": 6,
+        "column": 6,
+        "v": 5.5,
+        "scale": 0.9361777777777778,
+        "maxHeight": 185
+      },
+      {
+        "x": 42,
+        "y": 196,
+        "row": 7,
+        "column": 4,
+        "v": 6.5,
+        "scale": 0.9412444444444444,
+        "maxHeight": 188
+      },
+      {
+        "x": 320,
+        "y": 197,
+        "row": 5,
+        "column": 9,
+        "v": 4.43,
+        "u": 4.95,
+        "pulledBackFrom": {
+          "x": 320,
+          "y": 200
+        },
+        "scale": 0.9429333333333333,
+        "maxHeight": 189
+      },
+      {
+        "x": 195,
+        "y": 204,
+        "row": 6,
+        "column": 7,
+        "v": 5.5,
+        "scale": 0.9547555555555556,
+        "maxHeight": 196
+      },
+      {
+        "x": 72,
+        "y": 208,
+        "row": 7,
+        "column": 5,
+        "v": 6.5,
+        "scale": 0.9615111111111111,
+        "maxHeight": 200
+      },
+      {
+        "x": 233,
+        "y": 216,
+        "row": 6,
+        "column": 8,
+        "v": 5.5,
+        "scale": 0.9750222222222222,
+        "maxHeight": 208
+      },
+      {
+        "x": 104,
+        "y": 220,
+        "row": 7,
+        "column": 6,
+        "v": 6.5,
+        "scale": 0.9817777777777777,
+        "maxHeight": 212
+      },
+      {
+        "x": 25,
+        "y": 229,
+        "row": 8,
+        "column": 5,
+        "v": 7.23,
+        "pulledBackFrom": {
+          "x": 6,
+          "y": 237
+        },
+        "scale": 0.9969777777777777,
+        "maxHeight": 221
+      },
+      {
+        "x": 274,
+        "y": 229,
+        "row": 6,
+        "column": 9,
+        "v": 5.5,
+        "scale": 0.9969777777777777,
+        "maxHeight": 221
+      },
+      {
+        "x": 139,
+        "y": 233,
+        "row": 7,
+        "column": 7,
+        "v": 6.5,
+        "scale": 1.0037333333333334,
+        "maxHeight": 225
+      },
+      {
+        "x": 55,
+        "y": 243,
+        "row": 8,
+        "column": 6,
+        "v": 7.26,
+        "pulledBackFrom": {
+          "x": 38,
+          "y": 252
+        },
+        "scale": 1.0206222222222223,
+        "maxHeight": 235
+      },
+      {
+        "x": 178,
+        "y": 248,
+        "row": 7,
+        "column": 8,
+        "v": 6.5,
+        "scale": 1.0290666666666666,
+        "maxHeight": 240
+      },
+      {
+        "x": 216,
+        "y": 254,
+        "row": 7,
+        "column": 9,
+        "v": 6.37,
+        "u": 4.85,
+        "pulledBackFrom": {
+          "x": 220,
+          "y": 263
+        },
+        "scale": 1.0392,
+        "maxHeight": 246
+      },
+      {
+        "x": 91,
+        "y": 258,
+        "row": 8,
+        "column": 7,
+        "v": 7.25,
+        "pulledBackFrom": {
+          "x": 74,
+          "y": 268
+        },
+        "scale": 1.0459555555555555,
+        "maxHeight": 250
+      },
+      {
+        "x": 137,
+        "y": 271,
+        "row": 8,
+        "column": 8,
+        "v": 7.15,
+        "pulledBackFrom": {
+          "x": 113,
+          "y": 285
+        },
+        "scale": 1.067911111111111,
+        "maxHeight": 263
+      }
+    ],
+    "stages": [
+      {
+        "phase": "sown",
+        "path": "art/plot/plants/C75/sown.webp",
+        "width": 114,
+        "height": 77,
+        "anchorX": 57,
+        "anchorY": 38.5,
+        "baseScale": 0.09649122807017543,
+        "source": {
+          "path": "assets/plot/crops/C75/sown.png",
+          "bounds": {
+            "left": 103,
+            "top": 122,
+            "width": 114,
+            "height": 77
+          }
+        }
+      },
+      {
+        "phase": "seedling",
+        "path": "art/plot/plants/C75/seedling.webp",
+        "width": 159,
+        "height": 161,
+        "anchorX": 56.5,
+        "anchorY": 160,
+        "baseScale": 0.11180124223602485,
+        "source": {
+          "path": "assets/plot/crops/C75/seedling.png",
+          "bounds": {
+            "left": 81,
+            "top": 80,
+            "width": 159,
+            "height": 161
+          }
+        }
+      },
+      {
+        "phase": "growing",
+        "path": "art/plot/plants/C75/growing.webp",
+        "width": 273,
+        "height": 260,
+        "anchorX": 140,
+        "anchorY": 259,
+        "baseScale": 0.21142857142857144,
+        "source": {
+          "path": "assets/plot/crops/C75/growing.png",
+          "bounds": {
+            "left": 24,
+            "top": 30,
+            "width": 273,
+            "height": 260
+          }
+        }
+      },
+      {
+        "phase": "mature",
+        "path": "art/plot/plants/C75/mature.webp",
+        "width": 280,
+        "height": 229,
+        "anchorX": 138.5,
+        "anchorY": 228,
+        "baseScale": 0.2642857142857143,
+        "source": {
+          "path": "assets/plot/crops/C75/mature.png",
+          "bounds": {
+            "left": 20,
+            "top": 46,
+            "width": 280,
+            "height": 229
+          }
+        }
+      }
+    ]
+  },
+  "C76": {
+    "mode": "individual",
+    "size": "large",
+    "harvestMode": "wholePlant",
+    "planting": {
+      "source": "assets/plot/crop-layout.json#fieldGeometry",
+      "rows": 9,
+      "projection": {
+        "mode": "field-homography",
+        "rowVanishingPoint": [
+          -697.049,
+          -81.083
+        ],
+        "columnVanishingPoint": [
+          866.308,
+          -148.178
+        ],
+        "origin": [
+          203.477,
+          68.01
+        ],
+        "depthPerUnit": -0.0444738,
+        "columnSpacingU": 0.8,
+        "columnInsetU": 0.3,
+        "rows": [
+          {
+            "index": 0,
+            "v": -0.5
+          },
+          {
+            "index": 1,
+            "v": 0.5
+          },
+          {
+            "index": 2,
+            "v": 1.5
+          },
+          {
+            "index": 3,
+            "v": 2.5
+          },
+          {
+            "index": 4,
+            "v": 3.5
+          },
+          {
+            "index": 5,
+            "v": 4.5
+          },
+          {
+            "index": 6,
+            "v": 5.5
+          },
+          {
+            "index": 7,
+            "v": 6.5
+          },
+          {
+            "index": 8,
+            "v": 7.5
+          }
+        ],
+        "columns": [
+          {
+            "index": 0,
+            "u": 0.3
+          },
+          {
+            "index": 1,
+            "u": 1.065
+          },
+          {
+            "index": 2,
+            "u": 1.83
+          },
+          {
+            "index": 3,
+            "u": 2.595
+          },
+          {
+            "index": 4,
+            "u": 3.36
+          },
+          {
+            "index": 5,
+            "u": 4.125
+          },
+          {
+            "index": 6,
+            "u": 4.89
+          }
+        ]
+      }
+    },
+    "roots": [
+      {
+        "x": 262,
+        "y": 70,
+        "row": 0,
+        "column": 1,
+        "v": -0.5,
+        "scale": 0.4354545454545454,
+        "maxHeight": 49.6
+      },
+      {
+        "x": 201,
+        "y": 75,
+        "row": 1,
+        "column": 0,
+        "v": 0.5,
+        "scale": 0.4509090909090909,
+        "maxHeight": 53.6
+      },
+      {
+        "x": 297,
+        "y": 76,
+        "row": 0,
+        "column": 2,
+        "v": -0.5,
+        "scale": 0.454,
+        "maxHeight": 54.400000000000006
+      },
+      {
+        "x": 233,
+        "y": 81,
+        "row": 1,
+        "column": 1,
+        "v": 0.5,
+        "scale": 0.46945454545454546,
+        "maxHeight": 58.400000000000006
+      },
+      {
+        "x": 168,
+        "y": 86,
+        "row": 2,
+        "column": 0,
+        "v": 1.5,
+        "scale": 0.4849090909090909,
+        "maxHeight": 62.400000000000006
+      },
+      {
+        "x": 269,
+        "y": 87,
+        "row": 1,
+        "column": 2,
+        "v": 0.5,
+        "scale": 0.488,
+        "maxHeight": 63.2
+      },
+      {
+        "x": 202,
+        "y": 92,
+        "row": 2,
+        "column": 1,
+        "v": 1.5,
+        "scale": 0.5034545454545455,
+        "maxHeight": 67.2
+      },
+      {
+        "x": 307,
+        "y": 94,
+        "row": 1,
+        "column": 3,
+        "v": 0.5,
+        "scale": 0.5096363636363637,
+        "maxHeight": 68.8
+      },
+      {
+        "x": 133,
+        "y": 98,
+        "row": 3,
+        "column": 0,
+        "v": 2.5,
+        "scale": 0.522,
+        "maxHeight": 72
+      },
+      {
+        "x": 238,
+        "y": 99,
+        "row": 2,
+        "column": 2,
+        "v": 1.5,
+        "scale": 0.525090909090909,
+        "maxHeight": 72.8
+      },
+      {
+        "x": 167,
+        "y": 105,
+        "row": 3,
+        "column": 1,
+        "v": 2.5,
+        "scale": 0.5436363636363637,
+        "maxHeight": 77.60000000000001
+      },
+      {
+        "x": 276,
+        "y": 107,
+        "row": 2,
+        "column": 3,
+        "v": 1.5,
+        "scale": 0.5498181818181818,
+        "maxHeight": 79.2
+      },
+      {
+        "x": 94,
+        "y": 111,
+        "row": 4,
+        "column": 0,
+        "v": 3.5,
+        "scale": 0.5621818181818182,
+        "maxHeight": 82.4
+      },
+      {
+        "x": 203,
+        "y": 113,
+        "row": 3,
+        "column": 2,
+        "v": 2.5,
+        "scale": 0.5683636363636364,
+        "maxHeight": 84
+      },
+      {
+        "x": 319,
+        "y": 115,
+        "row": 2,
+        "column": 4,
+        "v": 1.5,
+        "scale": 0.5745454545454546,
+        "maxHeight": 85.60000000000001
+      },
+      {
+        "x": 128,
+        "y": 119,
+        "row": 4,
+        "column": 1,
+        "v": 3.5,
+        "scale": 0.5869090909090909,
+        "maxHeight": 88.80000000000001
+      },
+      {
+        "x": 243,
+        "y": 121,
+        "row": 3,
+        "column": 3,
+        "v": 2.5,
+        "scale": 0.5930909090909091,
+        "maxHeight": 90.4
+      },
+      {
+        "x": 50,
+        "y": 126,
+        "row": 5,
+        "column": 0,
+        "v": 4.5,
+        "scale": 0.6085454545454546,
+        "maxHeight": 94.4
+      },
+      {
+        "x": 164,
+        "y": 128,
+        "row": 4,
+        "column": 2,
+        "v": 3.5,
+        "scale": 0.6147272727272728,
+        "maxHeight": 96
+      },
+      {
+        "x": 286,
+        "y": 131,
+        "row": 3,
+        "column": 4,
+        "v": 2.5,
+        "scale": 0.624,
+        "maxHeight": 98.4
+      },
+      {
+        "x": 84,
+        "y": 135,
+        "row": 5,
+        "column": 1,
+        "v": 4.5,
+        "scale": 0.6363636363636364,
+        "maxHeight": 101.60000000000001
+      },
+      {
+        "x": 205,
+        "y": 138,
+        "row": 4,
+        "column": 3,
+        "v": 3.5,
+        "scale": 0.6456363636363637,
+        "maxHeight": 104
+      },
+      {
+        "x": 1,
+        "y": 142,
+        "row": 6,
+        "column": 0,
+        "v": 5.5,
+        "scale": 0.658,
+        "maxHeight": 107.2
+      },
+      {
+        "x": 121,
+        "y": 145,
+        "row": 5,
+        "column": 2,
+        "v": 4.5,
+        "scale": 0.6672727272727274,
+        "maxHeight": 109.60000000000001
+      },
+      {
+        "x": 249,
+        "y": 148,
+        "row": 4,
+        "column": 4,
+        "v": 3.5,
+        "scale": 0.6765454545454546,
+        "maxHeight": 112
+      },
+      {
+        "x": 35,
+        "y": 153,
+        "row": 6,
+        "column": 1,
+        "v": 5.5,
+        "scale": 0.6920000000000001,
+        "maxHeight": 116
+      },
+      {
+        "x": 162,
+        "y": 156,
+        "row": 5,
+        "column": 3,
+        "v": 4.5,
+        "scale": 0.7012727272727273,
+        "maxHeight": 118.4
+      },
+      {
+        "x": 297,
+        "y": 160,
+        "row": 4,
+        "column": 5,
+        "v": 3.5,
+        "scale": 0.7136363636363636,
+        "maxHeight": 121.60000000000001
+      },
+      {
+        "x": 72,
+        "y": 164,
+        "row": 6,
+        "column": 2,
+        "v": 5.5,
+        "scale": 0.7260000000000001,
+        "maxHeight": 124.80000000000001
+      },
+      {
+        "x": 206,
+        "y": 169,
+        "row": 5,
+        "column": 4,
+        "v": 4.5,
+        "scale": 0.7414545454545455,
+        "maxHeight": 128.8
+      },
+      {
+        "x": 113,
+        "y": 178,
+        "row": 6,
+        "column": 3,
+        "v": 5.5,
+        "scale": 0.7692727272727273,
+        "maxHeight": 136
+      },
+      {
+        "x": 256,
+        "y": 183,
+        "row": 5,
+        "column": 5,
+        "v": 4.5,
+        "scale": 0.7847272727272728,
+        "maxHeight": 140
+      },
+      {
+        "x": 16,
+        "y": 187,
+        "row": 7,
+        "column": 2,
+        "v": 6.5,
+        "scale": 0.7970909090909092,
+        "maxHeight": 143.20000000000002
+      },
+      {
+        "x": 158,
+        "y": 192,
+        "row": 6,
+        "column": 4,
+        "v": 5.5,
+        "scale": 0.8125454545454546,
+        "maxHeight": 147.20000000000002
+      },
+      {
+        "x": 316,
+        "y": 196,
+        "row": 5,
+        "column": 6,
+        "v": 4.41,
+        "pulledBackFrom": {
+          "x": 312,
+          "y": 198
+        },
+        "scale": 0.824909090909091,
+        "maxHeight": 150.4
+      },
+      {
+        "x": 56,
+        "y": 202,
+        "row": 7,
+        "column": 3,
+        "v": 6.5,
+        "scale": 0.8434545454545456,
+        "maxHeight": 155.20000000000002
+      },
+      {
+        "x": 209,
+        "y": 208,
+        "row": 6,
+        "column": 5,
+        "v": 5.5,
+        "scale": 0.8620000000000001,
+        "maxHeight": 160
+      },
+      {
+        "x": 102,
+        "y": 219,
+        "row": 7,
+        "column": 4,
+        "v": 6.5,
+        "scale": 0.8960000000000001,
+        "maxHeight": 168.8
+      },
+      {
+        "x": 266,
+        "y": 227,
+        "row": 6,
+        "column": 6,
+        "v": 5.5,
+        "scale": 0.9207272727272728,
+        "maxHeight": 175.20000000000002
+      },
+      {
+        "x": 153,
+        "y": 238,
+        "row": 7,
+        "column": 5,
+        "v": 6.5,
+        "scale": 0.9547272727272729,
+        "maxHeight": 184
+      },
+      {
+        "x": 53,
+        "y": 243,
+        "row": 8,
+        "column": 4,
+        "v": 7.26,
+        "pulledBackFrom": {
+          "x": 36,
+          "y": 251
+        },
+        "scale": 0.9701818181818183,
+        "maxHeight": 188
+      },
+      {
+        "x": 233,
+        "y": 247,
+        "row": 7,
+        "column": 6,
+        "v": 6.13,
+        "pulledBackFrom": {
+          "x": 212,
+          "y": 260
+        },
+        "scale": 0.9825454545454546,
+        "maxHeight": 191.20000000000002
+      },
+      {
+        "x": 102,
+        "y": 266,
+        "row": 8,
+        "column": 5,
+        "v": 7.3,
+        "pulledBackFrom": {
+          "x": 88,
+          "y": 274
+        },
+        "scale": 1.0412727272727273,
+        "maxHeight": 206.4
+      },
+      {
+        "x": 151,
+        "y": 276,
+        "row": 8,
+        "column": 6,
+        "v": 7.14,
+        "u": 4.63,
+        "pulledBackFrom": {
+          "x": 147,
+          "y": 301
+        },
+        "scale": 1.0721818181818183,
+        "maxHeight": 214.4
+      }
+    ],
+    "stages": [
+      {
+        "phase": "sown",
+        "path": "art/plot/plants/C76/sown.webp",
+        "width": 86,
+        "height": 63,
+        "anchorX": 43,
+        "anchorY": 31.5,
+        "baseScale": 0.12698412698412698,
+        "source": {
+          "path": "assets/plot/crops/C76/sown.png",
+          "bounds": {
+            "left": 117,
+            "top": 129,
+            "width": 86,
+            "height": 63
+          }
+        }
+      },
+      {
+        "phase": "seedling",
+        "path": "art/plot/plants/C76/seedling.webp",
+        "width": 185,
+        "height": 150,
+        "anchorX": 76.5,
+        "anchorY": 149,
+        "baseScale": 0.0972972972972973,
+        "source": {
+          "path": "assets/plot/crops/C76/seedling.png",
+          "bounds": {
+            "left": 68,
+            "top": 85,
+            "width": 185,
+            "height": 150
+          }
+        }
+      },
+      {
+        "phase": "growing",
+        "path": "art/plot/plants/C76/growing.webp",
+        "width": 255,
+        "height": 274,
+        "anchorX": 146.5,
+        "anchorY": 273,
+        "baseScale": 0.3548235294117647,
+        "source": {
+          "path": "assets/plot/crops/C76/growing.png",
+          "bounds": {
+            "left": 33,
+            "top": 23,
+            "width": 255,
+            "height": 274
+          }
+        }
+      },
+      {
+        "phase": "mature",
+        "path": "art/plot/plants/C76/mature.webp",
+        "width": 280,
+        "height": 239,
+        "anchorX": 100.5,
+        "anchorY": 238,
+        "baseScale": 0.4142857142857143,
+        "source": {
+          "path": "assets/plot/crops/C76/mature.png",
+          "bounds": {
+            "left": 20,
+            "top": 41,
+            "width": 280,
+            "height": 239
+          }
+        }
+      }
+    ]
+  },
+  "C77": {
+    "mode": "individual",
+    "size": "medium",
+    "harvestMode": "wholePlant",
+    "planting": {
+      "source": "assets/plot/crop-layout.json#fieldGeometry",
+      "rows": 9,
+      "projection": {
+        "mode": "field-homography",
+        "rowVanishingPoint": [
+          -697.049,
+          -81.083
+        ],
+        "columnVanishingPoint": [
+          866.308,
+          -148.178
+        ],
+        "origin": [
+          203.477,
+          68.01
+        ],
+        "depthPerUnit": -0.0444738,
+        "columnSpacingU": 0.55,
+        "columnInsetU": 0.2,
+        "rows": [
+          {
+            "index": 0,
+            "v": -0.5
+          },
+          {
+            "index": 1,
+            "v": 0.5
+          },
+          {
+            "index": 2,
+            "v": 1.5
+          },
+          {
+            "index": 3,
+            "v": 2.5
+          },
+          {
+            "index": 4,
+            "v": 3.5
+          },
+          {
+            "index": 5,
+            "v": 4.5
+          },
+          {
+            "index": 6,
+            "v": 5.5
+          },
+          {
+            "index": 7,
+            "v": 6.5
+          },
+          {
+            "index": 8,
+            "v": 7.5
+          }
+        ],
+        "columns": [
+          {
+            "index": 0,
+            "u": 0.2
+          },
+          {
+            "index": 1,
+            "u": 0.732222
+          },
+          {
+            "index": 2,
+            "u": 1.264444
+          },
+          {
+            "index": 3,
+            "u": 1.796667
+          },
+          {
+            "index": 4,
+            "u": 2.328889
+          },
+          {
+            "index": 5,
+            "u": 2.861111
+          },
+          {
+            "index": 6,
+            "u": 3.393333
+          },
+          {
+            "index": 7,
+            "u": 3.925556
+          },
+          {
+            "index": 8,
+            "u": 4.457778
+          },
+          {
+            "index": 9,
+            "u": 4.99
+          }
+        ]
+      }
+    },
+    "roots": [
+      {
+        "x": 271,
+        "y": 72,
+        "row": 0,
+        "column": 2,
+        "v": -0.5,
+        "scale": 0.7318222222222222,
+        "maxHeight": 64
+      },
+      {
+        "x": 295,
+        "y": 76,
+        "row": 0,
+        "column": 3,
+        "v": -0.5,
+        "scale": 0.7385777777777778,
+        "maxHeight": 68
+      },
+      {
+        "x": 219,
+        "y": 78,
+        "row": 1,
+        "column": 1,
+        "v": 0.5,
+        "scale": 0.7419555555555555,
+        "maxHeight": 70
+      },
+      {
+        "x": 242,
+        "y": 82,
+        "row": 1,
+        "column": 2,
+        "v": 0.5,
+        "scale": 0.7487111111111111,
+        "maxHeight": 74
+      },
+      {
+        "x": 164,
+        "y": 85,
+        "row": 2,
+        "column": 0,
+        "v": 1.5,
+        "scale": 0.7537777777777778,
+        "maxHeight": 77
+      },
+      {
+        "x": 267,
+        "y": 87,
+        "row": 1,
+        "column": 3,
+        "v": 0.5,
+        "scale": 0.7571555555555556,
+        "maxHeight": 79
+      },
+      {
+        "x": 187,
+        "y": 89,
+        "row": 2,
+        "column": 1,
+        "v": 1.5,
+        "scale": 0.7605333333333333,
+        "maxHeight": 81
+      },
+      {
+        "x": 293,
+        "y": 91,
+        "row": 1,
+        "column": 4,
+        "v": 0.5,
+        "scale": 0.7639111111111111,
+        "maxHeight": 83
+      },
+      {
+        "x": 211,
+        "y": 94,
+        "row": 2,
+        "column": 2,
+        "v": 1.5,
+        "scale": 0.7689777777777778,
+        "maxHeight": 86
+      },
+      {
+        "x": 129,
+        "y": 97,
+        "row": 3,
+        "column": 0,
+        "v": 2.5,
+        "scale": 0.7740444444444444,
+        "maxHeight": 89
+      },
+      {
+        "x": 236,
+        "y": 99,
+        "row": 2,
+        "column": 3,
+        "v": 1.5,
+        "scale": 0.7774222222222222,
+        "maxHeight": 91
+      },
+      {
+        "x": 152,
+        "y": 102,
+        "row": 3,
+        "column": 1,
+        "v": 2.5,
+        "scale": 0.7824888888888889,
+        "maxHeight": 94
+      },
+      {
+        "x": 263,
+        "y": 104,
+        "row": 2,
+        "column": 4,
+        "v": 1.5,
+        "scale": 0.7858666666666666,
+        "maxHeight": 96
+      },
+      {
+        "x": 176,
+        "y": 107,
+        "row": 3,
+        "column": 2,
+        "v": 2.5,
+        "scale": 0.7909333333333333,
+        "maxHeight": 99
+      },
+      {
+        "x": 291,
+        "y": 109,
+        "row": 2,
+        "column": 5,
+        "v": 1.5,
+        "scale": 0.7943111111111111,
+        "maxHeight": 101
+      },
+      {
+        "x": 90,
+        "y": 110,
+        "row": 4,
+        "column": 0,
+        "v": 3.5,
+        "scale": 0.7959999999999999,
+        "maxHeight": 102
+      },
+      {
+        "x": 201,
+        "y": 112,
+        "row": 3,
+        "column": 3,
+        "v": 2.5,
+        "scale": 0.7993777777777777,
+        "maxHeight": 104
+      },
+      {
+        "x": 113,
+        "y": 115,
+        "row": 4,
+        "column": 1,
+        "v": 3.5,
+        "scale": 0.8044444444444444,
+        "maxHeight": 107
+      },
+      {
+        "x": 228,
+        "y": 118,
+        "row": 3,
+        "column": 4,
+        "v": 2.5,
+        "scale": 0.8095111111111111,
+        "maxHeight": 110
+      },
+      {
+        "x": 137,
+        "y": 121,
+        "row": 4,
+        "column": 2,
+        "v": 3.5,
+        "scale": 0.8145777777777777,
+        "maxHeight": 113
+      },
+      {
+        "x": 46,
+        "y": 124,
+        "row": 5,
+        "column": 0,
+        "v": 4.5,
+        "scale": 0.8196444444444444,
+        "maxHeight": 116
+      },
+      {
+        "x": 257,
+        "y": 124,
+        "row": 3,
+        "column": 5,
+        "v": 2.5,
+        "scale": 0.8196444444444444,
+        "maxHeight": 116
+      },
+      {
+        "x": 163,
+        "y": 128,
+        "row": 4,
+        "column": 3,
+        "v": 3.5,
+        "scale": 0.8264,
+        "maxHeight": 120
+      },
+      {
+        "x": 69,
+        "y": 131,
+        "row": 5,
+        "column": 1,
+        "v": 4.5,
+        "scale": 0.8314666666666666,
+        "maxHeight": 123
+      },
+      {
+        "x": 288,
+        "y": 131,
+        "row": 3,
+        "column": 6,
+        "v": 2.5,
+        "scale": 0.8314666666666666,
+        "maxHeight": 123
+      },
+      {
+        "x": 190,
+        "y": 134,
+        "row": 4,
+        "column": 4,
+        "v": 3.5,
+        "scale": 0.8365333333333334,
+        "maxHeight": 126
+      },
+      {
+        "x": 93,
+        "y": 137,
+        "row": 5,
+        "column": 2,
+        "v": 4.5,
+        "scale": 0.8416,
+        "maxHeight": 129
+      },
+      {
+        "x": 320,
+        "y": 138,
+        "row": 3,
+        "column": 7,
+        "v": 2.5,
+        "scale": 0.8432888888888889,
+        "maxHeight": 130
+      },
+      {
+        "x": 219,
+        "y": 141,
+        "row": 4,
+        "column": 5,
+        "v": 3.5,
+        "scale": 0.8483555555555555,
+        "maxHeight": 133
+      },
+      {
+        "x": 119,
+        "y": 145,
+        "row": 5,
+        "column": 3,
+        "v": 4.5,
+        "scale": 0.855111111111111,
+        "maxHeight": 137
+      },
+      {
+        "x": 20,
+        "y": 148,
+        "row": 6,
+        "column": 1,
+        "v": 5.5,
+        "scale": 0.8601777777777777,
+        "maxHeight": 140
+      },
+      {
+        "x": 251,
+        "y": 149,
+        "row": 4,
+        "column": 6,
+        "v": 3.5,
+        "scale": 0.8618666666666667,
+        "maxHeight": 141
+      },
+      {
+        "x": 147,
+        "y": 152,
+        "row": 5,
+        "column": 4,
+        "v": 4.5,
+        "scale": 0.8669333333333333,
+        "maxHeight": 144
+      },
+      {
+        "x": 44,
+        "y": 156,
+        "row": 6,
+        "column": 2,
+        "v": 5.5,
+        "scale": 0.8736888888888888,
+        "maxHeight": 148
+      },
+      {
+        "x": 284,
+        "y": 157,
+        "row": 4,
+        "column": 7,
+        "v": 3.5,
+        "scale": 0.8753777777777778,
+        "maxHeight": 149
+      },
+      {
+        "x": 177,
+        "y": 161,
+        "row": 5,
+        "column": 5,
+        "v": 4.5,
+        "scale": 0.8821333333333333,
+        "maxHeight": 153
+      },
+      {
+        "x": 70,
+        "y": 164,
+        "row": 6,
+        "column": 3,
+        "v": 5.5,
+        "scale": 0.8872,
+        "maxHeight": 156
+      },
+      {
+        "x": 320,
+        "y": 166,
+        "row": 4,
+        "column": 8,
+        "v": 3.5,
+        "scale": 0.8905777777777777,
+        "maxHeight": 158
+      },
+      {
+        "x": 208,
+        "y": 169,
+        "row": 5,
+        "column": 6,
+        "v": 4.5,
+        "scale": 0.8956444444444445,
+        "maxHeight": 161
+      },
+      {
+        "x": 98,
+        "y": 173,
+        "row": 6,
+        "column": 4,
+        "v": 5.5,
+        "scale": 0.9024,
+        "maxHeight": 165
+      },
+      {
+        "x": 243,
+        "y": 179,
+        "row": 5,
+        "column": 7,
+        "v": 4.5,
+        "scale": 0.9125333333333333,
+        "maxHeight": 171
+      },
+      {
+        "x": 128,
+        "y": 182,
+        "row": 6,
+        "column": 5,
+        "v": 5.5,
+        "scale": 0.9176,
+        "maxHeight": 174
+      },
+      {
+        "x": 14,
+        "y": 186,
+        "row": 7,
+        "column": 3,
+        "v": 6.5,
+        "scale": 0.9243555555555555,
+        "maxHeight": 178
+      },
+      {
+        "x": 280,
+        "y": 189,
+        "row": 5,
+        "column": 8,
+        "v": 4.5,
+        "scale": 0.9294222222222221,
+        "maxHeight": 181
+      },
+      {
+        "x": 160,
+        "y": 193,
+        "row": 6,
+        "column": 6,
+        "v": 5.5,
+        "scale": 0.9361777777777778,
+        "maxHeight": 185
+      },
+      {
+        "x": 42,
+        "y": 196,
+        "row": 7,
+        "column": 4,
+        "v": 6.5,
+        "scale": 0.9412444444444444,
+        "maxHeight": 188
+      },
+      {
+        "x": 320,
+        "y": 197,
+        "row": 5,
+        "column": 9,
+        "v": 4.43,
+        "u": 4.95,
+        "pulledBackFrom": {
+          "x": 320,
+          "y": 200
+        },
+        "scale": 0.9429333333333333,
+        "maxHeight": 189
+      },
+      {
+        "x": 195,
+        "y": 204,
+        "row": 6,
+        "column": 7,
+        "v": 5.5,
+        "scale": 0.9547555555555556,
+        "maxHeight": 196
+      },
+      {
+        "x": 72,
+        "y": 208,
+        "row": 7,
+        "column": 5,
+        "v": 6.5,
+        "scale": 0.9615111111111111,
+        "maxHeight": 200
+      },
+      {
+        "x": 233,
+        "y": 216,
+        "row": 6,
+        "column": 8,
+        "v": 5.5,
+        "scale": 0.9750222222222222,
+        "maxHeight": 208
+      },
+      {
+        "x": 104,
+        "y": 220,
+        "row": 7,
+        "column": 6,
+        "v": 6.5,
+        "scale": 0.9817777777777777,
+        "maxHeight": 212
+      },
+      {
+        "x": 25,
+        "y": 229,
+        "row": 8,
+        "column": 5,
+        "v": 7.23,
+        "pulledBackFrom": {
+          "x": 6,
+          "y": 237
+        },
+        "scale": 0.9969777777777777,
+        "maxHeight": 221
+      },
+      {
+        "x": 274,
+        "y": 229,
+        "row": 6,
+        "column": 9,
+        "v": 5.5,
+        "scale": 0.9969777777777777,
+        "maxHeight": 221
+      },
+      {
+        "x": 139,
+        "y": 233,
+        "row": 7,
+        "column": 7,
+        "v": 6.5,
+        "scale": 1.0037333333333334,
+        "maxHeight": 225
+      },
+      {
+        "x": 55,
+        "y": 243,
+        "row": 8,
+        "column": 6,
+        "v": 7.26,
+        "pulledBackFrom": {
+          "x": 38,
+          "y": 252
+        },
+        "scale": 1.0206222222222223,
+        "maxHeight": 235
+      },
+      {
+        "x": 178,
+        "y": 248,
+        "row": 7,
+        "column": 8,
+        "v": 6.5,
+        "scale": 1.0290666666666666,
+        "maxHeight": 240
+      },
+      {
+        "x": 216,
+        "y": 254,
+        "row": 7,
+        "column": 9,
+        "v": 6.37,
+        "u": 4.85,
+        "pulledBackFrom": {
+          "x": 220,
+          "y": 263
+        },
+        "scale": 1.0392,
+        "maxHeight": 246
+      },
+      {
+        "x": 91,
+        "y": 258,
+        "row": 8,
+        "column": 7,
+        "v": 7.25,
+        "pulledBackFrom": {
+          "x": 74,
+          "y": 268
+        },
+        "scale": 1.0459555555555555,
+        "maxHeight": 250
+      },
+      {
+        "x": 137,
+        "y": 271,
+        "row": 8,
+        "column": 8,
+        "v": 7.15,
+        "pulledBackFrom": {
+          "x": 113,
+          "y": 285
+        },
+        "scale": 1.067911111111111,
+        "maxHeight": 263
+      }
+    ],
+    "stages": [
+      {
+        "phase": "sown",
+        "path": "art/plot/plants/C77/sown.webp",
+        "width": 100,
+        "height": 96,
+        "anchorX": 50,
+        "anchorY": 48,
+        "baseScale": 0.08333333333333333,
+        "source": {
+          "path": "assets/plot/crops/C77/sown.png",
+          "bounds": {
+            "left": 110,
+            "top": 112,
+            "width": 100,
+            "height": 96
+          }
+        }
+      },
+      {
+        "phase": "seedling",
+        "path": "art/plot/plants/C77/seedling.webp",
+        "width": 208,
+        "height": 155,
+        "anchorX": 96,
+        "anchorY": 154,
+        "baseScale": 0.08653846153846154,
+        "source": {
+          "path": "assets/plot/crops/C77/seedling.png",
+          "bounds": {
+            "left": 56,
+            "top": 83,
+            "width": 208,
+            "height": 155
+          }
+        }
+      },
+      {
+        "phase": "growing",
+        "path": "art/plot/plants/C77/growing.webp",
+        "width": 280,
+        "height": 235,
+        "anchorX": 134.5,
+        "anchorY": 234,
+        "baseScale": 0.20614285714285713,
+        "source": {
+          "path": "assets/plot/crops/C77/growing.png",
+          "bounds": {
+            "left": 20,
+            "top": 43,
+            "width": 280,
+            "height": 235
+          }
+        }
+      },
+      {
+        "phase": "mature",
+        "path": "art/plot/plants/C77/mature.webp",
+        "width": 280,
+        "height": 231,
+        "anchorX": 151,
+        "anchorY": 230,
+        "baseScale": 0.2642857142857143,
+        "source": {
+          "path": "assets/plot/crops/C77/mature.png",
+          "bounds": {
+            "left": 20,
+            "top": 45,
+            "width": 280,
+            "height": 231
+          }
+        }
+      }
+    ]
+  },
+  "C78": {
+    "mode": "individual",
+    "size": "small",
+    "harvestMode": "wholePlant",
+    "planting": {
+      "source": "assets/plot/furrows.json",
+      "rows": 9,
+      "projection": {
+        "mode": "original-roots"
+      }
+    },
+    "roots": [
+      {
+        "x": 221,
+        "y": 67,
+        "row": 0,
+        "column": 0,
+        "scale": 0.7233777777777778,
+        "maxHeight": 59
+      },
+      {
+        "x": 262,
+        "y": 71,
+        "row": 0,
+        "column": 1,
+        "scale": 0.7301333333333333,
+        "maxHeight": 63
+      },
+      {
+        "x": 187,
+        "y": 75,
+        "row": 1,
+        "column": 0,
+        "scale": 0.7368888888888888,
+        "maxHeight": 67
+      },
+      {
+        "x": 303,
+        "y": 78,
+        "row": 0,
+        "column": 2,
+        "scale": 0.7419555555555555,
+        "maxHeight": 70
+      },
+      {
+        "x": 225,
+        "y": 79,
+        "row": 1,
+        "column": 1,
+        "scale": 0.7436444444444444,
+        "maxHeight": 71
+      },
+      {
+        "x": 150,
+        "y": 86,
+        "row": 2,
+        "column": 0,
+        "scale": 0.7554666666666666,
+        "maxHeight": 78
+      },
+      {
+        "x": 263,
+        "y": 86,
+        "row": 1,
+        "column": 2,
+        "scale": 0.7554666666666666,
+        "maxHeight": 78
+      },
+      {
+        "x": 188,
+        "y": 89,
+        "row": 2,
+        "column": 1,
+        "scale": 0.7605333333333333,
+        "maxHeight": 81
+      },
+      {
+        "x": 301,
+        "y": 93,
+        "row": 1,
+        "column": 3,
+        "scale": 0.7672888888888889,
+        "maxHeight": 85
+      },
+      {
+        "x": 113,
+        "y": 97,
+        "row": 3,
+        "column": 0,
+        "scale": 0.7740444444444444,
+        "maxHeight": 89
+      },
+      {
+        "x": 226,
+        "y": 98,
+        "row": 2,
+        "column": 2,
+        "scale": 0.7757333333333333,
+        "maxHeight": 90
+      },
+      {
+        "x": 160,
+        "y": 104,
+        "row": 3,
+        "column": 1,
+        "scale": 0.7858666666666666,
+        "maxHeight": 96
+      },
+      {
+        "x": 264,
+        "y": 105,
+        "row": 2,
+        "column": 3,
+        "scale": 0.7875555555555556,
+        "maxHeight": 97
+      },
+      {
+        "x": 94,
+        "y": 108,
+        "row": 4,
+        "column": 0,
+        "scale": 0.7926222222222222,
+        "maxHeight": 100
+      },
+      {
+        "x": 302,
+        "y": 112,
+        "row": 2,
+        "column": 4,
+        "scale": 0.7993777777777777,
+        "maxHeight": 104
+      },
+      {
+        "x": 207,
+        "y": 114,
+        "row": 3,
+        "column": 2,
+        "scale": 0.8027555555555556,
+        "maxHeight": 106
+      },
+      {
+        "x": 135,
+        "y": 117,
+        "row": 4,
+        "column": 1,
+        "scale": 0.8078222222222222,
+        "maxHeight": 109
+      },
+      {
+        "x": 254,
+        "y": 125,
+        "row": 3,
+        "column": 3,
+        "scale": 0.8213333333333332,
+        "maxHeight": 117
+      },
+      {
+        "x": 33,
+        "y": 126,
+        "row": 5,
+        "column": 0,
+        "scale": 0.8230222222222222,
+        "maxHeight": 118
+      },
+      {
+        "x": 176,
+        "y": 128,
+        "row": 4,
+        "column": 2,
+        "scale": 0.8264,
+        "maxHeight": 120
+      },
+      {
+        "x": 77,
+        "y": 134,
+        "row": 5,
+        "column": 1,
+        "scale": 0.8365333333333334,
+        "maxHeight": 126
+      },
+      {
+        "x": 301,
+        "y": 136,
+        "row": 3,
+        "column": 4,
+        "scale": 0.839911111111111,
+        "maxHeight": 128
+      },
+      {
+        "x": 217,
+        "y": 142,
+        "row": 4,
+        "column": 3,
+        "scale": 0.8500444444444444,
+        "maxHeight": 134
+      },
+      {
+        "x": 121,
+        "y": 146,
+        "row": 5,
+        "column": 2,
+        "scale": 0.8568,
+        "maxHeight": 138
+      },
+      {
+        "x": 25,
+        "y": 151,
+        "row": 6,
+        "column": 0,
+        "scale": 0.8652444444444445,
+        "maxHeight": 143
+      },
+      {
+        "x": 258,
+        "y": 153,
+        "row": 4,
+        "column": 4,
+        "scale": 0.8686222222222222,
+        "maxHeight": 145
+      },
+      {
+        "x": 165,
+        "y": 158,
+        "row": 5,
+        "column": 3,
+        "scale": 0.8770666666666667,
+        "maxHeight": 150
+      },
+      {
+        "x": 68,
+        "y": 164,
+        "row": 6,
+        "column": 1,
+        "scale": 0.8872,
+        "maxHeight": 156
+      },
+      {
+        "x": 299,
+        "y": 164,
+        "row": 4,
+        "column": 5,
+        "scale": 0.8872,
+        "maxHeight": 156
+      },
+      {
+        "x": 209,
+        "y": 171,
+        "row": 5,
+        "column": 4,
+        "scale": 0.8990222222222222,
+        "maxHeight": 163
+      },
+      {
+        "x": 111,
+        "y": 176,
+        "row": 6,
+        "column": 2,
+        "scale": 0.9074666666666666,
+        "maxHeight": 168
+      },
+      {
+        "x": 23,
+        "y": 183,
+        "row": 7,
+        "column": 0,
+        "scale": 0.9192888888888888,
+        "maxHeight": 175
+      },
+      {
+        "x": 253,
+        "y": 185,
+        "row": 5,
+        "column": 5,
+        "scale": 0.9226666666666666,
+        "maxHeight": 177
+      },
+      {
+        "x": 297,
+        "y": 198,
+        "row": 5,
+        "column": 6,
+        "scale": 0.9446222222222223,
+        "maxHeight": 190
+      },
+      {
+        "x": 69,
+        "y": 204,
+        "row": 7,
+        "column": 1,
+        "scale": 0.9547555555555556,
+        "maxHeight": 196
+      },
+      {
+        "x": 197,
+        "y": 204,
+        "row": 6,
+        "column": 3,
+        "scale": 0.9547555555555556,
+        "maxHeight": 196
+      },
+      {
+        "x": 240,
+        "y": 216,
+        "row": 6,
+        "column": 4,
+        "scale": 0.9750222222222222,
+        "maxHeight": 208
+      },
+      {
+        "x": 115,
+        "y": 219,
+        "row": 7,
+        "column": 2,
+        "scale": 0.9800888888888888,
+        "maxHeight": 211
+      },
+      {
+        "x": 283,
+        "y": 220,
+        "row": 6,
+        "column": 5,
+        "scale": 0.9817777777777777,
+        "maxHeight": 212
+      },
+      {
+        "x": 24,
+        "y": 230,
+        "row": 8,
+        "column": 0,
+        "scale": 0.9986666666666666,
+        "maxHeight": 222
+      },
+      {
+        "x": 161,
+        "y": 233,
+        "row": 7,
+        "column": 3,
+        "scale": 1.0037333333333334,
+        "maxHeight": 225
+      },
+      {
+        "x": 64,
+        "y": 245,
+        "row": 8,
+        "column": 1,
+        "scale": 1.024,
+        "maxHeight": 237
+      },
+      {
+        "x": 207,
+        "y": 246,
+        "row": 7,
+        "column": 4,
+        "scale": 1.0256888888888889,
+        "maxHeight": 238
+      },
+      {
+        "x": 253,
+        "y": 253,
+        "row": 7,
+        "column": 5,
+        "scale": 1.037511111111111,
+        "maxHeight": 245
+      },
+      {
+        "x": 104,
+        "y": 263,
+        "row": 8,
+        "column": 2,
+        "scale": 1.0544,
+        "maxHeight": 255
+      },
+      {
+        "x": 144,
+        "y": 276,
+        "row": 8,
+        "column": 3,
+        "scale": 1.0763555555555555,
+        "maxHeight": 268
+      },
+      {
+        "x": 184,
+        "y": 281,
+        "row": 8,
+        "column": 4,
+        "scale": 1.0848,
+        "maxHeight": 273
+      }
+    ],
+    "stages": [
+      {
+        "phase": "sown",
+        "path": "art/plot/plants/C78/sown.webp",
+        "width": 115,
+        "height": 48,
+        "anchorX": 57.5,
+        "anchorY": 24,
+        "baseScale": 0.09565217391304348,
+        "source": {
+          "path": "assets/plot/crops/C78/sown.png",
+          "bounds": {
+            "left": 103,
+            "top": 136,
+            "width": 115,
+            "height": 48
+          }
+        }
+      },
+      {
+        "phase": "seedling",
+        "path": "art/plot/plants/C78/seedling.webp",
+        "width": 196,
+        "height": 122,
+        "anchorX": 97.5,
+        "anchorY": 121,
+        "baseScale": 0.09183673469387756,
+        "source": {
+          "path": "assets/plot/crops/C78/seedling.png",
+          "bounds": {
+            "left": 62,
+            "top": 99,
+            "width": 196,
+            "height": 122
+          }
+        }
+      },
+      {
+        "phase": "growing",
+        "path": "art/plot/plants/C78/growing.webp",
+        "width": 196,
+        "height": 280,
+        "anchorX": 94.5,
+        "anchorY": 279,
+        "baseScale": 0.13185714285714287,
+        "source": {
+          "path": "assets/plot/crops/C78/growing.png",
+          "bounds": {
+            "left": 62,
+            "top": 20,
+            "width": 196,
+            "height": 280
+          }
+        }
+      },
+      {
+        "phase": "mature",
+        "path": "art/plot/plants/C78/mature.webp",
+        "width": 168,
+        "height": 280,
+        "anchorX": 83,
+        "anchorY": 279,
+        "baseScale": 0.18571428571428572,
+        "source": {
+          "path": "assets/plot/crops/C78/mature.png",
+          "bounds": {
+            "left": 76,
+            "top": 20,
+            "width": 168,
+            "height": 280
+          }
+        }
+      }
+    ]
+  },
+  "C79": {
+    "mode": "individual",
+    "size": "medium",
+    "harvestMode": "wholePlant",
+    "planting": {
+      "source": "assets/plot/crop-layout.json#fieldGeometry",
+      "rows": 9,
+      "projection": {
+        "mode": "field-homography",
+        "rowVanishingPoint": [
+          -697.049,
+          -81.083
+        ],
+        "columnVanishingPoint": [
+          866.308,
+          -148.178
+        ],
+        "origin": [
+          203.477,
+          68.01
+        ],
+        "depthPerUnit": -0.0444738,
+        "columnSpacingU": 0.55,
+        "columnInsetU": 0.2,
+        "rows": [
+          {
+            "index": 0,
+            "v": -0.5
+          },
+          {
+            "index": 1,
+            "v": 0.5
+          },
+          {
+            "index": 2,
+            "v": 1.5
+          },
+          {
+            "index": 3,
+            "v": 2.5
+          },
+          {
+            "index": 4,
+            "v": 3.5
+          },
+          {
+            "index": 5,
+            "v": 4.5
+          },
+          {
+            "index": 6,
+            "v": 5.5
+          },
+          {
+            "index": 7,
+            "v": 6.5
+          },
+          {
+            "index": 8,
+            "v": 7.5
+          }
+        ],
+        "columns": [
+          {
+            "index": 0,
+            "u": 0.2
+          },
+          {
+            "index": 1,
+            "u": 0.732222
+          },
+          {
+            "index": 2,
+            "u": 1.264444
+          },
+          {
+            "index": 3,
+            "u": 1.796667
+          },
+          {
+            "index": 4,
+            "u": 2.328889
+          },
+          {
+            "index": 5,
+            "u": 2.861111
+          },
+          {
+            "index": 6,
+            "u": 3.393333
+          },
+          {
+            "index": 7,
+            "u": 3.925556
+          },
+          {
+            "index": 8,
+            "u": 4.457778
+          },
+          {
+            "index": 9,
+            "u": 4.99
+          }
+        ]
+      }
+    },
+    "roots": [
+      {
+        "x": 271,
+        "y": 72,
+        "row": 0,
+        "column": 2,
+        "v": -0.5,
+        "scale": 0.7318222222222222,
+        "maxHeight": 64
+      },
+      {
+        "x": 295,
+        "y": 76,
+        "row": 0,
+        "column": 3,
+        "v": -0.5,
+        "scale": 0.7385777777777778,
+        "maxHeight": 68
+      },
+      {
+        "x": 219,
+        "y": 78,
+        "row": 1,
+        "column": 1,
+        "v": 0.5,
+        "scale": 0.7419555555555555,
+        "maxHeight": 70
+      },
+      {
+        "x": 242,
+        "y": 82,
+        "row": 1,
+        "column": 2,
+        "v": 0.5,
+        "scale": 0.7487111111111111,
+        "maxHeight": 74
+      },
+      {
+        "x": 164,
+        "y": 85,
+        "row": 2,
+        "column": 0,
+        "v": 1.5,
+        "scale": 0.7537777777777778,
+        "maxHeight": 77
+      },
+      {
+        "x": 267,
+        "y": 87,
+        "row": 1,
+        "column": 3,
+        "v": 0.5,
+        "scale": 0.7571555555555556,
+        "maxHeight": 79
+      },
+      {
+        "x": 187,
+        "y": 89,
+        "row": 2,
+        "column": 1,
+        "v": 1.5,
+        "scale": 0.7605333333333333,
+        "maxHeight": 81
+      },
+      {
+        "x": 293,
+        "y": 91,
+        "row": 1,
+        "column": 4,
+        "v": 0.5,
+        "scale": 0.7639111111111111,
+        "maxHeight": 83
+      },
+      {
+        "x": 211,
+        "y": 94,
+        "row": 2,
+        "column": 2,
+        "v": 1.5,
+        "scale": 0.7689777777777778,
+        "maxHeight": 86
+      },
+      {
+        "x": 129,
+        "y": 97,
+        "row": 3,
+        "column": 0,
+        "v": 2.5,
+        "scale": 0.7740444444444444,
+        "maxHeight": 89
+      },
+      {
+        "x": 236,
+        "y": 99,
+        "row": 2,
+        "column": 3,
+        "v": 1.5,
+        "scale": 0.7774222222222222,
+        "maxHeight": 91
+      },
+      {
+        "x": 152,
+        "y": 102,
+        "row": 3,
+        "column": 1,
+        "v": 2.5,
+        "scale": 0.7824888888888889,
+        "maxHeight": 94
+      },
+      {
+        "x": 263,
+        "y": 104,
+        "row": 2,
+        "column": 4,
+        "v": 1.5,
+        "scale": 0.7858666666666666,
+        "maxHeight": 96
+      },
+      {
+        "x": 176,
+        "y": 107,
+        "row": 3,
+        "column": 2,
+        "v": 2.5,
+        "scale": 0.7909333333333333,
+        "maxHeight": 99
+      },
+      {
+        "x": 291,
+        "y": 109,
+        "row": 2,
+        "column": 5,
+        "v": 1.5,
+        "scale": 0.7943111111111111,
+        "maxHeight": 101
+      },
+      {
+        "x": 90,
+        "y": 110,
+        "row": 4,
+        "column": 0,
+        "v": 3.5,
+        "scale": 0.7959999999999999,
+        "maxHeight": 102
+      },
+      {
+        "x": 201,
+        "y": 112,
+        "row": 3,
+        "column": 3,
+        "v": 2.5,
+        "scale": 0.7993777777777777,
+        "maxHeight": 104
+      },
+      {
+        "x": 113,
+        "y": 115,
+        "row": 4,
+        "column": 1,
+        "v": 3.5,
+        "scale": 0.8044444444444444,
+        "maxHeight": 107
+      },
+      {
+        "x": 228,
+        "y": 118,
+        "row": 3,
+        "column": 4,
+        "v": 2.5,
+        "scale": 0.8095111111111111,
+        "maxHeight": 110
+      },
+      {
+        "x": 137,
+        "y": 121,
+        "row": 4,
+        "column": 2,
+        "v": 3.5,
+        "scale": 0.8145777777777777,
+        "maxHeight": 113
+      },
+      {
+        "x": 46,
+        "y": 124,
+        "row": 5,
+        "column": 0,
+        "v": 4.5,
+        "scale": 0.8196444444444444,
+        "maxHeight": 116
+      },
+      {
+        "x": 257,
+        "y": 124,
+        "row": 3,
+        "column": 5,
+        "v": 2.5,
+        "scale": 0.8196444444444444,
+        "maxHeight": 116
+      },
+      {
+        "x": 163,
+        "y": 128,
+        "row": 4,
+        "column": 3,
+        "v": 3.5,
+        "scale": 0.8264,
+        "maxHeight": 120
+      },
+      {
+        "x": 69,
+        "y": 131,
+        "row": 5,
+        "column": 1,
+        "v": 4.5,
+        "scale": 0.8314666666666666,
+        "maxHeight": 123
+      },
+      {
+        "x": 288,
+        "y": 131,
+        "row": 3,
+        "column": 6,
+        "v": 2.5,
+        "scale": 0.8314666666666666,
+        "maxHeight": 123
+      },
+      {
+        "x": 190,
+        "y": 134,
+        "row": 4,
+        "column": 4,
+        "v": 3.5,
+        "scale": 0.8365333333333334,
+        "maxHeight": 126
+      },
+      {
+        "x": 93,
+        "y": 137,
+        "row": 5,
+        "column": 2,
+        "v": 4.5,
+        "scale": 0.8416,
+        "maxHeight": 129
+      },
+      {
+        "x": 320,
+        "y": 138,
+        "row": 3,
+        "column": 7,
+        "v": 2.5,
+        "scale": 0.8432888888888889,
+        "maxHeight": 130
+      },
+      {
+        "x": 219,
+        "y": 141,
+        "row": 4,
+        "column": 5,
+        "v": 3.5,
+        "scale": 0.8483555555555555,
+        "maxHeight": 133
+      },
+      {
+        "x": 119,
+        "y": 145,
+        "row": 5,
+        "column": 3,
+        "v": 4.5,
+        "scale": 0.855111111111111,
+        "maxHeight": 137
+      },
+      {
+        "x": 20,
+        "y": 148,
+        "row": 6,
+        "column": 1,
+        "v": 5.5,
+        "scale": 0.8601777777777777,
+        "maxHeight": 140
+      },
+      {
+        "x": 251,
+        "y": 149,
+        "row": 4,
+        "column": 6,
+        "v": 3.5,
+        "scale": 0.8618666666666667,
+        "maxHeight": 141
+      },
+      {
+        "x": 147,
+        "y": 152,
+        "row": 5,
+        "column": 4,
+        "v": 4.5,
+        "scale": 0.8669333333333333,
+        "maxHeight": 144
+      },
+      {
+        "x": 44,
+        "y": 156,
+        "row": 6,
+        "column": 2,
+        "v": 5.5,
+        "scale": 0.8736888888888888,
+        "maxHeight": 148
+      },
+      {
+        "x": 284,
+        "y": 157,
+        "row": 4,
+        "column": 7,
+        "v": 3.5,
+        "scale": 0.8753777777777778,
+        "maxHeight": 149
+      },
+      {
+        "x": 177,
+        "y": 161,
+        "row": 5,
+        "column": 5,
+        "v": 4.5,
+        "scale": 0.8821333333333333,
+        "maxHeight": 153
+      },
+      {
+        "x": 70,
+        "y": 164,
+        "row": 6,
+        "column": 3,
+        "v": 5.5,
+        "scale": 0.8872,
+        "maxHeight": 156
+      },
+      {
+        "x": 320,
+        "y": 166,
+        "row": 4,
+        "column": 8,
+        "v": 3.5,
+        "scale": 0.8905777777777777,
+        "maxHeight": 158
+      },
+      {
+        "x": 208,
+        "y": 169,
+        "row": 5,
+        "column": 6,
+        "v": 4.5,
+        "scale": 0.8956444444444445,
+        "maxHeight": 161
+      },
+      {
+        "x": 98,
+        "y": 173,
+        "row": 6,
+        "column": 4,
+        "v": 5.5,
+        "scale": 0.9024,
+        "maxHeight": 165
+      },
+      {
+        "x": 243,
+        "y": 179,
+        "row": 5,
+        "column": 7,
+        "v": 4.5,
+        "scale": 0.9125333333333333,
+        "maxHeight": 171
+      },
+      {
+        "x": 128,
+        "y": 182,
+        "row": 6,
+        "column": 5,
+        "v": 5.5,
+        "scale": 0.9176,
+        "maxHeight": 174
+      },
+      {
+        "x": 14,
+        "y": 186,
+        "row": 7,
+        "column": 3,
+        "v": 6.5,
+        "scale": 0.9243555555555555,
+        "maxHeight": 178
+      },
+      {
+        "x": 280,
+        "y": 189,
+        "row": 5,
+        "column": 8,
+        "v": 4.5,
+        "scale": 0.9294222222222221,
+        "maxHeight": 181
+      },
+      {
+        "x": 160,
+        "y": 193,
+        "row": 6,
+        "column": 6,
+        "v": 5.5,
+        "scale": 0.9361777777777778,
+        "maxHeight": 185
+      },
+      {
+        "x": 42,
+        "y": 196,
+        "row": 7,
+        "column": 4,
+        "v": 6.5,
+        "scale": 0.9412444444444444,
+        "maxHeight": 188
+      },
+      {
+        "x": 320,
+        "y": 197,
+        "row": 5,
+        "column": 9,
+        "v": 4.43,
+        "u": 4.95,
+        "pulledBackFrom": {
+          "x": 320,
+          "y": 200
+        },
+        "scale": 0.9429333333333333,
+        "maxHeight": 189
+      },
+      {
+        "x": 195,
+        "y": 204,
+        "row": 6,
+        "column": 7,
+        "v": 5.5,
+        "scale": 0.9547555555555556,
+        "maxHeight": 196
+      },
+      {
+        "x": 72,
+        "y": 208,
+        "row": 7,
+        "column": 5,
+        "v": 6.5,
+        "scale": 0.9615111111111111,
+        "maxHeight": 200
+      },
+      {
+        "x": 233,
+        "y": 216,
+        "row": 6,
+        "column": 8,
+        "v": 5.5,
+        "scale": 0.9750222222222222,
+        "maxHeight": 208
+      },
+      {
+        "x": 104,
+        "y": 220,
+        "row": 7,
+        "column": 6,
+        "v": 6.5,
+        "scale": 0.9817777777777777,
+        "maxHeight": 212
+      },
+      {
+        "x": 25,
+        "y": 229,
+        "row": 8,
+        "column": 5,
+        "v": 7.23,
+        "pulledBackFrom": {
+          "x": 6,
+          "y": 237
+        },
+        "scale": 0.9969777777777777,
+        "maxHeight": 221
+      },
+      {
+        "x": 274,
+        "y": 229,
+        "row": 6,
+        "column": 9,
+        "v": 5.5,
+        "scale": 0.9969777777777777,
+        "maxHeight": 221
+      },
+      {
+        "x": 139,
+        "y": 233,
+        "row": 7,
+        "column": 7,
+        "v": 6.5,
+        "scale": 1.0037333333333334,
+        "maxHeight": 225
+      },
+      {
+        "x": 55,
+        "y": 243,
+        "row": 8,
+        "column": 6,
+        "v": 7.26,
+        "pulledBackFrom": {
+          "x": 38,
+          "y": 252
+        },
+        "scale": 1.0206222222222223,
+        "maxHeight": 235
+      },
+      {
+        "x": 178,
+        "y": 248,
+        "row": 7,
+        "column": 8,
+        "v": 6.5,
+        "scale": 1.0290666666666666,
+        "maxHeight": 240
+      },
+      {
+        "x": 216,
+        "y": 254,
+        "row": 7,
+        "column": 9,
+        "v": 6.37,
+        "u": 4.85,
+        "pulledBackFrom": {
+          "x": 220,
+          "y": 263
+        },
+        "scale": 1.0392,
+        "maxHeight": 246
+      },
+      {
+        "x": 91,
+        "y": 258,
+        "row": 8,
+        "column": 7,
+        "v": 7.25,
+        "pulledBackFrom": {
+          "x": 74,
+          "y": 268
+        },
+        "scale": 1.0459555555555555,
+        "maxHeight": 250
+      },
+      {
+        "x": 137,
+        "y": 271,
+        "row": 8,
+        "column": 8,
+        "v": 7.15,
+        "pulledBackFrom": {
+          "x": 113,
+          "y": 285
+        },
+        "scale": 1.067911111111111,
+        "maxHeight": 263
+      }
+    ],
+    "stages": [
+      {
+        "phase": "sown",
+        "path": "art/plot/plants/C79/sown.webp",
+        "width": 280,
+        "height": 234,
+        "anchorX": 140,
+        "anchorY": 117,
+        "baseScale": 0.03418803418803419,
+        "source": {
+          "path": "assets/plot/crops/C79/sown.png",
+          "bounds": {
+            "left": 20,
+            "top": 43,
+            "width": 280,
+            "height": 234
+          }
+        }
+      },
+      {
+        "phase": "seedling",
+        "path": "art/plot/plants/C79/seedling.webp",
+        "width": 112,
+        "height": 190,
+        "anchorX": 61,
+        "anchorY": 189,
+        "baseScale": 0.09473684210526316,
+        "source": {
+          "path": "assets/plot/crops/C79/seedling.png",
+          "bounds": {
+            "left": 104,
+            "top": 65,
+            "width": 112,
+            "height": 190
+          }
+        }
+      },
+      {
+        "phase": "growing",
+        "path": "art/plot/plants/C79/growing.webp",
+        "width": 242,
+        "height": 273,
+        "anchorX": 116,
+        "anchorY": 272,
+        "baseScale": 0.23851239669421487,
+        "source": {
+          "path": "assets/plot/crops/C79/growing.png",
+          "bounds": {
+            "left": 39,
+            "top": 24,
+            "width": 242,
+            "height": 273
+          }
+        }
+      },
+      {
+        "phase": "mature",
+        "path": "art/plot/plants/C79/mature.webp",
+        "width": 234,
+        "height": 280,
+        "anchorX": 108,
+        "anchorY": 279,
+        "baseScale": 0.3162393162393162,
+        "source": {
+          "path": "assets/plot/crops/C79/mature.png",
+          "bounds": {
+            "left": 43,
+            "top": 20,
+            "width": 234,
+            "height": 280
+          }
+        }
+      }
+    ]
+  },
+  "C80": {
+    "mode": "individual",
+    "size": "medium",
+    "harvestMode": "wholePlant",
+    "planting": {
+      "source": "assets/plot/crop-layout.json#fieldGeometry",
+      "rows": 9,
+      "projection": {
+        "mode": "field-homography",
+        "rowVanishingPoint": [
+          -697.049,
+          -81.083
+        ],
+        "columnVanishingPoint": [
+          866.308,
+          -148.178
+        ],
+        "origin": [
+          203.477,
+          68.01
+        ],
+        "depthPerUnit": -0.0444738,
+        "columnSpacingU": 0.55,
+        "columnInsetU": 0.2,
+        "rows": [
+          {
+            "index": 0,
+            "v": -0.5
+          },
+          {
+            "index": 1,
+            "v": 0.5
+          },
+          {
+            "index": 2,
+            "v": 1.5
+          },
+          {
+            "index": 3,
+            "v": 2.5
+          },
+          {
+            "index": 4,
+            "v": 3.5
+          },
+          {
+            "index": 5,
+            "v": 4.5
+          },
+          {
+            "index": 6,
+            "v": 5.5
+          },
+          {
+            "index": 7,
+            "v": 6.5
+          },
+          {
+            "index": 8,
+            "v": 7.5
+          }
+        ],
+        "columns": [
+          {
+            "index": 0,
+            "u": 0.2
+          },
+          {
+            "index": 1,
+            "u": 0.732222
+          },
+          {
+            "index": 2,
+            "u": 1.264444
+          },
+          {
+            "index": 3,
+            "u": 1.796667
+          },
+          {
+            "index": 4,
+            "u": 2.328889
+          },
+          {
+            "index": 5,
+            "u": 2.861111
+          },
+          {
+            "index": 6,
+            "u": 3.393333
+          },
+          {
+            "index": 7,
+            "u": 3.925556
+          },
+          {
+            "index": 8,
+            "u": 4.457778
+          },
+          {
+            "index": 9,
+            "u": 4.99
+          }
+        ]
+      }
+    },
+    "roots": [
+      {
+        "x": 271,
+        "y": 72,
+        "row": 0,
+        "column": 2,
+        "v": -0.5,
+        "scale": 0.7318222222222222,
+        "maxHeight": 64
+      },
+      {
+        "x": 295,
+        "y": 76,
+        "row": 0,
+        "column": 3,
+        "v": -0.5,
+        "scale": 0.7385777777777778,
+        "maxHeight": 68
+      },
+      {
+        "x": 219,
+        "y": 78,
+        "row": 1,
+        "column": 1,
+        "v": 0.5,
+        "scale": 0.7419555555555555,
+        "maxHeight": 70
+      },
+      {
+        "x": 242,
+        "y": 82,
+        "row": 1,
+        "column": 2,
+        "v": 0.5,
+        "scale": 0.7487111111111111,
+        "maxHeight": 74
+      },
+      {
+        "x": 164,
+        "y": 85,
+        "row": 2,
+        "column": 0,
+        "v": 1.5,
+        "scale": 0.7537777777777778,
+        "maxHeight": 77
+      },
+      {
+        "x": 267,
+        "y": 87,
+        "row": 1,
+        "column": 3,
+        "v": 0.5,
+        "scale": 0.7571555555555556,
+        "maxHeight": 79
+      },
+      {
+        "x": 187,
+        "y": 89,
+        "row": 2,
+        "column": 1,
+        "v": 1.5,
+        "scale": 0.7605333333333333,
+        "maxHeight": 81
+      },
+      {
+        "x": 293,
+        "y": 91,
+        "row": 1,
+        "column": 4,
+        "v": 0.5,
+        "scale": 0.7639111111111111,
+        "maxHeight": 83
+      },
+      {
+        "x": 211,
+        "y": 94,
+        "row": 2,
+        "column": 2,
+        "v": 1.5,
+        "scale": 0.7689777777777778,
+        "maxHeight": 86
+      },
+      {
+        "x": 129,
+        "y": 97,
+        "row": 3,
+        "column": 0,
+        "v": 2.5,
+        "scale": 0.7740444444444444,
+        "maxHeight": 89
+      },
+      {
+        "x": 236,
+        "y": 99,
+        "row": 2,
+        "column": 3,
+        "v": 1.5,
+        "scale": 0.7774222222222222,
+        "maxHeight": 91
+      },
+      {
+        "x": 152,
+        "y": 102,
+        "row": 3,
+        "column": 1,
+        "v": 2.5,
+        "scale": 0.7824888888888889,
+        "maxHeight": 94
+      },
+      {
+        "x": 263,
+        "y": 104,
+        "row": 2,
+        "column": 4,
+        "v": 1.5,
+        "scale": 0.7858666666666666,
+        "maxHeight": 96
+      },
+      {
+        "x": 176,
+        "y": 107,
+        "row": 3,
+        "column": 2,
+        "v": 2.5,
+        "scale": 0.7909333333333333,
+        "maxHeight": 99
+      },
+      {
+        "x": 291,
+        "y": 109,
+        "row": 2,
+        "column": 5,
+        "v": 1.5,
+        "scale": 0.7943111111111111,
+        "maxHeight": 101
+      },
+      {
+        "x": 90,
+        "y": 110,
+        "row": 4,
+        "column": 0,
+        "v": 3.5,
+        "scale": 0.7959999999999999,
+        "maxHeight": 102
+      },
+      {
+        "x": 201,
+        "y": 112,
+        "row": 3,
+        "column": 3,
+        "v": 2.5,
+        "scale": 0.7993777777777777,
+        "maxHeight": 104
+      },
+      {
+        "x": 113,
+        "y": 115,
+        "row": 4,
+        "column": 1,
+        "v": 3.5,
+        "scale": 0.8044444444444444,
+        "maxHeight": 107
+      },
+      {
+        "x": 228,
+        "y": 118,
+        "row": 3,
+        "column": 4,
+        "v": 2.5,
+        "scale": 0.8095111111111111,
+        "maxHeight": 110
+      },
+      {
+        "x": 137,
+        "y": 121,
+        "row": 4,
+        "column": 2,
+        "v": 3.5,
+        "scale": 0.8145777777777777,
+        "maxHeight": 113
+      },
+      {
+        "x": 46,
+        "y": 124,
+        "row": 5,
+        "column": 0,
+        "v": 4.5,
+        "scale": 0.8196444444444444,
+        "maxHeight": 116
+      },
+      {
+        "x": 257,
+        "y": 124,
+        "row": 3,
+        "column": 5,
+        "v": 2.5,
+        "scale": 0.8196444444444444,
+        "maxHeight": 116
+      },
+      {
+        "x": 163,
+        "y": 128,
+        "row": 4,
+        "column": 3,
+        "v": 3.5,
+        "scale": 0.8264,
+        "maxHeight": 120
+      },
+      {
+        "x": 69,
+        "y": 131,
+        "row": 5,
+        "column": 1,
+        "v": 4.5,
+        "scale": 0.8314666666666666,
+        "maxHeight": 123
+      },
+      {
+        "x": 288,
+        "y": 131,
+        "row": 3,
+        "column": 6,
+        "v": 2.5,
+        "scale": 0.8314666666666666,
+        "maxHeight": 123
+      },
+      {
+        "x": 190,
+        "y": 134,
+        "row": 4,
+        "column": 4,
+        "v": 3.5,
+        "scale": 0.8365333333333334,
+        "maxHeight": 126
+      },
+      {
+        "x": 93,
+        "y": 137,
+        "row": 5,
+        "column": 2,
+        "v": 4.5,
+        "scale": 0.8416,
+        "maxHeight": 129
+      },
+      {
+        "x": 320,
+        "y": 138,
+        "row": 3,
+        "column": 7,
+        "v": 2.5,
+        "scale": 0.8432888888888889,
+        "maxHeight": 130
+      },
+      {
+        "x": 219,
+        "y": 141,
+        "row": 4,
+        "column": 5,
+        "v": 3.5,
+        "scale": 0.8483555555555555,
+        "maxHeight": 133
+      },
+      {
+        "x": 119,
+        "y": 145,
+        "row": 5,
+        "column": 3,
+        "v": 4.5,
+        "scale": 0.855111111111111,
+        "maxHeight": 137
+      },
+      {
+        "x": 20,
+        "y": 148,
+        "row": 6,
+        "column": 1,
+        "v": 5.5,
+        "scale": 0.8601777777777777,
+        "maxHeight": 140
+      },
+      {
+        "x": 251,
+        "y": 149,
+        "row": 4,
+        "column": 6,
+        "v": 3.5,
+        "scale": 0.8618666666666667,
+        "maxHeight": 141
+      },
+      {
+        "x": 147,
+        "y": 152,
+        "row": 5,
+        "column": 4,
+        "v": 4.5,
+        "scale": 0.8669333333333333,
+        "maxHeight": 144
+      },
+      {
+        "x": 44,
+        "y": 156,
+        "row": 6,
+        "column": 2,
+        "v": 5.5,
+        "scale": 0.8736888888888888,
+        "maxHeight": 148
+      },
+      {
+        "x": 284,
+        "y": 157,
+        "row": 4,
+        "column": 7,
+        "v": 3.5,
+        "scale": 0.8753777777777778,
+        "maxHeight": 149
+      },
+      {
+        "x": 177,
+        "y": 161,
+        "row": 5,
+        "column": 5,
+        "v": 4.5,
+        "scale": 0.8821333333333333,
+        "maxHeight": 153
+      },
+      {
+        "x": 70,
+        "y": 164,
+        "row": 6,
+        "column": 3,
+        "v": 5.5,
+        "scale": 0.8872,
+        "maxHeight": 156
+      },
+      {
+        "x": 320,
+        "y": 166,
+        "row": 4,
+        "column": 8,
+        "v": 3.5,
+        "scale": 0.8905777777777777,
+        "maxHeight": 158
+      },
+      {
+        "x": 208,
+        "y": 169,
+        "row": 5,
+        "column": 6,
+        "v": 4.5,
+        "scale": 0.8956444444444445,
+        "maxHeight": 161
+      },
+      {
+        "x": 98,
+        "y": 173,
+        "row": 6,
+        "column": 4,
+        "v": 5.5,
+        "scale": 0.9024,
+        "maxHeight": 165
+      },
+      {
+        "x": 243,
+        "y": 179,
+        "row": 5,
+        "column": 7,
+        "v": 4.5,
+        "scale": 0.9125333333333333,
+        "maxHeight": 171
+      },
+      {
+        "x": 128,
+        "y": 182,
+        "row": 6,
+        "column": 5,
+        "v": 5.5,
+        "scale": 0.9176,
+        "maxHeight": 174
+      },
+      {
+        "x": 14,
+        "y": 186,
+        "row": 7,
+        "column": 3,
+        "v": 6.5,
+        "scale": 0.9243555555555555,
+        "maxHeight": 178
+      },
+      {
+        "x": 280,
+        "y": 189,
+        "row": 5,
+        "column": 8,
+        "v": 4.5,
+        "scale": 0.9294222222222221,
+        "maxHeight": 181
+      },
+      {
+        "x": 160,
+        "y": 193,
+        "row": 6,
+        "column": 6,
+        "v": 5.5,
+        "scale": 0.9361777777777778,
+        "maxHeight": 185
+      },
+      {
+        "x": 42,
+        "y": 196,
+        "row": 7,
+        "column": 4,
+        "v": 6.5,
+        "scale": 0.9412444444444444,
+        "maxHeight": 188
+      },
+      {
+        "x": 320,
+        "y": 197,
+        "row": 5,
+        "column": 9,
+        "v": 4.43,
+        "u": 4.95,
+        "pulledBackFrom": {
+          "x": 320,
+          "y": 200
+        },
+        "scale": 0.9429333333333333,
+        "maxHeight": 189
+      },
+      {
+        "x": 195,
+        "y": 204,
+        "row": 6,
+        "column": 7,
+        "v": 5.5,
+        "scale": 0.9547555555555556,
+        "maxHeight": 196
+      },
+      {
+        "x": 72,
+        "y": 208,
+        "row": 7,
+        "column": 5,
+        "v": 6.5,
+        "scale": 0.9615111111111111,
+        "maxHeight": 200
+      },
+      {
+        "x": 233,
+        "y": 216,
+        "row": 6,
+        "column": 8,
+        "v": 5.5,
+        "scale": 0.9750222222222222,
+        "maxHeight": 208
+      },
+      {
+        "x": 104,
+        "y": 220,
+        "row": 7,
+        "column": 6,
+        "v": 6.5,
+        "scale": 0.9817777777777777,
+        "maxHeight": 212
+      },
+      {
+        "x": 25,
+        "y": 229,
+        "row": 8,
+        "column": 5,
+        "v": 7.23,
+        "pulledBackFrom": {
+          "x": 6,
+          "y": 237
+        },
+        "scale": 0.9969777777777777,
+        "maxHeight": 221
+      },
+      {
+        "x": 274,
+        "y": 229,
+        "row": 6,
+        "column": 9,
+        "v": 5.5,
+        "scale": 0.9969777777777777,
+        "maxHeight": 221
+      },
+      {
+        "x": 139,
+        "y": 233,
+        "row": 7,
+        "column": 7,
+        "v": 6.5,
+        "scale": 1.0037333333333334,
+        "maxHeight": 225
+      },
+      {
+        "x": 55,
+        "y": 243,
+        "row": 8,
+        "column": 6,
+        "v": 7.26,
+        "pulledBackFrom": {
+          "x": 38,
+          "y": 252
+        },
+        "scale": 1.0206222222222223,
+        "maxHeight": 235
+      },
+      {
+        "x": 178,
+        "y": 248,
+        "row": 7,
+        "column": 8,
+        "v": 6.5,
+        "scale": 1.0290666666666666,
+        "maxHeight": 240
+      },
+      {
+        "x": 216,
+        "y": 254,
+        "row": 7,
+        "column": 9,
+        "v": 6.37,
+        "u": 4.85,
+        "pulledBackFrom": {
+          "x": 220,
+          "y": 263
+        },
+        "scale": 1.0392,
+        "maxHeight": 246
+      },
+      {
+        "x": 91,
+        "y": 258,
+        "row": 8,
+        "column": 7,
+        "v": 7.25,
+        "pulledBackFrom": {
+          "x": 74,
+          "y": 268
+        },
+        "scale": 1.0459555555555555,
+        "maxHeight": 250
+      },
+      {
+        "x": 137,
+        "y": 271,
+        "row": 8,
+        "column": 8,
+        "v": 7.15,
+        "pulledBackFrom": {
+          "x": 113,
+          "y": 285
+        },
+        "scale": 1.067911111111111,
+        "maxHeight": 263
+      }
+    ],
+    "stages": [
+      {
+        "phase": "sown",
+        "path": "art/plot/plants/C80/sown.webp",
+        "width": 279,
+        "height": 233,
+        "anchorX": 139.5,
+        "anchorY": 116.5,
+        "baseScale": 0.034334763948497854,
+        "source": {
+          "path": "assets/plot/crops/C80/sown.png",
+          "bounds": {
+            "left": 21,
+            "top": 44,
+            "width": 279,
+            "height": 233
+          }
+        }
+      },
+      {
+        "phase": "seedling",
+        "path": "art/plot/plants/C80/seedling.webp",
+        "width": 192,
+        "height": 190,
+        "anchorX": 84,
+        "anchorY": 189,
+        "baseScale": 0.09375,
+        "source": {
+          "path": "assets/plot/crops/C80/seedling.png",
+          "bounds": {
+            "left": 64,
+            "top": 65,
+            "width": 192,
+            "height": 190
+          }
+        }
+      },
+      {
+        "phase": "growing",
+        "path": "art/plot/plants/C80/growing.webp",
+        "width": 280,
+        "height": 253,
+        "anchorX": 156.5,
+        "anchorY": 252,
+        "baseScale": 0.20614285714285713,
+        "source": {
+          "path": "assets/plot/crops/C80/growing.png",
+          "bounds": {
+            "left": 20,
+            "top": 34,
+            "width": 280,
+            "height": 253
+          }
+        }
+      },
+      {
+        "phase": "mature",
+        "path": "art/plot/plants/C80/mature.webp",
+        "width": 280,
+        "height": 262,
+        "anchorX": 136,
+        "anchorY": 261,
+        "baseScale": 0.2642857142857143,
+        "source": {
+          "path": "assets/plot/crops/C80/mature.png",
+          "bounds": {
+            "left": 20,
+            "top": 29,
+            "width": 280,
+            "height": 262
+          }
+        }
+      }
+    ]
+  },
+  "C81": {
+    "mode": "individual",
+    "size": "small",
+    "harvestMode": "wholePlant",
+    "planting": {
+      "source": "assets/plot/furrows.json",
+      "rows": 9,
+      "projection": {
+        "mode": "original-roots"
+      }
+    },
+    "roots": [
+      {
+        "x": 221,
+        "y": 67,
+        "row": 0,
+        "column": 0,
+        "scale": 0.7233777777777778,
+        "maxHeight": 59
+      },
+      {
+        "x": 262,
+        "y": 71,
+        "row": 0,
+        "column": 1,
+        "scale": 0.7301333333333333,
+        "maxHeight": 63
+      },
+      {
+        "x": 187,
+        "y": 75,
+        "row": 1,
+        "column": 0,
+        "scale": 0.7368888888888888,
+        "maxHeight": 67
+      },
+      {
+        "x": 303,
+        "y": 78,
+        "row": 0,
+        "column": 2,
+        "scale": 0.7419555555555555,
+        "maxHeight": 70
+      },
+      {
+        "x": 225,
+        "y": 79,
+        "row": 1,
+        "column": 1,
+        "scale": 0.7436444444444444,
+        "maxHeight": 71
+      },
+      {
+        "x": 150,
+        "y": 86,
+        "row": 2,
+        "column": 0,
+        "scale": 0.7554666666666666,
+        "maxHeight": 78
+      },
+      {
+        "x": 263,
+        "y": 86,
+        "row": 1,
+        "column": 2,
+        "scale": 0.7554666666666666,
+        "maxHeight": 78
+      },
+      {
+        "x": 188,
+        "y": 89,
+        "row": 2,
+        "column": 1,
+        "scale": 0.7605333333333333,
+        "maxHeight": 81
+      },
+      {
+        "x": 301,
+        "y": 93,
+        "row": 1,
+        "column": 3,
+        "scale": 0.7672888888888889,
+        "maxHeight": 85
+      },
+      {
+        "x": 113,
+        "y": 97,
+        "row": 3,
+        "column": 0,
+        "scale": 0.7740444444444444,
+        "maxHeight": 89
+      },
+      {
+        "x": 226,
+        "y": 98,
+        "row": 2,
+        "column": 2,
+        "scale": 0.7757333333333333,
+        "maxHeight": 90
+      },
+      {
+        "x": 160,
+        "y": 104,
+        "row": 3,
+        "column": 1,
+        "scale": 0.7858666666666666,
+        "maxHeight": 96
+      },
+      {
+        "x": 264,
+        "y": 105,
+        "row": 2,
+        "column": 3,
+        "scale": 0.7875555555555556,
+        "maxHeight": 97
+      },
+      {
+        "x": 94,
+        "y": 108,
+        "row": 4,
+        "column": 0,
+        "scale": 0.7926222222222222,
+        "maxHeight": 100
+      },
+      {
+        "x": 302,
+        "y": 112,
+        "row": 2,
+        "column": 4,
+        "scale": 0.7993777777777777,
+        "maxHeight": 104
+      },
+      {
+        "x": 207,
+        "y": 114,
+        "row": 3,
+        "column": 2,
+        "scale": 0.8027555555555556,
+        "maxHeight": 106
+      },
+      {
+        "x": 135,
+        "y": 117,
+        "row": 4,
+        "column": 1,
+        "scale": 0.8078222222222222,
+        "maxHeight": 109
+      },
+      {
+        "x": 254,
+        "y": 125,
+        "row": 3,
+        "column": 3,
+        "scale": 0.8213333333333332,
+        "maxHeight": 117
+      },
+      {
+        "x": 33,
+        "y": 126,
+        "row": 5,
+        "column": 0,
+        "scale": 0.8230222222222222,
+        "maxHeight": 118
+      },
+      {
+        "x": 176,
+        "y": 128,
+        "row": 4,
+        "column": 2,
+        "scale": 0.8264,
+        "maxHeight": 120
+      },
+      {
+        "x": 77,
+        "y": 134,
+        "row": 5,
+        "column": 1,
+        "scale": 0.8365333333333334,
+        "maxHeight": 126
+      },
+      {
+        "x": 301,
+        "y": 136,
+        "row": 3,
+        "column": 4,
+        "scale": 0.839911111111111,
+        "maxHeight": 128
+      },
+      {
+        "x": 217,
+        "y": 142,
+        "row": 4,
+        "column": 3,
+        "scale": 0.8500444444444444,
+        "maxHeight": 134
+      },
+      {
+        "x": 121,
+        "y": 146,
+        "row": 5,
+        "column": 2,
+        "scale": 0.8568,
+        "maxHeight": 138
+      },
+      {
+        "x": 25,
+        "y": 151,
+        "row": 6,
+        "column": 0,
+        "scale": 0.8652444444444445,
+        "maxHeight": 143
+      },
+      {
+        "x": 258,
+        "y": 153,
+        "row": 4,
+        "column": 4,
+        "scale": 0.8686222222222222,
+        "maxHeight": 145
+      },
+      {
+        "x": 165,
+        "y": 158,
+        "row": 5,
+        "column": 3,
+        "scale": 0.8770666666666667,
+        "maxHeight": 150
+      },
+      {
+        "x": 68,
+        "y": 164,
+        "row": 6,
+        "column": 1,
+        "scale": 0.8872,
+        "maxHeight": 156
+      },
+      {
+        "x": 299,
+        "y": 164,
+        "row": 4,
+        "column": 5,
+        "scale": 0.8872,
+        "maxHeight": 156
+      },
+      {
+        "x": 209,
+        "y": 171,
+        "row": 5,
+        "column": 4,
+        "scale": 0.8990222222222222,
+        "maxHeight": 163
+      },
+      {
+        "x": 111,
+        "y": 176,
+        "row": 6,
+        "column": 2,
+        "scale": 0.9074666666666666,
+        "maxHeight": 168
+      },
+      {
+        "x": 23,
+        "y": 183,
+        "row": 7,
+        "column": 0,
+        "scale": 0.9192888888888888,
+        "maxHeight": 175
+      },
+      {
+        "x": 253,
+        "y": 185,
+        "row": 5,
+        "column": 5,
+        "scale": 0.9226666666666666,
+        "maxHeight": 177
+      },
+      {
+        "x": 297,
+        "y": 198,
+        "row": 5,
+        "column": 6,
+        "scale": 0.9446222222222223,
+        "maxHeight": 190
+      },
+      {
+        "x": 69,
+        "y": 204,
+        "row": 7,
+        "column": 1,
+        "scale": 0.9547555555555556,
+        "maxHeight": 196
+      },
+      {
+        "x": 197,
+        "y": 204,
+        "row": 6,
+        "column": 3,
+        "scale": 0.9547555555555556,
+        "maxHeight": 196
+      },
+      {
+        "x": 240,
+        "y": 216,
+        "row": 6,
+        "column": 4,
+        "scale": 0.9750222222222222,
+        "maxHeight": 208
+      },
+      {
+        "x": 115,
+        "y": 219,
+        "row": 7,
+        "column": 2,
+        "scale": 0.9800888888888888,
+        "maxHeight": 211
+      },
+      {
+        "x": 283,
+        "y": 220,
+        "row": 6,
+        "column": 5,
+        "scale": 0.9817777777777777,
+        "maxHeight": 212
+      },
+      {
+        "x": 24,
+        "y": 230,
+        "row": 8,
+        "column": 0,
+        "scale": 0.9986666666666666,
+        "maxHeight": 222
+      },
+      {
+        "x": 161,
+        "y": 233,
+        "row": 7,
+        "column": 3,
+        "scale": 1.0037333333333334,
+        "maxHeight": 225
+      },
+      {
+        "x": 64,
+        "y": 245,
+        "row": 8,
+        "column": 1,
+        "scale": 1.024,
+        "maxHeight": 237
+      },
+      {
+        "x": 207,
+        "y": 246,
+        "row": 7,
+        "column": 4,
+        "scale": 1.0256888888888889,
+        "maxHeight": 238
+      },
+      {
+        "x": 253,
+        "y": 253,
+        "row": 7,
+        "column": 5,
+        "scale": 1.037511111111111,
+        "maxHeight": 245
+      },
+      {
+        "x": 104,
+        "y": 263,
+        "row": 8,
+        "column": 2,
+        "scale": 1.0544,
+        "maxHeight": 255
+      },
+      {
+        "x": 144,
+        "y": 276,
+        "row": 8,
+        "column": 3,
+        "scale": 1.0763555555555555,
+        "maxHeight": 268
+      },
+      {
+        "x": 184,
+        "y": 281,
+        "row": 8,
+        "column": 4,
+        "scale": 1.0848,
+        "maxHeight": 273
+      }
+    ],
+    "stages": [
+      {
+        "phase": "sown",
+        "path": "art/plot/plants/C81/sown.webp",
+        "width": 280,
+        "height": 230,
+        "anchorX": 140,
+        "anchorY": 115,
+        "baseScale": 0.034782608695652174,
+        "source": {
+          "path": "assets/plot/crops/C81/sown.png",
+          "bounds": {
+            "left": 20,
+            "top": 45,
+            "width": 280,
+            "height": 230
+          }
+        }
+      },
+      {
+        "phase": "seedling",
+        "path": "art/plot/plants/C81/seedling.webp",
+        "width": 191,
+        "height": 138,
+        "anchorX": 109.5,
+        "anchorY": 137,
+        "baseScale": 0.09424083769633508,
+        "source": {
+          "path": "assets/plot/crops/C81/seedling.png",
+          "bounds": {
+            "left": 65,
+            "top": 91,
+            "width": 191,
+            "height": 138
+          }
+        }
+      },
+      {
+        "phase": "growing",
+        "path": "art/plot/plants/C81/growing.webp",
+        "width": 278,
+        "height": 204,
+        "anchorX": 162,
+        "anchorY": 203,
+        "baseScale": 0.10942446043165469,
+        "source": {
+          "path": "assets/plot/crops/C81/growing.png",
+          "bounds": {
+            "left": 21,
+            "top": 58,
+            "width": 278,
+            "height": 204
+          }
+        }
+      },
+      {
+        "phase": "mature",
+        "path": "art/plot/plants/C81/mature.webp",
+        "width": 280,
+        "height": 264,
+        "anchorX": 135.5,
+        "anchorY": 263,
+        "baseScale": 0.1392857142857143,
+        "source": {
+          "path": "assets/plot/crops/C81/mature.png",
+          "bounds": {
+            "left": 20,
+            "top": 28,
+            "width": 280,
+            "height": 264
+          }
+        }
+      }
+    ]
+  },
+  "C82": {
+    "mode": "individual",
+    "size": "large",
+    "harvestMode": "retainedPlant",
+    "planting": {
+      "source": "assets/plot/crop-layout.json#fieldGeometry",
+      "rows": 9,
+      "projection": {
+        "mode": "field-homography",
+        "rowVanishingPoint": [
+          -697.049,
+          -81.083
+        ],
+        "columnVanishingPoint": [
+          866.308,
+          -148.178
+        ],
+        "origin": [
+          203.477,
+          68.01
+        ],
+        "depthPerUnit": -0.0444738,
+        "columnSpacingU": 0.8,
+        "columnInsetU": 0.3,
+        "rows": [
+          {
+            "index": 0,
+            "v": -0.5
+          },
+          {
+            "index": 1,
+            "v": 0.5
+          },
+          {
+            "index": 2,
+            "v": 1.5
+          },
+          {
+            "index": 3,
+            "v": 2.5
+          },
+          {
+            "index": 4,
+            "v": 3.5
+          },
+          {
+            "index": 5,
+            "v": 4.5
+          },
+          {
+            "index": 6,
+            "v": 5.5
+          },
+          {
+            "index": 7,
+            "v": 6.5
+          },
+          {
+            "index": 8,
+            "v": 7.5
+          }
+        ],
+        "columns": [
+          {
+            "index": 0,
+            "u": 0.3
+          },
+          {
+            "index": 1,
+            "u": 1.065
+          },
+          {
+            "index": 2,
+            "u": 1.83
+          },
+          {
+            "index": 3,
+            "u": 2.595
+          },
+          {
+            "index": 4,
+            "u": 3.36
+          },
+          {
+            "index": 5,
+            "u": 4.125
+          },
+          {
+            "index": 6,
+            "u": 4.89
+          }
+        ]
+      }
+    },
+    "roots": [
+      {
+        "x": 262,
+        "y": 70,
+        "row": 0,
+        "column": 1,
+        "v": -0.5,
+        "scale": 0.4354545454545454,
+        "maxHeight": 49.6
+      },
+      {
+        "x": 201,
+        "y": 75,
+        "row": 1,
+        "column": 0,
+        "v": 0.5,
+        "scale": 0.4509090909090909,
+        "maxHeight": 53.6
+      },
+      {
+        "x": 297,
+        "y": 76,
+        "row": 0,
+        "column": 2,
+        "v": -0.5,
+        "scale": 0.454,
+        "maxHeight": 54.400000000000006
+      },
+      {
+        "x": 233,
+        "y": 81,
+        "row": 1,
+        "column": 1,
+        "v": 0.5,
+        "scale": 0.46945454545454546,
+        "maxHeight": 58.400000000000006
+      },
+      {
+        "x": 168,
+        "y": 86,
+        "row": 2,
+        "column": 0,
+        "v": 1.5,
+        "scale": 0.4849090909090909,
+        "maxHeight": 62.400000000000006
+      },
+      {
+        "x": 269,
+        "y": 87,
+        "row": 1,
+        "column": 2,
+        "v": 0.5,
+        "scale": 0.488,
+        "maxHeight": 63.2
+      },
+      {
+        "x": 202,
+        "y": 92,
+        "row": 2,
+        "column": 1,
+        "v": 1.5,
+        "scale": 0.5034545454545455,
+        "maxHeight": 67.2
+      },
+      {
+        "x": 307,
+        "y": 94,
+        "row": 1,
+        "column": 3,
+        "v": 0.5,
+        "scale": 0.5096363636363637,
+        "maxHeight": 68.8
+      },
+      {
+        "x": 133,
+        "y": 98,
+        "row": 3,
+        "column": 0,
+        "v": 2.5,
+        "scale": 0.522,
+        "maxHeight": 72
+      },
+      {
+        "x": 238,
+        "y": 99,
+        "row": 2,
+        "column": 2,
+        "v": 1.5,
+        "scale": 0.525090909090909,
+        "maxHeight": 72.8
+      },
+      {
+        "x": 167,
+        "y": 105,
+        "row": 3,
+        "column": 1,
+        "v": 2.5,
+        "scale": 0.5436363636363637,
+        "maxHeight": 77.60000000000001
+      },
+      {
+        "x": 276,
+        "y": 107,
+        "row": 2,
+        "column": 3,
+        "v": 1.5,
+        "scale": 0.5498181818181818,
+        "maxHeight": 79.2
+      },
+      {
+        "x": 94,
+        "y": 111,
+        "row": 4,
+        "column": 0,
+        "v": 3.5,
+        "scale": 0.5621818181818182,
+        "maxHeight": 82.4
+      },
+      {
+        "x": 203,
+        "y": 113,
+        "row": 3,
+        "column": 2,
+        "v": 2.5,
+        "scale": 0.5683636363636364,
+        "maxHeight": 84
+      },
+      {
+        "x": 319,
+        "y": 115,
+        "row": 2,
+        "column": 4,
+        "v": 1.5,
+        "scale": 0.5745454545454546,
+        "maxHeight": 85.60000000000001
+      },
+      {
+        "x": 128,
+        "y": 119,
+        "row": 4,
+        "column": 1,
+        "v": 3.5,
+        "scale": 0.5869090909090909,
+        "maxHeight": 88.80000000000001
+      },
+      {
+        "x": 243,
+        "y": 121,
+        "row": 3,
+        "column": 3,
+        "v": 2.5,
+        "scale": 0.5930909090909091,
+        "maxHeight": 90.4
+      },
+      {
+        "x": 50,
+        "y": 126,
+        "row": 5,
+        "column": 0,
+        "v": 4.5,
+        "scale": 0.6085454545454546,
+        "maxHeight": 94.4
+      },
+      {
+        "x": 164,
+        "y": 128,
+        "row": 4,
+        "column": 2,
+        "v": 3.5,
+        "scale": 0.6147272727272728,
+        "maxHeight": 96
+      },
+      {
+        "x": 286,
+        "y": 131,
+        "row": 3,
+        "column": 4,
+        "v": 2.5,
+        "scale": 0.624,
+        "maxHeight": 98.4
+      },
+      {
+        "x": 84,
+        "y": 135,
+        "row": 5,
+        "column": 1,
+        "v": 4.5,
+        "scale": 0.6363636363636364,
+        "maxHeight": 101.60000000000001
+      },
+      {
+        "x": 205,
+        "y": 138,
+        "row": 4,
+        "column": 3,
+        "v": 3.5,
+        "scale": 0.6456363636363637,
+        "maxHeight": 104
+      },
+      {
+        "x": 1,
+        "y": 142,
+        "row": 6,
+        "column": 0,
+        "v": 5.5,
+        "scale": 0.658,
+        "maxHeight": 107.2
+      },
+      {
+        "x": 121,
+        "y": 145,
+        "row": 5,
+        "column": 2,
+        "v": 4.5,
+        "scale": 0.6672727272727274,
+        "maxHeight": 109.60000000000001
+      },
+      {
+        "x": 249,
+        "y": 148,
+        "row": 4,
+        "column": 4,
+        "v": 3.5,
+        "scale": 0.6765454545454546,
+        "maxHeight": 112
+      },
+      {
+        "x": 35,
+        "y": 153,
+        "row": 6,
+        "column": 1,
+        "v": 5.5,
+        "scale": 0.6920000000000001,
+        "maxHeight": 116
+      },
+      {
+        "x": 162,
+        "y": 156,
+        "row": 5,
+        "column": 3,
+        "v": 4.5,
+        "scale": 0.7012727272727273,
+        "maxHeight": 118.4
+      },
+      {
+        "x": 297,
+        "y": 160,
+        "row": 4,
+        "column": 5,
+        "v": 3.5,
+        "scale": 0.7136363636363636,
+        "maxHeight": 121.60000000000001
+      },
+      {
+        "x": 72,
+        "y": 164,
+        "row": 6,
+        "column": 2,
+        "v": 5.5,
+        "scale": 0.7260000000000001,
+        "maxHeight": 124.80000000000001
+      },
+      {
+        "x": 206,
+        "y": 169,
+        "row": 5,
+        "column": 4,
+        "v": 4.5,
+        "scale": 0.7414545454545455,
+        "maxHeight": 128.8
+      },
+      {
+        "x": 113,
+        "y": 178,
+        "row": 6,
+        "column": 3,
+        "v": 5.5,
+        "scale": 0.7692727272727273,
+        "maxHeight": 136
+      },
+      {
+        "x": 256,
+        "y": 183,
+        "row": 5,
+        "column": 5,
+        "v": 4.5,
+        "scale": 0.7847272727272728,
+        "maxHeight": 140
+      },
+      {
+        "x": 16,
+        "y": 187,
+        "row": 7,
+        "column": 2,
+        "v": 6.5,
+        "scale": 0.7970909090909092,
+        "maxHeight": 143.20000000000002
+      },
+      {
+        "x": 158,
+        "y": 192,
+        "row": 6,
+        "column": 4,
+        "v": 5.5,
+        "scale": 0.8125454545454546,
+        "maxHeight": 147.20000000000002
+      },
+      {
+        "x": 316,
+        "y": 196,
+        "row": 5,
+        "column": 6,
+        "v": 4.41,
+        "pulledBackFrom": {
+          "x": 312,
+          "y": 198
+        },
+        "scale": 0.824909090909091,
+        "maxHeight": 150.4
+      },
+      {
+        "x": 56,
+        "y": 202,
+        "row": 7,
+        "column": 3,
+        "v": 6.5,
+        "scale": 0.8434545454545456,
+        "maxHeight": 155.20000000000002
+      },
+      {
+        "x": 209,
+        "y": 208,
+        "row": 6,
+        "column": 5,
+        "v": 5.5,
+        "scale": 0.8620000000000001,
+        "maxHeight": 160
+      },
+      {
+        "x": 102,
+        "y": 219,
+        "row": 7,
+        "column": 4,
+        "v": 6.5,
+        "scale": 0.8960000000000001,
+        "maxHeight": 168.8
+      },
+      {
+        "x": 266,
+        "y": 227,
+        "row": 6,
+        "column": 6,
+        "v": 5.5,
+        "scale": 0.9207272727272728,
+        "maxHeight": 175.20000000000002
+      },
+      {
+        "x": 153,
+        "y": 238,
+        "row": 7,
+        "column": 5,
+        "v": 6.5,
+        "scale": 0.9547272727272729,
+        "maxHeight": 184
+      },
+      {
+        "x": 53,
+        "y": 243,
+        "row": 8,
+        "column": 4,
+        "v": 7.26,
+        "pulledBackFrom": {
+          "x": 36,
+          "y": 251
+        },
+        "scale": 0.9701818181818183,
+        "maxHeight": 188
+      },
+      {
+        "x": 233,
+        "y": 247,
+        "row": 7,
+        "column": 6,
+        "v": 6.13,
+        "pulledBackFrom": {
+          "x": 212,
+          "y": 260
+        },
+        "scale": 0.9825454545454546,
+        "maxHeight": 191.20000000000002
+      },
+      {
+        "x": 102,
+        "y": 266,
+        "row": 8,
+        "column": 5,
+        "v": 7.3,
+        "pulledBackFrom": {
+          "x": 88,
+          "y": 274
+        },
+        "scale": 1.0412727272727273,
+        "maxHeight": 206.4
+      },
+      {
+        "x": 151,
+        "y": 276,
+        "row": 8,
+        "column": 6,
+        "v": 7.14,
+        "u": 4.63,
+        "pulledBackFrom": {
+          "x": 147,
+          "y": 301
+        },
+        "scale": 1.0721818181818183,
+        "maxHeight": 214.4
+      }
+    ],
+    "stages": [
+      {
+        "phase": "sown",
+        "path": "art/plot/plants/C82/sown.webp",
+        "width": 95,
+        "height": 97,
+        "anchorX": 47.5,
+        "anchorY": 48.5,
+        "baseScale": 0.08247422680412371,
+        "source": {
+          "path": "assets/plot/crops/C82/sown.png",
+          "bounds": {
+            "left": 113,
+            "top": 112,
+            "width": 95,
+            "height": 97
+          }
+        }
+      },
+      {
+        "phase": "seedling",
+        "path": "art/plot/plants/C82/seedling.webp",
+        "width": 237,
+        "height": 280,
+        "anchorX": 113,
+        "anchorY": 279,
+        "baseScale": 0.06428571428571428,
+        "source": {
+          "path": "assets/plot/crops/C82/seedling.png",
+          "bounds": {
+            "left": 42,
+            "top": 20,
+            "width": 237,
+            "height": 280
+          }
+        }
+      },
+      {
+        "phase": "growing",
+        "path": "art/plot/plants/C82/growing.webp",
+        "width": 254,
+        "height": 280,
+        "anchorX": 125.5,
+        "anchorY": 279,
+        "baseScale": 0.3562204724409449,
+        "source": {
+          "path": "assets/plot/crops/C82/growing.png",
+          "bounds": {
+            "left": 33,
+            "top": 20,
+            "width": 254,
+            "height": 280
+          }
+        }
+      },
+      {
+        "phase": "mature",
+        "path": "art/plot/plants/C82/mature.webp",
+        "width": 280,
+        "height": 230,
+        "anchorX": 135,
+        "anchorY": 229,
+        "baseScale": 0.4142857142857143,
+        "source": {
+          "path": "assets/plot/crops/C82/mature.png",
+          "bounds": {
+            "left": 20,
+            "top": 45,
+            "width": 280,
+            "height": 230
+          }
+        }
+      }
+    ],
+    "repeatBare": {
+      "phase": "bare",
+      "path": "art/plot/plants/C82/bare.webp",
+      "width": 280,
+      "height": 234,
+      "anchorX": 140.5,
+      "anchorY": 233,
+      "baseScale": 0.4142857142857143,
+      "source": {
+        "path": "assets/plot/crops/C82/bare.png",
+        "bounds": {
+          "left": 20,
+          "top": 43,
+          "width": 280,
+          "height": 234
+        }
+      },
+      "registration": {
+        "sourcePath": "assets/plot/crops/C82/bare.png",
+        "anchorX": 160.5,
+        "anchorY": 276,
+        "expectedRoot": {
+          "x": 155,
+          "y": 273
+        },
+        "anchorMethod": "One-time registration at the opaque anatomical soil contact in each isolated edit.",
+        "scaleToMature": 1,
+        "method": "shared-mature-source-placement",
+        "sourceSheet": "assets/plot/repeat-harvest/kampo-tcm/C82-C83-mature-reference.png",
+        "editedSheet": "assets/plot/repeat-harvest/kampo-tcm/C82-C83-bare-v1.png",
+        "normalizedSheet": "assets/plot/repeat-harvest/kampo-tcm/C82-C83-bare-v1-normalized.png",
+        "cellSpace": "normalizedSheet",
+        "normalization": {
+          "sourceWidth": 991,
+          "sourceHeight": 1588,
+          "width": 320,
+          "height": 640
+        },
+        "cell": {
+          "left": 0,
+          "top": 0,
+          "width": 320,
+          "height": 320
+        },
+        "matureStagePath": "art/plot/plants/C82/mature.webp"
+      }
+    }
+  },
+  "C83": {
+    "mode": "individual",
+    "size": "large",
+    "harvestMode": "retainedPlant",
+    "planting": {
+      "source": "assets/plot/crop-layout.json#fieldGeometry",
+      "rows": 9,
+      "projection": {
+        "mode": "field-homography",
+        "rowVanishingPoint": [
+          -697.049,
+          -81.083
+        ],
+        "columnVanishingPoint": [
+          866.308,
+          -148.178
+        ],
+        "origin": [
+          203.477,
+          68.01
+        ],
+        "depthPerUnit": -0.0444738,
+        "columnSpacingU": 0.8,
+        "columnInsetU": 0.3,
+        "rows": [
+          {
+            "index": 0,
+            "v": -0.5
+          },
+          {
+            "index": 1,
+            "v": 0.5
+          },
+          {
+            "index": 2,
+            "v": 1.5
+          },
+          {
+            "index": 3,
+            "v": 2.5
+          },
+          {
+            "index": 4,
+            "v": 3.5
+          },
+          {
+            "index": 5,
+            "v": 4.5
+          },
+          {
+            "index": 6,
+            "v": 5.5
+          },
+          {
+            "index": 7,
+            "v": 6.5
+          },
+          {
+            "index": 8,
+            "v": 7.5
+          }
+        ],
+        "columns": [
+          {
+            "index": 0,
+            "u": 0.3
+          },
+          {
+            "index": 1,
+            "u": 1.065
+          },
+          {
+            "index": 2,
+            "u": 1.83
+          },
+          {
+            "index": 3,
+            "u": 2.595
+          },
+          {
+            "index": 4,
+            "u": 3.36
+          },
+          {
+            "index": 5,
+            "u": 4.125
+          },
+          {
+            "index": 6,
+            "u": 4.89
+          }
+        ]
+      }
+    },
+    "roots": [
+      {
+        "x": 262,
+        "y": 70,
+        "row": 0,
+        "column": 1,
+        "v": -0.5,
+        "scale": 0.4354545454545454,
+        "maxHeight": 49.6
+      },
+      {
+        "x": 201,
+        "y": 75,
+        "row": 1,
+        "column": 0,
+        "v": 0.5,
+        "scale": 0.4509090909090909,
+        "maxHeight": 53.6
+      },
+      {
+        "x": 297,
+        "y": 76,
+        "row": 0,
+        "column": 2,
+        "v": -0.5,
+        "scale": 0.454,
+        "maxHeight": 54.400000000000006
+      },
+      {
+        "x": 233,
+        "y": 81,
+        "row": 1,
+        "column": 1,
+        "v": 0.5,
+        "scale": 0.46945454545454546,
+        "maxHeight": 58.400000000000006
+      },
+      {
+        "x": 168,
+        "y": 86,
+        "row": 2,
+        "column": 0,
+        "v": 1.5,
+        "scale": 0.4849090909090909,
+        "maxHeight": 62.400000000000006
+      },
+      {
+        "x": 269,
+        "y": 87,
+        "row": 1,
+        "column": 2,
+        "v": 0.5,
+        "scale": 0.488,
+        "maxHeight": 63.2
+      },
+      {
+        "x": 202,
+        "y": 92,
+        "row": 2,
+        "column": 1,
+        "v": 1.5,
+        "scale": 0.5034545454545455,
+        "maxHeight": 67.2
+      },
+      {
+        "x": 307,
+        "y": 94,
+        "row": 1,
+        "column": 3,
+        "v": 0.5,
+        "scale": 0.5096363636363637,
+        "maxHeight": 68.8
+      },
+      {
+        "x": 133,
+        "y": 98,
+        "row": 3,
+        "column": 0,
+        "v": 2.5,
+        "scale": 0.522,
+        "maxHeight": 72
+      },
+      {
+        "x": 238,
+        "y": 99,
+        "row": 2,
+        "column": 2,
+        "v": 1.5,
+        "scale": 0.525090909090909,
+        "maxHeight": 72.8
+      },
+      {
+        "x": 167,
+        "y": 105,
+        "row": 3,
+        "column": 1,
+        "v": 2.5,
+        "scale": 0.5436363636363637,
+        "maxHeight": 77.60000000000001
+      },
+      {
+        "x": 276,
+        "y": 107,
+        "row": 2,
+        "column": 3,
+        "v": 1.5,
+        "scale": 0.5498181818181818,
+        "maxHeight": 79.2
+      },
+      {
+        "x": 94,
+        "y": 111,
+        "row": 4,
+        "column": 0,
+        "v": 3.5,
+        "scale": 0.5621818181818182,
+        "maxHeight": 82.4
+      },
+      {
+        "x": 203,
+        "y": 113,
+        "row": 3,
+        "column": 2,
+        "v": 2.5,
+        "scale": 0.5683636363636364,
+        "maxHeight": 84
+      },
+      {
+        "x": 319,
+        "y": 115,
+        "row": 2,
+        "column": 4,
+        "v": 1.5,
+        "scale": 0.5745454545454546,
+        "maxHeight": 85.60000000000001
+      },
+      {
+        "x": 128,
+        "y": 119,
+        "row": 4,
+        "column": 1,
+        "v": 3.5,
+        "scale": 0.5869090909090909,
+        "maxHeight": 88.80000000000001
+      },
+      {
+        "x": 243,
+        "y": 121,
+        "row": 3,
+        "column": 3,
+        "v": 2.5,
+        "scale": 0.5930909090909091,
+        "maxHeight": 90.4
+      },
+      {
+        "x": 50,
+        "y": 126,
+        "row": 5,
+        "column": 0,
+        "v": 4.5,
+        "scale": 0.6085454545454546,
+        "maxHeight": 94.4
+      },
+      {
+        "x": 164,
+        "y": 128,
+        "row": 4,
+        "column": 2,
+        "v": 3.5,
+        "scale": 0.6147272727272728,
+        "maxHeight": 96
+      },
+      {
+        "x": 286,
+        "y": 131,
+        "row": 3,
+        "column": 4,
+        "v": 2.5,
+        "scale": 0.624,
+        "maxHeight": 98.4
+      },
+      {
+        "x": 84,
+        "y": 135,
+        "row": 5,
+        "column": 1,
+        "v": 4.5,
+        "scale": 0.6363636363636364,
+        "maxHeight": 101.60000000000001
+      },
+      {
+        "x": 205,
+        "y": 138,
+        "row": 4,
+        "column": 3,
+        "v": 3.5,
+        "scale": 0.6456363636363637,
+        "maxHeight": 104
+      },
+      {
+        "x": 1,
+        "y": 142,
+        "row": 6,
+        "column": 0,
+        "v": 5.5,
+        "scale": 0.658,
+        "maxHeight": 107.2
+      },
+      {
+        "x": 121,
+        "y": 145,
+        "row": 5,
+        "column": 2,
+        "v": 4.5,
+        "scale": 0.6672727272727274,
+        "maxHeight": 109.60000000000001
+      },
+      {
+        "x": 249,
+        "y": 148,
+        "row": 4,
+        "column": 4,
+        "v": 3.5,
+        "scale": 0.6765454545454546,
+        "maxHeight": 112
+      },
+      {
+        "x": 35,
+        "y": 153,
+        "row": 6,
+        "column": 1,
+        "v": 5.5,
+        "scale": 0.6920000000000001,
+        "maxHeight": 116
+      },
+      {
+        "x": 162,
+        "y": 156,
+        "row": 5,
+        "column": 3,
+        "v": 4.5,
+        "scale": 0.7012727272727273,
+        "maxHeight": 118.4
+      },
+      {
+        "x": 297,
+        "y": 160,
+        "row": 4,
+        "column": 5,
+        "v": 3.5,
+        "scale": 0.7136363636363636,
+        "maxHeight": 121.60000000000001
+      },
+      {
+        "x": 72,
+        "y": 164,
+        "row": 6,
+        "column": 2,
+        "v": 5.5,
+        "scale": 0.7260000000000001,
+        "maxHeight": 124.80000000000001
+      },
+      {
+        "x": 206,
+        "y": 169,
+        "row": 5,
+        "column": 4,
+        "v": 4.5,
+        "scale": 0.7414545454545455,
+        "maxHeight": 128.8
+      },
+      {
+        "x": 113,
+        "y": 178,
+        "row": 6,
+        "column": 3,
+        "v": 5.5,
+        "scale": 0.7692727272727273,
+        "maxHeight": 136
+      },
+      {
+        "x": 256,
+        "y": 183,
+        "row": 5,
+        "column": 5,
+        "v": 4.5,
+        "scale": 0.7847272727272728,
+        "maxHeight": 140
+      },
+      {
+        "x": 16,
+        "y": 187,
+        "row": 7,
+        "column": 2,
+        "v": 6.5,
+        "scale": 0.7970909090909092,
+        "maxHeight": 143.20000000000002
+      },
+      {
+        "x": 158,
+        "y": 192,
+        "row": 6,
+        "column": 4,
+        "v": 5.5,
+        "scale": 0.8125454545454546,
+        "maxHeight": 147.20000000000002
+      },
+      {
+        "x": 316,
+        "y": 196,
+        "row": 5,
+        "column": 6,
+        "v": 4.41,
+        "pulledBackFrom": {
+          "x": 312,
+          "y": 198
+        },
+        "scale": 0.824909090909091,
+        "maxHeight": 150.4
+      },
+      {
+        "x": 56,
+        "y": 202,
+        "row": 7,
+        "column": 3,
+        "v": 6.5,
+        "scale": 0.8434545454545456,
+        "maxHeight": 155.20000000000002
+      },
+      {
+        "x": 209,
+        "y": 208,
+        "row": 6,
+        "column": 5,
+        "v": 5.5,
+        "scale": 0.8620000000000001,
+        "maxHeight": 160
+      },
+      {
+        "x": 102,
+        "y": 219,
+        "row": 7,
+        "column": 4,
+        "v": 6.5,
+        "scale": 0.8960000000000001,
+        "maxHeight": 168.8
+      },
+      {
+        "x": 266,
+        "y": 227,
+        "row": 6,
+        "column": 6,
+        "v": 5.5,
+        "scale": 0.9207272727272728,
+        "maxHeight": 175.20000000000002
+      },
+      {
+        "x": 153,
+        "y": 238,
+        "row": 7,
+        "column": 5,
+        "v": 6.5,
+        "scale": 0.9547272727272729,
+        "maxHeight": 184
+      },
+      {
+        "x": 53,
+        "y": 243,
+        "row": 8,
+        "column": 4,
+        "v": 7.26,
+        "pulledBackFrom": {
+          "x": 36,
+          "y": 251
+        },
+        "scale": 0.9701818181818183,
+        "maxHeight": 188
+      },
+      {
+        "x": 233,
+        "y": 247,
+        "row": 7,
+        "column": 6,
+        "v": 6.13,
+        "pulledBackFrom": {
+          "x": 212,
+          "y": 260
+        },
+        "scale": 0.9825454545454546,
+        "maxHeight": 191.20000000000002
+      },
+      {
+        "x": 102,
+        "y": 266,
+        "row": 8,
+        "column": 5,
+        "v": 7.3,
+        "pulledBackFrom": {
+          "x": 88,
+          "y": 274
+        },
+        "scale": 1.0412727272727273,
+        "maxHeight": 206.4
+      },
+      {
+        "x": 151,
+        "y": 276,
+        "row": 8,
+        "column": 6,
+        "v": 7.14,
+        "u": 4.63,
+        "pulledBackFrom": {
+          "x": 147,
+          "y": 301
+        },
+        "scale": 1.0721818181818183,
+        "maxHeight": 214.4
+      }
+    ],
+    "stages": [
+      {
+        "phase": "sown",
+        "path": "art/plot/plants/C83/sown.webp",
+        "width": 103,
+        "height": 96,
+        "anchorX": 51.5,
+        "anchorY": 48,
+        "baseScale": 0.08333333333333333,
+        "source": {
+          "path": "assets/plot/crops/C83/sown.png",
+          "bounds": {
+            "left": 109,
+            "top": 112,
+            "width": 103,
+            "height": 96
+          }
+        }
+      },
+      {
+        "phase": "seedling",
+        "path": "art/plot/plants/C83/seedling.webp",
+        "width": 204,
+        "height": 280,
+        "anchorX": 114,
+        "anchorY": 279,
+        "baseScale": 0.06428571428571428,
+        "source": {
+          "path": "assets/plot/crops/C83/seedling.png",
+          "bounds": {
+            "left": 58,
+            "top": 20,
+            "width": 204,
+            "height": 280
+          }
+        }
+      },
+      {
+        "phase": "growing",
+        "path": "art/plot/plants/C83/growing.webp",
+        "width": 250,
+        "height": 280,
+        "anchorX": 123.5,
+        "anchorY": 279,
+        "baseScale": 0.36192,
+        "source": {
+          "path": "assets/plot/crops/C83/growing.png",
+          "bounds": {
+            "left": 35,
+            "top": 20,
+            "width": 250,
+            "height": 280
+          }
+        }
+      },
+      {
+        "phase": "mature",
+        "path": "art/plot/plants/C83/mature.webp",
+        "width": 280,
+        "height": 234,
+        "anchorX": 134.5,
+        "anchorY": 233,
+        "baseScale": 0.4142857142857143,
+        "source": {
+          "path": "assets/plot/crops/C83/mature.png",
+          "bounds": {
+            "left": 20,
+            "top": 43,
+            "width": 280,
+            "height": 234
+          }
+        }
+      }
+    ],
+    "repeatBare": {
+      "phase": "bare",
+      "path": "art/plot/plants/C83/bare.webp",
+      "width": 280,
+      "height": 234,
+      "anchorX": 135.5,
+      "anchorY": 233,
+      "baseScale": 0.4142857142857143,
+      "source": {
+        "path": "assets/plot/crops/C83/bare.png",
+        "bounds": {
+          "left": 20,
+          "top": 43,
+          "width": 280,
+          "height": 234
+        }
+      },
+      "registration": {
+        "sourcePath": "assets/plot/crops/C83/bare.png",
+        "anchorX": 155.5,
+        "anchorY": 276,
+        "expectedRoot": {
+          "x": 154.5,
+          "y": 274
+        },
+        "anchorMethod": "One-time registration at the opaque anatomical soil contact in each isolated edit.",
+        "scaleToMature": 1,
+        "method": "shared-mature-source-placement",
+        "sourceSheet": "assets/plot/repeat-harvest/kampo-tcm/C82-C83-mature-reference.png",
+        "editedSheet": "assets/plot/repeat-harvest/kampo-tcm/C82-C83-bare-v1.png",
+        "normalizedSheet": "assets/plot/repeat-harvest/kampo-tcm/C82-C83-bare-v1-normalized.png",
+        "cellSpace": "normalizedSheet",
+        "normalization": {
+          "sourceWidth": 991,
+          "sourceHeight": 1588,
+          "width": 320,
+          "height": 640
+        },
+        "cell": {
+          "left": 0,
+          "top": 320,
+          "width": 320,
+          "height": 320
+        },
+        "matureStagePath": "art/plot/plants/C83/mature.webp"
+      }
+    }
+  },
+  "C84": {
+    "mode": "individual",
+    "size": "small",
+    "harvestMode": "wholePlant",
+    "planting": {
+      "source": "assets/plot/furrows.json",
+      "rows": 9,
+      "projection": {
+        "mode": "original-roots"
+      }
+    },
+    "roots": [
+      {
+        "x": 221,
+        "y": 67,
+        "row": 0,
+        "column": 0,
+        "scale": 0.7233777777777778,
+        "maxHeight": 59
+      },
+      {
+        "x": 262,
+        "y": 71,
+        "row": 0,
+        "column": 1,
+        "scale": 0.7301333333333333,
+        "maxHeight": 63
+      },
+      {
+        "x": 187,
+        "y": 75,
+        "row": 1,
+        "column": 0,
+        "scale": 0.7368888888888888,
+        "maxHeight": 67
+      },
+      {
+        "x": 303,
+        "y": 78,
+        "row": 0,
+        "column": 2,
+        "scale": 0.7419555555555555,
+        "maxHeight": 70
+      },
+      {
+        "x": 225,
+        "y": 79,
+        "row": 1,
+        "column": 1,
+        "scale": 0.7436444444444444,
+        "maxHeight": 71
+      },
+      {
+        "x": 150,
+        "y": 86,
+        "row": 2,
+        "column": 0,
+        "scale": 0.7554666666666666,
+        "maxHeight": 78
+      },
+      {
+        "x": 263,
+        "y": 86,
+        "row": 1,
+        "column": 2,
+        "scale": 0.7554666666666666,
+        "maxHeight": 78
+      },
+      {
+        "x": 188,
+        "y": 89,
+        "row": 2,
+        "column": 1,
+        "scale": 0.7605333333333333,
+        "maxHeight": 81
+      },
+      {
+        "x": 301,
+        "y": 93,
+        "row": 1,
+        "column": 3,
+        "scale": 0.7672888888888889,
+        "maxHeight": 85
+      },
+      {
+        "x": 113,
+        "y": 97,
+        "row": 3,
+        "column": 0,
+        "scale": 0.7740444444444444,
+        "maxHeight": 89
+      },
+      {
+        "x": 226,
+        "y": 98,
+        "row": 2,
+        "column": 2,
+        "scale": 0.7757333333333333,
+        "maxHeight": 90
+      },
+      {
+        "x": 160,
+        "y": 104,
+        "row": 3,
+        "column": 1,
+        "scale": 0.7858666666666666,
+        "maxHeight": 96
+      },
+      {
+        "x": 264,
+        "y": 105,
+        "row": 2,
+        "column": 3,
+        "scale": 0.7875555555555556,
+        "maxHeight": 97
+      },
+      {
+        "x": 94,
+        "y": 108,
+        "row": 4,
+        "column": 0,
+        "scale": 0.7926222222222222,
+        "maxHeight": 100
+      },
+      {
+        "x": 302,
+        "y": 112,
+        "row": 2,
+        "column": 4,
+        "scale": 0.7993777777777777,
+        "maxHeight": 104
+      },
+      {
+        "x": 207,
+        "y": 114,
+        "row": 3,
+        "column": 2,
+        "scale": 0.8027555555555556,
+        "maxHeight": 106
+      },
+      {
+        "x": 135,
+        "y": 117,
+        "row": 4,
+        "column": 1,
+        "scale": 0.8078222222222222,
+        "maxHeight": 109
+      },
+      {
+        "x": 254,
+        "y": 125,
+        "row": 3,
+        "column": 3,
+        "scale": 0.8213333333333332,
+        "maxHeight": 117
+      },
+      {
+        "x": 33,
+        "y": 126,
+        "row": 5,
+        "column": 0,
+        "scale": 0.8230222222222222,
+        "maxHeight": 118
+      },
+      {
+        "x": 176,
+        "y": 128,
+        "row": 4,
+        "column": 2,
+        "scale": 0.8264,
+        "maxHeight": 120
+      },
+      {
+        "x": 77,
+        "y": 134,
+        "row": 5,
+        "column": 1,
+        "scale": 0.8365333333333334,
+        "maxHeight": 126
+      },
+      {
+        "x": 301,
+        "y": 136,
+        "row": 3,
+        "column": 4,
+        "scale": 0.839911111111111,
+        "maxHeight": 128
+      },
+      {
+        "x": 217,
+        "y": 142,
+        "row": 4,
+        "column": 3,
+        "scale": 0.8500444444444444,
+        "maxHeight": 134
+      },
+      {
+        "x": 121,
+        "y": 146,
+        "row": 5,
+        "column": 2,
+        "scale": 0.8568,
+        "maxHeight": 138
+      },
+      {
+        "x": 25,
+        "y": 151,
+        "row": 6,
+        "column": 0,
+        "scale": 0.8652444444444445,
+        "maxHeight": 143
+      },
+      {
+        "x": 258,
+        "y": 153,
+        "row": 4,
+        "column": 4,
+        "scale": 0.8686222222222222,
+        "maxHeight": 145
+      },
+      {
+        "x": 165,
+        "y": 158,
+        "row": 5,
+        "column": 3,
+        "scale": 0.8770666666666667,
+        "maxHeight": 150
+      },
+      {
+        "x": 68,
+        "y": 164,
+        "row": 6,
+        "column": 1,
+        "scale": 0.8872,
+        "maxHeight": 156
+      },
+      {
+        "x": 299,
+        "y": 164,
+        "row": 4,
+        "column": 5,
+        "scale": 0.8872,
+        "maxHeight": 156
+      },
+      {
+        "x": 209,
+        "y": 171,
+        "row": 5,
+        "column": 4,
+        "scale": 0.8990222222222222,
+        "maxHeight": 163
+      },
+      {
+        "x": 111,
+        "y": 176,
+        "row": 6,
+        "column": 2,
+        "scale": 0.9074666666666666,
+        "maxHeight": 168
+      },
+      {
+        "x": 23,
+        "y": 183,
+        "row": 7,
+        "column": 0,
+        "scale": 0.9192888888888888,
+        "maxHeight": 175
+      },
+      {
+        "x": 253,
+        "y": 185,
+        "row": 5,
+        "column": 5,
+        "scale": 0.9226666666666666,
+        "maxHeight": 177
+      },
+      {
+        "x": 297,
+        "y": 198,
+        "row": 5,
+        "column": 6,
+        "scale": 0.9446222222222223,
+        "maxHeight": 190
+      },
+      {
+        "x": 69,
+        "y": 204,
+        "row": 7,
+        "column": 1,
+        "scale": 0.9547555555555556,
+        "maxHeight": 196
+      },
+      {
+        "x": 197,
+        "y": 204,
+        "row": 6,
+        "column": 3,
+        "scale": 0.9547555555555556,
+        "maxHeight": 196
+      },
+      {
+        "x": 240,
+        "y": 216,
+        "row": 6,
+        "column": 4,
+        "scale": 0.9750222222222222,
+        "maxHeight": 208
+      },
+      {
+        "x": 115,
+        "y": 219,
+        "row": 7,
+        "column": 2,
+        "scale": 0.9800888888888888,
+        "maxHeight": 211
+      },
+      {
+        "x": 283,
+        "y": 220,
+        "row": 6,
+        "column": 5,
+        "scale": 0.9817777777777777,
+        "maxHeight": 212
+      },
+      {
+        "x": 24,
+        "y": 230,
+        "row": 8,
+        "column": 0,
+        "scale": 0.9986666666666666,
+        "maxHeight": 222
+      },
+      {
+        "x": 161,
+        "y": 233,
+        "row": 7,
+        "column": 3,
+        "scale": 1.0037333333333334,
+        "maxHeight": 225
+      },
+      {
+        "x": 64,
+        "y": 245,
+        "row": 8,
+        "column": 1,
+        "scale": 1.024,
+        "maxHeight": 237
+      },
+      {
+        "x": 207,
+        "y": 246,
+        "row": 7,
+        "column": 4,
+        "scale": 1.0256888888888889,
+        "maxHeight": 238
+      },
+      {
+        "x": 253,
+        "y": 253,
+        "row": 7,
+        "column": 5,
+        "scale": 1.037511111111111,
+        "maxHeight": 245
+      },
+      {
+        "x": 104,
+        "y": 263,
+        "row": 8,
+        "column": 2,
+        "scale": 1.0544,
+        "maxHeight": 255
+      },
+      {
+        "x": 144,
+        "y": 276,
+        "row": 8,
+        "column": 3,
+        "scale": 1.0763555555555555,
+        "maxHeight": 268
+      },
+      {
+        "x": 184,
+        "y": 281,
+        "row": 8,
+        "column": 4,
+        "scale": 1.0848,
+        "maxHeight": 273
+      }
+    ],
+    "stages": [
+      {
+        "phase": "sown",
+        "path": "art/plot/plants/C84/sown.webp",
+        "width": 46,
+        "height": 37,
+        "anchorX": 23,
+        "anchorY": 18.5,
+        "baseScale": 0.21621621621621623,
+        "source": {
+          "path": "assets/plot/crops/C84/sown.png",
+          "bounds": {
+            "left": 137,
+            "top": 142,
+            "width": 46,
+            "height": 37
+          }
+        }
+      },
+      {
+        "phase": "seedling",
+        "path": "art/plot/plants/C84/seedling.webp",
+        "width": 123,
+        "height": 85,
+        "anchorX": 64,
+        "anchorY": 84,
+        "baseScale": 0.14634146341463414,
+        "source": {
+          "path": "assets/plot/crops/C84/seedling.png",
+          "bounds": {
+            "left": 99,
+            "top": 118,
+            "width": 123,
+            "height": 85
+          }
+        }
+      },
+      {
+        "phase": "growing",
+        "path": "art/plot/plants/C84/growing.webp",
+        "width": 169,
+        "height": 191,
+        "anchorX": 92.5,
+        "anchorY": 190,
+        "baseScale": 0.18000000000000002,
+        "source": {
+          "path": "assets/plot/crops/C84/growing.png",
+          "bounds": {
+            "left": 76,
+            "top": 65,
+            "width": 169,
+            "height": 191
+          }
+        }
+      },
+      {
+        "phase": "mature",
+        "path": "art/plot/plants/C84/mature.webp",
+        "width": 172,
+        "height": 280,
+        "anchorX": 90.5,
+        "anchorY": 279,
+        "baseScale": 0.18571428571428572,
+        "source": {
+          "path": "assets/plot/crops/C84/mature.png",
+          "bounds": {
+            "left": 74,
+            "top": 20,
+            "width": 172,
+            "height": 280
+          }
+        }
+      }
+    ]
+  },
+  "C85": {
+    "mode": "individual",
+    "size": "medium",
+    "harvestMode": "retainedPlant",
+    "planting": {
+      "source": "assets/plot/crop-layout.json#fieldGeometry",
+      "rows": 9,
+      "projection": {
+        "mode": "field-homography",
+        "rowVanishingPoint": [
+          -697.049,
+          -81.083
+        ],
+        "columnVanishingPoint": [
+          866.308,
+          -148.178
+        ],
+        "origin": [
+          203.477,
+          68.01
+        ],
+        "depthPerUnit": -0.0444738,
+        "columnSpacingU": 0.55,
+        "columnInsetU": 0.2,
+        "rows": [
+          {
+            "index": 0,
+            "v": -0.5
+          },
+          {
+            "index": 1,
+            "v": 0.5
+          },
+          {
+            "index": 2,
+            "v": 1.5
+          },
+          {
+            "index": 3,
+            "v": 2.5
+          },
+          {
+            "index": 4,
+            "v": 3.5
+          },
+          {
+            "index": 5,
+            "v": 4.5
+          },
+          {
+            "index": 6,
+            "v": 5.5
+          },
+          {
+            "index": 7,
+            "v": 6.5
+          },
+          {
+            "index": 8,
+            "v": 7.5
+          }
+        ],
+        "columns": [
+          {
+            "index": 0,
+            "u": 0.2
+          },
+          {
+            "index": 1,
+            "u": 0.732222
+          },
+          {
+            "index": 2,
+            "u": 1.264444
+          },
+          {
+            "index": 3,
+            "u": 1.796667
+          },
+          {
+            "index": 4,
+            "u": 2.328889
+          },
+          {
+            "index": 5,
+            "u": 2.861111
+          },
+          {
+            "index": 6,
+            "u": 3.393333
+          },
+          {
+            "index": 7,
+            "u": 3.925556
+          },
+          {
+            "index": 8,
+            "u": 4.457778
+          },
+          {
+            "index": 9,
+            "u": 4.99
+          }
+        ]
+      }
+    },
+    "roots": [
+      {
+        "x": 271,
+        "y": 72,
+        "row": 0,
+        "column": 2,
+        "v": -0.5,
+        "scale": 0.7318222222222222,
+        "maxHeight": 64
+      },
+      {
+        "x": 295,
+        "y": 76,
+        "row": 0,
+        "column": 3,
+        "v": -0.5,
+        "scale": 0.7385777777777778,
+        "maxHeight": 68
+      },
+      {
+        "x": 219,
+        "y": 78,
+        "row": 1,
+        "column": 1,
+        "v": 0.5,
+        "scale": 0.7419555555555555,
+        "maxHeight": 70
+      },
+      {
+        "x": 242,
+        "y": 82,
+        "row": 1,
+        "column": 2,
+        "v": 0.5,
+        "scale": 0.7487111111111111,
+        "maxHeight": 74
+      },
+      {
+        "x": 164,
+        "y": 85,
+        "row": 2,
+        "column": 0,
+        "v": 1.5,
+        "scale": 0.7537777777777778,
+        "maxHeight": 77
+      },
+      {
+        "x": 267,
+        "y": 87,
+        "row": 1,
+        "column": 3,
+        "v": 0.5,
+        "scale": 0.7571555555555556,
+        "maxHeight": 79
+      },
+      {
+        "x": 187,
+        "y": 89,
+        "row": 2,
+        "column": 1,
+        "v": 1.5,
+        "scale": 0.7605333333333333,
+        "maxHeight": 81
+      },
+      {
+        "x": 293,
+        "y": 91,
+        "row": 1,
+        "column": 4,
+        "v": 0.5,
+        "scale": 0.7639111111111111,
+        "maxHeight": 83
+      },
+      {
+        "x": 211,
+        "y": 94,
+        "row": 2,
+        "column": 2,
+        "v": 1.5,
+        "scale": 0.7689777777777778,
+        "maxHeight": 86
+      },
+      {
+        "x": 129,
+        "y": 97,
+        "row": 3,
+        "column": 0,
+        "v": 2.5,
+        "scale": 0.7740444444444444,
+        "maxHeight": 89
+      },
+      {
+        "x": 236,
+        "y": 99,
+        "row": 2,
+        "column": 3,
+        "v": 1.5,
+        "scale": 0.7774222222222222,
+        "maxHeight": 91
+      },
+      {
+        "x": 152,
+        "y": 102,
+        "row": 3,
+        "column": 1,
+        "v": 2.5,
+        "scale": 0.7824888888888889,
+        "maxHeight": 94
+      },
+      {
+        "x": 263,
+        "y": 104,
+        "row": 2,
+        "column": 4,
+        "v": 1.5,
+        "scale": 0.7858666666666666,
+        "maxHeight": 96
+      },
+      {
+        "x": 176,
+        "y": 107,
+        "row": 3,
+        "column": 2,
+        "v": 2.5,
+        "scale": 0.7909333333333333,
+        "maxHeight": 99
+      },
+      {
+        "x": 291,
+        "y": 109,
+        "row": 2,
+        "column": 5,
+        "v": 1.5,
+        "scale": 0.7943111111111111,
+        "maxHeight": 101
+      },
+      {
+        "x": 90,
+        "y": 110,
+        "row": 4,
+        "column": 0,
+        "v": 3.5,
+        "scale": 0.7959999999999999,
+        "maxHeight": 102
+      },
+      {
+        "x": 201,
+        "y": 112,
+        "row": 3,
+        "column": 3,
+        "v": 2.5,
+        "scale": 0.7993777777777777,
+        "maxHeight": 104
+      },
+      {
+        "x": 113,
+        "y": 115,
+        "row": 4,
+        "column": 1,
+        "v": 3.5,
+        "scale": 0.8044444444444444,
+        "maxHeight": 107
+      },
+      {
+        "x": 228,
+        "y": 118,
+        "row": 3,
+        "column": 4,
+        "v": 2.5,
+        "scale": 0.8095111111111111,
+        "maxHeight": 110
+      },
+      {
+        "x": 137,
+        "y": 121,
+        "row": 4,
+        "column": 2,
+        "v": 3.5,
+        "scale": 0.8145777777777777,
+        "maxHeight": 113
+      },
+      {
+        "x": 46,
+        "y": 124,
+        "row": 5,
+        "column": 0,
+        "v": 4.5,
+        "scale": 0.8196444444444444,
+        "maxHeight": 116
+      },
+      {
+        "x": 257,
+        "y": 124,
+        "row": 3,
+        "column": 5,
+        "v": 2.5,
+        "scale": 0.8196444444444444,
+        "maxHeight": 116
+      },
+      {
+        "x": 163,
+        "y": 128,
+        "row": 4,
+        "column": 3,
+        "v": 3.5,
+        "scale": 0.8264,
+        "maxHeight": 120
+      },
+      {
+        "x": 69,
+        "y": 131,
+        "row": 5,
+        "column": 1,
+        "v": 4.5,
+        "scale": 0.8314666666666666,
+        "maxHeight": 123
+      },
+      {
+        "x": 288,
+        "y": 131,
+        "row": 3,
+        "column": 6,
+        "v": 2.5,
+        "scale": 0.8314666666666666,
+        "maxHeight": 123
+      },
+      {
+        "x": 190,
+        "y": 134,
+        "row": 4,
+        "column": 4,
+        "v": 3.5,
+        "scale": 0.8365333333333334,
+        "maxHeight": 126
+      },
+      {
+        "x": 93,
+        "y": 137,
+        "row": 5,
+        "column": 2,
+        "v": 4.5,
+        "scale": 0.8416,
+        "maxHeight": 129
+      },
+      {
+        "x": 320,
+        "y": 138,
+        "row": 3,
+        "column": 7,
+        "v": 2.5,
+        "scale": 0.8432888888888889,
+        "maxHeight": 130
+      },
+      {
+        "x": 219,
+        "y": 141,
+        "row": 4,
+        "column": 5,
+        "v": 3.5,
+        "scale": 0.8483555555555555,
+        "maxHeight": 133
+      },
+      {
+        "x": 119,
+        "y": 145,
+        "row": 5,
+        "column": 3,
+        "v": 4.5,
+        "scale": 0.855111111111111,
+        "maxHeight": 137
+      },
+      {
+        "x": 20,
+        "y": 148,
+        "row": 6,
+        "column": 1,
+        "v": 5.5,
+        "scale": 0.8601777777777777,
+        "maxHeight": 140
+      },
+      {
+        "x": 251,
+        "y": 149,
+        "row": 4,
+        "column": 6,
+        "v": 3.5,
+        "scale": 0.8618666666666667,
+        "maxHeight": 141
+      },
+      {
+        "x": 147,
+        "y": 152,
+        "row": 5,
+        "column": 4,
+        "v": 4.5,
+        "scale": 0.8669333333333333,
+        "maxHeight": 144
+      },
+      {
+        "x": 44,
+        "y": 156,
+        "row": 6,
+        "column": 2,
+        "v": 5.5,
+        "scale": 0.8736888888888888,
+        "maxHeight": 148
+      },
+      {
+        "x": 284,
+        "y": 157,
+        "row": 4,
+        "column": 7,
+        "v": 3.5,
+        "scale": 0.8753777777777778,
+        "maxHeight": 149
+      },
+      {
+        "x": 177,
+        "y": 161,
+        "row": 5,
+        "column": 5,
+        "v": 4.5,
+        "scale": 0.8821333333333333,
+        "maxHeight": 153
+      },
+      {
+        "x": 70,
+        "y": 164,
+        "row": 6,
+        "column": 3,
+        "v": 5.5,
+        "scale": 0.8872,
+        "maxHeight": 156
+      },
+      {
+        "x": 320,
+        "y": 166,
+        "row": 4,
+        "column": 8,
+        "v": 3.5,
+        "scale": 0.8905777777777777,
+        "maxHeight": 158
+      },
+      {
+        "x": 208,
+        "y": 169,
+        "row": 5,
+        "column": 6,
+        "v": 4.5,
+        "scale": 0.8956444444444445,
+        "maxHeight": 161
+      },
+      {
+        "x": 98,
+        "y": 173,
+        "row": 6,
+        "column": 4,
+        "v": 5.5,
+        "scale": 0.9024,
+        "maxHeight": 165
+      },
+      {
+        "x": 243,
+        "y": 179,
+        "row": 5,
+        "column": 7,
+        "v": 4.5,
+        "scale": 0.9125333333333333,
+        "maxHeight": 171
+      },
+      {
+        "x": 128,
+        "y": 182,
+        "row": 6,
+        "column": 5,
+        "v": 5.5,
+        "scale": 0.9176,
+        "maxHeight": 174
+      },
+      {
+        "x": 14,
+        "y": 186,
+        "row": 7,
+        "column": 3,
+        "v": 6.5,
+        "scale": 0.9243555555555555,
+        "maxHeight": 178
+      },
+      {
+        "x": 280,
+        "y": 189,
+        "row": 5,
+        "column": 8,
+        "v": 4.5,
+        "scale": 0.9294222222222221,
+        "maxHeight": 181
+      },
+      {
+        "x": 160,
+        "y": 193,
+        "row": 6,
+        "column": 6,
+        "v": 5.5,
+        "scale": 0.9361777777777778,
+        "maxHeight": 185
+      },
+      {
+        "x": 42,
+        "y": 196,
+        "row": 7,
+        "column": 4,
+        "v": 6.5,
+        "scale": 0.9412444444444444,
+        "maxHeight": 188
+      },
+      {
+        "x": 320,
+        "y": 197,
+        "row": 5,
+        "column": 9,
+        "v": 4.43,
+        "u": 4.95,
+        "pulledBackFrom": {
+          "x": 320,
+          "y": 200
+        },
+        "scale": 0.9429333333333333,
+        "maxHeight": 189
+      },
+      {
+        "x": 195,
+        "y": 204,
+        "row": 6,
+        "column": 7,
+        "v": 5.5,
+        "scale": 0.9547555555555556,
+        "maxHeight": 196
+      },
+      {
+        "x": 72,
+        "y": 208,
+        "row": 7,
+        "column": 5,
+        "v": 6.5,
+        "scale": 0.9615111111111111,
+        "maxHeight": 200
+      },
+      {
+        "x": 233,
+        "y": 216,
+        "row": 6,
+        "column": 8,
+        "v": 5.5,
+        "scale": 0.9750222222222222,
+        "maxHeight": 208
+      },
+      {
+        "x": 104,
+        "y": 220,
+        "row": 7,
+        "column": 6,
+        "v": 6.5,
+        "scale": 0.9817777777777777,
+        "maxHeight": 212
+      },
+      {
+        "x": 25,
+        "y": 229,
+        "row": 8,
+        "column": 5,
+        "v": 7.23,
+        "pulledBackFrom": {
+          "x": 6,
+          "y": 237
+        },
+        "scale": 0.9969777777777777,
+        "maxHeight": 221
+      },
+      {
+        "x": 274,
+        "y": 229,
+        "row": 6,
+        "column": 9,
+        "v": 5.5,
+        "scale": 0.9969777777777777,
+        "maxHeight": 221
+      },
+      {
+        "x": 139,
+        "y": 233,
+        "row": 7,
+        "column": 7,
+        "v": 6.5,
+        "scale": 1.0037333333333334,
+        "maxHeight": 225
+      },
+      {
+        "x": 55,
+        "y": 243,
+        "row": 8,
+        "column": 6,
+        "v": 7.26,
+        "pulledBackFrom": {
+          "x": 38,
+          "y": 252
+        },
+        "scale": 1.0206222222222223,
+        "maxHeight": 235
+      },
+      {
+        "x": 178,
+        "y": 248,
+        "row": 7,
+        "column": 8,
+        "v": 6.5,
+        "scale": 1.0290666666666666,
+        "maxHeight": 240
+      },
+      {
+        "x": 216,
+        "y": 254,
+        "row": 7,
+        "column": 9,
+        "v": 6.37,
+        "u": 4.85,
+        "pulledBackFrom": {
+          "x": 220,
+          "y": 263
+        },
+        "scale": 1.0392,
+        "maxHeight": 246
+      },
+      {
+        "x": 91,
+        "y": 258,
+        "row": 8,
+        "column": 7,
+        "v": 7.25,
+        "pulledBackFrom": {
+          "x": 74,
+          "y": 268
+        },
+        "scale": 1.0459555555555555,
+        "maxHeight": 250
+      },
+      {
+        "x": 137,
+        "y": 271,
+        "row": 8,
+        "column": 8,
+        "v": 7.15,
+        "pulledBackFrom": {
+          "x": 113,
+          "y": 285
+        },
+        "scale": 1.067911111111111,
+        "maxHeight": 263
+      }
+    ],
+    "stages": [
+      {
+        "phase": "sown",
+        "path": "art/plot/plants/C85/sown.webp",
+        "width": 34,
+        "height": 41,
+        "anchorX": 17,
+        "anchorY": 20.5,
+        "baseScale": 0.1951219512195122,
+        "source": {
+          "path": "assets/plot/crops/C85/sown.png",
+          "bounds": {
+            "left": 143,
+            "top": 140,
+            "width": 34,
+            "height": 41
+          }
+        }
+      },
+      {
+        "phase": "seedling",
+        "path": "art/plot/plants/C85/seedling.webp",
+        "width": 114,
+        "height": 101,
+        "anchorX": 48.5,
+        "anchorY": 100,
+        "baseScale": 0.15789473684210525,
+        "source": {
+          "path": "assets/plot/crops/C85/seedling.png",
+          "bounds": {
+            "left": 103,
+            "top": 110,
+            "width": 114,
+            "height": 101
+          }
+        }
+      },
+      {
+        "phase": "growing",
+        "path": "art/plot/plants/C85/growing.webp",
+        "width": 174,
+        "height": 207,
+        "anchorX": 87,
+        "anchorY": 206,
+        "baseScale": 0.3317241379310345,
+        "source": {
+          "path": "assets/plot/crops/C85/growing.png",
+          "bounds": {
+            "left": 73,
+            "top": 57,
+            "width": 174,
+            "height": 207
+          }
+        }
+      },
+      {
+        "phase": "mature",
+        "path": "art/plot/plants/C85/mature.webp",
+        "width": 280,
+        "height": 222,
+        "anchorX": 131,
+        "anchorY": 221,
+        "baseScale": 0.2642857142857143,
+        "source": {
+          "path": "assets/plot/crops/C85/mature.png",
+          "bounds": {
+            "left": 20,
+            "top": 49,
+            "width": 280,
+            "height": 222
+          }
+        }
+      }
+    ],
+    "repeatBare": {
+      "phase": "bare",
+      "path": "art/plot/plants/C85/bare.webp",
+      "width": 280,
+      "height": 232,
+      "anchorX": 136.5,
+      "anchorY": 231,
+      "baseScale": 0.2642857142857143,
+      "source": {
+        "path": "assets/plot/crops/C85/bare.png",
+        "bounds": {
+          "left": 20,
+          "top": 44,
+          "width": 280,
+          "height": 232
+        }
+      },
+      "registration": {
+        "sourcePath": "assets/plot/crops/C85/bare.png",
+        "anchorX": 156.5,
+        "anchorY": 275,
+        "expectedRoot": {
+          "x": 151,
+          "y": 269
+        },
+        "anchorMethod": "One-time registration at the opaque anatomical soil contact in each isolated edit.",
+        "scaleToMature": 1,
+        "method": "shared-mature-source-placement",
+        "sourceSheet": "assets/plot/repeat-harvest/kampo-tcm/C85-C87-mature-reference.png",
+        "editedSheet": "assets/plot/repeat-harvest/kampo-tcm/C85-C87-bare-v1.png",
+        "normalizedSheet": "assets/plot/repeat-harvest/kampo-tcm/C85-C87-bare-v1-normalized.png",
+        "cellSpace": "normalizedSheet",
+        "normalization": {
+          "sourceWidth": 1004,
+          "sourceHeight": 1567,
+          "width": 320,
+          "height": 640
+        },
+        "cell": {
+          "left": 0,
+          "top": 0,
+          "width": 320,
+          "height": 320
+        },
+        "matureStagePath": "art/plot/plants/C85/mature.webp"
+      }
+    }
+  },
+  "C86": {
+    "mode": "individual",
+    "size": "medium",
+    "harvestMode": "wholePlant",
+    "planting": {
+      "source": "assets/plot/crop-layout.json#fieldGeometry",
+      "rows": 9,
+      "projection": {
+        "mode": "field-homography",
+        "rowVanishingPoint": [
+          -697.049,
+          -81.083
+        ],
+        "columnVanishingPoint": [
+          866.308,
+          -148.178
+        ],
+        "origin": [
+          203.477,
+          68.01
+        ],
+        "depthPerUnit": -0.0444738,
+        "columnSpacingU": 0.55,
+        "columnInsetU": 0.2,
+        "rows": [
+          {
+            "index": 0,
+            "v": -0.5
+          },
+          {
+            "index": 1,
+            "v": 0.5
+          },
+          {
+            "index": 2,
+            "v": 1.5
+          },
+          {
+            "index": 3,
+            "v": 2.5
+          },
+          {
+            "index": 4,
+            "v": 3.5
+          },
+          {
+            "index": 5,
+            "v": 4.5
+          },
+          {
+            "index": 6,
+            "v": 5.5
+          },
+          {
+            "index": 7,
+            "v": 6.5
+          },
+          {
+            "index": 8,
+            "v": 7.5
+          }
+        ],
+        "columns": [
+          {
+            "index": 0,
+            "u": 0.2
+          },
+          {
+            "index": 1,
+            "u": 0.732222
+          },
+          {
+            "index": 2,
+            "u": 1.264444
+          },
+          {
+            "index": 3,
+            "u": 1.796667
+          },
+          {
+            "index": 4,
+            "u": 2.328889
+          },
+          {
+            "index": 5,
+            "u": 2.861111
+          },
+          {
+            "index": 6,
+            "u": 3.393333
+          },
+          {
+            "index": 7,
+            "u": 3.925556
+          },
+          {
+            "index": 8,
+            "u": 4.457778
+          },
+          {
+            "index": 9,
+            "u": 4.99
+          }
+        ]
+      }
+    },
+    "roots": [
+      {
+        "x": 271,
+        "y": 72,
+        "row": 0,
+        "column": 2,
+        "v": -0.5,
+        "scale": 0.7318222222222222,
+        "maxHeight": 64
+      },
+      {
+        "x": 295,
+        "y": 76,
+        "row": 0,
+        "column": 3,
+        "v": -0.5,
+        "scale": 0.7385777777777778,
+        "maxHeight": 68
+      },
+      {
+        "x": 219,
+        "y": 78,
+        "row": 1,
+        "column": 1,
+        "v": 0.5,
+        "scale": 0.7419555555555555,
+        "maxHeight": 70
+      },
+      {
+        "x": 242,
+        "y": 82,
+        "row": 1,
+        "column": 2,
+        "v": 0.5,
+        "scale": 0.7487111111111111,
+        "maxHeight": 74
+      },
+      {
+        "x": 164,
+        "y": 85,
+        "row": 2,
+        "column": 0,
+        "v": 1.5,
+        "scale": 0.7537777777777778,
+        "maxHeight": 77
+      },
+      {
+        "x": 267,
+        "y": 87,
+        "row": 1,
+        "column": 3,
+        "v": 0.5,
+        "scale": 0.7571555555555556,
+        "maxHeight": 79
+      },
+      {
+        "x": 187,
+        "y": 89,
+        "row": 2,
+        "column": 1,
+        "v": 1.5,
+        "scale": 0.7605333333333333,
+        "maxHeight": 81
+      },
+      {
+        "x": 293,
+        "y": 91,
+        "row": 1,
+        "column": 4,
+        "v": 0.5,
+        "scale": 0.7639111111111111,
+        "maxHeight": 83
+      },
+      {
+        "x": 211,
+        "y": 94,
+        "row": 2,
+        "column": 2,
+        "v": 1.5,
+        "scale": 0.7689777777777778,
+        "maxHeight": 86
+      },
+      {
+        "x": 129,
+        "y": 97,
+        "row": 3,
+        "column": 0,
+        "v": 2.5,
+        "scale": 0.7740444444444444,
+        "maxHeight": 89
+      },
+      {
+        "x": 236,
+        "y": 99,
+        "row": 2,
+        "column": 3,
+        "v": 1.5,
+        "scale": 0.7774222222222222,
+        "maxHeight": 91
+      },
+      {
+        "x": 152,
+        "y": 102,
+        "row": 3,
+        "column": 1,
+        "v": 2.5,
+        "scale": 0.7824888888888889,
+        "maxHeight": 94
+      },
+      {
+        "x": 263,
+        "y": 104,
+        "row": 2,
+        "column": 4,
+        "v": 1.5,
+        "scale": 0.7858666666666666,
+        "maxHeight": 96
+      },
+      {
+        "x": 176,
+        "y": 107,
+        "row": 3,
+        "column": 2,
+        "v": 2.5,
+        "scale": 0.7909333333333333,
+        "maxHeight": 99
+      },
+      {
+        "x": 291,
+        "y": 109,
+        "row": 2,
+        "column": 5,
+        "v": 1.5,
+        "scale": 0.7943111111111111,
+        "maxHeight": 101
+      },
+      {
+        "x": 90,
+        "y": 110,
+        "row": 4,
+        "column": 0,
+        "v": 3.5,
+        "scale": 0.7959999999999999,
+        "maxHeight": 102
+      },
+      {
+        "x": 201,
+        "y": 112,
+        "row": 3,
+        "column": 3,
+        "v": 2.5,
+        "scale": 0.7993777777777777,
+        "maxHeight": 104
+      },
+      {
+        "x": 113,
+        "y": 115,
+        "row": 4,
+        "column": 1,
+        "v": 3.5,
+        "scale": 0.8044444444444444,
+        "maxHeight": 107
+      },
+      {
+        "x": 228,
+        "y": 118,
+        "row": 3,
+        "column": 4,
+        "v": 2.5,
+        "scale": 0.8095111111111111,
+        "maxHeight": 110
+      },
+      {
+        "x": 137,
+        "y": 121,
+        "row": 4,
+        "column": 2,
+        "v": 3.5,
+        "scale": 0.8145777777777777,
+        "maxHeight": 113
+      },
+      {
+        "x": 46,
+        "y": 124,
+        "row": 5,
+        "column": 0,
+        "v": 4.5,
+        "scale": 0.8196444444444444,
+        "maxHeight": 116
+      },
+      {
+        "x": 257,
+        "y": 124,
+        "row": 3,
+        "column": 5,
+        "v": 2.5,
+        "scale": 0.8196444444444444,
+        "maxHeight": 116
+      },
+      {
+        "x": 163,
+        "y": 128,
+        "row": 4,
+        "column": 3,
+        "v": 3.5,
+        "scale": 0.8264,
+        "maxHeight": 120
+      },
+      {
+        "x": 69,
+        "y": 131,
+        "row": 5,
+        "column": 1,
+        "v": 4.5,
+        "scale": 0.8314666666666666,
+        "maxHeight": 123
+      },
+      {
+        "x": 288,
+        "y": 131,
+        "row": 3,
+        "column": 6,
+        "v": 2.5,
+        "scale": 0.8314666666666666,
+        "maxHeight": 123
+      },
+      {
+        "x": 190,
+        "y": 134,
+        "row": 4,
+        "column": 4,
+        "v": 3.5,
+        "scale": 0.8365333333333334,
+        "maxHeight": 126
+      },
+      {
+        "x": 93,
+        "y": 137,
+        "row": 5,
+        "column": 2,
+        "v": 4.5,
+        "scale": 0.8416,
+        "maxHeight": 129
+      },
+      {
+        "x": 320,
+        "y": 138,
+        "row": 3,
+        "column": 7,
+        "v": 2.5,
+        "scale": 0.8432888888888889,
+        "maxHeight": 130
+      },
+      {
+        "x": 219,
+        "y": 141,
+        "row": 4,
+        "column": 5,
+        "v": 3.5,
+        "scale": 0.8483555555555555,
+        "maxHeight": 133
+      },
+      {
+        "x": 119,
+        "y": 145,
+        "row": 5,
+        "column": 3,
+        "v": 4.5,
+        "scale": 0.855111111111111,
+        "maxHeight": 137
+      },
+      {
+        "x": 20,
+        "y": 148,
+        "row": 6,
+        "column": 1,
+        "v": 5.5,
+        "scale": 0.8601777777777777,
+        "maxHeight": 140
+      },
+      {
+        "x": 251,
+        "y": 149,
+        "row": 4,
+        "column": 6,
+        "v": 3.5,
+        "scale": 0.8618666666666667,
+        "maxHeight": 141
+      },
+      {
+        "x": 147,
+        "y": 152,
+        "row": 5,
+        "column": 4,
+        "v": 4.5,
+        "scale": 0.8669333333333333,
+        "maxHeight": 144
+      },
+      {
+        "x": 44,
+        "y": 156,
+        "row": 6,
+        "column": 2,
+        "v": 5.5,
+        "scale": 0.8736888888888888,
+        "maxHeight": 148
+      },
+      {
+        "x": 284,
+        "y": 157,
+        "row": 4,
+        "column": 7,
+        "v": 3.5,
+        "scale": 0.8753777777777778,
+        "maxHeight": 149
+      },
+      {
+        "x": 177,
+        "y": 161,
+        "row": 5,
+        "column": 5,
+        "v": 4.5,
+        "scale": 0.8821333333333333,
+        "maxHeight": 153
+      },
+      {
+        "x": 70,
+        "y": 164,
+        "row": 6,
+        "column": 3,
+        "v": 5.5,
+        "scale": 0.8872,
+        "maxHeight": 156
+      },
+      {
+        "x": 320,
+        "y": 166,
+        "row": 4,
+        "column": 8,
+        "v": 3.5,
+        "scale": 0.8905777777777777,
+        "maxHeight": 158
+      },
+      {
+        "x": 208,
+        "y": 169,
+        "row": 5,
+        "column": 6,
+        "v": 4.5,
+        "scale": 0.8956444444444445,
+        "maxHeight": 161
+      },
+      {
+        "x": 98,
+        "y": 173,
+        "row": 6,
+        "column": 4,
+        "v": 5.5,
+        "scale": 0.9024,
+        "maxHeight": 165
+      },
+      {
+        "x": 243,
+        "y": 179,
+        "row": 5,
+        "column": 7,
+        "v": 4.5,
+        "scale": 0.9125333333333333,
+        "maxHeight": 171
+      },
+      {
+        "x": 128,
+        "y": 182,
+        "row": 6,
+        "column": 5,
+        "v": 5.5,
+        "scale": 0.9176,
+        "maxHeight": 174
+      },
+      {
+        "x": 14,
+        "y": 186,
+        "row": 7,
+        "column": 3,
+        "v": 6.5,
+        "scale": 0.9243555555555555,
+        "maxHeight": 178
+      },
+      {
+        "x": 280,
+        "y": 189,
+        "row": 5,
+        "column": 8,
+        "v": 4.5,
+        "scale": 0.9294222222222221,
+        "maxHeight": 181
+      },
+      {
+        "x": 160,
+        "y": 193,
+        "row": 6,
+        "column": 6,
+        "v": 5.5,
+        "scale": 0.9361777777777778,
+        "maxHeight": 185
+      },
+      {
+        "x": 42,
+        "y": 196,
+        "row": 7,
+        "column": 4,
+        "v": 6.5,
+        "scale": 0.9412444444444444,
+        "maxHeight": 188
+      },
+      {
+        "x": 320,
+        "y": 197,
+        "row": 5,
+        "column": 9,
+        "v": 4.43,
+        "u": 4.95,
+        "pulledBackFrom": {
+          "x": 320,
+          "y": 200
+        },
+        "scale": 0.9429333333333333,
+        "maxHeight": 189
+      },
+      {
+        "x": 195,
+        "y": 204,
+        "row": 6,
+        "column": 7,
+        "v": 5.5,
+        "scale": 0.9547555555555556,
+        "maxHeight": 196
+      },
+      {
+        "x": 72,
+        "y": 208,
+        "row": 7,
+        "column": 5,
+        "v": 6.5,
+        "scale": 0.9615111111111111,
+        "maxHeight": 200
+      },
+      {
+        "x": 233,
+        "y": 216,
+        "row": 6,
+        "column": 8,
+        "v": 5.5,
+        "scale": 0.9750222222222222,
+        "maxHeight": 208
+      },
+      {
+        "x": 104,
+        "y": 220,
+        "row": 7,
+        "column": 6,
+        "v": 6.5,
+        "scale": 0.9817777777777777,
+        "maxHeight": 212
+      },
+      {
+        "x": 25,
+        "y": 229,
+        "row": 8,
+        "column": 5,
+        "v": 7.23,
+        "pulledBackFrom": {
+          "x": 6,
+          "y": 237
+        },
+        "scale": 0.9969777777777777,
+        "maxHeight": 221
+      },
+      {
+        "x": 274,
+        "y": 229,
+        "row": 6,
+        "column": 9,
+        "v": 5.5,
+        "scale": 0.9969777777777777,
+        "maxHeight": 221
+      },
+      {
+        "x": 139,
+        "y": 233,
+        "row": 7,
+        "column": 7,
+        "v": 6.5,
+        "scale": 1.0037333333333334,
+        "maxHeight": 225
+      },
+      {
+        "x": 55,
+        "y": 243,
+        "row": 8,
+        "column": 6,
+        "v": 7.26,
+        "pulledBackFrom": {
+          "x": 38,
+          "y": 252
+        },
+        "scale": 1.0206222222222223,
+        "maxHeight": 235
+      },
+      {
+        "x": 178,
+        "y": 248,
+        "row": 7,
+        "column": 8,
+        "v": 6.5,
+        "scale": 1.0290666666666666,
+        "maxHeight": 240
+      },
+      {
+        "x": 216,
+        "y": 254,
+        "row": 7,
+        "column": 9,
+        "v": 6.37,
+        "u": 4.85,
+        "pulledBackFrom": {
+          "x": 220,
+          "y": 263
+        },
+        "scale": 1.0392,
+        "maxHeight": 246
+      },
+      {
+        "x": 91,
+        "y": 258,
+        "row": 8,
+        "column": 7,
+        "v": 7.25,
+        "pulledBackFrom": {
+          "x": 74,
+          "y": 268
+        },
+        "scale": 1.0459555555555555,
+        "maxHeight": 250
+      },
+      {
+        "x": 137,
+        "y": 271,
+        "row": 8,
+        "column": 8,
+        "v": 7.15,
+        "pulledBackFrom": {
+          "x": 113,
+          "y": 285
+        },
+        "scale": 1.067911111111111,
+        "maxHeight": 263
+      }
+    ],
+    "stages": [
+      {
+        "phase": "sown",
+        "path": "art/plot/plants/C86/sown.webp",
+        "width": 37,
+        "height": 39,
+        "anchorX": 18.5,
+        "anchorY": 19.5,
+        "baseScale": 0.20512820512820512,
+        "source": {
+          "path": "assets/plot/crops/C86/sown.png",
+          "bounds": {
+            "left": 142,
+            "top": 141,
+            "width": 37,
+            "height": 39
+          }
+        }
+      },
+      {
+        "phase": "seedling",
+        "path": "art/plot/plants/C86/seedling.webp",
+        "width": 102,
+        "height": 80,
+        "anchorX": 52.5,
+        "anchorY": 79,
+        "baseScale": 0.17647058823529413,
+        "source": {
+          "path": "assets/plot/crops/C86/seedling.png",
+          "bounds": {
+            "left": 109,
+            "top": 120,
+            "width": 102,
+            "height": 80
+          }
+        }
+      },
+      {
+        "phase": "growing",
+        "path": "art/plot/plants/C86/growing.webp",
+        "width": 163,
+        "height": 200,
+        "anchorX": 76,
+        "anchorY": 199,
+        "baseScale": 0.35411042944785276,
+        "source": {
+          "path": "assets/plot/crops/C86/growing.png",
+          "bounds": {
+            "left": 79,
+            "top": 60,
+            "width": 163,
+            "height": 200
+          }
+        }
+      },
+      {
+        "phase": "mature",
+        "path": "art/plot/plants/C86/mature.webp",
+        "width": 209,
+        "height": 280,
+        "anchorX": 105,
+        "anchorY": 279,
+        "baseScale": 0.35406698564593303,
+        "source": {
+          "path": "assets/plot/crops/C86/mature.png",
+          "bounds": {
+            "left": 56,
+            "top": 20,
+            "width": 209,
+            "height": 280
+          }
+        }
+      }
+    ]
+  },
+  "C87": {
+    "mode": "individual",
+    "size": "large",
+    "harvestMode": "retainedPlant",
+    "planting": {
+      "source": "assets/plot/crop-layout.json#fieldGeometry",
+      "rows": 9,
+      "projection": {
+        "mode": "field-homography",
+        "rowVanishingPoint": [
+          -697.049,
+          -81.083
+        ],
+        "columnVanishingPoint": [
+          866.308,
+          -148.178
+        ],
+        "origin": [
+          203.477,
+          68.01
+        ],
+        "depthPerUnit": -0.0444738,
+        "columnSpacingU": 0.8,
+        "columnInsetU": 0.3,
+        "rows": [
+          {
+            "index": 0,
+            "v": -0.5
+          },
+          {
+            "index": 1,
+            "v": 0.5
+          },
+          {
+            "index": 2,
+            "v": 1.5
+          },
+          {
+            "index": 3,
+            "v": 2.5
+          },
+          {
+            "index": 4,
+            "v": 3.5
+          },
+          {
+            "index": 5,
+            "v": 4.5
+          },
+          {
+            "index": 6,
+            "v": 5.5
+          },
+          {
+            "index": 7,
+            "v": 6.5
+          },
+          {
+            "index": 8,
+            "v": 7.5
+          }
+        ],
+        "columns": [
+          {
+            "index": 0,
+            "u": 0.3
+          },
+          {
+            "index": 1,
+            "u": 1.065
+          },
+          {
+            "index": 2,
+            "u": 1.83
+          },
+          {
+            "index": 3,
+            "u": 2.595
+          },
+          {
+            "index": 4,
+            "u": 3.36
+          },
+          {
+            "index": 5,
+            "u": 4.125
+          },
+          {
+            "index": 6,
+            "u": 4.89
+          }
+        ]
+      }
+    },
+    "roots": [
+      {
+        "x": 262,
+        "y": 70,
+        "row": 0,
+        "column": 1,
+        "v": -0.5,
+        "scale": 0.4354545454545454,
+        "maxHeight": 49.6
+      },
+      {
+        "x": 201,
+        "y": 75,
+        "row": 1,
+        "column": 0,
+        "v": 0.5,
+        "scale": 0.4509090909090909,
+        "maxHeight": 53.6
+      },
+      {
+        "x": 297,
+        "y": 76,
+        "row": 0,
+        "column": 2,
+        "v": -0.5,
+        "scale": 0.454,
+        "maxHeight": 54.400000000000006
+      },
+      {
+        "x": 233,
+        "y": 81,
+        "row": 1,
+        "column": 1,
+        "v": 0.5,
+        "scale": 0.46945454545454546,
+        "maxHeight": 58.400000000000006
+      },
+      {
+        "x": 168,
+        "y": 86,
+        "row": 2,
+        "column": 0,
+        "v": 1.5,
+        "scale": 0.4849090909090909,
+        "maxHeight": 62.400000000000006
+      },
+      {
+        "x": 269,
+        "y": 87,
+        "row": 1,
+        "column": 2,
+        "v": 0.5,
+        "scale": 0.488,
+        "maxHeight": 63.2
+      },
+      {
+        "x": 202,
+        "y": 92,
+        "row": 2,
+        "column": 1,
+        "v": 1.5,
+        "scale": 0.5034545454545455,
+        "maxHeight": 67.2
+      },
+      {
+        "x": 307,
+        "y": 94,
+        "row": 1,
+        "column": 3,
+        "v": 0.5,
+        "scale": 0.5096363636363637,
+        "maxHeight": 68.8
+      },
+      {
+        "x": 133,
+        "y": 98,
+        "row": 3,
+        "column": 0,
+        "v": 2.5,
+        "scale": 0.522,
+        "maxHeight": 72
+      },
+      {
+        "x": 238,
+        "y": 99,
+        "row": 2,
+        "column": 2,
+        "v": 1.5,
+        "scale": 0.525090909090909,
+        "maxHeight": 72.8
+      },
+      {
+        "x": 167,
+        "y": 105,
+        "row": 3,
+        "column": 1,
+        "v": 2.5,
+        "scale": 0.5436363636363637,
+        "maxHeight": 77.60000000000001
+      },
+      {
+        "x": 276,
+        "y": 107,
+        "row": 2,
+        "column": 3,
+        "v": 1.5,
+        "scale": 0.5498181818181818,
+        "maxHeight": 79.2
+      },
+      {
+        "x": 94,
+        "y": 111,
+        "row": 4,
+        "column": 0,
+        "v": 3.5,
+        "scale": 0.5621818181818182,
+        "maxHeight": 82.4
+      },
+      {
+        "x": 203,
+        "y": 113,
+        "row": 3,
+        "column": 2,
+        "v": 2.5,
+        "scale": 0.5683636363636364,
+        "maxHeight": 84
+      },
+      {
+        "x": 319,
+        "y": 115,
+        "row": 2,
+        "column": 4,
+        "v": 1.5,
+        "scale": 0.5745454545454546,
+        "maxHeight": 85.60000000000001
+      },
+      {
+        "x": 128,
+        "y": 119,
+        "row": 4,
+        "column": 1,
+        "v": 3.5,
+        "scale": 0.5869090909090909,
+        "maxHeight": 88.80000000000001
+      },
+      {
+        "x": 243,
+        "y": 121,
+        "row": 3,
+        "column": 3,
+        "v": 2.5,
+        "scale": 0.5930909090909091,
+        "maxHeight": 90.4
+      },
+      {
+        "x": 50,
+        "y": 126,
+        "row": 5,
+        "column": 0,
+        "v": 4.5,
+        "scale": 0.6085454545454546,
+        "maxHeight": 94.4
+      },
+      {
+        "x": 164,
+        "y": 128,
+        "row": 4,
+        "column": 2,
+        "v": 3.5,
+        "scale": 0.6147272727272728,
+        "maxHeight": 96
+      },
+      {
+        "x": 286,
+        "y": 131,
+        "row": 3,
+        "column": 4,
+        "v": 2.5,
+        "scale": 0.624,
+        "maxHeight": 98.4
+      },
+      {
+        "x": 84,
+        "y": 135,
+        "row": 5,
+        "column": 1,
+        "v": 4.5,
+        "scale": 0.6363636363636364,
+        "maxHeight": 101.60000000000001
+      },
+      {
+        "x": 205,
+        "y": 138,
+        "row": 4,
+        "column": 3,
+        "v": 3.5,
+        "scale": 0.6456363636363637,
+        "maxHeight": 104
+      },
+      {
+        "x": 1,
+        "y": 142,
+        "row": 6,
+        "column": 0,
+        "v": 5.5,
+        "scale": 0.658,
+        "maxHeight": 107.2
+      },
+      {
+        "x": 121,
+        "y": 145,
+        "row": 5,
+        "column": 2,
+        "v": 4.5,
+        "scale": 0.6672727272727274,
+        "maxHeight": 109.60000000000001
+      },
+      {
+        "x": 249,
+        "y": 148,
+        "row": 4,
+        "column": 4,
+        "v": 3.5,
+        "scale": 0.6765454545454546,
+        "maxHeight": 112
+      },
+      {
+        "x": 35,
+        "y": 153,
+        "row": 6,
+        "column": 1,
+        "v": 5.5,
+        "scale": 0.6920000000000001,
+        "maxHeight": 116
+      },
+      {
+        "x": 162,
+        "y": 156,
+        "row": 5,
+        "column": 3,
+        "v": 4.5,
+        "scale": 0.7012727272727273,
+        "maxHeight": 118.4
+      },
+      {
+        "x": 297,
+        "y": 160,
+        "row": 4,
+        "column": 5,
+        "v": 3.5,
+        "scale": 0.7136363636363636,
+        "maxHeight": 121.60000000000001
+      },
+      {
+        "x": 72,
+        "y": 164,
+        "row": 6,
+        "column": 2,
+        "v": 5.5,
+        "scale": 0.7260000000000001,
+        "maxHeight": 124.80000000000001
+      },
+      {
+        "x": 206,
+        "y": 169,
+        "row": 5,
+        "column": 4,
+        "v": 4.5,
+        "scale": 0.7414545454545455,
+        "maxHeight": 128.8
+      },
+      {
+        "x": 113,
+        "y": 178,
+        "row": 6,
+        "column": 3,
+        "v": 5.5,
+        "scale": 0.7692727272727273,
+        "maxHeight": 136
+      },
+      {
+        "x": 256,
+        "y": 183,
+        "row": 5,
+        "column": 5,
+        "v": 4.5,
+        "scale": 0.7847272727272728,
+        "maxHeight": 140
+      },
+      {
+        "x": 16,
+        "y": 187,
+        "row": 7,
+        "column": 2,
+        "v": 6.5,
+        "scale": 0.7970909090909092,
+        "maxHeight": 143.20000000000002
+      },
+      {
+        "x": 158,
+        "y": 192,
+        "row": 6,
+        "column": 4,
+        "v": 5.5,
+        "scale": 0.8125454545454546,
+        "maxHeight": 147.20000000000002
+      },
+      {
+        "x": 316,
+        "y": 196,
+        "row": 5,
+        "column": 6,
+        "v": 4.41,
+        "pulledBackFrom": {
+          "x": 312,
+          "y": 198
+        },
+        "scale": 0.824909090909091,
+        "maxHeight": 150.4
+      },
+      {
+        "x": 56,
+        "y": 202,
+        "row": 7,
+        "column": 3,
+        "v": 6.5,
+        "scale": 0.8434545454545456,
+        "maxHeight": 155.20000000000002
+      },
+      {
+        "x": 209,
+        "y": 208,
+        "row": 6,
+        "column": 5,
+        "v": 5.5,
+        "scale": 0.8620000000000001,
+        "maxHeight": 160
+      },
+      {
+        "x": 102,
+        "y": 219,
+        "row": 7,
+        "column": 4,
+        "v": 6.5,
+        "scale": 0.8960000000000001,
+        "maxHeight": 168.8
+      },
+      {
+        "x": 266,
+        "y": 227,
+        "row": 6,
+        "column": 6,
+        "v": 5.5,
+        "scale": 0.9207272727272728,
+        "maxHeight": 175.20000000000002
+      },
+      {
+        "x": 153,
+        "y": 238,
+        "row": 7,
+        "column": 5,
+        "v": 6.5,
+        "scale": 0.9547272727272729,
+        "maxHeight": 184
+      },
+      {
+        "x": 53,
+        "y": 243,
+        "row": 8,
+        "column": 4,
+        "v": 7.26,
+        "pulledBackFrom": {
+          "x": 36,
+          "y": 251
+        },
+        "scale": 0.9701818181818183,
+        "maxHeight": 188
+      },
+      {
+        "x": 233,
+        "y": 247,
+        "row": 7,
+        "column": 6,
+        "v": 6.13,
+        "pulledBackFrom": {
+          "x": 212,
+          "y": 260
+        },
+        "scale": 0.9825454545454546,
+        "maxHeight": 191.20000000000002
+      },
+      {
+        "x": 102,
+        "y": 266,
+        "row": 8,
+        "column": 5,
+        "v": 7.3,
+        "pulledBackFrom": {
+          "x": 88,
+          "y": 274
+        },
+        "scale": 1.0412727272727273,
+        "maxHeight": 206.4
+      },
+      {
+        "x": 151,
+        "y": 276,
+        "row": 8,
+        "column": 6,
+        "v": 7.14,
+        "u": 4.63,
+        "pulledBackFrom": {
+          "x": 147,
+          "y": 301
+        },
+        "scale": 1.0721818181818183,
+        "maxHeight": 214.4
+      }
+    ],
+    "stages": [
+      {
+        "phase": "sown",
+        "path": "art/plot/plants/C87/sown.webp",
+        "width": 64,
+        "height": 63,
+        "anchorX": 32,
+        "anchorY": 31.5,
+        "baseScale": 0.12698412698412698,
+        "source": {
+          "path": "assets/plot/crops/C87/sown.png",
+          "bounds": {
+            "left": 128,
+            "top": 129,
+            "width": 64,
+            "height": 63
+          }
+        }
+      },
+      {
+        "phase": "seedling",
+        "path": "art/plot/plants/C87/seedling.webp",
+        "width": 128,
+        "height": 120,
+        "anchorX": 59.5,
+        "anchorY": 119,
+        "baseScale": 0.140625,
+        "source": {
+          "path": "assets/plot/crops/C87/seedling.png",
+          "bounds": {
+            "left": 96,
+            "top": 100,
+            "width": 128,
+            "height": 120
+          }
+        }
+      },
+      {
+        "phase": "growing",
+        "path": "art/plot/plants/C87/growing.webp",
+        "width": 215,
+        "height": 221,
+        "anchorX": 93.5,
+        "anchorY": 220,
+        "baseScale": 0.4208372093023256,
+        "source": {
+          "path": "assets/plot/crops/C87/growing.png",
+          "bounds": {
+            "left": 53,
+            "top": 50,
+            "width": 215,
+            "height": 221
+          }
+        }
+      },
+      {
+        "phase": "mature",
+        "path": "art/plot/plants/C87/mature.webp",
+        "width": 280,
+        "height": 219,
+        "anchorX": 129.5,
+        "anchorY": 218,
+        "baseScale": 0.4142857142857143,
+        "source": {
+          "path": "assets/plot/crops/C87/mature.png",
+          "bounds": {
+            "left": 20,
+            "top": 51,
+            "width": 280,
+            "height": 219
+          }
+        }
+      }
+    ],
+    "repeatBare": {
+      "phase": "bare",
+      "path": "art/plot/plants/C87/bare.webp",
+      "width": 280,
+      "height": 219,
+      "anchorX": 130.5,
+      "anchorY": 217,
+      "baseScale": 0.4142857142857143,
+      "source": {
+        "path": "assets/plot/crops/C87/bare.png",
+        "bounds": {
+          "left": 20,
+          "top": 51,
+          "width": 280,
+          "height": 219
+        }
+      },
+      "registration": {
+        "sourcePath": "assets/plot/crops/C87/bare.png",
+        "anchorX": 150.5,
+        "anchorY": 268,
+        "expectedRoot": {
+          "x": 149.5,
+          "y": 269
+        },
+        "anchorMethod": "One-time registration at the opaque anatomical soil contact in each isolated edit.",
+        "scaleToMature": 1,
+        "method": "shared-mature-source-placement",
+        "sourceSheet": "assets/plot/repeat-harvest/kampo-tcm/C85-C87-mature-reference.png",
+        "editedSheet": "assets/plot/repeat-harvest/kampo-tcm/C85-C87-bare-v1.png",
+        "normalizedSheet": "assets/plot/repeat-harvest/kampo-tcm/C85-C87-bare-v1-normalized.png",
+        "cellSpace": "normalizedSheet",
+        "normalization": {
+          "sourceWidth": 1004,
+          "sourceHeight": 1567,
+          "width": 320,
+          "height": 640
+        },
+        "cell": {
+          "left": 0,
+          "top": 320,
+          "width": 320,
+          "height": 320
+        },
+        "matureStagePath": "art/plot/plants/C87/mature.webp"
+      }
+    }
   }
 }
