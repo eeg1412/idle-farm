@@ -4602,7 +4602,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         drawImage(parent, id, artX, top + 8, size, size, false, true, { silhouette });
         cursor += height + rowGap;
       },
-      card(draw, { padding = 10, gap = 9, style, onClick, showArrow = true, cornerAction, footer, bleedWorkshopArt = false, indicator = false, checked, guide } = {}) {
+      // outline: optional status outline color (palette key or number), drawn thicker; keyboard focus still wins.
+      // progress: optional { ratio, color, alpha } flat fill from the left, clipped to the card shape, under the content.
+      card(draw, { padding = 10, gap = 9, style, onClick, showArrow = true, cornerAction, footer, bleedWorkshopArt = false, indicator = false, checked, guide,
+        outline: statusColor, progress } = {}) {
         const top = cursor;
         const layer = new Container();
         parent.addChild(layer);
@@ -4629,18 +4632,38 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         const hasCheck = typeof checked === 'boolean';
         const focused = onClick && controls.length === focusIndex;
         const fill = hasCheck && checked ? palette.selection : palette.card;
-        const outline = focused || (hasCheck && checked) ? palette.green : style === 'subtle' ? palette.line : palette.border;
+        const paletteColor = (color) => typeof color === 'string' ? palette[color] : color;
+        const statusOutline = statusColor != null && !focused && !(hasCheck && checked) ? paletteColor(statusColor) : undefined;
+        const outline = focused || (hasCheck && checked) ? palette.green : statusOutline
+          ?? (style === 'subtle' ? palette.line : palette.border);
+        const outlineWidth = statusOutline != null ? 2 : 1.1;
         const shadow = layer.addChildAt(inkGraphics(), 0);
         const bg = layer.addChildAt(inkGraphics(), 1);
-        const border = bleedWorkshopArt ? layer.addChild(inkGraphics()) : undefined;
-        if (border) border.label = 'workshop-card-outline';
+        const progressFill = progress ? layer.addChildAt(inkGraphics(), 2) : undefined;
+        const progressMask = progress ? layer.addChild(inkGraphics()) : undefined;
+        if (progressFill) {
+          progressFill.label = 'card-progress';
+          progressFill.mask = progressMask;
+        }
+        const border = bleedWorkshopArt || statusOutline != null ? layer.addChild(inkGraphics()) : undefined;
+        if (border) border.label = bleedWorkshopArt ? 'workshop-card-outline' : 'card-status-outline';
         const arrow = onClick && showArrow ? directionIcon(layer, 'right',
           x + width - padding - 18, top + (height - 22) / 2, 18, 22, { color: palette.green }) : undefined;
         const control = onClick && !waiting ? hitAt(bg, layer, x, top, width, height, onClick, guide) : undefined;
         const surface = (rowHeight) => {
           paintPanel(bg, x, top, width, rowHeight, fill, border ? null : outline, radius);
           paintPanel(shadow, x, top + 3, width, rowHeight, { color: 0x886643, alpha: 0.10 }, null, radius);
-          border?.roundRect(x, top, width, rowHeight, radius).stroke({ color: outline, width: 1.1 });
+          if (progressFill) {
+            progressFill.clear();
+            progressMask.clear();
+            const ratio = Math.min(1, Math.max(0, Number(progress.ratio) || 0));
+            if (ratio > 0) {
+              progressFill.rect(x, top, width * ratio, rowHeight)
+                .fill({ color: paletteColor(progress.color), alpha: progress.alpha ?? 0.2 });
+            }
+            progressMask.roundRect(x, top, width, rowHeight, Math.min(radius, width / 2, rowHeight / 2)).fill(0xffffff);
+          }
+          border?.roundRect(x, top, width, rowHeight, radius).stroke({ color: outline, width: outlineWidth });
           if (footerLayer) footerLayer.y = rowHeight - height;
           if (arrow) arrow.y = (rowHeight - height) / 2;
           if (control) {

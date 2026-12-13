@@ -3,7 +3,7 @@ import { compact } from './numbers.js';
 import { showItemDetail } from './item-chain.js';
 import { hourlyRateLabel, hoursLabel } from './management-pages.js';
 import { planOrderLines } from '../game/order-plan.js';
-import { canDeliverOffered, canDeliverOrder, capsuleRushCostAt, challengeCooldownRushCost, canReplaceOrder, highBudgetHours, orderCapsuleReward, orderPlaceholders, orderReplacementLimit, orderResearchReward, orderRushCost } from '../game/orders.js';
+import { activeMerchantHoldQuantity, canDeliverOffered, canDeliverOrder, capsuleRushCostAt, challengeCooldownRushCost, canReplaceOrder, highBudgetHours, orderCapsuleReward, orderPlaceholders, orderReplacementLimit, orderResearchReward, orderRushCost } from '../game/orders.js';
 import { t } from '../i18n/index.js';
 import { itemName, sourceLabel } from '../i18n/game-text.js';
 
@@ -31,14 +31,45 @@ function hourlyRates(world) {
   return new Map(actualHourlyProduction(world).map((row) => [row.id, row]));
 }
 
+// Why nothing of the item is being produced (an orders.rate.* key), or null while it is produced.
+function rateBlock(world, item, rates) {
+  const rate = rates.get(item);
+  if (!world.unlocked.includes(item)) return 'notResearched';
+  if (!rate?.arranged) return 'notArranged';
+  if (rate.produced === 0n) return 'noMaterial';
+  return null;
+}
+// Stock can never reach the count: no production, or net change per hour is zero or negative.
+const orderStuck = (world, item, rates) => rateBlock(world, item, rates) !== null || rates.get(item).net <= 0n;
+
+// Share of the count already in deliverable stock (same basis as canDeliverOrder), 0..1.
+function orderProgress(world, order) {
+  const have = (world.inventory[order.item] ?? 0n) - activeMerchantHoldQuantity(world, order.item);
+  const count = BigInt(order.count);
+  if (have <= 0n || count <= 0n) return 0;
+  return Math.min(1, Number(have * 1000n / count) / 1000);
+}
+
+// Accepted cards: status outline and a progress fill. Deliverable unaccepted cards share the ready look.
+const cardTones = { ready: { color: 'green', alpha: 0.16 }, stuck: { color: 'red', alpha: 0.13 }, stocking: { color: 'gold', outline: 0xd39b16, alpha: 0.3 } };
+function acceptedCardLook(world, order, rates) {
+  // Unaccepted orders keep the default look unless they can be delivered right away.
+  if (order.status !== 'locked') {
+    return canDeliverOffered(world, order.id)
+      ? { outline: cardTones.ready.color, progress: { ratio: 1, color: cardTones.ready.color, alpha: cardTones.ready.alpha } } : {};
+  }
+  const ready = canDeliverOrder(world, order.id);
+  const tone = ready ? cardTones.ready : orderStuck(world, order.item, rates) ? cardTones.stuck : cardTones.stocking;
+  return { outline: tone.outline ?? tone.color, progress: { ratio: ready ? 1 : orderProgress(world, order), color: tone.color, alpha: tone.alpha } };
+}
+
 function hourlyChange(ui, order, rates) {
   const rate = rates.get(order.item);
   let value;
   let tone;
   // A reason instead of a rate means nothing is being produced: shown in red.
-  if (!ui.w.unlocked.includes(order.item)) value = t('orders.rate.notResearched');
-  else if (!rate?.arranged) value = t('orders.rate.notArranged');
-  else if (rate.produced === 0n) value = t('orders.rate.noMaterial');
+  const block = rateBlock(ui.w, order.item, rates);
+  if (block) value = t(`orders.rate.${block}`);
   if (value) tone = 'danger';
   else {
     const label = hourlyRateLabel(rate.net, true);
@@ -524,7 +555,7 @@ export function renderOrders(ui) {
     .map((placeholder) => ({ placeholder }));
   const firstScheduled = placeholders.find(({ placeholder }) => placeholder.kind === 'scheduled');
   const rushCost = firstScheduled ? orderRushCost(ui.w, nextMidnightClock(ui.w)) : null;
-  const rates = small ? null : hourlyRates(ui.w);
+  const rates = !small || active.some((order) => order.status === 'locked') ? hourlyRates(ui.w) : null;
   const cooldownCost = challengeCooldownRushCost(ui.w);
   const cooldown = cooldownCost === null ? [] : [{ cooldown: true }];
   // Cards with a rush button come first after the orders: the rushable checkpoint, then the cooldown card.
@@ -547,6 +578,6 @@ export function renderOrders(ui) {
         quantities(card, order, rates);
         card.buttons(orderActions(ui, order), { uniformLabel: order.status === 'locked' });
       }
-    }, { style: 'production', showArrow: false, onClick: () => showOrder(ui, order) });
+    }, { style: 'production', showArrow: false, onClick: () => showOrder(ui, order), ...acceptedCardLook(ui.w, order, rates) });
   }, { columns: small ? 'auto' : 1 });
 }
