@@ -175,12 +175,15 @@ const orderFilterLabel = (value) => value === '订单' ? t('management.warehouse
 function batchSalePanel(ui, filters) {
   const selected = new Set();
   let orderFilter = '全部';
+  // Rising narrows whichever order filter is chosen: both apply together.
+  let risingOnly = false;
   ui.dialog(t('management.warehouse.batch'), (panel) => {
     const tags = orderItemTags(panel.w);
     const quotes = warehouseEntries(panel.w, filters)
       .filter(([id]) => quantity(panel.w, id) > 0n)
       .filter(([id]) => orderFilter === '全部' ||
         (orderFilter === '订单') === (tags.products.has(id) || tags.materials.has(id)))
+      .filter(([id]) => !risingOnly || marketRate(panel.w, id) > 0)
       .map(([id]) => tradeOffer(panel.w, id, 100));
     const available = new Set(quotes.map(({ id }) => id));
     for (const id of selected) {
@@ -193,7 +196,13 @@ function batchSalePanel(ui, filters) {
         orderFilter = value;
         panel.refresh();
       },
-    })), { style: 'filter' });
+    })).concat({
+      label: t('management.warehouse.batchSale.rising'), checked: risingOnly,
+      onClick: () => {
+        risingOnly = !risingOnly;
+        panel.refresh();
+      },
+    }), { style: 'filter' });
     panel.buttons([
       { label: t('management.warehouse.batchSale.selectAll'), disabled: selected.size === quotes.length,
         reason: quotes.length ? t('management.warehouse.batchSale.allSelected') : t('management.warehouse.noStock'), onClick: () => {
