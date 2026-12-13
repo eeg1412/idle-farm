@@ -18,7 +18,7 @@ import {
 import { drawQuality } from './game/quality.js';
 import { claimTaskCapsules, objectives, settleTaskRewards } from './game/objectives.js';
 import { useCapsules } from './game/capsules.js';
-import { claimEstateSurprise, syncEstateSurpriseDay, tickEstateSurpriseCooldown } from './game/estate-surprise.js';
+import { claimEstateSurprise, clampEstateSurpriseReady, syncEstateSurpriseDay } from './game/estate-surprise.js';
 import { viewportLayout } from './platform/layout.js';
 import {
   openWorldSave, readWorldSave, writeWorldSave, restoreWorldSave, settleOfflineWorld, acknowledgeOffline,
@@ -168,7 +168,7 @@ function paint() {
     advanceForeground(display, false, now, wallAt);
     // A capsule quote made from this projection uses the same wall time at its operating clock.
     display.wallAnchorMs = Math.max(display.wallAnchorMs, wallAt);
-    updateEstateSurprise(display, now, wallAt, visibleSince);
+    updateEstateSurprise(display, wallAt);
     if (!display.managers.day || localCalendarDay(wallAt) > display.managers.day) synchronizeWorldCalendar(display, wallAt);
     // The projection stores whole milliseconds; keep the remaining frame phase in its anchor.
     anchor = frontAnchor + (display.clockMs - world.clockMs);
@@ -193,7 +193,8 @@ function paint() {
   const holdEnd = holdUntil !== null && holdUntil > display.clockMs ? holdUntil : Infinity;
   const expeditionEnd = display.expedition?.active?.endMs ?? 0;
   const expeditionDue = expeditionEnd > display.clockMs ? expeditionEnd - display.clockMs : Infinity;
-  const surpriseRemaining = display.estateSurprise?.cooldownMs;
+  // The projection's wall anchor already includes this paint's wall time.
+  const surpriseRemaining = (display.estateSurprise?.readyAtMs ?? 0) - display.wallAnchorMs;
   const surpriseDue = currentPage === '庄园' && !display.introPending && surpriseRemaining > 0
     ? surpriseRemaining : Infinity;
   nextDisplayAt = anchor + Math.min(displayRefreshMs, nextEnd - display.clockMs,
@@ -233,14 +234,12 @@ function advanceForeground(draft, deferFinalStarts, anchor, wallAt) {
   return anchor;
 }
 
-// Keep the cooldown on the same committed anchor as the save. Ticking replaces the state,
-// so the projected countdown cannot debit the committed balance twice.
-function updateEstateSurprise(draft, anchor, wallAt, visibleFrom) {
-  const elapsed = Math.floor(anchor) - Math.floor(Math.max(frontAnchor, visibleFrom));
-  if (!(elapsed >= 0) || draft.introPending) return;
+// The cooldown ends at a stored wall time, so it runs while the page is hidden or closed.
+function updateEstateSurprise(draft, wallAt) {
+  if (draft.introPending) return;
   const mapShown = currentPage === '庄园';
   const daySeenInSession = estateSurpriseDaySeen?.epoch === worldEpoch;
-  if (!mapShown && !daySeenInSession && !draft.estateSurprise?.cooldownMs) return;
+  if (!mapShown && !daySeenInSession && !draft.estateSurprise?.readyAtMs) return;
   const surprise = {
     introPending: draft.introPending,
     estateSurprise: draft.estateSurprise,
@@ -253,16 +252,15 @@ function updateEstateSurprise(draft, anchor, wallAt, visibleFrom) {
   if (syncDay && syncEstateSurpriseDay(surprise)) {
     estateSurpriseDaySeen = { epoch: worldEpoch, day: surprise.estateSurprise.day };
   } else {
-    tickEstateSurpriseCooldown(surprise, elapsed);
+    clampEstateSurpriseReady(surprise);
   }
   draft.estateSurprise = surprise.estateSurprise;
 }
 
-function foreground(draft, deferFinalStarts = false, anchor = performance.now(), wallAt = Date.now(),
-  visibleFrom = visibleSince) {
+function foreground(draft, deferFinalStarts = false, anchor = performance.now(), wallAt = Date.now()) {
   const advanced = advanceForeground(draft, deferFinalStarts, anchor, wallAt);
   draft.wallAnchorMs = Math.max(draft.wallAnchorMs, wallAt);
-  updateEstateSurprise(draft, anchor, wallAt, visibleFrom);
+  updateEstateSurprise(draft, wallAt);
   const held = draft.merchantHold;
   synchronizeWorldCalendar(draft, wallAt);
   if (!deferFinalStarts && held && !draft.merchantHold) settleProduction(draft);
@@ -289,7 +287,7 @@ async function commit(draft, anchor, options, initialBase) {
   return progressBefore ? progressToast(progressBefore, draft, rewards) : '';
 }
 
-function changeMerchantReservation(hold, anchorAt, wallAt, visibleFrom = visibleSince) {
+function changeMerchantReservation(hold, anchorAt, wallAt) {
   const previous = world.merchantHold;
   const unchanged = previous && hold?.id === previous.id && hold.count === previous.count &&
     hold.run === previous.run && hold.batchId === previous.batchId;
@@ -299,7 +297,7 @@ function changeMerchantReservation(hold, anchorAt, wallAt, visibleFrom = visible
   advanceForeground(draft, true, anchorAt, wallAt);
   draft.wallAnchorMs = Math.max(draft.wallAnchorMs, wallAt);
   const advancedAnchor = frontAnchor + (draft.clockMs - world.clockMs);
-  updateEstateSurprise(draft, advancedAnchor, wallAt, visibleFrom);
+  updateEstateSurprise(draft, wallAt);
   const ok = reserveMerchantSale(draft, hold);
   settleProduction(draft);
   uncommittedProgress ??= world;
@@ -313,7 +311,7 @@ function changeMerchantReservation(hold, anchorAt, wallAt, visibleFrom = visible
 function releaseMerchantReservation(anchorAt, wallAt, visibleFrom) {
   if (!world?.merchantHold) return;
   if (!status?.busy && frontAnchor >= visibleFrom) {
-    changeMerchantReservation(null, anchorAt, wallAt, visibleFrom);
+    changeMerchantReservation(null, anchorAt, wallAt);
     return;
   }
   // Resume may still need this hold for production before the departure, even after a save retry.
@@ -620,16 +618,15 @@ function dispatch(name, ...args) {
   }
   const anchorAt = performance.now();
   const wallAt = Date.now();
-  const visibleFrom = visibleSince;
   if (releasesHold) return enqueueMerchantRelease(anchorAt, wallAt);
   const epoch = worldEpoch;
   return enqueue(async () => {
     if (epoch !== worldEpoch || !world || status?.busy) return { ok: false };
     try {
-      if (name === 'reserveMerchantSale') return changeMerchantReservation(args[0], anchorAt, wallAt, visibleFrom);
+      if (name === 'reserveMerchantSale') return changeMerchantReservation(args[0], anchorAt, wallAt);
       if (!Object.hasOwn(actions, name)) return { ok: false };
       const draft = structuredClone(world);
-      const anchor = foreground(draft, true, anchorAt, wallAt, visibleFrom);
+      const anchor = foreground(draft, true, anchorAt, wallAt);
       // Feedback reads only the revenue, basic research points and capsules before the action; a BigInt needs no copy.
       const revenueBefore = draft.stats.revenue;
       const researchBefore = draft.basicResearchPoints;
@@ -841,11 +838,11 @@ canvas.addEventListener('keydown', () => { if (!view.loading) audio.unlock(); })
 resize();
 enqueue(() => initialize());
 
-async function saveForeground(anchorAt, wallAt, forUpdate = false, visibleFrom = visibleSince) {
+async function saveForeground(anchorAt, wallAt, forUpdate = false) {
   if (!world || status?.busy) return false;
   const draft = structuredClone(world);
   try {
-    const anchor = foreground(draft, false, anchorAt, wallAt, visibleFrom);
+    const anchor = foreground(draft, false, anchorAt, wallAt);
     const toast = await commit(draft, anchor);
     paint();
     if (visible && !forUpdate) showOffline();
@@ -885,14 +882,13 @@ async function resumeOffline(anchor, now) {
 document.addEventListener('visibilitychange', () => {
   const becameVisible = !document.hidden;
   const anchor = performance.now();
-  const previousVisibleSince = visibleSince;
   visible = becameVisible;
   visibleSince = visible ? anchor : Infinity;
   clearProductionAmbience();
   view.pauseProgress();
   audio.setVisible(visible);
   const now = Date.now();
-  enqueueCurrent(() => becameVisible ? resumeOffline(anchor, now) : saveForeground(anchor, now, false, previousVisibleSince));
+  enqueueCurrent(() => becameVisible ? resumeOffline(anchor, now) : saveForeground(anchor, now, false));
 });
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {

@@ -14,7 +14,7 @@
 1. 在**完全不影响离线结算确定性**的前提下，为在线浏览大地图的玩家提供随机出现的轻度正向小惊喜。
 2. 惊喜点**与场景机制无关**（不绑定晴雨、昼夜、建筑或管理员日程），采用**多外观通用小物件**（方案 C：小包裹、漂流瓶、迷你木匣，功能完全一致，仅视觉随机轮换）。
 3. 点击即领，从**少量时空胶囊、普通研发点数、随机产线 1–2 分钟进度**三类奖励中随机发放 1 项。
-4. 保持轻度无焦虑：同屏至多 1 个、刷出后不设倒计时消失、每日上限 6 次、领取后冷却 10–15 分钟（仅计前台在线时间）。
+4. 保持轻度无焦虑：同屏至多 1 个、刷出后不设倒计时消失、每日上限 6 次、领取后冷却 10–15 分钟（按现实时间计算）。
 
 ---
 
@@ -25,9 +25,9 @@
 | 同屏上限 | `1` 个 | 场上已有未领取物件时不再生成 |
 | 每日领取上限 | `6` 次/自然日 | 按 `localCalendarDay(world.wallAnchorMs)` 重置，账号级计数 |
 | 领取后冷却 | `600,000–900,000` ms（10–15 分钟） | 均匀抽取整数秒 `600..900` × 1,000 ms |
-| 冷却计时方式 | 仅计应用前台在线时间 | 切换子页面仍计时；浏览器切后台（`document.hidden === true`）与离线期间均暂停 |
+| 冷却计时方式 | 按现实时间计算 | 领取时写入冷却到期的墙钟时刻；前台、切换子页面、浏览器切后台、关闭页面与离线期间均计入 |
 | 留存规则 | 无倒计时消失 | 切换至其他页面再回大地图仍保留场上未领物件；换日或 `sellFarm` 时清除 |
-| 新手开场屏蔽 | `world.introPending === true` 时禁用 | 开场完成前不计时、不生成、不显示 |
+| 新手开场屏蔽 | `world.introPending === true` 时禁用 | 开场完成前不生成、不显示 |
 
 ### 2.1 持久化与账号级状态
 
@@ -37,14 +37,15 @@
   {
     day: 'YYYY-MM-DD', // 最近一次同步或领取的本地自然日
     claimed: 0,        // 当日已领取次数（整数 0..6）
-    cooldownMs: 0,     // 距下次可生成的剩余前台冷却毫秒数（整数 0..900_000）
+    readyAtMs: 0,      // 可再次生成的墙钟时刻（毫秒，非负安全整数；0 表示无冷却）
     sequence: 0,       // 账号累计领取序号（非负整数，用于独立随机流）
   }
   ```
-- **旧档迁移**：读档时若缺失 `estateSurprise` 字段，补全为 `{ day: localCalendarDay(world.wallAnchorMs), claimed: 0, cooldownMs: 0, sequence: 0 }`；不报错、不改写其他字段。
-- **周回保留（防卖庄刷取）**：`sellFarm` 完整保留 `world.estateSurprise`（含 `day`、`claimed`、`cooldownMs`、`sequence`），仅清除大地图视图中尚未领取的场上物件。
-- **跨日重置**：当大地图前台同步或领取校验发现 `estateSurprise.day !== localCalendarDay(world.wallAnchorMs)` 时，重置 `day` 为当前本地自然日、`claimed = 0`、`cooldownMs = 0`（`sequence` 保持递增不重置），并清除旧日场上未领取物件。
-- **零离线影响**：`advanceWorld` 与离线结算流程**不得读写** `estateSurprise`；离线经过任意时长均不减少 `cooldownMs`、不生成物件、不触发任何奖励。
+- **旧档迁移**：读档时若缺失 `estateSurprise` 字段，补全为 `{ day: localCalendarDay(world.wallAnchorMs), claimed: 0, readyAtMs: 0, sequence: 0 }`；`estateSurprise` 含 `cooldownMs`（整数 `0..900_000`）而无 `readyAtMs` 时，换算 `readyAtMs = world.wallAnchorMs + cooldownMs` 并删除 `cooldownMs`；`cooldownMs` 不是 `0..900_000` 内的整数时，存档校验失败，按无效存档处理。不改写其他字段。
+- **周回保留（防卖庄刷取）**：`sellFarm` 完整保留 `world.estateSurprise`（含 `day`、`claimed`、`readyAtMs`、`sequence`），仅清除大地图视图中尚未领取的场上物件。
+- **跨日重置**：当大地图前台同步或领取校验发现 `estateSurprise.day !== localCalendarDay(world.wallAnchorMs)` 时，重置 `day` 为当前本地自然日、`claimed = 0`、`readyAtMs = 0`（`sequence` 保持递增不重置），并清除旧日场上未领取物件。
+- **离线与冷却**：`advanceWorld` 与离线结算流程**不得读写** `estateSurprise`；离线期间不生成物件、不触发任何奖励。冷却按现实时间到期，离线经过的时间计入冷却；到期判断只比较 `readyAtMs` 与当前墙钟时刻：游戏逻辑取 `world.wallAnchorMs`，画布生成判断取 `max(world.wallAnchorMs, Date.now())`。`wallAnchorMs` 只增不减，系统时间回拨后冷却在现实时间追上原墙钟锚点后继续计算。
+- **系统时间回拨**：`readyAtMs` 大于「当前墙钟时刻 + `900_000` ms」时，将 `readyAtMs` 设为该上限。主循环每次前台同步拾遗状态且未换日时执行此检查。
 
 ---
 
@@ -54,7 +55,7 @@
 
 - 每次成功领取使用独立随机流 `accountRandom(world.accountSeed, 'estate-surprise', BigInt(sequence))`，领取成功后 `sequence += 1`。
 - 禁止使用 `Math.random()` 决定奖励类型、数值或目标产线；不得消费或扰动市场、研究、品质、行脚商、回礼等现有随机流。
-- 领取后的下一次冷却时长由同一 `rng` 抽取：`cooldownMs = (600 + Number(rng.uniformBelow(301n))) * 1000`（600–900 整数秒）。
+- 领取后的下一次冷却时长由同一 `rng` 抽取：`cooldown = (600 + Number(rng.uniformBelow(301n))) * 1000`（600–900 整数秒），写入 `readyAtMs = world.wallAnchorMs + cooldown`。
 
 ### 3.2 奖励类型抽取与空产线兜底
 
@@ -102,8 +103,8 @@
 
 ```mermaid
 flowchart LR
-    A[前台在线倒计时 cooldownMs] -->|归零且 claimed < 6| B{是否在大地图且 !introPending}
-    B -->|在子页| C[保持 cooldownMs = 0，待切回大地图]
+    A[现实时间到达 readyAtMs] -->|claimed < 6| B{是否在大地图且 !introPending}
+    B -->|在子页| C[冷却已到期，待切回大地图]
     C -->|切回大地图| D[在当前视口安全空域生成 1 只气球木匣]
     B -->|在大地图| D
     D --> E[高空横向巡航往返 + 上下浮沉微晃]
@@ -125,7 +126,7 @@ flowchart LR
 
 ### 4.2 高空航线生成与点击交互
 
-- **生成条件**：位于大地图页面、`!world.introPending`、当前场上无未领取气球、`claimed < 6` 且 `cooldownMs <= 0`。
+- **生成条件**：位于大地图页面、`!world.introPending`、当前场上无未领取气球、`claimed < 6` 且 `readyAtMs <=` 当前墙钟时刻。
 - **航线选点（无需避让地面建筑）**：
   - **纵坐标 `y`**：取当前大地图视口垂直可见区域的安全空域带（顶部扣去金币栏与右上角菜单高度并留出气球自身高度余量，底部留出 `12%` 视口余量），均匀抽取一个地图纵坐标 `y`；随后气球固定在该地图世界坐标高度巡航（上下滚动地图时随地图世界坐标停留在对应空域）。
   - **横坐标 `x` 与巡航**：在 `x ∈ [0.14, 0.86]` 抽取起点并随机决定初始向左或向右；以约 `0.018` 地图宽度/秒在 `x ∈ [0.10, 0.90]` 内平滑往返巡航，**永不飞离地图消失**。
@@ -163,20 +164,20 @@ flowchart LR
 
 | 模块路径 | 新增 / 修改内容 |
 | --- | --- |
-| `src/game/estate-surprise.js`（新增） | 导出常量 `estateSurpriseDailyCap = 6`、`estateSurpriseCooldownMinMs = 600_000`、`estateSurpriseCooldownMaxMs = 900_000`；导出 `newEstateSurprise(day)`、`normalizeEstateSurprise(world)`、`syncEstateSurpriseDay(world)`、`tickEstateSurpriseCooldown(world, deltaMs)`、`canSpawnEstateSurprise(world)`、`claimEstateSurprise(world)`（返回 `{ ok, kind, amount?, itemId?, durationMs?, produced? }`，不含文案）。 |
+| `src/game/estate-surprise.js`（新增） | 导出常量 `estateSurpriseDailyCap = 6`、`estateSurpriseCooldownMinMs = 600_000`、`estateSurpriseCooldownMaxMs = 900_000`；导出 `newEstateSurprise(day)`、`normalizeEstateSurprise(world)`、`syncEstateSurpriseDay(world)`、`clampEstateSurpriseReady(world)`（系统时间回拨时把 `readyAtMs` 夹回「当前墙钟时刻 + `900_000` ms」）、`canSpawnEstateSurprise(world)`、`claimEstateSurprise(world)`（返回 `{ ok, kind, amount?, itemId?, durationMs?, produced? }`，不含文案）。 |
 | `src/game/capsules.js` | 导出 `advanceSingleProductionSlot(world, target, durationMs)`，复用既有设施闭合结算与工位虚拟时间线结算，保持 `world.clockMs` 不变。 |
 | `src/game/world.js` | `newWorld` 初始化 `estateSurprise`；`sellFarm` 保留 `estateSurprise`；`advanceWorld` 不接触 `estateSurprise`。 |
-| 存档读档与校验模块 | 读档兼容缺失 `estateSurprise` 的旧档并规范化字段（`day` 字符串、`claimed` 整数 `0..6`、`cooldownMs` 整数 `0..900_000`、`sequence` 非负整数）；`schemaVersion = 3` 不变。 |
+| 存档读档与校验模块 | 读档兼容缺失 `estateSurprise` 的旧档并规范化字段（`day` 字符串、`claimed` 整数 `0..6`、`readyAtMs` 非负安全整数、`sequence` 非负整数；含 `cooldownMs` 无 `readyAtMs` 的旧档按 §2.1 换算）；`schemaVersion = 3` 不变。 |
 | `src/view/estate-surprise.js`（新增） | 管理高空巡航航线、3 色气球木匣纹理加载、缓飘/浮沉/摆动动画与高空地影、命中测试、点击领取事务与漂浮提示渲染；导出 `estateSurpriseAssetPaths()` 与 `mountEstateSurprise(...)`。 |
-| `src/view/estate-map.js` | 将 `estateSurpriseAssetPaths()` 纳入 `estateMapAssetPaths()`；挂载 `mountEstateSurprise`，接入前台在线计时（复用天气前台可见性规则）与 `sellFarm` 场上清除回调。 |
+| `src/view/estate-map.js` | 将 `estateSurpriseAssetPaths()` 纳入 `estateMapAssetPaths()`；挂载 `mountEstateSurprise`，接入冷却到期判断（比较 `readyAtMs` 与当前墙钟时刻）与 `sellFarm` 场上清除回调。 |
 | `src/locales/<语言>/estate.js` | 同步全部已支持语言，新增 3 条极简漂浮提示词条（附用途与全角/半角上限注释）：`estate.surprise.capsules`、`estate.surprise.research`、`estate.surprise.progress`。 |
 
 ---
 
 ## 6. 补齐的衔接与临界环节
 
-1. **浏览器后台与切页计时**：冷却 `cooldownMs` 跟随与大地图天气一致的前台计时器；访问田地/仓库/订单等子页面时继续倒计时，切回大地图时若已归零立即在当前视口附近刷出 1 个；浏览器切后台或关闭期间暂停计时。
-2. **刷新页面防绕过冷却**：每隔合理节拍（例如离开大地图、保存其他操作或领取时）随存档写回当前 `cooldownMs`；离线重开时不扣减离线时长，防止刷新页面重置 10–15 分钟冷却。
+1. **切页、后台与离线计时**：冷却按现实时间流逝，访问田地/仓库/订单等子页面、浏览器切后台、关闭页面与离线期间均计入；位于大地图且 `readyAtMs` 已到期时立即在当前视口附近刷出 1 个，在子页面到期时于切回大地图时刷出。
+2. **刷新页面防绕过冷却**：`readyAtMs` 为绝对墙钟时刻，随领取事务写入存档；刷新页面或重开后按同一时刻判断，冷却不重置。每日 6 次上限不变。
 3. **产线刚好完工的临界态**：点击领取瞬间先执行 `settleProduction(world)` 再扫描 `runningSlots`，彻底避免抽中“刚停工/缺料”的空槽位。
 4. **顶部栏与底部边界**：在 320 逻辑宽竖屏下，漂浮提示靠近左右边缘时按画布内边距自动水平夹紧，避免文字裁切出屏。
 5. **开发测试模式兼容**：大地图开发测试面板可按需提供「立即刷新拾遗」调试按钮（仅开发构建可见，不进入正式 `npm run build`），正式版无手动刷新入口。
@@ -195,7 +196,7 @@ flowchart LR
 
 ## 8. 验收清单（供后续实装核对）
 
-- **离线回归**：关闭页面离线任意时长后重开，离线生产、行情、订单与回礼结算与改版前完全一致，且 `cooldownMs` 未因离线减少。
+- **离线回归**：关闭页面离线任意时长后重开，离线生产、行情、订单与回礼结算与改版前完全一致，且 `estateSurprise` 未被离线结算改写；离线时长按现实时间计入冷却，重开后 `readyAtMs` 已到期时回到大地图可生成。
 - **每日上限与换日**：单日领取满 6 次后不再刷新；跨本地自然日后自动重置为 `0/6` 且冷却归零，回到大地图可再次生成。
 - **卖庄防刷**：当日领取 3 次后执行 `sellFarm`，新周目已领次数仍为 3 次、冷却保持，场上旧物件已清除。
 - **空产线兜底**：全部产线空闲或全部缺料时连续领取，仅发放时空胶囊或普通研发点，不出现空进度提示或异常。
@@ -206,5 +207,5 @@ flowchart LR
 
 - 第 1 节的物件举例与第 4 节的冻结交互和素材清单有冲突，实装采用第 4 节的红、蓝、金三色气球木匣。
 - 第 3.3 节 B 的规则名称为普通研发点，示例字段 `researchPoints` 在仓库中是高级研发点。实装写入研究抽取消耗的 `basicResearchPoints`。
-- 前台先按现有动作入口推进到点击时刻，再结算拾遗。场上物件由画布会话持有，冷却随既有五秒保存和后台切换保存。页面返回时重新挂载，跨日同步随下次保存落盘，售庄在提交后清场。领取提交前核对出现日期和累计序号，保存失败时允许重试同一木匣。
+- 前台先按现有动作入口推进到点击时刻，再结算拾遗。场上物件由画布会话持有，冷却到期时刻 `readyAtMs` 随领取事务保存。页面返回时重新挂载，跨日同步随下次保存落盘，售庄在提交后清场。领取提交前核对出现日期和累计序号，保存失败时允许重试同一木匣。
 - 320 逻辑像素下按源码推算，14px 飘字的单行文字区宽 296px，带图标时宽 276px。横竖屏显示、触控、离线、存档往返和经营结算均未运行验证。

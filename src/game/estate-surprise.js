@@ -13,14 +13,17 @@ const progressDurations = [60_000, 90_000, 120_000];
 const cooldownSecondChoices = BigInt((estateSurpriseCooldownMaxMs - estateSurpriseCooldownMinMs) / 1000 + 1);
 
 export function newEstateSurprise(day) {
-  return { day, claimed: 0, cooldownMs: 0, sequence: 0 };
+  return { day, claimed: 0, readyAtMs: 0, sequence: 0 };
 }
 
 export function normalizeEstateSurprise(world) {
   const state = world.estateSurprise;
   if (state) {
-    const { day, claimed, cooldownMs, sequence } = state;
-    return { day, claimed, cooldownMs, sequence };
+    const { day, claimed, sequence } = state;
+    // Records from before the wall-clock cooldown kept the remaining foreground time instead.
+    const readyAtMs = Object.hasOwn(state, 'readyAtMs') ? state.readyAtMs
+      : state.cooldownMs > 0 ? world.wallAnchorMs + state.cooldownMs : 0;
+    return { day, claimed, readyAtMs, sequence };
   }
   const day = localCalendarDay(world.wallAnchorMs);
   // A legacy wall anchor outside the calendar range cannot generate an object until the day is valid.
@@ -35,18 +38,19 @@ export function syncEstateSurpriseDay(world) {
   return true;
 }
 
-// The caller supplies elapsed foreground time after synchronizing the local day.
-export function tickEstateSurpriseCooldown(world, deltaMs) {
+// A wall clock moved backwards leaves at most one full cooldown from the current wall anchor.
+export function clampEstateSurpriseReady(world) {
   const state = world.estateSurprise;
-  if (world.introPending === true || !state?.cooldownMs || !Number.isFinite(deltaMs) || deltaMs < 1) return false;
-  world.estateSurprise = { ...state, cooldownMs: Math.max(0, state.cooldownMs - Math.floor(deltaMs)) };
+  const latest = world.wallAnchorMs + estateSurpriseCooldownMaxMs;
+  if (!state || !(state.readyAtMs > latest)) return false;
+  world.estateSurprise = { ...state, readyAtMs: latest };
   return true;
 }
 
 export function canSpawnEstateSurprise(world) {
   const state = world.estateSurprise;
   return world.introPending !== true && !!state && state.claimed < estateSurpriseDailyCap &&
-    state.cooldownMs === 0 && state.day === localCalendarDay(world.wallAnchorMs) &&
+    state.readyAtMs <= world.wallAnchorMs && state.day === localCalendarDay(world.wallAnchorMs) &&
     Number.isSafeInteger(state.sequence + 1);
 }
 
@@ -98,6 +102,8 @@ export function claimEstateSurprise(world) {
   }
 
   const cooldownMs = estateSurpriseCooldownMinMs + Number(uniformBelow(cooldownSecondChoices)) * 1000;
-  world.estateSurprise = { ...state, claimed: state.claimed + 1, sequence: state.sequence + 1, cooldownMs };
+  world.estateSurprise = {
+    ...state, claimed: state.claimed + 1, sequence: state.sequence + 1, readyAtMs: world.wallAnchorMs + cooldownMs,
+  };
   return { ok: true, ...reward };
 }

@@ -627,11 +627,17 @@ function challengeCapsuleItemRecord(world) {
 
 function estateSurpriseRecord(world) {
   const field = 'estateSurprise';
-  if (Object.hasOwn(world, field)) object(world.estateSurprise, field);
+  if (Object.hasOwn(world, field)) {
+    const stored = object(world.estateSurprise, field);
+    // Records from before the wall-clock cooldown store the remaining foreground time; it migrates to readyAtMs.
+    if (Object.hasOwn(stored, 'cooldownMs')) {
+      valid(integer(stored.cooldownMs, `${field}.cooldownMs`) <= estateSurpriseCooldownMaxMs, `${field}.cooldownMs`);
+    }
+  }
   const state = normalizeEstateSurprise(world);
   valid(validCalendarDay(state.day), `${field}.day`);
   valid(integer(state.claimed, `${field}.claimed`) <= estateSurpriseDailyCap, `${field}.claimed`);
-  valid(integer(state.cooldownMs, `${field}.cooldownMs`) <= estateSurpriseCooldownMaxMs, `${field}.cooldownMs`);
+  integer(state.readyAtMs, `${field}.readyAtMs`);
   integer(state.sequence, `${field}.sequence`);
   return state;
 }
