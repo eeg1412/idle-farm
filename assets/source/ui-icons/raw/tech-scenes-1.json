@@ -1,0 +1,23 @@
+{
+  "tool": "image_gen",
+  "transparent_background": true,
+  "columns": 3,
+  "rows": 3,
+  "order": [
+    "cropBuy",
+    "cropUpgrade",
+    "cropYield",
+    "cropProcessing",
+    "cropCycle",
+    "cropRefining",
+    "cropLines",
+    "processorSpeed",
+    "processorLines"
+  ],
+  "prompt": "Square transparent 3 by 3 sprite sheet of exactly NINE independent beautifully crafted pixel-art technology icons for a cozy farm management game. Equal invisible square cells. Center each sprite precisely at 1/6, 1/2 and 5/6 on both axes. Each fully isolated, filling 80% of its cell, surrounded by transparent clear space. No overlap or cropping. Every sprite is ONE self-contained illustrated action or object cluster with its own distinct composition. Visually balanced plump compact near-round silhouette and similar visual weight. Very readable at 42px. Classic polished 16-bit RPG inventory pixel art, visible chunky square pixels, thick continuous dark chocolate brown stepped outlines, crisp limited clusters of warm saturated colors, top left highlights, clear cel-shaded volumes, big simple forms. No typography, letters, numbers, arrows, plus signs, UI symbols, corner overlays, badges, background circles, borders, frames, gridlines, cast shadows, glow or ground. Actual transparent alpha. STRICT order, from left to right:\nRow 1: Fingers handing over a giant gold coin embossed with one wheat ear | a hoe breaking rich brown earth with flying dirt | woven basket overflowing with gold wheat ears\nRow 2: spinning stone mill pouring white flour into a sack | three ascending stages from sprout to seedling to ripe wheat | sealed wheat-patterned bag containing a golden bread loaf\nRow 3: two neighboring golden wheat plots with a new plowed furrow between | rapidly turning wooden waterwheel splashing blue water | TWO adjacent identical stone grain mills with wooden hoppers",
+  "source": "exec-372c9dca-f789-43b6-aa12-554d1294aad3.png",
+  "edit": {
+    "prompt": "Background extraction only. Preserve the original nine farm pixel art sprites, their exact details, color, positions, scale, spacing and ordering on the square sheet. Remove all white and off-white background and all exterior drop shadows, replacing with genuine alpha transparency. Remove white in the gaps too. Preserve white contents of sacks and water, keep dark brown outlines. Transparent PNG asset with truly transparent pixels between icons and all around. No new imagery, no checkerboard, no solid color background.",
+    "source": "exec-3a6ac7d3-7e09-4f28-99e1-82f00ba779b6.png"
+  }
+}

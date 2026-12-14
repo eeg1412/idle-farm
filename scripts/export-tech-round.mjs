@@ -2,7 +2,8 @@ import { mkdir, readFile } from 'node:fs/promises'
 import sharp from 'sharp'
 
 const source = 'assets/source/ui-icons/raw'
-const output = 'public/ui-icons/tech'
+// 整版退回。历史成品仅供本地审阅。
+const output = 'assets/source/ui-icons/reviews/2026-12-14-tech-round/draft'
 const registration = JSON.parse(await readFile(`${source}/tech-round.json`, 'utf8'))
 await mkdir(output, { recursive: true })
 

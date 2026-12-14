@@ -1,0 +1,19 @@
+{
+  "tool": "image_gen",
+  "transparent_background": true,
+  "columns": 3,
+  "rows": 3,
+  "order": [
+    "miningBuy",
+    "miningUpgrade",
+    "miningYield",
+    "miningProcessing",
+    "miningCycle",
+    "miningRefining",
+    "miningLines",
+    "appraisal",
+    "basicResearchRate"
+  ],
+  "prompt": "Square transparent 3 by 3 sprite sheet of exactly NINE independent beautifully crafted pixel-art technology icons for a cozy farm management game. Equal invisible square cells. Center each sprite precisely at 1/6, 1/2 and 5/6 on both axes. Each fully isolated, filling 80% of its cell, surrounded by transparent clear space. No overlap or cropping. Every sprite is ONE self-contained illustrated action or object cluster with its own distinct composition. Visually balanced plump compact near-round silhouette and similar visual weight. Very readable at 42px. Classic polished 16-bit RPG inventory pixel art, visible chunky square pixels, thick continuous dark chocolate brown stepped outlines, crisp limited clusters of warm saturated colors, top left highlights, clear cel-shaded volumes, big simple forms. No typography, letters, numbers, arrows, plus signs, UI symbols, corner overlays, badges, background circles, borders, frames, gridlines, cast shadows, glow or ground. Actual transparent alpha. STRICT order, from left to right:\nRow 1: fingers handing over a giant gold coin embossed with a crystal ore cluster | hammer fastening new wooden support beam over mine entrance | minecart overflowing with blue and red gemstones\nRow 2: twin metal rollers crushing rocks pouring gravel | swinging pickaxe striking ore with impact sparks | golden ring set with giant ruby in velvet ring box\nRow 3: TWO adjacent timber-framed mine entrances | magnifying glass inspecting a ledger and gold coins | group of bubbling brilliant blue chemistry flasks",
+  "source": "exec-9a1ff594-7821-44ee-8703-cab2b78141ec.png"
+}

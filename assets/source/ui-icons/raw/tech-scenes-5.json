@@ -1,0 +1,19 @@
+{
+  "tool": "image_gen",
+  "transparent_background": true,
+  "columns": 3,
+  "rows": 3,
+  "order": [
+    "marketForecast",
+    "marketManipulation",
+    "marketPromotion",
+    "premiumSales",
+    "merchantRestock",
+    "merchantBargaining",
+    "orderExpansion",
+    "orderNegotiation",
+    "orderPremium"
+  ],
+  "prompt": "Square transparent 3 by 3 sprite sheet of exactly NINE independent beautifully crafted pixel-art technology icons for a cozy farm management game. Equal invisible square cells. Center each sprite precisely at 1/6, 1/2 and 5/6 on both axes. Each fully isolated, filling 80% of its cell, surrounded by transparent clear space. No overlap or cropping. Every sprite is ONE self-contained illustrated action or object cluster with its own distinct composition. Visually balanced plump compact near-round silhouette and similar visual weight. Very readable at 42px. Classic polished 16-bit RPG inventory pixel art, visible chunky square pixels, thick continuous dark chocolate brown stepped outlines, crisp limited clusters of warm saturated colors, top left highlights, clear cel-shaded volumes, big simple forms. No typography, letters, numbers, arrows, plus signs, UI symbols, corner overlays, badges, background circles, borders, frames, gridlines, cast shadows, glow or ground. Actual transparent alpha. STRICT order, from left to right:\nRow 1: magic crystal ball reflecting a zigzag market price chart line | finger pressing one pan of a brass balance scale tilting it | red megaphone blasting colorful streamers\nRow 2: large golden price tag leaned against pile of gold coins | speeding covered wagon overflowing with fresh goods | two hands bartering a tied money pouch for a parcel of goods\nRow 3: stacked pile of multiple parchment order scrolls | two hands shaking over a parchment contract | parchment order scroll tied with bright red cord spilling gold coins",
+  "source": "exec-f36525e4-dea0-4d8f-8d27-d523046a4b90.png"
+}

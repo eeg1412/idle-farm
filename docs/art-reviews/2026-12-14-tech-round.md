@@ -1,6 +1,12 @@
 # 2026-12-14 经营改良 45 项圆底图标复审
 
-[上一版](2026-12-14-tech-unified.md)因圆底上的视觉重心退回。本次按十组重绘主体与效果符号，复审主体居中、符号下中嵌合、统一尺寸及圆底边界。结论覆盖静态图片。研究树、查找、前置及详情的游戏画布未验证。用户对本版成品的认可情况待确认。
+## 退回单 IC12-01
+
+**整版 45 项不合格退回。** 用户否定同组共用主体、仅换效果符号的设计。见下方 uniform.png 第 2 至 5 行，每行七项复用同一幅主体，具体对应见清单的 group 与 badge。其余六组也使用该拼合方案，研究树等入口无法靠主体分辨同组科技。由原画及导出负责人按每项功能独立重画，保持统一画风、尺寸和圆底居中。新原稿、提示词、成品及两档圆底对照另见[独立场景复审](2026-12-14-tech-scenes.md)。
+
+以下保留用户退回前的静态审阅记录，原判定仅适用于当时的构图规格。历史清单 files 中的 public 路径与导出脚本哈希对应原版。复现时先在根目录执行 `node scripts/export-tech-round.mjs`，仅写入 `assets/source/ui-icons/reviews/2026-12-14-tech-round/draft/`，再运行文末合成脚本。归档导出脚本 SHA-256 为 `48c646004faf436772e9fd3f8bb7f66778c6bf24e6741ddb60d0b39d7ce87aeb`。归档后未运行旧版。
+
+[上一版](2026-12-14-tech-unified.md)因圆底上的视觉重心退回。本次按十组重绘主体与效果符号，复审主体居中、符号下中嵌合、统一尺寸及圆底边界。结论覆盖静态图片。研究树、查找、前置及详情的游戏画布未验证。
 
 ## 原稿
 
@@ -134,7 +140,7 @@ for(const [r,keys] of rows.entries()){
   const {data,info}=await sharp({text:{text:'<span foreground="#613816">'+labels[r]+'</span>',font:'Microsoft YaHei Bold 18',fontfile:'C:/Windows/Fonts/msyhbd.ttc',rgba:true}}).png().toBuffer({resolveWithObject:true})
   for(const dst of [grid,bright,uniform])dst.push({input:data,left:44-Math.floor(info.width/2),top:r*78+39-Math.floor(info.height/2)})
   for(const [c,key] of keys.entries()){
-    const file='public/ui-icons/tech/'+key+'.webp'
+    const file=out+'draft/'+key+'.webp'
     const row=await record(file)
     const group=Object.keys(tech.groups).find(g=>tech.groups[g][key]),badge=tech.groups[group][key]
     const s=layers[group],b=layers[badge]

@@ -1,5 +1,11 @@
 {
   "note": "证据图仅本地保存",
+  "archive": {
+    "status": "IC12-01 整版退回，45 项按功能独立重画。保留原版文件路径和哈希。",
+    "command": "node scripts/export-tech-round.mjs",
+    "sha256": "48c646004faf436772e9fd3f8bb7f66778c6bf24e6741ddb60d0b39d7ce87aeb",
+    "output": "assets/source/ui-icons/reviews/2026-12-14-tech-round/draft/"
+  },
   "generator": "docs/art-reviews/2026-12-14-tech-round.md",
   "labels": [
     "通用",

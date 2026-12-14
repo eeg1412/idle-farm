@@ -1,0 +1,13 @@
+{
+  "tool": "image_gen",
+  "transparent_background": true,
+  "columns": 3,
+  "rows": 1,
+  "order": [
+    "livestockBuy",
+    "fishBuy",
+    "miningBuy"
+  ],
+  "prompt": "Wide 3:1 horizontal PNG sprite sheet with real transparent alpha background, ONE straight row of exactly THREE separate pixel art farm simulation game icons, equal square invisible cells, centers at 1/6, 1/2 and 5/6 of image width and halfway down. Each sprite fills about 80 percent of cell, leave wide empty transparent gaps and margins. Beautiful polished 16-bit RPG pixel art, chunky visible stair-step pixels, thick continuous dark chocolate brown outlines, bright saturated warm colors, strong top-left highlights, crisp limited cel shading, large simple forms legible at 42px. Each icon is a single tightly grouped purchase scene with plump almost round balanced silhouette, the farm facility dominates each composition. Left: a charming red roof dairy barn with a cream cow's head looking out from its doorway and a large golden yellow retail price tag hanging by string from the eaves, embossed with a small round gold coin. Center: vivid blue pond rimmed by gray stones, a blue fish leaping over the water and a single hand dropping a gold coin into the foreground of the pond. Right: dark mine entrance framed by timber and rocky boulders with an oversized shiny golden key leaning diagonally against its side and a small stack of gold coins at the foot. Three unique subjects, no hands passing coins to one another. Absolutely no words, letters, numbers, arrows, UI overlays, corner icons, badges, background discs, decorative frames, drop shadows, ground, borders, or gridlines. Transparent background throughout.",
+  "source": "exec-d6e1ecea-8a9a-4c74-a5a3-03c1896946e4.png"
+}

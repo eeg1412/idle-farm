@@ -1,0 +1,63 @@
+{
+  "generator": "image_gen",
+  "transparent_background": true,
+  "registration": "原稿 1–5 为三行三列，原稿 6 为一行三列，均按从左到右、从上到下登记。null 为停用格，原稿 2、3、4 的首格分别由原稿 6 的三格替代。每格独立裁切整幅场景，以 Alpha ≥ 128 的包围框中心为圆心，等比缩放至最远可见像素半径 45±0.8 像素。输出 96×96 透明 WebP，质量 70，Alpha 质量 100。",
+  "badgeRegistration": "辅助标从 tech-round.json 的 badges 坐标裁取同目录 tech-round-effects.png 和 tech-round-symbols.png，按长边 28 像素等比缩放。水平居中，默认底行 y=91，个别场景按 badgeBottom 登记的底行定位。若与场景重合不足 24 个半透明以上像素则逐行上移。none 只保留独立场景。",
+  "badgeBottom": {
+    "fishCycle": 85,
+    "livestockLines": 84
+  },
+  "badgeGroups": {
+    "discount": [
+      "cropBuy", "cropUpgrade", "livestockBuy", "livestockUpgrade",
+      "fishBuy", "fishUpgrade", "miningBuy", "miningUpgrade", "merchantBargaining"
+    ],
+    "arrow": [
+      "cropYield", "livestockYield", "fishYield", "miningYield",
+      "basicResearchRate", "appraisal", "marketPromotion", "premiumSales", "orderPremium"
+    ],
+    "speed": [
+      "cropProcessing", "cropCycle", "cropRefining",
+      "livestockProcessing", "livestockCycle", "livestockRefining",
+      "fishProcessing", "fishCycle", "fishRefining",
+      "miningProcessing", "miningCycle", "miningRefining",
+      "processorSpeed", "refinerySpeed"
+    ],
+    "plus": [
+      "cropLines", "livestockLines", "fishLines", "miningLines",
+      "processorLines", "refineryLines", "orderExpansion"
+    ],
+    "refresh": ["merchantRestock", "marketManipulation", "orderNegotiation"],
+    "none": ["recipeDiscount", "delegation", "marketForecast"]
+  },
+  "sheets": {
+    "tech-scenes-1.png": [
+      "cropBuy", "cropUpgrade", "cropYield",
+      "cropProcessing", "cropCycle", "cropRefining",
+      "cropLines", "processorSpeed", "processorLines"
+    ],
+    "tech-scenes-2.png": [
+      null, "livestockUpgrade", "livestockYield",
+      "livestockProcessing", "livestockCycle", "livestockRefining",
+      "livestockLines", "refinerySpeed", "refineryLines"
+    ],
+    "tech-scenes-3.png": [
+      null, "fishUpgrade", "fishYield",
+      "fishProcessing", "fishCycle", "fishRefining",
+      "fishLines", "recipeDiscount", "delegation"
+    ],
+    "tech-scenes-4.png": [
+      null, "miningUpgrade", "miningYield",
+      "miningProcessing", "miningCycle", "miningRefining",
+      "miningLines", "appraisal", "basicResearchRate"
+    ],
+    "tech-scenes-5.png": [
+      "marketForecast", "marketManipulation", "marketPromotion",
+      "premiumSales", "merchantRestock", "merchantBargaining",
+      "orderExpansion", "orderNegotiation", "orderPremium"
+    ],
+    "tech-scenes-6.png": [
+      "livestockBuy", "fishBuy", "miningBuy"
+    ]
+  }
+}

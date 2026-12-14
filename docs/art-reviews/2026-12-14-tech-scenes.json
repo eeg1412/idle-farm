@@ -1,0 +1,4342 @@
+{
+  "note": "证据图仅本地保存",
+  "generator": "docs/art-reviews/2026-12-14-tech-scenes.md",
+  "labels": [
+    "通用",
+    "农业",
+    "畜牧",
+    "水产",
+    "矿业",
+    "料坊",
+    "工房",
+    "市场",
+    "行脚商",
+    "订单"
+  ],
+  "rows": [
+    [
+      "recipeDiscount",
+      "appraisal",
+      "delegation",
+      "basicResearchRate"
+    ],
+    [
+      "cropBuy",
+      "cropUpgrade",
+      "cropYield",
+      "cropProcessing",
+      "cropCycle",
+      "cropRefining",
+      "cropLines"
+    ],
+    [
+      "livestockBuy",
+      "livestockUpgrade",
+      "livestockYield",
+      "livestockProcessing",
+      "livestockCycle",
+      "livestockRefining",
+      "livestockLines"
+    ],
+    [
+      "fishBuy",
+      "fishUpgrade",
+      "fishYield",
+      "fishProcessing",
+      "fishCycle",
+      "fishRefining",
+      "fishLines"
+    ],
+    [
+      "miningBuy",
+      "miningUpgrade",
+      "miningYield",
+      "miningProcessing",
+      "miningCycle",
+      "miningRefining",
+      "miningLines"
+    ],
+    [
+      "processorSpeed",
+      "processorLines"
+    ],
+    [
+      "refinerySpeed",
+      "refineryLines"
+    ],
+    [
+      "marketForecast",
+      "marketManipulation",
+      "marketPromotion",
+      "premiumSales"
+    ],
+    [
+      "merchantRestock",
+      "merchantBargaining"
+    ],
+    [
+      "orderExpansion",
+      "orderNegotiation",
+      "orderPremium"
+    ]
+  ],
+  "files": [
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/first/grid.png",
+      "sha256": "a814be79984bf2d75e512c62171b9632390d4ddc44709383987907b3d1c7a2d9",
+      "width": 1040,
+      "height": 780,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/raw/tech-scenes.json",
+      "sha256": "495e845bae7fd03022a931cecbc28a57d04a201c80f3721c02b364e6080efa79"
+    },
+    {
+      "path": "scripts/export-tech-scenes.mjs",
+      "sha256": "6516329abf8f343af0e989bb9a9d3915e02dbdf94b3ed562091add8c8ddf2935"
+    },
+    {
+      "path": "assets/source/ui-icons/raw/tech-scenes-1.json",
+      "sha256": "a82155fc8d84b60fc4e5b984bc05ac79e6f06b541aa52220673b9ac8db9a3b48"
+    },
+    {
+      "path": "assets/source/ui-icons/raw/tech-scenes-1.png",
+      "sha256": "104b85585df8db9210e5df0d7fcbe81858ebc39bab1920d198c16999a5989aa1",
+      "width": 1254,
+      "height": 1254,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/source-1.png",
+      "sha256": "5ea9f9902168ad868ddf0dc146eddf5489e2292212d032ea4aecc80d69a78184",
+      "width": 1254,
+      "height": 1254,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/raw/tech-scenes-2.json",
+      "sha256": "0f0d4c5c64a3b1c0030bc3645aa6bbb78a7e1742a9e3f9dddbd011abcf7ba783"
+    },
+    {
+      "path": "assets/source/ui-icons/raw/tech-scenes-2.png",
+      "sha256": "578dd027828546d6714f29ceddf8f87c1fa961312044046c9f2727084715fd59",
+      "width": 1254,
+      "height": 1254,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/source-2.png",
+      "sha256": "9ae929c21985d5de19b76b27b50fe6159e88209580099d7e6f2867da753b1392",
+      "width": 1254,
+      "height": 1254,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/raw/tech-scenes-3.json",
+      "sha256": "f23c4321c91145501ecb46d24d96c9c507e4dfa6d9c0f797ca5a45737d9707c6"
+    },
+    {
+      "path": "assets/source/ui-icons/raw/tech-scenes-3.png",
+      "sha256": "ea9f2a81fc1fde322ae09b18bef2372479353fde814b37fc7fda20a10a1c0a99",
+      "width": 1254,
+      "height": 1254,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/source-3.png",
+      "sha256": "18ae731543b1fdfbaaf9de2d838e3a45f6fc8a1a62d8393229907f2974ad500a",
+      "width": 1254,
+      "height": 1254,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/raw/tech-scenes-4.json",
+      "sha256": "16f0a2afb72ba2970760ab5b3017d9178ba711c6d0caf58ae8277e8e0613e8a9"
+    },
+    {
+      "path": "assets/source/ui-icons/raw/tech-scenes-4.png",
+      "sha256": "37fba641faff7ebc0223443424b35d99d52f9631b5f7a832e86b311a7dad81bc",
+      "width": 1254,
+      "height": 1254,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/source-4.png",
+      "sha256": "48f12bb7cc28e63a31280ca9373487b5834115f546bccded8e7ec264541ecf63",
+      "width": 1254,
+      "height": 1254,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/raw/tech-scenes-5.json",
+      "sha256": "7f8f7c46deab758bbff25dcc780a3600a6209f690d7de31438f53fc9ec1351f1"
+    },
+    {
+      "path": "assets/source/ui-icons/raw/tech-scenes-5.png",
+      "sha256": "707315f79240942d265bd63d6b3d4c9a679162c8631712d54f4fc7266d942105",
+      "width": 1254,
+      "height": 1254,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/source-5.png",
+      "sha256": "ee2d46d41ffa94220066e59aae0960acbf59f0467758d4e89d090b5a260bb6f0",
+      "width": 1254,
+      "height": 1254,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/raw/tech-scenes-6.json",
+      "sha256": "3f848d61ab8cfe019c4e52e78e4f28c710dd8cccc4f56e7e7aa4013456516950"
+    },
+    {
+      "path": "assets/source/ui-icons/raw/tech-scenes-6.png",
+      "sha256": "8d5e9a90ad9d749edcab00dd32a5dd1df09cb80c5f5675c9a389488b3852995e",
+      "width": 2172,
+      "height": 724,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/source-6.png",
+      "sha256": "47fb52f3497e1c184be6563beaefea8d51d26a0f552f7785a982438790574bda",
+      "width": 2172,
+      "height": 724,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/raw/tech-round.json",
+      "sha256": "bd4caab2f9a561b0fbeb9be9c9232c55e067e2861210c15814f057c2f6fa05b9"
+    },
+    {
+      "path": "assets/source/ui-icons/raw/tech-round-effects.png",
+      "sha256": "26e9bd0ed4bf93d9c1bf6e8131da92da2d7c794886706942a5f47121e52cf5f1",
+      "width": 1536,
+      "height": 1024,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/effects.png",
+      "sha256": "29c352d6965a7282351c494c7f97f4ae4925b14c9d733ccd41d07ac8cbb7f32a",
+      "width": 1536,
+      "height": 1024,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/raw/tech-round-symbols.png",
+      "sha256": "82c9290a9757adb74bc3a1db364e46cb6fde0cbf89c8a507566f8bee489a5205",
+      "width": 1774,
+      "height": 887,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/symbols.png",
+      "sha256": "7cc4c32ea88223426b7fa9b5cbc73f7c075ce4c554da25e15fd6e10f76d183aa",
+      "width": 1774,
+      "height": 887,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "public/ui-icons/tech/recipeDiscount.webp",
+      "sha256": "d024de92f5c6ed5724a6711eb793d069cab666f232bff5488425d263a2430b66",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "key": "recipeDiscount",
+      "title": "配方笔记",
+      "badge": {
+        "scene": {
+          "boxRadius": 44.9694,
+          "bounds": [
+            14,
+            15,
+            68,
+            65
+          ],
+          "centerOffset": [
+            0,
+            -0.5
+          ],
+          "radius": 45.3045
+        },
+        "type": "none"
+      },
+      "px42": {
+        "boxRadius": 19.8116,
+        "bounds": [
+          6,
+          7,
+          30,
+          28
+        ],
+        "centerOffset": [
+          0,
+          0
+        ],
+        "radius": 19.8116
+      },
+      "px54": {
+        "boxRadius": 25.1247,
+        "bounds": [
+          8,
+          8,
+          38,
+          37
+        ],
+        "centerOffset": [
+          0,
+          -1.5
+        ],
+        "radius": 26.2011
+      },
+      "px96": {
+        "boxRadius": 44.9694,
+        "bounds": [
+          14,
+          15,
+          68,
+          65
+        ],
+        "centerOffset": [
+          0,
+          -0.5
+        ],
+        "radius": 45.3045
+      },
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/independent/recipeDiscount.webp",
+      "sha256": "d024de92f5c6ed5724a6711eb793d069cab666f232bff5488425d263a2430b66",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true
+    },
+    {
+      "path": "public/ui-icons/tech/appraisal.webp",
+      "sha256": "2923ca6052e6e6a285f01d36904ef89ebd19bc4773867f3da6f215609b7b1324",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "key": "appraisal",
+      "title": "经营评估",
+      "badge": {
+        "scene": {
+          "boxRadius": 44.95,
+          "bounds": [
+            7,
+            12,
+            82,
+            72
+          ],
+          "centerOffset": [
+            0,
+            0
+          ],
+          "radius": 44.95
+        },
+        "type": "arrow",
+        "bounds": [
+          35,
+          64,
+          25,
+          28
+        ],
+        "overlap": 300,
+        "covered": 6.53
+      },
+      "px42": {
+        "boxRadius": 19.2419,
+        "bounds": [
+          3,
+          5,
+          36,
+          35
+        ],
+        "centerOffset": [
+          0,
+          1.5
+        ],
+        "radius": 19.4551
+      },
+      "px54": {
+        "boxRadius": 25.5,
+        "bounds": [
+          4,
+          7,
+          46,
+          45
+        ],
+        "centerOffset": [
+          0,
+          1.5
+        ],
+        "radius": 24.8294
+      },
+      "px96": {
+        "boxRadius": 45.3927,
+        "bounds": [
+          7,
+          12,
+          82,
+          80
+        ],
+        "centerOffset": [
+          0,
+          4
+        ],
+        "radius": 44.95
+      },
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/independent/appraisal.webp",
+      "sha256": "a3a44ef8f8f4d76e663ec007f897ac67c6740120f2350c84d4402d246e580d77",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true
+    },
+    {
+      "path": "public/ui-icons/tech/delegation.webp",
+      "sha256": "602274d9c26dcd26b2ee75165739f59524a242bfe616b1fff87e95cd97ceae5c",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "key": "delegation",
+      "title": "代管时长",
+      "badge": {
+        "scene": {
+          "boxRadius": 45.0694,
+          "bounds": [
+            5,
+            9,
+            85,
+            78
+          ],
+          "centerOffset": [
+            -0.5,
+            0
+          ],
+          "radius": 45.3927
+        },
+        "type": "none"
+      },
+      "px42": {
+        "boxRadius": 19.4743,
+        "bounds": [
+          2,
+          4,
+          37,
+          34
+        ],
+        "centerOffset": [
+          -0.5,
+          0
+        ],
+        "radius": 19.8116
+      },
+      "px54": {
+        "boxRadius": 25.5441,
+        "bounds": [
+          3,
+          5,
+          48,
+          44
+        ],
+        "centerOffset": [
+          0,
+          -1
+        ],
+        "radius": 24.7891
+      },
+      "px96": {
+        "boxRadius": 45.0694,
+        "bounds": [
+          5,
+          9,
+          85,
+          78
+        ],
+        "centerOffset": [
+          -0.5,
+          0
+        ],
+        "radius": 45.3927
+      },
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/independent/delegation.webp",
+      "sha256": "602274d9c26dcd26b2ee75165739f59524a242bfe616b1fff87e95cd97ceae5c",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true
+    },
+    {
+      "path": "public/ui-icons/tech/basicResearchRate.webp",
+      "sha256": "d8b16118df602ebbae16ad6c33b88061a08a0e4642f736bfe8f7797f944bd0f0",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "key": "basicResearchRate",
+      "title": "普通研发点倍率",
+      "badge": {
+        "scene": {
+          "boxRadius": 44.847,
+          "bounds": [
+            9,
+            10,
+            78,
+            75
+          ],
+          "centerOffset": [
+            0,
+            -0.5
+          ],
+          "radius": 44.5926
+        },
+        "type": "arrow",
+        "bounds": [
+          35,
+          64,
+          25,
+          28
+        ],
+        "overlap": 317,
+        "covered": 8.92
+      },
+      "px42": {
+        "boxRadius": 18.5607,
+        "bounds": [
+          4,
+          4,
+          34,
+          36
+        ],
+        "centerOffset": [
+          0,
+          1
+        ],
+        "radius": 19.0394
+      },
+      "px54": {
+        "boxRadius": 23.927,
+        "bounds": [
+          5,
+          6,
+          44,
+          46
+        ],
+        "centerOffset": [
+          0,
+          1
+        ],
+        "radius": 24.3824
+      },
+      "px96": {
+        "boxRadius": 43.1567,
+        "bounds": [
+          9,
+          10,
+          78,
+          82
+        ],
+        "centerOffset": [
+          0,
+          3
+        ],
+        "radius": 44.5926
+      },
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/independent/basicResearchRate.webp",
+      "sha256": "cdb34142afd11c8109774b60e2e3794483c7999e628c72b3a048f18ef82e0e2d",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true
+    },
+    {
+      "path": "public/ui-icons/tech/cropBuy.webp",
+      "sha256": "66cea8ae0560acc880687e5cb65e9905f9aafa07e7e87e0be1f43011b78752fc",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "key": "cropBuy",
+      "title": "土地议价",
+      "badge": {
+        "scene": {
+          "boxRadius": 44.9361,
+          "bounds": [
+            12,
+            14,
+            71,
+            68
+          ],
+          "centerOffset": [
+            -0.5,
+            0
+          ],
+          "radius": 44.5702
+        },
+        "type": "discount",
+        "bounds": [
+          34,
+          66,
+          28,
+          26
+        ],
+        "overlap": 219,
+        "covered": 7.86
+      },
+      "px42": {
+        "boxRadius": 19.6023,
+        "bounds": [
+          5,
+          6,
+          31,
+          34
+        ],
+        "centerOffset": [
+          -0.5,
+          2
+        ],
+        "radius": 19.1442
+      },
+      "px54": {
+        "boxRadius": 25.7002,
+        "bounds": [
+          7,
+          8,
+          40,
+          44
+        ],
+        "centerOffset": [
+          0,
+          2
+        ],
+        "radius": 24.135
+      },
+      "px96": {
+        "boxRadius": 45.8394,
+        "bounds": [
+          12,
+          14,
+          71,
+          78
+        ],
+        "centerOffset": [
+          -0.5,
+          5
+        ],
+        "radius": 44.5702
+      },
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/independent/cropBuy.webp",
+      "sha256": "8a31ddc8389f6d0618beba3b4fb55cc05382f0a7d3227e750a0329e75d68c68a",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true
+    },
+    {
+      "path": "public/ui-icons/tech/cropUpgrade.webp",
+      "sha256": "03a9c10466cc67fc3c81a576399e4d1ee86260502ef6f62ac796236ec0e12ad7",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "key": "cropUpgrade",
+      "title": "田地改造",
+      "badge": {
+        "scene": {
+          "boxRadius": 45.0139,
+          "bounds": [
+            12,
+            13,
+            71,
+            70
+          ],
+          "centerOffset": [
+            -0.5,
+            0
+          ],
+          "radius": 45.3045
+        },
+        "type": "discount",
+        "bounds": [
+          34,
+          66,
+          28,
+          26
+        ],
+        "overlap": 350,
+        "covered": 13.96
+      },
+      "px42": {
+        "boxRadius": 20.4022,
+        "bounds": [
+          5,
+          6,
+          31,
+          34
+        ],
+        "centerOffset": [
+          -0.5,
+          2
+        ],
+        "radius": 19.3003
+      },
+      "px54": {
+        "boxRadius": 26.3486,
+        "bounds": [
+          7,
+          7,
+          40,
+          45
+        ],
+        "centerOffset": [
+          0,
+          1.5
+        ],
+        "radius": 25.1098
+      },
+      "px96": {
+        "boxRadius": 47.4342,
+        "bounds": [
+          12,
+          13,
+          71,
+          79
+        ],
+        "centerOffset": [
+          -0.5,
+          4.5
+        ],
+        "radius": 45.3045
+      },
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/independent/cropUpgrade.webp",
+      "sha256": "18640786bd020cb0e00ac7cbaff88c5e33e9803b2ef6893df3e00525b3b428b6",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true
+    },
+    {
+      "path": "public/ui-icons/tech/cropYield.webp",
+      "sha256": "63c82ad345d7ec0fc270fe61a29a4df40e5036e7e65186d86714a66af45818fc",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "key": "cropYield",
+      "title": "丰收栽培",
+      "badge": {
+        "scene": {
+          "boxRadius": 45.0694,
+          "bounds": [
+            9,
+            11,
+            78,
+            73
+          ],
+          "centerOffset": [
+            0,
+            -0.5
+          ],
+          "radius": 45.3927
+        },
+        "type": "arrow",
+        "bounds": [
+          35,
+          64,
+          25,
+          28
+        ],
+        "overlap": 301,
+        "covered": 7.51
+      },
+      "px42": {
+        "boxRadius": 20.1556,
+        "bounds": [
+          4,
+          5,
+          34,
+          35
+        ],
+        "centerOffset": [
+          0,
+          1.5
+        ],
+        "radius": 19.1442
+      },
+      "px54": {
+        "boxRadius": 26.2011,
+        "bounds": [
+          5,
+          6,
+          44,
+          46
+        ],
+        "centerOffset": [
+          0,
+          1
+        ],
+        "radius": 25.5441
+      },
+      "px96": {
+        "boxRadius": 47.7415,
+        "bounds": [
+          9,
+          11,
+          78,
+          81
+        ],
+        "centerOffset": [
+          0,
+          3.5
+        ],
+        "radius": 45.3927
+      },
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/independent/cropYield.webp",
+      "sha256": "775478d8b1d8c06fa9796bc3b52dbcbf67e8341de7e81cd3bbd6b2ac646168d1",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true
+    },
+    {
+      "path": "public/ui-icons/tech/cropProcessing.webp",
+      "sha256": "8ad81ca2bad706e192b581adbd41f06819e0bb560bdd3a30ea580437618898df",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "key": "cropProcessing",
+      "title": "农业加工提速",
+      "badge": {
+        "scene": {
+          "boxRadius": 44.9472,
+          "bounds": [
+            12,
+            7,
+            72,
+            81
+          ],
+          "centerOffset": [
+            0,
+            -0.5
+          ],
+          "radius": 45.3927
+        },
+        "type": "speed",
+        "bounds": [
+          34,
+          71,
+          28,
+          21
+        ],
+        "overlap": 370,
+        "covered": 8.83
+      },
+      "px42": {
+        "boxRadius": 19.906,
+        "bounds": [
+          5,
+          3,
+          32,
+          37
+        ],
+        "centerOffset": [
+          0,
+          0.5
+        ],
+        "radius": 19.4551
+      },
+      "px54": {
+        "boxRadius": 26.163,
+        "bounds": [
+          7,
+          4,
+          40,
+          48
+        ],
+        "centerOffset": [
+          0,
+          0
+        ],
+        "radius": 26.163
+      },
+      "px96": {
+        "boxRadius": 46.736,
+        "bounds": [
+          12,
+          7,
+          72,
+          85
+        ],
+        "centerOffset": [
+          0,
+          1.5
+        ],
+        "radius": 45.3927
+      },
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/independent/cropProcessing.webp",
+      "sha256": "a63da487a067f58059f014a8eab0eefdae77dc330a7b9a4225430f30f7dd062b",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true
+    },
+    {
+      "path": "public/ui-icons/tech/cropCycle.webp",
+      "sha256": "9b2f30bd7512776ab89b81f50df4b716fbdfdf1b9c00afd11038ece1f1841b7c",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "key": "cropCycle",
+      "title": "作物周期改良",
+      "badge": {
+        "scene": {
+          "boxRadius": 45.2134,
+          "bounds": [
+            12,
+            16,
+            72,
+            63
+          ],
+          "centerOffset": [
+            0,
+            -0.5
+          ],
+          "radius": 44.9055
+        },
+        "type": "speed",
+        "bounds": [
+          34,
+          71,
+          28,
+          21
+        ],
+        "overlap": 140,
+        "covered": 7.1
+      },
+      "px42": {
+        "boxRadius": 20.3039,
+        "bounds": [
+          5,
+          7,
+          32,
+          33
+        ],
+        "centerOffset": [
+          0,
+          2.5
+        ],
+        "radius": 19.3003
+      },
+      "px54": {
+        "boxRadius": 26.1008,
+        "bounds": [
+          7,
+          9,
+          40,
+          43
+        ],
+        "centerOffset": [
+          0,
+          2.5
+        ],
+        "radius": 24.3824
+      },
+      "px96": {
+        "boxRadius": 47.101,
+        "bounds": [
+          12,
+          16,
+          72,
+          76
+        ],
+        "centerOffset": [
+          0,
+          6
+        ],
+        "radius": 45.2604
+      },
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/independent/cropCycle.webp",
+      "sha256": "742548ca4050331b67aba6aed341d914361014975cd4ee3825afd7fe851c6bec",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true
+    },
+    {
+      "path": "public/ui-icons/tech/cropRefining.webp",
+      "sha256": "32161834766b411909604f0880be8db715dabfb7dd1214300d43d6dd6872dd54",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "key": "cropRefining",
+      "title": "农业制作专精",
+      "badge": {
+        "scene": {
+          "boxRadius": 44.9361,
+          "bounds": [
+            12,
+            12,
+            71,
+            72
+          ],
+          "centerOffset": [
+            -0.5,
+            0
+          ],
+          "radius": 44.9055
+        },
+        "type": "speed",
+        "bounds": [
+          34,
+          71,
+          28,
+          21
+        ],
+        "overlap": 276,
+        "covered": 7.24
+      },
+      "px42": {
+        "boxRadius": 18.6011,
+        "bounds": [
+          5,
+          5,
+          31,
+          35
+        ],
+        "centerOffset": [
+          -0.5,
+          1.5
+        ],
+        "radius": 19.3003
+      },
+      "px54": {
+        "boxRadius": 23.4361,
+        "bounds": [
+          7,
+          7,
+          40,
+          45
+        ],
+        "centerOffset": [
+          0,
+          1.5
+        ],
+        "radius": 24.3824
+      },
+      "px96": {
+        "boxRadius": 42.3232,
+        "bounds": [
+          12,
+          12,
+          71,
+          80
+        ],
+        "centerOffset": [
+          -0.5,
+          4
+        ],
+        "radius": 45.2604
+      },
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/independent/cropRefining.webp",
+      "sha256": "85d25909861b1e3b66b37b63dd1b2529658415de63c64f1c0c51f2b18c802596",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true
+    },
+    {
+      "path": "public/ui-icons/tech/cropLines.webp",
+      "sha256": "e8f4d29b3afbec601d634abad964c17861a621043392d5f16b4754cf07f35d58",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "key": "cropLines",
+      "title": "田地扩建",
+      "badge": {
+        "scene": {
+          "boxRadius": 44.9444,
+          "bounds": [
+            9,
+            18,
+            77,
+            59
+          ],
+          "centerOffset": [
+            -0.5,
+            -0.5
+          ],
+          "radius": 45.1054
+        },
+        "type": "plus",
+        "bounds": [
+          34,
+          64,
+          28,
+          28
+        ],
+        "overlap": 209,
+        "covered": 5.23
+      },
+      "px42": {
+        "boxRadius": 19.3003,
+        "bounds": [
+          4,
+          8,
+          34,
+          32
+        ],
+        "centerOffset": [
+          0,
+          3
+        ],
+        "radius": 19.5576
+      },
+      "px54": {
+        "boxRadius": 25.224,
+        "bounds": [
+          5,
+          10,
+          43,
+          42
+        ],
+        "centerOffset": [
+          -0.5,
+          3
+        ],
+        "radius": 24.8697
+      },
+      "px96": {
+        "boxRadius": 45.0139,
+        "bounds": [
+          9,
+          18,
+          77,
+          74
+        ],
+        "centerOffset": [
+          -0.5,
+          7
+        ],
+        "radius": 45.1054
+      },
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/independent/cropLines.webp",
+      "sha256": "7551c89806a001d906e3bf687c202c4f1669df038d43cf18fbe29595cf6c6f89",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true
+    },
+    {
+      "path": "public/ui-icons/tech/livestockBuy.webp",
+      "sha256": "0af545e2ca5c1c743a89a71215b90f4b40c46c97881e98e8b9a5aa59214a0f17",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "key": "livestockBuy",
+      "title": "养殖场议价",
+      "badge": {
+        "scene": {
+          "boxRadius": 44.7493,
+          "bounds": [
+            10,
+            12,
+            76,
+            72
+          ],
+          "centerOffset": [
+            0,
+            0
+          ],
+          "radius": 44.7493
+        },
+        "type": "discount",
+        "bounds": [
+          34,
+          66,
+          28,
+          26
+        ],
+        "overlap": 398,
+        "covered": 8.92
+      },
+      "px42": {
+        "boxRadius": 18.3371,
+        "bounds": [
+          4,
+          5,
+          34,
+          35
+        ],
+        "centerOffset": [
+          0,
+          1.5
+        ],
+        "radius": 19.1442
+      },
+      "px54": {
+        "boxRadius": 23.2648,
+        "bounds": [
+          6,
+          7,
+          42,
+          45
+        ],
+        "centerOffset": [
+          0,
+          1.5
+        ],
+        "radius": 24.135
+      },
+      "px96": {
+        "boxRadius": 42.3143,
+        "bounds": [
+          10,
+          12,
+          76,
+          80
+        ],
+        "centerOffset": [
+          0,
+          4
+        ],
+        "radius": 44.7493
+      },
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/independent/livestockBuy.webp",
+      "sha256": "5c6900fcab39d26855bf650d158d760dfcf701ba849c754914f85bbbf8834779",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/draft/livestockBuy.webp",
+      "sha256": "a46e1baf8dcf06424248329d0781f872516add6f7c5264c5b8f88eedfcad2099",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true
+    },
+    {
+      "path": "public/ui-icons/tech/livestockUpgrade.webp",
+      "sha256": "9e871f28b54d83f6834402e0791dc9c49cfad719d2b9d67692ed50312f07b5ad",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "key": "livestockUpgrade",
+      "title": "养殖场改造",
+      "badge": {
+        "scene": {
+          "boxRadius": 44.7493,
+          "bounds": [
+            13,
+            14,
+            70,
+            68
+          ],
+          "centerOffset": [
+            0,
+            0
+          ],
+          "radius": 44.7493
+        },
+        "type": "discount",
+        "bounds": [
+          34,
+          66,
+          28,
+          26
+        ],
+        "overlap": 248,
+        "covered": 8.33
+      },
+      "px42": {
+        "boxRadius": 19.1442,
+        "bounds": [
+          6,
+          6,
+          30,
+          34
+        ],
+        "centerOffset": [
+          0,
+          2
+        ],
+        "radius": 19.1442
+      },
+      "px54": {
+        "boxRadius": 24.7891,
+        "bounds": [
+          7,
+          8,
+          40,
+          44
+        ],
+        "centerOffset": [
+          0,
+          2
+        ],
+        "radius": 24.3002
+      },
+      "px96": {
+        "boxRadius": 44.5702,
+        "bounds": [
+          13,
+          14,
+          70,
+          78
+        ],
+        "centerOffset": [
+          0,
+          5
+        ],
+        "radius": 44.7493
+      },
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/independent/livestockUpgrade.webp",
+      "sha256": "c493fd99fde5896eb4d94c853d61c85936264b8dc7012fa85673d820dc99675c",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true
+    },
+    {
+      "path": "public/ui-icons/tech/livestockYield.webp",
+      "sha256": "a17e9c34078d084b8003136a8e1bbd49eb6d56260dfb0281a2d17428e0c7c2d9",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "key": "livestockYield",
+      "title": "畜群培育",
+      "badge": {
+        "scene": {
+          "boxRadius": 45.3679,
+          "bounds": [
+            9,
+            11,
+            78,
+            73
+          ],
+          "centerOffset": [
+            0,
+            -0.5
+          ],
+          "radius": 45.1054
+        },
+        "type": "arrow",
+        "bounds": [
+          35,
+          64,
+          25,
+          28
+        ],
+        "overlap": 296,
+        "covered": 7.64
+      },
+      "px42": {
+        "boxRadius": 18.7949,
+        "bounds": [
+          4,
+          5,
+          34,
+          35
+        ],
+        "centerOffset": [
+          0,
+          1.5
+        ],
+        "radius": 19.5576
+      },
+      "px54": {
+        "boxRadius": 23.927,
+        "bounds": [
+          5,
+          6,
+          44,
+          46
+        ],
+        "centerOffset": [
+          0,
+          1
+        ],
+        "radius": 24.3824
+      },
+      "px96": {
+        "boxRadius": 43.3849,
+        "bounds": [
+          9,
+          11,
+          78,
+          81
+        ],
+        "centerOffset": [
+          0,
+          3.5
+        ],
+        "radius": 45.1054
+      },
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/independent/livestockYield.webp",
+      "sha256": "5909ae96ba4c6135d81ea407b9f8a71442c98ffe0e178cd92e09dc491e17caa8",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true
+    },
+    {
+      "path": "public/ui-icons/tech/livestockProcessing.webp",
+      "sha256": "e587eea0ab9dd580bb44183560cd44ad691179fe86f660734c5114efa5d6b63a",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "key": "livestockProcessing",
+      "title": "畜牧加工提速",
+      "badge": {
+        "scene": {
+          "boxRadius": 44.6542,
+          "bounds": [
+            15,
+            6,
+            65,
+            83
+          ],
+          "centerOffset": [
+            -0.5,
+            -0.5
+          ],
+          "radius": 44.5253
+        },
+        "type": "speed",
+        "bounds": [
+          34,
+          71,
+          28,
+          21
+        ],
+        "overlap": 403,
+        "covered": 11.64
+      },
+      "px42": {
+        "boxRadius": 18.9011,
+        "bounds": [
+          7,
+          3,
+          28,
+          37
+        ],
+        "centerOffset": [
+          0,
+          0.5
+        ],
+        "radius": 19.3003
+      },
+      "px54": {
+        "boxRadius": 24.7386,
+        "bounds": [
+          8,
+          3,
+          37,
+          49
+        ],
+        "centerOffset": [
+          -0.5,
+          -0.5
+        ],
+        "radius": 24.9098
+      },
+      "px96": {
+        "boxRadius": 44.1616,
+        "bounds": [
+          15,
+          6,
+          65,
+          86
+        ],
+        "centerOffset": [
+          -0.5,
+          1
+        ],
+        "radius": 45.2604
+      },
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/independent/livestockProcessing.webp",
+      "sha256": "b2aed3a63a4b18d0dc765855cb78eb05d05478a270fd7f4b770a45efa008f17a",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true
+    },
+    {
+      "path": "public/ui-icons/tech/livestockCycle.webp",
+      "sha256": "e9a39aac0bb8435db53c58640ec1d4dd5b79df46808499f647cdf816ef009ca6",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "key": "livestockCycle",
+      "title": "畜牧周期改良",
+      "badge": {
+        "scene": {
+          "boxRadius": 45,
+          "bounds": [
+            11,
+            10,
+            73,
+            75
+          ],
+          "centerOffset": [
+            -0.5,
+            -0.5
+          ],
+          "radius": 45.1054
+        },
+        "type": "speed",
+        "bounds": [
+          34,
+          71,
+          28,
+          21
+        ],
+        "overlap": 254,
+        "covered": 7.16
+      },
+      "px42": {
+        "boxRadius": 18.7216,
+        "bounds": [
+          5,
+          4,
+          32,
+          36
+        ],
+        "centerOffset": [
+          0,
+          1
+        ],
+        "radius": 19.3003
+      },
+      "px54": {
+        "boxRadius": 24.1299,
+        "bounds": [
+          6,
+          6,
+          41,
+          46
+        ],
+        "centerOffset": [
+          -0.5,
+          1
+        ],
+        "radius": 24.5459
+      },
+      "px96": {
+        "boxRadius": 42.9913,
+        "bounds": [
+          11,
+          10,
+          73,
+          82
+        ],
+        "centerOffset": [
+          -0.5,
+          3
+        ],
+        "radius": 45.2604
+      },
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/independent/livestockCycle.webp",
+      "sha256": "87a423c6cecda91bb65b1d4c2cef672d01f91a3e610ad4ace45469af66dcb704",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true
+    },
+    {
+      "path": "public/ui-icons/tech/livestockRefining.webp",
+      "sha256": "87fdfa52e2f543d618b89c6f110e120ca2410c657ef806f8f3183ac07990e0c7",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "key": "livestockRefining",
+      "title": "畜牧制作专精",
+      "badge": {
+        "scene": {
+          "boxRadius": 45.1359,
+          "bounds": [
+            14,
+            11,
+            68,
+            73
+          ],
+          "centerOffset": [
+            0,
+            -0.5
+          ],
+          "radius": 44.7493
+        },
+        "type": "speed",
+        "bounds": [
+          34,
+          71,
+          28,
+          21
+        ],
+        "overlap": 276,
+        "covered": 6.6
+      },
+      "px42": {
+        "boxRadius": 19.0066,
+        "bounds": [
+          6,
+          5,
+          30,
+          35
+        ],
+        "centerOffset": [
+          0,
+          1.5
+        ],
+        "radius": 19.3003
+      },
+      "px54": {
+        "boxRadius": 24.8294,
+        "bounds": [
+          8,
+          6,
+          38,
+          46
+        ],
+        "centerOffset": [
+          0,
+          1
+        ],
+        "radius": 24.3824
+      },
+      "px96": {
+        "boxRadius": 44.071,
+        "bounds": [
+          14,
+          11,
+          68,
+          81
+        ],
+        "centerOffset": [
+          0,
+          3.5
+        ],
+        "radius": 45.2604
+      },
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/independent/livestockRefining.webp",
+      "sha256": "dc7ab8c61c7ace139c89a175d67bf8b67768053a4e65a87c17fdf3714cfe33b7",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true
+    },
+    {
+      "path": "public/ui-icons/tech/livestockLines.webp",
+      "sha256": "8dcdc931c3d2990218d174859e8f32347088ad19311110acea00e73c2e4ec181",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "key": "livestockLines",
+      "title": "畜牧扩建",
+      "badge": {
+        "scene": {
+          "boxRadius": 44.847,
+          "bounds": [
+            9,
+            21,
+            78,
+            53
+          ],
+          "centerOffset": [
+            0,
+            -0.5
+          ],
+          "radius": 44.5926
+        },
+        "type": "plus",
+        "bounds": [
+          34,
+          57,
+          28,
+          28
+        ],
+        "overlap": 294,
+        "covered": 8.43
+      },
+      "px42": {
+        "boxRadius": 18.1246,
+        "bounds": [
+          4,
+          9,
+          34,
+          28
+        ],
+        "centerOffset": [
+          0,
+          2
+        ],
+        "radius": 19.0394
+      },
+      "px54": {
+        "boxRadius": 23.5053,
+        "bounds": [
+          5,
+          12,
+          44,
+          36
+        ],
+        "centerOffset": [
+          0,
+          2
+        ],
+        "radius": 24.3824
+      },
+      "px96": {
+        "boxRadius": 42.2907,
+        "bounds": [
+          9,
+          21,
+          78,
+          64
+        ],
+        "centerOffset": [
+          0,
+          5
+        ],
+        "radius": 44.5926
+      },
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/independent/livestockLines.webp",
+      "sha256": "1909629f2b92174de508658d978dc67b3ae7bde7b271d78d0a8e7eff53a40676",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true
+    },
+    {
+      "path": "public/ui-icons/tech/fishBuy.webp",
+      "sha256": "a9424670ed63f418e9c3bb65cbe1c9b1ed0c9c31442909a43052676443d3bb24",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "key": "fishBuy",
+      "title": "鱼塘议价",
+      "badge": {
+        "scene": {
+          "boxRadius": 44.9361,
+          "bounds": [
+            13,
+            13,
+            70,
+            69
+          ],
+          "centerOffset": [
+            0,
+            -0.5
+          ],
+          "radius": 45.3045
+        },
+        "type": "discount",
+        "bounds": [
+          34,
+          66,
+          28,
+          26
+        ],
+        "overlap": 328,
+        "covered": 9.65
+      },
+      "px42": {
+        "boxRadius": 21.319,
+        "bounds": [
+          6,
+          6,
+          30,
+          34
+        ],
+        "centerOffset": [
+          0,
+          2
+        ],
+        "radius": 19.8116
+      },
+      "px54": {
+        "boxRadius": 27.3359,
+        "bounds": [
+          7,
+          7,
+          40,
+          45
+        ],
+        "centerOffset": [
+          0,
+          1.5
+        ],
+        "radius": 26.2011
+      },
+      "px96": {
+        "boxRadius": 48.7263,
+        "bounds": [
+          13,
+          13,
+          70,
+          79
+        ],
+        "centerOffset": [
+          0,
+          4.5
+        ],
+        "radius": 45.3045
+      },
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/independent/fishBuy.webp",
+      "sha256": "5f7a93abe3746989e77c6cde7ff9611a3fd5e4f9d2a12177a17f81c185cce9a4",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/draft/fishBuy.webp",
+      "sha256": "ab9e40362611268108ed46656799cc9dc68a6eddf7334706568b0855e140f05d",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true
+    },
+    {
+      "path": "public/ui-icons/tech/fishUpgrade.webp",
+      "sha256": "694237d4c9b7e71b61d132a95dd064f16749bcc59a0224ec14137f4a8ad55588",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "key": "fishUpgrade",
+      "title": "鱼塘改造",
+      "badge": {
+        "scene": {
+          "boxRadius": 44.8135,
+          "bounds": [
+            11,
+            15,
+            74,
+            65
+          ],
+          "centerOffset": [
+            0,
+            -0.5
+          ],
+          "radius": 45.1054
+        },
+        "type": "discount",
+        "bounds": [
+          34,
+          66,
+          28,
+          26
+        ],
+        "overlap": 207,
+        "covered": 6.22
+      },
+      "px42": {
+        "boxRadius": 20.8866,
+        "bounds": [
+          5,
+          7,
+          32,
+          33
+        ],
+        "centerOffset": [
+          0,
+          2.5
+        ],
+        "radius": 19.3003
+      },
+      "px54": {
+        "boxRadius": 26.9537,
+        "bounds": [
+          6,
+          8,
+          42,
+          44
+        ],
+        "centerOffset": [
+          0,
+          2
+        ],
+        "radius": 25.7002
+      },
+      "px96": {
+        "boxRadius": 48.5412,
+        "bounds": [
+          11,
+          15,
+          74,
+          77
+        ],
+        "centerOffset": [
+          0,
+          5.5
+        ],
+        "radius": 45.1054
+      },
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/independent/fishUpgrade.webp",
+      "sha256": "2340700a32f4e182507493bdedc15b8ab8ab29218f09554760b6a6f49636af96",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true
+    },
+    {
+      "path": "public/ui-icons/tech/fishYield.webp",
+      "sha256": "afa6fc6d2fd4d6d1e0a0011f47d4cd322ff59b8b45c152460ea3d0544cfd718c",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "key": "fishYield",
+      "title": "鱼群培育",
+      "badge": {
+        "scene": {
+          "boxRadius": 44.7493,
+          "bounds": [
+            14,
+            12,
+            68,
+            72
+          ],
+          "centerOffset": [
+            0,
+            0
+          ],
+          "radius": 44.7493
+        },
+        "type": "arrow",
+        "bounds": [
+          35,
+          64,
+          25,
+          28
+        ],
+        "overlap": 294,
+        "covered": 8.35
+      },
+      "px42": {
+        "boxRadius": 20.3039,
+        "bounds": [
+          6,
+          5,
+          30,
+          35
+        ],
+        "centerOffset": [
+          0,
+          1.5
+        ],
+        "radius": 19.1442
+      },
+      "px54": {
+        "boxRadius": 26.9119,
+        "bounds": [
+          8,
+          7,
+          38,
+          45
+        ],
+        "centerOffset": [
+          0,
+          1.5
+        ],
+        "radius": 25.7002
+      },
+      "px96": {
+        "boxRadius": 47.9009,
+        "bounds": [
+          14,
+          12,
+          68,
+          80
+        ],
+        "centerOffset": [
+          0,
+          4
+        ],
+        "radius": 44.7493
+      },
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/independent/fishYield.webp",
+      "sha256": "e17007e517d3c7a6dd8ffa5e826515720c80261c111268802d13006c73ebdbcc",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true
+    },
+    {
+      "path": "public/ui-icons/tech/fishProcessing.webp",
+      "sha256": "4f64466d2ba8b4a04995177aeafd4e88d75eb7987165f3726f0e67c10be44875",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "key": "fishProcessing",
+      "title": "水产加工提速",
+      "badge": {
+        "scene": {
+          "boxRadius": 44.7493,
+          "bounds": [
+            12,
+            12,
+            72,
+            72
+          ],
+          "centerOffset": [
+            0,
+            0
+          ],
+          "radius": 44.7493
+        },
+        "type": "speed",
+        "bounds": [
+          34,
+          71,
+          28,
+          21
+        ],
+        "overlap": 209,
+        "covered": 7.18
+      },
+      "px42": {
+        "boxRadius": 18.2003,
+        "bounds": [
+          5,
+          5,
+          32,
+          35
+        ],
+        "centerOffset": [
+          0,
+          1.5
+        ],
+        "radius": 19.3003
+      },
+      "px54": {
+        "boxRadius": 23.2002,
+        "bounds": [
+          7,
+          7,
+          40,
+          45
+        ],
+        "centerOffset": [
+          0,
+          1.5
+        ],
+        "radius": 24.3824
+      },
+      "px96": {
+        "boxRadius": 42.1011,
+        "bounds": [
+          12,
+          12,
+          72,
+          80
+        ],
+        "centerOffset": [
+          0,
+          4
+        ],
+        "radius": 45.2604
+      },
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/independent/fishProcessing.webp",
+      "sha256": "218d5d8e6b99150ae064ff1dea113f8129956c2013381b0cb1b80545a94bb29c",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true
+    },
+    {
+      "path": "public/ui-icons/tech/fishCycle.webp",
+      "sha256": "1b1f965f8176975c302a41e36aaa9d17b7b619a8019c0ab5e6a4f3c34b9e874e",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "key": "fishCycle",
+      "title": "水产周期改良",
+      "badge": {
+        "scene": {
+          "boxRadius": 45.0694,
+          "bounds": [
+            13,
+            16,
+            70,
+            63
+          ],
+          "centerOffset": [
+            0,
+            -0.5
+          ],
+          "radius": 44.7493
+        },
+        "type": "speed",
+        "bounds": [
+          34,
+          65,
+          28,
+          21
+        ],
+        "overlap": 55,
+        "covered": 2.3
+      },
+      "px42": {
+        "boxRadius": 18.7683,
+        "bounds": [
+          6,
+          7,
+          30,
+          31
+        ],
+        "centerOffset": [
+          0,
+          1.5
+        ],
+        "radius": 19.1442
+      },
+      "px54": {
+        "boxRadius": 24.0052,
+        "bounds": [
+          7,
+          9,
+          40,
+          39
+        ],
+        "centerOffset": [
+          0,
+          0.5
+        ],
+        "radius": 24.3002
+      },
+      "px96": {
+        "boxRadius": 42.901,
+        "bounds": [
+          13,
+          16,
+          70,
+          70
+        ],
+        "centerOffset": [
+          0,
+          3
+        ],
+        "radius": 44.7493
+      },
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/independent/fishCycle.webp",
+      "sha256": "3e022bff2d4759fd4ea48879f683c99133c1cc1fb78b599ffaecff729b12c5bd",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true
+    },
+    {
+      "path": "public/ui-icons/tech/fishRefining.webp",
+      "sha256": "9f6a85c23a74940238021317e8168ea945c98d7ed60a4ede8a8300aeb9af7203",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "key": "fishRefining",
+      "title": "水产制作专精",
+      "badge": {
+        "scene": {
+          "boxRadius": 45.3018,
+          "bounds": [
+            9,
+            12,
+            77,
+            72
+          ],
+          "centerOffset": [
+            -0.5,
+            0
+          ],
+          "radius": 45.7001
+        },
+        "type": "speed",
+        "bounds": [
+          34,
+          71,
+          28,
+          21
+        ],
+        "overlap": 286,
+        "covered": 5.74
+      },
+      "px42": {
+        "boxRadius": 19.8305,
+        "bounds": [
+          4,
+          5,
+          34,
+          35
+        ],
+        "centerOffset": [
+          0,
+          1.5
+        ],
+        "radius": 19.5576
+      },
+      "px54": {
+        "boxRadius": 26.2488,
+        "bounds": [
+          5,
+          7,
+          43,
+          45
+        ],
+        "centerOffset": [
+          -0.5,
+          1.5
+        ],
+        "radius": 25.387
+      },
+      "px96": {
+        "boxRadius": 46.543,
+        "bounds": [
+          9,
+          12,
+          77,
+          80
+        ],
+        "centerOffset": [
+          -0.5,
+          4
+        ],
+        "radius": 45.7001
+      },
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/independent/fishRefining.webp",
+      "sha256": "ec034ce4eeb22ab7a5108c7bdbaea76ae38050aeefee1338115ae6846c6c8d14",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true
+    },
+    {
+      "path": "public/ui-icons/tech/fishLines.webp",
+      "sha256": "238ce9a79c7da6d1d42a9d2b7a11de7e691814ba2e3e59f6d77d658b7a3e554f",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "key": "fishLines",
+      "title": "水产扩建",
+      "badge": {
+        "scene": {
+          "boxRadius": 45,
+          "bounds": [
+            6,
+            14,
+            83,
+            67
+          ],
+          "centerOffset": [
+            -0.5,
+            -0.5
+          ],
+          "radius": 45.1054
+        },
+        "type": "plus",
+        "bounds": [
+          34,
+          64,
+          28,
+          28
+        ],
+        "overlap": 239,
+        "covered": 5.75
+      },
+      "px42": {
+        "boxRadius": 19.5576,
+        "bounds": [
+          3,
+          6,
+          36,
+          34
+        ],
+        "centerOffset": [
+          0,
+          2
+        ],
+        "radius": 19.5576
+      },
+      "px54": {
+        "boxRadius": 25.8118,
+        "bounds": [
+          3,
+          8,
+          47,
+          44
+        ],
+        "centerOffset": [
+          -0.5,
+          2
+        ],
+        "radius": 24.5459
+      },
+      "px96": {
+        "boxRadius": 45.533,
+        "bounds": [
+          6,
+          14,
+          83,
+          78
+        ],
+        "centerOffset": [
+          -0.5,
+          5
+        ],
+        "radius": 45.1054
+      },
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/independent/fishLines.webp",
+      "sha256": "88ea73093cc5faf98148e45a9f36dd052c19ace3931cbd6460750ec7cde357fd",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true
+    },
+    {
+      "path": "public/ui-icons/tech/miningBuy.webp",
+      "sha256": "5db932004d29449a3998562de053ce19d0ca4b4906ad18b27e30ff74877ccac7",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "key": "miningBuy",
+      "title": "矿洞议价",
+      "badge": {
+        "scene": {
+          "boxRadius": 44.9694,
+          "bounds": [
+            12,
+            14,
+            72,
+            67
+          ],
+          "centerOffset": [
+            0,
+            -0.5
+          ],
+          "radius": 44.6374
+        },
+        "type": "discount",
+        "bounds": [
+          34,
+          66,
+          28,
+          26
+        ],
+        "overlap": 246,
+        "covered": 6.58
+      },
+      "px42": {
+        "boxRadius": 17.9025,
+        "bounds": [
+          5,
+          6,
+          32,
+          34
+        ],
+        "centerOffset": [
+          0,
+          2
+        ],
+        "radius": 19.1442
+      },
+      "px54": {
+        "boxRadius": 22.902,
+        "bounds": [
+          7,
+          8,
+          40,
+          44
+        ],
+        "centerOffset": [
+          0,
+          2
+        ],
+        "radius": 24.135
+      },
+      "px96": {
+        "boxRadius": 41.503,
+        "bounds": [
+          12,
+          14,
+          72,
+          78
+        ],
+        "centerOffset": [
+          0,
+          5
+        ],
+        "radius": 44.6374
+      },
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/independent/miningBuy.webp",
+      "sha256": "3cad5ff015e152d7463f87c2190e3ec594a8b9b863d187aaa3b4a0773a6925c9",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/draft/miningBuy.webp",
+      "sha256": "5c04a05400d3b3474c0a51355bfd752622bddef36fbef1dcb42618816224e6f5",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true
+    },
+    {
+      "path": "public/ui-icons/tech/miningUpgrade.webp",
+      "sha256": "81dcef7cf5ce2e5b25dcb9ed3666bfaa558c75b8b7f447576dfb27e04d3ca5a6",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "key": "miningUpgrade",
+      "title": "矿洞改造",
+      "badge": {
+        "scene": {
+          "boxRadius": 44.8219,
+          "bounds": [
+            11,
+            14,
+            73,
+            67
+          ],
+          "centerOffset": [
+            -0.5,
+            -0.5
+          ],
+          "radius": 44.9055
+        },
+        "type": "discount",
+        "bounds": [
+          34,
+          66,
+          28,
+          26
+        ],
+        "overlap": 239,
+        "covered": 6.47
+      },
+      "px42": {
+        "boxRadius": 18.1797,
+        "bounds": [
+          5,
+          6,
+          32,
+          34
+        ],
+        "centerOffset": [
+          0,
+          2
+        ],
+        "radius": 19.3003
+      },
+      "px54": {
+        "boxRadius": 22.7431,
+        "bounds": [
+          6,
+          8,
+          41,
+          44
+        ],
+        "centerOffset": [
+          -0.5,
+          2
+        ],
+        "radius": 24.3002
+      },
+      "px96": {
+        "boxRadius": 41.6083,
+        "bounds": [
+          11,
+          14,
+          73,
+          78
+        ],
+        "centerOffset": [
+          -0.5,
+          5
+        ],
+        "radius": 44.9055
+      },
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/independent/miningUpgrade.webp",
+      "sha256": "ac32787078ebfc9427d8af0142ded7ae4fc9b10d2333883e1bff67366e7e002a",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true
+    },
+    {
+      "path": "public/ui-icons/tech/miningYield.webp",
+      "sha256": "35309a0026b34f2a5eef78ac96c734fdffcf187005dbe78e570fe5aaf0714677",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "key": "miningYield",
+      "title": "矿产增收",
+      "badge": {
+        "scene": {
+          "boxRadius": 44.9361,
+          "bounds": [
+            10,
+            11,
+            75,
+            74
+          ],
+          "centerOffset": [
+            -0.5,
+            0
+          ],
+          "radius": 45.3486
+        },
+        "type": "arrow",
+        "bounds": [
+          35,
+          64,
+          25,
+          28
+        ],
+        "overlap": 272,
+        "covered": 6.62
+      },
+      "px42": {
+        "boxRadius": 18.3576,
+        "bounds": [
+          4,
+          5,
+          33,
+          35
+        ],
+        "centerOffset": [
+          -0.5,
+          1.5
+        ],
+        "radius": 19.5576
+      },
+      "px54": {
+        "boxRadius": 24.0104,
+        "bounds": [
+          6,
+          6,
+          42,
+          46
+        ],
+        "centerOffset": [
+          0,
+          1
+        ],
+        "radius": 24.5459
+      },
+      "px96": {
+        "boxRadius": 43.0465,
+        "bounds": [
+          10,
+          11,
+          75,
+          81
+        ],
+        "centerOffset": [
+          -0.5,
+          3.5
+        ],
+        "radius": 45.3486
+      },
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/independent/miningYield.webp",
+      "sha256": "e732f6d80ab14d62eaf234912f7809554e1b88a673543973953ab5d29749320b",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true
+    },
+    {
+      "path": "public/ui-icons/tech/miningProcessing.webp",
+      "sha256": "a54d0b12998b41822f1e63c6d24c4f8244cffb4cc4b19f300b4a3165feb66800",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "key": "miningProcessing",
+      "title": "矿业加工提速",
+      "badge": {
+        "scene": {
+          "boxRadius": 44.9138,
+          "bounds": [
+            12,
+            12,
+            71,
+            72
+          ],
+          "centerOffset": [
+            -0.5,
+            0
+          ],
+          "radius": 44.5702
+        },
+        "type": "speed",
+        "bounds": [
+          34,
+          71,
+          28,
+          21
+        ],
+        "overlap": 249,
+        "covered": 6.32
+      },
+      "px42": {
+        "boxRadius": 18.4391,
+        "bounds": [
+          5,
+          5,
+          31,
+          35
+        ],
+        "centerOffset": [
+          -0.5,
+          1.5
+        ],
+        "radius": 19.3003
+      },
+      "px54": {
+        "boxRadius": 23.0489,
+        "bounds": [
+          7,
+          7,
+          40,
+          45
+        ],
+        "centerOffset": [
+          0,
+          1.5
+        ],
+        "radius": 24.3824
+      },
+      "px96": {
+        "boxRadius": 42.193,
+        "bounds": [
+          12,
+          12,
+          71,
+          80
+        ],
+        "centerOffset": [
+          -0.5,
+          4
+        ],
+        "radius": 45.2604
+      },
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/independent/miningProcessing.webp",
+      "sha256": "50e070d28733c69e6d1f3e2184015f13e7e6f6057105d5474544cbc93ffebc31",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true
+    },
+    {
+      "path": "public/ui-icons/tech/miningCycle.webp",
+      "sha256": "b75c58e980c461a7559f480384ce68776597dbf167e00ba9ca1963560a2bc357",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "key": "miningCycle",
+      "title": "开采周期改良",
+      "badge": {
+        "scene": {
+          "boxRadius": 44.9361,
+          "bounds": [
+            11,
+            11,
+            74,
+            73
+          ],
+          "centerOffset": [
+            0,
+            -0.5
+          ],
+          "radius": 44.5702
+        },
+        "type": "speed",
+        "bounds": [
+          34,
+          71,
+          28,
+          21
+        ],
+        "overlap": 250,
+        "covered": 8.43
+      },
+      "px42": {
+        "boxRadius": 18.5809,
+        "bounds": [
+          5,
+          5,
+          32,
+          35
+        ],
+        "centerOffset": [
+          0,
+          1.5
+        ],
+        "radius": 19.3003
+      },
+      "px54": {
+        "boxRadius": 24.4233,
+        "bounds": [
+          6,
+          6,
+          42,
+          46
+        ],
+        "centerOffset": [
+          0,
+          1
+        ],
+        "radius": 24.3824
+      },
+      "px96": {
+        "boxRadius": 43.2695,
+        "bounds": [
+          11,
+          11,
+          74,
+          81
+        ],
+        "centerOffset": [
+          0,
+          3.5
+        ],
+        "radius": 45.2604
+      },
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/independent/miningCycle.webp",
+      "sha256": "1e74de06b2848667c0d96c95d46fc233f61c2f55fd597bf18679012dbb41b610",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true
+    },
+    {
+      "path": "public/ui-icons/tech/miningRefining.webp",
+      "sha256": "1cf8b5608be3ba1772376f3466bf9823a438d2ce9438c3b10d25f842a4c04fd3",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "key": "miningRefining",
+      "title": "矿业制作专精",
+      "badge": {
+        "scene": {
+          "boxRadius": 44.9361,
+          "bounds": [
+            12,
+            8,
+            72,
+            79
+          ],
+          "centerOffset": [
+            0,
+            -0.5
+          ],
+          "radius": 44.5702
+        },
+        "type": "speed",
+        "bounds": [
+          34,
+          71,
+          28,
+          21
+        ],
+        "overlap": 344,
+        "covered": 7.97
+      },
+      "px42": {
+        "boxRadius": 19.5576,
+        "bounds": [
+          5,
+          4,
+          32,
+          36
+        ],
+        "centerOffset": [
+          0,
+          1
+        ],
+        "radius": 19.3003
+      },
+      "px54": {
+        "boxRadius": 25.5196,
+        "bounds": [
+          7,
+          5,
+          40,
+          47
+        ],
+        "centerOffset": [
+          0,
+          0.5
+        ],
+        "radius": 25.1098
+      },
+      "px96": {
+        "boxRadius": 44.794,
+        "bounds": [
+          12,
+          8,
+          72,
+          84
+        ],
+        "centerOffset": [
+          0,
+          2
+        ],
+        "radius": 45.2604
+      },
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/independent/miningRefining.webp",
+      "sha256": "eb56fd23991d47e8183f8f262ef4ec1512fea0d70b725c4fac5ded0a959a4a3c",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true
+    },
+    {
+      "path": "public/ui-icons/tech/miningLines.webp",
+      "sha256": "c197200aae4168352f69e24a1fb647787dcb0cbbd34154595578eb6eb465be97",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "key": "miningLines",
+      "title": "矿业扩建",
+      "badge": {
+        "scene": {
+          "boxRadius": 44.9361,
+          "bounds": [
+            9,
+            16,
+            77,
+            64
+          ],
+          "centerOffset": [
+            -0.5,
+            0
+          ],
+          "radius": 45.3486
+        },
+        "type": "plus",
+        "bounds": [
+          34,
+          64,
+          28,
+          28
+        ],
+        "overlap": 239,
+        "covered": 6.06
+      },
+      "px42": {
+        "boxRadius": 18.3371,
+        "bounds": [
+          4,
+          7,
+          34,
+          33
+        ],
+        "centerOffset": [
+          0,
+          2.5
+        ],
+        "radius": 19.5576
+      },
+      "px54": {
+        "boxRadius": 23.2594,
+        "bounds": [
+          5,
+          9,
+          43,
+          43
+        ],
+        "centerOffset": [
+          -0.5,
+          2.5
+        ],
+        "radius": 24.8697
+      },
+      "px96": {
+        "boxRadius": 41.836,
+        "bounds": [
+          9,
+          16,
+          77,
+          76
+        ],
+        "centerOffset": [
+          -0.5,
+          6
+        ],
+        "radius": 45.3486
+      },
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/independent/miningLines.webp",
+      "sha256": "54641db4a9dc1011e9b17636edbbbfee619d1ee1c83649226efab7cb03230e4d",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true
+    },
+    {
+      "path": "public/ui-icons/tech/processorSpeed.webp",
+      "sha256": "7f9df17161e5d5d699a6cbd0d02eb1b1cdba2857d3c2f28105f50008b4607fe8",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "key": "processorSpeed",
+      "title": "料坊提速",
+      "badge": {
+        "scene": {
+          "boxRadius": 45.0694,
+          "bounds": [
+            13,
+            13,
+            70,
+            69
+          ],
+          "centerOffset": [
+            0,
+            -0.5
+          ],
+          "radius": 44.7493
+        },
+        "type": "speed",
+        "bounds": [
+          34,
+          71,
+          28,
+          21
+        ],
+        "overlap": 220,
+        "covered": 6.1
+      },
+      "px42": {
+        "boxRadius": 17.9025,
+        "bounds": [
+          6,
+          6,
+          30,
+          34
+        ],
+        "centerOffset": [
+          0,
+          2
+        ],
+        "radius": 19.3003
+      },
+      "px54": {
+        "boxRadius": 23.5053,
+        "bounds": [
+          7,
+          8,
+          40,
+          44
+        ],
+        "centerOffset": [
+          0,
+          2
+        ],
+        "radius": 24.3824
+      },
+      "px96": {
+        "boxRadius": 42.0268,
+        "bounds": [
+          13,
+          13,
+          70,
+          79
+        ],
+        "centerOffset": [
+          0,
+          4.5
+        ],
+        "radius": 45.2604
+      },
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/independent/processorSpeed.webp",
+      "sha256": "6c5920363a3535f0c4ffe1a829b2149d87b998ab6b3d1a1f5978a02eb95165f2",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true
+    },
+    {
+      "path": "public/ui-icons/tech/processorLines.webp",
+      "sha256": "551d3f4b003c71ca3c9e9c409efa21a90e61c6cb314e144720ba4fb9ab8047a6",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "key": "processorLines",
+      "title": "料坊扩建",
+      "badge": {
+        "scene": {
+          "boxRadius": 44.7018,
+          "bounds": [
+            9,
+            15,
+            77,
+            66
+          ],
+          "centerOffset": [
+            -0.5,
+            0
+          ],
+          "radius": 45.1054
+        },
+        "type": "plus",
+        "bounds": [
+          34,
+          64,
+          28,
+          28
+        ],
+        "overlap": 257,
+        "covered": 6.49
+      },
+      "px42": {
+        "boxRadius": 20.1804,
+        "bounds": [
+          4,
+          7,
+          34,
+          33
+        ],
+        "centerOffset": [
+          0,
+          2.5
+        ],
+        "radius": 19.3003
+      },
+      "px54": {
+        "boxRadius": 25.8699,
+        "bounds": [
+          5,
+          8,
+          43,
+          44
+        ],
+        "centerOffset": [
+          -0.5,
+          2
+        ],
+        "radius": 24.5459
+      },
+      "px96": {
+        "boxRadius": 46.0109,
+        "bounds": [
+          9,
+          15,
+          77,
+          77
+        ],
+        "centerOffset": [
+          -0.5,
+          5.5
+        ],
+        "radius": 45.1054
+      },
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/independent/processorLines.webp",
+      "sha256": "fdbc39ceacad782847dc6b24bbd42ae54444c572a75d350082a333419322996a",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true
+    },
+    {
+      "path": "public/ui-icons/tech/refinerySpeed.webp",
+      "sha256": "2b48f59e3bc3b1200c9f0a736ce416e0a73a1a95df735df105f57cc08f5b3834",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "key": "refinerySpeed",
+      "title": "工房提速",
+      "badge": {
+        "scene": {
+          "boxRadius": 44.9361,
+          "bounds": [
+            14,
+            13,
+            68,
+            69
+          ],
+          "centerOffset": [
+            0,
+            -0.5
+          ],
+          "radius": 44.5702
+        },
+        "type": "speed",
+        "bounds": [
+          34,
+          71,
+          28,
+          21
+        ],
+        "overlap": 241,
+        "covered": 6.79
+      },
+      "px42": {
+        "boxRadius": 17.7341,
+        "bounds": [
+          6,
+          6,
+          30,
+          34
+        ],
+        "centerOffset": [
+          0,
+          2
+        ],
+        "radius": 19.3003
+      },
+      "px54": {
+        "boxRadius": 23.0489,
+        "bounds": [
+          8,
+          7,
+          38,
+          45
+        ],
+        "centerOffset": [
+          0,
+          1.5
+        ],
+        "radius": 24.3824
+      },
+      "px96": {
+        "boxRadius": 41.6203,
+        "bounds": [
+          14,
+          13,
+          68,
+          79
+        ],
+        "centerOffset": [
+          0,
+          4.5
+        ],
+        "radius": 45.2604
+      },
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/independent/refinerySpeed.webp",
+      "sha256": "4cb2b9812e63492c5714ddec2e9f141635f0b6f7c897eabd8b1c0b3b374f0866",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true
+    },
+    {
+      "path": "public/ui-icons/tech/refineryLines.webp",
+      "sha256": "0b7eb13d36e7cfd4589a2b4dae045907815d87e0bddcb066b3241e143842f65a",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "key": "refineryLines",
+      "title": "工房扩建",
+      "badge": {
+        "scene": {
+          "boxRadius": 45.3018,
+          "bounds": [
+            11,
+            18,
+            73,
+            60
+          ],
+          "centerOffset": [
+            -0.5,
+            0
+          ],
+          "radius": 45.7001
+        },
+        "type": "plus",
+        "bounds": [
+          34,
+          64,
+          28,
+          28
+        ],
+        "overlap": 252,
+        "covered": 7.15
+      },
+      "px42": {
+        "boxRadius": 18.1797,
+        "bounds": [
+          5,
+          8,
+          32,
+          32
+        ],
+        "centerOffset": [
+          0,
+          3
+        ],
+        "radius": 19.9123
+      },
+      "px54": {
+        "boxRadius": 23.7539,
+        "bounds": [
+          6,
+          10,
+          41,
+          42
+        ],
+        "centerOffset": [
+          -0.5,
+          3
+        ],
+        "radius": 25.1098
+      },
+      "px96": {
+        "boxRadius": 42.6175,
+        "bounds": [
+          11,
+          18,
+          73,
+          74
+        ],
+        "centerOffset": [
+          -0.5,
+          7
+        ],
+        "radius": 45.7001
+      },
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/independent/refineryLines.webp",
+      "sha256": "33212f9dc831fa4606a3431e3630fcf05f6b97ad4dfbe98462617d7ff8bc5365",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true
+    },
+    {
+      "path": "public/ui-icons/tech/marketForecast.webp",
+      "sha256": "f672b319671f43fd811c51a20f25fd808a017407b8a225727a238ecfeeb626ac",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "key": "marketForecast",
+      "title": "市场预测",
+      "badge": {
+        "scene": {
+          "boxRadius": 45.3431,
+          "bounds": [
+            15,
+            11,
+            65,
+            73
+          ],
+          "centerOffset": [
+            -0.5,
+            -0.5
+          ],
+          "radius": 45.3045
+        },
+        "type": "none"
+      },
+      "px42": {
+        "boxRadius": 19.3003,
+        "bounds": [
+          7,
+          5,
+          28,
+          32
+        ],
+        "centerOffset": [
+          0,
+          0
+        ],
+        "radius": 19.3003
+      },
+      "px54": {
+        "boxRadius": 25,
+        "bounds": [
+          8,
+          6,
+          37,
+          41
+        ],
+        "centerOffset": [
+          -0.5,
+          -1.5
+        ],
+        "radius": 24.135
+      },
+      "px96": {
+        "boxRadius": 45.3431,
+        "bounds": [
+          15,
+          11,
+          65,
+          73
+        ],
+        "centerOffset": [
+          -0.5,
+          -0.5
+        ],
+        "radius": 45.3045
+      },
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/independent/marketForecast.webp",
+      "sha256": "f672b319671f43fd811c51a20f25fd808a017407b8a225727a238ecfeeb626ac",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true
+    },
+    {
+      "path": "public/ui-icons/tech/marketManipulation.webp",
+      "sha256": "df6b8c9fec738ded6e9447a1e2045dd702a8e9c3b2e843698815f5c723db5081",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "key": "marketManipulation",
+      "title": "市场操纵",
+      "badge": {
+        "scene": {
+          "boxRadius": 44.8135,
+          "bounds": [
+            8,
+            15,
+            80,
+            65
+          ],
+          "centerOffset": [
+            0,
+            -0.5
+          ],
+          "radius": 45.1054
+        },
+        "type": "refresh",
+        "bounds": [
+          34,
+          65,
+          28,
+          27
+        ],
+        "overlap": 226,
+        "covered": 8.53
+      },
+      "px42": {
+        "boxRadius": 20.9344,
+        "bounds": [
+          4,
+          7,
+          34,
+          33
+        ],
+        "centerOffset": [
+          0,
+          2.5
+        ],
+        "radius": 19.3003
+      },
+      "px54": {
+        "boxRadius": 26.9537,
+        "bounds": [
+          5,
+          8,
+          44,
+          44
+        ],
+        "centerOffset": [
+          0,
+          2
+        ],
+        "radius": 25.7002
+      },
+      "px96": {
+        "boxRadius": 48.5412,
+        "bounds": [
+          8,
+          15,
+          80,
+          77
+        ],
+        "centerOffset": [
+          0,
+          5.5
+        ],
+        "radius": 45.1054
+      },
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/independent/marketManipulation.webp",
+      "sha256": "7815b34360e4763541e8634775b6a5a1deb7a39f2eb4f1d9eefefc3ec46f59d3",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true
+    },
+    {
+      "path": "public/ui-icons/tech/marketPromotion.webp",
+      "sha256": "86ae4e7bc13d5dc8a09b216914d1b0c51748d90fcc3f7e189f404d872734752a",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "key": "marketPromotion",
+      "title": "市场推广",
+      "badge": {
+        "scene": {
+          "boxRadius": 44.9361,
+          "bounds": [
+            7,
+            12,
+            81,
+            72
+          ],
+          "centerOffset": [
+            -0.5,
+            0
+          ],
+          "radius": 44.5702
+        },
+        "type": "arrow",
+        "bounds": [
+          35,
+          64,
+          25,
+          28
+        ],
+        "overlap": 99,
+        "covered": 3.21
+      },
+      "px42": {
+        "boxRadius": 20.6155,
+        "bounds": [
+          3,
+          5,
+          35,
+          35
+        ],
+        "centerOffset": [
+          -0.5,
+          1.5
+        ],
+        "radius": 19.1442
+      },
+      "px54": {
+        "boxRadius": 27.0185,
+        "bounds": [
+          4,
+          7,
+          45,
+          45
+        ],
+        "centerOffset": [
+          -0.5,
+          1.5
+        ],
+        "radius": 25.5441
+      },
+      "px96": {
+        "boxRadius": 47.7938,
+        "bounds": [
+          7,
+          12,
+          81,
+          80
+        ],
+        "centerOffset": [
+          -0.5,
+          4
+        ],
+        "radius": 44.5702
+      },
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/independent/marketPromotion.webp",
+      "sha256": "9eaba33cc6bf5b36759506764fd3714a83b3606f09dd5a6c1b9afedffd7091f2",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true
+    },
+    {
+      "path": "public/ui-icons/tech/premiumSales.webp",
+      "sha256": "ac5e3196567511f5697ee294410e6c8928f133bd1bdc9d87f0adafccca86e18d",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "key": "premiumSales",
+      "title": "溢价销售",
+      "badge": {
+        "scene": {
+          "boxRadius": 45.2134,
+          "bounds": [
+            9,
+            12,
+            77,
+            72
+          ],
+          "centerOffset": [
+            -0.5,
+            0
+          ],
+          "radius": 44.794
+        },
+        "type": "arrow",
+        "bounds": [
+          35,
+          64,
+          25,
+          28
+        ],
+        "overlap": 303,
+        "covered": 7.78
+      },
+      "px42": {
+        "boxRadius": 18.7949,
+        "bounds": [
+          4,
+          5,
+          34,
+          35
+        ],
+        "centerOffset": [
+          0,
+          1.5
+        ],
+        "radius": 19.5576
+      },
+      "px54": {
+        "boxRadius": 24.1868,
+        "bounds": [
+          5,
+          7,
+          43,
+          45
+        ],
+        "centerOffset": [
+          -0.5,
+          1.5
+        ],
+        "radius": 24.5459
+      },
+      "px96": {
+        "boxRadius": 43.177,
+        "bounds": [
+          9,
+          12,
+          77,
+          80
+        ],
+        "centerOffset": [
+          -0.5,
+          4
+        ],
+        "radius": 44.794
+      },
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/independent/premiumSales.webp",
+      "sha256": "853f4608d1b08ed62e034082c86f5966a7a0909a08aba37f75a818d3c7851b2b",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true
+    },
+    {
+      "path": "public/ui-icons/tech/merchantRestock.webp",
+      "sha256": "524ba81e18ee407c2dc84a5a1c23cb0a976bbfaaa9f7759e8a785c542eca1ae5",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "key": "merchantRestock",
+      "title": "商路调度",
+      "badge": {
+        "scene": {
+          "boxRadius": 44.9722,
+          "bounds": [
+            7,
+            15,
+            82,
+            66
+          ],
+          "centerOffset": [
+            0,
+            0
+          ],
+          "radius": 44.9722
+        },
+        "type": "refresh",
+        "bounds": [
+          34,
+          65,
+          28,
+          27
+        ],
+        "overlap": 252,
+        "covered": 6.12
+      },
+      "px42": {
+        "boxRadius": 19.2354,
+        "bounds": [
+          4,
+          7,
+          35,
+          33
+        ],
+        "centerOffset": [
+          0.5,
+          2.5
+        ],
+        "radius": 19.5576
+      },
+      "px54": {
+        "boxRadius": 24.4233,
+        "bounds": [
+          4,
+          8,
+          46,
+          44
+        ],
+        "centerOffset": [
+          0,
+          2
+        ],
+        "radius": 24.3824
+      },
+      "px96": {
+        "boxRadius": 44.3199,
+        "bounds": [
+          7,
+          15,
+          82,
+          77
+        ],
+        "centerOffset": [
+          0,
+          5.5
+        ],
+        "radius": 44.9722
+      },
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/independent/merchantRestock.webp",
+      "sha256": "88998dce7a75166c1cc9da126e8780cc708be91c1b793311b2c48fce7bdf0f8b",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true
+    },
+    {
+      "path": "public/ui-icons/tech/merchantBargaining.webp",
+      "sha256": "ad04de9665c112fea9c7491af900bdf11e494df689c2d9da2d24afc4328ec953",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "key": "merchantBargaining",
+      "title": "采购议价",
+      "badge": {
+        "scene": {
+          "boxRadius": 44.6542,
+          "bounds": [
+            10,
+            16,
+            75,
+            63
+          ],
+          "centerOffset": [
+            -0.5,
+            -0.5
+          ],
+          "radius": 43.9602
+        },
+        "type": "discount",
+        "bounds": [
+          34,
+          66,
+          28,
+          26
+        ],
+        "overlap": 124,
+        "covered": 4.97
+      },
+      "px42": {
+        "boxRadius": 20,
+        "bounds": [
+          4,
+          7,
+          33,
+          33
+        ],
+        "centerOffset": [
+          -0.5,
+          2.5
+        ],
+        "radius": 19.0394
+      },
+      "px54": {
+        "boxRadius": 26.6317,
+        "bounds": [
+          6,
+          9,
+          42,
+          43
+        ],
+        "centerOffset": [
+          0,
+          2.5
+        ],
+        "radius": 25.1098
+      },
+      "px96": {
+        "boxRadius": 47.1832,
+        "bounds": [
+          10,
+          16,
+          75,
+          76
+        ],
+        "centerOffset": [
+          -0.5,
+          6
+        ],
+        "radius": 43.9602
+      },
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/independent/merchantBargaining.webp",
+      "sha256": "bc166346a861ef3a0a7e6704f2d3e097cdcc45ac316e821f5414fb8cc5112768",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true
+    },
+    {
+      "path": "public/ui-icons/tech/orderExpansion.webp",
+      "sha256": "fcf5f91bd7e1d05ba652b1dfd275d260c8e125f7149c3cad877a05107d5c9001",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "key": "orderExpansion",
+      "title": "商路拓展",
+      "badge": {
+        "scene": {
+          "boxRadius": 44.9806,
+          "bounds": [
+            6,
+            10,
+            83,
+            76
+          ],
+          "centerOffset": [
+            -0.5,
+            0
+          ],
+          "radius": 45.4368
+        },
+        "type": "plus",
+        "bounds": [
+          34,
+          64,
+          28,
+          28
+        ],
+        "overlap": 411,
+        "covered": 8.97
+      },
+      "px42": {
+        "boxRadius": 19.4551,
+        "bounds": [
+          3,
+          4,
+          36,
+          36
+        ],
+        "centerOffset": [
+          0,
+          1
+        ],
+        "radius": 19.9123
+      },
+      "px54": {
+        "boxRadius": 25.5196,
+        "bounds": [
+          3,
+          6,
+          47,
+          46
+        ],
+        "centerOffset": [
+          -0.5,
+          1
+        ],
+        "radius": 24.99
+      },
+      "px96": {
+        "boxRadius": 44.7018,
+        "bounds": [
+          6,
+          10,
+          83,
+          82
+        ],
+        "centerOffset": [
+          -0.5,
+          3
+        ],
+        "radius": 45.4368
+      },
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/independent/orderExpansion.webp",
+      "sha256": "7b7736cdd3c80a66daba1433c44209cb2247c1ca59d11adb358a19d79d98aad7",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true
+    },
+    {
+      "path": "public/ui-icons/tech/orderNegotiation.webp",
+      "sha256": "7f90b5db60284d10b74f0e5b085d9af3e0c0f009f4c6487e595574f91ac3cac7",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "key": "orderNegotiation",
+      "title": "客户协商",
+      "badge": {
+        "scene": {
+          "boxRadius": 45.0694,
+          "bounds": [
+            8,
+            13,
+            79,
+            70
+          ],
+          "centerOffset": [
+            -0.5,
+            0
+          ],
+          "radius": 45.3927
+        },
+        "type": "refresh",
+        "bounds": [
+          34,
+          65,
+          28,
+          27
+        ],
+        "overlap": 286,
+        "covered": 6.85
+      },
+      "px42": {
+        "boxRadius": 20.1122,
+        "bounds": [
+          4,
+          6,
+          34,
+          34
+        ],
+        "centerOffset": [
+          0,
+          2
+        ],
+        "radius": 19.8116
+      },
+      "px54": {
+        "boxRadius": 25.8118,
+        "bounds": [
+          5,
+          7,
+          44,
+          45
+        ],
+        "centerOffset": [
+          0,
+          1.5
+        ],
+        "radius": 24.7891
+      },
+      "px96": {
+        "boxRadius": 46.4004,
+        "bounds": [
+          8,
+          13,
+          79,
+          79
+        ],
+        "centerOffset": [
+          -0.5,
+          4.5
+        ],
+        "radius": 45.3927
+      },
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/independent/orderNegotiation.webp",
+      "sha256": "fca193f93880abd51b14ba901ae037da212ec149d9fff6bcb71346a4b43db77c",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true
+    },
+    {
+      "path": "public/ui-icons/tech/orderPremium.webp",
+      "sha256": "81934b22312648392369e420407a9f12bc96f68dbc71b6caa1506be12665b414",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "key": "orderPremium",
+      "title": "订单溢价",
+      "badge": {
+        "scene": {
+          "boxRadius": 44.8135,
+          "bounds": [
+            10,
+            13,
+            76,
+            69
+          ],
+          "centerOffset": [
+            0,
+            -0.5
+          ],
+          "radius": 44.5253
+        },
+        "type": "arrow",
+        "bounds": [
+          35,
+          64,
+          25,
+          28
+        ],
+        "overlap": 85,
+        "covered": 2.5
+      },
+      "px42": {
+        "boxRadius": 19.9123,
+        "bounds": [
+          4,
+          6,
+          34,
+          34
+        ],
+        "centerOffset": [
+          0,
+          2
+        ],
+        "radius": 19.3003
+      },
+      "px54": {
+        "boxRadius": 25.5196,
+        "bounds": [
+          6,
+          7,
+          42,
+          45
+        ],
+        "centerOffset": [
+          0,
+          1.5
+        ],
+        "radius": 24.5459
+      },
+      "px96": {
+        "boxRadius": 45.511,
+        "bounds": [
+          10,
+          13,
+          76,
+          79
+        ],
+        "centerOffset": [
+          0,
+          4.5
+        ],
+        "radius": 44.5253
+      },
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/independent/orderPremium.webp",
+      "sha256": "89233e75181d093c2b964a804ff19154bfe6457ce0b8ab98d21a686ade94bd68",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/draft/titled.png",
+      "sha256": "e5ecb6eea914040213b3ee7057f9c0f09273b652f4b7d9eb1d326d99e7fe9cf3",
+      "width": 948,
+      "height": 1020,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/independent/titled.png",
+      "sha256": "79c5f1a67c8e6c9910e6176e7a30c1fb1a90ab3c9bad2264059c62142994cc88",
+      "width": 948,
+      "height": 1020,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/pair.png",
+      "sha256": "dab4ca84c7d84c35826786f55c4150268204dde17fd1f3a97d6825601a24b774",
+      "width": 1008,
+      "height": 780,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/uniform.png",
+      "sha256": "02b3aeb979aaa4fe6f7f9704407a04219a5eb0da70da2d30f456458319f5a370",
+      "width": 680,
+      "height": 780,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/titled.png",
+      "sha256": "cbdebb198ca91ef3e0392708836a18706a95ce14b31f0525c2bcaf75a180d9de",
+      "width": 948,
+      "height": 1020,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/grid.png",
+      "sha256": "26be7955241d30c0a27f7d635e2674dfa0055b679867f55a8c8a0a20207d061d",
+      "width": 1040,
+      "height": 780,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/bright.png",
+      "sha256": "d64507fb17590acd581b617e59b28bf041c196bd481cc84134087a42542e9609",
+      "width": 1040,
+      "height": 780,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/small.png",
+      "sha256": "7a16fec4fd35b6200fd1f44b88a8b0ebe885ef758fa5531fff627158de2e5453",
+      "width": 658,
+      "height": 420,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/raw.png",
+      "sha256": "bc560af68533feb4780834b2b05a0dadfa96567cf6a8192fc5124240a0cafcb8",
+      "width": 700,
+      "height": 1000,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-scenes/zoom.png",
+      "sha256": "6697da69ace7aac0f1dc393923ded8a9905ca5c6a13de93a49b99a0e9e937af6",
+      "width": 1372,
+      "height": 1960,
+      "format": "png",
+      "hasAlpha": true
+    }
+  ]
+}

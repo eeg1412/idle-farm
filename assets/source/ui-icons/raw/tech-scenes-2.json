@@ -1,0 +1,19 @@
+{
+  "tool": "image_gen",
+  "transparent_background": true,
+  "columns": 3,
+  "rows": 3,
+  "order": [
+    "livestockBuy",
+    "livestockUpgrade",
+    "livestockYield",
+    "livestockProcessing",
+    "livestockCycle",
+    "livestockRefining",
+    "livestockLines",
+    "refinerySpeed",
+    "refineryLines"
+  ],
+  "prompt": "Square transparent 3 by 3 sprite sheet of exactly NINE independent beautifully crafted pixel-art technology icons for a cozy farm management game. Equal invisible square cells. Center each sprite precisely at 1/6, 1/2 and 5/6 on both axes. Each fully isolated, filling 80% of its cell, surrounded by transparent clear space. No overlap or cropping. Every sprite is ONE self-contained illustrated action or object cluster with its own distinct composition. Visually balanced plump compact near-round silhouette and similar visual weight. Very readable at 42px. Classic polished 16-bit RPG inventory pixel art, visible chunky square pixels, thick continuous dark chocolate brown stepped outlines, crisp limited clusters of warm saturated colors, top left highlights, clear cel-shaded volumes, big simple forms. No typography, letters, numbers, arrows, plus signs, UI symbols, corner overlays, badges, background circles, borders, frames, gridlines, cast shadows, glow or ground. Actual transparent alpha. STRICT order, from left to right:\nRow 1: fingers handing over a giant gold coin embossed with a cow head | hammer driving nail into a wooden paddock fence | plump white hen nesting on many eggs\nRow 2: wooden butter churn splashing cream | yellow chick hatching from cracked egg | sealed dairy gift box with visible cheese wedge and milk bottle\nRow 3: TWO adjacent red roof cattle barns | a single brick bakery oven blazing intensely with bright orange flames | TWO side by side brick workshop ovens",
+  "source": "exec-48c228ff-f0f2-4531-a9a4-fbf031ca8178.png"
+}
