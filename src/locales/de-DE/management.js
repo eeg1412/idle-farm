@@ -406,6 +406,8 @@ export default {
     confirm: 'Jetzt zurücksetzen',
   },
   farmSale: {
+    // 用途：出售庄园预览与确认的开局产线标题（约 272px，16px 字）｜上限：全角 17／半角 30
+    openingLines: 'Startlinien im nächsten Lauf',
     // 用途：出售庄园确认弹窗内的在途提示（284px，16px）｜上限：每行全角 17／半角 32，最多 2 行
     expeditionActive: "Der Verkauf beendet die laufende Expedition.",
     // 用途：出售庄园确认弹窗内的待领提示（284px，16px）｜上限：每行全角 17／半角 32，最多 2 行
@@ -417,7 +419,7 @@ export default {
     // 用途：出售庄园居中余额标签（页面宽约 288px，16px 字）｜上限：全角 18／半角 32
     reward: 'Voraussichtliche Premium-Forschungspunkte',
     // 用途：新一轮清单条目，{coins} 为已格式化数字（条目文字区约 240px，15px 字）｜上限：全角 16／半角 29
-    newRunBase: 'Zwei leere Felder · {coins} Goldmünzen Startkapital',
+    newRunBase: '{coins} Goldmünzen Startkapital',
     // 用途：新一轮清单条目，{coins} 为已格式化数字（条目文字区约 240px，15px 字）｜上限：每行全角 16／半角 29，最多 2 行
     firstBonus: 'Erster Verkauf: einmaliger Bonus von {coins} Goldmünzen',
     // 用途：出售庄园变动卡标题栏（卡片内约 272px，16px 字）｜上限：全角 17／半角 30
@@ -433,7 +435,7 @@ export default {
     // 用途：出售庄园变动卡标题栏（卡片内约 272px，16px 字）｜上限：全角 17／半角 30
     reset: 'Verarbeitung und Fertigung werden zurückgesetzt',
     // 用途：「料坊与工房重置」清单条目（条目文字区约 240px，15px 字）｜上限：全角 16／半角 29
-    resetSlots: 'Je ein Verarbeitungs- und Fertigungsplatz',
+    resetSlots: 'Leere Plätze auf Grundstufe',
     // 用途：「料坊与工房重置」清单条目（条目文字区约 240px，15px 字）｜上限：全角 16／半角 29
     resetRecipes: 'Rezepte, Prioritäten und laufende Chargen werden entfernt',
     // 用途：出售庄园变动卡标题栏（卡片内约 272px，16px 字）｜上限：全角 17／半角 30

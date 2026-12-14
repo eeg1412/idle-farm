@@ -114,6 +114,8 @@ const uiIconKeys = new Set([...Object.keys(drawnIcons), 'nav-menu', 'nav-worksho
   'tech-merchant-restock', 'tech-merchant-bargaining',
   'expedition-suburb', 'expedition-harbor', 'expedition-capital',
   'tech-order-expansion', 'tech-order-negotiation', 'tech-order-premium',
+  'tech-crop-lines', 'tech-livestock-lines', 'tech-fish-lines', 'tech-mining-lines',
+  'tech-processor-lines', 'tech-refinery-lines',
   'facility-buffalo', 'facility-mallard', 'facility-goat', 'facility-goose', 'facility-pig',
   'facility-rabbit', 'facility-sheep', 'facility-muscovy', 'facility-cattle',
   'facility-carp', 'facility-sea-bass', 'facility-trout', 'facility-mandarin-fish', 'facility-salmon',

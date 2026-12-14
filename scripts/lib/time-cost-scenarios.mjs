@@ -274,7 +274,7 @@ function farm(world = game.newWorld(0)) {
     const offer = research.techOffer(world, key);
     status(offer.eligible && offer.affordable, key + ' 科技不足');
     const before = world.researchPoints;
-    status(research.upgradeTech(world, key), key + ' 科技升级失败');
+    status(research.upgradeTech(world, key, offer), key + ' 科技升级失败');
     assert.equal(before - world.researchPoints, offer.cost, key + ' 高级点守恒');
     pointflow.tech -= offer.cost;
     firstTech ??= world.wallAnchorMs;

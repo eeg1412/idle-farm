@@ -1117,17 +1117,25 @@ function farmDetails(ui, offer) {
     (ui.w.lifetimeProductionValue ?? 0n) >= taskProductionGates.newFarm) {
     newRun.push({ label: t('management.farmSale.firstBonus', { coins: compact(taskCoinRewards.newFarm) }) });
   }
+  const facilities = ['C', 'L', 'F', 'M'];
+  const stations = ['I', 'P'];
+  const lineRow = (kind, count) => ({
+    label: t((stations.includes(kind) ? 'production.stationName.' : 'production.facility.') + kind),
+    value: compact(count), noWrap: true,
+  });
   const changes = [
     ['management.farmSale.keep', [{ label: t('management.farmSale.keepItems') }]],
     ['management.farmSale.clear', [
-      { label: t('management.farmSale.clearFacilities') },
+      ...facilities.map((kind) => lineRow(kind, ui.w.facilities[kind].length)),
       { label: t('management.farmSale.clearStock') },
     ]],
     ['management.farmSale.reset', [
+      ...stations.map((kind) => lineRow(kind, ui.w.stations[kind].length)),
       { label: t('management.farmSale.resetSlots') },
       { label: t('management.farmSale.resetRecipes') },
     ]],
     ['management.farmSale.newRun', newRun],
+    ['management.farmSale.openingLines', [...facilities, ...stations].map((kind) => lineRow(kind, offer.openingCounts[kind]))],
   ];
   for (const [title, rows] of changes) {
     ui.card((card) => {

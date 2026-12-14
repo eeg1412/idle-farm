@@ -2,13 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { accountRandom } from '../src/game/account-random.js';
 import {
-  researchHourMs as hour, researchUnlockChanceBasisPoints, techDefinitions, techOffer, unitPrice, upgradeTech,
+  purchasedTechLevels, researchHourMs as hour, researchUnlockChanceBasisPoints, techDefinitions, techOffer, unitPrice, upgradeTech,
 } from '../src/game/advancement.js';
 import {
   localCalendarDay, marketForecast, marketIsActive, marketRate, marketResetsRemaining, marketUnitPrice, resetMarket,
   synchronizeMarket,
 } from '../src/game/market.js';
 import { objectives, settleTaskRewards } from '../src/game/objectives.js';
+import { resetProductionLines } from '../src/game/production-lines.js';
 import { drawQuality } from '../src/game/quality.js';
 import { qualityDrawTaskTargets } from '../src/game/quality-tasks.js';
 import {
@@ -40,7 +41,7 @@ test('old records keep previous receipts and qualities while market and ordinary
   const world = newWorld(wall, seed);
   world.quality.C01 = '400';
   world.researchPoints = 190n;
-  world.tech = Object.fromEntries(techDefinitions.slice(0, 21)
+  world.tech = Object.fromEntries(techDefinitions.filter(({ lineKind }) => !lineKind).slice(0, 21)
     .map(({ key, maxLevel }) => [key, Math.min(50, maxLevel)]));
   const completed = [...Object.keys(qualityDrawTaskTargets), 'techLevel1200'];
   world.taskRewards = completed;
@@ -71,21 +72,37 @@ test('old records keep previous receipts and qualities while market and ordinary
   ]) assert.throws(() => decodeWorldRecord({ ...old, ...change }), { code: 'corrupt-transfer' });
 });
 
-test('full technology pays at 2337 only once and preserves an older receipt', () => {
+test('full technology pays at 2937 only once and preserves an older receipt', () => {
   const fullTechId = 'techLevel1200';
   const world = newWorld(wall, seed);
   world.tech = Object.fromEntries(techDefinitions.map(({ key, maxLevel }) => [key, maxLevel]));
-  world.tech.orderPremium -= 1;
-  world.researchPoints = techOffer(world, 'orderPremium').cost;
+  world.tech.cropLines -= 1;
+  resetProductionLines(world);
+  assert.equal(purchasedTechLevels(world), 2_936);
+  const offer = techOffer(world, 'cropLines');
+  world.researchPoints = offer.cost;
   assert.ok(!settleTaskRewards(world).ids.includes(fullTechId));
   const before = world.coins;
-  assert.ok(upgradeTech(world, 'orderPremium'));
-  assert.deepEqual(settleTaskRewards(world), { ids: [fullTechId], coins: 14_000_000n, researchPoints: 0n, basicResearchPoints: 0n,
+  const claimed = structuredClone(world);
+  claimed.taskRewards.push(fullTechId);
+  assert.ok(upgradeTech(claimed, 'cropLines', offer));
+  assert.deepEqual(settleTaskRewards(claimed).ids, []);
+  assert.equal(claimed.coins, before);
+  assert.ok(upgradeTech(world, 'cropLines', offer));
+  assert.deepEqual(settleTaskRewards(world), { ids: [fullTechId], coins: 18_000_000n, researchPoints: 0n, basicResearchPoints: 1_000n,
     capsules: 20_000n, capsuleOverflow: 0n });
-  assert.equal(world.coins - before, 14_000_000n);
+  assert.equal(world.coins - before, 18_000_000n);
   assert.equal(settleTaskRewards(world).coins, 0n);
 
+  for (const { key, lineKind } of techDefinitions) if (lineKind) delete world.tech[key];
+  resetProductionLines(world);
   const old = encodeWorldRecord(world);
+  const previous = decodeWorldRecord(old);
+  assert.equal(purchasedTechLevels(previous), 2_337);
+  assert.deepEqual(previous.facilities, world.facilities);
+  assert.deepEqual(previous.stations, world.stations);
+  assert.ok(previous.taskRewards.includes(fullTechId));
+  assert.deepEqual(settleTaskRewards(previous).ids, []);
   old.tech = { ...old.tech };
   delete old.tech.merchantRestock;
   delete old.tech.merchantBargaining;

@@ -94,6 +94,12 @@ export default {
     empty: "No matching items",
   },
   tech: {
+    // 用途：经营改良详情品种前置条件（约 170px，15px 字）｜上限：全角 11／半角 20
+    unlockL: 'Unlock any livestock',
+    // 用途：经营改良详情品种前置条件（约 170px，15px 字）｜上限：全角 11／半角 20
+    unlockF: 'Unlock any fish',
+    // 用途：经营改良详情品种前置条件（约 170px，15px 字）｜上限：全角 11／半角 20
+    unlockM: 'Unlock any mineral',
     // 用途：经营改良满级徽章（15px，宽约 270px）｜上限：全角 16／半角 29
     maxed: "Lv. {level} · Max",
     // 用途：经营改良效果值，市场预测已解锁（15px，宽约 130px）｜上限：全角 8／半角 15

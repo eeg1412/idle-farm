@@ -1,5 +1,6 @@
 import catalog from '../content/game-data.json' with { type: 'json' };
 import { managerPassiveLevel } from './manager-affinity.js';
+import { appendLines, lineTechKeys } from './production-lines.js';
 
 const discountPerLevel = 100;
 const appraisalPerLevel = 200;
@@ -28,6 +29,12 @@ const legacyResearchManualKeys = ['recipeDiscount', 'cropResearch', 'livestockRe
 // Unlock chance of a research draw in basis points: 1000 plus 20 per recipe note level (2500 at full level).
 const researchUnlockBaseBasisPoints = 1000;
 const researchUnlockPerLevel = 20;
+
+// The zero-based price index is the number of permanent lines already granted.
+const lineCosts = Array.from({ length: 100 }, (_, index) => 500n + 25n * BigInt(index) ** 2n);
+function lineTechnology(lineKind, source, unit) {
+  return { key: lineTechKeys[lineKind], lineKind, source, unit, costs: lineCosts };
+}
 
 // Levels 1 to 20 of every curved technology keep the prices of the former 50-level curve.
 const legacyFrontLevels = 20;
@@ -95,6 +102,12 @@ export const techDefinitions = [
   { key: 'orderNegotiation', source: '订单',
     costs: [40n, 60n, 90n, 210n, 400n, 800n, 1_500n, 2_400n, 3_500n] },
   { key: 'orderPremium', source: '订单', curve: 'indirect', frontBudget: 200_000n },
+  lineTechnology('C', '农业', 'plot'),
+  lineTechnology('L', '畜牧', 'site'),
+  lineTechnology('F', '水产', 'pond'),
+  lineTechnology('M', '矿业', 'mine'),
+  lineTechnology('I', '通用', 'station'),
+  lineTechnology('P', '通用', 'station'),
 ].map((definition) => {
   const costs = definition.costs ?? techCosts(definition);
   // `budget` is the full price of the technology: the sum of all level costs.
@@ -288,6 +301,7 @@ export function unitPrice(world, id) {
 // Cumulative effect of one tech at a given level; techOffer uses the same math for current/next.
 export function techEffectAt(key, level) {
   if (!Object.hasOwn(techByKey, key)) return null;
+  if (techByKey[key].lineKind) return { effectKey: key, unit: techByKey[key].unit, value: level };
   if (key === 'delegation') return { effectKey: 'offlineLimit', unit: 'minutes', value: delegationTime(level) / 60000 };
   const [effectKey, initial, step, unit, divisor = 1] = effectDefinitions[key] ?? ['costDiscount', 0, discountPerLevel, 'percent', 100];
   return { effectKey, unit, value: (initial + level * step) / divisor };
@@ -296,7 +310,7 @@ export function techEffectAt(key, level) {
 export function techOffer(world, key) {
   if (!Object.hasOwn(techByKey, key)) return null;
   const definition = techByKey[key];
-  const { maxLevel, prerequisiteLevel } = definition;
+  const { maxLevel, prerequisiteLevel, lineKind } = definition;
   const level = techLevel(world, key);
   const requires = [];
   if (definition.prerequisite && techLevel(world, definition.prerequisite) < prerequisiteLevel) {
@@ -305,19 +319,27 @@ export function techOffer(world, key) {
   if (definition.item && !world.unlocked.includes(definition.item)) {
     requires.push({ item: definition.item });
   }
+  if (['L', 'F', 'M'].includes(lineKind) && !world.unlocked.some((id) => catalog.items[id]?.kind === lineKind)) {
+    requires.push({ kind: lineKind });
+  }
   const maxed = level >= maxLevel;
   const cost = maxed ? 0n : definition.costs[level];
   const nextLevel = Math.min(maxLevel, level + 1);
   const { effectKey, unit, value: current } = techEffectAt(key, level);
   const effect = { effectKey, unit, current, next: techEffectAt(key, nextLevel).value };
-  return { level, maxLevel, maxed, cost, eligible: !maxed && requires.length === 0,
+  return { ...(lineKind && { key, completedRuns: world.completedRuns, nextLevel }),
+    level, maxLevel, maxed, cost, eligible: !maxed && requires.length === 0,
     affordable: !maxed && world.researchPoints >= cost, requires, effect };
 }
 
-export function upgradeTech(world, key) {
+export function upgradeTech(world, key, expectedOffer) {
   const offer = techOffer(world, key);
   if (!offer?.eligible || !offer.affordable) return false;
+  const { lineKind } = techByKey[key];
+  if ((lineKind || expectedOffer?.key) && ['completedRuns', 'key', 'level', 'nextLevel', 'cost']
+    .some((field) => expectedOffer?.[field] !== offer[field])) return false;
   world.researchPoints -= offer.cost;
   world.tech[key] = offer.level + 1;
+  if (lineKind) appendLines(world, lineKind);
   return true;
 }

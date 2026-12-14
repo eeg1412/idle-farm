@@ -1,0 +1,134 @@
+{
+  "note": "证据图仅本地保存",
+  "generator": "docs/art-reviews/2026-12-14-tech-lines.md",
+  "files": [
+    {
+      "path": "assets/source/ui-icons/raw/tech-lines.png",
+      "sha256": "44a8918f5e362d9f90f89f6859584938853829a7d1e322045be594572aed5654",
+      "width": 1536,
+      "height": 1024,
+      "hasAlpha": true,
+      "format": "png"
+    },
+    {
+      "path": "assets/source/ui-icons/raw/tech-lines.json",
+      "sha256": "ebd0aa927dc58d785910fd7b7dc81c9c32e0b0b6cc8eb87096b86265ac7f2946"
+    },
+    {
+      "path": "scripts/export-tech-lines.mjs",
+      "sha256": "e62f7a500ecab7a751af7dc940d5ba6398981b8d4bb4f1111df266e9135184b1"
+    },
+    {
+      "path": "public/ui-icons/menu-field.webp",
+      "sha256": "ba900035b479c29ab0c2bd1457d8dc444d6dd0b8e47edac8da9a6b7aacf0ab5b",
+      "width": 96,
+      "height": 96,
+      "hasAlpha": true,
+      "format": "webp"
+    },
+    {
+      "path": "public/ui-icons/tech-crop-lines.webp",
+      "sha256": "1bf0eb63c7b6c39d94f60f11252b7a6d1421ee3eb40376742bedc97acdc33f8d",
+      "width": 96,
+      "height": 96,
+      "hasAlpha": true,
+      "format": "webp"
+    },
+    {
+      "path": "public/ui-icons/menu-livestock.webp",
+      "sha256": "4db61590c76378d579dc78412ff7ccbe6ae46c7f157385d7cd0de878c2ac6eaf",
+      "width": 96,
+      "height": 96,
+      "hasAlpha": true,
+      "format": "webp"
+    },
+    {
+      "path": "public/ui-icons/tech-livestock-lines.webp",
+      "sha256": "ccd89fd66c68396aead00eeffe7b2ea49104b42cbdea284f329075de554a1fd0",
+      "width": 96,
+      "height": 96,
+      "hasAlpha": true,
+      "format": "webp"
+    },
+    {
+      "path": "public/ui-icons/menu-fish.webp",
+      "sha256": "c5adb1b3eebebd8699ac1252ead8c92df3369e0b346a464881ca63752beeac35",
+      "width": 96,
+      "height": 96,
+      "hasAlpha": true,
+      "format": "webp"
+    },
+    {
+      "path": "public/ui-icons/tech-fish-lines.webp",
+      "sha256": "8492ac0b32d52fb503e9877fd81eda0935bf52aba9eb6cae37a356b905d25f18",
+      "width": 96,
+      "height": 96,
+      "hasAlpha": true,
+      "format": "webp"
+    },
+    {
+      "path": "public/ui-icons/menu-mine.webp",
+      "sha256": "2858b14472917b64e9d56d1ac7e858d32cc7f82f7e4fd9cb5403b310dcef0a36",
+      "width": 96,
+      "height": 96,
+      "hasAlpha": true,
+      "format": "webp"
+    },
+    {
+      "path": "public/ui-icons/tech-mining-lines.webp",
+      "sha256": "d86bd80900b1a4db67bc56c21935c3c6b25ac3333ea3f124af7879a53620a261",
+      "width": 96,
+      "height": 96,
+      "hasAlpha": true,
+      "format": "webp"
+    },
+    {
+      "path": "public/ui-icons/menu-processing.webp",
+      "sha256": "2c119e343016a7c22fcb55144539a9143d4b11d20309d6b9ddf6e36fec95f65a",
+      "width": 96,
+      "height": 96,
+      "hasAlpha": true,
+      "format": "webp"
+    },
+    {
+      "path": "public/ui-icons/tech-processor-lines.webp",
+      "sha256": "5f26756deddcb4e5ebeac1b3eb6ff905906e203ab89d098ea566a91c01de6f02",
+      "width": 96,
+      "height": 96,
+      "hasAlpha": true,
+      "format": "webp"
+    },
+    {
+      "path": "public/ui-icons/menu-refining.webp",
+      "sha256": "a0fd8f7ecd3ca54ce6411536df5cd7a6781fe6f471f5f09f3aaea218f19fc642",
+      "width": 96,
+      "height": 96,
+      "hasAlpha": true,
+      "format": "webp"
+    },
+    {
+      "path": "public/ui-icons/tech-refinery-lines.webp",
+      "sha256": "b781c2dc7ec5f87b649b0bd92ee21e9b46aa02788ae001f9214297434b905db8",
+      "width": 96,
+      "height": 96,
+      "hasAlpha": true,
+      "format": "webp"
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-lines/sheet.png",
+      "sha256": "a24503d37e3ae7bc48bac1b680327bb6487a1ef9d3b7416a34736fe0deaea855",
+      "width": 960,
+      "height": 640,
+      "hasAlpha": false,
+      "format": "png"
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-lines/sizes.png",
+      "sha256": "8eeb9dae4e769369ca9a7cac6b20a43ae7f58e053bbcf790b81bc157f12bcfa1",
+      "width": 1200,
+      "height": 530,
+      "hasAlpha": true,
+      "format": "png"
+    }
+  ]
+}

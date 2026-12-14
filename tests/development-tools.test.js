@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { researchOffer, techDefinitions, techOffer } from '../src/game/advancement.js';
+import { researchOffer, techDefinitions, techOffer, upgradeTech } from '../src/game/advancement.js';
 import { grantDevelopmentTools } from '../src/game/development-tools.js';
-import { advanceWorld, arrangeStation, catalog, newWorld } from '../src/game/world.js';
+import { advanceWorld, arrangeStation, buyStation, catalog, newWorld, stationOffer } from '../src/game/world.js';
 
 test('development tools unlock every item and complete every technology without losing a large balance', () => {
   const world = newWorld(0);
@@ -45,14 +45,33 @@ test('development tools preserve production batches, quality, inventory and reco
   grantDevelopmentTools(world);
 
   const { coins: beforeCoins, unlocked: beforeUnlocked, tech: beforeTech, capsules: beforeCapsules, ...beforeBusiness } = before;
-  const { coins, unlocked, tech, capsules, ...afterBusiness } = world;
+  const { coins, unlocked, tech, capsules, ...afterBusiness } = structuredClone(world);
+  for (const group of ['facilities', 'stations']) {
+    for (const [kind, lines] of Object.entries(afterBusiness[group])) {
+      const added = lines.splice(beforeBusiness[group][kind].length);
+      assert.equal(added.length, 100);
+      assert.ok(added.every(({ level, batch, recipe }) => level === '1' && batch === null && recipe === null));
+    }
+  }
   assert.deepEqual(afterBusiness, beforeBusiness);
 });
 
 test('repeated development grants add coins again while leaving completed unlocks and business state unchanged', () => {
   const world = newWorld(0);
+  world.coins = 10_000n;
+  assert.ok(buyStation(world, 'P'));
+  world.researchPoints = 32_875n;
+  for (let i = 0; i < 15; i++) assert.ok(upgradeTech(world, 'processorLines', techOffer(world, 'processorLines')));
+  const existing = structuredClone(world.stations);
   grantDevelopmentTools(world);
+  assert.equal(world.capsules, 144_000n);
+  assert.deepEqual(world.stations.I.slice(0, 16), existing.I);
+  assert.deepEqual(world.stations.P.slice(0, 2), existing.P);
+  assert.deepEqual(world.stations.I.slice(16).map(({ order }) => order), Array.from({ length: 85 }, (_, i) => i + 18));
+  assert.deepEqual(world.stations.P.slice(2).map(({ order }) => order), Array.from({ length: 100 }, (_, i) => i + 103));
+  assert.equal(stationOffer(world, 'P').cost, 118_750n);
   const firstGrant = structuredClone(world);
+  world.capsules = 0n;
 
   assert.equal(grantDevelopmentTools(world), true);
 

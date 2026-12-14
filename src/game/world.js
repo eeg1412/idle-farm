@@ -14,6 +14,7 @@ import {
   recordOrderAcquisition, recordOrderProduction, resetOrderRun, synchronizeOrders,
 } from './orders.js';
 import { activeGuideTask } from './objectives.js';
+import { appendLines, lineBounds, lineTechKeys, resetProductionLines } from './production-lines.js';
 import { newPrestigeLedger, prestigeLedgerOffer, productionContributionBatch, settlePrestigeLedger } from './prestige-ledger.js';
 
 export { catalog, marketUnitPrice, unitPrice };
@@ -23,21 +24,18 @@ export const startingCoins = 600n * coinScale;
 const facilityBuyBase = 600n * coinScale;
 const facilityUpgradeBase = 300n * coinScale;
 const facilityTypes = {
-  C: { buy: 'cropBuy', upgrade: 'cropUpgrade', free: 2 },
-  L: { buy: 'livestockBuy', upgrade: 'livestockUpgrade', free: 0 },
-  F: { buy: 'fishBuy', upgrade: 'fishUpgrade', free: 0 },
-  M: { buy: 'miningBuy', upgrade: 'miningUpgrade', free: 0 },
+  C: { buy: 'cropBuy', upgrade: 'cropUpgrade' },
+  L: { buy: 'livestockBuy', upgrade: 'livestockUpgrade' },
+  F: { buy: 'fishBuy', upgrade: 'fishUpgrade' },
+  M: { buy: 'miningBuy', upgrade: 'miningUpgrade' },
 };
 const facilityGrowth = 5n;
 const stationTypes = {
-  I: { base: 750n * coinScale, limit: 48 },
-  P: { base: 950n * coinScale, limit: 32 },
+  I: { base: 750n * coinScale },
+  P: { base: 950n * coinScale },
 };
 const stationGrowth = 25n;
-const facilityLimit = 40;
 
-const emptyFacility = () => ({ level: '1', recipe: null, batch: null });
-const emptyStation = (order) => ({ order, level: '1', recipe: null, priority: false, batch: null });
 const ceilDiv = (value, divisor) => (value + divisor - 1n) / divisor;
 
 function asNatural(value) {
@@ -347,10 +345,6 @@ function makeBatch(world, id, amount, wallAt) {
   return { id, amount: String(amount), start: world.clockMs, end: world.clockMs + productionDurationMs(world, id, wallAt) };
 }
 
-function startingFacilities(recipe) {
-  return { C: Array.from({ length: facilityTypes.C.free }, () => ({ ...emptyFacility(), recipe })), L: [], F: [], M: [] };
-}
-
 export function newWorld(now = 0, accountSeed = now.toString(16).padStart(32, '0')) {
   const day = localCalendarDay(now);
   const world = {
@@ -366,12 +360,12 @@ export function newWorld(now = 0, accountSeed = now.toString(16).padStart(32, '0
     // New farms start with the five research manuals already merged into recipe notes.
     researchManualsMerged: true,
     ...newPrestigeLedger(),
-    facilities: startingFacilities(null), stations: { I: [emptyStation(0)], P: [emptyStation(1)] },
     stats: { produced: {}, sold: 0n, plots: 0n, revenue: 0n, warehouseRevenue: 0n, lifetimeRevenue: 0n,
       ordersCompleted: 0n, orderRevenue: 0n, lifetimeOrderRevenue: 0n, boughtL: 0n, boughtF: 0n, boughtM: 0n },
     taskRewards: [], legacyGuideCompleted: false, introPending: true, settings: { music: 0, sound: 0, pickerIconsOnly: false, giftAllMode: 'cap', giftAllEven: false,
       batchUpgradeEven: false, cardZoom: { C: 0, L: 0, F: 0, M: 0, I: 0, P: 0, warehouse: 0, orders: 0 } },
   };
+  resetProductionLines(world);
   settleProduction(world);
   return world;
 }
@@ -458,8 +452,9 @@ export function stationRequirements(world, id, level = 1n) {
 }
 
 // Start order of workshop and studio stations: manual priority first, then stations whose recipe is
-// an accepted order's product or one of its upstream materials, then the rest; purchase order within
-// each tier. The order tier follows the current locked orders and is not saved.
+// an accepted order's product or one of its upstream materials, then the rest. Within each tier,
+// stations follow the order in which they joined this run, including starting stations, coin purchases
+// and technology grants. The order tier follows the current locked orders and is not saved.
 export function orderedStations(world) {
   const { products, materials } = orderItemTags(world);
   const tier = (station) => station.priority ? 0
@@ -799,11 +794,12 @@ export function facilityOffer(world, kind, index = null, steps = 1n) {
   const facilities = world.facilities[kind];
   if (index === null) {
     const count = facilities.length;
-    const atLimit = count >= facilityLimit;
+    const { initial, limit } = lineBounds(world, kind);
+    const atLimit = count >= limit;
     // Livestock, fish and mine sites need at least one unlocked variety of their kind before purchase.
     const varietyLocked = kind !== 'C' && !world.unlocked.some((id) => catalog.items[id]?.kind === kind);
-    const cost = discounted(world, geometric(facilityBuyBase, facilityGrowth, Math.max(0, count - type.free)), type.buy);
-    return { cost, count, limit: facilityLimit, atLimit, varietyLocked,
+    const cost = discounted(world, geometric(facilityBuyBase, facilityGrowth, count - initial), type.buy);
+    return { cost, count, limit, atLimit, varietyLocked,
       affordable: !varietyLocked && !atLimit && world.coins >= cost,
       target: null, currentOutput: null, output: null, currentNextOutput: null, nextOutput: null, durationMs: null };
   }
@@ -828,10 +824,11 @@ export function facilityOffer(world, kind, index = null, steps = 1n) {
 
 export function stationOffer(world, kind) {
   if (!Object.hasOwn(stationTypes, kind)) return null;
-  const { base, limit } = stationTypes[kind];
+  const { base } = stationTypes[kind];
+  const { initial, limit } = lineBounds(world, kind);
   const count = world.stations[kind].length;
   const atLimit = count >= limit;
-  const cost = geometric(base, stationGrowth, Math.max(0, count - 1));
+  const cost = geometric(base, stationGrowth, count - initial);
   return { cost, count, limit, atLimit, affordable: !atLimit && world.coins >= cost };
 }
 
@@ -959,7 +956,7 @@ export function buyFacility(world, kind) {
   const quote = facilityOffer(world, kind);
   if (!quote?.affordable) return false;
   world.coins -= quote.cost;
-  world.facilities[kind].push(emptyFacility());
+  appendLines(world, kind);
   const counter = { C: 'plots', L: 'boughtL', F: 'boughtF', M: 'boughtM' }[kind];
   world.stats[counter] += 1n;
   return true;
@@ -1027,9 +1024,8 @@ export function clearFacility(world, kind, index) {
 export function buyStation(world, kind) {
   const quote = stationOffer(world, kind);
   if (!quote?.affordable) return false;
-  const highestOrder = Math.max(-1, ...orderedStations(world).map((station) => station.order));
   world.coins -= quote.cost;
-  world.stations[kind].push(emptyStation(highestOrder + 1));
+  appendLines(world, kind);
   return true;
 }
 
@@ -1188,6 +1184,7 @@ export function farmSaleOffer(world) {
     plotCount: world.facilities.C.length, livestockCount: world.facilities.L.length,
     pondCount: world.facilities.F.length,
     mineCount: world.facilities.M.length,
+    openingCounts: Object.fromEntries(Object.keys(lineTechKeys).map((kind) => [kind, lineBounds(world, kind).initial])),
     ...prestigeLedgerOffer(world),
     guideLocked: activeGuideTask(world) !== null,
   };
@@ -1200,6 +1197,7 @@ export function sellFarm(world, expectedOffer, soldAt = world.wallAnchorMs) {
     'stationCount', 'plotCount', 'livestockCount', 'pondCount', 'mineCount', 'prestigeLedgerVersion',
     'lifetimeProductionValue', 'prestigeCredit', 'expeditionState', 'startingCoins'];
   if (!expectedOffer || check.some((key) => actual[key] !== expectedOffer[key])) return false;
+  if (Object.keys(lineTechKeys).some((kind) => expectedOffer.openingCounts?.[kind] !== actual.openingCounts[kind])) return false;
   if (actual.guideLocked) return false;
   settlePrestigeLedger(world);
   world.farmSaleHistory = [...(world.farmSaleHistory ?? []), {
@@ -1218,8 +1216,7 @@ export function sellFarm(world, expectedOffer, soldAt = world.wallAnchorMs) {
   // Estate surprise limits and cooldown belong to the account across farm sales.
   world.inventory = {};
   world.reserves = {};
-  world.facilities = startingFacilities(null);
-  world.stations = { I: [emptyStation(0)], P: [emptyStation(1)] };
+  resetProductionLines(world);
   settleProduction(world);
   return true;
 }

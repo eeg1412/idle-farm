@@ -615,12 +615,15 @@ function chooseFacility(ui, kind, index) {
   });
 }
 
+const lineCapacity = (quote) => compact(quote.count) + ' / ' + compact(quote.limit);
+
 function purchaseFacility(ui, kind) {
-  ui.dialog(purchaseLabel(kind), (dlg) => {
+  ui.dialog(() => purchaseLabel(kind), (dlg) => {
     const quote = facilityOffer(dlg.w, kind);
     if (!quote) return;
     dlg.row(t('production.purchase.coinsOwnedNeeded'), compact(dlg.w.coins) + ' / ' + compact(quote.cost));
-    dlg.row(t('production.purchase.countAfter'), compact(BigInt(dlg.w.facilities[kind].length) + 1n));
+    dlg.row(facilityName(kind), lineCapacity(quote), { noWrap: true });
+    if (!quote.atLimit) dlg.row(t('production.purchase.countAfter'), compact(quote.count + 1));
     dialogButtons(dlg, t('production.purchase.confirm'), () => submit(dlg, 'buyFacility', [kind], () => {
       ui.local.focusPurchasedKind = kind;
     }), !quote.affordable, undefined, purchaseReason(quote, dlg.w.coins, kind), 'confirm.purchase');
@@ -937,11 +940,15 @@ function accelerate(ui, kind) {
   });
 }
 
-function capsuleFooter(ui, kind, purchase) {
-  return (footer) => footer.buttons([
-    { label: t('production.capsule.accelerate'), tone: 'plain', disabled: !capsuleUsable(ui.w, kind), reason: capsuleReason(ui.w, kind), onClick: () => accelerate(ui, kind) },
-    { tone: 'gold', ...purchase },
-  ], { style: 'production' });
+function capsuleFooter(ui, kind, quote, purchase) {
+  return (footer) => {
+    const price = quote.atLimit ? t('production.purchase.full') : t('management.units.coins', { amount: compact(quote.cost) });
+    footer.row(placeName(kind) + ' ' + lineCapacity(quote), price, { compact: true, noWrap: true });
+    footer.buttons([
+      { label: t('production.capsule.accelerate'), tone: 'plain', disabled: !capsuleUsable(ui.w, kind), reason: capsuleReason(ui.w, kind), onClick: () => accelerate(ui, kind) },
+      { tone: 'gold', ...purchase },
+    ], { style: 'production' });
+  };
 }
 
 function facilitySlots(world, kind) {
@@ -974,7 +981,7 @@ export function renderProduction(ui, kind = facilityTabs[ui.local.tab] ?? 'C') {
     });
   }
   // Fixed page footer: must stay the last draw call of the page.
-  ui.footer(capsuleFooter(ui, kind, {
+  ui.footer(capsuleFooter(ui, kind, quote, {
     label: purchaseLabel(kind), onClick: () => purchaseFacility(ui, kind), disabled: !quote?.affordable, guide: 'purchase.' + kind,
     reason: purchaseReason(quote, ui.w.coins, kind),
   }));
@@ -1013,12 +1020,12 @@ function chooseRecipe(ui, kind, index, source) {
 }
 
 function purchaseStation(ui, kind) {
-  const title = t('production.purchase.station', { place: stationName(kind) });
+  const title = () => t('production.purchase.station', { place: stationName(kind) });
   ui.dialog(title, (dlg) => {
     const quote = stationOffer(dlg.w, kind);
     if (!quote) return;
     dlg.row(t('production.purchase.coinsOwnedNeeded'), compact(dlg.w.coins) + ' / ' + compact(quote.cost));
-    dlg.row(t('production.purchase.stationCount'), compact(dlg.w.stations[kind].length));
+    dlg.row(t('production.purchase.stationCount'), lineCapacity(quote), { noWrap: true });
     dialogButtons(dlg, t('production.purchase.confirm'), () => submit(dlg, 'buyStation', [kind], () => {
       ui.local['workshopSource' + kind] = sources[0];
       ui.local.focusPurchasedKind = kind;
@@ -1307,7 +1314,7 @@ export function renderWorkshop(ui, kind = ui.local.tab === '工房' ? 'P' : 'I')
   } else ui.empty(t('production.page.noStations'), { icon: 'nav-workshop' });
   const quote = stationOffer(ui.w, kind);
   // Fixed page footer: must stay the last draw call of the page.
-  ui.footer(capsuleFooter(ui, kind, {
+  ui.footer(capsuleFooter(ui, kind, quote, {
     label: t('production.purchase.station', { place: stationName(kind) }), onClick: () => purchaseStation(ui, kind), disabled: !quote?.affordable, guide: 'purchase.' + kind,
     reason: purchaseReason(quote, ui.w.coins),
   }));

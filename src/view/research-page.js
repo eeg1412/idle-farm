@@ -16,6 +16,9 @@ const tabs = [qualityTab, recipeTab, techTab];
 const sources = ['全部', '农业', '畜牧', '水产', '矿业'];
 const kinds = ['all', 'raw', 'intermediate', 'product'];
 const techSources = ['全部', '通用', ...sources.slice(1), '市场', '行脚商', '订单'];
+// Keep the finder in tree order, preserving definition order within each group.
+const groupedTechDefinitions = techSources.slice(1).flatMap((source) =>
+  techDefinitions.filter((definition) => definition.source === source));
 
 const kindLabel = (kind) => t('research.kind.' + kind);
 const levelText = (level) => t('research.common.level', { level });
@@ -36,6 +39,12 @@ const techSourceArt = {
   矿业: 'mining-tab',
 };
 const techArt = {
+  cropLines: 'tech-crop-lines',
+  livestockLines: 'tech-livestock-lines',
+  fishLines: 'tech-fish-lines',
+  miningLines: 'tech-mining-lines',
+  processorLines: 'tech-processor-lines',
+  refineryLines: 'tech-refinery-lines',
   miningBuy: 'mining-buy', miningUpgrade: 'mining-upgrade', miningYield: 'mining-yield',
   miningProcessing: 'mining-processing',
   miningCycle: 'mining-cycle', miningRefining: 'mining-refining',
@@ -314,23 +323,25 @@ function techEffect(offer, key) {
   return { label, value: offer.maxed ? from : { from, to: format(next) } };
 }
 
-function techRequirements(ui, definition) {
+function techRequirements(ui, requires) {
   const rows = [];
-  if (definition.prerequisite && (ui.w.tech[definition.prerequisite] ?? 0) < definition.prerequisiteLevel) {
-    const prerequisite = techByKey[definition.prerequisite];
-    rows.push({
-      label: t('research.tech.prerequisite', { name: techName(prerequisite.key), level: definition.prerequisiteLevel }),
-      icon: techIcon(prerequisite),
-      value: t('research.common.unmet'),
-      onClick: () => showTech(ui, prerequisite),
-    });
-  }
-  if (definition.item && !ui.w.unlocked.includes(definition.item)) {
-    rows.push({
-      label: t('research.tech.researched', { name: researchName(definition.item) }),
-      icon: researchIcon(definition.item),
-      value: t('research.common.unmet'),
-    });
+  for (const { tech, level, item, kind } of requires) {
+    const value = t('research.common.unmet');
+    if (tech) {
+      const prerequisite = techByKey[tech];
+      rows.push({
+        label: t('research.tech.prerequisite', { name: techName(tech), level }),
+        icon: techIcon(prerequisite), value,
+        onClick: () => showTech(ui, prerequisite),
+      });
+    } else if (item) {
+      rows.push({
+        label: t('research.tech.researched', { name: researchName(item) }),
+        icon: researchIcon(item), value,
+      });
+    } else if (kind) {
+      rows.push({ label: t('research.tech.unlock' + kind), value });
+    }
   }
   if (!rows.length) return;
   ui.heading(t('research.common.prerequisites'));
@@ -352,7 +363,7 @@ function techDetails(ui, definition, state) {
     style: 'research',
   });
   ui.detailRows([techEffect(offer, definition.key)], { variant: 'stack' });
-  techRequirements(ui, definition);
+  techRequirements(ui, offer.requires);
   if (offer.maxed) {
     ui.row(t('research.common.advancedPoints'), compact(ui.w.researchPoints));
     techLevelTable(ui, definition, offer);
@@ -385,22 +396,26 @@ function techLevelTable(ui, definition, offer) {
 }
 
 function techUpgradeButton(ui, definition, state, offer) {
+  const missingKind = offer.requires.find(({ kind }) => kind)?.kind;
+  const reasonKey = missingKind ? 'research.tech.unlock' + missingKind
+    : !offer.eligible ? 'research.reason.techLocked' : 'research.reason.advancedPointsShort';
   ui.buttons([
     {
       label: t(state.pending ? 'research.common.upgrading' : 'research.common.confirmUpgrade'), tone: 'gold', guide: 'confirm.tech',
       disabled: state.pending || !offer.eligible || !offer.affordable,
-      reason: state.pending ? undefined : t(!offer.eligible ? 'research.reason.techLocked' : 'research.reason.advancedPointsShort'),
+      reason: state.pending ? undefined : t(reasonKey),
       onClick: async () => {
         if (state.pending || !ui.isActive()) return;
         const current = techOffer(ui.currentWorld(), definition.key);
-        if (!current?.eligible || !current.affordable || current.maxed || current.level !== offer.level || current.cost !== offer.cost) {
+        if (!current?.eligible || !current.affordable || current.level !== offer.level || current.cost !== offer.cost ||
+          current.key !== offer.key || current.completedRuns !== offer.completedRuns || current.nextLevel !== offer.nextLevel) {
           ui.refresh();
           return;
         }
         state.pending = true;
         ui.refresh();
         try {
-          await ui.action('upgradeTech', definition.key);
+          await ui.action('upgradeTech', definition.key, offer);
         } finally {
           state.pending = false;
           if (ui.isActive()) ui.refresh();
@@ -412,7 +427,7 @@ function techUpgradeButton(ui, definition, state, offer) {
 
 function showTech(ui, definition) {
   const state = { pending: false };
-  ui.dialog(techName(definition.key), (dialog) => techDetails(dialog, definition, state));
+  ui.dialog(() => techName(definition.key), (dialog) => techDetails(dialog, definition, state));
 }
 
 // Recipe atlas nodes: unlocked recipes only, in catalog order. The tree lays out this subset afresh
@@ -424,10 +439,10 @@ function researchNodes(w) {
 }
 
 function techNodes(w) {
-  return techDefinitions.map((definition) => {
+  return groupedTechDefinitions.map((definition) => {
     const { key, prerequisite, source } = definition;
     const offer = techOffer(w, key);
-    const level = compact(offer.level);
+    const level = definition.lineKind ? `${compact(offer.level)}/${compact(offer.maxLevel)}` : compact(offer.level);
     let statusKey = 'research.tech.statusShort';
     let tone = 'locked';
     if (offer.maxed) {

@@ -10,6 +10,7 @@ import {
 import { merchantItemTier, merchantProductionGate, merchantPurchaseMultipliers, merchantSalesGate, newMerchant } from '../game/merchant.js';
 import { legacyGuideCompleted, taskCapsuleRewardTotal, taskCoinRewards } from '../game/objectives.js';
 import { restoreOrders } from '../game/orders.js';
+import { lineBounds } from '../game/production-lines.js';
 import { facilitySnapshotOutput, updateWorldWallTime, worldSchemaVersion } from '../game/world.js';
 import { prestigeLedgerVersion } from '../game/prestige-ledger.js';
 
@@ -20,7 +21,6 @@ const decimalPattern = /^(0|[1-9]\d*)$/;
 const signedDecimalPattern = /^(0|-?[1-9]\d*)$/;
 const facilityKinds = ['C', 'L', 'F', 'M'];
 const stationKinds = ['I', 'P'];
-const limits = { C: 40, L: 40, F: 40, M: 40, I: 48, P: 32 };
 const cardZoomLimits = { C: 2, L: 2, F: 2, M: 2, I: 2, P: 2, warehouse: 1, orders: 1 };
 const seedPattern = /^[0-9a-f]{32}$/;
 
@@ -825,8 +825,8 @@ function validateFacilityLists(world, key, kinds) {
   const lists = object(world[key], key);
   for (const kind of kinds) {
     const slots = lists[kind];
-    const minimum = kind === 'C' ? 2 : key === 'stations' ? 1 : 0;
-    valid(Array.isArray(slots) && slots.length >= minimum && slots.length <= limits[kind], `${key}.${kind}`);
+    const { initial, limit } = lineBounds(world, kind);
+    valid(Array.isArray(slots) && slots.length >= initial && slots.length <= limit, `${key}.${kind}`);
     for (const [index, slot] of slots.entries()) {
       const field = `${key}.${kind}.${index}`;
       object(slot, field);

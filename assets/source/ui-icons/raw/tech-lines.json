@@ -1,0 +1,16 @@
+{
+  "source": "tech-lines.png",
+  "generator": "image_gen",
+  "transparent_background": true,
+  "prompt": "Use case: stylized-concept. Make one transparent PNG pixel art sprite sheet, landscape 1536 x 1024, exactly THREE columns by TWO rows, six equal square slots with INVISIBLE grid. Cozy farming game achievement icons. Crisp chunky hand-placed pixel clusters, dark brown thick stepped outlines, warm rich colors, compact iconic silhouettes with 3-tone pixel shading, true 32x32 sprite aesthetic enlarged nearest-neighbor. No background, no ground shadows, no frames, no letters or numbers, coins, arrows or clocks. Leave transparent padding around every item. Each cell has one main subject centered slightly upper left, occupying about 70 percent of square, plus a detached identical chunky grass green equal-arm plus sign with deep brown outline floating separately in LOWER RIGHT corner of that same cell. Keep clear transparent space between plus and scene, never overlap. \nTop left: compact golden wheat rows directly beside a freshly plowed empty brown field with soil furrows. Top center: red roof wooden barn with a short wooden fence and a friendly black and white dairy cow head peeking over fence. Top right: orange carp jumping over a bright blue pond ringed by gray stones.\nBottom left: dark rocky mine tunnel with wooden support beams and twin rails extending out towards viewer. Bottom middle: large brown wooden spoked mill waterwheel with bright blue water cascading across its paddles on left. Bottom right: red brick arched furnace with chimney and glowing orange flames in its open mouth. Icons well spaced and distinct.",
+  "registration": "3 列 × 2 行，从左至右逐行登记。parts 为 Alpha ≥ 160 的四连通区域按扫描顺序从 1 编号。crop 为原图左、上、宽、高。target 为成品宽、高、左、上。六张共用右下格加号。",
+  "plus": { "parts": [17], "crop": [1401, 889, 114, 114], "target": [28, 28, 67, 67] },
+  "cells": [
+    { "key": "tech-crop-lines", "parts": [3], "crop": [16, 63, 430, 332], "target": [86, 66, 2, 5] },
+    { "key": "tech-livestock-lines", "parts": [1], "crop": [500, 18, 460, 399], "target": [86, 75, 2, 1] },
+    { "key": "tech-fish-lines", "parts": [2, 4, 5, 6, 7], "crop": [1034, 40, 428, 387], "target": [84, 76, 2, 1] },
+    { "key": "tech-mining-lines", "parts": [12], "crop": [16, 526, 418, 424], "target": [82, 83, 2, 1] },
+    { "key": "tech-processor-lines", "parts": [13, 14], "crop": [501, 528, 441, 408], "target": [84, 78, 2, 1] },
+    { "key": "tech-refinery-lines", "parts": [11], "crop": [1028, 502, 382, 429], "target": [65, 73, 3, 2] }
+  ]
+}

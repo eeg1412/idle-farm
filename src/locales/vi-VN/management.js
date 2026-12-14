@@ -403,6 +403,8 @@ export default {
     confirm: 'Xác nhận xóa',
   },
   farmSale: {
+    // 用途：出售庄园预览与确认的开局产线标题（约 272px，16px 字）｜上限：全角 17／半角 30
+    openingLines: 'Dây chuyền đầu lượt tới',
     // 用途：出售庄园确认弹窗内的在途提示（284px，16px）｜上限：每行全角 17／半角 32，最多 2 行
     expeditionActive: "Bán trang trại sẽ hủy chuyến buôn đang đi.",
     // 用途：出售庄园确认弹窗内的待领提示（284px，16px）｜上限：每行全角 17／半角 32，最多 2 行
@@ -414,7 +416,7 @@ export default {
     // 用途：出售庄园居中余额标签（页面宽约 288px，16px 字）｜上限：全角 18／半角 32
     reward: 'Điểm NC cao cấp dự kiến',
     // 用途：新一轮清单条目，{coins} 为已格式化数字（条目文字区约 240px，15px 字）｜上限：全角 16／半角 29
-    newRunBase: '2 ruộng trống và {coins} vàng cơ bản',
+    newRunBase: '{coins} vàng cơ bản',
     // 用途：新一轮清单条目，{coins} 为已格式化数字（条目文字区约 240px，15px 字）｜上限：每行全角 16／半角 29，最多 2 行
     firstBonus: 'Thưởng lần bán đầu {coins} vàng (một lần)',
     // 用途：出售庄园变动卡标题栏（卡片内约 272px，16px 字）｜上限：全角 17／半角 30
@@ -430,7 +432,7 @@ export default {
     // 用途：出售庄园变动卡标题栏（卡片内约 272px，16px 字）｜上限：全角 17／半角 30
     reset: 'Đặt lại cả hai xưởng',
     // 用途：「料坊与工房重置」清单条目（条目文字区约 240px，15px 字）｜上限：全角 16／半角 29
-    resetSlots: 'Còn 1 ô sơ chế và 1 ô chế tạo',
+    resetSlots: 'Ô trống ở cấp ban đầu',
     // 用途：「料坊与工房重置」清单条目（条目文字区约 240px，15px 字）｜上限：全角 16／半角 29
     resetRecipes: 'Xóa công thức đã bố trí, ưu tiên sản xuất và mẻ chưa xong',
     // 用途：出售庄园变动卡标题栏（卡片内约 272px，16px 字）｜上限：全角 17／半角 30

@@ -62,7 +62,7 @@ test('legacy saves default absent mining fields and preserve earned full-tech re
     'lifetimeProductionValue', 'prestigeCredit']) assert.deepEqual(loaded[key], world[key]);
   assert.deepEqual(loaded.facilities.C, world.facilities.C);
   const full = objectives(loaded).long.find(({ id }) => id === 'techLevel1200');
-  assert.equal(full.required, 2_337n);
+  assert.equal(full.required, 2_937n);
   assert.equal(full.done, true);
   assert.equal(full.rewarded, true);
   assert.equal(settleTaskRewards(loaded).ids.includes('techLevel1200'), false);
@@ -142,15 +142,17 @@ test('mining contributes identically to direct and wall-time offline advancement
 });
 
 test('mining tech keeps the six water-sector budgets, prerequisites and combined speed cap', () => {
-  assert.equal(techDefinitions.length, 38);
-  assert.equal(techTotalLevels, 2_337);
+  assert.equal(techDefinitions.length, 44);
+  assert.equal(techTotalLevels, 2_937);
   const budget = techDefinitions.reduce((sum, { costs }) => sum + costs.reduce((a, b) => a + b, 0n), 0n);
-  assert.equal(budget, 174_770_841n);
+  assert.equal(budget, 224_323_341n);
   const mining = techDefinitions.filter(({ source }) => source === '矿业');
-  assert.equal(mining.length, 6);
+  assert.equal(mining.length, 7);
+  assert.equal(mining.at(-1).key, 'miningLines');
+  assert.equal(mining.at(-1).maxLevel, 100);
   // The mining research manual merged into the recipe notes; mining yield has 200 levels and the other five have 50.
   assert.ok(!mining.some(({ key }) => key === 'miningResearch'));
-  for (const { key, maxLevel } of mining) assert.equal(maxLevel, key === 'miningYield' ? 200 : 50, key);
+  for (const { key, maxLevel } of mining.slice(0, 6)) assert.equal(maxLevel, key === 'miningYield' ? 200 : 50, key);
   // Task high research points are a fixed list, independent of the total technology cost.
   assert.deepEqual({ ...taskResearchPointRewards }, { collection200: 500n, runs5: 200n });
   const world = fundedWorld();

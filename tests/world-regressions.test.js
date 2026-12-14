@@ -348,8 +348,12 @@ test('research quotes charge coins only and remove the nominal prerequisite valu
 });
 
 test('facilities and workstations charge the scaled base once for purchase and upgrade', () => {
-  for (const [kind, firstPurchased] of [['C', 2], ['L', 0], ['F', 0]]) {
+  for (const [kind, firstPurchased] of [['C', 2], ['L', 0], ['F', 0], ['M', 0]]) {
     const world = newWorld(0);
+    if (kind !== 'C') {
+      assert.equal(buyFacility(world, kind), false);
+      world.unlocked.push(kind + '01');
+    }
     assert.equal(facilityOffer(world, kind).cost, 600n * coinScale);
     assert.ok(buyFacility(world, kind));
     assert.equal(world.coins, 0n);
@@ -460,7 +464,7 @@ test('scaled task rewards use the lower of each base reward and the rounded cap'
   assert.equal(taskCoinRewards.fieldLevel10, 46_000n * coinScale);
   assert.equal(taskCoinRewards.firstTech, roundCap(1_250n * coinScale));
   assert.equal(taskCoinRewards.delegationTech, roundCap(2_500n * coinScale));
-  assert.equal(taskCoinRewards.techLevel1200, roundCap(1_250n * 2_337n * coinScale));
+  assert.equal(taskCoinRewards.techLevel1200, roundCap(1_250n * 2_937n * coinScale));
 });
 
 test('collection tiers 100 to 400 pay their generated coin cap floored to two significant digits and later tiers pay no coins', () => {

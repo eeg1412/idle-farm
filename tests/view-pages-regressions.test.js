@@ -43,7 +43,7 @@ function pageFixture(w, local = {}) {
     return group[0].find((item) => item.label === label).onClick();
   };
   const dialog = (title, local) => {
-    const call = find('dialog', (name) => name === title);
+    const call = find('dialog', (name) => (typeof name === 'function' ? name() : name) === title);
     assert.ok(call, title);
     const body = pageFixture(w, local);
     call[1](body.ui);
@@ -60,7 +60,8 @@ test('farm sale preview and confirmation use plain description lists', () => {
   page.click('出售庄园');
   for (const view of [page, page.dialog('确认出售庄园')]) {
     const lists = view.calls.filter(([name]) => name === 'detailRows').map(([, [rows]]) => rows);
-    assert.equal(lists.length, 4);
+    assert.equal(lists.length, 5);
+    assert.deepEqual(lists[4].map(({ value }) => value), ['2', '0', '0', '0', '1', '1']);
     assert.ok(lists.flat().every(({ label, icon }) => label && !icon));
     assert.ok(lists[3].some(({ label }) => label.startsWith('首次经营交接另奖')));
     assert.equal(view.find('text', (label) => label.startsWith('点数在确认出售时领取')), undefined);
@@ -542,6 +543,19 @@ test('technology details use dedicated art, short effects and only unmet require
     assert.ok(details.find('feature', (art) => art === icon));
     assert.deepEqual(details.find('detailRows', () => true)[0], [{ label, value: { from, to } }]);
     assert.equal(details.find('text', () => true), undefined);
+  }
+  for (const [id, icon] of [
+    ['cropLines', 'tech-crop-lines'], ['livestockLines', 'tech-livestock-lines'],
+    ['fishLines', 'tech-fish-lines'], ['miningLines', 'tech-mining-lines'],
+    ['processorLines', 'tech-processor-lines'], ['refineryLines', 'tech-refinery-lines'],
+  ]) {
+    const details = open(id);
+    assert.equal(tree.nodes.find((node) => node.id === id).icon, icon);
+    assert.ok(details.find('feature', (art) => art === icon));
+    const [rows] = details.find('levelTable', () => true);
+    assert.equal(rows.length, 100);
+    assert.equal(rows[0].state, 'next');
+    assert.equal(rows[99].cost, compact(245_525n));
   }
   const delegation = open('delegation');
   assert.deepEqual(delegation.find('detailRows', () => true)[0], [

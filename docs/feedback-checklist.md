@@ -2,7 +2,7 @@
 
 按实际源码接入、构建和交付结果维护；未运行的验收不得记为通过。用户重新报告的问题应重新打开。
 
-## 2026-12-14 永久产线科技式样
+## 2026-12-14 永久产线科技
 
 用户要求先写[永久产线科技式样书](tasks/2026-12-14-permanent-production-lines.md)，费用由设计方确定。用户确认田地、养殖场、鱼塘、矿洞、料坊位、工房位各设一项经营改良，每项 100 级。每升一级立即增加一条实际产线，独立于金币购买名额和价格。售庄保留数量，按 1 级空闲状态重建。畜牧、水产、矿业各以解锁本类首个品种为研发条件。
 
@@ -15,9 +15,19 @@
 
 第 12 项由 PL-1 同一负责人澄清。用户询问新增工位的争料顺序是否也要调整。按 `src/game/world.js` 的 `orderedStations`，手动优先、订单、普通依次取料，同档按料坊和工房共用的本周目加入序号升序。验收区分同档先加入与跨档高优先级先取料。
 
-用户已确认六项扩建科技的图标设计。PL-1 同一负责人将[式样 §3.7](tasks/2026-12-14-permanent-production-lines.md#37-图标绘制规格)修订为正式绘制规格，列明六张图的主体、共用扩建标记、图标键、使用位置和交付标准。素材未绘制，未接入 `src/view/research-page.js`。
+用户已确认六项扩建科技的[图标设计](tasks/2026-12-14-permanent-production-lines.md#37-图标绘制规格)，并要求按整份式样书编写代码。实装各项使用独立新上下文，研究按钮提示复用同一负责人。PM 汇总源码及素材交接。
 
-本次交付范围仅为式样。游戏功能未实装，未运行测试、预览或编译，验收用例未验证。
+| 负责人 | 交付文件 | 接入与验收依据 |
+| --- | --- | --- |
+| tech | `src/game/advancement.js` | 六项独立费用、品种前置、报价复核、扣点和追加。任务由 `objectives.js` 读取总等级与工位数，沿用 `main.js` 保存前结算回执。 |
+| lines | `src/game/production-lines.js`、`world.js`、`development-tools.js` | 共用产线创建、金币购买和售庄重建逻辑。开发发放按各类等级差追加。 |
+| save | `src/platform/world-save.js` | 存取与导入按各类扩建等级校验数量上下界，沿用旧档缺键为零。 |
+| research、sale | `src/view/` 下的 `research-page.js`、`canvas-ui.js` 与 `management-pages.js`、`production-pages.js` | 研究树、查找、详情共用六张图标，按报价展示前置与效果。购买显示动态容量与价格，售庄两步显示六类开局数。 |
+| locale | `src/locales/*/{game,management,research}.js` | 12 种现有语言同步科技、单位、前置条件及开局信息。 |
+| art、review | `assets/source/ui-icons/raw/tech-lines.*`、`scripts/export-tech-lines.mjs`、`public/ui-icons/tech-*-lines.webp`、[审图记录](art-reviews/2026-12-14-tech-lines.md) | 原图、成品和 42、54 像素静态合成已审阅。实际画布未验证。 |
+| rulesdocs、cases | 经营式样、经济准则、开发文档及 `tests/` | 按扩建式样同步 44 项科技、2,937 级、224,323,341 高级研发点及相关回归用例。仓库 AGENTS.md 中 38 项的统计对应扩建前版本。 |
+
+PM 已完成源码整合，测时脚本 `scripts/lib/time-cost-scenarios.mjs` 同步传入升级报价。[扩建回归用例](../tests/permanent-production-lines.test.js)覆盖报价、混购顺序、争料、跨轮、数量上下界与读档。最终正式构建 `npm run build` 成功，生成 `dist/`，Vite 提示部分压缩后分块超过 500 kB。未运行测试或预览。升级保存、跨周目重建、旧档导入、窄屏大字号与末行操作等运行行为未验证。
 
 ## 2026-12-12 排产绑定
 

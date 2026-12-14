@@ -455,6 +455,18 @@ export default {
     },
   },
   tech: {
+    // 用途：经营改良节点名与详情标题（约 105px，15px 字）｜上限：每行全角 7／半角 12，最多 2 行
+    cropLines: 'More Fields',
+    // 用途：经营改良节点名与详情标题（约 105px，15px 字）｜上限：每行全角 7／半角 12，最多 2 行
+    livestockLines: 'More Pens',
+    // 用途：经营改良节点名与详情标题（约 105px，15px 字）｜上限：每行全角 7／半角 12，最多 2 行
+    fishLines: 'More Fisheries',
+    // 用途：经营改良节点名与详情标题（约 105px，15px 字）｜上限：每行全角 7／半角 12，最多 2 行
+    miningLines: 'More Mines',
+    // 用途：经营改良节点名与详情标题（约 105px，15px 字）｜上限：每行全角 7／半角 12，最多 2 行
+    processorLines: 'More Materials Slots',
+    // 用途：经营改良节点名与详情标题（约 105px，15px 字）｜上限：每行全角 7／半角 12，最多 2 行
+    refineryLines: 'More Workshop Slots',
     // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
     recipeDiscount: 'Recipe Notes',
     // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
@@ -533,6 +545,18 @@ export default {
     orderPremium: 'Order Premium',
   },
   techEffect: {
+    // 用途：经营改良详情永久新增产线标签（约 180px，15px 字）｜上限：每行全角 12／半角 21，最多 2 行
+    cropLines: 'Permanent extra fields',
+    // 用途：经营改良详情永久新增产线标签（约 180px，15px 字）｜上限：每行全角 12／半角 21，最多 2 行
+    livestockLines: 'Permanent extra pens',
+    // 用途：经营改良详情永久新增产线标签（约 180px，15px 字）｜上限：每行全角 12／半角 21，最多 2 行
+    fishLines: 'Permanent extra fisheries',
+    // 用途：经营改良详情永久新增产线标签（约 180px，15px 字）｜上限：每行全角 12／半角 21，最多 2 行
+    miningLines: 'Permanent extra mines',
+    // 用途：经营改良详情永久新增产线标签（约 180px，15px 字）｜上限：每行全角 12／半角 21，最多 2 行
+    processorLines: 'Permanent extra Materials Slots',
+    // 用途：经营改良详情永久新增产线标签（约 180px，15px 字）｜上限：每行全角 12／半角 21，最多 2 行
+    refineryLines: 'Permanent extra Workshop Slots',
     // 用途：改良详情弹窗效果行标签，研究解锁新配方的概率（研究页对未单列说明的改良使用）｜上限：每行全角 12／半角 21，最多 2 行
     unlockChance: 'New recipe chance per research',
     // 用途：改良详情弹窗效果行标签（研究页对未单列说明的改良使用）｜上限：每行全角 12／半角 21，最多 2 行
@@ -567,6 +591,16 @@ export default {
     offlineLimit: 'Offline Progress Limit',
   },
   techUnit: {
+    // 用途：经营改良详情和等级表新增数量单位（约 36px，15px 字）｜上限：全角 2／半角 4
+    plot: 'ea.',
+    // 用途：经营改良详情和等级表新增数量单位（约 36px，15px 字）｜上限：全角 2／半角 4
+    site: 'ea.',
+    // 用途：经营改良详情和等级表新增数量单位（约 36px，15px 字）｜上限：全角 2／半角 4
+    pond: 'ea.',
+    // 用途：经营改良详情和等级表新增数量单位（约 36px，15px 字）｜上限：全角 2／半角 4
+    mine: 'ea.',
+    // 用途：经营改良详情和等级表新增数量单位（约 36px，15px 字）｜上限：全角 2／半角 4
+    station: 'ea.',
     // 用途：改良详情弹窗效果数值后缀（紧接数值）｜上限：全角 2／半角 4
     percent: '%',
     // 用途：改良详情弹窗效果数值后缀（数值后空一格）｜上限：全角 2／半角 4
