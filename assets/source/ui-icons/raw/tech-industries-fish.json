@@ -1,0 +1,16 @@
+{
+  "source": "tech-industries-fish.png",
+  "generator": "image_gen",
+  "transparent_background": true,
+  "prompt": "Use case: stylized-concept. One transparent PNG pixel art sprite sheet, landscape 1536 x 1024, exactly THREE columns by TWO rows, six equal square slots with INVISIBLE grid. Cozy farming game research icons. Crisp chunky hand-placed pixel clusters, dark chocolate brown thick stepped outlines, warm rich colors, compact iconic silhouettes with 3-tone pixel shading, true 32x32 sprite aesthetic enlarged nearest-neighbor. Real transparent alpha background, no ground shadows, no frames, no text, letters, digits, currency signs or plus signs. Leave ample transparent padding around every item and never touch cell edges. Main subject centered slightly upper left, occupying about 66 percent of square. In five cells also include one LARGE contrasting detached effect symbol in LOWER RIGHT corner of that same cell occupying one third of the square, clear transparent gap between main subject and symbol. Dark outline around every symbol.\nTOP LEFT: a blue fish leaping out of a small gray stone rimmed blue pond. Lower right: a large shiny gold coin with vivid green down arrow in front indicating lower price.\nTOP MIDDLE: a blue fish leaping out of a small gray stone rimmed blue pond. Lower right: a silver hammer with brown handle crossed with a silver wrench.\nTOP RIGHT: a school of three big clearly separated blue fish swimming left in a triangular group, no effect symbol here.\nBOTTOM LEFT: a large bright blue fish facing left. Lower right: a large silver steel gear cog with hollow center.\nBOTTOM MIDDLE: a large bright blue fish facing left. Lower right: a large white dial clock with bright red rim and two black hands, no numerals.\nBOTTOM RIGHT: a sealed silver retail tin can with blue label bearing a clear fish pictogram. Lower right: one large bright golden five pointed star. All six icons well spaced, clear and distinct.",
+  "registration": "3 列 2 行，从左至右逐行登记。crop 依次为原图左、上、宽、高。按比例居中缩至 92×92 内，四周各加 2 像素透明边距。",
+  "alphaThreshold": 160,
+  "cells": [
+    { "key": "tech-fish-buy", "crop": [35, 41, 446, 465] },
+    { "key": "tech-fish-upgrade", "crop": [542, 41, 450, 464] },
+    { "key": "tech-fish-yield", "crop": [1073, 55, 431, 363] },
+    { "key": "tech-fish-processing", "crop": [45, 564, 435, 438] },
+    { "key": "tech-fish-cycle", "crop": [551, 564, 431, 440] },
+    { "key": "tech-fish-refining", "crop": [1073, 556, 422, 439] }
+  ]
+}

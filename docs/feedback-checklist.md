@@ -2,6 +2,22 @@
 
 按实际源码接入、构建和交付结果维护；未运行的验收不得记为通过。用户重新报告的问题应重新打开。
 
+## 2026-12-14 全部经营改良图标统一
+
+用户指出第一批 18 张缺少统一性，重新打开图标任务，范围明确为全部 45 项。每组只用一个固定主体，同类效果共用原画和位置固定的右下角标。原有科技效果、次序、状态、存档、非科技入口及任务图标保持原状。
+
+沿用同一批图标的交付链。IC-3a 由 review 将初版 18 张归入本地审图目录，调整初版导出和审图记录。IC-4 由 art 独占 `assets/source/ui-icons/raw/tech-unified*`、`scripts/export-tech-unified.mjs` 和 `public/ui-icons/tech/<科技键>.webp`。IC-5 由 research 独占 `src/view/research-page.js`、`canvas-ui.js` 及科技图标映射，统一研究树、查找、详情、前置和运行资源路径。IC-6 由 review 在原稿与成品交接后独立审阅，交付 `docs/art-reviews/2026-12-14-tech-unified.{md,json}`。PM 对照分组与效果复核图像和运行入口。
+
+IC-3a、IC-4 至 IC-6 已交回。10 个主体与 14 个角标按 `tech-unified.json` 合成 45 张 96×96 图。角标在 (59,59) 起的 36×36 区域居中。研究页 `techArt` 与画布 `techIconPaths` 共用映射。[静态审图](art-reviews/2026-12-14-tech-unified.md)通过，市场和工房主体占比较小。正式构建成功，资源清单 2,180 项，Vite 提示部分分块超过 500 kB。未运行测试或实机预览。
+
+## 2026-12-14 农业、畜牧、水产科技图标（初版，已被上项替代）
+
+用户要求按科技效果重绘农业、鱼塘、畜牧的临时图标。原有 16 项共用行业图，鱼塘购置与升级借用设施图。PM 选定这 18 项，三张独立扩建图保持原样。行业以麦田、母鸡、蓝鱼区分，购置议价、升级改造、增产、加工、生产周期、制作专精分别用降价金币、工具、多份收获、齿轮、时钟、带星包装区分。
+
+延续上一批经营改良图标交付。IC-1 由 art 独占 `assets/source/ui-icons/raw/tech-industries*`、`scripts/export-tech-industries.mjs` 和 18 张 `public/ui-icons/tech-{crop,livestock,fish}-{buy,upgrade,yield,processing,cycle,refining}.webp`。IC-2 由 research 独占 `src/view/research-page.js`、`src/view/canvas-ui.js`，接入节点、详情及资源表。IC-3 在素材交齐后由 review 独立审图，交付 `docs/art-reviews/2026-12-14-tech-industries.{md,json}`。PM 对照科技效果与实际接入点整合。保留科技数值、解锁、存档和任务图标。
+
+IC-1 至 IC-3 已交回。节点和查找索引、详情、科技前置行共用 `techIcon`，18 张独立图已在 `uiIconKeys` 注册。[静态审图](art-reviews/2026-12-14-tech-industries.md)通过，26 像素下钟针、工具与降价箭头细节较弱。正式构建成功，资源清单 2,153 项，Vite 提示部分分块超过 500 kB。未运行测试或实机预览。
+
 ## 2026-12-14 料坊与工房科技拆分
 
 用户要求在上一版合并分组基础上继续拆成料坊和工房两组，原提速等级归料坊，工房提速独立研发，两个科技键按工种对齐。用户明确只重绘两张提速图标，保留原有两张扩建图标。WS-1 复用上一版分组资料负责人 `rulesdocs`，单独编写[料坊与工房科技拆分式样](tasks/2026-12-14-processor-refinery-tech.md)。PM 对照现有费用、生产速率与存档入口整合。此次交付范围为新式样书，运行代码与素材保持原状，未运行验证或编译。

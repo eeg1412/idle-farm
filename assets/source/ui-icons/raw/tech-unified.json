@@ -1,0 +1,56 @@
+{
+  "generator": "image_gen",
+  "transparent_background": true,
+  "prompts": {
+    "subjects": "Use case: stylized-concept. One transparent PNG pixel art sprite sheet, exactly 2 columns by 2 rows on square transparent canvas. Four isolated main subjects. TOP LEFT: a thick open research tome with ivory pages, blue leather cover, and a red ribbon bookmark, simple quill pen. TOP RIGHT: a cute wooden market stall with striped red and white canopy and tiny oranges. BOTTOM LEFT: a wood traveling merchant wagon with two visible wheels, domed cream canvas cover and blue crates. BOTTOM RIGHT: a warm brown clipboard with brass clip and cream parchment checklist with green check marks and dark horizontal strokes only. Equal square invisible cells, each object centered in its cell, each equally large but with at least 10% clear transparent margin on all sides, fully isolated. Cozy farming game research icons. Crisp chunky hand-placed pixel clusters, dark chocolate brown very thick stepped outlines, warm rich colors, compact iconic silhouettes with 3-tone pixel shading, true 24x24 sprite aesthetic enlarged nearest-neighbor. Real transparent alpha background, no shadows, no frames, no text, letters, digits, currency signs.",
+    "badges": "Use case: stylized-concept. One transparent PNG pixel art sprite sheet, exactly 3 columns by 3 rows on square transparent canvas. Nine different isolated bold simple effect symbols. TOP row from left to right: one large bright golden light bulb with steel base, one cut purple jewel with lavender facets, one glass flask of saturated blue potion with cork. MIDDLE row: one wide open almond shaped eye with cyan iris, one circular refresh icon composed of two thick curved cyan arrows chasing each other, one thick vivid emerald green straight arrow pointing vertically UP. BOTTOM row: one shiny round solid gold coin facing viewer no symbols, one glossy five pointed golden star, one simple chunky grass green equal arm plus sign. No extra effects or sparkles. Equal square invisible cells, each object centered in its cell, each equally large but with at least 10% clear transparent margin on all sides, fully isolated. Cozy farming game research icons. Crisp chunky hand-placed pixel clusters, dark chocolate brown very thick stepped outlines, warm rich colors, compact iconic silhouettes with 3-tone pixel shading, true 24x24 sprite aesthetic enlarged nearest-neighbor. Real transparent alpha background, no shadows, no frames, no text, letters, digits, currency signs."
+  },
+  "registration": "crop 为原稿左、上、宽、高。size 为长边像素。parts 为 Alpha ≥ 160 的四连通区域按扫描顺序从 1 编号，省略时保留框内全部区域。主体左上角 (1,1)，角标在 (59,59) 起的 36×36 范围内居中。复用原稿提示词见同名 JSON。",
+  "sheets": {
+    "subjects": "tech-unified-subjects.png",
+    "badges": "tech-unified-badges.png",
+    "lines": "tech-lines.png",
+    "speeds": "tech-speeds.png",
+    "industry": "tech-industries-crop.png"
+  },
+  "subjects": {
+    "general": {"sheet":"subjects","crop":[63,148,517,438],"size":70},
+    "market": {"sheet":"subjects","crop":[685,105,491,492],"size":56},
+    "merchant": {"sheet":"subjects","crop":[67,717,523,478],"size":62},
+    "order": {"sheet":"subjects","crop":[728,665,406,526],"size":73},
+    "crop": {"sheet":"lines","crop":[16,63,430,332],"size":73,"parts":[3]},
+    "livestock": {"sheet":"lines","crop":[500,18,460,399],"size":68,"parts":[1]},
+    "fish": {"sheet":"lines","crop":[1034,40,428,387],"size":69,"parts":[2,4,5,6,7]},
+    "mining": {"sheet":"lines","crop":[16,526,418,424],"size":65,"parts":[12]},
+    "processor": {"sheet":"lines","crop":[501,528,441,408],"size":69,"parts":[13,14]},
+    "refinery": {"sheet":"lines","crop":[1028,502,382,429],"size":63,"parts":[11]}
+  },
+  "badges": {
+    "bulb": {"sheet":"badges","crop":[98,34,293,384],"size":36},
+    "gem": {"sheet":"badges","crop":[451,82,353,317],"size":36},
+    "flask": {"sheet":"badges","crop":[874,33,291,385],"size":36},
+    "eye": {"sheet":"badges","crop":[37,518,384,260],"size":36},
+    "refresh": {"sheet":"badges","crop":[459,464,335,356],"size":36},
+    "arrow": {"sheet":"badges","crop":[874,458,294,359],"size":36},
+    "coin": {"sheet":"badges","crop":[54,878,339,348],"size":36},
+    "star": {"sheet":"badges","crop":[448,869,358,357],"size":36},
+    "plus": {"sheet":"badges","crop":[855,887,332,331],"size":36},
+    "discount": {"sheet":"industry","crop":[268,304,219,201],"size":36,"parts":[5]},
+    "tools": {"sheet":"industry","crop":[764,300,240,197],"size":36,"parts":[4]},
+    "gear": {"sheet":"industry","crop":[245,780,229,228],"size":36,"parts":[9]},
+    "clock": {"sheet":"industry","crop":[755,780,228,229],"size":36,"parts":[10]},
+    "speed": {"sheet":"speeds","crop":[612,664,243,193],"size":36,"parts":[3,6]}
+  },
+  "groups": {
+    "general": {"recipeDiscount":"bulb","appraisal":"gem","delegation":"clock","basicResearchRate":"flask"},
+    "market": {"marketForecast":"eye","marketManipulation":"refresh","marketPromotion":"arrow","premiumSales":"coin"},
+    "merchant": {"merchantRestock":"refresh","merchantBargaining":"discount"},
+    "order": {"orderExpansion":"plus","orderNegotiation":"refresh","orderPremium":"coin"},
+    "crop": {"cropBuy":"discount","cropUpgrade":"tools","cropYield":"arrow","cropProcessing":"gear","cropCycle":"clock","cropRefining":"star","cropLines":"plus"},
+    "livestock": {"livestockBuy":"discount","livestockUpgrade":"tools","livestockYield":"arrow","livestockProcessing":"gear","livestockCycle":"clock","livestockRefining":"star","livestockLines":"plus"},
+    "fish": {"fishBuy":"discount","fishUpgrade":"tools","fishYield":"arrow","fishProcessing":"gear","fishCycle":"clock","fishRefining":"star","fishLines":"plus"},
+    "mining": {"miningBuy":"discount","miningUpgrade":"tools","miningYield":"arrow","miningProcessing":"gear","miningCycle":"clock","miningRefining":"star","miningLines":"plus"},
+    "processor": {"processorSpeed":"speed","processorLines":"plus"},
+    "refinery": {"refinerySpeed":"speed","refineryLines":"plus"}
+  }
+}

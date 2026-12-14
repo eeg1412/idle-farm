@@ -1,0 +1,332 @@
+{
+  "note": "证据图仅本地保存",
+  "status": "用户否定初版风格统一性，18 张草稿已归档，由 45 项统一设计替代。",
+  "generator": "docs/art-reviews/2026-12-14-tech-industries.md",
+  "files": [
+    {
+      "path": "assets/source/ui-icons/raw/tech-industries-crop.png",
+      "sha256": "e2bf9d0dff6892da65cc9b957a8d7bc772529323124788230cd4d7f0fd4d5f77",
+      "width": 1536,
+      "height": 1024,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-industries/draft/tech-crop-buy.webp",
+      "sha256": "b22a7bba55ab26f254d829a0f3a64e0e865e2356e8eaba51dfcfc81aaf7f5fd5",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-industries/draft/tech-crop-upgrade.webp",
+      "sha256": "bfb6cba22d6bdb553765fce9485734926b380ca874fa3199a05fbc98a64b3942",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-industries/draft/tech-crop-yield.webp",
+      "sha256": "5e658ea7410130cfafdf1646558940be5451ced4cabce11ac3d5b97cead496de",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-industries/draft/tech-crop-processing.webp",
+      "sha256": "6ac5f1a068563caa5de16e575404c296d2be6ef4abb0e405c4e85c59fd0e8924",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-industries/draft/tech-crop-cycle.webp",
+      "sha256": "867b1003731638a6cd31d1029bdaa5b6023e29a7439ea153f102901411bd944d",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-industries/draft/tech-crop-refining.webp",
+      "sha256": "759c31b78385bf5686845a8c0ab930cfc84591581a43260e9749665f03cd1c6a",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "public/ui-icons/tech-crop-lines.webp",
+      "sha256": "1bf0eb63c7b6c39d94f60f11252b7a6d1421ee3eb40376742bedc97acdc33f8d",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/raw/tech-industries-livestock.png",
+      "sha256": "7343803fa41e37c3630918a3767c2ec052e79650bd8dcb84f83eecfed0041f02",
+      "width": 1536,
+      "height": 1024,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-industries/draft/tech-livestock-buy.webp",
+      "sha256": "f505c86dc3f4f1c4c484b2aae9d88cd38ebb8180169a3426abfa9f589e91da61",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-industries/draft/tech-livestock-upgrade.webp",
+      "sha256": "d70aeca55fa1146aecb5085425ea59bc929ed309e690a57a2ac5883d28c5257a",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-industries/draft/tech-livestock-yield.webp",
+      "sha256": "5d09d09e722351d92f11f053ac5b68c861d1c45181df7093875138f742c40cf6",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-industries/draft/tech-livestock-processing.webp",
+      "sha256": "b8fc6fe95c0d70d4b3383067dba7f1c7ac76c3de7b3b49e8615897cc3dd31820",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-industries/draft/tech-livestock-cycle.webp",
+      "sha256": "eaf553beb9e80fcaf51490ba7e53f059f9ef62116250c02029211e20e1a85358",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-industries/draft/tech-livestock-refining.webp",
+      "sha256": "46f5fff8692f61cc0bb8fc19124db8524d47eb741c296f9662c0f4a771dd82d3",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "public/ui-icons/tech-livestock-lines.webp",
+      "sha256": "ccd89fd66c68396aead00eeffe7b2ea49104b42cbdea284f329075de554a1fd0",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/raw/tech-industries-fish.png",
+      "sha256": "b66b089f28e5e1bfd69159b775c24310bd0b4291b2abf339cf4b29ebb2391516",
+      "width": 1536,
+      "height": 1024,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-industries/draft/tech-fish-buy.webp",
+      "sha256": "0e74df58030364170d10843b67c53ebe093deea10890f0c6ac61e52231932691",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-industries/draft/tech-fish-upgrade.webp",
+      "sha256": "de89b786e3ca3de795d26c2b39bc4f15443ddd564bbf14630633ad1cf49f62a8",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-industries/draft/tech-fish-yield.webp",
+      "sha256": "bb9d58dd6d954a181ff3da5f7dd84ea37edf02a44cd1235ac671eee36883d472",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-industries/draft/tech-fish-processing.webp",
+      "sha256": "f1079816f0a79d385d40edfe96c16294b02037f6ec668d7c9810883bf2e97c04",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-industries/draft/tech-fish-cycle.webp",
+      "sha256": "a7e5614faef2864e2c473f760b036cc473e75d4e513a70326724941313cd7e77",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-industries/draft/tech-fish-refining.webp",
+      "sha256": "7645458f87f7cc310a19dc179a176a8790e57d98ee38b6b1ea7b13e5f89327c2",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "public/ui-icons/tech-fish-lines.webp",
+      "sha256": "8492ac0b32d52fb503e9877fd81eda0935bf52aba9eb6cae37a356b905d25f18",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-industries/sheet.png",
+      "sha256": "f2d39bebf699459005552ecc5da1d5073e694581abc930fe236305688ef4c0e7",
+      "width": 1800,
+      "height": 400,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-industries/grid.png",
+      "sha256": "f9e7a47afe7edd091f6ab0971e507f5a35e9f7f86c10d338f2a57a19b200c311",
+      "width": 720,
+      "height": 360,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-industries/sizes.png",
+      "sha256": "14802077393ab8d567cab926513d8cea7644099711f15ee353a798d69e36063c",
+      "width": 616,
+      "height": 618,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-industries/zoom.png",
+      "sha256": "5d20f252d0b279605412b219e89f41fd06ba3b9504686e807ccaabdd276da861",
+      "width": 1400,
+      "height": 600,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/raw/tech-industries-crop.json",
+      "sha256": "35f05ca57fab10cde1e81b369c2967010744afaefea011c0a577bc6634aa5e7a"
+    },
+    {
+      "path": "assets/source/ui-icons/raw/tech-industries-livestock.json",
+      "sha256": "d8f5f22c805c8218e853cbafb7e9e6a21e4bc98884f88dd797386bb6df536e31"
+    },
+    {
+      "path": "assets/source/ui-icons/raw/tech-industries-fish.json",
+      "sha256": "23969d63f31a7302673fa5479da491b954f02785b6f976bcb389767f5f78900e"
+    },
+    {
+      "path": "scripts/export-tech-industries.mjs",
+      "sha256": "ff8b8adf292afd45bec32149567b74f2f5ad12a7a9f9823a05884eb9aea5ba90",
+      "originalExportSha256": "d1c64812fcd41f0cb0ba9b98ae4ad6fbb5663f2567c7a010a90934583165da47"
+    }
+  ]
+}

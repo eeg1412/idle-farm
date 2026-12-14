@@ -1,0 +1,16 @@
+{
+  "source": "tech-industries-crop.png",
+  "generator": "image_gen",
+  "transparent_background": true,
+  "prompt": "Use case: stylized-concept. One transparent PNG pixel art sprite sheet, landscape 1536 x 1024, exactly THREE columns by TWO rows, six equal square slots with INVISIBLE grid. Cozy farming game research icons. Crisp chunky hand-placed pixel clusters, dark chocolate brown thick stepped outlines, warm rich colors, compact iconic silhouettes with 3-tone pixel shading, true 32x32 sprite aesthetic enlarged nearest-neighbor. Real transparent alpha background, no ground shadows, no frames, no text, letters, digits, currency signs or plus signs. Leave ample transparent padding around every item and never touch cell edges. Main subject centered slightly upper left, occupying about 66 percent of square. In five cells also include one LARGE contrasting detached effect symbol in LOWER RIGHT corner of that same cell occupying one third of the square, clear transparent gap between main subject and symbol. Dark outline around every symbol.\nTOP LEFT: golden wheat growing in a small tilled brown field. Lower right: a large shiny gold coin with vivid green down arrow in front indicating lower price.\nTOP MIDDLE: golden wheat growing in a small tilled brown field. Lower right: a silver hammer with brown handle crossed with a silver wrench.\nTOP RIGHT: three identical thick golden wheat sheaves bound with red ribbons, one in front and two behind, abundant harvest, no effect symbol here.\nBOTTOM LEFT: a large golden wheat ear with green leaves. Lower right: a large silver steel gear cog with hollow center.\nBOTTOM MIDDLE: a large golden wheat ear with green leaves. Lower right: a large white dial clock with bright red rim and two black hands, no numerals.\nBOTTOM RIGHT: a retail sealed kraft flour bag with a wheat emblem. Lower right: one large bright golden five pointed star. All six icons well spaced, clear and distinct.",
+  "registration": "3 列 2 行，从左至右逐行登记。crop 依次为原图左、上、宽、高。按比例居中缩至 92×92 内，四周各加 2 像素透明边距。",
+  "alphaThreshold": 160,
+  "cells": [
+    { "key": "tech-crop-buy", "crop": [29, 24, 458, 481] },
+    { "key": "tech-crop-upgrade", "crop": [534, 24, 470, 473] },
+    { "key": "tech-crop-yield", "crop": [1048, 43, 455, 427] },
+    { "key": "tech-crop-processing", "crop": [48, 535, 426, 473] },
+    { "key": "tech-crop-cycle", "crop": [552, 535, 431, 474] },
+    { "key": "tech-crop-refining", "crop": [1048, 539, 468, 465] }
+  ]
+}

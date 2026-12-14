@@ -31,16 +31,31 @@ function labeledTabs(ui, values, labelOf, selected, onSelect, options) {
 const catalogItems = Object.entries(catalog.items);
 const recipeResearch = Object.entries(catalog.research);
 const techByKey = Object.fromEntries(techDefinitions.map((definition) => [definition.key, definition]));
-const techSourceArt = {
-  通用: 'nav-research',
-  农业: 'tech-farm',
-  畜牧: 'tech-livestock',
-  水产: 'tech-water',
-  矿业: 'mining-tab',
-};
-const techArt = {
+// Stable icon IDs shared by the tree, finder, details and canvas asset registry.
+export const techArt = {
+  recipeDiscount: 'tech-recipe-discount',
+  appraisal: 'tech-appraisal',
+  delegation: 'tech-delegation',
+  cropBuy: 'tech-crop-buy',
+  cropUpgrade: 'tech-crop-upgrade',
+  cropYield: 'tech-crop-yield',
+  cropProcessing: 'tech-crop-processing',
+  cropCycle: 'tech-crop-cycle',
+  cropRefining: 'tech-crop-refining',
   cropLines: 'tech-crop-lines',
+  livestockBuy: 'tech-livestock-buy',
+  livestockUpgrade: 'tech-livestock-upgrade',
+  livestockYield: 'tech-livestock-yield',
+  livestockProcessing: 'tech-livestock-processing',
+  livestockCycle: 'tech-livestock-cycle',
+  livestockRefining: 'tech-livestock-refining',
   livestockLines: 'tech-livestock-lines',
+  fishBuy: 'tech-fish-buy',
+  fishUpgrade: 'tech-fish-upgrade',
+  fishYield: 'tech-fish-yield',
+  fishProcessing: 'tech-fish-processing',
+  fishCycle: 'tech-fish-cycle',
+  fishRefining: 'tech-fish-refining',
   fishLines: 'tech-fish-lines',
   miningLines: 'tech-mining-lines',
   processorSpeed: 'tech-processor-speed',
@@ -50,10 +65,6 @@ const techArt = {
   miningBuy: 'mining-buy', miningUpgrade: 'mining-upgrade', miningYield: 'mining-yield',
   miningProcessing: 'mining-processing',
   miningCycle: 'mining-cycle', miningRefining: 'mining-refining',
-  appraisal: 'sale-retain',
-  delegation: 'clock',
-  fishBuy: 'facility-fish',
-  fishUpgrade: 'facility-empty-pond',
   basicResearchRate: 'tech-basic-research-rate',
   marketManipulation: 'tech-market-manipulation',
   marketForecast: 'tech-market-forecast',
@@ -93,7 +104,7 @@ function researchIcon(id) {
 }
 
 function techIcon(definition) {
-  return techArt[definition.key] ?? techSourceArt[definition.source];
+  return techArt[definition.key];
 }
 
 function duration(milliseconds) {

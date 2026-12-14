@@ -37,7 +37,7 @@ import {
 import { mountWorkshopAnimation, syncWorkshopMotion, workshopIconIds, workshopTextureSources } from './workshop-animation.js';
 import miningVisuals from '../content/mining-visuals.json' with { type: 'json' };
 import { mountMiningAnimation } from './mining-animation.js';
-import { renderResearch, researchReadyTabs } from './research-page.js';
+import { renderResearch, researchReadyTabs, techArt } from './research-page.js';
 import { mountResearchTree, productionTreeHeight } from './research-tree.js';
 import { taskGuideChain } from './task-guide.js';
 import { merchantEntryIndicator, renderMerchant } from './merchant-page.js';
@@ -102,20 +102,15 @@ for (const [id, item] of Object.entries(data.items)) {
     sceneKeys.add('scene-' + id);
   }
 }
-const uiIconKeys = new Set([...Object.keys(drawnIcons), 'nav-menu', 'nav-workshop', 'nav-warehouse', 'nav-research',
+const techIconPaths = new Map(Object.entries(techArt).map(([key, id]) => [id, `ui-icons/tech/${key}.webp`]));
+const uiIconKeys = new Set([...Object.keys(drawnIcons), ...techIconPaths.keys(), 'nav-menu', 'nav-workshop', 'nav-warehouse', 'nav-research',
   ...Object.values(menuIcons), 'menu-language', 'menu-save',
   'nav-catalog', 'facility-field', 'facility-empty-field',
-  'mining-tab', 'facility-empty-mine', 'mining-buy', 'mining-upgrade', 'mining-yield',
-  'mining-processing', 'mining-cycle', 'mining-refining',
+  'mining-tab', 'facility-empty-mine',
   'facility-hen', 'facility-empty-barn', 'facility-fish', 'facility-empty-pond', 'facility-mill',
   'facility-kitchen', 'coin', 'research-point', 'research-point-basic', 'market-up', 'market-down', 'clock', 'task-barn', 'task-fish', 'task-process', 'task-product',
   'sale-retain', 'sale-reset', 'tech-water', 'tech-farm', 'tech-livestock',
-  'tech-market-forecast', 'tech-market-manipulation', 'tech-market-promotion', 'tech-premium-sales', 'tech-basic-research-rate',
-  'tech-merchant-restock', 'tech-merchant-bargaining',
   'expedition-suburb', 'expedition-harbor', 'expedition-capital',
-  'tech-order-expansion', 'tech-order-negotiation', 'tech-order-premium',
-  'tech-crop-lines', 'tech-livestock-lines', 'tech-fish-lines', 'tech-mining-lines',
-  'tech-processor-speed', 'tech-refinery-speed', 'tech-processor-lines', 'tech-refinery-lines',
   'facility-buffalo', 'facility-mallard', 'facility-goat', 'facility-goose', 'facility-pig',
   'facility-rabbit', 'facility-sheep', 'facility-muscovy', 'facility-cattle',
   'facility-carp', 'facility-sea-bass', 'facility-trout', 'facility-mandarin-fish', 'facility-salmon',
@@ -172,6 +167,8 @@ function imageAssetPath(id) {
   const scene = sceneKeys.has(id);
   if (!hero && !scene && !hasIcon(id)) return undefined;
   if (manager) return 'art/managers/' + manager + '.webp';
+  const techPath = techIconPaths.get(id);
+  if (techPath) return techPath;
   const tinyPreview = scene && tinyLivestock[id.slice(6)]?.preview;
   if (tinyPreview) return tinyPreview;
   const source = id === 'mining' ? miningVisuals.background?.path : undefined;

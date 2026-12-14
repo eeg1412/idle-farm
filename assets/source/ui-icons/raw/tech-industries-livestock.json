@@ -1,0 +1,16 @@
+{
+  "source": "tech-industries-livestock.png",
+  "generator": "image_gen",
+  "transparent_background": true,
+  "prompt": "Use case: stylized-concept. One transparent PNG pixel art sprite sheet, landscape 1536 x 1024, exactly THREE columns by TWO rows, six equal square slots with INVISIBLE grid. Cozy farming game research icons. Crisp chunky hand-placed pixel clusters, dark chocolate brown thick stepped outlines, warm rich colors, compact iconic silhouettes with 3-tone pixel shading, true 32x32 sprite aesthetic enlarged nearest-neighbor. Real transparent alpha background, no ground shadows, no frames, no text, letters, digits, currency signs or plus signs. Leave ample transparent padding around every item and never touch cell edges. Main subject centered slightly upper left, occupying about 66 percent of square. In five cells also include one LARGE contrasting detached effect symbol in LOWER RIGHT corner of that same cell occupying one third of the square, clear transparent gap between main subject and symbol. Dark outline around every symbol.\nTOP LEFT: a white laying hen with red comb sitting on a straw nest. Lower right: a large shiny gold coin with vivid green down arrow in front indicating lower price.\nTOP MIDDLE: a white laying hen with red comb sitting on a straw nest. Lower right: a silver hammer with brown handle crossed with a silver wrench.\nTOP RIGHT: a bounty of six large white eggs piled in a straw nest, no effect symbol here.\nBOTTOM LEFT: a big ivory egg in a small straw nest with one red feather. Lower right: a large silver steel gear cog with hollow center.\nBOTTOM MIDDLE: a big ivory egg in a small straw nest with one red feather. Lower right: a large white dial clock with bright red rim and two black hands, no numerals.\nBOTTOM RIGHT: a sealed pale blue retail egg carton with clear window showing eggs. Lower right: one large bright golden five pointed star. All six icons well spaced, clear and distinct.",
+  "registration": "3 列 2 行，从左至右逐行登记。crop 依次为原图左、上、宽、高。按比例居中缩至 92×92 内，四周各加 2 像素透明边距。",
+  "alphaThreshold": 160,
+  "cells": [
+    { "key": "tech-livestock-buy", "crop": [29, 27, 449, 467] },
+    { "key": "tech-livestock-upgrade", "crop": [545, 27, 444, 463] },
+    { "key": "tech-livestock-yield", "crop": [1048, 40, 402, 344] },
+    { "key": "tech-livestock-processing", "crop": [29, 556, 448, 450] },
+    { "key": "tech-livestock-cycle", "crop": [545, 556, 440, 450] },
+    { "key": "tech-livestock-refining", "crop": [1042, 551, 463, 449] }
+  ]
+}
