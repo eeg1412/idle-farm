@@ -1,0 +1,1719 @@
+{
+  "note": "证据图仅本地保存",
+  "generator": "docs/art-reviews/2026-12-14-tech-round.md",
+  "labels": [
+    "通用",
+    "农业",
+    "畜牧",
+    "水产",
+    "矿业",
+    "料坊",
+    "工房",
+    "市场",
+    "行脚商",
+    "订单"
+  ],
+  "rows": [
+    [
+      "recipeDiscount",
+      "appraisal",
+      "delegation",
+      "basicResearchRate"
+    ],
+    [
+      "cropBuy",
+      "cropUpgrade",
+      "cropYield",
+      "cropProcessing",
+      "cropCycle",
+      "cropRefining",
+      "cropLines"
+    ],
+    [
+      "livestockBuy",
+      "livestockUpgrade",
+      "livestockYield",
+      "livestockProcessing",
+      "livestockCycle",
+      "livestockRefining",
+      "livestockLines"
+    ],
+    [
+      "fishBuy",
+      "fishUpgrade",
+      "fishYield",
+      "fishProcessing",
+      "fishCycle",
+      "fishRefining",
+      "fishLines"
+    ],
+    [
+      "miningBuy",
+      "miningUpgrade",
+      "miningYield",
+      "miningProcessing",
+      "miningCycle",
+      "miningRefining",
+      "miningLines"
+    ],
+    [
+      "processorSpeed",
+      "processorLines"
+    ],
+    [
+      "refinerySpeed",
+      "refineryLines"
+    ],
+    [
+      "marketForecast",
+      "marketManipulation",
+      "marketPromotion",
+      "premiumSales"
+    ],
+    [
+      "merchantRestock",
+      "merchantBargaining"
+    ],
+    [
+      "orderExpansion",
+      "orderNegotiation",
+      "orderPremium"
+    ]
+  ],
+  "files": [
+    {
+      "path": "assets/source/ui-icons/raw/tech-round-primary.png",
+      "sha256": "fb45bb62d2d34ad744101f7e96069a0e87cd794dc71bc2a003c1346ac7824b95",
+      "width": 1536,
+      "height": 1024,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/raw/tech-round-secondary.png",
+      "sha256": "b037b2be7150809529ad9c5be158ae7fe3af2bc96320f89b48d0356397edc1d9",
+      "width": 1254,
+      "height": 1254,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/raw/tech-round-effects.png",
+      "sha256": "26e9bd0ed4bf93d9c1bf6e8131da92da2d7c794886706942a5f47121e52cf5f1",
+      "width": 1536,
+      "height": 1024,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/raw/tech-round-symbols.png",
+      "sha256": "82c9290a9757adb74bc3a1db364e46cb6fde0cbf89c8a507566f8bee489a5205",
+      "width": 1774,
+      "height": 887,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/raw/tech-round-book.png",
+      "sha256": "ac838e4709b0bf1faa34af29641260a740099519e3cd460f0285a3a4b1dd87df",
+      "width": 1774,
+      "height": 887,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-round/sheet.png",
+      "sha256": "4f859404bc27cfb0d8a1523be44d3c278f78f1e3a6d09f81a4001870d0861e1f",
+      "width": 1080,
+      "height": 1080,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "public/ui-icons/tech/recipeDiscount.webp",
+      "sha256": "e4e29b08c912176af0a2b2e81ce1481cdd50dca3981359784d32b5975fdd8aaf",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ],
+      "bounds": [
+        24,
+        6,
+        49,
+        84
+      ],
+      "radius": 43.3417,
+      "group": "general",
+      "badge": "bulb",
+      "subjectBounds": [
+        24,
+        6,
+        49,
+        70
+      ],
+      "badgeBounds": [
+        34,
+        54,
+        28,
+        36
+      ],
+      "overlap": 466
+    },
+    {
+      "path": "public/ui-icons/tech/appraisal.webp",
+      "sha256": "10890a62755f1665e36284d612c3910bc9db8101c33c05ea4c01f99deadd86dc",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ],
+      "bounds": [
+        24,
+        6,
+        49,
+        84
+      ],
+      "radius": 43.3417,
+      "group": "general",
+      "badge": "gem",
+      "subjectBounds": [
+        24,
+        6,
+        49,
+        70
+      ],
+      "badgeBounds": [
+        30,
+        60,
+        36,
+        30
+      ],
+      "overlap": 409
+    },
+    {
+      "path": "public/ui-icons/tech/delegation.webp",
+      "sha256": "859e7224dc07a9f07c22a7af66a16ebf78063b090a3296922dcbb797cfd7d9c0",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ],
+      "bounds": [
+        24,
+        6,
+        49,
+        84
+      ],
+      "radius": 43.3417,
+      "group": "general",
+      "badge": "clock",
+      "subjectBounds": [
+        24,
+        6,
+        49,
+        70
+      ],
+      "badgeBounds": [
+        31,
+        54,
+        35,
+        36
+      ],
+      "overlap": 565
+    },
+    {
+      "path": "public/ui-icons/tech/basicResearchRate.webp",
+      "sha256": "a7a0300268cecc4119a744021ec167ae08e27d6ab4a6537fbd98883ad92d25f4",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ],
+      "bounds": [
+        24,
+        6,
+        49,
+        84
+      ],
+      "radius": 43.3417,
+      "group": "general",
+      "badge": "flask",
+      "subjectBounds": [
+        24,
+        6,
+        49,
+        70
+      ],
+      "badgeBounds": [
+        35,
+        54,
+        27,
+        36
+      ],
+      "overlap": 350
+    },
+    {
+      "path": "public/ui-icons/tech/cropBuy.webp",
+      "sha256": "3de2aba3f75f8a51f0cddb3c296008333d1dcd19c9a7f6b071f0ca3ca5e8097a",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ],
+      "bounds": [
+        12,
+        6,
+        73,
+        84
+      ],
+      "radius": 42.006,
+      "group": "crop",
+      "badge": "discount",
+      "subjectBounds": [
+        12,
+        6,
+        73,
+        70
+      ],
+      "badgeBounds": [
+        30,
+        57,
+        36,
+        33
+      ],
+      "overlap": 486
+    },
+    {
+      "path": "public/ui-icons/tech/cropUpgrade.webp",
+      "sha256": "aae487768b13e6de9964bd9b0df8ecef232ba9086f96149579d393fcf856d9f2",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ],
+      "bounds": [
+        12,
+        6,
+        73,
+        84
+      ],
+      "radius": 42.8077,
+      "group": "crop",
+      "badge": "tools",
+      "subjectBounds": [
+        12,
+        6,
+        73,
+        70
+      ],
+      "badgeBounds": [
+        30,
+        58,
+        36,
+        32
+      ],
+      "overlap": 409
+    },
+    {
+      "path": "public/ui-icons/tech/cropYield.webp",
+      "sha256": "4dd70ec32ce7a898e847e16c3e3bd9f3c7d410d4dcd4e1ffa1e74ae6dd229feb",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ],
+      "bounds": [
+        12,
+        6,
+        73,
+        84
+      ],
+      "radius": 42.006,
+      "group": "crop",
+      "badge": "arrow",
+      "subjectBounds": [
+        12,
+        6,
+        73,
+        70
+      ],
+      "badgeBounds": [
+        32,
+        54,
+        32,
+        36
+      ],
+      "overlap": 448
+    },
+    {
+      "path": "public/ui-icons/tech/cropProcessing.webp",
+      "sha256": "e0c3b6ca0ec21d3ae0041c1f2ede95a4c18fd76cd0bc7d457ce3358a021206b2",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ],
+      "bounds": [
+        12,
+        6,
+        73,
+        84
+      ],
+      "radius": 41.7433,
+      "group": "crop",
+      "badge": "gear",
+      "subjectBounds": [
+        12,
+        6,
+        73,
+        70
+      ],
+      "badgeBounds": [
+        30,
+        54,
+        36,
+        36
+      ],
+      "overlap": 485
+    },
+    {
+      "path": "public/ui-icons/tech/cropCycle.webp",
+      "sha256": "7165e4248db10e1ed68bfe95fe56719f8709c6c11f2a83783f65bf7346b9e90f",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ],
+      "bounds": [
+        12,
+        6,
+        73,
+        84
+      ],
+      "radius": 41.8629,
+      "group": "crop",
+      "badge": "clock",
+      "subjectBounds": [
+        12,
+        6,
+        73,
+        70
+      ],
+      "badgeBounds": [
+        31,
+        54,
+        35,
+        36
+      ],
+      "overlap": 610
+    },
+    {
+      "path": "public/ui-icons/tech/cropRefining.webp",
+      "sha256": "0054c21f1b2397ffb98a21c52ccaf882f74e15cc6ee13fe357bcf68ff194f626",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ],
+      "bounds": [
+        12,
+        6,
+        73,
+        84
+      ],
+      "radius": 43.0639,
+      "group": "crop",
+      "badge": "star",
+      "subjectBounds": [
+        12,
+        6,
+        73,
+        70
+      ],
+      "badgeBounds": [
+        30,
+        57,
+        36,
+        33
+      ],
+      "overlap": 395
+    },
+    {
+      "path": "public/ui-icons/tech/cropLines.webp",
+      "sha256": "ae3c3b541af242f50d49098327ff2cb62b3cdbea90d87842bfe50f1d86086825",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ],
+      "bounds": [
+        12,
+        6,
+        73,
+        84
+      ],
+      "radius": 41.8629,
+      "group": "crop",
+      "badge": "plus",
+      "subjectBounds": [
+        12,
+        6,
+        73,
+        70
+      ],
+      "badgeBounds": [
+        30,
+        54,
+        36,
+        36
+      ],
+      "overlap": 531
+    },
+    {
+      "path": "public/ui-icons/tech/livestockBuy.webp",
+      "sha256": "51874f97a33ffcd48759de67f903efc76f284c3ab75d0044ddea7bccc61fa7b6",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ],
+      "bounds": [
+        11,
+        6,
+        75,
+        84
+      ],
+      "radius": 43.7321,
+      "group": "livestock",
+      "badge": "discount",
+      "subjectBounds": [
+        11,
+        6,
+        75,
+        70
+      ],
+      "badgeBounds": [
+        30,
+        57,
+        36,
+        33
+      ],
+      "overlap": 513
+    },
+    {
+      "path": "public/ui-icons/tech/livestockUpgrade.webp",
+      "sha256": "933be43747b30de7354172b17f7765c987dadc72d363253f7beba317dd1c423e",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ],
+      "bounds": [
+        11,
+        6,
+        75,
+        84
+      ],
+      "radius": 43.7321,
+      "group": "livestock",
+      "badge": "tools",
+      "subjectBounds": [
+        11,
+        6,
+        75,
+        70
+      ],
+      "badgeBounds": [
+        30,
+        58,
+        36,
+        32
+      ],
+      "overlap": 410
+    },
+    {
+      "path": "public/ui-icons/tech/livestockYield.webp",
+      "sha256": "ccecfd6a23aec8e530000e46d96dc57ff8b9bc9bb91c59ba65e8feeac42cd549",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ],
+      "bounds": [
+        11,
+        6,
+        75,
+        84
+      ],
+      "radius": 43.7321,
+      "group": "livestock",
+      "badge": "arrow",
+      "subjectBounds": [
+        11,
+        6,
+        75,
+        70
+      ],
+      "badgeBounds": [
+        32,
+        54,
+        32,
+        36
+      ],
+      "overlap": 456
+    },
+    {
+      "path": "public/ui-icons/tech/livestockProcessing.webp",
+      "sha256": "94d97ab2d7ab40e5d07df796028d771b29fbab4028916e94c11444b8b943f92b",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ],
+      "bounds": [
+        11,
+        6,
+        75,
+        84
+      ],
+      "radius": 43.7321,
+      "group": "livestock",
+      "badge": "gear",
+      "subjectBounds": [
+        11,
+        6,
+        75,
+        70
+      ],
+      "badgeBounds": [
+        30,
+        54,
+        36,
+        36
+      ],
+      "overlap": 520
+    },
+    {
+      "path": "public/ui-icons/tech/livestockCycle.webp",
+      "sha256": "de09c4005ffe90f92f7ad09b0f3e4882fa342f57d74020212ec40b71273f62fa",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ],
+      "bounds": [
+        11,
+        6,
+        75,
+        84
+      ],
+      "radius": 43.7321,
+      "group": "livestock",
+      "badge": "clock",
+      "subjectBounds": [
+        11,
+        6,
+        75,
+        70
+      ],
+      "badgeBounds": [
+        31,
+        54,
+        35,
+        36
+      ],
+      "overlap": 643
+    },
+    {
+      "path": "public/ui-icons/tech/livestockRefining.webp",
+      "sha256": "021ead30a9ae0545c6b124cb92501d809138db2a83a0026ebd1fd74a315c5161",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ],
+      "bounds": [
+        11,
+        6,
+        75,
+        84
+      ],
+      "radius": 43.7321,
+      "group": "livestock",
+      "badge": "star",
+      "subjectBounds": [
+        11,
+        6,
+        75,
+        70
+      ],
+      "badgeBounds": [
+        30,
+        57,
+        36,
+        33
+      ],
+      "overlap": 418
+    },
+    {
+      "path": "public/ui-icons/tech/livestockLines.webp",
+      "sha256": "bdae0bdc23079811922d009c11d209a1e572c7d5dee06ef65c3bfc14685e5d79",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ],
+      "bounds": [
+        11,
+        6,
+        75,
+        84
+      ],
+      "radius": 43.7321,
+      "group": "livestock",
+      "badge": "plus",
+      "subjectBounds": [
+        11,
+        6,
+        75,
+        70
+      ],
+      "badgeBounds": [
+        30,
+        54,
+        36,
+        36
+      ],
+      "overlap": 566
+    },
+    {
+      "path": "public/ui-icons/tech/fishBuy.webp",
+      "sha256": "e31f372cd450badcbddb96abbde6acb195d96ec14bebe074cc91ccccf568f150",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ],
+      "bounds": [
+        12,
+        6,
+        73,
+        84
+      ],
+      "radius": 44.1192,
+      "group": "fish",
+      "badge": "discount",
+      "subjectBounds": [
+        12,
+        6,
+        73,
+        70
+      ],
+      "badgeBounds": [
+        30,
+        57,
+        36,
+        33
+      ],
+      "overlap": 494
+    },
+    {
+      "path": "public/ui-icons/tech/fishUpgrade.webp",
+      "sha256": "7eeed330bb0faed2fb48a1de1a8cec6517b13e36dc422b73c966ec888eee9b2a",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ],
+      "bounds": [
+        12,
+        6,
+        73,
+        84
+      ],
+      "radius": 44.1192,
+      "group": "fish",
+      "badge": "tools",
+      "subjectBounds": [
+        12,
+        6,
+        73,
+        70
+      ],
+      "badgeBounds": [
+        30,
+        58,
+        36,
+        32
+      ],
+      "overlap": 410
+    },
+    {
+      "path": "public/ui-icons/tech/fishYield.webp",
+      "sha256": "a98fd9d0e9dc268a59f5a64d285bf9f679501cc66147ce66d363a875cf7d4c2a",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ],
+      "bounds": [
+        12,
+        6,
+        73,
+        84
+      ],
+      "radius": 44.1192,
+      "group": "fish",
+      "badge": "arrow",
+      "subjectBounds": [
+        12,
+        6,
+        73,
+        70
+      ],
+      "badgeBounds": [
+        32,
+        54,
+        32,
+        36
+      ],
+      "overlap": 452
+    },
+    {
+      "path": "public/ui-icons/tech/fishProcessing.webp",
+      "sha256": "b96d1693efc64109ff05276639a9148d1d2125a61ff322203db9aae4ed9204c2",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ],
+      "bounds": [
+        12,
+        6,
+        73,
+        84
+      ],
+      "radius": 44.1192,
+      "group": "fish",
+      "badge": "gear",
+      "subjectBounds": [
+        12,
+        6,
+        73,
+        70
+      ],
+      "badgeBounds": [
+        30,
+        54,
+        36,
+        36
+      ],
+      "overlap": 496
+    },
+    {
+      "path": "public/ui-icons/tech/fishCycle.webp",
+      "sha256": "e6e7b1375fd299fcbe9e76d433024c06e39a05167232c0a20122187a7e6db8ed",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ],
+      "bounds": [
+        12,
+        6,
+        73,
+        84
+      ],
+      "radius": 44.1192,
+      "group": "fish",
+      "badge": "clock",
+      "subjectBounds": [
+        12,
+        6,
+        73,
+        70
+      ],
+      "badgeBounds": [
+        31,
+        54,
+        35,
+        36
+      ],
+      "overlap": 621
+    },
+    {
+      "path": "public/ui-icons/tech/fishRefining.webp",
+      "sha256": "57ca80860cfc555537972860eaa8fae7902f15c7bd8050e1e6f9ee4de67e06f6",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ],
+      "bounds": [
+        12,
+        6,
+        73,
+        84
+      ],
+      "radius": 44.1192,
+      "group": "fish",
+      "badge": "star",
+      "subjectBounds": [
+        12,
+        6,
+        73,
+        70
+      ],
+      "badgeBounds": [
+        30,
+        57,
+        36,
+        33
+      ],
+      "overlap": 403
+    },
+    {
+      "path": "public/ui-icons/tech/fishLines.webp",
+      "sha256": "874dec4b484aa0c48b95cf2ca69daf39f0faf48f03fb850e5df82ca8d0731fd7",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ],
+      "bounds": [
+        12,
+        6,
+        73,
+        84
+      ],
+      "radius": 44.1192,
+      "group": "fish",
+      "badge": "plus",
+      "subjectBounds": [
+        12,
+        6,
+        73,
+        70
+      ],
+      "badgeBounds": [
+        30,
+        54,
+        36,
+        36
+      ],
+      "overlap": 542
+    },
+    {
+      "path": "public/ui-icons/tech/miningBuy.webp",
+      "sha256": "24473da6ba5294ed0729f8890a26b023c22542c10f908c07c204175f46d4c015",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ],
+      "bounds": [
+        13,
+        6,
+        70,
+        84
+      ],
+      "radius": 42.006,
+      "group": "mining",
+      "badge": "discount",
+      "subjectBounds": [
+        13,
+        6,
+        70,
+        70
+      ],
+      "badgeBounds": [
+        30,
+        57,
+        36,
+        33
+      ],
+      "overlap": 492
+    },
+    {
+      "path": "public/ui-icons/tech/miningUpgrade.webp",
+      "sha256": "9acf0dc4731136a8c1def5194970b96c79c802a165f9641e908956fdc6bfe789",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ],
+      "bounds": [
+        13,
+        6,
+        70,
+        84
+      ],
+      "radius": 42.8077,
+      "group": "mining",
+      "badge": "tools",
+      "subjectBounds": [
+        13,
+        6,
+        70,
+        70
+      ],
+      "badgeBounds": [
+        30,
+        58,
+        36,
+        32
+      ],
+      "overlap": 407
+    },
+    {
+      "path": "public/ui-icons/tech/miningYield.webp",
+      "sha256": "409684af9a091e62296eb29179a5b7f52bca8ffe91f38e08469e7c88474ab984",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ],
+      "bounds": [
+        13,
+        6,
+        70,
+        84
+      ],
+      "radius": 42.006,
+      "group": "mining",
+      "badge": "arrow",
+      "subjectBounds": [
+        13,
+        6,
+        70,
+        70
+      ],
+      "badgeBounds": [
+        32,
+        54,
+        32,
+        36
+      ],
+      "overlap": 449
+    },
+    {
+      "path": "public/ui-icons/tech/miningProcessing.webp",
+      "sha256": "5b1fee0529969835173877c063b2a6f2d2bcad6a88f156d4f3d5d7f332b49aee",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ],
+      "bounds": [
+        13,
+        6,
+        70,
+        84
+      ],
+      "radius": 41.7433,
+      "group": "mining",
+      "badge": "gear",
+      "subjectBounds": [
+        13,
+        6,
+        70,
+        70
+      ],
+      "badgeBounds": [
+        30,
+        54,
+        36,
+        36
+      ],
+      "overlap": 493
+    },
+    {
+      "path": "public/ui-icons/tech/miningCycle.webp",
+      "sha256": "cef3b1eb5d5bb148309b1c4561c2534295173979a2468df6a5dfd4ad971f9e0f",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ],
+      "bounds": [
+        13,
+        6,
+        70,
+        84
+      ],
+      "radius": 41.8629,
+      "group": "mining",
+      "badge": "clock",
+      "subjectBounds": [
+        13,
+        6,
+        70,
+        70
+      ],
+      "badgeBounds": [
+        31,
+        54,
+        35,
+        36
+      ],
+      "overlap": 617
+    },
+    {
+      "path": "public/ui-icons/tech/miningRefining.webp",
+      "sha256": "fac5c601e286cbdfe7714e051f7c1833c8314fac5b8c8a85aac72dea613c1c94",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ],
+      "bounds": [
+        13,
+        6,
+        70,
+        84
+      ],
+      "radius": 43.0639,
+      "group": "mining",
+      "badge": "star",
+      "subjectBounds": [
+        13,
+        6,
+        70,
+        70
+      ],
+      "badgeBounds": [
+        30,
+        57,
+        36,
+        33
+      ],
+      "overlap": 400
+    },
+    {
+      "path": "public/ui-icons/tech/miningLines.webp",
+      "sha256": "31e315b8c696cabc44ae9d6007214d38fadce2c215284693418a66f3eb1a271c",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ],
+      "bounds": [
+        13,
+        6,
+        70,
+        84
+      ],
+      "radius": 41.8629,
+      "group": "mining",
+      "badge": "plus",
+      "subjectBounds": [
+        13,
+        6,
+        70,
+        70
+      ],
+      "badgeBounds": [
+        30,
+        54,
+        36,
+        36
+      ],
+      "overlap": 539
+    },
+    {
+      "path": "public/ui-icons/tech/processorSpeed.webp",
+      "sha256": "f963e8d9c935314bd1ce18e9cdd876074dba903d452f39cec64e862644c5b1b5",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ],
+      "bounds": [
+        11,
+        6,
+        74,
+        84
+      ],
+      "radius": 44.3001,
+      "group": "processor",
+      "badge": "speed",
+      "subjectBounds": [
+        11,
+        6,
+        74,
+        70
+      ],
+      "badgeBounds": [
+        30,
+        63,
+        36,
+        27
+      ],
+      "overlap": 349
+    },
+    {
+      "path": "public/ui-icons/tech/processorLines.webp",
+      "sha256": "93b1744635441eae130060a4cf37085a17615d685bbb95d5ad9924911a517d3b",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ],
+      "bounds": [
+        11,
+        6,
+        74,
+        84
+      ],
+      "radius": 42.006,
+      "group": "processor",
+      "badge": "plus",
+      "subjectBounds": [
+        11,
+        6,
+        74,
+        70
+      ],
+      "badgeBounds": [
+        30,
+        54,
+        36,
+        36
+      ],
+      "overlap": 557
+    },
+    {
+      "path": "public/ui-icons/tech/refinerySpeed.webp",
+      "sha256": "6e46f30250da81027037c8c89d80520f15791fc78e7cf4739d13a29ae70d40c8",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ],
+      "bounds": [
+        14,
+        6,
+        68,
+        84
+      ],
+      "radius": 44.3001,
+      "group": "refinery",
+      "badge": "speed",
+      "subjectBounds": [
+        14,
+        6,
+        68,
+        70
+      ],
+      "badgeBounds": [
+        30,
+        63,
+        36,
+        27
+      ],
+      "overlap": 355
+    },
+    {
+      "path": "public/ui-icons/tech/refineryLines.webp",
+      "sha256": "0cb749f4fe39b5f15a1447266e2923676dba71803ea2bcc3e633096180555ff0",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ],
+      "bounds": [
+        14,
+        6,
+        68,
+        84
+      ],
+      "radius": 42.8077,
+      "group": "refinery",
+      "badge": "plus",
+      "subjectBounds": [
+        14,
+        6,
+        68,
+        70
+      ],
+      "badgeBounds": [
+        30,
+        54,
+        36,
+        36
+      ],
+      "overlap": 566
+    },
+    {
+      "path": "public/ui-icons/tech/marketForecast.webp",
+      "sha256": "588f81156ea81915974f951ff195730333a805078f33787ba2586a12fac470c3",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ],
+      "bounds": [
+        17,
+        6,
+        62,
+        84
+      ],
+      "radius": 41.7433,
+      "group": "market",
+      "badge": "eye",
+      "subjectBounds": [
+        17,
+        6,
+        62,
+        70
+      ],
+      "badgeBounds": [
+        30,
+        54,
+        36,
+        36
+      ],
+      "overlap": 644
+    },
+    {
+      "path": "public/ui-icons/tech/marketManipulation.webp",
+      "sha256": "9567f8270a6b649971d703cf1f0e34963e450b5d795d57d9a5415bdf9ac08982",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ],
+      "bounds": [
+        17,
+        6,
+        62,
+        84
+      ],
+      "radius": 41.8629,
+      "group": "market",
+      "badge": "refresh",
+      "subjectBounds": [
+        17,
+        6,
+        62,
+        70
+      ],
+      "badgeBounds": [
+        30,
+        55,
+        36,
+        35
+      ],
+      "overlap": 461
+    },
+    {
+      "path": "public/ui-icons/tech/marketPromotion.webp",
+      "sha256": "a0828ea7f27755359ab2f363dc1010a25235e73d99b1af671ee378a52bbbfc4e",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ],
+      "bounds": [
+        17,
+        6,
+        62,
+        84
+      ],
+      "radius": 42.006,
+      "group": "market",
+      "badge": "arrow",
+      "subjectBounds": [
+        17,
+        6,
+        62,
+        70
+      ],
+      "badgeBounds": [
+        32,
+        54,
+        32,
+        36
+      ],
+      "overlap": 456
+    },
+    {
+      "path": "public/ui-icons/tech/premiumSales.webp",
+      "sha256": "60228d25ed3c54075cebe27a50bbaa45b02c2f2b179a20985221e7b5f85fdafb",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ],
+      "bounds": [
+        17,
+        6,
+        62,
+        84
+      ],
+      "radius": 41.8629,
+      "group": "market",
+      "badge": "coin",
+      "subjectBounds": [
+        17,
+        6,
+        62,
+        70
+      ],
+      "badgeBounds": [
+        30,
+        54,
+        36,
+        36
+      ],
+      "overlap": 649
+    },
+    {
+      "path": "public/ui-icons/tech/merchantRestock.webp",
+      "sha256": "1b2c59d8fce751cddfeee89f75ec479f4e19265d47f9b5f52560dc3203f829ee",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ],
+      "bounds": [
+        15,
+        6,
+        66,
+        84
+      ],
+      "radius": 41.8629,
+      "group": "merchant",
+      "badge": "refresh",
+      "subjectBounds": [
+        15,
+        6,
+        66,
+        70
+      ],
+      "badgeBounds": [
+        30,
+        55,
+        36,
+        35
+      ],
+      "overlap": 424
+    },
+    {
+      "path": "public/ui-icons/tech/merchantBargaining.webp",
+      "sha256": "a65068f2e8a02412ac9534e0f7313c62cc786a37e74748568caab101a67951f5",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ],
+      "bounds": [
+        15,
+        6,
+        66,
+        84
+      ],
+      "radius": 42.006,
+      "group": "merchant",
+      "badge": "discount",
+      "subjectBounds": [
+        15,
+        6,
+        66,
+        70
+      ],
+      "badgeBounds": [
+        30,
+        57,
+        36,
+        33
+      ],
+      "overlap": 395
+    },
+    {
+      "path": "public/ui-icons/tech/orderExpansion.webp",
+      "sha256": "d92fdbc135348c46919ae6d8a362cc8180a8ee54039408b57004a00702b0e0f1",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ],
+      "bounds": [
+        19,
+        6,
+        59,
+        84
+      ],
+      "radius": 41.8629,
+      "group": "order",
+      "badge": "plus",
+      "subjectBounds": [
+        19,
+        6,
+        59,
+        70
+      ],
+      "badgeBounds": [
+        30,
+        54,
+        36,
+        36
+      ],
+      "overlap": 566
+    },
+    {
+      "path": "public/ui-icons/tech/orderNegotiation.webp",
+      "sha256": "a66db9c573363dda009a42c50d5b0c8fb4a25a957bc1d578f8dc0c27e93a57a3",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ],
+      "bounds": [
+        19,
+        6,
+        59,
+        84
+      ],
+      "radius": 41.8629,
+      "group": "order",
+      "badge": "refresh",
+      "subjectBounds": [
+        19,
+        6,
+        59,
+        70
+      ],
+      "badgeBounds": [
+        30,
+        55,
+        36,
+        35
+      ],
+      "overlap": 461
+    },
+    {
+      "path": "public/ui-icons/tech/orderPremium.webp",
+      "sha256": "57c6fcd40dfd4c9531ed7095208005a91b9db71da62ae084ed4d1134c7848353",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha": [
+        0,
+        255
+      ],
+      "bounds": [
+        19,
+        6,
+        59,
+        84
+      ],
+      "radius": 41.8629,
+      "group": "order",
+      "badge": "coin",
+      "subjectBounds": [
+        19,
+        6,
+        59,
+        70
+      ],
+      "badgeBounds": [
+        30,
+        54,
+        36,
+        36
+      ],
+      "overlap": 649
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-round/uniform.png",
+      "sha256": "816280a989723a8475e0c7de18446396543d223fbc1064497da0c711b49128b1",
+      "width": 680,
+      "height": 780,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-round/grid.png",
+      "sha256": "a198dbd8b7ce79c6952d305a8adc2d58be671dcc9268ebeb083905b26cf9dfb2",
+      "width": 1040,
+      "height": 780,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-round/bright.png",
+      "sha256": "e1a01089fc10d2a558d60a4d166050eaa964239cc9808a8dcf026ab9cd639b8e",
+      "width": 1040,
+      "height": 780,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-round/small.png",
+      "sha256": "27599f946cd7ff1ca839f0a08151377dcd29bcbb98fdbb85b37eb0c2b2aff817",
+      "width": 658,
+      "height": 420,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-round/raw.png",
+      "sha256": "2180fcb46cc68ad0a4d3373f0527b8ad0d16e2f49dbace28c9d9d20feb8062ca",
+      "width": 700,
+      "height": 1000,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-round/zoom.png",
+      "sha256": "f8ceddb577777d5a9774aae1d4028643f8f380eab79b31ed7b22c40a5a98a0f1",
+      "width": 1372,
+      "height": 1960,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/raw/tech-round.json",
+      "sha256": "bd4caab2f9a561b0fbeb9be9c9232c55e067e2861210c15814f057c2f6fa05b9"
+    },
+    {
+      "path": "scripts/export-tech-round.mjs",
+      "sha256": "d1d6a1d9e0edeb1fddeb9268a9ae498ad04130d233d4883ef1dd9b07c168f6b3"
+    }
+  ]
+}

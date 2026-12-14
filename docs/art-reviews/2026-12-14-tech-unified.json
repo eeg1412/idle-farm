@@ -1,5 +1,6 @@
 {
   "note": "证据图仅本地保存",
+  "status": "用户否定本版圆底上的视觉重心，全部 45 项退回重绘。历史 WebP 路径仅用于追溯，draft 为复现目标，本次归档未运行导出。",
   "generator": "docs/art-reviews/2026-12-14-tech-unified.md",
   "labels": [
     "通用",
@@ -130,7 +131,8 @@
       "hasAlpha": true
     },
     {
-      "path": "public/ui-icons/tech/recipeDiscount.webp",
+      "historicalPath": "public/ui-icons/tech/recipeDiscount.webp",
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-unified/draft/recipeDiscount.webp",
       "sha256": "c33a021dcff67ef5086051d580be5c89b8213ac93beebd2bd1ef706ab98af5c6",
       "width": 96,
       "height": 96,
@@ -142,7 +144,8 @@
       ]
     },
     {
-      "path": "public/ui-icons/tech/appraisal.webp",
+      "historicalPath": "public/ui-icons/tech/appraisal.webp",
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-unified/draft/appraisal.webp",
       "sha256": "cd0287c7dadec9a5db7b86881406ed324643a6d12e3a5701912732bfe1f74185",
       "width": 96,
       "height": 96,
@@ -154,7 +157,8 @@
       ]
     },
     {
-      "path": "public/ui-icons/tech/delegation.webp",
+      "historicalPath": "public/ui-icons/tech/delegation.webp",
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-unified/draft/delegation.webp",
       "sha256": "b3281901a40a0ff2892499ff354baf05bc852bb5baabf867ae9f3c0eade9cf94",
       "width": 96,
       "height": 96,
@@ -166,7 +170,8 @@
       ]
     },
     {
-      "path": "public/ui-icons/tech/basicResearchRate.webp",
+      "historicalPath": "public/ui-icons/tech/basicResearchRate.webp",
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-unified/draft/basicResearchRate.webp",
       "sha256": "0872e23e8dbdfe50f717c726edc859a9496af99c55e1a32b5d0bf24e49b5930d",
       "width": 96,
       "height": 96,
@@ -178,7 +183,8 @@
       ]
     },
     {
-      "path": "public/ui-icons/tech/cropBuy.webp",
+      "historicalPath": "public/ui-icons/tech/cropBuy.webp",
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-unified/draft/cropBuy.webp",
       "sha256": "bd790b4f95a6a14730f5cea60d44929571eb2042be64f484a3d881ed749876c7",
       "width": 96,
       "height": 96,
@@ -190,7 +196,8 @@
       ]
     },
     {
-      "path": "public/ui-icons/tech/cropUpgrade.webp",
+      "historicalPath": "public/ui-icons/tech/cropUpgrade.webp",
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-unified/draft/cropUpgrade.webp",
       "sha256": "50159a18a1a56c732259cd625f667e2a26dba0190acf82c499a026bd92edef1e",
       "width": 96,
       "height": 96,
@@ -202,7 +209,8 @@
       ]
     },
     {
-      "path": "public/ui-icons/tech/cropYield.webp",
+      "historicalPath": "public/ui-icons/tech/cropYield.webp",
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-unified/draft/cropYield.webp",
       "sha256": "770667750eb15aa951ecccaaee6ca856acac1debef4150d6fd391f800742dcc6",
       "width": 96,
       "height": 96,
@@ -214,7 +222,8 @@
       ]
     },
     {
-      "path": "public/ui-icons/tech/cropProcessing.webp",
+      "historicalPath": "public/ui-icons/tech/cropProcessing.webp",
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-unified/draft/cropProcessing.webp",
       "sha256": "79ae5a21220511374558afb2a7f40c938dd87e869ff1048e203f1ff5467ac305",
       "width": 96,
       "height": 96,
@@ -226,7 +235,8 @@
       ]
     },
     {
-      "path": "public/ui-icons/tech/cropCycle.webp",
+      "historicalPath": "public/ui-icons/tech/cropCycle.webp",
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-unified/draft/cropCycle.webp",
       "sha256": "9ccaa4bc23b28f474d3155f8c640d5068ccdbfc67b78124500b62f8760768084",
       "width": 96,
       "height": 96,
@@ -238,7 +248,8 @@
       ]
     },
     {
-      "path": "public/ui-icons/tech/cropRefining.webp",
+      "historicalPath": "public/ui-icons/tech/cropRefining.webp",
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-unified/draft/cropRefining.webp",
       "sha256": "f0b68d7fa573742e34c028ef6fc0f80877b30ec1e9cc372707ff5d4521f22d5f",
       "width": 96,
       "height": 96,
@@ -250,7 +261,8 @@
       ]
     },
     {
-      "path": "public/ui-icons/tech/cropLines.webp",
+      "historicalPath": "public/ui-icons/tech/cropLines.webp",
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-unified/draft/cropLines.webp",
       "sha256": "c14038115dbc2dfd37aafa4e5ab30ef5bf35a95f5d14124f34be017f58c96ad7",
       "width": 96,
       "height": 96,
@@ -262,7 +274,8 @@
       ]
     },
     {
-      "path": "public/ui-icons/tech/livestockBuy.webp",
+      "historicalPath": "public/ui-icons/tech/livestockBuy.webp",
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-unified/draft/livestockBuy.webp",
       "sha256": "79f62a14ce4e91cbab441d285a677fcebeb8f801204d0114f8b818f8b1b64cdd",
       "width": 96,
       "height": 96,
@@ -274,7 +287,8 @@
       ]
     },
     {
-      "path": "public/ui-icons/tech/livestockUpgrade.webp",
+      "historicalPath": "public/ui-icons/tech/livestockUpgrade.webp",
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-unified/draft/livestockUpgrade.webp",
       "sha256": "6e860f650766f0864f8f875f90be923ec37f7f50b36d0d61680d26ec4a5dd654",
       "width": 96,
       "height": 96,
@@ -286,7 +300,8 @@
       ]
     },
     {
-      "path": "public/ui-icons/tech/livestockYield.webp",
+      "historicalPath": "public/ui-icons/tech/livestockYield.webp",
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-unified/draft/livestockYield.webp",
       "sha256": "cb49ac15db7bce8d69dc808e5bb9980d45eb24852e5ea96efefa8d10839ce890",
       "width": 96,
       "height": 96,
@@ -298,7 +313,8 @@
       ]
     },
     {
-      "path": "public/ui-icons/tech/livestockProcessing.webp",
+      "historicalPath": "public/ui-icons/tech/livestockProcessing.webp",
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-unified/draft/livestockProcessing.webp",
       "sha256": "681b46f6aef0ceba73af620414b3176697cdfd4932e6662e2672a06a547e8f42",
       "width": 96,
       "height": 96,
@@ -310,7 +326,8 @@
       ]
     },
     {
-      "path": "public/ui-icons/tech/livestockCycle.webp",
+      "historicalPath": "public/ui-icons/tech/livestockCycle.webp",
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-unified/draft/livestockCycle.webp",
       "sha256": "286968380aaa22c5ca3f0b7ec8f4d38d68d88bf027f930ae346bcf69fff0bb72",
       "width": 96,
       "height": 96,
@@ -322,7 +339,8 @@
       ]
     },
     {
-      "path": "public/ui-icons/tech/livestockRefining.webp",
+      "historicalPath": "public/ui-icons/tech/livestockRefining.webp",
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-unified/draft/livestockRefining.webp",
       "sha256": "409dde3490311bb097759aea7f6dc494add67d1b0dc012a024e643da2ceb37a5",
       "width": 96,
       "height": 96,
@@ -334,7 +352,8 @@
       ]
     },
     {
-      "path": "public/ui-icons/tech/livestockLines.webp",
+      "historicalPath": "public/ui-icons/tech/livestockLines.webp",
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-unified/draft/livestockLines.webp",
       "sha256": "302e018bab019a61bb83790cbcedb18f61db9c82854af2367f305e526e4d3345",
       "width": 96,
       "height": 96,
@@ -346,7 +365,8 @@
       ]
     },
     {
-      "path": "public/ui-icons/tech/fishBuy.webp",
+      "historicalPath": "public/ui-icons/tech/fishBuy.webp",
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-unified/draft/fishBuy.webp",
       "sha256": "567b367c59765c706a9f11f2a61ae96c746d3cb1f2cefe27c2ccec262ab17e5a",
       "width": 96,
       "height": 96,
@@ -358,7 +378,8 @@
       ]
     },
     {
-      "path": "public/ui-icons/tech/fishUpgrade.webp",
+      "historicalPath": "public/ui-icons/tech/fishUpgrade.webp",
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-unified/draft/fishUpgrade.webp",
       "sha256": "cf9fd0b4bd4238422df8f1886a3ea0975343aacc538331f3032970a132e9e892",
       "width": 96,
       "height": 96,
@@ -370,7 +391,8 @@
       ]
     },
     {
-      "path": "public/ui-icons/tech/fishYield.webp",
+      "historicalPath": "public/ui-icons/tech/fishYield.webp",
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-unified/draft/fishYield.webp",
       "sha256": "29363f50d9cdb4b0c796dccd297cb53923a04a924a510d0870f81bde4f64c8f8",
       "width": 96,
       "height": 96,
@@ -382,7 +404,8 @@
       ]
     },
     {
-      "path": "public/ui-icons/tech/fishProcessing.webp",
+      "historicalPath": "public/ui-icons/tech/fishProcessing.webp",
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-unified/draft/fishProcessing.webp",
       "sha256": "3ee7c00fa00e7aa1578f9aaebe08f88c5019c90524af6020e9c87663ef401276",
       "width": 96,
       "height": 96,
@@ -394,7 +417,8 @@
       ]
     },
     {
-      "path": "public/ui-icons/tech/fishCycle.webp",
+      "historicalPath": "public/ui-icons/tech/fishCycle.webp",
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-unified/draft/fishCycle.webp",
       "sha256": "473f38d1dacec921354214fb9c4a64a07fb4f63ff22bb792a1948f97c1d38b45",
       "width": 96,
       "height": 96,
@@ -406,7 +430,8 @@
       ]
     },
     {
-      "path": "public/ui-icons/tech/fishRefining.webp",
+      "historicalPath": "public/ui-icons/tech/fishRefining.webp",
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-unified/draft/fishRefining.webp",
       "sha256": "aba05af583215fd5c28b9dac1c5ff36b0edfb9d033e6d08c691d590dc808fe4e",
       "width": 96,
       "height": 96,
@@ -418,7 +443,8 @@
       ]
     },
     {
-      "path": "public/ui-icons/tech/fishLines.webp",
+      "historicalPath": "public/ui-icons/tech/fishLines.webp",
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-unified/draft/fishLines.webp",
       "sha256": "89bbe39fa4386dcec2717acc06fd8f5c5461150f700126c4612630b2c0bf3d15",
       "width": 96,
       "height": 96,
@@ -430,7 +456,8 @@
       ]
     },
     {
-      "path": "public/ui-icons/tech/miningBuy.webp",
+      "historicalPath": "public/ui-icons/tech/miningBuy.webp",
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-unified/draft/miningBuy.webp",
       "sha256": "dab440c9f5db8f6907e5a0b001d97b1c28d9347da26a98b388360bfb28e9aa13",
       "width": 96,
       "height": 96,
@@ -442,7 +469,8 @@
       ]
     },
     {
-      "path": "public/ui-icons/tech/miningUpgrade.webp",
+      "historicalPath": "public/ui-icons/tech/miningUpgrade.webp",
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-unified/draft/miningUpgrade.webp",
       "sha256": "1136b4e9655939db25283946ff28b159a2279a8dbb29ad7e726102d86e802077",
       "width": 96,
       "height": 96,
@@ -454,7 +482,8 @@
       ]
     },
     {
-      "path": "public/ui-icons/tech/miningYield.webp",
+      "historicalPath": "public/ui-icons/tech/miningYield.webp",
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-unified/draft/miningYield.webp",
       "sha256": "24702966a2713153279f853f972db9b1a4fe4a909b8bfc8f84a5eb82f418f7c3",
       "width": 96,
       "height": 96,
@@ -466,7 +495,8 @@
       ]
     },
     {
-      "path": "public/ui-icons/tech/miningProcessing.webp",
+      "historicalPath": "public/ui-icons/tech/miningProcessing.webp",
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-unified/draft/miningProcessing.webp",
       "sha256": "c5646e43e1206e2b9cb615b66604ee5cefe4c7b04ddd048d0f216e9978c43dc6",
       "width": 96,
       "height": 96,
@@ -478,7 +508,8 @@
       ]
     },
     {
-      "path": "public/ui-icons/tech/miningCycle.webp",
+      "historicalPath": "public/ui-icons/tech/miningCycle.webp",
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-unified/draft/miningCycle.webp",
       "sha256": "30e8feb09146b3db6c22fe0d05557c08c090493f1200a3fd87f2c70bc0457080",
       "width": 96,
       "height": 96,
@@ -490,7 +521,8 @@
       ]
     },
     {
-      "path": "public/ui-icons/tech/miningRefining.webp",
+      "historicalPath": "public/ui-icons/tech/miningRefining.webp",
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-unified/draft/miningRefining.webp",
       "sha256": "388829fe58ac6d7d8a4f721b888328f866c68a7e6aa550e80c4250a470137d3a",
       "width": 96,
       "height": 96,
@@ -502,7 +534,8 @@
       ]
     },
     {
-      "path": "public/ui-icons/tech/miningLines.webp",
+      "historicalPath": "public/ui-icons/tech/miningLines.webp",
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-unified/draft/miningLines.webp",
       "sha256": "a994091e900680d32d5f2bcb5fc386dd88b87039d3971c85af90bf561372f60e",
       "width": 96,
       "height": 96,
@@ -514,7 +547,8 @@
       ]
     },
     {
-      "path": "public/ui-icons/tech/processorSpeed.webp",
+      "historicalPath": "public/ui-icons/tech/processorSpeed.webp",
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-unified/draft/processorSpeed.webp",
       "sha256": "48d966100b7ab495433648b07b1ce85a765b02efd6864e0a6c10b8f49a6e43cd",
       "width": 96,
       "height": 96,
@@ -526,7 +560,8 @@
       ]
     },
     {
-      "path": "public/ui-icons/tech/processorLines.webp",
+      "historicalPath": "public/ui-icons/tech/processorLines.webp",
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-unified/draft/processorLines.webp",
       "sha256": "55ae75f1673c1a03cb8442be84639642d6dc75763b83b43e6d612b1e9c6043f4",
       "width": 96,
       "height": 96,
@@ -538,7 +573,8 @@
       ]
     },
     {
-      "path": "public/ui-icons/tech/refinerySpeed.webp",
+      "historicalPath": "public/ui-icons/tech/refinerySpeed.webp",
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-unified/draft/refinerySpeed.webp",
       "sha256": "7f124f882da3f7a6f56b78f2f21835003ac538e73b7c10ac8eb36122630578c7",
       "width": 96,
       "height": 96,
@@ -550,7 +586,8 @@
       ]
     },
     {
-      "path": "public/ui-icons/tech/refineryLines.webp",
+      "historicalPath": "public/ui-icons/tech/refineryLines.webp",
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-unified/draft/refineryLines.webp",
       "sha256": "a1b68d42cdb21214d916ccf433db9c8580481c7c84d84beb5a829f7ca1eab3f9",
       "width": 96,
       "height": 96,
@@ -562,7 +599,8 @@
       ]
     },
     {
-      "path": "public/ui-icons/tech/marketForecast.webp",
+      "historicalPath": "public/ui-icons/tech/marketForecast.webp",
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-unified/draft/marketForecast.webp",
       "sha256": "08e26ead45511d961e01881082a227db695d9124c4ed00393c43fb977f7c7056",
       "width": 96,
       "height": 96,
@@ -574,7 +612,8 @@
       ]
     },
     {
-      "path": "public/ui-icons/tech/marketManipulation.webp",
+      "historicalPath": "public/ui-icons/tech/marketManipulation.webp",
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-unified/draft/marketManipulation.webp",
       "sha256": "7f2daf64b791650771159016d482ae1ef2aa7d929e710f8ac01efa30373ea3c6",
       "width": 96,
       "height": 96,
@@ -586,7 +625,8 @@
       ]
     },
     {
-      "path": "public/ui-icons/tech/marketPromotion.webp",
+      "historicalPath": "public/ui-icons/tech/marketPromotion.webp",
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-unified/draft/marketPromotion.webp",
       "sha256": "621cda41421c8eb80782865e9efe9408a8d456c36dcf765d828b5b1c666f51d0",
       "width": 96,
       "height": 96,
@@ -598,7 +638,8 @@
       ]
     },
     {
-      "path": "public/ui-icons/tech/premiumSales.webp",
+      "historicalPath": "public/ui-icons/tech/premiumSales.webp",
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-unified/draft/premiumSales.webp",
       "sha256": "1d881b275d2968fcedd3cca64343a9552f72fe8262df435d7d97b4d0f8623412",
       "width": 96,
       "height": 96,
@@ -610,7 +651,8 @@
       ]
     },
     {
-      "path": "public/ui-icons/tech/merchantRestock.webp",
+      "historicalPath": "public/ui-icons/tech/merchantRestock.webp",
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-unified/draft/merchantRestock.webp",
       "sha256": "46c98b1f431f843f75b1b19628bd747332b7832077ab2f8f194d6801da103841",
       "width": 96,
       "height": 96,
@@ -622,7 +664,8 @@
       ]
     },
     {
-      "path": "public/ui-icons/tech/merchantBargaining.webp",
+      "historicalPath": "public/ui-icons/tech/merchantBargaining.webp",
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-unified/draft/merchantBargaining.webp",
       "sha256": "8417be9e78a52db9c7ac9297b7c7ff8ec926bcfe96c1c3ddcdc7d923794be18f",
       "width": 96,
       "height": 96,
@@ -634,7 +677,8 @@
       ]
     },
     {
-      "path": "public/ui-icons/tech/orderExpansion.webp",
+      "historicalPath": "public/ui-icons/tech/orderExpansion.webp",
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-unified/draft/orderExpansion.webp",
       "sha256": "257af87111f383da024b375e5d17b516a94764077efe30f75abdc951d6141977",
       "width": 96,
       "height": 96,
@@ -646,7 +690,8 @@
       ]
     },
     {
-      "path": "public/ui-icons/tech/orderNegotiation.webp",
+      "historicalPath": "public/ui-icons/tech/orderNegotiation.webp",
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-unified/draft/orderNegotiation.webp",
       "sha256": "38b7b12dff4339674fda337b36befa63aba3a9d682c0b9eea687654049f6ebb8",
       "width": 96,
       "height": 96,
@@ -658,7 +703,8 @@
       ]
     },
     {
-      "path": "public/ui-icons/tech/orderPremium.webp",
+      "historicalPath": "public/ui-icons/tech/orderPremium.webp",
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-unified/draft/orderPremium.webp",
       "sha256": "efac2c65c1ca18293dc5606c6df3421c158feaba77b6184aaef7d96570e930ab",
       "width": 96,
       "height": 96,
@@ -711,7 +757,8 @@
     },
     {
       "path": "scripts/export-tech-unified.mjs",
-      "sha256": "700cc95dc6308ea570fc0a79a877f0050a16a53e31a953416ce62a875726c89a"
+      "sha256": "bacd1d6441bc39a192af4abfaa68056c8ffaf09da2b5b1ac360073efffe7fecc",
+      "originalExportSha256": "700cc95dc6308ea570fc0a79a877f0050a16a53e31a953416ce62a875726c89a"
     }
   ]
 }

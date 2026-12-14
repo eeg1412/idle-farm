@@ -1,4 +1,6 @@
-# 2026-12-14 经营改良 45 项统一图标审阅
+# 2026-12-14 经营改良 45 项统一图标旧版归档
+
+**整版退回重绘。** 用户指出本版图标在圆底上的视觉重心不合要求。以下记录仅保留退回前的浅底静态审阅结果，未覆盖圆底构图。新版 45 张图沿用相同文件名，须按版本哈希区分。
 
 用户确认统一设计范围为全部 45 项。按组内主体一致、相同效果共用角标且尺寸、位置和描边一致的要求复查。[初版](2026-12-14-tech-industries.md)曾在同一产业内交替使用设施、原料与包装，用户指出风格不统一。此次同一产业的七项均采用一张设施主体。
 
@@ -33,11 +35,11 @@
 | 行脚商 | 货车 | 刷新、降价金币 | 通过 |
 | 订单 | 夹板 | 加号、刷新、金币 | 通过 |
 
-同组主体在各列的轮廓和落点一致。四产业逐列对齐，绿色上箭头与绿色加号可区分。料坊和工房双箭头的描边、尺寸和位置一致。降价金币与普通金币有无绿色下箭头的区别在 26 像素下仍可见，但箭头及钟针的细节减弱。市场、行脚商及订单的刷新符号统一。无退回项。
+同组主体在各列的轮廓和落点一致。四产业逐列对齐，绿色上箭头与绿色加号可区分。料坊和工房双箭头的描边、尺寸和位置一致。降价金币与普通金币有无绿色下箭头的区别在 26 像素下仍可见，但箭头及钟针的细节减弱。市场、行脚商及订单的刷新符号统一。
 
 市场主体按比例缩入 56×56，红白篷顶和柜台可辨。取每组首图角标区外像素的 Alpha 总和除以 255，市场约 2,421，工房约 2,320，十组中位数约 3,051。两组比中位数轻，浅底并排时可凭篷顶与炉火辨认。此项仅记录画面占比差异。
 
-[研究页](../../src/view/research-page.js)的 techArt 提供图标 ID，[画布](../../src/view/canvas-ui.js)的 techIconPaths 以 ID 定位 `ui-icons/tech/<科技键>.webp`。以上为源码核读。研究树、查找、前置与详情实际画布未验证，取得画布证据后复查。图像结论仅为内部审阅。
+旧版历史路径为 `public/ui-icons/tech/<科技键>.webp`。清单逐项保留 historicalPath 和旧版 WebP 哈希。研究树、查找、前置与详情实际画布未验证。
 
 ## 证据图仅本地保存
 
@@ -50,7 +52,9 @@
 | sizes.png | 左前五组、右后五组，每组由上至下 54、42、32、26 像素 | 3fe2ab6e459df23b266d0ad7d6596ef7bdf23abe919d2049449fb092947e6046 |
 | zoom.png | 最近邻两倍 | 9d96d45609aa6f3c5e46a122c42bc59254d08e3c9b0489fd3cc351a5a25078c4 |
 
-仓库根目录以 Node.js 模块模式运行下方合成脚本。分组文字使用 Windows 微软雅黑粗体，环境差异可改变文字像素。哈希变化时重新审阅。
+归档后的 `scripts/export-tech-unified.mjs` 只将旧版 WebP 写入上述证据目录的 `draft/`。清单中的 WebP 路径 path 为复现目标，原始版本哈希保持不变。清单中的脚本项以 originalExportSha256 记录旧导出脚本，以 sha256 记录归档脚本。归档时未运行旧版导出或证据合成。
+
+历史复现流程为在仓库根目录使用上述归档脚本从旧版原稿生成草稿，核对旧版 WebP 哈希后，以 Node.js 模块模式运行下方合成脚本。分组文字使用 Windows 微软雅黑粗体，环境差异可改变文字像素。哈希变化时重新审阅。
 
 ```js
 import sharp from 'sharp'
@@ -98,7 +102,7 @@ for(const [r,keys] of rows.entries()){
   const {data,info}=await sharp({text:{text:'<span foreground="#613816">'+labels[r]+'</span>',font:'Microsoft YaHei Bold 21',fontfile:'C:/Windows/Fonts/msyhbd.ttc',rgba:true}}).png().toBuffer({resolveWithObject:true})
   grid.push({input:data,left:54-Math.floor(info.width/2),top:r*108+54-Math.floor(info.height/2)})
   for(const [c,key] of keys.entries()){
-    const file='public/ui-icons/tech/'+key+'.webp'
+    const file=out+'draft/'+key+'.webp'
     await record(file)
     grid.push({input:readFileSync(file),left:110+c*110,top:r*108+6})
     for(const [size,dy] of [[54,0],[42,58],[32,104],[26,140]]){

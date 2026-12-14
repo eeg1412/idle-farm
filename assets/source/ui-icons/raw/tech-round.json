@@ -1,0 +1,52 @@
+{
+  "generator": "image_gen",
+  "transparent_background": true,
+  "prompts": {
+    "primary": "Use case: stylized-concept. One transparent PNG pixel art sprite sheet, 3 columns by 2 rows, landscape 1536x1024. TOP LEFT: sturdy open blue leather research tome with ivory pages, green sprout and blue flask drawings on the pages, tall red ribbon bookmark. TOP MIDDLE: five bright golden wheat stalks growing in a chunky round brown patch of farmland with green grass. TOP RIGHT: red roof wooden barn with a friendly black and white cow peeking from its front window and wood fence below. BOTTOM LEFT: an orange carp leaping from a bright blue round pond with gray stone rim. BOTTOM MIDDLE: dark round rocky mine tunnel mouth supported by wooden beams, two rails. BOTTOM RIGHT: a large circular dark brown wooden mill waterwheel with bright blue water cascading down both sides over its paddles. Each is a compact nearly round symmetrical front view with its recognizable features in the upper two thirds; solid chunky simple base below. Each sprite is isolated in its own square invisible cell, centered, with at least 12% clear transparent margin on all sides. Cozy farming game technology icons. Crisp chunky hand-placed pixel clusters, dark chocolate brown bold stepped outlines, saturated warm rich colors, compact iconic silhouettes with 3-tone pixel shading, true 24x24 sprite aesthetic enlarged nearest-neighbor. Real transparent alpha background, no shadows, no background disks, no borders, no frames, no text, letters, digits, currency signs or decorations.",
+    "secondary": "Use case: stylized-concept. One transparent PNG pixel art sprite sheet, 2 columns by 2 rows, square canvas. TOP LEFT: domed red brick furnace, short chimney, stone arch with bright large orange flame inside, short heavy stone base. TOP RIGHT: quaint market booth with round red and white striped awning and orange fruit on wooden counter. BOTTOM LEFT: traveling merchant covered wagon with cream domed canvas canopy and two big visible wooden wheels, blue crates inside. BOTTOM RIGHT: warm brown clipboard, gold clip, cream checklist with green check marks and short dark lines. Each is a compact nearly round symmetrical front view with its recognizable features in the upper two thirds; solid chunky simple base below. Each sprite is isolated in its own square invisible cell, centered, with at least 12% clear transparent margin on all sides. Cozy farming game technology icons. Crisp chunky hand-placed pixel clusters, dark chocolate brown bold stepped outlines, saturated warm rich colors, compact iconic silhouettes with 3-tone pixel shading, true 24x24 sprite aesthetic enlarged nearest-neighbor. Real transparent alpha background, no shadows, no background disks, no borders, no frames, no text, letters, digits, currency signs or decorations.",
+    "effects": "Use case: stylized-concept. One transparent PNG pixel art sprite sheet, 3 columns by 2 rows, landscape 1536x1024. SIX simple bold effect emblems. TOP LEFT: one large shiny golden coin with a bright green DOWN arrow overlapping its right half. TOP MIDDLE: crossed steel hammer and silver wrench with wood handle. TOP RIGHT: a thick bright lime green arrow pointing straight UP. BOTTOM LEFT: a silver steel cog gear with hole in center. BOTTOM MIDDLE: a clock with scarlet red rim, cream face, two dark hands, no digits or markings. BOTTOM RIGHT: a shiny gold five-point star. All extremely simple chunky, thick graphic symbols. Each sprite is isolated in its own square invisible cell, centered, with at least 12% clear transparent margin on all sides. Cozy farming game technology icons. Crisp chunky hand-placed pixel clusters, dark chocolate brown bold stepped outlines, saturated warm rich colors, compact iconic silhouettes with 3-tone pixel shading, true 24x24 sprite aesthetic enlarged nearest-neighbor. Real transparent alpha background, no shadows, no background disks, no borders, no frames, no text, letters, digits, currency signs or decorations.",
+    "symbols": "Use case: stylized-concept. One transparent PNG pixel art sprite sheet, 4 columns by 2 rows, landscape 2:1. EIGHT simple bold effect emblems. TOP ROW left to right: a thick grass green equal-arm plus sign; a pair of bold golden yellow fast forward chevrons both pointing right like >>; one glowing yellow light bulb with gray screw base; one brilliant faceted purple diamond gemstone. BOTTOM ROW left to right: a blue potion in a round glass flask; one open eye with blue iris; two curved cyan arrows chasing each other in a circle for refresh; one shiny round gold coin facing viewer without lettering. All extremely simple chunky, thick graphic symbols. Each sprite is isolated in its own square invisible cell, centered, with at least 12% clear transparent margin on all sides. Cozy farming game technology icons. Crisp chunky hand-placed pixel clusters, dark chocolate brown bold stepped outlines, saturated warm rich colors, compact iconic silhouettes with 3-tone pixel shading, true 24x24 sprite aesthetic enlarged nearest-neighbor. Real transparent alpha background, no shadows, no background disks, no borders, no frames, no text, letters, digits, currency signs or decorations.",
+    "book": "Use case: stylized-concept. One transparent PNG pixel art sprite sheet, wide 2:1 landscape, exactly 2 equal square invisible slots side by side. LEFT: a chunky thick BLUE RESEARCH BOOK standing upright with big gold corner clasps, red ribbon bookmark, and a big bright green sprout emblem embossed on the front cover, and a white quill pen sticking up from behind it centered on top. Nearly square total silhouette, highest point is the centered quill tip. RIGHT: Only one large bold simple round open eye symbol with bright blue iris, white sclera, dark chocolate outline, large and round, no other objects. Separate objects perfectly centered in their own cells. Each sprite is isolated in its own square invisible cell, centered, with at least 12% clear transparent margin on all sides. Cozy farming game technology icons. Crisp chunky hand-placed pixel clusters, dark chocolate brown bold stepped outlines, saturated warm rich colors, compact iconic silhouettes with 3-tone pixel shading, true 24x24 sprite aesthetic enlarged nearest-neighbor. Real transparent alpha background, no shadows, no background disks, no borders, no frames, no text, letters or digits."
+  },
+  "registration": "每项依次为 tech-round-<原稿名>.png、左、上、宽、高。等比缩放，主体高 70，前景符号长边 36，两者水平居中，主体顶行 y=6，符号底行 y=89。原稿 primary 的左上格及 symbols 的下排第二格由 book 的研究书与圆眼取代。",
+  "subjects": {
+    "general": ["book",150,33,579,822],
+    "crop": ["primary",535,59,453,435],
+    "livestock": ["primary",1039,44,479,448],
+    "fish": ["primary",18,560,463,442],
+    "mining": ["primary",528,540,465,462],
+    "processor": ["primary",1039,544,481,458],
+    "refinery": ["secondary",69,58,490,505],
+    "market": ["secondary",710,58,456,512],
+    "merchant": ["secondary",74,694,480,511],
+    "order": ["secondary",724,682,430,512]
+  },
+  "badges": {
+    "bulb": ["symbols",964,35,288,376],
+    "gem": ["symbols",1363,71,378,310],
+    "flask": ["symbols",74,476,297,389],
+    "eye": ["book",1016,175,628,630],
+    "refresh": ["symbols",930,502,352,342],
+    "arrow": ["effects",1114,65,343,391],
+    "coin": ["symbols",1380,500,345,344],
+    "star": ["effects",1066,576,424,392],
+    "plus": ["symbols",46,49,352,348],
+    "discount": ["effects",56,70,403,371],
+    "tools": ["effects",531,53,458,405],
+    "gear": ["effects",49,564,420,417],
+    "clock": ["effects",563,569,394,407],
+    "speed": ["symbols",490,94,355,266]
+  },
+  "groups": {
+    "general": {"recipeDiscount":"bulb","appraisal":"gem","delegation":"clock","basicResearchRate":"flask"},
+    "market": {"marketForecast":"eye","marketManipulation":"refresh","marketPromotion":"arrow","premiumSales":"coin"},
+    "merchant": {"merchantRestock":"refresh","merchantBargaining":"discount"},
+    "order": {"orderExpansion":"plus","orderNegotiation":"refresh","orderPremium":"coin"},
+    "crop": {"cropBuy":"discount","cropUpgrade":"tools","cropYield":"arrow","cropProcessing":"gear","cropCycle":"clock","cropRefining":"star","cropLines":"plus"},
+    "livestock": {"livestockBuy":"discount","livestockUpgrade":"tools","livestockYield":"arrow","livestockProcessing":"gear","livestockCycle":"clock","livestockRefining":"star","livestockLines":"plus"},
+    "fish": {"fishBuy":"discount","fishUpgrade":"tools","fishYield":"arrow","fishProcessing":"gear","fishCycle":"clock","fishRefining":"star","fishLines":"plus"},
+    "mining": {"miningBuy":"discount","miningUpgrade":"tools","miningYield":"arrow","miningProcessing":"gear","miningCycle":"clock","miningRefining":"star","miningLines":"plus"},
+    "processor": {"processorSpeed":"speed","processorLines":"plus"},
+    "refinery": {"refinerySpeed":"speed","refineryLines":"plus"}
+  }
+}
