@@ -15,7 +15,7 @@ const techTab = '经营改良';
 const tabs = [qualityTab, recipeTab, techTab];
 const sources = ['全部', '农业', '畜牧', '水产', '矿业'];
 const kinds = ['all', 'raw', 'intermediate', 'product'];
-const techSources = ['全部', '通用', ...sources.slice(1), '料坊与工房', '市场', '行脚商', '订单'];
+const techSources = ['全部', '通用', ...sources.slice(1), '料坊', '工房', '市场', '行脚商', '订单'];
 // Keep the finder in tree order, preserving definition order within each group.
 const groupedTechDefinitions = techSources.slice(1).flatMap((source) =>
   techDefinitions.filter((definition) => definition.source === source));
@@ -43,14 +43,15 @@ const techArt = {
   livestockLines: 'tech-livestock-lines',
   fishLines: 'tech-fish-lines',
   miningLines: 'tech-mining-lines',
+  processorSpeed: 'tech-processor-speed',
   processorLines: 'tech-processor-lines',
+  refinerySpeed: 'tech-refinery-speed',
   refineryLines: 'tech-refinery-lines',
   miningBuy: 'mining-buy', miningUpgrade: 'mining-upgrade', miningYield: 'mining-yield',
   miningProcessing: 'mining-processing',
   miningCycle: 'mining-cycle', miningRefining: 'mining-refining',
   appraisal: 'sale-retain',
   delegation: 'clock',
-  workshopSpeed: 'tech-workshop',
   fishBuy: 'facility-fish',
   fishUpgrade: 'facility-empty-pond',
   basicResearchRate: 'tech-basic-research-rate',
@@ -66,7 +67,7 @@ const techArt = {
 };
 // Technologies whose effect label comes from research.techEffects.<key>.
 const techEffectKeys = new Set([
-  'recipeDiscount', 'appraisal', 'workshopSpeed', 'delegation', 'basicResearchRate',
+  'recipeDiscount', 'appraisal', 'processorSpeed', 'refinerySpeed', 'delegation', 'basicResearchRate',
   'cropBuy', 'cropUpgrade', 'cropYield', 'cropProcessing', 'cropCycle', 'cropRefining',
   'livestockBuy', 'livestockUpgrade', 'livestockYield', 'livestockProcessing',
   'livestockCycle', 'livestockRefining',
@@ -442,7 +443,8 @@ function techNodes(w) {
   return groupedTechDefinitions.map((definition) => {
     const { key, prerequisite, source } = definition;
     const offer = techOffer(w, key);
-    const level = definition.lineKind ? `${compact(offer.level)}/${compact(offer.maxLevel)}` : compact(offer.level);
+    const showLimit = definition.lineKind || definition.stationSpeed;
+    const level = showLimit ? `${compact(offer.level)}/${compact(offer.maxLevel)}` : compact(offer.level);
     let statusKey = 'research.tech.statusShort';
     let tone = 'locked';
     if (offer.maxed) {

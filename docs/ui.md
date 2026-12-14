@@ -35,7 +35,7 @@
 | 仓库 | [库存与出货](ui/pages/warehouse.md) |
 | 行脚商 | [货架买入、求购卖出与换货](ui/pages/merchant.md) |
 | 订单中心 | [订单、可交提示和生产原料标记](ui/pages/orders.md) |
-| 研究 | [研究抽取、配方图谱与经营改良](ui/pages/research.md) |
+| 研究 | [研究抽取、配方图谱与经营改良](ui/pages/research.md) · [料坊与工房独立科技](tasks/2026-12-14-processor-refinery-tech.md) |
 | 经营 | [经营入口](ui/pages/management.md) |
 | 任务 | [入门与长期任务](ui/pages/tasks.md) |
 | 图鉴 | [图鉴与收集](ui/pages/catalog.md) |

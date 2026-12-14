@@ -133,8 +133,10 @@ export default {
     recipeDiscount: "New recipe chance per research",
     // 用途：鉴定｜上限：全角 18／半角 32
     appraisal: "Advanced point appraisal rate",
-    // 用途：工坊提速｜上限：全角 18／半角 32
-    workshopSpeed: "Workshop speed bonus",
+    // 用途：经营改良详情生产速率加成（约 180px，15px 字）｜上限：每行全角 12／半角 21，最多 2 行
+    processorSpeed: 'Materials Workshop speed bonus',
+    // 用途：经营改良详情生产速率加成（约 180px，15px 字）｜上限：每行全角 12／半角 21，最多 2 行
+    refinerySpeed: 'Workshop speed bonus',
     // 用途：代管｜上限：全角 18／半角 32
     delegation: "Offline progress limit",
     // 用途：普通研发点倍率｜上限：全角 18／半角 32

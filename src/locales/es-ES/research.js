@@ -131,8 +131,10 @@ export default {
     recipeDiscount: 'Probabilidad de receta nueva',
     // 用途：鉴定｜上限：全角 18／半角 32
     appraisal: 'Factor de conversión de producción a puntos avanzados de investigación',
-    // 用途：工坊提速｜上限：全角 18／半角 32
-    workshopSpeed: 'Velocidad de procesado y fabricación',
+    // 用途：经营改良详情生产速率加成（约 180px，15px 字）｜上限：每行全角 12／半角 21，最多 2 行
+    processorSpeed: 'Bono de rapidez de procesado',
+    // 用途：经营改良详情生产速率加成（约 180px，15px 字）｜上限：每行全角 12／半角 21，最多 2 行
+    refinerySpeed: 'Bono de rapidez de fabricación',
     // 用途：代管｜上限：全角 18／半角 32
     delegation: 'Límite de progreso sin conexión',
     // 用途：普通研发点倍率｜上限：全角 18／半角 32

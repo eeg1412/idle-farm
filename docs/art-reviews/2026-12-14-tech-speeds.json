@@ -1,0 +1,70 @@
+{
+  "note": "证据图仅本地保存",
+  "generator": "docs/art-reviews/2026-12-14-tech-speeds.md",
+  "files": [
+    {
+      "path": "assets/source/ui-icons/raw/tech-speeds.png",
+      "sha256": "b30be50ca02ebf05912a38ff6bb094984d14f3d854aada9a627f4fdb477abfae",
+      "width": 1774,
+      "height": 887,
+      "hasAlpha": true,
+      "format": "png"
+    },
+    {
+      "path": "assets/source/ui-icons/raw/tech-speeds.json",
+      "sha256": "99a007cd682d5956b72645eac8a6cca0d1e58848a03d515d07a73a456fe0bf86"
+    },
+    {
+      "path": "scripts/export-tech-speeds.mjs",
+      "sha256": "a399c3d0bbec4f7fe68089b247aca07c391b21bfeabccce7f936e1298dfabc5e"
+    },
+    {
+      "path": "public/ui-icons/tech-processor-speed.webp",
+      "sha256": "344a6a9467a7e7b95044c255d97f2f20a8d219d70253f73ac5b5fc92dde396c7",
+      "width": 96,
+      "height": 96,
+      "hasAlpha": true,
+      "format": "webp"
+    },
+    {
+      "path": "public/ui-icons/tech-processor-lines.webp",
+      "sha256": "5f26756deddcb4e5ebeac1b3eb6ff905906e203ab89d098ea566a91c01de6f02",
+      "width": 96,
+      "height": 96,
+      "hasAlpha": true,
+      "format": "webp"
+    },
+    {
+      "path": "public/ui-icons/tech-refinery-speed.webp",
+      "sha256": "7fbfd5a515bd8aa1f002e08be3640763c3fed8ec3facf4224ee2228342967144",
+      "width": 96,
+      "height": 96,
+      "hasAlpha": true,
+      "format": "webp"
+    },
+    {
+      "path": "public/ui-icons/tech-refinery-lines.webp",
+      "sha256": "b781c2dc7ec5f87b649b0bd92ee21e9b46aa02788ae001f9214297434b905db8",
+      "width": 96,
+      "height": 96,
+      "hasAlpha": true,
+      "format": "webp"
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-speeds/sheet.png",
+      "sha256": "6a0174030ae7afce5db10df3e9b49202e57d9991de681a267c1b0a82c492bdec",
+      "width": 960,
+      "height": 480,
+      "hasAlpha": false,
+      "format": "png"
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/2026-12-14-tech-speeds/sizes.png",
+      "sha256": "99e8b311d07392724f125c6274afe03e48284378387b2d8f93de9dfd4bc8abe6",
+      "width": 800,
+      "height": 430,
+      "hasAlpha": true,
+      "format": "png"
+    }
+  ]
+}

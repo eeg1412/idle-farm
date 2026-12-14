@@ -19,6 +19,10 @@ test('development tools unlock every item and complete every technology without 
   for (const id of Object.keys(catalog.research)) assert.equal(researchOffer(world, id), null);
   // Unlocking everything adds no unlock challenges.
   assert.deepEqual(world.orders.active, []);
+  assert.equal(techDefinitions.length, 45);
+  assert.equal(world.tech.processorSpeed, 50);
+  assert.equal(world.tech.refinerySpeed, 50);
+  assert.ok(!Object.hasOwn(world.tech, 'workshopSpeed'));
   for (const { key, maxLevel } of techDefinitions) {
     const offer = techOffer(world, key);
     assert.equal(offer.maxed, true, key);

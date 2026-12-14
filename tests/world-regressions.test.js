@@ -464,7 +464,7 @@ test('scaled task rewards use the lower of each base reward and the rounded cap'
   assert.equal(taskCoinRewards.fieldLevel10, 46_000n * coinScale);
   assert.equal(taskCoinRewards.firstTech, roundCap(1_250n * coinScale));
   assert.equal(taskCoinRewards.delegationTech, roundCap(2_500n * coinScale));
-  assert.equal(taskCoinRewards.techLevel1200, roundCap(1_250n * 2_937n * coinScale));
+  assert.equal(taskCoinRewards.techLevel1200, roundCap(1_250n * 2_987n * coinScale));
 });
 
 test('collection tiers 100 to 400 pay their generated coin cap floored to two significant digits and later tiers pay no coins', () => {

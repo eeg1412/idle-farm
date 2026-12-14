@@ -4,7 +4,7 @@ import { appendLines, lineTechKeys } from './production-lines.js';
 
 const discountPerLevel = 100;
 const appraisalPerLevel = 200;
-const workshopPerLevel = 200;
+const stationSpeedPerLevel = 200;
 const processingPerLevel = 50;
 const cyclePerLevel = 100;
 const yieldPerLevel = 200;
@@ -34,6 +34,10 @@ const researchUnlockPerLevel = 20;
 const lineCosts = Array.from({ length: 100 }, (_, index) => 500n + 25n * BigInt(index) ** 2n);
 function lineTechnology(lineKind, source, unit) {
   return { key: lineTechKeys[lineKind], lineKind, source, unit, costs: lineCosts };
+}
+
+function stationSpeedTechnology(key, source) {
+  return { key, source, stationSpeed: true, curve: 'speed', frontBudget: 320_000n, baseCost: 75n };
 }
 
 // Levels 1 to 20 of every curved technology keep the prices of the former 50-level curve.
@@ -66,7 +70,6 @@ export const techDefinitions = [
   { key: 'cropCycle', curve: 'speed', frontBudget: 230_000n, baseCost: 50n, source: '农业', item: 'C05', prerequisite: 'cropYield', prerequisiteLevel: 20 },
   { key: 'cropRefining', curve: 'speed', frontBudget: 230_000n, source: '农业', item: 'P01', prerequisite: 'cropProcessing', prerequisiteLevel: 20 },
   { key: 'appraisal', curve: 'appraisal', frontBudget: 250_000n, baseCost: 50n, source: '通用' },
-  { key: 'workshopSpeed', curve: 'speed', frontBudget: 320_000n, baseCost: 75n, source: '料坊与工房' },
   { key: 'delegation', curve: 'delegation', frontBudget: 140_000n, baseCost: 50n, source: '通用' },
   { key: 'livestockBuy', curve: 'discount', frontBudget: 125_000n, source: '畜牧', item: 'L01' },
   { key: 'livestockUpgrade', curve: 'discount', frontBudget: 125_000n, source: '畜牧', item: 'L01' },
@@ -106,8 +109,10 @@ export const techDefinitions = [
   lineTechnology('L', '畜牧', 'site'),
   lineTechnology('F', '水产', 'pond'),
   lineTechnology('M', '矿业', 'mine'),
-  lineTechnology('I', '料坊与工房', 'station'),
-  lineTechnology('P', '料坊与工房', 'station'),
+  stationSpeedTechnology('processorSpeed', '料坊'),
+  lineTechnology('I', '料坊', 'station'),
+  stationSpeedTechnology('refinerySpeed', '工房'),
+  lineTechnology('P', '工房', 'station'),
 ].map((definition) => {
   const costs = definition.costs ?? techCosts(definition);
   // `budget` is the full price of the technology: the sum of all level costs.
@@ -196,7 +201,6 @@ const effectDefinitions = {
   fishYield: ['yield', 0, yieldPerLevel, 'percent', 100],
   miningYield: ['yield', 0, yieldPerLevel, 'percent', 100],
   appraisal: ['appraisalRate', 10000, appraisalPerLevel, 'multiplier', 10000],
-  workshopSpeed: ['speed', 0, workshopPerLevel, 'percent', 100],
   cropProcessing: ['speed', 0, processingPerLevel, 'percent', 100],
   livestockProcessing: ['speed', 0, processingPerLevel, 'percent', 100],
   fishProcessing: ['speed', 0, processingPerLevel, 'percent', 100],
@@ -245,6 +249,8 @@ export const delegationHours = (world) => delegationMilliseconds(world) / resear
 export const basicResearchRatePercent = (world) => 100 + 4 * techLevel(world, 'basicResearchRate');
 export const facilityYieldBasis = (world, kind) => 10000 + yieldPerLevel * techLevel(world, yieldKeys[kind]);
 
+const processingKeys = { I: 'cropProcessing', IL: 'livestockProcessing', IF: 'fishProcessing', IM: 'miningProcessing' };
+
 export function rate(world, id, atMs) {
   const item = catalog.items[id];
   if (!item) return 10000;
@@ -258,12 +264,13 @@ export function rate(world, id, atMs) {
   if (item.kind === 'M') return 10000 + cyclePerLevel * techLevel(world, 'miningCycle') +
     150 * managerPassiveLevel(world, 'mine') + nightRate;
 
-  const base = 10000 + workshopPerLevel * techLevel(world, 'workshopSpeed');
-  if (item.kind === 'IL') return base + processingPerLevel * techLevel(world, 'livestockProcessing') + nightRate;
-  if (item.kind === 'IF') return base + processingPerLevel * techLevel(world, 'fishProcessing') + nightRate;
-  if (item.kind === 'IM') return base + processingPerLevel * techLevel(world, 'miningProcessing') + nightRate;
-  if (item.kind === 'I') return base + processingPerLevel * techLevel(world, 'cropProcessing') + nightRate;
+  const processingKey = processingKeys[item.kind];
+  if (processingKey) {
+    return 10000 + stationSpeedPerLevel * techLevel(world, 'processorSpeed') +
+      processingPerLevel * techLevel(world, processingKey) + nightRate;
+  }
 
+  const base = 10000 + stationSpeedPerLevel * techLevel(world, 'refinerySpeed');
   const crop = item.sources.includes('农业') ? techLevel(world, 'cropRefining') : 0;
   const livestock = item.sources.includes('畜牧') ? techLevel(world, 'livestockRefining') : 0;
   const fish = item.sources.includes('水产') ? techLevel(world, 'fishRefining') : 0;
@@ -302,6 +309,7 @@ export function unitPrice(world, id) {
 export function techEffectAt(key, level) {
   if (!Object.hasOwn(techByKey, key)) return null;
   if (techByKey[key].lineKind) return { effectKey: key, unit: techByKey[key].unit, value: level };
+  if (techByKey[key].stationSpeed) return { effectKey: key, unit: 'percent', value: level * stationSpeedPerLevel / 100 };
   if (key === 'delegation') return { effectKey: 'offlineLimit', unit: 'minutes', value: delegationTime(level) / 60000 };
   const [effectKey, initial, step, unit, divisor = 1] = effectDefinitions[key] ?? ['costDiscount', 0, discountPerLevel, 'percent', 100];
   return { effectKey, unit, value: (initial + level * step) / divisor };
@@ -327,7 +335,7 @@ export function techOffer(world, key) {
   const nextLevel = Math.min(maxLevel, level + 1);
   const { effectKey, unit, value: current } = techEffectAt(key, level);
   const effect = { effectKey, unit, current, next: techEffectAt(key, nextLevel).value };
-  return { ...(lineKind && { key, completedRuns: world.completedRuns, nextLevel }),
+  return { ...((lineKind || definition.stationSpeed) && { key, completedRuns: world.completedRuns, nextLevel }),
     level, maxLevel, maxed, cost, eligible: !maxed && requires.length === 0,
     affordable: !maxed && world.researchPoints >= cost, requires, effect };
 }
@@ -336,7 +344,7 @@ export function upgradeTech(world, key, expectedOffer) {
   const offer = techOffer(world, key);
   if (!offer?.eligible || !offer.affordable) return false;
   const { lineKind } = techByKey[key];
-  if ((lineKind || expectedOffer?.key) && ['completedRuns', 'key', 'level', 'nextLevel', 'cost']
+  if ((offer.key || expectedOffer?.key) && ['completedRuns', 'key', 'level', 'nextLevel', 'cost']
     .some((field) => expectedOffer?.[field] !== offer[field])) return false;
   world.researchPoints -= offer.cost;
   world.tech[key] = offer.level + 1;

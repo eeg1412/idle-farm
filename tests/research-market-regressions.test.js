@@ -41,7 +41,7 @@ test('old records keep previous receipts and qualities while market and ordinary
   const world = newWorld(wall, seed);
   world.quality.C01 = '400';
   world.researchPoints = 190n;
-  world.tech = Object.fromEntries(techDefinitions.filter(({ lineKind }) => !lineKind).slice(0, 21)
+  world.tech = Object.fromEntries(techDefinitions.filter(({ lineKind, key }) => !lineKind && key !== 'refinerySpeed').slice(0, 21)
     .map(({ key, maxLevel }) => [key, Math.min(50, maxLevel)]));
   const completed = [...Object.keys(qualityDrawTaskTargets), 'techLevel1200'];
   world.taskRewards = completed;
@@ -72,13 +72,13 @@ test('old records keep previous receipts and qualities while market and ordinary
   ]) assert.throws(() => decodeWorldRecord({ ...old, ...change }), { code: 'corrupt-transfer' });
 });
 
-test('full technology pays at 2937 only once and preserves an older receipt', () => {
+test('full technology pays at 2987 only once and preserves an older receipt', () => {
   const fullTechId = 'techLevel1200';
   const world = newWorld(wall, seed);
   world.tech = Object.fromEntries(techDefinitions.map(({ key, maxLevel }) => [key, maxLevel]));
   world.tech.cropLines -= 1;
   resetProductionLines(world);
-  assert.equal(purchasedTechLevels(world), 2_936);
+  assert.equal(purchasedTechLevels(world), 2_986);
   const offer = techOffer(world, 'cropLines');
   world.researchPoints = offer.cost;
   assert.ok(!settleTaskRewards(world).ids.includes(fullTechId));
@@ -94,9 +94,12 @@ test('full technology pays at 2937 only once and preserves an older receipt', ()
   assert.equal(world.coins - before, 18_000_000n);
   assert.equal(settleTaskRewards(world).coins, 0n);
 
+  delete world.tech.refinerySpeed;
   for (const { key, lineKind } of techDefinitions) if (lineKind) delete world.tech[key];
   resetProductionLines(world);
   const old = encodeWorldRecord(world);
+  old.tech.workshopSpeed = old.tech.processorSpeed;
+  delete old.tech.processorSpeed;
   const previous = decodeWorldRecord(old);
   assert.equal(purchasedTechLevels(previous), 2_337);
   assert.deepEqual(previous.facilities, world.facilities);

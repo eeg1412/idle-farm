@@ -239,7 +239,7 @@ test('workshop replacement explains immediate changes and shows the new recipe w
   world.unlocked.push('I03');
   world.inventory = { C03: 2n, I02: 1n };
   assert.ok(arrangeStation(world, 'I', 0, 'I03'));
-  world.tech.workshopSpeed = 1;
+  world.tech.processorSpeed = 1;
   const active = pageFixture(world);
   renderWorkshop(active.ui);
   active.click('更换配方');
@@ -461,7 +461,7 @@ test('research keeps the recipe and tech camera state and separates both point b
   const improvement = redraw('经营改良');
   assert.notEqual(improvement.view, recipes.view);
   assert.deepEqual(improvement.nodes.find(({ id }) => id === 'fishCycle').requires, ['fishYield']);
-  assert.deepEqual(improvement.groups, ['通用', '农业', '畜牧', '水产', '矿业', '料坊与工房', '市场', '行脚商', '订单']);
+  assert.deepEqual(improvement.groups, ['通用', '农业', '畜牧', '水产', '矿业', '料坊', '工房', '市场', '行脚商', '订单']);
   assert.equal(improvement.nodes.length, techDefinitions.length);
   assert.ok(improvement.nodes.every(({ group }) => improvement.groups.includes(group)));
   assert.deepEqual(points(), ['高级研发点', world.researchPoints, { variant: 'efficiency', icon: 'research-point' }]);
@@ -502,8 +502,7 @@ test('research keeps workshop and market groups in tree order in the finder', ()
   const view = pageFixture(newWorld(0), { tab: '经营改良' });
   renderResearch(view.ui);
   const [tree] = view.find('tree', () => true);
-  const workshop = tree.nodes.filter(({ group }) => group === '料坊与工房');
-  assert.deepEqual(workshop.map(({ id }) => id), ['workshopSpeed', 'processorLines', 'refineryLines']);
+  assert.ok(!tree.nodes.some(({ id }) => id === 'workshopSpeed'));
   for (const [group, prefix] of [['农业', 'crop'], ['畜牧', 'livestock'], ['水产', 'fish'], ['矿业', 'mining']]) {
     for (const suffix of ['Processing', 'Refining']) {
       assert.equal(tree.nodes.find(({ id }) => id === prefix + suffix).group, group);
@@ -523,9 +522,13 @@ test('research keeps workshop and market groups in tree order in the finder', ()
   assert.deepEqual(marketTabs[0].map(({ key }) => key), ['全部', ...tree.groups]);
   const withoutGuide = ({ guide, ...node }) => node;
   assert.deepEqual(finder.find('indexRows', () => true)[0], tree.nodes.map(withoutGuide));
-  marketTabs[2](marketTabs[0].find(({ label }) => label === '料坊与工房').key);
-  draw(finder.ui);
-  assert.deepEqual(finder.find('indexRows', () => true)[0], workshop.map(withoutGuide));
+  for (const [label, prefix] of [['料坊', 'processor'], ['工房', 'refinery']]) {
+    const nodes = tree.nodes.filter(({ group }) => group === label);
+    assert.deepEqual(nodes.map(({ id }) => id), [prefix + 'Speed', prefix + 'Lines']);
+    marketTabs[2](marketTabs[0].find((tab) => tab.label === label).key);
+    draw(finder.ui);
+    assert.deepEqual(finder.find('indexRows', () => true)[0], nodes.map(withoutGuide));
+  }
   marketTabs[2](marketTabs[0].find(({ label }) => label === '市场').key);
   draw(finder.ui);
   const [matches, select] = finder.find('indexRows', () => true);
@@ -584,9 +587,24 @@ test('technology details use dedicated art, short effects and only unmet require
   assert.deepEqual(open('cropUpgrade').find('detailRows', () => true)[0], [
     { label: '地块升级费用降幅', value: { from: '0%', to: '1%' } },
   ]);
-  assert.deepEqual(open('workshopSpeed').find('detailRows', () => true)[0], [
-    { label: '料坊加工与工房制作速度加成', value: { from: '0%', to: '2%' } },
-  ]);
+  for (const [id, icon, label] of [
+    ['processorSpeed', 'tech-processor-speed', '料坊生产速率加成'],
+    ['refinerySpeed', 'tech-refinery-speed', '工房生产速率加成'],
+  ]) {
+    const details = open(id);
+    assert.equal(tree.nodes.find((node) => node.id === id).icon, icon);
+    assert.ok(details.find('feature', (art) => art === icon));
+    assert.deepEqual(details.find('detailRows', () => true)[0], [{ label, value: { from: '0%', to: '2%' } }]);
+    const [rows] = details.find('levelTable', () => true);
+    assert.equal(rows.length, 50);
+    assert.equal(rows[0].state, 'next');
+    assert.equal(rows[49].cost, compact(1_115_533n));
+    view.ui.w.tech[id] = 50;
+    const full = open(id);
+    assert.deepEqual(full.find('detailRows', () => true)[0], [{ label, value: '100%' }]);
+    assert.ok(full.find('levelTable', () => true)[0].every(({ state }) => state === 'owned'));
+    assert.equal(full.find('buttons', () => true), undefined);
+  }
   view.ui.w.tech.cropUpgrade = 50;
   assert.deepEqual(open('cropUpgrade').find('detailRows', () => true)[0], [
     { label: '地块升级费用降幅', value: '50%' },

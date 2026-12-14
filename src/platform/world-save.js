@@ -650,13 +650,28 @@ function withRefund(amount, refund) {
   return typeof amount === 'bigint' ? amount + refund : (BigInt(amount) + refund).toString();
 }
 
+function restoreStationSpeeds(source) {
+  for (const key of ['workshopSpeed', 'processorSpeed', 'refinerySpeed']) {
+    if (!Object.hasOwn(source, key)) continue;
+    const limit = techMaxLevels[key === 'workshopSpeed' ? 'processorSpeed' : key];
+    valid(integer(source[key], `tech.${key}`) <= limit, `tech.${key}`);
+  }
+  if (!Object.hasOwn(source, 'workshopSpeed')) return source;
+  const { workshopSpeed, ...tech } = source;
+  if (Object.hasOwn(tech, 'processorSpeed')) valid(workshopSpeed === tech.processorSpeed, 'tech.processorSpeed');
+  else tech.processorSpeed = workshopSpeed;
+  return tech;
+}
+
 function amounts(world, convert, convertSigned) {
+  const source = object(world.tech, 'tech');
+  const levels = convert === decimal ? restoreStationSpeeds(source) : source;
   // The research manual merge receipt: absent only in records from before the five manuals merged into
   // recipe notes. Those records merge their manual levels and get the overpaid points back.
   const researchManualsMergeMissing = !Object.hasOwn(world, 'researchManualsMerged');
   if (!researchManualsMergeMissing) valid(world.researchManualsMerged === true, 'researchManualsMerged');
   const { tech, refund: manualRefund, invalid: manualLevelsInvalid = false } = researchManualsMergeMissing
-    ? mergeResearchManualLevels(object(world.tech, 'tech')) : { tech: object(world.tech, 'tech'), refund: 0n };
+    ? mergeResearchManualLevels(levels) : { tech: levels, refund: 0n };
   valid(!manualLevelsInvalid, 'tech');
   // The research draw catch-up receipt: absent only in records from before the update.
   const researchDrawGrantMissing = !Object.hasOwn(world, 'researchDrawGrant');

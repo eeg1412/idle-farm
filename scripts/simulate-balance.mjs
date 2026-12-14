@@ -20,17 +20,22 @@ const reachableItems = reachable();
 assert.equal(reachableItems.size, Object.keys(items).length);
 console.log(JSON.stringify({ reachable: reachableItems.size }));
 
-for (const [id, baseSeconds] of [['I100', 600], ['I108', 490], ['I127', 580], ['P160', 1720], ['P169', 1758], ['PT50', 1800]]) {
+for (const [id, baseSeconds, output] of [
+  ['I100', 2954, '3'], ['I108', 845, '3'], ['I127', 1085, '2'],
+  ['P160', 7436, '1'], ['P169', 15246, '1'], ['PT50', 7623, '1'],
+]) {
   const item = items[id];
   const inputValue = Object.entries(item.inputs).reduce((sum, [input, count]) =>
     sum + BigInt(items[input].price) * BigInt(count), 0n);
   assert.equal(item.durationMs, baseSeconds * 1000);
-  assert.equal(item.output, '1');
-  const durationAt = (workshopSpeed) => productionDurationMs({ ...newWorld(0), tech: { workshopSpeed } }, id);
-  assert.equal(durationAt(5), item.durationMs / 2);
-  console.log(JSON.stringify({ id, baseSeconds, upgradedSeconds: durationAt(5) / 1000,
-    batchesPerHour: [0, 5].map((level) => 3600000 / durationAt(level)),
-    margin: (BigInt(item.price) - inputValue).toString() }));
+  assert.equal(item.output, output);
+  const speedKey = item.kind.startsWith('I') ? 'processorSpeed' : 'refinerySpeed';
+  const durationAt = (level) => productionDurationMs({ ...newWorld(0), tech: { [speedKey]: level } }, id);
+  assert.equal(durationAt(5), Math.ceil(item.durationMs * 10000 / 11000));
+  assert.equal(durationAt(50), Math.ceil(item.durationMs / 2));
+  console.log(JSON.stringify({ id, baseSeconds, upgradedSeconds: durationAt(50) / 1000,
+    batchesPerHour: [0, 50].map((level) => 3600000 / durationAt(level)),
+    margin: (BigInt(item.price) * BigInt(item.output) - inputValue).toString() }));
 }
 
 function researchPoints(productionValue, appraisalLevel) {

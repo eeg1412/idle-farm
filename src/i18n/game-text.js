@@ -10,7 +10,8 @@ const sourceKeys = {
   水产: 'fish',
   矿业: 'mining',
   通用: 'general',
-  料坊与工房: 'workshops',
+  料坊: 'processor',
+  工房: 'refinery',
   全部: 'all',
   复合: 'mixed',
   经营: 'management',
@@ -39,6 +40,9 @@ export function techName(key) {
 
 // techOffer().effect.effectKey → effect label.
 export function techEffectLabel(effectKey) {
+  if (effectKey === 'processorSpeed' || effectKey === 'refinerySpeed') {
+    return t(`research.techEffects.${effectKey}`);
+  }
   return t(`game.techEffect.${effectKey}`);
 }
 

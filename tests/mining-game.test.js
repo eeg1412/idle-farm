@@ -62,7 +62,7 @@ test('legacy saves default absent mining fields and preserve earned full-tech re
     'lifetimeProductionValue', 'prestigeCredit']) assert.deepEqual(loaded[key], world[key]);
   assert.deepEqual(loaded.facilities.C, world.facilities.C);
   const full = objectives(loaded).long.find(({ id }) => id === 'techLevel1200');
-  assert.equal(full.required, 2_937n);
+  assert.equal(full.required, 2_987n);
   assert.equal(full.done, true);
   assert.equal(full.rewarded, true);
   assert.equal(settleTaskRewards(loaded).ids.includes('techLevel1200'), false);
@@ -142,10 +142,10 @@ test('mining contributes identically to direct and wall-time offline advancement
 });
 
 test('mining tech keeps the six water-sector budgets, prerequisites and combined speed cap', () => {
-  assert.equal(techDefinitions.length, 44);
-  assert.equal(techTotalLevels, 2_937);
+  assert.equal(techDefinitions.length, 45);
+  assert.equal(techTotalLevels, 2_987);
   const budget = techDefinitions.reduce((sum, { costs }) => sum + costs.reduce((a, b) => a + b, 0n), 0n);
-  assert.equal(budget, 224_323_341n);
+  assert.equal(budget, 229_658_281n);
   const mining = techDefinitions.filter(({ source }) => source === '矿业');
   assert.equal(mining.length, 7);
   assert.equal(mining.at(-1).key, 'miningLines');

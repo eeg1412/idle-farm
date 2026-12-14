@@ -155,7 +155,7 @@ test('workshop upgrades affect the forecast and next batch while preserving the 
   const original = { id: 'I01', amount: '12', start: 0, end: 14_000, inputs: { C01: 2n } };
   const slot = world.stations.I[0];
   assert.deepEqual(slot.batch, original);
-  assert.ok(upgradeTech(world, 'workshopSpeed'));
+  assert.ok(upgradeTech(world, 'processorSpeed', techOffer(world, 'processorSpeed')));
   world.quality.I01 = '2';
   const quote = stationUpgradeOffer(world, 'I', 0);
   assert.deepEqual([quote.currentOutput, quote.output, quote.durationMs], [12n, 24n, 13_726]);
@@ -361,7 +361,7 @@ test('research quotes report prerequisites only and the recipe notes raise the u
   assert.equal(researchUnlockChanceBasisPoints(world), 2500);
 });
 
-// Frozen cost curves of the 29 curved technologies. Levels 1 to 20 keep the former 50-level curve built from
+// Frozen cost curves of the 30 curved technologies. Levels 1 to 20 keep the former 50-level curve built from
 // `frontBudget` and `baseCost`; from level 21 a `ratio` segment multiplies the previous level's cost by
 // ratio / 10000 rounded down and a `flat` segment charges one price, each through its last level `through`.
 // `anchors` lists single-level costs by level, `firstFifty` the sum of levels 1 to 50, `total` the full price.
@@ -385,8 +385,8 @@ const frozenTechCurves = [
     anchors: { 20: 2_736n, 21: 3_146n, 35: 22_237n, 36: 28_240n, 50: 801_831n }, total: 3_833_078n },
   { keys: sectorTechKeys('Cycle'), frontBudget: 230_000n, baseCost: 50n, maxLevel: 50, segments: speedSegments,
     anchors: { 20: 2_734n, 21: 3_144n, 35: 22_228n, 36: 28_229n, 50: 801_510n }, total: 3_832_971n },
-  { keys: ['workshopSpeed'], frontBudget: 320_000n, baseCost: 75n, maxLevel: 50, segments: speedSegments,
-    anchors: { 20: 3_804n, 21: 4_374n, 35: 30_935n, 36: 39_287n, 50: 1_115_533n }, total: 5_334_940n },
+  { keys: ['processorSpeed', 'refinerySpeed'], frontBudget: 320_000n, baseCost: 75n, maxLevel: 50, segments: speedSegments,
+    anchors: { 1: 75n, 10: 453n, 20: 3_804n, 21: 4_374n, 35: 30_935n, 36: 39_287n, 50: 1_115_533n }, total: 5_334_940n },
   { keys: ['basicResearchRate', 'orderPremium'], frontBudget: 200_000n, baseCost: 25n, maxLevel: 50,
     segments: [{ through: 35, ratio: 11500n }, { through: 50, ratio: 12500n }],
     anchors: { 20: 2_379n, 21: 2_735n, 35: 19_336n, 36: 24_170n, 50: 549_531n }, total: 2_795_593n },
@@ -430,12 +430,12 @@ const lineKeys = ['cropLines', 'livestockLines', 'fishLines', 'miningLines', 'pr
 
 test('per-technology costs use exact segment quotas, prerequisites and task scope', () => {
   const world = newWorld(0);
-  world.researchPoints = 224_323_341n;
-  assert.equal(techDefinitions.length, 44);
+  world.researchPoints = 229_658_281n;
+  assert.equal(techDefinitions.length, 45);
   for (const key of ['cropResearch', 'livestockResearch', 'fishResearch', 'miningResearch']) {
     assert.ok(!techDefinitions.some((definition) => definition.key === key), key);
   }
-  assert.equal(techTotalLevels, 2_937);
+  assert.equal(techTotalLevels, 2_987);
   assert.equal(techOffer(world, 'qualityDiscount'), null);
   assert.equal(upgradeTech(world, 'fishQuality'), false);
   assert.equal(upgradeTech(world, 'livestockYield'), false);
@@ -536,7 +536,7 @@ test('per-technology costs use exact segment quotas, prerequisites and task scop
   assert.equal(tasks.long.filter(({ id }) => /^collection\d+$/.test(id)).length, collectionTierCount);
   if (collectionTierCount === 8) assert.equal(tasks.long.length, 41);
   assert.equal(tasks.long.some(({ id }) => id === 'itemCollection'), false);
-  assert.equal(tasks.long.find(({ id }) => id === 'techLevel1200').current, 2_937n);
+  assert.equal(tasks.long.find(({ id }) => id === 'techLevel1200').current, 2_987n);
   assert.equal(tasks.long.find(({ id }) => id === 'techLevel1200').done, true);
   world.stats.sold = 1n;
   assert.equal(objectives(world).guide.length, 36);
@@ -563,12 +563,13 @@ test('category cost curves keep levels 1 to 20 and match the frozen anchors, tot
       assert.equal(sumCosts(costs), curve.total, key);
     }
   }
-  assert.equal(curved, 29);
+  assert.equal(curved, 30);
+  assert.equal(techDefinitions.filter(({ curve }) => curve === 'speed').length, 14);
   // Delegation charges 5,000 on each of levels 21 to 35 and 20,000 on each of levels 36 to 50.
   assert.deepEqual(byKey.delegation.costs.slice(20), [...Array(15).fill(5_000n), ...Array(15).fill(20_000n)]);
   // Recipe notes and the eight short technologies keep their fixed tables.
   assert.deepEqual([byKey.recipeDiscount.maxLevel, sumCosts(byKey.recipeDiscount.costs)], [75, 200_000n]);
-  const original = techDefinitions.filter(({ key }) => !lineKeys.includes(key));
+  const original = techDefinitions.filter(({ key }) => !lineKeys.includes(key) && key !== 'refinerySpeed');
   assert.deepEqual(original.filter(({ key }) => !Object.hasOwn(frozenTechCurveByKey, key)).map(({ key, maxLevel }) => [key, maxLevel]), [
     ['recipeDiscount', 75], ['marketForecast', 1], ['marketManipulation', 3], ['marketPromotion', 10], ['premiumSales', 10],
     ['merchantRestock', 10], ['merchantBargaining', 10], ['orderExpansion', 9], ['orderNegotiation', 9],
@@ -578,7 +579,8 @@ test('category cost curves keep levels 1 to 20 and match the frozen anchors, tot
   assert.equal(original.reduce((sum, { maxLevel }) => sum + maxLevel, 0), 2_337);
   assert.equal(sumCosts(original.flatMap(({ costs }) => costs)), 174_770_841n);
   for (const [source, keys] of Object.entries({
-    料坊与工房: ['workshopSpeed', 'processorLines', 'refineryLines'], 农业: ['cropLines'], 畜牧: ['livestockLines'],
+    料坊: ['processorSpeed', 'processorLines'], 工房: ['refinerySpeed', 'refineryLines'],
+    农业: ['cropLines'], 畜牧: ['livestockLines'],
     水产: ['fishLines'], 矿业: ['miningLines'],
   })) {
     assert.deepEqual(techDefinitions.filter((item) => item.source === source).slice(-keys.length).map(({ key }) => key), keys);
@@ -596,7 +598,8 @@ test('category cost curves keep levels 1 to 20 and match the frozen anchors, tot
     畜牧: { levels: 550, points: 43_255_321n },
     水产: { levels: 550, points: 43_255_321n },
     矿业: { levels: 550, points: 43_255_321n },
-    料坊与工房: { levels: 250, points: 21_852_440n },
+    料坊: { levels: 150, points: 13_593_690n },
+    工房: { levels: 150, points: 13_593_690n },
     市场: { levels: 24, points: 28_060n },
     行脚商: { levels: 20, points: 25_000n },
     订单: { levels: 68, points: 2_811_193n },

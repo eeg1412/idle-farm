@@ -1,0 +1,24 @@
+{
+  "source": "tech-speeds.png",
+  "generator": "image_gen",
+  "transparent_background": true,
+  "prompt": "Use case: stylized-concept. One wide landscape 2:1 transparent PNG sprite sheet. Exactly TWO icons, one row, two equal square cells side by side. Cozy farming game technology icons in crisp authentic pixel art. Dark chocolate brown stepped outlines, strong silhouettes, rich warm colors, big chunky pixel clusters and three-tone pixel highlights, 32x32 pixel art aesthetic enlarged nearest neighbor. Leave transparent padding on all sides. No background, no frames, no cast shadows. Left square: a large brown wooden mill waterwheel with broad wooden paddles, brass axle, chunky radial spokes, bright blue water gushing from a wooden flume across the paddles along the left side, white splash at base. Right square: a domed red brick furnace, obvious brick arch, small chimney and puff of cream smoke, bright orange flame inside the dark open mouth. In EACH cell position the object a little to upper left; separately in LOWER RIGHT of each cell draw a floating pair of bold chunky golden yellow fast-forward chevrons pointing right, like >> with thick dark brown outline. Two right-pointing chevrons side by side, clearly separated and very readable. Keep clear transparent gap between each building and its fast-forward symbol. No other symbols. No plus signs, no letters or numbers, no lettering, no clock.",
+  "editPrompt": "Remove all white background, including through holes in the waterwheel and between chevrons, remove shadows. Output a true transparent PNG with clear alpha=0 around both icons. Keep artwork and transparent gap between chevrons and buildings. Two icons in one horizontal wide sheet, 2:1 aspect ratio. Keep the two fast forward arrows on each icon.",
+  "registration": "1 行 2 列，左为料坊，右为工房。parts 为 Alpha ≥ 160 的四连通区域按扫描顺序从 1 编号。crop 为原图左、上、宽、高。target 为成品宽、高、左、上。双箭头分别来自同格原稿，在 (64,64) 起的 28×28 标记区内居中。",
+  "cells": [
+    {
+      "key": "tech-processor-speed",
+      "parts": [2],
+      "crop": [32, 33, 653, 705],
+      "target": [68, 73, 2, 2],
+      "arrows": { "parts": [6, 3], "crop": [612, 664, 243, 193], "target": [28, 22, 64, 67] }
+    },
+    {
+      "key": "tech-refinery-speed",
+      "parts": [1],
+      "crop": [911, 11, 580, 704],
+      "target": [61, 74, 2, 2],
+      "arrows": { "parts": [4, 5], "crop": [1499, 664, 243, 193], "target": [28, 22, 64, 67] }
+    }
+  ]
+}

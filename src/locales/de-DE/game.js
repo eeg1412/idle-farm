@@ -482,8 +482,10 @@ export default {
     cropRefining: 'Spezialisierung auf Agrarwaren',
     // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
     appraisal: 'Betriebsbewertung',
-    // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
-    workshopSpeed: 'Schnellere Werkstätten',
+    // 用途：经营改良节点卡、查找、详情标题和管理员帮助（节点约 105px，15px 字）｜上限：每行全角 7／半角 12，最多 2 行
+    processorSpeed: 'Schnellere Verarbeitung',
+    // 用途：经营改良节点卡、查找、详情标题和管理员帮助（节点约 105px，15px 字）｜上限：每行全角 7／半角 12，最多 2 行
+    refinerySpeed: 'Schnellere Fertigung',
     // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
     delegation: 'Vertretungsdauer',
     // 用途：研究页经营改良节点卡名称、改良详情弹窗标题、管理员帮助台词｜上限：每行全角 7／半角 13，最多 2 行
@@ -612,8 +614,10 @@ export default {
     minutes: 'Min.',
   },
   source: {
-    // 用途：经营改良研究树分组标题（约 256px，16px 字）与查找节点筛选页签（约 56px，15px 字）｜上限：标题全角 16／半角 29，页签全角 3／半角 6
-    workshops: 'Werkstätten',
+    // 用途：经营改良研究树分组标题（约 256px，16px 字）与查找筛选（约 56px，15px 字）｜上限：标题全角 16／半角 29，页签全角 3／半角 6
+    processor: 'Verarbeitung',
+    // 用途：经营改良研究树分组标题（约 256px，16px 字）与查找筛选（约 56px，15px 字）｜上限：标题全角 16／半角 29，页签全角 3／半角 6
+    refinery: 'Fertigung',
     // 用途：仓库、图鉴来源筛选页签与研究页分组名称（5 格页签，每格约 56px，15px 字）｜上限：全角 3／半角 6
     crop: 'Landwirtschaft',
     // 用途：仓库、图鉴来源筛选页签与研究页分组名称（5 格页签，每格约 56px，15px 字）｜上限：全角 3／半角 6
