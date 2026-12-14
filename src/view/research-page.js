@@ -15,7 +15,7 @@ const techTab = '经营改良';
 const tabs = [qualityTab, recipeTab, techTab];
 const sources = ['全部', '农业', '畜牧', '水产', '矿业'];
 const kinds = ['all', 'raw', 'intermediate', 'product'];
-const techSources = ['全部', '通用', ...sources.slice(1), '市场', '行脚商', '订单'];
+const techSources = ['全部', '通用', ...sources.slice(1), '料坊与工房', '市场', '行脚商', '订单'];
 // Keep the finder in tree order, preserving definition order within each group.
 const groupedTechDefinitions = techSources.slice(1).flatMap((source) =>
   techDefinitions.filter((definition) => definition.source === source));
@@ -477,7 +477,7 @@ export function showNodeFinder(ui, active, readyOnly, onFocus, productionNodes) 
       dialog.refresh();
     };
     labeledTabs(dialog, efficiency ? techSources : sources, sourceLabel, source,
-      (value) => select('source', value), { style: 'filter', compact: true });
+      (value) => select('source', value), { style: 'filter', compact: !efficiency });
     if (!efficiency) labeledTabs(dialog, kinds, kindLabel, kind, (value) => select('kind', value), { style: 'filter' });
     const matches = nodes.filter((node) => {
       const { id } = node;

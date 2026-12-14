@@ -10,6 +10,7 @@ const sourceKeys = {
   水产: 'fish',
   矿业: 'mining',
   通用: 'general',
+  料坊与工房: 'workshops',
   全部: 'all',
   复合: 'mixed',
   经营: 'management',

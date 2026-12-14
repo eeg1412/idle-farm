@@ -66,7 +66,7 @@ export const techDefinitions = [
   { key: 'cropCycle', curve: 'speed', frontBudget: 230_000n, baseCost: 50n, source: '农业', item: 'C05', prerequisite: 'cropYield', prerequisiteLevel: 20 },
   { key: 'cropRefining', curve: 'speed', frontBudget: 230_000n, source: '农业', item: 'P01', prerequisite: 'cropProcessing', prerequisiteLevel: 20 },
   { key: 'appraisal', curve: 'appraisal', frontBudget: 250_000n, baseCost: 50n, source: '通用' },
-  { key: 'workshopSpeed', curve: 'speed', frontBudget: 320_000n, baseCost: 75n, source: '通用' },
+  { key: 'workshopSpeed', curve: 'speed', frontBudget: 320_000n, baseCost: 75n, source: '料坊与工房' },
   { key: 'delegation', curve: 'delegation', frontBudget: 140_000n, baseCost: 50n, source: '通用' },
   { key: 'livestockBuy', curve: 'discount', frontBudget: 125_000n, source: '畜牧', item: 'L01' },
   { key: 'livestockUpgrade', curve: 'discount', frontBudget: 125_000n, source: '畜牧', item: 'L01' },
@@ -106,8 +106,8 @@ export const techDefinitions = [
   lineTechnology('L', '畜牧', 'site'),
   lineTechnology('F', '水产', 'pond'),
   lineTechnology('M', '矿业', 'mine'),
-  lineTechnology('I', '通用', 'station'),
-  lineTechnology('P', '通用', 'station'),
+  lineTechnology('I', '料坊与工房', 'station'),
+  lineTechnology('P', '料坊与工房', 'station'),
 ].map((definition) => {
   const costs = definition.costs ?? techCosts(definition);
   // `budget` is the full price of the technology: the sum of all level costs.

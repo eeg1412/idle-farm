@@ -578,24 +578,25 @@ test('category cost curves keep levels 1 to 20 and match the frozen anchors, tot
   assert.equal(original.reduce((sum, { maxLevel }) => sum + maxLevel, 0), 2_337);
   assert.equal(sumCosts(original.flatMap(({ costs }) => costs)), 174_770_841n);
   for (const [source, keys] of Object.entries({
-    通用: ['processorLines', 'refineryLines'], 农业: ['cropLines'], 畜牧: ['livestockLines'],
+    料坊与工房: ['workshopSpeed', 'processorLines', 'refineryLines'], 农业: ['cropLines'], 畜牧: ['livestockLines'],
     水产: ['fishLines'], 矿业: ['miningLines'],
   })) {
     assert.deepEqual(techDefinitions.filter((item) => item.source === source).slice(-keys.length).map(({ key }) => key), keys);
   }
   const groups = {};
-  for (const { source, maxLevel, costs } of original) {
+  for (const { source, maxLevel, costs } of techDefinitions) {
     groups[source] ??= { levels: 0, points: 0n };
     groups[source].levels += maxLevel;
     groups[source].points += sumCosts(costs);
   }
-  // Each industry holds two discounts, yield, processing, cycle and refining: 50 + 50 + 200 + 50 + 50 + 50 levels.
+  // Each industry keeps its original 450 levels and adds 100 expansion levels.
   assert.deepEqual(groups, {
-    通用: { levels: 425, points: 31_920_304n },
-    农业: { levels: 450, points: 34_996_571n },
-    畜牧: { levels: 450, points: 34_996_571n },
-    水产: { levels: 450, points: 34_996_571n },
-    矿业: { levels: 450, points: 34_996_571n },
+    通用: { levels: 375, points: 26_585_364n },
+    农业: { levels: 550, points: 43_255_321n },
+    畜牧: { levels: 550, points: 43_255_321n },
+    水产: { levels: 550, points: 43_255_321n },
+    矿业: { levels: 550, points: 43_255_321n },
+    料坊与工房: { levels: 250, points: 21_852_440n },
     市场: { levels: 24, points: 28_060n },
     行脚商: { levels: 20, points: 25_000n },
     订单: { levels: 68, points: 2_811_193n },

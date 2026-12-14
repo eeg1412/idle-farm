@@ -461,7 +461,7 @@ test('research keeps the recipe and tech camera state and separates both point b
   const improvement = redraw('经营改良');
   assert.notEqual(improvement.view, recipes.view);
   assert.deepEqual(improvement.nodes.find(({ id }) => id === 'fishCycle').requires, ['fishYield']);
-  assert.deepEqual(improvement.groups, ['通用', '农业', '畜牧', '水产', '矿业', '市场', '行脚商', '订单']);
+  assert.deepEqual(improvement.groups, ['通用', '农业', '畜牧', '水产', '矿业', '料坊与工房', '市场', '行脚商', '订单']);
   assert.equal(improvement.nodes.length, techDefinitions.length);
   assert.ok(improvement.nodes.every(({ group }) => improvement.groups.includes(group)));
   assert.deepEqual(points(), ['高级研发点', world.researchPoints, { variant: 'efficiency', icon: 'research-point' }]);
@@ -498,10 +498,17 @@ test('research opens on the research tab and the recipe atlas previews unlocked 
   assert.equal(locked.find('dialog', () => true), undefined);
 });
 
-test('research exposes the same market nodes in the full tree and finder filter', () => {
+test('research keeps workshop and market groups in tree order in the finder', () => {
   const view = pageFixture(newWorld(0), { tab: '经营改良' });
   renderResearch(view.ui);
   const [tree] = view.find('tree', () => true);
+  const workshop = tree.nodes.filter(({ group }) => group === '料坊与工房');
+  assert.deepEqual(workshop.map(({ id }) => id), ['workshopSpeed', 'processorLines', 'refineryLines']);
+  for (const [group, prefix] of [['农业', 'crop'], ['畜牧', 'livestock'], ['水产', 'fish'], ['矿业', 'mining']]) {
+    for (const suffix of ['Processing', 'Refining']) {
+      assert.equal(tree.nodes.find(({ id }) => id === prefix + suffix).group, group);
+    }
+  }
   const market = tree.nodes.filter(({ group }) => group === '市场');
   assert.deepEqual(market.map(({ id }) => id).sort(),
     ['marketForecast', 'marketManipulation', 'marketPromotion', 'premiumSales']);
@@ -513,10 +520,16 @@ test('research exposes the same market nodes in the full tree and finder filter'
   const finder = pageFixture(view.ui.w);
   draw(finder.ui);
   const marketTabs = finder.find('tabs', (tabs) => tabs.some(({ label }) => label === '市场'));
+  assert.deepEqual(marketTabs[0].map(({ key }) => key), ['全部', ...tree.groups]);
+  const withoutGuide = ({ guide, ...node }) => node;
+  assert.deepEqual(finder.find('indexRows', () => true)[0], tree.nodes.map(withoutGuide));
+  marketTabs[2](marketTabs[0].find(({ label }) => label === '料坊与工房').key);
+  draw(finder.ui);
+  assert.deepEqual(finder.find('indexRows', () => true)[0], workshop.map(withoutGuide));
   marketTabs[2](marketTabs[0].find(({ label }) => label === '市场').key);
   draw(finder.ui);
   const [matches, select] = finder.find('indexRows', () => true);
-  assert.deepEqual(matches, market);
+  assert.deepEqual(matches, market.map(withoutGuide));
   select(matches.find(({ id }) => id === 'premiumSales'));
   assert.equal(tree.view.focus, 'premiumSales');
 });
