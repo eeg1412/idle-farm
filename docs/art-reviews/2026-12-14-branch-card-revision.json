@@ -1,0 +1,308 @@
+{
+  "date": "2026-12-14",
+  "scope": "产业支线九张任务卡。格号按原稿从左至右、从上至下，前三格对应反馈截图。",
+  "status": "原稿、PNG、WebP 和静态卡片辨识通过",
+  "runtime": "未验证游戏运行与真实循环体验",
+  "userAcceptance": "待用户确认",
+  "rejections": [],
+  "storage": "证据图仅本地保存",
+  "regenerate": "node assets/source/ui-icons/export-card-v2.mjs --branches-only --review",
+  "regenerateScope": "重建 evidence 所列六图。旧图为历史审阅输入，截图由用户提供。哈希变化时重审。",
+  "feedback": {
+    "path": "../upload/1797249936945.jpeg",
+    "sha256": "a330709fccf328ddf455d12004a1275c0f53c653795c2937ad573c5adf9b1ec9"
+  },
+  "previousManifest": "docs/art-reviews/2026-12-14-achievements-daily-icons.json",
+  "previousSheet": {
+    "path": "assets/source/ui-icons/reviews/objectives/objectives-07-96.png",
+    "sha256": "5b677b1ae595231f12616738bc9d3d34ba33b0addabdebe4163276e531ff06da"
+  },
+  "cardReferences": [
+    {
+      "path": "assets/source/ui-icons/reviews/card-v2/card-v2-01-88.png",
+      "sha256": "c1dc0e2ba239218f5b346e848d188a058edf18435e24c9b5b98caf3b4e0e1d57"
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/card-v2/card-v2-06-88.png",
+      "sha256": "7f46145cbeb17b0448db98ec8d1e53f4a655a013cc1f54306c58e063c0b6a185"
+    }
+  ],
+  "referenceAssets": [
+    {
+      "path": "public/ui-icons/task-process.webp",
+      "sha256": "00095db7b13e519971fbb6d8cbef8cafa77451986b2727f985a539e2fa96a5bd"
+    },
+    {
+      "path": "public/ui-icons/task-product.webp",
+      "sha256": "1d1e29802e713fa8b714d9e439b700605afa23e6f93fbe01b1540d81c77e2758"
+    },
+    {
+      "path": "public/ui-icons/sale-retain.webp",
+      "sha256": "29da367ec611429ff5b2f6ebe39d825fc5b1e76075d8d22a636e4ec9c2a679c3"
+    },
+    {
+      "path": "public/ui-icons/nav-research.webp",
+      "sha256": "c653a954ed988cddd52606423bf5be9ca737bf31c8a1be9be0920344f0770811"
+    },
+    {
+      "path": "public/ui-icons/nav-warehouse.webp",
+      "sha256": "f881c3b958e49543069f8877097e29787da16fbe497ef211aa1969ee93d205d0"
+    },
+    {
+      "path": "public/ui-icons/task-surprise.webp",
+      "sha256": "f7b9c329e4efd91e7c73fe3e5dec1888162a22cdc7de8d2c38b7657f727ce554"
+    },
+    {
+      "path": "public/art/estate/surprise-balloon-red.webp",
+      "sha256": "c122bb1f93b246f7498b4d2f1fdb918a0158bdbcf6206b94bb69aaccd9f141e3"
+    },
+    {
+      "path": "public/wiki/icons/time-capsule.webp",
+      "sha256": "94f4c23607b1744e71b5701f4a41f4ff0c509bea9daef60183623a6e62236fb6"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "assets/source/ui-icons/raw/card-v2-07.png",
+      "sha256": "ac923b2a2359470bc9bf0b99ed9c9848c136067ab406b285d4df9a3626b2177a"
+    },
+    {
+      "path": "assets/source/ui-icons/card-v2-c.json",
+      "sha256": "a179bb1f7b7d90237419a6cd8bc506646bdd2b1633a95e51e3868039fb9b273a"
+    },
+    {
+      "path": "assets/source/ui-icons/export-card-v2.mjs",
+      "sha256": "dde95de6f7c325f0452d5b69baa03727c17526120e5c013ce57f0d1082e14a36"
+    },
+    {
+      "path": "assets/source/ui-icons/export-objectives.mjs",
+      "sha256": "9d2399a2f7ada3eb9721c5c0108c9ccfe9a9441aa72c3cb3aa7c5fba0f0186fc"
+    },
+    {
+      "path": "assets/source/ui-icons/raw/objectives-07.png",
+      "sha256": "a7a16fb0d666fdfe42bef607155325172f0ab5b268697db580e1cb83e88a8d9a"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives.json",
+      "sha256": "7efd6a492321a50d00e4bef4a002c9d33bab8475a05da0a7b84d1be328e20205"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "assets/source/ui-icons/reviews/card-v2/card-v2-07-88.png",
+      "sha256": "d2c70aebe4e3a9adb14e629787e1e93aad8bd077c971599604b4e9fa4014f35c"
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/card-v2/card-v2-07-96.png",
+      "sha256": "626d7b5731c799c370cdf7f418ff3d7b5419983eb9e1adc5a0e936ac0b5d24b5"
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/card-v2/card-v2-07-branches.png",
+      "sha256": "1ae3718b1c44dcdc0129ecd8d7e18f4455f1fdde6475b7abedf65ec93cecf7c1"
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/card-v2/card-v2-07-before-after.png",
+      "sha256": "70de47406680ee4246a78bf566a3c69c5548e62aff32d9effbc60dfd76808372"
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/card-v2/card-v2-07-288.png",
+      "sha256": "7f7c5bb9495ab60494715e5b41ac472cd079040512fbf8deccdcd180caf76600"
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/card-v2/overview-all.png",
+      "sha256": "614b08d74ad17ad93dee0a869c6250eb461d6f32e260772ecae6604bc5284249"
+    }
+  ],
+  "spec": "原稿 1254×1254 透明 PNG，3×3。所有成品均 96×96，带 Alpha，最外圈 Alpha 均为 0。bounds16 为两格式共有 Alpha ≥ 16 的左、上、右、下边界，含端点，左上角为 (0,0)。",
+  "icons": [
+    {
+      "cell": 1,
+      "id": "orderPlan",
+      "status": "通过",
+      "bounds16": [
+        5,
+        6,
+        90,
+        88
+      ],
+      "png": {
+        "path": "assets/source/ui-icons/objectives/orderPlan.png",
+        "sha256": "2997b68e15860621347e17fc5f58655f225aa2cadeb6b0fd90d7f05bfa9a21af",
+        "previousSha256": "dbd6ea17aed64f4bdf11136dc9a9a0c4025384a412b9132eeb39e66c812e799c"
+      },
+      "webp": {
+        "path": "public/ui-icons/objectives/orderPlan.webp",
+        "sha256": "39ca483ab4318134a41de3327fd741fe3b6a73b211743986a317abb5e4456ec9",
+        "previousSha256": "df5f78f8f9a0a9310051ece9b1357194b90fdbfec94a6b7413446dc50e48efa1"
+      }
+    },
+    {
+      "cell": 2,
+      "id": "firstChallenge",
+      "status": "通过",
+      "bounds16": [
+        6,
+        4,
+        88,
+        91
+      ],
+      "png": {
+        "path": "assets/source/ui-icons/objectives/firstChallenge.png",
+        "sha256": "a828fce2ada850666b495bfca52f1e9ee749ce04c148884a28c0ce2c93ebcffa",
+        "previousSha256": "756d0d5dfbbba1fb324b2c3cbc8e29af4482f1cc2485af40f95afdec8b579025"
+      },
+      "webp": {
+        "path": "public/ui-icons/objectives/firstChallenge.webp",
+        "sha256": "9170b55df3cf335f11a9e8e4f9e3058f0844866e4c4c495ade75d1f4877073a4",
+        "previousSha256": "7fd148a9c6fe4138f793f5e488a03f9902b4993242bc7cb046d1db8414e643e5"
+      }
+    },
+    {
+      "cell": 3,
+      "id": "firstExpedition",
+      "status": "通过",
+      "bounds16": [
+        6,
+        5,
+        89,
+        90
+      ],
+      "png": {
+        "path": "assets/source/ui-icons/objectives/firstExpedition.png",
+        "sha256": "82f890291f71b907cf6ad9974d9aaecbac76b70702eced07c4b9e5fbaf10681d",
+        "previousSha256": "e8beb3272b37fc6dd2f07a8628fefd807b46da4352193099cf8323456aa2dd0b"
+      },
+      "webp": {
+        "path": "public/ui-icons/objectives/firstExpedition.webp",
+        "sha256": "9c45096551f07e86eeb61d6972e8ad603ee87e0dc5f683a670751c035133a1e6",
+        "previousSha256": "e430f50b84b1cf6e0f120d5c41d2ea8d7a48df080c8149780f02d631857acc70"
+      }
+    },
+    {
+      "cell": 4,
+      "id": "merchantTrade",
+      "status": "通过",
+      "bounds16": [
+        6,
+        4,
+        89,
+        91
+      ],
+      "png": {
+        "path": "assets/source/ui-icons/objectives/merchantTrade.png",
+        "sha256": "8cebd75c8a4038f9bc4bbc3f2b104129973ed44ace59d251657c5a707b57c8ac",
+        "previousSha256": "356c2233483876da27a87796fb0cf18463b2731f074b31df77fae49fb50790e7"
+      },
+      "webp": {
+        "path": "public/ui-icons/objectives/merchantTrade.webp",
+        "sha256": "26739f17e51c923e02c59149a4dce34a1bf6d0077ddfab85ede6e995eba64058",
+        "previousSha256": "a34c909cc696b47745da40ac5d898980090c120efffa5aab29a3fdc392ba229b"
+      }
+    },
+    {
+      "cell": 5,
+      "id": "marketSale",
+      "status": "通过",
+      "bounds16": [
+        7,
+        5,
+        88,
+        90
+      ],
+      "png": {
+        "path": "assets/source/ui-icons/objectives/marketSale.png",
+        "sha256": "97e77b821803d50af6da92bc35c5413dc10d8fc51eddd1e29243f1ba4e477816",
+        "previousSha256": "5d647d7a55ea4090ed2d12345166c7d38639d134ad662f4c7148737bfe7ed274"
+      },
+      "webp": {
+        "path": "public/ui-icons/objectives/marketSale.webp",
+        "sha256": "7a9d23074ba29175b35894bec1d5b3ca11a550749376d320cc532cf9a79e37b0",
+        "previousSha256": "c10cfde504a10335463f78bc2382d90b9519e3b2624e52064e4816145bf67f4e"
+      }
+    },
+    {
+      "cell": 6,
+      "id": "firstGift",
+      "status": "通过",
+      "bounds16": [
+        7,
+        4,
+        88,
+        91
+      ],
+      "png": {
+        "path": "assets/source/ui-icons/objectives/firstGift.png",
+        "sha256": "78a1f8f27da47191dea9225da888a847b0aa961e21b61699c81e507375f31ca0",
+        "previousSha256": "1f6633a708336ca547b6d21ef85b2cffa1c733aa1bfc1e72bae6c24668da64cb"
+      },
+      "webp": {
+        "path": "public/ui-icons/objectives/firstGift.webp",
+        "sha256": "c166966cc4ad4876df9d967608ecdd558e581587a69aeb42dbcf45b76a4f4719",
+        "previousSha256": "d2d132c3f5f6cdd4f2d483a7a15e238c25777b67d35ef693722e149884d72d7b"
+      }
+    },
+    {
+      "cell": 7,
+      "id": "firstReturnGift",
+      "status": "通过",
+      "bounds16": [
+        5,
+        5,
+        89,
+        90
+      ],
+      "png": {
+        "path": "assets/source/ui-icons/objectives/firstReturnGift.png",
+        "sha256": "e0297ed95c9a9da30438878883885bf473d14b7830268148cca58c5ad7955523",
+        "previousSha256": "28d65627222c57bdff621f17076df3cd503e0683b35fdab4dbabf0046bc616fc"
+      },
+      "webp": {
+        "path": "public/ui-icons/objectives/firstReturnGift.webp",
+        "sha256": "8ef01cf6d2192210ce2f97cd0827c5fb194f5ff410268b411979bd7efab26a3d",
+        "previousSha256": "a5f9cf97abfdb2eb324aa82ff4f231c01949426f08b62f4a287f440a11c78c25"
+      }
+    },
+    {
+      "cell": 8,
+      "id": "firstCapsule",
+      "status": "通过",
+      "bounds16": [
+        4,
+        7,
+        91,
+        88
+      ],
+      "png": {
+        "path": "assets/source/ui-icons/objectives/firstCapsule.png",
+        "sha256": "8a2303f379ce27aea7c9be32775ea2b21628f17a5415f2c19fb6f1690ef7e5f5",
+        "previousSha256": "b56d1f6e94a3a025a05029415f794c3303eff49f2458e8df5a178a5cf96a321a"
+      },
+      "webp": {
+        "path": "public/ui-icons/objectives/firstCapsule.webp",
+        "sha256": "c3e8dbce3a3bb2ce34edbb85275a3fbc6100dda7cf01cbd2eec6e98ffe58a4a6",
+        "previousSha256": "86b4803b2cf5e6c274e639ce3bc88b53ce09713369b05d1a880f88857166779d"
+      }
+    },
+    {
+      "cell": 9,
+      "id": "firstSurprise",
+      "status": "通过",
+      "bounds16": [
+        22,
+        4,
+        72,
+        91
+      ],
+      "png": {
+        "path": "assets/source/ui-icons/objectives/firstSurprise.png",
+        "sha256": "6e82301f8a04bb106f2f7c3f5f9672e264d1af51c8ae53d0e3cdcb9c222eefdf",
+        "previousSha256": "490f8fbcb02beea88a31d53055436cdab8281ccf4238295b932668d3a4600df9"
+      },
+      "webp": {
+        "path": "public/ui-icons/objectives/firstSurprise.webp",
+        "sha256": "d72a0bdf0b3125eeec8bfe582f20661e2ac2308cf2754f8a5f4b98d7270e93d3",
+        "previousSha256": "9d741a283205187b671a88254619f4779dc85b49c280c194eb207ffb5eccc40d"
+      }
+    }
+  ]
+}

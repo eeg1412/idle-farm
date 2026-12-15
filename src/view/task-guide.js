@@ -88,6 +88,7 @@ function upgradeChain(world, kinds, focus) {
 export function taskGuideChain(world, taskId, page, focus = {}) {
   if (!world) return null;
   if (page === '仓库') {
+    if (taskId === 'marketSale') return null;
     if (taskId === 'reserveStock') return ['item.reserve', 'warehouse.detail'];
     return ['warehouse.sell'];
   }

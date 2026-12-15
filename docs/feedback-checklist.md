@@ -2,6 +2,50 @@
 
 按实际源码接入、构建和交付结果维护；未运行的验收不得记为通过。用户重新报告的问题应重新打开。
 
+## 右上菜单四列连续排布
+
+用户指出「出售庄园」与底部三项之间出现空缺。M1（menu，独立上下文）负责 `src/view/canvas-ui.js` 的 `drawNavigationMenu` 及导航、语言入口说明。所有页面共用四列等宽网格，按原顺序逐行排列，行数和滚动范围按实际入口总数计算。22 项中，第五行依次为图鉴、任务、出售庄园、语言，第六行从左侧排列存档管理、设置。右侧余量不生成空白按钮，末行入口不加宽。图标、文案、红点、跳转与弹窗操作保持原样。未运行实机验证。
+
+## 2026-12-14 任务页剩余九张支线卡片
+
+用户截图显示「订单排产」「完成挑战订单」「完成一次远征」仍是粗描边图标。第 168 版只重绘了每日任务、全清、新增成就和缺失的矿业加工配图，任务页同一区域的九张新增支线仍取自初版 `objectives-07`。重新打开这九项的风格验收。
+
+| 负责人 | 输入与交付范围 |
+| --- | --- |
+| R6 branch_art | 以现用任务卡的实物构图、细轮廓和分层材质重绘 3×3 原稿。按[清单 C](../assets/source/ui-icons/card-v2-c.json)排列订单排产、完成挑战订单、完成一次远征、与行脚商交易、逢涨出货、给角色送礼、收下回礼、使用时空胶囊、气球木匣。 |
+| R7 branch_export | 导出九组 PNG 和 WebP。使用 `renderGoalCards` 的 `objectives/<id>` 配图路径，当前与已完成页签共用。保留任务、引导、存档与奖励行为。 |
+| R8 branch_review | [静态复审](art-reviews/2026-12-14-branch-card-revision.md)对照截图前三项和同批其余六项，保留实际尺寸证据与原画来源。运行效果未验证。 |
+
+## 2026-12-14 每日任务及成就卡配图返工
+
+重新打开 [上一版图标审阅](art-reviews/2026-12-14-achievements-daily-icons.md)中的卡片风格结论。用户指出新增每日任务与成就配图风格不一致，并报告「加工矿业原料」卡片空白。原版把 32 像素菜单图当作卡片参考，遗漏了 `firstMiningProcessing` 的映射。原料加工、仓库、研究等任务卡实际通过 `renderGoalCards` → `feature` 在淡奶油色底板上显示较大的配图。
+
+| 交付 | 边界与证据 |
+| --- | --- |
+| R1 cardart_a、R2 cardart_b | 内置绘图重新绘制 42 张新增成就、11 张每日任务和全清卡，补画矿业加工。图集 01–03 与 04–06 分别按 [清单 A](../assets/source/ui-icons/card-v2-a.json)、[清单 B](../assets/source/ui-icons/card-v2-b.json) 逐格对应。 |
+| R3 export | `export-card-v2.mjs` 导出 55 对 PNG、WebP。保留成就入口奖杯、原 42 项成就及此前新增的 9 项支线。 |
+| R4 cardmap | `taskArt.firstMiningProcessing` 指向 `objectives/firstMiningProcessing`，通过 `objectiveIconKeys` 登记。列表再次进入或任务完成后沿用同一张图。进度、回执、引导与奖励不变。 |
+| R5 cardreview | [同尺寸静态审阅](art-reviews/2026-12-14-task-card-revision.md)按原有任务卡配图对照。运行效果未验证。 |
+
+## 2026-12-14 每日任务与成就
+
+[需求原文、奖励表与行为边界](tasks/2026-12-14-daily-tasks-achievements.md) · [任务](ui/pages/tasks.md) · [成就](ui/pages/achievements.md) · [存档](expansion/01-operations.md#15-任务金额与存档)
+
+| 用户要求 | 完成条件 | 接入位置 |
+| --- | --- | --- |
+| 原 42 项迁至经营 → 成就，补充 42 项，同系列只看下一档 | 角色管理之后设入口，菜单直达。未达成按系列筛选，交接保留产值门槛。已达成列全档与有效时间，旧回执不补发、不补时间。成就无红点、前往或讲解 | `objectives.js`、`management-pages.js`、`canvas-ui.js`、`navigation.js` |
+| 入门后每天随机三项，按当地自然日强制更换 | 从 11 项中按开放条件抽三个不同类别。只计抽取后成功操作。旧日先结达标奖励，再清未达标进度。回拨不重抽，离线不补抽，售庄保留 | `daily-task-pool.js`、`daily-tasks.js`、`world.js`、`main.js` |
+| 任务页「当前」与每日奖励 | 主线、支线、今日任务依次显示。三项加全清卡和倒计时，完成留在原位。每项 150 普通研发点、200 个胶囊，全清另发 300 点、600 个，自动到账。任务、每日、成就分组提示 | `management-pages.js`、`main.js`、12 种语言包 |
+| 补齐新手任务与引导 | 首次出货后追加订单、行商、角色三组共 9 项，45 项主线与支线有讲解。未解锁时讲条件，前往按目的地指导。玩家界面统一称「气球木匣」 | `objectives.js`、`manager-help.js`、`manager-help-text.js`、12 种语言包 |
+| 保留旧档、累计统计与售庄进度 | 129 个一次性回执 ID，保留原 78 项条件与奖励。缺失三项账户字段按默认值迁移。旧档待领胶囊上限 377,600 | `world-save.js`、`objectives.js`、各成功经营动作 |
+| 追加要求逐项独立绘制 | [64 枚图标](ui.md#任务与成就配图)覆盖入口 1、新成就 42、每日 11、全清 1、支线 9。入口用 `menu-achievements`，每日气球木匣用 `task-surprise`，其余 62 枚用 `objectives/<id>.webp`，全清 ID 为 `bonus`。原 42 项成就配图保留 | `public/ui-icons/`、`management-pages.js`、`canvas-ui.js` |
+
+以 GitHub `main` 的 `47e17f9` 为基线，按[任务卡](tasks/2026-12-14-daily-tasks-achievements.md#11-任务卡)分配独立上下文。T1 logic 负责经营事件与结算，T2 save 负责存档，T3 ui 负责导航、画布和提交，T4 languages 负责 12 种语言，T5 icons 负责全部图标，T6 review 负责[独立审图](art-reviews/2026-12-14-achievements-daily-icons.md)，T7 docs 负责规则文档。图标范围更正后，原美术与审图负责人接续相同交付。T8 contracts 负责迁移六份测试中的旧接口与断言。
+
+主线 17 项、支线 28 项、成就 84 项已接入。批量送礼模拟和换日投影使用独立的进度记录。批量回礼在所有回执均有效时一次提交。订单反馈在任务结算前记录本单收益，保存成功后才显示，避免重计同次到账的任务、每日和成就奖励。仓库的逢涨出货支线不触发常规出售按钮亮圈。
+
+本次仅执行 Sites 最终构建与发布。未运行独立测试、预览或实机验证，长语言及 320 逻辑像素排版未验证。
+
 ## 2026-12-14 经营改良按功能独立绘制
 
 **IC-14、IC-15 重新打开。** 用户指出独立构图可以配小图标，要求实际落实。保留 45 幅独立场景。PM 选用降价币、上箭头、双箭头、加号、刷新五种辅助标，分别表达费用下降、增益、提速、扩建、重置或替换。配方笔记、代管时长、市场预测保留单幅画面。延续同一版交付，由 exporter 独占 `scripts/export-tech-scenes.mjs`、`assets/source/ui-icons/raw/tech-scenes.json`、`public/ui-icons/tech/*.webp`，scene_review 独占 `docs/art-reviews/2026-12-14-tech-scenes.{md,json}` 与本地审图证据。PM 复核效果、圆底重心和遮挡。科技行为与界面布局保持不变。

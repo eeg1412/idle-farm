@@ -1,4 +1,4 @@
-// 巴西葡萄牙语（覆盖全部葡萄牙语浏览器标签）。逻辑层（src/game）条目的显示文字：任务标题与条件（objective，键为任务 ID）、
+// 巴西葡萄牙语（覆盖全部葡萄牙语浏览器标签）。逻辑层（src/game）条目的显示文字：任务与成就标题、条件（objective、daily，键为 ID）、
 // 永久经营改良名称（tech，键为改良 key）、改良效果标签（techEffect）与单位（techUnit，键为
 // techOffer().effect 的 effectKey／unit）、来源与任务分支分类名称（source）。
 // 由 src/i18n/game-text.js 读取；逻辑层只保存 ID 与内部值，不读取本文件。
@@ -7,7 +7,387 @@
 // 改良节点卡宽 110px（文字区 102px）、14px 字、2 行。
 // 参数：{target} 为已格式化的目标数；{count} 为研究次数。
 export default {
+  daily: {
+    dailyOrders: {
+      // 用途：每日任务卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "Entregar pedidos",
+      // 用途：每日任务卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Entregue {target} pedidos",
+    },
+    dailySell: {
+      // 用途：每日任务卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "Vendas no Armazém",
+      // 用途：每日任务卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Venda {target} vezes no Armazém",
+    },
+    dailyMarket: {
+      // 用途：每日任务卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "Vender na alta",
+      // 用途：每日任务卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Faça {target} venda de itens em alta no Armazém",
+    },
+    dailyResearch: {
+      // 用途：每日任务卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "Sorteios de pesquisa",
+      // 用途：每日任务卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Faça {target} sorteios de pesquisa",
+    },
+    dailyUpgrade: {
+      // 用途：每日任务卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "Melhorias",
+      // 用途：每日任务卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Melhore instalações ou postos {target} vezes",
+    },
+    dailyCapsules: {
+      // 用途：每日任务卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "Usar cápsulas",
+      // 用途：每日任务卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Gaste {target} cápsulas do tempo",
+    },
+    dailyGift: {
+      // 用途：每日任务卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "Dar presentes",
+      // 用途：每日任务卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Dê presentes aos personagens {target} vezes",
+    },
+    dailyReturn: {
+      // 用途：每日任务卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "Resgatar retribuição",
+      // 用途：每日任务卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Resgate {target} retribuição",
+    },
+    dailyMerchant: {
+      // 用途：每日任务卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "Negociar",
+      // 用途：每日任务卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Faça {target} negócio com o Mercador",
+    },
+    dailyExpedition: {
+      // 用途：每日任务卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "Enviar expedição",
+      // 用途：每日任务卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Envie {target} expedição",
+    },
+    dailySurprise: {
+      // 用途：每日任务卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "Caixas de balões",
+      // 用途：每日任务卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Abra {target} caixas de balões no Mapa",
+    },
+    bonus: {
+      // 用途：每日任务卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "Dia completo",
+      // 用途：每日任务卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Conclua as {target} tarefas de hoje",
+    },
+  },
   objective: {
+    orderPlan: {
+      // 用途：支线任务卡标题及大地图任务气泡（气泡约 72px，12px 字）｜上限：全角 6／半角 10
+      title: "Programar",
+      // 用途：支线卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Programe a produção de {target} pedido aceito",
+    },
+    firstChallenge: {
+      // 用途：支线任务卡标题及大地图任务气泡（气泡约 72px，12px 字）｜上限：全角 6／半角 10
+      title: "Desafio",
+      // 用途：支线卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Conclua {target} pedido desafio",
+    },
+    firstExpedition: {
+      // 用途：支线任务卡标题及大地图任务气泡（气泡约 72px，12px 字）｜上限：全角 6／半角 10
+      title: "Expedição",
+      // 用途：支线卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Conclua {target} expedição",
+    },
+    merchantTrade: {
+      // 用途：支线任务卡标题及大地图任务气泡（气泡约 72px，12px 字）｜上限：全角 6／半角 10
+      title: "Negociar",
+      // 用途：支线卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Faça {target} negócio com o Mercador",
+    },
+    marketSale: {
+      // 用途：支线任务卡标题及大地图任务气泡（气泡约 72px，12px 字）｜上限：全角 6／半角 10
+      title: "Na alta",
+      // 用途：支线卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Faça {target} venda de itens em alta no Armazém",
+    },
+    firstGift: {
+      // 用途：支线任务卡标题及大地图任务气泡（气泡约 72px，12px 字）｜上限：全角 6／半角 10
+      title: "Presentear",
+      // 用途：支线卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Dê {target} presente a qualquer personagem",
+    },
+    firstReturnGift: {
+      // 用途：支线任务卡标题及大地图任务气泡（气泡约 72px，12px 字）｜上限：全角 6／半角 10
+      title: "Resgatar",
+      // 用途：支线卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Resgate {target} retribuição",
+    },
+    firstCapsule: {
+      // 用途：支线任务卡标题及大地图任务气泡（气泡约 72px，12px 字）｜上限：全角 6／半角 10
+      title: "Cápsulas",
+      // 用途：支线卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Acelere uma vez com cápsulas do tempo",
+    },
+    firstSurprise: {
+      // 用途：支线任务卡标题及大地图任务气泡（气泡约 72px，12px 字）｜上限：全角 6／半角 10
+      title: "Balão",
+      // 用途：支线卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Abra {target} caixa de balão no Mapa",
+    },
+    orders10: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "10 pedidos",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Entregue {target} pedidos no total",
+    },
+    orders100: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "100 pedidos",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Entregue {target} pedidos no total",
+    },
+    orders500: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "500 pedidos",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Entregue {target} pedidos no total",
+    },
+    orders2000: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "2000 pedidos",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Entregue {target} pedidos no total",
+    },
+    challenge5: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "Desafios de 5 produtos",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Conclua pedidos desafio de {target} produtos diferentes",
+    },
+    challenge20: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "Desafios de 20 produtos",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Conclua pedidos desafio de {target} produtos diferentes",
+    },
+    challenge50: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "Desafios de 50 produtos",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Conclua pedidos desafio de {target} produtos diferentes",
+    },
+    expedition1: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "Primeira expedição",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Conclua {target} expedição",
+    },
+    expedition10: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "10 expedições",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Conclua {target} expedições no total",
+    },
+    expedition50: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "50 expedições",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Conclua {target} expedições no total",
+    },
+    expedition200: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "200 expedições",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Conclua {target} expedições no total",
+    },
+    merchant10: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "10 negócios",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Negocie com o Mercador {target} vezes",
+    },
+    merchant100: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "100 negócios",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Negocie com o Mercador {target} vezes",
+    },
+    merchant500: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "500 negócios",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Negocie com o Mercador {target} vezes",
+    },
+    marketSale10: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "10 vendas em alta",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Venda itens em alta no Armazém {target} vezes",
+    },
+    marketSale100: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "100 vendas em alta",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Venda itens em alta no Armazém {target} vezes",
+    },
+    marketSale500: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "500 vendas em alta",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Venda itens em alta no Armazém {target} vezes",
+    },
+    capsule10k: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "10K cápsulas",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Gaste {target} cápsulas do tempo no total",
+    },
+    capsule100k: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "100K cápsulas",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Gaste {target} cápsulas do tempo no total",
+    },
+    capsule1m: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "1M cápsulas",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Gaste {target} cápsulas do tempo no total",
+    },
+    surprise10: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "10 caixas",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Abra {target} caixas de balões no Mapa",
+    },
+    surprise100: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "100 caixas",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Abra {target} caixas de balões no Mapa",
+    },
+    surprise500: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "500 caixas",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Abra {target} caixas de balões no Mapa",
+    },
+    affinityAny5: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "Afinidade nível 5",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Atinja o nível {target} de afinidade com qualquer personagem",
+    },
+    affinityAny10: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "Afinidade nível 10",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Atinja o nível {target} de afinidade com qualquer personagem",
+    },
+    affinityAll5: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "Todos no nível 5",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Atinja o nível 5 de afinidade com os {target} personagens",
+    },
+    affinityAll10: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "Todos no nível 10",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Atinja o nível 10 de afinidade com os {target} personagens",
+    },
+    daily7: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "7 dias completos",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Conclua todas as tarefas diárias {target} vezes",
+    },
+    daily30: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "30 dias completos",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Conclua todas as tarefas diárias {target} vezes",
+    },
+    daily100: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "100 dias completos",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Conclua todas as tarefas diárias {target} vezes",
+    },
+    daily365: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "365 dias completos",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Conclua todas as tarefas diárias {target} vezes",
+    },
+    fourSectorProduct: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "Quatro setores em um",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Faça {target} produto que reúna agricultura, pecuária, pescado e mineração",
+    },
+    lineExpansion10: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "10 níveis de expansão",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Some {target} níveis nas seis expansões das linhas de produção",
+    },
+    lineExpansion100: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "100 níveis de expansão",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Some {target} níveis nas seis expansões das linhas de produção",
+    },
+    lineExpansion300: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "300 níveis de expansão",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Some {target} níveis nas seis expansões das linhas de produção",
+    },
+    lineExpansion600: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "600 níveis de expansão",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Some {target} níveis nas seis expansões das linhas de produção",
+    },
+    orderPlans10: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "10 programações",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Programe a produção de pedidos aceitos {target} vezes",
+    },
+    orderPlans100: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "100 programações",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Programe a produção de pedidos aceitos {target} vezes",
+    },
+    orderPlans500: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "500 programações",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Programe a produção de pedidos aceitos {target} vezes",
+    },
+    returnGifts10: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "10 retribuições",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Resgate {target} retribuições",
+    },
+    returnGifts100: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "100 retribuições",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Resgate {target} retribuições",
+    },
+    returnGifts365: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "365 retribuições",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Resgate {target} retribuições",
+    },
     firstHarvest: {
       // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
       title: 'Primeira colheita',
@@ -637,8 +1017,12 @@ export default {
     // 用途：研究页经营改良分组名称｜上限：全角 3／半角 6
     market: 'Mercado',
     // 用途：研究页经营改良分组名称｜上限：全角 3／半角 6
-    merchant: 'Mercador',
-    // 用途：研究页经营改良分组名称｜上限：全角 3／半角 6
+    merchantTech: 'Mercador',
+    // 用途：任务卡产业支线分组名（约 56px，15px 字）｜上限：全角 3／半角 6
+    merchant: "Mercador",
+    // 用途：任务卡产业支线分组名（约 56px，15px 字）｜上限：全角 3／半角 6
+    managers: "Pessoas",
+    // 用途：研究页经营改良及任务卡订单支线分组名（约 56px，15px 字）｜上限：全角 3／半角 6
     orders: 'Pedidos',
   },
 };

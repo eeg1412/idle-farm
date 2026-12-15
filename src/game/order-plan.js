@@ -1,5 +1,6 @@
 import catalog from '../content/game-data.json' with { type: 'json' };
 import { facilityYieldBasis } from './advancement.js';
+import { recordAchievementStat } from './daily-task-pool.js';
 import { activeMerchantHoldQuantity, orderItemTags } from './orders.js';
 import {
   actualHourlyProduction, assignProductionBatch, clearProductionBatch, orderCompletion, productionDurationMs, quantity,
@@ -501,6 +502,7 @@ export function applyOrderLines(world, orderId, changes) {
   const copy = structuredClone(world);
   if (!executeChanges(copy, planned)) return false;
   bindOrderLines(copy, order, planned);
+  recordAchievementStat(copy, 'orderPlans', 1n);
   for (const key of Object.keys(world)) if (!Object.hasOwn(copy, key)) delete world[key];
   Object.assign(world, copy);
   return true;

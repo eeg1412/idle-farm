@@ -1,4 +1,4 @@
-// 逻辑层（src/game）条目的显示文字：任务标题与条件（objective，键为任务 ID）、
+// 逻辑层（src/game）条目的显示文字：任务与成就标题、条件（objective、daily，键为 ID）、
 // 永久经营改良名称（tech，键为改良 key）、改良效果标签（techEffect）与单位（techUnit，键为
 // techOffer().effect 的 effectKey／unit）、来源与任务分支分类名称（source）。
 // 由 src/i18n/game-text.js 读取；逻辑层只保存 ID 与内部值，不读取本文件。
@@ -7,7 +7,387 @@
 // 改良节点卡宽 110px（文字区 102px）、14px 字、2 行。
 // 参数：{target} 为已格式化的目标数；{count} 为研究次数。
 export default {
+  daily: {
+    dailyOrders: {
+      // 用途：每日任务卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "Sipariş teslimi",
+      // 用途：每日任务卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "{target} sipariş teslim et",
+    },
+    dailySell: {
+      // 用途：每日任务卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "Depodan satış",
+      // 用途：每日任务卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Depoda {target} kez satış yap",
+    },
+    dailyMarket: {
+      // 用途：每日任务卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "Yükselişte satış",
+      // 用途：每日任务卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Depoda fiyatı artan ürünlerden {target} kez sat",
+    },
+    dailyResearch: {
+      // 用途：每日任务卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "Araştırma çekilişi",
+      // 用途：每日任务卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "{target} kez araştırma çekilişi yap",
+    },
+    dailyUpgrade: {
+      // 用途：每日任务卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "Tesis yükseltme",
+      // 用途：每日任务卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "{target} kez tesis veya tezgâh yükselt",
+    },
+    dailyCapsules: {
+      // 用途：每日任务卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "Kapsül kullan",
+      // 用途：每日任务卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "{target} Zaman Kapsülü harca",
+    },
+    dailyGift: {
+      // 用途：每日任务卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "Hediye ver",
+      // 用途：每日任务卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Karakterlere {target} kez hediye ver",
+    },
+    dailyReturn: {
+      // 用途：每日任务卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "Karşılık al",
+      // 用途：每日任务卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "{target} kez karşılık al",
+    },
+    dailyMerchant: {
+      // 用途：每日任务卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "Ticaret",
+      // 用途：每日任务卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Gezgin Tüccar ile {target} kez alışveriş yap",
+    },
+    dailyExpedition: {
+      // 用途：每日任务卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "Sefere gönder",
+      // 用途：每日任务卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "{target} kez sefere gönder",
+    },
+    dailySurprise: {
+      // 用途：每日任务卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "Balonlu sandıklar",
+      // 用途：每日任务卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Haritada {target} balonlu sandığa dokunup aç",
+    },
+    bonus: {
+      // 用途：每日任务卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "Tam gün",
+      // 用途：每日任务卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Bugünkü {target} görevin hepsini bitir",
+    },
+  },
   objective: {
+    orderPlan: {
+      // 用途：支线任务卡标题及大地图任务气泡（气泡约 72px，12px 字）｜上限：全角 6／半角 10
+      title: "Planlama",
+      // 用途：支线卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Kabul edilen siparişler için {target} kez üretim planla",
+    },
+    firstChallenge: {
+      // 用途：支线任务卡标题及大地图任务气泡（气泡约 72px，12px 字）｜上限：全角 6／半角 10
+      title: "Mücadele",
+      // 用途：支线卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "{target} Meydan Okuma siparişi tamamla",
+    },
+    firstExpedition: {
+      // 用途：支线任务卡标题及大地图任务气泡（气泡约 72px，12px 字）｜上限：全角 6／半角 10
+      title: "İlk sefer",
+      // 用途：支线卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "{target} sefer tamamla",
+    },
+    merchantTrade: {
+      // 用途：支线任务卡标题及大地图任务气泡（气泡约 72px，12px 字）｜上限：全角 6／半角 10
+      title: "Ticaret",
+      // 用途：支线卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Gezgin Tüccar ile {target} kez alışveriş yap",
+    },
+    marketSale: {
+      // 用途：支线任务卡标题及大地图任务气泡（气泡约 72px，12px 字）｜上限：全角 6／半角 10
+      title: "Yükseliş",
+      // 用途：支线卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Depoda fiyatı artan ürünlerden {target} kez sat",
+    },
+    firstGift: {
+      // 用途：支线任务卡标题及大地图任务气泡（气泡约 72px，12px 字）｜上限：全角 6／半角 10
+      title: "Hediye ver",
+      // 用途：支线卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Bir karaktere {target} kez hediye ver",
+    },
+    firstReturnGift: {
+      // 用途：支线任务卡标题及大地图任务气泡（气泡约 72px，12px 字）｜上限：全角 6／半角 10
+      title: "Karşılık",
+      // 用途：支线卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "{target} kez karşılık al",
+    },
+    firstCapsule: {
+      // 用途：支线任务卡标题及大地图任务气泡（气泡约 72px，12px 字）｜上限：全角 6／半角 10
+      title: "Kapsüller",
+      // 用途：支线卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Zaman Kapsülleriyle bir kez hızlandır",
+    },
+    firstSurprise: {
+      // 用途：支线任务卡标题及大地图任务气泡（气泡约 72px，12px 字）｜上限：全角 6／半角 10
+      title: "Sandık",
+      // 用途：支线卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Haritada {target} balonlu sandığa dokunup aç",
+    },
+    orders10: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "10 sipariş",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Toplam {target} sipariş teslim et",
+    },
+    orders100: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "100 sipariş",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Toplam {target} sipariş teslim et",
+    },
+    orders500: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "500 sipariş",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Toplam {target} sipariş teslim et",
+    },
+    orders2000: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "2000 sipariş",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Toplam {target} sipariş teslim et",
+    },
+    challenge5: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "5 üründe meydan okuma",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "{target} farklı ürün için Meydan Okuma siparişi tamamla",
+    },
+    challenge20: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "20 üründe meydan okuma",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "{target} farklı ürün için Meydan Okuma siparişi tamamla",
+    },
+    challenge50: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "50 üründe meydan okuma",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "{target} farklı ürün için Meydan Okuma siparişi tamamla",
+    },
+    expedition1: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "İlk sefer",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Toplam {target} sefer tamamla",
+    },
+    expedition10: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "10 sefer",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Toplam {target} sefer tamamla",
+    },
+    expedition50: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "50 sefer",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Toplam {target} sefer tamamla",
+    },
+    expedition200: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "200 sefer",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Toplam {target} sefer tamamla",
+    },
+    merchant10: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "10 ticaret",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Gezgin Tüccar ile {target} kez alışveriş yap",
+    },
+    merchant100: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "100 ticaret",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Gezgin Tüccar ile {target} kez alışveriş yap",
+    },
+    merchant500: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "500 ticaret",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Gezgin Tüccar ile {target} kez alışveriş yap",
+    },
+    marketSale10: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "Yükselişte 10 satış",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Depoda fiyatı artan ürünlerden {target} kez sat",
+    },
+    marketSale100: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "Yükselişte 100 satış",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Depoda fiyatı artan ürünlerden {target} kez sat",
+    },
+    marketSale500: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "Yükselişte 500 satış",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Depoda fiyatı artan ürünlerden {target} kez sat",
+    },
+    capsule10k: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "10K kapsül",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Toplam {target} Zaman Kapsülü harca",
+    },
+    capsule100k: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "100K kapsül",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Toplam {target} Zaman Kapsülü harca",
+    },
+    capsule1m: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "1M kapsül",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Toplam {target} Zaman Kapsülü harca",
+    },
+    surprise10: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "10 sandık",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Haritada {target} balonlu sandığa dokunup aç",
+    },
+    surprise100: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "100 sandık",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Haritada {target} balonlu sandığa dokunup aç",
+    },
+    surprise500: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "500 sandık",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Haritada {target} balonlu sandığa dokunup aç",
+    },
+    affinityAny5: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "Yakınlık seviyesi 5",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Bir karakterle {target}. yakınlık seviyesine ulaş",
+    },
+    affinityAny10: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "Yakınlık seviyesi 10",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Bir karakterle {target}. yakınlık seviyesine ulaş",
+    },
+    affinityAll5: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "Herkes 5. seviyede",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "{target} karakterin tümüyle 5. yakınlık seviyesine ulaş",
+    },
+    affinityAll10: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "Herkes 10. seviyede",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "{target} karakterin tümüyle 10. yakınlık seviyesine ulaş",
+    },
+    daily7: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "7 tam gün",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Günlük görevlerin tümünü {target} kez bitir",
+    },
+    daily30: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "30 tam gün",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Günlük görevlerin tümünü {target} kez bitir",
+    },
+    daily100: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "100 tam gün",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Günlük görevlerin tümünü {target} kez bitir",
+    },
+    daily365: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "365 tam gün",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Günlük görevlerin tümünü {target} kez bitir",
+    },
+    fourSectorProduct: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "Dört sektör bir arada",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Tarım, hayvancılık, balıkçılık ve madenciliği birleştiren {target} ürün üret",
+    },
+    lineExpansion10: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "10 genişletme seviyesi",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Altı üretim hattı genişletmesinde toplam {target} seviyeye ulaş",
+    },
+    lineExpansion100: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "100 genişletme seviyesi",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Altı üretim hattı genişletmesinde toplam {target} seviyeye ulaş",
+    },
+    lineExpansion300: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "300 genişletme seviyesi",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Altı üretim hattı genişletmesinde toplam {target} seviyeye ulaş",
+    },
+    lineExpansion600: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "600 genişletme seviyesi",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Altı üretim hattı genişletmesinde toplam {target} seviyeye ulaş",
+    },
+    orderPlans10: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "10 üretim planı",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Kabul edilen siparişler için {target} kez üretim planla",
+    },
+    orderPlans100: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "100 üretim planı",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Kabul edilen siparişler için {target} kez üretim planla",
+    },
+    orderPlans500: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "500 üretim planı",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Kabul edilen siparişler için {target} kez üretim planla",
+    },
+    returnGifts10: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "10 karşılık",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "{target} kez karşılık al",
+    },
+    returnGifts100: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "100 karşılık",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "{target} kez karşılık al",
+    },
+    returnGifts365: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "365 karşılık",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "{target} kez karşılık al",
+    },
     firstHarvest: {
       // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10
       title: 'İlk Hasat',
@@ -637,8 +1017,12 @@ export default {
     // 用途：研究页经营改良分组名称｜上限：全角 3／半角 6
     market: 'Piyasa',
     // 用途：研究页经营改良分组名称｜上限：全角 3／半角 6
-    merchant: 'Gezgin Tüccar',
-    // 用途：研究页经营改良分组名称｜上限：全角 3／半角 6
+    merchantTech: 'Gezgin Tüccar',
+    // 用途：任务卡产业支线分组名（约 56px，15px 字）｜上限：全角 3／半角 6
+    merchant: "Tüccar",
+    // 用途：任务卡产业支线分组名（约 56px，15px 字）｜上限：全角 3／半角 6
+    managers: "Kişiler",
+    // 用途：研究页经营改良及任务卡订单支线分组名（约 56px，15px 字）｜上限：全角 3／半角 6
     orders: 'Siparişler',
   },
 };

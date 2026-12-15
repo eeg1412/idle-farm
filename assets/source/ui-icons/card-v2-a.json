@@ -1,0 +1,73 @@
+{
+  "sheets": [
+    {
+      "name": "card-v2-01",
+      "ids": [
+        "orders10",
+        "orders100",
+        "orders500",
+        "orders2000",
+        "challenge5",
+        "challenge20",
+        "challenge50",
+        "dailyOrders",
+        "bonus"
+      ],
+      "prompt": "Create a square transparent production 3 by 3 sprite sheet. Exactly nine separate task-card illustrations for the SAME cozy Japanese farm management game as the attached reference artwork. Match the actual soft 32-bit pixel art of the wooden box and book, flour tub and millstone, golden gift box, recipe book, village storehouse in the references. The full 5x5 atlas shows the original style only. Replace the contents with the following NINE NEW illustrations. Keep the gently elevated three-quarter perspective, chunky solid volumes, understated warm ochre, chestnut, russet reds, olive grass and muted indigo, small cream sunlit facets on top left, rich dark brown-violet shade planes, fine stepped brown one-pixel silhouettes and irregular hand-placed square pixel clusters in wood grain, cloth folds, highlights and shadows. True tiny handcrafted sprites with around 70 by 70 logical pixels per icon, enlarged crisply. These are compact tangible miniature objects with convincing depth and material, lovingly rendered in the same scale and level of detail. No thick black contour, badge, frame, checkerboard, shine effects, neon, broad flat cartoon areas, soft painting or vector smoothing. No text, lettering, numbers, arrows, checkmarks or overlay symbols. No ground plane or external drop shadows.\nThe square sheet has THREE equal columns and THREE equal rows, centers at 1/6, 1/2, 5/6 of width and height. Each picture occupies only 68% of its cell in its longest direction, one intact centered closely overlapping group with broad empty transparent RGBA margins on every side. No gridlines or background. Nine independent silhouettes, never crossing gutters. Strict order left to right. Do not print labels.\nRow one, fulfilled orders, growing in scale: LEFT a single ochre paper parcel tied in jute twine with a folded cream order envelope under the string, small red wax seal on top. CENTER two stacked small parcels with olive and cream wrappers, a red wax sealed order letter propped at the front. RIGHT a slatted shipping crate filled with tied parcels, two sealed order envelopes in a front pocket.\nRow two: LEFT a full wooden delivery handcart with chunky spoked wheel, high pile of ochre and olive parcels secured with rope, sealed order letter tucked at the side. CENTER a challenge order, a curled cream parchment roll tied with burgundy ribbon and a little upright bronze hourglass nestled against it. RIGHT two curled order scrolls with burgundy bows in a wooden caddy, ornate upright brass hourglass at the front.\nRow three: LEFT grand challenge order, open rich red hardwood dispatch chest with gold clasps full of cream tied orders and a handsome brass hourglass with red sand. CENTER today's two deliveries, a leather postman's satchel with two cream sealed letters peeking out, small twine parcel in front. RIGHT all daily tasks reward, sumptuous warm gold gift box with dark red bow on the lifted lid, exactly three smaller wrapped gifts inside with red, green and indigo ties.",
+      "references": [
+        "assets/source/ui-icons/interface.png",
+        "public/ui-icons/task-process.webp",
+        "public/ui-icons/task-product.webp",
+        "public/ui-icons/sale-retain.webp",
+        "public/ui-icons/nav-research.webp"
+      ],
+      "source": "assets/source/ui-icons/raw/card-v2-01.png"
+    },
+    {
+      "name": "card-v2-02",
+      "ids": [
+        "expedition1",
+        "expedition10",
+        "expedition50",
+        "expedition200",
+        "merchant10",
+        "merchant100",
+        "merchant500",
+        "dailyMerchant",
+        "dailyExpedition"
+      ],
+      "prompt": "Create a square transparent production 3 by 3 sprite sheet. Exactly nine separate task-card illustrations for the SAME cozy Japanese farm management game as the attached reference artwork. Match the actual soft 32-bit pixel art of the wooden box and book, flour tub and millstone, golden gift box, recipe book, village storehouse in the references. The full 5x5 atlas shows the original style only. Replace the contents with the following NINE NEW illustrations. Keep the gently elevated three-quarter perspective, chunky solid volumes, understated warm ochre, chestnut, russet reds, olive grass and muted indigo, small cream sunlit facets on top left, rich dark brown-violet shade planes, fine stepped brown one-pixel silhouettes and irregular hand-placed square pixel clusters in wood grain, cloth folds, highlights and shadows. True tiny handcrafted sprites with around 70 by 70 logical pixels per icon, enlarged crisply. These are compact tangible miniature objects with convincing depth and material, lovingly rendered in the same scale and level of detail. No thick black contour, badge, frame, checkerboard, shine effects, neon, broad flat cartoon areas, soft painting or vector smoothing. No text, lettering, numbers, arrows, checkmarks or overlay symbols. No ground plane or external drop shadows.\nThe square sheet has THREE equal columns and THREE equal rows, centers at 1/6, 1/2, 5/6 of width and height. Each picture occupies only 68% of its cell in its longest direction, one intact centered closely overlapping group with broad empty transparent RGBA margins on every side. No gridlines or background. Nine independent silhouettes, never crossing gutters. Strict order left to right. Do not print labels.\nRow one, trade expeditions returning: LEFT a little open wooden two-wheeled handcart carrying one tied sack and a rolled travel map. CENTER a sturdy spoked-wheel freight cart loaded with crates and a green folded tarpaulin, brass lantern on side. RIGHT a wagon with arched cream canvas hood over visible trade crates, side mounted wooden keg and a rolled indigo blanket.\nRow two: LEFT grand expedition, two overlapping covered caravan wagons in staggered perspective, one with blue canopy and red pennant, one smaller with cream canopy, prominent spoked wheels and luggage. CENTER traveling merchant trade, a plump tied green cloth pack, a small leather purse and two golden coins leaning at its foot. RIGHT a traveling peddler's large wooden backpack frame brimming with striped fabrics, sealed jars and a tied purse with a little stack of coins.\nRow three: LEFT a fully stocked portable market stall, striped green and cream canvas awning, fabric rolls, brass merchant balance, pouch and gold coins on wooden counter. CENTER today's trade, open brown leather coin purse with gold coins touching a sealed jam jar in gingham cover and a tied indigo parcel. RIGHT setting out today, prominent open folded paper route map with tiny painted green hills and winding blue river, a brass compass sitting on it against a rolled green bedroll. No people or animals.",
+      "references": [
+        "assets/source/ui-icons/interface.png",
+        "public/ui-icons/task-process.webp",
+        "public/ui-icons/task-product.webp",
+        "public/ui-icons/sale-retain.webp",
+        "public/ui-icons/nav-warehouse.webp"
+      ],
+      "source": "assets/source/ui-icons/raw/card-v2-02.png"
+    },
+    {
+      "name": "card-v2-03",
+      "ids": [
+        "marketSale10",
+        "marketSale100",
+        "marketSale500",
+        "capsule10k",
+        "capsule100k",
+        "capsule1m",
+        "surprise10",
+        "surprise100",
+        "surprise500"
+      ],
+      "prompt": "Create a square transparent production 3 by 3 sprite sheet. Exactly nine separate task-card illustrations for the SAME cozy Japanese farm management game as the attached reference artwork. Match the actual soft 32-bit pixel art of the wooden box and book, flour tub and millstone, golden gift box, recipe book, village storehouse in the references. The full 5x5 atlas shows the original style only. Replace the contents with the following NINE NEW illustrations. Keep the gently elevated three-quarter perspective, chunky solid volumes, understated warm ochre, chestnut, russet reds, olive grass and muted indigo, small cream sunlit facets on top left, rich dark brown-violet shade planes, fine stepped brown one-pixel silhouettes and irregular hand-placed square pixel clusters in wood grain, cloth folds, highlights and shadows. True tiny handcrafted sprites with around 70 by 70 logical pixels per icon, enlarged crisply. These are compact tangible miniature objects with convincing depth and material, lovingly rendered in the same scale and level of detail. No thick black contour, badge, frame, checkerboard, shine effects, neon, broad flat cartoon areas, soft painting or vector smoothing. No text, lettering, numbers, arrows, checkmarks or overlay symbols. No ground plane or external drop shadows.\nThe square sheet has THREE equal columns and THREE equal rows, centers at 1/6, 1/2, 5/6 of width and height. Each picture occupies only 68% of its cell in its longest direction, one intact centered closely overlapping group with broad empty transparent RGBA margins on every side. No gridlines or background. Nine independent silhouettes, never crossing gutters. Strict order left to right. Do not print labels.\nThe last two single reference sprites give the exact shapes and colors for the time capsule and balloon crate.\nRow one, increasingly prosperous farm sales: LEFT a small wicker basket of red apples with two golden coins against the front. CENTER a market fruit crate full of red apples and green pears, a short pile of golden coins and leather pouch at the side. RIGHT a prominent brass weighing scale filled with fruit on one pan and coins on the other above a wooden fruit counter heaped with shiny gold coin stacks.\nRow two, using time capsules. Keep each one exactly like the reference, a thick short turquoise glass cylinder with thick tiered copper-gold caps at both ends and a little golden hourglass inset in the middle. LEFT one large turquoise capsule on a diagonal leaning against a small bronze clockwork gear. CENTER three loose turquoise capsules together, two stacked and one lying across the front, on a pair of interlocked brass gears. RIGHT open brass clockwork mechanism in an ornate wooden case with many turquoise capsules slotted inside, one capsule prominently angled across the front.\nRow three, floating deliveries. Each balloon is tied by a short fine rope directly to a dangling little closed wooden box with brass clasp like the attached red balloon. LEFT one glossy tomato-red balloon carrying one small wooden chest. CENTER a close pair of red and ochre balloons carrying two little wooden chests at slightly different heights. RIGHT a triangular cluster of three balloons, red at top, muted blue and warm golden on either side, lifting three clustered brass-fastened little wooden chests below. Keep ropes short, balloons and chests all inside their own cell.",
+      "references": [
+        "assets/source/ui-icons/interface.png",
+        "public/ui-icons/task-process.webp",
+        "public/ui-icons/sale-retain.webp",
+        "public/wiki/icons/time-capsule.webp",
+        "public/art/estate/surprise-balloon-red.webp"
+      ],
+      "source": "assets/source/ui-icons/raw/card-v2-03.png"
+    }
+  ]
+}

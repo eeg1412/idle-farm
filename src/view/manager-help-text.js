@@ -1,4 +1,4 @@
-﻿import { t } from '../i18n/index.js';
+import { t } from '../i18n/index.js';
 import { pageLabel } from '../i18n/nav-text.js';
 
 // Help copy is separate from the world queries: these functions only describe facts supplied by the caller.
@@ -61,7 +61,9 @@ function robotResearchGuide(d, page) {
 const generalTaskTypes = ['breadRecipe', 'firstOrder', 'orderProduction', 'orderWaiting', 'orderReady', 'orderStock', 'breadLack',
   'firstSale', 'firstSeed', 'firstSwitch', 'reserveStock', 'recipeTrio', 'recipeNext', 'codex20', 'collectLocked',
   'processingLocked', 'mixedLocked', 'purchaseLocked', 'newFarmGate', 'newFarm', 'newFarmLocked', 'firstTech', 'delegationTech',
-  'firstTechPoints', 'delegationTechPoints'];
+  'firstTechPoints', 'delegationTechPoints', 'orderPlan', 'firstChallenge', 'expeditionLocked', 'firstExpedition',
+  'merchantLocked', 'merchantTrade', 'marketLocked', 'marketSale', 'firstGift', 'returnReady', 'returnWait',
+  'capsuleLack', 'firstCapsule', 'firstSurprise'];
 const robotTaskTypes = [...generalTaskTypes, 'earn', 'earnDone', 'researchDone', 'researchDonePurchase'];
 const researchTaskTypes = ['breadRecipe', 'firstSeed', 'recipeTrio', 'firstTech', 'delegationTech', 'breadLack', 'recipeNext',
   'collectLocked', 'processingLocked', 'mixedLocked', 'purchaseLocked', 'firstTechPoints', 'delegationTechPoints', 'researchDone',
@@ -141,7 +143,8 @@ export function researchHelpCopy(speaker, type, details = {}) {
 }
 
 // Estate pages with an introduction, by page key.
-const introductionKeys = { 角色管理: 'managers', 统计: 'statistics', 出售庄园历史: 'saleHistory', 图鉴: 'codex', 出售庄园: 'farmSale', 设置: 'settings' };
+const introductionKeys = { 角色管理: 'managers', 成就: 'achievements', 统计: 'statistics', 出售庄园历史: 'saleHistory',
+  图鉴: 'codex', 出售庄园: 'farmSale', 设置: 'settings' };
 const contextRoles = new Set(['field', 'livestock', 'fish', 'mine']);
 
 export function introductionKey(page) {

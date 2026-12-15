@@ -1,6 +1,7 @@
 // Time capsules (expansion spec 10): an account resource that fast-forwards one building category.
 // The world clock never moves here; only the chosen category's slots are advanced on a virtual
 // timeline and then shifted back so their remaining time reflects the skipped duration.
+import { recordCapsulesSpent } from './daily-task-pool.js';
 import { managerPassiveLevel } from './managers.js';
 import { recordOrderAcquisition, recordOrderProduction } from './orders.js';
 import { productionContributionBatch } from './prestige-ledger.js';
@@ -332,6 +333,7 @@ export function useCapsules(world, kind, capsules, expectedDurationMs, expectedB
   const { batches, produced } = stationKinds.has(kind)
     ? runStations(world, kind, ownStations(world, kind), durationMs, true)
     : advanceFacilities(world, kind, world.facilities[kind], durationMs);
+  recordCapsulesSpent(world, capsules);
   return { kind, capsules, minutes, durationMs, batches, produced };
 }
 

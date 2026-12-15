@@ -5,10 +5,10 @@ import {
   advanceWorld, arrangeStation, assignFacility, catalog, farmSaleOffer, newWorld, productionDurationMs, reserve, sell, sellFarm,
   batchUpgradeOffer, tradeOffer, unitPrice, upgradeStation,
 } from '../src/game/world.js';
-import { techDefinitions, upgradeTech } from '../src/game/advancement.js';
+import { techDefinitions, techTotalLevels, upgradeTech } from '../src/game/advancement.js';
 import { qualityDrawOffer } from '../src/game/quality.js';
 import { objectives } from '../src/game/objectives.js';
-import { hoursLabel, renderFarmSale, renderTasks, renderWarehouse } from '../src/view/management-pages.js';
+import { hoursLabel, renderAchievements, renderFarmSale, renderTasks, renderWarehouse } from '../src/view/management-pages.js';
 import { renderProduction, renderWorkshop } from '../src/view/production-pages.js';
 import { renderResearch, researchReadyTabs } from '../src/view/research-page.js';
 import { compact } from '../src/view/numbers.js';
@@ -306,21 +306,28 @@ test('a claimed full-technology card shows completion and receipt without a revi
   world.stations.P.push({ level: '1' });
   world.taskRewards = ['techLevel1200', 'qualityCollection'];
 
-  // Claimed tasks are listed under 「已完成」 (docs/ui/pages/tasks.md).
-  const view = pageFixture(world, { tab: '已完成' });
-  renderTasks(view.ui);
-  const start = view.calls.findIndex(([kind, args]) => kind === 'heading' && args[0] === '科技全满');
-  assert.ok(start >= 0);
-  const next = view.calls.findIndex(([kind], index) => kind === 'heading' && index > start);
-  const card = view.calls.slice(start + 1, next < 0 ? undefined : next);
-  // The claimed card keeps its completion condition and 「已完成」 but shows no reward row.
-  assert.ok(card.some(([kind, [text]]) => kind === 'text' && text.includes(compact(1_762n))));
+  const tasks = pageFixture(world, { tab: '已完成' });
+  renderTasks(tasks.ui);
+  assert.equal(tasks.find('heading', (title) => title === '科技全满'), undefined);
+
+  const view = pageFixture(world, { tab: '已达成' });
+  renderAchievements(view.ui);
+  const cardFor = (title) => {
+    const start = view.calls.findIndex(([kind, args]) => kind === 'heading' && args[0] === title);
+    assert.ok(start >= 0, title);
+    const next = view.calls.findIndex(([kind], index) => kind === 'heading' && index > start);
+    return view.calls.slice(start + 1, next < 0 ? undefined : next);
+  };
+  const card = cardFor('科技全满');
+  const target = compact(techTotalLevels);
+  assert.ok(card.some(([kind, [text]]) => kind === 'text' && text.includes(target)));
   assert.equal(card.some(([kind]) => kind === 'rewards'), false);
-  assert.ok(card.some(([kind, [, label]]) => kind === 'titleBar' && label === '已完成'));
-  // Another claimed task still lists its reward.
-  const quality = view.calls.findIndex(([kind, args]) => kind === 'heading' && args[0] === objectiveTitle(objectives(world).long
-    .find(({ id }) => id === 'qualityCollection')));
-  assert.ok(quality >= 0);
+  assert.ok(card.some(([kind, [progress, label, , options]]) => kind === 'titleBar' &&
+    progress === target + ' / ' + target && label === '已达成' && options.disabled));
+  // Older receipts have no timestamp. Other earned achievements still show their rewards.
+  assert.equal(view.find('text', (value) => value.startsWith('达成于')), undefined);
+  const quality = objectives(world).achievements.find(({ id }) => id === 'qualityCollection');
+  assert.ok(cardFor(objectiveTitle(quality)).some(([kind]) => kind === 'rewards'));
 });
 
 test('each crop, livestock and fish facility requests its own art', () => {

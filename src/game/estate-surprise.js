@@ -1,5 +1,6 @@
 import { accountRandom } from './account-random.js';
 import { advanceSingleProductionSlot, capsuleKinds, grantCapsules } from './capsules.js';
+import { recordDailyEvent } from './daily-task-pool.js';
 import { localCalendarDay, validCalendarDay } from './market.js';
 import { advanceWorld, settleProduction } from './world.js';
 
@@ -105,5 +106,6 @@ export function claimEstateSurprise(world) {
   world.estateSurprise = {
     ...state, claimed: state.claimed + 1, sequence: state.sequence + 1, readyAtMs: world.wallAnchorMs + cooldownMs,
   };
+  recordDailyEvent(world, 'dailySurprise', 1);
   return { ok: true, ...reward };
 }

@@ -2,6 +2,8 @@ import catalog from '../content/game-data.json' with { type: 'json' };
 import generatedCoinCaps from '../content/task-coin-caps.json' with { type: 'json' };
 import { purchasedTechLevels, techTotalLevels } from './advancement.js';
 import { coinScale } from './coin-scale.js';
+import { managerAffinityLevel, managerIds } from './managers.js';
+import { lineTechKeys } from './production-lines.js';
 import { qualityDrawTaskTargets } from './quality-tasks.js';
 import { grantCapsules } from './capsules.js';
 
@@ -16,8 +18,13 @@ const warehouse = destination('仓库');
 const research = destination('研究');
 const codex = destination('图鉴');
 const farmSale = destination('出售庄园');
+const orders = destination('订单中心');
+const expedition = destination('行脚商', '远征');
+const merchant = destination('行脚商', '买入');
+const managers = destination('角色管理');
+const estate = destination('庄园');
 
-// Catalog collection series: one long-term task per 100 catalog items, derived from the catalog
+// Catalog collection series: one achievement per 100 catalog items, derived from the catalog
 // size, so a catalog that grows past another hundred gains its tier without a code change.
 // Tiers 100–400 keep the fixed reward tables below; later tiers follow one shared rule.
 export const collectionTaskStep = 100;
@@ -127,9 +134,25 @@ export const taskResearchPointRewards = Object.freeze({
   runs5: 200n,
 });
 
-// Fixed basic research point rewards, committed in the same transaction as the task settlement.
-// Starter main-line and industry-branch tasks pay the fixed amounts below (27,100 in total);
-// long-term tasks outside the rule-driven collection tiers pay a fixed table (27,100 in total).
+// New branches and achievements have no coin cap. Register each ID for all three reward
+// tables, including the zero coin entries used to validate saved receipts.
+const additionalRewards = [
+  [500n, 500n, ['orderPlan', 'firstChallenge', 'firstExpedition', 'merchantTrade', 'marketSale',
+    'firstGift', 'firstReturnGift', 'firstCapsule', 'firstSurprise']],
+  [300n, 1_000n, ['orders10', 'challenge5', 'expedition1', 'merchant10', 'marketSale10', 'capsule10k',
+    'surprise10', 'affinityAny5', 'daily7', 'lineExpansion10', 'orderPlans10', 'returnGifts10']],
+  [500n, 2_000n, ['orders100', 'challenge20', 'expedition10', 'merchant100', 'marketSale100', 'capsule100k',
+    'surprise100', 'affinityAny10', 'daily30', 'lineExpansion100', 'orderPlans100', 'returnGifts100']],
+  [800n, 4_000n, ['orders500', 'challenge50', 'expedition50', 'merchant500', 'marketSale500', 'capsule1m',
+    'surprise500', 'affinityAll5', 'daily100', 'lineExpansion300', 'orderPlans500', 'returnGifts365']],
+  [1_000n, 8_000n, ['orders2000', 'expedition200', 'affinityAll10', 'daily365', 'lineExpansion600']],
+  [1_000n, 3_000n, ['fourSectorProduct']],
+];
+const additionalRewardEntries = (amount) => Object.fromEntries(additionalRewards.flatMap(
+  ([basic, capsules, ids]) => ids.map((id) => [id, amount(basic, capsules)])));
+
+// Starter main-line and industry-branch tasks pay 31,600 in total. Achievements outside the
+// rule-driven collection tiers pay a fixed table (52,300 in total).
 // Task rewards are granted as listed and never multiplied by the basic research point rate.
 const fixedBasicResearchPointRewards = Object.freeze({
   firstFlour: 100n,
@@ -202,12 +225,13 @@ const fixedBasicResearchPointRewards = Object.freeze({
   fishTop: 500n,
   miningTop: 800n,
   miningProduct: 800n,
+  ...additionalRewardEntries((basic) => basic),
 });
 // The fixed part is pinned; the full total also counts the rule-driven collection tiers and
 // follows the catalog size.
 export const fixedTaskBasicResearchPointRewardTotal = sumRewards(fixedBasicResearchPointRewards);
-if (fixedTaskBasicResearchPointRewardTotal !== 54_200n) {
-  throw new Error('固定任务普通研发点奖励合计须为 54,200');
+if (fixedTaskBasicResearchPointRewardTotal !== 83_900n) {
+  throw new Error('固定任务普通研发点奖励合计须为 83,900');
 }
 export const taskBasicResearchPointRewards = Object.freeze({
   ...fixedBasicResearchPointRewards,
@@ -261,10 +285,11 @@ const fixedCapsuleRewards = Object.freeze({
   livestockTop: 1_000n,
   fishTop: 1_000n,
   miningTop: 2_000n,
+  ...additionalRewardEntries((basic, capsules) => capsules),
 });
 // As above: only the fixed part is pinned.
 export const fixedTaskCapsuleRewardTotal = sumRewards(fixedCapsuleRewards);
-if (fixedTaskCapsuleRewardTotal !== 166_100n) throw new Error('固定任务胶囊奖励合计须为 166,100');
+if (fixedTaskCapsuleRewardTotal !== 297_600n) throw new Error('固定任务胶囊奖励合计须为 297,600');
 export const taskCapsuleRewards = Object.freeze({
   ...fixedCapsuleRewards,
   ...dynamicCollectionRewards(dynamicCollectionCapsuleReward),
@@ -297,9 +322,17 @@ const sumProduced = (world, predicate) => Object.entries(world.stats.produced)
   .reduce((total, [, count]) => total + count, 0n);
 
 const qualityDraws = (world) => world.qualityDraws;
-const qualityTask = (id) => [id, research, qualityDraws, qualityDrawTaskTargets[id]];
+const qualityTask = (id) => [id, research, qualityDraws, qualityDrawTaskTargets[id], undefined, 'qualityDraws'];
+const stat = (key) => (world) => world.achievementStats[key];
+const challenges = (world) => BigInt(world.challengeCapsuleItems.length);
+const surprises = (world) => BigInt(world.estateSurprise.sequence);
+const affinity = (world, id) => world.managers.roles[id].affinity;
+const highestAffinity = (world) => BigInt(Math.max(...managerIds.map((id) => managerAffinityLevel(affinity(world, id)))));
+const affinityCount = (level) => (world) => countWhere(managerIds,
+  (id) => managerAffinityLevel(affinity(world, id)) >= level);
+const lineExpansion = (world) => Object.values(lineTechKeys).reduce((total, key) => total + BigInt(world.tech[key] ?? 0), 0n);
 
-// Tuples are [id, destination, count(world), required = 1n, branch]. Titles and conditions
+// Tuples are [id, destination, count(world), required = 1n, branch, series]. Titles and conditions
 // live in the locale (`game.objective.<id>`; rule-driven collection tiers share
 // `game.objective.collectionTier`).
 const mainGuide = [
@@ -351,54 +384,67 @@ const introductionBranches = [
     (world) => sumProduced(world, (item) => item?.kind === 'IM'), 1n, '矿业'],
   ['firstMixedProduct', refining,
     (world) => sumProduced(world, (item) => item?.kind.startsWith('P') && item.sources.length >= 2), 1n, '复合'],
+  ['orderPlan', orders, stat('orderPlans'), 1n, '订单'],
+  ['firstChallenge', orders, challenges, 1n, '订单'],
+  ['firstExpedition', expedition, stat('expeditions'), 1n, '行商'],
+  ['merchantTrade', merchant, stat('merchantTrades'), 1n, '行商'],
+  ['marketSale', warehouse, stat('marketSales'), 1n, '行商'],
+  ['firstGift', managers, (world) => BigInt(managerIds.some((id) => affinity(world, id) > 0n)), 1n, '角色'],
+  ['firstReturnGift', managers, stat('returnGifts'), 1n, '角色'],
+  ['firstCapsule', field, stat('capsulesSpent'), 1n, '角色'],
+  ['firstSurprise', estate, surprises, 1n, '角色'],
   ['newFarm', farmSale, runs, 1n, '经营'],
   ['firstTech', research, techTotal, 1n, '经营'],
   ['delegationTech', research,
     (world) => BigInt(world.tech.delegation ?? 0), 1n, '经营'],
 ];
 
-const longTerm = [
-  ['moreFields', field,
-    (world) => BigInt(Math.max(0, world.facilities.C.length - 2)), 10n],
-  ['farmIncome', warehouse, (world) => world.stats.lifetimeRevenue, 1_000_000_000_000n * coinScale],
-  ['recipeCollection', research,
-    (world) => countWhere(world.unlocked, (id) => id.startsWith('P')), 25n],
+const tiers = (series, location, count, targets, prefix = series) =>
+  targets.map((target) => [prefix + target, location, count, target, undefined, series]);
+const single = (id, location, count, required = 1n) => [id, location, count, required, undefined, id];
+
+const achievements = [
+  single('moreFields', field, (world) => BigInt(Math.max(0, world.facilities.C.length - 2)), 10n),
+  single('farmIncome', warehouse, (world) => world.stats.lifetimeRevenue, 1_000_000_000_000n * coinScale),
+  single('recipeCollection', research, (world) => countWhere(world.unlocked, (id) => id.startsWith('P')), 25n),
   qualityTask('qualityCollection'),
-  ['milleCrepe', refining, (world) => produced(world, 'P150')],
-  qualityTask('qualityMaster'),
-  ['threeSectorGift', refining, (world) => produced(world, 'PT50')],
-  ['collection100', codex, unlockedCount, 100n],
-  ['collection200', codex, unlockedCount, 200n],
-  ['collection300', codex, unlockedCount, 300n],
-  ['collection400', codex, unlockedCount, 400n],
-  ...dynamicCollectionTaskTiers.map((tier) => [collectionTaskId(tier), codex, unlockedCount, BigInt(tier)]),
+  single('milleCrepe', refining, (world) => produced(world, 'P150')),
+  single('threeSectorGift', refining, (world) => produced(world, 'PT50')),
+  ...collectionTaskTiers.map((tier) => [collectionTaskId(tier), codex, unlockedCount, BigInt(tier), undefined, 'collection']),
   qualityTask('quality25'),
   qualityTask('quality50'),
+  qualityTask('qualityMaster'),
   qualityTask('quality200'),
   qualityTask('quality400'),
-  ['facilityLevel50', field, (world) => maxLevel(allFacilities(world)), 50n],
-  ['facilityLevel100', field, (world) => maxLevel(allFacilities(world)), 100n],
-  ['facilityLevel200', field, (world) => maxLevel(allFacilities(world)), 200n],
-  ['facilityLevel400', field, (world) => maxLevel(allFacilities(world)), 400n],
-  ['stationLevel10', processing, (world) => maxLevel(allStations(world)), 10n],
-  ['stationLevel50', processing, (world) => maxLevel(allStations(world)), 50n],
-  ['stationLevel100', processing, (world) => maxLevel(allStations(world)), 100n],
-  ['stationLevel200', processing, (world) => maxLevel(allStations(world)), 200n],
-  ['techLevel25', research, techTotal, 25n],
-  ['techLevel100', research, techTotal, 100n],
-  ['techLevel300', research, techTotal, 300n],
-  ['techLevel600', research, techTotal, 600n],
-  ['techLevel900', research, techTotal, 900n],
-  ['techLevel1200', research, techTotal, BigInt(techTotalLevels)],
-  ['runs5', farmSale, runs, 5n],
-  ['runs20', farmSale, runs, 20n],
-  ['runs50', farmSale, runs, 50n],
-  ['runs100', farmSale, runs, 100n],
-  ['livestockTop', research, (world) => learned(world, 'L10')],
-  ['fishTop', research, (world) => learned(world, 'F10')],
-  ['miningTop', research, (world) => learned(world, 'M10')],
-  ['miningProduct', refining, (world) => produced(world, 'PM14')],
+  ...tiers('facilityLevel', field, (world) => maxLevel(allFacilities(world)), [50n, 100n, 200n, 400n]),
+  ...tiers('stationLevel', processing, (world) => maxLevel(allStations(world)), [10n, 50n, 100n, 200n]),
+  ...tiers('techLevel', research, techTotal, [25n, 100n, 300n, 600n, 900n]),
+  ['techLevel1200', research, techTotal, BigInt(techTotalLevels), undefined, 'techLevel'],
+  ...tiers('runs', farmSale, runs, [5n, 20n, 50n, 100n]),
+  single('livestockTop', research, (world) => learned(world, 'L10')),
+  single('fishTop', research, (world) => learned(world, 'F10')),
+  single('miningTop', research, (world) => learned(world, 'M10')),
+  single('miningProduct', refining, (world) => produced(world, 'PM14')),
+  ...tiers('orders', orders, (world) => world.stats.ordersCompleted ?? 0n, [10n, 100n, 500n, 2_000n]),
+  ...tiers('challenges', orders, challenges, [5n, 20n, 50n], 'challenge'),
+  ...tiers('expeditions', expedition, stat('expeditions'), [1n, 10n, 50n, 200n], 'expedition'),
+  ...tiers('merchantTrades', merchant, stat('merchantTrades'), [10n, 100n, 500n], 'merchant'),
+  ...tiers('marketSales', warehouse, stat('marketSales'), [10n, 100n, 500n], 'marketSale'),
+  ['capsule10k', field, stat('capsulesSpent'), 10_000n, undefined, 'capsulesSpent'],
+  ['capsule100k', field, stat('capsulesSpent'), 100_000n, undefined, 'capsulesSpent'],
+  ['capsule1m', field, stat('capsulesSpent'), 1_000_000n, undefined, 'capsulesSpent'],
+  ...tiers('surprises', estate, surprises, [10n, 100n, 500n], 'surprise'),
+  ...tiers('affinityAny', managers, highestAffinity, [5n, 10n]),
+  ['affinityAll5', managers, affinityCount(5), 13n, undefined, 'affinityAll'],
+  ['affinityAll10', managers, affinityCount(10), 13n, undefined, 'affinityAll'],
+  ...tiers('dailyClears', destination('任务'), stat('dailyClears'), [7n, 30n, 100n, 365n], 'daily'),
+  single('fourSectorProduct', refining,
+    (world) => sumProduced(world, (item) => item?.kind.startsWith('P') && item.sources.length >= 4)),
+  ...tiers('lineExpansion', research, lineExpansion, [10n, 100n, 300n, 600n]),
+  ...tiers('orderPlans', orders, stat('orderPlans'), [10n, 100n, 500n]),
+  ...tiers('returnGifts', managers, stat('returnGifts'), [10n, 100n, 365n]),
 ];
+export const achievementIds = Object.freeze(achievements.map(([id]) => id));
 
 function floorTwoSignificantDigits(value) {
   const places = value.toString().length - 2;
@@ -409,7 +455,7 @@ function floorTwoSignificantDigits(value) {
 
 const coinCaps = { ...generatedCoinCaps, firstTech: 1250n * coinScale, delegationTech: 2500n * coinScale };
 for (const [id, gate] of Object.entries(taskProductionGates)) coinCaps[id] = gate / 100n;
-for (const [id, , , required] of longTerm) {
+for (const [id, , , required] of achievements) {
   if (id.startsWith('techLevel')) coinCaps[id] = 1250n * required * coinScale;
 }
 export const taskCoinRewards = Object.freeze({
@@ -423,9 +469,10 @@ export const taskCoinRewards = Object.freeze({
     return [id, capped < reward ? capped : reward];
   })),
   ...dynamicCollectionRewards(() => dynamicCollectionCoinReward),
+  ...additionalRewardEntries(() => 0n),
 });
 
-function progress(world, [id, location, count, required = 1n, branch]) {
+function progress(world, [id, location, count, required = 1n, branch, series]) {
   // A task whose reward has been issued stays complete forever: later drops in its count
   // (selling the farm resets facilities, stations and fields) never reopen it. Displayed
   // progress is clamped to the target so it never exceeds it.
@@ -439,7 +486,7 @@ function progress(world, [id, location, count, required = 1n, branch]) {
     required, gate, gateMet, done,
     rewardCoins: taskCoinRewards[id], rewardResearchPoints: taskResearchPointRewards[id] ?? 0n,
     rewardBasicResearchPoints: taskBasicResearchPointRewards[id] ?? 0n,
-    rewardCapsules: taskCapsuleRewards[id] ?? 0n, rewarded, ...(branch && { branch }) };
+    rewardCapsules: taskCapsuleRewards[id] ?? 0n, rewarded, ...(branch && { branch }), ...(series && { series }) };
 }
 
 // Only the save migration calls this against a world predating orders.
@@ -451,7 +498,7 @@ export function objectives(world) {
   const guide = mainGuide.map((task) => progress(world, task));
   const active = !world.legacyGuideCompleted && guide.some((task) => !task.done);
   if (world.stats.sold > 0n) guide.push(...introductionBranches.map((task) => progress(world, task)));
-  return { guide, active, long: longTerm.map((task) => progress(world, task)) };
+  return { guide, active, achievements: achievements.map((task) => progress(world, task)) };
 }
 
 // Same task as objectives(world): `active ? guide.find((task) => !task.done && !task.branch) : null`.
@@ -465,45 +512,44 @@ export function activeGuideTask(world) {
 }
 
 // The caller settles a private draft and commits its coins, RP and receipt IDs together.
-// Neither progress queries nor save decoding issue rewards. Branch tasks are settled even
-// before they are displayed, so a task regrouped from the long-term list keeps its timing.
+// Neither progress queries nor save decoding issue rewards. Branches can settle before display.
 export function settleTaskRewards(world) {
-  const tasks = [
-    ...mainGuide.map((task) => progress(world, task)),
-    ...introductionBranches.map((task) => progress(world, task)),
-    ...longTerm.map((task) => progress(world, task)),
-  ];
   const previous = world.taskRewards ?? [];
   const rewarded = new Set(previous);
-  const ids = [];
-  let coins = 0n;
-  let researchPoints = 0n;
-  let basicResearchPoints = 0n;
-  let capsuleReward = 0n;
-  for (const task of tasks) {
-    if (!task.done || rewarded.has(task.id)) continue;
-    rewarded.add(task.id);
-    ids.push(task.id);
-    coins += task.rewardCoins;
-    researchPoints += task.rewardResearchPoints;
-    basicResearchPoints += task.rewardBasicResearchPoints;
-    capsuleReward += task.rewardCapsules;
+  function settle(entries) {
+    const group = { ids: [], coins: 0n, researchPoints: 0n, basicResearchPoints: 0n, capsules: 0n };
+    for (const entry of entries) {
+      if (rewarded.has(entry[0])) continue;
+      const item = progress(world, entry);
+      if (!item.done) continue;
+      rewarded.add(item.id);
+      group.ids.push(item.id);
+      group.coins += item.rewardCoins;
+      group.researchPoints += item.rewardResearchPoints;
+      group.basicResearchPoints += item.rewardBasicResearchPoints;
+      group.capsules += item.rewardCapsules;
+    }
+    return group;
   }
+  const task = settle([...mainGuide, ...introductionBranches]);
+  const achievement = settle(achievements);
+  const ids = [...task.ids, ...achievement.ids];
+  const coins = task.coins + achievement.coins;
+  const researchPoints = task.researchPoints + achievement.researchPoints;
+  const basicResearchPoints = task.basicResearchPoints + achievement.basicResearchPoints;
+  const capsuleReward = task.capsules + achievement.capsules;
   world.taskRewards = [...previous, ...ids];
+  if (achievement.ids.length) {
+    world.achievementTimes = { ...world.achievementTimes,
+      ...Object.fromEntries(achievement.ids.map((id) => [id, world.wallAnchorMs])) };
+  }
   world.coins += coins;
   world.researchPoints += researchPoints;
   world.basicResearchPoints = (world.basicResearchPoints ?? 0n) + basicResearchPoints;
-  // Only receipts issued in this settlement grant capsules. Holdings have no cap, so overflow is
-  // always 0n; pendingTaskCapsules only holds what older saves left waiting.
-  let capsules = 0n;
-  let capsuleOverflow = 0n;
-  if (capsuleReward > 0n) {
-    const granted = grantCapsules(world, capsuleReward);
-    capsules = granted.added;
-    capsuleOverflow = granted.remaining;
-    if (capsuleOverflow > 0n) world.pendingTaskCapsules = (world.pendingTaskCapsules ?? 0n) + capsuleOverflow;
-  }
-  return { ids, coins, researchPoints, basicResearchPoints, capsules, capsuleOverflow };
+  // Only new receipts grant capsules. Holdings have no cap, so overflow is always 0n.
+  const { added: capsules, remaining: capsuleOverflow } = grantCapsules(world, capsuleReward);
+  if (capsuleOverflow > 0n) world.pendingTaskCapsules = (world.pendingTaskCapsules ?? 0n) + capsuleOverflow;
+  return { ids, coins, researchPoints, basicResearchPoints, capsules, capsuleOverflow, task, achievement };
 }
 
 // Moves capsules that older saves left pending into holdings (all of them; there is no cap).

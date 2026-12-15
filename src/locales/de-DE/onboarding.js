@@ -46,6 +46,60 @@ export default {
   },
   // 各任务卡「？」讲解，键为任务 ID；均显示在头顶气泡｜上限：每行全角 17／半角 32，最多 4 行
   tasks: {
+    orderPlan: {
+      // 用途：支线任务 orderPlan「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Eine Planung reserviert Linien für den Auftrag. Nimm ihn an und tippe auf der Karte auf 「Planen」.",
+      // 用途：支线任务 orderPlan「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Linien nur für diesen Auftrag? Nimm ihn an und tippe auf 「Planen」.",
+    },
+    firstChallenge: {
+      // 用途：支线任务 firstChallenge「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Herausforderungen verlangen neue Produkte. Sie zahlen gut und bringen beim ersten Erfolg Zeitkapseln.",
+      // 用途：支线任务 firstChallenge「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Neue Ware, hoher Lohn. Beim ersten Erfolg einer Herausforderung gibt’s auch Zeitkapseln.",
+    },
+    firstExpedition: {
+      // 用途：支线任务 firstExpedition「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Handelszüge bringen Lagerware in die Ferne und kehren mit Goldmünzen und Forschungspunkten zurück.",
+      // 用途：支线任务 firstExpedition「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Lade Waren für den Fernhandel. Zurück kommen Goldmünzen und Forschungspunkte.",
+    },
+    merchantTrade: {
+      // 用途：支线任务 merchantTrade「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Der Wanderhändler bietet Raritäten und kauft dir Waren ab. Handle mit ihm, sobald er öffnet.",
+      // 用途：支线任务 merchantTrade「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Der Wanderhändler kauft und verkauft. Erfülle die Bedingungen und handle einmal.",
+    },
+    marketSale: {
+      // 用途：支线任务 marketSale「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Die Lagerpreise ändern sich täglich. Waren mit gestiegenem Preis bringen mehr ein.",
+      // 用途：支线任务 marketSale「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Jeden Tag steigen einige Preise. Verkaufe diese Waren für mehr Gewinn.",
+    },
+    firstGift: {
+      // 用途：支线任务 firstGift「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Geschenke erhöhen die Sympathie. Je höher sie ist, desto mehr hilft dir die Figur.",
+      // 用途：支线任务 firstGift「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Schenke etwas für mehr Sympathie. Mehr Sympathie bringt mehr Hilfe.",
+    },
+    firstReturnGift: {
+      // 用途：支线任务 firstReturnGift「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Am Tag nach dem Geschenk kommt eine Gegengabe. Bei 300 Sympathiepunkten am Schenktag gibt es auch Zeitkapseln.",
+      // 用途：支线任务 firstReturnGift「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Morgen kommt die Gegengabe. Erhöhe die Sympathie heute um 300, dann gibt’s auch Zeitkapseln.",
+    },
+    firstCapsule: {
+      // 用途：支线任务 firstCapsule「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Zeitkapseln spulen alle Anlagen eines Typs vor. Die Waren kommen wie immer ins Lager.",
+      // 用途：支线任务 firstCapsule「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Kapseln beschleunigen einen ganzen Anlagentyp. Die Waren landen normal im Lager.",
+    },
+    firstSurprise: {
+      // 用途：支线任务 firstSurprise「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Auf der Karte schweben manchmal Ballonkisten mit kleinen Geschenken vorbei.",
+      // 用途：支线任务 firstSurprise「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Ab und zu fliegen Ballonkisten über die Karte. Da ist was Kleines drin.",
+    },
     firstHarvest: {
       // 用途：任务 firstHarvest 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
       female: 'Alles beginnt auf dem Feld. Ernte eine Charge Weizen, damit wir etwas zum Verarbeiten haben.',

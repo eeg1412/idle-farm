@@ -52,7 +52,11 @@ export default {
   },
   toast: {
     // 用途：新手引导完成后的顶部提示（提示文字区宽 226px，15px 字）｜上限：全角 15／半角 27
-    longGoals: 'Objetivos a largo plazo desbloqueados',
+    dailyTasks: "Tareas diarias disponibles",
+    // 用途：顶部提示内的成就奖励分组名（226px，15px 字，后接奖励）｜上限：全角 6／半角 10
+    achievementRewards: "Logro",
+    // 用途：顶部提示内的每日奖励分组名（226px，15px 字，后接奖励）｜上限：全角 6／半角 10
+    dailyRewards: "Premio diario",
     // 用途：顶部提示内的奖励分组名，后接奖励图标与数量（提示文字区宽 226px，15px 字）｜上限：全角 6／半角 10
     taskRewards: 'Recompensas de tareas',
     // 用途：顶部提示内的奖励分组名，后接奖励图标与数量（提示文字区宽 226px，15px 字）｜上限：全角 6／半角 10

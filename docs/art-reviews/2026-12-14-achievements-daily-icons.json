@@ -1,0 +1,1506 @@
+{
+  "date": "2026-12-14",
+  "stage": "T6 第二阶段，64 枚独立图标静态审阅",
+  "assets": [
+    {
+      "id": "menu-achievements",
+      "usage": "成就入口",
+      "cell": [
+        1,
+        1
+      ],
+      "sheet": "assets/source/ui-icons/raw/achievements-daily.png",
+      "png": "assets/source/ui-icons/menu-achievements.png",
+      "webp": "public/ui-icons/menu-achievements.webp",
+      "visual": "红绶带星纹金杯立于木座"
+    },
+    {
+      "id": "task-surprise",
+      "usage": "dailySurprise",
+      "cell": [
+        1,
+        2
+      ],
+      "sheet": "assets/source/ui-icons/raw/achievements-daily.png",
+      "png": "assets/source/ui-icons/task-surprise.png",
+      "webp": "public/ui-icons/task-surprise.webp",
+      "visual": "短绳连接红气球与铜扣木匣"
+    },
+    {
+      "id": "orders10",
+      "usage": "新增成就",
+      "cell": [
+        1,
+        1
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-01.png",
+      "png": "assets/source/ui-icons/objectives/orders10.png",
+      "webp": "public/ui-icons/objectives/orders10.webp",
+      "visual": "红蜡封信"
+    },
+    {
+      "id": "orders100",
+      "usage": "新增成就",
+      "cell": [
+        1,
+        2
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-01.png",
+      "png": "assets/source/ui-icons/objectives/orders100.png",
+      "webp": "public/ui-icons/objectives/orders100.webp",
+      "visual": "绿绳扎起多页订单"
+    },
+    {
+      "id": "orders500",
+      "usage": "新增成就",
+      "cell": [
+        1,
+        3
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-01.png",
+      "png": "assets/source/ui-icons/objectives/orders500.png",
+      "webp": "public/ui-icons/objectives/orders500.webp",
+      "visual": "货箱装卷轴、信件和包裹"
+    },
+    {
+      "id": "orders2000",
+      "usage": "新增成就",
+      "cell": [
+        2,
+        1
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-01.png",
+      "png": "assets/source/ui-icons/objectives/orders2000.png",
+      "webp": "public/ui-icons/objectives/orders2000.webp",
+      "visual": "车顶负载包裹的红色邮车"
+    },
+    {
+      "id": "challenge5",
+      "usage": "新增成就",
+      "cell": [
+        2,
+        2
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-01.png",
+      "png": "assets/source/ui-icons/objectives/challenge5.png",
+      "webp": "public/ui-icons/objectives/challenge5.webp",
+      "visual": "牛皮纸包裹正面挂星章"
+    },
+    {
+      "id": "challenge20",
+      "usage": "新增成就",
+      "cell": [
+        2,
+        3
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-01.png",
+      "png": "assets/source/ui-icons/objectives/challenge20.png",
+      "webp": "public/ui-icons/objectives/challenge20.webp",
+      "visual": "带翅膀的银箱嵌蓝星"
+    },
+    {
+      "id": "challenge50",
+      "usage": "新增成就",
+      "cell": [
+        3,
+        1
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-01.png",
+      "png": "assets/source/ui-icons/objectives/challenge50.png",
+      "webp": "public/ui-icons/objectives/challenge50.webp",
+      "visual": "皇冠宝匣中有红星"
+    },
+    {
+      "id": "dailyOrders",
+      "usage": "每日任务",
+      "cell": [
+        3,
+        2
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-01.png",
+      "png": "assets/source/ui-icons/objectives/dailyOrders.png",
+      "webp": "public/ui-icons/objectives/dailyOrders.webp",
+      "visual": "白鸽衔红带卷轴"
+    },
+    {
+      "id": "bonus",
+      "usage": "全清奖励",
+      "cell": [
+        3,
+        3
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-01.png",
+      "png": "assets/source/ui-icons/objectives/bonus.png",
+      "webp": "public/ui-icons/objectives/bonus.webp",
+      "visual": "紫盒开盖飞出三颗金星"
+    },
+    {
+      "id": "expedition1",
+      "usage": "新增成就",
+      "cell": [
+        1,
+        1
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-02.png",
+      "png": "assets/source/ui-icons/objectives/expedition1.png",
+      "webp": "public/ui-icons/objectives/expedition1.webp",
+      "visual": "系带皮靴旁有草芽"
+    },
+    {
+      "id": "expedition10",
+      "usage": "新增成就",
+      "cell": [
+        1,
+        2
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-02.png",
+      "png": "assets/source/ui-icons/objectives/expedition10.png",
+      "webp": "public/ui-icons/objectives/expedition10.webp",
+      "visual": "卷毯与绳索固定在绿背包上"
+    },
+    {
+      "id": "expedition50",
+      "usage": "新增成就",
+      "cell": [
+        1,
+        3
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-02.png",
+      "png": "assets/source/ui-icons/objectives/expedition50.png",
+      "webp": "public/ui-icons/objectives/expedition50.webp",
+      "visual": "驮行囊的长耳驴"
+    },
+    {
+      "id": "expedition200",
+      "usage": "新增成就",
+      "cell": [
+        2,
+        1
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-02.png",
+      "png": "assets/source/ui-icons/objectives/expedition200.png",
+      "webp": "public/ui-icons/objectives/expedition200.webp",
+      "visual": "海浪上的帆船配卷轴"
+    },
+    {
+      "id": "merchant10",
+      "usage": "新增成就",
+      "cell": [
+        2,
+        2
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-02.png",
+      "png": "assets/source/ui-icons/objectives/merchant10.png",
+      "webp": "public/ui-icons/objectives/merchant10.webp",
+      "visual": "皮囊内盛金币"
+    },
+    {
+      "id": "merchant100",
+      "usage": "新增成就",
+      "cell": [
+        2,
+        3
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-02.png",
+      "png": "assets/source/ui-icons/objectives/merchant100.png",
+      "webp": "public/ui-icons/objectives/merchant100.webp",
+      "visual": "扁担左右各挂一篮蔬果"
+    },
+    {
+      "id": "merchant500",
+      "usage": "新增成就",
+      "cell": [
+        3,
+        1
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-02.png",
+      "png": "assets/source/ui-icons/objectives/merchant500.png",
+      "webp": "public/ui-icons/objectives/merchant500.webp",
+      "visual": "条纹棚顶商车挂灯与织物"
+    },
+    {
+      "id": "dailyMerchant",
+      "usage": "每日任务",
+      "cell": [
+        3,
+        2
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-02.png",
+      "png": "assets/source/ui-icons/objectives/dailyMerchant.png",
+      "webp": "public/ui-icons/objectives/dailyMerchant.webp",
+      "visual": "天平两端分置苹果和金币"
+    },
+    {
+      "id": "dailyExpedition",
+      "usage": "每日任务",
+      "cell": [
+        3,
+        3
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-02.png",
+      "png": "assets/source/ui-icons/objectives/dailyExpedition.png",
+      "webp": "public/ui-icons/objectives/dailyExpedition.webp",
+      "visual": "路线图叠蓝镜片望远镜"
+    },
+    {
+      "id": "marketSale10",
+      "usage": "新增成就",
+      "cell": [
+        1,
+        1
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-03.png",
+      "png": "assets/source/ui-icons/objectives/marketSale10.png",
+      "webp": "public/ui-icons/objectives/marketSale10.webp",
+      "visual": "红苹果配金币与绿箭头"
+    },
+    {
+      "id": "marketSale100",
+      "usage": "新增成就",
+      "cell": [
+        1,
+        2
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-03.png",
+      "png": "assets/source/ui-icons/objectives/marketSale100.png",
+      "webp": "public/ui-icons/objectives/marketSale100.webp",
+      "visual": "橙子篮后排列增高的币堆"
+    },
+    {
+      "id": "marketSale500",
+      "usage": "新增成就",
+      "cell": [
+        1,
+        3
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-03.png",
+      "png": "assets/source/ui-icons/objectives/marketSale500.png",
+      "webp": "public/ui-icons/objectives/marketSale500.webp",
+      "visual": "市场屋顶配金色升势箭头"
+    },
+    {
+      "id": "capsule10k",
+      "usage": "新增成就",
+      "cell": [
+        2,
+        1
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-03.png",
+      "png": "assets/source/ui-icons/objectives/capsule10k.png",
+      "webp": "public/ui-icons/objectives/capsule10k.webp",
+      "visual": "竖直青胶囊下方散落方块"
+    },
+    {
+      "id": "capsule100k",
+      "usage": "新增成就",
+      "cell": [
+        2,
+        2
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-03.png",
+      "png": "assets/source/ui-icons/objectives/capsule100k.png",
+      "webp": "public/ui-icons/objectives/capsule100k.webp",
+      "visual": "蓝袋装双胶囊"
+    },
+    {
+      "id": "capsule1m",
+      "usage": "新增成就",
+      "cell": [
+        2,
+        3
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-03.png",
+      "png": "assets/source/ui-icons/objectives/capsule1m.png",
+      "webp": "public/ui-icons/objectives/capsule1m.webp",
+      "visual": "齿轮和胶囊环绕沙漏"
+    },
+    {
+      "id": "surprise10",
+      "usage": "新增成就",
+      "cell": [
+        3,
+        1
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-03.png",
+      "png": "assets/source/ui-icons/objectives/surprise10.png",
+      "webp": "public/ui-icons/objectives/surprise10.webp",
+      "visual": "双色气球悬挂木匣"
+    },
+    {
+      "id": "surprise100",
+      "usage": "新增成就",
+      "cell": [
+        3,
+        2
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-03.png",
+      "png": "assets/source/ui-icons/objectives/surprise100.png",
+      "webp": "public/ui-icons/objectives/surprise100.webp",
+      "visual": "三色气球吊着溢出金币的提篮"
+    },
+    {
+      "id": "surprise500",
+      "usage": "新增成就",
+      "cell": [
+        3,
+        3
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-03.png",
+      "png": "assets/source/ui-icons/objectives/surprise500.png",
+      "webp": "public/ui-icons/objectives/surprise500.webp",
+      "visual": "红金热气球下挂锁扣宝箱"
+    },
+    {
+      "id": "affinityAny5",
+      "usage": "新增成就",
+      "cell": [
+        1,
+        1
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-04.png",
+      "png": "assets/source/ui-icons/objectives/affinityAny5.png",
+      "webp": "public/ui-icons/objectives/affinityAny5.webp",
+      "visual": "粉色爱心从信封中探出"
+    },
+    {
+      "id": "affinityAny10",
+      "usage": "新增成就",
+      "cell": [
+        1,
+        2
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-04.png",
+      "png": "assets/source/ui-icons/objectives/affinityAny10.png",
+      "webp": "public/ui-icons/objectives/affinityAny10.webp",
+      "visual": "金色叶冠环抱切面红心"
+    },
+    {
+      "id": "affinityAll5",
+      "usage": "新增成就",
+      "cell": [
+        1,
+        3
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-04.png",
+      "png": "assets/source/ui-icons/objectives/affinityAll5.png",
+      "webp": "public/ui-icons/objectives/affinityAll5.webp",
+      "visual": "三人围着一颗红心"
+    },
+    {
+      "id": "affinityAll10",
+      "usage": "新增成就",
+      "cell": [
+        2,
+        1
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-04.png",
+      "png": "assets/source/ui-icons/objectives/affinityAll10.png",
+      "webp": "public/ui-icons/objectives/affinityAll10.webp",
+      "visual": "花环内双手相连成环"
+    },
+    {
+      "id": "daily7",
+      "usage": "新增成就",
+      "cell": [
+        2,
+        2
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-04.png",
+      "png": "assets/source/ui-icons/objectives/daily7.png",
+      "webp": "public/ui-icons/objectives/daily7.webp",
+      "visual": "红头挂历带绿勾"
+    },
+    {
+      "id": "daily30",
+      "usage": "新增成就",
+      "cell": [
+        2,
+        3
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-04.png",
+      "png": "assets/source/ui-icons/objectives/daily30.png",
+      "webp": "public/ui-icons/objectives/daily30.webp",
+      "visual": "蓝色台历有金色太阳"
+    },
+    {
+      "id": "daily100",
+      "usage": "新增成就",
+      "cell": [
+        3,
+        1
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-04.png",
+      "png": "assets/source/ui-icons/objectives/daily100.png",
+      "webp": "public/ui-icons/objectives/daily100.webp",
+      "visual": "勾选旗帜立于多页日历上"
+    },
+    {
+      "id": "daily365",
+      "usage": "新增成就",
+      "cell": [
+        3,
+        2
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-04.png",
+      "png": "assets/source/ui-icons/objectives/daily365.png",
+      "webp": "public/ui-icons/objectives/daily365.webp",
+      "visual": "四季徽章中心有勾"
+    },
+    {
+      "id": "fourSectorProduct",
+      "usage": "新增成就",
+      "cell": [
+        3,
+        3
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-04.png",
+      "png": "assets/source/ui-icons/objectives/fourSectorProduct.png",
+      "webp": "public/ui-icons/objectives/fourSectorProduct.webp",
+      "visual": "红结木箱内有麦穗、鸡蛋、鱼和紫晶"
+    },
+    {
+      "id": "lineExpansion10",
+      "usage": "新增成就",
+      "cell": [
+        1,
+        1
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-05.png",
+      "png": "assets/source/ui-icons/objectives/lineExpansion10.png",
+      "webp": "public/ui-icons/objectives/lineExpansion10.webp",
+      "visual": "齿轮内生绿芽"
+    },
+    {
+      "id": "lineExpansion100",
+      "usage": "新增成就",
+      "cell": [
+        1,
+        2
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-05.png",
+      "png": "assets/source/ui-icons/objectives/lineExpansion100.png",
+      "webp": "public/ui-icons/objectives/lineExpansion100.webp",
+      "visual": "风车前有两枚大小齿轮"
+    },
+    {
+      "id": "lineExpansion300",
+      "usage": "新增成就",
+      "cell": [
+        1,
+        3
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-05.png",
+      "png": "assets/source/ui-icons/objectives/lineExpansion300.png",
+      "webp": "public/ui-icons/objectives/lineExpansion300.webp",
+      "visual": "水车连接亮炉红顶工房"
+    },
+    {
+      "id": "lineExpansion600",
+      "usage": "新增成就",
+      "cell": [
+        2,
+        1
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-05.png",
+      "png": "assets/source/ui-icons/objectives/lineExpansion600.png",
+      "webp": "public/ui-icons/objectives/lineExpansion600.webp",
+      "visual": "双烟囱厂房前有传送带和货箱"
+    },
+    {
+      "id": "orderPlans10",
+      "usage": "新增成就",
+      "cell": [
+        2,
+        2
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-05.png",
+      "png": "assets/source/ui-icons/objectives/orderPlans10.png",
+      "webp": "public/ui-icons/objectives/orderPlans10.webp",
+      "visual": "蓝图上有分支与铅笔"
+    },
+    {
+      "id": "orderPlans100",
+      "usage": "新增成就",
+      "cell": [
+        2,
+        3
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-05.png",
+      "png": "assets/source/ui-icons/objectives/orderPlans100.png",
+      "webp": "public/ui-icons/objectives/orderPlans100.webp",
+      "visual": "摊开的书上有流程图和齿轮"
+    },
+    {
+      "id": "orderPlans500",
+      "usage": "新增成就",
+      "cell": [
+        3,
+        1
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-05.png",
+      "png": "assets/source/ui-icons/objectives/orderPlans500.png",
+      "webp": "public/ui-icons/objectives/orderPlans500.webp",
+      "visual": "彩色路标旁堆卷轴，桌前有齿轮"
+    },
+    {
+      "id": "dailyResearch",
+      "usage": "每日任务",
+      "cell": [
+        3,
+        2
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-05.png",
+      "png": "assets/source/ui-icons/objectives/dailyResearch.png",
+      "webp": "public/ui-icons/objectives/dailyResearch.webp",
+      "visual": "烧瓶置于紫书之上"
+    },
+    {
+      "id": "dailyUpgrade",
+      "usage": "每日任务",
+      "cell": [
+        3,
+        3
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-05.png",
+      "png": "assets/source/ui-icons/objectives/dailyUpgrade.png",
+      "webp": "public/ui-icons/objectives/dailyUpgrade.webp",
+      "visual": "木槌与扳手交叠，前有绿箭头"
+    },
+    {
+      "id": "returnGifts10",
+      "usage": "新增成就",
+      "cell": [
+        1,
+        1
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-06.png",
+      "png": "assets/source/ui-icons/objectives/returnGifts10.png",
+      "webp": "public/ui-icons/objectives/returnGifts10.webp",
+      "visual": "蓝色礼袋挂心形标签"
+    },
+    {
+      "id": "returnGifts100",
+      "usage": "新增成就",
+      "cell": [
+        1,
+        2
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-06.png",
+      "png": "assets/source/ui-icons/objectives/returnGifts100.png",
+      "webp": "public/ui-icons/objectives/returnGifts100.webp",
+      "visual": "花篮内有多色礼盒"
+    },
+    {
+      "id": "returnGifts365",
+      "usage": "新增成就",
+      "cell": [
+        1,
+        3
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-06.png",
+      "png": "assets/source/ui-icons/objectives/returnGifts365.png",
+      "webp": "public/ui-icons/objectives/returnGifts365.webp",
+      "visual": "心形皇冠覆于礼盒堆上"
+    },
+    {
+      "id": "dailySell",
+      "usage": "每日任务",
+      "cell": [
+        2,
+        1
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-06.png",
+      "png": "assets/source/ui-icons/objectives/dailySell.png",
+      "webp": "public/ui-icons/objectives/dailySell.webp",
+      "visual": "木箱倒出金币"
+    },
+    {
+      "id": "dailyMarket",
+      "usage": "每日任务",
+      "cell": [
+        2,
+        2
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-06.png",
+      "png": "assets/source/ui-icons/objectives/dailyMarket.png",
+      "webp": "public/ui-icons/objectives/dailyMarket.webp",
+      "visual": "金币前叠绿色折线上升箭头"
+    },
+    {
+      "id": "dailyCapsules",
+      "usage": "每日任务",
+      "cell": [
+        2,
+        3
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-06.png",
+      "png": "assets/source/ui-icons/objectives/dailyCapsules.png",
+      "webp": "public/ui-icons/objectives/dailyCapsules.webp",
+      "visual": "开启的胶囊倒出金沙"
+    },
+    {
+      "id": "dailyGift",
+      "usage": "每日任务",
+      "cell": [
+        3,
+        1
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-06.png",
+      "png": "assets/source/ui-icons/objectives/dailyGift.png",
+      "webp": "public/ui-icons/objectives/dailyGift.webp",
+      "visual": "手托红结礼盒"
+    },
+    {
+      "id": "dailyReturn",
+      "usage": "每日任务",
+      "cell": [
+        3,
+        2
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-06.png",
+      "png": "assets/source/ui-icons/objectives/dailyReturn.png",
+      "webp": "public/ui-icons/objectives/dailyReturn.webp",
+      "visual": "伞降紫色礼盒"
+    },
+    {
+      "id": "orderPlan",
+      "usage": "支线任务",
+      "cell": [
+        1,
+        1
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-07.png",
+      "png": "assets/source/ui-icons/objectives/orderPlan.png",
+      "webp": "public/ui-icons/objectives/orderPlan.webp",
+      "visual": "彩条清单夹板配齿轮"
+    },
+    {
+      "id": "firstChallenge",
+      "usage": "支线任务",
+      "cell": [
+        1,
+        2
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-07.png",
+      "png": "assets/source/ui-icons/objectives/firstChallenge.png",
+      "webp": "public/ui-icons/objectives/firstChallenge.webp",
+      "visual": "红旗插在封蜡包裹上"
+    },
+    {
+      "id": "firstExpedition",
+      "usage": "支线任务",
+      "cell": [
+        1,
+        3
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-07.png",
+      "png": "assets/source/ui-icons/objectives/firstExpedition.png",
+      "webp": "public/ui-icons/objectives/firstExpedition.webp",
+      "visual": "指南针叠路线图"
+    },
+    {
+      "id": "merchantTrade",
+      "usage": "支线任务",
+      "cell": [
+        2,
+        1
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-07.png",
+      "png": "assets/source/ui-icons/objectives/merchantTrade.png",
+      "webp": "public/ui-icons/objectives/merchantTrade.webp",
+      "visual": "两手交换梨与金币"
+    },
+    {
+      "id": "marketSale",
+      "usage": "支线任务",
+      "cell": [
+        2,
+        2
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-07.png",
+      "png": "assets/source/ui-icons/objectives/marketSale.png",
+      "webp": "public/ui-icons/objectives/marketSale.webp",
+      "visual": "红果篮挂涨价标签"
+    },
+    {
+      "id": "firstGift",
+      "usage": "支线任务",
+      "cell": [
+        2,
+        3
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-07.png",
+      "png": "assets/source/ui-icons/objectives/firstGift.png",
+      "webp": "public/ui-icons/objectives/firstGift.webp",
+      "visual": "牛皮纸包粉花扎绿结"
+    },
+    {
+      "id": "firstReturnGift",
+      "usage": "支线任务",
+      "cell": [
+        3,
+        1
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-07.png",
+      "png": "assets/source/ui-icons/objectives/firstReturnGift.png",
+      "webp": "public/ui-icons/objectives/firstReturnGift.webp",
+      "visual": "蓝盒开启露出心形礼物"
+    },
+    {
+      "id": "firstCapsule",
+      "usage": "支线任务",
+      "cell": [
+        3,
+        2
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-07.png",
+      "png": "assets/source/ui-icons/objectives/firstCapsule.png",
+      "webp": "public/ui-icons/objectives/firstCapsule.webp",
+      "visual": "叶片衬托带沙漏的青色胶囊"
+    },
+    {
+      "id": "firstSurprise",
+      "usage": "支线任务",
+      "cell": [
+        3,
+        3
+      ],
+      "sheet": "assets/source/ui-icons/raw/objectives-07.png",
+      "png": "assets/source/ui-icons/objectives/firstSurprise.png",
+      "webp": "public/ui-icons/objectives/firstSurprise.webp",
+      "visual": "红气球旁是装满金币的开盖木箱"
+    }
+  ],
+  "status": {
+    "sheet": "通过",
+    "upperRowArt": "通过",
+    "staticExports": "通过",
+    "runtime": "未验证",
+    "userAcceptance": "待确认"
+  },
+  "rejection": {
+    "id": "T6-01",
+    "lowerRowAlphaHistogram": [
+      {
+        "0": 393029,
+        "1": 100
+      },
+      {
+        "0": 393097,
+        "1": 32
+      }
+    ],
+    "resolution": "复查通过",
+    "oldEvidence": {
+      "path": "assets/source/ui-icons/reviews/achievements-daily/original.png",
+      "sha256": "f8b7c6ee8cfb59947362b78a18555861d0a4790deb23c28d32e546b26d37345c"
+    },
+    "correctedLowerRowAlphaHistogram": {
+      "0": 786258
+    },
+    "unchangedTopRowRgba8SHA256": "e787bb5a50d653defc53631d544437fae83758fc9e0461e227d1a7f0e3aa161d"
+  },
+  "sources": [
+    {
+      "path": "assets/source/ui-icons/menu-entries.png",
+      "sha256": "5b619a4c3679f9643c83b94379eb99754de434c4f331d8823c1e1a248a9f3a1b"
+    },
+    {
+      "path": "assets/source/ui-icons/raw/achievements-daily.png",
+      "sha256": "449efd395f19de6b9a13aed98da4b55aaef7b68bd4dae7c1b601469e07e52f74"
+    },
+    {
+      "path": "assets/source/ui-icons/menu-achievements.png",
+      "sha256": "148d6562432c0c2547072fbe31c59b96f37f03a1c0cefb1629b6d918d0ebfcfe"
+    },
+    {
+      "path": "assets/source/ui-icons/task-surprise.png",
+      "sha256": "16645c5434c902d4dba2bbe75bc26addd8aefaa7e0b5ff1fc496c5aa19d068a8"
+    },
+    {
+      "path": "public/art/estate/surprise-balloon-red.webp",
+      "sha256": "c122bb1f93b246f7498b4d2f1fdb918a0158bdbcf6206b94bb69aaccd9f141e3"
+    },
+    {
+      "path": "public/ui-icons/menu-achievements.webp",
+      "sha256": "a64557447fa4f459f64ca3f17d23ab9497383a6fd943b2f658e3546d457ea65d"
+    },
+    {
+      "path": "public/ui-icons/task-surprise.webp",
+      "sha256": "1c976aeab0d08446a1fd3de52c961776ef12abaf424434ba3de6dfec4614ba2f"
+    },
+    {
+      "path": "public/ui-icons/menu-tasks.webp",
+      "sha256": "fe7e3bfba86a432733f7005e306487461ae8545339567b5c5478ee37add8a1c6"
+    },
+    {
+      "path": "public/ui-icons/menu-catalog.webp",
+      "sha256": "ff9e439b34134400d9f6b1b37482008bbe19b7d6f5673177c8d267e1d204259e"
+    },
+    {
+      "path": "public/ui-icons/menu-orders.webp",
+      "sha256": "26961977a5fa134f0648ea5ea34c07303bb07de3c9ac799e9dec7d6d6a78e47d"
+    },
+    {
+      "path": "public/ui-icons/market-up.webp",
+      "sha256": "ac8b626348a2b4a4b79dbb38cc36815ccfa1dc9b7114cb457bbab2a4a3c98630"
+    },
+    {
+      "path": "public/ui-icons/coin.webp",
+      "sha256": "27a99c2ec5154df0a78c289c6b9c0f429cc1417871ba4e54d6b36e76302d95a5"
+    },
+    {
+      "path": "assets/source/ui-icons/export-achievements-daily.mjs",
+      "sha256": "61e7b9978bb6ca5c2ce601a757231b40dc57ead90f2a4d2c2f1c0eb94c0a601c"
+    },
+    {
+      "path": "assets/source/ui-icons/achievements-daily-prompt.txt",
+      "sha256": "4569a1a328375d553659ed47d5afa777088c2965e286475a2256fa37485f3884"
+    },
+    {
+      "path": "assets/source/ui-icons/raw/objectives-entry-original.png",
+      "sha256": "7b4d75d5fa60fb7d204ebacb763a3664a8fdf632c906588d54b000bdf52983e9"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives.json",
+      "sha256": "7efd6a492321a50d00e4bef4a002c9d33bab8475a05da0a7b84d1be328e20205"
+    },
+    {
+      "path": "assets/source/ui-icons/export-objectives.mjs",
+      "sha256": "330c76e7456522ed74ce32b50ee517b2b68c64f3c67cf93505d546b9ac455f8b"
+    },
+    {
+      "path": "assets/source/ui-icons/raw/objectives-01.png",
+      "sha256": "398eacd4f01052167da47e498165cc94256c69274d7b00e0e201a1c3b66ae0e3"
+    },
+    {
+      "path": "assets/source/ui-icons/raw/objectives-02.png",
+      "sha256": "5505b085f8b3b3d40c9b9e1df3df155239ec3fa40de08d45b85a0276afdbf1f5"
+    },
+    {
+      "path": "assets/source/ui-icons/raw/objectives-03.png",
+      "sha256": "11036a0b81ffee8528ac1d07fed7431bc10c0afb0f8dd719c6dcf15327cbeca7"
+    },
+    {
+      "path": "assets/source/ui-icons/raw/objectives-04.png",
+      "sha256": "d292bf85e12d81ca78dc71afcda66ccf8d47cf021b3cdd03e20bd5d5b81cd7bb"
+    },
+    {
+      "path": "assets/source/ui-icons/raw/objectives-05.png",
+      "sha256": "46eb3ea1d2590f433a5956bb8ff186c5e513d184b49b66332a24e786f2578411"
+    },
+    {
+      "path": "assets/source/ui-icons/raw/objectives-06.png",
+      "sha256": "255b037d355ce7b4984b82a5daa9511da95daffd2ab652e75c0ccece34102f79"
+    },
+    {
+      "path": "assets/source/ui-icons/raw/objectives-07.png",
+      "sha256": "a7a16fb0d666fdfe42bef607155325172f0ab5b268697db580e1cb83e88a8d9a"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/affinityAll10.png",
+      "sha256": "cbd3394aaa78a345111ffbde052eefed4efdc1065942f300c9a5f322b559df02"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/affinityAll5.png",
+      "sha256": "4098eaba5fa0ee4c9f422451b0d80b438bacfd63b0c78401d222c9530b308999"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/affinityAny10.png",
+      "sha256": "bb4da22fd03554e946272c2e5b1f492a3e7c43dbb21dbfff99c01539f2af33fe"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/affinityAny5.png",
+      "sha256": "24398d813a1ef67dc2291709d6508b89808c0ce90090ee5882a03e58a5f59332"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/bonus.png",
+      "sha256": "15a19deba5523729fe2b59b240a6ddf000a1414a3e3fce143bd616a1073b8814"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/capsule100k.png",
+      "sha256": "dd89982d344d3d049ce4d4f3ec48aa8f3f411256190b269dc3f873ad8f431437"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/capsule10k.png",
+      "sha256": "1b1f3931b2b0e9b16d223284b1205965cff985f49e98894c7e4c5dde964f7a0a"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/capsule1m.png",
+      "sha256": "cf2b6bc0ec41994526982f3f3fd483d8e3b2b3943d9422b94d95521bd99095df"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/challenge20.png",
+      "sha256": "07c4339e84d0705fe70fd382dfafd629349af366ebb3414eb423a9bd053868e7"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/challenge5.png",
+      "sha256": "9561118acf295a709d3effa7bd7dce9db698f2772b790effab9e1a20c6ac1057"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/challenge50.png",
+      "sha256": "448fb09eee6df9c7487189a5989fe6609722f07a4e97950d6e1f419da2f7e8bf"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/daily100.png",
+      "sha256": "76827f7f681d4bd14352205ebb45697fcff51d141e5a1ddc132b06c776a2a709"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/daily30.png",
+      "sha256": "e8bb3793a169c68450ebde83654e229367871eff19b114cf904c9d3d8d044b28"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/daily365.png",
+      "sha256": "718047e89797190920b3a9ea4eebcab5f3dfed9dc1037fd2f074b8ba67906fc3"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/daily7.png",
+      "sha256": "3450cdcf2b0f7976053d29022c65c4ec815cfd9ce2581a3076a95d5a4eca3857"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/dailyCapsules.png",
+      "sha256": "366e68ff5fa3f3e4ff334a030f4aefa0eae35bbe8c3a357a7854ef7927578c4e"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/dailyExpedition.png",
+      "sha256": "b2e9b93d116296cc9c1200251221a6d7e013ea5c9b4367159fa9e68bc0473058"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/dailyGift.png",
+      "sha256": "9dd067d6e130ef25b0a33005bc566b8572be25d55848e3b10744aea99127bbfd"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/dailyMarket.png",
+      "sha256": "16cf57751cc1c6b44d26168a71c988b4d86699c038575a6bfc3ae00c5083e930"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/dailyMerchant.png",
+      "sha256": "d7b8ada7901c84a75c5126680d164f4febeddfbf9cd850094b5375db391ba373"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/dailyOrders.png",
+      "sha256": "523dd139575e72548183a555dc26118f05929b2d141d425a3acd737206276d8b"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/dailyResearch.png",
+      "sha256": "8e352c89bc3443a78da2f2b5fe7e0e34bfdf62895b98042241cd045d83e79059"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/dailyReturn.png",
+      "sha256": "ae8d125ec6a4cd9b445e46e0ea69cd46d8de46ee9860e685fe7935f90e1fd773"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/dailySell.png",
+      "sha256": "135ba0500eb9d4bffaac5e2a50e19256a10c131ba95ba23cea2556a57b327720"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/dailyUpgrade.png",
+      "sha256": "643523384c34b6b3d9dbf23d17ae17384650e9fd52c6e5a3aa1b1d91c3b11297"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/expedition1.png",
+      "sha256": "e8a80f1ab70e9789a0ba3f5b4accbdc6ba264995219ee3d884b12b2268dc4adf"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/expedition10.png",
+      "sha256": "3c8517e06dc7a5d3688edefa0bf7ca599fc241572d2f919627b9400375f22a8d"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/expedition200.png",
+      "sha256": "d0dfd2df19637c69da71ab1615c2194de2c0cf5770bceb29e4c334258328ae4b"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/expedition50.png",
+      "sha256": "529f2f8bd6a1c3e04a66907f208e1a19b0decd9f1ae7d0069019adfefdec1a53"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/firstCapsule.png",
+      "sha256": "b56d1f6e94a3a025a05029415f794c3303eff49f2458e8df5a178a5cf96a321a"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/firstChallenge.png",
+      "sha256": "756d0d5dfbbba1fb324b2c3cbc8e29af4482f1cc2485af40f95afdec8b579025"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/firstExpedition.png",
+      "sha256": "e8beb3272b37fc6dd2f07a8628fefd807b46da4352193099cf8323456aa2dd0b"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/firstGift.png",
+      "sha256": "1f6633a708336ca547b6d21ef85b2cffa1c733aa1bfc1e72bae6c24668da64cb"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/firstReturnGift.png",
+      "sha256": "28d65627222c57bdff621f17076df3cd503e0683b35fdab4dbabf0046bc616fc"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/firstSurprise.png",
+      "sha256": "490f8fbcb02beea88a31d53055436cdab8281ccf4238295b932668d3a4600df9"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/fourSectorProduct.png",
+      "sha256": "f4569e2ec31a7d697cad397267b9d9f4dfe0a23f282a6bf9047223312b29b21b"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/lineExpansion10.png",
+      "sha256": "6fe2d299c42857e6a27dc6733616f9b3eca6ac4a14bb2975fee8d10db67761f0"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/lineExpansion100.png",
+      "sha256": "d037fed8a6588e7039bee8d97aea92f4f4d8a62f3249884c7071cc9274fafe93"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/lineExpansion300.png",
+      "sha256": "47649722ecb327b26ac17566cb3afb7a12ed58014bf8b4f37e6a00afd5ca51eb"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/lineExpansion600.png",
+      "sha256": "010912d454f9283759eb49ed469e86ae818d432a94e0d82b3c737e1a0aa38b3b"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/marketSale.png",
+      "sha256": "5d647d7a55ea4090ed2d12345166c7d38639d134ad662f4c7148737bfe7ed274"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/marketSale10.png",
+      "sha256": "69d279edd9f43a8404b49e12bcefcb620b46336d4cb155f6b49fc23adc2892ed"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/marketSale100.png",
+      "sha256": "c532d278a2c61bc2eb67ebef0a53c7acd98e5fc49ff74e1ce74b93457f75df7c"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/marketSale500.png",
+      "sha256": "2200a02ae61ced5ae045fb18cb619b5deb2c4239d9ea2f81380c4af0967186c1"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/merchant10.png",
+      "sha256": "06202656181381321420fc17c1b4dfc5c82e4a0ade05d4779253d50672753727"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/merchant100.png",
+      "sha256": "76f1f4b81b8192698a936fbb9426a9bb48918c8f26f134b73d4adbe8abb88e01"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/merchant500.png",
+      "sha256": "b2c3ab3fb9d36fc008b69bc91a618d8d68faeab5c223814db737094fddc11866"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/merchantTrade.png",
+      "sha256": "356c2233483876da27a87796fb0cf18463b2731f074b31df77fae49fb50790e7"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/orderPlan.png",
+      "sha256": "dbd6ea17aed64f4bdf11136dc9a9a0c4025384a412b9132eeb39e66c812e799c"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/orderPlans10.png",
+      "sha256": "7e305a438d5e4710a74aa3fa01a6d890b6431cc57f4dedf5e8576ac966f535bb"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/orderPlans100.png",
+      "sha256": "21999db5393a36e936ce610c915658a5d78fdd0f5ae7ee33e66ab9ce056e8979"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/orderPlans500.png",
+      "sha256": "2038a007935718598a70b5f0673e3ae6bb71c0bdb1c6155387a7a697bf0487cf"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/orders10.png",
+      "sha256": "c34268b986a49d38465644a1c112eca3de50e04ed73b1fd16e5b81a144a5d974"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/orders100.png",
+      "sha256": "d67a9ef877876298b77ec5bf0af2998c301a94d2ba53c9feb4ec558f87c8b072"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/orders2000.png",
+      "sha256": "e2de728f5fa69bc9e07bfee463c08aaa0a27646ba331a20ecf2209848427d182"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/orders500.png",
+      "sha256": "cedfbd4b441117aa4e050f735eb4ad2435c9b11d902d9e31f1b50331d2f15d58"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/returnGifts10.png",
+      "sha256": "1c1fc6acffb27d4f68e73c9497ff9dcc05ce31511e5b1c82e1b25f1aeaaa3788"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/returnGifts100.png",
+      "sha256": "7744fc847110f24dfe5e8a52ed748520fb60026b9833f99f2e16e28bead178e1"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/returnGifts365.png",
+      "sha256": "2bd1fa26e07c9ba9acf947c7233d3caa837cb3a8b8109189565bbe86c201c4df"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/surprise10.png",
+      "sha256": "1bb7af4ed8b1e2654d1b2f51936af1596b4cf887741b0a9ff9c641b50081f4ad"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/surprise100.png",
+      "sha256": "d8f3a06b5afecb5929f1b8e947a2718d0f13dfd26d32bdb8a7f2d82af3006beb"
+    },
+    {
+      "path": "assets/source/ui-icons/objectives/surprise500.png",
+      "sha256": "d14a1200e33871d9fbb4eda472a59ba310077abcbbdbec6729dc02730f5dd4bf"
+    },
+    {
+      "path": "public/ui-icons/objectives/affinityAll10.webp",
+      "sha256": "d4621ce189d0b88935ebe82f06b034da9541f6d7774ae2ca493a2f8283874cf0"
+    },
+    {
+      "path": "public/ui-icons/objectives/affinityAll5.webp",
+      "sha256": "4b36e41bc47e7cc0ba1088f6d84f119aa366485675d950167d21769421966982"
+    },
+    {
+      "path": "public/ui-icons/objectives/affinityAny10.webp",
+      "sha256": "ea6f32192b14737fbaec9f584f898fb1962830296bd8241db51eced8bcc0856c"
+    },
+    {
+      "path": "public/ui-icons/objectives/affinityAny5.webp",
+      "sha256": "79940ec643154a894013794a78198100e0e6bdaf4afef53f65a5ac1e7d866b6b"
+    },
+    {
+      "path": "public/ui-icons/objectives/bonus.webp",
+      "sha256": "9911ca885423880f303182c25f21dc4afe293910dbacfc69bab996a298a63c8c"
+    },
+    {
+      "path": "public/ui-icons/objectives/capsule100k.webp",
+      "sha256": "63b610df6163877b777f3e7447954578d3f2aff73c34133c71b75b29a962de51"
+    },
+    {
+      "path": "public/ui-icons/objectives/capsule10k.webp",
+      "sha256": "42354a80b7faed529c448700ea4b8a3c829b48f616fe94b75b110f98bc299d4c"
+    },
+    {
+      "path": "public/ui-icons/objectives/capsule1m.webp",
+      "sha256": "ab0164c6f4cc04784f0ab5af21bda8084581d028aa110211d9b580491e441ecc"
+    },
+    {
+      "path": "public/ui-icons/objectives/challenge20.webp",
+      "sha256": "ba49326434bc7f80d31eb15e279d991129dad1f0fb1e0a9a8358d211d42ae6d8"
+    },
+    {
+      "path": "public/ui-icons/objectives/challenge5.webp",
+      "sha256": "471880949a2f0765d814b2fa4caf977fe9d81390b664531914c5321641a24fb8"
+    },
+    {
+      "path": "public/ui-icons/objectives/challenge50.webp",
+      "sha256": "b827a5766571a4f7ab854b6c615ce6bd3790194df9b1d277553460c42b87a78d"
+    },
+    {
+      "path": "public/ui-icons/objectives/daily100.webp",
+      "sha256": "c52ba3924bcc1b0915756b12a671278dd47f3d76f4a582ad2109713a4edbd2ef"
+    },
+    {
+      "path": "public/ui-icons/objectives/daily30.webp",
+      "sha256": "75640015a966e6f8cb4b38c3e14adb73fbafc9a9b63282917cfb67d9bb210acb"
+    },
+    {
+      "path": "public/ui-icons/objectives/daily365.webp",
+      "sha256": "63e5facd9502b7c4decf10f20400733f583eadd392e4c6f9f06d78076bd04836"
+    },
+    {
+      "path": "public/ui-icons/objectives/daily7.webp",
+      "sha256": "6c6a8ec57bb6a4194569e63e5614de9d6b9b78d85b27937d665940cd74091fc3"
+    },
+    {
+      "path": "public/ui-icons/objectives/dailyCapsules.webp",
+      "sha256": "74cd1b2b58a0aaf53f5dfb44a5ae345262defc043c58785d67448568c76d547b"
+    },
+    {
+      "path": "public/ui-icons/objectives/dailyExpedition.webp",
+      "sha256": "74a6762bda26a8a11b96ef10b6615aea8857e42ae50bb6c3c7f5164361e65778"
+    },
+    {
+      "path": "public/ui-icons/objectives/dailyGift.webp",
+      "sha256": "0b7d4ca6c09531230e9621fbc0a29c4ae8958f28deded1288ceb3127a898b27c"
+    },
+    {
+      "path": "public/ui-icons/objectives/dailyMarket.webp",
+      "sha256": "5a262455d086b36e4881e4e196ac97f854879213b177fe6ecb153b02ffe78be3"
+    },
+    {
+      "path": "public/ui-icons/objectives/dailyMerchant.webp",
+      "sha256": "e3f37913c18b1b3820f9fb3fb9a54c00f9c7bfbc088a8c5482a8763d4f996de9"
+    },
+    {
+      "path": "public/ui-icons/objectives/dailyOrders.webp",
+      "sha256": "f1a6fcca1ef240686a4c2049400cce65de485914c610c542bc7b53ae09023a01"
+    },
+    {
+      "path": "public/ui-icons/objectives/dailyResearch.webp",
+      "sha256": "5051437ade1bfc9a808f79d058e3e7b810cf9a06bdb6da4682dcb56add87fbe3"
+    },
+    {
+      "path": "public/ui-icons/objectives/dailyReturn.webp",
+      "sha256": "98bbd523cf843516fd2f960fbe90dbd7b348040e7420ecc4451a1222f2d8793e"
+    },
+    {
+      "path": "public/ui-icons/objectives/dailySell.webp",
+      "sha256": "4318eec9216529758d1213edd2c553c6117cf591c35d2d6ab0d126dbb64f7a4d"
+    },
+    {
+      "path": "public/ui-icons/objectives/dailyUpgrade.webp",
+      "sha256": "cb9543cb8a9417208c4b9ad6ccfa746b5d8cf287fc9b2326ec2fa52d725d91b5"
+    },
+    {
+      "path": "public/ui-icons/objectives/expedition1.webp",
+      "sha256": "88d186add1762735919f6c5f13566ccc7973121e81999e4b4464115f41ddff9f"
+    },
+    {
+      "path": "public/ui-icons/objectives/expedition10.webp",
+      "sha256": "569b67ee630aca92162395a034ff76d73f97b11d4a11aecc579456ea6518e1e7"
+    },
+    {
+      "path": "public/ui-icons/objectives/expedition200.webp",
+      "sha256": "a6669d6a73a4f4f65a7ed3d87322c50799dd9ffc1951f83dc09e42b367f590c7"
+    },
+    {
+      "path": "public/ui-icons/objectives/expedition50.webp",
+      "sha256": "830013e1bbd8ede53b149253e602bedd5c2c9c2dc82abcc69893e8f60eb70d9d"
+    },
+    {
+      "path": "public/ui-icons/objectives/firstCapsule.webp",
+      "sha256": "86b4803b2cf5e6c274e639ce3bc88b53ce09713369b05d1a880f88857166779d"
+    },
+    {
+      "path": "public/ui-icons/objectives/firstChallenge.webp",
+      "sha256": "7fd148a9c6fe4138f793f5e488a03f9902b4993242bc7cb046d1db8414e643e5"
+    },
+    {
+      "path": "public/ui-icons/objectives/firstExpedition.webp",
+      "sha256": "e430f50b84b1cf6e0f120d5c41d2ea8d7a48df080c8149780f02d631857acc70"
+    },
+    {
+      "path": "public/ui-icons/objectives/firstGift.webp",
+      "sha256": "d2d132c3f5f6cdd4f2d483a7a15e238c25777b67d35ef693722e149884d72d7b"
+    },
+    {
+      "path": "public/ui-icons/objectives/firstReturnGift.webp",
+      "sha256": "a5f9cf97abfdb2eb324aa82ff4f231c01949426f08b62f4a287f440a11c78c25"
+    },
+    {
+      "path": "public/ui-icons/objectives/firstSurprise.webp",
+      "sha256": "9d741a283205187b671a88254619f4779dc85b49c280c194eb207ffb5eccc40d"
+    },
+    {
+      "path": "public/ui-icons/objectives/fourSectorProduct.webp",
+      "sha256": "e429fca5fa3bab9c9510c43516750b4b6ef272a9e0dd1f0af17c9bc1e24a2419"
+    },
+    {
+      "path": "public/ui-icons/objectives/lineExpansion10.webp",
+      "sha256": "94a6bf1e329bc2d3562c53b6f91d97e4b4db40f7ccb13b29c666fe3d324e2f8c"
+    },
+    {
+      "path": "public/ui-icons/objectives/lineExpansion100.webp",
+      "sha256": "ee2419da2fa8204986562e850be05b0ad86925ad419fca088b1671a544afecfe"
+    },
+    {
+      "path": "public/ui-icons/objectives/lineExpansion300.webp",
+      "sha256": "3fb56837c0624c8abe7f05cdde0b3c822f2593ae7806b2f761e8cc0fbcd6bb14"
+    },
+    {
+      "path": "public/ui-icons/objectives/lineExpansion600.webp",
+      "sha256": "892487415f540fc6855191dc6413e13c2a8fd851b8dde9d1555d0760b3d33d85"
+    },
+    {
+      "path": "public/ui-icons/objectives/marketSale.webp",
+      "sha256": "c10cfde504a10335463f78bc2382d90b9519e3b2624e52064e4816145bf67f4e"
+    },
+    {
+      "path": "public/ui-icons/objectives/marketSale10.webp",
+      "sha256": "9e12210e879d8ebd4c83b269fad4e299896e768cb93229a97d2b0d436570ff37"
+    },
+    {
+      "path": "public/ui-icons/objectives/marketSale100.webp",
+      "sha256": "9b33997a73eb247f994249fcd25d923aa94cb07cad8b04f3d04860cadac0d4c7"
+    },
+    {
+      "path": "public/ui-icons/objectives/marketSale500.webp",
+      "sha256": "07b8001f40c67b836aedc1b5633f9359086b64eb345f4127e5eba7b07a7fdbde"
+    },
+    {
+      "path": "public/ui-icons/objectives/merchant10.webp",
+      "sha256": "1d11f04525e3ffa806e85140278b13d0fd0703191708612c8e298fcb8fc8a782"
+    },
+    {
+      "path": "public/ui-icons/objectives/merchant100.webp",
+      "sha256": "f54828bc51caa7f0cfb85bdfcea03dca0e53660f16d3c5fa677395ac13a7ebf6"
+    },
+    {
+      "path": "public/ui-icons/objectives/merchant500.webp",
+      "sha256": "565ea73bb0459ebba88c493ebdecca39b5f13c60245f7e90b39704bed2b9bd11"
+    },
+    {
+      "path": "public/ui-icons/objectives/merchantTrade.webp",
+      "sha256": "a34c909cc696b47745da40ac5d898980090c120efffa5aab29a3fdc392ba229b"
+    },
+    {
+      "path": "public/ui-icons/objectives/orderPlan.webp",
+      "sha256": "df5f78f8f9a0a9310051ece9b1357194b90fdbfec94a6b7413446dc50e48efa1"
+    },
+    {
+      "path": "public/ui-icons/objectives/orderPlans10.webp",
+      "sha256": "42f73b4e0d6e45356a47c27584180d879c5eb00c8346c80c016df54dd237c97b"
+    },
+    {
+      "path": "public/ui-icons/objectives/orderPlans100.webp",
+      "sha256": "90ef62bd3dfc28bdb287ab7662d95c5694fd95ac8f6120e471cdc5966ca86380"
+    },
+    {
+      "path": "public/ui-icons/objectives/orderPlans500.webp",
+      "sha256": "2a8338fab0a12155d7afba72a4ce0af262c48591c16843a29a36c06c8200e8f6"
+    },
+    {
+      "path": "public/ui-icons/objectives/orders10.webp",
+      "sha256": "37e3b8d50c9a75d76f87589368c97bd1ebbb5502e63e41f4d3010ec969205362"
+    },
+    {
+      "path": "public/ui-icons/objectives/orders100.webp",
+      "sha256": "fe9e3b277d4ad6a8436930372f1b316ced55340329ef9129d8b430f50b83c7d4"
+    },
+    {
+      "path": "public/ui-icons/objectives/orders2000.webp",
+      "sha256": "a3c932dd340742e5a83f0440c0759a08268d64d90b158b95d3687a01beebb41e"
+    },
+    {
+      "path": "public/ui-icons/objectives/orders500.webp",
+      "sha256": "6923c9608f5a58072b6b994af463f50c559901fb035b092457b602b156141d7c"
+    },
+    {
+      "path": "public/ui-icons/objectives/returnGifts10.webp",
+      "sha256": "bf27c5648eff74ee24dab09830f6e5acb346ddd0445ab9dce027e5c0c62fe651"
+    },
+    {
+      "path": "public/ui-icons/objectives/returnGifts100.webp",
+      "sha256": "a66e3bbdf63425de4c4dd1ca58c0ee826d9c540eac2ec69b35925e4d7cdc42be"
+    },
+    {
+      "path": "public/ui-icons/objectives/returnGifts365.webp",
+      "sha256": "d7d974958513e93221d37474a318d45366953f59876f61dfdb6ae1d8b5be9d07"
+    },
+    {
+      "path": "public/ui-icons/objectives/surprise10.webp",
+      "sha256": "6e88b2442df0404eb35e7532880ac51a83126650cac3d888a385681f61e11b02"
+    },
+    {
+      "path": "public/ui-icons/objectives/surprise100.webp",
+      "sha256": "a8c6e375055be650e59ab81bd7a4c418461fa0d94af8d8648eeef2d3cff5d059"
+    },
+    {
+      "path": "public/ui-icons/objectives/surprise500.webp",
+      "sha256": "5182957da4be31d8b9baff029588f0e0a028eaeed57a248b4ec2de63ec22320a"
+    },
+    {
+      "path": "public/wiki/icons/time-capsule.webp",
+      "sha256": "94f4c23607b1744e71b5701f4a41f4ff0c509bea9daef60183623a6e62236fb6"
+    }
+  ],
+  "reviewStorage": "证据图仅本地保存",
+  "reviewCommand": "node assets/source/ui-icons/export-achievements-daily.mjs --review",
+  "reviewImages": [
+    {
+      "path": "assets/source/ui-icons/reviews/achievements-daily/comparison-27.png",
+      "sha256": "3c1dd4cabe6b5af1d6aeb8ab89d0723286d24170c8c3eb1ae2eff14496c77e99"
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/achievements-daily/comparison-32.png",
+      "sha256": "834d5489b278a3b10d5e22c5175afaa248965abf92b0359b26ac42465614071a"
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/achievements-daily/comparison-96.png",
+      "sha256": "ed97a86df8882ba7f0cbb5eee6c7861b26f422513084aaabca963c2690d68d54"
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/achievements-daily/original.png",
+      "sha256": "eebd9ef2e78cf75e947008cf130a9e37403ab21360f158c8cc548dc47ed5e716"
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/objectives/objectives-01-288.png",
+      "sha256": "06212d4da79c2637bad31961151f7e2c9d3fe0ce6e5e5211ef7ed581f6a51edc"
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/objectives/objectives-01-32.png",
+      "sha256": "93c1656b92c29bfbfb5c9b0798d20b8f6c832aadeaa512fdd7ab820741eeb1c8"
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/objectives/objectives-01-96.png",
+      "sha256": "cfc53aab43dee92aed5a33c4240d3bc612e8ef514cc7327b82f0807aa052d2c9"
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/objectives/objectives-02-288.png",
+      "sha256": "c37c281eae2ee4dc7f54b40e805f7362a94772a22f2a19c1bb581705376e8ea8"
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/objectives/objectives-02-32.png",
+      "sha256": "f5f064f13c811e5b730bf95c3cec7916d6520021147cb86044361d57607725aa"
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/objectives/objectives-02-96.png",
+      "sha256": "1f8afaaed40e797ecb56c0bc55213c24bcdb89129a0aaa5bd49fecda01e0a72c"
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/objectives/objectives-03-288.png",
+      "sha256": "be4a761c25cfb02555243d97a2d8d34554bd01e573f91817d72441674924fc65"
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/objectives/objectives-03-32.png",
+      "sha256": "06c10e3383a6f5ec08b8f860ea785a4636cdfdb1cd6280564acf04859166ee85"
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/objectives/objectives-03-96.png",
+      "sha256": "9ab68e31a00bfdc86305c42343e528711a3c3fe2c8c50ba173998442753b9045"
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/objectives/objectives-04-288.png",
+      "sha256": "2a9cdc31d617f476b9ee56ac18ddedf7b35f11861d1c6932b33004097201f7bc"
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/objectives/objectives-04-32.png",
+      "sha256": "a4884d4728e28c766f61527757db7b73b7283caebcbfe591dc752fd29391d271"
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/objectives/objectives-04-96.png",
+      "sha256": "accf7214e4b2cc8d0f93af2a93bea73c185cc658f6d15c87376bd083cac87b65"
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/objectives/objectives-05-288.png",
+      "sha256": "579261dfe32bbacee7938ae277c64d71abc9e44798ae249a545e7912c5b9491a"
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/objectives/objectives-05-32.png",
+      "sha256": "39f821207fb20fd7e97174950175321b06fa2a40c389b63c8d52fd6eba5b2c08"
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/objectives/objectives-05-96.png",
+      "sha256": "c681f425a0f0fd9ce3244ab7fb1188e9ee3003c1820eeec1714706e163b18273"
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/objectives/objectives-06-288.png",
+      "sha256": "cfe1934722d62644c1ab88127f46d56c515a7fba96ee9aab7a5d32620c9c8d17"
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/objectives/objectives-06-32.png",
+      "sha256": "d7b55f4792c492ab71f59d060d98ac72b1538e5cf27543b0123d3e755e2228cb"
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/objectives/objectives-06-96.png",
+      "sha256": "3a01c0b780666a9a7656cbf7232e48824c04bc2c3381138101079952c831182d"
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/objectives/objectives-07-288.png",
+      "sha256": "baecd65aaf27dda82c89836fdcb9b5bd59aa468ef9a5c63bc7343d3040ed3b2a"
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/objectives/objectives-07-32.png",
+      "sha256": "4f835737237eb3349b0432b3db59026442fae60a4dee918bb332743f079f962e"
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/objectives/objectives-07-96.png",
+      "sha256": "5b677b1ae595231f12616738bc9d3d34ba33b0addabdebe4163276e531ff06da"
+    }
+  ],
+  "expansionReviewCommand": "node assets/source/ui-icons/export-objectives.mjs --review"
+}

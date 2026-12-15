@@ -29,6 +29,8 @@ export default {
     seconds: "{seconds} s",
   },
   hub: {
+    // 用途：经营入口「成就」卡片说明（约 200px，14px 字）｜上限：全角 14／半角 25
+    achievements: "Succès obtenus et à venir",
     // 用途：经营入口「角色管理」卡片说明（卡片文字区约 200px，14px 字）｜上限：全角 14／半角 25
     managers: "Voir le personnel, offrir et changer de personnage",
     // 用途：经营入口「统计」卡片说明（卡片文字区约 200px，14px 字）｜上限：全角 14／半角 25
@@ -248,10 +250,34 @@ export default {
     // 用途：配方卡标题右侧说明，参数为已格式化数字（约 130px，14px 字）｜上限：全角 9／半角 16
     materialsAside: "{kinds} types · {count} u.",
   },
+  achievements: {
+    tabs: {
+      // 用途：成就页分段页签（约 141px，16px 字）｜上限：全角 8／半角 16
+      open: "À obtenir",
+      // 用途：成就页分段页签（约 141px，16px 字）｜上限：全角 8／半角 16
+      done: "Obtenus",
+    },
+    // 用途：成就页达成数与总数（约 190px，16px 字）｜上限：全角 11／半角 21
+    summary: "Obtenus {count} / {total}",
+    // 用途：成就页未达成页签空状态（约 288px，16px 字）｜上限：全角 18／半角 32
+    emptyOpen: "Tous les succès sont obtenus.",
+    // 用途：成就页已达成页签空状态（约 288px，16px 字）｜上限：全角 18／半角 32
+    emptyDone: "Aucun succès obtenu.",
+    // 用途：成就卡达成时间（约 180px，15px 字，{time} 为 16 个半角字符）｜上限：全角 18／半角 32
+    achievedAt: "Obtenu le {time}",
+    // 用途：成就卡禁用按钮（约 88px，16px 字）｜上限：全角 5／半角 10
+    achieved: "Obtenu",
+    // 用途：成就卡禁用按钮浮动提示（约 240px，15px 字）｜上限：全角 16／半角 29
+    alreadyAchieved: "Succès déjà obtenu",
+  },
   tasks: {
+    // 用途：任务页今日任务区标题（约 128px，16px 字）｜上限：全角 8／半角 14
+    dailyTitle: "Tâches du jour",
+    // 用途：今日任务右侧刷新倒计时（约 135px，15px 字）｜上限：全角 9／半角 16
+    dailyRefresh: "Dans {time}",
     tabs: {
       // 用途：任务页分段页签（两等分，约 141px，16px 字）｜上限：全角 8／半角 16
-      open: "En cours",
+      open: "Actuelles",
       // 用途：任务页分段页签（两等分，约 141px，16px 字）｜上限：全角 8／半角 16
       done: "Terminées",
     },
@@ -261,7 +287,7 @@ export default {
     claim: "Récupérer",
     // 用途：已完成页签无任务的空状态（页面宽约 288px，16px 字）｜上限：全角 18／半角 32
     emptyDone: "Aucune tâche terminée.",
-    // 用途：未完成页签无任务的空状态（页面宽约 288px，16px 字）｜上限：全角 18／半角 32
+    // 用途：当前页签无任务的空状态（页面宽约 288px，16px 字）｜上限：全角 18／半角 32
     emptyOpen: "Toutes les tâches sont terminées.",
     // 用途：任务奖励行的产值门槛，{value} 为已格式化数字（任务卡文字区约 175px，15px 字）｜上限：全角 11／半角 21
     gate: "Valeur produite requise : {value}",

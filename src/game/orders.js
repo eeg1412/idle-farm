@@ -1,6 +1,7 @@
 import catalog from '../content/game-data.json' with { type: 'json' };
 import { accountRandom } from './account-random.js';
 import { basicResearchRatePercent, unitPrice } from './advancement.js';
+import { recordCapsulesSpent, recordDailyEvent } from './daily-task-pool.js';
 import { managerOrderDecayFloor, managerPassiveLevel } from './manager-affinity.js';
 import { localCalendarDay, validCalendarDay } from './market.js';
 
@@ -432,7 +433,10 @@ export function rushOrder(world, dayEndMs) {
   const before = { orders: world.orders, capsules: world.capsules };
   world.capsules = (world.capsules ?? 0n) - cost;
   world.orders = { ...world.orders, nextAttemptMs: world.clockMs + intervalMs };
-  if (generateOrder(world, world.clockMs)) return true;
+  if (generateOrder(world, world.clockMs)) {
+    recordCapsulesSpent(world, cost);
+    return true;
+  }
   world.orders = before.orders;
   world.capsules = before.capsules;
   return false;
@@ -457,6 +461,7 @@ export function rushChallengeCooldown(world, expectedCost) {
   if (canGenerateChallenge(world, world.clockMs)) {
     addOrder(world, makeChallenge(world, challengeTarget(world), world.orders.sequence + 1n));
   }
+  recordCapsulesSpent(world, cost);
   return true;
 }
 
@@ -623,6 +628,7 @@ export function deliverOrder(world, id, expectedResearch) {
       world.challengeCapsuleItems = [...claimed, item];
     }
   }
+  recordDailyEvent(world, 'dailyOrders', 1);
   return true;
 }
 

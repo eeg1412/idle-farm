@@ -46,6 +46,60 @@ export default {
   },
   // 各任务卡「？」讲解，键为任务 ID；均显示在头顶气泡｜上限：每行全角 17／半角 32，最多 4 行
   tasks: {
+    orderPlan: {
+      // 用途：支线任务 orderPlan「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Une ligne dédiée ne sert que cette commande. Une fois acceptée, touche 「Planifier」 sur sa fiche.",
+      // 用途：支线任务 orderPlan「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Réserve tes lignes à une commande. Accepte-la et touche 「Planifier」.",
+    },
+    firstChallenge: {
+      // 用途：支线任务 firstChallenge「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Les défis demandent des produits inédits. Ils paient bien et offrent des capsules temporelles à la première réussite.",
+      // 用途：支线任务 firstChallenge「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Un nouveau produit pour un défi bien payé. La première fois, tu gagnes aussi des capsules temporelles.",
+    },
+    firstExpedition: {
+      // 用途：支线任务 firstExpedition「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Une expédition emporte tes stocks au loin et rapporte des pièces d’or et des points de recherche.",
+      // 用途：支线任务 firstExpedition「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Charge les stocks pour les vendre au loin. Tu rapporteras des pièces d’or et des points de recherche.",
+    },
+    merchantTrade: {
+      // 用途：支线任务 merchantTrade「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Le Marchand vend des raretés et achète tes biens. Fais un échange dès l’ouverture.",
+      // 用途：支线任务 merchantTrade「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Le Marchand achète et vend. Remplis les conditions et conclus un marché.",
+    },
+    marketSale: {
+      // 用途：支线任务 marketSale「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Les prix changent tous les jours à l’Entrepôt. Vendre à la hausse rapporte plus.",
+      // 用途：支线任务 marketSale「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Chaque jour des prix montent. Vends ces articles pour gagner plus.",
+    },
+    firstGift: {
+      // 用途：支线任务 firstGift「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Les cadeaux renforcent l’affinité. Plus elle monte, plus chacun peut t’aider.",
+      // 用途：支线任务 firstGift「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Offre des cadeaux. Plus d’affinité, c’est plus d’aide.",
+    },
+    firstReturnGift: {
+      // 用途：支线任务 firstReturnGift「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Un cadeau en retour arrive demain. Gagne 300 points d’affinité le jour du don pour avoir aussi des capsules temporelles.",
+      // 用途：支线任务 firstReturnGift「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Le lendemain, on te rend la pareille. Gagne 300 d’affinité le jour du don pour des capsules temporelles en plus.",
+    },
+    firstCapsule: {
+      // 用途：支线任务 firstCapsule「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Les capsules temporelles accélèrent un type d’installation entier. La production va en stock comme d’habitude.",
+      // 用途：支线任务 firstCapsule「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Accélère toutes les installations d’un type avec des capsules. Les produits vont toujours en stock.",
+    },
+    firstSurprise: {
+      // 用途：支线任务 firstSurprise「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Sur la Carte, des ballons portent parfois des caisses pleines de petites surprises.",
+      // 用途：支线任务 firstSurprise「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Des caisses passent parfois en ballon sur la Carte. Il y a des cadeaux dedans.",
+    },
     firstHarvest: {
       // 用途：任务 firstHarvest 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
       female: "Tout démarre au champ. Récolte du blé, il nous en faudra pour la suite.",

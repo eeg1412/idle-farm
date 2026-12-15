@@ -1,0 +1,26 @@
+{
+  "sheets": [
+    {
+      "name": "card-v2-07",
+      "ids": [
+        "orderPlan",
+        "firstChallenge",
+        "firstExpedition",
+        "merchantTrade",
+        "marketSale",
+        "firstGift",
+        "firstReturnGift",
+        "firstCapsule",
+        "firstSurprise"
+      ],
+      "prompt": "Redraw the supplied farm-game task sprite sheet as a new page in this exact set. Use the FIRST sheet as the template for the square transparent 3 by 3 layout and art direction. Replace all nine subjects with nine entirely new illustrations specified below. Images 2, 3 and 4 are palette and material references for the same game, not the layout. Precisely retain the original soft 32-bit pixel art, slightly elevated three-quarter view, solid compact volume, small crisp square pixel clusters, warm low-saturation chestnut wood grain, brass, muted burgundy, cream, ochre, olive, deep brown-violet shade planes, sunlight on upper left edges. Tiny hand-drawn stepped brown outlines, one logical pixel thin, irregular square highlights, finely shaded folds and textures, believable tactile materials. Each icon has about 75 by 75 logical pixels enlarged crisply, instantly legible at 88 px. No heavy black contours, no flat symbols or logos, no vector smoothing, no soft brushwork, no halos, no white outlines, no frames, no labels, no lettering, no numbers, no external shadows or background.\nMake a SQUARE RGBA sheet with THREE equal columns and THREE equal rows. Centers at 1/6, 1/2, 5/6 of both dimensions. One compact, touching group per cell, no stray items. Each illustration fits within 70% of its cell width and height, generous fully transparent margins on all sides. No visible grid. Exactly nine distinct isolated illustrations in this reading order.\nTop LEFT: Production planning. A miniature solid oak writing desk with short legs, an unrolled parchment planning scroll with curled ends spread over it, a sharpened yellow wooden pencil laid diagonally and a substantial brass cogwheel propped against the front corner. No clipboard or checklist. Top CENTER: Challenge consignment. An ornate cream parchment roll tied with rich crimson silk ribbon and red wax seal, leaning diagonally against a rugged slatted wood shipping crate with brass reinforcements, a small red triangular challenge pennant on a short pole fixed at its rear. Top RIGHT: Expedition. An open russet brown leather travel backpack with buckles and a front pocket, a folded illustrated cream map with green hills and blue river sticking out the top alongside a brass spyglass with blue glass lens.\nMiddle LEFT: A tiny wooden spice merchant stall with a short olive and cream striped awning, open burlap bags filled with contrasting ochre and russet spice mounds and a brass-trimmed cash box with coins on the counter. Middle CENTER: A sturdy slatted harvest crate brimming with plump deep violet grape bunches and green vine leaves, tall stacks of bright gold coins touching its front right corner. Middle RIGHT: An elegant full bouquet of fresh pink roses and white daisies arranged with sage green leaves, wrapped in fanned kraft paper, stems tied with a prominent cranberry silk bow. No container.\nBottom LEFT: A little woven wicker return-gift basket with an arched handle, vine and white flowers curling around the handle, a small gift wrapped with a blue bow inside and a cream envelope with red wax seal prominently tucked in front. Bottom CENTER: A single large turquoise time capsule reclining in an open dark wood presentation case lined with deep indigo velvet, lid raised behind it. Precisely match the reference time capsule shape, a short thick turquoise glass cylinder with tiered golden caps on both ends and a golden hourglass inset on the visible face. Bottom RIGHT: One glossy warm vermilion red balloon tied by a very short cord to an open wooden treasure chest with golden clasp, brass corner pieces, raised lid, a few gold coins within. The balloon and chest are a single connected silhouette.",
+      "references": [
+        "assets/source/ui-icons/raw/card-v2-01.png",
+        "assets/source/ui-icons/raw/card-v2-06.png",
+        "public/ui-icons/task-process.webp",
+        "public/ui-icons/task-product.webp"
+      ],
+      "source": "assets/source/ui-icons/raw/card-v2-07.png"
+    }
+  ]
+}

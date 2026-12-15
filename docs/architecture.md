@@ -10,7 +10,9 @@
 | `src/game/market.js` | 有效自然日、三轮行情、市场科技效果、倍率校验、重置与预测、成交计价 |
 | `src/game/managers.js` | 各岗位好感、每日心愿、共用送礼额度、送礼报价和回礼结算 |
 | `src/game/development-tools.js` | 本地开发服务器和 `build-dev` 动态加载的开发发放动作，正式构建排除 |
-| `src/game/objectives.js` | 入门路径、养殖引导和长期目标 |
+| `src/game/objectives.js` | 17 项入门主线、28 项产业支线、84 项成就与一次性奖励结算，记录成就达成时间 |
+| `src/game/daily-task-pool.js` | 每日任务池与全清奖励定义、成功经营事件的每日进度和账户累计统计 |
+| `src/game/daily-tasks.js` | 按当地日期与开放条件抽取三项任务、换日、查询和自动结算 |
 | `src/platform/world-save.js` | IndexedDB 读写、字段白名单与结构校验、修订号保护和备份恢复 |
 | `src/platform/layout.js` | 竖屏响应式布局与横屏最大宽度 |
 | `src/platform/farm-audio.js` | 游戏音乐、操作音效和音量 |
@@ -25,9 +27,9 @@
 | `src/content/mining-visuals.json` | 矿洞原画路径、轨道/车轮/货载锚点与源登记 |
 | `scripts/export-mining-art.mjs`、`scripts/compose-mining-keyframes.mjs` | 矿业素材转换、复用运行时序与布局的关键帧交付 |
 | `src/view/research-tree.js` | 研究节点布局、可见范围和拖动缩放 |
-| `src/view/management-pages.js` | 经营入口、仓库、图鉴、任务、设置、出售庄园。图鉴按同 ID 跳转生产线及研发 |
+| `src/view/management-pages.js` | 经营入口、仓库、图鉴、任务、成就、设置、出售庄园。图鉴按同 ID 跳转生产线及研发 |
 | `src/view/management-records.js` | 当前与累计统计、按次数倒序的出售历史 |
-| `src/main.js` | 时间推进、交互提交、离线汇总和存档边界 |
+| `src/main.js` | 时间推进、交互提交、离线汇总和存档边界。提交时依次结算每日奖励、主线支线与成就奖励、同步每日任务，保存成功后分组提示 |
 | `scripts/generate-game-data.mjs` | 将 1.14 式样表转换为运行数据 |
 | `scripts/export-livestock-animation.mjs` | 按多来源布局裁切牲畜原画，导出固定脚位图集、透明牲畜选择图及运行视觉登记 |
 | `scripts/export-crop-animation.py` | 按目录和固定根位生成四期作物图集，保留 C01 小麦整幅前景例外 |

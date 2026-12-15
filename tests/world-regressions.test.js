@@ -14,7 +14,7 @@ import {
 } from '../src/game/world.js';
 import { objectiveTitle } from '../src/i18n/game-text.js';
 
-const longObjective = (world, id) => objectives(world).long.find((objective) => objective.id === id);
+const achievement = (world, id) => objectives(world).achievements.find((objective) => objective.id === id);
 const coinScale = BigInt(economyScale.coinScale);
 
 // Recipes unlock through research draws; these setups unlock a recipe whose prerequisites are met directly.
@@ -88,8 +88,8 @@ test('confirmed sales update both revenue totals and a farm sale starts the next
   assert.equal(world.stats.revenue, 0n);
   assert.equal(world.stats.lifetimeRevenue, expectedRevenue);
   // Displayed progress is clamped to the target once the lifetime revenue passes it.
-  assert.equal(longObjective(world, 'farmIncome').current, longObjective(world, 'farmIncome').required);
-  assert.ok(longObjective(world, 'farmIncome').done);
+  assert.equal(achievement(world, 'farmIncome').current, achievement(world, 'farmIncome').required);
+  assert.ok(achievement(world, 'farmIncome').done);
 
   world.inventory.I01 = 1n;
   const nextSale = tradeOffer(world, 'I01', 100);
@@ -101,12 +101,12 @@ test('confirmed sales update both revenue totals and a farm sale starts the next
 test('quality milestones count lifetime draws and ignore previous quality levels', () => {
   const world = newWorld(0);
   world.quality = { C01: (10n ** 120n).toString(), I01: '100' };
-  let goal = longObjective(world, 'qualityMaster');
+  let goal = achievement(world, 'qualityMaster');
   assert.deepEqual([objectiveTitle(goal), goal.current, goal.required, goal.done], ['品质抽取 360 次', 0n, 360n, false]);
   world.qualityDraws = 359n;
-  assert.equal(longObjective(world, 'qualityMaster').done, false);
+  assert.equal(achievement(world, 'qualityMaster').done, false);
   world.qualityDraws = 360n;
-  assert.equal(longObjective(world, 'qualityMaster').done, true);
+  assert.equal(achievement(world, 'qualityMaster').done, true);
   assert.equal(settleTaskRewards(world).ids.includes('qualityMaster'), true);
   assert.equal(settleTaskRewards(world).ids.includes('qualityMaster'), false);
 });
@@ -423,7 +423,7 @@ test('gated tasks need lifetime production value before they count as done or pa
   const world = newWorld(0);
   world.completedRuns = 5;
   world.lifetimeProductionValue = taskProductionGates.newFarm - 1n;
-  let goal = longObjective(world, 'runs5');
+  let goal = achievement(world, 'runs5');
   assert.equal(goal.current, 5n);
   assert.equal(goal.gate, taskProductionGates.runs5);
   assert.equal(goal.gateMet, false);
@@ -433,20 +433,20 @@ test('gated tasks need lifetime production value before they count as done or pa
   assert.ok(!settled.ids.includes('runs5'));
 
   world.lifetimeProductionValue = taskProductionGates.runs5 - 1n;
-  assert.equal(longObjective(world, 'runs5').done, false);
+  assert.equal(achievement(world, 'runs5').done, false);
   settled = settleTaskRewards(world);
   assert.ok(settled.ids.includes('newFarm'));
   assert.ok(!settled.ids.includes('runs5'));
 
   world.lifetimeProductionValue = taskProductionGates.runs5;
-  goal = longObjective(world, 'runs5');
+  goal = achievement(world, 'runs5');
   assert.equal(goal.gateMet, true);
   assert.equal(goal.done, true);
   settled = settleTaskRewards(world);
   assert.ok(settled.ids.includes('runs5'));
   assert.ok(!settled.ids.includes('runs20'));
 
-  const ungated = longObjective(world, 'farmIncome');
+  const ungated = achievement(world, 'farmIncome');
   assert.equal(ungated.gate, null);
   assert.equal(ungated.gateMet, true);
   assert.equal(ungated.required, 1_000_000_000_000n * coinScale);
@@ -498,9 +498,9 @@ test('collection tiers 100 to 400 pay their generated coin cap floored to two si
 test('农地扩建 counts the extra fields currently owned, not lifetime purchases', () => {
   const world = newWorld(0);
   world.stats.plots = 12n;
-  assert.equal(longObjective(world, 'moreFields').current, 0n);
+  assert.equal(achievement(world, 'moreFields').current, 0n);
   for (let index = 0; index < 10; index += 1) world.facilities.C.push({ level: '1', recipe: null, batch: null });
-  const goal = longObjective(world, 'moreFields');
+  const goal = achievement(world, 'moreFields');
   assert.equal(goal.current, 10n);
   assert.equal(goal.done, true);
 });

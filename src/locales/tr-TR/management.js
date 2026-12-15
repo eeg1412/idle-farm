@@ -28,6 +28,8 @@ export default {
     seconds: '{seconds} sn',
   },
   hub: {
+    // 用途：经营入口「成就」卡片说明（约 200px，14px 字）｜上限：全角 14／半角 25
+    achievements: "Kazanılan ve kalan başarılar",
     // 用途：经营入口「角色管理」卡片说明（卡片文字区约 200px，14px 字）｜上限：全角 14／半角 25
     managers: 'Yöneticileri gör, hediye ver ve karakter değiştir',
     // 用途：经营入口「统计」卡片说明（卡片文字区约 200px，14px 字）｜上限：全角 14／半角 25
@@ -247,10 +249,34 @@ export default {
     // 用途：配方卡标题右侧说明，参数为已格式化数字（约 130px，14px 字）｜上限：全角 9／半角 16
     materialsAside: '{kinds} çeşit · {count} adet',
   },
+  achievements: {
+    tabs: {
+      // 用途：成就页分段页签（约 141px，16px 字）｜上限：全角 8／半角 16
+      open: "Bekleyen",
+      // 用途：成就页分段页签（约 141px，16px 字）｜上限：全角 8／半角 16
+      done: "Kazanılan",
+    },
+    // 用途：成就页达成数与总数（约 190px，16px 字）｜上限：全角 11／半角 21
+    summary: "Kazanılan {count} / {total}",
+    // 用途：成就页未达成页签空状态（约 288px，16px 字）｜上限：全角 18／半角 32
+    emptyOpen: "Tüm başarılar kazanıldı.",
+    // 用途：成就页已达成页签空状态（约 288px，16px 字）｜上限：全角 18／半角 32
+    emptyDone: "Henüz başarı kazanılmadı.",
+    // 用途：成就卡达成时间（约 180px，15px 字，{time} 为 16 个半角字符）｜上限：全角 18／半角 32
+    achievedAt: "Kazanıldığı an {time}",
+    // 用途：成就卡禁用按钮（约 88px，16px 字）｜上限：全角 5／半角 10
+    achieved: "Kazanıldı",
+    // 用途：成就卡禁用按钮浮动提示（约 240px，15px 字）｜上限：全角 16／半角 29
+    alreadyAchieved: "Bu başarı zaten kazanıldı",
+  },
   tasks: {
+    // 用途：任务页今日任务区标题（约 128px，16px 字）｜上限：全角 8／半角 14
+    dailyTitle: "Günün işleri",
+    // 用途：今日任务右侧刷新倒计时（约 135px，15px 字）｜上限：全角 9／半角 16
+    dailyRefresh: "Yenileme {time}",
     tabs: {
       // 用途：任务页分段页签（两等分，约 141px，16px 字）｜上限：全角 8／半角 16
-      open: 'Etkin',
+      open: "Güncel",
       // 用途：任务页分段页签（两等分，约 141px，16px 字）｜上限：全角 8／半角 16
       done: 'Tamamlanan',
     },
@@ -260,7 +286,7 @@ export default {
     claim: 'Al',
     // 用途：已完成页签无任务的空状态（页面宽约 288px，16px 字）｜上限：全角 18／半角 32
     emptyDone: 'Tamamlanan görev yok.',
-    // 用途：未完成页签无任务的空状态（页面宽约 288px，16px 字）｜上限：全角 18／半角 32
+    // 用途：当前页签无任务的空状态（页面宽约 288px，16px 字）｜上限：全角 18／半角 32
     emptyOpen: 'Tüm görevler tamamlandı.',
     // 用途：任务奖励行的产值门槛，{value} 为已格式化数字（任务卡文字区约 175px，15px 字）｜上限：全角 11／半角 21
     gate: 'Gereken üretim değeri {value}',

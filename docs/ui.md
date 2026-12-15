@@ -37,10 +37,23 @@
 | 订单中心 | [订单、可交提示和生产原料标记](ui/pages/orders.md) |
 | 研究 | [研究抽取、配方图谱与经营改良](ui/pages/research.md) · [料坊与工房独立科技](tasks/2026-12-14-processor-refinery-tech.md) |
 | 经营 | [经营入口](ui/pages/management.md) |
-| 任务 | [入门与长期任务](ui/pages/tasks.md) |
+| 成就 | [系列进度与达成时间](ui/pages/achievements.md) |
+| 任务 | [入门、支线与每日任务](ui/pages/tasks.md) |
 | 图鉴 | [图鉴与收集](ui/pages/catalog.md) |
 | 设置 | [声音、显示与说明](ui/pages/settings.md) |
 | 出售庄园 | [出售预览与确认](ui/pages/sell-farm.md) |
+
+## 任务与成就配图
+
+下表包含 64 枚独立绘制的新增图标和 1 枚补绘的旧支线图标。原有 42 项成就保留原配图。成就入口沿用菜单风格。任务卡和成就卡的配图参照 `task-process`、`task-product`、`nav-warehouse`、`nav-research` 等既有卡片插画，使用细像素轮廓、分层明暗和材质纹理。配图区域占卡片内容宽度的 32%，底色为 `#f6e9d0`，图像四周各留 2 个逻辑像素。
+
+| 使用位置 | 数量 | 发布文件 |
+| --- | ---: | --- |
+| 成就入口、菜单及成就页空列表 | 1 | `public/ui-icons/menu-achievements.webp` |
+| 每日任务「气球木匣」`dailySurprise` | 1 | `public/ui-icons/task-surprise.webp` |
+| 新增成就、三组新增支线、其余每日任务 | 42 + 9 + 10 | `public/ui-icons/objectives/<id>.webp`，按[任务与成就表](game-design.md#83-任务系统)的 ID 取图 |
+| 每日全清（`game.daily.bonus`） | 1 | `public/ui-icons/objectives/bonus.webp` |
+| 加工矿业原料（旧支线） | 1 | `public/ui-icons/objectives/firstMiningProcessing.webp` |
 
 ## 管理员与升级补充规则
 

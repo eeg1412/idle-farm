@@ -404,11 +404,11 @@ export function checkOpening() {
   assert(breadSeconds <= 5 * 60 && livestockSeconds <= 10 * 60 && fishSeconds <= 10 * 60, '首面包／首畜牧／首水产超时');
   assert(mixedSeconds <= 45 * 60, '复合商品出货超过 45 分钟');
 
-  const { guide, long } = objectives(sale.world);
-  assert.deepEqual([guide.filter((task) => !task.branch).length, guide.filter((task) => task.branch).length, long.length],
-    // 33 fixed long-term tasks plus one collection task per 100 catalog items.
-    [17, 19, 33 + collectionTaskTiers.length]);
-  assert.deepEqual(long.filter(({ id }) => id.startsWith('quality')).map(({ id }) => id).sort(),
+  const { guide, achievements } = objectives(sale.world);
+  assert.deepEqual([guide.filter((task) => !task.branch).length, guide.filter((task) => task.branch).length, achievements.length],
+    // 75 non-collection achievements plus one per 100 catalog items.
+    [17, 28, 75 + collectionTaskTiers.length]);
+  assert.deepEqual(achievements.filter(({ id }) => id.startsWith('quality')).map(({ id }) => id).sort(),
     ['qualityCollection', 'qualityMaster', 'quality25', 'quality50', 'quality200', 'quality400'].sort());
   assert.equal(sum(Object.values(taskResearchPointRewards)), 700n);
 

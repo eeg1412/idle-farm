@@ -1,5 +1,6 @@
 import { unitPrice } from './advancement.js';
 import { grantCapsules } from './capsules.js';
+import { recordAchievementStat, recordCapsulesSpent, recordDailyEvent } from './daily-task-pool.js';
 import { managerPassiveLevel } from './managers.js';
 import { marketRate, validCalendarDay } from './market.js';
 import { merchantItemTier, merchantProductionGate } from './merchant.js';
@@ -311,6 +312,7 @@ export function startExpedition(world, routeId, expectedOffer, productionValue) 
     active: { routeId, startMs, endMs, cargoValue, coinReward, researchReward, capsuleReward },
   };
   settleProduction(world);
+  recordDailyEvent(world, 'dailyExpedition', 1);
   return true;
 }
 
@@ -325,6 +327,7 @@ function payExpedition(world, state) {
   world.basicResearchPoints += researchReward;
   if (capsuleReward > 0n) grantCapsules(world, capsuleReward);
   world.expedition = { ...state, active: null };
+  recordAchievementStat(world, 'expeditions', 1n);
   return { routeId, coinReward, researchReward, capsuleReward };
 }
 
@@ -350,5 +353,6 @@ export function rushExpedition(world, expectedCost) {
   const cost = expeditionRushCost(world);
   if (cost === null || cost !== expectedCost || (world.capsules ?? 0n) < cost) return false;
   world.capsules = (world.capsules ?? 0n) - cost;
+  recordCapsulesSpent(world, cost);
   return { ...payExpedition(world, expeditionRecord(world)), capsulesUsed: cost };
 }

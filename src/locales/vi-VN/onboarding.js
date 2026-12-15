@@ -43,6 +43,60 @@ export default {
   },
   // 各任务卡「？」讲解，键为任务 ID；均显示在头顶气泡｜上限：每行全角 17／半角 32，最多 4 行
   tasks: {
+    orderPlan: {
+      // 用途：支线任务 orderPlan「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Lên lịch để dành riêng dây chuyền cho đơn. Nhận đơn rồi nhấn 「Lên lịch sản xuất」 trên thẻ.",
+      // 用途：支线任务 orderPlan「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Muốn dây chuyền chỉ làm cho một đơn? Nhận đơn rồi nhấn 「Lên lịch sản xuất」.",
+    },
+    firstChallenge: {
+      // 用途：支线任务 firstChallenge「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Đơn thử thách cần hàng chưa từng làm, thưởng cao. Lần đầu hoàn thành còn có viên nang thời không.",
+      // 用途：支线任务 firstChallenge「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Đơn thử thách cần hàng mới, thưởng hậu. Lần đầu xong còn có viên nang thời không.",
+    },
+    firstExpedition: {
+      // 用途：支线任务 firstExpedition「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Viễn hành chở hàng trong Kho đi xa, mang về vàng và điểm NC.",
+      // 用途：支线任务 firstExpedition「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Chất hàng lên xe bán nơi xa, về nhận vàng và điểm NC.",
+    },
+    merchantTrade: {
+      // 用途：支线任务 merchantTrade「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Thương nhân lưu động bán hàng hiếm và mua đồ của bạn. Khi mở bán, thử giao dịch nhé.",
+      // 用途：支线任务 merchantTrade「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Thương nhân lưu động mua lẫn bán. Đủ điều kiện rồi thì làm một vụ đi.",
+    },
+    marketSale: {
+      // 用途：支线任务 marketSale「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Giá trong Kho thay đổi mỗi ngày. Bán món tăng giá sẽ có lời hơn.",
+      // 用途：支线任务 marketSale「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Ngày nào cũng có món tăng giá. Bán món ấy là lời nhất.",
+    },
+    firstGift: {
+      // 用途：支线任务 firstGift「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Tặng quà làm tăng thiện cảm. Càng thân, mọi người càng giúp được nhiều.",
+      // 用途：支线任务 firstGift「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Tặng quà tăng thiện cảm. Thiện cảm càng cao, nhân vật càng giúp nhiều.",
+    },
+    firstReturnGift: {
+      // 用途：支线任务 firstReturnGift「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Hôm sau sẽ có quà đáp lễ. Tăng đủ 300 thiện cảm ngày tặng quà còn được viên nang thời không.",
+      // 用途：支线任务 firstReturnGift「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Tặng hôm nay, mai nhận quà đáp lễ. Tăng đủ 300 thiện cảm hôm nay còn có viên nang thời không.",
+    },
+    firstCapsule: {
+      // 用途：支线任务 firstCapsule「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Viên nang thời không tua nhanh mọi cơ sở cùng loại. Hàng vẫn vào Kho như thường.",
+      // 用途：支线任务 firstCapsule「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Viên nang tua nhanh cả một loại cơ sở. Hàng vẫn vào Kho.",
+    },
+    firstSurprise: {
+      // 用途：支线任务 firstSurprise「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Thỉnh thoảng có hòm gỗ treo bóng bay lướt qua Bản đồ. Trong đó có quà nhỏ.",
+      // 用途：支线任务 firstSurprise「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Đôi khi có hòm bóng bay trên Bản đồ. Bên trong có chút quà.",
+    },
     firstHarvest: {
       // 用途：任务 firstHarvest 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
       female: 'Mọi việc bắt đầu từ ruộng. Thu một mẻ lúa mì trước để có nguyên liệu sơ chế nhé.',

@@ -16,7 +16,8 @@ import {
   claimAllManagerGifts, claimManagerGift, giftAllManagers, giftManager, switchManagerAppearance,
 } from './game/managers.js';
 import { drawQuality } from './game/quality.js';
-import { claimTaskCapsules, objectives, settleTaskRewards } from './game/objectives.js';
+import { activeGuideTask, claimTaskCapsules, settleTaskRewards } from './game/objectives.js';
+import { settleDailyTasks, synchronizeDailyTasks } from './game/daily-tasks.js';
 import { useCapsules } from './game/capsules.js';
 import { claimEstateSurprise, clampEstateSurpriseReady, syncEstateSurpriseDay } from './game/estate-surprise.js';
 import { viewportLayout } from './platform/layout.js';
@@ -73,7 +74,7 @@ const enqueueCurrent = (work) => {
   const epoch = worldEpoch;
   return enqueue(() => epoch === worldEpoch ? work() : undefined);
 };
-const longGoalsToast = 'boot.toast.longGoals';
+const dailyTasksToast = 'boot.toast.dailyTasks';
 const offlineWorkerThresholdMs = 15 * 60 * 1000;
 const displayRefreshMs = 1000;
 
@@ -169,7 +170,12 @@ function paint() {
     // A capsule quote made from this projection uses the same wall time at its operating clock.
     display.wallAnchorMs = Math.max(display.wallAnchorMs, wallAt);
     updateEstateSurprise(display, wallAt);
-    if (!display.managers.day || localCalendarDay(wallAt) > display.managers.day) synchronizeWorldCalendar(display, wallAt);
+    const day = localCalendarDay(wallAt);
+    // Production may already have advanced the manager calendar at midnight. Draw daily
+    // tasks only after the market, merchant and return gifts have all reached that date.
+    if (!display.managers.day || day > display.managers.day || display.dailyTasks.day && day > display.dailyTasks.day) {
+      synchronizeWorldCalendar(display, wallAt);
+    }
     // The projection stores whole milliseconds; keep the remaining frame phase in its anchor.
     anchor = frontAnchor + (display.clockMs - world.clockMs);
   }
@@ -270,7 +276,9 @@ function foreground(draft, deferFinalStarts = false, anchor = performance.now(),
 async function commit(draft, anchor, options, initialBase) {
   const before = world;
   const progressBefore = uncommittedProgress ?? before ?? initialBase;
+  const daily = settleDailyTasks(draft);
   const rewards = settleTaskRewards(draft);
+  synchronizeDailyTasks(draft, localCalendarDay(draft.wallAnchorMs));
   draft.revision = await writeWorldSave(db, draft, options);
   world = draft;
   if (estateSurpriseDaySeen?.epoch === worldEpoch &&
@@ -284,7 +292,7 @@ async function commit(draft, anchor, options, initialBase) {
     if (updatePromptOpen) deferredUpdateMerchantNotice = true;
     else if (view.merchantBatchChanged(showOffline)) offlineDialogId = undefined;
   }
-  return progressBefore ? progressToast(progressBefore, draft, rewards) : '';
+  return progressBefore ? progressToast(progressBefore, draft, rewards, daily) : '';
 }
 
 function changeMerchantReservation(hold, anchorAt, wallAt) {
@@ -337,7 +345,7 @@ function enqueueMerchantRelease(anchorAt, wallAt) {
 // Committed worlds are never mutated, so each one's guide state is evaluated at most once.
 const guideActivity = new WeakMap();
 function guideActive(state) {
-  if (!guideActivity.has(state)) guideActivity.set(state, objectives(state).active);
+  if (!guideActivity.has(state)) guideActivity.set(state, activeGuideTask(state) !== null);
   return guideActivity.get(state);
 }
 
@@ -362,10 +370,15 @@ function joinToast(...parts) {
   return structured.length ? { text, rewards: structured.flatMap((part) => part.rewards) } : text;
 }
 
-function progressToast(before, after, rewards) {
-  const text = completedGuide(before, after) ? t(longGoalsToast) : '';
-  const items = taskRewardItems(rewards);
-  return items.length ? { text, rewards: [{ label: t('boot.toast.taskRewards'), items }] } : text;
+function progressToast(before, after, rewards, daily) {
+  const text = completedGuide(before, after) ? t(dailyTasksToast) : '';
+  const groups = [];
+  for (const [key, group] of [['boot.toast.taskRewards', rewards.task], ['boot.toast.dailyRewards', daily],
+    ['boot.toast.achievementRewards', rewards.achievement]]) {
+    const items = taskRewardItems(group);
+    if (items.length) groups.push({ label: t(key), items });
+  }
+  return groups.length ? { text, rewards: groups } : text;
 }
 
 function showOffline() {
@@ -654,6 +667,8 @@ function dispatch(name, ...args) {
           name !== 'claimEstateSurprise' && name !== 'startExpedition') settleProduction(draft);
       // Arrangements, levels and technology only change through actions; keep order size caps current.
       recordOrderCapacity(draft);
+      // Snapshot the action's gains before commit credits any task, daily or achievement rewards.
+      const result = feedback(name, args, revenueBefore, draft, actionResult, researchBefore, capsulesBefore);
       const toast = await commit(draft, anchor);
       if (name === 'sellFarm') {
         clearProductionAmbience();
@@ -663,7 +678,6 @@ function dispatch(name, ...args) {
       }
       paint();
       if (name === 'claimEstateSurprise') return { ...actionResult, toast };
-      const result = feedback(name, args, revenueBefore, draft, actionResult, researchBefore, capsulesBefore);
       result.toast = joinToast(result.toast, toast);
       if (result.sound) audio.play(result.sound);
       return { ok: true, ...result };

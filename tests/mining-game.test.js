@@ -61,7 +61,7 @@ test('legacy saves default absent mining fields and preserve earned full-tech re
   for (const key of ['inventory', 'quality', 'qualityDraws', 'taskRewards', 'accountSeed',
     'lifetimeProductionValue', 'prestigeCredit']) assert.deepEqual(loaded[key], world[key]);
   assert.deepEqual(loaded.facilities.C, world.facilities.C);
-  const full = objectives(loaded).long.find(({ id }) => id === 'techLevel1200');
+  const full = objectives(loaded).achievements.find(({ id }) => id === 'techLevel1200');
   assert.equal(full.required, 2_987n);
   assert.equal(full.done, true);
   assert.equal(full.rewarded, true);
@@ -252,7 +252,10 @@ test('mine tasks follow successful operations once and farm handoff clears mines
   assert.ok(arrangeStation(world, 'P', 0, recipe));
   assert.deepEqual(settleTaskRewards(world).ids, []);
   advanceWorld(world, world.stations.P[0].batch.end);
-  assert.deepEqual(settleTaskRewards(world).ids, ['firstMixedProduct']);
+  const mixed = settleTaskRewards(world);
+  assert.deepEqual(mixed.ids, ['firstMixedProduct', 'fourSectorProduct']);
+  assert.deepEqual(mixed.task.ids, ['firstMixedProduct']);
+  assert.deepEqual(mixed.achievement.ids, ['fourSectorProduct']);
   assert.deepEqual(settleTaskRewards(world).ids, []);
   const history = structuredClone(world.stats);
   const receipt = [...world.taskRewards];

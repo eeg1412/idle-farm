@@ -7,6 +7,7 @@ const routes = {
   研究: ['research', { 品种配方: 'recipes', 品质: 'quality', 经营改良: 'efficiency' }],
   经营: ['management', {}],
   角色管理: ['managers', {}],
+  成就: ['achievements', { 未达成: 'active', 已达成: 'done' }],
   统计: ['statistics', {}],
   出售庄园历史: ['farm-sale-history', {}],
   图鉴: ['catalog', { 用途: 'uses' }],
@@ -82,9 +83,9 @@ export function gameHistory(browser) {
     },
     write(route, modal, replace = false, scroll = 0, context) {
       const hash = gameHash(route);
-      // Research, merchant and task tabs are single destinations. Keep dialog entries layered.
+      // Switching tabs replaces the page entry. Keep dialog entries layered.
       if (!modal && !active?.modal && !route.dialog && !active?.route.dialog &&
-          (route.page === '研究' || route.page === '行脚商' || route.page === '任务') &&
+          (route.page === '研究' || route.page === '行脚商' || route.page === '任务' || route.page === '成就') &&
           active?.route.page === route.page &&
           route.tab !== active.route.tab) replace = true;
       const previous = replace ? active?.previous : active?.key;

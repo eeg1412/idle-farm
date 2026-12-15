@@ -1,6 +1,7 @@
 import catalog from '../content/game-data.json' with { type: 'json' };
 import { accountRandom } from './account-random.js';
 import { researchUnlockChanceBasisPoints } from './advancement.js';
+import { recordDailyEvent } from './daily-task-pool.js';
 import { managerPassiveLevel } from './manager-affinity.js';
 import { grantNewItemBoosts } from './market.js';
 import { addUnlockChallenge } from './orders.js';
@@ -109,5 +110,6 @@ export function drawQuality(world, mode, expectedOffer) {
     // Every newly unlocked item, fixed unlocks included, sells at the new item boost today and tomorrow.
     grantNewItemBoosts(world, newlyUnlocked);
   }
+  recordDailyEvent(world, 'dailyResearch', Number(offer.count));
   return { count: offer.count, gains, unlocked: newlyUnlocked };
 }

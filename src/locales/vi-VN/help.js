@@ -464,6 +464,34 @@ export default {
   // purchaseLocked：养殖场／鱼塘／矿洞所属类别尚无已解锁品种、不能购置时，{what} 为解锁对象类别（见 research.targets），{purchase} 为购置按钮名。
   tasks: {
     robot: {
+      // 用途：机器人·支线 orderPlan 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      orderPlan: "Trên thẻ đơn đã nhận, nhấn 「Lên lịch sản xuất」 rồi 「Xác nhận lên lịch」.",
+      // 用途：机器人·支线 firstChallenge 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstChallenge: "Nhận 「Đơn thử thách」. Đủ hàng thì nhấn 「Giao hàng」.",
+      // 用途：机器人·支线 expeditionLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      expeditionLocked: "Chưa mở viễn hành. Đã làm {count}/10 loại nguyên liệu và bán thành phẩm.",
+      // 用途：机器人·支线 firstExpedition 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstExpedition: "Nhấn 「Xếp tự động」, chọn tuyến rồi 「Khởi hành」. Sau khi về, nhấn 「Nhận thưởng」.",
+      // 用途：机器人·支线 merchantLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      merchantLocked: "Chưa mở mua bán. Xem 「Điều kiện mua bán」 trong thẻ 「Mua」.",
+      // 用途：机器人·支线 merchantTrade 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      merchantTrade: "Nhấn 「Xác nhận mua」 trong 「Mua」 hoặc 「Xác nhận bán」 trong 「Bán」.",
+      // 用途：机器人·支线 marketLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      marketLocked: "Chưa mở giá thị trường. Tổng giá trị sản xuất lượt này cần đạt {value}.",
+      // 用途：机器人·支线 marketSale 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      marketSale: "Bán một mặt hàng trong thẻ 「Tăng giá」 của 「Giá thị trường」.",
+      // 用途：机器人·支线 firstGift 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstGift: "Chọn người trong 「Nhân vật」. Nhấn 「Tặng quà」 rồi 「Xác nhận tặng」.",
+      // 用途：机器人·支线 returnReady 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      returnReady: "Có quà đáp lễ. Mở hồ sơ tương ứng trong 「Nhân vật」 và nhấn 「Nhận quà」.",
+      // 用途：机器人·支线 returnWait 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      returnWait: "Quà đáp lễ đến hôm sau. Hãy tặng quà trước.",
+      // 用途：机器人·支线 capsuleLack 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      capsuleLack: "Thiếu mốc 100 viên nang thời không. Nguồn: quà đáp lễ, hòm bóng bay, nhiệm vụ.",
+      // 用途：机器人·支线 firstCapsule 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstCapsule: "Khi sản xuất, nhấn 「Tăng tốc」 ở cuối trang, chọn số lượng rồi nhấn 「Tăng tốc」.",
+      // 用途：机器人·支线 firstSurprise 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstSurprise: "Hòm bóng bay xuất hiện ngẫu nhiên trên Bản đồ. Chạm để nhận.",
       // 用途：机器人·「解锁乡村面包」任务引导｜上限：多行，单段建议全角 33 以内（管理员气泡）
       breadRecipe: 'Mở công thức 「Bánh mì quê đóng túi」. Ở 「Nghiên cứu」 bấm 「Nghiên cứu 1 lần」 là mở.',
       // 用途：机器人·首张订单待接受｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -530,6 +558,34 @@ export default {
       researchDonePurchase: 'Đã mở giống cần dùng. Về 「{place}」 bấm 「{purchase}」.',
     },
     female: {
+      // 用途：女管理员·支线 orderPlan 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      orderPlan: "Nhấn 「Lên lịch sản xuất」 rồi 「Xác nhận lên lịch」 trên thẻ đơn đã nhận. Dây chuyền sẽ lo hàng.",
+      // 用途：女管理员·支线 firstChallenge 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstChallenge: "Khi thấy 「Đơn thử thách」 ở Đơn hàng, nhận ngay. Đủ hàng thì nhấn 「Giao hàng」.",
+      // 用途：女管理员·支线 expeditionLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      expeditionLocked: "Viễn hành cần sản xuất 10 loại nguyên liệu hoặc bán thành phẩm. Đã có {count} loại.",
+      // 用途：女管理员·支线 firstExpedition 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstExpedition: "Trong 「Viễn hành」, nhấn 「Xếp tự động」, chọn đường rồi 「Khởi hành」. Về thì 「Nhận thưởng」.",
+      // 用途：女管理员·支线 merchantLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      merchantLocked: "Chưa mở mua bán. Cần đạt cả hai 「Điều kiện mua bán」 trong 「Mua」 nhé.",
+      // 用途：女管理员·支线 merchantTrade 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      merchantTrade: "Chọn món trong 「Mua」 rồi nhấn 「Xác nhận mua」, hoặc vào 「Bán」 nhấn 「Xác nhận bán」.",
+      // 用途：女管理员·支线 marketLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      marketLocked: "Tổng giá trị sản xuất lượt này đạt {value} sẽ mở 「Giá thị trường」 ở Kho. Cứ sản xuất tiếp nhé.",
+      // 用途：女管理员·支线 marketSale 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      marketSale: "Mở 「Giá thị trường」 trong Kho. Chọn món còn hàng ở 「Tăng giá」 để bán.",
+      // 用途：女管理员·支线 firstGift 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstGift: "Trong 「Nhân vật」, chọn một người và nhấn 「Tặng quà」. Chọn quà rồi 「Xác nhận tặng」.",
+      // 用途：女管理员·支线 returnReady 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      returnReady: "Có quà đáp lễ rồi! Mở hồ sơ người ấy ở 「Nhân vật」 và nhấn 「Nhận quà」.",
+      // 用途：女管理员·支线 returnWait 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      returnWait: "Người nhận quà sẽ đáp lễ hôm sau. Hôm nay tặng một món nhé.",
+      // 用途：女管理员·支线 capsuleLack 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      capsuleLack: "Chưa đủ 100 viên nang thời không. Nhận từ quà đáp lễ, hòm bóng bay và vài nhiệm vụ.",
+      // 用途：女管理员·支线 firstCapsule 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstCapsule: "Khi đang sản xuất, nhấn 「Tăng tốc」 cuối trang cơ sở. Chọn số lượng rồi nhấn 「Tăng tốc」.",
+      // 用途：女管理员·支线 firstSurprise 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstSurprise: "Thỉnh thoảng có hòm bóng bay trên Bản đồ. Chạm để nhận nhé.",
       // 用途：女管理员通用·解锁乡村面包配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
       breadRecipe: 'Mở công thức trước, làm bánh sau. Vào 「Nghiên cứu」 bấm 「Nghiên cứu 1 lần」 là học được 「Bánh mì quê đóng túi」.',
       // 用途：女管理员通用·首张订单待接受｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -586,6 +642,34 @@ export default {
       delegationTechPoints: '「Bán trang trại」 lấy điểm NC cao cấp nhé. Trong 「Cải tiến」 chọn 「Thời gian trông nom」, bấm 「Xác nhận nâng cấp」.',
     },
     male: {
+      // 用途：男管理员·支线 orderPlan 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      orderPlan: "Với đơn đã nhận, nhấn 「Lên lịch sản xuất」 rồi 「Xác nhận lên lịch」 để dành riêng dây chuyền.",
+      // 用途：男管理员·支线 firstChallenge 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstChallenge: "Thấy 「Đơn thử thách」 thì nhận. Đủ hàng nhấn 「Giao hàng」.",
+      // 用途：男管理员·支线 expeditionLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      expeditionLocked: "Phải làm 10 loại nguyên liệu hoặc bán thành phẩm. Mới có {count} loại.",
+      // 用途：男管理员·支线 firstExpedition 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstExpedition: "Vào 「Viễn hành」 nhấn 「Xếp tự động」, chọn tuyến rồi 「Khởi hành」. Về nhớ 「Nhận thưởng」.",
+      // 用途：男管理员·支线 merchantLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      merchantLocked: "Chưa giao dịch được. Xem 「Điều kiện mua bán」 trong 「Mua」, phải đủ cả hai.",
+      // 用途：男管理员·支线 merchantTrade 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      merchantTrade: "Giao dịch với thương nhân. 「Xác nhận mua」 hay 「Xác nhận bán」 đều được.",
+      // 用途：男管理员·支线 marketLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      marketLocked: "Lượt này cần sản xuất đủ giá trị {value} để mở 「Giá thị trường」 ở Kho. Tiếp tục đi.",
+      // 用途：男管理员·支线 marketSale 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      marketSale: "Ở Kho, bấm 「Giá thị trường」, xem 「Tăng giá」 rồi bán món còn hàng.",
+      // 用途：男管理员·支线 firstGift 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstGift: "Vào 「Nhân vật」, chọn người, 「Tặng quà」, chọn đồ rồi 「Xác nhận tặng」.",
+      // 用途：男管理员·支线 returnReady 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      returnReady: "Quà đáp lễ tới rồi. Mở hồ sơ ở 「Nhân vật」 rồi 「Nhận quà」.",
+      // 用途：男管理员·支线 returnWait 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      returnWait: "Hôm nay tặng, mai nhận quà đáp lễ.",
+      // 用途：男管理员·支线 capsuleLack 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      capsuleLack: "Chưa đủ 100 viên nang. Gom từ quà đáp lễ và hòm bóng bay.",
+      // 用途：男管理员·支线 firstCapsule 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstCapsule: "Dây chuyền đang chạy? Nhấn 「Tăng tốc」 dưới cùng, chọn số lượng rồi 「Tăng tốc」.",
+      // 用途：男管理员·支线 firstSurprise 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstSurprise: "Thấy hòm bóng bay trên Bản đồ thì chạm để lấy.",
       // 用途：男管理员通用·解锁乡村面包配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
       breadRecipe: 'Chỉ mở công thức 「Bánh mì quê đóng túi」, sản xuất sau. Ở 「Nghiên cứu」 bấm 「Nghiên cứu 1 lần」.',
       // 用途：男管理员通用·首张订单待接受｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -905,9 +989,11 @@ export default {
       tech: 'Đủ điều kiện nâng 「{name}」 trong 「Cải tiến」. Xem hiệu quả và giá rồi 「Xác nhận nâng cấp」.',
     },
   },
-  // 庄园管理员在角色管理、统计、出售庄园历史、图鉴、出售庄园、设置页的页面介绍。
+  // 庄园管理员在角色管理、成就、统计、出售庄园历史、图鉴、出售庄园、设置页的页面介绍。
   introductions: {
     robot: {
+      // 用途：机器人·成就页介绍（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      achievements: "Đã tải hồ sơ. Xem thành tựu đã đạt và chưa đạt.",
       // 用途：机器人·角色管理页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
       managers: 'Đã tải danh sách. Xem Thiện cảm, Mong muốn hôm nay, Tặng quà hoặc Đổi nhân vật.',
       // 用途：机器人·统计页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -922,6 +1008,8 @@ export default {
       settings: 'Đã tải Cài đặt. Chỉnh âm thanh hoặc quản lý bản lưu.',
     },
     female: {
+      // 用途：女管理员·成就页介绍（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      achievements: "Mọi thành quả đều ở đây. Nhìn là biết mục tiêu tiếp theo!",
       // 用途：瑟菈·角色管理页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
       managers: 'Ở đây có Thiện cảm và Mong muốn hôm nay. Bạn cũng có thể Tặng quà và Đổi nhân vật. Cứ từ từ làm quen nhé.',
       // 用途：瑟菈·统计页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -936,6 +1024,8 @@ export default {
       settings: 'Âm thanh và bản lưu ở đây. Chỉnh theo ý bạn nhé.',
     },
     male: {
+      // 用途：男管理员·成就页介绍（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      achievements: "Đây là bảng thành tích của bạn. Còn thiếu gì? Chọn một mục rồi theo đuổi nhé.",
       // 用途：斐洛·角色管理页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
       managers: 'Muốn gặp ai trước? Thiện cảm, Mong muốn hôm nay, Tặng quà và Đổi nhân vật đều ở đây.',
       // 用途：斐洛·统计页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -952,6 +1042,8 @@ export default {
   },
   // 用途：页面介绍中额外标红的关键词，须与对应介绍正文中的写法一致（未出现的词不显示）｜上限：每项全角 6／半角 12
   introductionEmphasis: {
+    // 用途：成就页介绍额外标红词（管理员气泡）｜上限：每项全角 6／半角 12
+    achievements: [],
     managers: ['Thiện cảm', 'Mong muốn hôm nay', 'Tặng quà', 'Đổi nhân vật'],
     settings: ['âm thanh', 'bản lưu'],
     statistics: ['tình trạng sản xuất', 'giá trị tồn kho', 'tổng thu nhập'],

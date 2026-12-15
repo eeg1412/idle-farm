@@ -1,16 +1,18 @@
 import { actualHourlyProduction, catalog, facilityOffer, farmSaleOffer, quantity, tradeOffer } from '../game/world.js';
 import { marketBoard, marketForecast, marketIsActive, marketRate, marketResetsRemaining, marketUnitPrice } from '../game/market.js';
-import { collectionTaskId, collectionTaskTiers, isDynamicCollectionTask, objectives, taskCoinRewards, taskProductionGates } from '../game/objectives.js';
-import { qualityDrawTaskTargets } from '../game/quality-tasks.js';
+import { achievementIds, collectionTaskId, collectionTaskTiers, isDynamicCollectionTask, objectives,
+  taskCoinRewards, taskProductionGates } from '../game/objectives.js';
+import { dailyTaskStatus } from '../game/daily-tasks.js';
 import { unitPrice } from '../game/advancement.js';
 import { compact } from './numbers.js';
+import { saleDate } from './management-records.js';
 import { showProductionChain } from './item-chain.js';
 import { guideNeedsCoins, guideResearchFocus } from './manager-help.js';
 import { managerIds, managerStatus } from '../game/managers.js';
 import { orderItemTags } from '../game/orders.js';
-import { t } from '../i18n/index.js';
-import { itemName, itemSubject, objectiveCondition, objectiveTitle, sourceLabel } from '../i18n/game-text.js';
-import { pageLabel } from '../i18n/nav-text.js';
+import { getLocale, t } from '../i18n/index.js';
+import { dailyTaskCondition, dailyTaskTitle, itemName, itemSubject, objectiveCondition, objectiveTitle, sourceLabel } from '../i18n/game-text.js';
+import { homeLabel, pageLabel } from '../i18n/nav-text.js';
 
 const entries = Object.entries(catalog.items);
 // Tab values are internal identifiers; the shown text comes from the locale at draw time.
@@ -31,6 +33,7 @@ function labeledTabs(ui, values, selected, onSelect, labelOf, options) {
 
 const managementEntries = [
   { page: '角色管理', icon: 'manager-directory', description: 'management.hub.managers' },
+  { page: '成就', icon: 'menu-achievements', description: 'management.hub.achievements' },
   { page: '统计', icon: 'statistics', description: 'management.hub.statistics' },
   { page: '出售庄园历史', icon: 'sale-history', description: 'management.hub.saleHistory' },
   { page: '图鉴', icon: 'nav-catalog', description: 'management.hub.catalog' },
@@ -685,9 +688,18 @@ export function renderCatalog(ui) {
   }, { columns: 'auto' });
 }
 
+const dailyDestinations = {
+  dailyOrders: { target: '订单中心' }, dailySell: { target: '仓库' }, dailyMarket: { target: '仓库' },
+  dailyResearch: { target: '研究', tab: '品质' }, dailyUpgrade: { target: '庄园', tab: '田地' },
+  dailyCapsules: { target: '庄园', tab: '田地' }, dailyGift: { target: '角色管理' }, dailyReturn: { target: '角色管理' },
+  dailyMerchant: { target: '行脚商', tab: '买入' }, dailyExpedition: { target: '行脚商', tab: '远征' },
+  dailySurprise: { target: '庄园' },
+};
+
 const taskArt = {
   firstHarvest: 'scene-wheat', firstPlot: 'scene-wheat', moreFields: 'scene-wheat',
   firstFlour: 'task-process', firstLivestockProcessing: 'task-process', firstFishProcessing: 'task-process',
+  firstMiningProcessing: 'objectives/firstMiningProcessing',
   breadRecipe: 'task-product', firstBread: 'task-product', firstMixedProduct: 'task-product',
   milleCrepe: 'task-product', threeSectorGift: 'task-product',
   livestockIntro: 'scene-hen', buildLivestock: 'scene-hen', collectLivestock: 'scene-hen',
@@ -711,34 +723,32 @@ const taskArt = {
   techLevel100: 'tech-farm', techLevel300: 'tech-farm', techLevel600: 'tech-farm', techLevel900: 'tech-farm',
   techLevel1200: 'tech-farm', runs5: 'sale-reset', runs20: 'sale-reset', runs50: 'sale-reset', runs100: 'sale-reset',
   livestockTop: 'scene-L10', fishTop: 'scene-F10',
+  dailySurprise: 'task-surprise',
 };
+// Keep the original cards' art. Each new branch, achievement and daily card has its own asset.
+for (const id of [...achievementIds, ...Object.keys(dailyDestinations), 'bonus', 'orderPlan', 'firstChallenge',
+  'firstExpedition', 'merchantTrade', 'marketSale', 'firstGift', 'firstReturnGift', 'firstCapsule', 'firstSurprise']) {
+  taskArt[id] ??= 'objectives/' + id;
+}
+export const objectiveIconKeys = Object.values(taskArt).filter((key) => key.startsWith('objectives/'));
 const taskTabs = ['未完成', '已完成'];
-const featuredGoals = ['buildLivestock', 'collectFish', 'firstLivestockProcessing', 'firstMixedProduct'];
+const achievementTabs = ['未达成', '已达成'];
 // View-side navigation detail for task buttons: research tab, focused item or tech key, workshop source.
 // Recipes are unlocked by research draws, so unlocking tasks land on the research tab.
 const drawFocus = { tab: '品质' };
 const taskFocus = {
   firstHarvest: { id: 'C01' }, firstFlour: { id: 'I01' }, firstBread: { id: 'P01' },
-  milleCrepe: { id: 'P150' }, threeSectorGift: { id: 'PT50' }, miningProduct: { id: 'PM14' },
-  breadRecipe: drawFocus, firstSeed: drawFocus, livestockTop: drawFocus,
-  fishTop: drawFocus, miningTop: drawFocus, recipeTrio: drawFocus, recipeCollection: drawFocus,
-  ...Object.fromEntries(Object.keys(qualityDrawTaskTargets).map((id) => [id, { tab: '品质' }])),
-  ...Object.fromEntries(['firstTech', 'techLevel25', 'techLevel100', 'techLevel300', 'techLevel600', 'techLevel900',
-    'techLevel1200'].map((id) => [id, { tab: '经营改良' }])),
+  breadRecipe: drawFocus, firstSeed: drawFocus, recipeTrio: drawFocus,
+  firstTech: { tab: '经营改良' },
   delegationTech: { tab: '经营改良', id: 'delegation' },
   firstLivestockProcessing: { source: '畜牧' }, firstFishProcessing: { source: '水产' },
   firstMiningProcessing: { source: '矿业' },
   addProcessor: { source: '全部' }, addRefinery: { source: '全部' }, firstMixedProduct: { source: '全部' },
 };
 // Upgrade tasks land on the highest-level slot among these kinds (first wins on a tie).
-const allFacilityKinds = ['C', 'L', 'F', 'M'];
-const allStationKinds = ['I', 'P'];
 const upgradeTaskKinds = {
   firstUpgrade: ['C'], fieldLevel10: ['C'], livestockUpgrade: ['L'], fishUpgrade: ['F'], miningUpgrade: ['M'],
-  facilityLevel50: allFacilityKinds, facilityLevel100: allFacilityKinds, facilityLevel200: allFacilityKinds,
-  facilityLevel400: allFacilityKinds,
-  stationUpgrade: allStationKinds, stationLevel10: allStationKinds, stationLevel50: allStationKinds,
-  stationLevel100: allStationKinds, stationLevel200: allStationKinds,
+  stationUpgrade: ['I', 'P'],
 };
 const kindPages = { C: '田地', L: '畜牧', F: '鱼塘', M: '矿洞', I: '料坊', P: '工房' };
 
@@ -782,8 +792,94 @@ function objectiveEntryId(goal) {
   return isDynamicCollectionTask(goal.id) ? 'collectionTier' : goal.id;
 }
 
+function goalTabs(ui, tabs, label) {
+  const selected = tabs.includes(ui.local.tab) ? ui.local.tab : tabs[0];
+  ui.local.tab = selected;
+  ui.tabs(tabs.map((key) => ({ key, label: label(key) })), selected, (next) => {
+    if (next === selected) return;
+    ui.local.tab = next;
+    ui.local.scroll = 0;
+    ui.refresh();
+  }, { keepScroll: true, sticky: true, style: 'segmented' });
+  return selected;
+}
+
+function taskPlace(target, tab) {
+  if (target !== '庄园') return pageLabel(target);
+  if (!tab) return homeLabel();
+  return tab === '畜牧' ? t('management.tasks.livestockPlace') : pageLabel(tab);
+}
+
+function taskProgress(ui, card, goal, kind, progress) {
+  const achievement = kind === 'achievement';
+  if (goal.done) {
+    card.titleBar(progress, t(achievement ? 'management.achievements.achieved' : 'management.tasks.completed'),
+      undefined, { compact: true, disabled: true, tone: 'plain',
+        reason: t(achievement ? 'management.achievements.alreadyAchieved' : 'management.tasks.alreadyDone') });
+    return;
+  }
+  if (achievement || goal.id === 'bonus') {
+    card.titleBar(progress, undefined, undefined, { compact: true });
+    return;
+  }
+  const guide = kind === 'guide';
+  // A purchase or upgrade short of coins first sends the player to the warehouse.
+  const earn = guide && (goal.id === 'firstPlot' ? ui.w.coins < facilityOffer(ui.w, 'C').cost : guideNeedsCoins(ui.w, goal.id));
+  const { target, tab, ...focus } = earn ? { target: '仓库' } : guide ? taskDestination(ui.w, goal) : dailyDestinations[goal.id];
+  const label = earn ? t('management.tasks.goSell') : t('management.tasks.goTo', { place: taskPlace(target, tab) });
+  card.titleBar(progress, label, () => ui.go(target, { tab, ...focus, ...(guide && { fromTask: goal.id }) }), {
+    compact: true, tone: 'gold', help: guide ? ui.taskHelp?.(goal.id) : undefined,
+  });
+}
+
+function renderGoalCards(ui, goals, kind) {
+  // The completed list can contain every tier. Rewards and targets are fixed per ID.
+  const virtual = kind === 'achievement' ? {
+    key: (goal) => ['achievement', getLocale(), goal.id, goal.current, goal.gateMet, goal.done, goal.rewarded,
+      ui.w.achievementTimes[goal.id]].join(':'),
+  } : undefined;
+  ui.scrollList(goals, (cell, goal) => cell.card((entry) => entry.feature(taskArt[goal.id], (card) => {
+    const daily = kind === 'daily';
+    const entryId = objectiveEntryId(goal);
+    card.heading(daily ? dailyTaskTitle(goal) : objectiveTitle(goal, entryId), kind === 'guide' ? undefined : { maxLines: 2 });
+    card.text(daily ? dailyTaskCondition(goal) : objectiveCondition(goal, entryId));
+    if (kind === 'achievement' && goal.done) {
+      const time = ui.w.achievementTimes[goal.id];
+      if (time != null) card.text(t('management.achievements.achievedAt', { time: saleDate(time) }), { wrap: false });
+    }
+    // A claimed full-technology card shows no reward amount (docs/ui/pages/tasks.md).
+    if (goal.id !== 'techLevel1200' || !goal.rewarded) {
+      const rewards = [['coin', goal.rewardCoins], ['research-point', goal.rewardResearchPoints],
+        ['research-point-basic', goal.rewardBasicResearchPoints], ['time-capsule', goal.rewardCapsules]]
+        .filter(([, value]) => value > 0n).map(([icon, value]) => ({ icon, value }));
+      if (goal.gate != null && !goal.gateMet) rewards.push({ text: t('management.tasks.gate', { value: compact(goal.gate) }) });
+      card.rewards(rewards, { muted: !goal.rewarded });
+    }
+    const required = compact(goal.required);
+    taskProgress(ui, card, goal, kind, (goal.done ? required : compact(goal.current)) + ' / ' + required);
+  }, { ratio: 0.32 }), { padding: 8, gap: 6 }), { virtual });
+}
+
+// Only this label follows the device clock. The commit/calendar paths own the actual day change.
+function dailyRefreshLabel() {
+  let previousSecond;
+  let locale;
+  let label;
+  return () => {
+    const now = Date.now();
+    const second = Math.floor(now / 1000);
+    if (second !== previousSecond || locale !== getLocale()) {
+      const midnight = new Date(now).setHours(24, 0, 0, 0);
+      label = t('management.tasks.dailyRefresh', { time: timeLabel(midnight - now) });
+      previousSecond = second;
+      locale = getLocale();
+    }
+    return label;
+  };
+}
+
 export function renderTasks(ui) {
-  const { guide, active, long } = objectives(ui.w);
+  const { guide, active } = objectives(ui.w);
   if (ui.local.guideActive === true && !active) ui.local.scroll = 0;
   ui.local.guideActive = active;
   const pendingCapsules = ui.w.pendingTaskCapsules ?? 0n;
@@ -791,60 +887,37 @@ export function renderTasks(ui) {
     ui.titleBar(t('management.tasks.pendingCapsules', { count: compact(pendingCapsules) }), t('management.tasks.claim'),
       () => ui.action('claimTaskCapsules'), { compact: true });
   }
-  const taskTab = taskTabs.includes(ui.local.tab) ? ui.local.tab : taskTabs[0];
-  ui.local.tab = taskTab;
-  labeledTabs(ui, taskTabs, taskTab, (next) => {
-    if (next === taskTab) return;
-    ui.local.tab = next;
-    ui.local.scroll = 0;
-    ui.refresh();
-  }, (value) => t(value === '已完成' ? 'management.tasks.tabs.done' : 'management.tasks.tabs.open'),
-  { keepScroll: true, sticky: true, style: 'segmented' });
-  const finished = taskTab === '已完成';
-  const longIds = new Set(long.map((goal) => goal.id));
-  const stage = active ? guide : [
-    ...guide.filter((goal) => goal.branch || !goal.done),
-    ...featuredGoals.map((id) => long.find((goal) => goal.id === id)).filter(Boolean),
-    ...long.filter((goal) => !featuredGoals.includes(goal.id)),
-  ];
-  const goals = finished
-    ? [...guide, ...long].filter((goal, index, all) =>
-      goal.done && all.findIndex((other) => other.id === goal.id) === index)
-    : stage.filter((goal) => !goal.done);
-  if (!goals.length) {
-    ui.empty(finished ? t('management.tasks.emptyDone') : t('management.tasks.emptyOpen'), { icon: 'menu-tasks' });
-    return;
+  const finished = goalTabs(ui, taskTabs, (key) => t(key === '已完成'
+    ? 'management.tasks.tabs.done' : 'management.tasks.tabs.open')) === '已完成';
+  // The former featured goals already belong to the branch list, in guide order.
+  const goals = guide.filter((goal) => goal.done === finished);
+  const daily = !finished && !active ? dailyTaskStatus(ui.w) : null;
+  if (goals.length) renderGoalCards(ui, goals, 'guide');
+  else if (!daily?.tasks.length) {
+    ui.empty(t(finished ? 'management.tasks.emptyDone' : 'management.tasks.emptyOpen'), { icon: 'menu-tasks' });
   }
-  ui.scrollList(goals, (cell, goal) => {
-    cell.card((entry) => entry.feature(taskArt[goal.id], (card) => {
-      const entryId = objectiveEntryId(goal);
-      card.heading(objectiveTitle(goal, entryId));
-      const required = compact(goal.required);
-      card.text(objectiveCondition(goal, entryId));
-      // A claimed full-technology card shows no reward amount (docs/ui/pages/tasks.md).
-      if (goal.id !== 'techLevel1200' || !goal.rewarded) {
-        const rewards = [['coin', goal.rewardCoins], ['research-point', goal.rewardResearchPoints],
-          ['research-point-basic', goal.rewardBasicResearchPoints], ['time-capsule', goal.rewardCapsules]].filter(([, value]) => value > 0n).map(([icon, value]) => ({ icon, value }));
-        if (goal.gate != null && !goal.gateMet) rewards.push({ text: t('management.tasks.gate', { value: compact(goal.gate) }) });
-        card.rewards(rewards, { muted: !goal.rewarded });
-      }
-      const progress = (goal.done ? required : compact(goal.current)) + ' / ' + required;
-      // Short of coins for land or for the next level of an upgrade task: the card goes to the warehouse first.
-      const earnForLand = !goal.done && (goal.id === 'firstPlot' ? ui.w.coins < facilityOffer(ui.w, 'C').cost
-        : guideNeedsCoins(ui.w, goal.id));
-      const { target, tab, ...focus } = earnForLand ? { target: '仓库' } : taskDestination(ui.w, goal);
-      const destination = target === '庄园' ? (tab === '畜牧' ? '养殖场' : tab ?? target) : target;
-      const place = destination === '养殖场' ? t('management.tasks.livestockPlace') : pageLabel(destination);
-      // Main and branch tasks under 「未完成」 explain themselves through the task manager.
-      const help = !finished && !goal.done && !longIds.has(goal.id) ? ui.taskHelp?.(goal.id) : undefined;
-      card.titleBar(progress, goal.done ? t('management.tasks.completed') : earnForLand ? t('management.tasks.goSell')
-        : t('management.tasks.goTo', { place }),
-        // A starter task's 「前往」 marks the trip so the destination's manager explains the task there.
-        () => ui.go(target, { tab, ...focus, ...(!longIds.has(goal.id) && { fromTask: goal.id }) }), {
-          compact: true, disabled: goal.done, reason: t('management.tasks.alreadyDone'), tone: goal.done ? 'plain' : 'gold', help,
-        });
-    }, { ratio: 0.32 }), { padding: 8, gap: 6 });
+  if (!daily?.tasks.length) return;
+  ui.row(t('management.tasks.dailyTitle'), undefined, { compact: true, noWrap: true, valueAtClock: dailyRefreshLabel() });
+  renderGoalCards(ui, [...daily.tasks, daily.bonus].map((task) => ({
+    id: task.id, target: task.target, required: task.target, current: task.progress, rewarded: task.rewarded,
+    done: task.rewarded, rewardBasicResearchPoints: task.basicResearchPoints, rewardCapsules: task.capsules,
+  })), 'daily');
+}
+
+export function renderAchievements(ui) {
+  const { achievements } = objectives(ui.w);
+  const done = achievements.filter((goal) => goal.done);
+  ui.heading(t('management.achievements.summary', { count: compact(done.length), total: compact(achievements.length) }));
+  const finished = goalTabs(ui, achievementTabs, pageLabel) === '已达成';
+  const shown = new Set();
+  const goals = finished ? done : achievements.filter((goal) => {
+    if (goal.done || shown.has(goal.series)) return false;
+    shown.add(goal.series);
+    return true;
   });
+  if (goals.length) renderGoalCards(ui, goals, 'achievement');
+  else ui.empty(t(finished ? 'management.achievements.emptyDone' : 'management.achievements.emptyOpen'),
+    { icon: 'menu-achievements' });
 }
 
 function saveMessage(error, fallback) {

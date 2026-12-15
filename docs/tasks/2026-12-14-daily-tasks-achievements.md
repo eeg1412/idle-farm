@@ -89,48 +89,48 @@ moreFields、farmIncome、recipeCollection、milleCrepe、threeSectorGift、live
 
 | ID | 系列 | 完成条件（计数 ≥ 目标） | 目标 | 普通研发点 | 胶囊 | 卡片配图 |
 | --- | --- | --- | ---: | ---: | ---: | --- |
-| orders10 | orders | `stats.ordersCompleted` | 10 | 300 | 1,000 | `menu-orders` |
-| orders100 | orders | 同上 | 100 | 500 | 2,000 | `menu-orders` |
-| orders500 | orders | 同上 | 500 | 800 | 4,000 | `menu-orders` |
-| orders2000 | orders | 同上 | 2,000 | 1,000 | 8,000 | `menu-orders` |
-| challenge5 | challenges | `challengeCapsuleItems.length` | 5 | 300 | 1,000 | `task-product` |
-| challenge20 | challenges | 同上 | 20 | 500 | 2,000 | `task-product` |
-| challenge50 | challenges | 同上 | 50 | 800 | 4,000 | `task-product` |
-| expedition1 | expeditions | `achievementStats.expeditions` | 1 | 300 | 1,000 | `expedition-capital` |
-| expedition10 | expeditions | 同上 | 10 | 500 | 2,000 | `expedition-capital` |
-| expedition50 | expeditions | 同上 | 50 | 800 | 4,000 | `expedition-capital` |
-| expedition200 | expeditions | 同上 | 200 | 1,000 | 8,000 | `expedition-capital` |
-| merchant10 | merchantTrades | `achievementStats.merchantTrades` | 10 | 300 | 1,000 | `menu-merchant` |
-| merchant100 | merchantTrades | 同上 | 100 | 500 | 2,000 | `menu-merchant` |
-| merchant500 | merchantTrades | 同上 | 500 | 800 | 4,000 | `menu-merchant` |
-| marketSale10 | marketSales | `achievementStats.marketSales` | 10 | 300 | 1,000 | `market-up` |
-| marketSale100 | marketSales | 同上 | 100 | 500 | 2,000 | `market-up` |
-| marketSale500 | marketSales | 同上 | 500 | 800 | 4,000 | `market-up` |
-| capsule10k | capsulesSpent | `achievementStats.capsulesSpent` | 10,000 | 300 | 1,000 | `time-capsule` |
-| capsule100k | capsulesSpent | 同上 | 100,000 | 500 | 2,000 | `time-capsule` |
-| capsule1m | capsulesSpent | 同上 | 1,000,000 | 800 | 4,000 | `time-capsule` |
-| surprise10 | surprises | `estateSurprise.sequence` | 10 | 300 | 1,000 | `task-surprise`（新图标） |
-| surprise100 | surprises | 同上 | 100 | 500 | 2,000 | `task-surprise` |
-| surprise500 | surprises | 同上 | 500 | 800 | 4,000 | `task-surprise` |
-| affinityAny5 | affinityAny | 13 个角色中 `managerAffinityLevel(affinity)` 的最大值 | 5 | 300 | 1,000 | `manager-directory` |
-| affinityAny10 | affinityAny | 同上 | 10 | 500 | 2,000 | `manager-directory` |
-| affinityAll5 | affinityAll | 13 个角色中 `managerAffinityLevel(affinity)` ≥ 5 的个数 | 13 | 800 | 4,000 | `manager-directory` |
-| affinityAll10 | affinityAll | 13 个角色中 `managerAffinityLevel(affinity)` ≥ 10 的个数 | 13 | 1,000 | 8,000 | `manager-directory` |
-| daily7 | dailyClears | `achievementStats.dailyClears` | 7 | 300 | 1,000 | `menu-tasks` |
-| daily30 | dailyClears | 同上 | 30 | 500 | 2,000 | `menu-tasks` |
-| daily100 | dailyClears | 同上 | 100 | 800 | 4,000 | `menu-tasks` |
-| daily365 | dailyClears | 同上 | 365 | 1,000 | 8,000 | `menu-tasks` |
-| fourSectorProduct | fourSectorProduct | `stats.produced` 中 `sources.length ≥ 4` 的商品产出合计（现行目录 14 种：PM21–PM23、PM74–PM83、PM95） | 1 | 1,000 | 3,000 | `task-product` |
-| lineExpansion10 | lineExpansion | `lineTechKeys` 六项（cropLines、livestockLines、fishLines、miningLines、processorLines、refineryLines）的 `world.tech` 等级合计 | 10 | 300 | 1,000 | `tech-farm` |
-| lineExpansion100 | lineExpansion | 同上 | 100 | 500 | 2,000 | `tech-farm` |
-| lineExpansion300 | lineExpansion | 同上 | 300 | 800 | 4,000 | `tech-farm` |
-| lineExpansion600 | lineExpansion | 同上（六项满级合计 600） | 600 | 1,000 | 8,000 | `tech-farm` |
-| orderPlans10 | orderPlans | `achievementStats.orderPlans`（§5.2） | 10 | 300 | 1,000 | `menu-orders` |
-| orderPlans100 | orderPlans | 同上 | 100 | 500 | 2,000 | `menu-orders` |
-| orderPlans500 | orderPlans | 同上 | 500 | 800 | 4,000 | `menu-orders` |
-| returnGifts10 | returnGifts | `achievementStats.returnGifts`（§5.2） | 10 | 300 | 1,000 | `manager-directory` |
-| returnGifts100 | returnGifts | 同上 | 100 | 500 | 2,000 | `manager-directory` |
-| returnGifts365 | returnGifts | 同上 | 365 | 800 | 4,000 | `manager-directory` |
+| orders10 | orders | `stats.ordersCompleted` | 10 | 300 | 1,000 | `objectives/orders10` |
+| orders100 | orders | 同上 | 100 | 500 | 2,000 | `objectives/orders100` |
+| orders500 | orders | 同上 | 500 | 800 | 4,000 | `objectives/orders500` |
+| orders2000 | orders | 同上 | 2,000 | 1,000 | 8,000 | `objectives/orders2000` |
+| challenge5 | challenges | `challengeCapsuleItems.length` | 5 | 300 | 1,000 | `objectives/challenge5` |
+| challenge20 | challenges | 同上 | 20 | 500 | 2,000 | `objectives/challenge20` |
+| challenge50 | challenges | 同上 | 50 | 800 | 4,000 | `objectives/challenge50` |
+| expedition1 | expeditions | `achievementStats.expeditions` | 1 | 300 | 1,000 | `objectives/expedition1` |
+| expedition10 | expeditions | 同上 | 10 | 500 | 2,000 | `objectives/expedition10` |
+| expedition50 | expeditions | 同上 | 50 | 800 | 4,000 | `objectives/expedition50` |
+| expedition200 | expeditions | 同上 | 200 | 1,000 | 8,000 | `objectives/expedition200` |
+| merchant10 | merchantTrades | `achievementStats.merchantTrades` | 10 | 300 | 1,000 | `objectives/merchant10` |
+| merchant100 | merchantTrades | 同上 | 100 | 500 | 2,000 | `objectives/merchant100` |
+| merchant500 | merchantTrades | 同上 | 500 | 800 | 4,000 | `objectives/merchant500` |
+| marketSale10 | marketSales | `achievementStats.marketSales` | 10 | 300 | 1,000 | `objectives/marketSale10` |
+| marketSale100 | marketSales | 同上 | 100 | 500 | 2,000 | `objectives/marketSale100` |
+| marketSale500 | marketSales | 同上 | 500 | 800 | 4,000 | `objectives/marketSale500` |
+| capsule10k | capsulesSpent | `achievementStats.capsulesSpent` | 10,000 | 300 | 1,000 | `objectives/capsule10k` |
+| capsule100k | capsulesSpent | 同上 | 100,000 | 500 | 2,000 | `objectives/capsule100k` |
+| capsule1m | capsulesSpent | 同上 | 1,000,000 | 800 | 4,000 | `objectives/capsule1m` |
+| surprise10 | surprises | `estateSurprise.sequence` | 10 | 300 | 1,000 | `objectives/surprise10` |
+| surprise100 | surprises | 同上 | 100 | 500 | 2,000 | `objectives/surprise100` |
+| surprise500 | surprises | 同上 | 500 | 800 | 4,000 | `objectives/surprise500` |
+| affinityAny5 | affinityAny | 13 个角色中 `managerAffinityLevel(affinity)` 的最大值 | 5 | 300 | 1,000 | `objectives/affinityAny5` |
+| affinityAny10 | affinityAny | 同上 | 10 | 500 | 2,000 | `objectives/affinityAny10` |
+| affinityAll5 | affinityAll | 13 个角色中 `managerAffinityLevel(affinity)` ≥ 5 的个数 | 13 | 800 | 4,000 | `objectives/affinityAll5` |
+| affinityAll10 | affinityAll | 13 个角色中 `managerAffinityLevel(affinity)` ≥ 10 的个数 | 13 | 1,000 | 8,000 | `objectives/affinityAll10` |
+| daily7 | dailyClears | `achievementStats.dailyClears` | 7 | 300 | 1,000 | `objectives/daily7` |
+| daily30 | dailyClears | 同上 | 30 | 500 | 2,000 | `objectives/daily30` |
+| daily100 | dailyClears | 同上 | 100 | 800 | 4,000 | `objectives/daily100` |
+| daily365 | dailyClears | 同上 | 365 | 1,000 | 8,000 | `objectives/daily365` |
+| fourSectorProduct | fourSectorProduct | `stats.produced` 中 `sources.length ≥ 4` 的商品产出合计（现行目录 14 种：PM21–PM23、PM74–PM83、PM95） | 1 | 1,000 | 3,000 | `objectives/fourSectorProduct` |
+| lineExpansion10 | lineExpansion | `lineTechKeys` 六项（cropLines、livestockLines、fishLines、miningLines、processorLines、refineryLines）的 `world.tech` 等级合计 | 10 | 300 | 1,000 | `objectives/lineExpansion10` |
+| lineExpansion100 | lineExpansion | 同上 | 100 | 500 | 2,000 | `objectives/lineExpansion100` |
+| lineExpansion300 | lineExpansion | 同上 | 300 | 800 | 4,000 | `objectives/lineExpansion300` |
+| lineExpansion600 | lineExpansion | 同上（六项满级合计 600） | 600 | 1,000 | 8,000 | `objectives/lineExpansion600` |
+| orderPlans10 | orderPlans | `achievementStats.orderPlans`（§5.2） | 10 | 300 | 1,000 | `objectives/orderPlans10` |
+| orderPlans100 | orderPlans | 同上 | 100 | 500 | 2,000 | `objectives/orderPlans100` |
+| orderPlans500 | orderPlans | 同上 | 500 | 800 | 4,000 | `objectives/orderPlans500` |
+| returnGifts10 | returnGifts | `achievementStats.returnGifts`（§5.2） | 10 | 300 | 1,000 | `objectives/returnGifts10` |
+| returnGifts100 | returnGifts | 同上 | 100 | 500 | 2,000 | `objectives/returnGifts100` |
+| returnGifts365 | returnGifts | 同上 | 365 | 800 | 4,000 | `objectives/returnGifts365` |
 
 **计数说明**
 
@@ -138,7 +138,7 @@ moreFields、farmIncome、recipeCollection、milleCrepe、threeSectorGift、live
 - affinityAll5 与 affinityAll10 的进度显示「满足条件的角色数 / 13」，条件文案里写出等级（见 §9）。
 - 新增成就按出现顺序追加在 `achievements` 列表末尾，顺序同上表。
 - fourSectorProduct 的奖励与三行业产品成就 threeSectorGift 的普通研发点、胶囊相同。fourSectorProduct 与 lineExpansion 系列读取已存档的数据，旧档直接生效；orderPlans、returnGifts 系列从 0 起算。
-- `taskArt`（`management-pages.js:688`）要登记全部 42 项配图。`time-capsule` 通过 `resourceIconKeys` 从 `wiki/icons/` 加载；`task-surprise` 加入 `uiIconKeys`，从 `ui-icons/` 加载。
+- `taskArt`（`management-pages.js:688`）要登记全部 42 项配图。`time-capsule` 通过 `resourceIconKeys` 从 `wiki/icons/` 加载；`task-surprise` 加入 `uiIconKeys`，从 `ui-icons/` 加载。所有新增成就图标使用 `objectives/<id>`，详见 §10。
 
 **存量数据**
 
@@ -273,20 +273,20 @@ moreFields、farmIncome、recipeCollection、milleCrepe、threeSectorGift、live
 
 | ID | 类别 | 条件 | 目标 | 抽取资格（抽取时刻判定） | 前往 | 配图 |
 | --- | --- | --- | ---: | --- | --- | --- |
-| dailyOrders | 订单 | 交付订单 | 2 | 始终 | 订单中心 | `menu-orders` |
-| dailySell | 仓库 | 在仓库出售 | 3 | 始终 | 仓库 | `nav-warehouse` |
-| dailyMarket | 仓库 | 在仓库出售涨价物品 | 1 | `marketIsActive(world)` 为真 | 仓库 | `market-up` |
-| dailyResearch | 研究 | 研究抽取 | 5 | 始终 | 研究 | `nav-research` |
-| dailyUpgrade | 升级 | 升级设施或工位 | 3 | 始终 | 庄园 · 田地 | `operation-upgrade` |
-| dailyCapsules | 胶囊 | 消耗时空胶囊 | 500 | `world.capsules ≥ 500n` | 庄园 · 田地 | `time-capsule` |
-| dailyGift | 角色 | 向角色送礼 | 3 | 始终 | 角色管理 | `manager-directory` |
-| dailyReturn | 角色 | 领取回礼 | 1 | 至少一个角色的 `managerStatus(world, id)?.claim` 为真 | 角色管理 | `manager-directory` |
-| dailyMerchant | 行脚商 | 与行脚商买卖 | 1 | `merchantStatus(world).lockedReason === undefined` | 行脚商 | `menu-merchant` |
-| dailyExpedition | 行脚商 | 派出远征 | 1 | `expeditionStatus(world).unlocked` 为真 | 行脚商 · 远征 | `expedition-suburb` |
+| dailyOrders | 订单 | 交付订单 | 2 | 始终 | 订单中心 | `objectives/dailyOrders` |
+| dailySell | 仓库 | 在仓库出售 | 3 | 始终 | 仓库 | `objectives/dailySell` |
+| dailyMarket | 仓库 | 在仓库出售涨价物品 | 1 | `marketIsActive(world)` 为真 | 仓库 | `objectives/dailyMarket` |
+| dailyResearch | 研究 | 研究抽取 | 5 | 始终 | 研究 | `objectives/dailyResearch` |
+| dailyUpgrade | 升级 | 升级设施或工位 | 3 | 始终 | 庄园 · 田地 | `objectives/dailyUpgrade` |
+| dailyCapsules | 胶囊 | 消耗时空胶囊 | 500 | `world.capsules ≥ 500n` | 庄园 · 田地 | `objectives/dailyCapsules` |
+| dailyGift | 角色 | 向角色送礼 | 3 | 始终 | 角色管理 | `objectives/dailyGift` |
+| dailyReturn | 角色 | 领取回礼 | 1 | 至少一个角色的 `managerStatus(world, id)?.claim` 为真 | 角色管理 | `objectives/dailyReturn` |
+| dailyMerchant | 行脚商 | 与行脚商买卖 | 1 | `merchantStatus(world).lockedReason === undefined` | 行脚商 | `objectives/dailyMerchant` |
+| dailyExpedition | 行脚商 | 派出远征 | 1 | `expeditionStatus(world).unlocked` 为真 | 行脚商 · 远征 | `objectives/dailyExpedition` |
 | dailySurprise | 拾遗 | 在大地图点开气球木匣 | 2 | 始终 | 庄园（大地图） | `task-surprise`（新图标） |
 
 - 「始终」可抽的类别有订单、仓库、研究、升级、角色、拾遗，共 6 类，因此每天必定抽满 3 项。
-- 全清奖励卡的配图为 `menu-tasks`。
+- 全清奖励卡的配图为 `objectives/bonus`。
 - 任务池定义放在新模块 `src/game/daily-task-pool.js` 中（见 §4.4）。界面的「前往」目的地与配图登记在视图层。
 
 ### 4.3 抽取算法
@@ -418,15 +418,15 @@ PM 对照入门主线 17 项与产业支线 19 项（`objectives.js` 的 `mainGu
 
 | 分组 | 序 | ID | 名称 | 完成条件 | 目的地 | 配图 |
 | --- | ---: | --- | --- | --- | --- | --- |
-| 订单 | 1 | orderPlan | 订单排产 | `achievementStats.orderPlans ≥ 1` | 订单中心 | `menu-orders` |
-| 订单 | 2 | firstChallenge | 完成挑战订单 | `challengeCapsuleItems.length ≥ 1` | 订单中心 | `task-product` |
-| 行商 | 1 | firstExpedition | 完成一次远征 | `achievementStats.expeditions ≥ 1` | 行脚商 · 远征 | `expedition-suburb` |
-| 行商 | 2 | merchantTrade | 与行脚商交易 | `achievementStats.merchantTrades ≥ 1` | 行脚商 · 买入 | `menu-merchant` |
-| 行商 | 3 | marketSale | 逢涨出货 | `achievementStats.marketSales ≥ 1` | 仓库 | `market-up` |
-| 角色 | 1 | firstGift | 给角色送礼 | 13 个角色中至少一个 `roles[id].affinity > 0n` | 角色管理 | `manager-directory` |
-| 角色 | 2 | firstReturnGift | 收下回礼 | `achievementStats.returnGifts ≥ 1` | 角色管理 | `manager-directory` |
-| 角色 | 3 | firstCapsule | 使用时空胶囊 | `achievementStats.capsulesSpent ≥ 1` | 庄园 · 田地 | `time-capsule` |
-| 角色 | 4 | firstSurprise | 气球木匣 | `estateSurprise.sequence ≥ 1` | 庄园（大地图） | `task-surprise` |
+| 订单 | 1 | orderPlan | 订单排产 | `achievementStats.orderPlans ≥ 1` | 订单中心 | `objectives/orderPlan` |
+| 订单 | 2 | firstChallenge | 完成挑战订单 | `challengeCapsuleItems.length ≥ 1` | 订单中心 | `objectives/firstChallenge` |
+| 行商 | 1 | firstExpedition | 完成一次远征 | `achievementStats.expeditions ≥ 1` | 行脚商 · 远征 | `objectives/firstExpedition` |
+| 行商 | 2 | merchantTrade | 与行脚商交易 | `achievementStats.merchantTrades ≥ 1` | 行脚商 · 买入 | `objectives/merchantTrade` |
+| 行商 | 3 | marketSale | 逢涨出货 | `achievementStats.marketSales ≥ 1` | 仓库 | `objectives/marketSale` |
+| 角色 | 1 | firstGift | 给角色送礼 | 13 个角色中至少一个 `roles[id].affinity > 0n` | 角色管理 | `objectives/firstGift` |
+| 角色 | 2 | firstReturnGift | 收下回礼 | `achievementStats.returnGifts ≥ 1` | 角色管理 | `objectives/firstReturnGift` |
+| 角色 | 3 | firstCapsule | 使用时空胶囊 | `achievementStats.capsulesSpent ≥ 1` | 庄园 · 田地 | `objectives/firstCapsule` |
+| 角色 | 4 | firstSurprise | 气球木匣 | `estateSurprise.sequence ≥ 1` | 庄园（大地图） | `objectives/firstSurprise` |
 
 **计数来源**：
 
@@ -531,7 +531,7 @@ PM 对照入门主线 17 项与产业支线 19 项（`objectives.js` 的 `mainGu
 - **E-19、E-21**：每日任务与新成就都不发高级研发点，任务高级点仍为 `collection200` 500 与 `runs5` 200。
 - **E-22**：普通研发点新增「每日任务」来源，金额固定、不乘倍率、不随在线或离线时间累计，所以 E-22 要补写这一来源。
 - **E-24**：成就奖励仍在 `settleTaskRewards` 的同一事务中提交。每日奖励在使进度达标的那次经营动作的同一次 `commit` 中提交。两者都不计入出货、收入、T 或活动权益。
-- **E-25**：任务覆盖改为主线 17 项与支线 19 项，成就为固定 37 项加图鉴系列加新增 42 项。E-25 要按此改写。
+- **E-25**：任务覆盖改为主线 17 项与支线 28 项，成就为原固定 37 项（含图鉴 100–400 四档）加图鉴 500 档起的动态系列及新增 42 项。E-25 要按此改写。
 - 目录、基础批量、周期、基价、研发表、任务金币上限与 `task-coin-caps.json` 都不受影响，因为新成就金币为 0，不进入 `coinCaps`。
 
 ## 8. 文档同步
@@ -683,18 +683,26 @@ PM 对照入门主线 17 项与产业支线 19 项（`objectives.js` 的 `mainGu
 
 ## 10. 图标素材
 
-新增 2 个界面图标，其余配图全部复用现有图标。
+用户在实装时更正范围。成就入口 1 枚、新增成就 42 枚、每日任务 11 枚、全清 1 枚、新支线 9 枚，共 64 枚。每项用内置绘图工具参照同类图标独立绘制，同系列各档分别构图。原 42 项迁移成就保留原配图。
 
 | 发布键 | 用途 | 显示尺寸 |
 | --- | --- | --- |
 | `menu-achievements` | 右上菜单「成就」格（32 逻辑像素），经营页「成就」卡，成就页空状态 | 27–96 |
-| `task-surprise` | 每日任务 dailySurprise 卡，成就 surprise 系列卡 | 卡片配图，按任务卡 `ratio: 0.32` 显示 |
+| `task-surprise` | 每日任务 dailySurprise 卡 | 卡片配图，按任务卡 `ratio: 0.32` 显示 |
+| `objectives/<id>` | §3.3 全部 42 项、§4.2 中除 dailySurprise 外的 10 项、全清 bonus、§5.2 全部 9 项 | 卡片配图，与任务卡一致 |
 
-**原图**
+**任务卡配图修订**
 
-- 内置绘图生成 1 张透明 2×2 原图，保存为 `assets/source/ui-icons/raw/achievements-daily.png`。
+新增成就 42 项、每日任务 11 项与全清卡分别重绘，另补齐「加工矿业原料」支线的 `objectives/firstMiningProcessing`。这 55 项使用 [卡片原图清单 A](../../assets/source/ui-icons/card-v2-a.json) 和 [清单 B](../../assets/source/ui-icons/card-v2-b.json)。§5.2 新增的 9 张支线卡使用[清单 C](../../assets/source/ui-icons/card-v2-c.json)的独立插画，顺序与支线表一致。
+
+[卡片导出脚本](../../assets/source/ui-icons/export-card-v2.mjs) 生成 64 张 96×96 透明图。按[任务卡使用尺寸](../ui.md#任务与成就配图)与石磨、礼盒、仓库及研究书等同类图对照，见[首批复审](../art-reviews/2026-12-14-task-card-revision.md)和[支线复审](../art-reviews/2026-12-14-branch-card-revision.md)。成就入口保留初版奖杯。
+
+**初版原图**
+
+- 成就入口与每日气球木匣由内置绘图生成 1 张透明 2×2 原图，保存为 `assets/source/ui-icons/raw/achievements-daily.png`。
 - 左上格为 `menu-achievements`，右上格为 `task-surprise`，下排两格全透明。
 - 提示词保存为 `assets/source/ui-icons/achievements-daily-prompt.txt`。
+- 另 62 枚使用独立透明网格原画。各格构图、参考与 ID 按 [图标清单](../../assets/source/ui-icons/objectives.json) 对应，输出至 `assets/source/ui-icons/objectives/<id>.png` 与 `public/ui-icons/objectives/<id>.webp`，遵循相同的 96×96 画布与 WebP 规格。
 - 风格参考使用 `assets/source/ui-icons/menu-entries.png`；`task-surprise` 另以 `public/art/estate/surprise-balloon-red.webp` 作为造型参考。
 
 **设计**
@@ -703,8 +711,8 @@ PM 对照入门主线 17 项与产业支线 19 项（`objectives.js` 的 `mainGu
   - 用深棕像素轮廓，金色部分 2–3 级明暗，左上留 1–2 簇高光。
   - 整体轮廓要明显区别于 `coin` 的圆币，不出现文字、数字、星以外的符号、背板或投影。
   - 27 和 32 像素下要能认出杯形、杯耳和木座。
-- **task-surprise**：一只暖红色圆气球，右上有 1 簇白色高光，气球下端打结。一根细麻绳垂直向下，吊着一个带铜扣的小木匣。木匣为正面略带俯视，木纹 2 级明暗，铜扣居中。
-  - 配色和造型与大地图庄园拾遗红色气球木匣一致，按 32×32 有效像素网格重绘为界面图标的像素密度。
+- **task-surprise**：一只暖红色圆气球，高光位于左上，与庄园气球参考一致。气球下端打结，一根细麻绳垂直向下，吊着一个带铜扣的小木匣。木匣为正面略带俯视，木纹分层，铜扣居中。
+  - 配色和造型与大地图庄园拾遗红色气球木匣一致，像素密度按任务卡原有插画确定。
   - 不画地面、云、文字或投影。
 
 **导出**
@@ -733,7 +741,7 @@ PM 对照入门主线 17 项与产业支线 19 项（`objectives.js` 的 `mainGu
 | T2 存档 | 子代理（代码） | `src/platform/world-save.js` | §6，T1 冻结的字段形状 | 三个字段的序列化、默认值与校验 |
 | T3 界面 | 子代理（代码） | `src/view/management-pages.js`、`src/view/canvas-ui.js`、`src/view/navigation.js`、`src/i18n/nav-text.js`、`src/i18n/game-text.js`、`src/view/manager-page.js`、`src/view/manager-help-text.js`、`src/view/manager-help.js`、`src/main.js` | §3.5–3.8、§4.5–4.6、§5.3，T1 的函数接口；只读引用 `src/view/management-records.js` 的 `saleDate` | 成就页、任务页今日任务区、新支线的配图／横幅指导／前往演出、Toast 分组 |
 | T4 语言包 | 子代理（文案） | `src/locales/*/`（12 种语言） | §9 | 全部新词条；删除 `longGoals` |
-| T5 图标 | 子代理（美术） | `assets/source/ui-icons/raw/achievements-daily.png`、`achievements-daily-prompt.txt`、`export-achievements-daily.mjs`、两张透明 PNG、两张发布 WebP | §10 | 原图与成品 |
+| T5 图标 | 子代理（美术） | `assets/source/ui-icons/raw/achievements-daily.png`、`achievements-daily-prompt.txt`、`export-achievements-daily.mjs`、其余 62 枚的图集、清单与导出脚本、64 张透明 PNG、64 张发布 WebP | §10 | 原图与成品 |
 | T6 审图 | 子代理（审图） | `docs/art-reviews/2026-12-14-achievements-daily-icons.{md,json}` | T5 成品 | 审图报告 |
 | T7 文档 | 子代理（文档） | §8 所列文件（`docs/tasks/` 下仅本文由 PM 维护） | 本文 | 文档同步 |
 
@@ -743,9 +751,15 @@ PM 对照入门主线 17 项与产业支线 19 项（`objectives.js` 的 `mainGu
 - 导出函数：`objectives`、`settleTaskRewards`、`dailyTaskStatus(world)`（返回今日 3 项的 `{ id, target, progress, rewarded, basicResearchPoints, capsules }`、全清状态与 `day`）、`settleDailyTasks`、`synchronizeDailyTasks`。
 - 页面键 `成就` 与发布图标键。
 
+**实装衔接**
+
+- T1 在 `claimAllManagerGifts` 用私有草稿处理批量回礼，防止第二份及以后的回执失效时，前面已处理的回礼与计数进入时间推进事务。
+- T3 在 `src/view/task-guide.js` 将 `marketSale` 排除在仓库通用出售亮圈之外。玩家从每日研究和行商交易前往时，分别进入品质和买入页签。经营改良原有的「行脚商」使用 `game.source.merchantTech`，新支线「行商」使用 `game.source.merchant`。
+- T8 在 `tests/` 的 `world-regressions`、`research-market-regressions`、`mining-game`、`world-save-regressions`、`view-pages-regressions`、`time-price-runtime` 六份测试中同步成就接口和相应断言。
+
 T4 与 T5 可以与 T1 并行。
 
-**验证**：用户授权前，任何任务卡都不运行测试、预览、试编译或语法检查。全部交付后，由 PM 执行最终 `npm run build`；该命令包含 `npm run art:check`。
+**验证**：用户授权前，任何任务卡都不运行测试、预览、试编译或语法检查。全部交付后，本次按用户要求仅由 PM 执行 [Sites 最终构建](../sites.md) `npm run build-dev` 并发布。
 
 ## 12. 行为边界
 
@@ -772,11 +786,11 @@ T4 与 T5 可以与 T1 并行。
 
 ## 14. 未验证项
 
-- 测试、编译、实机与长语言排版均未运行。
+- 未运行独立测试、实机与长语言排版验证。
 - 成就页、今日任务区和全清卡在 320 逻辑像素竖屏、长语言下的排版未验证。
 - 菜单格数从 21 增加到 22 后的网格排布未验证。
 - 每日任务的 150／200 与全清 300／600 是按 §7 现有收入对照定出的数值，玩家实测节奏未验证。
-- 新图标尚未绘制和审阅。
+- 图标静态审阅见[审图报告](../art-reviews/2026-12-14-achievements-daily-icons.md)。运行体验未验证。
 - 成就卡增加「达成于」一行后，在 320 逻辑像素竖屏与长语言下的卡片高度未验证。
 - 新增支线的每项 500 普通研发点、500 个胶囊参照现有支线（300–2,000 点、入库类 500–1,000 个胶囊）定出，玩家实测节奏未验证。
 - 新增 3 组支线插在「复合」之后，入门主线完成后横幅讲的第一个支线会随之改变；实际引导顺序的体验未验证。

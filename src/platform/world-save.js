@@ -1,5 +1,6 @@
 import catalog from '../content/game-data.json' with { type: 'json' };
 import { maxFacilityYieldBasis, mergeResearchManualLevels, techMaxLevels } from '../game/advancement.js';
+import { achievementStatKeys, dailyTaskPool } from '../game/daily-task-pool.js';
 import { estateSurpriseCooldownMaxMs, estateSurpriseDailyCap, normalizeEstateSurprise } from '../game/estate-surprise.js';
 import { expeditionDailyCap, newExpedition, validExpeditionRoute } from '../game/expedition.js';
 import { managerDailyAffinityCap, managerIds, managerPassiveLevel, managerWishUnlockCount, newManagers,
@@ -8,7 +9,7 @@ import {
   marketRisingSlots, restoreMarketRates, restoreNewItemBoosts, validCalendarDay, validMarketRate,
 } from '../game/market.js';
 import { merchantItemTier, merchantProductionGate, merchantPurchaseMultipliers, merchantSalesGate, newMerchant } from '../game/merchant.js';
-import { legacyGuideCompleted, taskCapsuleRewardTotal, taskCoinRewards } from '../game/objectives.js';
+import { achievementIds, legacyGuideCompleted, taskCapsuleRewardTotal, taskCoinRewards } from '../game/objectives.js';
 import { restoreOrders } from '../game/orders.js';
 import { lineBounds } from '../game/production-lines.js';
 import { facilitySnapshotOutput, updateWorldWallTime, worldSchemaVersion } from '../game/world.js';
@@ -705,6 +706,7 @@ function amounts(world, convert, convertSigned) {
     'pendingTaskCapsules');
   // Capsules left pending by a since-retired task still count toward the ceiling.
   valid(BigInt(pendingTaskCapsules) <= taskCapsuleRewardTotal + retiredTaskCapsuleRewardTotal, 'pendingTaskCapsules');
+  const taskRewards = taskRewardIds(world);
   const result = {
     schemaVersion: world.schemaVersion,
     revision: world.revision,
@@ -718,7 +720,10 @@ function amounts(world, convert, convertSigned) {
     tech,
     facilities: facilityRecords(world),
     settings: { music, sound, pickerIconsOnly, giftAllMode, giftAllEven, batchUpgradeEven, cardZoom },
-    taskRewards: taskRewardIds(world),
+    taskRewards,
+    achievementStats: achievementStatRecord(world, convert),
+    achievementTimes: achievementTimeRecord(world, taskRewards),
+    dailyTasks: dailyTaskRecord(world),
     coins: convert(world.coins, 'coins'),
     productionValue: convert(world.productionValue, 'productionValue'),
     researchPoints: withRefund(convert(world.researchPoints, 'researchPoints'), manualRefund),
@@ -818,6 +823,53 @@ function taskRewardIds(world) {
     'taskRewards',
   );
   return ids.filter((id) => !retiredTaskIds.has(id));
+}
+
+const achievements = new Set(achievementIds);
+const dailyTargets = new Map(dailyTaskPool.map(({ id, target }) => [id, target]));
+
+function achievementStatRecord(world, convert) {
+  const field = 'achievementStats';
+  const stats = Object.hasOwn(world, field) ? object(world[field], field) : null;
+  if (stats) valid(Object.keys(stats).length === achievementStatKeys.length, field);
+  return Object.fromEntries(achievementStatKeys.map((key) => {
+    if (stats) valid(Object.hasOwn(stats, key), `${field}.${key}`);
+    return [key, convert(stats ? stats[key] : '0', `${field}.${key}`)];
+  }));
+}
+
+function achievementTimeRecord(world, taskRewards) {
+  const field = 'achievementTimes';
+  // Older achievement receipts have no timestamp. Keep those entries absent.
+  if (!Object.hasOwn(world, field)) return {};
+  const receipts = new Set(taskRewards);
+  return Object.fromEntries(Object.entries(object(world[field], field)).map(([id, time]) => {
+    valid(achievements.has(id) && receipts.has(id), `${field}.${id}`);
+    return [id, integer(time, `${field}.${id}`)];
+  }));
+}
+
+function dailyTaskRecord(world) {
+  const field = 'dailyTasks';
+  if (!Object.hasOwn(world, field)) return { day: null, tasks: [], bonusRewarded: false };
+  const { day, tasks, bonusRewarded } = object(world[field], field);
+  valid(day === null || typeof day === 'string' && validCalendarDay(day), `${field}.day`);
+  valid(Array.isArray(tasks) && tasks.length === (day === null ? 0 : 3), `${field}.tasks`);
+  const ids = new Set();
+  const records = Array.from(tasks, (task, index) => {
+    const key = `${field}.tasks.${index}`;
+    const { id, progress, rewarded } = object(task, key);
+    valid(dailyTargets.has(id) && !ids.has(id), `${key}.id`);
+    ids.add(id);
+    const target = dailyTargets.get(id);
+    valid(integer(progress, `${key}.progress`) <= target, `${key}.progress`);
+    // Completed tasks may still await settlement on the next commit or day change.
+    valid(typeof rewarded === 'boolean' && (!rewarded || progress === target), `${key}.rewarded`);
+    return { id, progress, rewarded };
+  });
+  valid(typeof bonusRewarded === 'boolean' && (!bonusRewarded || records.length === 3 &&
+    records.every((task) => task.rewarded)), `${field}.bonusRewarded`);
+  return { day, tasks: records, bonusRewarded };
 }
 
 function validateRecipe(id, kind, field) {

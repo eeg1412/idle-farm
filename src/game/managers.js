@@ -1,6 +1,7 @@
 import catalog from '../content/game-data.json' with { type: 'json' };
 import { accountRandom } from './account-random.js';
 import { grantCapsules } from './capsules.js';
+import { recordAchievementStat, recordDailyEvent } from './daily-task-pool.js';
 import {
   managerAffinityLevel, managerAffinityThreshold, managerOrderDecayFloor, managerPassiveLevel, managerRewardLevelCap,
 } from './manager-affinity.js';
@@ -272,6 +273,7 @@ export function giftManager(world, expected) {
     affinityRemainder, currentReturn: role.currentReturn + returnValue });
   world.managers.spent += value;
   world.managers.affinitySpent += affinityCharge;
+  recordDailyEvent(world, 'dailyGift', 1);
   return quote;
 }
 
@@ -582,6 +584,8 @@ export function claimManagerGift(world, expected) {
   const capsules = readyCapsules > 0n ? grantCapsules(world, readyCapsules) : { added: 0n, remaining: 0n };
   setRelationship(world, id, { ...role, readyReturn: balance, sequence, readyCapsules: readyCapsules - capsules.added });
   settleProduction(world);
+  recordAchievementStat(world, 'returnGifts', 1n);
+  recordDailyEvent(world, 'dailyReturn', 1);
   return { id, items, value, capsules };
 }
 
@@ -589,12 +593,15 @@ export function claimManagerGift(world, expected) {
 // receipts shown to the player; any stale receipt rejects the whole batch.
 export function claimAllManagerGifts(world, claims) {
   if (!Array.isArray(claims) || claims.length === 0) return false;
+  // A rejected action can still commit elapsed production. Keep all claim effects, including
+  // production restarts and counters, private until the last receipt has been accepted.
+  const draft = structuredClone(world);
   const items = [];
   const byItem = new Map();
   const capsules = { added: 0n, remaining: 0n };
   const roles = [];
   for (const claim of claims) {
-    const result = claimManagerGift(world, claim);
+    const result = claimManagerGift(draft, claim);
     if (!result) return false;
     roles.push(result.id);
     for (const { itemId, count, value } of result.items) {
@@ -611,6 +618,7 @@ export function claimAllManagerGifts(world, claims) {
     capsules.added += result.capsules.added;
     capsules.remaining += result.capsules.remaining;
   }
+  Object.assign(world, draft);
   return { roles, items, capsules };
 }
 

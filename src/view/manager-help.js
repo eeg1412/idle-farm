@@ -3,6 +3,10 @@ import { catalog, facilityOffer, stationOffer, stationUpgradeOffer, stationRequi
 import { techDefinitions, techOffer } from '../game/advancement.js';
 import { qualityDrawOffer } from '../game/quality.js';
 import { activeMerchantHoldQuantity, hasDeliverableOrder } from '../game/orders.js';
+import { expeditionStatus } from '../game/expedition.js';
+import { merchantStatus } from '../game/merchant.js';
+import { marketIsActive, marketProductionGate } from '../game/market.js';
+import { managerIds, managerStatus } from '../game/managers.js';
 import { compact } from './numbers.js';
 import { getLocale, t, tList } from '../i18n/index.js';
 import { itemName, itemSubject, objectiveTitle, sourceLabel, techName } from '../i18n/game-text.js';
@@ -83,14 +87,19 @@ export function guideResearchFocus(world, taskId) {
   return focus;
 }
 
+function targetPage(task) {
+  // Merchant tabs share a single page and manager, unlike production tabs.
+  return task.target === '行脚商' ? task.target : task.tab ?? task.target;
+}
+
 function taskPage(world, task) {
-  return guideResearchFocus(world, task.id) ? '研究' : task.tab ?? task.target;
+  return guideResearchFocus(world, task.id) ? '研究' : targetPage(task);
 }
 
 function matchesPage(world, task, page) {
   if (task.id === 'stationUpgrade') return page === '料坊' || page === '工房';
   if (page === '研究' && guideResearchFocus(world, task.id)) return true;
-  return (task.tab ?? task.target) === page;
+  return targetPage(task) === page;
 }
 
 function slotsFor(world, kind) {
@@ -277,6 +286,18 @@ function taskStep(world, task, page, speaker) {
       return id ? assignStep(world, 'I', id, speaker) : lockedStep(world, task, 'processingLocked', speaker);
     }
     case 'firstMixedProduct': return mixedProductStep(world, task, speaker);
+    case 'orderPlan': case 'firstChallenge': case 'firstGift': return taskHelpCopy(speaker, task.id);
+    case 'firstExpedition': {
+      const { unlocked, producedCount } = expeditionStatus(world);
+      return unlocked ? taskHelpCopy(speaker, task.id) : taskHelpCopy(speaker, 'expeditionLocked', { count: compact(producedCount) });
+    }
+    case 'merchantTrade': return taskHelpCopy(speaker, merchantStatus(world).unlocked ? task.id : 'merchantLocked');
+    case 'marketSale': return marketIsActive(world) ? taskHelpCopy(speaker, task.id)
+      : taskHelpCopy(speaker, 'marketLocked', { value: compact(marketProductionGate) });
+    case 'firstReturnGift': return taskHelpCopy(speaker,
+      managerIds.some((id) => managerStatus(world, id)?.claim) ? 'returnReady' : 'returnWait');
+    case 'firstCapsule': return taskHelpCopy(speaker, world.capsules < 100n ? 'capsuleLack' : task.id);
+    case 'firstSurprise': return elsewhere(taskHelpCopy(speaker, task.id));
     // The sale stays closed until the main line is done (farmSaleOffer.guideLocked); that copy names 「任务」 itself.
     case 'newFarm': return activeGuideTask(world) ? elsewhere(taskHelpCopy(speaker, 'newFarmLocked'))
       : taskHelpCopy(speaker, task.gateMet ? 'newFarm' : 'newFarmGate');
@@ -285,7 +306,8 @@ function taskStep(world, task, page, speaker) {
 }
 
 const pageRoles = { 任务: 'tasks', 田地: 'field', 畜牧: 'livestock', 鱼塘: 'fish', 矿洞: 'mine',
-  料坊: 'processing', 工房: 'refining', 仓库: 'warehouse', 研究: 'research', 图鉴: 'estate', 出售庄园: 'estate', 订单中心: 'orders' };
+  料坊: 'processing', 工房: 'refining', 仓库: 'warehouse', 研究: 'research', 图鉴: 'estate', 出售庄园: 'estate', 订单中心: 'orders',
+  行脚商: 'merchant', 角色管理: 'estate' };
 // The language is part of the key: cached guidance holds text in the language it was built in.
 const speakerKey = (speaker) => speaker.role + ':' + speaker.gender + ':' + getLocale();
 
@@ -334,7 +356,7 @@ export function managerTaskGuide(world, taskId, page, speaker) {
   const task = objectives(world).guide.find((entry) => entry.id === taskId);
   let text = null;
   if (task && !task.done) {
-    const own = task.tab ?? task.target;
+    const own = targetPage(task);
     if (taskId === 'stationUpgrade' ? page === '料坊' || page === '工房' : page === own) {
       text = taskInstruction(world, task, page, speaker)?.text ?? null;
     } else if (page === '仓库') {

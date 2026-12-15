@@ -2,9 +2,11 @@ import catalog from '../content/game-data.json' with { type: 'json' };
 import { accountRandom } from './account-random.js';
 import { appraisalMultiplierBasisPoints, delegationMilliseconds, discount, facilityYieldBasis, rate, unitPrice } from './advancement.js';
 import { coinScale } from './coin-scale.js';
+import { achievementStatKeys, recordAchievementStat, recordDailyEvent } from './daily-task-pool.js';
+import { synchronizeDailyTasks } from './daily-tasks.js';
 import { newEstateSurprise } from './estate-surprise.js';
 import { expeditionStatus, newExpedition, resetExpeditionRun, synchronizeExpedition } from './expedition.js';
-import { localCalendarDay, marketUnitPrice, synchronizeMarket } from './market.js';
+import { localCalendarDay, marketRate, marketUnitPrice, synchronizeMarket } from './market.js';
 import { managerPassiveLevel, newManagers, resetManagerRun, synchronizeManagerCalendar } from './managers.js';
 import {
   newMerchant, recordMerchantProduction, recordMerchantSales, reserveMerchantSale, resetMerchantRun, synchronizeMerchant,
@@ -355,6 +357,9 @@ export function newWorld(now = 0, accountSeed = now.toString(16).padStart(32, '0
     managers: newManagers(day), orders: newOrders(day), productionValue: 0n, completedRuns: 0, farmSaleHistory: [],
     capsules: 0n, pendingTaskCapsules: 0n, challengeCapsuleItems: [],
     estateSurprise: newEstateSurprise(day),
+    achievementStats: Object.fromEntries(achievementStatKeys.map((key) => [key, 0n])),
+    achievementTimes: {},
+    dailyTasks: { day: null, tasks: [], bonusRewarded: false },
     // New farms start after the research draw update and get no catch-up basic research points.
     researchDrawGrant: true,
     // New farms start with the five research manuals already merged into recipe notes.
@@ -786,6 +791,7 @@ export function synchronizeWorldCalendar(world, wallMs) {
   synchronizeMarket(world, day);
   synchronizeMerchant(world, day);
   synchronizeManagerCalendar(world, day);
+  synchronizeDailyTasks(world, day);
 }
 
 export function facilityOffer(world, kind, index = null, steps = 1n) {
@@ -939,6 +945,7 @@ export function upgradeProductionBatch(world, kind, indices, steps, expectedCost
   quote.slots.forEach((slot, index) => applyProductionUpgrade(slot, quote.upgrades[index], quote.station));
   settleProduction(world);
   recordOrderCapacity(world);
+  recordDailyEvent(world, 'dailyUpgrade', 1);
   return true;
 }
 
@@ -949,6 +956,7 @@ export function upgradeStation(world, kind, index, steps) {
   world.coins -= quote.cost;
   applyProductionUpgrade(world.stations[kind][index], quote, true);
   recordOrderCapacity(world);
+  recordDailyEvent(world, 'dailyUpgrade', 1);
   return true;
 }
 
@@ -967,6 +975,7 @@ export function upgradeFacility(world, kind, index, steps) {
   if (!quote?.affordable || quote.target === null) return false;
   world.coins -= quote.cost;
   applyProductionUpgrade(world.facilities[kind][index], quote, false);
+  recordDailyEvent(world, 'dailyUpgrade', 1);
   return true;
 }
 
@@ -1157,6 +1166,7 @@ export function sellBatch(world, selections) {
     if (actual.affordable) quotes.push(actual);
   }
   if (!quotes.length) return false;
+  const soldRising = quotes.some(({ id }) => marketRate(world, id) > 0);
   for (const { id, count, remaining, gain } of quotes) {
     world.inventory[id] = remaining;
     world.coins += gain;
@@ -1166,6 +1176,11 @@ export function sellBatch(world, selections) {
     world.stats.lifetimeRevenue += gain;
   }
   recordMerchantSales(world, quotes);
+  recordDailyEvent(world, 'dailySell', 1);
+  if (soldRising) {
+    recordAchievementStat(world, 'marketSales', 1n);
+    recordDailyEvent(world, 'dailyMarket', 1);
+  }
   return true;
 }
 

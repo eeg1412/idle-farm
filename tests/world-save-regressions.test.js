@@ -177,9 +177,9 @@ test('two farm sales and reloading preserve tutorial receipts and lifetime progr
   assert.ok(mainReceipts.length > 0);
   assert.ok(mainReceipts.every((goal) => goal.rewarded && goal.done));
   assert.ok(resumed.guide.find(({ id }) => id === 'firstBread').done);
-  assert.equal(resumed.long.find(({ id }) => id === 'farmIncome').current, 1200n);
+  assert.equal(resumed.achievements.find(({ id }) => id === 'farmIncome').current, 1200n);
   // 农地扩建 counts extra fields currently owned; a farm sale resets the farm to its two free fields.
-  assert.equal(resumed.long.find(({ id }) => id === 'moreFields').current, 0n);
+  assert.equal(resumed.achievements.find(({ id }) => id === 'moreFields').current, 0n);
 });
 
 test('missing display preference defaults and the saved choice survives farm sale and reload', async (t) => {
@@ -564,7 +564,7 @@ test('a receipt of the retired full-catalog task is dropped on load and import w
   const loaded = await readWorldSave(db);
   assert.deepEqual(loaded.taskRewards, kept);
   assert.deepEqual(loaded, world);
-  assert.equal(objectives(loaded).long.some(({ id }) => id === 'itemCollection'), false);
+  assert.equal(objectives(loaded).achievements.some(({ id }) => id === 'itemCollection'), false);
 
   // The next save no longer writes the retired id.
   loaded.revision = await writeWorldSave(db, loaded);

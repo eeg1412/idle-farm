@@ -23,6 +23,7 @@ const pageKeys = {
   经营改良: 'efficiency',
   经营: 'management',
   角色管理: 'managers',
+  成就: 'achievements',
   统计: 'statistics',
   出售庄园历史: 'farmSaleHistory',
   图鉴: 'catalog',
@@ -40,6 +41,9 @@ function developmentBuild() {
 }
 
 export function pageLabel(pageId) {
+  if (pageId === '未达成' || pageId === '已达成') {
+    return t(pageId === '已达成' ? 'management.achievements.tabs.done' : 'management.achievements.tabs.open');
+  }
   const key = pageKeys[pageId];
   if (key) return t(`nav.${key}`);
   if (developmentBuild() && !warned.has(pageId)) {

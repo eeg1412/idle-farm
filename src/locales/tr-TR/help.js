@@ -462,6 +462,34 @@ export default {
   // purchaseLocked：养殖场／鱼塘／矿洞所属类别尚无已解锁品种、不能购置时，{what} 为解锁对象类别（见 research.targets），{purchase} 为购置按钮名。
   tasks: {
     robot: {
+      // 用途：机器人·支线 orderPlan 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      orderPlan: "Kabul edilen sipariş kartında 「Üretimi Planla」, ardından 「Planı Onayla」 düğmesine basın.",
+      // 用途：机器人·支线 firstChallenge 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstChallenge: "「Meydan Okuma」 siparişini kabul edin. Hazır olunca 「Teslim Et」 düğmesine basın.",
+      // 用途：机器人·支线 expeditionLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      expeditionLocked: "Sefer kilitli. Üretilen ham madde ve ara ürün çeşidi: {count}/10.",
+      // 用途：机器人·支线 firstExpedition 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstExpedition: "「Otomatik yükle」 düğmesine basın. Rota seçip 「Yola çık」, dönüşte 「Ödülleri al」.",
+      // 用途：机器人·支线 merchantLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      merchantLocked: "Ticaret kilitli. 「Satın Al」 sekmesindeki 「Ticaret Koşulları」 bölümünü inceleyin.",
+      // 用途：机器人·支线 merchantTrade 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      merchantTrade: "「Satın Al」 altında 「Alışı Onayla」 ya da 「Sat」 altında 「Satışı Onayla」 düğmesine basın.",
+      // 用途：机器人·支线 marketLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      marketLocked: "Piyasa kilitli. Bu tur gereken toplam üretim değeri: {value}.",
+      // 用途：机器人·支线 marketSale 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      marketSale: "「Piyasa」 içindeki 「Yükselen」 sekmesinden bir ürün satın.",
+      // 用途：机器人·支线 firstGift 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstGift: "「Yöneticiler」 bölümünde karakter seçin. 「Hediye Ver」, ardından 「Hediye Ver」 düğmesine basın.",
+      // 用途：机器人·支线 returnReady 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      returnReady: "Karşılık hazır. 「Yöneticiler」 bölümünde ilgili profili açın ve 「Karşılığı Al」 düğmesine basın.",
+      // 用途：机器人·支线 returnWait 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      returnWait: "Karşılık ertesi gün alınır. Önce hediye verin.",
+      // 用途：机器人·支线 capsuleLack 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      capsuleLack: "100 Zaman Kapsülü gerekli. Kaynaklar: karşılıklar, balonlu sandıklar, görevler.",
+      // 用途：机器人·支线 firstCapsule 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstCapsule: "Üretim sırasında altta 「Hızlandır」 düğmesine basın. Miktarı seçin ve 「Hızlandır」 düğmesine basın.",
+      // 用途：机器人·支线 firstSurprise 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstSurprise: "Haritada rastgele balonlu sandıklar belirir. Almak için dokunun.",
       // 用途：机器人·「解锁乡村面包」任务引导｜上限：多行，单段建议全角 33 以内（管理员气泡）
       breadRecipe: 'Hedef 「Paketli Köy Ekmeği」 tarifini açmak. 「Araştırma」 sekmesinde 「Bir Kez Araştır」 yeterli.',
       // 用途：机器人·首张订单待接受｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -528,6 +556,34 @@ export default {
       researchDonePurchase: 'Tür açıldı. 「{place}」 sayfasına dön ve 「{purchase}」.',
     },
     female: {
+      // 用途：女管理员·支线 orderPlan 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      orderPlan: "Kabul ettiğin siparişte 「Üretimi Planla」 ve 「Planı Onayla」 düğmelerine dokun. Hatlar mal hazırlayacak.",
+      // 用途：女管理员·支线 firstChallenge 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstChallenge: "Siparişler bölümünde 「Meydan Okuma」 çıkınca kabul et. Mallar hazırken 「Teslim Et」 düğmesine dokun.",
+      // 用途：女管理员·支线 expeditionLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      expeditionLocked: "Sefer için 10 çeşit ham madde veya ara ürün üretmelisin. Şu an {count} çeşit var.",
+      // 用途：女管理员·支线 firstExpedition 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstExpedition: "「Sefer」 altında 「Otomatik yükle」, rota seçip 「Yola çık」. Dönüşte 「Ödülleri al」 düğmesine dokun.",
+      // 用途：女管理员·支线 merchantLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      merchantLocked: "Ticaret henüz açılmadı. 「Satın Al」 altında 「Ticaret Koşulları」 bölümündeki iki şartı da sağla.",
+      // 用途：女管理员·支线 merchantTrade 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      merchantTrade: "「Satın Al」 içinde bir ürün seçip 「Alışı Onayla」 ya da 「Sat」 içinde 「Satışı Onayla」 düğmesine dokun.",
+      // 用途：女管理员·支线 marketLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      marketLocked: "Üretime devam et. Bu tur toplam üretim değeri {value} olunca depoda 「Piyasa」 açılır.",
+      // 用途：女管理员·支线 marketSale 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      marketSale: "Depoda 「Piyasa」 bölümünü aç. 「Yükselen」 içinden stokta olanı sat.",
+      // 用途：女管理员·支线 firstGift 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstGift: "「Yöneticiler」 içinde birini seçip 「Hediye Ver」 düğmesine dokun. Hediyeyi seçip 「Hediye Ver」 düğmesine dokun.",
+      // 用途：女管理员·支线 returnReady 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      returnReady: "Karşılık geldi! 「Yöneticiler」 bölümünde profili açıp 「Karşılığı Al」 düğmesine dokun.",
+      // 用途：女管理员·支线 returnWait 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      returnWait: "Hediye verdiğin kişi ertesi gün karşılık getirir. Bugün bir hediye ver.",
+      // 用途：女管理员·支线 capsuleLack 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      capsuleLack: "100 Zaman Kapsülün yok. Karşılıklardan, balonlu sandıklardan ve bazı görevlerden toplayabilirsin.",
+      // 用途：女管理员·支线 firstCapsule 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstCapsule: "Üretim sürerken tesis sayfasının altında 「Hızlandır」 düğmesine dokun. Miktarı seçip tekrar 「Hızlandır」.",
+      // 用途：女管理员·支线 firstSurprise 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstSurprise: "Haritada bazen balonlu sandıklar süzülür. Görünce dokunup al.",
       // 用途：女管理员通用·解锁乡村面包配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
       breadRecipe: 'Şimdilik tarifini öğrenelim, ekmek sonra. 「Araştırma」 sekmesinde 「Bir Kez Araştır」, 「Paketli Köy Ekmeği」 açılır.',
       // 用途：女管理员通用·首张订单待接受｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -584,6 +640,34 @@ export default {
       delegationTechPoints: 'İleri Araştırma Puanı için 「Çiftliği Sat」. 「İyileştirmeler」de 「Vardiya Süresi」ni seç, 「Yükselt」.',
     },
     male: {
+      // 用途：男管理员·支线 orderPlan 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      orderPlan: "Hatları ayırmak için kabul ettiğin siparişte 「Üretimi Planla」, sonra 「Planı Onayla」.",
+      // 用途：男管理员·支线 firstChallenge 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstChallenge: "「Meydan Okuma」 çıkınca al. Mal tamamsa 「Teslim Et」 düğmesine bas.",
+      // 用途：男管理员·支线 expeditionLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      expeditionLocked: "Sefer için 10 çeşit ham madde veya ara ürün gerek. Şimdilik {count} çeşit.",
+      // 用途：男管理员·支线 firstExpedition 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstExpedition: "「Sefer」 içinde 「Otomatik yükle」, yolunu seç ve 「Yola çık」. Dönüşte 「Ödülleri al」.",
+      // 用途：男管理员·支线 merchantLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      merchantLocked: "Ticaret kapalı. 「Satın Al」 altında 「Ticaret Koşulları」 bölümüne bak. İkisi de gerekli.",
+      // 用途：男管理员·支线 merchantTrade 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      merchantTrade: "Tüccarla iş yap. 「Alışı Onayla」 veya 「Satışı Onayla」 yeterli.",
+      // 用途：男管理员·支线 marketLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      marketLocked: "Depoda 「Piyasa」 için bu tur {value} üretim değerine ulaş. Üretmeye devam et.",
+      // 用途：男管理员·支线 marketSale 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      marketSale: "Depoda 「Piyasa」 ve 「Yükselen」 bölümüne bak. Stoktakilerden birini sat.",
+      // 用途：男管理员·支线 firstGift 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstGift: "「Yöneticiler」 içinde birini seç, 「Hediye Ver」 düğmesine bas. Eşyayı seçip tekrar 「Hediye Ver」.",
+      // 用途：男管理员·支线 returnReady 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      returnReady: "Karşılık hazır. 「Yöneticiler」 içinde profili aç ve 「Karşılığı Al」 düğmesine bas.",
+      // 用途：男管理员·支线 returnWait 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      returnWait: "Bugün hediye ver, yarın karşılığını al.",
+      // 用途：男管理员·支线 capsuleLack 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      capsuleLack: "100 kapsüle ulaşmadın. Karşılık ve balonlu sandıklardan biriktir.",
+      // 用途：男管理员·支线 firstCapsule 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstCapsule: "Hat çalışırken alttaki 「Hızlandır」 düğmesine bas. Miktarı seç ve yine 「Hızlandır」.",
+      // 用途：男管理员·支线 firstSurprise 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstSurprise: "Haritada balonlu sandık görürsen dokun, senin olsun.",
       // 用途：男管理员通用·解锁乡村面包配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
       breadRecipe: '「Paketli Köy Ekmeği」 tarifi açılacak, üretim sonra. 「Araştırma」 sekmesinde 「Bir Kez Araştır」.',
       // 用途：男管理员通用·首张订单待接受｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -903,9 +987,11 @@ export default {
       tech: '「İyileştirmeler」de 「{name}」 hazır. Etki ve fiyatı incele, 「Yükselt」.',
     },
   },
-  // 庄园管理员在角色管理、统计、出售庄园历史、图鉴、出售庄园、设置页的页面介绍。
+  // 庄园管理员在角色管理、成就、统计、出售庄园历史、图鉴、出售庄园、设置页的页面介绍。
   introductions: {
     robot: {
+      // 用途：机器人·成就页介绍（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      achievements: "Kayıt yüklendi. Kazanılan ve kalan başarıları inceleyin.",
       // 用途：机器人·角色管理页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
       managers: 'Liste hazır. Yakınlık, Bugünkü Dilek, hediye ve yönetici değiştirme burada.',
       // 用途：机器人·统计页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -920,6 +1006,8 @@ export default {
       settings: 'Ayarlar hazır. Ses ve Kayıt yönetilebilir.',
     },
     female: {
+      // 用途：女管理员·成就页介绍（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      achievements: "Tüm emeğini burada görürsün. Sıradaki hedefin de hemen belli olur.",
       // 用途：瑟菈·角色管理页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
       managers: 'Yakınlık ve Bugünkü Dilek burada. Hediye verebilir, yönetici değiştirebilirsin. Her birini zamanla tanırsın.',
       // 用途：瑟菈·统计页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -934,6 +1022,8 @@ export default {
       settings: 'Ses ve Kayıt burada. İstediğin gibi ayarla.',
     },
     male: {
+      // 用途：男管理员·成就页介绍（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      achievements: "İşte başarıların. Ne kaldı? Birini seç, ona odaklan.",
       // 用途：斐洛·角色管理页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
       managers: 'Önce kimi tanımak istersin? Yakınlık, Bugünkü Dilek, hediye ve yönetici değiştirme burada.',
       // 用途：斐洛·统计页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -950,6 +1040,8 @@ export default {
   },
   // 用途：页面介绍中额外标红的关键词，须与对应介绍正文中的写法一致（未出现的词不显示）｜上限：每项全角 6／半角 12
   introductionEmphasis: {
+    // 用途：成就页介绍额外标红词（管理员气泡）｜上限：每项全角 6／半角 12
+    achievements: [],
     managers: ['Yakınlık', 'Bugünkü Dilek', 'hediye', 'yönetici değiştir'],
     settings: ['Ses', 'Kayıt'],
     statistics: ['Üretim Durumu', 'Stok Değeri', 'Toplam Gelir'],

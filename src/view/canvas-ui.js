@@ -52,7 +52,8 @@ import { robotIntroLines, introLines, pageExplanation, taskExplanation, taskPage
 import { managerTaskGuide } from './manager-help.js';
 import { roboticLine, robotTaskPageLines } from './manager-dialogue.js';
 import {
-  renderWarehouse, renderCatalog, renderTasks, renderSettings, renderSaveActions, renderFarmSale, renderManagement,
+  objectiveIconKeys,
+  renderWarehouse, renderCatalog, renderTasks, renderAchievements, renderSettings, renderSaveActions, renderFarmSale, renderManagement,
 } from './management-pages.js';
 
 const palette = {
@@ -67,7 +68,7 @@ const pages = {
   鱼塘: (ui) => renderProduction(ui, 'F'), 矿洞: (ui) => renderProduction(ui, 'M'),
   料坊: (ui) => renderWorkshop(ui, 'I'), 工房: (ui) => renderWorkshop(ui, 'P'),
   仓库: renderWarehouse, 订单中心: renderOrders, 行脚商: renderMerchant, 研究: renderResearch, 经营: renderManagement,
-  角色管理: renderManagerDirectory, 统计: renderStatistics, 出售庄园历史: renderFarmSaleHistory,
+  角色管理: renderManagerDirectory, 成就: renderAchievements, 统计: renderStatistics, 出售庄园历史: renderFarmSaleHistory,
   图鉴: renderCatalog, 任务: renderTasks, 出售庄园: renderFarmSale, 设置: renderSettings,
 };
 const menuPages = Object.keys(pages);
@@ -75,7 +76,7 @@ const menuIcons = {
   [homePage]: 'menu-map', 田地: 'menu-field', 畜牧: 'menu-livestock', 鱼塘: 'menu-fish', 矿洞: 'menu-mine',
   料坊: 'menu-processing', 工房: 'menu-refining', 仓库: 'menu-warehouse', 订单中心: 'menu-orders', 行脚商: 'menu-merchant',
   研究: 'menu-research', 经营: 'menu-operations', 图鉴: 'menu-catalog', 任务: 'menu-tasks',
-  角色管理: 'manager-directory', 统计: 'statistics', 出售庄园历史: 'sale-history',
+  角色管理: 'manager-directory', 成就: 'menu-achievements', 统计: 'statistics', 出售庄园历史: 'sale-history',
   出售庄园: 'menu-farm-sale', 设置: 'menu-settings',
 };
 const estateDestinations = {
@@ -104,7 +105,7 @@ for (const [id, item] of Object.entries(data.items)) {
 }
 const techIconPaths = new Map(Object.entries(techArt).map(([key, id]) => [id, `ui-icons/tech/${key}.webp`]));
 const uiIconKeys = new Set([...Object.keys(drawnIcons), ...techIconPaths.keys(), 'nav-menu', 'nav-workshop', 'nav-warehouse', 'nav-research',
-  ...Object.values(menuIcons), 'menu-language', 'menu-save',
+  ...Object.values(menuIcons), ...objectiveIconKeys, 'menu-language', 'menu-save', 'task-surprise',
   'nav-catalog', 'facility-field', 'facility-empty-field',
   'mining-tab', 'facility-empty-mine',
   'facility-hen', 'facility-empty-barn', 'facility-fish', 'facility-empty-pond', 'facility-mill',
@@ -2442,7 +2443,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
 
   function defaultParent(page) {
-    const parent = ['图鉴', '出售庄园', '角色管理', '统计', '出售庄园历史'].includes(page) ? '经营' : homePage;
+    const parent = ['图鉴', '出售庄园', '角色管理', '成就', '统计', '出售庄园历史'].includes(page) ? '经营' : homePage;
     return {
       page: parent, local: copyViewState(locals[parent]), modal: undefined,
       parent: parent === homePage ? undefined : defaultParent(parent), epoch: navigationEpoch,
@@ -3209,12 +3210,12 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         mount(treeHeight);
         cursor += treeHeight;
       },
-      heading(value, { aside, asideNoWrap = false, style, size = style === 'production' ? 27 : 22, marketRate } = {}) {
+      heading(value, { aside, asideNoWrap = false, style, size = style === 'production' ? 27 : 22, marketRate, maxLines } = {}) {
         const clearance = options.headingClearance;
         const headingWidth = clearance && cursor < clearance.bottom
           ? Math.max(1, Math.min(width, clearance.right - x)) : width;
         if (aside == null) {
-          const t = marketLabel(parent, value, x, cursor + 2, headingWidth, marketRate, { size: size * scale(), weight: '800' });
+          const t = marketLabel(parent, value, x, cursor + 2, headingWidth, marketRate, { size: size * scale(), weight: '800', maxLines });
           cursor += t.height + 11;
           return;
         }
@@ -5538,6 +5539,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
 
   function pageHasManagerReturn(world, page) {
+    if (page === '成就') return false;
     const role = managerPages[page];
     return Boolean(role && managerStatus(world, role)?.claim ||
       page === '角色管理' && managerStatus(world, 'robot')?.claim);
@@ -6375,11 +6377,17 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
 
     const width = Math.min(288, Math.max(1, right - layout.inset.left - 8));
     const x = right - width;
-    const columns = width >= 270 ? 3 : width >= 152 ? 2 : 1;
+    const columns = 4;
     const padding = 6;
     const rowHeight = 64;
-    const gridRows = Math.ceil((menuPages.length - 1) / columns);
-    const contentHeight = (gridRows + 1) * rowHeight + padding * 2;
+    const entries = [
+      ...menuPages.filter((page) => page !== '设置').map((page) => ({ page, icon: menuIcons[page] })),
+      { icon: 'menu-language', labelKey: 'language.menu', open: openLanguageDialog },
+      { icon: 'menu-save', labelKey: 'management.settings.saves', open: openSaveDialog },
+      { page: '设置', icon: menuIcons.设置 },
+    ];
+    const gridRows = Math.ceil(entries.length / columns);
+    const contentHeight = gridRows * rowHeight + padding * 2;
     const height = Math.max(1, Math.min(contentHeight, frame.height - layout.inset.bottom - 8 - y));
     panel(layer, x, y, width, height, palette.card, palette.border, 11);
 
@@ -6391,25 +6399,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     layer.addChild(viewport);
     viewport.addChild(body, mask);
     body.mask = mask;
-    const columnWidth = Math.max(1, (width - padding * 2 - (height < contentHeight ? 6 : 0)) / columns);
-    const iconSize = Math.min(32, Math.max(1, columnWidth - 8));
-    const labelSize = Math.min(14, Math.max(6, (columnWidth - 8) / 4));
-    const gridPages = menuPages.filter((page) => page !== '设置');
-    const settingsEntry = { page: '设置', icon: menuIcons.设置 };
-    const lastRowEntries = [
-      { icon: 'menu-language', labelKey: 'language.menu', open: openLanguageDialog },
-      { icon: 'menu-save', labelKey: 'management.settings.saves', open: openSaveDialog },
-      settingsEntry,
-    ];
-    const entries = [...gridPages.map((page) => ({ page, icon: menuIcons[page] })), ...lastRowEntries];
+    const tileWidth = Math.max(1, (width - padding * 2 - (height < contentHeight ? 6 : 0)) / columns);
+    const iconSize = Math.min(32, Math.max(1, tileWidth - 8));
+    const labelSize = Math.min(14, Math.max(6, (tileWidth - 8) / 4));
     for (const [index, { page, icon, labelKey, open }] of entries.entries()) {
-      const slot = index - gridPages.length;
-      const lastRow = slot >= 0;
-      const tileWidth = lastRow ? columnWidth * columns / lastRowEntries.length : columnWidth;
       const tile = new Container();
       tile.label = icon;
-      tile.position.set(x + padding + (lastRow ? slot * tileWidth : (index % columns) * columnWidth),
-        padding + (lastRow ? gridRows : Math.floor(index / columns)) * rowHeight);
+      tile.position.set(x + padding + (index % columns) * tileWidth,
+        padding + Math.floor(index / columns) * rowHeight);
       body.addChild(tile);
       const focused = navigationMenu.focusIndex === controls.length;
       const surface = panel(tile, 2, 2, Math.max(1, tileWidth - 4), rowHeight - 4,
@@ -6509,7 +6506,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         let bubble;
         let contentHeight;
         if (source.message && typeof source.message === 'object') {
-          // Reward toasts: leading text, then each group's label (「订单奖励」「任务奖励」) and icon + amount items.
+          // Reward toasts: leading text, then each group's label and icon + amount items.
           const { text, rewards } = source.message;
           bubble = layer.addChild(new Container());
           bubble.eventMode = 'none';

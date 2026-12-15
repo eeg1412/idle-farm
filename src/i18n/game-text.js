@@ -16,7 +16,9 @@ const sourceKeys = {
   复合: 'mixed',
   经营: 'management',
   市场: 'market',
-  行脚商: 'merchant',
+  行脚商: 'merchantTech',
+  行商: 'merchant',
+  角色: 'managers',
   订单: 'orders',
 };
 
@@ -62,4 +64,12 @@ export function objectiveTitle(task, entry = task.id) {
 // The target is formatted the same way the task card formats `required`.
 export function objectiveCondition(task, entry = task.id) {
   return t(`game.objective.${entry}.condition`, { target: compact(task.required) });
+}
+
+export function dailyTaskTitle(task) {
+  return t(`game.daily.${task.id}.title`, { target: compact(task.target) });
+}
+
+export function dailyTaskCondition(task) {
+  return t(`game.daily.${task.id}.condition`, { target: compact(task.target) });
 }

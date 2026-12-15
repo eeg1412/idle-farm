@@ -47,6 +47,8 @@ export default {
   management: "Gestion",
   // 用途：右上菜单格子名称、顶栏页名｜上限：全角 6／半角 10
   managers: "Personnel",
+  // 用途：右上菜单格子、成就页顶栏｜上限：菜单全角 6／半角 10，顶栏全角 7／半角 14
+  achievements: "Succès",
   // 用途：右上菜单格子名称、顶栏页名｜上限：全角 6／半角 10
   statistics: "Statistiques",
   // 用途：右上菜单格子名称、顶栏页名｜上限：全角 6／半角 10
@@ -58,7 +60,7 @@ export default {
   // 用途：右上菜单格子名称、顶栏页名｜上限：全角 6／半角 10
   tasks: "Tâches",
   // 用途：任务页签（2 个分段按钮，每格文字区约 143px，23px 字）｜上限：全角 6／半角 11
-  tasksActive: "En cours",
+  tasksActive: "Actuelles",
   // 用途：任务页签（2 个分段按钮，每格文字区约 143px，23px 字）｜上限：全角 6／半角 11
   tasksDone: "Terminées",
   // 用途：右上菜单最后一行半行格名称、顶栏页名｜上限：全角 7／半角 14

@@ -1,0 +1,138 @@
+{
+  "generator": "image_gen",
+  "transparent_background": true,
+  "grid": "3 × 3, row-major, null = unused",
+  "sheets": [
+    {
+      "name": "objectives-01",
+      "references": [
+        "assets/source/ui-icons/menu-entries.png"
+      ],
+      "ids": [
+        "orders10",
+        "orders100",
+        "orders500",
+        "orders2000",
+        "challenge5",
+        "challenge20",
+        "challenge50",
+        "dailyOrders",
+        "bonus"
+      ],
+      "prompt": "Use case: style-transfer. Draw an expansion for the pixel art menu icon pack in reference 1. Replace ALL its subjects and change the grid to EXACTLY THREE columns and THREE rows of equal squares on a SQUARE transparent PNG. Each is its own isolated compact sprite. Use reference 1 only for art style, outline thickness, colors, materials, pixel density. Draw authentic chunky hard-edged step pixels as if each sprite was painted at 32x32 then nearest-neighbor enlarged. Dark espresso brown 1 pixel contour, warm highlights upper left, vibrant reds, honey gold, emerald and azure accents, 3 tones per material. Crisp bold silhouettes and strong contrast legible at tiny scale. No smoothed curves or gradients. No writing, letters, numerals, logos, labels, frames, backplates, floor, cast shadows, glows, connecting marks or drawn grid. Real alpha, no checkerboard. Equal spacing is critical. Center each icon at x=16.67%,50%,83.33% and y=16.67%,50%,83.33%. Each sprite occupies just 74% of its own square cell. Leave generous empty transparent margins around each one. Every item is a different hand drawn unique design, no repetitions.\nTop left: Cream folded order envelope with round red wax seal.\nTop center: Bundle of stacked parchment orders bound with green cord.\nTop right: Heaped wooden delivery crate of rolled scrolls and sealed parcels.\nMiddle left: Fully loaded red royal postal coach, gold trim, wheels, parcels strapped on roof.\nMiddle center: Bronze star medal pinned to a kraft parcel.\nMiddle right: Silver winged metal parcel coffer with blue star clasp.\nBottom left: Grand crowned open gold casket with a red star-shaped crystal rising from it.\nBottom center: White carrier pigeon in flight carrying a rolled order tied in red.\nBottom right: All-clear prize: bursting open purple ribboned gold gift box with three gold stars rising."
+    },
+    {
+      "name": "objectives-02",
+      "references": [
+        "assets/source/ui-icons/menu-entries.png"
+      ],
+      "ids": [
+        "expedition1",
+        "expedition10",
+        "expedition50",
+        "expedition200",
+        "merchant10",
+        "merchant100",
+        "merchant500",
+        "dailyMerchant",
+        "dailyExpedition"
+      ],
+      "prompt": "Use case: style-transfer. Draw an expansion for the pixel art menu icon pack in reference 1. Replace ALL its subjects and change the grid to EXACTLY THREE columns and THREE rows of equal squares on a SQUARE transparent PNG. Each is its own isolated compact sprite. Use reference 1 only for art style, outline thickness, colors, materials, pixel density. Draw authentic chunky hard-edged step pixels as if each sprite was painted at 32x32 then nearest-neighbor enlarged. Dark espresso brown 1 pixel contour, warm highlights upper left, vibrant reds, honey gold, emerald and azure accents, 3 tones per material. Crisp bold silhouettes and strong contrast legible at tiny scale. No smoothed curves or gradients. No writing, letters, numerals, logos, labels, frames, backplates, floor, cast shadows, glows, connecting marks or drawn grid. Real alpha, no checkerboard. Equal spacing is critical. Center each icon at x=16.67%,50%,83.33% and y=16.67%,50%,83.33%. Each sprite occupies just 74% of its own square cell. Leave generous empty transparent margins around each one. Every item is a different hand drawn unique design, no repetitions.\nTop left: Scuffed leather hiking boot with a tiny sprig of grass.\nTop center: Tied green rucksack with bedroll and rope.\nTop right: Pack donkey laden with saddlebags, side profile.\nMiddle left: Grand white-sailed expedition ship with rolled maps and red pennant.\nMiddle center: Small open brown merchant satchel showing its gold coins.\nMiddle right: Two laden wicker panniers of produce hanging on a wooden yoke.\nBottom left: Large ornate traveling merchant wagon with striped roof and rugs.\nBottom center: Merchant trade: gold balance scales with apple and coin in opposite pans.\nBottom right: Embark: furled map behind a brass telescope pointing skyward."
+    },
+    {
+      "name": "objectives-03",
+      "references": [
+        "assets/source/ui-icons/menu-entries.png",
+        "public/art/estate/surprise-balloon-red.webp",
+        "public/wiki/icons/time-capsule.webp"
+      ],
+      "ids": [
+        "marketSale10",
+        "marketSale100",
+        "marketSale500",
+        "capsule10k",
+        "capsule100k",
+        "capsule1m",
+        "surprise10",
+        "surprise100",
+        "surprise500"
+      ],
+      "prompt": "Use case: style-transfer. Draw an expansion for the pixel art menu icon pack in reference 1. Replace ALL its subjects and change the grid to EXACTLY THREE columns and THREE rows of equal squares on a SQUARE transparent PNG. Each is its own isolated compact sprite. Use reference 1 only for art style, outline thickness, colors, materials, pixel density. Draw authentic chunky hard-edged step pixels as if each sprite was painted at 32x32 then nearest-neighbor enlarged. Dark espresso brown 1 pixel contour, warm highlights upper left, vibrant reds, honey gold, emerald and azure accents, 3 tones per material. Crisp bold silhouettes and strong contrast legible at tiny scale. No smoothed curves or gradients. No writing, letters, numerals, logos, labels, frames, backplates, floor, cast shadows, glows, connecting marks or drawn grid. Real alpha, no checkerboard. Equal spacing is critical. Center each icon at x=16.67%,50%,83.33% and y=16.67%,50%,83.33%. Each sprite occupies just 74% of its own square cell. Leave generous empty transparent margins around each one. Every item is a different hand drawn unique design, no repetitions. Reference 2 is the farm balloon, reference 3 the small turquoise time capsule with brass ends and an hourglass symbol. Use these only where described.\nTop left: A red apple and a single angled gold coin with a small rising green arrow.\nTop center: Tall ascending staircase made of three stacks of coins behind a basket of oranges.\nTop right: Grand green striped market hall with a mighty soaring gold arrow forming its roofline.\nMiddle left: One turquoise time capsule standing upright, hourglass emblem, golden end caps, dissolving into flecks at bottom.\nMiddle center: Twin time capsules tipping out of a blue leather pouch.\nMiddle right: Ornate golden clockwork wheel with a transparent turquoise flowing hourglass at its core, capsules as spokes.\nBottom left: A red and a yellow balloon tied side by side on a small flying wooden parcel.\nBottom center: Triangular bouquet of red, green and blue balloons lifting a wicker basket spilling gold.\nBottom right: Grand patchwork hot air balloon with a scarlet and gold striped envelope and big treasure chest gondola."
+    },
+    {
+      "name": "objectives-04",
+      "references": [
+        "assets/source/ui-icons/menu-entries.png"
+      ],
+      "ids": [
+        "affinityAny5",
+        "affinityAny10",
+        "affinityAll5",
+        "affinityAll10",
+        "daily7",
+        "daily30",
+        "daily100",
+        "daily365",
+        "fourSectorProduct"
+      ],
+      "prompt": "Use case: style-transfer. Draw an expansion for the pixel art menu icon pack in reference 1. Replace ALL its subjects and change the grid to EXACTLY THREE columns and THREE rows of equal squares on a SQUARE transparent PNG. Each is its own isolated compact sprite. Use reference 1 only for art style, outline thickness, colors, materials, pixel density. Draw authentic chunky hard-edged step pixels as if each sprite was painted at 32x32 then nearest-neighbor enlarged. Dark espresso brown 1 pixel contour, warm highlights upper left, vibrant reds, honey gold, emerald and azure accents, 3 tones per material. Crisp bold silhouettes and strong contrast legible at tiny scale. No smoothed curves or gradients. No writing, letters, numerals, logos, labels, frames, backplates, floor, cast shadows, glows, connecting marks or drawn grid. Real alpha, no checkerboard. Equal spacing is critical. Center each icon at x=16.67%,50%,83.33% and y=16.67%,50%,83.33%. Each sprite occupies just 74% of its own square cell. Leave generous empty transparent margins around each one. Every item is a different hand drawn unique design, no repetitions.\nTop left: A single pink heart emerging from a letter envelope.\nTop center: One large ruby heart cradled in a golden laurel wreath.\nTop right: A group of three colorful smiling farmhands shoulder to shoulder with a heart between them.\nMiddle left: Grand heart-shaped flower wreath around a circle of joined hands.\nMiddle center: A tear-off calendar leaf with a green check and rolled top.\nMiddle right: A thick ring-bound standing desk calendar with a golden sun on front.\nBottom left: A fluttering red pennant with a golden check above a stack of used calendars.\nBottom center: A royal calendar medallion with four seasonal petals: leaf, sun, maple, snowflake, surrounding a golden check.\nBottom right: A sealed square gift hamper packed with four farm goods: golden wheat ear, white egg, blue fish, purple ore crystal."
+    },
+    {
+      "name": "objectives-05",
+      "references": [
+        "assets/source/ui-icons/menu-entries.png"
+      ],
+      "ids": [
+        "lineExpansion10",
+        "lineExpansion100",
+        "lineExpansion300",
+        "lineExpansion600",
+        "orderPlans10",
+        "orderPlans100",
+        "orderPlans500",
+        "dailyResearch",
+        "dailyUpgrade"
+      ],
+      "prompt": "Use case: style-transfer. Draw an expansion for the pixel art menu icon pack in reference 1. Replace ALL its subjects and change the grid to EXACTLY THREE columns and THREE rows of equal squares on a SQUARE transparent PNG. Each is its own isolated compact sprite. Use reference 1 only for art style, outline thickness, colors, materials, pixel density. Draw authentic chunky hard-edged step pixels as if each sprite was painted at 32x32 then nearest-neighbor enlarged. Dark espresso brown 1 pixel contour, warm highlights upper left, vibrant reds, honey gold, emerald and azure accents, 3 tones per material. Crisp bold silhouettes and strong contrast legible at tiny scale. No smoothed curves or gradients. No writing, letters, numerals, logos, labels, frames, backplates, floor, cast shadows, glows, connecting marks or drawn grid. Real alpha, no checkerboard. Equal spacing is critical. Center each icon at x=16.67%,50%,83.33% and y=16.67%,50%,83.33%. Each sprite occupies just 74% of its own square cell. Leave generous empty transparent margins around each one. Every item is a different hand drawn unique design, no repetitions.\nTop left: Single wooden toothed gear with a green sprout.\nTop center: Pair of meshed bronze gears holding a tiny windmill.\nTop right: A small production workshop with waterwheel and brick chimney.\nMiddle left: An elaborate complex of twin factories with conveyor belt spilling wooden crates.\nMiddle center: Production planning: a rolled blue blueprint and diagonal pencil.\nMiddle right: An open parchment production ledger with connected square nodes and a green gear.\nBottom left: Dispatch desk with a multi-branch wooden direction post rising from a pile of order scrolls, gold gear on front.\nBottom center: Research: bubbling turquoise laboratory flask on a closed violet book.\nBottom right: Upgrade: a chunky wooden mallet crossed with a steel wrench behind a green up-arrow."
+    },
+    {
+      "name": "objectives-06",
+      "references": [
+        "assets/source/ui-icons/menu-entries.png",
+        "public/wiki/icons/time-capsule.webp"
+      ],
+      "ids": [
+        "returnGifts10",
+        "returnGifts100",
+        "returnGifts365",
+        "dailySell",
+        "dailyMarket",
+        "dailyCapsules",
+        "dailyGift",
+        "dailyReturn",
+        null
+      ],
+      "prompt": "Use case: style-transfer. Draw an expansion for the pixel art menu icon pack in reference 1. Replace ALL its subjects and change the grid to EXACTLY THREE columns and THREE rows of equal squares on a SQUARE transparent PNG. Each is its own isolated compact sprite. Use reference 1 only for art style, outline thickness, colors, materials, pixel density. Draw authentic chunky hard-edged step pixels as if each sprite was painted at 32x32 then nearest-neighbor enlarged. Dark espresso brown 1 pixel contour, warm highlights upper left, vibrant reds, honey gold, emerald and azure accents, 3 tones per material. Crisp bold silhouettes and strong contrast legible at tiny scale. No smoothed curves or gradients. No writing, letters, numerals, logos, labels, frames, backplates, floor, cast shadows, glows, connecting marks or drawn grid. Real alpha, no checkerboard. Equal spacing is critical. Center each icon at x=16.67%,50%,83.33% and y=16.67%,50%,83.33%. Each sprite occupies just 74% of its own square cell. Leave generous empty transparent margins around each one. Every item is a different hand drawn unique design, no repetitions. Reference 2 shows the cyan time capsule.\nTop left: A ribbon-wrapped little blue favor bag with a heart-shaped tag.\nTop center: A wicker hamper overflowing with flowers and gift boxes, loop handle, red bow.\nTop right: A lavish tiered pyramid of many different presents topped by an ornate heart crown.\nMiddle left: Warehouse sale: a slatted wooden crate tipping gold coins out.\nMiddle center: Market sale: a chunky green rising zigzag arrow crossing a big golden coin.\nMiddle right: Time use: a tilted cyan and gold capsule splitting open, glowing sand spilling out.\nBottom left: Send gift: hand offering a small red ribboned cream parcel to the right.\nBottom center: Receive gift: lavender wrapped gift descending on a white parachute.\nBottom right: EMPTY transparent bottom right cell, absolutely no artwork in this cell."
+    },
+    {
+      "name": "objectives-07",
+      "references": [
+        "assets/source/ui-icons/menu-entries.png",
+        "public/art/estate/surprise-balloon-red.webp",
+        "public/wiki/icons/time-capsule.webp"
+      ],
+      "ids": [
+        "orderPlan",
+        "firstChallenge",
+        "firstExpedition",
+        "merchantTrade",
+        "marketSale",
+        "firstGift",
+        "firstReturnGift",
+        "firstCapsule",
+        "firstSurprise"
+      ],
+      "prompt": "Use case: style-transfer. Draw an expansion for the pixel art menu icon pack in reference 1. Replace ALL its subjects and change the grid to EXACTLY THREE columns and THREE rows of equal squares on a SQUARE transparent PNG. Each is its own isolated compact sprite. Use reference 1 only for art style, outline thickness, colors, materials, pixel density. Draw authentic chunky hard-edged step pixels as if each sprite was painted at 32x32 then nearest-neighbor enlarged. Dark espresso brown 1 pixel contour, warm highlights upper left, vibrant reds, honey gold, emerald and azure accents, 3 tones per material. Crisp bold silhouettes and strong contrast legible at tiny scale. No smoothed curves or gradients. No writing, letters, numerals, logos, labels, frames, backplates, floor, cast shadows, glows, connecting marks or drawn grid. Real alpha, no checkerboard. Equal spacing is critical. Center each icon at x=16.67%,50%,83.33% and y=16.67%,50%,83.33%. Each sprite occupies just 74% of its own square cell. Leave generous empty transparent margins around each one. Every item is a different hand drawn unique design, no repetitions. Reference 2 is the farm balloon, reference 3 the small turquoise time capsule with brass ends and an hourglass symbol. Use these only where described.\nTop left: A wooden clip board with colored schedule bars and a brass cog on its corner.\nTop center: First challenge: bright red pennant planted in a sealed shipping box.\nTop right: A brass compass with a red needle on an unfolded trail map.\nMiddle left: A pair of hands exchanging one bright coin for a small pear.\nMiddle center: A basket of red berries with a rising arrow-shaped price tag hanging from the handle.\nMiddle right: A bunch of pink daisies wrapped in kraft paper and tied with green twine.\nBottom left: An open pale blue jewelry case showing a heart-shaped cookie inside.\nBottom center: A turquoise and brass time capsule tipped on a slant nestled in a pair of new green leaves.\nBottom right: First surprise: an open wooden chest full of coins with a small red balloon floating off to its upper left attached by a loose curving string."
+    }
+  ]
+}

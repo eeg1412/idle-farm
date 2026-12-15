@@ -57,8 +57,10 @@ test('old records keep previous receipts and qualities while market and ordinary
   imported.wallAnchorMs = wall + 2 * hour;
   assert.equal(updateWorldWallTime(imported, wall + 2 * hour), 0);
   assert.equal(imported.basicResearchPoints, 0n);
-  for (const task of objectives(imported).long.filter(({ id }) => completed.includes(id))) {
-    assert.deepEqual([task.done, task.rewarded, task.current >= task.required], [true, true, true]);
+  const { achievements } = objectives(imported);
+  for (const receipt of completed) {
+    const goal = achievements.find(({ id }) => id === receipt);
+    assert.deepEqual([goal.done, goal.rewarded, goal.current >= goal.required], [true, true, true], receipt);
   }
   assert.ok(settleTaskRewards(imported).ids.every((id) => !completed.includes(id)));
   const assigned = initializeAccountSeed(imported);
@@ -86,11 +88,15 @@ test('full technology pays at 2987 only once and preserves an older receipt', ()
   const claimed = structuredClone(world);
   claimed.taskRewards.push(fullTechId);
   assert.ok(upgradeTech(claimed, 'cropLines', offer));
+  // The final line level also completes a separate achievement, even with an old full-tech receipt.
+  assert.deepEqual(settleTaskRewards(claimed).ids, ['lineExpansion600']);
   assert.deepEqual(settleTaskRewards(claimed).ids, []);
   assert.equal(claimed.coins, before);
   assert.ok(upgradeTech(world, 'cropLines', offer));
-  assert.deepEqual(settleTaskRewards(world), { ids: [fullTechId], coins: 18_000_000n, researchPoints: 0n, basicResearchPoints: 1_000n,
-    capsules: 20_000n, capsuleOverflow: 0n });
+  const achievement = { ids: [fullTechId, 'lineExpansion600'], coins: 18_000_000n, researchPoints: 0n,
+    basicResearchPoints: 1_000n + 1_000n, capsules: 20_000n + 8_000n };
+  assert.deepEqual(settleTaskRewards(world), { ...achievement, capsuleOverflow: 0n, achievement,
+    task: { ids: [], coins: 0n, researchPoints: 0n, basicResearchPoints: 0n, capsules: 0n } });
   assert.equal(world.coins - before, 18_000_000n);
   assert.equal(settleTaskRewards(world).coins, 0n);
 
@@ -114,7 +120,7 @@ test('full technology pays at 2987 only once and preserves an older receipt', ()
   delete old.tech.orderPremium;
   old.coins = String(before + 6_900_000n);
   const imported = decodeWorldRecord(old);
-  const goal = objectives(imported).long.find(({ id }) => id === fullTechId);
+  const goal = objectives(imported).achievements.find(({ id }) => id === fullTechId);
   assert.deepEqual([goal.done, goal.rewarded], [true, true]);
   assert.equal(settleTaskRewards(imported).coins, 0n);
   assert.equal(imported.coins, before + 6_900_000n);

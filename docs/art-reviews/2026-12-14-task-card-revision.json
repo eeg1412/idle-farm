@@ -1,0 +1,2402 @@
+{
+  "date": "2026-12-14",
+  "scope": "42 张成就、11 张每日任务、1 张每日全清重画，加 1 张矿业加工支线新图。上版风格被用户退回。",
+  "review": "逐张人工比对原稿、PNG、WebP、88px 卡底、96px 原尺寸和 288px 最近邻放大。逐项通过仅指当前源图、导出技术规格、静态画面及卡片尺寸辨识。",
+  "runtime": "未验证游戏运行与真实循环体验",
+  "userAcceptance": "本版待用户确认",
+  "rejections": [],
+  "storage": "证据图仅本地保存",
+  "regenerate": "node assets/source/ui-icons/export-card-v2.mjs --review",
+  "recheck": "重建后 SHA-256 不同须重审。映射、位置、底色或显示尺寸变化须重审使用效果。",
+  "bounds16": "Alpha ≥ 16 区域，左上为零，按左、上、右、下记录含边界像素坐标。cell 为按行从 1 开始的格序，grid 为行数、列数。",
+  "referenceOrder": [
+    {
+      "path": "public/ui-icons/task-process.webp",
+      "sha256": "00095db7b13e519971fbb6d8cbef8cafa77451986b2727f985a539e2fa96a5bd",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "bounds16": [
+        8,
+        9,
+        87,
+        85
+      ]
+    },
+    {
+      "path": "public/ui-icons/task-product.webp",
+      "sha256": "1d1e29802e713fa8b714d9e439b700605afa23e6f93fbe01b1540d81c77e2758",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "bounds16": [
+        8,
+        12,
+        87,
+        83
+      ]
+    },
+    {
+      "path": "public/ui-icons/sale-retain.webp",
+      "sha256": "29da367ec611429ff5b2f6ebe39d825fc5b1e76075d8d22a636e4ec9c2a679c3",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "bounds16": [
+        8,
+        12,
+        87,
+        82
+      ]
+    },
+    {
+      "path": "public/ui-icons/nav-research.webp",
+      "sha256": "c653a954ed988cddd52606423bf5be9ca737bf31c8a1be9be0920344f0770811",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "bounds16": [
+        8,
+        16,
+        87,
+        79
+      ]
+    },
+    {
+      "path": "public/ui-icons/nav-warehouse.webp",
+      "sha256": "f881c3b958e49543069f8877097e29787da16fbe497ef211aa1969ee93d205d0",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "bounds16": [
+        8,
+        11,
+        87,
+        83
+      ]
+    }
+  ],
+  "identityOnly": [
+    {
+      "path": "public/wiki/icons/time-capsule.webp",
+      "sha256": "94f4c23607b1744e71b5701f4a41f4ff0c509bea9daef60183623a6e62236fb6",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "bounds16": [
+        17,
+        20,
+        79,
+        74
+      ]
+    },
+    {
+      "path": "public/art/estate/surprise-balloon-red.webp",
+      "sha256": "c122bb1f93b246f7498b4d2f1fdb918a0158bdbcf6206b94bb69aaccd9f141e3",
+      "width": 96,
+      "height": 144,
+      "format": "webp",
+      "hasAlpha": true,
+      "bounds16": [
+        17,
+        14,
+        78,
+        128
+      ]
+    }
+  ],
+  "generator": {
+    "path": "assets/source/ui-icons/export-card-v2.mjs",
+    "sha256": "15ea1a73c1d4368c3d3e6a49babfa9cc400638b4a1e7c1278dbfb7bf5cff4edc"
+  },
+  "manifests": [
+    {
+      "path": "assets/source/ui-icons/card-v2-a.json",
+      "sha256": "d803444b926718901cf013442646200376bae04582f53bdee9c577d38955910a"
+    },
+    {
+      "path": "assets/source/ui-icons/card-v2-b.json",
+      "sha256": "a13206b1c2dabca6dee7baf5bfda200fce00a07fac466ddcd7985cd7054e7dae"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "assets/source/ui-icons/reviews/card-v2/card-v2-01-88.png",
+      "sha256": "c1dc0e2ba239218f5b346e848d188a058edf18435e24c9b5b98caf3b4e0e1d57",
+      "width": 520,
+      "height": 416,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/card-v2/card-v2-01-96.png",
+      "sha256": "eb72d450e9355f97bd132a7c158d22486c898ac2dbc4dbeb37c8e2129d7ba07b",
+      "width": 560,
+      "height": 448,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/card-v2/card-v2-01-288.png",
+      "sha256": "8c94d562a4e594fd2372e55ab0e9c5c4b53bc7382f9d827254f92cf0d1c4eb10",
+      "width": 1520,
+      "height": 1216,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/card-v2/card-v2-02-88.png",
+      "sha256": "b8820f4d70dc2fdda9347387be4c2a9beaa312355662b945c521461953816f98",
+      "width": 520,
+      "height": 416,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/card-v2/card-v2-02-96.png",
+      "sha256": "350466d771c285545619a8724e2a6f423ffccb17291a4e7af1197d23337f387d",
+      "width": 560,
+      "height": 448,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/card-v2/card-v2-02-288.png",
+      "sha256": "69c4c2f45bfad1dcdb2f5df7c0d0917d37b555053f688da505206cec454be7c7",
+      "width": 1520,
+      "height": 1216,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/card-v2/card-v2-03-88.png",
+      "sha256": "6dd70426568c39079c72fa95a1b1977aa61a532f00782233f0608d15a6f2a3d2",
+      "width": 520,
+      "height": 416,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/card-v2/card-v2-03-96.png",
+      "sha256": "8100dcdff81d2698ee91d363f72907df58a3e17007eb9cf0ab7116e37422ba0e",
+      "width": 560,
+      "height": 448,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/card-v2/card-v2-03-288.png",
+      "sha256": "1b0658cb1181838a889d8ebc7e9e9e9fe973acacca4dab5eae0b522aa69c8f65",
+      "width": 1520,
+      "height": 1216,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/card-v2/card-v2-04-88.png",
+      "sha256": "b63a5ba9cca952cb230ba37786045e7fc525ca210eff22550ac49fd80e8bd0c0",
+      "width": 520,
+      "height": 416,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/card-v2/card-v2-04-96.png",
+      "sha256": "d35533902ce4cbd6e403828c7e309f384d40484e12e4ead6ffc2a3e194579da4",
+      "width": 560,
+      "height": 448,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/card-v2/card-v2-04-288.png",
+      "sha256": "bb06b6db0d316bb6add162532ea64c4bfa5d01fffabbc8d791327b14e21b4dc8",
+      "width": 1520,
+      "height": 1216,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/card-v2/card-v2-05-88.png",
+      "sha256": "0fd9d93cf8a405fd6dc929a1b134400b75a98c28c3070f6e89db0d9ae179ebd0",
+      "width": 520,
+      "height": 416,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/card-v2/card-v2-05-96.png",
+      "sha256": "bab9af469c11dbe6587fbbbc4b94eba25cab4d28b3939c52effd99d6882baabb",
+      "width": 560,
+      "height": 448,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/card-v2/card-v2-05-288.png",
+      "sha256": "1191679ff10bbd15c38192b479fa7de55138a6ec184e7da8e4f29a1572b808a8",
+      "width": 1520,
+      "height": 1216,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/card-v2/card-v2-06-88.png",
+      "sha256": "7f46145cbeb17b0448db98ec8d1e53f4a655a013cc1f54306c58e063c0b6a185",
+      "width": 520,
+      "height": 312,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/card-v2/card-v2-06-96.png",
+      "sha256": "2e6b1039196eecc602020deaf1ef6ec390949c99a6ba872051932ca1336f30da",
+      "width": 560,
+      "height": 336,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/card-v2/card-v2-06-288.png",
+      "sha256": "05dc3a105731ff65d1c3414025ec495bef1778c7d24690baa1efa913beaf635c",
+      "width": 1520,
+      "height": 912,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/card-v2/overview.png",
+      "sha256": "5dd6db816eb32944fbdd5e3597872f1f5e93eba778000766187ab0560d3c50bb",
+      "width": 1232,
+      "height": 560,
+      "format": "png",
+      "hasAlpha": true
+    }
+  ],
+  "batch": [
+    {
+      "name": "card-v2-01",
+      "raw": {
+        "path": "assets/source/ui-icons/raw/card-v2-01.png",
+        "sha256": "d1fd63420909e1adfa57b18d22c4543318dd176e5e973f6b4d9c79b80e749004",
+        "width": 1254,
+        "height": 1254,
+        "format": "png",
+        "hasAlpha": true
+      },
+      "grid": [
+        3,
+        3
+      ],
+      "manifest": "card-v2-a.json",
+      "evidence": [
+        "assets/source/ui-icons/reviews/card-v2/card-v2-01-88.png",
+        "assets/source/ui-icons/reviews/card-v2/card-v2-01-96.png",
+        "assets/source/ui-icons/reviews/card-v2/card-v2-01-288.png"
+      ],
+      "cards": [
+        {
+          "id": "orders10",
+          "use": "成就",
+          "key": "objectives/orders10",
+          "cell": 1,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/orders10.png",
+            "sha256": "8f88fd3efee5371c14f8bbe3acb41df47f256e0eacfd5a210690755e3a7d8b87",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              11,
+              90,
+              83
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/orders10.webp",
+            "sha256": "436e7ae3eb981d0bd736a4ed364407eaa3e81fec9c328b509aa3107e0a872186",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              11,
+              90,
+              83
+            ]
+          },
+          "review": "通过",
+          "observation": "一个牛皮纸包，绳结压住红蜡封信，折角有明暗。"
+        },
+        {
+          "id": "orders100",
+          "use": "成就",
+          "key": "objectives/orders100",
+          "cell": 2,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/orders100.png",
+            "sha256": "49f3bcb528404541bf16d2c6794e39e0c9cfbd4f54b13fdb42eca40f93f8a616",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              7,
+              90,
+              88
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/orders100.webp",
+            "sha256": "3cafee4e950569e6bd7c5de11f84048097b5428e762bc7bcb9a6b0a189ec9edd",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              7,
+              90,
+              88
+            ]
+          },
+          "review": "通过",
+          "observation": "上下两色纸包，前置蜡封信将包裹和订单联系起来。"
+        },
+        {
+          "id": "orders500",
+          "use": "成就",
+          "key": "objectives/orders500",
+          "cell": 3,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/orders500.png",
+            "sha256": "0603d67b4fe4cc143af30851402a3a4f852b78c8be7a4310912640a3751e1d8a",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              7,
+              90,
+              88
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/orders500.webp",
+            "sha256": "9342f2868eed58b6cef31135df507b31067c5c519261b3760b10f2507b0b0079",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              7,
+              90,
+              88
+            ]
+          },
+          "review": "通过",
+          "observation": "铆钉木箱装多件纸包，前袋露出两封信。"
+        },
+        {
+          "id": "orders2000",
+          "use": "成就",
+          "key": "objectives/orders2000",
+          "cell": 4,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/orders2000.png",
+            "sha256": "567482d27f7f3c62bea7b2263e6fab47c83f3e5274f083cdeab9b0a19bb14f4d",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              4,
+              5,
+              91,
+              89
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/orders2000.webp",
+            "sha256": "7999a8861cafc8d0b7cbe13cf0ac194c631a5f25b33fde5e0d53137a5d4a099b",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              4,
+              5,
+              91,
+              89
+            ]
+          },
+          "review": "通过",
+          "observation": "整车货包带侧信，车辐和双把形成高档位轮廓。"
+        },
+        {
+          "id": "challenge5",
+          "use": "成就",
+          "key": "objectives/challenge5",
+          "cell": 5,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/challenge5.png",
+            "sha256": "eaa08ea85bae05638d27e18306d16651d4c1c25f708b908976b88267fc4a81a1",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              7,
+              90,
+              88
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/challenge5.webp",
+            "sha256": "5123ed91a8b17abec7cc9d764c84a93b1483e5791af8c4be78fedda92df1de24",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              7,
+              90,
+              88
+            ]
+          },
+          "review": "通过",
+          "observation": "单份卷轴系红绸，铜沙漏与卷口左右分开。"
+        },
+        {
+          "id": "challenge20",
+          "use": "成就",
+          "key": "objectives/challenge20",
+          "cell": 6,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/challenge20.png",
+            "sha256": "a8bace1025f5eb864896bda5c40492ca6a08402e193079c1311ccdde6daae250",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              5,
+              90,
+              90
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/challenge20.webp",
+            "sha256": "f145b97eec9959ce36753c078e76269b7ea35447976c815ea30589b9943e6d93",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              5,
+              90,
+              90
+            ]
+          },
+          "review": "通过",
+          "observation": "木架内双卷并立，前侧沙漏有亮边。"
+        },
+        {
+          "id": "challenge50",
+          "use": "成就",
+          "key": "objectives/challenge50",
+          "cell": 7,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/challenge50.png",
+            "sha256": "2ea766fc5cd5d3cc744c468d4f4efee8e198014619cfff980ef045ac4d8a9903",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              5,
+              90,
+              90
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/challenge50.webp",
+            "sha256": "70044b726b37cde4862e98f0478992672fe347ebf66643317d5e095e2b10c39f",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              5,
+              90,
+              90
+            ]
+          },
+          "review": "通过",
+          "observation": "铜扣红木匣盛多卷，红沙和白纸对比清楚。"
+        },
+        {
+          "id": "dailyOrders",
+          "use": "每日任务",
+          "key": "objectives/dailyOrders",
+          "cell": 8,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/dailyOrders.png",
+            "sha256": "286dc8a8f1d4305c19488aa7887a111cfb3ae66b6fec06fb829b981d0bfb9f8b",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              5,
+              89,
+              91
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/dailyOrders.webp",
+            "sha256": "8c8ad7f9a07d74bca04be8b28723b38473c7319b66f2163966af1a92c50c2e60",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              5,
+              89,
+              91
+            ]
+          },
+          "review": "通过",
+          "observation": "邮袋露两封信，带扣与独立小包有前后层次。"
+        },
+        {
+          "id": "bonus",
+          "use": "每日全清",
+          "key": "objectives/bonus",
+          "cell": 9,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/bonus.png",
+            "sha256": "a743a21adb0ba9b3720a6c212399975cc6bc9a32199752505e292778f3040c22",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              7,
+              4,
+              89,
+              91
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/bonus.webp",
+            "sha256": "4011424ba644e3487feaa5b39123ac2c70bc78a95d9549ca178e9a7e6bd8a18e",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              7,
+              4,
+              89,
+              91
+            ]
+          },
+          "review": "通过",
+          "observation": "金色花纹盒开盖，三色小礼物表现全清奖励。"
+        }
+      ]
+    },
+    {
+      "name": "card-v2-02",
+      "raw": {
+        "path": "assets/source/ui-icons/raw/card-v2-02.png",
+        "sha256": "ffaaa062a424a5c4b29d43f954e34652379d010e998715a6688fda30f6d25b0c",
+        "width": 1254,
+        "height": 1254,
+        "format": "png",
+        "hasAlpha": true
+      },
+      "grid": [
+        3,
+        3
+      ],
+      "manifest": "card-v2-a.json",
+      "evidence": [
+        "assets/source/ui-icons/reviews/card-v2/card-v2-02-88.png",
+        "assets/source/ui-icons/reviews/card-v2/card-v2-02-96.png",
+        "assets/source/ui-icons/reviews/card-v2/card-v2-02-288.png"
+      ],
+      "cards": [
+        {
+          "id": "expedition1",
+          "use": "成就",
+          "key": "objectives/expedition1",
+          "cell": 1,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/expedition1.png",
+            "sha256": "27cd350306abc8fb528b1febfe6ad77b729596fd06f278b0a38c7a090ad54402",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              9,
+              90,
+              85
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/expedition1.webp",
+            "sha256": "aaee21fc2ce0b4a2960246307a2d06c544d9106ba1bce1e43e372683e7e0c601",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              9,
+              90,
+              85
+            ]
+          },
+          "review": "通过",
+          "observation": "小木车载行囊和路线卷图，车把与轮辐完整。"
+        },
+        {
+          "id": "expedition10",
+          "use": "成就",
+          "key": "objectives/expedition10",
+          "cell": 2,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/expedition10.png",
+            "sha256": "3781168acbccbb84244e6ba7f958bb220d17f439df27625a217c19ddd383144b",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              7,
+              90,
+              87
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/expedition10.webp",
+            "sha256": "33a4a4605ff8aaf8b62fd7cd51f1b5f314df5ae7dffbdc41c4ecd1d8580622cb",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              7,
+              90,
+              87
+            ]
+          },
+          "review": "通过",
+          "observation": "绑扎的行李箱由木车搭载，前挂提灯与车轮可辨。"
+        },
+        {
+          "id": "expedition50",
+          "use": "成就",
+          "key": "objectives/expedition50",
+          "cell": 3,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/expedition50.png",
+            "sha256": "618c4f0c928b10a74e1f09cce89caa802adada3a9c865cbcfc1374b8c4a1fb05",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              9,
+              90,
+              85
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/expedition50.webp",
+            "sha256": "cf39ecd16a43952aa77b282306ba1297a311a1225f16198328fe5d8b484310f3",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              9,
+              90,
+              85
+            ]
+          },
+          "review": "通过",
+          "observation": "篷车载木箱、木桶与被卷，篷面弧线分明。"
+        },
+        {
+          "id": "expedition200",
+          "use": "成就",
+          "key": "objectives/expedition200",
+          "cell": 4,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/expedition200.png",
+            "sha256": "b190aa4fdcfa49e82c2dd745c97a9aa4f626ff73c74b6c4f66a98dafce03d704",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              11,
+              91,
+              83
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/expedition200.webp",
+            "sha256": "927cc1fb64dfc5658f532e482400d9698164a93acbb51dbadce205acab698390",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              11,
+              91,
+              83
+            ]
+          },
+          "review": "通过",
+          "observation": "蓝白双篷车前后错开，顶旗和车轮均保留。"
+        },
+        {
+          "id": "merchant10",
+          "use": "成就",
+          "key": "objectives/merchant10",
+          "cell": 5,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/merchant10.png",
+            "sha256": "2b0503b5833e345801c2a062b1210277ad55af27b2704ccbb708af50bdb6493a",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              7,
+              90,
+              88
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/merchant10.webp",
+            "sha256": "58b83a38f0dbef9a2eb94f3170060da84d6ee5d8b990bd7f0670a86315d993e8",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              7,
+              90,
+              88
+            ]
+          },
+          "review": "通过",
+          "observation": "花布包、皮夹与麦穗金币表现物钱交换。"
+        },
+        {
+          "id": "merchant100",
+          "use": "成就",
+          "key": "objectives/merchant100",
+          "cell": 6,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/merchant100.png",
+            "sha256": "60f78f2d3e46ca616321fbc34e2fcd3a5848e6d43ddcb8962a1f8a22d5a718c8",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              8,
+              90,
+              86
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/merchant100.webp",
+            "sha256": "0da224398bf1133806f76cce10a5bbd66ab0b748da14f592fc67a038f5a9d946",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              8,
+              90,
+              86
+            ]
+          },
+          "review": "通过",
+          "observation": "背架装卷布与罐货，钱袋旁有两堆金币。"
+        },
+        {
+          "id": "merchant500",
+          "use": "成就",
+          "key": "objectives/merchant500",
+          "cell": 7,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/merchant500.png",
+            "sha256": "7ab20819137aa2f462ad388cac52bf9b23de151d988517727b995372d5f371c3",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              7,
+              91,
+              88
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/merchant500.webp",
+            "sha256": "e9c6594bdefaf27997b15ed4c7e4f45dad203c2a0251ca8a7b5e397373146a2d",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              7,
+              91,
+              88
+            ]
+          },
+          "review": "通过",
+          "observation": "条纹篷下有秤、货物和钱币，柜台木纹可辨。"
+        },
+        {
+          "id": "dailyMerchant",
+          "use": "每日任务",
+          "key": "objectives/dailyMerchant",
+          "cell": 8,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/dailyMerchant.png",
+            "sha256": "33fefd75f57d4c7602cff3a72985f2ae3ebd56ad90a35555a75dba48cb7bc671",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              10,
+              90,
+              85
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/dailyMerchant.webp",
+            "sha256": "56d53a977a6dc3b1932b735fa5381c23e5927b8395b40f3935c3036b0ff838c8",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              10,
+              90,
+              85
+            ]
+          },
+          "review": "通过",
+          "observation": "皮夹露币，搭配红罐和蓝包，材质分得开。"
+        },
+        {
+          "id": "dailyExpedition",
+          "use": "每日任务",
+          "key": "objectives/dailyExpedition",
+          "cell": 9,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/dailyExpedition.png",
+            "sha256": "cbfcde3b638c90ad278c70f45478fa610b5cbcaa812a9ac793669af492739405",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              4,
+              10,
+              91,
+              84
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/dailyExpedition.webp",
+            "sha256": "caef79aec715905367ff369285919bafe3a21e83653322878063498bffc32a4d",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              4,
+              10,
+              91,
+              84
+            ]
+          },
+          "review": "通过",
+          "observation": "折图有蓝河绿山，指南针叠在右下，后有行李卷。"
+        }
+      ]
+    },
+    {
+      "name": "card-v2-03",
+      "raw": {
+        "path": "assets/source/ui-icons/raw/card-v2-03.png",
+        "sha256": "65631cb3a591af2e158d42d628006dc51f6d96b0e4e21a3073478384523e0e70",
+        "width": 1254,
+        "height": 1254,
+        "format": "png",
+        "hasAlpha": true
+      },
+      "grid": [
+        3,
+        3
+      ],
+      "manifest": "card-v2-a.json",
+      "evidence": [
+        "assets/source/ui-icons/reviews/card-v2/card-v2-03-88.png",
+        "assets/source/ui-icons/reviews/card-v2/card-v2-03-96.png",
+        "assets/source/ui-icons/reviews/card-v2/card-v2-03-288.png"
+      ],
+      "cards": [
+        {
+          "id": "marketSale10",
+          "use": "成就",
+          "key": "objectives/marketSale10",
+          "cell": 1,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/marketSale10.png",
+            "sha256": "886bf7ba98850b71cd2ca0ad834788f2c3064e0a1e3311c30b1b142b66c6c78c",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              9,
+              5,
+              85,
+              90
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/marketSale10.webp",
+            "sha256": "dd75b54342e0c36caee4f4e810046648793fae9bc929b360b3a827f2318bfed8",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              9,
+              5,
+              85,
+              90
+            ]
+          },
+          "review": "通过",
+          "observation": "提篮苹果配金币，编织纹路环绕篮身。"
+        },
+        {
+          "id": "marketSale100",
+          "use": "成就",
+          "key": "objectives/marketSale100",
+          "cell": 2,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/marketSale100.png",
+            "sha256": "980cef89b073b93def9c353a9eaa503d745c786b55373846fb30003694173475",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              7,
+              90,
+              88
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/marketSale100.webp",
+            "sha256": "f91f5f7a74ccb5866a2ac25bf3814dc2ad34f6d5f7ac2bb6077f80cdfeed1ae9",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              7,
+              90,
+              88
+            ]
+          },
+          "review": "通过",
+          "observation": "成箱红绿果、钱袋和币堆，箱边木条清楚。"
+        },
+        {
+          "id": "marketSale500",
+          "use": "成就",
+          "key": "objectives/marketSale500",
+          "cell": 3,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/marketSale500.png",
+            "sha256": "7975594a407dc3fb6124d3a4ab78024918e1e92df84f353a54e2fe0adc7334a2",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              7,
+              5,
+              87,
+              90
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/marketSale500.webp",
+            "sha256": "44ca9bee883d9e7f99d6028d0120650991c6222c7d9d480f63ebb6dfbdfab0d3",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              7,
+              5,
+              87,
+              90
+            ]
+          },
+          "review": "通过",
+          "observation": "秤盘分承鲜果与金币，红桌布和柜台加重底部。"
+        },
+        {
+          "id": "capsule10k",
+          "use": "成就",
+          "key": "objectives/capsule10k",
+          "cell": 4,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/capsule10k.png",
+            "sha256": "4c1e807472874aa8ef12a476eb92a28ad3651bc97d9e2bd911e24e068245aaf2",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              6,
+              90,
+              88
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/capsule10k.webp",
+            "sha256": "ed51f16dce8c7501d7b8b2b6213d0bb01f896f9bd065a26a9c4763cdd43de6ce",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              6,
+              90,
+              88
+            ]
+          },
+          "review": "通过",
+          "observation": "一支青色金帽胶囊斜靠齿轮，中央有金色沙漏。"
+        },
+        {
+          "id": "capsule100k",
+          "use": "成就",
+          "key": "objectives/capsule100k",
+          "cell": 5,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/capsule100k.png",
+            "sha256": "f29bd7c3f1cf1bd542910bb56df39c6bf481438abc2fe0f551b9c1c804e17fd8",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              11,
+              90,
+              84
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/capsule100k.webp",
+            "sha256": "57fd7ba284cc6f3729b18c7527bcf1b21a1cfbcf10190de989fbceea0afdb82c",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              11,
+              90,
+              84
+            ]
+          },
+          "review": "通过",
+          "observation": "三支胶囊压在齿轮上，平放与斜置可分。"
+        },
+        {
+          "id": "capsule1m",
+          "use": "成就",
+          "key": "objectives/capsule1m",
+          "cell": 6,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/capsule1m.png",
+            "sha256": "e9194cc5b58d0bb3ac61b3dd611542fc080869cbab178b6bac1d52c28bb12075",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              6,
+              5,
+              89,
+              90
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/capsule1m.webp",
+            "sha256": "21813b4816d4e7e9d9503e17cf85e1a6f9d25a4372acfd8c7bd6aa344de03011",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              6,
+              5,
+              89,
+              90
+            ]
+          },
+          "review": "通过",
+          "observation": "开口木机匣内有成排胶囊，前置一支与齿轮呼应。"
+        },
+        {
+          "id": "surprise10",
+          "use": "成就",
+          "key": "objectives/surprise10",
+          "cell": 7,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/surprise10.png",
+            "sha256": "3342a50c629150f1aaff4b2813ff3ac9be8143f9f491f60f268a8b4b20457ce7",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              26,
+              4,
+              69,
+              91
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/surprise10.webp",
+            "sha256": "05f42a847196ef40f0ece0fbbc0301fb46cf9c3c0f6d645e9e21d966dd4bf081",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              26,
+              4,
+              69,
+              91
+            ]
+          },
+          "review": "通过",
+          "observation": "单红球以一根短索吊木匣，箱扣明显。"
+        },
+        {
+          "id": "surprise100",
+          "use": "成就",
+          "key": "objectives/surprise100",
+          "cell": 8,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/surprise100.png",
+            "sha256": "a030e177e3d6caab731730506c7c033bd50f1b1a4e4f0651b62fcc4c5b7b2f9c",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              15,
+              5,
+              80,
+              90
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/surprise100.webp",
+            "sha256": "2840db2adad9c17ca31b7bf251350238157cd4fc206f00c994613fc4734f0ae8",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              15,
+              5,
+              80,
+              90
+            ]
+          },
+          "review": "通过",
+          "observation": "红黄双球错落，各吊一个带扣木匣。"
+        },
+        {
+          "id": "surprise500",
+          "use": "成就",
+          "key": "objectives/surprise500",
+          "cell": 9,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/surprise500.png",
+            "sha256": "8eeea7f3dd99bb49f2663b706257ee8d2c184ebb6c3b362bb3f6efcf3a1f031c",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              13,
+              5,
+              83,
+              91
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/surprise500.webp",
+            "sha256": "ac4e3b7ae9418d0ae0b10e1379edf3caecd401378a6f694645ef2e20cd8c5cd7",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              13,
+              5,
+              83,
+              91
+            ]
+          },
+          "review": "通过",
+          "observation": "红蓝黄三球和三只匣子分两层排列。"
+        }
+      ]
+    },
+    {
+      "name": "card-v2-04",
+      "raw": {
+        "path": "assets/source/ui-icons/raw/card-v2-04.png",
+        "sha256": "e31faaccbbd6b7e2f0f98df2b3afeb99b53b5240411a780299ef9a1231eb80cc",
+        "width": 1254,
+        "height": 1254,
+        "format": "png",
+        "hasAlpha": true
+      },
+      "grid": [
+        3,
+        3
+      ],
+      "manifest": "card-v2-b.json",
+      "evidence": [
+        "assets/source/ui-icons/reviews/card-v2/card-v2-04-88.png",
+        "assets/source/ui-icons/reviews/card-v2/card-v2-04-96.png",
+        "assets/source/ui-icons/reviews/card-v2/card-v2-04-288.png"
+      ],
+      "cards": [
+        {
+          "id": "affinityAny5",
+          "use": "成就",
+          "key": "objectives/affinityAny5",
+          "cell": 1,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/affinityAny5.png",
+            "sha256": "bb7f6a66e95fae8404c2bd52b4deac4869ef52552aff8bfb9a00bbfa7d8d84a7",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              9,
+              90,
+              86
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/affinityAny5.webp",
+            "sha256": "d09c1e469beae7a31fb97a7ef8be71d67ceb663b860a3a3d59ac75065f29c7ee",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              9,
+              90,
+              86
+            ]
+          },
+          "review": "通过",
+          "observation": "单封信有心形印与一朵粉花，花叶沿右下展开。"
+        },
+        {
+          "id": "affinityAny10",
+          "use": "成就",
+          "key": "objectives/affinityAny10",
+          "cell": 2,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/affinityAny10.png",
+            "sha256": "eab19c498a6669c1f4638ee719df31aec75e5c20465fd66eafabe16b9d286b55",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              8,
+              90,
+              87
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/affinityAny10.webp",
+            "sha256": "86a4165da35780a3c59e89471483befa477dd578843534a72dce1efbb51584b1",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              8,
+              90,
+              87
+            ]
+          },
+          "review": "通过",
+          "observation": "一束信由酒红缎带捆扎，三朵玫瑰衬心形封印。"
+        },
+        {
+          "id": "affinityAll5",
+          "use": "成就",
+          "key": "objectives/affinityAll5",
+          "cell": 3,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/affinityAll5.png",
+            "sha256": "6eeb63f781f5636945cd855953d2235158a563f7d01a29425b14dbccf329b75e",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              11,
+              90,
+              84
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/affinityAll5.webp",
+            "sha256": "3e728d3ddc0b4d4e26be4df128378f3d4bb8f7d4377c5f696962e1be5ad0917a",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              11,
+              90,
+              84
+            ]
+          },
+          "review": "通过",
+          "observation": "提篮有多色封信和粉花，篮柄包拢整组。"
+        },
+        {
+          "id": "affinityAll10",
+          "use": "成就",
+          "key": "objectives/affinityAll10",
+          "cell": 4,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/affinityAll10.png",
+            "sha256": "bf1d6238dc9e1deda84697cc67955aadcd46ebaa4960b98b74a75af72f6de4f4",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              9,
+              91,
+              87
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/affinityAll10.webp",
+            "sha256": "d78fe896ea94218701a28ba8e5e10dcbb93d54be6afcd86ac3becf681ddc5317",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              9,
+              91,
+              87
+            ]
+          },
+          "review": "通过",
+          "observation": "金边箱盛多人来信，花簇与大红结分列前后。"
+        },
+        {
+          "id": "daily7",
+          "use": "成就",
+          "key": "objectives/daily7",
+          "cell": 5,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/daily7.png",
+            "sha256": "1ebcdb68346207db8b698ed865a23551c4d3efe54fd76f46926c0361faedfe85",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              4,
+              90,
+              90
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/daily7.webp",
+            "sha256": "a634b8abe244e0e2808596c3042f45d8c414ceb847f794edadea7e0230c9c57d",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              4,
+              90,
+              90
+            ]
+          },
+          "review": "通过",
+          "observation": "台历有红顶与金环，右下三叶草，方格局限于纸面。"
+        },
+        {
+          "id": "daily30",
+          "use": "成就",
+          "key": "objectives/daily30",
+          "cell": 6,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/daily30.png",
+            "sha256": "5a6f1ecf1db516b56f0c2bc6129dc253da20686306e5f853101bcd9dca79e43b",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              8,
+              91,
+              86
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/daily30.webp",
+            "sha256": "39691e1726f754e0f1c4c41bbf8291a1751d988813c45ab38ab1a5470aa1742a",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              8,
+              91,
+              86
+            ]
+          },
+          "review": "通过",
+          "observation": "木座翻页历下放红笔和散页，立架可辨。"
+        },
+        {
+          "id": "daily100",
+          "use": "成就",
+          "key": "objectives/daily100",
+          "cell": 7,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/daily100.png",
+            "sha256": "0b53e666b1d0c559929ac3f217a806cc729e56dc95a371ceed4bc3ecadd7a7ee",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              7,
+              91,
+              87
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/daily100.webp",
+            "sha256": "f2c1c16ca6a1f554b0fbd464820bdb1cf33e1413d11ec629baa9e1462c72ae49",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              7,
+              91,
+              87
+            ]
+          },
+          "review": "通过",
+          "observation": "台历压住绿簿，右侧一把麦穗，书签露出。"
+        },
+        {
+          "id": "daily365",
+          "use": "成就",
+          "key": "objectives/daily365",
+          "cell": 8,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/daily365.png",
+            "sha256": "dbcb38686009d059ad0d9ed2948f47fc502b49ce0bc525c75c53205f8f49038d",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              8,
+              91,
+              87
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/daily365.webp",
+            "sha256": "232e71378f85909c5d689513b8e489b4c3f8e0e496ca5943a66a6584d6974597",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              8,
+              91,
+              87
+            ]
+          },
+          "review": "通过",
+          "observation": "小历立于三色厚本，左下怀表与红果形成重心。"
+        },
+        {
+          "id": "fourSectorProduct",
+          "use": "成就",
+          "key": "objectives/fourSectorProduct",
+          "cell": 9,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/fourSectorProduct.png",
+            "sha256": "01f7e824350dab7c64dcbce33bc21bff84af792f6fdb1ec95baaa8b4548ac46d",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              9,
+              91,
+              85
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/fourSectorProduct.webp",
+            "sha256": "eb96778f21f202896a4e02de02890e428c7fdbcc179bc454558a6964de202eb3",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              9,
+              91,
+              85
+            ]
+          },
+          "review": "通过",
+          "observation": "绳系木箱内麦穗、乳瓶、鱼、晶矿分居四处。"
+        }
+      ]
+    },
+    {
+      "name": "card-v2-05",
+      "raw": {
+        "path": "assets/source/ui-icons/raw/card-v2-05.png",
+        "sha256": "7adc8246717192e376ecf6b5311142aff60ddf4add2392331361089ed0754172",
+        "width": 1254,
+        "height": 1254,
+        "format": "png",
+        "hasAlpha": true
+      },
+      "grid": [
+        3,
+        3
+      ],
+      "manifest": "card-v2-b.json",
+      "evidence": [
+        "assets/source/ui-icons/reviews/card-v2/card-v2-05-88.png",
+        "assets/source/ui-icons/reviews/card-v2/card-v2-05-96.png",
+        "assets/source/ui-icons/reviews/card-v2/card-v2-05-288.png"
+      ],
+      "cards": [
+        {
+          "id": "lineExpansion10",
+          "use": "成就",
+          "key": "objectives/lineExpansion10",
+          "cell": 1,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/lineExpansion10.png",
+            "sha256": "9a5bf951853a50b68dfcf271d4801303d9546b5b107f866da19424e102bb6908",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              5,
+              89,
+              90
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/lineExpansion10.webp",
+            "sha256": "a0c03fe4e84128163427d267f6af0821f18a0f8142ee056cbf0e0608edadf9c6",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              5,
+              89,
+              90
+            ]
+          },
+          "review": "通过",
+          "observation": "一个料斗、手摇齿轮、石磨与接料袋形成小型工位。"
+        },
+        {
+          "id": "lineExpansion100",
+          "use": "成就",
+          "key": "objectives/lineExpansion100",
+          "cell": 2,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/lineExpansion100.png",
+            "sha256": "d795b1828b8b5f67071416f4de27b3d3c0081f7217dcd48e6287f4837468c8de",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              10,
+              90,
+              84
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/lineExpansion100.webp",
+            "sha256": "078776f8089eccd53106ba8d414fd8f78e8e7b20fe031c64239a82e2a77a31a2",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              10,
+              90,
+              84
+            ]
+          },
+          "review": "通过",
+          "observation": "双斗双轮并置，右下落料槽通向袋口。"
+        },
+        {
+          "id": "lineExpansion300",
+          "use": "成就",
+          "key": "objectives/lineExpansion300",
+          "cell": 3,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/lineExpansion300.png",
+            "sha256": "d2929621c8f73dd4b7b2c7b1bf41d657d6734b0bfc27b8ec5d4ffab45b4113e8",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              7,
+              91,
+              87
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/lineExpansion300.webp",
+            "sha256": "cb9ec0dc12e2832e385ebd7bdcdf2d8cad45dd2c31a70180b0ec3ad40b7a075a",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              7,
+              91,
+              87
+            ]
+          },
+          "review": "通过",
+          "observation": "瓦顶水车坊，两条出料槽对准两只木箱。"
+        },
+        {
+          "id": "lineExpansion600",
+          "use": "成就",
+          "key": "objectives/lineExpansion600",
+          "cell": 4,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/lineExpansion600.png",
+            "sha256": "f2425ce389917c94a95cdaabd4db0747fa017d2494f5768b76569384fb2ba220",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              4,
+              7,
+              91,
+              88
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/lineExpansion600.webp",
+            "sha256": "9fd20463579a4b86be0eaf39267d4ca1ab449e4327421b91b76b8a2654b91bf4",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              4,
+              7,
+              91,
+              88
+            ]
+          },
+          "review": "通过",
+          "observation": "扩大的多层工场，左侧水轮，右侧辊道上三箱并列。"
+        },
+        {
+          "id": "orderPlans10",
+          "use": "成就",
+          "key": "objectives/orderPlans10",
+          "cell": 5,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/orderPlans10.png",
+            "sha256": "2e28d016690d43157e3e62a820c9a539be2b2d4045084449dc7b9d53753774d7",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              9,
+              5,
+              85,
+              90
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/orderPlans10.webp",
+            "sha256": "00a5791b1ee0b1d2fe9f88914a96e3753178c8fcec93803e13ff7c5e6c71c724",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              9,
+              5,
+              85,
+              90
+            ]
+          },
+          "review": "通过",
+          "observation": "麦穗清单、红铅笔与齿轮，纸页几行笔画分离。"
+        },
+        {
+          "id": "orderPlans100",
+          "use": "成就",
+          "key": "objectives/orderPlans100",
+          "cell": 6,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/orderPlans100.png",
+            "sha256": "6312f6a196627982704a25a07cb130b8510c7940871719c3f666b41f8d199d07",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              13,
+              91,
+              83
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/orderPlans100.webp",
+            "sha256": "3072bdebaee429a22eec0cd31c271a344ebc985b825c85c38db9067a4022c6c4",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              13,
+              91,
+              83
+            ]
+          },
+          "review": "通过",
+          "observation": "双页夹单和双轮、包裹同组，页角书签清晰。"
+        },
+        {
+          "id": "orderPlans500",
+          "use": "成就",
+          "key": "objectives/orderPlans500",
+          "cell": 7,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/orderPlans500.png",
+            "sha256": "7c208c696e9780b3cd3340006a339ebc5765c2a3d03094d198b48295711de976",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              6,
+              90,
+              88
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/orderPlans500.webp",
+            "sha256": "b13965c26fa9354d91673a70787ba9e00b213b7648a7c36a14b60d0e9715591b",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              6,
+              90,
+              88
+            ]
+          },
+          "review": "通过",
+          "observation": "两层单据架以色签分组，侧卷轴和前景包裹、齿轮并存。"
+        },
+        {
+          "id": "dailyResearch",
+          "use": "每日任务",
+          "key": "objectives/dailyResearch",
+          "cell": 8,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/dailyResearch.png",
+            "sha256": "2fdefd288065bff11930223bb538c53fe5e50edc9ac5e129ba03ee18bd786cd6",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              11,
+              90,
+              83
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/dailyResearch.webp",
+            "sha256": "df5fc39254fe889fb6489a3cc68704ffafe7b61f03daf1b0b97271deb1925099",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              11,
+              90,
+              83
+            ]
+          },
+          "review": "通过",
+          "observation": "翻开的麦穗配方本配黄、蓝两瓶，书页与药液层次明显。"
+        },
+        {
+          "id": "dailyUpgrade",
+          "use": "每日任务",
+          "key": "objectives/dailyUpgrade",
+          "cell": 9,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/dailyUpgrade.png",
+            "sha256": "c46ba270736bdbcf677ce9660ce14fbb1f5bf04e709743c0a6628b32e7fb4b83",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              10,
+              91,
+              85
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/dailyUpgrade.webp",
+            "sha256": "5a901b5f11315f9af617c4ea2c76a72ec417667af535cd97a8add2ab6b176564",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              10,
+              91,
+              85
+            ]
+          },
+          "review": "通过",
+          "observation": "半铺瓦屋架、木梯、木槌和板材呈施工中状态。"
+        }
+      ]
+    },
+    {
+      "name": "card-v2-06",
+      "raw": {
+        "path": "assets/source/ui-icons/raw/card-v2-06.png",
+        "sha256": "c1a2f1a8f476885e187939e94700d176ac6daa50e7af2cf9009080ab2467d1fa",
+        "width": 1983,
+        "height": 793,
+        "format": "png",
+        "hasAlpha": true
+      },
+      "grid": [
+        2,
+        5
+      ],
+      "manifest": "card-v2-b.json",
+      "evidence": [
+        "assets/source/ui-icons/reviews/card-v2/card-v2-06-88.png",
+        "assets/source/ui-icons/reviews/card-v2/card-v2-06-96.png",
+        "assets/source/ui-icons/reviews/card-v2/card-v2-06-288.png"
+      ],
+      "cards": [
+        {
+          "id": "returnGifts10",
+          "use": "成就",
+          "key": "objectives/returnGifts10",
+          "cell": 1,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/returnGifts10.png",
+            "sha256": "78ff1b806450a7cc1a65bdbe9a80d8f8f9dc52a5e1c348f14d1b9943dfd421df",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              12,
+              90,
+              83
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/returnGifts10.webp",
+            "sha256": "720ee5882cdafb8fdcc6b5ce737b19b5aca6ff00b099400d0120bd526b859a3e",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              12,
+              90,
+              83
+            ]
+          },
+          "review": "通过",
+          "observation": "绿花盒斜放金结盒盖，露出封信与小袋。"
+        },
+        {
+          "id": "returnGifts100",
+          "use": "成就",
+          "key": "objectives/returnGifts100",
+          "cell": 2,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/returnGifts100.png",
+            "sha256": "8a3b93a693f6dff2d5459fb98c934b64a7d58e9203d2de0094aa00edf3d75e32",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              7,
+              90,
+              88
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/returnGifts100.webp",
+            "sha256": "c5c618783aa8767317e84eb308648ef673da8bc6859d42e9509e63ed88390c5c",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              7,
+              90,
+              88
+            ]
+          },
+          "review": "通过",
+          "observation": "藤篮内双色系口礼袋与回信，右沿有白花。"
+        },
+        {
+          "id": "returnGifts365",
+          "use": "成就",
+          "key": "objectives/returnGifts365",
+          "cell": 3,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/returnGifts365.png",
+            "sha256": "a3c8b48507d0a7705663b467da445e3221047cb45cfb2d9285ba35df3b30c8f8",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              4,
+              5,
+              90,
+              90
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/returnGifts365.webp",
+            "sha256": "dc28a1d4c24e0dfbfab1f1b3dc5cb1145ba467e491abe9ccae57020417fc3ac0",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              4,
+              5,
+              90,
+              90
+            ]
+          },
+          "review": "通过",
+          "observation": "铆钉大木箱装数件礼物，前沿有红印回信。"
+        },
+        {
+          "id": "dailySell",
+          "use": "每日任务",
+          "key": "objectives/dailySell",
+          "cell": 4,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/dailySell.png",
+            "sha256": "ba9c7a0893c10d98c6c17687283fda6c8cf589356e9c9df3b9bbae7ce655697a",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              5,
+              90,
+              90
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/dailySell.webp",
+            "sha256": "6ba809120860cf64401fad3535af207013dc74ecc0ba71f3468d3c3b10d82681",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              5,
+              90,
+              90
+            ]
+          },
+          "review": "通过",
+          "observation": "麦穗和红苹果置木条箱，前斜靠两枚金币。"
+        },
+        {
+          "id": "dailyMarket",
+          "use": "每日任务",
+          "key": "objectives/dailyMarket",
+          "cell": 5,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/dailyMarket.png",
+            "sha256": "b584ffbd0bc9a1bb43d610c2292e6e51ccacddb9e18ed711fd7d1331494534fe",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              5,
+              90,
+              89
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/dailyMarket.webp",
+            "sha256": "ff0226d0037507ede2b7c850adfb17675a9679d9ca9e8c0b41bcdcb62b455efe",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              5,
+              90,
+              89
+            ]
+          },
+          "review": "通过",
+          "observation": "天平两盘装苹果和钱币，底座旁有绿袋。"
+        },
+        {
+          "id": "dailyCapsules",
+          "use": "每日任务",
+          "key": "objectives/dailyCapsules",
+          "cell": 6,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/dailyCapsules.png",
+            "sha256": "0a5661dc98766563e9df6b8c06e5e4995574756ec352aa647c99ff3a3bcfc696",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              7,
+              90,
+              87
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/dailyCapsules.webp",
+            "sha256": "22390cc8b34280b912d1755df141d714035daae76119479709c70bd017d0cdbe",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              7,
+              90,
+              87
+            ]
+          },
+          "review": "通过",
+          "observation": "两支大小不同的青色胶囊斜置，金端帽与沙漏可辨。"
+        },
+        {
+          "id": "dailyGift",
+          "use": "每日任务",
+          "key": "objectives/dailyGift",
+          "cell": 7,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/dailyGift.png",
+            "sha256": "281ca373ea05fdc47d065e50efda8b3d2eebe9b37da1d10bc5ca62b2032d0344",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              5,
+              89,
+              90
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/dailyGift.webp",
+            "sha256": "499b1bdbc7bdf35481fa2b00f4686bad984e19e2653b4d438f7d6c8534548dee",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              5,
+              89,
+              90
+            ]
+          },
+          "review": "通过",
+          "observation": "闭合黄花盒上压红带与粉花，缎带横竖连续。"
+        },
+        {
+          "id": "dailyReturn",
+          "use": "每日任务",
+          "key": "objectives/dailyReturn",
+          "cell": 8,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/dailyReturn.png",
+            "sha256": "8968083c9b61bf5a5097bfc8cf535e4ccc2189c9fdd0806c790f06daf1861aed",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              10,
+              90,
+              84
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/dailyReturn.webp",
+            "sha256": "413fc7aab662a1390d06090e63c1ff420245509cb9d90c306bd026188e607f5a",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              10,
+              90,
+              84
+            ]
+          },
+          "review": "通过",
+          "observation": "蓝花盒打开，旁放金结盖，内有信、袋和衬纸。"
+        },
+        {
+          "id": "dailySurprise",
+          "use": "每日任务",
+          "key": "task-surprise",
+          "cell": 9,
+          "png": {
+            "path": "assets/source/ui-icons/task-surprise.png",
+            "sha256": "fd87d108a8804d0da9d89d2ea6d80d7c1cb5eb07eebddfcce634448082692ea1",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              26,
+              5,
+              68,
+              90
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/task-surprise.webp",
+            "sha256": "f7b9c329e4efd91e7c73fe3e5dec1888162a22cdc7de8d2c38b7657f727ce554",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              26,
+              5,
+              68,
+              90
+            ]
+          },
+          "review": "通过",
+          "observation": "左上高光红球经短索吊金扣木匣，扣色与造型区别于成就单球。"
+        },
+        {
+          "id": "firstMiningProcessing",
+          "use": "矿业支线",
+          "key": "objectives/firstMiningProcessing",
+          "cell": 10,
+          "png": {
+            "path": "assets/source/ui-icons/objectives/firstMiningProcessing.png",
+            "sha256": "677480c83c6d08f3a1fe5fc401a81aacd94c31dc07fd6be0d2ef9c2a65fb5267",
+            "width": 96,
+            "height": 96,
+            "format": "png",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              10,
+              90,
+              85
+            ]
+          },
+          "webp": {
+            "path": "public/ui-icons/objectives/firstMiningProcessing.webp",
+            "sha256": "d38a1592f0450cd2cbcbdbf4e189dc56e5edd294bd32b90d9c67c485376c2cab",
+            "width": 96,
+            "height": 96,
+            "format": "webp",
+            "hasAlpha": true,
+            "bounds16": [
+              5,
+              10,
+              90,
+              85
+            ]
+          },
+          "review": "通过",
+          "observation": "铁箍木桶盛蓝晶灰矿，锤斜搭桶沿，前方浅盘盛带蓝点矿粉。"
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { dailyTaskPool, recordDailyEvent } from '../src/game/daily-task-pool.js';
+import { dailyTaskStatus, settleDailyTasks, synchronizeDailyTasks } from '../src/game/daily-tasks.js';
+import { claimAllManagerGifts, managerStatus } from '../src/game/managers.js';
 import {
   claimTaskCapsules, objectives, settleTaskRewards, taskBasicResearchPointRewards, taskCapsuleRewards,
   taskCapsuleRewardTotal, taskCoinRewards, taskResearchPointRewards,
@@ -30,18 +33,18 @@ function settledWorld() {
 test('task capsule table matches spec 10.6 and every id is a real task', () => {
   const tierIds = new Set(ruleTiers.map(collectionId));
   const fixedTotal = sum(Object.entries(taskCapsuleRewards).filter(([id]) => !tierIds.has(id)).map(([, value]) => value));
-  assert.equal(fixedTotal, 166_100n);
+  assert.equal(fixedTotal, 297_600n);
   const total = sum(Object.values(taskCapsuleRewards));
-  assert.equal(total, 166_100n + sum(ruleTiers.map(tierCapsules)));
+  assert.equal(total, 297_600n + sum(ruleTiers.map(tierCapsules)));
   assert.equal(taskCapsuleRewardTotal, total);
-  // The catalog of 839 items gives tiers 100 to 800.
-  if (collectionTiers.at(-1) === 800) assert.equal(total, 212_100n);
+  if (collectionTiers.at(-1) === 900) assert.equal(total, 357_600n);
   assert.equal(Object.hasOwn(taskCapsuleRewards, 'itemCollection'), false);
   assert.ok(Object.isFrozen(taskCapsuleRewards));
-  const { guide, long } = objectives({ ...newWorld(0), stats: { ...newWorld(0).stats, sold: 1n } });
-  const ids = new Set([...guide, ...long].map((task) => task.id));
+  const { guide, achievements } = objectives({ ...newWorld(0), stats: { ...newWorld(0).stats, sold: 1n } });
+  const ids = new Set([...guide, ...achievements].map((task) => task.id));
+  assert.deepEqual(new Set(Object.keys(taskCoinRewards)), ids);
   for (const id of Object.keys(taskCapsuleRewards)) assert.ok(ids.has(id), id);
-  for (const task of [...guide, ...long]) assert.equal(task.rewardCapsules, taskCapsuleRewards[task.id] ?? 0n);
+  for (const task of [...guide, ...achievements]) assert.equal(task.rewardCapsules, taskCapsuleRewards[task.id] ?? 0n);
 });
 
 test('a newly receipted task grants its capsules in the same settlement', () => {
@@ -53,6 +56,82 @@ test('a newly receipted task grants its capsules in the same settlement', () => 
   assert.equal(result.capsuleOverflow, 0n);
   assert.equal(world.capsules, 300n);
   assert.equal(world.pendingTaskCapsules, 0n);
+});
+
+test('branch and achievement rewards have separate totals, with timestamps only for new achievements', () => {
+  const world = settledWorld();
+  world.wallAnchorMs = 1_800_000_000_000;
+  world.taskRewards.push('orders10');
+  world.achievementStats.expeditions = 1n;
+  const result = settleTaskRewards(world);
+  assert.deepEqual(result.task, {
+    ids: ['firstExpedition'], coins: 0n, researchPoints: 0n, basicResearchPoints: 500n, capsules: 500n,
+  });
+  assert.deepEqual(result.achievement, {
+    ids: ['expedition1'], coins: 0n, researchPoints: 0n, basicResearchPoints: 300n, capsules: 1_000n,
+  });
+  for (const key of ['coins', 'researchPoints', 'basicResearchPoints', 'capsules']) {
+    assert.equal(result[key], result.task[key] + result.achievement[key]);
+  }
+  world.wallAnchorMs += 1000;
+  assert.deepEqual(settleTaskRewards(world).ids, []);
+  assert.deepEqual(world.achievementTimes, { expedition1: 1_800_000_000_000 });
+});
+
+test('daily draw waits for the guide, keeps the day on clock rollback, and settles before replacement', () => {
+  const world = settledWorld();
+  const day = '2026-12-14';
+  synchronizeDailyTasks(world, day);
+  assert.equal(world.dailyTasks.day, null);
+  world.legacyGuideCompleted = true;
+  synchronizeDailyTasks(world, day);
+  const { tasks } = dailyTaskStatus(world);
+  assert.equal(tasks.length, 3);
+  assert.equal(new Set(tasks.map(({ id }) => dailyTaskPool.find((entry) => entry.id === id).category)).size, 3);
+  const projection = { ...world };
+  recordDailyEvent(projection, tasks[0].id, 100);
+  assert.equal(world.dailyTasks.tasks[0].progress, 0);
+  for (const task of tasks) recordDailyEvent(world, task.id, task.target + 1);
+  synchronizeDailyTasks(world, '2026-12-13');
+  synchronizeDailyTasks(world, day);
+  assert.equal(dailyTaskStatus(world).bonus.progress, 3);
+  assert.equal(world.capsules, 0n);
+  synchronizeDailyTasks(world, '2026-12-20');
+  assert.equal(world.dailyTasks.day, '2026-12-20');
+  assert.ok(world.dailyTasks.tasks.every(({ progress, rewarded }) => progress === 0 && !rewarded));
+  assert.equal(world.dailyTasks.bonusRewarded, false);
+  assert.equal(world.achievementStats.dailyClears, 1n);
+  assert.equal(world.capsules, 1_200n);
+  assert.equal(world.basicResearchPoints, 750n);
+});
+
+test('a daily clear pays only remaining rewards and counts toward an achievement immediately', () => {
+  const world = settledWorld();
+  world.achievementStats.dailyClears = 6n;
+  world.dailyTasks = { day: '2026-12-14', bonusRewarded: false, tasks: [
+    { id: 'dailySell', progress: 3, rewarded: true },
+    { id: 'dailyGift', progress: 3, rewarded: true },
+    { id: 'dailyUpgrade', progress: 2, rewarded: false },
+  ] };
+  recordDailyEvent(world, 'dailyUpgrade', 1);
+  assert.deepEqual(settleDailyTasks(world), {
+    ids: ['dailyUpgrade'], bonus: true, basicResearchPoints: 450n, capsules: 800n,
+  });
+  assert.deepEqual(settleTaskRewards(world).achievement.ids, ['daily7']);
+  assert.deepEqual(settleDailyTasks(world), { ids: [], bonus: false, basicResearchPoints: 0n, capsules: 0n });
+  assert.equal(world.achievementStats.dailyClears, 7n);
+  assert.equal(world.capsules, 1_800n);
+});
+
+test('a stale receipt at the end of a return batch leaves earlier rewards and counters untouched', () => {
+  const world = settledWorld();
+  world.managers.roles.estate.readyCapsules = 500n;
+  const claim = managerStatus(world, 'estate').claim;
+  const before = structuredClone(world);
+  assert.equal(claimAllManagerGifts(world, [claim, claim]), false);
+  assert.deepEqual(world, before);
+  assert.equal(claimAllManagerGifts(world, [claim]).capsules.added, 500n);
+  assert.equal(world.achievementStats.returnGifts, 1n);
 });
 
 test('tasks without a capsule reward grant none', () => {
@@ -119,11 +198,25 @@ test('the first flour grants 100 basic research points once in the same settleme
     techLevel25: 300n, techLevel100: 500n, techLevel300: 500n, techLevel600: 800n, techLevel900: 800n, techLevel1200: 1_000n,
     runs5: 300n, runs20: 1_000n, runs50: 1_500n, runs100: 2_000n,
     livestockTop: 500n, fishTop: 500n, miningTop: 800n, miningProduct: 800n,
+    orderPlan: 500n, firstChallenge: 500n, firstExpedition: 500n, merchantTrade: 500n, marketSale: 500n,
+    firstGift: 500n, firstReturnGift: 500n, firstCapsule: 500n, firstSurprise: 500n,
+    orders10: 300n, orders100: 500n, orders500: 800n, orders2000: 1_000n,
+    challenge5: 300n, challenge20: 500n, challenge50: 800n,
+    expedition1: 300n, expedition10: 500n, expedition50: 800n, expedition200: 1_000n,
+    merchant10: 300n, merchant100: 500n, merchant500: 800n,
+    marketSale10: 300n, marketSale100: 500n, marketSale500: 800n,
+    capsule10k: 300n, capsule100k: 500n, capsule1m: 800n,
+    surprise10: 300n, surprise100: 500n, surprise500: 800n,
+    affinityAny5: 300n, affinityAny10: 500n, affinityAll5: 800n, affinityAll10: 1_000n,
+    daily7: 300n, daily30: 500n, daily100: 800n, daily365: 1_000n, fourSectorProduct: 1_000n,
+    lineExpansion10: 300n, lineExpansion100: 500n, lineExpansion300: 800n, lineExpansion600: 1_000n,
+    orderPlans10: 300n, orderPlans100: 500n, orderPlans500: 800n,
+    returnGifts10: 300n, returnGifts100: 500n, returnGifts365: 800n,
     ...Object.fromEntries(ruleTiers.map((tier) => [collectionId(tier), 2_000n])),
   });
   const basicTotal = sum(Object.values(taskBasicResearchPointRewards));
-  assert.equal(basicTotal, 54_200n + 2_000n * BigInt(ruleTiers.length));
-  if (collectionTiers.at(-1) === 800) assert.equal(basicTotal, 62_200n);
+  assert.equal(basicTotal, 83_900n + 2_000n * BigInt(ruleTiers.length));
+  if (collectionTiers.at(-1) === 900) assert.equal(basicTotal, 93_900n);
   const world = settledWorld();
   world.basicResearchPoints = 7n;
   world.stats.produced = { C01: 1n, I01: 1n };
@@ -140,21 +233,22 @@ test('collection tasks come one per 100 catalog items and tiers from 500 follow 
   assert.ok(collectionTiers.length >= 8);
   assert.equal(collectionTiers.at(-1), Math.floor(catalogItemIds.length / 100) * 100);
   const world = { ...newWorld(0), stats: { ...newWorld(0).stats, sold: 1n } };
-  const { guide, long } = objectives(world);
-  // The series sits in the long-term list as one ascending run, with no tier beyond the catalog.
-  const ids = long.map(({ id }) => id);
+  const { guide, achievements } = objectives(world);
+  // The collection series is one ascending run, with no tier beyond the catalog.
+  const ids = achievements.map(({ id }) => id);
   const start = ids.indexOf('collection100');
   assert.ok(start >= 0);
   assert.deepEqual(ids.slice(start, start + collectionTiers.length), collectionTiers.map(collectionId));
   assert.deepEqual(ids.filter((id) => /^collection\d+$/.test(id)), collectionTiers.map(collectionId));
   assert.equal(guide.some(({ id }) => /^collection\d+$/.test(id)), false);
-  assert.equal(long.length, 33 + collectionTiers.length);
-  assert.equal(guide.length + long.length, 69 + collectionTiers.length);
-  assert.equal(new Set([...guide, ...long].map(({ id }) => id)).size, guide.length + long.length);
+  assert.equal(guide.length, 45);
+  assert.equal(achievements.length, 75 + collectionTiers.length);
+  assert.equal(new Set([...guide, ...achievements].map(({ id }) => id)).size, 120 + collectionTiers.length);
 
-  const first = long[start];
+  const first = achievements[start];
   for (const tier of collectionTiers) {
-    const task = long[start + tier / 100 - 1];
+    const task = achievements[start + tier / 100 - 1];
+    assert.equal(task.series, 'collection');
     assert.equal(task.required, BigInt(tier));
     assert.equal(task.current, BigInt(world.unlocked.length));
     assert.equal(task.done, false);
@@ -172,7 +266,7 @@ test('collection tasks come one per 100 catalog items and tiers from 500 follow 
   ]), [[300n, 1_000n, 0n], [500n, 2_000n, 500n], [1_500n, 4_000n, 0n], [2_000n, 8_000n, 0n]]);
   for (const tier of ruleTiers) {
     const id = collectionId(tier);
-    const task = long.find((entry) => entry.id === id);
+    const task = achievements.find((entry) => entry.id === id);
     assert.equal(taskBasicResearchPointRewards[id], 2_000n, id);
     assert.equal(Object.hasOwn(taskResearchPointRewards, id), false, id);
     assert.equal(task.rewardResearchPoints, 0n, id);
@@ -182,11 +276,12 @@ test('collection tasks come one per 100 catalog items and tiers from 500 follow 
     assert.equal(task.rewardCoins, 0n, id);
   }
 
-  const longBasicTotal = sum(long.map((task) => task.rewardBasicResearchPoints));
-  assert.equal(longBasicTotal, 27_100n + 2_000n * BigInt(ruleTiers.length));
-  if (collectionTiers.at(-1) === 800) {
-    assert.deepEqual([long.length, guide.length + long.length, longBasicTotal], [41, 77, 35_100n]);
-    assert.deepEqual(ruleTiers.map((tier) => taskCapsuleRewards[collectionId(tier)]), [10_000n, 11_000n, 12_000n, 13_000n]);
+  const achievementTotal = sum(achievements.map((task) => task.rewardBasicResearchPoints));
+  assert.equal(sum(guide.map((task) => task.rewardBasicResearchPoints)), 31_600n);
+  assert.equal(achievementTotal, 52_300n + 2_000n * BigInt(ruleTiers.length));
+  if (collectionTiers.at(-1) === 900) {
+    assert.deepEqual([achievements.length, guide.length + achievements.length, achievementTotal], [84, 129, 62_300n]);
+    assert.deepEqual(ruleTiers.map((tier) => taskCapsuleRewards[collectionId(tier)]), [10_000n, 11_000n, 12_000n, 13_000n, 14_000n]);
   }
   // The rule keeps adding 1,000 per tier and holds at 20,000 from tier 1,500.
   assert.deepEqual([900, 1_400, 1_500, 2_000].map(tierCapsules), [14_000n, 19_000n, 20_000n, 20_000n]);
@@ -203,7 +298,7 @@ test('each collection tier from 500 settles once when the unlocked count reaches
     let result = settleTaskRewards(world);
     assert.ok(!result.ids.includes(id), id);
     assert.ok(!world.taskRewards.includes(id), id);
-    let task = objectives(world).long.find((entry) => entry.id === id);
+    let task = objectives(world).achievements.find((entry) => entry.id === id);
     assert.deepEqual([task.current, task.required, task.done, task.rewarded], [BigInt(tier - 1), BigInt(tier), false, false]);
 
     world.unlocked = unlockOrder.slice(0, tier);
@@ -232,7 +327,7 @@ test('each collection tier from 500 settles once when the unlocked count reaches
     assert.equal(world.pendingTaskCapsules, 0n, id);
 
     // The receipt keeps the tier complete and a second settlement pays nothing.
-    task = objectives(world).long.find((entry) => entry.id === id);
+    task = objectives(world).achievements.find((entry) => entry.id === id);
     assert.deepEqual([task.current, task.done, task.rewarded], [BigInt(tier), true, true]);
     const again = settleTaskRewards(world);
     assert.deepEqual([again.ids, again.coins, again.basicResearchPoints, again.capsules], [[], 0n, 0n, 0n]);

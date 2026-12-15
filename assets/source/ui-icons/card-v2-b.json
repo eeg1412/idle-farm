@@ -1,0 +1,72 @@
+{
+  "sheets": [
+    {
+      "name": "card-v2-04",
+      "ids": [
+        "affinityAny5",
+        "affinityAny10",
+        "affinityAll5",
+        "affinityAll10",
+        "daily7",
+        "daily30",
+        "daily100",
+        "daily365",
+        "fourSectorProduct"
+      ],
+      "prompt": "Make a companion sheet of NEW task-card sprites for this exact farming game. SQUARE format. Exactly NINE isolated new illustrations in a strict grid of THREE columns across and THREE rows down. Centers x and y at 16.67%, 50%, 83.33%. Only borrow the rendering style and object design of the supplied references. Ignore their sheet layout. Use the new layout described here. Each sprite occupies about 68 percent of its own invisible square cell, centered with generous TRANSPARENT margin on every side. NO grid lines, checkerboard, background, tiles, frames, labels or ground shadows. Clear transparent RGBA outside objects.\nLook very closely at the references: especially the flour bucket, wooden warehouse and floral gift box. Match the same delicate high-detail, handmade Japanese 32-bit pastoral pixel art at roughly 70x70 effective pixels per subject, crisp square pixels in small intentional clusters and fine one-pixel stepped umber outlines. Subtle soft warm ochre, russet, cream, grass green, indigo, dark brown shifting into plum in the shadows. Real thickness, gently elevated three-quarter view, bright top-left light, small glints and five or more tones per material, rich tactile wood grain, highlights on tiny edges, warm reflected light, micro-occlusion where items touch. Each is ONE complete cohesive still life with distinctive readable silhouette, appropriate for an 88px farm game task card. No heavy black lines, no flat vector badges, no simple solid color blocks, no neon, no gradients or painterly smoothing, no random sparkles, no people, absolutely NO text, numbers, arrows, floating symbols or corner medals.\nRow 1 (three icons):\n1) Friendship begins: a single ivory folded letter tucked into a kraft envelope with a red heart-shaped wax seal, one pink wild rose with green leaves resting across it.\n2) Deep friendship: handsome tied stack of treasured cream letters leaning upright bound with a burgundy ribbon, prominent red heart wax seal and a little spray of three red roses down left, moss leaves.\n3) Everyone is friendly: low broad woven wicker mail basket with a fan of pale yellow, ivory and pale blue folded envelopes, each with a tiny crimson wax seal, fresh pink daisies tucked into the weave.\nRow 2 (three icons):\n1) Beloved by everyone: ornate open carved oak keepsake chest with brass fittings packed full of colorful sealed letters and a profusion of red, pink and ivory flowers and green leaves cascading over both sides, large scarlet bow in center.\n2) Weekly chores finished: a little angled cream tear-off desk calendar with two brass loops, dark red header, tiny orderly square cells in faint tan, a fresh sprig of clover at base. Absolutely no digits.\n3) A month of finished chores: a stout standing triangular flip calendar on a polished oak stand, rust header, brass loops and faint grid, a red pencil across the foot with a few turned paper leaves beside it.\nRow 3 (three icons):\n1) A season of chores: substantial red and cream ring calendar atop a thick, closed moss-green journal with a red ribbon bookmark, ripe wheat sheaf leaning on the side.\n2) A full year: large handsome forest green and gilt book and indigo journal and a red journal stacked with a little red-topped grid calendar propped on top, small brass clock at the base, holly leaves.\n3) Combined farm industries: one lacquered oak presentation crate lined with mossy cloth displaying four distinct large products together: golden wheat sheaf, glass milk bottle, silvery blue fish, and blue crystal ore in gray rock, one red cord tied across the front.\nSQUARE format. Exactly NINE isolated new illustrations in a strict grid of THREE columns across and THREE rows down. Centers x and y at 16.67%, 50%, 83.33%. All cells isolated, complete, equally sized with fully transparent gutters. No additional items.",
+      "references": [
+        "assets/source/ui-icons/interface.png",
+        "public/ui-icons/task-product.webp",
+        "public/ui-icons/sale-retain.webp",
+        "public/ui-icons/nav-research.webp"
+      ],
+      "source": "assets/source/ui-icons/raw/card-v2-04.png"
+    },
+    {
+      "name": "card-v2-05",
+      "ids": [
+        "lineExpansion10",
+        "lineExpansion100",
+        "lineExpansion300",
+        "lineExpansion600",
+        "orderPlans10",
+        "orderPlans100",
+        "orderPlans500",
+        "dailyResearch",
+        "dailyUpgrade"
+      ],
+      "prompt": "Make a companion sheet of NEW task-card sprites for this exact farming game. SQUARE format. Exactly NINE isolated new illustrations in a strict grid of THREE columns across and THREE rows down. Centers x and y at 16.67%, 50%, 83.33%. Only borrow the rendering style and object design of the supplied references. Ignore their sheet layout. Use the new layout described here. Each sprite occupies about 68 percent of its own invisible square cell, centered with generous TRANSPARENT margin on every side. NO grid lines, checkerboard, background, tiles, frames, labels or ground shadows. Clear transparent RGBA outside objects.\nLook very closely at the references: especially the flour bucket, wooden warehouse and floral gift box. Match the same delicate high-detail, handmade Japanese 32-bit pastoral pixel art at roughly 70x70 effective pixels per subject, crisp square pixels in small intentional clusters and fine one-pixel stepped umber outlines. Subtle soft warm ochre, russet, cream, grass green, indigo, dark brown shifting into plum in the shadows. Real thickness, gently elevated three-quarter view, bright top-left light, small glints and five or more tones per material, rich tactile wood grain, highlights on tiny edges, warm reflected light, micro-occlusion where items touch. Each is ONE complete cohesive still life with distinctive readable silhouette, appropriate for an 88px farm game task card. No heavy black lines, no flat vector badges, no simple solid color blocks, no neon, no gradients or painterly smoothing, no random sparkles, no people, absolutely NO text, numbers, arrows, floating symbols or corner medals.\nRow 1 (three icons):\n1) First production line: a petite single wood hand-crank feed mill with a hopper, one large visible wooden cog on the side and a grain sack, like the hand-crank device of reference.\n2) Production line enlarged: double timber hopper feed mill on a stout wood bench with two interlocking bronze gears, loaded grain bin and short wooden chute leading into a sack.\n3) Thriving production: larger timber workshop with deep indigo tiled roof, exposed turning waterwheel on the right, twin wooden chutes feeding waiting little slatted wooden crates in front.\nRow 2 (three icons):\n1) Grand production: a compact, bustling multi-story Japanese timber mill complex with twin staggered tiled roofs and brick chimney, tall square grain tower, large waterwheel at left and a line of loaded crates along a front roller track. Keep a strong unified silhouette.\n2) Scheduling first orders: one cream paper order clipped onto a walnut clipboard, tiny detailed wheat drawing near top and short ruled lines beneath, a red pencil resting diagonally and a little wooden gear nestled against it.\n3) Scheduling many orders: open leather-bound cream order ledger, two brass clips on slips, red ribbon page marker, small interlocking oak gear and tied cardboard parcel resting together against its pages.\nRow 3 (three icons):\n1) Master scheduler: broad two-tier wooden sorting rack full of thick stacks of order slips with bright fabric tabs, tall rolled parchment, a brass gear, small twine parcel and red pencil at the base.\n2) Recipe research: open cream recipe book with a beautifully drawn sprouting wheat on its paper, scarlet bookmark, a luminous amber potion in a tiny spherical glass flask at right and a second narrow blue vial. Match the reference research book.\n3) Facility upgrade: small Japanese timber shed partially finished, half blue-tiled roof and exposed wooden roof beams, stout wooden step ladder leaning on the left, timber beams and a building mallet in foreground.\nSQUARE format. Exactly NINE isolated new illustrations in a strict grid of THREE columns across and THREE rows down. Centers x and y at 16.67%, 50%, 83.33%. All cells isolated, complete, equally sized with fully transparent gutters. No additional items.",
+      "references": [
+        "assets/source/ui-icons/interface.png",
+        "public/ui-icons/nav-warehouse.webp",
+        "public/ui-icons/nav-research.webp",
+        "public/ui-icons/sale-retain.webp"
+      ],
+      "source": "assets/source/ui-icons/raw/card-v2-05.png"
+    },
+    {
+      "name": "card-v2-06",
+      "ids": [
+        "returnGifts10",
+        "returnGifts100",
+        "returnGifts365",
+        "dailySell",
+        "dailyMarket",
+        "dailyCapsules",
+        "dailyGift",
+        "dailyReturn",
+        "dailySurprise",
+        "firstMiningProcessing"
+      ],
+      "prompt": "Make a companion sheet of NEW task-card sprites for this exact farming game. WIDE landscape 5:2 format. Exactly TEN isolated new illustrations in a strict grid of FIVE columns across and TWO rows down. Centers x 10%, 30%, 50%, 70%, 90% and y 25%, 75%. Only borrow the rendering style and object design of the supplied references. Ignore their sheet layout. Use the new layout described here. Each sprite occupies about 68 percent of its own invisible square cell, centered with generous TRANSPARENT margin on every side. NO grid lines, checkerboard, background, tiles, frames, labels or ground shadows. Clear transparent RGBA outside objects.\nLook very closely at the references: especially the flour bucket, wooden warehouse and floral gift box. Match the same delicate high-detail, handmade Japanese 32-bit pastoral pixel art at roughly 70x70 effective pixels per subject, crisp square pixels in small intentional clusters and fine one-pixel stepped umber outlines. Subtle soft warm ochre, russet, cream, grass green, indigo, dark brown shifting into plum in the shadows. Real thickness, gently elevated three-quarter view, bright top-left light, small glints and five or more tones per material, rich tactile wood grain, highlights on tiny edges, warm reflected light, micro-occlusion where items touch. Each is ONE complete cohesive still life with distinctive readable silhouette, appropriate for an 88px farm game task card. No heavy black lines, no flat vector badges, no simple solid color blocks, no neon, no gradients or painterly smoothing, no random sparkles, no people, absolutely NO text, numbers, arrows, floating symbols or corner medals.\nRow 1, exactly five icons left to right:\n1) First thank-you gifts: one small open sage-green gift box with a golden ribbon, a sealed cream note and a tied white fabric pouch peeking out, lid leaning to the side.\n2) More thank-you gifts: a woven hamper with two parcels in ochre and green cloth tied with red and ivory bows, with a little thank-you envelope and sprig of daisies tucked in.\n3) Many thank-you gifts: overflowing oak coffer piled high with wrapped green, burgundy, ivory and indigo gift boxes, red ribbon bows, cream letters and white flowers.\n4) Warehouse sale: a slatted wooden shipping crate of golden wheat, a few red apples, two shiny gold coins leaning against the crate.\n5) Premium sale: traditional brass merchant's balance weighing ripe red apples on one pan and stacks of gleaming gold coins on the other; a little forest green coin pouch at its foot.\nRow 2, exactly five icons left to right:\n1) Spending time capsules: one dominant diagonal turquoise glass cylinder with domed copper-gold end caps, gold rims and the inlaid hourglass at center exactly like the supplied time-capsule object, a smaller matching capsule tucked behind it.\n2) Present to a friend: one neat closed buttery yellow paper gift box printed with tiny ivory flowers, crossed red satin ribbon and shapely red bow, a pink flower tucked beneath knot.\n3) Receive a gift: an open indigo patterned gift box lined with cream tissue, upright cream thank-you envelope closed with red wax seal partly lifted out, beside a tied white pouch; gold ribbon on loose lid.\n4) Match the attached balloon: one warm red round balloon with bright upper-right highlight and a knot, a short thin vertical rope suspending one small brown wooden chest with bright brass latch facing us, seen slightly from above. Large balloon, compact rope, clear chest. No clouds.\n5) Processing mining ore: a round oak bucket with dark iron hoops filled with angular gray rock flecked with a few small blue crystals. A wood-handled miner’s hammer rests diagonally on the rim and in front a shallow wooden tray holds a mound of pale ground mineral powder. Clearly two states of ore together as a single compact vignette.\nWIDE landscape 5:2 format. Exactly TEN isolated new illustrations in a strict grid of FIVE columns across and TWO rows down. Centers x 10%, 30%, 50%, 70%, 90% and y 25%, 75%. All cells isolated, complete, equally sized with fully transparent gutters. No additional items.",
+      "references": [
+        "assets/source/ui-icons/interface.png",
+        "public/ui-icons/task-product.webp",
+        "public/ui-icons/task-process.webp",
+        "public/wiki/icons/time-capsule.webp",
+        "public/art/estate/surprise-balloon-red.webp"
+      ],
+      "source": "assets/source/ui-icons/raw/card-v2-06.png"
+    }
+  ]
+}

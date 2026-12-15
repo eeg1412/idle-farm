@@ -46,6 +46,60 @@ export default {
   },
   // 各任务卡「？」讲解，键为任务 ID；均显示在头顶气泡｜上限：每行全角 17／半角 32，最多 4 行
   tasks: {
+    orderPlan: {
+      // 用途：支线任务 orderPlan「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Hatları siparişe ayırabilirsin. Siparişi kabul edip kartında 「Üretimi Planla」 düğmesine dokun.",
+      // 用途：支线任务 orderPlan「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Hatlar sadece o siparişe çalışsın. Kabul et ve 「Üretimi Planla」 düğmesine bas.",
+    },
+    firstChallenge: {
+      // 用途：支线任务 firstChallenge「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Meydan Okuma daha önce yapmadığın bir ürünü ister. Ödülü büyük, ilk başarıda Zaman Kapsülü de var.",
+      // 用途：支线任务 firstChallenge「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Meydan Okuma yeni ürün ister, çok kazandırır. İlkinde Zaman Kapsülü de alırsın.",
+    },
+    firstExpedition: {
+      // 用途：支线任务 firstExpedition「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Seferler depodaki malları uzağa götürür, Altın ve Araştırma Puanı getirir.",
+      // 用途：支线任务 firstExpedition「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Malları yükleyip uzağa satarsın. Dönüşte Altın ve Araştırma Puanı gelir.",
+    },
+    merchantTrade: {
+      // 用途：支线任务 merchantTrade「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Gezgin Tüccar nadir mallar satar, seninkileri de alır. Açılınca bir alışveriş yap.",
+      // 用途：支线任务 merchantTrade「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Gezgin Tüccar hem alır hem satar. Şartları sağla ve alışveriş yap.",
+    },
+    marketSale: {
+      // 用途：支线任务 marketSale「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Depo fiyatları her gün değişir. Fiyatı artanları satmak daha kârlı.",
+      // 用途：支线任务 marketSale「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Her gün bir şeyin fiyatı artar. En iyi kazanç onları satmakta.",
+    },
+    firstGift: {
+      // 用途：支线任务 firstGift「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Hediye vermek yakınlığı artırır. Yakınlaştıkça daha çok yardım alırsın.",
+      // 用途：支线任务 firstGift「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Hediyeyle yakınlık artar. Yakınlık arttıkça yardım da artar.",
+    },
+    firstReturnGift: {
+      // 用途：支线任务 firstReturnGift「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Hediyenin karşılığı ertesi gün gelir. Aynı gün 300 yakınlık kazanırsan Zaman Kapsülü de alırsın.",
+      // 用途：支线任务 firstReturnGift「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Bugün hediye ver, yarın karşılığını al. Bugün 300 yakınlık kazanırsan Zaman Kapsülü de var.",
+    },
+    firstCapsule: {
+      // 用途：支线任务 firstCapsule「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Zaman Kapsülleri aynı türdeki tüm tesisleri hızlandırır. Ürünler normal şekilde depoya girer.",
+      // 用途：支线任务 firstCapsule「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Kapsüller bir tesis türünü topluca hızlandırır. Mallar yine depoya gider.",
+    },
+    firstSurprise: {
+      // 用途：支线任务 firstSurprise「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Haritada bazen balonlu sandıklar süzülür. İçlerinde küçük hediyeler var.",
+      // 用途：支线任务 firstSurprise「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Haritada arada balonlu sandıklar geçer. İçinde ufak tefek şeyler olur.",
+    },
     firstHarvest: {
       // 用途：任务 firstHarvest 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
       female: ' Her şey tarlada başlar. Bir parti buğday biçersen işlenecek malzemen hazır olur.',

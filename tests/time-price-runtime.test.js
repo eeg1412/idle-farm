@@ -60,14 +60,14 @@ test('the first warehouse sale grants task coins only and leaves both research p
   assert.deepEqual(settleTaskRewards(world).ids, []);
   assert.ok(sell(world, 'C01', 25, quote));
   assert.equal(world.researchPoints, 0n);
-  assert.deepEqual(settleTaskRewards(world), { ids: ['firstSale'], coins: 710n * coinScale, researchPoints: 0n,
-    basicResearchPoints: 0n, capsules: 300n, capsuleOverflow: 0n });
+  const empty = { ids: [], coins: 0n, researchPoints: 0n, basicResearchPoints: 0n, capsules: 0n };
+  const task = { ...empty, ids: ['firstSale'], coins: 710n * coinScale, capsules: 300n };
+  assert.deepEqual(settleTaskRewards(world), { ...task, capsuleOverflow: 0n, task, achievement: empty });
   assert.equal(world.coins, 1_680n * coinScale);
   assert.equal(world.researchPoints, 0n);
   assert.equal(world.lifetimeProductionValue, 4n * wheatPrice);
   assert.equal(world.prestigeCredit, activityRoot(4n * wheatPrice) * 10_000n);
-  assert.deepEqual(settleTaskRewards(world), { ids: [], coins: 0n, researchPoints: 0n, basicResearchPoints: 0n,
-    capsules: 0n, capsuleOverflow: 0n });
+  assert.deepEqual(settleTaskRewards(world), { ...empty, capsuleOverflow: 0n, task: empty, achievement: empty });
 
   assert.equal(world.basicResearchPoints, 0n);
   assert.equal(qualityDrawOffer(world).affordable, false);
@@ -449,7 +449,7 @@ test('per-technology costs use exact segment quotas, prerequisites and task scop
   for (const id of ['C02', 'C05', 'P01', 'L01', 'L05', 'PL01', 'F01', 'F05', 'PF01', 'M01', 'M05', 'PM01']) world.unlocked.push(id);
   world.quality.C01 = '400';
   world.tech.livestockQuality = 50;
-  assert.equal(objectives(world).long.find(({ id }) => id === 'techLevel1200').current, 0n);
+  assert.equal(objectives(world).achievements.find(({ id }) => id === 'techLevel1200').current, 0n);
   for (const key of ['cropYield', 'livestockYield', 'fishYield', 'miningYield']) {
     const offer = techOffer(world, key);
     assert.equal(offer.eligible, true);
@@ -528,18 +528,20 @@ test('per-technology costs use exact segment quotas, prerequisites and task scop
     assert.equal(upgradeTech(world, key, techOffer(world, key)), false);
   }
   assert.equal(world.researchPoints, 0n);
-  const tasks = objectives(world);
-  assert.equal(tasks.guide.length, 17);
-  // 33 fixed long-term tasks plus one collection task per 100 catalog items (41 for tiers 100 to 800).
+  const { guide, achievements } = objectives(world);
+  assert.equal(guide.length, 17);
+  // 33 original and 42 new achievements, plus one collection tier per 100 catalog items.
   const collectionTierCount = Math.floor(Object.keys(catalog.items).length / 100);
-  assert.equal(tasks.long.length, 33 + collectionTierCount);
-  assert.equal(tasks.long.filter(({ id }) => /^collection\d+$/.test(id)).length, collectionTierCount);
-  if (collectionTierCount === 8) assert.equal(tasks.long.length, 41);
-  assert.equal(tasks.long.some(({ id }) => id === 'itemCollection'), false);
-  assert.equal(tasks.long.find(({ id }) => id === 'techLevel1200').current, 2_987n);
-  assert.equal(tasks.long.find(({ id }) => id === 'techLevel1200').done, true);
+  assert.equal(achievements.length, 75 + collectionTierCount);
+  assert.equal(achievements.filter(({ id }) => /^collection\d+$/.test(id)).length, collectionTierCount);
+  if (collectionTierCount === 9) assert.equal(achievements.length, 84);
+  assert.equal(achievements.some(({ id }) => id === 'itemCollection'), false);
+  assert.equal(achievements.find(({ id }) => id === 'techLevel1200').current, 2_987n);
+  assert.equal(achievements.find(({ id }) => id === 'techLevel1200').done, true);
   world.stats.sold = 1n;
-  assert.equal(objectives(world).guide.length, 36);
+  const afterSale = objectives(world).guide;
+  assert.equal(afterSale.length, 45);
+  assert.equal(afterSale.filter(({ branch }) => branch).length, 28);
   assert.deepEqual({ ...taskResearchPointRewards }, { collection200: 500n, runs5: 200n });
   assert.equal(Object.values(taskResearchPointRewards).reduce((total, amount) => total + amount, 0n), 700n);
 });

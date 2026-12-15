@@ -462,6 +462,34 @@ export default {
   // purchaseLocked：养殖场／鱼塘／矿洞所属类别尚无已解锁品种、不能购置时，{what} 为解锁对象类别（见 research.targets），{purchase} 为购置按钮名。
   tasks: {
     robot: {
+      // 用途：机器人·支线 orderPlan 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      orderPlan: "On an accepted order card, press 「Schedule」, then 「Confirm Schedule」.",
+      // 用途：机器人·支线 firstChallenge 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstChallenge: "Accept a 「Challenge Order」. Press 「Deliver」 when stocked.",
+      // 用途：机器人·支线 expeditionLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      expeditionLocked: "Expeditions locked. Raw and intermediate goods produced: {count} of 10 types.",
+      // 用途：机器人·支线 firstExpedition 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstExpedition: "Press 「Auto-load」, select a route and press 「Depart」. On return, press 「Claim Rewards」.",
+      // 用途：机器人·支线 merchantLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      merchantLocked: "Trading locked. Check 「Trading Requirements」 on the 「Buy」 tab.",
+      // 用途：机器人·支线 merchantTrade 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      merchantTrade: "Press 「Confirm Buy」 under 「Buy」 or 「Confirm Sell」 under 「Sell」.",
+      // 用途：机器人·支线 marketLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      marketLocked: "Market prices locked. Production value required this run: {value}.",
+      // 用途：机器人·支线 marketSale 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      marketSale: "Open 「Market Prices」 and sell an item on the 「Rising」 tab.",
+      // 用途：机器人·支线 firstGift 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstGift: "Select a character in 「Managers」. Press 「Gift」, then 「Confirm Gift」.",
+      // 用途：机器人·支线 returnReady 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      returnReady: "Return gift available. Open the profile in 「Managers」 and press 「Claim Gift」.",
+      // 用途：机器人·支线 returnWait 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      returnWait: "Return gifts arrive the next day. Give a gift first.",
+      // 用途：机器人·支线 capsuleLack 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      capsuleLack: "Under 100 Time Capsules. Sources: return gifts, balloon crates, tasks.",
+      // 用途：机器人·支线 firstCapsule 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstCapsule: "During production, press 「Fast Forward」 at the bottom. Select a quantity and press 「Fast Forward」.",
+      // 用途：机器人·支线 firstSurprise 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstSurprise: "Balloon crates appear at random on the Map. Tap to collect.",
       // 用途：机器人·「解锁乡村面包」任务引导｜上限：多行，单段建议全角 33 以内（管理员气泡）
       breadRecipe: 'Goal: unlock the 「Bagged Country Bread」 recipe. Press 「Research Once」 in 「Research」 to unlock it.',
       // 用途：机器人·首张订单待接受｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -528,6 +556,34 @@ export default {
       researchDonePurchase: 'Variety unlocked. Return to 「{place}」 and press 「{purchase}」.',
     },
     female: {
+      // 用途：女管理员·支线 orderPlan 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      orderPlan: "Tap 「Schedule」 on an accepted order, then 「Confirm Schedule」. Your lines will stock it.",
+      // 用途：女管理员·支线 firstChallenge 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstChallenge: "Accept a 「Challenge Order」 in the Order Center. Tap 「Deliver」 once the goods are ready.",
+      // 用途：女管理员·支线 expeditionLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      expeditionLocked: "Expeditions need 10 kinds of raw or intermediate goods. You’ve made {count}.",
+      // 用途：女管理员·支线 firstExpedition 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstExpedition: "In 「Expedition」 tap 「Auto-load」, choose a route and tap 「Depart」. Tap 「Claim Rewards」 on return.",
+      // 用途：女管理员·支线 merchantLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      merchantLocked: "Trading is locked. Meet both 「Trading Requirements」 under 「Buy」.",
+      // 用途：女管理员·支线 merchantTrade 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      merchantTrade: "Pick an item in 「Buy」 and tap 「Confirm Buy」, or go to 「Sell」 and tap 「Confirm Sell」.",
+      // 用途：女管理员·支线 marketLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      marketLocked: "Keep producing! 「Market Prices」 in the Warehouse unlocks at {value} in production value this run.",
+      // 用途：女管理员·支线 marketSale 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      marketSale: "Open 「Market Prices」 in the Warehouse and sell a stocked item under 「Rising」.",
+      // 用途：女管理员·支线 firstGift 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstGift: "Choose someone in 「Managers」. Tap 「Gift」, pick a gift and tap 「Confirm Gift」.",
+      // 用途：女管理员·支线 returnReady 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      returnReady: "A return gift is here! Open their profile in 「Managers」 and tap 「Claim Gift」.",
+      // 用途：女管理员·支线 returnWait 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      returnWait: "Give someone a gift today and they’ll bring a return gift tomorrow.",
+      // 用途：女管理员·支线 capsuleLack 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      capsuleLack: "You have fewer than 100 Time Capsules. Try return gifts, balloon crates and certain tasks.",
+      // 用途：女管理员·支线 firstCapsule 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstCapsule: "While producing, tap 「Fast Forward」 at the bottom of the facility page. Choose an amount and tap 「Fast Forward」 again.",
+      // 用途：女管理员·支线 firstSurprise 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstSurprise: "Balloon crates sometimes float across the Map. Tap one to collect it!",
       // 用途：女管理员通用·解锁乡村面包配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
       breadRecipe: 'Recipe first, baking next. Tap 「Research Once」 in 「Research」 to learn 「Bagged Country Bread」.',
       // 用途：女管理员通用·首张订单待接受｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -584,6 +640,34 @@ export default {
       delegationTechPoints: 'Get Advanced Research Points via 「Sell Manor」. Then pick 「Offline Limit」 in 「Upgrades」 and tap 「Confirm Upgrade」.',
     },
     male: {
+      // 用途：男管理员·支线 orderPlan 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      orderPlan: "On an accepted order, tap 「Schedule」 and 「Confirm Schedule」 to dedicate lines to it.",
+      // 用途：男管理员·支线 firstChallenge 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstChallenge: "Take a 「Challenge Order」 when it appears. Got the goods? Tap 「Deliver」.",
+      // 用途：男管理员·支线 expeditionLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      expeditionLocked: "Make 10 kinds of raw or intermediate goods to unlock expeditions. You’re at {count}.",
+      // 用途：男管理员·支线 firstExpedition 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstExpedition: "Go to 「Expedition」, tap 「Auto-load」, pick a route and 「Depart」. Once back, 「Claim Rewards」.",
+      // 用途：男管理员·支线 merchantLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      merchantLocked: "No trading yet. Check 「Trading Requirements」 under 「Buy」. You need both.",
+      // 用途：男管理员·支线 merchantTrade 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      merchantTrade: "Trade with the merchant. Either 「Confirm Buy」 or 「Confirm Sell」 works.",
+      // 用途：男管理员·支线 marketLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      marketLocked: "Hit {value} in production value this run for 「Market Prices」 in the Warehouse. Keep going.",
+      // 用途：男管理员·支线 marketSale 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      marketSale: "At the Warehouse, open 「Market Prices」, then 「Rising」. Sell something in stock.",
+      // 用途：男管理员·支线 firstGift 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstGift: "Pick someone in 「Managers」. Tap 「Gift」, choose an item, then 「Confirm Gift」.",
+      // 用途：男管理员·支线 returnReady 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      returnReady: "Gift’s here. Open the profile in 「Managers」 and hit 「Claim Gift」.",
+      // 用途：男管理员·支线 returnWait 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      returnWait: "Give a gift today, get one back tomorrow.",
+      // 用途：男管理员·支线 capsuleLack 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      capsuleLack: "Short of 100 capsules? Get more from return gifts and balloon crates.",
+      // 用途：男管理员·支线 firstCapsule 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstCapsule: "Line running? Hit 「Fast Forward」 at the bottom, pick an amount and hit 「Fast Forward」 again.",
+      // 用途：男管理员·支线 firstSurprise 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstSurprise: "See a balloon crate on the Map? Tap it to grab it.",
       // 用途：男管理员通用·解锁乡村面包配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
       breadRecipe: 'Just unlock 「Bagged Country Bread」, then make it next. Tap 「Research Once」 in 「Research」.',
       // 用途：男管理员通用·首张订单待接受｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -903,9 +987,11 @@ export default {
       tech: '「{name}」 meets the requirements in 「Upgrades」. Review effects and cost, then 「Confirm Upgrade」.',
     },
   },
-  // 庄园管理员在角色管理、统计、出售庄园历史、图鉴、出售庄园、设置页的页面介绍。
+  // 庄园管理员在角色管理、成就、统计、出售庄园历史、图鉴、出售庄园、设置页的页面介绍。
   introductions: {
     robot: {
+      // 用途：机器人·成就页介绍（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      achievements: "Achievement log loaded. Review earned and pending achievements.",
       // 用途：机器人·角色管理页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
       managers: 'Roster loaded. View affinity or wishes, send gifts, or switch characters.',
       // 用途：机器人·统计页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -920,6 +1006,8 @@ export default {
       settings: 'Settings loaded. Adjust sound or manage save data.',
     },
     female: {
+      // 用途：女管理员·成就页介绍（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      achievements: "Your progress is all here. Take a look and spot your next goal!",
       // 用途：瑟菈·角色管理页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
       managers: 'See everyone’s affinity and wishes, give gifts, or switch characters here. Get to know them at your own pace.',
       // 用途：瑟菈·统计页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -934,6 +1022,8 @@ export default {
       settings: 'Adjust sound or manage save data here, however you like.',
     },
     male: {
+      // 用途：男管理员·成就页介绍（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      achievements: "Here’s your record. What’s left? Pick one and go for it.",
       // 用途：斐洛·角色管理页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
       managers: 'Who do you want to meet first? Check affinity and wishes, give gifts, or switch characters here.',
       // 用途：斐洛·统计页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -950,6 +1040,8 @@ export default {
   },
   // 用途：页面介绍中额外标红的关键词，须与对应介绍正文中的写法一致（未出现的词不显示）｜上限：每项全角 6／半角 12
   introductionEmphasis: {
+    // 用途：成就页介绍额外标红词（管理员气泡）｜上限：每项全角 6／半角 12
+    achievements: [],
     managers: ['affinity', 'wishes', 'gifts', 'switch characters'],
     settings: ['sound', 'save data'],
     statistics: ['production status', 'inventory value', 'lifetime income'],

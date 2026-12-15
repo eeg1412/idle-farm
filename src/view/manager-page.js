@@ -19,10 +19,10 @@ import { pageLabel } from '../i18n/nav-text.js';
 export const managerPages = {
   任务: 'tasks', 经营: 'estate', 畜牧: 'livestock', 田地: 'field', 矿洞: 'mine', 鱼塘: 'fish',
   料坊: 'processing', 工房: 'refining', 仓库: 'warehouse', 研究: 'research', 行脚商: 'merchant', 订单中心: 'orders',
-  角色管理: 'estate', 统计: 'estate', 出售庄园历史: 'estate', 图鉴: 'estate', 出售庄园: 'estate', 设置: 'estate',
+  角色管理: 'estate', 成就: 'estate', 统计: 'estate', 出售庄园历史: 'estate', 图鉴: 'estate', 出售庄园: 'estate', 设置: 'estate',
 };
 
-const estateIntroductionPages = new Set(['角色管理', '统计', '出售庄园历史', '图鉴', '出售庄园', '设置']);
+const estateIntroductionPages = new Set(['角色管理', '成就', '统计', '出售庄园历史', '图鉴', '出售庄园', '设置']);
 
 const facilities = { field: 'C', livestock: 'L', fish: 'F', mine: 'M' };
 const workshops = { processing: 'I', refining: 'P' };

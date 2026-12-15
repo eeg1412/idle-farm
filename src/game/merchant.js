@@ -2,6 +2,7 @@ import catalog from '../content/game-data.json' with { type: 'json' };
 import economyScale from '../content/economy-scale.json' with { type: 'json' };
 import { accountRandom } from './account-random.js';
 import { merchantMarkup, merchantRestockLimit } from './advancement.js';
+import { recordAchievementStat, recordDailyEvent } from './daily-task-pool.js';
 import { managerPassiveLevel } from './manager-affinity.js';
 import { marketUnitPrice, validCalendarDay } from './market.js';
 
@@ -254,6 +255,8 @@ export function buyMerchant(world, expected) {
   world.coins -= total;
   world.inventory[id] = inventory + count;
   world.merchant = { ...merchant, batch: soldOut ? refill(world, batch) : batch, version: merchant.version + 1n };
+  recordAchievementStat(world, 'merchantTrades', 1n);
+  recordDailyEvent(world, 'dailyMerchant', 1);
   return true;
 }
 
@@ -272,5 +275,7 @@ export function sellMerchant(world, expected) {
   world.merchant = { ...merchant, directSales: merchant.directSales + total,
     batch: refill(world, batch, total), version: merchant.version + 1n };
   delete world.merchantHold;
+  recordAchievementStat(world, 'merchantTrades', 1n);
+  recordDailyEvent(world, 'dailyMerchant', 1);
   return true;
 }

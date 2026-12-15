@@ -464,6 +464,34 @@ export default {
   // purchaseLocked：养殖场／鱼塘／矿洞所属类别尚无已解锁品种、不能购置时，{what} 为解锁对象类别（见 research.targets），{purchase} 为购置按钮名。
   tasks: {
     robot: {
+      // 用途：机器人·支线 orderPlan 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      orderPlan: "Commande acceptée : appuyez sur 「Planifier」 puis 「Confirmer」.",
+      // 用途：机器人·支线 firstChallenge 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstChallenge: "Acceptez un 「Défi」. Stock prêt, appuyez sur 「Livrer」.",
+      // 用途：机器人·支线 expeditionLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      expeditionLocked: "Expédition bloquée. Matières premières et intermédiaires produits : {count} types sur 10.",
+      // 用途：机器人·支线 firstExpedition 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstExpedition: "「Chargement auto」, choix de la route, 「Partir」. Au retour, 「Récupérer les récompenses」.",
+      // 用途：机器人·支线 merchantLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      merchantLocked: "Commerce bloqué. Consultez 「Conditions du commerce」 sous 「Acheter」.",
+      // 用途：机器人·支线 merchantTrade 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      merchantTrade: "Sous 「Acheter」, appuyez sur 「Confirmer l’achat」, ou sous 「Vendre」 sur 「Confirmer la vente」.",
+      // 用途：机器人·支线 marketLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      marketLocked: "Marché bloqué. Valeur de production requise ce cycle : {value}.",
+      // 用途：机器人·支线 marketSale 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      marketSale: "Dans 「Cours du marché」, vendez un article de l’onglet 「Hausses」.",
+      // 用途：机器人·支线 firstGift 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstGift: "Dans 「Personnel」, sélectionnez une personne. Appuyez sur 「Offrir」 puis 「Confirmer」.",
+      // 用途：机器人·支线 returnReady 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      returnReady: "Cadeau disponible. Ouvrez la fiche dans 「Personnel」 et appuyez sur 「Prendre le cadeau」.",
+      // 用途：机器人·支线 returnWait 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      returnWait: "Le cadeau en retour arrive le lendemain. Offrez-en un d’abord.",
+      // 用途：机器人·支线 capsuleLack 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      capsuleLack: "Moins de 100 capsules temporelles. Sources : cadeaux en retour, caisses volantes, tâches.",
+      // 用途：机器人·支线 firstCapsule 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstCapsule: "Pendant la production, appuyez en bas sur 「Accélérer」, choisissez la quantité puis 「Accélérer」.",
+      // 用途：机器人·支线 firstSurprise 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstSurprise: "Des caisses en ballon apparaissent au hasard sur la Carte. Touchez-les pour les récupérer.",
       // 用途：机器人·「解锁乡村面包」任务引导｜上限：多行，单段建议全角 33 以内（管理员气泡）
       breadRecipe: "Objectif : débloquer 「Pain de campagne en sachet」. Dans 「Recherche」, appuyer sur 「Rechercher une fois」.",
       // 用途：机器人·首张订单待接受｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -530,6 +558,34 @@ export default {
       researchDonePurchase: "Variété débloquée. Revenir à 「{place}」 et appuyer sur 「{purchase}」.",
     },
     female: {
+      // 用途：女管理员·支线 orderPlan 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      orderPlan: "Sur la commande acceptée, touche 「Planifier」 puis 「Confirmer」. Les lignes s’en occupent.",
+      // 用途：女管理员·支线 firstChallenge 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstChallenge: "Accepte un 「Défi」 dans Commandes. Une fois le stock prêt, touche 「Livrer」.",
+      // 用途：女管理员·支线 expeditionLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      expeditionLocked: "Pour partir, produis 10 types de matières premières ou intermédiaires. Tu en as {count}.",
+      // 用途：女管理员·支线 firstExpedition 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstExpedition: "Dans 「Expédition」, touche 「Chargement auto」, choisis une route et 「Partir」. Au retour, 「Récupérer les récompenses」.",
+      // 用途：女管理员·支线 merchantLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      merchantLocked: "Commerce fermé. Remplis les deux 「Conditions du commerce」 sous 「Acheter」.",
+      // 用途：女管理员·支线 merchantTrade 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      merchantTrade: "Dans 「Acheter」, choisis un article puis 「Confirmer l’achat」, ou va dans 「Vendre」 et touche 「Confirmer la vente」.",
+      // 用途：女管理员·支线 marketLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      marketLocked: "Continue à produire. 「Cours du marché」 s’ouvre à l’Entrepôt dès {value} de production sur ce cycle.",
+      // 用途：女管理员·支线 marketSale 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      marketSale: "À l’Entrepôt, ouvre 「Cours du marché」 et vends un article en stock sous 「Hausses」.",
+      // 用途：女管理员·支线 firstGift 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstGift: "Dans 「Personnel」, choisis quelqu’un puis 「Offrir」. Choisis ton cadeau puis 「Confirmer」.",
+      // 用途：女管理员·支线 returnReady 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      returnReady: "Un cadeau t’attend ! Ouvre sa fiche dans 「Personnel」 et touche 「Prendre le cadeau」.",
+      // 用途：女管理员·支线 returnWait 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      returnWait: "Offre un cadeau aujourd’hui. Tu en recevras un en retour demain.",
+      // 用途：女管理员·支线 capsuleLack 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      capsuleLack: "Moins de 100 capsules temporelles. Essaie les cadeaux en retour, les caisses volantes ou certaines tâches.",
+      // 用途：女管理员·支线 firstCapsule 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstCapsule: "En production, touche 「Accélérer」 en bas des installations. Choisis la quantité et touche encore 「Accélérer」.",
+      // 用途：女管理员·支线 firstSurprise 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstSurprise: "Sur la Carte, touche les caisses qui passent en ballon pour les récupérer.",
       // 用途：女管理员通用·解锁乡村面包配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
       breadRecipe: "Pour l’instant, on apprend la recette, on fera le pain ensuite. Dans 「Recherche」, fais 「Rechercher une fois」 pour apprendre 「Pain de campagne en sachet」.",
       // 用途：女管理员通用·首张订单待接受｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -586,6 +642,34 @@ export default {
       delegationTechPoints: "Pour obtenir des points de recherche avancés, fais 「Vendre le manoir」. Ensuite, dans 「Améliorations」, choisis 「Durée hors ligne」 et fais 「Confirmer」.",
     },
     male: {
+      // 用途：男管理员·支线 orderPlan 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      orderPlan: "Sur une commande acceptée, choisis 「Planifier」 puis 「Confirmer」 pour lui réserver des lignes.",
+      // 用途：男管理员·支线 firstChallenge 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstChallenge: "Prends un 「Défi」 dès qu’il apparaît. Stock prêt ? Touche 「Livrer」.",
+      // 用途：男管理员·支线 expeditionLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      expeditionLocked: "Il te faut 10 types de matières premières ou intermédiaires. Tu en es à {count}.",
+      // 用途：男管理员·支线 firstExpedition 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstExpedition: "Dans 「Expédition」, fais 「Chargement auto」, choisis la route et 「Partir」. Au retour, 「Récupérer les récompenses」.",
+      // 用途：男管理员·支线 merchantLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      merchantLocked: "Pas de commerce sans les deux 「Conditions du commerce」 sous 「Acheter」.",
+      // 用途：男管理员·支线 merchantTrade 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      merchantTrade: "Fais affaire avec le Marchand : 「Confirmer l’achat」 ou 「Confirmer la vente」.",
+      // 用途：男管理员·支线 marketLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      marketLocked: "Produis pour atteindre {value} sur ce cycle et ouvrir 「Cours du marché」 à l’Entrepôt.",
+      // 用途：男管理员·支线 marketSale 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      marketSale: "Entrepôt, 「Cours du marché」, puis 「Hausses」. Vends un article en stock.",
+      // 用途：男管理员·支线 firstGift 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstGift: "Dans 「Personnel」, choisis une personne, 「Offrir」, un objet puis 「Confirmer」.",
+      // 用途：男管理员·支线 returnReady 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      returnReady: "Cadeau reçu ! Dans 「Personnel」, ouvre sa fiche puis 「Prendre le cadeau」.",
+      // 用途：男管理员·支线 returnWait 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      returnWait: "Offre aujourd’hui, reçois demain.",
+      // 用途：男管理员·支线 capsuleLack 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      capsuleLack: "Moins de 100 capsules ? Pense aux cadeaux en retour et aux caisses volantes.",
+      // 用途：男管理员·支线 firstCapsule 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstCapsule: "La ligne tourne ? En bas, touche 「Accélérer」. Choisis combien puis 「Accélérer」.",
+      // 用途：男管理员·支线 firstSurprise 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      firstSurprise: "Une caisse en ballon sur la Carte ? Touche-la pour la prendre.",
       // 用途：男管理员通用·解锁乡村面包配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
       breadRecipe: "Débloque seulement la recette de 「Pain de campagne en sachet」. La production viendra ensuite. Dans 「Recherche」, fais 「Rechercher une fois」.",
       // 用途：男管理员通用·首张订单待接受｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -905,9 +989,11 @@ export default {
       tech: "「{name}」 est améliorable dans 「Améliorations」. Vérifie l’effet et le coût, puis fais 「Confirmer」.",
     },
   },
-  // 庄园管理员在角色管理、统计、出售庄园历史、图鉴、出售庄园、设置页的页面介绍。
+  // 庄园管理员在角色管理、成就、统计、出售庄园历史、图鉴、出售庄园、设置页的页面介绍。
   introductions: {
     robot: {
+      // 用途：机器人·成就页介绍（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      achievements: "Registre chargé. Consultez les succès obtenus et à venir.",
       // 用途：机器人·角色管理页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
       managers: "Registre chargé. Consulter l’affinité et le souhait du jour, offrir un cadeau ou changer de personnage.",
       // 用途：机器人·统计页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -922,6 +1008,8 @@ export default {
       settings: "Paramètres chargés. Régler le son ou gérer les sauvegardes.",
     },
     female: {
+      // 用途：女管理员·成就页介绍（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      achievements: "Tout ton parcours est ici. Tu vois déjà ton prochain but ?",
       // 用途：瑟菈·角色管理页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
       managers: "Tu peux voir l’affinité et le souhait du jour de chacun, offrir un cadeau ou changer de personnage. Apprends à les connaître à ton rythme.",
       // 用途：瑟菈·统计页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -936,6 +1024,8 @@ export default {
       settings: "Le son et les sauvegardes sont ici. Règle tout à ton goût.",
     },
     male: {
+      // 用途：男管理员·成就页介绍（管理员气泡）｜上限：多行，单段全角 33／半角 60
+      achievements: "Voilà ton palmarès. Il en manque ? Choisis ton prochain défi.",
       // 用途：斐洛·角色管理页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
       managers: "Qui veux-tu rencontrer d’abord ? Regarde l’affinité et le souhait du jour. Tu peux offrir un cadeau ou changer de personnage ici.",
       // 用途：斐洛·统计页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -952,6 +1042,8 @@ export default {
   },
   // 用途：页面介绍中额外标红的关键词，须与对应介绍正文中的写法一致（未出现的词不显示）｜上限：每项全角 6／半角 12
   introductionEmphasis: {
+    // 用途：成就页介绍额外标红词（管理员气泡）｜上限：每项全角 6／半角 12
+    achievements: [],
     managers: ["affinité", "souhait du jour", "offrir un cadeau", "changer de personnage"],
     settings: ["son", "sauvegardes"],
     statistics: ["état de la production", "valeur du stock", "recettes cumulées"],
