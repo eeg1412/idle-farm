@@ -1,0 +1,36 @@
+{
+  "note": "证据图仅本地保存",
+  "sources": {
+    "scripts/export-crop-surfaces.mjs": "f7d5e09730a268d6ed32064f668d44368d64f779a1946ba97a0f8a8403b303d8",
+    "src/content/crop-visuals.json": "ea1e8adbe144a1f9bc5625c21fd83edde482db385372d6ec1f0a20025e38612f",
+    "assets/plot/surfaces/orchard.png": "e4ab892edca6ab79dfb089e849fc3747bd11bad8cd9ac4ded978f266424361b2",
+    "assets/plot/surfaces/paddy-bed.png": "d723ebec93d39b3bc1faf1a2087e395875fd0235ec8a00174dddfab7fdd321b5",
+    "scripts/paddy-tiles.mjs": "d7db697fc86725aa92e817ba9fa205dd1bc9649936ecf1f9729da2e1bde85b5a"
+  },
+  "published": {
+    "public/art/plot/orchard.webp": "f5da136dc09ab6e59ef7cd4354cb0ba9b7da49f54456d95e60f3d3ca18f5e3dd",
+    "public/art/scene-variants/plot/orchard-dawn.webp": "71f05ab62aba46604ed235c81bde297cd9f69997c66f3f015b74923f374b03c6",
+    "public/art/scene-variants/plot/orchard-sunset.webp": "eb6c76be9e900b9db256068f3f2580ca10634b9df69e5a26f00f92ca70ec4b12",
+    "public/art/scene-variants/plot/orchard-night.webp": "50ae3a4feb6f5d00d6d5362afe1ad1c0cace731c4a73d906d03077086eaa6620",
+    "public/art/scene-variants/plot/orchard-rain-day.webp": "e3fced6e20bfdaf6eca212debe539ae1927d81498a9bb98da40f8f96efd74741",
+    "public/art/scene-variants/plot/orchard-rain-night.webp": "8abf2ecbe4c325db5171ab9e4447606f2c543f22b1fa02b65e103e74fecac866",
+    "public/art/plot/paddy-bed.webp": "779f47e13b65ae78721129cdc133c3175e47e4068b90215a2b61e1124f7ee300",
+    "public/art/scene-variants/plot/paddy-bed-dawn.webp": "13e809e40bc5d4711f6ccc5b96dd506623c587d15ef777f9a80be7628228bc11",
+    "public/art/scene-variants/plot/paddy-bed-sunset.webp": "46601e8d7c4102b10d668f51daff8ed80388dd1a020bb652d4d87426a2c3f524",
+    "public/art/scene-variants/plot/paddy-bed-night.webp": "3dc6974ebfda826113a844d348d978473e1fc3cf8b1e36d4ba9a83b46f912a0b",
+    "public/art/scene-variants/plot/paddy-bed-rain-day.webp": "bf2f013d1a8a3e2e6973a18244a4042147d37669859a018b6b3f51608ca52171",
+    "public/art/scene-variants/plot/paddy-bed-rain-night.webp": "072aed1991f823fb1ba76071f7f4b36cca1ecb6f66cc96391db4fac110f99d40",
+    "public/art/plot/paddy-water.webp": "41bc4254b474281cf07a013144477e185cfcd2afeb1eb8ec1c89f8d1db5804b9",
+    "public/art/scene-variants/plot/paddy-water-dawn.webp": "ea6c0fc88b496a27ba3d6278c80a9d253fc2b2de85d6ff5b1889cd8fe5e32cdc",
+    "public/art/scene-variants/plot/paddy-water-sunset.webp": "feb9d84a0820cb6dc1c680c7a01c28aae5e9eef09d0ecdfbe499855b83269a2e",
+    "public/art/scene-variants/plot/paddy-water-night.webp": "4732fd30ce74c6b80d983aeee359ced0726bd4b29d3c8c66a4dcce3d0ffeeec5",
+    "public/art/scene-variants/plot/paddy-water-rain-day.webp": "d76372d76653156923bca4a62d97aa2868f6d8743aecc54fda199111c51ccb56",
+    "public/art/scene-variants/plot/paddy-water-rain-night.webp": "d7c5c9b705a8c128ec934513f4b5c83f93bbe140592225cf6cc1d12433683eda"
+  },
+  "sheets": {
+    "assets/plot/reviews/surfaces/weather.png": "f3b5467db4bf5ceef36bf9eb81e5e3952f1419742936a60d3dddb632d11819df",
+    "assets/plot/reviews/surfaces/paddy.png": "2b32de2541541287d0415214598f15f69e0f6a7359c31f22965cf143d09cf40b",
+    "assets/plot/reviews/surfaces/detail.png": "a0036d54b12484c45c6abbd5aebeac10901bbad01fdd9f16bf4e5df4de66559e",
+    "assets/plot/reviews/surfaces/cards.png": "7b4327f5e3b325441684d88c0cf7304fa6bb30df33e712de65281db82324ad66"
+  }
+}

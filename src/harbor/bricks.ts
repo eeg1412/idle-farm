@@ -1,0 +1,218 @@
+import * as T from 'three'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
+import { waterMaterial } from './water'
+
+export type Color = number
+const plastic = new T.MeshStandardMaterial({roughness:.285, metalness:.025})
+// Keep the bed visible through the ABS, including in a placement ghost.
+// Studs carry vertex shading and sit on top of the translucent plate.
+const waterPlastic = waterMaterial(false)
+const waterStud = waterMaterial(true)
+const cap = new T.MeshPhongMaterial({vertexColors:true,specular:0x737679,shininess:43})
+// Raised studs on individual planks and production lines use exactly the
+// same diffuse tint as the projected pavement. Both receive the scene light
+// on a horizontal normal, with the darker side already in the tint.
+export const studTint=/* glsl */`
+  float rim=1.-smoothstep(.005,.044+aa,abs(radius-.247));
+  float sun=clamp(dot(top,vec2(-2.7,1.9)),0.,1.);
+  float base=mix(1.-.37*shade,.58+.19*sun,side);
+  diffuseColor.rgb*=mix(base,1.07+.42*rim*sun,edge);
+  diffuseColor.rgb+=vec3(.105,.11,.12)*rim*sun*edge;
+`
+const groundCap=plastic.clone()
+groundCap.onBeforeCompile=s=>{
+ const varyings='varying vec2 studOffset; varying float studLid;\n'
+ s.vertexShader=varyings+s.vertexShader.replace('#include <beginnormal_vertex>',`
+   #include <beginnormal_vertex>
+   studOffset=(modelMatrix*instanceMatrix*vec4(position.x,0.,position.z,0.)).xz;
+   studLid=normal.y;
+   objectNormal=vec3(0.,1.,0.);`)
+ s.fragmentShader=varyings+s.fragmentShader.replace('#include <color_fragment>',`
+   #include <color_fragment>
+   {
+     vec2 top=studOffset;
+     float aa=min(.2,.44*length(fwidth(top)));
+     float radius=length(top);
+     float edge=max(0.,studLid),side=1.,shade=0.;
+     ${studTint}
+   }`)
+}
+function groundButton(segments:number){
+ const mesh=new T.CylinderGeometry(.5,.5,1,segments)
+ // The bottom is embedded in the plank. Draw the wall and lid only.
+ mesh.setDrawRange(0,segments*9)
+ return mesh
+}
+
+// ABS button, 4.9 mm across on an 8 mm pitch. The small rolled shoulder
+// catches a white rim of light, while the base darkens towards the socket.
+function button(){
+ const profile=[[.5,-.5,.53],[.495,.27,.88],[.477,.44,1.06],[.43,.5,1.1],[0,.5,1.04]]
+ const mesh=new T.LatheGeometry(profile.map(([r,h])=>new T.Vector2(r,h)),12)
+ const tint=[]
+ for(let i=0;i<=12;i++)for(const [,,v] of profile)tint.push(v,v,v)
+ mesh.setAttribute('color',new T.Float32BufferAttribute(tint,3))
+ return mesh
+}
+const shapes=new Map<string,T.BufferGeometry>()
+function geometry(shape:string) {
+ let geo=shapes.get(shape)
+ if(geo)return geo
+ if(shape==='stud')geo=button()
+ else if(shape==='groundStud')geo=groundButton(12)
+ else if(shape==='b'){
+  const round=new RoundedBoxGeometry(1,1,1,1,.055)
+  round.deleteAttribute('uv')
+  geo=mergeVertices(round)
+ }else if(shape==='t')geo=new T.BoxGeometry()
+ else{
+  const ratio=+shape
+  const profile=[[0,-.5],[.46,-.5],[.5,-.45],[ratio*.5,.425],[ratio*.45,.5],[0,.5]]
+  geo=new T.LatheGeometry(profile.map(([r,y])=>new T.Vector2(r,y)),shape==='1'?12:16)
+ }
+ shapes.set(shape,geo)
+ return geo
+}
+export class Kit{
+ private wet?:Kit
+ private below?:Kit
+ constructor(
+  public parts=new Map<string,{color:number,matrix:T.Matrix4}[]>(),
+  private readonly prefix=''
+ ){}
+ // Store the material tag with the geometry key so kit transforms, chunks
+ // and merges all preserve it without duplicating the geometry cache.
+ get water():Kit{return this.wet??=new Kit(this.parts,'water:')}
+ // Keep submerged parts in their own draw when a crop cross-fades.
+ get submerged():Kit{return this.below??=new Kit(this.parts,'submerged:')}
+ private add(shape:string,x:number,y:number,z:number,w:number,h:number,d:number,c:Color,rz=0,rx=0,ry=0){
+  shape=this.prefix+shape
+  const matrix=new T.Matrix4().makeRotationFromEuler(new T.Euler(rx,ry,rz,'YXZ')).scale(new T.Vector3(w,h,d)).setPosition(x,y+h/2,z)
+  if(!this.parts.has(shape))this.parts.set(shape,[])
+  this.parts.get(shape)!.push({color:c,matrix})
+ }
+ box(x:number,y:number,z:number,w:number,h:number,d:number,c:Color,rz=0,rx=0,ry=0){this.add('b',x,y,z,w,h,d,c,rz,rx,ry)}
+ flat(x:number,y:number,z:number,w:number,h:number,d:number,c:Color,rz=0,rx=0,ry=0){this.add('t',x,y,z,w,h,d,c,rz,rx,ry)}
+ cyl(x:number,y:number,z:number,r:number,h:number,c:Color,top=r,rz=0,rx=0){
+  this.add(String(+(top/r).toFixed(3)),x,y,z,r*2,h,r*2,c,rz,rx)
+ }
+ stud(x:number,y:number,z:number,c:Color,ground=false){this.add(ground?'groundStud':'stud',x,y,z,.613,.196,.613,c)}
+ // A 7×7 board has its origin on a stud. World-space kits instead have
+ // their origin at a corner. Reject a misplaced pin, never snap it off its support.
+ gridStud(x:number,y:number,z:number,c:Color,ground=false,origin=0){
+  if(!Number.isInteger(x-origin)||!Number.isInteger(z-origin))
+   throw new RangeError(`Stud off grid at (${x}, ${z}), origin ${origin}`)
+  this.stud(x,y,z,c,ground)
+ }
+ studs(x:number,y:number,z:number,w:number,d:number,c:Color,ground=false){
+  for(let i=0;i<w;i++)for(let j=0;j<d;j++)this.stud(x+i-(w-1)/2,y,z+j-(d-1)/2,c,ground)
+ }
+ groundStuds(x:number,y:number,z:number,w:number,d:number,c:Color){
+  this.studs(x,y,z,w,d,c,true)
+ }
+ tile(x:number,y:number,z:number,w:number,d:number,c:Color,h=.4){this.box(x,y,z,w-.026,h-.007,d-.026,c)}
+ plate(x:number,y:number,z:number,w:number,d:number,c:Color,h=.4){this.tile(x,y,z,w,d,c,h);this.studs(x,y+h-.01,z,w,d,c)}
+ brick(x:number,y:number,z:number,w:number,d:number,c:Color){this.plate(x,y,z,w,d,c,1.2)}
+ fence(x:number,y:number,z:number,n:number,alongZ=false,c=0xfff4cf){
+  for(let i=0;i<=n;i++){
+   const s=(i-n/2)*3,px=x+(alongZ?0:s),pz=z+(alongZ?s:0)
+   this.box(px,y,pz,.47,1.46,.47,c);this.cyl(px,y+1.46,pz,.16,.13,c)
+  }
+  for(const t of [.36,.96])this.box(x,y+t,z,alongZ?.21:n*3,.26,alongZ?n*3:.21,c)
+ }
+ // Divide dense, immobile sets by position for camera and shadow culling.
+ // Sparse trim stays batched, avoiding one extra draw per tiny accessory.
+ chunks(pitch:number){
+  const result=new T.Group(),cells=new Map<string,Kit>()
+  for(const [shape,parts] of this.parts)for(const part of parts){
+   const e=part.matrix.elements
+   const id=parts.length<360?'trim':Math.floor(e[12]/pitch)+','+Math.floor(e[14]/pitch)
+   if(!cells.has(id))cells.set(id,new Kit())
+   const map=cells.get(id)!.parts
+   if(!map.has(shape))map.set(shape,[])
+   map.get(shape)!.push(part)
+  }
+  for(const cell of cells.values())result.add(cell.build())
+  return result
+ }
+ build(cast=true){
+  const group=new T.Group(), color=new T.Color()
+  for(const [key,parts] of this.parts){
+   const water=key.startsWith('water:')
+   const shape=key.slice(key.indexOf(':')+1)
+   const ground=shape==='groundStud'
+   const material=water ? (shape==='stud'?waterStud:waterPlastic) : ground?groundCap:shape==='stud'?cap:plastic
+   const mesh=new T.InstancedMesh(geometry(shape),material,parts.length)
+   if(water){
+    mesh.renderOrder=shape==='stud'?-2:-3
+    mesh.userData.water=true
+   }
+   if(key.startsWith('submerged:')){
+    mesh.renderOrder=-5
+    mesh.userData.submerged=true
+   }
+   parts.forEach((p,i)=>{mesh.setMatrixAt(i,p.matrix);mesh.setColorAt(i,color.setHex(p.color))})
+   // Keep the shade from trees and buildings, without a shadow-map crescent
+   // beneath every peg. Decorative studs on models still cast normally.
+   mesh.castShadow=cast&&!ground&&!water;mesh.receiveShadow=true
+   mesh.computeBoundingSphere();group.add(mesh)
+  }
+  return group
+ }
+}
+export function release(root:T.Object3D){root.removeFromParent();root.traverse(o=>{if(o instanceof T.InstancedMesh)o.dispose()})}
+
+// Retain all moving parts at town scale but omit tiny bevels and reduce radial segments.
+const coarse=new Map<T.BufferGeometry,T.BufferGeometry>()
+export function detailLevel(root:T.Object3D, distant:boolean){
+ root.traverse(node=>{
+  if(!(node instanceof T.InstancedMesh))return
+  const fine=node.userData.originalGeometry??=node.geometry
+  if(!distant||fine===shapes.get('groundStud')){node.geometry=fine;return}
+  let simple=coarse.get(fine)
+  if(!simple){
+   const profile=fine.parameters?.points
+   simple=profile ? new T.CylinderGeometry(profile[3].x,.5,1,fine.getAttribute('color')?9:6) : geometry('t')
+   if(fine.getAttribute('color')){
+    const tones=[]
+    for(let i=0;i<simple.attributes.position.count;i++){
+     const v=simple.attributes.position.getY(i)<0?.62:1.04
+     tones.push(v,v,v)
+    }
+    simple.setAttribute('color',new T.Float32BufferAttribute(tones,3))
+   }
+   coarse.set(fine,simple)
+  }
+  node.geometry=simple
+ })
+}
+
+// Choose by projected stud pitch. The miniature still has the same mesh
+// hierarchy and colors. Only small bevels and radial subdivisions change.
+export const tierFor=(scale:number)=>scale<5.25?0:scale<10?1:scale<18?2:3
+const variants=[new Map(),new Map(),new Map()]
+export function variant(g:T.BufferGeometry,level:number){
+ if(level===3)return g
+ const cache=variants[level]
+ if(cache.has(g))return cache.get(g)
+ const profile=(g as any).parameters?.points
+ let out:T.BufferGeometry=g
+ if(g===geometry('b')&&level<2)out=geometry('t')
+ else if(g===shapes.get('groundStud'))out=groundButton([6,8,10][level])
+ else if(profile){
+  const stud=!!g.getAttribute('color')
+  const segments=stud?[6,8,10][level]:[5,7,10][level]
+  out=new T.CylinderGeometry(profile[3].x,.5,1,segments)
+  if(stud){
+   const tones=[]
+   for(let i=0;i<out.attributes.position.count;i++){
+    const v=out.attributes.position.getY(i)<0?.58:1.07
+    tones.push(v,v,v)
+   }
+   out.setAttribute('color',new T.Float32BufferAttribute(tones,3))
+  }
+ }
+ cache.set(g,out)
+ return out
+}

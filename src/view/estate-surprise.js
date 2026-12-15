@@ -41,7 +41,7 @@ function feedbackText(reward) {
 // State contains only transient route and feedback data. Pixi nodes and requests belong to this mount.
 export function mountEstateSurprise(parent, {
   width, height, hudBottom = 0, state, canSpawn, onClaim, isBlocked,
-  getImage, loadImage, getIcon, loadIcon, markDirty,
+  getImage, loadImage, getIcon, loadIcon, markDirty, flight = null,
 }) {
   const spriteWidth = clamp(width * 0.1, 30, 34);
   const spriteHeight = spriteWidth * 1.5;
@@ -137,12 +137,14 @@ export function mountEstateSurprise(parent, {
     const nextFeedback = state.feedback;
     if (feedback !== nextFeedback) mountFeedback(nextFeedback);
     const pop = !balloon && nextFeedback && nextFeedback.elapsed < popMs ? nextFeedback : undefined;
-    const pose = pop?.pose ?? (balloon && balloonPose(balloon, width));
+    const pose = pop?.pose ?? (balloon && (flight ? flight.pose(balloon) : balloonPose(balloon, width)));
     const skin = pop?.skin ?? balloon?.skin;
-    if (skin !== undefined && imageSkin !== skin) selectBalloon(skin);
+    if (flight) {
+      flight.paint(pose, skin, pop ? pop.elapsed / popMs : 0, Boolean(active && balloon && !balloon.pending));
+    } else if (skin !== undefined && imageSkin !== skin) selectBalloon(skin);
     const y = pose?.y * width;
     const screenBottom = viewportTop + viewportHeight;
-    const ready = Boolean(pose && imageTexture && !imageTexture.destroyed);
+    const ready = Boolean(!flight && pose && imageTexture && !imageTexture.destroyed);
     actor.visible = ready && y + hitHeight > viewportTop && y < screenBottom;
     actor.eventMode = actor.visible && balloon && !balloon.pending && active && !isBlocked?.() ? 'static' : 'none';
     const groundY = (balloon?.lane ?? pop?.lane) * width + spriteHeight + 22;
@@ -163,11 +165,14 @@ export function mountEstateSurprise(parent, {
       shadow.position.set(pose.x * width + 6, groundY);
       shadow.alpha = pop ? 1 - pop.elapsed / popMs : 1;
     }
-    const captionY = nextFeedback && nextFeedback.y * width - 12 - 24 * Math.min(1, nextFeedback.elapsed / popMs);
-    caption.visible = Boolean(nextFeedback && captionY + iconSize > viewportTop && captionY - iconSize < screenBottom);
+    const anchor = nextFeedback && flight?.anchor(nextFeedback.pose);
+    const captionX = nextFeedback && (anchor?.x ?? nextFeedback.x * width);
+    const captionY = nextFeedback && (anchor?.y ?? nextFeedback.y * width) - 12 - 24 * Math.min(1, nextFeedback.elapsed / popMs);
+    caption.visible = Boolean(nextFeedback && captionX >= 0 && captionX <= width &&
+      captionY + iconSize > viewportTop && captionY - iconSize < screenBottom);
     if (caption.visible) {
       const margin = feedbackMargin + halfCaptionWidth;
-      caption.position.set(clamp(nextFeedback.x * width, margin, width - margin), captionY);
+      caption.position.set(clamp(captionX, margin, width - margin), captionY);
       caption.alpha = 1 - clamp((nextFeedback.elapsed - feedbackHoldMs) / feedbackFadeMs, 0, 1);
     }
     return actor.visible !== wasActorVisible || shadow.visible !== wasShadowVisible ||
@@ -177,25 +182,25 @@ export function mountEstateSurprise(parent, {
   function spawn() {
     const top = viewportTop + hudBottom + spriteHeight + bobHeight;
     const bottom = Math.min(height, viewportTop + viewportHeight * 0.88) - spriteHeight - bobHeight;
-    if (bottom < top) return;
+    if (!flight && bottom < top) return;
     const offset = 0.04 + Math.random() * 0.72;
     state.balloon = {
       skin: Math.floor(Math.random() * balloonPaths.length),
-      lane: (top + Math.random() * (bottom - top)) / width,
+      lane: flight ? flight.lane() : (top + Math.random() * (bottom - top)) / width,
       phase: Math.random() < 0.5 ? offset : routeWidth * 2 - offset,
       elapsed: 0,
       pending: false,
     };
   }
 
-  actor.on('pointertap', async (event) => {
+  async function claim(event) {
     const balloon = state.balloon;
-    if (!active || !balloon || balloon.pending || event.button !== 0 || isBlocked?.()) return;
-    const click = layer.toLocal(event.global);
-    const pose = balloonPose(balloon, width);
+    if (!active || !balloon || balloon.pending || (event && event.button !== 0) || isBlocked?.()) return;
+    const pose = flight ? flight.pose(balloon) : balloonPose(balloon, width);
+    const click = flight ? flight.anchor(pose) : layer.toLocal(event.global);
     balloon.pending = true;
     actor.eventMode = 'none';
-    event.stopPropagation();
+    event?.stopPropagation();
     try {
       const reward = await onClaim();
       if (!reward?.ok || state.balloon !== balloon) return;
@@ -213,9 +218,11 @@ export function mountEstateSurprise(parent, {
         markDirty();
       }
     }
-  });
+  }
+  if (!flight) actor.on('pointertap', claim);
 
   return {
+    claim: () => flight && claim(),
     setViewport(scroll, visibleHeight) {
       viewportTop = scroll;
       viewportHeight = visibleHeight;

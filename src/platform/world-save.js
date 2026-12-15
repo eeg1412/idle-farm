@@ -1,3 +1,4 @@
+import {migratePlots} from '../game/harbor-land.js';
 import catalog from '../content/game-data.json' with { type: 'json' };
 import { maxFacilityYieldBasis, mergeResearchManualLevels, techMaxLevels } from '../game/advancement.js';
 import { achievementStatKeys, dailyTaskPool } from '../game/daily-task-pool.js';
@@ -11,7 +12,7 @@ import {
 import { merchantItemTier, merchantProductionGate, merchantPurchaseMultipliers, merchantSalesGate, newMerchant } from '../game/merchant.js';
 import { achievementIds, legacyGuideCompleted, taskCapsuleRewardTotal, taskCoinRewards } from '../game/objectives.js';
 import { restoreOrders } from '../game/orders.js';
-import { lineBounds } from '../game/production-lines.js';
+import { decorationKinds, lineBounds, lineTechKeys, plots, validPlacement } from '../game/production-lines.js';
 import { facilitySnapshotOutput, updateWorldWallTime, worldSchemaVersion } from '../game/world.js';
 import { prestigeLedgerVersion } from '../game/prestige-ledger.js';
 
@@ -758,6 +759,16 @@ function amounts(world, convert, convertSigned) {
   const lockedOrderIds = new Set(orders.active.filter((order) => order.status === 'locked').map((order) => order.id));
   result.facilities = linePlanRecords(result.facilities, 'facilities', facilityKinds, lockedOrderIds);
   result.stations = linePlanRecords(result.stations, 'stations', stationKinds, lockedOrderIds);
+  // Locations are optional in earlier schema-3 records. Use the same path for
+  // IndexedDB, backups, and transferred saves, after normalizing old mine lists.
+  // Both layers use the same current grid, with independent occupancy.
+  const firstHarbor = convert === decimal && Object.hasOwn(world,'bricks') && !Object.hasOwn(world,'harborLayout');
+  const gridVersion = convert === decimal ? (firstHarbor ? 1 : world.harborLayout ?? 3) : 3;
+  result.harborLayout = 3;
+  const owners = new Set();
+  result.bricks = Object.hasOwn(world, 'bricks') ? brickRecords(migratePlots(world.bricks, gridVersion), result, owners) : [];
+  result.pendingLines = Object.hasOwn(world, 'pendingLines') ? pendingLineRecords(world.pendingLines, result, owners) : [];
+  result.decorations = Object.hasOwn(world, 'decorations') ? decorationRecords(world.decorations) : [];
   // Freeze the old guide's stage once, while its original receipt and progress evidence is available.
   const oldGuide = Object.hasOwn(world, 'legacyGuideCompleted') ? world.legacyGuideCompleted
     : !Object.hasOwn(world, 'orders') && legacyGuideCompleted(result);
@@ -766,8 +777,61 @@ function amounts(world, convert, convertSigned) {
   // The opening plays only for a freshly created farm; records from before it read as already seen.
   const introPending = Object.hasOwn(world, 'introPending') ? world.introPending : false;
   valid(typeof introPending === 'boolean', 'introPending');
-  result.introPending = introPending;
+  // The former build acknowledged the opening automatically on load. A real
+  // completion can only be trusted after the guided visit to the task board.
+  result.introPending = firstHarbor || introPending;
   return result;
+}
+
+// A line may be missing from legacy records, but cannot be both on the map
+// and waiting for placement after a sale.
+function claimLine(world, owners, kind, index, field) {
+  valid(typeof kind === 'string' && Object.hasOwn(lineTechKeys, kind), field);
+  const lines = world.stations[kind] ?? world.facilities[kind];
+  valid(integer(index, field) < lines.length && !owners.has(kind + index), field);
+  owners.add(kind + index);
+}
+
+function pendingLineRecords(entries, world, owners) {
+  valid(Array.isArray(entries) && entries.length <= plots.length, 'pendingLines');
+  return Array.from(entries, (entry, i) => {
+    const field = `pendingLines.${i}`;
+    const { kind, index } = object(entry, field);
+    claimLine(world, owners, kind, index, field);
+    valid(world.completedRuns > 0 && index < lineBounds(world, kind).initial, field);
+    return { kind, index };
+  });
+}
+
+function claimPlot(occupied, x, z, turn, field) {
+  valid(validPlacement(x, z, turn), field);
+  const plot = `${x},${z}`;
+  valid(!occupied.has(plot), field);
+  occupied.add(plot);
+}
+
+function brickRecords(entries, world, owners) {
+  valid(Array.isArray(entries) && entries.length <= plots.length, 'bricks');
+  const occupied = new Set();
+  return Array.from(entries, (entry, i) => {
+    const field = `bricks.${i}`;
+    const { kind, index, x, z, turn } = object(entry, field);
+    claimLine(world, owners, kind, index, field);
+    claimPlot(occupied, x, z, turn, field);
+    return { kind, index, x, z, turn };
+  });
+}
+
+function decorationRecords(entries) {
+  valid(Array.isArray(entries) && entries.length <= plots.length, 'decorations');
+  const occupied = new Set();
+  return Array.from(entries, (entry, i) => {
+    const field = `decorations.${i}`;
+    const { kind, x, z, turn } = object(entry, field);
+    valid(decorationKinds.includes(kind), field);
+    claimPlot(occupied, x, z, turn, field);
+    return { kind, x, z, turn };
+  });
 }
 
 function facilityRecords(world) {

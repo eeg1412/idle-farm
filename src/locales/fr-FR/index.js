@@ -15,6 +15,7 @@ import help from './help.js';
 import orders from './orders.js';
 import merchant from './merchant.js';
 import onboarding from './onboarding.js';
+import harbor from './harbor.js';
 import game from './game.js';
 import items from './items.js';
 import subjects from './subjects.js';
@@ -26,6 +27,7 @@ export default {
     lineBreak: "word",
   },
   messages: {
+    harbor,
     common, boot, save, nav, hud, language, estate, management, production, research,
     managers, dialogue, help, orders, merchant, onboarding, game, items, subjects,
   },

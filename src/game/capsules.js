@@ -5,6 +5,7 @@ import { recordCapsulesSpent } from './daily-task-pool.js';
 import { managerPassiveLevel } from './managers.js';
 import { recordOrderAcquisition, recordOrderProduction } from './orders.js';
 import { productionContributionBatch } from './prestige-ledger.js';
+import { recordProduction } from './production-notices.js';
 import {
   completeProductionBatch, deposit, facilityCompletionBonuses, orderedStations, popEvent,
   productionDurationMs, productionRestarter, pushEvent, settleProduction, startFacility,
@@ -178,9 +179,11 @@ function advanceFacilities(world, kind, facilities, durationMs) {
         const [firstExtra, repeatsExtra] = facilityCompletionBonuses(world, kind, index, finished, facility.batch, repeats);
         const firstCount = BigInt(finished.amount) + firstExtra;
         deposit(world, finished, contributions, wallAt, firstCount);
+        recordProduction(world, kind, index, finished.id, firstCount);
         addProduced(produced, finished.id, firstCount);
         const count = BigInt(facility.batch.amount) * BigInt(repeats) + repeatsExtra;
         deposit(world, facility.batch, contributions, wallAt, count);
+        recordProduction(world, kind, index, facility.batch.id, count);
         addProduced(produced, facility.batch.id, count);
       }
       batches += 1n + BigInt(repeats);

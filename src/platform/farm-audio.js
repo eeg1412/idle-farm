@@ -8,10 +8,6 @@ const musicFadeSeconds = 0.04;
 // Page-to-page track change: the old score keeps playing and fades out while the new one fades in.
 const musicCrossfadeSeconds = 1.5;
 const musicGainMultiplier = 1.6;
-const effects = {
-  success: [60, 67], sell: [74, 77, 81],
-  research: [60, 64, 67, 72], prestige: [55, 60, 64, 67, 72],
-};
 const hz = (note) => 440 * 2 ** ((note - 69) / 12);
 
 export function createFarmAudio() {
@@ -28,6 +24,7 @@ export function createFarmAudio() {
   let rainAmount = 0;
   let rainBuffer;
   let rainVoice;
+  let clickBuffer;
   const productionAmbience = createProductionSoundscape({
     getContext: () => audio,
     getBus: () => effectsBus,
@@ -111,6 +108,34 @@ export function createFarmAudio() {
     oscillator.start(start);
     oscillator.stop(start + duration + 0.01);
     return oscillator;
+  }
+
+  // A short plastic snap with a noise transient and a damped tail.
+  function snap(strength) {
+    if (!visible || !volume.sound || audio?.state !== 'running') return;
+    if (!clickBuffer) {
+      clickBuffer = audio.createBuffer(1, Math.round(0.081 * audio.sampleRate), audio.sampleRate);
+      const samples = clickBuffer.getChannelData(0);
+      let prev = 0;
+      for (let i = 0; i < samples.length; i += 1) {
+        const time = i / audio.sampleRate;
+        const noise = Math.random() * 2 - 1;
+        prev = 0.43 * prev + 0.57 * noise;
+        samples[i] = prev * Math.exp(-time * 111) + 0.38 * noise * Math.exp(-Math.abs(time - 0.017) * 280);
+      }
+    }
+    const sound = audio.createBufferSource();
+    const gain = audio.createGain();
+    sound.buffer = clickBuffer;
+    gain.gain.value = strength;
+    sound.connect(gain).connect(effectsBus);
+    sound.onended = () => {
+      sound.disconnect();
+      gain.disconnect();
+      if (typingPulse === sound) typingPulse = undefined;
+    };
+    sound.start();
+    return sound;
   }
 
   function applyVolume() {
@@ -301,23 +326,14 @@ export function createFarmAudio() {
       syncMusic();
       productionAmbience.sync();
     },
-    play(name) {
-      if (audio?.state !== 'running' || !visible || !volume.sound || !effects[name]) return;
-      const now = audio.currentTime + 0.015;
-      effects[name].forEach((pitch, i) => note(pitch, now + i * 0.09, 0.29, effectsBus, 'triangle', 0.08));
-    },
+    play() { snap(0.43); },
     typeDialogue() {
-      if (audio?.state !== 'running' || !visible || !volume.sound) return;
-      const now = audio.currentTime;
-      if (now - lastTyping < 0.115) return;
-      lastTyping = now;
-      const pulse = note(79, now + 0.005, 0.045, effectsBus, 'square', 0.031, 0.004);
-      typingPulse = pulse;
-      pulse.onended = () => { if (typingPulse === pulse) typingPulse = undefined; };
+      if (!audio || audio.currentTime - lastTyping < 0.11) return;
+      lastTyping = audio.currentTime;
+      typingPulse = snap(0.085);
     },
     stopDialogue() {
-      if (!typingPulse) return;
-      typingPulse.stop(audio.currentTime);
+      typingPulse?.stop();
       typingPulse = undefined;
     },
   };

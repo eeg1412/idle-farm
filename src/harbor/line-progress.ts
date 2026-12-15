@@ -1,0 +1,152 @@
+import * as T from 'three'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { type Line, ink, smooth } from './line-parts'
+import { boardEdge, boardWidth } from './plot-grid'
+
+const studs = Array.from({length:boardWidth}, (_,i) => i-boardEdge)
+const night = { value: 0 }
+let now = 0
+
+export function lightProgress(darkness: number, timeSeconds: number) {
+  night.value = smooth(darkness, 0, .85)
+  now = timeSeconds
+}
+
+// Match Kit.stud's .613 diameter with a rolled shoulder and curved glass cap.
+const profile = [[.3065, .065], [.3065, .15], [.287, .213], [.229, .26], [.13, .29], [0, .302]]
+  .map(([r, y]) => new T.Vector2(r, y))
+// The seven lenses are modelled down the right sill. Z identifies each
+// stud, and the two planes per stud encode its halo and its light pool.
+const lenses = mergeGeometries(studs.map(z => new T.LatheGeometry(profile, 12).translate(0, 0, z)))
+const glows = mergeGeometries(studs.flatMap(z => [0, 1].map(layer =>
+  new T.PlaneGeometry(.8, .8).translate(layer, 0, z)
+)))
+
+const signals = `
+  varying vec3 hue;
+  varying float power;
+  varying float pulse;
+`
+// Assembly uploads moving transforms every frame, but colours only on repack.
+// Pass progress and the completion pulse in two axis lengths, then restore
+// the original transform for both the standalone rig and the batched draw.
+const readRow = `
+  mat4 row = modelMatrix * instanceMatrix;
+  float unit = length(row[0].xyz);
+  float height = length(row[1].xyz) / unit;
+  float depth = length(row[2].xyz) / unit;
+  row[1].xyz /= height;
+  row[2].xyz /= depth;
+  float progress = height - 2.;
+  pulse = clamp(depth - 1., 0., 1.);
+  float index = floor(-position.z + ${(boardWidth/2).toFixed(1)});
+  float lit = smoothstep(-1., 0., progress * ${(boardWidth-1).toFixed(1)} - index);
+  power = mix(lit, 1., pulse);
+  vec3 colour = vec3(1. - .98 * smoothstep(.52, .92, progress),
+                     .012 + .988 * smoothstep(0., .57, progress), .018);
+  // Only lenses that belong to the next batch blend back to its colour.
+  hue = mix(colour, vec3(.04, 1., .14), pulse / max(power, .0001));
+`
+const glass = new T.ShaderMaterial({
+  transparent: true, depthWrite: false, uniforms: { night },
+  vertexShader: `
+    ${signals}
+    varying vec3 surface;
+    void main() {
+      ${readRow}
+      surface = mat3(viewMatrix * row) * normal;
+      gl_Position = projectionMatrix * viewMatrix * row * vec4(position, 1.);
+    }`,
+  fragmentShader: `
+    ${signals}
+    uniform float night;
+    varying vec3 surface;
+    void main() {
+      vec3 n = normalize(surface);
+      float core = smoothstep(.48, 1., n.z);
+      float glint = pow(max(0., dot(n, normalize(vec3(-.42, .48, 1.)))), 58.);
+      vec3 smoke = vec3(.07, .095, .135) * (1. - .67 * night) * (1. - .55 * core);
+      vec3 light = hue * (.56 + .84 * core + .2 * night + pulse)
+                 + vec3(core * core * (.25 + .32 * pulse));
+      gl_FragColor = vec4(mix(smoke, light, power) + vec3(.95 * glint), .62 + .34 * power);
+      #include <colorspace_fragment>
+    }`,
+})
+
+const glow = new T.ShaderMaterial({
+  transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { night },
+  vertexShader: `
+    ${signals}
+    varying vec2 offset;
+    varying float pool;
+    void main() {
+      ${readRow}
+      offset = uv * 2. - 1.;
+      pool = step(.5, position.x);
+      float z = ${boardEdge.toFixed(1)} - index;
+      vec4 center = viewMatrix * row * vec4(0., 0., z, 1.);
+      if (pool > .5) {
+        float span = abs(z) > 2.5 ? .47 : .76;
+        center += viewMatrix * row * vec4(offset.x * .46, .008, -offset.y * span, 0.);
+      } else {
+        center += viewMatrix * row * vec4(0., .19, 0., 0.);
+        center.xy += offset * (.79 + .22 * pulse) * unit;
+      }
+      gl_Position = projectionMatrix * center;
+    }`,
+  fragmentShader: `
+    ${signals}
+    uniform float night;
+    varying vec2 offset;
+    varying float pool;
+    void main() {
+      float r = length(offset);
+      float fade = max(0., 1. - r);
+      float falloff = mix(fade * fade, 1. - smoothstep(.25, 1., r), pool);
+      float strength = (.37 + .52 * night + .35 * pulse) * power;
+      gl_FragColor = vec4(sqrt(hue), falloff * strength);
+    }`,
+})
+
+export function lineProgress(line: Line, kind: string) {
+  const k = line.base
+  const seat = kind === 'F' ? .86 : .4
+  const trim = kind === 'C' ? 0x75933d : kind === 'L' ? 0xb96839
+    : kind === 'F' ? 0x207890 : kind === 'M' ? 0xd39431 : 0x98adbb
+  // A keyed channel with a dark bed, two thin side rails and end stops.
+  // The seven sockets sit at integer stud centres, clear of the work deck.
+  k.box(boardEdge, seat, 0, .96, .12, boardWidth-.04, ink)
+  k.box(boardEdge, seat+.12, 0, .79, .065, boardWidth-.22, 0x596575)
+  for (const s of [-1,1]) {
+    k.box(boardEdge + s*.434, seat+.12, 0, .076, .1, boardWidth-.22, trim)
+    k.box(boardEdge, seat+.12, s*(boardEdge+.41), .94, .115, .12, trim)
+  }
+  for (const z of studs) k.cyl(boardEdge, seat+.185, z, .36, .075, ink)
+
+  const row = new T.Group()
+  row.position.set(boardEdge, seat+.185, 0)
+  row.userData.motion = true
+  const caps = new T.InstancedMesh(lenses, glass, 1)
+  const halos = new T.InstancedMesh(glows, glow, 1)
+  for (const mesh of [caps, halos]) {
+    mesh.setColorAt(0, new T.Color())
+    mesh.raycast = () => {}
+    row.add(mesh)
+  }
+  line.root.add(row)
+  let completed = -Infinity
+  line.actions.push((_, progress, running) => {
+    // Wall time keeps the last completion visible after the line stops.
+    row.scale.y = running ? 2 + progress : 1
+    row.scale.z = 2 - smooth(now - completed, .11, .52)
+    halos.visible = running || row.scale.z > 1
+  })
+  return {
+    flash(timeSeconds: number) { completed = timeSeconds },
+    reset() {
+      completed = -Infinity
+      row.scale.setScalar(1)
+      halos.visible = false
+    },
+  }
+}

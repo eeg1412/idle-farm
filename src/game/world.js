@@ -17,6 +17,8 @@ import {
 } from './orders.js';
 import { activeGuideTask } from './objectives.js';
 import { appendLines, lineBounds, lineTechKeys, resetProductionLines } from './production-lines.js';
+import { parkDecorations } from './harbor-parks.js';
+import { recordProduction } from './production-notices.js';
 import { newPrestigeLedger, prestigeLedgerOffer, productionContributionBatch, settlePrestigeLedger } from './prestige-ledger.js';
 
 export { catalog, marketUnitPrice, unitPrice };
@@ -350,7 +352,8 @@ function makeBatch(world, id, amount, wallAt) {
 export function newWorld(now = 0, accountSeed = now.toString(16).padStart(32, '0')) {
   const day = localCalendarDay(now);
   const world = {
-    schemaVersion: worldSchemaVersion, revision: 0, clockMs: 0, wallAnchorMs: now, coins: startingCoins,
+    schemaVersion: worldSchemaVersion, harborLayout: 3, revision: 0, clockMs: 0, wallAnchorMs: now, coins: startingCoins,
+    decorations: parkDecorations(),
     inventory: {}, reserves: {}, unlocked: [...catalog.initial], quality: {}, tech: {},
     researchPoints: 0n, basicResearchPoints: 0n,
     accountSeed, qualityDraws: 0n, market: null, newItemBoosts: {}, merchant: newMerchant(day), expedition: newExpedition(day),
@@ -607,8 +610,10 @@ export function completeProductionBatch(world, kind, slotIndex, batch, deposited
       }
     } else count += passiveExtraAmount(kind, count);
   }
-  if (contributions) deposit(world, batch, contributions, wallAt, count);
-  else world.inventory[id] = quantity(world, id) + count;
+  if (contributions) {
+    deposit(world, batch, contributions, wallAt, count);
+    recordProduction(world, kind, slotIndex, id, count);
+  } else world.inventory[id] = quantity(world, id) + count;
   depositedIds?.add(id);
   return count;
 }
@@ -1231,7 +1236,7 @@ export function sellFarm(world, expectedOffer, soldAt = world.wallAnchorMs) {
   // Estate surprise limits and cooldown belong to the account across farm sales.
   world.inventory = {};
   world.reserves = {};
-  resetProductionLines(world);
+  resetProductionLines(world, true);
   settleProduction(world);
   return true;
 }

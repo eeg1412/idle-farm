@@ -1,0 +1,101 @@
+import * as T from 'three'
+import {boardWidth} from './plot-grid'
+
+const lift=1.42, bob=.17
+
+// Both the shadow and the selection outline stay on the grass as the model lifts.
+function surface(geometry:T.PlaneGeometry,rim:boolean){
+ const material=new T.ShaderMaterial({
+  transparent:true,depthWrite:false,
+  uniforms:{halfWidth:{value:boardWidth/2},pulse:{value:0},rim:{value:rim}},
+  vertexShader:`
+   varying vec2 offset;
+   void main(){
+    offset=position.xz;
+    gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+   }`,
+  fragmentShader:`
+   varying vec2 offset;
+   uniform float halfWidth,pulse;
+   uniform bool rim;
+   void main(){
+    vec2 q=abs(offset)-halfWidth+.28;
+    float d=length(max(q,0.))+min(max(q.x,q.y),0.)-.28;
+    if(rim){
+     float r=abs(d+.11);
+     float aa=clamp(fwidth(d)*.5,.01,.25);
+     float edge=1.-smoothstep(.11-aa,.11+aa,r);
+     float halo=exp(-6.*r)*(.54+.28*pulse);
+     vec3 gold=mix(vec3(1.,.36,.012),vec3(1.,.86,.26+.27*pulse),edge);
+     gl_FragColor=vec4(gold,mix(halo,1.,edge));
+    }else{
+     float cover=1.-smoothstep(-.85,.48,d);
+     gl_FragColor=vec4(.018,.012,.006,cover*(.43-.07*pulse));
+    }
+    #include <colorspace_fragment>
+   }`
+ })
+ return new T.Mesh(geometry,material)
+}
+
+// Project the actual brick vertices onto the screen's up axis. A box
+// around a tree would put the controls well above its tapered crown.
+function projectedHeight(model:T.Group,camera:T.OrthographicCamera){
+ model.updateWorldMatrix(true,true)
+ const origin=new T.Vector3().setFromMatrixPosition(model.matrixWorld).applyMatrix4(camera.matrixWorldInverse)
+ const view=new T.Matrix4(),matrix=new T.Matrix4()
+ let top=0
+ model.traverseVisible(mesh=>{
+  if(!(mesh instanceof T.InstancedMesh))return
+  const vertices=mesh.geometry.getAttribute('position')
+  view.multiplyMatrices(camera.matrixWorldInverse,mesh.matrixWorld)
+  for(let i=0;i<mesh.count;i++){
+   mesh.getMatrixAt(i,matrix)
+   const e=matrix.premultiply(view).elements
+   const base=e[13]-origin.y
+   for(let j=0;j<vertices.count;j++){
+    top=Math.max(top,base+e[1]*vertices.getX(j)+e[5]*vertices.getY(j)+e[9]*vertices.getZ(j))
+   }
+  }
+ })
+ return top
+}
+
+export class DecorationPlacement extends T.Group{
+ private plane=new T.PlaneGeometry(boardWidth+1.4,boardWidth+1.4).rotateX(-Math.PI/2)
+ private shadow=surface(this.plane,false)
+ private rim=surface(this.plane,true)
+ private orientation=new T.Quaternion()
+ private turn=NaN
+ private height=0
+ constructor(private model:T.Group){
+  super()
+  this.add(this.shadow,this.rim)
+  this.shadow.position.y=.008
+  this.rim.position.y=.014
+  this.rim.renderOrder=1
+ }
+ tick(time:number){
+  const wave=Math.sin(time*3)
+  const {position}=this.model
+  this.position.set(position.x,0,position.z)
+  position.y=lift+bob*wave
+  this.shadow.material.uniforms.pulse.value=this.rim.material.uniforms.pulse.value=.5+.5*wave
+ }
+ anchor(camera:T.OrthographicCamera,w:number,h:number){
+  const {rotation,position}=this.model
+  if(this.turn!==rotation.y||this.orientation.angleTo(camera.quaternion)>1e-6){
+   this.height=projectedHeight(this.model,camera)
+   this.orientation.copy(camera.quaternion)
+   this.turn=rotation.y
+  }
+  const p=new T.Vector3(position.x,lift+bob,position.z).project(camera)
+  return {x:(1+p.x)*w/2,y:(1-p.y)*h/2-this.height*camera.projectionMatrix.elements[5]*h/2-8}
+ }
+ dispose(){
+  this.removeFromParent()
+  this.plane.dispose()
+  this.shadow.material.dispose()
+  this.rim.material.dispose()
+ }
+}

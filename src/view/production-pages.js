@@ -3,6 +3,7 @@ import {
   stationRequirements, stationUpgradeOffer,
 } from '../game/world.js';
 import { marketRate, marketUnitPrice } from '../game/market.js';
+import { decorationGroups, pendingLines } from '../game/harbor.js';
 import { orderItemTags } from '../game/orders.js';
 import { capsuleStep, capsuleUseLimit, capsuleUseOffer, previewCapsuleUse } from '../game/capsules.js';
 import { hoursLabel, reservePanel } from './management-pages.js';
@@ -19,6 +20,9 @@ const emptyFacilityArt = { C: 'scene-empty-field', L: 'scene-empty-barn', F: 'sc
 const emptyFacilityRowArt = (kind) => kind === 'M' ? 'facility-empty-mine' : emptyFacilityArt[kind];
 const stationKinds = new Set(['I', 'P']);
 const emptyStationArt = { I: 'facility-mill', P: 'facility-kitchen' };
+const emptyProductionIcons = {
+  C: 'facility-empty-field', L: 'facility-empty-barn', F: 'facility-empty-pond', M: 'facility-empty-mine', ...emptyStationArt,
+};
 const emptyListIcons = { C: 'facility-field', L: 'facility-hen', F: 'facility-fish', M: 'mining-tab' };
 const upgradeOptions = [
   { label: '+1', steps: 1n }, { label: '+10', steps: 10n },
@@ -119,15 +123,22 @@ function facilityImage(kind, id) {
   return id ? 'scene-' + id : emptyFacilityArt[kind];
 }
 
-function facilityPreview(ui, kind, id, note) {
+function facilityPreview(ui, kind, id, { note, index }) {
   ui.feature(facilityImage(kind, id), (copy) => {
+    if (!id) {
+      copy.heading(emptySlotName(kind), { size: 18 });
+      return;
+    }
     const name = assignedName(id);
     const product = productName(id);
     const rate = marketRate(ui.w, id);
     copy.heading(name, { size: 18, marketRate: name === product ? rate : 0 });
     if (note && name !== product && rate) copy.row(product, undefined, { marketRate: rate });
     if (note) copy.text(note, { fontSize: 13, muted: true });
-  }, { ratio: 0.23, artAspect: facilityArtAspects[kind], align: 'center' });
+  }, {
+    ratio: 0.23, artAspect: facilityArtAspects[kind], align: 'center',
+    linePreview: index == null ? undefined : { kind, index },
+  });
 }
 
 function remainingTime(ms) {
@@ -482,6 +493,7 @@ function manageProduction(ui, kind, scope, source) {
       return {
         id: index,
         icon: id ?? (emptyStationArt[kind] ?? emptyFacilityRowArt(kind)),
+        linePreview: { kind, index },
         label: id ? productName(id) : emptySlotName(kind),
         detail: output ? slotLabel + '\n' + t('production.output.line', { label: output.label, amount: output.amount })
           + '\n' + t('production.manage.total', { total: compact(output.total) }) : slotLabel,
@@ -529,22 +541,22 @@ function productionLayout(ui, kind, list, scope, source) {
   return level;
 }
 
-// One tile of the smallest zoom level. Empty slots show the empty facility art and name without a bar;
+// One tile of the smallest zoom level. Empty slots show the empty icon and name without a bar;
 // a station that cannot produce shows its status in red under the name.
 function productionTile(world, kind, index, slot) {
   const workshop = isWorkshop(kind);
   const id = slot.batch?.id ?? slot.recipe;
   const badge = workshop ? stationBadge(world, slot) : null;
   const status = badge?.tone === 'blocked' ? badge.label : undefined;
-  if (!id) return { key: index, index, empty: true, icon: emptyStationArt[kind] ?? emptyFacilityRowArt(kind), label: emptySlotName(kind), status, guide: 'slot.' + kind + '.' + index + '.open' };
+  const tile = { key: index, index, status, guide: 'slot.' + kind + '.' + index + '.open' };
+  if (!id) return { ...tile, empty: true, icon: emptyProductionIcons[kind], label: emptySlotName(kind) };
   const rate = marketRate(world, id);
   const tagText = lineTagText(world, id, slot);
   return {
-    key: index, index, icon: id, label: productName(id), status,
+    ...tile, icon: id, label: productName(id),
     ...(rate && { marketRate: rate }),
     ...(tagText && { orderTags: tagText }),
     source: { type: workshop ? 'station' : 'facility', kind, index },
-    guide: 'slot.' + kind + '.' + index + '.open',
   };
 }
 
@@ -569,7 +581,7 @@ function compactProductionCard(ui, kind, index, slot, source) {
   const upgradeQuote = offer(ui.w, kind, index, 1n);
   ui.card((body) => {
     body.row(id ? productName(id) : emptySlotName(kind), undefined, {
-      compact: true, icon: id ?? (emptyStationArt[kind] ?? emptyFacilityRowArt(kind)),
+      compact: true, icon: id ?? emptyProductionIcons[kind],
       marketRate: marketRate(ui.w, id), onClick: openDetails, guide: 'slot.' + kind + '.' + index + '.open',
     });
     const level = levelText(slot.level);
@@ -624,9 +636,7 @@ function purchaseFacility(ui, kind) {
     dlg.row(t('production.purchase.coinsOwnedNeeded'), compact(dlg.w.coins) + ' / ' + compact(quote.cost));
     dlg.row(facilityName(kind), lineCapacity(quote), { noWrap: true });
     if (!quote.atLimit) dlg.row(t('production.purchase.countAfter'), compact(quote.count + 1));
-    dialogButtons(dlg, t('production.purchase.confirm'), () => submit(dlg, 'buyFacility', [kind], () => {
-      ui.local.focusPurchasedKind = kind;
-    }), !quote.affordable, undefined, purchaseReason(quote, dlg.w.coins, kind), 'confirm.purchase');
+    dialogButtons(dlg, t('harbor.pick'), () => dlg.placeOnMap(kind, quote.cost), !quote.affordable, undefined, purchaseReason(quote, dlg.w.coins, kind), 'confirm.purchase');
   });
 }
 
@@ -689,7 +699,7 @@ function facilityDetails(ui, kind, index, compactMode = false, { actions = false
     if (!facility) return;
     const id = facility.batch?.id ?? facility.recipe;
     const portions = (amount) => t('production.common.portions', { amount: compact(amount) });
-    if (id) facilityPreview(dlg, kind, id);
+    facilityPreview(dlg, kind, id, { index });
     dlg.row(t('production.common.levelLabel'), levelText(facility.level));
     if (id) {
       const todayRate = marketRate(dlg.w, id);
@@ -738,28 +748,21 @@ function facilityCard(ui, kind, index, facility) {
   const id = active?.id ?? facility.recipe;
   const item = catalog.items[id];
   const openDetails = () => facilityDetails(ui, kind, index);
+  const upgradeQuote = item ? facilityOffer(ui.w, kind, index, 1n) : null;
+  const actions = [{
+    label: assignmentLabel(kind, Boolean(item)), tone: item ? 'plain' : 'green',
+    onClick: () => chooseFacility(ui, kind, index), guide: 'slot.' + kind + '.' + index + (item ? '.switch' : '.assign'),
+  }];
+  if (item) actions.push({
+    label: t('production.common.upgrade'), tone: 'gold', onClick: () => improveFacility(ui, kind, index),
+    disabled: !upgradeQuote?.affordable, reason: coinShortfall(upgradeQuote?.cost, ui.w.coins), guide: 'slot.' + kind + '.' + index + '.upgrade',
+  });
   ui.card((body) => {
-    if (!item) {
-      body.feature(facilityImage(kind), (copy) => {
-        copy.heading(emptySlotName(kind), { style: 'production' });
-        copy.button(assignmentLabel(kind, false), () => chooseFacility(ui, kind, index), {
-          tone: 'green', style: 'production', guide: 'slot.' + kind + '.' + index + '.assign',
-        });
-      }, {
-        ratio: 0.36, style: 'facility', artAspect: 0.97, align: 'center', onClick: openDetails, copyClick: true, guide: 'slot.' + kind + '.' + index + '.open',
-        animationOnly: Boolean(id),
-      });
-      return;
-    }
-    const upgradeQuote = facilityOffer(ui.w, kind, index, 1n);
-    const actions = [
-      { label: assignmentLabel(kind, true), onClick: () => chooseFacility(ui, kind, index), guide: 'slot.' + kind + '.' + index + '.switch' },
-      {
-        label: t('production.common.upgrade'), tone: 'gold', onClick: () => improveFacility(ui, kind, index),
-        disabled: !upgradeQuote?.affordable, reason: coinShortfall(upgradeQuote?.cost, ui.w.coins), guide: 'slot.' + kind + '.' + index + '.upgrade',
-      },
-    ];
     body.feature(facilityImage(kind, id), (copy) => {
+      if (!item) {
+        copy.heading(emptySlotName(kind), { style: 'production' });
+        return;
+      }
       const level = levelText(facility.level);
       const todayRate = marketRate(ui.w, id);
       const name = assignedName(id);
@@ -783,18 +786,13 @@ function facilityCard(ui, kind, index, facility) {
           copy.row(t(crop ? 'production.output.nextSown' : 'production.output.nextAssigned'), assignedName(facility.recipe), { style: 'metric' });
         }
       }
-      if (kind !== 'L') copy.buttons(actions, { style: 'production' });
     }, {
       ratio: 0.36, style: 'facility', artAspect: facilityArtAspects[kind], onClick: openDetails, copyClick: true, guide: 'slot.' + kind + '.' + index + '.open',
-      animationOnly: true,
-      plotAnimation: crop && active ? { batch: active, index } : undefined,
-      livestockAnimation: kind === 'L' && active ? { batch: active, index } : undefined,
-      fishAnimation: kind === 'F' && active ? { batch: active, index } : undefined,
-      miningAnimation: kind === 'M' && active ? { batch: active, index, session: facility.mining } : undefined,
+      linePreview: { kind, index },
     });
-    if (kind === 'L') body.buttons(actions, { style: 'production' });
   }, {
     style: 'production',
+    footer: (footer) => footer.buttons(actions, { style: 'production' }),
     cornerAction: item ? {
       label: t('production.common.clear', { place }),
       onClick: () => clearProduction(ui, 'clearFacility', kind, index, place),
@@ -813,7 +811,7 @@ function sourceSummary(ui, kind, id, note) {
       if (todayRate) body.item(id, itemName(id), note, { marketRate: todayRate });
       else body.item(id, itemName(id), note);
     }
-    else facilityPreview(body, kind, id, note);
+    else facilityPreview(body, kind, id, { note });
   });
 }
 
@@ -970,7 +968,7 @@ export function renderProduction(ui, kind = facilityTabs[ui.local.tab] ?? 'C') {
     else ui.scrollList(list, (cell, { slot, index }) => {
       if (compactMode) compactProductionCard(cell, kind, index, slot);
       else facilityCard(cell, kind, index, slot);
-    }, { columns: compactMode ? 'auto' : 1, focusIndex });
+    }, { columns: compactMode ? 'auto' : 1, equalHeight: true, focusIndex });
   } else {
     // Without an unlocked variety of this kind the facility cannot be bought yet: point to research instead.
     ui.empty(t((quote?.varietyLocked ? 'production.page.researchHint.' : 'production.page.emptyHint.') + kind), {
@@ -1026,10 +1024,7 @@ function purchaseStation(ui, kind) {
     if (!quote) return;
     dlg.row(t('production.purchase.coinsOwnedNeeded'), compact(dlg.w.coins) + ' / ' + compact(quote.cost));
     dlg.row(t('production.purchase.stationCount'), lineCapacity(quote), { noWrap: true });
-    dialogButtons(dlg, t('production.purchase.confirm'), () => submit(dlg, 'buyStation', [kind], () => {
-      ui.local['workshopSource' + kind] = sources[0];
-      ui.local.focusPurchasedKind = kind;
-    }), !quote.affordable, undefined, purchaseReason(quote, dlg.w.coins), 'confirm.purchase');
+    dialogButtons(dlg, t('harbor.pick'), () => dlg.placeOnMap(kind, quote.cost), !quote.affordable, undefined, purchaseReason(quote, dlg.w.coins), 'confirm.purchase');
   });
 }
 
@@ -1154,7 +1149,7 @@ function stationDetails(ui, kind, index, compactMode = false, { actions = false,
         : orderLine(dlg.w, station.recipe) ? 'production.station.priorityOrder' : 'production.station.priorityNormal'),
       { help: dlg.pageHelp?.('priority', stationManagers[kind]) });
     if (item) {
-      dlg.item(id, itemName(id), sourceList(item), { marketRate: marketRate(dlg.w, id) });
+      dlg.item(id, itemName(id), sourceList(item), { marketRate: marketRate(dlg.w, id), linePreview: { kind, index } });
       priorityRow();
       // The dialog's yield float rises from the stock amount instead of the countdown.
       dlg.yieldAnchor({ type: 'station', kind, index });
@@ -1183,6 +1178,7 @@ function stationDetails(ui, kind, index, compactMode = false, { actions = false,
         reserveButtons(dlg, requirements, kind);
       }
     } else {
+      dlg.item(emptyStationArt[kind], emptySlotName(kind), undefined, { linePreview: { kind, index } });
       priorityRow();
       stationProgress(dlg, active, kind, index, { yieldFloat: false });
     }
@@ -1221,30 +1217,18 @@ function stationCard(ui, kind, index, station, source) {
     label: t('production.common.upgrade'), tone: 'gold', onClick: () => improveStation(ui, kind, index),
     disabled: !upgradeQuote?.affordable, reason: coinShortfall(upgradeQuote?.cost, ui.w.coins), guide: 'slot.' + kind + '.' + index + '.upgrade',
   };
+  let requirements = [];
   ui.card((body) => {
-    if (!item) {
-      body.feature(emptyStationArt[kind], (copy) => {
-        copy.heading(emptySlotName(kind), { style: 'production' });
-        copy.badges([level, badge, ...priority], { style: 'production' });
-        copy.buttons([
-          { label: t('production.assign.recipeChoose'), tone: 'green', onClick: () => chooseRecipe(ui, kind, index, source), guide: 'slot.' + kind + '.' + index + '.assign' },
-          upgrade,
-        ], { style: 'production' });
-      }, {
-        ratio: 0.35, style: 'workshop', align: 'center', onClick: openDetails, copyClick: true, guide: 'slot.' + kind + '.' + index + '.open',
-        animationOnly: Boolean(id),
+    body.feature(item ? id : emptyStationArt[kind], (copy) => {
+      copy.heading(item ? itemName(id) : emptySlotName(kind), {
+        style: 'production', marketRate: item ? marketRate(ui.w, id) : undefined,
       });
-      stationProgress(body, active, kind, index);
-      return;
-    }
-    body.feature(id, (copy) => {
-      copy.heading(itemName(id), { style: 'production', marketRate: marketRate(ui.w, id) });
-      copy.badges([
-        level,
-        badge,
-        ...lineTags(ui.w, id, station),
-        ...priority,
-      ], { style: 'production' });
+      copy.badges([level, badge], { style: 'production' });
+      stationProgress(copy, active, kind, index);
+      // Optional badges can wrap, so keep them below the shared progress row.
+      const tags = item ? [...lineTags(ui.w, id, station), ...priority] : priority;
+      if (tags.length) copy.badges(tags, { style: 'production' });
+      if (!item) return;
       copy.stats([
         { label: t('production.station.stock'), value: compact(quantity(ui.w, id)) },
         {
@@ -1253,19 +1237,27 @@ function stationCard(ui, kind, index, station, source) {
         },
       ], { style: 'workshop' });
     }, {
-      onClick: openDetails, copyClick: true, workshopAnimation: { kind, index, id }, guide: 'slot.' + kind + '.' + index + '.open',
+      onClick: openDetails, copyClick: true, linePreview: { kind, index }, guide: 'slot.' + kind + '.' + index + '.open',
     });
-    stationProgress(body, active, kind, index);
+    if (!item) return;
     body.text(t(active ? 'production.station.nextMaterials' : 'production.station.materials'), { muted: true });
-    const requirements = requirementRows(body, station.recipe, { style: 'workshop', level: station.level });
-    const actions = [{ label: t('production.assign.recipeReplace'), onClick: () => chooseRecipe(ui, kind, index, source), guide: 'slot.' + kind + '.' + index + '.switch' }];
-    if (requirements.length) actions.push({ label: t('production.station.viewSources'), onClick: () => openSources(ui, requirements) });
-    actions.push(upgrade);
-    body.buttons(actions, { style: 'production' });
-    reserveButtons(body, requirements, kind);
+    requirements = requirementRows(body, station.recipe, { style: 'workshop', level: station.level });
   }, {
     style: 'production',
-    bleedWorkshopArt: Boolean(item),
+    bleedWorkshopArt: true,
+    footer: (footer) => {
+      if (requirements.length) {
+        footer.button(t('production.station.viewSources'), () => openSources(ui, requirements), { style: 'production' });
+        reserveButtons(footer, requirements, kind);
+      }
+      footer.buttons([
+        {
+          label: assignmentLabel(kind, Boolean(item)), tone: item ? 'plain' : 'green',
+          onClick: () => chooseRecipe(ui, kind, index, source), guide: 'slot.' + kind + '.' + index + (item ? '.switch' : '.assign'),
+        },
+        upgrade,
+      ], { style: 'production' });
+    },
     cornerAction: item ? {
       label: t('production.common.clear', { place: stationName(kind) }),
       outline: 0xffffff,
@@ -1310,7 +1302,7 @@ export function renderWorkshop(ui, kind = ui.local.tab === '工房' ? 'P' : 'I')
     else ui.scrollList(list, (cell, { slot, index }) => {
       if (compactMode) compactProductionCard(cell, kind, index, slot, source);
       else stationCard(cell, kind, index, slot, source);
-    }, { columns: compactMode ? 'auto' : 1, focusIndex });
+    }, { columns: compactMode ? 'auto' : 1, equalHeight: true, focusIndex });
   } else ui.empty(t('production.page.noStations'), { icon: 'nav-workshop' });
   const quote = stationOffer(ui.w, kind);
   // Fixed page footer: must stay the last draw call of the page.
@@ -1318,4 +1310,73 @@ export function renderWorkshop(ui, kind = ui.local.tab === '工房' ? 'P' : 'I')
     label: t('production.purchase.station', { place: stationName(kind) }), onClick: () => purchaseStation(ui, kind), disabled: !quote?.affordable, guide: 'purchase.' + kind,
     reason: purchaseReason(quote, ui.w.coins),
   }));
+}
+
+// Map hits reuse the production page's own selectors and detail dialogs.
+export function openMappedLine(ui,kind,index) {
+  const slot=slotAt(ui.w,kind,index);
+  if (!slot) return;
+  const active=slot.recipe||slot.batch;
+  if(isWorkshop(kind)) {
+    if(!active) chooseRecipe(ui,kind,index,sources[0]);
+    else stationDetails(ui,kind,index,true,{actions:true,source:sources[0]});
+  } else if (!active) chooseFacility(ui,kind,index);
+  else facilityDetails(ui,kind,index,true,{actions:true});
+}
+
+export function drawPlotChoices(dlg,plot,returnKind) {
+  const waiting = pendingLines(dlg.w);
+  const existing = plot && dlg.w.decorations?.find(d => d.x === plot.x && d.z === plot.z);
+  const tabs = waiting.length ? ['pending', 'lines', 'decor'] : ['lines', 'decor'];
+  const selected = tabs.includes(dlg.local.buildTab) ? dlg.local.buildTab : existing || returnKind ? 'decor' : tabs[0];
+  dlg.tabs(tabs.map(key => ({key, label:t('harbor.' + key)})), selected, key => {
+    dlg.local.buildTab = key;
+    dlg.local.indexKeyboard = 0;
+    dlg.local.scroll = 0;
+    dlg.refresh();
+  }, {style:'segmented', sticky:true});
+  const pairs = items => {
+    for (let i=0; i<items.length; i+=2) dlg.buttons(items.slice(i,i+2), {style:'production'});
+  };
+  if (selected === 'decor') {
+    const groups = Object.keys(decorationGroups);
+    const category = dlg.local.decorGroup ??
+      groups.find(key => decorationGroups[key].includes(returnKind ?? existing?.kind)) ?? groups[0];
+    dlg.tabs(groups.map(key => ({key,label:t('harbor.'+key)})), category, key => {
+      dlg.local.decorGroup = key;
+      dlg.local.scroll = dlg.local.indexKeyboard = 0;
+      dlg.refresh();
+    }, {style:'filter', compact:true, sticky:true});
+    dlg.decorationCards(decorationGroups[category].map(kind => ({
+      kind, label:t('harbor.'+kind),
+    })), item => dlg.placeOnMap(item.kind,0n,plot));
+    dlg.text(t('harbor.decorHint'), {muted:true, fontSize:14});
+    return;
+  }
+  if (selected === 'pending') {
+    pairs(waiting.map(({kind,index}) => {
+      const title = isWorkshop(kind)?stationName(kind):facilityName(kind);
+      const slot = slotAt(dlg.w,kind,index);
+      return {
+        label:title+' '+(index+1)+' · '+t('harbor.free'),
+        icon:slot.recipe || emptyStationArt[kind] || emptyListIcons[kind],
+        onClick:()=>dlg.placeOnMap(kind,0n,plot,index),
+      };
+    }));
+    dlg.text(t('harbor.coveredHint'), {muted:true, fontSize:14});
+    return;
+  }
+  const choice = kind => {
+    const workshop = isWorkshop(kind);
+    const q = workshop ? stationOffer(dlg.w,kind) : facilityOffer(dlg.w,kind);
+    const title = workshop ? stationName(kind) : facilityName(kind);
+    const price = q.atLimit ? t('production.purchase.full') : compact(q.cost);
+    return {
+      label: title+' · '+price, icon: workshop ? emptyStationArt[kind] : emptyListIcons[kind],
+      disabled: !q.affordable, reason: purchaseReason(q,dlg.w.coins,kind),
+      onClick: () => dlg.placeOnMap(kind,q.cost,plot),
+    };
+  };
+  pairs(['C','L','F','M','I','P'].map(choice));
+  dlg.text(t('harbor.coveredHint'), {muted:true, fontSize:14});
 }

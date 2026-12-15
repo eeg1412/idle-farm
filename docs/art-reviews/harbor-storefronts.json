@@ -1,0 +1,30 @@
+[
+  {
+    "path": "assets/plot/reviews/harbor-local/buildings-default.png",
+    "sha256": "54A46E63707A1EB2B58D37321C7596412760AD8654C25CBD3C7759CBB8B01229"
+  },
+  {
+    "path": "assets/plot/reviews/harbor-local/buildings-night.png",
+    "sha256": "E43AB0A8026750FAF6FD593DD5718E902E00095A2D8D4843F3DFD845804EA935"
+  },
+  {
+    "path": "assets/plot/reviews/harbor-local/buildings.png",
+    "sha256": "6003AB99D586A35F655C803388F2AEC98B17E162E94FBDB59D422A28F2A7DC9D"
+  },
+  {
+    "path": "assets/plot/reviews/harbor-local/lines-complete.png",
+    "sha256": "1A124B71E0037FD6E9261F8B574929CE31677447D033752D2F47E565B7B9EA93"
+  },
+  {
+    "path": "assets/plot/reviews/harbor-local/lines-day.png",
+    "sha256": "CD7C3D4E3DCF0CC264F1C7BF3E7BF26CE7FAF1FDD61547125C09D1C22119DEB1"
+  },
+  {
+    "path": "assets/plot/reviews/harbor-local/lines-idle.png",
+    "sha256": "E0825D449B1D241D1DF326ABE3DF0AAE4A5F908D31100556FCDE9B894952BC08"
+  },
+  {
+    "path": "assets/plot/reviews/harbor-local/lines-night.png",
+    "sha256": "B75E5F09D403FB4EB0D6E7CB693AC221C5A58462581AADA450A2E01EA8BA04BB"
+  }
+]

@@ -1,0 +1,174 @@
+import * as T from 'three'
+import { Kit,studTint } from './bricks'
+import { boardOffset,grassBounds,vergeWidth } from './plot-grid'
+import { roadPlan } from './production-roads'
+import { forestTunnels } from './forest-tunnels'
+import { sections } from '../game/harbor-land.js'
+import { forest } from './forest'
+import { bush,flower } from './gardens'
+
+const grass=0x93ca50
+
+// Use the same lit, world-aligned stud pattern at every zoom. Its edge
+// filter follows pixel size continuously without changing the surface.
+const patterned=new T.MeshStandardMaterial({roughness:.285,metalness:.025})
+patterned.onBeforeCompile=s=>{
+  s.vertexShader='varying vec2 grid; varying float facing;\n'+s.vertexShader.replace('#include <project_vertex>',`
+    grid=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xz;
+    facing=normal.y*step(.9,min(instanceMatrix[0].x,instanceMatrix[2].z));
+    #include <project_vertex>`)
+  s.fragmentShader='varying vec2 grid; varying float facing;\n'+s.fragmentShader.replace('#include <color_fragment>',`
+    #include <color_fragment>
+    if(facing>.9){
+      float aa=min(.2,.44*length(fwidth(grid)));
+      vec2 tilt=.19*vec2(viewMatrix[0].z,viewMatrix[2].z)/max(.2,viewMatrix[1].z);
+      vec2 q=fract(grid+.5*tilt)-.5-.5*tilt;
+      vec2 top=q+tilt;
+      float radius=length(top);
+      float shade=1.-smoothstep(.30-aa,.38+aa,length(q-vec2(.1,-.06)));
+      float edge=1.-smoothstep(.275-aa,.315+aa,radius);
+      float side=1.-smoothstep(.3-aa,.314+aa,length(q+.48*tilt));
+      ${studTint}
+    }`)
+}
+export function paving(k:Kit) {
+  const group=k.build(false)
+  for(const mesh of group.children as T.InstancedMesh[])mesh.material=patterned
+  return group
+}
+function pads(x:number,z:number,strip:boolean) {
+  const k=new Kit()
+  // One unbroken baseplate per street block, including the space between
+  // plots. The world-space stud shader still lines up with placed bricks.
+  const {left,right,top,bottom}=grassBounds(strip)
+  k.flat((left+right)/2,-.14,(top+bottom)/2,right-left,.14,bottom-top,grass)
+  const group=paving(k)
+  group.position.set(x,0,z)
+  return group
+}
+
+type StreetLight=(k:Kit,x:number,z:number,type:number)=>void
+export function coast(lamp:StreetLight) {
+  const root=new T.Group(),woods=forest(),roads=roadPlan()
+  root.add(woods.root,forestTunnels())
+  const foundation=new Kit()
+  foundation.flat(0,-2.7,-461,1700,2.56,982,0x70aa40)
+  const sward=foundation.build(false)
+  root.add(sward)
+  // The seawall gives way to a low, irregular rocky coast beneath the trees.
+  for(const s of [-1,1]){
+    const shelf=new Kit()
+    for(let i=0;i<76;i++){
+      const x=s*(50+4*i)
+      if(Math.abs(x)>168)shelf.flat(x,-.14,28,4,.16,4,0xe8cfaa)
+      shelf.box(x,-1.84,29.9,3.96,1.88,.92,i%2?0xb1b7bc:0xa0aab1)
+      if(i<30)shelf.fence(x,.04,29.5,1,false,0xbf793b)
+      else for(let j=0;j<2;j++){
+        const v=(i*13+j*5)%7
+        shelf.box(x+j*2-1,-1.82,30+v*.29,2.16,1.66+.21*(v%3),2.03+v*.3,
+          [0x82959d,0xb5b89f,0x71868b,0xa1aab0][v%4],0,0,v*.1)
+        if(v>3)shelf.flat(x+j*2-1,-1.46,32+v*.34,2.01,.19,.52,0x9aeef3)
+      }
+    }
+    root.add(shelf.build())
+  }
+  // A tree walk separates public streets from the first working blocks.
+  const promenade=new Kit()
+  const lawn=new Kit()
+  // The east-west lane centred at -66 already covers the first two rows.
+  lawn.flat(0,-.14,-57,96,.14,14,0x8bc451)
+  for(const s of [-1,1]){
+    for(let i=0;i<8;i++){
+      const x=s*(4.5+Math.round(i*5.6))
+      if(Math.abs(Math.abs(x)-24)<3)continue
+      woods.plant(x,-61.5,[1,4,0,2][i%4],.9+(i%3)*.1,i+5*s)
+      if(i>0)woods.plant(x,-53.5,[7,0,4,1][i%4],.85+(i%2)*.18,i)
+      if(i%2===1)bush(promenade,x,-57.5,i%3,1.13)
+    }
+    for(const x of [s*34.5,s*12.5])promenade.fence(x,0,-63.5,4,false,0xfff3d9)
+    flower(promenade,s*4.5,-54,1,.94)
+    lamp(promenade,s*19.5,-56.5,1)
+    // A six-stud planted verge keeps production outside the town.
+    for(let z=-64;z<30;z+=4){
+      const crossing=[-52,-30,-12,-10,10,28].some(t=>Math.abs(z-t)<=2)
+      const inset=z===-64?1:0
+      lawn.flat(51*s,-.14,z+inset,5.98,.14,3.98-2*inset,0x8fc94d)
+      if(!crossing){
+        if(!inset)promenade.fence(49.5*s,0,z,1,true)
+        if(z%12===0)bush(promenade,52*s,z+.5,1,.82)
+        else if(z%12===-4||z%12===8)flower(promenade,52*s,z+inset,4,.77)
+      }
+    }
+  }
+  roads.draw(lawn,roads.links)
+  root.add(paving(lawn),promenade.build())
+  // Cull each forest road independently of the central promenade.
+  for(const tiles of roads.approaches){
+    const street=new Kit()
+    roads.draw(street,tiles)
+    root.add(paving(street))
+  }
+  const streetlights=new Kit()
+  for(const {x,z,strip} of sections){
+    const {left,right,top,bottom}=grassBounds(!!strip)
+    // The lamp arm points east. Keep the entire arm over the verge.
+    lamp(streetlights,x+left+2.5,z+bottom-1.5,3)
+    if(!strip)lamp(streetlights,x+right-2.5,z+top+1.5,3)
+  }
+  root.add(streetlights.chunks(56))
+  function createBlock(x:number,z:number,i:number){
+    const k=new Kit(),street=new Kit()
+    const strip=!!sections[i].strip
+    const group=pads(x,z,strip)
+    if(!strip){
+      const {left,right}=grassBounds(strip)
+      const verge=x+right-vergeWidth/2
+      for(let j=-1;j<=1;j++){
+        const v=z+j*11+boardOffset
+        k.tile(verge,0,v,2,3,0xad7652,.28)
+        k.box(verge,.27,v,1.92,.52,2.94,0x328649)
+        for(let u=-1;u<=1;u++){
+          const column=verge+(u===0?.5:-.5)
+          k.cyl(column,.79,v+u,.34,.21,0x65ad3a)
+          k.cyl(column,1,v+u,.213,.19,[0xffad33,0xfff6ec,0xff6347][u+1])
+        }
+      }
+      // A three-bay fence spans nine studs. Integer centres put its four
+      // posts on stud centres, mirrored about the middle of the planting.
+      for(const side of [-1,1])k.fence(x+left+.5,0,z+boardOffset+side*6.5,3,true)
+    }
+    roads.draw(street,roads.blocks[i])
+    const path=paving(street)
+    // Group each block around the same local origin as its pad. This also
+    // lets Three discard its furniture outside the light's shadow camera.
+    const fixtures=k.build()
+    fixtures.position.set(-x,0,-z)
+    path.position.set(-x,0,-z)
+    group.add(fixtures,path)
+    root.add(group)
+    return group
+  }
+  const districts=sections.map(({x,z},i)=>({x,z,i,block:null as T.Group|null,last:0}))
+  let epoch=0
+  return {root,plant:woods.plant,update(cx:number,cz:number,radius:number,scale:number,a:number,w:number,h:number,elev:number){
+    const cs=Math.cos(a),sn=Math.sin(a)
+    epoch++
+    for(const d of districts){
+      const dx=d.x-cx,dz=d.z-cz
+      const on=Math.abs(dx*cs-dz*sn)<w/2+44&&Math.abs((dx*sn+dz*cs)*Math.sin(elev))<h/2+32
+      if(on){
+        d.last=epoch
+        d.block??=createBlock(d.x,d.z,d.i)
+        d.block.visible=true
+      }else if(d.block){
+        d.block.visible=false
+        if(epoch-d.last>18){
+          d.block.removeFromParent()
+          d.block.traverse(m=>{if(m instanceof T.InstancedMesh)m.dispose()})
+          d.block=null
+        }
+      }
+    }
+    return woods.update(cx,cz,radius,scale,a,w,h,elev)
+  }}
+}

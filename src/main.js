@@ -1,3 +1,5 @@
+import { harborFactory } from './harbor/interface.ts';
+import {placeBrick, placeDecoration} from './game/harbor.js';
 import { AccessibilitySystem, Application, extensions, UPDATE_PRIORITY } from 'pixi.js';
 import {
   advanceWorld, newWorld, settleProduction,
@@ -7,6 +9,7 @@ import {
   deliverLockedOrder, abandonLockedOrder,
 } from './game/world.js';
 import { upgradeTech } from './game/advancement.js';
+import { trackProduction } from './game/production-notices.js';
 import { localCalendarDay, resetMarket } from './game/market.js';
 import { buyMerchant, reserveMerchantSale, restockMerchant, sellMerchant, visitMerchant } from './game/merchant.js';
 import { claimExpedition, loadExpeditionCargo, rushExpedition, startExpedition } from './game/expedition.js';
@@ -42,7 +45,7 @@ extensions.remove(AccessibilitySystem);
 const app = new Application();
 const canvas = document.querySelector('#game');
 await app.init({
-  canvas, preference: 'webgl', background: 0x000000, antialias: true,
+  canvas, preference: 'webgl', background: 0x000000, backgroundAlpha: 0, antialias: true,
   autoDensity: true, resolution: Math.min(devicePixelRatio, 2),
 });
 let world = null;
@@ -107,6 +110,7 @@ const orderActions = {
   acceptOrder, deliverOrder: deliverLockedOrder, deliverOfferedOrder, abandonOrder: abandonLockedOrder, replaceOrder,
 };
 const actions = {
+  placeBrick, placeDecoration,
   buyFacility, upgradeFacility, assignFacility, clearFacility, buyStation, upgradeStation, arrangeStation, clearStation,
   ...productionBatchActions,
   setStationPriority, reserve, sell, sellBatch, sellFarm, drawQuality, upgradeTech, resetMarket, updateSettings,
@@ -236,6 +240,7 @@ function requestViewportResize() {
 function advanceForeground(draft, deferFinalStarts, anchor, wallAt) {
   anchor = Math.max(anchor, frontAnchor);
   const elapsed = Math.max(0, Math.floor(anchor - frontAnchor));
+  if (visible && currentPage === '庄园' && frontAnchor >= visibleSince && !status?.busy) trackProduction(world, draft);
   advanceWorld(draft, draft.clockMs + elapsed, { deferFinalStarts, orderWallStartMs: wallAt - elapsed });
   return anchor;
 }
@@ -591,6 +596,7 @@ function feedback(name, args, revenueBefore, after, actionResult, researchBefore
     return { toast: items.length ? { text: delivered, rewards: [{ label: t('boot.toast.orderRewards'), items }] } : delivered,
       sound: 'sell' };
   }
+  if (name === 'placeBrick' || name === 'placeDecoration') return {sound:'success'};
   if (name === 'buyFacility') return { toast: t('boot.toast.buyFacility.' + args[0]), sound: 'success' };
   if (name === 'buyStation') return { toast: t(args[0] === 'I' ? 'boot.toast.buyStation.I' : 'boot.toast.buyStation.R'), sound: 'success' };
   if (name === 'upgradeFacility' || name === 'upgradeStation' || name === 'upgradeProductionBatch') {
@@ -842,7 +848,7 @@ const view = createGameView(app, dispatch, () => {
       if (message || toast) view.toast(message || toast);
     });
   }
-}, window, saveManagement, audio);
+}, window, saveManagement, audio, harborFactory());
 productionViewReady = true;
 
 window.addEventListener('resize', requestViewportResize);

@@ -2156,3 +2156,157 @@ export function mountEstateManagerRoaming({ sessionSeed }) {
   }
   return controller;
 }
+
+// The harbour reuses the original daily clock, outing planner, door timings,
+// weather rules and work excursions. Only the paths and the model poses differ.
+// Coordinates are local studs measured from the centre of a management house.
+export function harborRoutine(id, sessionSeed) {
+  const point = (x, z) => ({ x, y: .19, z });
+  const bay = id === 'livestock' || id === 'warehouse';
+  const pier = ['field', 'livestock', 'fish', 'mine'].includes(id);
+  const lane = pier ? 8.1 : 9.6;
+  const side = ['fish', 'orders', 'refining', 'tasks', 'operations', 'mine'].includes(id) ? -1 : 1;
+  const inside = point(0, 1.95);
+  const apron = point(0, lane);
+  const path = measurePath([inside, point(0, 6.55), apron, point(side * 6.8, lane)], 1);
+  path.indoorDistance = 2.55;
+  path.firstYardPoint = apron;
+  const speed = (1.06 + (hashSite(id) % 997 / 997) * .12) * 1.82;
+  const rig = {
+    id, speed, path, route: routes[id], site: { liveScene: { hasDoor: true } },
+    workPlans: new Map(), workPoseOffsets: {}, carryPoseOffset: 0,
+    workplaces: [],
+  };
+  if (bay) rig.indoorPath = measurePath([inside, point(0, 3.23), point(1.02, 3.23)]);
+  const position = (x, z) => [x, .19, z];
+  function job(kind, x, z, yaw, stations) {
+    const work = workplaceRoute(path, {
+      kind, join: 'firstYardPoint', via: [position(x, lane)], point: position(x, z), yaw, stations,
+    });
+    if (!work) return;
+    if (stations) work.routine = buildWateringRoutine(rig, work.point, stations);
+    rig.workPoseOffsets[kind] = 0;
+    rig.workplaces.push(work);
+  }
+  if (id === 'operations') job('sweep', 4.1, 8.65, Math.PI / 2);
+  if (id === 'field') job('water', -2.6, 7.43, Math.PI, [-4.6, -6.6].map(x => ({
+    point: position(x, 7.43), yaw: Math.PI,
+  })));
+  if (id === 'livestock') job('feed', -3.65, 8.28, Math.PI);
+  if (id === 'fish') {
+    job('feed', -2.1, 8.85, 0);
+    job('fish', 3.5, 8.91, 0);
+  }
+  const entry = measurePath([inside, apron]);
+  if (id === 'merchant') {
+    rig.path = measurePath([apron, point(-6.3, lane)]);
+    rig.camp = { duration: entry.total / speed + doorSettles * 2, apron, roadYaw: 0 };
+  }
+  const restActions = { tasks: 'write', orders: 'write', warehouse: 'carry', research: 'inspect',
+    processing: 'tinker', refining: 'inspect', mine: 'dig' };
+  let day, rate, schedule;
+  function plan(clock) {
+    day = clock.dayKey;
+    rate = clock.rate ?? 1;
+    const shift = sampleShift(sessionSeed, id, day);
+    const random = randomForDay(sessionSeed, id, day);
+    schedule = buildSchedule(rig, { start: shift.start / rate, end: shift.end / rate }, random, rate);
+    if (rig.workplaces.length) {
+      scheduleWorkExcursions(rig, schedule, randomForDay(sessionSeed, id + '/work', day), rate === 1);
+    }
+    if (bay) schedule.indoorGaps = buildIndoorGaps(rig, schedule, random);
+  }
+  function standing(p, action = '', progress = 0) {
+    return { ...p, yaw: p.yaw ?? 0, action, progress, walk: 0, stride: 0 };
+  }
+  function stepPose(step, age, route, carrying = false) {
+    const dt = age - step.start;
+    const duration = step.end - step.start;
+    const progress = clamp(dt / duration, 0, 1);
+    if (step.routine) {
+      const sub = intervalAt(step.routine.steps, dt, 'start', 'end');
+      if (sub) return stepPose(sub, dt, route, true);
+    }
+    if (step.point) {
+      const hold = standing(step.point, step.kind || 'carry', step.kind
+        ? ((step.sourceStart ?? 0) + dt) / estateManagerActionDuration[step.kind] : progress);
+      if (step.toYaw !== undefined) hold.yaw = turnTowards(hold.yaw, step.toYaw, progress);
+      return hold;
+    }
+    const track = step.path ?? route;
+    const distance = step.from + (step.to - step.from) * progress;
+    const p = walkPoint(track, distance, step.returning, true);
+    const turn = Math.min(roamingTurnSeconds, duration / 2);
+    if (step.fromYaw !== undefined && dt < turn) p.yaw = turnTowards(step.fromYaw, p.yaw, dt / turn);
+    if (step.toYaw !== undefined && duration - dt < turn) p.yaw = turnTowards(p.yaw, step.toYaw, 1 - (duration - dt) / turn);
+    const action = carrying ? 'carry' : '';
+    if (step.from === step.to) {
+      return standing(p, action || (track === path && distance > path.apertureDistance + 1
+        ? (restActions[id] ?? '') : ''), progress);
+    }
+    return { ...p, action, progress, walk: Math.min(1, dt * 8, (duration - dt) * 8),
+      stride: step.returning ? track.total - distance : distance };
+  }
+  function merchant(second) {
+    const { shift, morningEnd, eveningStart, blockDuration, blockCount, motionSeed } = schedule;
+    if (second < shift.start || second >= shift.homeAt) return { door: 0 };
+    if (second < morningEnd || second >= eveningStart) {
+      const returning = second >= eveningStart;
+      const part = second - (returning ? eveningStart : shift.start);
+      const move = routeWalk(rig, doorSettles, returning ? entry.total : 0, returning ? 0 : entry.total);
+      const door = clamp(Math.min(part, rig.camp.duration - part) / doorSeconds, 0, 1);
+      const pose = stepPose(move, clamp(part, move.start, move.end), entry);
+      return { door, pose };
+    }
+    const index = Math.min(blockCount - 1, Math.floor((second - morningEnd) / blockDuration));
+    if (schedule.motionBlock !== index) {
+      schedule.motionBlock = index;
+      schedule.motion = buildMerchantBlock(rig, schedule, randomForDay(motionSeed, 'merchant/motion', index));
+    }
+    const part = second - morningEnd - index * blockDuration;
+    const step = intervalAt(schedule.motion.stroll, part, 'start', 'end');
+    const wave = intervalAt(schedule.motion.waves, part, 'start', 'end');
+    const pose = step ? stepPose(step, part, rig.path) : wave
+      ? standing(apron, 'wave', (part - wave.start) / (wave.end - wave.start)) : standing(apron);
+    return { door: 0, pose };
+  }
+  function indoor(second) {
+    const gap = intervalAt(schedule.indoorGaps, second, 'start', 'end');
+    if (!gap) return;
+    if (gap.arrival && second < gap.arrival.end) return stepPose(gap.arrival, second, rig.indoorPath);
+    if (gap.departure && second >= gap.departure.start) return stepPose(gap.departure, second, rig.indoorPath);
+    const visit = intervalAt(gap.visits, second, 'start', 'end');
+    if (visit) {
+      const age = (second - visit.start) % visit.period;
+      const step = intervalAt(visit.steps, age, 'start', 'end');
+      if (step) return stepPose(step, age, rig.indoorPath);
+    }
+    return standing(gap.parked);
+  }
+  return function sample(clock, raining) {
+    if (day !== clock.dayKey || rate !== (clock.rate ?? 1)) plan(clock);
+    const second = clock.second / rate;
+    if (rig.camp) return merchant(second);
+    const result = { door: bay ? shiftDoorOpenness(second, schedule) : 0, shift: schedule.shift };
+    if (schedule.herd) result.herd = herdAt(second, schedule.herd.release, schedule.herd.returnStart);
+    if (schedule.cartWindows) {
+      const w = intervalAt(schedule.cartWindows, second, 'start', 'end');
+      result.cart = w ? ((mineHoldSeconds + second - w.start) % estateMineCycleSeconds) / estateMineCycleSeconds : mineHoldPhase;
+    }
+    const outing = intervalAt(schedule.outings, second, 'activeFrom', 'activeUntil');
+    if (outing) decideRain(outing, second, raining, true);
+    const age = outing ? second - outing.start : 0;
+    if (!outing || skippedTrip(outing) || (bay && (age < outing.departure || age >= outing.finish))) {
+      if (bay && result.door > 0) result.pose = indoor(second);
+      return result;
+    }
+    if (!bay) result.door = doorOpenness(age, outing, rig.route.kind === 'open');
+    const carry = outingCarries(outing);
+    const trip = carry && intervalAt(outing.works, age, 'start', 'end');
+    const work = trip && intervalAt(trip.steps, age, 'start', 'end');
+    const step = work || intervalAt(outing.steps, age, 'start', 'end');
+    result.pose = step ? stepPose(step, age, path, carry) :
+      standing({ ...inside, yaw: age >= outing.finish ? Math.PI : 0 }, carry ? 'carry' : '');
+    return result;
+  };
+}

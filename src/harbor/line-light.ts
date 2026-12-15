@@ -1,0 +1,180 @@
+import * as T from 'three'
+import { Kit } from './bricks'
+import { addWorkHalo, markWorkLens, setHaloPower } from './lamp-halo'
+import { hoodRadius, hoodRise, lampDepth, lampVisibility, registerLamp } from './lamp-shadows'
+import { type Line, ink, oak, wood, gold } from './line-parts'
+
+const strength = { value: 0 }
+const lens = new T.MeshPhongMaterial({
+  emissive: 0xffae46, emissiveIntensity: 0, specular: 0xffecc4, shininess: 62
+})
+
+const workLens = lens.clone()
+markWorkLens(workLens)
+
+// Decorative twin lanterns still cast a soft pool onto the lawn. No
+// camera-facing light planes pass through the lamp bracket or the post.
+const quad = new T.PlaneGeometry(2, 2)
+const pool = new T.ShaderMaterial({
+  transparent: true, depthWrite: false, blending: T.AdditiveBlending,
+  uniforms: { strength },
+  vertexShader: `
+    varying vec2 p;
+    void main() {
+      p = position.xy;
+      gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.);
+    }`,
+  fragmentShader: `
+    varying vec2 p;
+    uniform float strength;
+    void main() {
+      float fade = 1. - smoothstep(.02, 1., dot(p,p));
+      gl_FragColor = vec4(1., .56, .19, .25 * fade * fade * strength);
+    }`,
+})
+
+export function lightLines(night: number) {
+  strength.value = T.MathUtils.smoothstep(night, 0, .85)
+  lens.emissiveIntensity = workLens.emissiveIntensity = 1.06 * strength.value
+  setHaloPower(strength.value)
+  pool.visible = strength.value > 0
+}
+
+function addLens(root:T.Group, glass:Kit, material=lens) {
+  const bulb = glass.build(false).children[0] as T.InstancedMesh
+  bulb.material = material
+  root.add(bulb)
+}
+
+export function lawnLamp(root:T.Group, glass:Kit, x:number, y:number, z:number) {
+  addLens(root,glass)
+  const light = new T.InstancedMesh(quad, pool, 1)
+  light.raycast = () => {}
+  const m = new T.Matrix4().makeRotationX(-Math.PI / 2)
+  light.setMatrixAt(0, m.scale(new T.Vector3(1.95,2.75,1)).setPosition(x,y,z))
+  light.setColorAt(0, new T.Color(1,1,1))
+  root.add(light)
+}
+
+// One light per production rig. The batched version gets the world position
+// from an instance attribute. The placement preview uses the same shader
+// with one uniform. Neither path needs a scene light per production line.
+export function lampCenter(root:T.Group):T.Vector4|undefined {
+  const lamp = root.userData.workLamp
+  if (!lamp) return
+  const pos = lamp.world.copy(lamp.local).applyMatrix4(root.matrixWorld)
+  const turn = Math.round(root.rotation.y / (Math.PI/2)) & 3
+  return lamp.encoded.set(pos.x,pos.y,pos.z,lamp.layout*4+turn)
+}
+export function receivesLamp(material:T.Material) {
+  return material !== lens && material !== workLens && (material instanceof T.MeshStandardMaterial || material instanceof T.MeshPhongMaterial)
+}
+
+export function illuminate(material:T.Material, preview?:T.Vector4) {
+  const baseKey = material.customProgramCacheKey()
+  const previous = material.onBeforeCompile
+  material.customProgramCacheKey = () => baseKey + (preview ? '/work-lamp-preview' : '/work-lamp')
+  material.onBeforeCompile = (shader, renderer) => {
+    previous.call(material,shader,renderer)
+    shader.uniforms.workPower = strength
+    shader.uniforms.workDepth = lampDepth
+    if (preview) shader.uniforms.workPosition = { value:preview }
+    shader.vertexShader = `
+      ${preview ? 'uniform' : 'attribute'} vec4 workPosition;
+      varying float vWorkCode;
+      varying vec3 vWorkLight;
+    ` + shader.vertexShader.replace('#include <project_vertex>',`
+      #include <project_vertex>
+      vWorkCode = workPosition.w;
+      vWorkLight = (viewMatrix * vec4(workPosition.xyz,1.)).xyz - mvPosition.xyz;
+    `)
+    shader.fragmentShader = `
+      varying vec3 vWorkLight;
+      uniform float workPower;
+      ${lampVisibility}
+    ` + shader.fragmentShader.replace('#include <opaque_fragment>',`
+      if (workPower > 0.) {
+        float d2 = max(dot(vWorkLight,vWorkLight),.01);
+        vec3 L = vWorkLight * inversesqrt(d2);
+        float facing = max(0., dot(normal,L));
+        // First reject blocked paths. Only visible surfaces receive
+        // either the diffuse term or the specular highlight.
+        float visible = 0.;
+        if (facing > 0. && d2 < 26.) visible = workVisibility(vWorkLight,normal);
+        float down = smoothstep(-.26,.56,dot(L,viewMatrix[1].xyz));
+        float falloff = (1.-smoothstep(11.,26.,d2))/(1.+.34*d2);
+        vec3 halfDir = normalize(L + vec3(0.,0.,1.001));
+        float lampGlint = pow(max(0.,dot(normal,halfDir)),28.);
+        vec3 paint = diffuseColor.rgb * 1.34 + vec3(.045 + .16 * lampGlint);
+        outgoingLight += visible * workPower * falloff * (.22+.78*down)
+          * facing * vec3(1.,.56,.205) * paint;
+      }
+      #include <opaque_fragment>
+    `)
+  }
+}
+
+// Only a single preview is ever live. Install the hook once per material,
+// including new plant stages, without modifying the shared Kit material.
+const previews = new WeakSet<T.Material>()
+export function previewLamp(root:T.Group) {
+  root.updateMatrixWorld(true)
+  const center = lampCenter(root)
+  if (!center) return
+  root.traverse(node=>{
+    if (!(node instanceof T.InstancedMesh)) return
+    const original = node.material as T.Material
+    if (!receivesLamp(original) || previews.has(original)) return
+    // Preview fades already own a material. Keep it so the growth
+    // transition continues to update the exact same opacity property.
+    if (original.transparent && (node.userData.cropFade !== undefined || node.userData.motionFade !== undefined)) {
+      illuminate(original,center)
+      previews.add(original)
+    } else {
+      const material = original.clone()
+      material.onBeforeCompile = original.onBeforeCompile
+      illuminate(material,center)
+      previews.add(material)
+      node.material = material
+      node.addEventListener('dispose',()=>material.dispose())
+    }
+  })
+}
+
+export function lineLamp(line: Line, kind: string, layout: number, preview: boolean) {
+  const k = line.base
+  const mine = kind === 'M', pond = kind === 'F', machine = kind === 'I' || kind === 'P'
+  // The pond lantern stands on the landing. On land the post is inset
+  // one stud and the bracket reaches along the aisle, clear of the rail.
+  const x = pond ? -3 : 2, z = pond ? 3 : mine ? 2 : 0
+  const base = pond ? 1.11 : .4
+  const y = base + (machine ? 3.35 : mine ? 3.36 : 2.55)
+  const lampX = mine ? x-1 : x, lampZ = pond ? z-1 : mine ? z : z+1
+  const post = mine || machine ? ink : wood
+  const trim = mine || machine ? gold : oak
+  k.box(x, base, z, .61, .5, .61, ink)
+  k.box(x, base + .5, z, .28, y - base, .28, post)
+  k.box(x, base + .5, z, .4, .15, .4, trim)
+  k.box((x+lampX)/2, y+.43, (z+lampZ)/2, mine ? 1.62 : .34, .19, mine ? .34 : 1.62, post)
+  // A brass socket, rolled dark shade, opal glass and a trim ring.
+  // The bracket sits on the socket with continuous solid geometry.
+  k.cyl(lampX, y+.385, lampZ, .19, .12, trim)
+  k.cyl(lampX, y+.24, lampZ, .46, .165, ink, .235)
+  const center=new T.Vector3(lampX,y-.04,lampZ)
+  k.cyl(lampX, center.y+hoodRise, lampZ, hoodRadius, .065, ink)
+  // The lower end is an open brass bezel, not a solid disk. Its aperture
+  // lets the lamp light the work surface without shining through metal.
+  const segments=12
+  for (let i=0;i<segments;i++) {
+    const a=i*2*Math.PI/segments
+    k.box(lampX+.31*Math.sin(a),y-.292,lampZ+.31*Math.cos(a),.17,.047,.046,trim,0,0,a)
+  }
+  const glass = new Kit()
+  glass.cyl(lampX, y-.27, lampZ, .293, .48, 0xffebbc)
+  addLens(line.root,glass,preview ? lens : workLens)
+  addWorkHalo(line.root,center,preview)
+  registerLamp(layout,k,center)
+  line.root.userData.workLamp = {
+    local:center, world:new T.Vector3(), encoded:new T.Vector4(), layout
+  }
+}

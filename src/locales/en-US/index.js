@@ -1,3 +1,4 @@
+import harbor from './harbor.js';
 // 美式英文语言包入口：汇总全部分类与排版信息，由 src/i18n/index.js 动态加载。 本包供所有英语用户使用，以美国英语为准。
 import common from './common.js';
 import boot from './boot.js';
@@ -26,6 +27,7 @@ export default {
     lineBreak: 'word',
   },
   messages: {
+    harbor,
     common, boot, save, nav, hud, language, estate, management, production, research,
     managers, dialogue, help, orders, merchant, onboarding, game, items, subjects,
   },

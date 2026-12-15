@@ -1,0 +1,327 @@
+import {Container,Graphics,Rectangle} from 'pixi.js'
+import {Harbor,slot} from './scene'
+import {boardOffset,plotWidth} from './plot-grid'
+import {mountProductionFloats} from './production-floats'
+import {decorationCards} from './decoration-cards'
+import {lineCards} from './line-cards'
+import {decorationKinds,plots} from '../game/harbor.js'
+import {t} from '../i18n/index.js'
+import {taskGuide} from '../view/estate-map.js'
+import {mountEstateManagerWish} from '../view/estate-manager-wish.js'
+import {mountEstateSurprise} from '../view/estate-surprise.js'
+
+// The original Pixi stage owns all controls, dialogs, badges and tutorial overlays.
+// Only contextual indicators are projected. Building hits use the model itself.
+export function harborFactory(){
+ let scene:Harbor
+ let preview:ReturnType<typeof decorationCards>
+ return function mount(parent:Container,opts:any){
+  const {width:W,height:H,markDirty,getWorld,blocked}=opts
+  if(!scene)scene=new Harbor()
+  preview??=decorationCards(scene.renderer)
+  const cards=lineCards(scene,markDirty)
+  scene.resize(W,H);scene.sync(getWorld())
+  scene.crew.configure(opts.sessionSeed,opts.managerGenders)
+  if(opts.inIntro())scene.home()
+  const canvas=scene.renderer.domElement
+  // The browser composites WebGL layers directly. Original Pixi hit areas
+  // stay in logical map coordinates even when the portrait viewport moves.
+  const ui=opts.renderer.canvas as HTMLCanvasElement
+  if(!canvas.parentElement){
+   canvas.setAttribute('aria-hidden','true')
+   Object.assign(canvas.style,{position:'absolute',pointerEvents:'none',display:'none',zIndex:'0'})
+   ui.style.position='relative'
+   ui.style.zIndex='1'
+   ui.before(canvas)
+  }
+  function placeCanvas({x,y,width,height}){
+   Object.assign(canvas.style,{display:'block',left:x+'px',top:y+'px',width:width+'px',height:height+'px'})
+  }
+  const surface=parent.addChild(new Container())
+  surface.hitArea=new Rectangle(0,0,W,H)
+  surface.eventMode='static';surface.cursor='grab'
+  const indicators=parent.addChild(new Container({eventMode:'none'}))
+  const hudBottom=(opts.insetTop??0)+50
+  const gh=Math.max(18,Math.min(20,Math.round(W*.05)))
+  let presentation=opts,lastFrame=0,edit=null,active=true
+  const gate=()=>!active||blocked()||parent.destroyed||!parent.parent
+  const pins=scene.buildings.map((b,i)=>{
+   const {id}=b
+   const cell=indicators.addChild(new Container({label:'estate-indicator-'+id}))
+   const marker=cell.addChild(new Graphics().circle(0,0,5)
+    .fill(0xd85b37).stroke({color:0xfff1cf,width:1.5}))
+   const focus=cell.addChild(new Graphics())
+   const keyboard=indicators.addChild(new Container())
+   const bind=opts.bind(keyboard,0,0,1,1,()=>{
+    if(gate()||edit)return
+    if(!cell.visible)scene.focus(b.x,b.z)
+    opts.onOpen(id)
+   })
+   let guide,guideSignature='',bounds
+   function position(){
+    const mid=scene.project(b.x,0,b.z)
+    const x=Math.round(mid.x),y=Math.round(mid.y),size=scene.scale
+    const top=Math.round(y-size*(id==='field'?14:11.5))
+    const bottom=Math.round(y+size*5.25),radius=Math.ceil(7.4*size)
+    cell.position.set(x,y)
+    cell.visible=!edit&&((x>0&&x<W&&bottom>hudBottom&&top<H)||(id==='tasks'&&opts.inIntro()))
+    const focused=presentation.focusedIndex===i
+    focus.visible=focused
+    if(focused)focus.clear().roundRect(-radius,top-y,2*radius,bottom-top,6)
+      .stroke({color:0xfff0a9,width:2})
+    marker.position.set(4*size,top-y+2*size)
+    marker.visible=!!(presentation.returnGiftSites?.has(id)||(id==='research'&&presentation.researchReady)||
+      (id==='orders'&&presentation.ordersReady)||(id==='merchant'&&presentation.merchantReady))
+    const fixedAbove=id==='tasks'
+    const name=fixedAbove&&presentation.guideTaskName?t('estate.guideTask',{name:presentation.guideTaskName}):
+      id==='merchant'?presentation.merchantGuide:undefined
+    const key=fixedAbove ? (name&&!edit?[name,focused,top-y].join('|'):'') :
+      (name&&cell.visible?[name,focused,x,top,bottom,y].join('|'):'')
+    if(guideSignature!==key){
+     guide?.layer.destroy({children:true})
+     guide=key?taskGuide(cell,name,W,gh,top,bottom,hudBottom,focused,fixedAbove):undefined
+     guideSignature=key
+    }
+    if(fixedAbove&&guide&&guide.left<W&&guide.right>0&&guide.top<H&&guide.tip>0)cell.visible=true
+    bounds={left:Math.max(0,Math.min(x-radius,guide?.left??W)),
+     right:Math.min(W,Math.max(x+radius,guide?.right??0)),
+     top:Math.max(fixedAbove&&guide?0:hudBottom,Math.min(top,guide?.top??H)),
+     bottom:Math.min(H,Math.max(bottom,guide?.bottom??0))}
+    bind(cell.visible?bounds:{left:0,top:0,right:0,bottom:0})
+   }
+   return {id,cell,position,get bounds(){return bounds},
+    hit(x,y){
+     return cell.visible&&guide&&x>=guide.left&&x<=guide.right&&y>=guide.top&&
+      (y<=guide.bottom||(id==='tasks'&&y<=guide.tip&&Math.abs(x-cell.x)<=5))
+    }}
+  })
+  const taskHint=pins.find(pin=>pin.id==='tasks')
+  const outputs=mountProductionFloats(parent,scene,opts.managerWish,hudBottom)
+  const wishes=mountEstateManagerWish(parent,{width:W,...opts.managerWish})
+  const roaming={forEachIdleOutdoors(visit,has,delay=0){
+    if(edit||opts.inIntro())return
+    for(const p of scene.crew.staff){
+     if(!p.outdoors||!p.node.visible||!has(p.role)||p.activity||scene.lastFrame/1000-p.since<delay)continue
+     const at=scene.project(p.node.position.x,3.65,p.node.position.z)
+     if(at.x>0&&at.x<W&&at.y>hudBottom+25&&at.y<H)visit(p.id,p.role,p.gender,at.x,at.y)
+    }
+  }}
+  const surprise=mountEstateSurprise(parent,{...opts.estateSurprise,width:W,height:H,hudBottom,flight:scene.flight,markDirty})
+  surprise.setViewport(0,H)
+
+  function begin(kind,index=-1,preferred=null,cost=0n,origin=null){
+   const w=getWorld()
+   scene.sync(w)
+   const decor=decorationKinds.includes(kind)
+   const pending=index>=0&&w.pendingLines?.some(b=>b.kind===kind&&b.index===index)
+   const line=index<0?null:scene.parcels.find(b=>b.kind===kind&&b.index===index)
+   if(index>=0&&!line&&!pending)return
+   const current=decor&&scene.ornamentAt(preferred)
+   const request={kind,index,cost,decor,pending,origin,turn:line?.turn??(current?.kind===kind?current.turn:0),
+     recipe:index>=0?slot(w,kind,index).recipe:null}
+   const preferredSite=line||preferred
+   let dest=preferredSite
+   if(!scene.free(dest,request)){
+    // Start near the camera and prefer a bare tile over replacing an ornament.
+    const taken=new Set(scene.parcels.map(p=>p.x+','+p.z))
+    const decorated=new Set(scene.ornaments.map(p=>p.x+','+p.z))
+    let best=Infinity
+    for(const p of plots){
+     const key=p.x+','+p.z
+     if(taken.has(key)||(origin&&decorated.has(key)))continue
+     const score=(p.x+boardOffset-scene.cx)**2+(p.z+boardOffset-scene.cz)**2+(decorated.has(key)?plotWidth**2:0)
+     if(score<best){best=score;dest=p}
+    }
+    if(best===Infinity){opts.toast(t('harbor.noSpace'));return}
+   }
+   edit={...request,x:dest.x,z:dest.z,cover:!!scene.ornamentAt(dest)}
+   taskHint?.position()
+   scene.place(edit)
+   const x=edit.x+boardOffset,z=edit.z+boardOffset
+   const v=scene.project(x,0,z)
+   if(v.x<45||v.x>W-45||v.y<hudBottom+62||v.y>H-135)scene.focus(x,z)
+   if(decor)makeRoomForTools()
+   markDirty()
+  }
+  function makeRoomForTools(){
+   const {y}=scene.decorationAnchor()
+   if(y>=hudBottom+56)return
+   const ground=scene.project(edit.x+boardOffset,0,edit.z+boardOffset)
+   const shift=Math.min(hudBottom+56-y,H-ground.y-32)
+   if(shift>0)scene.pan(0,shift)
+  }
+  function cancel(){edit=null;taskHint?.position();scene.place(null);opts.refresh()}
+  async function retrieve(){
+   if(!edit?.decor||gate())return
+   const {origin,kind}=edit
+   if(!origin){
+    cancel()
+    opts.openPlot(null,kind)
+    return
+   }
+   if(!await opts.action('placeDecoration',null,origin.x,origin.z,origin.turn,origin)||parent.destroyed)return
+   scene.sync(getWorld())
+   cancel()
+   opts.toast(t('harbor.removed'))
+  }
+  function blockedMessage(plot){
+   if(!plot||!edit?.decor)return t('harbor.busy')
+   if(edit.origin&&scene.ornamentAt(plot)&&!scene.parcels.some(p=>p.x===plot.x&&p.z===plot.z))return t('harbor.decorBusy')
+   return t('harbor.occupied')
+  }
+  function rotate(){
+   if(!edit)return
+   edit={...edit,turn:(edit.turn+1)%4};scene.place(edit)
+   if(edit.decor)makeRoomForTools()
+   markDirty()
+  }
+  async function confirm(){
+   if(!edit||gate())return
+   const {kind,index,x,z,turn,cost,decor,pending}=edit
+   scene.sync(getWorld())
+   if(!scene.free(edit,edit)){opts.toast(blockedMessage(edit));return}
+   if(decor){
+    const current=scene.ornamentAt(edit)
+    if(current?.kind===kind&&current.turn===turn){cancel();return}
+    if(!await opts.action('placeDecoration',kind,x,z,turn,edit.origin)||parent.destroyed)return
+    scene.sync(getWorld())
+    cancel()
+    opts.toast(t('harbor.placed'))
+    return
+   }
+   if(index>=0&&scene.parcels.some(p=>p.kind===kind&&p.index===index&&p.x===x&&p.z===z&&p.turn===turn)){
+    opts.toast(t('harbor.unchanged'));return
+   }
+   const id=index<0?(getWorld().facilities[kind]??getWorld().stations[kind]).length:index
+   if(!await opts.action('placeBrick',kind,index,x,z,turn,null,cost))return
+   if(parent.destroyed)return
+   scene.sync(getWorld())
+   cancel()
+   if(index<0)opts.openLine(kind,id)
+   else opts.toast(t(pending?'harbor.placed':'harbor.moved'))
+  }
+  function tap(x:number,y:number,startedOnTask:boolean){
+   if(gate())return
+   const bubble=y>=hudBottom&&wishes.bubbleAt(x,y)
+   if(!edit&&bubble){opts.onManagerTap(bubble);return}
+   if(!edit&&taskHint?.hit(x,y)){opts.onOpen('tasks');return}
+   if(startedOnTask||y<hudBottom)return
+   const hint=pins.find(p=>p.hit(x,y))
+   if(!edit&&hint){opts.onOpen(hint.id);return}
+   const pick=scene.pick(x,y)
+   if(edit){
+    if(!pick.plot)return
+    if(!scene.free(pick.plot,edit)){opts.toast(blockedMessage(pick.plot));return}
+    const cover=!!scene.ornamentAt(pick.plot)
+    const refresh=cover!==edit.cover
+    edit={...edit,x:pick.plot.x,z:pick.plot.z,cover};scene.place(edit);markDirty()
+    if(edit.decor)makeRoomForTools()
+    if(refresh&&!edit.decor)opts.refresh()
+   }else if(pick.type==='house')opts.onOpen(pick.id)
+   else if(pick.type==='parcel')void surprise.claim()
+   else if(pick.type==='person'){
+    const {role,gender,activity,id}=pick.p
+    opts.onManagerTap({role,gender,activity,raining:scene.rain>.5,wish:wishes.shownItem(id)})
+   }
+   else if(pick.type==='line')opts.openLine(pick.p.kind,pick.p.index)
+   else if(pick.type==='empty'){
+    const ornament=scene.ornamentAt(pick.plot)
+    if(!ornament){opts.openPlot(pick.plot);return}
+    begin(ornament.kind,-1,pick.plot,0n,{...ornament})
+    opts.refresh()
+   }
+  }
+  const pointers=new Map<number,any>()
+  let skip=false,longPress
+  const stopTimer=()=>{clearTimeout(longPress);longPress=undefined}
+  const coords=e=>parent.toLocal(e.global)
+  surface.on('pointerdown',e=>{
+   if(gate())return
+   if(!pointers.size)skip=false
+   const pos=coords(e)
+   const onTask=taskHint?.hit(pos.x,pos.y)
+   pointers.set(e.pointerId,{start:pos,at:pos,onTask});surface.cursor='grabbing'
+   if(pointers.size>1){skip=true;stopTimer();return}
+   if(!edit&&!onTask&&pos.y>hudBottom)longPress=setTimeout(()=>{
+    if(gate()||skip||!pointers.has(e.pointerId)||taskHint?.hit(pos.x,pos.y))return
+    const hit=scene.pick(pos.x,pos.y)
+    if(hit.type==='line'){skip=true;begin(hit.p.kind,hit.p.index);opts.refresh()}
+   },500)
+  })
+  surface.on('globalpointermove',e=>{
+   const a=pointers.get(e.pointerId)
+   if(!a||gate())return
+   const now=coords(e),before=a.at
+   if(Math.hypot(now.x-a.start.x,now.y-a.start.y)>6){skip=true;stopTimer()}
+   if(pointers.size===2){
+    const b=[...pointers.values()].find(v=>v!==a).at
+    scene.magnify(Math.hypot(now.x-b.x,now.y-b.y)/Math.max(2,Math.hypot(before.x-b.x,before.y-b.y)),(b.x+now.x)/2,(b.y+now.y)/2)
+   }else if(skip)scene.pan(now.x-before.x,now.y-before.y)
+   a.at=now
+  })
+  const stop=(e,cancelled=false)=>{
+   stopTimer()
+   const pointer=pointers.get(e.pointerId)
+   if(!pointer)return
+   pointers.delete(e.pointerId)
+   if(!pointers.size){surface.cursor='grab';if(!skip&&!cancelled){const v=coords(e);tap(v.x,v.y,pointer.onTask)}}
+  }
+  surface.on('pointerup',e=>stop(e));surface.on('pointerupoutside',e=>stop(e,true));surface.on('pointercancel',e=>stop(e,true))
+  surface.on('wheel',e=>{
+   if(gate())return
+   const v=coords(e)
+   scene.magnify(Math.exp(-Math.max(-160,Math.min(e.deltaY,160))*.0018),v.x,v.y)
+  })
+  function keyboard(e){
+   if(gate()||e.ctrlKey||e.metaKey||e.altKey)return
+   const keys={a:()=>scene.pan(50,0),d:()=>scene.pan(-50,0),w:()=>scene.pan(0,50),s:()=>scene.pan(0,-50),
+    home:()=>scene.home(),'+':()=>scene.magnify(1.24),'=':()=>scene.magnify(1.24),'-':()=>scene.magnify(1/1.24),
+    r:()=>{if(edit)rotate();else scene.targetAngle+=Math.PI/2},...(edit?{escape:cancel}:{})}
+   const key=e.key.toLowerCase()
+   if(Object.hasOwn(keys,key)){e.preventDefault();e.stopImmediatePropagation();keys[key]();markDirty()}
+  }
+  window.addEventListener('keydown',keyboard,true)
+  function pause(){stopTimer();pointers.clear();surprise.pause();outputs.clear()}
+  function suspend(){active=false;canvas.style.display="none";pause();cards.clear();if(edit){edit=null;scene.place(null)}}
+  parent.on('destroyed',()=>{suspend();window.removeEventListener('keydown',keyboard,true)})
+  let projection=-1,lastEdit
+  function position(){
+   for(const pin of pins)pin.position()
+   projection=scene.projection;lastEdit=edit
+  }
+  function update(now,enabled,live){
+   active=true
+   const world=getWorld()
+   if(!world||(!live&&lastFrame))return outputs.clear()
+   scene.sync(world)
+   const balloon=surprise.update(now,enabled&&!edit)
+   const clock=opts.clock(now)
+   const rendered=scene.frame(now,clock,opts.estateClock,opts.weatherSession.rain,!lastFrame)
+   const produced=enabled&&!edit&&!opts.inIntro()?outputs.update(now,world):outputs.clear()
+   if(!rendered)return balloon||produced
+   const previews=cards.update(world,clock)
+   const moved=!lastFrame||projection!==scene.projection||lastEdit!==edit
+   lastFrame=now
+   if(moved)position()
+   const bubble=wishes.update(now,roaming)
+   return moved||bubble||balloon||produced||previews
+  }
+  if(opts.resumeEdit&&scene.free(opts.resumeEdit,opts.resumeEdit)){
+   edit=opts.resumeEdit
+   scene.place(edit)
+  }
+  position()
+  return {placeCanvas,launch:begin,cancel,rotate,confirm,retrieve,get edit(){return edit},
+   decorationAnchor:()=>scene.decorationAnchor(),decorationPreview:preview,
+   linePreview:cards.mount,
+   home(){scene.home();markDirty()},
+   focus(id){const b=scene.buildings.find(b=>b.id===id);if(b){scene.focus(b.x,b.z);markDirty()}},
+   height:H,openingReady:true,update,suspend,pauseAnimations:pause,
+   prepareBuildings(){scene.flag=true;position()},
+   setPresentation(next){presentation=next;scene.flag=true;position()},
+   invalidateLiveScenes(){scene.flag=true},renderLiveScenes(){},
+   retryFailedAssets(keys){surprise.retryFailedAssets(keys)},
+   siteBounds(id){return pins.find(p=>p.id===id)?.bounds}
+  }
+ }
+}

@@ -1,4 +1,6 @@
-import { Container, Graphics, GraphicsContext, Sprite } from 'pixi.js';
+import { Container, Graphics, GraphicsContext, Rectangle, Sprite, Texture } from 'pixi.js';
+import { cropSurface, hasSprinkler, lotusWaterline, paddyOpacity } from '../content/crop-surface.js';
+import { mountWaterGlints } from './water-glints.js';
 
 export const plotFrameSize = 320;
 const sprinklerX = 128;
@@ -161,6 +163,24 @@ export function samplePlotAnimation({ batch, clock, plantingSession, harvestMode
   };
 }
 
+// The front face of a shallow tile overlaps the stem or the lower half of
+// the seed. Share its geometry across roots and scale it only on stage changes.
+const paddyWaterline = new GraphicsContext()
+  .poly([-8, 0, -3, -1, 8, 0, 4, 2, -3, 2]).fill({ color: 0x196f86, alpha: 0.36 })
+  .poly([-7, 0, 7, 1, 4, 3, -3, 3]).fill({ color: 0x60c8dc, alpha: 0.46 })
+  .poly([-7, 0, -2, 1, -3, 2, -7, 1]).fill({ color: 0xd5f8f4, alpha: 0.72 });
+
+function orchardSoil(roots) {
+  const soil = new Graphics();
+  soil.eventMode = 'none';
+  for (const { x, y, scale } of roots) {
+    const r = 11 * scale;
+    soil.poly([x - r, y, x - r * 0.55, y - r * 0.34, x + r * 0.45, y - r * 0.24,
+      x + r, y, x + r * 0.52, y + r * 0.34, x - r * 0.42, y + r * 0.27]);
+  }
+  return soil.fill({ color: 0x89532b, alpha: 0.8 });
+}
+
 function mountIndividualPlants(parent, textures, { x, y, width, height }, batch, plantingSession) {
   const { shared, plants, visual, bare } = textures;
   const container = new Container();
@@ -182,25 +202,49 @@ function mountIndividualPlants(parent, textures, { x, y, width, height }, batch,
     scene.addChild(sprite);
     return sprite;
   };
-  const sky = addSprite(shared.get('sky'));
-  const ground = addSprite(shared.get('ground'));
+  const surface = cropSurface(batch.id);
+  const layers = { sky: addSprite(shared.get('sky')), ground: addSprite(shared.get('ground')) };
   const backPlants = new Container();
+  const frontPlants = new Container();
+  const actors = [backPlants, frontPlants];
+  let glints;
+  if (surface === 'paddy') {
+    layers.water = addSprite(shared.get('water'));
+    layers.water.alpha = paddyOpacity;
+    // Keep the full drift inside the flooded area, below both plant rows.
+    glints = mountWaterGlints(scene, [
+      [238, 88], [156, 117], [271, 141], [54, 159], [189, 174],
+      [110, 202], [248, 223], [60, 230], [166, 262],
+    ]);
+    actors.push(glints.layer);
+  } else if (surface === 'orchard') {
+    const soil = orchardSoil(visual.roots);
+    scene.addChild(soil);
+    actors.push(soil);
+  }
   backPlants.label = 'crop-back-plants';
   backPlants.eventMode = 'none';
   scene.addChild(backPlants);
-  const sprinkler = addSprite(shared.get('sprinkler-base'), sprinklerX, sprinklerY);
-  const head = addSprite(shared.get(directions[0].key), sprinklerX, sprinklerY);
-  const water = new Container();
-  water.visible = false;
-  water.eventMode = 'none';
-  scene.addChild(water);
-  const frontPlants = new Container();
+  let head, spray;
+  if (hasSprinkler(batch.id)) {
+    const sprinkler = addSprite(shared.get('sprinkler-base'), sprinklerX, sprinklerY);
+    head = addSprite(shared.get(directions[0].key), sprinklerX, sprinklerY);
+    actors.push(sprinkler, head);
+    spray = new Container();
+    spray.visible = false;
+    spray.eventMode = 'none';
+    scene.addChild(spray);
+  }
   frontPlants.label = 'crop-front-plants';
   frontPlants.eventMode = 'none';
   scene.addChild(frontPlants);
 
   for (const texture of plants) texture.source.scaleMode = 'nearest';
   if (bare) bare.source.scaleMode = 'nearest';
+  // Share one cropped frame per card, leaving the loaded source intact.
+  const lotus = batch.id === 'C22' ? new Texture({
+    source: plants[3].source, frame: new Rectangle(0, 0, visual.stages[3].width, lotusWaterline),
+  }) : undefined;
   // Each root owns its own sprite; only the four single-plant textures are
   // shared. No repeated plants or field placement are baked into a texture.
   const instances = [...visual.roots].sort((left, right) => left.y - right.y || left.x - right.x)
@@ -209,8 +253,9 @@ function mountIndividualPlants(parent, textures, { x, y, width, height }, batch,
       group.label = 'crop-root-' + point.row + '-' + point.column;
       group.eventMode = 'none';
       group.position.set(point.x, point.y);
-      const shadow = new Graphics();
-      shadow.eventMode = 'none';
+      const contact = layers.water ? new Graphics(paddyWaterline) : new Graphics();
+      contact.eventMode = 'none';
+      if (!layers.water) group.addChild(contact);
       const plant = new Sprite({ texture: plants[0], roundPixels: true });
       plant.label = 'crop-plant';
       plant.eventMode = 'none';
@@ -228,24 +273,32 @@ function mountIndividualPlants(parent, textures, { x, y, width, height }, batch,
         barePlant.pivot.set(stage.anchorX, stage.anchorY);
         barePlant.scale.set(scale);
         barePlant.visible = false;
-        group.addChild(shadow, barePlant, plant);
-      } else group.addChild(shadow, plant);
+        group.addChild(barePlant);
+      }
+      group.addChild(plant);
+      if (layers.water) group.addChild(contact);
       (point.y >= footY ? frontPlants : backPlants).addChild(group);
-      return { point, plant, barePlant, shadow };
+      return { point, plant, barePlant, contact };
     });
   let growthStage;
   const applyStage = (index) => {
     if (growthStage === index) return;
     const stage = visual.stages[index];
-    for (const { point, plant, shadow } of instances) {
+    const texture = lotus && index === 3 ? lotus : plants[index];
+    const anchorY = texture === lotus ? lotus.height - 1 : stage.anchorY;
+    for (const { point, plant, contact } of instances) {
       // Anchors are measured once during source export, never per frame. A
       // stage changes texture, size and pivot; the root container stays put.
       const scale = Math.min(stage.baseScale * point.scale, point.maxHeight / stage.height);
-      plant.texture = plants[index];
-      plant.pivot.set(stage.anchorX, stage.anchorY);
+      plant.texture = texture;
+      plant.pivot.set(stage.anchorX, anchorY);
       plant.scale.set(scale);
-      const radius = Math.min(14, Math.max(2, Math.floor(stage.width * scale / 5)));
-      shadow.clear().ellipse(0, 0.5, radius, 1.5).fill({ color: 0x3a1d0c, alpha: (45 + index * 14) / 255 });
+      if (layers.water) {
+        contact.scale.set(Math.min(1.6, Math.max(point.scale, stage.width * scale / 48)), point.scale);
+      } else {
+        const radius = Math.min(14, Math.max(2, Math.floor(stage.width * scale / 5)));
+        contact.clear().ellipse(0, 0.5, radius, 1.5).fill({ color: 0x3a1d0c, alpha: (45 + index * 14) / 255 });
+      }
     }
     growthStage = index;
   };
@@ -258,7 +311,7 @@ function mountIndividualPlants(parent, textures, { x, y, width, height }, batch,
 
   return {
     container,
-    environment: { scene, size: plotFrameSize, layers: { sky, ground }, actors: [backPlants, frontPlants, sprinkler, head] },
+    environment: { scene, size: plotFrameSize, layers, actors },
     update({ clock, now }) {
       const sample = samplePlotAnimation({ batch, clock, plantingSession, harvestMode: visual.harvestMode });
       applyStage(sample.stage);
@@ -270,21 +323,24 @@ function mountIndividualPlants(parent, textures, { x, y, width, height }, batch,
       // opaque adult body below the fruit/flower state at every harvest edge.
       backPlants.alpha = sample.wholeAlpha;
       frontPlants.alpha = sample.wholeAlpha;
+      glints?.update(now ?? clock);
+      if (!spray) return;
       const frame = Math.floor(now / sprayFrameMs);
       if (frame === lastSprayFrame) return;
       lastSprayFrame = frame;
-      water.visible = true;
+      spray.visible = true;
       const time = now % cycleMs + cycleMs;
       const direction = directions[Math.floor(time / (emissionMs * spraySpread.length)) % directions.length];
       const headTexture = shared.get(direction.key);
       if (head.texture !== headTexture) head.texture = headTexture;
-      drawWater(water, particles, time);
+      drawWater(spray, particles, time);
     },
     destroy() {
       if (container.destroyed) return;
       scene.mask = null;
       clip.destroy();
       container.destroy({ children: true });
+      lotus?.destroy(false);
     },
   };
 }

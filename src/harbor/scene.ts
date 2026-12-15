@@ -1,0 +1,382 @@
+import * as T from 'three'
+import {Kit,tierFor} from './bricks'
+import {Backdrop} from './backdrop'
+import {Assembly} from './batches'
+import {Production,slot,tickLine} from './production'
+import {cropPhase} from './crops/cycle'
+export {slot} from './production'
+import {building} from './buildings'
+import {skylight} from './daylight'
+import {validPlacement} from '../game/production-lines.js'
+import {district} from '../game/harbor-land.js'
+import {town} from './town'
+import {traffic} from './traffic'
+import {life} from './life'
+import {townspeople} from './staff'
+import {HarborFlight} from './flight'
+import {lineModel} from './lines'
+import {previewLamp} from './line-light'
+import {bakeLampShadows,restoreLampShadows} from './lamp-shadows'
+import {decorationModel,pathConnections} from './decorations'
+import {DecorationPlacement} from './placement'
+import {boardOffset,boardWidth,onPlot} from './plot-grid'
+import {plots,layoutOf} from '../game/harbor.js'
+import {estateDayAt} from '../view/estate-day-cycle.js'
+
+export const addresses = [
+ ['research',-36,-40],['operations',-12,-40],['warehouse',12,-40],['merchant',36,-40],
+ ['processing',-36,-20],['tasks',-12,-20],['orders',12,-20],['refining',36,-20],
+ ['livestock',-36,20],['field',-12,20],['fish',12,20],['mine',36,20]
+] as const
+const clamp=T.MathUtils.clamp, half=Math.PI/2
+const amber=new T.Color(0xff9b50),nightSun=new T.Color(0xa8beff)
+const duskSky=new T.Color(0xfab1a4),nightSky=new T.Color(0x8b9de4)
+const seaBlue=new T.Color(0x399dd3),moonBlue=new T.Color(0x183e76)
+export class Harbor {
+ scene=new T.Scene()
+ camera=new T.OrthographicCamera(-1,1,1,-1,.1,1080)
+ renderer=new T.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:false,powerPreference:'high-performance'})
+ light=new T.DirectionalLight(0xfff1cd,2.18)
+ sky=new T.HemisphereLight(0xfffcf3,0xa9b7de,1.84)
+ rim=new T.DirectionalLight(0xb8ddff,.52)
+ land=town()
+ cars=traffic()
+ fx=life()
+ crew=townspeople(addresses)
+ flight=new HarborFlight((x,y,z)=>this.project(x,y,z))
+ buildings=addresses.map(([id,x,z])=>{
+  const b=building(id,()=>{this.backdrop.invalidate();this.flag=true})
+  b.root.position.set(x,0,z)
+  return {...b,id,x,z}
+ })
+ production=new Production()
+ houses=new Assembly()
+ backdrop=new Backdrop(this.renderer,this.scene,this.light)
+ layoutDirty=true
+ projection=0
+ bakedProjection=-1
+ lastView?:T.OrthographicCamera
+ renderedProjection=-1
+ visibleBuildings:typeof this.buildings=[]
+ bg=seaBlue.clone()
+ private fill=new T.Color()
+ private tint=new T.Color()
+ sampleTime=0
+ daylight:any
+ needed=0
+ averageFrame=16.67
+ parcels:any[]=[]
+ ornaments:{kind:string,x:number,z:number,turn:number}[]=[]
+ private visibleOrnaments=new Map<string,{root:T.Group,kind:string,joins:number,dispose:()=>void}>()
+ private placement?:DecorationPlacement
+
+ w=1;h=1;scale=1;zoom=1;cx=-8;cz=-3
+ angle=.165;targetAngle=.165; elevation=.747
+ rain=0;night=0;seconds=0
+ ray=new T.Raycaster()
+ seaPlane=new T.Plane(new T.Vector3(0,1,0),0)
+ worldRef:any
+ lastFrame=0
+ marks=new T.Group()
+ probe=skylight(this.renderer)
+ ghost:any
+ current:any
+ flag=true
+ contextLost=false
+ constructor(){
+  const r=this.renderer
+  this.scene.environment=this.probe.texture
+  this.light.castShadow=true
+  r.shadowMap.enabled=true
+  r.shadowMap.type=T.PCFShadowMap
+  r.shadowMap.autoUpdate=false
+  const sh=this.light.shadow
+  const res=Math.min(2048,r.capabilities.maxTextureSize)
+  sh.mapSize.set(res,res)
+  Object.assign(sh.camera,{left:-68,right:68,top:68,bottom:-68,near:.5,far:345})
+  sh.camera.updateProjectionMatrix(); sh.bias=-.000074;sh.normalBias=.028;sh.radius=1.32
+  this.rim.position.set(24,25,-36)
+  this.scene.add(this.light,this.light.target,this.sky,this.rim)
+  // Only the current placement has a footprint. Empty plots have no
+  // permanent borders or crosses, even while moving a production line.
+  const marker=new Kit(),edge=(boardWidth-.21)/2
+  for(const side of [-1,1]){
+   marker.flat(0,.012,side*edge,boardWidth,.022,.21,0xffdf33)
+   marker.flat(side*edge,.012,0,.21,.022,boardWidth-.42,0xffdf33)
+  }
+  this.marks.add(marker.build(false))
+  this.marks.visible=false
+  this.backdrop.fixed(this.land.root,this.houses.fixed.root,this.production.rigs.fixed.root)
+  this.backdrop.live(this.land.moving,this.cars.root,this.fx.root,this.crew.root,this.flight.root,this.marks,this.houses.moving.root,this.production.rigs.moving.root)
+  this.renderer.domElement.addEventListener('webglcontextlost',()=>{this.contextLost=true})
+  this.renderer.domElement.addEventListener('webglcontextrestored',()=>{
+    this.contextLost=false
+    this.probe.dispose()
+    this.probe=skylight(this.renderer)
+    this.scene.environment=this.probe.texture
+    restoreLampShadows()
+    this.flag=true;this.backdrop.restore()
+  })
+ }
+ resize(w:number,h:number){
+  if(w===this.w&&h===this.h)return
+  this.w=w;this.h=h;this.backdrop.invalidate()
+  const dpr=Math.min(devicePixelRatio||1,2,Math.sqrt(2450000/(w*h)))
+  this.renderer.setSize(Math.round(w*dpr),Math.round(h*dpr),false)
+  this.view()
+ }
+ view(){
+  this.projection++
+  const {w,h,camera:c}=this
+  this.scale=Math.min(w/53,h/87)*this.zoom
+  const x=w/this.scale/2,y=h/this.scale/2
+  Object.assign(c,{left:-x,right:x,top:y,bottom:-y})
+  this.cz=clamp(this.cz,district.back+5,36)
+  const width=district.halfWidth-4
+  this.cx=clamp(this.cx,-width,width)
+  const arm=435*Math.cos(this.elevation)
+  c.position.set(this.cx+arm*Math.sin(this.angle),435*Math.sin(this.elevation),this.cz+arm*Math.cos(this.angle))
+  c.lookAt(this.cx,0,this.cz);c.updateProjectionMatrix();c.updateMatrixWorld()
+  this.flag=true
+ }
+ home(){this.cx=-8;this.cz=-3;this.zoom=1;this.angle=this.targetAngle=.165;this.view()}
+ focus(x:number,z:number){this.cx=x;this.cz=z+2;this.view()}
+ pan(dx:number,dy:number){
+  const a=this.angle,cs=Math.cos(a),sn=Math.sin(a)
+  dy/=Math.sin(this.elevation)
+  this.cx-=(dx*cs+dy*sn)/this.scale;this.cz-=(dy*cs-dx*sn)/this.scale;this.view()
+ }
+ magnify(f:number,x=this.w/2,y=this.h/2){
+  const at=this.unproject(x,y)
+  this.zoom=clamp(this.zoom*f,.58,5.5);this.view()
+  const to=this.unproject(x,y)
+  this.cx+=at.x-to.x;this.cz+=at.z-to.z;this.view()
+ }
+ project(x:number,y:number,z:number){
+  const v=new T.Vector3(x,y,z).project(this.camera)
+  return {x:(v.x+1)*this.w/2,y:(1-v.y)*this.h/2}
+ }
+ unproject(x:number,y:number){
+  this.ray.setFromCamera(new T.Vector2(2*x/this.w-1,1-2*y/this.h),this.camera)
+  return this.ray.ray.intersectPlane(this.seaPlane,new T.Vector3())!
+ }
+ pick(x:number,y:number){
+  const p=this.unproject(x,y)
+  if(this.current){
+   const plot=plots.find(q=>onPlot(q,p))
+   return {type:'place',plot}
+  }
+  const list:any[]=[...this.buildings.map(b=>({root:b.root,type:'house',id:b.id})),
+    ...Array.from(this.visibleOrnaments.values(),m=>({root:m.root,type:'empty',plot:{x:m.root.position.x-boardOffset,z:m.root.position.z-boardOffset}})),
+    ...this.crew.staff.filter(p=>p.outdoors).map(p=>({root:p.node,type:'person',p})),
+    ...Array.from(this.production.models.values()).map(m=>({root:m.root,type:'line',p:m.p}))]
+  let nearest=this.flight.hit(this.ray.ray,this.scale),match=Number.isFinite(nearest)?{type:'parcel'}:undefined
+  for(const obj of list){
+   if(!obj.root.visible)continue
+   const q=this.project(obj.root.position.x,3,obj.root.position.z)
+   if(Math.hypot(x-q.x,y-q.y)>this.scale*16+12)continue
+   obj.root.updateMatrixWorld(true)
+   const hit=this.ray.intersectObject(obj.root,true).find(hit=>{
+    for(let m:T.Object3D|null=hit.object;m;m=m.parent)if(!m.visible)return false
+    return true
+   })
+   if(hit&&hit.distance<nearest){match=obj;nearest=hit.distance}
+  }
+  if(match)return match
+  const found=this.parcels.find(q=>onPlot(q,p))
+  if(found)return {type:'line',p:found}
+  const plot=plots.find(q=>onPlot(q,p))
+  if(plot)return {type:'empty',plot}
+  const house=this.buildings.find(b=>Math.abs(b.x-p.x)<7&&Math.abs(b.z-p.z)<6)
+  if(house)return {type:'house',id:house.id}
+  return {type:'ground'}
+ }
+ free(q:any,edit:any){
+  if(!q||!validPlacement(q.x,q.z,edit.turn))return false
+  if(edit.decor&&edit.origin){
+   const d=this.ornamentAt(q),o=edit.origin
+   if(d&&(d.x!==o.x||d.z!==o.z||d.kind!==o.kind||d.turn!==o.turn))return false
+  }
+  return !this.parcels.some(p=>p.x===q.x&&p.z===q.z&&(edit.decor||p.index!==edit.index||p.kind!==edit.kind))
+ }
+ decorationAnchor(){
+  return this.placement?.anchor(this.camera,this.w,this.h)??{x:this.w/2,y:this.h/2}
+ }
+ ornamentAt(q:any){
+  return q&&this.ornaments.find(d=>d.x===q.x&&d.z===q.z)
+ }
+ // Decorations share the static building pass. Only keep models inside the
+ // camera's padded bounds, and leave the lower layer intact in the save.
+ private gatherOrnaments(level:number,c:T.OrthographicCamera){
+  const cs=Math.cos(this.angle),sn=Math.sin(this.angle),up=Math.sin(this.elevation)
+  const next:typeof this.visibleOrnaments=new Map()
+  const edit=this.current
+  const occupied=new Set(this.parcels.filter(p=>p.kind!==edit?.kind||p.index!==edit?.index).map(p=>p.x+','+p.z))
+  if(edit)occupied.add(edit.x+','+edit.z)
+  if(edit?.decor&&edit.origin)occupied.add(edit.origin.x+','+edit.origin.z)
+  const connections=pathConnections(this.ornaments,occupied)
+  for(const item of this.ornaments){
+   const {kind,x,z,turn}=item
+   const dx=x+boardOffset-this.cx,dz=z+boardOffset-this.cz
+   if(Math.abs(dx*cs-dz*sn)>c.right+8||Math.abs((dx*sn+dz*cs)*up-2)>c.top+10)continue
+   const key=x+','+z
+   if(occupied.has(key))continue
+   const cached=this.visibleOrnaments.get(key)
+   const joins=connections(item)
+   const m=cached?.kind===kind&&cached.joins===joins?cached:{kind,joins,...decorationModel(kind,joins)}
+   m.root.position.set(x+boardOffset,0,z+boardOffset);m.root.rotation.y=turn*half
+   this.houses.add(m.root,level)
+   next.set(key,m)
+  }
+  for(const [key,m] of this.visibleOrnaments)if(next.get(key)!==m)m.dispose()
+  this.visibleOrnaments=next
+ }
+ sync(world:any){
+  if(this.worldRef===world&&!this.production.changed(world))return
+  const arr=layoutOf(world)
+  const changed=arr.length!==this.parcels.length||arr.some((p,i)=>{
+   const a=this.parcels[i]
+   return p.kind!==a.kind||p.index!==a.index||p.turn!==a.turn||p.x!==a.x||p.z!==a.z
+  })
+  const ornaments=world.decorations??[]
+  const changedDecor=ornaments.length!==this.ornaments.length||ornaments.some((d,i)=>{
+   const a=this.ornaments[i]
+   return d.kind!==a.kind||d.turn!==a.turn||d.x!==a.x||d.z!==a.z
+  })
+  this.worldRef=world
+  if(!changed&&!changedDecor&&!this.production.changed(world))return
+  this.ornaments=ornaments
+  this.parcels=arr
+  this.production.index(arr)
+  this.layoutDirty=true
+  this.backdrop.invalidate();this.flag=true
+ }
+ place(edit:any){
+  const before=this.current
+  // Moving between bare plots changes only the live preview. The original
+  // model stays out of the static pass until the edit is closed.
+  const covered=(e:any)=>{
+   if(!e||e.decor&&e.origin&&e.x===e.origin.x&&e.z===e.origin.z)return
+   return this.ornamentAt(e)
+  }
+  if(before?.index!==edit?.index||before?.kind!==edit?.kind||
+     before?.origin?.x!==edit?.origin?.x||before?.origin?.z!==edit?.origin?.z||covered(before)!==covered(edit)){
+   this.backdrop.invalidate();this.layoutDirty=true
+  }
+  this.current=edit
+  this.marks.visible=!!edit&&!edit.decor
+  if(this.marks.visible)this.marks.position.set(edit.x+boardOffset,0,edit.z+boardOffset)
+  if(this.ghost && (!edit||this.ghost.kind!==edit.kind||this.ghost.recipe!==edit.recipe||!!this.placement!==!!edit.decor)){
+   this.placement?.dispose();this.placement=undefined
+   this.ghost.dispose();this.ghost=undefined
+  }
+  if(edit){
+   const m=this.ghost??={...(edit.decor?decorationModel(edit.kind):lineModel(edit.kind,edit.recipe,true)),kind:edit.kind,recipe:edit.recipe}
+   m.root.position.set(edit.x+boardOffset,.58,edit.z+boardOffset);m.root.rotation.y=edit.turn*half;if(!m.root.parent)this.backdrop.live(m.root)
+   if(edit.decor&&!this.placement){
+    this.placement=new DecorationPlacement(m.root)
+    this.backdrop.live(this.placement)
+   }
+  }
+  this.flag=true
+ }
+ frame(now:number,clock:number,sample:any,rain:number,force=false){
+  if(this.contextLost||(!force&&!this.flag&&now<this.needed))return false
+  const elapsed=now-this.lastFrame
+  if(elapsed>0&&elapsed<90)this.averageFrame+=.05*(elapsed-this.averageFrame)
+  this.needed=now+15.5
+  const dt=Math.min(.12,(now-this.lastFrame)/1000)
+  this.flag=false;this.lastFrame=now
+  if(Math.abs(this.targetAngle-this.angle)>.0005){
+   this.angle+=(this.targetAngle-this.angle)*Math.min(1,dt*12);this.view()
+  }
+  const time=now/1000
+  const clockSample=sample.sample()
+  if(!this.daylight||now-this.sampleTime>200||force){
+   this.daylight=estateDayAt(clockSample);this.sampleTime=now
+  }
+  const day=this.daylight
+  const night=day.night
+  const f=force?1:Math.min(1,dt*3.8)
+  this.seconds=day.second
+  this.night+=(night-this.night)*f;this.rain+=(rain-this.rain)*f
+  const n=this.night,r=this.rain
+  const goldenHour=Math.min(1,(1-day.strength)*(1-n))
+  this.light.color.setHex(0xfff1d3).lerp(amber,goldenHour*.84).lerp(nightSun,n)
+  this.light.intensity=(2.73-2.13*n)*(1-.52*r)
+  this.sky.color.setHex(0xfffdf9).lerp(duskSky,goldenHour*.57).lerp(nightSky,n)
+  this.sky.groundColor.setHex(0xa9b7de)
+  this.sky.intensity=(1.03-.48*n)*(1-.22*r)
+  this.rim.color.setHex(0xb8ddff)
+  this.rim.intensity=.46-.22*n
+  this.scene.environmentIntensity=(.68-.58*n)*(1-.27*r)
+  this.bg.copy(seaBlue).lerp(moonBlue,n)
+  // Fade the estate palette into the harbor's existing noon and moonlight.
+  // Lamp levels reach full night 20 minutes before the last twilight colors.
+  const {second,sunrise,sunset}=day
+  const dusk=sunset+25*60
+  const evening=T.MathUtils.smoothstep(second,sunrise+.7*(sunset-sunrise),sunset)
+    -T.MathUtils.smoothstep(second,dusk,sunset+65*60)
+  if(evening>0){
+   // Only the painted terrain tint is in display space. The harbor terrain
+   // shares the same lights as its buildings, so tint the incident light.
+   const tint=this.tint.fromArray(day.terrainTint).convertSRGBToLinear()
+   const sky=this.fill.fromArray(day.sky)
+   this.sky.color.lerp(sky,evening)
+   this.bg.lerp(sky,.65*evening)
+   this.sky.groundColor.lerp(this.fill.fromArray(day.bounce),evening)
+   this.rim.color.lerp(tint,evening)
+   const sun=this.fill.fromArray(day.radiance).multiply(tint)
+   sun.lerp(this.sky.color,T.MathUtils.smoothstep(second,sunset,dusk))
+   this.light.color.lerp(sun,evening)
+  }
+  const c=this.camera
+  const snapshot=this.backdrop.prepare(c,this.angle,n,r,goldenHour,evening)
+  // A change of daylight can re-light the same geometry without rebuilding
+  // the spatial index, allocating batches or waking parked machines.
+  if(snapshot&&(this.layoutDirty||this.bakedProjection!==this.projection||snapshot!==this.lastView)){
+   this.lastView=snapshot;this.bakedProjection=this.projection;this.layoutDirty=false
+   const {cx,cz,scale,angle,elevation}=this
+   const {right:x,top:y}=snapshot
+   const up=Math.sin(elevation),sn=Math.sin(angle),cs=Math.cos(angle)
+   const level=tierFor(scale)
+   this.land.view(cx,cz,Math.hypot(x,y/up),scale,angle,x*2,y*2,elevation)
+   this.houses.begin()
+   this.visibleBuildings.length=0
+   for(const b of this.buildings){
+    const dx=b.x-cx,dz=b.z-cz
+    b.root.visible=Math.abs(dx*cs-dz*sn)<x+22&&Math.abs((dx*sn+dz*cs)*up-4)<y+17
+    if(!b.root.visible)continue
+    this.visibleBuildings.push(b)
+    this.houses.add(b.root,level===1?2:level,true)
+   }
+   this.gatherOrnaments(level,snapshot)
+   this.houses.finish()
+   this.production.gather(this.worldRef,this.current,level,cx,cz,angle,elevation,snapshot)
+  }
+  if(snapshot||this.renderedProjection!==this.projection){
+   this.production.select(this.cx,this.cz,this.angle,this.elevation,c)
+   this.renderedProjection=this.projection
+  }
+  this.fx.tick(time,n,r,this.cx,this.cz,Math.max(this.w,this.h)/this.scale,this.scale,c)
+  this.land.tick(time,n,r)
+  const driving=this.cars.tick(time,n,c,this.scale)
+  this.crew.tick(clockSample,time,r,this.visibleBuildings)
+  for(const b of this.visibleBuildings)b.tick(time,n,this.crew.doors.get(b.id)??0,this.crew.smoke.get(b.id)??0)
+  this.houses.animate()
+  const working=this.production.tick(this.worldRef,time,clock,n)
+  if(this.placement)this.placement.tick(time)
+  else if(this.ghost){
+   const {ghost,current}=this
+   const facility=current.index<0?undefined:slot(this.worldRef,current.kind,current.index)
+   ghost.crop?.show(cropPhase(facility ?? {},clock),tierFor(this.scale)>=2)
+   tickLine(ghost,time,clock,facility)
+   ghost.root.position.y=.7+.12*Math.sin(time*3)
+   previewLamp(ghost.root)
+  }
+  bakeLampShadows(this.renderer)
+  const moving=working||!!this.ghost||this.flight.root.visible||this.visibleBuildings.length>0||this.cz+2*c.top>24
+  this.backdrop.draw(c,now,this.cx,this.cz,this.bg,driving?'traffic':moving?'adaptive':'idle',this.averageFrame)
+  return true
+ }
+}

@@ -1,0 +1,14 @@
+[
+  {
+    "path": "assets/plot/reviews/harbor-building/day.png",
+    "sha256": "FDD4144FF6B5A4C9A4FD5355C7FDE552A88B4FCA6CB7FE833E0DC0D39D1A317B"
+  },
+  {
+    "path": "assets/plot/reviews/harbor-building/growth.webp",
+    "sha256": "BB805FF9AC318AE6F0A6B560266200389BEA71B97455A192F939AD519DA4F266"
+  },
+  {
+    "path": "assets/plot/reviews/harbor-building/night.png",
+    "sha256": "1DDAF6968E79DBF1D036D33D32F444B5DA8CA14E408DDD8DD0442797B70F7C2A"
+  }
+]

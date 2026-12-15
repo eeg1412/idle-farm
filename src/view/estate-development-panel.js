@@ -1,11 +1,3 @@
-const ACTIONS = [
-  { id: 'operations', kind: 'sweep', label: '经营扫地' },
-  { id: 'field', kind: 'water', label: '田地浇水' },
-  { id: 'livestock', kind: 'feed', label: '畜牧投喂' },
-  { id: 'fish', kind: 'feed', label: '鱼塘投喂' },
-  { id: 'fish', kind: 'fish', label: '鱼塘钓鱼' },
-];
-
 const PANEL_STYLES = `
   html:has(dialog[data-estate-development-panel][open]) {
     overflow: hidden;
@@ -92,7 +84,7 @@ const PANEL_STYLES = `
   }
 `;
 
-export function mountEstateDevelopmentPanel({ document, playAction, grantTools, togglePreview, previewEnabled }) {
+export function mountEstateDevelopmentPanel({ document, grantTools, togglePreview, previewEnabled }) {
   const style = document.createElement('style');
   style.textContent = PANEL_STYLES;
 
@@ -108,14 +100,6 @@ export function mountEstateDevelopmentPanel({ document, playAction, grantTools, 
   closeButton.autofocus = true;
   closeButton.addEventListener('click', close);
   header.append(heading, closeButton);
-
-  const actions = createGroup('管理员动作');
-  const actionButtons = ACTIONS.map(({ id, kind, label }) => {
-    const button = createButton(label);
-    button.addEventListener('click', () => run(() => playAction(id, kind), '', '当前无法播放该动作。', true));
-    actions.controls.append(button);
-    return button;
-  });
 
   const tools = createGroup('开发存档与昼夜预览');
   const previewButton = createButton('切换到 60 秒一天');
@@ -137,7 +121,7 @@ export function mountEstateDevelopmentPanel({ document, playAction, grantTools, 
 
   const status = document.createElement('p');
   status.setAttribute('role', 'status');
-  dialog.append(header, actions.fieldset, tools.fieldset, status);
+  dialog.append(header, tools.fieldset, status);
 
   let busy = false;
   let destroyed = false;
@@ -197,7 +181,6 @@ export function mountEstateDevelopmentPanel({ document, playAction, grantTools, 
   }
 
   function updateControls() {
-    for (const button of actionButtons) button.disabled = busy;
     previewButton.disabled = busy;
     previewButton.textContent = previewEnabled() ? '切回现实时间' : '切换到 60 秒一天';
     grantConfirmation.disabled = busy;

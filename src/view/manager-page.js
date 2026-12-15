@@ -277,7 +277,7 @@ export function managerInfo(page, id, { inCard = false } = {}) {
         if (managerStatus(panel.currentWorld(), id).claim) return;
         panel.advanceManagerSpeech(id, status.gender, { nextGreeting: nextGreetingFor(character) });
       },
-    }), { padding: 9, gap: 7 });
+    }), { padding: 9, gap: 7, managerContent: true });
     panel.row(t('managers.info.level'), levelText(status.level), { compact: true, noWrap: true });
     const { progress, target } = levelProgress(status);
     panel.goalProgress(Number(progress) / Number(target));
@@ -524,7 +524,7 @@ export function renderManagerDirectory(ui) {
           }
         } },
       ]);
-    }, { padding: 8, gap: 5 });
+    }, { padding: 8, gap: 5, managerContent: true });
   });
   const claims = managerIds.map((id) => managerStatus(ui.w, id).claim).filter(Boolean);
   ui.footer((footer) => footer.buttons([

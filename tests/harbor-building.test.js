@@ -1,0 +1,234 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  decorationGroups, decorationKinds, layoutOf, pendingLines, placeBrick, placeDecoration, plots,
+} from '../src/game/harbor.js';
+import { resetProductionLines } from '../src/game/production-lines.js';
+import {
+  arrangeStation, facilityOffer, farmSaleOffer, newWorld, sellFarm,
+} from '../src/game/world.js';
+import { decodeWorldRecord, encodeWorldRecord } from '../src/platform/world-save.js';
+
+const reload = (world) => decodeWorldRecord(encodeWorldRecord(world));
+const lineIds = (lines) => lines.map(({ kind, index }) => kind + index).sort();
+const baseLines = ['C0', 'C1', 'I0', 'P0'];
+
+test('legacy farms keep implicit and moved lines and can edit decorations on free plots', () => {
+  const original = newWorld(0);
+  const { x, z } = plots.at(-1);
+  const legacy = encodeWorldRecord(original);
+  delete legacy.decorations;
+  delete legacy.pendingLines;
+  delete legacy.bricks;
+  const world = decodeWorldRecord(legacy);
+  assert.deepEqual(world.decorations, []);
+  assert.deepEqual(pendingLines(world), []);
+  assert.deepEqual(layoutOf(world), layoutOf(original));
+  assert.deepEqual(lineIds(layoutOf(world)), baseLines);
+  const occupied = layoutOf(world)[0];
+  const before = structuredClone(world);
+  assert.equal(placeDecoration(world, 'garden', occupied.x, occupied.z), false);
+  assert.deepEqual(world, before);
+
+  assert.equal(Object.keys(decorationGroups).length, 5);
+  assert.equal(decorationKinds.length, 41);
+  assert.equal(new Set(decorationKinds).size, 41);
+  for (const [i, kind] of decorationKinds.entries()) {
+    const turn = i % 4;
+    assert.ok(placeDecoration(world, kind, x, z, turn));
+    assert.deepEqual(world.decorations, [{ kind, x, z, turn }]);
+  }
+  assert.ok(placeDecoration(world, 'windmill', x, z, 3));
+  assert.deepEqual(reload(world).decorations, [{ kind: 'windmill', x, z, turn: 3 }]);
+  assert.ok(placeDecoration(world, null, x, z));
+  assert.deepEqual(world, before);
+
+  assert.ok(placeBrick(world, 'C', 0, x, z, 1));
+  const moved = decodeWorldRecord({ ...legacy, bricks: world.bricks });
+  assert.deepEqual(layoutOf(moved), layoutOf(world));
+  assert.ok(placeDecoration(moved, 'bench', occupied.x, occupied.z));
+});
+
+test('moves commit once and retrieval cannot delete a replacement or a covered source', () => {
+  const world = newWorld(0);
+  const [origin, other] = world.decorations;
+  const free = plots[4];
+  const before = structuredClone(world);
+  const move = (plot, turn) => placeDecoration(world, origin.kind, plot.x, plot.z, turn, origin);
+  const retrieve = () => placeDecoration(world, null, origin.x, origin.z, origin.turn, origin);
+  assert.equal(move(other, 1), false);
+  assert.equal(move(plots[0], 2), false);
+  assert.deepEqual(world, before);
+  assert.ok(move(free, 3));
+  assert.equal(retrieve(), false);
+  assert.equal(world.decorations.length, before.decorations.length);
+  assert.deepEqual(reload(world).decorations[0], { ...origin, ...free, turn: 3 });
+  assert.ok(placeDecoration(world, 'tulips', origin.x, origin.z));
+  assert.equal(retrieve(), false);
+  const replacement = world.decorations.at(-1);
+  assert.ok(placeBrick(world, 'C', 0, origin.x, origin.z, 1));
+  assert.equal(placeDecoration(world, null, origin.x, origin.z, 0, replacement), false);
+  assert.ok(placeBrick(world, 'C', 0, plots[0].x, plots[0].z, 1));
+  assert.ok(placeDecoration(world, null, origin.x, origin.z, 0, replacement));
+  assert.equal(world.decorations.length, before.decorations.length);
+});
+
+test('invalid decoration actions and redundant edits leave the entire world unchanged', () => {
+  const world = newWorld(0);
+  const { x, z } = plots[4];
+  assert.ok(placeDecoration(world, 'lamp', x, z));
+  const before = structuredClone(world);
+  for (const args of [
+    ['lamp', x, z], [null, plots[5].x, plots[5].z], ['C', x, z], [undefined, x, z],
+    ['pine', 999999, z], ['pine', x, 999999], ['pine', String(x), z], ['pine', x, z + 0.5],
+    ['pine', x, z, -1], ['pine', x, z, 4], [null, x, z, 0.5],
+  ]) {
+    assert.equal(placeDecoration(world, ...args), false);
+    assert.deepEqual(world, before);
+  }
+});
+
+test('moving an active station over a decoration protects it until the station moves away', () => {
+  const world = newWorld(0);
+  world.inventory.C01 = 2n;
+  assert.ok(arrangeStation(world, 'I', 0, 'I01'));
+  const { x, z } = plots[4];
+  assert.ok(placeDecoration(world, 'fountain', x, z, 2));
+  const before = structuredClone(world);
+  assert.ok(placeBrick(world, 'I', 0, x, z, 3));
+  assert.deepEqual(world, { ...before, bricks: world.bricks });
+  const restored = reload(world);
+  assert.deepEqual(restored.decorations, before.decorations);
+  assert.deepEqual(restored.stations, before.stations);
+  const covered = structuredClone(restored);
+  for (const kind of ['pine', null]) {
+    assert.equal(placeDecoration(restored, kind, x, z), false);
+    assert.deepEqual(restored, covered);
+  }
+  assert.ok(placeBrick(restored, 'I', 0, plots[5].x, plots[5].z, 0));
+  assert.deepEqual(restored.decorations, before.decorations);
+  assert.ok(placeDecoration(restored, null, x, z));
+  assert.deepEqual(restored.decorations, before.decorations.filter(d => d.x !== x || d.z !== z));
+});
+
+test('buying over a decoration charges the quoted price once and a sale retires the paid line', () => {
+  const world = newWorld(0);
+  world.legacyGuideCompleted = true;
+  const { x, z } = plots[4];
+  assert.ok(placeDecoration(world, 'garden', x, z, 1));
+  const { count, cost } = facilityOffer(world, 'C');
+  world.coins = cost;
+  const before = structuredClone(world);
+  assert.equal(placeBrick(world, 'C', -1, x, z, 2, null, cost + 1n), false);
+  assert.deepEqual(world, before);
+  assert.ok(placeBrick(world, 'C', -1, x, z, 2, null, cost));
+  assert.equal(world.coins, 0n);
+  assert.equal(world.stats.plots, 1n);
+  assert.equal(world.facilities.C.length, count + 1);
+  assert.deepEqual(world.decorations, before.decorations);
+  assert.equal(placeDecoration(world, null, x, z), false);
+  const offer = farmSaleOffer(world);
+  assert.ok(sellFarm(world, offer));
+  assert.equal(world.coins, offer.startingCoins);
+  assert.deepEqual(layoutOf(world), []);
+  assert.deepEqual(lineIds(pendingLines(world)), baseLines);
+  assert.deepEqual(world.decorations, before.decorations);
+  assert.ok(placeDecoration(world, 'pine', x, z));
+
+  // A new purchase during rebuilding must not place any withdrawn lines.
+  const next = facilityOffer(world, 'C');
+  world.coins = next.cost;
+  assert.ok(placeBrick(world, 'C', -1, x, z, 0, null, next.cost));
+  const record = encodeWorldRecord(world);
+  const restored = decodeWorldRecord(record);
+  assert.deepEqual(lineIds(pendingLines(restored)), baseLines);
+  assert.deepEqual(layoutOf(restored), [{ kind: 'C', index: 2, x, z, turn: 0 }]);
+  assert.throws(() => decodeWorldRecord({
+    ...record, bricks: [], pendingLines: [...record.pendingLines, { kind: 'C', index: 2 }],
+  }), { code: 'corrupt-transfer' });
+});
+
+test('base and inherited lines survive a sale and partial reload as free placements by original index', () => {
+  const world = newWorld(0);
+  world.legacyGuideCompleted = true;
+  world.tech = {
+    cropLines: 1, livestockLines: 1, fishLines: 1, miningLines: 1, processorLines: 1, refineryLines: 1,
+  };
+  resetProductionLines(world);
+  const expected = [...baseLines, 'C2', 'L0', 'F0', 'M0', 'I1', 'P1'].sort();
+  const { x, z } = plots[10];
+  assert.ok(placeDecoration(world, 'bench', x, z, 2));
+  assert.ok(placeBrick(world, 'I', 1, x, z, 3));
+  const offer = farmSaleOffer(world);
+  assert.ok(sellFarm(world, offer));
+  const sold = reload(world);
+  assert.deepEqual(layoutOf(sold), []);
+  assert.deepEqual(lineIds(pendingLines(sold)), expected);
+  assert.deepEqual(sold.decorations, world.decorations);
+  assert.deepEqual(sold.decorations.find(d => d.x === x && d.z === z), { kind: 'bench', x, z, turn: 2 });
+  assert.equal(sold.coins, offer.startingCoins);
+  assert.equal(sold.researchPoints, offer.reward);
+  const before = structuredClone(sold);
+  assert.equal(placeBrick(sold, 'I', 1, x, z, 1, null, 1n), false);
+  assert.equal(placeBrick(sold, 'I', 2, x, z, 1), false);
+  assert.equal(placeBrick(sold, 'I', 1, x, z, 1, 'I01'), false);
+  assert.deepEqual(sold, before);
+  assert.ok(placeBrick(sold, 'I', 1, x, z, 1));
+  const partial = reload(sold);
+  assert.deepEqual(layoutOf(partial), [{ kind: 'I', index: 1, x, z, turn: 1 }]);
+  assert.deepEqual(lineIds(pendingLines(partial)), expected.filter((id) => id !== 'I1'));
+  assert.equal(placeBrick(partial, 'C', 0, x, z, 0), false);
+  assert.deepEqual(partial, sold);
+  for (const [i, { kind, index }] of pendingLines(partial).entries()) {
+    assert.ok(placeBrick(partial, kind, index, plots[i].x, plots[i].z, 0));
+  }
+  assert.deepEqual(pendingLines(partial), []);
+  assert.deepEqual(lineIds(layoutOf(partial)), expected);
+  assert.deepEqual(reload(partial), { ...before, bricks: partial.bricks, pendingLines: [] });
+});
+
+test('new parks occupy the two wings and can be removed, built over and replanted', () => {
+  const world = newWorld(0);
+  const parks = world.decorations;
+  assert.equal(parks.length, 216);
+  assert.equal(parks.filter(d => d.x < 0).length, 108);
+  assert.equal(new Set(parks.map(d => d.kind)).size, 24);
+  assert.ok(parks.every(d => decorationKinds.includes(d.kind)));
+  const positions = items => new Set(items.map(d => d.x + ',' + d.z));
+  assert.deepEqual(positions(parks), positions(plots.filter(p => p.z > -66)));
+  const {x,z} = parks[0];
+  assert.ok(placeDecoration(world, null, x, z));
+  assert.ok(placeBrick(world, 'C', 0, x, z, 0));
+  const restored = reload(world);
+  assert.equal(restored.decorations.length, 215);
+  assert.equal(placeDecoration(restored, 'maple', x, z), false);
+  assert.ok(placeBrick(restored, 'C', 0, plots[0].x, plots[0].z, 0));
+  assert.ok(placeDecoration(restored, 'maple', x, z));
+  assert.deepEqual(newWorld(0).decorations, parks);
+});
+
+test('save decoding rejects duplicate plots, invalid decorations and conflicting pending lines', () => {
+  const world = newWorld(0);
+  assert.throws(() => decodeWorldRecord({
+    ...encodeWorldRecord(world), pendingLines: [{ kind: 'C', index: 0 }],
+  }), { code: 'corrupt-transfer' });
+  world.legacyGuideCompleted = true;
+  assert.ok(sellFarm(world, farmSaleOffer(world)));
+  const { x, z } = plots[0];
+  assert.ok(placeDecoration(world, 'lamp', x, z));
+  assert.ok(placeBrick(world, 'C', 0, x, z, 0));
+  const record = encodeWorldRecord(world);
+  assert.deepEqual(decodeWorldRecord(record), world);
+  const lamp = record.decorations[0];
+  const pending = record.pendingLines;
+  for (const change of [
+    { decorations: {} }, { decorations: [lamp, { ...lamp, kind: 'bench' }] },
+    { decorations: [{ ...lamp, kind: 'C' }] }, { decorations: [{ ...lamp, turn: 4 }] },
+    { decorations: [{ ...lamp, x: 999999 }] }, { pendingLines: {} },
+    { pendingLines: [...pending, pending[0]] }, { pendingLines: [...pending, { kind: 'C', index: 0 }] },
+    { pendingLines: [{ kind: 'C', index: 2 }] }, { pendingLines: [{ kind: 'C', index: '1' }] },
+    { pendingLines: [{ kind: 'lamp', index: 0 }] },
+  ]) {
+    assert.throws(() => decodeWorldRecord({ ...record, ...change }), { code: 'corrupt-transfer' });
+  }
+});

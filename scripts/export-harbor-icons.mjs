@@ -1,0 +1,37 @@
+import sharp from 'sharp';
+
+// The hand-painted sheets have transparent gutters. Slice at those gutters,
+// then resample each tile separately so neighbours cannot bleed into its mipmap.
+const sheets = [
+  ['actions', 2, ['harbor-cancel', 'harbor-retrieve', 'harbor-rotate', 'harbor-confirm']],
+  ['park', 5, [
+    'build', 'garden', 'fountain', 'bench', 'lamp',
+    'pine', 'windmill', 'cherry', 'maple', 'willow',
+    'oak', 'cypress', 'topiary', 'roseArch', 'gazebo',
+    'pergola', 'swing', 'picnic', 'well', 'pond',
+    'bridge', 'rockery', 'statue', 'path', 'crossroads',
+  ].map(id => 'harbor-' + id)],
+  ['town', 4, [
+    'menu-field', 'menu-livestock', 'menu-fish', 'menu-mine',
+    'menu-processing', 'menu-refining', 'menu-warehouse', 'menu-merchant',
+    'menu-research', 'menu-operations', 'menu-tasks', 'menu-orders',
+    'harbor-test', 'menu-map', null, 'menu-catalog',
+  ]],
+];
+
+for (const [name, count, ids] of sheets) {
+  if (process.argv[2] && process.argv[2] !== name) continue;
+  const sheet = sharp('assets/source/ui-icons/raw/harbor-' + name + '.png');
+  const {width, height} = await sheet.metadata();
+  const x = i => Math.round(i * width / count);
+  const y = i => Math.round(i * height / count);
+  for (const [index, id] of ids.entries()) {
+    if (!id) continue;
+    const u = index % count, v = Math.floor(index / count);
+    const left = x(u), top = y(v);
+    await sheet.clone().extract({left, top, width:x(u+1)-left, height:y(v+1)-top})
+      .resize(96, 96, { fit: 'contain', background: '#00000000' })
+      .webp({quality:70, alphaQuality:100})
+      .toFile('public/ui-icons/' + id + '.webp');
+  }
+}

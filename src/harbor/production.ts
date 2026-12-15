@@ -1,0 +1,190 @@
+import type * as T from 'three'
+import {lineModel} from './lines'
+import type {LineFacility} from './line-parts'
+import {lightLines,lampCenter} from './line-light'
+import {lightProgress} from './line-progress'
+import {Assembly, Buffers} from './batches'
+import {cropPhase} from './crops/cycle'
+import {boardOffset} from './plot-grid'
+
+export const slot=(world,k,i)=>(world.facilities[k]||world.stations[k])[i]
+// Placement previews and placed lines must show the same batch on their lamps.
+export function tickLine(model:ReturnType<typeof lineModel>,time:number,clock:number,facility?:LineFacility){
+ const batch=facility?.batch
+ const progress=batch?(clock-batch.start)/Math.max(1,batch.end-batch.start):0
+ model.tick(time,progress,!!batch,clock,facility)
+}
+const product=s=>s?.batch?.id??s?.recipe
+type Model=ReturnType<typeof lineModel>&{key:string,recipe:string|null,p:any}
+const cell=(x:number,z:number)=>Math.floor(x/32)+','+Math.floor(z/32)
+
+function locate(m:Model,p:any){
+ m.p=p
+ m.root.position.set(p.x+boardOffset,0,p.z+boardOffset)
+ m.root.rotation.y=p.turn*Math.PI/2
+}
+
+function advance(m:Model,facility:any,time:number,clock:number,detail:boolean,dirty=false){
+ tickLine(m,time,clock,facility)
+ if(!m.crop)return false
+ const changed=m.crop.show(cropPhase(facility,clock),detail)
+ const bed=m.crop.bed
+ // Lean in proportion to height above the soil, keeping every root fixed.
+ const wind=detail ? .012*Math.sin(time*1.9+m.p.x+.3*m.p.z) : 0
+ if(changed||dirty||bed.matrix.elements[4]!==wind){
+  bed.matrix.elements[4]=wind
+  bed.updateMatrixWorld(true)
+ }
+ return changed
+}
+
+// This is a graphics index only. The simulation owns all lines and their
+// payment, timers, batches and progression regardless of camera position.
+export class Production {
+ models=new Map<string,Model>()
+ rigs=new Assembly()
+ private crops=new Buffers(true)
+ private level=0
+ private cropsDirty=false
+ constructor(){
+  this.rigs.moving.root.add(this.crops.root)
+ }
+ private bins=new Map<string,any[]>()
+ private reserve:Model[]=[]
+ // Cache only a few numbers for offscreen lines. A pooled model may be
+ // assigned to a different plot, but its belt/rotor phase belongs to the line.
+ private parked=new Map<string,{key:string,phase:ReturnType<Model['phase']>}>()
+ private cards=new Map<string,Model>()
+ private current=new Set<string>()
+ private scheduled:Model[]=[]
+ index(parcels:any[]){
+  this.bins.clear()
+  const removed=new Set(this.parked.keys())
+  for(const p of parcels){
+   removed.delete(p.kind+p.index)
+   const key=cell(p.x,p.z)
+   if(!this.bins.has(key))this.bins.set(key,[])
+   this.bins.get(key)!.push(p)
+  }
+  for(const id of removed)this.parked.delete(id)
+ }
+ changed(world:any){
+  for(const m of this.models.values())if(product(slot(world,m.p.kind,m.p.index))!==m.recipe)return true
+  return false
+ }
+ private retire(m:Model){
+  this.reserve.push(m)
+  if(this.reserve.length>40)this.reserve.shift()!.dispose()
+ }
+ private obtain(kind:string,recipe:string|null):Model{
+  const key=kind+'-'+recipe
+  const i=this.reserve.findIndex(m=>m.key===key)
+  if(i<0)return {...lineModel(kind,recipe),key,recipe,p:null}
+  return this.reserve.splice(i,1)[0]
+ }
+ private acquire(id:string,kind:string,recipe:string|null){
+  const card=this.cards.get(id)
+  if(card&&card.recipe===recipe)return card
+  const m=this.obtain(kind,recipe)
+  const saved=this.parked.get(id)
+  m.reset(saved?.key===m.key?saved.phase:undefined)
+  this.parked.delete(id)
+  return m
+ }
+ // A line has one animation state even when it is in the map and two cards.
+ // Only the map index participates in picking, placement and map batching.
+ cardModel(world:any,kind:string,index:number,plot:any,time:number,clock:number){
+  const id=kind+index,facility=slot(world,kind,index)
+  const recipe=product(facility)
+  const previous=this.cards.get(id)
+  if(previous&&previous.recipe!==recipe)this.releaseCard(id)
+  const mapped=this.models.get(id)
+  const m=mapped??this.acquire(id,kind,recipe)
+  this.cards.set(id,m)
+  if(!mapped&&(previous!==m||(plot?m.p!==plot:!m.p.unplaced))){
+   locate(m,plot??{kind,index,x:-boardOffset,z:-boardOffset,turn:0,unplaced:true})
+   m.root.updateMatrixWorld(true)
+  }
+  if(!mapped||!mapped.root.visible)advance(m,facility,time,clock,this.level>=2)
+  return m
+ }
+ releaseCard(id:string){
+  const m=this.cards.get(id)
+  this.cards.delete(id)
+  if(!m||m===this.models.get(id))return
+  if(!this.models.has(id)&&!m.p.unplaced)this.parked.set(id,{key:m.key,phase:m.phase()})
+  m.dispose()
+ }
+ gather(world:any,edit:any,level:number,cx:number,cz:number,angle:number,elevation:number,view:T.OrthographicCamera){
+  this.level=level
+  const cs=Math.cos(angle),sn=Math.sin(angle),up=Math.sin(elevation)
+  const w=view.right+8,h=view.top+10,r=Math.hypot(w,h/up)
+  const take=this.current
+  take.clear()
+  const visible=[]
+  for(let i=Math.floor((cx-r)/32);i<=(cx+r)/32;i++)for(let j=Math.floor((cz-r)/32);j<=(cz+r)/32;j++){
+   const bin=this.bins.get(i+','+j)
+   if(!bin)continue
+   for(const p of bin){
+    const dx=p.x+boardOffset-cx,dz=p.z+boardOffset-cz
+    if(Math.abs(dx*cs-dz*sn)>w||Math.abs((dx*sn+dz*cs)*up)>h)continue
+    if(edit&&edit.kind===p.kind&&edit.index===p.index)continue
+    visible.push(p);take.add(p.kind+p.index)
+   }
+  }
+  for(const [id,m] of this.models){
+   const state=slot(world,m.p.kind,m.p.index)
+   if(state&&product(state)===m.recipe){
+    if(take.has(id))continue
+    if(!this.cards.has(id))this.parked.set(id,{key:m.key,phase:m.phase()})
+   }
+   if(this.cards.get(id)!==m)this.retire(m)
+   this.models.delete(id)
+  }
+  this.rigs.begin()
+  for(const p of visible){
+   const id=p.kind+p.index
+   let m=this.models.get(id)
+   if(!m){
+    m=this.acquire(id,p.kind,product(slot(world,p.kind,p.index)))
+    this.models.set(id,m)
+   }
+   locate(m,p)
+   this.rigs.add(m.root,level)
+  }
+  this.rigs.finish()
+ }
+ select(cx:number,cz:number,angle:number,elevation:number,c:T.OrthographicCamera){
+  this.cropsDirty=true
+  const cs=Math.cos(angle),sn=Math.sin(angle),up=Math.sin(elevation)
+  this.scheduled.length=0
+  for(const m of this.models.values()){
+   const dx=m.root.position.x-cx,dz=m.root.position.z-cz
+   const visible=Math.abs(dx*cs-dz*sn)<=c.right+6&&Math.abs((dx*sn+dz*cs)*up-2)<=c.top+7
+   m.root.visible=visible
+   if(visible)this.scheduled.push(m)
+  }
+ }
+ tick(world:any,time:number,clock:number,night:number){
+  lightLines(night)
+  lightProgress(night,time)
+  for(const m of this.scheduled){
+   const facility=slot(world,m.p.kind,m.p.index)
+   if(advance(m,facility,time,clock,this.level>=2,this.cropsDirty))this.cropsDirty=true
+  }
+  if(this.cropsDirty){
+   this.crops.begin()
+   for(const m of this.scheduled)if(m.crop){
+    const lamp=lampCenter(m.root)
+    for(const mesh of m.crop.bed.children[0].children){
+     this.crops.add(mesh as T.InstancedMesh,this.level,lamp)
+    }
+   }
+   this.crops.finish()
+   this.cropsDirty=false
+  }
+  this.crops.update()
+  this.rigs.animate()
+  return this.scheduled.length>0
+ }
+}

@@ -2,7 +2,7 @@ import { Container, Graphics, Rectangle, Sprite, Texture } from 'pixi.js';
 import { createManagerSpeechQueue } from './manager-speech.js';
 
 // Shared by the new-estate introduction and the task page's explanations: a manager rises
-// from the canvas's bottom center and types fixed lines in a bubble above the head.
+// from the bottom of the dialogue area and types fixed lines in a bubble above the head.
 const riseMs = 400;
 // The same typing pace and typing-sound rhythm as manager banners (manager-speech.js).
 const glyphIntervalMs = 45;
@@ -170,7 +170,7 @@ function arrowShape(g, fill, stroke) {
 // its height, and `draw(container, x, y, width, height)` fills an interactive container that
 // shows together with the bubble. The bubble is sized for it from the start.
 export function mountOnboardingOverlay(parent, {
-  width, height, insetTop = 0, insetLeft = 0, insetRight = 0, session, spotlight, dim = 0,
+  width, height, insetTop = 0, insetLeft = 0, insetRight = 0, managerMaxWidth = width, session, spotlight, dim = 0,
   art, referenceArt = art, requestPortrait, caption, colors, onTap, markDirty, extra,
 }) {
   const layer = parent.addChild(new Container({ label: 'onboarding-overlay' }));
@@ -226,9 +226,9 @@ export function mountOnboardingOverlay(parent, {
     const referenceScale = inkSpan / Math.max(1, referenceArt.inkRight - referenceArt.inkLeft);
     const scale = referenceScale * (referenceArt.height / art.height);
     const portraitHeight = art.height * scale;
-    // The portrait keeps the source facing and rises at the bottom center: the middle of its
-    // ink (inkLeft–inkRight) lines up with the center of the content width between the insets.
-    const contentCenter = (insetLeft + width - insetRight) / 2;
+    // Center the portrait and bubble together in the leftmost part of the safe area.
+    const contentWidth = Math.min(width - insetLeft - insetRight, managerMaxWidth);
+    const contentCenter = insetLeft + contentWidth / 2;
     const portraitX = contentCenter - (art.inkLeft + art.inkRight) / 2 * scale;
     const faceX = portraitX + art.faceX * scale;
     // The half-length portrait's lower edge stays below the canvas's bottom edge.
@@ -247,11 +247,11 @@ export function mountOnboardingOverlay(parent, {
     });
     const size = width < 350 ? 15 : 17;
     const lineHeight = Math.ceil(size * 1.36);
-    const marginLeft = Math.max(16, insetLeft + 12);
-    const marginRight = Math.max(16, insetRight + 12);
-    const bubbleWidth = Math.max(80, Math.min(width - marginLeft - marginRight, 420));
-    // Centered in the content area between the margins, above the head.
-    const bubbleX = marginLeft + (width - marginLeft - marginRight - bubbleWidth) / 2;
+    const marginLeft = Math.max(12, 16 - insetLeft);
+    const marginRight = Math.max(12, 16 - insetRight);
+    const room = contentWidth - marginLeft - marginRight;
+    const bubbleWidth = Math.max(80, Math.min(room, 420));
+    const bubbleX = insetLeft + marginLeft + (room - bubbleWidth) / 2;
     const wordsHeight = lineHeight * 4 + 20;
     const extraWidth = bubbleWidth - 20;
     const extraHeight = extra ? Math.max(0, Math.ceil(extra.measure(extraWidth))) : 0;

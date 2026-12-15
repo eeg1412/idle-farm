@@ -1,0 +1,710 @@
+import * as T from 'three'
+import { Kit } from './bricks'
+import type { Color } from './bricks'
+import { beam, disk, storefront } from './plaques'
+
+// The threshold of every storefront is on the same line in local space.
+const front = 4.5, pi = Math.PI, half = pi / 2
+const milk = 0xfff5dc, white = 0xfffef3, butter = 0xffdc86, sun = 0xffb114
+const red = 0xe63327, cherry = 0xb72027, orange = 0xff691a, coral = 0xf55839
+const blue = 0x1269ce, sky = 0x40c8fa, navy = 0x18385a, ink = 0x1c2b3d
+const mint = 0x76e3c6, jade = 0x009878, teal = 0x00686b, leaf = 0x59af29
+const oak = 0xb85a25, cedar = 0x753522, honey = 0xeb923b, brass = 0xffcb45
+const stone = 0x9098a4, slate = 0x47576b, silver = 0xd4dce0, plum = 0x732eac
+const both = [-1,1]
+type Update = (seconds:number, night:number, doorOpen?:number, exhaust?:number)=>void
+
+// The glass is instanced separately so all panes can glow without point lights.
+// Keep these materials for the lifetime of the shared brick geometries.
+const windows = new Map<string,T.MeshPhysicalMaterial>()
+const noon = new T.Color(0x318bc2), dusk = new T.Color(0xffa644)
+
+function flowers(k:Kit,x:number,y:number,z:number) {
+  k.box(x,y,z,2.87,.5,.82,oak)
+  k.tile(x,y+.42,z,3,1,honey,.16)
+  for(let j=-1;j<=1;j++) {
+    const u=x+j,v=y+.66+.17*(1-Math.abs(j))
+    k.cyl(u,y+.57,z,.19,v-y-.44,leaf)
+    k.box(u,v-.11,z,.74,.3,.63,leaf,j*.36)
+    k.cyl(u,v+.13,z,.29,.26,[red,sun,0xff5d94][j+1])
+    k.cyl(u,v+.38,z,.13,.09,white)
+  }
+}
+
+function crate(k:Kit,x:number,y:number,z:number,top=true) {
+  const w=1.94,d=.96,h=1.6
+  k.box(x,y,z,w-.16,h,d-.16,honey)
+  for(const i of both) {
+    k.box(x,y+(i+1)*(h-.24)/2,z,w,.24,d,oak)
+    k.box(x+i*(w/2-.14),y+.21,z,.23,h-.42,d,oak)
+  }
+  beam(k,x-w*.38,y+.24,x+w*.38,y+h-.24,z+d/2,.23,.12,butter)
+  if(top)k.studs(x,y+h,z,2,1,honey)
+}
+
+function barrel(k:Kit,x:number,y:number,z:number,c=oak) {
+  k.tile(x,y,z,1,1,slate,.12)
+  k.cyl(x,y+.12,z,.69,1.6,c)
+  for(const v of [.12,1.37]) k.cyl(x,y+v,z,.73,.2,slate)
+  k.cyl(x,y+1.72,z,.58,.09,honey)
+  k.stud(x,y+1.81,z,honey)
+}
+
+type Style = {
+  w:number; d:number; h:number; wall:Color; trim:Color; frame:Color; door:Color
+  footing?:Color; plain?:boolean; garden?:'both'|'left'; opening?:number; siding?:boolean
+}
+
+function shell(k:Kit, panes:Kit, spec:Style) {
+  const {w,d,h,wall,trim,frame,footing=slate,plain=false,garden=false,
+    opening=3.4,siding=false}=spec
+  const back=front-d,z=front-d/2,a=w/2,b=opening/2
+  // The doorway stays centred at x=0. An even-width plinth carries both
+  // odd and even wall runs, with the corner sockets on the outermost cells.
+  const edge=Math.ceil(a),corner=edge-.5,step=Math.ceil(b)
+  // A hollow U-shaped shell and two independent front piers leave a real opening.
+  k.tile(0,0,z,edge*2,d+1,footing,.2)
+  k.box(0,.2,back+.31,w,h-.2,.62,wall)
+  k.box(0,4.38,front-.31,opening,h-4.38,.62,wall)
+  // Enclose the landing so a waiting actor is hidden from the rear and
+  // above. Flat panels meet at the corners without gaps in the bevels.
+  k.flat(0,.17,front-3.77,opening+.42,4.27,.18,ink)
+  k.flat(0,4.28,front-1.92,opening+.42,.16,3.86,ink)
+  k.tile(0,0,front+1,step*2,1,silver,.2)
+  for(const s of both) {
+    const p=s*(a+b)/2
+    k.box(s*(a-.31),.2,z,.62,h-.2,d-1.24,wall)
+    k.box(p,.2,front-.31,a-b,h-.2,.62,wall)
+    k.tile(s*(edge-1+step)/2,.2,front,edge-1-step,1,footing,.47)
+    k.tile(s*corner,.2,z,1,d-1,footing,.47)
+    for(const end of [back,front]) {
+      k.box(s*corner,.85,end,.78,h-.85,.78,trim)
+      k.tile(s*corner,.2,end,1,1,footing,.65)
+      k.box(s*corner,h-.86,end,.89,.5,.89,trim)
+    }
+    if(siding) {
+      const n=Math.ceil((a-b)/.85)
+      for(let j=0;j<n;j++) k.box(s*(b+(j+.5)*(a-b)/n),.67,front,
+        (a-b)/n-.036,h-1.12,.12,wall)
+      for(let j=0;j<d;j++) k.box(s*a,.68,back+j+.5,.12,h-1.13,.95,wall)
+    }
+    if(!siding){
+      // Staggered masonry joints on both returns, stepped quoins on the piers.
+      for(let i=0;i<Math.floor((h-.94)/.8);i++){
+        const y=.67+i*.8,span=i%2?.92:.63
+        k.box(s*(a-span/2+.1),y,front-.13,span,.765,.59,trim)
+        k.box(s*(a+.002),y,back+d/2,.028,.042,d-.6,footing)
+        for(let j=1+(i%2)*1.4;j<d-.5;j+=2.8)
+          k.flat(s*(a+.008),y,back+j,.026,.79,.036,footing)
+      }
+    }
+    k.flat(s*(b+.09),.17,front-1.9,.18,4.14,3.8,ink)
+    k.box(s*(b+.2),.16,front,.44,4.22,.61,frame)
+
+    if(!plain && a-b>2.2) {
+      const u=s*(a+b+.17)/2, width=Math.min(a-b-1.12,2.42)
+      k.box(u,1.48,front+.1,width+.26,2.75,.29,frame)
+      panes.box(u,1.69,front+.26,width-.12,2.32,.1,white)
+      for(const sign of both)k.flat(u+sign*width*.24,3.48,front+.318,.115,.64,.012,0xa2def1,-.52)
+      k.box(u,1.69,front+.34,.13,2.32,.13,trim)
+      k.box(u,2.99,front+.34,width,.14,.13,trim)
+      k.box(u,4.12,front+.19,width+.5,.22,.48,trim)
+      k.box(u,1.34,front+.24,width+.48,.28,.62,trim)
+      if(garden==='both'||(garden==='left'&&s<0)) {
+        const planter=s*3.5
+        k.tile(planter,0,front+1,3,1,footing,.62)
+        flowers(k,planter,.62,front+1)
+      }
+    }
+
+    const qty=d>=9?3:2, span=(d-1.1)/qty, width=Math.min(2.36,span-.64)
+    for(let j=0;j<qty;j++) {
+      const v=back+.55+span*(j+.5)
+      k.box(s*(a+.07),1.45,v,.25,2.83,width+.22,frame)
+      panes.box(s*(a+.21),1.67,v,.1,2.37,width-.17,white)
+      k.box(s*(a+.28),1.65,v,.1,2.41,.14,trim)
+      k.box(s*(a+.28),3.06,v,.1,.15,width,trim)
+      k.box(s*(a+.14),1.29,v,.52,.28,width+.44,trim)
+      k.box(s*(a+.12),4.14,v,.44,.23,width+.38,trim)
+    }
+  }
+  k.box(0,4.33,front,opening+.92,.38,.7,frame)
+  k.box(0,h-.45,z,w+.52,.47,d+.54,trim)
+}
+
+// The jamb is the origin of each hinged leaf. The outside edges of sliding
+// leaves sit in front of the jamb so their stiles can clear it on the rail.
+function entrance(id:string,k:Kit,spec:Style,animated:T.Group[],updates:Update[]){
+  const b=(spec.opening??3.4)/2
+  const barn=id==='livestock', slider=barn||id==='warehouse'
+  const marine=id==='fish'||id==='research'
+  const industrial=id==='processing'||id==='refining'||id==='mine'
+  const {door,frame,trim}=spec
+  const hardware=industrial?silver:brass
+  const axis=b-.15
+  const width=slider?b+.12:axis
+  const z=slider?front+.51:front-.085
+  if(slider){
+    k.box(0,4.47,z,4*width+.64,.18,.19,ink)
+    for(const s of both)k.box(s*(2*width+.24),4.35,z,.21,.41,.28,slate)
+  }else{
+    // Narrow rebates close the edge gaps without entering the swing arc.
+    for(const s of both){
+      k.flat(s*(b-.045),.17,front+.08,.27,4.17,.11,frame)
+      for(const y of [.73,3.32])k.cyl(s*axis,y,front+.156,.083,.5,hardware)
+    }
+  }
+  for(const s of both){
+    const p=new Kit(),u=slider?s*width/2:-s*width/2
+    const accent=barn?white:id==='warehouse'?cedar:industrial?ink:trim
+    p.flat(u,.204,0,width,4.056,.18,door)
+    if(slider){
+      for(let i=-1;i<=1;i++)p.box(u+i*width/3,.26,.102,width/3-.036,3.93,.088,barn?red:honey)
+      for(const r of both){
+        const dx=u+r*(width/2-.11)
+        p.box(dx,.245,.185,.19,3.96,.11,accent)
+        p.box(u+r*width*.3,4.02,.13,.15,.47,.099,ink)
+        disk(p,u+r*width*.3,4.47,.18,.16,slate,.16)
+        disk(p,u+r*width*.3,4.47,.279,.065,brass,.055)
+      }
+      for(const h of [.25,3.96])p.box(u,h,.2,width,.22,.128,accent)
+      const d=width/2-.24
+      beam(p,u-d*s,.47,u+d*s,3.96,.182,.166,.1,accent)
+      if(barn)beam(p,u+d*s,.47,u-d*s,3.96,.189,.166,.1,accent)
+    }else{
+      for(const h of [.29,1.45,3.93])p.box(u,h,.112,width-.13,.157,.089,accent)
+      p.box(u,.55,.095,width-.38,.78,.115,frame)
+      p.box(u,.65,.158,width-.55,.58,.06,door)
+      if(marine){
+        disk(p,u,2.94,.123,.595,hardware,.13)
+        disk(p,u,2.94,.202,.457,navy,.068)
+        disk(p,u,2.94,.241,.367,sky,.048)
+        beam(p,u-.24,2.9,u+.085,3.215,.274,.071,.043,white)
+      }else if(industrial){
+        p.box(u,2.47,.113,width-.39,1.05,.083,ink)
+        for(let i=0;i<3;i++)p.box(u,2.55+i*.31,.18,width-.52,.124,.135,slate,0,.24)
+        for(const i of both)disk(p,u+i*.48,.376,.166,.064,silver,.052)
+      }else{
+        p.box(u,2.38,.109,width-.37,1.39,.08,frame)
+        p.box(u,2.49,.159,width-.55,1.17,.05,navy)
+        p.box(u,2.51,.19,width-.59,1.11,.036,0x4399ba)
+        p.box(u,2.47,.214,.09,1.19,.06,accent)
+        p.box(u,3.05,.214,width-.55,.09,.06,accent)
+      }
+    }
+    // Grip and two standoffs move with the stile.
+    const grip=u-s*(width/2-.225)
+    const gripZ=slider?.405:.275
+    for(const h of [1.81,2.24])disk(p,grip,h,gripZ-.089,.087,hardware,.218)
+    p.cyl(grip,1.76,gripZ,.076,.54,hardware)
+    const leaf=p.build()
+    leaf.name=id+'-door-'+(s<0?'left':'right')
+    leaf.userData.motion=true
+    leaf.position.set(slider?0:s*axis,0,z)
+    animated.push(leaf)
+    updates.push((_time,_night,open=0)=>{
+      if(slider)leaf.position.x=s*(width+.05)*open
+      else leaf.rotation.y=-s*half*open
+    })
+  }
+}
+
+// Roof coordinates are (across pitch, along ridge). Use the same tile courses
+// for transverse gables, longitudinal gables and the two pitches of a gambrel.
+function pitched(k:Kit,x:number,y:number,z:number,w:number,d:number,rise:number,
+                 c:Color,light:Color,edge:Color,fill:Color,cross=false,gambrel=false) {
+  const run=(cross?d:w)/2, ridge=cross?w:d
+  function part(u:number,v:number,bottom:number,a:number,b:number,h:number,color:Color,angle=0) {
+    if(cross) k.box(x+v,bottom,z+u,b,h,a,color,0,angle)
+    else k.box(x+u,bottom,z+v,a,h,b,color,-angle)
+  }
+  const profile = gambrel ? [[0,rise],[run*.57,rise*.75],[run,0]] : [[0,rise],[run,0]]
+  for(let idx=1;idx<profile.length;idx++) {
+    const [lo,high]=profile[idx-1], [hi,low]=profile[idx]
+    const angle=Math.atan2(high-low,hi-lo), length=Math.hypot(high-low,hi-lo)
+    const steps=Math.ceil((high-low)/.38), n=Math.ceil(length/1.54), m=Math.ceil(ridge/2.57)
+    for(const s of both) {
+      for(let j=0;j<steps;j++) {
+        const u=hi-(hi-lo)*(j+.65)/steps
+        part(0,s*(ridge/2-.78),y+low+j*(high-low)/steps-.04,
+          Math.max(.25,2*u),.53,(high-low)/steps+.05,fill)
+      }
+      part(s*(hi+lo)/2,0,y+(high+low)/2-.22,length+.09,ridge-.28,.27,c,s*angle)
+      for(let j=0;j<n;j++) {
+        const t=(j+.5)/n
+        for(let l=0;l<m;l++) {
+          part(s*(lo+(hi-lo)*t),(l+.5-m/2)*(ridge-.32)/m,y+high-(high-low)*t-.03,
+            length/n-.021,(ridge-.32)/m-.023,.32,(j+l*2+idx)%5===0?light:c,s*angle)
+        }
+      }
+      for(const v of both) part(s*(hi+lo)/2,v*(ridge/2-.095),y+(high+low)/2-.21,
+        length+.18,.28,.54,edge,s*angle)
+    }
+  }
+  // The crest straddles a cell boundary. Its two rows share the roof deck's
+  // origin, with a flat 2×2 seat under the barn cupola.
+  const cells=Math.floor(ridge)
+  part(0,0,y+rise-.12,1.96,cells,.48,light)
+  for(let j=0;j<cells;j++) {
+    const v=j-(cells-1)/2
+    if(gambrel && Math.abs(v+1)<1)continue
+    for(const s of both)k.stud(x+(cross?v:s*.5),y+rise+.36,z+(cross?s*.5:v),light)
+  }
+}
+
+function terrace(k:Kit,w:number,h:number,d:number,c:Color,trim:Color) {
+  const z=front+.5-d/2
+  k.tile(0,h,z,w,d,c)
+  for(const s of both) {
+    k.plate(0,h+.4,z+s*(d-1)/2,w,1,trim)
+    k.tile(s*(w-1)/2,h+.4,z,1,d-2,trim)
+  }
+}
+
+function awning(k:Kit,x:number,y:number,w:number,c:Color,c2:Color) {
+  for(let j=0;j<w;j++) {
+    const u=x+j-(w-1)/2, color=j%2?c2:c
+    k.box(u,y-.15,5.09,.985,.31,1.55,color,0,.26)
+    k.box(u,y-.64,5.78,.98,.5,.29,color)
+  }
+}
+
+function chimney(k:Kit,x:number,y:number,z:number,h:number,c:Color,lip:Color) {
+  k.box(x,y,z,1.36,h,1.36,c)
+  for(const v of [h-.91,h-.26]) k.box(x,y+v,z,1.62,.29,1.62,lip)
+  k.box(x,y+h+.028,z,.98,.06,.98,ink)
+}
+
+function cog(k:Kit,x:number,y:number,z:number,r:number,c:Color) {
+  for(let i=0;i<8;i++) {
+    const a=pi*i/4
+    k.box(x+Math.cos(a)*r,y+Math.sin(a)*r-.16*r,z,.43*r,.32*r,.29,c,a)
+  }
+  disk(k,x,y,z,.93*r,c,.29)
+  disk(k,x,y,z+.16,.49*r,slate)
+  disk(k,x,y,z+.26,.25*r,brass)
+}
+
+const shadePlane=new T.PlaneGeometry(1,1).rotateX(-half)
+const shade=new T.ShaderMaterial({
+  transparent:true,depthWrite:false,
+  vertexShader:`varying vec2 st;
+    void main(){st=position.xz;
+      gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`varying vec2 st;
+    void main(){vec2 p=max(abs(st)-.355,vec2(0.));
+      float a=1.-smoothstep(.0,.144,length(p));
+      gl_FragColor=vec4(.062,.055,.082,.44*a*a);}`
+})
+export function building(id:string,invalidate:()=>void=()=>{}):{root:T.Group,tick:Update} {
+  const k=new Kit(), panes=new Kit(), animated:T.Group[]=[], updates:Update[]=[]
+  let width=0,depth=0,exhaustLevel=0
+  function house(parts:Kit,glass:Kit,spec:Style){
+    width=spec.w;depth=spec.d
+    shell(parts,glass,spec)
+    entrance(id,parts,spec,animated,updates)
+  }
+  function pivot(x:number,y:number,z:number,draw:(part:Kit)=>void,
+                 move:(group:T.Group,t:number)=>void) {
+    const part=new Kit()
+    draw(part)
+    const g=part.build()
+    g.position.set(x,y,z)
+    g.userData.motion=true
+    animated.push(g)
+    updates.push(t=>move(g,t))
+  }
+  function smoke(x:number,y:number,z:number) {
+    pivot(x,y,z,p=>{
+      for(let i=0;i<3;i++) p.box(.42*i,.64*i,-.21*i,.61+i*.13,.62,.64+i*.1,
+        i===0?silver:white,.12*i,.08*i)
+    },(g,t)=>{
+      g.visible=exhaustLevel>.002
+      const phase=t*1.7+x
+      g.position.y=y+.18+.19*Math.sin(phase)
+      g.rotation.z=.13*Math.sin(phase-.9)
+      g.scale.setScalar(Math.max(.001,exhaustLevel)*(.91+.09*Math.cos(phase)))
+    })
+  }
+
+  switch(id) {
+    case 'field': {
+      house(k,panes,{w:9,d:8,h:5.6,wall:butter,trim:milk,frame:oak,door:jade,garden:'both'})
+      // The octagonal mill room is inset behind a wraparound gallery.
+      k.tile(0,5.6,.5,10,9,oak)
+      k.cyl(0,6,0,3.91,2.42,milk,3.26)
+      k.cyl(0,8.28,0,3.89,.45,cherry)
+      k.cyl(0,8.7,0,3.94,1.56,red,2.19)
+      k.cyl(0,10.23,0,2.39,1.19,coral,.94)
+      k.plate(0,11.42,0,2,2,cherry,.34)
+      for(const s of both) {
+        for(let j=-4;j<=4;j++)if(j%3!==0)k.stud(s*4.5,6,j+.5,oak)
+        k.fence(4.5*s,6,.5,2,true,milk)
+        k.box(s*3.58,6.32,0,.63,1.47,1.33,oak)
+        panes.box(s*3.74,6.5,0,.57,1.09,.91,white)
+        k.box(s*3.84,7.02,0,.53,.14,1.04,milk)
+        for(let j=0;j<3;j++) {
+          const x=s*5.5,z=2.5-j*2
+          k.cyl(x,0,z,.47,1.24+j*.17,butter)
+          k.cyl(x,.9+j*.17,z,.49,.18,oak)
+          k.stud(x,1.24+j*.17,z,butter)
+        }
+      }
+      // Keep the turning tips above the carved oak lintel.
+      k.cyl(0,7.56,4.09,.47,2.46,cedar,.47,0,half)
+      pivot(0,8.79,5.32,p=>{
+        for(let i=0;i<4;i++) {
+          const a=i*half
+          const sail=(u:number,v:number,z:number,w:number,h:number,c:Color)=>{
+            const span=.86
+            p.box(span*(u*Math.cos(a)-v*Math.sin(a)),span*(u*Math.sin(a)+v*Math.cos(a)-h/2),
+              z,w*span,h*span,.2,c,a)
+          }
+          sail(0,1.95,0,.28,3.89,oak)
+          sail(.62,2.53,-.08,1.13,2.64,milk)
+          for(const r of [1.32,2.15,2.99,3.8]) sail(.58,r,.06,1.31,.13,honey)
+          sail(1.17,2.56,.05,.13,2.64,oak)
+        }
+        disk(p,0,0,.13,.73,red,.4)
+        disk(p,0,0,.43,.4,brass,.21)
+      },(g,t)=>g.rotation.z=.58-t*.48)
+      break
+    }
+    case 'livestock': {
+      house(k,panes,{w:10,d:9,h:5.6,wall:red,trim:white,frame:white,door:cherry,
+        opening:3.9,plain:true,siding:true})
+      pitched(k,0,5.6,0,11.24,10,3.99,navy,slate,white,red,false,true)
+      // Twin hayloft lights leave a solid central pier for the carved head.
+      for(const s of both){
+        const x=s*2.55
+        k.box(x,6.08,4.6,1.62,1.94,.29,white)
+        panes.box(x,6.27,4.81,1.3,1.56,.18,white)
+        for(const v of both)beam(k,x-.65*v,6.27,x+.65*v,7.83,4.95,.15,.18,white)
+        k.box(x,5.93,4.8,1.88,.24,.84,milk)
+      }
+      // Vented ridge cupola and hay bales.
+      k.tile(0,9.95,-1,2,2,white,1.2)
+      for(let i=0;i<3;i++) k.box(0,10.16+i*.29,-1,2.06,.14,2.06,slate)
+      k.tile(0,11.15,-1,2.62,2.62,navy)
+      k.plate(0,11.55,-1,2,2,blue)
+      for(let i=0;i<3;i++) {
+        const z=i===2?2:1+i*2,y=i===2?1.2:0
+        k.tile(6.5,y,z,1,2,brass,1.2)
+        for(const s of both) k.box(6.5,y,z+s*.5,.99,1.2,.18,oak)
+      }
+      break
+    }
+    case 'fish': {
+      house(k,panes,{w:9,d:7,h:5.6,wall:0x38bed0,trim:white,frame:navy,door:orange,siding:true})
+      pitched(k,0,5.6,1,10.25,8.12,2.79,blue,0x179cea,white,sky,true)
+      // A harbour beacon rises from the rear pier.
+      const x=-5,z=-5
+      k.tile(x,0,z,4,4,slate,.38)
+      k.cyl(x,.38,z,1.98,.42,slate)
+      for(let i=0;i<4;i++) k.cyl(x,.8+i*1.86,z,1.89-i*.16,1.87,i%2?red:white,1.73-i*.16)
+      k.cyl(x,8.22,z,1.76,.42,navy)
+      panes.cyl(x,8.64,z,1.08,1.65,white)
+      for(const s of both) for(const v of both) {
+        k.cyl(x+s*1.5,8.64,z+v*.5,.14,1.64,navy)
+        k.cyl(x+s*.5,8.64,z+v*1.5,.14,1.64,navy)
+      }
+      k.cyl(x,10.28,z,1.76,.34,cherry)
+      k.cyl(x,10.62,z,1.55,1.03,red,.44)
+      k.cyl(x,11.65,z,.4,.23,brass)
+      for(const s of both) {
+        const u=s*4.5
+        k.cyl(u,0,5.5,.41,1.94,cedar)
+        k.cyl(u,1.45,5.5,.45,.25,milk)
+        k.stud(u,1.94,5.5,oak)
+      }
+      disk(k,4.96,2.02,4.23,1.07,orange,.4)
+      disk(k,4.96,2.02,4.48,.58,navy)
+      for(const s of both) {
+        k.box(4.96+s*.8,1.84,4.48,.51,.36,.15,white)
+        k.box(4.96,1.77+s*.8,4.48,.36,.5,.15,white)
+      }
+      barrel(k,6.5,0,1.5)
+      break
+    }
+    case 'mine': {
+      house(k,panes,{w:11,d:9,h:5.2,wall:slate,trim:stone,frame:oak,door:cedar,
+        plain:true,opening:3.86})
+      terrace(k,12,5.2,10,slate,stone)
+      for(const s of both) {
+        k.tile(s*4.5,0,5.5,3,1,slate,.98)
+        k.tile(s*6.5,0,3,1,4,stone,.89)
+        for(let j=1;j<5;j++) {
+          const width=2.96-.36*(j%3)
+          k.box(s*4.5,j*.98,5.5,width,.98,1,j%2?stone:slate)
+          k.box(s*6.5,j*.89,3,.98,.89,3.96-.45*j,j%2?slate:stone)
+        }
+        k.tile(s*2.5,0,5.5,1,1,oak,.56)
+        k.box(s*2.5,.56,5.5,.62,4,.64,honey)
+        beam(k,s*2.5,3.63,s*1.47,4.57,5.5,.42,.69,oak)
+        panes.box(s*2.5,2.39,5.94,.47,.72,.37,white)
+        k.box(s*2.5,3.08,5.94,.65,.19,.46,ink)
+      }
+      k.box(0,4.55,5.5,6,.64,1,honey)
+      for(const s of both)for(let i=0;i<3;i++)
+        k.box(s*(1.79+i*.41),4.61,6.02,.29,.53,.1,i%2?ink:sun,-s*.4)
+      const axis=-1
+      for(const s of both) {
+        for(const v of both){
+          const z=v*1.5,foot=axis+s*2.5
+          k.tile(foot,5.6,z,1,1,ink,.4)
+          beam(k,foot,5.93,axis+s*1.39,10.56,z,.54,.55,orange)
+          beam(k,foot,5.98,axis-s*1.37,10.4,z,.27,.36,honey)
+        }
+        k.box(axis+s*1.43,10.36,0,.47,.53,4.31,ink)
+        k.box(axis,8.19,s*1.5,4.66,.36,.58,ink)
+      }
+      k.box(axis,10.34,0,4.4,.38,4.46,slate)
+      pivot(axis,10.21,2.51,p=>{
+        disk(p,0,0,0,1.53,ink,.56)
+        disk(p,0,0,.34,1.27,orange)
+        disk(p,0,0,.46,1.02,slate)
+        for(let j=0;j<3;j++) p.box(0,-.11,.58,2.32,.22,.14,sun,j*pi/3)
+        disk(p,0,0,.7,.39,ink)
+      },(g,t)=>g.rotation.z=.89*Math.sin(t*.84))
+      for(const s of both) k.box(axis+s*1.44,5.6,2.51,.11,4.64,.11,ink)
+      k.tile(4,5.6,0,2,4,stone)
+      for(let i=0;i<4;i++) {
+        const h=1.12+i*.45
+        k.box(3.5+i%2,5.96,-1.5+Math.floor(i/2)*2,h*.39,h,1.02,i%2?sky:mint,(1.5-i)*.29)
+      }
+      break
+    }
+    case 'processing': {
+      house(k,panes,{w:10,d:9,h:5.6,wall:sun,trim:butter,frame:teal,door:oak,siding:true})
+      // Two sawtooth roof bays with northlight glazing.
+      for(const z of [-2.36,2.36]) {
+        for(let row=0;row<6;row++) {
+          const depth=4.4-.72*row
+          k.box(0,5.59+.36*row,z-2.22+depth/2,10,.37,depth,row%2?honey:sun)
+        }
+        k.box(0,6.48,z-2.16,10,1.36,.24,teal)
+        panes.box(0,6.66,z-2.32,9.51,1.08,.14,white)
+        for(let j=-2;j<=2;j++) k.box(j*2,6.6,z-2.41,.14,1.24,.17,milk)
+        for(let j=-2;j<=2;j++) k.box(j*2.18,6.61,z,2.16,.45,5.33,j%2?jade:0x0baf87,0,.45)
+        k.box(0,7.8,z-2.34,11,.42,.52,teal)
+      }
+      const x=-3,z=-1
+      k.cyl(x,5.8,z,1.28,1.15,teal)
+      k.cyl(x,6.95,z,1.29,1.58,oak,2.12)
+      k.cyl(x,8.52,z,2.12,1.83,butter)
+      for(const h of [8.51,10.08]) k.cyl(x,h,z,2.21,.27,oak)
+      k.cyl(x,10.35,z,2.27,.93,teal,.68)
+      k.cyl(x,11.27,z,.7,.4,jade)
+      smoke(x,11.7,z)
+      k.cyl(0,4.99,4.98,.49,1.14,teal,.49,0,half)
+      pivot(0,5.56,5.45,p=>cog(p,0,0,0,1.18,brass),(g,t)=>g.rotation.z=t*2*pi/8)
+      barrel(k,6.5,0,2.5)
+      barrel(k,6.5,0,.5)
+      break
+    }
+    case 'refining': {
+      house(k,panes,{w:10,d:9,h:6,wall:0xd74921,trim:butter,frame:ink,door:honey,
+        footing:slate})
+      pitched(k,0,6,0,11,10,2.06,slate,0x596e88,ink,oak)
+      for(const s of both) {
+        const x=3*s,z=-2,h=s>0?4.2:3.15
+        k.cyl(x,6.88,z,1.16,h,red,.86)
+        for(const v of [h-2.26,h-1.01,h-.23]) k.cyl(x,6.88+v,z,1.08,.27,v===h-.23?slate:milk)
+        k.cyl(x,6.94+h,z,.67,.06,ink)
+        smoke(x,7.13+h,z)
+      }
+      awning(k,0,5.12,5,orange,sun)
+      for(const z of [-4.5,4.5]) {
+        k.cyl(5.5,0,z,.42,5.51,honey)
+        for(const y of [.42,2.41,4.97]) k.cyl(5.5,y,z,.49,.32,ink)
+      }
+      k.cyl(5.5,.64,0,.42,9,honey,.42,0,half)
+      break
+    }
+    case 'research': {
+      house(k,panes,{w:9,d:8,h:5.6,wall:white,trim:sky,frame:blue,door:navy,footing:blue})
+      terrace(k,10,5.6,10,navy,white)
+      k.cyl(0,6,0,3.99,.69,blue)
+      k.cyl(0,6.69,0,3.78,.77,white)
+      k.cyl(0,7.44,0,3.96,.31,navy)
+      k.cyl(0,7.73,0,3.73,1.61,blue,3.32)
+      k.cyl(0,9.32,0,3.34,1.26,0x238ff5,2.29)
+      k.cyl(0,10.56,0,2.31,.68,sky,1.06)
+      k.cyl(0,11.24,0,1.08,.3,brass)
+      pivot(0,8.13,0,p=>{
+        const angle=-.45
+        function tube(r:number,start:number,len:number,c:Color) {
+          const mid=start+len/2
+          p.cyl(0,-Math.sin(angle)*mid-len/2,Math.cos(angle)*mid,r,len,c,r,0,half+angle)
+        }
+        tube(1.13,2.19,1.44,navy)
+        tube(.83,3.53,1.66,butter)
+        tube(.99,4.85,.52,brass)
+        tube(.77,5.35,.11,navy)
+        tube(.6,5.45,.09,sky)
+      },(g,t)=>g.rotation.y=.59+.48*Math.sin(.38*t))
+      for(const s of both) {
+        const u=s*4.5
+        k.tile(u,0,5.5,1,1,blue,.48)
+        k.box(u,.48,5.5,.59,4.16,.54,blue)
+        k.box(u,4.64,5.5,.9,.68,.81,brass)
+        k.tile(u,5.32,5,1,2,blue,.28)
+      }
+      break
+    }
+    case 'warehouse': {
+      house(k,panes,{w:12,d:10,h:6.4,wall:0xdd7830,trim:butter,frame:cedar,door:oak,
+        opening:4.8,siding:true,plain:true})
+      pitched(k,0,6.4,-.5,13.39,11,2.81,0x285584,blue,navy,honey)
+      for(let i=-2;i<=2;i++) {
+        k.box(i*1.92,5.11,4.57,1.89,.74,.28,navy)
+        panes.box(i*1.92,5.21,4.75,1.61,.54,.13,white)
+      }
+      // A short hoist cantilevers over the loading bay.
+      k.box(0,8.27,4.09,.61,.53,3.01,oak)
+      const drop=(t:number)=>.85*(1-Math.cos(2*pi*t/6.7))
+      pivot(0,8.34,5.48,p=>p.box(0,-.82,0,.12,.82,.12,ink),
+        (g,t)=>g.scale.y=1+drop(t)/.82)
+      pivot(0,7.53,5.51,p=>{
+        disk(p,0,0,0,.41,sun,.37)
+        disk(p,0,0,.25,.17,slate)
+        p.box(0,-.53,0,.135,.33,.13,ink)
+        p.box(.1,-.57,0,.31,.13,.13,ink)
+      },(g,t)=>g.position.y=7.53-drop(t))
+      for(const s of both) {
+        k.tile(s*5,0,6.5,2,1,cedar,.2)
+        crate(k,s*5,.2,6.5,s<0)
+      }
+      crate(k,5,1.8,6.5)
+      break
+    }
+    case 'operations': {
+      house(k,panes,{w:12,d:9,h:6.4,wall:0xf39154,trim:milk,frame:teal,door:oak,
+        footing:0xb97350})
+      // Town hall portico, hipped roof and a central clock.
+      for(const x of [-5.5,-2.5,2.5,5.5]) {
+        k.tile(x,0,5.5,1,1,white,.67)
+        k.cyl(x,.67,5.5,.4,4.21,milk)
+        k.cyl(x,4.88,5.5,.51,.35,white)
+        k.box(x,5.23,5.5,1.13,.37,1.11,milk)
+      }
+      k.box(0,5.6,5.23,12,.48,1.47,white)
+      k.box(0,6.07,5.23,12.29,.37,1.61,butter)
+      // Leave a 4×4 socket in the stepped roof for the clock tower.
+      k.tile(0,6.4,0,14,10,teal)
+      for(let j=1;j<=3;j++){
+        const w=j===3?3:4,d=j===1?10:8,c=j===3?jade:teal,y=6.4+.4*j
+        k.tile(0,y,-d/4,4,d/2,c)
+        for(const s of both)k.tile(s*(2+w/2),y,0,w,d,c)
+      }
+      k.tile(0,6.8,2,4,4,milk,3.25)
+      for(const s of both) k.box(s*1.92,7.33,4.06,.42,2.67,.45,butter)
+      disk(k,0,8.62,4.15,1.51,navy,.41)
+      disk(k,0,8.62,4.39,1.31,brass)
+      disk(k,0,8.62,4.49,1.13,white)
+      for(let i=0;i<12;i++) {
+        const a=i*pi/6
+        k.box(.96*Math.cos(a),8.56+.96*Math.sin(a),4.61,.22,.11,.08,navy,a)
+      }
+      pivot(0,8.62,4.71,p=>p.box(0,-.12,0,.14,.94,.09,ink),(g,t)=>g.rotation.z=-.86-t*.05)
+      pivot(0,8.62,4.8,p=>p.box(0,-.11,0,.18,.76,.13,navy),(g,t)=>g.rotation.z=.98-t*.05/12)
+      disk(k,0,8.62,4.93,.14,red)
+      k.tile(0,10.05,2,4.85,4.42,butter)
+      k.tile(0,10.45,2,4,4,teal,.76)
+      k.plate(0,11.21,2,2,2,jade)
+      break
+    }
+    case 'tasks': {
+      house(k,panes,{w:9,d:9,h:5.6,wall:0xffc24b,trim:milk,frame:cherry,door:red,garden:'left'})
+      pitched(k,0,5.6,0,10.16,10,3.47,red,coral,milk,cherry)
+      chimney(k,3,6.39,-2,3.43,cherry,white)
+      awning(k,0,5.21,5,red,milk)
+      break
+    }
+    case 'orders': {
+      house(k,panes,{w:11,d:8,h:5.6,wall:mint,trim:white,frame:teal,door:jade,
+        opening:3.6,siding:true})
+      terrace(k,12,5.6,9,teal,milk)
+      k.tile(-1,6,0,8,6,0x0ea780,2.48)
+      for(let i=-2;i<=2;i++) {
+        k.box(i*1.28-1,6.36,3.06,1.1,1.72,.21,teal)
+        panes.box(i*1.28-1,6.51,3.23,.84,1.46,.17,white)
+      }
+      pitched(k,-1,8.48,0,8.05,6,1.83,jade,0x62c844,butter,teal,true)
+      awning(k,0,5.43,11,jade,milk)
+      k.tile(-3.5,0,5.5,3,1,teal,.49)
+      flowers(k,-3.5,.49,5.5)
+      break
+    }
+    case 'merchant':
+    default: {
+      house(k,panes,{w:9,d:8,h:5.2,wall:honey,trim:brass,frame:plum,door:oak,footing:cedar})
+      // A striped barrel vault carried by a caravan chassis.
+      for(let i=-5;i<=5;i++) {
+        const u=i*.98,h=3.01*Math.sqrt(1-(u/5.41)**2)
+        const c=i%2?plum:0xe24189
+        k.box(u,5.18,.5,.98,h,.1+8.18,c)
+        k.box(u,5.03+h,.5,1.08,.49,9.29,c,-.86*u/5)
+        k.box(u,4.69+h,5.1,1,.66,.32,i%2?brass:butter)
+        disk(k,u,4.71+h,5.12,.41,i%2?brass:butter,.32)
+      }
+      awning(k,0,5.16,9,plum,butter)
+      for(const s of both) {
+        k.box(s*4.78,.89,.5,.69,.54,8.75,cedar)
+        for(const v of [-1.5,2.5]) {
+          const x=s*5.5
+          k.tile(x,0,v,1,1,cedar,.26)
+          k.cyl(x,1.35,v,1.45,.72,ink,1.45,half)
+          k.cyl(x+s*.39,1.61,v,1.16,.2,honey,1.16,half)
+          k.cyl(x+s*.55,1.55,v,.51,.32,brass,.51,half)
+          k.cyl(x-s*.5,1.5,v,.37,.42,oak,.37,half)
+        }
+        const x=s*3.5
+        k.tile(x,0,5.5,3,1,oak,1.04)
+        k.tile(x,1.04,5.5,3,1,brass,.26)
+        for(let j=-1;j<=1;j++) {
+          const c=s<0?[red,leaf,sun][j+1]:brass
+          for(let l=0;l<2+(s>0?j+1:0);l++) k.cyl(x+j,1.3+l*.2,5.5,.41,.2,c)
+        }
+      }
+      break
+    }
+  }
+  const plaque=storefront(id,invalidate)
+  const root=k.build()
+  // Derive the contact footprint from the actual foundation, even for the
+  // wheeled merchant. Keep the falloff out of the selection ray.
+  const contact=new T.Mesh(shadePlane,shade)
+  contact.position.set(0,.207,front-depth/2)
+  contact.scale.set(width+3,1,depth+3)
+  contact.raycast=()=>{}
+  root.add(contact)
+  root.name='harbor-'+id
+  const glass=panes.build(false)
+  let material=windows.get('harbor')
+  if(!material) {
+    material=new T.MeshPhysicalMaterial({color:noon,emissive:dusk,emissiveIntensity:0,
+      roughness:.105,metalness:.18,clearcoat:1,clearcoatRoughness:.07,ior:1.53})
+    windows.set('harbor',material)
+  }
+  const glazing=material
+  for(const mesh of glass.children) {
+    if(mesh instanceof T.InstancedMesh) {
+      mesh.material=glazing
+      mesh.receiveShadow=true
+    }
+  }
+  if(plaque)root.add(plaque.root)
+  root.add(glass,...animated)
+  function tick(timeSeconds:number,night:number,doorOpen=0,exhaust=0) {
+    exhaustLevel=exhaust
+    const n=T.MathUtils.clamp(night,0,1)
+    const aperture=T.MathUtils.clamp(doorOpen,0,1)
+    glazing.color.copy(noon).lerp(dusk,n)
+    glazing.emissiveIntensity=n*1.52
+    plaque?.tick(n)
+    for(const update of updates)update(id==='warehouse'&&aperture===0?0:timeSeconds,n,aperture)
+  }
+  tick(0,0)
+  return {root,tick}
+}

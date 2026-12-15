@@ -2,6 +2,7 @@ import { Container, Graphics, GraphicsContext, Sprite } from 'pixi.js';
 import fishVisuals from '../content/fish-visuals.json' with { type: 'json' };
 import habitatVisuals from '../content/fish-habitats.json' with { type: 'json' };
 import { fishRegistration, fishSizeLayouts } from './fish-layout.js';
+import { mountWaterGlints } from './water-glints.js';
 
 export const fishFrameSize = 320;
 export const fishIdleFrames = 4;
@@ -36,6 +37,53 @@ function waterBounds(polygon) {
   const left = Math.min(...xs);
   const top = Math.min(...ys);
   return { left, top, width: Math.max(...xs) - left, height: Math.max(...ys) - top };
+}
+
+// All coordinates are in stud pitches, including the height of each cap.
+// Project the circles themselves so even the outer columns follow the seams.
+function projectWater(column, row, height = 0) {
+  const pitch = 18 / (1 - row / 42);
+  return [fishFrameSize / 2 + column * pitch, 99 + (0.53 * row - height) * pitch];
+}
+
+// The same plate extends past both shorelines. Each pond clips it with its
+// own habitat polygon. Build the mesh once and never redraw it on water ticks.
+let pondPlateContext;
+function pondPlate() {
+  if (pondPlateContext) return pondPlateContext;
+  const plate = new GraphicsContext();
+  for (let row = 0; row < 16; row += 2) {
+    for (let col = -10; col < 10; col += 4) {
+      plate.poly([
+        ...projectWater(col, row), ...projectWater(col + 4, row),
+        ...projectWater(col + 4, row + 2), ...projectWater(col, row + 2),
+      ]).fill({ color: 0x55d4e8, alpha: 0.055 })
+        .stroke({ color: 0x024c70, width: 1.4, alpha: 0.15 });
+    }
+  }
+  const ring = Array.from({ length: 16 }, (_, i) => {
+    const angle = i * Math.PI / 8;
+    const radius = 0.613 / 2;
+    return [Math.cos(angle) * radius, Math.sin(angle) * radius];
+  });
+  const caps = [];
+  for (let row = 0.5; row < 16; row++) {
+    for (let col = -9.5; col < 10; col++) {
+      const [x, y] = projectWater(col, row);
+      if (x < 0 || x > fishFrameSize || y > fishFrameSize) continue;
+      const cap = ring.map(([dx, dy]) => projectWater(col + dx, row + dy, 0.12));
+      const base = ring.slice(0, 9).map(([dx, dy]) => projectWater(col + dx, row + dy));
+      plate.poly([...cap.slice(0, 9), ...base.reverse()].flat());
+      caps.push(cap);
+    }
+  }
+  plate.fill({ color: 0x004766, alpha: 0.24 });
+  for (const cap of caps) plate.poly(cap.flat());
+  plate.fill({ color: 0x8cecf3, alpha: 0.16 });
+  for (const cap of caps) plate.poly(cap.slice(9, 14).flat(), false);
+  plate.stroke({ color: 0xcffaff, width: 1.35, alpha: 0.35 });
+  pondPlateContext = plate;
+  return plate;
 }
 
 function rippleArc(target, x, y, radiusX, radiusY, start, end, color, alpha) {
@@ -181,11 +229,14 @@ export function mountFishAnimation(
     return sprite;
   });
 
-  // Layer 3: a translucent water body above the fish, using asset metadata.
+  // Layer 3: preserve the habitat's original water colour under the clear tiles.
   const tint = new Graphics().poly(polygon).fill({ color: habitat.water.color, alpha: habitat.water.alpha });
   tint.label = 'fish-water-color';
   tint.eventMode = 'none';
-  surface.addChild(tint);
+  const plate = new Graphics(pondPlate());
+  plate.label = 'fish-water-plates';
+  plate.eventMode = 'none';
+  surface.addChild(tint, plate);
 
   // Layer 4: fine animated wave highlights, independent of the fish lifecycle.
   const waves = new Container();
@@ -203,12 +254,16 @@ export function mountFishAnimation(
     waves.addChild(graphics);
     return graphics;
   });
+  const glints = mountWaterGlints(waves, [
+    [117, 119], [246, 137], [52, 155], [190, 161], [266, 204],
+    [79, 216], [148, 242], [222, 263], [114, 276],
+  ]);
   let lastWaterFrame;
   parent.addChild(container);
 
   return {
     container,
-    environment: { scene, size: fishFrameSize, layers: { pond }, actors: [fishLayer, waves] },
+    environment: { scene, size: fishFrameSize, layers: { pond }, actors: [fishLayer, plate, waves] },
     update({ clock, now }) {
       const sample = sampleFishAnimation({ batch, clock, now });
       const texture = textures.stages[sample.stage][sample.idleFrame];
@@ -220,6 +275,7 @@ export function mountFishAnimation(
       const waterFrame = Math.floor(waterNow / waterFrameMs);
       if (waterFrame !== lastWaterFrame) {
         showRipples(rippleGraphics, ripples, bounds, rippleColor, waterFrame, waterNow);
+        glints.update(waterNow);
         lastWaterFrame = waterFrame;
       }
     },
