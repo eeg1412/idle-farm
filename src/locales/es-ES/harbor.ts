@@ -13,8 +13,6 @@ export default {
   busy: 'Elige una parcela libre',
   // 用途：港口产线移动完成提示（宽 260px，14px 字）｜上限：全角 18／半角 33
   moved: 'Línea trasladada',
-  // 用途：港口产线位置未变提示（宽 260px，14px 字）｜上限：全角 18／半角 33
-  unchanged: 'Primero mueve o gira la línea',
   // 用途：港口建造入口按钮（宽 88px，15px 字）｜上限：全角 5／半角 10
   build: 'Construir',
   // 用途：港口建造弹窗产线页签（宽 88px，15px 字）｜上限：全角 5／半角 10
@@ -37,11 +35,9 @@ export default {
   noSpace: 'No hay parcelas libres',
   // 用途：港口产线覆盖装饰预告（宽 260px，14px 字）｜上限：每行全角 18／半角 33，最多 2 行
   cover: 'Tapará el adorno',
-  // 用途：港口产线移走后恢复装饰说明（宽 260px，14px 字）｜上限：每行全角 18／半角 33，最多 2 行
-  coveredHint: 'Al mover la línea, volverás a ver el adorno original.',
   // 用途：港口建造弹窗装饰放置说明（宽 260px，14px 字）｜上限：每行全角 18／半角 33，最多 2 行
   decorHint: 'Toca una parcela libre o cambia un adorno. Evita las líneas.',
-  // 用途：港口装饰悬浮菜单收回按钮（宽约 62px，14px 字）｜上限：全角 4／半角 8
+  // 用途：港口放置面板收回按钮的无障碍名称（按钮只显示图标）｜上限：全角 4／半角 8
   retrieve: 'Guardar',
   // 用途：港口选择地块时装饰占用提示（宽 260px，14px 字）｜上限：全角 18／半角 33
   decorBusy: 'Elige una parcela sin adornos',

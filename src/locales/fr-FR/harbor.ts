@@ -13,8 +13,6 @@ export default {
   busy: 'Choisissez une parcelle libre',
   // 用途：港口产线移动完成提示（宽 260px，14px 字）｜上限：全角 18／半角 33
   moved: 'Ligne déplacée',
-  // 用途：港口产线位置未变提示（宽 260px，14px 字）｜上限：全角 18／半角 33
-  unchanged: 'Déplacez ou tournez la ligne',
   // 用途：港口建造入口按钮（宽 88px，15px 字）｜上限：全角 5／半角 10
   build: 'Construire',
   // 用途：港口建造弹窗产线页签（宽 88px，15px 字）｜上限：全角 5／半角 10
@@ -37,11 +35,9 @@ export default {
   noSpace: 'Aucune parcelle libre',
   // 用途：港口产线覆盖装饰预告（宽 260px，14px 字）｜上限：每行全角 18／半角 33，最多 2 行
   cover: 'Masquera la déco',
-  // 用途：港口产线移走后恢复装饰说明（宽 260px，14px 字）｜上限：每行全角 18／半角 33，最多 2 行
-  coveredHint: 'Déplacez la ligne pour revoir la décoration d’origine.',
   // 用途：港口建造弹窗装饰放置说明（宽 260px，14px 字）｜上限：每行全角 18／半角 33，最多 2 行
   decorHint: 'Touchez un terrain libre ou changez la déco. Évitez les lignes.',
-  // 用途：港口装饰悬浮菜单收回按钮（宽约 62px，14px 字）｜上限：全角 4／半角 8
+  // 用途：港口放置面板收回按钮的无障碍名称（按钮只显示图标）｜上限：全角 4／半角 8
   retrieve: 'Ranger',
   // 用途：港口选择地块时装饰占用提示（宽 260px，14px 字）｜上限：全角 18／半角 33
   decorBusy: 'Choisissez un terrain sans déco',

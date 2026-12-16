@@ -432,7 +432,7 @@ function batchUpgrade(ui, kind, targets) {
         dlg.refresh();
       },
     })), { style: 'production' });
-    if (quote) dlg.materialTable([{ id: 'coin', label: t('production.common.coin'), owned: dlg.w.coins, needed: quote.cost }], { style: 'balance' });
+    if (quote) coinCostRow(dlg, quote);
     dlg.text(t(isWorkshop(kind) ? 'production.batch.stationNote' : 'production.batch.facilityNote'), { muted: true });
     dialogButtons(dlg, t(pending ? 'production.common.upgrading' : 'production.common.confirmUpgrade'), async () => {
       if (pending || !quote?.affordable || !dlg.isActive()) return;
@@ -621,13 +621,18 @@ function chooseFacility(ui, kind, index) {
   });
 }
 
+// The coin price of a purchase or upgrade; the held coins show in the top bar.
+function coinCostRow(ui, quote) {
+  ui.row(t('production.common.coinCost'), compact(quote.cost), { icon: 'coin', tone: quote.affordable ? undefined : 'danger' });
+}
+
 const lineCapacity = (quote) => compact(quote.count) + ' / ' + compact(quote.limit);
 
 function purchaseFacility(ui, kind) {
   ui.dialog(() => purchaseLabel(kind), (dlg) => {
     const quote = facilityOffer(dlg.w, kind);
     if (!quote) return;
-    dlg.row(t('production.purchase.coinsOwnedNeeded'), compact(dlg.w.coins) + ' / ' + compact(quote.cost));
+    coinCostRow(dlg, quote);
     dlg.row(facilityName(kind), lineCapacity(quote), { noWrap: true });
     if (!quote.atLimit) dlg.row(t('production.purchase.countAfter'), compact(quote.count + 1));
     dialogButtons(dlg, t('harbor.pick'), () => dlg.placeOnMap(kind, quote.cost), !quote.affordable, undefined, purchaseReason(quote, dlg.w.coins, kind), 'confirm.purchase');
@@ -676,7 +681,7 @@ function improveFacility(ui, kind, index) {
         style: 'comparison', icon: facility.recipe,
       });
     }
-    dlg.materialTable([{ id: 'coin', label: t('production.common.coin'), owned: dlg.w.coins, needed: quote.cost }], { style: 'balance' });
+    coinCostRow(dlg, quote);
     dlg.text(t(facility.batch ? 'production.facilityDetail.upgradeNoteActive' : 'production.facilityDetail.upgradeNoteIdle'), { muted: true });
     dialogButtons(dlg, t(state.pending ? 'production.common.upgrading' : 'production.common.confirmUpgrade'), () => submit(dlg, 'upgradeFacility', [kind, index, selected.steps], null,
       t('production.common.upgradedTo', { level: compact(quote.target) }), {
@@ -892,7 +897,6 @@ function accelerate(ui, kind) {
     if (state.world !== dlg.w) quote(dlg.w);
     const { offer, amount, preview } = state;
     const usable = offer.maximum > 0n;
-    dlg.itemQuantity('time-capsule', t('production.capsule.name'), compact(offer.owned));
     dlg.stepper(compact(amount, 2, 10n ** 15n), () => choose(dlg, amount - capsuleStep), () => choose(dlg, amount + capsuleStep));
     dlg.buttons(capsuleShortcuts.map((shortcut) => {
       const target = shortcut === 'max' ? offer.maximum : shortcut;
@@ -1013,7 +1017,7 @@ function purchaseStation(ui, kind) {
   ui.dialog(title, (dlg) => {
     const quote = stationOffer(dlg.w, kind);
     if (!quote) return;
-    dlg.row(t('production.purchase.coinsOwnedNeeded'), compact(dlg.w.coins) + ' / ' + compact(quote.cost));
+    coinCostRow(dlg, quote);
     dlg.row(t('production.purchase.stationCount'), lineCapacity(quote), { noWrap: true });
     dialogButtons(dlg, t('harbor.pick'), () => dlg.placeOnMap(kind, quote.cost), !quote.affordable, undefined, purchaseReason(quote, dlg.w.coins), 'confirm.purchase');
   });
@@ -1048,7 +1052,7 @@ function improveStation(ui, kind, index) {
         to: t('production.common.pieces', { amount: compact(quote.output) }),
       }, { style: 'comparison', icon: item ? id : undefined });
     }
-    dlg.materialTable([{ id: 'coin', label: t('production.common.coin'), owned: dlg.w.coins, needed: quote.cost }], { style: 'balance' });
+    coinCostRow(dlg, quote);
     dlg.text(t(station.batch ? 'production.station.upgradeNoteActive' : 'production.station.upgradeNoteIdle'), { muted: true });
     dialogButtons(dlg, t(state.pending ? 'production.common.upgrading' : 'production.common.confirmUpgrade'), () => submit(dlg, 'upgradeStation', [kind, index, selected.steps], null,
       t('production.common.upgradedTo', { level: compact(quote.target) }), {
@@ -1066,12 +1070,11 @@ function requirementRows(ui, recipe, { withLinks = false, style, level = '1' }: 
   if (!recipe) return [];
   const requirements = stationRequirements(ui.w, recipe, BigInt(level));
   if (!requirements.length) return requirements;
-  ui.materialTable(requirements.map((row) => ({ ...row, label: itemName(row.id), marketRate: marketRate(ui.w, row.id) })), {
-    style, ownedLabel: t('hud.material.available'),
-  });
-  if (withLinks) for (const { id, owned, needed } of requirements) {
-    if (owned < needed) sourceButton(ui, id);
-  }
+  // withLinks: each material row opens that material's catalog entry, which shows its sources.
+  ui.materialTable(requirements.map((row) => ({
+    ...row, label: itemName(row.id), marketRate: marketRate(ui.w, row.id),
+    onClick: withLinks ? () => ui.go('图鉴', { id: row.id }) : undefined,
+  })), { style, ownedLabel: t('hud.material.available') });
   return requirements;
 }
 
@@ -1121,6 +1124,18 @@ function openSources(ui, requirements) {
   });
 }
 
+// A station's 3D view in its details: the same size as a facility's (facilityPreview).
+function stationPreview(ui, kind, index, id?) {
+  ui.feature(id ?? emptyStationArt[kind], (copy) => {
+    if (!id) {
+      copy.heading(emptySlotName(kind), { size: 18 });
+      return;
+    }
+    copy.heading(itemName(id), { size: 18, marketRate: marketRate(ui.w, id) });
+    copy.text(sourceList(catalog.items[id]), { fontSize: 13, muted: true });
+  }, { ratio: 0.23, align: 'center', linePreview: { kind, index } });
+}
+
 // `actions` (opened from a tile, which has no buttons of its own) adds the replace-recipe entry; `source`
 // is the page's source filter for the recipe choice.
 function stationDetails(ui, kind, index, compactMode = false, { actions = false, source = sources[0] } = {}) {
@@ -1140,7 +1155,7 @@ function stationDetails(ui, kind, index, compactMode = false, { actions = false,
         : orderLine(dlg.w, station.recipe) ? 'production.station.priorityOrder' : 'production.station.priorityNormal'),
       { help: dlg.pageHelp?.('priority', stationManagers[kind]) });
     if (item) {
-      dlg.item(id, itemName(id), sourceList(item), { marketRate: marketRate(dlg.w, id), linePreview: { kind, index } });
+      stationPreview(dlg, kind, index, id);
       priorityRow();
       // The dialog's yield float rises from the stock amount instead of the countdown.
       dlg.yieldAnchor({ type: 'station', kind, index });
@@ -1163,13 +1178,10 @@ function stationDetails(ui, kind, index, compactMode = false, { actions = false,
         }
         dlg.text(t(active ? 'production.station.nextMaterials' : 'production.station.materials'), { muted: true });
         const requirements = requirementRows(dlg, station.recipe, { withLinks: true, level: station.level });
-        if (compactMode && requirements.length && requirements.every(({ owned, needed }) => owned >= needed)) {
-          dlg.button(t('production.station.viewSources'), () => openSources(dlg, requirements));
-        }
         reserveButtons(dlg, requirements, kind);
       }
     } else {
-      dlg.item(emptyStationArt[kind], emptySlotName(kind), undefined, { linePreview: { kind, index } });
+      stationPreview(dlg, kind, index);
       priorityRow();
       stationProgress(dlg, active, kind, index, { yieldFloat: false });
     }
@@ -1326,8 +1338,9 @@ export function drawPlotChoices(dlg,plot,returnKind) {
     dlg.local.scroll = 0;
     dlg.refresh();
   }, {style:'segmented', sticky:true});
+  // The lines to build are choices: they follow the tabs instead of sitting at the dialog's bottom.
   const pairs = items => {
-    for (let i=0; i<items.length; i+=2) dlg.buttons(items.slice(i,i+2), {style:'production'});
+    for (let i=0; i<items.length; i+=2) dlg.buttons(items.slice(i,i+2), {style:'production', inline:true});
   };
   if (selected === 'decor') {
     const groups = Object.keys(decorationGroups);
@@ -1354,7 +1367,6 @@ export function drawPlotChoices(dlg,plot,returnKind) {
         onClick:()=>dlg.placeOnMap(kind,0n,plot,index),
       };
     }));
-    dlg.text(t('harbor.coveredHint'), {muted:true, fontSize:14});
     return;
   }
   const choice = kind => {
@@ -1369,5 +1381,4 @@ export function drawPlotChoices(dlg,plot,returnKind) {
     };
   };
   pairs(['C','L','F','M','I','P'].map(choice));
-  dlg.text(t('harbor.coveredHint'), {muted:true, fontSize:14});
 }

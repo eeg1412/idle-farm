@@ -43,8 +43,6 @@ export default {
     M: 'Mua mỏ',
     // 用途：料坊／工房页脚按钮与弹窗标题，place 为工位名｜上限：全角 8／半角 15
     station: 'Thêm {place}',
-    // 用途：购买弹窗行标签，金币持有与所需（15px，宽约 130px）｜上限：全角 8／半角 15
-    coinsOwnedNeeded: 'Vàng · Đang có / Cần',
     // 用途：购买设施弹窗行标签｜上限：全角 8／半角 15
     countAfter: 'Số lượng sau khi mua',
     // 用途：增设工位弹窗行标签｜上限：全角 8／半角 15
@@ -101,8 +99,8 @@ export default {
     pieces: '{amount} món',
     // 用途：份数（设施产出与库存）｜上限：全角 6／半角 11
     portions: '{amount} phần',
-    // 用途：升级弹窗金币余额表行名（15px，宽约 120px）｜上限：全角 8／半角 14
-    coin: 'Vàng',
+    // 用途：升级与购买弹窗的金币价格行名，行首附金币图标（15px，宽约 120px）｜上限：全角 8／半角 14
+    coinCost: "Vàng cần",
     // 用途：各处「升级」按钮（生产卡片三列约 80px，15px 字）｜上限：全角 5／半角 9
     upgrade: 'Nâng cấp',
     // 用途：设施／工位行标签「等级」（15px，宽约 130px）｜上限：全角 8／半角 15
@@ -436,8 +434,6 @@ export default {
     accelerating: 'Đang tăng tốc…',
     // 用途：加速弹窗标题，place 为加速对象名（18px，宽约 220px）｜上限：全角 12／半角 22
     title: 'Tăng tốc {place}',
-    // 用途：加速弹窗持有数量行名（15px，宽约 150px）｜上限：全角 10／半角 18
-    name: 'Viên nang thời không',
     // 用途：快捷按钮「最大」（四列约 60px，15px 字）｜上限：全角 4／半角 7
     max: 'Tối đa',
     // 用途：加速明细行标签（15px，宽约 130px）｜上限：全角 8／半角 15

@@ -231,8 +231,6 @@ export default {
     short: 'Zaman Kapsülü yetersiz',
   },
   summary: {
-    // 用途：订单页顶部数据行标题，左侧附胶囊图标（行标题区约 125px，15px 字）｜上限：全角 8／半角 15
-    capsules: 'Zaman Kapsülü',
     // 用途：订单页顶部数据行标题（行标题区约 152px，15px 字）｜上限：全角 10／半角 18
     quotaToday: 'Bugünkü Kota',
     // 用途：订单页顶部数据行标题｜上限：全角 10／半角 18

@@ -535,7 +535,6 @@ function challengeCooldownCard(cell, ui, cost) {
 
 export function renderOrders(ui) {
   const { active, acceptedHours, replaced } = ui.w.orders;
-  ui.row(t('orders.summary.capsules'), compact(ui.w.capsules ?? 0n), { icon: 'time-capsule' });
   ui.row(t('orders.summary.quotaToday'), t('orders.summary.used', { used: acceptedHours ?? 0, limit: highBudgetHours(ui.w) }));
   ui.row(t('orders.summary.replacedToday'), t('orders.summary.used', { used: replaced, limit: orderReplacementLimit(ui.w) }));
   const small = (ui.w.settings?.cardZoom?.orders ?? 0) === 1;

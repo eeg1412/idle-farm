@@ -634,7 +634,8 @@ function dispatch(name, ...args) {
   if (merchantActions.has(name) && (currentPage !== '行脚商' || !visible && !releasesHold)) {
     return Promise.resolve({ ok: false });
   }
-  if (name === 'claimEstateSurprise' && (!visible || currentPage !== '庄园')) {
+  // The map stays usable behind open pages, so a crate can be claimed from any page.
+  if (name === 'claimEstateSurprise' && !visible) {
     return Promise.resolve({ ok: false });
   }
   const anchorAt = performance.now();

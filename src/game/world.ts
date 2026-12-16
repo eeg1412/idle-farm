@@ -4,7 +4,7 @@ import { appraisalMultiplierBasisPoints, delegationMilliseconds, discount, facil
 import { coinScale } from './coin-scale.ts';
 import { achievementStatKeys, recordAchievementStat, recordDailyEvent } from './daily-task-pool.ts';
 import { synchronizeDailyTasks } from './daily-tasks.ts';
-import { newEstateSurprise } from './estate-surprise.ts';
+import { deferEstateSurprise, newEstateSurprise } from './estate-surprise.ts';
 import { expeditionStatus, newExpedition, resetExpeditionRun, synchronizeExpedition } from './expedition.ts';
 import { localCalendarDay, marketRate, marketUnitPrice, synchronizeMarket } from './market.ts';
 import { managerPassiveLevel, newManagers, resetManagerRun, synchronizeManagerCalendar } from './managers.ts';
@@ -381,6 +381,7 @@ export function newWorld(now = 0, accountSeed = now.toString(16).padStart(32, '0
 export function completeIntro(world) {
   if (world.introPending !== true) return false;
   world.introPending = false;
+  deferEstateSurprise(world);
   return true;
 }
 

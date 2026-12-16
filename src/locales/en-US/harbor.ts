@@ -4,7 +4,7 @@ export default {
   // Placement actions, up to 12 letters
   move: 'Move line', rotate: 'Rotate', place: 'Place', pick: 'Pick a spot',
   // Placement messages, up to 32 letters
-  busy: 'Choose a vacant plot', moved: 'Line moved', unchanged: 'Move or rotate the line first',
+  busy: 'Choose a vacant plot', moved: 'Line moved',
   // 用途：港口建造入口按钮（宽 88px，15px 字）｜上限：全角 5／半角 10
   build: 'Build',
   // 用途：港口建造弹窗产线页签（宽 88px，15px 字）｜上限：全角 5／半角 10
@@ -27,11 +27,9 @@ export default {
   noSpace: 'No plots available',
   // 用途：港口产线覆盖装饰预告（宽 260px，14px 字）｜上限：每行全角 18／半角 33，最多 2 行
   cover: 'Will cover decor',
-  // 用途：港口产线移走后恢复装饰说明（宽 260px，14px 字）｜上限：每行全角 18／半角 33，最多 2 行
-  coveredHint: 'Move the line away to reveal the original decor.',
   // 用途：港口建造弹窗装饰放置说明（宽 260px，14px 字）｜上限：每行全角 18／半角 33，最多 2 行
   decorHint: 'Tap an empty plot or tap decor to replace it. Avoid lines.',
-  // 用途：港口装饰悬浮菜单收回按钮（宽约 62px，14px 字）｜上限：全角 4／半角 8
+  // 用途：港口放置面板收回按钮的无障碍名称（按钮只显示图标）｜上限：全角 4／半角 8
   retrieve: 'Put away',
   // 用途：港口选择地块时装饰占用提示（宽 260px，14px 字）｜上限：全角 18／半角 33
   decorBusy: 'Choose a plot without decor',

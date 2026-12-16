@@ -560,6 +560,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // Separate lifetimes let a dialog slide over a page without restarting the page's entrance.
   let pageDrawer;
   let dialogDrawer;
+  // Closed drawers still sliding out: { layer, side, distance, from, started, above }.
+  const leavingDrawers = [];
+  // A map action waiting for the history return that closes the open page or dialog.
+  let mapActionAfterReturn;
   // The opaque sheet of the drawn dialog in frame coordinates.
   let modalCover;
   let nextDialogSampleAt = 0;
@@ -586,7 +590,6 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   let floatNode;
   let drawn;
   let estateMap;
-  let positionDecorationTools;
   let pendingPlacement;
   let retainedEstate;
   // New-estate introduction ({ stage: 'speech' | 'spotlight', session }) and task explanation
@@ -1413,7 +1416,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const faceHeight = Math.max(1, height - (options.segment ? 4 : 3));
     const contentHeight = Math.max(1, faceHeight - (options.compactLabel ? 2 : 4));
     const iconSize = Math.min(18, contentHeight);
-    const icon = options.icon && hasIcon(options.icon) && width >= 63 ? iconSize + 3 : 0;
+    // leadingIconSize: a larger leading icon than the label-sized one, e.g. the map's build button.
+    const leadSize = Math.min(options.leadingIconSize ?? iconSize, contentHeight);
+    const icon = options.icon && hasIcon(options.icon) && width >= 63 ? leadSize + 3 : 0;
     const trailing = options.trailingIcon && hasIcon(options.trailingIcon) ? iconSize + 4 : 0;
     const baseSize = options.emphasis ? 23 : 18;
     const midSize = Math.min(options.midIconSize ?? iconSize, contentHeight);
@@ -1460,7 +1465,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       const faceHeight = Math.max(1, height - (options.segment ? 4 : 3));
       const contentHeight = Math.max(1, faceHeight - (options.compactLabel ? 2 : 4));
       const iconSize = Math.min(18, contentHeight);
-      const icon = options.icon && hasIcon(options.icon) && width >= 63 ? iconSize + 3 : 0;
+      // leadingIconSize: a larger leading icon than the label-sized one, e.g. the map's build button.
+      const leadSize = Math.min(options.leadingIconSize ?? iconSize, contentHeight);
+      const icon = options.icon && hasIcon(options.icon) && width >= 63 ? leadSize + 3 : 0;
       const trailing = options.trailingIcon && hasIcon(options.trailingIcon) ? iconSize + 4 : 0;
       // midIcon + midText continue the label after it: label, icon, then midText on one line.
       const midSize = Math.min(options.midIconSize ?? iconSize, contentHeight);
@@ -1496,7 +1503,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         mark.eventMode = 'none';
         parent.addChild(mark);
       }
-      if (icon) drawImage(parent, options.icon, contentLeft + check, iconY, iconSize, iconSize);
+      if (icon) drawImage(parent, options.icon, contentLeft + check, faceY + (faceHeight - leadSize) / 2, leadSize, leadSize);
       if (mid && options.midTextAtClock) {
         // midTextAtClock(clock) keeps midText live on the per-frame countdown path; midText only sizes the
         // label. The label and the icon + midText group re-centre when the text changes (no check, leading
@@ -1945,19 +1952,56 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     returnToRecordedParent();
   }
 
+  // A map tap that opens something (a site, a line, the build menu, a chat or a move) while a page
+  // or dialog is open first closes all of it, then runs as from the bare map. A dialog that keeps
+  // itself open (a pending save) keeps the map action from running.
+  async function replaceWithMapAction(run) {
+    if (waiting || navigation?.returning) return;
+    if (current === homePage && !modal && !pendingModal) { run(); return; }
+    for (let shown = modal; shown; shown = shown.parentDialog) {
+      if (!availableDialog(shown) || !shown.onClose) continue;
+      if (await shown.onClose({ replace: true }) === false) return;
+    }
+    if (waiting || navigation?.returning) return;
+    coast = null;
+    pendingPageGuide = undefined;
+    pendingModal = undefined;
+    focusIndex = -1;
+    activateDialog(undefined);
+    if (current !== homePage) restoreContext(mapParent(pageParent));
+    mapActionAfterReturn = run;
+    returnToRecordedParent();
+    if (!navigation?.returning) flushMapAction();
+  }
+
+  function flushMapAction() {
+    const run = mapActionAfterReturn;
+    mapActionAfterReturn = undefined;
+    if (run && !waiting && current === homePage && !modal && !pendingModal) run();
+  }
+
+  // A page has a drawer to go back to when it was opened from another page, or from a dialog that is
+  // still available (a dialog on the map included: Back reopens it over the map).
   function hasParentDrawer() {
-    return Boolean(current !== homePage && pageParent && pageParent.page !== homePage &&
-      pageParent.epoch === navigationEpoch && Object.hasOwn(pages, pageParent.page));
+    return Boolean(current !== homePage && pageParent && pageParent.epoch === navigationEpoch &&
+      Object.hasOwn(pages, pageParent.page) && (pageParent.page !== homePage || availableDialog(pageParent.modal)));
+  }
+
+  // A page with its own steps (the catalog's item trail) goes back one step before leaving the page.
+  function canStepBack() {
+    return Boolean(current !== homePage && locals[current].canStepBack?.());
   }
 
   function backToParentDrawer() {
-    if (waiting || navigation?.returning || modal || pendingModal || !hasParentDrawer()) return;
+    if (waiting || navigation?.returning || modal || pendingModal) return;
+    const step = canStepBack();
+    if (!step && !hasParentDrawer()) return;
     if (developmentToolsEnabled) settingsTitleClicks = 0;
     coast = null;
     pendingPageGuide = undefined;
     applyingRoute = true;
     let moved;
-    try { moved = restoreContext(pageParent); }
+    try { moved = step && locals[current].onBack?.() || restoreContext(pageParent); }
     finally { applyingRoute = false; }
     if (moved) returnToRecordedParent();
   }
@@ -3544,25 +3588,32 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         const strip = linePreview && options.workshopStrip;
         const scene = Boolean(linePreview) || sceneKeys.has(id);
         const stacked = Boolean(strip) || width < 210 || scale() > 1.6;
+        // A dialog of a line opened from the map puts its move button under the line's 3D view; the
+        // view is then at least wide enough for the button's icon and label.
+        const move = linePreview && !strip && local.routeKey && local.lineMove?.kind === linePreview.kind &&
+          local.lineMove.index === linePreview.index ? local.lineMove : undefined;
+        const sideWidth = Math.floor(width * clamp(ratio, 0.16, 0.48));
         const artWidth = strip ? strip.width
-          : stacked ? Math.min(width, 135) : Math.floor(width * clamp(ratio, 0.16, 0.48));
+          : stacked ? Math.min(width, 135) : move ? Math.max(sideWidth, Math.min(124, Math.floor(width * 0.4))) : sideWidth;
         const artHeight = strip ? artWidth / workshopVisuals.stage.width * workshopVisuals.stage.height
           : Math.round(artWidth * (artAspect ?? (style === 'facility' || style === 'workshop' ? 1.08 : 1)));
         const artX = strip?.x ?? (stacked ? x + (width - artWidth) / 2 : x);
         const artTop = strip?.top ?? top;
+        const moveHeight = move ? 44 : 0;
+        const column = artHeight + (move ? 8 + moveHeight : 0);
         const drawX = stacked ? x : x + artWidth + 16;
-        const drawY = stacked ? artTop + artHeight + 8 : top;
+        const drawY = stacked ? artTop + column + 8 : top;
         const copy = new Container();
         parent.addChild(copy);
         const child = layoutUI(copy, drawX, drawY, width - (drawX - x), local, availableHeight,
           0, undefined, { headingClearance: options.headingClearance, observeScroll: options.observeScroll, viewport: options.viewport });
         draw(child);
         const copyHeight = child.bottom - top - rowGap;
-        const height = Math.max(artTop + artHeight - top, copyHeight);
+        const height = Math.max(artTop + column - top, copyHeight);
         // Side-by-side production cards share the same top edge even when a slot has no metrics.
         const lineLayout = !stacked && linePreview && options.lineLayout;
         if (!stacked && !lineLayout && (align === 'center' || style === 'upgrade')) copy.y = (height - copyHeight) / 2;
-        const artY = stacked || lineLayout ? artTop : top + (height - artHeight) / 2;
+        const artY = stacked || lineLayout ? artTop : top + (height - column) / 2;
         if (surface !== 'none' && !scene) panel(parent, artX, artY, artWidth, artHeight,
           surface === 'water' ? 0xc0ddd9 : palette.pale, null, 8);
         if (onClick && !waiting) {
@@ -3588,6 +3639,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         const imageHeight = artHeight - inset * 2;
         if (linePreview) {
           const art = lineArt(viewport, parent, linePreview, artX + inset, artY + inset, imageWidth, imageHeight);
+          if (move) buttonAt(parent, artX, artY + artHeight + 8, artWidth, moveHeight, move.label, move.run,
+            { icon: move.icon, leadingIconSize: 26, compactLabel: true });
           if (strip) {
             const { radius } = strip;
             const mask = inkGraphics().roundRect(0, 0, imageWidth, imageHeight + radius, radius).fill(0xffffff);
@@ -3958,17 +4011,25 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         if (!rows.length) return;
         if (title) ui.heading(title, { size: 21 });
         if (width < 195 || scale() > 1.5) {
+          // A row with onClick opens it with a tap on the whole row.
           for (const { id, label, owned, needed, marketRate, onClick } of rows) {
+            const start = cursor;
             ui.row(label ?? itemTitle(id), number(owned) + ' / ' + number(needed), {
               icon: id, marketRate, tone: owned < needed ? 'danger' : 'plain',
             });
-            if (onClick) ui.button(t('hud.material.viewSource'), onClick);
+            if (onClick && !waiting) {
+              const hit = inkGraphics();
+              parent.addChild(hit);
+              hitAt(hit, parent, x, start, width, Math.max(1, cursor - start - rowGap), onClick);
+            }
           }
           return;
         }
-        const featured = ['workshop', 'research', 'balance'].includes(style);
+        const featured = ['workshop', 'research'].includes(style);
         const nameWidth = Math.floor(width * (featured ? 0.52 : 0.44));
-        const amountWidth = (width - nameWidth) / 2;
+        // Rows with onClick end in a chevron that marks the row as a link.
+        const tail = rows.some((row) => row.onClick) ? 18 : 0;
+        const amountWidth = (width - nameWidth - tail) / 2;
         const top = cursor;
         const at = parent.children.length;
         const line = inkGraphics();
@@ -3994,6 +4055,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           a.y = cursor + (height - a.height) / 2;
           b.y = cursor + (height - b.height) / 2;
           c.y = cursor + (height - c.height) / 2;
+          if (onClick) drawImage(parent, 'chevron-right', x + width - tail, cursor + (height - 14) / 2, 14, 14);
           if (onClick && !waiting) {
             const hit = inkGraphics();
             parent.addChild(hit);
@@ -4720,7 +4782,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         const draw = descriptor.value;
         ui[name] = (...args) => {
           const topLevel = methodDepth === 0;
-          const footerButton = topLevel && (name === 'button' || name === 'buttons');
+          // `inline: true` keeps a choice list (not the dialog's own actions) in the content flow.
+          const inline = (name === 'button' ? args[2] : name === 'buttons' ? args[1] : undefined)?.inline;
+          const footerButton = topLevel && (name === 'button' || name === 'buttons') && !inline;
           if (topLevel && !footerButton) trailingButtons = [];
           const owner = parent;
           const layer = footerButton ? new Container() : undefined;
@@ -5515,31 +5579,48 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     previous.mask.destroy();
   }
 
+  // A line opened from the map shows a move button under its 3D view, so moving it does not depend
+  // on knowing the long press. The line's top-level dialogs carry it; dialogs opened over them do not.
+  function mappedLineDialog(kind, index) {
+    const move = { kind, index, icon: 'harbor-build', label: t('harbor.move'),
+      run: () => replaceWithMapAction(() => { estateMap?.launch(kind, index); requestRender(); }) };
+    let first = true;
+    return (title, draw, options: any = false) => {
+      const topLevel = first || !modal;
+      first = false;
+      if (!topLevel) return setDialog(title, draw, options);
+      const base = typeof options === 'object' && options ? options : { center: options };
+      return setDialog(title, draw, { ...base, lineMove: move });
+    };
+  }
+
   function openBuildMenu(plot?, returnKind?) {
     setDialog(() => t('harbor.build'), dlg => drawPlotChoices(dlg, plot, returnKind),
       { center: true, minHeight: 350, maxHeight: 510 });
   }
 
-  function drawDecorationTools(map, left, width, top, bottom) {
-    const tools = root.addChild(new Container({label:'decoration-controls'}));
-    const actions = [
-      [t('common.cancel'), map.cancel, 'harbor-cancel'],
-      [t('harbor.retrieve'), map.retrieve, 'harbor-retrieve'],
-      [t('harbor.rotate'), map.rotate, 'harbor-rotate'],
-      [t('common.confirm'), map.confirm, 'harbor-confirm'],
+  // Placing or moving a line or a decoration: one panel at the bottom, at most 512px wide and
+  // centered, with the item's name and icon buttons.
+  function drawPlacementPanel(map, left, width, bottom) {
+    const {kind,index,cost,pending,cover,decor}=map.edit;
+    const pw=Math.min(512,width), px=Math.round(left+(width-pw)/2), y=bottom-85;
+    panel(root,px,y,pw,81,palette.card,palette.border);
+    const details=decor?[t('harbor.'+kind)]:[
+      t((kind==='I'||kind==='P'?'production.stationName.':'production.facility.')+kind),
+      pending?t('harbor.free'):index<0?t('management.units.coins',{amount:compact(cost)}):t('harbor.move'),
     ];
-    const gap = 6, height = Math.min(46, Math.floor((width + gap) / actions.length) - gap);
-    const span = (height + gap) * actions.length - gap;
-    actions.forEach(([label, run, iconOnly], i) => {
-      buttonAt(tools, (height + gap) * i, 0, height, height, label, run,
-        { iconOnly, iconOnlySize: 38, touchSize: Math.min(48, height + gap) });
+    if(!decor&&cover)details.push(t('harbor.cover'));
+    textNode(root,details.join('  ·  '),px+6,y+6,pw-12,{size:16,weight:'750',wrap:false,align:'center'});
+    const actions=[
+      [t('common.cancel'),map.cancel,'harbor-cancel'],
+      ...(decor?[[t('harbor.retrieve'),map.retrieve,'harbor-retrieve']]:[]),
+      [t('harbor.rotate'),map.rotatable?map.rotate:undefined,'harbor-rotate'],
+      [decor?t('common.confirm'):t('harbor.place'),map.confirm,'harbor-confirm','gold'],
+    ];
+    const gap=6, bw=(pw-gap*(actions.length+1))/actions.length;
+    actions.forEach(([label,run,iconOnly,tone],i)=>{
+      buttonAt(root,px+gap+(bw+gap)*i,y+31,bw,43,label,run,{iconOnly,iconOnlySize:34,tone});
     });
-    positionDecorationTools = () => {
-      const anchor = map.decorationAnchor();
-      tools.position.set(Math.round(clamp(anchor.x - span / 2, left, left + width - span)),
-        Math.round(clamp(anchor.y - height, top, bottom - height)));
-    };
-    positionDecorationTools();
   }
 
   function estateArea(parent, geometry, researchReady, hasClaimableReturn) {
@@ -5585,9 +5666,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         resumeEdit,
         inIntro: () => Boolean(intro && current === homePage),
         blocked: () => !!(blockTap || waiting || openingBlocked() || !world || status?.busy ||
-          current !== homePage || modal || pendingModal || navigationMenu || intro || taskTalk || onboardingShown()),
+          navigationMenu || intro || taskTalk || onboardingShown()),
+        // A page or dialog is open: the map still pans, zooms and takes taps outside it, but
+        // its keys stay with the drawer and anything a tap opens replaces the open drawer.
+        covered: () => Boolean(current !== homePage || modal || pendingModal),
+        takeOver: replaceWithMapAction,
         openPlot: openBuildMenu,
-        openLine: (kind,index) => openMappedLine({w:world, local:locals[homePage], dialog:setDialog,
+        openLine: (kind,index) => openMappedLine({w:world, local:locals[homePage], dialog:mappedLineDialog(kind,index),
           currentWorld:()=>world, action, quietAction, refresh, float, toast},kind,index),
         ...geometry,
         ...presentation,
@@ -5600,8 +5685,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
             estateSurprise: world.estateSurprise, introPending: world.introPending,
             wallAnchorMs: Math.max(world.wallAnchorMs, Date.now()),
           })),
-          isBlocked: () => blockTap || waiting || openingBlocked() || modal || pendingModal || navigationMenu ||
-            onboardingShown() || document.hidden || status?.busy || current !== homePage,
+          isBlocked: () => blockTap || waiting || openingBlocked() || navigationMenu ||
+            onboardingShown() || document.hidden || status?.busy,
           async onClaim() {
             const surprise = world?.estateSurprise;
             if (!surprise) return { ok: false };
@@ -5635,8 +5720,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     estateMap = map;
     map.placeCanvas(layout);
     const interactive = bareEstatePage();
-    if (!interactive && body.eventMode !== 'none') map.pauseAnimations();
-    body.eventMode = interactive ? 'passive' : 'none';
+    // Open pages and dialogs neither pause the map nor take its input outside their own area.
+    body.eventMode = navigationMenu ? 'none' : 'passive';
     locals[homePage].scroll=0;
     if (pendingPlacement && interactive && !intro) {
       const {kind,cost,plot,index}=pendingPlacement;
@@ -5644,7 +5729,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       map.launch(kind,index,plot,cost);
     }
     // Configure time-dependent poses before the first composite after remounting.
-    const active = !document.hidden && current === homePage && !modal && !pendingModal;
+    const active = !document.hidden;
     const now = performance.now();
     if (resuming) map.update(now, active && openingScreen.complete && !offlineOpening, active);
     else map.prepareBuildings(now, active);
@@ -5891,16 +5976,23 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   function createDrawer(previous, key, top, dialog = false) {
     const { left, right, bottom } = layout.inset;
     const available = frame.width - left - right;
-    // Page drawers and dialogs are at most 725px wide. Landscape docks them on the left and slides
+    // Page drawers and dialogs are at most 512px wide. Landscape docks them on the left and slides
     // them in from the left edge; portrait centers them and slides them up from the bottom.
     const side = frame.width > frame.height;
-    const margin = side ? 0 : Math.max(0, Math.round((available - 560) * 0.12), Math.ceil((available - 725) / 2));
+    const margin = side ? 0 : Math.max(0, Math.round((available - 560) * 0.12), Math.ceil((available - 512) / 2));
     const x = left + margin;
-    const width = side ? Math.min(725, available) : available - 2 * margin;
+    const width = side ? Math.min(512, available) : available - 2 * margin;
     const distance = side ? x + width : frame.height - top;
+    // Docked on the left, the panel runs past the screen edge: its left corners stay off screen.
+    const edge = side ? -12 : x;
+    // The drawer's own area takes the taps there; outside it the map stays usable. The guard sits
+    // at the final position, so a tap in the drawer's area never reaches the map while it slides.
+    const guard = root.addChild(new Container({ label: dialog ? 'dialog-drawer-guard' : 'page-drawer-guard' }));
+    guard.eventMode = 'static';
+    guard.hitArea = new Rectangle(Math.max(0, edge), top, x + width - Math.max(0, edge), frame.height - top);
     const layer = root.addChild(new Container({ label: dialog ? 'dialog-drawer' : 'page-drawer' }));
     const fill = dialog ? palette.card : palette.paper;
-    panel(layer, x, top, width, frame.height - top + 12, fill, palette.border, 12);
+    panel(layer, edge, top, x + width - edge, frame.height - top + 12, fill, palette.border, 12);
     const header = 58;
     const bodyTop = top + header;
     const bodyHeight = Math.max(1, frame.height - bottom - bodyTop - 6);
@@ -5908,12 +6000,56 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const returning = dialog && previous?.key.parentDialog === key;
     // A page opened from, or returned to from, another page replaces the open drawer in place.
     const kept = same || (!dialog && Boolean(previous));
-    return { key, layer, x, top, width, distance, side, header, bodyTop, bodyHeight,
-      started: kept ? previous.started : undefined, settled: kept ? previous.settled : returning };
+    return { key, guard, layer, x, edge, top, width, distance, side, header, bodyTop, bodyHeight, dialog,
+      started: kept ? previous.started : undefined, settled: kept ? previous.settled : returning,
+      offset: kept ? previous.offset : returning ? 0 : distance };
   }
 
   function drawerMoving() {
     return Boolean((dialogDrawer && !dialogDrawer.settled) || (pageDrawer && !pageDrawer.settled));
+  }
+
+  // A drawer that closes slides back out the way it came. Its layer survives the rebuild that
+  // dropped it, inert, until it is off screen.
+  function retireDrawer(drawer, stays) {
+    if (!drawer || stays || drawer.layer.destroyed) return;
+    drawer.layer.removeFromParent();
+    drawer.layer.eventMode = 'none';
+    drawer.layer.interactiveChildren = false;
+    // A closing dialog slides out over whatever it leaves behind; a closing page under a dialog
+    // that opens at the same time stays below that dialog.
+    leavingDrawers.push({ layer: drawer.layer, side: drawer.side, distance: drawer.distance,
+      from: drawer.settled ? 0 : drawer.offset ?? drawer.distance, started: undefined, above: drawer.dialog });
+  }
+
+  function mountLeavingDrawers() {
+    for (const leaving of leavingDrawers) {
+      if (leaving.above) { root.addChild(leaving.layer); continue; }
+      const anchor = [dialogDrawer?.guard, dialogDrawer?.layer].find((node) => node?.parent === root);
+      if (anchor) root.addChildAt(leaving.layer, root.getChildIndex(anchor));
+      else root.addChild(leaving.layer);
+    }
+  }
+
+  function positionLeavingDrawers(now, visible) {
+    if (!leavingDrawers.length) return;
+    for (const leaving of leavingDrawers.slice()) {
+      if (visible) leaving.started ??= now;
+      const progress = !visible ? 1 : clamp((now - leaving.started) / 200, 0, 1);
+      const offset = Math.round(leaving.from + (leaving.distance - leaving.from) * progress ** 3);
+      if (leaving.side) leaving.layer.x = -offset;
+      else leaving.layer.y = offset;
+      if (progress < 1) continue;
+      leavingDrawers.splice(leavingDrawers.indexOf(leaving), 1);
+      if (!leaving.layer.destroyed) leaving.layer.destroy({ children: true });
+    }
+    markDirty();
+  }
+
+  function dropLeavingDrawers() {
+    for (const leaving of leavingDrawers.splice(0)) {
+      if (!leaving.layer.destroyed) leaving.layer.destroy({ children: true });
+    }
   }
 
   // All measurements, scroll bounds and guide targets use the final position. Only the outer
@@ -5925,6 +6061,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const offset = Math.round(drawer.distance * (1 - progress) ** 3);
     if (drawer.side) drawer.layer.x = -offset;
     else drawer.layer.y = offset;
+    drawer.offset = offset;
     drawer.settled = progress === 1;
     drawer.layer.eventMode = drawer.settled && (drawer !== pageDrawer || !modal) ? 'passive' : 'none';
     if (visible) markDirty();
@@ -5939,11 +6076,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (!moving && dialogDrawer) syncLinePreviews();
   }
 
-  function topBar({ layer: parent, x, top: y, width: w, header: height }, dialog?) {
+  function topBar({ layer: parent, x, edge, top: y, width: w, header: height }, dialog?) {
     const fill = dialog ? palette.green : palette.paper;
-    panel(parent, x + 1, y + 1, w - 2, height - 1, fill, null, 11);
-    panel(parent, x + 1, y + height - 12, w - 2, 12, fill, null, 0);
-    parent.addChild(inkGraphics().rect(x + 1, y + height - 1, w - 2, 1).fill(palette.line));
+    // The header band starts at the panel's own left edge (off screen when docked on the left).
+    const bandX = edge + 1;
+    const bandWidth = x + w - 1 - bandX;
+    panel(parent, bandX, y + 1, bandWidth, height - 1, fill, null, 11);
+    panel(parent, bandX, y + height - 12, bandWidth, 12, fill, null, 0);
+    parent.addChild(inkGraphics().rect(bandX, y + height - 1, bandWidth, 1).fill(palette.line));
     const titleRoom = Math.max(1, w - 112);
     const titleX = x + (w - titleRoom) / 2;
     const name = dialog ? (typeof dialog.title === 'function' ? dialog.title() : dialog.title) : pageLabel(current);
@@ -5954,7 +6094,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     });
     title.y = y + (height - title.height) / 2;
     // A page opened from another page returns to it; the close button closes the whole stack.
-    if (!dialog && hasParentDrawer()) {
+    if (!dialog && (hasParentDrawer() || canStepBack())) {
       buttonAt(parent, x + 6, y + (height - 48) / 2, 48, 48, t('common.back'), backToParentDrawer, { iconOnly: 'chevron-left' });
     }
     buttonAt(parent, x + w - 54, y + (height - 48) / 2, 48, 48, t('common.close'),
@@ -6150,7 +6290,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       recordRoute();
       requestRender();
     } else rememberContext();
-    trimImages();
+    // A drawer sliding out still shows its images; trim on a later rebuild.
+    if (!leavingDrawers.length) trimImages();
   }
 
   function cachedResearchReadyTabs(world) {
@@ -6187,7 +6328,6 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
 
   function build() {
-    positionDecorationTools = undefined;
     const { x, y, width, height, scale: zoom, inset } = layout;
     frame.width = width / zoom;
     frame.height = height / zoom;
@@ -6231,6 +6371,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         estateMap = undefined;
       }
     }
+    // A page drawer stays while a page is shown; a dialog stays unless it closes or returns to its parent.
+    retireDrawer(pageDrawer, Boolean(hasWorld && !isHome));
+    retireDrawer(dialogDrawer, Boolean(modal && hasWorld && dialogDrawer?.key.parentDialog !== modal));
+    for (const leaving of leavingDrawers) leaving.layer.removeFromParent();
     for (const child of root.removeChildren()) child.destroy({ children: true });
     controls = [];
     guideTrees = [];
@@ -6258,26 +6402,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     }
     if (hasWorld && isHome) {
       if (!estateMap.edit && !intro && !taskTalk && !onboardingShown() && !modal && !pendingModal && !navigationMenu) {
-        const bw = Math.min(120, w);
+        const bw = Math.min(132, w);
         buttonAt(root, left + w - bw, bottom - 55, bw, 48, t('harbor.build'), () => openBuildMenu(),
-          { icon: 'harbor-build', tone: 'gold', compactLabel: true, labelSize: 17, indicator: !!world.pendingLines?.length });
+          { icon: 'harbor-build', leadingIconSize: 34, tone: 'gold', compactLabel: true, labelSize: 17, indicator: !!world.pendingLines?.length });
       }
-      if (estateMap.edit?.decor && !modal && !pendingModal && !navigationMenu) {
-        drawDecorationTools(estateMap, left, w, inset.top + 54, bottom);
-      } else if (estateMap.edit && !modal && !pendingModal && !navigationMenu) {
-        const {kind,index,cost,pending,cover}=estateMap.edit;
-        const y=bottom-85;
-        panel(root,left,y,w,81,palette.card,palette.border);
-        const name=t((kind==='I'||kind==='P'?'production.stationName.':'production.facility.')+kind);
-        const costText=pending?t('harbor.free'):index<0?t('management.units.coins',{amount:compact(cost)}):t('harbor.move');
-        const details=[name,costText];
-        if(cover)details.push(t('harbor.cover'));
-        textNode(root,details.join('  ·  '),left+6,y+6,w-12,{size:16,weight:'750',wrap:false,align:'center'});
-        const bw=(w-24)/3;
-        buttonAt(root,left+6,y+31,bw,43,t('common.cancel'),estateMap.cancel);
-        buttonAt(root,left+12+bw,y+31,bw,43,t('harbor.rotate'),estateMap.rotate);
-        buttonAt(root,left+18+2*bw,y+31,bw,43,t('harbor.place'),estateMap.confirm,{tone:'gold'});
-      }
+      if (estateMap.edit && !modal && !pendingModal && !navigationMenu) drawPlacementPanel(estateMap, left, w, bottom);
     }
     if (hasWorld && !isHome) {
       pageDrawer = createDrawer(pageDrawer, current, menu.y);
@@ -6331,8 +6460,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       }
     }
 
-    // A map wish talk stays shown under the gift dialog it opened: drawn before the dialog, whose
-    // shade then takes every tap; the dialog's controls replace the talk's.
+    // A map wish talk stays shown under the gift dialog it opened: drawn before the dialog; the
+    // talk takes no taps and the map stays blocked while it is shown, so the dialog's controls
+    // replace the talk's.
     onboardingUnderModal = Boolean(modal && hasWorld && isHome && taskTalk?.wish && taskTalk.page === homePage);
     if (onboardingUnderModal) {
       onboardingMount = undefined;
@@ -6343,11 +6473,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (modal && hasWorld) {
       controls = menu.control ? [menu.control] : [];
       guideTrees = [];
-      // Invisible: the shade only takes the taps behind the dialog.
-      const shade = inkGraphics().rect(0, menu.y, frame.width, frame.height - menu.y)
-        .fill({ color: palette.dark, alpha: 0 });
-      shade.eventMode = 'static';
-      root.addChild(shade);
+      // No shade: outside the dialog the map stays usable (its own guard takes the taps inside).
       dialogDrawer = createDrawer(dialogDrawer, modal, menu.y, true);
       topBar(dialogDrawer, modal);
       const { layer, x, width, bodyTop, bodyHeight } = dialogDrawer;
@@ -6355,11 +6481,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       scrollArea(layer, x + 12, bodyTop + 8, width - 24, Math.max(1, bodyHeight - 12), modal, modal.draw,
         10, { captureFooter: true, backdrop: palette.card });
     } else dialogDrawer = undefined;
+    mountLeavingDrawers();
     if (!onboardingUnderModal) {
       onboardingMount = undefined;
       if (hasWorld) drawOnboarding();
     }
     positionDrawers(performance.now(), false);
+    positionLeavingDrawers(performance.now(), Boolean(hasWorld && !document.hidden));
     feedbackLayer = new Container();
     feedbackLayer.eventMode = 'passive';
     root.addChild(feedbackLayer);
@@ -6626,12 +6754,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     offlineOpening?.update(now, !needsRender && !pendingRender && !building);
     const gameShown = openingScreen.complete && !offlineOpening;
     positionDrawers(now, gameShown && !document.hidden && !status?.busy);
+    positionLeavingDrawers(now, gameShown && !document.hidden && !status?.busy);
     estateWeatherSession.update(now, !document.hidden && gameShown);
     if (!document.hidden && world && !status?.busy) {
       syncSceneTime(now);
       for (const update of visibleWeatherImages) update(now);
     }
-    audio.setRain?.(current === homePage && world && !status?.busy && gameShown && !document.hidden
+    audio.setRain?.(world && !status?.busy && gameShown && !document.hidden
       ? estateWeatherSession.rain : 0);
     if (onboardingMount) {
       // An explanation's manager starts rising only after the visible banner manager has sunk;
@@ -6698,12 +6827,12 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       }
     }
     if (estateMap) {
-      // Map effects and interactions stay independent of the scene's live render flag.
-      const mapActive = current === homePage && !document.hidden && !modal && !pendingModal;
+      // Map effects and interactions stay independent of the scene's live render flag. The map
+      // keeps running behind open pages and dialogs.
+      const mapActive = !document.hidden;
       const atmosphereActive = mapActive && gameShown && !status?.busy;
       const previewActive = liveLinePreviews.size > 0 && gameShown && !document.hidden && !status?.busy;
       if (estateMap.update(now, atmosphereActive, mapActive || previewActive)) {
-        positionDecorationTools?.();
         markDirty();
       }
     }
@@ -6732,6 +6861,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const syncRoute = () => {
       if (navigation.active?.hash !== browser.location.hash ||
           browser.history.state?.farmNavigation?.key !== navigation.active?.key) restoreRoute();
+      if (!navigation.returning) flushMapAction();
     };
     browser.addEventListener('popstate', syncRoute);
     browser.addEventListener('hashchange', syncRoute);
@@ -6756,6 +6886,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     destroyEstateArea();
     pageDrawer = undefined;
     dialogDrawer = undefined;
+    dropLeavingDrawers();
+    mapActionAfterReturn = undefined;
     drawn = undefined;
     navigationMenu = undefined;
     pendingModal = undefined;

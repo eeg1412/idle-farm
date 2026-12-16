@@ -182,8 +182,10 @@ function showResearchTree(ui, id) {
       },
     });
   }, {
-    // Closing first steps back through earlier middle recipes.
-    onClose: () => {
+    // Closing first steps back through earlier middle recipes; a map tap that replaces the
+    // dialog closes it at once.
+    onClose: ({ replace = false }: any = {}) => {
+      if (replace) return true;
       const previous = panel?.local.researchCenters;
       if (!previous?.length) return true;
       center(previous.pop());

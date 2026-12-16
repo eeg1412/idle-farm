@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {Kit,tierFor} from './bricks'
+import {Kit,release,tierFor} from './bricks'
 import {Backdrop} from './backdrop'
 import {Assembly} from './batches'
 import {Production,slot,tickLine} from './production'
@@ -78,6 +78,11 @@ export class Harbor {
  worldRef:any
  lastFrame=0
  marks=new T.Group()
+ private markerKey=''
+ private markerSpan=0
+ private markerX=0
+ private markerZ=0
+ private markerAngle=0
  probe=skylight(this.renderer)
  ghost:any
  current:any
@@ -97,15 +102,6 @@ export class Harbor {
   sh.camera.updateProjectionMatrix(); sh.bias=-.000074;sh.normalBias=.028;sh.radius=1.32
   this.rim.position.set(24,25,-36)
   this.scene.add(this.light,this.light.target,this.sky,this.rim)
-  // Only the current placement has a footprint. Empty plots have no
-  // permanent borders or crosses, even while moving a production line.
-  const marker=new Kit(),edge=(boardWidth-.21)/2
-  for(const side of [-1,1]){
-   marker.flat(0,.012,side*edge,boardWidth,.022,.21,0xffdf33)
-   marker.flat(side*edge,.012,0,.21,.022,boardWidth-.42,0xffdf33)
-  }
-  this.marks.add(marker.build(false))
-  this.marks.visible=false
   this.backdrop.fixed(this.land.root,this.houses.fixed.root,this.production.rigs.fixed.root)
   this.backdrop.live(this.land.moving,this.cars.root,this.fx.root,this.crew.root,this.flight.root,this.marks,this.houses.moving.root,this.production.rigs.moving.root)
   this.renderer.domElement.addEventListener('webglcontextlost',()=>{this.contextLost=true})
@@ -246,6 +242,7 @@ export class Harbor {
   this.worldRef=world
   if(!changed&&!changedDecor&&!this.production.changed(world))return
   this.ornaments=ornaments
+  this.markerKey=''
   this.parcels=arr
   this.production.index(arr)
   this.layoutDirty=true
@@ -264,8 +261,8 @@ export class Harbor {
    this.backdrop.invalidate();this.layoutDirty=true
   }
   this.current=edit
-  this.marks.visible=!!edit&&!edit.decor
-  if(this.marks.visible)this.marks.position.set(edit.x+boardOffset,0,edit.z+boardOffset)
+  this.markerKey=''
+  if(!edit)this.marks.children.slice().forEach(release)
   if(this.ghost && (!edit||this.ghost.kind!==edit.kind||this.ghost.recipe!==edit.recipe||!!this.placement!==!!edit.decor)){
    this.placement?.dispose();this.placement=undefined
    this.ghost.dispose();this.ghost=undefined
@@ -279,6 +276,38 @@ export class Harbor {
    }
   }
   this.flag=true
+ }
+ // While placing a line or a decoration, every plot in view where it can go
+ // shows a pale border and cross; the selected plot is yellow.
+ updateMarks(edit:any){
+  // Borders keep at least about 3 screen pixels, so the grid stays readable when zoomed out.
+  const line=Math.min(.7,Math.max(.21,3/this.scale))
+  const key=edit.x+','+edit.z+','+edit.turn+','+line.toFixed(2)
+  const span=Math.hypot(this.camera.right,this.camera.top/Math.sin(this.elevation))
+  if(this.markerKey===key&&span<=this.markerSpan&&this.markerAngle===this.angle&&
+     Math.hypot(this.cx-this.markerX,this.cz-this.markerZ)<9)return
+  this.markerSpan=span
+  this.markerAngle=this.angle;this.markerX=this.cx;this.markerZ=this.cz
+  this.markerKey=key
+  this.marks.children.slice().forEach(release)
+  const k=new Kit()
+  const cs=Math.cos(this.angle),sn=Math.sin(this.angle),up=Math.sin(this.elevation)
+  const edge=(boardWidth-line)/2
+  const cross=Math.min(1.2,Math.max(.45,2*line)),arm=Math.min(3.2,Math.max(1.8,4*cross))
+  for(const p of plots){
+   const dx=p.x-this.cx,dz=p.z-this.cz
+   if(Math.abs(dx*cs-dz*sn)>this.camera.right+16||Math.abs((dx*sn+dz*cs)*up)>this.camera.top+16)continue
+   const selected=p.x===edit.x&&p.z===edit.z
+   if(!selected&&!this.free(p,edit))continue
+   const x=p.x+boardOffset,z=p.z+boardOffset
+   const c=selected?0xffdf33:0xcdffbd
+   for(const s of [-1,1]){
+    k.flat(x,.012,z+s*edge,boardWidth,.022,line,c)
+    k.flat(x+s*edge,.012,z,line,.022,boardWidth-2*line,c)
+   }
+   k.flat(x,.012,z,arm,.022,cross,c);k.flat(x,.012,z,cross,.022,arm,c)
+  }
+  this.marks.add(k.build(false))
  }
  frame(now:number,clock:number,sample:any,rain:number,force=false){
   if(this.contextLost||(!force&&!this.flag&&now<this.needed))return false
@@ -358,6 +387,7 @@ export class Harbor {
    this.production.select(this.cx,this.cz,this.angle,this.elevation,c)
    this.renderedProjection=this.projection
   }
+  if(this.current)this.updateMarks(this.current)
   this.fx.tick(time,n,r,this.cx,this.cz,Math.max(this.w,this.h)/this.scale,this.scale,c)
   this.land.tick(time,n,r)
   const driving=this.cars.tick(time,n,c,this.scale)

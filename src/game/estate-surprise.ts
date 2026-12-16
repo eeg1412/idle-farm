@@ -48,6 +48,16 @@ export function clampEstateSurpriseReady(world) {
   return true;
 }
 
+// A new farm's first balloon crate comes one cooldown (10–15 minutes) after the introduction ends,
+// like every later one, not the moment the map opens.
+export function deferEstateSurprise(world) {
+  syncEstateSurpriseDay(world);
+  const state = world.estateSurprise ?? normalizeEstateSurprise(world);
+  const uniformBelow = accountRandom(world.accountSeed, 'estate-surprise-first', BigInt(state.sequence));
+  const cooldownMs = estateSurpriseCooldownMinMs + Number(uniformBelow(cooldownSecondChoices)) * 1000;
+  world.estateSurprise = { ...state, readyAtMs: Math.max(state.readyAtMs, world.wallAnchorMs + cooldownMs) };
+}
+
 export function canSpawnEstateSurprise(world) {
   const state = world.estateSurprise;
   return world.introPending !== true && !!state && state.claimed < estateSurpriseDailyCap &&

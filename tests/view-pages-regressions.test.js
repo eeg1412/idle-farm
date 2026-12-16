@@ -166,7 +166,7 @@ test('farm batch upgrades quote all chosen plots and only submit after confirmat
   dialog.click('+5');
   dialog = management.dialog('批量升级');
   const expected = batchUpgradeOffer(world, 'C', [0, 1], 5n);
-  assert.ok(dialog.find('materialTable', (rows) => rows[0].needed === expected.cost));
+  assert.ok(dialog.find('row', (label, value, options) => label === '所需金币' && options.icon === 'coin' && value === compact(expected.cost)));
   dialog.ui.action = (...args) => { dialog.calls.push(['action', args]); return true; };
   dialog.ui.isActive = () => true;
   dialog.ui.currentWorld = () => world;

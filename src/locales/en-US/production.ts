@@ -45,8 +45,6 @@ export default {
     M: "Buy Mine",
     // 用途：料坊／工房页脚按钮与弹窗标题，place 为工位名｜上限：全角 8／半角 15
     station: "Add {place}",
-    // 用途：购买弹窗行标签，金币持有与所需（15px，宽约 130px）｜上限：全角 8／半角 15
-    coinsOwnedNeeded: "Coins · Owned / Needed",
     // 用途：购买设施弹窗行标签｜上限：全角 8／半角 15
     countAfter: "Count After Purchase",
     // 用途：增设工位弹窗行标签｜上限：全角 8／半角 15
@@ -103,8 +101,8 @@ export default {
     pieces: "{amount} units",
     // 用途：份数（设施产出与库存）｜上限：全角 6／半角 11
     portions: "{amount} portions",
-    // 用途：升级弹窗金币余额表行名（15px，宽约 120px）｜上限：全角 8／半角 14
-    coin: "Coins",
+    // 用途：升级与购买弹窗的金币价格行名，行首附金币图标（15px，宽约 120px）｜上限：全角 8／半角 14
+    coinCost: "Coins needed",
     // 用途：各处「升级」按钮（生产卡片三列约 80px，15px 字）｜上限：全角 5／半角 9
     upgrade: "Upgrade",
     // 用途：设施／工位行标签「等级」（15px，宽约 130px）｜上限：全角 8／半角 15
@@ -438,8 +436,6 @@ export default {
     accelerating: "Fast-forwarding…",
     // 用途：加速弹窗标题，place 为加速对象名（18px，宽约 220px）｜上限：全角 12／半角 22
     title: "Fast Forward · {place}",
-    // 用途：加速弹窗持有数量行名（15px，宽约 150px）｜上限：全角 10／半角 18
-    name: "Time Capsules",
     // 用途：快捷按钮「最大」（四列约 60px，15px 字）｜上限：全角 4／半角 7
     max: "Max",
     // 用途：加速明细行标签（15px，宽约 130px）｜上限：全角 8／半角 15

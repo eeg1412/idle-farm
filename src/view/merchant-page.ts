@@ -217,12 +217,10 @@ function tradeFooter(ui, editor) {
   const blocked = unavailable(offer, ui.w.coins);
   ui.footer((footer) => {
     footer.row(t(`merchant.trade.summary.${side}`, { pieces: pieces(offer.count) }), coins(offer.total), compactRow);
+    // A purchase has no note unless it is blocked; the held coins show in the top bar.
     if (blocked) footer.text(blocked, note);
-    else if (buy) footer.text(t('merchant.trade.balance', { coins: coins(ui.w.coins) }), note);
-    else if (preview) footer.text(t('merchant.trade.release'), note);
-    else if (editor.holdPending) footer.text(t('merchant.trade.reserving'), note);
-    else if (!editor.holdReady) footer.text(t('merchant.trade.reserveFailed'), note);
-    else footer.text(t('merchant.trade.reserved', { pieces: pieces(offer.count) }), note);
+    else if (!buy) footer.text(preview ? t('merchant.trade.release') : editor.holdPending ? t('merchant.trade.reserving')
+      : !editor.holdReady ? t('merchant.trade.reserveFailed') : t('merchant.trade.reserved', { pieces: pieces(offer.count) }), note);
     if (changed) {
       const detail = quote.unitPrice !== offer.unitPrice ? t('merchant.trade.newPrice', { price: coins(offer.unitPrice) }) :
         affectsReserve ? t('merchant.trade.reserveChanged') : '';
@@ -296,7 +294,6 @@ export function renderMerchant(ui) {
   const status = merchantStatus(ui.w);
   const tab = tabKeys.includes(ui.local.tab) ? ui.local.tab : '远征';
   // All three tabs always show; a tab whose feature is not open yet shows its own gate card.
-  ui.row(t('merchant.balance'), coins(ui.w.coins), { ...compactRow, icon: 'coin' });
   ui.tabs(tabKeys.map((key) => ({ key, label: tabLabel(key) })), tab, ui.switchMerchantTab,
     { style: 'framed', sticky: true, indicatorTabs: expeditionRewardReady(ui.w) ? new Set(['远征']) : undefined });
   if (tab === '远征') {

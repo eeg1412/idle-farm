@@ -45,6 +45,10 @@ export function harborFactory(){
   const gh=Math.max(18,Math.min(20,Math.round(W*.05)))
   let presentation=opts,lastFrame=0,edit=null,active=true
   const gate=()=>!active||blocked()||parent.destroyed||!parent.parent
+  // A page or dialog is open over the map. Panning, zooming and taps outside it still work; a tap
+  // that opens something closes the open page or dialog first.
+  const covered=()=>!!opts.covered?.()
+  const takeOver=(run:()=>void)=>covered()&&opts.takeOver?opts.takeOver(run):run()
   const pins=scene.buildings.map((b,i)=>{
    const {id}=b
    const cell=indicators.addChild(new Container({label:'estate-indicator-'+id}))
@@ -140,15 +144,7 @@ export function harborFactory(){
    const x=edit.x+boardOffset,z=edit.z+boardOffset
    const v=scene.project(x,0,z)
    if(v.x<45||v.x>W-45||v.y<hudBottom+62||v.y>H-135)scene.focus(x,z)
-   if(decor)makeRoomForTools()
    markDirty()
-  }
-  function makeRoomForTools(){
-   const {y}=scene.decorationAnchor()
-   if(y>=hudBottom+56)return
-   const ground=scene.project(edit.x+boardOffset,0,edit.z+boardOffset)
-   const shift=Math.min(hudBottom+56-y,H-ground.y-32)
-   if(shift>0)scene.pan(0,shift)
   }
   function cancel(){edit=null;taskHint?.position();scene.place(null);opts.refresh()}
   async function retrieve(){
@@ -169,10 +165,11 @@ export function harborFactory(){
    if(edit.origin&&scene.ornamentAt(plot)&&!scene.parcels.some(p=>p.x===plot.x&&p.z===plot.z))return t('harbor.decorBusy')
    return t('harbor.occupied')
   }
+  // A line that has not been placed yet (a new purchase or a pending line) has no turn to change.
+  const rotatable=(e:any)=>!!e&&(e.decor||(e.index>=0&&!e.pending))
   function rotate(){
-   if(!edit)return
+   if(!rotatable(edit))return
    edit={...edit,turn:(edit.turn+1)%4};scene.place(edit)
-   if(edit.decor)makeRoomForTools()
    markDirty()
   }
   async function confirm(){
@@ -189,8 +186,9 @@ export function harborFactory(){
     opts.toast(t('harbor.placed'))
     return
    }
+   // Confirming a line left where it was simply ends the move.
    if(index>=0&&scene.parcels.some(p=>p.kind===kind&&p.index===index&&p.x===x&&p.z===z&&p.turn===turn)){
-    opts.toast(t('harbor.unchanged'));return
+    cancel();return
    }
    const id=index<0?(getWorld().facilities[kind]??getWorld().stations[kind]).length:index
    if(!await opts.action('placeBrick',kind,index,x,z,turn,null,cost))return
@@ -202,12 +200,14 @@ export function harborFactory(){
   }
   function tap(x:number,y:number,startedOnTask:boolean){
    if(gate())return
+   // A move in progress stays as it is while a page or dialog is open.
+   if(edit&&covered())return
    const bubble=y>=hudBottom&&wishes.bubbleAt(x,y)
-   if(!edit&&bubble){opts.onManagerTap(bubble);return}
-   if(!edit&&taskHint?.hit(x,y)){opts.onOpen('tasks');return}
+   if(!edit&&bubble){takeOver(()=>opts.onManagerTap(bubble));return}
+   if(!edit&&taskHint?.hit(x,y)){takeOver(()=>opts.onOpen('tasks'));return}
    if(startedOnTask||y<hudBottom)return
    const hint=pins.find(p=>p.hit(x,y))
-   if(!edit&&hint){opts.onOpen(hint.id);return}
+   if(!edit&&hint){takeOver(()=>opts.onOpen(hint.id));return}
    const pick:any=scene.pick(x,y)
    if(edit){
     if(!pick.plot)return
@@ -215,21 +215,24 @@ export function harborFactory(){
     const cover=!!scene.ornamentAt(pick.plot)
     const refresh=cover!==edit.cover
     edit={...edit,x:pick.plot.x,z:pick.plot.z,cover};scene.place(edit);markDirty()
-    if(edit.decor)makeRoomForTools()
     if(refresh&&!edit.decor)opts.refresh()
-   }else if(pick.type==='house')opts.onOpen(pick.id)
+   }else if(pick.type==='house')takeOver(()=>opts.onOpen(pick.id))
    else if(pick.type==='parcel')void surprise.claim()
    else if(pick.type==='person'){
     const {role,gender,activity,id}=pick.p
-    opts.onManagerTap({role,gender,activity,raining:scene.rain>.5,wish:wishes.shownItem(id)})
+    const manager={role,gender,activity,raining:scene.rain>.5,wish:wishes.shownItem(id)}
+    takeOver(()=>opts.onManagerTap(manager))
    }
-   else if(pick.type==='line')opts.openLine(pick.p.kind,pick.p.index)
+   else if(pick.type==='line'){const {kind,index}=pick.p;takeOver(()=>opts.openLine(kind,index))}
    else if(pick.type==='empty'){
     const ornament=scene.ornamentAt(pick.plot)
-    if(!ornament){opts.openPlot(pick.plot);return}
-    begin(ornament.kind,-1,pick.plot,0n,{...ornament})
-    opts.refresh()
+    if(!ornament){takeOver(()=>opts.openPlot(pick.plot));return}
+    takeOver(()=>startMove(ornament.kind,-1,pick.plot,0n,{...ornament}))
    }
+  }
+  function startMove(kind,index=-1,preferred=null,cost=0n,origin=null){
+   begin(kind,index,preferred,cost,origin)
+   opts.refresh()
   }
   const pointers=new Map<number,any>()
   let skip=false,longPress
@@ -245,7 +248,12 @@ export function harborFactory(){
    if(!edit&&!onTask&&pos.y>hudBottom)longPress=setTimeout(()=>{
     if(gate()||skip||!pointers.has(e.pointerId)||taskHint?.hit(pos.x,pos.y))return
     const hit:any=scene.pick(pos.x,pos.y)
-    if(hit.type==='line'){skip=true;begin(hit.p.kind,hit.p.index);opts.refresh()}
+    // A long press moves a line or a decoration alike.
+    if(hit.type==='line'){skip=true;const {kind,index}=hit.p;takeOver(()=>startMove(kind,index))}
+    else if(hit.type==='empty'){
+     const ornament=scene.ornamentAt(hit.plot)
+     if(ornament){skip=true;takeOver(()=>startMove(ornament.kind,-1,hit.plot,0n,{...ornament}))}
+    }
    },500)
   })
   surface.on('globalpointermove',e=>{
@@ -273,7 +281,7 @@ export function harborFactory(){
    scene.magnify(Math.exp(-Math.max(-160,Math.min(e.deltaY,160))*.0018),v.x,v.y)
   })
   function keyboard(e){
-   if(gate()||e.ctrlKey||e.metaKey||e.altKey)return
+   if(gate()||covered()||e.ctrlKey||e.metaKey||e.altKey)return
    const keys={a:()=>scene.pan(50,0),d:()=>scene.pan(-50,0),w:()=>scene.pan(0,50),s:()=>scene.pan(0,-50),
     home:()=>scene.home(),'+':()=>scene.magnify(1.24),'=':()=>scene.magnify(1.24),'-':()=>scene.magnify(1/1.24),
     r:()=>{if(edit)rotate();else scene.targetAngle+=Math.PI/2},...(edit?{escape:cancel}:{})}
@@ -311,7 +319,7 @@ export function harborFactory(){
    scene.place(edit)
   }
   position()
-  return {placeCanvas,launch:begin,cancel,rotate,confirm,retrieve,get edit(){return edit},
+  return {placeCanvas,launch:begin,cancel,rotate,confirm,retrieve,get edit(){return edit},get rotatable(){return rotatable(edit)},
    decorationAnchor:()=>scene.decorationAnchor(),decorationPreview:preview,
    linePreview:cards.mount,
    home(){scene.home();markDirty()},

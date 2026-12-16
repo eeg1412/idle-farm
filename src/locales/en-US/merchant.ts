@@ -118,8 +118,6 @@ export default {
   coins: "{amount} Coins",
   // 用途：金币不足时的差额提示（货架卡灰字 13px、按钮红色原因浮字 15px，宽约 284px），amount 为缩写数字｜上限：全角 18／半角 34
   coinShortfall: "Need {amount} more Coins",
-  // 用途：顶部金币余额行标题，左侧附金币图标（行标题区约 125px，16px 字）｜上限：全角 7／半角 14
-  balance: "Coin Balance",
   // 用途：尚无批次时的空状态标题（卡内文字宽 276px，15px 粗体）｜上限：全角 18／半角 33
   empty: "No stock yet.",
   tab: {
@@ -219,8 +217,6 @@ export default {
       // 用途：同上｜上限：全角 8／半角 16
       sell: "Sell {pieces}",
     },
-    // 用途：成交底栏灰字，coins 为金币文字（284px，13px 字）｜上限：每行全角 21／半角 39，最多 2 行
-    balance: "Enough Coins · Balance {coins}",
     // 用途：成交底栏灰字（拖动滑杆时）｜上限：每行全角 21／半角 39，最多 2 行
     release: "Release to confirm quantity",
     // 用途：成交底栏灰字｜上限：每行全角 21／半角 39，最多 2 行

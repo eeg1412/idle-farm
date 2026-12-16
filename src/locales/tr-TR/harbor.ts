@@ -13,8 +13,6 @@ export default {
   busy: 'Boş bir alan seç',
   // 用途：港口产线移动完成提示（宽 260px，14px 字）｜上限：全角 18／半角 33
   moved: 'Hat taşındı',
-  // 用途：港口产线位置未变提示（宽 260px，14px 字）｜上限：全角 18／半角 33
-  unchanged: 'Önce hattı taşı veya döndür',
   // 用途：港口建造入口按钮（宽 88px，15px 字）｜上限：全角 5／半角 10
   build: 'İnşa et',
   // 用途：港口建造弹窗产线页签（宽 88px，15px 字）｜上限：全角 5／半角 10
@@ -37,11 +35,9 @@ export default {
   noSpace: 'Boş arazi yok',
   // 用途：港口产线覆盖装饰预告（宽 260px，14px 字）｜上限：每行全角 18／半角 33，最多 2 行
   cover: 'Süsün üstünü örtecek',
-  // 用途：港口产线移走后恢复装饰说明（宽 260px，14px 字）｜上限：每行全角 18／半角 33，最多 2 行
-  coveredHint: 'Hattı taşıdığında önceki süs yeniden görünür.',
   // 用途：港口建造弹窗装饰放置说明（宽 260px，14px 字）｜上限：每行全角 18／半角 33，最多 2 行
   decorHint: 'Boş alana dokun veya süsü değiştir. Hatlara süs koyma.',
-  // 用途：港口装饰悬浮菜单收回按钮（宽约 62px，14px 字）｜上限：全角 4／半角 8
+  // 用途：港口放置面板收回按钮的无障碍名称（按钮只显示图标）｜上限：全角 4／半角 8
   retrieve: 'Topla',
   // 用途：港口选择地块时装饰占用提示（宽 260px，14px 字）｜上限：全角 18／半角 33
   decorBusy: 'Süssüz boş bir alan seç',

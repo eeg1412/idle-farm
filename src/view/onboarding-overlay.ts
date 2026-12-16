@@ -226,9 +226,11 @@ export function mountOnboardingOverlay(parent, {
     const referenceScale = inkSpan / Math.max(1, referenceArt.inkRight - referenceArt.inkLeft);
     const scale = referenceScale * (referenceArt.height / art.height);
     const portraitHeight = art.height * scale;
-    // Center the portrait and bubble together in the leftmost part of the safe area.
-    const contentWidth = Math.min(width - insetLeft - insetRight, managerMaxWidth);
-    const contentCenter = insetLeft + contentWidth / 2;
+    // Center the portrait and bubble together in the safe area.
+    const safeWidth = width - insetLeft - insetRight;
+    const contentWidth = Math.min(safeWidth, managerMaxWidth);
+    const contentLeft = insetLeft + (safeWidth - contentWidth) / 2;
+    const contentCenter = contentLeft + contentWidth / 2;
     const portraitX = contentCenter - (art.inkLeft + art.inkRight) / 2 * scale;
     const faceX = portraitX + art.faceX * scale;
     // The half-length portrait's lower edge stays below the canvas's bottom edge.
@@ -251,7 +253,7 @@ export function mountOnboardingOverlay(parent, {
     const marginRight = Math.max(12, 16 - insetRight);
     const room = contentWidth - marginLeft - marginRight;
     const bubbleWidth = Math.max(80, Math.min(room, 420));
-    const bubbleX = insetLeft + marginLeft + (room - bubbleWidth) / 2;
+    const bubbleX = contentLeft + marginLeft + (room - bubbleWidth) / 2;
     const wordsHeight = lineHeight * 4 + 20;
     const extraWidth = bubbleWidth - 20;
     const extraHeight = extra ? Math.max(0, Math.ceil(extra.measure(extraWidth))) : 0;

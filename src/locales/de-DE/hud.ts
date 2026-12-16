@@ -53,8 +53,6 @@ export default {
     available: 'Verfügbar',
     // 用途：材料表「所需」列表头（列宽约 68px，13px 字）｜上限：全角 5／半角 9
     needed: 'Bedarf',
-    // 用途：窄屏材料行下方的整行按钮（文字区约 180px，18px 字）｜上限：全角 10／半角 18
-    viewSource: 'Quelle anzeigen',
   },
   recovery: {
     // 用途：启动／存档恢复页标题，未提供状态标题时（内容宽约 304px，22px 字）｜上限：全角 13／半角 25

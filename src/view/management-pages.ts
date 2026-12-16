@@ -656,6 +656,8 @@ function renderCatalogDetail(ui, id) {
 }
 
 export function renderCatalog(ui) {
+  // The drawer's back button steps back through the item trail before it leaves the catalog.
+  ui.local.canStepBack = () => Boolean(ui.local.catalogId && (ui.local.catalogTrail?.length || ui.local.catalogListParent));
   if (ui.local.id && catalog.items[ui.local.id]) {
     ui.local.catalogId = ui.local.id;
     ui.local.catalogTrail = [];
