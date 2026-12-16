@@ -2,6 +2,7 @@
 // work excursions, the mine cart cycle and the workshop smoke level.
 import routes from '../content/estate-manager-routes.json' with { type: 'json' };
 import { estateManagerActionDuration, estateManagerWaterStops } from '../../assets/source/art/estate-managers/actions.mjs';
+import { inspectionKind, maxInspectionSeconds, planInspection, type Parcel } from './inspection-trip.ts';
 
 const inboundSeconds = 2;
 const insideSeconds = 1;
@@ -19,7 +20,9 @@ export function workshopSmokeLevel(clock: any, shift: any) {
   const fadeInAt = shift.start - smokeLeadSeconds * rate;
   const fadeOutAt = Math.max(shift.end, shift.homeAt) + smokeHoldSeconds * rate;
   const fade = smokeFadeSeconds * rate;
-  const level = Math.max(0, Math.min(1, (clock.second - fadeInAt) / fade, (fadeOutAt + fade - clock.second) / fade));
+  const previousFade = (shift.overnightHomeAt ?? -Infinity) + smokeHoldSeconds * rate + fade;
+  const level = clamp(Math.max((previousFade - clock.second) / fade,
+    Math.min((clock.second - fadeInAt) / fade, (fadeOutAt + fade - clock.second) / fade)), 0, 1);
   return level * level * (3 - 2 * level);
 }
 
@@ -34,8 +37,9 @@ const workEdgeRest = 0.22;
 const workplaceJoinTolerance = 0.01;
 const sameWorkPointDistance = 0.000001;
 const minimumLegLength = 0.000001;
-// Each ordinary outing carries the role's tools and works with this probability.
+// Prepare the usual work option independently; an available inspection takes priority.
 const workChance = 0.5;
+const inspectionChance = 2 / 3;
 const minimumDestinationPause = 1;
 const maximumDestinationPause = 2;
 const herdTravelSeconds = 4.2;
@@ -45,6 +49,11 @@ const herdEntryClearance = 0.65;
 const mineHoldSeconds = 2.5;
 const mineHoldPhase = mineHoldSeconds / estateMineCycleSeconds;
 const minute = 60;
+// A two-stop loop spans at most 2 * (336 + 414) studs before detours.
+// Budget ~13 min at the slowest pace plus 7 min for aisles and traffic,
+// then allow for the full stay at both stops.
+// This only bounds catch-up work. A running inspection has no time limit.
+const inspectionLookback = 20 * minute + 2 * maxInspectionSeconds;
 const hour = 60 * minute;
 const civilDaySeconds = 24 * hour;
 
@@ -423,9 +432,9 @@ function buildCartWindows(outings, shift) {
   for (const outing of outings) {
     const { start, departure, passageTime, approach, finish } = outing;
     runUntil(start + departure - clearanceSeconds);
-    availableFrom = start + departure + passageTime + clearanceSeconds;
+    availableFrom = Math.max(shift.start, start + departure + passageTime + clearanceSeconds);
     runUntil(start + approach - clearanceSeconds);
-    availableFrom = start + finish + clearanceSeconds;
+    availableFrom = Math.max(shift.start, start + finish + clearanceSeconds);
   }
   runUntil(shift.end);
   return windows;
@@ -766,7 +775,14 @@ export function harborRoutine(id: string, sessionSeed: number) {
   }
   const restActions = { tasks: 'write', orders: 'write', warehouse: 'carry', research: 'inspect',
     processing: 'tinker', refining: 'inspect', mine: 'dig' };
+  const canInspect = inspectionKind(id) !== undefined;
+  const outsideAfter = (5.5 - inside.z) / speed;
+  const homeClearance = Math.max(doorSettles, bay ? 2 * rig.indoorPath.total / speed : 0);
   let day, rate, schedule;
+  // Only the current outing owns a route. The day keeps lightweight timing windows.
+  let inspection: ReturnType<typeof reserveInspection> | undefined;
+  let lastHome = -Infinity;
+  let nextInspection = 0;
   function plan(clock) {
     day = clock.dayKey;
     rate = clock.rate ?? 1;
@@ -777,6 +793,62 @@ export function harborRoutine(id: string, sessionSeed: number) {
       scheduleWorkExcursions(rig, schedule, randomForDay(sessionSeed, id + '/work', day), rate === 1);
     }
     if (bay) schedule.indoorGaps = buildIndoorGaps(rig, schedule, random);
+    // The compressed day has only one outing. Its first leg still releases the sheep.
+    if (schedule.herd && rate === 1) schedule.escort = schedule.outings[0];
+    nextInspection = 0;
+  }
+  function reserveInspection(start: number, base, at: number, trip: NonNullable<ReturnType<typeof planInspection>>) {
+    const { outings, shift, herd } = schedule;
+    const { departure, passageTime } = base;
+    const finish = departure + trip.duration;
+    const window = { start, departure, passageTime, finish, approach: finish - passageTime,
+      activeFrom: start + doorStandbyStarts, activeUntil: start + finish + doorSettles, inspection: true };
+    // Leave enough time to walk to the parked position and back before the next exit.
+    const ready = start + finish + homeClearance;
+    const first = base.inspection ? 0 : outings.indexOf(base);
+    let next = first + (base.inspection ? 0 : 1);
+    while (next < outings.length && outings[next].activeFrom < ready) next++;
+    outings.splice(first, next - first, window);
+    nextInspection = first + 1;
+    shift.homeAt = Math.max(shift.end, outings.at(-1).activeUntil);
+    if (schedule.cartWindows) schedule.cartWindows = buildCartWindows(outings, shift);
+    if (herd) {
+      // A return through the shared ramp may now overlap the original flock crossing.
+      const approach = start + window.approach - herdExitClearance;
+      const clear = start + finish + rig.indoorPath.legs[0].length / speed + herdEntryClearance;
+      const overlaps = (at) => at < clear && at + herdTravelSeconds + herdEntryClearance > approach;
+      if (overlaps(herd.release)) herd.release = clear;
+      if (overlaps(herd.returnStart)) herd.returnStart = clear;
+      herd.returnStart = Math.max(herd.returnStart, herd.release + herdTravelSeconds);
+      schedule.indoorGaps = buildIndoorGaps(rig, schedule, randomForDay(sessionSeed, id + '/indoor', day));
+    }
+    return { window, at, trip };
+  }
+  function advanceInspections(second: number, elapsed: number, lines: readonly Parcel[]) {
+    const { outings } = schedule;
+    if (nextInspection >= outings.length || outings[nextInspection].activeFrom > second) return;
+    // On first sight or after a gap, the original short outing may already be over.
+    // Resolve departures in order, including the ones a longer trip would cancel.
+    let ready = second - inspectionLookback;
+    let latest;
+    while (outings[nextInspection]?.activeFrom <= second) {
+      const outing = outings[nextInspection++];
+      if (!lines.length || outing.activeFrom < ready || outing === schedule.escort) continue;
+      const random = randomForDay(sessionSeed, id + '/inspection/' + outing.start, day);
+      if (random(0, 1) >= inspectionChance) continue;
+      const at = elapsed - (second - outing.start) + outing.departure;
+      const trip = planInspection(id, lines, at, speed, random);
+      if (!trip) continue;
+      latest = { outing, at, trip };
+      ready = outing.start + outing.departure + trip.duration + homeClearance;
+    }
+    if (!latest) return;
+    // Only the final trip can still affect today's doors, flock and indoor walks.
+    const { outing, at, trip } = latest;
+    lastHome = at + trip.duration + doorSettles;
+    const booked = reserveInspection(outing.start, outing, at, trip);
+    if (elapsed < lastHome) inspection = booked;
+    while (outings[nextInspection]?.activeFrom <= second) nextInspection++;
   }
   function standing(p, action = '', progress = 0) {
     return { ...p, yaw: p.yaw ?? 0, action, progress, walk: 0, stride: 0 };
@@ -848,17 +920,50 @@ export function harborRoutine(id: string, sessionSeed: number) {
     }
     return standing(gap.parked);
   }
-  return function sample(clock, raining) {
-    if (day !== clock.dayKey || rate !== (clock.rate ?? 1)) plan(clock);
+  return function sample(clock, raining, elapsed?: number, lines?: readonly Parcel[], houseVisible = true) {
+    if (!houseVisible && !canInspect) return;
+    const rateChanged = rate !== (clock.rate ?? 1);
+    const newDay = day !== clock.dayKey || rateChanged;
+    if (newDay) plan(clock);
     const second = clock.second / rate;
     if (rig.camp) return merchant(second);
+    if (rateChanged) {
+      inspection = undefined;
+      lastHome = -Infinity;
+    }
+    const tracking = canInspect && elapsed !== undefined && lines;
+    if (tracking) {
+      const homeAt = second + lastHome - elapsed;
+      if (newDay && lastHome > -Infinity) schedule.shift.overnightHomeAt = homeAt;
+      // Carry the same route across midnight or a civil-clock jump. Traffic time owns the walk.
+      if (inspection && homeAt > 0 && (newDay || Math.abs(homeAt - inspection.window.activeUntil) > clearanceSeconds)) {
+        const { window, at, trip } = inspection;
+        const previous = schedule.outings.indexOf(window);
+        if (previous >= 0) schedule.outings.splice(previous, 1);
+        inspection = reserveInspection(second + at - elapsed - window.departure, window, at, trip);
+      }
+      if (elapsed >= lastHome) inspection = undefined;
+      if (!inspection) advanceInspections(second, elapsed, lines);
+    }
+    if (!houseVisible && !inspection) return;
     const result: any = { door: bay ? shiftDoorOpenness(second, schedule) : 0, shift: schedule.shift };
     if (schedule.herd) result.herd = herdAt(second, schedule.herd.release, schedule.herd.returnStart);
     if (schedule.cartWindows) {
       const w = intervalAt(schedule.cartWindows, second, 'start', 'end');
       result.cart = w ? ((mineHoldSeconds + second - w.start) % estateMineCycleSeconds) / estateMineCycleSeconds : mineHoldPhase;
     }
-    const outing = intervalAt(schedule.outings, second, 'activeFrom', 'activeUntil');
+    if (inspection && elapsed !== undefined && lines) {
+      const { trip, at, window } = inspection;
+      const { start, departure, finish } = window;
+      const age = elapsed - at + departure;
+      if (!bay) result.door = doorOpenness(age, window, rig.route.kind === 'open');
+      else if (start < 0) result.door = Math.max(result.door, doorOpenness(age, window, true));
+      result.inspectionOutside = Math.min(age - departure, finish - age) >= outsideAfter;
+      result.pose = bay && (age < departure || age >= finish) ? indoor(start + age) : trip.sample(elapsed, lines);
+      return result;
+    }
+    let outing = intervalAt(schedule.outings, second, 'activeFrom', 'activeUntil');
+    if (outing?.inspection) outing = undefined;
     if (outing) decideRain(outing, second, raining, true);
     const age = outing ? second - outing.start : 0;
     if (!outing || skippedTrip(outing) || (bay && (age < outing.departure || age >= outing.finish))) {

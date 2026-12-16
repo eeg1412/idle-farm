@@ -5628,7 +5628,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
 
   function destroyEstateArea() {
-    if (developmentToolsEnabled && estateDevelopmentPanel?.testingSignal) closeEstateDevelopmentPanel();
+    if (developmentToolsEnabled && (estateDevelopmentPanel?.testingSignal || estateDevelopmentPanel?.testingInspection)) {
+      closeEstateDevelopmentPanel();
+    }
     lineObservers.length = 0;
     for (const key of liveLinePreviews.keys()) releaseLinePreview(key);
     const previous = retainedEstate;
@@ -5883,6 +5885,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
               if (site === null) app.canvas.focus({ preventScroll: true });
               markDirty();
               return true;
+            },
+            setInspectionPreview: (site) => {
+              if (site !== null && !canUseEstateDevelopmentPanel()) return 'unavailable';
+              const result = estateMap?.setInspectionPreview(site);
+              if (site === null) app.canvas.focus({ preventScroll: true });
+              markDirty();
+              return result ?? 'unavailable';
             },
           });
         }

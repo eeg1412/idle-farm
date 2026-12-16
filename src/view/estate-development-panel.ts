@@ -6,6 +6,8 @@ const signalLabels: Record<TownSite, string> = {
   livestock: '畜牧', field: '田地', fish: '鱼塘', mine: '矿洞',
 };
 
+const inspectionSites: TownSite[] = ['field', 'livestock', 'fish', 'mine', 'processing', 'refining'];
+
 const PANEL_STYLES = `
   html:has(dialog[data-estate-development-panel][open]) {
     overflow: hidden;
@@ -91,7 +93,7 @@ const PANEL_STYLES = `
     margin: 0;
   }
 
-  dialog[data-estate-development-panel][data-roof-signal][open] {
+  dialog[data-estate-development-panel]:is([data-roof-signal], [data-inspection])[open] {
     position: fixed;
     z-index: 1;
     inset: auto auto calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left));
@@ -106,8 +108,17 @@ const PANEL_STYLES = `
     touch-action: manipulation;
   }
 
-  dialog[data-estate-development-panel][data-roof-signal] :is(button, select) {
+  dialog[data-estate-development-panel]:is([data-roof-signal], [data-inspection]) :is(button, select) {
     padding: 4px 8px;
+  }
+
+  dialog[data-estate-development-panel][data-inspection] [role="status"] {
+    align-self: center;
+    margin: 0;
+  }
+
+  dialog[data-estate-development-panel][data-inspection] [role="status"]:empty {
+    display: none;
   }
 
   dialog[data-estate-development-panel] button[aria-pressed="true"] {
@@ -116,7 +127,9 @@ const PANEL_STYLES = `
   }
 `;
 
-export function mountEstateDevelopmentPanel({ document, grantTools, togglePreview, previewEnabled, setRoofSignalPreview }) {
+export function mountEstateDevelopmentPanel({
+  document, grantTools, togglePreview, previewEnabled, setRoofSignalPreview, setInspectionPreview,
+}) {
   const style = document.createElement('style');
   style.textContent = PANEL_STYLES;
 
@@ -151,16 +164,15 @@ export function mountEstateDevelopmentPanel({ document, grantTools, togglePrevie
   });
   const signalButton = createButton('屋顶灯珠测试');
   signalButton.addEventListener('click', startSignalTest);
-  tools.controls.append(previewButton, signalButton, grantConfirmationLabel, grantButton);
+  const inspectionButton = createButton('视察动作');
+  inspectionButton.addEventListener('click', startInspection);
+  tools.controls.append(previewButton, signalButton, inspectionButton, grantConfirmationLabel, grantButton);
 
-  const target = document.createElement('select');
-  target.setAttribute('aria-label', '测试建筑');
-  for (const [value, label] of [['all', '全部'], ...addresses.map(([site]) => [site, signalLabels[site]])]) {
-    const option = document.createElement('option');
-    option.value = value;
-    option.textContent = label;
-    target.append(option);
-  }
+  const target = createSelect('测试建筑', [['all', '全部'], ...addresses.map(([site]) => [site, signalLabels[site]])]);
+  const post = createSelect('视察岗位', inspectionSites.map(site => [site, signalLabels[site]]));
+  const replay = createButton('重播');
+  post.addEventListener('change', playInspection);
+  replay.addEventListener('click', playInspection);
   const raise = createButton('升起');
   const lower = createButton('降下');
   const exit = createButton('退出');
@@ -176,7 +188,7 @@ export function mountEstateDevelopmentPanel({ document, grantTools, togglePrevie
   let busy = false;
   let destroyed = false;
   let openSession = 0;
-  let testingSignal = false;
+  let toolbar: 'roofSignal' | 'inspection' | undefined;
   let raised = true;
 
   // A close event from the modal → non-modal switch can arrive after show().
@@ -208,10 +220,13 @@ export function mountEstateDevelopmentPanel({ document, grantTools, togglePrevie
       style.remove();
     },
     get isOpen() {
-      return dialog.open || testingSignal;
+      return dialog.open || !!toolbar;
     },
     get testingSignal() {
-      return testingSignal;
+      return toolbar === 'roofSignal';
+    },
+    get testingInspection() {
+      return toolbar === 'inspection';
     },
   };
 
@@ -220,6 +235,18 @@ export function mountEstateDevelopmentPanel({ document, grantTools, togglePrevie
     button.type = 'button';
     button.textContent = label;
     return button;
+  }
+
+  function createSelect(label, entries) {
+    const select = document.createElement('select');
+    select.setAttribute('aria-label', label);
+    for (const [value, text] of entries) {
+      const option = document.createElement('option');
+      option.value = value;
+      option.textContent = text;
+      select.append(option);
+    }
+    return select;
   }
 
   function createGroup(label) {
@@ -231,24 +258,42 @@ export function mountEstateDevelopmentPanel({ document, grantTools, togglePrevie
     return { fieldset, controls };
   }
 
-  function startSignalTest() {
-    if (busy || !dialog.open || testingSignal) return;
+  function showToolbar(mode: 'roofSignal' | 'inspection', label, select, ...controls) {
     // Switch to a non-modal dialog so the map keeps receiving pan and zoom gestures.
     grantConfirmation.checked = false;
     dialog.close();
-    testingSignal = true;
-    dialog.dataset.roofSignal = '';
+    toolbar = mode;
+    dialog.dataset[mode] = '';
     dialog.removeAttribute('aria-labelledby');
-    dialog.setAttribute('aria-label', '屋顶灯珠测试');
-    target.value = 'all';
-    dialog.replaceChildren(target, raise, lower, exit);
+    dialog.setAttribute('aria-label', label);
+    dialog.replaceChildren(select, ...controls);
     dialog.show();
-    target.focus({ preventScroll: true });
-    document.addEventListener('keydown', escapeSignalTest, true);
+    select.focus({ preventScroll: true });
+    document.addEventListener('keydown', escapeToolbar, true);
+  }
+
+  function startSignalTest() {
+    if (busy || !dialog.open || toolbar) return;
+    target.value = 'all';
+    showToolbar('roofSignal', signalButton.textContent, target, raise, lower, exit);
     applySignal(true);
   }
 
-  function escapeSignalTest(event) {
+  function startInspection() {
+    if (busy || !dialog.open || toolbar) return;
+    post.value = 'field';
+    status.textContent = '';
+    showToolbar('inspection', inspectionButton.textContent, post, replay, exit, status);
+    playInspection();
+  }
+
+  function playInspection() {
+    if (toolbar !== 'inspection' || !dialog.open || busy) return;
+    const result = setInspectionPreview(post.value);
+    status.textContent = result === 'sample' ? '临时空产线' : result === 'unavailable' ? '编辑中或无空位' : '';
+  }
+
+  function escapeToolbar(event) {
     if (event.key !== 'Escape') return;
     event.preventDefault();
     event.stopPropagation();
@@ -256,7 +301,7 @@ export function mountEstateDevelopmentPanel({ document, grantTools, togglePrevie
   }
 
   function applySignal(next) {
-    if (!testingSignal || !dialog.open || busy) return;
+    if (toolbar !== 'roofSignal' || !dialog.open || busy) return;
     if (setRoofSignalPreview(target.value, next) === false) return close();
     raised = next;
     raise.setAttribute('aria-pressed', String(raised));
@@ -266,11 +311,13 @@ export function mountEstateDevelopmentPanel({ document, grantTools, togglePrevie
   function close() {
     grantConfirmation.checked = false;
     if (dialog.open) dialog.close();
-    if (!testingSignal) return;
-    testingSignal = false;
-    document.removeEventListener('keydown', escapeSignalTest, true);
-    setRoofSignalPreview(null, false);
-    delete dialog.dataset.roofSignal;
+    if (!toolbar) return;
+    const mode = toolbar;
+    toolbar = undefined;
+    document.removeEventListener('keydown', escapeToolbar, true);
+    if (mode === 'roofSignal') setRoofSignalPreview(null, false);
+    else setInspectionPreview(null);
+    delete dialog.dataset[mode];
     dialog.removeAttribute('aria-label');
     dialog.setAttribute('aria-labelledby', heading.id);
     dialog.replaceChildren(header, tools.fieldset, status);
@@ -279,6 +326,7 @@ export function mountEstateDevelopmentPanel({ document, grantTools, togglePrevie
   function updateControls() {
     previewButton.disabled = busy;
     signalButton.disabled = busy;
+    inspectionButton.disabled = busy;
     previewButton.textContent = previewEnabled() ? '切回现实时间' : '切换到 60 秒一天';
     grantConfirmation.disabled = busy;
     grantButton.disabled = busy || !grantConfirmation.checked;

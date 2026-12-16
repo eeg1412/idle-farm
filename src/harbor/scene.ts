@@ -250,6 +250,7 @@ export class Harbor {
   this.ornaments=ornaments
   this.markerKey=''
   this.parcels=arr
+  if(changed)this.crew.index(arr,this.current)
   this.production.index(arr)
   this.layoutDirty=true
   this.backdrop.invalidate();this.flag=true
@@ -267,6 +268,9 @@ export class Harbor {
    this.backdrop.invalidate();this.layoutDirty=true
   }
   this.current=edit
+  if(before?.index!==edit?.index||before?.kind!==edit?.kind){
+   this.crew.index(this.parcels,edit)
+  }
   this.markerKey=''
   if(!edit)this.marks.children.slice().forEach(release)
   if(this.ghost && (!edit||this.ghost.kind!==edit.kind||this.ghost.recipe!==edit.recipe||!!this.placement!==!!edit.decor)){
@@ -397,7 +401,7 @@ export class Harbor {
   this.fx.tick(time,n,r,this.cx,this.cz,Math.max(this.w,this.h)/this.scale,this.scale,c)
   this.land.tick(time,n,r)
   const driving=this.cars.tick(time,n,c,this.scale)
-  this.crew.tick(clockSample,time,r,this.visibleBuildings)
+  const walking=this.crew.tick(clockSample,time,r,this.visibleBuildings,this.cars.elapsed,c)
   this.roofLights.begin()
   for(const b of this.visibleBuildings){
    b.tick(time,n,this.crew.doors.get(b.id)??0,this.crew.smoke.get(b.id)??0)
@@ -423,8 +427,8 @@ export class Harbor {
    previewLamp(ghost.root)
   }
   bakeLampShadows(this.renderer)
-  const moving=working||!!this.ghost||this.flight.root.visible||this.visibleBuildings.length>0||this.cz+2*c.top>24
-  this.backdrop.draw(c,now,this.cx,this.cz,this.bg,driving?'traffic':moving?'adaptive':'idle',this.averageFrame)
+  const moving=working||walking||!!this.ghost||this.flight.root.visible||this.visibleBuildings.length>0||this.cz+2*c.top>24
+  this.backdrop.draw(c,now,this.cx,this.cz,this.bg,driving?'traffic':moving?'adaptive':'idle',this.averageFrame,this.crew.lantern())
   return true
  }
 }

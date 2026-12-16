@@ -61,16 +61,26 @@ export class Buffers{
   run.parts.push({source,slot:-1,lamp})
   run.length+=source.count
  }
+ // Frees every run, empty ones included. For owners that drop these buffers;
+ // finish() alone keeps empty runs so their programs survive a zoom.
+ release(){
+  for(const run of this.runs.values()){
+   if(run.base){
+    if(run.opacity||run.lights)run.mesh.geometry.dispose()
+    const material=run.mesh.material as T.Material
+    material.dispose()
+    run.mesh.customDepthMaterial?.dispose()
+   }
+   run.mesh.removeFromParent();run.mesh.dispose()
+  }
+  this.runs.clear()
+ }
  finish(){
-  for(const [key,run] of this.runs){
+  for(const run of this.runs.values()){
    if(!run.length){
-    if(run.base){
-     if(run.opacity||run.lights)run.mesh.geometry.dispose()
-     const material=run.mesh.material as T.Material
-     material.dispose()
-     run.mesh.customDepthMaterial?.dispose()
-    }
-    run.mesh.removeFromParent();run.mesh.dispose();this.runs.delete(key)
+    // Disposing a private material deletes its program, and zooming back
+    // would compile it again. Keep the run idle under its key instead.
+    run.mesh.count=0;run.mesh.visible=false
     continue
    }
    if(run.mesh.instanceMatrix.count<run.length){

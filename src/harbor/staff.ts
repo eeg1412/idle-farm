@@ -2,7 +2,11 @@ import * as T from 'three'
 import { Kit } from './bricks'
 import { citizen } from './citizens'
 import { harborRoutine, workshopSmokeLevel } from './routine'
+import { inspectionKind, type Parcel } from './inspection-trip'
 import { managerDefaultGenders } from '../game/managers.ts'
+
+declare const __DEV_TEST_MODE__:boolean
+const development=typeof __DEV_TEST_MODE__!=='undefined'&&__DEV_TEST_MODE__
 
 function flock(){
  const root=new T.Group()
@@ -57,13 +61,39 @@ export function townspeople(sites:readonly (readonly [string,number,number])[]){
   const node=new T.Group()
   node.visible=false;root.add(node)
   if(id==='livestock')animals.root.position.set(x,0,z)
-  return {node,id,role,x,z,gender:'',activity:'',outdoors:false,since:0,
+  return {node,id,role,x,z,kind:inspectionKind(id),gender:'',activity:'',outdoors:false,since:0,
     sample:null as any,actor:undefined as ReturnType<typeof citizen>|undefined}
  })
  animals.root.visible=false
  root.add(animals.root)
+ const miner=staff.find(p=>p.kind==='M')
+ function lantern(){return miner?.node.visible?miner.actor?.lantern():undefined}
+ const preview=development?{current:undefined as undefined|{
+  person:typeof staff[number]
+  draw:(actor:ReturnType<typeof citizen>,time:number,rain:boolean)=>void
+ }}:undefined
+ function actor(p:typeof staff[number]){
+  if(!p.actor){
+   p.actor=citizen(p.id,p.gender)
+   p.node.add(p.actor.group)
+  }
+  return p.actor
+ }
  let seed:number|undefined
  const doors=new Map<string,number>(),smoke=new Map<string,number>()
+ const destinations=new Map<string,Parcel[]>()
+ const empty:readonly Parcel[]=[]
+ // Match Production.gather's exclusion of the lifted board. Camera pans,
+ // batch changes and dragging the ghost between cells leave this index alone.
+ function index(parcels:readonly Parcel[],edit?:{kind:string,index:number}|null){
+  destinations.clear()
+  for(const p of parcels){
+   if(edit?.kind===p.kind&&edit.index===p.index)continue
+   let list=destinations.get(p.kind)
+   if(!list)destinations.set(p.kind,list=[])
+   list.push(p)
+  }
+ }
  let rainwear=false
  function configure(session:number,genders:Record<string,string>){
   for(const p of staff){
@@ -75,36 +105,54 @@ export function townspeople(sites:readonly (readonly [string,number,number])[]){
   }
   seed=session
  }
- function tick(clock:any,time:number,rain:number,visible:readonly {id:string}[]){
+ function tick(clock:any,time:number,rain:number,visible:readonly {id:string}[],elapsed:number,camera:T.OrthographicCamera){
   animals.root.visible=false
   rainwear=rain>=(rainwear?.09:.17)
+  let moving=false
+  const m=camera.matrixWorldInverse.elements
   for(const p of staff){
-   if(!p.sample||!visible.some(b=>b.id===p.id)){
+   const house=visible.some(b=>b.id===p.id)
+   const lines=p.kind?destinations.get(p.kind)??empty:undefined
+   const state=p.sample&&(house||p.kind)?p.sample(clock,rainwear,elapsed,lines,house):undefined
+   if(state&&house){
+    if(p.id==='processing'||p.id==='refining'){
+     smoke.set(p.id,workshopSmokeLevel({second:clock.second/(clock.rate??1)},state.shift))
+    }
+    doors.set(p.id,state.door)
+    if(p.id==='livestock')animals.tick(time,state.herd)
+   }
+   // Keep the normal trip clock running even if the house is off camera
+   // and the routine has no visible pose to supply.
+   if(development&&preview?.current?.person===p){
+    p.node.visible=moving=true
+    preview.current.draw(actor(p),time,rainwear)
+    continue
+   }
+   const pose=state?.pose
+   const inspecting=state?.inspectionOutside!==undefined
+   if(!pose||(!house&&!inspecting)){
     p.node.visible=p.outdoors=false
     continue
    }
-   const state=p.sample(clock,rainwear)
-   if(p.id==='processing'||p.id==='refining'){
-    smoke.set(p.id,workshopSmokeLevel({second:clock.second/(clock.rate??1)},state.shift))
+   const x=p.x+pose.x,z=p.z+pose.z
+   // The raised lamp can still light the frame after its carrier leaves it.
+   const lit=pose.inspection?.kind==='M'
+   if(inspecting&&(Math.abs(m[0]*x+m[8]*z+m[12])>camera.right+(lit?6:4)||
+                   Math.abs(m[1]*x+m[9]*z+m[13])>camera.top+(lit?7:5))){
+    p.node.visible=p.outdoors=false
+    continue
    }
-   doors.set(p.id,state.door)
-   if(p.id==='livestock')animals.tick(time,state.herd)
-   const pose=state.pose
-   p.node.visible=!!pose
-   if(!pose){p.outdoors=false;continue}
-   const outside=pose.z>=5.5
+   p.node.visible=moving=true
+   const outside=state.inspectionOutside??(pose.z>=5.5)
    if(outside&&!p.outdoors)p.since=time
    p.outdoors=outside
    // Work actions only: a stroll's rest pose is still idle for the wish bubble.
    p.activity=pose.rest?'':pose.action
-   if(!p.actor){
-    p.actor=citizen(p.id,p.gender)
-    p.node.add(p.actor.group)
-   }
-   p.node.position.set(p.x+pose.x,pose.y,p.z+pose.z)
+   p.node.position.set(x,pose.y,z)
    p.node.rotation.y=pose.yaw
-   p.actor.pose(time,pose.stride,pose.walk,outside&&rainwear)
+   actor(p).pose(time,pose.stride,pose.walk,outside&&rainwear,pose.inspection)
   }
+  return moving
  }
- return {root,staff,doors,smoke,configure,tick}
+ return {root,staff,doors,smoke,configure,index,tick,lantern,...(development?{preview}:{})}
 }

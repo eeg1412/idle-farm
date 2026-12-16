@@ -51,6 +51,10 @@ export class Production {
  }
  private bins=new Map<string,any[]>()
  private reserve:Model[]=[]
+ // Zooming in retires hundreds of lines and zooming out needs them again.
+ // Keep spares up to the most lines ever mapped at once, so a repeated zoom
+ // reuses models instead of rebuilding them. The layout bounds this peak.
+ private peak=0
  // Cache only a few numbers for offscreen lines. A pooled model may be
  // assigned to a different plot, but its belt/rotor phase belongs to the line.
  private parked=new Map<string,{key:string,phase:ReturnType<Model['phase']>}>()
@@ -69,14 +73,20 @@ export class Production {
    this.bins.get(key)!.push(p)
   }
   for(const id of removed)this.parked.delete(id)
+  this.peak=Math.min(this.peak,parcels.length)
+  this.trim()
  }
  changed(world:any){
   for(const m of this.models.values())if(product(slot(world,m.p.kind,m.p.index))!==m.recipe)return true
   return false
  }
+ private trim(){
+  const cap=Math.max(40,this.peak)
+  while(this.reserve.length>cap)this.reserve.shift()!.dispose()
+ }
  private retire(m:Model){
   this.reserve.push(m)
-  if(this.reserve.length>40)this.reserve.shift()!.dispose()
+  this.trim()
  }
  private obtain(kind:string,recipe:string|null):Model{
   const key=kind+'-'+recipe
@@ -154,6 +164,7 @@ export class Production {
    locate(m,p)
    this.rigs.add(m.root,level)
   }
+  this.peak=Math.max(this.peak,this.models.size)
   this.rigs.finish()
  }
  select(cx:number,cz:number,angle:number,elevation:number,c:T.OrthographicCamera){

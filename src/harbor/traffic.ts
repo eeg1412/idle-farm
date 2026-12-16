@@ -10,12 +10,12 @@ export function traffic(){
     used:0, cars:[] as ReturnType<typeof trafficCar>[]
   }))
   const pose={x:0,z:0,yaw:0,distance:0}
-  let start:number|undefined, distant=false
+  let start:number|undefined, elapsed=0, distant=false
   function tick(seconds:number,night:number,camera:T.OrthographicCamera,scale:number){
     // The first trip is already on its way when the map opens. All later
     // positions are absolute, including after a pan or a hidden tab.
     start??=seconds-14
-    const elapsed=seconds-start
+    elapsed=seconds-start
     const m=camera.matrixWorldInverse.elements
     const far=scale<10
     if(distant!==far){
@@ -58,5 +58,5 @@ export function traffic(){
     root.visible=visible
     return visible
   }
-  return {root,tick}
+  return {root,tick,get elapsed(){return elapsed}}
 }

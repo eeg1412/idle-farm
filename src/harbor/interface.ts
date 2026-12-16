@@ -1,5 +1,6 @@
 import {Container,Graphics,Rectangle} from '../gl-ui/index.ts'
 import {Harbor,slot} from './scene'
+import {inspectionDemo} from './inspection-demo'
 import {boardOffset,plotWidth} from './plot-grid'
 import {mountProductionFloats} from './production-floats'
 import {decorationCards} from './decoration-cards'
@@ -48,6 +49,7 @@ export function harborFactory(){
   const gh=Math.max(18,Math.min(20,Math.round(W*.05)))
   let presentation=opts,lastFrame=0,edit=null,active=true
   let previewSite:string|null=null,previewRaised=false
+  let demo:ReturnType<typeof inspectionDemo>|undefined
   const gate=()=>!active||blocked()||parent.destroyed||!parent.parent
   // A page or dialog is open over the map. Panning, zooming and taps outside it still work; a tap
   // that opens something closes the open page or dialog first.
@@ -121,7 +123,7 @@ export function harborFactory(){
   const outputs=mountProductionFloats(parent,scene,opts.managerWish,hudBottom)
   const wishes=mountEstateManagerWish(parent,{width:W,...opts.managerWish})
   const roaming={forEachIdleOutdoors(visit,has,delay=0){
-    if(edit||opts.inIntro())return
+    if(edit||opts.inIntro()||(development&&demo))return
     for(const p of scene.crew.staff){
      if(!p.outdoors||!p.node.visible||!has(p.role)||p.activity||scene.lastFrame/1000-p.since<delay)continue
      const at=scene.project(p.node.position.x,3.65,p.node.position.z)
@@ -218,7 +220,7 @@ export function harborFactory(){
    else opts.toast(t(pending?'harbor.placed':'harbor.moved'))
   }
   function tap(x:number,y:number,startedOnTask:boolean){
-   if(gate())return
+   if(gate()||(development&&demo))return
    // A move in progress stays as it is while a page or dialog is open.
    if(edit&&covered())return
    const bubble=y>=hudBottom&&wishes.bubbleAt(x,y)
@@ -264,7 +266,7 @@ export function harborFactory(){
    const onTask=taskHint?.hit(pos.x,pos.y)
    pointers.set(e.pointerId,{start:pos,at:pos,onTask});surface.cursor='grabbing'
    if(pointers.size>1){skip=true;stopTimer();return}
-   if(!edit&&!onTask&&pos.y>hudBottom)longPress=setTimeout(()=>{
+   if(!edit&&!onTask&&pos.y>hudBottom&&!(development&&demo))longPress=setTimeout(()=>{
     if(gate()||skip||!pointers.has(e.pointerId)||taskHint?.hit(pos.x,pos.y))return
     const hit:any=scene.pick(pos.x,pos.y)
     // A long press moves a line or a decoration alike.
@@ -302,16 +304,19 @@ export function harborFactory(){
   function keyboard(e){
    if(gate()||covered()||e.ctrlKey||e.metaKey||e.altKey)return
    // Escape closes the live tool before it can cancel a placement.
-   if(development&&previewSite&&e.key==='Escape')return
+   if(development&&(previewSite||demo)&&e.key==='Escape')return
    const keys={a:()=>scene.pan(50,0),d:()=>scene.pan(-50,0),w:()=>scene.pan(0,50),s:()=>scene.pan(0,-50),
     home:()=>scene.home(),'+':()=>scene.magnify(1.24),'=':()=>scene.magnify(1.24),'-':()=>scene.magnify(1/1.24),
-    r:()=>{if(edit)rotate();else scene.targetAngle+=Math.PI/2},...(edit?{escape:cancel}:{})}
+    ...(edit?{r:rotate,escape:cancel}:{})}
    const key=e.key.toLowerCase()
    if(Object.hasOwn(keys,key)){e.preventDefault();e.stopImmediatePropagation();keys[key]();markDirty()}
   }
   window.addEventListener('keydown',keyboard,true)
   function pause(){stopTimer();pointers.clear();surprise.pause();outputs.clear()}
-  function suspend(){active=false;canvas.style.display="none";pause();cards.clear();if(edit){edit=null;scene.place(null)}}
+  function suspend(){
+   if(development&&demo){demo.play(null);demo=undefined}
+   active=false;canvas.style.display="none";pause();cards.clear();if(edit){edit=null;scene.place(null)}
+  }
   parent.on('destroyed',()=>{suspend();window.removeEventListener('keydown',keyboard,true)})
   let projection=-1,signalLayout=-1,lastEdit
   function position(){
@@ -326,7 +331,7 @@ export function harborFactory(){
    const balloon=surprise.update(now,enabled&&!edit)
    const clock=opts.clock(now)
    const rendered=scene.frame(now,clock,opts.estateClock,opts.weatherSession.rain,!lastFrame)
-   const produced=enabled&&!edit&&!opts.inIntro()?outputs.update(now,world):outputs.clear()
+   const produced=enabled&&!edit&&!opts.inIntro()&&!(development&&demo)?outputs.update(now,world):outputs.clear()
    if(!rendered)return balloon||produced
    const previews=cards.update(world,clock)
    const moved=!lastFrame||projection!==scene.projection||signalLayout!==scene.signalLayout||lastEdit!==edit
@@ -349,6 +354,21 @@ export function harborFactory(){
    prepareBuildings(){scene.flag=true;position()},
    setPresentation(next){presentation=next;scene.flag=true;position()},
    ...(development?{
+    setInspectionPreview(site:string|null){
+     if(site!==null){
+      if(edit||!active)return 'unavailable'
+      stopTimer()
+      scene.sync(getWorld())
+      demo??=inspectionDemo(scene)
+     }
+     const result=demo?.play(site)??'unavailable'
+     if(!site||result==='unavailable'){
+      if(site)demo?.play(null)
+      demo=undefined
+     }
+     scene.flag=true;position();markDirty()
+     return result
+    },
     setRoofSignalPreview(site:string|null,raised:boolean){
      if(site!==previewSite&&site&&site!=='all'){
       const b=scene.buildings.find(b=>b.id===site)

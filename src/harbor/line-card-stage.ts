@@ -35,6 +35,8 @@ export class CardRig {
   this.root.removeFromParent()
   this.assembly.begin();this.assembly.finish()
   this.crops.begin();this.crops.finish()
+  // finish() keeps empty runs idle for reuse; a dropped card frees them.
+  this.assembly.fixed.release();this.assembly.moving.release();this.crops.release()
   this.shadow?.dispose()
  }
  // Buffers updates the versions on transform, colour and fade changes.

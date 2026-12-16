@@ -2,6 +2,7 @@ import * as T from 'three'
 import {Kit,release,variant} from './bricks'
 import {figure} from './figures'
 import {bootCenter,bootDepth,sides,type Moulding} from './figures/parts'
+import {inspectionMotion,type Inspection} from './inspection-motion'
 
 const navy=0x21385a,cream=0xfff6d9,tau=2*Math.PI
 const plastic=new T.MeshPhongMaterial({vertexColors:true,specular:0x464445,shininess:36})
@@ -121,7 +122,8 @@ export function citizen(id:string,gender:string){
   raincoat.position.y=.098
   body.add(raincoat)
   head.add(hood)
-  function pose(t:number,stride:number,amount:number,rain:boolean){
+  const inspect=inspectionMotion(body,head,left,right)
+  function pose(t:number,stride:number,amount:number,rain:boolean,inspection?:Inspection){
     const walk=T.MathUtils.smoothstep(amount,0,1)
     const cycle=(stride/cycleLength)%1
     const swing=Math.cos(tau*cycle)*walk
@@ -134,6 +136,7 @@ export function citizen(id:string,gender:string){
     head.rotation.set(.028*idle,.18*glance*(1-walk*.73),-.014*idle)
     left.rotation.set(.163*swing,0,-.019)
     right.rotation.set(-.163*swing,0,.019)
+    inspect.pose(inspection)
     if(rain!==hood.visible){
       geometry.setDrawRange(0,rain?geometry.userData.rainCount:Infinity)
       raincoat.visible=hood.visible=rain
@@ -141,10 +144,11 @@ export function citizen(id:string,gender:string){
   }
   pose(0,0,0,false)
   function dispose(){
+    inspect.dispose()
     group.removeFromParent()
     mesh.geometry.dispose()
     mesh.skeleton.dispose()
     group.clear()
   }
-  return {group,pose,dispose}
+  return {group,pose,dispose,lantern:inspect.lantern}
 }
