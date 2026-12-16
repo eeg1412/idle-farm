@@ -2,6 +2,7 @@ import * as T from 'three'
 import { Kit } from './bricks'
 import type { Color } from './bricks'
 import { beam, disk, storefront } from './plaques'
+import { townFloor } from './town-floors'
 
 // The threshold of every storefront is on the same line in local space.
 const front = 4.5, pi = Math.PI, half = pi / 2
@@ -55,22 +56,26 @@ type Style = {
   footing?:Color; plain?:boolean; garden?:'both'|'left'; opening?:number; siding?:boolean
 }
 
-function shell(k:Kit, panes:Kit, spec:Style) {
+function shell(id:string, k:Kit, panes:Kit, spec:Style) {
   const {w,d,h,wall,trim,frame,footing=slate,plain=false,garden=false,
     opening=3.4,siding=false}=spec
   const back=front-d,z=front-d/2,a=w/2,b=opening/2
   // The doorway stays centred at x=0. An even-width plinth carries both
   // odd and even wall runs, with the corner sockets on the outermost cells.
   const edge=Math.ceil(a),corner=edge-.5,step=Math.ceil(b)
-  // A hollow U-shaped shell and two independent front piers leave a real opening.
-  k.tile(0,0,z,edge*2,d+1,footing,.2)
+  // Leave a full-stud recess around the enclosed landing. The floor and
+  // outside step meet the original plinth at .193, below the .204 doors.
+  const sill=front+.5, rear=back-.5
+  k.tile(0,0,rear/2,edge*2,-rear,footing,.2)
+  for(const s of both)k.tile(s*(edge+step)/2,0,sill/2,edge-step,sill,footing,.2)
+  k.flat(0,0,sill/2,step*2-.026,.1,sill-.026,footing)
+  townFloor(k,id,step)
   k.box(0,.2,back+.31,w,h-.2,.62,wall)
   k.box(0,4.38,front-.31,opening,h-4.38,.62,wall)
   // Enclose the landing so a waiting actor is hidden from the rear and
   // above. Flat panels meet at the corners without gaps in the bevels.
   k.flat(0,.17,front-3.77,opening+.42,4.27,.18,ink)
   k.flat(0,4.28,front-1.92,opening+.42,.16,3.86,ink)
-  k.tile(0,0,front+1,step*2,1,silver,.2)
   for(const s of both) {
     const p=s*(a+b)/2
     k.box(s*(a-.31),.2,z,.62,h-.2,d-1.24,wall)
@@ -342,7 +347,7 @@ export function building(id:string,invalidate:()=>void=()=>{}):{root:T.Group,tic
   let width=0,depth=0,exhaustLevel=0
   function house(parts:Kit,glass:Kit,spec:Style){
     width=spec.w;depth=spec.d
-    shell(parts,glass,spec)
+    shell(id,parts,glass,spec)
     entrance(id,parts,spec,animated,updates)
   }
   function pivot(x:number,y:number,z:number,draw:(part:Kit)=>void,

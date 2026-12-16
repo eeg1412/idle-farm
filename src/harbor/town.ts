@@ -107,8 +107,9 @@ function parks(k:Kit,lenses:Kit,lights:Light[],plant:PlantTree) {
     for(const s of sides){
       const edge=Math.abs(x+s*10)===46
       const a=x+s*(edge?9.5:8.5),pair=x+s*(edge?10:8)
-      const variety=j===3?5:[0,1,4,7,8,9,10,1][i*2+(s>0?1:0)]
-      plant(a,z-4.5,variety,j===3?1.02:.82+.17*(seed%3),seed+s)
+      const variety=j===3?5:[0,1,4,7,8,0,10,1][i*2+(s>0?1:0)]
+      const size=j===0&&i===2&&s===1 ? .90 : j===3 ? 1.02 : .82+.17*(seed%3)
+      plant(a,z-4.5,variety,size,seed+s)
       if((seed+s)%3===0)bench(k,a,z+.5,-s)
       else {
         const style=Math.abs(seed+s)%6
