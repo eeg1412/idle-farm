@@ -6,7 +6,6 @@ import { stagedCargo } from '../game/expedition.ts';
 import { hasDeliverableOrder } from '../game/orders.ts';
 import { capsulesPerMinute, capsuleStepDurationMs } from '../game/capsules.ts';
 import { canSpawnEstateSurprise } from '../game/estate-surprise.ts';
-import workshopVisuals from '../content/workshop-visuals.json' with { type: 'json' };
 import managerPortraits from '../content/manager-portraits.json' with { type: 'json' };
 import { compact } from './numbers.ts';
 import { getLocale, localeTypography, locales, onLocaleChange, setLocale, t } from '../i18n/index.ts';
@@ -1357,7 +1356,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
 
   // A small round 「？」 drawn around its own origin (the circle's center); the caller positions it.
   // Its tap runs `fn` only: it owns its surface, so the enclosing card's tap does not fire.
-  function helpButton(parent, size, fn) {
+  function helpButton(parent, size, fn, minimumHit = 30) {
     const holder = new Container();
     holder.label = 'row-help';
     parent.addChild(holder);
@@ -1367,7 +1366,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     g.circle(0, 0, radius).fill(palette.pale).stroke({ color: focused ? palette.green : palette.border, width: focused ? 2 : 1.2 });
     const mark = textNode(holder, '？', 0, 0, size, { size: Math.max(8, size * 0.72), weight: '800', wrap: false });
     mark.position.set(-mark.width / 2, -mark.height / 2);
-    const hit = Math.max(30, size + 12);
+    const hit = Math.max(minimumHit, size + 12);
     if (!waiting) hitAt(g, holder, -hit / 2, -hit / 2, hit, hit, (event) => {
       event?.stopPropagation();
       fn();
@@ -2354,8 +2353,21 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     return { layer, width: bounds.width, height: bounds.height };
   }
 
+  // The market mark can wrap below the name. Anchor the image to the name alone.
+  function drawLabelIcon(parent, block, title, { id, span, silhouette }) {
+    const size = span - 3;
+    const left = block === title ? 0 : title.x;
+    const center = (block === title ? 0 : title.y) + title.height / 2;
+    block.y += Math.max(0, size / 2 - center);
+    drawImage(parent, id, block.x + left - span, block.y + center - size / 2, size, size, false, true, { silhouette });
+  }
+
   function marketLabel(parent, value, x, y, width, rate, options: any = {}) {
-    if (!rate) return textNode(parent, value, x, y, width, options);
+    if (!rate) {
+      const title = textNode(parent, value, x, y, width, options);
+      if (options.labelIcon) drawLabelIcon(parent, title, title, options.labelIcon);
+      return title;
+    }
     const { size = 16, align = 'left', trackViewport = true } = options;
     const span = Math.max(1, width);
     const layer = new Container();
@@ -2376,10 +2388,12 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       title.style.wordWrap = options.wrap !== false;
       title.style.breakWords = options.wrap !== false;
       title.style.align = align;
+      if (options.maxLines != null) fitTextBlock(title, options);
       if (title.width > span) title.scale.set(clampTextScale(span / title.width));
       title.x = inset(title.width);
       mark.layer.position.set(inset(mark.width), title.height + 1);
     }
+    if (options.labelIcon) drawLabelIcon(parent, layer, title, options.labelIcon);
     return layer;
   }
 
@@ -3075,6 +3089,30 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         const size = (compactRow ? 16 : 15) * scale();
         const valueColor = options.tone === 'danger' ? palette.red : options.tone === 'green' ? palette.green :
           options.tone === 'muted' ? palette.muted : palette.ink;
+        if (options.action) {
+          const action = options.action;
+          const buttonWidth = Math.max(88, Math.ceil(measureTextWidth(action.label, 16, '750')) + 26);
+          const helpWidth = options.help ? 48 : 0;
+          const beside = width - buttonWidth - 10 >= helpWidth + 92;
+          const span = width - (beside ? buttonWidth + 10 : 0);
+          const nameWidth = measureTextWidth(label, size, '750');
+          const inline = nameWidth + helpWidth + 8 + measureTextWidth(value, 17, '800') <= span;
+          const name = textNode(parent, label, x, start, span - helpWidth,
+            { size, weight: '750', color: palette.muted });
+          const state = textNode(parent, value, x, start, inline ? span - name.width - helpWidth - 8 : span - helpWidth,
+            { size: 17, weight: '800', color: valueColor });
+          const height = Math.max(48, inline ? Math.max(name.height, state.height) : name.height + state.height + 2);
+          name.y = start + (inline ? (height - name.height) / 2 : (height - name.height - state.height - 2) / 2);
+          state.position.set(inline ? x + span - state.width : x, inline ? start + (height - state.height) / 2 :
+            name.y + name.height + 2);
+          if (options.help) helpButton(parent, 21, options.help, helpWidth).position.set(
+            x + (inline ? name.width : Math.max(name.width, state.width)) + helpWidth / 2, start + height / 2);
+          const buttonTop = beside ? start + (height - 48) / 2 : start + height + 6;
+          buttonAt(parent, beside ? x + width - buttonWidth : x, buttonTop, beside ? buttonWidth : width,
+            48, action.label, action.onClick, { labelSize: 16 });
+          cursor = (beside ? start + height : buttonTop + 48) + rowGap;
+          return;
+        }
         if (options.valueAtClock) value = options.valueAtClock(progressClock(performance.now()));
         const transition = value && typeof value === 'object' && value.from != null && value.to != null ? value :
           options.from != null && options.to != null ? { from: options.from, to: options.to } : undefined;
@@ -3117,11 +3155,26 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           cursor += height + (compactRow ? 3 : rowGap);
           return;
         }
+        const iconFirst = Boolean(icon && options.valueIcon && options.iconBeforeValue);
+        // A quoted item keeps this layout even when today's rate is neutral.
+        const labelIcon = iconFirst && !transition && Object.hasOwn(options, 'valueMarketRate')
+          ? { id: options.icon, span: icon, silhouette: options.silhouette } : undefined;
         let aWidth = options.stack || scale() > 1.45 || value == null ? width :
           Math.floor(width * (options.compact ? 0.68 : metric ? 0.65 : 0.53));
         const nameX = x + (options.valueIcon ? 0 : icon) + (options.pill ? 6 : 0);
-        // A value with a market mark keeps it on one line: the label takes only the width it needs.
-        if (options.valueMarketRate && aWidth < width) {
+        const amountSize = (metric || comparison ? 20 : compactRow ? 17 : 15) * scale();
+        let requiredWidth = valueStr.length * amountSize * 0.55;
+        if (labelIcon && aWidth < width) {
+          requiredWidth = icon + measureTextWidth(valueStr, amountSize, '800') + (options.onClick ? 20 : 0);
+          if (options.valueMarketRate) {
+            const size = marketMarkSize(amountSize);
+            const amount = CanvasTextMetrics.measureText(marketRateText(options.valueMarketRate),
+              new TextStyle(textStyle(Infinity, { size, weight: '800', wrap: false })));
+            requiredWidth += marketLabelGap + marketMarkLayout(Infinity, size, amount).width;
+          }
+          const labelWidth = Math.ceil(nameX - x + measureTextWidth(label, size, '750') + 12 + helpRoom);
+          aWidth = labelWidth + requiredWidth <= width ? labelWidth : width;
+        } else if (options.valueMarketRate && aWidth < width) {
           const measure = textNode(parent, label, 0, 0, width, { size, weight: '750', wrap: false, fit: false });
           aWidth = Math.min(aWidth, Math.ceil(nameX - x + measure.width + 12 + helpRoom));
           measure.destroy();
@@ -3129,11 +3182,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         const a = marketLabel(parent, label, nameX, cursor + 2,
           x + aWidth - nameX - (value == null && options.onClick ? 20 : 0) - helpRoom, options.marketRate,
           { size, weight: '750' });
-        const amountSize = (metric || comparison ? 20 : compactRow ? 17 : 15) * scale();
-        const sameLine = !options.stack && value != null && scale() <= 1.45 && valueStr.length * amountSize * 0.55 <= width - aWidth;
+        const sameLine = !options.stack && value != null && scale() <= 1.45 && requiredWidth <= width - aWidth;
         let b;
         // `iconBeforeValue` draws the value icon left of the value text; the pair stays right-aligned.
-        const iconFirst = Boolean(icon && options.valueIcon && options.iconBeforeValue);
         const valueLeft = (sameLine ? x + aWidth : x) + (iconFirst ? icon : 0);
         const valueTop = sameLine ? cursor : cursor + a.height + 2;
         const valueWidth = Math.max(1, (sameLine ? width - aWidth : width) -
@@ -3143,8 +3194,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
             { size: amountSize, color: valueColor,
               arrowColor: comparison ? 0xce8918 : options.tone === 'danger' ? palette.red : palette.ink })
           : marketLabel(parent, valueStr, valueLeft, valueTop, valueWidth, options.valueMarketRate,
-            { size: amountSize, align: 'right', weight: '800', color: valueColor });
-        if (icon && options.valueIcon) drawImage(parent, options.icon,
+            { size: amountSize, align: 'right', weight: '800', color: valueColor, labelIcon });
+        if (icon && options.valueIcon && !labelIcon) drawImage(parent, options.icon,
           iconFirst && b ? b.x - icon : x + width - icon - (options.onClick ? 20 : 0),
           b?.y ?? cursor, icon - 3, icon - 3, false, true, { silhouette: options.silhouette });
         if (options.onClick) {
@@ -3600,39 +3651,36 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         linePreview, managerReply,
         copyClick = false, guide }: any = {}) {
         const top = cursor;
-        const strip = linePreview && options.workshopStrip;
         const scene = Boolean(linePreview) || sceneKeys.has(id);
-        const stacked = Boolean(strip) || width < 210 || scale() > 1.6;
+        const stacked = style !== 'workshop' && (width < 210 || scale() > 1.6);
         // A dialog of a line opened from the map puts its move button under the line's 3D view; the
         // view is then at least wide enough for the button's icon and label. The view and the button
         // form one block: the art box is the model's visible height (a flat fishpond fills only a band
         // of its square card), so the button sits right under the model and the block centres as one.
-        const move = linePreview && !strip && local.routeKey && local.lineMove?.kind === linePreview.kind &&
+        const move = linePreview && local.routeKey && local.lineMove?.kind === linePreview.kind &&
           local.lineMove.index === linePreview.index ? local.lineMove : undefined;
         const moveFill = move ? lineFills.get(linePreview.kind + linePreview.index) ?? 1 : 1;
         const sideWidth = Math.floor(width * clamp(ratio, 0.16, 0.48));
-        const artWidth = strip ? strip.width
-          : stacked ? Math.min(width, 135) : move ? Math.max(sideWidth, Math.min(124, Math.floor(width * 0.4))) : sideWidth;
-        const artHeight = strip ? artWidth / workshopVisuals.stage.width * workshopVisuals.stage.height
-          : move ? Math.max(1, Math.round(artWidth * moveFill))
-          : Math.round(artWidth * (artAspect ?? (style === 'facility' || style === 'workshop' ? 1.08 : 1)));
-        const artX = strip?.x ?? (stacked ? x + (width - artWidth) / 2 : x);
-        const artTop = strip?.top ?? top;
-        const moveHeight = move ? 44 : 0;
+        const artWidth = stacked ? Math.min(width, 135)
+          : move ? Math.max(sideWidth, Math.min(124, Math.floor(width * 0.4))) : sideWidth;
+        const artHeight = move ? Math.max(1, Math.round(artWidth * moveFill))
+          : Math.round(artWidth * (artAspect ?? (style === 'facility' ? 1.08 : 1)));
+        const artX = stacked ? x + (width - artWidth) / 2 : x;
+        const moveHeight = move ? 48 : 0;
         const column = artHeight + (move ? 8 + moveHeight : 0);
         const drawX = stacked ? x : x + artWidth + 16;
-        const drawY = stacked ? artTop + column + 8 : top;
+        const drawY = stacked ? top + column + 8 : top;
         const copy = new Container();
         parent.addChild(copy);
         const child = layoutUI(copy, drawX, drawY, width - (drawX - x), local, availableHeight,
           0, undefined, { headingClearance: options.headingClearance, observeScroll: options.observeScroll, viewport: options.viewport });
         draw(child);
         const copyHeight = child.bottom - top - rowGap;
-        const height = Math.max(artTop + column - top, copyHeight);
-        // Side-by-side production cards share the same top edge even when a slot has no metrics.
-        const lineLayout = !stacked && linePreview && options.lineLayout;
+        const height = Math.max(column, copyHeight);
+        // Only facility cards extend the divider to the footer. Workshops continue at full width.
+        const lineLayout = !stacked && linePreview && style !== 'workshop' && options.lineLayout;
         if (!stacked && !lineLayout && (align === 'center' || style === 'upgrade')) copy.y = (height - copyHeight) / 2;
-        const artY = stacked || lineLayout ? artTop : top + (height - column) / 2;
+        const artY = stacked || lineLayout ? top : top + (height - column) / 2;
         if (surface !== 'none' && !scene) panel(parent, artX, artY, artWidth, artHeight,
           surface === 'water' ? 0xc0ddd9 : palette.pale, null, 8);
         if (onClick && !waiting) {
@@ -3658,18 +3706,12 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         const imageHeight = artHeight - inset * 2;
         if (linePreview) {
           // With a move button the square card is centred on the visible band; its transparent rest overhangs.
-          const art = move ? lineArt(viewport, parent, linePreview, artX + inset, artY + artHeight / 2 - imageWidth / 2,
-            imageWidth, imageWidth, true)
-            : lineArt(viewport, parent, linePreview, artX + inset, artY + inset, imageWidth, imageHeight);
-          if (move) buttonAt(parent, artX, artY + artHeight + 8, artWidth, moveHeight, move.label, move.run,
-            { icon: move.icon, leadingIconSize: 26, compactLabel: true });
-          if (strip) {
-            const { radius } = strip;
-            const mask = inkGraphics().roundRect(0, 0, imageWidth, imageHeight + radius, radius).fill(0xffffff);
-            mask.position.copyFrom(art.position);
-            parent.addChild(mask);
-            art.mask = mask;
-          }
+          if (move) {
+            lineArt(viewport, parent, linePreview, artX + inset, artY + artHeight / 2 - imageWidth / 2,
+              imageWidth, imageWidth, true);
+            buttonAt(parent, artX, artY + artHeight + 8, artWidth, moveHeight, move.label, move.run,
+              { icon: move.icon, leadingIconSize: 26, compactLabel: true });
+          } else lineArt(viewport, parent, linePreview, artX + inset, artY + inset, imageWidth, imageHeight);
         } else {
           const portrait = managerAsset(id)?.match(/^portraits\/([^/]+)\/([^-]+)-/);
           if (portrait) {
@@ -3768,8 +3810,60 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         cursor = top + height + rowGap;
       },
       stats(entries, { columns = entries.length, style }: any = {}) {
-        const count = width < (style === 'workshop' ? 143 : 185) || scale() > 1.5 ? 1 : Math.max(1, columns);
+        if (style === 'lineDetail' && entries.length) {
+          const size = 22 * scale();
+          const widest = Math.max(...entries.map(({ value }) => measureTextWidth(value, size, '800')));
+          const stacked = entries.length > 1 && width / entries.length < Math.max(104, widest * 18 / 22 + 16);
+          const span = stacked ? width : width / entries.length;
+          const valueSize = size * clampTextScale((span - 16) / Math.max(1, widest));
+          const background = parent.addChild(inkGraphics());
+          const cells = entries.map(({ label, value, icon, tone, yieldSource }, index) => {
+            const left = x + (stacked ? 0 : index * span) + 8;
+            const iconSize = icon && hasIcon(icon) ? 22 : 0;
+            const iconRoom = iconSize ? iconSize + 5 : 0;
+            const name = textNode(parent, label, left + iconRoom, cursor, span - 16 - iconRoom,
+              { size: 14 * scale(), align: 'center', color: palette.muted });
+            const amount = textNode(parent, value, left, cursor, span - 16, {
+              size: valueSize, align: 'center', wrap: false, weight: '800', color: tone === 'green' ? palette.green : palette.ink,
+            });
+            return { name, amount, icon, iconSize, iconRoom, yieldSource };
+          });
+          const labelHeight = Math.max(...cells.map(({ name, iconSize }) => Math.max(name.height, iconSize)));
+          const amountHeight = Math.max(...cells.map(({ amount }) => amount.height));
+          const height = labelHeight + amountHeight + 18;
+          paintPanel(background, x, cursor, width, height * (stacked ? cells.length : 1), palette.pale, null, 10);
+          cells.forEach(({ name, amount, icon, iconSize, iconRoom, yieldSource }, index) => {
+            const top = cursor + (stacked ? index * height : 0);
+            if (index) {
+              if (stacked) background.rect(x + 12, top, width - 24, 1).fill(palette.border);
+              else background.rect(x + index * span, top + 10, 1, height - 20).fill(palette.border);
+            }
+            name.y = top + 8 + (labelHeight - name.height) / 2;
+            if (iconSize) drawImage(parent, icon, name.x - iconRoom, top + 8 + (labelHeight - iconSize) / 2, iconSize, iconSize);
+            amount.y = top + height - 8 - amount.height;
+            if (yieldSource) yieldAnchor(parent, local, yieldSource, amount.x + amount.width, amount.y);
+          });
+          cursor += height * (stacked ? cells.length : 1) + rowGap;
+          return;
+        }
+        const workshop = style === 'workshop';
+        let count = (!workshop && width < 185) || scale() > 1.5 ? 1 : Math.max(1, columns);
         const gap = 5;
+        if (workshop) {
+          const room = (width - gap * (count - 1)) / count - 8;
+          // Keep both amounts intact. Long translations that cannot share a row with the
+          // amount at 13px get a full-width box each, with the label above the value.
+          if (count === 1 || entries.some(({ label, value }) =>
+            measureTextWidth(label, 14 * scale()) > room || measureTextWidth(value, 22 * scale(), '800') > room)) {
+            const fitsRows = entries.every(({ label, value }) =>
+              measureTextWidth(label, 13 * scale(), '750') + measureTextWidth(value, 13 * scale(), '800') + 8 <= width);
+            if (fitsRows) {
+              for (const { label, value } of entries) ui.row(label, value, { style: 'metric', noWrap: true });
+              return;
+            }
+            count = 1;
+          }
+        }
         const cellWidth = (width - gap * (count - 1)) / count;
         for (let index = 0; index < entries.length; index += count) {
           const top = cursor;
@@ -3782,16 +3876,16 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
             const iconSize = hasIcon(icon) ? 20 : 0;
             if (iconSize) drawImage(layer, icon, left + 5, top + 3, iconSize, iconSize);
             const a = textNode(layer, label, left + 4 + iconSize, top + 4, cellWidth - 8 - iconSize,
-              { size: (style === 'workshop' ? 14 : 13) * scale(), align: 'center', color: palette.ink });
+              { size: (workshop ? 14 : 13) * scale(), align: 'center', color: palette.ink });
             const valueColor = tone === 'danger' ? palette.red : tone === 'green' ? palette.green : palette.ink;
             const b = textNode(layer, value, left + 4, a.y + a.height, cellWidth - 8,
-              { size: (style === 'workshop' ? 22 : 17) * scale(), align: 'center', weight: '800', color: valueColor });
+              { size: (workshop ? 22 : 17) * scale(), wrap: !workshop, align: 'center', weight: '800', color: valueColor });
             height = Math.max(height, b.y + b.height - top + 5);
             cells.push({ layer, left });
           });
           for (const { layer, left } of cells) {
-            const bg = panel(layer, left, top, cellWidth, height, style === 'workshop' ? palette.card : palette.pale,
-              style === 'workshop' ? palette.line : null, 6);
+            const bg = panel(layer, left, top, cellWidth, height, workshop ? palette.card : palette.pale,
+              workshop ? palette.line : null, 6);
             layer.setChildIndex(bg, 0);
           }
           cursor += height + rowGap;
@@ -4031,8 +4125,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       },
       materialTable(rows, { style, title, ownedLabel }: any = {}) {
         if (!rows.length) return;
-        if (title) ui.heading(title, { size: 21 });
-        if (width < 195 || scale() > 1.5) {
+        const detail = style === 'lineDetail';
+        if (title && !detail) ui.heading(title, { size: 21 });
+        if (!detail && (width < 195 || scale() > 1.5)) {
           // A row with onClick opens it with a tap on the whole row.
           for (const { id, label, owned, needed, marketRate, onClick } of rows) {
             const start = cursor;
@@ -4047,36 +4142,64 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           }
           return;
         }
-        const featured = ['workshop', 'research'].includes(style);
-        const nameWidth = Math.floor(width * (featured ? 0.52 : 0.44));
+        const featured = detail || ['workshop', 'research'].includes(style);
         // Rows with onClick end in a chevron that marks the row as a link.
         const tail = rows.some((row) => row.onClick) ? 18 : 0;
+        // Keep quantity columns aligned, moving the material name above both when space is short.
+        const amountSize = (featured ? 18 : 14) * scale();
+        const amountRoom = detail ? 8 + Math.max(52, ...rows.map(({ owned, needed }) =>
+          Math.max(measureTextWidth(owned, amountSize, '800'), measureTextWidth(needed, amountSize, '800')))) : 0;
+        const stacked = detail && width - tail - amountRoom * 2 < 108;
+        const nameWidth = stacked ? Math.max(48, Math.floor((width - tail) / 3)) : Math.floor(Math.min(width * (featured ? 0.52 : 0.44),
+          width - tail - amountRoom * 2));
         const amountWidth = (width - nameWidth - tail) / 2;
         const top = cursor;
         const at = parent.children.length;
         const line = inkGraphics();
-        const headings = [featured ? '' : t('hud.material.name'), ownedLabel ?? t('hud.material.owned'), t('hud.material.needed')];
-        headings.forEach((label, index) => {
-          const left = index === 0 ? x + 5 : x + nameWidth + (index - 1) * amountWidth;
-          const w = index === 0 ? nameWidth - 5 : amountWidth - 6;
-          textNode(parent, label, left, top + 3, w, { size: 13 * scale(), align: index === 0 ? 'left' : 'right', color: palette.muted });
+        const headings = [detail ? title ?? t('hud.material.name') : featured ? '' : t('hud.material.name'),
+          ownedLabel ?? t('hud.material.owned'), t('hud.material.needed')];
+        const labels = headings.map((label, index) => {
+          const heading = detail && index === 0;
+          const inset = heading ? 9 : 5;
+          const left = index === 0 ? x + inset : x + nameWidth + (index - 1) * amountWidth;
+          const w = index === 0 ? nameWidth - inset : amountWidth - 6;
+          return textNode(parent, label, left, top + 3, w, {
+            size: (heading ? 15 : 13) * scale(), weight: heading ? '800' : '600',
+            align: index === 0 ? 'left' : 'right', color: heading ? palette.ink : palette.muted,
+          });
         });
-        const headerHeight = Math.ceil((featured ? 29 : 23) * scale());
+        const headerHeight = detail ? Math.max(30, ...labels.map((label) => label.height + 10))
+          : Math.ceil((featured ? 29 : 23) * scale());
+        if (detail) for (const label of labels) label.y = top + (headerHeight - label.height) / 2;
         cursor += headerHeight;
         for (const { id, label, owned, needed, marketRate, onClick } of rows) {
           line.moveTo(x, cursor).lineTo(x + width, cursor);
           const icon = hasIcon(id) ? (featured ? 38 : 27) : 0;
-          if (icon) drawImage(parent, id, x + 3, cursor + 5, icon - 4, icon - 4);
-          const a = marketLabel(parent, label ?? itemTitle(id), x + icon + 4, cursor + 4,
-            nameWidth - icon - 7, marketRate, { size: (featured ? 17 : 14) * scale(), weight: '750' });
+          if (icon && !detail) drawImage(parent, id, x + 3, cursor + 5, icon - 4, icon - 4);
+          const shortage = detail && owned < needed;
+          const iconRoom = detail ? Math.max(icon + 5, 18) : icon;
+          const a = marketLabel(parent, label ?? itemTitle(id), x + iconRoom + 4, cursor + 4,
+            (stacked ? width - tail : nameWidth) - iconRoom - 7, marketRate, { size: (featured ? 17 : 14) * scale(), weight: '750' });
           const b = textNode(parent, owned, x + nameWidth, cursor + 4, amountWidth - 6,
-            { size: (featured ? 18 : 14) * scale(), align: 'right', color: owned < needed ? palette.red : palette.ink, weight: '800' });
+            { size: amountSize, align: 'right', wrap: !detail, color: owned < needed ? palette.red : palette.ink, weight: '800' });
           const c = textNode(parent, needed, x + nameWidth + amountWidth, cursor + 4, amountWidth - 6,
-            { size: (featured ? 18 : 14) * scale(), align: 'right', weight: '800' });
-          const height = Math.max(onClick || featured ? 45 : 34, a.height + 8, b.height + 8, c.height + 8);
-          a.y = cursor + (height - a.height) / 2;
-          b.y = cursor + (height - b.height) / 2;
-          c.y = cursor + (height - c.height) / 2;
+            { size: amountSize, align: 'right', wrap: !detail, weight: '800' });
+          const amountHeight = Math.max(b.height, c.height);
+          const height = stacked ? Math.max(48, a.height + amountHeight + 12) :
+            Math.max(detail ? 48 : onClick || featured ? 45 : 34, a.height + 8, amountHeight + 8);
+          const center = cursor + height / 2;
+          const nameCenter = stacked ? cursor + 5 + a.height / 2 : center;
+          const amountCenter = stacked ? cursor + height - 5 - amountHeight / 2 : center;
+          a.y = nameCenter - a.height / 2;
+          b.y = amountCenter - b.height / 2;
+          c.y = amountCenter - c.height / 2;
+          if (detail && icon) drawImage(parent, id, x + 3, center - (icon - 4) / 2, icon - 4, icon - 4);
+          if (shortage) {
+            const cx = x + iconRoom - 5;
+            const cy = center + (icon ? 12 : 0);
+            parent.addChild(inkGraphics().circle(cx, cy, 8).fill(palette.red).stroke({ color: palette.card, width: 1.5 })
+              .roundRect(cx - 1, cy - 5, 2, 6, 1).fill(palette.cream).circle(cx, cy + 3.5, 1.2).fill(palette.cream));
+          }
           if (onClick) drawImage(parent, 'chevron-right', x + width - tail, cursor + (height - 14) / 2, 14, 14);
           if (onClick && !waiting) {
             const hit = inkGraphics();
@@ -4204,7 +4327,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       },
       // outline: optional status outline color (palette key or number), drawn thicker; keyboard focus still wins.
       // progress: optional { ratio, color, alpha } flat fill from the left, clipped to the card shape, under the content.
-      card(draw, { padding = 10, gap = 9, style, onClick, showArrow = true, cornerAction, footer, bleedWorkshopArt = false, indicator = false, checked, guide,
+      card(draw, { padding = 10, gap = 9, style, onClick, showArrow = true, cornerAction, footer, indicator = false, checked, guide,
         outline: statusColor, progress, managerContent = false }: any = {}) {
         const top = cursor;
         const layer = new Container();
@@ -4215,11 +4338,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         const cornerY = top + Math.max(1, padding - 3);
         const innerWidth = width - padding * 2 - (onClick && showArrow ? 24 : 0);
         const contentWidth = managerContent ? Math.min(innerWidth, managerMaxWidth) : innerWidth;
-        const lineLayout: any = style === 'production' && options.rowSurfaces && !bleedWorkshopArt ? {} : undefined;
+        const lineLayout: any = style === 'production' && options.rowSurfaces ? {} : undefined;
         const child = layoutUI(layer, x + padding, top + padding, contentWidth, local, availableHeight, 0, undefined,
           { observeScroll: options.observeScroll, viewport, lineLayout, headingClearance: cornerAction
-            ? { right: cornerX - 6, bottom: cornerY + cornerSize } : undefined,
-          workshopStrip: bleedWorkshopArt ? { x, top, width, radius } : undefined });
+            ? { right: cornerX - 6, bottom: cornerY + cornerSize } : undefined });
         draw(child);
         let bottom = child.bottom;
         let footerLayer;
@@ -4247,8 +4369,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           progressFill.label = 'card-progress';
           progressFill.mask = progressMask;
         }
-        const border = bleedWorkshopArt || statusOutline != null ? layer.addChild(inkGraphics()) : undefined;
-        if (border) border.label = bleedWorkshopArt ? 'workshop-card-outline' : 'card-status-outline';
+        const border = statusOutline != null ? layer.addChild(inkGraphics()) : undefined;
+        if (border) border.label = 'card-status-outline';
         const arrow = onClick && showArrow ? directionIcon(layer, 'right',
           x + width - padding - 18, top + (height - 22) / 2, 18, 22, { color: palette.green }) : undefined;
         const control = onClick && !waiting ? hitAt(bg, layer, x, top, width, height, onClick, guide) : undefined;

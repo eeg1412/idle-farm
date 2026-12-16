@@ -1,5 +1,5 @@
 import {
-  batchUpgradeOffer, catalog, facilityOffer, productionDurationMs, quantity, stationMultiplier, stationOffer,
+  batchUpgradeOffer, catalog, facilityOffer, productionDurationMs, quantity, stationOffer,
   stationRequirements, stationUpgradeOffer,
 } from '../game/world.ts';
 import { marketRate, marketUnitPrice } from '../game/market.ts';
@@ -115,24 +115,6 @@ function productName(id) {
 function assignedName(id) {
   if (!catalog.items[id]) return '';
   return itemSubject(id) ?? itemName(id);
-}
-
-function facilityPreview(ui, kind, id, { note, index }: any) {
-  ui.feature(id, (copy) => {
-    if (!id) {
-      copy.heading(emptySlotName(kind), { size: 18 });
-      return;
-    }
-    const name = assignedName(id);
-    const product = productName(id);
-    const rate = marketRate(ui.w, id);
-    copy.heading(name, { size: 18, marketRate: name === product ? rate : 0 });
-    if (note && name !== product && rate) copy.row(product, undefined, { marketRate: rate });
-    if (note) copy.text(note, { fontSize: 13, muted: true });
-  }, {
-    ratio: 0.23, artAspect: facilityArtAspects[kind], align: 'center',
-    linePreview: index == null ? undefined : { kind, index },
-  });
 }
 
 function remainingTime(ms) {
@@ -691,52 +673,110 @@ function improveFacility(ui, kind, index) {
   }, { variant: 'facility-upgrade' });
 }
 
-// `actions` (opened from a tile, which has no buttons of its own) adds the replace and upgrade entries.
+function detailPreview(dlg, kind, index, slot, id) {
+  const workshop = isWorkshop(kind);
+  dlg.feature(id ?? emptyStationArt[kind], (copy) => {
+    const product = productName(id);
+    const name = !id ? emptySlotName(kind) : workshop ? product : assignedName(id);
+    const rate = id ? marketRate(dlg.w, id) : 0;
+    const showProduct = id && name !== product;
+    copy.heading(name, { size: 21, marketRate: name === product ? rate : 0 });
+    if (kind === 'L' && showProduct) copy.row(t('production.facilityDetail.product'), product, {
+      valueMarketRate: rate, icon: id, valueIcon: true, iconBeforeValue: true,
+    });
+    copy.badges([
+      { label: levelText(slot.level) },
+      ...(workshop ? [stationBadge(dlg.w, slot)] : []),
+      ...lineTags(dlg.w, id, slot),
+    ], { style: 'production' });
+    if (!id) return;
+    if (workshop) copy.text(sourceList(catalog.items[id]), { fontSize: 13, muted: true });
+    else if (kind !== 'L' && showProduct) copy.row(t('production.facilityDetail.product'), product, { valueMarketRate: rate });
+  }, {
+    ratio: 0.23, artAspect: facilityArtAspects[kind], align: 'center', linePreview: { kind, index },
+  });
+}
+
+function detailBatch(dlg, kind, index, slot, id, output) {
+  const workshop = isWorkshop(kind);
+  const reference = { type: workshop ? 'station' : 'facility', kind, index };
+  const progress = { icon: 'clock', compact: true, yieldFloat: false };
+  if (workshop) {
+    stationProgress(dlg, slot.batch, kind, index, progress);
+    priorityRow(dlg, kind, index, slot);
+  } else if (slot.batch) {
+    dlg.countdown(t('production.facilityDetail.untilHarvest'), reference, { format: remainingTime, ...progress });
+    dlg.batchProgress(slot.batch, reference);
+  }
+  if (!id) return;
+  const amount = slot.batch?.amount ?? output;
+  const unit = workshop ? 'production.common.pieces' : 'production.common.portions';
+  const label = slot.batch ? 'production.output.thisBatchOutput'
+    : workshop ? 'production.output.perBatchOutput' : 'production.output.nextBatchOutput';
+  dlg.stats([
+    ...(amount == null ? [] : [{ label: t(label), value: t(unit, { amount: compact(amount) }), icon: id, tone: 'green' }]),
+    {
+      label: t(workshop ? 'production.station.stock' : 'production.facilityDetail.stock'),
+      value: t(unit, { amount: compact(quantity(dlg.w, id)) }), yieldSource: reference,
+    },
+  ], { style: 'lineDetail' });
+}
+
+function detailNextBatch(dlg, kind, slot, output) {
+  const { recipe, batch } = slot;
+  if (!catalog.items[recipe]) return;
+  const workshop = isWorkshop(kind);
+  dlg.card((group) => {
+    if (workshop || recipe !== batch?.id) {
+      const name = workshop ? itemName(recipe) : assignedName(recipe);
+      group.row(t(workshop ? 'production.station.nextRecipe' : 'production.output.nextAssigned'), name, {
+        icon: recipe, divider: true, valueMarketRate: name === productName(recipe) ? marketRate(dlg.w, recipe) : 0,
+      });
+    }
+    // Batch snapshots store decimal strings. A different product still needs its own quantity.
+    if (batch && output != null && (recipe !== batch.id || output !== BigInt(batch.amount))) {
+      group.row(t('production.output.nextBatchOutput'),
+        t(workshop ? 'production.common.pieces' : 'production.common.portions', { amount: compact(output) }),
+        { divider: true, tone: 'green' });
+    }
+    group.row(t('production.output.nextDuration'), remainingTime(productionDurationMs(dlg.w, recipe)), { icon: 'clock' });
+  }, { style: 'subtle', padding: 8, gap: 7 });
+}
+
+// Map and tile entries have no card actions. Other entries retain their own set of shortcuts.
+function detailActions(ui, dlg, kind, index, id, quote, compactMode, actions, source?) {
+  const workshop = isWorkshop(kind);
+  const place = workshop ? stationName(kind) : facilityName(kind);
+  const guide = 'slot.' + kind + '.' + index;
+  const buttons = [];
+  if (compactMode && id) buttons.push({
+    label: actions ? t('production.manage.clear') : t('production.common.clear', { place }), tone: 'danger',
+    onClick: () => clearProduction(ui, workshop ? 'clearStation' : 'clearFacility', kind, index, place, dlg),
+  });
+  if (actions && id) buttons.push({
+    label: assignmentLabel(kind, true), guide: guide + '.switch',
+    onClick: () => workshop ? chooseRecipe(dlg, kind, index, source) : chooseFacility(dlg, kind, index),
+  });
+  if (workshop || !id || actions) buttons.push({
+    label: t('production.common.upgrade'), tone: 'gold', guide: guide + '.upgrade',
+    onClick: () => workshop ? improveStation(dlg, kind, index) : improveFacility(dlg, kind, index),
+    disabled: !quote?.affordable, reason: coinShortfall(quote?.cost, dlg.w.coins),
+  });
+  // Long translated captions wrap inside their own button without shrinking the other labels.
+  if (buttons.length) dlg.buttons(buttons.length === 3
+    ? buttons.map((button) => ({ ...button, labelSize: 16 })) : buttons, { style: 'production' });
+}
+
 function facilityDetails(ui, kind, index, compactMode = false, { actions = false } = {}) {
   ui.dialog(t('production.common.detailsTitle', { place: facilityName(kind) }), (dlg) => {
     const facility = dlg.w.facilities[kind][index];
     if (!facility) return;
     const id = facility.batch?.id ?? facility.recipe;
-    const portions = (amount) => t('production.common.portions', { amount: compact(amount) });
-    facilityPreview(dlg, kind, id, { index });
-    dlg.row(t('production.common.levelLabel'), levelText(facility.level));
-    if (id) {
-      const todayRate = marketRate(dlg.w, id);
-      dlg.row(t('production.facilityDetail.product'), productName(id), todayRate && assignedName(id) !== productName(id) ? { valueMarketRate: todayRate } : undefined);
-      // The dialog's yield float rises from the stock amount instead of the countdown.
-      dlg.yieldAnchor({ type: 'facility', kind, index });
-      dlg.row(t('production.facilityDetail.stock'), portions(quantity(dlg.w, id)));
-      if (facility.batch) {
-        dlg.row(t('production.output.thisBatchOutput'), portions(facility.batch.amount));
-        dlg.countdown(t('production.facilityDetail.untilHarvest'), { type: 'facility', kind, index }, { format: remainingTime, yieldFloat: false });
-      }
-      if (facility.recipe && facility.recipe !== facility.batch?.id) {
-        const nextName = assignedName(facility.recipe);
-        dlg.row(t('production.output.nextAssigned'), nextName, { valueMarketRate: nextName === productName(facility.recipe) ? marketRate(dlg.w, facility.recipe) : 0 });
-      }
-      if (facility.recipe) {
-        const output = facilityOffer(dlg.w, kind, index, 1n)?.currentNextOutput;
-        if (output != null && output !== facility.batch?.amount) dlg.row(t('production.output.nextBatchOutput'), portions(output));
-        dlg.row(t('production.output.nextDuration'), remainingTime(productionDurationMs(dlg.w, facility.recipe)));
-      }
-    }
-    if (actions && id) {
-      const quote = facilityOffer(dlg.w, kind, index, 1n);
-      dlg.buttons([
-        { label: assignmentLabel(kind, true), onClick: () => chooseFacility(dlg, kind, index), guide: 'slot.' + kind + '.' + index + '.switch' },
-        { label: t('production.common.upgrade'), tone: 'gold', onClick: () => improveFacility(dlg, kind, index),
-          disabled: !quote?.affordable, reason: coinShortfall(quote?.cost, dlg.w.coins), guide: 'slot.' + kind + '.' + index + '.upgrade' },
-      ], { style: 'production' });
-    }
-    if (compactMode && id) {
-      const label = facilityName(kind);
-      dlg.button(t('production.common.clear', { place: label }), () => clearProduction(ui, 'clearFacility', kind, index, label, dlg));
-    } else if (!id) {
-      const quote = facilityOffer(dlg.w, kind, index, 1n);
-      dlg.button(t('production.common.upgrade'), () => improveFacility(dlg, kind, index), {
-        ...confirm, disabled: !quote?.affordable, reason: coinShortfall(quote?.cost, dlg.w.coins), guide: 'slot.' + kind + '.' + index + '.upgrade',
-      });
-    }
+    const quote = facilityOffer(dlg.w, kind, index, 1n);
+    detailPreview(dlg, kind, index, facility, id);
+    detailBatch(dlg, kind, index, facility, id, quote?.currentNextOutput);
+    detailNextBatch(dlg, kind, facility, quote?.currentNextOutput);
+    detailActions(ui, dlg, kind, index, id, quote, compactMode, actions);
   });
 }
 
@@ -1066,7 +1106,7 @@ function sourceButton(ui, id) {
   ui.button(t('production.station.sourceOf', { item: itemName(id) }), () => ui.go('图鉴', { id }));
 }
 
-function requirementRows(ui, recipe, { withLinks = false, style, level = '1' }: any = {}) {
+function requirementRows(ui, recipe, { withLinks = false, style, level = '1', title }: any = {}) {
   if (!recipe) return [];
   const requirements = stationRequirements(ui.w, recipe, BigInt(level));
   if (!requirements.length) return requirements;
@@ -1074,19 +1114,19 @@ function requirementRows(ui, recipe, { withLinks = false, style, level = '1' }: 
   ui.materialTable(requirements.map((row) => ({
     ...row, label: itemName(row.id), marketRate: marketRate(ui.w, row.id),
     onClick: withLinks ? () => ui.go('图鉴', { id: row.id }) : undefined,
-  })), { style, ownedLabel: t('hud.material.available') });
+  })), { style, title, ownedLabel: t('hud.material.available') });
   return requirements;
 }
 
 // The manager of a workshop station's kind: 料坊 for I stations, 工房 for P stations.
 const stationManagers = { I: 'processing', P: 'refining' };
 
-function reserveButtons(ui, requirements, kind) {
+function reserveButtons(ui, requirements, kind, { inline = false } = {}) {
   const blocked = requirements.filter(({ id, owned, needed }) => owned < needed && quantity(ui.w, id) >= needed);
   for (const { id } of blocked) {
     const label = blocked.length === 1 ? t('production.station.adjustReserve')
       : t('production.station.adjustReserveOf', { item: itemName(id) });
-    ui.button(label, () => reservePanel(ui, id, stationManagers[kind]));
+    ui.button(label, () => reservePanel(ui, id, stationManagers[kind]), { inline });
   }
 }
 
@@ -1104,10 +1144,10 @@ function stationBadge(world, station) {
   return { label: t('production.station.' + key), tone: station.batch ? 'green' : 'blocked', minCharacters };
 }
 
-function stationProgress(ui, batch, kind, index, { yieldFloat = true } = {}) {
+function stationProgress(ui, batch, kind, index, options = {}) {
   const reference = { type: 'station', kind, index };
   ui.countdown(t('production.station.remaining'), reference, {
-    format: remainingTime, inactiveText: t('production.station.paused'), inactiveTone: 'danger', yieldFloat,
+    format: remainingTime, inactiveText: t('production.station.paused'), inactiveTone: 'danger', ...options,
   });
   ui.batchProgress(batch, reference);
 }
@@ -1124,16 +1164,21 @@ function openSources(ui, requirements) {
   });
 }
 
-// A station's 3D view in its details: the same size as a facility's (facilityPreview).
-function stationPreview(ui, kind, index, id?) {
-  ui.feature(id ?? emptyStationArt[kind], (copy) => {
-    if (!id) {
-      copy.heading(emptySlotName(kind), { size: 18 });
-      return;
-    }
-    copy.heading(itemName(id), { size: 18, marketRate: marketRate(ui.w, id) });
-    copy.text(sourceList(catalog.items[id]), { fontSize: 13, muted: true });
-  }, { ratio: 0.23, align: 'center', linePreview: { kind, index } });
+function priorityRow(dlg, kind, index, station) {
+  const value = station.priority ? 'production.station.priorityHigh'
+    : orderLine(dlg.w, station.recipe) ? 'production.station.priorityOrder' : 'production.station.priorityNormal';
+  dlg.row(t('production.station.priority'), t(value), {
+    help: dlg.pageHelp?.('priority', stationManagers[kind]),
+    tone: station.priority ? 'green' : 'plain',
+    action: {
+      label: t(station.priority ? 'production.station.setNormal' : 'production.station.setHigh'),
+      onClick: async () => {
+        if (!await dlg.action('setStationPriority', kind, index, !station.priority)) return;
+        dlg.float?.(t(station.priority ? 'production.station.setNormalDone' : 'production.station.setHighDone'));
+        dlg.refresh();
+      },
+    },
+  });
 }
 
 // `actions` (opened from a tile, which has no buttons of its own) adds the replace-recipe entry; `source`
@@ -1142,68 +1187,19 @@ function stationDetails(ui, kind, index, compactMode = false, { actions = false,
   ui.dialog(t('production.common.detailsTitle', { place: stationName(kind) }), (dlg) => {
     const station = dlg.w.stations[kind][index];
     if (!station) return;
-    const active = station.batch;
-    const id = active?.id ?? station.recipe;
-    const item = catalog.items[id];
+    const id = station.batch?.id ?? station.recipe;
     const quote = stationUpgradeOffer(dlg.w, kind, index, 1n);
-    const output = quote?.currentOutput;
-    const pieces = (amount) => t('production.common.pieces', { amount: compact(amount) });
-    dlg.badges([stationBadge(dlg.w, station)], { style: 'production' });
-    dlg.row(t('production.common.levelLabel'), levelText(station.level));
-    const priorityRow = () => dlg.row(t('production.station.priority'),
-      t(station.priority ? 'production.station.priorityHigh'
-        : orderLine(dlg.w, station.recipe) ? 'production.station.priorityOrder' : 'production.station.priorityNormal'),
-      { help: dlg.pageHelp?.('priority', stationManagers[kind]) });
-    if (item) {
-      stationPreview(dlg, kind, index, id);
-      priorityRow();
-      // The dialog's yield float rises from the stock amount instead of the countdown.
-      dlg.yieldAnchor({ type: 'station', kind, index });
-      dlg.row(t('production.station.stock'), pieces(quantity(dlg.w, id)));
-      dlg.row(t(active ? 'production.output.thisBatchOutput' : 'production.output.perBatchOutput'), pieces(active?.amount ?? output));
-      if (active && output != null && output !== active.amount) dlg.row(t('production.output.nextBatchOutput'), pieces(output));
-      stationProgress(dlg, active, kind, index, { yieldFloat: false });
-      const next = catalog.items[station.recipe];
-      if (next) {
-        dlg.row(t('production.station.nextRecipe'), itemName(station.recipe), { valueMarketRate: marketRate(dlg.w, station.recipe) });
-        dlg.row(t('production.output.nextDuration'), remainingTime(productionDurationMs(dlg.w, station.recipe)));
-        const level = stationMultiplier(station.level);
-        const materialValue = Object.entries(next.inputs).reduce(
-          (sum: bigint, [material, amount]: [string, any]) => sum + marketUnitPrice(dlg.w, material) * BigInt(amount) * level, 0n,
-        );
-        const valueAdded = marketUnitPrice(dlg.w, station.recipe) * output - materialValue;
-        dlg.row(t('production.station.valueAdded'), t('production.station.valueAddedAmount', { amount: compact(valueAdded) }));
-        if (valueAdded < 0n) {
-          dlg.text(t('production.station.negativeValue'), { muted: true });
-        }
-        dlg.text(t(active ? 'production.station.nextMaterials' : 'production.station.materials'), { muted: true });
-        const requirements = requirementRows(dlg, station.recipe, { withLinks: true, level: station.level });
-        reserveButtons(dlg, requirements, kind);
-      }
-    } else {
-      stationPreview(dlg, kind, index);
-      priorityRow();
-      stationProgress(dlg, active, kind, index, { yieldFloat: false });
+    detailPreview(dlg, kind, index, station, id);
+    detailBatch(dlg, kind, index, station, id, quote?.currentOutput);
+    detailNextBatch(dlg, kind, station, quote?.currentOutput);
+    if (station.recipe) {
+      const requirements = requirementRows(dlg, station.recipe, {
+        withLinks: true, level: station.level, style: 'lineDetail',
+        title: t(station.batch ? 'production.station.nextMaterials' : 'production.station.materials'),
+      });
+      reserveButtons(dlg, requirements, kind, { inline: true });
     }
-    dlg.buttons([
-      ...(actions && id ? [{ label: t('production.assign.recipeReplace'), onClick: () => chooseRecipe(dlg, kind, index, source), guide: 'slot.' + kind + '.' + index + '.switch' }] : []),
-      {
-        label: t(station.priority ? 'production.station.setNormal' : 'production.station.setHigh'),
-        onClick: async () => {
-          if (!await dlg.action('setStationPriority', kind, index, !station.priority)) return;
-          dlg.float?.(t(station.priority ? 'production.station.setNormalDone' : 'production.station.setHighDone'));
-          dlg.refresh();
-        },
-      },
-      {
-        label: t('production.common.upgrade'), tone: 'gold', onClick: () => improveStation(dlg, kind, index),
-        disabled: !quote?.affordable, reason: coinShortfall(quote?.cost, dlg.w.coins), guide: 'slot.' + kind + '.' + index + '.upgrade',
-      },
-    ], { style: 'production' });
-    if (compactMode && id) {
-      const label = stationName(kind);
-      dlg.button(t('production.common.clear', { place: label }), () => clearProduction(ui, 'clearStation', kind, index, label, dlg));
-    }
+    detailActions(ui, dlg, kind, index, id, quote, compactMode, actions, source);
   });
 }
 
@@ -1224,13 +1220,9 @@ function stationCard(ui, kind, index, station, source) {
   ui.card((body) => {
     body.feature(item ? id : emptyStationArt[kind], (copy) => {
       copy.heading(item ? itemName(id) : emptySlotName(kind), {
-        style: 'production', marketRate: item ? marketRate(ui.w, id) : undefined,
+        size: 21, maxLines: 2, marketRate: item ? marketRate(ui.w, id) : undefined,
       });
       copy.badges([level, badge], { style: 'production' });
-      stationProgress(copy, active, kind, index);
-      // Optional badges can wrap, so keep them below the shared progress row.
-      const tags = item ? [...lineTags(ui.w, id, station), ...priority] : priority;
-      if (tags.length) copy.badges(tags, { style: 'production' });
       if (!item) return;
       copy.stats([
         { label: t('production.station.stock'), value: compact(quantity(ui.w, id)) },
@@ -1240,14 +1232,18 @@ function stationCard(ui, kind, index, station, source) {
         },
       ], { style: 'workshop' });
     }, {
+      ratio: 0.36, style: 'workshop', align: 'center',
       onClick: openDetails, copyClick: true, linePreview: { kind, index }, guide: 'slot.' + kind + '.' + index + '.open',
     });
+    stationProgress(body, active, kind, index);
+    // Optional badges can wrap, so keep them below the shared progress row.
+    const tags = item ? [...lineTags(ui.w, id, station), ...priority] : priority;
+    if (tags.length) body.badges(tags, { style: 'production' });
     if (!item) return;
     body.text(t(active ? 'production.station.nextMaterials' : 'production.station.materials'), { muted: true });
     requirements = requirementRows(body, station.recipe, { style: 'workshop', level: station.level });
   }, {
     style: 'production',
-    bleedWorkshopArt: true,
     footer: (footer) => {
       if (requirements.length) {
         footer.button(t('production.station.viewSources'), () => openSources(ui, requirements), { style: 'production' });
