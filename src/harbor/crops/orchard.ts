@@ -1,5 +1,5 @@
 import type { Kit } from '../bricks'
-import { flower, fruit, leaf, rod, rootBase, sprout, type CropBuilder } from './parts'
+import { flower, fruit, leaf, orchardScale, planted, rod, rootBase, sprout, treeRoots, type CropBuilder } from './parts'
 
 type Tip = [x: number, y: number, z: number]
 type Tree = {
@@ -264,10 +264,18 @@ function produce(k: Kit, tree: Tree, n: number, tip: Tip, a: number, ripe: boole
   }
 }
 
+// Four trees per field in a 2×2 square. Every stage is scaled alike, so the
+// four crowns form one orchard canopy and a sapling stays below its grown tree.
 export const orchard: CropBuilder = (k,n,stage,detail) => {
   const tree = trees[n]
   if (!tree) return
-  if (stage === 0 || stage === 1) return sapling(k,tree,stage)
+  const young = stage === 0 || stage === 1
+  for (const [x,z] of treeRoots) {
+    planted(k,x,z,orchardScale,local => young ? sapling(local,tree,stage) : grown(local,tree,n,stage,detail))
+  }
+}
+
+function grown(k: Kit, tree: Tree, n: number, stage: number, detail: boolean) {
   const { fork, tips, crown } = tree
   const crooked = n === 27 || n === 32 || n === 83
   const lean = crooked ? -.34 : 0

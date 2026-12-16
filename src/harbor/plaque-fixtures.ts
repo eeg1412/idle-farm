@@ -1,15 +1,14 @@
 import type { Color, Kit } from './bricks'
 
-const oak=0xb85a25, brass=0xffcb45, cream=0xfff5dc, cherry=0xb72027
-const iron=0x1c2b3d, steel=0xb2c8d6, teal=0x00686b, navy=0x18385a
+const iron=0x1c2b3d
 type Bulb={x:number,y:number,z:number,r:number}
 
-// All coordinates are local to the building. The mounting depth is the
-// front of the supporting rail, which can protrude beyond the painted face.
-export function plaqueFixtures(id:string,k:Kit):Bulb[]{
+// Each board places its fittings in the same space as its rails and artwork.
+// The mounting depth is the front of the supporting rail.
+export function plaqueFixtures(k:Kit){
   const bulbs:Bulb[]=[]
 
-  // Tilt the enamel hood out from the wall so the globe is still visible
+  // Tilt the enamel hood out from the board so the globe is still visible
   // from above. Distances along its axis start at the centre of the bulb.
   function hood(x:number,armY:number,railZ:number,r:number,shade:Color,trim:Color){
     const offset=2.25*r*Math.SQRT1_2
@@ -46,46 +45,5 @@ export function plaqueFixtures(id:string,k:Kit):Bulb[]{
     }
   }
 
-  switch(id){
-    case 'field':
-      // Both brackets sit on the oak uprights, forward of the mill sails.
-      for(const s of [-1,1])hood(s*1.78,6.46,6,.19,cherry,brass)
-      break
-    case 'livestock':
-      crown(0,8.71,4.57,oak,navy,cream)
-      break
-    case 'fish':
-      for(const s of [-1,1])hood(s*1.53,5.86,5.57,.175,navy,cream)
-      break
-    case 'mine':
-      sconces(1.53,6.02,5.975,iron,steel)
-      break
-    case 'processing':
-      for(const s of [-1,1])hood(4+s*1.75,3.41,6.395,.18,teal,brass)
-      break
-    case 'refining':
-      sconces(2.04,7.64,5.14,iron,brass)
-      break
-    case 'research':
-      crown(0,7.27,5.04,steel,navy,0x40c8fa)
-      break
-    case 'operations':
-      sconces(1.49,5.77,5.905,teal,brass)
-      break
-    case 'warehouse':
-      // Align with the left-hand board, keeping the hoist at x=0 clear.
-      crown(-1.64,8.48,4.76,oak,navy,brass)
-      break
-    case 'merchant':
-      // Fasten the arm to the existing brass hanger above the medallion.
-      hood(6,5.16,4.59,.21,0x732eac,brass)
-      break
-    case 'tasks':
-      for(const s of [-1,1])hood(6+s*1.59,4.03,6.15,.175,cherry,cream)
-      break
-    case 'orders':
-      crown(4,4.32,6.69,teal,teal,cream)
-      break
-  }
-  return bulbs
+  return {bulbs,hood,crown,sconces}
 }

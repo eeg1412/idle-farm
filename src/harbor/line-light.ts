@@ -12,6 +12,31 @@ const lens = new T.MeshPhongMaterial({
 const workLens = lens.clone()
 markWorkLens(workLens)
 
+// Keep the work lamp and its shadows on the inset. Both previewLamp and
+// Buffers copy the shader hook, so their copies still follow lightLines.
+const signFace = new T.MeshStandardMaterial({ roughness: .285, metalness: .025 })
+signFace.onBeforeCompile = shader => {
+  shader.uniforms.signPower = strength
+  shader.vertexShader = 'varying vec3 vSignLocal;\n' + shader.vertexShader.replace('#include <begin_vertex>', `
+    #include <begin_vertex>
+    vSignLocal = position;
+  `)
+  shader.fragmentShader = 'varying vec3 vSignLocal; uniform float signPower;\n' +
+    shader.fragmentShader.replace('#include <emissivemap_fragment>', `
+      #include <emissivemap_fragment>
+      // Blend the two pools without doubling the light where they meet.
+      {
+        vec2 p = vSignLocal.xy * 1.56;
+        vec2 dx = p.xx - vec2(-.62, .62);
+        float dy = p.y - 1.;
+        vec2 wash = 1. / (1. + 4.2 * (dx * dx + dy * dy));
+        float warmth = wash.x + wash.y - wash.x * wash.y;
+        float front = smoothstep(.35, .49, vSignLocal.z);
+        totalEmissiveRadiance += vec3(.46, .25, .085) * signPower * front * warmth;
+      }
+    `)
+}
+
 // Decorative twin lanterns still cast a soft pool onto the lawn. No
 // camera-facing light planes pass through the lamp bracket or the post.
 const quad = new T.PlaneGeometry(2, 2)
@@ -44,6 +69,14 @@ function addLens(root:T.Group, glass:Kit, material=lens) {
   const bulb = glass.build(false).children[0] as T.InstancedMesh
   bulb.material = material
   root.add(bulb)
+  return bulb
+}
+
+export function signLamp(root: T.Group, face: Kit, glass: Kit) {
+  const inset = face.build().children[0] as T.InstancedMesh
+  inset.material = signFace
+  root.add(inset)
+  addLens(root, glass).name = 'line-sign-lamp'
 }
 
 export function lawnLamp(root:T.Group, glass:Kit, x:number, y:number, z:number) {

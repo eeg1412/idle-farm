@@ -1,27 +1,27 @@
 import { cropSurface } from './crop-surface'
 import type { Kit } from './bricks'
-import { Line, ground, cream, ink, oak, wood, red, gold, leaf, wheel } from './line-parts'
-import { cropBuilder } from './crops/catalog'
-import { exotic, exoticRoots } from './crops/exotic'
+import { Line, ground, ink, oak, wood, red, gold, leaf, wheel } from './line-parts'
+import { lineSign } from './line-sign'
 import { attachCrop } from './crops/transition'
-import { furrows, lastRootX, paddyDepth, paddyMudY, paddyWaterY } from './crops/parts'
+import { furrows, lastRootX, paddyDepth, paddyMudY, paddyWaterY, treeRoots } from './crops/parts'
 
-// The lamp's fixed shadow cache must distinguish both orchard root patterns.
-const orchard = 10, grove = 11, paddy = 12
+// Fruit trees and tropical trees share one root square, so one orchard layout.
+// Index 11 (a former second orchard pattern) stays unused in the lamp shadow cache.
+const orchard = 10, paddy = 12
 export function fieldLayout(id: string | null): number {
   if (!id) return 1
   const surface = cropSurface(id)
-  if (surface === 'orchard') return cropBuilder(Number(id.slice(1))) === exotic ? grove : orchard
+  if (surface === 'orchard') return orchard
   return surface === 'paddy' ? paddy : 0
 }
 
 // Symmetric side plates flank the central 3×3. Every joint runs halfway
-// between stud centres, including the short front edge beside the bridge.
+// between stud centres, including the front edge beside the grass path.
 function bedTiles(k: Kit, y: number, h: number, centre: number, side: number, end: number) {
   k.tile(-1,y,0,3,3,centre,h)
   for (const x of [-3,1]) k.tile(x,y,0,1,3,side,h)
   k.tile(-1,y,-2,5,1,end,h)
-  k.tile(-2,y,2,3,1,end,h)
+  k.tile(-1.5,y,2,4,1,end,h)
 }
 
 // The paddy replaces the solid ground plate. Coordinates here are the
@@ -46,12 +46,11 @@ function paddyGround(k: Kit) {
     water.tile((left+right)/2,paddyMudY,(back+front)/2,right-left,front-back,color,paddyDepth+.007)
   }
 
-  // Retain the original grass height under the fence, pump, bridge and bin.
+  // Retain the original grass height under the fence, pump and sign.
   bank(-3.487,3.487,-3.487,-2.66)
   bank(1.5,3.487,-2.66,1.5)
   bank(1.367,3.487,1.5,1.66)
-  bank(-.5,3.487,1.66,2.5)
-  bank(.487,3.487,2.5,3.487)
+  bank(.487,3.487,1.66,3.487)
   for (const x of [-1,1]) k.gridStud(x,.39,-3,grass,true)
 
   // Trace the entire L with the channel's planks and oak end stops.
@@ -59,23 +58,23 @@ function paddyGround(k: Kit) {
   rail(-3.487,-3.367,-2.66,3.487,oak)
   rail(-3.367,1.367,-2.66,-2.5,plank)
   rail(1.367,1.5,-2.66,1.5,oak)
-  // At the notch the retaining wall runs under the deck, ending at the
+  // At the notch the retaining wall runs under the path, ending at the
   // half-stud joint. Its raised facing projects over the water only.
-  k.flat((1.367-.5)/2,0,1.58,1.867,.393,.16,plank)
-  rail(-.633,1.367,1.367,1.5,plank,paddyWaterY)
-  rail(-.633,-.5,1.5,2.5,oak)
+  k.flat((1.367+.487)/2,0,1.58,1.367-.487,.393,.16,plank)
+  rail(.487,1.367,1.367,1.5,plank,paddyWaterY)
   rail(-3.367,.367,2.5,2.66,plank)
   rail(-3.367,.367,3.327,3.487,plank)
-  rail(.367,.487,2.5,3.487,oak)
+  // One oak stop closes the front row and the channel beside the pallet.
+  rail(.367,.487,1.367,3.487,oak)
 
   // A continuous floor beneath the joints also supports submerged lotus.
   floor(-3.367,1.367,-2.5,1.5,mud)
-  floor(-3.367,-.633,1.5,2.5,mud)
+  floor(-3.367,.367,1.5,2.5,mud)
   flood(-3.367,1.367,-2.5,-1.5,0x4acee2)
   flood(-3.367,-2.5,-1.5,1.5,0x34bedd)
   flood(-2.5,.5,-1.5,1.5,0x48cde0)
   flood(.5,1.367,-1.5,1.5,0x34bedd)
-  flood(-3.367,-.633,1.5,2.5,0x4acee2)
+  flood(-3.367,.367,1.5,2.5,0x4acee2)
   for (const z of [-1,1]) {
     for (let x=-3;x<=1;x++) water.gridStud(x,paddyWaterY-.003,z,0x70def1)
   }
@@ -85,36 +84,32 @@ function paddyGround(k: Kit) {
   floor(-3.367,.367,2.66,3.327,0x8d4e30)
   for (let x=-3;x<=0;x++) {
     flood(Math.max(-3.367,x-.5),Math.min(.367,x+.5),2.66,3.327,x%2 ? 0x34bedd : 0x48cde0)
-    if (x!==0) water.gridStud(x,paddyWaterY-.003,3,0x70def1)
+    water.gridStud(x,paddyWaterY-.003,3,0x70def1)
   }
-  // Leave the crossing at its original height on two timber supports.
-  for (const z of [2.58,3.407]) k.box(0,rimY,z,.94,.75-rimY,.16,wood)
 }
 
 function plantingBed(line: Line, layout: number) {
   const k = line.base
-  // All beds stop at the bridge and pallet. The crop group is centred
+  // All beds stop at the path. The crop group is centred
   // at (-1, .89, 0), including when the growing pose temporarily vanishes.
-  if (layout === orchard || layout === grove) {
+  if (layout === orchard) {
     bedTiles(k,.4,.467,0x81c64e,0x91cd4c,0x78bb43)
-    const roots = layout === grove ? exoticRoots : [[0,0]]
     // Work in crop coordinates until placement. Leave the four neighbours
     // of each trunk clear for the soil disk and the spreading timber roots.
     for (let z=furrows[0];z<=furrows[2];z++) {
       for (let x=-2;x<=lastRootX(z);x++) {
-        if (roots.some(([rx,rz]) => Math.abs(x-rx)+Math.abs(z-rz)<=1)) continue
+        if (treeRoots.some(([rx,rz]) => Math.abs(x-rx)+Math.abs(z-rz)<=1)) continue
         k.gridStud(x-1,.857,z,0x91ce4a,true)
       }
     }
-    const radius = layout === grove ? .47 : .87
-    for (const [x,z] of roots) {
-      k.cyl(x-1,.83,z,radius,.06,0xb0723e,radius-.025)
+    for (const [x,z] of treeRoots) {
+      k.cyl(x-1,.83,z,.7,.06,0xb0723e,.675)
     }
     return
   }
 
   k.tile(-1,.4,-.5,5,4,0x955331,.23)
-  k.tile(-2,.4,2,3,1,0x955331,.23)
+  k.tile(-1.5,.4,2,4,1,0x955331,.23)
 
   for (const z of furrows) {
     const width = lastRootX(z)+3, center = -3+(width-1)/2
@@ -153,14 +148,12 @@ export function field(line: Line, n: number) {
   k.tile(2,.4,-1,1,1,wood,.26)
   k.water.box(2,.653,-1,.72,.067,.73,0x58cae0)
   k.water.gridStud(2,.717,-1,0x83e9ff)
-  // The channel runs beneath a short timber crossing. Its end abuts
-  // the raised pallet, whose planks line up with the bridge boards.
+  // The channel runs along the front edge. Its end abuts the raised pallet.
   if (layout !== paddy) {
     k.tile(-1.5,.4,3,4,1,0x8d4e30,.19)
     for (let x=-3;x<=0;x++) {
       k.water.box(x,.583,3,.974,.072,.63,x%2 ? 0x34bedd : 0x48cde0)
-      // The last block slips under the bridge and needs a smooth top.
-      if (x!==0) k.water.gridStud(x,.652,3,0x70def1)
+      k.water.gridStud(x,.652,3,0x70def1)
     }
     for (const s of [-1,1]) {
       k.box(-1.5,.59,3+s*.4,3.95,.16,.16,0xc67a48)
@@ -169,15 +162,10 @@ export function field(line: Line, n: number) {
       k.box(-1.5+s*1.92,.655,3,.12,.095,.64,oak)
     }
   }
-  k.tile(0,.4,2,1,1,wood,.35)
-  k.tile(1.5,.4,2.5,2,2,0x894828,.35)
-  for (let i=0;i<4;i++) {
-    const z=1.75+i*.5
-    k.box(0,.75,z,.94,.14,.46,i%2 ? oak : 0xedb273)
-    k.box(1.5,.75,z,1.96,.14,.46,i%2 ? 0xcd7e3d : oak)
-  }
-  for (const z of [1.75,3.25]) k.cyl(0,.89,z,.083,.045,wood)
-  line.bin(1.5,.89,2.5,cream)
+  k.tile(1.5,.393,3,2,1,0x894828,.364)
+  for (let i=0;i<2;i++) k.box(1.5,.75,2.75+i*.5,1.96,.14,.46,i%2 ? 0xcd7e3d : oak)
+  lineSign(line,'C',1.5,.89,3)
+  for (const x of [1,2]) k.gridStud(x,.39,2,0x96c84c,true)
   k.gridStud(2,.39,1,0x96c84c,true)
   // Straw hat and scarf make the scarecrow visible even before a crop is chosen.
   k.box(-2,.4,-3,.28,2.9,.28,wood)

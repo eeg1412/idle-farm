@@ -1,5 +1,5 @@
 import type { Kit } from '../bricks'
-import { flower, fruit, furrows, pairedRootX, leaf, rod, rootBase, type CropBuilder } from './parts'
+import { bedRoots, flower, fruit, leaf, rod, rootBase, treeRoots, type CropBuilder } from './parts'
 
 const pi = Math.PI
 const green = 0x438a36, lime = 0x9ec936, jade = 0x19754a, gold = 0xffba22
@@ -9,12 +9,6 @@ const produce: Record<number, number> = {
   47: 0x762876, 48: 0xfb2360, 55: 0x4b247c, 56: 0xb0d530
 }
 
-// Both LODs share the roots.
-const roots = [furrows[0],furrows[2]].flatMap(z =>
-  [-1,1].map(side => [pairedRootX(side,z),z])
-)
-roots.push([0,0])
-export { roots as exoticRoots }
 
 function tree(k: Kit,n: number,stage: number,detail: boolean,x: number,z: number) {
   const size = stage===2 ? .47 : stage===3 ? .76 : 1
@@ -103,7 +97,11 @@ function tree(k: Kit,n: number,stage: number,detail: boolean,x: number,z: number
 export const exotic: CropBuilder = (k,n,stage,detail) => {
   const timber = n >= 69 && n <= 73
   if (stage === -2 && timber) return
-  for (const [x,z] of roots) {
+  // Trees and palms grow on orchard grass in the orchard's 2×2 square. The low
+  // plants grow on furrowed soil, every other stud like vegetables. Both LODs
+  // and all four stages share the roots.
+  const trees = timber || n === 82 || n === 43 || n === 45
+  for (const [x,z] of trees ? treeRoots : bedRoots) {
     if (stage === 0 || stage === 1) nursery(k,n,stage,detail,x,z)
     else if (timber || n === 82) tree(k,n,stage,detail,x,z)
     else if (n === 43 || n === 45) palm(k,n,stage,detail,x,z)

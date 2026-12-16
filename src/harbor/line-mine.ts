@@ -1,6 +1,6 @@
 import { Kit } from './bricks'
 import { Line, ground, cream, ink, oak, wood, red, gold, smooth, wheel } from './line-parts'
-import { mineFire } from './mine-fire'
+import { lineSign } from './line-sign'
 import { minMiningAnimationMs, miningTravelMs, miningUnloadMs, miningDwellMs } from './mining-timing'
 
 const ore = [
@@ -11,18 +11,45 @@ const ore = [
 ]
 // An empty mine shows bare grey rock on its banks.
 const emptyOre = 0xc6d4df
+
+function roofHoist(line: Line) {
+  const k = line.base
+  const orange = 0xff691a, slate = 0x47576b, sun = 0xffb114, iron = 0x1c2b3d
+  // Two open frames on the forward row keep the skyline behind the mine clear.
+  for (const s of [-1,1]) {
+    k.tile(s,4.44,-1,1,1,iron,.19)
+    for (const z of [-1.3,-.7]) k.box(s*.79,4.54,z,.28,1.14,.26,orange,s*.4)
+  }
+  k.box(0,5.48,-1,1.69,.21,1.02,iron)
+  k.box(0,5.69,-1,1.84,.14,1.11,slate)
+  wheel(k,0,5.55,-.49,.17,.34,iron)
+
+  // The drum and six spokes share the front axle. Only this group moves.
+  const drum = new Kit()
+  wheel(drum,0,0,0,.75,.24,iron)
+  wheel(drum,0,0,.15,.64,.1,orange)
+  wheel(drum,0,0,.22,.51,.08,slate)
+  for (let j=0;j<3;j++) drum.box(0,-.065,.29,1.13,.13,.09,sun,j*Math.PI/3)
+  wheel(drum,0,0,.34,.19,.16,iron)
+  const rotor = line.part(drum,0,5.55,-.3)
+  rotor.name = 'mine-hoist-wheel'
+  return rotor
+}
+
 export function mine(line: Line, n: number) {
   const k = line.base, c = line.id ? ore[n-1] : emptyOre
   if (c===undefined) throw new Error(`Missing ore color ${line.id}`)
   // Broad ore bank on the left, narrow buttress beside the right rail.
   ground(k,0xaf9380,0x715455,(x,z) =>
-    z===-3 || z===3 || (x===-3 && z<=1))
+    z===-3 || z===3 || x===-3)
   const steel = 0x677281
   k.tile(0,.4,-3,3,1,ink,3.44)
   k.tile(0,3.84,-2.5,5,2,steel,.63)
-  // The raised 2×2 rock covers columns -1 and 0 of the roof.
-  for (const x of [-2,1,2]) k.studs(x,4.46,-2.5,1,2,steel)
-  k.plate(-.5,4.47,-2.5,2,2,0x89888a,.5)
+  // Overlap both the rock roof and the timber lintel across the full opening.
+  k.box(.5,3.84,-1,4.06,.6,1.12,steel)
+  k.studs(0,4.46,-3,5,1,steel)
+  for (const x of [-2,2]) k.stud(x,4.46,-2,steel)
+  const rotor = roofHoist(line)
   // Keep the opening centred on the rails. The left shelf steps out to
   // three studs, while the right pier carries a short capped return.
   k.tile(-3,.4,-2.5,1,2,steel,3.49)
@@ -30,9 +57,10 @@ export function mine(line: Line, n: number) {
   k.tile(-2.5,.4,-1,2,1,steel,3.49)
   k.plate(-2.5,3.89,-1,2,1,0x878994,.6)
   k.tile(2,.4,-1,1,1,steel,2.71)
-  k.plate(2,3.11,-1,1,1,0x878994,.6)
-  k.tile(-3,.4,.5,1,2,0x998985,1.07)
-  k.stud(-3,1.46,1,0x998985)
+  k.tile(2,3.11,-1,1,1,0x878994,.74)
+  k.tile(-3,.4,0,1,1,0x998985,1.07)
+  for (const x of [-3,-2]) k.gridStud(x,.39,1,0xaf9380,true)
+  lineSign(line,'M',-2.5,.393,2)
   k.tile(2,.4,1,1,1,0x998985,.45)
   for (let i=-1;i<=1;i++) {
     k.box(-3+i*.27,1.46,0,.27,i ? .64 : .93,.51,c,-i*.2)
@@ -92,17 +120,26 @@ export function mine(line: Line, n: number) {
   const fade = line.fade(truck)
   const cargo = line.icon(line.id,0,1.51,.06,1.83,truck)
   cargo.center.set(.5,.5)
-  const fire = mineFire(line)
   function park() {
     truck.position.z = stop
     fade(1)
     cargo.userData.opacity = 0
     cargo.visible = false
-    fire(0,0)
   }
-  line.onReset.push(park)
+  let restoreAngle = false
+  line.onReset.push(() => {
+    park()
+    rotor.rotation.z = 0
+    restoreAngle = true
+  })
   line.actions.push((t,_,running,clock,facility) => {
     const batch = facility?.batch
+    // Line's clock counts only running time. A recycled rig may first
+    // reappear already paused, with its saved phase restored for this tick.
+    if (restoreAngle || (running && batch && batch.id === line.id && clock >= batch.start && clock < batch.end)) {
+      rotor.rotation.z = .84 * t
+      restoreAngle = false
+    }
     if (!running || !batch || !(batch.end > batch.start)) return park()
     const duration = batch.end - batch.start
     const elapsed = Math.max(0,clock - batch.start)
@@ -127,6 +164,5 @@ export function mine(line: Line, n: number) {
     const loaded = elapsed >= outbound ? 1 : first ? 0 : 1-smooth(elapsed,0,unload)
     cargo.userData.opacity = loaded * alpha
     cargo.visible = cargo.userData.opacity > 0
-    fire(t,1-alpha)
   })
 }

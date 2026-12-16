@@ -37,7 +37,7 @@ v1.14 使用 `schemaVersion=3`、`prestigeLedgerVersion=LT-2026-11-v7`，存档�
 
 `vite.config.js` 在开发服务器和 `build-dev` 中启用 `__DEV_TEST_MODE__`。设置页标题连点和大地图测试面板通过 `src/main.ts` 的同一动作队列发放并提交存档事务。两种开发入口均使用 `idle-farm-v7-development` 数据库，正式构建使用 `idle-farm-v7`。正式构建的排除检查覆盖开发入口、奖励模块、地图测试面板和手动演出接口。
 
-牲畜体型登记决定每栏展示只数，鱼塘每塘一条鱼，详见[三维产线](development.md#三维产线)。选择网格用 `public/ui-icons/livestock-<ID>.webp`、`fish-<ID>.webp` 活体图，仓库与三维收集箱共用 `public/wiki/icons/<ID>.webp` 产出图。路径中的 `wiki` 为历史目录名。用户报告选择图不可辨识后，相关反馈已重新打开；完整资源链或构建通过不代表实际选择界面已经验收。
+牲畜体型登记决定每栏展示只数，鱼塘每塘一条鱼，详见[三维产线](development.md#三维产线)。选择网格用 `public/ui-icons/livestock-<ID>.webp`、`fish-<ID>.webp` 活体图。三维畜牧牌共用牲畜选择图，其余五类产线的牌子与仓库共用 `public/wiki/icons/<ID>.webp` 产出图。路径中的 `wiki` 为历史目录名。用户报告选择图不可辨识后，相关反馈已重新打开；完整资源链或构建通过不代表实际选择界面已经验收。
 
 ## 界面画布（gl-ui）
 

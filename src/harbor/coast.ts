@@ -1,8 +1,10 @@
 import * as T from 'three'
-import { Kit,studTint } from './bricks'
+import { Kit,release,studTint } from './bricks'
 import { boardOffset,grassBounds,vergeWidth } from './plot-grid'
 import { roadPlan } from './production-roads'
-import { forestTunnels } from './forest-tunnels'
+import { forestTunnels,tunnelSites } from './forest-tunnels'
+import { hillBricks } from './forest-hills'
+import { tunnelLength } from './traffic-network'
 import { sections } from '../game/harbor-land.ts'
 import { forest } from './forest'
 import { bush,flower } from './gardens'
@@ -31,8 +33,8 @@ patterned.onBeforeCompile=s=>{
       ${studTint}
     }`)
 }
-export function paving(k:Kit) {
-  const group=k.build(false)
+export function paving(k:Kit,castShadow=false) {
+  const group=k.build(castShadow)
   for(const mesh of group.children as T.InstancedMesh[])mesh.material=patterned
   return group
 }
@@ -145,26 +147,34 @@ export function coast(lamp:StreetLight) {
     fixtures.position.set(-x,0,-z)
     path.position.set(-x,0,-z)
     group.add(fixtures,path)
-    root.add(group)
     return group
   }
-  const districts=sections.map(({x,z},i)=>({x,z,i,block:null as T.Group|null,last:0}))
+  // A portal slope fits within the same view margin as a street block.
+  // Only build its plates when the view approaches that tunnel.
+  const chunk=(x:number,z:number,build:()=>T.Group)=>({x,z,build,block:null as T.Group|null,last:0})
+  const chunks=sections.map(({x,z},i)=>chunk(x,z,()=>createBlock(x,z,i)))
+  for(const site of tunnelSites){
+    const {x,z,dx,dz}=site
+    chunks.push(chunk(x+dx*tunnelLength/2,z+dz*tunnelLength/2,()=>paving(hillBricks(site),true)))
+  }
   let epoch=0
   return {root,plant:woods.plant,update(cx:number,cz:number,radius:number,scale:number,a:number,w:number,h:number,elev:number){
-    const cs=Math.cos(a),sn=Math.sin(a)
+    const cs=Math.cos(a),sn=Math.sin(a),up=Math.sin(elev)
     epoch++
-    for(const d of districts){
+    for(const d of chunks){
       const dx=d.x-cx,dz=d.z-cz
-      const on=Math.abs(dx*cs-dz*sn)<w/2+44&&Math.abs((dx*sn+dz*cs)*Math.sin(elev))<h/2+32
+      const on=Math.abs(dx*cs-dz*sn)<w/2+44&&Math.abs((dx*sn+dz*cs)*up)<h/2+32
       if(on){
         d.last=epoch
-        d.block??=createBlock(d.x,d.z,d.i)
+        if(!d.block){
+          d.block=d.build()
+          root.add(d.block)
+        }
         d.block.visible=true
       }else if(d.block){
         d.block.visible=false
         if(epoch-d.last>18){
-          d.block.removeFromParent()
-          d.block.traverse(m=>{if(m instanceof T.InstancedMesh)m.dispose()})
+          release(d.block)
           d.block=null
         }
       }

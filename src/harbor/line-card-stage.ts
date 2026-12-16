@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {Assembly,Buffers} from './batches'
+import {isSignIcon} from './icons'
 import {lampCenter} from './line-light'
 import {withDirectLamps} from './lamp-halo'
 import {bakeLampShadows} from './lamp-shadows'
@@ -56,15 +57,15 @@ export class CardRig {
  }
  private badgesChanged(){
   let draw=false
-  for(const sprite of this.assembly.moving.root.children){
-   if(!(sprite instanceof T.Sprite))continue
-   const state=sprite.userData,mat=sprite.material
-   if(state.visible===sprite.visible&&(!sprite.visible||(
+  for(const icon of this.assembly.moving.root.children){
+   if(!(icon instanceof T.Sprite)&&!isSignIcon(icon))continue
+   const state=icon.userData,mat=icon.material
+   if(state.visible===icon.visible&&(!icon.visible||(
     state.image===mat.map&&state.version===mat.map?.version&&state.alpha===mat.opacity&&
-    state.pose.equals(sprite.matrix))))continue
-   state.visible=sprite.visible
+    state.pose.equals(icon.matrix))))continue
+   state.visible=icon.visible
    state.image=mat.map;state.version=mat.map?.version;state.alpha=mat.opacity
-   ;(state.pose??=new T.Matrix4()).copy(sprite.matrix)
+   ;(state.pose??=new T.Matrix4()).copy(icon.matrix)
    draw=true
   }
   return draw

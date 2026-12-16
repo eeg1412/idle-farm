@@ -1,6 +1,7 @@
 import { Kit } from './bricks'
 import { boardWidth } from './plot-grid'
 import { Line, cream, ink, oak, wood, red, gold, leaf, wheel, tau } from './line-parts'
+import { lineSign } from './line-sign'
 import { loach, softshell } from './pond-species'
 import species from '../content/harbor-fish.json' with { type: 'json' }
 
@@ -19,17 +20,16 @@ export function pond(line: Line, n: number) {
   const k = line.base
   const sea = seaPond(line.id)
   k.tile(0,0,0,boardWidth,boardWidth,sea ? 0x315f97 : 0x197e95)
-  // The centre looks through to the base. A raised bed lines the banks,
-  // leaving the front-right two cells for the solid quay.
+  // The shallow bed runs the full width up to the one-row quay.
   const level = .84
   const shallow = sea ? 0x56c5ed : 0x53d8cd
   k.water.tile(0,.4,0,3,3,sea ? 0x299cd4 : 0x26bfc3,level-.4)
-  for (const [x,z,w,d] of [[-.5,-2,4,1],[2,-.5,1,4],[-2,0,1,3],[-1,2,3,1]]) {
+  for (const [x,z,w,d] of [[-.5,-2,4,1],[2,-.5,1,4],[-2,0,1,3],[0,2,5,1]]) {
     k.tile(x,.4,z,w,d,sea ? 0x488db0 : 0x4aada2,.06)
     k.water.tile(x,.46,z,w,d,shallow,level-.46)
   }
   // Keep the swimming lane, the pier overhang and the reed socket clear.
-  for (const [x,z] of [[2,-2],[2,-1],[2,1],[-2,-1],[-2,1],[-1,2],[0,2]]) {
+  for (const [x,z] of [[2,-2],[2,-1],[2,1],[-2,-1],[-2,1],[-1,2],[0,2],[1,2],[2,2]]) {
     k.water.gridStud(x,level-.01,z,shallow)
   }
   if (sea) k.water.gridStud(-2,level-.01,2,shallow)
@@ -39,19 +39,19 @@ export function pond(line: Line, n: number) {
   k.tile(-.5,.4,-3,6,1,0xe5d799,.46)
   k.gridStud(2,.85,-3,0xe5d799,true)
   k.tile(-1.5,.4,3,4,1,0xe5d799,.46)
-  k.tile(1.5,.4,2.5,2,2,0x207890,.31)
-  k.box(1.5,.71,2.5,1.96,.15,1.96,0x874127)
-  for (let i=0;i<4;i++) {
-    const z=1.75+i*.5, plank=i%2 ? 0xe9b574 : oak
+  k.tile(1.5,.393,3,2,1,0x207890,.324)
+  k.box(1.5,.71,3,1.96,.15,.96,0x874127)
+  for (let i=0;i<2;i++) {
+    const z=2.75+i*.5, plank=i%2 ? 0xe9b574 : oak
     k.box(1.5,.86,z,1.96,.25,.47,plank)
-    if (i>=2) k.box(-1.5,.86,z,3.97,.25,.47,plank)
+    k.box(-1.5,.86,z,3.97,.25,.47,plank)
   }
-  // Brass binding straps on the pier face match the bin's corner pins.
+  // Brass binding straps on the pier face.
   for (const x of [.76,2.24]) {
     k.box(x,.51,3.465,.15,.51,.065,0x965331)
     wheel(k,x,.87,3.49,.057,.02,gold)
   }
-  line.bin(1.5,1.11,2.5,0x207890)
+  lineSign(line,'F',1.5,1.11,3)
   for (const x of [-2,0]) {
     k.cyl(x,1.11,3,.27,.13,0x207890)
     k.cyl(x,1.24,3,.14,.23,ink)

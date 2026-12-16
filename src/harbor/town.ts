@@ -74,9 +74,17 @@ function bench(k:Kit,x:number,z:number,s:number,y=0) {
 
 function parks(k:Kit,lenses:Kit,lights:Light[],plant:PlantTree) {
   const light=(x:number,z:number,style:number)=>lamp(k,lenses,lights,x,z,style)
+  // Local (x,z) in west-to-east lot order. Keep the view past each sign
+  // open, including the second group of pots on the middle street.
+  const beds={
+    0:[[-7,6],[-4.5,7],[-7.5,6.5],[10,4]], // research, operations, warehouse, merchant
+    1:[[-8.5,7],[-6.5,2.5],[-7,3],[10,4]], // processing, tasks, orders, refining
+    3:[[9,3],[9,3],[9,3],[10.5,4]], // livestock, field, fish, mine
+  } as const
+  const pots=[[9,4],[9,3],[9,4],[10,7]] as const
   square(k,plant,bench,light)
   for(const dx of [-3,-5,-7])flower(k,-12+dx,25,3,.68)
-  for(let i=0;i<4;i++)for(const j of [0,1,3]){
+  for(let i=0;i<4;i++)for(const j of [0,1,3] as const){
     const x=lots[i],z=rows[j],seed=4*i+j
     for(const s of sides){
       const edge=Math.abs(x+s*10)===46
@@ -90,12 +98,16 @@ function parks(k:Kit,lenses:Kit,lights:Light[],plant:PlantTree) {
       }
       if(s===-1)light(a,z+4.5,j===3?0:j===1?5:1)
       else {
-        const style=(i+j)%5
-        flower(k,style===1||style===2?a:pair,style===2?z+4.5:z+5,style,.93)
+        const [dx,dz]=beds[j][i]
+        flower(k,x+dx,z+dz,(i+j)%5,.93)
       }
     }
     if(j===0)k.fence(x,0,-49.5,5)
-    if(j===1)for(const s of sides)flower(k,x+5*s,z+7,0,.79)
+    if(j===1){
+      const [dx,dz]=pots[i]
+      flower(k,x-5,z+7,0,.79)
+      flower(k,x+dx,z+dz,0,.79)
+    }
   }
 }
 

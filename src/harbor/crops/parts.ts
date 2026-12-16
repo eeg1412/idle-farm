@@ -1,19 +1,40 @@
-import type { Kit } from '../bricks'
+import * as T from 'three'
+import { Kit } from '../bricks'
 
 export type CropBuilder = (k: Kit, n: number, stage: number, detail: boolean) => void
 
 // Field-local coordinates. The outer furrows and wide plantings skip one stud.
 export const furrows = [-2, 0, 2] as const
 
+// Every tree planting is a 2×2 square around the bed centre, so its trees
+// line up front to back and side to side. The front-right stud stays clear.
+export const treeRoots = [[-1,-1],[1,-1],[-1,1],[1,1]] as const
+// Orchard crowns are modelled for a single tree. At this scale neighbouring
+// crowns just interlock into one canopy without covering the next trunk.
+export const orchardScale = .55
+
+// Draw a plant modelled around the origin, scaled about its root, at (x, z).
+export function planted(k: Kit, x: number, z: number, scale: number, draw: (k: Kit) => void) {
+  const local = new Kit()
+  draw(local)
+  const place = new T.Matrix4().makeScale(scale,scale,scale).setPosition(x,0,z)
+  for (const [shape, parts] of local.parts) {
+    let list = k.parts.get(shape)
+    if (!list) k.parts.set(shape, list = [])
+    for (const {color, matrix} of parts) list.push({color, matrix: matrix.premultiply(place)})
+  }
+}
+
 // Paddy shoots use the waterline as local zero. Submerged stems reach
 // the mud regardless of which stage is currently growing above water.
 export const paddyMudY = .04, paddyWaterY = .17
 export const paddyDepth = paddyWaterY - paddyMudY
 
-// Local X starts at -2 on every row. The front row ends at 0 to leave
-// one stud for the footbridge and two for the full-size harvest box.
-export const lastRootX = (z: number) => z === furrows[2] ? 0 : 2
-export const pairedRootX = (side: number, z: number) => side + lastRootX(z)/2 - 1
+// Local X starts at -2 on every row. The front row ends at 1 to leave
+// two studs for the full-size harvest box.
+export const lastRootX = (z: number) => z === furrows[2] ? 1 : 2
+// Every other stud on the three furrows: three columns that line up front to back.
+export const bedRoots = furrows.flatMap(z => [-2,0,2].filter(x => x <= lastRootX(z)).map(x => [x,z] as const))
 
 // A single stud carries a clump, including any stakes tied to its stems.
 export function rootBase(k: Kit, x: number, z: number, color: number) {

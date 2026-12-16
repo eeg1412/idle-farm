@@ -329,7 +329,7 @@ export function building(id:string,invalidate:()=>void=()=>{}):{root:T.Group,tic
 
   switch(id) {
     case 'field': {
-      house(k,panes,{w:9,d:8,h:5.6,wall:butter,trim:milk,frame:oak,door:jade,garden:'both'})
+      house(k,panes,{w:9,d:8,h:5.6,wall:butter,trim:milk,frame:oak,door:jade,garden:'left'})
       // The octagonal mill room is inset behind a wraparound gallery.
       k.tile(0,5.6,.5,10,9,oak)
       k.cyl(0,6,0,3.91,2.42,milk,3.26)
@@ -344,13 +344,13 @@ export function building(id:string,invalidate:()=>void=()=>{}):{root:T.Group,tic
         panes.box(s*3.74,6.5,0,.57,1.09,.91,white)
         k.box(s*3.84,7.02,0,.53,.14,1.04,milk)
         for(let j=0;j<3;j++) {
-          const x=s*5.5,z=2.5-j*2
+          const x=s*5.5,z=(s<0?2.5:.5)-j*2
           k.cyl(x,0,z,.47,1.24+j*.17,butter)
           k.cyl(x,.9+j*.17,z,.49,.18,oak)
           k.stud(x,1.24+j*.17,z,butter)
         }
       }
-      // Keep the turning tips above the carved oak lintel.
+      // The sails turn in front of the gallery.
       k.cyl(0,7.56,4.09,.47,2.46,cedar,.47,0,half)
       pivot(0,8.79,5.32,p=>{
         for(let i=0;i<4;i++) {
@@ -374,7 +374,7 @@ export function building(id:string,invalidate:()=>void=()=>{}):{root:T.Group,tic
       house(k,panes,{w:10,d:9,h:5.6,wall:red,trim:white,frame:white,door:cherry,
         opening:3.9,plain:true,siding:true})
       pitched(k,0,5.6,0,11.24,10,3.99,navy,slate,white,red,false,true)
-      // Twin hayloft lights leave a solid central pier for the carved head.
+      // Twin hayloft windows flank the central pier.
       for(const s of both){
         const x=s*2.55
         k.box(x,6.08,4.6,1.62,1.94,.29,white)
@@ -389,8 +389,8 @@ export function building(id:string,invalidate:()=>void=()=>{}):{root:T.Group,tic
       k.plate(0,11.55,-1,2,2,blue)
       for(let i=0;i<3;i++) {
         const z=i===2?2:1+i*2,y=i===2?1.2:0
-        k.tile(6.5,y,z,1,2,brass,1.2)
-        for(const s of both) k.box(6.5,y,z+s*.5,.99,1.2,.18,oak)
+        k.tile(-6.5,y,z,1,2,brass,1.2)
+        for(const s of both) k.box(-6.5,y,z+s*.5,.99,1.2,.18,oak)
       }
       break
     }
@@ -411,19 +411,11 @@ export function building(id:string,invalidate:()=>void=()=>{}):{root:T.Group,tic
       k.cyl(x,10.28,z,1.76,.34,cherry)
       k.cyl(x,10.62,z,1.55,1.03,red,.44)
       k.cyl(x,11.65,z,.4,.23,brass)
-      for(const s of both) {
-        const u=s*4.5
-        k.cyl(u,0,5.5,.41,1.94,cedar)
-        k.cyl(u,1.45,5.5,.45,.25,milk)
-        k.stud(u,1.94,5.5,oak)
-      }
-      disk(k,4.96,2.02,4.23,1.07,orange,.4)
-      disk(k,4.96,2.02,4.48,.58,navy)
-      for(const s of both) {
-        k.box(4.96+s*.8,1.84,4.48,.51,.36,.15,white)
-        k.box(4.96,1.77+s*.8,4.48,.36,.5,.15,white)
-      }
-      barrel(k,6.5,0,1.5)
+      // The right-hand mooring and life ring now frame the fish sign.
+      k.cyl(-4.5,0,5.5,.41,1.94,cedar)
+      k.cyl(-4.5,1.45,5.5,.45,.25,milk)
+      k.stud(-4.5,1.94,5.5,oak)
+      barrel(k,-6.5,0,2.5)
       break
     }
     case 'mine': {
@@ -431,12 +423,13 @@ export function building(id:string,invalidate:()=>void=()=>{}):{root:T.Group,tic
         plain:true,opening:3.86})
       terrace(k,12,5.2,10,slate,stone)
       for(const s of both) {
-        k.tile(s*4.5,0,5.5,3,1,slate,.98)
-        k.tile(s*6.5,0,3,1,4,stone,.89)
+        if(s<0)k.tile(s*4.5,0,5.5,3,1,slate,.98)
+        const wallZ=s<0?3:0
+        k.tile(s*6.5,0,wallZ,1,4,stone,.89)
         for(let j=1;j<5;j++) {
           const width=2.96-.36*(j%3)
-          k.box(s*4.5,j*.98,5.5,width,.98,1,j%2?stone:slate)
-          k.box(s*6.5,j*.89,3,.98,.89,3.96-.45*j,j%2?slate:stone)
+          if(s<0)k.box(s*4.5,j*.98,5.5,width,.98,1,j%2?stone:slate)
+          k.box(s*6.5,j*.89,wallZ,.98,.89,3.96-.45*j,j%2?slate:stone)
         }
         k.tile(s*2.5,0,5.5,1,1,oak,.56)
         k.box(s*2.5,.56,5.5,.62,4,.64,honey)
@@ -498,8 +491,8 @@ export function building(id:string,invalidate:()=>void=()=>{}):{root:T.Group,tic
       smoke(x,11.7,z)
       k.cyl(0,4.99,4.98,.49,1.14,teal,.49,0,half)
       pivot(0,5.56,5.45,p=>cog(p,0,0,0,1.18,brass),(g,t)=>g.rotation.z=t*2*pi/8)
-      barrel(k,6.5,0,2.5)
-      barrel(k,6.5,0,.5)
+      barrel(k,-6.5,0,2.5)
+      barrel(k,-6.5,0,.5)
       break
     }
     case 'refining': {
@@ -515,10 +508,10 @@ export function building(id:string,invalidate:()=>void=()=>{}):{root:T.Group,tic
       }
       awning(k,0,5.12,5,orange,sun)
       for(const z of [-4.5,4.5]) {
-        k.cyl(5.5,0,z,.42,5.51,honey)
-        for(const y of [.42,2.41,4.97]) k.cyl(5.5,y,z,.49,.32,ink)
+        k.cyl(-5.5,0,z,.42,5.51,honey)
+        for(const y of [.42,2.41,4.97]) k.cyl(-5.5,y,z,.49,.32,ink)
       }
-      k.cyl(5.5,.64,0,.42,9,honey,.42,0,half)
+      k.cyl(-5.5,.64,0,.42,9,honey,.42,0,half)
       break
     }
     case 'research': {
@@ -571,11 +564,8 @@ export function building(id:string,invalidate:()=>void=()=>{}):{root:T.Group,tic
         p.box(0,-.53,0,.135,.33,.13,ink)
         p.box(.1,-.57,0,.31,.13,.13,ink)
       },(g,t)=>g.position.y=7.53-drop(t))
-      for(const s of both) {
-        k.tile(s*5,0,6.5,2,1,cedar,.2)
-        crate(k,s*5,.2,6.5,s<0)
-      }
-      crate(k,5,1.8,6.5)
+      k.tile(-5,0,6.5,2,1,cedar,.2)
+      crate(k,-5,.2,6.5)
       break
     }
     case 'operations': {
@@ -659,14 +649,16 @@ export function building(id:string,invalidate:()=>void=()=>{}):{root:T.Group,tic
           k.cyl(x+s*.55,1.55,v,.51,.32,brass,.51,half)
           k.cyl(x-s*.5,1.5,v,.37,.42,oak,.37,half)
         }
-        const x=s*3.5
-        k.tile(x,0,5.5,3,1,oak,1.04)
-        k.tile(x,1.04,5.5,3,1,brass,.26)
-        for(let j=-1;j<=1;j++) {
-          const c=s<0?[red,leaf,sun][j+1]:brass
-          for(let l=0;l<2+(s>0?j+1:0);l++) k.cyl(x+j,1.3+l*.2,5.5,.41,.2,c)
-        }
       }
+      // The coin counter turns the corner beside the goods, ahead of the wheel.
+      for(const [x,z,w,d] of [[-3.5,5.5,3,1],[-5.5,5.5,1,1],[-6.5,5,1,2]]) {
+        k.tile(x,0,z,w,d,oak,1.04)
+        k.tile(x,1.04,z,w,d,brass,.26)
+      }
+      for(let j=0;j<3;j++)for(let l=0;l<2;l++)
+        k.cyl(-4.5+j,1.3+l*.2,5.5,.41,.2,[red,leaf,sun][j])
+      for(const [x,z,count] of [[-6.5,5.5,2],[-5.5,5.5,3],[-6.5,4.5,4]])
+        for(let l=0;l<count;l++)k.cyl(x,1.3+l*.2,z,.41,.2,brass)
       break
     }
   }

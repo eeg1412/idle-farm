@@ -1,19 +1,31 @@
 import * as T from 'three'
 
-// Batch original product sprites into padded pages at map scale. Close-ups
+export const signIconName='line-sign-icon'
+type SignIcon=T.Mesh<T.PlaneGeometry,T.MeshBasicMaterial>
+export type ProductIcon=T.Sprite|SignIcon
+export function isSignIcon(node:T.Object3D):node is SignIcon{
+ return node.name===signIconName&&node instanceof T.Mesh
+}
+
+// Batch product sprites and fixed signs into padded pages at map scale. Close-ups
 // keep the source textures. No network fetch, readback or persistent bitmap.
 const side=1024,cell=128,margin=8,columns=side/cell
 const vertexShader=`
-attribute vec3 anchorAlpha;
+attribute vec4 anchorAlpha;
 varying float opacity;
 varying vec2 labelUV;
 void main(){
- vec4 center=modelViewMatrix*instanceMatrix[3];
- vec2 scale=vec2(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz));
- center.xy+=(position.xy+vec2(.5)-anchorAlpha.xy)*scale;
+ vec4 point;
+ if(anchorAlpha.w>0.5){
+  point=modelViewMatrix*instanceMatrix*vec4(position,1.0);
+ }else{
+  point=modelViewMatrix*instanceMatrix[3];
+  vec2 scale=vec2(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz));
+  point.xy+=(position.xy+vec2(.5)-anchorAlpha.xy)*scale;
+ }
  opacity=anchorAlpha.z;
  labelUV=instanceColor.xy+uv*instanceColor.z;
- gl_Position=projectionMatrix*center;
+ gl_Position=projectionMatrix*point;
 }`
 const fragmentShader=`
 varying float opacity;
@@ -28,7 +40,7 @@ void main(){
 }`
 function iconMesh(material:T.Material,capacity:number){
  const plane=new T.PlaneGeometry(1,1)
- const anchor=new T.InstancedBufferAttribute(new Float32Array(capacity*3),3)
+ const anchor=new T.InstancedBufferAttribute(new Float32Array(capacity*4),4)
  plane.setAttribute('anchorAlpha',anchor.setUsage(T.DynamicDrawUsage))
  const mesh=new T.InstancedMesh(plane,material,capacity)
  mesh.frustumCulled=false
@@ -64,7 +76,7 @@ class Page{
   this.dirty=true
   return {page:this,uv:new T.Color(x/side,1-(y+w)/side,w/side)}
  }
- push(sprite:T.Sprite,uv:T.Color){
+ push(icon:ProductIcon,uv:T.Color){
   let m=this.mesh
   if(m.count===m.instanceMatrix.count){
    const next=iconMesh(m.material as T.Material,m.count*2)
@@ -76,8 +88,10 @@ class Page{
    m.removeFromParent();m.geometry.dispose();m.dispose()
    m=this.mesh=next
   }
-  m.geometry.getAttribute('anchorAlpha').setXYZ(m.count,sprite.center.x,sprite.center.y,sprite.material.opacity)
-  m.setMatrixAt(m.count,sprite.matrixWorld)
+  const anchor=m.geometry.getAttribute('anchorAlpha')
+  if(icon instanceof T.Sprite)anchor.setXYZW(m.count,icon.center.x,icon.center.y,icon.material.opacity,0)
+  else anchor.setXYZW(m.count,0,0,icon.material.opacity,1)
+  m.setMatrixAt(m.count,icon.matrixWorld)
   m.setColorAt(m.count++,uv)
  }
  flush(){
@@ -97,8 +111,8 @@ export class IconPages{
  private root:T.Group
  constructor(root:T.Group){this.root=root}
  begin(){for(const p of this.pages)p.mesh.count=0}
- add(sprite:T.Sprite){
-  const image=sprite.material.map?.image as HTMLImageElement
+ add(icon:ProductIcon){
+  const image=icon.material.map?.image as HTMLImageElement
   if(!image?.naturalWidth)return
   let entry=this.lookup.get(image.src)
   if(!entry){
@@ -108,7 +122,7 @@ export class IconPages{
    }
    entry=p.insert(image);this.lookup.set(image.src,entry)
   }
-  entry.page.push(sprite,entry.uv)
+  entry.page.push(icon,entry.uv)
  }
  finish(){for(const page of this.pages)page.flush()}
 }

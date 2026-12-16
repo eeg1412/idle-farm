@@ -5,9 +5,11 @@ import { lightPlaque } from './plaque-light'
 import { assetUrl, reportAssetLoadFailure } from '../view/asset-url.ts'
 
 const both=[-1,1], half=Math.PI/2
-const oak=0xb85a25, cedar=0x753522, honey=0xeb923b, gold=0xffc52b
-const milk=0xfff5dc, red=0xe63327, navy=0x18385a, ink=0x1c2b3d
-const teal=0x00686b, steel=0xb2c8d6, brass=0xffdc64
+const oak=0xb85a25, cedar=0x753522, honey=0xeb923b, brass=0xffcb45
+const milk=0xfff5dc, white=0xfffef3, butter=0xffdc86, sun=0xffb114
+const red=0xe63327, cherry=0xb72027, orange=0xff691a, plum=0x732eac
+const navy=0x18385a, ink=0x1c2b3d, steel=0xb2c8d6, slate=0x47576b
+const teal=0x00686b, jade=0x009878, blue=0x1269ce, sky=0x40c8fa
 
 export function beam(k:Kit,x1:number,y1:number,x2:number,y2:number,z:number,
                      width:number,depth:number,c:Color){
@@ -22,16 +24,36 @@ export function disk(k:Kit,x:number,y:number,z:number,r:number,c:Color,d=.16){
 const face = new T.PlaneGeometry()
 const loader = new T.TextureLoader()
 
+// Local foot midpoints by street row. The task board keeps its original site.
+const north=[7,6.5] as const, middle=[6,6.5] as const, south=[6,5.5] as const
+
 // The same painted WebP appears in the navigation menu and on the shop.
 // A decal is fixed to the front of its support, including when the map turns.
 export function storefront(id:string,invalidate:()=>void){
   const k=new Kit()
-  const print=(x:number,y:number,z:number,size:number)=>{
+  const {bulbs,hood,crown,sconces}=plaqueFixtures(k)
+
+  // Board origin is the midpoint between the two 1×1 feet. Only the whole
+  // assembly moves to its address, including the decal and the light centres.
+  function feet(base:Color,post:Color,round=false,h=.4){
+    for(const s of both){
+      const x=s*1.5
+      k.tile(x,0,0,1,1,base,h)
+      if(round)k.cyl(x,h,0,.25,4-h,post)
+      else k.box(x,h,.08,.38,4-h,.4,post)
+    }
+  }
+  function panel(frame:Color,paint:Color,sill:Color){
+    k.box(0,1.07,.13,3.47,2.93,.36,frame)
+    k.box(0,1.19,.35,3.08,2.67,.15,paint)
+    k.box(0,.95,.15,3.68,.28,.56,sill)
+  }
+  function print(x:number,z:number,y=2.44,size=2.8,depth=.46){
     const material=new T.MeshStandardMaterial({
       roughness:.58,alphaTest:.36,visible:false,emissive:0xffffff,emissiveIntensity:.13,
     })
     const picture=new T.Mesh(face,material)
-    picture.position.set(x,y,z)
+    picture.position.set(0,y,depth)
     picture.scale.set(size,size,1)
     picture.raycast=()=>{}
     loader.load(assetUrl('ui-icons/menu-'+id+'.webp'),texture=>{
@@ -42,101 +64,160 @@ export function storefront(id:string,invalidate:()=>void){
       material.needsUpdate=true
       invalidate()
     },undefined,reportAssetLoadFailure)
-    const bulbs=plaqueFixtures(id,k)
-    return lightPlaque(k.build(),picture,bulbs)
+    const plaque=lightPlaque(k.build(),picture,bulbs)
+    plaque.root.position.set(x,0,z)
+    return plaque
   }
   switch(id){
     case 'field':
-      // The lintel is just forward of the moving sails.
-      k.box(0,5.04,5.79,3.91,1.59,.31,cedar)
+      // The lattice and red sloping cap echo the sails and mill roof.
+      feet(oak,cedar)
+      panel(oak,jade,honey)
       for(const s of both){
-        k.box(s*1.78,4.73,5.12,.31,.32,1.7,oak,0,-.48)
-        k.box(s*1.78,4.99,5.81,.28,1.7,.38,oak)
-        disk(k,s*1.78,5.32,6.02,.11,brass,.09)
+        beam(k,s*1.5,.42,s*.8,1.05,.13,.17,.25,oak)
+        k.box(s*.92,4.12,.08,1.89,.29,1.02,red,-s*.22)
+        k.box(s*.92,4.04,.57,1.9,.13,.14,milk,-s*.22)
+        hood(s*1.55,4.11,.58,.19,cherry,brass)
       }
-      disk(k,0,5.8,5.96,1.22,cedar,.2)
-      return print(0,5.8,6.08,2.58)
+      k.box(0,3.97,.15,3.38,.25,.52,oak)
+      k.box(0,4.37,.08,.54,.19,1.04,cherry)
+      return print(...south)
     case 'livestock':
-      // The painted bull's head fits between the hayloft windows.
-      disk(k,0,7.23,4.57,1.48,cedar,.39)
-      disk(k,0,7.23,4.78,1.32,milk,.1)
-      return print(0,7.23,4.85,3.05)
+      // Low shoes clear the moving door. The white truss and gambrel
+      // project forward of its outermost brace, including at full travel.
+      feet(cedar,white,false,.18)
+      panel(red,cherry,white)
+      k.box(0,3.9,.16,3.46,.32,.51,red)
+      for(const s of both){
+        k.box(s*1.6,1.16,.37,.18,2.85,.19,white)
+        beam(k,0,4.58,s*1.16,4.34,.18,.25,.65,navy)
+        beam(k,s*1.11,4.36,s*1.85,3.91,.18,.25,.65,navy)
+        beam(k,0,4.51,s*1.61,3.99,.49,.15,.15,white)
+      }
+      k.box(0,3.93,.42,3.57,.15,.2,white)
+      k.box(0,4.04,.32,.18,.51,.32,white)
+      crown(0,4.67,.35,oak,navy,milk)
+      return print(...south)
     case 'fish':
+      // Banded dock piles carry a life-ring frame.
+      feet(navy,cedar,true)
       for(const s of both){
-        k.box(s*1.5,5.72,5.03,.25,.24,1.08,cedar)
-        k.cyl(s*1.5,5.29,5.44,.081,.5,navy)
-        disk(k,s*1.5,5.32,5.62,.093,brass,.09)
+        k.cyl(s*1.5,.61,0,.28,.24,milk)
+        k.cyl(s*1.5,3.42,0,.28,.24,milk)
+        hood(s*1.5,4.04,.48,.175,navy,milk)
       }
-      k.box(0,4.49,5.41,3.7,1.5,.33,cedar)
-      k.box(0,4.64,5.59,3.39,1.17,.07,milk)
-      return print(0,5.24,5.66,2.44)
+      k.tile(0,3.89,0,4,1,navy,.29)
+      disk(k,0,2.46,.13,1.67,orange,.4)
+      for(const s of both){
+        k.box(s*1.5,2.23,.34,.34,.46,.14,white)
+        k.box(0,2.46+s*1.5-.17,.34,.46,.34,.14,white)
+      }
+      disk(k,0,2.46,.35,1.38,navy,.16)
+      return print(...south,2.44,2.86)
     case 'mine':
-      k.box(0,4.55,5.73,3.58,2.16,.49,ink)
+      feet(slate,ink)
+      panel(slate,ink,oak)
+      k.tile(0,3.87,0,4,1,ink,.53)
       for(const s of both){
-        disk(k,s*1.51,4.86,6,.12,steel)
-        disk(k,s*1.51,6.39,6,.12,steel)
+        for(let i=0;i<3;i++)k.box(s*(.34+i*.46),3.93,.51,.23,.41,.1,sun,-s*.41)
+        disk(k,s*1.59,1.08,.46,.11,steel,.1)
       }
-      return print(0,5.65,6.02,2.64)
+      sconces(1.65,4.32,.48,ink,steel)
+      return print(...south)
     case 'processing':
-      // A slatted pallet and sack label leave the drive gear unobstructed.
-      for(const s of both)k.tile(4,0,6+s*.5,4,1,cedar,.36)
-      for(let i=0;i<4;i++)k.tile(2.5+i,.36,6,1,2,oak,.2)
-      k.box(4,.56,6,3.71,2.92,.52,teal)
+      // Two banks of sawtooth skylights over the timber frame.
+      feet(oak,honey)
+      panel(sun,teal,oak)
       for(const s of both){
-        k.box(4+s*1.75,.56,6,.24,3.04,.76,honey)
-        k.box(4,1.92+s*1.4,6,3.92,.19,.79,honey)
+        const u=s*.92
+        k.box(u,3.92,.09,1.81,.22,.86,butter)
+        k.box(u-.72,4.1,.08,.27,.47,.72,sky)
+        beam(k,u-.89,4.6,u+.9,4.05,.08,.22,.97,teal)
+        hood(s*1.53,4.04,.52,.18,teal,brass)
       }
-      return print(4,2,6.3,3.18)
+      return print(...middle)
     case 'refining':
-      k.box(0,5.58,4.72,4.64,2.5,.84,ink)
-      k.box(0,5.54,5.16,4.82,.24,1.16,cedar)
-      k.box(0,5.66,5.72,4.73,.11,.09,brass)
-      for(const s of both)disk(k,s*2.04,6.84,5.16,.105,brass,.09)
-      return print(0,6.88,5.18,3.44)
+      feet(ink,honey,true)
+      panel(ink,0xd74921,brass)
+      // Pipe unions join the copper risers to the header.
+      k.cyl(0,4.1-3.84/2,.13,.24,3.84,honey,.24,half)
+      for(const s of both){
+        k.cyl(s*1.5,.59,0,.29,.21,ink)
+        k.cyl(s*1.5,3.81,.12,.32,.55,ink)
+        k.cyl(s*1.5,4.32,.12,.33,.12,brass)
+      }
+      sconces(1.5,4.41,.42,ink,brass)
+      return print(...middle)
     case 'research':
-      k.box(0,4.68,4.83,2.54,1.69,.49,navy)
-      k.box(0,4.64,5.06,2.76,.21,.68,0x40c8fa)
-      disk(k,0,5.95,5.04,1.32,navy,.25)
-      return print(0,5.97,5.19,2.62)
+      feet(blue,white,true)
+      panel(blue,navy,sky)
+      // Layered blue dome with a brass instrument mount.
+      disk(k,0,3.57,.06,1.12,blue,.54)
+      disk(k,0,3.57,.34,.92,sky,.09)
+      k.tile(0,3.89,0,4,1,white,.25)
+      k.box(0,4.59,.13,.68,.13,.55,brass)
+      crown(0,4.72,.25,steel,navy,sky)
+      return print(...north)
     case 'operations':
-      k.box(0,4.69,5.67,3.75,1.73,.47,teal)
-      for(const s of both)k.box(s*1.79,4.69,5.89,.18,1.73,.22,milk)
-      return print(0,5.58,5.95,2.05)
+      feet(white,milk,true)
+      panel(milk,teal,brass)
+      for(const s of both){
+        k.cyl(s*1.5,.38,0,.35,.23,white)
+        k.cyl(s*1.5,3.69,0,.35,.24,white)
+      }
+      k.tile(0,3.9,0,4,1,milk,.31)
+      k.tile(0,4.21,0,4,1,teal,.23)
+      k.tile(0,4.44,0,2,1,jade,.22)
+      sconces(1.53,4.37,.48,teal,brass)
+      return print(...north)
     case 'warehouse':
-      // Offset from the centre so the descending crane hook stays visible.
-      k.box(0,6.08,4.73,5.25,.32,.53,cedar)
-      k.box(-1.64,6.38,4.67,2.36,2.1,.42,cedar)
-      for(const i of [0,1,2])k.box(1.63,6.54+.5*i,4.68,1.66,.28,.37,navy)
-      return print(-1.64,7.4,4.92,2.4)
+      // A braced shipping crate with a blue loading-bay lintel.
+      feet(cedar,oak)
+      for(let i=0;i<4;i++)k.box(0,1.09+i*.71,.15,3.33,.69,.35,honey)
+      for(const s of both){
+        k.box(s*1.59,1,.33,.25,3,.21,cedar)
+        beam(k,s*1.46,1.12,s*.85,1.79,.37,.2,.13,butter)
+        beam(k,s*1.46,3.91,s*.85,3.24,.37,.2,.13,butter)
+      }
+      k.box(0,.95,.13,3.54,.27,.6,oak)
+      k.tile(0,3.89,0,4,1,navy,.38)
+      crown(0,4.27,.31,oak,navy,brass)
+      return print(...north)
     case 'merchant':
-      k.box(4.5,3.98,4.5,.34,2.26,.46,cedar)
-      k.box(5.38,6.02,4.5,2.24,.26,.41,cedar)
-      beam(k,4.5,5.09,5.54,6.09,4.5,.23,.29,gold)
-      k.cyl(6,4.24,4.5,.096,1.91,brass)
-      for(const y of [4.42,5.76])k.cyl(6,y,4.5,.16,.19,honey)
-      disk(k,6,3.15,4.5,1.28,gold,.47)
-      disk(k,6,3.15,4.75,1.12,cedar,.1)
-      return print(6,3.15,4.84,2.35)
+      feet(cedar,brass)
+      panel(brass,plum,honey)
+      k.box(0,3.91,.04,3.66,.48,.66,cedar)
+      for(let i=-2;i<=2;i++){
+        const u=i*.76,c=i%2?butter:plum
+        k.box(u,4.3,.07,.75,.26,1.06,c,0,.27)
+        disk(k,u,4.21,.56,.37,c,.21)
+        disk(k,u,4.05,.69,.09,brass,.08)
+      }
+      hood(1.52,4.41,.64,.21,plum,brass)
+      return print(...north,2.41,2.76)
     case 'tasks':
       for(const s of both){
-        k.tile(6+s*1.5,0,5.5,1,1,oak,.41)
-        k.box(6+s*1.5,.41,5.5,.34,3.71,.42,cedar)
+        k.tile(s*1.5,0,0,1,1,oak,.41)
+        k.box(s*1.5,.41,0,.34,3.71,.42,cedar)
+        hood(s*1.59,4.03,.65,.175,cherry,milk)
       }
-      k.box(6,1.11,5.62,3.34,2.83,.35,oak)
-      k.box(6,1.27,5.82,3.08,2.49,.16,teal)
-      k.box(6,1.02,5.69,3.58,.28,.66,honey)
-      k.box(6,3.94,5.64,3.69,.34,1.04,red,0,.19)
-      return print(6,2.58,5.93,2.98)
+      k.box(0,1.11,.12,3.34,2.83,.35,oak)
+      k.box(0,1.27,.32,3.08,2.49,.16,teal)
+      k.box(0,1.02,.19,3.58,.28,.66,honey)
+      k.box(0,3.94,.14,3.69,.34,1.04,red,0,.19)
+      return print(6,5.5,2.58,2.98,.43)
     case 'orders':
-      // Rollers and their loading bay carry a printed parcel on the fascia.
+      feet(teal,jade)
+      panel(honey,butter,teal)
+      // Two binding straps wrap the parcel. Mount the lamp on the front
+      // of the lid to keep the whole assembly below the striped awning.
+      k.tile(0,3.9,0,4,1,jade,.4)
       for(const s of both){
-        k.tile(4,0,6+s*.5,4,1,teal,.38)
-        k.box(4,.38,6+s*.72,3.92,1.5,.26,teal)
+        k.box(s*1.49,1.11,.44,.22,3.18,.16,red)
+        k.box(s*1.49,4.27,.04,.22,.11,.97,red)
+        k.box(s*1.49,1.27,.53,.31,.23,.1,brass)
       }
-      for(let i=0;i<10;i++)k.cyl(2.2+i*.4,.955,6,.19,1.63,steel,.19,0,half)
-      k.box(4,1.96,6,2.82,2.31,1.71,honey)
-      k.box(4,4.12,6,2.91,.2,1.78,brass)
-      for(const s of both)k.box(4+s*1.21,1.96,6,.19,2.39,1.82,red)
-      return print(4,3.09,6.89,2.52)
+      hood(1.49,4.31,.51,.21,teal,milk)
+      return print(...middle,2.41,2.69)
   }
 }

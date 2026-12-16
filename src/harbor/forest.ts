@@ -3,8 +3,9 @@ import {Kit} from './bricks'
 import {tree,woodland} from './trees'
 import {district} from '../game/harbor-land.ts'
 import {crossings,portalX,portalZ,tunnelLength} from './traffic-network'
+import {hillHeight} from './forest-hills'
 
-type Plant={x:number,z:number,type:number,size:number,angle:number,depth:number}
+type Plant={x:number,y:number,z:number,type:number,size:number,angle:number,depth:number}
 export type PlantTree=(x:number,z:number,type:number,size:number,seed:number)=>void
 const paint=new T.MeshPhongMaterial({vertexColors:true,shininess:39,specular:0x383e35})
 const models=new Map<number,T.BufferGeometry>()
@@ -116,13 +117,16 @@ function template(id:number){
 const cellW=9*3.61,cellH=10*3.24
 const seeds=new Uint32Array(190*26)
 let checkpoint=194619,nextRow=0
-// Distances run outwards from the portal face. Keep the forest behind
-// the tunnel and clear only crowns touching the road or its wider entrance.
-function touchesRoad(along:number,across:number,radius:number){
+// Keep the original approach clearance. On the hillside the entire crown
+// must be behind the portal face before planting above the road.
+function touchesRoad(along:number,across:number,radius:number,roofSetback:number){
+  if(along>=roofSetback)return false
   if(along>tunnelLength||across>=4+radius)return false
   if(across<2+radius)return true
   return Math.hypot(Math.min(0,along),Math.max(0,across-4))<radius
 }
+
+const hillCrown=2.7
 function scanRow(j:number,x0:number,x1:number,seed:number,list?:Plant[]){
   const random=()=> (seed=seed*16807%2147483647)/2147483647
   for(let i=x0;i<=x1;i++){
@@ -146,10 +150,12 @@ function scanRow(j:number,x0:number,x1:number,seed:number,list?:Plant[]){
     // than two studs apart along a row or between adjacent rows.
     const footX=Math.floor(x)+.5,footZ=Math.floor(z)+.5
     const absX=Math.abs(footX),radius=crownRadius(type===1)*size
+    const y=hillHeight(footX,footZ)
+    const roofSetback=y>0?hillCrown*size:Infinity
     if(absX>=district.halfWidth&&absX<portalX+tunnelLength&&
-      crossings.some(axis=>touchesRoad(absX-portalX,Math.abs(footZ-axis),radius)))continue
-    if(footZ<=district.back&&touchesRoad(portalZ-footZ,absX,radius))continue
-    list.push({x:footX,z:footZ,type,size,angle,depth})
+      crossings.some(axis=>touchesRoad(absX-portalX,Math.abs(footZ-axis),radius,roofSetback)))continue
+    if(footZ<=district.back&&touchesRoad(portalZ-footZ,absX,radius,roofSetback))continue
+    list.push({x:footX,y,z:footZ,type,size,angle,depth})
   }
   return seed
 }
@@ -168,21 +174,21 @@ export function forest(){
   const canopy:Plant[]=[],batches:Batch[]=Array.from({length:64},()=>({trees:[],count:0,dirty:Infinity}))
   let lastX=NaN,lastZ=0,lastW=0,lastH=0,lastA=0,lastScale=0,lastElevation=0
   const plant:PlantTree=(x,z,type,size,seed)=>{
-    canopy.push({x,z,type,size,angle:seed*2.39996,depth:0})
+    canopy.push({x,y:0,z,type,size,angle:seed*2.39996,depth:0})
     lastX=NaN
   }
   const matrix=new T.Matrix4(),axis=new T.Vector3()
   function update(cx:number,cz:number,_radius:number,scale:number,a:number,w:number,h:number,elevation:number):boolean{
     if(lastX===cx&&lastZ===cz&&lastW===w&&lastH===h&&lastA===a&&lastScale===scale&&lastElevation===elevation)return false
     lastX=cx;lastZ=cz;lastW=w;lastH=h;lastA=a;lastScale=scale;lastElevation=elevation
-    const cs=Math.cos(a),sn=Math.sin(a),up=Math.sin(elevation)
+    const cs=Math.cos(a),sn=Math.sin(a),up=Math.sin(elevation),vertical=Math.cos(elevation)
     const halfW=w*.5+12,halfH=h*.5+13
     const edge=scale<6?8:scale<12?18:40
     const deep=scale<5?16:scale<8?32:scale<12?60:Infinity
     for(const b of batches){b.count=0;b.dirty=Infinity}
     function collect(p:Plant){
       const dx=p.x-cx,dz=p.z-cz
-      if(Math.abs(dx*cs-dz*sn)>halfW||Math.abs((dx*sn+dz*cs)*up-3*p.size)>halfH)return
+      if(Math.abs(dx*cs-dz*sn)>halfW||Math.abs((dx*sn+dz*cs)*up-3*p.size-p.y*vertical)>halfH)return
       const level=!p.depth?(scale>5?0:1):
         p.depth<6&&scale>=14?0:p.depth<edge?1:p.depth<deep?2:3
       const b=batches[level*16+p.type],i=b.count++
@@ -232,8 +238,8 @@ export function forest(){
       m.visible=true;m.count=n
       if(b.dirty===Infinity)continue
       for(let i=b.dirty;i<n;i++){
-        const {x,z,size,angle,depth}=b.trees[i]
-        matrix.makeRotationY(angle).scale(axis.setScalar(size)).setPosition(x,depth?-.135:0,z)
+        const {x,y,z,size,angle,depth}=b.trees[i]
+        matrix.makeRotationY(angle).scale(axis.setScalar(size)).setPosition(x,y||(depth?-.135:0),z)
         m.setMatrixAt(i,matrix)
       }
       m.instanceMatrix.addUpdateRange(b.dirty*16,(n-b.dirty)*16)

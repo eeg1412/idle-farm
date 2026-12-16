@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { Kit, release } from './bricks'
-import { collectionBin } from './collection-bin'
+import { signIconName } from './icons'
 import { boardWidth, boardEdge as edge } from './plot-grid'
 import { assetUrl, reportAssetLoadFailure } from '../view/asset-url.ts'
 
@@ -9,21 +9,25 @@ export const red = 0xe34032, gold = 0xffc434, mint = 0x37b7a4, leaf = 0x559e40
 export const tau = Math.PI * 2
 export const smooth = T.MathUtils.smoothstep
 
-// Only retain graphics for live lines. Sprite geometry is internal to Three.
-const graphics = new Map<string, { mat: T.SpriteMaterial, users: number }>()
+// A product can appear on a sign and on the moving belt or cart at once.
+// Share the texture, but keep the fixed face independent of sprite fades.
+type Graphic = { map: T.Texture, sprite?: T.SpriteMaterial, sign?: T.MeshBasicMaterial, users: number }
+const graphics = new Map<string, Graphic>()
+const plane = new T.PlaneGeometry(1, 1)
 const loader = new T.TextureLoader()
-function acquire(id: string) {
-  let entry = graphics.get(id)
+function acquire(path: string) {
+  let entry = graphics.get(path)
   if (!entry) {
-    const map = loader.load(assetUrl('wiki/icons/' + id + '.webp'), undefined, undefined, reportAssetLoadFailure)
+    const map = loader.load(assetUrl(path), undefined, undefined, reportAssetLoadFailure)
     map.colorSpace = T.SRGBColorSpace
-    const mat = new T.SpriteMaterial({ map, alphaTest: .08, depthWrite: false, toneMapped: false })
-    entry = { mat, users: 0 }
-    graphics.set(id, entry)
+    entry = { map, users: 0 }
+    graphics.set(path, entry)
   }
   entry.users++
-  return entry.mat
+  return entry
 }
+const productPath = (id: string) => 'wiki/icons/' + id + '.webp'
+const iconOptions = { alphaTest: .08, transparent: true, depthWrite: false, toneMapped: false }
 
 export type LineFacility = {
   recipe?: string | null
@@ -36,7 +40,8 @@ export class Line {
   readonly base = new Kit()
   readonly actions: Motion[] = []
   readonly onReset: Array<() => void> = []
-  private readonly icons: {id:string, sprite:T.Sprite, shared:T.SpriteMaterial}[] = []
+  private readonly images: string[] = []
+  private readonly icons: {sprite:T.Sprite, shared:T.SpriteMaterial}[] = []
   readonly id: string | null
   constructor(id: string | null) {
     this.id = id
@@ -51,8 +56,12 @@ export class Line {
   }
 
   icon(id: string, x: number, y: number, z: number, size: number, parent: T.Group = this.root) {
-    const sprite = new T.Sprite(acquire(id))
-    this.icons.push({id, sprite, shared:sprite.material})
+    const path = productPath(id)
+    const entry = acquire(path)
+    this.images.push(path)
+    const shared = entry.sprite ??= new T.SpriteMaterial({ map: entry.map, ...iconOptions })
+    const sprite = new T.Sprite(shared)
+    this.icons.push({sprite, shared})
     sprite.center.set(.5, .11)
     sprite.position.set(x, y, z)
     sprite.scale.setScalar(size)
@@ -60,8 +69,18 @@ export class Line {
     return sprite
   }
 
-  bin(x: number, y: number, z: number, trim: number) {
-    collectionBin(this, x, y, z, trim)
+  signIcon(x: number, y: number, z: number, size: number, tilt: number) {
+    if (!this.id) return
+    const path = this.id.startsWith('L') ? 'ui-icons/livestock-' + this.id + '.webp' : productPath(this.id)
+    const entry = acquire(path)
+    this.images.push(path)
+    const material = entry.sign ??= new T.MeshBasicMaterial({ map: entry.map, ...iconOptions })
+    const face = new T.Mesh(plane, material)
+    face.name = signIconName
+    face.position.set(x, y, z)
+    face.rotation.x = tilt
+    face.scale.setScalar(size)
+    this.root.add(face)
   }
 
   // Register before Assembly gathers the rig. A placement ghost renders
@@ -120,16 +139,19 @@ export class Line {
       if (closed) return
       closed = true
       release(root)
-      for (const {id,sprite,shared} of icons) {
+      for (const {sprite,shared} of icons) {
         if (sprite.material !== shared) sprite.material.dispose()
-        const entry = graphics.get(id)!
+      }
+      for (const path of this.images) {
+        const entry = graphics.get(path)!
         if (--entry.users === 0) {
-          entry.mat.map?.dispose()
-          entry.mat.dispose()
-          graphics.delete(id)
+          entry.map.dispose()
+          entry.sprite?.dispose()
+          entry.sign?.dispose()
+          graphics.delete(path)
         }
       }
-      actions.length = icons.length = onReset.length = 0
+      actions.length = icons.length = onReset.length = this.images.length = 0
       root.clear()
     }
     tick(0, 0, false)

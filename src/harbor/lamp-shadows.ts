@@ -29,7 +29,7 @@ const layouts = new Map<number,{model:T.Group,center:T.Vector3}>()
 const pending = new Set<number>()
 let owner:T.WebGLRenderer|undefined
 
-// Original ten layouts, plus two orchard root patterns and the paddy.
+// Original ten layouts, the orchard (index 11 is a retired second orchard pattern) and the paddy.
 // Store one small immutable copy per layout for WebGL context restoration.
 export function registerLamp(row:number, kit:Kit, center:T.Vector3) {
   if (layouts.has(row)) return

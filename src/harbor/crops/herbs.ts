@@ -1,5 +1,5 @@
 import type { Kit } from '../bricks'
-import { flower, fruit, furrows, pairedRootX, leaf, rod, type CropBuilder } from './parts'
+import { flower, fruit, furrows, lastRootX, leaf, rod, type CropBuilder } from './parts'
 
 const rootColor: Record<number, number> = {
   74: 0xbe7339, 75: 0xf3b852, 76: 0x975736, 77: 0xe79978, 78: 0xc48d52,
@@ -24,8 +24,11 @@ export const herbs: CropBuilder = (k,n,stage,detail) => {
   const ripe = stage === 4, budding = stage === 3
   const growth = stage === 2 ? .68 : budding ? .88 : 1
   const root = rootColor[n]
-  for (const z of furrows) for (const side of sides) {
-    const x = pairedRootX(side,z)
+  // Every other stud, in the same columns as vegetables and flowers.
+  for (let row=-1;row<=1;row++) for (let col=-1;col<=1;col++) {
+    const x = col*2, z = furrows[row+1]
+    if (x > lastRootX(z)) continue
+    const side = (row+col)%2===0 ? 1 : -1
     if (stage === 0) {
       if (n === 75) ginger(k,x,0,z,detail)
       else if (n === 76 || n === 77 || n === 81) {

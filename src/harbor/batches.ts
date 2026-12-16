@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {IconPages} from './icons'
+import {IconPages,isSignIcon,type ProductIcon} from './icons'
 import {variant} from './bricks'
 import {illuminate,lampCenter,receivesLamp} from './line-light'
 import {prepareInstanceFade} from './crops/fade'
@@ -159,7 +159,7 @@ export class Buffers{
  }
 }
 
-type Badge={original:T.Sprite,copy:T.Sprite}
+type Badge={original:ProductIcon,copy:ProductIcon}
 export class Assembly {
  fixed=new Buffers(false)
  moving=new Buffers(true)
@@ -168,7 +168,7 @@ export class Assembly {
  private contacts=new T.Group()
  private used=0
  private pages=new IconPages(this.moving.root)
- private grouped:T.Sprite[]=[]
+ private grouped:ProductIcon[]=[]
  constructor(){this.fixed.root.add(this.contacts)}
  begin(){
   this.fixed.begin();this.moving.begin()
@@ -187,16 +187,22 @@ export class Assembly {
      // A static camera reuses the opaque backdrop. Reflective bricks need
      // a live draw above that depth buffer, even when their matrices are still.
      ;(animated||node.userData.water?this.moving:this.fixed).add(node,small?1:level,lamp)
-   }else if(node instanceof T.Sprite){
+   }else if(node instanceof T.Sprite||isSignIcon(node)){
+     // Sign textures may finish loading after the backdrop has been cached.
+     // Keep their true plane transform in both the atlas and close-up passes.
      if(level<3){this.grouped.push(node);return}
-     let pair=this.badges[this.used++]
-     if(!pair){
-      pair={original:node,copy:new T.Sprite(node.material)}
-      pair.copy.matrixAutoUpdate=false
-      this.moving.root.add(pair.copy)
-      this.badges.push(pair)
+     const slot=this.used++
+     let pair=this.badges[slot]
+     if(!pair||pair.copy.type!==node.type){
+      pair?.copy.removeFromParent()
+      const copy=node instanceof T.Sprite?new T.Sprite(node.material):new T.Mesh(node.geometry,node.material)
+      copy.name=node.name
+      copy.matrixAutoUpdate=false
+      this.moving.root.add(copy)
+      pair=this.badges[slot]={original:node,copy}
      }
-     pair.original=node;pair.copy.material=node.material;pair.copy.center.copy(node.center)
+     pair.original=node;pair.copy.material=node.material
+     if(node instanceof T.Sprite&&pair.copy instanceof T.Sprite)pair.copy.center.copy(node.center)
    }else if(node instanceof T.Mesh){
      const contact=new T.Mesh(node.geometry,node.material)
      contact.matrixAutoUpdate=false;contact.matrix.copy(node.matrixWorld)
@@ -217,7 +223,7 @@ export class Assembly {
   }
   this.moving.update()
   this.pages.begin()
-  for(const sprite of this.grouped)if(shown(sprite))this.pages.add(sprite)
+  for(const icon of this.grouped)if(shown(icon))this.pages.add(icon)
   this.pages.finish()
   for(const {original,copy} of this.badges){
    copy.visible=shown(original)

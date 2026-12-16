@@ -5,7 +5,7 @@ import { createServer } from 'vite'
 import data from '../src/content/game-data.json' with { type: 'json' }
 import { minMiningAnimationMs, miningTravelMs } from '../src/harbor/mining-timing.ts'
 
-let server, lineModel, tickLine, TextureLoader, originalLoad
+let server, lineModel, tickLine, lightLines, TextureLoader, originalLoad
 const originalDocument = Object.getOwnPropertyDescriptor(globalThis, 'document')
 before(async () => {
   server = await createServer({
@@ -24,11 +24,13 @@ before(async () => {
   originalLoad = TextureLoader.prototype.load
   TextureLoader.prototype.load = url => {
     const texture = new Texture()
-    texture.name = new URL(url, document.baseURI).pathname.split('/').at(-1)
+    texture.userData.path = new URL(url, document.baseURI).pathname
+    texture.name = texture.userData.path.split('/').at(-1)
     return texture
   }
   lineModel = (await server.ssrLoadModule('/src/harbor/lines.ts')).lineModel
   tickLine = (await server.ssrLoadModule('/src/harbor/production.ts')).tickLine
+  lightLines = (await server.ssrLoadModule('/src/harbor/line-light.ts')).lightLines
 })
 after(async () => {
   if (TextureLoader) TextureLoader.prototype.load = originalLoad
@@ -50,15 +52,86 @@ function fixture(t, id, duration = data.items[id].durationMs) {
   return { model, icons, tick, duration }
 }
 
-for (const id of ['C01', 'L01', 'F01']) {
-  test(`${id} stays fixed in its bin through production and idle`, t => {
-    const { tick, duration } = fixture(t, id)
+const signPositions = [
+  ['C01', 1.5, 3], ['L01', 1.5, 3], ['F01', 1.5, 3],
+  ['M01', -2.5, 2], ['I01', -.5, 2], ['P02', -.5, 2],
+]
+
+for (const [id, x, z] of signPositions) {
+  test(`${id} paired sign lamps stay symmetric and follow daylight on unassigned, idle and running lines`, t => {
+    t.after(() => lightLines(0))
+    const empty = lineModel(data.items[id].kind, null)
+    t.after(() => empty.dispose())
+    const { model, tick, duration } = fixture(t, id)
+    function checkLamps(ms, running, night) {
+      tickLine(empty, ms / 1000, 1000 + ms, { recipe: null, batch: null })
+      tick(ms, running)
+      for (const { root } of [empty, model]) {
+        const lamps = root.getObjectsByProperty('name', 'line-sign-lamp')
+        assert.equal(lamps.length, 1)
+        const [lamp] = lamps
+        assert.ok(lamp.isInstancedMesh)
+        assert.equal(lamp.parent, root)
+        assert.equal(lamp.count, 2)
+        lamp.updateMatrix()
+        const [left, right] = [0, 1].map(index => {
+          const matrix = lamp.matrix.clone()
+          lamp.getMatrixAt(index, matrix)
+          return lamp.position.clone().setFromMatrixPosition(matrix.premultiply(lamp.matrix))
+        }).sort((a, b) => a.x - b.x)
+        assert.ok(left.x < x && x < right.x)
+        // Instance transforms store translations as Float32.
+        assert.ok(Math.abs((left.x + right.x) / 2 - x) < 1e-6)
+        assert.ok(Math.abs(left.y - right.y) < 1e-6)
+        assert.ok(Math.abs(left.z - right.z) < 1e-6)
+        if (night) {
+          assert.equal(lamp.visible, true)
+          assert.ok(lamp.material.emissiveIntensity > 0)
+        } else assert.equal(lamp.material.emissiveIntensity, 0)
+      }
+    }
+    lightLines(0)
+    checkLamps(0, false, false)
+    lightLines(1)
+    checkLamps(0, false, true)
+    checkLamps(duration / 4, true, true)
+    lightLines(0)
+    checkLamps(duration / 2, true, false)
+    checkLamps(duration + 100, false, false)
+  })
+
+  test(`an unassigned ${data.items[id].kind} has no sign image`, t => {
+    const model = lineModel(data.items[id].kind, null)
+    t.after(() => model.dispose())
+    tickLine(model, 0, 1000, { recipe: null, batch: null })
+    assert.equal(model.root.getObjectByName('line-sign-icon'), undefined)
+  })
+
+  test(`${id} keeps its sign fixed through idle, production and shutdown`, t => {
+    const { model, icons, tick, duration } = fixture(t, id)
+    const signs = model.root.getObjectsByProperty('name', 'line-sign-icon')
+    assert.equal(signs.length, 1)
+    const [sign] = signs
+    assert.ok(sign.isMesh)
+    assert.equal(sign.position.x, x)
+    assert.ok(Math.abs(sign.position.z - z) < .5)
+    const machine = id.startsWith('I') || id.startsWith('P')
+    assert.ok(Math.abs(sign.rotation.x - (machine ? 0 : -.28)) < 1e-6)
+    if (machine) {
+      assert.ok(Math.abs(sign.rotation.y) < 1e-6)
+      assert.ok(Math.abs(sign.rotation.z) < 1e-6)
+    }
+    const path = id.startsWith('L') ? '/ui-icons/livestock-' : '/wiki/icons/'
+    assert.ok(sign.material.map.userData.path.endsWith(path + id + '.webp'))
+    if (['C01', 'L01', 'F01'].includes(id)) assert.deepEqual(icons, [])
+
     function pose(ms, running) {
-      const icons = tick(ms, running)
-      assert.deepEqual(icons.map(icon => icon.material.map.name), [id + '.webp'])
-      const [icon] = icons
-      icon.updateWorldMatrix(true, false)
-      return [...icon.matrixWorld.elements, ...icon.center.toArray(), icon.material.opacity]
+      tick(ms, running)
+      assert.equal(sign.parent, model.root)
+      assert.equal(sign.visible, true)
+      assert.equal(sign.material.opacity, 1)
+      sign.updateWorldMatrix(true, false)
+      return [...sign.matrixWorld.elements, sign.material.map.userData.path]
     }
     const start = pose(0, false)
     for (let i = 0; i <= 20; i++) assert.deepEqual(pose(duration * i / 20, true), start)
@@ -66,28 +139,83 @@ for (const id of ['C01', 'L01', 'F01']) {
   })
 }
 
+function mineWheel(model) {
+  assert.equal(model.root.getObjectByName('mine-sparks'), undefined)
+  const wheel = model.root.getObjectByName('mine-hoist-wheel')
+  assert.ok(wheel)
+  return wheel
+}
+
+test('an unassigned mine has no ore icons and its hoist stays still', t => {
+  const model = lineModel(data.items.M01.kind, null)
+  t.after(() => model.dispose())
+  const wheel = mineWheel(model)
+  tickLine(model, 0, 1000, { recipe: null, batch: null })
+  const angle = wheel.rotation.z
+  tickLine(model, 1, 2000, { recipe: null, batch: null })
+  assert.equal(wheel.rotation.z, angle)
+  assert.deepEqual(model.root.getObjectsByProperty('isSprite', true), [])
+})
+
+test('M01 hoist turns in one direction and resumes from its stopped angle', t => {
+  const { model, tick } = fixture(t, 'M01')
+  const wheel = mineWheel(model)
+  function angle(ms, running) {
+    tick(ms, running)
+    return wheel.rotation.z
+  }
+  const idle = angle(0, false)
+  assert.equal(angle(100, false), idle)
+  // The first active frame anchors the running clock without counting idle time.
+  assert.ok(Math.abs(angle(200, true) - idle) < 1e-6)
+  const moving = angle(300, true)
+  assert.ok(Math.abs(moving - idle) > 1e-6)
+  const direction = Math.sign(moving - idle)
+  const stopped = angle(400, true)
+  assert.ok((stopped - moving) * direction > 1e-6)
+  assert.equal(angle(500, false), stopped)
+  assert.equal(angle(600, false), stopped)
+  assert.ok(Math.abs(angle(700, true) - stopped) < 1e-6)
+  assert.ok((angle(800, true) - stopped) * direction > 1e-6)
+})
+
 for (const duration of [data.items.M01.durationMs, 800]) {
-  test(`M01 fades into a lit tunnel and returns with fixed cargo in ${duration} ms`, t => {
+  test(`M01 cart fades into the tunnel and returns loaded in ${duration} ms`, t => {
     const { model, icons, tick } = fixture(t, 'M01', duration)
-    const cargo = icons.find(icon => icon.material.map.name === 'M01.webp')
+    assert.deepEqual(icons.map(icon => icon.material.map.name), ['M01.webp'])
+    const sign = model.root.getObjectByName('line-sign-icon')
+    const fixed = sign.position.clone()
+    function cartIcons(ms, running = true) {
+      const visible = tick(ms, running)
+      assert.equal(sign.parent, model.root)
+      assert.deepEqual(sign.position, fixed)
+      assert.equal(sign.visible, true)
+      assert.equal(sign.material.opacity, 1)
+      return visible
+    }
+    const [cargo] = icons
     const cart = cargo.parent
+    assert.notEqual(cart, model.root)
     const body = cart.children.find(mesh => mesh.userData.motionFade !== undefined)
-    const fire = model.root.children.find(mesh => mesh.isInstancedMesh && mesh.material.isShaderMaterial)
+    const wheel = mineWheel(model)
     const travel = miningTravelMs * Math.min(1, duration / minMiningAnimationMs)
-    assert.deepEqual(tick(0), [])
+    const outbound = duration - travel
+    assert.deepEqual(cartIcons(0), [])
+    const startAngle = wheel.rotation.z
     const stop = cart.position.z
     assert.equal(body.userData.motionFade, 1)
-    assert.equal(fire.visible, false)
-    assert.deepEqual(tick(travel * .67), [])
+    assert.deepEqual(cartIcons(travel * .67), [])
+    assert.notEqual(wheel.rotation.z, startAngle)
     assert.ok(cart.position.z < stop)
     assert.ok(body.userData.motionFade > 0 && body.userData.motionFade < 1)
-    assert.deepEqual(tick(duration / 2), [])
+    assert.deepEqual(cartIcons(duration / 2), [])
     assert.equal(body.visible, false)
-    assert.equal(fire.visible, true)
+    // The scaled trip can put the start of the return between game-clock milliseconds.
+    assert.deepEqual(cartIcons(Math.ceil(outbound)), [])
     const offset = cargo.position.clone()
     let z = cart.position.z
     for (const remaining of [.67, .4, .2, 0]) {
-      const [loaded] = tick(duration - travel * remaining)
+      const [loaded] = cartIcons(duration - travel * remaining)
       assert.equal(loaded, cargo)
       assert.equal(cargo.parent, cart)
       assert.deepEqual(cargo.position, offset)
@@ -97,8 +225,9 @@ for (const duration of [data.items.M01.durationMs, 800]) {
     }
     assert.ok(Math.abs(z - stop) < 1e-6)
     assert.equal(cargo.material.opacity, 1)
-    assert.equal(fire.visible, false)
-    assert.deepEqual(tick(duration + 1, false), [])
+    const endAngle = wheel.rotation.z
+    assert.deepEqual(cartIcons(duration + 1, false), [])
+    assert.equal(wheel.rotation.z, endAngle)
   })
 }
 

@@ -1,6 +1,7 @@
 import { beltX as mid, beltSpan, beltZ, conveyorMotion } from './conveyor'
 import { Kit } from './bricks'
 import { Line, ground, ink, cream, mint, gold, smooth, wheel } from './line-parts'
+import { lineSign } from './line-sign'
 
 const steel = 0x758595, chrome = 0xd0e4ea
 const colors: Record<string, number> = {
@@ -110,8 +111,9 @@ export function machine(line: Line, kind: string, inputs: string[]) {
     k.tile(mid,3.9,1,3,3,color,.65)
     k.tile(mid,4.55,1,4,3,cream,.22)
     for (let x=-2;x<=1;x++) {
-      for (let z=0;z<=2;z++) if (Math.abs(x-mid)>1 || z!==1) k.stud(x,4.76,z,cream)
+      for (let z=0;z<=2;z++) if (Math.abs(x-mid)>1 || z===0) k.gridStud(x,4.76,z,cream)
     }
+    lineSign(line,'P',mid,4.763,2,color)
     k.box(mid,3.9,3,2.86,.65,.82,color)
     k.cyl(mid,4.77,1,.48,.45,color)
     k.stud(mid,5.21,1,gold)
@@ -132,7 +134,11 @@ export function machine(line: Line, kind: string, inputs: string[]) {
     k.cyl(mid,3.38,-1,.48,1.46,0xe69544,1.19)
     k.cyl(mid,4.84,-1,1.26,.2,gold)
     k.cyl(mid,5.04,-1,1.08,.045,0x774333)
-    k.plate(mid,3.48,beltZ,2,2,color,.45)
+    // The wheel reaches y=4.20 and starts at z=2.47. Stop the cap
+    // at z=2.46 and carry the sign just above the rim.
+    k.box(mid,3.473,beltZ,1.974,.757,1.92,color)
+    for (const x of [mid-.5,mid+.5]) k.gridStud(x,4.227,1,color)
+    lineSign(line,'I',mid,4.23,2,color)
     wheel(k,mid,2.94,2.64,1.26,.34,color)
     wheel(k,mid,2.94,2.83,1.11,.21,cream)
     wheel(k,mid,2.94,2.95,.92,.13,ink)

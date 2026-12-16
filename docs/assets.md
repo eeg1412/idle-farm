@@ -25,7 +25,7 @@ python3 scripts/export-item-icons.py --check
 
 导出使用 Python 3 与 Pillow（启用 WebP 支持）。既有 300 个图标沿用 `src/content/catalog.json` 的顺序。现行 925 项依据[扩展配方总表](expansion/05-catalog.md)。修改扩展后运行 `node scripts/validate-expansion-spec.mjs`。
 
-发布图目录 `public/wiki/icons/` 是游戏运行时的物品图标来源，仓库、产物栏、三维产线（收集箱、矿车货物、传送带、完工飘字）、导出脚本和素材检查均引用该路径。路径中的 `wiki` 为历史名称：早期独立配方 Wiki 已删除，该目录与其中图标保留不动。
+发布图目录 `public/wiki/icons/` 是游戏运行时的物品图标来源，仓库、产物栏、三维产线（产物牌、矿车货物、传送带、完工飘字）、导出脚本和素材检查均引用该路径。路径中的 `wiki` 为历史名称：早期独立配方 Wiki 已删除，该目录与其中图标保留不动。
 
 历史扩展图标表依次为 `L01-IL05`、`IL06-PL10`、`PL11-PF15`、`PF16-PD20`、`PT01-PT25`、`PT26-PT50`、`C51-P160`、`C57-I122`、`I123-P180`。各表各 25 格，具体顺序见同目录提示词和配方总表。
 
@@ -53,7 +53,7 @@ python3 scripts/export-item-icons.py --check
 
 ### 三维产线素材
 
-六类产线的三维模型由 `src/harbor/` 程序生成，不使用二维产线动画素材。作物单株与四期图集、牲畜与鱼的动画图集、饲料、棚舍、鱼塘背景、矿洞图层、工坊正视图不再交付，已有文件保留不删，不作为运行回退。三维产线消费的图片只有物品图标 `public/wiki/icons/<ID>.webp`（收集箱、矿车货物、传送带、完工飘字）。新增品项的三维登记见 [farm-content](../.agents/skills/farm-content/SKILL.md#三维产线登记)，运行规则见[三维产线](development.md#三维产线)。
+六类产线的三维模型由 `src/harbor/` 程序生成，不使用二维产线动画素材。作物单株与四期图集、牲畜与鱼的动画图集、饲料、棚舍、鱼塘背景、矿洞图层、工坊正视图不再交付，已有文件保留不删，不作为运行回退。畜牧牌读取配方选择图 `public/ui-icons/livestock-<ID>.webp`。其余五类牌面、矿车货物、传送带及六类完工飘字读取物品图标 `public/wiki/icons/<ID>.webp`。新增品项的三维登记见 [farm-content](../.agents/skills/farm-content/SKILL.md#三维产线登记)，运行规则见[三维产线](development.md#三维产线)。
 
 ### 牲畜与鱼的选择图
 
@@ -95,7 +95,7 @@ L02 仓库牛奶使用奶桶图：规范透明 96px PNG 持久保存在 `assets/
 
 矿业系列共 171 项（M01–M35、IM01–IM41、PM01–PM95）。各 ID 按准确名称交付新绘像素原画和 `public/wiki/icons/<ID>.webp` 的 96×96 透明图标，逐项覆盖源通过 `assets/source/items/overrides.json` 登记。原 25 格图标表保留历史顺序。首轮矿业原稿、提示词、裁切、尺寸、哈希登记及 PNG 位于 `assets/mining/`。
 
-矿洞导航、空设施与7项经营科技图标单独真实绘制并发布透明WebP，质量70、Alpha质量100，PNG原图不进dist。`scripts/export-mining-art.mjs` 只导出矿业物品图标与界面图标。二维矿洞背景、洞口层、矿车、火花与关键帧不再交付，已有原画保留在 `assets/mining/`；三维矿洞的矿车、火光与矿石颜色见[三维产线](development.md#矿洞)。
+矿洞导航、空设施与7项经营科技图标单独真实绘制并发布透明WebP，质量70、Alpha质量100，PNG原图不进dist。`scripts/export-mining-art.mjs` 只导出矿业物品图标与界面图标。二维矿洞背景、洞口层、矿车、火花与关键帧不再交付，已有原画保留在 `assets/mining/`。三维矿洞的矿车、起吊机与矿石颜色见[三维产线](development.md#矿洞)。
 
 - 田地、畜牧、鱼塘、矿洞、料坊、工房、仓库和图鉴列表连续滚动。列表只绘制进入视口的内容，并在其进入视口时按需请求对应图标和场景图。图片请求按资源 URL 合并并发请求，失败时保留名称及布局。物品图与界面图分别来自 `public/wiki/icons/` 和 `public/ui-icons/`。动画挂载和卸载遵循各场景的既有规则。
 - Service Worker 只预缓存启动壳和必需依赖；带哈希的 `public/` 发布文件除气球木匣图 `art/estate/surprise-balloon-*` 外不进入安装清单，首次加载成功后按发布路径缓存并优先读缓存。除游戏首页外的导航走浏览器常规请求。原图不进入 `dist/`。

@@ -1,5 +1,6 @@
 import { Kit } from './bricks'
 import { Line, ground, cream, ink, oak, wood, red, gold, leaf, wheel, tau } from './line-parts'
+import { lineSign } from './line-sign'
 import { livestockLayout } from './livestock-layout'
 import tiny from '../content/tiny-livestock.json' with { type: 'json' }
 import { rabbit } from './line-rabbits'
@@ -71,14 +72,13 @@ export function ranch(line: Line, n: number) {
     k.box(2,.65,z,.9,.76,.16,0xb77736)
     k.box(2,1.38,z-.27,.7,.055,.1,0xffe780)
   }
-  // Move the manger forward into the old sill. The deeper basket sits
-  // beside it, leaving an uninterrupted pen in front of the barn doors.
+  // The manger and sign share the front row, leaving the pen clear.
   k.tile(-1.5,.4,3,4,1,wood,.53)
   k.box(-1.5,.93,3,3.96,.14,.94,oak)
   k.box(-1.5,1.07,3,3.64,.06,.68,0x7a462a)
   for (const x of [-3.31,.31]) k.box(x,.53,3,.18,.63,.98,0x99502b)
   for (let i=0;i<8;i++) k.box(i*.42-2.97,1.11,3,.36,.23,.46,i%2 ? gold : 0x98d436,.23)
-  line.bin(1.5,.4,2.5,red)
+  lineSign(line,'L',1.5,.393,3)
   if (!line.id) return
   // Tiny facilities supersede the ordinary small-animal atlas entry.
   if (n===13) return bees(line)
