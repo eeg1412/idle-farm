@@ -24,6 +24,7 @@ import { settleDailyTasks, synchronizeDailyTasks } from './game/daily-tasks.ts';
 import { useCapsules } from './game/capsules.ts';
 import { claimEstateSurprise, clampEstateSurpriseReady, syncEstateSurpriseDay } from './game/estate-surprise.ts';
 import { viewportLayout } from './platform/layout.ts';
+import { graphicsProfile, onGraphicsChange } from './platform/graphics.ts';
 import {
   openWorldSave, readWorldSave, writeWorldSave, restoreWorldSave, settleOfflineWorld, acknowledgeOffline,
   readUnsupportedWorldSave, resetUnsupportedWorldSave, replaceWorldSave, initializeAccountSeed,
@@ -46,10 +47,19 @@ declare const __DEV_TEST_MODE__: boolean;
 extensions.remove(AccessibilitySystem);
 const app = new Application();
 const canvas = document.querySelector<HTMLCanvasElement>('#game');
+// The UI canvas keeps at most about 8.3 million pixels (4K). Smaller screens keep the
+// startup density, at most 2. The map canvas has its own budget per graphics tier.
+const uiDensity = Math.min(devicePixelRatio, 2);
+const uiPixelBudget = 8_294_400;
+const uiResolution = (width, height) => Math.min(uiDensity, Math.sqrt(uiPixelBudget / (Math.max(1, width) * Math.max(1, height))));
 await app.init({
   canvas, preference: 'webgl', background: 0x000000, backgroundAlpha: 0, antialias: true,
-  autoDensity: true, resolution: Math.min(devicePixelRatio, 2),
+  autoDensity: true,
+  resolution: uiResolution(document.documentElement.clientWidth, window.visualViewport?.height ?? window.innerHeight),
 });
+// Low tier and power saving cap both canvases: the map renders from this ticker too. 0 = unlimited.
+app.ticker.maxFPS = graphicsProfile().maxFps;
+onGraphicsChange(() => { app.ticker.maxFPS = graphicsProfile().maxFps; });
 let world = null;
 let worldEpoch = 0;
 let estateSurpriseDaySeen;
@@ -218,16 +228,20 @@ function resize() {
   const edges = ['top', 'right', 'bottom', 'left'];
   const inset = Object.fromEntries(edges.map((edge) =>
     [edge, px(css.getPropertyValue('--safe-' + edge))]));
-  const { resolution, screen } = app.renderer;
+  const { screen } = app.renderer;
+  const cssWidth = document.documentElement.clientWidth;
+  const cssHeight = window.visualViewport?.height ?? window.innerHeight;
+  const resolution = uiResolution(cssWidth, cssHeight);
+  const resolutionChanged = resolution !== app.renderer.resolution;
   const alignToDevicePixel = (value) => Math.round(Math.max(1, value) * resolution) / resolution;
-  const width = alignToDevicePixel(document.documentElement.clientWidth);
-  const height = alignToDevicePixel(window.visualViewport?.height ?? window.innerHeight);
+  const width = alignToDevicePixel(cssWidth);
+  const height = alignToDevicePixel(cssHeight);
   const next = viewportLayout(width, height, inset);
-  const bufferChanged = width !== screen.width || height !== screen.height;
+  const bufferChanged = width !== screen.width || height !== screen.height || resolutionChanged;
   if (!bufferChanged && layout && next.width === layout.width && next.height === layout.height &&
       next.x === layout.x && next.y === layout.y && next.scale === layout.scale &&
       edges.every((edge) => next.inset[edge] === layout.inset[edge])) return;
-  if (bufferChanged) app.renderer.resize(width, height);
+  if (bufferChanged) app.renderer.resize(width, height, resolutionChanged ? resolution : undefined);
   layout = next;
   view.resize(layout);
 }

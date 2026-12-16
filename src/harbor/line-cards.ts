@@ -66,8 +66,8 @@ function present(card:Card){
 
 export function lineCards(map:Harbor,markDirty:()=>void){
  const cards=new Map<string,Card>(),sheets:Sheet[]=[]
- const {production,renderer}=map
- const limit=renderer.capabilities.maxTextureSize
+ // Read map.renderer at each use: the map may replace it (graphics settings).
+ const {production}=map
  let stage:ReturnType<typeof cardStage>|undefined
  let pending=0,dirty=false,cleanup=false
  let environment=map.scene.environment
@@ -131,6 +131,7 @@ export function lineCards(map:Harbor,markDirty:()=>void){
   const captured=sheet.rows.map(card=>({card,revision:card?.revision}))
   const height=(sheet.rows.findLastIndex(Boolean)+1)*sheet.size
   const count=target.width*height
+  const renderer=map.renderer
   const gl=renderer.getContext() as WebGL2RenderingContext
   pending++;sheet.pending++
   try {
@@ -173,6 +174,8 @@ export function lineCards(map:Harbor,markDirty:()=>void){
    environment=map.scene.environment
    for(const card of cards.values())card.rig.invalid=true
   }
+  const {renderer}=map
+  const limit=renderer.capabilities.maxTextureSize
   const scale=renderer.domElement.width/map.w
   for(const card of cards.values()){
    const before=card.plot

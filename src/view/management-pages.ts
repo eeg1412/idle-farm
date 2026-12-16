@@ -13,6 +13,7 @@ import { orderItemTags } from '../game/orders.ts';
 import { getLocale, t } from '../i18n/index.ts';
 import { dailyTaskCondition, dailyTaskTitle, itemName, itemSubject, objectiveCondition, objectiveTitle, sourceLabel } from '../i18n/game-text.ts';
 import { homeLabel, pageLabel } from '../i18n/nav-text.ts';
+import { graphicsState, onGraphicsChange, redetect, setGraphics } from '../platform/graphics.ts';
 
 const entries = Object.entries(catalog.items);
 // Tab values are internal identifiers; the shown text comes from the locale at draw time.
@@ -1171,7 +1172,64 @@ export function renderSettings(ui) {
       }, { ratio: 0.65, divider: key === 'music' });
     }
   });
+  ui.section(t('management.settings.display'), 'settings-display', (card) => renderGraphics(ui, card));
   ui.section(t('management.settings.saves'), 'menu-save', renderSaveActions);
+}
+
+const graphicsTiers = ['high', 'medium', 'low'];
+const gpuPreferenceKeys = { 'high-performance': 'highPerformance', 'low-power': 'lowPower' };
+
+// One listener redraws the settings page when detection settles or the tier drops while the page
+// is shown. Each settings draw hands it the newest `ui`; the first change after the page is left
+// removes the listener without redrawing.
+let graphicsWatch;
+
+function watchGraphics(ui) {
+  if (graphicsWatch) {
+    graphicsWatch.ui = ui;
+    return;
+  }
+  const watch = { ui, stopped: false, stop: undefined };
+  const end = () => {
+    watch.stopped = true;
+    watch.stop?.();
+    if (graphicsWatch === watch) graphicsWatch = undefined;
+  };
+  watch.stop = onGraphicsChange(() => {
+    if (watch.stopped) return;
+    if (watch.ui.isActive()) watch.ui.refresh();
+    else end();
+  });
+  if (watch.stopped) watch.stop();
+  else graphicsWatch = watch;
+}
+
+// The 「画面」 section: these are device settings kept by the browser, not part of the save.
+function renderGraphics(ui, card) {
+  watchGraphics(ui);
+  const state = graphicsState();
+  const apply = (patch) => {
+    if (Object.entries(patch).every(([key, value]) => state[key] === value)) return;
+    setGraphics(patch);
+    ui.refresh();
+  };
+  const tierLabel = (tier) => t('management.settings.qualityTier.' + tier);
+  const current = state.mode !== 'auto' ? null : state.detecting ? t('management.settings.detecting')
+    : t('management.settings.qualityCurrent', { tier: tierLabel(state.tier) });
+  card.row(t('management.settings.quality'), current, { compact: true, noWrap: true });
+  card.tabs(['auto', ...graphicsTiers].map((key) => ({ key, label: tierLabel(key) })), state.mode,
+    (mode) => apply({ mode }), { style: 'filter', compact: true, keepScroll: true });
+  card.divider();
+  card.toggle(t('management.settings.powerSaving'), state.powerSaving, (powerSaving) => apply({ powerSaving }));
+  card.divider();
+  card.row(t('management.settings.gpu'), null, { compact: true });
+  card.tabs(Object.keys(gpuPreferenceKeys).map((key) => ({
+    key, label: t('management.settings.gpuPreference.' + gpuPreferenceKeys[key]),
+  })), state.gpu, (gpu) => apply({ gpu }), { style: 'filter', compact: true, keepScroll: true });
+  if (state.mode === 'auto') card.button(t('management.settings.redetect'), () => {
+    redetect();
+    ui.refresh();
+  });
 }
 
 function farmDetails(ui, offer) {

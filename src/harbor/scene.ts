@@ -25,16 +25,30 @@ import {DecorationPlacement} from './placement'
 import {boardOffset,boardWidth,onPlot} from './plot-grid'
 import {plots,layoutOf} from '../game/harbor.ts'
 import {estateDayAt} from './day-cycle'
+import {graphicsProfile,onGraphicsChange,type GraphicsProfile} from '../platform/graphics'
+// Imported for its side effect as well: it settles the initial automatic tier before any Harbor exists.
+import {harborFrameProbe} from '../platform/graphics-detect'
 
 export {addresses}
 const clamp=T.MathUtils.clamp, half=Math.PI/2
 const amber=new T.Color(0xff9b50),nightSun=new T.Color(0xa8beff)
 const duskSky=new T.Color(0xfab1a4),nightSky=new T.Color(0x8b9de4)
 const seaBlue=new T.Color(0x399dd3),moonBlue=new T.Color(0x183e76)
+// Unforced map frames are paced to 60 per second on a fixed grid of due times.
+// A frame up to this early still counts, so 60 Hz timing jitter never drops one.
+const frameInterval=1000/60,frameSlack=4
+// The default framebuffer is always antialiased in every tier: recreating the context
+// would recompile every shader and freeze the map. A tier's `antialias` only sets the
+// static cache's multisampling (Backdrop.multisample).
+function mapRenderer(p:GraphicsProfile){
+ return new T.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:false,powerPreference:p.powerPreference})
+}
 export class Harbor {
  scene=new T.Scene()
  camera=new T.OrthographicCamera(-1,1,1,-1,.1,1080)
- renderer=new T.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:false,powerPreference:'high-performance'})
+ private graphics=graphicsProfile()
+ private graphicsPending=false
+ renderer=mapRenderer(this.graphics)
  light=new T.DirectionalLight(0xfff1cd,2.18)
  sky=new T.HemisphereLight(0xfffcf3,0xa9b7de,1.84)
  rim=new T.DirectionalLight(0xb8ddff,.52)
@@ -93,39 +107,115 @@ export class Harbor {
  current:any
  flag=true
  contextLost=false
+ private frameProbe=harborFrameProbe(this.renderer)
+ private onContextLost=()=>{this.contextLost=true}
+ private onContextRestored=()=>{
+  this.contextLost=false
+  this.probe.dispose()
+  this.probe=skylight(this.renderer)
+  this.scene.environment=this.probe.texture
+  restoreLampShadows()
+  this.flag=true;this.backdrop.restore()
+ }
  constructor(){
-  const r=this.renderer
   this.scene.environment=this.probe.texture
   this.light.castShadow=true
-  r.shadowMap.enabled=true
-  r.shadowMap.type=T.PCFShadowMap
-  r.shadowMap.autoUpdate=false
   const sh=this.light.shadow
-  const res=Math.min(2048,r.capabilities.maxTextureSize)
-  sh.mapSize.set(res,res)
   Object.assign(sh.camera,{left:-68,right:68,top:68,bottom:-68,near:.5,far:345})
   sh.camera.updateProjectionMatrix(); sh.bias=-.000074;sh.normalBias=.028;sh.radius=1.32
+  this.setupRenderer()
   this.rim.position.set(24,25,-36)
   this.scene.add(this.light,this.light.target,this.sky,this.rim)
   this.backdrop.fixed(this.land.root,this.houses.fixed.root,this.production.rigs.fixed.root)
   this.backdrop.live(this.land.moving,this.cars.root,this.fx.root,this.crew.root,this.flight.root,this.marks,
    this.houses.moving.root,this.roofLights.root,this.production.rigs.moving.root)
-  this.renderer.domElement.addEventListener('webglcontextlost',()=>{this.contextLost=true})
-  this.renderer.domElement.addEventListener('webglcontextrestored',()=>{
-    this.contextLost=false
-    this.probe.dispose()
-    this.probe=skylight(this.renderer)
-    this.scene.environment=this.probe.texture
-    restoreLampShadows()
-    this.flag=true;this.backdrop.restore()
-  })
+  // The Harbor lives for the whole session. A change waits for the next frame
+  // that can render: the map may be unmounted, hidden or without a context.
+  onGraphicsChange(()=>{this.graphicsPending=true;this.flag=true})
+ }
+ // Shadow settings and context listeners of the current renderer.
+ private setupRenderer(){
+  const r=this.renderer
+  r.shadowMap.enabled=true
+  r.shadowMap.type=this.graphics.shadowFilter==='basic'?T.BasicShadowMap:T.PCFShadowMap
+  r.shadowMap.autoUpdate=false
+  this.backdrop.multisample=this.graphics.antialias
+  const res=Math.min(this.graphics.shadowSize,r.capabilities.maxTextureSize)
+  this.light.shadow.mapSize.set(res,res)
+  r.domElement.addEventListener('webglcontextlost',this.onContextLost)
+  r.domElement.addEventListener('webglcontextrestored',this.onContextRestored)
  }
  resize(w:number,h:number){
   if(w===this.w&&h===this.h)return
   this.w=w;this.h=h;this.backdrop.invalidate()
-  const dpr=Math.min(devicePixelRatio||1,2,Math.sqrt(2450000/(w*h)))
-  this.renderer.setSize(Math.round(w*dpr),Math.round(h*dpr),false)
+  this.fitBuffer()
   this.view()
+ }
+ private fitBuffer(){
+  const {w,h}=this
+  const dpr=Math.min(devicePixelRatio||1,2,Math.sqrt(this.graphics.pixels/(w*h)))
+  this.renderer.setSize(Math.round(w*dpr),Math.round(h*dpr),false)
+ }
+ // Apply the latest profile. Only the settings that changed are redone.
+ private applyGraphics(){
+  this.graphicsPending=false
+  const before=this.graphics,next=graphicsProfile()
+  this.graphics=next
+  // Only the GPU choice needs a new context. Tier changes never rebuild the renderer.
+  // A shadow filter change would need every program recompiled, which a new renderer
+  // does by itself; the current tier table keeps every tier on PCF, so it never occurs.
+  if(next.powerPreference!==before.powerPreference||next.shadowFilter!==before.shadowFilter){
+   this.rebuildRenderer()
+   return
+  }
+  if(next.antialias!==before.antialias){
+   // Reallocate the static cache with the new sample count. Programs do not
+   // depend on a target's samples, so nothing is recompiled.
+   this.backdrop.multisample=next.antialias
+   this.backdrop.resample()
+  }
+  if(next.shadowSize!==before.shadowSize){
+   const sh=this.light.shadow
+   sh.map?.dispose();sh.map=null
+   const res=Math.min(next.shadowSize,this.renderer.capabilities.maxTextureSize)
+   sh.mapSize.set(res,res)
+   this.backdrop.resetShadows()
+  }
+  if(next.pixels!==before.pixels){
+   this.fitBuffer()
+   this.backdrop.invalidate()
+  }
+  this.flag=true
+ }
+ // Replace the map's WebGL renderer in place. The camera, world state, scene
+ // graph and every CPU-side texture or geometry stay; the new context uploads
+ // them on first use. Content baked on the old context is baked again.
+ private rebuildRenderer(){
+  const old=this.renderer,oldCanvas=old.domElement
+  this.frameProbe.dispose()
+  oldCanvas.removeEventListener('webglcontextlost',this.onContextLost)
+  oldCanvas.removeEventListener('webglcontextrestored',this.onContextRestored)
+  // Release what the old renderer still tracks while its context is alive.
+  this.probe.dispose()
+  const sh=this.light.shadow
+  sh.map?.dispose();sh.map=null
+  const r=this.renderer=mapRenderer(this.graphics)
+  this.backdrop.attach(r)
+  this.setupRenderer()
+  this.probe=skylight(r)
+  this.scene.environment=this.probe.texture
+  restoreLampShadows()
+  this.fitBuffer()
+  const canvas=r.domElement
+  canvas.style.cssText=oldCanvas.style.cssText
+  const hidden=oldCanvas.getAttribute('aria-hidden')
+  if(hidden!==null)canvas.setAttribute('aria-hidden',hidden)
+  if(oldCanvas.parentNode)oldCanvas.replaceWith(canvas)
+  old.dispose()
+  old.forceContextLoss()
+  this.frameProbe=harborFrameProbe(r)
+  this.contextLost=false
+  this.flag=true
  }
  view(){
   this.projection++
@@ -320,10 +410,16 @@ export class Harbor {
   this.marks.add(k.build(false))
  }
  frame(now:number,clock:number,sample:any,rain:number,force=false){
-  if(this.contextLost||(!force&&!this.flag&&now<this.needed))return false
+  if(this.contextLost||(!force&&!this.flag&&now<this.needed-frameSlack))return false
+  if(this.graphicsPending)this.applyGraphics()
+  this.frameProbe.begin(now)
   const elapsed=now-this.lastFrame
   if(elapsed>0&&elapsed<90)this.averageFrame+=.05*(elapsed-this.averageFrame)
-  this.needed=now+15.5
+  // Advance the due time by one interval, so 144 Hz alternates two and three
+  // refreshes and averages 60. After a stall restart the grid from this frame
+  // instead of catching up; an early forced frame cannot push it further ahead.
+  const due=this.needed+frameInterval
+  this.needed=due<now||due>now+frameInterval+frameSlack?now+frameInterval:due
   const dt=Math.min(.12,(now-this.lastFrame)/1000)
   this.flag=false;this.lastFrame=now
   if(Math.abs(this.targetAngle-this.angle)>.0005){
@@ -429,6 +525,7 @@ export class Harbor {
   bakeLampShadows(this.renderer)
   const moving=working||walking||!!this.ghost||this.flight.root.visible||this.visibleBuildings.length>0||this.cz+2*c.top>24
   this.backdrop.draw(c,now,this.cx,this.cz,this.bg,driving?'traffic':moving?'adaptive':'idle',this.averageFrame,this.crew.lantern())
+  this.frameProbe.end(performance.now())
   return true
  }
 }

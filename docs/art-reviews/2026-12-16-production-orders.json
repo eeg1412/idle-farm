@@ -1,0 +1,107 @@
+{
+  "note": "证据图仅本地保存",
+  "sourceAndIcons": [
+    {
+      "path": "assets/source/ui-icons/raw/harbor-town.png",
+      "width": 1254,
+      "height": 1254,
+      "hasAlpha": true,
+      "sha256": "d9674e8b6df58a5f574ace960d4e89f1721fa1e20fd4ded9f3a98992e8ff42d7"
+    },
+    {
+      "path": "assets/source/ui-icons/raw/harbor-production-orders.png",
+      "width": 1254,
+      "height": 1254,
+      "hasAlpha": true,
+      "sha256": "2240156c8d7d15d8939d3c64bccf3a96ab7477f2532debbd993f3c6195f4c334"
+    },
+    {
+      "path": "public/ui-icons/menu-processing.webp",
+      "width": 96,
+      "height": 96,
+      "hasAlpha": true,
+      "sha256": "f40213218e3ed9c7867c0a12362abacdb04305f9ac7708a28749a6100c64e3f9"
+    },
+    {
+      "path": "public/ui-icons/menu-refining.webp",
+      "width": 96,
+      "height": 96,
+      "hasAlpha": true,
+      "sha256": "202c176098ee03a9c7b663683acc11818d005af5720bb123c1455a9f340c13d7"
+    },
+    {
+      "path": "public/ui-icons/menu-orders.webp",
+      "width": 96,
+      "height": 96,
+      "hasAlpha": true,
+      "sha256": "931fc13b3d717ffaf9340ce47c2ec55dedae88adac2595bfc25aec143e923543"
+    },
+    {
+      "path": "public/ui-icons/menu-tasks.webp",
+      "width": 96,
+      "height": 96,
+      "hasAlpha": true,
+      "sha256": "ae59a8e65949f2c0269b0a7d343883bbffbb0c6562dce403f9c7aa34ccbbbe68"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "assets/source/ui-icons/reviews/production-orders.png",
+      "width": 1200,
+      "height": 504,
+      "hasAlpha": true,
+      "sha256": "fd6ed0e75294b1bfa69ae30b6f2d69840b51ee5a5e13cc8e0cadf453287ff37b"
+    }
+  ],
+  "alphaThreshold": 92,
+  "rowsTopInclusiveBottomExclusive": {
+    "field": [
+      12,
+      91
+    ],
+    "livestock": [
+      12,
+      89
+    ],
+    "fish": [
+      22,
+      84
+    ],
+    "mine": [
+      15,
+      89
+    ],
+    "processing": [
+      9,
+      94
+    ],
+    "refining": [
+      9,
+      93
+    ],
+    "research": [
+      6,
+      92
+    ],
+    "operations": [
+      9,
+      87
+    ],
+    "warehouse": [
+      5,
+      92
+    ],
+    "merchant": [
+      7,
+      92
+    ],
+    "tasks": [
+      4,
+      91
+    ],
+    "orders": [
+      8,
+      92
+    ]
+  }
+}

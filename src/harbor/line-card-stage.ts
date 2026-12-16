@@ -175,7 +175,6 @@ function particles(map:Harbor,stage:T.Scene,name:string){
 }
 
 export function cardStage(map:Harbor){
- const {renderer:r}=map
  const stage=new T.Scene(),camera=new T.OrthographicCamera()
  const sun=map.light.clone(),sky=map.sky.clone(),rim=map.rim.clone()
  const rain=particles(map,stage,'harbor-rain'),flies=particles(map,stage,'harbor-fireflies')
@@ -183,6 +182,8 @@ export function cardStage(map:Harbor){
  let lighting=0,night=-1,particlesVisible=false
  stage.add(sun,sun.target,sky,rim,rim.target)
  function render(target:T.WebGLRenderTarget,tiles:(CardRig|undefined)[]){
+  // The map may have replaced its renderer since this stage was built.
+  const r=map.renderer
   const previous=r.getRenderTarget(),auto=r.autoClear,alpha=r.getClearAlpha()
   const shadowUpdate=r.shadowMap.needsUpdate
   r.getClearColor(clear)

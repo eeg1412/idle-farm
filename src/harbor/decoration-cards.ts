@@ -4,7 +4,8 @@ import { decorationModel } from './decorations'
 
 // Render only cards that the scrolling chooser mounts. Reuse the map renderer
 // and one small render target. The retained texture is independent of game time.
-export function decorationCards(renderer:T.WebGLRenderer) {
+// The map may replace its renderer, so read the current one for every card.
+export function decorationCards(currentRenderer:()=>T.WebGLRenderer) {
   const width=192,height=160
   const target=new T.WebGLRenderTarget(width,height,{colorSpace:T.SRGBColorSpace})
   const pixels=new Uint8Array(width*height*4)
@@ -24,6 +25,7 @@ export function decorationCards(renderer:T.WebGLRenderer) {
 
   function render(kind:string) {
     const model=decorationModel(kind)
+    const renderer=currentRenderer()
     const previous=renderer.getRenderTarget(),clear=renderer.getClearColor(new T.Color())
     const alpha=renderer.getClearAlpha(),shadow=renderer.shadowMap.enabled,auto=renderer.autoClear
     try {
@@ -73,7 +75,7 @@ export function decorationCards(renderer:T.WebGLRenderer) {
     scheduled=false
     const kind=pending.keys().next().value
     if(!kind)return
-    if(!renderer.getContext().isContextLost()){
+    if(!currentRenderer().getContext().isContextLost()){
       const callbacks=pending.get(kind)!
       pending.delete(kind)
       const texture=render(kind)

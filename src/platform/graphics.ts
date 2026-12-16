@@ -1,0 +1,128 @@
+// Graphics settings for this browser. The values live in localStorage only and never
+// enter the game save. The automatic tier is decided by graphics-detect.ts at runtime.
+export type GraphicsTier = 'high' | 'medium' | 'low'
+export type GraphicsMode = 'auto' | GraphicsTier
+export type GpuPreference = 'high-performance' | 'low-power'
+export interface GraphicsProfile {
+  pixels: number
+  /**
+   * Multisampling of the map's static offscreen cache only. The map's default framebuffer
+   * is always created with antialiasing, so changing tiers never rebuilds the renderer.
+   */
+  antialias: boolean
+  shadowSize: number
+  shadowFilter: 'pcf' | 'basic'
+  /** 0 = unlimited */
+  maxFps: number
+  powerPreference: GpuPreference
+}
+export interface GraphicsState {
+  mode: GraphicsMode
+  powerSaving: boolean
+  gpu: GpuPreference
+  /** The tier in effect: the manual tier, or the detected tier in automatic mode. */
+  tier: GraphicsTier
+  detecting: boolean
+}
+
+// `high` is the renderer configuration that predates the setting. The low tier turns off
+// antialiasing of the static map cache; the default framebuffer keeps antialiasing in every
+// tier, so switching tiers never rebuilds the renderer or recompiles its shaders.
+export const tierProfiles: Record<GraphicsTier, Omit<GraphicsProfile, 'powerPreference'>> = {
+  high: { pixels: 2_450_000, antialias: true, shadowSize: 2048, shadowFilter: 'pcf', maxFps: 0 },
+  medium: { pixels: 1_600_000, antialias: true, shadowSize: 1024, shadowFilter: 'pcf', maxFps: 0 },
+  low: { pixels: 1_000_000, antialias: false, shadowSize: 1024, shadowFilter: 'pcf', maxFps: 30 },
+}
+
+const storageKey = 'idle-farm:graphics'
+const modes: readonly GraphicsMode[] = ['auto', 'high', 'medium', 'low']
+const gpus: readonly GpuPreference[] = ['high-performance', 'low-power']
+const savingFps = 30
+
+let storage: Storage | undefined
+try { storage = globalThis.localStorage } catch { storage = undefined }
+
+type Stored = Pick<GraphicsState, 'mode' | 'powerSaving' | 'gpu'>
+const defaults: Stored = { mode: 'auto', powerSaving: false, gpu: 'high-performance' }
+
+function readStored(): Stored {
+  let value: any
+  try {
+    const text = storage?.getItem(storageKey)
+    value = text ? JSON.parse(text) : undefined
+  } catch { value = undefined }
+  if (!value || typeof value !== 'object') return { ...defaults }
+  return {
+    mode: modes.includes(value.mode) ? value.mode : defaults.mode,
+    powerSaving: typeof value.powerSaving === 'boolean' ? value.powerSaving : defaults.powerSaving,
+    gpu: gpus.includes(value.gpu) ? value.gpu : defaults.gpu,
+  }
+}
+
+function writeStored(value: Stored) {
+  try { storage?.setItem(storageKey, JSON.stringify(value)) } catch { /* 写入失败时本次运行仍按内存中的设定生效 */ }
+}
+
+const settings = readStored()
+let autoTier: GraphicsTier = 'high'
+let detecting = false
+let detector: { redetect(): void } | undefined
+const listeners = new Set<(state: GraphicsState) => void>()
+
+export function graphicsState(): GraphicsState {
+  return { ...settings, tier: settings.mode === 'auto' ? autoTier : settings.mode, detecting }
+}
+
+export function graphicsProfile(): GraphicsProfile {
+  const { tier, powerSaving, gpu } = graphicsState()
+  const base = tierProfiles[tier]
+  const maxFps = powerSaving ? (base.maxFps ? Math.min(base.maxFps, savingFps) : savingFps) : base.maxFps
+  return { ...base, maxFps, powerPreference: gpu }
+}
+
+function same(a: GraphicsState, b: GraphicsState) {
+  return a.mode === b.mode && a.powerSaving === b.powerSaving && a.gpu === b.gpu &&
+    a.tier === b.tier && a.detecting === b.detecting
+}
+
+function notify(before: GraphicsState) {
+  const state = graphicsState()
+  if (same(before, state)) return
+  for (const listener of [...listeners]) listener(graphicsState())
+}
+
+export function setGraphics(patch: Partial<Pick<GraphicsState, 'mode' | 'powerSaving' | 'gpu'>>): void {
+  const before = graphicsState()
+  if (patch.mode !== undefined && modes.includes(patch.mode)) settings.mode = patch.mode
+  if (typeof patch.powerSaving === 'boolean') settings.powerSaving = patch.powerSaving
+  if (patch.gpu !== undefined && gpus.includes(patch.gpu)) settings.gpu = patch.gpu
+  if (settings.mode !== before.mode || settings.powerSaving !== before.powerSaving || settings.gpu !== before.gpu) {
+    writeStored({ ...settings })
+  }
+  notify(before)
+}
+
+export function onGraphicsChange(listener: (state: GraphicsState) => void): () => void {
+  listeners.add(listener)
+  return () => { listeners.delete(listener) }
+}
+
+/** graphics-detect.ts only. The detected tier is kept in memory; it applies in automatic mode. */
+export function setAutoTier(tier: GraphicsTier, nextDetecting: boolean): void {
+  if (!Object.hasOwn(tierProfiles, tier)) return
+  const before = graphicsState()
+  autoTier = tier
+  detecting = nextDetecting
+  notify(before)
+}
+
+/** graphics-detect.ts only. */
+export function registerDetector(next: { redetect(): void }): void {
+  detector = next
+}
+
+/** The settings page's re-detect action. Switches a manual tier back to automatic first. */
+export function redetect(): void {
+  if (settings.mode !== 'auto') setGraphics({ mode: 'auto' })
+  detector?.redetect()
+}

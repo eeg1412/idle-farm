@@ -109,23 +109,17 @@ export class Backdrop {
  private staticRoot=new T.Group()
  private dynamicRoot=new T.Group()
  private r:T.WebGLRenderer
+ // Multisample the cache only when the map's graphics tier uses antialiasing.
+ // The map's default framebuffer stays antialiased in every tier. Set by Harbor;
+ // after a change, resample() reallocates the cache with the new sample count.
+ multisample=true
  private scene:T.Scene
  private light:T.DirectionalLight
  constructor(r:T.WebGLRenderer,scene:T.Scene,light:T.DirectionalLight){
   this.r=r
   this.scene=scene
   this.light=light
-  // Some mobile drivers expose multisampled attachments but reject the
-  // depth-compositing program. Keep a full scene path for those devices.
-  const previous=r.debug.onShaderError
-  r.debug.onShaderError=(gl,program,vs,fs)=>{
-   const source=gl.getShaderSource(fs)??''
-   if(source.includes('float extraShadow(')||source.includes('vec4 packedZ=')){
-    this.disabled=true
-   }
-   if(previous)previous(gl,program,vs,fs)
-   else console.error(gl.getProgramInfoLog(program),gl.getShaderInfoLog(vs),gl.getShaderInfoLog(fs))
-  }
+  this.watchShaders(r)
   this.layer.frustumCulled=false
   this.layer.renderOrder=-10000
   this.layer.castShadow=true
@@ -147,6 +141,38 @@ export class Backdrop {
   this.layer.onBeforeRender=()=>{this.uniforms.combined.value=light.shadow.map?.texture??this.uniforms.sunMap.value}
   scene.add(this.staticRoot,this.dynamicRoot,this.layer)
  }
+ // Some mobile drivers expose multisampled attachments but reject the
+ // depth-compositing program. Keep a full scene path for those devices.
+ private watchShaders(r:T.WebGLRenderer){
+  const previous=r.debug.onShaderError
+  r.debug.onShaderError=(gl,program,vs,fs)=>{
+   const source=gl.getShaderSource(fs)??''
+   if(source.includes('float extraShadow(')||source.includes('vec4 packedZ=')){
+    this.disabled=true
+   }
+   if(previous)previous(gl,program,vs,fs)
+   else console.error(gl.getProgramInfoLog(program),gl.getShaderInfoLog(vs),gl.getShaderInfoLog(fs))
+  }
+ }
+ // The map replaced its renderer. Free the cache and the static sun shadow
+ // through the old renderer first, then build both again on the new one.
+ attach(r:T.WebGLRenderer){
+  this.restore()
+  this.r=r
+  this.watchShaders(r)
+ }
+ // The sun's shadow map size changed. The static sun shadow copies the new
+ // size when the cache is next drawn; Three only allocates a missing map.
+ resetShadows(){
+  this.sun.dispose();this.sun=new T.DirectionalLight().shadow
+  this.clean=false
+ }
+ // Free only the cache target. The next prepare() allocates it with the current
+ // sample count and redraws the static pass; shadows and programs stay.
+ resample(){
+  this.target?.dispose();this.target=undefined
+  this.clean=false
+ }
  fixed(...objects:T.Object3D[]){this.staticRoot.add(...objects)}
  live(...objects:T.Object3D[]){this.dynamicRoot.add(...objects)}
  invalidate(){this.clean=false}
@@ -166,7 +192,7 @@ export class Backdrop {
   this.target?.dispose()
   this.target=new T.WebGLRenderTarget(width,height,{
    colorSpace:T.SRGBColorSpace,depthTexture:new T.DepthTexture(width,height,T.UnsignedIntType),
-   samples:Math.min(4,this.r.capabilities.maxSamples),generateMipmaps:false
+   samples:this.multisample?Math.min(4,this.r.capabilities.maxSamples):0,generateMipmaps:false
   })
   this.r.setRenderTarget(this.target)
   const gl=this.r.getContext()

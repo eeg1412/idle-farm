@@ -27,6 +27,14 @@ const loader = new T.TextureLoader()
 // Local foot midpoints by street row. The task board keeps its original site.
 const north=[7,6.5] as const, middle=[6,6.5] as const, south=[6,5.5] as const
 
+// Visible rows [first, end) of the 96×96 menu-*.webp files at alphaTest .36,
+// measured with sharp from the top of each image.
+const printRows:Record<string,[number,number]>={
+  field:[12,91], livestock:[12,89], fish:[22,84], mine:[15,89],
+  processing:[9,94], refining:[9,93], research:[6,92], operations:[9,87],
+  warehouse:[5,92], merchant:[7,92], tasks:[4,91], orders:[8,92],
+}
+
 // The same painted WebP appears in the navigation menu and on the shop.
 // A decal is fixed to the front of its support, including when the map turns.
 export function storefront(id:string,invalidate:()=>void){
@@ -48,7 +56,11 @@ export function storefront(id:string,invalidate:()=>void){
     k.box(0,1.19,.35,3.08,2.67,.15,paint)
     k.box(0,.95,.15,3.68,.28,.56,sill)
   }
-  function print(x:number,z:number,y=2.44,size=2.8,depth=.46){
+  function print(x:number,z:number,maxSize=2.8,base=1.23,top=3.86,depth=.46){
+    const [first,end]=printRows[id]
+    const size=Math.min(maxSize,(top-base-2*.16)*96/(end-first))
+    // Image rows increase downwards, local Y upwards.
+    const y=(base+top)/2+size*((first+end)/2-48)/96
     const material=new T.MeshStandardMaterial({
       roughness:.58,alphaTest:.36,visible:false,emissive:0xffffff,emissiveIntensity:.13,
     })
@@ -113,7 +125,7 @@ export function storefront(id:string,invalidate:()=>void){
         k.box(0,2.46+s*1.5-.17,.34,.46,.34,.14,white)
       }
       disk(k,0,2.46,.35,1.38,navy,.16)
-      return print(...south,2.44,2.86)
+      return print(...south,2.86,2.46-1.38,2.46+1.38)
     case 'mine':
       feet(slate,ink)
       panel(slate,ink,oak)
@@ -182,7 +194,7 @@ export function storefront(id:string,invalidate:()=>void){
       k.box(0,.95,.13,3.54,.27,.6,oak)
       k.tile(0,3.89,0,4,1,navy,.38)
       crown(0,4.27,.31,oak,navy,brass)
-      return print(...north)
+      return print(...north,2.8,1.22,3.89)
     case 'merchant':
       feet(cedar,brass)
       panel(brass,plum,honey)
@@ -194,7 +206,7 @@ export function storefront(id:string,invalidate:()=>void){
         disk(k,u,4.05,.69,.09,brass,.08)
       }
       hood(1.52,4.41,.64,.21,plum,brass)
-      return print(...north,2.41,2.76)
+      return print(...north,2.76,1.23,3.84)
     case 'tasks':
       for(const s of both){
         k.tile(s*1.5,0,0,1,1,oak,.41)
@@ -205,19 +217,15 @@ export function storefront(id:string,invalidate:()=>void){
       k.box(0,1.27,.32,3.08,2.49,.16,teal)
       k.box(0,1.02,.19,3.58,.28,.66,honey)
       k.box(0,3.94,.14,3.69,.34,1.04,red,0,.19)
-      return print(6,5.5,2.58,2.98,.43)
+      return print(6,5.5,2.98,1.3,3.76,.43)
     case 'orders':
       feet(teal,jade)
-      panel(honey,butter,teal)
-      // Two binding straps wrap the parcel. Mount the lamp on the front
-      // of the lid to keep the whole assembly below the striped awning.
+      panel(honey,teal,teal)
       k.tile(0,3.9,0,4,1,jade,.4)
-      for(const s of both){
-        k.box(s*1.49,1.11,.44,.22,3.18,.16,red)
-        k.box(s*1.49,4.27,.04,.22,.11,.97,red)
-        k.box(s*1.49,1.27,.53,.31,.23,.1,brass)
-      }
+      // The clipboard clamp sits above the print and below the awning.
+      k.box(0,3.86,.48,1.14,.27,.2,steel)
+      k.box(0,4.13,.48,.54,.14,.16,slate)
       hood(1.49,4.31,.51,.21,teal,milk)
-      return print(...middle,2.41,2.69)
+      return print(...middle,2.69)
   }
 }

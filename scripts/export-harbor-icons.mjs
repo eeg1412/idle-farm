@@ -13,14 +13,20 @@ const sheets = [
   ].map(id => 'harbor-' + id)],
   ['town', 4, [
     'menu-field', 'menu-livestock', 'menu-fish', 'menu-mine',
-    'menu-processing', 'menu-refining', 'menu-warehouse', 'menu-merchant',
-    'menu-research', 'menu-operations', 'menu-tasks', 'menu-orders',
+    null, null, 'menu-warehouse', 'menu-merchant',
+    'menu-research', 'menu-operations', 'menu-tasks', null,
     'harbor-test', 'menu-map', null, 'menu-catalog',
   ]],
+  // Export these replacements with town, or by sheet name on their own.
+  ['production-orders', 2, [
+    'menu-processing', 'menu-refining',
+    'menu-orders', null,
+  ], 'town'],
 ];
 
-for (const [name, count, ids] of sheets) {
-  if (process.argv[2] && process.argv[2] !== name) continue;
+const target = process.argv[2];
+for (const [name, count, ids, group] of sheets) {
+  if (target && target !== name && target !== group) continue;
   const sheet = sharp('assets/source/ui-icons/raw/harbor-' + name + '.png');
   const {width, height} = await sheet.metadata();
   const x = i => Math.round(i * width / count);

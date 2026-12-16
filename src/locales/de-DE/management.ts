@@ -318,6 +318,36 @@ export default {
     import: 'Spielstand importieren',
     // 用途：存档管理整行按钮（区块内约 264px，16px 字）｜上限：全角 16／半角 30
     clear: 'Spielstand zurücksetzen',
+    // 用途：设置页区块标题（标题标签约 220px，20px 字）｜上限：全角 11／半角 20
+    display: 'Grafik',
+    // 用途：画面区块「画质」行名，与当前档位同行（行名区约 136px，16px 字，超宽与当前档位一起缩字号）｜上限：全角 8／半角 15
+    quality: 'Qualität',
+    qualityTier: {
+      // 用途：画面区块画质四选一按钮（区块内四等分，约 64px，15px 字）；auto 以外三档也代入 qualityCurrent 的 {tier}｜上限：全角 3／半角 6
+      auto: 'Auto',
+      // 用途：同 auto｜上限：全角 3／半角 6
+      high: 'Hoch',
+      // 用途：同 auto｜上限：全角 3／半角 6
+      medium: 'Mittel',
+      // 用途：同 auto｜上限：全角 3／半角 6
+      low: 'Niedrig',
+    },
+    // 用途：画质为自动时「画质」行右侧的实际档位，{tier} 为 qualityTier 的高／中／低（值区约 120px，16px 字）｜上限：全角 7／半角 13（含 {tier}）
+    qualityCurrent: 'Aktuell: {tier}',
+    // 用途：画质为自动且检测进行中时「画质」行右侧的状态（值区约 120px，16px 字）｜上限：全角 7／半角 13
+    detecting: 'Wird erkannt',
+    // 用途：画面区块省电模式开关行名（开关左侧约 212px，15px 字，单行）｜上限：全角 14／半角 25
+    powerSaving: 'Energiesparmodus',
+    // 用途：画面区块显卡偏好行名（整行约 264px，16px 字）｜上限：全角 16／半角 30
+    gpu: 'Grafikkarte',
+    gpuPreference: {
+      // 用途：画面区块显卡二选一按钮（区块内二等分，约 131px，15px 字）｜上限：全角 8／半角 14
+      highPerformance: 'Hohe Leistung',
+      // 用途：同 highPerformance｜上限：全角 8／半角 14
+      lowPower: 'Stromsparend',
+    },
+    // 用途：画质为自动时画面区块底部整行按钮（区块内约 264px，18px 字）｜上限：全角 14／半角 25
+    redetect: 'Erneut erkennen',
   },
   saveExport: {
     // 用途：导出失败浮动提示（toast 约 260px，15px 字）｜上限：每行全角 17／半角 31，最多 2 行

@@ -22,12 +22,14 @@ export function harborFactory(){
  return function mount(parent:Container,opts:any){
   const {width:W,height:H,markDirty,getWorld,blocked}=opts
   if(!scene)scene=new Harbor()
-  preview??=decorationCards(scene.renderer)
+  preview??=decorationCards(()=>scene.renderer)
   const cards=lineCards(scene,markDirty)
   scene.resize(W,H);scene.sync(getWorld())
   scene.crew.configure(opts.sessionSeed,opts.managerGenders)
   if(opts.inIntro())scene.home()
-  const canvas=scene.renderer.domElement
+  // Graphics settings may replace the map renderer; the Harbor moves the new
+  // canvas into the old one's place and style, so always use the current one.
+  let canvas=scene.renderer.domElement
   // The browser composites WebGL layers directly. UI canvas hit areas
   // stay in logical map coordinates even when the portrait viewport moves.
   const ui=opts.renderer.canvas as HTMLCanvasElement
@@ -39,6 +41,7 @@ export function harborFactory(){
    ui.before(canvas)
   }
   function placeCanvas({x,y,width,height}){
+   canvas=scene.renderer.domElement
    Object.assign(canvas.style,{display:'block',left:x+'px',top:y+'px',width:width+'px',height:height+'px'})
   }
   const surface=parent.addChild(new Container())
@@ -315,7 +318,7 @@ export function harborFactory(){
   function pause(){stopTimer();pointers.clear();surprise.pause();outputs.clear()}
   function suspend(){
    if(development&&demo){demo.play(null);demo=undefined}
-   active=false;canvas.style.display="none";pause();cards.clear();if(edit){edit=null;scene.place(null)}
+   active=false;canvas=scene.renderer.domElement;canvas.style.display="none";pause();cards.clear();if(edit){edit=null;scene.place(null)}
   }
   parent.on('destroyed',()=>{suspend();window.removeEventListener('keydown',keyboard,true)})
   let projection=-1,signalLayout=-1,lastEdit
