@@ -112,13 +112,13 @@ export function planInspection(id:string,lines:readonly Parcel[],at:number,speed
     const path=inspectionPath(origin,to,leaveAt,speed)
     if(!path) return false
     if(leavingVisit){
-      // Face the first actual movement before stepping off the curb. Initial
+      // Face the first actual movement before leaving the plot. Initial
       // waits keep that heading. A shared stop needs only the next board's yaw.
       const next=path.find(p=>p.x!==point.x || p.z!==point.z)
       const yaw=next ? Math.atan2(next.x-point.x,next.z-point.z) : to.yaw
       append({...point,at:leaveAt},{...origin,yaw})
     }
-    for(let i=1;i<path.length;i++) append({...path[i],y:.025})
+    for(let i=1;i<path.length;i++) append(path[i])
     origin=to
     return true
   }

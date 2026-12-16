@@ -10,8 +10,8 @@ type Plot=Pick<Parcel,'x'|'z'|'turn'>
 type Station={plot:Plot,stop:Stop,aisle:boolean}
 const key=({x,z}:Pick<Plot,'x'|'z'>)=>x+','+z
 
-// Keep the layout order as the tie breaker, including on replay. A kerb
-// leaves space for a three-quarter view. Inside a block we only have a seam.
+// Keep the layout order as the tie breaker, including on replay. Prefer
+// the wider grass verge over the narrow aisle between neighbouring boards.
 function station(plots:readonly Plot[]):Station|undefined{
  let first:Station|undefined
  for(const plot of plots){
@@ -84,7 +84,7 @@ export function inspectionDemo(scene:Harbor){
    previewLamp(sample.root)
   }
   const {stop}=target
-  person.node.position.set(stop.x,.025,stop.z)
+  person.node.position.set(stop.x,0,stop.z)
   person.node.rotation.y=stop.yaw
   let start:number|undefined
   const inspection={kind,progress:0}

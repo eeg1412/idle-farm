@@ -1,12 +1,12 @@
 import { district,sections } from '../game/harbor-land.ts'
 import { addresses } from './addresses.ts'
 import { safeDeparture,safeStop } from './inspection-traffic.ts'
-import { boardOffset,plotColumns,plotRows,plotWidth } from './plot-grid.ts'
+import { boardOffset,boardWidth,plotColumns,plotRows,plotWidth,vergeWidth } from './plot-grid.ts'
 import { crossings } from './traffic-network.ts'
 
 type Point={x:number,z:number}
 export type Stop=Point & {yaw:number}
-type Step=Point & {at:number}
+type Step=Point & {y:number,at:number}
 type Junction=Point & {block?:number,links:{target:Junction,crossing:boolean}[]}
 const key=(x:number,z:number)=>z*1024+x
 const distance=(a:Point,b:Point)=>Math.abs(a.x-b.x)+Math.abs(a.z-b.z)
@@ -79,63 +79,57 @@ function walkways(){
     if(z===-20)add(rows,-10,node(x,-10))
   }
 
-  // The outer row can be watched from a street. For the other rows the
-  // vertical seams avoid the boxes and fences along the east/west verges.
-  // They are local access only. No through route cuts across a work block.
+  // Walk in from a quiet street onto the two-stud grass strip. Its ends
+  // stop at the outer board centres, clear of the corner lamps. Vertical
+  // seams avoid the planters and fences on the east/west sides.
   for(const [index,{x,z,strip}] of sections.entries()){
     const count=plotRows(!!strip)
     const north=strip?district.front:z===-32?-51:z-20
     const south=strip?-51:z+20
-    const open=(v:number)=>!crossings.some(c=>c===v)
+    const verges=[
+      {lane:north,row:0,side:-1,points:[] as Junction[]},
+      {lane:south,row:count-1,side:1,points:[] as Junction[]}
+    ].filter(v=>!crossings.some(c=>c===v.lane))
     const aisles=Array.from({length:plotColumns-1},()=>[] as Junction[])
     for(let i=0;i<plotColumns;i++)for(let j=0;j<count;j++){
       const px=x+(i-(plotColumns-1)/2)*plotWidth,pz=z+(j-(count-1)/2)*plotWidth
       const cx=px+boardOffset,cz=pz+boardOffset
       const faces:Stop[]=[]
-      function face(p:Junction,turn:number){
-        faces[turn]={x:p.x,z:p.z,yaw:Math.atan2(cx-p.x,cz-p.z)}
-      }
-      for(const side of [-1,1]){
-        const lane=side<0?north:south
-        if(j===(side<0?0:count-1)&&open(lane)){
-          // Step to the near kerb. Opposite plots have distinct stops.
-          const road=node(cx,lane),p=node(cx,lane-side*1.5,index)
-          add(rows,lane,road)
-          join([road,p],'z')
-          face(p,side<0?2:0)
-        }
-        if(i===(side<0?0:plotColumns-1)){
-          const edge=x+side*28
-          if(edge!==0&&(Math.abs(edge)!==56||cz<=-30)){
-            const road=node(edge,cz),p=node(edge-side*1.5,cz,index)
-            add(columns,edge,road)
-            join([road,p],'x')
-            face(p,side<0?3:1)
-          }
+      for(const {row,side,points} of verges){
+        if(j!==row)continue
+        const p=node(cx,cz+side*(boardWidth+vergeWidth)/2,index)
+        points.push(p)
+        faces[side<0?2:0]={x:p.x,z:p.z,yaw:side<0?0:Math.PI}
+        // Continue every seam onto the grass, including on single-row
+        // wings. A blocked side is reached via the opposite entrance.
+        if(i<aisles.length){
+          const corner=node(cx+plotWidth/2,p.z,index)
+          points.push(corner)
+          aisles[i].push(corner)
         }
       }
       if(!faces.length){
         for(const side of [-1,1]){
           const aisle=aisles[side<0?i-1:i]
           if(!aisle)continue
-          // Straddle the nominal plot centre. The nearest board row is
-          // eight studs from traffic, leaving at least 7.5 studs here.
-          const p=node(cx+side*plotWidth/2,pz+side*boardOffset,index)
+          // Share a one-stud seam, three studs apart along it. Face the
+          // board edge squarely so both feet stay inside the seam.
+          const p=node(cx+side*plotWidth/2,cz+side*1.5,index)
           aisle.push(p)
-          face(p,side<0?3:1)
+          faces[side<0?3:1]={x:p.x,z:p.z,yaw:-side*Math.PI/2}
         }
       }
       stops.set(key(px,pz),faces)
     }
-    for(const aisle of aisles){
-      if(!aisle.length)continue
-      for(const lane of [north,south])if(open(lane)){
-        const p=node(aisle[0].x,lane)
-        add(rows,lane,p)
-        aisle.push(p)
+    for(const {lane,points} of verges){
+      for(const p of points){
+        const road=node(p.x,lane)
+        add(rows,lane,road)
+        join([road,p],'z')
       }
-      join(aisle,'z')
+      join(points,'x')
     }
+    for(const aisle of aisles)join(aisle,'z')
   }
   for(const [z,points] of rows){
     if(z===-51){
@@ -191,15 +185,17 @@ function pop(heap:Visit[]){
   return first
 }
 
+const height=(p:Junction)=>p.block===undefined ? .025 : 0
 function itinerary(last:Visit){
   const out:Step[]=[]
   let next:Visit|undefined
   for(let v=last;v;v=v.prev){
-    const {x,z}=v.p
-    // Preserve both ends of every wait, even on a straight street.
+    const {x,z}=v.p,y=height(v.p)
+    // Preserve both ends of waits and street/grass transitions.
     if(!next||!v.prev||next.depart>v.at||v.depart>v.prev.at||
-      (next.p.x!==v.prev.p.x&&next.p.z!==v.prev.p.z))out.push({x,z,at:v.at})
-    if(v.prev&&v.depart>v.prev.at)out.push({x:v.prev.p.x,z:v.prev.p.z,at:v.depart})
+      height(next.p)!==y||height(v.prev.p)!==y||
+      (next.p.x!==v.prev.p.x&&next.p.z!==v.prev.p.z))out.push({x,y,z,at:v.at})
+    if(v.prev&&v.depart>v.prev.at)out.push({x:v.prev.p.x,y:height(v.prev.p),z:v.prev.p.z,at:v.depart})
     next=v
   }
   return out.reverse()

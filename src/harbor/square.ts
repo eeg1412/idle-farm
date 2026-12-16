@@ -130,7 +130,6 @@ export function square(k:Kit,plant:PlantTree,seat:(k:Kit,x:number,z:number,s:num
     seat(k,36+7.5*s,1.5,-s)
     lamp(36+7.5*s,5.5,2)
   }
-  plant(36.5,.5,6,1.28,1)
   plant(44.5,-3.5,10,1.16,5)
   plant(28.5,-3.5,7,.89,3)
 }

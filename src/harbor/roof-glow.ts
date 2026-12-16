@@ -62,10 +62,6 @@ const fragmentShader=`
     float distance2=dot(outside,outside);
     float core=.43*exp(-5.5*distance2);
     float veil=.08*exp(-1.22*distance2);
-    // Darken only the projected opening, leaving both edges equally lit.
-    float middle=fromTop-.5*(stemEnd+squareStart)*lift;
-    float halfGap=max(.001,.5*(squareStart-stemEnd)*lift-extent.y);
-    float separation=1.-.9*(1.-smoothstep(0.,halfGap,abs(middle)))*exp(-2.*outside.x*outside.x);
 
     // Orthographic view: offset and depth gap are the three components
     // of the light-to-surface vector in world units. The sawtooth roof
@@ -88,7 +84,7 @@ const fragmentShader=`
     // Soften the intersection with the roof before the depth test cuts
     // off the quad. In direct mode only the estimated bounce uses the seat.
     float air=cached?smoothstep(0.,.30,gap+depthShift):1.;
-    gl_FragColor=vec4(red,power*edge*separation*air*mix(.44,.6,night));
+    gl_FragColor=vec4(red,power*edge*air*mix(.44,.6,night));
   }
 `
 
