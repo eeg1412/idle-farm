@@ -33,9 +33,10 @@ test('legacy farms keep implicit and moved lines and can edit decorations on fre
   assert.equal(placeDecoration(world, 'garden', occupied.x, occupied.z), false);
   assert.deepEqual(world, before);
 
-  assert.equal(Object.keys(decorationGroups).length, 5);
-  assert.equal(decorationKinds.length, 41);
-  assert.equal(new Set(decorationKinds).size, 41);
+  assert.deepEqual(Object.fromEntries(Object.entries(decorationGroups).map(([key, ids]) => [key, ids.length])), {
+    treesTab: 11, shrubsTab: 17, flowersTab: 19, leisureTab: 16, sceneryTab: 18,
+  });
+  assert.equal(new Set(decorationKinds).size, 81);
   for (const [i, kind] of decorationKinds.entries()) {
     const turn = i % 4;
     assert.ok(placeDecoration(world, kind, x, z, turn));
@@ -50,6 +51,15 @@ test('legacy farms keep implicit and moved lines and can edit decorations on fre
   const moved = decodeWorldRecord({ ...legacy, bricks: world.bricks });
   assert.deepEqual(layoutOf(moved), layoutOf(world));
   assert.ok(placeDecoration(moved, 'bench', occupied.x, occupied.z));
+});
+
+test('outdoor bike racks keep the plot and rotation of a previously placed reading nook', () => {
+  const record = encodeWorldRecord(newWorld(0));
+  const { x, z } = plots.at(-1);
+  record.decorations = [{ kind: 'bookNook', x, z, turn: 2 }];
+  const world = decodeWorldRecord(record);
+  assert.deepEqual(world.decorations, [{ kind: 'bikeRack', x, z, turn: 2 }]);
+  assert.deepEqual(reload(world).decorations, world.decorations);
 });
 
 test('moves commit once and retrieval cannot delete a replacement or a covered source', () => {

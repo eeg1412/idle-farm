@@ -37,7 +37,7 @@ signFace.onBeforeCompile = shader => {
     `)
 }
 
-// Decorative twin lanterns still cast a soft pool onto the lawn. No
+// Decorative lanterns cast a soft pool onto the lawn. No
 // camera-facing light planes pass through the lamp bracket or the post.
 const quad = new T.PlaneGeometry(2, 2)
 const pool = new T.ShaderMaterial({
@@ -79,12 +79,13 @@ export function signLamp(root: T.Group, face: Kit, glass: Kit) {
   addLens(root, glass).name = 'line-sign-lamp'
 }
 
-export function lawnLamp(root:T.Group, glass:Kit, x:number, y:number, z:number) {
+export function lawnLamp(root:T.Group, glass:Kit, x:number, y:number, z:number, radius?:number) {
   addLens(root,glass)
   const light = new T.InstancedMesh(quad, pool, 1)
   light.raycast = () => {}
   const m = new T.Matrix4().makeRotationX(-Math.PI / 2)
-  light.setMatrixAt(0, m.scale(new T.Vector3(1.95,2.75,1)).setPosition(x,y,z))
+  // Low camping lamps use a round pool. The street lamp keeps its longer throw.
+  light.setMatrixAt(0, m.scale(new T.Vector3(radius ?? 1.95, radius ?? 2.75, 1)).setPosition(x,y,z))
   light.setColorAt(0, new T.Color(1,1,1))
   root.add(light)
 }

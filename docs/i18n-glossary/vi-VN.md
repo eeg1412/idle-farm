@@ -323,3 +323,23 @@
 | 磁牡参茸安神丸 | Từ mẫu sâm nhung an thần hoàn | 配方名 | [本批式样](../tasks/2026-12-10-kampo-tcm-recipes.md) |
 | 马鹿 | Hươu đỏ | 养殖对象 | 模型知识 |
 | 乌头驴 | Lừa đen | 养殖对象 | 未证实，按毛色与动物名描述 |
+| 向日葵 | Hướng dương | 港口装饰 · 花草 | 模型知识 |
+| 雏菊 | Cúc Anh | 港口装饰 · 花草 | [Cảnh Quan](https://www.canhquan.net/thu-vien/cay-tam-thap-1/cuc-bellis-perennis-bellis-perennis) |
+| 虞美人 | Ngu mỹ nhân | 港口装饰 · 花草 | [大叻大学](https://museum.dlu.edu.vn/handle/2710/1261) |
+| 鸢尾 | Diên vĩ | 港口装饰 · 花草 | 模型知识 |
+| 水仙 | Thủy tiên | 港口装饰 · 花草 | 模型知识 |
+| 蓝铃花 | Chuông xanh | 港口装饰 · 花草 | [Flosa](https://flosa.vn/thu-vien-hoa) |
+| 蒲苇 | Cỏ pampas | 港口装饰 · 花草 | 模型知识 |
+| 多肉花园 | Sen đá | 港口装饰 · 花草 | 模型知识 |
+| 兰花 | Hoa lan | 港口装饰 · 花草 | 模型知识 |
+| 绣球花丛 | Cẩm tú cầu | 港口装饰 · 灌木 | 模型知识 |
+| 杜鹃花丛 | Đỗ quyên | 港口装饰 · 灌木 | 模型知识 |
+| 山茶 | Trà mi | 港口装饰 · 灌木 | 模型知识 |
+| 丁香 | Tử đinh hương | 港口装饰 · 灌木 | 模型知识 |
+| 连翘 | Liên kiều | 港口装饰 · 灌木 | [越南植物药名录](https://www.thuocvuonnha.com/nhung-cay-thuoc-va-vi-thuoc-viet-nam/ket-qua-tra-cuu/lien-kieu) |
+| 冬青 | Nhựa ruồi | 港口装饰 · 灌木 | 模型知识 |
+| 铺地柏 | Ngọa tùng | 港口装饰 · 灌木 | [盆景栽培介绍](https://www.youtube.com/watch?v=Q-Xn_ZJg_i8) |
+| 螺旋黄杨 | Bụi xoắn | 港口装饰 · 灌木 | 自拟 |
+| 爱心绿篱 | Bụi tim | 港口装饰 · 灌木 | 自拟 |
+| 玉兔绿篱 | Bụi thỏ | 港口装饰 · 灌木 | 自拟 |
+| 枯山水 | Vườn khô | 港口装饰 · 景观 | 模型知识 |

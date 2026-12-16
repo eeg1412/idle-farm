@@ -355,3 +355,23 @@
 | 磁牡参茸安神丸 | Pílulas de magnetita, ostra, ginseng e galhada | 配方名 | [本批式样](../tasks/2026-12-10-kampo-tcm-recipes.md) |
 | 马鹿 | Veado-vermelho | 养殖对象 | 模型知识 |
 | 乌头驴 | Burro preto | 养殖对象 | 未证实，按毛色与动物名描述 |
+| 向日葵 | Girassol | 港口装饰 · 花草 | 模型知识 |
+| 雏菊 | Margarida | 港口装饰 · 花草 | 模型知识 |
+| 虞美人 | Papoula | 港口装饰 · 花草 | 模型知识 |
+| 鸢尾 | Íris | 港口装饰 · 花草 | 模型知识 |
+| 水仙 | Narciso | 港口装饰 · 花草 | 模型知识 |
+| 蓝铃花 | Jacinto | 港口装饰 · 花草 | [Jacinto-silvestre](https://lifecharcos.lpn.pt/lifecharcos.lpn.pt/downloads/paginas/865/anexos/guiadasespecieslifecharcosweb.pdf#page=24) 的卡片短名 |
+| 蒲苇 | Pampas | 港口装饰 · 花草 | 模型知识 |
+| 多肉花园 | Suculentas | 港口装饰 · 花草 | 模型知识 |
+| 兰花 | Orquídea | 港口装饰 · 花草 | 模型知识 |
+| 绣球花丛 | Hortênsia | 港口装饰 · 灌木 | 模型知识 |
+| 杜鹃花丛 | Azaleia | 港口装饰 · 灌木 | 模型知识 |
+| 山茶 | Camélia | 港口装饰 · 灌木 | 模型知识 |
+| 丁香 | Lilás | 港口装饰 · 灌木 | 模型知识 |
+| 连翘 | Forsítia | 港口装饰 · 灌木 | 模型知识 |
+| 冬青 | Azevinho | 港口装饰 · 灌木 | 模型知识 |
+| 铺地柏 | Zimbro | 港口装饰 · 灌木 | 模型知识 |
+| 螺旋黄杨 | Buxo espiral | 港口装饰 · 灌木 | 自拟 |
+| 爱心绿篱 | Buxo coração | 港口装饰 · 灌木 | 自拟 |
+| 玉兔绿篱 | Buxo coelho | 港口装饰 · 灌木 | 自拟 |
+| 枯山水 | Jardim zen | 港口装饰 · 景观 | 模型知识 |

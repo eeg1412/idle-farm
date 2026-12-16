@@ -5,6 +5,10 @@ import { boardEdge, plotWidth } from './plot-grid'
 import { parkTree } from './park-trees'
 import { parkStructure } from './park-structures'
 import { parkLandscape } from './park-landscape'
+import { parkFlowers } from './park-flowers'
+import { parkShrubs } from './park-shrubs'
+import { parkSights } from './park-sights'
+import { parkLeisure, tentLight } from './park-leisure'
 import { townDecoration } from './town-decorations'
 import { cream, gold, ink, oak, red, wheel, wood } from './line-parts'
 
@@ -160,6 +164,7 @@ function windmill(k: Kit) {
   wheel(k, 0, 4.12, 2.3, .27, .19, gold)
 }
 
+const parkModels = new Map(Object.entries({ ...parkFlowers, ...parkShrubs, ...parkSights, ...parkLeisure }))
 const walkways = new Set(['path','crossroads','bridge','roseArch','pergola'])
 type Ornament = {kind:string,x:number,z:number,turn:number}
 
@@ -203,7 +208,11 @@ export function decorationModel(kind: string, joins = 0): { root: Group, dispose
     case 'pond': case 'bridge': case 'rockery': case 'statue': case 'path': case 'crossroads':
       parkLandscape(k,kind); break
     case 'garden': garden(k); break
-    default: townDecoration(k,kind)
+    default: {
+      const draw = parkModels.get(kind)
+      if (draw) draw(k)
+      else townDecoration(k, kind)
+    }
   }
   // Placement owns the root transform. Seat the model and its lights together
   // on the terrain, accounting for the original .4-high board.
@@ -211,6 +220,7 @@ export function decorationModel(kind: string, joins = 0): { root: Group, dispose
   const model = k.build()
   model.position.y = -.4
   root.add(model)
+  if (kind === 'tent') tentLight(model)
   if (kind === 'lamp') for (const x of lampSockets) {
     const glass = new Kit()
     glass.box(x, 4.64, 0, .87, 1.01, .87, 0xffe785)

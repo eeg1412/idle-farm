@@ -831,7 +831,9 @@ function decorationRecords(entries) {
   const occupied = new Set();
   return Array.from(entries, (entry, i) => {
     const field = `decorations.${i}`;
-    const { kind, x, z, turn } = object(entry, field);
+    const { kind: savedKind, x, z, turn } = object(entry, field);
+    // Preserve placements made while the leisure slot still held the reading nook.
+    const kind = savedKind === 'bookNook' ? 'bikeRack' : savedKind;
     valid(decorationKinds.includes(kind), field);
     claimPlot(occupied, x, z, turn, field);
     return { kind, x, z, turn };

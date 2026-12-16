@@ -190,3 +190,24 @@ Türkçe oyun metinlerinde kullanılan adlar ve özel terimler.
 | 磁牡参茸安神丸 | Manyetit, istiridye, ginseng ve geyik boynuzu hapları | 配方名 | [本批式样](../tasks/2026-12-10-kampo-tcm-recipes.md) |
 | 马鹿 | Kızıl geyik | 养殖对象 | 模型知识 |
 | 乌头驴 | Kara eşek | 养殖对象 | 未证实，按毛色与动物名描述 |
+| 向日葵 | Ayçiçeği | 港口装饰 · 花草 | 模型知识 |
+| 薰衣草 | Lavanta | 港口装饰 · 花草 | 模型知识 |
+| 雏菊 | Papatya | 港口装饰 · 花草 | 模型知识 |
+| 虞美人 | Gelincik | 港口装饰 · 花草 | 模型知识 |
+| 鸢尾 | Süsen | 港口装饰 · 花草 | 模型知识 |
+| 水仙 | Nergis | 港口装饰 · 花草 | 模型知识 |
+| 蓝铃花 | Mavi çan | 港口装饰 · 花草 | [Mavi Çan Çiçeği](https://takatukahane.com/tr/gonderi/peri-cicekleri.html) |
+| 蒲苇 | Pampas | 港口装饰 · 花草 | 模型知识 |
+| 多肉花园 | Sukulent | 港口装饰 · 花草 | 模型知识 |
+| 兰花 | Orkide | 港口装饰 · 花草 | 模型知识 |
+| 绣球花丛 | Ortanca | 港口装饰 · 灌木 | 模型知识 |
+| 杜鹃花丛 | Açelya | 港口装饰 · 灌木 | 模型知识 |
+| 山茶 | Kamelya | 港口装饰 · 灌木 | 模型知识 |
+| 丁香 | Leylak | 港口装饰 · 灌木 | 模型知识 |
+| 连翘 | Altınçanak | 港口装饰 · 灌木 | 模型知识 |
+| 冬青 | Çobanpüskülü | 港口装饰 · 灌木 | 模型知识 |
+| 铺地柏 | Ardıç | 港口装饰 · 灌木 | 模型知识 |
+| 螺旋黄杨 | Burgu şimşir | 港口装饰 · 灌木 | 自拟 |
+| 爱心绿篱 | Kalp çit | 港口装饰 · 灌木 | 自拟 |
+| 玉兔绿篱 | Tavşan çit | 港口装饰 · 灌木 | 自拟 |
+| 枯山水 | Zen bahçesi | 港口装饰 · 景观 | 模型知识 |

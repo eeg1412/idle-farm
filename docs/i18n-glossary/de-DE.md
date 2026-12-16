@@ -175,3 +175,24 @@
 | 磁牡参茸安神丸 | Magnetit-Austern-Ginseng-Hirschgeweih-Pillen | 配方名 | [本批式样](../tasks/2026-12-10-kampo-tcm-recipes.md) |
 | 马鹿 | Rothirsch | 养殖对象 | 模型知识 |
 | 乌头驴 | Schwarzer Esel | 养殖对象 | 未证实，按毛色与动物名描述 |
+| 向日葵 | Sonnenblume | 港口装饰 · 花草 | 模型知识 |
+| 薰衣草 | Lavendel | 港口装饰 · 花草 | 模型知识 |
+| 雏菊 | Gänseblümchen | 港口装饰 · 花草 | 模型知识 |
+| 虞美人 | Mohn | 港口装饰 · 花草 | 模型知识 |
+| 鸢尾 | Iris | 港口装饰 · 花草 | 模型知识 |
+| 水仙 | Narzisse | 港口装饰 · 花草 | 模型知识 |
+| 蓝铃花 | Hasenglöckchen | 港口装饰 · 花草 | 模型知识 |
+| 蒲苇 | Pampasgras | 港口装饰 · 花草 | 模型知识 |
+| 多肉花园 | Sukkulenten | 港口装饰 · 花草 | 模型知识 |
+| 兰花 | Orchidee | 港口装饰 · 花草 | 模型知识 |
+| 绣球花丛 | Hortensie | 港口装饰 · 灌木 | 模型知识 |
+| 杜鹃花丛 | Azalee | 港口装饰 · 灌木 | 模型知识 |
+| 山茶 | Kamelie | 港口装饰 · 灌木 | 模型知识 |
+| 丁香 | Flieder | 港口装饰 · 灌木 | 模型知识 |
+| 连翘 | Forsythie | 港口装饰 · 灌木 | 模型知识 |
+| 冬青 | Stechpalme | 港口装饰 · 灌木 | 模型知识 |
+| 铺地柏 | Wacholder | 港口装饰 · 灌木 | 模型知识 |
+| 螺旋黄杨 | Buchsspirale | 港口装饰 · 灌木 | 自拟 |
+| 爱心绿篱 | Herzhecke | 港口装饰 · 灌木 | 自拟 |
+| 玉兔绿篱 | Hasenhecke | 港口装饰 · 灌木 | 自拟 |
+| 枯山水 | Zengarten | 港口装饰 · 景观 | 模型知识 |

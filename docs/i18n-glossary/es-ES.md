@@ -293,3 +293,23 @@
 | 磁牡参茸安神丸 | Píldoras de magnetita, ostra, ginseng y asta | 配方名 | [本批式样](../tasks/2026-12-10-kampo-tcm-recipes.md) |
 | 马鹿 | Ciervo rojo | 养殖对象 | 模型知识 |
 | 乌头驴 | Burro negro | 养殖对象 | 未证实，按毛色与动物名描述 |
+| 向日葵 | Girasol | 港口装饰 · 花草 | 模型知识 |
+| 雏菊 | Margarita | 港口装饰 · 花草 | 模型知识 |
+| 虞美人 | Amapola | 港口装饰 · 花草 | 模型知识 |
+| 鸢尾 | Iris | 港口装饰 · 花草 | 模型知识 |
+| 水仙 | Narciso | 港口装饰 · 花草 | 模型知识 |
+| 蓝铃花 | Campanariola | 港口装饰 · 花草 | 模型知识 |
+| 蒲苇 | Pampa | 港口装饰 · 花草 | 模型知识 |
+| 多肉花园 | Suculentas | 港口装饰 · 花草 | 模型知识 |
+| 兰花 | Orquídea | 港口装饰 · 花草 | 模型知识 |
+| 绣球花丛 | Hortensia | 港口装饰 · 灌木 | 模型知识 |
+| 杜鹃花丛 | Azalea | 港口装饰 · 灌木 | 模型知识 |
+| 山茶 | Camelia | 港口装饰 · 灌木 | 模型知识 |
+| 丁香 | Lila | 港口装饰 · 灌木 | 模型知识 |
+| 连翘 | Forsitia | 港口装饰 · 灌木 | 模型知识 |
+| 冬青 | Acebo | 港口装饰 · 灌木 | 模型知识 |
+| 铺地柏 | Enebro | 港口装饰 · 灌木 | 模型知识 |
+| 螺旋黄杨 | Boj espiral | 港口装饰 · 灌木 | 自拟 |
+| 爱心绿篱 | Seto corazón | 港口装饰 · 灌木 | 自拟 |
+| 玉兔绿篱 | Seto conejo | 港口装饰 · 灌木 | 自拟 |
+| 枯山水 | Jardín zen | 港口装饰 · 景观 | 模型知识 |

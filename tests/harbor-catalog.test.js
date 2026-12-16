@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { after, before, test } from 'node:test'
 import { createServer } from 'vite'
+import { decorationKinds } from '../src/game/production-lines.ts'
 import data from '../src/content/game-data.json' with { type: 'json' }
 import harborCrops from '../src/content/harbor-crops.json' with { type: 'json' }
 import harborFish from '../src/content/harbor-fish.json' with { type: 'json' }
@@ -49,6 +50,18 @@ function inspect(root, id) {
   })
   return vertices
 }
+
+test('every build menu decoration has a nonempty 3D model', async () => {
+  const { decorationModel } = await server.ssrLoadModule('/src/harbor/decorations.ts')
+  for (const kind of decorationKinds) {
+    const model = decorationModel(kind)
+    try {
+      assert.ok(inspect(model.root, kind) > 0, kind)
+    } finally {
+      model.dispose()
+    }
+  }
+})
 
 test('3D registrations cover exactly the crop and fish catalog', () => {
   assert.deepEqual(Object.keys(harborCrops), idsOf('C'))
