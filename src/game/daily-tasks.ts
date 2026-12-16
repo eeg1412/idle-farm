@@ -1,11 +1,11 @@
-import { accountRandom } from './account-random.js';
-import { grantCapsules } from './capsules.js';
-import { dailyBonusReward, dailyTaskPool, recordAchievementStat } from './daily-task-pool.js';
-import { expeditionStatus } from './expedition.js';
-import { managerIds, managerStatus } from './managers.js';
-import { marketIsActive, validCalendarDay } from './market.js';
-import { merchantStatus } from './merchant.js';
-import { activeGuideTask } from './objectives.js';
+import { accountRandom } from './account-random.ts';
+import { grantCapsules } from './capsules.ts';
+import { dailyBonusReward, dailyTaskPool, recordAchievementStat } from './daily-task-pool.ts';
+import { expeditionStatus } from './expedition.ts';
+import { managerIds, managerStatus } from './managers.ts';
+import { marketIsActive, validCalendarDay } from './market.ts';
+import { merchantStatus } from './merchant.ts';
+import { activeGuideTask } from './objectives.ts';
 
 const dailyCount = 3;
 const byId = new Map(dailyTaskPool.map((entry) => [entry.id, entry]));

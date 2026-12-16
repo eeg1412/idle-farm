@@ -1,11 +1,11 @@
-import { unitPrice } from './advancement.js';
-import { grantCapsules } from './capsules.js';
-import { recordAchievementStat, recordCapsulesSpent, recordDailyEvent } from './daily-task-pool.js';
-import { managerPassiveLevel } from './managers.js';
-import { marketRate, validCalendarDay } from './market.js';
-import { merchantItemTier, merchantProductionGate } from './merchant.js';
-import { capsuleRushCostAt, orderItemTags } from './orders.js';
-import { settleProduction } from './world.js';
+import { unitPrice } from './advancement.ts';
+import { grantCapsules } from './capsules.ts';
+import { recordAchievementStat, recordCapsulesSpent, recordDailyEvent } from './daily-task-pool.ts';
+import { managerPassiveLevel } from './managers.ts';
+import { marketRate, validCalendarDay } from './market.ts';
+import { merchantItemTier, merchantProductionGate } from './merchant.ts';
+import { capsuleRushCostAt, orderItemTags } from './orders.ts';
+import { settleProduction } from './world.ts';
 
 export const expeditionDailyCap = 3;
 const allTiers = Object.freeze([1, 2, 3]);
@@ -27,8 +27,8 @@ const routeConfigs = Object.freeze({
   }),
 });
 
-const min = (a, b) => a < b ? a : b;
-const max = (a, b) => a > b ? a : b;
+const min = (a: bigint, b: bigint): bigint => a < b ? a : b;
+const max = (a: bigint, b: bigint): bigint => a > b ? a : b;
 export const validExpeditionRoute = (id) => typeof id === 'string' && Object.hasOwn(routeConfigs, id);
 const routeFor = (id) => validExpeditionRoute(id) ? routeConfigs[id] : undefined;
 
@@ -68,7 +68,7 @@ function loadable(world, id) {
 }
 
 // P is the production value the expedition page fixed on entry; callers without one use the current value.
-function valueBounds(route, productionValue) {
+function valueBounds(route, productionValue: bigint) {
   const vMin = max(route.minFloor, productionValue * route.minRateBp / 10_000n);
   return { vMin, vCap: vMin * 3n };
 }
@@ -79,7 +79,7 @@ function specialtyMultiplier(world) {
 
 // Distinct tier 1 and 2 items really completed this run, as the merchant's production condition counts them.
 function producedCount(world) {
-  return Object.values(world.merchant?.produced ?? {}).filter((tier) => tier <= 2).length;
+  return Object.values(world.merchant?.produced ?? {}).filter((tier: any) => tier <= 2).length;
 }
 
 // Expeditions open on the production condition alone; warehouse sales do not count.
@@ -157,7 +157,7 @@ export function expeditionOffer(world, routeId, cargo = stagedCargo(world), prod
     const span = vCap - vMin;
     const fill = effectiveValue - vMin;
     const multiplier = specialtyMultiplier(world);
-    const specialty = (minimum, maximum) => (minimum + (maximum - minimum) * fill / span) * multiplier / 100n;
+    const specialty = (minimum: bigint, maximum: bigint) => (minimum + (maximum - minimum) * fill / span) * multiplier / 100n;
     coinReward = effectiveValue * route.coinRateBp / 10_000n;
     researchReward = specialty(route.researchMin, route.researchMax);
     capsuleReward = specialty(route.capsuleMin, route.capsuleMax);
@@ -232,7 +232,7 @@ export function expeditionCargoCandidates(world, routeId, cargo = stagedCargo(wo
 function plannedProducts(world) {
   const ids = new Set();
   for (const group of [world.facilities, world.stations]) {
-    for (const slots of Object.values(group ?? {})) {
+    for (const slots of Object.values(group ?? {}) as any[]) {
       for (const slot of slots ?? []) if (slot?.plans?.length && slot.recipe) ids.add(slot.recipe);
     }
   }
@@ -250,7 +250,7 @@ export function suggestExpeditionCargo(world, routeId, productionValue = world.p
   const unlocked = new Set(world.unlocked);
   const ordered = orderItemTags(world).products;
   const planned = plannedProducts(world);
-  const candidates = rankedCargo(world, route, (id, inventory) =>
+  const candidates = rankedCargo(world, route, (id, inventory: bigint) =>
     !unlocked.has(id) || ordered.has(id) || planned.has(id) ? 0n : max(0n, inventory - (world.reserves[id] ?? 0n)))
     .filter(({ unit }) => unit > 0n)
     .map((candidate) => ({ ...candidate, rate: marketRate(world, candidate.id) }))

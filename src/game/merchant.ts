@@ -1,10 +1,10 @@
 import catalog from '../content/game-data.json' with { type: 'json' };
 import economyScale from '../content/economy-scale.json' with { type: 'json' };
-import { accountRandom } from './account-random.js';
-import { merchantMarkup, merchantRestockLimit } from './advancement.js';
-import { recordAchievementStat, recordDailyEvent } from './daily-task-pool.js';
-import { managerPassiveLevel } from './manager-affinity.js';
-import { marketUnitPrice, validCalendarDay } from './market.js';
+import { accountRandom } from './account-random.ts';
+import { merchantMarkup, merchantRestockLimit } from './advancement.ts';
+import { recordAchievementStat, recordDailyEvent } from './daily-task-pool.ts';
+import { managerPassiveLevel } from './manager-affinity.ts';
+import { marketUnitPrice, validCalendarDay } from './market.ts';
 
 export const merchantProductionGate = 10;
 export const merchantSalesGate = 1_000_000n;
@@ -45,7 +45,7 @@ export function recordMerchantSales(world, quotes) {
 
 export function merchantStatus(world) {
   const { day, produced, sales, directSales, freeUsed, manualUsed, batch, version } = world.merchant;
-  const producedCount = Object.values(produced).filter((tier) => tier <= 2).length;
+  const producedCount = Object.values(produced).filter((tier: any) => tier <= 2).length;
   const salesLevel12 = sales[1] + sales[2];
   const salesTotal = salesLevel12 + sales[3] + directSales;
   const unlocked = producedCount >= merchantProductionGate && salesLevel12 > merchantSalesGate;

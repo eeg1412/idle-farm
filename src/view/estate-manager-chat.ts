@@ -1,7 +1,7 @@
 // Lines a manager says when tapped on the estate map. The pool follows what the manager is
 // doing at the tap: a work action or the merchant's wave, otherwise rain or ordinary chat.
-// Pools live in the language pack (dialogue.js: <role>.<gender>.mapWork.<kind> / mapRain / mapChat).
-import { hasText, tList } from '../i18n/index.js';
+// Pools live in the language pack (dialogue.ts: <role>.<gender>.mapWork.<kind> / mapRain / mapChat).
+import { hasText, tList } from '../i18n/index.ts';
 
 // The last line each manager said on the map, so the next tap picks a different one.
 const lastLines = new Map();

@@ -1,0 +1,134 @@
+{
+  "F01": {
+    "habitat": "river",
+    "size": "small"
+  },
+  "F02": {
+    "habitat": "river",
+    "size": "medium"
+  },
+  "F03": {
+    "habitat": "sea",
+    "size": "medium"
+  },
+  "F04": {
+    "habitat": "river",
+    "size": "medium"
+  },
+  "F05": {
+    "habitat": "river",
+    "size": "medium"
+  },
+  "F06": {
+    "habitat": "sea",
+    "size": "large"
+  },
+  "F07": {
+    "habitat": "river",
+    "size": "large"
+  },
+  "F08": {
+    "habitat": "sea",
+    "size": "medium"
+  },
+  "F09": {
+    "habitat": "sea",
+    "size": "large"
+  },
+  "F10": {
+    "habitat": "river",
+    "size": "large"
+  },
+  "F11": {
+    "habitat": "river",
+    "size": "large"
+  },
+  "F12": {
+    "habitat": "river",
+    "size": "large"
+  },
+  "F13": {
+    "habitat": "river",
+    "size": "large"
+  },
+  "F14": {
+    "habitat": "river",
+    "size": "medium"
+  },
+  "F15": {
+    "habitat": "river",
+    "size": "small"
+  },
+  "F16": {
+    "habitat": "river",
+    "size": "large"
+  },
+  "F17": {
+    "habitat": "river",
+    "size": "large"
+  },
+  "F18": {
+    "habitat": "river",
+    "size": "small"
+  },
+  "F19": {
+    "habitat": "river",
+    "size": "medium"
+  },
+  "F20": {
+    "habitat": "river",
+    "size": "small"
+  },
+  "F21": {
+    "habitat": "sea",
+    "size": "medium"
+  },
+  "F22": {
+    "habitat": "sea",
+    "size": "large"
+  },
+  "F23": {
+    "habitat": "sea",
+    "size": "medium"
+  },
+  "F24": {
+    "habitat": "sea",
+    "size": "medium"
+  },
+  "F25": {
+    "habitat": "sea",
+    "size": "small"
+  },
+  "F26": {
+    "habitat": "sea",
+    "size": "large"
+  },
+  "F27": {
+    "habitat": "sea",
+    "size": "large"
+  },
+  "F28": {
+    "habitat": "sea",
+    "size": "large"
+  },
+  "F29": {
+    "habitat": "sea",
+    "size": "large"
+  },
+  "F30": {
+    "habitat": "sea",
+    "size": "large"
+  },
+  "F31": {
+    "habitat": "sea",
+    "size": "small"
+  },
+  "F32": {
+    "habitat": "river",
+    "size": "medium"
+  },
+  "F33": {
+    "habitat": "sea",
+    "size": "medium"
+  }
+}

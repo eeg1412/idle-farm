@@ -1,49 +1,51 @@
 import { harborFactory } from './harbor/interface.ts';
-import {placeBrick, placeDecoration} from './game/harbor.js';
-import { AccessibilitySystem, Application, extensions, UPDATE_PRIORITY } from 'pixi.js';
+import {placeBrick, placeDecoration} from './game/harbor.ts';
+import { AccessibilitySystem, Application, extensions, UPDATE_PRIORITY } from './gl-ui/index.ts';
 import {
   advanceWorld, newWorld, settleProduction,
   buyFacility, upgradeFacility, assignFacility, clearFacility, buyStation, upgradeStation, arrangeStation, clearStation,
   assignProductionBatch, clearProductionBatch, upgradeProductionBatch,
   setStationPriority, reserve, sell, sellBatch, sellFarm, synchronizeWorldCalendar, recordOrderCapacity, completeIntro,
   deliverLockedOrder, abandonLockedOrder,
-} from './game/world.js';
-import { upgradeTech } from './game/advancement.js';
-import { trackProduction } from './game/production-notices.js';
-import { localCalendarDay, resetMarket } from './game/market.js';
-import { buyMerchant, reserveMerchantSale, restockMerchant, sellMerchant, visitMerchant } from './game/merchant.js';
-import { claimExpedition, loadExpeditionCargo, rushExpedition, startExpedition } from './game/expedition.js';
-import { acceptOrder, deliverOfferedOrder, replaceOrder, rushOrder, rushChallengeCooldown } from './game/orders.js';
-import { applyOrderLines } from './game/order-plan.js';
+} from './game/world.ts';
+import { upgradeTech } from './game/advancement.ts';
+import { trackProduction } from './game/production-notices.ts';
+import { localCalendarDay, resetMarket } from './game/market.ts';
+import { buyMerchant, reserveMerchantSale, restockMerchant, sellMerchant, visitMerchant } from './game/merchant.ts';
+import { claimExpedition, loadExpeditionCargo, rushExpedition, startExpedition } from './game/expedition.ts';
+import { acceptOrder, deliverOfferedOrder, replaceOrder, rushOrder, rushChallengeCooldown } from './game/orders.ts';
+import { applyOrderLines } from './game/order-plan.ts';
 import {
   claimAllManagerGifts, claimManagerGift, giftAllManagers, giftManager, switchManagerAppearance,
-} from './game/managers.js';
-import { drawQuality } from './game/quality.js';
-import { activeGuideTask, claimTaskCapsules, settleTaskRewards } from './game/objectives.js';
-import { settleDailyTasks, synchronizeDailyTasks } from './game/daily-tasks.js';
-import { useCapsules } from './game/capsules.js';
-import { claimEstateSurprise, clampEstateSurpriseReady, syncEstateSurpriseDay } from './game/estate-surprise.js';
-import { viewportLayout } from './platform/layout.js';
+} from './game/managers.ts';
+import { drawQuality } from './game/quality.ts';
+import { activeGuideTask, claimTaskCapsules, settleTaskRewards } from './game/objectives.ts';
+import { settleDailyTasks, synchronizeDailyTasks } from './game/daily-tasks.ts';
+import { useCapsules } from './game/capsules.ts';
+import { claimEstateSurprise, clampEstateSurpriseReady, syncEstateSurpriseDay } from './game/estate-surprise.ts';
+import { viewportLayout } from './platform/layout.ts';
 import {
   openWorldSave, readWorldSave, writeWorldSave, restoreWorldSave, settleOfflineWorld, acknowledgeOffline,
   readUnsupportedWorldSave, resetUnsupportedWorldSave, replaceWorldSave, initializeAccountSeed,
-} from './platform/world-save.js';
-import { createSaveQueue } from './platform/save-queue.js';
-import { startPwaUpdates } from './platform/pwa-update.js';
-import { createSaveTransfer, saveFormatMessage, saveTransferError } from './platform/save-transfer.js';
-import { compact } from './view/numbers.js';
-import { createGameView } from './view/canvas-ui.js';
-import { capsuleDuration } from './view/production-pages.js';
-import { onAssetLoadFailure } from './view/asset-url.js';
-import { createFarmAudio } from './platform/farm-audio.js';
-import { productionAmbienceFor } from './platform/production-ambience-state.js';
-import { trackForPage } from './content/page-bgm.js';
-import { t } from './i18n/index.js';
-import { itemName } from './i18n/game-text.js';
+} from './platform/world-save.ts';
+import { createSaveQueue } from './platform/save-queue.ts';
+import { startPwaUpdates } from './platform/pwa-update.ts';
+import { createSaveTransfer, saveFormatMessage, saveTransferError } from './platform/save-transfer.ts';
+import { compact } from './view/numbers.ts';
+import { createGameView } from './view/canvas-ui.ts';
+import { capsuleDuration } from './view/production-pages.ts';
+import { onAssetLoadFailure } from './view/asset-url.ts';
+import { createFarmAudio } from './platform/farm-audio.ts';
+import { productionAmbienceFor } from './platform/production-ambience-state.ts';
+import { trackForPage } from './content/page-bgm.ts';
+import { t } from './i18n/index.ts';
+import { itemName } from './i18n/game-text.ts';
+
+declare const __DEV_TEST_MODE__: boolean;
 
 extensions.remove(AccessibilitySystem);
 const app = new Application();
-const canvas = document.querySelector('#game');
+const canvas = document.querySelector<HTMLCanvasElement>('#game');
 await app.init({
   canvas, preference: 'webgl', background: 0x000000, backgroundAlpha: 0, antialias: true,
   autoDensity: true, resolution: Math.min(devicePixelRatio, 2),
@@ -86,13 +88,13 @@ const defaultCardZoom = { C: 0, L: 0, F: 0, M: 0, I: 0, P: 0, warehouse: 0, orde
 
 function validCardZoomPartial(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
-  return Object.entries(value).every(([key, level]) =>
+  return Object.entries(value).every(([key, level]: [string, any]) =>
     Object.hasOwn(cardZoomLimits, key) && Number.isInteger(level) && level >= 0 && level <= cardZoomLimits[key]);
 }
 
 function updateSettings(draft, partial) {
   if (!partial || typeof partial !== 'object' || Array.isArray(partial)) return false;
-  for (const [key, value] of Object.entries(partial)) {
+  for (const [key, value] of Object.entries(partial) as [string, any][]) {
     const valid = ['pickerIconsOnly', 'giftAllEven', 'batchUpgradeEven'].includes(key) ? typeof value === 'boolean' :
       key === 'giftAllMode' ? value === 'cap' || value === 'all' :
       key === 'cardZoom' ? validCardZoomPartial(value) :
@@ -109,7 +111,7 @@ const productionBatchActions = { assignProductionBatch, clearProductionBatch, up
 const orderActions = {
   acceptOrder, deliverOrder: deliverLockedOrder, deliverOfferedOrder, abandonOrder: abandonLockedOrder, replaceOrder,
 };
-const actions = {
+const actions: any = {
   placeBrick, placeDecoration,
   buyFacility, upgradeFacility, assignFacility, clearFacility, buyStation, upgradeStation, arrangeStation, clearStation,
   ...productionBatchActions,
@@ -126,12 +128,12 @@ const merchantActions = new Set([
 ]);
 
 if (__DEV_TEST_MODE__) {
-  const { grantDevelopmentTools } = await import('./game/development-tools.js');
+  const { grantDevelopmentTools } = await import('./game/development-tools.ts');
   actions.grantDevelopmentTools = grantDevelopmentTools;
 }
 
 const px = (value) => Number.parseFloat(value) || 0;
-const copySlots = (groups) => Object.fromEntries(Object.entries(groups).map(([kind, slots]) =>
+const copySlots = (groups) => Object.fromEntries(Object.entries(groups).map(([kind, slots]: [string, any]) =>
   [kind, slots.map((slot) => ({ ...slot }))]));
 // Copy the mutable parts used by production projections and transient reservation changes.
 // Advance and restart replace slot batch/planting/mining objects, write inventory and stats.produced
@@ -192,7 +194,7 @@ function paint() {
   if (!live) return;
   let nextEnd = Infinity;
   for (const groups of [display.facilities, display.stations]) {
-    for (const slots of Object.values(groups)) {
+    for (const slots of Object.values(groups) as any[]) {
       for (const slot of slots) {
         if (slot.batch && slot.batch.end > display.clockMs) nextEnd = Math.min(nextEnd, slot.batch.end);
       }
@@ -278,7 +280,7 @@ function foreground(draft, deferFinalStarts = false, anchor = performance.now(),
   return advanced;
 }
 
-async function commit(draft, anchor, options, initialBase) {
+async function commit(draft, anchor, options?, initialBase?) {
   const before = world;
   const progressBefore = uncommittedProgress ?? before ?? initialBase;
   const daily = settleDailyTasks(draft);
@@ -391,7 +393,7 @@ function showOffline() {
   // A native file window can hide the document; keep its import flow in front.
   if (!report || updatePromptOpen || view.isImportingSave() || view.hasMerchantRefreshNotice()) return;
   // A prerendered page has a single history entry; its dialog entry would make「知道了」leave the game.
-  if (document.prerendering) {
+  if ((document as any).prerendering) {
     document.addEventListener('prerenderingchange', showOffline, { once: true });
     return;
   }
@@ -456,7 +458,7 @@ async function closeOffline(id, anchorAt, wallAt) {
 }
 
 function settleInWorker(base, now) {
-  const worker = new Worker(new URL('./platform/offline-worker.js', import.meta.url), { type: 'module' });
+  const worker = new Worker(new URL('./platform/offline-worker.ts', import.meta.url), { type: 'module' });
   return new Promise((resolve, reject) => {
     worker.onmessage = ({ data }) => resolve(data);
     worker.onerror = reject;
@@ -502,7 +504,7 @@ async function settleOffline(base, now, anchor, { resume = false } = {}) {
   if (toast) view.toast(toast);
 }
 
-async function initialize(recovery) {
+async function initialize(recovery?) {
   status = { busy: true, title: t('boot.status.settling') };
   paint();
   try {
@@ -549,7 +551,7 @@ async function initialize(recovery) {
 
 function feedback(name, args, revenueBefore, after, actionResult, researchBefore, capsulesBefore) {
   if (__DEV_TEST_MODE__ && name === 'grantDevelopmentTools') {
-    return { toast: '开发测试模式：已解锁全部科技，并追加 1T 金币', sound: 'success' };
+    return { toast: t('boot.toast.developmentGranted'), sound: 'success' };
   }
   // The result carries the quality gains and the recipes unlocked in draw order; the research page shows both.
   if (name === 'drawQuality') {
@@ -685,7 +687,7 @@ function dispatch(name, ...args) {
       paint();
       if (name === 'claimEstateSurprise') return { ...actionResult, toast };
       result.toast = joinToast(result.toast, toast);
-      if (result.sound) audio.play(result.sound);
+      if (result.sound) (audio as any).play(result.sound);
       return { ok: true, ...result };
     } catch (error) {
       if (error.code === 'revision-conflict') {
@@ -913,7 +915,7 @@ document.addEventListener('visibilitychange', () => {
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   // scripts/build-offline.mjs writes this build's cache name into the page.
-  const build = document.querySelector('meta[name="idle-farm-build"]')?.content || undefined;
+  const build = document.querySelector<HTMLMetaElement>('meta[name="idle-farm-build"]')?.content || undefined;
   const updates = startPwaUpdates({
     serviceWorker: navigator.serviceWorker,
     scriptURL: new URL(build ? './sw.js?v=' + encodeURIComponent(build) : './sw.js', document.baseURI),

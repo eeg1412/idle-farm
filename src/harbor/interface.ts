@@ -1,16 +1,16 @@
-import {Container,Graphics,Rectangle} from 'pixi.js'
+import {Container,Graphics,Rectangle} from '../gl-ui/index.ts'
 import {Harbor,slot} from './scene'
 import {boardOffset,plotWidth} from './plot-grid'
 import {mountProductionFloats} from './production-floats'
 import {decorationCards} from './decoration-cards'
 import {lineCards} from './line-cards'
-import {decorationKinds,plots} from '../game/harbor.js'
-import {t} from '../i18n/index.js'
-import {taskGuide} from '../view/estate-map.js'
-import {mountEstateManagerWish} from '../view/estate-manager-wish.js'
-import {mountEstateSurprise} from '../view/estate-surprise.js'
+import {decorationKinds,plots} from '../game/harbor.ts'
+import {t} from '../i18n/index.ts'
+import {taskGuide} from './task-guide'
+import {mountEstateManagerWish} from '../view/estate-manager-wish.ts'
+import {mountEstateSurprise} from '../view/estate-surprise.ts'
 
-// The original Pixi stage owns all controls, dialogs, badges and tutorial overlays.
+// The UI canvas stage owns all controls, dialogs, badges and tutorial overlays.
 // Only contextual indicators are projected. Building hits use the model itself.
 export function harborFactory(){
  let scene:Harbor
@@ -24,7 +24,7 @@ export function harborFactory(){
   scene.crew.configure(opts.sessionSeed,opts.managerGenders)
   if(opts.inIntro())scene.home()
   const canvas=scene.renderer.domElement
-  // The browser composites WebGL layers directly. Original Pixi hit areas
+  // The browser composites WebGL layers directly. UI canvas hit areas
   // stay in logical map coordinates even when the portrait viewport moves.
   const ui=opts.renderer.canvas as HTMLCanvasElement
   if(!canvas.parentElement){
@@ -208,7 +208,7 @@ export function harborFactory(){
    if(startedOnTask||y<hudBottom)return
    const hint=pins.find(p=>p.hit(x,y))
    if(!edit&&hint){opts.onOpen(hint.id);return}
-   const pick=scene.pick(x,y)
+   const pick:any=scene.pick(x,y)
    if(edit){
     if(!pick.plot)return
     if(!scene.free(pick.plot,edit)){opts.toast(blockedMessage(pick.plot));return}
@@ -244,7 +244,7 @@ export function harborFactory(){
    if(pointers.size>1){skip=true;stopTimer();return}
    if(!edit&&!onTask&&pos.y>hudBottom)longPress=setTimeout(()=>{
     if(gate()||skip||!pointers.has(e.pointerId)||taskHint?.hit(pos.x,pos.y))return
-    const hit=scene.pick(pos.x,pos.y)
+    const hit:any=scene.pick(pos.x,pos.y)
     if(hit.type==='line'){skip=true;begin(hit.p.kind,hit.p.index);opts.refresh()}
    },500)
   })
@@ -319,7 +319,7 @@ export function harborFactory(){
    height:H,openingReady:true,update,suspend,pauseAnimations:pause,
    prepareBuildings(){scene.flag=true;position()},
    setPresentation(next){presentation=next;scene.flag=true;position()},
-   invalidateLiveScenes(){scene.flag=true},renderLiveScenes(){},
+   invalidateLiveScenes(){scene.flag=true},
    retryFailedAssets(keys){surprise.retryFailedAssets(keys)},
    siteBounds(id){return pins.find(p=>p.id===id)?.bounds}
   }

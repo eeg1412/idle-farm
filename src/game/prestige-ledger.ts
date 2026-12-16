@@ -1,4 +1,4 @@
-import { coinScale } from './coin-scale.js';
+import { coinScale } from './coin-scale.ts';
 
 export const prestigeLedgerVersion = 'LT-2026-11-v7';
 

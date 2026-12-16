@@ -2,7 +2,7 @@ import * as T from 'three'
 import { Kit, release } from './bricks'
 import { collectionBin } from './collection-bin'
 import { boardWidth, boardEdge as edge } from './plot-grid'
-import { assetUrl, reportAssetLoadFailure } from '../view/asset-url.js'
+import { assetUrl, reportAssetLoadFailure } from '../view/asset-url.ts'
 
 export const cream = 0xfff3d5, ink = 0x273047, wood = 0xb76736, oak = 0xe89f50
 export const red = 0xe34032, gold = 0xffc434, mint = 0x37b7a4, leaf = 0x559e40
@@ -37,7 +37,10 @@ export class Line {
   readonly actions: Motion[] = []
   readonly onReset: Array<() => void> = []
   private readonly icons: {id:string, sprite:T.Sprite, shared:T.SpriteMaterial}[] = []
-  constructor(readonly id: string | null) {}
+  readonly id: string | null
+  constructor(id: string | null) {
+    this.id = id
+  }
 
   part(k: Kit, x: number, y: number, z: number, parent: T.Group = this.root) {
     const group = k.build()

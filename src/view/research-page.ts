@@ -1,11 +1,11 @@
-import { catalog } from '../game/world.js';
-import { techDefinitions, techEffectAt, techOffer } from '../game/advancement.js';
-import { qualityDrawCost, qualityDrawOffer } from '../game/quality.js';
-import { hoursLabel } from './management-pages.js';
-import { compact } from './numbers.js';
-import { t } from '../i18n/index.js';
-import { itemName, itemSubject, sourceLabel, techEffectLabel, techName, techUnitLabel } from '../i18n/game-text.js';
-import { pageLabel } from '../i18n/nav-text.js';
+import { catalog } from '../game/world.ts';
+import { techDefinitions, techEffectAt, techOffer } from '../game/advancement.ts';
+import { qualityDrawCost, qualityDrawOffer } from '../game/quality.ts';
+import { hoursLabel } from './management-pages.ts';
+import { compact } from './numbers.ts';
+import { t } from '../i18n/index.ts';
+import { itemName, itemSubject, sourceLabel, techEffectLabel, techName, techUnitLabel } from '../i18n/game-text.ts';
+import { pageLabel } from '../i18n/nav-text.ts';
 
 // Internal tab and filter values; each is shown through its label function.
 // 品质 is the research (draw) tab and 品种配方 the recipe atlas; the keys stay for routes and saved links.
@@ -476,7 +476,7 @@ function techNodes(w) {
 }
 
 // The recipe finder lists the atlas nodes, which are unlocked recipes only; readyOnly applies to technologies.
-export function showNodeFinder(ui, active, readyOnly, onFocus, productionNodes) {
+export function showNodeFinder(ui, active, readyOnly, onFocus, productionNodes?) {
   const efficiency = active === techTab;
   ui.dialog(t('research.finder.title'), (dialog) => {
     const nodes = productionNodes ?? (efficiency ? techNodes(dialog.w) : researchNodes(dialog.w));

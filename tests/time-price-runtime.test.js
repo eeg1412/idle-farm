@@ -4,16 +4,16 @@ import economyScale from '../src/content/economy-scale.json' with { type: 'json'
 import {
   appraisalMultiplierBasisPoints, facilityYieldBasis, researchOffer, researchUnlockChanceBasisPoints, techDefinitions,
   techTotalLevels, techOffer, unitPrice, upgradeTech,
-} from '../src/game/advancement.js';
-import { drawQuality, qualityDrawOffer } from '../src/game/quality.js';
-import { objectives, settleTaskRewards, taskResearchPointRewards } from '../src/game/objectives.js';
-import { integerSquareRoot } from '../src/game/prestige-ledger.js';
-import { localCalendarDay } from '../src/game/market.js';
+} from '../src/game/advancement.ts';
+import { drawQuality, qualityDrawOffer } from '../src/game/quality.ts';
+import { objectives, settleTaskRewards, taskResearchPointRewards } from '../src/game/objectives.ts';
+import { integerSquareRoot } from '../src/game/prestige-ledger.ts';
+import { localCalendarDay } from '../src/game/market.ts';
 import {
   advanceWorld, arrangeStation, assignFacility, buyFacility, buyStation, catalog, clearStation, facilityOffer, farmSaleOffer,
   forecastHourlyProduction, newWorld, sell, sellFarm, stationRequirements, stationUpgradeOffer, tradeOffer, updateWorldWallTime,
   synchronizeWorldCalendar, upgradeFacility, upgradeStation,
-} from '../src/game/world.js';
+} from '../src/game/world.ts';
 
 const coinScale = BigInt(economyScale.coinScale);
 const wheatPrice = 30n * coinScale;
@@ -46,7 +46,8 @@ function unlockRecipe(world, id) {
   return true;
 }
 
-test('the first warehouse sale grants task coins only and leaves both research point balances unchanged', () => {
+// The firstSale task pays fixed basic research points (300 普通研发点) and never advanced research points (高级研发点).
+test('the first warehouse sale grants task coins, capsules and 300 basic research points but no advanced research points', () => {
   const world = beginWheat();
   advanceWorld(world, 12_000);
   assert.equal(world.inventory.C01, 4n);
@@ -61,7 +62,7 @@ test('the first warehouse sale grants task coins only and leaves both research p
   assert.ok(sell(world, 'C01', 25, quote));
   assert.equal(world.researchPoints, 0n);
   const empty = { ids: [], coins: 0n, researchPoints: 0n, basicResearchPoints: 0n, capsules: 0n };
-  const task = { ...empty, ids: ['firstSale'], coins: 710n * coinScale, capsules: 300n };
+  const task = { ...empty, ids: ['firstSale'], coins: 710n * coinScale, basicResearchPoints: 300n, capsules: 300n };
   assert.deepEqual(settleTaskRewards(world), { ...task, capsuleOverflow: 0n, task, achievement: empty });
   assert.equal(world.coins, 1_680n * coinScale);
   assert.equal(world.researchPoints, 0n);
@@ -69,8 +70,8 @@ test('the first warehouse sale grants task coins only and leaves both research p
   assert.equal(world.prestigeCredit, activityRoot(4n * wheatPrice) * 10_000n);
   assert.deepEqual(settleTaskRewards(world), { ...empty, capsuleOverflow: 0n, task: empty, achievement: empty });
 
-  assert.equal(world.basicResearchPoints, 0n);
-  assert.equal(qualityDrawOffer(world).affordable, false);
+  assert.equal(world.basicResearchPoints, 300n);
+  assert.equal(qualityDrawOffer(world).affordable, true);
   const staleSale = tradeOffer(world, 'C01', 100);
   world.quality.C01 = '2';
   assert.equal(unitPrice(world, 'C01'), qualityTwoWheatPrice);
@@ -95,8 +96,9 @@ test('six draws are deterministic when submitted together and stale or unavailab
   world.quality = { C01: '7', I01: '3' };
   world.inventory = { C01: 5n, I01: 8n };
   const all = qualityDrawOffer(world, 'all');
+  // The research manager is level 0, so no draw is doubled.
   assert.deepEqual(all, { mode: 'all', count: 6n, cost: 600n, sequence: 0n, unlockChanceBasisPoints: 1000,
-    affordable: true });
+    doubleChanceBasisPoints: 0, affordable: true });
   const before = structuredClone(world);
   for (const mode of [0n, -1n, 1, '3', 'C01']) {
     assert.equal(qualityDrawOffer(world, mode), null);

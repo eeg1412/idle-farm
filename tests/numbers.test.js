@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { compact } from '../src/view/numbers.js';
+import { compact } from '../src/view/numbers.ts';
 
 test('economic values keep exact integer magnitude in abbreviated display', () => {
   const examples = [

@@ -2,12 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   decorationGroups, decorationKinds, layoutOf, pendingLines, placeBrick, placeDecoration, plots,
-} from '../src/game/harbor.js';
-import { resetProductionLines } from '../src/game/production-lines.js';
+} from '../src/game/harbor.ts';
+import { resetProductionLines } from '../src/game/production-lines.ts';
 import {
   arrangeStation, facilityOffer, farmSaleOffer, newWorld, sellFarm,
-} from '../src/game/world.js';
-import { decodeWorldRecord, encodeWorldRecord } from '../src/platform/world-save.js';
+} from '../src/game/world.ts';
+import { decodeWorldRecord, encodeWorldRecord } from '../src/platform/world-save.ts';
 
 const reload = (world) => decodeWorldRecord(encodeWorldRecord(world));
 const lineIds = (lines) => lines.map(({ kind, index }) => kind + index).sort();

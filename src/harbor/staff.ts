@@ -1,9 +1,8 @@
 import * as T from 'three'
 import { Kit } from './bricks'
 import { citizen } from './citizens'
-import { harborRoutine } from '../view/estate-manager-roaming.js'
-import { workshopSmokeLevel } from '../view/estate-map.js'
-import { managerDefaultGenders } from '../game/managers.js'
+import { harborRoutine, workshopSmokeLevel } from './routine'
+import { managerDefaultGenders } from '../game/managers.ts'
 
 function flock(){
  const root=new T.Group()

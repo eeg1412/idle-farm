@@ -1,5 +1,5 @@
-import { Container, Rectangle } from 'pixi.js';
-import { localeTypography, t } from '../i18n/index.js';
+import { Container, Rectangle } from '../gl-ui/index.ts';
+import { localeTypography, t } from '../i18n/index.ts';
 
 const cardHeight = 104;
 const maxZoom = 1.95;
@@ -26,7 +26,7 @@ export function productionTreeHeight(rows) {
 }
 
 function dependencyPlaces(nodes) {
-  const byId = new Map(nodes.map((node, order) => [node.id, {
+  const byId = new Map<any, any>(nodes.map((node, order) => [node.id, {
     node, key: node.id, order, before: [], after: [],
   }]));
   for (const place of byId.values()) {
@@ -169,7 +169,7 @@ function warnOverflow(value, width) {
 }
 
 // Overflowing captions shrink down to 25% of the base size and keep the full text.
-function fitCaption(parent, value, x, y, width, height, size, color, textNode, options = {}) {
+function fitCaption(parent, value, x, y, width, height, size, color, textNode, options: any = {}) {
   const wrap = options.wrap ?? false;
   const label = textNode(parent, value, x, y, width, {
     size, color, align: 'center', weight: options.weight ?? '700', wrap,
@@ -353,7 +353,7 @@ export function mountResearchTree({ parent, x, y, width, height, nodes, view, dr
   const columns = Math.max(1, Math.floor((plot.width - 20 + columnGap) / (cardWidth + columnGap)));
   const normalZoom = clamp((plot.width - 22) / (2 * cardWidth + columnGap), 0.67, 1);
   // A neighborhood view (production chains only) wraps each row to the cards that fit at normal zoom.
-  const graph = production && neighborhood ? neighborhoodLayout(nodes, current, cardWidth, columnGap, rowGap,
+  const graph: any = production && neighborhood ? neighborhoodLayout(nodes, current, cardWidth, columnGap, rowGap,
     Math.max(2, Math.floor(((plot.width - 20) / normalZoom + columnGap) / (cardWidth + columnGap))))
     : comparison ? comparisonLayout(nodes, cardWidth, columnGap, rowGap) : groups
     ? groupedLayout(nodes, groups, columns, cardWidth, columnGap, rowGap)
@@ -536,7 +536,7 @@ export function mountResearchTree({ parent, x, y, width, height, nodes, view, dr
   const searchWidth = onFind ? railWidth - 2 * keyWidth - filterWidth - (onToggleStatus ? 3 : 2) * gap : 0;
   // Without a finder the zoom keys share the rail left by the optional status filter.
   const zoomWidth = onFind ? keyWidth : (railWidth - filterWidth - (onToggleStatus ? 2 : 1) * gap) / 2;
-  const toolbar = { style: 'research-map' };
+  const toolbar: any = { style: 'research-map' };
   const top = 8;
   let toolX = inset;
   function control(label, size, action, options = toolbar) {
@@ -654,7 +654,7 @@ export function mountResearchTree({ parent, x, y, width, height, nodes, view, dr
     zoomAt(view.scale * factor, localPoint(event));
   });
 
-  // Pixi's listener is passive for wheel and does not forward native pointer cancellation.
+  // The gl-ui EventSystem's wheel listener is passive and does not forward native pointer cancellation.
   function preventWheel(event) {
     if (event !== wheelEvent) return;
     event.preventDefault();

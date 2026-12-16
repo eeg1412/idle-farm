@@ -34,7 +34,7 @@
 
 - imagegen 按透明网格绘制（同批多件可同网格，遵守 `docs/assets.md` 占格与透明带规则），原稿与提示词存 `assets/source/items/raw/`、`prompts.md`。
 - 单件裁成 96×96 透明 `assets/source/items/overrides/<ID>.png`，登记 `overrides.json`；运行图标导出器产出 `public/wiki/icons/<ID>.webp`。不改 08 图标格序。
-- 工坊产线动画加载投入与产物图，缺图时区域保持空（禁止回退），图标未交付前不发布该配方。
+- 料坊与工房的三维传送带按配方投入与产物显示对应物品图标；图标未交付前不发布该配方。
 
 ## 4. 审图（farm-art-review）
 

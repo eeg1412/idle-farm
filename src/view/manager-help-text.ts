@@ -1,5 +1,5 @@
-import { t } from '../i18n/index.js';
-import { pageLabel } from '../i18n/nav-text.js';
+import { t } from '../i18n/index.ts';
+import { pageLabel } from '../i18n/nav-text.ts';
 
 // Help copy is separate from the world queries: these functions only describe facts supplied by the caller.
 // The text lives in the language pack under help.*; the tables here only record which entries each voice has,
@@ -29,7 +29,7 @@ function productionLine(role, gender, type, details) {
   return t(productionKey(role, gender) + variant, { ...details, slot: details.index === undefined ? '' : slot(details) });
 }
 
-export function helpVoice(speaker = {}, fallbackRole = 'tasks') {
+export function helpVoice(speaker: any = {}, fallbackRole = 'tasks') {
   return { role: speaker.role ?? fallbackRole, gender: speaker.gender === 'male' ? 'male' : 'female' };
 }
 
@@ -92,7 +92,7 @@ function orderWaitingKey(base, d) {
   return base + (d.next ? d.page ? 'orderWaitingGo' : 'orderWaitingNext' : 'orderWaiting');
 }
 
-export function taskHelpCopy(speaker, type, details = {}) {
+export function taskHelpCopy(speaker, type, details: any = {}) {
   const voice = helpVoice(speaker);
   if (voice.role === 'robot') {
     if (!robotTaskTypes.includes(type)) return undefined;
@@ -135,7 +135,7 @@ export function otherStationCopy(speaker) {
   return t('help.otherStation.' + (otherStationRoles.has(voice.role) ? voice.role : 'tasks') + '.' + voice.gender);
 }
 
-export function researchHelpCopy(speaker, type, details = {}) {
+export function researchHelpCopy(speaker, type, details: any = {}) {
   const voice = speaker.role === 'robot' ? 'robot' : helpVoice(speaker, 'research').gender;
   const base = 'help.researchHelp.' + voice + '.';
   if (type === 'quality') return t(base + 'quality') + (details.all ? t(base + 'qualityAll') : '');
@@ -180,7 +180,7 @@ export const robotCharacterHelpCopy = {
   orders: (kind) => ['ready', 'pending', 'none'].includes(kind) ? t('help.robotCharacter.orders.' + kind) : undefined,
 };
 
-const characterLine = (role, gender, entry, params) => t('help.character.' + role + '.' + gender + '.' + entry, params);
+const characterLine = (role, gender, entry, params?) => t('help.character.' + role + '.' + gender + '.' + entry, params);
 const byGender = (line) => say((...args) => line('female', ...args), (...args) => line('male', ...args));
 // Entries: 'empty' (a slot is free), 'locked' (no facility and no unlocked variety of its kind; livestock, fish and
 // mine only), otherwise 'none' (no facility yet).

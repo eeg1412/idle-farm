@@ -27,8 +27,18 @@ const leaves = [
 class Plant {
   angle: number
   greens: number[]
-  constructor(private kit: Kit, private x: number, private z: number,
-              public type: number, private s: number, seed: number) {
+  private kit: Kit
+  private x: number
+  private z: number
+  public type: number
+  private s: number
+  constructor(kit: Kit, x: number, z: number,
+              type: number, s: number, seed: number) {
+    this.kit = kit
+    this.x = x
+    this.z = z
+    this.type = type
+    this.s = s
     this.angle = seed * 2.39996323
     this.greens = leaves[type] ?? leaves[0]
   }

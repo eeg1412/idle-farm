@@ -2,7 +2,7 @@ import * as T from 'three'
 import { Kit, type Color } from './bricks'
 import { plaqueFixtures } from './plaque-fixtures'
 import { lightPlaque } from './plaque-light'
-import { assetUrl, reportAssetLoadFailure } from '../view/asset-url.js'
+import { assetUrl, reportAssetLoadFailure } from '../view/asset-url.ts'
 
 const both=[-1,1], half=Math.PI/2
 const oak=0xb85a25, cedar=0x753522, honey=0xeb923b, gold=0xffc52b

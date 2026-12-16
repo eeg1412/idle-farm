@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { purchasedTechLevels, techOffer, upgradeTech } from '../src/game/advancement.js';
-import { settleTaskRewards } from '../src/game/objectives.js';
+import { purchasedTechLevels, techOffer, upgradeTech } from '../src/game/advancement.ts';
+import { settleTaskRewards } from '../src/game/objectives.ts';
 import {
   arrangeStation, assignFacility, buyFacility, buyStation, facilityOffer, farmSaleOffer, newWorld,
   sellFarm, setStationPriority, settleProduction, stationOffer, stationRequirements, upgradeFacility,
-} from '../src/game/world.js';
-import { decodeWorldRecord, encodeWorldRecord } from '../src/platform/world-save.js';
+} from '../src/game/world.ts';
+import { decodeWorldRecord, encodeWorldRecord } from '../src/platform/world-save.ts';
 
 const keys = ['cropLines', 'livestockLines', 'fishLines', 'miningLines', 'processorLines', 'refineryLines'];
 const expand = (world, key) => assert.ok(upgradeTech(world, key, techOffer(world, key)), key);

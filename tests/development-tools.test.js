@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { researchOffer, techDefinitions, techOffer, upgradeTech } from '../src/game/advancement.js';
-import { grantDevelopmentTools } from '../src/game/development-tools.js';
-import { advanceWorld, arrangeStation, buyStation, catalog, newWorld, stationOffer } from '../src/game/world.js';
+import { researchOffer, techDefinitions, techOffer, upgradeTech } from '../src/game/advancement.ts';
+import { grantDevelopmentTools } from '../src/game/development-tools.ts';
+import { layoutOf, validPlacement } from '../src/game/production-lines.ts';
+import { advanceWorld, arrangeStation, buyStation, catalog, newWorld, stationOffer } from '../src/game/world.ts';
 
 test('development tools unlock every item and complete every technology without losing a large balance', () => {
   const world = newWorld(0);
@@ -48,8 +49,19 @@ test('development tools preserve production batches, quality, inventory and reco
 
   grantDevelopmentTools(world);
 
-  const { coins: beforeCoins, unlocked: beforeUnlocked, tech: beforeTech, capsules: beforeCapsules, ...beforeBusiness } = before;
-  const { coins, unlocked, tech, capsules, ...afterBusiness } = structuredClone(world);
+  // The granted lines are placed on the harbor map; existing lines keep their places.
+  const { coins: beforeCoins, unlocked: beforeUnlocked, tech: beforeTech, capsules: beforeCapsules,
+    bricks: beforeBricks, pendingLines: beforePending, ...beforeBusiness } = before;
+  const { coins, unlocked, tech, capsules, bricks, pendingLines, ...afterBusiness } = structuredClone(world);
+  assert.deepEqual(pendingLines, beforePending);
+  const lineCount = Object.values({ ...world.facilities, ...world.stations }).reduce((sum, lines) => sum + lines.length, 0);
+  assert.equal(bricks.length, lineCount);
+  assert.equal(new Set(bricks.map(({ kind, index }) => kind + index)).size, lineCount);
+  assert.equal(new Set(bricks.map(({ x, z }) => x + ',' + z)).size, lineCount);
+  assert.ok(bricks.every(({ kind, index, x, z, turn }) =>
+    index < (world.facilities[kind] ?? world.stations[kind]).length && validPlacement(x, z, turn)));
+  for (const placed of layoutOf(before)) assert.ok(bricks.some((brick) => JSON.stringify(brick) === JSON.stringify(placed)));
+  assert.deepEqual(beforeBricks, []);
   for (const group of ['facilities', 'stations']) {
     for (const [kind, lines] of Object.entries(afterBusiness[group])) {
       const added = lines.splice(beforeBusiness[group][kind].length);

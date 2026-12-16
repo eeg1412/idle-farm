@@ -1,10 +1,10 @@
 import catalog from '../content/game-data.json' with { type: 'json' };
-import { accountRandom } from './account-random.js';
-import { researchUnlockChanceBasisPoints } from './advancement.js';
-import { recordDailyEvent } from './daily-task-pool.js';
-import { managerPassiveLevel } from './manager-affinity.js';
-import { grantNewItemBoosts } from './market.js';
-import { addUnlockChallenge } from './orders.js';
+import { accountRandom } from './account-random.ts';
+import { researchUnlockChanceBasisPoints } from './advancement.ts';
+import { recordDailyEvent } from './daily-task-pool.ts';
+import { managerPassiveLevel } from './manager-affinity.ts';
+import { grantNewItemBoosts } from './market.ts';
+import { addUnlockChallenge } from './orders.ts';
 
 export const qualityDrawCost = 100n;
 

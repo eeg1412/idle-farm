@@ -1,7 +1,7 @@
 import catalog from '../content/game-data.json' with { type: 'json' };
-import { worldSchemaVersion } from '../game/world.js';
-import { t } from '../i18n/index.js';
-import { decodeWorldRecord, encodeWorldRecord } from './world-save.js';
+import { worldSchemaVersion } from '../game/world.ts';
+import { t } from '../i18n/index.ts';
+import { decodeWorldRecord, encodeWorldRecord } from './world-save.ts';
 
 const format = 'idle-farm-save';
 const formatVersion = 2;
@@ -9,14 +9,14 @@ const gameVersion = catalog.version;
 const balanceVersion = catalog.balanceVersion;
 export const saveFormatMessage = () => t('save.error.formatMismatch');
 
-export function saveTransferError(message, cause, code) {
-  const error = new Error(message, { cause });
+export function saveTransferError(message, cause?, code?) {
+  const error: any = new Error(message, { cause });
   error.userMessage = message;
   if (code) error.code = code;
   return error;
 }
 
-export function createSaveTransfer({ development = false, browser = window } = {}) {
+export function createSaveTransfer({ development = false, browser = window as any } = {}) {
   const environment = development ? 'development' : 'production';
   const candidates = new WeakMap();
   const clipboard = () => browser.navigator?.clipboard;
@@ -58,7 +58,7 @@ export function createSaveTransfer({ development = false, browser = window } = {
       balanceVersion: typeof packet.balanceVersion === 'string' ? packet.balanceVersion : '',
       summary: {
         coins: world.coins, researchPoints: world.researchPoints,
-        facilities: Object.values(world.facilities).reduce((total, entries) => total + entries.length, 0),
+        facilities: Object.values(world.facilities).reduce((total: number, entries: any) => total + entries.length, 0),
         unlocked: world.unlocked.length, completedRuns: world.completedRuns,
         clockMs: world.clockMs, environment,
       },

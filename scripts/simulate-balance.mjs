@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { catalog, farmSaleOffer, newWorld, productionDurationMs } from '../src/game/world.js';
+import { catalog, farmSaleOffer, newWorld, productionDurationMs } from '../src/game/world.ts';
 const { items, research, initial } = catalog;
 
 function reachable() {

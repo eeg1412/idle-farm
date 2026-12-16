@@ -1,20 +1,27 @@
 import assert from 'node:assert/strict'
 import { after, before, test } from 'node:test'
-import { Texture, TextureLoader } from 'three'
+import { realpathSync } from 'node:fs'
 import { createServer } from 'vite'
 import data from '../src/content/game-data.json' with { type: 'json' }
-import { minMiningAnimationMs, miningTravelMs } from '../src/view/mining-layout.js'
+import { minMiningAnimationMs, miningTravelMs } from '../src/harbor/mining-timing.ts'
 
-let server, lineModel, tickLine
-const originalLoad = TextureLoader.prototype.load
+let server, lineModel, tickLine, TextureLoader, originalLoad
 const originalDocument = Object.getOwnPropertyDescriptor(globalThis, 'document')
 before(async () => {
   server = await createServer({
+    // Use the real path as root: a drive letter that differs only in case would otherwise give the
+    // test and the harbor modules two separate three instances.
+    root: realpathSync.native(process.cwd()),
     configFile: false,
     server: { middlewareMode: true, hmr: false, ws: false, watch: null },
     optimizeDeps: { noDiscovery: true },
   })
   globalThis.document = { baseURI: 'http://localhost/' }
+  // Patch the three instance the harbor modules load through Vite.
+  const three = await server.ssrLoadModule('three')
+  const { Texture } = three
+  TextureLoader = three.TextureLoader
+  originalLoad = TextureLoader.prototype.load
   TextureLoader.prototype.load = url => {
     const texture = new Texture()
     texture.name = new URL(url, document.baseURI).pathname.split('/').at(-1)
@@ -24,7 +31,7 @@ before(async () => {
   tickLine = (await server.ssrLoadModule('/src/harbor/production.ts')).tickLine
 })
 after(async () => {
-  TextureLoader.prototype.load = originalLoad
+  if (TextureLoader) TextureLoader.prototype.load = originalLoad
   if (originalDocument) Object.defineProperty(globalThis, 'document', originalDocument)
   else delete globalThis.document
   await server?.close()

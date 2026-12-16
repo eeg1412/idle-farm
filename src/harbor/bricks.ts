@@ -77,10 +77,15 @@ function geometry(shape:string) {
 export class Kit{
  private wet?:Kit
  private below?:Kit
+ public parts:Map<string,{color:number,matrix:T.Matrix4}[]>
+ private readonly prefix:string
  constructor(
-  public parts=new Map<string,{color:number,matrix:T.Matrix4}[]>(),
-  private readonly prefix=''
- ){}
+  parts=new Map<string,{color:number,matrix:T.Matrix4}[]>(),
+  prefix=''
+ ){
+  this.parts=parts
+  this.prefix=prefix
+ }
  // Store the material tag with the geometry key so kit transforms, chunks
  // and merges all preserve it without duplicating the geometry cache.
  get water():Kit{return this.wet??=new Kit(this.parts,'water:')}

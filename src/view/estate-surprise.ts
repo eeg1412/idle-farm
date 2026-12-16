@@ -1,8 +1,8 @@
-import { CanvasTextMetrics, Container, Graphics, Rectangle, Sprite, Text, Texture } from 'pixi.js';
-import { itemName } from '../i18n/game-text.js';
-import { localeTypography, t } from '../i18n/index.js';
-import { assetUrl, reportAssetLoadFailure } from './asset-url.js';
-import { compact } from './numbers.js';
+import { CanvasTextMetrics, Container, Graphics, Rectangle, Sprite, Text, Texture } from '../gl-ui/index.ts';
+import { itemName } from '../i18n/game-text.ts';
+import { localeTypography, t } from '../i18n/index.ts';
+import { assetUrl, reportAssetLoadFailure } from './asset-url.ts';
+import { compact } from './numbers.ts';
 
 const balloonPaths = ['red', 'blue', 'gold'].map((color) => `art/estate/surprise-balloon-${color}.webp`);
 const routeLeft = 0.10;
@@ -38,7 +38,7 @@ function feedbackText(reward) {
   return t(`estate.surprise.${reward.kind}`, { count: compact(reward.amount) });
 }
 
-// State contains only transient route and feedback data. Pixi nodes and requests belong to this mount.
+// State contains only transient route and feedback data. UI nodes and requests belong to this mount.
 export function mountEstateSurprise(parent, {
   width, height, hudBottom = 0, state, canSpawn, onClaim, isBlocked,
   getImage, loadImage, getIcon, loadIcon, markDirty, flight = null,
@@ -193,7 +193,7 @@ export function mountEstateSurprise(parent, {
     };
   }
 
-  async function claim(event) {
+  async function claim(event?) {
     const balloon = state.balloon;
     if (!active || !balloon || balloon.pending || (event && event.button !== 0) || isBlocked?.()) return;
     const pose = flight ? flight.pose(balloon) : balloonPose(balloon, width);

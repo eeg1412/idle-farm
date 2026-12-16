@@ -1,11 +1,11 @@
-import { actualHourlyProduction, catalog, orderCompletion, orderStandardTime } from '../game/world.js';
-import { compact } from './numbers.js';
-import { showItemDetail } from './item-chain.js';
-import { hourlyRateLabel, hoursLabel } from './management-pages.js';
-import { planOrderLines } from '../game/order-plan.js';
-import { activeMerchantHoldQuantity, canDeliverOffered, canDeliverOrder, capsuleRushCostAt, challengeCooldownRushCost, canReplaceOrder, highBudgetHours, orderCapsuleReward, orderPlaceholders, orderReplacementLimit, orderResearchReward, orderRushCost } from '../game/orders.js';
-import { t } from '../i18n/index.js';
-import { itemName, sourceLabel } from '../i18n/game-text.js';
+import { actualHourlyProduction, catalog, orderCompletion, orderStandardTime } from '../game/world.ts';
+import { compact } from './numbers.ts';
+import { showItemDetail } from './item-chain.ts';
+import { hourlyRateLabel, hoursLabel } from './management-pages.ts';
+import { planOrderLines } from '../game/order-plan.ts';
+import { activeMerchantHoldQuantity, canDeliverOffered, canDeliverOrder, capsuleRushCostAt, challengeCooldownRushCost, canReplaceOrder, highBudgetHours, orderCapsuleReward, orderPlaceholders, orderReplacementLimit, orderResearchReward, orderRushCost } from '../game/orders.ts';
+import { t } from '../i18n/index.ts';
+import { itemName, sourceLabel } from '../i18n/game-text.ts';
 
 // Orders saved before order types existed are high-value orders.
 const orderType = (order) => order.type ?? 'high';
@@ -44,14 +44,14 @@ const orderStuck = (world, item, rates) => rateBlock(world, item, rates) !== nul
 
 // Share of the count already in deliverable stock (same basis as canDeliverOrder), 0..1.
 function orderProgress(world, order) {
-  const have = (world.inventory[order.item] ?? 0n) - activeMerchantHoldQuantity(world, order.item);
+  const have: bigint = (world.inventory[order.item] ?? 0n) - (activeMerchantHoldQuantity(world, order.item) as bigint);
   const count = BigInt(order.count);
   if (have <= 0n || count <= 0n) return 0;
   return Math.min(1, Number(have * 1000n / count) / 1000);
 }
 
 // Accepted cards: status outline and a progress fill. Deliverable unaccepted cards share the ready look.
-const cardTones = { ready: { color: 'green', alpha: 0.16 }, stuck: { color: 'red', alpha: 0.13 }, stocking: { color: 'gold', outline: 0xd39b16, alpha: 0.3 } };
+const cardTones: Record<string, any> = { ready: { color: 'green', alpha: 0.16 }, stuck: { color: 'red', alpha: 0.13 }, stocking: { color: 'gold', outline: 0xd39b16, alpha: 0.3 } };
 function acceptedCardLook(world, order, rates) {
   // Unaccepted orders keep the default look unless they can be delivered right away.
   if (order.status !== 'locked') {
@@ -141,7 +141,7 @@ function orderProduct(ui, order, small = false, badgeSize = undefined) {
     { iconSize: small ? 34 : 50, titleSize: small ? 14 : 18, badges, badgeSize });
 }
 
-// Delivery's float comes from the action result in main.js.
+// Delivery's float comes from the action result in main.ts.
 const successFloat = { replaceOrder: () => t('orders.float.replaced') };
 
 // The order is still active with the same product, count and reward.
@@ -343,7 +343,7 @@ function orderActions(ui, order, inDetail = false) {
     { label: t('orders.action.abandon'), onClick: () => confirmAbandon(ui, order, inDetail) },
   ];
   // Enough free stock turns 接受 into a one-step accept-and-deliver in the same slot.
-  const buttons = [canDeliverOffered(ui.w, order.id)
+  const buttons: any[] = [canDeliverOffered(ui.w, order.id)
     ? { label: t('orders.action.deliverNow'), tone: 'green', onClick: () => submit('deliverOfferedOrder') }
     : { label: t('orders.action.accept'), tone: 'gold', onClick: () => submit('acceptOrder') }];
   // Challenge orders cannot be replaced and show no replace button. For the other types replace stays
@@ -374,7 +374,7 @@ function orderRequirements(product, count) {
     if (!item.inputs || need <= 0n) continue;
     const output = BigInt(item.output ?? 1);
     const batches = (need + output - 1n) / output;
-    for (const [input, amount] of Object.entries(item.inputs)) {
+    for (const [input, amount] of Object.entries(item.inputs) as [string, any][]) {
       needed.set(input, (needed.get(input) ?? 0n) + batches * BigInt(amount));
     }
   }

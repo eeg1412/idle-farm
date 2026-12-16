@@ -87,7 +87,13 @@ export class Backdrop {
  private lastAngle=0
  private staticRoot=new T.Group()
  private dynamicRoot=new T.Group()
- constructor(private r:T.WebGLRenderer,private scene:T.Scene,private light:T.DirectionalLight){
+ private r:T.WebGLRenderer
+ private scene:T.Scene
+ private light:T.DirectionalLight
+ constructor(r:T.WebGLRenderer,scene:T.Scene,light:T.DirectionalLight){
+  this.r=r
+  this.scene=scene
+  this.light=light
   // Some mobile drivers expose multisampled attachments but reject the
   // depth-compositing program. Keep a full scene path for those devices.
   const previous=r.debug.onShaderError

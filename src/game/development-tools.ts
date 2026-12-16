@@ -1,6 +1,6 @@
 import catalog from '../content/game-data.json' with { type: 'json' };
-import { techDefinitions } from './advancement.js';
-import { appendLines, lineTechKeys } from './production-lines.js';
+import { techDefinitions } from './advancement.ts';
+import { appendLines, lineTechKeys } from './production-lines.ts';
 
 const coinGrant = 1_000_000_000_000n;
 

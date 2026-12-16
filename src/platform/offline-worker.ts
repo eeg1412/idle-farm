@@ -1,4 +1,4 @@
-import { settleOfflineWorld } from './world-save.js';
+import { settleOfflineWorld } from './world-save.ts';
 
 self.onmessage = ({ data: { base, now } }) => {
   const draft = structuredClone(base);

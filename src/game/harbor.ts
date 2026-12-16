@@ -1,7 +1,7 @@
-import { decorationKinds, layoutOf, lineTechKeys, validPlacement } from './production-lines.js';
-import { assignProductionBatch, buyFacility, buyStation, facilityOffer, stationOffer } from './world.js';
+import { decorationKinds, layoutOf, lineTechKeys, validPlacement } from './production-lines.ts';
+import { assignProductionBatch, buyFacility, buyStation, facilityOffer, stationOffer } from './world.ts';
 
-export { decorationKinds, decorationGroups, layoutOf, plots } from './production-lines.js';
+export { decorationKinds, decorationGroups, layoutOf, plots } from './production-lines.ts';
 
 export function pendingLines(world) {
   return (world.pendingLines ?? []).map(({ kind, index }) => ({ kind, index }));

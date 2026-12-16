@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 
 const developmentBuildMode = 'development-tools';
@@ -27,14 +28,30 @@ export default defineConfig(({ command, mode, isPreview }) => ({
       (command === 'build' && mode === developmentBuildMode),
     ),
   },
-  plugins: [mode !== developmentBuildMode && {
+  plugins: [{
+    // gl-ui contains code ported from pixi.js, eventemitter3, earcut and colord, and three.js is bundled.
+    // The minifier drops every comment, so the full license texts ship next to the bundle as files.
+    name: 'third-party-licenses',
+    apply: 'build',
+    generateBundle() {
+      this.emitFile({
+        type: 'asset',
+        fileName: 'gl-ui-THIRD_PARTY_LICENSES.md',
+        source: readFileSync(new URL('./src/gl-ui/THIRD_PARTY_LICENSES.md', import.meta.url), 'utf8'),
+      });
+      this.emitFile({
+        type: 'asset',
+        fileName: 'three-LICENSE.txt',
+        source: readFileSync(new URL('./node_modules/three/LICENSE', import.meta.url), 'utf8'),
+      });
+    },
+  }, mode !== developmentBuildMode && {
     name: 'exclude-development-tools',
     apply: 'build',
     generateBundle(_options, bundle) {
-      const devModules = ['/src/game/development-tools.js', '/src/view/estate-development-panel.js'];
+      const devModules = ['/src/game/development-tools.ts', '/src/view/estate-development-panel.ts'];
       const devEntries = ['grantDevelopmentTools', 'development-settings-title', 'idle-farm-development',
-        'estate-development-test-button', 'playDevelopmentManagerAction', 'developmentManagerActionScroll',
-        'cancelDevelopmentManagerActions'];
+        'estate-development-test-button'];
       for (const output of Object.values(bundle)) {
         if (output.type !== 'chunk') continue;
         const includesModule = Object.keys(output.modules).some((id) => {

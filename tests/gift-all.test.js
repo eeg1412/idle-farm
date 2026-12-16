@@ -1,25 +1,31 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  giftAllManagers, giftAllProtectedItems, giftManager, managerDailyCap, managerGiftRemaining, managerIds,
-  managerStatus, planGiftAll, quoteGiftAll, quoteManagerGift,
-} from '../src/game/managers.js';
-import { marketUnitPrice, newWorld } from '../src/game/world.js';
-import { decodeWorldRecord, encodeWorldRecord } from '../src/platform/world-save.js';
+  giftAllManagers, giftAllProtectedItems, giftManager, managerAffinityThreshold, managerDailyAffinityCap,
+  managerDailyCap, managerGiftRemaining, managerIds, managerStatus, planGiftAll, quoteGiftAll, quoteManagerGift,
+} from '../src/game/managers.ts';
+import { marketUnitPrice, newWorld } from '../src/game/world.ts';
+import { decodeWorldRecord, encodeWorldRecord } from '../src/platform/world-save.ts';
 
 const today = new Date(2026, 10, 23, 12).getTime();
 
-function giftingWorld({ budget = 100_000_000n, inventory = {} } = {}) {
+// The estate manager's level raises every role's daily cap. Starting the estate manager at level 1
+// keeps one cap through a whole plan (level 2 is out of reach of one day's gain), so these tests
+// check the planning rules; the cap raised mid-plan has its own test below.
+function giftingWorld({ budget = 100_000_000n, inventory = {}, estateAffinity = managerAffinityThreshold(1) } = {}) {
   const world = newWorld(today);
   world.productionValue = 100_000_000n;
-  world.stats.warehouseRevenue = budget;
+  world.stats.revenue = budget;
   world.inventory = { ...inventory };
+  world.managers.roles.estate.affinity = estateAffinity;
   return world;
 }
 
 test('cap mode gives wishes first and the fewest pieces that reach every daily cap', () => {
   const world = giftingWorld({ inventory: { C02: 10_000n, C03: 100_000n } });
   world.managers.roles.field.wants = ['C02'];
+  const dailyCap = managerDailyAffinityCap(world);
+  assert.equal(dailyCap, managerDailyCap + 1_500n);
   const plan = planGiftAll(world, 'cap');
   assert.deepEqual([plan[0].id, plan[0].itemId], ['field', 'C02']);
   assert.ok(plan.slice(1).every((gift) => gift.itemId === 'C03' && gift.id !== 'field'));
@@ -30,13 +36,14 @@ test('cap mode gives wishes first and the fewest pieces that reach every daily c
   const shown = quoteGiftAll(world, plan);
   for (const gift of plan) {
     assert.equal(typeof gift.count, 'bigint');
-    assert.equal(quoteManagerGift(world, gift.id, gift.itemId, gift.count).gain, managerDailyCap);
+    assert.equal(quoteManagerGift(world, gift.id, gift.itemId, gift.count).gain, dailyCap);
     if (gift.count > 1n) {
-      assert.ok(quoteManagerGift(world, gift.id, gift.itemId, gift.count - 1n).gain < managerDailyCap);
+      assert.ok(quoteManagerGift(world, gift.id, gift.itemId, gift.count - 1n).gain < dailyCap);
     }
   }
+  assert.equal(shown.dailyCap, dailyCap);
   for (const id of managerIds) {
-    assert.deepEqual([shown.roles[id].before, shown.roles[id].after], [0n, managerDailyCap]);
+    assert.deepEqual([shown.roles[id].before, shown.roles[id].after], [0n, dailyCap]);
     assert.equal(shown.roles[id].wanted, id === 'field');
   }
   assert.equal(shown.remainingAfter, managerGiftRemaining(world) - shown.value);
@@ -46,8 +53,8 @@ test('cap mode gives wishes first and the fewest pieces that reach every daily c
   const result = giftAllManagers(world, shown.gifts);
   assert.equal(result.value, shown.value);
   assert.deepEqual(result.roles.map(({ id }) => id), [...managerIds]);
-  assert.deepEqual(result.roles.find(({ id }) => id === 'field'), { id: 'field', wanted: true, gain: managerDailyCap });
-  assert.ok(managerIds.every((id) => managerStatus(world, id).dailyGain === managerDailyCap));
+  assert.deepEqual(result.roles.find(({ id }) => id === 'field'), { id: 'field', wanted: true, gain: dailyCap });
+  assert.ok(managerIds.every((id) => managerStatus(world, id).dailyGain === dailyCap));
   assert.equal(world.inventory.C02, 10_000n - plan[0].count);
   assert.deepEqual(planGiftAll(world, 'cap'), []);
 });
@@ -72,11 +79,24 @@ test('all mode keeps the caps and spends the rest at the highest return rate', (
   const all = quoteGiftAll(world, planGiftAll(world, 'all'));
   assert.ok(all.value > capped.value);
   assert.ok(all.remainingAfter < marketUnitPrice(world, 'C03'));
-  for (const id of managerIds) assert.equal(all.roles[id].after, managerDailyCap);
+  for (const id of managerIds) assert.equal(all.roles[id].after, managerDailyAffinityCap(world));
   // Equal return rates fall back to managerIds order.
   assert.ok(all.roles[managerIds[0]].value > capped.roles[managerIds[0]].value);
   for (const id of managerIds.slice(1)) assert.equal(all.roles[id].value, capped.roles[id].value);
   assert.deepEqual(planGiftAll(world, 'unknown'), []);
+});
+
+test('an estate level-up during the plan raises every cap and the plan continues to the new cap', () => {
+  const world = giftingWorld({ inventory: { C03: 100_000n }, estateAffinity: 0n });
+  assert.equal(managerDailyAffinityCap(world), managerDailyCap);
+  const shown = quoteGiftAll(world, planGiftAll(world, 'cap'));
+  const raised = managerDailyCap + 1_500n;
+  assert.equal(shown.dailyCap, raised);
+  for (const id of managerIds) assert.equal(shown.roles[id].after, raised);
+  assert.ok(giftAllManagers(world, shown.gifts));
+  assert.equal(managerDailyAffinityCap(world), raised);
+  assert.ok(managerIds.every((id) => managerStatus(world, id).dailyGain === raised));
+  assert.deepEqual(planGiftAll(world, 'cap'), []);
 });
 
 test('a changed quote rejects the whole gift without committing any piece', () => {

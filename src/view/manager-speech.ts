@@ -1,4 +1,4 @@
-import { getLocale, localeTypography } from '../i18n/index.js';
+import { getLocale, localeTypography } from '../i18n/index.ts';
 
 const glyphIntervalMs = 45;
 const readTimeMs = 3000;
@@ -23,7 +23,7 @@ function speechGlyphs(text, emphasis) {
     }
   }
   let offset = 0;
-  const segments = segmenter?.segment(text) ?? Array.from(text, (segment) => {
+  const segments = segmenter?.segment(text) ?? Array.from(text, (segment: any) => {
     const index = offset;
     offset += segment.length;
     return { segment, index };
@@ -83,7 +83,7 @@ export function createManagerSpeechQueue(role, gender) {
   // With `endsAt` the reply is timed by real time from `startsAt`: typing position follows the
   // clock whether or not it is visible, and the reply ends at `endsAt` even while hidden.
   // Without `endsAt` it types and holds only while visible.
-  function enqueue(line, { complete = false, startsAt, endsAt } = {}) {
+  function enqueue(line, { complete = false, startsAt, endsAt }: any = {}) {
     reply = entry(line, 3);
     if (endsAt !== undefined) Object.assign(reply, { complete, startsAt, endsAt, silentNext: false });
     chooseActive();
@@ -188,7 +188,7 @@ function groupForLineBreak(glyphs) {
 // 'word' line breaking: one token per word of the current language; opening marks join the next word and
 // closing marks the previous one, as in groupForLineBreak.
 function groupWordsForLineBreak(glyphs) {
-  const segments = wordSegmenter(getLocale())?.segment(glyphs.map((glyph) => glyph.text).join(''));
+  const segments: any = wordSegmenter(getLocale())?.segment(glyphs.map((glyph) => glyph.text).join(''));
   if (!segments) return glyphs.map((glyph) => [glyph]);
   const tokens = [];
   let beginning = [];
@@ -203,7 +203,7 @@ function groupWordsForLineBreak(glyphs) {
       index += 1;
     }
     if (!word.length) continue;
-    const marks = Array.from(segment);
+    const marks: any[] = Array.from(segment);
     if (marks.every((mark) => openingMarks.includes(mark))) beginning.push(...word);
     else if (tokens.length && !beginning.length && marks.every((mark) => closingMarks.includes(mark))) tokens.at(-1).push(...word);
     else {

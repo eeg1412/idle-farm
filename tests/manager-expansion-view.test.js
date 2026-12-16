@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { newWorld, catalog } from '../src/game/world.js';
-import { marketUnitPrice } from '../src/game/market.js';
-import { managerCharacters } from '../src/view/manager-dialogue.js';
-import { inventoryEstimate, productionSummary } from '../src/view/management-records.js';
-import { gameHash, parseGameHash } from '../src/view/navigation.js';
+import { newWorld, catalog } from '../src/game/world.ts';
+import { marketUnitPrice } from '../src/game/market.ts';
+import { managerCharacters } from '../src/view/manager-dialogue.ts';
+import { inventoryEstimate, productionSummary } from '../src/view/management-records.ts';
+import { gameHash, parseGameHash } from '../src/view/navigation.ts';
 
 test('all appearances have a stable name and ten distinct replies for each event', () => {
   const names = [];

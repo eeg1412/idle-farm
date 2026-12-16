@@ -1,20 +1,20 @@
-import { catalog, facilityOffer, stationRequirements } from '../game/world.js';
-import { marketRate } from '../game/market.js';
-import { merchantStatus } from '../game/merchant.js';
-import { expeditionStatus } from '../game/expedition.js';
-import { hasDeliverableOrder } from '../game/orders.js';
+import { catalog, facilityOffer, stationRequirements } from '../game/world.ts';
+import { marketRate } from '../game/market.ts';
+import { merchantStatus } from '../game/merchant.ts';
+import { expeditionStatus } from '../game/expedition.ts';
+import { hasDeliverableOrder } from '../game/orders.ts';
 import {
   giftAllProtectedItems, managerDailyAffinityCap, managerGiftLimit, managerGiftRemaining, managerIds,
   managerPassiveSummary, managerRewardLevelCap, managerStatus, planGiftAll, quoteGiftAll,
   quoteManagerGift,
-} from '../game/managers.js';
-import { managerCharacters } from './manager-dialogue.js';
-import { managerTutorial, managerUpgradeMessages, managerResearchHelp, managerContextHelp } from './manager-help.js';
-import { robotCharacterHelpCopy } from './manager-help-text.js';
-import { compact } from './numbers.js';
-import { getLocale, t, tList } from '../i18n/index.js';
-import { itemName } from '../i18n/game-text.js';
-import { pageLabel } from '../i18n/nav-text.js';
+} from '../game/managers.ts';
+import { managerCharacters } from './manager-dialogue.ts';
+import { managerTutorial, managerUpgradeMessages, managerResearchHelp, managerContextHelp } from './manager-help.ts';
+import { robotCharacterHelpCopy } from './manager-help-text.ts';
+import { compact } from './numbers.ts';
+import { getLocale, t, tList } from '../i18n/index.ts';
+import { itemName } from '../i18n/game-text.ts';
+import { pageLabel } from '../i18n/nav-text.ts';
 
 export const managerPages = {
   任务: 'tasks', 经营: 'estate', 畜牧: 'livestock', 田地: 'field', 矿洞: 'mine', 鱼塘: 'fish',
@@ -211,7 +211,7 @@ async function receiveGift(page, panel, status, inCard = false) {
   if (!status.claim) return;
   const result = await panel.action('claimManagerGift', status.claim);
   if (!result || result === true) return;
-  // Capsules beyond the holding cap stay ready; main.js shows the holding-limit notice.
+  // Capsules beyond the holding cap stay ready; main.ts shows the holding-limit notice.
   const received = result.items.map(({ itemId, count }) => ({ icon: itemId, label: itemName(itemId), count }));
   if (result.capsules?.added > 0n) received.push({ icon: 'time-capsule', label: t('managers.returns.capsule'), count: result.capsules.added });
   if (!received.length) return;
@@ -312,7 +312,7 @@ export function managerInfo(page, id, { inCard = false } = {}) {
 
 function giftChoices(world, status) {
   const wanted = new Set(status.wants);
-  return Object.entries(world.inventory).flatMap(([id, inventory]) => {
+  return Object.entries(world.inventory).flatMap(([id, inventory]: [string, any]) => {
     const item = catalog.items[id];
     if (!item || inventory <= 0n) return [];
     const limit = managerGiftLimit(world, id);
@@ -365,7 +365,7 @@ function giftPicker(page, opener, id, inCard = false) {
 // without 「重新选择」, and closing it returns to where it was opened; otherwise the picker opens.
 // After a completed gift, `onThanks` receives the usual thank-you line ({ text, expression })
 // instead of a banner reply.
-export function openManagerGift(opener, id, { itemId, onThanks } = {}) {
+export function openManagerGift(opener, id, { itemId, onThanks }: any = {}) {
   const page = { currentWorld: opener.currentWorld, queueManagerSpeech: (role, gender, line) => onThanks?.(line) };
   const status = itemId && managerGiftRemaining(opener.w) > 0n ? managerStatus(opener.w, id) : null;
   const item = status && giftChoices(opener.w, status).find((choice) => choice.id === itemId && choice.maximum > 0n);
@@ -380,13 +380,13 @@ function sameGiftQuote(a, b) {
 // `fixed`: opened for one chosen item without the picker underneath, so 「重新选择」 is not shown.
 function giftQuantity(page, picker, id, item, inCard, fixed = false) {
   const quote = (world, count) => quoteManagerGift(world, id, item.id, count);
-  const state = { count: 1n, checked: quote(picker.w, 1n), revised: false };
+  const state: any = { count: 1n, checked: quote(picker.w, 1n), revised: false };
   const percentOf = (count, maximum) => maximum > 0n ? Number((count * 100n + maximum - 1n) / maximum) : 100;
   const countAt = (percent, maximum) => {
     const proportional = maximum * BigInt(percent) / 100n;
     return proportional > 0n ? proportional : 1n;
   };
-  const choose = (panel, count, percent) => {
+  const choose = (panel, count, percent?) => {
     state.count = count;
     state.percent = percent;
     state.checked = quote(panel.currentWorld(), count);
@@ -600,7 +600,7 @@ function giftAllUsage(world, gifts) {
   let value = 0n;
   for (const { itemId, count } of gifts) {
     if (count <= 0n) continue;
-    value += count * cachedGiftLimit(world, itemId).unitPrice;
+    value += (count as bigint) * cachedGiftLimit(world, itemId).unitPrice;
     pieces.set(itemId, (pieces.get(itemId) ?? 0n) + count);
   }
   return { pieces, value };
@@ -608,7 +608,7 @@ function giftAllUsage(world, gifts) {
 
 // Pieces of an item left for one role after other planned gifts of the same item (stock only).
 function giftAllStock(world, usage, own, itemId) {
-  const stock = cachedGiftLimit(world, itemId).available - ((usage.pieces.get(itemId) ?? 0n) - own);
+  const stock: bigint = cachedGiftLimit(world, itemId).available - (((usage.pieces.get(itemId) ?? 0n) as bigint) - own);
   return stock > 0n ? stock : 0n;
 }
 
@@ -635,7 +635,7 @@ function fitGiftAllPlan(world, gifts) {
     const limit = stock < byBudget ? stock : byBudget;
     if (gift.count > limit) gift.count = limit > 0n ? limit : 0n;
     used.set(gift.itemId, (used.get(gift.itemId) ?? 0n) + gift.count);
-    value += gift.count * unitPrice;
+    value += (gift.count as bigint) * unitPrice;
   }
 }
 
@@ -774,7 +774,7 @@ function giftAllRole(opener, state, id) {
     }
     const protectedItems = giftAllProtectedItems(world);
     const wanted = new Set(status.wants);
-    const choices = Object.entries(world.inventory).flatMap(([itemId, inventory]) => {
+    const choices = Object.entries(world.inventory).flatMap(([itemId, inventory]: [string, any]) => {
       const item = catalog.items[itemId];
       if (!item || inventory <= 0n || protectedItems.has(itemId) || mine.some((gift) => gift.itemId === itemId)) return [];
       // Listed by stock so the list keeps its rows (and height) when the shared allowance runs out;

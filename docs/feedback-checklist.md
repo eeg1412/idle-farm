@@ -2,6 +2,46 @@
 
 按实际源码接入、构建和交付结果维护；未运行的验收不得记为通过。用户重新报告的问题应重新打开。
 
+## 2026-12-15 清理二维遗留代码与规范
+
+用户要求：全面改用 three.js、源码转 TS、删除废弃的 JS、按「不再绘制二维产线动画」调整 skill 与规范。资源文件禁止删除，只删不用的代码。用户已授权测试、构建与预览。本节记录第一阶段（删废弃代码、改规范）；去 PixiJS 与转 TS 另列。
+
+- [x] 生产页不再显示 `public/art/scene-<ID>.webp`：设施升级弹窗配图改为该格产线的三维实时画面，来源摘要卡片改用物品小图标。图片文件保留。
+- [x] 删除入口不可达的 `src/view/farm.js`、`src/game/state.js`、`src/game/tasks.js`、`src/platform/save.js`、`src/view/mining-animation.js`、`src/view/tiny-livestock-animation.js`。
+- [x] 删除二维地图与二维产线动画的运行时死代码 29 个文件约 9,700 行；三维地图仍在用的部分迁入 `src/harbor`（`routine.ts`、`task-guide.ts`、`day-cycle.ts`、`weather.ts`、`conveyor-schedule.ts`、`livestock-layout.ts`、`mining-timing.ts`、`crop-surface.ts`），函数体未改；下线 `#/estate-layout` 编辑器；删除白下载的云图与传给海港但未读取的选项；`@pixi/3d` 已移出依赖。`npm run build` 通过；`engines` 改为 Node ≥22.18（原生加载 `.ts`）。
+- [x] 空设施场景图（`scene-empty-*` 与天气变体）绘制链已无入口，代码删除，图片保留。
+- [x] 删除编辑器与二维地图专用的孤儿语言词条（`estate.sites`、`estate.status`、`estate.editor`、`boot.document.editorTitle`），12 种语言 estate 与 boot 键集合一致；文件头注释改为现行使用位置。
+- [x] 删除只服务二维动画素材与二维地图的 21 个 `.mjs` 脚本、3 个 `.py` 脚本和 4 个测试；`export-mining-art.mjs` 只保留图标导出；`art:check` 只保留物品图标、选择图、作物采收分类、极小牲畜三维站位与鱼分类检查，`node scripts/check-facility-art.mjs` 通过；`package.json` 删除 `art:fish`、`art:livestock` 与 `@pixi/3d`。
+- [x] 构建清单（`runtimeAssetPaths`）不再要求二维动画素材与 `scene-<ID>`；仍校验图标、管理员背景与立绘、气球、开场与任务插图。
+- [x] 牲畜与鱼选择图改为独立源图导出 `scripts/export-choice-icons.mjs`（源图 `assets/source/art/choices/<kind>-<ID>.png`，登记 `registration.json`），沿用原牲畜与鱼各自的缩放和 WebP 参数，不再依赖二维动画帧；现有 65 张未改动，`art:check` 通过。新登记分支的哈希校验待首张真实新源图导出后验证（未验证）。
+- [x] 规范与 skill 改为三维现行设定（AGENTS.md、development.md「三维产线」、assets.md、ui/pages/estate.md 按三维海港重写、qa.md、performance.md、architecture.md 等；farm-crops、farm-livestock、farm-fish 三个 skill 删除并入 farm-content 的「三维产线登记」）：新增作物、牲畜、鱼、矿物必交三维登记数据；停交二维动画素材；鱼栖息地与体型、作物采收方式改为独立维护的三维登记数据；删除三维未实现的二维效果条款；缺三维登记数据报错，不回退。
+- [x] 三维登记数据迁出二维导出链：新建 `src/content/harbor-crops.json`（87 项采收方式）与 `harbor-fish.json`（33 项栖息地与体型），海港与 `art:check` 改读新文件；作物、鱼登记，鱼鳞色、牲畜毛色、矿石颜色缺失时抛错（空矿洞未选配方时的灰色矿堆是空设施外观，保留）；新增 `tests/harbor-catalog.test.js` 对 C/L/F/M/I/P 全目录逐 ID 生成模型，8 项通过，`art:check` 通过。旧 `fish-visuals.json` 已无引用，文件保留。
+- [x] 改动前基线：`npm test` 305 项中 55 项失败。只读分析归为 15 组：44 项为玩法与界面按文档改版后测试未同步，11 项为测试基础设施问题（Windows 盘符大小写导致测试与 Vite 各持一份 three、Service Worker 测试桩过时）；未发现产品缺陷。按现行设计只改测试修复，现已按现行设计只改测试修复；`harbor-lines` 改用真实路径作 Vite 根目录，消除盘符大小写造成的 three 双实例。全量 `npm test` 289 项全部通过，`npm run build` 通过。
+- [x] 文档冲突：`docs/game-design.md` 品质系列成就名称按语言包同步为「研究 N 次」。
+- [x] 经营改良统计按现行代码 `techDefinitions` 同步（用户决定文档按代码现状更新）：AGENTS.md 改为 45 项、满级 2,987 级、229,658,281 高级研发点，分十组，写明六项扩建各 100 级（费用 `500+25×(k−1)²`）、料坊提速与工房提速各 50 级、四行业各 7 项；开发模式改为「45 项经营改良升至各自上限（共 2,987 级）」并按扩建等级差额追加空闲产线；`docs/architecture.md` 同步为 45 项。原 38 项为扣除 6 项扩建与工房提速后的子集（2,337 级、174,770,841 点）。代码与数值未改。`docs/ui/qa.md` 紧凑筛选检查范围去掉「经营改良」分组筛选（代码 `research-page.ts` 对其 `compact: !efficiency`）；`docs/verification.md` 的「33 项、1474 级旧回执」为矿业验收覆盖记录，保留。
+
+### 第二阶段 · 源码转 TypeScript（宽松）
+
+- [x] 项目根新增宽松 `tsconfig.json`（不开 strict，`erasableSyntaxOnly` 保证 Node 原生加载，`types` 含 `vite/client`）、开发依赖 `typescript@5.9` 与 `npm run typecheck`。
+- [x] `src` 下 313 个文件由 `.js` 改为 `.ts`（含 12 语言 252 个语言包），全仓库 import 路径同步（src、tests、scripts、vite.config、index.html、语言包动态入口）；只加类型标注与可选参数标记，海港 10 个类的参数属性改为显式字段，运行行为不变。`typecheck` 0 错误，`npm test` 306 项通过，`content:check`、`art:check`、`build`、`build-dev` 通过，dist 文件名与数量和改动前一致、语言分块哈希不变。保持 `.js`：`main.js`、`site-service-worker.js`（构建时按源码文本拼入 `sw.js`）与 8 个 PixiJS 界面文件，去 PixiJS 后再转。浏览器实机未验证。
+- [x] 长期文档与 skill 中的 `.js` 路径同步为 `.ts`（16 个文件 124 处；历史记录与 `harbor-delivery.md` 反馈表原文不改）。
+
+### 第三阶段 · 去 PixiJS（界面迁移到 three.js）
+
+- [ ] 方案：`src/gl-ui/` 实现 PixiJS 8.23 子集兼容层（移植 Pixi MIT 源码的文字度量、矢量细分、事件分发），three.js 渲染；首发保留界面与海港两块画布；界面代码只改 import。验证为场景树 JSON 一致、命中网格一致、像素差在阈值内。
+- [x] P1 核心节点树、数学、纹理与资源加载：`src/gl-ui/core`、`assets.ts`、`sources.ts`，17 项与 pixi.js 8.23 逐值差分测试通过。
+- [x] P2 矢量图形、P3 文字、P5 事件：分别移植 Pixi 8.23 的细分、文字度量与事件分发；gl-ui 差分测试共 54 项通过。
+- [x] P0 别名：13 个界面文件改从 `#ui-backend` 导入，vite 按 `UI_BACKEND=pixi|three` 切换（默认 pixi），Node 与类型检查经 package.json `imports` 与 tsconfig `paths` 指向 pixi；默认构建产物逐文件一致，测试 343 项通过。
+- [x] P4 渲染器与应用外壳：`src/gl-ui/render/*`（Ticker、批处理、着色器、模板遮罩、Renderer）与 `app.ts`；context 丢失恢复与 ImageSource 纹理 GC；浏览器 12 个场景与 pixi 像素一致（文字最大通道差 1/255），测试 62 项通过。待定：文字纹理池不收缩、无 Text/Graphics 逐节点 GC。
+- [x] P8 海港桥接复核：line-cards、decoration-cards、interface、production-floats、task-guide 五个文件在 gl-ui 下行为一致，无需改动；产线卡跨行局部上传性能差异另行修补（C1）。
+- [x] P10 剩余 JS 转 TS：main、canvas-ui、research-tree、loading-screen、onboarding-overlay、estate-manager-wish、estate-surprise、scene-weather、language-picker 改为 `.ts`，仅加类型注解；`site-service-worker.js` 因拼接进 sw.js 保持 `.js`。构建产物逐字节一致，tsc 0 错误，测试 351 项通过。
+- [x] gl-ui 核心、矢量、文字、事件 4 个测试改为与 pixi.js 8.23.0 黄金数据（`tests/fixtures/gl-ui/`，约 7.5 MB）比较，54 项不依赖 pixi 通过；7 个变异体下与原差分测试失败集合一致。
+- [x] C1 产线卡跨行局部上传：`BufferImageSource` 记录纹素范围，绘制时按 pixi `getTexelRangeRects` 拆成至多 3 个矩形上传，8 行图集更新 3 行时上传量为整张 3/8，与 pixi 相同，画面逐像素一致。差异：上传推迟到该纹理下次绘制，两次绘制间的多次更新合并为并集上传（现有调用方每次发布从 0 开始的整段，画面不受影响）。
+- [x] P7 浏览器 A/B 对比：4 视口 × DPR 1/2 × zh-CN/en-US/ja-JP/hi-IN × 8 步骤（首页、订单滑入动效、存档 Dialog、田地产线卡、订单、研究、设置、装饰选择）共 256 步，pixi 对 three（GPU）全部通过：场景树与 4px 命中网格完全一致，超容差像素最大 0.0006%（限值 0.3%），模糊后最大 0.0013%（限值 0.05%），差异为边缘抗锯齿像素。pixi 对 pixi 自检场景树与命中网格全部一致；SwiftShader 已跑部分逐像素一致，完整矩阵未跑完（约 3 小时）。真机 GPU 与移动端未验证。
+- [x] P9 切换到 gl-ui 并删除 pixi.js：13 个界面文件直接从 `src/gl-ui/index.ts` 导入，P0 的 `#ui-backend` 别名、`UI_BACKEND`、package.json `imports`、tsconfig `paths` 与 A/B 工具 `scripts/ui-compare/` 均已删除；`tests/gl-ui-render.test.js` 改为黄金数据；两份 Color 合并为 `src/gl-ui/color/Color.ts`；新增 `src/gl-ui/THIRD_PARTY_LICENSES.md` 并在构建时输出到 dist。JS 分块 37→16，JS 总量减少 444,629 字节（7.6%），预缓存条目 35→18。tsc 0 错误，测试 353 项通过，build、build-dev、content:check、art:check 成功，横竖屏冒烟与开发发放正常。AGENTS.md、README、架构、性能、界面文档与 farm-canvas skill 已按 gl-ui 改写，技术栈改为 TypeScript。
+- [x] 第三阶段完成，未验证：移动端与其他 GPU 驱动；SwiftShader 下 pixi 对 pixi 完整自检未跑完。文字纹理池不收缩、Text/Graphics 无逐节点 GC 按用户决定暂不处理。
+- [x] three.js 许可原文随构建输出为 `dist/three-LICENSE.txt`；开发测试发放提示改从语言包 `boot.toast.developmentGranted` 读取（12 种语言）。
+
 ## 2026-12-15 重开 · 宽屏读取页与角色区
 
 - [x] `loading-layout.js` 的 `overlayRegions` 分开设置 LOGO 和进度位置，宽屏 LOGO 在左，进度条和进度文字以整屏中线定位。读取与离线恢复共用该布局，保留竖屏构图、读取状态和原背景。
@@ -1285,7 +1325,7 @@ Sites v55 `344fc6d` 后改为上图标、下文字的入口网格，并将「首
 
 ### 摆放编辑器
 
-独立画布 `#/estate-layout` 使用当前庄园场景和十座建筑。可拖动与缩放，按当前草稿导出 JSON，供接收布局后修改首页。操作与格式见[庄园首页](ui/pages/estate.md#摆放编辑器)。
+独立画布 `#/estate-layout` 使用当前庄园场景和十座建筑。可拖动与缩放，按当前草稿导出 JSON，供接收布局后修改首页。2026-12-15 随二维地图一并下线，见「2026-12-15 清理二维遗留代码与规范」。
 
 ## 2026-11-18：矿业三类与四类商品
 

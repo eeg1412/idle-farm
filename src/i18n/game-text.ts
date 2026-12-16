@@ -1,7 +1,7 @@
 // Display text for IDs and internal values produced by the logic layer (src/game).
 // The logic layer keeps only IDs; every page reads names through these functions.
-import { hasText, t } from './index.js';
-import { compact } from '../view/numbers.js';
+import { hasText, t } from './index.ts';
+import { compact } from '../view/numbers.ts';
 
 // Internal source / branch values (kept as-is in src/game) → locale keys.
 const sourceKeys = {

@@ -1,9 +1,9 @@
-import { catalog } from '../game/world.js';
-import { purchasedTechLevels, techTotalLevels } from '../game/advancement.js';
-import { marketUnitPrice } from '../game/market.js';
-import { compact } from './numbers.js';
-import { canDeliverOrder, highBudgetHours, orderReplacementLimit } from '../game/orders.js';
-import { t } from '../i18n/index.js';
+import { catalog } from '../game/world.ts';
+import { purchasedTechLevels, techTotalLevels } from '../game/advancement.ts';
+import { marketUnitPrice } from '../game/market.ts';
+import { compact } from './numbers.ts';
+import { canDeliverOrder, highBudgetHours, orderReplacementLimit } from '../game/orders.ts';
+import { t } from '../i18n/index.ts';
 
 const silent = { muted: true, fontSize: 14 };
 const money = (value) => t('management.units.coins', { amount: compact(value ?? 0n) });
@@ -13,7 +13,7 @@ const inventoryEstimates = new WeakMap();
 export function inventoryEstimate(world) {
   const cached = inventoryEstimates.get(world);
   if (cached) return cached.value;
-  const value = Object.entries(world.inventory).reduce((total, [id, amount]) =>
+  const value = Object.entries(world.inventory).reduce((total: bigint, [id, amount]: [string, any]) =>
     total + (catalog.items[id] ? amount * marketUnitPrice(world, id) : 0n), 0n);
   inventoryEstimates.set(world, { value });
   return value;
@@ -74,7 +74,7 @@ export function renderStatistics(ui) {
   } else {
     ui.detailRows([
       { label: t('management.statistics.lifetimeValue'), value: money(world.lifetimeProductionValue) },
-      { label: t('management.statistics.producedCount'), value: count(Object.values(world.stats.produced).reduce((sum, value) => sum + value, 0n)) },
+      { label: t('management.statistics.producedCount'), value: count((Object.values(world.stats.produced) as any[]).reduce((sum, value) => sum + value, 0n)) },
       { label: t('management.statistics.lifetimeRevenue'), value: money(world.stats.lifetimeRevenue) },
       { label: t('management.statistics.soldCount'), value: count(world.stats.sold) },
       { label: t('management.statistics.ordersCompleted'), value: count(world.stats.ordersCompleted) },

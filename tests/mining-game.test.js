@@ -3,19 +3,19 @@ import assert from 'node:assert/strict';
 import { IDBFactory } from 'fake-indexeddb';
 import {
   rate, researchOffer, techDefinitions, techOffer, techTotalLevels, upgradeTech,
-} from '../src/game/advancement.js';
-import { objectives, settleTaskRewards, taskResearchPointRewards } from '../src/game/objectives.js';
-import { drawQuality, qualityDrawOffer } from '../src/game/quality.js';
+} from '../src/game/advancement.ts';
+import { objectives, settleTaskRewards, taskResearchPointRewards } from '../src/game/objectives.ts';
+import { drawQuality, qualityDrawOffer } from '../src/game/quality.ts';
 import {
   advanceWorld, arrangeStation, assignFacility, assignProductionBatch, batchUpgradeOffer,
   buyFacility, buyStation, catalog, clearStation, facilityOffer, facilitySnapshotOutput,
   farmSaleOffer, forecastHourlyProduction, newWorld, quantity, sellFarm, stationMultiplier,
   stationRequirements, upgradeFacility, upgradeProductionBatch, upgradeStation, updateWorldWallTime,
-} from '../src/game/world.js';
+} from '../src/game/world.ts';
 import {
   decodeWorldRecord, encodeWorldRecord, openWorldSave, readWorldSave, writeWorldSave,
-} from '../src/platform/world-save.js';
-import { createSaveTransfer } from '../src/platform/save-transfer.js';
+} from '../src/platform/world-save.ts';
+import { createSaveTransfer } from '../src/platform/save-transfer.ts';
 
 const miningIds = Object.keys(catalog.items).filter((id) => ['M', 'IM', 'PM'].includes(catalog.items[id].kind));
 const fundedWorld = () => {
@@ -179,8 +179,8 @@ test('mining tech keeps the six water-sector budgets, prerequisites and combined
 });
 
 test('mining recipes unlock only through research draws that match single and bulk draws', () => {
-  // 30 ores, 36 intermediates and 83 mining products.
-  assert.equal(miningIds.length, 149);
+  // 35 ores, 41 intermediates and 95 mining products.
+  assert.equal(miningIds.length, 171);
   const world = fundedWorld();
   world.unlocked = world.unlocked.filter((id) => id !== 'IM13');
   // Research quotes only report prerequisites; recipes cost no coins.

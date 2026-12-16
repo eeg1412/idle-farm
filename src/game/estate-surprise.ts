@@ -1,8 +1,8 @@
-import { accountRandom } from './account-random.js';
-import { advanceSingleProductionSlot, capsuleKinds, grantCapsules } from './capsules.js';
-import { recordDailyEvent } from './daily-task-pool.js';
-import { localCalendarDay, validCalendarDay } from './market.js';
-import { advanceWorld, settleProduction } from './world.js';
+import { accountRandom } from './account-random.ts';
+import { advanceSingleProductionSlot, capsuleKinds, grantCapsules } from './capsules.ts';
+import { recordDailyEvent } from './daily-task-pool.ts';
+import { localCalendarDay, validCalendarDay } from './market.ts';
+import { advanceWorld, settleProduction } from './world.ts';
 
 export const estateSurpriseDailyCap = 6;
 export const estateSurpriseCooldownMinMs = 600_000;

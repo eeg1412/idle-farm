@@ -1,7 +1,7 @@
 // 逻辑层（src/game）条目的显示文字：任务与成就标题、条件（objective、daily，键为 ID）、
 // 永久经营改良名称（tech，键为改良 key）、改良效果标签（techEffect）与单位（techUnit，键为
 // techOffer().effect 的 effectKey／unit）、来源与任务分支分类名称（source）。
-// 由 src/i18n/game-text.js 读取；逻辑层只保存 ID 与内部值，不读取本文件。
+// 由 src/i18n/game-text.ts 读取；逻辑层只保存 ID 与内部值，不读取本文件。
 // 上限按 320 逻辑像素竖屏计算：任务卡片文字区约 180px（页宽 304 − 卡片内边距 20 − 配图 88 − 间距 16），
 // 标题 22px、条件 15px；大地图任务气泡宽 128px、12px 字，扣除边距与前缀「任务 · 」后约 72px；
 // 改良节点卡宽 110px（文字区 102px）、14px 字、2 行。

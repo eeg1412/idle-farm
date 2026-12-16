@@ -1,11 +1,11 @@
-import { merchantProductionGate, merchantSalesGate, merchantStatus, merchantTradeOffer } from '../game/merchant.js';
-import { managerStatus } from '../game/managers.js';
-import { expeditionStatus } from '../game/expedition.js';
-import { expeditionRewardReady, renderMerchantExpedition } from './merchant-expedition.js';
-import { compact } from './numbers.js';
-import { t } from '../i18n/index.js';
-import { itemName } from '../i18n/game-text.js';
-import { pageLabel } from '../i18n/nav-text.js';
+import { merchantProductionGate, merchantSalesGate, merchantStatus, merchantTradeOffer } from '../game/merchant.ts';
+import { managerStatus } from '../game/managers.ts';
+import { expeditionStatus } from '../game/expedition.ts';
+import { expeditionRewardReady, renderMerchantExpedition } from './merchant-expedition.ts';
+import { compact } from './numbers.ts';
+import { t } from '../i18n/index.ts';
+import { itemName } from '../i18n/game-text.ts';
+import { pageLabel } from '../i18n/nav-text.ts';
 
 const compactRow = { compact: true };
 const note = { fontSize: 13, muted: true };
@@ -72,7 +72,7 @@ function openQuantity(ui, side, id) {
   ui.refresh();
 }
 
-function setQuantity(ui, editor, count, percent) {
+function setQuantity(ui, editor, count, percent?) {
   if (!ui.isActive() || ui.local.editor !== editor) return;
   const offer = merchantTradeOffer(ui.currentWorld(), editor.side, editor.id, count);
   delete editor.preview;

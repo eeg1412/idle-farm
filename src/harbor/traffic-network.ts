@@ -1,4 +1,4 @@
-import { district } from '../game/harbor-land.js'
+import { district } from '../game/harbor-land.ts'
 
 // Existing east/west roads, from the waterfront wings to the back of town.
 // The forest, paving, portals and journeys all use these same coordinates.

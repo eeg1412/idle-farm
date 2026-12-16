@@ -1,6 +1,6 @@
 import loadingScenes from '../content/loading-scenes.json' with { type: 'json' };
 
-// Pure geometry shared by the Pixi opening overlay and static CG reviews.
+// Pure geometry shared by the canvas opening overlay and static CG reviews.
 export const LOADING_ART_VERSION = 'solo-scenes-v1';
 export const LOADING_LAYOUT_VERSION = 'solo-cover-responsive-v3';
 export const LOADING_SCENE_BOUNDS = Object.freeze({ x: 0, y: 0, width: 1024, height: 1536 });
@@ -34,7 +34,7 @@ function overlayRegions({ x = 0, width, height, inset }, usableHeight) {
     barSpan: Math.min(span, progressSpan), cropClearance: narrow ? safeWidth : 0 };
 }
 
-export function loadingLayout(viewport, { scene: art, failed = false, problem = false, labelHeight = 20, labelWidth } = {}) {
+export function loadingLayout(viewport, { scene: art, failed = false, problem = false, labelHeight = 20, labelWidth }: any = {}) {
   const { x = 0, y = 0, width, height } = viewport;
   const insetTop = Math.max(0, viewport.inset?.top ?? 0);
   const insetBottom = Math.max(0, viewport.inset?.bottom ?? 0);

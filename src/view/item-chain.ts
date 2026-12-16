@@ -1,7 +1,7 @@
-import { catalog } from '../game/world.js';
-import { compact } from './numbers.js';
-import { t } from '../i18n/index.js';
-import { itemName, sourceLabel } from '../i18n/game-text.js';
+import { catalog } from '../game/world.ts';
+import { compact } from './numbers.ts';
+import { t } from '../i18n/index.ts';
+import { itemName, sourceLabel } from '../i18n/game-text.ts';
 
 const sourceList = (item) => item.sources.map(sourceLabel).join(' · ');
 const pieces = (amount) => t('production.chain.pieces', { amount: compact(amount) });
@@ -31,7 +31,7 @@ function chainNodes(id, needs, unlocked) {
 
 // Full chain: every upstream material plus every item made directly or indirectly from it.
 function fullChainNodes(id, unlocked) {
-  const keys = new Set();
+  const keys = new Set<any>();
   (function visit(key) {
     if (keys.has(key)) return;
     keys.add(key);
@@ -72,7 +72,7 @@ export function showProductionChain(ui, id) {
 
 // Item detail dialog shared by every page; `needs` adds the order's required units
 // while `isCurrent(world)` reports the order as still active.
-export function showItemDetail(ui, id, { needs, isCurrent } = {}) {
+export function showItemDetail(ui, id, { needs, isCurrent }: any = {}) {
   const item = catalog.items[id];
   ui.dialog(itemName(id), (panel) => {
     const orderNeeds = needs && (!isCurrent || isCurrent(panel.w)) ? needs : undefined;

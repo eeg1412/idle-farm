@@ -1,15 +1,15 @@
 // Time capsules (expansion spec 10): an account resource that fast-forwards one building category.
 // The world clock never moves here; only the chosen category's slots are advanced on a virtual
 // timeline and then shifted back so their remaining time reflects the skipped duration.
-import { recordCapsulesSpent } from './daily-task-pool.js';
-import { managerPassiveLevel } from './managers.js';
-import { recordOrderAcquisition, recordOrderProduction } from './orders.js';
-import { productionContributionBatch } from './prestige-ledger.js';
-import { recordProduction } from './production-notices.js';
+import { recordCapsulesSpent } from './daily-task-pool.ts';
+import { managerPassiveLevel } from './managers.ts';
+import { recordOrderAcquisition, recordOrderProduction } from './orders.ts';
+import { productionContributionBatch } from './prestige-ledger.ts';
+import { recordProduction } from './production-notices.ts';
 import {
   completeProductionBatch, deposit, facilityCompletionBonuses, orderedStations, popEvent,
   productionDurationMs, productionRestarter, pushEvent, settleProduction, startFacility,
-} from './world.js';
+} from './world.ts';
 
 export const capsulesPerMinute = 100n;
 export const capsuleUseLimit = 12_000n;
@@ -35,7 +35,7 @@ export function grantCapsules(world, amount) {
   return { added: amount, remaining: 0n };
 }
 
-const copyGroups = (groups) => Object.fromEntries(Object.entries(groups).map(([kind, slots]) =>
+const copyGroups = (groups) => Object.fromEntries(Object.entries(groups).map(([kind, slots]: [string, any]) =>
   [kind, slots.map((slot) => ({ ...slot }))]));
 
 // Enough of a copy for settleProduction and a dry station run: starts replace slot batch/planting/mining

@@ -1,23 +1,21 @@
 import {
   batchUpgradeOffer, catalog, facilityOffer, productionDurationMs, quantity, stationMultiplier, stationOffer,
   stationRequirements, stationUpgradeOffer,
-} from '../game/world.js';
-import { marketRate, marketUnitPrice } from '../game/market.js';
-import { decorationGroups, pendingLines } from '../game/harbor.js';
-import { orderItemTags } from '../game/orders.js';
-import { capsuleStep, capsuleUseLimit, capsuleUseOffer, previewCapsuleUse } from '../game/capsules.js';
-import { hoursLabel, reservePanel } from './management-pages.js';
-import { compact } from './numbers.js';
-import { t } from '../i18n/index.js';
-import { itemName, itemSubject, sourceLabel } from '../i18n/game-text.js';
+} from '../game/world.ts';
+import { marketRate, marketUnitPrice } from '../game/market.ts';
+import { decorationGroups, pendingLines } from '../game/harbor.ts';
+import { orderItemTags } from '../game/orders.ts';
+import { capsuleStep, capsuleUseLimit, capsuleUseOffer, previewCapsuleUse } from '../game/capsules.ts';
+import { hoursLabel, reservePanel } from './management-pages.ts';
+import { compact } from './numbers.ts';
+import { t } from '../i18n/index.ts';
+import { itemName, itemSubject, sourceLabel } from '../i18n/game-text.ts';
 
 // Internal source filter values; shown through sourceLabel.
 const sources = ['全部', '农业', '畜牧', '水产', '矿业'];
 const facilityTabs = { 田地: 'C', 畜牧: 'L', 鱼塘: 'F', 矿洞: 'M' };
 const facilityKinds = new Set(['C', 'L', 'F', 'M']);
 const facilityArtAspects = { C: 1.06, L: 1.11, F: 1.20, M: 1 };
-const emptyFacilityArt = { C: 'scene-empty-field', L: 'scene-empty-barn', F: 'scene-empty-pond', M: 'scene-empty-mine' };
-const emptyFacilityRowArt = (kind) => kind === 'M' ? 'facility-empty-mine' : emptyFacilityArt[kind];
 const stationKinds = new Set(['I', 'P']);
 const emptyStationArt = { I: 'facility-mill', P: 'facility-kitchen' };
 const emptyProductionIcons = {
@@ -73,7 +71,7 @@ function slotAt(world, kind, index) {
 
 // Plan lines among `indices` that a manual change actually alters: every plan line when clearing
 // (`id` undefined), only those whose recipe differs from `id` when assigning.
-function changedPlanLines(world, kind, indices, id) {
+function changedPlanLines(world, kind, indices, id?) {
   return indices.filter((index) => {
     const slot = slotAt(world, kind, index);
     return planCount(slot) && (id === undefined || slot.recipe !== id);
@@ -119,12 +117,8 @@ function assignedName(id) {
   return itemSubject(id) ?? itemName(id);
 }
 
-function facilityImage(kind, id) {
-  return id ? 'scene-' + id : emptyFacilityArt[kind];
-}
-
-function facilityPreview(ui, kind, id, { note, index }) {
-  ui.feature(facilityImage(kind, id), (copy) => {
+function facilityPreview(ui, kind, id, { note, index }: any) {
+  ui.feature(id, (copy) => {
     if (!id) {
       copy.heading(emptySlotName(kind), { size: 18 });
       return;
@@ -151,7 +145,7 @@ function remainingTime(ms) {
     : t('production.time.minutes', { m: minutes });
 }
 
-async function submit(ui, name, args, success, feedback, { keepOpen = false, state, isCurrent } = {}) {
+async function submit(ui, name, args, success, feedback, { keepOpen = false, state, isCurrent }: any = {}) {
   if (state?.pending || (keepOpen && !ui.isActive())) return;
   if (isCurrent && !isCurrent()) {
     ui.refresh();
@@ -177,7 +171,7 @@ function currentUpgradeQuote(ui, offer, kind, index, steps, quote) {
   return current?.affordable && current.cost === quote.cost && current.target === quote.target;
 }
 
-function clearProduction(ui, action, kind, index, label, panel) {
+function clearProduction(ui, action, kind, index, label, panel?) {
   return confirmPlanChange(ui, changedPlanLines(ui.currentWorld(), kind, [index]), true, async () => {
     if (!await ui.action(action, kind, index)) return;
     ui.local.id = null;
@@ -188,7 +182,7 @@ function clearProduction(ui, action, kind, index, label, panel) {
   }, panel);
 }
 
-function dialogButtons(ui, label, action, disabled = false, style, reason, guide) {
+function dialogButtons(ui, label, action, disabled = false, style?, reason?, guide?) {
   ui.buttons([
     { label: t('common.cancel'), onClick: () => ui.close() },
     { label, tone: 'gold', disabled, reason, onClick: action, ...(guide && { guide }) },
@@ -202,7 +196,7 @@ function coinShortfall(cost, coins) {
 }
 
 // Purchases are blocked by a missing variety of the facility's kind first, then by the slot limit or by coins.
-function purchaseReason(quote, coins, kind) {
+function purchaseReason(quote, coins, kind?) {
   if (quote?.varietyLocked) return t('production.purchase.varietyLocked.' + kind);
   return quote?.atLimit ? t('production.purchase.full') : coinShortfall(quote?.cost, coins);
 }
@@ -333,7 +327,7 @@ function assignmentLabel(kind, occupied) {
   return t('production.assign.' + assignmentKey(kind, occupied));
 }
 
-function batchOutput(world, kind, index, slot, id, upgradeQuote) {
+function batchOutput(world, kind, index, slot, id, upgradeQuote?) {
   const workshop = isWorkshop(kind);
   const active = slot.batch;
   const amount = active?.amount ?? (upgradeQuote !== undefined ? upgradeQuote
@@ -492,7 +486,7 @@ function manageProduction(ui, kind, scope, source) {
       const slotLabel = t('production.manage.slot', { index: index + 1, level: compact(slot.level) });
       return {
         id: index,
-        icon: id ?? (emptyStationArt[kind] ?? emptyFacilityRowArt(kind)),
+        icon: id ?? emptyProductionIcons[kind],
         linePreview: { kind, index },
         label: id ? productName(id) : emptySlotName(kind),
         detail: output ? slotLabel + '\n' + t('production.output.line', { label: output.label, amount: output.amount })
@@ -525,7 +519,7 @@ function productionZoom(world, kind) {
   return [zoomFull, zoomCompact, zoomTiles].includes(value) ? value : zoomFull;
 }
 
-function productionLayout(ui, kind, list, scope, source) {
+function productionLayout(ui, kind, list, scope, source?) {
   const level = productionZoom(ui.w, kind);
   function zoom(value) {
     if (value === level) return;
@@ -560,7 +554,7 @@ function productionTile(world, kind, index, slot) {
   };
 }
 
-function productionTiles(ui, kind, list, focusIndex, source) {
+function productionTiles(ui, kind, list, focusIndex, source?) {
   const workshop = isWorkshop(kind);
   ui.productionTiles(list.map(({ slot, index }) => productionTile(ui.w, kind, index, slot)), ({ index, empty }) => {
     if (empty) {
@@ -571,7 +565,7 @@ function productionTiles(ui, kind, list, focusIndex, source) {
   }, { focusIndex });
 }
 
-function compactProductionCard(ui, kind, index, slot, source) {
+function compactProductionCard(ui, kind, index, slot, source?) {
   const workshop = isWorkshop(kind);
   const id = slot.batch?.id ?? slot.recipe;
   const openDetails = () => workshop ? stationDetails(ui, kind, index, true) : facilityDetails(ui, kind, index, true);
@@ -641,7 +635,7 @@ function purchaseFacility(ui, kind) {
 }
 
 function improveFacility(ui, kind, index) {
-  let selected = upgradeOptions[0];
+  let selected: any = upgradeOptions[0];
   const state = { pending: false };
   ui.dialog(t('production.common.upgradeTitle', { place: facilityName(kind) }), (dlg) => {
     const facility = dlg.w.facilities[kind][index];
@@ -649,9 +643,9 @@ function improveFacility(ui, kind, index) {
     const quote = facilityOffer(dlg.w, kind, index, selected.steps);
     if (!quote) return;
     if (facility.recipe) {
-      dlg.feature(facilityImage(kind, facility.recipe), (copy) => {
+      dlg.feature(facility.recipe, (copy) => {
         copy.heading(assignedName(facility.recipe), { style: 'production' });
-      }, { ratio: 0.37, style: 'upgrade', artAspect: 0.82, align: 'center' });
+      }, { ratio: 0.37, style: 'upgrade', artAspect: facilityArtAspects[kind], align: 'center', linePreview: { kind, index } });
     }
     dlg.buttons(upgradeOptions.map((option) => ({
       label: upgradeOptionLabel(option),
@@ -749,7 +743,7 @@ function facilityCard(ui, kind, index, facility) {
   const item = catalog.items[id];
   const openDetails = () => facilityDetails(ui, kind, index);
   const upgradeQuote = item ? facilityOffer(ui.w, kind, index, 1n) : null;
-  const actions = [{
+  const actions: any[] = [{
     label: assignmentLabel(kind, Boolean(item)), tone: item ? 'plain' : 'green',
     onClick: () => chooseFacility(ui, kind, index), guide: 'slot.' + kind + '.' + index + (item ? '.switch' : '.assign'),
   }];
@@ -758,7 +752,7 @@ function facilityCard(ui, kind, index, facility) {
     disabled: !upgradeQuote?.affordable, reason: coinShortfall(upgradeQuote?.cost, ui.w.coins), guide: 'slot.' + kind + '.' + index + '.upgrade',
   });
   ui.card((body) => {
-    body.feature(facilityImage(kind, id), (copy) => {
+    body.feature(id, (copy) => {
       if (!item) {
         copy.heading(emptySlotName(kind), { style: 'production' });
         return;
@@ -806,12 +800,9 @@ function sourceSummary(ui, kind, id, note) {
   if (item?.kind?.[0] !== kind) return;
   ui.card((card) => {
     const body = card ?? ui;
-    if (kind === 'I' || kind === 'P') {
-      const todayRate = marketRate(ui.w, id);
-      if (todayRate) body.item(id, itemName(id), note, { marketRate: todayRate });
-      else body.item(id, itemName(id), note);
-    }
-    else facilityPreview(body, kind, id, { note });
+    const todayRate = marketRate(ui.w, id);
+    if (todayRate) body.item(id, itemName(id), note, { marketRate: todayRate });
+    else body.item(id, itemName(id), note);
   });
 }
 
@@ -1029,7 +1020,7 @@ function purchaseStation(ui, kind) {
 }
 
 function improveStation(ui, kind, index) {
-  let selected = upgradeOptions[0];
+  let selected: any = upgradeOptions[0];
   const state = { pending: false };
   ui.dialog(t('production.common.upgradeTitle', { place: stationName(kind) }), (dlg) => {
     const station = dlg.w.stations[kind][index];
@@ -1071,7 +1062,7 @@ function sourceButton(ui, id) {
   ui.button(t('production.station.sourceOf', { item: itemName(id) }), () => ui.go('图鉴', { id }));
 }
 
-function requirementRows(ui, recipe, { withLinks = false, style, level = '1' } = {}) {
+function requirementRows(ui, recipe, { withLinks = false, style, level = '1' }: any = {}) {
   if (!recipe) return [];
   const requirements = stationRequirements(ui.w, recipe, BigInt(level));
   if (!requirements.length) return requirements;
@@ -1163,7 +1154,7 @@ function stationDetails(ui, kind, index, compactMode = false, { actions = false,
         dlg.row(t('production.output.nextDuration'), remainingTime(productionDurationMs(dlg.w, station.recipe)));
         const level = stationMultiplier(station.level);
         const materialValue = Object.entries(next.inputs).reduce(
-          (sum, [material, amount]) => sum + marketUnitPrice(dlg.w, material) * BigInt(amount) * level, 0n,
+          (sum: bigint, [material, amount]: [string, any]) => sum + marketUnitPrice(dlg.w, material) * BigInt(amount) * level, 0n,
         );
         const valueAdded = marketUnitPrice(dlg.w, station.recipe) * output - materialValue;
         dlg.row(t('production.station.valueAdded'), t('production.station.valueAddedAmount', { amount: compact(valueAdded) }));

@@ -1,6 +1,6 @@
-// Display names of the internal page and tab keys (src/view/navigation.js routes). The keys,
+// Display names of the internal page and tab keys (src/view/navigation.ts routes). The keys,
 // route slugs and URLs keep their values; only what the player reads comes from the nav pack.
-import { t } from './index.js';
+import { t } from './index.ts';
 
 const pageKeys = {
   庄园: 'estate',

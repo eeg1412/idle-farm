@@ -1,9 +1,9 @@
 import catalog from '../content/game-data.json' with { type: 'json' };
-import { accountRandom } from './account-random.js';
-import { basicResearchRatePercent, unitPrice } from './advancement.js';
-import { recordCapsulesSpent, recordDailyEvent } from './daily-task-pool.js';
-import { managerOrderDecayFloor, managerPassiveLevel } from './manager-affinity.js';
-import { localCalendarDay, validCalendarDay } from './market.js';
+import { accountRandom } from './account-random.ts';
+import { basicResearchRatePercent, unitPrice } from './advancement.ts';
+import { recordCapsulesSpent, recordDailyEvent } from './daily-task-pool.ts';
+import { managerOrderDecayFloor, managerPassiveLevel } from './manager-affinity.ts';
+import { localCalendarDay, validCalendarDay } from './market.ts';
 
 const intervalMs = 30 * 60 * 1000;
 // A high order asks for at most H hours of the product's peak output. H comes from one of three tiers:
@@ -469,7 +469,7 @@ export function rushChallengeCooldown(world, expectedCost) {
 function earliestProductBatch(world) {
   let found = null;
   const scan = (groups, type) => {
-    for (const [kind, slots] of Object.entries(groups ?? {})) {
+    for (const [kind, slots] of Object.entries(groups ?? {}) as [string, any][]) {
       slots.forEach((slot, index) => {
         const batch = slot?.batch;
         if (batch && isProduct(batch.id) && (!found || batch.end < found.batch.end)) {
@@ -598,7 +598,7 @@ export function abandonOrder(world, id) {
   return true;
 }
 
-export function deliverOrder(world, id, expectedResearch) {
+export function deliverOrder(world, id, expectedResearch?) {
   const order = lookup(world, id);
   if (!deliverable(world, order)) return false;
   const research = orderResearchReward(world, order);
@@ -727,7 +727,7 @@ export function restoreOrders(raw, world, parseAmount = orderAmount) {
     'acceptedHours');
   const deliveredMs = legacy
     ? Object.fromEntries(Object.entries(productCounts(Object.hasOwn(raw, 'delivered') ? raw.delivered : {}, 'delivered'))
-      .map(([item, count]) => [item, count * decayStepMs]))
+      .map(([item, count]: [string, any]) => [item, count * decayStepMs]))
     : productCounts(raw.deliveredMs, 'deliveredMs');
   requireField(Object.values(deliveredMs).every(Number.isSafeInteger), 'deliveredMs');
   const boost = productCounts(Object.hasOwn(raw, 'boost') ? raw.boost : {}, 'boost');
@@ -757,7 +757,7 @@ export function restoreOrders(raw, world, parseAmount = orderAmount) {
   const limits = { high: orderLimit(world), normal: normalOrderLimit, timed: challengeOrderLimit, unlock: Infinity };
   const ids = new Set();
   const items = { high: new Set(), normal: new Set(), timed: new Set(), unlock: new Set() };
-  const restored = Array.from(active, (order, index) => {
+  const restored = Array.from(active, (order: any, index) => {
     const field = 'orders.active.' + index;
     requireField(order !== null && typeof order === 'object' && !Array.isArray(order), field);
     const { id, item, status } = order;
@@ -776,7 +776,7 @@ export function restoreOrders(raw, world, parseAmount = orderAmount) {
     requireField(status === 'offered' || status === 'locked', field + '.status');
     ids.add(id);
     items[bucket].add(item);
-    const restoredOrder = { id, type, item, status, count: parseAmount(order.count, field + '.count', 1n),
+    const restoredOrder: any = { id, type, item, status, count: parseAmount(order.count, field + '.count', 1n),
       reward: parseAmount(order.reward, field + '.reward', 1n) };
     // Orders saved before reward rates have none; it is not reconstructed.
     if (Object.hasOwn(order, 'rewardRate')) {
@@ -845,7 +845,7 @@ export function restoreOrders(raw, world, parseAmount = orderAmount) {
 // Product ID → positive integer.
 function productCounts(value, field) {
   requireField(value !== null && typeof value === 'object' && !Array.isArray(value), field);
-  return Object.fromEntries(Object.entries(value).map(([item, count]) => {
+  return Object.fromEntries(Object.entries(value).map(([item, count]: [string, any]) => {
     requireField(isProduct(item) && Number.isSafeInteger(count) && count > 0, field + '.' + item);
     return [item, count];
   }));

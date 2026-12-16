@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {
   advanceWorld, arrangeStation, assignFacility, farmSaleOffer, newWorld,
   productionDurationMs, quantity, sellFarm, startingCoins,
-} from '../src/game/world.js';
-import { decodeWorldRecord, encodeWorldRecord } from '../src/platform/world-save.js';
+} from '../src/game/world.ts';
+import { decodeWorldRecord, encodeWorldRecord } from '../src/platform/world-save.ts';
 
 function assertEmptyFarm(world) {
   assert.deepEqual(world.facilities, {

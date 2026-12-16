@@ -4,7 +4,7 @@
 // (and Node, where import.meta.env is undefined) serves public/ directly under the original paths.
 const production = import.meta.env?.PROD === true;
 const manifest = production
-  ? Object.values(import.meta.glob('../content/asset-manifest.json', { eager: true, import: 'default' }))[0]
+  ? (Object.values(import.meta.glob('../content/asset-manifest.json', { eager: true, import: 'default' })) as any[])[0]
   : undefined;
 
 // Accepts 'art/x.webp', './art/x.webp' or 'public/art/x.webp'.
@@ -30,7 +30,7 @@ export function assetUrl(path) {
   return href;
 }
 
-// A hashed asset that fails to load may belong to a replaced build. main.js registers the
+// A hashed asset that fails to load may belong to a replaced build. main.ts registers the
 // production update check here; without a listener (development, no service worker) it is a no-op.
 let failureListener;
 export function onAssetLoadFailure(listener) {

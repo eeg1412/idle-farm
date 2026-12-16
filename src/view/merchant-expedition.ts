@@ -1,14 +1,14 @@
-import { unitPrice } from '../game/advancement.js';
+import { unitPrice } from '../game/advancement.ts';
 import { expeditionCargoCandidates, expeditionCargoMaximum, expeditionOffer, expeditionOfferMatches,
-  expeditionDailyCap, expeditionRushCost, expeditionStatus, stagedCargo, suggestExpeditionCargo } from '../game/expedition.js';
-import { capsuleRushCostAt } from '../game/orders.js';
-import { itemName } from '../i18n/game-text.js';
-import { t } from '../i18n/index.js';
-import { compact } from './numbers.js';
+  expeditionDailyCap, expeditionRushCost, expeditionStatus, stagedCargo, suggestExpeditionCargo } from '../game/expedition.ts';
+import { capsuleRushCostAt } from '../game/orders.ts';
+import { itemName } from '../i18n/game-text.ts';
+import { t } from '../i18n/index.ts';
+import { compact } from './numbers.ts';
 
 const routeIcon = (id) => `expedition-${id}`;
 const routeName = (id) => t(`merchant.expedition.routes.${id}.name`);
-const label = (key, data) => t(`merchant.expedition.${key}`, data);
+const label = (key, data?) => t(`merchant.expedition.${key}`, data);
 const note = { fontSize: 13, muted: true };
 const compactRow = { compact: true, noWrap: true };
 const min = (a, b) => a < b ? a : b;
@@ -46,7 +46,7 @@ function rewardEntries(reward, prefix = '') {
   return entries;
 }
 
-function rewardRows(ui, reward, prefix) {
+function rewardRows(ui, reward, prefix?) {
   for (const { label: name, value, icon } of rewardEntries(reward, prefix)) {
     ui.row(name, value, { ...compactRow, icon });
   }
@@ -63,7 +63,7 @@ function fillCount(world, maximum, id, inventory) {
   return min(maximum, free > 1n ? free : 1n);
 }
 
-function reserveNote(ui, offer, id) {
+function reserveNote(ui, offer, id?) {
   const affected = offer.reserveAffected?.filter((entry) => id === undefined || entry.id === id) ?? [];
   const count = affected.reduce((sum, entry) => sum + entry.count, 0n);
   if (count > 0n) ui.text(label('reserve', { count: pieces(count) }), note);

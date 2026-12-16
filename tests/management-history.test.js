@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { IDBFactory } from 'fake-indexeddb';
-import { advanceWorld, assignFacility, farmSaleOffer, newWorld, sellFarm } from '../src/game/world.js';
-import { decodeWorldRecord, encodeWorldRecord, openWorldSave, readWorldSave, writeWorldSave } from '../src/platform/world-save.js';
+import { advanceWorld, assignFacility, farmSaleOffer, newWorld, sellFarm } from '../src/game/world.ts';
+import { decodeWorldRecord, encodeWorldRecord, openWorldSave, readWorldSave, writeWorldSave } from '../src/platform/world-save.ts';
 
 const saleTime = new Date(2026, 10, 19, 12, 30).getTime();
 

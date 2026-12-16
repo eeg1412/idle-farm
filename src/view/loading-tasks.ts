@@ -18,7 +18,7 @@ export function createLoadingTasks(onChange) {
       if (!active) return Promise.resolve().then(work);
       const existing = entries.get(key);
       if (existing) return existing.promise;
-      const task = { key, state: 'pending' };
+      const task: any = { key, state: 'pending' };
       entries.set(key, task);
       changed();
       task.promise = Promise.resolve().then(work).then((value) => {

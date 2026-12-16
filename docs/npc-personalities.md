@@ -2,7 +2,7 @@
 
 本文收录 12 个岗位、24 名人物的性格与语言特点。属性用于人物塑造，不展示在 UI。
 
-人物依据为[角色设定与性格](Pixel-Characters-Complete-Pack/角色设定与性格.md)及 [manager-dialogue.js](../src/view/manager-dialogue.js) 的姓名、介绍。占比表示本文设定的性格侧重。姐系／哥系指照应他人、敢于出面的气质。
+人物依据为[角色设定与性格](Pixel-Characters-Complete-Pack/角色设定与性格.md)及 [manager-dialogue.ts](../src/view/manager-dialogue.ts) 的姓名、介绍。占比表示本文设定的性格侧重。姐系／哥系指照应他人、敢于出面的气质。
 
 ## 分配总表
 

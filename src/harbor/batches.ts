@@ -21,7 +21,8 @@ function shown(node:T.Object3D){
 export class Buffers{
  root=new T.Group()
  runs=new Map<string,Run>()
- constructor(private animated:boolean){}
+ private animated:boolean
+ constructor(animated:boolean){this.animated=animated}
  begin(){
   for(const run of this.runs.values()){run.length=0;run.parts.length=0}
  }
@@ -31,7 +32,7 @@ export class Buffers{
   const fading=movingFade||typeof source.userData.cropFade==='number'
   const incoming=!movingFade&&source.userData.cropIncoming===true
   const lit=!!lamp&&receivesLamp(source.material as T.Material)
-  const key=(lit?'lit-':'')+geometry.id+'-'+(source.material as T.Material).id+'-'+Number(source.castShadow)
+  const key=(lit?'lit-':'')+geometry.id+'-'+(source.material as any).id+'-'+Number(source.castShadow)
     +':'+source.renderOrder+(movingFade?'-cart':incoming?'-grow':fading?'-fade':'')
   let run=this.runs.get(key)
   if(!run){

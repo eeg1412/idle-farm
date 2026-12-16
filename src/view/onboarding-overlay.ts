@@ -1,10 +1,10 @@
-import { Container, Graphics, Rectangle, Sprite, Texture } from 'pixi.js';
-import { createManagerSpeechQueue } from './manager-speech.js';
+import { Container, Graphics, Rectangle, Sprite, Texture } from '../gl-ui/index.ts';
+import { createManagerSpeechQueue } from './manager-speech.ts';
 
 // Shared by the new-estate introduction and the task page's explanations: a manager rises
 // from the bottom of the dialogue area and types fixed lines in a bubble above the head.
 const riseMs = 400;
-// The same typing pace and typing-sound rhythm as manager banners (manager-speech.js).
+// The same typing pace and typing-sound rhythm as manager banners (manager-speech.ts).
 const glyphIntervalMs = 45;
 const bounceMs = 900;
 
@@ -172,7 +172,7 @@ function arrowShape(g, fill, stroke) {
 export function mountOnboardingOverlay(parent, {
   width, height, insetTop = 0, insetLeft = 0, insetRight = 0, managerMaxWidth = width, session, spotlight, dim = 0,
   art, referenceArt = art, requestPortrait, caption, colors, onTap, markDirty, extra,
-}) {
+}: any) {
   const layer = parent.addChild(new Container({ label: 'onboarding-overlay' }));
   layer.eventMode = 'static';
   layer.cursor = 'pointer';
@@ -214,7 +214,7 @@ export function mountOnboardingOverlay(parent, {
   let figureTravel = 0;
   let bubble;
   let words;
-  let reveal = () => false;
+  let reveal: any = () => false;
   let bubbleArea;
   let extraLayer;
   if (session && !session.finished) {

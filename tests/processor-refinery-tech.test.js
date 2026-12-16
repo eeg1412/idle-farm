@@ -1,15 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { purchasedTechLevels, rate, techDefinitions, techOffer, upgradeTech } from '../src/game/advancement.js';
-import { managerAffinityThreshold } from '../src/game/manager-affinity.js';
-import { settleTaskRewards } from '../src/game/objectives.js';
-import { resetProductionLines } from '../src/game/production-lines.js';
+import { purchasedTechLevels, rate, techDefinitions, techOffer, upgradeTech } from '../src/game/advancement.ts';
+import { managerAffinityThreshold } from '../src/game/manager-affinity.ts';
+import { settleTaskRewards } from '../src/game/objectives.ts';
+import { resetProductionLines } from '../src/game/production-lines.ts';
 import {
   advanceWorld, arrangeStation, catalog, farmSaleOffer, newWorld, productionDurationMs, sellFarm, settleProduction,
   updateWorldWallTime,
-} from '../src/game/world.js';
-import { createSaveTransfer } from '../src/platform/save-transfer.js';
-import { decodeWorldRecord, encodeWorldRecord } from '../src/platform/world-save.js';
+} from '../src/game/world.ts';
+import { createSaveTransfer } from '../src/platform/save-transfer.ts';
+import { decodeWorldRecord, encodeWorldRecord } from '../src/platform/world-save.ts';
 
 const speeds = ['processorSpeed', 'refinerySpeed'];
 

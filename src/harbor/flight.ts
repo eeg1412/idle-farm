@@ -11,7 +11,8 @@ export class HarborFlight {
  private zone=new T.Box3()
  private center=new T.Vector3()
  private size=new T.Vector3()
- constructor(private project:Project){this.root.visible=false}
+ private project:Project
+ constructor(project:Project){this.project=project;this.root.visible=false}
  // Same speed and oscillation period as the original surprise. Flight lanes
  // lie over public streets. No screen coordinate feeds back into the route.
  pose(balloon:any):Center{

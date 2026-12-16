@@ -9,7 +9,7 @@ for(const x of [-84,84,-140,140]){
   for(const z of [-32,8])blocks.push({x,z})
   blocks.push({x,z:-59,strip:true})
 }
-export const sections=Object.freeze(blocks.map(Object.freeze))
+export const sections:readonly any[]=Object.freeze(blocks.map(Object.freeze))
 
 function land({x,z,strip}){
   if(strip)return Array.from({length:6},(_,i)=>({x:x-20+i*8,z}))
@@ -22,7 +22,7 @@ const reserved=new Set(starts.map(key))
 const wings=sections.slice(northernCount).flatMap(land)
 const remainder=sections.slice(0,northernCount).flatMap(land).filter(p=>!reserved.has(key(p)))
 remainder.sort((a,b)=>distance(a)-distance(b))
-export const coastalPlots=Object.freeze([...starts,...remainder,...wings].map(Object.freeze))
+export const coastalPlots:readonly any[]=Object.freeze([...starts,...remainder,...wings].map(Object.freeze))
 
 // Reconstruct the two previously published coordinate spaces, including their
 // exact ordering. Only positions migrate. The owner index, heading, batch,

@@ -15,7 +15,7 @@ export const decorationGroups = Object.freeze({
 });
 export const decorationKinds = Object.freeze(Object.values(decorationGroups).flat());
 
-import {coastalPlots as plots} from './harbor-land.js';
+import {coastalPlots as plots} from './harbor-land.ts';
 export {plots};
 const plotIndices = new Map(plots.map(({ x, z }, index) => [`${x},${z}`, index]));
 
@@ -26,7 +26,7 @@ export function validPlacement(x, z, turn) {
 
 // Only explicitly withdrawn lines stay off the map. Missing legacy positions
 // still get filled before any new grant, without moving existing lines.
-function plannedLayout(world, extraKind, extraCount = 0) {
+function plannedLayout(world, extraKind?, extraCount = 0) {
   const layout = [];
   const occupied = new Set();
   const saved = new Map();
@@ -36,7 +36,7 @@ function plannedLayout(world, extraKind, extraCount = 0) {
     occupied.add(plotIndices.get(`${brick.x},${brick.z}`));
   }
   let next = 0;
-  function add(kind, index, preferred) {
+  function add(kind, index, preferred?) {
     if (pending.has(kind + index)) return;
     const brick = saved.get(kind + index);
     if (brick) {

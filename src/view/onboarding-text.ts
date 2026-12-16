@@ -1,7 +1,7 @@
 // Onboarding copy: the task manager's opening lines and short per-task explanations (female / male voices).
-// The lines live in the language pack (onboarding.js, orders.js); each function reads them when called.
-import { hasText, t, tList } from '../i18n/index.js';
-import { facilityOffer } from '../game/world.js';
+// The lines live in the language pack (onboarding.ts, orders.ts); each function reads them when called.
+import { hasText, t, tList } from '../i18n/index.ts';
+import { facilityOffer } from '../game/world.ts';
 
 const voice = (gender) => (gender === 'male' ? 'male' : 'female');
 

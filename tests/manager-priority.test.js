@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createManagerSpeechQueue, fitManagerSpeech } from '../src/view/manager-speech.js';
+import { createManagerSpeechQueue, fitManagerSpeech } from '../src/view/manager-speech.ts';
 
 function queue() {
   return createManagerSpeechQueue('management', 'female');

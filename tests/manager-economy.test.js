@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { claimManagerGift, giftManager, managerDailyCap, managerGiftLimit, managerGiftRemaining, managerIds,
-  managerStatus, quoteManagerGift, switchManagerAppearance } from '../src/game/managers.js';
-import { recordMerchantProduction } from '../src/game/merchant.js';
+  managerStatus, quoteManagerGift, switchManagerAppearance } from '../src/game/managers.ts';
+import { recordMerchantProduction } from '../src/game/merchant.ts';
 import { advanceWorld, arrangeStation, assignFacility, catalog, farmSaleOffer, marketUnitPrice, newWorld, sell, sellFarm,
-  synchronizeWorldCalendar, updateWorldWallTime } from '../src/game/world.js';
-import { decodeWorldRecord, encodeWorldRecord } from '../src/platform/world-save.js';
+  synchronizeWorldCalendar, updateWorldWallTime } from '../src/game/world.ts';
+import { decodeWorldRecord, encodeWorldRecord } from '../src/platform/world-save.ts';
 
 const firstDay = new Date(2026, 10, 18, 12).getTime();
 const nextDay = new Date(2026, 10, 19, 12).getTime();

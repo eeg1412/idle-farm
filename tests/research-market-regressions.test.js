@@ -1,21 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { accountRandom } from '../src/game/account-random.js';
+import { accountRandom } from '../src/game/account-random.ts';
 import {
   purchasedTechLevels, researchHourMs as hour, researchUnlockChanceBasisPoints, techDefinitions, techOffer, unitPrice, upgradeTech,
-} from '../src/game/advancement.js';
+} from '../src/game/advancement.ts';
 import {
-  localCalendarDay, marketForecast, marketIsActive, marketRate, marketResetsRemaining, marketUnitPrice, resetMarket,
-  synchronizeMarket,
-} from '../src/game/market.js';
-import { objectives, settleTaskRewards } from '../src/game/objectives.js';
-import { resetProductionLines } from '../src/game/production-lines.js';
-import { drawQuality } from '../src/game/quality.js';
-import { qualityDrawTaskTargets } from '../src/game/quality-tasks.js';
+  localCalendarDay, marketBoard, marketForecast, marketIsActive, marketRate, marketResetsRemaining, marketRisingSlots,
+  marketUnitPrice, resetMarket, synchronizeMarket,
+} from '../src/game/market.ts';
+import { objectives, settleTaskRewards } from '../src/game/objectives.ts';
+import { resetProductionLines } from '../src/game/production-lines.ts';
+import { drawQuality } from '../src/game/quality.ts';
+import { qualityDrawTaskTargets } from '../src/game/quality-tasks.ts';
 import {
   advanceWorld, assignFacility, catalog, farmSaleOffer, newWorld, sellBatch, sellFarm, tradeOffer, updateWorldWallTime,
-} from '../src/game/world.js';
-import { decodeWorldRecord, encodeWorldRecord, initializeAccountSeed } from '../src/platform/world-save.js';
+} from '../src/game/world.ts';
+import { decodeWorldRecord, encodeWorldRecord, initializeAccountSeed } from '../src/platform/world-save.ts';
 
 const seed = '0123456789abcdef0123456789abcdef';
 const day = '2026-11-17';
@@ -141,51 +141,59 @@ test('quality selection has its own stream and ignores candidate unlock order', 
   assert.deepEqual(left.quality, right.quality);
 });
 
-test('a market snapshot uses three full random rounds and distinct uniformly sampled item slots', () => {
+// Rising slots: floor(n × (10 + promotion) / 100) unlocked items drawn without replacement, then one
+// 10%–90% step each, stretched by premium sales to floor((m × (90 + 11 × premium) + 45) / 90).
+function expectedRising(unlocked, count, premium) {
+  const sorted = [...unlocked].sort();
+  const random = accountRandom(seed, 'market:' + day, 0);
+  for (let i = 0; i < count; i += 1) {
+    const from = i + Number(random(BigInt(sorted.length - i)));
+    [sorted[i], sorted[from]] = [sorted[from], sorted[i]];
+  }
+  const picked = sorted.slice(0, count);
+  const magnitudes = picked.map(() => 10 * (Number(random(9n)) + 1));
+  return Object.fromEntries(picked.map((id, i) => [id, Math.floor((magnitudes[i] * (90 + 11 * premium) + 45) / 90)]));
+}
+
+test('a market snapshot draws its share of rising items and every other unlocked item falls', () => {
   const world = newWorld(wall, seed);
   world.productionValue = 100_000n;
   world.unlocked = Object.keys(catalog.items).slice(0, 100).reverse();
   synchronizeMarket(world, day);
-  const sorted = [...world.unlocked].sort();
-  const random = accountRandom(seed, 'market:' + day, 0);
-  const picked = [];
-  for (let i = 0; i < 10; i += 1) {
-    const from = i + Number(random(BigInt(sorted.length - i)));
-    [sorted[i], sorted[from]] = [sorted[from], sorted[i]];
-    picked.push(sorted[i]);
+  assert.equal(marketRisingSlots(100, 0), 10);
+  assert.equal(marketRisingSlots(100, 10), 20);
+  assert.equal(marketRisingSlots(5, 0), 1);
+  assert.deepEqual(world.market.rates, expectedRising(world.unlocked, 10, 0));
+  // Only rising rates are saved; each other unlocked item reads a fall of 10%–90% derived from its ID.
+  const falls = world.unlocked.filter((id) => !Object.hasOwn(world.market.rates, id));
+  assert.equal(falls.length, 90);
+  for (const id of falls) {
+    const fall = -10 * (Number(accountRandom(seed, 'market-fall:' + day + ':' + id, 0)(9n)) + 1);
+    assert.equal(marketRate(world, id), fall, id);
   }
-  const directions = picked.map(() => random(10_000n));
-  const magnitudes = picked.map(() => {
-    const ticket = Number(random(19n));
-    return ticket === 0 ? 0 : (Math.floor((ticket - 1) / 2) + 1) * 10;
-  });
-  const expected = (threshold, scale) => Object.fromEntries(picked.map((id, i) => {
-    const magnitude = magnitudes[i];
-    if (magnitude === 0) return [id, 0];
-    return [id, directions[i] < threshold ? Math.round(magnitude * scale / 90) : -magnitude];
-  }));
-  assert.deepEqual(world.market.rates, expected(5_000n, 90));
-  assert.equal(new Set(Object.keys(world.market.rates)).size, 10);
-  for (const [tech, threshold, scale] of [
-    [{ marketPromotion: 10 }, 6_000n, 90],
-    [{ premiumSales: 10 }, 5_000n, 200],
-    [{ marketPromotion: 10, premiumSales: 10 }, 6_000n, 200],
+  const board = marketBoard(world);
+  assert.equal(board.rising.length, 10);
+  assert.equal(board.falling.length, 90);
+  assert.ok(board.rising.every(({ rate }, i) => rate > 0 && (i === 0 || board.rising[i - 1].rate >= rate)));
+  assert.ok(board.falling.every(({ rate }, i) => rate < 0 && (i === 0 || board.falling[i - 1].rate <= rate)));
+  assert.equal(marketRate(world, Object.keys(catalog.items)[100]), 0);
+  for (const [tech, count, premium] of [
+    [{ marketPromotion: 10 }, 20, 0],
+    [{ premiumSales: 10 }, 10, 10],
+    [{ marketPromotion: 10, premiumSales: 10 }, 20, 10],
   ]) {
     const modified = { ...world, market: null, tech };
     synchronizeMarket(modified, day);
-    assert.deepEqual(modified.market.rates, expected(threshold, scale));
+    assert.deepEqual(modified.market.rates, expectedRising(world.unlocked, count, premium));
   }
-  const interleaved = accountRandom(seed, 'market:' + day, 0);
-  const oldOrder = [...world.unlocked].sort();
-  const old = {};
-  for (let i = 0; i < 10; i += 1) {
-    const j = i + Number(interleaved(BigInt(oldOrder.length - i)));
-    [oldOrder[i], oldOrder[j]] = [oldOrder[j], oldOrder[i]];
-    const direction = interleaved(10_000n) < 5_000n ? 1 : -1;
-    old[oldOrder[i]] = direction * Math.ceil(Number(interleaved(19n)) / 2) * 10 || 0;
-  }
-  assert.notDeepEqual(world.market.rates, old);
 });
+
+// The next day's board is exactly the forecast, and the saved snapshot keeps only its rising rates.
+function assertForecastBoard(world, forecast) {
+  assert.deepEqual(marketBoard(world), forecast);
+  assert.deepEqual(world.market, { day: forecast.day, sequence: 0, used: 0,
+    rates: Object.fromEntries(forecast.rising.map(({ id, rate }) => [id, rate])) });
+}
 
 test('market upgrades preserve the first board through handover and affect only future boards', () => {
   const world = newWorld(wall, seed);
@@ -227,7 +235,7 @@ test('market upgrades preserve the first board through handover and affect only 
   assert.equal(world.market, reset);
   assert.equal(marketResetsRemaining(world), 0);
   updateWorldWallTime(world, new Date(2026, 10, 18, 12).getTime());
-  assert.deepEqual(world.market, { ...forecast, sequence: 0, used: 0 });
+  assertForecastBoard(world, forecast);
   assert.equal(marketResetsRemaining(world), 1);
 });
 
@@ -268,10 +276,10 @@ test('market activates at the gate, keeps same-day resets through handover, prev
   const nextWall = new Date(2026, 10, 18, 12).getTime();
   assert.equal(forecast.day, localCalendarDay(nextWall));
   updateWorldWallTime(world, nextWall);
-  assert.deepEqual(world.market, { ...forecast, sequence: 0, used: 0 });
+  assertForecastBoard(world, forecast);
   assert.equal(marketResetsRemaining(world), 2);
   updateWorldWallTime(world, wall);
-  assert.deepEqual(world.market, { ...forecast, sequence: 0, used: 0 });
+  assertForecastBoard(world, forecast);
 });
 
 test('market trade prices round each unit and invalidate an entire stale batch without contributing to T', () => {
@@ -279,14 +287,19 @@ test('market trade prices round each unit and invalidate an entire stale batch w
   world.productionValue = 100_000n;
   world.quality.C01 = '2';
   world.inventory = { C01: 2n, I01: 2n };
-  world.market = { day, sequence: 0, used: 0, rates: { C01: 0 } };
+  // A snapshot without rates is inactive, so prices carry no market rate.
+  world.market = { day, sequence: 0, used: 0, rates: null };
   const plain = tradeOffer(world, 'C01', 100);
   const flour = tradeOffer(world, 'I01', 100);
   assert.equal(marketRate(world, 'C01'), 0);
   assert.equal(plain.price, 152n);
-  world.market = { ...world.market, rates: { C01: -90, I01: 90 } };
+  // Flour rises 90%; wheat is not on the rising list, so it takes its derived fall.
+  world.market = { ...world.market, rates: { I01: 90 } };
+  const fall = marketRate(world, 'C01');
+  assert.equal(fall, -10 * (Number(accountRandom(seed, 'market-fall:' + day + ':C01', 0)(9n)) + 1));
+  assert.ok(fall >= -90 && fall <= -10);
   const before = structuredClone(world);
-  assert.equal(marketUnitPrice(world, 'C01'), 15n);
+  assert.equal(marketUnitPrice(world, 'C01'), (152n * BigInt(100 + fall) + 50n) / 100n);
   assert.equal(marketUnitPrice(world, 'I01'), (unitPrice(world, 'I01') * 190n + 50n) / 100n);
   const quotes = [plain, flour].map((expectedQuote) => ({ id: expectedQuote.id, percent: 100, expectedQuote }));
   assert.equal(sellBatch(world, quotes), false);
@@ -297,7 +310,7 @@ test('market trade prices round each unit and invalidate an entire stale batch w
   assert.deepEqual([world.stats.revenue, world.stats.lifetimeRevenue], [actual, actual]);
   assert.deepEqual([world.productionValue, world.lifetimeProductionValue, world.prestigeCredit],
     [before.productionValue, before.lifetimeProductionValue, before.prestigeCredit]);
-  // The first-shipment task pays coins only.
+  // The first-shipment task pays no advanced research points (高级研发点).
   assert.equal(settleTaskRewards(world).researchPoints, 0n);
 });
 

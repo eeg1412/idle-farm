@@ -1,4 +1,4 @@
-const routes = {
+const routes: Record<string, any> = {
   庄园: ['farm', { 田地: 'fields', 畜牧: 'livestock', 鱼塘: 'fish', 矿洞: 'mining' }],
   工坊: ['workshop', { 料坊: 'processing', 工房: 'refining' }],
   仓库: ['warehouse', {}],

@@ -1,6 +1,6 @@
 import { Kit } from './bricks'
 import { Line, ground, cream, ink, oak, wood, red, gold, leaf, wheel, tau } from './line-parts'
-import { livestockLayout } from '../view/livestock-layout.js'
+import { livestockLayout } from './livestock-layout'
 import tiny from '../content/tiny-livestock.json' with { type: 'json' }
 import { rabbit } from './line-rabbits'
 import { silkworms } from './line-silkworms'
@@ -86,7 +86,9 @@ export function ranch(line: Line, n: number) {
   const sites = penSites(line.id)
   if (n===7 || n===27) return rabbit(line,n,sites)
 
-  const [body,patch,snout] = coats[n-1]
+  const coat = coats[n-1]
+  if (!coat) throw new Error(`Missing livestock coat ${line.id}`)
+  const [body,patch,snout] = coat
   const bird = [1,3,5,9,11,14,15,20,21,24,26].includes(n)
   const deer = n===18 || n===31
   const wool = [8,12,17,23].includes(n)

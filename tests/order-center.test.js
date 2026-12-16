@@ -1,21 +1,21 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import catalog from '../src/content/game-data.json' with { type: 'json' };
-import { basicResearchRatePercent, unitPrice } from '../src/game/advancement.js';
-import { managerGiftRemaining } from '../src/game/managers.js';
-import { localCalendarDay } from '../src/game/market.js';
-import { objectives, settleTaskRewards } from '../src/game/objectives.js';
-import { drawQuality, qualityDrawOffer } from '../src/game/quality.js';
+import { basicResearchRatePercent, unitPrice } from '../src/game/advancement.ts';
+import { managerGiftRemaining } from '../src/game/managers.ts';
+import { localCalendarDay } from '../src/game/market.ts';
+import { objectives, settleTaskRewards } from '../src/game/objectives.ts';
+import { drawQuality, qualityDrawOffer } from '../src/game/quality.ts';
 import {
   abandonOrder, acceptOrder, addUnlockChallenge, canDeliverOffered, canDeliverOrder, canReplaceOrder, challengeCooldownMs,
   deliverOfferedOrder, deliverOrder, hasDeliverableOrder, highBudgetHours, orderPlaceholders,
   orderItemTags, orderRushCost, raiseOrderCapacity, replaceOrder, rushOrder, synchronizeOrders,
-} from '../src/game/orders.js';
+} from '../src/game/orders.ts';
 import {
   advanceWorld, arrangeStation, buyStation, farmSaleOffer, newWorld, orderStandardTime, productionDurationMs, sellFarm,
   stationMultiplier, updateWorldWallTime,
-} from '../src/game/world.js';
-import { decodeWorldRecord, encodeWorldRecord } from '../src/platform/world-save.js';
+} from '../src/game/world.ts';
+import { decodeWorldRecord, encodeWorldRecord } from '../src/platform/world-save.ts';
 
 const halfHour = 30 * 60_000;
 const afternoon = new Date(2026, 10, 22, 15).getTime();
@@ -99,7 +99,8 @@ test('the first delivery pays the fixed per-piece rounded price and both tasks o
   assert.deepEqual([restored.orders.deliveredMs, restored.orders.acceptedHours], [{ P02: offer.rewardMs }, 1]);
   assert.deepEqual([restored.productionValue, restored.lifetimeProductionValue, restored.prestigeCredit],
     [before.value, before.lifetime, before.credit]);
-  assert.equal(managerGiftRemaining(restored), 0n);
+  // Order income is run revenue, so the whole reward joins the shared gift quota.
+  assert.equal(managerGiftRemaining(restored), 152_706n);
   assert.equal(hasDeliverableOrder(restored), false);
   assert.equal(orderItemTags(restored).materials.size, 0);
   const reward = settleTaskRewards(restored);

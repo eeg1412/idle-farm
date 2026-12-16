@@ -212,7 +212,7 @@ const kindLabels = {
   P: '农业商品', PL: '畜牧商品', PF: '水产商品', PD: '双来源复合商品', PT: '三来源复合商品', PM: '矿业商品',
 };
 // Narrowest single-line item-name container on a 320-logical-pixel portrait screen: the warehouse
-// compact card name row (src/view/management-pages.js, canvas-ui row with compact icon). Page content
+// compact card name row (src/view/management-pages.ts, canvas-ui row with compact icon). Page content
 // 300px → two 146px columns → card padding 6 → 134px → minus 29px icon = 105px, 16px type.
 const nameContainer = { label: '仓库紧凑卡片品名行', width: 105, size: 16 };
 const nameLimit = {
@@ -247,7 +247,7 @@ const subjectNamesModule = [
   '// 生成文件，禁止手改。',
   '// 来源：docs/expansion/02-livestock-fish.md 养殖表「对象」列与 docs/expansion/08-crop-uses.md 种植对象表「种植对象」列；生成命令：npm run content:generate（scripts/generate-game-data.mjs）。',
   '// 覆盖范围：有养殖／种植对象的物品 ID 的对象名称，键为物品 ID，顺序同 src/content/game-data.json；无对象的 ID 不列出。',
-  `// 上限依据：与 items.js 同口径，320 逻辑像素竖屏下最窄的单行名称容器为${nameContainer.label}（宽 ${nameContainer.width}px，${nameContainer.size}px 字）。`,
+  `// 上限依据：与 items.ts 同口径，320 逻辑像素竖屏下最窄的单行名称容器为${nameContainer.label}（宽 ${nameContainer.width}px，${nameContainer.size}px 字）。`,
   `// 当前最长名称：${longestSubject[0]} ${longestSubject[1].subject}（全角 ${fullWidthLength(longestSubject[1].subject)}）。`,
   'export default {',
   ...subjectEntries.flatMap(([id, item]) => [
@@ -262,8 +262,8 @@ const subjectNamesModule = [
 const destinations = [
   ['src/content/game-data.json', `${JSON.stringify(runtimeCatalogue, null, 2)}\n`],
   ['src/content/task-coin-caps.json', `${JSON.stringify(taskCoinCaps(result), null, 2)}\n`],
-  ['src/locales/zh-CN/items.js', itemNamesModule],
-  ['src/locales/zh-CN/subjects.js', subjectNamesModule],
+  ['src/locales/zh-CN/items.ts', itemNamesModule],
+  ['src/locales/zh-CN/subjects.ts', subjectNamesModule],
 ];
 for (const [path, output] of destinations) {
   if (args.has('--check')) {

@@ -1,6 +1,6 @@
 import catalog from '../content/game-data.json' with { type: 'json' };
-import { managerPassiveLevel } from './manager-affinity.js';
-import { appendLines, lineTechKeys } from './production-lines.js';
+import { managerPassiveLevel } from './manager-affinity.ts';
+import { appendLines, lineTechKeys } from './production-lines.ts';
 
 const discountPerLevel = 100;
 const appraisalPerLevel = 200;
@@ -113,7 +113,7 @@ export const techDefinitions = [
   lineTechnology('I', '料坊', 'station'),
   stationSpeedTechnology('refinerySpeed', '工房'),
   lineTechnology('P', '工房', 'station'),
-].map((definition) => {
+].map((definition: any) => {
   const costs = definition.costs ?? techCosts(definition);
   // `budget` is the full price of the technology: the sum of all level costs.
   return { ...definition, costs, maxLevel: costs.length, budget: costs.reduce((a, b) => a + b, 0n) };

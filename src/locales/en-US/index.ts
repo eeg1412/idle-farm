@@ -1,27 +1,27 @@
-import harbor from './harbor.js';
-// 美式英文语言包入口：汇总全部分类与排版信息，由 src/i18n/index.js 动态加载。 本包供所有英语用户使用，以美国英语为准。
-import common from './common.js';
-import boot from './boot.js';
-import save from './save.js';
-import nav from './nav.js';
-import hud from './hud.js';
-import language from './language.js';
-import estate from './estate.js';
-import management from './management.js';
-import production from './production.js';
-import research from './research.js';
-import managers from './managers.js';
-import dialogue from './dialogue.js';
-import help from './help.js';
-import orders from './orders.js';
-import merchant from './merchant.js';
-import onboarding from './onboarding.js';
-import game from './game.js';
-import items from './items.js';
-import subjects from './subjects.js';
+import harbor from './harbor.ts';
+// 美式英文语言包入口：汇总全部分类与排版信息，由 src/i18n/index.ts 动态加载。 本包供所有英语用户使用，以美国英语为准。
+import common from './common.ts';
+import boot from './boot.ts';
+import save from './save.ts';
+import nav from './nav.ts';
+import hud from './hud.ts';
+import language from './language.ts';
+import estate from './estate.ts';
+import management from './management.ts';
+import production from './production.ts';
+import research from './research.ts';
+import managers from './managers.ts';
+import dialogue from './dialogue.ts';
+import help from './help.ts';
+import orders from './orders.ts';
+import merchant from './merchant.ts';
+import onboarding from './onboarding.ts';
+import game from './game.ts';
+import items from './items.ts';
+import subjects from './subjects.ts';
 
 export default {
-  // 只含排版设置；语言代码、自称名与覆盖的浏览器语言登记在 src/i18n/index.js 的 locales。
+  // 只含排版设置；语言代码、自称名与覆盖的浏览器语言登记在 src/i18n/index.ts 的 locales。
   meta: {
     fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif',
     lineBreak: 'word',

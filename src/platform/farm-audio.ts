@@ -1,5 +1,5 @@
-import { pageTracks } from '../content/page-bgm.js';
-import { createProductionSoundscape } from './production-soundscape.js';
+import { pageTracks } from '../content/page-bgm.ts';
+import { createProductionSoundscape } from './production-soundscape.ts';
 
 const farmScore = [60, 64, 67, 72, 69, 67, 64, 62, 60, 65, 69, 72, 74, 72, 69, 67];
 const musicLookahead = 0.12;
@@ -309,7 +309,7 @@ export function createFarmAudio() {
     },
     async unlock() {
       if (!audio) {
-        const Context = window.AudioContext ?? window.webkitAudioContext;
+        const Context = window.AudioContext ?? (window as any).webkitAudioContext;
         if (!Context) return;
         try {
           audio = new Context();

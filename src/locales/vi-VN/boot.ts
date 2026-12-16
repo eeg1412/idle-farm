@@ -5,8 +5,6 @@ export default {
     title: 'Trang Trại Nhàn Rỗi · Idle Manor',
     // 用途：游戏画布的无障碍名称（读屏朗读，不占画布）｜上限：全角 16／半角 30
     canvasLabel: 'Trang Trại Nhàn Rỗi',
-    // 用途：庄园摆放编辑器的浏览器标签页标题与画布无障碍名称（浏览器标签，不占画布）｜上限：全角 16／半角 30
-    editorTitle: 'Bố trí trang trại',
   },
   loading: {
     // 用途：加载页进度条下方说明，世界尚未就绪时的标题（说明框宽 288px，约 12.5px 字，可换行）｜上限：每行全角 23／半角 41，最多 2 行
@@ -63,6 +61,8 @@ export default {
     orderRewards: 'Thưởng đơn hàng',
     // 用途：重置今日行情后的顶部提示（提示文字区宽 226px，15px 字）｜上限：全角 15／半角 27
     marketReset: 'Đã đặt lại giá hôm nay',
+    // 用途：开发测试模式发放完成后的顶部提示，仅开发构建出现（提示文字区宽 226px，15px 字）｜上限：全角 15／半角 27
+    developmentGranted: 'Đã nhận thưởng thử nghiệm',
     // 用途：使用时空胶囊后的中央浮字，duration 为实际快进时长（浮字宽 210px，17px 字）｜上限：全角 12／半角 22
     capsulesUsed: 'Đã tua {duration}',
     // 用途：领取时空胶囊后的中央浮字，参数为已格式化数量（浮字宽 210px，17px 字）｜上限：全角 12／半角 22

@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { accountRandom } from '../src/game/account-random.js';
+import { accountRandom } from '../src/game/account-random.ts';
 import { claimManagerGift, managerAffinityLevel, managerAffinityThreshold, managerAffinityThresholds,
   managerAffinityUnitCost, managerDailyCap, managerStatus, quoteManagerGift,
-  synchronizeManagerCalendar } from '../src/game/managers.js';
-import { newWorld } from '../src/game/world.js';
+  synchronizeManagerCalendar } from '../src/game/managers.ts';
+import { newWorld } from '../src/game/world.ts';
 
 const firstDay = new Date(2026, 10, 18, 12).getTime();
 const legacyThresholds = [0n, 30n, 360n, 750n, 1_500n, 3_600n, 8_700n, 18_000n, 36_000n, 66_000n, 109_500n]
@@ -57,7 +57,7 @@ function setRole(world, id, fields) {
 
 function giftableWorld() {
   const world = managerWorld();
-  world.stats.warehouseRevenue = 10n ** 30n;
+  world.stats.revenue = 10n ** 30n;
   world.productionValue = 10n ** 30n;
   world.inventory.C01 = 10n ** 20n;
   return world;

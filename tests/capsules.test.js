@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   capsuleUseLimit, capsuleUseOffer, grantCapsules, previewCapsuleUse, useCapsules,
-} from '../src/game/capsules.js';
+} from '../src/game/capsules.ts';
 import {
   advanceWorld, arrangeStation, assignFacility, buyStation, newWorld, productionDurationMs, quantity,
-} from '../src/game/world.js';
+} from '../src/game/world.ts';
 
 const hourMs = 3_600_000;
 

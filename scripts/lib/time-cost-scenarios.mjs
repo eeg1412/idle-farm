@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import economyScale from '../../src/content/economy-scale.json' with { type: 'json' };
-import * as game from '../../src/game/world.js';
-import * as research from '../../src/game/advancement.js';
-import { drawQuality, qualityDrawOffer } from '../../src/game/quality.js';
-import { qualityDrawTaskTargets } from '../../src/game/quality-tasks.js';
-import { localCalendarDay, marketRate, synchronizeMarket } from '../../src/game/market.js';
-import { deliverOfferedOrder, orderResearchReward } from '../../src/game/orders.js';
-import { integerSquareRoot } from '../../src/game/prestige-ledger.js';
-import { collectionTaskTiers, objectives, settleTaskRewards, taskResearchPointRewards } from '../../src/game/objectives.js';
+import * as game from '../../src/game/world.ts';
+import * as research from '../../src/game/advancement.ts';
+import { drawQuality, qualityDrawOffer } from '../../src/game/quality.ts';
+import { qualityDrawTaskTargets } from '../../src/game/quality-tasks.ts';
+import { localCalendarDay, marketRate, synchronizeMarket } from '../../src/game/market.ts';
+import { deliverOfferedOrder, orderResearchReward } from '../../src/game/orders.ts';
+import { integerSquareRoot } from '../../src/game/prestige-ledger.ts';
+import { collectionTaskTiers, objectives, settleTaskRewards, taskResearchPointRewards } from '../../src/game/objectives.ts';
 
 const { catalog } = game;
 const { items } = catalog;

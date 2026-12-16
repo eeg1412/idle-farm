@@ -3,16 +3,16 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import economyScale from '../src/content/economy-scale.json' with { type: 'json' };
 import generatedCoinCaps from '../src/content/task-coin-caps.json' with { type: 'json' };
-import { objectives, settleTaskRewards, taskCoinRewards, taskProductionGates } from '../src/game/objectives.js';
+import { objectives, settleTaskRewards, taskCoinRewards, taskProductionGates } from '../src/game/objectives.ts';
 import {
   delegationHours, delegationMilliseconds, researchOffer,
-} from '../src/game/advancement.js';
+} from '../src/game/advancement.ts';
 import {
   advanceWorld, arrangeStation, assignFacility, buyFacility, buyStation, catalog, facilityOffer, farmSaleOffer, newWorld,
   productionDurationMs, quantity, reserve, sell, sellBatch, sellFarm, stationMultiplier, stationOffer, stationRequirements,
   stationUpgradeOffer, tradeOffer,
-} from '../src/game/world.js';
-import { objectiveTitle } from '../src/i18n/game-text.js';
+} from '../src/game/world.ts';
+import { objectiveTitle } from '../src/i18n/game-text.ts';
 
 const achievement = (world, id) => objectives(world).achievements.find((objective) => objective.id === id);
 const coinScale = BigInt(economyScale.coinScale);
@@ -102,7 +102,7 @@ test('quality milestones count lifetime draws and ignore previous quality levels
   const world = newWorld(0);
   world.quality = { C01: (10n ** 120n).toString(), I01: '100' };
   let goal = achievement(world, 'qualityMaster');
-  assert.deepEqual([objectiveTitle(goal), goal.current, goal.required, goal.done], ['品质抽取 360 次', 0n, 360n, false]);
+  assert.deepEqual([objectiveTitle(goal), goal.current, goal.required, goal.done], ['研究 360 次', 0n, 360n, false]);
   world.qualityDraws = 359n;
   assert.equal(achievement(world, 'qualityMaster').done, false);
   world.qualityDraws = 360n;

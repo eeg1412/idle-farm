@@ -1,7 +1,7 @@
 // 生成文件，禁止手改。
 // 来源：docs/expansion/02-livestock-fish.md 养殖表「对象」列与 docs/expansion/08-crop-uses.md 种植对象表「种植对象」列；生成命令：npm run content:generate（scripts/generate-game-data.mjs）。
 // 覆盖范围：有养殖／种植对象的物品 ID 的对象名称，键为物品 ID，顺序同 src/content/game-data.json；无对象的 ID 不列出。
-// 上限依据：与 items.js 同口径，320 逻辑像素竖屏下最窄的单行名称容器为仓库紧凑卡片品名行（宽 105px，16px 字）。
+// 上限依据：与 items.ts 同口径，320 逻辑像素竖屏下最窄的单行名称容器为仓库紧凑卡片品名行（宽 105px，16px 字）。
 // 当前最长名称：L12 美利奴绵羊（全角 5）。
 export default {
   // 用途：养殖/种植对象名称（显示位置：图鉴详情卡「养殖对象／树种 · 名称」、生产页设施名、研究页节点名、管理员帮助）｜上限：全角 6／半角 11

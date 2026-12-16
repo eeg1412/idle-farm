@@ -8,6 +8,9 @@ const scope = 'https://game.example/workshop/';
 const cacheName = 'idle-farm-current';
 const oldCache = 'tianjian-workshop-previous';
 const assets = ['./assets/game.js'];
+const assetCacheName = 'idle-manor-assets-v1:/workshop/';
+// The install step accepts only a page built for this worker's cache name.
+const shellPage = `<meta name="idle-farm-build" content="${cacheName}"><canvas></canvas>`;
 
 function markResponse(response, metadata) {
   for (const [key, value] of Object.entries(metadata)) {
@@ -32,25 +35,39 @@ async function navigationResult({ request, response }) {
   return result;
 }
 
-function createWorker({ hashedAssets } = {}) {
+function createWorker({ hashedAssets = [], localeAssets = {} } = {}) {
   const listeners = new Map();
   const cacheKeys = new Set([oldCache, 'another-app']);
   const fetched = [];
   const lifecycle = [];
   const precached = [];
   const cacheKey = (request) => new URL(request.url ?? request, scope).href;
-  const stored = new Map();
-  const cache = {
-    async addAll(requests) {
-      precached.push(...Array.from(requests, cacheKey));
-    },
-    async match(request) {
-      const entry = stored.get(cacheKey(request));
-      return entry && cloneResponse(entry);
-    },
-    async put(request, response) {
-      stored.set(cacheKey(request), cloneResponse(response));
-    },
+  // Each named cache keeps its own entries, like CacheStorage.
+  const caches = new Map();
+  const cacheNamed = (name) => {
+    if (caches.has(name)) return caches.get(name);
+    const stored = new Map();
+    const cache = {
+      stored,
+      async addAll(requests) {
+        precached.push(...Array.from(requests, cacheKey));
+      },
+      async match(request) {
+        const entry = stored.get(cacheKey(request));
+        return entry && cloneResponse(entry);
+      },
+      async put(request, response) {
+        stored.set(cacheKey(request), cloneResponse(response));
+      },
+      async keys() {
+        return [...stored.keys()].map((url) => ({ url }));
+      },
+      async delete(request) {
+        return stored.delete(cacheKey(request));
+      },
+    };
+    caches.set(name, cache);
+    return cache;
   };
   const worker = {
     fetch: async () => { throw new Error('offline'); },
@@ -58,6 +75,7 @@ function createWorker({ hashedAssets } = {}) {
     precached,
     lifecycle,
     cacheKeys,
+    cacheNamed,
     async dispatch(type) {
       let completed;
       listeners.get(type)({ waitUntil(promise) { completed = promise; } });
@@ -65,17 +83,17 @@ function createWorker({ hashedAssets } = {}) {
       await completed;
     },
     request(url, mode = 'navigate', method = 'GET') {
-      const request = { url, mode, method, redirect: mode === 'navigate' ? 'manual' : 'follow' };
+      const request = { url, mode, method, redirect: mode === 'navigate' ? 'manual' : 'follow', headers: new Headers() };
       let response;
       listeners.get('fetch')({ request, respondWith(promise) { response = promise; } });
       return { request, response };
     },
   };
-  // scripts/build-offline.mjs prepends these declarations to dist/sw.js. hashedAssets is optional
-  // here so the form without it keeps working.
-  const hashedDeclaration = hashedAssets ? `const hashedAssets = ${JSON.stringify(hashedAssets)};\n` : '';
-  runInNewContext(`const cacheName = ${JSON.stringify(cacheName)};\nconst assets = ${JSON.stringify(assets)};\n${hashedDeclaration}${workerSource}`, {
-    URL, Headers, Response,
+  // scripts/build-offline.mjs prepends these declarations to dist/sw.js.
+  const declarations = [['cacheName', cacheName], ['assets', assets], ['hashedAssets', hashedAssets],
+    ['localeAssets', localeAssets]].map(([name, value]) => `const ${name} = ${JSON.stringify(value)};\n`).join('');
+  runInNewContext(declarations + workerSource, {
+    URL, Headers, Response, Request, TextDecoder,
     self: {
       location: new URL('sw.js', scope),
       registration: { scope },
@@ -84,7 +102,7 @@ function createWorker({ hashedAssets } = {}) {
       clients: { async claim() { lifecycle.push('claim'); } },
     },
     caches: {
-      async open(name) { cacheKeys.add(name); return cache; },
+      async open(name) { cacheKeys.add(name); return cacheNamed(name); },
       async keys() { return [...cacheKeys]; },
       async delete(name) { return cacheKeys.delete(name); },
     },
@@ -98,7 +116,7 @@ function createWorker({ hashedAssets } = {}) {
 
 test('install prepares a redirect-free offline shell at the registration root', async () => {
   const worker = createWorker();
-  const redirectedPage = markResponse(new Response('<canvas></canvas>', {
+  const redirectedPage = markResponse(new Response(shellPage, {
     headers: { 'Content-Type': 'text/html; charset=utf-8', 'Content-Encoding': 'gzip', 'Content-Length': '99', Vary: 'Accept' },
   }), { redirected: true, type: 'basic', url: `${scope}index.html` });
   worker.fetch = async () => redirectedPage;
@@ -116,7 +134,10 @@ test('install prepares a redirect-free offline shell at the registration root', 
   assert.deepEqual(worker.lifecycle, []);
   await worker.dispatch('activate');
   assert.deepEqual(worker.lifecycle, ['claim']);
-  assert.deepEqual([...worker.cacheKeys].sort(), ['another-app', cacheName]);
+  // Activation removes the previous build's cache; the shared asset cache records this build.
+  assert.deepEqual([...worker.cacheKeys].sort(), ['another-app', cacheName, assetCacheName]);
+  const assetIndex = await worker.cacheNamed(assetCacheName).match(`${scope}__idle-manor-asset-index__`);
+  assert.deepEqual(await assetIndex.json(), { build: cacheName, paths: [] });
 
   worker.fetch = async () => { throw new Error('offline'); };
   for (const url of [scope, `${scope}index.html`, `${scope}?from=shortcut`]) {
@@ -126,15 +147,18 @@ test('install prepares a redirect-free offline shell at the registration root', 
     assert.equal(result.url, '');
     assert.equal(result.headers.get('content-type'), 'text/html; charset=utf-8');
     for (const name of ['content-encoding', 'content-length', 'vary']) assert.equal(result.headers.has(name), false);
-    assert.equal(await result.text(), '<canvas></canvas>');
+    assert.equal(await result.text(), shellPage);
   }
 });
 
-test('install rejects an opaque response, an HTTP error, or a redirected cross-origin page', async () => {
+test('install rejects an opaque response, an HTTP error, a redirected cross-origin page or another build', async () => {
   for (const page of [
+    new Response('<meta name="idle-farm-build" content="idle-farm-other"><canvas></canvas>', {
+      headers: { 'Content-Type': 'text/html' },
+    }),
     markResponse(Response.error(), { type: 'opaque' }),
     new Response('Unavailable', { status: 503, headers: { 'Content-Type': 'text/html' } }),
-    markResponse(new Response('<canvas></canvas>', { headers: { 'Content-Type': 'text/html' } }), {
+    markResponse(new Response(shellPage, { headers: { 'Content-Type': 'text/html' } }), {
       redirected: true, url: 'https://another.example/workshop/',
     }),
   ]) {
@@ -147,7 +171,7 @@ test('install rejects an opaque response, an HTTP error, or a redirected cross-o
 
 test('online navigation preserves browser redirects and HTTP errors', async () => {
   const worker = createWorker();
-  worker.fetch = async () => new Response('<canvas></canvas>', { headers: { 'Content-Type': 'text/html' } });
+  worker.fetch = async () => new Response(shellPage, { headers: { 'Content-Type': 'text/html' } });
   await worker.dispatch('install');
 
   const redirect = markResponse(Response.error(), { type: 'opaqueredirect' });
@@ -205,13 +229,12 @@ test('a failed hashed image response is returned but not retained', async () => 
   assert.equal(worker.fetched.length, 2);
 });
 
-test('only injected hashed names are intercepted; source names and the old ?game=1 marker are not', async () => {
+test('only hashed names are intercepted; source names and the old ?game=1 marker are not', async () => {
   const worker = createWorker({ hashedAssets: [hashedIcon] });
   for (const url of [
     `${scope}wiki/icons/A01.webp`,
     `${scope}wiki/icons/A01.webp?game=1`,
     `${scope}art/estate/background.webp?game=1&v=7`,
-    `${scope}wiki/icons/A01-00000000.webp`,
     'https://another.example/workshop/wiki/icons/A01-1a2b3c4d.webp',
   ]) {
     assert.equal(worker.request(url, 'no-cors').response, undefined, url);
@@ -222,11 +245,19 @@ test('only injected hashed names are intercepted; source names and the old ?game
   assert.ok(intercepted);
   // The default worker fetch is offline; the uncached hashed image reports that failure.
   await assert.rejects(intercepted, /offline/);
+
+  // A hashed name from an earlier release is still served (an open tab may request it),
+  // but this build does not retain it.
+  const earlierUrl = `${scope}wiki/icons/A01-00000000.webp`;
+  worker.fetch = async () => new Response('old-icon', { headers: { 'Content-Type': 'image/webp' } });
+  const earlier = await worker.request(earlierUrl, 'no-cors').response;
+  assert.equal(await earlier.text(), 'old-icon');
+  assert.equal(await worker.cacheNamed(assetCacheName).match(earlierUrl), undefined);
 });
 
 test('injected hashed names are not precached unless listed in the shell assets', async () => {
   const worker = createWorker({ hashedAssets: [hashedIcon, hashedScene] });
-  worker.fetch = async () => new Response('<canvas></canvas>', { headers: { 'Content-Type': 'text/html' } });
+  worker.fetch = async () => new Response(shellPage, { headers: { 'Content-Type': 'text/html' } });
   await worker.dispatch('install');
   assert.deepEqual(worker.precached, [`${scope}assets/game.js`]);
 });

@@ -1,5 +1,5 @@
-// 订单中心（src/view/order-page.js）的全部界面文字：订单卡、订单详情、排产、放弃与胶囊加速弹窗、
-// 占位卡与订单管理员「？」讲解（src/view/onboarding-text.js 的 orderExplanation）。
+// 订单中心（src/view/order-page.ts）的全部界面文字：订单卡、订单详情、排产、放弃与胶囊加速弹窗、
+// 占位卡与订单管理员「？」讲解（src/view/onboarding-text.ts 的 orderExplanation）。
 // 上限按 320 逻辑像素竖屏计算：页面内容宽 304px，弹窗内容宽 284px，弹窗标题区 192px。
 export default {
   // 用途：订单卡与详情中件数，如「12 件」（compact 后的数字作 count）｜上限：全角 8／半角 15

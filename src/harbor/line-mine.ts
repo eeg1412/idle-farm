@@ -1,7 +1,7 @@
 import { Kit } from './bricks'
 import { Line, ground, cream, ink, oak, wood, red, gold, smooth, wheel } from './line-parts'
 import { mineFire } from './mine-fire'
-import { minMiningAnimationMs, miningTravelMs, miningUnloadMs, miningDwellMs } from '../view/mining-layout.js'
+import { minMiningAnimationMs, miningTravelMs, miningUnloadMs, miningDwellMs } from './mining-timing'
 
 const ore = [
   0xffddd9,0xcf653b,0xffde97,0x35303c,0x9f6856,0xe28247,0x8bb2ca,0xd3e6e8,0xffbe13,0xb064ed,
@@ -9,8 +9,11 @@ const ore = [
   0x2757ca,0x464961,0xde452c,0x24cf84,0x17c7be,0x2442dd,0xe4e8fb,0xf62443,0x1359ff,0x89e7ff,
   0xe8dbe4,0xbde2b9,0xd3f6f5,0x242d45,0xb53e22,
 ]
+// An empty mine shows bare grey rock on its banks.
+const emptyOre = 0xc6d4df
 export function mine(line: Line, n: number) {
-  const k = line.base, c = ore[n-1] ?? 0xc6d4df
+  const k = line.base, c = line.id ? ore[n-1] : emptyOre
+  if (c===undefined) throw new Error(`Missing ore color ${line.id}`)
   // Broad ore bank on the left, narrow buttress beside the right rail.
   ground(k,0xaf9380,0x715455,(x,z) =>
     z===-3 || z===3 || (x===-3 && z<=1))

@@ -1,5 +1,5 @@
 // The production display uses the catalog's authored packaging and visible label.
-import names from '../src/locales/zh-CN/items.js';
+import names from '../src/locales/zh-CN/items.ts';
 import {writeFile} from 'node:fs/promises';
 const packing={};
 for(const [id,name] of Object.entries(names)){

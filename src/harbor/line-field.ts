@@ -1,4 +1,4 @@
-import { cropSurface } from '../content/crop-surface.js'
+import { cropSurface } from './crop-surface'
 import type { Kit } from './bricks'
 import { Line, ground, cream, ink, oak, wood, red, gold, leaf, wheel } from './line-parts'
 import { cropBuilder } from './crops/catalog'

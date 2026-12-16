@@ -1,11 +1,11 @@
 import catalog from '../content/game-data.json' with { type: 'json' };
-import { facilityYieldBasis } from './advancement.js';
-import { recordAchievementStat } from './daily-task-pool.js';
-import { activeMerchantHoldQuantity, orderItemTags } from './orders.js';
+import { facilityYieldBasis } from './advancement.ts';
+import { recordAchievementStat } from './daily-task-pool.ts';
+import { activeMerchantHoldQuantity, orderItemTags } from './orders.ts';
 import {
   actualHourlyProduction, assignProductionBatch, clearProductionBatch, orderCompletion, productionDurationMs, quantity,
   stationMultiplier,
-} from './world.js';
+} from './world.ts';
 
 // Order line planning (docs/tasks/2026-11-28-order-line-plan.md).
 //
@@ -130,7 +130,7 @@ function chainNeeds(root, gap) {
     const wanted = need.get(id) ?? 0n;
     const item = catalog.items[id];
     const output = BigInt(item.output);
-    for (const [input, amount] of Object.entries(item.inputs ?? {})) {
+    for (const [input, amount] of Object.entries(item.inputs ?? {}) as [string, any][]) {
       need.set(input, (need.get(input) ?? 0n) + ceilDiv(wanted * BigInt(amount), output));
     }
   }
@@ -138,10 +138,10 @@ function chainNeeds(root, gap) {
 }
 
 // Full-speed draw of each input by one line of `id` at `level`: [input, rate x input / output].
-function lineDraw(world, kind, id, level) {
+function lineDraw(world, kind, id, level): [string, bigint][] {
   const rate = lineFor(world, kind, id, level).rate;
   const output = BigInt(catalog.items[id].output);
-  return Object.entries(catalog.items[id].inputs ?? {}).map(([input, amount]) => [input, rate * BigInt(amount) / output]);
+  return Object.entries(catalog.items[id].inputs ?? {}).map(([input, amount]: [string, any]) => [input, rate * BigInt(amount) / output]);
 }
 
 const countedRecipe = (tags, id) => tags.products.has(id) || tags.materials.has(id);
@@ -248,7 +248,7 @@ function allocate(world, plan, total) {
   const current = Number(existing.get(root).lines);
   const growing = total >= 1 && total >= current;
   const taken = new Map();
-  const draw = new Map(plan.draw);
+  const draw = new Map<any, any>(plan.draw);
   const shift = (kind, id, level, sign) => {
     for (const [input, value] of lineDraw(world, kind, id, level)) draw.set(input, (draw.get(input) ?? 0n) + sign * value);
   };
@@ -310,7 +310,7 @@ function allocate(world, plan, total) {
   }
   // Group the changes by item: product first, then upstream in topological order; within an item,
   // selection order (the sort is stable).
-  const rank = new Map(items.map((id, index) => [id, index]));
+  const rank = new Map<any, number>(items.map((id, index) => [id, index]));
   chosen.sort((a, b) => rank.get(a.item) - rank.get(b.item));
   return { chosen, missing, extra };
 }
@@ -457,10 +457,10 @@ function plannedCompletion(world, order) {
 
 // `completion: false` skips the copy and the completion estimate (for button states).
 // `rootLines` picks the product's total lines within rootRange (clamped); omitted, the recommended count.
-export function planOrderLines(world, orderId, { completion = true, rootLines } = {}) {
+export function planOrderLines(world, orderId, { completion = true, rootLines }: { completion?: boolean, rootLines?: any } = {}): any {
   const order = lockedOrder(world, orderId);
   if (!order) return { status: 'blocked', reason: 'notAccepted' };
-  const plan = planChanges(world, order, rootLines);
+  const plan: any = planChanges(world, order, rootLines);
   if (plan.status !== 'ok' || !completion) return plan;
   const copy = structuredClone(world);
   const estimate = executeChanges(copy, plan.changes)

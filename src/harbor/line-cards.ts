@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {BufferImageSource,Container,Rectangle,Sprite,Texture} from 'pixi.js'
+import {BufferImageSource,Container,Rectangle,Sprite,Texture} from '../gl-ui/index.ts'
 import {CardRig,cardStage} from './line-card-stage'
 import type {Harbor} from './scene'
 
@@ -10,7 +10,7 @@ type Card=Line&{
  parcels?:Harbor['parcels'],plot?:any,revision:number
 }
 
-// One contiguous PBO read and one Pixi upload per strip. Frame coordinates
+// One contiguous PBO read and one UI texture upload per strip. Frame coordinates
 // start at the bottom of the render target, so flip the sprite, not the bytes.
 class Sheet {
  readonly target:T.WebGLRenderTarget
@@ -22,7 +22,9 @@ class Sheet {
  sequence=0
  published=0
  disposed=false
- constructor(readonly size:number,limit:number){
+ readonly size:number
+ constructor(size:number,limit:number){
+  this.size=size
   // Batch a full list together where possible, but keep each transfer at
   // most 2 MiB (or a single native-resolution detail card).
   const count=Math.max(1,Math.min(8,Math.floor(limit/size),Math.floor(512*1024/(size*size))))

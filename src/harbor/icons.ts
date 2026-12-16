@@ -94,7 +94,8 @@ class Page{
 export class IconPages{
  private pages:Page[]=[]
  private lookup=new Map<string,ReturnType<Page['insert']>>()
- constructor(private root:T.Group){}
+ private root:T.Group
+ constructor(root:T.Group){this.root=root}
  begin(){for(const p of this.pages)p.mesh.count=0}
  add(sprite:T.Sprite){
   const image=sprite.material.map?.image as HTMLImageElement

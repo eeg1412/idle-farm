@@ -49,9 +49,7 @@ const expandedOres = idsInRange('M',11,35);
 const expandedItems = [...expandedOres, ...idsInRange('IM',17,41), ...idsInRange('PM',24,95)];
 const uiNames = ['mining-tab','facility-empty-mine','mining-buy','mining-upgrade','mining-yield','mining-research','mining-processing','mining-cycle','mining-refining'];
 const registryPath = file('assets/mining/registration.json');
-const visualsPath = file('src/content/mining-visuals.json');
 const batchRegistryPath = registrationStage ? resolve(registrationStage,'assets/mining/registration.json') : registryPath;
-const batchVisualsPath = registrationStage ? resolve(registrationStage,'src/content/mining-visuals.json') : visualsPath;
 const partialExport = expansionOnly || oreOnly || contentExpansion;
 async function readPrevious(path, required) {
  try {
@@ -65,7 +63,7 @@ const previousRegistry = (registrationStage && await readPrevious(batchRegistryP
  await readPrevious(registryPath,partialExport) ?? {};
 const registry = partialExport
  ? previousRegistry
- : {version:1, generatedWith:'built-in image_gen', promptFile:'assets/mining/prompts.md', conversion:'isolated alpha crop; nearest-neighbor resize; WebP quality70 alpha100', sources:{}, items:{}, ui:{}, scene:{}};
+ : {version:1, generatedWith:'built-in image_gen', promptFile:'assets/mining/prompts.md', conversion:'isolated alpha crop; nearest-neighbor resize; WebP quality70 alpha100', sources:{}, items:{}, ui:{}, scene:previousRegistry.scene ?? {}};
 if (contentExpansion) {
  if (expansionOnly || oreOnly) throw new Error('Use --content-expansion separately from historical export options.');
  const manifestPath = process.argv[contentExpansionFlag+1];
@@ -76,7 +74,7 @@ if (contentExpansion) {
 const catalog = JSON.parse(await readFile(file('src/content/game-data.json'),'utf8'));
 const expansionIds = Object.keys(catalog.items).filter(id=>idsC.includes(id));
 if (expansionIds.join() !== idsC.join()) throw new Error('PM15–PM23 must match the generated catalogue order.');
-for (const dir of ['assets/mining/png','assets/mining/source-icons','assets/source/items/overrides','public/wiki/icons','public/ui-icons','public/art/mining']) await mkdir(file(dir),{recursive:true});
+for (const dir of ['assets/mining/png','assets/mining/source-icons','assets/source/items/overrides','public/wiki/icons','public/ui-icons']) await mkdir(file(dir),{recursive:true});
 const sources = oreOnly ? [oreSource] : expansionOnly ? Object.keys(expansionSources) : [
  'items-A-v1','items-B-v1','background-v1','cart-v1','ui-v1',...Object.keys(expansionSources),oreSource,
 ];
@@ -90,21 +88,7 @@ async function writeImage(pngPath,webpPath,png) {
  const published=await sharp(png).webp(quality).toBuffer(); await writeFile(file(webpPath),published);
  return {png:pngPath,path:webpPath,pngSha256:hash(png),sha256:hash(published)};
 }
-async function writeMineScene(id, background, cart, foreground) {
- const icon = registry.items[id].path;
- const cargo = await sharp(file(icon)).resize(58,48,{fit:'contain',background:'#00000000',kernel:'nearest'}).png().toBuffer();
- const scene = await sharp(background).composite([{input:cart,left:201,top:177},{input:cargo,left:220,top:144},{input:foreground,left:0,top:0}]).png().toBuffer();
- registry.scene[id] = {
-  ...await writeImage('assets/mining/png/scene-'+id+'.png','public/art/scene-'+id+'.webp',scene),
-  layers:['background','empty-cart','canonical-item-icon','cave-foreground'],icon,
- };
-}
 async function exportContentExpansion(manifest) {
- const visuals = (registrationStage && await readPrevious(batchVisualsPath,false)) ??
-  await readPrevious(visualsPath,true);
- const [background, cart, foreground] = await Promise.all(
-  ['background','cart','foreground'].map(layer => readFile(file(registry.scene[layer].png))),
- );
  const toRect = ([left,top,right,bottom]) => ({left,top,width:right-left,height:bottom-top});
  const items = expandedItems.filter(id => Object.hasOwn(manifest.items,id));
  for (const id of items) {
@@ -118,16 +102,10 @@ async function exportContentExpansion(manifest) {
    contentBounds:{x:content.left,y:content.top,width:content.width,height:content.height},
    png:item.source,path:item.webp,pngSha256:item.sourceSha256,sha256:item.webpSha256,
   };
-  if (expandedOres.includes(id)) {
-   await writeMineScene(id, background, cart, foreground);
-   visuals.items[id] = {icon:item.webp.slice('public/'.length),scene:registry.scene[id].path.slice('public/'.length)};
-  }
  }
- await mkdir(dirname(batchVisualsPath),{recursive:true});
  await mkdir(dirname(batchRegistryPath),{recursive:true});
- await writeFile(batchVisualsPath,JSON.stringify(visuals,null,2)+'\n');
  await writeFile(batchRegistryPath,JSON.stringify(registry,null,2)+'\n');
- console.log(`Registered ${items.length} expanded mining icons and exported ${items.filter(id => expandedOres.includes(id)).length} selection scenes.`);
+ console.log(`Registered ${items.length} expanded mining icons.`);
 }
 async function isolated(source,cell,target=82,canvas=96) {
  const {data,info}=await sharp(file(source)).extract(cell).ensureAlpha().raw().toBuffer({resolveWithObject:true});
@@ -181,24 +159,10 @@ if (!oreOnly) {
  for(const id of exportedIds)overrides[id]='overrides/'+id+'.png';
  await writeFile(file('assets/source/items/overrides.json'),JSON.stringify(overrides,null,2)+'\n');
 }
-// Recompute grounding only for the item IDs exported by this invocation.
-const bottomsPath='src/content/workshop-item-bottoms.json';
-const bottoms=JSON.parse(await readFile(file(bottomsPath),'utf8'));
-for(const id of exportedIds) {
- const {data,info}=await sharp(file(registry.items[id].png)).ensureAlpha().raw().toBuffer({resolveWithObject:true});
- let bottom=0;
- for(let y=0;y<info.height;y++)for(let x=0;x<info.width;x++)if(data[(y*info.width+x)*4+3]>=128)bottom=Math.max(bottom,y+1);
- bottoms[id]=bottom;
-}
-await writeFile(file(bottomsPath),JSON.stringify(bottoms,null,2)+'\n');
 if (oreOnly) {
  registry.items.IM10.name = itemName('IM10');
- const [background, cart, foreground] = await Promise.all(
-  ['background','cart','foreground'].map(layer => readFile(file(registry.scene[layer].png))),
- );
- await writeMineScene('M10', background, cart, foreground);
  await writeFile(registryPath,JSON.stringify(registry,null,2)+'\n');
- console.log('Converted the M10 item icon and mine scene.');
+ console.log('Converted the M10 item icon.');
  process.exit(0);
 }
 const expansionReview = expansionIds.map((id,index)=>({
@@ -210,7 +174,7 @@ await sharp({create:{width:330,height:330,channels:4,background:'#344343'}})
  .composite(expansionReview).png().toFile(file(`assets/mining/png/${expansionSource}-review.png`));
 if(expansionOnly){
  await writeFile(registryPath,JSON.stringify(registry,null,2)+'\n');
- console.log('Converted PM15–PM23 item icons and updated mining and conveyor registration.');
+ console.log('Converted PM15–PM23 item icons and updated mining registration.');
  process.exit(0);
 }
 const uiX=[0,421,842,1263],uiY=[0,415,831,1246];
@@ -220,55 +184,12 @@ for(const [index,name]of uiNames.entries()){
  const output=await writeImage('assets/mining/source-icons/'+name+'.png','public/ui-icons/'+name+'.webp',sprite.png);
  registry.ui[name]={source:'ui-v1',cell,sourceBounds:sprite.sourceBounds,contentBounds:sprite.contentBounds,...output};
 }
-const background=await sharp(file(registry.sources['background-v1'].path)).resize(320,320,{kernel:'nearest'}).png().toBuffer();
-registry.scene.background=await writeImage('assets/mining/png/background.png','public/art/mining/background.webp',background);
-// Keep the original cave interior and near post as a separate layer below the moving cart.
-// This alpha mask only selects untouched original background pixels.
-const pixels=await sharp(background).ensureAlpha().raw().toBuffer();
-for(let y=0;y<320;y++)for(let x=0;x<320;x++){
- const edge=y<104?135:y<124?137:y<229?134:y<245?133:0;
- if(x>=edge)pixels[(y*320+x)*4+3]=0;
-}
-const foreground=await sharp(pixels,{raw:{width:320,height:320,channels:4}}).png().toBuffer();
-registry.scene.foreground={...await writeImage('assets/mining/png/foreground.png','public/art/mining/foreground.webp',foreground),source:'background-v1',sourceSelection:'left cave/near post silhouette; alpha boundary only',rect:{x:0,y:0,width:320,height:320}};
-const cartSprite=await isolated(registry.sources['cart-v1'].path,{left:0,top:0,width:1492,height:1054},88,96);
-const cartCut=await sharp(cartSprite.png).extract({left:cartSprite.contentBounds.x,top:cartSprite.contentBounds.y,width:cartSprite.contentBounds.width,height:cartSprite.contentBounds.height}).png().toBuffer();
-const cartM=await sharp(cartCut).metadata(); const cartTop=60-cartM.height;
-const cart=await sharp({create:{width:96,height:64,channels:4,background:'#00000000'}}).composite([{input:cartCut,left:4,top:cartTop}]).png().toBuffer();
-const cartGeometry = { width: 96, height: 64, anchorX: 48, anchorY: 60 };
-const cargoGeometry = { x: 48, y: 15, width: 58, height: 48, anchorX: 0.5, anchorY: 1 };
-registry.scene.cart = {
-  ...await writeImage('assets/mining/png/cart.png', 'public/art/mining/cart.webp', cart),
-  source: 'cart-v1', sourceBounds: cartSprite.sourceBounds, ...cartGeometry, cargo: cargoGeometry,
-};
-const previousVisuals = await readPrevious(visualsPath,false);
-const visuals = {
-  version: 1,
-  sceneSize: 320,
-  background: { path: 'art/mining/background.webp', width: 320, height: 320 },
-  foreground: { path: 'art/mining/foreground.webp', rect: { x: 0, y: 0, width: 320, height: 320 } },
-  cart: { path: 'art/mining/cart.webp', ...cartGeometry, visibleLeftX: 5, cargo: cargoGeometry },
-  // The opening's inside edges are measured at the height of the cart, below the arch.
-  opening: { left: 28, right: 108 },
-  sparks: previousVisuals?.sparks,
-  track: { inside: { x: 70, y: 237 }, station: { x: 249, y: 237 } },
-  items: {},
-};
-for(const id of idsA.slice(0,10)){
- await writeMineScene(id, background, cart, foreground);
- visuals.items[id]={icon:'wiki/icons/'+id+'.webp',scene:'art/scene-'+id+'.webp'};
-}
 for (const id of expandedItems) {
  const item = previousRegistry.items?.[id];
  if (!item) continue;
  registry.sources[item.source] = previousRegistry.sources[item.source];
  registry.items[id] = item;
- if (expandedOres.includes(id)) {
-  await writeMineScene(id, background, cart, foreground);
-  visuals.items[id] = {icon:item.path.slice('public/'.length),scene:registry.scene[id].path.slice('public/'.length)};
- }
 }
-await writeFile(visualsPath,JSON.stringify(visuals,null,2)+'\n');
 await writeFile(registryPath,JSON.stringify(registry,null,2)+'\n');
 // Contact sheets are composed only from the deliverable images, for visual inspection.
 for(let start=0;start<40;start+=10){
@@ -278,7 +199,4 @@ for(let start=0;start<40;start+=10){
 }
 const uiInputs=[];for(const [i,name]of uiNames.entries())uiInputs.push({input:await readFile(file('public/ui-icons/'+name+'.webp')),left:(i%3)*110+7,top:Math.floor(i/3)*110+7});
 await sharp({create:{width:330,height:330,channels:4,background:'#344343'}}).composite(uiInputs).png().toFile(file('assets/mining/png/ui-review.png'));
-const sceneInputs=[];
-for(const [i,id]of idsA.slice(0,10).entries())sceneInputs.push({input:await sharp(file('public/art/scene-'+id+'.webp')).resize(130,130,{kernel:'nearest'}).png().toBuffer(),left:(i%5)*130,top:Math.floor(i/5)*130});
-await sharp({create:{width:650,height:260,channels:4,background:'#344343'}}).composite(sceneInputs).png().toFile(file('assets/mining/png/scenes-130-review.png'));
-console.log(`Converted ${exportedIds.length} canonical item icons, 9 UI icons, layered mine art, ${Object.keys(visuals.items).length} selection scenes and source registration. No checks, tests or build invoked.`);
+console.log(`Converted ${exportedIds.length} canonical item icons, 9 UI icons and source registration. No checks, tests or build invoked.`);

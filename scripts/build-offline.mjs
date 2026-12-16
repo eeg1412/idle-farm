@@ -25,15 +25,12 @@ await rm(localeChunkFile);
 await Promise.all((await listFiles('dist')).filter(isUnpublished).map((path) => rm(`dist/${path}`)));
 for (const [source, published] of entries) await rename(`dist/${source}`, `dist/${published}`);
 
-// PixiJS chunks only fetched on demand (no WebGL, or accessibility enabled) stay in dist but are not precached.
-const onDemandChunk = /^assets\/(?:WebGPURenderer|CanvasRenderer|AccessibilitySystem)-[\w-]+\.js$/;
-
 const hashed = new Set([...entries.map(([, published]) => published), ...Object.values(localeChunks).flat()]);
 const published = (await listFiles('dist')).filter((path) => path !== 'sw.js').sort();
 // The shell and its dependencies are precached. Optional locales and hashed public images load on demand,
-// except the estate backgrounds and nameplates the default page can request before worker control.
+// except the surprise balloons the default map can request before worker control.
 const assets = published.filter((path) => path !== 'index.html' && !platformFiles.has(path) &&
-  !onDemandChunk.test(path) && (!hashed.has(path) || path.startsWith('art/estate/')))
+  (!hashed.has(path) || path.startsWith('art/estate/surprise-balloon-')))
   .map((path) => './' + path);
 const hashedAssets = [...hashed].sort().map((path) => './' + path);
 const localeAssets = Object.fromEntries(Object.entries(localeChunks).map(([code, paths]) =>
@@ -53,7 +50,7 @@ await writeFile('dist/sw.js', `const cacheName = ${JSON.stringify(cache)};\n` +
   `const assets = ${JSON.stringify(assets)};\nconst hashedAssets = ${JSON.stringify(hashedAssets)};\n` +
   `const localeAssets = ${JSON.stringify(localeAssets)};\n` + worker);
 
-// src/main.js registers ./sw.js?v=<cache> from this tag.
+// src/main.ts registers ./sw.js?v=<cache> from this tag.
 const html = await readFile('dist/index.html', 'utf8');
 if (!html.includes('</head>')) throw new Error('dist/index.html 缺少 </head>，无法写入构建版本。');
 await writeFile('dist/index.html',

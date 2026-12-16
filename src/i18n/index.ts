@@ -25,22 +25,22 @@ export const locales = [
 const storageKey = 'idle-farm:locale';
 // 每种语言一个动态入口，构建后各自成块，主包不含语言文本。
 const loaders = {
-  'zh-CN': () => import('../locales/zh-CN/index.js'),
-  'zh-TW': () => import('../locales/zh-TW/index.js'),
-  'en-US': () => import('../locales/en-US/index.js'),
-  'ja-JP': () => import('../locales/ja-JP/index.js'),
-  'vi-VN': () => import('../locales/vi-VN/index.js'),
-  'pt-BR': () => import('../locales/pt-BR/index.js'),
-  'hi-IN': () => import('../locales/hi-IN/index.js'),
-  'es-ES': () => import('../locales/es-ES/index.js'),
-  'tr-TR': () => import('../locales/tr-TR/index.js'),
-  'de-DE': () => import('../locales/de-DE/index.js'),
-  'fr-FR': () => import('../locales/fr-FR/index.js'),
-  'ko-KR': () => import('../locales/ko-KR/index.js'),
+  'zh-CN': () => import('../locales/zh-CN/index.ts'),
+  'zh-TW': () => import('../locales/zh-TW/index.ts'),
+  'en-US': () => import('../locales/en-US/index.ts'),
+  'ja-JP': () => import('../locales/ja-JP/index.ts'),
+  'vi-VN': () => import('../locales/vi-VN/index.ts'),
+  'pt-BR': () => import('../locales/pt-BR/index.ts'),
+  'hi-IN': () => import('../locales/hi-IN/index.ts'),
+  'es-ES': () => import('../locales/es-ES/index.ts'),
+  'tr-TR': () => import('../locales/tr-TR/index.ts'),
+  'de-DE': () => import('../locales/de-DE/index.ts'),
+  'fr-FR': () => import('../locales/fr-FR/index.ts'),
+  'ko-KR': () => import('../locales/ko-KR/index.ts'),
 };
 
 const packs = new Map();
-const listeners = new Set();
+const listeners = new Set<any>();
 const warned = new Set();
 let current = fallbackLocale;
 let storage;
@@ -122,7 +122,7 @@ function browserLanguages(env) {
   return navigator?.language ? [navigator.language] : [];
 }
 
-export async function initI18n(env = {}) {
+export async function initI18n(env: any = {}) {
   try { storage = Object.hasOwn(env, 'storage') ? env.storage : globalThis.localStorage; }
   catch { storage = undefined; }
   const code = readStored() ?? resolveLocale(browserLanguages(env));
@@ -189,7 +189,7 @@ function format(text, params) {
     Object.hasOwn(params, name) ? String(params[name]) : match);
 }
 
-export function t(key, params) {
+export function t(key, params?) {
   const value = find(key);
   if (typeof value === 'string') return format(value, params);
   if (value === undefined) warnOnce(key, 'missing text');

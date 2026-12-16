@@ -1,6 +1,6 @@
 // 日本語版。初回案内とタスクの進め方。
 // 各任务「？」讲解。female／male 为任务管理员女声（露斐）／男声（维诺）；代工机讲解使用 male。
-// 全部台词显示在管理员头顶气泡（src/view/onboarding-overlay.js）：320 逻辑像素竖屏下气泡文字区 268px，15px 字，
+// 全部台词显示在管理员头顶气泡（src/view/onboarding-overlay.ts）：320 逻辑像素竖屏下气泡文字区 268px，15px 字，
 // 每行全角 17／半角 32，最多 4 行；「」括起的词显示为红色强调。
 export default {
   intro: {

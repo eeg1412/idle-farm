@@ -1,4 +1,4 @@
-// Español de España. Traducción mantenida manualmente; claves según items.js del idioma de reserva.
+// Español de España. Traducción mantenida manualmente; claves según items.ts del idioma de reserva.
 // 覆盖范围：全部物品名称，键为物品 ID，顺序同 src/content/game-data.json。
 // 上限依据：320 逻辑像素竖屏下最窄的单行物品名容器为仓库紧凑卡片品名行（宽 105px，16px 字）。
 export default {

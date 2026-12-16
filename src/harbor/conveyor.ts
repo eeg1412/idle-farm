@@ -1,7 +1,7 @@
 import visuals from '../content/workshop-visuals.json' with { type: 'json' }
 import {
   syncWorkshopMotion, workshopConveyorPace, workshopInputSchedule, workshopMaterialMix,
-} from '../view/workshop-layout.js'
+} from './conveyor-schedule'
 import { Kit } from './bricks'
 import { boardWidth } from './plot-grid'
 import { Line, smooth } from './line-parts'

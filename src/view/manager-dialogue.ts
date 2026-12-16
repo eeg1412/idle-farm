@@ -1,5 +1,5 @@
-import { t, tList } from '../i18n/index.js';
-import { characterHelpCopy } from './manager-help-text.js';
+import { t, tList } from '../i18n/index.ts';
+import { characterHelpCopy } from './manager-help-text.ts';
 
 export function roboticLine(line) {
   return line?.text ? { ...line, text: t('dialogue.robot.guided', { text: line.text }) } : line;

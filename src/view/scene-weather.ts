@@ -1,4 +1,4 @@
-import { Container, Sprite, Texture } from 'pixi.js';
+import { Container, Sprite, Texture } from '../gl-ui/index.ts';
 
 const hour = 3600;
 const minute = 60;
@@ -20,22 +20,12 @@ export function sceneVariantAt({ second, sunrise, sunset }, rainy) {
   return 'day';
 }
 
-export const sceneActorTints = {
-  day: 0xffffff,
-  dawn: 0xffe6d8,
-  sunset: 0xffc396,
-  night: 0x829aca,
-  'rain-day': 0xb6cbd4,
-  'rain-night': 0x8099b8,
-};
-
 const rainFrameMs = 1000 / 30;
 const drift = 0.33;
 const unitFraction = (number) => number - Math.floor(number);
 
-// One sprite pool per visible scene. Regions use the scene's native coordinates
-// so the mine opening and covered areas stay dry through cropping and resizing.
-export function mountSceneRain(parent, { x = 0, y = 0, width, height, sheltered } = {}) {
+// One sprite pool per visible scene.
+export function mountSceneRain(parent, { x = 0, y = 0, width, height }: any = {}) {
   const layer = parent.addChild(new Container({ label: 'scene-rain' }));
   layer.eventMode = 'none';
   layer.visible = false;
@@ -71,7 +61,6 @@ export function mountSceneRain(parent, { x = 0, y = 0, width, height, sheltered 
       const dx = unitFraction(fraction - dy * drift / width) * width;
       const px = x + dx;
       const py = y + dy - length;
-      sprite.visible = !sheltered?.(px, py, length);
       sprite.alpha = 0.22 + fraction * 0.35;
       sprite.position.set(Math.round(px), Math.round(py));
     }

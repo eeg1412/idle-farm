@@ -45,8 +45,7 @@ async function fixedReferences() {
 
 // Public files the runtime never requests. They are excluded from the manifest and removed from dist.
 async function unpublishedRule() {
-  // Legacy field atlases are only loaded for C01 while it is not an individual-plant crop
-  // (see loadPlotTextures in src/view/canvas-ui.js).
+  // Legacy field atlases stay published only for C01 while it is not an individual-plant crop.
   const cropVisuals = JSON.parse(await readFile('src/content/crop-visuals.json', 'utf8'));
   const cropAtlasPattern = /^art\/plot\/crops\/(C\d+)(?:-front)?\.webp$/;
   const loadsCropAtlas = (id) => id === 'C01' && cropVisuals[id]?.mode !== 'individual';

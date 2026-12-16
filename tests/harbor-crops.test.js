@@ -3,7 +3,7 @@ import { after, before, test } from 'node:test'
 import { createServer } from 'vite'
 import { Group } from 'three'
 import gameData from '../src/content/game-data.json' with { type: 'json' }
-import cropVisuals from '../src/content/crop-visuals.runtime.json' with { type: 'json' }
+import harborCrops from '../src/content/harbor-crops.json' with { type: 'json' }
 
 let server, Kit, cropBuilder, cropPhase
 before(async () => {
@@ -95,7 +95,7 @@ for (const detail of [false, true]) {
     for (const id of crops) {
       const n = Number(id.slice(1))
       const build = cropBuilder(n)
-      const retained = cropVisuals[id].harvestMode === 'retainedPlant'
+      const retained = harborCrops[id].harvestMode === 'retainedPlant'
       const stages = retained ? [0, 1, 2, 4, -2] : [0, 1, 2, 4]
       let seedling
       for (const stage of stages) {
@@ -105,8 +105,12 @@ for (const detail of [false, true]) {
         assert.ok(kit.parts.size, `${label} empty model`)
         const compare = stage === 4 || (retained && (stage === 1 || stage === -2))
         const parts = []
-        for (const [shape, instances] of kit.parts) {
+        for (const [key, instances] of kit.parts) {
           assert.ok(instances.length, `${label} empty part group`)
+          // Kit.water and Kit.submerged prefix their part keys; the shape follows the prefix (as Kit.build reads it).
+          const prefix = key.includes(':') ? key.slice(0, key.indexOf(':')) : null
+          assert.ok(prefix === null || prefix === 'water' || prefix === 'submerged', `${label} unknown part prefix`)
+          const shape = key.slice(key.indexOf(':') + 1)
           if (!['b', 't', 'stud', 'groundStud'].includes(shape)) {
             assert.ok(Number.isFinite(+shape) && +shape >= 0, `${label} invalid cylinder ratio`)
           }
@@ -114,7 +118,7 @@ for (const detail of [false, true]) {
             assert.ok(matrix.elements.every(Number.isFinite), `${label} invalid transform`)
             assert.ok(matrix.determinant() > 0, `${label} degenerate part`)
             // Ignore paint, insertion order and floating-point noise.
-            if (compare) parts.push([shape, ...matrix.elements.map(x => Math.round(x * 10000))].join(','))
+            if (compare) parts.push([key, ...matrix.elements.map(x => Math.round(x * 10000))].join(','))
           }
         }
         if (!compare) continue

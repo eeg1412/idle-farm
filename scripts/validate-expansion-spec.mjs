@@ -119,7 +119,7 @@ function inputsFor(text) {
 }
 
 // Item or subject names from the generated zh-CN locale pack; game-data.json carries neither.
-function itemNames(filename = 'items.js') {
+function itemNames(filename = 'items.ts') {
   const text = readText(`src/locales/zh-CN/${filename}`);
   const names = new Map();
   for (const [, key, value] of text.matchAll(/^ {2}([A-Z]+\d+): '((?:[^'\\]|\\.)*)',$/gm)) {
@@ -151,7 +151,7 @@ function validate() {
   const itemIds = Object.keys(items);
   const initial = new Set(game.initial);
   const names = itemNames();
-  const subjects = itemNames('subjects.js');
+  const subjects = itemNames('subjects.ts');
   assert.ok(sameSet(names.keys(), itemIds));
   const catalogueRows = uniqueRows(tableRows('05-catalog.md', '| ID | 名称 | 基础周期下界秒 | 每批投入 |'));
   const researchRows = uniqueRows(tableRows('06-research.md', '| ID | 名称 | 前置研发或初始品项 |'));

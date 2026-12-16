@@ -1,13 +1,13 @@
 import catalog from '../content/game-data.json' with { type: 'json' };
 import generatedCoinCaps from '../content/task-coin-caps.json' with { type: 'json' };
-import { purchasedTechLevels, techTotalLevels } from './advancement.js';
-import { coinScale } from './coin-scale.js';
-import { managerAffinityLevel, managerIds } from './managers.js';
-import { lineTechKeys } from './production-lines.js';
-import { qualityDrawTaskTargets } from './quality-tasks.js';
-import { grantCapsules } from './capsules.js';
+import { purchasedTechLevels, techTotalLevels } from './advancement.ts';
+import { coinScale } from './coin-scale.ts';
+import { managerAffinityLevel, managerIds } from './managers.ts';
+import { lineTechKeys } from './production-lines.ts';
+import { qualityDrawTaskTargets } from './quality-tasks.ts';
+import { grantCapsules } from './capsules.ts';
 
-const destination = (target, tab) => tab ? { target, tab } : { target };
+const destination = (target, tab?) => tab ? { target, tab } : { target };
 const field = destination('庄园', '田地');
 const livestock = destination('庄园', '畜牧');
 const fish = destination('庄园', '鱼塘');
@@ -54,7 +54,7 @@ export const dynamicCollectionCapsuleReward = (tier) => {
 // Builds the reward entries of every rule-driven tier from a per-tier reward function.
 const dynamicCollectionRewards = (rewardForTier) => Object.fromEntries(
   dynamicCollectionTaskTiers.map((tier) => [collectionTaskId(tier), rewardForTier(tier)]));
-const sumRewards = (rewards) => Object.values(rewards).reduce((total, value) => total + value, 0n);
+const sumRewards = (rewards) => (Object.values(rewards) as any[]).reduce((total, value) => total + value, 0n);
 
 // The base rewards also cap the recalculated amounts after applying coinScale.
 const baseCoinRewards = {
@@ -136,7 +136,7 @@ export const taskResearchPointRewards = Object.freeze({
 
 // New branches and achievements have no coin cap. Register each ID for all three reward
 // tables, including the zero coin entries used to validate saved receipts.
-const additionalRewards = [
+const additionalRewards: any[] = [
   [500n, 500n, ['orderPlan', 'firstChallenge', 'firstExpedition', 'merchantTrade', 'marketSale',
     'firstGift', 'firstReturnGift', 'firstCapsule', 'firstSurprise']],
   [300n, 1_000n, ['orders10', 'challenge5', 'expedition1', 'merchant10', 'marketSale10', 'capsule10k',
@@ -319,7 +319,7 @@ const unlockedCount = (world) => BigInt(world.unlocked.length);
 const runs = (world) => BigInt(world.completedRuns);
 const sumProduced = (world, predicate) => Object.entries(world.stats.produced)
   .filter(([id]) => predicate(catalog.items[id]))
-  .reduce((total, [, count]) => total + count, 0n);
+  .reduce((total: bigint, [, count]: [string, any]) => total + count, 0n);
 
 const qualityDraws = (world) => world.qualityDraws;
 const qualityTask = (id) => [id, research, qualityDraws, qualityDrawTaskTargets[id], undefined, 'qualityDraws'];
@@ -335,7 +335,7 @@ const lineExpansion = (world) => Object.values(lineTechKeys).reduce((total, key)
 // Tuples are [id, destination, count(world), required = 1n, branch, series]. Titles and conditions
 // live in the locale (`game.objective.<id>`; rule-driven collection tiers share
 // `game.objective.collectionTier`).
-const mainGuide = [
+const mainGuide: any[] = [
   ['firstHarvest', field, (world) => produced(world, 'C01')],
   ['firstFlour', processing, (world) => produced(world, 'I01')],
   ['breadRecipe', research, (world) => learned(world, 'P01')],
@@ -358,7 +358,7 @@ const mainGuide = [
 ];
 
 // Displayed after the first sale. Tasks moved here keep their IDs, conditions and receipts.
-const introductionBranches = [
+const introductionBranches: any[] = [
   ['livestockIntro', livestock, (world) => world.stats.boughtL, 1n, '畜牧'],
   ['collectLivestock', livestock,
     (world) => sumProduced(world, (item) => item?.kind === 'L'), 1n, '畜牧'],

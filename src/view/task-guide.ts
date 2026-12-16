@@ -1,6 +1,6 @@
-import { catalog } from '../game/world.js';
-import { activeGuideTask } from '../game/objectives.js';
-import { techDefinitions, techOffer } from '../game/advancement.js';
+import { catalog } from '../game/world.ts';
+import { activeGuideTask } from '../game/objectives.ts';
+import { techDefinitions, techOffer } from '../game/advancement.ts';
 
 // Deep-button guide chains for starter and branch tasks (docs/ui/pages/tasks.md#前往演出).
 // A chain lists guide marks from the final button back to the shallowest step; the view lights

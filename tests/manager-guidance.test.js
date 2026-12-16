@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { catalog, facilityOffer, newWorld, sell, stationUpgradeOffer } from '../src/game/world.js';
-import { giftManager, switchManagerAppearance } from '../src/game/managers.js';
-import { managerTutorial, managerUpgradeHelp } from '../src/view/manager-help.js';
-import { managerInfo, managerPages, renderManager, renderManagerDirectory } from '../src/view/manager-page.js';
+import { catalog, facilityOffer, newWorld, sell, stationUpgradeOffer } from '../src/game/world.ts';
+import { giftManager, switchManagerAppearance } from '../src/game/managers.ts';
+import { managerTutorial, managerUpgradeHelp } from '../src/view/manager-help.ts';
+import { managerInfo, managerPages, renderManager, renderManagerDirectory } from '../src/view/manager-page.ts';
 
 function establishedWorld() {
   const w = newWorld(0);
@@ -20,13 +20,17 @@ function establishedWorld() {
   w.completedRuns = 1;
   w.lifetimeProductionValue = 10n ** 30n;
   w.tech.delegation = 1;
+  // The role branch (gift, return gift, capsule, surprise) is complete, so estate pages show their own descriptions.
+  w.managers.roles.field.affinity = 1n;
+  Object.assign(w.achievementStats, { returnGifts: 1n, capsulesSpent: 1n });
+  w.estateSurprise.sequence = 1;
   return w;
 }
 
 function pageFixture(w, width = 390) {
   const calls = [];
   let ui;
-  ui = new Proxy({ w, local: {}, width,
+  ui = new Proxy({ w, local: {}, width, nightShift: false,
     currentWorld: () => w,
     managerExpression: () => 'smile',
     closeManagerGift: (afterReturn) => { calls.push(['returned']); afterReturn(); },
@@ -52,7 +56,8 @@ function pageFixture(w, width = 390) {
     return buttons[0].find((entry) => entry.label === label).onClick();
   };
   const dialog = (title) => {
-    const definition = find('dialog', (name) => name === title);
+    // Titles may be functions so an open dialog follows language changes.
+    const definition = find('dialog', (name) => (typeof name === 'function' ? name() : name) === title);
     assert.ok(definition, title);
     const panel = pageFixture(w, width);
     definition[1](panel.ui);
@@ -79,7 +84,10 @@ test('new guidance follows the active main task and does not offer future-page t
 });
 
 test('branch tutorials appear after first sale and preserve each branch order', () => {
+  // A livestock variety is unlocked and the farm is affordable, so only the first sale gates the branch.
   const beforeSale = newWorld(0);
+  beforeSale.unlocked.push('L01');
+  beforeSale.coins = 10n ** 30n;
   assert.equal(managerTutorial(beforeSale, '畜牧'), null);
   const w = structuredClone(beforeSale);
   w.stats.sold = 1n;

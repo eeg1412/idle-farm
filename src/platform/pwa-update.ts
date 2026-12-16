@@ -1,4 +1,4 @@
-import { t } from '../i18n/index.js';
+import { t } from '../i18n/index.ts';
 
 const checkIntervalMs = 15 * 60 * 1000;
 const foregroundCheckGapMs = 60 * 1000;

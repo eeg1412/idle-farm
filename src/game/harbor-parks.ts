@@ -1,4 +1,4 @@
-import { coastalPlots, district } from './harbor-land.js';
+import { coastalPlots, district } from './harbor-land.ts';
 
 // Rows run north to south. Both banks read from the town out toward the woods.
 // The two columns of blocks are separated by an existing public street.

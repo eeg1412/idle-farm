@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { productionTotals, recordProduction, trackProduction } from '../src/game/production-notices.js'
+import { productionTotals, recordProduction, trackProduction } from '../src/game/production-notices.ts'
 
 test('a projection and a save replay the same completion without doubling its quantity', () => {
   const source = {}, projection = {}, save = {}, next = {}

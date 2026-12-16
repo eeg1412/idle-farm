@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { dailyTaskPool, recordDailyEvent } from '../src/game/daily-task-pool.js';
-import { dailyTaskStatus, settleDailyTasks, synchronizeDailyTasks } from '../src/game/daily-tasks.js';
-import { claimAllManagerGifts, managerStatus } from '../src/game/managers.js';
+import { dailyTaskPool, recordDailyEvent } from '../src/game/daily-task-pool.ts';
+import { dailyTaskStatus, settleDailyTasks, synchronizeDailyTasks } from '../src/game/daily-tasks.ts';
+import { claimAllManagerGifts, managerStatus } from '../src/game/managers.ts';
 import {
   claimTaskCapsules, objectives, settleTaskRewards, taskBasicResearchPointRewards, taskCapsuleRewards,
   taskCapsuleRewardTotal, taskCoinRewards, taskResearchPointRewards,
-} from '../src/game/objectives.js';
-import { catalog, newWorld } from '../src/game/world.js';
+} from '../src/game/objectives.ts';
+import { catalog, newWorld } from '../src/game/world.ts';
 
 // Collection tasks come one per 100 catalog items. Tiers 100 to 400 keep a fixed reward table;
 // tiers from 500 follow one rule and appear as the catalog grows.

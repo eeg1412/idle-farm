@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import catalog from '../src/content/game-data.json' with { type: 'json' };
-import { actualHourlyProduction, advanceWorld, forecastHourlyProduction, newWorld } from '../src/game/world.js';
+import { actualHourlyProduction, advanceWorld, forecastHourlyProduction, newWorld } from '../src/game/world.ts';
 
 const afternoon = new Date(2026, 10, 22, 15).getTime();
 // Full-speed hundredths per hour for `amount` items every batch of `id`, rounded like the forecast.

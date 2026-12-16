@@ -22,32 +22,32 @@
 | 研究（页签）／研究一次 | शोध／एक बार शोध | 消耗普通研发点，解锁新配方或提升品质的操作 | 自译 |
 | 配方图谱 | विधियाँ | 研究页配方预览页签 | 自译 |
 | 好感／今日心愿／回礼 | लगाव／आज की इच्छा／बदले का उपहार | 角色关系、指定礼物与回赠 | 自译 |
-| 小麦／面粉／乡村面包／甘蔗 | गेहूँ／गेहूँ का आटा／पैकेटबंद देहाती ब्रेड／गन्ना | 新手任务物品，面包为袋装 | [目录](../../src/locales/en-US/items.js) |
-| 南岛珍果千层 | उष्णकटिबंधीय फलों का क्रेप केक उपहार डिब्बा | P150 成品包装 | [目录](../../src/locales/en-US/items.js) |
-| 紫苏双鱼牛汁千层御膳礼盒 | शिसो, दो मछलियों और गोमांस रस की परतदार पेस्ट्री का उपहार डिब्बा | PT50 成品包装 | [目录](../../src/locales/en-US/items.js) |
+| 小麦／面粉／乡村面包／甘蔗 | गेहूँ／गेहूँ का आटा／पैकेटबंद देहाती ब्रेड／गन्ना | 新手任务物品，面包为袋装 | [目录](../../src/locales/en-US/items.ts) |
+| 南岛珍果千层 | उष्णकटिबंधीय फलों का क्रेप केक उपहार डिब्बा | P150 成品包装 | [目录](../../src/locales/en-US/items.ts) |
+| 紫苏双鱼牛汁千层御膳礼盒 | शिसो, दो मछलियों और गोमांस रस की परतदार पेस्ट्री का उपहार डिब्बा | PT50 成品包装 | [目录](../../src/locales/en-US/items.ts) |
 | 锡衬铜盘鲈鱼片 | टिन-मढ़ी तांबे की ट्रे में पैक सी बैस फ़िले | PM14 以整盘外包封装 | [矿业审图记录](../art-reviews/2026-11-17-mining.md) |
-| 穗序／衡尺 | कर्नेल／गेज | 夜班代工机器人 | [角色原名](../../src/locales/en-US/managers.js) |
-| 露斐／维诺 | लफ़ी／वीनो | 任务管理员 | [角色原名](../../src/locales/en-US/managers.js) |
-| 瑟菈／斐洛 | सर्ला／फ़िलो | 庄园管理员 | [角色原名](../../src/locales/en-US/managers.js) |
-| 米绒／塔珀 | मीरा／टैपर | 畜牧管理员 | [角色原名](../../src/locales/en-US/managers.js) |
-| 莉芙／芮可 | लीफ़／रीको | 农田管理员 | [角色原名](../../src/locales/en-US/managers.js) |
-| 诺珥／赛穆 | नॉर／सामू | 矿洞管理员 | [角色原名](../../src/locales/en-US/managers.js) |
-| 缇澜／泊恩 | तिलान／बॉर्न | 渔场管理员 | [角色原名](../../src/locales/en-US/managers.js) |
-| 芮塔／柯斐 | रीटा／कोफ़ी | 料坊管理员 | [角色原名](../../src/locales/en-US/managers.js) |
-| 塞菈／诺铎 | सेला／नॉर्ड | 工房管理员 | [角色原名](../../src/locales/en-US/managers.js) |
-| 薇珀／米昂 | वेस्पर／मियोन | 仓库管理员 | [角色原名](../../src/locales/en-US/managers.js) |
-| 芙缇／伊珞 | फ़ूती／ईलो | 研发管理员 | [角色原名](../../src/locales/en-US/managers.js) |
-| 茜梨／奥林 | सेरी／ओरिन | 订单管理员 | [角色原名](../../src/locales/en-US/managers.js) |
-| 赛琳／洛缇 | सेलीन／लोटी | 行脚商 | [角色原名](../../src/locales/en-US/managers.js) |
-| 老黄 | बूढ़ा पीला | 塔珀提到的牲口昵称 | [既有印地语对白](../../src/locales/hi-IN/dialogue.js) |
+| 穗序／衡尺 | कर्नेल／गेज | 夜班代工机器人 | [角色原名](../../src/locales/en-US/managers.ts) |
+| 露斐／维诺 | लफ़ी／वीनो | 任务管理员 | [角色原名](../../src/locales/en-US/managers.ts) |
+| 瑟菈／斐洛 | सर्ला／फ़िलो | 庄园管理员 | [角色原名](../../src/locales/en-US/managers.ts) |
+| 米绒／塔珀 | मीरा／टैपर | 畜牧管理员 | [角色原名](../../src/locales/en-US/managers.ts) |
+| 莉芙／芮可 | लीफ़／रीको | 农田管理员 | [角色原名](../../src/locales/en-US/managers.ts) |
+| 诺珥／赛穆 | नॉर／सामू | 矿洞管理员 | [角色原名](../../src/locales/en-US/managers.ts) |
+| 缇澜／泊恩 | तिलान／बॉर्न | 渔场管理员 | [角色原名](../../src/locales/en-US/managers.ts) |
+| 芮塔／柯斐 | रीटा／कोफ़ी | 料坊管理员 | [角色原名](../../src/locales/en-US/managers.ts) |
+| 塞菈／诺铎 | सेला／नॉर्ड | 工房管理员 | [角色原名](../../src/locales/en-US/managers.ts) |
+| 薇珀／米昂 | वेस्पर／मियोन | 仓库管理员 | [角色原名](../../src/locales/en-US/managers.ts) |
+| 芙缇／伊珞 | फ़ूती／ईलो | 研发管理员 | [角色原名](../../src/locales/en-US/managers.ts) |
+| 茜梨／奥林 | सेरी／ओरिन | 订单管理员 | [角色原名](../../src/locales/en-US/managers.ts) |
+| 赛琳／洛缇 | सेलीन／लोटी | 行脚商 | [角色原名](../../src/locales/en-US/managers.ts) |
+| 老黄 | बूढ़ा पीला | 塔珀提到的牲口昵称 | [既有印地语对白](../../src/locales/hi-IN/dialogue.ts) |
 | 老大 | सरदार | 缇澜给池中大鱼起的昵称 | 自拟 |
 | 紫苏／山椒／香柚 | शिसो／सांशो／युज़ु | 调味植物与柑橘的音译 | [日本农林水产省和食指南](https://www.maff.go.jp/j/shokusan/gaisyoku/pamphlet/pdf/washoku_english.pdf#page=47) |
 | 大福／御萩／铜锣烧／羊羹 | दाइफ़ुकु／ओहागी／दोरायाकी／योकान | 日本点心音译 | [日本农林水产省传统点心](https://www.maff.go.jp/e/policies/market/dento_syoku/bunrui/kasirui.html) |
 | 白玉／玄米茶 | शिरातामा／गेनमाइचा | 米粉团子与烘米绿茶 | [白玉](https://www.maff.go.jp/e/policies/market/k_ryouri/search_menu/7330/index.html)，[玄米茶](https://www.maff.go.jp/e/data/publish/attach/pdf/index-151.pdf#page=5) |
-| 桢楠／楠木 | झेननान／नानमू की लकड़ी | 树种与木材用名 | [Kew 植物名录](https://powo.science.kew.org/taxon/urn%3Alsid%3Aipni.org%3Anames%3A468507-1)，[游戏目录](../../src/locales/en-US/items.js) |
-| 鲫鱼／鲤鱼／草鱼／鳙鱼 | क्रूशियन कार्प／कॉमन कार्प／ग्रास कार्प／बिगहेड कार्प | 各鱼保留其品种身份 | [游戏养殖名录](../../src/locales/en-US/subjects.js)，[FAO 鱼种名录](https://www.fao.org/4/s4314e/s4314e0w.htm) |
-| 鲳鱼／鲭鱼／马鲛鱼 | पॉम्फ्रेट／मैकरल／स्पेनी मैकरल | 海鱼商品通名与变种 | [游戏养殖名录](../../src/locales/en-US/subjects.js)，[印度海产品出口发展局](https://mpeda.gov.in/hindi/?page_id=573) |
-| 紫宝石／玛瑙／翡翠／绿松石／青金石 | ऐमेथिस्ट／अकीक／जेडाइट／फ़िरोज़ा／लाजवर्द | 矿物通名和音译 | [游戏矿产目录](../../src/locales/en-US/items.js)，[印度地质调查局](https://gsi.gov.in/RockTextureAtlas/Gemstones/) |
+| 桢楠／楠木 | झेननान／नानमू की लकड़ी | 树种与木材用名 | [Kew 植物名录](https://powo.science.kew.org/taxon/urn%3Alsid%3Aipni.org%3Anames%3A468507-1)，[游戏目录](../../src/locales/en-US/items.ts) |
+| 鲫鱼／鲤鱼／草鱼／鳙鱼 | क्रूशियन कार्प／कॉमन कार्प／ग्रास कार्प／बिगहेड कार्प | 各鱼保留其品种身份 | [游戏养殖名录](../../src/locales/en-US/subjects.ts)，[FAO 鱼种名录](https://www.fao.org/4/s4314e/s4314e0w.htm) |
+| 鲳鱼／鲭鱼／马鲛鱼 | पॉम्फ्रेट／मैकरल／स्पेनी मैकरल | 海鱼商品通名与变种 | [游戏养殖名录](../../src/locales/en-US/subjects.ts)，[印度海产品出口发展局](https://mpeda.gov.in/hindi/?page_id=573) |
+| 紫宝石／玛瑙／翡翠／绿松石／青金石 | ऐमेथिस्ट／अकीक／जेडाइट／फ़िरोज़ा／लाजवर्द | 矿物通名和音译 | [游戏矿产目录](../../src/locales/en-US/items.ts)，[印度地质调查局](https://gsi.gov.in/RockTextureAtlas/Gemstones/) |
 
 ## 汉方与中药品项
 

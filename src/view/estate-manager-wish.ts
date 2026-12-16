@@ -1,4 +1,4 @@
-import { Container, Graphics, GraphicsContext, Sprite, Texture } from 'pixi.js';
+import { Container, Graphics, GraphicsContext, Sprite, Texture } from '../gl-ui/index.ts';
 
 // A rounded speech box centered over an idle manager's head on the estate map, showing every item
 // the manager wishes for today, side by side.
@@ -22,8 +22,8 @@ export function mountEstateManagerWish(parent, { width, getWishes, getIcon, load
   const scale = width / 390;
   const iconSize = clamp(14 * scale, 12, 18);
   const gap = 2 * scale;
-  const padX = 4 * scale;
-  const padY = 3 * scale;
+  const padX = 2 * scale;
+  const padY = 1.5 * scale;
   const strokeWidth = clamp(1.25 * scale, 1.25, 1.5);
   const border = strokeWidth / 2;
   // The box is centered over the head, its bottom just above it.

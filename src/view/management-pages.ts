@@ -1,18 +1,18 @@
-import { actualHourlyProduction, catalog, facilityOffer, farmSaleOffer, quantity, tradeOffer } from '../game/world.js';
-import { marketBoard, marketForecast, marketIsActive, marketRate, marketResetsRemaining, marketUnitPrice } from '../game/market.js';
+import { actualHourlyProduction, catalog, facilityOffer, farmSaleOffer, quantity, tradeOffer } from '../game/world.ts';
+import { marketBoard, marketForecast, marketIsActive, marketRate, marketResetsRemaining, marketUnitPrice } from '../game/market.ts';
 import { achievementIds, collectionTaskId, collectionTaskTiers, isDynamicCollectionTask, objectives,
-  taskCoinRewards, taskProductionGates } from '../game/objectives.js';
-import { dailyTaskStatus } from '../game/daily-tasks.js';
-import { unitPrice } from '../game/advancement.js';
-import { compact } from './numbers.js';
-import { saleDate } from './management-records.js';
-import { showProductionChain } from './item-chain.js';
-import { guideNeedsCoins, guideResearchFocus } from './manager-help.js';
-import { managerIds, managerStatus } from '../game/managers.js';
-import { orderItemTags } from '../game/orders.js';
-import { getLocale, t } from '../i18n/index.js';
-import { dailyTaskCondition, dailyTaskTitle, itemName, itemSubject, objectiveCondition, objectiveTitle, sourceLabel } from '../i18n/game-text.js';
-import { homeLabel, pageLabel } from '../i18n/nav-text.js';
+  taskCoinRewards, taskProductionGates } from '../game/objectives.ts';
+import { dailyTaskStatus } from '../game/daily-tasks.ts';
+import { unitPrice } from '../game/advancement.ts';
+import { compact } from './numbers.ts';
+import { saleDate } from './management-records.ts';
+import { showProductionChain } from './item-chain.ts';
+import { guideNeedsCoins, guideResearchFocus } from './manager-help.ts';
+import { managerIds, managerStatus } from '../game/managers.ts';
+import { orderItemTags } from '../game/orders.ts';
+import { getLocale, t } from '../i18n/index.ts';
+import { dailyTaskCondition, dailyTaskTitle, itemName, itemSubject, objectiveCondition, objectiveTitle, sourceLabel } from '../i18n/game-text.ts';
+import { homeLabel, pageLabel } from '../i18n/nav-text.ts';
 
 const entries = Object.entries(catalog.items);
 // Tab values are internal identifiers; the shown text comes from the locale at draw time.
@@ -193,7 +193,7 @@ function batchSalePanel(ui, filters) {
       if (!available.has(id)) selected.delete(id);
     }
     panel.row(t('management.warehouse.batchSale.selected'), selected.size + ' / ' + quotes.length, { compact: true, noWrap: true });
-    panel.buttons(orderFilterTabs.map((value) => ({
+    panel.buttons(orderFilterTabs.map((value): any => ({
       label: orderFilterLabel(value), tone: orderFilter === value ? 'green' : 'plain',
       onClick: () => {
         orderFilter = value;
@@ -630,7 +630,7 @@ function renderCatalogDetail(ui, id) {
         { icon: 'nav-warehouse', compact: true });
     }, { ratio: 0.42, surface: 'none', silhouette: !open });
   }, { padding: 8, gap: 7 });
-  const materials = Object.entries(item.inputs);
+  const materials: [string, any][] = Object.entries(item.inputs);
   if (!materials.length) {
     ui.card((card) => card.row(t('management.catalog.obtain'),
       ['C', 'L', 'F', 'M'].includes(item.kind) ? t('management.catalog.obtainBy.' + item.kind) : undefined));
@@ -671,7 +671,7 @@ export function renderCatalog(ui) {
   ui.balance(t('management.catalog.unlocked'), compact(ui.w.unlocked.length) + ' / ' + compact(entries.length), { inline: true });
   showFilters(ui);
   const filtered = entries.filter(([, item]) => matchesFilters(ui.local, item));
-  if (ui.local.type === '商品') filtered.sort(([, left], [, right]) => left.level - right.level);
+  if (ui.local.type === '商品') filtered.sort(([, left]: [string, any], [, right]: [string, any]) => left.level - right.level);
   if (!filtered.length) {
     ui.empty(t('management.catalog.empty'), { icon: 'menu-catalog' });
     return;
@@ -851,7 +851,7 @@ function renderGoalCards(ui, goals, kind) {
     if (goal.id !== 'techLevel1200' || !goal.rewarded) {
       const rewards = [['coin', goal.rewardCoins], ['research-point', goal.rewardResearchPoints],
         ['research-point-basic', goal.rewardBasicResearchPoints], ['time-capsule', goal.rewardCapsules]]
-        .filter(([, value]) => value > 0n).map(([icon, value]) => ({ icon, value }));
+        .filter(([, value]) => value > 0n).map(([icon, value]): any => ({ icon, value }));
       if (goal.gate != null && !goal.gateMet) rewards.push({ text: t('management.tasks.gate', { value: compact(goal.gate) }) });
       card.rewards(rewards, { muted: !goal.rewarded });
     }
@@ -926,7 +926,7 @@ function saveMessage(error, fallback) {
 
 function savedResult(result, fallback) {
   if (result?.ok !== false) return result;
-  const error = new Error(fallback);
+  const error: any = new Error(fallback);
   error.userMessage = result.message || fallback;
   throw error;
 }
@@ -974,7 +974,7 @@ async function showExportSave(ui) {
 
 const saveImportFailureColor = 0xa03221;
 
-async function replaceSave(panel, state, operation, candidate) {
+async function replaceSave(panel, state, operation, candidate?) {
   if (state.pending) return;
   state.pending = true;
   if (operation === 'importSave') state.failed = false;

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { gameHash, parseGameHash } from '../src/view/navigation.js';
+import { gameHash, parseGameHash } from '../src/view/navigation.ts';
 
 test('mine route round trips and existing farm routes retain their tabs', () => {
   for (const [tab, slug] of [['田地', 'fields'], ['畜牧', 'livestock'], ['鱼塘', 'fish'], ['矿洞', 'mining']]) {

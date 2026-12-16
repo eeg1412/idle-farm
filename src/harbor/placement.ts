@@ -68,8 +68,10 @@ export class DecorationPlacement extends T.Group{
  private orientation=new T.Quaternion()
  private turn=NaN
  private height=0
- constructor(private model:T.Group){
+ private model:T.Group
+ constructor(model:T.Group){
   super()
+  this.model=model
   this.add(this.shadow,this.rim)
   this.shadow.position.y=.008
   this.rim.position.y=.014

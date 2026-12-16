@@ -1,55 +1,48 @@
-import { CanvasSource, Container, FillGradient, Graphics, ImageSource, Rectangle, RendererType, Sprite, Text, TextStyle, CanvasTextMetrics, Texture, Assets, UPDATE_PRIORITY } from 'pixi.js';
+import { CanvasSource, Container, FillGradient, Graphics, ImageSource, Rectangle, Sprite, Text, TextStyle, CanvasTextMetrics, Texture, Assets, UPDATE_PRIORITY } from '../gl-ui/index.ts';
 import data from '../content/game-data.json' with { type: 'json' };
-import { activeGuideTask } from '../game/objectives.js';
-import { managerDailyAffinityCap, managerIds, managerStatus } from '../game/managers.js';
-import { expeditionStatus, stagedCargo } from '../game/expedition.js';
-import { hasDeliverableOrder } from '../game/orders.js';
-import { capsulesPerMinute, capsuleStepDurationMs } from '../game/capsules.js';
-import { canSpawnEstateSurprise } from '../game/estate-surprise.js';
-import cropVisuals from '../content/crop-visuals.runtime.json' with { type: 'json' };
-import { fieldScenePaths } from '../content/crop-surface.js';
+import { activeGuideTask } from '../game/objectives.ts';
+import { managerDailyAffinityCap, managerIds, managerStatus } from '../game/managers.ts';
+import { stagedCargo } from '../game/expedition.ts';
+import { hasDeliverableOrder } from '../game/orders.ts';
+import { capsulesPerMinute, capsuleStepDurationMs } from '../game/capsules.ts';
+import { canSpawnEstateSurprise } from '../game/estate-surprise.ts';
 import workshopVisuals from '../content/workshop-visuals.json' with { type: 'json' };
-import tinyLivestock from '../content/tiny-livestock.json' with { type: 'json' };
 import managerPortraits from '../content/manager-portraits.json' with { type: 'json' };
-import { compact } from './numbers.js';
-import { getLocale, localeTypography, locales, onLocaleChange, setLocale, t } from '../i18n/index.js';
-import { itemName, objectiveTitle } from '../i18n/game-text.js';
-import { homeLabel, pageLabel } from '../i18n/nav-text.js';
-import { drawLanguagePicker, languagePickerRows } from './language-picker.js';
-import { gameHistory, pageForRoute, routeForPage } from './navigation.js';
-import { estateMapAssetPaths, releaseEstateModels } from './estate-map.js';
-import { createEstateClock } from './estate-day-cycle.js';
-import { createEstateWeatherSession } from './estate-weather.js';
-import { inNightShift, mountSceneRain, sceneVariantAt, sceneVariantPath, sceneVariants } from './scene-weather.js';
-import { estateAnimalCloudAssetPath, estateCloudAssetPath, estateCloudAssetUrl } from './estate-clouds.js';
-import { estateBirdAssetPath } from './estate-atmosphere.js';
-import { createLoadingTasks, loadWithDeadline } from './loading-tasks.js';
-import { createLoadingScreen, openingAssetPaths } from './loading-screen.js';
-import { assetUrl, normalizeAssetPath, reportAssetLoadFailure } from './asset-url.js';
-import { renderProduction, renderWorkshop, openMappedLine, drawPlotChoices } from './production-pages.js';
-import { plotSharedTextureKeys } from './plot-animation.js';
-import { livestockFrameSize, livestockIdleFrames, livestockSpecies } from './livestock-animation.js';
-import { fishSpecies, fishHabitats } from './fish-animation.js';
-import { workshopTextureSources } from './workshop-animation.js';
+import { compact } from './numbers.ts';
+import { getLocale, localeTypography, locales, onLocaleChange, setLocale, t } from '../i18n/index.ts';
+import { itemName, objectiveTitle } from '../i18n/game-text.ts';
+import { homeLabel, pageLabel } from '../i18n/nav-text.ts';
+import { drawLanguagePicker, languagePickerRows } from './language-picker.ts';
+import { gameHistory, pageForRoute, routeForPage } from './navigation.ts';
+import { createEstateClock } from '../harbor/day-cycle.ts';
+import { createEstateWeatherSession } from '../harbor/weather.ts';
+import { inNightShift, mountSceneRain, sceneVariantAt, sceneVariantPath, sceneVariants } from './scene-weather.ts';
+import { estateSurpriseAssetPaths } from './estate-surprise.ts';
+import { createLoadingTasks, loadWithDeadline } from './loading-tasks.ts';
+import { createLoadingScreen, openingAssetPaths } from './loading-screen.ts';
+import { assetUrl, normalizeAssetPath, reportAssetLoadFailure } from './asset-url.ts';
+import { renderProduction, renderWorkshop, openMappedLine, drawPlotChoices } from './production-pages.ts';
 import miningVisuals from '../content/mining-visuals.json' with { type: 'json' };
-import { renderResearch, researchReadyTabs, techArt } from './research-page.js';
-import { mountResearchTree, productionTreeHeight } from './research-tree.js';
-import { taskGuideChain } from './task-guide.js';
-import { merchantEntryIndicator, renderMerchant } from './merchant-page.js';
-import { expeditionRewardReady, expeditionRushAffordability } from './merchant-expedition.js';
-import { orderRushAffordability, renderOrders } from './order-page.js';
-import { managerPages, openManagerGift, renderManager, renderManagerDirectory } from './manager-page.js';
-import { renderStatistics, renderFarmSaleHistory } from './management-records.js';
-import { createManagerSpeechQueue, fitManagerSpeech, managerSpeechReadMs, managerSpeechTypingMs } from './manager-speech.js';
-import { createOnboardingSpeech, mountOnboardingOverlay } from './onboarding-overlay.js';
-import { estateManagerChatLine, estateManagerWishLine } from './estate-manager-chat.js';
-import { robotIntroLines, introLines, pageExplanation, taskExplanation, taskPageLines } from './onboarding-text.js';
-import { managerTaskGuide } from './manager-help.js';
-import { roboticLine, robotTaskPageLines } from './manager-dialogue.js';
+import { renderResearch, researchReadyTabs, techArt } from './research-page.ts';
+import { mountResearchTree, productionTreeHeight } from './research-tree.ts';
+import { taskGuideChain } from './task-guide.ts';
+import { merchantEntryIndicator, renderMerchant } from './merchant-page.ts';
+import { expeditionRewardReady, expeditionRushAffordability } from './merchant-expedition.ts';
+import { orderRushAffordability, renderOrders } from './order-page.ts';
+import { managerPages, openManagerGift, renderManager, renderManagerDirectory } from './manager-page.ts';
+import { renderStatistics, renderFarmSaleHistory } from './management-records.ts';
+import { createManagerSpeechQueue, fitManagerSpeech, managerSpeechReadMs, managerSpeechTypingMs } from './manager-speech.ts';
+import { createOnboardingSpeech, mountOnboardingOverlay } from './onboarding-overlay.ts';
+import { estateManagerChatLine, estateManagerWishLine } from './estate-manager-chat.ts';
+import { robotIntroLines, introLines, pageExplanation, taskExplanation, taskPageLines } from './onboarding-text.ts';
+import { managerTaskGuide } from './manager-help.ts';
+import { roboticLine, robotTaskPageLines } from './manager-dialogue.ts';
 import {
   objectiveIconKeys,
   renderWarehouse, renderCatalog, renderTasks, renderAchievements, renderSettings, renderSaveActions, renderFarmSale, renderManagement,
-} from './management-pages.js';
+} from './management-pages.ts';
+
+declare const __DEV_TEST_MODE__: boolean;
 
 const palette = {
   paper: 0xfcf2e2, card: 0xfff9ee, ink: 0x172f1b, muted: 0x625d4c, border: 0xc8aa7e,
@@ -91,13 +84,8 @@ const drawnIcons = {
 };
 const heroKeys = new Set(['fields', 'livestock', 'fish', 'mining', 'workshop', 'warehouse', 'research',
   'tasks-banner', 'catalog-banner', 'sale-banner', 'settings-banner', 'merchant-banner', 'merchant-waiting']);
-const sceneKeys = new Set(['scene-wheat', 'scene-empty-field', 'scene-hen', 'scene-empty-barn',
-  'scene-fish', 'scene-empty-pond', 'scene-empty-mine']);
-for (const [id, item] of Object.entries(data.items)) {
-  if (['C', 'L', 'F', 'M'].includes(item.kind)) {
-    sceneKeys.add('scene-' + id);
-  }
-}
+// Task card art (management-pages.ts taskArt).
+const sceneKeys = new Set(['scene-wheat', 'scene-hen', 'scene-fish', 'scene-L10', 'scene-F10']);
 const techIconPaths = new Map(Object.entries(techArt).map(([key, id]) => [id, `ui-icons/tech/${key}.webp`]));
 const uiIconKeys = new Set([...Object.keys(drawnIcons), ...techIconPaths.keys(), 'nav-menu', 'nav-workshop', 'nav-warehouse', 'nav-research',
   'harbor-test', 'harbor-build',
@@ -137,27 +125,8 @@ const hasIcon = (id) => uiIconKeys.has(id) || Object.hasOwn(data.items, id) || r
   Boolean(managerAsset(id));
 
 // public/ paths of runtime images; assetUrl() turns them into (hashed) URLs.
-const plotSharedPath = (key) => `art/plot/${key}.webp`;
-const cropAtlasPath = (id, layer = '') => `art/plot/crops/${id}${layer}.webp`;
-const livestockBarnPath = 'art/livestock/barn.webp';
-const livestockAtlasPath = (id) => `art/livestock/animals/${id}.webp`;
-function livestockTextureSources(id) {
-  const species = livestockSpecies[id];
-  const tiny = tinyLivestock[id];
-  const flight = tiny?.mode === 'flight';
-  return {
-    background: tiny ? tiny.background : livestockBarnPath,
-    atlas: flight ? tiny.atlas : { path: livestockAtlasPath(id), frameSize: livestockFrameSize, frames: livestockIdleFrames },
-    rows: flight ? 1 : species.stages,
-    feed: flight ? undefined : species.feedTexture,
-    product: species.product?.icon,
-  };
-}
-const fishAtlasPath = (id) => `art/fish/animals/${id}.webp`;
 const itemIconPath = (id) => `wiki/icons/${id}.webp`;
 const managerPortraitPath = (role, gender, expression) => `art/managers/portraits/${role}/${gender}-${expression}.webp`;
-const miningSources = (item) => ({ background: miningVisuals.background.path, foreground: miningVisuals.foreground.path,
-  cart: miningVisuals.cart.path, icon: item.icon });
 
 // The public path drawImage loads for an id; undefined when drawImage draws nothing.
 function imageAssetPath(id) {
@@ -168,8 +137,6 @@ function imageAssetPath(id) {
   if (manager) return 'art/managers/' + manager + '.webp';
   const techPath = techIconPaths.get(id);
   if (techPath) return techPath;
-  const tinyPreview = scene && tinyLivestock[id.slice(6)]?.preview;
-  if (tinyPreview) return tinyPreview;
   const source = id === 'mining' ? miningVisuals.background?.path : undefined;
   if (source) return source;
   const directory = hero || scene ? 'art/' : uiIconKeys.has(id) ? 'ui-icons/' : 'wiki/icons/';
@@ -177,24 +144,13 @@ function imageAssetPath(id) {
 }
 
 // Manager art reachable through 'manager-art:' ids and speech portraits: expressions used by
-// manager lines (manager-help.js, manager-page.js) plus the delivered angry set, and the
-// manager-page.js actionIcon() names.
+// manager lines (manager-help.ts, manager-page.ts) plus the delivered angry set, and the
+// manager-page.ts actionIcon() names.
 const managerGenders = ['female', 'male'];
 const managerExpressions = ['smile', 'happy', 'sad', 'angry'];
 const managerActionIcons = ['gift', 'info', 'receive', 'switch'];
 const outdoorManagerScenes = new Set(['estate', 'field', 'fish', 'livestock', 'merchant', 'mine', 'tasks']);
-const emptyFacilityWeather = {
-  'scene-empty-field': { name: 'field', outdoor: true },
-  'scene-empty-barn': { name: 'barn' },
-  'scene-empty-pond': { name: 'pond', outdoor: true },
-  'scene-empty-mine': {
-    name: 'mine', outdoor: true,
-    rainShelter: { left: 0.08, right: 0.37, top: 0.39, bottom: 0.74 },
-  },
-};
-const emptyWeatherPath = (name, variant) => 'art/scene-variants/empty/' + name + '-' + variant + '.webp';
 const managerScenePath = (role) => imageAssetPath('manager-art:backgrounds/' + role);
-const mineScenePaths = { background: miningVisuals.background.path, foreground: miningVisuals.foreground.path };
 const humanManagerIds = managerIds.filter((role) => role !== 'robot');
 function addSceneVariants(add, path) {
   for (const variant of sceneVariants) add(sceneVariantPath(normalizeAssetPath(path), variant));
@@ -222,49 +178,7 @@ export function runtimeAssetPaths() {
     }
   }
   for (const name of managerActionIcons) add(imageAssetPath('manager-art:icons/' + name));
-  for (const { name } of Object.values(emptyFacilityWeather)) {
-    for (const variant of sceneVariants) add(emptyWeatherPath(name, variant));
-  }
-  for (const key of plotSharedTextureKeys) add(plotSharedPath(key));
-  for (const layers of Object.values(fieldScenePaths)) {
-    for (const path of Object.values(layers)) {
-      add(path);
-      addSceneVariants(add, path);
-    }
-  }
-  for (const path of Object.values(mineScenePaths)) addSceneVariants(add, path);
-  for (const path of new Set([livestockBarnPath, ...Object.values(tinyLivestock).map(({ background }) => background),
-    ...Object.values(fishHabitats).map(({ pond }) => pond)])) addSceneVariants(add, path);
-  for (const [id, visual] of Object.entries(cropVisuals)) {
-    if (visual?.mode === 'individual') {
-      for (const stage of visual.stages ?? []) add(stage.path);
-      add(visual.repeatBare?.path);
-    } else if (id === 'C01') {
-      add(cropAtlasPath(id));
-      add(cropAtlasPath(id, '-front'));
-    }
-  }
-  for (const id of Object.keys(livestockSpecies)) {
-    const { background, atlas, product, feed } = livestockTextureSources(id);
-    add(background);
-    add(atlas?.path);
-    if (product) add(itemIconPath(product));
-    add(feed?.path);
-  }
-  for (const [id, species] of Object.entries(fishSpecies)) {
-    add(fishHabitats[species?.habitat]?.pond);
-    add(fishAtlasPath(id));
-  }
-  for (const kind of ['I', 'P']) for (const source of workshopTextureSources(kind) ?? []) add(source.path);
-  if (miningVisuals.background?.path && miningVisuals.foreground?.path && miningVisuals.cart?.path) {
-    for (const item of Object.values(miningVisuals.items ?? {})) {
-      for (const source of Object.values(miningSources(item))) add(source);
-    }
-  }
-  for (const path of estateMapAssetPaths()) add(path);
-  add(estateBirdAssetPath);
-  add(estateCloudAssetPath);
-  add(estateAnimalCloudAssetPath);
+  for (const path of estateSurpriseAssetPaths()) add(path);
   for (const path of openingAssetPaths()) add(path);
   return paths;
 }
@@ -335,7 +249,7 @@ const yieldFloatMs = 900;
 const yieldFloatRise = 28;
 const yieldIconSize = 22;
 // Plain-data equality for projected worlds; shared references short-circuit.
-function sameState(a, b, skip) {
+function sameState(a, b, skip?) {
   if (a === b) return true;
   if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
   const keys = Object.keys(a);
@@ -383,7 +297,7 @@ function drawPixelIcon(parent, icon, x, y, width, height) {
     if (icon.kind === 'close') {
       const outline = [-6, -10, 0, -4, 6, -10, 10, -6, 4, 0, 10, 6,
         6, 10, 0, 4, -6, 10, -10, 6, -4, 0, -10, -6];
-      const stroke = icon.outline
+      const stroke: any = icon.outline
         ? { color: icon.outline, width: 2.2 * unit, join: 'round', alignment: 0 }
         : { color: 0x102315, width: 0.7 * unit, join: 'round' };
       art.poly(outline.map((value, index) => (index % 2 ? cy : cx) + value * unit))
@@ -428,12 +342,12 @@ function drawPixelIcon(parent, icon, x, y, width, height) {
 }
 
 // Font stack and line breaking come from the current language pack (docs/i18n.md#排版).
-function textStyle(width, { size = 16, color = palette.ink, align = 'left', weight = '600', wrap = true }) {
+function textStyle(width, { size = 16, color = palette.ink, align = 'left', weight = '600', wrap = true }): any {
   const { fontFamily, lineBreak } = localeTypography();
   return {
     fontFamily, fontSize: size, fontWeight: weight, fill: color, align, wordWrap: wrap,
     wordWrapWidth: Math.max(8, width),
-    // Pixi wraps between space-separated tokens and splits only a token wider than the line
+    // gl-ui wraps between space-separated tokens and splits only a token wider than the line
     // between glyphs: 'cjk' text (no spaces) breaks at any glyph, 'word' text between words with
     // an overlong word split as the fallback.
     breakWords: wrap && (lineBreak === 'cjk' || lineBreak === 'word'),
@@ -489,7 +403,7 @@ function fitTextBlock(label, { maxLines, maxHeight }) {
 // `wrap: false` text is one line and shrinks to `width` (see fitTextWidth); `maxLines` or
 // `maxHeight` limits wrapped text (see fitTextBlock). `fit: false` keeps the natural size for
 // measuring probes and callers that fit several nodes together.
-function textNode(parent, value, x, y, width, options = {}) {
+function textNode(parent, value, x, y, width, options: any = {}) {
   const { align = 'left', wrap = true, fit = true, maxLines, maxHeight } = options;
   const label = new Text({ text: number(value), style: textStyle(width, options) });
   label.eventMode = 'none';
@@ -530,7 +444,7 @@ function managerBubblePath(g, x, y, width, height) {
 
 // `drawIcon(layer, id, x, y, size)` (optional) draws glyphs that carry an inline `icon` ID: the
 // icon takes the glyph's measured place, and returns a node shown once the glyph is typed.
-function managerCaption(layer, speech, x, y, width, height, preferredSize, maxLines = 3, drawIcon) {
+function managerCaption(layer, speech, x, y, width, height, preferredSize, maxLines = 3, drawIcon?): any {
   for (const child of layer.removeChildren()) child.destroy();
   if (!speech) return () => false;
   const styles = new Map();
@@ -597,7 +511,7 @@ function compactLabel(parent, value, x, y, width, options) {
   return label;
 }
 
-export function createGameView(app, dispatch, restore, replace, onNavigate, browser = window, saveManagement = {}, audio = {}, mountHarbor) {
+export function createGameView(app, dispatch, restore, replace, onNavigate, browser = window, saveManagement: any = {}, audio: any = {}, mountHarbor?) {
   const developmentToolsEnabled = typeof __DEV_TEST_MODE__ !== 'undefined' && __DEV_TEST_MODE__;
   let settingsTitleClicks = 0;
   let developmentTitleTarget;
@@ -628,7 +542,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // Further directory cards replying at the same time as the card above (gift to all).
   const managerExtraCardReplies = [];
   let managerBannerMount;
-  const visibleWeatherImages = new Set();
+  const visibleWeatherImages = new Set<any>();
   let managerPortraitMounts = new Map();
   let managerSpeechWasVisible = false;
   let routeDialogSequence = 0;
@@ -711,7 +625,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   let bannerPage;
   // A 「前往」 from a starter task: { taskId, page, focus } until that page is built.
   let pendingPageGuide;
-  // Deep-button guide after that page's telling: { taskId, page, chain } (task-guide.js). Not saved.
+  // Deep-button guide after that page's telling: { taskId, page, chain } (task-guide.ts). Not saved.
   let taskGuide;
   // The lit control of the shown task guide: { rect, run, final } in root coordinates.
   let taskGuideSpot;
@@ -725,10 +639,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   let lastRenderAt = -Infinity;
   const markDirty = () => { frameDirty = true; };
   const openingTasks = createLoadingTasks(markDirty);
-  const weatherCloudUrl = estateCloudAssetUrl();
   const estateWeatherSession = createEstateWeatherSession();
   let estateDayPreview = new URLSearchParams(browser?.location?.search).get('estateDay') === '60';
-  let estateClock = createEstateClock(undefined, { preview: estateDayPreview });
+  let estateClock: any = createEstateClock(undefined, { preview: estateDayPreview });
   const initialSceneTime = estateClock.sample();
   let nightShift = inNightShift(initialSceneTime.second);
   let sceneTime = initialSceneTime;
@@ -736,11 +649,6 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   let nextSceneSample = 0;
 
   const estateSessionSeed = Math.floor(Math.random() * 0x100000000);
-  // The estate models the opening waits for are opening tasks with the same deadline as images.
-  const estateOpeningLoads = {
-    get active() { return openingTasks.active; },
-    track: (key, work) => openingTasks.run(key, () => loadWithDeadline(work)),
-  };
   let openingScreen;
   let offlineOpening;
   const openingBlocked = () => openingScreen?.blocking || Boolean(offlineOpening);
@@ -756,19 +664,19 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // Virtual scrollList row shapes by content key, oldest first: { height, controls, touches }.
   const virtualRowShapes = new Map();
   const virtualRowShapeLimit = 4096;
-  const progressBars = new Set();
-  const countdowns = new Set();
+  const progressBars = new Set<any>();
+  const countdowns = new Set<any>();
   // Production yield floats. `yieldWatch` holds the slots whose countdown the last build drew
   // (key -> { type, kind, index }); `yieldFloats` the running floats by slot key ({ id, amount,
   // started }), which outlive rebuilds; `yieldNodes` the per-frame updates of drawn floats.
   const yieldWatch = new Map();
   const yieldFloats = new Map();
-  const yieldNodes = new Set();
+  const yieldNodes = new Set<any>();
   // The drawn world counts as a comparison base only when it was shown live (visible, not busy).
   let yieldBase = false;
   let yieldEpoch;
   let yieldCheckedAt = -Infinity;
-  const locals = Object.fromEntries(Object.keys(pages).map((page) => [page, { scroll: 0 }]));
+  const locals: any = Object.fromEntries(Object.keys(pages).map((page) => [page, { scroll: 0 }]));
   const textures = new Map();
   // Only the selected CG and logo opening URLs use smooth sampling. Keep the policy by URL
   // so a later caller/retry cannot switch a shared opening source back to nearest.
@@ -815,13 +723,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     return lastProgressClock;
   }
 
-  function currentBatch(source, fallback) {
+  function currentBatch(source, fallback?) {
     if (!source) return fallback;
     const collection = source.type === 'station' ? world?.stations : world?.facilities;
     return collection?.[source.kind]?.[source.index]?.batch;
   }
 
-  function bindCountdownText(label, readValue, align, readTone) {
+  function bindCountdownText(label, readValue, align, readTone?) {
     if (!readValue) return;
     const epoch = navigationEpoch;
     const row = listRow?.layer;
@@ -857,7 +765,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const now = performance.now();
     for (const [key, entry] of yieldFloats) if (now - entry.started >= yieldFloatMs) yieldFloats.delete(key);
     if (!yieldWatch.size) return;
-    const spent = (previous.capsules ?? 0n) - (next.capsules ?? 0n);
+    const spent: any = (previous.capsules ?? 0n) - (next.capsules ?? 0n);
     const skipped = spent > 0n ? Number(spent / capsulesPerMinute) * capsuleStepDurationMs(next) : 0;
     const changed = [];
     const advancedKinds = new Set();
@@ -969,7 +877,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const fetchTexture = async () => {
       // Only the winning await may publish. A timed-out Assets request can finish
       // internally later, but its continuation cannot populate our live texture map.
-      const asset = openingTasks.active && requiredForOpening ? await loadWithDeadline(requestTexture) : await requestTexture();
+      const asset = (openingTasks.active && requiredForOpening ? await loadWithDeadline(requestTexture) : await requestTexture()) as Texture;
       if (!asset || asset.destroyed || !asset.width || !asset.height) throw new Error('图片无效');
       asset.source.scaleMode = smoothImages.has(url) ? 'linear' : 'nearest';
       textures.set(url, asset);
@@ -999,12 +907,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     await openingTasks.settlePending();
     const failedKeys = new Set(openingTasks.snapshot().failed.map((task) => task.key));
     const failed = [...failedImages].filter((url) => failedKeys.has('image:' + url));
-    // Failed estate GLBs leave the Assets cache the same way; a new request waits for the eviction.
-    const modelsReleased = loadWithDeadline(() => releaseEstateModels(failedKeys), 5000);
-    await Promise.allSettled([modelsReleased, ...failed.map((url) => {
+    await Promise.allSettled(failed.map((url) => {
       let unloading = unloadingImages.get(url);
       if (!unloading) {
-        unloading = Assets.unload(url).catch(() => {}).finally(() => {
+        unloading = Assets.unload(url as string).catch(() => {}).finally(() => {
           if (unloadingImages.get(url) === unloading) unloadingImages.delete(url);
         });
         unloadingImages.set(url, unloading);
@@ -1012,10 +918,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       // Keep the actual unload in the shared map even when this short wait times out;
       // a new request must never race an outstanding texture destruction.
       return loadWithDeadline(() => unloading, 5000);
-    })]);
+    }));
     for (const url of failed) failedImages.delete(url);
     openingTasks.clearFailures(failedKeys);
-    // The retained map issues new opening tasks for its failed images and models.
+    // The retained map issues new opening tasks for its failed images.
     retainedEstate?.map?.retryFailedAssets(failedKeys);
     openingScreen.retryArt();
     requestRender();
@@ -1064,12 +970,6 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     markDirty();
   }
 
-  // Required estate textures stay pinned for the session.
-  function loadAnimationImage(url) {
-    pinnedImages.add(url);
-    return loadImage(url);
-  }
-
   // Map decorations may download while the opening is visible, but
   // optional decoration cannot add opening requirements, failures, or retries.
   function loadOptionalAnimationImage(url) {
@@ -1098,7 +998,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // Evicts least recently drawn icons and scenes beyond their limits. Only loaded textures that
   // no animation uses and the current page has not drawn are candidates.
   function trimImages() {
-    for (const [category, limit] of [['icon', iconCacheLimit], ['scene', sceneCacheLimit]]) {
+    for (const [category, limit] of [['icon', iconCacheLimit], ['scene', sceneCacheLimit]] as [string, number][]) {
       let count = 0;
       for (const [url, kind] of imageUse) if (kind === category && textures.has(url) && !pinnedImages.has(url)) count += 1;
       if (count <= limit) continue;
@@ -1123,7 +1023,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     }
   }
 
-  function mountWeatherImage(parent, pathFor, box, { crop, rounded, outdoor, rainShelter }) {
+  function mountWeatherImage(parent, pathFor, box, { crop, rounded, outdoor }: any) {
     const { x, y, width, height } = box;
     const layer = parent.addChild(new Container({ label: 'weather-scene' }));
     layer.eventMode = 'none';
@@ -1135,12 +1035,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
 
     const image = layer.addChild(new Sprite({ texture: Texture.EMPTY, roundPixels: true }));
     image.visible = false;
-    const sheltered = rainShelter && ((px, py, length) =>
-      px >= image.x + image.width * rainShelter.left &&
-      px - length * 0.33 <= image.x + image.width * rainShelter.right &&
-      py + length >= image.y + image.height * rainShelter.top &&
-      py <= image.y + image.height * rainShelter.bottom);
-    const rain = outdoor && mountSceneRain(layer, { ...box, sheltered });
+    const rain = outdoor && mountSceneRain(layer, box);
     let visible;
     let requestedVariant;
     // A mounted layer keeps its current scene in use while scrolled out, so trimming cannot evict it.
@@ -1180,7 +1075,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       if (visible === shown) return;
       visible = shown;
       layer.visible = shown;
-      // Pixi rewrites a visible mask left behind by a hidden layer (pixijs#12295), so hide it together.
+      // The mask is hidden together with its layer, so a hidden layer leaves no visible mask behind (pixijs#12295).
       clip.visible = shown;
       if (shown) {
         visibleWeatherImages.add(update);
@@ -1231,33 +1126,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     return entry.texture;
   }
 
-  function drawEmptyFacilityImage(parent, id, box, crop, scene, trackViewport) {
-    const { name, outdoor, rainShelter } = emptyFacilityWeather[id];
-    const { x, y, width, height } = box;
-    const layer = parent.addChild(new Container({ label: 'empty-facility-art' }));
-    layer.eventMode = 'none';
-    if (scene) panel(layer, x, y, width, height, 0xd8e5c7, null, 8);
-    const pathFor = (variant) => variant === 'day' ? imageAssetPath(id) : emptyWeatherPath(name, variant);
-    const setVisible = mountWeatherImage(layer, pathFor, box, {
-      crop, rounded: scene, outdoor: outdoor && Math.min(width, height) >= 64, rainShelter,
-    });
-    if (trackViewport && scrollImages) scrollImages.push({
-      layer, bounds: new Rectangle(x, y, width, height), setVisible,
-    });
-    else setVisible(true);
-  }
-
-  function drawImage(parent, id, x, y, w, h, crop = false, trackViewport = true, { smooth = false, silhouette = false } = {}) {
+  function drawImage(parent, id, x, y, w, h, crop = false, trackViewport = true, { smooth = false, silhouette = false }: any = {}) {
     if (!id || w < 1 || h < 1) return;
     if (drawnIcons[id]) { drawPixelIcon(parent, drawnIcons[id], x, y, w, h); return; }
     const manager = managerAsset(id);
     const hero = heroKeys.has(id);
     const scene = sceneKeys.has(id);
     if (!hero && !scene && !hasIcon(id)) return;
-    if (Object.hasOwn(emptyFacilityWeather, id)) {
-      drawEmptyFacilityImage(parent, id, { x, y, width: w, height: h }, crop, scene, trackViewport);
-      return;
-    }
     const url = assetUrl(imageAssetPath(id));
     touchImage(url, scene || manager && !manager.startsWith('icons/') ? 'scene' : hero ? undefined : 'icon');
     const portraitOf = manager?.match(/^portraits\/([^/]+)\/(female|male)-/);
@@ -1330,7 +1205,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       const label = textNode(parent, icon || entry.icon ? compact(entry.value) : entry.text, 0, 0, width,
         { size, color: entry.tone === 'danger' ? palette.red : color, weight: icon ? '700' : '600', wrap: false, fit: false });
       const offset = icon ? iconSize + iconGap : 0;
-      const mark = entry.marketRate ? marketMark(parent, width, entry.marketRate, size, trackViewport) : undefined;
+      const mark: any = entry.marketRate ? marketMark(parent, width, entry.marketRate, size, trackViewport) : undefined;
       // The mark sits in brackets of the mark's size and the row's text color: "(▲ ×1.2)".
       const bracket = (text) => textNode(parent, text, 0, 0, width, { size: marketMarkSize(size) * mark.layer.scale.x,
         color, weight: '800', wrap: false });
@@ -1396,7 +1271,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     }
     const setShown = (shown) => {
       portrait.visible = shown;
-      // Pixi rewrites a visible mask left behind by a hidden portrait (pixijs#12295), so hide it together.
+      // The mask is hidden together with its portrait, so a hidden portrait leaves no visible mask behind (pixijs#12295).
       if (mask) mask.visible = shown;
     };
     setShown(false);
@@ -1441,13 +1316,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     else show();
   }
 
-  // `guide` (optional) names the control for the task guide (task-guide.js); it rides on the control.
-  function hitAt(g, parent, x, y, width, height, fn, guide) {
+  // `guide` (optional) names the control for the task guide (task-guide.ts); it rides on the control.
+  function hitAt(g, parent, x, y, width, height, fn, guide?) {
     g.eventMode = 'static';
     g.cursor = 'pointer';
     const hitArea = new Rectangle(x, y, width, height);
     g.hitArea = hitArea;
-    const run = (event) => {
+    const run = (event?) => {
       if (blockTap || waiting || openingBlocked()) return;
       if (developmentToolsEnabled) settingsTitleClicks = 0;
       if (event) point = root.toLocal(event.global);
@@ -1455,7 +1330,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       fn(event);
     };
     g.on('pointertap', run);
-    const control = { run, parent, x, y, width, height };
+    const control: any = { run, parent, x, y, width, height };
     if (guide) control.guide = guide;
     controls.push(control);
     return control;
@@ -1495,12 +1370,12 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     return holder;
   }
 
-  function directionIcon(parent, direction, x, y, width, height, { arrow = false, color = palette.ink } = {}) {
+  function directionIcon(parent, direction, x, y, width, height, { arrow = false, color = palette.ink }: any = {}) {
     return drawPixelIcon(parent, { kind: arrow ? 'arrow' : 'chevron', direction, color }, x, y, width, height);
   }
 
   function transitionNode(parent, from, to, x, y, width,
-    { size = 16, color = palette.ink, arrowColor = color, align = 'right' } = {}) {
+    { size = 16, color = palette.ink, arrowColor = color, align = 'right' }: any = {}) {
     const layer = new Container();
     layer.eventMode = 'none';
     parent.addChild(layer);
@@ -1534,7 +1409,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
 
   // Label font size buttonAt picks for a text button: shrinks with the label length to fit the width.
-  function buttonLabelSize(width, height, label, options = {}) {
+  function buttonLabelSize(width, height, label, options: any = {}) {
     const faceHeight = Math.max(1, height - (options.segment ? 4 : 3));
     const contentHeight = Math.max(1, faceHeight - (options.compactLabel ? 2 : 4));
     const iconSize = Math.min(18, contentHeight);
@@ -1552,7 +1427,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       (captionWidth - 2) / Math.max(2, labelUnits));
   }
 
-  function buttonAt(parent, x, y, width, height, label, fn, options = {}) {
+  function buttonAt(parent, x, y, width, height, label, fn, options: any = {}) {
     // A quiet action blocks input through `waiting` but keeps buttons looking as they were.
     const disabled = !fn || options.disabled || (waiting && !quietWaiting);
     const hasIndicator = options.indicator || (!disabled && options.indicatorWhenVisible);
@@ -1713,7 +1588,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (modal?.sample) sampleDialog(performance.now());
   }
 
-  function setDialog(title, draw, options = false) {
+  function setDialog(title, draw, options: any = false) {
     if (navigation?.returning) return;
     coast = null;
     const info = typeof options === 'object'
@@ -1751,7 +1626,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         navigationMenu || navigation?.returning || building || pendingRender || drag || sliderDrag || treeGesture ||
         pressedPointer !== null || !isAvailable()) return false;
     endTaskGuide();
-    let message = '';
+    let message: any = '';
     let invalidated = false;
     let shown;
     const confirm = async () => {
@@ -1810,7 +1685,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // A directory card and the banner can show the same role without sharing replies or expressions.
   const managerSpeechKey = (role, inCard = false) => inCard ? role + ':card' : role;
 
-  function conversationFor(owner, role, gender, greeting, { inCard = false } = {}) {
+  function conversationFor(owner, role, gender, greeting, { inCard = false }: any = {}) {
     owner.managerSpeechKeys ??= {};
     const source = managerSpeechKey(role, inCard);
     const previous = managerConversations.get(owner.managerSpeechKeys[source]);
@@ -1860,7 +1735,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     }
   }
 
-  function queueManagerSpeech(role, gender, line, { inCard = false } = {}) {
+  function queueManagerSpeech(role, gender, line, { inCard = false }: any = {}) {
     const owner = modal?.managerRole === role && modal.managerFocus !== '管理员资料' ? modal : locals[current];
     releaseManagerCardReply(owner, inCard ? [role] : []);
     const speech = conversationFor(owner, role, gender, undefined, { inCard });
@@ -1890,7 +1765,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     requestRender();
   }
 
-  function advanceManagerSpeech(role, gender, { messages, nextGreeting, inCard = false } = {}) {
+  function advanceManagerSpeech(role, gender, { messages, nextGreeting, inCard = false }: any = {}) {
     const now = performance.now();
     if (now - (managerTapTimes.get(role) ?? -Infinity) < 300) return;
     managerTapTimes.set(role, now);
@@ -2070,7 +1945,24 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     returnToRecordedParent();
   }
 
-  function go(destination, options = {}, sourceDialog) {
+  function hasParentDrawer() {
+    return Boolean(current !== homePage && pageParent && pageParent.page !== homePage &&
+      pageParent.epoch === navigationEpoch && Object.hasOwn(pages, pageParent.page));
+  }
+
+  function backToParentDrawer() {
+    if (waiting || navigation?.returning || modal || pendingModal || !hasParentDrawer()) return;
+    if (developmentToolsEnabled) settingsTitleClicks = 0;
+    coast = null;
+    pendingPageGuide = undefined;
+    applyingRoute = true;
+    let moved;
+    try { moved = restoreContext(pageParent); }
+    finally { applyingRoute = false; }
+    if (moved) returnToRecordedParent();
+  }
+
+  function go(destination, options: any = {}, sourceDialog?) {
     const page = pageForRoute(destination, options.tab);
     if (options.menu && page === homePage && current === homePage && !modal && !pendingModal) estateMap?.home();
     const tab = page === destination ? options.tab : undefined;
@@ -2271,7 +2163,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     redraw();
   }
 
-  function toast(message, { placement = 'top' } = {}) {
+  function toast(message, { placement = 'top' }: any = {}) {
     notices = { message, placement, expires: performance.now() + 2500 };
     drawFeedback();
   }
@@ -2279,7 +2171,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // A float shows in the middle of the canvas. When the press that caused it lies within the
   // middle text area (plus a margin above and below), it moves above the press instead, where the
   // finger or cursor does not cover it. The choice is made once, when the label is first measured.
-  function float(message, { tone } = {}) {
+  function float(message, { tone }: any = {}) {
     floating = { message, tone, at: point ? { x: point.x, y: point.y } : undefined, started: performance.now(),
       touch: lastPressTouch };
     drawFeedback();
@@ -2403,7 +2295,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     return { layer, width: bounds.width, height: bounds.height };
   }
 
-  function marketLabel(parent, value, x, y, width, rate, options = {}) {
+  function marketLabel(parent, value, x, y, width, rate, options: any = {}) {
     if (!rate) return textNode(parent, value, x, y, width, options);
     const { size = 16, align = 'left', trackViewport = true } = options;
     const span = Math.max(1, width);
@@ -2432,7 +2324,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     return layer;
   }
 
-  function layoutUI(parent, x, y, width, local, availableHeight, fullBleed = 0, pinTabs, options = {}) {
+  function layoutUI(parent, x, y, width, local, availableHeight, fullBleed = 0, pinTabs?, options: any = {}) {
     let cursor = y;
     const { viewport } = options;
     const dialogContent = Boolean(options.captureFooter);
@@ -2451,7 +2343,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       return Math.max(1, Math.floor((width + 7) / (minimum + 7)));
     };
     // `focusAt` (item index) scrolls the page so that item's row starts at the top of the viewport.
-    function scrollChoices(items, onSelect, columns, heights, draw, { toggle = false, focusAt = -1 } = {}) {
+    function scrollChoices(items, onSelect, columns, heights, draw, { toggle = false, focusAt = -1 }: any = {}) {
       if (!items.length) return;
       const top = cursor;
       const gap = choiceGap(columns);
@@ -2777,7 +2669,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           tone === 'teal' ? 0xb5e0d6 : tone === 'orange' ? 0xf8cfa6 : palette.pale,
       };
     }
-    const ui = {
+    const ui: any = {
       w: world, local, width, height: availableHeight, nightShift, refresh, back, action, quietAction, float, toast,
       currentWorld: () => world, reserveMerchantSale, switchMerchantTab,
       go: (page, settings) => go(page, settings, local.routeKey ? local : undefined),
@@ -2830,7 +2722,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         mount(treeHeight);
         cursor += treeHeight;
       },
-      heading(value, { aside, asideNoWrap = false, style, size = style === 'production' ? 27 : 22, marketRate, maxLines } = {}) {
+      heading(value, { aside, asideNoWrap = false, style, size = style === 'production' ? 27 : 22, marketRate, maxLines }: any = {}) {
         const clearance = options.headingClearance;
         const headingWidth = clearance && cursor < clearance.bottom
           ? Math.max(1, Math.min(width, clearance.right - x)) : width;
@@ -2871,7 +2763,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         }
         cursor = Math.max(title.y + title.height, info.y + info.height) + 8;
       },
-      titleBar(title, label, fn, allOptions = {}) {
+      titleBar(title, label, fn, allOptions: any = {}) {
         // `help` adds a question-mark button just left of the action button.
         const { help, ...options } = allOptions;
         const compactTitle = options.compact === true;
@@ -2895,7 +2787,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         cursor += height + rowGap;
         if (label && !beside) ui.button(label, fn, { tone: 'gold', ...options });
       },
-      text(value, options = {}) {
+      text(value, options: any = {}) {
         const { fontSize = 15, muted = false, color, align, suffix, rightInset = 0, wrap } = options;
         const style = { size: fontSize * scale(), color: color ?? (muted ? palette.muted : palette.ink) };
         if (!suffix) {
@@ -2920,7 +2812,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       // Shared empty-list placeholder: a soft panel with a muted icon, message and optional hint.
       // `valueAtClock` adds a live clock line under the text; `progressAtClock` a live bar at the bottom.
       // `action` ({ label, onClick, tone, disabled, reason }) adds one button inside the box under the content.
-      empty(message, { icon, hint, height = 112, valueAtClock, progressAtClock, action } = {}) {
+      empty(message, { icon, hint, height = 112, valueAtClock, progressAtClock, action }: any = {}) {
         const top = cursor;
         const padding = 14;
         const span = Math.max(1, width - padding * 2);
@@ -3044,7 +2936,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       // One flowing row of icon + amount items, optionally followed by short { text } tags.
       // label: a compact-row label on the left with the items right-aligned beside it when they fit
       // on that line, otherwise the label row above the items.
-      rewards(entries, { fontSize = 15, muted = false, align, label } = {}) {
+      rewards(entries, { fontSize = 15, muted = false, align, label }: any = {}) {
         if (!entries.length) return;
         const size = fontSize * scale();
         const color = muted ? palette.muted : palette.ink;
@@ -3110,7 +3002,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         });
         else update(performance.now());
       },
-      row(label, value, options = {}) {
+      row(label, value, options: any = {}) {
         const metric = options.style === 'metric';
         const comparison = options.style === 'comparison';
         const compactRow = options.compact || metric || comparison;
@@ -3215,7 +3107,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           a.y + Math.min(a.height, Math.ceil(size * 1.36)) / 2);
         cursor += height + (compactRow ? 3 : rowGap);
       },
-      detailRows(entries, { variant = 'label' } = {}) {
+      detailRows(entries, { variant = 'label' }: any = {}) {
         const draw = (group) => entries.forEach(({ label, value, icon, silhouette, tone, marketRate, onClick, noWrap, iconBeforeValue }, index) => {
           group.row(label, value, {
             icon, silhouette, tone, marketRate, compact: true, divider: variant === 'label' && index < entries.length - 1, onClick, noWrap,
@@ -3229,7 +3121,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         } else if (variant === 'label') ui.card(draw, { padding: 7, gap: 6, style: 'subtle' });
         else draw(ui);
       },
-      button(label, fn, options = {}) {
+      button(label, fn, options: any = {}) {
         if (dialogContent && closeOrBackRole(label, options.role)) return;
         const h = Math.max(48, Math.ceil(27 * scale()));
         const large = options.style === 'primary' || options.style === 'production';
@@ -3238,7 +3130,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           { emphasis: large, ...options });
         cursor += h + rowGap;
       },
-      iconButton(icon, label, fn, { align = 'right', ...options } = {}) {
+      iconButton(icon, label, fn, { align = 'right', ...options }: any = {}) {
         const height = Math.max(44, Math.ceil(26 * scale()));
         const left = align === 'left' ? x : align === 'center' ? x + (width - height) / 2 : x + width - height;
         buttonAt(parent, left, cursor, height, height, label, fn, { ...options, iconOnly: icon });
@@ -3247,7 +3139,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       // uniformLabel: the whole list stays on one line and every label uses the smallest fitted size.
       // trailing: optional { icon, label, onClick } square icon button at the right end of the first row;
       // the buttons share the remaining width.
-      buttons(list, { style, size, compact = false, uniformLabel = false, trailing } = {}) {
+      buttons(list, { style, size, compact = false, uniformLabel = false, trailing }: any = {}) {
         if (dialogContent) list = list.filter((item) => closeOrBackRole(item.label, item.role) !== 'close' &&
           !(list.length === 1 && closeOrBackRole(item.label, item.role) === 'back'));
         if (!list.length) return;
@@ -3300,7 +3192,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       // A tab is a string (shown, selected and reported as itself) or { key, label }: the label is
       // shown, while `selected`, `onSelect` and `indicatorTabs` use the key.
       // trailing: optional { icon, label, onClick } icon button kept on the same row, right of the tabs.
-      tabs(values, selected, onSelect, { keepScroll = false, sticky = false, style, size, compact, indicatorTabs, trailing } = {}) {
+      tabs(values, selected, onSelect, { keepScroll = false, sticky = false, style, size, compact, indicatorTabs, trailing }: any = {}) {
         const choices = values.map((value) => {
           const key = typeof value === 'object' && value !== null ? value.key : value;
           const label = typeof value === 'object' && value !== null ? value.label : value;
@@ -3314,7 +3206,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         if (sticky && pinTabs) cursor += pinTabs(cursor, choices, buttonOptions);
         else ui.buttons(choices, buttonOptions);
       },
-      badges(entries, { style, center = false } = {}) {
+      badges(entries, { style, center = false }: any = {}) {
         const gap = 6;
         let left = x;
         let height = 0;
@@ -3340,7 +3232,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         }
         if (height) cursor += height + rowGap;
       },
-      image(id, size = 56, { maxHeight = 162, center = false } = {}) {
+      image(id, size = 56, { maxHeight = 162, center = false }: any = {}) {
         const hero = heroKeys.has(id);
         const bleed = hero ? fullBleed : 0;
         const h = hero ? Math.max(id === 'research' ? 54 : 66, Math.min(maxHeight, size)) : size;
@@ -3349,7 +3241,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         drawImage(parent, id, left, cursor, span, h, hero);
         cursor += h + rowGap;
       },
-      managerExpression(role, gender, { inCard = false } = {}) {
+      managerExpression(role, gender, { inCard = false }: any = {}) {
         const owner = local.managerFocus === '管理员资料' ? locals[current] : local;
         const speech = managerConversations.get(owner.managerSpeechKeys?.[managerSpeechKey(role, inCard)]);
         return speech?.gender === gender ? speech.line?.expression ?? 'smile' : 'smile';
@@ -3535,7 +3427,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       // Recipe swap: old (muted) ▼ new, each row icon + name centered as a group. `reserve` keeps the
       // height of a full swap even when `from` is empty, so cards of one grid row stay equal and centered.
       // A null `to` (line removed) draws the idle label in place of the new recipe row.
-      recipeChange(from, to, { reserve = true } = {}) {
+      recipeChange(from, to, { reserve = true }: any = {}) {
         const top = cursor;
         const iconSize = 28;
         const iconGap = 8;
@@ -3590,7 +3482,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         cursor += height + rowGap;
       },
       item(id, title, description, { marketRate, iconSize, badges, badgeSize = 13, titleSize = 18, crop = false, smooth = false, rightInset = 0,
-        silhouette = false, linePreview } = {}) {
+        silhouette = false, linePreview }: any = {}) {
         if (iconSize != null || badges) {
           // Icon on the left; title, description and badges stacked on the right and centered on the icon.
           const top = cursor;
@@ -3647,7 +3539,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       },
       feature(id, draw, { ratio = 0.31, onClick, style, surface, align, artAspect, cover, silhouette = false,
         linePreview, managerReply,
-        copyClick = false, guide } = {}) {
+        copyClick = false, guide }: any = {}) {
         const top = cursor;
         const strip = linePreview && options.workshopStrip;
         const scene = Boolean(linePreview) || sceneKeys.has(id);
@@ -3744,7 +3636,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
             const caption = parent.addChild(new Container({ label: 'manager-card-dialogue' }));
             caption.eventMode = 'none';
             let visible = !options.observeScroll;
-            let reveal = () => false;
+            let reveal: any = () => false;
             const startLine = () => {
               const replying = speech.replying && managerReplying(local, role);
               copy.visible = !replying;
@@ -3800,7 +3692,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         }
         cursor = top + height + rowGap;
       },
-      stats(entries, { columns = entries.length, style } = {}) {
+      stats(entries, { columns = entries.length, style }: any = {}) {
         const count = width < (style === 'workshop' ? 143 : 185) || scale() > 1.5 ? 1 : Math.max(1, columns);
         const gap = 5;
         const cellWidth = (width - gap * (count - 1)) / count;
@@ -3830,7 +3722,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           cursor += height + rowGap;
         }
       },
-      balance(label, value, { variant, accent, inline = false, icon } = {}) {
+      balance(label, value, { variant, accent, inline = false, icon }: any = {}) {
         const top = cursor;
         const research = variant === 'quality' || variant === 'efficiency';
         if (research) {
@@ -3891,7 +3783,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       },
       // `yieldFloat: false` keeps the slot's yield float off this countdown (a dialog anchors it
       // at the stock row instead through `yieldAnchor`); the slot is watched either way.
-      countdown(label, source, { format, inactiveText = t('hud.countdown.paused'), inactiveTone = 'plain', yieldFloat = true, ...options } = {}) {
+      countdown(label, source, { format, inactiveText = t('hud.countdown.paused'), inactiveTone = 'plain', yieldFloat = true, ...options }: any = {}) {
         const target = { ...source };
         if (target.type && target.kind && target.index !== undefined) {
           yieldWatch.set(yieldKey(target), { type: target.type, kind: target.kind, index: target.index });
@@ -3991,7 +3883,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         if (cards.length && paint(performance.now())) yieldNodes.add(update);
       },
       // marker (0–1, optional) draws a thin tick across the bar, such as a minimum threshold.
-      goalProgress(fraction, { complete = false, marker } = {}) {
+      goalProgress(fraction, { complete = false, marker }: any = {}) {
         const height = 8;
         // An unfinished goal keeps a visible gap even when its progress rounds to 100%.
         const filled = complete ? width : clamp(Math.round(width * fraction), 0, Math.max(0, width - 5));
@@ -4062,7 +3954,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         };
         if (update(progressClock(performance.now()))) progressBars.add(update);
       },
-      materialTable(rows, { style, title, ownedLabel } = {}) {
+      materialTable(rows, { style, title, ownedLabel }: any = {}) {
         if (!rows.length) return;
         if (title) ui.heading(title, { size: 21 });
         if (width < 195 || scale() > 1.5) {
@@ -4117,7 +4009,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         cursor += rowGap;
       },
       // Read-only level list: owned rows muted, the next level highlighted; rows carry no hit areas.
-      levelTable(rows, { headings = [], icon } = {}) {
+      levelTable(rows, { headings = [], icon }: any = {}) {
         if (!rows.length) return;
         const top = cursor;
         const at = parent.children.length;
@@ -4205,7 +4097,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         });
         cursor += rowGap;
       },
-      tile(id, label, onClick, { description, silhouette = false, guide } = {}) {
+      tile(id, label, onClick, { description, silhouette = false, guide }: any = {}) {
         const top = cursor;
         const size = Math.min(width - 20, 138);
         const artX = x + (width - size) / 2;
@@ -4229,7 +4121,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       // outline: optional status outline color (palette key or number), drawn thicker; keyboard focus still wins.
       // progress: optional { ratio, color, alpha } flat fill from the left, clipped to the card shape, under the content.
       card(draw, { padding = 10, gap = 9, style, onClick, showArrow = true, cornerAction, footer, bleedWorkshopArt = false, indicator = false, checked, guide,
-        outline: statusColor, progress, managerContent = false } = {}) {
+        outline: statusColor, progress, managerContent = false }: any = {}) {
         const top = cursor;
         const layer = new Container();
         parent.addChild(layer);
@@ -4239,7 +4131,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         const cornerY = top + Math.max(1, padding - 3);
         const innerWidth = width - padding * 2 - (onClick && showArrow ? 24 : 0);
         const contentWidth = managerContent ? Math.min(innerWidth, managerMaxWidth) : innerWidth;
-        const lineLayout = style === 'production' && options.rowSurfaces && !bleedWorkshopArt ? {} : undefined;
+        const lineLayout: any = style === 'production' && options.rowSurfaces && !bleedWorkshopArt ? {} : undefined;
         const child = layoutUI(layer, x + padding, top + padding, contentWidth, local, availableHeight, 0, undefined,
           { observeScroll: options.observeScroll, viewport, lineLayout, headingClearance: cornerAction
             ? { right: cornerX - 6, bottom: cornerY + cornerSize } : undefined,
@@ -4295,7 +4187,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           if (footerLayer) footerLayer.y = rowHeight - height;
           if (arrow) arrow.y = (rowHeight - height) / 2;
           if (control) {
-            bg.hitArea.height = rowHeight;
+            (bg.hitArea as any).height = rowHeight;
             control.height = rowHeight;
           }
         };
@@ -4329,7 +4221,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         if (indicator) drawIndicator(layer, x + width - 6, top + 6);
         cursor += height + gap;
       },
-      split(left, right, { ratio = 0.64, divider = false } = {}) {
+      split(left, right, { ratio = 0.64, divider = false }: any = {}) {
         if (width < 265 || scale() > 1.45) {
           left(ui);
           right(ui);
@@ -4408,7 +4300,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       },
       // virtual: { key(entry, index) } builds only the rows near the viewport (virtualScrollList);
       // it applies inside a scroll area and is off by default.
-      scrollList(items, draw, { columns = 1, equalHeight = columns === 'auto', focusIndex = -1, virtual } = {}) {
+      scrollList(items, draw, { columns = 1, equalHeight = columns === 'auto', focusIndex = -1, virtual }: any = {}) {
         const gap = 8;
         // Keep detailed page cards at least phone-sized, and let compact grids gain columns.
         const count = columns === 'auto' ? (width < 280 || scale() > 1.45 ? 1 : Math.max(2, Math.floor((width + gap) / 188)))
@@ -4424,7 +4316,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           const top = cursor;
           const layer = new Container();
           parent.addChild(layer);
-          const row = { layer, top, outerRow, observeIndicators: Boolean(options.observeScroll) };
+          const row: any = { layer, top, outerRow, observeIndicators: Boolean(options.observeScroll) };
           listRow = row;
           const rowSurfaces = equalHeight ? [] : undefined;
           let next = top;
@@ -4520,7 +4412,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         });
       },
       // columns (optional) fixes the column count instead of fitting it to the width.
-      choiceGrid(items, onSelect, { iconsOnly = false, columns: fixedColumns } = {}) {
+      choiceGrid(items, onSelect, { iconsOnly = false, columns: fixedColumns }: any = {}) {
         const font = Math.min(17, 13 * scale());
         const columns = fixedColumns ?? choiceColumns(iconsOnly);
         const padding = 6;
@@ -4614,7 +4506,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       // bottom. Every source is watched for yield floats like a countdown; a drawn tile shows its
       // slot's float above the bar. The bar advances per frame from the live batch; tiles exist only
       // while their row is within the viewport. `focusIndex` scrolls to that tile's row.
-      productionTiles(items, onSelect, { focusIndex: focusAt = -1 } = {}) {
+      productionTiles(items, onSelect, { focusIndex: focusAt = -1 }: any = {}) {
         const font = Math.min(17, 13 * scale());
         const columns = choiceColumns(false);
         const padding = 6;
@@ -4744,7 +4636,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
             textNode(layer, tag, left + 8, y + 2 + index * tagLine, span - 16, tagOptions));
         }, { toggle: true });
       },
-      slider(value, onChange, { min = 0, max = 100, step = 1, label = '', bubble = false, suffix = '', onCommit, onCancel } = {}) {
+      slider(value, onChange, { min = 0, max = 100, step = 1, label = '', bubble = false, suffix = '', onCommit, onCancel }: any = {}) {
         if (label) ui.row(label, value + '%');
         // `suffix` (optional text right of the track) reserves the measured width of the widest
         // value `max + '%'`; without it the track keeps the full width.
@@ -4778,7 +4670,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
             onChange(next);
             onCommit?.(next);
           };
-          const track = (event) => {
+          const track: any = (event) => {
             if (event.pointerId !== track.pointerId) return;
             const localPoint = root.toLocal(event.global);
             const ratio = clamp((localPoint.x - track.startX) / usable, 0, 1);
@@ -4912,7 +4804,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
 
   // backdrop: fill behind sticky tab rows; matches the container colour so the pinned row shows no band.
   function scrollArea(parent, x, y, width, height, state, draw, bleed = 0,
-    { captureFooter = false, backdrop = palette.paper } = {}) {
+    { captureFooter = false, backdrop = palette.paper }: any = {}) {
     const body = new Container();
     const mask = inkGraphics().rect(x - bleed, y, width + bleed * 2, height).fill(0xffffff);
     parent.addChild(body, mask);
@@ -5465,7 +5357,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
 
   // Taps anywhere advance the telling; while the task board is lit only it opens (its usual entry).
-  function onboardingTap(at) {
+  function onboardingTap(at?) {
     if (blockTap || openingBlocked() || !onboardingShown()) return;
     const session = overlaySession();
     if (session) {
@@ -5623,7 +5515,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     previous.mask.destroy();
   }
 
-  function openBuildMenu(plot, returnKind) {
+  function openBuildMenu(plot?, returnKind?) {
     setDialog(() => t('harbor.build'), dlg => drawPlotChoices(dlg, plot, returnKind),
       { center: true, minHeight: 350, maxHeight: 510 });
   }
@@ -5652,8 +5544,6 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
 
   function estateArea(parent, geometry, researchReady, hasClaimableReturn) {
     const { width, height } = geometry;
-    // The stall shows its open model once expeditions open; buying and selling keep their own gate.
-    const merchantUnlocked = expeditionStatus(world).unlocked;
     const managerGenders = estateManagerGenders(world);
     // Wish bubble icons stay in use while the map can show them, so the icon cache keeps them.
     for (const role of humanManagerIds) {
@@ -5675,7 +5565,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const previous = retainedEstate;
     const locale = getLocale();
     // Signs and status texts are drawn in the language the map was mounted with.
-    if (previous && sameState(previous.geometry, geometry) && previous.merchantUnlocked === merchantUnlocked &&
+    if (previous && sameState(previous.geometry, geometry) &&
         sameState(previous.managerGenders, managerGenders) && previous.locale === locale) {
       parent.addChild(previous.body, previous.mask);
       controls.push(...previous.controls);
@@ -5685,73 +5575,59 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       const resumeEdit = previous?.map?.edit;
       destroyEstateArea();
       // Direct-linked pages share the same full-viewport map as the home route.
-      loadOptionalAnimationImage(weatherCloudUrl);
       const body = new Container({ label: 'estate-map' });
       const mask = inkGraphics().rect(0, 0, width, height).fill(0xffffff);
-      retainedEstate = { body, mask, geometry, merchantUnlocked, managerGenders, locale };
+      retainedEstate = { body, mask, geometry, managerGenders, locale };
       parent.addChild(body, mask);
       body.mask = mask;
-      try {
-        retainedEstate.map = mountHarbor(body, {
-          getWorld: () => world, action, toast, refresh: requestRender, clock: progressClock,
-          resumeEdit,
-          inIntro: () => Boolean(intro && current === homePage),
-          blocked: () => !!(blockTap || waiting || openingBlocked() || !world || status?.busy ||
-            current !== homePage || modal || pendingModal || navigationMenu || intro || taskTalk || onboardingShown()),
-          openPlot: openBuildMenu,
-          openLine: (kind,index) => openMappedLine({w:world, local:locals[homePage], dialog:setDialog,
-            currentWorld:()=>world, action, quietAction, refresh, float, toast},kind,index),
-          ...geometry,
-          ...presentation,
-          onOpen: openEstateSite,
-          onManagerTap: startMapChat,
-          managerWish,
-          estateSurprise: {
-            state: estateSurpriseState,
-            canSpawn: () => Boolean(world && !status?.busy && canSpawnEstateSurprise({
-              estateSurprise: world.estateSurprise, introPending: world.introPending,
-              wallAnchorMs: Math.max(world.wallAnchorMs, Date.now()),
-            })),
-            isBlocked: () => blockTap || waiting || openingBlocked() || modal || pendingModal || navigationMenu ||
-              onboardingShown() || document.hidden || status?.busy || current !== homePage,
-            async onClaim() {
-              const surprise = world?.estateSurprise;
-              if (!surprise) return { ok: false };
-              const result = await dispatch('claimEstateSurprise', surprise.day, surprise.sequence);
-              if (result?.message || result?.toast) toast(result.message || result.toast);
-              return result;
-            },
-            loadImage: loadOptionalAnimationImage,
-            getIcon: managerWish.getIcon,
-            loadIcon: managerWish.loadIcon,
+      retainedEstate.map = mountHarbor(body, {
+        getWorld: () => world, action, toast, refresh: requestRender, clock: progressClock,
+        resumeEdit,
+        inIntro: () => Boolean(intro && current === homePage),
+        blocked: () => !!(blockTap || waiting || openingBlocked() || !world || status?.busy ||
+          current !== homePage || modal || pendingModal || navigationMenu || intro || taskTalk || onboardingShown()),
+        openPlot: openBuildMenu,
+        openLine: (kind,index) => openMappedLine({w:world, local:locals[homePage], dialog:setDialog,
+          currentWorld:()=>world, action, quietAction, refresh, float, toast},kind,index),
+        ...geometry,
+        ...presentation,
+        onOpen: openEstateSite,
+        onManagerTap: startMapChat,
+        managerWish,
+        estateSurprise: {
+          state: estateSurpriseState,
+          canSpawn: () => Boolean(world && !status?.busy && canSpawnEstateSurprise({
+            estateSurprise: world.estateSurprise, introPending: world.introPending,
+            wallAnchorMs: Math.max(world.wallAnchorMs, Date.now()),
+          })),
+          isBlocked: () => blockTap || waiting || openingBlocked() || modal || pendingModal || navigationMenu ||
+            onboardingShown() || document.hidden || status?.busy || current !== homePage,
+          async onClaim() {
+            const surprise = world?.estateSurprise;
+            if (!surprise) return { ok: false };
+            const result = await dispatch('claimEstateSurprise', surprise.day, surprise.sequence);
+            if (result?.message || result?.toast) toast(result.message || result.toast);
+            return result;
           },
-          bind(target, x, y, w, h, run) {
-            const control = hitAt(target, body, x, y, w, h, run);
-            return ({ left, top, right, bottom }) => {
-              const bounds = { x: left, y: top, width: right - left, height: bottom - top };
-              Object.assign(control, bounds);
-              Object.assign(target.hitArea, bounds);
-            };
-          },
-          getImage: (url) => textures.get(url),
-          loadImage: loadAnimationImage,
-          loadAtmosphereImage: loadOptionalAnimationImage,
-          markDirty: () => { if (world && !status?.busy) markDirty(); },
-          lightingEnabled: app.renderer.type === RendererType.WEBGL,
-          live3dEnabled: app.renderer.type === RendererType.WEBGL && app.renderer.context?.webGLVersion === 2,
-          managerGenders,
-          estateClock: developmentToolsEnabled ? { sample: () => estateClock.sample() } : estateClock,
-          sessionSeed: estateSessionSeed,
-          openingLoads: estateOpeningLoads,
-          freezeLighting: Boolean(modal || pendingModal),
-          renderer: app.renderer,
-          weatherSession: estateWeatherSession,
-          getWeatherCloud: () => textures.get(weatherCloudUrl),
-          merchantUnlocked,
-        });
-      } catch (error) {
-        throw error;
-      }
+          loadImage: loadOptionalAnimationImage,
+          getIcon: managerWish.getIcon,
+          loadIcon: managerWish.loadIcon,
+        },
+        bind(target, x, y, w, h, run) {
+          const control = hitAt(target, body, x, y, w, h, run);
+          return ({ left, top, right, bottom }) => {
+            const bounds = { x: left, y: top, width: right - left, height: bottom - top };
+            Object.assign(control, bounds);
+            Object.assign(target.hitArea, bounds);
+          };
+        },
+        markDirty: () => { if (world && !status?.busy) markDirty(); },
+        managerGenders,
+        estateClock: developmentToolsEnabled ? { sample: () => estateClock.sample() } : estateClock,
+        sessionSeed: estateSessionSeed,
+        renderer: app.renderer,
+        weatherSession: estateWeatherSession,
+      });
       retainedEstate.controls = controls.slice(firstControl);
     }
     const { body, map } = retainedEstate;
@@ -5846,7 +5722,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       coast = null;
       try {
         if (!estateDevelopmentPanel) {
-          const { mountEstateDevelopmentPanel } = await import('./estate-development-panel.js');
+          const { mountEstateDevelopmentPanel } = await import('./estate-development-panel.ts');
           if (developmentPanelRequest !== request || !canUseEstateDevelopmentPanel()) return;
           estateDevelopmentPanel = mountEstateDevelopmentPanel({
             document: app.canvas.ownerDocument,
@@ -5939,7 +5815,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const columns = 4;
     const padding = 6;
     const rowHeight = 64;
-    const entries = [
+    const entries: any[] = [
       ...menuPages.filter((page) => page !== '设置').map((page) => ({ page, icon: menuIcons[page] })),
       { icon: 'menu-language', labelKey: 'language.menu', open: openLanguageDialog },
       { icon: 'menu-save', labelKey: 'management.settings.saves', open: openSaveDialog },
@@ -6015,20 +5891,25 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   function createDrawer(previous, key, top, dialog = false) {
     const { left, right, bottom } = layout.inset;
     const available = frame.width - left - right;
-    const margin = Math.max(0, Math.round((available - 560) * 0.12));
+    // Page drawers and dialogs are at most 725px wide. Landscape docks them on the left and slides
+    // them in from the left edge; portrait centers them and slides them up from the bottom.
+    const side = frame.width > frame.height;
+    const margin = side ? 0 : Math.max(0, Math.round((available - 560) * 0.12), Math.ceil((available - 725) / 2));
     const x = left + margin;
-    const width = available - 2 * margin;
-    const distance = frame.height - top;
+    const width = side ? Math.min(725, available) : available - 2 * margin;
+    const distance = side ? x + width : frame.height - top;
     const layer = root.addChild(new Container({ label: dialog ? 'dialog-drawer' : 'page-drawer' }));
     const fill = dialog ? palette.card : palette.paper;
-    panel(layer, x, top, width, distance + 12, fill, palette.border, 12);
+    panel(layer, x, top, width, frame.height - top + 12, fill, palette.border, 12);
     const header = 58;
     const bodyTop = top + header;
     const bodyHeight = Math.max(1, frame.height - bottom - bodyTop - 6);
     const same = previous?.key === key;
     const returning = dialog && previous?.key.parentDialog === key;
-    return { key, layer, x, top, width, distance, header, bodyTop, bodyHeight,
-      started: same ? previous.started : undefined, settled: same ? previous.settled : returning };
+    // A page opened from, or returned to from, another page replaces the open drawer in place.
+    const kept = same || (!dialog && Boolean(previous));
+    return { key, layer, x, top, width, distance, side, header, bodyTop, bodyHeight,
+      started: kept ? previous.started : undefined, settled: kept ? previous.settled : returning };
   }
 
   function drawerMoving() {
@@ -6041,7 +5922,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (!drawer || drawer.settled) return;
     if (visible) drawer.started ??= now;
     const progress = drawer.started === undefined ? 0 : clamp((now - drawer.started) / 240, 0, 1);
-    drawer.layer.y = Math.round(drawer.distance * (1 - progress) ** 3);
+    const offset = Math.round(drawer.distance * (1 - progress) ** 3);
+    if (drawer.side) drawer.layer.x = -offset;
+    else drawer.layer.y = offset;
     drawer.settled = progress === 1;
     drawer.layer.eventMode = drawer.settled && (drawer !== pageDrawer || !modal) ? 'passive' : 'none';
     if (visible) markDirty();
@@ -6056,7 +5939,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (!moving && dialogDrawer) syncLinePreviews();
   }
 
-  function topBar({ layer: parent, x, top: y, width: w, header: height }, dialog) {
+  function topBar({ layer: parent, x, top: y, width: w, header: height }, dialog?) {
     const fill = dialog ? palette.green : palette.paper;
     panel(parent, x + 1, y + 1, w - 2, height - 1, fill, null, 11);
     panel(parent, x + 1, y + height - 12, w - 2, 12, fill, null, 0);
@@ -6070,6 +5953,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       color: dialog ? palette.cream : palette.ink,
     });
     title.y = y + (height - title.height) / 2;
+    // A page opened from another page returns to it; the close button closes the whole stack.
+    if (!dialog && hasParentDrawer()) {
+      buttonAt(parent, x + 6, y + (height - 48) / 2, 48, 48, t('common.back'), backToParentDrawer, { iconOnly: 'chevron-left' });
+    }
     buttonAt(parent, x + w - 54, y + (height - 48) / 2, 48, 48, t('common.close'),
       dialog ? closeDialog : closePageDrawer, { iconOnly: 'close' });
     if (developmentToolsEnabled && current === '设置' && world && !waiting && !status?.busy && !modal && !pendingModal) {
@@ -6295,7 +6182,6 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       guideTaskId: activeGuideTask(world)?.id,
       merchantCart: merchantCartWaiting(world),
       locale: getLocale(),
-      merchantUnlocked: expeditionStatus(world).unlocked,
       managerGenders: estateManagerGenders(world),
     };
   }
@@ -6457,8 +6343,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (modal && hasWorld) {
       controls = menu.control ? [menu.control] : [];
       guideTrees = [];
+      // Invisible: the shade only takes the taps behind the dialog.
       const shade = inkGraphics().rect(0, menu.y, frame.width, frame.height - menu.y)
-        .fill({ color: palette.dark, alpha: modal.variant === 'warehouse-sale' ? 0.36 : 0.64 });
+        .fill({ color: palette.dark, alpha: 0 });
       shade.eventMode = 'static';
       root.addChild(shade);
       dialogDrawer = createDrawer(dialogDrawer, modal, menu.y, true);
@@ -6577,7 +6464,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     changeScroll(scrollTarget.state.scroll + event.deltaY * unit / layout.scale);
     scrollWheelEvent = event.nativeEvent;
   });
-  // Pixi handles wheel in a passive capture listener; cancel only the event it consumed.
+  // The gl-ui EventSystem handles wheel in a passive capture listener; cancel only the event it consumed.
   function preventScrollWheel(event) {
     if (event !== scrollWheelEvent) return;
     scrollWheelEvent = undefined;
@@ -6599,7 +6486,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     scrollWheelEvent = undefined;
   });
 
-  // Window capture runs before Pixi's canvas/document listeners and the canvas keydown handler.
+  // Window capture runs before the gl-ui EventSystem's canvas/document listeners and the canvas keydown handler.
   // Only activation-triggering input counts: mouse pointerdown, other pointerup, non-Escape keydown.
   function addPendingDirectLinkParents(event) {
     if (developmentToolsEnabled && estateDevelopmentPanel?.isOpen) return;
@@ -6725,7 +6612,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (taskTalk?.mapChat) taskTalk = undefined;
     redraw();
   });
-  // Pixi tracks drags that leave the canvas through document-level pointer moves.
+  // The gl-ui EventSystem tracks drags that leave the canvas through document-level pointer moves.
   document.addEventListener?.('pointermove', markDirty, { passive: true, capture: true });
   app.ticker.add(() => {
     if (notices || floating) drawFeedback();
@@ -6739,9 +6626,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     offlineOpening?.update(now, !needsRender && !pendingRender && !building);
     const gameShown = openingScreen.complete && !offlineOpening;
     positionDrawers(now, gameShown && !document.hidden && !status?.busy);
-    const weatherMapActive = Boolean(estateMap && !document.hidden && gameShown && !status?.busy &&
-      (liveLinePreviews.size || (current === homePage && !modal && !pendingModal)));
-    estateWeatherSession.update(now, !document.hidden && gameShown, weatherMapActive);
+    estateWeatherSession.update(now, !document.hidden && gameShown);
     if (!document.hidden && world && !status?.busy) {
       syncSceneTime(now);
       for (const update of visibleWeatherImages) update(now);
@@ -6825,7 +6710,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (coast) markDirty();
     updateScrollThumb(now);
   });
-  // The stage renders only on dirty frames (R6): Pixi's per-tick render is replaced by this
+  // The stage renders only on dirty frames (R6): the Application's per-tick render is replaced by this
   // LOW-priority listener, which runs after every NORMAL update in the same tick (including
   // the game's own paint), so a change made in a frame is rendered in that frame. The frame
   // rate itself is unchanged while anything moves; idle frames render at most once a second.
@@ -6836,7 +6721,6 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       if (!frameDirty && now - lastRenderAt < idleRenderMs) return;
       frameDirty = false;
       lastRenderAt = now;
-      estateMap?.renderLiveScenes();
       app.render();
       openingScreen.afterRender();
       offlineOpening?.afterRender();

@@ -10,7 +10,18 @@ const iron=0x252e3b,steel=0x404b57,brass=0xe7a63b,silver=0xa7b6c6,slate=0x677886
 
 // Local coordinates keep small fittings proportional without creating per-plant meshes.
 class Parts {
-  constructor(private k:Kit, private x:number, private y:number, private z:number, private s=1){}
+  private k:Kit
+  private x:number
+  private y:number
+  private z:number
+  private s:number
+  constructor(k:Kit, x:number, y:number, z:number, s=1){
+    this.k=k
+    this.x=x
+    this.y=y
+    this.z=z
+    this.s=s
+  }
   box(x:number,y:number,z:number,w:number,h:number,d:number,c:number,rz=0,rx=0,ry=0){
     const s=this.s
     this.k.box(this.x+x*s,this.y+y*s,this.z+z*s,w*s,h*s,d*s,c,rz,rx,ry)

@@ -1,25 +1,25 @@
 import catalog from '../content/game-data.json' with { type: 'json' };
-import { accountRandom } from './account-random.js';
-import { appraisalMultiplierBasisPoints, delegationMilliseconds, discount, facilityYieldBasis, rate, unitPrice } from './advancement.js';
-import { coinScale } from './coin-scale.js';
-import { achievementStatKeys, recordAchievementStat, recordDailyEvent } from './daily-task-pool.js';
-import { synchronizeDailyTasks } from './daily-tasks.js';
-import { newEstateSurprise } from './estate-surprise.js';
-import { expeditionStatus, newExpedition, resetExpeditionRun, synchronizeExpedition } from './expedition.js';
-import { localCalendarDay, marketRate, marketUnitPrice, synchronizeMarket } from './market.js';
-import { managerPassiveLevel, newManagers, resetManagerRun, synchronizeManagerCalendar } from './managers.js';
+import { accountRandom } from './account-random.ts';
+import { appraisalMultiplierBasisPoints, delegationMilliseconds, discount, facilityYieldBasis, rate, unitPrice } from './advancement.ts';
+import { coinScale } from './coin-scale.ts';
+import { achievementStatKeys, recordAchievementStat, recordDailyEvent } from './daily-task-pool.ts';
+import { synchronizeDailyTasks } from './daily-tasks.ts';
+import { newEstateSurprise } from './estate-surprise.ts';
+import { expeditionStatus, newExpedition, resetExpeditionRun, synchronizeExpedition } from './expedition.ts';
+import { localCalendarDay, marketRate, marketUnitPrice, synchronizeMarket } from './market.ts';
+import { managerPassiveLevel, newManagers, resetManagerRun, synchronizeManagerCalendar } from './managers.ts';
 import {
   newMerchant, recordMerchantProduction, recordMerchantSales, reserveMerchantSale, resetMerchantRun, synchronizeMerchant,
-} from './merchant.js';
+} from './merchant.ts';
 import {
   abandonOrder, activeMerchantHoldQuantity, attemptScheduledOrder, deliverOrder, newOrders, orderItemTags, raiseOrderCapacity,
   recordOrderAcquisition, recordOrderProduction, resetOrderRun, synchronizeOrders,
-} from './orders.js';
-import { activeGuideTask } from './objectives.js';
-import { appendLines, lineBounds, lineTechKeys, resetProductionLines } from './production-lines.js';
-import { parkDecorations } from './harbor-parks.js';
-import { recordProduction } from './production-notices.js';
-import { newPrestigeLedger, prestigeLedgerOffer, productionContributionBatch, settlePrestigeLedger } from './prestige-ledger.js';
+} from './orders.ts';
+import { activeGuideTask } from './objectives.ts';
+import { appendLines, lineBounds, lineTechKeys, resetProductionLines } from './production-lines.ts';
+import { parkDecorations } from './harbor-parks.ts';
+import { recordProduction } from './production-notices.ts';
+import { newPrestigeLedger, prestigeLedgerOffer, productionContributionBatch, settlePrestigeLedger } from './prestige-ledger.ts';
 
 export { catalog, marketUnitPrice, unitPrice };
 export const worldSchemaVersion = 3;
@@ -115,7 +115,7 @@ function upgradeSteps(world, steps, costFor) {
   return lower || 1n;
 }
 
-export function productionDurationMs(world, id, atMs) {
+export function productionDurationMs(world, id, atMs?) {
   const item = catalog.items[id];
   return item ? Math.ceil(item.durationMs * 10000 / rate(world, id, atMs)) : null;
 }
@@ -140,20 +140,20 @@ export function forecastHourlyProduction(world) {
     });
   };
 
-  for (const [kind, facilities] of Object.entries(world.facilities)) {
+  for (const [kind, facilities] of Object.entries(world.facilities) as [string, any][]) {
     for (const { recipe, level } of facilities) {
       if (!recipe) continue;
       const duration = BigInt(productionDurationMs(world, recipe));
       addRate(recipe, duration, facilityOutput(world, kind, recipe, BigInt(level)), 0n);
     }
   }
-  for (const { recipe, level = '1' } of Object.values(world.stations).flat()) {
+  for (const { recipe, level = '1' } of (Object.values(world.stations) as any[]).flat()) {
     if (!recipe) continue;
     const item = catalog.items[recipe];
     const duration = BigInt(productionDurationMs(world, recipe));
     const scale = stationMultiplier(level);
     addRate(recipe, duration, stationOutput(recipe, level), 0n);
-    for (const [id, amount] of Object.entries(item.inputs ?? {})) {
+    for (const [id, amount] of Object.entries(item.inputs ?? {}) as [string, any][]) {
       addRate(id, duration, 0n, BigInt(amount) * scale);
     }
   }
@@ -238,7 +238,7 @@ export function actualHourlyProduction(world) {
   };
 
   const facilitySupply = new Map();
-  for (const [kind, facilities] of Object.entries(world.facilities)) {
+  for (const [kind, facilities] of Object.entries(world.facilities) as [string, any][]) {
     for (const { recipe, level } of facilities) {
       if (!recipe) continue;
       const durationMs = productionDurationMs(world, recipe);
@@ -251,7 +251,7 @@ export function actualHourlyProduction(world) {
     }
   }
   // Row order follows the saved station lists, as in forecastHourlyProduction.
-  for (const { recipe } of Object.values(world.stations).flat()) {
+  for (const { recipe } of (Object.values(world.stations) as any[]).flat()) {
     if (!recipe || !catalog.items[recipe]) continue;
     register(recipe);
     for (const id of Object.keys(catalog.items[recipe].inputs ?? {})) register(id);
@@ -282,7 +282,7 @@ export function actualHourlyProduction(world) {
     arranged.add(group.recipe);
   }
 
-  const runPass = (utilizations) => {
+  const runPass = (utilizations: bigint[]) => {
     const pools = new Map(facilitySupply);
     groups.forEach((group, index) => {
       pools.set(group.recipe, (pools.get(group.recipe) ?? 0n) + group.supply * utilizations[index] / utilizationScale);
@@ -384,7 +384,7 @@ export function completeIntro(world) {
   return true;
 }
 
-export const quantity = (world, id) => world.inventory[id] ?? 0n;
+export const quantity = (world, id): bigint => world.inventory[id] ?? 0n;
 
 export function availableToProduce(world, id) {
   const available = quantity(world, id) - (world.reserves[id] ?? 0n) - activeMerchantHoldQuantity(world, id);
@@ -403,12 +403,12 @@ function runningOrderLines(world, id) {
       period: period > 0 ? BigInt(period) : 0n, each: period > 0 && each > 0n ? each : 0n,
     });
   };
-  for (const [kind, facilities] of Object.entries(world.facilities)) {
+  for (const [kind, facilities] of Object.entries(world.facilities) as [string, any][]) {
     for (const { recipe, level, batch } of facilities) {
       if (recipe === id) add(batch, facilityOutput(world, kind, id, BigInt(level)) ?? 0n);
     }
   }
-  for (const { recipe, level = '1', batch } of Object.values(world.stations).flat()) {
+  for (const { recipe, level = '1', batch } of (Object.values(world.stations) as any[]).flat()) {
     if (recipe === id) add(batch, stationOutput(id, level) ?? 0n);
   }
   return lines;
@@ -454,7 +454,7 @@ export function orderCompletion(world, order) {
 // A station at level L consumes every recipe input x W(L) per batch (see stationMultiplier).
 export function stationRequirements(world, id, level = 1n) {
   const scale = stationMultiplier(level);
-  return Object.entries(catalog.items[id]?.inputs ?? {}).map(([key, amount]) => ({
+  return Object.entries(catalog.items[id]?.inputs ?? {}).map(([key, amount]: [string, any]) => ({
     id: key, owned: availableToProduce(world, key), needed: BigInt(amount) * scale,
   }));
 }
@@ -507,8 +507,8 @@ function startStation(world, station, onStart, wallAt) {
 }
 
 // `facilityGroups` defaults to every facility; a capsule fast-forward passes only its own slots.
-function startProduction(world, stations, onStart, facilityGroups = world.facilities, wallAt = world.wallAnchorMs) {
-  for (const [kind, facilities] of Object.entries(facilityGroups)) {
+function startProduction(world, stations, onStart?, facilityGroups = world.facilities, wallAt = world.wallAnchorMs) {
+  for (const [kind, facilities] of Object.entries(facilityGroups) as [string, any][]) {
     for (const facility of facilities) {
       if (facility.batch || !facility.recipe) continue;
       startFacility(world, kind, facility, onStart, wallAt);
@@ -528,10 +528,10 @@ function startProduction(world, stations, onStart, facilityGroups = world.facili
 export function productionRestarter(world, stations, onStart, facilityGroups = world.facilities) {
   const facilityKinds = new Map();
   let facilityCount = 0;
-  for (const [kind, facilities] of Object.entries(facilityGroups)) {
+  for (const [kind, facilities] of Object.entries(facilityGroups) as [string, any][]) {
     for (const facility of facilities) facilityKinds.set(facility, { kind, rank: facilityCount++ });
   }
-  const stationRanks = new Map(stations.map((station, rank) => [station, rank]));
+  const stationRanks = new Map<any, number>(stations.map((station, rank) => [station, rank]));
   // Aliased entries (one object at two positions) cannot be ranked uniquely; keep the full scan.
   const distinct = facilityKinds.size === facilityCount && stationRanks.size === stations.length &&
     !stations.some((station) => facilityKinds.has(station));
@@ -559,7 +559,7 @@ export function productionRestarter(world, stations, onStart, facilityGroups = w
       return;
     }
     const facilities = [];
-    const ready = new Set();
+    const ready = new Set<any>();
     for (const entry of completed) {
       if (entry.batch || !entry.recipe) continue;
       if (facilityKinds.has(entry)) facilities.push(entry);
@@ -602,7 +602,7 @@ export function completeProductionBatch(world, kind, slotIndex, batch, deposited
   const chance = passive ? passive.chancePerLevel * managerPassiveLevel(world, passive.role) : 0;
   if (chance > 0 && productionPassiveRoll(world, passive.scope, slotIndex, batch.end)(passiveChanceScale) < BigInt(chance)) {
     if (kind === 'I') {
-      for (const [inputId, amount] of Object.entries(batch.inputs ?? {})) {
+      for (const [inputId, amount] of Object.entries(batch.inputs ?? {}) as [string, any][]) {
         const refund = BigInt(amount) / 2n;
         if (refund === 0n) continue;
         world.inventory[inputId] = quantity(world, inputId) + refund;
@@ -701,7 +701,7 @@ export function advanceWorld(world, targetMs, {
   const slotIdentities = new Map();
   // The saved lists are append-only within the run. The position identifies each slot's
   // random stream without storing a separate ID or depending on station scheduling order.
-  for (const [kind, slots] of Object.entries({ ...world.facilities, ...world.stations })) {
+  for (const [kind, slots] of Object.entries({ ...world.facilities, ...world.stations }) as [string, any][]) {
     slots.forEach((slot, index) => slotIdentities.set(slot, { kind, index }));
   }
   for (const entry of [...Object.values(world.facilities).flat(), ...stations]) if (entry.batch) enqueue(entry);
@@ -1052,7 +1052,7 @@ export function clearStation(world, kind, index) {
 }
 
 function cancelStationBatch(world, station) {
-  for (const [material, count] of Object.entries(station.batch.inputs)) {
+  for (const [material, count] of Object.entries(station.batch.inputs) as [string, any][]) {
     world.inventory[material] = quantity(world, material) + count;
     recordOrderAcquisition(world, material);
   }
@@ -1113,7 +1113,7 @@ export function releaseOrderLines(world, orderId) {
   for (const [kind, indices] of cleared) clearProductionBatch(world, kind, indices);
 }
 
-// Delivers a locked order (orders.js deliverOrder) and then ends its order plan bindings in the same
+// Delivers a locked order (orders.ts deliverOrder) and then ends its order plan bindings in the same
 // action; extra arguments (expectedResearch) pass through and the result is deliverOrder's.
 export function deliverLockedOrder(world, id, ...rest) {
   const result = deliverOrder(world, id, ...rest);
@@ -1121,10 +1121,10 @@ export function deliverLockedOrder(world, id, ...rest) {
   return result;
 }
 
-// Abandons a locked order (orders.js abandonOrder) and then ends its order plan bindings in the same
+// Abandons a locked order (orders.ts abandonOrder) and then ends its order plan bindings in the same
 // action; the result is abandonOrder's.
-export function abandonLockedOrder(world, id, ...rest) {
-  const result = abandonOrder(world, id, ...rest);
+export function abandonLockedOrder(world, id, ...rest: any[]) {
+  const result = abandonOrder(world, id, ...(rest as []));
   if (result) releaseOrderLines(world, id);
   return result;
 }

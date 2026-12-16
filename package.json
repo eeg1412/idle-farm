@@ -9,7 +9,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=22.18.0"
   },
   "scripts": {
     "dev": "vite --host 0.0.0.0",
@@ -19,23 +19,22 @@
     "test": "node --import ./tests/setup-i18n.js --test",
     "check": "npm run content:check && npm run art:check && npm test",
     "art:check": "node scripts/check-facility-art.mjs",
-    "art:livestock": "node scripts/export-livestock-animation.mjs",
-    "art:fish": "node scripts/export-fish-animation.mjs",
     "content:generate": "node scripts/generate-game-data.mjs",
     "content:check": "node scripts/compile-content.mjs --check && node scripts/generate-game-data.mjs --check",
     "balance:check": "node scripts/check-time-cost-balance.mjs",
     "balance:tech-time": "node scripts/check-time-cost-balance.mjs --tech-time",
-    "publish:cloudflare": "npx wrangler pages deploy ./dist --project-name idle-farm"
+    "publish:cloudflare": "npx wrangler pages deploy ./dist --project-name idle-farm",
+    "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@pixi/3d": "0.1.0",
-    "pixi.js": "8.23.0",
     "three": "0.180.0"
   },
   "devDependencies": {
+    "@types/three": "0.180.0",
     "fake-indexeddb": "6.2.8",
+    "playwright-core": "1.66.0",
     "sharp": "0.34.5",
-    "vite": "7.3.1",
-    "@types/three": "0.180.0"
+    "typescript": "5.9.3",
+    "vite": "7.3.1"
   }
 }

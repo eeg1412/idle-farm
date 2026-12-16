@@ -3,7 +3,7 @@ import { Kit,studTint } from './bricks'
 import { boardOffset,grassBounds,vergeWidth } from './plot-grid'
 import { roadPlan } from './production-roads'
 import { forestTunnels } from './forest-tunnels'
-import { sections } from '../game/harbor-land.js'
+import { sections } from '../game/harbor-land.ts'
 import { forest } from './forest'
 import { bush,flower } from './gardens'
 

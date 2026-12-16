@@ -2,7 +2,7 @@ import { Kit } from './bricks'
 import { boardWidth } from './plot-grid'
 import { Line, cream, ink, oak, wood, red, gold, leaf, wheel, tau } from './line-parts'
 import { loach, softshell } from './pond-species'
-import species from '../content/fish-visuals.json' with { type: 'json' }
+import species from '../content/harbor-fish.json' with { type: 'json' }
 
 const scales = [
   0xc1d9d0,0xff9e29,0x5c9aa8,0xe18692,0x91a446,0x64829d,0x436460,0xf06c60,0xa57f4a,0x558094,
@@ -10,10 +10,13 @@ const scales = [
   0xb8cfd7,0xb7daec,0xffbe1b,0x3795be,0x4e7dad,0x509fb0,0x96b5b4,0xcc6547,0x9b7071,0x245999,
   0xd2ad9c,0x689848,0xe59065,
 ]
-export const seaPond = (id: string|null) => species[id as keyof typeof species]?.habitat==='sea'
+function registration(id: string) {
+  if (!Object.hasOwn(species,id)) throw new Error(`Missing harbor fish registration ${id}`)
+  return species[id as keyof typeof species]
+}
+export const seaPond = (id: string|null) => id!==null && registration(id).habitat==='sea'
 export function pond(line: Line, n: number) {
   const k = line.base
-  const type = species[line.id as keyof typeof species]
   const sea = seaPond(line.id)
   k.tile(0,0,0,boardWidth,boardWidth,sea ? 0x315f97 : 0x197e95)
   // The centre looks through to the base. A raised bed lines the banks,
@@ -73,7 +76,9 @@ export function pond(line: Line, n: number) {
     k.box(-1+Math.cos(a)*.53,1.69+Math.sin(a)*.53,-1.97,.36,.45,.31,i%2 ? cream : 0xff5827,a)
   }
   if (!line.id) return
+  const type = registration(line.id)
   const c = scales[n-1]
+  if (c===undefined) throw new Error(`Missing fish scale ${line.id}`)
   const size = type.size==='large' ? 1.08 : type.size==='small' ? .8 : .97
   if (n===18) return loach(line,level,size,c)
   if (n===32) return softshell(line,level,size)

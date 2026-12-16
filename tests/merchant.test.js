@@ -1,16 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import economyScale from '../src/content/economy-scale.json' with { type: 'json' };
-import { accountRandom } from '../src/game/account-random.js';
+import { accountRandom } from '../src/game/account-random.ts';
 import {
   buyMerchant, merchantItemTier, merchantStatus, merchantTradeOffer, recordMerchantProduction,
   reserveMerchantSale, restockMerchant, sellMerchant, visitMerchant,
-} from '../src/game/merchant.js';
+} from '../src/game/merchant.ts';
 import {
   advanceWorld, assignFacility, farmSaleOffer, marketUnitPrice, newWorld, sell, sellBatch, sellFarm, updateWorldWallTime,
-} from '../src/game/world.js';
-import { createSaveTransfer } from '../src/platform/save-transfer.js';
-import { decodeWorldRecord, encodeWorldRecord } from '../src/platform/world-save.js';
+} from '../src/game/world.ts';
+import { createSaveTransfer } from '../src/platform/save-transfer.ts';
+import { decodeWorldRecord, encodeWorldRecord } from '../src/platform/world-save.ts';
 
 const seed = '0123456789abcdef0123456789abcdef';
 const day = '2026-11-17';

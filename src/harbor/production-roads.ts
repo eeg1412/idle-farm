@@ -1,4 +1,4 @@
-import { district,sections } from '../game/harbor-land.js'
+import { district,sections } from '../game/harbor-land.ts'
 import type { Kit } from './bricks'
 import { grassBounds } from './plot-grid'
 import { crossings,portalX,portalZ,tunnelLength } from './traffic-network'

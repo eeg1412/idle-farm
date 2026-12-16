@@ -1,6 +1,6 @@
 ﻿# 放置庄园 · Idle Manor
 
-面向公开 ChatGPT Sites 的生产线管理游戏。界面、输入与弹窗由 PixiJS 绘制，大地图为 Three.js 绘制的三维积木海港小镇，横竖屏均铺满视口。游戏包含种植、畜牧、水产、矿业、料坊、工房、交易、研发、品质、经营改良、任务和周回。经营记录保存在浏览器的 IndexedDB。正式玩法与发布范围见 [游戏式样书](docs/game-design.md)。[LT-2026-11-v14 经济式样](docs/expansion/README.md)的目录包含 925 项，按含料工时定价。种子与配方由消耗普通研发点的研究抽取解锁，游戏使用独立 v7 存档。
+面向公开 ChatGPT Sites 的生产线管理游戏。界面、输入与弹窗由项目自带的 `src/gl-ui`（基于 three.js）在界面画布上绘制，大地图为 Three.js 绘制的三维积木海港小镇，横竖屏均铺满视口。游戏包含种植、畜牧、水产、矿业、料坊、工房、交易、研发、品质、经营改良、任务和周回。经营记录保存在浏览器的 IndexedDB。正式玩法与发布范围见 [游戏式样书](docs/game-design.md)。[LT-2026-11-v14 经济式样](docs/expansion/README.md)的目录包含 925 项，按含料工时定价。种子与配方由消耗普通研发点的研究抽取解锁，游戏使用独立 v7 存档。
 
 项目仓库：[eeg1412/idle-farm](https://github.com/eeg1412/idle-farm)。
 
@@ -36,7 +36,7 @@ GPT 每次发布或更新 ChatGPT Sites 都必须执行 `npm run build-dev`，�
 | 历史年度估算 | [1.13数值平衡归档](docs/balance.md)，不作为现版完成天数 |
 | 物品图标与资源加载 | [图标技术规格](docs/assets.md) |
 | 页面、按钮与反馈 | [界面与交互规格](docs/ui.md) |
-| 三维海港大地图 | [海港地图交付记录](docs/harbor-delivery.md)；入口 `src/harbor/interface.ts`，地块与落位 `src/game/harbor-land.js`、`src/game/harbor.js`，场景与产线模型在 `src/harbor/` |
+| 三维海港大地图 | [海港地图交付记录](docs/harbor-delivery.md)；入口 `src/harbor/interface.ts`，地块与落位 `src/game/harbor-land.ts`、`src/game/harbor.ts`，场景与产线模型在 `src/harbor/`；产线运行规则与新增品项登记见[三维产线](docs/development.md#三维产线) |
 | 已实现范围及后续模块 | [架构](docs/architecture.md) |
 | 验证 | [验收步骤](docs/verification.md) |
 | 用户反馈与交付状态 | [反馈清单](docs/feedback-checklist.md) |

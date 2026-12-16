@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {Kit} from './bricks'
 import {tree,woodland} from './trees'
-import {district} from '../game/harbor-land.js'
+import {district} from '../game/harbor-land.ts'
 import {crossings,portalX,portalZ,tunnelLength} from './traffic-network'
 
 type Plant={x:number,z:number,type:number,size:number,angle:number,depth:number}

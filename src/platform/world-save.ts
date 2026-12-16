@@ -1,20 +1,20 @@
-import {migratePlots} from '../game/harbor-land.js';
+import {migratePlots} from '../game/harbor-land.ts';
 import catalog from '../content/game-data.json' with { type: 'json' };
-import { maxFacilityYieldBasis, mergeResearchManualLevels, techMaxLevels } from '../game/advancement.js';
-import { achievementStatKeys, dailyTaskPool } from '../game/daily-task-pool.js';
-import { estateSurpriseCooldownMaxMs, estateSurpriseDailyCap, normalizeEstateSurprise } from '../game/estate-surprise.js';
-import { expeditionDailyCap, newExpedition, validExpeditionRoute } from '../game/expedition.js';
+import { maxFacilityYieldBasis, mergeResearchManualLevels, techMaxLevels } from '../game/advancement.ts';
+import { achievementStatKeys, dailyTaskPool } from '../game/daily-task-pool.ts';
+import { estateSurpriseCooldownMaxMs, estateSurpriseDailyCap, normalizeEstateSurprise } from '../game/estate-surprise.ts';
+import { expeditionDailyCap, newExpedition, validExpeditionRoute } from '../game/expedition.ts';
 import { managerDailyAffinityCap, managerIds, managerPassiveLevel, managerWishUnlockCount, newManagers,
-  validManagerAffinityRemainder } from '../game/managers.js';
+  validManagerAffinityRemainder } from '../game/managers.ts';
 import {
   marketRisingSlots, restoreMarketRates, restoreNewItemBoosts, validCalendarDay, validMarketRate,
-} from '../game/market.js';
-import { merchantItemTier, merchantProductionGate, merchantPurchaseMultipliers, merchantSalesGate, newMerchant } from '../game/merchant.js';
-import { achievementIds, legacyGuideCompleted, taskCapsuleRewardTotal, taskCoinRewards } from '../game/objectives.js';
-import { restoreOrders } from '../game/orders.js';
-import { decorationKinds, lineBounds, lineTechKeys, plots, validPlacement } from '../game/production-lines.js';
-import { facilitySnapshotOutput, updateWorldWallTime, worldSchemaVersion } from '../game/world.js';
-import { prestigeLedgerVersion } from '../game/prestige-ledger.js';
+} from '../game/market.ts';
+import { merchantItemTier, merchantProductionGate, merchantPurchaseMultipliers, merchantSalesGate, newMerchant } from '../game/merchant.ts';
+import { achievementIds, legacyGuideCompleted, taskCapsuleRewardTotal, taskCoinRewards } from '../game/objectives.ts';
+import { restoreOrders } from '../game/orders.ts';
+import { decorationKinds, lineBounds, lineTechKeys, plots, validPlacement } from '../game/production-lines.ts';
+import { facilitySnapshotOutput, updateWorldWallTime, worldSchemaVersion } from '../game/world.ts';
+import { prestigeLedgerVersion } from '../game/prestige-ledger.ts';
 
 const databaseName = 'idle-farm-v7';
 const developmentDatabaseName = 'idle-farm-v7-development';
@@ -27,7 +27,9 @@ const cardZoomLimits = { C: 2, L: 2, F: 2, M: 2, I: 2, P: 2, warehouse: 1, order
 const seedPattern = /^[0-9a-f]{32}$/;
 
 export class WorldSaveError extends Error {
-  constructor(code, cause) {
+  declare code: any;
+  declare revision: any;
+  constructor(code, cause?) {
     super(code, { cause });
     this.name = 'WorldSaveError';
     this.code = code;
@@ -109,7 +111,7 @@ function sameMarker(record, marker) {
     markerFields.every((field, index) => record[field] === marker[index]);
 }
 
-export async function writeWorldSave(db, world, { replaceCorrupt = false, corruptRevision } = {}) {
+export async function writeWorldSave(db, world, { replaceCorrupt = false, corruptRevision }: any = {}) {
   integer(world.revision, 'revision');
   const known = lastWritten.get(db);
   lastWritten.delete(db);
@@ -223,7 +225,7 @@ export function decodeWorldRecord(record) {
   return readRecord(record, 'transfer');
 }
 
-export async function restoreWorldSave(db, { corruptRevision, backupRevision } = {}) {
+export async function restoreWorldSave(db, { corruptRevision, backupRevision }: any = {}) {
   return transact(db, (store, current, previous) => {
     if (current === undefined) throw new WorldSaveError('revision-conflict');
     try {
@@ -266,7 +268,7 @@ function object(value, field) {
 
 function validateCardZoom(value) {
   const source = object(value, 'settings.cardZoom');
-  for (const [key, level] of Object.entries(source)) {
+  for (const [key, level] of Object.entries(source) as [string, any][]) {
     valid(Object.hasOwn(cardZoomLimits, key) && Number.isInteger(level) &&
       level >= 0 && level <= cardZoomLimits[key], `settings.cardZoom.${key}`);
   }
@@ -419,7 +421,7 @@ function merchantRecord(value, world, market, seed, warehouseRevenue, merchantLe
   valid(BigInt(savedSequence) >= BigInt(manualUsed + Number(freeUsed)) &&
     (BigInt(savedSequence) === 0n || day !== null && seed !== null), 'merchant.sequence');
 
-  const entries = Object.entries(object(produced, 'merchant.produced'));
+  const entries: [string, any][] = Object.entries(object(produced, 'merchant.produced'));
   const unlocked = new Set(world.unlocked);
   for (const [id, tier] of entries) {
     valid(unlocked.has(id) && merchantItemTier(id) === tier && BigInt(world.stats.produced[id] ?? 0n) > 0n,
@@ -708,7 +710,7 @@ function amounts(world, convert, convertSigned) {
   // Capsules left pending by a since-retired task still count toward the ceiling.
   valid(BigInt(pendingTaskCapsules) <= taskCapsuleRewardTotal + retiredTaskCapsuleRewardTotal, 'pendingTaskCapsules');
   const taskRewards = taskRewardIds(world);
-  const result = {
+  const result: any = {
     schemaVersion: world.schemaVersion,
     revision: world.revision,
     clockMs: world.clockMs,
@@ -1051,7 +1053,7 @@ function readRecord(record, slot) {
 
 function quantityChanges(before, after) {
   const ids = new Set([...Object.keys(before), ...Object.keys(after)]);
-  return Object.fromEntries([...ids].map((id) => [id, (after[id] ?? 0n) - (before[id] ?? 0n)])
+  return Object.fromEntries([...ids].map((id): any[] => [id, (after[id] ?? 0n) - (before[id] ?? 0n)])
     .filter(([, change]) => change !== 0n));
 }
 

@@ -4,7 +4,7 @@ import {
   advanceWorld, assignProductionBatch, batchUpgradeOffer, buyStation, catalog, clearProductionBatch,
   facilityOffer, facilitySnapshotOutput, newWorld, setStationPriority, stationMultiplier, stationUpgradeOffer,
   upgradeFacility, upgradeProductionBatch, upgradeStation,
-} from '../src/game/world.js';
+} from '../src/game/world.ts';
 
 test('batch facility upgrades quote each current level and reject stale or unaffordable totals atomically', () => {
   const world = newWorld(0);

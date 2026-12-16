@@ -1,6 +1,6 @@
-// 英文（美国用语，面向所有英语用户）语言包：新手引导（src/view/onboarding-text.js）的全部台词：新庄园开场白、代工机开场白、任务页介绍、
+// 英文（美国用语，面向所有英语用户）语言包：新手引导（src/view/onboarding-text.ts）的全部台词：新庄园开场白、代工机开场白、任务页介绍、
 // 各任务「？」讲解。female／male 为任务管理员女声（露斐）／男声（维诺）；代工机讲解使用 male。
-// 全部台词显示在管理员头顶气泡（src/view/onboarding-overlay.js）：320 逻辑像素竖屏下气泡文字区 268px，15px 字，
+// 全部台词显示在管理员头顶气泡（src/view/onboarding-overlay.ts）：320 逻辑像素竖屏下气泡文字区 268px，15px 字，
 // 每行全角 17／半角 32，最多 4 行；「」括起的词显示为红色强调。
 export default {
   intro: {

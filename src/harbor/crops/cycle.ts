@@ -1,4 +1,4 @@
-import cropVisuals from '../../content/crop-visuals.runtime.json' with { type: 'json' };
+import harborCrops from '../../content/harbor-crops.json' with { type: 'json' };
 
 type CropFacility = {
   batch?: { id: string; start: number; end: number } | null;
@@ -29,7 +29,8 @@ function blend(from: number, to: number, elapsed: number, duration: number): Cro
 
 export function cropPhase({ batch, planting }: CropFacility, clock: number): CropFrame {
   if (!batch) return still(mature);
-  const retained = cropVisuals[batch.id as keyof typeof cropVisuals]?.harvestMode === 'retainedPlant';
+  if (!Object.hasOwn(harborCrops, batch.id)) throw new Error(`Missing harbor crop registration ${batch.id}`);
+  const retained = harborCrops[batch.id as keyof typeof harborCrops].harvestMode === 'retainedPlant';
   // A missing planting date in an older save cannot establish a juvenile crop.
   const plantedAt = planting?.start;
   const firstDuration = planting?.duration;

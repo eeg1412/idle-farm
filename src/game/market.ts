@@ -1,9 +1,9 @@
-import { accountRandom } from './account-random.js';
+import { accountRandom } from './account-random.ts';
 import {
   marketBaseMaximumIncrease, marketBaseRisingShare, marketMaximumIncreasePerLevel, marketRisingSharePerLevel,
   techMaxLevels, unitPrice,
-} from './advancement.js';
-import { managerPassiveLevel } from './manager-affinity.js';
+} from './advancement.ts';
+import { managerPassiveLevel } from './manager-affinity.ts';
 
 export const marketProductionGate = 100_000n;
 
@@ -167,7 +167,7 @@ function pruneNewItemBoosts(world) {
   const boosts = world.newItemBoosts;
   const day = marketDay(world);
   if (!boosts || !day) return;
-  const kept = Object.entries(boosts).filter(([, boost]) => day <= nextCalendarDay(boost.day));
+  const kept = Object.entries(boosts).filter(([, boost]: [string, any]) => day <= nextCalendarDay(boost.day));
   if (kept.length !== Object.keys(boosts).length) world.newItemBoosts = Object.fromEntries(kept);
 }
 
@@ -240,7 +240,7 @@ export function marketUnitPrice(world, id) {
 
 // Keeps only the rising rates of a saved market snapshot; falling ones are derived on read.
 export function restoreMarketRates(rates) {
-  return Object.fromEntries(Object.entries(rates).filter(([, rate]) => rate > 0));
+  return Object.fromEntries(Object.entries(rates).filter(([, rate]: [string, any]) => rate > 0));
 }
 
 // Keeps the saved new item boosts whose item is unlocked, day is a calendar day and rate is a rising step;
@@ -248,7 +248,7 @@ export function restoreMarketRates(rates) {
 export function restoreNewItemBoosts(value, unlocked) {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) return {};
   const ids = new Set(unlocked);
-  return Object.fromEntries(Object.entries(value).flatMap(([id, boost]) => {
+  return Object.fromEntries(Object.entries(value).flatMap(([id, boost]: [string, any]) => {
     if (!ids.has(id) || boost === null || typeof boost !== 'object') return [];
     const { day, rate } = boost;
     return validCalendarDay(day) && Number.isInteger(rate) && positiveRates.has(rate) ? [[id, { day, rate }]] : [];

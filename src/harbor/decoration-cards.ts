@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { CanvasSource, Texture } from 'pixi.js'
+import { CanvasSource, Texture } from '../gl-ui/index.ts'
 import { decorationModel } from './decorations'
 
 // Render only cards that the scrolling chooser mounts. Reuse the map renderer

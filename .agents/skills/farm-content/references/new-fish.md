@@ -1,52 +1,57 @@
 # 新鱼类（F）工作流
 
-共通规则、研发声明、图标与场景、分工见 [SKILL.md](../SKILL.md)。美术细则只看 [farm-fish](../../farm-fish/SKILL.md) 及其 [交付清单](../../farm-fish/references/delivery.md)。鱼种与仓库渔获同名。
+共通规则、研发声明、图标、三维产线登记与分工见 [SKILL.md](../SKILL.md)。三维运行规则见[三维产线](../../../../docs/development.md#三维产线)。鱼种与仓库渔获同名。
 
 ## 0. 输入决定（目录所有者，冻结后下发）
 
 | 项 | 取值 |
 | --- | --- |
-| ID | 当前最大 F 编号 +1（现为 F11） |
+| ID | 当前最大 F 编号 +1（现为 F34） |
 | 鱼种名 | 不与已有物品重名；对象与产物同名 |
 | 基础周期下界秒 s | 1–43,200 整秒，参照同期品项及 [工时公式](../../../../docs/expansion/07-balance-validation.md) |
-| 展示 | `habitat`：`river`／`sea`；`size`：`small`(3)/`medium`(2)/`large`(1) |
+| 栖息地 | `river`／`sea` |
+| 体型 | `small`／`medium`／`large` |
 | 研发前置 | 同类上一项鱼（F01 接 C01） |
 
 ## 1. 式样（目录所有者）
 
-1. `docs/expansion/02-livestock-fish.md`「## 水产业」对象表，F10 后追加 `| F11 | <鱼种> | <鱼种> |`。
-2. 同页「### 鱼塘背景分类」把 F11 加到 `river` 或 `sea` 行。
-3. `docs/expansion/05-catalog.md`「## 原料」表在 F10 后追加 `| F11 | <鱼种> | <s> | — |`，产物名与 02 一致。
-4. `docs/expansion/06-research.md` 在 F10 后追加 `| F11 | <鱼种> | F10 |`。
-5. 计数文字：02 首段「10 种鱼」、README、08 第 8 行总数、07 §7.1/§7.5 与新增 ID 记录、01。`kindCounts.F` +1。
+1. `docs/expansion/02-livestock-fish.md`「## 水产业」对象表，在最后一个 F 行后追加 `| F34 | <鱼种> | <鱼种> |`。
+2. 同页「### 鱼塘背景分类」把 F34 加到 `river` 或 `sea` 行，与第 4 步 `harbor-fish.json` 的 `habitat` 一致。
+3. `docs/expansion/05-catalog.md`「## 原料」表在最后一个 F 行后追加 `| F34 | <鱼种> | <s> | — |`，产物名与 02 一致。
+4. `docs/expansion/06-research.md` 在最后一个 F 行后追加 `| F34 | <鱼种> | <上一项 F> |`。
+5. 计数文字：02 首段鱼种数、README、08 第 8 行总数、07 §7.1/§7.5 与新增 ID 记录、01。`kindCounts.F` +1。
 
 ## 2. 生成（需授权）
 
 `npm run content:generate`。核对原料周期等于 s，批量与 U 档相符，研发前置与 06 一致，研发只含金币。记录对已有产线和任务上限的影响。
 
-## 3. 美术（水产素材所有者，按 farm-fish；在第 2 步之后导出）
+## 3. 图标与选择图（在第 2 步之后导出）
 
-- 渔获物品图：`assets/source/items/overrides/F11.png` + `overrides.json` → `public/wiki/icons/F11.webp`。
-- 透明活鱼选择图 `assets/fish/icons/F11.png` → `public/ui-icons/fish-F11.webp`。
-- 静态回退：`assets/source/art/scene-F11.png`（按 habitat 合成）→ `public/art/scene-F11.webp`。
-- 三期 idle：`assets/fish/raw/` 原稿、`assets/fish/layout.json`（`species.F11` 显式 `habitat`、`size`、锚点）、`assets/fish/atlas.json`、`public/art/fish/animals/F11.webp`（1280×960）。
-- `npm run art:fish` 写出 `src/content/fish-visuals.json` 的 F11；`fish-habitats.json` 复用现有 river/sea。
+- 渔获物品图（图标所有者）：`assets/source/items/overrides/F34.png` + `overrides.json` → `public/wiki/icons/F34.webp`。仓库、三维收集箱与完工飘字共用此图。
+- 活鱼选择图（选择图所有者）：用 imagegen 技能调用内置 `image_gen` 独立生成该鱼游动姿态的透明全身 PNG，存为 `assets/source/art/choices/fish-F34.png`；运行 `node scripts/export-choice-icons.mjs fish F34` 导出 `public/ui-icons/fish-F34.webp`（96×96 透明），登记写入 `assets/source/art/choices/registration.json`（源图与成品 sha256）。源图带透明通道、四角完全透明、主体不贴边；ID 须已由第 2 步写入 `game-data.json`，否则导出脚本拒绝。保留完整头、尾、鳍与花纹，不带水面或鱼塘；与同类已有选择图保持体型比例、体色与画风统一。
 
-## 4. 审图（farm-art-review）
+## 4. 三维产线登记（三维产线所有者）
 
-渔获图、选择图、回退、三期四帧源图与成品分别下结论；动画未通过不进发布构建。
+- `src/content/harbor-fish.json`：`"F34":{"habitat":"river","size":"small"}`。
+- `src/harbor/line-water.ts` 的 `scales`：按目录顺序追加体色。
+- `line-water.ts` 的形体分组：鳗形或宽体按形态加入对应编号列表；非鱼形水产另写专用造型（现有泥鳅、中华鳖在 `pond-species.ts`，牡蛎、乌贼在 `line-water.ts` 内单独分支）。
 
-## 5. 视图接入
+## 5. 审图（farm-art-review）
 
-无需改代码：选择、场景、动画、仓库、图鉴、研究页按 `kind: 'F'` 与 `fish-visuals.json` 自动覆盖。任务 `fishTop`（F10）不改。
+渔获图与选择图按各自用途审。三维模型按三维产线离屏抽帧审海／河鱼塘、体型缩放、体色与形体辨识度。
 
-## 6. PM 收尾
+## 6. 视图接入
 
-核对 `fish-visuals.json` 与 `assets/fish/layout.json` 一一对应；最终编译与 `npm run art:check`。
+选择网格、仓库、图鉴、研究页按 `kind: 'F'` 自动覆盖；三维展示只需第 4 步登记。任务 `fishTop` 不改。
+
+## 7. PM 收尾
+
+核对 `harbor-fish.json` 与 02 鱼塘背景分类一致；授权后运行 `tests/harbor-catalog.test.js`，最终编译与 `npm run art:check`。
 
 ## 完成清单
 
 - [ ] 05 周期与配方、06 前置；02／03／04／08 按品类同步；更新计数。
 - [ ] 生成器写出目录及动态任务上限，运行周期和基础批量符合 07，并通过[跨品类周期差校验](../../../../docs/expansion/07-balance-validation.md#新增品项周期差)。
-- [ ] 渔获图 overrides、选择图、场景源图、三期 idle、layout/atlas/fish-visuals。
+- [ ] 渔获图 overrides 与发布图、活鱼选择图原稿与发布图。
+- [ ] `harbor-fish.json`、`scales`、形体分组（或专用造型）。
 - [ ] 审图结论；差异说明。

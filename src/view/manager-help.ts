@@ -1,19 +1,19 @@
-import { activeGuideTask, objectives } from '../game/objectives.js';
-import { catalog, facilityOffer, stationOffer, stationUpgradeOffer, stationRequirements } from '../game/world.js';
-import { techDefinitions, techOffer } from '../game/advancement.js';
-import { qualityDrawOffer } from '../game/quality.js';
-import { activeMerchantHoldQuantity, hasDeliverableOrder } from '../game/orders.js';
-import { expeditionStatus } from '../game/expedition.js';
-import { merchantStatus } from '../game/merchant.js';
-import { marketIsActive, marketProductionGate } from '../game/market.js';
-import { managerIds, managerStatus } from '../game/managers.js';
-import { compact } from './numbers.js';
-import { getLocale, t, tList } from '../i18n/index.js';
-import { itemName, itemSubject, objectiveTitle, sourceLabel, techName } from '../i18n/game-text.js';
+import { activeGuideTask, objectives } from '../game/objectives.ts';
+import { catalog, facilityOffer, stationOffer, stationUpgradeOffer, stationRequirements } from '../game/world.ts';
+import { techDefinitions, techOffer } from '../game/advancement.ts';
+import { qualityDrawOffer } from '../game/quality.ts';
+import { activeMerchantHoldQuantity, hasDeliverableOrder } from '../game/orders.ts';
+import { expeditionStatus } from '../game/expedition.ts';
+import { merchantStatus } from '../game/merchant.ts';
+import { marketIsActive, marketProductionGate } from '../game/market.ts';
+import { managerIds, managerStatus } from '../game/managers.ts';
+import { compact } from './numbers.ts';
+import { getLocale, t, tList } from '../i18n/index.ts';
+import { itemName, itemSubject, objectiveTitle, sourceLabel, techName } from '../i18n/game-text.ts';
 import {
   helpVoice, productionHelpCopy, taskHelpCopy, tutorialDestination, otherStationCopy, researchHelpCopy, contextHelpCopy,
   introductionKey, mixedProductContext, mixedProductNotScheduled,
-} from './manager-help-text.js';
+} from './manager-help-text.ts';
 
 const facilityKinds = { 田地: 'C', 畜牧: 'L', 鱼塘: 'F', 矿洞: 'M' };
 const stationKinds = { 料坊: 'I', 工房: 'P' };
@@ -119,7 +119,7 @@ function lockedStep(world, task, type, speaker) {
 }
 
 function purchaseStep(world, kind, speaker) {
-  const quote = Object.hasOwn(world.facilities, kind) ? facilityOffer(world, kind) : stationOffer(world, kind);
+  const quote: any = Object.hasOwn(world.facilities, kind) ? facilityOffer(world, kind) : stationOffer(world, kind);
   const purchase = purchaseName(kind);
   // No unlocked variety of this kind: the facility cannot be bought yet, so the step is research.
   if (quote?.varietyLocked) {
@@ -133,7 +133,7 @@ function purchaseStep(world, kind, speaker) {
   });
 }
 
-function assignStep(world, kind, id, speaker, { scheduledSlot, notScheduledCopy } = {}) {
+function assignStep(world, kind, id, speaker, { scheduledSlot, notScheduledCopy }: any = {}) {
   const slots = slotsFor(world, kind);
   const name = itemSubject(id) ?? itemName(id);
   if (!slots.length) return purchaseStep(world, kind, speaker);
@@ -162,13 +162,13 @@ function upgradeNeedsCoins(world, kind, target) {
 }
 
 // Upgrade tasks: [kind, target level]. stationUpgrade uses the processing station, as on the task page.
-const upgradeTasks = { firstUpgrade: ['C', 2n], fieldLevel10: ['C', 10n], livestockUpgrade: ['L', 5n],
+const upgradeTasks: Record<string, any> = { firstUpgrade: ['C', 2n], fieldLevel10: ['C', 10n], livestockUpgrade: ['L', 5n],
   fishUpgrade: ['F', 5n], miningUpgrade: ['M', 5n], stationUpgrade: ['I', 2n] };
 
 // True when the task manager tells an upgrade task to earn coins first; the task card then goes to the warehouse.
 export function guideNeedsCoins(world, taskId) {
   const entry = upgradeTasks[taskId];
-  return Boolean(entry) && upgradeNeedsCoins(world, ...entry);
+  return Boolean(entry) && upgradeNeedsCoins(world, ...(entry as [any, any]));
 }
 
 function upgradeStep(world, kind, target, speaker) {
@@ -198,7 +198,7 @@ function mixedProductStep(world, task, speaker) {
 // Locked order still short of stock: the one with the fewest pieces left, after the merchant's hold.
 function orderStock(world, speaker) {
   const left = (order) => {
-    const have = (world.inventory[order.item] ?? 0n) - activeMerchantHoldQuantity(world, order.item);
+    const have: bigint = (world.inventory[order.item] ?? 0n) - (activeMerchantHoldQuantity(world, order.item) as bigint);
     return order.count - (have > 0n ? have : 0n);
   };
   const order = world.orders.active.filter((entry) => entry.status === 'locked')
@@ -261,7 +261,7 @@ function taskStep(world, task, page, speaker) {
     case 'firstSale': case 'firstSeed': case 'reserveStock': case 'codex20': return taskHelpCopy(speaker, task.id);
     case 'firstBread': return assignStep(world, 'P', 'P01', speaker);
     case 'firstPlot': return purchaseStep(world, 'C', speaker);
-    case 'firstUpgrade': return upgradeStep(world, ...upgradeTasks.firstUpgrade, speaker);
+    case 'firstUpgrade': return upgradeStep(world, ...(upgradeTasks.firstUpgrade as [any, any]), speaker);
     case 'firstSwitch': {
       const alternative = world.unlocked.find((id) => id !== 'C01' && catalog.items[id]?.kind === 'C');
       return alternative ? assignStep(world, 'C', alternative, speaker) : taskHelpCopy(speaker, 'firstSwitch');
@@ -425,7 +425,7 @@ export function managerResearchHelp(world, tab, speaker) {
   return messages;
 }
 
-export function managerContextHelp(role, gender, type, details = {}) {
+export function managerContextHelp(role, gender, type, details: any = {}) {
   const text = contextHelpCopy(role, gender, type, details);
   if (!text) return null;
   const introduction = type === 'introduction' ? introductionKey(details.page) : null;

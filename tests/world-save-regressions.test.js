@@ -2,21 +2,21 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { IDBFactory } from 'fake-indexeddb';
 import economyScale from '../src/content/economy-scale.json' with { type: 'json' };
-import { upgradeTech } from '../src/game/advancement.js';
-import { localCalendarDay, synchronizeMarket } from '../src/game/market.js';
+import { upgradeTech } from '../src/game/advancement.ts';
+import { localCalendarDay, synchronizeMarket } from '../src/game/market.ts';
 import {
   advanceWorld, arrangeStation, assignFacility, buyFacility, buyStation, catalog, clearStation,
   farmSaleOffer, newWorld, productionDurationMs, reserve, sell, sellFarm, tradeOffer, upgradeFacility, upgradeStation,
-} from '../src/game/world.js';
-import { grantDevelopmentTools } from '../src/game/development-tools.js';
-import { objectives, settleTaskRewards } from '../src/game/objectives.js';
-import { integerSquareRoot } from '../src/game/prestige-ledger.js';
-import { createSaveQueue } from '../src/platform/save-queue.js';
-import { createSaveTransfer, saveFormatMessage } from '../src/platform/save-transfer.js';
+} from '../src/game/world.ts';
+import { grantDevelopmentTools } from '../src/game/development-tools.ts';
+import { objectives, settleTaskRewards } from '../src/game/objectives.ts';
+import { integerSquareRoot } from '../src/game/prestige-ledger.ts';
+import { createSaveQueue } from '../src/platform/save-queue.ts';
+import { createSaveTransfer, saveFormatMessage } from '../src/platform/save-transfer.ts';
 import {
   acknowledgeOffline, decodeWorldRecord, openWorldSave, readWorldSave,
   replaceWorldSave, restoreWorldSave, settleOfflineWorld, writeWorldSave,
-} from '../src/platform/world-save.js';
+} from '../src/platform/world-save.ts';
 
 const coinScale = BigInt(economyScale.coinScale);
 

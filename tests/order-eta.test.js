@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { newWorld, orderCompletion, productionDurationMs } from '../src/game/world.js';
+import { newWorld, orderCompletion, productionDurationMs } from '../src/game/world.ts';
 
 const afternoon = new Date(2026, 10, 22, 15).getTime();
 const hour = 3_600_000;

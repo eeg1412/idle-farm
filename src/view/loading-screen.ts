@@ -1,9 +1,9 @@
-import { Container, Graphics, Rectangle, Sprite, Text } from 'pixi.js';
-import { loadingLayout } from './loading-layout.js';
+import { Container, Graphics, Rectangle, Sprite, Text } from '../gl-ui/index.ts';
+import { loadingLayout } from './loading-layout.ts';
 import loadingScenes from '../content/loading-scenes.json' with { type: 'json' };
-import { managerDefaultGenders } from '../game/managers.js';
-import { assetUrl } from './asset-url.js';
-import { localeTypography, onLocaleChange, t } from '../i18n/index.js';
+import { managerDefaultGenders } from '../game/managers.ts';
+import { assetUrl } from './asset-url.ts';
+import { localeTypography, onLocaleChange, t } from '../i18n/index.ts';
 
 const minimumFontRatio = 0.25;
 const reportedOverflow = new Set();
@@ -23,8 +23,8 @@ const openingRoles = [...new Set(loadingScenes.scenes.map(({ role }) => role))];
 // Every opening image the overlay can request (build-time manifest check).
 export const openingAssetPaths = () => [openingLogoPath, ...loadingScenes.scenes.map((scene) => scene.path)];
 
-// A single Pixi overlay shares the game's canvas; it never pauses page construction.
-export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryStartup, onComplete, preparedArt }) {
+// A single UI overlay shares the game's canvas; it never pauses page construction.
+export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryStartup, onComplete, preparedArt }: any) {
   const layer = app.stage.addChild(new Container({ label: 'opening-screen' }));
   layer.eventMode = 'static';
   const shade = layer.addChild(new Graphics());
