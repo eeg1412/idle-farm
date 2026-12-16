@@ -41,7 +41,7 @@ export function mine(line: Line, n: number) {
   if (c===undefined) throw new Error(`Missing ore color ${line.id}`)
   // Broad ore bank on the left, narrow buttress beside the right rail.
   ground(k,0xaf9380,0x715455,(x,z) =>
-    z===-3 || z===3 || x===-3)
+    z===-3 || z===3 || (x===-3 && z<=1))
   const steel = 0x677281
   k.tile(0,.4,-3,3,1,ink,3.44)
   k.tile(0,3.84,-2.5,5,2,steel,.63)
@@ -55,12 +55,14 @@ export function mine(line: Line, n: number) {
   k.tile(-3,.4,-2.5,1,2,steel,3.49)
   k.plate(-3,3.89,-2.5,1,2,0x878994,.6)
   k.tile(-2.5,.4,-1,2,1,steel,3.49)
-  k.plate(-2.5,3.89,-1,2,1,0x878994,.6)
+  // Kit.tile deducts .007 from the thickness. Keep the sign flush at 4.49.
+  k.tile(-2.5,3.89,-1,2,1,0x878994,.607)
+  lineSign(line,'M',-2.5,4.49,-1)
   k.tile(2,.4,-1,1,1,steel,2.71)
   k.tile(2,3.11,-1,1,1,0x878994,.74)
-  k.tile(-3,.4,0,1,1,0x998985,1.07)
-  for (const x of [-3,-2]) k.gridStud(x,.39,1,0xaf9380,true)
-  lineSign(line,'M',-2.5,.393,2)
+  k.tile(-3,.4,.5,1,2,0x998985,1.07)
+  k.stud(-3,1.46,1,0x998985)
+  for (const z of [1,2]) k.gridStud(-2,.39,z,0xaf9380,true)
   k.tile(2,.4,1,1,1,0x998985,.45)
   for (let i=-1;i<=1;i++) {
     k.box(-3+i*.27,1.46,0,.27,i ? .64 : .93,.51,c,-i*.2)

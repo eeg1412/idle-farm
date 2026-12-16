@@ -4,8 +4,11 @@ import { grassBounds } from './plot-grid'
 import { crossings,portalX,portalZ,tunnelLength } from './traffic-network'
 
 const stones=[0xd2c4ac,0xe6d7b8,0xd8c8ac,0xd9ccba]
-const curbColor=0xffebce
-const curb=.22
+export const curbColor=0xffebce
+export const curb=.22
+export function roadStone(x:number,z:number){
+  return stones[Math.abs(Math.floor(x/2)+2*Math.floor(z/2))%stones.length]
+}
 type Course=[left:number,top:number,width:number,depth:number,color:number]
 
 export function roadPlan(){
@@ -33,7 +36,7 @@ export function roadPlan(){
   }
   function tile(tiles:Course[],x:number,z:number,w:number,d:number,offsetZ=0){
     // Keep the colour anchored to the unmodified world grid.
-    const color=stones[Math.abs(Math.floor(x/2)+2*Math.floor(z/2))%stones.length]
+    const color=roadStone(x,z)
     z+=offsetZ
     if(paved.has(key(x,z)))return
     for(let b=z;b<z+d;b++)for(let a=x;a<x+w;a++)paved.add(key(a,b))

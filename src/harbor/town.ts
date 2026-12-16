@@ -1,4 +1,5 @@
 import { coast,paving } from './coast'
+import { curb,curbColor,roadStone } from './production-roads'
 import * as T from 'three'
 import { Kit,detailLevel } from './bricks'
 import { square } from './square'
@@ -33,25 +34,42 @@ function townCenter(k:Kit,plaza:Kit) {
     const dz=Math.min(...rows.map(v=>Math.abs(v-z)))
     const row=rows.find(v=>Math.abs(v-z)===dz)!
     const road=streets.some(a=>Math.abs(x-a)===1)||crossings.some(a=>Math.abs(z-a)===1)
+    if(road){
+      // The town has a lower stone bed. Keep its depth and meet the links at +.025.
+      plaza.flat(x,-.14,z,2-.035,.165,2-.035,roadStone(x-1,z-1))
+      continue
+    }
     const shore=z>=25
     const isPlaza=row===0&&(Math.abs(x)<24||dx<2)
     const path=dx<2||row!==0&&z>row+4&&dx<8
     const inset=Math.hypot(x+12,z)
     const band=isPlaza&&x<0&&(inset>5&&inset<7||dx===1||dz===1)
-    const palette=road||shore?grey:band?amber:path||isPlaza?pearl:grass
+    const palette=shore?grey:band?amber:path||isPlaza?pearl:grass
     const i=palette===grass?Math.floor((x+48)/8)+Math.floor((z+50)/8)*3:
       Math.abs(Math.floor(x*4.71+z*8.54+x*z*.36))
     const c=palette[i%4]
     plaza.flat(x,-.14,z,1.974,.14,1.974,c)
   }
-  for(const x of streets)for(const s of sides)
-    for(let z=-49;z<26;z+=2){
-      if(crossings.some(v=>Math.abs(z-v)===1))continue
-      k.flat(x+s*2,0,z,.266,.166,1.973,0xf2edd9)
+  // Run inside each street. Cross-street curbs fill the corners and
+  // meet the ends of the north-south runs without blocking junctions.
+  const edge=2-curb/2
+  for(const x of streets)for(const s of sides){
+    let start=-50
+    for(const z of crossings){
+      const end=z-2
+      k.flat(x+s*edge,.025,(start+end)/2,curb,.16,end-start,curbColor)
+      start=z+2
     }
-  for(const z of crossings)for(const s of sides)for(let x=-47;x<=47;x+=2){
-    if(streets.some(v=>Math.abs(x-v)<2)||z===28&&s>0)continue
-    k.flat(x,.001,z+s*2,1.975,.161,.268,0xf2edd9)
+  }
+  for(const z of crossings)for(const s of sides){
+    if(z===28&&s>0)continue
+    let start=-48
+    for(const x of streets){
+      const end=x-2+curb
+      k.flat((start+end)/2,.025,z+s*edge,end-start,.16,curb,curbColor)
+      start=x+2-curb
+    }
+    k.flat((start+48)/2,.025,z+s*edge,48-start,.16,curb,curbColor)
   }
   const block=[0xabb1b4,0xc0bdb0,0x9dabb3,0xced0c7,0xb4b6b6]
   for(let i=0;i<24;i++) {

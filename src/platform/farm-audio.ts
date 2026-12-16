@@ -1,13 +1,31 @@
-import { pageTracks } from '../content/page-bgm.ts';
+import { pageTrackGains, pageTracks } from '../content/page-bgm.ts';
 import { createProductionSoundscape } from './production-soundscape.ts';
 
-const farmScore = [60, 64, 67, 72, 69, 67, 64, 62, 60, 65, 69, 72, 74, 72, 69, 67];
 const musicLookahead = 0.12;
 const musicTickMs = 25;
 const musicFadeSeconds = 0.04;
+// Lead before the first note of a new score, or after a stall, so it is not scheduled in the past.
+const musicResumeLead = 0.02;
 // Page-to-page track change: the old score keeps playing and fades out while the new one fades in.
 const musicCrossfadeSeconds = 1.5;
-const musicGainMultiplier = 1.6;
+// Music bus boost: 1.6, then +30% when the scores were replaced, then +200% (x3) twice, then -30% (x0.7), all at the user's request.
+const musicGainMultiplier = 13.104;
+// Music soft limiter: samples up to `musicKnee` pass unchanged; louder ones bend smoothly
+// toward 1 instead of clipping. The curve covers inputs up to `musicLimitRange`.
+const musicKnee = 0.7;
+const musicLimitRange = 4;
+function musicLimitCurve() {
+  const size = 4097;
+  const curve = new Float32Array(size);
+  for (let i = 0; i < size; i += 1) {
+    const x = (i / (size - 1) * 2 - 1) * musicLimitRange;
+    const magnitude = Math.abs(x);
+    const y = magnitude <= musicKnee ? magnitude
+      : musicKnee + (1 - musicKnee) * Math.tanh((magnitude - musicKnee) / (1 - musicKnee));
+    curve[i] = Math.sign(x) * y;
+  }
+  return curve;
+}
 const hz = (note) => 440 * 2 ** ((note - 69) / 12);
 
 export function createFarmAudio() {
@@ -24,7 +42,6 @@ export function createFarmAudio() {
   let rainAmount = 0;
   let rainBuffer;
   let rainVoice;
-  let clickBuffer;
   const productionAmbience = createProductionSoundscape({
     getContext: () => audio,
     getBus: () => effectsBus,
@@ -110,32 +127,75 @@ export function createFarmAudio() {
     return oscillator;
   }
 
-  // A short plastic snap with a noise transient and a damped tail.
-  function snap(strength) {
-    if (!visible || !volume.sound || audio?.state !== 'running') return;
-    if (!clickBuffer) {
-      clickBuffer = audio.createBuffer(1, Math.round(0.081 * audio.sampleRate), audio.sampleRate);
-      const samples = clickBuffer.getChannelData(0);
-      let prev = 0;
-      for (let i = 0; i < samples.length; i += 1) {
-        const time = i / audio.sampleRate;
-        const noise = Math.random() * 2 - 1;
-        prev = 0.43 * prev + 0.57 * noise;
-        samples[i] = prev * Math.exp(-time * 111) + 0.38 * noise * Math.exp(-Math.abs(time - 0.017) * 280);
-      }
-    }
-    const sound = audio.createBufferSource();
+  function effectsAudible() {
+    return visible && volume.sound > 0 && audio?.state === 'running';
+  }
+
+  // One pitched effect voice: a short attack, then an exponential decay while the
+  // pitch glides from `from` to `to` Hz. Pure tones, so no hiss.
+  function tone(type, from, to, duration, level, attack) {
+    const start = audio.currentTime;
+    const oscillator = audio.createOscillator();
     const gain = audio.createGain();
-    sound.buffer = clickBuffer;
-    gain.gain.value = strength;
-    sound.connect(gain).connect(effectsBus);
-    sound.onended = () => {
-      sound.disconnect();
+    oscillator.type = type;
+    oscillator.frequency.setValueAtTime(from, start);
+    if (to !== from) oscillator.frequency.exponentialRampToValueAtTime(to, start + duration);
+    gain.gain.setValueAtTime(0, start);
+    gain.gain.linearRampToValueAtTime(level, start + attack);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+    oscillator.connect(gain).connect(effectsBus);
+    const voice = { oscillator, gain };
+    oscillator.onended = () => {
+      oscillator.disconnect();
       gain.disconnect();
-      if (typingPulse === sound) typingPulse = undefined;
+      if (typingPulse === voice) typingPulse = undefined;
     };
-    sound.start();
-    return sound;
+    oscillator.start(start);
+    oscillator.stop(start + duration + 0.01);
+    return voice;
+  }
+
+  // A soft wooden knock for a successful action: a low body that drops in pitch
+  // and a quiet higher tick that marks the contact.
+  function knock() {
+    if (!effectsAudible()) return;
+    tone('sine', 310, 185, 0.17, 0.34, 0.004);
+    tone('triangle', 1250, 940, 0.055, 0.05, 0.002);
+  }
+
+  // Dialogue typing: a rounded "du" per beat. A low triangle tone, softened by a
+  // low-pass, holds briefly and then releases, so consecutive beats read as du-du-du.
+  // The pitch alternates between two close steps to sound like speech, not a ticker.
+  const typingPitches = [415, 466];
+  let typingTurn = 0;
+  function blip() {
+    if (!effectsAudible()) return;
+    const start = audio.currentTime;
+    const pitch = typingPitches[typingTurn++ % typingPitches.length];
+    const oscillator = audio.createOscillator();
+    const lowpass = audio.createBiquadFilter();
+    const gain = audio.createGain();
+    oscillator.type = 'triangle';
+    oscillator.frequency.setValueAtTime(pitch, start);
+    oscillator.frequency.linearRampToValueAtTime(pitch * 0.97, start + 0.075);
+    lowpass.type = 'lowpass';
+    lowpass.frequency.value = 1300;
+    lowpass.Q.value = 0.4;
+    gain.gain.setValueAtTime(0, start);
+    gain.gain.linearRampToValueAtTime(0.075, start + 0.008);
+    gain.gain.setValueAtTime(0.075, start + 0.04);
+    gain.gain.linearRampToValueAtTime(0, start + 0.075);
+    oscillator.connect(lowpass).connect(gain).connect(effectsBus);
+    const voice = { oscillator, gain };
+    oscillator.onended = () => {
+      oscillator.disconnect();
+      lowpass.disconnect();
+      gain.disconnect();
+      if (typingPulse === voice) typingPulse = undefined;
+    };
+    oscillator.start(start);
+    oscillator.stop(start + 0.085);
+    return voice;
   }
 
   function applyVolume() {
@@ -218,46 +278,35 @@ export function createFarmAudio() {
     schedule.timer = undefined;
     if (!musicEnabled()) { stopMusic(); return; }
     const now = audio.currentTime;
-    // A delayed foreground callback must not replay a backlog of missed notes.
-    if (now - schedule.lastTime > 0.25) {
-      if (fading) { haltSchedule(schedule); return; }
-      stopMusic();
-      syncMusic();
-      return;
-    }
+    // A fading score delayed this long has nothing worth resuming.
+    if (fading && now - schedule.lastTime > 0.25) { haltSchedule(schedule); return; }
     // The fade-out has reached 0: stop adding notes and release the schedule.
     if (fading && now >= schedule.fadeEnd) { haltSchedule(schedule); return; }
+    // A stalled main thread let the scheduled notes run out: delay the score by the gap so
+    // it pauses and then continues from the next unplayed note, without skipping or restarting.
+    if (now > schedule.scheduledUntil) schedule.origin += now + musicResumeLead - schedule.scheduledUntil;
     schedule.lastTime = now;
     const horizon = fading ? Math.min(now + musicLookahead, schedule.fadeEnd) : now + musicLookahead;
-    if (schedule.track === 'farm') {
-      while (schedule.origin + schedule.cursor * 0.56 < horizon) {
-        const cursor = schedule.cursor++;
-        const start = schedule.origin + cursor * 0.56;
-        if (start < now) continue;
-        const i = cursor % farmScore.length;
-        note(farmScore[i], start, 0.78, schedule.gain, 'triangle', 0.035, undefined, schedule);
-        if (i % 4 === 0) note(farmScore[i] - 12, start, 1.5, schedule.gain, 'sine', 0.025, undefined, schedule);
-      }
-    } else {
-      const score = pageTracks[schedule.track];
-      const secondsPerBeat = 60 / score.bpm;
-      score.voices.forEach((voice, index) => {
-        if (!voice.notes.length) return;
-        const position = schedule.positions[index];
-        while (true) {
-          const [beat, pitch, duration] = voice.notes[position.cursor];
-          const start = schedule.origin + (position.loop * score.loopBeats + beat) * secondsPerBeat;
-          if (start >= horizon) break;
-          position.cursor += 1;
-          if (position.cursor === voice.notes.length) {
-            position.cursor = 0;
-            position.loop += 1;
-          }
-          if (start < now) continue;
-          note(pitch, start, duration * secondsPerBeat, schedule.gain, voice.type, voice.level, voice.attack, schedule);
+    schedule.scheduledUntil = horizon;
+    const score = pageTracks[schedule.track];
+    const secondsPerBeat = 60 / score.bpm;
+    const loudness = pageTrackGains[schedule.track] ?? 1;
+    score.voices.forEach((voice, index) => {
+      if (!voice.notes.length) return;
+      const position = schedule.positions[index];
+      while (true) {
+        const [beat, pitch, duration] = voice.notes[position.cursor];
+        const start = schedule.origin + (position.loop * score.loopBeats + beat) * secondsPerBeat;
+        if (start >= horizon) break;
+        position.cursor += 1;
+        if (position.cursor === voice.notes.length) {
+          position.cursor = 0;
+          position.loop += 1;
         }
-      });
-    }
+        if (start < now) continue;
+        note(pitch, start, duration * secondsPerBeat, schedule.gain, voice.type, voice.level * loudness, voice.attack, schedule);
+      }
+    });
     schedule.timer = setTimeout(() => scheduleMusic(schedule), musicTickMs);
   }
 
@@ -279,11 +328,11 @@ export function createFarmAudio() {
       timer: undefined,
       retired: false,
       fadeEnd: Infinity,
-      // Preserve the farm tune's original first 560 ms interval and 20 ms lead.
-      origin: now + (track === 'farm' ? 0.58 : 0.02),
+      origin: now + musicResumeLead,
       lastTime: now,
-      cursor: 0,
-      positions: track === 'farm' ? [] : pageTracks[track].voices.map(() => ({ cursor: 0, loop: 0 })),
+      // Notes starting before this audio time have been handed to the audio thread.
+      scheduledUntil: now + musicResumeLead,
+      positions: pageTracks[track].voices.map(() => ({ cursor: 0, loop: 0 })),
     };
     if (fadeIn) rampScheduleGain(musicSchedule, 1, now);
     scheduleMusic(musicSchedule);
@@ -298,7 +347,7 @@ export function createFarmAudio() {
       syncRain();
     },
     setTrack(next) {
-      if (track === next || (next !== 'farm' && !Object.prototype.hasOwnProperty.call(pageTracks, next))) return;
+      if (track === next || !Object.prototype.hasOwnProperty.call(pageTracks, next)) return;
       track = next;
       const previous = musicSchedule;
       // First playback or muted/background state: no crossfade.
@@ -315,7 +364,12 @@ export function createFarmAudio() {
           audio = new Context();
           musicBus = audio.createGain();
           effectsBus = audio.createGain();
-          musicBus.connect(audio.destination);
+          // musicBus -> scale into the curve's [-1, 1] input -> soft limiter -> output.
+          const limiterInput = audio.createGain();
+          limiterInput.gain.value = 1 / musicLimitRange;
+          const limiter = audio.createWaveShaper();
+          limiter.curve = musicLimitCurve();
+          musicBus.connect(limiterInput).connect(limiter).connect(audio.destination);
           effectsBus.connect(audio.destination);
           audio.addEventListener('statechange', () => { syncMusic(); syncRain(); productionAmbience.sync(); });
           applyVolume();
@@ -326,14 +380,20 @@ export function createFarmAudio() {
       syncMusic();
       productionAmbience.sync();
     },
-    play() { snap(0.43); },
+    play() { knock(); },
     typeDialogue() {
       if (!audio || audio.currentTime - lastTyping < 0.11) return;
       lastTyping = audio.currentTime;
-      typingPulse = snap(0.085);
+      typingPulse = blip();
     },
+    // Fades the current blip in a few milliseconds: a hard stop would click.
     stopDialogue() {
-      typingPulse?.stop();
+      if (!typingPulse) return;
+      const { oscillator, gain } = typingPulse;
+      const now = audio.currentTime;
+      gain.gain.cancelScheduledValues(now);
+      gain.gain.setTargetAtTime(0, now, 0.004);
+      oscillator.stop(now + 0.03);
       typingPulse = undefined;
     },
   };

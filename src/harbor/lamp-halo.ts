@@ -27,6 +27,10 @@ const uniforms = {
   cached:{value:false}
 }
 
+// Both live light passes follow the same crop, depth offset and direct mode.
+const {backDepth,backRect,backShift,cached}=uniforms
+export const haloDepth={backDepth,backRect,backShift,cached}
+
 // The live pass can read the resolved backdrop without a texture copy.
 // Direct rendering has no cached depth, but still tests the real scene depth.
 export function haloBackdrop(target?:T.WebGLRenderTarget, rect?:T.Vector4, shift=0) {

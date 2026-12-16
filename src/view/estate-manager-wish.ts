@@ -89,7 +89,8 @@ export function mountEstateManagerWish(parent, { width, getWishes, getIcon, load
   const hasWishes = (role) => Boolean(getWishes(role)?.length);
 
   // One shown manager: every wish whose icon has loaded, in wish order.
-  function visit(id, role, gender, x, headY) {
+  // `size` is the camera zoom factor the whole bubble is drawn at (1 = base size).
+  function visit(id, role, gender, x, headY, size = 1) {
     const wants = getWishes(role);
     if (!wants?.length) return;
     let count = 0;
@@ -137,6 +138,10 @@ export function mountEstateManagerWish(parent, { width, getWishes, getIcon, load
       bubble.node.position.set(left, top);
       changed = true;
     }
+    if (bubble.node.scale.x !== size) {
+      bubble.node.scale.set(size);
+      changed = true;
+    }
     if (!bubble.node.visible) {
       bubble.node.visible = true;
       changed = true;
@@ -146,10 +151,11 @@ export function mountEstateManagerWish(parent, { width, getWishes, getIcon, load
   // The tap box of a bubble in terrain coordinates, grown to the minimum target.
   function contains(bubble, x, y) {
     const { node, layout } = bubble;
-    let left = node.x + layout.extentLeft;
-    let right = node.x + layout.extentRight;
-    let top = node.y + layout.extentTop;
-    let bottom = node.y + border;
+    const size = node.scale.x;
+    let left = node.x + layout.extentLeft * size;
+    let right = node.x + layout.extentRight * size;
+    let top = node.y + layout.extentTop * size;
+    let bottom = node.y + border * size;
     if (right - left < minimumTarget) {
       const middle = (left + right) / 2;
       left = middle - minimumTarget / 2;

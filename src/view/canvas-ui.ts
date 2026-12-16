@@ -15,6 +15,7 @@ import { homeLabel, pageLabel } from '../i18n/nav-text.ts';
 import { drawLanguagePicker, languagePickerRows } from './language-picker.ts';
 import { gameHistory, pageForRoute, routeForPage } from './navigation.ts';
 import { createEstateClock } from '../harbor/day-cycle.ts';
+import type { TownSite } from '../harbor/addresses.ts';
 import { createEstateWeatherSession } from '../harbor/weather.ts';
 import { inNightShift, mountSceneRain, sceneVariantAt, sceneVariantPath, sceneVariants } from './scene-weather.ts';
 import { estateSurpriseAssetPaths } from './estate-surprise.ts';
@@ -4567,20 +4568,46 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           if (item.marketRate) rateBadge(layer, item.marketRate, left, top, span);
         });
       },
-      decorationCards(items, onSelect) {
+      // Build dialog cards: a picture, the name and, when given, the price beneath it.
+      // `kind` shows a decoration's 3D preview; `icon` shows an image ID instead.
+      // `price` is { coins } (coin icon and compact amount) or { text }. A `disabled` card is
+      // gray and a tap floats its `reason`.
+      buildCards(items, onSelect) {
         const columns = width >= 402 ? 4 : width >= 242 ? 3 : 2;
         const caption = 26;
+        const priced = items.some(item => item.price);
+        const priceLine = priced ? 20 : 0;
         const picture = Math.min(96, Math.round(choiceCellWidth(columns) * .82));
-        scrollChoices(items, onSelect, columns, picture + caption + 5, (layer, item, left, top, span, height) => {
-          panel(layer, left, top, span, height, palette.pale, palette.border, 10);
-          panel(layer, left + 3, top + 3, span - 6, picture, 0xe4efd6, null, 8);
-          const cancelLoad = estateMap.decorationPreview(item.kind, texture => {
-            if (!layer.destroyed) mountImage(layer, texture, left + 4, top + 3, span - 8, picture, false, false);
-          });
-          if (cancelLoad) layer.once('destroyed', cancelLoad);
+        const select = item => item.disabled ? item.reason && float(item.reason, { tone: 'danger' }) : onSelect(item);
+        scrollChoices(items, select, columns, picture + caption + priceLine + 5, (layer, item, left, top, span, height) => {
+          panel(layer, left, top, span, height, item.disabled ? palette.gray : palette.pale, palette.border, 10);
+          panel(layer, left + 3, top + 3, span - 6, picture, item.disabled ? 0xe3ddd2 : 0xe4efd6, null, 8);
+          if (item.icon) {
+            const art = new Container();
+            art.eventMode = 'none';
+            if (item.disabled) art.alpha = .55;
+            layer.addChild(art);
+            const size = Math.round(picture * .72);
+            drawImage(art, item.icon, left + (span - size) / 2, top + 3 + (picture - size) / 2, size, size, false, false);
+          } else {
+            const cancelLoad = estateMap.decorationPreview(item.kind, texture => {
+              if (!layer.destroyed) mountImage(layer, texture, left + 4, top + 3, span - 8, picture, false, false);
+            });
+            if (cancelLoad) layer.once('destroyed', cancelLoad);
+          }
+          const color = item.disabled ? palette.muted : palette.ink;
           const title = textNode(layer, item.label, left + 4, top, span - 8,
-            { align:'center', wrap:false, weight:'750', size:14 });
+            { align:'center', wrap:false, weight:'750', size:14, color });
           title.y = top + picture + 3 + (caption - title.height) / 2;
+          if (!item.price) return;
+          const priceTop = top + picture + 3 + caption - 4;
+          const amount = textNode(layer, item.price.coins != null ? compact(item.price.coins) : item.price.text,
+            0, 0, span - 8, { wrap:false, weight:'800', size:13, color: item.disabled ? palette.muted : palette.green });
+          const coin = item.price.coins != null ? 15 : 0;
+          const lineWidth = coin + (coin ? 3 : 0) + amount.width;
+          const lineLeft = left + (span - lineWidth) / 2;
+          amount.position.set(lineLeft + coin + (coin ? 3 : 0), priceTop + (priceLine - amount.height) / 2);
+          if (coin) drawImage(layer, 'coin', lineLeft, priceTop + (priceLine - coin) / 2, coin, coin, false, false);
         });
       },
       // Production slots as the smallest list: choiceGrid's detailed columns and card style, each tile
@@ -5601,6 +5628,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
 
   function destroyEstateArea() {
+    if (developmentToolsEnabled && estateDevelopmentPanel?.testingSignal) closeEstateDevelopmentPanel();
     lineObservers.length = 0;
     for (const key of liveLinePreviews.keys()) releaseLinePreview(key);
     const previous = retainedEstate;
@@ -5667,11 +5695,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       }
     }
     const firstControl = controls.length;
+    const signalSites = new Set<TownSite>();
+    if (hasClaimableReturn) signalSites.add('operations');
+    if (researchReady) signalSites.add('research');
+    if (hasDeliverableOrder(world)) signalSites.add('orders');
+    if (merchantEntryIndicator(world)) signalSites.add('merchant');
     const presentation = {
-      ordersReady: hasDeliverableOrder(world),
-      merchantReady: merchantEntryIndicator(world),
-      researchReady,
-      returnGiftSites: new Set(hasClaimableReturn ? ['operations'] : []),
+      signalSites,
       guideTaskName: guideTaskTitle(world),
       merchantGuide: merchantCartWaiting(world) ? t('estate.merchantCart') : undefined,
       focusedIndex: bareEstatePage() ? focusIndex - firstControl : -1,
@@ -5847,6 +5877,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
             grantTools: () => canUseEstateDevelopmentPanel() && action('grantDevelopmentTools'),
             togglePreview: toggleEstateDevelopmentPreview,
             previewEnabled: () => estateDayPreview,
+            setRoofSignalPreview: (site, raised) => {
+              if (site !== null && !canUseEstateDevelopmentPanel()) return false;
+              estateMap?.setRoofSignalPreview(site, raised);
+              if (site === null) app.canvas.focus({ preventScroll: true });
+              markDirty();
+              return true;
+            },
           });
         }
         app.canvas.focus({ preventScroll: true });
@@ -5906,6 +5943,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     drawImage(layer, 'nav-menu', left + 5, top + 5, 26, 26);
     const control = waiting ? undefined : hitAt(button, layer, left - 6, top - 6, size + 12, size + 12, () => {
       if (navigationMenu) { closeNavigationMenu(); return; }
+      if (developmentToolsEnabled) closeEstateDevelopmentPanel();
       coast = null;
       navigationMenu = { buttonIndex, scroll: 0, focusIndex: 0 };
       focusIndex = -1;

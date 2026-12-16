@@ -10,6 +10,9 @@ import {taskGuide} from './task-guide'
 import {mountEstateManagerWish} from '../view/estate-manager-wish.ts'
 import {mountEstateSurprise} from '../view/estate-surprise.ts'
 
+declare const __DEV_TEST_MODE__:boolean
+const development=typeof __DEV_TEST_MODE__!=='undefined'&&__DEV_TEST_MODE__
+
 // The UI canvas stage owns all controls, dialogs, badges and tutorial overlays.
 // Only contextual indicators are projected. Building hits use the model itself.
 export function harborFactory(){
@@ -44,6 +47,7 @@ export function harborFactory(){
   const hudBottom=(opts.insetTop??0)+50
   const gh=Math.max(18,Math.min(20,Math.round(W*.05)))
   let presentation=opts,lastFrame=0,edit=null,active=true
+  let previewSite:string|null=null,previewRaised=false
   const gate=()=>!active||blocked()||parent.destroyed||!parent.parent
   // A page or dialog is open over the map. Panning, zooming and taps outside it still work; a tap
   // that opens something closes the open page or dialog first.
@@ -52,8 +56,6 @@ export function harborFactory(){
   const pins=scene.buildings.map((b,i)=>{
    const {id}=b
    const cell=indicators.addChild(new Container({label:'estate-indicator-'+id}))
-   const marker=cell.addChild(new Graphics().circle(0,0,5)
-    .fill(0xd85b37).stroke({color:0xfff1cf,width:1.5}))
    const focus=cell.addChild(new Graphics())
    const keyboard=indicators.addChild(new Container())
    const bind=opts.bind(keyboard,0,0,1,1,()=>{
@@ -63,11 +65,28 @@ export function harborFactory(){
    })
    let guide,guideSignature='',bounds
    function position(){
-    // The guide bubble and the reminder dot point at the roof-top centre measured by the model.
+    const signal=b.signal
+    const testing=development&&(previewSite==='all'||previewSite===id)
+    const raised=testing?previewRaised:!edit&&presentation.signalSites.has(id)
+    if(signal.raised!==raised){
+     signal.raised=raised
+     signal.updated=scene.lastFrame
+    }
+    if(edit&&!testing&&signal.active)signal.update(false,1)
     const mid=scene.project(b.x,0,b.z),at=scene.project(b.x+b.roof.x,b.roof.y,b.z+b.roof.z)
     const size=scene.scale
     const x=Math.round(at.x),y=Math.round(mid.y)
-    const top=Math.round(at.y-.4*size)
+    // Hold the full clearance until the lid closes. From the front its
+    // far edge can project above the top of the exclamation mark.
+    let roofY=at.y
+    if(signal.raised||signal.active){
+     const {top:tip,lidTop}=signal
+     const edge=scene.project(b.x+lidTop.x,lidTop.y,b.z+lidTop.z)
+     // The camera's local up vector projects the lid's half-width onto screen Y.
+     const edgeRise=.98*Math.abs(scene.camera.matrixWorld.elements[4])*size
+     roofY=Math.min(roofY,scene.project(b.x+tip.x,tip.y,b.z+tip.z).y,edge.y-edgeRise)
+    }
+    const top=Math.round(roofY-.4*size)
     const bottom=Math.round(y+size*5.25),radius=Math.ceil(7.4*size)
     cell.position.set(x,y)
     cell.visible=!edit&&((x>0&&x<W&&bottom>hudBottom&&top<H)||(id==='tasks'&&opts.inIntro()))
@@ -75,9 +94,6 @@ export function harborFactory(){
     focus.visible=focused
     if(focused)focus.clear().roundRect(-radius,top-y,2*radius,bottom-top,6)
       .stroke({color:0xfff0a9,width:2})
-    marker.position.set(4*size,top-y+2*size)
-    marker.visible=!!(presentation.returnGiftSites?.has(id)||(id==='research'&&presentation.researchReady)||
-      (id==='orders'&&presentation.ordersReady)||(id==='merchant'&&presentation.merchantReady))
     const fixedAbove=id==='tasks'
     const name=fixedAbove&&presentation.guideTaskName?t('estate.guideTask',{name:presentation.guideTaskName}):
       id==='merchant'?presentation.merchantGuide:undefined
@@ -109,7 +125,8 @@ export function harborFactory(){
     for(const p of scene.crew.staff){
      if(!p.outdoors||!p.node.visible||!has(p.role)||p.activity||scene.lastFrame/1000-p.since<delay)continue
      const at=scene.project(p.node.position.x,3.65,p.node.position.z)
-     if(at.x>0&&at.x<W&&at.y>hudBottom+25&&at.y<H)visit(p.id,p.role,p.gender,at.x,at.y)
+     // Bubbles grow with the camera when zoomed in; zooming out keeps the base size.
+     if(at.x>0&&at.x<W&&at.y>hudBottom+25&&at.y<H)visit(p.id,p.role,p.gender,at.x,at.y,Math.max(1,scene.zoom))
     }
   }}
   const surprise=mountEstateSurprise(parent,{...opts.estateSurprise,width:W,height:H,hudBottom,flight:scene.flight,markDirty})
@@ -141,14 +158,14 @@ export function harborFactory(){
     if(best===Infinity){opts.toast(t('harbor.noSpace'));return}
    }
    edit={...request,x:dest.x,z:dest.z,cover:!!scene.ornamentAt(dest)}
-   taskHint?.position()
+   position()
    scene.place(edit)
    const x=edit.x+boardOffset,z=edit.z+boardOffset
    const v=scene.project(x,0,z)
    if(v.x<45||v.x>W-45||v.y<hudBottom+62||v.y>H-135)scene.focus(x,z)
    markDirty()
   }
-  function cancel(){edit=null;taskHint?.position();scene.place(null);opts.refresh()}
+  function cancel(){edit=null;position();scene.place(null);opts.refresh()}
   async function retrieve(){
    if(!edit?.decor||gate())return
    const {origin,kind}=edit
@@ -284,6 +301,8 @@ export function harborFactory(){
   })
   function keyboard(e){
    if(gate()||covered()||e.ctrlKey||e.metaKey||e.altKey)return
+   // Escape closes the live tool before it can cancel a placement.
+   if(development&&previewSite&&e.key==='Escape')return
    const keys={a:()=>scene.pan(50,0),d:()=>scene.pan(-50,0),w:()=>scene.pan(0,50),s:()=>scene.pan(0,-50),
     home:()=>scene.home(),'+':()=>scene.magnify(1.24),'=':()=>scene.magnify(1.24),'-':()=>scene.magnify(1/1.24),
     r:()=>{if(edit)rotate();else scene.targetAngle+=Math.PI/2},...(edit?{escape:cancel}:{})}
@@ -294,10 +313,10 @@ export function harborFactory(){
   function pause(){stopTimer();pointers.clear();surprise.pause();outputs.clear()}
   function suspend(){active=false;canvas.style.display="none";pause();cards.clear();if(edit){edit=null;scene.place(null)}}
   parent.on('destroyed',()=>{suspend();window.removeEventListener('keydown',keyboard,true)})
-  let projection=-1,lastEdit
+  let projection=-1,signalLayout=-1,lastEdit
   function position(){
    for(const pin of pins)pin.position()
-   projection=scene.projection;lastEdit=edit
+   projection=scene.projection;signalLayout=scene.signalLayout;lastEdit=edit
   }
   function update(now,enabled,live){
    active=true
@@ -310,7 +329,7 @@ export function harborFactory(){
    const produced=enabled&&!edit&&!opts.inIntro()?outputs.update(now,world):outputs.clear()
    if(!rendered)return balloon||produced
    const previews=cards.update(world,clock)
-   const moved=!lastFrame||projection!==scene.projection||lastEdit!==edit
+   const moved=!lastFrame||projection!==scene.projection||signalLayout!==scene.signalLayout||lastEdit!==edit
    lastFrame=now
    if(moved)position()
    const bubble=wishes.update(now,roaming)
@@ -329,6 +348,19 @@ export function harborFactory(){
    height:H,openingReady:true,update,suspend,pauseAnimations:pause,
    prepareBuildings(){scene.flag=true;position()},
    setPresentation(next){presentation=next;scene.flag=true;position()},
+   ...(development?{
+    setRoofSignalPreview(site:string|null,raised:boolean){
+     if(site!==previewSite&&site&&site!=='all'){
+      const b=scene.buildings.find(b=>b.id===site)
+      if(!b)return
+      const p=b.signal.top
+      const at=scene.project(b.x+p.x,p.y,b.z+p.z)
+      scene.pan(W/2-at.x,H*.42-at.y)
+     }
+     previewSite=site;previewRaised=raised
+     scene.flag=true;position();markDirty()
+    }
+   }:{}),
    invalidateLiveScenes(){scene.flag=true},
    retryFailedAssets(keys){surprise.retryFailedAssets(keys)},
    siteBounds(id){return pins.find(p=>p.id===id)?.bounds}

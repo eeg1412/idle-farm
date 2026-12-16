@@ -209,6 +209,38 @@ function entrance(id:string,k:Kit,spec:Style,animated:T.Group[],updates:Update[]
   }
 }
 
+export type RoofHatch={lid:T.Group,origin:T.Vector3,pitch:number}
+
+// The lid's local origin is the centre of its closed top face. Only the
+// recessed seat goes in the static kit. The signal owns the loose piece.
+function roofHatch(k:Kit,x:number,y:number,z:number,c:Color,height:number,
+                   finish:'studs'|'crest'|'smooth'|'round'|'stripe'='studs',pitch=0):RoofHatch {
+  const lid=new Kit(),depth=.24
+  const shadow=new T.Color(c).multiplyScalar(.42).getHex()
+  if(finish==='round'){
+    k.cyl(x,y-height,z,1.08,height-depth-.01,c)
+    k.cyl(x,y-depth-.01,z,.91,.01,shadow)
+    lid.cyl(0,-depth,0,.98,depth,c)
+  }else{
+    // Back the mill and task hall's red lids with a contrasting inset.
+    const lined=c===cherry||c===coral,floor=depth+(lined?.012:0)
+    // The sawtooth seat and lining share the roof panel's normal.
+    const base=height-floor-.01,mid=height-base/2
+    k.box(x,y-mid*Math.cos(pitch)-base/2,z-mid*Math.sin(pitch),1.96,base,1.96,c,0,pitch)
+    k.box(x,y-(floor+.005)*Math.cos(pitch)-.005,z-(floor+.005)*Math.sin(pitch),
+      1.78,.01,1.78,shadow,0,pitch)
+    if(finish==='stripe'){
+      lid.box(0,-depth,0,1.04,depth,1.96,c)
+      for(const s of both)lid.box(s*.75,-depth,0,.46,depth,1.96,plum)
+    }else{
+      lid.box(0,-depth,0,1.96,depth,1.96,c)
+      if(finish==='studs'||finish==='crest')lid.studs(0,finish==='crest'?0:-.003,0,2,2,c)
+      if(lined)lid.box(0,-floor,0,1.66,.014,1.66,milk)
+    }
+  }
+  return {lid:lid.build(),origin:new T.Vector3(x,y,z),pitch}
+}
+
 // Roof coordinates are (across pitch, along ridge). Use the same tile courses
 // for transverse gables, longitudinal gables and the two pitches of a gambrel.
 function pitched(k:Kit,x:number,y:number,z:number,w:number,d:number,rise:number,
@@ -231,25 +263,33 @@ function pitched(k:Kit,x:number,y:number,z:number,w:number,d:number,rise:number,
       }
       part(s*(hi+lo)/2,0,y+(high+low)/2-.22,length+.09,ridge-.28,.27,c,s*angle)
       for(let j=0;j<n;j++) {
-        const t=(j+.5)/n
+        // Stop the first course under the crest's shoulders. Its upward
+        // corners would otherwise pierce the exposed floor of the socket.
+        const cut=!gambrel&&j===0?.48/Math.cos(angle):0
+        const t=(j+.5)/n+cut/(2*length)
         for(let l=0;l<m;l++) {
           part(s*(lo+(hi-lo)*t),(l+.5-m/2)*(ridge-.32)/m,y+high-(high-low)*t-.03,
-            length/n-.021,(ridge-.32)/m-.023,.32,(j+l*2+idx)%5===0?light:c,s*angle)
+            length/n-.021-cut,(ridge-.32)/m-.023,.32,(j+l*2+idx)%5===0?light:c,s*angle)
         }
       }
       for(const v of both) part(s*(hi+lo)/2,v*(ridge/2-.095),y+(high+low)/2-.21,
         length+.18,.28,.54,edge,s*angle)
     }
   }
-  // The crest straddles a cell boundary. Its two rows share the roof deck's
-  // origin, with a flat 2×2 seat under the barn cupola.
-  const cells=Math.floor(ridge)
-  part(0,0,y+rise-.12,1.96,cells,.48,light)
+  // Keep the barn cupola's support intact. On the other crests split both
+  // rows at cell boundaries, including the half-cell offset on the warehouse.
+  const cells=Math.floor(ridge),seat=gambrel?-1:cells%2/2
+  if(gambrel)part(0,0,y+rise-.12,1.96,cells,.48,light)
+  else for(const s of both){
+    const span=cells/2-s*seat-1
+    part(0,seat+s*(1+span/2),y+rise-.12,1.96,span,.48,light)
+  }
   for(let j=0;j<cells;j++) {
     const v=j-(cells-1)/2
-    if(gambrel && Math.abs(v+1)<1)continue
+    if(Math.abs(v-seat)<1)continue
     for(const s of both)k.stud(x+(cross?v:s*.5),y+rise+.36,z+(cross?s*.5:v),light)
   }
+  return gambrel?undefined:roofHatch(k,x+(cross?seat:0),y+rise+.36,z+(cross?0:seat),light,.48,'crest')
 }
 
 function terrace(k:Kit,w:number,h:number,d:number,c:Color,trim:Color) {
@@ -296,8 +336,9 @@ const shade=new T.ShaderMaterial({
       float a=1.-smoothstep(.0,.144,length(p));
       gl_FragColor=vec4(.062,.055,.082,.44*a*a);}`
 })
-export function building(id:string,invalidate:()=>void=()=>{}):{root:T.Group,tick:Update,roof:T.Vector3} {
+export function building(id:string,invalidate:()=>void=()=>{}):{root:T.Group,tick:Update,roof:T.Vector3,hatch:RoofHatch} {
   const k=new Kit(), panes=new Kit(), animated:T.Group[]=[], updates:Update[]=[]
+  let hatch:RoofHatch|undefined
   let width=0,depth=0,exhaustLevel=0
   function house(parts:Kit,glass:Kit,spec:Style){
     width=spec.w;depth=spec.d
@@ -314,17 +355,34 @@ export function building(id:string,invalidate:()=>void=()=>{}):{root:T.Group,tic
     animated.push(g)
     updates.push(t=>move(g,t))
   }
-  function smoke(x:number,y:number,z:number) {
-    pivot(x,y,z,p=>{
-      for(let i=0;i<3;i++) p.box(.42*i,.64*i,-.21*i,.61+i*.13,.62,.64+i*.1,
-        i===0?silver:white,.12*i,.08*i)
-    },(g,t)=>{
-      g.visible=exhaustLevel>.002
-      const phase=t*1.7+x
-      g.position.y=y+.18+.19*Math.sin(phase)
-      g.rotation.z=.13*Math.sin(phase-.9)
-      g.scale.setScalar(Math.max(.001,exhaustLevel)*(.91+.09*Math.cos(phase)))
-    })
+  function smoke(x:number,y:number,z:number,offset=0) {
+    const slots=4,interval=.9,fullSizeAt=2.4
+    const cube=new Kit()
+    cube.box(0,0,0,1,1,1,white)
+    for(let slot=0;slot<slots;slot++){
+      const puff=cube.build(false),mesh=puff.children[0]
+      puff.userData.motion=true
+      // Select the non-depth-writing instance fade before Assembly scans the rig.
+      mesh.userData.cropFade=0
+      mesh.raycast=()=>{}
+      animated.push(puff)
+      updates.push(t=>{
+        // Age in emission intervals. Fade to zero before the slot wraps to the lip.
+        const age=(t/interval+offset+slot)%slots
+        const fade=T.MathUtils.smoothstep(age,0,.08)*(1-T.MathUtils.smoothstep(age,fullSizeAt,3.96))
+        mesh.userData.cropFade=exhaustLevel*fade
+        puff.visible=mesh.userData.cropFade>0
+        if(!puff.visible)return
+        // Sample the shared breeze at emission so each puff keeps moving downwind.
+        const wind=1+.1*Math.sin((t-age*interval)*.55)
+        const drift=.3*age*(1+age)*wind
+        // Keep the plume low: wind follows the rain's +X, -Z direction without adding lift.
+        const a=Math.min(age,fullSizeAt)
+        const rise=.5*(age+.38*a*(2*age-a))
+        puff.position.set(x+drift,y+rise,z-drift*(.052/.19))
+        puff.scale.setScalar(.42+.82*T.MathUtils.smoothstep(age,0,fullSizeAt))
+      })
+    }
   }
 
   switch(id) {
@@ -336,7 +394,7 @@ export function building(id:string,invalidate:()=>void=()=>{}):{root:T.Group,tic
       k.cyl(0,8.28,0,3.89,.45,cherry)
       k.cyl(0,8.7,0,3.94,1.56,red,2.19)
       k.cyl(0,10.23,0,2.39,1.19,coral,.94)
-      k.plate(0,11.42,0,2,2,cherry,.34)
+      hatch=roofHatch(k,0,11.42+.34-.007,0,cherry,.34-.007)
       for(const s of both) {
         for(let j=-4;j<=4;j++)if(j%3!==0)k.stud(s*4.5,6,j+.5,oak)
         k.fence(4.5*s,6,.5,2,true,milk)
@@ -386,7 +444,7 @@ export function building(id:string,invalidate:()=>void=()=>{}):{root:T.Group,tic
       k.tile(0,9.95,-1,2,2,white,1.2)
       for(let i=0;i<3;i++) k.box(0,10.16+i*.29,-1,2.06,.14,2.06,slate)
       k.tile(0,11.15,-1,2.62,2.62,navy)
-      k.plate(0,11.55,-1,2,2,blue)
+      hatch=roofHatch(k,0,11.55+.4-.007,-1,blue,.4-.007)
       for(let i=0;i<3;i++) {
         const z=i===2?2:1+i*2,y=i===2?1.2:0
         k.tile(-6.5,y,z,1,2,brass,1.2)
@@ -396,7 +454,7 @@ export function building(id:string,invalidate:()=>void=()=>{}):{root:T.Group,tic
     }
     case 'fish': {
       house(k,panes,{w:9,d:7,h:5.6,wall:0x38bed0,trim:white,frame:navy,door:orange,siding:true})
-      pitched(k,0,5.6,1,10.25,8.12,2.79,blue,0x179cea,white,sky,true)
+      hatch=pitched(k,0,5.6,1,10.25,8.12,2.79,blue,0x179cea,white,sky,true)
       // A harbour beacon rises from the rear pier.
       const x=-5,z=-5
       k.tile(x,0,z,4,4,slate,.38)
@@ -451,7 +509,11 @@ export function building(id:string,invalidate:()=>void=()=>{}):{root:T.Group,tic
         k.box(axis+s*1.43,10.36,0,.47,.53,4.31,ink)
         k.box(axis,8.19,s*1.5,4.66,.36,.58,ink)
       }
-      k.box(axis,10.34,0,4.4,.38,4.46,slate)
+      for(const s of both){
+        k.box(axis+s*1.6,10.34,0,1.2,.38,4.46,slate)
+        k.box(axis,10.34,s*1.615,2,.38,1.23,slate)
+      }
+      hatch=roofHatch(k,axis,10.34+.38,0,slate,.38,'smooth')
       pivot(axis,10.21,2.51,p=>{
         disk(p,0,0,0,1.53,ink,.56)
         disk(p,0,0,.34,1.27,orange)
@@ -470,15 +532,32 @@ export function building(id:string,invalidate:()=>void=()=>{}):{root:T.Group,tic
     case 'processing': {
       house(k,panes,{w:10,d:9,h:5.6,wall:sun,trim:butter,frame:teal,door:oak,siding:true})
       // Two sawtooth roof bays with northlight glazing.
+      const pitch=.45,cos=Math.cos(pitch),sin=Math.sin(pitch),panel=0x0baf87
       for(const z of [-2.36,2.36]) {
         for(let row=0;row<6;row++) {
-          const depth=4.4-.72*row
-          k.box(0,5.59+.36*row,z-2.22+depth/2,10,.37,depth,row%2?honey:sun)
+          const depth=4.4-.72*row,y=5.59+.36*row,v=z-2.22+depth/2,c=row%2?honey:sun
+          if(z>0&&row>=2){
+            // Set back the stair noses just under the cut panel.
+            for(const s of both)k.box(s*3.04,y,v,3.92,.37,depth,c)
+            k.box(0,y,v-.3,2.16,.37,depth-.6,c)
+          }else k.box(0,y,v,10,.37,depth,c)
         }
         k.box(0,6.48,z-2.16,10,1.36,.24,teal)
         panes.box(0,6.66,z-2.32,9.51,1.08,.14,white)
         for(let j=-2;j<=2;j++) k.box(j*2,6.6,z-2.41,.14,1.24,.17,milk)
-        for(let j=-2;j<=2;j++) k.box(j*2.18,6.61,z,2.16,.45,5.33,j%2?jade:0x0baf87,0,.45)
+        for(let j=-2;j<=2;j++){
+          if(j===0&&z>0){
+            // Offset along the slope from the middle of the panel so that
+            // the closed top centre lies at building z=2.
+            const offset=(2-z-.225*sin)/cos
+            for(const s of both){
+              const span=5.33/2-1-s*offset,v=offset+s*(1+span/2)
+              k.box(0,6.61-v*sin,z+v*cos,2.16,.45,span,panel,0,pitch)
+              k.box(s*1.04,6.61-offset*sin,z+offset*cos,.08,.45,2,panel,0,pitch)
+            }
+            hatch=roofHatch(k,0,6.61+.225+.225*cos-offset*sin,2,panel,.45,'smooth',pitch)
+          }else k.box(j*2.18,6.61,z,2.16,.45,5.33,j%2?jade:panel,0,pitch)
+        }
         k.box(0,7.8,z-2.34,11,.42,.52,teal)
       }
       const x=-3,z=-1
@@ -498,13 +577,13 @@ export function building(id:string,invalidate:()=>void=()=>{}):{root:T.Group,tic
     case 'refining': {
       house(k,panes,{w:10,d:9,h:6,wall:0xd74921,trim:butter,frame:ink,door:honey,
         footing:slate})
-      pitched(k,0,6,0,11,10,2.06,slate,0x596e88,ink,oak)
+      hatch=pitched(k,0,6,0,11,10,2.06,slate,0x596e88,ink,oak)
       for(const s of both) {
         const x=3*s,z=-2,h=s>0?4.2:3.15
         k.cyl(x,6.88,z,1.16,h,red,.86)
         for(const v of [h-2.26,h-1.01,h-.23]) k.cyl(x,6.88+v,z,1.08,.27,v===h-.23?slate:milk)
         k.cyl(x,6.94+h,z,.67,.06,ink)
-        smoke(x,7.13+h,z)
+        smoke(x,7.13+h,z,s>0?.5:0)
       }
       awning(k,0,5.12,5,orange,sun)
       for(const z of [-4.5,4.5]) {
@@ -523,7 +602,7 @@ export function building(id:string,invalidate:()=>void=()=>{}):{root:T.Group,tic
       k.cyl(0,7.73,0,3.73,1.61,blue,3.32)
       k.cyl(0,9.32,0,3.34,1.26,0x238ff5,2.29)
       k.cyl(0,10.56,0,2.31,.68,sky,1.06)
-      k.cyl(0,11.24,0,1.08,.3,brass)
+      hatch=roofHatch(k,0,11.24+.3,0,brass,.3,'round')
       pivot(0,8.13,0,p=>{
         const angle=-.45
         function tube(r:number,start:number,len:number,c:Color) {
@@ -548,7 +627,7 @@ export function building(id:string,invalidate:()=>void=()=>{}):{root:T.Group,tic
     case 'warehouse': {
       house(k,panes,{w:12,d:10,h:6.4,wall:0xdd7830,trim:butter,frame:cedar,door:oak,
         opening:4.8,siding:true,plain:true})
-      pitched(k,0,6.4,-.5,13.39,11,2.81,0x285584,blue,navy,honey)
+      hatch=pitched(k,0,6.4,-.5,13.39,11,2.81,0x285584,blue,navy,honey)
       for(let i=-2;i<=2;i++) {
         k.box(i*1.92,5.11,4.57,1.89,.74,.28,navy)
         panes.box(i*1.92,5.21,4.75,1.61,.54,.13,white)
@@ -601,12 +680,12 @@ export function building(id:string,invalidate:()=>void=()=>{}):{root:T.Group,tic
       disk(k,0,8.62,4.93,.14,red)
       k.tile(0,10.05,2,4.85,4.42,butter)
       k.tile(0,10.45,2,4,4,teal,.76)
-      k.plate(0,11.21,2,2,2,jade)
+      hatch=roofHatch(k,0,11.21+.4-.007,2,jade,.4-.007)
       break
     }
     case 'tasks': {
       house(k,panes,{w:9,d:9,h:5.6,wall:0xffc24b,trim:milk,frame:cherry,door:red,garden:'left'})
-      pitched(k,0,5.6,0,10.16,10,3.47,red,coral,milk,cherry)
+      hatch=pitched(k,0,5.6,0,10.16,10,3.47,red,coral,milk,cherry)
       chimney(k,3,6.39,-2,3.43,cherry,white)
       awning(k,0,5.21,5,red,milk)
       break
@@ -620,7 +699,7 @@ export function building(id:string,invalidate:()=>void=()=>{}):{root:T.Group,tic
         k.box(i*1.28-1,6.36,3.06,1.1,1.72,.21,teal)
         panes.box(i*1.28-1,6.51,3.23,.84,1.46,.17,white)
       }
-      pitched(k,-1,8.48,0,8.05,6,1.83,jade,0x62c844,butter,teal,true)
+      hatch=pitched(k,-1,8.48,0,8.05,6,1.83,jade,0x62c844,butter,teal,true)
       awning(k,0,5.43,11,jade,milk)
       k.tile(-3.5,0,5.5,3,1,teal,.49)
       flowers(k,-3.5,.49,5.5)
@@ -634,7 +713,15 @@ export function building(id:string,invalidate:()=>void=()=>{}):{root:T.Group,tic
         const u=i*.98,h=3.01*Math.sqrt(1-(u/5.41)**2)
         const c=i%2?plum:0xe24189
         k.box(u,5.18,.5,.98,h,.1+8.18,c)
-        k.box(u,5.03+h,.5,1.08,.49,9.29,c,-.86*u/5)
+        const tilt=-.86*u/5
+        if(Math.abs(i)<=1){
+          // Continue the three stripes on the moving part. Trim each
+          // neighbouring stripe along its own tilt at the sides of the cut.
+          for(const s of both)k.box(u,5.03+h,.5+s*2.8225,1.08,.49,3.645,c,tilt)
+          if(i!==0)k.box(u+i*.3*Math.cos(tilt),5.03+h+i*.3*Math.sin(tilt),
+            .5,.48,.49,2,c,tilt)
+          else hatch=roofHatch(k,0,5.03+h+.49,.5,c,.49,'stripe')
+        }else k.box(u,5.03+h,.5,1.08,.49,9.29,c,tilt)
         k.box(u,4.69+h,5.1,1,.66,.32,i%2?brass:butter)
         disk(k,u,4.71+h,5.12,.41,i%2?brass:butter,.32)
       }
@@ -662,20 +749,26 @@ export function building(id:string,invalidate:()=>void=()=>{}):{root:T.Group,tic
       break
     }
   }
+  if(!hatch)throw new Error('Missing roof hatch for '+id)
   const plaque=storefront(id,invalidate)
   const root=k.build()
   // The roof-top centre in model space: above the middle of the house body, at the highest
   // part there. Side parts such as a chimney, the sign and the garden do not move it.
   const roof=new T.Vector3(0,0,front-depth/2),box=new T.Box3(),cell=new T.Matrix4()
+  // Measure the loose lid in its closed pose, without attaching it or
+  // letting the raised signal alter the building's reference height.
+  const closed=new T.Matrix4().makeRotationX(hatch.pitch).setPosition(hatch.origin)
   root.updateMatrixWorld(true)
-  for(const mesh of root.children) {
+  for(const mesh of [...root.children,...hatch.lid.children]) {
     if(!(mesh instanceof T.Mesh))continue
     const geometry=mesh.geometry as T.BufferGeometry
     if(!geometry.boundingBox)geometry.computeBoundingBox()
     for(let i=0,n=mesh instanceof T.InstancedMesh?mesh.count:1;i<n;i++) {
       if(mesh instanceof T.InstancedMesh)mesh.getMatrixAt(i,cell)
       else cell.identity()
-      box.copy(geometry.boundingBox!).applyMatrix4(cell.premultiply(mesh.matrix))
+      cell.premultiply(mesh.matrix)
+      if(mesh.parent===hatch.lid)cell.premultiply(closed)
+      box.copy(geometry.boundingBox!).applyMatrix4(cell)
       const x=(box.min.x+box.max.x)/2,z=(box.min.z+box.max.z)/2
       if(Math.abs(x)<=width/4&&Math.abs(z-roof.z)<=depth/4)roof.y=Math.max(roof.y,box.max.y)
     }
@@ -714,5 +807,5 @@ export function building(id:string,invalidate:()=>void=()=>{}):{root:T.Group,tic
     for(const update of updates)update(id==='warehouse'&&aperture===0?0:timeSeconds,n,aperture)
   }
   tick(0,0)
-  return {root,tick,roof}
+  return {root,tick,roof,hatch}
 }

@@ -6,6 +6,9 @@ import {Production,slot,tickLine} from './production'
 import {cropPhase} from './crops/cycle'
 export {slot} from './production'
 import {building} from './buildings'
+import {addresses} from './addresses'
+import {roofSignal} from './roof-signal'
+import {roofGlow} from './roof-glow'
 import {skylight} from './daylight'
 import {validPlacement} from '../game/production-lines.ts'
 import {district} from '../game/harbor-land.ts'
@@ -23,11 +26,7 @@ import {boardOffset,boardWidth,onPlot} from './plot-grid'
 import {plots,layoutOf} from '../game/harbor.ts'
 import {estateDayAt} from './day-cycle'
 
-export const addresses = [
- ['research',-36,-40],['operations',-12,-40],['warehouse',12,-40],['merchant',36,-40],
- ['processing',-36,-20],['tasks',-12,-20],['orders',12,-20],['refining',36,-20],
- ['livestock',-36,20],['field',-12,20],['fish',12,20],['mine',36,20]
-] as const
+export {addresses}
 const clamp=T.MathUtils.clamp, half=Math.PI/2
 const amber=new T.Color(0xff9b50),nightSun=new T.Color(0xa8beff)
 const duskSky=new T.Color(0xfab1a4),nightSky=new T.Color(0x8b9de4)
@@ -45,10 +44,16 @@ export class Harbor {
  crew=townspeople(addresses)
  flight=new HarborFlight((x,y,z)=>this.project(x,y,z))
  buildings=addresses.map(([id,x,z])=>{
-  const b=building(id,()=>{this.backdrop.invalidate();this.flag=true})
+  const {hatch,...b}=building(id,()=>{this.backdrop.invalidate();this.flag=true})
   b.root.position.set(x,0,z)
-  return {...b,id,x,z}
+  // The lid stays in the moving batch even when closed. Keep the model's
+  // live active and strength getters when attaching the reminder state.
+  const signal=Object.assign(roofSignal(hatch),{raised:false,updated:0})
+  b.root.add(signal.root)
+  return {...b,id,x,z,signal}
  })
+ signalLayout=0
+ private roofLights=roofGlow(addresses.length)
  production=new Production()
  houses=new Assembly()
  backdrop=new Backdrop(this.renderer,this.scene,this.light)
@@ -103,7 +108,8 @@ export class Harbor {
   this.rim.position.set(24,25,-36)
   this.scene.add(this.light,this.light.target,this.sky,this.rim)
   this.backdrop.fixed(this.land.root,this.houses.fixed.root,this.production.rigs.fixed.root)
-  this.backdrop.live(this.land.moving,this.cars.root,this.fx.root,this.crew.root,this.flight.root,this.marks,this.houses.moving.root,this.production.rigs.moving.root)
+  this.backdrop.live(this.land.moving,this.cars.root,this.fx.root,this.crew.root,this.flight.root,this.marks,
+   this.houses.moving.root,this.roofLights.root,this.production.rigs.moving.root)
   this.renderer.domElement.addEventListener('webglcontextlost',()=>{this.contextLost=true})
   this.renderer.domElement.addEventListener('webglcontextrestored',()=>{
     this.contextLost=false
@@ -392,7 +398,19 @@ export class Harbor {
   this.land.tick(time,n,r)
   const driving=this.cars.tick(time,n,c,this.scale)
   this.crew.tick(clockSample,time,r,this.visibleBuildings)
-  for(const b of this.visibleBuildings)b.tick(time,n,this.crew.doors.get(b.id)??0,this.crew.smoke.get(b.id)??0)
+  this.roofLights.begin()
+  for(const b of this.visibleBuildings){
+   b.tick(time,n,this.crew.doors.get(b.id)??0,this.crew.smoke.get(b.id)??0)
+   const s=b.signal
+   if(!s.raised&&!s.active)continue
+   const wasActive=s.active
+   // Resume a culled animation without replaying missed frames.
+   s.update(s.raised,s.updated?Math.max(0,now-s.updated)/1000:0)
+   s.updated=now
+   if(wasActive&&!s.active)this.signalLayout++
+   this.roofLights.add(b.x,b.z,s)
+  }
+  this.roofLights.finish(n)
   this.houses.animate()
   const working=this.production.tick(this.worldRef,time,clock,n)
   if(this.placement)this.placement.tick(time)

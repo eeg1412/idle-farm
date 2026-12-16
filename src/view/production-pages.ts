@@ -1338,10 +1338,8 @@ export function drawPlotChoices(dlg,plot,returnKind) {
     dlg.local.scroll = 0;
     dlg.refresh();
   }, {style:'segmented', sticky:true});
-  // The lines to build are choices: they follow the tabs instead of sitting at the dialog's bottom.
-  const pairs = items => {
-    for (let i=0; i<items.length; i+=2) dlg.buttons(items.slice(i,i+2), {style:'production', inline:true});
-  };
+  // Every tab lists cards like the decorations: picture, name, then price.
+  const pick = item => item.onClick();
   if (selected === 'decor') {
     const groups = Object.keys(decorationGroups);
     const category = dlg.local.decorGroup ??
@@ -1351,34 +1349,34 @@ export function drawPlotChoices(dlg,plot,returnKind) {
       dlg.local.scroll = dlg.local.indexKeyboard = 0;
       dlg.refresh();
     }, {style:'filter', compact:true, sticky:true});
-    dlg.decorationCards(decorationGroups[category].map(kind => ({
+    dlg.buildCards(decorationGroups[category].map(kind => ({
       kind, label:t('harbor.'+kind),
     })), item => dlg.placeOnMap(item.kind,0n,plot));
     dlg.text(t('harbor.decorHint'), {muted:true, fontSize:14});
     return;
   }
   if (selected === 'pending') {
-    pairs(waiting.map(({kind,index}) => {
+    dlg.buildCards(waiting.map(({kind,index}) => {
       const title = isWorkshop(kind)?stationName(kind):facilityName(kind);
       const slot = slotAt(dlg.w,kind,index);
       return {
-        label:title+' '+(index+1)+' · '+t('harbor.free'),
+        label:title+' '+(index+1), price:{text:t('harbor.free')},
         icon:slot.recipe || emptyStationArt[kind] || emptyListIcons[kind],
         onClick:()=>dlg.placeOnMap(kind,0n,plot,index),
       };
-    }));
+    }), pick);
     return;
   }
   const choice = kind => {
     const workshop = isWorkshop(kind);
     const q = workshop ? stationOffer(dlg.w,kind) : facilityOffer(dlg.w,kind);
     const title = workshop ? stationName(kind) : facilityName(kind);
-    const price = q.atLimit ? t('production.purchase.full') : compact(q.cost);
     return {
-      label: title+' · '+price, icon: workshop ? emptyStationArt[kind] : emptyListIcons[kind],
+      label: title, price: q.atLimit ? {text:t('production.purchase.full')} : {coins:q.cost},
+      icon: workshop ? emptyStationArt[kind] : emptyListIcons[kind],
       disabled: !q.affordable, reason: purchaseReason(q,dlg.w.coins,kind),
       onClick: () => dlg.placeOnMap(kind,q.cost,plot),
     };
   };
-  pairs(['C','L','F','M','I','P'].map(choice));
+  dlg.buildCards(['C','L','F','M','I','P'].map(choice), pick);
 }

@@ -94,7 +94,9 @@ export function townspeople(sites:readonly (readonly [string,number,number])[]){
    if(!pose){p.outdoors=false;continue}
    const outside=pose.z>=5.5
    if(outside&&!p.outdoors)p.since=time
-   p.outdoors=outside;p.activity=pose.action
+   p.outdoors=outside
+   // Work actions only: a stroll's rest pose is still idle for the wish bubble.
+   p.activity=pose.rest?'':pose.action
    if(!p.actor){
     p.actor=citizen(p.id,p.gender)
     p.node.add(p.actor.group)

@@ -803,8 +803,11 @@ export function harborRoutine(id: string, sessionSeed: number) {
     if (step.toYaw !== undefined && duration - dt < turn) p.yaw = turnTowards(p.yaw, step.toYaw, 1 - (duration - dt) / turn);
     const action = carrying ? 'carry' : '';
     if (step.from === step.to) {
-      return standing(p, action || (track === path && distance > path.apertureDistance + 1
-        ? (restActions[id] ?? '') : ''), progress);
+      if (carrying) return standing(p, action, progress);
+      // A pause on a stroll plays the role's rest pose. `rest` marks it as part of the stroll,
+      // not a work segment, so the map's wish bubble stays over the manager.
+      const rest = track === path && distance > path.apertureDistance + 1 ? (restActions[id] ?? '') : '';
+      return { ...standing(p, rest, progress), rest: !!rest };
     }
     return { ...p, action, progress, walk: Math.min(1, dt * 8, (duration - dt) * 8),
       stride: step.returning ? track.total - distance : distance };

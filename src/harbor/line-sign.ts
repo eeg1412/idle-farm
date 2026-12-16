@@ -5,7 +5,7 @@ import { type Line, cream, gold, ink, leaf, oak, red, wood } from './line-parts'
 export function lineSign(line: Line, kind: 'C' | 'L' | 'F' | 'M' | 'I' | 'P',
   x: number, y: number, z: number, paint?: number) {
   const k = line.base
-  const upright = kind === 'I' || kind === 'P'
+  const upright = kind === 'M' || kind === 'I' || kind === 'P'
   const tilt = upright ? 0 : -.28
   const sin = Math.sin(tilt), cos = Math.cos(tilt)
   const frame = { C: wood, L: red, F: 0x207890, M: 0x677281, I: paint, P: paint }[kind]

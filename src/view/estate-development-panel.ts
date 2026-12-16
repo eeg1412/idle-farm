@@ -1,3 +1,11 @@
+import { addresses, type TownSite } from '../harbor/addresses.ts';
+
+const signalLabels: Record<TownSite, string> = {
+  research: '研发', operations: '经营', warehouse: '仓库', merchant: '行脚商',
+  processing: '料坊', tasks: '任务', orders: '订单中心', refining: '工房',
+  livestock: '畜牧', field: '田地', fish: '鱼塘', mine: '矿洞',
+};
+
 const PANEL_STYLES = `
   html:has(dialog[data-estate-development-panel][open]) {
     overflow: hidden;
@@ -47,7 +55,7 @@ const PANEL_STYLES = `
     gap: 6px;
   }
 
-  dialog[data-estate-development-panel] button {
+  dialog[data-estate-development-panel] :is(button, select) {
     min-width: 48px;
     min-height: 48px;
     padding: 6px 10px;
@@ -82,9 +90,33 @@ const PANEL_STYLES = `
   dialog[data-estate-development-panel] [role="status"]:empty {
     margin: 0;
   }
+
+  dialog[data-estate-development-panel][data-roof-signal][open] {
+    position: fixed;
+    z-index: 1;
+    inset: auto auto calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left));
+    margin: 0;
+    width: fit-content;
+    max-width: calc(100% - 16px - env(safe-area-inset-left) - env(safe-area-inset-right));
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 6px;
+    color-scheme: light;
+    touch-action: manipulation;
+  }
+
+  dialog[data-estate-development-panel][data-roof-signal] :is(button, select) {
+    padding: 4px 8px;
+  }
+
+  dialog[data-estate-development-panel] button[aria-pressed="true"] {
+    background: #3f5d42;
+    color: white;
+  }
 `;
 
-export function mountEstateDevelopmentPanel({ document, grantTools, togglePreview, previewEnabled }) {
+export function mountEstateDevelopmentPanel({ document, grantTools, togglePreview, previewEnabled, setRoofSignalPreview }) {
   const style = document.createElement('style');
   style.textContent = PANEL_STYLES;
 
@@ -117,7 +149,25 @@ export function mountEstateDevelopmentPanel({ document, grantTools, togglePrevie
     grantConfirmation.checked = false;
     void run(grantTools, '开发存档已更新。', '无法更新开发存档。');
   });
-  tools.controls.append(previewButton, grantConfirmationLabel, grantButton);
+  const signalButton = createButton('屋顶灯珠测试');
+  signalButton.addEventListener('click', startSignalTest);
+  tools.controls.append(previewButton, signalButton, grantConfirmationLabel, grantButton);
+
+  const target = document.createElement('select');
+  target.setAttribute('aria-label', '测试建筑');
+  for (const [value, label] of [['all', '全部'], ...addresses.map(([site]) => [site, signalLabels[site]])]) {
+    const option = document.createElement('option');
+    option.value = value;
+    option.textContent = label;
+    target.append(option);
+  }
+  const raise = createButton('升起');
+  const lower = createButton('降下');
+  const exit = createButton('退出');
+  target.addEventListener('change', () => applySignal(raised));
+  raise.addEventListener('click', () => applySignal(true));
+  lower.addEventListener('click', () => applySignal(false));
+  exit.addEventListener('click', close);
 
   const status = document.createElement('p');
   status.setAttribute('role', 'status');
@@ -126,7 +176,11 @@ export function mountEstateDevelopmentPanel({ document, grantTools, togglePrevie
   let busy = false;
   let destroyed = false;
   let openSession = 0;
+  let testingSignal = false;
+  let raised = true;
 
+  // A close event from the modal → non-modal switch can arrive after show().
+  dialog.addEventListener('close', () => { if (!dialog.open) close(); });
   dialog.addEventListener('cancel', (event) => {
     event.preventDefault();
     close();
@@ -154,7 +208,10 @@ export function mountEstateDevelopmentPanel({ document, grantTools, togglePrevie
       style.remove();
     },
     get isOpen() {
-      return dialog.open;
+      return dialog.open || testingSignal;
+    },
+    get testingSignal() {
+      return testingSignal;
     },
   };
 
@@ -174,14 +231,54 @@ export function mountEstateDevelopmentPanel({ document, grantTools, togglePrevie
     return { fieldset, controls };
   }
 
-  function close() {
-    if (!dialog.open) return;
+  function startSignalTest() {
+    if (busy || !dialog.open || testingSignal) return;
+    // Switch to a non-modal dialog so the map keeps receiving pan and zoom gestures.
     grantConfirmation.checked = false;
     dialog.close();
+    testingSignal = true;
+    dialog.dataset.roofSignal = '';
+    dialog.removeAttribute('aria-labelledby');
+    dialog.setAttribute('aria-label', '屋顶灯珠测试');
+    target.value = 'all';
+    dialog.replaceChildren(target, raise, lower, exit);
+    dialog.show();
+    target.focus({ preventScroll: true });
+    document.addEventListener('keydown', escapeSignalTest, true);
+    applySignal(true);
+  }
+
+  function escapeSignalTest(event) {
+    if (event.key !== 'Escape') return;
+    event.preventDefault();
+    event.stopPropagation();
+    close();
+  }
+
+  function applySignal(next) {
+    if (!testingSignal || !dialog.open || busy) return;
+    if (setRoofSignalPreview(target.value, next) === false) return close();
+    raised = next;
+    raise.setAttribute('aria-pressed', String(raised));
+    lower.setAttribute('aria-pressed', String(!raised));
+  }
+
+  function close() {
+    grantConfirmation.checked = false;
+    if (dialog.open) dialog.close();
+    if (!testingSignal) return;
+    testingSignal = false;
+    document.removeEventListener('keydown', escapeSignalTest, true);
+    setRoofSignalPreview(null, false);
+    delete dialog.dataset.roofSignal;
+    dialog.removeAttribute('aria-label');
+    dialog.setAttribute('aria-labelledby', heading.id);
+    dialog.replaceChildren(header, tools.fieldset, status);
   }
 
   function updateControls() {
     previewButton.disabled = busy;
+    signalButton.disabled = busy;
     previewButton.textContent = previewEnabled() ? '切回现实时间' : '切换到 60 秒一天';
     grantConfirmation.disabled = busy;
     grantButton.disabled = busy || !grantConfirmation.checked;

@@ -1,0 +1,83 @@
+import { Kit } from '../bricks'
+
+export const sides = [-1,1] as const
+class Head extends Kit {
+  // Keep the face and spectacles visible under the rain hood.
+  readonly features=new Kit()
+}
+export interface Figure {
+  body: Kit
+  head: Head
+  arm(side:number): Kit
+  leg(side:number): Kit
+}
+
+// Put the replaceable outfit last in the index buffer. The raincoat and
+// hood can then replace it without rebuilding the mesh or changing bones.
+export type Moulding={kit:Kit,bone:number,underRainwear?:boolean}
+export function mould(build:(figure:Figure)=>void,female:boolean,brow?:number) {
+  const body=new Kit(), head=new Head()
+  const arms=[new Kit(),new Kit()], legs=[new Kit(),new Kit()]
+  build({body,head,arm:s=>arms[s<0?0:1],leg:s=>legs[s<0?0:1]})
+  printFace(head.features,female,brow)
+  return [
+    {kit:head.features,bone:1},
+    {kit:arms[0],bone:2},{kit:arms[1],bone:3},
+    {kit:legs[0],bone:4},{kit:legs[1],bone:5},
+    {kit:body,bone:0,underRainwear:true},{kit:head,bone:1,underRainwear:true},
+  ]
+}
+
+export function disc(k:Kit,x:number,y:number,z:number,r:number,color:number,depth=.05) {
+  k.cyl(x,y-depth/2,z,r,depth,color,r,0,Math.PI/2)
+}
+
+export function face({features:head}:Head,skin:number) {
+  head.cyl(0,1.868,0,.301,.179,skin)
+  head.cyl(0,1.997,0,.546,.849,skin)
+  for(const s of sides)head.box(s*.536,2.24,-.005,.113,.208,.162,skin)
+}
+
+// Original minifigure print, independent of the pose in the full-body art.
+function printFace(k:Kit,female:boolean,brow?:number) {
+  const ink=0x252433
+  for(const s of sides){
+    const x=s*.191
+    disc(k,x,2.414,.517,.067,ink,.056)
+    disc(k,x-.016,2.437,.548,.019,0xfff6d9,.015)
+    k.flat(s*.102,2.202,.536,.115,.034,.03,ink,s*.53)
+    if(female)k.flat(s*.308,2.313,.455,.116,.05,.029,0xe37b5c,0,0,s*.61)
+    if(brow!==undefined)k.flat(x,2.533,.521,.151,.041,.035,brow,s*.18)
+  }
+  k.flat(0,2.183,.544,.129,.03,.03,ink)
+}
+
+export function glasses({features:head}:Head,color:number,round:boolean) {
+  const n=round?10:4
+  for(const s of sides) {
+    const x=s*.202
+    for(let i=0;i<n;i++) {
+      const t=i*2*Math.PI/n
+      const w=round?.166:.164, h=round?.153:.131
+      const length=round?.111:(i%2===0?.282:.342)
+      head.flat(x+w*Math.cos(t),2.391+h*Math.sin(t),.574,
+        length,.029,.036,color,t+Math.PI/2)
+    }
+    head.flat(s*.457,2.418,.293,.038,.044,.603,color,0,0,-s*.34)
+  }
+  head.flat(0,2.413,.577,.104,.035,.04,color)
+}
+
+export function hand(k:Kit,s:number,color:number) {
+  const x=s*.696
+  k.cyl(x,1.091,.066,.113,.144,color)
+  k.cyl(x,1.014,.118,.183,.2,color,.183,Math.PI/2)
+  for(const d of sides)k.box(x,1.098+d*.124,.231,.183,.089,.195,color)
+}
+
+// Keep the sole footprint in sync with stepLeg's heel and toe pivots.
+export const bootCenter=.064, bootDepth=.723
+export function boot(k:Kit,s:number,upper:number,sole:number) {
+  k.box(s*.25,0,bootCenter,.482,.088,bootDepth,sole)
+  k.box(s*.25,.077,bootCenter,.477,.223,bootDepth-.016,upper)
+}

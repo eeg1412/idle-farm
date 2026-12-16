@@ -54,10 +54,12 @@ function fixture(t, id, duration = data.items[id].durationMs) {
 
 const signPositions = [
   ['C01', 1.5, 3], ['L01', 1.5, 3], ['F01', 1.5, 3],
-  ['M01', -2.5, 2], ['I01', -.5, 2], ['P02', -.5, 2],
+  ['M01', -2.5, -1], ['I01', -.5, 2], ['P02', -.5, 2],
 ]
 
 for (const [id, x, z] of signPositions) {
+  const mine = id.startsWith('M')
+  const mineSignY = 4.49 + 1.09
   test(`${id} paired sign lamps stay symmetric and follow daylight on unassigned, idle and running lines`, t => {
     t.after(() => lightLines(0))
     const empty = lineModel(data.items[id].kind, null)
@@ -77,7 +79,15 @@ for (const [id, x, z] of signPositions) {
         const [left, right] = [0, 1].map(index => {
           const matrix = lamp.matrix.clone()
           lamp.getMatrixAt(index, matrix)
-          return lamp.position.clone().setFromMatrixPosition(matrix.premultiply(lamp.matrix))
+          matrix.premultiply(lamp.matrix)
+          const center = lamp.position.clone().setFromMatrixPosition(matrix)
+          if (mine) {
+            assert.ok(Math.abs(center.y - (mineSignY + 1)) < 1e-6)
+            assert.ok(Math.abs(center.z - (z + .28)) < 1e-6)
+            const forward = center.clone().set(0, 0, 1)
+            assert.ok(forward.clone().transformDirection(matrix).distanceTo(forward) < 1e-6)
+          }
+          return center
         }).sort((a, b) => a.x - b.x)
         assert.ok(left.x < x && x < right.x)
         // Instance transforms store translations as Float32.
@@ -115,9 +125,13 @@ for (const [id, x, z] of signPositions) {
     assert.ok(sign.isMesh)
     assert.equal(sign.position.x, x)
     assert.ok(Math.abs(sign.position.z - z) < .5)
-    const machine = id.startsWith('I') || id.startsWith('P')
-    assert.ok(Math.abs(sign.rotation.x - (machine ? 0 : -.28)) < 1e-6)
-    if (machine) {
+    if (mine) {
+      assert.ok(Math.abs(sign.position.y - mineSignY) < 1e-6)
+      assert.ok(Math.abs(sign.position.z - (z + .2)) < 1e-6)
+    }
+    const upright = mine || id.startsWith('I') || id.startsWith('P')
+    assert.ok(Math.abs(sign.rotation.x - (upright ? 0 : -.28)) < 1e-6)
+    if (upright) {
       assert.ok(Math.abs(sign.rotation.y) < 1e-6)
       assert.ok(Math.abs(sign.rotation.z) < 1e-6)
     }

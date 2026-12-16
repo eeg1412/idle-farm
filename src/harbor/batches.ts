@@ -38,7 +38,10 @@ export class Buffers{
   if(!run){
     const mesh=new T.InstancedMesh(geometry,source.material,Math.max(16,source.count))
     mesh.renderOrder=source.renderOrder
-    mesh.castShadow=source.castShadow;mesh.receiveShadow=true;mesh.frustumCulled=false
+    mesh.castShadow=source.castShadow
+    // The material id already separates self-lit lenses from ordinary bricks.
+    mesh.receiveShadow=(source.material as T.Material).userData.receiveShadow!==false
+    mesh.frustumCulled=false
     this.root.add(mesh)
     if(fading)prepareInstanceFade(mesh,movingFade,incoming)
     if(incoming)mesh.renderOrder++
@@ -73,7 +76,7 @@ export class Buffers{
    if(run.mesh.instanceMatrix.count<run.length){
     const prev=run.mesh
     const mesh=new T.InstancedMesh(prev.geometry,prev.material,2**Math.ceil(Math.log2(run.length)))
-    mesh.castShadow=prev.castShadow;mesh.receiveShadow=true;mesh.frustumCulled=false
+    mesh.castShadow=prev.castShadow;mesh.receiveShadow=prev.receiveShadow;mesh.frustumCulled=false
     mesh.customDepthMaterial=prev.customDepthMaterial
     mesh.renderOrder=prev.renderOrder
     prev.removeFromParent();prev.dispose()
