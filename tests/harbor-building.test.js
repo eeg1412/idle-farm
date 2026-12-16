@@ -21,7 +21,10 @@ test('legacy farms keep implicit and moved lines and can edit decorations on fre
   delete legacy.pendingLines;
   delete legacy.bricks;
   const world = decodeWorldRecord(legacy);
-  assert.deepEqual(world.decorations, []);
+  // A farm saved before the harbor map gets the same parks as a new farm.
+  assert.deepEqual(world.decorations, original.decorations);
+  assert.ok(world.decorations.length > 0);
+  world.decorations = [];
   assert.deepEqual(pendingLines(world), []);
   assert.deepEqual(layoutOf(world), layoutOf(original));
   assert.deepEqual(lineIds(layoutOf(world)), baseLines);

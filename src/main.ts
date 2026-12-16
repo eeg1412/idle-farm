@@ -242,7 +242,9 @@ function requestViewportResize() {
 function advanceForeground(draft, deferFinalStarts, anchor, wallAt) {
   anchor = Math.max(anchor, frontAnchor);
   const elapsed = Math.max(0, Math.floor(anchor - frontAnchor));
-  if (visible && currentPage === '庄园' && frontAnchor >= visibleSince && !status?.busy) trackProduction(world, draft);
+  // The map stays live under every page drawer, so completions are tracked on every page:
+  // lamps on the map and in line cards flash while a drawer is open.
+  if (visible && frontAnchor >= visibleSince && !status?.busy) trackProduction(world, draft);
   advanceWorld(draft, draft.clockMs + elapsed, { deferFinalStarts, orderWallStartMs: wallAt - elapsed });
   return anchor;
 }

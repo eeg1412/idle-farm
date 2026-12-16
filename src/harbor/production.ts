@@ -55,6 +55,8 @@ export class Production {
  // assigned to a different plot, but its belt/rotor phase belongs to the line.
  private parked=new Map<string,{key:string,phase:ReturnType<Model['phase']>}>()
  private cards=new Map<string,Model>()
+ // Models shown in line cards, by line id; the same object as the map's while that line is mapped.
+ get cardModels():ReadonlyMap<string,Model>{return this.cards}
  private current=new Set<string>()
  private scheduled:Model[]=[]
  index(parcels:any[]){

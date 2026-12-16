@@ -106,7 +106,7 @@
 | H22 用绘图工具绘制图标 | 透明原稿在 assets/source/ui-icons/raw/harbor-park.png 和 harbor-town.png。scripts/export-harbor-icons.mjs 按格导出 96px WebP。建造、装饰和测试按钮走 canvas-ui.js 的图片加载。12 座建筑的实体招牌与导航菜单共用绘制的功能图，固定在建筑正面。 |
 | H23 左右空地默认布置公园 | world.js 新建庄园时从 harbor-parks.js 取布局，两侧各 108 格，不修改地类和产线限制。原 6 种加新增 18 种均可通过建造菜单选择。装饰列表支持滚动并保留移除操作。新周目沿用当时的装饰。 |
 
-H23a 树木见 park-trees.ts，H23b 花架与游憩设施见 park-structures.ts，H23c 水景、道路和雕塑见 park-landscape.ts。decorations.ts 及 scene.ts 按道路方向接合，隐藏被产线覆盖的连接段。H23d 通过 production-pages.js 和 12 份 harbor.js 语言包接入建造弹窗。既有存档不补种。
+H23a 树木见 park-trees.ts，H23b 花架与游憩设施见 park-structures.ts，H23c 水景、道路和雕塑见 park-landscape.ts。decorations.ts 及 scene.ts 按道路方向接合，隐藏被产线覆盖的连接段。H23d 通过 production-pages.js 和 12 份 harbor.js 语言包接入建造弹窗。存档没有装饰清单（`decorations` 字段，三维海港之前的存档）时，读档按新建庄园的公园布局补上；已有装饰清单的存档（含玩家收回全部装饰后的空清单）照原样读取。
 
 本轮已生成图片资源并更新源码和测试用例。未运行测试、构建、浏览器预览或发布。
 

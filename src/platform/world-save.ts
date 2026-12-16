@@ -1,4 +1,5 @@
 import {migratePlots} from '../game/harbor-land.ts';
+import {parkDecorations} from '../game/harbor-parks.ts';
 import catalog from '../content/game-data.json' with { type: 'json' };
 import { maxFacilityYieldBasis, mergeResearchManualLevels, techMaxLevels } from '../game/advancement.ts';
 import { achievementStatKeys, dailyTaskPool } from '../game/daily-task-pool.ts';
@@ -770,7 +771,8 @@ function amounts(world, convert, convertSigned) {
   const owners = new Set();
   result.bricks = Object.hasOwn(world, 'bricks') ? brickRecords(migratePlots(world.bricks, gridVersion), result, owners) : [];
   result.pendingLines = Object.hasOwn(world, 'pendingLines') ? pendingLineRecords(world.pendingLines, result, owners) : [];
-  result.decorations = Object.hasOwn(world, 'decorations') ? decorationRecords(world.decorations) : [];
+  // Records from before the harbor map have no decoration list; they get the same parks as a new farm.
+  result.decorations = Object.hasOwn(world, 'decorations') ? decorationRecords(world.decorations) : parkDecorations();
   // Freeze the old guide's stage once, while its original receipt and progress evidence is available.
   const oldGuide = Object.hasOwn(world, 'legacyGuideCompleted') ? world.legacyGuideCompleted
     : !Object.hasOwn(world, 'orders') && legacyGuideCompleted(result);

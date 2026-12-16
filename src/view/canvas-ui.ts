@@ -6079,6 +6079,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     markDirty();
   }
 
+  function insideLeavingDrawer(node) {
+    if (!node || node.destroyed) return false;
+    for (let parent = node.parent; parent; parent = parent.parent) {
+      if (leavingDrawers.some((leaving) => leaving.layer === parent)) return true;
+    }
+    return false;
+  }
+
   function dropLeavingDrawers() {
     for (const leaving of leavingDrawers.splice(0)) {
       if (!leaving.layer.destroyed) leaving.layer.destroy({ children: true });
@@ -6313,7 +6321,15 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     try {
       build();
       syncLinePreviews();
-      for (const [key, view] of liveLinePreviews) if (!view.slot) releaseLinePreview(key);
+      for (const [key, view] of liveLinePreviews) {
+        if (view.slot) continue;
+        // A closing drawer slides out with its 3D previews still in place. Destroying its
+        // layer at the end of the slide destroys the slot's art, which releases the preview.
+        if (insideLeavingDrawer(view.last?.art)) {
+          view.slot = view.last;
+          view.slot.art.addChild(view.holder);
+        } else releaseLinePreview(key);
+      }
     }
     catch (error) { destroyEstateArea(); throw error; }
     finally { building = false; }
@@ -6388,6 +6404,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     managerPortraitMounts = new Map();
     lineObservers.length = 0;
     for (const view of liveLinePreviews.values()) {
+      view.last = view.slot;
       view.slot = undefined;
       view.holder.removeFromParent();
     }

@@ -54,15 +54,19 @@ export function mountProductionFloats(parent:Container, scene:Harbor, icons:Icon
   if (totals!==previous) {
    if (now-lastSample >= 3000) changed = clear()
    lastSample = now
+   const produced = (key:string) => {
+    const output = totals.get(key)
+    if (!previous || !output) return 0n
+    const before = previous.get(key)
+    return output.amount - (before?.id===output.id ? before.amount : 0n)
+   }
    for (const [key,model] of scene.production.models) {
     if (!model.root.visible) continue
     // Warm the shared icon cache before a visible line's next completion.
     const batch = slot(world,model.p.kind,model.p.index)?.batch
     if (batch && batch.end-world.clockMs<=2000 && !icons.getIcon(batch.id)) void icons.loadIcon(batch.id)
-    const output = totals.get(key)
-    if (!previous || !output) continue
-    const before = previous.get(key)
-    const amount = output.amount - (before?.id===output.id ? before.amount : 0n)
+    const output = totals.get(key)!
+    const amount = produced(key)
     if (amount<=0n) continue
     // Use the same confirmed inventory delta for the lamps and the HUD.
     // A visible row may still be on screen when the label is outside the HUD.
@@ -78,6 +82,11 @@ export function mountProductionFloats(parent:Container, scene:Harbor, icons:Icon
     entry.caption.text = '×'+compact(entry.amount)
     entry.icon.x = -(entry.caption.width+3)/2
     entry.caption.x = entry.icon.x+15
+   }
+   // Line cards show the same lamps: flash a card's model unless the map loop above already did.
+   for (const [key,model] of scene.production.cardModels) {
+    if (model===scene.production.models.get(key) && model.root.visible) continue
+    if (produced(key)>0n) model.flash(now/1000)
    }
   }
   previous = totals
