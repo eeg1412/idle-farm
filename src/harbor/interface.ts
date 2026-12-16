@@ -63,9 +63,11 @@ export function harborFactory(){
    })
    let guide,guideSignature='',bounds
    function position(){
-    const mid=scene.project(b.x,0,b.z)
-    const x=Math.round(mid.x),y=Math.round(mid.y),size=scene.scale
-    const top=Math.round(y-size*(id==='field'?14:11.5))
+    // The guide bubble and the reminder dot point at the roof-top centre measured by the model.
+    const mid=scene.project(b.x,0,b.z),at=scene.project(b.x+b.roof.x,b.roof.y,b.z+b.roof.z)
+    const size=scene.scale
+    const x=Math.round(at.x),y=Math.round(mid.y)
+    const top=Math.round(at.y-.4*size)
     const bottom=Math.round(y+size*5.25),radius=Math.ceil(7.4*size)
     cell.position.set(x,y)
     cell.visible=!edit&&((x>0&&x<W&&bottom>hudBottom&&top<H)||(id==='tasks'&&opts.inIntro()))

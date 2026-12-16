@@ -296,7 +296,7 @@ const shade=new T.ShaderMaterial({
       float a=1.-smoothstep(.0,.144,length(p));
       gl_FragColor=vec4(.062,.055,.082,.44*a*a);}`
 })
-export function building(id:string,invalidate:()=>void=()=>{}):{root:T.Group,tick:Update} {
+export function building(id:string,invalidate:()=>void=()=>{}):{root:T.Group,tick:Update,roof:T.Vector3} {
   const k=new Kit(), panes=new Kit(), animated:T.Group[]=[], updates:Update[]=[]
   let width=0,depth=0,exhaustLevel=0
   function house(parts:Kit,glass:Kit,spec:Style){
@@ -672,6 +672,22 @@ export function building(id:string,invalidate:()=>void=()=>{}):{root:T.Group,tic
   }
   const plaque=storefront(id,invalidate)
   const root=k.build()
+  // The roof-top centre in model space: above the middle of the house body, at the highest
+  // part there. Side parts such as a chimney, the sign and the garden do not move it.
+  const roof=new T.Vector3(0,0,front-depth/2),box=new T.Box3(),cell=new T.Matrix4()
+  root.updateMatrixWorld(true)
+  for(const mesh of root.children) {
+    if(!(mesh instanceof T.Mesh))continue
+    const geometry=mesh.geometry as T.BufferGeometry
+    if(!geometry.boundingBox)geometry.computeBoundingBox()
+    for(let i=0,n=mesh instanceof T.InstancedMesh?mesh.count:1;i<n;i++) {
+      if(mesh instanceof T.InstancedMesh)mesh.getMatrixAt(i,cell)
+      else cell.identity()
+      box.copy(geometry.boundingBox!).applyMatrix4(cell.premultiply(mesh.matrix))
+      const x=(box.min.x+box.max.x)/2,z=(box.min.z+box.max.z)/2
+      if(Math.abs(x)<=width/4&&Math.abs(z-roof.z)<=depth/4)roof.y=Math.max(roof.y,box.max.y)
+    }
+  }
   // Derive the contact footprint from the actual foundation, even for the
   // wheeled merchant. Keep the falloff out of the selection ray.
   const contact=new T.Mesh(shadePlane,shade)
@@ -706,5 +722,5 @@ export function building(id:string,invalidate:()=>void=()=>{}):{root:T.Group,tic
     for(const update of updates)update(id==='warehouse'&&aperture===0?0:timeSeconds,n,aperture)
   }
   tick(0,0)
-  return {root,tick}
+  return {root,tick,roof}
 }

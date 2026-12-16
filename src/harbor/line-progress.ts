@@ -46,6 +46,15 @@ const readRow = `
                      .012 + .988 * smoothstep(0., .57, progress), .018);
   // Only lenses that belong to the next batch blend back to its colour.
   hue = mix(colour, vec3(.04, 1., .14), pulse / max(power, .0001));
+  // A stopped line encodes a red alert below 1: only the n-th lens lit, at brightness b.
+  if (height < 1.) {
+    float v = height - .045;
+    float n = floor(v / .1);
+    float b = clamp((v - .005 - n * .1) / .09, 0., 1.);
+    power = abs(index - (n - 1.)) < .5 ? b : 0.;
+    pulse = 0.;
+    hue = vec3(1., .012, .018);
+  }
 `
 const glass = new T.ShaderMaterial({
   transparent: true, depthWrite: false, uniforms: { night },
@@ -108,6 +117,14 @@ const glow = new T.ShaderMaterial({
     }`,
 })
 
+// Red alerts of a stopped line, as row.scale.y below 1 (see readRow): only the n-th lens lit, at b.
+const alert = (n: number, b: number) => .05 + .1 * n + .09 * b
+// With a recipe but no batch: the first lens blinks red (on/off, once a second).
+const stalled = () => alert(1, (now % 1) < .5 ? 1 : 0)
+// Without a recipe: one red lens at a time runs from the first to the last, then starts over.
+const chaseStep = .22
+const unassigned = () => alert(Math.floor(now / chaseStep) % studs.length + 1, 1)
+
 export function lineProgress(line: Line, kind: string) {
   const k = line.base
   const seat = kind === 'F' ? .86 : .4
@@ -135,11 +152,14 @@ export function lineProgress(line: Line, kind: string) {
   }
   line.root.add(row)
   let completed = -Infinity
-  line.actions.push((_, progress, running) => {
-    // Wall time keeps the last completion visible after the line stops.
-    row.scale.y = running ? 2 + progress : 1
+  line.actions.push((_, progress, running, _clock, facility) => {
+    // Wall time keeps the last completion visible after the line stops; the red alert of a
+    // stopped line starts once that flash has faded.
+    const flashing = now - completed < .52
+    const configured = Boolean(facility?.batch?.id ?? facility?.recipe)
+    row.scale.y = running ? 2 + progress : flashing ? 1 : configured ? stalled() : unassigned()
     row.scale.z = 2 - smooth(now - completed, .11, .52)
-    halos.visible = running || row.scale.z > 1
+    halos.visible = running || row.scale.z > 1 || row.scale.y < 1
   })
   return {
     flash(timeSeconds: number) { completed = timeSeconds },

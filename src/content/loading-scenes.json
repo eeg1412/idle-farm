@@ -15,7 +15,19 @@
         "width": 235,
         "height": 205
       },
-      "faceBoundsStatus": "reviewed-source"
+      "faceBoundsStatus": "reviewed-source",
+      "landscape": {
+        "path": "art/loading/scenes-landscape/tasks-female.webp",
+        "width": 2048,
+        "height": 1152,
+        "faceBounds": {
+          "x": 919,
+          "y": 307,
+          "width": 204,
+          "height": 173
+        },
+        "faceBoundsStatus": "estimated"
+      }
     },
     {
       "id": "tasks-male",
@@ -31,7 +43,19 @@
         "width": 220,
         "height": 193
       },
-      "faceBoundsStatus": "reviewed-source"
+      "faceBoundsStatus": "reviewed-source",
+      "landscape": {
+        "path": "art/loading/scenes-landscape/tasks-male.webp",
+        "width": 2048,
+        "height": 1152,
+        "faceBounds": {
+          "x": 954,
+          "y": 298,
+          "width": 218,
+          "height": 196
+        },
+        "faceBoundsStatus": "estimated"
+      }
     },
     {
       "id": "estate-female",
@@ -47,7 +71,19 @@
         "width": 204,
         "height": 205
       },
-      "faceBoundsStatus": "reviewed-source"
+      "faceBoundsStatus": "reviewed-source",
+      "landscape": {
+        "path": "art/loading/scenes-landscape/estate-female.webp",
+        "width": 2048,
+        "height": 1152,
+        "faceBounds": {
+          "x": 927,
+          "y": 265,
+          "width": 179,
+          "height": 172
+        },
+        "faceBoundsStatus": "estimated"
+      }
     },
     {
       "id": "estate-male",
@@ -63,7 +99,19 @@
         "width": 221,
         "height": 198
       },
-      "faceBoundsStatus": "reviewed-source"
+      "faceBoundsStatus": "reviewed-source",
+      "landscape": {
+        "path": "art/loading/scenes-landscape/estate-male.webp",
+        "width": 2048,
+        "height": 1152,
+        "faceBounds": {
+          "x": 936,
+          "y": 281,
+          "width": 173,
+          "height": 159
+        },
+        "faceBoundsStatus": "estimated"
+      }
     },
     {
       "id": "livestock-female",
@@ -79,7 +127,19 @@
         "width": 250,
         "height": 230
       },
-      "faceBoundsStatus": "reviewed-source"
+      "faceBoundsStatus": "reviewed-source",
+      "landscape": {
+        "path": "art/loading/scenes-landscape/livestock-female.webp",
+        "width": 2048,
+        "height": 1152,
+        "faceBounds": {
+          "x": 928,
+          "y": 285,
+          "width": 185,
+          "height": 168
+        },
+        "faceBoundsStatus": "estimated"
+      }
     },
     {
       "id": "livestock-male",
@@ -95,7 +155,19 @@
         "width": 225,
         "height": 200
       },
-      "faceBoundsStatus": "reviewed-source"
+      "faceBoundsStatus": "reviewed-source",
+      "landscape": {
+        "path": "art/loading/scenes-landscape/livestock-male.webp",
+        "width": 2048,
+        "height": 1152,
+        "faceBounds": {
+          "x": 891,
+          "y": 275,
+          "width": 183,
+          "height": 154
+        },
+        "faceBoundsStatus": "estimated"
+      }
     },
     {
       "id": "field-female",
@@ -111,7 +183,19 @@
         "width": 219,
         "height": 178
       },
-      "faceBoundsStatus": "reviewed-source"
+      "faceBoundsStatus": "reviewed-source",
+      "landscape": {
+        "path": "art/loading/scenes-landscape/field-female.webp",
+        "width": 2048,
+        "height": 1152,
+        "faceBounds": {
+          "x": 987,
+          "y": 286,
+          "width": 153,
+          "height": 173
+        },
+        "faceBoundsStatus": "estimated"
+      }
     },
     {
       "id": "field-male",
@@ -127,7 +211,19 @@
         "width": 243,
         "height": 193
       },
-      "faceBoundsStatus": "reviewed-source"
+      "faceBoundsStatus": "reviewed-source",
+      "landscape": {
+        "path": "art/loading/scenes-landscape/field-male.webp",
+        "width": 2048,
+        "height": 1152,
+        "faceBounds": {
+          "x": 930,
+          "y": 317,
+          "width": 188,
+          "height": 147
+        },
+        "faceBoundsStatus": "estimated"
+      }
     },
     {
       "id": "mine-female",
@@ -143,7 +239,19 @@
         "width": 249,
         "height": 188
       },
-      "faceBoundsStatus": "reviewed-source"
+      "faceBoundsStatus": "reviewed-source",
+      "landscape": {
+        "path": "art/loading/scenes-landscape/mine-female.webp",
+        "width": 2048,
+        "height": 1152,
+        "faceBounds": {
+          "x": 938,
+          "y": 358,
+          "width": 176,
+          "height": 130
+        },
+        "faceBoundsStatus": "estimated"
+      }
     },
     {
       "id": "mine-male",
@@ -159,7 +267,19 @@
         "width": 218,
         "height": 200
       },
-      "faceBoundsStatus": "reviewed-source"
+      "faceBoundsStatus": "reviewed-source",
+      "landscape": {
+        "path": "art/loading/scenes-landscape/mine-male.webp",
+        "width": 2048,
+        "height": 1152,
+        "faceBounds": {
+          "x": 968,
+          "y": 306,
+          "width": 176,
+          "height": 140
+        },
+        "faceBoundsStatus": "estimated"
+      }
     },
     {
       "id": "fish-female",
@@ -175,7 +295,19 @@
         "width": 260,
         "height": 202
       },
-      "faceBoundsStatus": "reviewed-source"
+      "faceBoundsStatus": "reviewed-source",
+      "landscape": {
+        "path": "art/loading/scenes-landscape/fish-female.webp",
+        "width": 2048,
+        "height": 1152,
+        "faceBounds": {
+          "x": 984,
+          "y": 326,
+          "width": 138,
+          "height": 134
+        },
+        "faceBoundsStatus": "estimated"
+      }
     },
     {
       "id": "fish-male",
@@ -191,7 +323,19 @@
         "width": 225,
         "height": 194
       },
-      "faceBoundsStatus": "reviewed-source"
+      "faceBoundsStatus": "reviewed-source",
+      "landscape": {
+        "path": "art/loading/scenes-landscape/fish-male.webp",
+        "width": 2048,
+        "height": 1152,
+        "faceBounds": {
+          "x": 904,
+          "y": 320,
+          "width": 190,
+          "height": 138
+        },
+        "faceBoundsStatus": "estimated"
+      }
     },
     {
       "id": "processing-female",
@@ -207,7 +351,19 @@
         "width": 285,
         "height": 203
       },
-      "faceBoundsStatus": "reviewed-source"
+      "faceBoundsStatus": "reviewed-source",
+      "landscape": {
+        "path": "art/loading/scenes-landscape/processing-female.webp",
+        "width": 2048,
+        "height": 1152,
+        "faceBounds": {
+          "x": 994,
+          "y": 432,
+          "width": 200,
+          "height": 142
+        },
+        "faceBoundsStatus": "estimated"
+      }
     },
     {
       "id": "processing-male",
@@ -223,7 +379,19 @@
         "width": 260,
         "height": 240
       },
-      "faceBoundsStatus": "reviewed-source"
+      "faceBoundsStatus": "reviewed-source",
+      "landscape": {
+        "path": "art/loading/scenes-landscape/processing-male.webp",
+        "width": 2048,
+        "height": 1152,
+        "faceBounds": {
+          "x": 928,
+          "y": 350,
+          "width": 216,
+          "height": 158
+        },
+        "faceBoundsStatus": "estimated"
+      }
     },
     {
       "id": "refining-female",
@@ -239,7 +407,19 @@
         "width": 347,
         "height": 269
       },
-      "faceBoundsStatus": "reviewed-source"
+      "faceBoundsStatus": "reviewed-source",
+      "landscape": {
+        "path": "art/loading/scenes-landscape/refining-female.webp",
+        "width": 2048,
+        "height": 1152,
+        "faceBounds": {
+          "x": 910,
+          "y": 386,
+          "width": 266,
+          "height": 186
+        },
+        "faceBoundsStatus": "estimated"
+      }
     },
     {
       "id": "refining-male",
@@ -255,7 +435,19 @@
         "width": 218,
         "height": 215
       },
-      "faceBoundsStatus": "reviewed-source"
+      "faceBoundsStatus": "reviewed-source",
+      "landscape": {
+        "path": "art/loading/scenes-landscape/refining-male.webp",
+        "width": 2048,
+        "height": 1152,
+        "faceBounds": {
+          "x": 896,
+          "y": 296,
+          "width": 182,
+          "height": 122
+        },
+        "faceBoundsStatus": "estimated"
+      }
     },
     {
       "id": "warehouse-female",
@@ -271,7 +463,19 @@
         "width": 265,
         "height": 261
       },
-      "faceBoundsStatus": "reviewed-source"
+      "faceBoundsStatus": "reviewed-source",
+      "landscape": {
+        "path": "art/loading/scenes-landscape/warehouse-female.webp",
+        "width": 2048,
+        "height": 1152,
+        "faceBounds": {
+          "x": 954,
+          "y": 346,
+          "width": 202,
+          "height": 180
+        },
+        "faceBoundsStatus": "estimated"
+      }
     },
     {
       "id": "warehouse-male",
@@ -287,7 +491,19 @@
         "width": 234,
         "height": 192
       },
-      "faceBoundsStatus": "reviewed-source"
+      "faceBoundsStatus": "reviewed-source",
+      "landscape": {
+        "path": "art/loading/scenes-landscape/warehouse-male.webp",
+        "width": 2048,
+        "height": 1152,
+        "faceBounds": {
+          "x": 924,
+          "y": 320,
+          "width": 186,
+          "height": 142
+        },
+        "faceBoundsStatus": "estimated"
+      }
     },
     {
       "id": "research-female",
@@ -303,7 +519,19 @@
         "width": 260,
         "height": 238
       },
-      "faceBoundsStatus": "reviewed-source"
+      "faceBoundsStatus": "reviewed-source",
+      "landscape": {
+        "path": "art/loading/scenes-landscape/research-female.webp",
+        "width": 2048,
+        "height": 1152,
+        "faceBounds": {
+          "x": 948,
+          "y": 346,
+          "width": 204,
+          "height": 182
+        },
+        "faceBoundsStatus": "estimated"
+      }
     },
     {
       "id": "research-male",
@@ -319,7 +547,19 @@
         "width": 269,
         "height": 268
       },
-      "faceBoundsStatus": "reviewed-source"
+      "faceBoundsStatus": "reviewed-source",
+      "landscape": {
+        "path": "art/loading/scenes-landscape/research-male.webp",
+        "width": 2048,
+        "height": 1152,
+        "faceBounds": {
+          "x": 922,
+          "y": 310,
+          "width": 220,
+          "height": 207
+        },
+        "faceBoundsStatus": "estimated"
+      }
     },
     {
       "id": "merchant-female",
@@ -335,7 +575,19 @@
         "width": 208,
         "height": 185
       },
-      "faceBoundsStatus": "reviewed-source"
+      "faceBoundsStatus": "reviewed-source",
+      "landscape": {
+        "path": "art/loading/scenes-landscape/merchant-female.webp",
+        "width": 2048,
+        "height": 1152,
+        "faceBounds": {
+          "x": 962,
+          "y": 292,
+          "width": 156,
+          "height": 156
+        },
+        "faceBoundsStatus": "estimated"
+      }
     },
     {
       "id": "merchant-male",
@@ -351,7 +603,19 @@
         "width": 198,
         "height": 196
       },
-      "faceBoundsStatus": "reviewed-source"
+      "faceBoundsStatus": "reviewed-source",
+      "landscape": {
+        "path": "art/loading/scenes-landscape/merchant-male.webp",
+        "width": 2048,
+        "height": 1152,
+        "faceBounds": {
+          "x": 942,
+          "y": 302,
+          "width": 168,
+          "height": 154
+        },
+        "faceBoundsStatus": "estimated"
+      }
     },
     {
       "id": "orders-male",
@@ -367,7 +631,19 @@
         "width": 220,
         "height": 208
       },
-      "faceBoundsStatus": "reviewed-source"
+      "faceBoundsStatus": "reviewed-source",
+      "landscape": {
+        "path": "art/loading/scenes-landscape/orders-male.webp",
+        "width": 2048,
+        "height": 1152,
+        "faceBounds": {
+          "x": 900,
+          "y": 332,
+          "width": 210,
+          "height": 192
+        },
+        "faceBoundsStatus": "estimated"
+      }
     },
     {
       "id": "orders-female",
@@ -383,7 +659,19 @@
         "width": 254,
         "height": 186
       },
-      "faceBoundsStatus": "reviewed-source"
+      "faceBoundsStatus": "reviewed-source",
+      "landscape": {
+        "path": "art/loading/scenes-landscape/orders-female.webp",
+        "width": 2048,
+        "height": 1152,
+        "faceBounds": {
+          "x": 912,
+          "y": 388,
+          "width": 208,
+          "height": 190
+        },
+        "faceBoundsStatus": "estimated"
+      }
     }
   ]
 }

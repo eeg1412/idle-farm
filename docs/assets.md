@@ -116,11 +116,11 @@ L02 仓库牛奶使用奶桶图：规范透明 96px PNG 持久保存在 `assets/
 
 ## 管理员场景 CG 开屏
 
-运行素材为 `public/art/loading/scenes/{role}-{gender}.webp` 共 24 张完整人物场景 CG 与原 `public/art/loading/logo.webp`。人物与环境绘在同一张画中，按当前立绘和角色性格设计工作动作。各幅独立使用内置绘图生成，源文件位于 `assets/source/art/loading/solo/{role}/`。订单中心两张场景采用 nearest 采样，其余开屏图和 Logo 沿用 linear 采样。
+运行素材为 `public/art/loading/scenes/{role}-{gender}.webp` 共 24 张竖版完整人物场景 CG（1024×1536）、`public/art/loading/scenes-landscape/{role}-{gender}.webp` 共 24 张横版场景 CG（2048×1152，与竖版同角色同场景）与原 `public/art/loading/logo.webp`。横版图取自分支 `responsive-dev` 提交 dff06444，manifest 中每个场景的 `landscape` 字段登记其路径、尺寸与 faceBounds，faceBounds 状态为 `estimated`（估算值，未逐张实测）。人物与环境绘在同一张画中，按当前立绘和角色性格设计工作动作。各幅独立使用内置绘图生成，源文件位于 `assets/source/art/loading/solo/{role}/`。订单中心两张场景采用 nearest 采样，其余开屏图和 Logo 沿用 linear 采样。
 
-每次启动等存档恢复或新档建立后，从 12 个岗位各自已选形象中均匀选一张并锁定。新档按 `managerDefaultGenders` 默认六女六男，订单中心选男性；旧档保留已有岗位选择，缺订单岗位时补男性。只加载抽中的 CG 和 Logo，与当前可见页面资源并行。真实加载任务全成功且完整开屏可见至少 1000ms 后，以 300ms 淡出。失败继续原重试／查看存档问题，后台页面持续准备；开屏期间原对白与输入阻断保持。
+每次启动等存档恢复或新档建立后，从 12 个岗位各自已选形象中均匀选一张并锁定。新档按 `managerDefaultGenders` 默认六女六男，订单中心选男性；旧档保留已有岗位选择，缺订单岗位时补男性。只加载抽中角色的 CG 和 Logo，与当前可见页面资源并行：视口宽不小于高时加载横版，否则加载竖版；只有首次请求的那一张计入开屏进度与失败重试。开屏期间旋转屏幕时另行加载另一方向的同角色 CG，到达前继续显示已加载的那一张，该次加载失败不影响开屏。真实加载任务全成功且完整开屏可见至少 1000ms 后，以 300ms 淡出。失败继续原重试／查看存档问题，后台页面持续准备；开屏期间原对白与输入阻断保持。
 
-CG 采用纵向近景构图。顶部 Logo 和底部进度控件避开脸部，画面边缘可裁切身体与环境。Logo 区域保留窗、天光等自然环境。`loading-layout.ts` 为运行与静态渲染共享几何，manifest 登记实际尺寸与 faceBounds。分别对照角色身份、源图、成品及四尺寸开屏画面审图，运行验收单列。[原 22 套开屏审图](art-reviews/2026-11-20-solo-manager-loading.md) · [订单男女新设计审图](art-reviews/2026-11-22-order-art-redesign-v2.md)
+竖版 CG 采用纵向近景构图。顶部 Logo 和底部进度控件避开脸部；横屏时 Logo 置于左上角，进度控件在底部居中、宽度不超过 520px；竖屏时 Logo 居中，宽度以全部竖版 CG 中最高的脸部上缘为限。Logo 与进度控件的位置和大小只由视口决定，与抽中的角色、显示横版还是竖版、图是否已到达无关，加载过程中不跳变；竖版图暂代横屏显示时，裁切下移使脸部位于 Logo 下方。画面边缘可裁切身体与环境。Logo 区域保留窗、天光等自然环境。`loading-layout.ts` 为运行与静态渲染共享几何，manifest 登记实际尺寸与 faceBounds。分别对照角色身份、源图、成品及四尺寸开屏画面审图，运行验收单列。[原 22 套开屏审图](art-reviews/2026-11-20-solo-manager-loading.md) · [订单男女新设计审图](art-reviews/2026-11-22-order-art-redesign-v2.md)
 
 订单两张开屏原画位于 `assets/source/art/loading/solo/orders/redesign-v2/{female,male}-scene-v3.png`，均为 1024×1536 独立完整场景，各自以对应人物全身立绘作为身份输入。茜梨在室外突风中抬手压住帽子，另一手抓住包裹的蓝签；奥林在乡路篷车旁系稳货物的防雨罩。两场景分别呈现茜梨护好货物的细心和奥林守住交付承诺的耐心。`src/content/loading-scenes.json` 分别登记发布图 `art/loading/scenes/orders-female.webp` 和 `art/loading/scenes/orders-male.webp`，faceBounds 按各自新原画登记。
 

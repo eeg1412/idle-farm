@@ -2,43 +2,59 @@ import loadingScenes from '../content/loading-scenes.json' with { type: 'json' }
 
 // Pure geometry shared by the canvas opening overlay and static CG reviews.
 export const LOADING_ART_VERSION = 'solo-scenes-v1';
-export const LOADING_LAYOUT_VERSION = 'solo-cover-responsive-v3';
+export const LOADING_LAYOUT_VERSION = 'solo-cover-responsive-v5';
 export const LOADING_SCENE_BOUNDS = Object.freeze({ x: 0, y: 0, width: 1024, height: 1536 });
 // Composition candidate, not measured face evidence. Per-image reviewed bounds
 // belong in loading-scenes.json and are consumed by this same geometry.
 export const LOADING_FACE_BOUNDS = Object.freeze({ x: 358.4, y: 460.8, width: 307.2, height: 307.2 });
 export const LOADING_LOGO_INK = Object.freeze({ x: 0, y: 85, width: 1024, height: 220 });
 
-// Keep the overlay in place while the save is restored and the opening role is selected.
-const leftSpace = Math.min(...loadingScenes.scenes.map(({ faceBounds, width }) => faceBounds.x / width));
-const rightSpace = Math.min(...loadingScenes.scenes.map(({ faceBounds, width }) =>
-  (width - faceBounds.x - faceBounds.width) / width));
+// The logo and the progress group depend only on the viewport, never on which image is shown:
+// they keep their size and place while the save is restored, the role is drawn and either
+// orientation's image arrives.
+// Highest face top among the portrait images (share of image height): the portrait logo clears it.
+const portraitFaceTop = Math.min(...loadingScenes.scenes.map(({ faceBounds, height }) => faceBounds.y / height));
 
-function overlayRegions({ x = 0, width, height, inset }, usableHeight) {
+// Portrait viewport: logo centred above every portrait face, progress across the full width.
+function portraitOverlay({ x = 0, y = 0, width, height }, usableHeight, insetTop) {
   const center = x + width / 2;
-  if (width < height) return { center, width, logoCenter: center, logoSpan: width, barSpan: width };
-  const left = inset?.left ?? 0;
-  const right = inset?.right ?? 0;
-  // Symmetric margins keep the progress group on the screen axis even with a notch on one side.
-  const progressSpan = Math.max(1, width - 2 * Math.max(left, right));
-  const before = width * leftSpace - left;
-  const after = width * rightSpace - right;
-  const space = Math.max(before, after);
-  // Preserve the existing crop and track length when the old side column could fit a 140px button.
-  const minColumn = 140 + 12;
-  const narrow = space < minColumn;
-  const safeWidth = width - left - right;
-  const span = narrow ? safeWidth : Math.min(space, Math.max(304, usableHeight));
-  const logoSpan = narrow ? Math.min(safeWidth / 2, minColumn) : Math.max(1, Math.min(before, span));
-  return { center, width: progressSpan, logoCenter: x + left + logoSpan / 2, logoSpan,
-    barSpan: Math.min(span, progressSpan), cropClearance: narrow ? safeWidth : 0 };
+  const spacious = Math.max(0, Math.min(1, (usableHeight - 568) / 276));
+  const inkTop = y + insetTop + Math.max(20, usableHeight * 0.04);
+  const scale = Math.max(width / LOADING_SCENE_BOUNDS.width, height / LOADING_SCENE_BOUNDS.height);
+  const sceneHeight = LOADING_SCENE_BOUNDS.height * scale;
+  const faceTop = y + (height - sceneHeight) / 2 + portraitFaceTop * sceneHeight;
+  const logoWidth = Math.min(width * (0.84 + 0.04 * spacious),
+    Math.max(1, faceTop - inkTop - 12) * 1024 / LOADING_LOGO_INK.height);
+  return { regions: { center, width, barSpan: width }, ...logoAt(x + (width - logoWidth) / 2, inkTop, logoWidth) };
+}
+
+// Landscape viewport: logo top-left, progress centred at the bottom in a capped width.
+function landscapeOverlay({ x = 0, y = 0, width, inset }, usableHeight, insetTop) {
+  const left = Math.max(0, inset?.left ?? 0);
+  const right = Math.max(0, inset?.right ?? 0);
+  const span = Math.max(1, Math.min(width - 2 * Math.max(left, right), 520));
+  const inkTop = y + insetTop + Math.max(16, usableHeight * 0.04);
+  const logoWidth = Math.max(1, Math.min(width * 0.34, usableHeight * 0.2 * 1024 / LOADING_LOGO_INK.height));
+  return { regions: { center: x + width / 2, width: span, barSpan: span },
+    ...logoAt(x + left + Math.max(16, width * 0.02), inkTop, logoWidth) };
+}
+
+function logoAt(left, inkTop, logoWidth) {
+  const logoScale = logoWidth / 1024;
+  return {
+    logo: { x: left, y: inkTop - LOADING_LOGO_INK.y * logoScale, width: logoWidth, height: logoWidth * 400 / 1024 },
+    logoInk: { x: left, y: inkTop, width: logoWidth, height: LOADING_LOGO_INK.height * logoScale },
+  };
 }
 
 export function loadingLayout(viewport, { scene: art, failed = false, problem = false, labelHeight = 20, labelWidth }: any = {}) {
   const { x = 0, y = 0, width, height } = viewport;
+  const landscape = width >= height;
   const insetTop = Math.max(0, viewport.inset?.top ?? 0);
   const insetBottom = Math.max(0, viewport.inset?.bottom ?? 0);
   const usableHeight = height - insetTop - insetBottom;
+  const { regions, logo, logoInk } = landscape ? landscapeOverlay(viewport, usableHeight, insetTop)
+    : portraitOverlay(viewport, usableHeight, insetTop);
   const sourceWidth = art?.width ?? LOADING_SCENE_BOUNDS.width;
   const sourceHeight = art?.height ?? LOADING_SCENE_BOUNDS.height;
   const sceneScale = Math.max(width / sourceWidth, height / sourceHeight);
@@ -48,28 +64,24 @@ export function loadingLayout(viewport, { scene: art, failed = false, problem = 
   const faceSource = art?.faceBounds ?? LOADING_FACE_BOUNDS;
   const face = { x: scene.x + faceSource.x * sceneScale, y: scene.y + faceSource.y * sceneScale,
     width: faceSource.width * sceneScale, height: faceSource.height * sceneScale };
-  const regions = overlayRegions(viewport, usableHeight);
-  const spacious = Math.max(0, Math.min(1, (usableHeight - 568) / 276));
-  const inkTop = y + insetTop + Math.max(20, usableHeight * 0.04);
-  const logoRatio = 0.84 + 0.04 * spacious;
-  const desiredLogoWidth = regions.logoSpan * logoRatio;
-  if (width >= height) {
-    // Move the crop, keeping the same cover scale and both image edges outside the viewport.
+  if (landscape) {
+    // Portrait art in a landscape viewport (until the landscape image arrives) is much taller than
+    // the screen: move its crop so the face sits mid-screen and below the logo. Landscape art keeps
+    // the centred crop with the face under the top safe inset. Cover scale and image edges stay.
+    const portraitArt = sourceWidth < sourceHeight;
     const centered = y + insetTop + (usableHeight - face.height) / 2;
-    const belowLogo = inkTop + regions.cropClearance * logoRatio * LOADING_LOGO_INK.height / 1024 + 12;
-    const faceTop = regions.cropClearance ? Math.max(centered, belowLogo) : centered;
+    const faceTop = portraitArt ? Math.max(centered, logoInk.y + logoInk.height + 12)
+      : Math.max(face.y, y + insetTop + 8);
     scene.y = Math.max(y + height - scene.height, Math.min(y, faceTop - faceSource.y * sceneScale));
     face.y = scene.y + faceSource.y * sceneScale;
   }
   const crop = { x: (x - scene.x) / sceneScale, y: (y - scene.y) / sceneScale,
     width: width / sceneScale, height: height / sceneScale };
-  const logoWidth = width >= height ? desiredLogoWidth
-    : Math.min(desiredLogoWidth, Math.max(1, face.y - inkTop - 12) * 1024 / LOADING_LOGO_INK.height);
-  const logoScale = logoWidth / 1024;
-  // Transparent logo margins may overlap open space; actual ink clears the face.
-  const logo = { x: regions.logoCenter - logoWidth / 2,
-    y: inkTop - LOADING_LOGO_INK.y * logoScale, width: logoWidth, height: logoWidth * 400 / 1024 };
-  const logoInk = { x: logo.x, y: inkTop, width: logoWidth, height: LOADING_LOGO_INK.height * logoScale };
+  return { scene, face, crop, logo, logoInk, ...controlsLayout(viewport, regions, usableHeight, insetBottom,
+    { failed, problem, labelHeight, labelWidth }) };
+}
+
+function controlsLayout({ y = 0, width, height }, regions, usableHeight, insetBottom, { failed, problem, labelHeight, labelWidth }) {
   const bottom = y + height - insetBottom - Math.max(16, usableHeight * 0.025);
   const stackedControls = problem && regions.width < 304;
   const controlsY = bottom - (stackedControls ? 84 : 38);
@@ -83,5 +95,5 @@ export function loadingLayout(viewport, { scene: art, failed = false, problem = 
   const retry = { x: regions.center - (problem && !stackedControls ? 138 : 65), y: controlsY, width: 130, height: 38 };
   const problemBox = { x: regions.center + (stackedControls ? 0 : 74),
     y: controlsY + (stackedControls ? 67 : 19), width: 140, height: 34 };
-  return { scene, face, crop, logo, logoInk, bar, label, caption, retry, problem: problemBox };
+  return { bar, label, caption, retry, problem: problemBox };
 }

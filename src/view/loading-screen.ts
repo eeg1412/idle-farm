@@ -21,7 +21,11 @@ function fitSingleLine(text, baseSize, maxWidth) {
 const openingLogoPath = 'art/loading/logo.webp';
 const openingRoles = [...new Set(loadingScenes.scenes.map(({ role }) => role))];
 // Every opening image the overlay can request (build-time manifest check).
-export const openingAssetPaths = () => [openingLogoPath, ...loadingScenes.scenes.map((scene) => scene.path)];
+export const openingAssetPaths = () => [openingLogoPath,
+  ...loadingScenes.scenes.flatMap((scene) => [scene.path, scene.landscape.path])];
+// Each scene has a portrait image and a landscape one; the viewport picks which to show.
+const orientationOf = (box) => (box && box.width >= box.height ? 'landscape' : 'portrait');
+const sceneVariant = (scene, orientation) => (orientation === 'landscape' ? scene.landscape : scene);
 
 // A single UI overlay shares the game's canvas; it never pauses page construction.
 export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryStartup, onComplete, preparedArt }: any) {
@@ -30,7 +34,8 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
   const shade = layer.addChild(new Graphics());
   const art = ['scene', 'logo'].map((name) => {
     const sprite = layer.addChild(new Sprite({ label: 'opening-' + name, roundPixels: true }));
-    const texture = preparedArt?.textures[name];
+    const texture = name === 'logo' ? preparedArt?.textures.logo
+      : preparedArt?.textures.portrait ?? preparedArt?.textures.landscape;
     if (texture) sprite.texture = texture;
     sprite.visible = Boolean(texture);
     sprite.eventMode = 'none';
@@ -73,6 +78,11 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
   });
   let viewport;
   let selectedScene = preparedArt?.scene;
+  // Loaded scene textures by orientation. Only the orientation of the first request counts
+  // toward opening progress; the other one loads quietly after a rotation and may fail.
+  const sceneTextures = { portrait: preparedArt?.textures.portrait, landscape: preparedArt?.textures.landscape };
+  const sceneRequests = new Set();
+  let requiredOrientation;
   let completedArt;
   let shownMs = 0;
   let lastTick;
@@ -128,20 +138,32 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
     markDirty();
   }
 
+  // The viewport's own orientation when loaded, else the other one until it arrives.
+  function shownOrientation() {
+    const current = orientationOf(viewport);
+    const live = (o) => sceneTextures[o] && !sceneTextures[o].destroyed;
+    if (live(current)) return current;
+    const other = current === 'landscape' ? 'portrait' : 'landscape';
+    return live(other) ? other : undefined;
+  }
+
   function arrange() {
     if (!viewport) return;
     const { x, y, width, height } = viewport;
+    const shown = shownOrientation();
+    if (shown && art[0].texture !== sceneTextures[shown]) { art[0].texture = sceneTextures[shown]; art[0].visible = true; }
+    const sceneArt = selectedScene && sceneVariant(selectedScene, shown ?? orientationOf(viewport));
     shade.clear().rect(0, 0, app.screen.width, app.screen.height).fill(0x000000)
       .rect(x, y, width, height).fill(0x172b20);
     layer.hitArea = new Rectangle(0, 0, app.screen.width, app.screen.height);
     mask.clear().rect(x, y, width, height).fill(0xffffff);
     const state = snapshot();
     const hasFailure = state.failed.length > 0 || Boolean(startupProblem);
-    let geometry = loadingLayout(viewport, { scene: selectedScene, failed: hasFailure, problem: Boolean(startupProblem) });
+    let geometry = loadingLayout(viewport, { scene: sceneArt, failed: hasFailure, problem: Boolean(startupProblem) });
     label.style.wordWrapWidth = geometry.label.width;
     label.style.fontSize = geometry.label.fontSize;
     label.anchor.set(0.5, 0);
-    geometry = loadingLayout(viewport, { scene: selectedScene, failed: hasFailure, problem: Boolean(startupProblem), labelHeight: label.height, labelWidth: label.width });
+    geometry = loadingLayout(viewport, { scene: sceneArt, failed: hasFailure, problem: Boolean(startupProblem), labelHeight: label.height, labelWidth: label.width });
     for (const [index, sprite] of art.entries()) {
       if (!sprite.visible) continue;
       const texture = sprite.texture;
@@ -172,19 +194,32 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
     problemButton.hitArea = new Rectangle(-70, -17, 140, 34);
     markDirty();
   }
+  function requestScene(orientation, required) {
+    const loaded = sceneTextures[orientation];
+    if (!load || !selectedScene || sceneRequests.has(orientation) || (loaded && !loaded.destroyed)) return;
+    sceneRequests.add(orientation);
+    const url = assetUrl(sceneVariant(selectedScene, orientation).path);
+    load(url, selectedScene.role === 'orders' ? 'nearest' : 'linear', required).then((texture) => {
+      sceneRequests.delete(orientation);
+      if (!texture || texture.destroyed || done) return;
+      sceneTextures[orientation] = texture;
+      arrange();
+    });
+  }
   function loadArt() {
-    art.forEach((sprite, index) => {
-      if (sprite.visible) return;
-      if (index === 0 && !selectedScene) return;
-      const scene = index === 0 ? selectedScene : undefined;
-      const url = assetUrl(scene ? scene.path : openingLogoPath);
-      load(url, scene?.role === 'orders' ? 'nearest' : 'linear').then((texture) => {
-        if (!texture || texture.destroyed || done || sprite.destroyed) return;
-        sprite.texture = texture;
-        sprite.visible = true;
+    const logo = art[1];
+    if (!logo.visible && load) {
+      load(assetUrl(openingLogoPath), 'linear', true).then((texture) => {
+        if (!texture || texture.destroyed || done || logo.destroyed) return;
+        logo.texture = texture;
+        logo.visible = true;
         arrange();
       });
-    });
+    }
+    if (!selectedScene || !viewport) return;
+    requiredOrientation ??= orientationOf(viewport);
+    requestScene(requiredOrientation, !preparedArt);
+    requestScene(orientationOf(viewport), false);
   }
   function dispose() {
     if (done) return;
@@ -212,7 +247,7 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
       loadArt();
       arrange();
     },
-    resize(next) { viewport = next; if (!done) arrange(); },
+    resize(next) { viewport = next; if (!done) { loadArt(); arrange(); } },
     retryArt: loadArt,
     retryFailed,
     pageState(ready, problem) {
@@ -264,7 +299,7 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
       markDirty();
       if (layer.alpha > 0) return;
       if (!preparedArt) {
-        completedArt = { scene: selectedScene, textures: { scene: art[0].texture, logo: art[1].texture } };
+        completedArt = { scene: selectedScene, textures: { ...sceneTextures, logo: art[1].texture } };
       }
       dispose();
       onComplete?.();

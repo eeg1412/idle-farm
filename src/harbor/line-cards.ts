@@ -7,7 +7,9 @@ type Line={kind:string,index:number}
 type Box={x:number,y:number,width:number,height:number}
 type Card=Line&{
  rig:CardRig,views:Map<Sprite,number>,sheet?:Sheet,row:number,ready:boolean,
- parcels?:Harbor['parcels'],plot?:any,revision:number
+ parcels?:Harbor['parcels'],plot?:any,revision:number,
+ // Views that lay out around the model's visible height; told on every published change.
+ watchers:Map<Sprite,(fill:number)=>void>,fill?:number
 }
 
 // One contiguous PBO read and one UI texture upload per strip. Frame coordinates
@@ -43,6 +45,12 @@ class Sheet {
   for(const frame of this.frames)frame.destroy()
   this.source.destroy()
  }
+}
+
+function reportFill(card:Card){
+ if(!card.ready||card.fill===card.rig.fill)return
+ card.fill=card.rig.fill
+ for(const watch of card.watchers.values())watch(card.fill)
 }
 
 function present(card:Card){
@@ -87,20 +95,25 @@ export function lineCards(map:Harbor,markDirty:()=>void){
   }
   if(!cards.size){stage?.dispose();stage=undefined}
  }
- function mount(parent:Container,{kind,index}:Line,box:Box){
+ function mount(parent:Container,{kind,index}:Line,box:Box,watch?:(fill:number)=>void){
   const id=kind+index
   let card=cards.get(id)
   if(!card){
-   card={kind,index,views:new Map(),rig:new CardRig(),row:-1,ready:false,revision:0}
+   card={kind,index,views:new Map(),watchers:new Map(),rig:new CardRig(),row:-1,ready:false,revision:0}
    cards.set(id,card)
   }
   const sprite=parent.addChild(new Sprite({eventMode:'none'}))
   sprite.anchor.set(.5)
   sprite.position.set(box.x+box.width/2,box.y+box.height/2)
   card.views.set(sprite,Math.min(box.width,box.height))
+  if(watch){
+   card.watchers.set(sprite,watch)
+   if(card.ready)watch(card.fill??card.rig.fill)
+  }
   present(card)
   markDirty()
   function remove(){
+   card!.watchers.delete(sprite)
    if(!card!.views.delete(sprite))return
    if(!sprite.destroyed)sprite.destroy()
    // The same list/detail may be remounted during this synchronous redraw.
@@ -137,6 +150,7 @@ export function lineCards(map:Harbor,markDirty:()=>void){
    sheet.rows.forEach((card,i)=>{
     if(!card||card!==captured[i].card||card.revision!==captured[i].revision)return
     if(!card.ready){card.ready=true;present(card)}
+    reportFill(card)
    })
    dirty=true
    markDirty()

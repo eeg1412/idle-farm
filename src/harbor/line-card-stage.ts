@@ -18,6 +18,8 @@ export class CardRig {
  private elevation=NaN
  private bounds=new T.Box3()
  private extent=0
+ // Share of the square card height the fitted model covers, with the same 9% margin as the fit.
+ fill=1
  private center=new T.Vector3()
  private water=false
  private lighting=-1
@@ -137,6 +139,7 @@ export class CardRig {
    this.bounds.getCenter(this.center)
    const size=this.bounds.getSize(new T.Vector3())
    this.extent=.5*1.09*Math.max(size.x,size.y)
+   this.fill=Math.max(size.x,size.y)>0?Math.min(1,size.y/Math.max(size.x,size.y)):1
   }
   const {center,extent}=this
   camera.left=center.x-extent;camera.right=center.x+extent

@@ -897,11 +897,12 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     return pending;
   }
 
-  function loadOpeningImage(url, scaleMode = 'linear') {
-    // Opening URLs belong only to this overlay. Its two selected textures have
+  function loadOpeningImage(url, scaleMode = 'linear', required = true) {
+    // Opening URLs belong only to this overlay. Its selected textures have
     // no icon/scene LRU category and retain the existing cache ownership.
+    // The scene for the other orientation is optional: it never blocks or fails the opening.
     if (scaleMode === 'linear') smoothImages.add(url);
-    return loadImage(url);
+    return loadImage(url, required);
   }
 
   async function retryOpeningResources() {
@@ -949,7 +950,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (developmentToolsEnabled) closeEstateDevelopmentPanel();
     endTaskGuide();
     offlineOpening = createLoadingScreen(app, {
-      preparedArt, markDirty, onComplete: cancelOfflineOpening,
+      preparedArt, load: loadOpeningImage, markDirty, onComplete: cancelOfflineOpening,
     });
     syncLinePreviews();
     root.eventMode = 'none';
@@ -1955,9 +1956,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // A map tap that opens something (a site, a line, the build menu, a chat or a move) while a page
   // or dialog is open first closes all of it, then runs as from the bare map. A dialog that keeps
   // itself open (a pending save) keeps the map action from running.
-  async function replaceWithMapAction(run) {
+  async function replaceWithMapAction(run?) {
     if (waiting || navigation?.returning) return;
-    if (current === homePage && !modal && !pendingModal) { run(); return; }
+    if (current === homePage && !modal && !pendingModal) { run?.(); return; }
     for (let shown = modal; shown; shown = shown.parentDialog) {
       if (!availableDialog(shown) || !shown.onClose) continue;
       if (await shown.onClose({ replace: true }) === false) return;
@@ -1978,6 +1979,19 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const run = mapActionAfterReturn;
     mapActionAfterReturn = undefined;
     if (run && !waiting && current === homePage && !modal && !pendingModal) run();
+  }
+
+  // A dialog has a drawer to go back to when a parent dialog, the page it was opened on or a recorded
+  // page lies under it, or when it has an earlier step of its own (canStepBack); ‹ goes back one level.
+  function dialogHasParent(shown) {
+    return Boolean(shown && (availableDialog(shown.parentDialog) || shown.ownerPage !== homePage ||
+      shown.parentPage?.epoch === navigationEpoch || shown.canStepBack?.()));
+  }
+
+  // × on a dialog closes the whole stack, its parent dialogs and pages included, back to the map.
+  // A dialog that refuses to close (a pending save or import) keeps everything open.
+  function closeAllDrawers() {
+    void replaceWithMapAction();
   }
 
   // A page has a drawer to go back to when it was opened from another page, or from a dialog that is
@@ -3589,13 +3603,17 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         const scene = Boolean(linePreview) || sceneKeys.has(id);
         const stacked = Boolean(strip) || width < 210 || scale() > 1.6;
         // A dialog of a line opened from the map puts its move button under the line's 3D view; the
-        // view is then at least wide enough for the button's icon and label.
+        // view is then at least wide enough for the button's icon and label. The view and the button
+        // form one block: the art box is the model's visible height (a flat fishpond fills only a band
+        // of its square card), so the button sits right under the model and the block centres as one.
         const move = linePreview && !strip && local.routeKey && local.lineMove?.kind === linePreview.kind &&
           local.lineMove.index === linePreview.index ? local.lineMove : undefined;
+        const moveFill = move ? lineFills.get(linePreview.kind + linePreview.index) ?? 1 : 1;
         const sideWidth = Math.floor(width * clamp(ratio, 0.16, 0.48));
         const artWidth = strip ? strip.width
           : stacked ? Math.min(width, 135) : move ? Math.max(sideWidth, Math.min(124, Math.floor(width * 0.4))) : sideWidth;
         const artHeight = strip ? artWidth / workshopVisuals.stage.width * workshopVisuals.stage.height
+          : move ? Math.max(1, Math.round(artWidth * moveFill))
           : Math.round(artWidth * (artAspect ?? (style === 'facility' || style === 'workshop' ? 1.08 : 1)));
         const artX = strip?.x ?? (stacked ? x + (width - artWidth) / 2 : x);
         const artTop = strip?.top ?? top;
@@ -3638,7 +3656,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         const imageWidth = artWidth - inset * 2;
         const imageHeight = artHeight - inset * 2;
         if (linePreview) {
-          const art = lineArt(viewport, parent, linePreview, artX + inset, artY + inset, imageWidth, imageHeight);
+          // With a move button the square card is centred on the visible band; its transparent rest overhangs.
+          const art = move ? lineArt(viewport, parent, linePreview, artX + inset, artY + artHeight / 2 - imageWidth / 2,
+            imageWidth, imageWidth, true)
+            : lineArt(viewport, parent, linePreview, artX + inset, artY + inset, imageWidth, imageHeight);
           if (move) buttonAt(parent, artX, artY + artHeight + 8, artWidth, moveHeight, move.label, move.run,
             { icon: move.icon, leadingIconSize: 26, compactLabel: true });
           if (strip) {
@@ -4816,12 +4837,24 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     markDirty();
   }
 
-  function lineArt(viewport, parent, line, x, y, width, height) {
+  // Visible share of each line's square 3D card, as last rendered (kind+index → 0..1).
+  const lineFills = new Map();
+  function noteLineFill(id, fill) {
+    const known = lineFills.get(id);
+    if (known !== undefined && Math.abs(known - fill) < 0.02) return;
+    lineFills.set(id, fill);
+    // Reported while a page may be mounting its previews; rebuild after this pass.
+    queueMicrotask(requestRender);
+  }
+
+  // watchFill: the caller lays out around the model's visible height and is rebuilt when it changes.
+  function lineArt(viewport, parent, line, x, y, width, height, watchFill = false) {
     const art = parent.addChild(new Container({ label: 'line-preview' }));
     art.eventMode = 'none';
     art.position.set(x, y);
     const key = [viewport.page, line.kind, line.index, width, height].join(':');
-    const slot = { key, art, line, box: new Rectangle(0, 0, width, height) };
+    const watch = watchFill ? (fill) => noteLineFill(line.kind + line.index, fill) : undefined;
+    const slot = { key, art, line, watch, box: new Rectangle(0, 0, width, height) };
     viewport.lines.add(slot);
     // scrollChoices destroys virtual tiles on scroll, independently of a page rebuild.
     art.once('destroyed', () => {
@@ -4838,7 +4871,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         !offlineOpening && state.tab === tab && state === (viewport.page ? locals[current] : modal);
       const cover = viewport.page && dialogDrawer?.settled && modalCover;
       for (const slot of viewport.lines) {
-        const { key, art, box, line } = slot;
+        const { key, art, box, line, watch } = slot;
         const view = liveLinePreviews.get(key);
         // Measure once after layout, including the centering offset of a tile's content.
         slot.start ??= body.toLocal({ x: 0, y: 0 }, art);
@@ -4856,7 +4889,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         const holder = art.addChild(view?.holder ?? new Container());
         holder.eventMode = 'none';
         if (view) view.slot = slot;
-        else liveLinePreviews.set(key, { slot, holder, cancel: estateMap.linePreview(holder, line, box) });
+        else liveLinePreviews.set(key, { slot, holder, cancel: estateMap.linePreview(holder, line, box, watch) });
         markDirty();
       }
     };
@@ -6077,7 +6110,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
 
   function topBar({ layer: parent, x, edge, top: y, width: w, header: height }, dialog?) {
-    const fill = dialog ? palette.green : palette.paper;
+    // Pages and dialogs share one header: green band, white title.
+    const fill = palette.green;
     // The header band starts at the panel's own left edge (off screen when docked on the left).
     const bandX = edge + 1;
     const bandWidth = x + w - 1 - bandX;
@@ -6090,15 +6124,17 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     // One line; a name wider than the room shrinks (single-line rule).
     const title = textNode(parent, name, titleX, y, titleRoom, {
       size: Math.min(30, 25 * scale()), align: 'center', weight: '850', wrap: false,
-      color: dialog ? palette.cream : palette.ink,
+      color: palette.cream,
     });
     title.y = y + (height - title.height) / 2;
-    // A page opened from another page returns to it; the close button closes the whole stack.
-    if (!dialog && (hasParentDrawer() || canStepBack())) {
-      buttonAt(parent, x + 6, y + (height - 48) / 2, 48, 48, t('common.back'), backToParentDrawer, { iconOnly: 'chevron-left' });
+    // A page or dialog opened from another one shows ‹, which returns one level; × always closes the
+    // whole stack back to the map.
+    if (dialog ? dialogHasParent(dialog) : hasParentDrawer() || canStepBack()) {
+      buttonAt(parent, x + 6, y + (height - 48) / 2, 48, 48, t('common.back'),
+        dialog ? closeDialog : backToParentDrawer, { iconOnly: 'chevron-left' });
     }
     buttonAt(parent, x + w - 54, y + (height - 48) / 2, 48, 48, t('common.close'),
-      dialog ? closeDialog : closePageDrawer, { iconOnly: 'close' });
+      dialog ? closeAllDrawers : closePageDrawer, { iconOnly: 'close' });
     if (developmentToolsEnabled && current === '设置' && world && !waiting && !status?.busy && !modal && !pendingModal) {
       const titleHit = inkGraphics();
       parent.addChild(titleHit);
