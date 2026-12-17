@@ -154,7 +154,7 @@ test('mining tech keeps the six water-sector budgets, prerequisites and combined
   assert.ok(!mining.some(({ key }) => key === 'miningResearch'));
   for (const { key, maxLevel } of mining.slice(0, 6)) assert.equal(maxLevel, key === 'miningYield' ? 200 : 50, key);
   // Task high research points are a fixed list, independent of the total technology cost.
-  assert.deepEqual({ ...taskResearchPointRewards }, { collection200: 500n, runs5: 200n });
+  assert.deepEqual({ ...taskResearchPointRewards }, { collection200: 500n, runs5: 200n, delegationTech: 15n });
   const world = fundedWorld();
   world.researchPoints = budget;
   world.tech.miningYield = 19;

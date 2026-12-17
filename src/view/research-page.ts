@@ -541,7 +541,9 @@ export function renderResearch(ui, readyTabs = researchReadyTabs(ui.w)) {
     local.tab = tab;
     delete local.linkedResearchItem;
     ui.refresh();
-  }, { keepScroll: true, sticky: true, style: 'segmented', indicatorTabs: readyTabs });
+  }, { keepScroll: true, sticky: true, style: 'segmented', indicatorTabs: readyTabs,
+    // Guide mark on the 经营改良 tab while it is not the selected tab.
+    guides: active === techTab ? undefined : { [techTab]: 'research.tab.tech' } });
   const efficiency = active === techTab;
   const quality = active === qualityTab;
   if (quality) {

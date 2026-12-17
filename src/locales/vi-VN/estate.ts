@@ -1,7 +1,5 @@
 // 越南语，覆盖全部越南语标签（vi）。
 export default {
-  // 用途：任务建筑上方的新手任务指引气泡，name 为任务名称（文字区约 116px，12px 字，单行缩小）｜上限：全角 9／半角 17（含任务名）
-  guideTask: 'Nhiệm vụ · {name}',
   // 用途：大地图行脚商上方气泡，远征已装货未出发时显示（文字区约 116px，12px 字，单行缩小）｜上限：全角 9／半角 17
   merchantCart: 'Đã chất hàng, chưa xuất phát!',
   mapWish: {

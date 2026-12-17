@@ -15,6 +15,7 @@ import help from './help.ts';
 import orders from './orders.ts';
 import merchant from './merchant.ts';
 import onboarding from './onboarding.ts';
+import playGuide from './playGuide.ts';
 import harbor from './harbor.ts';
 import game from './game.ts';
 import items from './items.ts';
@@ -29,6 +30,6 @@ export default {
   messages: {
     harbor,
     common, boot, save, nav, hud, language, estate, management, production, research,
-    managers, dialogue, help, orders, merchant, onboarding, game, items, subjects,
+    managers, dialogue, help, orders, merchant, onboarding, playGuide, game, items, subjects,
   },
 };

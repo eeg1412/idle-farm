@@ -546,8 +546,8 @@ test('per-technology costs use exact segment quotas, prerequisites and task scop
   const afterSale = objectives(world).guide;
   assert.equal(afterSale.length, 45);
   assert.equal(afterSale.filter(({ branch }) => branch).length, 28);
-  assert.deepEqual({ ...taskResearchPointRewards }, { collection200: 500n, runs5: 200n });
-  assert.equal(Object.values(taskResearchPointRewards).reduce((total, amount) => total + amount, 0n), 700n);
+  assert.deepEqual({ ...taskResearchPointRewards }, { collection200: 500n, runs5: 200n, delegationTech: 15n });
+  assert.equal(Object.values(taskResearchPointRewards).reduce((total, amount) => total + amount, 0n), 715n);
 });
 
 test('category cost curves keep levels 1 to 20 and match the frozen anchors, totals and group sums', () => {

@@ -5,12 +5,12 @@ import { localeTypography } from '../i18n/index.ts';
 const taskGuideArrowHeight = 3;
 
 export function taskGuide(parent: any, name: string, width: number, height: number, buildingTop: number, signBottom: number,
-  hudBottom: number, focused: boolean, fixedAbove = false) {
+  hudBottom: number, focused: boolean) {
   const span = Math.min(160, Math.round(width * 0.4));
   const margin = 4;
-  const center = fixedAbove ? parent.x : Math.max(margin + span / 2, Math.min(width - margin - span / 2, parent.x));
+  const center = Math.max(margin + span / 2, Math.min(width - margin - span / 2, parent.x));
   const aboveTop = buildingTop - taskGuideArrowHeight - height;
-  const below = !fixedAbove && aboveTop < hudBottom;
+  const below = aboveTop < hudBottom;
   const top = below ? signBottom + taskGuideArrowHeight : aboveTop;
   const guide = parent.addChild(new Container({ label: 'estate-guide-task' }));
   guide.position.set(center - parent.x, top - parent.y);
@@ -41,14 +41,5 @@ export function taskGuide(parent: any, name: string, width: number, height: numb
   // One line; shrinks to the bubble, no smaller than a quarter of its size.
   const fit = Math.min(1, Math.max(0.25, (span - 12) / caption.width));
   caption.scale.set(fit);
-  // The fixed bubble travels with its parent, including when only one edge remains in view.
-  if (fixedAbove) return {
-    layer: guide,
-    get left() { return parent.x - span / 2; },
-    get right() { return parent.x + span / 2; },
-    get top() { return parent.y + guide.y; },
-    get bottom() { return parent.y + guide.y + height; },
-    get tip() { return parent.y + guide.y + height + taskGuideArrowHeight; },
-  };
   return { layer: guide, left: center - span / 2, right: center + span / 2, top, bottom: top + height };
 }

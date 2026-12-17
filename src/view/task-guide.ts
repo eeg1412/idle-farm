@@ -1,10 +1,18 @@
 import { catalog } from '../game/world.ts';
 import { activeGuideTask } from '../game/objectives.ts';
-import { techDefinitions, techOffer } from '../game/advancement.ts';
+import { techOffer } from '../game/advancement.ts';
+import { orderGuideTarget, playGuideTarget } from '../game/play-guides.ts';
+import { t } from '../i18n/index.ts';
+import { itemName } from '../i18n/game-text.ts';
+import { pageLabel } from '../i18n/nav-text.ts';
+import { managerPages } from './manager-page.ts';
 
-// Deep-button guide chains for starter and branch tasks (docs/ui/pages/tasks.md#前往演出).
-// A chain lists guide marks from the final button back to the shallowest step; the view lights
-// the first mark that is on screen. Marks are the frozen keys the pages put on their controls.
+// Deep-button guide chains built from the action templates of the play guide
+// (docs/tasks/2026-12-17-guided-play.md §5). Lessons and the task cards' 「前往」 share them.
+// A chain is a GuideStep[] { mark, tip, params?, slider?, gate? } listed from the final button back
+// to the shallowest step; the view lights the first step whose mark is on screen. Marks are the
+// frozen keys the pages put on their controls (§15.4), tips the bubble line keys of §9.4, and
+// params already hold the display text the line substitutes.
 
 const isMixedProduct = (item) => item?.kind.startsWith('P') && item.sources.length >= 2;
 const itemIds = Object.keys(catalog.items);
@@ -30,12 +38,51 @@ const upgradeTasks = {
   stationUpgrade: ['I', 'P'],
 };
 const pageKinds = { 田地: 'C', 畜牧: 'L', 鱼塘: 'F', 矿洞: 'M', 料坊: 'I', 工房: 'P' };
+const kindPages = Object.fromEntries(Object.entries(pageKinds).map(([page, kind]) => [kind, page]));
+const productionPages = Object.keys(pageKinds);
 // Tasks whose own destination is the warehouse; any other task there came by 「前往出货」.
-const warehouseTasks = new Set(['reserveStock', 'firstSale']);
+const warehouseTasks = new Set(['reserveStock', 'firstSale', 'marketSale']);
 // Tasks whose own destination is the research page; any other task there waits for a draw.
 const researchTasks = new Set(['firstTech', 'delegationTech']);
+const orderTasks = { firstOrder: false, firstChallenge: true };
+const capsuleTasks = new Set(['firstCapsule']);
+
+// Map site of each page that has a building on the estate map (canvas-ui.ts estateDestinations).
+const pageSites = {
+  田地: 'field', 畜牧: 'livestock', 鱼塘: 'fish', 矿洞: 'mine', 料坊: 'processing', 工房: 'refining',
+  仓库: 'warehouse', 订单中心: 'orders', 研究: 'research', 经营: 'operations', 任务: 'tasks', 行脚商: 'merchant',
+};
+// Guiding role of each lesson (§3.1).
+const lessonRoles = {
+  field: 'field', processing: 'processing', refining: 'refining', orders: 'orders', upgrade: 'field',
+  livestock: 'livestock', fish: 'fish', mine: 'mine', capsule: 'tasks', expedition: 'merchant',
+  merchantTrade: 'merchant', market: 'warehouse', tech: 'research', sellFarm: 'estate',
+};
+// Destination page of each lesson; capsule follows its target kinds (lessonPage).
+const lessonPages = {
+  field: '田地', upgrade: '田地', processing: '料坊', refining: '工房', orders: '订单中心',
+  livestock: '畜牧', fish: '鱼塘', mine: '矿洞', expedition: '行脚商', merchantTrade: '行脚商',
+  market: '仓库', tech: '研究', sellFarm: '经营',
+};
+const productionLessons = new Set(['field', 'processing', 'refining', 'livestock', 'fish', 'mine']);
 
 const slotsOf = (world, kind) => world.facilities[kind] ?? world.stations[kind] ?? [];
+const isWorkshop = (kind) => kind === 'I' || kind === 'P';
+const step = (mark, tip, extra: any = {}) => ({ mark, tip, ...extra });
+
+// Button captions as production-pages.ts draws them (assignmentLabel, purchaseLabel).
+function assignmentKey(kind, occupied) {
+  if (isWorkshop(kind)) return occupied ? 'recipeReplace' : 'recipeChoose';
+  if (kind === 'C') return occupied ? 'cropReplace' : 'cropSow';
+  if (kind === 'M') return occupied ? 'mineReplace' : 'mineStart';
+  return occupied ? 'stockReplace' : 'stockStart';
+}
+const assignmentLabel = (kind, occupied) => t('production.assign.' + assignmentKey(kind, occupied));
+const purchaseLabel = (kind) => isWorkshop(kind)
+  ? t('production.purchase.station', { place: t('production.stationName.' + kind) })
+  : t('production.purchase.' + kind);
+// A line card shows 「换种」 and the like once it has a recipe or a running batch.
+const occupiedSlot = (slot) => Boolean(slot?.batch?.id ?? slot?.recipe);
 
 function highestSlot(world, kinds) {
   let best = null;
@@ -48,27 +95,57 @@ function highestSlot(world, kinds) {
   return best;
 }
 
+// §5.3 purchase, ending on the map placement panel's 「确认放置」.
+function purchaseSteps(kind) {
+  return [
+    step('map.confirmPlace', 'place'),
+    step('confirm.purchase', 'pick'),
+    step('purchase.' + kind, 'buy', { params: { buy: purchaseLabel(kind) } }),
+  ];
+}
+
+const choiceStep = (target) => step('choice.' + target, 'choice', { params: { item: itemName(target) } });
+
+// §5.2 on a known slot: open the line card, press its assignment button, pick the target.
+function assignChain(world, kind, index, target) {
+  const occupied = occupiedSlot(slotsOf(world, kind)[index]);
+  const slot = 'slot.' + kind + '.' + index;
+  return [
+    choiceStep(target),
+    step(slot + (occupied ? '.switch' : '.assign'), 'assign', { params: { action: assignmentLabel(kind, occupied) } }),
+    step(slot + '.open', 'open'),
+  ];
+}
+
+// §5.2 after §5.3: buy a line, place it, pick the target in the choice that opens by itself.
+const buyThenAssignChain = (kind, target) => [choiceStep(target), ...purchaseSteps(kind)];
+
 function productionChain(world, kind, target, focus) {
   if (!target || !world.unlocked.includes(target)) return null;
   const slots = slotsOf(world, kind);
-  // Without a slot of this kind the first step is buying one.
-  if (!slots.length) return ['confirm.purchase', 'purchase.' + kind];
+  if (!slots.length) return buyThenAssignChain(kind, target);
   if (slots.some((slot) => slot.recipe === target)) return null;
   let index = slots.findIndex((slot) => !slot.recipe);
   if (index < 0) index = Number.isInteger(focus?.slot) && slots[focus.slot] ? focus.slot : 0;
-  const slot = 'slot.' + kind + '.' + index;
-  return ['choice.' + target, slot + '.assign', slot + '.switch', slot + '.open'];
+  return assignChain(world, kind, index, target);
 }
 
 function firstSwitchChain(world) {
   const target = itemIds.find((id) => id !== 'C01' && catalog.items[id].kind === 'C' && world.unlocked.includes(id));
   if (!target) return null;
   const slots = slotsOf(world, 'C');
+  if (slots.some((slot) => slot.recipe === target)) return null;
   const planted = slots.findIndex((slot) => slot.recipe === 'C01');
-  if (planted >= 0) return ['choice.' + target, 'slot.C.' + planted + '.switch', 'slot.C.' + planted + '.open'];
+  if (planted >= 0) return assignChain(world, 'C', planted, target);
   const empty = slots.findIndex((slot) => !slot.recipe);
-  if (empty >= 0) return ['choice.' + target, 'slot.C.' + empty + '.assign', 'slot.C.' + empty + '.open'];
+  if (empty >= 0) return assignChain(world, 'C', empty, target);
   return null;
+}
+
+// §5.5.
+function upgradeSteps(kind, index) {
+  const slot = 'slot.' + kind + '.' + index;
+  return [step('confirm.upgrade', 'confirmUpgrade'), step(slot + '.upgrade', 'upgrade'), step(slot + '.open', 'open')];
 }
 
 function upgradeChain(world, kinds, focus) {
@@ -79,18 +156,110 @@ function upgradeChain(world, kinds, focus) {
     if (!best) return null;
     ({ kind, index } = best);
   }
-  const slot = 'slot.' + kind + '.' + index;
-  return ['confirm.upgrade', slot + '.upgrade', slot + '.open'];
+  return upgradeSteps(kind, index);
 }
 
+// §5.4: open the target card, then its 「立即交付」 or 「交付」; 「接受」 leads on to the same card's
+// 「交付」.
+function orderChain(target) {
+  if (!target?.orderId) return null;
+  const order = 'order.' + target.orderId;
+  const open = step(order + '.open', 'openOrder');
+  if (target.step === 'deliverNow') return [step(order + '.deliverNow', 'deliverNow'), open];
+  if (target.step === 'deliver') return [step(order + '.deliver', 'deliver'), open];
+  if (target.step === 'accept') return [step(order + '.deliver', 'deliver'), step(order + '.accept', 'accept'), open];
+  return null;
+}
+
+// The capsule kind a chain works on: the production page's own kind when it is among the
+// accelerable kinds, otherwise the first of them.
+function capsuleKind(target, page) {
+  const kinds = target?.kinds ?? [];
+  const own = pageKinds[page];
+  return own && kinds.includes(own) ? own : kinds[0];
+}
+
+// §5.6.
+function capsuleChain(kind) {
+  if (!kind) return null;
+  const params = { place: t('production.capsuleCategory.' + kind) };
+  return [
+    step('capsule.confirm', 'confirmAccelerate', { params }),
+    step('capsule.' + kind, 'accelerate', { params }),
+  ];
+}
+
+// §5.7. The selected tab and route carry no mark, so they drop out by themselves.
+function expeditionChain(target) {
+  if (!target) return null;
+  const tab = step('merchant.tab.expedition', 'tabExpedition', { gate: true });
+  if (target.step === 'claim') return [step('expedition.claim', 'claim'), tab];
+  if (target.step !== 'start') return null;
+  return [
+    step('expedition.startConfirm', 'startConfirm'),
+    step('expedition.start', 'start'),
+    step('expedition.autoLoad', 'autoLoad'),
+    step('expedition.route.' + (target.route ?? 'suburb'), 'route', { gate: true }),
+    tab,
+  ];
+}
+
+// §5.8.
+const merchantSellChain = () => [
+  step('merchant.sell.confirm', 'confirmSell'),
+  step('merchant.sell.amount', 'amount', { slider: true }),
+  step('merchant.sell.button', 'chooseAmount'),
+  step('merchant.tab.sell', 'tabSell', { gate: true }),
+];
+
+// §5.9: the first in-stock row's 「出售」.
+const warehouseSaleChain = () => [
+  step('sale.confirm', 'confirmSale'),
+  step('sale.amount', 'amount', { slider: true }),
+  step('warehouse.sell', 'sell'),
+];
+
+// §5.10. The warehouse lists stock in catalog order under its default 「全部」 filters, so the
+// first of the target's items (catalog order) is the first match in that order.
+function marketSaleChain(target) {
+  const item = target?.items?.[0];
+  if (!item) return null;
+  return [
+    step('sale.confirm', 'confirmSale'),
+    step('sale.amount', 'amount', { slider: true }),
+    step('warehouse.sell.' + item, 'sell', { params: { item: itemName(item) } }),
+    step('warehouse.filter.all', 'filterAll'),
+    step('market.close', 'closeMarket'),
+    step('warehouse.market', 'market', { gate: true }),
+  ];
+}
+
+// §5.11.
+const reserveChain = () => [step('item.reserve', 'reserve'), step('warehouse.detail', 'detail')];
+
+// §5.12; null once the node is maxed or its next level is beyond the advanced research points.
+function techChain(world, key = 'delegation') {
+  const offer = techOffer(world, key);
+  if (!offer || offer.maxed || !offer.affordable) return null;
+  return [
+    step('confirm.tech', 'confirmTech'),
+    step('tech.' + key, 'node'),
+    step('research.filterReady', 'filterReady', { gate: true }),
+    step('research.tab.tech', 'tabTech', { gate: true }),
+  ];
+}
+
+// §5.13: the chain ends when the farm-sale page opens; the sale itself is the player's call.
+const farmSaleChain = () => [step('farmSale.open', 'sellFarmEntry')];
+
 // The guide chain of `taskId` on `page` (the page the task's 「前往」 reached), `focus` being that
-// navigation's { tab, id, slot, source }. Null when the task has no deep-button guide there.
+// navigation's { tab, id, slot, source }. Null when the task has no deep-button guide there (§5.14).
 export function taskGuideChain(world, taskId, page, focus = {}) {
   if (!world) return null;
   if (page === '仓库') {
-    if (taskId === 'marketSale') return null;
-    if (taskId === 'reserveStock') return ['item.reserve', 'warehouse.detail'];
-    return ['warehouse.sell'];
+    if (taskId === 'marketSale') return marketSaleChain(playGuideTarget(world, 'market'));
+    if (taskId === 'reserveStock') return reserveChain();
+    return warehouseSaleChain();
   }
   if (warehouseTasks.has(taskId)) return null;
   // A locked item sends the task to research, where 「研究一次」 is in view.
@@ -102,16 +271,88 @@ export function taskGuideChain(world, taskId, page, focus = {}) {
     return productionChain(world, kind, id, focus);
   }
   if (taskId === 'firstSwitch') return firstSwitchChain(world);
-  if (Object.hasOwn(purchaseTasks, taskId)) return ['confirm.purchase', 'purchase.' + purchaseTasks[taskId]];
+  if (Object.hasOwn(purchaseTasks, taskId)) return purchaseSteps(purchaseTasks[taskId]);
   if (Object.hasOwn(upgradeTasks, taskId)) return upgradeChain(world, upgradeTasks[taskId], focus);
-  if (taskId === 'newFarm') return activeGuideTask(world) ? null : ['farmSale.confirm', 'farmSale.open'];
-  if (taskId === 'firstTech') {
-    const ready = techDefinitions.find(({ key }) => {
-      const offer = techOffer(world, key);
-      return offer?.eligible && offer.affordable;
-    });
-    return ready ? ['confirm.tech', 'tech.' + ready.key] : null;
+  if (Object.hasOwn(orderTasks, taskId)) return orderChain(orderGuideTarget(world, orderTasks[taskId]));
+  // The task lights the 「加速」 of the production page it reached, when that kind is accelerable.
+  if (capsuleTasks.has(taskId)) {
+    const kind = pageKinds[page];
+    const target: any = playGuideTarget(world, 'capsule');
+    return kind && target?.kinds?.includes(kind) ? capsuleChain(kind) : null;
   }
-  if (taskId === 'delegationTech') return ['confirm.tech', 'tech.delegation'];
+  // Without a departure or a reward to claim the task keeps its spoken guidance only.
+  if (taskId === 'firstExpedition') return expeditionChain(playGuideTarget(world, 'expedition'));
+  if (taskId === 'merchantTrade') return playGuideTarget(world, 'merchantTrade') ? merchantSellChain() : null;
+  // Before the starter line is done the task keeps its spoken guidance only.
+  if (taskId === 'newFarm') return activeGuideTask(world) ? null : farmSaleChain();
+  if (researchTasks.has(taskId)) return techChain(world);
   return null;
+}
+
+// The page segment of lesson `lessonId` for `target` (play-guides.ts playGuideTarget), `page`
+// being the page the segment runs on. Null without a target.
+export function lessonGuideChain(world, lessonId, target, page) {
+  if (!world || !target) return null;
+  if (productionLessons.has(lessonId)) {
+    const { kind, slot, item } = target;
+    if (!kind || !item) return null;
+    if (slot == null) return buyThenAssignChain(kind, item);
+    if (!slotsOf(world, kind)[slot]) return null;
+    return assignChain(world, kind, slot, item);
+  }
+  switch (lessonId) {
+    case 'orders': return orderChain(target);
+    case 'upgrade': return Number.isInteger(target.slot) ? upgradeSteps(target.kind ?? 'C', target.slot) : null;
+    case 'capsule': return capsuleChain(capsuleKind(target, page));
+    case 'expedition': return expeditionChain(target);
+    case 'merchantTrade': return merchantSellChain();
+    case 'market': return marketSaleChain(target);
+    case 'tech': return techChain(world, target.key ?? 'delegation');
+    case 'sellFarm': return farmSaleChain();
+    default: return null;
+  }
+}
+
+// Role that guides the lesson (§3.1); capsule is 'tasks'.
+export function lessonRole(lessonId) {
+  return lessonRoles[lessonId];
+}
+
+// The lesson's destination page. Capsule goes to the production page of its target kinds: the
+// current page when it is a production page of one of them, otherwise the first kind's page.
+export function lessonPage(lessonId, target, currentPage?) {
+  if (lessonId === 'capsule') {
+    const kinds = target?.kinds ?? [];
+    const own = pageKinds[currentPage];
+    if (own && kinds.includes(own)) return currentPage;
+    return kindPages[kinds[0]] ?? kindPages.C;
+  }
+  return lessonPages[lessonId];
+}
+
+// The ask and lead line key (play-guide-text.ts playGuideTalk).
+export function lessonTalkKey(lessonId, target) {
+  if (lessonId === 'orders') return target?.step === 'accept' ? 'ordersAccept' : 'ordersDeliver';
+  if (lessonId === 'expedition') return target?.step === 'claim' ? 'expeditionClaim' : 'expeditionStart';
+  return lessonId;
+}
+
+// The map segment: the destination page's building and its bubble line.
+export function lessonMapStep(lessonId, target) {
+  const page = lessonPage(lessonId, target);
+  return { site: pageSites[page], tip: 'building', params: { building: pageLabel(page) } };
+}
+
+// Pages that are trigger scenes of the lesson besides the estate map (§3.1).
+export function lessonTriggerPages(lessonId) {
+  if (lessonId === 'capsule') return [...productionPages];
+  const page = lessonPages[lessonId];
+  return page ? [page] : [];
+}
+
+// Role that speaks a task's 「前往」 on `page` (§7 step 2): the capsule template's task speaks
+// for the tasks role, every other task for the page's role.
+export function taskGuideRole(taskId, page) {
+  if (capsuleTasks.has(taskId)) return 'tasks';
+  return managerPages[page];
 }

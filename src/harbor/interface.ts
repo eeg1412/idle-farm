@@ -72,7 +72,8 @@ export function harborFactory(){
     if(!cell.visible)scene.focus(b.x,b.z)
     opts.onOpen(id)
    })
-   let guide,guideSignature='',bounds
+   // full: the building's own box lies wholly in the map view (below the HUD); guided play moves the camera otherwise.
+   let guide,guideSignature='',bounds,full=false
    function position(){
     const signal=b.signal
     const testing=development&&(previewSite==='all'||previewSite===id)
@@ -103,30 +104,26 @@ export function harborFactory(){
     focus.visible=focused
     if(focused)focus.clear().roundRect(-radius,top-y,2*radius,bottom-top,6)
       .stroke({color:0xfff0a9,width:2})
-    const fixedAbove=id==='tasks'
-    const name=fixedAbove&&presentation.guideTaskName?t('estate.guideTask',{name:presentation.guideTaskName}):
-      id==='merchant'?presentation.merchantGuide:undefined
-    const key=fixedAbove ? (name&&!edit?[name,focused,top-y].join('|'):'') :
-      (name&&cell.visible?[name,focused,x,top,bottom,y].join('|'):'')
+    // Only the merchant shows a guide bubble; the task house has no current-task bubble.
+    const name=id==='merchant'?presentation.merchantGuide:undefined
+    const key=name&&cell.visible?[name,focused,x,top,bottom,y].join('|'):''
     if(guideSignature!==key){
      guide?.layer.destroy({children:true})
-     guide=key?taskGuide(cell,name,W,gh,top,bottom,hudBottom,focused,fixedAbove):undefined
+     guide=key?taskGuide(cell,name,W,gh,top,bottom,hudBottom,focused):undefined
      guideSignature=key
     }
-    if(fixedAbove&&guide&&guide.left<W&&guide.right>0&&guide.top<H&&guide.tip>0)cell.visible=true
+    full=cell.visible&&x-radius>=0&&x+radius<=W&&top>=hudBottom&&bottom<=H
     bounds={left:Math.max(0,Math.min(x-radius,guide?.left??W)),
      right:Math.min(W,Math.max(x+radius,guide?.right??0)),
-     top:Math.max(fixedAbove&&guide?0:hudBottom,Math.min(top,guide?.top??H)),
+     top:Math.max(hudBottom,Math.min(top,guide?.top??H)),
      bottom:Math.min(H,Math.max(bottom,guide?.bottom??0))}
     bind(cell.visible?bounds:{left:0,top:0,right:0,bottom:0})
    }
-   return {id,cell,position,get bounds(){return bounds},
+   return {id,cell,position,get bounds(){return bounds},get full(){return full},
     hit(x,y){
-     return cell.visible&&guide&&x>=guide.left&&x<=guide.right&&y>=guide.top&&
-      (y<=guide.bottom||(id==='tasks'&&y<=guide.tip&&Math.abs(x-cell.x)<=5))
+     return cell.visible&&guide&&x>=guide.left&&x<=guide.right&&y>=guide.top&&y<=guide.bottom
     }}
   })
-  const taskHint=pins.find(pin=>pin.id==='tasks')
   const outputs=mountProductionFloats(parent,scene,opts.managerWish,hudBottom)
   const wishes=mountEstateManagerWish(parent,{width:W,...opts.managerWish})
   const roaming={forEachIdleOutdoors(visit,has,delay=0){
@@ -258,14 +255,13 @@ export function harborFactory(){
    else opts.toast(t(pending?'harbor.placed':'harbor.moved'))
    return true
   }
-  function tap(x:number,y:number,startedOnTask:boolean,held:boolean){
+  function tap(x:number,y:number,held:boolean){
    if(gate()||(development&&demo))return
    // A move in progress stays as it is while a page or dialog is open.
    if(edit&&covered())return
    const bubble=y>=hudBottom&&wishes.bubbleAt(x,y)
    if(!edit&&bubble){takeOver(()=>opts.onManagerTap(bubble));return}
-   if(!edit&&taskHint?.hit(x,y)){takeOver(()=>opts.onOpen('tasks'));return}
-   if(startedOnTask||y<hudBottom)return
+   if(y<hudBottom)return
    const hint=pins.find(p=>p.hit(x,y))
    if(!edit&&hint){takeOver(()=>opts.onOpen(hint.id));return}
    const pick:any=scene.pick(x,y)
@@ -311,11 +307,10 @@ export function harborFactory(){
    if(gate())return
    if(!pointers.size)skip=false
    const pos=coords(e)
-   const onTask=taskHint?.hit(pos.x,pos.y)
-   pointers.set(e.pointerId,{start:pos,at:pos,onTask,down:e.timeStamp});surface.cursor='grabbing'
+   pointers.set(e.pointerId,{start:pos,at:pos,down:e.timeStamp});surface.cursor='grabbing'
    if(pointers.size>1){skip=true;stopTimer();return}
-   if(!edit&&!onTask&&pos.y>hudBottom&&!(development&&demo))longPress=setTimeout(()=>{
-    if(gate()||edit||skip||!pointers.has(e.pointerId)||taskHint?.hit(pos.x,pos.y))return
+   if(!edit&&pos.y>hudBottom&&!(development&&demo))longPress=setTimeout(()=>{
+    if(gate()||edit||skip||!pointers.has(e.pointerId))return
     const hit:any=scene.pick(pos.x,pos.y)
     // A long press moves a line or a decoration alike.
     if(hit.type==='line'){skip=true;const {kind,index}=hit.p;takeOver(()=>startMove(kind,index))}
@@ -346,7 +341,7 @@ export function harborFactory(){
     surface.cursor='grab'
     if(!skip&&!cancelled){
      const v=coords(e)
-     tap(v.x,v.y,pointer.onTask,e.timeStamp-pointer.down>=longPressMs)
+     tap(v.x,v.y,e.timeStamp-pointer.down>=longPressMs)
     }
    }
   }
@@ -443,7 +438,16 @@ export function harborFactory(){
    }:{}),
    invalidateLiveScenes(){scene.flag=true},
    retryFailedAssets(keys){surprise.retryFailedAssets(keys)},
-   siteBounds(id){return pins.find(p=>p.id===id)?.bounds}
+   siteBounds(id){return pins.find(p=>p.id===id)?.bounds},
+   // Guided play's map step: a building not wholly in view first brings the camera to it. Returns
+   // its on-screen bounds, or undefined when it still does not show.
+   revealSite(id){
+    const pin=pins.find(p=>p.id===id),b=scene.buildings.find(b=>b.id===id)
+    if(!pin||!b)return undefined
+    if(!pin.full){scene.focus(b.x,b.z);position();markDirty()}
+    const r=pin.bounds
+    return pin.cell.visible&&r&&r.right>r.left&&r.bottom>r.top?r:undefined
+   }
   }
  }
 }

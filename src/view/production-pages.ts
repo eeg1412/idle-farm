@@ -969,7 +969,8 @@ function accelerate(ui, kind) {
         state.pending = false;
         if (dlg.isActive()) dlg.refresh();
       }
-    }, state.pending || !usable, undefined, state.pending ? undefined : capsuleReason(dlg.w, kind));
+    }, state.pending || !usable, undefined, state.pending ? undefined : capsuleReason(dlg.w, kind),
+      state.pending || !usable ? undefined : 'capsule.confirm');
   });
 }
 
@@ -977,8 +978,10 @@ function capsuleFooter(ui, kind, quote, purchase) {
   return (footer) => {
     const price = quote.atLimit ? t('production.purchase.full') : t('management.units.coins', { amount: compact(quote.cost) });
     footer.row(placeName(kind) + ' ' + lineCapacity(quote), price, { compact: true, noWrap: true });
+    const usable = capsuleUsable(ui.w, kind);
     footer.buttons([
-      { label: t('production.capsule.accelerate'), tone: 'plain', disabled: !capsuleUsable(ui.w, kind), reason: capsuleReason(ui.w, kind), onClick: () => accelerate(ui, kind) },
+      { label: t('production.capsule.accelerate'), tone: 'plain', disabled: !usable, reason: capsuleReason(ui.w, kind), onClick: () => accelerate(ui, kind),
+        ...(usable && { guide: 'capsule.' + kind }) },
       { tone: 'gold', ...purchase },
     ], { style: 'production' });
   };

@@ -1,5 +1,6 @@
-import { Container, Graphics, Rectangle, Sprite, Texture } from '../gl-ui/index.ts';
-import { createManagerSpeechQueue } from './manager-speech.ts';
+import { CanvasTextMetrics, Container, Graphics, Rectangle, Sprite, Texture, TextStyle } from '../gl-ui/index.ts';
+import { localeTypography } from '../i18n/index.ts';
+import { createManagerSpeechQueue, fitManagerSpeech } from './manager-speech.ts';
 
 // Shared by the new-estate introduction and the task page's explanations: a manager rises
 // from the bottom of the dialogue area and types fixed lines in a bubble above the head.
@@ -145,6 +146,102 @@ export function createOnboardingSpeech({ role = 'tasks', gender, lines }) {
   };
 }
 
+// The small bubble beside a lit ring (guided play): one line that starts typing at once (no
+// rise), at the manager typing pace and typing-sound rhythm. Taps never change it, so the ring
+// can be tapped while it types; once typed in full it stays. 「」 terms show in red.
+export function createGuideTip({ role = 'tasks', gender, text }: any) {
+  let line;
+  if (typeof text === 'string' && text) {
+    // The banner queue supplies glyph segmentation and the 「」 red emphasis ranges.
+    const queue = createManagerSpeechQueue(role, gender);
+    queue.select({ text, expression: 'smile', emphasis: quotedTerms(text) });
+    line = queue.line;
+  }
+  let shown = 0;
+  let typedMs = 0;
+  let lastTick;
+  return {
+    role, gender,
+    get line() { return line; },
+    get shown() { return shown; },
+    get typed() { return !line || shown >= line.glyphs.length; },
+    pause() { lastTick = undefined; },
+    update(now) {
+      const elapsed = lastTick === undefined ? 0 : Math.max(0, now - lastTick);
+      lastTick = now;
+      const result = { reveal: false, audible: false };
+      if (!line || shown >= line.glyphs.length) return result;
+      typedMs += elapsed;
+      const next = Math.min(line.glyphs.length, Math.floor(typedMs / glyphIntervalMs));
+      if (next !== shown) {
+        result.audible = line.glyphs.slice(shown, next).some(({ text: glyph, order }) => order % 3 === 0 && /\S/u.test(glyph));
+        shown = next;
+        result.reveal = true;
+      }
+      return result;
+    },
+  };
+}
+
+// Small-bubble geometry (logical pixels): 14px words in at most 2 lines; the portrait is as tall
+// as the two-line text area. The bubble, portrait included, is at most 240 wide.
+const tipFontSize = 14;
+const tipTextHeight = Math.ceil(tipFontSize * 1.36) * 2 + 2;
+const tipPadX = 10;
+const tipPadY = 7;
+const tipAvatarGap = 8;
+const tipMaxWidth = 240;
+// Clearance around the ring and the arrow (and the dialog in `avoid`), and the side margin to the
+// safe area's left and right edges.
+const tipClearance = 8;
+const tipEdge = 6;
+
+const expandRect = (r, by) => ({ left: r.left - by, top: r.top - by, right: r.right + by, bottom: r.bottom + by });
+const rectsOverlap = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+
+// Places a w×h bubble by guided-play §6.3: the first position that stays clear of the forbidden
+// zones (ring and arrow, each with 8px clearance), out of `avoid`, and wholly inside `safe`.
+function placeGuideTip({ w, h, safe, ring, arrow, arrowAbove, avoid }) {
+  const ringZone = expandRect(ring, tipClearance);
+  const arrowZone = expandRect(arrow, tipClearance);
+  const centerX = (ring.left + ring.right) / 2;
+  const centerY = (ring.top + ring.bottom) / 2;
+  const box = (x, y) => ({ left: x, top: y, right: x + w, bottom: y + h });
+  const clampX = (x) => Math.max(safe.left + tipEdge, Math.min(safe.right - tipEdge - w, x));
+  const clampY = (y) => Math.max(safe.top, Math.min(safe.bottom - h, y));
+  const fits = (r) => r.left >= safe.left && r.right <= safe.right && r.top >= safe.top && r.bottom <= safe.bottom &&
+    !rectsOverlap(r, ringZone) && !rectsOverlap(r, arrowZone) && !(avoid && rectsOverlap(r, avoid));
+  // Above or below `from`, centered on the ring and clamped; past the dialog when it would overlap it.
+  const vertical = (below, from) => {
+    const x = clampX(centerX - w / 2);
+    let y = below ? from : from - h;
+    if (avoid && rectsOverlap(box(x, y), avoid)) y = below ? avoid.bottom + tipClearance : avoid.top - tipClearance - h;
+    return box(x, y);
+  };
+  // Left or right of the ring, centered on it vertically and clamped; past the dialog likewise.
+  const beside = (right) => {
+    const y = clampY(centerY - h / 2);
+    let x = right ? ringZone.right : ringZone.left - w;
+    if (avoid && rectsOverlap(box(x, y), avoid)) x = right ? avoid.right + tipClearance : avoid.left - tipClearance - w;
+    return box(x, y);
+  };
+  const candidates = [
+    // 1. The ring's other side from the arrow.
+    arrowAbove ? vertical(true, ringZone.bottom) : vertical(false, ringZone.top),
+    // 2. The arrow's side, beyond the arrow: the arrow sits between the ring and the bubble.
+    arrowAbove ? vertical(false, arrowZone.top) : vertical(true, arrowZone.bottom),
+    // 3. Left of the ring, then right.
+    beside(false),
+    beside(true),
+  ];
+  const found = candidates.find(fits);
+  if (found) return found;
+  // 4. Centered at the top or the bottom of the safe area, whichever is farther from the ring's center.
+  const x = safe.left + (safe.right - safe.left - w) / 2;
+  const top = centerY - safe.top >= safe.bottom - centerY;
+  return box(x, top ? safe.top : safe.bottom - h);
+}
+
 function bubblePath(g, x, y, width, height, tailX) {
   const right = x + width;
   const bottom = y + height;
@@ -169,9 +266,14 @@ function arrowShape(g, fill, stroke) {
 // Optional `extra` adds content inside the bubble below the words: `measure(width)` returns
 // its height, and `draw(container, x, y, width, height)` fills an interactive container that
 // shows together with the bubble. The bubble is sized for it from the start.
+// Optional `tip` ({ state: createGuideTip(...), requestAvatar(mount), avatarAspect }) draws, when
+// there is a spotlight and no session, a small bubble beside the ring: the speaker's portrait
+// (cover-cropped to `avatarAspect` = height / width) on the left and `state.line` typed by `caption`
+// on the right. It takes no input. Its place is computed on every mount (placeGuideTip), out of the
+// `avoid` rectangle (the ring's dialog) and inside the safe area, which `insetBottom` also bounds.
 export function mountOnboardingOverlay(parent, {
-  width, height, insetTop = 0, insetLeft = 0, insetRight = 0, managerMaxWidth = width, session, spotlight, dim = 0,
-  art, referenceArt = art, requestPortrait, caption, colors, onTap, markDirty, extra,
+  width, height, insetTop = 0, insetLeft = 0, insetRight = 0, insetBottom = 0, managerMaxWidth = width, session, spotlight, dim = 0,
+  art, referenceArt = art, requestPortrait, caption, colors, onTap, markDirty, extra, tip, avoid,
 }: any) {
   const layer = parent.addChild(new Container({ label: 'onboarding-overlay' }));
   layer.eventMode = 'static';
@@ -274,6 +376,72 @@ export function mountOnboardingOverlay(parent, {
     }
   }
 
+  let tipState;
+  let tipReveal: any = () => false;
+  if (hole && !figure && tip?.state?.line && caption) {
+    tipState = tip.state;
+    const tipLayer = layer.addChild(new Container({ label: 'onboarding-tip' }));
+    tipLayer.eventMode = 'none';
+    tipLayer.interactiveChildren = false;
+    const safe = { left: insetLeft, top: insetTop, right: width - insetRight, bottom: height - insetBottom };
+    const avatarHeight = tipTextHeight;
+    const avatarWidth = Math.round(avatarHeight / (tip.avatarAspect > 0 ? tip.avatarAspect : 1.12));
+    // Narrow safe areas shrink the bubble to their width.
+    const maxBubbleWidth = Math.min(tipMaxWidth, safe.right - safe.left - tipEdge * 2);
+    const maxTextWidth = Math.max(1, maxBubbleWidth - tipPadX * 2 - avatarWidth - tipAvatarGap);
+    // The same font and fitting as `caption` (managerCaption) to shrink the bubble to its words.
+    const { fontFamily } = localeTypography();
+    const styles = new Map();
+    const measure = (text, size) => {
+      if (!styles.has(size)) {
+        styles.set(size, new TextStyle({ fontFamily, fontSize: size, fontWeight: '700', wordWrap: false, lineHeight: Math.ceil(size * 1.36) }));
+      }
+      return CanvasTextMetrics.measureText(text, styles.get(size));
+    };
+    const fitted = fitManagerSpeech(tipState.line.glyphs, maxTextWidth, tipTextHeight, tipFontSize, measure, 2);
+    const longest = Math.max(1, ...fitted.lineText.map((text) => measure(text, fitted.size).width));
+    const textWidth = Math.min(maxTextWidth, Math.ceil(longest) + 2);
+    const w = tipPadX * 2 + avatarWidth + tipAvatarGap + textWidth;
+    const h = tipTextHeight + tipPadY * 2;
+    // The ring's outer edge (half its 3px stroke) and the arrow's box over its whole bounce.
+    const ring = { left: hole.x - 1.5, top: hole.y - 1.5, right: hole.x + hole.width + 1.5, bottom: hole.y + hole.height + 1.5 };
+    const arrowAbove = arrowDirection === 1;
+    const arrowBox = {
+      left: arrowBase.x - 14, right: arrowBase.x + 14,
+      top: arrowAbove ? arrowBase.y - 40 : arrowBase.y - 1,
+      bottom: arrowAbove ? arrowBase.y + 1 : arrowBase.y + 40,
+    };
+    const place = placeGuideTip({ w, h, safe, ring, arrow: arrowBox, arrowAbove, avoid });
+    const tipBubble = tipLayer.addChild(new Graphics().roundRect(place.left, place.top, w, h, 10)
+      .fill(colors.card).stroke({ color: colors.border, width: 1.25 }));
+    tipBubble.eventMode = 'none';
+    // The portrait's place stays empty until its texture arrives.
+    const avatarX = place.left + tipPadX;
+    const avatarY = place.top + tipPadY;
+    const avatar = tipLayer.addChild(new Sprite({ texture: Texture.EMPTY, roundPixels: true, label: 'onboarding-tip-avatar' }));
+    avatar.eventMode = 'none';
+    const avatarMask = tipLayer.addChild(new Graphics().roundRect(avatarX, avatarY, avatarWidth, avatarHeight, 6).fill(0xffffff));
+    avatarMask.eventMode = 'none';
+    avatar.mask = avatarMask;
+    // The mask hides with its portrait, so a hidden portrait leaves no visible mask behind (pixijs#12295).
+    avatar.visible = false;
+    avatarMask.visible = false;
+    tip.requestAvatar?.((texture) => {
+      if (!texture || texture.destroyed || avatar.destroyed) return;
+      const factor = Math.max(avatarWidth / texture.width, avatarHeight / texture.height);
+      avatar.texture = texture;
+      avatar.scale.set(factor);
+      avatar.position.set(avatarX + (avatarWidth - texture.width * factor) / 2, avatarY + (avatarHeight - texture.height * factor) / 2);
+      avatar.visible = true;
+      avatarMask.visible = true;
+      markDirty();
+    });
+    const tipWords = tipLayer.addChild(new Container({ label: 'onboarding-tip-words' }));
+    tipWords.eventMode = 'none';
+    tipReveal = caption(tipWords, tipState.line, avatarX + avatarWidth + tipAvatarGap, avatarY, textWidth, tipTextHeight, tipFontSize, 2);
+    tipReveal(tipState.shown);
+  }
+
   function startLine() {
     if (!words || words.destroyed) return;
     const { x, y, width: w, height: h, size } = bubbleArea;
@@ -297,7 +465,8 @@ export function mountOnboardingOverlay(parent, {
 
   return {
     layer,
-    // Returns { audible, finished } for the session, or undefined when nothing happened.
+    // Returns { audible, finished } for the session, { audible, finished: false } for a small
+    // bubble alone, or undefined when neither is shown.
     update(now) {
       if (layer.destroyed) return undefined;
       let dirty = false;
@@ -316,9 +485,17 @@ export function mountOnboardingOverlay(parent, {
           dirty = true;
         }
       }
+      if (tipState) {
+        const step = tipState.update(now);
+        if (step.reveal && tipReveal(tipState.shown)) dirty = true;
+        result = { audible: step.audible, finished: false };
+      }
       if (dirty) markDirty();
       return result;
     },
-    pause() { session?.pause(); },
+    pause() {
+      session?.pause();
+      tipState?.pause();
+    },
   };
 }

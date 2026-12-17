@@ -20,6 +20,7 @@ import {
 } from './game/managers.ts';
 import { drawQuality } from './game/quality.ts';
 import { activeGuideTask, claimTaskCapsules, settleTaskRewards } from './game/objectives.ts';
+import { acceptPlayGuide, declinePlayGuide, finishPlayGuide } from './game/play-guides.ts';
 import { settleDailyTasks, synchronizeDailyTasks } from './game/daily-tasks.ts';
 import { useCapsules } from './game/capsules.ts';
 import { claimEstateSurprise, clampEstateSurpriseReady, syncEstateSurpriseDay } from './game/estate-surprise.ts';
@@ -131,7 +132,10 @@ const actions: any = {
   ...orderActions,
   giftManager, giftAllManagers, claimManagerGift, claimAllManagerGifts, switchManagerAppearance,
   useCapsules, claimTaskCapsules, rushOrder, rushChallengeCooldown, applyOrderLines, completeIntro, claimEstateSurprise,
+  acceptPlayGuide, declinePlayGuide, finishPlayGuide,
 };
+// Play guide records (docs/tasks/2026-12-17-guided-play.md §6.1, §8): a refusal ends the show quietly.
+const playGuideActions = new Set(['acceptPlayGuide', 'declinePlayGuide', 'finishPlayGuide']);
 const merchantActions = new Set([
   'buyMerchant', 'sellMerchant', 'restockMerchant', 'visitMerchant', 'reserveMerchantSale',
   'loadExpeditionCargo', 'startExpedition', 'claimExpedition', 'rushExpedition',
@@ -678,7 +682,7 @@ function dispatch(name, ...args) {
         if (name === 'buyMerchant' || name === 'sellMerchant') return { ok: false, toast };
         if (name === 'giftManager') return { ok: false, toast, staleManagerGift: true };
         if (name === 'claimManagerGift') return { ok: false, toast };
-        if (name === 'completeIntro' || name === 'claimEstateSurprise') return { ok: false, toast };
+        if (name === 'completeIntro' || name === 'claimEstateSurprise' || playGuideActions.has(name)) return { ok: false, toast };
         if (name === 'useCapsules' || name === 'applyOrderLines' || name === 'startExpedition' || name === 'loadExpeditionCargo') {
           return { ok: false, toast };
         }

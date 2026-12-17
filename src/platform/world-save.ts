@@ -13,6 +13,7 @@ import {
 import { merchantItemTier, merchantProductionGate, merchantPurchaseMultipliers, merchantSalesGate, newMerchant } from '../game/merchant.ts';
 import { achievementIds, legacyGuideCompleted, taskCapsuleRewardTotal, taskCoinRewards } from '../game/objectives.ts';
 import { restoreOrders } from '../game/orders.ts';
+import { emptyPlayGuides, isPlayGuideLesson } from '../game/play-guides.ts';
 import { decorationKinds, lineBounds, lineTechKeys, plots, validPlacement } from '../game/production-lines.ts';
 import { facilitySnapshotOutput, updateWorldWallTime, worldSchemaVersion } from '../game/world.ts';
 import { prestigeLedgerVersion } from '../game/prestige-ledger.ts';
@@ -622,6 +623,26 @@ function orderRecord(world, merchant, market, convert) {
   })) };
 }
 
+// Play guide choices (docs/tasks/2026-12-17-guided-play.md §8), account-level and kept across farm sales.
+// Records from before play guides read as three empty lists without a schema bump. Each present list must
+// be an array of strings; lesson IDs this build does not know are dropped and repeats kept once. done only
+// records the sellFarm lesson.
+function playGuideRecord(world) {
+  if (!Object.hasOwn(world, 'playGuides')) return emptyPlayGuides();
+  const stored = object(world.playGuides, 'playGuides');
+  const list = (key, keep) => {
+    if (!Object.hasOwn(stored, key)) return [];
+    const ids = stored[key];
+    valid(Array.isArray(ids) && ids.every((id) => typeof id === 'string'), `playGuides.${key}`);
+    return [...new Set(ids.filter(keep))];
+  };
+  return {
+    accepted: list('accepted', isPlayGuideLesson),
+    declined: list('declined', isPlayGuideLesson),
+    done: list('done', (id) => id === 'sellFarm'),
+  };
+}
+
 // Products whose first-challenge capsules were granted; an account-level list kept across farm sales.
 function challengeCapsuleItemRecord(world) {
   const items = Object.hasOwn(world, 'challengeCapsuleItems') ? world.challengeCapsuleItems : [];
@@ -744,6 +765,7 @@ function amounts(world, convert, convertSigned) {
     expedition: expeditionRecord(world, convert),
     pendingTaskCapsules,
     challengeCapsuleItems: challengeCapsuleItemRecord(world),
+    playGuides: playGuideRecord(world),
     market,
     // New item boosts arrived without a schema bump; older records read as none.
     newItemBoosts: restoreNewItemBoosts(Object.hasOwn(world, 'newItemBoosts') ? world.newItemBoosts : null, world.unlocked),

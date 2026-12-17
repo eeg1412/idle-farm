@@ -335,17 +335,22 @@ function orderActions(ui, order, inDetail = false) {
     if (successFloat[action]) ui.float(successFloat[action](order));
     if (inDetail && action !== 'acceptOrder' && ui.isActive()) ui.close();
   };
-  if (order.status === 'locked') return [
-    { label: t('orders.action.deliver'), tone: 'green', disabled: !canDeliverOrder(ui.w, order.id),
-      reason: t('orders.action.deliverShort'), blockCardTap: !inDetail,
-      onClick: () => submit('deliverOrder') },
-    planButton(ui, order, inDetail),
-    { label: t('orders.action.abandon'), onClick: () => confirmAbandon(ui, order, inDetail) },
-  ];
+  // Guide marks `order.<id>.deliver|deliverNow|accept` ride on these buttons while usable.
+  const mark = 'order.' + order.id;
+  if (order.status === 'locked') {
+    const deliverable = canDeliverOrder(ui.w, order.id);
+    return [
+      { label: t('orders.action.deliver'), tone: 'green', disabled: !deliverable,
+        reason: t('orders.action.deliverShort'), blockCardTap: !inDetail,
+        onClick: () => submit('deliverOrder'), ...(deliverable && { guide: mark + '.deliver' }) },
+      planButton(ui, order, inDetail),
+      { label: t('orders.action.abandon'), onClick: () => confirmAbandon(ui, order, inDetail) },
+    ];
+  }
   // Enough free stock turns 接受 into a one-step accept-and-deliver in the same slot.
   const buttons: any[] = [canDeliverOffered(ui.w, order.id)
-    ? { label: t('orders.action.deliverNow'), tone: 'green', onClick: () => submit('deliverOfferedOrder') }
-    : { label: t('orders.action.accept'), tone: 'gold', onClick: () => submit('acceptOrder') }];
+    ? { label: t('orders.action.deliverNow'), tone: 'green', onClick: () => submit('deliverOfferedOrder'), guide: mark + '.deliverNow' }
+    : { label: t('orders.action.accept'), tone: 'gold', onClick: () => submit('acceptOrder'), guide: mark + '.accept' }];
   // Challenge orders cannot be replaced and show no replace button. For the other types replace stays
   // visible; when unavailable it is grey and a tap shows the reason in red.
   if (orderType(order) === 'challenge') return buttons;
@@ -577,6 +582,7 @@ export function renderOrders(ui) {
         quantities(card, order, rates);
         card.buttons(orderActions(ui, order), { uniformLabel: order.status === 'locked' });
       }
-    }, { style: 'production', showArrow: false, onClick: () => showOrder(ui, order), ...acceptedCardLook(ui.w, order, rates) });
+    }, { style: 'production', showArrow: false, onClick: () => showOrder(ui, order), guide: 'order.' + order.id + '.open',
+      ...acceptedCardLook(ui.w, order, rates) });
   }, { columns: small ? 'auto' : 1 });
 }

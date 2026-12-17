@@ -134,7 +134,7 @@ function salePanel(ui, id) {
       state.percent = percent;
       state.revised = false;
       panel.refresh();
-    }, { bubble: true });
+    }, { bubble: true, guide: 'sale.amount' });
     panel.row(t('management.warehouse.sale.count'), chosen.count, { compact: true, divider: true });
     panel.row(t('management.warehouse.sale.gain'), chosen.gain, { compact: true, divider: true });
     if (chosen.reserveAffected > 0n) {
@@ -146,6 +146,7 @@ function salePanel(ui, id) {
       { label: t('common.cancel'), onClick: () => panel.close(), disabled: state.pending },
       {
         label: t('management.warehouse.sale.confirm'), tone: 'gold', disabled: !chosen.affordable || state.pending,
+        ...(chosen.affordable && !state.pending && { guide: 'sale.confirm' }),
         reason: state.pending ? undefined : chosen.inventory === 0n ? t('management.warehouse.noStock')
           : chosen.percent === 0 ? t('management.warehouse.sale.pickAmount') : t('management.warehouse.sale.tooSmall'),
         onClick: async () => {
@@ -374,7 +375,7 @@ function warehouseDetail(ui, id) {
     panel.buttons([
       { label: t('management.warehouse.reserve.title'), onClick: () => reservePanel(panel, id, 'warehouse'), guide: 'item.reserve' },
       { label: t('management.warehouse.sell'), tone: 'gold', onClick: () => salePanel(panel, id), disabled: amount <= 0n,
-        reason: t('management.warehouse.noStock') },
+        reason: t('management.warehouse.noStock'), ...(amount > 0n && { guide: 'warehouse.sell.' + id }) },
     ]);
     panel.buttons([
       { label: t('management.warehouse.detail.goProduction'), onClick: () => showSource(panel, id) },
@@ -483,7 +484,7 @@ function showMarket(ui) {
         panel.refresh();
       }, { tone: 'gold', disabled: remaining === 0, reason: t('management.warehouse.marketDetail.noResets') });
     }
-  });
+  }, { closeGuide: 'market.close' });
 }
 
 export function renderWarehouse(ui) {
@@ -491,21 +492,24 @@ export function renderWarehouse(ui) {
   if (marketIsActive(ui.w)) {
     ui.buttons([
       { label: t('management.warehouse.chart'), onClick: () => showHourlyProduction(ui) },
-      { label: t('management.warehouse.market'), onClick: () => showMarket(ui) },
+      { label: t('management.warehouse.market'), onClick: () => showMarket(ui), guide: 'warehouse.market' },
     ]);
   } else ui.button(t('management.warehouse.chart'), () => showHourlyProduction(ui));
   ui.local.source ??= '全部';
   ui.local.type ??= '全部';
+  // Guide mark `warehouse.filter.all` rides on each unselected 全部 tab (tabs key by the shown label).
+  const allGuide = (selected, labelOf) => selected === '全部' ? undefined
+    : { [labelOf('全部')]: 'warehouse.filter.all' };
   labeledTabs(ui, typeTabs, ui.local.type, (type) => {
     ui.local.type = type;
     ui.local.scroll = 0;
     ui.refresh();
-  }, typeTabLabel, { sticky: true, style: 'segmented' });
+  }, typeTabLabel, { sticky: true, style: 'segmented', guides: allGuide(ui.local.type, typeTabLabel) });
   labeledTabs(ui, sourceTabs, ui.local.source, (source) => {
     ui.local.source = source;
     ui.local.scroll = 0;
     ui.refresh();
-  }, sourceLabel, { style: 'filter', compact: true });
+  }, sourceLabel, { style: 'filter', compact: true, guides: allGuide(ui.local.source, sourceLabel) });
   const filters = { type: ui.local.type, source: ui.local.source };
   const filtered = filters.type === '全部' && filters.source === '全部' ? obtained : warehouseEntries(ui.w, filters);
   const compactView = (ui.w.settings?.cardZoom?.warehouse ?? 0) === 1;
@@ -549,15 +553,18 @@ export function renderWarehouse(ui) {
     compactView ? 'compact' : 'large', id, name, orderBadges.map(({ label }) => label).join('\u0003'),
     String(amount), quality, price, String(rate),
   ].join('\u0004');
-  // Guide marks: the first row's details button and the first in-stock row's sell button.
+  // Guide marks: the first row's details button; every in-stock row's sell button carries
+  // `warehouse.sell.<id>`, and the first in-stock row's also `warehouse.sell`.
   const firstId = cards[0].id;
   const firstStockId = cards.find(({ amount }) => amount > 0n)?.id;
   ui.scrollList(cards, (cell, { id, name, orderBadges, amount, quality, price, rate }) => {
     const open = () => warehouseDetail(ui, id);
+    const sellGuide = amount <= 0n ? undefined
+      : id === firstStockId ? ['warehouse.sell', 'warehouse.sell.' + id] : 'warehouse.sell.' + id;
     const drawActions = (row) => row.buttons([
       { label: t('management.warehouse.details'), onClick: open, ...(id === firstId && { guide: 'warehouse.detail' }) },
       { label: t('management.warehouse.sell'), onClick: () => salePanel(ui, id), tone: 'gold', disabled: amount <= 0n,
-        reason: t('management.warehouse.noStock'), ...(id === firstStockId && { guide: 'warehouse.sell' }) },
+        reason: t('management.warehouse.noStock'), ...(sellGuide && { guide: sellGuide }) },
     ], { style: 'production' });
     if (compactView) {
       cell.card((row) => {

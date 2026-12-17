@@ -261,7 +261,7 @@ W与设施M(k)同式，成本随等级按六次方项增长。以下工位金额
 
 矿业新增支线 `miningIntro/collectMining/buildMine/miningUpgrade/firstMiningProcessing`（`buildMine` 要求累计购买 2 座矿洞）；成就 `miningTop` 要求研发 M10、`miningProduct` 要求 PM14 完工。两项成就金币上限分别为 M10／PM14 研发金币的一半；其他矿业任务基准对齐水产，不新增高级点奖励。
 
-目录相关上限及品质成就金额见 `src/content/task-coin-caps.json`，研发金币取生成器原价。其余金币与金额门槛由基准金额乘 m 得出。订单、行商、角色三组支线 9 项和新增 42 项成就均以 `0n` 登记在 `taskCoinRewards` 中供回执校验，不计入金币上限。高级点只发给 `collection200` 500 点与 `runs5` 200 点，合计 700 点。领取 ID 与奖励同事务结算。旧档已领取的品质成就与科技全满继续显示「已达成」，科技全满隐藏奖励行。
+目录相关上限及品质成就金额见 `src/content/task-coin-caps.json`，研发金币取生成器原价。其余金币与金额门槛由基准金额乘 m 得出。订单、行商、角色三组支线 9 项和新增 42 项成就均以 `0n` 登记在 `taskCoinRewards` 中供回执校验，不计入金币上限。高级点只发给 `collection200` 500 点、`runs5` 200 点与 `delegationTech` 15 点，合计 715 点。领取 ID 与奖励同事务结算。旧档已领取的品质成就与科技全满继续显示「已达成」，科技全满隐藏奖励行。
 
 `taskRewards` 记录主线、支线和成就的一次性回执。下表三项为账户字段，均随正常事务保存，出售庄园时保留。`schemaVersion=3` 与 `prestigeLedgerVersion=LT-2026-11-v7` 不变。读档与导入不发奖，缺字段按表中默认值迁移。
 

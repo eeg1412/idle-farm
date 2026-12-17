@@ -128,10 +128,12 @@ const baseCoinRewards = {
 };
 
 // Fixed research-point rewards. They are committed with the task settlement and never
-// enter T/credit or the appraisal multiplier.
+// enter T/credit or the appraisal multiplier. delegationTech pays 15, the cost of delegation level 1
+// (docs/tasks/2026-12-17-guided-play.md §10.1).
 export const taskResearchPointRewards = Object.freeze({
   collection200: 500n,
   runs5: 200n,
+  delegationTech: 15n,
 });
 
 // New branches and achievements have no coin cap. Register each ID for all three reward

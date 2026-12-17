@@ -100,7 +100,7 @@ function quantityControls(card, ui, editor, available) {
         editor.preview = { count: atPercent(maximum, value), percent: value };
         ui.refresh();
       };
-      card.slider(percent, preview, { bubble: true,
+      card.slider(percent, preview, { bubble: true, guide: 'merchant.sell.amount',
         onCommit: () => {
           if (editor.preview) setPercent(editor.preview.percent);
         },
@@ -165,7 +165,7 @@ function wantedGoods(ui, wanted) {
     if (editor) quantityControls(card, ui, editor, maximum);
     else if (remaining === 0n) card.text(t('merchant.wanted.full'), note);
     else if (inventory === 0n) card.text(t('merchant.wanted.noStock'), note);
-    else card.button(t('merchant.wanted.choose'), () => openQuantity(ui, 'sell', id), { tone: 'green' });
+    else card.button(t('merchant.wanted.choose'), () => openQuantity(ui, 'sell', id), { tone: 'green', guide: 'merchant.sell.button' });
   }, { padding: 8, style: editor ? undefined : 'subtle' });
 }
 
@@ -215,6 +215,7 @@ function tradeFooter(ui, editor) {
   const affectsReserve = !!reserveChanged(quote, offer);
   const maximumReserve = affectsReserve ? offer.reserveAffected : quote?.reserveAffected ?? offer.reserveAffected;
   const blocked = unavailable(offer, ui.w.coins);
+  const confirmDisabled = Boolean(blocked || preview) || (!buy && !editor.holdReady);
   ui.footer((footer) => {
     footer.row(t(`merchant.trade.summary.${side}`, { pieces: pieces(offer.count) }), coins(offer.total), compactRow);
     // A purchase has no note unless it is blocked; the held coins show in the top bar.
@@ -234,7 +235,8 @@ function tradeFooter(ui, editor) {
         ui.refresh();
       } },
       { label: changed ? t('merchant.trade.confirmNew') : t(`merchant.trade.confirm.${side}`), tone: 'gold',
-        disabled: Boolean(blocked || preview) || (!buy && !editor.holdReady),
+        disabled: confirmDisabled,
+        ...(!buy && !confirmDisabled && { guide: 'merchant.sell.confirm' }),
         reason: blocked ? blockedReason(offer, ui.w.coins) : preview || buy || editor.holdPending ? undefined
           : t('merchant.trade.preparing'),
         onClick: async () => {
@@ -294,8 +296,12 @@ export function renderMerchant(ui) {
   const status = merchantStatus(ui.w);
   const tab = tabKeys.includes(ui.local.tab) ? ui.local.tab : '远征';
   // All three tabs always show; a tab whose feature is not open yet shows its own gate card.
+  // Guide marks ride on the expedition and sell tabs while they are not the selected tab.
+  const tabGuides = Object.fromEntries(Object.entries({ '远征': 'merchant.tab.expedition', '卖出': 'merchant.tab.sell' })
+    .filter(([key]) => key !== tab));
   ui.tabs(tabKeys.map((key) => ({ key, label: tabLabel(key) })), tab, ui.switchMerchantTab,
-    { style: 'framed', sticky: true, indicatorTabs: expeditionRewardReady(ui.w) ? new Set(['远征']) : undefined });
+    { style: 'framed', sticky: true, indicatorTabs: expeditionRewardReady(ui.w) ? new Set(['远征']) : undefined,
+      guides: tabGuides });
   if (tab === '远征') {
     const expedition = expeditionStatus(ui.w);
     return expedition.unlocked ? renderMerchantExpedition(ui) : waitingForExpedition(ui, expedition);

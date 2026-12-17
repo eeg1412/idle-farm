@@ -18,7 +18,7 @@ export default {
   // 用途：港口确认放置按钮（宽 88px，15px 字）｜上限：全角 5／半角 10
   place: 'Platzieren',
   // 用途：港口放置选址按钮（宽 88px，15px 字）｜上限：全角 5／半角 10
-  pick: 'Feld wählen',
+  pick: 'Ort wählen',
   // 用途：港口选择空地提示（宽 260px，14px 字）｜上限：全角 18／半角 33
   busy: 'Wähle ein freies Feld',
   // 用途：港口产线移动完成提示（宽 260px，14px 字）｜上限：全角 18／半角 33

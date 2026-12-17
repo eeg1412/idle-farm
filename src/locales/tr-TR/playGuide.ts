@@ -1,0 +1,795 @@
+// 玩法引导（src/view/play-guide-text.ts）的全部文字：询问按钮、「不再提示」确认窗、课名、
+// 各课询问句与引导句、地图段与页面段亮圈旁的小气泡台词。式样见 docs/tasks/2026-12-17-guided-play.md §9、§15.3。
+// 讲解者为课的引导岗位的当班角色：游戏时钟 06:00–22:00 为该岗位当前外观的管理员（female／male 两版），
+// 22:00–06:00 为夜班代工机器人，机器人只有 robot 一套，男女外观共用。
+// talk：询问句、引导句显示在讲解者头顶气泡：320 逻辑像素竖屏下气泡文字区 268px，15px 字，每行全角 17／半角 32，最多 4 行；
+// 每句上限全角 24。「」括起的词显示为红色强调。
+// tips：小气泡显示在亮圈旁：14px 字，最大宽 240 逻辑像素（含左侧头像），最多 2 行；固定部分上限全角 12，
+// 代入名称后不超过 2 行（每行容纳字数取决于头像宽与内边距，由 src/view/onboarding-overlay.ts 实现，待确认）。
+// 占位符：{action} 安排按钮文字、{item} 品项名、{buy} 购买按钮文字、{building} 建筑名（沿用导航页名）、
+// {place} 胶囊加速类别名（沿用 production.capsuleCategory）、{lesson} 课名（lessonNames）。
+export default {
+  ask: {
+    // 用途：询问气泡台词下方左键，同意教学（两键并排，高 44、间距 8，每键宽 =（气泡宽 − 28）÷ 2；320 竖屏下每键约 130px，文字区约 122px，15px 字 compactLabel，单行，超宽等比缩小）｜上限：全角 8／半角 14（按 122 ÷ 15、122 ÷ 8.25 推算，未验证）
+    teach: 'Bana öğret',
+    // 用途：询问气泡台词下方右键，拒绝教学并打开「不再提示」确认窗（尺寸同左键）｜上限：全角 8／半角 14（推算依据同左键，未验证）
+    skip: 'Gerek yok',
+  },
+  decline: {
+    // 用途：「不再提示」居中确认窗标题（src/view/center-confirm.ts，卡宽 288px，标题区 256px，20px 字，单行）｜上限：全角 12／半角 23
+    title: 'Tekrar sorma',
+    // 用途：「不再提示」确认窗正文，{lesson} 为课名（正文区 256px，16px 字，居中多行）｜上限：每行全角 16／半角 29，单段全角 32 以内
+    body: '「{lesson}」 dersi bir daha önerilmesin mi?',
+    // 左键「取消」沿用 common.cancel，不在本分类重复收录
+    // 用途：「不再提示」确认窗右键，写入不再提示（按钮宽 122px，文字区 106px，16px 字，最多 2 行）｜上限：全角 6／半角 12
+    confirm: 'Tekrar sorma',
+  },
+  // 课名，键为课 ID；代入确认窗正文 {lesson}
+  lessonNames: {
+    // 用途：课 field 课名｜上限：全角 6／半角 12
+    field: 'Tarım',
+    // 用途：课 processing 课名｜上限：全角 6／半角 12
+    processing: 'İşlemehane',
+    // 用途：课 refining 课名｜上限：全角 6／半角 12
+    refining: 'Atölye',
+    // 用途：课 orders 课名｜上限：全角 6／半角 12
+    orders: 'Siparişler',
+    // 用途：课 upgrade 课名｜上限：全角 6／半角 12
+    upgrade: 'Yükseltme',
+    // 用途：课 livestock 课名｜上限：全角 6／半角 12
+    livestock: 'Hayvancılık',
+    // 用途：课 fish 课名｜上限：全角 6／半角 12
+    fish: 'Balıkçılık',
+    // 用途：课 mine 课名｜上限：全角 6／半角 12
+    mine: 'Madencilik',
+    // 用途：课 capsule 课名｜上限：全角 6／半角 12
+    capsule: 'Zaman Kapsülü',
+    // 用途：课 expedition 课名｜上限：全角 6／半角 12
+    expedition: 'Sefer',
+    // 用途：课 merchantTrade 课名｜上限：全角 6／半角 12
+    merchantTrade: 'Alım Satım',
+    // 用途：课 market 课名｜上限：全角 6／半角 12
+    market: 'Piyasa',
+    // 用途：课 tech 课名｜上限：全角 6／半角 12
+    tech: 'İyileştirmeler',
+    // 用途：课 sellFarm 课名｜上限：全角 6／半角 12
+    sellFarm: 'Çiftliği Sat',
+  },
+  // 询问句（ask，以问句结尾）与引导句（lead，说去哪里），键为 talkKey；均显示在讲解者头顶气泡
+  talk: {
+    field: {
+      // 用途：农业课询问句（农田女管理员莉芙）｜上限：全角 24；每行全角 17／半角 32，最多 4 行
+      female: { ask: 'Tarla hâlâ boş. Ekimi göstereyim mi?',
+        // 用途：农业课引导句（莉芙）｜上限：全角 24
+        lead: 'Tarlaya gel, ilk tohumu birlikte ekelim.' },
+      // 用途：农业课询问句（农田男管理员芮可）｜上限：全角 24
+      male: { ask: 'Boş tarla israf. Ekimi öğreteyim mi?',
+        // 用途：农业课引导句（芮可）｜上限：全角 24
+        lead: 'Benimle tarlaya gel.' },
+      // 用途：农业课询问句（夜班机器人）｜上限：全角 24
+      robot: { ask: 'Boş tarla bulundu. Ekim dersi açılsın mı?',
+        // 用途：农业课引导句（夜班机器人）｜上限：全角 24
+        lead: 'Hedef: Tarla. İşaretleri izle.' },
+    },
+    processing: {
+      // 用途：料坊课询问句（料坊女管理员芮塔）｜上限：全角 24
+      female: { ask: 'Tezgâh boş, malzeme tam. İşi göstereyim mi?',
+        // 用途：料坊课引导句（芮塔）｜上限：全角 24
+        lead: 'Hadi, işlemehaneye!' },
+      // 用途：料坊课询问句（料坊男管理员柯斐）｜上限：全角 24
+      male: { ask: 'Malzeme hazır. İşlemeyi öğreteyim mi?',
+        // 用途：料坊课引导句（柯斐）｜上限：全角 24
+        lead: 'İşlemehaneye gel, adım adım gösteririm.' },
+      // 用途：料坊课询问句（夜班机器人）｜上限：全角 24
+      robot: { ask: 'İşlemehane hazır. Üretim dersi açılsın mı?',
+        // 用途：料坊课引导句（夜班机器人）｜上限：全角 24
+        lead: 'Hedef: İşlemehane. İşaretleri izle.' },
+    },
+    refining: {
+      // 用途：工房课询问句（工房女管理员塞菈）｜上限：全角 24
+      female: { ask: 'Malzeme yeterli. Üretimi göstereyim mi?',
+        // 用途：工房课引导句（塞菈）｜上限：全角 24
+        lead: 'Önce ellerini sil, sonra atölyeye gel.' },
+      // 用途：工房课询问句（工房男管理员诺铎）｜上限：全角 24
+      male: { ask: 'Malzeme tam. İmalatı öğrenmek ister misin?',
+        // 用途：工房课引导句（诺铎）｜上限：全角 24
+        lead: 'Atölyeye gel, işin inceliğini öğreteyim.' },
+      // 用途：工房课询问句（夜班机器人）｜上限：全角 24
+      robot: { ask: 'Atölye hazır. Üretim dersi açılsın mı?',
+        // 用途：工房课引导句（夜班机器人）｜上限：全角 24
+        lead: 'Hedef: Atölye. İşaretleri izle.' },
+    },
+    ordersAccept: {
+      // 用途：订单课询问句，目标为「接受」（订单女管理员茜梨）｜上限：全角 24
+      female: { ask: 'Hey, yeni sipariş! Almayı göstereyim mi?',
+        // 用途：订单课引导句，目标为「接受」（茜梨）｜上限：全角 24
+        lead: 'Geri kalma, Siparişler burada.' },
+      // 用途：订单课询问句，目标为「接受」（订单男管理员奥林）｜上限：全角 24
+      male: { ask: 'Yeni sipariş var. Kabulü göstereyim mi?',
+        // 用途：订单课引导句，目标为「接受」（奥林）｜上限：全角 24
+        lead: 'Benimle gel, Siparişler bu tarafta.' },
+      // 用途：订单课询问句，目标为「接受」（夜班机器人）｜上限：全角 24
+      robot: { ask: 'Yeni sipariş. Kabul dersi açılsın mı?',
+        // 用途：订单课引导句，目标为「接受」（夜班机器人）｜上限：全角 24
+        lead: 'Hedef: Siparişler. İşaretleri izle.' },
+    },
+    ordersDeliver: {
+      // 用途：订单课询问句，目标为「立即交付」或「交付」（茜梨）｜上限：全角 24
+      female: { ask: 'Malları topladın. Teslimi göstereyim mi?',
+        // 用途：订单课引导句，目标为交付（茜梨）｜上限：全角 24
+        lead: 'Geri kalma, Siparişler burada.' },
+      // 用途：订单课询问句，目标为「立即交付」或「交付」（奥林）｜上限：全角 24
+      male: { ask: 'Sipariş hazır. Teslimi göstereyim mi?',
+        // 用途：订单课引导句，目标为交付（奥林）｜上限：全角 24
+        lead: 'Benimle gel, Siparişler bu tarafta.' },
+      // 用途：订单课询问句，目标为交付（夜班机器人）｜上限：全角 24
+      robot: { ask: 'Sipariş hazır. Teslim dersi açılsın mı?',
+        // 用途：订单课引导句，目标为交付（夜班机器人）｜上限：全角 24
+        lead: 'Hedef: Siparişler. İşaretleri izle.' },
+    },
+    upgrade: {
+      // 用途：升级课询问句（莉芙）｜上限：全角 24
+      female: { ask: 'Paran yetiyor. Tarla yükseltmeyi öğretsem?',
+        // 用途：升级课引导句（莉芙）｜上限：全角 24
+        lead: 'Tarlaya gel, şu parçadan başlayalım.' },
+      // 用途：升级课询问句（芮可）｜上限：全角 24
+      male: { ask: 'Para var, tarla yükseltmeyi öğreteyim mi?',
+        // 用途：升级课引导句（芮可）｜上限：全角 24
+        lead: 'Benimle tarlaya gel.' },
+      // 用途：升级课询问句（夜班机器人）｜上限：全角 24
+      robot: { ask: 'Altın tam. Tarla yükseltme dersi açılsın mı?',
+        // 用途：升级课引导句（夜班机器人）｜上限：全角 24
+        lead: 'Hedef: Tarla. İşaretleri izle.' },
+    },
+    livestock: {
+      // 用途：畜牧课询问句（畜牧女管理员米绒）｜上限：全角 24
+      female: { ask: 'Artık sürü kurabiliriz! Öğreteyim mi?',
+        // 用途：畜牧课引导句（米绒）｜上限：全角 24
+        lead: 'Koş, Hayvancılık tarafına gel!' },
+      // 用途：畜牧课询问句（畜牧男管理员塔珀）｜上限：全角 24
+      male: { ask: 'İlk sürüne nasıl bakacağını göstereyim mi?',
+        // 用途：畜牧课引导句（塔珀）｜上限：全角 24
+        lead: 'Acele yok, Hayvancılık tarafına gidelim.' },
+      // 用途：畜牧课询问句（夜班机器人）｜上限：全角 24
+      robot: { ask: 'Hayvancılık hazır. Ders açılsın mı?',
+        // 用途：畜牧课引导句（夜班机器人）｜上限：全角 24
+        lead: 'Hedef: Hayvancılık. İşaretleri izle.' },
+    },
+    fish: {
+      // 用途：渔业课询问句（渔场女管理员缇澜）｜上限：全角 24
+      female: { ask: 'Balık zamanı! İlk havuzda göstereyim mi?',
+        // 用途：渔业课引导句（缇澜）｜上限：全角 24
+        lead: 'Yetiş bana, Balıkçılık tarafına!' },
+      // 用途：渔业课询问句（渔场男管理员泊恩）｜上限：全角 24
+      male: { ask: 'Yavrular su bekliyor. İşi göstereyim mi?',
+        // 用途：渔业课引导句（泊恩）｜上限：全角 24
+        lead: 'Gel, Balıkçılık tarafında konuşalım.' },
+      // 用途：渔业课询问句（夜班机器人）｜上限：全角 24
+      robot: { ask: 'Balıkçılık hazır. Ders açılsın mı?',
+        // 用途：渔业课引导句（夜班机器人）｜上限：全角 24
+        lead: 'Hedef: Balıkçılık. İşaretleri izle.' },
+    },
+    mine: {
+      // 用途：矿业课询问句（矿洞女管理员诺珥）｜上限：全角 24
+      female: { ask: '…Madeni açabiliriz. Öğreteyim mi?',
+        // 用途：矿业课引导句（诺珥）｜上限：全角 24
+        lead: 'Madene git.' },
+      // 用途：矿业课询问句（矿洞男管理员赛穆）｜上限：全角 24
+      male: { ask: 'İlk madeni açmaya hazırsın. Göstereyim mi?',
+        // 用途：矿业课引导句（赛穆）｜上限：全角 24
+        lead: 'Madene git. Adımları sırayla izle.' },
+      // 用途：矿业课询问句（夜班机器人）｜上限：全角 24
+      robot: { ask: 'Maden hazır. Kazı dersi açılsın mı?',
+        // 用途：矿业课引导句（夜班机器人）｜上限：全角 24
+        lead: 'Hedef: Maden. İşaretleri izle.' },
+    },
+    capsule: {
+      // 用途：时空胶囊课询问句（任务女管理员露斐）｜上限：全角 24
+      female: { ask: 'Zaman Kapsülü ile hızlandırmayı öğretsem?',
+        // 用途：时空胶囊课引导句，{place} 为胶囊加速类别名（露斐）｜上限：固定部分全角 24 减类别名
+        lead: 'Önce şuraya bakalım: {place}.' },
+      // 用途：时空胶囊课询问句（任务男管理员维诺）｜上限：全角 24
+      male: { ask: 'Zaman Kapsülü yeterli. Anlatayım mı?',
+        // 用途：时空胶囊课引导句，{place} 为胶囊加速类别名（维诺）｜上限：固定部分全角 24 减类别名
+        lead: 'Hedefimiz: {place}. Lütfen beni izle.' },
+      // 用途：时空胶囊课询问句（夜班机器人）｜上限：全角 24
+      robot: { ask: '100 Zaman Kapsülü. Hızlandırma dersi?',
+        // 用途：时空胶囊课引导句，{place} 为胶囊加速类别名（夜班机器人）｜上限：固定部分全角 24 减类别名
+        lead: 'Hedef: {place}. İşaretleri izle.' },
+    },
+    expeditionStart: {
+      // 用途：远征课询问句，目标为出发（行脚商女管理员赛琳）｜上限：全角 24
+      female: { ask: 'Banliyö pazarı için yükün tam. Öğretsem mi?',
+        // 用途：远征课引导句，目标为出发（赛琳）｜上限：全角 24
+        lead: 'Yanıma gel, yükleyip yola çıkalım.' },
+      // 用途：远征课询问句，目标为出发（行脚商男管理员洛缇）｜上限：全角 24
+      male: { ask: 'Mal yürüyüp gitmez. Seferi öğreteyim mi?',
+        // 用途：远征课引导句，目标为出发（洛缇）｜上限：全角 24
+        lead: 'Gel peşimden, arabayı orada yükleriz.' },
+      // 用途：远征课询问句，目标为出发（夜班机器人）｜上限：全角 24
+      robot: { ask: 'Banliyö pazarı: Yük yeterli. Sefer dersi?',
+        // 用途：远征课引导句，目标为出发（夜班机器人）｜上限：全角 24
+        lead: 'Hedef: Gezgin Tüccar. İşaretleri izle.' },
+    },
+    expeditionClaim: {
+      // 用途：远征课询问句，目标为领取（赛琳）｜上限：全角 24
+      female: { ask: 'Kervan döndü! Paranı almayı göstereyim mi?',
+        // 用途：远征课引导句，目标为领取（赛琳）｜上限：全角 24
+        lead: 'Gel, benden al.' },
+      // 用途：远征课询问句，目标为领取（洛缇）｜上限：全角 24
+      male: { ask: 'Kervan sağ salim döndü. Tahsilatı öğretsem?',
+        // 用途：远征课引导句，目标为领取（洛缇）｜上限：全角 24
+        lead: 'Gel peşimden, para sayalım.' },
+      // 用途：远征课询问句，目标为领取（夜班机器人）｜上限：全角 24
+      robot: { ask: 'Kervan döndü. Tahsilat dersi açılsın mı?',
+        // 用途：远征课引导句，目标为领取（夜班机器人）｜上限：全角 24
+        lead: 'Hedef: Gezgin Tüccar. İşaretleri izle.' },
+    },
+    merchantTrade: {
+      // 用途：行脚商买卖课询问句（赛琳）｜上限：全角 24
+      female: { ask: 'Depondaki malı alırım. Satışı göstereyim mi?',
+        // 用途：行脚商买卖课引导句（赛琳）｜上限：全角 24
+        lead: 'Yanıma gel, bana sat.' },
+      // 用途：行脚商买卖课询问句（洛缇）｜上限：全角 24
+      male: { ask: 'Aradığım mal sende. Satmayı öğreteyim mi?',
+        // 用途：行脚商买卖课引导句（洛缇）｜上限：全角 24
+        lead: 'Gel bakalım, fiyat konuşalım.' },
+      // 用途：行脚商买卖课询问句（夜班机器人）｜上限：全角 24
+      robot: { ask: 'Aranan mal stokta. Satış dersi açılsın mı?',
+        // 用途：行脚商买卖课引导句（夜班机器人）｜上限：全角 24
+        lead: 'Hedef: Gezgin Tüccar. İşaretleri izle.' },
+    },
+    market: {
+      // 用途：市场行情课询问句（仓库女管理员薇珀）｜上限：全角 24
+      female: { ask: 'Zam gelen malları satmayı göstereyim mi?',
+        // 用途：市场行情课引导句（薇珀）｜上限：全角 24
+        lead: 'Depoya gel, sana göstereyim.' },
+      // 用途：市场行情课询问句（仓库男管理员米昂）｜上限：全角 24
+      male: { ask: 'Ş-şey… Fiyatı artan malı satmayı öğretsem?',
+        // 用途：市场行情课引导句（米昂）｜上限：全角 24
+        lead: 'Lütfen… depoya gelir misin?' },
+      // 用途：市场行情课询问句（夜班机器人）｜上限：全角 24
+      robot: { ask: 'Değer artışı var. Piyasa dersi açılsın mı?',
+        // 用途：市场行情课引导句（夜班机器人）｜上限：全角 24
+        lead: 'Hedef: Depo. İşaretleri izle.' },
+    },
+    tech: {
+      // 用途：经营改良课询问句（研发女管理员芙缇）｜上限：全角 24
+      female: { ask: 'İleri Araştırma Puanı! Yükseltmeyi öğretsem?',
+        // 用途：经营改良课引导句（芙缇）｜上限：全角 24
+        lead: 'Araştırma tarafına gel, sabırsızlanıyorum!' },
+      // 用途：经营改良课询问句（研发男管理员伊珞）｜上限：全角 24
+      male: { ask: 'İleri Araştırma Puanı tam. Anlatayım mı?',
+        // 用途：经营改良课引导句（伊珞）｜上限：全角 24
+        lead: 'Araştırma tarafına gel. Sırayla ilerle.' },
+      // 用途：经营改良课询问句（夜班机器人）｜上限：全角 24
+      robot: { ask: 'İleri Araştırma Puanı tam. Yükseltme dersi?',
+        // 用途：经营改良课引导句（夜班机器人）｜上限：全角 24
+        lead: 'Hedef: Araştırma. İşaretleri izle.' },
+    },
+    sellFarm: {
+      // 用途：出售庄园课询问句（庄园女管理员瑟菈）｜上限：全角 24
+      female: { ask: 'Çiftliğin kaç İleri Araştırma Puanı eder, bakalım mı?',
+        // 用途：出售庄园课引导句（瑟菈）｜上限：全角 24
+        lead: 'Lütfen benimle Yönetim tarafına gel.' },
+      // 用途：出售庄园课询问句（庄园男管理员斐洛）｜上限：全角 24
+      male: { ask: 'Çiftliği satsan kaç İleri Araştırma Puanı gelir, baksak mı?',
+        // 用途：出售庄园课引导句（斐洛）｜上限：全角 24
+        lead: 'Hadi, Yönetim tarafında rahatça konuşalım.' },
+      // 用途：出售庄园课询问句（夜班机器人）｜上限：全角 24
+      robot: { ask: 'Çiftlik satışı: İleri Araştırma Puanı. Ders?',
+        // 用途：出售庄园课引导句（夜班机器人）｜上限：全角 24
+        lead: 'Hedef: Yönetim. İşaretleri izle.' },
+    },
+  },
+  // 小气泡台词，键为岗位 ID → female／male → tipKey；robot 为夜班机器人一套，含全部 tipKey。
+  // building 为地图段目标建筑亮圈旁台词，其余为页面段各环亮圈旁台词。
+  // 上限（全部叶子相同）：固定部分全角 12，代入名称后最多 2 行（小气泡 14px 字，最大宽 240 逻辑像素含头像）。
+  tips: {
+    field: {
+      female: {
+        // 用途：地图段田地建筑旁小气泡（莉芙），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
+        building: 'Buradan gir: {building}.',
+        // 用途：田地页点开空产线一环（莉芙）｜上限：固定部分全角 12，最多 2 行
+        open: 'Şu tarlayı aç bakalım.',
+        // 用途：产线详情安排按钮一环（莉芙），{action} 为该按钮文字｜上限：固定部分全角 12，代入后最多 2 行
+        assign: 'Buraya bas: 「{action}」.',
+        // 用途：选择网格中目标品项一环（莉芙），{item} 为品项名｜上限：固定部分全角 12，代入后最多 2 行
+        choice: 'İlk ekin: 「{item}」.',
+        // 用途：购买产线按钮一环（莉芙），{buy} 为购买按钮文字｜上限：固定部分全角 12，代入后最多 2 行
+        buy: 'Şuna bas: 「{buy}」.',
+        // 用途：购买确认窗「选择位置」一环（莉芙）｜上限：固定部分全角 12，最多 2 行
+        pick: 'Sonra 「Yer seç」.',
+        // 用途：地图摆放面板「确认放置」一环（莉芙）｜上限：固定部分全角 12，最多 2 行
+        place: 'Güzel, 「Yerleştir」.',
+        // 用途：产线详情「升级」一环（莉芙）｜上限：固定部分全角 12，最多 2 行
+        upgrade: '「Yükselt」 tuşuna bas.',
+        // 用途：升级确认窗「确认升级」一环（莉芙）｜上限：固定部分全角 12，最多 2 行
+        confirmUpgrade: 'Tamam, 「Yükselt」.',
+      },
+      male: {
+        // 用途：地图段田地建筑旁小气泡（芮可），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
+        building: 'Bas: {building}.',
+        // 用途：田地页点开空产线一环（芮可）｜上限：固定部分全角 12，最多 2 行
+        open: 'Şunu aç.',
+        // 用途：安排按钮一环（芮可），{action} 为该按钮文字｜上限：固定部分全角 12，代入后最多 2 行
+        assign: 'Bas: 「{action}」.',
+        // 用途：目标品项一环（芮可），{item} 为品项名｜上限：固定部分全角 12，代入后最多 2 行
+        choice: 'Ek: 「{item}」.',
+        // 用途：购买产线按钮一环（芮可），{buy} 为购买按钮文字｜上限：固定部分全角 12，代入后最多 2 行
+        buy: 'Bas: 「{buy}」.',
+        // 用途：「选择位置」一环（芮可）｜上限：固定部分全角 12，最多 2 行
+        pick: 'Bas: 「Yer seç」.',
+        // 用途：「确认放置」一环（芮可）｜上限：固定部分全角 12，最多 2 行
+        place: 'Buraya. 「Yerleştir」.',
+        // 用途：「升级」一环（芮可）｜上限：固定部分全角 12，最多 2 行
+        upgrade: 'Bas: 「Yükselt」.',
+        // 用途：「确认升级」一环（芮可）｜上限：固定部分全角 12，最多 2 行
+        confirmUpgrade: '「Yükselt」.',
+      },
+    },
+    processing: {
+      female: {
+        // 用途：地图段料坊建筑旁小气泡（芮塔），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
+        building: 'Çabuk, bas: {building}.',
+        // 用途：料坊页点开空工位一环（芮塔）｜上限：固定部分全角 12，最多 2 行
+        open: 'Aç!',
+        // 用途：安排按钮一环（芮塔），{action} 为该按钮文字｜上限：固定部分全角 12，代入后最多 2 行
+        assign: 'Hadi, 「{action}」.',
+        // 用途：目标配方一环（芮塔），{item} 为品项名｜上限：固定部分全角 12，代入后最多 2 行
+        choice: 'Seç: 「{item}」.',
+        // 用途：购买工位按钮一环（芮塔），{buy} 为购买按钮文字｜上限：固定部分全角 12，代入后最多 2 行
+        buy: 'Bas: 「{buy}」.',
+        // 用途：「选择位置」一环（芮塔）｜上限：固定部分全角 12，最多 2 行
+        pick: '「Yer seç」.',
+        // 用途：「确认放置」一环（芮塔）｜上限：固定部分全角 12，最多 2 行
+        place: 'Oldu, 「Yerleştir」.',
+        // 用途：「升级」一环（芮塔）｜上限：固定部分全角 12，最多 2 行
+        upgrade: 'Bas: 「Yükselt」.',
+        // 用途：「确认升级」一环（芮塔）｜上限：固定部分全角 12，最多 2 行
+        confirmUpgrade: '「Yükselt」. Bitti.',
+      },
+      male: {
+        // 用途：地图段料坊建筑旁小气泡（柯斐），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
+        building: 'Buradan gir: {building}.',
+        // 用途：料坊页点开空工位一环（柯斐）｜上限：固定部分全角 12，最多 2 行
+        open: 'Önce bu tezgâhı aç.',
+        // 用途：安排按钮一环（柯斐），{action} 为该按钮文字｜上限：固定部分全角 12，代入后最多 2 行
+        assign: 'Sonra bas: 「{action}」.',
+        // 用途：目标配方一环（柯斐），{item} 为品项名｜上限：固定部分全角 12，代入后最多 2 行
+        choice: 'Şunu seç: 「{item}」.',
+        // 用途：购买工位按钮一环（柯斐），{buy} 为购买按钮文字｜上限：固定部分全角 12，代入后最多 2 行
+        buy: 'Şuna bas: 「{buy}」.',
+        // 用途：「选择位置」一环（柯斐）｜上限：固定部分全角 12，最多 2 行
+        pick: '「Yer seç」 tuşuna bas.',
+        // 用途：「确认放置」一环（柯斐）｜上限：固定部分全角 12，最多 2 行
+        place: 'Buraya, 「Yerleştir」.',
+        // 用途：「升级」一环（柯斐）｜上限：固定部分全角 12，最多 2 行
+        upgrade: '「Yükselt」 tuşuna bas.',
+        // 用途：「确认升级」一环（柯斐）｜上限：固定部分全角 12，最多 2 行
+        confirmUpgrade: 'Son adım: 「Yükselt」.',
+      },
+    },
+    refining: {
+      female: {
+        // 用途：地图段工房建筑旁小气泡（塞菈），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
+        building: 'Bas: {building}.',
+        // 用途：工房页点开空工位一环（塞菈）｜上限：固定部分全角 12，最多 2 行
+        open: 'Bu tezgâhı aç.',
+        // 用途：安排按钮一环（塞菈），{action} 为该按钮文字｜上限：固定部分全角 12，代入后最多 2 行
+        assign: 'Bas: 「{action}」.',
+        // 用途：目标配方一环（塞菈），{item} 为品项名｜上限：固定部分全角 12，代入后最多 2 行
+        choice: 'Seç: 「{item}」.',
+        // 用途：购买工位按钮一环（塞菈），{buy} 为购买按钮文字｜上限：固定部分全角 12，代入后最多 2 行
+        buy: 'Bas: 「{buy}」.',
+        // 用途：「选择位置」一环（塞菈）｜上限：固定部分全角 12，最多 2 行
+        pick: 'Bas: 「Yer seç」.',
+        // 用途：「确认放置」一环（塞菈）｜上限：固定部分全角 12，最多 2 行
+        place: 'Temiz. 「Yerleştir」.',
+        // 用途：「升级」一环（塞菈）｜上限：固定部分全角 12，最多 2 行
+        upgrade: 'Bas: 「Yükselt」.',
+        // 用途：「确认升级」一环（塞菈）｜上限：固定部分全角 12，最多 2 行
+        confirmUpgrade: '「Yükselt」.',
+      },
+      male: {
+        // 用途：地图段工房建筑旁小气泡（诺铎），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
+        building: 'Bas ve gir: {building}.',
+        // 用途：工房页点开空工位一环（诺铎）｜上限：固定部分全角 12，最多 2 行
+        open: 'Aç, dikkatli bak.',
+        // 用途：安排按钮一环（诺铎），{action} 为该按钮文字｜上限：固定部分全角 12，代入后最多 2 行
+        assign: 'Bas: 「{action}」.',
+        // 用途：目标配方一环（诺铎），{item} 为品项名｜上限：固定部分全角 12，代入后最多 2 行
+        choice: 'Üret: 「{item}」.',
+        // 用途：购买工位按钮一环（诺铎），{buy} 为购买按钮文字｜上限：固定部分全角 12，代入后最多 2 行
+        buy: 'Bas: 「{buy}」.',
+        // 用途：「选择位置」一环（诺铎）｜上限：固定部分全角 12，最多 2 行
+        pick: 'Bas: 「Yer seç」.',
+        // 用途：「确认放置」一环（诺铎）｜上限：固定部分全角 12，最多 2 行
+        place: 'İşte, 「Yerleştir」.',
+        // 用途：「升级」一环（诺铎）｜上限：固定部分全角 12，最多 2 行
+        upgrade: 'Bas: 「Yükselt」.',
+        // 用途：「确认升级」一环（诺铎）｜上限：固定部分全角 12，最多 2 行
+        confirmUpgrade: '「Yükselt」. Aferin.',
+      },
+    },
+    livestock: {
+      female: {
+        // 用途：地图段畜牧建筑旁小气泡（米绒），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
+        building: 'Bas: {building}!',
+        // 用途：畜牧页点开空养殖场一环（米绒）｜上限：固定部分全角 12，最多 2 行
+        open: 'Aç da bak!',
+        // 用途：安排按钮一环（米绒），{action} 为该按钮文字｜上限：固定部分全角 12，代入后最多 2 行
+        assign: 'Bas: 「{action}」!',
+        // 用途：目标牲畜一环（米绒），{item} 为品项名｜上限：固定部分全角 12，代入后最多 2 行
+        choice: 'Seç: 「{item}」!',
+        // 用途：购买养殖场按钮一环（米绒），{buy} 为购买按钮文字｜上限：固定部分全角 12，代入后最多 2 行
+        buy: 'Bas: 「{buy}」!',
+        // 用途：「选择位置」一环（米绒）｜上限：固定部分全角 12，最多 2 行
+        pick: 'Sonra 「Yer seç」!',
+        // 用途：「确认放置」一环（米绒）｜上限：固定部分全角 12，最多 2 行
+        place: 'Buraya, 「Yerleştir」!',
+        // 用途：「升级」一环（米绒）｜上限：固定部分全角 12，最多 2 行
+        upgrade: 'Bas: 「Yükselt」!',
+        // 用途：「确认升级」一环（米绒）｜上限：固定部分全角 12，最多 2 行
+        confirmUpgrade: '「Yükselt」! Yaşasın!',
+      },
+      male: {
+        // 用途：地图段畜牧建筑旁小气泡（塔珀），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
+        building: 'Şuna bas: {building}.',
+        // 用途：畜牧页点开空养殖场一环（塔珀）｜上限：固定部分全角 12，最多 2 行
+        open: 'Aç da bir bak.',
+        // 用途：安排按钮一环（塔珀），{action} 为该按钮文字｜上限：固定部分全角 12，代入后最多 2 行
+        assign: 'Şuna bas: 「{action}」.',
+        // 用途：目标牲畜一环（塔珀），{item} 为品项名｜上限：固定部分全角 12，代入后最多 2 行
+        choice: 'Bunu büyüt: 「{item}」.',
+        // 用途：购买养殖场按钮一环（塔珀），{buy} 为购买按钮文字｜上限：固定部分全角 12，代入后最多 2 行
+        buy: 'Şuna bas: 「{buy}」.',
+        // 用途：「选择位置」一环（塔珀）｜上限：固定部分全角 12，最多 2 行
+        pick: '「Yer seç」 tuşuna bas.',
+        // 用途：「确认放置」一环（塔珀）｜上限：固定部分全角 12，最多 2 行
+        place: 'İyi yer. 「Yerleştir」.',
+        // 用途：「升级」一环（塔珀）｜上限：固定部分全角 12，最多 2 行
+        upgrade: '「Yükselt」 tuşuna bas.',
+        // 用途：「确认升级」一环（塔珀）｜上限：固定部分全角 12，最多 2 行
+        confirmUpgrade: '「Yükselt」. Acele yok.',
+      },
+    },
+    fish: {
+      female: {
+        // 用途：地图段鱼塘建筑旁小气泡（缇澜），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
+        building: 'Hadi bas: {building}!',
+        // 用途：鱼塘页点开空鱼塘一环（缇澜）｜上限：固定部分全角 12，最多 2 行
+        open: 'Aç şunu!',
+        // 用途：安排按钮一环（缇澜），{action} 为该按钮文字｜上限：固定部分全角 12，代入后最多 2 行
+        assign: 'Çabuk, 「{action}」!',
+        // 用途：目标鱼种一环（缇澜），{item} 为品项名｜上限：固定部分全角 12，代入后最多 2 行
+        choice: 'Seç: 「{item}」!',
+        // 用途：购买鱼塘按钮一环（缇澜），{buy} 为购买按钮文字｜上限：固定部分全角 12，代入后最多 2 行
+        buy: 'Bas: 「{buy}」!',
+        // 用途：「选择位置」一环（缇澜）｜上限：固定部分全角 12，最多 2 行
+        pick: '「Yer seç」!',
+        // 用途：「确认放置」一环（缇澜）｜上限：固定部分全角 12，最多 2 行
+        place: 'İyi yer! 「Yerleştir」!',
+        // 用途：「升级」一环（缇澜）｜上限：固定部分全角 12，最多 2 行
+        upgrade: 'Bas: 「Yükselt」!',
+        // 用途：「确认升级」一环（缇澜）｜上限：固定部分全角 12，最多 2 行
+        confirmUpgrade: '「Yükselt」! Harika!',
+      },
+      male: {
+        // 用途：地图段鱼塘建筑旁小气泡（泊恩），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
+        building: 'Bas, tekneye bin: {building}.',
+        // 用途：鱼塘页点开空鱼塘一环（泊恩）｜上限：固定部分全角 12，最多 2 行
+        open: 'Aç, suya bir bak.',
+        // 用途：安排按钮一环（泊恩），{action} 为该按钮文字｜上限：固定部分全角 12，代入后最多 2 行
+        assign: 'Bas: 「{action}」.',
+        // 用途：目标鱼种一环（泊恩），{item} 为品项名｜上限：固定部分全角 12，代入后最多 2 行
+        choice: 'Bu olsun: 「{item}」.',
+        // 用途：购买鱼塘按钮一环（泊恩），{buy} 为购买按钮文字｜上限：固定部分全角 12，代入后最多 2 行
+        buy: 'Bas: 「{buy}」.',
+        // 用途：「选择位置」一环（泊恩）｜上限：固定部分全角 12，最多 2 行
+        pick: 'Hadi, 「Yer seç」.',
+        // 用途：「确认放置」一环（泊恩）｜上限：固定部分全角 12，最多 2 行
+        place: 'Uğurlu! 「Yerleştir」.',
+        // 用途：「升级」一环（泊恩）｜上限：固定部分全角 12，最多 2 行
+        upgrade: 'Bas: 「Yükselt」.',
+        // 用途：「确认升级」一环（泊恩）｜上限：固定部分全角 12，最多 2 行
+        confirmUpgrade: '「Yükselt」. Sağlam.',
+      },
+    },
+    mine: {
+      female: {
+        // 用途：地图段矿洞建筑旁小气泡（诺珥），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
+        building: 'Bas: {building}.',
+        // 用途：矿洞页点开空矿洞一环（诺珥）｜上限：固定部分全角 12，最多 2 行
+        open: 'Aç.',
+        // 用途：安排按钮一环（诺珥），{action} 为该按钮文字｜上限：固定部分全角 12，代入后最多 2 行
+        assign: 'Bas: 「{action}」.',
+        // 用途：目标矿种一环（诺珥），{item} 为品项名｜上限：固定部分全角 12，代入后最多 2 行
+        choice: 'Seç: 「{item}」.',
+        // 用途：购买矿洞按钮一环（诺珥），{buy} 为购买按钮文字｜上限：固定部分全角 12，代入后最多 2 行
+        buy: 'Bas: 「{buy}」.',
+        // 用途：「选择位置」一环（诺珥）｜上限：固定部分全角 12，最多 2 行
+        pick: 'Bas: 「Yer seç」.',
+        // 用途：「确认放置」一环（诺珥）｜上限：固定部分全角 12，最多 2 行
+        place: '…「Yerleştir」.',
+        // 用途：「升级」一环（诺珥）｜上限：固定部分全角 12，最多 2 行
+        upgrade: 'Bas: 「Yükselt」.',
+        // 用途：「确认升级」一环（诺珥）｜上限：固定部分全角 12，最多 2 行
+        confirmUpgrade: '「Yükselt」.',
+      },
+      male: {
+        // 用途：地图段矿洞建筑旁小气泡（赛穆），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
+        building: 'Bas ve gir: {building}.',
+        // 用途：矿洞页点开空矿洞一环（赛穆）｜上限：固定部分全角 12，最多 2 行
+        open: 'Önce ayrıntıları aç.',
+        // 用途：安排按钮一环（赛穆），{action} 为该按钮文字｜上限：固定部分全角 12，代入后最多 2 行
+        assign: 'Bas: 「{action}」.',
+        // 用途：目标矿种一环（赛穆），{item} 为品项名｜上限：固定部分全角 12，代入后最多 2 行
+        choice: 'Seç: 「{item}」.',
+        // 用途：购买矿洞按钮一环（赛穆），{buy} 为购买按钮文字｜上限：固定部分全角 12，代入后最多 2 行
+        buy: 'Bas: 「{buy}」.',
+        // 用途：「选择位置」一环（赛穆）｜上限：固定部分全角 12，最多 2 行
+        pick: 'Bas: 「Yer seç」.',
+        // 用途：「确认放置」一环（赛穆）｜上限：固定部分全角 12，最多 2 行
+        place: 'Doğru. 「Yerleştir」.',
+        // 用途：「升级」一环（赛穆）｜上限：固定部分全角 12，最多 2 行
+        upgrade: 'Bas: 「Yükselt」.',
+        // 用途：「确认升级」一环（赛穆）｜上限：固定部分全角 12，最多 2 行
+        confirmUpgrade: 'İncele, 「Yükselt」.',
+      },
+    },
+    orders: {
+      female: {
+        // 用途：地图段订单中心建筑旁小气泡（茜梨），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
+        building: 'Hadi, bas: {building}.',
+        // 用途：目标订单卡（打开订单详情）一环（茜梨）｜上限：固定部分全角 12，最多 2 行
+        openOrder: 'Aç şu siparişi, hadi.',
+        // 用途：订单卡「立即交付」一环（茜梨）｜上限：固定部分全角 12，最多 2 行
+        deliverNow: 'Tam! 「Hemen Teslim Et」.',
+        // 用途：订单卡「交付」一环（茜梨）｜上限：固定部分全角 12，最多 2 行
+        deliver: 'Hadi, 「Teslim Et」!',
+        // 用途：订单卡「接受」一环（茜梨）｜上限：固定部分全角 12，最多 2 行
+        accept: '「Kabul Et」. Hazır olunca getir!',
+      },
+      male: {
+        // 用途：地图段订单中心建筑旁小气泡（奥林），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
+        building: 'Şuna bas: {building}.',
+        // 用途：目标订单卡（打开订单详情）一环（奥林）｜上限：固定部分全角 12，最多 2 行
+        openOrder: 'Önce bu siparişi aç.',
+        // 用途：订单卡「立即交付」一环（奥林）｜上限：固定部分全角 12，最多 2 行
+        deliverNow: 'Tam. 「Hemen Teslim Et」.',
+        // 用途：订单卡「交付」一环（奥林）｜上限：固定部分全角 12，最多 2 行
+        deliver: 'Mal tam. 「Teslim Et」.',
+        // 用途：订单卡「接受」一环（奥林）｜上限：固定部分全角 12，最多 2 行
+        accept: '「Kabul Et」. Hazır olunca ver.',
+      },
+    },
+    tasks: {
+      female: {
+        // 用途：时空胶囊课地图段目标生产建筑旁小气泡（露斐），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
+        building: 'Buradan gir: {building}.',
+        // 用途：生产页页脚「加速」一环（露斐）｜上限：固定部分全角 12，最多 2 行
+        accelerate: 'Altta: 「Hızlandır」.',
+        // 用途：加速弹窗「加速」确认一环（露斐）｜上限：固定部分全角 12，最多 2 行
+        confirmAccelerate: '「Hızlandır」 ile ileri sar.',
+      },
+      male: {
+        // 用途：时空胶囊课地图段目标生产建筑旁小气泡（维诺），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
+        building: 'Lütfen bas: {building}.',
+        // 用途：生产页页脚「加速」一环（维诺）｜上限：固定部分全角 12，最多 2 行
+        accelerate: 'Alttan 「Hızlandır」.',
+        // 用途：加速弹窗「加速」确认一环（维诺）｜上限：固定部分全角 12，最多 2 行
+        confirmAccelerate: 'Tamam. 「Hızlandır」.',
+      },
+    },
+    merchant: {
+      female: {
+        // 用途：地图段行脚商建筑旁小气泡（赛琳），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
+        building: 'Beni bul: {building}.',
+        // 用途：行脚商「远征」页签一环（赛琳）｜上限：固定部分全角 12，最多 2 行
+        tabExpedition: 'Önce 「Sefer」.',
+        // 用途：「近郊集市」路线一环（赛琳）｜上限：固定部分全角 12，最多 2 行
+        route: 'Seç: 「Banliyö pazarı」.',
+        // 用途：「一键装货」一环（赛琳）｜上限：固定部分全角 12，最多 2 行
+        autoLoad: 'Bas: 「Otomatik yükle」, kolay!',
+        // 用途：「出发」一环（赛琳）｜上限：固定部分全角 12，最多 2 行
+        start: 'Yük tam, 「Yola çık」!',
+        // 用途：出发确认弹窗确认按钮一环（赛琳）｜上限：固定部分全角 12，最多 2 行
+        startConfirm: 'Onayla, gidelim!',
+        // 用途：「领取奖励」一环（赛琳）｜上限：固定部分全角 12，最多 2 行
+        claim: 'Bas: 「Ödülleri al」.',
+        // 用途：行脚商「卖出」页签一环（赛琳）｜上限：固定部分全角 12，最多 2 行
+        tabSell: 'Geç: 「Sat」.',
+        // 用途：卖出数量进度条一环（赛琳）｜上限：固定部分全角 12，最多 2 行
+        amount: 'Kaydır, adedi seç.',
+        // 用途：求购品「选择数量」一环（赛琳）｜上限：固定部分全角 12，最多 2 行
+        chooseAmount: 'Bas: 「Miktar Seç」.',
+        // 用途：「确认卖出」一环（赛琳）｜上限：固定部分全角 12，最多 2 行
+        confirmSell: '「Satışı Onayla」. İyi!',
+      },
+      male: {
+        // 用途：地图段行脚商建筑旁小气泡（洛缇），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
+        building: 'Buradayım: {building}.',
+        // 用途：行脚商「远征」页签一环（洛缇）｜上限：固定部分全角 12，最多 2 行
+        tabExpedition: 'Önce 「Sefer」.',
+        // 用途：「近郊集市」路线一环（洛缇）｜上限：固定部分全角 12，最多 2 行
+        route: 'İlk: 「Banliyö pazarı」.',
+        // 用途：「一键装货」一环（洛缇）｜上限：固定部分全角 12，最多 2 行
+        autoLoad: 'Hadi, 「Otomatik yükle」.',
+        // 用途：「出发」一环（洛缇）｜上限：固定部分全角 12，最多 2 行
+        start: 'Tamam, 「Yola çık」.',
+        // 用途：出发确认弹窗确认按钮一环（洛缇）｜上限：固定部分全角 12，最多 2 行
+        startConfirm: 'Onayla, yola çıkalım.',
+        // 用途：「领取奖励」一环（洛缇）｜上限：固定部分全角 12，最多 2 行
+        claim: '「Ödülleri al」, sayalım!',
+        // 用途：行脚商「卖出」页签一环（洛缇）｜上限：固定部分全角 12，最多 2 行
+        tabSell: 'Geç: 「Sat」.',
+        // 用途：卖出数量进度条一环（洛缇）｜上限：固定部分全角 12，最多 2 行
+        amount: 'Kaydırıp adedi seç.',
+        // 用途：求购品「选择数量」一环（洛缇）｜上限：固定部分全角 12，最多 2 行
+        chooseAmount: 'Bas: 「Miktar Seç」, adedi belirle.',
+        // 用途：「确认卖出」一环（洛缇）｜上限：固定部分全角 12，最多 2 行
+        confirmSell: '「Satışı Onayla」. Oldu!',
+      },
+    },
+    warehouse: {
+      female: {
+        // 用途：地图段仓库建筑旁小气泡（薇珀），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
+        building: 'Bas: {building}.',
+        // 用途：仓库「市场行情」一环（薇珀）｜上限：固定部分全角 12，最多 2 行
+        market: 'Önce 「Piyasa」.',
+        // 用途：行情弹窗关闭按钮一环（薇珀）｜上限：固定部分全角 12，最多 2 行
+        closeMarket: 'Bakıp kapat.',
+        // 用途：仓库「全部」筛选一环（薇珀）｜上限：固定部分全角 12，最多 2 行
+        filterAll: 'Geç: 「Tümü」.',
+        // 用途：目标物品「出售」一环（薇珀）｜上限：固定部分全角 12，最多 2 行
+        sell: 'İşte bu, 「Sat」.',
+        // 用途：出售弹窗数量进度条一环（薇珀）｜上限：固定部分全角 12，最多 2 行
+        amount: 'Satış adedini seç.',
+        // 用途：「确认出售」一环（薇珀）｜上限：固定部分全角 12，最多 2 行
+        confirmSale: '「Satışı Onayla」. Tam!',
+        // 用途：仓库物品「详情」一环（薇珀）｜上限：固定部分全角 12，最多 2 行
+        detail: 'Önce 「Ayrıntılar」.',
+        // 用途：物品详情「留存数量」一环（薇珀）｜上限：固定部分全角 12，最多 2 行
+        reserve: 'Buradan 「Saklanan Stok」 ayarla.',
+      },
+      male: {
+        // 用途：地图段仓库建筑旁小气泡（米昂），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
+        building: 'B-bas: {building}.',
+        // 用途：仓库「市场行情」一环（米昂）｜上限：固定部分全角 12，最多 2 行
+        market: 'Ö-önce 「Piyasa」.',
+        // 用途：行情弹窗关闭按钮一环（米昂）｜上限：固定部分全角 12，最多 2 行
+        closeMarket: 'Baktıysan… kapat.',
+        // 用途：仓库「全部」筛选一环（米昂）｜上限：固定部分全角 12，最多 2 行
+        filterAll: 'G-geç: 「Tümü」.',
+        // 用途：目标物品「出售」一环（米昂）｜上限：固定部分全角 12，最多 2 行
+        sell: 'Bu… 「Sat」.',
+        // 用途：出售弹窗数量进度条一环（米昂）｜上限：固定部分全角 12，最多 2 行
+        amount: 'A-adedi seç.',
+        // 用途：「确认出售」一环（米昂）｜上限：固定部分全角 12，最多 2 行
+        confirmSale: '「Satışı Onayla」… Oldu.',
+        // 用途：仓库物品「详情」一环（米昂）｜上限：固定部分全角 12，最多 2 行
+        detail: 'B-bas: 「Ayrıntılar」.',
+        // 用途：物品详情「留存数量」一环（米昂）｜上限：固定部分全角 12，最多 2 行
+        reserve: 'Şu… 「Saklanan Stok」.',
+      },
+    },
+    research: {
+      female: {
+        // 用途：地图段研发楼建筑旁小气泡（芙缇），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
+        building: 'Koş, bas: {building}!',
+        // 用途：研究页「经营改良」页签一环（芙缇）｜上限：固定部分全角 12，最多 2 行
+        tabTech: 'Aç: 「İyileştirmeler」.',
+        // 用途：研究树工具栏「可升级」一环（芙缇）｜上限：固定部分全角 12，最多 2 行
+        filterReady: '「Hazır」 kutusuna bas!',
+        // 用途：「代管时长」节点一环（芙缇）｜上限：固定部分全角 12，最多 2 行
+        node: 'Önce 「Vardiya Süresi」!',
+        // 用途：经营改良确认窗「确认升级」一环（芙缇）｜上限：固定部分全角 12，最多 2 行
+        confirmTech: '「Yükselt」! Puan görevle geri gelir!',
+      },
+      male: {
+        // 用途：地图段研发楼建筑旁小气泡（伊珞），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
+        building: 'Bas: {building}.',
+        // 用途：研究页「经营改良」页签一环（伊珞）｜上限：固定部分全角 12，最多 2 行
+        tabTech: 'Aç: 「İyileştirmeler」.',
+        // 用途：研究树工具栏「可升级」一环（伊珞）｜上限：固定部分全角 12，最多 2 行
+        filterReady: 'Filtrele: 「Hazır」.',
+        // 用途：「代管时长」节点一环（伊珞）｜上限：固定部分全角 12，最多 2 行
+        node: 'Bak: 「Vardiya Süresi」.',
+        // 用途：经营改良确认窗「确认升级」一环（伊珞）｜上限：固定部分全角 12，最多 2 行
+        confirmTech: '「Yükselt」. Görev puanı geri verir.',
+      },
+    },
+    estate: {
+      female: {
+        // 用途：地图段经营楼建筑旁小气泡（瑟菈），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
+        building: 'Lütfen bas: {building}.',
+        // 用途：经营页「出售庄园」入口一环（瑟菈）｜上限：固定部分全角 12，最多 2 行
+        sellFarmEntry: 'Önce tutara bakalım.',
+      },
+      male: {
+        // 用途：地图段经营楼建筑旁小气泡（斐洛），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
+        building: 'Hadi bas: {building}.',
+        // 用途：经营页「出售庄园」入口一环（斐洛）｜上限：固定部分全角 12，最多 2 行
+        sellFarmEntry: 'Bas, teklife bakalım.',
+      },
+    },
+    // 夜班机器人一套，全部岗位共用；merchant 与 warehouse 的 amount 同键同文
+    robot: {
+      // 用途：地图段目标建筑旁小气泡（夜班机器人），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
+      building: 'Bas: {building}.',
+      // 用途：生产页点开产线一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      open: 'Üretim hattını aç.',
+      // 用途：安排按钮一环（夜班机器人），{action} 为该按钮文字｜上限：固定部分全角 12，代入后最多 2 行
+      assign: 'Bas: 「{action}」.',
+      // 用途：目标品项一环（夜班机器人），{item} 为品项名｜上限：固定部分全角 12，代入后最多 2 行
+      choice: 'Seç: 「{item}」.',
+      // 用途：购买产线按钮一环（夜班机器人），{buy} 为购买按钮文字｜上限：固定部分全角 12，代入后最多 2 行
+      buy: 'Bas: 「{buy}」.',
+      // 用途：「选择位置」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      pick: 'Bas: 「Yer seç」.',
+      // 用途：「确认放置」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      place: 'Bas: 「Yerleştir」.',
+      // 用途：产线「升级」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      upgrade: 'Bas: 「Yükselt」.',
+      // 用途：产线升级「确认升级」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      confirmUpgrade: 'Bas: 「Yükselt」.',
+      // 用途：目标订单卡（打开订单详情）一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      openOrder: 'Siparişi aç.',
+      // 用途：订单卡「立即交付」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      deliverNow: 'Bas: 「Hemen Teslim Et」.',
+      // 用途：订单卡「交付」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      deliver: 'Bas: 「Teslim Et」.',
+      // 用途：订单卡「接受」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      accept: 'Bas: 「Kabul Et」.',
+      // 用途：生产页页脚「加速」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      accelerate: 'Bas: 「Hızlandır」.',
+      // 用途：加速弹窗「加速」确认一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      confirmAccelerate: 'Bas: 「Hızlandır」.',
+      // 用途：行脚商「远征」页签一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      tabExpedition: 'Bas: 「Sefer」.',
+      // 用途：「近郊集市」路线一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      route: 'Seç: 「Banliyö pazarı」.',
+      // 用途：「一键装货」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      autoLoad: 'Bas: 「Otomatik yükle」.',
+      // 用途：「出发」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      start: 'Bas: 「Yola çık」.',
+      // 用途：出发确认弹窗确认按钮一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      startConfirm: 'Çıkışı onayla.',
+      // 用途：「领取奖励」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      claim: 'Bas: 「Ödülleri al」.',
+      // 用途：行脚商「卖出」页签一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      tabSell: 'Bas: 「Sat」.',
+      // 用途：行脚商卖出与仓库出售的数量进度条一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      amount: 'Kaydırıp miktar seç.',
+      // 用途：行脚商求购品「选择数量」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      chooseAmount: 'Bas: 「Miktar Seç」.',
+      // 用途：「确认卖出」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      confirmSell: 'Bas: 「Satışı Onayla」.',
+      // 用途：仓库「市场行情」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      market: 'Bas: 「Piyasa」.',
+      // 用途：行情弹窗关闭按钮一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      closeMarket: 'Piyasayı kapat.',
+      // 用途：仓库「全部」筛选一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      filterAll: 'Bas: 「Tümü」.',
+      // 用途：目标物品「出售」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      sell: 'Bas: 「Sat」.',
+      // 用途：「确认出售」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      confirmSale: 'Bas: 「Satışı Onayla」.',
+      // 用途：仓库物品「详情」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      detail: 'Bas: 「Ayrıntılar」.',
+      // 用途：物品详情「留存数量」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      reserve: 'Bas: 「Saklanan Stok」.',
+      // 用途：研究页「经营改良」页签一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      tabTech: 'Aç: 「İyileştirmeler」.',
+      // 用途：研究树工具栏「可升级」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      filterReady: 'İşaretle: 「Hazır」.',
+      // 用途：「代管时长」节点一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      node: 'Bas: 「Vardiya Süresi」.',
+      // 用途：经营改良确认窗「确认升级」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      confirmTech: '「Yükselt」. Puan görevle iade.',
+      // 用途：经营页「出售庄园」入口一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      sellFarmEntry: 'Bas: 「Çiftliği Sat」.',
+    },
+  },
+};

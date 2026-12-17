@@ -544,9 +544,14 @@ export function mountResearchTree({ parent, x, y, width, height, nodes, view, dr
     toolX += size + gap;
   }
 
+  // The unchecked 可升级 toolbar control, offered to the task guide as `research.filterReady`.
+  let readyFilter;
   if (!production) {
     if (onFind) control(t('research.tree.find'), searchWidth, onFind);
-    if (onToggleStatus) control(t('research.tree.readyToggleTech'), filterWidth, onToggleStatus, { ...toolbar, checked: Boolean(readyOnly) });
+    if (onToggleStatus) {
+      if (!readyOnly) readyFilter = { x: toolX, y: top, width: filterWidth, height: toolbarHeight };
+      control(t('research.tree.readyToggleTech'), filterWidth, onToggleStatus, { ...toolbar, checked: Boolean(readyOnly) });
+    }
     const zoomOptions = { ...toolbar, disabled: !nodes.length,
       reason: t(readyOnly ? 'research.tree.noneReadyTech' : 'research.tree.nothing') };
     control('－', zoomWidth, () => zoomAt(view.scale / 1.32, center), zoomOptions);
@@ -684,8 +689,16 @@ export function mountResearchTree({ parent, x, y, width, height, nodes, view, dr
     // or undefined when no node carries the mark. A card not wholly inside the plot (or drawn
     // smaller than its full card) is first panned to the plot's center at normal zoom or larger.
     // `run` activates the node as a tap on it does.
+    // `research.filterReady` names the unchecked 可升级 toolbar control instead; its `run` toggles it.
     guideTarget(key) {
       if (viewport.destroyed) return undefined;
+      if (key === 'research.filterReady') {
+        if (!readyFilter) return undefined;
+        return {
+          guide: key, parent: viewport, ...readyFilter,
+          run: () => { if (!viewport.destroyed && !isWaiting()) onToggleStatus(); },
+        };
+      }
       const place = graph.places.find((entry) => entry.key === entry.node.id && entry.node.guide === key);
       if (!place) return undefined;
       const bounds = () => {

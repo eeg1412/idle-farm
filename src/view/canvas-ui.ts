@@ -1,6 +1,6 @@
 import { CanvasSource, Container, FillGradient, Graphics, ImageSource, Rectangle, Sprite, Text, TextStyle, CanvasTextMetrics, Texture, Assets, UPDATE_PRIORITY } from '../gl-ui/index.ts';
 import data from '../content/game-data.json' with { type: 'json' };
-import { activeGuideTask } from '../game/objectives.ts';
+import { playGuideCandidates, playGuideTarget } from '../game/play-guides.ts';
 import { managerDailyAffinityCap, managerIds, managerStatus } from '../game/managers.ts';
 import { stagedCargo } from '../game/expedition.ts';
 import { hasDeliverableOrder } from '../game/orders.ts';
@@ -9,7 +9,7 @@ import { canSpawnEstateSurprise } from '../game/estate-surprise.ts';
 import managerPortraits from '../content/manager-portraits.json' with { type: 'json' };
 import { compact } from './numbers.ts';
 import { getLocale, localeTypography, locales, onLocaleChange, setLocale, t } from '../i18n/index.ts';
-import { itemName, objectiveTitle } from '../i18n/game-text.ts';
+import { itemName } from '../i18n/game-text.ts';
 import { homeLabel, pageLabel } from '../i18n/nav-text.ts';
 import { drawLanguagePicker, languagePickerRows } from './language-picker.ts';
 import { createCenterConfirm } from './center-confirm.ts';
@@ -26,14 +26,17 @@ import { renderProduction, renderWorkshop, openMappedLine, drawPlotChoices } fro
 import miningVisuals from '../content/mining-visuals.json' with { type: 'json' };
 import { renderResearch, researchReadyTabs, techArt } from './research-page.ts';
 import { mountResearchTree, productionTreeHeight } from './research-tree.ts';
-import { taskGuideChain } from './task-guide.ts';
+import {
+  lessonGuideChain, lessonMapStep, lessonPage, lessonRole, lessonTalkKey, lessonTriggerPages, taskGuideChain, taskGuideRole,
+} from './task-guide.ts';
+import { playGuideAskButtons, playGuideDeclineText, playGuideTalk, playGuideTip } from './play-guide-text.ts';
 import { merchantEntryIndicator, renderMerchant } from './merchant-page.ts';
 import { expeditionRewardReady, expeditionRushAffordability } from './merchant-expedition.ts';
 import { orderRushAffordability, renderOrders } from './order-page.ts';
 import { managerPages, openManagerGift, renderManager, renderManagerDirectory } from './manager-page.ts';
 import { renderStatistics, renderFarmSaleHistory } from './management-records.ts';
 import { createManagerSpeechQueue, fitManagerSpeech, managerSpeechReadMs, managerSpeechTypingMs } from './manager-speech.ts';
-import { createOnboardingSpeech, mountOnboardingOverlay } from './onboarding-overlay.ts';
+import { createGuideTip, createOnboardingSpeech, mountOnboardingOverlay } from './onboarding-overlay.ts';
 import { estateManagerChatLine, estateManagerWishLine } from './estate-manager-chat.ts';
 import { robotIntroLines, introLines, pageExplanation, taskExplanation, taskPageLines } from './onboarding-text.ts';
 import { managerTaskGuide } from './manager-help.ts';
@@ -111,11 +114,10 @@ const uiIconKeys = new Set([...Object.keys(drawnIcons), ...techIconPaths.keys(),
 const itemTitle = (id) => Object.hasOwn(data.items, id) ? itemName(id) : '';
 // Goods are on the caravan's cart and it has not departed: the map's merchant stall shows a bubble.
 const merchantCartWaiting = (world) => stagedCargo(world).length > 0 && !world.expedition?.active;
-// Display title of the starter task shown on the estate's task board, if any.
-function guideTaskTitle(world) {
-  const task = activeGuideTask(world);
-  return task ? objectiveTitle(task) : undefined;
-}
+// Production pages and their line kinds (guided play: capsule lessons and the {place} name).
+const productionPageKinds = { 田地: 'C', 畜牧: 'L', 鱼塘: 'F', 矿洞: 'M', 料坊: 'I', 工房: 'P' };
+// A guide control's mark is one key or a list of keys (docs/tasks/2026-12-17-guided-play.md §15.4).
+const hasGuideMark = (guide, key) => guide === key || (Array.isArray(guide) && guide.includes(key));
 const number = (value) => typeof value === 'bigint' ? compact(value) : String(value ?? '—');
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 const managerAsset = (id) => typeof id === 'string' && id.startsWith('manager-art:') ? id.slice(12) : undefined;
@@ -629,10 +631,26 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   let bannerPage;
   // A 「前往」 from a starter task: { taskId, page, focus } until that page is built.
   let pendingPageGuide;
-  // Deep-button guide after that page's telling: { taskId, page, chain } (task-guide.ts). Not saved.
+  // Deep-button guide (page segment) of a task's 「前往」 or of a lesson: { taskId | lessonId, page,
+  // chain: GuideStep[] (task-guide.ts), speaker: { role, gender, referenceRole }, gates, shallow,
+  // tip, tapped, placing }. Not saved; kept outside every rebuild.
   let taskGuide;
-  // The lit control of the shown task guide: { rect, run, final } in root coordinates.
+  // The lit control of the shown task guide: { rect, run, final, step, entry, control } in root coordinates.
   let taskGuideSpot;
+  // Guided play (docs/tasks/2026-12-17-guided-play.md) before its page segment: the lesson asked,
+  // led or lit on the map ({ id, target, speaker, scene, stage: 'ask' | 'lead' | 'map' | 'leave',
+  // busy, buttonsShown, tip }). Its ask and lead lines are told as `taskTalk` with `lesson` set.
+  let lesson;
+  // The current visit of a trigger scene (§4.4): { page, started, entryChecked, settledAt }.
+  let sceneVisit;
+  // The save revision last seen by render(); a new one is a committed save (§4.2 checkpoint 2).
+  let checkedRevision;
+  let commitCheckpoint = false;
+  // Set while a guide runs its lit control, so the map's own guard lets 「确认放置」 through.
+  let guideRunning = false;
+  // Lessons that ended abnormally this session (the tapped step lit again, the map building could
+  // not be shown, the placement did not begin): not offered again until reload (§6.4). Not saved.
+  const failedLessons = new Set();
   // Research trees mounted in the current build; each offers guideTarget(key).
   let guideTrees = [];
   let lastBannerFadeAt;
@@ -2795,7 +2813,12 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       go: (page, settings) => go(page, settings, local.routeKey ? local : undefined),
       placeOnMap(kind,cost,plot,index=-1) {
         pendingPlacement={kind,cost,plot,index};
-        endTaskGuide();
+        // A chain that goes on to the placement panel's 「确认放置」 follows the purchase onto the map
+        // (guided play §5.3: not a page change); any other guide ends here.
+        if(taskGuide?.chain.some((step)=>step?.mark==='map.confirmPlace')){
+          taskGuide.page=homePage;taskGuide.placing=true;taskGuide.placingSince=performance.now();
+        }
+        else endTaskGuide();
         if(current===homePage) dismissDialog();
         else go(homePage);
       },
@@ -3366,14 +3389,17 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       // A tab is a string (shown, selected and reported as itself) or { key, label }: the label is
       // shown, while `selected`, `onSelect` and `indicatorTabs` use the key.
       // trailing: optional { icon, label, onClick } icon button kept on the same row, right of the tabs.
-      tabs(values, selected, onSelect, { keepScroll = false, sticky = false, style, size, compact, indicatorTabs, trailing }: any = {}) {
+      // guides: optional { <key>: guide mark } for the task and lesson guides; the selected tab carries none.
+      tabs(values, selected, onSelect, { keepScroll = false, sticky = false, style, size, compact, indicatorTabs, trailing, guides }: any = {}) {
         const choices = values.map((value) => {
           const key = typeof value === 'object' && value !== null ? value.key : value;
           const label = typeof value === 'object' && value !== null ? value.label : value;
+          const guide = key !== selected && guides && Object.hasOwn(guides, key) ? guides[key] : undefined;
           return {
             label, onClick: () => { onSelect(key); if (!keepScroll && local.scroll) resetScroll(); },
             tone: key === selected ? 'green' : 'plain',
             indicator: indicatorTabs?.has(key),
+            ...(guide && { guide }),
           };
         });
         const buttonOptions = { style, size, compact, ...(trailing && { trailing }) };
@@ -4135,8 +4161,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         parent.addChild(inkGraphics().rect(x, cursor + 2, width, 1).fill(palette.line));
         cursor += 5 + rowGap;
       },
-      // A labelled on/off switch; the whole row toggles.
-      toggle(label, on, onChange) {
+      // A labelled on/off switch; the whole row toggles. `guide` names it for the task and lesson guides.
+      toggle(label, on, onChange, { guide }: any = {}) {
         const height = 36;
         const trackWidth = 44;
         const trackHeight = 24;
@@ -4152,7 +4178,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           .fill(on ? palette.green : palette.line)
           .circle(on ? trackX + trackWidth - 3 - knob / 2 : trackX + 3 + knob / 2, trackY + trackHeight / 2, knob / 2)
           .fill(0xffffff));
-        if (!waiting) hitAt(surface, parent, x, top, width, height, () => onChange(!on));
+        if (!waiting) hitAt(surface, parent, x, top, width, height, () => onChange(!on), guide);
         cursor += height + rowGap;
       },
       batchProgress(batch, source) {
@@ -4941,7 +4967,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
             textNode(layer, tag, left + 8, y + 2 + index * tagLine, span - 16, tagOptions));
         }, { toggle: true });
       },
-      slider(value, onChange, { min = 0, max = 100, step = 1, label = '', bubble = false, suffix = '', onCommit, onCancel }: any = {}) {
+      // `guide` names it for the task and lesson guides; a lit slider takes drags and taps in its ring.
+      slider(value, onChange, { min = 0, max = 100, step = 1, label = '', bubble = false, suffix = '', onCommit, onCancel, guide }: any = {}) {
         if (label) ui.row(label, value + '%');
         // `suffix` (optional text right of the track) reserves the measured width of the widest
         // value `max + '%'`; without it the track keeps the full width.
@@ -4988,7 +5015,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           g.eventMode = 'static';
           g.hitArea = new Rectangle(x, top, width - suffixRoom, 50);
           g.cursor = 'pointer';
-          g.on('pointerdown', (event) => {
+          const press = (event) => {
             event.stopPropagation();
             if (sliderDrag || !event.isPrimary || event.button !== 0) return;
             track.pointerId = event.pointerId;
@@ -4996,8 +5023,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
             track.startX = root.toLocal(parent.toGlobal({ x: x + 12, y: top })).x;
             sliderDrag = track;
             track(event);
-          });
-          controls.push({ parent, x, y: top, width, height: 50, run() {
+          };
+          g.on('pointerdown', press);
+          // `press` lets a guide's ring hand its presses to the slider (guided play §6.3).
+          controls.push({ parent, x, y: top, width, height: 50, slider: true, press, ...(guide && { guide }), run() {
             changeByKey(value >= max ? min : Math.min(max, value + step));
           }, key(key) {
             if (key === 'ArrowLeft' || key === 'ArrowDown') changeByKey(Math.max(min, value - step));
@@ -5355,15 +5384,17 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   function startPageGuide() {
     const pending = pendingPageGuide;
     pendingPageGuide = undefined;
-    if (!pending || pending.page !== current || intro || taskTalk) return;
-    const referenceRole = managerPages[current];
+    if (!pending || pending.page !== current || intro || taskTalk || lesson) return;
+    // The page's own role speaks; the capsule template's task speaks for the tasks role (guided
+    // play §7). The speaker chosen here also says the ring lines afterwards.
+    const referenceRole = taskGuideRole(pending.taskId, current);
     const role = referenceRole && onDutyRole(referenceRole);
     const gender = role && dutyAppearance(role);
     if (!gender || !managerPortraits[role]?.[gender]) return;
     const guide = managerTaskGuide(world, pending.taskId, current, { role, gender });
     if (!guide?.text) return;
     // `pageGuide` marks this telling as a 「前往」 guide: its end may start the deep-button guide.
-    taskTalk = { page: current, referenceRole, pageGuide: pending,
+    taskTalk = { page: current, referenceRole, pageGuide: pending, speaker: { role, gender, referenceRole },
       session: createOnboardingSpeech({ role, gender, lines: [guide] }) };
     taskGuide = undefined;
     hideBannerAtOnce(current);
@@ -5535,43 +5566,72 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // The manager has left: the banner's manager comes back and its sentence continues.
   function endTaskExplanation() {
     if (!taskTalk) return;
-    const { page, pageGuide } = taskTalk;
+    const { page, pageGuide, speaker, lesson: told } = taskTalk;
     taskTalk = undefined;
     moveTaskBanner(page, false);
+    if (told) {
+      lessonTold(told);
+      requestRender();
+      return;
+    }
     // A 「前往」 guide's telling (not a 「？」 explanation) leads into the deep-button guide, when
-    // the task has one on this page (docs/ui/pages/tasks.md#前往演出).
+    // the task has one on this page (docs/ui/pages/tasks.md#前往演出), said by the same speaker.
     if (pageGuide && pageGuide.page === current && world && !intro) {
       const chain = taskGuideChain(world, pageGuide.taskId, current, pageGuide.focus ?? {});
-      taskGuide = chain ? { taskId: pageGuide.taskId, page: current, chain } : undefined;
+      taskGuide = chain?.length && speaker
+        ? newTaskGuide({ taskId: pageGuide.taskId, page: current, chain, speaker, shallow: false }) : undefined;
     }
     requestRender();
   }
 
-  // Ends the deep-button guide; the next build draws no overlay for it.
+  // A page segment's state; it lives outside every rebuild (guided play §15.6).
+  function newTaskGuide(fields) {
+    return { ...fields, gates: new Set(), tip: undefined, tapped: undefined, placing: false };
+  }
+
+  // Ends the deep-button guide and any lesson before it; the next build draws no overlay for them.
   function endTaskGuide() {
+    endLesson();
     if (!taskGuide && !taskGuideSpot) return;
     taskGuide = undefined;
     taskGuideSpot = undefined;
     requestRender();
   }
 
-  // The first mark of the guide's chain (nearest to the final button) that is on screen now:
-  // a control of this build (dialog controls only while a dialog is open), a guide cell of a
-  // choice grid, or a marked research-tree node. Returns a control-like target or undefined.
-  function findTaskGuideTarget(chain) {
-    for (let step = 0; step < chain.length; step += 1) {
-      const key = chain[step];
-      for (const control of controls) {
-        if (control.guide === key) return { control, step };
-        const cell = control.guideCells?.find((entry) => entry.guide === key);
-        if (cell) return { control: cell, step };
-      }
-      for (const tree of guideTrees) {
-        const node = tree?.guideTarget?.(key);
-        if (node) return { control: node, step };
-      }
+  // The control of this build that carries guide mark `key`: a control (dialog controls only while
+  // a dialog is open), a guide cell of a choice grid, or a marked research-tree node.
+  function findGuideMark(key) {
+    for (const control of controls) {
+      if (hasGuideMark(control.guide, key)) return control;
+      const cell = control.guideCells?.find((entry) => hasGuideMark(entry.guide, key));
+      if (cell) return cell;
+    }
+    for (const tree of guideTrees) {
+      const node = tree?.guideTarget?.(key);
+      if (node) return node;
     }
     return undefined;
+  }
+
+  // The step of the guide's chain to light now (guided play §5.1): the step nearest to the final
+  // button that is on screen, or, while `shallow` (just arrived from the map), the shallowest one.
+  // An untapped gate step on screen keeps every deeper step dark. Returns { control, step, entry }.
+  function findTaskGuideTarget(guide) {
+    const { chain, gates } = guide;
+    const shown = chain.map((entry) => (entry?.mark ? findGuideMark(entry.mark) : undefined));
+    for (let step = chain.length - 1; step >= 0; step -= 1) {
+      if (chain[step].gate && shown[step] && !gates.has(chain[step].mark)) {
+        return { control: shown[step], step, entry: chain[step] };
+      }
+    }
+    if (guide.shallow) {
+      for (let step = chain.length - 1; step >= 0; step -= 1) {
+        if (shown[step]) return { control: shown[step], step, entry: chain[step] };
+      }
+      return undefined;
+    }
+    const step = shown.findIndex(Boolean);
+    return step < 0 ? undefined : { control: shown[step], step, entry: chain[step] };
   }
 
   // Scrolls the current scroll area so the target is wholly visible (top first when taller than
@@ -5625,37 +5685,84 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // The deep-button guide's spotlight for this build, or undefined when the guide is not shown.
   // While an action runs or a dialog is about to open the overlay stays without a spotlight (input
   // held); otherwise a chain with no mark on screen ends the guide at once.
+  // Also returns `avoid`, the open dialog's rectangle, for a ring inside a dialog (§6.3), and keeps
+  // the lit step's small-bubble line in `taskGuide.tip`.
   function taskGuideSpotlight() {
     taskGuideSpot = undefined;
-    if (!taskGuide) return undefined;
-    if (taskGuide.page !== current || intro || !world || status?.busy || navigationMenu || centerConfirm.active) {
+    const guide = taskGuide;
+    if (!guide) return undefined;
+    // 「选择位置」 takes the chain to the map's placement (§5.3); that trip is not a page change.
+    const placingTrip = guide.placing && Boolean(pendingPlacement);
+    if ((guide.page !== current && !placingTrip) || intro || !world || status?.busy || navigationMenu || centerConfirm.active) {
       taskGuide = undefined;
       return undefined;
     }
-    if ((waiting && !quietWaiting) || pendingModal) return { hold: true };
-    const found = findTaskGuideTarget(taskGuide.chain);
+    // A tapped step is judged only once its action has ended (quiet actions included).
+    if ((waiting && (!quietWaiting || guide.tapped)) || pendingModal || placingTrip) return { hold: true };
+    const found = findTaskGuideTarget(guide);
     const rect = found && revealTaskGuideTarget(found.control);
-    if (!rect) {
+    const tapped = guide.tapped;
+    guide.tapped = undefined;
+    // No step on screen, or the tapped step is lit again after its action ended (a failed or
+    // refused action): the guide ends at once, leaving no dim (§6.4). A slider step never counts.
+    // Same step means the same mark at the same place: another control with that mark (a second
+    // 「全部」 row) lit next is progress.
+    const near = (a, b) => Math.abs(a - b) <= 1;
+    const stalled = Boolean(rect && tapped && tapped.step === found.step && tapped.mark === found.entry.mark && tapped.rect &&
+        near(tapped.rect.left, rect.left) && near(tapped.rect.top, rect.top) &&
+        near(tapped.rect.right, rect.right) && near(tapped.rect.bottom, rect.bottom));
+    if (!rect || stalled) {
+      // A lesson whose tapped step did not move on is not offered again this session.
+      if (stalled && guide.lessonId) failedLessons.add(guide.lessonId);
       taskGuide = undefined;
       return undefined;
     }
-    taskGuideSpot = { rect, run: found.control.run, final: found.step === 0 };
-    return { rect };
+    const { entry } = found;
+    const tipKey = found.step + '\u0001' + entry.mark + '\u0001' + entry.tip;
+    if (guide.tip?.key !== tipKey) {
+      const { role, gender } = guide.speaker;
+      const text = entry.tip ? playGuideTip(entry.tip, role, gender, entry.params ?? {}) : null;
+      guide.tip = { key: tipKey, state: createGuideTip({ role, gender, text: text ?? '' }) };
+    }
+    taskGuideSpot = { rect, run: found.control.run, final: found.step === 0, step: found.step, entry, control: found.control };
+    return { rect, avoid: modal && modalCover ? modalCover : undefined };
   }
 
   // A tap during the deep-button guide: inside the spotlight it runs the lit control; the final
-  // button ends the guide. Taps elsewhere do nothing.
+  // button ends the guide. Taps elsewhere do nothing. A lit slider takes its presses directly
+  // (guideSliderPress), so a tap on it adds nothing.
   function taskGuideTap(at) {
     const spot = taskGuideSpot;
-    if (!spot || waiting || !at) return;
-    const { rect } = spot;
+    const guide = taskGuide;
+    if (!spot || !guide || waiting || !at) return;
+    const { rect, entry } = spot;
     if (at.x < rect.left || at.x > rect.right || at.y < rect.top || at.y > rect.bottom) return;
+    if (entry.slider) return;
+    guide.shallow = false;
+    if (entry.gate) guide.gates.add(entry.mark);
     if (spot.final) {
       taskGuide = undefined;
       taskGuideSpot = undefined;
-    }
-    spot.run();
+      // The farm-sale lesson ends on opening the sale page; its chain counts as done (§6.4).
+      if (guide.lessonId === 'sellFarm') {
+        queueMicrotask(() => { Promise.resolve(dispatch('finishPlayGuide', 'sellFarm')).catch(() => {}); });
+      }
+    } else guide.tapped = { step: spot.step, mark: entry.mark, rect: { ...rect } };
+    guideRunning = true;
+    try { spot.run(); }
+    finally { guideRunning = false; }
     requestRender();
+  }
+
+  // A press inside a lit slider's ring drags or sets that slider (guided play §6.3).
+  function guideSliderPress(event) {
+    const spot = taskGuideSpot;
+    if (!spot?.entry.slider || typeof spot.control.press !== 'function' || waiting || blockTap || openingBlocked()) return;
+    const at = root.toLocal(event.global);
+    const { rect } = spot;
+    if (at.x < rect.left || at.x > rect.right || at.y < rect.top || at.y > rect.bottom) return;
+    if (taskGuide) taskGuide.shallow = false;
+    spot.control.press(event);
   }
 
   function onboardingFinished() {
@@ -5679,11 +5786,26 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (blockTap || openingBlocked() || !onboardingShown()) return;
     const session = overlaySession();
     if (session) {
+      // A lesson's question: a tap only completes the typing; once typed, only its two buttons act (§6.1).
+      if (taskTalk?.lesson && session === taskTalk.session && taskTalk.lesson.stage === 'ask') {
+        if (session.phase === 'speak' && session.line && session.shown < session.line.glyphs.length && session.tap()) {
+          requestRender();
+        }
+        return;
+      }
       if (session.tap()) markDirty();
       return;
     }
     if (taskGuideSpot) {
       taskGuideTap(at);
+      return;
+    }
+    // A lesson's map step: only the lit building opens, the usual way (§6.2).
+    if (lesson?.stage === 'map') {
+      if (waiting || !spotlightRect) return;
+      if (at && (at.x < spotlightRect.left || at.x > spotlightRect.right ||
+          at.y < spotlightRect.top || at.y > spotlightRect.bottom)) return;
+      openLessonSite();
       return;
     }
     if (intro?.stage !== 'spotlight' || waiting || !spotlightRect) return;
@@ -5702,6 +5824,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     }
     // Leaving a telling's page by any route drops it without fading; banners draw as usual.
     if (taskTalk && current !== taskTalk.page) taskTalk = undefined;
+    // A lesson whose question or lead line was dropped with its page ends with it (no record is
+    // written); its map step ends when the bare map is no longer shown (§6.4).
+    if (lesson && (lesson.stage === 'map' ? current !== homePage || modal || pendingModal || !estateMap
+      : taskTalk?.lesson !== lesson)) {
+      lesson = undefined;
+      spotlightRect = undefined;
+    }
     if (bannerPage !== undefined && current !== bannerPage) {
       bannerPage = undefined;
       bannerFade = bannerFadeTarget = 0;
@@ -5713,26 +5842,45 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const session = overlaySession();
     taskGuideSpot = undefined;
     if (!introShown && !session) {
-      // The deep-button guide: dim and a lit ring with its arrow, no manager and no words.
+      if (lesson?.stage === 'map') {
+        drawLessonMapStep();
+        return;
+      }
+      // The deep-button guide: dim and a lit ring with its arrow, and beside it the speaker's
+      // portrait and line (guided play §6.3).
       const guide = taskGuideSpotlight();
       if (!guide) return;
+      const lit = guide.rect && taskGuide?.tip;
       onboardingMount = mountOnboardingOverlay(root, {
         width: frame.width, height: frame.height,
         insetTop: layout.inset.top + 50, insetLeft: layout.inset.left, insetRight: layout.inset.right,
-        spotlight: guide.rect, dim: 0.55,
+        insetBottom: layout.inset.bottom,
+        spotlight: guide.rect, dim: 0.55, avoid: guide.avoid,
+        tip: lit ? guideTipOptions(taskGuide.speaker, taskGuide.tip.state) : undefined,
+        caption: managerCaption,
         colors: { dim: palette.dark, card: palette.card, border: palette.border, ring: 0xfff0a9, arrow: palette.gold, arrowStroke: 0x76502a },
         onTap: onboardingTap, markDirty,
       });
+      // A lit slider takes presses inside its ring (drag or tap), as on the page.
+      onboardingMount.layer.on('pointerdown', guideSliderPress);
       // The overlay owns every tap; keyboard input does not reach the page's controls.
       controls = [];
       focusIndex = -1;
       return;
     }
     let spotlight;
+    let introTip;
     if (introShown && intro.stage === 'spotlight') {
       const bounds = estateMap.siteBounds('tasks');
       const scroll = locals[homePage].scroll ?? 0;
       spotlight = bounds && { left: bounds.left, right: bounds.right, top: bounds.top - scroll, bottom: bounds.bottom - scroll };
+      // The lit task house carries the introduction speaker's small bubble (guided play §10.2).
+      if (spotlight) {
+        const { role: introRole, gender: introGender } = intro;
+        intro.tip ??= createGuideTip({ role: introRole, gender: introGender,
+          text: playGuideTip('building', introRole, introGender, { building: pageLabel('任务') }) ?? '' });
+        introTip = guideTipOptions({ role: introRole, gender: introGender }, intro.tip);
+      }
     }
     spotlightRect = spotlight;
     const gender = session?.gender;
@@ -5744,10 +5892,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const url = art ? assetUrl(managerPortraitPath(role, gender, expression)) : undefined;
     if (url) touchImage(url, 'scene');
     const wishExtra = !introShown && taskTalk?.wish && session === taskTalk.session ? mapWishExtra(taskTalk.wish) : undefined;
+    const asking = !introShown && taskTalk?.lesson && session === taskTalk.session && taskTalk.lesson === lesson &&
+      lesson.stage === 'ask' ? lesson : undefined;
     onboardingMount = mountOnboardingOverlay(root, {
       width: frame.width, height: frame.height,
       // Keep the arrow and bubble clear of the coin display / top bar.
       insetTop: layout.inset.top + 50, insetLeft: layout.inset.left, insetRight: layout.inset.right,
+      insetBottom: layout.inset.bottom, tip: introTip,
       session, spotlight, dim: 0.55, art, managerMaxWidth,
       referenceArt: role === 'robot' && referenceRole && gender ? managerPortraits[referenceRole]?.[gender] : undefined,
       requestPortrait: url && ((mount) => {
@@ -5758,11 +5909,297 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       caption: wishExtra ? wishCaption : managerCaption,
       colors: { dim: palette.dark, card: palette.card, border: palette.border, ring: 0xfff0a9, arrow: palette.gold, arrowStroke: 0x76502a },
       onTap: onboardingTap, markDirty,
-      extra: wishExtra,
+      extra: wishExtra ?? (asking ? lessonAskExtra(asking, session) : undefined),
     });
     // The overlay owns every tap; keyboard input reaches it through the keydown handler.
     controls = [...extraControls];
     focusIndex = -1;
+  }
+
+  // The small bubble's speaker portrait: the role list's portrait (the robot's at night), cover-cropped.
+  function guideTipOptions({ role, gender }, state) {
+    const url = gender && managerPortraits[role]?.[gender] ? assetUrl(managerPortraitPath(role, gender, 'smile')) : undefined;
+    if (url) touchImage(url, 'scene');
+    return {
+      state, avatarAspect: 1.12,
+      requestAvatar: url && ((mount) => {
+        const cached = textures.get(url);
+        if (cached && !cached.destroyed) mount(cached);
+        else loadImage(url).then(mount);
+      }),
+    };
+  }
+
+  // ---- Guided play (docs/tasks/2026-12-17-guided-play.md) ----
+
+  // The trigger scene the player is in now (§4.1): the bare estate map or a page without a dialog;
+  // undefined elsewhere (a drawer, dialog, confirmation, map chat or placement is open).
+  function lessonScene() {
+    if (!world || status?.busy || openingBlocked() || centerConfirm.active || navigationMenu || modal || pendingModal ||
+        navigation?.returning || mapActionAfterReturn) return undefined;
+    if (current === homePage) return estateMap && !estateMap.edit && !pendingPlacement ? homePage : undefined;
+    return current;
+  }
+
+  // §4.3: nothing else is telling or guiding, the introduction is done and no action is running.
+  function lessonIdle() {
+    return Boolean(world && world.introPending === false && !intro && !taskTalk && !taskGuide && !pendingPageGuide &&
+      !lesson && !offlineOpening && !waiting && !building && !document.hidden && !onboardingShown());
+  }
+
+  // Called every frame: tracks the visit of the current scene and runs its checkpoints (§4.2):
+  // once the scene has been settled (drawers still, no press) for 1 second after the visit began,
+  // and after every committed save while the scene stays shown. At most one lesson per visit (§4.4).
+  function syncLessonVisit(now) {
+    if (!world || status?.busy) return;
+    // A visit is one stay on a page or on the map; dialogs and chats opened there do not start another.
+    if (sceneVisit?.page !== current) {
+      sceneVisit = { page: current, started: false, entryChecked: false, settledAt: undefined };
+      commitCheckpoint = false;
+    }
+    if (sceneVisit.started) {
+      commitCheckpoint = false;
+      return;
+    }
+    if (lessonScene() !== current) {
+      sceneVisit.settledAt = undefined;
+      commitCheckpoint = false;
+      return;
+    }
+    if (!lessonIdle() || drawerMoving() || leavingDrawers.length || pressedPointer !== null) {
+      sceneVisit.settledAt = undefined;
+      return;
+    }
+    sceneVisit.settledAt ??= now;
+    if (!sceneVisit.entryChecked) {
+      if (now - sceneVisit.settledAt < 1000) return;
+      sceneVisit.entryChecked = true;
+      commitCheckpoint = false;
+      runLessonCheckpoint();
+    } else if (commitCheckpoint) {
+      commitCheckpoint = false;
+      runLessonCheckpoint();
+    }
+  }
+
+  // The first due lesson of this scene in §3.1 order: every candidate on the map, on a page only the
+  // lessons that page triggers (a capsule lesson only on a production page of an accelerable kind).
+  function runLessonCheckpoint() {
+    const page = sceneVisit?.page;
+    if (!page || !world) return;
+    const due = playGuideCandidates(world).find(({ id, target }) => !failedLessons.has(id) && (page === homePage ||
+      (lessonTriggerPages(id).includes(page) &&
+        (id !== 'capsule' || Boolean(target?.kinds?.includes(productionPageKinds[page]))))));
+    if (due && startLesson(due.id, due.target)) sceneVisit.started = true;
+  }
+
+  // The ask and lead lines of a lesson for its speaker; {place} names the capsule category.
+  function lessonTalk(id, target, { role, gender }, page) {
+    const talk = playGuideTalk(lessonTalkKey(id, target), role, gender);
+    if (!talk?.ask || !talk?.lead) return null;
+    const kind = productionPageKinds[lessonPage(id, target, page)];
+    const place = id === 'capsule' && kind ? t('production.capsuleCategory.' + kind) : '';
+    const fill = (text) => text.replace(/\{place\}/g, place);
+    return { ask: fill(talk.ask), lead: fill(talk.lead) };
+  }
+
+  // §6.1: the lesson's role on duty rises (chosen now, kept to the end) and asks; a lesson already
+  // accepted skips the question and says its lead line. On a page the banner's manager sinks first.
+  function startLesson(id, target) {
+    if (!world || !target) return false;
+    const referenceRole = lessonRole(id);
+    const role = referenceRole && onDutyRole(referenceRole);
+    const gender = role && dutyAppearance(role);
+    if (!gender || !managerPortraits[role]?.[gender]) return false;
+    const speaker = { role, gender, referenceRole };
+    const scene = current;
+    const talk = lessonTalk(id, target, speaker, scene);
+    if (!talk) return false;
+    const accepted = Boolean(world.playGuides?.accepted?.includes(id));
+    lesson = { id, target, speaker, scene, stage: accepted ? 'lead' : 'ask', busy: false, buttonsShown: false, tip: undefined };
+    taskTalk = { page: scene, referenceRole, lesson,
+      session: createOnboardingSpeech({ role, gender, lines: [accepted ? talk.lead : talk.ask] }) };
+    if (scene !== homePage) moveTaskBanner(scene, true);
+    coast = null;
+    focusIndex = -1;
+    redraw();
+    return true;
+  }
+
+  // 「教教我」「不用了」 below the typed question (§6.1 step 3), drawn once the line is typed in full.
+  // The bubble is sized for them from the start.
+  function lessonAskExtra(asking, session) {
+    const { teach, skip } = playGuideAskButtons();
+    const buttonHeight = 44;
+    const gap = 8;
+    return {
+      measure: () => buttonHeight,
+      draw(container, left, top, width) {
+        if (session.phase !== 'speak' || !session.line || session.shown < session.line.glyphs.length) return;
+        asking.buttonsShown = true;
+        const buttonWidth = (width - gap) / 2;
+        const first = controls.length;
+        buttonAt(container, left, top, buttonWidth, buttonHeight, teach, (event) => {
+          // The buttons act without advancing the line underneath.
+          event?.stopPropagation();
+          void acceptLesson(asking);
+        }, { tone: 'gold', compactLabel: true });
+        buttonAt(container, left + buttonWidth + gap, top, buttonWidth, buttonHeight, skip, (event) => {
+          event?.stopPropagation();
+          declineLesson(asking);
+        }, { compactLabel: true });
+        extraControls = controls.slice(first);
+      },
+    };
+  }
+
+  // 「教教我」: the conditions are checked again; when they hold the lesson is recorded as accepted
+  // and the same bubble says the lead line. Otherwise (or when saving fails) the speaker leaves.
+  async function acceptLesson(asking) {
+    if (lesson !== asking || asking.stage !== 'ask' || asking.busy || !world) return;
+    const target = playGuideTarget(world, asking.id);
+    const talk = target && lessonTalk(asking.id, target, asking.speaker, asking.scene);
+    if (!talk) {
+      retireLesson(asking);
+      return;
+    }
+    asking.busy = true;
+    let result;
+    try { result = await dispatch('acceptPlayGuide', asking.id); }
+    catch { result = undefined; }
+    asking.busy = false;
+    if (lesson !== asking || asking.stage !== 'ask') return;
+    if (!result?.ok || taskTalk?.lesson !== asking) {
+      retireLesson(asking);
+      return;
+    }
+    asking.target = target;
+    asking.stage = 'lead';
+    taskTalk.session.say([talk.lead]);
+    focusIndex = -1;
+    requestRender();
+  }
+
+  // 「不用了」: a centered confirmation over the asking speaker. 「取消」 returns to the question;
+  // 「不再提示」 records the refusal and the speaker leaves; a failed save keeps the confirmation.
+  function declineLesson(asking) {
+    if (lesson !== asking || asking.stage !== 'ask' || asking.busy) return;
+    let declined = false;
+    centerConfirm.show({
+      title: () => playGuideDeclineText(asking.id).title,
+      body: () => playGuideDeclineText(asking.id).body,
+      cancel: () => playGuideDeclineText(asking.id).cancel,
+      confirm: () => playGuideDeclineText(asking.id).confirm,
+      async onConfirm() {
+        if (lesson !== asking) return undefined;
+        let result;
+        try { result = await dispatch('declinePlayGuide', asking.id); }
+        catch { result = undefined; }
+        if (!result?.ok) return 'retry';
+        declined = true;
+        return undefined;
+      },
+      onDismiss() {
+        if (declined) retireLesson(asking);
+      },
+    });
+  }
+
+  // The speaker leaves without a record (failed check or refusal); the dim goes with it.
+  function retireLesson(asking) {
+    if (lesson !== asking) return;
+    asking.stage = 'leave';
+    if (taskTalk?.lesson === asking) taskTalk.session.say([]);
+    else lesson = undefined;
+    requestRender();
+  }
+
+  // Ends the lesson at once (interruptions, §6.4): a speaker still asking or leading is dropped
+  // without its leaving animation and nothing is recorded.
+  function endLesson() {
+    if (!lesson) return;
+    const told = lesson;
+    lesson = undefined;
+    if (!intro) spotlightRect = undefined;
+    if (taskTalk?.lesson === told) {
+      const { page } = taskTalk;
+      taskTalk = undefined;
+      moveTaskBanner(page, false);
+    }
+    requestRender();
+  }
+
+  // The lesson's speaker has left after its lead line: on the map the target building is lit next
+  // (§6.2); on the lesson's page the page segment starts from the deepest step on screen (§5.1).
+  function lessonTold(told) {
+    if (lesson !== told) return;
+    if (told.stage !== 'lead' || !world || intro || current !== told.scene) {
+      lesson = undefined;
+      return;
+    }
+    if (told.scene === homePage) {
+      told.stage = 'map';
+      told.tip = undefined;
+      return;
+    }
+    lesson = undefined;
+    const target = playGuideTarget(world, told.id) ?? told.target;
+    const chain = lessonGuideChain(world, told.id, target, current);
+    taskGuide = chain?.length
+      ? newTaskGuide({ lessonId: told.id, page: current, chain, speaker: told.speaker, shallow: false }) : undefined;
+  }
+
+  // §6.2: dim with the target building lit (the camera first brings it wholly into view) and the
+  // speaker's small bubble. A building that cannot be shown ends the lesson at once.
+  function drawLessonMapStep() {
+    const step = lessonMapStep(lesson.id, lesson.target);
+    const bounds = step?.site && estateMap?.revealSite?.(step.site);
+    if (!bounds) {
+      failedLessons.add(lesson.id);
+      lesson = undefined;
+      spotlightRect = undefined;
+      return;
+    }
+    const scroll = locals[homePage].scroll ?? 0;
+    const spotlight = { left: bounds.left, right: bounds.right, top: bounds.top - scroll, bottom: bounds.bottom - scroll };
+    spotlightRect = spotlight;
+    const { speaker } = lesson;
+    lesson.tip ??= createGuideTip({ role: speaker.role, gender: speaker.gender,
+      text: playGuideTip(step.tip ?? 'building', speaker.role, speaker.gender, step.params ?? {}) ?? '' });
+    onboardingMount = mountOnboardingOverlay(root, {
+      width: frame.width, height: frame.height,
+      insetTop: layout.inset.top + 50, insetLeft: layout.inset.left, insetRight: layout.inset.right,
+      insetBottom: layout.inset.bottom,
+      spotlight, dim: 0.55, tip: guideTipOptions(speaker, lesson.tip), caption: managerCaption,
+      colors: { dim: palette.dark, card: palette.card, border: palette.border, ring: 0xfff0a9, arrow: palette.gold, arrowStroke: 0x76502a },
+      onTap: onboardingTap, markDirty,
+    });
+    // The overlay owns every tap (only the lit building opens); keys reach it through the keydown handler.
+    controls = [];
+    focusIndex = -1;
+  }
+
+  // The lit building was tapped: its page opens as from a map tap, and the page segment starts
+  // there from the shallowest step on screen (§5.1).
+  function openLessonSite() {
+    const told = lesson;
+    if (!told || told.stage !== 'map' || !world) return;
+    const step = lessonMapStep(told.id, told.target);
+    const page = estateDestinations[step?.site];
+    lesson = undefined;
+    spotlightRect = undefined;
+    if (!page) {
+      requestRender();
+      return;
+    }
+    const target = playGuideTarget(world, told.id);
+    const chain = target ? lessonGuideChain(world, told.id, target, page) : null;
+    taskGuide = chain?.length
+      ? newTaskGuide({ lessonId: told.id, page, chain, speaker: told.speaker, shallow: true }) : undefined;
+    // The lesson goes on into this page: the visit it opens has its lesson already (§4.4).
+    sceneVisit = { page, started: true, entryChecked: true, settledAt: undefined };
+    openEstateSite(step.site);
+    requestRender();
   }
 
   // Inside the wish talk's bubble, below the words: one 「送礼」 button per wished item, showing
@@ -5890,11 +6327,12 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       [t('common.cancel'),map.cancel,'harbor-cancel'],
       ...(decor?[[t('harbor.retrieve'),map.retrieve,'harbor-retrieve']]:[]),
       [t('harbor.rotate'),map.rotatable?map.rotate:undefined,'harbor-rotate'],
-      [decor?t('common.confirm'):t('harbor.place'),()=>map.confirm(),'harbor-confirm','gold'],
+      // A line's 「确认放置」 carries the guide mark of the purchase chain (guided play §5.3).
+      [decor?t('common.confirm'):t('harbor.place'),()=>map.confirm(),'harbor-confirm','gold',decor?undefined:'map.confirmPlace'],
     ];
     const gap=6, bw=(pw-gap*(actions.length+1))/actions.length;
-    actions.forEach(([label,run,iconOnly,tone],i)=>{
-      buttonAt(root,px+gap+(bw+gap)*i,y+31,bw,43,label,run,{iconOnly,iconOnlySize:34,tone});
+    actions.forEach(([label,run,iconOnly,tone,guide],i)=>{
+      buttonAt(root,px+gap+(bw+gap)*i,y+31,bw,43,label,run,{iconOnly,iconOnlySize:34,tone,...(guide&&{guide})});
     });
   }
 
@@ -5916,7 +6354,6 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (merchantEntryIndicator(world)) signalSites.add('merchant');
     const presentation = {
       signalSites,
-      guideTaskName: guideTaskTitle(world),
       merchantGuide: merchantCartWaiting(world) ? t('estate.merchantCart') : undefined,
       focusedIndex: bareEstatePage() ? focusIndex - firstControl : -1,
     };
@@ -5942,8 +6379,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         getWorld: () => world, action, toast, refresh: requestRender, clock: progressClock,
         resumeEdit, currentMap: () => estateMap, confirmGhost,
         inIntro: () => Boolean(intro && current === homePage),
+        // A guide running its lit control (the placement panel's 「确认放置」) passes its own overlay.
         blocked: () => !!(blockTap || waiting || centerConfirm.active || openingBlocked() || !world || status?.busy ||
-          navigationMenu || intro || taskTalk || onboardingShown()),
+          navigationMenu || intro || taskTalk || (onboardingShown() && !guideRunning)),
         // A page or dialog is open: the map still pans, zooms and takes taps outside it, but
         // its keys stay with the drawer and anything a tap opens replaces the open drawer.
         covered: () => Boolean(current !== homePage || modal || pendingModal),
@@ -6396,12 +6834,16 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     title.y = y + (height - title.height) / 2;
     // A page or dialog opened from another one shows ‹, which returns one level; × always closes the
     // whole stack back to the map.
-    if (dialog ? dialogHasParent(dialog) : hasParentDrawer() || canStepBack()) {
+    // A dialog's `closeGuide` (ui.dialog option) marks the button that closes it: ‹ back to the page
+    // or dialog under it when there is one (the guide stays there), otherwise ×.
+    const withParent = dialog ? dialogHasParent(dialog) : hasParentDrawer() || canStepBack();
+    const closeGuide = dialog?.closeGuide;
+    if (withParent) {
       buttonAt(parent, x + 6, y + (height - 48) / 2, 48, 48, t('common.back'),
-        dialog ? closeDialog : backToParentDrawer, { iconOnly: 'chevron-left' });
+        dialog ? closeDialog : backToParentDrawer, { iconOnly: 'chevron-left', ...(closeGuide && { guide: closeGuide }) });
     }
     buttonAt(parent, x + w - 54, y + (height - 48) / 2, 48, 48, t('common.close'),
-      dialog ? closeAllDrawers : closePageDrawer, { iconOnly: 'close' });
+      dialog ? closeAllDrawers : closePageDrawer, { iconOnly: 'close', ...(closeGuide && !withParent && { guide: closeGuide }) });
     if (developmentToolsEnabled && current === '设置' && world && !waiting && !status?.busy && !modal && !pendingModal) {
       const titleHit = inkGraphics();
       parent.addChild(titleHit);
@@ -6633,7 +7075,6 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       claims: Object.keys(managerPages).filter((page) => pageHasManagerReturn(world, page)),
       ordersReady: hasDeliverableOrder(world),
       merchantReady: merchantEntryIndicator(world),
-      guideTaskId: activeGuideTask(world)?.id,
       merchantCart: merchantCartWaiting(world),
       locale: getLocale(),
       managerGenders: estateManagerGenders(world),
@@ -6715,7 +7156,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       if (!isHome || modal) controls = menu.control ? [menu.control] : [];
     }
     if (hasWorld && isHome) {
-      if (!estateMap.edit && !intro && !taskTalk && !onboardingShown() && !modal && !pendingModal && !navigationMenu) {
+      if (!estateMap.edit && !intro && !taskTalk && !lesson && !onboardingShown() && !modal && !pendingModal && !navigationMenu) {
         const bw = Math.min(132, w);
         buttonAt(root, left + w - bw, bottom - 55, bw, 48, t('harbor.build'), () => openBuildMenu(),
           { icon: 'harbor-build', leadingIconSize: 34, tone: 'gold', compactLabel: true, labelSize: 17, indicator: !!world.pendingLines?.length });
@@ -7099,6 +7540,19 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         if (onboardingUpdate?.finished) onboardingFinished();
       }
     }
+    // A lesson's question shows its two buttons once typed in full; a rebuild draws them.
+    if (lesson?.stage === 'ask' && !lesson.buttonsShown && taskTalk?.lesson === lesson) {
+      const asked = taskTalk.session;
+      if (asked.phase === 'speak' && asked.line && asked.shown >= asked.line.glyphs.length) requestRender();
+    }
+    // A guide held for the trip to the placement panel never stays dim when the placement does not
+    // begin (the map could not be reached): it ends like a chain with no step on screen.
+    if (taskGuide?.placing && pendingPlacement && now - (taskGuide.placingSince ?? now) > 3000) {
+      if (taskGuide.lessonId) failedLessons.add(taskGuide.lessonId);
+      endTaskGuide();
+    }
+    // Guided play's trigger checkpoints (§4.2).
+    if (gameShown && !document.hidden) syncLessonVisit(now);
     if (bannerFade !== bannerFadeTarget) {
       const step = lastBannerFadeAt === undefined ? 0 : Math.max(0, now - lastBannerFadeAt) / 200;
       lastBannerFadeAt = now;
@@ -7255,6 +7709,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     pendingPageGuide = undefined;
     taskGuide = undefined;
     taskGuideSpot = undefined;
+    // A replaced world (load, import, rebuild, farm sale) starts guided play afresh: a new visit
+    // of the map and no lesson carried over.
+    lesson = undefined;
+    sceneVisit = undefined;
+    checkedRevision = undefined;
+    commitCheckpoint = false;
+    guideRunning = false;
+    failedLessons.clear();
     managerConversations.clear();
     managerCandidates.clear();
     managerTapTimes.clear();
@@ -7356,6 +7818,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       yieldCheckedAt = yieldNow;
       world = nextWorld;
       status = nextStatus;
+      // A new save revision is a committed save: guided play checks its scene again (§4.2).
+      if (world && !status?.busy && world.revision !== checkedRevision) {
+        if (checkedRevision !== undefined) commitCheckpoint = true;
+        checkedRevision = world.revision;
+      }
       if (deferredOffline && (!world || !deferredOffline.options.available(world))) deferredOffline = undefined;
       // A lost save or a failed settlement must expose the recovery controls, even
       // when the failing transaction was the confirmation's own submission.

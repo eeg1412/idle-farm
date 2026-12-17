@@ -107,6 +107,8 @@ function renderRoutes(ui, draft, routes) {
     id: route.id, icon: routeIcon(route.id), label: routeName(route.id),
     duration: t('management.duration.hours', { hours: route.durationMs / 3_600_000 }),
     selected: draft.routeId === route.id,
+    // Guide mark on the 近郊集市 cell while it is not the selected route.
+    ...(route.id === 'suburb' && draft.routeId !== route.id && { guide: 'expedition.route.suburb' }),
   })), (item) => {
     if (!ui.isActive() || draft.routeId === item.id) return;
     void switchRoute(ui, draft, item.id);
@@ -227,7 +229,7 @@ function renderCargo(ui, draft, offer) {
       const suggested = suggestExpeditionCargo(current, draft.routeId, draft.productionValue);
       if (!suggested.length) return ui.toast(label('noCargo'));
       void submit(suggested.map(({ id, count }) => ({ id, count })));
-    } },
+    }, guide: 'expedition.autoLoad' },
     { label: label('clear'), disabled: !cargo.length, onClick: () => {
       if (!ui.isActive() || !stagedCargo(ui.currentWorld()).length) return;
       void submit([]);
@@ -275,7 +277,7 @@ function confirmDeparture(ui, draft, initial) {
       if (await panel.action('startExpedition', routeId, expected, productionValue) && panel.isActive()) {
         void panel.close();
       }
-    }, { tone: 'gold', disabled: Boolean(reason), reason }));
+    }, { tone: 'gold', disabled: Boolean(reason), reason, ...(!reason && { guide: 'expedition.startConfirm' }) }));
   }, { center: true, available: (world) => isCurrent(world, draft, routeId) });
 }
 
@@ -295,7 +297,7 @@ function renderWaitingExpedition(ui, status, draft) {
     }
     if (reason) footer.text(reason, note);
     footer.button(label('start'), () => confirmDeparture(ui, draft, offer),
-      { tone: 'gold', disabled: Boolean(reason), reason });
+      { tone: 'gold', disabled: Boolean(reason), reason, ...(!reason && { guide: 'expedition.start' }) });
   });
 }
 
@@ -355,7 +357,8 @@ function renderTravel(ui, { active, state }) {
     card.heading(label(ready ? 'rewards' : 'estimate'), { size: 18 });
     rewardRows(card, active, ready ? '+' : '');
   });
-  if (ready) ui.footer((footer) => footer.button(label('claim'), () => ui.action('claimExpedition'), { tone: 'gold' }));
+  if (ready) ui.footer((footer) => footer.button(label('claim'), () => ui.action('claimExpedition'),
+    { tone: 'gold', guide: 'expedition.claim' }));
 }
 
 export function renderMerchantExpedition(ui) {

@@ -410,7 +410,7 @@ export function checkOpening() {
     [17, 28, 75 + collectionTaskTiers.length]);
   assert.deepEqual(achievements.filter(({ id }) => id.startsWith('quality')).map(({ id }) => id).sort(),
     ['qualityCollection', 'qualityMaster', 'quality25', 'quality50', 'quality200', 'quality400'].sort());
-  assert.equal(sum(Object.values(taskResearchPointRewards)), 700n);
+  assert.equal(sum(Object.values(taskResearchPointRewards)), 715n);
 
   const mixedIds = dependencies('PD01');
   return { breadSeconds, livestockSeconds, fishSeconds, mixedId: 'PD01', mixedSeconds,

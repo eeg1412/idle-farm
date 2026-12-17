@@ -2,8 +2,6 @@
 // 大地图词条：src/harbor/interface.ts（任务指引气泡）、src/view/canvas-ui.ts（行脚商气泡、心愿物品分隔符）与 src/view/estate-surprise.ts（拾遗飘字）。
 // 上限按 320 逻辑像素竖屏计算：全角 = 容器宽 ÷ 字号，半角 = 容器宽 ÷（字号 × 0.55），均向下取整。
 export default {
-  // 用途：任务建筑上方的新手任务指引气泡，name 为任务名称（文字区约 116px，12px 字，单行缩小）｜上限：全角 9／半角 17（含任务名）
-  guideTask: 'Tarefa · {name}',
   // 用途：大地图行脚商上方气泡，远征已装货未出发时显示（文字区约 116px，12px 字，单行缩小）｜上限：全角 9／半角 17
   merchantCart: 'Carregado, não partiu!',
   mapWish: {
