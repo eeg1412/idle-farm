@@ -43,6 +43,7 @@ export function orderExplanation(topic, gender) {
 const pageExplanationKeys = {
   reserve: 'management.warehouse.reserve.help',
   priority: 'production.station.priorityHelp',
+  fixedUnlock: 'research.quality.fixedUnlockHelp',
 };
 
 // The line a page manager says for a 「？」 topic, in that manager's voice; null without text.

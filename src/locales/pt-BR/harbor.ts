@@ -9,8 +9,6 @@ export default {
   ghostQuestion: 'Substituir o contorno atual de {place}?',
   // 用途：覆盖产线虚影确认弹窗主按钮（文字宽 106px，16px 字）｜上限：全角 6／半角 12
   ghostConfirm: 'Substituir',
-  // 用途：产线管理购买弹窗主按钮（文字宽约 137px，18px 字）与建造卡价格下方提示（宽 86px，13px 字）｜上限：按钮每行全角 7／半角 13，提示每行全角 6／半角 12，均最多 2 行
-  restoreBuy: 'Comprar e repor',
   // 用途：港口建造弹窗产线选择标题（沿用原标题限制）｜上限：全角 10／半角 20
   choose: 'Escolha uma linha',
   // 用途：港口产线移动按钮（宽 88px，15px 字）｜上限：全角 5／半角 10
@@ -45,6 +43,8 @@ export default {
   occupied: 'Não ponha enfeites nas linhas',
   // 用途：港口无空地提示（宽 260px，14px 字）｜上限：全角 18／半角 33
   noSpace: 'Nenhum terreno livre',
+  // 用途：大地图无空地时删除虚影的顶部提示（文字宽 226px，15px 字，可换行）｜上限：每行全角 15／半角 27，最多 2 行
+  clearGhosts: 'Sem terreno livre. Exclua alguns contornos.',
   // 用途：港口产线覆盖装饰预告（宽 260px，14px 字）｜上限：每行全角 18／半角 33，最多 2 行
   cover: 'Vai cobrir o enfeite',
   // 用途：港口建造弹窗装饰放置说明（宽 260px，14px 字）｜上限：每行全角 18／半角 33，最多 2 行

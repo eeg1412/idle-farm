@@ -73,7 +73,7 @@ export function createCenterConfirm({ stage, panel, textNode, palette, markDirty
     const bw = (inner - 12) / 2;
     const disabled = Boolean(prompt.disabledReason?.());
     const tone = prompt.tone ?? 'green';
-    const accent = tone === 'danger' ? palette.red : tone === 'gold' ? palette.gold : palette.green;
+    const accent = tone === 'danger' ? 0xd13938 : tone === 'gold' ? palette.gold : palette.green;
     for (const index of [0, 1]) {
       const left = 16 + index * (bw + 12);
       const muted = busy || (index === 1 && disabled);

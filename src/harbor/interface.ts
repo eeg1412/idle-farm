@@ -148,7 +148,7 @@ export function harborFactory(){
    const pending=index>=0&&w.pendingLines?.some(b=>b.kind===kind&&b.index===index)
    const line=index<0?null:scene.parcels.find(b=>b.kind===kind&&b.index===index)
    if(index>=0&&!line&&!pending)return
-   // Only a purchase or a pending line launched without a chosen plot can restore automatically.
+   // A matching ghost supplies only the initial plot and turn for the preview.
    const match=!preferred&&!decor&&!line?nearestLineGhost(w,kind):null
    const current=decor&&scene.ornamentAt(preferred)
    const request={kind,index,cost,decor,pending,origin,turn:line?.turn??match?.turn??(current?.kind===kind?current.turn:0),
@@ -167,20 +167,19 @@ export function harborFactory(){
      const score=(p.x+boardOffset-scene.cx)**2+(p.z+boardOffset-scene.cz)**2+(decorated.has(key)?plotWidth**2:0)
      if(score<best){best=score;dest=p}
     }
-    if(best===Infinity){opts.toast(t('harbor.noSpace'));return}
+    if(best===Infinity){
+     const canClear=w.lineGhosts?.some(p=>scene.free(p,request))
+     opts.toast(t(canClear?'harbor.clearGhosts':'harbor.noSpace'))
+     return
+    }
    }
    edit={...request,x:dest.x,z:dest.z,cover:!!scene.ornamentAt(dest)}
    position()
    scene.place(edit)
    const x=edit.x+boardOffset,z=edit.z+boardOffset
    const v=scene.project(x,0,z)
-   if(v.x<45||v.x>W-45||v.y<hudBottom+62||v.y>H-135)scene.focus(x,z)
+   if(match||v.x<45||v.x>W-45||v.y<hudBottom+62||v.y>H-135)scene.focus(x,z)
    markDirty()
-   if(match){
-    // launch runs inside the drawer redraw. Submit afterwards, using the map that owns this edit.
-    const started=edit,ghost=ghostSnapshot(match)
-    queueMicrotask(()=>{void opts.currentMap()?.confirm(ghost,started)})
-   }
   }
   function cancel(){edit=null;position();scene.place(null);opts.refresh()}
   function selectGhost(ghost){
@@ -222,16 +221,15 @@ export function harborFactory(){
    if(edit.origin&&scene.ornamentAt(plot)&&!scene.parcels.some(p=>p.x===plot.x&&p.z===plot.z))return t('harbor.decorBusy')
    return t('harbor.occupied')
   }
-  // A line that has not been placed yet (a new purchase or a pending line) has no turn to change.
-  const rotatable=(e:any)=>!!e&&(e.decor||(e.index>=0&&!e.pending))
+  const rotatable=(e:any)=>!!e&&!e.ghostSelection
   function rotate(){
    if(!rotatable(edit))return
    edit={...edit,turn:(edit.turn+1)%4};scene.place(edit)
    markDirty()
   }
   async function confirm(approval=null,expectedEdit=null){
-   // An open overwrite dialog blocks map input, including normal confirms. Its own button
-   // and an automatic restore may commit only the exact edit and ghost they captured.
+   // The overwrite dialog blocks normal confirms. Its button may commit only the
+   // exact edit and ghost captured when it opened.
    if(!edit||edit.ghostSelection||(expectedEdit?edit!==expectedEdit||!active||parent.destroyed:gate()))return false
    const approvedGhost=expectedEdit?approval:null
    const {kind,index,x,z,turn,cost,decor,pending}=edit
@@ -260,10 +258,10 @@ export function harborFactory(){
    else opts.toast(t(pending?'harbor.placed':'harbor.moved'))
    return true
   }
-  function tap(x:number,y:number,startedOnTask:boolean){
+  function tap(x:number,y:number,startedOnTask:boolean,held:boolean){
    if(gate()||(development&&demo))return
    // A move in progress stays as it is while a page or dialog is open.
-   if(edit&&(covered()||edit.ghostSelection))return
+   if(edit&&covered())return
    const bubble=y>=hudBottom&&wishes.bubbleAt(x,y)
    if(!edit&&bubble){takeOver(()=>opts.onManagerTap(bubble));return}
    if(!edit&&taskHint?.hit(x,y)){takeOver(()=>opts.onOpen('tasks'));return}
@@ -271,6 +269,13 @@ export function harborFactory(){
    const hint=pins.find(p=>p.hit(x,y))
    if(!edit&&hint){takeOver(()=>opts.onOpen(hint.id));return}
    const pick:any=scene.pick(x,y)
+   // A release can reach the input queue before the long-press timer runs.
+   if(held&&pick.type==='ghost')return
+   if(edit?.ghostSelection){
+    const plot=pick.type==='line'||pick.type==='ghost'?pick.p:pick.plot
+    if(plot&&(plot.x!==edit.x||plot.z!==edit.z))cancel()
+    return
+   }
    if(edit){
     if(!pick.plot)return
     if(!scene.free(pick.plot,edit)){opts.toast(blockedMessage(pick.plot));return}
@@ -298,6 +303,7 @@ export function harborFactory(){
    opts.refresh()
   }
   const pointers=new Map<number,any>()
+  const longPressMs=500
   let skip=false,longPress
   const stopTimer=()=>{clearTimeout(longPress);longPress=undefined}
   const coords=e=>parent.toLocal(e.global)
@@ -306,19 +312,19 @@ export function harborFactory(){
    if(!pointers.size)skip=false
    const pos=coords(e)
    const onTask=taskHint?.hit(pos.x,pos.y)
-   pointers.set(e.pointerId,{start:pos,at:pos,onTask});surface.cursor='grabbing'
+   pointers.set(e.pointerId,{start:pos,at:pos,onTask,down:e.timeStamp});surface.cursor='grabbing'
    if(pointers.size>1){skip=true;stopTimer();return}
    if(!edit&&!onTask&&pos.y>hudBottom&&!(development&&demo))longPress=setTimeout(()=>{
     if(gate()||edit||skip||!pointers.has(e.pointerId)||taskHint?.hit(pos.x,pos.y))return
     const hit:any=scene.pick(pos.x,pos.y)
     // A long press moves a line or a decoration alike.
     if(hit.type==='line'){skip=true;const {kind,index}=hit.p;takeOver(()=>startMove(kind,index))}
-    else if(hit.type==='ghost'){skip=true;takeOver(()=>opts.currentMap()?.selectGhost(hit.p))}
+    else if(hit.type==='ghost')skip=true
     else if(hit.type==='empty'){
      const ornament=scene.ornamentAt(hit.plot)
      if(ornament){skip=true;takeOver(()=>startMove(ornament.kind,-1,hit.plot,0n,{...ornament}))}
     }
-   },500)
+   },longPressMs)
   })
   surface.on('globalpointermove',e=>{
    const a=pointers.get(e.pointerId)
@@ -336,7 +342,13 @@ export function harborFactory(){
    const pointer=pointers.get(e.pointerId)
    if(!pointer)return
    pointers.delete(e.pointerId)
-   if(!pointers.size){surface.cursor='grab';if(!skip&&!cancelled){const v=coords(e);tap(v.x,v.y,pointer.onTask)}}
+   if(!pointers.size){
+    surface.cursor='grab'
+    if(!skip&&!cancelled){
+     const v=coords(e)
+     tap(v.x,v.y,pointer.onTask,e.timeStamp-pointer.down>=longPressMs)
+    }
+   }
   }
   surface.on('pointerup',e=>stop(e));surface.on('pointerupoutside',e=>stop(e,true));surface.on('pointercancel',e=>stop(e,true))
   surface.on('wheel',e=>{

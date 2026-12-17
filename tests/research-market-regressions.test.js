@@ -10,7 +10,7 @@ import {
 } from '../src/game/market.ts';
 import { objectives, settleTaskRewards } from '../src/game/objectives.ts';
 import { resetProductionLines } from '../src/game/production-lines.ts';
-import { drawQuality } from '../src/game/quality.ts';
+import { drawQuality, nextUnlockChanceBasisPoints } from '../src/game/quality.ts';
 import { qualityDrawTaskTargets } from '../src/game/quality-tasks.ts';
 import {
   advanceWorld, assignFacility, catalog, farmSaleOffer, newWorld, sellBatch, sellFarm, tradeOffer, updateWorldWallTime,
@@ -20,6 +20,10 @@ import { decodeWorldRecord, encodeWorldRecord, initializeAccountSeed } from '../
 const seed = '0123456789abcdef0123456789abcdef';
 const day = '2026-11-17';
 const wall = new Date(2026, 10, 17, 12).getTime();
+const openingRecipes = [
+  'P01', 'C02', 'I02', 'P02', 'L01', 'F01', 'M01', 'L02', 'IL01', 'IL02',
+  'PL01', 'F02', 'IF01', 'IF02', 'PF01', 'M02', 'M03', 'IM01', 'IM03', 'PM05',
+];
 
 test('online and offline time grant no basic research points and farm sales keep the balance', () => {
   const world = newWorld(wall, seed);
@@ -126,10 +130,66 @@ test('full technology pays at 2987 only once and preserves an older receipt', ()
   assert.equal(imported.coins, before + 6_900_000n);
 });
 
+test('the first twenty draws open four production chains with five challenges and new item boosts', () => {
+  const world = newWorld(wall, seed);
+  synchronizeMarket(world, day);
+  world.basicResearchPoints = 2_000n;
+  const singles = structuredClone(world);
+  for (const id of openingRecipes) {
+    assert.equal(nextUnlockChanceBasisPoints(singles), 10_000, id);
+    assert.deepEqual(drawQuality(singles), { count: 1n, gains: {}, unlocked: [id] });
+    assert.deepEqual(singles.newItemBoosts[id], { day, rate: 90 }, id);
+  }
+  assert.deepEqual(drawQuality(world, 'all'), { count: 20n, gains: {}, unlocked: openingRecipes });
+  assert.deepEqual([world.basicResearchPoints, world.qualityDraws], [0n, 20n]);
+  assert.deepEqual(world.orders.active.map(({ item, origin }) => [item, origin]),
+    ['P01', 'P02', 'PL01', 'PF01', 'PM05'].map((id) => [id, 'unlock']));
+  assert.deepEqual(world, singles);
+  assert.equal(nextUnlockChanceBasisPoints(world), 1_000);
+  assert.equal(nextUnlockChanceBasisPoints({ ...world, unlocked: Object.keys(catalog.items) }), null);
+});
+
+test('older saves pay for missing opening recipes in order and resume random draws within the same batch', () => {
+  const old = newWorld(wall, seed);
+  synchronizeMarket(old, day);
+  old.basicResearchPoints = 400n;
+  drawQuality(old, 'all');
+  old.unlocked.push('L01', 'M01', 'M02', 'M03');
+  old.quality.L01 = '12';
+  old.qualityDraws = 100n;
+  old.basicResearchPoints = 2_450n;
+  const world = decodeWorldRecord(encodeWorldRecord(old));
+  assert.deepEqual(new Set(world.unlocked), new Set(old.unlocked));
+  assert.deepEqual(world.orders, old.orders);
+  assert.deepEqual(world.quality, old.quality);
+  assert.deepEqual(world.newItemBoosts, old.newItemBoosts);
+  assert.deepEqual([world.qualityDraws, world.basicResearchPoints], [100n, 2_450n]);
+  assert.equal(nextUnlockChanceBasisPoints(world), 10_000);
+  assert.deepEqual(drawQuality(world), { count: 1n, gains: {}, unlocked: ['F01'] });
+  assert.deepEqual([world.qualityDraws, world.basicResearchPoints], [101n, 2_350n]);
+  const singles = structuredClone(world);
+  const missing = openingRecipes.filter((id) => !world.unlocked.includes(id));
+  for (const id of missing) assert.deepEqual(drawQuality(singles), { count: 1n, gains: {}, unlocked: [id] });
+  assert.deepEqual(singles.quality, old.quality);
+  for (let sequence = 112n; sequence < 124n; sequence += 1n) {
+    const hit = accountRandom(seed, 'research-unlock', sequence)(10_000n) < 1_000n;
+    assert.equal(drawQuality(singles).unlocked.length, hit ? 1 : 0);
+  }
+  const result = drawQuality(world, 'all');
+  assert.deepEqual(result.unlocked.slice(0, missing.length), missing);
+  assert.deepEqual([world.qualityDraws, world.basicResearchPoints], [124n, 50n]);
+  assert.equal(world.newItemBoosts.L01, undefined);
+  assert.deepEqual(world.newItemBoosts.PM05, { day, rate: 90 });
+  assert.deepEqual(world.orders.active.slice(0, 2), old.orders.active);
+  assert.deepEqual(world.orders.active.map(({ item }) => item),
+    ['P01', 'P02', ...result.unlocked.filter((id) => id.startsWith('P'))]);
+  assert.deepEqual(world, singles);
+});
+
 test('quality selection has its own stream and ignores candidate unlock order', () => {
   const left = newWorld(wall, seed);
   left.basicResearchPoints = 300n;
-  left.unlocked.push('P01', 'C02');
+  left.unlocked.push(...openingRecipes);
   left.quality = { C01: '6', I01: '3' };
   const right = structuredClone(left);
   right.unlocked.reverse();
@@ -137,7 +197,9 @@ test('quality selection has its own stream and ignores candidate unlock order', 
   right.tech.marketManipulation = 1;
   synchronizeMarket(right, day);
   assert.ok(resetMarket(right, day, 0));
-  assert.deepEqual(drawQuality(left, 'all'), drawQuality(right, 'all'));
+  const result = drawQuality(left, 'all');
+  assert.ok(Object.keys(result.gains).length > 0);
+  assert.deepEqual(result, drawQuality(right, 'all'));
   assert.deepEqual(left.quality, right.quality);
 });
 

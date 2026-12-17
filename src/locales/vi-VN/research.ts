@@ -66,6 +66,12 @@ export default {
     viewSource: 'Xem nguồn',
   },
   quality: {
+    fixedUnlockHelp: {
+      // 用途：研究页解锁概率旁「？」由研发管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
+      female: 'Xem sổ tay của tôi này! Mỗi lần nghiên cứu mở một công thức cơ bản cho đến khi đủ bộ. Rồi thì tùy vận may!',
+      // 用途：研究页解锁概率旁「？」由研发管理员（男）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
+      male: 'Tôi đã kiểm tra. Mỗi lần nghiên cứu chắc chắn mở một công thức cơ bản. Đủ bộ rồi thì mở công thức mới theo tỉ lệ.',
+    },
     // 用途：研究结果弹窗标题（18px，宽约 220px）｜上限：全角 12／半角 22
     resultTitle: 'Kết quả nghiên cứu',
     // 用途：研究结果行标签（15px，宽约 130px）｜上限：全角 8／半角 15

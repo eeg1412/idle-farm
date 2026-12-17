@@ -614,7 +614,7 @@ function feedback(name, args, revenueBefore, after, actionResult, researchBefore
     return { toast: items.length ? { text: delivered, rewards: [{ label: t('boot.toast.orderRewards'), items }] } : delivered,
       sound: 'sell' };
   }
-  if (name === 'placeBrick' || name === 'placeDecoration' || name === 'removeLineGhost') return { sound: 'success' };
+  if (name === 'placeBrick' || name === 'placeDecoration') return { sound: 'success' };
   if (name === 'buyFacility') return { toast: t('boot.toast.buyFacility.' + args[0]), sound: 'success' };
   if (name === 'buyStation') return { toast: t(args[0] === 'I' ? 'boot.toast.buyStation.I' : 'boot.toast.buyStation.R'), sound: 'success' };
   if (name === 'upgradeFacility' || name === 'upgradeStation' || name === 'upgradeProductionBatch') {

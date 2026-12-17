@@ -91,8 +91,9 @@ test('the first warehouse sale grants task coins, capsules and 300 basic researc
 test('six draws are deterministic when submitted together and stale or unavailable quotes make no changes', () => {
   const world = newWorld(0, '0123456789abcdef0123456789abcdef');
   world.basicResearchPoints = 650n;
-  // With bread and sugarcane already unlocked, every draw follows the 10% unlock chance.
-  world.unlocked.push('P01', 'C02');
+  // All opening recipes are known, even though the saved draw counter is zero.
+  world.unlocked.push('P01', 'C02', 'I02', 'P02', 'L01', 'F01', 'M01', 'L02', 'IL01', 'IL02',
+    'PL01', 'F02', 'IF01', 'IF02', 'PF01', 'M02', 'M03', 'IM01', 'IM03', 'PM05');
   world.quality = { C01: '7', I01: '3' };
   world.inventory = { C01: 5n, I01: 8n };
   const all = qualityDrawOffer(world, 'all');
@@ -111,6 +112,7 @@ test('six draws are deterministic when submitted together and stale or unavailab
   assert.equal(drawQuality(sequential, 'all', all), false);
   const result = drawQuality(world, 'all', all);
   assert.equal(result.count, 6n);
+  assert.ok(Object.keys(result.gains).length > 0);
   assert.equal(Object.values(result.gains).reduce((sum, n) => sum + n, 0n) + BigInt(result.unlocked.length), 6n);
   assert.deepEqual(world, sequential);
   assert.deepEqual([world.basicResearchPoints, world.qualityDraws, world.coins, world.researchPoints],

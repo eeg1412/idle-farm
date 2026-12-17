@@ -103,6 +103,26 @@ export class CanvasSource extends TextureSource {
       globalThis.OffscreenCanvas && resource instanceof OffscreenCanvas
   }
 
+  /** Snapshot a drawable source in grayscale, preserving its alpha and pixel density. */
+  static grayscaleCopy(original: ImageSource | CanvasSource): CanvasSource {
+    const { width, height, resolution, scaleMode, pixelWidth, pixelHeight } = original
+    const copy = new CanvasSource({
+      width, height, resolution, scaleMode, transparent: true, alphaMode: 'premultiply-alpha-on-upload',
+    })
+    const context = copy.context2D
+    context.drawImage(original.resource, 0, 0, pixelWidth, pixelHeight)
+    // Compute luma directly so this also works where Canvas 2D filters are unavailable.
+    const pixels = context.getImageData(0, 0, pixelWidth, pixelHeight)
+    const { data } = pixels
+    for (let i = 0; i < data.length; i += 4) {
+      const gray = 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2]
+      data[i] = data[i + 1] = data[i + 2] = gray
+    }
+    context.putImageData(pixels, 0, 0)
+    copy.update()
+    return copy
+  }
+
   get context2D(): CanvasRenderingContext2D {
     return this._context2D || (this._context2D = this.resource.getContext('2d'))
   }

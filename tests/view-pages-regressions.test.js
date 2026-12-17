@@ -14,6 +14,7 @@ import { objectives } from '../src/game/objectives.ts';
 import { hoursLabel, renderAchievements, renderFarmSale, renderTasks, renderWarehouse } from '../src/view/management-pages.ts';
 import { drawPlotChoices, renderProduction, renderWorkshop } from '../src/view/production-pages.ts';
 import { renderResearch, researchReadyTabs } from '../src/view/research-page.ts';
+import { pageExplanation } from '../src/view/onboarding-text.ts';
 import { compact } from '../src/view/numbers.ts';
 import { itemName, itemSubject, objectiveTitle } from '../src/i18n/game-text.ts';
 import { t } from '../src/i18n/index.ts';
@@ -188,7 +189,7 @@ test('build menu and empty plots show the missing variety on locked production c
   assert.equal(unlocked.disabled, false);
   assert.equal(unlocked.purchaseHint, undefined);
   world.lineGhosts = [{ kind: 'L', ...site, turn: 0 }];
-  assert.equal(cardsFor()[ranch].purchaseHint, t('harbor.restoreBuy'));
+  assert.equal(cardsFor()[ranch].purchaseHint, undefined);
   assert.equal(cardsFor(empty)[ranch].purchaseHint, undefined);
 
   world.coins = 0n;
@@ -737,6 +738,49 @@ test('technology details use dedicated art, short effects and only unmet require
   assert.deepEqual(fishCycle.find('detailRows', () => true)[0].map(({ label, value }) => [label, value]), [
     ['已解锁' + itemSubject('F05'), '未达成'],
   ]);
+});
+
+test('research puts manager help after the percentage only for a guaranteed recipe', () => {
+  const world = newWorld(0);
+  const chanceRow = () => {
+    const view = pageFixture(world);
+    view.ui.pageHelp = (topic, role) => () => view.calls.push(['explain', [topic, role]]);
+    renderResearch(view.ui);
+    const row = view.find('row', (label) => label === t('research.quality.unlockChance'));
+    assert.equal(view.find('explain', () => true), undefined);
+    return { view, row };
+  };
+  const checkGuaranteed = () => {
+    const { view, row } = chanceRow();
+    const [, value, options] = row;
+    assert.equal(value, '100%');
+    assert.equal(options.helpAfterValue, true);
+    options.help();
+    assert.deepEqual(view.find('explain', () => true), ['fixedUnlock', 'research']);
+    assert.equal(view.find('action', () => true), undefined);
+  };
+
+  checkGuaranteed();
+  // A late save still has one introductory recipe missing and one regular candidate.
+  world.qualityDraws = 500n;
+  world.unlocked = Object.keys(catalog.items).filter((id) => id !== 'PM05' && id !== 'C03');
+  checkGuaranteed();
+  world.unlocked.push('PM05');
+  const { row } = chanceRow();
+  assert.equal(row[1], `${qualityDrawOffer(world).unlockChanceBasisPoints / 100}%`);
+  assert.equal(row[2]?.help, undefined);
+  world.unlocked.push('C03');
+  assert.equal(chanceRow().row, undefined);
+});
+
+test('the research manager has a distinct guaranteed recipe explanation for each voice', () => {
+  const lines = ['female', 'male'].map((gender) => {
+    const line = pageExplanation('fixedUnlock', gender);
+    assert.ok(line?.trim());
+    assert.equal(line, t(`research.quality.fixedUnlockHelp.${gender}`));
+    return line;
+  });
+  assert.notEqual(lines[0], lines[1]);
 });
 
 test('quality offers single and all draws without a target, and only ordinary points activate it', async () => {

@@ -9,8 +9,6 @@ export default {
   ghostQuestion: 'Replace the existing {place} outline?',
   // 用途：覆盖产线虚影确认弹窗主按钮（文字宽 106px，16px 字）｜上限：全角 6／半角 12
   ghostConfirm: 'Replace',
-  // 用途：产线管理购买弹窗主按钮（文字宽约 137px，18px 字）与建造卡价格下方提示（宽 86px，13px 字）｜上限：按钮每行全角 7／半角 13，提示每行全角 6／半角 12，均最多 2 行
-  restoreBuy: 'Buy & restore',
   // Title, up to 20 letters
   choose: 'Choose a line',
   // Placement actions, up to 12 letters
@@ -37,6 +35,8 @@ export default {
   occupied: 'Can’t place decor on a line',
   // 用途：港口无空地提示（宽 260px，14px 字）｜上限：全角 18／半角 33
   noSpace: 'No plots available',
+  // 用途：大地图无空地时删除虚影的顶部提示（文字宽 226px，15px 字，可换行）｜上限：每行全角 15／半角 27，最多 2 行
+  clearGhosts: 'No free plots. Delete some outlines first.',
   // 用途：港口产线覆盖装饰预告（宽 260px，14px 字）｜上限：每行全角 18／半角 33，最多 2 行
   cover: 'Will cover decor',
   // 用途：港口建造弹窗装饰放置说明（宽 260px，14px 字）｜上限：每行全角 18／半角 33，最多 2 行

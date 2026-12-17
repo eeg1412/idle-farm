@@ -3,7 +3,7 @@ import {
   stationRequirements, stationUpgradeOffer,
 } from '../game/world.ts';
 import { marketRate, marketUnitPrice } from '../game/market.ts';
-import { decorationGroups, nearestLineGhost, pendingLines } from '../game/harbor.ts';
+import { decorationGroups, pendingLines } from '../game/harbor.ts';
 import { orderItemTags } from '../game/orders.ts';
 import { capsuleStep, capsuleUseLimit, capsuleUseOffer, previewCapsuleUse } from '../game/capsules.ts';
 import { hoursLabel, reservePanel } from './management-pages.ts';
@@ -609,7 +609,6 @@ function coinCostRow(ui, quote) {
 }
 
 const lineCapacity = (quote) => compact(quote.count) + ' / ' + compact(quote.limit);
-const purchaseAction = (world, kind) => t(nearestLineGhost(world, kind) ? 'harbor.restoreBuy' : 'harbor.pick');
 
 function purchaseFacility(ui, kind) {
   ui.dialog(() => purchaseLabel(kind), (dlg) => {
@@ -618,7 +617,7 @@ function purchaseFacility(ui, kind) {
     coinCostRow(dlg, quote);
     dlg.row(facilityName(kind), lineCapacity(quote), { noWrap: true });
     if (!quote.atLimit) dlg.row(t('production.purchase.countAfter'), compact(quote.count + 1));
-    dialogButtons(dlg, purchaseAction(dlg.w, kind), () => dlg.placeOnMap(kind, quote.cost), !quote.affordable, undefined, purchaseReason(quote, dlg.w.coins, kind), 'confirm.purchase');
+    dialogButtons(dlg, t('harbor.pick'), () => dlg.placeOnMap(kind, quote.cost), !quote.affordable, undefined, purchaseReason(quote, dlg.w.coins, kind), 'confirm.purchase');
   });
 }
 
@@ -1060,7 +1059,7 @@ function purchaseStation(ui, kind) {
     if (!quote) return;
     coinCostRow(dlg, quote);
     dlg.row(t('production.purchase.stationCount'), lineCapacity(quote), { noWrap: true });
-    dialogButtons(dlg, purchaseAction(dlg.w, kind), () => dlg.placeOnMap(kind, quote.cost), !quote.affordable, undefined, purchaseReason(quote, dlg.w.coins), 'confirm.purchase');
+    dialogButtons(dlg, t('harbor.pick'), () => dlg.placeOnMap(kind, quote.cost), !quote.affordable, undefined, purchaseReason(quote, dlg.w.coins), 'confirm.purchase');
   });
 }
 
@@ -1369,11 +1368,9 @@ export function drawPlotChoices(dlg,plot,returnKind) {
     const q = workshop ? stationOffer(dlg.w,kind) : facilityOffer(dlg.w,kind);
     const title = workshop ? stationName(kind) : facilityName(kind);
     const reason = purchaseReason(q,dlg.w.coins,kind);
-    const purchaseHint = 'varietyLocked' in q && q.varietyLocked ? reason
-      : !plot && q.affordable && nearestLineGhost(dlg.w, kind) ? t('harbor.restoreBuy') : undefined;
     return {
       label: title, price: q.atLimit ? {text:t('production.purchase.full')} : {coins:q.cost},
-      purchaseHint,
+      purchaseHint: 'varietyLocked' in q && q.varietyLocked ? reason : undefined,
       icon: workshop ? emptyStationArt[kind] : emptyListIcons[kind],
       disabled: !q.affordable, reason,
       onClick: () => dlg.placeOnMap(kind,q.cost,plot),

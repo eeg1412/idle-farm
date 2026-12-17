@@ -1,6 +1,6 @@
 import { catalog } from '../game/world.ts';
 import { techDefinitions, techEffectAt, techOffer } from '../game/advancement.ts';
-import { qualityDrawCost, qualityDrawOffer } from '../game/quality.ts';
+import { nextUnlockChanceBasisPoints, qualityDrawCost, qualityDrawOffer } from '../game/quality.ts';
 import { hoursLabel } from './management-pages.ts';
 import { compact } from './numbers.ts';
 import { t } from '../i18n/index.ts';
@@ -258,17 +258,15 @@ function chancePercent(basisPoints) {
   return `${Number((Number(basisPoints) / 100).toFixed(2))}%`;
 }
 
-// Some recipe can still be drawn: not unlocked yet with every prerequisite unlocked.
-function hasDrawableRecipe(world) {
-  const unlocked = new Set(world.unlocked);
-  return recipeResearch.some(([id, node]) => !unlocked.has(id) && node.requires.every((key) => unlocked.has(key)));
-}
-
 function renderQuality(ui) {
   ui.balance(t('research.common.basicPoints'), ui.w.basicResearchPoints, { variant: 'efficiency', icon: 'research-point-basic' });
   const single = qualityDrawOffer(ui.w, 'single');
   const all = qualityDrawOffer(ui.w, 'all');
-  if (hasDrawableRecipe(ui.w)) ui.row(t('research.quality.unlockChance'), chancePercent(single.unlockChanceBasisPoints ?? 0));
+  const chance = nextUnlockChanceBasisPoints(ui.w);
+  if (chance !== null) {
+    const help = chance === 10_000 ? ui.pageHelp?.('fixedUnlock', 'research') : undefined;
+    ui.row(t('research.quality.unlockChance'), chancePercent(chance), help ? { help, helpAfterValue: true } : undefined);
+  }
   const drawReason = t(ui.w.basicResearchPoints < qualityDrawCost ? 'research.reason.basicPointsShort' : 'research.reason.nothingResearched');
   ui.buttons([
     { label: t('research.quality.drawOne'), tone: 'gold', disabled: !single.affordable, reason: drawReason, onClick: () => submit(single) },

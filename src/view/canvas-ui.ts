@@ -716,6 +716,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   const smoothTextures = new Map();
   // Silhouette copies of loaded images (url -> texture), generated once per source image.
   const silhouetteTextures = new Map();
+  const grayscaleTextures = new WeakMap<Texture, Texture>();
   const failedImages = new Set();
   const loadingImages = new Map();
   // LRU order (oldest first) of page icons and scenes drawn by drawImage, url -> category.
@@ -1159,7 +1160,21 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     return entry.texture;
   }
 
-  function drawImage(parent, id, x, y, w, h, crop = false, trackViewport = true, { smooth = false, silhouette = false }: any = {}) {
+  // Assets.unload destroys the original icon on LRU eviction, releasing its copy at the same time.
+  function grayscaleTexture(original: Texture) {
+    const cached = grayscaleTextures.get(original);
+    if (cached) return cached;
+    const copy = new Texture({ source: CanvasSource.grayscaleCopy(original.source) });
+    grayscaleTextures.set(original, copy);
+    original.once('destroy', () => {
+      grayscaleTextures.delete(original);
+      copy.destroy(true);
+    });
+    return copy;
+  }
+
+  function drawImage(parent, id, x, y, w, h, crop = false, trackViewport = true,
+    { smooth = false, silhouette = false, grayscale = false }: any = {}) {
     if (!id || w < 1 || h < 1) return;
     if (drawnIcons[id]) { drawPixelIcon(parent, drawnIcons[id], x, y, w, h); return; }
     const manager = managerAsset(id);
@@ -1170,7 +1185,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     touchImage(url, scene || manager && !manager.startsWith('icons/') ? 'scene' : hero ? undefined : 'icon');
     const portraitOf = manager?.match(/^portraits\/([^/]+)\/(female|male)-/);
     if (portraitOf) preloadGiftPortraits(portraitOf[1], portraitOf[2]);
-    const shown = (texture) => silhouette ? silhouetteTexture(url, texture) : smooth ? smoothTexture(url, texture) : texture;
+    const shown = (texture) => grayscale ? grayscaleTexture(texture)
+      : silhouette ? silhouetteTexture(url, texture) : smooth ? smoothTexture(url, texture) : texture;
     if (trackViewport && scrollImages) {
       const layer = new Container();
       layer.eventMode = 'none';
@@ -1197,7 +1213,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const texture = textures.get(url);
     if (!texture) {
       if (hero || scene) panel(parent, x, y, w, h, 0xd8e5c7, null, 0);
-      if (!loadingImages.has(url) && !failedImages.has(url)) {
+      // A locked card can open while another view is already loading this icon.
+      if ((grayscale || !loadingImages.has(url)) && !failedImages.has(url)) {
         loadImage(url).then((asset) => { if (asset) requestRender(); });
       }
       return;
@@ -3147,7 +3164,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         const transition = value && typeof value === 'object' && value.from != null && value.to != null ? value :
           options.from != null && options.to != null ? { from: options.from, to: options.to } : undefined;
         const valueStr = transition ? number(transition.from) + ' ' + number(transition.to) : number(value);
-        // `help` puts a small round 「？」 right after the label text.
+        // By default the small round 「？」 follows the label.
         const helpSize = options.help ? Math.round(18 * Math.min(scale(), 1.3)) : 0;
         const helpRoom = helpSize ? helpSize + 6 : 0;
         if (options.noWrap && value != null && !options.marketRate && !options.valueMarketRate) {
@@ -3183,6 +3200,23 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           if (options.divider) parent.addChild(
             inkGraphics().rect(x, start + height, width, 1).fill({ color: palette.line, alpha: 0.7 }));
           cursor += height + (compactRow ? 3 : rowGap);
+          return;
+        }
+        // Keep a plain value and its trailing 「？」 together, including the entire tap target.
+        if (helpSize && options.helpAfterValue && value != null) {
+          const hit = Math.max(30, helpSize + 12);
+          const span = Math.max(1, width - hit);
+          const amount = textNode(parent, valueStr, x, start, span,
+            { size, align: 'right', weight: '800', color: valueColor, wrap: false });
+          const room = span - amount.width - 12;
+          const inline = !options.stack && scale() <= 1.45 && measureTextWidth(label, size, '750') <= room;
+          const name = textNode(parent, label, x, start, inline ? room : width, { size, weight: '750' });
+          const top = inline ? start : start + name.height + 2;
+          const height = Math.max(hit, amount.height, inline ? name.height : 0);
+          if (inline) name.y = top + (height - name.height) / 2;
+          amount.y = top + (height - amount.height) / 2;
+          helpButton(parent, helpSize, options.help, hit).position.set(x + width - hit / 2, top + height / 2);
+          cursor = top + height + rowGap;
           return;
         }
         const iconFirst = Boolean(icon && options.valueIcon && options.iconBeforeValue);
@@ -4729,19 +4763,27 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         const caption = 26;
         const priced = items.some(item => item.price);
         const priceLine = priced ? 20 : 0;
-        const hintHeight = items.some(item => item.purchaseHint) ? 36 : 0;
         const picture = Math.min(96, Math.round(choiceCellWidth(columns) * .82));
         const select = item => item.disabled ? item.reason && float(item.reason, { tone: 'danger' }) : onSelect(item);
-        scrollChoices(items, select, columns, picture + caption + priceLine + hintHeight + 5, (layer, item, left, top, span, height) => {
+        scrollChoices(items, select, columns, picture + caption + priceLine + 5, (layer, item, left, top, span, height) => {
           panel(layer, left, top, span, height, item.disabled ? palette.gray : palette.pale, palette.border, 10);
           panel(layer, left + 3, top + 3, span - 6, picture, item.disabled ? 0xe3ddd2 : 0xe4efd6, null, 8);
           if (item.icon) {
             const art = new Container();
             art.eventMode = 'none';
-            if (item.disabled) art.alpha = .55;
+            if (item.disabled && !item.purchaseHint) art.alpha = .55;
             layer.addChild(art);
             const size = Math.round(picture * .72);
-            drawImage(art, item.icon, left + (span - size) / 2, top + 3 + (picture - size) / 2, size, size, false, false);
+            drawImage(art, item.icon, left + (span - size) / 2, top + 3 + (picture - size) / 2, size, size,
+              false, false, { grayscale: Boolean(item.purchaseHint) });
+            if (item.purchaseHint) {
+              // Keep the label above the icon layer even if its image arrives later.
+              const strokeWidth = 3;
+              const hint = textNode(layer, item.purchaseHint, left + span / 2, top + 3 + picture / 2, span - 8 - strokeWidth,
+                { size: 14, weight: '900', color: 0x353535, wrap: false });
+              hint.style.stroke = { color: 0xffffff, width: strokeWidth, join: 'round' };
+              hint.anchor.set(0.5);
+            }
           } else {
             const cancelLoad = estateMap.decorationPreview(item.kind, texture => {
               if (!layer.destroyed) mountImage(layer, texture, left + 4, top + 3, span - 8, picture, false, false);
@@ -4761,12 +4803,6 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           const lineLeft = left + (span - lineWidth) / 2;
           amount.position.set(lineLeft + coin + (coin ? 3 : 0), priceTop + (priceLine - amount.height) / 2);
           if (coin) drawImage(layer, 'coin', lineLeft, priceTop + (priceLine - coin) / 2, coin, coin, false, false);
-          if (item.purchaseHint) {
-            const hint = textNode(layer, item.purchaseHint, left + 4, priceTop + priceLine, span - 8,
-              { size: 13, weight: '750', align: 'center', color: item.disabled ? palette.red : palette.green,
-                maxLines: 2, maxHeight: hintHeight });
-            hint.y += (hintHeight - hint.height) / 2;
-          }
         });
       },
       // Production slots as the smallest list: choiceGrid's detailed columns and card style, each tile
