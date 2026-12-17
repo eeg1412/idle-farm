@@ -89,8 +89,12 @@ function upgradeTarget(world) {
   if (world.stats.sold < 1n) return null;
   const slots = world.facilities.C;
   if (maxLevel(slots) !== 1n) return null;
-  const slot = slots.findIndex((_slot, index) => facilityOffer(world, 'C', index, 1n)?.affordable);
-  return slot >= 0 ? { kind: 'C', slot } : null;
+  const affordable = slots.map((_slot, index) => index)
+    .filter((index) => facilityOffer(world, 'C', index, 1n)?.affordable);
+  // A planted field (running batch or crop set) first; only without one, the first empty field.
+  const planted = affordable.find((index) => slots[index].batch || slots[index].recipe);
+  const slot = planted ?? affordable[0];
+  return slot === undefined ? null : { kind: 'C', slot };
 }
 
 // The production page footer's 「加速」 check: at least one 100-capsule step owned, a running batch of the

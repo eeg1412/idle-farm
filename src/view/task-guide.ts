@@ -1,5 +1,4 @@
-import { catalog } from '../game/world.ts';
-import { activeGuideTask } from '../game/objectives.ts';
+import { catalog, facilityOffer, stationUpgradeOffer } from '../game/world.ts';
 import { techOffer } from '../game/advancement.ts';
 import { orderGuideTarget, playGuideTarget } from '../game/play-guides.ts';
 import { t } from '../i18n/index.ts';
@@ -9,7 +8,7 @@ import { managerPages } from './manager-page.ts';
 
 // Deep-button guide chains built from the action templates of the play guide
 // (docs/tasks/2026-12-17-guided-play.md §5). Lessons and the task cards' 「前往」 share them.
-// A chain is a GuideStep[] { mark, tip, params?, slider?, gate? } listed from the final button back
+// A chain is a GuideStep[] { mark, tip, params?, slider?, gate?, endable? } listed from the final button back
 // to the shallowest step; the view lights the first step whose mark is on screen. Marks are the
 // frozen keys the pages put on their controls (§15.4), tips the bubble line keys of §9.4, and
 // params already hold the display text the line substitutes.
@@ -84,15 +83,32 @@ const purchaseLabel = (kind) => isWorkshop(kind)
 // A line card shows 「换种」 and the like once it has a recipe or a running batch.
 const occupiedSlot = (slot) => Boolean(slot?.batch?.id ?? slot?.recipe);
 
+// Number of locked orders a line is planned for (production-pages.ts planCount).
+const planCount = (slot) => slot?.plans?.length ?? 0;
+// Workshop source filters (production-pages.ts sources); the first shows every line.
+const allSources = '全部';
+
+// The highest-level line among `kinds`; among equal levels an arranged line comes first.
 function highestSlot(world, kinds) {
   let best = null;
   for (const kind of kinds) {
     slotsOf(world, kind).forEach((slot, index) => {
       const level = BigInt(slot.level ?? '1');
-      if (!best || level > best.level) best = { kind, index, level };
+      const occupied = occupiedSlot(slot);
+      if (!best || level > best.level || (level === best.level && occupied && !best.occupied)) {
+        best = { kind, index, level, occupied };
+      }
     });
   }
   return best;
+}
+
+// Workshop lines shown under a source filter (production-pages.ts workshopSlots).
+function visibleUnderSource(slot, source) {
+  if (source === allSources || (!slot.recipe && !slot.batch)) return true;
+  const current = catalog.items[slot.batch?.id];
+  const next = catalog.items[slot.recipe];
+  return current?.sources.includes(source) || next?.sources.includes(source);
 }
 
 // §5.3 purchase, ending on the map placement panel's 「确认放置」.
@@ -105,20 +121,27 @@ function purchaseSteps(kind) {
 }
 
 const choiceStep = (target) => step('choice.' + target, 'choice', { params: { item: itemName(target) } });
+// The choice dialog's 「全部」 filter; it carries no mark while selected, so it drops out by itself.
+const choiceFilterStep = () => step('choice.filter.all', 'filterAll');
 
-// §5.2 on a known slot: open the line card, press its assignment button, pick the target.
+// §5.2 on a known slot: open the line card, press its assignment button, show every choice, pick
+// the target, and confirm the plan change when the line is planned for orders and changes recipe
+// (production-pages.ts changedPlanLines).
 function assignChain(world, kind, index, target) {
-  const occupied = occupiedSlot(slotsOf(world, kind)[index]);
+  const line = slotsOf(world, kind)[index];
+  const occupied = occupiedSlot(line);
   const slot = 'slot.' + kind + '.' + index;
   return [
+    ...(planCount(line) && line.recipe !== target ? [step('confirm.planChange', 'confirmPlan')] : []),
     choiceStep(target),
+    choiceFilterStep(),
     step(slot + (occupied ? '.switch' : '.assign'), 'assign', { params: { action: assignmentLabel(kind, occupied) } }),
     step(slot + '.open', 'open'),
   ];
 }
 
 // §5.2 after §5.3: buy a line, place it, pick the target in the choice that opens by itself.
-const buyThenAssignChain = (kind, target) => [choiceStep(target), ...purchaseSteps(kind)];
+const buyThenAssignChain = (kind, target) => [choiceStep(target), choiceFilterStep(), ...purchaseSteps(kind)];
 
 function productionChain(world, kind, target, focus) {
   if (!target || !world.unlocked.includes(target)) return null;
@@ -126,6 +149,11 @@ function productionChain(world, kind, target, focus) {
   if (!slots.length) return buyThenAssignChain(kind, target);
   if (slots.some((slot) => slot.recipe === target)) return null;
   let index = slots.findIndex((slot) => !slot.recipe);
+  // A workshop without an empty line takes the first line its source filter shows.
+  const source = focus?.source;
+  if (index < 0 && isWorkshop(kind) && source && source !== allSources) {
+    index = slots.findIndex((slot) => visibleUnderSource(slot, source));
+  }
   if (index < 0) index = Number.isInteger(focus?.slot) && slots[focus.slot] ? focus.slot : 0;
   return assignChain(world, kind, index, target);
 }
@@ -156,6 +184,9 @@ function upgradeChain(world, kinds, focus) {
     if (!best) return null;
     ({ kind, index } = best);
   }
+  // Without the coins for one level the task keeps its spoken guidance only.
+  const offer = isWorkshop(kind) ? stationUpgradeOffer(world, kind, index, 1n) : facilityOffer(world, kind, index, 1n);
+  if (!offer?.affordable) return null;
   return upgradeSteps(kind, index);
 }
 
@@ -167,7 +198,7 @@ function orderChain(target) {
   const open = step(order + '.open', 'openOrder');
   if (target.step === 'deliverNow') return [step(order + '.deliverNow', 'deliverNow'), open];
   if (target.step === 'deliver') return [step(order + '.deliver', 'deliver'), open];
-  if (target.step === 'accept') return [step(order + '.deliver', 'deliver'), step(order + '.accept', 'accept'), open];
+  if (target.step === 'accept') return [step(order + '.deliver', 'deliver'), step(order + '.accept', 'accept', { endable: true }), open];
   return null;
 }
 
@@ -212,11 +243,12 @@ const merchantSellChain = () => [
   step('merchant.tab.sell', 'tabSell', { gate: true }),
 ];
 
-// §5.9: the first in-stock row's 「出售」.
+// §5.9: the first in-stock row's 「出售」, after the 「全部」 filter when the current one shows no stock.
 const warehouseSaleChain = () => [
   step('sale.confirm', 'confirmSale'),
   step('sale.amount', 'amount', { slider: true }),
   step('warehouse.sell', 'sell'),
+  step('warehouse.filter.all', 'filterAll'),
 ];
 
 // §5.10. The warehouse lists stock in catalog order under its default 「全部」 filters, so the
@@ -235,7 +267,9 @@ function marketSaleChain(target) {
 }
 
 // §5.11.
-const reserveChain = () => [step('item.reserve', 'reserve'), step('warehouse.detail', 'detail')];
+const reserveChain = () => [
+  step('item.reserve', 'reserve'), step('warehouse.detail', 'detail'), step('warehouse.filter.all', 'filterAll'),
+];
 
 // §5.12; null once the node is maxed or its next level is beyond the advanced research points.
 function techChain(world, key = 'delegation') {
@@ -249,8 +283,9 @@ function techChain(world, key = 'delegation') {
   ];
 }
 
-// §5.13: the chain ends when the farm-sale page opens; the sale itself is the player's call.
-const farmSaleChain = () => [step('farmSale.open', 'sellFarmEntry')];
+// §5.13: the management page's farm-sale card; the chain ends when the farm-sale page opens and
+// the sale itself is the player's call. Task newFarm reaches that page directly, without a chain.
+const farmSaleChain = () => [step('farmSale.entry', 'sellFarmEntry')];
 
 // The guide chain of `taskId` on `page` (the page the task's 「前往」 reached), `focus` being that
 // navigation's { tab, id, slot, source }. Null when the task has no deep-button guide there (§5.14).
@@ -283,8 +318,6 @@ export function taskGuideChain(world, taskId, page, focus = {}) {
   // Without a departure or a reward to claim the task keeps its spoken guidance only.
   if (taskId === 'firstExpedition') return expeditionChain(playGuideTarget(world, 'expedition'));
   if (taskId === 'merchantTrade') return playGuideTarget(world, 'merchantTrade') ? merchantSellChain() : null;
-  // Before the starter line is done the task keeps its spoken guidance only.
-  if (taskId === 'newFarm') return activeGuideTask(world) ? null : farmSaleChain();
   if (researchTasks.has(taskId)) return techChain(world);
   return null;
 }

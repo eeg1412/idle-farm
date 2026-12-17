@@ -632,7 +632,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // A 「前往」 from a starter task: { taskId, page, focus } until that page is built.
   let pendingPageGuide;
   // Deep-button guide (page segment) of a task's 「前往」 or of a lesson: { taskId | lessonId, page,
-  // chain: GuideStep[] (task-guide.ts), speaker: { role, gender, referenceRole }, gates, shallow,
+  // chain: GuideStep[] (task-guide.ts), speaker: { role, gender, referenceRole }, gates,
   // tip, tapped, placing }. Not saved; kept outside every rebuild.
   let taskGuide;
   // The lit control of the shown task guide: { rect, run, final, step, entry, control } in root coordinates.
@@ -648,9 +648,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   let commitCheckpoint = false;
   // Set while a guide runs its lit control, so the map's own guard lets 「确认放置」 through.
   let guideRunning = false;
-  // Lessons that ended abnormally this session (the tapped step lit again, the map building could
-  // not be shown, the placement did not begin): not offered again until reload (§6.4). Not saved.
+  // Lessons whose map or page segment ended this session other than by tapping the final step
+  // (interruptions aside): not offered again until reload (§6.4). Not saved.
   const failedLessons = new Set();
+  // Merchant sale holds being saved (reserveMerchantSale); a guide's ring holds meanwhile.
+  let merchantSaleReserving = 0;
   // Research trees mounted in the current build; each offers guideTarget(key).
   let guideTrees = [];
   let lastBannerFadeAt;
@@ -1900,8 +1902,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     }
   }
 
-  function reserveMerchantSale(hold) {
-    return dispatch('reserveMerchantSale', hold);
+  // A guide's ring waits while a merchant sale hold is being saved (guided play §5.8).
+  async function reserveMerchantSale(hold) {
+    merchantSaleReserving += 1;
+    try { return await dispatch('reserveMerchantSale', hold); }
+    finally {
+      merchantSaleReserving -= 1;
+      if (taskGuide) requestRender();
+    }
   }
 
   function clearMerchantPage(release) {
@@ -5579,14 +5587,16 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (pageGuide && pageGuide.page === current && world && !intro) {
       const chain = taskGuideChain(world, pageGuide.taskId, current, pageGuide.focus ?? {});
       taskGuide = chain?.length && speaker
-        ? newTaskGuide({ taskId: pageGuide.taskId, page: current, chain, speaker, shallow: false }) : undefined;
+        ? newTaskGuide({ taskId: pageGuide.taskId, page: current, chain, speaker }) : undefined;
     }
     requestRender();
   }
 
   // A page segment's state; it lives outside every rebuild (guided play §15.6).
   function newTaskGuide(fields) {
-    return { ...fields, gates: new Set(), tip: undefined, tapped: undefined, placing: false };
+    // progress: the deepest step tapped so far (smallest index); the chain never goes back past it.
+    // settled: an endable step was tapped, so ending without the final step is a normal end.
+    return { ...fields, gates: new Set(), tip: undefined, tapped: undefined, placing: false, progress: undefined, settled: false };
   }
 
   // Ends the deep-button guide and any lesson before it; the next build draws no overlay for them.
@@ -5614,7 +5624,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
 
   // The step of the guide's chain to light now (guided play §5.1): the step nearest to the final
-  // button that is on screen, or, while `shallow` (just arrived from the map), the shallowest one.
+  // button that is on screen, whether the page was reached from the map or the lesson started on it.
   // An untapped gate step on screen keeps every deeper step dark. Returns { control, step, entry }.
   function findTaskGuideTarget(guide) {
     const { chain, gates } = guide;
@@ -5623,12 +5633,6 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       if (chain[step].gate && shown[step] && !gates.has(chain[step].mark)) {
         return { control: shown[step], step, entry: chain[step] };
       }
-    }
-    if (guide.shallow) {
-      for (let step = chain.length - 1; step >= 0; step -= 1) {
-        if (shown[step]) return { control: shown[step], step, entry: chain[step] };
-      }
-      return undefined;
     }
     const step = shown.findIndex(Boolean);
     return step < 0 ? undefined : { control: shown[step], step, entry: chain[step] };
@@ -5697,12 +5701,16 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       taskGuide = undefined;
       return undefined;
     }
-    // A tapped step is judged only once its action has ended (quiet actions included).
-    if ((waiting && (!quietWaiting || guide.tapped)) || pendingModal || placingTrip) return { hold: true };
+    // A tapped step is judged only once its action has ended (quiet actions included), including a
+    // placement still being submitted and a merchant sale hold still being saved.
+    if ((waiting && (!quietWaiting || guide.tapped)) || pendingModal || placingTrip || estateMap?.committing ||
+        merchantSaleReserving > 0) return { hold: true };
     const found = findTaskGuideTarget(guide);
     const rect = found && revealTaskGuideTarget(found.control);
     const tapped = guide.tapped;
     guide.tapped = undefined;
+    // The chain only moves on: a step shallower than the deepest one already tapped ends it (§5.1).
+    const regressed = Boolean(rect && guide.progress !== undefined && found.step > guide.progress);
     // No step on screen, or the tapped step is lit again after its action ended (a failed or
     // refused action): the guide ends at once, leaving no dim (§6.4). A slider step never counts.
     // Same step means the same mark at the same place: another control with that mark (a second
@@ -5711,9 +5719,12 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const stalled = Boolean(rect && tapped && tapped.step === found.step && tapped.mark === found.entry.mark && tapped.rect &&
         near(tapped.rect.left, rect.left) && near(tapped.rect.top, rect.top) &&
         near(tapped.rect.right, rect.right) && near(tapped.rect.bottom, rect.bottom));
-    if (!rect || stalled) {
-      // A lesson whose tapped step did not move on is not offered again this session.
-      if (stalled && guide.lessonId) failedLessons.add(guide.lessonId);
+    if (!rect || stalled || regressed) {
+      // A lesson that ends here (no step on screen, at the start or after a tap, a tapped step that
+      // did not move on, or one going back) did not finish by its final step: not offered again this session.
+      // After an endable step (an order's 「接受」) the chain may end without its final step; that
+      // counts as a normal end unless the tapped step stalled (§5.4, §6.4).
+      if (guide.lessonId && (stalled || !guide.settled)) failedLessons.add(guide.lessonId);
       taskGuide = undefined;
       return undefined;
     }
@@ -5738,7 +5749,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const { rect, entry } = spot;
     if (at.x < rect.left || at.x > rect.right || at.y < rect.top || at.y > rect.bottom) return;
     if (entry.slider) return;
-    guide.shallow = false;
+    guide.progress = Math.min(guide.progress ?? spot.step, spot.step);
+    if (entry.endable) guide.settled = true;
     if (entry.gate) guide.gates.add(entry.mark);
     if (spot.final) {
       taskGuide = undefined;
@@ -5761,7 +5773,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const at = root.toLocal(event.global);
     const { rect } = spot;
     if (at.x < rect.left || at.x > rect.right || at.y < rect.top || at.y > rect.bottom) return;
-    if (taskGuide) taskGuide.shallow = false;
+    if (taskGuide) taskGuide.progress = Math.min(taskGuide.progress ?? spot.step, spot.step);
     spot.control.press(event);
   }
 
@@ -6090,6 +6102,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       body: () => playGuideDeclineText(asking.id).body,
       cancel: () => playGuideDeclineText(asking.id).cancel,
       confirm: () => playGuideDeclineText(asking.id).confirm,
+      // 「不再提示」 is red, as the ghost-overwrite confirmation's button.
+      tone: 'danger',
       async onConfirm() {
         if (lesson !== asking) return undefined;
         let result;
@@ -6143,10 +6157,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       return;
     }
     lesson = undefined;
+    showAllLessonSources(told.id, current);
     const target = playGuideTarget(world, told.id) ?? told.target;
     const chain = lessonGuideChain(world, told.id, target, current);
     taskGuide = chain?.length
-      ? newTaskGuide({ lessonId: told.id, page: current, chain, speaker: told.speaker, shallow: false }) : undefined;
+      ? newTaskGuide({ lessonId: told.id, page: current, chain, speaker: told.speaker }) : undefined;
+    // Without a chain the page segment ends before it starts: not offered again this session.
+    if (!taskGuide) failedLessons.add(told.id);
   }
 
   // §6.2: dim with the target building lit (the camera first brings it wholly into view) and the
@@ -6179,8 +6196,20 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     focusIndex = -1;
   }
 
+  // The processing and refining lessons start their page segment with the page's source filter on
+  // 「全部」 (the workshop pages' first source, production-pages.ts renderWorkshop), so every station shows.
+  function showAllLessonSources(lessonId, page) {
+    if (lessonId !== 'processing' && lessonId !== 'refining') return;
+    const kind = productionPageKinds[page];
+    if (kind !== 'I' && kind !== 'P') return;
+    locals[page]['workshopSource' + kind] = '全部';
+    // An item focus would override the source filter there.
+    delete locals[page].id;
+    delete locals[page].positionedSourceId;
+  }
+
   // The lit building was tapped: its page opens as from a map tap, and the page segment starts
-  // there from the shallowest step on screen (§5.1).
+  // there from the deepest step on screen (§5.1).
   function openLessonSite() {
     const told = lesson;
     if (!told || told.stage !== 'map' || !world) return;
@@ -6189,15 +6218,19 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     lesson = undefined;
     spotlightRect = undefined;
     if (!page) {
+      failedLessons.add(told.id);
       requestRender();
       return;
     }
     const target = playGuideTarget(world, told.id);
     const chain = target ? lessonGuideChain(world, told.id, target, page) : null;
     taskGuide = chain?.length
-      ? newTaskGuide({ lessonId: told.id, page, chain, speaker: told.speaker, shallow: true }) : undefined;
+      ? newTaskGuide({ lessonId: told.id, page, chain, speaker: told.speaker }) : undefined;
+    // Without a chain the page segment ends before it starts: not offered again this session.
+    if (!taskGuide) failedLessons.add(told.id);
     // The lesson goes on into this page: the visit it opens has its lesson already (§4.4).
     sceneVisit = { page, started: true, entryChecked: true, settledAt: undefined };
+    showAllLessonSources(told.id, page);
     openEstateSite(step.site);
     requestRender();
   }

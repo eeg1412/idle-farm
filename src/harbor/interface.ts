@@ -401,6 +401,8 @@ export function harborFactory(){
   }
   position()
   return {placeCanvas,launch:begin,cancel,rotate,confirm,retrieve,selectGhost,removeGhost,get edit(){return edit},get rotatable(){return rotatable(edit)},
+   // A placement or move is being submitted (its panel stays until the action has finished).
+   get committing(){return !!committing},
    decorationAnchor:()=>scene.decorationAnchor(),decorationPreview:preview,
    linePreview:cards.mount,
    home(){scene.home();markDirty()},

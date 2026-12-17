@@ -110,7 +110,11 @@ test('upgrade lesson waits for the first sale and an affordable level-1 field', 
   world.coins = plenty;
   assert.equal(playGuideTarget(world, 'upgrade'), null);
   world.stats.sold = 1n;
+  // Without a planted field the first empty field is the target.
   assert.deepEqual(playGuideTarget(world, 'upgrade'), { kind: 'C', slot: 0 });
+  // A planted field comes before empty ones.
+  assert.ok(assignFacility(world, 'C', 1, 'C01'));
+  assert.deepEqual(playGuideTarget(world, 'upgrade'), { kind: 'C', slot: 1 });
   world.coins = 0n;
   assert.equal(playGuideTarget(world, 'upgrade'), null);
   world.coins = plenty;

@@ -294,8 +294,12 @@ export default {
         open: 'Tipp auf dieses Feld.',
         // 用途：产线详情安排按钮一环（莉芙），{action} 为该按钮文字｜上限：固定部分全角 12，代入后最多 2 行
         assign: 'Hier auf 「{action}」.',
+        // 用途：选择弹窗「全部」筛选一环（莉芙）｜上限：固定部分全角 12，最多 2 行
+        filterAll: 'Erst zurück auf 「Alles」.',
         // 用途：选择网格中目标品项一环（莉芙），{item} 为品项名｜上限：固定部分全角 12，代入后最多 2 行
         choice: 'Säe erst 「{item}」.',
+        // 用途：改动排产确认窗「改吧」一环（莉芙）｜上限：固定部分全角 12，最多 2 行
+        confirmPlan: 'Kein Problem, 「Ändern」.',
         // 用途：购买产线按钮一环（莉芙），{buy} 为购买按钮文字｜上限：固定部分全角 12，代入后最多 2 行
         buy: 'Tipp auf 「{buy}」.',
         // 用途：购买确认窗「选择位置」一环（莉芙）｜上限：固定部分全角 12，最多 2 行
@@ -314,8 +318,12 @@ export default {
         open: 'Öffne dieses Feld.',
         // 用途：安排按钮一环（芮可），{action} 为该按钮文字｜上限：固定部分全角 12，代入后最多 2 行
         assign: 'Tipp auf 「{action}」.',
+        // 用途：选择弹窗「全部」筛选一环（芮可）｜上限：固定部分全角 12，最多 2 行
+        filterAll: 'Zurück auf 「Alles」.',
         // 用途：目标品项一环（芮可），{item} 为品项名｜上限：固定部分全角 12，代入后最多 2 行
         choice: 'Säe 「{item}」.',
+        // 用途：改动排产确认窗「改吧」一环（芮可）｜上限：固定部分全角 12，最多 2 行
+        confirmPlan: 'Tipp auf 「Ändern」.',
         // 用途：购买产线按钮一环（芮可），{buy} 为购买按钮文字｜上限：固定部分全角 12，代入后最多 2 行
         buy: 'Tipp auf 「{buy}」.',
         // 用途：「选择位置」一环（芮可）｜上限：固定部分全角 12，最多 2 行
@@ -336,8 +344,12 @@ export default {
         open: 'Mach auf!',
         // 用途：安排按钮一环（芮塔），{action} 为该按钮文字｜上限：固定部分全角 12，代入后最多 2 行
         assign: 'Los, 「{action}」!',
+        // 用途：选择弹窗「全部」筛选一环（芮塔）｜上限：固定部分全角 12，最多 2 行
+        filterAll: 'Los, auf 「Alles」!',
         // 用途：目标配方一环（芮塔），{item} 为品项名｜上限：固定部分全角 12，代入后最多 2 行
         choice: 'Wähl 「{item}」.',
+        // 用途：改动排产确认窗「改吧」一环（芮塔）｜上限：固定部分全角 12，最多 2 行
+        confirmPlan: 'Los, 「Ändern」!',
         // 用途：购买工位按钮一环（芮塔），{buy} 为购买按钮文字｜上限：固定部分全角 12，代入后最多 2 行
         buy: 'Tipp auf 「{buy}」.',
         // 用途：「选择位置」一环（芮塔）｜上限：固定部分全角 12，最多 2 行
@@ -356,8 +368,12 @@ export default {
         open: 'Öffne erst den Platz.',
         // 用途：安排按钮一环（柯斐），{action} 为该按钮文字｜上限：固定部分全角 12，代入后最多 2 行
         assign: 'Dann auf 「{action}」.',
+        // 用途：选择弹窗「全部」筛选一环（柯斐）｜上限：固定部分全角 12，最多 2 行
+        filterAll: 'Schau erst unter 「Alles」.',
         // 用途：目标配方一环（柯斐），{item} 为品项名｜上限：固定部分全角 12，代入后最多 2 行
         choice: 'Nimm ruhig 「{item}」.',
+        // 用途：改动排产确认窗「改吧」一环（柯斐）｜上限：固定部分全角 12，最多 2 行
+        confirmPlan: 'Tipp ruhig auf 「Ändern」.',
         // 用途：购买工位按钮一环（柯斐），{buy} 为购买按钮文字｜上限：固定部分全角 12，代入后最多 2 行
         buy: 'Tipp auf 「{buy}」.',
         // 用途：「选择位置」一环（柯斐）｜上限：固定部分全角 12，最多 2 行
@@ -378,8 +394,12 @@ export default {
         open: 'Öffne diesen Platz.',
         // 用途：安排按钮一环（塞菈），{action} 为该按钮文字｜上限：固定部分全角 12，代入后最多 2 行
         assign: 'Tipp auf 「{action}」.',
+        // 用途：选择弹窗「全部」筛选一环（塞菈）｜上限：固定部分全角 12，最多 2 行
+        filterAll: 'Zurück auf 「Alles」.',
         // 用途：目标配方一环（塞菈），{item} 为品项名｜上限：固定部分全角 12，代入后最多 2 行
         choice: 'Wähle 「{item}」.',
+        // 用途：改动排产确认窗「改吧」一环（塞菈）｜上限：固定部分全角 12，最多 2 行
+        confirmPlan: 'Tipp auf 「Ändern」.',
         // 用途：购买工位按钮一环（塞菈），{buy} 为购买按钮文字｜上限：固定部分全角 12，代入后最多 2 行
         buy: 'Tipp auf 「{buy}」.',
         // 用途：「选择位置」一环（塞菈）｜上限：固定部分全角 12，最多 2 行
@@ -398,8 +418,12 @@ export default {
         open: 'Öffnen und hinsehen.',
         // 用途：安排按钮一环（诺铎），{action} 为该按钮文字｜上限：固定部分全角 12，代入后最多 2 行
         assign: 'Tipp auf 「{action}」.',
+        // 用途：选择弹窗「全部」筛选一环（诺铎）｜上限：固定部分全角 12，最多 2 行
+        filterAll: 'Auf 「Alles」, für den Überblick.',
         // 用途：目标配方一环（诺铎），{item} 为品项名｜上限：固定部分全角 12，代入后最多 2 行
         choice: 'Fertige 「{item}」.',
+        // 用途：改动排产确认窗「改吧」一环（诺铎）｜上限：固定部分全角 12，最多 2 行
+        confirmPlan: '「Ändern」, ohne Zögern.',
         // 用途：购买工位按钮一环（诺铎），{buy} 为购买按钮文字｜上限：固定部分全角 12，代入后最多 2 行
         buy: 'Tipp auf 「{buy}」.',
         // 用途：「选择位置」一环（诺铎）｜上限：固定部分全角 12，最多 2 行
@@ -420,8 +444,12 @@ export default {
         open: 'Mach auf, schau mal!',
         // 用途：安排按钮一环（米绒），{action} 为该按钮文字｜上限：固定部分全角 12，代入后最多 2 行
         assign: 'Tipp auf 「{action}」!',
+        // 用途：选择弹窗「全部」筛选一环（米绒）｜上限：固定部分全角 12，最多 2 行
+        filterAll: 'Zurück auf 「Alles」!',
         // 用途：目标牲畜一环（米绒），{item} 为品项名｜上限：固定部分全角 12，代入后最多 2 行
         choice: 'Nimm 「{item}」!',
+        // 用途：改动排产确认窗「改吧」一环（米绒）｜上限：固定部分全角 12，最多 2 行
+        confirmPlan: 'Tipp auf 「Ändern」!',
         // 用途：购买养殖场按钮一环（米绒），{buy} 为购买按钮文字｜上限：固定部分全角 12，代入后最多 2 行
         buy: 'Tipp auf 「{buy}」!',
         // 用途：「选择位置」一环（米绒）｜上限：固定部分全角 12，最多 2 行
@@ -440,8 +468,12 @@ export default {
         open: 'Schau mal rein.',
         // 用途：安排按钮一环（塔珀），{action} 为该按钮文字｜上限：固定部分全角 12，代入后最多 2 行
         assign: 'Einfach 「{action}」.',
+        // 用途：选择弹窗「全部」筛选一环（塔珀）｜上限：固定部分全角 12，最多 2 行
+        filterAll: 'Einfach zurück auf 「Alles」.',
         // 用途：目标牲畜一环（塔珀），{item} 为品项名｜上限：固定部分全角 12，代入后最多 2 行
         choice: 'Nimm doch 「{item}」.',
+        // 用途：改动排产确认窗「改吧」一环（塔珀）｜上限：固定部分全角 12，最多 2 行
+        confirmPlan: 'Einfach 「Ändern」.',
         // 用途：购买养殖场按钮一环（塔珀），{buy} 为购买按钮文字｜上限：固定部分全角 12，代入后最多 2 行
         buy: 'Tipp auf 「{buy}」.',
         // 用途：「选择位置」一环（塔珀）｜上限：固定部分全角 12，最多 2 行
@@ -462,8 +494,12 @@ export default {
         open: 'Mach auf!',
         // 用途：安排按钮一环（缇澜），{action} 为该按钮文字｜上限：固定部分全角 12，代入后最多 2 行
         assign: 'Schnell, 「{action}」!',
+        // 用途：选择弹窗「全部」筛选一环（缇澜）｜上限：固定部分全角 12，最多 2 行
+        filterAll: 'Zurück auf 「Alles」, schnell!',
         // 用途：目标鱼种一环（缇澜），{item} 为品项名｜上限：固定部分全角 12，代入后最多 2 行
         choice: 'Nimm 「{item}」!',
+        // 用途：改动排产确认窗「改吧」一环（缇澜）｜上限：固定部分全角 12，最多 2 行
+        confirmPlan: '「Ändern」, los!',
         // 用途：购买鱼塘按钮一环（缇澜），{buy} 为购买按钮文字｜上限：固定部分全角 12，代入后最多 2 行
         buy: 'Tipp auf 「{buy}」!',
         // 用途：「选择位置」一环（缇澜）｜上限：固定部分全角 12，最多 2 行
@@ -482,8 +518,12 @@ export default {
         open: 'Mach auf, schau aufs Wasser.',
         // 用途：安排按钮一环（泊恩），{action} 为该按钮文字｜上限：固定部分全角 12，代入后最多 2 行
         assign: 'Tipp auf 「{action}」.',
+        // 用途：选择弹窗「全部」筛选一环（泊恩）｜上限：固定部分全角 12，最多 2 行
+        filterAll: 'Erst zurück auf 「Alles」.',
         // 用途：目标鱼种一环（泊恩），{item} 为品项名｜上限：固定部分全角 12，代入后最多 2 行
         choice: 'Nimm 「{item}」.',
+        // 用途：改动排产确认窗「改吧」一环（泊恩）｜上限：固定部分全角 12，最多 2 行
+        confirmPlan: '「Ändern」, halb so wild.',
         // 用途：购买鱼塘按钮一环（泊恩），{buy} 为购买按钮文字｜上限：固定部分全角 12，代入后最多 2 行
         buy: 'Tipp auf 「{buy}」.',
         // 用途：「选择位置」一环（泊恩）｜上限：固定部分全角 12，最多 2 行
@@ -504,8 +544,12 @@ export default {
         open: 'Öffnen.',
         // 用途：安排按钮一环（诺珥），{action} 为该按钮文字｜上限：固定部分全角 12，代入后最多 2 行
         assign: 'Tipp auf 「{action}」.',
+        // 用途：选择弹窗「全部」筛选一环（诺珥）｜上限：固定部分全角 12，最多 2 行
+        filterAll: '「Alles」.',
         // 用途：目标矿种一环（诺珥），{item} 为品项名｜上限：固定部分全角 12，代入后最多 2 行
         choice: 'Nimm 「{item}」.',
+        // 用途：改动排产确认窗「改吧」一环（诺珥）｜上限：固定部分全角 12，最多 2 行
+        confirmPlan: '… 「Ändern」.',
         // 用途：购买矿洞按钮一环（诺珥），{buy} 为购买按钮文字｜上限：固定部分全角 12，代入后最多 2 行
         buy: 'Tipp auf 「{buy}」.',
         // 用途：「选择位置」一环（诺珥）｜上限：固定部分全角 12，最多 2 行
@@ -524,8 +568,12 @@ export default {
         open: 'Erst Details öffnen.',
         // 用途：安排按钮一环（赛穆），{action} 为该按钮文字｜上限：固定部分全角 12，代入后最多 2 行
         assign: 'Tipp auf 「{action}」.',
+        // 用途：选择弹窗「全部」筛选一环（赛穆）｜上限：固定部分全角 12，最多 2 行
+        filterAll: 'Wechsle zu 「Alles」.',
         // 用途：目标矿种一环（赛穆），{item} 为品项名｜上限：固定部分全角 12，代入后最多 2 行
         choice: 'Wähle 「{item}」.',
+        // 用途：改动排产确认窗「改吧」一环（赛穆）｜上限：固定部分全角 12，最多 2 行
+        confirmPlan: 'Prüfen, dann 「Ändern」.',
         // 用途：购买矿洞按钮一环（赛穆），{buy} 为购买按钮文字｜上限：固定部分全角 12，代入后最多 2 行
         buy: 'Tipp auf 「{buy}」.',
         // 用途：「选择位置」一环（赛穆）｜上限：固定部分全角 12，最多 2 行
@@ -724,6 +772,8 @@ export default {
       assign: '「{action}」 antippen.',
       // 用途：目标品项一环（夜班机器人），{item} 为品项名｜上限：固定部分全角 12，代入后最多 2 行
       choice: '「{item}」 wählen.',
+      // 用途：改动排产确认窗「改吧」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      confirmPlan: '「Ändern」 antippen.',
       // 用途：购买产线按钮一环（夜班机器人），{buy} 为购买按钮文字｜上限：固定部分全角 12，代入后最多 2 行
       buy: '「{buy}」 antippen.',
       // 用途：「选择位置」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行

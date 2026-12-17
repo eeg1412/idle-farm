@@ -87,7 +87,7 @@ function confirmPlanChange(ui, count, single, commit, origin) {
     panel.text(single ? t('production.planChange.single') : t('production.planChange.batch', { count }));
     panel.buttons([
       { label: t('production.planChange.keep'), onClick: panel.close },
-      { label: t('production.planChange.confirm'), tone: 'gold', onClick: async () => {
+      { label: t('production.planChange.confirm'), tone: 'gold', guide: 'confirm.planChange', onClick: async () => {
         if (!panel.isActive()) return;
         await panel.close();
         if (panel.isActive() || (origin && !origin.isActive())) return;
@@ -254,7 +254,9 @@ function choiceFilterTabs(dialog, entry) {
     dialog.local.scroll = 0;
     dialog.local.indexKeyboard = 0;
     dialog.refresh();
-  }, { sticky: true, style: 'filter', compact: true, trailing });
+  }, { sticky: true, style: 'filter', compact: true, trailing,
+    // Guide mark on the 「全部」 tab while another filter is selected.
+    guides: selected === choiceFilterKeys[0] ? undefined : { [choiceFilterKeys[0]]: 'choice.filter.all' } });
   return selected;
 }
 
@@ -524,8 +526,10 @@ function productionTile(world, kind, index, slot) {
   const id = slot.batch?.id ?? slot.recipe;
   const badge = workshop ? stationBadge(world, slot) : null;
   const status = badge?.tone === 'blocked' ? badge.label : undefined;
-  const tile = { key: index, index, status, guide: 'slot.' + kind + '.' + index + '.open' };
-  if (!id) return { ...tile, empty: true, icon: emptyProductionIcons[kind], label: emptySlotName(kind) };
+  // An empty tile opens the choice directly, so it carries `.assign`; an assigned tile opens details (`.open`).
+  const guide = 'slot.' + kind + '.' + index;
+  const tile = { key: index, index, status, guide: guide + '.open' };
+  if (!id) return { ...tile, guide: guide + '.assign', empty: true, icon: emptyProductionIcons[kind], label: emptySlotName(kind) };
   const rate = marketRate(world, id);
   const tagText = lineTagText(world, id, slot);
   return {

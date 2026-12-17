@@ -30,7 +30,7 @@
 
 | 岗位 | tipKey |
 |---|---|
-| field、processing、refining、livestock、fish、mine | building、open、assign、choice、buy、pick、place、upgrade、confirmUpgrade |
+| field、processing、refining、livestock、fish、mine | building、open、assign、filterAll、choice、confirmPlan、buy、pick、place、upgrade、confirmUpgrade |
 | orders | building、openOrder、deliverNow、deliver、accept |
 | tasks | building、accelerate、confirmAccelerate |
 | merchant | building、tabExpedition、route、autoLoad、start、startConfirm、claim、tabSell、chooseAmount、amount、confirmSell |
@@ -83,7 +83,8 @@
 | 市场行情、出售、详情 | `management.warehouse.market`、`management.warehouse.sell`、`management.warehouse.details` |
 | 确认出售 | `management.*.confirm`（出售弹窗） |
 | 留存数量 | `management.warehouse.reserve.title` |
-| 全部 | 仓库筛选的「全部」 |
+| 全部 | 仓库筛选的「全部」；生产岗位 `filterAll` 为选择弹窗的 `production.choose.filter.all` |
+| 改吧 | `production.planChange.confirm` |
 | 经营改良 | `nav.efficiency` |
 | 可升级 | `research.tree.readyToggleTech` |
 | 代管时长 | `game.tech.delegation` |

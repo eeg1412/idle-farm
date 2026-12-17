@@ -45,6 +45,7 @@ export function renderManagement(ui) {
   for (const { page, icon, description } of managementEntries) {
     ui.card((card) => card.item(icon, pageLabel(page), t(description)), {
       padding: 16, gap: 12, style: 'navigation', onClick: () => ui.go(page),
+      ...(page === '出售庄园' && { guide: 'farmSale.entry' }),
       indicator: page === '角色管理' && managerIds.some((id) => managerStatus(ui.w, id).claim),
     });
   }
@@ -549,14 +550,16 @@ export function renderWarehouse(ui) {
     price: t('management.units.coins', { amount: compact(marketUnitPrice(ui.w, id)) }),
     rate: marketRate(ui.w, id),
   }));
-  const cardKey = ({ id, name, orderBadges, amount, quality, price, rate }) => [
-    compactView ? 'compact' : 'large', id, name, orderBadges.map(({ label }) => label).join('\u0003'),
-    String(amount), quality, price, String(rate),
-  ].join('\u0004');
   // Guide marks: the first row's details button; every in-stock row's sell button carries
   // `warehouse.sell.<id>`, and the first in-stock row's also `warehouse.sell`.
   const firstId = cards[0].id;
   const firstStockId = cards.find(({ amount }) => amount > 0n)?.id;
+  // The key also holds whether the row is the first row or the first in-stock row, so cached
+  // placeholders keep the right guide marks.
+  const cardKey = ({ id, name, orderBadges, amount, quality, price, rate }) => [
+    compactView ? 'compact' : 'large', id, name, orderBadges.map(({ label }) => label).join('\u0003'),
+    String(amount), quality, price, String(rate), id === firstId ? 'first' : '', id === firstStockId ? 'firstStock' : '',
+  ].join('\u0004');
   ui.scrollList(cards, (cell, { id, name, orderBadges, amount, quality, price, rate }) => {
     const open = () => warehouseDetail(ui, id);
     const sellGuide = amount <= 0n ? undefined
