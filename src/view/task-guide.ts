@@ -124,9 +124,12 @@ const choiceStep = (target) => step('choice.' + target, 'choice', { params: { it
 // The choice dialog's 「全部」 filter; it carries no mark while selected, so it drops out by itself.
 const choiceFilterStep = () => step('choice.filter.all', 'filterAll');
 
-// §5.2 on a known slot: open the line card, press its assignment button, show every choice, pick
-// the target, and confirm the plan change when the line is planned for orders and changes recipe
-// (production-pages.ts changedPlanLines).
+// §5.2 on a known slot: press its assignment button, show every choice, pick the target, and
+// confirm the plan change when the line is planned for orders and changes recipe
+// (production-pages.ts changedPlanLines). An arranged line's 「换种」 and the like sit in its
+// details (tile view), so its chain starts by opening the line card. An empty line's details have
+// no assignment button; its card button or empty tile carries the `.assign` mark itself, so its
+// chain has no open step that would lead into those details.
 function assignChain(world, kind, index, target) {
   const line = slotsOf(world, kind)[index];
   const occupied = occupiedSlot(line);
@@ -136,7 +139,7 @@ function assignChain(world, kind, index, target) {
     choiceStep(target),
     choiceFilterStep(),
     step(slot + (occupied ? '.switch' : '.assign'), 'assign', { params: { action: assignmentLabel(kind, occupied) } }),
-    step(slot + '.open', 'open'),
+    ...(occupied ? [step(slot + '.open', 'open')] : []),
   ];
 }
 

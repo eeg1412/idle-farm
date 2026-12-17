@@ -24,11 +24,11 @@ function world({ fields = 1, unlocked = ['C01', 'I01'] } = {}) {
   return w;
 }
 
-test('production: open, assign and choice with the button caption and item name', () => {
+test('production: assign and choice with the button caption and item name', () => {
   const w = world();
   const chain = taskGuideChain(w, 'firstHarvest', '田地');
-  assert.deepEqual(marks(chain), ['choice.C01', 'choice.filter.all', 'slot.C.0.assign', 'slot.C.0.open']);
-  assert.deepEqual(tips(chain), ['choice', 'filterAll', 'assign', 'open']);
+  assert.deepEqual(marks(chain), ['choice.C01', 'choice.filter.all', 'slot.C.0.assign']);
+  assert.deepEqual(tips(chain), ['choice', 'filterAll', 'assign']);
   assert.deepEqual(chain[0].params, { item: itemName('C01') });
   assert.deepEqual(chain[2].params, { action: t('production.assign.cropSow') });
 });
@@ -109,7 +109,43 @@ test('lesson production with a null slot buys first', () => {
   const chain = lessonGuideChain(w, 'fish', { kind: 'F', slot: null, item: 'F01' }, '鱼塘');
   assert.deepEqual(marks(chain), ['choice.F01', 'choice.filter.all', 'map.confirmPlace', 'confirm.purchase', 'purchase.F']);
   const field = lessonGuideChain(world(), 'field', { kind: 'C', slot: 0, item: 'C01' }, '田地');
-  assert.deepEqual(marks(field), ['choice.C01', 'choice.filter.all', 'slot.C.0.assign', 'slot.C.0.open']);
+  assert.deepEqual(marks(field), ['choice.C01', 'choice.filter.all', 'slot.C.0.assign']);
+});
+
+// An empty line's details have no assignment button, so neither lessons nor tasks lead into them.
+const emptyLineCases = [
+  { kind: 'C', lesson: 'field', task: 'firstHarvest', page: '田地' },
+  { kind: 'L', lesson: 'livestock', task: 'collectLivestock', page: '畜牧' },
+  { kind: 'F', lesson: 'fish', task: 'collectFish', page: '鱼塘' },
+  { kind: 'M', lesson: 'mine', task: 'collectMining', page: '矿洞' },
+  { kind: 'I', lesson: 'processing', task: 'firstFlour', page: '料坊' },
+  { kind: 'P', lesson: 'refining', task: 'firstBread', page: '工房' },
+];
+
+for (const { kind, lesson, task, page } of emptyLineCases) {
+  test(`production on an empty ${kind} line: assign step, no open step`, () => {
+    const fixed = { C: 'C01', I: 'I01', P: 'P01' }[kind];
+    const item = fixed ?? Object.keys(catalog.items).find((id) => catalog.items[id].kind === kind);
+    const w = world({ unlocked: ['C01', 'I01', 'P01', item] });
+    w.facilities.L = [emptySlot()];
+    w.facilities.F = [emptySlot()];
+    w.facilities.M = [emptySlot()];
+    const chains = [lessonGuideChain(w, lesson, { kind, slot: 0, item }, page), taskGuideChain(w, task, page)];
+    for (const chain of chains) {
+      assert.ok(chain, lesson + '/' + task);
+      assert.ok(!marks(chain).some((mark) => mark.endsWith('.open')), marks(chain).join());
+      assert.ok(marks(chain).includes('slot.' + kind + '.0.assign'), marks(chain).join());
+    }
+  });
+}
+
+test('production on an arranged line keeps the open step before switch', () => {
+  const w = world({ unlocked: ['C01', 'I01', 'P01'] });
+  const other = Object.keys(catalog.items).find((id) => catalog.items[id].kind === 'I' && id !== 'I01');
+  w.stations.I = [{ ...emptySlot(), recipe: other }];
+  const chain = taskGuideChain(w, 'firstFlour', '料坊');
+  assert.deepEqual(marks(chain), ['choice.I01', 'choice.filter.all', 'slot.I.0.switch', 'slot.I.0.open']);
+  assert.equal(chain.at(-1).tip, 'open');
 });
 
 test('orders: open the card, then deliverNow, deliver, or accept then deliver', () => {
