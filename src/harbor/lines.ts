@@ -10,9 +10,7 @@ import { machine } from './line-machines'
 
 const items: Record<string, {kind: string, inputs: Record<string, string>}> = data.items
 
-/** One local, ground-centred model. Call dispose when replacing or removing a line. */
-export function lineModel(kind: string, recipe: string | null, preview = false) {
-  const id = recipe && Object.hasOwn(items,recipe) && items[recipe].kind[0]===kind[0] ? recipe : null
+function lineBody(kind: string, id: string | null) {
   const line = new Line(id)
   line.root.name = 'line-' + (id ?? kind)
   const n = id ? Number(id.slice(1)) : 0
@@ -25,6 +23,18 @@ export function lineModel(kind: string, recipe: string | null, preview = false) 
     case 'I':
     case 'P': machine(line,id ? items[id].kind : kind,id ? Object.keys(items[id].inputs) : []); break
   }
+  return { line, crop, n }
+}
+
+// Layout memories have no recipe, progress rail or work lamp.
+export function idleLineBody(kind: string) {
+  return lineBody(kind, null).line.finish()
+}
+
+/** One local, ground-centred model. Call dispose when replacing or removing a line. */
+export function lineModel(kind: string, recipe: string | null, preview = false) {
+  const id = recipe && Object.hasOwn(items,recipe) && items[recipe].kind[0]===kind[0] ? recipe : null
+  const { line, crop, n } = lineBody(kind, id)
   const progress = lineProgress(line, kind[0])
   // Products that change only paint share the same solid geometry.
   // Empty beds have exposed studs. The apiary and silkworm tray, and

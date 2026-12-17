@@ -4,13 +4,13 @@ import {variant} from './bricks'
 import {illuminate,lampCenter,receivesLamp} from './line-light'
 import {prepareInstanceFade} from './crops/fade'
 
-type Part={source:T.InstancedMesh,slot:number,last?:T.Matrix4,fade?:number,lamp?:T.Vector4}
+type Part={source:T.InstancedMesh,slot:number,last?:T.Matrix4,fade?:number,lamp?:T.Vector4,placement?:T.Matrix4}
 type Run={
  mesh:T.InstancedMesh,parts:Part[],length:number
  base?:T.BufferGeometry,fade:boolean,lit:boolean
  opacity?:T.InstancedBufferAttribute,lights?:T.InstancedBufferAttribute
 }
-const product=new T.Matrix4(),local=new T.Matrix4()
+const product=new T.Matrix4(),local=new T.Matrix4(),placed=new T.Matrix4()
 function shown(node:T.Object3D){
  for(let at:T.Object3D|null=node;at;at=at.parent)if(!at.visible)return false
  return true
@@ -26,7 +26,7 @@ export class Buffers{
  begin(){
   for(const run of this.runs.values()){run.length=0;run.parts.length=0}
  }
- add(source:T.InstancedMesh,level:number,lamp?:T.Vector4){
+ add(source:T.InstancedMesh,level:number,lamp?:T.Vector4,placement?:T.Matrix4){
   const geometry=variant(source.geometry,level)
   const movingFade=typeof source.userData.motionFade==='number'
   const fading=movingFade||typeof source.userData.cropFade==='number'
@@ -58,7 +58,7 @@ export class Buffers{
     run={mesh,parts:[],length:0,base:fading||lit?geometry:undefined,lit,fade:fading}
     this.runs.set(key,run)
   }
-  run.parts.push({source,slot:-1,lamp})
+  run.parts.push({source,slot:-1,lamp,placement})
   run.length+=source.count
  }
  // Frees every run, empty ones included. For owners that drop these buffers;
@@ -125,7 +125,8 @@ export class Buffers{
    for(const part of parts){
     const {source}=part
     if(this.animated&&!shown(source)){part.slot=-1;continue}
-    const world=source.matrixWorld,slot=count
+    // A static template may appear on many plots without cloning its meshes.
+    const world=part.placement?placed.multiplyMatrices(part.placement,source.matrixWorld):source.matrixWorld,slot=count
     count+=source.count
     // Fades advance even when the geometry and camera are still.
     const fade=opacity&&(source.userData.motionFade??source.userData.cropFade)

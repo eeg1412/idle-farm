@@ -4,6 +4,7 @@ import sharp from 'sharp';
 // then resample each tile separately so neighbours cannot bleed into its mipmap.
 const sheets = [
   ['actions', 2, ['harbor-cancel', 'harbor-retrieve', 'harbor-rotate', 'harbor-confirm']],
+  ['delete', 2, ['harbor-delete', null, null, null], 'actions'],
   ['park', 5, [
     'build', 'garden', 'fountain', 'bench', 'lamp',
     'pine', 'windmill', 'cherry', 'maple', 'willow',

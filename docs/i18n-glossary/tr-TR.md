@@ -5,6 +5,7 @@ Türkçe oyun metinlerinde kullanılan adlar ve özel terimler.
 | 原文 | 译名 | 类别 | 依据 |
 | --- | --- | --- | --- |
 | 放置庄园 | Konak Çiftliği | Oyun adı | 自拟 |
+| 虚影 | Siluet | 产线布局 | 自拟 |
 | 庄园 | Çiftlik | Oyun terimi | 自拟 |
 | 金币 | Altın | Para birimi | 模型知识 |
 | 时空胶囊 | Zaman Kapsülü | Kaynak | 自拟 |

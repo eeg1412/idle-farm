@@ -30,35 +30,49 @@ export const decorationKinds = Object.freeze(Object.values(decorationGroups).fla
 import {coastalPlots as plots} from './harbor-land.ts';
 export {plots};
 const plotIndices = new Map(plots.map(({ x, z }, index) => [`${x},${z}`, index]));
+const plotIndex = ({ x, z }) => plotIndices.get(`${x},${z}`);
+// Plot centers are measured from the town base at (0, -10) in src/harbor/town.ts townCenter().
+const distanceSquared = ({ x, z }) => x * x + (z + 10) ** 2;
+const compareGhosts = (a, b) => distanceSquared(a) - distanceSquared(b) || plotIndex(a) - plotIndex(b);
+
+export function nearestLineGhost(world, kind) {
+  let nearest;
+  for (const ghost of world.lineGhosts ?? []) {
+    if (ghost.kind === kind && (!nearest || compareGhosts(ghost, nearest) < 0)) nearest = ghost;
+  }
+  return nearest;
+}
 
 export function validPlacement(x, z, turn) {
   return Number.isInteger(x) && Number.isInteger(z) && plotIndices.has(`${x},${z}`) &&
     Number.isInteger(turn) && turn >= 0 && turn <= 3;
 }
 
-// Only explicitly withdrawn lines stay off the map. Missing legacy positions
-// still get filled before any new grant, without moving existing lines.
-function plannedLayout(world, extraKind?, extraCount = 0) {
+// Fill missing legacy positions before any new grant. Both real lines and
+// remembered sites reserve their plots, even with a decoration underneath.
+function planLayout(world) {
   const layout = [];
-  const occupied = new Set();
+  const occupied = new Set((world.lineGhosts ?? []).map(plotIndex));
   const saved = new Map();
   const pending = new Set((world.pendingLines ?? []).map(({ kind, index }) => kind + index));
   for (const brick of world.bricks ?? []) {
     saved.set(brick.kind + brick.index, brick);
-    occupied.add(plotIndices.get(`${brick.x},${brick.z}`));
+    occupied.add(plotIndex(brick));
   }
   let next = 0;
+  function placeOnFreePlot(kind, index, preferred?) {
+    while (occupied.has(next)) next++;
+    const plot = preferred !== undefined && !occupied.has(preferred) ? preferred : next;
+    if (plot >= plots.length) return false;
+    occupied.add(plot);
+    layout.push({ kind, index, ...plots[plot], turn: 0 });
+    return true;
+  }
   function add(kind, index, preferred?) {
     if (pending.has(kind + index)) return;
     const brick = saved.get(kind + index);
-    if (brick) {
-      layout.push({ ...brick });
-      return;
-    }
-    while (occupied.has(next)) next++;
-    const plot = preferred !== undefined && !occupied.has(preferred) ? preferred : next;
-    occupied.add(plot);
-    layout.push({ kind, index, ...plots[plot], turn: 0 });
+    if (brick) layout.push({ ...brick });
+    else placeOnFreePlot(kind, index, preferred);
   }
   add('C', 0, 0);
   add('C', 1, 1);
@@ -68,15 +82,23 @@ function plannedLayout(world, extraKind?, extraCount = 0) {
     const lines = world.stations[kind] ?? world.facilities[kind];
     for (let index = base; index < lines.length; index++) add(kind, index);
   }
-  if (extraCount) {
-    const lines = world.stations[extraKind] ?? world.facilities[extraKind];
-    for (let i = 0; i < extraCount; i++) add(extraKind, lines.length + i);
-  }
-  return layout;
+  return { layout, placeOnFreePlot };
 }
 
 export function layoutOf(world) {
-  return plannedLayout(world);
+  return planLayout(world).layout;
+}
+
+// Only newly granted lines can claim a remembered site. A legacy line without
+// coordinates must never consume the site of a later grant of the same kind.
+function restoreSites(world, kind, first, count) {
+  if (!count || !world.lineGhosts?.length) return 0;
+  const matches = world.lineGhosts.filter(ghost => ghost.kind === kind).sort(compareGhosts).slice(0, count);
+  if (!matches.length) return 0;
+  const used = new Set(matches);
+  world.lineGhosts = world.lineGhosts.filter(ghost => !used.has(ghost));
+  matches.forEach(({ x, z, turn }, i) => world.bricks.push({ kind, index: first + i, x, z, turn }));
+  return matches.length;
 }
 
 export function lineBounds(world, kind) {
@@ -86,7 +108,16 @@ export function lineBounds(world, kind) {
 
 export function appendLines(world, kind, count = 1) {
   if (!count) return;
-  world.bricks = plannedLayout(world, kind, count);
+  const first = (world.stations[kind] ?? world.facilities[kind]).length;
+  const { layout, placeOnFreePlot } = planLayout(world);
+  world.bricks = layout;
+  const restored = restoreSites(world, kind, first, count);
+  // Explicit purchases on fresh plots can accumulate remembered sites across
+  // runs. Keep grants that exceed the remaining land available for placement.
+  for (let i = restored; i < count; i++) {
+    const index = first + i;
+    if (!placeOnFreePlot(kind, index)) world.pendingLines.push({ kind, index });
+  }
   addLines(world, kind, count);
 }
 
@@ -106,7 +137,17 @@ function addLines(world, kind, count) {
   }
 }
 
-export function resetProductionLines(world, withdraw = false) {
+function rememberedSites(world) {
+  const sites = new Map();
+  for (const ghost of world.lineGhosts ?? []) sites.set(plotIndex(ghost), ghost);
+  for (const { kind, x, z, turn } of layoutOf(world)) {
+    sites.set(plotIndex({ x, z }), { kind, x, z, turn });
+  }
+  return [...sites.values()];
+}
+
+export function resetProductionLines(world, afterSale = false) {
+  world.lineGhosts = afterSale ? rememberedSites(world) : [];
   world.bricks = [];
   world.pendingLines = [];
   world.facilities = { C: [], L: [], F: [], M: [] };
@@ -114,10 +155,11 @@ export function resetProductionLines(world, withdraw = false) {
   // Reserve orders 0 and 1 for the two base stations before adding any inherited lines.
   for (const [kind, count] of Object.entries(baseCounts)) addLines(world, kind, count);
   for (const [kind, key] of Object.entries(lineTechKeys)) addLines(world, kind, world.tech[key] ?? 0);
-  if (withdraw) {
+  if (afterSale) {
     for (const kind of Object.keys(lineTechKeys)) {
       const lines = world.stations[kind] ?? world.facilities[kind];
-      lines.forEach((_, index) => world.pendingLines.push({ kind, index }));
+      const restored = restoreSites(world, kind, 0, lines.length);
+      for (let index = restored; index < lines.length; index++) world.pendingLines.push({ kind, index });
     }
   }
 }

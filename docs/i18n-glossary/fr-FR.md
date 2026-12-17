@@ -5,6 +5,7 @@
 | 原文 | 译名 | 类别 | 依据 |
 | --- | --- | --- | --- |
 | 放置庄园 | Manoir au repos | 标题 | 自拟 |
+| 虚影 | Silhouette | 产线布局 | 自拟 |
 | 金币 | Pièces d’or | 资源 | 自拟 |
 | 时空胶囊 | Capsules temporelles | 资源 | 自拟 |
 | 普通研发点 | Points de recherche ordinaires | 资源 | 自拟 |

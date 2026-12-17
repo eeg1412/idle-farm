@@ -3,6 +3,7 @@ import {Kit,release,tierFor} from './bricks'
 import {Backdrop} from './backdrop'
 import {Assembly} from './batches'
 import {Production,slot,tickLine} from './production'
+import {LineGhosts} from './line-ghosts'
 import {cropPhase} from './crops/cycle'
 export {slot} from './production'
 import {building} from './buildings'
@@ -69,6 +70,7 @@ export class Harbor {
  signalLayout=0
  private roofLights=roofGlow(addresses.length)
  production=new Production()
+ private lineGhosts=new LineGhosts()
  houses=new Assembly()
  backdrop=new Backdrop(this.renderer,this.scene,this.light)
  layoutDirty=true
@@ -105,6 +107,7 @@ export class Harbor {
  probe=skylight(this.renderer)
  ghost:any
  current:any
+ private get placementEdit(){return this.current?.ghostSelection?null:this.current}
  flag=true
  contextLost=false
  private frameProbe=harborFrameProbe(this.renderer)
@@ -127,7 +130,9 @@ export class Harbor {
   this.rim.position.set(24,25,-36)
   this.scene.add(this.light,this.light.target,this.sky,this.rim)
   this.backdrop.fixed(this.land.root,this.houses.fixed.root,this.production.rigs.fixed.root)
-  this.backdrop.live(this.land.moving,this.cars.root,this.fx.root,this.crew.root,this.flight.root,this.marks,
+  // Blend memories over the opaque actors and plot marks. Their depth
+  // prepass never writes into the cached terrain or its lighting data.
+  this.backdrop.live(this.land.moving,this.cars.root,this.fx.root,this.crew.root,this.flight.root,this.marks,this.lineGhosts.root,
    this.houses.moving.root,this.roofLights.root,this.production.rigs.moving.root)
   // The Harbor lives for the whole session. A change waits for the next frame
   // that can render: the map may be unmounted, hidden or without a context.
@@ -254,7 +259,7 @@ export class Harbor {
  }
  pick(x:number,y:number){
   const p=this.unproject(x,y)
-  if(this.current){
+  if(this.placementEdit){
    const plot=plots.find(q=>onPlot(q,p))
    return {type:'place',plot}
   }
@@ -274,10 +279,14 @@ export class Harbor {
    })
    if(hit&&hit.distance<nearest){match=obj;nearest=hit.distance}
   }
+  const memory=this.lineGhosts.pick(this.ray.ray,nearest)
+  if(memory)return {type:'ghost',p:memory}
   if(match)return match
   const found=this.parcels.find(q=>onPlot(q,p))
   if(found)return {type:'line',p:found}
   const plot=plots.find(q=>onPlot(q,p))
+  const ghost=this.ghostAt(plot)
+  if(ghost)return {type:'ghost',p:ghost}
   if(plot)return {type:'empty',plot}
   const house=this.buildings.find(b=>Math.abs(b.x-p.x)<7&&Math.abs(b.z-p.z)<6)
   if(house)return {type:'house',id:house.id}
@@ -297,13 +306,17 @@ export class Harbor {
  ornamentAt(q:any){
   return q&&this.ornaments.find(d=>d.x===q.x&&d.z===q.z)
  }
+ ghostAt(q?:{x:number,z:number}|null){
+  return q?this.lineGhosts.at(q):undefined
+ }
  // Decorations share the static building pass. Only keep models inside the
  // camera's padded bounds, and leave the lower layer intact in the save.
  private gatherOrnaments(level:number,c:T.OrthographicCamera){
   const cs=Math.cos(this.angle),sn=Math.sin(this.angle),up=Math.sin(this.elevation)
   const next:typeof this.visibleOrnaments=new Map()
-  const edit=this.current
+  const edit=this.placementEdit
   const occupied=new Set(this.parcels.filter(p=>p.kind!==edit?.kind||p.index!==edit?.index).map(p=>p.x+','+p.z))
+  this.lineGhosts.cover(occupied)
   if(edit)occupied.add(edit.x+','+edit.z)
   if(edit?.decor&&edit.origin)occupied.add(edit.origin.x+','+edit.origin.z)
   const connections=pathConnections(this.ornaments,occupied)
@@ -324,7 +337,8 @@ export class Harbor {
   this.visibleOrnaments=next
  }
  sync(world:any){
-  if(this.worldRef===world&&!this.production.changed(world))return
+  const changedGhosts=this.lineGhosts.index(world.lineGhosts)
+  if(this.worldRef===world&&!changedGhosts&&!this.production.changed(world))return
   const arr=layoutOf(world)
   const changed=arr.length!==this.parcels.length||arr.some((p,i)=>{
    const a=this.parcels[i]
@@ -336,28 +350,31 @@ export class Harbor {
    return d.kind!==a.kind||d.turn!==a.turn||d.x!==a.x||d.z!==a.z
   })
   this.worldRef=world
-  if(!changed&&!changedDecor&&!this.production.changed(world))return
+  if(!changed&&!changedDecor&&!changedGhosts&&!this.production.changed(world))return
   this.ornaments=ornaments
   this.markerKey=''
   this.parcels=arr
-  if(changed)this.crew.index(arr,this.current)
+  if(changed)this.crew.index(arr,this.placementEdit)
   this.production.index(arr)
   this.layoutDirty=true
   this.backdrop.invalidate();this.flag=true
  }
- place(edit:any){
-  const before=this.current
+ place(next:any){
+  // Selecting a memory affects just its marker. It neither hides the
+  // remembered model nor creates a live preview or an inspection target.
+  const before=this.placementEdit
+  this.current=next
+  const edit=this.placementEdit
   // Moving between bare plots changes only the live preview. The original
   // model stays out of the static pass until the edit is closed.
   const covered=(e:any)=>{
    if(!e||e.decor&&e.origin&&e.x===e.origin.x&&e.z===e.origin.z)return
-   return this.ornamentAt(e)
+   return this.ghostAt(e)??this.ornamentAt(e)
   }
   if(before?.index!==edit?.index||before?.kind!==edit?.kind||
      before?.origin?.x!==edit?.origin?.x||before?.origin?.z!==edit?.origin?.z||covered(before)!==covered(edit)){
    this.backdrop.invalidate();this.layoutDirty=true
   }
-  this.current=edit
   if(before?.index!==edit?.index||before?.kind!==edit?.kind){
    this.crew.index(this.parcels,edit)
   }
@@ -394,7 +411,7 @@ export class Harbor {
   const cs=Math.cos(this.angle),sn=Math.sin(this.angle),up=Math.sin(this.elevation)
   const edge=(boardWidth-line)/2
   const cross=Math.min(1.2,Math.max(.45,2*line)),arm=Math.min(3.2,Math.max(1.8,4*cross))
-  for(const p of plots){
+  for(const p of edit.ghostSelection?[edit]:plots){
    const dx=p.x-this.cx,dz=p.z-this.cz
    if(Math.abs(dx*cs-dz*sn)>this.camera.right+16||Math.abs((dx*sn+dz*cs)*up)>this.camera.top+16)continue
    const selected=p.x===edit.x&&p.z===edit.z
@@ -487,7 +504,9 @@ export class Harbor {
    }
    this.gatherOrnaments(level,snapshot)
    this.houses.finish()
-   this.production.gather(this.worldRef,this.current,level,cx,cz,angle,elevation,snapshot)
+   const edit=this.placementEdit
+   this.production.gather(this.worldRef,edit,level,cx,cz,angle,elevation,snapshot)
+   this.lineGhosts.gather(edit,level,cx,cz,angle,elevation,snapshot)
   }
   if(snapshot||this.renderedProjection!==this.projection){
    this.production.select(this.cx,this.cz,this.angle,this.elevation,c)

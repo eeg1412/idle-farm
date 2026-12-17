@@ -1,19 +1,46 @@
 import { decorationKinds, layoutOf, lineTechKeys, validPlacement } from './production-lines.ts';
 import { assignProductionBatch, buyFacility, buyStation, facilityOffer, stationOffer } from './world.ts';
 
-export { decorationKinds, decorationGroups, layoutOf, plots } from './production-lines.ts';
+export { decorationKinds, decorationGroups, layoutOf, nearestLineGhost, plots } from './production-lines.ts';
 
 export function pendingLines(world) {
   return (world.pendingLines ?? []).map(({ kind, index }) => ({ kind, index }));
 }
 
+const at = (item, plot) => item.x === plot.x && item.z === plot.z;
+const ghostAt = (world, plot) => world.lineGhosts?.find(ghost => at(ghost, plot));
+const matchesGhost = (ghost, expected) => ghost && expected && at(ghost, expected) &&
+  ghost.kind === expected.kind && ghost.turn === expected.turn;
+
+// An explicit confirmation must still describe the destination, even if the
+// previously confirmed site is now empty or has changed to the incoming kind.
+function canCover(ghost, kind, approvedGhost) {
+  if (approvedGhost !== null) return matchesGhost(ghost, approvedGhost);
+  return !ghost || ghost.kind === kind;
+}
+
+function commitLayout(world, layout, ghost) {
+  world.bricks = layout;
+  if (ghost) world.lineGhosts = world.lineGhosts.filter(item => item !== ghost);
+}
+
+export function removeLineGhost(world, expectedGhost) {
+  if (!expectedGhost) return false;
+  const ghost = ghostAt(world, expectedGhost);
+  if (!matchesGhost(ghost, expectedGhost)) return false;
+  commitLayout(world, layoutOf(world), ghost);
+  return true;
+}
+
 // A line can cover a decoration. Keep that lower layer intact until the plot
 // is exposed again, including when an action arrives from a stale preview.
-export function placeDecoration(world, kind, x, z, turn = 0, origin = null) {
+export function placeDecoration(world, kind, x, z, turn = 0, origin = null, approvedGhost = null) {
   if ((kind !== null && !decorationKinds.includes(kind)) || !validPlacement(x, z, turn)) return false;
-  const at = (item, plot) => item.x === plot.x && item.z === plot.z;
   const destination = {x,z};
-  if (layoutOf(world).some(brick => at(brick, destination) || (origin && at(brick, origin)))) return false;
+  const ghost = ghostAt(world, destination);
+  if (!canCover(ghost, kind, approvedGhost) || (ghost && kind === null) || (origin && ghostAt(world, origin))) return false;
+  const layout = layoutOf(world);
+  if (layout.some(brick => at(brick, destination) || (origin && at(brick, origin)))) return false;
   const decorations = [...(world.decorations ?? [])];
   const index = decorations.findIndex((item) => item.x === x && item.z === z);
   if (origin) {
@@ -33,15 +60,16 @@ export function placeDecoration(world, kind, x, z, turn = 0, origin = null) {
     if (index < 0) return false;
     decorations.splice(index, 1);
   } else {
-    if (decorations[index]?.kind === kind && decorations[index].turn === turn) return false;
+    if (!ghost && decorations[index]?.kind === kind && decorations[index].turn === turn) return false;
     decorations[index < 0 ? decorations.length : index] = { kind, x, z, turn };
   }
   world.decorations = decorations;
+  if (ghost) commitLayout(world, layout, ghost);
   return true;
 }
 
 // Runs synchronously on the action draft. No separate save or gameplay clock.
-export function placeBrick(world, kind, index, x, z, turn, recipe = null, expectedCost = 0n) {
+export function placeBrick(world, kind, index, x, z, turn, recipe = null, expectedCost = 0n, approvedGhost = null) {
   if (typeof kind !== 'string' || !Object.hasOwn(lineTechKeys, kind) ||
       !Number.isSafeInteger(index) || index < -1 || !validPlacement(x, z, turn)) return false;
   const station = kind === 'I' || kind === 'P';
@@ -49,6 +77,8 @@ export function placeBrick(world, kind, index, x, z, turn, recipe = null, expect
   const lines = world[group][kind];
   if (index >= lines.length) return false;
 
+  const ghost = ghostAt(world, { x, z });
+  if (!canCover(ghost, kind, approvedGhost)) return false;
   const layout = layoutOf(world);
   if (layout.some((b) => b.x === x && b.z === z && (b.kind !== kind || b.index !== index))) return false;
   if (index !== -1) {
@@ -65,7 +95,7 @@ export function placeBrick(world, kind, index, x, z, turn, recipe = null, expect
       world.pendingLines = world.pendingLines.filter((line) => !sameLine(line));
       layout.push({ kind, index, x, z, turn });
     }
-    world.bricks = layout;
+    commitLayout(world, layout, ghost);
     return true;
   }
 
@@ -74,15 +104,17 @@ export function placeBrick(world, kind, index, x, z, turn, recipe = null, expect
   if (recipe !== null && typeof recipe !== 'string') return false;
 
   // Stage only the parts changed by buyFacility/buyStation until the regular
-  // recipe selector has accepted this line. A rejected recipe costs nothing.
+  // recipe selector has accepted this line. Hide remembered sites from the
+  // automatic grant so only the explicitly chosen destination can be used.
   const draft = {
-    ...world, stats: { ...world.stats },
+    ...world, stats: { ...world.stats }, lineGhosts: [],
     [group]: { ...world[group], [kind]: [...lines] },
   };
   if (!(station ? buyStation : buyFacility)(draft, kind)) return false;
   if (recipe !== null && !assignProductionBatch(draft, kind, [quote.count], recipe)) return false;
   layout.push({ kind, index: quote.count, x, z, turn });
-  draft.bricks = layout;
+  draft.lineGhosts = world.lineGhosts ?? [];
+  commitLayout(draft, layout, ghost);
   Object.assign(world, draft);
   return true;
 }

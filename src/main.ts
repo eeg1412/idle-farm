@@ -1,5 +1,5 @@
 import { harborFactory } from './harbor/interface.ts';
-import {placeBrick, placeDecoration} from './game/harbor.ts';
+import { placeBrick, placeDecoration, removeLineGhost } from './game/harbor.ts';
 import { AccessibilitySystem, Application, extensions, UPDATE_PRIORITY } from './gl-ui/index.ts';
 import {
   advanceWorld, newWorld, settleProduction,
@@ -122,7 +122,7 @@ const orderActions = {
   acceptOrder, deliverOrder: deliverLockedOrder, deliverOfferedOrder, abandonOrder: abandonLockedOrder, replaceOrder,
 };
 const actions: any = {
-  placeBrick, placeDecoration,
+  placeBrick, placeDecoration, removeLineGhost,
   buyFacility, upgradeFacility, assignFacility, clearFacility, buyStation, upgradeStation, arrangeStation, clearStation,
   ...productionBatchActions,
   setStationPriority, reserve, sell, sellBatch, sellFarm, drawQuality, upgradeTech, resetMarket, updateSettings,
@@ -614,7 +614,7 @@ function feedback(name, args, revenueBefore, after, actionResult, researchBefore
     return { toast: items.length ? { text: delivered, rewards: [{ label: t('boot.toast.orderRewards'), items }] } : delivered,
       sound: 'sell' };
   }
-  if (name === 'placeBrick' || name === 'placeDecoration') return {sound:'success'};
+  if (name === 'placeBrick' || name === 'placeDecoration' || name === 'removeLineGhost') return { sound: 'success' };
   if (name === 'buyFacility') return { toast: t('boot.toast.buyFacility.' + args[0]), sound: 'success' };
   if (name === 'buyStation') return { toast: t(args[0] === 'I' ? 'boot.toast.buyStation.I' : 'boot.toast.buyStation.R'), sound: 'success' };
   if (name === 'upgradeFacility' || name === 'upgradeStation' || name === 'upgradeProductionBatch') {

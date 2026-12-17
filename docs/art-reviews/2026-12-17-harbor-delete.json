@@ -1,0 +1,131 @@
+{
+  "date": "2026-12-17",
+  "task": "GD3",
+  "icon": "harbor-delete",
+  "usage": "src/view/canvas-ui.ts → uiIconKeys → drawPlacementPanel → ghostSelection → map.removeGhost",
+  "source": "GD1 交付的 2×2 候选原稿，取左上格 (0, 0) 627×627",
+  "export": "node scripts/export-harbor-icons.mjs delete，96×96 contain，WebP 质量 70，Alpha 质量 100",
+  "review": {
+    "source": "通过（左上格）",
+    "webp": "通过",
+    "static34": "通过",
+    "browser": "未验证",
+    "userApproval": "待确认",
+    "rejection": null
+  },
+  "bounds": "仅统计删除原图左上格与删除成品。坐标以左上角为原点，依次为左、上、右、下，含端点。Alpha 取 0–255。",
+  "evidence": {
+    "storage": "证据图仅本地保存",
+    "columns": [
+      "cancel",
+      "delete",
+      "retrieve",
+      "rotate",
+      "confirm"
+    ],
+    "fills": [
+      "#f6e9d0",
+      "#f5ddce",
+      "#f6e9d0",
+      "#f6e9d0",
+      "#ffce45"
+    ],
+    "method": "sharp 为每列创建 RGB 304×450 底图。原 WebP 分别缩放为 34、96、288 像素方图，前两行 Lanczos3，第三行最近邻，转 PNG 居中合成于 y = 8、50、154。五列分别编码为 PNG，再从左到右无缝合成到 RGB 白底 1520×450，按默认参数输出 PNG。"
+  },
+  "sharp": "0.34.5",
+  "vips": "8.17.3",
+  "files": [
+    {
+      "path": "assets/source/ui-icons/raw/harbor-delete.png",
+      "sha256": "0bb6ef1f9c231007dbd2e53bec6ff05962ad774bc946158b236ef41b82776475",
+      "width": 1254,
+      "height": 1254,
+      "format": "png",
+      "hasAlpha": true,
+      "sampleSide": 627,
+      "nonZeroAlphaBounds": [
+        27,
+        35,
+        626,
+        610
+      ],
+      "maxEdgeAlpha": 1,
+      "alpha128Bounds": [
+        102,
+        39,
+        549,
+        593
+      ]
+    },
+    {
+      "path": "public/ui-icons/harbor-cancel.webp",
+      "sha256": "f4ed49025ffc3416369df510d0a2144777e0cdbe19cfa877592fc78fa783945c",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true
+    },
+    {
+      "path": "public/ui-icons/harbor-delete.webp",
+      "sha256": "1d9bb1ff4bdc27d546831152a0431f96cc96fc7c52d637e67855841539c0dfa0",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "sampleSide": 96,
+      "nonZeroAlphaBounds": [
+        13,
+        3,
+        86,
+        93
+      ],
+      "maxEdgeAlpha": 0,
+      "alpha128Bounds": [
+        16,
+        6,
+        83,
+        90
+      ]
+    },
+    {
+      "path": "public/ui-icons/harbor-retrieve.webp",
+      "sha256": "878b79b037266d8b5d05e0fb6f0bb26b5b57145c529956420d3a000c49c6dbae",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true
+    },
+    {
+      "path": "public/ui-icons/harbor-rotate.webp",
+      "sha256": "0072213961b4fc0614c2264b7fccda580f999e65f11c4d441f49d835cc6cd741",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true
+    },
+    {
+      "path": "public/ui-icons/harbor-confirm.webp",
+      "sha256": "5f6487a50b41ced3b1a23c521ffe6c095f33563b9e5495dd3d1b31e26a4ed4cd",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/harbor-delete/comparison.png",
+      "sha256": "2907dd53c49cb4f870c99d07e2078c8592d17575c2f33e3b052a3323146e5b00",
+      "width": 1520,
+      "height": 450,
+      "format": "png",
+      "hasAlpha": true
+    },
+    {
+      "path": "assets/source/ui-icons/harbor-delete-prompt.txt",
+      "sha256": "3ad18a20b7c64467085db79fe2af1bad24cf3591007957e673a786edb3ff62d9"
+    },
+    {
+      "path": "scripts/export-harbor-icons.mjs",
+      "sha256": "5375d7a5e30a60cda127980e972fb865239c1887af8727fa2a9b48f04421666f"
+    }
+  ]
+}

@@ -12,6 +12,7 @@ import { getLocale, localeTypography, locales, onLocaleChange, setLocale, t } fr
 import { itemName, objectiveTitle } from '../i18n/game-text.ts';
 import { homeLabel, pageLabel } from '../i18n/nav-text.ts';
 import { drawLanguagePicker, languagePickerRows } from './language-picker.ts';
+import { createCenterConfirm } from './center-confirm.ts';
 import { gameHistory, pageForRoute, routeForPage } from './navigation.ts';
 import { createEstateClock } from '../harbor/day-cycle.ts';
 import type { TownSite } from '../harbor/addresses.ts';
@@ -89,7 +90,7 @@ const sceneKeys = new Set(['scene-wheat', 'scene-hen', 'scene-fish', 'scene-L10'
 const techIconPaths = new Map(Object.entries(techArt).map(([key, id]) => [id, `ui-icons/tech/${key}.webp`]));
 const uiIconKeys = new Set([...Object.keys(drawnIcons), ...techIconPaths.keys(), 'nav-menu', 'nav-workshop', 'nav-warehouse', 'nav-research',
   'harbor-test', 'harbor-build',
-  'harbor-cancel', 'harbor-retrieve', 'harbor-rotate', 'harbor-confirm',
+  'harbor-cancel', 'harbor-delete', 'harbor-retrieve', 'harbor-rotate', 'harbor-confirm',
   ...Object.values(menuIcons), ...objectiveIconKeys, 'menu-language', 'menu-save', 'task-surprise',
   'nav-catalog', 'facility-field', 'facility-empty-field',
   'mining-tab', 'facility-empty-mine',
@@ -655,6 +656,33 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   let openingScreen;
   let offlineOpening;
   const openingBlocked = () => openingScreen?.blocking || Boolean(offlineOpening);
+  // Reserve a Back step at the unchanged URL. It contains only the underlying page,
+  // never the callbacks or the confirmation state, so Forward cannot resubmit it.
+  let confirmEntry;
+  let deferredOffline;
+  function reserveConfirmEntry() {
+    confirmEntry = navigation?.write(routeSnapshot(), undefined, false, locals[current].scroll, captureContext());
+  }
+  function releaseConfirmEntry() {
+    if (confirmEntry && navigation?.active === confirmEntry) {
+      if (!navigation.backTo(routeSnapshot(), undefined, captureContext())) confirmEntry = undefined;
+    }
+  }
+  const centerConfirm = createCenterConfirm({
+    stage: app.stage, panel, textNode, palette, markDirty,
+    canInteract: () => !!world && !document.hidden && !openingBlocked() && !status?.busy && !waiting,
+    onOpen() {
+      coast = null;
+      root.eventMode = 'none';
+      reserveConfirmEntry();
+      app.canvas.focus?.({ preventScroll: true });
+    },
+    onClosing: releaseConfirmEntry,
+    onClosed() {
+      root.eventMode = offlineOpening ? 'none' : 'static';
+      flushDeferredOffline();
+    },
+  });
   let progressTiming;
   let progressEpoch;
   let lastProgressClock;
@@ -969,7 +997,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (!offlineOpening) return;
     offlineOpening.cancel();
     offlineOpening = undefined;
-    root.eventMode = 'static';
+    root.eventMode = centerConfirm.active ? 'none' : 'static';
+    flushDeferredOffline();
     syncLinePreviews();
     markDirty();
   }
@@ -1327,7 +1356,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const hitArea = new Rectangle(x, y, width, height);
     g.hitArea = hitArea;
     const run = (event?) => {
-      if (blockTap || waiting || openingBlocked()) return;
+      if (blockTap || waiting || centerConfirm.active || openingBlocked()) return;
       if (developmentToolsEnabled) settingsTitleClicks = 0;
       if (event) point = root.toLocal(event.global);
       else point = root.toLocal(parent.toGlobal({ x: hitArea.x + hitArea.width / 2, y: hitArea.y + hitArea.height / 2 }));
@@ -1346,7 +1375,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     g.eventMode = 'static';
     g.hitArea = new Rectangle(x, y, width, height);
     g.on('pointertap', (event) => {
-      if (blockTap || waiting || openingBlocked()) return;
+      if (blockTap || waiting || centerConfirm.active || openingBlocked()) return;
       if (developmentToolsEnabled) settingsTitleClicks = 0;
       if (event) point = root.toLocal(event.global);
       else point = root.toLocal(parent.toGlobal({ x: x + width / 2, y: y + height / 2 }));
@@ -1586,17 +1615,27 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       modal.dismissed = true;
       if (modal.afterClose) queueMicrotask(modal.afterClose);
     }
-    if (modal?.flow === 'game-update' && !modal.updateDismissed) {
-      modal.updateDismissed = true;
-      if (modal.onUpdateDismiss) queueMicrotask(modal.onUpdateDismiss);
-    }
     modal = dialog;
     nextDialogSampleAt = 0;
     updateDialogSampleProgress = undefined;
     if (modal?.sample) sampleDialog(performance.now());
   }
 
+  // A report arriving during an overwrite must not take its Back step or cover the
+  // placement it returns to. Recheck the report ID after editing / line detail ends.
+  function flushDeferredOffline() {
+    if (!deferredOffline || centerConfirm.active || confirmEntry || navigation?.returning || openingBlocked() ||
+        waiting || building || status?.busy || estateMap?.edit || modal || pendingModal || navigationMenu) return;
+    const { title, draw, options } = deferredOffline;
+    deferredOffline = undefined;
+    if (world && options.available(world)) setDialog(title, draw, options);
+  }
+
   function setDialog(title, draw, options: any = false) {
+    if (options?.flow === 'offline-report' && (centerConfirm.active || confirmEntry || deferredOffline)) {
+      deferredOffline = { title, draw, options };
+      return;
+    }
     if (navigation?.returning) return;
     coast = null;
     const info = typeof options === 'object'
@@ -1632,45 +1671,35 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   function showGameUpdate({ accept, isAvailable, onDismiss }) {
     if (!openingScreen.complete || offlineOpening || !world || status?.busy || document.hidden || waiting || modal || pendingModal ||
         navigationMenu || navigation?.returning || building || pendingRender || drag || sliderDrag || treeGesture ||
+        centerConfirm.active || deferredOffline || estateMap?.edit || pendingPlacement || mapActionAfterReturn || drawerMoving() ||
+        onboardingShown() || intro || taskTalk || estateDevelopmentPanel?.isOpen || developmentPanelRequest ||
         pressedPointer !== null || !isAvailable()) return false;
     endTaskGuide();
-    let message: any = '';
+    let message = '';
+    let opening = false;
     let invalidated = false;
-    let shown;
-    const confirm = async () => {
-      if (waiting || modal !== shown || shown.updateAccepting || invalidated) return;
-      shown.updateAccepting = true;
-      waiting = true;
-      message = 'saving';
-      redraw();
-      try {
-        const result = await accept();
-        // A message from the update check is shown as given; the others are hud.update keys.
-        message = result?.ok ? 'opening' : result?.message ? { text: result.message } : 'failed';
-      } catch { message = 'failed'; }
-      finally {
-        shown.updateAccepting = false;
-        waiting = false;
-        redraw();
-      }
-    };
-    setDialog(() => t('hud.update.title'), (ui) => {
-      ui.text(t('hud.update.ready'));
-      if (message) ui.text(typeof message === 'object' ? message.text : t('hud.update.' + message), { muted: true });
-      ui.footer((footer) => footer.buttons([
-        { label: t('hud.update.later'), onClick: closeDialog },
-        { label: t('hud.update.confirm'), onClick: confirm, tone: 'gold', disabled: invalidated || !isAvailable(),
-          reason: invalidated ? t('hud.update.staleReason') : t('hud.update.unavailableReason') },
-      ]));
-    }, { center: true, flow: 'game-update', minHeight: 240, maxHeight: 310,
-      available: () => !shown?.updateDismissed,
-      onClose: () => !shown.updateAccepting, onUpdateDismiss: onDismiss });
-    shown = modal;
+    let dismissed = false;
+    const shown = centerConfirm.show({
+      title: () => t('hud.update.title'), body: () => t('hud.update.ready'),
+      cancel: () => t('hud.update.later'), confirm: () => t('hud.update.confirm'), tone: 'gold',
+      status: busy => opening ? t('hud.update.opening') : busy ? t('hud.update.saving')
+        : invalidated ? t('hud.update.changed') : message,
+      disabledReason: () => invalidated ? t('hud.update.staleReason') : !isAvailable() ? t('hud.update.unavailableReason') : '',
+      async onConfirm() {
+        try {
+          const result = await accept();
+          if (result?.ok) { opening = true; return 'reload'; }
+          message = result?.message || t('hud.update.failed');
+        } catch { message = t('hud.update.failed'); }
+        return 'retry';
+      },
+      onDismiss() { dismissed = true; onDismiss?.(); },
+    });
+    if (!shown) return false;
     return { invalidate() {
+      if (dismissed) return;
       invalidated = true;
-      if (modal !== shown || shown.updateAccepting) return;
-      message = 'changed';
-      requestRender();
+      centerConfirm.refresh();
     } };
   }
 
@@ -2126,6 +2155,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       rememberContext();
       return;
     }
+    // A purchase opening its line detail consumes the temporary Back step in place.
+    if (confirmEntry && prior === confirmEntry) {
+      confirmEntry = undefined;
+      replace = true;
+    }
     navigation.write(route, modal, replace, locals[current].scroll, captureContext());
   }
 
@@ -2147,10 +2181,6 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   function restoreRoute(initial = false) {
     if (!navigation) return;
     directLinkParentsPending = undefined;
-    if (!initial && modal?.flow === 'game-update' && modal.updateAccepting) {
-      navigation.write(routeSnapshot(), modal, true, locals[current].scroll, captureContext());
-      return;
-    }
     navigationMenu = undefined;
     if (developmentToolsEnabled) {
       settingsTitleClicks = 0;
@@ -4699,9 +4729,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         const caption = 26;
         const priced = items.some(item => item.price);
         const priceLine = priced ? 20 : 0;
+        const hintHeight = items.some(item => item.purchaseHint) ? 36 : 0;
         const picture = Math.min(96, Math.round(choiceCellWidth(columns) * .82));
         const select = item => item.disabled ? item.reason && float(item.reason, { tone: 'danger' }) : onSelect(item);
-        scrollChoices(items, select, columns, picture + caption + priceLine + 5, (layer, item, left, top, span, height) => {
+        scrollChoices(items, select, columns, picture + caption + priceLine + hintHeight + 5, (layer, item, left, top, span, height) => {
           panel(layer, left, top, span, height, item.disabled ? palette.gray : palette.pale, palette.border, 10);
           panel(layer, left + 3, top + 3, span - 6, picture, item.disabled ? 0xe3ddd2 : 0xe4efd6, null, 8);
           if (item.icon) {
@@ -4730,6 +4761,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           const lineLeft = left + (span - lineWidth) / 2;
           amount.position.set(lineLeft + coin + (coin ? 3 : 0), priceTop + (priceLine - amount.height) / 2);
           if (coin) drawImage(layer, 'coin', lineLeft, priceTop + (priceLine - coin) / 2, coin, coin, false, false);
+          if (item.purchaseHint) {
+            const hint = textNode(layer, item.purchaseHint, left + 4, priceTop + priceLine, span - 8,
+              { size: 13, weight: '750', align: 'center', color: palette.green, maxLines: 2, maxHeight: hintHeight });
+            hint.y += (hintHeight - hint.height) / 2;
+          }
         });
       },
       // Production slots as the smallest list: choiceGrid's detailed columns and card style, each tile
@@ -5555,8 +5591,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   function taskGuideSpotlight() {
     taskGuideSpot = undefined;
     if (!taskGuide) return undefined;
-    if (taskGuide.page !== current || intro || !world || status?.busy || navigationMenu ||
-        (modal && modal.flow === 'game-update')) {
+    if (taskGuide.page !== current || intro || !world || status?.busy || navigationMenu || centerConfirm.active) {
       taskGuide = undefined;
       return undefined;
     }
@@ -5784,23 +5819,41 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       { center: true, minHeight: 350, maxHeight: 510 });
   }
 
+  function placementName(kind) {
+    return t((kind === 'I' || kind === 'P' ? 'production.stationName.' : 'production.facility.') + kind);
+  }
+
+  function confirmGhost(ghost, edit) {
+    if (!bareEstatePage() || navigation?.returning || estateMap?.edit !== edit || waiting || openingBlocked()) return;
+    centerConfirm.show({
+      title: () => t('harbor.ghostTitle'),
+      body: () => t('harbor.ghostQuestion', { place: placementName(ghost.kind) }),
+      cancel: () => t('common.cancel'), confirm: () => t('harbor.ghostConfirm'), tone: 'danger',
+      // Resolve the current map at submission: rotation may have replaced the original renderer.
+      async onConfirm() { await estateMap?.confirm(ghost, edit); },
+    });
+  }
+
   // Placing or moving a line or a decoration: one panel at the bottom, at most 512px wide and
   // centered, with the item's name and icon buttons.
   function drawPlacementPanel(map, left, width, bottom) {
-    const {kind,index,cost,pending,cover,decor}=map.edit;
+    const {kind,index,cost,pending,cover,decor,ghostSelection}=map.edit;
     const pw=Math.min(512,width), px=Math.round(left+(width-pw)/2), y=bottom-85;
     panel(root,px,y,pw,81,palette.card,palette.border);
-    const details=decor?[t('harbor.'+kind)]:[
-      t((kind==='I'||kind==='P'?'production.stationName.':'production.facility.')+kind),
+    const details=ghostSelection?[t('harbor.ghostLabel',{place:placementName(kind)})]:decor?[t('harbor.'+kind)]:[
+      placementName(kind),
       pending?t('harbor.free'):index<0?t('management.units.coins',{amount:compact(cost)}):t('harbor.move'),
     ];
     if(!decor&&cover)details.push(t('harbor.cover'));
     textNode(root,details.join('  ·  '),px+6,y+6,pw-12,{size:16,weight:'750',wrap:false,align:'center'});
-    const actions=[
+    const actions=ghostSelection?[
+      [t('common.cancel'),map.cancel,'harbor-cancel'],
+      [t('harbor.ghostDelete'),map.removeGhost,'harbor-delete','danger'],
+    ]:[
       [t('common.cancel'),map.cancel,'harbor-cancel'],
       ...(decor?[[t('harbor.retrieve'),map.retrieve,'harbor-retrieve']]:[]),
       [t('harbor.rotate'),map.rotatable?map.rotate:undefined,'harbor-rotate'],
-      [decor?t('common.confirm'):t('harbor.place'),map.confirm,'harbor-confirm','gold'],
+      [decor?t('common.confirm'):t('harbor.place'),()=>map.confirm(),'harbor-confirm','gold'],
     ];
     const gap=6, bw=(pw-gap*(actions.length+1))/actions.length;
     actions.forEach(([label,run,iconOnly,tone],i)=>{
@@ -5850,9 +5903,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       body.mask = mask;
       retainedEstate.map = mountHarbor(body, {
         getWorld: () => world, action, toast, refresh: requestRender, clock: progressClock,
-        resumeEdit,
+        resumeEdit, currentMap: () => estateMap, confirmGhost,
         inIntro: () => Boolean(intro && current === homePage),
-        blocked: () => !!(blockTap || waiting || openingBlocked() || !world || status?.busy ||
+        blocked: () => !!(blockTap || waiting || centerConfirm.active || openingBlocked() || !world || status?.busy ||
           navigationMenu || intro || taskTalk || onboardingShown()),
         // A page or dialog is open: the map still pans, zooms and takes taps outside it, but
         // its keys stay with the drawer and anything a tap opens replaces the open drawer.
@@ -5872,7 +5925,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
             estateSurprise: world.estateSurprise, introPending: world.introPending,
             wallAnchorMs: Math.max(world.wallAnchorMs, Date.now()),
           })),
-          isBlocked: () => blockTap || waiting || openingBlocked() || navigationMenu ||
+          isBlocked: () => blockTap || waiting || centerConfirm.active || openingBlocked() || navigationMenu ||
             onboardingShown() || document.hidden || status?.busy,
           async onClaim() {
             const surprise = world?.estateSurprise;
@@ -6475,8 +6528,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
 
   function redraw() {
     if (!layout || building) return;
-    // The history event restores the map and paints it once after backTo().
-    if (bareEstatePage() && navigation?.returning) return;
+    // Returning from a confirmation keeps the same page. Its placement may already
+    // have ended, so draw that change without waiting for a route restoration.
+    if (bareEstatePage() && navigation?.returning && !confirmEntry) return;
     if (treeGesture || (pressedPointer !== null && !sliderDrag)) {
       needsRender = true;
       markDirty();
@@ -6513,6 +6567,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     } else rememberContext();
     // A drawer sliding out still shows its images; trim on a later rebuild.
     if (!leavingDrawers.length) trimImages();
+    flushDeferredOffline();
   }
 
   function cachedResearchReadyTabs(world) {
@@ -6554,7 +6609,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     frame.height = height / zoom;
     root.position.set(x, y);
     root.scale.set(zoom);
-    root.eventMode = offlineOpening ? 'none' : 'static';
+    root.eventMode = offlineOpening || centerConfirm.active ? 'none' : 'static';
     root.hitArea = new Rectangle(0, 0, frame.width, frame.height);
     clip.clear().rect(x, y, width, height).fill(0xffffff);
     progressBars.clear();
@@ -6737,7 +6792,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     beginDrag(event);
   });
   root.on('globalpointermove', (event) => {
-    if (offlineOpening) return;
+    if (offlineOpening || centerConfirm.active) return;
     if (sliderDrag) { sliderDrag(event); return; }
     if (!drag || event.pointerId !== drag.pointerId || !scrollTarget) return;
     const distance = root.toLocal(event.global).y - drag.y;
@@ -6779,7 +6834,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   root.on('pointerupoutside', (event) => endPointer(event));
   root.on('pointercancel', (event) => endPointer(event, true));
   app.canvas.addEventListener('pointerdown', (event) => {
-    if (openingBlocked()) return;
+    if (openingBlocked() || centerConfirm.active) return;
     if (event.isPrimary && event.button === 0) pressedPointer = event.pointerId;
   }, { capture: true });
   function releasePointer(event) {
@@ -6816,7 +6871,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   });
   // The gl-ui EventSystem handles wheel in a passive capture listener; cancel only the event it consumed.
   function preventScrollWheel(event) {
-    if (event !== scrollWheelEvent) return;
+    if (event !== scrollWheelEvent && !centerConfirm.active) return;
     scrollWheelEvent = undefined;
     event.preventDefault();
   }
@@ -6840,7 +6895,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // Only activation-triggering input counts: mouse pointerdown, other pointerup, non-Escape keydown.
   function addPendingDirectLinkParents(event) {
     if (developmentToolsEnabled && estateDevelopmentPanel?.isOpen) return;
-    if (offlineOpening || !directLinkParentsPending || event.target !== app.canvas) return;
+    if (offlineOpening || centerConfirm.active || !directLinkParentsPending || event.target !== app.canvas) return;
     if (event.type === 'keydown' ? event.key === 'Escape'
       : (event.pointerType === 'mouse') !== (event.type === 'pointerdown')) return;
     const pending = directLinkParentsPending;
@@ -6850,6 +6905,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   for (const type of ['pointerdown', 'pointerup', 'keydown']) {
     window.addEventListener(type, addPendingDirectLinkParents, { capture: true });
   }
+
+  window.addEventListener('keydown', (event) => {
+    if (!centerConfirm.active) return;
+    event.stopImmediatePropagation();
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (['Escape', 'Tab', 'Enter', ' '].includes(event.key)) event.preventDefault();
+    centerConfirm.key(event);
+  }, { capture: true });
 
   app.canvas.addEventListener('keydown', (event) => {
     if (developmentToolsEnabled) {
@@ -6901,6 +6964,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     } else if (controls[activeFocus]?.key?.(event.key)) event.preventDefault();
   });
   app.canvas.addEventListener('paste', (event) => {
+    if (centerConfirm.active) { event.preventDefault(); return; }
     if (openingBlocked()) return;
     // A telling over a dialog owns input like its keys: the dialog's entry stays as it was.
     if (onboardingShown() || navigationMenu || drawerMoving()) { event.preventDefault(); return; }
@@ -6911,10 +6975,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (text) Promise.resolve(modal.onImportText(text)).catch(() => toast(t('hud.import.unreadableText')));
   });
   app.canvas.addEventListener('dragover', (event) => {
-    if (offlineOpening || modal?.onImportText || modal?.onImportFile) event.preventDefault();
+    if (centerConfirm.active || offlineOpening || modal?.onImportText || modal?.onImportFile) event.preventDefault();
   });
   app.canvas.addEventListener('drop', async (event) => {
-    if (offlineOpening || navigationMenu || drawerMoving() || onboardingShown()) { event.preventDefault(); return; }
+    if (centerConfirm.active || offlineOpening || navigationMenu || drawerMoving() || onboardingShown()) { event.preventDefault(); return; }
     if (openingScreen?.blocking) return;
     const shown = modal;
     if (!shown?.onImportText && !shown?.onImportFile) return;
@@ -6958,6 +7022,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // routes and open dialogs stay as they are.
   onLocaleChange(() => {
     virtualRowShapes.clear();
+    centerConfirm.refresh();
     // A map chat line was picked in the old language; it closes instead of showing it.
     if (taskTalk?.mapChat) taskTalk = undefined;
     redraw();
@@ -6974,6 +7039,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       openingScreen.update(now, estateSettled && !needsRender && !pendingRender && !building);
     }
     offlineOpening?.update(now, !needsRender && !pendingRender && !building);
+    centerConfirm.update(now);
     const gameShown = openingScreen.complete && !offlineOpening;
     positionDrawers(now, gameShown && !document.hidden && !status?.busy);
     positionLeavingDrawers(now, gameShown && !document.hidden && !status?.busy);
@@ -7081,8 +7147,23 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   if (navigation) {
     restoreRoute(true);
     const syncRoute = () => {
-      if (navigation.active?.hash !== browser.location.hash ||
-          browser.history.state?.farmNavigation?.key !== navigation.active?.key) restoreRoute();
+      const changed = navigation.active?.hash !== browser.location.hash ||
+        browser.history.state?.farmNavigation?.key !== navigation.active?.key;
+      if (changed && confirmEntry && navigation.active === confirmEntry) {
+        // Consume only the confirmation's Back step. A pending commit must keep a
+        // fresh step, so a second Back cannot escape the submission either.
+        const prior = confirmEntry.previous;
+        confirmEntry = undefined;
+        const entry = navigation.read();
+        if (entry.key !== prior) navigation.write(routeSnapshot(), modal, true, locals[current].scroll, captureContext());
+        else rememberContext();
+        if (centerConfirm.busy) reserveConfirmEntry();
+        else centerConfirm.cancel();
+        if (!world || status?.retry) requestRender();
+        flushDeferredOffline();
+        return;
+      }
+      if (changed) restoreRoute();
       if (!navigation.returning) flushMapAction();
     };
     browser.addEventListener('popstate', syncRoute);
@@ -7092,6 +7173,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   function resize(nextLayout) {
     const resized = !layout || layout.width !== nextLayout.width || layout.height !== nextLayout.height;
     layout = nextLayout;
+    centerConfirm.resize(nextLayout);
     openingScreen.resize(nextLayout);
     offlineOpening?.resize(nextLayout);
     markDirty();
@@ -7102,6 +7184,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
 
   function resetSession() {
     if (developmentToolsEnabled) closeEstateDevelopmentPanel();
+    deferredOffline = undefined;
+    confirmEntry = undefined;
+    centerConfirm.reset();
     navigationEpoch += 1;
     clearEstateSurprise();
     pendingPlacement=undefined;
@@ -7234,6 +7319,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       yieldCheckedAt = yieldNow;
       world = nextWorld;
       status = nextStatus;
+      if (deferredOffline && (!world || !deferredOffline.options.available(world))) deferredOffline = undefined;
+      // A lost save or a failed settlement must expose the recovery controls, even
+      // when the failing transaction was the confirmation's own submission.
+      if (centerConfirm.active && (!world || status?.retry)) {
+        releaseConfirmEntry();
+        centerConfirm.reset();
+      }
       progressTiming = nextProgressTiming;
       if (!introChecked && world && !status?.busy) {
         syncSceneTime(performance.now());

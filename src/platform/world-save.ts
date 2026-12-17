@@ -764,13 +764,16 @@ function amounts(world, convert, convertSigned) {
   result.stations = linePlanRecords(result.stations, 'stations', stationKinds, lockedOrderIds);
   // Locations are optional in earlier schema-3 records. Use the same path for
   // IndexedDB, backups, and transferred saves, after normalizing old mine lists.
-  // Both layers use the same current grid, with independent occupancy.
+  // Real lines and remembered sites share a grid. Decorations occupy their own layer.
   const firstHarbor = convert === decimal && Object.hasOwn(world,'bricks') && !Object.hasOwn(world,'harborLayout');
   const gridVersion = convert === decimal ? (firstHarbor ? 1 : world.harborLayout ?? 3) : 3;
   result.harborLayout = 3;
   const owners = new Set();
-  result.bricks = Object.hasOwn(world, 'bricks') ? brickRecords(migratePlots(world.bricks, gridVersion), result, owners) : [];
+  const occupied = new Set();
+  result.bricks = Object.hasOwn(world, 'bricks')
+    ? brickRecords(migratePlots(world.bricks, gridVersion), result, owners, occupied) : [];
   result.pendingLines = Object.hasOwn(world, 'pendingLines') ? pendingLineRecords(world.pendingLines, result, owners) : [];
+  result.lineGhosts = Object.hasOwn(world, 'lineGhosts') ? lineGhostRecords(world.lineGhosts, occupied) : [];
   // Records from before the harbor map have no decoration list; they get the same parks as a new farm.
   result.decorations = Object.hasOwn(world, 'decorations') ? decorationRecords(world.decorations) : parkDecorations();
   // Freeze the old guide's stage once, while its original receipt and progress evidence is available.
@@ -802,7 +805,8 @@ function pendingLineRecords(entries, world, owners) {
     const field = `pendingLines.${i}`;
     const { kind, index } = object(entry, field);
     claimLine(world, owners, kind, index, field);
-    valid(world.completedRuns > 0 && index < lineBounds(world, kind).initial, field);
+    // When every plot is occupied, even a new line beyond the inherited count can be pending.
+    valid(world.completedRuns > 0, field);
     return { kind, index };
   });
 }
@@ -814,15 +818,25 @@ function claimPlot(occupied, x, z, turn, field) {
   occupied.add(plot);
 }
 
-function brickRecords(entries, world, owners) {
+function brickRecords(entries, world, owners, occupied) {
   valid(Array.isArray(entries) && entries.length <= plots.length, 'bricks');
-  const occupied = new Set();
   return Array.from(entries, (entry, i) => {
     const field = `bricks.${i}`;
     const { kind, index, x, z, turn } = object(entry, field);
     claimLine(world, owners, kind, index, field);
     claimPlot(occupied, x, z, turn, field);
     return { kind, index, x, z, turn };
+  });
+}
+
+function lineGhostRecords(entries, occupied) {
+  valid(Array.isArray(entries) && entries.length <= plots.length, 'lineGhosts');
+  return Array.from(entries, (entry, i) => {
+    const field = `lineGhosts.${i}`;
+    const { kind, x, z, turn } = object(entry, field);
+    valid(typeof kind === 'string' && Object.hasOwn(lineTechKeys, kind), field);
+    claimPlot(occupied, x, z, turn, field);
+    return { kind, x, z, turn };
   });
 }
 
@@ -960,10 +974,12 @@ function validatePlanting(world, slot, field) {
 
 function validateFacilityLists(world, key, kinds) {
   const lists = object(world[key], key);
+  let count = 0;
   for (const kind of kinds) {
     const slots = lists[kind];
     const { initial, limit } = lineBounds(world, kind);
     valid(Array.isArray(slots) && slots.length >= initial && slots.length <= limit, `${key}.${kind}`);
+    count += slots.length;
     for (const [index, slot] of slots.entries()) {
       const field = `${key}.${kind}.${index}`;
       object(slot, field);
@@ -999,6 +1015,7 @@ function validateFacilityLists(world, key, kinds) {
       valid(start <= world.clockMs && world.clockMs < end && Number.isSafeInteger(end - start), `${field}.batch`);
     }
   }
+  return count;
 }
 
 function validateWorld(world) {
@@ -1029,8 +1046,12 @@ function validateWorld(world) {
   for (const key of ['music', 'sound']) {
     valid(Number.isFinite(settings[key]) && settings[key] >= 0, `settings.${key}`);
   }
-  validateFacilityLists(world, 'facilities', facilityKinds);
-  validateFacilityLists(world, 'stations', stationKinds);
+  const lines = validateFacilityLists(world, 'facilities', facilityKinds) +
+    validateFacilityLists(world, 'stations', stationKinds);
+  const ghosts = world.lineGhosts?.length ?? 0;
+  valid(ghosts === 0 || world.completedRuns > 0, 'lineGhosts');
+  // layoutOf fills unspecified legacy positions around the ghosts. Every non-pending line needs a plot.
+  valid(lines - (world.pendingLines?.length ?? 0) + ghosts <= plots.length, 'lineGhosts');
 }
 
 function encodeWorld(world) {

@@ -33,6 +33,8 @@ python3 scripts/export-item-icons.py --check
 
 ## 界面图标
 
+大地图选中产线虚影后，底栏删除按钮使用 `public/ui-icons/harbor-delete.webp`，与取消按钮同组加载。图标为 96×96 透明红色像素垃圾桶，桶盖带提手，桶身有三道竖槽。取自透明 2×2 原图 `assets/source/ui-icons/raw/harbor-delete.png` 的左上格，提示词见 `assets/source/ui-icons/harbor-delete-prompt.txt`。单独导出用 `node scripts/export-harbor-icons.mjs delete`，随操作图标整组导出用 `node scripts/export-harbor-icons.mjs actions`。见[原图、发布图与底栏尺寸对照](art-reviews/2026-12-17-harbor-delete.md)。
+
 城镇牌匾和菜单共用 `public/ui-icons/menu-<建筑ID>.webp`。料坊、工房和订单中心分别来自 `assets/source/ui-icons/raw/harbor-production-orders.png` 的左上、右上和左下格。单独导出这三张用 `node scripts/export-harbor-icons.mjs production-orders`。参数 `town` 导出整组城镇图标。替换城镇贴图时，按 Alpha ≥ 92 的首末行同步更新 `src/harbor/plaques.ts` 的可见范围。见[原画与发布图](art-reviews/2026-12-16-production-orders.md)。
 
 导航、生产设施、任务、操作和设置各使用按用途绘制的图标。`navigation` 图集导出的庄园与经营图标（`nav-ranch`、`nav-management`）及 `nav-fields` 已从发布目录移除，源图仍在 assets/。田地卡画作物生长中的地块，畜牧卡画栏舍和其中的牲畜，鱼塘卡画对应水域中的活鱼。产物栏和仓库中的物品使用对应品项的独立图标。

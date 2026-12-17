@@ -5,7 +5,7 @@ import {boardOffset,plotWidth} from './plot-grid'
 import {mountProductionFloats} from './production-floats'
 import {decorationCards} from './decoration-cards'
 import {lineCards} from './line-cards'
-import {decorationKinds,plots} from '../game/harbor.ts'
+import {decorationKinds,nearestLineGhost,plots} from '../game/harbor.ts'
 import {t} from '../i18n/index.ts'
 import {taskGuide} from './task-guide'
 import {mountEstateManagerWish} from '../view/estate-manager-wish.ts'
@@ -14,11 +14,15 @@ import {mountEstateSurprise} from '../view/estate-surprise.ts'
 declare const __DEV_TEST_MODE__:boolean
 const development=typeof __DEV_TEST_MODE__!=='undefined'&&__DEV_TEST_MODE__
 
+const ghostSnapshot=({kind,x,z,turn})=>({kind,x,z,turn})
+const sameGhost=(a,b)=>!!a&&!!b&&a.kind===b.kind&&a.x===b.x&&a.z===b.z&&a.turn===b.turn
+
 // The UI canvas stage owns all controls, dialogs, badges and tutorial overlays.
 // Only contextual indicators are projected. Building hits use the model itself.
 export function harborFactory(){
  let scene:Harbor
  let preview:ReturnType<typeof decorationCards>
+ let committing:object|null=null
  return function mount(parent:Container,opts:any){
   const {width:W,height:H,markDirty,getWorld,blocked}=opts
   if(!scene)scene=new Harbor()
@@ -144,14 +148,17 @@ export function harborFactory(){
    const pending=index>=0&&w.pendingLines?.some(b=>b.kind===kind&&b.index===index)
    const line=index<0?null:scene.parcels.find(b=>b.kind===kind&&b.index===index)
    if(index>=0&&!line&&!pending)return
+   // Only a purchase or a pending line launched without a chosen plot can restore automatically.
+   const match=!preferred&&!decor&&!line?nearestLineGhost(w,kind):null
    const current=decor&&scene.ornamentAt(preferred)
-   const request={kind,index,cost,decor,pending,origin,turn:line?.turn??(current?.kind===kind?current.turn:0),
+   const request={kind,index,cost,decor,pending,origin,turn:line?.turn??match?.turn??(current?.kind===kind?current.turn:0),
      recipe:index>=0?slot(w,kind,index).recipe:null}
-   const preferredSite=line||preferred
-   let dest=preferredSite
+   let dest=line||preferred||match
    if(!scene.free(dest,request)){
+    if(match){opts.toast(t('harbor.busy'));return}
     // Start near the camera and prefer a bare tile over replacing an ornament.
     const taken=new Set(scene.parcels.map(p=>p.x+','+p.z))
+    for(const p of w.lineGhosts??[])taken.add(p.x+','+p.z)
     const decorated=new Set(scene.ornaments.map(p=>p.x+','+p.z))
     let best=Infinity
     for(const p of plots){
@@ -169,8 +176,36 @@ export function harborFactory(){
    const v=scene.project(x,0,z)
    if(v.x<45||v.x>W-45||v.y<hudBottom+62||v.y>H-135)scene.focus(x,z)
    markDirty()
+   if(match){
+    // launch runs inside the drawer redraw. Submit afterwards, using the map that owns this edit.
+    const started=edit,ghost=ghostSnapshot(match)
+    queueMicrotask(()=>{void opts.currentMap()?.confirm(ghost,started)})
+   }
   }
   function cancel(){edit=null;position();scene.place(null);opts.refresh()}
+  function selectGhost(ghost){
+   scene.sync(getWorld())
+   if(!sameGhost(scene.ghostAt(ghost),ghost))return
+   edit={...ghostSnapshot(ghost),index:-2,ghostSelection:true}
+   position();scene.place(edit);markDirty();opts.refresh()
+  }
+  // Orientation and locale changes remount the map with the same immutable edit object.
+  async function submit(name,...args){
+   if(!edit||committing)return false
+   committing=edit
+   try{
+    if(!await opts.action(name,...args))return false
+    const map=opts.currentMap()
+    if(map?.edit!==committing)return false
+    scene.sync(getWorld())
+    map.cancel()
+    return true
+   }finally{committing=null}
+  }
+  function removeGhost(){
+   if(!edit?.ghostSelection||gate())return
+   return submit('removeLineGhost',ghostSnapshot(edit))
+  }
   async function retrieve(){
    if(!edit?.decor||gate())return
    const {origin,kind}=edit
@@ -179,9 +214,7 @@ export function harborFactory(){
     opts.openPlot(null,kind)
     return
    }
-   if(!await opts.action('placeDecoration',null,origin.x,origin.z,origin.turn,origin)||parent.destroyed)return
-   scene.sync(getWorld())
-   cancel()
+   if(!await submit('placeDecoration',null,origin.x,origin.z,origin.turn,origin,null))return
    opts.toast(t('harbor.removed'))
   }
   function blockedMessage(plot){
@@ -196,36 +229,41 @@ export function harborFactory(){
    edit={...edit,turn:(edit.turn+1)%4};scene.place(edit)
    markDirty()
   }
-  async function confirm(){
-   if(!edit||gate())return
+  async function confirm(approval=null,expectedEdit=null){
+   // An open overwrite dialog blocks map input, including normal confirms. Its own button
+   // and an automatic restore may commit only the exact edit and ghost they captured.
+   if(!edit||edit.ghostSelection||(expectedEdit?edit!==expectedEdit||!active||parent.destroyed:gate()))return false
+   const approvedGhost=expectedEdit?approval:null
    const {kind,index,x,z,turn,cost,decor,pending}=edit
    scene.sync(getWorld())
-   if(!scene.free(edit,edit)){opts.toast(blockedMessage(edit));return}
+   const ghost=scene.ghostAt(edit)
+   if(expectedEdit&&!sameGhost(ghost,approvedGhost))return false
+   if(!scene.free(edit,edit)){opts.toast(blockedMessage(edit));return false}
+   if(ghost&&!approvedGhost&&(decor||ghost.kind!==kind)){
+    opts.confirmGhost(ghostSnapshot(ghost),edit)
+    return false
+   }
    if(decor){
     const current=scene.ornamentAt(edit)
-    if(current?.kind===kind&&current.turn===turn){cancel();return}
-    if(!await opts.action('placeDecoration',kind,x,z,turn,edit.origin)||parent.destroyed)return
-    scene.sync(getWorld())
-    cancel()
+    if(!ghost&&current?.kind===kind&&current.turn===turn){cancel();return true}
+    if(!await submit('placeDecoration',kind,x,z,turn,edit.origin,approvedGhost))return false
     opts.toast(t('harbor.placed'))
-    return
+    return true
    }
    // Confirming a line left where it was simply ends the move.
    if(index>=0&&scene.parcels.some(p=>p.kind===kind&&p.index===index&&p.x===x&&p.z===z&&p.turn===turn)){
-    cancel();return
+    cancel();return true
    }
    const id=index<0?(getWorld().facilities[kind]??getWorld().stations[kind]).length:index
-   if(!await opts.action('placeBrick',kind,index,x,z,turn,null,cost))return
-   if(parent.destroyed)return
-   scene.sync(getWorld())
-   cancel()
+   if(!await submit('placeBrick',kind,index,x,z,turn,null,cost,approvedGhost))return false
    if(index<0)opts.openLine(kind,id)
    else opts.toast(t(pending?'harbor.placed':'harbor.moved'))
+   return true
   }
   function tap(x:number,y:number,startedOnTask:boolean){
    if(gate()||(development&&demo))return
    // A move in progress stays as it is while a page or dialog is open.
-   if(edit&&covered())return
+   if(edit&&(covered()||edit.ghostSelection))return
    const bubble=y>=hudBottom&&wishes.bubbleAt(x,y)
    if(!edit&&bubble){takeOver(()=>opts.onManagerTap(bubble));return}
    if(!edit&&taskHint?.hit(x,y)){takeOver(()=>opts.onOpen('tasks'));return}
@@ -248,6 +286,7 @@ export function harborFactory(){
     takeOver(()=>opts.onManagerTap(manager))
    }
    else if(pick.type==='line'){const {kind,index}=pick.p;takeOver(()=>opts.openLine(kind,index))}
+   else if(pick.type==='ghost')takeOver(()=>opts.currentMap()?.selectGhost(pick.p))
    else if(pick.type==='empty'){
     const ornament=scene.ornamentAt(pick.plot)
     if(!ornament){takeOver(()=>opts.openPlot(pick.plot));return}
@@ -270,10 +309,11 @@ export function harborFactory(){
    pointers.set(e.pointerId,{start:pos,at:pos,onTask});surface.cursor='grabbing'
    if(pointers.size>1){skip=true;stopTimer();return}
    if(!edit&&!onTask&&pos.y>hudBottom&&!(development&&demo))longPress=setTimeout(()=>{
-    if(gate()||skip||!pointers.has(e.pointerId)||taskHint?.hit(pos.x,pos.y))return
+    if(gate()||edit||skip||!pointers.has(e.pointerId)||taskHint?.hit(pos.x,pos.y))return
     const hit:any=scene.pick(pos.x,pos.y)
     // A long press moves a line or a decoration alike.
     if(hit.type==='line'){skip=true;const {kind,index}=hit.p;takeOver(()=>startMove(kind,index))}
+    else if(hit.type==='ghost'){skip=true;takeOver(()=>opts.currentMap()?.selectGhost(hit.p))}
     else if(hit.type==='empty'){
      const ornament=scene.ornamentAt(hit.plot)
      if(ornament){skip=true;takeOver(()=>startMove(ornament.kind,-1,hit.plot,0n,{...ornament}))}
@@ -331,6 +371,8 @@ export function harborFactory(){
    const world=getWorld()
    if(!world||(!live&&lastFrame))return outputs.clear()
    scene.sync(world)
+   // An expansion can restore the selected plot while another drawer is open.
+   if(edit?.ghostSelection&&!committing&&!sameGhost(scene.ghostAt(edit),edit))cancel()
    const balloon=surprise.update(now,enabled&&!edit)
    const clock=opts.clock(now)
    const rendered=scene.frame(now,clock,opts.estateClock,opts.weatherSession.rain,!lastFrame)
@@ -343,12 +385,15 @@ export function harborFactory(){
    const bubble=wishes.update(now,roaming)
    return moved||bubble||balloon||produced||previews
   }
-  if(opts.resumeEdit&&scene.free(opts.resumeEdit,opts.resumeEdit)){
-   edit=opts.resumeEdit
+  // The final action redraw can already show the purchased line on this plot. Keep the
+  // in-flight edit through that redraw so submit can finish and open the new line once.
+  const resume=opts.resumeEdit
+  if(resume&&(resume===committing||(resume.ghostSelection?sameGhost(scene.ghostAt(resume),resume):scene.free(resume,resume)))){
+   edit=resume
    scene.place(edit)
   }
   position()
-  return {placeCanvas,launch:begin,cancel,rotate,confirm,retrieve,get edit(){return edit},get rotatable(){return rotatable(edit)},
+  return {placeCanvas,launch:begin,cancel,rotate,confirm,retrieve,selectGhost,removeGhost,get edit(){return edit},get rotatable(){return rotatable(edit)},
    decorationAnchor:()=>scene.decorationAnchor(),decorationPreview:preview,
    linePreview:cards.mount,
    home(){scene.home();markDirty()},
