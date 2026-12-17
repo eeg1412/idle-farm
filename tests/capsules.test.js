@@ -133,6 +133,17 @@ test('use amounts must be whole steps within the offer', () => {
   assert.equal(world.capsules, 50n);
 });
 
+test('a changed fast-forward duration rejects the selection without spending or advancing', () => {
+  const world = farmWorld();
+  world.capsules = 100n;
+  const preview = previewCapsuleUse(world, 'C', 100n);
+  assert.ok(preview.valid);
+  const before = structuredClone(world.facilities.C);
+  assert.equal(useCapsules(world, 'C', 100n, preview.durationMs + 3_000), false);
+  assert.equal(world.capsules, 100n);
+  assert.deepEqual(world.facilities.C, before);
+});
+
 test('the facility batch count follows the real batch duration', () => {
   const world = farmWorld();
   world.capsules = 100n;

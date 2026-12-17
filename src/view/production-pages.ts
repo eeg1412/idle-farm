@@ -961,7 +961,7 @@ function accelerate(ui, kind) {
       state.pending = true;
       dlg.refresh();
       try {
-        if (await dlg.action('useCapsules', kind, amount, preview.durationMs, preview.batches)) {
+        if (await dlg.action('useCapsules', kind, amount, preview.durationMs)) {
           dlg.close();
           return;
         }

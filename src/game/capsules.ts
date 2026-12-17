@@ -319,18 +319,13 @@ export function previewCapsuleUse(world, kind, capsules) {
 }
 
 // Called inside an action transaction; the caller settles task rewards in the same commit.
-export function useCapsules(world, kind, capsules, expectedDurationMs, expectedBatches) {
+export function useCapsules(world, kind, capsules, expectedDurationMs) {
   if (typeof capsules !== 'bigint' || !capsuleKinds.includes(kind)) return false;
-  const { offer, sim, timeline } = quote(world, kind);
+  const offer = capsuleUseOffer(world, kind);
   if (!validAmount(offer, capsules)) return false;
   const minutes = Number(capsules / capsuleStep);
   const durationMs = minutes * offer.stepDurationMs;
   if (expectedDurationMs !== undefined && expectedDurationMs !== durationMs) return false;
-  if (expectedBatches !== undefined) {
-    const batches = stationKinds.has(kind)
-      ? countUntil(timeline, durationMs) : facilityBatchCount(sim, kind, durationMs);
-    if (batches !== expectedBatches) return false;
-  }
   settleProduction(world);
   world.capsules = owned(world) - capsules;
   const { batches, produced } = stationKinds.has(kind)

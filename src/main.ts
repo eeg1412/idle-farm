@@ -679,12 +679,12 @@ function dispatch(name, ...args) {
         if (name === 'giftManager') return { ok: false, toast, staleManagerGift: true };
         if (name === 'claimManagerGift') return { ok: false, toast };
         if (name === 'completeIntro' || name === 'claimEstateSurprise') return { ok: false, toast };
-        if (name === 'applyOrderLines' || name === 'startExpedition' || name === 'loadExpeditionCargo') {
+        if (name === 'useCapsules' || name === 'applyOrderLines' || name === 'startExpedition' || name === 'loadExpeditionCargo') {
           return { ok: false, toast };
         }
         if (name === 'claimAllManagerGifts') return { ok: false, message: joinToast(t('boot.toast.giftsChanged'), toast) };
         const message = ['sell', 'sellBatch', 'sellFarm', 'drawQuality', 'upgradeProductionBatch',
-          'deliverOrder', 'deliverOfferedOrder', 'useCapsules', 'rushExpedition'].includes(name)
+          'deliverOrder', 'deliverOfferedOrder', 'rushExpedition'].includes(name)
           ? t('boot.toast.quoteChanged') : t('boot.toast.conditionChanged');
         return { ok: false, message: joinToast(message, toast) };
       }

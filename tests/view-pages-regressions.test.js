@@ -6,6 +6,7 @@ import {
   batchUpgradeOffer, tradeOffer, unitPrice, upgradeStation,
 } from '../src/game/world.ts';
 import { techDefinitions, techTotalLevels, upgradeTech } from '../src/game/advancement.ts';
+import { useCapsules } from '../src/game/capsules.ts';
 import { marketRate, marketUnitPrice } from '../src/game/market.ts';
 import { qualityDrawOffer } from '../src/game/quality.ts';
 import { objectives } from '../src/game/objectives.ts';
@@ -149,6 +150,36 @@ test('warehouse batch management selects visible stock and quotes the same perce
   assert.deepEqual(sale.find('action', () => true), ['sellBatch', expected.map((expectedQuote) => ({
     id: expectedQuote.id, percent: 50, expectedQuote,
   }))]);
+});
+
+test('production acceleration confirms duration while the estimated batch count changes', async () => {
+  const world = newWorld(0);
+  world.unlocked.push('C52');
+  assert.ok(assignFacility(world, 'C', 0, 'C52'));
+  world.capsules = 100n;
+  const end = world.facilities.C[0].batch.end;
+  advanceWorld(world, end - 60_001);
+  const page = pageFixture(world);
+  renderProduction(page.ui);
+  page.click('加速');
+  const dialog = page.dialog('加速田地');
+  const [details] = dialog.find('detailRows', () => true);
+  assert.equal(details[2].value, compact(0n));
+
+  // One millisecond of normal play brings the running batch into the selected minute.
+  advanceWorld(world, world.clockMs + 1);
+  dialog.ui.isActive = () => true;
+  dialog.ui.action = (name, ...args) => {
+    assert.equal(name, 'useCapsules');
+    assert.deepEqual(args, ['C', 100n, 60_000]);
+    const result = useCapsules(world, ...args);
+    assert.equal(result.batches, 1n);
+    return true;
+  };
+  await dialog.click('加速');
+  assert.equal(world.capsules, 0n);
+  assert.equal(world.clockMs, end - 60_000);
+  assert.ok(dialog.find('close', () => true));
 });
 
 test('farm batch upgrades quote all chosen plots and only submit after confirmation', async () => {
