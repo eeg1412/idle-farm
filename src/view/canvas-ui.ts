@@ -4763,7 +4763,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           if (coin) drawImage(layer, 'coin', lineLeft, priceTop + (priceLine - coin) / 2, coin, coin, false, false);
           if (item.purchaseHint) {
             const hint = textNode(layer, item.purchaseHint, left + 4, priceTop + priceLine, span - 8,
-              { size: 13, weight: '750', align: 'center', color: palette.green, maxLines: 2, maxHeight: hintHeight });
+              { size: 13, weight: '750', align: 'center', color: item.disabled ? palette.red : palette.green,
+                maxLines: 2, maxHeight: hintHeight });
             hint.y += (hintHeight - hint.height) / 2;
           }
         });

@@ -7,14 +7,16 @@ import {
 } from '../src/game/world.ts';
 import { techDefinitions, techTotalLevels, upgradeTech } from '../src/game/advancement.ts';
 import { useCapsules } from '../src/game/capsules.ts';
+import { layoutOf, plots } from '../src/game/harbor.ts';
 import { marketRate, marketUnitPrice } from '../src/game/market.ts';
 import { qualityDrawOffer } from '../src/game/quality.ts';
 import { objectives } from '../src/game/objectives.ts';
 import { hoursLabel, renderAchievements, renderFarmSale, renderTasks, renderWarehouse } from '../src/view/management-pages.ts';
-import { renderProduction, renderWorkshop } from '../src/view/production-pages.ts';
+import { drawPlotChoices, renderProduction, renderWorkshop } from '../src/view/production-pages.ts';
 import { renderResearch, researchReadyTabs } from '../src/view/research-page.ts';
 import { compact } from '../src/view/numbers.ts';
 import { itemName, itemSubject, objectiveTitle } from '../src/i18n/game-text.ts';
+import { t } from '../src/i18n/index.ts';
 
 const coinScale = BigInt(economyScale.coinScale);
 
@@ -150,6 +152,50 @@ test('warehouse batch management selects visible stock and quotes the same perce
   assert.deepEqual(sale.find('action', () => true), ['sellBatch', expected.map((expectedQuote) => ({
     id: expectedQuote.id, percent: 50, expectedQuote,
   }))]);
+});
+
+test('build menu and empty plots show the missing variety on locked production cards', () => {
+  const world = newWorld(0);
+  world.coins = 10n ** 12n;
+  const occupied = [...layoutOf(world), ...world.decorations];
+  const [empty, site] = plots.filter(({ x, z }) => !occupied.some(p => p.x === x && p.z === z));
+  const cardsFor = (plot) => {
+    const view = pageFixture(world, { buildTab: 'lines' });
+    drawPlotChoices(view.ui, plot);
+    const [cards] = view.find('buildCards', () => true);
+    return Object.fromEntries(cards.map(card => [card.label, card]));
+  };
+
+  for (const plot of [undefined, empty]) {
+    const cards = cardsFor(plot);
+    for (const kind of ['L', 'F', 'M']) {
+      const card = cards[t('production.facility.' + kind)];
+      assert.ok(card.price.coins <= world.coins);
+      assert.equal(card.disabled, true);
+      assert.equal(card.purchaseHint, t('production.purchase.varietyLocked.' + kind));
+      assert.equal(card.reason, card.purchaseHint);
+    }
+    for (const key of ['facility.C', 'stationName.I', 'stationName.P']) {
+      const card = cards[t('production.' + key)];
+      assert.equal(card.disabled, false);
+      assert.equal(card.purchaseHint, undefined);
+    }
+  }
+
+  world.unlocked.push('L01');
+  const ranch = t('production.facility.L');
+  const unlocked = cardsFor()[ranch];
+  assert.equal(unlocked.disabled, false);
+  assert.equal(unlocked.purchaseHint, undefined);
+  world.lineGhosts = [{ kind: 'L', ...site, turn: 0 }];
+  assert.equal(cardsFor()[ranch].purchaseHint, t('harbor.restoreBuy'));
+  assert.equal(cardsFor(empty)[ranch].purchaseHint, undefined);
+
+  world.coins = 0n;
+  const short = cardsFor()[ranch];
+  assert.equal(short.disabled, true);
+  assert.equal(short.purchaseHint, undefined);
+  assert.equal(short.reason, t('production.reason.coinsMissing', { amount: compact(short.price.coins) }));
 });
 
 test('production acceleration confirms duration while the estimated batch count changes', async () => {

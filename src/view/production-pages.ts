@@ -1368,11 +1368,14 @@ export function drawPlotChoices(dlg,plot,returnKind) {
     const workshop = isWorkshop(kind);
     const q = workshop ? stationOffer(dlg.w,kind) : facilityOffer(dlg.w,kind);
     const title = workshop ? stationName(kind) : facilityName(kind);
+    const reason = purchaseReason(q,dlg.w.coins,kind);
+    const purchaseHint = 'varietyLocked' in q && q.varietyLocked ? reason
+      : !plot && q.affordable && nearestLineGhost(dlg.w, kind) ? t('harbor.restoreBuy') : undefined;
     return {
       label: title, price: q.atLimit ? {text:t('production.purchase.full')} : {coins:q.cost},
-      purchaseHint: !plot && q.affordable && nearestLineGhost(dlg.w, kind) ? t('harbor.restoreBuy') : undefined,
+      purchaseHint,
       icon: workshop ? emptyStationArt[kind] : emptyListIcons[kind],
-      disabled: !q.affordable, reason: purchaseReason(q,dlg.w.coins,kind),
+      disabled: !q.affordable, reason,
       onClick: () => dlg.placeOnMap(kind,q.cost,plot),
     };
   };
