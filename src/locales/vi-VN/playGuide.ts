@@ -30,6 +30,8 @@ export default {
     field: 'Trồng trọt',
     // 用途：课 processing 课名｜上限：全角 6／半角 12
     processing: 'Xưởng sơ chế',
+    // 用途：课 research 课名｜上限：全角 6／半角 12
+    research: 'Nghiên cứu',
     // 用途：课 refining 课名｜上限：全角 6／半角 12
     refining: 'Xưởng chế tạo',
     // 用途：课 orders 课名｜上限：全角 6／半角 12
@@ -84,6 +86,20 @@ export default {
       robot: { ask: 'Ô sơ chế trống, đủ vật liệu. Tải hướng dẫn?',
         // 用途：料坊课引导句（夜班机器人）｜上限：全角 24
         lead: 'Đến Xưởng sơ chế. Theo chỉ dẫn.' },
+    },
+    research: {
+      // 用途：研究课询问句（研发女管理员芙缇）｜上限：全角 24
+      female: { ask: 'Đủ 100 điểm NC thường! Học nghiên cứu nhé?',
+        // 用途：研究课引导句（芙缇）｜上限：全角 24
+        lead: 'Tới chỗ Nghiên cứu, thử một lần nào!' },
+      // 用途：研究课询问句（研发男管理员伊珞）｜上限：全角 24
+      male: { ask: 'Đủ điểm NC thường. Cần chỉ cách nghiên cứu?',
+        // 用途：研究课引导句（伊珞）｜上限：全角 24
+        lead: 'Đến chỗ Nghiên cứu, tôi sẽ giải thích.' },
+      // 用途：研究课询问句（夜班机器人）｜上限：全角 24
+      robot: { ask: 'Đủ 100 điểm NC thường. Tải hướng dẫn?',
+        // 用途：研究课引导句（夜班机器人）｜上限：全角 24
+        lead: 'Đến Nghiên cứu. Theo chỉ dẫn.' },
     },
     refining: {
       // 用途：工房课询问句（工房女管理员塞菈）｜上限：全角 24
@@ -726,6 +742,10 @@ export default {
       female: {
         // 用途：地图段研发楼建筑旁小气泡（芙缇），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
         building: 'Bấm {building}, tới mau!',
+        // 用途：研究页「研究」页签一环（芙缇）｜上限：固定部分全角 12，最多 2 行
+        tabResearch: 'Sang 「Nghiên cứu」!',
+        // 用途：研究页「研究一次」按钮一环（芙缇）｜上限：固定部分全角 12，最多 2 行
+        drawOne: 'Bấm 「Nghiên cứu 1 lần」!',
         // 用途：研究页「经营改良」页签一环（芙缇）｜上限：固定部分全角 12，最多 2 行
         tabTech: 'Sang 「Cải tiến」.',
         // 用途：研究树工具栏「可升级」一环（芙缇）｜上限：固定部分全角 12，最多 2 行
@@ -738,6 +758,10 @@ export default {
       male: {
         // 用途：地图段研发楼建筑旁小气泡（伊珞），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
         building: 'Bấm {building}.',
+        // 用途：研究页「研究」页签一环（伊珞）｜上限：固定部分全角 12，最多 2 行
+        tabResearch: 'Mở 「Nghiên cứu」.',
+        // 用途：研究页「研究一次」按钮一环（伊珞）｜上限：固定部分全角 12，最多 2 行
+        drawOne: 'Bấm 「Nghiên cứu 1 lần」.',
         // 用途：研究页「经营改良」页签一环（伊珞）｜上限：固定部分全角 12，最多 2 行
         tabTech: 'Mở 「Cải tiến」.',
         // 用途：研究树工具栏「可升级」一环（伊珞）｜上限：固定部分全角 12，最多 2 行
@@ -830,6 +854,10 @@ export default {
       detail: 'Bấm 「Chi tiết」.',
       // 用途：物品详情「留存数量」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
       reserve: 'Bấm 「Lượng giữ lại」.',
+      // 用途：研究页「研究」页签一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      tabResearch: 'Bấm 「Nghiên cứu」.',
+      // 用途：研究页「研究一次」按钮一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      drawOne: 'Bấm 「Nghiên cứu 1 lần」.',
       // 用途：研究页「经营改良」页签一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
       tabTech: 'Bấm 「Cải tiến」.',
       // 用途：研究树工具栏「可升级」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行

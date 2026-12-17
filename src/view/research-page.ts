@@ -269,7 +269,8 @@ function renderQuality(ui) {
   }
   const drawReason = t(ui.w.basicResearchPoints < qualityDrawCost ? 'research.reason.basicPointsShort' : 'research.reason.nothingResearched');
   ui.buttons([
-    { label: t('research.quality.drawOne'), tone: 'gold', disabled: !single.affordable, reason: drawReason, onClick: () => submit(single) },
+    { label: t('research.quality.drawOne'), tone: 'gold', disabled: !single.affordable, reason: drawReason, onClick: () => submit(single),
+      ...(single.affordable && { guide: 'research.drawOne' }) },
     { label: t('research.quality.drawAll', { count: compact(all.count) }), disabled: !all.affordable, reason: drawReason, onClick: () => submit(all) },
   ], { style: 'production', size: 'large' });
 
@@ -542,8 +543,11 @@ export function renderResearch(ui, readyTabs = researchReadyTabs(ui.w)) {
     delete local.linkedResearchItem;
     ui.refresh();
   }, { keepScroll: true, sticky: true, style: 'segmented', indicatorTabs: readyTabs,
-    // Guide mark on the 经营改良 tab while it is not the selected tab.
-    guides: active === techTab ? undefined : { [techTab]: 'research.tab.tech' } });
+    // Guide marks on the research (品质) and 经营改良 tabs while they are not the selected tab.
+    guides: {
+      ...(active !== qualityTab && { [qualityTab]: 'research.tab.research' }),
+      ...(active !== techTab && { [techTab]: 'research.tab.tech' }),
+    } });
   const efficiency = active === techTab;
   const quality = active === qualityTab;
   if (quality) {

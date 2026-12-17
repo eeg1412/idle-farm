@@ -32,7 +32,7 @@ function openExpeditions(world) {
 }
 
 test('lesson IDs follow the §3.1 priority order', () => {
-  assert.deepEqual([...playGuideLessonIds], ['field', 'processing', 'refining', 'orders', 'upgrade', 'livestock',
+  assert.deepEqual([...playGuideLessonIds], ['field', 'processing', 'research', 'refining', 'orders', 'upgrade', 'livestock',
     'fish', 'mine', 'capsule', 'expedition', 'merchantTrade', 'market', 'tech', 'sellFarm']);
   assert.deepEqual(newWorld(0).playGuides, emptyPlayGuides());
 });
@@ -61,6 +61,25 @@ test('processing lesson needs one batch of free materials at the empty station',
   world.stats.produced.I01 = 1n;
   assert.equal(playGuideTarget(world, 'processing'), null);
   assert.equal(playGuideCompleted(world, 'processing'), true);
+});
+
+test('research lesson: 研究一次 is affordable and no draw was made yet', () => {
+  const world = newWorld(wall, seed);
+  world.basicResearchPoints = 99n;
+  assert.equal(playGuideTarget(world, 'research'), null);
+  world.basicResearchPoints = 100n;
+  assert.deepEqual(playGuideTarget(world, 'research'), {});
+  assert.equal(playGuideCompleted(world, 'research'), false);
+  world.qualityDraws = 1n;
+  assert.equal(playGuideTarget(world, 'research'), null);
+  assert.equal(playGuideCompleted(world, 'research'), true);
+
+  // Older records may hold the breadRecipe receipt with no draw counted.
+  const legacy = newWorld(wall, seed);
+  legacy.basicResearchPoints = 100n;
+  legacy.taskRewards = ['breadRecipe'];
+  assert.equal(playGuideCompleted(legacy, 'research'), true);
+  assert.equal(playGuideCandidates(legacy).some(({ id }) => id === 'research'), false);
 });
 
 test('refining lesson uses the studio and an unlocked product recipe', () => {

@@ -1,5 +1,6 @@
 import { catalog, facilityOffer, stationUpgradeOffer } from '../game/world.ts';
 import { techOffer } from '../game/advancement.ts';
+import { qualityDrawOffer } from '../game/quality.ts';
 import { orderGuideTarget, playGuideTarget } from '../game/play-guides.ts';
 import { t } from '../i18n/index.ts';
 import { itemName } from '../i18n/game-text.ts';
@@ -45,6 +46,8 @@ const warehouseTasks = new Set(['reserveStock', 'firstSale', 'marketSale']);
 const researchTasks = new Set(['firstTech', 'delegationTech']);
 const orderTasks = { firstOrder: false, firstChallenge: true };
 const capsuleTasks = new Set(['firstCapsule']);
+// §5.14: tasks whose 「前往」 only speaks, on any page.
+const spokenTasks = new Set(['orderPlan', 'firstGift', 'firstReturnGift', 'firstSurprise', 'newFarm']);
 
 // Map site of each page that has a building on the estate map (canvas-ui.ts estateDestinations).
 const pageSites = {
@@ -55,13 +58,13 @@ const pageSites = {
 const lessonRoles = {
   field: 'field', processing: 'processing', refining: 'refining', orders: 'orders', upgrade: 'field',
   livestock: 'livestock', fish: 'fish', mine: 'mine', capsule: 'tasks', expedition: 'merchant',
-  merchantTrade: 'merchant', market: 'warehouse', tech: 'research', sellFarm: 'estate',
+  merchantTrade: 'merchant', market: 'warehouse', tech: 'research', sellFarm: 'estate', research: 'research',
 };
 // Destination page of each lesson; capsule follows its target kinds (lessonPage).
 const lessonPages = {
   field: '田地', upgrade: '田地', processing: '料坊', refining: '工房', orders: '订单中心',
   livestock: '畜牧', fish: '鱼塘', mine: '矿洞', expedition: '行脚商', merchantTrade: '行脚商',
-  market: '仓库', tech: '研究', sellFarm: '经营',
+  market: '仓库', tech: '研究', sellFarm: '经营', research: '研究',
 };
 const productionLessons = new Set(['field', 'processing', 'refining', 'livestock', 'fish', 'mine']);
 
@@ -290,10 +293,18 @@ function techChain(world, key = 'delegation') {
 // the sale itself is the player's call. Task newFarm reaches that page directly, without a chain.
 const farmSaleChain = () => [step('farmSale.entry', 'sellFarmEntry')];
 
+// §5.15: the 「研究」 tab, then 「研究一次」; the chain ends on the draw.
+const researchChain = () => [
+  step('research.drawOne', 'drawOne'),
+  step('research.tab.research', 'tabResearch', { gate: true }),
+];
+// 「研究一次」 is enabled exactly when its single-draw offer is affordable (research-page.ts).
+const drawReady = (world) => Boolean(qualityDrawOffer(world, 'single')?.affordable);
+
 // The guide chain of `taskId` on `page` (the page the task's 「前往」 reached), `focus` being that
 // navigation's { tab, id, slot, source }. Null when the task has no deep-button guide there (§5.14).
 export function taskGuideChain(world, taskId, page, focus = {}) {
-  if (!world) return null;
+  if (!world || spokenTasks.has(taskId)) return null;
   if (page === '仓库') {
     if (taskId === 'marketSale') return marketSaleChain(playGuideTarget(world, 'market'));
     if (taskId === 'reserveStock') return reserveChain();
@@ -301,7 +312,9 @@ export function taskGuideChain(world, taskId, page, focus = {}) {
   }
   if (warehouseTasks.has(taskId)) return null;
   // A locked item sends the task to research, where 「研究一次」 is in view.
-  if (page === '研究' && !researchTasks.has(taskId)) return null;
+  // Draw tasks, and a task whose item is still locked, are led to 「研究一次」 while a draw is
+  // possible; without one the task keeps its spoken guidance only.
+  if (page === '研究' && !researchTasks.has(taskId)) return drawReady(world) ? researchChain() : null;
   if (Object.hasOwn(productionTasks, taskId)) {
     const [kind, target] = productionTasks[taskId];
     const id = typeof target === 'string' ? target
@@ -345,6 +358,7 @@ export function lessonGuideChain(world, lessonId, target, page) {
     case 'market': return marketSaleChain(target);
     case 'tech': return techChain(world, target.key ?? 'delegation');
     case 'sellFarm': return farmSaleChain();
+    case 'research': return researchChain();
     default: return null;
   }
 }

@@ -30,6 +30,8 @@ export default {
     field: "Farming",
     // 用途：课 processing 课名｜上限：全角 6／半角 12
     processing: "Materials Workshop",
+    // 用途：课 research 课名｜上限：全角 6／半角 12
+    research: "Research",
     // 用途：课 refining 课名｜上限：全角 6／半角 12
     refining: "Workshop",
     // 用途：课 orders 课名｜上限：全角 6／半角 12
@@ -84,6 +86,20 @@ export default {
       robot: { ask: "Materials Slot ready. Load startup guide?",
         // 用途：料坊课引导句（夜班机器人）｜上限：全角 24
         lead: "Follow the guide to the Materials Workshop." },
+    },
+    research: {
+      // 用途：研究课询问句（研发女管理员芙缇）｜上限：全角 24
+      female: { ask: "100 Research Points! Try a Research draw?",
+        // 用途：研究课引导句（芙缇）｜上限：全角 24
+        lead: "Come to Research! Let’s draw once!" },
+      // 用途：研究课询问句（研发男管理员伊珞）｜上限：全角 24
+      male: { ask: "Research Points ready for one draw. Steps?",
+        // 用途：研究课引导句（伊珞）｜上限：全角 24
+        lead: "Come to Research. I’ll explain." },
+      // 用途：研究课询问句（夜班机器人）｜上限：全角 24
+      robot: { ask: "100 Research Points. Load research guide?",
+        // 用途：研究课引导句（夜班机器人）｜上限：全角 24
+        lead: "Follow the guide to Research." },
     },
     refining: {
       // 用途：工房课询问句（工房女管理员塞菈）｜上限：全角 24
@@ -726,6 +742,10 @@ export default {
       female: {
         // 用途：地图段研发楼建筑旁小气泡（芙缇），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
         building: "Quick, tap {building}!",
+        // 用途：研究页「研究」页签一环（芙缇）｜上限：固定部分全角 12，最多 2 行
+        tabResearch: "Switch to 「Research」!",
+        // 用途：研究页「研究一次」按钮一环（芙缇）｜上限：固定部分全角 12，最多 2 行
+        drawOne: "Tap 「Research Once」!",
         // 用途：研究页「经营改良」页签一环（芙缇）｜上限：固定部分全角 12，最多 2 行
         tabTech: "Switch to 「Upgrades」.",
         // 用途：研究树工具栏「可升级」一环（芙缇）｜上限：固定部分全角 12，最多 2 行
@@ -738,6 +758,10 @@ export default {
       male: {
         // 用途：地图段研发楼建筑旁小气泡（伊珞），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
         building: "Tap {building}.",
+        // 用途：研究页「研究」页签一环（伊珞）｜上限：固定部分全角 12，最多 2 行
+        tabResearch: "Open the 「Research」 tab.",
+        // 用途：研究页「研究一次」按钮一环（伊珞）｜上限：固定部分全角 12，最多 2 行
+        drawOne: "Tap 「Research Once」.",
         // 用途：研究页「经营改良」页签一环（伊珞）｜上限：固定部分全角 12，最多 2 行
         tabTech: "Open 「Upgrades」.",
         // 用途：研究树工具栏「可升级」一环（伊珞）｜上限：固定部分全角 12，最多 2 行
@@ -830,6 +854,10 @@ export default {
       detail: "Tap 「Details」.",
       // 用途：物品详情「留存数量」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
       reserve: "Tap 「Keep in Stock」.",
+      // 用途：研究页「研究」页签一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      tabResearch: "Tap 「Research」.",
+      // 用途：研究页「研究一次」按钮一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      drawOne: "Tap 「Research Once」.",
       // 用途：研究页「经营改良」页签一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
       tabTech: "Tap 「Upgrades」.",
       // 用途：研究树工具栏「可升级」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行

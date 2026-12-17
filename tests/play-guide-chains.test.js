@@ -234,22 +234,44 @@ test('sell farm lesson: the management page entry only', () => {
 
 test('§5.14 tasks have no chain', () => {
   const w = world();
-  for (const id of ['orderPlan', 'firstGift', 'firstReturnGift', 'firstSurprise', 'breadRecipe', 'firstSeed',
-    'recipeTrio', 'codex20']) {
+  w.basicResearchPoints = 1_000n;
+  for (const id of ['orderPlan', 'firstGift', 'firstReturnGift', 'firstSurprise']) {
     assert.equal(taskGuideChain(w, id, '研究'), null, id);
   }
   // newFarm reaches the farm-sale page directly, with or without the starter line done.
   assert.equal(taskGuideChain(w, 'newFarm', '出售庄园'), null);
   w.legacyGuideCompleted = true;
   assert.equal(taskGuideChain(w, 'newFarm', '出售庄园'), null);
-  // A locked item sends a production task to research.
-  assert.equal(taskGuideChain(w, 'firstBread', '研究'), null);
+});
+
+test('research draw: tab gate then 「研究一次」 while a draw is affordable', () => {
+  const w = world();
+  w.basicResearchPoints = 100n;
+  const expected = [{ mark: 'research.drawOne', tip: 'drawOne' }, { mark: 'research.tab.research', tip: 'tabResearch', gate: true }];
+  // Draw tasks and a production task sent to research by a locked item.
+  for (const id of ['breadRecipe', 'firstSeed', 'recipeTrio', 'codex20', 'firstBread']) {
+    assert.deepEqual(taskGuideChain(w, id, '研究'), expected, id);
+  }
+  assert.deepEqual(lessonGuideChain(w, 'research', {}, '研究'), expected);
+  // Without the points for one draw the tasks keep their spoken guidance only.
+  w.basicResearchPoints = 99n;
+  for (const id of ['breadRecipe', 'firstSeed', 'recipeTrio', 'codex20', 'firstBread']) {
+    assert.equal(taskGuideChain(w, id, '研究'), null, id);
+  }
+  // The research page's own tech tasks keep their chain.
+  w.researchPoints = 1_000_000n;
+  assert.equal(taskGuideChain(w, 'firstTech', '研究')[0].mark, 'confirm.tech');
 });
 
 test('lesson metadata', () => {
   assert.equal(lessonRole('upgrade'), 'field');
   assert.equal(lessonRole('capsule'), 'tasks');
   assert.equal(lessonRole('market'), 'warehouse');
+  assert.equal(lessonRole('research'), 'research');
+  assert.equal(lessonPage('research', {}), '研究');
+  assert.equal(lessonTalkKey('research', {}), 'research');
+  assert.deepEqual(lessonTriggerPages('research'), ['研究']);
+  assert.equal(lessonMapStep('research', {}).site, 'research');
   assert.equal(lessonPage('sellFarm', {}), '经营');
   assert.equal(lessonTalkKey('orders', { step: 'accept' }), 'ordersAccept');
   assert.equal(lessonTalkKey('orders', { step: 'deliverNow' }), 'ordersDeliver');

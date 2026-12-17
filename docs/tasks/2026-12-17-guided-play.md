@@ -33,18 +33,19 @@
 |---|---|---|---|---|---|
 | 1 | `field` | 农业 | 农田 | 大地图、田地页 | 安排生产 |
 | 2 | `processing` | 料坊 | 料坊 | 大地图、料坊页 | 安排生产 |
-| 3 | `refining` | 工房 | 工房 | 大地图、工房页 | 安排生产 |
-| 4 | `orders` | 订单 | 订单 | 大地图、订单中心 | 订单 |
-| 5 | `upgrade` | 升级 | 农田 | 大地图、田地页 | 升级 |
-| 6 | `livestock` | 畜牧 | 畜牧 | 大地图、畜牧页 | （购买产线 →）安排生产 |
-| 7 | `fish` | 渔业 | 渔场 | 大地图、鱼塘页 | （购买产线 →）安排生产 |
-| 8 | `mine` | 矿业 | 矿洞 | 大地图、矿洞页 | （购买产线 →）安排生产 |
-| 9 | `capsule` | 时空胶囊 | 任务 | 大地图、目标类别的生产页 | 胶囊加速 |
-| 10 | `expedition` | 远征 | 行脚商 | 大地图、行脚商页 | 远征 |
-| 11 | `merchantTrade` | 行脚商买卖 | 行脚商 | 大地图、行脚商页 | 卖给行脚商 |
-| 12 | `market` | 市场行情 | 仓库 | 大地图、仓库页 | 行情出售 |
-| 13 | `tech` | 经营改良 | 研发 | 大地图、研究页 | 经营改良 |
-| 14 | `sellFarm` | 出售庄园 | 庄园 | 大地图、经营页 | 出售庄园 |
+| 3 | `research` | 研究 | 研发 | 大地图、研究页 | 研究抽取 |
+| 4 | `refining` | 工房 | 工房 | 大地图、工房页 | 安排生产 |
+| 5 | `orders` | 订单 | 订单 | 大地图、订单中心 | 订单 |
+| 6 | `upgrade` | 升级 | 农田 | 大地图、田地页 | 升级 |
+| 7 | `livestock` | 畜牧 | 畜牧 | 大地图、畜牧页 | （购买产线 →）安排生产 |
+| 8 | `fish` | 渔业 | 渔场 | 大地图、鱼塘页 | （购买产线 →）安排生产 |
+| 9 | `mine` | 矿业 | 矿洞 | 大地图、矿洞页 | （购买产线 →）安排生产 |
+| 10 | `capsule` | 时空胶囊 | 任务 | 大地图、目标类别的生产页 | 胶囊加速 |
+| 11 | `expedition` | 远征 | 行脚商 | 大地图、行脚商页 | 远征 |
+| 12 | `merchantTrade` | 行脚商买卖 | 行脚商 | 大地图、行脚商页 | 卖给行脚商 |
+| 13 | `market` | 市场行情 | 仓库 | 大地图、仓库页 | 行情出售 |
+| 14 | `tech` | 经营改良 | 研发 | 大地图、研究页 | 经营改良 |
+| 15 | `sellFarm` | 出售庄园 | 庄园 | 大地图、经营页 | 出售庄园 |
 
 ### 3.2 触发条件、目标与完成判定
 
@@ -53,6 +54,7 @@
 | 课 | 触发条件（全部满足） | 目标 | 完成判定 |
 |---|---|---|---|
 | 农业 | 田地历史产出合计为 0；没有进行中的田地批次；有空田地 | 第一块空田地；目录顺序第一个已解锁作物 | 田地历史产出合计 ≥ 1 |
+| 研究 | 普通研发点可负担「研究一次」（100 点）且「研究一次」可用；研究抽取次数为 0 | 研究页「研究一次」 | 研究抽取次数 ≥ 1 |
 | 料坊 | 料坊历史产出合计为 0（I、IL、IF、IM 类）；没有进行中的料坊批次；有空料坊位；至少一个已研发料坊配方的一批材料在仓库可用 | 第一个空料坊位；目录顺序第一个材料可用的已研发料坊配方 | 料坊历史产出合计 ≥ 1 |
 | 工房 | 同料坊，换成工房与商品配方 | 第一个空工房位；目录顺序第一个材料可用的已研发商品配方 | 工房历史产出合计 ≥ 1 |
 | 订单 | 订单中心有「立即交付」「交付」或「接受」处于可用状态的订单 | §5.4 | `stats.ordersCompleted ≥ 1` |
@@ -75,6 +77,7 @@
 | 料坊 | firstFlour | 远征 | firstExpedition |
 | 工房 | firstBread | 行脚商买卖 | merchantTrade |
 | 订单 | firstOrder | 市场行情 | marketSale |
+| 研究 | breadRecipe | | |
 | 升级 | firstUpgrade | 经营改良 | firstTech |
 | 畜牧 | collectLivestock | 出售庄园 | newFarm |
 | 渔业 | collectFish | 矿业 | collectMining |
@@ -127,7 +130,7 @@
 
 - 链按从浅到深书写。每次画面重建后，圈出链中离最终按钮最近、且当前在画面上的一环（门槛环例外，见下条）。从地图进入页面与在目标页触发相同，都从当前画面上最深的一环开始。例：田地卡片底部已有「播种」时直接圈「播种」，不先圈产线卡打开详情。
 - 只前进不后退：本次演出已点按过的环中最深的一环记为进度；之后圈出的环比进度更浅时，演出结束（§6.4）。例：订单常规视图点「接受」后「交付」不可用，链不退回「打开订单」。
-- 门槛环：标为门槛的环在画面上、且本次演出尚未点按过它时，比它深的环不被圈出。门槛环为 §5.7「远征」页签与「近郊集市」选择块、§5.8「卖出」页签、§5.10「市场行情」、§5.12「经营改良」页签与「可升级」复选按钮。已选中的页签、已选中的路线、已勾选的复选按钮不算在画面上的一环。
+- 门槛环：标为门槛的环在画面上、且本次演出尚未点按过它时，比它深的环不被圈出。门槛环为 §5.7「远征」页签与「近郊集市」选择块、§5.8「卖出」页签、§5.10「市场行情」、§5.12「经营改良」页签与「可升级」复选按钮、§5.15「研究」页签。已选中的页签、已选中的路线、已勾选的复选按钮不算在画面上的一环。
 - 每一环都显示小气泡台词，台词键见各模板表，文字见 §9。
 - 课的地图段先圈出目标建筑（台词键 `building`），点按后打开该页面，再进入页面段。任务「前往」直接从页面段开始。
 - 链中按钮打开的确认弹窗，其确认按钮是链的一环。
@@ -299,7 +302,19 @@
 
 ### 5.14 不进入亮圈链的任务
 
-orderPlan、firstGift、firstReturnGift、firstSurprise、newFarm、因品项未解锁落到研究页的任务、breadRecipe、firstSeed、recipeTrio、codex20。这些任务的「前往」只有前往演出的讲话，没有亮圈。
+orderPlan、firstGift、firstReturnGift、firstSurprise、newFarm。研究类任务见 §5.15。这些任务的「前往」只有前往演出的讲话，没有亮圈。
+
+### 5.15 研究抽取
+
+用于：研究课；任务 breadRecipe、firstSeed、recipeTrio、codex20，以及因品项未解锁落到研究页的任务。
+
+| 环 | 控件 | 台词键 |
+|---|---|---|
+| 1 | 研究页「研究」页签（门槛环，已选中时略过） | `tabResearch` |
+| 2 | 「研究一次」 | `drawOne` |
+
+- 「研究一次」点按后链结束，抽取结果按现行演出显示。
+- 任务在「研究一次」不可用（普通研发点不足或无可研究项）时不进入本链，沿用现行讲话。
 
 ## 6. 演出
 
@@ -492,6 +507,9 @@ orderPlan、firstGift、firstReturnGift、firstSurprise、newFarm、因品项未
 | 市场行情 | 薇珀 | 今天有几样货涨价了，要我教你怎么卖吗？ | 来仓库，我指给你看。 |
 | | 米昂 | 那、那个……今天有货涨价，要我教你卖吗？ | 请……来仓库这边。 |
 | | 机器人 | 检测到涨价库存。是否载入行情教学？ | 目标：仓库。请跟随指引。 |
+| 研究 | 芙缇 | 研发点攒够 100 了！要我教你做研究吗？ | 来研究这边，抽一次试试！ |
+| | 伊珞 | 普通研发点够研究一次了，要我说明步骤吗？ | 到研究这边，我来说明。 |
+| | 机器人 | 普通研发点已达 100。是否载入研究教学？ | 目标：研究。请跟随指引。 |
 | 经营改良 | 芙缇 | 高级研发点到手了！要我教你做经营改良吗？ | 来研究这边，我等不及了！ |
 | | 伊珞 | 高级研发点够升一项改良了，要我说明步骤吗？ | 到研究这边来，按步骤做。 |
 | | 机器人 | 高级研发点已达标。是否载入改良教学？ | 目标：研究。请跟随指引。 |
@@ -601,6 +619,13 @@ orderPlan、firstGift、firstReturnGift、firstSurprise、newFarm、因品项未
 | `filterReady` | 勾上「可升级」，省事！ | 勾选「可升级」筛一下。 | 请勾选「可升级」。 |
 | `node` | 先升「代管时长」！ | 先看「代管时长」。 | 请点「代管时长」。 |
 | `confirmTech` | 「确认升级」，任务返点！ | 「确认升级」，任务返还。 | 「确认升级」：任务返点。 |
+
+**研究抽取（§5.15）**
+
+| 键 | 芙缇 | 伊珞 | 机器人 |
+|---|---|---|---|
+| `tabResearch` | 切到「研究」！ | 打开「研究」页签。 | 请点「研究」。 |
+| `drawOne` | 点「研究一次」！ | 点「研究一次」。 | 请点「研究一次」。 |
 
 **庄园（§5.13）**
 
@@ -767,9 +792,9 @@ export function playGuideAskButtons(): { teach, skip };
 export function playGuideDeclineText(lessonId): { title, body, cancel, confirm }; // cancel 取 common.cancel
 ```
 
-- `talkKey`：`field`、`processing`、`refining`、`ordersAccept`、`ordersDeliver`、`upgrade`、`livestock`、`fish`、`mine`、`capsule`、`expeditionStart`、`expeditionClaim`、`merchantTrade`、`market`、`tech`、`sellFarm`。订单课 `step` 为 `accept` 时取 `ordersAccept`，否则 `ordersDeliver`；远征课按 `step` 取。
+- `talkKey`：`field`、`processing`、`research`、`refining`、`ordersAccept`、`ordersDeliver`、`upgrade`、`livestock`、`fish`、`mine`、`capsule`、`expeditionStart`、`expeditionClaim`、`merchantTrade`、`market`、`tech`、`sellFarm`。订单课 `step` 为 `accept` 时取 `ordersAccept`，否则 `ordersDeliver`；远征课按 `step` 取。
 - `role` 为岗位 ID（`tasks`、`estate`、`field`、`livestock`、`fish`、`mine`、`processing`、`refining`、`warehouse`、`research`、`merchant`、`orders`）或 `robot`；`gender` 为 `female`／`male`。
-- 各岗位的 `tipKey`：生产六岗 `building`、`open`、`assign`、`filterAll`、`choice`、`confirmPlan`、`buy`、`pick`、`place`、`upgrade`、`confirmUpgrade`；`orders` 为 `building`、`openOrder`、`deliverNow`、`deliver`、`accept`；`tasks` 为 `building`、`accelerate`、`confirmAccelerate`；`merchant` 为 `building` 与 §9.4 行脚商表各键；`warehouse` 为 `building` 与 §9.4 仓库表各键；`research` 为 `building` 与 §9.4 研究表各键；`estate` 为 `building`、`sellFarmEntry`；`robot` 含以上全部键。
+- 各岗位的 `tipKey`：生产六岗 `building`、`open`、`assign`、`filterAll`、`choice`、`confirmPlan`、`buy`、`pick`、`place`、`upgrade`、`confirmUpgrade`；`orders` 为 `building`、`openOrder`、`deliverNow`、`deliver`、`accept`；`tasks` 为 `building`、`accelerate`、`confirmAccelerate`；`merchant` 为 `building` 与 §9.4 行脚商表各键；`warehouse` 为 `building` 与 §9.4 仓库表各键；`research` 为 `building`、§9.4 研究表各键与 `tabResearch`、`drawOne`；`estate` 为 `building`、`sellFarmEntry`；`robot` 含以上全部键。
 - 占位符：`{action}`、`{item}`、`{buy}`、`{building}`、`{place}`、`{lesson}`。
 
 语言包 `playGuide` 结构：
@@ -809,6 +834,8 @@ export default {
 | `research.tab.tech` | 研究页「经营改良」页签 | `guide_marks` |
 | `research.filterReady` | 研究树工具栏「可升级」（未勾选时） | `guide_marks` |
 | `farmSale.entry` | 经营页「出售庄园」导航卡 | `guide_marks` |
+| `research.tab.research` | 研究页「研究」页签（未选中时） | `guide_marks` |
+| `research.drawOne` | 「研究一次」（可用时） | `guide_marks` |
 | `choice.filter.all` | 品种、配方选择弹窗筛选组「全部」（未选中时） | `guide_marks` |
 | `confirm.planChange` | 「改动排产产线」确认窗「改吧」 | `guide_marks` |
 

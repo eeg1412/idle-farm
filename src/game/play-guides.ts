@@ -9,11 +9,12 @@ import { expeditionOffer, expeditionStatus, suggestExpeditionCargo } from './exp
 import { marketIsActive, marketRate } from './market.ts';
 import { merchantTradeOffer } from './merchant.ts';
 import { canDeliverOffered, canDeliverOrder, highBudgetHours } from './orders.ts';
+import { qualityDrawOffer } from './quality.ts';
 import { facilityOffer, farmSaleOffer, stationRequirements } from './world.ts';
 
 // §3.1 order is the priority: when several lessons are due at one checkpoint the first one wins.
 export const playGuideLessonIds = Object.freeze([
-  'field', 'processing', 'refining', 'orders', 'upgrade', 'livestock', 'fish', 'mine',
+  'field', 'processing', 'research', 'refining', 'orders', 'upgrade', 'livestock', 'fish', 'mine',
   'capsule', 'expedition', 'merchantTrade', 'market', 'tech', 'sellFarm',
 ]);
 const lessonIdSet = new Set(playGuideLessonIds);
@@ -138,6 +139,12 @@ function marketTarget(world) {
   return items.length ? { items } : null;
 }
 
+// No research draw yet and 「研究一次」 is usable: the research page enables it on this same quote.
+function researchTarget(world) {
+  if ((world.qualityDraws ?? 0n) > 0n) return null;
+  return qualityDrawOffer(world, 'single')?.affordable ? {} : null;
+}
+
 function techTarget(world) {
   if (world.completedRuns < 1 || purchasedTechLevels(world) !== 0) return null;
   const offer = techOffer(world, 'delegation');
@@ -173,7 +180,7 @@ export function orderGuideTarget(world, challengeOnly = false) {
 // Each lesson's matching task (§3.2). Its receipt in taskRewards also completes the lesson, covering
 // records from before some statistics existed (they read 0 there) and lines reset by a farm sale.
 const lessonTasks = Object.freeze({
-  field: 'firstHarvest', processing: 'firstFlour', refining: 'firstBread', orders: 'firstOrder',
+  field: 'firstHarvest', processing: 'firstFlour', research: 'breadRecipe', refining: 'firstBread', orders: 'firstOrder',
   upgrade: 'firstUpgrade', livestock: 'collectLivestock', fish: 'collectFish', mine: 'collectMining',
   capsule: 'firstCapsule', expedition: 'firstExpedition', merchantTrade: 'merchantTrade', market: 'marketSale',
   tech: 'firstTech', sellFarm: 'newFarm',
@@ -195,6 +202,7 @@ export function playGuideCompleted(world, id) {
     case 'expedition': return stat(world, 'expeditions') >= 1n;
     case 'merchantTrade': return stat(world, 'merchantTrades') >= 1n;
     case 'market': return stat(world, 'marketSales') >= 1n;
+    case 'research': return (world.qualityDraws ?? 0n) >= 1n;
     case 'tech': return purchasedTechLevels(world) >= 1;
     case 'sellFarm': return world.completedRuns >= 1 || records(world).done.includes('sellFarm');
     default: return false;
@@ -207,6 +215,7 @@ export function playGuideTarget(world, id) {
   if (Object.hasOwn(facilityLessons, id)) return facilityTarget(world, facilityLessons[id]);
   if (Object.hasOwn(stationLessons, id)) return stationTarget(world, stationLessons[id]);
   switch (id) {
+    case 'research': return researchTarget(world);
     case 'orders': return orderGuideTarget(world);
     case 'upgrade': return upgradeTarget(world);
     case 'capsule': return capsuleTarget(world);

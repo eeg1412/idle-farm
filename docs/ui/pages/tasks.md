@@ -128,20 +128,20 @@
 
 | 任务 | 动作模板 | 链 |
 |---|---|---|
-| firstHarvest、firstFlour、firstBread、collectLivestock、collectFish、collectMining、firstLivestockProcessing、firstFishProcessing、firstMiningProcessing、firstMixedProduct、firstSwitch | [安排生产](../../tasks/2026-12-17-guided-play.md#52-安排生产) | 打开目标产线详情 →「播种」「安排养殖」「开采」「选择配方」，或已安排时的「换种」「更换品种」「更换矿种」「更换配方」→ 选择网格中的目标品项。目标：固定任务为 C01／I01／P01，其他为该类按目录顺序第一个已解锁品项（复合为来源不少于 2 类的第一个已解锁商品）；产线为第一个空产线，没有空产线时为落点产线或第一条产线；firstSwitch 为第一个已解锁的非 C01 作物，产线为第一块种着 C01 的田地，没有则为第一块空田地。该类没有产线时先接购买产线链（含选择品项一环）；目标已安排在某条产线时无指引 |
-| firstPlot、livestockIntro、buildLivestock、fishIntro、buildFish、miningIntro、buildMine、addProcessor、addRefinery | [购买产线](../../tasks/2026-12-17-guided-play.md#53-购买产线) | 页脚购买或增设按钮 → 购买弹窗「选择位置」→ 地图放置面板「确认放置」，放置成功后结束 |
-| firstUpgrade、fieldLevel10、livestockUpgrade、fishUpgrade、miningUpgrade、stationUpgrade | [升级](../../tasks/2026-12-17-guided-play.md#55-升级) | 打开目标产线详情 →「升级」→ 升级弹窗「确认升级」。产线为落点产线，没有时为等级最高的产线 |
+| firstHarvest、firstFlour、firstBread、collectLivestock、collectFish、collectMining、firstLivestockProcessing、firstFishProcessing、firstMiningProcessing、firstMixedProduct、firstSwitch | [安排生产](../../tasks/2026-12-17-guided-play.md#52-安排生产) | 目标产线已安排时先打开产线详情 →「播种」「安排养殖」「开采」「选择配方」，或已安排时的「换种」「更换品种」「更换矿种」「更换配方」（瓦片视图为空产线瓦片）→ 选择弹窗「全部」筛选（目标可见时略过）→ 选择网格中的目标品项 → 目标产线有订单排产时「改动排产产线」确认窗「改吧」。目标产线为空时不圈产线详情，安排按钮在产线卡或空瓦片上直接点按。目标：固定任务为 C01／I01／P01，其他为该类按目录顺序第一个已解锁品项（复合为来源不少于 2 类的第一个已解锁商品）；产线为第一个空产线，没有空产线时为落点产线或第一条产线（料坊、工房取当前来源筛选下可见的第一条）；firstSwitch 为第一个已解锁的非 C01 作物，产线为第一块种着 C01 的田地，没有则为第一块空田地。该类没有产线时先接购买产线链；目标已安排在某条产线时无指引 |
+| firstPlot、livestockIntro、buildLivestock、fishIntro、buildFish、miningIntro、buildMine、addProcessor、addRefinery | [购买产线](../../tasks/2026-12-17-guided-play.md#53-购买产线) | 页脚购买或增设按钮 → 购买弹窗「选择位置」→ 地图放置面板「确认放置」，放置成功后结束。「确认放置」保存期间保持压暗、不圈环；接安排生产时再圈自动打开的选择中的「全部」筛选（目标可见时略过）与目标品项 |
+| firstUpgrade、fieldLevel10、livestockUpgrade、fishUpgrade、miningUpgrade、stationUpgrade | [升级](../../tasks/2026-12-17-guided-play.md#55-升级) | 打开目标产线详情 →「升级」→ 升级弹窗「确认升级」。产线为落点产线，没有时为等级最高的产线，同等级先取已安排的产线；该产线升一级的金币不足时无指引 |
 | firstOrder、firstChallenge | [订单](../../tasks/2026-12-17-guided-play.md#54-订单) | 订单卡缩小视图先圈目标订单卡打开订单详情，常规视图直接圈卡上按钮 → 目标订单的「立即交付」「交付」或「接受」；「接受」成功后同一订单「交付」可用时接「交付」，不可用时结束。firstChallenge 只取挑战订单 |
 | firstCapsule | [胶囊加速](../../tasks/2026-12-17-guided-play.md#56-胶囊加速) | 页脚「加速」→ 加速弹窗「加速」（弹窗数量默认为 100，不另圈数量） |
 | firstExpedition | [远征](../../tasks/2026-12-17-guided-play.md#57-远征) | 有待领奖励时「远征」页签 →「领取奖励」；可以出发时「远征」页签 →「近郊集市」→「一键装货」→「出发」→ 出发确认弹窗的确认按钮。已在「远征」页签时略过该环；没有可出发条件时无指引 |
 | merchantTrade | [卖给行脚商](../../tasks/2026-12-17-guided-play.md#58-卖给行脚商) | 「卖出」页签 → 求购品「选择数量」→ 卖出数量进度条 →「确认卖出」。可卖上限为 1 件时不显示进度条，略过该环 |
-| firstSale；其他任务经「前往出货」到仓库 | [仓库出售](../../tasks/2026-12-17-guided-play.md#59-仓库出售) | 第一个有库存物品的「出售」→ 出售数量进度条 →「确认出售」 |
+| firstSale；其他任务经「前往出货」到仓库 | [仓库出售](../../tasks/2026-12-17-guided-play.md#59-仓库出售) | 「全部」筛选（当前筛选下有库存物品时略过）→ 第一个有库存物品的「出售」→ 出售数量进度条 →「确认出售」 |
 | marketSale | [行情出售](../../tasks/2026-12-17-guided-play.md#510-行情出售) | 「市场行情」→ 行情弹窗的关闭按钮 →「全部」筛选（目标在当前筛选下可见时略过）→ 目标物品「出售」→ 出售数量进度条 →「确认出售」 |
-| reserveStock | [留存数量](../../tasks/2026-12-17-guided-play.md#511-留存数量) | 仓库第一行「详情」→ 物品详情「留存数量」 |
+| reserveStock | [留存数量](../../tasks/2026-12-17-guided-play.md#511-留存数量) | 「全部」筛选（当前筛选下列表不为空时略过）→ 仓库第一行「详情」→ 物品详情「留存数量」 |
 | firstTech、delegationTech | [经营改良](../../tasks/2026-12-17-guided-play.md#512-经营改良) | 「经营改良」页签 → 工具栏「可升级」复选按钮（已勾选时略过）→ 代管时长节点 → 节点详情「确认升级」。代管时长已满级或高级研发点不足以升下一级时无指引 |
-| newFarm | [出售庄园](../../tasks/2026-12-17-guided-play.md#513-出售庄园) | 经营页「出售庄园」入口；点按后打开出售庄园页，指引结束，不圈出售确认。入门主线未完成时无指引 |
+| breadRecipe、firstSeed、recipeTrio、codex20；因品项未解锁落到研究页的任务 | [研究抽取](../../tasks/2026-12-17-guided-play.md#515-研究抽取) | 研究页「研究」页签（门槛环，已选中时略过）→「研究一次」，点按后结束，抽取结果按现行演出显示。「研究一次」不可用（普通研发点不足或无可研究项）时无指引，只有前往演出的讲话 |
 
-orderPlan、firstGift、firstReturnGift、firstSurprise、因品项未解锁落到研究页的任务、breadRecipe、firstSeed、recipeTrio、codex20 无指引，「前往」只有前往演出的讲话（[式样 §5.14](../../tasks/2026-12-17-guided-play.md#514-不进入亮圈链的任务)）。
+orderPlan、firstGift、firstReturnGift、firstSurprise、newFarm 无指引，「前往」只有前往演出的讲话；newFarm 的「前往」直接到达出售庄园页（[式样 §5.14](../../tasks/2026-12-17-guided-play.md#514-不进入亮圈链的任务)）。
 
 ### 新手开场
 
