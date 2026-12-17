@@ -1,6 +1,7 @@
 import { catalog, facilityOffer, stationUpgradeOffer } from '../game/world.ts';
 import { techOffer } from '../game/advancement.ts';
 import { qualityDrawOffer } from '../game/quality.ts';
+import { nearestEmptyPlot } from '../game/production-lines.ts';
 import { orderGuideTarget, playGuideTarget } from '../game/play-guides.ts';
 import { t } from '../i18n/index.ts';
 import { itemName } from '../i18n/game-text.ts';
@@ -147,12 +148,17 @@ function assignChain(world, kind, index, target) {
 }
 
 // §5.2 after §5.3: buy a line, place it, pick the target in the choice that opens by itself.
-const buyThenAssignChain = (kind, target) => [choiceStep(target), choiceFilterStep(), ...purchaseSteps(kind)];
+const buyThenAssignChain = (world, kind, target) => placeable(world)
+  ? [choiceStep(target), choiceFilterStep(), ...purchaseSteps(kind)] : null;
+// A purchase chain needs a free plot for the new line (§5.3); without one there is no chain.
+function placeable(world) {
+  return nearestEmptyPlot(world) != null;
+}
 
 function productionChain(world, kind, target, focus) {
   if (!target || !world.unlocked.includes(target)) return null;
   const slots = slotsOf(world, kind);
-  if (!slots.length) return buyThenAssignChain(kind, target);
+  if (!slots.length) return buyThenAssignChain(world, kind, target);
   if (slots.some((slot) => slot.recipe === target)) return null;
   let index = slots.findIndex((slot) => !slot.recipe);
   // A workshop without an empty line takes the first line its source filter shows.
@@ -322,7 +328,7 @@ export function taskGuideChain(world, taskId, page, focus = {}) {
     return productionChain(world, kind, id, focus);
   }
   if (taskId === 'firstSwitch') return firstSwitchChain(world);
-  if (Object.hasOwn(purchaseTasks, taskId)) return purchaseSteps(purchaseTasks[taskId]);
+  if (Object.hasOwn(purchaseTasks, taskId)) return placeable(world) ? purchaseSteps(purchaseTasks[taskId]) : null;
   if (Object.hasOwn(upgradeTasks, taskId)) return upgradeChain(world, upgradeTasks[taskId], focus);
   if (Object.hasOwn(orderTasks, taskId)) return orderChain(orderGuideTarget(world, orderTasks[taskId]));
   // The task lights the 「加速」 of the production page it reached, when that kind is accelerable.
@@ -345,7 +351,7 @@ export function lessonGuideChain(world, lessonId, target, page) {
   if (productionLessons.has(lessonId)) {
     const { kind, slot, item } = target;
     if (!kind || !item) return null;
-    if (slot == null) return buyThenAssignChain(kind, item);
+    if (slot == null) return buyThenAssignChain(world, kind, item);
     if (!slotsOf(world, kind)[slot]) return null;
     return assignChain(world, kind, slot, item);
   }

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { catalog, newWorld } from '../src/game/world.ts';
+import { plots } from '../src/game/harbor.ts';
 import {
   lessonGuideChain, lessonMapStep, lessonPage, lessonRole, lessonTalkKey, lessonTriggerPages, taskGuideChain, taskGuideRole,
 } from '../src/view/task-guide.ts';
@@ -86,6 +87,18 @@ test('purchase task ends on the map placement panel', () => {
   const chain = taskGuideChain(world(), 'addProcessor', '料坊');
   assert.deepEqual(marks(chain), ['map.confirmPlace', 'confirm.purchase', 'purchase.I']);
   assert.deepEqual(chain[2].params, { buy: t('production.purchase.station', { place: t('production.stationName.I') }) });
+});
+
+test('purchase chains need a free plot', () => {
+  const w = world({ unlocked: ['C01', 'I01', 'L01'] });
+  // Remembered sites reserve every plot, so no plot is free for a new line.
+  w.lineGhosts = plots.map(({ x, z }) => ({ kind: 'C', x, z, turn: 0 }));
+  assert.equal(taskGuideChain(w, 'addProcessor', '料坊'), null);
+  assert.equal(taskGuideChain(w, 'livestockIntro', '畜牧'), null);
+  assert.equal(taskGuideChain(w, 'collectLivestock', '畜牧'), null);
+  assert.equal(lessonGuideChain(w, 'livestock', { kind: 'L', slot: null, item: 'L01' }, '畜牧'), null);
+  // Chains on an existing line need no plot.
+  assert.ok(taskGuideChain(w, 'firstHarvest', '田地'));
 });
 
 test('upgrade: open, upgrade, confirm', () => {

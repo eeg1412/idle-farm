@@ -4,6 +4,7 @@ import { expeditionDailyCap } from '../src/game/expedition.ts';
 import { localCalendarDay } from '../src/game/market.ts';
 import { objectives, settleTaskRewards } from '../src/game/objectives.ts';
 import { highBudgetHours } from '../src/game/orders.ts';
+import { layoutOf, nearestEmptyPlot, plots } from '../src/game/production-lines.ts';
 import {
   acceptPlayGuide, declinePlayGuide, emptyPlayGuides, finishPlayGuide, orderGuideTarget, playGuideCandidates,
   playGuideCompleted, playGuideLessonIds, playGuideTarget,
@@ -161,6 +162,39 @@ test('livestock, fish and mine lessons buy a line first when none exists', () =>
     poor.coins = 0n;
     assert.equal(playGuideTarget(poor, lesson), null, lesson);
   }
+});
+
+// Plots ordered by distance from the town base at (0, -10), ties by plot order.
+const byTownDistance = () => plots.map((plot, index) => ({ ...plot, index })).sort((a, b) =>
+  (a.x * a.x + (a.z + 10) ** 2) - (b.x * b.x + (b.z + 10) ** 2) || a.index - b.index);
+const coverAllPlots = () => plots.map(({ x, z }) => ({ kind: 'bench', x, z, turn: 0 }));
+
+test('nearestEmptyPlot skips lines, remembered sites and decorations and takes the plot nearest town', () => {
+  const world = newWorld(0);
+  const lines = new Set(layoutOf(world).map(({ x, z }) => `${x},${z}`));
+  const free = byTownDistance().filter(({ x, z }) => !lines.has(`${x},${z}`));
+  assert.ok(free.length >= 3);
+  const [decorated, remembered, expected] = free;
+  world.decorations = [{ kind: 'bench', x: decorated.x, z: decorated.z, turn: 0 }];
+  world.lineGhosts = [{ kind: 'L', x: remembered.x, z: remembered.z, turn: 0 }];
+  assert.deepEqual(nearestEmptyPlot(world), { x: expected.x, z: expected.z });
+  world.lineGhosts = [];
+  world.decorations = [];
+  assert.deepEqual(nearestEmptyPlot(world), { x: decorated.x, z: decorated.z });
+  world.decorations = coverAllPlots();
+  assert.equal(nearestEmptyPlot(world), null);
+});
+
+test('a lesson that buys its first line does not start without an empty plot', () => {
+  const world = newWorld(0);
+  const item = firstOfKind('L');
+  world.unlocked.push(item);
+  world.coins = plenty;
+  world.lineGhosts = [];
+  world.decorations = coverAllPlots();
+  assert.equal(playGuideTarget(world, 'livestock'), null);
+  world.decorations = [];
+  assert.deepEqual(playGuideTarget(world, 'livestock'), { kind: 'L', slot: null, item });
 });
 
 test('capsule lesson lists the categories whose 加速 is usable', () => {

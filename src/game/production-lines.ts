@@ -43,6 +43,19 @@ export function nearestLineGhost(world, kind) {
   return nearest;
 }
 
+// The plot nearest the town (ties by plot order) with no line, no remembered site and no decoration;
+// null when every plot is taken. Lines count where layoutOf places them, saved bricks included.
+export function nearestEmptyPlot(world) {
+  const taken = new Set([...layoutOf(world), ...(world.lineGhosts ?? []), ...(world.decorations ?? [])]
+    .map(({ x, z }) => `${x},${z}`));
+  let nearest = null;
+  for (const plot of plots) {
+    if (taken.has(`${plot.x},${plot.z}`)) continue;
+    if (!nearest || compareGhosts(plot, nearest) < 0) nearest = plot;
+  }
+  return nearest && { x: nearest.x, z: nearest.z };
+}
+
 export function validPlacement(x, z, turn) {
   return Number.isInteger(x) && Number.isInteger(z) && plotIndices.has(`${x},${z}`) &&
     Number.isInteger(turn) && turn >= 0 && turn <= 3;

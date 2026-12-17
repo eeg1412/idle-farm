@@ -10,6 +10,7 @@ import { marketIsActive, marketRate } from './market.ts';
 import { merchantTradeOffer } from './merchant.ts';
 import { canDeliverOffered, canDeliverOrder, highBudgetHours } from './orders.ts';
 import { qualityDrawOffer } from './quality.ts';
+import { nearestEmptyPlot } from './production-lines.ts';
 import { facilityOffer, farmSaleOffer, stationRequirements } from './world.ts';
 
 // §3.1 order is the priority: when several lessons are due at one checkpoint the first one wins.
@@ -65,6 +66,8 @@ function facilityTarget(world, kind) {
   const empty = slots.findIndex((slot) => !slot.recipe);
   if (empty >= 0) return { kind, slot: empty, item };
   if (kind === 'C' || !facilityOffer(world, kind)?.affordable) return null;
+  // The guided purchase places the new line on the empty plot nearest town, never over a decoration (§5.3).
+  if (!nearestEmptyPlot(world)) return null;
   return { kind, slot: null, item };
 }
 

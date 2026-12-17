@@ -1,6 +1,7 @@
 import { CanvasSource, Container, FillGradient, Graphics, ImageSource, Rectangle, Sprite, Text, TextStyle, CanvasTextMetrics, Texture, Assets, UPDATE_PRIORITY } from '../gl-ui/index.ts';
 import data from '../content/game-data.json' with { type: 'json' };
 import { playGuideCandidates, playGuideTarget } from '../game/play-guides.ts';
+import { nearestEmptyPlot } from '../game/production-lines.ts';
 import { managerDailyAffinityCap, managerIds, managerStatus } from '../game/managers.ts';
 import { stagedCargo } from '../game/expedition.ts';
 import { hasDeliverableOrder } from '../game/orders.ts';
@@ -2820,10 +2821,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       currentWorld: () => world, reserveMerchantSale, switchMerchantTab,
       go: (page, settings) => go(page, settings, local.routeKey ? local : undefined),
       placeOnMap(kind,cost,plot,index=-1) {
+        const guided=Boolean(taskGuide?.chain.some((step)=>step?.mark==='map.confirmPlace'));
+        // A guided purchase previews on the empty plot nearest the town (no line, ghost or
+        // decoration; guided play §5.3) instead of a matching ghost or a plot near the camera.
+        if(guided&&!plot&&world) plot=nearestEmptyPlot(world)??plot;
         pendingPlacement={kind,cost,plot,index};
         // A chain that goes on to the placement panel's 「确认放置」 follows the purchase onto the map
         // (guided play §5.3: not a page change); any other guide ends here.
-        if(taskGuide?.chain.some((step)=>step?.mark==='map.confirmPlace')){
+        if(guided){
           taskGuide.page=homePage;taskGuide.placing=true;taskGuide.placingSince=performance.now();
         }
         else endTaskGuide();
