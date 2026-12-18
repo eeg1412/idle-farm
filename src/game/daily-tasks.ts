@@ -47,23 +47,35 @@ export function dailyTaskStatus(world) {
     bonus: { id: 'bonus', target: dailyCount, progress, rewarded: bonusRewarded, ...dailyBonusReward } };
 }
 
+// The reward conditions shared by settleDailyTasks and hasUnsettledDailyTasks.
+const dailyOpen = (daily) => daily.tasks.length > 0 && !daily.bonusRewarded;
+const dailyTaskDue = (entry) => !entry.rewarded && entry.progress === byId.get(entry.id).target;
+// The clear bonus pays once all of today's tasks are rewarded, counting those paid in the same settlement.
+const dailyBonusDue = (tasks) => tasks.length === dailyCount && tasks.every((entry) => entry.rewarded || dailyTaskDue(entry));
+
+// True when settleDailyTasks(world) would pay any daily task or the clear bonus right now.
+// Read-only: it never writes to `world` (docs/tasks/2026-12-17-guided-play.md §10.3, §15.7).
+export function hasUnsettledDailyTasks(world) {
+  const daily = world.dailyTasks;
+  return dailyOpen(daily) && (daily.tasks.some(dailyTaskDue) || dailyBonusDue(daily.tasks));
+}
+
 export function settleDailyTasks(world) {
   const result = { ids: [], bonus: false, basicResearchPoints: 0n, capsules: 0n };
   const daily = world.dailyTasks;
-  if (!daily.tasks.length || daily.bonusRewarded) return result;
+  if (!dailyOpen(daily)) return result;
   function pay(reward) {
     world.basicResearchPoints += reward.basicResearchPoints;
     result.basicResearchPoints += reward.basicResearchPoints;
     result.capsules += grantCapsules(world, reward.capsules).added;
   }
   const tasks = daily.tasks.map((entry) => {
-    const reward = byId.get(entry.id);
-    if (entry.rewarded || entry.progress !== reward.target) return entry;
-    pay(reward);
+    if (!dailyTaskDue(entry)) return entry;
+    pay(byId.get(entry.id));
     result.ids.push(entry.id);
     return { ...entry, rewarded: true };
   });
-  if (tasks.length === dailyCount && tasks.every((entry) => entry.rewarded)) {
+  if (dailyBonusDue(tasks)) {
     pay(dailyBonusReward);
     result.bonus = true;
     recordAchievementStat(world, 'dailyClears', 1n);

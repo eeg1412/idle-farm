@@ -10,7 +10,7 @@ import { canSpawnEstateSurprise } from '../game/estate-surprise.ts';
 import managerPortraits from '../content/manager-portraits.json' with { type: 'json' };
 import { compact } from './numbers.ts';
 import { getLocale, localeTypography, locales, onLocaleChange, setLocale, t } from '../i18n/index.ts';
-import { itemName } from '../i18n/game-text.ts';
+import { itemName, itemSubject } from '../i18n/game-text.ts';
 import { homeLabel, pageLabel } from '../i18n/nav-text.ts';
 import { drawLanguagePicker, languagePickerRows } from './language-picker.ts';
 import { createCenterConfirm } from './center-confirm.ts';
@@ -23,7 +23,7 @@ import { estateSurpriseAssetPaths } from './estate-surprise.ts';
 import { createLoadingTasks, loadWithDeadline } from './loading-tasks.ts';
 import { createLoadingScreen, openingAssetPaths } from './loading-screen.ts';
 import { assetUrl, normalizeAssetPath, reportAssetLoadFailure } from './asset-url.ts';
-import { renderProduction, renderWorkshop, openMappedLine, drawPlotChoices } from './production-pages.ts';
+import { renderProduction, renderWorkshop, openMappedLine, drawPlotChoices, capsuleDuration } from './production-pages.ts';
 import miningVisuals from '../content/mining-visuals.json' with { type: 'json' };
 import { renderResearch, researchReadyTabs, techArt } from './research-page.ts';
 import { mountResearchTree, productionTreeHeight } from './research-tree.ts';
@@ -634,7 +634,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   let pendingPageGuide;
   // Deep-button guide (page segment) of a task's 「前往」 or of a lesson: { taskId | lessonId, page,
   // chain: GuideStep[] (task-guide.ts), speaker: { role, gender, referenceRole }, gates,
-  // tip, tapped, placing }. Not saved; kept outside every rebuild.
+  // tip, tapped, placing, done }. Not saved; kept outside every rebuild.
   let taskGuide;
   // The lit control of the shown task guide: { rect, run, final, step, entry, control } in root coordinates.
   let taskGuideSpot;
@@ -644,9 +644,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   let lesson;
   // The current visit of a trigger scene (§4.4): { page, started, entryChecked, settledAt }.
   let sceneVisit;
-  // The save revision last seen by render(); a new one is a committed save (§4.2 checkpoint 2).
+  // The save revision and the drawn world last seen by render(): a new revision (a committed save)
+  // or a change outside the clock fields is a checkpoint of the shown scene (§4.2 checkpoint 2).
   let checkedRevision;
-  let commitCheckpoint = false;
+  let checkedWorld;
+  let worldCheckpoint = false;
+  // A closing line (§6.5) waiting for the draw's dialog to open and close (「研究一次」):
+  // { done, speaker, page, sawDialog, since }.
+  let guideClosing;
   // Set while a guide runs its lit control, so the map's own guard lets 「确认放置」 through.
   let guideRunning = false;
   // Lessons whose map or page segment ended this session other than by tapping the final step
@@ -4955,8 +4960,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           const card = panel(layer, left, top, span, height,
             item.selected ? palette.selection : palette.card, item.selected ? palette.green : palette.line, 9);
           card.label = 'selection-choice:' + item.id;
-          if (item.linePreview) lineArt(viewport, layer, item.linePreview, left + 8, top + 5, 32, 32);
-          else drawImage(layer, item.icon ?? item.id, left + 8, top + 5, 32, 32, false, false);
+          drawImage(layer, item.icon ?? item.id, left + 8, top + 5, 32, 32, false, false);
           const checkX = left + span - 27;
           const checkY = top + 8;
           panel(layer, checkX, checkY, 18, 18, item.selected ? palette.green : palette.cream,
@@ -5579,9 +5583,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // The manager has left: the banner's manager comes back and its sentence continues.
   function endTaskExplanation() {
     if (!taskTalk) return;
-    const { page, pageGuide, speaker, lesson: told } = taskTalk;
+    const { page, pageGuide, speaker, lesson: told, closing } = taskTalk;
     taskTalk = undefined;
     moveTaskBanner(page, false);
+    // A closing line (§6.5) ends the play: the page is usable again, no guide follows it.
+    if (closing) {
+      requestRender();
+      return;
+    }
     if (told) {
       lessonTold(told);
       requestRender();
@@ -5601,12 +5610,17 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   function newTaskGuide(fields) {
     // progress: the deepest step tapped so far (smallest index); the chain never goes back past it.
     // settled: an endable step was tapped, so ending without the final step is a normal end.
-    return { ...fields, gates: new Set(), tip: undefined, tapped: undefined, placing: false, progress: undefined, settled: false };
+    // done: the last tapped closing step (§6.5) { done, revision, final, trip, ok }; ok is judged
+    // once its action has ended (undefined until then).
+    return { ...fields, gates: new Set(), tip: undefined, tapped: undefined, placing: false, progress: undefined, settled: false,
+      done: undefined };
   }
 
   // Ends the deep-button guide and any lesson before it; the next build draws no overlay for them.
+  // A closing line waiting or being said goes with it (interruptions, §6.5).
   function endTaskGuide() {
     endLesson();
+    dropGuideClosing();
     if (!taskGuide && !taskGuideSpot) return;
     taskGuide = undefined;
     taskGuideSpot = undefined;
@@ -5702,7 +5716,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (!guide) return undefined;
     // 「选择位置」 takes the chain to the map's placement (§5.3); that trip is not a page change.
     const placingTrip = guide.placing && Boolean(pendingPlacement);
-    if ((guide.page !== current && !placingTrip) || intro || !world || status?.busy || navigationMenu || centerConfirm.active) {
+    // A tapped 「确认放置」 of a purchase task closes on whatever screen the placement ends on (§6.5).
+    const placedTrip = Boolean(guide.done?.trip && guide.done.ok === undefined);
+    if ((guide.page !== current && !placingTrip && !placedTrip) || intro || !world || status?.busy || navigationMenu ||
+        centerConfirm.active) {
       taskGuide = undefined;
       return undefined;
     }
@@ -5724,13 +5741,28 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const stalled = Boolean(rect && tapped && tapped.step === found.step && tapped.mark === found.entry.mark && tapped.rect &&
         near(tapped.rect.left, rect.left) && near(tapped.rect.top, rect.top) &&
         near(tapped.rect.right, rect.right) && near(tapped.rect.bottom, rect.bottom));
+    // §6.5: a tapped closing step succeeded when its action ended with a new save revision and its
+    // ring is not lit again in place (an opening step succeeded on the press, ok set at the tap).
+    const record = guide.done;
+    if (record && record.ok === undefined) record.ok = world.revision !== record.revision && !stalled;
+    // The final step ends the play once its action has ended: with the closing line when it
+    // succeeded, otherwise as before (no closing, not counted against the lesson).
+    if (record?.final) {
+      taskGuide = undefined;
+      if (record.ok) beginGuideClosing(record, guide.speaker);
+      return undefined;
+    }
     if (!rect || stalled || regressed) {
+      // A closing step that succeeded before the chain ran out (「接受」 with 「交付」 not
+      // available) ends normally, with its closing line (§6.5).
+      const closed = Boolean(record?.ok) && !stalled;
       // A lesson that ends here (no step on screen, at the start or after a tap, a tapped step that
       // did not move on, or one going back) did not finish by its final step: not offered again this session.
       // After an endable step (an order's 「接受」) the chain may end without its final step; that
       // counts as a normal end unless the tapped step stalled (§5.4, §6.4).
-      if (guide.lessonId && (stalled || !guide.settled)) failedLessons.add(guide.lessonId);
+      if (guide.lessonId && !closed && (stalled || !guide.settled)) failedLessons.add(guide.lessonId);
       taskGuide = undefined;
+      if (closed) beginGuideClosing(record, guide.speaker);
       return undefined;
     }
     const { entry } = found;
@@ -5745,8 +5777,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
 
   // A tap during the deep-button guide: inside the spotlight it runs the lit control; the final
-  // button ends the guide. Taps elsewhere do nothing. A lit slider takes its presses directly
-  // (guideSliderPress), so a tap on it adds nothing.
+  // button ends the guide (a closing one once its action has ended, §6.5). Taps elsewhere do
+  // nothing. A lit slider takes its presses directly (guideSliderPress), so a tap on it adds nothing.
   function taskGuideTap(at) {
     const spot = taskGuideSpot;
     const guide = taskGuide;
@@ -5757,17 +5789,99 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     guide.progress = Math.min(guide.progress ?? spot.step, spot.step);
     if (entry.endable) guide.settled = true;
     if (entry.gate) guide.gates.add(entry.mark);
+    // A closing step (§6.5) is recorded with the save revision at the press; an opening step
+    // (「留存数量」, 「出售庄园」 entry) succeeds on the press itself.
+    const opening = Boolean(entry.done?.open);
+    if (entry.done) {
+      guide.done = { done: entry.done, revision: world?.revision, final: spot.final, trip: Boolean(guide.placing),
+        ok: opening ? true : undefined };
+    }
+    // A final step with a closing line to judge keeps the play (held dim) until its action ends.
+    const judged = spot.final && entry.done && !opening;
     if (spot.final) {
-      taskGuide = undefined;
+      if (!judged) taskGuide = undefined;
       taskGuideSpot = undefined;
       // The farm-sale lesson ends on opening the sale page; its chain counts as done (§6.4).
       if (guide.lessonId === 'sellFarm') {
         queueMicrotask(() => { Promise.resolve(dispatch('finishPlayGuide', 'sellFarm')).catch(() => {}); });
       }
-    } else guide.tapped = { step: spot.step, mark: entry.mark, rect: { ...rect } };
+    }
+    if (!spot.final || judged) guide.tapped = { step: spot.step, mark: entry.mark, rect: { ...rect } };
     guideRunning = true;
     try { spot.run(); }
     finally { guideRunning = false; }
+    // An opening final step closes on what it opened: the farm-sale page or the reserve dialog (§6.5).
+    if (spot.final && opening) beginGuideClosing(guide.done, guide.speaker);
+    requestRender();
+  }
+
+  // §6.5: the play's speaker says the closing line of the step that succeeded; 「研究一次」 waits
+  // until the draw's dialogs have closed.
+  function beginGuideClosing(record, speaker) {
+    if (!record?.done || !speaker) return;
+    const closing = { done: record.done, speaker, page: current };
+    // The draw's result dialog opens only after its action returns, so the closing always waits
+    // to see a dialog first (sawDialog), then for it to close; see the ticker for no dialog at all.
+    if (record.done.afterDialog) guideClosing = { ...closing, sawDialog: Boolean(modal || pendingModal), since: performance.now() };
+    else startGuideClosing(closing);
+  }
+
+  // The closing line rises like a lesson's speaker (§6.5 step 1): on a page the banner's manager
+  // sinks first; on the estate map it rises as a map talk. A tap once typed lets it leave
+  // (endTaskExplanation). No line, no closing.
+  function startGuideClosing({ done, speaker }) {
+    if (!world || intro || taskTalk || lesson) return;
+    const { role, gender, referenceRole } = speaker;
+    const text = guideClosingLine(done, role, gender);
+    if (!text) return;
+    const page = current;
+    taskTalk = { page, closing: true, referenceRole,
+      session: createOnboardingSpeech({ role, gender, lines: [text] }) };
+    if (page !== homePage) moveTaskBanner(page, true);
+    coast = null;
+    focusIndex = -1;
+    requestRender();
+  }
+
+  // The closing line of `done` (§6.5 table), with {item} and {time} filled from the world as it is now.
+  function guideClosingLine(done, role, gender) {
+    if (done.tip === 'doneAssign') {
+      const { kind, slot, item } = done;
+      // The same name the line page shows for the assignment (蛋鸡, not 鸡蛋).
+      const params: any = { item: itemSubject(item) ?? itemName(item) };
+      const batch = assignedLine(kind, slot, item)?.batch;
+      if (batch?.id !== item) return playGuideTip('doneAssignWait', role, gender, params);
+      params.time = capsuleDuration(Math.max(1000, batch.end - world.clockMs));
+      return playGuideTip('doneAssign', role, gender, params);
+    }
+    if (done.tip === 'doneStart') {
+      const active = world.expedition?.active;
+      if (!active) return null;
+      return playGuideTip('doneStart', role, gender, { time: capsuleDuration(Math.max(1000, active.endMs - world.clockMs)) });
+    }
+    return playGuideTip(done.tip, role, gender, {});
+  }
+
+  // The line an assignment's closing speaks of: the chain's line, or for a line bought just now
+  // (slot null) the line of that kind on the item with the latest batch start.
+  function assignedLine(kind, slot, item) {
+    const lines = world.facilities?.[kind] ?? world.stations?.[kind] ?? [];
+    if (slot != null) return lines[slot];
+    let best;
+    for (const line of lines) {
+      if (line.recipe !== item && line.batch?.id !== item) continue;
+      if (!best || (line.batch?.start ?? -Infinity) >= (best.batch?.start ?? -Infinity)) best = line;
+    }
+    return best;
+  }
+
+  // A closing line waiting or said ends at once (page change, offline opening, update, load).
+  function dropGuideClosing() {
+    guideClosing = undefined;
+    if (!taskTalk?.closing) return;
+    const { page } = taskTalk;
+    taskTalk = undefined;
+    moveTaskBanner(page, false);
     requestRender();
   }
 
@@ -5852,11 +5966,21 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       bannerPage = undefined;
       bannerFade = bannerFadeTarget = 0;
     }
+    // 「研究一次」's closing line comes once the draw's dialogs have closed; leaving the page drops it (§6.5).
+    if (guideClosing) {
+      if (guideClosing.page !== current || intro) guideClosing = undefined;
+      else if (modal || pendingModal) guideClosing.sawDialog = true;
+      else if (guideClosing.sawDialog && !waiting && !taskTalk) {
+        const closing = guideClosing;
+        guideClosing = undefined;
+        startGuideClosing(closing);
+      }
+    }
     startPageGuide();
     // A telling without lines ends at once instead of leaving an empty overlay.
     if (overlaySession()?.finished) onboardingFinished();
     const introShown = Boolean(intro && (intro.stage === 'taskPage' ? current === '任务' : current === homePage && estateMap));
-    const session = overlaySession();
+    let session = overlaySession();
     taskGuideSpot = undefined;
     if (!introShown && !session) {
       if (lesson?.stage === 'map') {
@@ -5866,24 +5990,28 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       // The deep-button guide: dim and a lit ring with its arrow, and beside it the speaker's
       // portrait and line (guided play §6.3).
       const guide = taskGuideSpotlight();
-      if (!guide) return;
-      const lit = guide.rect && taskGuide?.tip;
-      onboardingMount = mountOnboardingOverlay(root, {
-        width: frame.width, height: frame.height,
-        insetTop: layout.inset.top + 50, insetLeft: layout.inset.left, insetRight: layout.inset.right,
-        insetBottom: layout.inset.bottom,
-        spotlight: guide.rect, dim: 0.55, avoid: guide.avoid,
-        tip: lit ? guideTipOptions(taskGuide.speaker, taskGuide.tip.state) : undefined,
-        caption: managerCaption,
-        colors: { dim: palette.dark, card: palette.card, border: palette.border, ring: 0xfff0a9, arrow: palette.gold, arrowStroke: 0x76502a },
-        onTap: onboardingTap, markDirty,
-      });
-      // A lit slider takes presses inside its ring (drag or tap), as on the page.
-      onboardingMount.layer.on('pointerdown', guideSliderPress);
-      // The overlay owns every tap; keyboard input does not reach the page's controls.
-      controls = [];
-      focusIndex = -1;
-      return;
+      if (guide) {
+        const lit = guide.rect && taskGuide?.tip;
+        onboardingMount = mountOnboardingOverlay(root, {
+          width: frame.width, height: frame.height,
+          insetTop: layout.inset.top + 50, insetLeft: layout.inset.left, insetRight: layout.inset.right,
+          insetBottom: layout.inset.bottom,
+          spotlight: guide.rect, dim: 0.55, avoid: guide.avoid,
+          tip: lit ? guideTipOptions(taskGuide.speaker, taskGuide.tip.state) : undefined,
+          caption: managerCaption,
+          colors: { dim: palette.dark, card: palette.card, border: palette.border, ring: 0xfff0a9, arrow: palette.gold, arrowStroke: 0x76502a },
+          onTap: onboardingTap, markDirty,
+        });
+        // A lit slider takes presses inside its ring (drag or tap), as on the page.
+        onboardingMount.layer.on('pointerdown', guideSliderPress);
+        // The overlay owns every tap; keyboard input does not reach the page's controls.
+        controls = [];
+        focusIndex = -1;
+        return;
+      }
+      // The step just judged may have started its closing line (§6.5): it is drawn in this build.
+      session = overlaySession();
+      if (!session) return;
     }
     let spotlight;
     let introTip;
@@ -5960,27 +6088,36 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
 
   // §4.3: nothing else is telling or guiding, the introduction is done and no action is running.
   function lessonIdle() {
+    // A closing line waiting for its dialogs (§6.5) still belongs to the play that ended.
     return Boolean(world && world.introPending === false && !intro && !taskTalk && !taskGuide && !pendingPageGuide &&
-      !lesson && !offlineOpening && !waiting && !building && !document.hidden && !onboardingShown());
+      !lesson && !guideClosing && !offlineOpening && !waiting && !building && !document.hidden && !onboardingShown());
+  }
+
+  // Whether render() compares the drawn worlds for checkpoint 2 (§4.2): only while the shown scene's
+  // visit had its entry check and has no lesson yet; other states clear the checkpoint anyway.
+  function lessonWatching() {
+    return Boolean(sceneVisit && sceneVisit.page === current && sceneVisit.entryChecked && !sceneVisit.started &&
+      !worldCheckpoint);
   }
 
   // Called every frame: tracks the visit of the current scene and runs its checkpoints (§4.2):
-  // once the scene has been settled (drawers still, no press) for 1 second after the visit began,
-  // and after every committed save while the scene stays shown. At most one lesson per visit (§4.4).
+  // once the scene has been settled (drawers still, no press) for 0.3 seconds after the visit began,
+  // and whenever the drawn world changes (a committed save, a completion, a new order...) while the
+  // scene stays shown. At most one lesson per visit (§4.4).
   function syncLessonVisit(now) {
     if (!world || status?.busy) return;
     // A visit is one stay on a page or on the map; dialogs and chats opened there do not start another.
     if (sceneVisit?.page !== current) {
       sceneVisit = { page: current, started: false, entryChecked: false, settledAt: undefined };
-      commitCheckpoint = false;
+      worldCheckpoint = false;
     }
     if (sceneVisit.started) {
-      commitCheckpoint = false;
+      worldCheckpoint = false;
       return;
     }
     if (lessonScene() !== current) {
       sceneVisit.settledAt = undefined;
-      commitCheckpoint = false;
+      worldCheckpoint = false;
       return;
     }
     if (!lessonIdle() || drawerMoving() || leavingDrawers.length || pressedPointer !== null) {
@@ -5989,12 +6126,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     }
     sceneVisit.settledAt ??= now;
     if (!sceneVisit.entryChecked) {
-      if (now - sceneVisit.settledAt < 1000) return;
+      // §4.2 checkpoint 1: 0.3 seconds settled.
+      if (now - sceneVisit.settledAt < 300) return;
       sceneVisit.entryChecked = true;
-      commitCheckpoint = false;
+      worldCheckpoint = false;
       runLessonCheckpoint();
-    } else if (commitCheckpoint) {
-      commitCheckpoint = false;
+    } else if (worldCheckpoint) {
+      worldCheckpoint = false;
       runLessonCheckpoint();
     }
   }
@@ -7583,6 +7721,12 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       const asked = taskTalk.session;
       if (asked.phase === 'speak' && asked.line && asked.shown >= asked.line.glyphs.length) requestRender();
     }
+    // 「研究一次」 whose draw opened no dialog within 1 second (§6.5): its closing line follows the usual
+    // conditions from the next build on (drawOnboarding runs only on rebuilds).
+    if (guideClosing && !guideClosing.sawDialog && now - guideClosing.since > 1000) {
+      guideClosing.sawDialog = true;
+      requestRender();
+    }
     // A guide held for the trip to the placement panel never stays dim when the placement does not
     // begin (the map could not be reached): it ends like a chain with no step on screen.
     if (taskGuide?.placing && pendingPlacement && now - (taskGuide.placingSince ?? now) > 3000) {
@@ -7752,7 +7896,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     lesson = undefined;
     sceneVisit = undefined;
     checkedRevision = undefined;
-    commitCheckpoint = false;
+    checkedWorld = undefined;
+    worldCheckpoint = false;
+    // A closing line waiting or said is not carried into the replaced world (§6.5).
+    guideClosing = undefined;
     guideRunning = false;
     failedLessons.clear();
     managerConversations.clear();
@@ -7856,10 +8003,20 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       yieldCheckedAt = yieldNow;
       world = nextWorld;
       status = nextStatus;
-      // A new save revision is a committed save: guided play checks its scene again (§4.2).
-      if (world && !status?.busy && world.revision !== checkedRevision) {
-        if (checkedRevision !== undefined) commitCheckpoint = true;
-        checkedRevision = world.revision;
+      // Guided play checks its scene again whenever the drawn world changes (§4.2 checkpoint 2): a
+      // new save revision (a committed save), or projected data that differ outside the clock fields
+      // (a completion, a new order, a new day) before any save. It compares against the world it
+      // checked last, independent of the rebuild test above (the bare map's homeKey skips that),
+      // and only while a checkpoint can follow; projections share their unchanged parts by reference.
+      if (world && !status?.busy) {
+        if (world.revision !== checkedRevision) {
+          if (checkedRevision !== undefined) worldCheckpoint = true;
+          checkedRevision = world.revision;
+        } else if (checkedWorld && checkedWorld !== world && lessonWatching() &&
+            !sameState(world, checkedWorld, clockOnlyFields)) {
+          worldCheckpoint = true;
+        }
+        checkedWorld = world;
       }
       if (deferredOffline && (!world || !deferredOffline.options.available(world))) deferredOffline = undefined;
       // A lost save or a failed settlement must expose the recovery controls, even

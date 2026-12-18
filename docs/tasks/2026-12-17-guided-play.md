@@ -94,8 +94,8 @@
 
 ### 4.2 检查点
 
-1. 进入触发场景，抽屉收起或展开动画结束，无按下中的指针，持续 1 秒后。
-2. 停留在触发场景期间，每次存档事务提交后（完工、订单生成、换日、发车、远征返程、解锁等）。
+1. 进入触发场景，抽屉收起或展开动画结束，无按下中的指针，持续 0.3 秒后。
+2. 停留在触发场景期间，画面所用的世界数据变化时（完工、订单生成、换日、远征返程等，以及每次存档事务提交）。判定读取画面每秒推算的世界数据，不等待存档。只有时钟字段（`clockMs`、`wallAnchorMs`）、存档修订号与按墙钟更新的地图气球木匣数据（`estateSurprise`）不同的数据不算变化。
 
 ### 4.3 空闲条件
 
@@ -134,7 +134,7 @@
 - 每一环都显示小气泡台词，台词键见各模板表，文字见 §9。
 - 课的地图段先圈出目标建筑（台词键 `building`），点按后打开该页面，再进入页面段。任务「前往」直接从页面段开始。
 - 链中按钮打开的确认弹窗，其确认按钮是链的一环。
-- 链的最终按钮动作成功后，演出结束，页面恢复可操作。
+- 链的最终按钮动作成功后，讲解者说收尾句（§6.5），之后演出结束，页面恢复可操作。
 
 ### 5.2 安排生产
 
@@ -193,7 +193,7 @@
 
 订单卡缩小视图只在订单详情里显示这些按钮。按 §5.1 从画面上最深的一环开始：常规视图直接圈卡上按钮，缩小视图先圈订单卡。
 
-「接受」成功后「交付」不可用时，链结束，课未完成；备齐货后订单课再次触发并跳过询问。「接受」为可停点：点按过它之后链因没有可圈的环或退回更浅的环而结束时，按正常结束处理，不计入 §6.4 的本次启动不再触发。
+「接受」成功后「交付」不可用时，链结束，课未完成；备齐货后订单课再次触发并跳过询问。「接受」为可停点：点按过它之后链因没有可圈的环或退回更浅的环而结束时，按正常结束处理，不计入 §6.4 的本次启动不再触发；「接受」成功后链因此结束时，讲解者说收尾句 `doneAccept`（§6.5）。「接受」后「交付」可用、链继续时，交付成功后说 `doneDeliver`。
 
 ### 5.5 升级
 
@@ -393,7 +393,7 @@ orderPlan、firstGift、firstReturnGift、firstSurprise、newFarm。研究类任
 
 | 情况 | 结果 |
 |---|---|
-| 最终按钮动作成功 | 演出结束。完成与否按 §3.2，`sellFarm` 此时写入 `done` |
+| 最终按钮动作成功 | 讲解者说收尾句（§6.5），之后演出结束。完成与否按 §3.2，`sellFarm` 此时写入 `done` |
 | 链中没有任何一环在画面上（按钮禁用、弹窗关闭、订单过期或撤回、货被卖掉、自动选地无位等） | 立即结束，不留暗幕 |
 | 点按亮圈后该动作结束（含失败提示），圈出的仍是同一环 | 立即结束，不留暗幕。进度条一环的拖动与点按不适用 |
 | 地图段取不到目标建筑的范围 | 立即结束，不留暗幕 |
@@ -415,6 +415,61 @@ orderPlan、firstGift、firstReturnGift、firstSurprise、newFarm。研究类任
 
 金额按现行 `coinScale` 5 与未打折价格计；已领过该任务的账户不再返还。
 
+### 6.5 收尾
+
+课的页面段与任务「前往」的页面段共用本节。
+
+起点：链中带收尾键（§15.5 `done`）的一环被点按，且其动作成功 → 经过：
+
+1. 本次演出的讲解者从画布底部中间升起，画面以 0.55 不透明度压暗，头顶气泡逐字说收尾句。在页面上时，顶部横幅管理员先下沉，规则同 §6.1 第 1 步。
+2. 打字中点按补全；补全后点按，讲解者退下，取消压暗，横幅管理员升回。
+
+→ 终点：演出结束，页面恢复可操作。
+
+**动作成功的判定**
+
+| 环的类别 | 成功条件 |
+|---|---|
+| 提交类（除下行外的全部收尾环） | 点按后该动作结束时，世界的存档修订号与点按时不同，且未出现 §6.4「点按后仍圈同一环」 |
+| 打开类：「留存数量」、「出售庄园」入口 | 点按即成功 |
+
+**出现时机**
+
+- 动作结束后立即出现，不等弹窗关闭；动作结束后打开的弹窗留在压暗层下方。
+- 「研究一次」例外：等抽取结果弹窗关闭后出现。
+- 「出售庄园」入口：在打开的出售庄园页上出现；「留存数量」：在打开的留存面板上方出现。
+- 单独的购买任务以「确认放置」结束：在放置完成后所在的画面出现。
+- 带收尾键的环成功之后，链因没有可圈的环或退回更浅的环而结束，同样按成功结束并说收尾句（例：「接受」后「交付」不可用）。
+
+**不说收尾的情况**
+
+- 动作失败、链在带收尾键的环成功之前结束：按 §6.4 结束，不说收尾。
+- 等待出现期间或收尾期间发生 §6.4 所列的页面切换、离线开屏、版本更新确认窗、读档、导入、重建世界：收尾立即消失，不补说。
+
+**收尾键与参数**
+
+| 最后成功的环 | 键 | 参数 |
+|---|---|---|
+| 安排生产的目标品项或「改吧」，目标产线已开批 | `doneAssign` | `{item}` 目标品项名；`{time}` 该批剩余时间 |
+| 同上，目标产线未开批（材料不足等待） | `doneAssignWait` | `{item}` |
+| 单独购买任务的「确认放置」 | `doneBuy` | — |
+| 升级「确认升级」 | `doneUpgrade` | — |
+| 订单「接受」 | `doneAccept` | — |
+| 订单「立即交付」「交付」 | `doneDeliver` | — |
+| 胶囊加速弹窗「加速」 | `doneAccelerate` | — |
+| 远征出发确认 | `doneStart` | `{time}` 商队剩余时间 |
+| 「领取奖励」 | `doneClaim` | — |
+| 「确认卖出」 | `doneSell` | — |
+| 仓库「确认出售」（含行情出售） | `doneSale` | — |
+| 「留存数量」 | `doneReserve` | — |
+| 经营改良「确认升级」 | `doneTech` | — |
+| 「研究一次」 | `doneDraw` | — |
+| 「出售庄园」入口 | `doneSellFarmEntry` | — |
+
+- 目标产线：链给出产线序号时取该产线；先购买时（序号未定）取该类中品项为目标品项、开批时刻最晚的产线。该产线有批次且批次品项为目标品项时为「已开批」。
+- `{time}` 取收尾出现时刻的剩余毫秒，不足 1 秒按 1 秒，格式沿用胶囊加速时长（`production-pages.ts` 的 `capsuleDuration`）。
+- 收尾句的讲解者、头像与小气泡相同：课为 §4.6 选定的讲解者，任务为 §7 第 2 步选定的讲解者。
+
 ## 7. 与任务「前往」合并
 
 起点：任务页点按入门主线或产业支线的「前往…」「前往出货」「前往研究」 → 经过：
@@ -422,6 +477,7 @@ orderPlan、firstGift、firstReturnGift、firstSurprise、newFarm。研究类任
 1. 到达目标页后，按[前往演出](../ui/pages/tasks.md#前往演出)：横幅管理员隐藏，讲解者升起，逐字讲该任务在本页的动态指导，讲完退下。动态指导文字与各分支（金币不足去仓库、品项未解锁去研究等）不变。
 2. 讲解者为目标页岗位的当班角色。使用胶囊加速模板时，讲解者为任务岗位的当班角色。
 3. 讲完后，该任务在本页对应 §5 的模板时进入页面段，亮圈与小气泡规则同 §6.3，台词与头像取第 2 步选定的讲解者。不对应模板时（§5.14）无亮圈。
+4. 页面段带收尾键的环成功后，同一讲解者说收尾句（§6.5）。任务因该动作达成时，到账提示与收尾句同时显示。
 
 → 终点：同 §6.4。
 
@@ -449,7 +505,8 @@ orderPlan、firstGift、firstReturnGift、firstSurprise、newFarm。研究类任
 
 - 询问句、引导句各一句，不超过 24 全角。询问句以问句结尾，说明玩家眼前的情况；引导句说去哪里。
 - 小气泡台词的固定部分不超过 12 全角，代入名称后不超过 2 行。按钮名用「」原样引用界面文字。
-- 不解释机制、公式、异常原因。占位符：`{action}` 安排按钮文字、`{item}` 品项名、`{buy}` 购买按钮文字、`{building}` 建筑名（沿用导航页名）、`{place}` 胶囊加速类别名（沿用 `production.capsuleCategory`）。
+- 收尾句（§6.5）一句，固定部分不超过 22 全角：先肯定玩家做对了，再说接下来会发生什么；需要等待时说等多久、等完会怎样。
+- 不解释机制、公式、异常原因。占位符：`{action}` 安排按钮文字、`{item}` 品项名、`{buy}` 购买按钮文字、`{building}` 建筑名（沿用导航页名）、`{place}` 胶囊加速类别名（沿用 `production.capsuleCategory`）、`{time}` 剩余时间（§6.5）。
 - 管理员按[管理员性格](../npc-personalities.md)分男女两版。机器人一套，男女外观共用，程序式语气。
 - 词条放在新增的 `src/locales/<语言>/playGuide.ts`，按 [farm-i18n-text](../../.agents/skills/farm-i18n-text/SKILL.md) 写用途与上限注释并翻译到全部语言。下表为 zh-CN 定稿。
 
@@ -634,6 +691,42 @@ orderPlan、firstGift、firstReturnGift、firstSurprise、newFarm。研究类任
 |---|---|---|---|
 | `sellFarmEntry` | 在这里，先看看能换多少。 | 点这里，先看看报价。 | 请点「出售庄园」。 |
 
+### 9.5 收尾句
+
+**生产六岗**
+
+| 角色 | `doneAssign` | `doneAssignWait` | `doneBuy` | `doneUpgrade` |
+|---|---|---|---|---|
+| 莉芙 | 种下啦！「{item}」{time}后就能收，会自己进仓库。 | 「{item}」排上了，材料一到就开工。 | 新地有了！记得给它安排点什么。 | 升好啦，以后收成会更多。 |
+| 芮可 | 行了。「{item}」{time}后收，自动进仓库。 | 排上了，材料齐了就开工。 | 地有了，别让它空着。 | 升了，产量涨了。 |
+| 芮塔 | 开工！「{item}」{time}后出货，材料够就一直做。 | 排上了，材料一齐马上开工。 | 新工位到手，快排上活！ | 升好了，干活更猛了。 |
+| 柯斐 | 做得好。「{item}」{time}后出炉，材料够会接着做。 | 排好了，材料备齐它就自己开工。 | 新工位好了，接下来给它安排配方吧。 | 升好了，产量会更多。 |
+| 塞菈 | 开工了。「{item}」{time}后完成，材料够会接着做。 | 排好了，材料齐了就开工。 | 新工位收拾好了，安排配方吧。 | 升好了，做得更多了。 |
+| 诺铎 | 不错。「{item}」{time}后出货，料够就一直做。 | 排上了，料一齐就动手。 | 新工位到了，别闲着，排上活。 | 升好了，有长进。 |
+| 米绒 | 好耶！「{item}」{time}后就有收获啦！ | 排好啦！东西一齐就开始！ | 新家建好啦！快让小家伙们住进来！ | 升级啦！能产更多啦！ |
+| 塔珀 | 不错不错。「{item}」{time}后有收获，慢慢等。 | 排上了，东西齐了自己会开始。 | 建好了，不急，给它安排上就行。 | 升好了，产量多了点。 |
+| 缇澜 | 下水了！「{item}」{time}后就能捞！ | 排上了，一齐就开工！ | 新鱼塘挖好了，冲，放鱼去！ | 升级完成，漂亮！ |
+| 泊恩 | 好，下水了。「{item}」{time}后收网。 | 排上了，东西齐了就开工。 | 鱼塘修好了，该放鱼苗了。 | 升好了，稳了。 |
+| 诺珥 | ……开挖了。「{item}」，{time}。 | ……排上了。齐了就开工。 | ……建好了。安排开采吧。 | ……升好了。 |
+| 赛穆 | 已开工。「{item}」预计{time}后产出，自动入库。 | 已排产，材料齐备后自动开工。 | 矿洞已建成，下一步：安排开采。 | 升级完成，产量已提升。 |
+| 机器人 | 生产已开始。「{item}」预计{time}后完成，自动入库。 | 已排产。材料齐备后自动开工。 | 产线已建成。下一步：安排生产。 | 升级完成。产量已提升。 |
+
+**其他岗位**
+
+| 键 | 女 | 男 | 机器人 |
+|---|---|---|---|
+| `doneAccept`（订单：茜梨／奥林） | 接了。货齐了再来交，别忘了。 | 接下了，货备齐后再来交付吧。 | 订单已接受。备齐货物后请交付。 |
+| `doneDeliver`（订单） | 交了，报酬到手！ | 交付完成，报酬已经到账了。 | 交付完成。报酬已入账。 |
+| `doneAccelerate`（任务：露斐／维诺） | 快进好啦，产线一下往前赶了一截！ | 加速完成，产线已向前推进。 | 加速完成。产线已快进。 |
+| `doneStart`（行脚商：赛琳／洛缇） | 出发啦！{time}后回来，记得来领货款！ | 上路了，{time}后回来，到时来数钱。 | 商队已出发。预计{time}后返程。 |
+| `doneClaim`（行脚商） | 货款到手，下回再跑一趟！ | 钱到手了，数清楚。 | 货款已入账。 |
+| `doneSell`（行脚商） | 成交！下次有货还卖我。 | 成交，合作愉快。 | 交易完成。 |
+| `doneSale`（仓库：薇珀／米昂） | 卖掉了，金币已入账。 | 卖、卖掉了……金币到账了。 | 出售完成。金币已入账。 |
+| `doneReserve`（仓库） | 在这输入要留几件。 | 在、在这里输入要留几件…… | 请输入留存件数。 |
+| `doneTech`（研发：芙缇／伊珞） | 改良完成！已经生效啦！ | 改良已生效。 | 改良已生效。 |
+| `doneDraw`（研发） | 结果都记下啦！点数够了再来抽！ | 研究结果已记录，攒够点数可以再研究。 | 研究结果已记录。 |
+| `doneSellFarmEntry`（庄园：瑟菈／斐洛） | 能换多少都写在这里，请想好了再决定。 | 报价都在这儿，慢慢想，不急。 | 报价已显示。请确认后决定。 |
+
 ## 10. 任务楼气泡与任务奖励
 
 ### 10.1 delegationTech 奖励
@@ -649,6 +742,14 @@ orderPlan、firstGift、firstReturnGift、firstSurprise、newFarm。研究类任
 - 新手开场第 1 步改为「任务楼保持可见」；第 3 步任务楼亮圈增加小气泡，台词取 `building`（`{building}` 为任务），讲解者为开场讲解者。
 - 行脚商气泡及其他建筑屋顶提醒灯不变。
 
+### 10.3 任务完成即时到账
+
+- 画面推算的世界越过完工、订单生成尝试、远征返程或挑战冷却结束的时刻，或跨过日界时，检查是否有已达成、尚未发奖的入门主线、产业支线任务、成就或每日任务（含全清奖励）。有时立即执行一次前台保存，奖励在该保存中发放，到账提示随之显示。
+- 检查只在上述时刻进行，其余每秒画面刷新不检查。
+- 保存队列中已有待执行的操作或保存时，不另加保存，下一次画面刷新时再检查；该检查持续到奖励发放为止。
+- 判定与发奖使用同一条件：游戏层提供只读函数，返回「此刻执行 `settleTaskRewards` 与 `settleDailyTasks` 是否会发出任何奖励」，不修改世界。
+- 奖励只在保存成功后到账，与现行相同；5 秒自动保存的间隔不变。
+
 ## 11. 现行行为的变更
 
 | 项 | 现行 | 本式样 |
@@ -663,6 +764,10 @@ orderPlan、firstGift、firstReturnGift、firstSurprise、newFarm。研究类任
 | firstTech | 圈第一个当前可升级的节点 | 依次圈「经营改良」页签、「可升级」复选按钮、代管时长节点、「确认升级」 |
 | delegationTech 奖励 | 12,000 金币、500 普通研发点 | 12,000 金币、15 高级研发点、500 普通研发点（§10.1） |
 | 任务楼当前任务气泡 | 显示 | 删除 |
+| 亮圈链走完 | 链结束，没有下文 | 讲解者说收尾句（§6.5） |
+| 课的停留检查点 | 存档事务提交后 | 画面数据变化时（§4.2） |
+| 进入场景后的等待 | 1 秒 | 0.3 秒 |
+| 完工达成的任务奖励 | 下一次保存时到账（最多晚 5 秒） | 完工时立即保存并到账（§10.3） |
 
 ## 12. 为使目标成立而补齐的环节
 
@@ -686,6 +791,10 @@ orderPlan、firstGift、firstReturnGift、firstSurprise、newFarm。研究类任
 | 旧档 | 缺字段按空数组读取，完成判定用已有统计，不提升 `schemaVersion` |
 | 升级课过早出现 | 首次出货（`stats.sold ≥ 1`）后才触发 |
 | 料坊、工房没有材料时教开工 | 触发条件要求一批材料可用 |
+| 做完最后一步不知道接下来怎样 | 收尾句肯定玩家并说明接下来会发生什么，需要等待时给出剩余时间（§6.5） |
+| 收尾句与失败提示同时出现 | 动作失败不说收尾 |
+| 研究抽取结果被收尾挡住 | 「研究一次」的收尾等结果弹窗关闭后出现 |
+| 条件满足后要等存档才询问、任务奖励晚到 | 课按画面数据检查；完工达成的任务立即保存发奖（§4.2、§10.3） |
 
 ## 13. 需同步的长期文档
 
@@ -697,6 +806,9 @@ orderPlan、firstGift、firstReturnGift、firstSurprise、newFarm。研究类任
 | [AGENTS.md](../../AGENTS.md) | 任务与成就的高级点由「只有 `collection200` 500 与 `runs5` 200」改为加上 delegationTech 15 |
 | [多语言](../i18n.md) | 新增 `playGuide` 分类 |
 | `src/view/task-guide.ts` 注释所引规则 | 链定义迁入动作模板 |
+| [性能规约](../performance.md) §4 | 5 秒保存之外，完工等时刻发现未发奖的已达成任务时立即保存一次（§10.3） |
+| [游戏设计](../game-design.md) A01 | 「第一次收成」奖励在完工时到账 |
+| [任务页](../ui/pages/tasks.md)、[庄园首页](../ui/pages/estate.md) | 收尾句；检查点与 0.3 秒等待 |
 
 ## 14. 验收用例
 
@@ -731,6 +843,13 @@ orderPlan、firstGift、firstReturnGift、firstSurprise、newFarm。研究类任
 | PG25 | 旧档 `taskRewards` 含 firstExpedition，`expeditions` 统计为 0 | 远征课不触发 |
 | PG26 | 页面段点按亮圈的按钮，动作因条件变化失败 | 演出立即结束，页面恢复可操作；该课之后满足条件时再次触发 |
 | PG27 | 地图段目标建筑取不到范围 | 演出立即结束，地图恢复可操作 |
+| PG28 | 农业课点小麦 | 播种成功后讲解者升起说 `doneAssign`，`{time}` 为该田剩余时间；点按后退下，页面可操作 |
+| PG29 | 订单课「接受」后「交付」不可用 | 讲解者说 `doneAccept`；之后备齐货时跳过询问，直接圈「交付」，交付后说 `doneDeliver` |
+| PG30 | 「确认升级」时金币已被花掉，升级失败 | 不说收尾，演出立即结束 |
+| PG31 | 研究课「研究一次」 | 抽取结果弹窗照常显示；关闭后讲解者说 `doneDraw` |
+| PG32 | 任务 firstSale「前往」走完「确认出售」 | 仓库当班角色说 `doneSale`；firstSale 的到账提示同时显示 |
+| PG33 | 停在大地图上，田地首批完工 | firstHarvest 的到账提示与金币增加在完工的同一秒出现；同时满足料坊课条件时，料坊管理员随即询问，不等 5 秒保存 |
+| PG34 | 从田地页回到大地图 | 抽屉停稳 0.3 秒后开始检查；期间按着屏幕或拖动地图时重新计时 |
 
 ## 15. 实装分工与冻结接口
 
@@ -749,6 +868,27 @@ orderPlan、firstGift、firstReturnGift、firstSurprise、newFarm。研究类任
 | `guide_docs` | §13 长期文档与经济准则 | `docs/ui/pages/estate.md`、`docs/ui/pages/tasks.md`、`docs/game-design.md`、`docs/i18n.md`、`docs/economy-guidelines.md`、`AGENTS.md` |
 
 项目经理负责本式样、`docs/feedback-checklist.md`、翻译任务文档与最终编译。
+
+收尾与时机一轮（§4.2、§6.5、§9.5、§10.3）的分工：
+
+| 代理 | 目标 | 可编辑文件 |
+|---|---|---|
+| `close_text` | §9.5 zh-CN 收尾句；翻译任务文档补收尾键 | `src/locales/zh-CN/playGuide.ts`、`docs/tasks/2026-12-17-guided-play-i18n.md` |
+| `close_chains` | 链的 `done` 字段与用例 | `src/view/task-guide.ts`、`tests/play-guide-chains.test.js` |
+| `close_flow` | 收尾演出、成功判定、0.3 秒、画面数据检查点 | `src/view/canvas-ui.ts` |
+| `instant_settle` | §10.3 即时到账 | `src/game/objectives.ts`、`src/game/daily-tasks.ts`（各只加只读判定函数并让结算复用同一条件）、`src/main.ts`（只改 `paint` 与检查调度）、`tests/instant-settle.test.js`（新建） |
+| `close_docs` | §13 新增三行 | `docs/performance.md`、`docs/game-design.md`、`docs/ui/pages/tasks.md`、`docs/ui/pages/estate.md` |
+
+### 15.7 即时到账接口
+
+```ts
+// src/game/objectives.ts
+export function hasUnsettledTaskRewards(world): boolean; // settleTaskRewards(world) 此刻会发出任何任务或成就奖励时为 true；不修改 world
+// src/game/daily-tasks.ts
+export function hasUnsettledDailyTasks(world): boolean;  // settleDailyTasks(world) 此刻会发出任何每日任务或全清奖励时为 true；不修改 world
+```
+
+两函数与对应结算函数共用同一达成条件；用例断言结算后两函数返回 false。
 
 ### 15.2 游戏层 `src/game/play-guides.ts`
 
@@ -796,7 +936,8 @@ export function playGuideDeclineText(lessonId): { title, body, cancel, confirm }
 - `talkKey`：`field`、`processing`、`research`、`refining`、`ordersAccept`、`ordersDeliver`、`upgrade`、`livestock`、`fish`、`mine`、`capsule`、`expeditionStart`、`expeditionClaim`、`merchantTrade`、`market`、`tech`、`sellFarm`。订单课 `step` 为 `accept` 时取 `ordersAccept`，否则 `ordersDeliver`；远征课按 `step` 取。
 - `role` 为岗位 ID（`tasks`、`estate`、`field`、`livestock`、`fish`、`mine`、`processing`、`refining`、`warehouse`、`research`、`merchant`、`orders`）或 `robot`；`gender` 为 `female`／`male`。
 - 各岗位的 `tipKey`：生产六岗 `building`、`open`、`assign`、`filterAll`、`choice`、`confirmPlan`、`buy`、`pick`、`place`、`upgrade`、`confirmUpgrade`；`orders` 为 `building`、`openOrder`、`deliverNow`、`deliver`、`accept`；`tasks` 为 `building`、`accelerate`、`confirmAccelerate`；`merchant` 为 `building` 与 §9.4 行脚商表各键；`warehouse` 为 `building` 与 §9.4 仓库表各键；`research` 为 `building`、§9.4 研究表各键与 `tabResearch`、`drawOne`；`estate` 为 `building`、`sellFarmEntry`；`robot` 含以上全部键。
-- 占位符：`{action}`、`{item}`、`{buy}`、`{building}`、`{place}`、`{lesson}`。
+- 收尾键（§9.5）同样放在 `tips` 下：生产六岗加 `doneAssign`、`doneAssignWait`、`doneBuy`、`doneUpgrade`；`orders` 加 `doneAccept`、`doneDeliver`；`tasks` 加 `doneAccelerate`；`merchant` 加 `doneStart`、`doneClaim`、`doneSell`；`warehouse` 加 `doneSale`、`doneReserve`；`research` 加 `doneTech`、`doneDraw`；`estate` 加 `doneSellFarmEntry`；`robot` 含以上全部 15 键。取词沿用 `playGuideTip`。
+- 占位符：`{action}`、`{item}`、`{buy}`、`{building}`、`{place}`、`{lesson}`、`{time}`。
 
 语言包 `playGuide` 结构：
 
@@ -847,7 +988,12 @@ export default {
 ### 15.5 链 `src/view/task-guide.ts`
 
 ```ts
-// GuideStep：{ mark, tip, params?, slider?, gate?, endable? }；数组从最终按钮到最浅一环，规则同现行。
+// GuideStep：{ mark, tip, params?, slider?, gate?, endable?, done? }；数组从最终按钮到最浅一环，规则同现行。
+// done：§6.5 收尾。{ tip, kind?, slot?, item?, open?, afterDialog? }
+//   tip：收尾键（doneAssign 等）。安排生产的环给 tip:'doneAssign' 与 kind、slot（先购买时为 null）、item；
+//   界面在收尾出现时按目标产线是否已开批取 doneAssign 或 doneAssignWait，并代入 {item}、{time}。
+//   doneStart 的 {time} 由界面取 world.expedition.active.endMs − clockMs。
+//   open:true 为打开类（「留存数量」「出售庄园」入口，点按即成功）；afterDialog:true 为「研究一次」（结果弹窗关闭后出现）。
 export function taskGuideChain(world, taskId, page, focus = {}): GuideStep[] | null;
 export function lessonGuideChain(world, lessonId, target, page): GuideStep[] | null;
 export function lessonRole(lessonId): string; // 引导岗位，capsule 为 'tasks'
@@ -861,6 +1007,7 @@ export function taskGuideRole(taskId, page): string; // §7 第 2 步讲解岗�
 - `params` 已代入显示文字（品项名、按钮文字、导航页名、胶囊类别名）。
 - `slider: true` 标记进度条一环（§6.3）；`gate: true` 标记门槛环（§5.1），由 `guide_flow` 记录本次演出已点按过的门槛环。
 - 任务链按 §5 各模板「用于」所列任务与 §11 生成；§5.14 所列任务返回 null。
+- 带 `done` 的环：安排生产的目标品项环与「改吧」环；单独购买链的「确认放置」（接安排生产时不带）；「确认升级」；订单「接受」「立即交付」「交付」；胶囊弹窗「加速」；远征出发确认、「领取奖励」；「确认卖出」；「确认出售」；「留存数量」（`open`）；经营改良「确认升级」；「研究一次」（`afterDialog`）；「出售庄园」入口（`open`）。键按 §6.5 表。
 
 ### 15.6 小气泡 `src/view/onboarding-overlay.ts`
 

@@ -145,15 +145,69 @@
 你负责《放置庄园》玩法引导台词的翻译，语言包：<code>。
 
 1. 先读：
-   - docs/tasks/2026-12-17-guided-play-i18n.md（本任务的全部规则，以此为准）
+   - docs/tasks/2026-12-17-guided-play-i18n.md（本任务的全部规则，以此为准；收尾句见第 10 节）
    - .agents/skills/farm-i18n-language/SKILL.md 的「翻译规则」「专有名词与查证」两节
    - src/locales/zh-CN/playGuide.ts（源文）
    - docs/npc-personalities.md（人物语气）
    - docs/i18n-glossary/<code>.md（术语表）
 2. 在 src/locales/<code>/ 新建 playGuide.ts，键与嵌套与 zh-CN 完全一致，保留每条注释原文；在 src/locales/<code>/index.ts 注册 playGuide。
 3. 台词里「」内的界面词，必须先在 src/locales/<code>/ 中查到对应词条的现有译文，逐字照用（对照表见任务文档第 4 节）。
-4. 占位符 {action} {item} {buy} {building} {place} {lesson} 原样保留。
+4. 占位符 {action} {item} {buy} {building} {place} {lesson} {time} 原样保留。
 5. 按任务文档第 6 节控制长度；人物语气参照该语言包 dialogue.ts 中同一人物的已有台词。
 6. 只编辑 src/locales/<code>/playGuide.ts、src/locales/<code>/index.ts、docs/i18n-glossary/<code>.md。不运行测试、编译或预览，不 git commit/push。
-7. 交付报告：变更文件；查不到对应界面译文的词；超出长度上限的词条；新增术语；未验证项。
+7. 收尾句（tips 下以 done 开头的 15 个键）按任务文档第 10 节翻译：占位符 {item} {time} 原样保留，固定部分目标全角 22／半角 40 以内，语气与同一人物的其他台词一致。src/locales/<code>/playGuide.ts 已存在时，只在对应岗位的 female／male 与 robot 末尾补齐 zh-CN 有而本文件缺少的 done 键，已有词条不改。
+8. 交付报告：变更文件；查不到对应界面译文的词；超出长度上限的词条；新增术语；未验证项。
 ```
+
+## 10. 收尾句（追加）
+
+zh-CN 新增 15 个收尾键，放在 `tips` 下，与其他 tipKey 同级，键名以 `done` 开头。讲解者在玩家完成一步关键操作后从画面底部升起，在立绘头顶气泡说一句，玩家点按后退下（式样 §6.5）。已交付 `playGuide.ts` 的语言只补这些键。
+
+| 键 | 说话时机 | 占位符 |
+|---|---|---|
+| `doneAssign` | 安排生产成功，产线已开始生产 | `{item}`、`{time}` |
+| `doneAssignWait` | 安排生产成功，产线等材料备齐再开工 | `{item}`（zh-CN 只有莉芙一句使用） |
+| `doneBuy` | 购买产线并「确认放置」后 | — |
+| `doneUpgrade` | 产线「确认升级」后 | — |
+| `doneAccept` | 订单「接受」后 | — |
+| `doneDeliver` | 订单「立即交付」或「交付」后 | — |
+| `doneAccelerate` | 胶囊加速弹窗「加速」后 | — |
+| `doneStart` | 远征出发确认后 | `{time}` |
+| `doneClaim` | 远征「领取奖励」后 | — |
+| `doneSell` | 行脚商「确认卖出」后 | — |
+| `doneSale` | 仓库「确认出售」后（含行情出售） | — |
+| `doneReserve` | 点开「留存数量」面板后 | — |
+| `doneTech` | 经营改良「确认升级」后 | — |
+| `doneDraw` | 「研究一次」的结果弹窗关闭后 | — |
+| `doneSellFarmEntry` | 点开「出售庄园」页后 | — |
+
+各岗位的收尾键：
+
+| 岗位 | 收尾键 |
+|---|---|
+| field、processing、refining、livestock、fish、mine | doneAssign、doneAssignWait、doneBuy、doneUpgrade |
+| orders | doneAccept、doneDeliver |
+| tasks | doneAccelerate |
+| merchant | doneStart、doneClaim、doneSell |
+| warehouse | doneSale、doneReserve |
+| research | doneTech、doneDraw |
+| estate | doneSellFarmEntry |
+| robot | 以上全部 15 键，各一份 |
+
+female 与 male 各一套，共 85 条：生产六岗 48、orders 4、tasks 2、merchant 6、warehouse 4、research 4、estate 2、robot 15。第 2 节 tipKey 表未列这些键，以本节为准。
+
+占位符：
+
+| 占位符 | 代入内容 |
+|---|---|
+| `{item}` | 品项名，由程序代入；台词中放在「」内（与 zh-CN 相同） |
+| `{time}` | 剩余时间，由程序按该语言的时长格式代入（zh-CN 如「1分30秒」）；台词中不加「」，译文语序按「在这段时间之后」组织 |
+
+长度：显示在立绘头顶气泡，排版同第 6 节 `ask`、`lead`（每行全角 17／半角 32，最多 4 行）；固定部分目标为全角 22／半角 40 以内。
+
+语气：
+
+- 每句先肯定玩家做对了，再说接下来会发生什么；需要等待的句子保留等多久、等完会怎样（如「{time}后回来」「自动进仓库」「材料齐了就开工」）。
+- female／male 按第 3 节人物表与该人物已有台词的口吻：例如诺珥简短、句首带「……」，米昂说话结巴，赛穆与机器人用陈述式报告。每个人物各写一句，不统一成同一句式。
+- `robot` 沿用第 3 节的程序式语气。
+- 不添加机制解释或 zh-CN 原文没有的信息。

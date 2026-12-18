@@ -19,9 +19,9 @@ import {
   claimAllManagerGifts, claimManagerGift, giftAllManagers, giftManager, switchManagerAppearance,
 } from './game/managers.ts';
 import { drawQuality } from './game/quality.ts';
-import { activeGuideTask, claimTaskCapsules, settleTaskRewards } from './game/objectives.ts';
+import { activeGuideTask, claimTaskCapsules, hasUnsettledTaskRewards, settleTaskRewards } from './game/objectives.ts';
 import { acceptPlayGuide, declinePlayGuide, finishPlayGuide } from './game/play-guides.ts';
-import { settleDailyTasks, synchronizeDailyTasks } from './game/daily-tasks.ts';
+import { hasUnsettledDailyTasks, settleDailyTasks, synchronizeDailyTasks } from './game/daily-tasks.ts';
 import { useCapsules } from './game/capsules.ts';
 import { claimEstateSurprise, clampEstateSurpriseReady, syncEstateSurpriseDay } from './game/estate-surprise.ts';
 import { viewportLayout } from './platform/layout.ts';
@@ -82,6 +82,13 @@ let deferredUpdateMerchantNotice = false;
 let productionViewReady = false;
 let productionDisplay = null;
 let productionDisplaySource = null;
+// Instant reward settlement (docs/tasks/2026-12-17-guided-play.md §10.3).
+// settleWatch: the earliest boundary and calendar day seen by the last live paint of this epoch.
+let settleWatch: { epoch: number, dueMs: number, day: string } | undefined;
+// A boundary found unsettled rewards while a save could not be queued; later paints retry.
+let settlePending = false;
+// The epoch and revision an instant save was already queued for: at most one per revision.
+let settleSavedFor: { epoch: number, revision: unknown } | undefined;
 const audio = createFarmAudio();
 const saveQueue = createSaveQueue();
 const { enqueue } = saveQueue;
@@ -198,6 +205,13 @@ function paint() {
     }
     // The projection stores whole milliseconds; keep the remaining frame phase in its anchor.
     anchor = frontAnchor + (display.clockMs - world.clockMs);
+    // §10.3: crossing the last paint's boundary or the calendar day checks for unsettled rewards.
+    // A new epoch (new run, import, cleared save) starts without a record and without a pending retry.
+    const watched = settleWatch?.epoch === worldEpoch ? settleWatch : undefined;
+    if (!watched) settlePending = false;
+    if (watched &&(display.clockMs >= watched.dueMs || day !== watched.day)) settlePending = true;
+    if (settlePending) settleInstantly(display);
+    settleWatch = { epoch: worldEpoch, dueMs: Infinity, day };
   }
   const timing = live ? { anchor, epoch: worldEpoch } : undefined;
   productionDisplay = live ? display : null;
@@ -225,6 +239,29 @@ function paint() {
     ? surpriseRemaining : Infinity;
   nextDisplayAt = anchor + Math.min(displayRefreshMs, nextEnd - display.clockMs,
     (display.orders.nextAttemptMs ?? Infinity) - display.clockMs, holdEnd - display.clockMs, surpriseDue, expeditionDue);
+  // §10.3: the next paint at or past this clock checks rewards (completion, order attempt, cooldown, return).
+  const attemptAt = display.orders.nextAttemptMs ?? Infinity;
+  settleWatch.dueMs = Math.min(nextEnd, attemptAt > display.clockMs ? attemptAt : Infinity, holdEnd,
+    expeditionEnd > display.clockMs ? expeditionEnd : Infinity);
+}
+
+// §10.3: save at once when the projected world holds rewards that commit would settle. The check is
+// read-only and shares its conditions with settlement; the save itself is the 5-second autosave call.
+function settleInstantly(display) {
+  if (!hasUnsettledDailyTasks(display) && !hasUnsettledTaskRewards(display)) {
+    settlePending = false;
+    return;
+  }
+  if (saveQueue.pending || status?.busy || !visible) {
+    settlePending = true;
+    return;
+  }
+  settlePending = false;
+  // Settlement and this check share one condition, so a committed save clears it. Should it stay true,
+  // the same revision never queues a second instant save; the autosave and later boundaries still run.
+  if (settleSavedFor?.epoch === worldEpoch && settleSavedFor.revision === display.revision) return;
+  settleSavedFor = { epoch: worldEpoch, revision: display.revision };
+  enqueueCurrent(saveForeground);
 }
 function resize() {
   viewportResizePending = false;

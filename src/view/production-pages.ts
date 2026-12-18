@@ -471,7 +471,6 @@ function manageProduction(ui, kind, scope, source) {
       return {
         id: index,
         icon: id ?? emptyProductionIcons[kind],
-        linePreview: { kind, index },
         label: id ? productName(id) : emptySlotName(kind),
         detail: output ? slotLabel + '\n' + t('production.output.line', { label: output.label, amount: output.amount })
           + '\n' + t('production.manage.total', { total: compact(output.total) }) : slotLabel,

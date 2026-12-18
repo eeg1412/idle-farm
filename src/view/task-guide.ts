@@ -4,16 +4,21 @@ import { qualityDrawOffer } from '../game/quality.ts';
 import { nearestEmptyPlot } from '../game/production-lines.ts';
 import { orderGuideTarget, playGuideTarget } from '../game/play-guides.ts';
 import { t } from '../i18n/index.ts';
-import { itemName } from '../i18n/game-text.ts';
+import { itemName, itemSubject } from '../i18n/game-text.ts';
 import { pageLabel } from '../i18n/nav-text.ts';
 import { managerPages } from './manager-page.ts';
 
 // Deep-button guide chains built from the action templates of the play guide
 // (docs/tasks/2026-12-17-guided-play.md §5). Lessons and the task cards' 「前往」 share them.
-// A chain is a GuideStep[] { mark, tip, params?, slider?, gate?, endable? } listed from the final button back
-// to the shallowest step; the view lights the first step whose mark is on screen. Marks are the
+// A chain is a GuideStep[] { mark, tip, params?, slider?, gate?, endable?, done? } listed from the final button
+// back to the shallowest step; the view lights the first step whose mark is on screen. Marks are the
 // frozen keys the pages put on their controls (§15.4), tips the bubble line keys of §9.4, and
 // params already hold the display text the line substitutes.
+// `done` marks a closing step (§6.5): { tip, kind?, slot?, item?, open?, afterDialog? }. tip is the
+// closing line key; an assignment step carries tip 'doneAssign' with kind, slot (null when the line is
+// bought first) and item, and the view picks doneAssign or doneAssignWait by whether that line has a
+// batch running. open:true is an opening step (succeeds on the press); afterDialog:true shows the
+// closing line once the draw result dialog closes.
 
 const isMixedProduct = (item) => item?.kind.startsWith('P') && item.sources.length >= 2;
 const itemIds = Object.keys(catalog.items);
@@ -115,16 +120,22 @@ function visibleUnderSource(slot, source) {
   return current?.sources.includes(source) || next?.sources.includes(source);
 }
 
-// §5.3 purchase, ending on the map placement panel's 「确认放置」.
-function purchaseSteps(kind) {
+// §5.3 purchase, ending on the map placement panel's 「确认放置」. `alone` is a purchase task's own
+// chain, which closes on the placement (§6.5 doneBuy); followed by an assignment it carries no done.
+function purchaseSteps(kind, alone = false) {
   return [
-    step('map.confirmPlace', 'place'),
+    step('map.confirmPlace', 'place', alone ? { done: { tip: 'doneBuy' } } : {}),
     step('confirm.purchase', 'pick'),
     step('purchase.' + kind, 'buy', { params: { buy: purchaseLabel(kind) } }),
   ];
 }
 
-const choiceStep = (target) => step('choice.' + target, 'choice', { params: { item: itemName(target) } });
+// The closing of an assignment (§6.5): the target line, null when it is bought first.
+const assignDone = (kind, slot, item) => ({ tip: 'doneAssign', kind, slot, item });
+// The choice grid shows what the line raises or grows (production-pages.ts assignedName), e.g. the hen, not the egg.
+const choiceStep = (target, done) => step('choice.' + target, 'choice', {
+  params: { item: itemSubject(target) ?? itemName(target) }, done,
+});
 // The choice dialog's 「全部」 filter; it carries no mark while selected, so it drops out by itself.
 const choiceFilterStep = () => step('choice.filter.all', 'filterAll');
 
@@ -138,9 +149,10 @@ function assignChain(world, kind, index, target) {
   const line = slotsOf(world, kind)[index];
   const occupied = occupiedSlot(line);
   const slot = 'slot.' + kind + '.' + index;
+  const done = assignDone(kind, index, target);
   return [
-    ...(planCount(line) && line.recipe !== target ? [step('confirm.planChange', 'confirmPlan')] : []),
-    choiceStep(target),
+    ...(planCount(line) && line.recipe !== target ? [step('confirm.planChange', 'confirmPlan', { done })] : []),
+    choiceStep(target, done),
     choiceFilterStep(),
     step(slot + (occupied ? '.switch' : '.assign'), 'assign', { params: { action: assignmentLabel(kind, occupied) } }),
     ...(occupied ? [step(slot + '.open', 'open')] : []),
@@ -149,7 +161,7 @@ function assignChain(world, kind, index, target) {
 
 // §5.2 after §5.3: buy a line, place it, pick the target in the choice that opens by itself.
 const buyThenAssignChain = (world, kind, target) => placeable(world)
-  ? [choiceStep(target), choiceFilterStep(), ...purchaseSteps(kind)] : null;
+  ? [choiceStep(target, assignDone(kind, null, target)), choiceFilterStep(), ...purchaseSteps(kind)] : null;
 // A purchase chain needs a free plot for the new line (§5.3); without one there is no chain.
 function placeable(world) {
   return nearestEmptyPlot(world) != null;
@@ -185,7 +197,11 @@ function firstSwitchChain(world) {
 // §5.5.
 function upgradeSteps(kind, index) {
   const slot = 'slot.' + kind + '.' + index;
-  return [step('confirm.upgrade', 'confirmUpgrade'), step(slot + '.upgrade', 'upgrade'), step(slot + '.open', 'open')];
+  return [
+    step('confirm.upgrade', 'confirmUpgrade', { done: { tip: 'doneUpgrade' } }),
+    step(slot + '.upgrade', 'upgrade'),
+    step(slot + '.open', 'open'),
+  ];
 }
 
 function upgradeChain(world, kinds, focus) {
@@ -208,9 +224,13 @@ function orderChain(target) {
   if (!target?.orderId) return null;
   const order = 'order.' + target.orderId;
   const open = step(order + '.open', 'openOrder');
-  if (target.step === 'deliverNow') return [step(order + '.deliverNow', 'deliverNow'), open];
-  if (target.step === 'deliver') return [step(order + '.deliver', 'deliver'), open];
-  if (target.step === 'accept') return [step(order + '.deliver', 'deliver'), step(order + '.accept', 'accept', { endable: true }), open];
+  const delivered = { done: { tip: 'doneDeliver' } };
+  const deliver = step(order + '.deliver', 'deliver', delivered);
+  if (target.step === 'deliverNow') return [step(order + '.deliverNow', 'deliverNow', delivered), open];
+  if (target.step === 'deliver') return [deliver, open];
+  if (target.step === 'accept') {
+    return [deliver, step(order + '.accept', 'accept', { endable: true, done: { tip: 'doneAccept' } }), open];
+  }
   return null;
 }
 
@@ -227,7 +247,7 @@ function capsuleChain(kind) {
   if (!kind) return null;
   const params = { place: t('production.capsuleCategory.' + kind) };
   return [
-    step('capsule.confirm', 'confirmAccelerate', { params }),
+    step('capsule.confirm', 'confirmAccelerate', { params, done: { tip: 'doneAccelerate' } }),
     step('capsule.' + kind, 'accelerate', { params }),
   ];
 }
@@ -236,10 +256,10 @@ function capsuleChain(kind) {
 function expeditionChain(target) {
   if (!target) return null;
   const tab = step('merchant.tab.expedition', 'tabExpedition', { gate: true });
-  if (target.step === 'claim') return [step('expedition.claim', 'claim'), tab];
+  if (target.step === 'claim') return [step('expedition.claim', 'claim', { done: { tip: 'doneClaim' } }), tab];
   if (target.step !== 'start') return null;
   return [
-    step('expedition.startConfirm', 'startConfirm'),
+    step('expedition.startConfirm', 'startConfirm', { done: { tip: 'doneStart' } }),
     step('expedition.start', 'start'),
     step('expedition.autoLoad', 'autoLoad'),
     step('expedition.route.' + (target.route ?? 'suburb'), 'route', { gate: true }),
@@ -249,15 +269,18 @@ function expeditionChain(target) {
 
 // §5.8.
 const merchantSellChain = () => [
-  step('merchant.sell.confirm', 'confirmSell'),
+  step('merchant.sell.confirm', 'confirmSell', { done: { tip: 'doneSell' } }),
   step('merchant.sell.amount', 'amount', { slider: true }),
   step('merchant.sell.button', 'chooseAmount'),
   step('merchant.tab.sell', 'tabSell', { gate: true }),
 ];
 
+// The sale dialog's 「确认出售」, shared by §5.9 and §5.10.
+const saleConfirmStep = () => step('sale.confirm', 'confirmSale', { done: { tip: 'doneSale' } });
+
 // §5.9: the first in-stock row's 「出售」, after the 「全部」 filter when the current one shows no stock.
 const warehouseSaleChain = () => [
-  step('sale.confirm', 'confirmSale'),
+  saleConfirmStep(),
   step('sale.amount', 'amount', { slider: true }),
   step('warehouse.sell', 'sell'),
   step('warehouse.filter.all', 'filterAll'),
@@ -269,7 +292,7 @@ function marketSaleChain(target) {
   const item = target?.items?.[0];
   if (!item) return null;
   return [
-    step('sale.confirm', 'confirmSale'),
+    saleConfirmStep(),
     step('sale.amount', 'amount', { slider: true }),
     step('warehouse.sell.' + item, 'sell', { params: { item: itemName(item) } }),
     step('warehouse.filter.all', 'filterAll'),
@@ -280,7 +303,9 @@ function marketSaleChain(target) {
 
 // §5.11.
 const reserveChain = () => [
-  step('item.reserve', 'reserve'), step('warehouse.detail', 'detail'), step('warehouse.filter.all', 'filterAll'),
+  step('item.reserve', 'reserve', { done: { tip: 'doneReserve', open: true } }),
+  step('warehouse.detail', 'detail'),
+  step('warehouse.filter.all', 'filterAll'),
 ];
 
 // §5.12; null once the node is maxed or its next level is beyond the advanced research points.
@@ -288,7 +313,7 @@ function techChain(world, key = 'delegation') {
   const offer = techOffer(world, key);
   if (!offer || offer.maxed || !offer.affordable) return null;
   return [
-    step('confirm.tech', 'confirmTech'),
+    step('confirm.tech', 'confirmTech', { done: { tip: 'doneTech' } }),
     step('tech.' + key, 'node'),
     step('research.filterReady', 'filterReady', { gate: true }),
     step('research.tab.tech', 'tabTech', { gate: true }),
@@ -297,11 +322,11 @@ function techChain(world, key = 'delegation') {
 
 // §5.13: the management page's farm-sale card; the chain ends when the farm-sale page opens and
 // the sale itself is the player's call. Task newFarm reaches that page directly, without a chain.
-const farmSaleChain = () => [step('farmSale.entry', 'sellFarmEntry')];
+const farmSaleChain = () => [step('farmSale.entry', 'sellFarmEntry', { done: { tip: 'doneSellFarmEntry', open: true } })];
 
 // §5.15: the 「研究」 tab, then 「研究一次」; the chain ends on the draw.
 const researchChain = () => [
-  step('research.drawOne', 'drawOne'),
+  step('research.drawOne', 'drawOne', { done: { tip: 'doneDraw', afterDialog: true } }),
   step('research.tab.research', 'tabResearch', { gate: true }),
 ];
 // 「研究一次」 is enabled exactly when its single-draw offer is affordable (research-page.ts).
@@ -328,7 +353,7 @@ export function taskGuideChain(world, taskId, page, focus = {}) {
     return productionChain(world, kind, id, focus);
   }
   if (taskId === 'firstSwitch') return firstSwitchChain(world);
-  if (Object.hasOwn(purchaseTasks, taskId)) return placeable(world) ? purchaseSteps(purchaseTasks[taskId]) : null;
+  if (Object.hasOwn(purchaseTasks, taskId)) return placeable(world) ? purchaseSteps(purchaseTasks[taskId], true) : null;
   if (Object.hasOwn(upgradeTasks, taskId)) return upgradeChain(world, upgradeTasks[taskId], focus);
   if (Object.hasOwn(orderTasks, taskId)) return orderChain(orderGuideTarget(world, orderTasks[taskId]));
   // The task lights the 「加速」 of the production page it reached, when that kind is accelerable.

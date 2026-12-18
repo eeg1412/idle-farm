@@ -5,7 +5,7 @@ import { plots } from '../src/game/harbor.ts';
 import {
   lessonGuideChain, lessonMapStep, lessonPage, lessonRole, lessonTalkKey, lessonTriggerPages, taskGuideChain, taskGuideRole,
 } from '../src/view/task-guide.ts';
-import { itemName } from '../src/i18n/game-text.ts';
+import { itemName, itemSubject } from '../src/i18n/game-text.ts';
 import { pageLabel } from '../src/i18n/nav-text.ts';
 import { t } from '../src/i18n/index.ts';
 
@@ -30,8 +30,18 @@ test('production: assign and choice with the button caption and item name', () =
   const chain = taskGuideChain(w, 'firstHarvest', '田地');
   assert.deepEqual(marks(chain), ['choice.C01', 'choice.filter.all', 'slot.C.0.assign']);
   assert.deepEqual(tips(chain), ['choice', 'filterAll', 'assign']);
-  assert.deepEqual(chain[0].params, { item: itemName('C01') });
+  // Crops have no separate subject, so the choice names the item.
+  assert.deepEqual(chain[0].params, { item: itemSubject('C01') ?? itemName('C01') });
   assert.deepEqual(chain[2].params, { action: t('production.assign.cropSow') });
+});
+
+test('production: the choice names what the line raises, as the choice grid shows it', () => {
+  const w = world({ unlocked: ['C01', 'I01', 'L01'] });
+  const chain = lessonGuideChain(w, 'livestock', { kind: 'L', slot: null, item: 'L01' }, '畜牧');
+  // L01 is raised as the hen (subjects.L01), not named after its egg (items.L01).
+  assert.ok(itemSubject('L01'));
+  assert.notEqual(itemSubject('L01'), itemName('L01'));
+  assert.deepEqual(byMark(chain, 'choice.L01').params, { item: itemSubject('L01') });
 });
 
 test('production: an occupied slot is switched and the caption follows', () => {
@@ -242,7 +252,8 @@ test('tech: delegation chain while affordable, null when not', () => {
 });
 
 test('sell farm lesson: the management page entry only', () => {
-  assert.deepEqual(lessonGuideChain(world(), 'sellFarm', {}, '经营'), [{ mark: 'farmSale.entry', tip: 'sellFarmEntry' }]);
+  assert.deepEqual(lessonGuideChain(world(), 'sellFarm', {}, '经营'),
+    [{ mark: 'farmSale.entry', tip: 'sellFarmEntry', done: { tip: 'doneSellFarmEntry', open: true } }]);
 });
 
 test('§5.14 tasks have no chain', () => {
@@ -260,7 +271,10 @@ test('§5.14 tasks have no chain', () => {
 test('research draw: tab gate then 「研究一次」 while a draw is affordable', () => {
   const w = world();
   w.basicResearchPoints = 100n;
-  const expected = [{ mark: 'research.drawOne', tip: 'drawOne' }, { mark: 'research.tab.research', tip: 'tabResearch', gate: true }];
+  const expected = [
+    { mark: 'research.drawOne', tip: 'drawOne', done: { tip: 'doneDraw', afterDialog: true } },
+    { mark: 'research.tab.research', tip: 'tabResearch', gate: true },
+  ];
   // Draw tasks and a production task sent to research by a locked item.
   for (const id of ['breadRecipe', 'firstSeed', 'recipeTrio', 'codex20', 'firstBread']) {
     assert.deepEqual(taskGuideChain(w, id, '研究'), expected, id);
@@ -274,6 +288,89 @@ test('research draw: tab gate then 「研究一次」 while a draw is affordable
   // The research page's own tech tasks keep their chain.
   w.researchPoints = 1_000_000n;
   assert.equal(taskGuideChain(w, 'firstTech', '研究')[0].mark, 'confirm.tech');
+});
+
+// §6.5 closing steps (§15.5 `done`).
+const doneMarks = (chain) => chain.filter((entry) => entry.done).map(({ mark }) => mark);
+
+test('closing: an assignment closes on the target item with its line', () => {
+  const w = world({ fields: 2 });
+  const field = lessonGuideChain(w, 'field', { kind: 'C', slot: 1, item: 'C01' }, '田地');
+  assert.deepEqual(byMark(field, 'choice.C01').done, { tip: 'doneAssign', kind: 'C', slot: 1, item: 'C01' });
+  assert.deepEqual(doneMarks(field), ['choice.C01']);
+  // Production tasks and firstSwitch carry the same closing.
+  assert.deepEqual(taskGuideChain(world(), 'firstHarvest', '田地')[0].done,
+    { tip: 'doneAssign', kind: 'C', slot: 0, item: 'C01' });
+  const sw = world({ unlocked: ['C01', 'C02', 'I01'] });
+  sw.facilities.C[0].recipe = 'C01';
+  assert.deepEqual(taskGuideChain(sw, 'firstSwitch', '田地')[0].done,
+    { tip: 'doneAssign', kind: 'C', slot: 0, item: 'C02' });
+});
+
+test('closing: the plan change confirmation closes the assignment too', () => {
+  const w = world({ unlocked: ['C01', 'C02', 'I01'] });
+  w.facilities.C[0].recipe = 'C01';
+  w.facilities.C[0].plans = ['plan-1'];
+  const chain = taskGuideChain(w, 'firstSwitch', '田地');
+  const done = { tip: 'doneAssign', kind: 'C', slot: 0, item: 'C02' };
+  assert.deepEqual(byMark(chain, 'confirm.planChange').done, done);
+  assert.deepEqual(byMark(chain, 'choice.C02').done, done);
+  assert.deepEqual(doneMarks(chain), ['confirm.planChange', 'choice.C02']);
+});
+
+test('closing: buying first leaves the line open and the placement silent', () => {
+  const w = world({ unlocked: ['C01', 'I01', 'L01'] });
+  const lesson = lessonGuideChain(w, 'livestock', { kind: 'L', slot: null, item: 'L01' }, '畜牧');
+  assert.deepEqual(byMark(lesson, 'choice.L01').done, { tip: 'doneAssign', kind: 'L', slot: null, item: 'L01' });
+  assert.equal(byMark(lesson, 'map.confirmPlace').done, undefined);
+  assert.deepEqual(doneMarks(lesson), ['choice.L01']);
+  const task = taskGuideChain(w, 'collectLivestock', '畜牧');
+  assert.equal(byMark(task, 'choice.L01').done.slot, null);
+  assert.equal(byMark(task, 'map.confirmPlace').done, undefined);
+});
+
+test('closing: a purchase task closes on the placement', () => {
+  for (const [id, page] of [['firstPlot', '田地'], ['addProcessor', '料坊']]) {
+    const chain = taskGuideChain(world(), id, page);
+    assert.deepEqual(byMark(chain, 'map.confirmPlace').done, { tip: 'doneBuy' }, id);
+    assert.deepEqual(doneMarks(chain), ['map.confirmPlace'], id);
+  }
+});
+
+test('closing: orders close on accept and on either delivery', () => {
+  const w = world();
+  const accept = lessonGuideChain(w, 'orders', { orderId: 'o1', step: 'accept' }, '订单中心');
+  assert.deepEqual(byMark(accept, 'order.o1.accept').done, { tip: 'doneAccept' });
+  assert.deepEqual(byMark(accept, 'order.o1.deliver').done, { tip: 'doneDeliver' });
+  assert.equal(byMark(accept, 'order.o1.open').done, undefined);
+  assert.deepEqual(byMark(lessonGuideChain(w, 'orders', { orderId: 'o1', step: 'deliverNow' }, '订单中心'),
+    'order.o1.deliverNow').done, { tip: 'doneDeliver' });
+  assert.deepEqual(byMark(lessonGuideChain(w, 'orders', { orderId: 'o1', step: 'deliver' }, '订单中心'),
+    'order.o1.deliver').done, { tip: 'doneDeliver' });
+});
+
+test('closing: the other templates close on their final button', () => {
+  const w = world();
+  w.coins = 1_000_000_000_000_000n;
+  w.researchPoints = 1_000_000n;
+  w.basicResearchPoints = 100n;
+  const cases = [
+    [lessonGuideChain(w, 'upgrade', { kind: 'C', slot: 0 }, '田地'), 'confirm.upgrade', { tip: 'doneUpgrade' }],
+    [lessonGuideChain(w, 'capsule', { kinds: ['C'] }, '田地'), 'capsule.confirm', { tip: 'doneAccelerate' }],
+    [lessonGuideChain(w, 'expedition', { step: 'start', route: 'suburb' }, '行脚商'), 'expedition.startConfirm', { tip: 'doneStart' }],
+    [lessonGuideChain(w, 'expedition', { step: 'claim' }, '行脚商'), 'expedition.claim', { tip: 'doneClaim' }],
+    [lessonGuideChain(w, 'merchantTrade', { item: 'C01' }, '行脚商'), 'merchant.sell.confirm', { tip: 'doneSell' }],
+    [taskGuideChain(w, 'firstSale', '仓库'), 'sale.confirm', { tip: 'doneSale' }],
+    [lessonGuideChain(w, 'market', { items: ['C01'] }, '仓库'), 'sale.confirm', { tip: 'doneSale' }],
+    [taskGuideChain(w, 'reserveStock', '仓库'), 'item.reserve', { tip: 'doneReserve', open: true }],
+    [taskGuideChain(w, 'delegationTech', '研究'), 'confirm.tech', { tip: 'doneTech' }],
+    [lessonGuideChain(w, 'research', {}, '研究'), 'research.drawOne', { tip: 'doneDraw', afterDialog: true }],
+    [lessonGuideChain(w, 'sellFarm', {}, '经营'), 'farmSale.entry', { tip: 'doneSellFarmEntry', open: true }],
+  ];
+  for (const [chain, mark, done] of cases) {
+    assert.deepEqual(doneMarks(chain), [mark], mark);
+    assert.deepEqual(byMark(chain, mark).done, done, mark);
+  }
 });
 
 test('lesson metadata', () => {

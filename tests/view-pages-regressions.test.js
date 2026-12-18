@@ -237,6 +237,8 @@ test('farm batch upgrades quote all chosen plots and only submit after confirmat
   view.click('批量管理');
   let management = view.dialog('批量管理 · 田地');
   assert.ok(management.find('selectionGrid', (items) => items.length === 2 && items.every((item) => !item.selected)));
+  // Batch management cells draw 2D icons only, never a harbor line model.
+  assert.ok(management.find('selectionGrid', (items) => items.every((item) => item.icon && !('linePreview' in item))));
   management.click('全选');
   management = view.dialog('批量管理 · 田地');
   management.click('升级');

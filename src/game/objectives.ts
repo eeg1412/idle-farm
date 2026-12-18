@@ -513,6 +513,24 @@ export function activeGuideTask(world) {
   return null;
 }
 
+// Settlement order: introduction tasks (main guide, then branches), then achievements.
+const settledTaskGroups = [[...mainGuide, ...introductionBranches], achievements];
+
+// The one reward condition shared by settleTaskRewards and hasUnsettledTaskRewards.
+// Returns the progress entry when the task is complete and has no receipt in `rewarded`, otherwise null.
+function unsettledTask(world, rewarded, entry) {
+  if (rewarded.has(entry[0])) return null;
+  const item = progress(world, entry);
+  return item.done ? item : null;
+}
+
+// True when settleTaskRewards(world) would issue any task or achievement receipt right now.
+// Read-only: it never writes to `world` (docs/tasks/2026-12-17-guided-play.md §10.3, §15.7).
+export function hasUnsettledTaskRewards(world) {
+  const rewarded = new Set(world.taskRewards ?? []);
+  return settledTaskGroups.some((entries) => entries.some((entry) => unsettledTask(world, rewarded, entry) !== null));
+}
+
 // The caller settles a private draft and commits its coins, RP and receipt IDs together.
 // Neither progress queries nor save decoding issue rewards. Branches can settle before display.
 export function settleTaskRewards(world) {
@@ -521,9 +539,8 @@ export function settleTaskRewards(world) {
   function settle(entries) {
     const group = { ids: [], coins: 0n, researchPoints: 0n, basicResearchPoints: 0n, capsules: 0n };
     for (const entry of entries) {
-      if (rewarded.has(entry[0])) continue;
-      const item = progress(world, entry);
-      if (!item.done) continue;
+      const item = unsettledTask(world, rewarded, entry);
+      if (item === null) continue;
       rewarded.add(item.id);
       group.ids.push(item.id);
       group.coins += item.rewardCoins;
@@ -533,8 +550,9 @@ export function settleTaskRewards(world) {
     }
     return group;
   }
-  const task = settle([...mainGuide, ...introductionBranches]);
-  const achievement = settle(achievements);
+  const [introductionTasks, achievementTasks] = settledTaskGroups;
+  const task = settle(introductionTasks);
+  const achievement = settle(achievementTasks);
   const ids = [...task.ids, ...achievement.ids];
   const coins = task.coins + achievement.coins;
   const researchPoints = task.researchPoints + achievement.researchPoints;
