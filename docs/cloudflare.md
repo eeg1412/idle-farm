@@ -46,6 +46,10 @@ npm run publish:cloudflare -- --branch main
 
 分支参数也可用于预览部署，详见 [Wrangler Pages 命令](https://developers.cloudflare.com/workers/wrangler/commands/pages/#pages-deploy)。是否进入生产环境以远端项目的生产分支为准；此指令不绑定自定义域名。
 
+## 缺失路径
+
+`public/404.html` 随构建以原名复制为 `dist/404.html`。产物根目录含 `404.html` 时，Cloudflare Pages 对不存在的路径返回 404 状态和该页，不回退到 `index.html`；缺失的 `/assets/*.js` 等脚本请求因此得到 404，不会以 200 返回首页 HTML。该页不含玩家可见文字，不引用脚本、样式或图片，带 `noindex` 并立即跳转到 `/`。游戏路由使用 hash（如 `/#/settings`），路径固定为 `/`，不受影响。404 响应是否仍套用 `_headers` 中 `/assets/*`、`/art/*` 等路径的一年 `immutable` 缓存头：待确认，需在发布后检查缺失资源的响应头。
+
 玩家存档仍保存在访问站点的浏览器 IndexedDB 中；更换域名或使用预览地址会使用另一份浏览器存档空间。
 
 本次仅制作发布入口与说明，未执行登录、创建远端项目、上传或部署，也未运行构建、测试、预览及其他运行验证。

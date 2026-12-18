@@ -111,7 +111,7 @@ L02 仓库牛奶使用奶桶图：规范透明 96px PNG 持久保存在 `assets/
 - `public/` 中的源文件保持原名。生产构建把每个非固定名文件发布为 `name-<8位内容哈希>.ext`，哈希取文件内容 sha256 的前 8 位十六进制；内容不变则发布名不变，同名覆盖图片后发布名随之改变。
 - 运行时的全部 `public/` 资源网址一律经 `src/view/asset-url.ts` 的 `assetUrl(path)` 生成，`path` 写 `public/` 下的源路径（接受 `art/x.webp`、`./art/x.webp`、`public/art/x.webp`）。生产构建从打包进 JS 的清单取发布名；路径不在清单中时抛错，不退回无哈希原路径。`npm run dev` 不使用清单，直接返回原路径。禁止在网址上手写 `?v=` 版本号或其他缓存标记，换图后不需要任何手动版本操作。
 - 清单为 `src/content/asset-manifest.json`，由 `scripts/build-asset-manifest.mjs` 在 `vite build` 前生成，属于构建生成物，已列入 `.gitignore`，不提交。生成规则位于 `scripts/asset-manifest.mjs`。
-- 固定名文件保持原名、不入清单：`index.html`、`sw.js`、`manifest.webmanifest`、`favicon.ico`、`icons/` 目录全部文件、`index.html` 的 `href`／`src` 与 `manifest.webmanifest` 的 `icons`／`screenshots`／`shortcuts` 直接引用的本地文件，以及 Cloudflare Pages 配置文件 `_headers`、`_redirects`、`_routes.json`。
+- 固定名文件保持原名、不入清单：`index.html`、`sw.js`、`manifest.webmanifest`、`favicon.ico`、`icons/` 目录全部文件、`index.html` 的 `href`／`src` 与 `manifest.webmanifest` 的 `icons`／`screenshots`／`shortcuts` 直接引用的本地文件，以及 Cloudflare Pages 平台文件 `_headers`、`_redirects`、`_routes.json`、`404.html`。平台文件不进入 Service Worker 预缓存。
 - 运行时不请求的文件不入清单，并由构建从 `dist/` 删除：`art/plot/crops/` 中已登记作物的旧整田图集（C01 未改为单株模式时除外）、`art/loading/background.webp` 与 `art/loading/managers.webp`。调整这些加载规则时同步修改 `scripts/asset-manifest.mjs`。
 - 新增运行时资源时，其路径必须能由 `src/view/canvas-ui.ts` 的 `runtimeAssetPaths()` 推导。构建逐一核对该集合与清单，缺项即构建失败。该函数从物品、作物、牲畜、鱼类、矿业、料坊与工房、管理员、开屏场景、地图建筑与地图气氛的目录及视觉登记推导路径；以下两组是写在 `canvas-ui.ts` 中的固定名单，不由数据推导，新增对应资源时必须同步改名单：
   - 管理员表情：`managerExpressions`（`smile`、`happy`、`sad`、`angry`）× `managerGenders`（`female`、`male`），对应 `art/managers/portraits/<role>/<gender>-<expression>.webp`。

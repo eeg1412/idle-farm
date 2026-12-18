@@ -15,10 +15,12 @@ export async function listFiles(dir, prefix = '') {
 
 // Pages, the browser and the installed PWA request these by their exact names.
 const fixedFiles = new Set(['index.html', 'sw.js', 'manifest.webmanifest', 'favicon.ico',
-  // Cloudflare Pages configuration files; never served as game assets.
-  '_headers', '_redirects', '_routes.json']);
+  // Cloudflare Pages configuration files and the root 404.html that makes Pages answer unknown
+  // paths with 404 instead of index.html; never served as game assets.
+  '_headers', '_redirects', '_routes.json', '404.html']);
 const fixedDirectories = ['icons/'];
-export const platformFiles = new Set(['_headers', '_redirects', '_routes.json']);
+// Hosting-platform files: published under their own names, kept out of the service-worker precache.
+export const platformFiles = new Set(['_headers', '_redirects', '_routes.json', '404.html']);
 
 function localReference(reference) {
   if (typeof reference !== 'string' || /^(?:[a-z][a-z\d+.-]*:|\/\/|#)/i.test(reference)) return undefined;

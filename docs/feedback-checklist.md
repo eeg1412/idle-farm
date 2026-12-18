@@ -19,6 +19,10 @@
 - [x] `docs/ui/pages/fields.md`、`docs/ui/pages/workshop.md` 写明批量管理格子显示二维图标；`tests/view-pages-regressions.test.js` 田地批量升级用例新增断言：格子有 `icon` 且无 `linePreview`（该用例只覆盖空地格）。
 - [ ] 用户未授权验证：未运行测试、编译或预览，未实机查看弹窗画面。
 
+## 2026-12-18 线上 JS 返回 index.html
+
+DEPLOY-404 · 用户报告线上 `https://idle-farm.wikimoe.com/assets/index-DvmxVS5x.js` 返回 index.html（Failed to load module script，MIME text/html）。本地 dist 完整含该文件；原因是线上部署缺该文件时 Cloudflare Pages 无 404.html 而按单页应用以 200 回退 index.html，且 `_headers` 对 `/assets/*` 设一年 immutable，冒充的 HTML 可能被长期缓存。缺文件推定为上传时 dist 正被重建（未验证）。用户要求「加 404」：`add_404` 新建 `public/404.html`（无文字，noindex，跳回 `/`），`scripts/asset-manifest.mjs` 将其列为固定文件名与平台文件（保持原名、不进预缓存），`docs/cloudflare.md`、`docs/assets.md` 同步。主代理运行 `npm run build` 通过，`dist/404.html` 为原名，`dist/sw.js` 不含该文件。待用户重新发布；线上是否返回 404、404 响应是否仍套用 `/assets/*` 长缓存头待确认。
+
 ## 2026-12-17 玩法引导 · 实装
 
 PLAY-GUIDE · 用户要求按[玩法引导式样书](tasks/2026-12-17-guided-play.md)开始实装。台词先只做简体中文，另交一份任务清单与提示词，供翻译 AI 补齐其他语言。
