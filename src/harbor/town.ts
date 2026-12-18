@@ -476,7 +476,7 @@ export function town() {
   const plaza=new Kit(),dockDots=new Kit(),moving=new T.Group()
   townCenter(ground,plaza)
   root.add(paving(plaza))
-  const mainland=coast((k,x,z,style)=>lamp(k,lenses,lights,x,z,style))
+  const mainland=coast((k,x,z,style,direction)=>lamp(k,lenses,lights,x,z,style,0,direction))
   const greenery=new Kit()
   parks(greenery,lenses,lights,mainland.plant)
   docks(env,dockDots,lenses,lights)

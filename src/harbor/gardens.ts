@@ -288,7 +288,7 @@ function baskets(p:Parts){
   }
 }
 
-export function lamp(k:Kit,lenses:Kit,lights:[number,number,number,number][],x:number,z:number,style:number=0,base=0):void {
+export function lamp(k:Kit,lenses:Kit,lights:[number,number,number,number][],x:number,z:number,style:number=0,base=0,direction:-1|1=1):void {
   const p=new Parts(k,x,base,z),glass=new Parts(lenses,x,base,z)
   const glow=(dx:number,y:number,r=2.05)=>lights.push([x+dx,base+y,z,r])
   const warm=0xffdb69
@@ -329,12 +329,13 @@ export function lamp(k:Kit,lenses:Kit,lights:[number,number,number,number][],x:n
       for(const h of [.56,1.04])p.round(0,h,.278,.093,.075,slate,.093,0,PI/2)
       p.round(0,1.472,0,.139,3.68,silver)
       p.round(0,4.79,0,.209,.555,slate)
-      p.bar(0,5.23,0,1.16,5.5,.134,silver)
+      const tilt=.14*direction,lensX=1.611*direction
+      p.bar(0,5.23,0,1.16*direction,5.5,.134,silver)
       p.round(0,5.17,0,.148,.434,silver,.148,0,PI/2)
-      p.box(1.59,5.4,0,1.43,.246,.662,slate,.14)
-      p.box(1.571,5.619,0,1.267,.097,.598,silver,.14)
-      glass.box(1.611,5.255,0,1.245,.15,.549,ivory,.14)
-      glow(1.611,5.33,1.96)
+      p.box(1.59*direction,5.4,0,1.43,.246,.662,slate,tilt)
+      p.box(1.571*direction,5.619,0,1.267,.097,.598,silver,tilt)
+      glass.box(lensX,5.255,0,1.245,.15,.549,ivory,tilt)
+      glow(lensX,5.33,1.96)
       break
     }
     case 4: {

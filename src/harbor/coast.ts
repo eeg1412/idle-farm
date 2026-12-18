@@ -49,7 +49,19 @@ function pads(x:number,z:number,strip:boolean) {
   return group
 }
 
-type StreetLight=(k:Kit,x:number,z:number,type:number)=>void
+type StreetLight=(k:Kit,x:number,z:number,type:number,direction?:-1|1)=>void
+
+export function productionStreetlights(lamp:StreetLight){
+  const streetlights=new Kit()
+  for(const {x,z,strip} of sections){
+    const {left,right,top,bottom}=grassBounds(!!strip)
+    // Seat the posts on the corner studs and reach out over the side roads.
+    lamp(streetlights,x+left+.5,z+bottom-.5,3,-1)
+    if(!strip)lamp(streetlights,x+right-.5,z+top+.5,3,1)
+  }
+  return streetlights
+}
+
 export function coast(lamp:StreetLight) {
   const root=new T.Group(),woods=forest(),roads=roadPlan()
   root.add(woods.root,forestTunnels())
@@ -110,14 +122,7 @@ export function coast(lamp:StreetLight) {
     roads.draw(street,tiles)
     root.add(paving(street))
   }
-  const streetlights=new Kit()
-  for(const {x,z,strip} of sections){
-    const {left,right,top,bottom}=grassBounds(!!strip)
-    // The lamp arm points east. Keep the entire arm over the verge.
-    lamp(streetlights,x+left+2.5,z+bottom-1.5,3)
-    if(!strip)lamp(streetlights,x+right-2.5,z+top+1.5,3)
-  }
-  root.add(streetlights.chunks(56))
+  root.add(productionStreetlights(lamp).chunks(56))
   function createBlock(x:number,z:number,i:number){
     const k=new Kit(),street=new Kit()
     const strip=!!sections[i].strip
