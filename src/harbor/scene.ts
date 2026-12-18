@@ -407,7 +407,7 @@ export class Harbor {
   }
   if(edit){
    const m=this.ghost??={
-    ...(edit.decor?decorationModel(edit.kind,0,edit):lineModel(edit.kind,edit.recipe,true)),
+    ...(edit.decor?decorationModel(edit.kind,0,edit,'preview'):lineModel(edit.kind,edit.recipe,true)),
     kind:edit.kind,recipe:edit.recipe,variety:edit.variety,stage:edit.stage
    }
    m.root.position.set(edit.x+boardOffset,.58,edit.z+boardOffset);m.root.rotation.y=edit.turn*half;if(!m.root.parent)this.backdrop.live(m.root)
@@ -561,6 +561,7 @@ export class Harbor {
   if(this.placement){
    if(this.ghost.animate&&this.inAnimalView(this.ghost.root))this.ghost.animate(time)
    this.placement.tick(time)
+   if(this.ghost.root.userData.workLamp)previewLamp(this.ghost.root)
   }
   else if(this.ghost){
    const {ghost,current}=this

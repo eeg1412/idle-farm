@@ -11,6 +11,10 @@ const lens = new T.MeshPhongMaterial({
 
 const workLens = lens.clone()
 markWorkLens(workLens)
+// Still cards render into a transparent target. Use solid glass without
+// backdrop coverage encoding or the live clock's emissive intensity.
+const daylightLens = lens.clone()
+export type LampView = 'map' | 'preview' | 'card'
 
 // Keep the work lamp and its shadows on the inset. Both previewLamp and
 // Buffers copy the shader hook, so their copies still follow lightLines.
@@ -90,7 +94,7 @@ export function lawnLamp(root:T.Group, glass:Kit, x:number, y:number, z:number, 
   root.add(light)
 }
 
-// One light per production rig. The batched version gets the world position
+// One light per rig. The batched version gets the world position
 // from an instance attribute. The placement preview uses the same shader
 // with one uniform. Neither path needs a scene light per production line.
 export function lampCenter(root:T.Group):T.Vector4|undefined {
@@ -190,12 +194,19 @@ export function lineLamp(line: Line, kind: string, layout: number, preview: bool
   k.box(x, base + .5, z, .28, y - base, .28, post)
   k.box(x, base + .5, z, .4, .15, .4, trim)
   k.box((x+lampX)/2, y+.43, (z+lampZ)/2, mine ? 1.62 : .34, .19, mine ? .34 : 1.62, post)
+  lampHead(line,layout,preview ? 'preview' : 'map',lampX,y,lampZ,trim,ink)
+}
+
+// The gardens provide their own brackets. Keep the glass, shade and halo
+// aligned with the same aperture and shadow tests as the work lights.
+export function lampHead(line: Line, layout: number, view: LampView, lampX: number, y: number, lampZ: number, trim: number, shade: number) {
+  const k = line.base
   // A brass socket, rolled dark shade, opal glass and a trim ring.
   // The bracket sits on the socket with continuous solid geometry.
   k.cyl(lampX, y+.385, lampZ, .19, .12, trim)
-  k.cyl(lampX, y+.24, lampZ, .46, .165, ink, .235)
+  k.cyl(lampX, y+.24, lampZ, .46, .165, shade, .235)
   const center=new T.Vector3(lampX,y-.04,lampZ)
-  k.cyl(lampX, center.y+hoodRise, lampZ, hoodRadius, .065, ink)
+  k.cyl(lampX, center.y+hoodRise, lampZ, hoodRadius, .065, shade)
   // The lower end is an open brass bezel, not a solid disk. Its aperture
   // lets the lamp light the work surface without shining through metal.
   const segments=12
@@ -205,6 +216,11 @@ export function lineLamp(line: Line, kind: string, layout: number, preview: bool
   }
   const glass = new Kit()
   glass.cyl(lampX, y-.27, lampZ, .293, .48, 0xffebbc)
+  if (view === 'card') {
+    addLens(line.root,glass,daylightLens)
+    return
+  }
+  const preview = view === 'preview'
   addLens(line.root,glass,preview ? lens : workLens)
   addWorkHalo(line.root,center,preview)
   registerLamp(layout,k,center)

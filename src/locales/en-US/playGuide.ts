@@ -326,6 +326,14 @@ export default {
         upgrade: "Tap 「Upgrade」.",
         // 用途：升级确认窗「确认升级」一环（莉芙）｜上限：固定部分全角 12，最多 2 行
         confirmUpgrade: "OK! 「Confirm Upgrade」.",
+        // 用途：田地安排生产成功且目标产线已开批的收尾句（莉芙），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
+        doneAssign: "Sown! 「{item}」 is ready in {time}, then stored.",
+        // 用途：田地安排生产成功但目标产线未开批（材料不足等待）的收尾句（莉芙），{item} 品项名｜上限：固定部分全角 22，最多 4 行
+        doneAssignWait: "「{item}」 waits for supplies, then starts.",
+        // 用途：单独购买田地任务「确认放置」成功后的收尾句（莉芙）｜上限：全角 22，最多 4 行
+        doneBuy: "New field’s ready. Let’s sow it next.",
+        // 用途：田地产线「确认升级」成功后的收尾句（莉芙）｜上限：全角 22，最多 4 行
+        doneUpgrade: "All done. It’ll yield a bit more now.",
       },
       male: {
         // 用途：地图段田地建筑旁小气泡（芮可），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
@@ -350,6 +358,14 @@ export default {
         upgrade: "Tap 「Upgrade」.",
         // 用途：「确认升级」一环（芮可）｜上限：固定部分全角 12，最多 2 行
         confirmUpgrade: "「Confirm Upgrade」.",
+        // 用途：田地安排生产成功且目标产线已开批的收尾句（芮可），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
+        doneAssign: "Planted. 「{item}」 ready in {time}. Auto-stored.",
+        // 用途：田地安排生产成功但目标产线未开批（材料不足等待）的收尾句（芮可）｜上限：全角 22，最多 4 行
+        doneAssignWait: "Queued. It starts when supplies arrive.",
+        // 用途：单独购买田地任务「确认放置」成功后的收尾句（芮可）｜上限：全角 22，最多 4 行
+        doneBuy: "Land’s bought. Don’t waste it—sow it.",
+        // 用途：田地产线「确认升级」成功后的收尾句（芮可）｜上限：全角 22，最多 4 行
+        doneUpgrade: "Money well spent. More per harvest now.",
       },
     },
     processing: {
@@ -376,6 +392,14 @@ export default {
         upgrade: "Tap 「Upgrade」.",
         // 用途：「确认升级」一环（芮塔）｜上限：固定部分全角 12，最多 2 行
         confirmUpgrade: "「Confirm Upgrade」—done",
+        // 用途：料坊安排生产成功且目标工位已开批的收尾句（芮塔），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
+        doneAssign: "Go! 「{item}」 in {time}, then more if stock lasts.",
+        // 用途：料坊安排生产成功但目标工位未开批（材料不足等待）的收尾句（芮塔）｜上限：全角 22，最多 4 行
+        doneAssignWait: "Queued. Starts the moment stock arrives.",
+        // 用途：单独购买料坊工位任务「确认放置」成功后的收尾句（芮塔）｜上限：全角 22，最多 4 行
+        doneBuy: "New slot’s in. Put it to work, quick.",
+        // 用途：料坊工位「确认升级」成功后的收尾句（芮塔）｜上限：全角 22，最多 4 行
+        doneUpgrade: "Done. More output now.",
       },
       male: {
         // 用途：地图段料坊建筑旁小气泡（柯斐），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
@@ -400,6 +424,14 @@ export default {
         upgrade: "Tap 「Upgrade」.",
         // 用途：「确认升级」一环（柯斐）｜上限：固定部分全角 12，最多 2 行
         confirmUpgrade: "Now 「Confirm Upgrade」.",
+        // 用途：料坊安排生产成功且目标工位已开批的收尾句（柯斐），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
+        doneAssign: "Good. 「{item}」 in {time}, repeating while stocked.",
+        // 用途：料坊安排生产成功但目标工位未开批（材料不足等待）的收尾句（柯斐）｜上限：全角 22，最多 4 行
+        doneAssignWait: "Recipe’s set. It’ll start once stocked.",
+        // 用途：单独购买料坊工位任务「确认放置」成功后的收尾句（柯斐）｜上限：全角 22，最多 4 行
+        doneBuy: "New slot’s in. Next, pick it a recipe.",
+        // 用途：料坊工位「确认升级」成功后的收尾句（柯斐）｜上限：全角 22，最多 4 行
+        doneUpgrade: "Upgraded. Each batch makes a bit more.",
       },
     },
     refining: {
@@ -426,6 +458,14 @@ export default {
         upgrade: "Tap 「Upgrade」.",
         // 用途：「确认升级」一环（塞菈）｜上限：固定部分全角 12，最多 2 行
         confirmUpgrade: "「Confirm Upgrade」.",
+        // 用途：工房安排生产成功且目标工位已开批的收尾句（塞菈），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
+        doneAssign: "Begun. 「{item}」 in {time}, continuing if stocked.",
+        // 用途：工房安排生产成功但目标工位未开批（材料不足等待）的收尾句（塞菈）｜上限：全角 22，最多 4 行
+        doneAssignWait: "Recipe chosen. Supplies in, it starts.",
+        // 用途：单独购买工房工位任务「确认放置」成功后的收尾句（塞菈）｜上限：全角 22，最多 4 行
+        doneBuy: "New slot, wiped clean. Pick a recipe.",
+        // 用途：工房工位「确认升级」成功后的收尾句（塞菈）｜上限：全角 22，最多 4 行
+        doneUpgrade: "Upgraded. Bigger batches from now on.",
       },
       male: {
         // 用途：地图段工房建筑旁小气泡（诺铎），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
@@ -450,6 +490,14 @@ export default {
         upgrade: "Tap 「Upgrade」.",
         // 用途：「确认升级」一环（诺铎）｜上限：固定部分全角 12，最多 2 行
         confirmUpgrade: "「Confirm Upgrade」—nice",
+        // 用途：工房安排生产成功且目标工位已开批的收尾句（诺铎），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
+        doneAssign: "Good form. 「{item}」 in {time}, nonstop if stocked.",
+        // 用途：工房安排生产成功但目标工位未开批（材料不足等待）的收尾句（诺铎）｜上限：全角 22，最多 4 行
+        doneAssignWait: "Recipe set. Stock in, work begins.",
+        // 用途：单独购买工房工位任务「确认放置」成功后的收尾句（诺铎）｜上限：全角 22，最多 4 行
+        doneBuy: "New slot. Craft needs a bench—use it.",
+        // 用途：工房工位「确认升级」成功后的收尾句（诺铎）｜上限：全角 22，最多 4 行
+        doneUpgrade: "Upgraded. Good benches make fine work.",
       },
     },
     livestock: {
@@ -476,6 +524,14 @@ export default {
         upgrade: "Tap 「Upgrade」!",
         // 用途：「确认升级」一环（米绒）｜上限：固定部分全角 12，最多 2 行
         confirmUpgrade: "「Confirm Upgrade」—yay!",
+        // 用途：畜牧安排养殖成功且目标养殖场已开批的收尾句（米绒），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
+        doneAssign: "Yay, it’s set! Harvest 「{item}」 in {time}!",
+        // 用途：畜牧安排养殖成功但目标养殖场未开批（材料不足等待）的收尾句（米绒）｜上限：全角 22，最多 4 行
+        doneAssignWait: "Queued! It starts as soon as it’s ready!",
+        // 用途：单独购买养殖场任务「确认放置」成功后的收尾句（米绒）｜上限：全角 22，最多 4 行
+        doneBuy: "New pen’s up! Let’s get critters in it!",
+        // 用途：养殖场「确认升级」成功后的收尾句（米绒）｜上限：全角 22，最多 4 行
+        doneUpgrade: "Upgraded! More space, more yield!",
       },
       male: {
         // 用途：地图段畜牧建筑旁小气泡（塔珀），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
@@ -500,6 +556,14 @@ export default {
         upgrade: "Tap 「Upgrade」.",
         // 用途：「确认升级」一环（塔珀）｜上限：固定部分全角 12，最多 2 行
         confirmUpgrade: "「Confirm Upgrade」. No rush.",
+        // 用途：畜牧安排养殖成功且目标养殖场已开批的收尾句（塔珀），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
+        doneAssign: "All set. 「{item}」 is ready in {time}. No rush.",
+        // 用途：畜牧安排养殖成功但目标养殖场未开批（材料不足等待）的收尾句（塔珀）｜上限：全角 22，最多 4 行
+        doneAssignWait: "Queued. It’ll start itself. Just wait.",
+        // 用途：单独购买养殖场任务「确认放置」成功后的收尾句（塔珀）｜上限：全角 22，最多 4 行
+        doneBuy: "Pen’s up. Just pick an animal for it.",
+        // 用途：养殖场「确认升级」成功后的收尾句（塔珀）｜上限：全角 22，最多 4 行
+        doneUpgrade: "Upgraded. Roomier pen, a bit more yield.",
       },
     },
     fish: {
@@ -526,6 +590,14 @@ export default {
         upgrade: "Tap 「Upgrade」!",
         // 用途：「确认升级」一环（缇澜）｜上限：固定部分全角 12，最多 2 行
         confirmUpgrade: "「Confirm Upgrade」—yes!",
+        // 用途：渔业安排养殖成功且目标鱼塘已开批的收尾句（缇澜），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
+        doneAssign: "Stocked! Net 「{item}」 in {time}. Race you!",
+        // 用途：渔业安排养殖成功但目标鱼塘未开批（材料不足等待）的收尾句（缇澜）｜上限：全角 22，最多 4 行
+        doneAssignWait: "Queued! All in, and it’s off at once!",
+        // 用途：单独购买鱼塘任务「确认放置」成功后的收尾句（缇澜）｜上限：全角 22，最多 4 行
+        doneBuy: "Pond’s dug! Add fry—no empty ponds!",
+        // 用途：鱼塘「确认升级」成功后的收尾句（缇澜）｜上限：全角 22，最多 4 行
+        doneUpgrade: "Upgraded! No pond out-yields this one!",
       },
       male: {
         // 用途：地图段鱼塘建筑旁小气泡（泊恩），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
@@ -550,6 +622,14 @@ export default {
         upgrade: "Tap 「Upgrade」.",
         // 用途：「确认升级」一环（泊恩）｜上限：固定部分全角 12，最多 2 行
         confirmUpgrade: "「Confirm Upgrade」—set.",
+        // 用途：渔业安排养殖成功且目标鱼塘已开批的收尾句（泊恩），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
+        doneAssign: "Fry’s in! Haul 「{item}」 in {time}. Don’t drool.",
+        // 用途：渔业安排养殖成功但目标鱼塘未开批（材料不足等待）的收尾句（泊恩）｜上限：全角 22，最多 4 行
+        doneAssignWait: "Queued. All in, it starts. Grab a drink.",
+        // 用途：单独购买鱼塘任务「确认放置」成功后的收尾句（泊恩）｜上限：全角 22，最多 4 行
+        doneBuy: "Pond’s done. Needs tenants—add some fry.",
+        // 用途：鱼塘「确认升级」成功后的收尾句（泊恩）｜上限：全角 22，最多 4 行
+        doneUpgrade: "Upgraded. Fancy pond—the fish are smug.",
       },
     },
     mine: {
@@ -576,6 +656,14 @@ export default {
         upgrade: "Tap 「Upgrade」.",
         // 用途：「确认升级」一环（诺珥）｜上限：固定部分全角 12，最多 2 行
         confirmUpgrade: "「Confirm Upgrade」.",
+        // 用途：矿业安排开采成功且目标矿洞已开批的收尾句（诺珥），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
+        doneAssign: "…Started. In {time}, 「{item}」.",
+        // 用途：矿业安排开采成功但目标矿洞未开批（材料不足等待）的收尾句（诺珥）｜上限：全角 22，最多 4 行
+        doneAssignWait: "…Queued. Starts when ready.",
+        // 用途：单独购买矿洞任务「确认放置」成功后的收尾句（诺珥）｜上限：全角 22，最多 4 行
+        doneBuy: "…Mine’s done. Start mining.",
+        // 用途：矿洞「确认升级」成功后的收尾句（诺珥）｜上限：全角 22，最多 4 行
+        doneUpgrade: "…Upgraded. More output.",
       },
       male: {
         // 用途：地图段矿洞建筑旁小气泡（赛穆），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
@@ -600,6 +688,14 @@ export default {
         upgrade: "Tap 「Upgrade」.",
         // 用途：「确认升级」一环（赛穆）｜上限：固定部分全角 12，最多 2 行
         confirmUpgrade: "OK? 「Confirm Upgrade」.",
+        // 用途：矿业安排开采成功且目标矿洞已开批的收尾句（赛穆），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
+        doneAssign: "Mining started. 「{item}」 in {time}, auto-stored.",
+        // 用途：矿业安排开采成功但目标矿洞未开批（材料不足等待）的收尾句（赛穆）｜上限：全角 22，最多 4 行
+        doneAssignWait: "Queued. Starts automatically once ready.",
+        // 用途：单独购买矿洞任务「确认放置」成功后的收尾句（赛穆）｜上限：全角 22，最多 4 行
+        doneBuy: "Built. Lamps, rails OK. Assign mining.",
+        // 用途：矿洞「确认升级」成功后的收尾句（赛穆）｜上限：全角 22，最多 4 行
+        doneUpgrade: "Upgraded. Output increased.",
       },
     },
     orders: {
@@ -614,6 +710,10 @@ export default {
         deliver: "Ready! 「Deliver」 now.",
         // 用途：订单卡「接受」一环（茜梨）｜上限：固定部分全角 12，最多 2 行
         accept: "「Accept」. Ship when ready!",
+        // 用途：订单「接受」成功后的收尾句（茜梨）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
+        doneAccept: "Accepted. Bring it all. Don’t dawdle.",
+        // 用途：订单「立即交付」或「交付」成功后的收尾句（茜梨）｜上限：全角 22，最多 4 行
+        doneDeliver: "Delivered. Hmph, not bad. Take your pay.",
       },
       male: {
         // 用途：地图段订单中心建筑旁小气泡（奥林），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
@@ -626,6 +726,10 @@ export default {
         deliver: "Ready. Tap 「Deliver」.",
         // 用途：订单卡「接受」一环（奥林）｜上限：固定部分全角 12，最多 2 行
         accept: "「Accept」. Ship when ready.",
+        // 用途：订单「接受」成功后的收尾句（奥林）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
+        doneAccept: "Accepted. I’ll hold it till you deliver.",
+        // 用途：订单「立即交付」或「交付」成功后的收尾句（奥林）｜上限：全角 22，最多 4 行
+        doneDeliver: "Delivered. A promise kept. Pay’s in.",
       },
     },
     tasks: {
@@ -636,6 +740,8 @@ export default {
         accelerate: "「Fast Forward」 below.",
         // 用途：加速弹窗「加速」确认一环（露斐）｜上限：固定部分全角 12，最多 2 行
         confirmAccelerate: "Tap 「Fast Forward」.",
+        // 用途：胶囊加速弹窗「加速」成功后的收尾句（露斐）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
+        doneAccelerate: "Fast-forwarded! Progress jumped ahead.",
       },
       male: {
         // 用途：时空胶囊课地图段目标生产建筑旁小气泡（维诺），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
@@ -644,6 +750,8 @@ export default {
         accelerate: "「Fast Forward」 below.",
         // 用途：加速弹窗「加速」确认一环（维诺）｜上限：固定部分全角 12，最多 2 行
         confirmAccelerate: "Set. 「Fast Forward」.",
+        // 用途：胶囊加速弹窗「加速」成功后的收尾句（维诺）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
+        doneAccelerate: "Complete. Production has moved ahead.",
       },
     },
     merchant: {
@@ -670,6 +778,12 @@ export default {
         chooseAmount: "Tap 「Choose Quantity」.",
         // 用途：「确认卖出」一环（赛琳）｜上限：固定部分全角 12，最多 2 行
         confirmSell: "「Confirm Sell」. Nice!",
+        // 用途：远征出发确认成功后的收尾句（赛琳），{time} 商队剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
+        doneStart: "Off we go! Back in {time}, every coin paid.",
+        // 用途：远征「领取奖励」成功后的收尾句（赛琳）｜上限：全角 22，最多 4 行
+        doneClaim: "Paid! That’s how a good run goes.",
+        // 用途：行脚商「确认卖出」成功后的收尾句（赛琳）｜上限：全角 22，最多 4 行
+        doneSell: "Deal! Fair price. Got more? Come to me.",
       },
       male: {
         // 用途：地图段行脚商建筑旁小气泡（洛缇），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
@@ -694,6 +808,12 @@ export default {
         chooseAmount: "Tap 「Choose Quantity」.",
         // 用途：「确认卖出」一环（洛缇）｜上限：固定部分全角 12，最多 2 行
         confirmSell: "「Confirm Sell」. Deal.",
+        // 用途：远征出发确认成功后的收尾句（洛缇），{time} 商队剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
+        doneStart: "On the road. Back in {time}—no slacking.",
+        // 用途：远征「领取奖励」成功后的收尾句（洛缇）｜上限：全角 22，最多 4 行
+        doneClaim: "Paid. Count it; if short, I’ll cover it.",
+        // 用途：行脚商「确认卖出」成功后的收尾句（洛缇）｜上限：全角 22，最多 4 行
+        doneSell: "Deal. A pleasure. Come again.",
       },
     },
     warehouse: {
@@ -716,6 +836,10 @@ export default {
         detail: "Tap 「Details」 first.",
         // 用途：物品详情「留存数量」一环（薇珀）｜上限：固定部分全角 12，最多 2 行
         reserve: "Set 「Keep in Stock」.",
+        // 用途：仓库「确认出售」（含行情出售）成功后的收尾句（薇珀）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
+        doneSale: "Sold. Logged it. Coins are in.",
+        // 用途：点开「留存数量」后在留存面板上方说的收尾句（薇珀）｜上限：全角 22，最多 4 行
+        doneReserve: "Set how many to keep. Those won’t sell.",
       },
       male: {
         // 用途：地图段仓库建筑旁小气泡（米昂），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
@@ -736,6 +860,10 @@ export default {
         detail: "P-please, 「Details」.",
         // 用途：物品详情「留存数量」一环（米昂）｜上限：固定部分全角 12，最多 2 行
         reserve: "Set… 「Keep in Stock」.",
+        // 用途：仓库「确认出售」（含行情出售）成功后的收尾句（米昂）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
+        doneSale: "S-sold… Coins are in now.",
+        // 用途：点开「留存数量」后在留存面板上方说的收尾句（米昂）｜上限：全角 22，最多 4 行
+        doneReserve: "Um… just enter how many to keep here.",
       },
     },
     research: {
@@ -754,6 +882,10 @@ export default {
         node: "「Offline Limit」 first!",
         // 用途：经营改良确认窗「确认升级」一环（芙缇）｜上限：固定部分全角 12，最多 2 行
         confirmTech: "「Confirm Upgrade」—the task refunds it!",
+        // 用途：经营改良「确认升级」成功后的收尾句（芙缇）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
+        doneTech: "Upgrade live! I can’t wait to see it!",
+        // 用途：「研究一次」成功且抽取结果弹窗关闭后的收尾句（芙缇）｜上限：全角 22，最多 4 行
+        doneDraw: "Results in! Save up points and go again!",
       },
       male: {
         // 用途：地图段研发楼建筑旁小气泡（伊珞），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
@@ -770,6 +902,10 @@ export default {
         node: "See 「Offline Limit」.",
         // 用途：经营改良确认窗「确认升级」一环（伊珞）｜上限：固定部分全角 12，最多 2 行
         confirmTech: "「Confirm Upgrade」. The task refunds it.",
+        // 用途：经营改良「确认升级」成功后的收尾句（伊珞）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
+        doneTech: "Upgrade applied. We’ll judge it by data.",
+        // 用途：「研究一次」成功且抽取结果弹窗关闭后的收尾句（伊珞）｜上限：全角 22，最多 4 行
+        doneDraw: "Logged. Gather points to research again.",
       },
     },
     estate: {
@@ -778,12 +914,16 @@ export default {
         building: "Please tap {building}.",
         // 用途：经营页「出售庄园」入口一环（瑟菈）｜上限：固定部分全角 12，最多 2 行
         sellFarmEntry: "See your offer here.",
+        // 用途：点开「出售庄园」入口后在出售庄园页上说的收尾句（瑟菈）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
+        doneSellFarmEntry: "All you’d get is here. Decide with care.",
       },
       male: {
         // 用途：地图段经营楼建筑旁小气泡（斐洛），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
         building: "Tap {building}. Let’s go.",
         // 用途：经营页「出售庄园」入口一环（斐洛）｜上限：固定部分全角 12，最多 2 行
         sellFarmEntry: "Tap here for a quote.",
+        // 用途：点开「出售庄园」入口后在出售庄园页上说的收尾句（斐洛）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
+        doneSellFarmEntry: "Quote’s here. Selling? Talk to me first.",
       },
     },
     // 夜班机器人一套，全部岗位共用；merchant 与 warehouse 的 amount 同键同文
@@ -868,6 +1008,37 @@ export default {
       confirmTech: "「Confirm Upgrade」. The task refunds it.",
       // 用途：经营页「出售庄园」入口一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
       sellFarmEntry: "Tap 「Sell Manor」.",
+      // 以下为收尾句（夜班机器人），显示在讲解者头顶气泡；上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
+      // 用途：安排生产成功且目标产线已开批的收尾句（夜班机器人），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，最多 4 行
+      doneAssign: "Line started. 「{item}」 ETA {time}. Auto-stored.",
+      // 用途：安排生产成功但目标产线未开批（材料不足等待）的收尾句（夜班机器人）｜上限：全角 22，最多 4 行
+      doneAssignWait: "Scheduled. Auto-start when stocked.",
+      // 用途：单独购买任务「确认放置」成功后的收尾句（夜班机器人）｜上限：全角 22，最多 4 行
+      doneBuy: "Line built. Next: schedule production.",
+      // 用途：产线「确认升级」成功后的收尾句（夜班机器人）｜上限：全角 22，最多 4 行
+      doneUpgrade: "Upgrade complete. Output increased.",
+      // 用途：订单「接受」成功后的收尾句（夜班机器人）｜上限：全角 22，最多 4 行
+      doneAccept: "Order accepted. Deliver when stocked.",
+      // 用途：订单「立即交付」或「交付」成功后的收尾句（夜班机器人）｜上限：全角 22，最多 4 行
+      doneDeliver: "Delivered. Reward credited.",
+      // 用途：胶囊加速弹窗「加速」成功后的收尾句（夜班机器人）｜上限：全角 22，最多 4 行
+      doneAccelerate: "Fast Forward complete. Lines advanced.",
+      // 用途：远征出发确认成功后的收尾句（夜班机器人），{time} 商队剩余时间｜上限：固定部分全角 22，最多 4 行
+      doneStart: "Caravan departed. Return in {time}.",
+      // 用途：远征「领取奖励」成功后的收尾句（夜班机器人）｜上限：全角 22，最多 4 行
+      doneClaim: "Proceeds credited.",
+      // 用途：行脚商「确认卖出」成功后的收尾句（夜班机器人）｜上限：全角 22，最多 4 行
+      doneSell: "Trade complete.",
+      // 用途：仓库「确认出售」（含行情出售）成功后的收尾句（夜班机器人）｜上限：全角 22，最多 4 行
+      doneSale: "Sale complete. Coins credited.",
+      // 用途：点开「留存数量」后在留存面板上方说的收尾句（夜班机器人）｜上限：全角 22，最多 4 行
+      doneReserve: "Enter quantity to keep.",
+      // 用途：经营改良「确认升级」成功后的收尾句（夜班机器人）｜上限：全角 22，最多 4 行
+      doneTech: "Upgrade applied.",
+      // 用途：「研究一次」成功且抽取结果弹窗关闭后的收尾句（夜班机器人）｜上限：全角 22，最多 4 行
+      doneDraw: "Research result logged.",
+      // 用途：点开「出售庄园」入口后在出售庄园页上说的收尾句（夜班机器人）｜上限：全角 22，最多 4 行
+      doneSellFarmEntry: "Quote displayed. Review, then decide.",
     },
   },
 };

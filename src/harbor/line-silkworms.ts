@@ -18,11 +18,13 @@ function mulberry(k: Kit, x: number, z: number, side: number, color: number, top
   k.box(x,y,z-side*.63,.07,top-y+.012,.3,0xb8db59)
 }
 
-export function silkworms(line: Line): void {
+export function silkworms(line: Line, garden = false): void {
   const k = line.base
-  k.tile(-.5,.4,.5,4,2,wood,.47)
-  k.tile(-.5,.863,.5,4,2,oak,.187)
-  k.box(-.5,1.043,.5,3.74,.075,1.74,0x397738)
+  const cx = garden ? 0 : -.5, cz = garden ? 0 : .5
+  const width = garden ? 5 : 4, depth = garden ? 3 : 2
+  k.tile(cx,.4,cz,width,depth,wood,.47)
+  k.tile(cx,.863,cz,width,depth,oak,.187)
+  k.box(cx,1.043,cz,width-.26,.075,depth-.26,0x397738)
 
   const body = new Kit(), face = new Kit()
   body.box(-.06,0,0,.24,.13,.15,cream)
@@ -32,12 +34,13 @@ export function silkworms(line: Line): void {
   // Map the original rack footprint (x 73–157, y 147–213) to three leaves.
   // Retain the stations' small offsets and size ratios within each pair.
   const tops = [1.28,1.32,1.3]
-  mulberry(k,-1.68,.5,1,leaf,tops[0])
-  mulberry(k,-.5,.5,-1,0x83bf3d,tops[1])
-  mulberry(k,.68,.5,1,0x68ad38,tops[2])
+  const pitch = garden ? 1.46 : 1.18
+  mulberry(k,cx-pitch,cz,1,leaf,tops[0])
+  mulberry(k,cx,cz,-1,0x83bf3d,tops[1])
+  mulberry(k,cx+pitch,cz,1,0x68ad38,tops[2])
   const [resting,crawling,feeding,dozing,foraging,turning] = placements.map(p => {
     const column = (p.x-115)/42
-    const x = -.5+column*1.18, z = .5+(p.y-180)*.245/33
+    const x = cx+column*pitch, z = cz+(p.y-180)*.245/33
     const actor = line.part(body,x,tops[1+Math.round(column)],z)
     actor.scale.setScalar(.9*p.scale/largest)
     const head = line.part(face,.04,0,0,actor)

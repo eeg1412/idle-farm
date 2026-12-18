@@ -3,11 +3,11 @@ import { Line, ink, wheel } from './line-parts'
 
 type Part = ReturnType<Line['part']>
 
-// Leave the quay corner (+.5,+1.5) and the stud at (-2,-1) outside
-// the full sweep of the snout, feet and whiskers, even at maturity.
-const cx = -.22, cz = -.08
+// Only the production pond needs to leave room for the quay at (+.5,+1.5).
+const quay = { cx: -.22, cz: -.08 }, pool = { cx: 0, cz: 0 }
 
-export function softshell(line: Line, level: number, size: number) {
+export function softshell(line: Line, level: number, size: number, garden = false) {
+  const { cx, cz } = garden ? pool : quay
   const skin = 0x96934e, edge = 0xe3cf86, back = 0x747644
   const body = new Kit()
   body.box(.72,.025,0,.66,.17,.225,skin)
@@ -56,7 +56,8 @@ export function softshell(line: Line, level: number, size: number) {
   })
 }
 
-export function loach(line: Line, level: number, size: number, skin: number) {
+export function loach(line: Line, level: number, size: number, skin: number, garden = false) {
+  const { cx, cz } = garden ? pool : quay
   const flank = 0x714326, belly = 0xffde98, fin = 0xb5723b
   const count = 9, pitch = .3, radius = 1.03
   const links: Part[] = []
@@ -96,7 +97,8 @@ export function loach(line: Line, level: number, size: number, skin: number) {
     const scale = size*(.74+.26*p)
     const y = level-.072+.022*Math.sin(t*4)
     const step = pitch*scale/radius
-    let a = t*1.09
+    // Start the garden card with half the chain on either side of centre.
+    let a = t*1.09 + (garden ? step*count/2 : 0)
     let x = radius*Math.sin(a), z = radius*Math.cos(a)
     for (let i=0;i<count;i++) {
       a -= step

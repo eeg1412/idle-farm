@@ -1,0 +1,56 @@
+{
+  "retention": "证据图仅本地保存",
+  "commands": [
+    "node scripts/capture-farm-decor.mjs --lighting"
+  ],
+  "files": [
+    {
+      "path": "assets/plot/reviews/farm-light/pond.png",
+      "sha256": "c7240d27f9036b05a8ee64c922bc2a5c378134c4d041df8c4fe5955fbacc1295"
+    },
+    {
+      "path": "assets/plot/reviews/farm-light/pond-day.png",
+      "sha256": "32034bac9ca093e157abc7223f10203c86935f4407eaa3452df22cf738674a9d"
+    },
+    {
+      "path": "assets/plot/reviews/farm-light/pond-night.png",
+      "sha256": "5df1efca90650c7149ce963e11b0ef6f33f6841b03abe87551581d07db922208"
+    },
+    {
+      "path": "assets/plot/reviews/farm-light/ranch.png",
+      "sha256": "07031d97761756c487b393d3634d06b083cf4bd5573878908f72d90c1818d881"
+    },
+    {
+      "path": "assets/plot/reviews/farm-light/ranch-day.png",
+      "sha256": "75fbc382301b6d322e1c17c62c9a8f22d1d7422069baf87acbdd227f851a2bac"
+    },
+    {
+      "path": "assets/plot/reviews/farm-light/ranch-night.png",
+      "sha256": "339fa3a279e0b3a412af3a2bbaf3491c7e9b60ee94f2df84781d59e3e142ca6c"
+    },
+    {
+      "path": "assets/plot/reviews/farm-light/v1/pond.png",
+      "sha256": "4a0c52af0a4806f5f0d826af13b86fd97eef5df8f5a4bd777e14372f995c2a58"
+    },
+    {
+      "path": "assets/plot/reviews/farm-light/v1/ranch.png",
+      "sha256": "aad91dd6308a633623de4a4f990989b32c8c9c1f26499253f07a83662e9123da"
+    },
+    {
+      "path": "assets/plot/reviews/farm-light/v1/wide.png",
+      "sha256": "014c9c17011312fd9f98cc8dab1df7501809fa26ddd36e1d66dacb1408ccd0e7"
+    },
+    {
+      "path": "assets/plot/reviews/farm-light/wide.png",
+      "sha256": "51d440295da4708dd19bea43d6d444ce188379fa2438fd5f4b313ddc4af706c3"
+    },
+    {
+      "path": "assets/plot/reviews/farm-light/wide-day.png",
+      "sha256": "8cda27f9ab874631c86a5c9ab891cb49bba22e4e6994b32bc21fc28ddee4da2c"
+    },
+    {
+      "path": "assets/plot/reviews/farm-light/wide-night.png",
+      "sha256": "cd7c92859af150280e28b102205593580adf32330d8f9d5af50cf54f52373bfc"
+    }
+  ]
+}

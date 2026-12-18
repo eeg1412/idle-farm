@@ -29,7 +29,7 @@ export function decorationCards(currentRenderer:()=>T.WebGLRenderer) {
   let scheduled=false
 
   function render({kind,choice}:Card) {
-    const model=decorationModel(kind,0,choice)
+    const model=decorationModel(kind,0,choice,'card')
     const renderer=currentRenderer()
     const previous=renderer.getRenderTarget(),clear=renderer.getClearColor(new T.Color())
     const alpha=renderer.getClearAlpha(),shadow=renderer.shadowMap.enabled,auto=renderer.autoClear

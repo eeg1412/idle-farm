@@ -11,9 +11,17 @@ const axes = [
   new T.Vector3(1,0,0), new T.Vector3(-1,0,0),
   new T.Vector3(0,0,1), new T.Vector3(0,0,-1), new T.Vector3(0,-1,0),
 ]
-// Two layouts across keep both dimensions within a 2048px texture.
-const columns = 2, layoutsCount = 13
-const width = axes.length * columns * size, height = Math.ceil(layoutsCount/columns) * size
+// Preserve the production rows at full resolution. The nine garden layouts
+// use the remaining height of the same atlas, with two layouts per row.
+export const gardenLayouts = {
+  soil:13, emptyField:14, orchard:15, paddy:16,
+  pool:17, seaPool:18, pasture:19, hive:20, tray:21,
+} as const
+const columns = 2, gardenStart = gardenLayouts.soil
+const gardenY = Math.ceil(gardenStart/columns)*size
+const gardenRows = Math.ceil(Object.keys(gardenLayouts).length/columns)
+const gardenSize = Math.floor((2048-gardenY)/gardenRows)
+const width = axes.length * columns * size, height = gardenY+gardenRows*gardenSize
 const depth = new T.DepthTexture(width,height,T.UnsignedIntType)
 depth.magFilter = depth.minFilter = T.NearestFilter
 const atlas = new T.WebGLRenderTarget(width,height,{
@@ -29,7 +37,7 @@ const layouts = new Map<number,{model:T.Group,center:T.Vector3}>()
 const pending = new Set<number>()
 let owner:T.WebGLRenderer|undefined
 
-// Original ten layouts, the orchard (index 11 is a retired second orchard pattern) and the paddy.
+// The retired second production orchard (index 11) remains unused.
 // Store one small immutable copy per layout for WebGL context restoration.
 export function registerLamp(row:number, kit:Kit, center:T.Vector3) {
   if (layouts.has(row)) return
@@ -59,12 +67,15 @@ export function bakeLampShadows(renderer:T.WebGLRenderer) {
     renderer.autoClear=true
     for (const row of pending) {
       const {model,center}=layouts.get(row)!
+      const garden=row>=gardenStart, index=garden ? row-gardenStart : row
+      const res=garden ? gardenSize : size
+      const top=(garden ? gardenY : 0)+Math.floor(index/columns)*res
       stage.add(model)
       camera.position.copy(center)
       for (let i=0;i<axes.length;i++) {
         camera.up.set(0,i===4 ? 0 : 1,i===4 ? 1 : 0)
         camera.lookAt(aim.copy(center).add(axes[i]))
-        atlas.viewport.set((i+row%columns*axes.length)*size,Math.floor(row/columns)*size,size,size)
+        atlas.viewport.set((i+index%columns*axes.length)*res,top,res,res)
         atlas.scissor.copy(atlas.viewport)
         renderer.setRenderTarget(atlas)
         renderer.render(stage,camera)
@@ -113,12 +124,15 @@ float workVisibility(vec3 toLamp, vec3 surfaceNormal) {
   right=cross(forward,up);
   float distanceAlongFace=dot(ray,forward);
   vec2 plane=vec2(dot(ray,right),dot(ray,up))/max(distanceAlongFace,.001);
-  const float res=${size.toFixed(1)};
+  float layoutIndex=floor(code*.25);
+  bool garden=layoutIndex>=${gardenStart.toFixed(1)};
+  if(garden) layoutIndex-=${gardenStart.toFixed(1)};
+  float res=garden ? ${gardenSize.toFixed(1)} : ${size.toFixed(1)};
   vec2 texel=(plane*.5+.5)*res-.5;
   vec2 base=floor(texel), blend=fract(texel);
-  float layoutIndex=floor(code*.25);
   vec2 origin=vec2(face+mod(layoutIndex,${columns.toFixed(1)})*${axes.length.toFixed(1)},
                    floor(layoutIndex/${columns.toFixed(1)}))*res;
+  if(garden) origin.y+=${gardenY.toFixed(1)};
   float visible=0.;
   // Compare four independent depths, never an interpolated depth across
   // an occluder. Project each tap onto the receiver's plane to avoid acne

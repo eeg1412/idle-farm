@@ -18,18 +18,29 @@ const coats = [
   [cream,leaf,ink],[0x513328,0x302327,0xbb735e],[0xce8347,cream,0x664231],[0x413742,0x292430,0xb99e84],
 ]
 
-// The atlas registers each animal at its feet. Map the spread of those
-// points to the grass between the fence and the lamp, facing into the pen.
-function penSites(id: string) {
+type RanchLayout = 'production' | 'garden'
+
+// The ornamental meadow opens all the way to the back trellis. Balance
+// the head and tail around the centre and stagger faces in the card view.
+const meadowSites = [
+  [{ x: -.14, z: -.12, yaw: -.64 }],
+  [{ x: -1.24, z: -.49, yaw: -.58 }, { x: 1.24, z: .49, yaw: -Math.PI+.66 }],
+  [{ x: -.25, z: -1.32, yaw: -.88 }, { x: -1.29, z: .77, yaw: -.51 }, { x: 1.54, z: .55, yaw: -Math.PI+.65 }],
+]
+
+function penSites(id: string, scene: RanchLayout) {
   const layout = livestockLayout(id)
   if (!layout) throw new Error(`Missing livestock layout ${id}`)
   const { animalScale, placements } = layout
   const single = placements.length===1
   return placements.map(({ x, y, depth }, i) => ({
-    x: single ? -.96 : -.6+(x-160)/58,
+    ...(scene === 'garden' ? meadowSites[placements.length-1][i] : {
+      // Production has to leave the barn, signal channel and manger clear.
+      x: single ? -.96 : -.6+(x-160)/58,
+      z: single ? .26 : .65+(y-268)/50,
+      yaw: single ? -.79 : x>160 ? -Math.PI+.58 : -.58,
+    }),
     y: .18+.22-.007, // top of the grass tile
-    z: single ? .26 : .65+(y-268)/50,
-    yaw: single ? -.79 : x>160 ? -Math.PI+.58 : -.58,
     scale: animalScale*depth,
     offset: i*.4, // the 4 × 300 ms idle cycle is staggered by thirds
   }))
@@ -85,12 +96,12 @@ export function ranch(line: Line, n: number) {
 }
 
 // The hive and mulberry rack are part of the animals' rigs, not the barn.
-export function ranchAnimals(line: Line, n: number) {
+export function ranchAnimals(line: Line, n: number, layout: RanchLayout = 'production') {
   if (!line.id) return
   // Tiny facilities supersede the ordinary small-animal atlas entry.
-  if (n===13) return bees(line)
-  if (n===29) return silkworms(line)
-  const sites = penSites(line.id)
+  if (n===13) return bees(line,layout==='garden')
+  if (n===29) return silkworms(line,layout==='garden')
+  const sites = penSites(line.id,layout)
   if (n===7 || n===27) return rabbit(line,n,sites)
 
   const coat = coats[n-1]
@@ -158,20 +169,26 @@ export function ranchAnimals(line: Line, n: number) {
   }
 }
 
-function bees(line: Line) {
+function bees(line: Line, garden: boolean) {
   const k = line.base
-  for (let i=0;i<4;i++) k.box(-.5,.4+.45*i,.5,1.89,.44,1.89,i%2 ? gold : oak)
-  k.plate(-.5,2.2,.5,2,2,wood,.22)
-  k.box(-.5,.93,1.45,.8,.17,.09,ink)
+  const cx = garden ? 0 : -.5, cz = garden ? 0 : .5
+  for (let i=0;i<4;i++) k.box(cx,.4+.45*i,cz,1.89,.44,1.89,i%2 ? gold : oak)
+  if (garden) {
+    // An odd-width overhanging roof places its studs on the board grid.
+    k.tile(0,2.2,0,3,3,wood,.22)
+    for (let x=-1;x<=1;x++) for (let z=-1;z<=1;z++) k.gridStud(x,2.41,z,wood)
+  } else k.plate(cx,2.2,cz,2,2,wood,.22)
+  k.box(cx,.93,cz+.95,.8,.17,.09,ink)
 
   const body = new Kit(), wing = new Kit()
   for (let i=0;i<4;i++) body.box(-.27+.18*i,-.2,0,.22,.4,.42,i%2 ? ink : gold)
   for (const s of [-1,1]) wheel(body,.27,.05,s*.23,.06,.06,ink)
   wing.box(0,-.07,.18,.29,.14,.42,cream)
 
-  // Project the flight ellipses onto a sloping plane above the hive. The
-  // lowest arc clears its lid and the rightmost stays inside the lamp post.
+  // Centre the garden swarm on the hive, retaining all six flight phases
+  // and their slope. The lowest arc still clears the studs on the roof.
   const { flights, atlas } = tiny.L13
+  const flightX = garden ? 0 : -.75, flightZ = garden ? -.27 : .85
   for (const [i,{ x, y, radiusX, radiusY, periodMs, size }] of flights.entries()) {
     const actor = line.part(body,0,0,0)
     actor.scale.setScalar(size/atlas.frameSize)
@@ -183,7 +200,7 @@ function bees(line: Line) {
       const a = tau*(1000*t/periodMs+i/flights.length)
       const across = Math.cos(a), along = Math.sin(a)
       const row = y+radiusY*across-150
-      actor.position.set(-.75+(x+radiusX*along-200)/46,3.44-row/160,.85+row/55)
+      actor.position.set(flightX+(x+radiusX*along-200)/46,3.44-row/160,flightZ+row/55)
       const dx = radiusX*across/46, dz = -radiusY*along/55
       actor.rotation.set(0,Math.atan2(-dz,dx),Math.atan2(-dz*55/160,Math.hypot(dx,dz)),'YXZ')
       left.rotation.x = right.rotation.x = -.74-.63*Math.sin(tau*(10*t+i)/atlas.frames)

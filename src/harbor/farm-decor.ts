@@ -5,6 +5,8 @@ import { cropSurface } from './crop-surface'
 import { cropBuilder } from './crops/catalog'
 import { flower, leaf, paddyWaterY, rod } from './crops/parts'
 import { paddyGround, plantingBed } from './line-field'
+import { gardenLayouts } from './lamp-shadows'
+import { lampHead, type LampView } from './line-light'
 import { Line, cream, gold, oak, wheel, wood } from './line-parts'
 import { ranchAnimals } from './line-ranch'
 import { pondAnimal, seaPond } from './line-water'
@@ -14,6 +16,10 @@ const lawn = 0xa5d450, fern = 0x267947, lime = 0x65b63c
 const rose = 0xff5979, peach = 0xff9362, lilac = 0xba86ff
 const slate = 0x586d80, stone = 0xb3c5c0, sand = 0xf3d497
 const turfY = .393
+const pathLamp = [2.2,2.55,1.2] as const
+// Reach over the near shallows, clear of the post and the rear cattails.
+const poolLamp = [-1.75,2.55,.5] as const
+const bowerLampZ = -2.7
 
 function meadow(k: Kit) {
   k.tile(0,0,0,boardWidth,boardWidth,fern,.18)
@@ -25,6 +31,38 @@ function posy(k: Kit, x: number, y: number, z: number, height: number, color: nu
   leaf(k,x,y+.08,z,.47,.45,.27,height*.49,lime)
   leaf(k,x,y+.08,z,3.61,.47,.29,height*.35,fern)
   flower(k,x,y+height,z,.43,color,color === gold ? 0xe16b27 : gold,6)
+}
+
+// Plant the foot on an edge tile. The short brace ends before the shade
+// so the downward opening remains clear of the post and its hardware.
+function gardenPost(k: Kit, x: number, base: number, z: number, lampX: number, y: number, lampZ: number, paint: number) {
+  const arm = y+.52, dx = lampX-x, dz = lampZ-z
+  k.cyl(x,base,z,.39,.24,slate,.31)
+  k.cyl(x,base+.23,z,.29,.14,gold)
+  k.box(x,base+.36,z,.28,arm-base-.27,.28,paint)
+  k.cyl(x,arm-.79,z,.21,.12,gold)
+  rod(k,x,arm-.68,z,x+.4*dx,arm,z+.4*dz,.15,paint)
+  rod(k,x-.16*dx,arm,z-.16*dz,lampX+.15*dx,arm,lampZ+.15*dz,.21,paint)
+  k.cyl(x,arm+.09,z,.21,.13,gold,.13)
+}
+
+// Keep the folded sails together around the brass axle. Only line.base
+// is baked into the lamp's static shadow map, so it holds the mast and hub.
+function pinwheel(line: Line, view: LampView) {
+  const sails = new Kit()
+  for (let i=0;i<4;i++) {
+    const a = .46+i*Math.PI/2, c = Math.cos(a), s = Math.sin(a)
+    sails.box(.46*c,-.17+.46*s,0,.91,.34,.17,i%2 ? cream : rose,a)
+    sails.box(.71*c-.19*s,-.18+.71*s+.19*c,-.02,.43,.36,.14,i%2 ? gold : peach,a+.36)
+  }
+  const rotor = line.part(sails,2.5,2.68,-2.8)
+  rotor.name = 'field-pinwheel'
+  if (view === 'card') return
+  // Absolute map time keeps the same phase after editing or culling,
+  // including on empty fields where there is no production clock.
+  return (seconds: number) => {
+    if (Number.isFinite(seconds)) rotor.rotation.z = -(seconds%4)*Math.PI/2
+  }
 }
 
 function fieldGarden(line: Line, n: number, stage?: number) {
@@ -49,16 +87,10 @@ function fieldGarden(line: Line, n: number, stage?: number) {
     [3,-1,1.34,rose],[3,0,.88,cream],[3,1,1.08,gold],[2,1,.59,peach],
     [3,3,.58,rose],[2,3,.44,cream],
   ]) posy(k,x,turfY,z,h,color)
-  k.gridStud(3,.39,2,lawn,true)
+  gardenPost(k,3,turfY,2,...pathLamp,wood)
 
-  // Four folded paper sails on a brass hub above the rear flower bed.
   k.tile(2.5,turfY,-3,2,1,wood,.27)
   k.cyl(2.5,.65,-3,.14,2.09,0x1b8d88)
-  for (let i=0;i<4;i++) {
-    const a = .46+i*Math.PI/2, c = Math.cos(a), s = Math.sin(a)
-    k.box(2.5+.46*c,2.51+.46*s,-2.8,.91,.34,.17,i%2 ? cream : rose,a)
-    k.box(2.5+.71*c-.19*s,2.5+.71*s+.19*c,-2.82,.43,.36,.14,i%2 ? gold : peach,a+.36)
-  }
   wheel(k,2.5,2.68,-2.68,.23,.33,gold)
 
   if (line.id === null) return
@@ -120,7 +152,8 @@ function rockPool(line: Line, n: number) {
   }
   k.water.tile(-1,1.818,-3,1,1,pale,.14)
   k.water.box(-1,.86,-2.45,.75,1.08,.24,pale,0,-.16)
-  pondAnimal(line,n,level)
+  gardenPost(k,-3,1.075,1,...poolLamp,0x22616c)
+  pondAnimal(line,n,level,'garden')
 }
 
 function pasture(line: Line, n: number) {
@@ -157,18 +190,36 @@ function pasture(line: Line, n: number) {
     for (let i=0;i<3;i++) k.cyl(x,3.12-drop+.19*i,-2.43,.13+.06*i,.22,i ? lilac : 0x8856c4)
   }
   for (const x of [-1,0,1]) k.tile(x,turfY,3,1,1,x ? sand : cream,.14)
-  ranchAnimals(line,n)
+  // Suspend the lantern from the centre beam behind the grazing area.
+  k.cyl(0,2.54,bowerLampZ,.1,.31,wood)
+  k.cyl(0,2.68,bowerLampZ,.16,.1,gold)
+  ranchAnimals(line,n,'garden')
 }
 
-export function farmDecoration(kind: string, choice: { variety?: string, stage?: number }): {
+export function farmDecoration(kind: string, choice: { variety?: string, stage?: number }, view: LampView = 'map'): {
   root: Group, dispose: () => void, animate?: (seconds: number) => void
 } {
   const line = new Line(choice.variety ?? null)
   const n = line.id === null ? 0 : Number(line.id.slice(1))
   switch (kind) {
-    case 'farmField': fieldGarden(line,n,choice.stage); break
-    case 'farmPond': rockPool(line,n); break
-    case 'farmRanch': pasture(line,n); break
+    case 'farmField': {
+      fieldGarden(line,n,choice.stage)
+      const animate = pinwheel(line,view)
+      const layout = line.id === null ? gardenLayouts.emptyField : gardenLayouts[cropSurface(line.id)]
+      lampHead(line,layout,view,...pathLamp,gold,0x146e66)
+      const { root, dispose } = line.finish()
+      return { root, dispose, animate }
+    }
+    case 'farmPond':
+      rockPool(line,n)
+      lampHead(line,seaPond(line.id) ? gardenLayouts.seaPool : gardenLayouts.pool,view,...poolLamp,gold,0x194765)
+      break
+    case 'farmRanch': {
+      pasture(line,n)
+      const layout = n===13 ? gardenLayouts.hive : n===29 ? gardenLayouts.tray : gardenLayouts.pasture
+      lampHead(line,layout,view,0,2.12,bowerLampZ,gold,0xa34439)
+      break
+    }
     default: throw new Error(`Unknown farm decoration ${kind}`)
   }
   const { root, dispose, tick } = line.finish()

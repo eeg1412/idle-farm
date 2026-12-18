@@ -78,14 +78,15 @@ export function pond(line: Line, n: number) {
   pondAnimal(line,n,level)
 }
 
-export function pondAnimal(line: Line, n: number, level: number) {
+export function pondAnimal(line: Line, n: number, level: number, layout: 'production' | 'garden' = 'production') {
   if (!line.id) return
   const type = registration(line.id)
   const c = scales[n-1]
   if (c===undefined) throw new Error(`Missing fish scale ${line.id}`)
   const size = type.size==='large' ? 1.08 : type.size==='small' ? .8 : .97
-  if (n===18) return loach(line,level,size,c)
-  if (n===32) return softshell(line,level,size)
+  const garden = layout === 'garden'
+  if (n===18) return loach(line,level,size,c,garden)
+  if (n===32) return softshell(line,level,size,garden)
   const body = new Kit(), tail = new Kit()
   if (n===31) {
     for (let i=0;i<5;i++) {
@@ -120,6 +121,10 @@ export function pondAnimal(line: Line, n: number, level: number) {
   // Keep the belly immersed at the crest of the bob, even for small fry.
   const actor = line.part(body,0,level-.17,0)
   const fin = line.part(tail,n===31 ? -.48 : -.62,n===31 ? .35 : 0,0,actor)
+  // The stone pool has no wharf. Centre the lap between the four planted
+  // corners and start broadside on the short axis for a readable card.
+  const rx = garden ? 1.15-.26*size : 1.25-.14*size
+  const rz = garden ? .77-.17*size : .94-.2*size
   line.actions.push((t,p) => {
     actor.scale.setScalar(size*(.74+.26*p))
     if (n===31) {
@@ -127,12 +132,16 @@ export function pondAnimal(line: Line, n: number, level: number) {
       return
     }
     const a = t*1.09
-    // Angle the lap away from the wharf. The nose follows the tangent
-    // and the tail trails into the bend rather than sweeping onto land.
     const s = Math.sin(a), c = Math.cos(a)
-    const rx = 1.25-.14*size, rz = .94-.2*size
-    actor.position.set(rx*s-.12,level-.11+.09*Math.sin(t*4),.08+rz*c-.26*s)
-    actor.rotation.y = Math.atan2(rz*s+.26*c,rx*c)
-    fin.rotation.y = (.54-.21*s*s)*Math.sin(7*t)-.58*s*s
+    const y = level-.11+.09*Math.sin(t*4)
+    if (garden) {
+      actor.position.set(rx*s,y,rz*c)
+      actor.rotation.y = Math.atan2(rz*s,rx*c)
+    } else {
+      actor.position.set(rx*s-.12,y,.08+rz*c-.26*s)
+      actor.rotation.y = Math.atan2(rz*s+.26*c,rx*c)
+    }
+    // Keep the trailing tip inside the garden pool's ring of water studs.
+    fin.rotation.y = (.54-.21*s*s)*Math.sin(7*t)-.58*s*s-(garden ? .24*c*c : 0)
   })
 }

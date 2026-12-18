@@ -78,14 +78,24 @@ function instances(group) {
 
 function inspectGarden(model, id) {
   assert.ok(inspect(model.root, id) > 0, id)
-  assert.equal(model.root.userData.workLamp, undefined, id)
+  const lamp = model.root.userData.workLamp
+  assert.ok(Number.isInteger(lamp?.layout), id)
+  assert.ok([lamp.local.x, lamp.local.y, lamp.local.z].every(Number.isFinite), id)
   assert.equal(model.root.getObjectByName('line-sign-icon'), undefined, id)
   assert.equal(model.root.getObjectByName('line-sign-lamp'), undefined, id)
   // Assembly skips production crop layers. Decorations must stay in its
   // normal traversal, including paddy shoots and submerged roots.
   model.root.traverse(node => {
-    assert.ok(!node.userData.crop && node.visible && !node.isSprite, id)
+    assert.ok(!node.userData.crop && !node.isSprite, id)
+    assert.ok(!(node.isGroup && node.userData.motion && node.children.some(part => part.material?.isShaderMaterial)), id)
+    if (!node.material?.isShaderMaterial) assert.ok(node.visible, id)
   })
+}
+
+// Exclude the pinwheel, work lamp halo and production progress lenses.
+function animalActors(root) {
+  return root.children.filter(node => node.isGroup && node.userData.motion &&
+    node.name !== 'field-pinwheel' && !node.children.some(part => part.material?.isShaderMaterial))
 }
 
 test('farm decorations start empty and reject missing varieties and invalid stages', async () => {
@@ -95,8 +105,9 @@ test('farm decorations start empty and reject missing varieties and invalid stag
     try {
       inspectGarden(model, kind)
       assert.equal(model.root.getObjectByName('fixed-crop'), undefined)
-      assert.ok(!model.root.children.some(node => node.userData.motion))
-      assert.equal(model.animate, undefined)
+      assert.equal(animalActors(model.root).length, 0)
+      if (kind === 'farmField') assert.equal(typeof model.animate, 'function')
+      else assert.equal(model.animate, undefined)
     } finally {
       model.dispose()
     }
@@ -105,6 +116,45 @@ test('farm decorations start empty and reject missing varieties and invalid stag
   assert.throws(() => decorationModel('farmField', 0, { variety: 'C01', stage: 4 }), /stage/)
   assert.throws(() => decorationModel('farmPond', 0, { variety: 'F999' }), /F999/)
   assert.throws(() => decorationModel('farmRanch', 0, { variety: 'L999' }), /L999/)
+})
+
+test('field sails rotate clockwise on map time around a fixed axle and remain still on cards', async () => {
+  const { decorationModel } = await server.ssrLoadModule('/src/harbor/decorations.ts')
+  const choices = [{}, { variety: 'C01', stage: 0 }, { variety: 'C05', stage: 1 },
+    { variety: 'C13', stage: 2 }, { variety: 'C22', stage: 3 }]
+  for (const choice of choices) {
+    const card = decorationModel('farmField', 0, choice, 'card')
+    try {
+      assert.equal(card.animate, undefined)
+      const still = card.root.getObjectByName('field-pinwheel')
+      assert.equal(still.rotation.z, 0)
+      assert.deepEqual(still.position.toArray(), [2.5,2.68,-2.8])
+      assert.equal(instances(still).reduce((sum, part) => sum+part.pieces.length/16, 0), 8)
+      for (const view of ['map', 'preview']) {
+        const model = decorationModel('farmField', 0, choice, view)
+        try {
+          const rotor = model.root.getObjectByName('field-pinwheel')
+          assert.equal(rotor.parent, model.root)
+          assert.equal(rotor.userData.motion, true)
+          assert.deepEqual(instances(rotor), instances(still))
+          const fixed = () => model.root.children.filter(child => child !== rotor).flatMap(instances)
+          const before = fixed()
+          // First tick after remount, a gap outside the viewport, and wrap.
+          for (const [time, turns] of [[13,.25],[42.5,.625],[44,0]]) {
+            model.animate(time)
+            assert.ok(Math.abs(rotor.rotation.z + turns*2*Math.PI) < 1e-9)
+            assert.deepEqual(rotor.position.toArray(), [2.5,2.68,-2.8])
+            assert.deepEqual(fixed(), before)
+          }
+          assert.deepEqual(instances(rotor), instances(still))
+        } finally {
+          model.dispose()
+        }
+      }
+    } finally {
+      card.dispose()
+    }
+  }
 })
 
 // Sowing pieces fit within half a stud of their root. Check their local
@@ -154,7 +204,7 @@ test('square crops keep the four production poses and fill only the missing root
         const model = decorationModel('farmField', 0, { variety, stage })
         try {
           inspectGarden(model, variety)
-          assert.equal(model.animate, undefined)
+          assert.equal(typeof model.animate, 'function')
           line.crop.show({ from: pose, to: pose, mix: 0 }, true)
           const plants = instances(model.root.getObjectByName('fixed-crop'))
           assert.ok(plants.length, variety)
@@ -194,27 +244,72 @@ test('square crops keep the four production poses and fill only the missing root
   }
 })
 
-test('farm animals have full production counts, adult scale and the same idle motions', async () => {
+function animalParts(actor) {
+  return instances(actor).map(({ shape, pieces, colors }) => ({ shape, pieces, colors }))
+}
+
+function checkMeadow(actors, variety) {
+  const xs = actors.map(actor => actor.position.x)
+  const zs = actors.map(actor => actor.position.z)
+  const mean = coords => coords.reduce((a,b) => a+b, 0)/actors.length
+  assert.ok(Math.abs(mean(xs)) < .2 && Math.abs(mean(zs)) < .2, variety)
+  if (actors.length > 1) assert.ok(Math.max(...xs)-Math.min(...xs) > (variety==='L13' ? 1.8 : 2.4), variety)
+  if (actors.length === 2) assert.ok(Math.max(...zs)-Math.min(...zs) > .85, variety)
+  if (actors.length === 3) assert.ok(Math.max(...zs)-Math.min(...zs) > 1.9, variety)
+}
+
+function checkPool(model, actors, variety, start) {
+  const head = actors[0].position
+  if (variety === 'F31') {
+    assert.equal(Math.hypot(start.x,start.z)+Math.hypot(head.x,head.z), 0)
+    return
+  }
+  const rate = variety === 'F32' ? .59 : 1.09
+  model.animate(Math.PI/(2*rate))
+  if (variety !== 'F18') {
+    // The long and short axes of the garden lap are parallel to the banks.
+    assert.ok(Math.abs(start.x)<1e-6 && start.z>0 && start.z<.7, variety)
+    assert.ok(head.x>0 && Math.abs(head.z)<1e-6, variety)
+  }
+  model.animate(Math.PI/rate)
+  // A loach's leading link also flexes slightly relative to the swim path.
+  assert.ok(Math.hypot(start.x+head.x,start.z+head.z)<.01, variety)
+  for (let i=9; i<=16; i++) {
+    model.animate(i*Math.PI/(8*rate))
+    for (const { position } of actors) assert.ok(Math.hypot(position.x,position.z)<1.2, variety)
+  }
+}
+
+test('garden animals use centred sites and paths with full production counts, adult scale and moving rigs', async () => {
   const { decorationModel } = await server.ssrLoadModule('/src/harbor/decorations.ts')
   for (const [kind, category] of [['farmRanch', 'L'], ['farmPond', 'F']]) {
     for (const variety of idsOf(category)) {
       const line = lineModel(category, variety)
       const model = decorationModel(kind, 0, { variety })
       try {
-        // The progress rail is the only moving production group with shader lenses.
-        const animals = line.root.children.filter(group => group.userData.motion &&
-          !group.children.some(part => part.material?.isShaderMaterial))
-        const actors = model.root.children.filter(group => group.userData.motion)
+        const animals = animalActors(line.root)
+        const actors = animalActors(model.root)
         assert.ok(actors.length > 0, variety)
         assert.equal(actors.length, animals.length, variety)
         const still = actors.map(instances)
+        const start = actors[0].position.clone()
+        if (category === 'L') checkMeadow(actors, variety)
         for (const seconds of [0, 1.37]) {
           line.tick(seconds, 1, true)
           if (seconds) model.animate(seconds)
           inspectGarden(model, variety)
-          assert.deepEqual(actors.map(instances), animals.map(instances), variety)
+          assert.deepEqual(actors.map(animalParts), animals.map(animalParts), variety)
+          for (const [i, actor] of actors.entries()) {
+            assert.ok(actor.scale.distanceTo(animals[i].scale) < 1e-6, variety)
+            if (category === 'L') {
+              const joints = root => root.children.filter(child => child.userData.motion)
+                .map(joint => joint.matrix.toArray())
+              assert.deepEqual(joints(actor), joints(animals[i]), variety)
+            }
+          }
         }
         assert.notDeepEqual(actors.map(instances), still, variety)
+        if (category === 'F') checkPool(model, actors, variety, start)
       } finally {
         model.dispose()
         line.dispose()

@@ -326,6 +326,14 @@ export default {
         upgrade: '「Yükselt」 tuşuna bas.',
         // 用途：升级确认窗「确认升级」一环（莉芙）｜上限：固定部分全角 12，最多 2 行
         confirmUpgrade: 'Tamam, 「Yükselt」.',
+        // 用途：田地安排生产成功且目标产线已开批的收尾句（莉芙），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
+        doneAssign: 'Ekildi. 「{item}」 {time} sonra hazır, depoya gider.',
+        // 用途：田地安排生产成功但目标产线未开批（材料不足等待）的收尾句（莉芙），{item} 品项名｜上限：固定部分全角 22，最多 4 行
+        doneAssignWait: '「{item}」 sırada; malzeme gelince başlar.',
+        // 用途：单独购买田地任务「确认放置」成功后的收尾句（莉芙）｜上限：全角 22，最多 4 行
+        doneBuy: 'Yeni tarla hazır. Şimdi ekim zamanı.',
+        // 用途：田地产线「确认升级」成功后的收尾句（莉芙）｜上限：全角 22，最多 4 行
+        doneUpgrade: 'Yükseltildi. Bu tarla daha çok verir.',
       },
       male: {
         // 用途：地图段田地建筑旁小气泡（芮可），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
@@ -350,6 +358,14 @@ export default {
         upgrade: 'Bas: 「Yükselt」.',
         // 用途：「确认升级」一环（芮可）｜上限：固定部分全角 12，最多 2 行
         confirmUpgrade: '「Yükselt」.',
+        // 用途：田地安排生产成功且目标产线已开批的收尾句（芮可），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
+        doneAssign: 'Ekildi. 「{item}」 {time} sonra, doğrudan depoya.',
+        // 用途：田地安排生产成功但目标产线未开批（材料不足等待）的收尾句（芮可）｜上限：全角 22，最多 4 行
+        doneAssignWait: 'Sırada. Malzeme gelince kendi başlar.',
+        // 用途：单独购买田地任务「确认放置」成功后的收尾句（芮可）｜上限：全角 22，最多 4 行
+        doneBuy: 'Tarla alındı. Boş bırakma, ek.',
+        // 用途：田地产线「确认升级」成功后的收尾句（芮可）｜上限：全角 22，最多 4 行
+        doneUpgrade: 'Para yerinde. Her hasat daha bol.',
       },
     },
     processing: {
@@ -376,6 +392,14 @@ export default {
         upgrade: 'Bas: 「Yükselt」.',
         // 用途：「确认升级」一环（芮塔）｜上限：固定部分全角 12，最多 2 行
         confirmUpgrade: '「Yükselt」. Bitti.',
+        // 用途：料坊安排生产成功且目标工位已开批的收尾句（芮塔），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
+        doneAssign: 'Tamam! 「{item}」 {time} sonra; malzeme varsa sürer.',
+        // 用途：料坊安排生产成功但目标工位未开批（材料不足等待）的收尾句（芮塔）｜上限：全角 22，最多 4 行
+        doneAssignWait: 'Sırada. Malzeme gelir gelmez başlar.',
+        // 用途：单独购买料坊工位任务「确认放置」成功后的收尾句（芮塔）｜上限：全角 22，最多 4 行
+        doneBuy: 'Yeni tezgâh geldi. Hemen iş ver!',
+        // 用途：料坊工位「确认升级」成功后的收尾句（芮塔）｜上限：全角 22，最多 4 行
+        doneUpgrade: 'Yükseldi. Daha çok çıkar.',
       },
       male: {
         // 用途：地图段料坊建筑旁小气泡（柯斐），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
@@ -400,6 +424,14 @@ export default {
         upgrade: '「Yükselt」 tuşuna bas.',
         // 用途：「确认升级」一环（柯斐）｜上限：固定部分全角 12，最多 2 行
         confirmUpgrade: 'Son adım: 「Yükselt」.',
+        // 用途：料坊安排生产成功且目标工位已开批的收尾句（柯斐），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
+        doneAssign: 'Doğru. 「{item}」 {time} sonra; malzeme oldukça sürer.',
+        // 用途：料坊安排生产成功但目标工位未开批（材料不足等待）的收尾句（柯斐）｜上限：全角 22，最多 4 行
+        doneAssignWait: 'Tarif belli. Malzeme tamamsa başlar.',
+        // 用途：单独购买料坊工位任务「确认放置」成功后的收尾句（柯斐）｜上限：全角 22，最多 4 行
+        doneBuy: 'Tezgâh kuruldu. Sıradaki: tarif seç.',
+        // 用途：料坊工位「确认升级」成功后的收尾句（柯斐）｜上限：全角 22，最多 4 行
+        doneUpgrade: 'Yükseltildi. Her parti biraz daha fazla.',
       },
     },
     refining: {
@@ -426,6 +458,14 @@ export default {
         upgrade: 'Bas: 「Yükselt」.',
         // 用途：「确认升级」一环（塞菈）｜上限：固定部分全角 12，最多 2 行
         confirmUpgrade: '「Yükselt」.',
+        // 用途：工房安排生产成功且目标工位已开批的收尾句（塞菈），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
+        doneAssign: 'Başladı. 「{item}」 {time} sonra; malzeme varsa sürer.',
+        // 用途：工房安排生产成功但目标工位未开批（材料不足等待）的收尾句（塞菈）｜上限：全角 22，最多 4 行
+        doneAssignWait: 'Tarif seçildi. Malzeme gelince başlar.',
+        // 用途：单独购买工房工位任务「确认放置」成功后的收尾句（塞菈）｜上限：全角 22，最多 4 行
+        doneBuy: 'Yeni tezgâh tertemiz. Bir tarif seç.',
+        // 用途：工房工位「确认升级」成功后的收尾句（塞菈）｜上限：全角 22，最多 4 行
+        doneUpgrade: 'Yükseltildi. Her parti daha bol.',
       },
       male: {
         // 用途：地图段工房建筑旁小气泡（诺铎），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
@@ -450,6 +490,14 @@ export default {
         upgrade: 'Bas: 「Yükselt」.',
         // 用途：「确认升级」一环（诺铎）｜上限：固定部分全角 12，最多 2 行
         confirmUpgrade: '「Yükselt」. Aferin.',
+        // 用途：工房安排生产成功且目标工位已开批的收尾句（诺铎），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
+        doneAssign: 'Usul doğru. 「{item}」 {time} sonra, malzemeyle sürer.',
+        // 用途：工房安排生产成功但目标工位未开批（材料不足等待）的收尾句（诺铎）｜上限：全角 22，最多 4 行
+        doneAssignWait: 'Tarif hazır. Malzeme gelsin, başlar.',
+        // 用途：单独购买工房工位任务「确认放置」成功后的收尾句（诺铎）｜上限：全角 22，最多 4 行
+        doneBuy: 'Tezgâh hazır. Zanaat yer ister, iş ver.',
+        // 用途：工房工位「确认升级」成功后的收尾句（诺铎）｜上限：全角 22，最多 4 行
+        doneUpgrade: 'Yükseltildi. İyi tezgâh, iyi iş.',
       },
     },
     livestock: {
@@ -476,6 +524,14 @@ export default {
         upgrade: 'Bas: 「Yükselt」!',
         // 用途：「确认升级」一环（米绒）｜上限：固定部分全角 12，最多 2 行
         confirmUpgrade: '「Yükselt」! Yaşasın!',
+        // 用途：畜牧安排养殖成功且目标养殖场已开批的收尾句（米绒），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
+        doneAssign: 'Yaşasın, tamam! {time} sonra 「{item}」 hazır!',
+        // 用途：畜牧安排养殖成功但目标养殖场未开批（材料不足等待）的收尾句（米绒）｜上限：全角 22，最多 4 行
+        doneAssignWait: 'Sırada! Hazır olunca hemen başlar!',
+        // 用途：单独购买养殖场任务「确认放置」成功后的收尾句（米绒）｜上限：全角 22，最多 4 行
+        doneBuy: 'Yeni ağıl hazır! Minikleri getir!',
+        // 用途：养殖场「确认升级」成功后的收尾句（米绒）｜上限：全角 22，最多 4 行
+        doneUpgrade: 'Yükseldi! Minikler rahat, ürün daha çok!',
       },
       male: {
         // 用途：地图段畜牧建筑旁小气泡（塔珀），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
@@ -500,6 +556,14 @@ export default {
         upgrade: '「Yükselt」 tuşuna bas.',
         // 用途：「确认升级」一环（塔珀）｜上限：固定部分全角 12，最多 2 行
         confirmUpgrade: '「Yükselt」. Acele yok.',
+        // 用途：畜牧安排养殖成功且目标养殖场已开批的收尾句（塔珀），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
+        doneAssign: 'Tamam. 「{item}」 {time} sonra hazır, acele yok.',
+        // 用途：畜牧安排养殖成功但目标养殖场未开批（材料不足等待）的收尾句（塔珀）｜上限：全角 22，最多 4 行
+        doneAssignWait: 'Sırada. Her şey tamamsa kendi başlar.',
+        // 用途：单独购买养殖场任务「确认放置」成功后的收尾句（塔珀）｜上限：全角 22，最多 4 行
+        doneBuy: 'Ağıl hazır. Bir hayvan seç, yeter.',
+        // 用途：养殖场「确认升级」成功后的收尾句（塔珀）｜上限：全角 22，最多 4 行
+        doneUpgrade: 'Yükseltildi. Ağıl geniş, ürün de fazla.',
       },
     },
     fish: {
@@ -526,6 +590,14 @@ export default {
         upgrade: 'Bas: 「Yükselt」!',
         // 用途：「确认升级」一环（缇澜）｜上限：固定部分全角 12，最多 2 行
         confirmUpgrade: '「Yükselt」! Harika!',
+        // 用途：渔业安排养殖成功且目标鱼塘已开批的收尾句（缇澜），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
+        doneAssign: 'Tamam! 「{item}」 {time} sonra! Bakalım kim kazanır!',
+        // 用途：渔业安排养殖成功但目标鱼塘未开批（材料不足等待）的收尾句（缇澜）｜上限：全角 22，最多 4 行
+        doneAssignWait: 'Sırada! Her şey gelince hemen başlar!',
+        // 用途：单独购买鱼塘任务「确认放置」成功后的收尾句（缇澜）｜上限：全角 22，最多 4 行
+        doneBuy: 'Yeni havuz! Yavruları at, boş kalmasın!',
+        // 用途：鱼塘「确认升级」成功后的收尾句（缇澜）｜上限：全角 22，最多 4 行
+        doneUpgrade: 'Yükseldi! Bu havuzu kimse geçemez!',
       },
       male: {
         // 用途：地图段鱼塘建筑旁小气泡（泊恩），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
@@ -550,6 +622,14 @@ export default {
         upgrade: 'Bas: 「Yükselt」.',
         // 用途：「确认升级」一环（泊恩）｜上限：固定部分全角 12，最多 2 行
         confirmUpgrade: '「Yükselt」. Sağlam.',
+        // 用途：渔业安排养殖成功且目标鱼塘已开批的收尾句（泊恩），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
+        doneAssign: 'Suya indi. 「{item}」 {time} sonra; ağzın sulanmasın.',
+        // 用途：渔业安排养殖成功但目标鱼塘未开批（材料不足等待）的收尾句（泊恩）｜上限：全角 22，最多 4 行
+        doneAssignWait: 'Sırada. Hepsi gelince başlar; sen su iç.',
+        // 用途：单独购买鱼塘任务「确认放置」成功后的收尾句（泊恩）｜上限：全角 22，最多 4 行
+        doneBuy: 'Havuz hazır, kiracı yok. Yavru bırak.',
+        // 用途：鱼塘「确认升级」成功后的收尾句（泊恩）｜上限：全角 22，最多 4 行
+        doneUpgrade: 'Yükseltildi. Balıklar bile hava atıyor.',
       },
     },
     mine: {
@@ -576,6 +656,14 @@ export default {
         upgrade: 'Bas: 「Yükselt」.',
         // 用途：「确认升级」一环（诺珥）｜上限：固定部分全角 12，最多 2 行
         confirmUpgrade: '「Yükselt」.',
+        // 用途：矿业安排开采成功且目标矿洞已开批的收尾句（诺珥），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
+        doneAssign: '…Başladı. {time} sonra 「{item}」.',
+        // 用途：矿业安排开采成功但目标矿洞未开批（材料不足等待）的收尾句（诺珥）｜上限：全角 22，最多 4 行
+        doneAssignWait: '…Sırada. Tamamsa, başlar.',
+        // 用途：单独购买矿洞任务「确认放置」成功后的收尾句（诺珥）｜上限：全角 22，最多 4 行
+        doneBuy: '…Maden, hazır. Kazı ayarla.',
+        // 用途：矿洞「确认升级」成功后的收尾句（诺珥）｜上限：全角 22，最多 4 行
+        doneUpgrade: '…Yükseldi. Daha çok.',
       },
       male: {
         // 用途：地图段矿洞建筑旁小气泡（赛穆），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
@@ -600,6 +688,14 @@ export default {
         upgrade: 'Bas: 「Yükselt」.',
         // 用途：「确认升级」一环（赛穆）｜上限：固定部分全角 12，最多 2 行
         confirmUpgrade: 'İncele, 「Yükselt」.',
+        // 用途：矿业安排开采成功且目标矿洞已开批的收尾句（赛穆），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
+        doneAssign: 'Başladı. 「{item}」 {time} sonra çıkar, depoya girer.',
+        // 用途：矿业安排开采成功但目标矿洞未开批（材料不足等待）的收尾句（赛穆）｜上限：全角 22，最多 4 行
+        doneAssignWait: 'Sırada. Koşullar tamamsa kendi başlar.',
+        // 用途：单独购买矿洞任务「确认放置」成功后的收尾句（赛穆）｜上限：全角 22，最多 4 行
+        doneBuy: 'Maden, lamba ve ray tamam. Kazı ayarla.',
+        // 用途：矿洞「确认升级」成功后的收尾句（赛穆）｜上限：全角 22，最多 4 行
+        doneUpgrade: 'Yükseltme tamam. Üretim arttı.',
       },
     },
     orders: {
@@ -614,6 +710,10 @@ export default {
         deliver: 'Hadi, 「Teslim Et」!',
         // 用途：订单卡「接受」一环（茜梨）｜上限：固定部分全角 12，最多 2 行
         accept: '「Kabul Et」. Hazır olunca getir!',
+        // 用途：订单「接受」成功后的收尾句（茜梨）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
+        doneAccept: 'Kabul. Mal tamamsa getir, bekletme beni.',
+        // 用途：订单「立即交付」或「交付」成功后的收尾句（茜梨）｜上限：全角 22，最多 4 行
+        doneDeliver: 'Teslim. Hıh, hızlıydın. Ödemen burada.',
       },
       male: {
         // 用途：地图段订单中心建筑旁小气泡（奥林），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
@@ -626,6 +726,10 @@ export default {
         deliver: 'Mal tam. 「Teslim Et」.',
         // 用途：订单卡「接受」一环（奥林）｜上限：固定部分全角 12，最多 2 行
         accept: '「Kabul Et」. Hazır olunca ver.',
+        // 用途：订单「接受」成功后的收尾句（奥林）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
+        doneAccept: 'Kabul ettim. Mal tamamsa getir; tutarım.',
+        // 用途：订单「立即交付」或「交付」成功后的收尾句（奥林）｜上限：全角 22，最多 4 行
+        doneDeliver: 'Teslim edildi, söz tutuldu. Ödendi.',
       },
     },
     tasks: {
@@ -636,6 +740,8 @@ export default {
         accelerate: 'Altta: 「Hızlandır」.',
         // 用途：加速弹窗「加速」确认一环（露斐）｜上限：固定部分全角 12，最多 2 行
         confirmAccelerate: '「Hızlandır」 ile ileri sar.',
+        // 用途：胶囊加速弹窗「加速」成功后的收尾句（露斐）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
+        doneAccelerate: 'Hızlandı. İlerleme epey öne geçti.',
       },
       male: {
         // 用途：时空胶囊课地图段目标生产建筑旁小气泡（维诺），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
@@ -644,6 +750,8 @@ export default {
         accelerate: 'Alttan 「Hızlandır」.',
         // 用途：加速弹窗「加速」确认一环（维诺）｜上限：固定部分全角 12，最多 2 行
         confirmAccelerate: 'Tamam. 「Hızlandır」.',
+        // 用途：胶囊加速弹窗「加速」成功后的收尾句（维诺）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
+        doneAccelerate: 'Hızlandırma tamam. İlerleme öne alındı.',
       },
     },
     merchant: {
@@ -670,6 +778,12 @@ export default {
         chooseAmount: 'Bas: 「Miktar Seç」.',
         // 用途：「确认卖出」一环（赛琳）｜上限：固定部分全角 12，最多 2 行
         confirmSell: '「Satışı Onayla」. İyi!',
+        // 用途：远征出发确认成功后的收尾句（赛琳），{time} 商队剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
+        doneStart: 'Hadi! {time} sonra dönerim, kuruşu kuruşuna.',
+        // 用途：远征「领取奖励」成功后的收尾句（赛琳）｜上限：全角 22，最多 4 行
+        doneClaim: 'Para elde! Sefer işte böyle keyifli.',
+        // 用途：行脚商「确认卖出」成功后的收尾句（赛琳）｜上限：全角 22，最多 4 行
+        doneSell: 'Anlaştık! Fiyat adil; mal olursa gel.',
       },
       male: {
         // 用途：地图段行脚商建筑旁小气泡（洛缇），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
@@ -694,6 +808,12 @@ export default {
         chooseAmount: 'Bas: 「Miktar Seç」, adedi belirle.',
         // 用途：「确认卖出」一环（洛缇）｜上限：固定部分全角 12，最多 2 行
         confirmSell: '「Satışı Onayla」. Oldu!',
+        // 用途：远征出发确认成功后的收尾句（洛缇），{time} 商队剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
+        doneStart: 'Kervan yolda. {time} sonra döner, oyalanmaz.',
+        // 用途：远征「领取奖励」成功后的收尾句（洛缇）｜上限：全角 22，最多 4 行
+        doneClaim: 'Para elinde. Say; eksikse benden.',
+        // 用途：行脚商「确认卖出」成功后的收尾句（洛缇）｜上限：全角 22，最多 4 行
+        doneSell: 'Anlaştık. Keyifliydi, yine bekleriz.',
       },
     },
     warehouse: {
@@ -716,6 +836,10 @@ export default {
         detail: 'Önce 「Ayrıntılar」.',
         // 用途：物品详情「留存数量」一环（薇珀）｜上限：固定部分全角 12，最多 2 行
         reserve: 'Buradan 「Saklanan Stok」 ayarla.',
+        // 用途：仓库「确认出售」（含行情出售）成功后的收尾句（薇珀）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
+        doneSale: 'Satıldı, deftere yazdım. Altın hesapta.',
+        // 用途：点开「留存数量」后在留存面板上方说的收尾句（薇珀）｜上限：全角 22，最多 4 行
+        doneReserve: 'Kaç adet kalsın, yaz; onlar satılmaz.',
       },
       male: {
         // 用途：地图段仓库建筑旁小气泡（米昂），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
@@ -736,6 +860,10 @@ export default {
         detail: 'B-bas: 「Ayrıntılar」.',
         // 用途：物品详情「留存数量」一环（米昂）｜上限：固定部分全角 12，最多 2 行
         reserve: 'Şu… 「Saklanan Stok」.',
+        // 用途：仓库「确认出售」（含行情出售）成功后的收尾句（米昂）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
+        doneSale: 'S-satıldı… Altın hesaba geçti.',
+        // 用途：点开「留存数量」后在留存面板上方说的收尾句（米昂）｜上限：全角 22，最多 4 行
+        doneReserve: 'Şey… K-kaç adet kalsın, buraya yaz.',
       },
     },
     research: {
@@ -754,6 +882,10 @@ export default {
         node: 'Önce 「Vardiya Süresi」!',
         // 用途：经营改良确认窗「确认升级」一环（芙缇）｜上限：固定部分全角 12，最多 2 行
         confirmTech: '「Yükselt」! Puan görevle geri gelir!',
+        // 用途：经营改良「确认升级」成功后的收尾句（芙缇）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
+        doneTech: 'İyileştirme devrede! Etkisi ne olacak?',
+        // 用途：「研究一次」成功且抽取结果弹窗关闭后的收尾句（芙缇）｜上限：全角 22，最多 4 行
+        doneDraw: 'Sonuç çıktı! Puan birikince bir daha!',
       },
       male: {
         // 用途：地图段研发楼建筑旁小气泡（伊珞），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
@@ -770,6 +902,10 @@ export default {
         node: 'Bak: 「Vardiya Süresi」.',
         // 用途：经营改良确认窗「确认升级」一环（伊珞）｜上限：固定部分全角 12，最多 2 行
         confirmTech: '「Yükselt」. Görev puanı geri verir.',
+        // 用途：经营改良「确认升级」成功后的收尾句（伊珞）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
+        doneTech: 'İyileştirme devrede. Verilere bakacağız.',
+        // 用途：「研究一次」成功且抽取结果弹窗关闭后的收尾句（伊珞）｜上限：全角 22，最多 4 行
+        doneDraw: 'Sonuç kaydedildi. Puan yetince devam.',
       },
     },
     estate: {
@@ -778,12 +914,16 @@ export default {
         building: 'Lütfen bas: {building}.',
         // 用途：经营页「出售庄园」入口一环（瑟菈）｜上限：固定部分全角 12，最多 2 行
         sellFarmEntry: 'Önce tutara bakalım.',
+        // 用途：点开「出售庄园」入口后在出售庄园页上说的收尾句（瑟菈）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
+        doneSellFarmEntry: 'Alacakların burada. Lütfen iyi düşün.',
       },
       male: {
         // 用途：地图段经营楼建筑旁小气泡（斐洛），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
         building: 'Hadi bas: {building}.',
         // 用途：经营页「出售庄园」入口一环（斐洛）｜上限：固定部分全角 12，最多 2 行
         sellFarmEntry: 'Bas, teklife bakalım.',
+        // 用途：点开「出售庄园」入口后在出售庄园页上说的收尾句（斐洛）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
+        doneSellFarmEntry: 'Teklif bu. Satmadan önce bana danış.',
       },
     },
     // 夜班机器人一套，全部岗位共用；merchant 与 warehouse 的 amount 同键同文
@@ -868,6 +1008,36 @@ export default {
       confirmTech: '「Yükselt」. Puan görevle iade.',
       // 用途：经营页「出售庄园」入口一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
       sellFarmEntry: 'Bas: 「Çiftliği Sat」.',
+      // 用途：安排生产成功且目标产线已开批的收尾句（夜班机器人），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，最多 4 行
+      doneAssign: 'Üretim başladı. 「{item}」: {time} sonra. Hedef: Depo.',
+      // 用途：安排生产成功但目标产线未开批（材料不足等待）的收尾句（夜班机器人）｜上限：全角 22，最多 4 行
+      doneAssignWait: 'Sırada. Malzeme tamamsa otomatik başlar.',
+      // 用途：单独购买任务「确认放置」成功后的收尾句（夜班机器人）｜上限：全角 22，最多 4 行
+      doneBuy: 'Hat kuruldu. Sonraki adım: üretim.',
+      // 用途：产线「确认升级」成功后的收尾句（夜班机器人）｜上限：全角 22，最多 4 行
+      doneUpgrade: 'Yükseltme tamam. Üretim arttı.',
+      // 用途：订单「接受」成功后的收尾句（夜班机器人）｜上限：全角 22，最多 4 行
+      doneAccept: 'Sipariş kabul edildi. Topla, teslim et.',
+      // 用途：订单「立即交付」或「交付」成功后的收尾句（夜班机器人）｜上限：全角 22，最多 4 行
+      doneDeliver: 'Teslimat tamam. Ödeme hesaba geçti.',
+      // 用途：胶囊加速弹窗「加速」成功后的收尾句（夜班机器人）｜上限：全角 22，最多 4 行
+      doneAccelerate: 'Hızlandırma tamam. Hat ileri sarıldı.',
+      // 用途：远征出发确认成功后的收尾句（夜班机器人），{time} 商队剩余时间｜上限：固定部分全角 22，最多 4 行
+      doneStart: 'Kervan yola çıktı. Dönüş: {time} sonra.',
+      // 用途：远征「领取奖励」成功后的收尾句（夜班机器人）｜上限：全角 22，最多 4 行
+      doneClaim: 'Ödüller hesaba geçti.',
+      // 用途：行脚商「确认卖出」成功后的收尾句（夜班机器人）｜上限：全角 22，最多 4 行
+      doneSell: 'Satış tamam.',
+      // 用途：仓库「确认出售」（含行情出售）成功后的收尾句（夜班机器人）｜上限：全角 22，最多 4 行
+      doneSale: 'Satış tamam. Altın hesaba geçti.',
+      // 用途：点开「留存数量」后在留存面板上方说的收尾句（夜班机器人）｜上限：全角 22，最多 4 行
+      doneReserve: 'Saklanacak adedi gir.',
+      // 用途：经营改良「确认升级」成功后的收尾句（夜班机器人）｜上限：全角 22，最多 4 行
+      doneTech: 'İyileştirme uygulandı.',
+      // 用途：「研究一次」成功且抽取结果弹窗关闭后的收尾句（夜班机器人）｜上限：全角 22，最多 4 行
+      doneDraw: 'Araştırma sonucu kaydedildi.',
+      // 用途：点开「出售庄园」入口后在出售庄园页上说的收尾句（夜班机器人）｜上限：全角 22，最多 4 行
+      doneSellFarmEntry: 'Teklif gösterildi. Karar öncesi incele.',
     },
   },
 };
