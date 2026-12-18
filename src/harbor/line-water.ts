@@ -75,6 +75,10 @@ export function pond(line: Line, n: number) {
     const a = i*tau/8
     k.box(-1+Math.cos(a)*.53,1.69+Math.sin(a)*.53,-1.97,.36,.45,.31,i%2 ? cream : 0xff5827,a)
   }
+  pondAnimal(line,n,level)
+}
+
+export function pondAnimal(line: Line, n: number, level: number) {
   if (!line.id) return
   const type = registration(line.id)
   const c = scales[n-1]

@@ -14,7 +14,7 @@ import { merchantItemTier, merchantProductionGate, merchantPurchaseMultipliers, 
 import { achievementIds, legacyGuideCompleted, taskCapsuleRewardTotal, taskCoinRewards } from '../game/objectives.ts';
 import { restoreOrders } from '../game/orders.ts';
 import { emptyPlayGuides, isPlayGuideLesson } from '../game/play-guides.ts';
-import { decorationKinds, lineBounds, lineTechKeys, plots, validPlacement } from '../game/production-lines.ts';
+import { decorationChoice, decorationKinds, lineBounds, lineTechKeys, plots, validPlacement } from '../game/production-lines.ts';
 import { facilitySnapshotOutput, updateWorldWallTime, worldSchemaVersion } from '../game/world.ts';
 import { prestigeLedgerVersion } from '../game/prestige-ledger.ts';
 
@@ -797,7 +797,7 @@ function amounts(world, convert, convertSigned) {
   result.pendingLines = Object.hasOwn(world, 'pendingLines') ? pendingLineRecords(world.pendingLines, result, owners) : [];
   result.lineGhosts = Object.hasOwn(world, 'lineGhosts') ? lineGhostRecords(world.lineGhosts, occupied) : [];
   // Records from before the harbor map have no decoration list; they get the same parks as a new farm.
-  result.decorations = Object.hasOwn(world, 'decorations') ? decorationRecords(world.decorations) : parkDecorations();
+  result.decorations = Object.hasOwn(world, 'decorations') ? decorationRecords(world.decorations, world.unlocked) : parkDecorations();
   // Freeze the old guide's stage once, while its original receipt and progress evidence is available.
   const oldGuide = Object.hasOwn(world, 'legacyGuideCompleted') ? world.legacyGuideCompleted
     : !Object.hasOwn(world, 'orders') && legacyGuideCompleted(result);
@@ -862,9 +862,11 @@ function lineGhostRecords(entries, occupied) {
   });
 }
 
-function decorationRecords(entries) {
+function decorationRecords(entries, unlocked) {
   valid(Array.isArray(entries) && entries.length <= plots.length, 'decorations');
   const occupied = new Set();
+  let ids: Set<string> | undefined;
+  const isUnlocked = id => (ids ??= new Set<string>(unlocked)).has(id);
   return Array.from(entries, (entry, i) => {
     const field = `decorations.${i}`;
     const { kind: savedKind, x, z, turn } = object(entry, field);
@@ -872,7 +874,9 @@ function decorationRecords(entries) {
     const kind = savedKind === 'bookNook' ? 'bikeRack' : savedKind;
     valid(decorationKinds.includes(kind), field);
     claimPlot(occupied, x, z, turn, field);
-    return { kind, x, z, turn };
+    const selection = decorationChoice(kind, entry, isUnlocked);
+    valid(selection, field);
+    return { kind, x, z, turn, ...selection };
   });
 }
 

@@ -7,12 +7,12 @@ import {
 } from '../src/game/world.ts';
 import { techDefinitions, techTotalLevels, upgradeTech } from '../src/game/advancement.ts';
 import { useCapsules } from '../src/game/capsules.ts';
-import { layoutOf, plots } from '../src/game/harbor.ts';
+import { farmDecorKind, layoutOf, plots } from '../src/game/harbor.ts';
 import { marketRate, marketUnitPrice } from '../src/game/market.ts';
 import { qualityDrawOffer } from '../src/game/quality.ts';
 import { objectives } from '../src/game/objectives.ts';
 import { hoursLabel, renderAchievements, renderFarmSale, renderTasks, renderWarehouse } from '../src/view/management-pages.ts';
-import { drawPlotChoices, renderProduction, renderWorkshop } from '../src/view/production-pages.ts';
+import { drawPlotChoices, drawVarietyChoices, renderProduction, renderWorkshop } from '../src/view/production-pages.ts';
 import { renderResearch, researchReadyTabs } from '../src/view/research-page.ts';
 import { pageExplanation } from '../src/view/onboarding-text.ts';
 import { compact } from '../src/view/numbers.ts';
@@ -153,6 +153,73 @@ test('warehouse batch management selects visible stock and quotes the same perce
   assert.deepEqual(sale.find('action', () => true), ['sellBatch', expected.map((expectedQuote) => ({
     id: expectedQuote.id, percent: 50, expectedQuote,
   }))]);
+});
+
+test('farm decoration cards offer empty scenery and only unlocked varieties of their own kind', () => {
+  const world = newWorld(0);
+  for (const [kind, variety] of [['farmField', 'C01'], ['farmPond', 'F01'], ['farmRanch', 'L01']]) {
+    const edit = Object.freeze({ kind });
+    const picks = [];
+    const draw = view => drawVarietyChoices(view.ui, edit, farmDecorKind(kind), choice => picks.push(choice));
+    world.unlocked = [];
+    const empty = pageFixture(world);
+    draw(empty);
+    const [scenery, clear] = empty.find('buildCards', () => true);
+    assert.equal(scenery.length, 1);
+    assert.equal(scenery[0].label, t('harbor.emptyScenery'));
+    assert.equal(scenery[0].selected, true);
+    clear(scenery[0]);
+    assert.deepEqual(picks, [{}]);
+
+    world.unlocked = ['L01', 'I01', 'C01', 'M01', 'F01', 'P01'];
+    const view = pageFixture(world);
+    draw(view);
+    const [cards, select] = view.find('buildCards', () => true);
+    const choice = kind === 'farmField' ? { variety, stage: 3 } : { variety };
+    assert.deepEqual(cards.map(card => card.choice), [{}, choice]);
+    assert.ok(cards.every(card => card.kind === kind && !card.icon));
+    assert.equal(cards[1].label, itemSubject(variety) ?? itemName(variety));
+    const tabs = view.find('tabs', () => true);
+    if (kind === 'farmField') assert.equal(tabs[1], 3);
+    else assert.equal(tabs, undefined);
+    select(cards[1]);
+    assert.deepEqual(picks, [{}, choice]);
+  }
+});
+
+test('field decoration stages only change the gallery until a card is picked, including stage zero', () => {
+  const world = newWorld(0);
+  world.unlocked = ['C01', 'C02'];
+  const edit = Object.freeze({ kind: 'farmField', variety: 'C02', stage: 2 });
+  const picks = [];
+  const draw = (view, draft) => {
+    drawVarietyChoices(view.ui, draft, farmDecorKind(draft.kind), choice => picks.push(choice));
+    return view.find('buildCards', () => true);
+  };
+  const view = pageFixture(world);
+  const [cards, , options] = draw(view, edit);
+  assert.equal(options.focusAt, 2);
+  assert.equal(view.ui.local.indexKeyboard, 2);
+  assert.deepEqual(cards.map(card => card.selected), [false, false, true]);
+  const [tabs, stage, switchStage] = view.find('tabs', () => true);
+  assert.equal(stage, 2);
+  assert.deepEqual(tabs.map(tab => tab.key), [0, 1, 2, 3]);
+  switchStage(0);
+  const [sowing, select] = draw(view, edit);
+  assert.equal(view.find('tabs', () => true)[1], 0);
+  assert.deepEqual(sowing.map(card => card.choice), [{}, { variety: 'C01', stage: 0 }, { variety: 'C02', stage: 0 }]);
+  assert.ok(sowing.every(card => !card.selected));
+  assert.deepEqual(picks, []);
+  select(sowing[1]);
+  assert.deepEqual(picks, [{ variety: 'C01', stage: 0 }]);
+  const reopened = pageFixture(world);
+  const [selected, clear, restored] = draw(reopened, Object.freeze({ ...edit, ...picks[0] }));
+  assert.equal(reopened.find('tabs', () => true)[1], 0);
+  assert.equal(restored.focusAt, 1);
+  assert.equal(selected[1].selected, true);
+  clear(selected[0]);
+  assert.deepEqual(picks[1], {});
+  assert.deepEqual(view.calls.filter(([name]) => name === 'action'), []);
 });
 
 test('build menu and empty plots show the missing variety on locked production cards', () => {

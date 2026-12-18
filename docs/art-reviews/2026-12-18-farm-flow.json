@@ -1,0 +1,101 @@
+{
+  "retention": "证据图仅本地保存",
+  "commands": [
+    "node scripts/capture-farm-decor.mjs",
+    "node scripts/compose-farm-flow.mjs"
+  ],
+  "files": [
+    {
+      "path": "assets/plot/reviews/farm-flow/01-build.png",
+      "sha256": "db618b00b2fd9376dc31242d873e1f5ca9edfe6d78ed8ec16e0ebd487b1c6cf0"
+    },
+    {
+      "path": "assets/plot/reviews/farm-flow/02-field.png",
+      "sha256": "d4c15d98b85ba08f54b948e3e5cbf7e4d5a164aeda884479a3b7750e9f6608c2"
+    },
+    {
+      "path": "assets/plot/reviews/farm-flow/03-pond.png",
+      "sha256": "fb0e8d1e1773afe2b52c6cc4a9f6947f8b94027792d7bee55cb3f3c7d2696dd8"
+    },
+    {
+      "path": "assets/plot/reviews/farm-flow/04-ranch.png",
+      "sha256": "20d60623bc3e3884f1398f243128bf05dff7880dbf7f4ff946dba1f24ca42ed5"
+    },
+    {
+      "path": "assets/plot/reviews/farm-flow/frames/build.png",
+      "sha256": "90467503276d2f0e45641760f00052c7eceabb43f9ab9457cb6d4e1dc4ac262a"
+    },
+    {
+      "path": "assets/plot/reviews/farm-flow/frames/decor.png",
+      "sha256": "89f8166538780b0b0876755232271bca6619bceaddf9d8b119d19d26d9e55a46"
+    },
+    {
+      "path": "assets/plot/reviews/farm-flow/frames/farm.png",
+      "sha256": "c535e7f3156e414e0f0ca54d10da36c7aefe7a81e25f7c87eec791c6550a0881"
+    },
+    {
+      "path": "assets/plot/reviews/farm-flow/frames/field-done.png",
+      "sha256": "b20e725cbb9648026795b7ca4cabe38d3a9b907f376b74062817ee0da53f333d"
+    },
+    {
+      "path": "assets/plot/reviews/farm-flow/frames/field-empty.png",
+      "sha256": "1846534779a2d12775c8a4b6b025f4f5e75006c09fbd7b8a221a128465c757d4"
+    },
+    {
+      "path": "assets/plot/reviews/farm-flow/frames/field-pick.png",
+      "sha256": "ce07dfa3487adbd30f1909ddd00f96896cc205aa3c313216c63c2849bac9fe80"
+    },
+    {
+      "path": "assets/plot/reviews/farm-flow/frames/field-preview.png",
+      "sha256": "8ef5fc48807d9f9c95f66e53ba544a8addd107adafa5b7b58b683a8f3f500788"
+    },
+    {
+      "path": "assets/plot/reviews/farm-flow/frames/field-stage.png",
+      "sha256": "383269f37fed14c25b0adfe99ee9cd5f3a8d24e3c2dc536ddfd961796baf30b8"
+    },
+    {
+      "path": "assets/plot/reviews/farm-flow/frames/final.png",
+      "sha256": "ceaf3ecb38a5e4858df56b79555cb8a50f8b3d4221b49b03b47622163d7d69ce"
+    },
+    {
+      "path": "assets/plot/reviews/farm-flow/frames/final-wide.png",
+      "sha256": "b43d42c6f1a24c086c3cea149666acb917654d325e129ac2ffb0438df9929a6f"
+    },
+    {
+      "path": "assets/plot/reviews/farm-flow/frames/map.png",
+      "sha256": "81cb0a9b535308fdf2aef39d1ff9e97c87c0aa0cf70ce33ba02ab484023af4fb"
+    },
+    {
+      "path": "assets/plot/reviews/farm-flow/frames/pond-done.png",
+      "sha256": "4775eff2fa5f0ab7bf5f96879495f54f4803dc4cd4efe5f6b1f8d4be5eb1dea6"
+    },
+    {
+      "path": "assets/plot/reviews/farm-flow/frames/pond-empty.png",
+      "sha256": "c0dec5ce3b60a20657ce166aad334e91ac4f89b8b37168aa94206aadb5718136"
+    },
+    {
+      "path": "assets/plot/reviews/farm-flow/frames/pond-pick.png",
+      "sha256": "fa8523e5b6fa486c95031b5820794225fbd5d3f5881828e6afb346bcb740be67"
+    },
+    {
+      "path": "assets/plot/reviews/farm-flow/frames/pond-preview.png",
+      "sha256": "943946ca6ab292f48fe7e64f3e584bce2fa6a0c837030239d93a00798898c92e"
+    },
+    {
+      "path": "assets/plot/reviews/farm-flow/frames/ranch-done.png",
+      "sha256": "84ea6cb926fab28d2103afc68d961df039b4eb2dd4173642655b5367a66d5ad1"
+    },
+    {
+      "path": "assets/plot/reviews/farm-flow/frames/ranch-empty.png",
+      "sha256": "aaac5c625869da390c20c943618222ac9106cd62781eeaf5a03a201d9b03b845"
+    },
+    {
+      "path": "assets/plot/reviews/farm-flow/frames/ranch-pick.png",
+      "sha256": "de61882aa9e0f9fddc32c4e663e1237a776049e14030b895884e780ef3f0a0ef"
+    },
+    {
+      "path": "assets/plot/reviews/farm-flow/frames/ranch-preview.png",
+      "sha256": "1f5fefc09dbeb93ab6ad5c010b0c53c72580a8d903614491a9bc12c8b96ae8bd"
+    }
+  ]
+}

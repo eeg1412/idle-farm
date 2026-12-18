@@ -2,6 +2,7 @@ import { CanvasSource, Container, FillGradient, Graphics, ImageSource, Rectangle
 import data from '../content/game-data.json' with { type: 'json' };
 import { playGuideCandidates, playGuideTarget } from '../game/play-guides.ts';
 import { nearestEmptyPlot } from '../game/production-lines.ts';
+import { farmDecorKind } from '../game/harbor.ts';
 import { managerDailyAffinityCap, managerIds, managerStatus } from '../game/managers.ts';
 import { stagedCargo } from '../game/expedition.ts';
 import { hasDeliverableOrder } from '../game/orders.ts';
@@ -23,7 +24,7 @@ import { estateSurpriseAssetPaths } from './estate-surprise.ts';
 import { createLoadingTasks, loadWithDeadline } from './loading-tasks.ts';
 import { createLoadingScreen, openingAssetPaths } from './loading-screen.ts';
 import { assetUrl, normalizeAssetPath, reportAssetLoadFailure } from './asset-url.ts';
-import { renderProduction, renderWorkshop, openMappedLine, drawPlotChoices, capsuleDuration } from './production-pages.ts';
+import { renderProduction, renderWorkshop, openMappedLine, drawPlotChoices, drawVarietyChoices, capsuleDuration } from './production-pages.ts';
 import miningVisuals from '../content/mining-visuals.json' with { type: 'json' };
 import { renderResearch, researchReadyTabs, techArt } from './research-page.ts';
 import { mountResearchTree, productionTreeHeight } from './research-tree.ts';
@@ -94,7 +95,7 @@ const sceneKeys = new Set(['scene-wheat', 'scene-hen', 'scene-fish', 'scene-L10'
 const techIconPaths = new Map(Object.entries(techArt).map(([key, id]) => [id, `ui-icons/tech/${key}.webp`]));
 const uiIconKeys = new Set([...Object.keys(drawnIcons), ...techIconPaths.keys(), 'nav-menu', 'nav-workshop', 'nav-warehouse', 'nav-research',
   'harbor-test', 'harbor-build',
-  'harbor-cancel', 'harbor-delete', 'harbor-retrieve', 'harbor-rotate', 'harbor-confirm',
+  'harbor-cancel', 'harbor-delete', 'harbor-retrieve', 'harbor-variety', 'harbor-rotate', 'harbor-confirm',
   ...Object.values(menuIcons), ...objectiveIconKeys, 'menu-language', 'menu-save', 'task-surprise',
   'nav-catalog', 'facility-field', 'facility-empty-field',
   'mining-tab', 'facility-empty-mine',
@@ -244,6 +245,9 @@ const sceneCacheLimit = 40;
 // Locked-item silhouettes: one flat color at a fixed opacity over the icon's own alpha outline.
 const silhouetteColor = '#3b2f25';
 const silhouetteAlpha = 0.55;
+// A guide's tapped final closing step without any action started this long after the tap is
+// judged failed (guided play §6.5).
+const guideActionWaitMs = 1500;
 // Upper bound on how long an unchanged frame may stay on screen without a render.
 const idleRenderMs = 1000;
 // Space kept around the middle float's text area; a press inside it moves the float above the press.
@@ -652,6 +656,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // A closing line (§6.5) waiting for the draw's dialog to open and close (「研究一次」):
   // { done, speaker, page, sawDialog, since }.
   let guideClosing;
+  // Numbers of the last action (runAction) started and the last one ended; a closing step's tap
+  // records `actionStarted` and is judged once a later action has ended (§6.5).
+  let actionStarted = 0;
+  let actionEnded = 0;
   // Set while a guide runs its lit control, so the map's own guard lets 「确认放置」 through.
   let guideRunning = false;
   // Lessons whose map or page segment ended this session other than by tapping the final step
@@ -2328,6 +2336,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (waiting) return false;
     waiting = true;
     quietWaiting = !showWaiting;
+    // Numbered so a guide's closing step can tell the first action started after its tap (§6.5).
+    const sequence = ++actionStarted;
+    let succeeded = false;
     const savedPoint = point;
     if (showWaiting) redraw();
     try {
@@ -2339,12 +2350,15 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         } else if (result?.message || result?.toast) toast(result.message || result.toast);
         return false;
       }
+      succeeded = true;
       if (result.float) float(result.float);
       if (result.toast) toast(result.toast);
       return result.qualityDraw ?? result.managerGift ?? result.giftAll ?? true;
     } finally {
       waiting = false;
       quietWaiting = false;
+      actionEnded = sequence;
+      settleGuideStep(sequence, succeeded);
       redraw();
     }
   }
@@ -3367,13 +3381,15 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           : Math.min(width, Math.max(480, 220 * list.length));
         const rowLeft = x + (width - span) / 2;
         const rowWidth = span - trailingSize - trailingGap;
-        const count = compact ? Math.max(1, Math.floor((rowWidth + gap) / (36 + gap))) :
+        // The six decoration filters wrap together on narrow screens, keeping 48px touch targets.
+        const minimum = size === 'touch' ? 48 : 36;
+        const count = compact ? Math.max(1, Math.floor((rowWidth + gap) / (minimum + gap))) :
           rowWidth >= 240 && scale() <= 1.6 ? 4 :
           ((rowWidth >= 180 && segmented) || (rowWidth >= 225 && style === 'production')) && scale() <= 1.6 ? 3 : 2;
         const rowCount = Math.ceil(list.length / count);
         const perLine = uniformLabel ? list.length
           : compact ? Math.ceil(list.length / rowCount) : Math.min(count, list.length);
-        const height = Math.max(size === 'large' ? 53 : filter ? (compact ? 44 : 43) : 48, Math.ceil(26 * scale()));
+        const height = Math.max(size === 'large' ? 53 : filter && size !== 'touch' ? (compact ? 44 : 43) : 48, Math.ceil(26 * scale()));
         if (trailing) {
           buttonAt(parent, x + width - trailingSize, cursor + (height - trailingSize) / 2, trailingSize, trailingSize,
             trailing.label, trailing.onClick, { iconOnly: trailing.icon });
@@ -4802,7 +4818,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       // `kind` shows a decoration's 3D preview; `icon` shows an image ID instead.
       // `price` is { coins } (coin icon and compact amount) or { text }. A `disabled` card is
       // gray and a tap floats its `reason`.
-      buildCards(items, onSelect) {
+      buildCards(items, onSelect, { focusAt = -1 } = {}) {
         const columns = width >= 402 ? 4 : width >= 242 ? 3 : 2;
         const caption = 26;
         const priced = items.some(item => item.price);
@@ -4810,7 +4826,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         const picture = Math.min(96, Math.round(choiceCellWidth(columns) * .82));
         const select = item => item.disabled ? item.reason && float(item.reason, { tone: 'danger' }) : onSelect(item);
         scrollChoices(items, select, columns, picture + caption + priceLine + 5, (layer, item, left, top, span, height) => {
-          panel(layer, left, top, span, height, item.disabled ? palette.gray : palette.pale, palette.border, 10);
+          panel(layer, left, top, span, height, item.selected ? palette.green : item.disabled ? palette.gray : palette.pale,
+            item.selected ? palette.green : palette.border, 10);
           panel(layer, left + 3, top + 3, span - 6, picture, item.disabled ? 0xe3ddd2 : 0xe4efd6, null, 8);
           if (item.icon) {
             const art = new Container();
@@ -4831,10 +4848,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           } else {
             const cancelLoad = estateMap.decorationPreview(item.kind, texture => {
               if (!layer.destroyed) mountImage(layer, texture, left + 4, top + 3, span - 8, picture, false, false);
-            });
+            }, item.choice);
             if (cancelLoad) layer.once('destroyed', cancelLoad);
           }
-          const color = item.disabled ? palette.muted : palette.ink;
+          const color = item.selected ? palette.cream : item.disabled ? palette.muted : palette.ink;
           const title = textNode(layer, item.label, left + 4, top, span - 8,
             { align:'center', wrap:false, weight:'750', size:14, color });
           title.y = top + picture + 3 + (caption - title.height) / 2;
@@ -4847,7 +4864,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           const lineLeft = left + (span - lineWidth) / 2;
           amount.position.set(lineLeft + coin + (coin ? 3 : 0), priceTop + (priceLine - amount.height) / 2);
           if (coin) drawImage(layer, 'coin', lineLeft, priceTop + (priceLine - coin) / 2, coin, coin, false, false);
-        });
+        }, { toggle: true, focusAt });
       },
       // Production slots as the smallest list: choiceGrid's detailed columns and card style, each tile
       // with icon, name (green / red by market rate, rate badge top left), an optional red status line,
@@ -5610,8 +5627,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   function newTaskGuide(fields) {
     // progress: the deepest step tapped so far (smallest index); the chain never goes back past it.
     // settled: an endable step was tapped, so ending without the final step is a normal end.
-    // done: the last tapped closing step (§6.5) { done, revision, final, trip, ok }; ok is judged
-    // once its action has ended (undefined until then).
+    // done: the last tapped closing step (§6.5) { done, action, at, final, trip, ok, expired }; ok is
+    // the outcome of the first action started after the tap (undefined until it ends).
     return { ...fields, gates: new Set(), tip: undefined, tapped: undefined, placing: false, progress: undefined, settled: false,
       done: undefined };
   }
@@ -5717,7 +5734,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     // 「选择位置」 takes the chain to the map's placement (§5.3); that trip is not a page change.
     const placingTrip = guide.placing && Boolean(pendingPlacement);
     // A tapped 「确认放置」 of a purchase task closes on whatever screen the placement ends on (§6.5).
-    const placedTrip = Boolean(guide.done?.trip && guide.done.ok === undefined);
+    const placedTrip = Boolean(guide.done?.trip && guide.done.final);
     if ((guide.page !== current && !placingTrip && !placedTrip) || intro || !world || status?.busy || navigationMenu ||
         centerConfirm.active) {
       taskGuide = undefined;
@@ -5727,6 +5744,22 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     // placement still being submitted and a merchant sale hold still being saved.
     if ((waiting && (!quietWaiting || guide.tapped)) || pendingModal || placingTrip || estateMap?.committing ||
         merchantSaleReserving > 0) return { hold: true };
+    // §6.5: a tapped final closing step keeps the dim without a ring until it is judged: by the
+    // first action started after the tap (settleGuideStep), or as failed when none started within
+    // 1.5 seconds. 「改吧」 closes its dialog before its action starts; that gap is held too.
+    const record = guide.done;
+    if (record?.final) {
+      if (record.ok === undefined) {
+        if (actionStarted > record.action && actionEnded > record.action) record.ok = false;
+        else if (actionStarted === record.action && performance.now() - record.at >= guideActionWaitMs) record.ok = false;
+        else return { hold: true };
+      }
+      // The play ends here: with the closing line when the step succeeded, otherwise as before
+      // (no closing, not counted against the lesson).
+      taskGuide = undefined;
+      if (record.ok) beginGuideClosing(record, guide.speaker);
+      return undefined;
+    }
     const found = findTaskGuideTarget(guide);
     const rect = found && revealTaskGuideTarget(found.control);
     const tapped = guide.tapped;
@@ -5741,21 +5774,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const stalled = Boolean(rect && tapped && tapped.step === found.step && tapped.mark === found.entry.mark && tapped.rect &&
         near(tapped.rect.left, rect.left) && near(tapped.rect.top, rect.top) &&
         near(tapped.rect.right, rect.right) && near(tapped.rect.bottom, rect.bottom));
-    // §6.5: a tapped closing step succeeded when its action ended with a new save revision and its
-    // ring is not lit again in place (an opening step succeeded on the press, ok set at the tap).
-    const record = guide.done;
-    if (record && record.ok === undefined) record.ok = world.revision !== record.revision && !stalled;
-    // The final step ends the play once its action has ended: with the closing line when it
-    // succeeded, otherwise as before (no closing, not counted against the lesson).
-    if (record?.final) {
-      taskGuide = undefined;
-      if (record.ok) beginGuideClosing(record, guide.speaker);
-      return undefined;
-    }
     if (!rect || stalled || regressed) {
       // A closing step that succeeded before the chain ran out (「接受」 with 「交付」 not
-      // available) ends normally, with its closing line (§6.5).
-      const closed = Boolean(record?.ok) && !stalled;
+      // available) ends normally, with its closing line (§6.5). A non-final closing step never holds
+      // the chain; one whose action has not ended (or never started) by now counts as failed.
+      const closed = Boolean(record?.ok);
       // A lesson that ends here (no step on screen, at the start or after a tap, a tapped step that
       // did not move on, or one going back) did not finish by its final step: not offered again this session.
       // After an endable step (an order's 「接受」) the chain may end without its final step; that
@@ -5789,12 +5812,12 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     guide.progress = Math.min(guide.progress ?? spot.step, spot.step);
     if (entry.endable) guide.settled = true;
     if (entry.gate) guide.gates.add(entry.mark);
-    // A closing step (§6.5) is recorded with the save revision at the press; an opening step
-    // (「留存数量」, 「出售庄园」 entry) succeeds on the press itself.
+    // A closing step (§6.5) is recorded with the last action number at the press (a later tap of a
+    // closing step replaces it); an opening step (「留存数量」, 「出售庄园」 entry) succeeds on the press itself.
     const opening = Boolean(entry.done?.open);
     if (entry.done) {
-      guide.done = { done: entry.done, revision: world?.revision, final: spot.final, trip: Boolean(guide.placing),
-        ok: opening ? true : undefined };
+      guide.done = { done: entry.done, action: actionStarted, at: performance.now(), final: spot.final,
+        trip: Boolean(guide.placing), ok: opening ? true : undefined, expired: false };
     }
     // A final step with a closing line to judge keeps the play (held dim) until its action ends.
     const judged = spot.final && entry.done && !opening;
@@ -5813,6 +5836,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     // An opening final step closes on what it opened: the farm-sale page or the reserve dialog (§6.5).
     if (spot.final && opening) beginGuideClosing(guide.done, guide.speaker);
     requestRender();
+  }
+
+  // §6.5: the first action started after a closing step's tap decides it. Failed actions commit a
+  // save too (main.ts dispatch), so the action's own outcome is read, not the save revision.
+  function settleGuideStep(sequence, succeeded) {
+    const record = taskGuide?.done;
+    if (record && record.ok === undefined && sequence === record.action + 1) record.ok = succeeded;
   }
 
   // §6.5: the play's speaker says the closing line of the step that succeeded; 「研究一次」 waits
@@ -6469,6 +6499,16 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       { center: true, minHeight: 350, maxHeight: 510 });
   }
 
+  function openVarietyMenu() {
+    const edit = estateMap?.edit;
+    const category = edit?.decor && farmDecorKind(edit.kind);
+    if (!category || estateMap.committing) return;
+    // Keep the immutable draft across orientation changes, but use the newly mounted map.
+    setDialog(() => t('harbor.chooseVariety'), dlg => drawVarietyChoices(dlg, edit, category, choice => {
+      if (dlg.isActive() && !navigation?.returning && estateMap?.chooseVariety(edit, choice)) dismissDialog();
+    }), { available: () => estateMap?.edit === edit });
+  }
+
   function placementName(kind) {
     return t((kind === 'I' || kind === 'P' ? 'production.stationName.' : 'production.facility.') + kind);
   }
@@ -6488,8 +6528,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // centered, with the item's name and icon buttons.
   function drawPlacementPanel(map, left, width, bottom) {
     const {kind,index,cost,pending,cover,decor,ghostSelection}=map.edit;
-    const pw=Math.min(512,width), px=Math.round(left+(width-pw)/2), y=bottom-85;
-    panel(root,px,y,pw,81,palette.card,palette.border);
+    const canChoose=decor&&farmDecorKind(kind);
+    const buttonHeight=canChoose?48:43;
+    const pw=Math.min(512,width), px=Math.round(left+(width-pw)/2), y=bottom-buttonHeight-42;
+    panel(root,px,y,pw,buttonHeight+38,palette.card,palette.border);
     const details=ghostSelection?[t('harbor.ghostLabel',{place:placementName(kind)})]:decor?[t('harbor.'+kind)]:[
       placementName(kind),
       pending?t('harbor.free'):index<0?t('management.units.coins',{amount:compact(cost)}):t('harbor.move'),
@@ -6502,13 +6544,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     ]:[
       [t('common.cancel'),map.cancel,'harbor-cancel'],
       ...(decor?[[t('harbor.retrieve'),map.retrieve,'harbor-retrieve']]:[]),
+      ...(canChoose?[[t('harbor.chooseVariety'),openVarietyMenu,'harbor-variety']]:[]),
       [t('harbor.rotate'),map.rotatable?map.rotate:undefined,'harbor-rotate'],
       // A line's 「确认放置」 carries the guide mark of the purchase chain (guided play §5.3).
       [decor?t('common.confirm'):t('harbor.place'),()=>map.confirm(),'harbor-confirm','gold',decor?undefined:'map.confirmPlace'],
     ];
     const gap=6, bw=(pw-gap*(actions.length+1))/actions.length;
     actions.forEach(([label,run,iconOnly,tone,guide],i)=>{
-      buttonAt(root,px+gap+(bw+gap)*i,y+31,bw,43,label,run,{iconOnly,iconOnlySize:34,tone,...(guide&&{guide})});
+      buttonAt(root,px+gap+(bw+gap)*i,y+31,bw,buttonHeight,label,run,{iconOnly,iconOnlySize:34,tone,...(guide&&{guide})});
     });
   }
 
@@ -7725,6 +7768,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     // conditions from the next build on (drawOnboarding runs only on rebuilds).
     if (guideClosing && !guideClosing.sawDialog && now - guideClosing.since > 1000) {
       guideClosing.sawDialog = true;
+      requestRender();
+    }
+    // A tapped final closing step with no action started within 1.5 seconds is judged on a rebuild (§6.5).
+    const tappedClosing = taskGuide?.done;
+    if (tappedClosing?.final && tappedClosing.ok === undefined && !tappedClosing.expired &&
+        actionStarted === tappedClosing.action && now - tappedClosing.at >= guideActionWaitMs) {
+      tappedClosing.expired = true;
       requestRender();
     }
     // A guide held for the trip to the placement panel never stays dim when the placement does not

@@ -1,6 +1,11 @@
 import * as T from 'three'
+import { farmDecorKind } from '../game/harbor.ts'
 import { CanvasSource, Texture } from '../gl-ui/index.ts'
-import { decorationModel } from './decorations'
+import { decorationModel, type DecorationChoice } from './decorations'
+import { waterUniforms } from './water'
+
+type Receive = (texture:Texture)=>void
+type Card = {kind:string,choice:DecorationChoice,users:number,waiting:Receive[],texture?:Texture}
 
 // Render only cards that the scrolling chooser mounts. Reuse the map renderer
 // and one small render target. The retained texture is independent of game time.
@@ -19,20 +24,22 @@ export function decorationCards(currentRenderer:()=>T.WebGLRenderer) {
   camera.position.set(10,15,26)
   camera.lookAt(0,0,0)
   camera.updateMatrixWorld()
-  const cache=new Map<string,Texture>()
-  const pending=new Map<string,((texture:Texture)=>void)[]>()
+  const cache=new Map<string,Card>()
+  const pending=new Set<string>()
   let scheduled=false
 
-  function render(kind:string) {
-    const model=decorationModel(kind)
+  function render({kind,choice}:Card) {
+    const model=decorationModel(kind,0,choice)
     const renderer=currentRenderer()
     const previous=renderer.getRenderTarget(),clear=renderer.getClearColor(new T.Color())
     const alpha=renderer.getClearAlpha(),shadow=renderer.shadowMap.enabled,auto=renderer.autoClear
+    const {seconds,night,rain,distant}=waterUniforms
+    const water={seconds:seconds.value,night:night.value,rain:rain.value,distant:distant.value}
     try {
       const bounds=new T.Box3(),box=new T.Box3(),mat=new T.Matrix4()
       stage.add(model.root)
       model.root.updateMatrixWorld(true)
-      model.root.traverse(node=>{
+      model.root.traverseVisible(node=>{
         if (!(node instanceof T.InstancedMesh)) return
         // Lamp glows follow the live clock and have no physical extent.
         if(node.material instanceof T.ShaderMaterial){node.visible=false;return}
@@ -52,6 +59,12 @@ export function decorationCards(currentRenderer:()=>T.WebGLRenderer) {
       renderer.autoClear=true
       renderer.setRenderTarget(target)
       renderer.setClearColor(0,0)
+      // A variety always gets the same still, even after eviction and a
+      // change of map weather. Keep the transparent water and its highlights.
+      if(farmDecorKind(kind)){
+        seconds.value=night.value=rain.value=0
+        distant.value=false
+      }
       renderer.render(stage,camera)
       renderer.readRenderTargetPixels(target,0,0,width,height,pixels)
       const source=new CanvasSource({width,height,resolution:1,transparent:true,scaleMode:'linear'})
@@ -64,6 +77,8 @@ export function decorationCards(currentRenderer:()=>T.WebGLRenderer) {
       source.update()
       return new Texture({source})
     } finally {
+      seconds.value=water.seconds;night.value=water.night
+      rain.value=water.rain;distant.value=water.distant
       renderer.setRenderTarget(previous)
       renderer.setClearColor(clear,alpha)
       renderer.shadowMap.enabled=shadow
@@ -73,31 +88,54 @@ export function decorationCards(currentRenderer:()=>T.WebGLRenderer) {
   }
   function next(){
     scheduled=false
-    const kind=pending.keys().next().value
-    if(!kind)return
+    const id=pending.values().next().value
+    if(!id)return
     if(!currentRenderer().getContext().isContextLost()){
-      const callbacks=pending.get(kind)!
-      pending.delete(kind)
-      const texture=render(kind)
-      cache.set(kind,texture)
-      for(const receive of callbacks)receive(texture)
+      const card=cache.get(id)!
+      pending.delete(id)
+      const texture=card.texture=render(card)
+      for(const receive of card.waiting.splice(0))receive(texture)
     }
     schedule()
   }
   function schedule(){
     if(!scheduled&&pending.size){scheduled=true;requestAnimationFrame(next)}
   }
-  return (kind:string,receive:(texture:Texture)=>void)=>{
-    const texture=cache.get(kind)
-    if(texture){receive(texture);return}
-    const queue=pending.get(kind)??[]
-    queue.push(receive)
-    pending.set(kind,queue)
-    schedule()
+  // Generated CanvasSources do not participate in the UI texture GC. Keep
+  // up to 40 cards in LRU order, protecting mounted and sliding-out layers.
+  function trim(){
+    if(cache.size<=40)return
+    for(const [id,card] of cache){
+      if(card.users)continue
+      cache.delete(id)
+      card.texture?.destroy(true)
+      if(cache.size<=40)break
+    }
+  }
+  return (kind:string,receive:Receive,{variety,stage}:DecorationChoice={})=>{
+    const id=[kind,variety,stage].join('/')
+    const card:Card=cache.get(id)??{kind,choice:{variety,stage},users:0,waiting:[]}
+    cache.delete(id)
+    cache.set(id,card)
+    card.users++
+    trim()
+    if(card.texture)receive(card.texture)
+    else{
+      card.waiting.push(receive)
+      pending.add(id)
+      schedule()
+    }
+    let released=false
     return ()=>{
-      const i=queue.indexOf(receive)
-      if(i!==-1)queue.splice(i,1)
-      if(!queue.length&&pending.get(kind)===queue)pending.delete(kind)
+      if(released)return
+      released=true
+      card.users--
+      if(!card.texture){
+        const i=card.waiting.indexOf(receive)
+        if(i!==-1)card.waiting.splice(i,1)
+        if(!card.users){pending.delete(id);cache.delete(id)}
+      }
+      trim()
     }
   }
 }

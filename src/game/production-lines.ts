@@ -1,3 +1,5 @@
+import catalog from '../content/game-data.json' with { type: 'json' };
+
 export const lineTechKeys = Object.freeze({
   C: 'cropLines', L: 'livestockLines', F: 'fishLines', M: 'miningLines',
   I: 'processorLines', P: 'refineryLines',
@@ -24,8 +26,27 @@ export const decorationGroups = Object.freeze({
     'fountain', 'pond', 'bridge', 'rockery', 'statue', 'windmill', 'path', 'crossroads',
     'lighthouse', 'waterwheel', 'sundial', 'birdbath', 'cascade', 'zenGarden', 'stonePagoda', 'anchor', 'bellTower', 'sailboat',
   ],
+  farmTab: ['farmField', 'farmPond', 'farmRanch'],
 });
 export const decorationKinds = Object.freeze(Object.values(decorationGroups).flat());
+
+export function farmDecorKind(kind): 'C' | 'F' | 'L' | undefined {
+  if (kind === 'farmField') return 'C';
+  if (kind === 'farmPond') return 'F';
+  if (kind === 'farmRanch') return 'L';
+}
+
+// Keep only the display selection. An empty scene has no optional fields.
+export function decorationChoice(kind, choice, isUnlocked) {
+  if (!choice || typeof choice !== 'object' || Array.isArray(choice)) return null;
+  const { variety, stage } = choice;
+  if (variety === undefined && stage === undefined) return {};
+  const category = farmDecorKind(kind);
+  if (!category || typeof variety !== 'string' || catalog.items[variety]?.kind !== category ||
+      !isUnlocked(variety)) return null;
+  if (category !== 'C') return stage === undefined ? { variety } : null;
+  return Number.isInteger(stage) && stage >= 0 && stage <= 3 ? { variety, stage } : null;
+}
 
 import {coastalPlots as plots} from './harbor-land.ts';
 export {plots};

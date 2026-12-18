@@ -5,7 +5,7 @@ import {boardOffset,plotWidth} from './plot-grid'
 import {mountProductionFloats} from './production-floats'
 import {decorationCards} from './decoration-cards'
 import {lineCards} from './line-cards'
-import {decorationKinds,nearestLineGhost,plots} from '../game/harbor.ts'
+import {decorationKinds,farmDecorKind,nearestLineGhost,plots,sameDecoration} from '../game/harbor.ts'
 import {t} from '../i18n/index.ts'
 import {taskGuide} from './task-guide'
 import {mountEstateManagerWish} from '../view/estate-manager-wish.ts'
@@ -16,6 +16,7 @@ const development=typeof __DEV_TEST_MODE__!=='undefined'&&__DEV_TEST_MODE__
 
 const ghostSnapshot=({kind,x,z,turn})=>({kind,x,z,turn})
 const sameGhost=(a,b)=>!!a&&!!b&&a.kind===b.kind&&a.x===b.x&&a.z===b.z&&a.turn===b.turn
+const decorChoice=({variety,stage})=>variety===undefined?{}:stage===undefined?{variety}:{variety,stage}
 
 // The UI canvas stage owns all controls, dialogs, badges and tutorial overlays.
 // Only contextual indicators are projected. Building hits use the model itself.
@@ -170,7 +171,7 @@ export function harborFactory(){
      return
     }
    }
-   edit={...request,x:dest.x,z:dest.z,cover:!!scene.ornamentAt(dest)}
+   edit={...request,x:dest.x,z:dest.z,cover:!!scene.ornamentAt(dest),...(origin&&decorChoice(origin))}
    position()
    scene.place(edit)
    const x=edit.x+boardOffset,z=edit.z+boardOffset
@@ -224,6 +225,14 @@ export function harborFactory(){
    edit={...edit,turn:(edit.turn+1)%4};scene.place(edit)
    markDirty()
   }
+  function chooseVariety(expected,choice){
+   if(edit!==expected||!edit?.decor||!farmDecorKind(edit.kind)||committing||gate())return false
+   // Replace both fields together, leaving the original record for move/retrieval validation.
+   const {variety,stage,...placement}=edit
+   edit={...placement,...choice}
+   scene.place(edit);markDirty()
+   return true
+  }
   async function confirm(approval=null,expectedEdit=null){
    // The overwrite dialog blocks normal confirms. Its button may commit only the
    // exact edit and ghost captured when it opened.
@@ -240,8 +249,8 @@ export function harborFactory(){
    }
    if(decor){
     const current=scene.ornamentAt(edit)
-    if(!ghost&&current?.kind===kind&&current.turn===turn){cancel();return true}
-    if(!await submit('placeDecoration',kind,x,z,turn,edit.origin,approvedGhost))return false
+    if(!ghost&&sameDecoration(current,edit)){cancel();return true}
+    if(!await submit('placeDecoration',kind,x,z,turn,edit.origin,approvedGhost,decorChoice(edit)))return false
     opts.toast(t('harbor.placed'))
     return true
    }
@@ -400,7 +409,7 @@ export function harborFactory(){
    scene.place(edit)
   }
   position()
-  return {placeCanvas,launch:begin,cancel,rotate,confirm,retrieve,selectGhost,removeGhost,get edit(){return edit},get rotatable(){return rotatable(edit)},
+  return {placeCanvas,launch:begin,cancel,rotate,confirm,retrieve,chooseVariety,selectGhost,removeGhost,get edit(){return edit},get rotatable(){return rotatable(edit)},
    // A placement or move is being submitted (its panel stays until the action has finished).
    get committing(){return !!committing},
    decorationAnchor:()=>scene.decorationAnchor(),decorationPreview:preview,

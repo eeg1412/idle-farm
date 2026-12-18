@@ -1,5 +1,5 @@
 import type { Kit } from '../bricks'
-import { bedRoots, flower, fruit, leaf, rod, rootBase, treeRoots, type CropBuilder } from './parts'
+import { bedRoots, flower, fruit, leaf, rod, rootBase, squareBedRoots, treeRoots, type CropBuilder } from './parts'
 
 const pi = Math.PI
 const green = 0x438a36, lime = 0x9ec936, jade = 0x19754a, gold = 0xffba22
@@ -94,14 +94,15 @@ function tree(k: Kit,n: number,stage: number,detail: boolean,x: number,z: number
   }
 }
 
-export const exotic: CropBuilder = (k,n,stage,detail) => {
+export const exotic: CropBuilder = (k,n,stage,detail,shape) => {
   const timber = n >= 69 && n <= 73
   if (stage === -2 && timber) return
   // Trees and palms grow on orchard grass in the orchard's 2×2 square. The low
   // plants grow on furrowed soil, every other stud like vegetables. Both LODs
   // and all four stages share the roots.
   const trees = timber || n === 82 || n === 43 || n === 45
-  for (const [x,z] of trees ? treeRoots : bedRoots) {
+  const roots = trees ? treeRoots : shape === 'square' ? squareBedRoots : bedRoots
+  for (const [x,z] of roots) {
     if (stage === 0 || stage === 1) nursery(k,n,stage,detail,x,z)
     else if (timber || n === 82) tree(k,n,stage,detail,x,z)
     else if (n === 43 || n === 45) palm(k,n,stage,detail,x,z)

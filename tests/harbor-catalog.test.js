@@ -63,6 +63,166 @@ test('every build menu decoration has a nonempty 3D model', async () => {
   }
 })
 
+function instances(group) {
+  group.updateWorldMatrix(true, true)
+  const parts = []
+  group.traverse(node => {
+    if (!node.isInstancedMesh) return
+    parts.push({
+      shape: node.geometry.uuid, world: node.matrixWorld.toArray(),
+      pieces: node.instanceMatrix.array, colors: node.instanceColor?.array,
+    })
+  })
+  return parts
+}
+
+function inspectGarden(model, id) {
+  assert.ok(inspect(model.root, id) > 0, id)
+  assert.equal(model.root.userData.workLamp, undefined, id)
+  assert.equal(model.root.getObjectByName('line-sign-icon'), undefined, id)
+  assert.equal(model.root.getObjectByName('line-sign-lamp'), undefined, id)
+  // Assembly skips production crop layers. Decorations must stay in its
+  // normal traversal, including paddy shoots and submerged roots.
+  model.root.traverse(node => {
+    assert.ok(!node.userData.crop && node.visible && !node.isSprite, id)
+  })
+}
+
+test('farm decorations start empty and reject missing varieties and invalid stages', async () => {
+  const { decorationModel } = await server.ssrLoadModule('/src/harbor/decorations.ts')
+  for (const kind of ['farmField', 'farmRanch', 'farmPond']) {
+    const model = decorationModel(kind, 0, {})
+    try {
+      inspectGarden(model, kind)
+      assert.equal(model.root.getObjectByName('fixed-crop'), undefined)
+      assert.ok(!model.root.children.some(node => node.userData.motion))
+      assert.equal(model.animate, undefined)
+    } finally {
+      model.dispose()
+    }
+  }
+  assert.throws(() => decorationModel('farmField', 0, { variety: 'C999', stage: 0 }), /C999/)
+  assert.throws(() => decorationModel('farmField', 0, { variety: 'C01', stage: 4 }), /stage/)
+  assert.throws(() => decorationModel('farmPond', 0, { variety: 'F999' }), /F999/)
+  assert.throws(() => decorationModel('farmRanch', 0, { variety: 'L999' }), /L999/)
+})
+
+// Sowing pieces fit within half a stud of their root. Check their local
+// positions independently of the crop builders' own row/column helpers.
+function sowingSites(parts) {
+  const sites = new Set()
+  for (const { pieces } of parts) {
+    for (let i=0; i<pieces.length; i+=16) {
+      sites.add([Math.round(pieces[i+12]), Math.round(pieces[i+14])].join(','))
+    }
+  }
+  return sites
+}
+
+test('square fields complete the furrows, orchard lawn and paddy channel', async () => {
+  const { decorationModel } = await server.ssrLoadModule('/src/harbor/decorations.ts')
+  for (const [variety, y, expected] of [
+    [undefined, .885, 15], ['C05', .857, 9], ['C13', .167, 15], ['C22', .167, 15],
+  ]) {
+    const model = decorationModel('farmField', 0, variety ? { variety, stage: 0 } : {})
+    try {
+      const studs = new Set()
+      for (const { pieces } of instances(model.root)) {
+        for (let i=0; i<pieces.length; i+=16) {
+          if (Math.abs(pieces[i]-.613) < .001 && Math.abs(pieces[i+13]-(y+.098)) < .001) {
+            studs.add([pieces[i+12],pieces[i+14]].join(','))
+          }
+        }
+      }
+      assert.equal(studs.size, expected, variety)
+      assert.ok(studs.has(y===.167 ? '1,3' : '1,2'), variety)
+    } finally {
+      model.dispose()
+    }
+  }
+})
+
+test('square crops keep the four production poses and fill only the missing root', async () => {
+  const { decorationModel } = await server.ssrLoadModule('/src/harbor/decorations.ts')
+  const { cropSurface } = await server.ssrLoadModule('/src/harbor/crop-surface.ts')
+  const dense = new Set(['C01','C13','C14','C15','C17','C66'])
+  for (const variety of idsOf('C')) {
+    const line = lineModel('C', variety)
+    const trees = cropSurface(variety) === 'orchard'
+    try {
+      for (const [stage, pose] of [0, 1, 2, 4].entries()) {
+        const model = decorationModel('farmField', 0, { variety, stage })
+        try {
+          inspectGarden(model, variety)
+          assert.equal(model.animate, undefined)
+          line.crop.show({ from: pose, to: pose, mix: 0 }, true)
+          const plants = instances(model.root.getObjectByName('fixed-crop'))
+          assert.ok(plants.length, variety)
+          const original = instances(line.crop.bed)
+          const label = `${variety} stage ${stage}`
+          if (!stage) {
+            const xs = trees ? [-1,1] : dense.has(variety) ? [-2,-1,0,1,2] : [-2,0,2]
+            const zs = trees ? [-1,1] : [-2,0,2]
+            const sites = new Set(zs.flatMap(z => xs.map(x => [x,z].join(','))))
+            assert.deepEqual(sowingSites(plants), sites, label)
+            sites.delete('2,2')
+            assert.deepEqual(sowingSites(original), sites, label)
+          }
+          if (trees) {
+            assert.deepEqual(plants, original, label)
+          } else {
+            // The additional plant is last in row order. Each instanced
+            // shape keeps all original transforms and colours as a prefix.
+            let added = 0
+            for (const [i, part] of original.entries()) {
+              const extra = plants[i]
+              assert.equal(extra.shape, part.shape, label)
+              assert.deepEqual(extra.world, part.world, label)
+              assert.deepEqual(extra.pieces.subarray(0, part.pieces.length), part.pieces, label)
+              assert.deepEqual(extra.colors.subarray(0, part.colors.length), part.colors, label)
+              added += extra.pieces.length - part.pieces.length
+            }
+            assert.ok(added > 0, label)
+          }
+        } finally {
+          model.dispose()
+        }
+      }
+    } finally {
+      line.dispose()
+    }
+  }
+})
+
+test('farm animals have full production counts, adult scale and the same idle motions', async () => {
+  const { decorationModel } = await server.ssrLoadModule('/src/harbor/decorations.ts')
+  for (const [kind, category] of [['farmRanch', 'L'], ['farmPond', 'F']]) {
+    for (const variety of idsOf(category)) {
+      const line = lineModel(category, variety)
+      const model = decorationModel(kind, 0, { variety })
+      try {
+        // The progress rail is the only moving production group with shader lenses.
+        const animals = line.root.children.filter(group => group.userData.motion &&
+          !group.children.some(part => part.material?.isShaderMaterial))
+        const actors = model.root.children.filter(group => group.userData.motion)
+        assert.ok(actors.length > 0, variety)
+        assert.equal(actors.length, animals.length, variety)
+        const still = actors.map(instances)
+        for (const seconds of [0, 1.37]) {
+          line.tick(seconds, 1, true)
+          if (seconds) model.animate(seconds)
+          inspectGarden(model, variety)
+          assert.deepEqual(actors.map(instances), animals.map(instances), variety)
+        }
+        assert.notDeepEqual(actors.map(instances), still, variety)
+      } finally {
+        model.dispose()
+        line.dispose()
+      }
+    }
+  }
+})
+
 test('3D registrations cover exactly the crop and fish catalog', () => {
   assert.deepEqual(Object.keys(harborCrops), idsOf('C'))
   assert.deepEqual(Object.keys(harborFish), idsOf('F'))

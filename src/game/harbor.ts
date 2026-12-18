@@ -1,7 +1,7 @@
-import { decorationKinds, layoutOf, lineTechKeys, validPlacement } from './production-lines.ts';
+import { decorationChoice, decorationKinds, layoutOf, lineTechKeys, validPlacement } from './production-lines.ts';
 import { assignProductionBatch, buyFacility, buyStation, facilityOffer, stationOffer } from './world.ts';
 
-export { decorationKinds, decorationGroups, layoutOf, nearestLineGhost, plots } from './production-lines.ts';
+export { decorationKinds, decorationGroups, farmDecorKind, layoutOf, nearestLineGhost, plots } from './production-lines.ts';
 
 export function pendingLines(world) {
   return (world.pendingLines ?? []).map(({ kind, index }) => ({ kind, index }));
@@ -32,9 +32,16 @@ export function removeLineGhost(world, expectedGhost) {
   return true;
 }
 
+// The caller identifies the plot. Compare only its decoration and display options.
+export function sameDecoration(a, b) {
+  return !!a && !!b && a.kind === b.kind && a.turn === b.turn &&
+    a.variety === b.variety && a.stage === b.stage;
+}
+
 // A line can cover a decoration. Keep that lower layer intact until the plot
 // is exposed again, including when an action arrives from a stale preview.
-export function placeDecoration(world, kind, x, z, turn = 0, origin = null, approvedGhost = null) {
+export function placeDecoration(world, kind, x, z, turn = 0, origin = null, approvedGhost = null,
+    choice?: { variety?: string, stage?: number }) {
   if ((kind !== null && !decorationKinds.includes(kind)) || !validPlacement(x, z, turn)) return false;
   const destination = {x,z};
   const ghost = ghostAt(world, destination);
@@ -43,25 +50,24 @@ export function placeDecoration(world, kind, x, z, turn = 0, origin = null, appr
   if (layout.some(brick => at(brick, destination) || (origin && at(brick, origin)))) return false;
   const decorations = [...(world.decorations ?? [])];
   const index = decorations.findIndex((item) => item.x === x && item.z === z);
+  const source = origin ? decorations.findIndex(item => at(item, origin)) : index;
   if (origin) {
     // A move or retrieval commits once. Reject a stale selection and never
     // replace another decoration during a move, even if the preview was stale.
-    const source = decorations.findIndex(item => at(item, origin));
-    if (source < 0 || decorations[source].kind !== origin.kind || decorations[source].turn !== origin.turn) return false;
-    if (kind === null) {
-      if (index !== source) return false;
-      decorations.splice(source, 1);
-    } else {
-      if (kind !== origin.kind || (index >= 0 && index !== source)) return false;
-      if (index === source && turn === origin.turn) return false;
-      decorations[source] = {kind, x, z, turn};
-    }
-  } else if (kind === null) {
-    if (index < 0) return false;
+    if (source < 0 || !sameDecoration(decorations[source], origin)) return false;
+    if ((kind !== null && kind !== origin.kind) || (index >= 0 && index !== source)) return false;
+  }
+  if (kind === null) {
+    if (index < 0 || index !== source) return false;
     decorations.splice(index, 1);
   } else {
-    if (!ghost && decorations[index]?.kind === kind && decorations[index].turn === turn) return false;
-    decorations[index < 0 ? decorations.length : index] = { kind, x, z, turn };
+    // Omit the choice to move as-is, or pass {} to clear an existing selection.
+    const selection = decorationChoice(kind, choice === undefined ? origin ?? {} : choice,
+      id => world.unlocked.includes(id));
+    if (!selection) return false;
+    const next = { kind, x, z, turn, ...selection };
+    if (!ghost && sameDecoration(decorations[index], next)) return false;
+    decorations[source < 0 ? decorations.length : source] = next;
   }
   world.decorations = decorations;
   if (ghost) commitLayout(world, layout, ghost);

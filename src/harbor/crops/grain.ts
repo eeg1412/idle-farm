@@ -189,7 +189,7 @@ const heights: Record<number, number> = {
  15: 1.92, 16: 2.06, 17: 2.57, 41: 2.81, 66: 2.94
 }
 
-export const grain: CropBuilder = (k,n,stage,detail) => {
+export const grain: CropBuilder = (k,n,stage,detail,shape) => {
  if (stage===-2) return
  const paddy = n===13 || n===14
  const broad = n===2 || n===4 || n===16 || n===41
@@ -198,8 +198,9 @@ export const grain: CropBuilder = (k,n,stage,detail) => {
  for (let row=-1;row<=1;row++) {
   for (let col=-half;col<=half;col++) {
    const x = broad ? col*2 : col, z = furrows[row+1]
-   if (x > lastRootX(z)) continue
-   const dir = x===lastRootX(z) ? -1 : col===-half ? 1 : (row+col)%2 ? -1 : 1
+   if (x > lastRootX(z,shape)) continue
+   // Keep the former edge plant leaning inward when adding its neighbour.
+   const dir = x>=lastRootX(z) ? -1 : col===-half ? 1 : (row+col)%2 ? -1 : 1
    const angle = (dir===1 ? 0 : Math.PI)+.43+row*.16
    const height = heights[n]*(1-((col+half+(row+1)*3)%5)*.031)
    if (paddy) {

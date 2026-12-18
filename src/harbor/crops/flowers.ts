@@ -224,13 +224,13 @@ const species: Record<number, [number, Plant, number]> = {
   63:[1.62,mint,0x815147], 64:[2.38,coneflower,0xe5be81], 65:[1.81,lavender,0x68515b]
 }
 
-export const flowers: CropBuilder = (k,n,stage,detail) => {
+export const flowers: CropBuilder = (k,n,stage,detail,shape) => {
   const [height,plant,seed]=species[n]
   const whole=n===52 || n===54 || n===57 || n===58 || n===60
   if (stage===-2 && whole) return
   for (const row of [-1,0,1]) for (const col of [-1,0,1]) {
     const x=col*2, z=furrows[row+1], a=.53*row+.32*col+n*.73
-    if (x > lastRootX(z)) continue
+    if (x > lastRootX(z,shape)) continue
     const h=height*(.95+.05*cos(3*a))
     if (stage===0) {
       k.cyl(x,0,z,n===51 ? .21 : .15,.16,seed,.09)

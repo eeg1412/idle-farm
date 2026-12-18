@@ -19,7 +19,7 @@ function ginger(k: Kit, x: number, y: number, z: number, detail: boolean) {
   }
 }
 
-export const herbs: CropBuilder = (k,n,stage,detail) => {
+export const herbs: CropBuilder = (k,n,stage,detail,shape) => {
   if (stage === -2 && n !== 85) return
   const ripe = stage === 4, budding = stage === 3
   const growth = stage === 2 ? .68 : budding ? .88 : 1
@@ -27,7 +27,7 @@ export const herbs: CropBuilder = (k,n,stage,detail) => {
   // Every other stud, in the same columns as vegetables and flowers.
   for (let row=-1;row<=1;row++) for (let col=-1;col<=1;col++) {
     const x = col*2, z = furrows[row+1]
-    if (x > lastRootX(z)) continue
+    if (x > lastRootX(z,shape)) continue
     const side = (row+col)%2===0 ? 1 : -1
     if (stage === 0) {
       if (n === 75) ginger(k,x,0,z,detail)

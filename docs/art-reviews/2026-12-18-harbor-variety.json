@@ -1,0 +1,181 @@
+{
+  "date": "2026-12-18",
+  "id": "harbor-variety",
+  "purpose": "田园装饰「选择品种」按钮",
+  "sizePx": 34,
+  "review": "原图、WebP 和 34px 静态合成通过，未验证浏览器游戏运行",
+  "notes": "证据图仅本地保存",
+  "method": "同名 Markdown 报告的静态合成方法",
+  "sharp": "0.34.5",
+  "vips": "8.17.3",
+  "inputs": [
+    {
+      "path": "assets/source/ui-icons/raw/harbor-variety.png",
+      "sha256": "77d0e40fe3635a86b4f0bf3b5b41e8ce4f9336843edf28be550a85e37b4bf7c1",
+      "format": "png",
+      "width": 1254,
+      "height": 1254,
+      "hasAlpha": true,
+      "alphaRegion": {
+        "left": 0,
+        "top": 0,
+        "width": 627,
+        "height": 627
+      },
+      "nonzeroAlphaBoundsInclusive": [
+        0,
+        33,
+        626,
+        626
+      ],
+      "partial": 216260,
+      "edgeAlphaMax": 1,
+      "alpha128BoundsInclusive": [
+        39,
+        89,
+        567,
+        594
+      ]
+    },
+    {
+      "path": "public/ui-icons/harbor-cancel.webp",
+      "sha256": "f4ed49025ffc3416369df510d0a2144777e0cdbe19cfa877592fc78fa783945c",
+      "format": "webp",
+      "width": 96,
+      "height": 96,
+      "hasAlpha": true,
+      "alphaRegion": {
+        "left": 0,
+        "top": 0,
+        "width": 96,
+        "height": 96
+      },
+      "nonzeroAlphaBoundsInclusive": [
+        9,
+        10,
+        86,
+        89
+      ],
+      "partial": 4259
+    },
+    {
+      "path": "public/ui-icons/harbor-retrieve.webp",
+      "sha256": "878b79b037266d8b5d05e0fb6f0bb26b5b57145c529956420d3a000c49c6dbae",
+      "format": "webp",
+      "width": 96,
+      "height": 96,
+      "hasAlpha": true,
+      "alphaRegion": {
+        "left": 0,
+        "top": 0,
+        "width": 96,
+        "height": 96
+      },
+      "nonzeroAlphaBoundsInclusive": [
+        3,
+        5,
+        91,
+        92
+      ],
+      "partial": 5285
+    },
+    {
+      "path": "public/ui-icons/harbor-variety.webp",
+      "sha256": "1ea721462746dc82fca277dace863e9177442d9f225e7d5e6ffbf029bf7f0610",
+      "format": "webp",
+      "width": 96,
+      "height": 96,
+      "hasAlpha": true,
+      "alphaRegion": {
+        "left": 0,
+        "top": 0,
+        "width": 96,
+        "height": 96
+      },
+      "nonzeroAlphaBoundsInclusive": [
+        3,
+        11,
+        89,
+        93
+      ],
+      "partial": 5252,
+      "edgeAlphaMax": 0,
+      "alpha128BoundsInclusive": [
+        6,
+        14,
+        86,
+        90
+      ]
+    },
+    {
+      "path": "public/ui-icons/harbor-rotate.webp",
+      "sha256": "0072213961b4fc0614c2264b7fccda580f999e65f11c4d441f49d835cc6cd741",
+      "format": "webp",
+      "width": 96,
+      "height": 96,
+      "hasAlpha": true,
+      "alphaRegion": {
+        "left": 0,
+        "top": 0,
+        "width": 96,
+        "height": 96
+      },
+      "nonzeroAlphaBoundsInclusive": [
+        5,
+        7,
+        88,
+        93
+      ],
+      "partial": 3998
+    },
+    {
+      "path": "public/ui-icons/harbor-confirm.webp",
+      "sha256": "5f6487a50b41ced3b1a23c521ffe6c095f33563b9e5495dd3d1b31e26a4ed4cd",
+      "format": "webp",
+      "width": 96,
+      "height": 96,
+      "hasAlpha": true,
+      "alphaRegion": {
+        "left": 0,
+        "top": 0,
+        "width": 96,
+        "height": 96
+      },
+      "nonzeroAlphaBoundsInclusive": [
+        2,
+        13,
+        92,
+        89
+      ],
+      "partial": 3085
+    },
+    {
+      "path": "scripts/export-harbor-variety.mjs",
+      "sha256": "6258859b8147ac3e17798cdab2ee402cbf3333a0f0cb1d613cae87f87649cb63"
+    },
+    {
+      "path": "assets/source/ui-icons/harbor-variety-prompt.txt",
+      "sha256": "7c0e6ef4a4153ad0f931485988a36aaff2ab75303a8c9e5a2003efc738df4e1c"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "assets/source/ui-icons/reviews/harbor-variety-34.png",
+      "sha256": "c3576749c00c8d3e943180308e3f41bf053a1407548c5ddc4c2b8081cd7ad99b",
+      "width": 310,
+      "height": 124
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/harbor-variety-34-x4.png",
+      "sha256": "c9e806e2626e5b8569b01ec79a1c5754429909b06483aa45133b3f64dd3e538f",
+      "width": 1240,
+      "height": 496
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/harbor-variety-96-x5.png",
+      "sha256": "123e210817944c36c9fff01090f746c59a15ec9caac275425a22d468309870a7",
+      "width": 480,
+      "height": 480
+    }
+  ]
+}

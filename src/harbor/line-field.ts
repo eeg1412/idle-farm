@@ -3,7 +3,7 @@ import type { Kit } from './bricks'
 import { Line, ground, ink, oak, wood, red, gold, leaf, wheel } from './line-parts'
 import { lineSign } from './line-sign'
 import { attachCrop } from './crops/transition'
-import { furrows, lastRootX, paddyDepth, paddyMudY, paddyWaterY, treeRoots } from './crops/parts'
+import { furrows, lastRootX, paddyDepth, paddyMudY, paddyWaterY, treeRoots, type BedShape } from './crops/parts'
 
 // Fruit trees and tropical trees share one root square, so one orchard layout.
 // Index 11 (a former second orchard pattern) stays unused in the lamp shadow cache.
@@ -17,16 +17,16 @@ export function fieldLayout(id: string | null): number {
 
 // Symmetric side plates flank the central 3×3. Every joint runs halfway
 // between stud centres, including the front edge beside the grass path.
-function bedTiles(k: Kit, y: number, h: number, centre: number, side: number, end: number) {
+function bedTiles(k: Kit, y: number, h: number, centre: number, side: number, end: number, frontWidth: number) {
   k.tile(-1,y,0,3,3,centre,h)
   for (const x of [-3,1]) k.tile(x,y,0,1,3,side,h)
   k.tile(-1,y,-2,5,1,end,h)
-  k.tile(-1.5,y,2,4,1,end,h)
+  k.tile(-3.5+frontWidth/2,y,2,frontWidth,1,end,h)
 }
 
 // The paddy replaces the solid ground plate. Coordinates here are the
 // actual contact faces of the banks, timber, mud and water, in board space.
-function paddyGround(k: Kit) {
+export function paddyGround(k: Kit, shape: BedShape = 'notched') {
   const grass = 0x96c84c, plank = 0xc67a48, mud = 0xd9b77e
   const water = k.water
   const rimY = .45
@@ -46,58 +46,63 @@ function paddyGround(k: Kit) {
     water.tile((left+right)/2,paddyMudY,(back+front)/2,right-left,front-back,color,paddyDepth+.007)
   }
 
-  // Retain the original grass height under the fence, pump and sign.
+  // Square beds share a straight right bank with their full-length channel.
+  const square = shape === 'square'
+  const frontRight = square ? 1.367 : .367
+  const bankEnd = square ? 3.487 : 1.5
   bank(-3.487,3.487,-3.487,-2.66)
-  bank(1.5,3.487,-2.66,1.5)
-  bank(1.367,3.487,1.5,1.66)
-  bank(.487,3.487,1.66,3.487)
+  bank(1.5,3.487,-2.66,bankEnd)
+  if (!square) {
+    bank(1.367,3.487,1.5,1.66)
+    bank(.487,3.487,1.66,3.487)
+  }
   for (const x of [-1,1]) k.gridStud(x,.39,-3,grass,true)
 
-  // Trace the entire L with the channel's planks and oak end stops.
   // The narrow outer stop leaves .367 beside the first column of roots.
   rail(-3.487,-3.367,-2.66,3.487,oak)
   rail(-3.367,1.367,-2.66,-2.5,plank)
-  rail(1.367,1.5,-2.66,1.5,oak)
-  // At the notch the retaining wall runs under the path, ending at the
-  // half-stud joint. Its raised facing projects over the water only.
-  k.flat((1.367+.487)/2,0,1.58,1.367-.487,.393,.16,plank)
-  rail(.487,1.367,1.367,1.5,plank,paddyWaterY)
-  rail(-3.367,.367,2.5,2.66,plank)
-  rail(-3.367,.367,3.327,3.487,plank)
-  // One oak stop closes the front row and the channel beside the pallet.
-  rail(.367,.487,1.367,3.487,oak)
+  rail(1.367,1.5,-2.66,bankEnd,oak)
+  if (!square) {
+    // The production path needs a retaining wall at the inside corner.
+    k.flat((1.367+.487)/2,0,1.58,1.367-.487,.393,.16,plank)
+    rail(.487,1.367,1.367,1.5,plank,paddyWaterY)
+  }
+  rail(-3.367,frontRight,2.5,2.66,plank)
+  rail(-3.367,frontRight,3.327,3.487,plank)
+  if (!square) rail(.367,.487,1.367,3.487,oak)
 
   // A continuous floor beneath the joints also supports submerged lotus.
   floor(-3.367,1.367,-2.5,1.5,mud)
-  floor(-3.367,.367,1.5,2.5,mud)
+  floor(-3.367,frontRight,1.5,2.5,mud)
   flood(-3.367,1.367,-2.5,-1.5,0x4acee2)
   flood(-3.367,-2.5,-1.5,1.5,0x34bedd)
   flood(-2.5,.5,-1.5,1.5,0x48cde0)
   flood(.5,1.367,-1.5,1.5,0x34bedd)
-  flood(-3.367,.367,1.5,2.5,0x4acee2)
+  flood(-3.367,frontRight,1.5,2.5,0x4acee2)
   for (const z of [-1,1]) {
     for (let x=-3;x<=1;x++) water.gridStud(x,paddyWaterY-.003,z,0x70def1)
   }
 
   // The channel shares the front rail and the same low water level. Its
   // outer tiles are trimmed at the stops without moving their stud centres.
-  floor(-3.367,.367,2.66,3.327,0x8d4e30)
-  for (let x=-3;x<=0;x++) {
-    flood(Math.max(-3.367,x-.5),Math.min(.367,x+.5),2.66,3.327,x%2 ? 0x34bedd : 0x48cde0)
+  floor(-3.367,frontRight,2.66,3.327,0x8d4e30)
+  for (let x=-3;x<frontRight;x++) {
+    flood(Math.max(-3.367,x-.5),Math.min(frontRight,x+.5),2.66,3.327,x%2 ? 0x34bedd : 0x48cde0)
     water.gridStud(x,paddyWaterY-.003,3,0x70def1)
   }
 }
 
-function plantingBed(line: Line, layout: number) {
+export function plantingBed(line: Line, shape: BedShape = 'notched', layout = fieldLayout(line.id)) {
   const k = line.base
+  const frontWidth = lastRootX(furrows[2],shape)+3
   // All beds stop at the path. The crop group is centred
   // at (-1, .89, 0), including when the growing pose temporarily vanishes.
   if (layout === orchard) {
-    bedTiles(k,.4,.467,0x81c64e,0x91cd4c,0x78bb43)
+    bedTiles(k,.4,.467,0x81c64e,0x91cd4c,0x78bb43,frontWidth)
     // Work in crop coordinates until placement. Leave the four neighbours
     // of each trunk clear for the soil disk and the spreading timber roots.
     for (let z=furrows[0];z<=furrows[2];z++) {
-      for (let x=-2;x<=lastRootX(z);x++) {
+      for (let x=-2;x<=lastRootX(z,shape);x++) {
         if (treeRoots.some(([rx,rz]) => Math.abs(x-rx)+Math.abs(z-rz)<=1)) continue
         k.gridStud(x-1,.857,z,0x91ce4a,true)
       }
@@ -109,10 +114,10 @@ function plantingBed(line: Line, layout: number) {
   }
 
   k.tile(-1,.4,-.5,5,4,0x955331,.23)
-  k.tile(-1.5,.4,2,4,1,0x955331,.23)
+  k.tile(-3.5+frontWidth/2,.4,2,frontWidth,1,0x955331,.23)
 
   for (const z of furrows) {
-    const width = lastRootX(z)+3, center = -3+(width-1)/2
+    const width = lastRootX(z,shape)+3, center = -3+(width-1)/2
     k.tile(center,.63,z,width,1,0xbb7346,.267)
     if (!line.id) k.groundStuds(center,.885,z,width,1,0xc48253)
   }
@@ -135,7 +140,7 @@ export function field(line: Line, n: number) {
     const start=posts[i-1],end=posts[i]
     for(const y of [.76,1.36]) k.box((start+end)/2,y,-3,end-start-.26,.26,.21,oak)
   }
-  if (layout !== paddy) plantingBed(line,layout)
+  if (layout !== paddy) plantingBed(line,'notched',layout)
   // Pump on the narrow service path. Its elbow feeds the open drain
   // beside the last furrow, leaving the crop roots and lamp post clear.
   k.cyl(2,.4,-2,.46,.47,ink)

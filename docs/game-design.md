@@ -1280,6 +1280,7 @@ C69–C73 在农田种植，重复产出同 ID 的原木。农田选择与研发
 | 运行目录 | `version, balanceVersion, initial, items, research`。品项包括 `kind, name, price, output, durationMs`，料坊与工房配方另有 `inputs` |
 | 设施与工位 | `facilities` 按 `C/L/F` 分组，`stations` 按 `I/P` 分组。两者存 `level, recipe, batch`，工位另存 `order, priority`，已播种田地保留适用的 `planting`。已安排配方的产线可带 `plans`：绑定的锁定订单 ID 十进制字符串数组，按 BigInt 严格升序；空集合不写出字段，缺少字段按空集合，配方为 null 时不得非空。读档与写档在处理订单之后删除不属于现存锁定订单的 ID，不因此清空产线 |
 | 产线虚影 | `world.lineGhosts` 为 `{kind, x, z, turn}` 数组，记录产线类别、地块坐标和朝向。新档与缺少该字段的旧档取空数组。首次出售前虚影数组必须为空。虚影重复占格、与实体产线同格、首次出售前非空、超出容量或记录非法时，读档与导入拒绝该存档。装饰可与虚影同格 |
+| 地图装饰 | `world.decorations` 按地块保存 `kind, x, z, turn`。[田园装饰](ui/pages/estate.md)选种后另存 `variety`，须为对应类别已解锁的品种 ID。选种后的农田另存整数 `stage`，0、1、2、3 对应播种、幼苗、成长、成熟。空景与其他装饰均省略这两项。出售庄园保留装饰配置 |
 | 活动批次 | `id, amount, start, end`。设施另存 `yieldBase, facilityYieldBasis`，工位另存已在开批时扣除的 `inputs` |
 | 存档时序 | `schemaVersion, revision, clockMs, wallAnchorMs, completedRuns`，待显示的离线汇总为可选 `pendingOffline` |
 | 经营与进度 | `unlocked, quality, tech, coins, researchPoints, productionValue, inventory, reserves, stats, taskRewards, achievementStats, achievementTimes, dailyTasks, settings` |

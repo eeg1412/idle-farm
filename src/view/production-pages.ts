@@ -1329,6 +1329,32 @@ export function openMappedLine(ui,kind,index) {
   else facilityDetails(ui,kind,index,true,{actions:true});
 }
 
+// Browsing a stage only changes the gallery. A card returns a complete selection
+// to the existing placement, including {} for an empty scene.
+export function drawVarietyChoices(dlg, edit, category, choose) {
+  const stage = category === 'C' ? dlg.local.cropStage ?? edit.stage ?? 3 : undefined;
+  if (category === 'C') {
+    const stages = ['stageSow', 'stageSeedling', 'stageGrowing', 'stageMature'];
+    dlg.tabs(stages.map((name, key) => ({ key, label: t('harbor.' + name) })), stage, key => {
+      dlg.local.cropStage = key;
+      dlg.refresh();
+    }, { style: 'segmented', compact: true, sticky: true, keepScroll: true });
+  }
+  const varieties = dlg.w.unlocked.filter(id => catalog.items[id]?.kind === category);
+  const cards = [
+    { kind: edit.kind, label: t('harbor.emptyScenery'), choice: {}, selected: edit.variety === undefined },
+    ...varieties.map(variety => ({
+      kind: edit.kind, label: assignedName(variety),
+      choice: stage === undefined ? { variety } : { variety, stage },
+      selected: edit.variety === variety && edit.stage === stage,
+    })),
+  ];
+  // Leave the stage tabs in view on short screens when starting from an empty field.
+  const focusAt = edit.variety && dlg.local.indexKeyboard == null ? cards.findIndex(card => card.selected) : -1;
+  dlg.local.indexKeyboard ??= Math.max(0, focusAt);
+  dlg.buildCards(cards, card => choose(card.choice), { focusAt });
+}
+
 export function drawPlotChoices(dlg,plot,returnKind) {
   const waiting = pendingLines(dlg.w);
   const existing = plot && dlg.w.decorations?.find(d => d.x === plot.x && d.z === plot.z);
@@ -1350,7 +1376,7 @@ export function drawPlotChoices(dlg,plot,returnKind) {
       dlg.local.decorGroup = key;
       dlg.local.scroll = dlg.local.indexKeyboard = 0;
       dlg.refresh();
-    }, {style:'filter', compact:true, sticky:true});
+    }, {style:'filter', compact:true, sticky:true, size:'touch'});
     dlg.buildCards(decorationGroups[category].map(kind => ({
       kind, label:t('harbor.'+kind),
     })), item => dlg.placeOnMap(item.kind,0n,plot));

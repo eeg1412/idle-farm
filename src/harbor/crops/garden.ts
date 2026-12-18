@@ -367,11 +367,11 @@ function adult(k: Kit, n: number, stage: number, detail: boolean, x: number, z: 
   }
 }
 
-export const garden: CropBuilder = (k,n,stage,detail) => {
+export const garden: CropBuilder = (k,n,stage,detail,shape) => {
   if (stage===-2 && ((n>=18 && n<=22) || n===37 || n===38)) return
   for (let row=-1;row<=1;row++) for (let col=-1;col<=1;col++) {
     const x = col*2, z = furrows[row+1]
-    if (x > lastRootX(z)) continue
+    if (x > lastRootX(z,shape)) continue
     const side = (row+col)%2===0 ? 1 : -1
     if (n===22 && stage>0) k.submerged.cyl(x,-paddyDepth,z,.05,paddyDepth,jade)
     if (stage===0) sow(k,n,x,z,detail)

@@ -1,0 +1,94 @@
+{
+  "retention": "证据图仅本地保存",
+  "command": "node scripts/render-farm-decor.mjs",
+  "files": [
+    {
+      "path": "assets/plot/reviews/farm-decor/farmField-C01-0.png",
+      "sha256": "04475b22de269dae9f679d9dff3a1c348bdd430ea61b7b9b38decee5d84b3b59"
+    },
+    {
+      "path": "assets/plot/reviews/farm-decor/farmField-C01-1.png",
+      "sha256": "2c2efe4d1f8ff05742e0d9dd01f740148a5da310741a543b285b66a2daca48e0"
+    },
+    {
+      "path": "assets/plot/reviews/farm-decor/farmField-C01-2.png",
+      "sha256": "646d11da04b10bd97bdefbc9ea9ed7acc6cfd9fd9c0618f938658b5b56f61e37"
+    },
+    {
+      "path": "assets/plot/reviews/farm-decor/farmField-C01-3.png",
+      "sha256": "5470ad210f6be1b93970467db1162ac362771298aae2928d0d15099d90d408a3"
+    },
+    {
+      "path": "assets/plot/reviews/farm-decor/farmField-C05-0.png",
+      "sha256": "17ecb7e620ba69f5af507750f9836f47bf63b85ac1606d68da8a69e7c8a1b5c0"
+    },
+    {
+      "path": "assets/plot/reviews/farm-decor/farmField-C05-1.png",
+      "sha256": "c51a57709009c182bed5421fa7b30e009244ef89ef092535110cc58f19e9656e"
+    },
+    {
+      "path": "assets/plot/reviews/farm-decor/farmField-C05-2.png",
+      "sha256": "f82de26c8937371c4085e0f54e996b77a0ef3140eba9802d45bb34881994aacd"
+    },
+    {
+      "path": "assets/plot/reviews/farm-decor/farmField-C05-3.png",
+      "sha256": "e85611696dddcfd935b240e97aa365295c6ec950b5f13eb4401138c84a6ec5a2"
+    },
+    {
+      "path": "assets/plot/reviews/farm-decor/farmField-C22-0.png",
+      "sha256": "7f86ee702205554cdc80baec8b5822a626a504d8948b67db061499cac3f78fdb"
+    },
+    {
+      "path": "assets/plot/reviews/farm-decor/farmField-C22-1.png",
+      "sha256": "dc8a076244aea7a7cb8c3cee950672b773f4d322f0c5fd07f92290478e0ac2d7"
+    },
+    {
+      "path": "assets/plot/reviews/farm-decor/farmField-C22-2.png",
+      "sha256": "2db3c8c5e56e50f73e2fc3abd2d02201bfd76742bca02abd7f8becea138a52d4"
+    },
+    {
+      "path": "assets/plot/reviews/farm-decor/farmField-C22-3.png",
+      "sha256": "3589ee52c5b2bc5d373791244e6759d35da852934f03e778c60303a34b957fe4"
+    },
+    {
+      "path": "assets/plot/reviews/farm-decor/farmField-empty.png",
+      "sha256": "639e172a82c645ea382bb4d03cc9ea7f89227fafea9a836b9c1c4f00ad91034a"
+    },
+    {
+      "path": "assets/plot/reviews/farm-decor/farmPond-empty.png",
+      "sha256": "14d4287aaa7bfb5984fb022fc0f26fea937cd0eade53d7ca0d5914c33a0d7bdf"
+    },
+    {
+      "path": "assets/plot/reviews/farm-decor/farmPond-F02.png",
+      "sha256": "e35dc81880142a773adaf498ee9f19628894797b48152cfdc765353afb4cfd8f"
+    },
+    {
+      "path": "assets/plot/reviews/farm-decor/farmPond-F06.png",
+      "sha256": "b2bf724a2f463bf50dfebc30df658fb53f82b319afdf9679f88ddb46db623433"
+    },
+    {
+      "path": "assets/plot/reviews/farm-decor/farmRanch-empty.png",
+      "sha256": "f08954e5bd3750d295119c21b18489077ce4c98fdb022eda69cbff2e4c13c2c1"
+    },
+    {
+      "path": "assets/plot/reviews/farm-decor/farmRanch-L02.png",
+      "sha256": "5923645e6d3b3b661cd5450ddc39fee23b6e8ebbe6bf116dc3188a8c5016885e"
+    },
+    {
+      "path": "assets/plot/reviews/farm-decor/farmRanch-L07.png",
+      "sha256": "fb928e2cf56e931379338527c20990a7002294e2a08e4af99605338695d76f8c"
+    },
+    {
+      "path": "assets/plot/reviews/farm-decor/field.png",
+      "sha256": "3fc74c763dd42f22a7076332aa2904b877e7b55d130cd4ec219ae172e73f084e"
+    },
+    {
+      "path": "assets/plot/reviews/farm-decor/overview.png",
+      "sha256": "09f709e5514183c5d89f21d175fd3d0a50a2aa00d8cb73dcc9bdc6eac91c2466"
+    },
+    {
+      "path": "assets/plot/reviews/farm-decor/stages.png",
+      "sha256": "a20b7b2ac7239d79d3e3ff7810863959a1f1e1210fa575c2571b9c96355b16e3"
+    }
+  ]
+}

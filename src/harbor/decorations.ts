@@ -1,5 +1,7 @@
 import { Group } from 'three'
+import { farmDecorKind } from '../game/harbor.ts'
 import { Kit, release } from './bricks'
+import { farmDecoration } from './farm-decor'
 import { lawnLamp } from './line-light'
 import { boardEdge, plotWidth } from './plot-grid'
 import { parkTree } from './park-trees'
@@ -188,7 +190,12 @@ export function pathConnections(items:Ornament[], covered:Set<string>) {
   }
 }
 
-export function decorationModel(kind: string, joins = 0): { root: Group, dispose: () => void } {
+export type DecorationChoice = { variety?: string, stage?: number }
+
+export function decorationModel(kind: string, joins = 0, choice: DecorationChoice = {}): {
+  root: Group, dispose: () => void, animate?: (seconds: number) => void
+} {
+  if (farmDecorKind(kind)) return farmDecoration(kind, choice)
   const k = new Kit()
   for (const [i,[dx,dz]] of [[0,1],[1,0],[0,-1],[-1,0]].entries()) {
     if (!(joins & (1<<i))) continue

@@ -21,7 +21,9 @@ const coats = [
 // The atlas registers each animal at its feet. Map the spread of those
 // points to the grass between the fence and the lamp, facing into the pen.
 function penSites(id: string) {
-  const { animalScale, placements } = livestockLayout(id)
+  const layout = livestockLayout(id)
+  if (!layout) throw new Error(`Missing livestock layout ${id}`)
+  const { animalScale, placements } = layout
   const single = placements.length===1
   return placements.map(({ x, y, depth }, i) => ({
     x: single ? -.96 : -.6+(x-160)/58,
@@ -79,6 +81,11 @@ export function ranch(line: Line, n: number) {
   for (const x of [-3.31,.31]) k.box(x,.53,3,.18,.63,.98,0x99502b)
   for (let i=0;i<8;i++) k.box(i*.42-2.97,1.11,3,.36,.23,.46,i%2 ? gold : 0x98d436,.23)
   lineSign(line,'L',1.5,.393,3)
+  ranchAnimals(line,n)
+}
+
+// The hive and mulberry rack are part of the animals' rigs, not the barn.
+export function ranchAnimals(line: Line, n: number) {
   if (!line.id) return
   // Tiny facilities supersede the ordinary small-animal atlas entry.
   if (n===13) return bees(line)

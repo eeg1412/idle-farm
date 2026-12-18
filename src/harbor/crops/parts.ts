@@ -1,7 +1,8 @@
 import * as T from 'three'
 import { Kit } from '../bricks'
 
-export type CropBuilder = (k: Kit, n: number, stage: number, detail: boolean) => void
+export type BedShape = 'notched' | 'square'
+export type CropBuilder = (k: Kit, n: number, stage: number, detail: boolean, shape?: BedShape) => void
 
 // Field-local coordinates. The outer furrows and wide plantings skip one stud.
 export const furrows = [-2, 0, 2] as const
@@ -30,11 +31,13 @@ export function planted(k: Kit, x: number, z: number, scale: number, draw: (k: K
 export const paddyMudY = .04, paddyWaterY = .17
 export const paddyDepth = paddyWaterY - paddyMudY
 
-// Local X starts at -2 on every row. The front row ends at 1 to leave
-// two studs for the full-size harvest box.
-export const lastRootX = (z: number) => z === furrows[2] ? 1 : 2
+// Only production needs the notch for its front sign. Extending a row
+// adds its rightmost root without moving any of the existing columns.
+export const lastRootX = (z: number, shape: BedShape = 'notched') =>
+  shape === 'notched' && z === furrows[2] ? 1 : 2
 // Every other stud on the three furrows: three columns that line up front to back.
 export const bedRoots = furrows.flatMap(z => [-2,0,2].filter(x => x <= lastRootX(z)).map(x => [x,z] as const))
+export const squareBedRoots = [...bedRoots, [2,2] as const]
 
 // A single stud carries a clump, including any stakes tied to its stems.
 export function rootBase(k: Kit, x: number, z: number, color: number) {

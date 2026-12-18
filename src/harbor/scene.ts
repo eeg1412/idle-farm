@@ -21,7 +21,7 @@ import {HarborFlight} from './flight'
 import {lineModel} from './lines'
 import {previewLamp} from './line-light'
 import {bakeLampShadows,restoreLampShadows} from './lamp-shadows'
-import {decorationModel,pathConnections} from './decorations'
+import {decorationModel,pathConnections,type DecorationChoice} from './decorations'
 import {DecorationPlacement} from './placement'
 import {boardOffset,boardWidth,onPlot} from './plot-grid'
 import {plots,layoutOf} from '../game/harbor.ts'
@@ -31,6 +31,10 @@ import {graphicsProfile,onGraphicsChange,type GraphicsProfile} from '../platform
 import {harborFrameProbe} from '../platform/graphics-detect'
 
 export {addresses}
+type Ornament=DecorationChoice & {kind:string,x:number,z:number,turn:number}
+type OrnamentModel=DecorationChoice & ReturnType<typeof decorationModel> & {kind:string,joins:number}
+const emptyOrnaments:Ornament[]=[]
+const sameChoice=(a:DecorationChoice,b:DecorationChoice)=>a.variety===b.variety&&a.stage===b.stage
 const clamp=T.MathUtils.clamp, half=Math.PI/2
 const amber=new T.Color(0xff9b50),nightSun=new T.Color(0xa8beff)
 const duskSky=new T.Color(0xfab1a4),nightSky=new T.Color(0x8b9de4)
@@ -87,8 +91,9 @@ export class Harbor {
  needed=0
  averageFrame=16.67
  parcels:any[]=[]
- ornaments:{kind:string,x:number,z:number,turn:number}[]=[]
- private visibleOrnaments=new Map<string,{root:T.Group,kind:string,joins:number,dispose:()=>void}>()
+ ornaments:Ornament[]=[]
+ private visibleOrnaments=new Map<string,OrnamentModel>()
+ private activeOrnaments:OrnamentModel[]=[]
  private placement?:DecorationPlacement
 
  w=1;h=1;scale=1;zoom=1;cx=-8;cz=-3
@@ -296,7 +301,7 @@ export class Harbor {
   if(!q||!validPlacement(q.x,q.z,edit.turn))return false
   if(edit.decor&&edit.origin){
    const d=this.ornamentAt(q),o=edit.origin
-   if(d&&(d.x!==o.x||d.z!==o.z||d.kind!==o.kind||d.turn!==o.turn))return false
+   if(d&&(d.x!==o.x||d.z!==o.z||d.kind!==o.kind||d.turn!==o.turn||!sameChoice(d,o)))return false
   }
   return !this.parcels.some(p=>p.x===q.x&&p.z===q.z&&(edit.decor||p.index!==edit.index||p.kind!==edit.kind))
  }
@@ -328,7 +333,8 @@ export class Harbor {
    if(occupied.has(key))continue
    const cached=this.visibleOrnaments.get(key)
    const joins=connections(item)
-   const m=cached?.kind===kind&&cached.joins===joins?cached:{kind,joins,...decorationModel(kind,joins)}
+   const m=cached?.kind===kind&&cached.joins===joins&&sameChoice(cached,item)?cached:
+    {kind,joins,variety:item.variety,stage:item.stage,...decorationModel(kind,joins,item)}
    m.root.position.set(x+boardOffset,0,z+boardOffset);m.root.rotation.y=turn*half
    this.houses.add(m.root,level)
    next.set(key,m)
@@ -336,22 +342,36 @@ export class Harbor {
   for(const [key,m] of this.visibleOrnaments)if(next.get(key)!==m)m.dispose()
   this.visibleOrnaments=next
  }
+ // Match the live line bounds, even when panning within the larger baked
+ // terrain. The cached bases stay put; only the live parts use root.visible.
+ private inAnimalView(root:T.Group){
+  const {x,z}=root.position,c=this.camera,e=c.matrixWorldInverse.elements
+  return Math.abs(e[0]*x+e[8]*z+e[12])<=c.right+6&&Math.abs(e[1]*x+e[9]*z+e[13]+2)<=c.top+7
+ }
+ private selectOrnaments(){
+  this.activeOrnaments.length=0
+  for(const m of this.visibleOrnaments.values()){
+   if(!m.animate)continue
+   m.root.visible=this.inAnimalView(m.root)
+   if(m.root.visible)this.activeOrnaments.push(m)
+  }
+ }
  sync(world:any){
   const changedGhosts=this.lineGhosts.index(world.lineGhosts)
-  if(this.worldRef===world&&!changedGhosts&&!this.production.changed(world))return
+  const ornaments=world.decorations??emptyOrnaments
+  if(this.worldRef===world&&this.ornaments===ornaments&&!changedGhosts&&!this.production.changed(world))return
   const arr=layoutOf(world)
   const changed=arr.length!==this.parcels.length||arr.some((p,i)=>{
    const a=this.parcels[i]
    return p.kind!==a.kind||p.index!==a.index||p.turn!==a.turn||p.x!==a.x||p.z!==a.z
   })
-  const ornaments=world.decorations??[]
   const changedDecor=ornaments.length!==this.ornaments.length||ornaments.some((d,i)=>{
    const a=this.ornaments[i]
-   return d.kind!==a.kind||d.turn!==a.turn||d.x!==a.x||d.z!==a.z
+   return d.kind!==a.kind||d.turn!==a.turn||d.x!==a.x||d.z!==a.z||!sameChoice(d,a)
   })
   this.worldRef=world
-  if(!changed&&!changedDecor&&!changedGhosts&&!this.production.changed(world))return
   this.ornaments=ornaments
+  if(!changed&&!changedDecor&&!changedGhosts&&!this.production.changed(world))return
   this.markerKey=''
   this.parcels=arr
   if(changed)this.crew.index(arr,this.placementEdit)
@@ -380,12 +400,16 @@ export class Harbor {
   }
   this.markerKey=''
   if(!edit)this.marks.children.slice().forEach(release)
-  if(this.ghost && (!edit||this.ghost.kind!==edit.kind||this.ghost.recipe!==edit.recipe||!!this.placement!==!!edit.decor)){
+  if(this.ghost && (!edit||this.ghost.kind!==edit.kind||this.ghost.recipe!==edit.recipe||
+     !!this.placement!==!!edit.decor||edit.decor&&!sameChoice(this.ghost,edit))){
    this.placement?.dispose();this.placement=undefined
    this.ghost.dispose();this.ghost=undefined
   }
   if(edit){
-   const m=this.ghost??={...(edit.decor?decorationModel(edit.kind):lineModel(edit.kind,edit.recipe,true)),kind:edit.kind,recipe:edit.recipe}
+   const m=this.ghost??={
+    ...(edit.decor?decorationModel(edit.kind,0,edit):lineModel(edit.kind,edit.recipe,true)),
+    kind:edit.kind,recipe:edit.recipe,variety:edit.variety,stage:edit.stage
+   }
    m.root.position.set(edit.x+boardOffset,.58,edit.z+boardOffset);m.root.rotation.y=edit.turn*half;if(!m.root.parent)this.backdrop.live(m.root)
    if(edit.decor&&!this.placement){
     this.placement=new DecorationPlacement(m.root)
@@ -510,6 +534,7 @@ export class Harbor {
   }
   if(snapshot||this.renderedProjection!==this.projection){
    this.production.select(this.cx,this.cz,this.angle,this.elevation,c)
+   this.selectOrnaments()
    this.renderedProjection=this.projection
   }
   if(this.current)this.updateMarks(this.current)
@@ -530,9 +555,13 @@ export class Harbor {
    this.roofLights.add(b.x,b.z,s)
   }
   this.roofLights.finish(n)
+  for(const m of this.activeOrnaments)m.animate!(time)
   this.houses.animate()
   const working=this.production.tick(this.worldRef,time,clock,n)
-  if(this.placement)this.placement.tick(time)
+  if(this.placement){
+   if(this.ghost.animate&&this.inAnimalView(this.ghost.root))this.ghost.animate(time)
+   this.placement.tick(time)
+  }
   else if(this.ghost){
    const {ghost,current}=this
    const facility=current.index<0?undefined:slot(this.worldRef,current.kind,current.index)
@@ -542,7 +571,7 @@ export class Harbor {
    previewLamp(ghost.root)
   }
   bakeLampShadows(this.renderer)
-  const moving=working||walking||!!this.ghost||this.flight.root.visible||this.visibleBuildings.length>0||this.cz+2*c.top>24
+  const moving=working||walking||!!this.ghost||this.activeOrnaments.length>0||this.flight.root.visible||this.visibleBuildings.length>0||this.cz+2*c.top>24
   this.backdrop.draw(c,now,this.cx,this.cz,this.bg,driving?'traffic':moving?'adaptive':'idle',this.averageFrame,this.crew.lantern())
   this.frameProbe.end(performance.now())
   return true

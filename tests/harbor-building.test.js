@@ -46,9 +46,9 @@ test('legacy farms keep implicit and moved lines and can edit decorations on fre
   assert.deepEqual(world, before);
 
   assert.deepEqual(Object.fromEntries(Object.entries(decorationGroups).map(([key, ids]) => [key, ids.length])), {
-    treesTab: 11, shrubsTab: 17, flowersTab: 19, leisureTab: 16, sceneryTab: 18,
+    treesTab: 11, shrubsTab: 17, flowersTab: 19, leisureTab: 16, sceneryTab: 18, farmTab: 3,
   });
-  assert.equal(new Set(decorationKinds).size, 81);
+  assert.equal(new Set(decorationKinds).size, 84);
   for (const [i, kind] of decorationKinds.entries()) {
     const turn = i % 4;
     assert.ok(placeDecoration(world, kind, x, z, turn));
