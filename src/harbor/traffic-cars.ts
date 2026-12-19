@@ -1,18 +1,17 @@
 import * as T from 'three'
 import { Kit } from './bricks'
+import { type CarBody, cream, chrome, rubber, trim, sides, pins } from './traffic-body'
+import { city } from './traffic-city'
+import { sedans } from './traffic-sedans'
+import { suv } from './traffic-suv'
+import { family } from './traffic-family'
 
-const cream=0xfff2cf,chrome=0xc8d9db,rubber=0x202333,trim=0x29384a
 const paints=[0xe9382a,0x38c5a4,0xffbe18,0x2261bb]
 const glass=[0x4983a2,0x357491,0x365d77,0x549eb4]
-const sides=[-1,1],radius=.49
-
-// The 4 x 2 floor is centred between studs on both axes.
-function pins(k:Kit,x:number,top:number,color:number){
-  for(const side of sides)k.gridStud(x,top-.004,side*.5,color,false,.5)
-}
+const radius=.49
 
 function chassis(k:Kit,style:number){
-  const paint=paints[style]
+  const paint=bodies[style].paint
   k.box(0,.42,0,4,.6,1.62,paint)
   k.box(0,1,0,4,.36,2,paint)
   k.box(0,.54,0,1.38,.49,1.96,paint)
@@ -25,7 +24,6 @@ function chassis(k:Kit,style:number){
   k.box(2,.79,0,.09,.43,.82,trim)
   for(const y of [.84,1,1.16])k.box(2.05,y,0,.045,.045,.69,chrome)
   k.box(-2.01,.91,0,.08,.09,.55,chrome)
-  if(style!==2)pins(k,1.5,1.36,paint)
 }
 
 // A single axis for both tyres keeps the asymmetric rim details rolling together.
@@ -38,7 +36,7 @@ function axle(style:number,x:number){
     disc(0,0,.986,radius,.32,rubber)
     disc(0,0,1.14,.317,.061,style===1?cream:chrome)
     disc(0,0,1.17,.187,.055,trim)
-    disc(0,0,1.2,.107,.048,paints[style])
+    disc(0,0,1.2,.107,.048,bodies[style].paint)
     for(let i=0;i<3;i++){
       const a=i*Math.PI*2/3
       disc(.246*Math.cos(a),.246*Math.sin(a),1.17,.047,.024,trim)
@@ -72,6 +70,7 @@ function cabin(k:Kit,style:number,back:number,front:number,roof:number,slope:num
 }
 
 function coupe(k:Kit){
+  pins(k,1.5,1.36,paints[0])
   cabin(k,0,-.94,0,1.96,.54)
   windscreen(k,0,-.94,1.96,-.42)
   k.box(-.5,1.96,0,1,.17,2,cream)
@@ -84,6 +83,7 @@ function coupe(k:Kit){
 }
 
 function pickup(k:Kit){
+  pins(k,1.5,1.36,paints[1])
   cabin(k,1,.045,.93,2.15,.23)
   k.box(.5,2.15,0,1,.18,2,paints[1])
   pins(k,.5,2.33,paints[1])
@@ -121,6 +121,7 @@ function van(k:Kit){
 }
 
 function wagon(k:Kit){
+  pins(k,1.5,1.36,paints[3])
   cabin(k,3,-1.91,.96,2.09,.21)
   k.box(-.5,2.09,0,3,.16,2,cream)
   pins(k,.5,2.25,cream)
@@ -135,12 +136,20 @@ function wagon(k:Kit){
   k.box(-1,2.64,0,1.76,.055,1.41,0x853d22)
 }
 
-const bodies=[coupe,pickup,van,wagon]
+const bodies:readonly CarBody[]=[
+  {paint:paints[0],build:coupe,round:true},
+  {paint:paints[1],build:pickup,round:true},
+  {paint:paints[2],build:van},
+  {paint:paints[3],build:wagon},
+  ...city,...sedans,...suv,...family,
+]
+export const carCount=bodies.length
+
 const lensOffset=.69
 function lamps(front:boolean,style:number){
   const k=new Kit(),color=front?0xffefb6:0xf02919
   for(const s of sides){
-    if(front&&style<2)k.cyl(2.02,.994,s*lensOffset,.207,.16,color,.207,-Math.PI/2)
+    if(front&&bodies[style].round)k.cyl(2.02,.994,s*lensOffset,.207,.16,color,.207,-Math.PI/2)
     else k.box(front?2.02:-2.02,.87,s*lensOffset,.16,.39,.41,color)
   }
   const root=k.build(false)
@@ -180,7 +189,7 @@ function headlights(){
 export function trafficCar(style:number){
   const root=new T.Group(),body=new Kit()
   chassis(body,style)
-  bodies[style](body)
+  bodies[style].build(body)
   const rear=axle(style,-1.26),front=axle(style,1.26)
   const head=lamps(true,style),tail=lamps(false,style),beam=headlights()
   root.add(body.build(),rear,front,head.root,tail.root,beam)

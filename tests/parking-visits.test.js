@@ -1,0 +1,362 @@
+import assert from 'node:assert/strict'
+import { after, before, test } from 'node:test'
+import { Color, DirectionalLight, Group, OrthographicCamera, PointLight, Scene, Texture, Vector3 } from 'three'
+import { createServer } from 'vite'
+import { bayOffset, parkedZ } from '../src/harbor/parking-apron.ts'
+import { inspectionStop } from '../src/harbor/inspection-paths.ts'
+
+let server, ParkingVisits, visitCapacity, Backdrop, parkingDrive, nextDriveTime, PassageBook
+before(async () => {
+  server = await createServer({
+    configFile: false,
+    server: { middlewareMode: true, hmr: false, ws: false, watch: null },
+    optimizeDeps: { noDiscovery: true },
+  })
+  ;({ ParkingVisits, visitCapacity } = await server.ssrLoadModule('/src/harbor/parking-visits.ts'))
+  ;({ Backdrop } = await server.ssrLoadModule('/src/harbor/backdrop.ts'))
+  ;({ parkingDrive, nextDriveTime } = await server.ssrLoadModule('/src/harbor/parking-drive.ts'))
+  ;({ PassageBook } = await server.ssrLoadModule('/src/harbor/passage-book.ts'))
+})
+after(async () => { await server?.close() })
+
+const lot = { x:160, z:-98, turn:1, kind:'parking' }
+const camera = new OrthographicCamera(-600,600,600,-600,.1,1200)
+const opens = 6*3600, closes = 23*3600
+
+function setup(book) {
+  const visits = new ParkingVisits(() => .125,book)
+  visits.index([lot],[lot])
+  return visits
+}
+
+test('parking dispatch opens at 06:00, closes at 23:00 and allows started visits to finish', () => {
+  const visits = setup()
+  const drive = parkingDrive(lot,0,false)
+  const start = nextDriveTime(drive,14,[])
+  assert.ok(Number.isFinite(start))
+  assert.equal(visits.tick(start-1,opens-1,0,camera,15),false)
+  assert.equal(visits.tick(start,opens,0,camera,15),true)
+  const car = visits.root.children[0]
+  assert.equal(visits.tick(start+1,closes,1,camera,15),true)
+  assert.equal(visits.root.children[0],car)
+  assert.equal(visits.tick(start+drive.duration+1,closes+20,1,camera,15),true)
+  assert.ok(visits.root.children.some(node => node.name==='visitor' && node.visible))
+  assert.equal(visits.tick(start+3600,closes+300,1,camera,15),false)
+  assert.equal(visits.root.children.length,0)
+  assert.equal(setup().tick(start,closes,1,camera,15),false)
+})
+
+test('both bays receive cars, a hidden visit resumes at traffic time and removing the lot clears all actors', () => {
+  const visits = setup()
+  const outside = new OrthographicCamera(-1,1,1,-1,.1,1200)
+  const bays = new Set()
+  for (let t=14;t<360;t+=.5) {
+    visits.tick(t,opens+t,0,camera,15)
+    for (const node of visits.root.children) {
+      if (!node.visible || node.name==='visitor') continue
+      const {x,y,z} = node.position
+      if (Math.abs(y-.22)<1e-6 && Math.abs(x-(lot.x+.5+parkedZ))<1e-6) {
+        const side = z-(lot.z+.5)
+        assert.ok(Math.abs(side+bayOffset(side>0 ? 0 : 1))<1e-6)
+        bays.add(Math.sign(side))
+      }
+    }
+    if (bays.size!==2 || !visits.root.children.some(node => node.name==='visitor' && node.visible)) continue
+    assert.equal(visits.tick(t+.01,opens+t,0,outside,15),false)
+    assert.equal(visits.tick(t+.02,opens+t,0,camera,15),true)
+    visits.index([],[])
+    assert.equal(visits.root.visible,false)
+    assert.equal(visits.root.children.length,0)
+    assert.equal(visits.tick(t+3600,opens+t+3600,0,camera,15),false)
+    return
+  }
+  assert.fail('both bays must park a car and let a visitor out')
+})
+
+// Record the public reservations while still using the real conflict checks.
+function monitoredBook() {
+  return new class extends PassageBook {
+    updates = []
+    set(owner,walk,drives) {
+      super.set(owner,walk,drives)
+      if (drives) {
+        // Multiple annotations at the same position are a single pause,
+        // even if one belongs to the preceding tour or a crossing wait.
+        let anchor = walk[0]
+        for (const point of walk) {
+          if (Math.hypot(point.x-anchor.x,point.z-anchor.z)>1e-7) anchor = point
+          assert.ok(point.at-anchor.at<=3+1e-6,
+            `reservation at (${point.x},${point.z}) lasted ${point.at-anchor.at}s`)
+        }
+        this.updates.push({owner,walk,drives})
+      }
+    }
+  }()
+}
+
+// A sightseeing pause can last just as long as a photograph. Identify
+// the latter from the booked pose before checking the flash in the scene.
+function takingPhoto(owner,a,b) {
+  if (!b || a.x!==b.x || a.z!==b.z) return false
+  const pose = owner.walk.route.sample((a.at+b.at)/2-owner.walk.start)
+  if (!pose.photo) return false
+  assert.equal(pose.photo,1)
+  assert.ok(pose.target && Math.abs(b.at-a.at-2.2)<1e-6)
+  return true
+}
+
+function visitLegs(walk,place) {
+  const {x,z} = inspectionStop(place)
+  const stops = walk.flatMap((p,i) =>
+    p.x===x && p.z===z && walk[i+1]?.x===x && walk[i+1].z===z ? [i] : [])
+  assert.ok(stops.length>=2)
+  return walk.slice(stops[0],stops.at(-1)+2)
+}
+
+test('a car waits through both variable-length reservations and leaves only after the visitor is back', () => {
+  const book = monitoredBook()
+  const visits = setup(book)
+  const places = [152,136].map(x => ({kind:'lamp',x,z:-98,turn:1}))
+  visits.index([lot],[lot,...places])
+  const start = nextDriveTime(parkingDrive(lot,0,false),14,[])
+  // Close after this departure so no second party joins the scene.
+  assert.ok(visits.tick(start,closes-1,1,camera,15))
+  const car = visits.root.children[0]
+  const {owner,walk,drives:[entry,exit]} = book.updates[0]
+  const arrival = entry.start+entry.drive.duration
+  const tick = t => visits.tick(t,closes-1+t-start,1,camera,15)
+  tick(arrival)
+  const parked = car.position.clone()
+  function atDoor(t) {
+    assert.ok(tick(t))
+    const person = visits.root.children.find(node => node.name==='visitor' && node.visible)
+    assert.deepEqual([person.position.x,person.position.y,person.position.z],[walk[0].x,0,walk[0].z])
+    const local = car.worldToLocal(person.position.clone())
+    assert.ok(Math.abs(local.x)<1e-6 && Math.abs(local.z)>=1.25+1.35)
+    assert.ok(Math.abs(person.position.z-lot.z-.5-4)<1e-6)
+    assert.ok(car.visible && car.position.distanceTo(parked)<1e-6)
+    const probe = [{x:person.position.x,z:person.position.z,at:t}]
+    assert.ok(book.walkDelay(probe)>0)
+    assert.equal(book.walkDelay(probe,owner),0)
+    return person
+  }
+  const passenger = atDoor(walk[0].at+.1)
+  const tours = places.map(place => visitLegs(walk,place)).sort((a,b) => a[0].at-b[0].at)
+  let total = 0
+  for (const tour of tours) {
+    const duration = tour.at(-1).at-tour[0].at
+    assert.ok(Math.abs(duration-Math.round(duration))<1e-6 && duration>=60-1e-6 && duration<=180+1e-6)
+    total += duration
+    let moving = false, flashes = 0
+    for (let i=1;i<tour.length;i++) {
+      const a = tour[i-1], b = tour[i], span = b.at-a.at
+      const walking = a.x!==b.x || a.z!==b.z
+      if (walking) moving = true
+      else assert.ok(span<=3+1e-6)
+      const photo = takingPhoto(owner,a,b)
+      const offsets = photo ? [.1,.7,.949,.96,1.1,1.249,1.25,1.5,2.1] : [span/2]
+      for (const dt of offsets) {
+        const t = a.at+dt, x = a.x+(b.x-a.x)*dt/span, z = a.z+(b.z-a.z)*dt/span
+        const probe = [{x,z,at:t}]
+        assert.ok(book.walkDelay(probe)>0)
+        assert.equal(book.walkDelay(probe,owner),0)
+        assert.ok(tick(t))
+        const person = visits.root.children.find(node => node.name==='visitor' && node.visible)
+        assert.ok(Math.hypot(person.position.x-x,person.position.z-z)<1e-6)
+        const lit = person.getObjectByName('visitor-flash').visible
+        if (lit && dt===.96) flashes++
+        assert.equal(lit,photo && dt>=.95 && dt<1.25)
+        assert.equal(visits.flashes.length,lit ? 1 : 0)
+        if (lit) assert.equal(visits.flashes[0],person.getObjectByName('visitor-flash-light'))
+        assert.ok(car.visible && car.position.distanceTo(parked)<1e-6)
+      }
+    }
+    assert.ok(moving && flashes>=2)
+  }
+  const returned = walk.at(-1)
+  assert.ok(returned.at-arrival>total)
+  assert.ok(exit.start+1e-6>=returned.at)
+  assert.deepEqual([returned.x,returned.z],[walk[0].x,walk[0].z])
+  const person = atDoor(returned.at-.1)
+  assert.equal(person,passenger)
+  tick(exit.start+.5)
+  assert.equal(person.visible,false)
+  assert.ok(car.position.distanceTo(parked)>1e-6)
+  assert.equal(tick(exit.start+exit.drive.duration+.1),false)
+  assert.equal(book.walkDelay(walk),0)
+})
+
+test('a night flash requires a live subject and clears on the next rendered pose', () => {
+  const book = monitoredBook()
+  const visits = setup(book)
+  const place = {kind:'lamp',x:144,z:-98,turn:1}
+  visits.index([lot],[lot,place])
+  const start = nextDriveTime(parkingDrive(lot,0,false),14,[])
+  visits.tick(start,closes-1,1,camera,15)
+  const {owner,walk} = book.updates[0]
+  const tour = visitLegs(walk,place)
+  const shot = tour.find((p,i) => takingPhoto(owner,p,tour[i+1]))
+  assert.ok(shot)
+  const shutter = shot.at+.95
+  function flash(dt,night) {
+    const t = shutter+dt
+    visits.tick(t,closes-1+t-start,night,camera,15)
+    const person = visits.root.children.find(node => node.name==='visitor' && node.visible)
+    const light = person.getObjectByName('visitor-flash-light')
+    assert.ok(light.isPointLight && light.distance>0)
+    assert.equal(light.visible,person.getObjectByName('visitor-flash').visible)
+    assert.equal(light.visible,light.intensity>0)
+    assert.equal(visits.flashes.length,light.visible ? 1 : 0)
+    if (light.visible) assert.equal(visits.flashes[0],light)
+    return light.visible
+  }
+  assert.equal(flash(-.001,1),false)
+  assert.equal(flash(.005,0),false)
+  assert.equal(flash(.01,.001),false)
+  assert.equal(flash(.02,1),true)
+  const light = visits.flashes[0], peak = light.intensity
+  const outside = new OrthographicCamera(-1,1,1,-1,.1,1200)
+  visits.tick(shutter+.025,closes+shutter-start,1,outside,15)
+  assert.equal(visits.flashes.length,0)
+  assert.equal(light.intensity,0)
+  assert.equal(flash(.028,1),true)
+  visits.index([lot],[lot])
+  assert.equal(flash(.03,1),false)
+  visits.index([lot],[lot,place])
+  assert.equal(flash(.04,1),true)
+  assert.equal(light.intensity,peak)
+  assert.equal(flash(.05,.5),true)
+  assert.equal(light.intensity,peak*.5)
+  assert.equal(flash(.06,1),true)
+  assert.equal(light.intensity,peak)
+  assert.equal(flash(.18,1),true)
+  assert.ok(light.intensity>0 && light.intensity<peak)
+  assert.equal(flash(.3,1),false)
+  assert.equal(flash(1,1),false)
+  visits.index([],[])
+})
+
+test('cached surfaces receive the lantern and every active flash without baking or retaining the lights', () => {
+  // Inspect the render passes and uniform handoff without a WebGL context.
+  const scene = new Scene(), sun = new DirectionalLight(), bg = new Color()
+  const passes = []
+  let target, complete = true
+  const renderer = {
+    debug:{}, shadowMap:{enabled:false}, domElement:{width:400,height:300},
+    capabilities:{maxTextureSize:2048,maxSamples:0},
+    getContext:() => ({FRAMEBUFFER_COMPLETE:1,checkFramebufferStatus:() => complete ? 1 : 0}),
+    setRenderTarget(value) { target = value },
+    render(root,view) {
+      const pass = {lights:0,view}
+      root.traverseVisible(node => {
+        if (node.isPointLight) pass.lights++
+        if (node.material?.uniforms?.liveLightCount) pass.uniforms = node.material.uniforms
+      })
+      if (target) sun.shadow.map = {texture:new Texture()}
+      passes.push(pass)
+    },
+  }
+  const backdrop = new Backdrop(renderer,scene,sun)
+  const lantern = new PointLight(0xffddaa,2,9,2)
+  const flashes = Array.from({length:visitCapacity},(_,i) => new PointLight(0xffffff,i+1,7,1.5))
+  const carrier = new Group()
+  carrier.position.set(62,2,-110)
+  carrier.rotation.y = .52
+  flashes.forEach((flash,i) => flash.position.set(i,.25,.5))
+  carrier.add(...flashes)
+  backdrop.live(lantern,carrier)
+  function draw(active) {
+    passes.length = 0
+    backdrop.prepare(camera,0,1,0,0,0)
+    backdrop.draw(camera,100,0,0,bg,'traffic',16,lantern,active)
+    return passes.at(-1).uniforms
+  }
+  const u = draw(flashes)
+  assert.equal(passes.length,2)
+  assert.equal(passes[0].lights,0)
+  assert.equal(passes[1].lights,1+visitCapacity)
+  assert.equal(u.liveLightCount.value,1+visitCapacity)
+  const position = u.positionRadius.value, color = u.colorDecay.value
+  assert.equal(position[3],lantern.distance)
+  assert.equal(color[3],lantern.decay)
+  for (let i=0;i<flashes.length;i++) {
+    const offset = 4*(i+1)
+    const uv = flashes[i].getWorldPosition(new Vector3()).project(passes[0].view).multiplyScalar(.5).addScalar(.5)
+    assert.ok(uv.distanceTo(new Vector3().fromArray(position,offset))<1e-6)
+    assert.equal(position[offset+3],flashes[i].distance)
+    assert.equal(color[offset],flashes[i].intensity)
+    assert.equal(color[offset+3],flashes[i].decay)
+  }
+  for (const light of flashes) light.visible = false
+  assert.equal(draw([]).liveLightCount.value,1)
+  assert.equal(passes.length,1)
+  assert.equal(u.positionRadius.value,position)
+  assert.equal(u.colorDecay.value,color)
+  lantern.visible = false
+  assert.equal(draw([]).liveLightCount.value,0)
+  // When the GPU rejects the cache, only the regular scene is drawn.
+  complete = false
+  backdrop.resample()
+  flashes[0].visible = true
+  assert.equal(draw([flashes[0]]),undefined)
+  assert.equal(passes.length,1)
+  assert.equal(passes[0].lights,1)
+})
+
+test('a shared pedestrian reservation delays the car and a layout edit replaces the visit under one owner', () => {
+  const book = monitoredBook()
+  const visits = setup(book)
+  const drive = parkingDrive(lot,0,false)
+  const start = nextDriveTime(drive,14,[])
+  const {x,z} = drive.sample(drive.duration/2)
+  book.set('staff',[{x,z,at:start},{x,z,at:start+drive.duration}])
+  const outside = new OrthographicCamera(-1,1,1,-1,.1,1200)
+  visits.tick(start,opens,0,outside,15)
+  const initial = book.updates[0]
+  const [entry,exit] = initial.drives
+  assert.ok(entry.start>start)
+  assert.equal(book.driveDelay(entry,initial.owner),0)
+  assert.ok(exit.start+1e-6>=initial.walk.at(-1).at)
+  assert.ok(book.walkDelay(initial.walk)>0)
+  assert.equal(book.walkDelay(initial.walk,initial.owner),0)
+  visits.tick(entry.start,opens+20,0,outside,15)
+  visits.index([lot],[lot,{kind:'farmField',x:152,z:-98,turn:0}])
+  visits.tick(entry.start+drive.duration+.01,closes,0,camera,15)
+  const revisions = book.updates.filter(r => r.owner===initial.owner)
+  assert.equal(revisions.length,2)
+  assert.equal(revisions[1].drives[0],entry)
+  assert.notDeepEqual(revisions[1].walk,initial.walk)
+  assert.equal(book.walkDelay(initial.walk,initial.owner),0)
+  visits.index([],[])
+  assert.equal(book.walkDelay(revisions[1].walk),0)
+  assert.equal(book.walkDelay(initial.walk),0)
+})
+
+test('a permanent obstacle cannot leave a partial reservation or starve the next bay', () => {
+  const book = monitoredBook()
+  const visits = setup(book)
+  const drive = parkingDrive(lot,0,false)
+  const start = nextDriveTime(drive,14,[])
+  const {x,z} = drive.sample(drive.duration/2)
+  book.set('demo',[{x,z,at:0},{x,z,at:Number.MAX_SAFE_INTEGER}])
+  visits.tick(start,opens,0,camera,15)
+  assert.equal(book.updates.length,0)
+  book.remove('demo')
+  visits.tick(start+6,opens+6,0,camera,15)
+  assert.equal(book.updates.length,1)
+  const [entry] = book.updates[0].drives
+  assert.ok(Math.abs(entry.drive.sample(entry.drive.duration).z-(lot.z+.5-bayOffset(1)))<1e-6)
+  visits.index([],[])
+})
+
+test('a delayed drive cannot reserve space if the estate clock will close before departure', () => {
+  const book = monitoredBook()
+  const visits = setup(book)
+  const drive = parkingDrive(lot,0,false)
+  const start = nextDriveTime(drive,14,[])
+  const {x,z} = drive.sample(drive.duration/2)
+  book.set('staff',[{x,z,at:start},{x,z,at:start+drive.duration}])
+  visits.tick(start,closes-60,1,camera,15,1440)
+  assert.equal(book.updates.length,0)
+  assert.equal(visits.root.children.length,0)
+})

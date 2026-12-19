@@ -1,5 +1,5 @@
 import { coast,paving } from './coast'
-import { curb,curbColor,roadStone } from './production-roads'
+import { crosswalk,curb,curbColor,roadStone,townCrossings as crossings,townCrosswalks,townStreets as streets } from './production-roads.ts'
 import * as T from 'three'
 import { Kit,detailLevel } from './bricks'
 import { square } from './square'
@@ -10,7 +10,6 @@ const cream = 0xfff5da, white = 0xfffdf1, red = 0xe52c25, sun = 0xffb514
 const teal = 0x007f85, navy = 0x163850, iron = 0x293545, blue = 0x1675ca
 const oak = 0xc47935, pine = 0xf5b45e, bark = 0x804424, dark = 0x533429
 const half = Math.PI / 2, sides = [-1, 1]
-const streets = [-24, 0, 24], crossings = [-30, -10, 10, 28]
 const lots = [-36, -12, 12, 36], rows = [-40, -20, 0, 20]
 type Light = [x:number, y:number, z:number, radius:number]
 
@@ -50,6 +49,7 @@ function townCenter(k:Kit,plaza:Kit) {
     const c=palette[i%4]
     plaza.flat(x,-.14,z,1.974,.14,1.974,c)
   }
+  for(const {x,z,horizontal,width} of townCrosswalks)crosswalk(plaza,x,z,horizontal,width)
   // Run inside each street. Cross-street curbs fill the corners and
   // meet the ends of the north-south runs without blocking junctions.
   const edge=2-curb/2
@@ -523,5 +523,5 @@ export function town() {
     }
     return mainland.update(...args)
   }
-  return {root,moving,tick,view}
+  return {root,moving,tick,view,parking:mainland.parking}
 }

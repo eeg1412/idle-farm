@@ -15,6 +15,9 @@ import {validPlacement} from '../game/production-lines.ts'
 import {district} from '../game/harbor-land.ts'
 import {town} from './town'
 import {traffic} from './traffic'
+import {ParkingVisits} from './parking-visits'
+import {PassageBook} from './passage-book'
+import {parkingTurns} from '../game/parking.ts'
 import {life} from './life'
 import {townspeople} from './staff'
 import {HarborFlight} from './flight'
@@ -59,8 +62,10 @@ export class Harbor {
  rim=new T.DirectionalLight(0xb8ddff,.52)
  land=town()
  cars=traffic()
+ private passages=new PassageBook()
+ private visits=new ParkingVisits(Math.random,this.passages)
  fx=life()
- crew=townspeople(addresses)
+ crew=townspeople(addresses,this.passages)
  flight=new HarborFlight((x,y,z)=>this.project(x,y,z))
  buildings=addresses.map(([id,x,z])=>{
   const {hatch,...b}=building(id,()=>{this.backdrop.invalidate();this.flag=true})
@@ -137,7 +142,7 @@ export class Harbor {
   this.backdrop.fixed(this.land.root,this.houses.fixed.root,this.production.rigs.fixed.root)
   // Blend memories over the opaque actors and plot marks. Their depth
   // prepass never writes into the cached terrain or its lighting data.
-  this.backdrop.live(this.land.moving,this.cars.root,this.fx.root,this.crew.root,this.flight.root,this.marks,this.lineGhosts.root,
+  this.backdrop.live(this.land.moving,this.cars.root,this.visits.root,this.fx.root,this.crew.root,this.flight.root,this.marks,this.lineGhosts.root,
    this.houses.moving.root,this.roofLights.root,this.production.rigs.moving.root)
   // The Harbor lives for the whole session. A change waits for the next frame
   // that can render: the map may be unmounted, hidden or without a context.
@@ -299,6 +304,7 @@ export class Harbor {
  }
  free(q:any,edit:any){
   if(!q||!validPlacement(q.x,q.z,edit.turn))return false
+  if(edit.kind==='parking'&&!parkingTurns(q.x,q.z).length)return false
   if(edit.decor&&edit.origin){
    const d=this.ornamentAt(q),o=edit.origin
    if(d&&(d.x!==o.x||d.z!==o.z||d.kind!==o.kind||d.turn!==o.turn||!sameChoice(d,o)))return false
@@ -324,6 +330,14 @@ export class Harbor {
   this.lineGhosts.cover(occupied)
   if(edit)occupied.add(edit.x+','+edit.z)
   if(edit?.decor&&edit.origin)occupied.add(edit.origin.x+','+edit.origin.z)
+  // Visits and driveway cutouts belong to the whole layout. Camera culling
+  // only changes which models are baked, never a trip already under way.
+  if(this.layoutDirty){
+   const exposed=this.ornaments.filter(d=>!occupied.has(d.x+','+d.z))
+   const lots=exposed.filter(d=>d.kind==='parking')
+   this.visits.index(lots,exposed)
+   this.land.parking(lots)
+  }
   const connections=pathConnections(this.ornaments,occupied)
   for(const item of this.ornaments){
    const {kind,x,z,turn}=item
@@ -423,7 +437,7 @@ export class Harbor {
  updateMarks(edit:any){
   // Borders keep at least about 3 screen pixels, so the grid stays readable when zoomed out.
   const line=Math.min(.7,Math.max(.21,3/this.scale))
-  const key=edit.x+','+edit.z+','+edit.turn+','+line.toFixed(2)
+  const key=edit.kind+','+edit.x+','+edit.z+','+edit.turn+','+line.toFixed(2)
   const span=Math.hypot(this.camera.right,this.camera.top/Math.sin(this.elevation))
   if(this.markerKey===key&&span<=this.markerSpan&&this.markerAngle===this.angle&&
      Math.hypot(this.cx-this.markerX,this.cz-this.markerZ)<9)return
@@ -511,12 +525,11 @@ export class Harbor {
   // A change of daylight can re-light the same geometry without rebuilding
   // the spatial index, allocating batches or waking parked machines.
   if(snapshot&&(this.layoutDirty||this.bakedProjection!==this.projection||snapshot!==this.lastView)){
-   this.lastView=snapshot;this.bakedProjection=this.projection;this.layoutDirty=false
+   this.lastView=snapshot;this.bakedProjection=this.projection
    const {cx,cz,scale,angle,elevation}=this
    const {right:x,top:y}=snapshot
    const up=Math.sin(elevation),sn=Math.sin(angle),cs=Math.cos(angle)
    const level=tierFor(scale)
-   this.land.view(cx,cz,Math.hypot(x,y/up),scale,angle,x*2,y*2,elevation)
    this.houses.begin()
    this.visibleBuildings.length=0
    for(const b of this.buildings){
@@ -527,6 +540,8 @@ export class Harbor {
     this.houses.add(b.root,level===1?2:level,true)
    }
    this.gatherOrnaments(level,snapshot)
+   this.layoutDirty=false
+   this.land.view(cx,cz,Math.hypot(x,y/up),scale,angle,x*2,y*2,elevation)
    this.houses.finish()
    const edit=this.placementEdit
    this.production.gather(this.worldRef,edit,level,cx,cz,angle,elevation,snapshot)
@@ -541,6 +556,7 @@ export class Harbor {
   this.fx.tick(time,n,r,this.cx,this.cz,Math.max(this.w,this.h)/this.scale,this.scale,c)
   this.land.tick(time,n,r)
   const driving=this.cars.tick(time,n,c,this.scale)
+  const visiting=this.visits.tick(this.cars.elapsed,clockSample.second,n,c,this.scale,clockSample.rate??1)
   const walking=this.crew.tick(clockSample,time,r,this.visibleBuildings,this.cars.elapsed,c)
   this.roofLights.begin()
   for(const b of this.visibleBuildings){
@@ -573,7 +589,8 @@ export class Harbor {
   }
   bakeLampShadows(this.renderer)
   const moving=working||walking||!!this.ghost||this.activeOrnaments.length>0||this.flight.root.visible||this.visibleBuildings.length>0||this.cz+2*c.top>24
-  this.backdrop.draw(c,now,this.cx,this.cz,this.bg,driving?'traffic':moving?'adaptive':'idle',this.averageFrame,this.crew.lantern())
+  this.backdrop.draw(c,now,this.cx,this.cz,this.bg,driving||visiting?'traffic':moving?'adaptive':'idle',this.averageFrame,
+    this.crew.lantern(),this.visits.flashes)
   this.frameProbe.end(performance.now())
   return true
  }

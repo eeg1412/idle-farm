@@ -212,3 +212,4 @@ Türkçe oyun metinlerinde kullanılan adlar ve özel terimler.
 | 爱心绿篱 | Kalp çit | 港口装饰 · 灌木 | 自拟 |
 | 玉兔绿篱 | Tavşan çit | 港口装饰 · 灌木 | 自拟 |
 | 枯山水 | Zen bahçesi | 港口装饰 · 景观 | 模型知识 |
+| 停车场 | Otopark | 港口装饰 · 休闲 | 模型知识 |

@@ -1,5 +1,6 @@
 import {addresses} from './addresses.ts'
 import {inspectionPath,inspectionStop,type Stop} from './inspection-paths.ts'
+import {inspectionGate} from './inspection-town.ts'
 
 export type Parcel={kind:string,index:number,x:number,z:number,turn:number}
 
@@ -78,7 +79,7 @@ export function planInspection(id:string,lines:readonly Parcel[],at:number,speed
 
   const inside:Point={x,y:.19,z:z+1.95,at}
   const apron={x,y:.19,z:z+6.55}
-  const gate={x,y:.025,z:z+(z===20 ? 8 : 10),yaw:0}
+  const gate=inspectionGate(x,z)
   const steps:Step[]=[]
   let point=inside,mileage=0
   function append(to:Point,stop?:Stop,visit?:Step['visit']){
@@ -168,5 +169,8 @@ export function planInspection(id:string,lines:readonly Parcel[],at:number,speed
       inspection:visiting && !step.visit?.observing ? {kind:visiting,progress:t} : undefined
     }
   }
-  return {duration:end-at,sample}
+  // Share the sampler's actual linear segments, including both approaches,
+  // traffic waits, turns and every stationary part of a visit.
+  const points=[inside,...steps.map(step=>step.to)]
+  return {duration:end-at,sample,points}
 }

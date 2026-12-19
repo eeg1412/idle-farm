@@ -11,11 +11,11 @@ const axes = [
   new T.Vector3(1,0,0), new T.Vector3(-1,0,0),
   new T.Vector3(0,0,1), new T.Vector3(0,0,-1), new T.Vector3(0,-1,0),
 ]
-// Preserve the production rows at full resolution. The nine garden layouts
-// use the remaining height of the same atlas, with two layouts per row.
+// Preserve the production rows at full resolution. The nine gardens and
+// the parking lot share the remaining five rows, two layouts per row.
 export const gardenLayouts = {
   soil:13, emptyField:14, orchard:15, paddy:16,
-  pool:17, seaPool:18, pasture:19, hive:20, tray:21,
+  pool:17, seaPool:18, pasture:19, hive:20, tray:21, parking:22,
 } as const
 const columns = 2, gardenStart = gardenLayouts.soil
 const gardenY = Math.ceil(gardenStart/columns)*size

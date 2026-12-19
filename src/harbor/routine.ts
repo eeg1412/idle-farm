@@ -3,6 +3,7 @@
 import routes from '../content/estate-manager-routes.json' with { type: 'json' };
 import { estateManagerActionDuration, estateManagerWaterStops } from '../../assets/source/art/estate-managers/actions.mjs';
 import { inspectionKind, maxInspectionSeconds, planInspection, type Parcel } from './inspection-trip.ts';
+import type { PassageBook } from './passage-book.ts';
 
 const inboundSeconds = 2;
 const insideSeconds = 1;
@@ -731,7 +732,7 @@ function intervalAt(intervals, second, startKey, endKey) {
 // The harbour reuses the original daily clock, outing planner, door timings,
 // weather rules and work excursions. Only the paths and the model poses differ.
 // Coordinates are local studs measured from the centre of a management house.
-export function harborRoutine(id: string, sessionSeed: number) {
+export function harborRoutine(id: string, sessionSeed: number, book?: PassageBook) {
   const point = (x, z) => ({ x, y: .19, z });
   const bay = id === 'livestock' || id === 'warehouse';
   const pier = ['field', 'livestock', 'fish', 'mine'].includes(id);
@@ -739,7 +740,10 @@ export function harborRoutine(id: string, sessionSeed: number) {
   const side = ['fish', 'orders', 'refining', 'tasks', 'operations', 'mine'].includes(id) ? -1 : 1;
   const inside = point(0, 1.95);
   const apron = point(0, lane);
-  const path = measurePath([inside, point(0, 6.55), apron, point(side * 6.8, lane)], 1);
+  // At these six storefronts the stroll heads toward a crossing eight
+  // studs away. Keep 2.75 studs clear even with an inspector on the stripe.
+  const nearCrossing = ['research', 'operations', 'warehouse', 'processing', 'tasks', 'refining'].includes(id);
+  const path = measurePath([inside, point(0, 6.55), apron, point(side * (nearCrossing ? 5.25 : 6.8), lane)], 1);
   path.indoorDistance = 2.55;
   path.firstYardPoint = apron;
   const speed = (1.06 + (hashSite(id) % 997 / 997) * .12) * 1.82;
@@ -770,7 +774,7 @@ export function harborRoutine(id: string, sessionSeed: number) {
   }
   const entry = measurePath([inside, apron]);
   if (id === 'merchant') {
-    rig.path = measurePath([apron, point(-6.3, lane)]);
+    rig.path = measurePath([apron, point(-5.25, lane)]);
     rig.camp = { duration: entry.total / speed + doorSettles * 2, apron, roadYaw: 0 };
   }
   const restActions = { tasks: 'write', orders: 'write', warehouse: 'carry', research: 'inspect',
@@ -813,16 +817,39 @@ export function harborRoutine(id: string, sessionSeed: number) {
     shift.homeAt = Math.max(shift.end, outings.at(-1).activeUntil);
     if (schedule.cartWindows) schedule.cartWindows = buildCartWindows(outings, shift);
     if (herd) {
-      // A return through the shared ramp may now overlap the original flock crossing.
+      // A delayed exit or a longer trip can move either passage into the
+      // original flock crossing. Keep both indoor approaches clear.
+      const indoor = rig.indoorPath.legs[0].length / speed;
+      const exit = start + departure - indoor;
+      const outside = start + departure + passageTime + herdExitClearance;
       const approach = start + window.approach - herdExitClearance;
-      const clear = start + finish + rig.indoorPath.legs[0].length / speed + herdEntryClearance;
-      const overlaps = (at) => at < clear && at + herdTravelSeconds + herdEntryClearance > approach;
-      if (overlaps(herd.release)) herd.release = clear;
-      if (overlaps(herd.returnStart)) herd.returnStart = clear;
-      herd.returnStart = Math.max(herd.returnStart, herd.release + herdTravelSeconds);
+      const clear = start + finish + indoor + herdEntryClearance;
+      function crossing(at: number) {
+        if (at < outside && at + herdTravelSeconds + herdEntryClearance > exit) at = outside;
+        return at < clear && at + herdTravelSeconds + herdEntryClearance > approach ? clear : at;
+      }
+      herd.release = crossing(herd.release);
+      herd.returnStart = crossing(Math.max(herd.returnStart, herd.release + herdTravelSeconds));
       schedule.indoorGaps = buildIndoorGaps(rig, schedule, randomForDay(sessionSeed, id + '/indoor', day));
     }
     return { window, at, trip };
+  }
+  function availableInspection(outing, lines: readonly Parcel[], offset: number) {
+    // Replay the same decision, destinations and actions. Delaying a trip
+    // changes the traffic windows on both legs, so rebuild it in full.
+    const seed = id + '/inspection/' + outing.start;
+    let start = outing.start;
+    for (let attempt = 0; attempt < 8 && start < schedule.shift.end; attempt++) {
+      const random = randomForDay(sessionSeed, seed, day);
+      if (random(0, 1) >= inspectionChance) return;
+      const at = offset + start + outing.departure;
+      const trip = planInspection(id, lines, at, speed, random);
+      if (!trip) return;
+      const delay = book?.walkDelay(trip.points, id) ?? 0;
+      if (!delay) return { outing, start, at, trip };
+      start += delay;
+    }
+    // No safe departure this shift. Leave the ordinary outing intact.
   }
   function advanceInspections(second: number, elapsed: number, lines: readonly Parcel[]) {
     const { outings } = schedule;
@@ -834,20 +861,20 @@ export function harborRoutine(id: string, sessionSeed: number) {
     while (outings[nextInspection]?.activeFrom <= second) {
       const outing = outings[nextInspection++];
       if (!lines.length || outing.activeFrom < ready || outing === schedule.escort) continue;
-      const random = randomForDay(sessionSeed, id + '/inspection/' + outing.start, day);
-      if (random(0, 1) >= inspectionChance) continue;
-      const at = elapsed - (second - outing.start) + outing.departure;
-      const trip = planInspection(id, lines, at, speed, random);
-      if (!trip) continue;
-      latest = { outing, at, trip };
-      ready = outing.start + outing.departure + trip.duration + homeClearance;
+      const candidate = availableInspection(outing, lines, elapsed - second);
+      if (!candidate) continue;
+      latest = candidate;
+      ready = candidate.start + outing.departure + candidate.trip.duration + homeClearance;
     }
     if (!latest) return;
     // Only the final trip can still affect today's doors, flock and indoor walks.
-    const { outing, at, trip } = latest;
+    const { outing, start, at, trip } = latest;
     lastHome = at + trip.duration + doorSettles;
-    const booked = reserveInspection(outing.start, outing, at, trip);
-    if (elapsed < lastHome) inspection = booked;
+    const booked = reserveInspection(start, outing, at, trip);
+    if (elapsed < lastHome) {
+      inspection = booked;
+      book?.set(id, trip.points);
+    }
     while (outings[nextInspection]?.activeFrom <= second) nextInspection++;
   }
   function standing(p, action = '', progress = 0) {
@@ -928,6 +955,7 @@ export function harborRoutine(id: string, sessionSeed: number) {
     const second = clock.second / rate;
     if (rig.camp) return merchant(second);
     if (rateChanged) {
+      if (inspection) book?.remove(id);
       inspection = undefined;
       lastHome = -Infinity;
     }
@@ -942,7 +970,10 @@ export function harborRoutine(id: string, sessionSeed: number) {
         if (previous >= 0) schedule.outings.splice(previous, 1);
         inspection = reserveInspection(second + at - elapsed - window.departure, window, at, trip);
       }
-      if (elapsed >= lastHome) inspection = undefined;
+      if (inspection && elapsed >= lastHome) {
+        book?.remove(id);
+        inspection = undefined;
+      }
       if (!inspection) advanceInspections(second, elapsed, lines);
     }
     if (!houseVisible && !inspection) return;
@@ -952,7 +983,7 @@ export function harborRoutine(id: string, sessionSeed: number) {
       const w = intervalAt(schedule.cartWindows, second, 'start', 'end');
       result.cart = w ? ((mineHoldSeconds + second - w.start) % estateMineCycleSeconds) / estateMineCycleSeconds : mineHoldPhase;
     }
-    if (inspection && elapsed !== undefined && lines) {
+    if (inspection && elapsed !== undefined && lines && second >= inspection.window.activeFrom) {
       const { trip, at, window } = inspection;
       const { start, departure, finish } = window;
       const age = elapsed - at + departure;

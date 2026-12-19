@@ -207,6 +207,9 @@ export function lampHead(line: Line, layout: number, view: LampView, lampX: numb
   k.cyl(lampX, y+.24, lampZ, .46, .165, shade, .235)
   const center=new T.Vector3(lampX,y-.04,lampZ)
   k.cyl(lampX, center.y+hoodRise, lampZ, hoodRadius, .065, shade)
+  // Registration snapshots the occluders. Exclude the close bezel from
+  // this lamp's shadow map so it doesn't project a large ring onto the water.
+  if (view !== 'card') registerLamp(layout,k,center)
   // The lower end is an open brass bezel, not a solid disk. Its aperture
   // lets the lamp light the work surface without shining through metal.
   const segments=12
@@ -223,7 +226,6 @@ export function lampHead(line: Line, layout: number, view: LampView, lampX: numb
   const preview = view === 'preview'
   addLens(line.root,glass,preview ? lens : workLens)
   addWorkHalo(line.root,center,preview)
-  registerLamp(layout,k,center)
   line.root.userData.workLamp = {
     local:center, world:new T.Vector3(), encoded:new T.Vector4(), layout
   }

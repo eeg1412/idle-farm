@@ -1,0 +1,449 @@
+{
+  "note": "证据图仅本地保存",
+  "sheets": {
+    "front": {
+      "path": "assets/plot/reviews/harbor-cars/overview.png",
+      "sha256": "ac71142fc86dee37a09e428aa85959dd49f4d1653991dcc8c034ab5217712e5f"
+    },
+    "side": {
+      "path": "assets/plot/reviews/harbor-cars/side.png",
+      "sha256": "48ff10b17920ec0adfd9831290b2d1eb0a758fc304cc1e25cbbecf250def4c4b"
+    },
+    "rear": {
+      "path": "assets/plot/reviews/harbor-cars/rear.png",
+      "sha256": "c7e5a339919ebe3196ef1e2de58f29de22c9383c504b9c7f47b8a545821cb358"
+    },
+    "reference": {
+      "path": "assets/plot/reviews/harbor-cars/reference.png",
+      "sha256": "e5293c7a090655198737f5d5e16590b743c49516b0eca5dd4257165b7e1927bb"
+    }
+  },
+  "cars": [
+    {
+      "number": "01",
+      "style": 4,
+      "name": "短顶三门两厢",
+      "images": {
+        "front": {
+          "path": "assets/plot/reviews/harbor-cars/front/01.png",
+          "sha256": "30c0d452d6ad072232f26639a473a741885eca93699e8f25e191a94cf70ea813"
+        },
+        "side": {
+          "path": "assets/plot/reviews/harbor-cars/side/01.png",
+          "sha256": "00672cda396ec8fe722908515ed3744e0ef9657053658ea616c7066bc00f322e"
+        },
+        "rear": {
+          "path": "assets/plot/reviews/harbor-cars/rear/01.png",
+          "sha256": "f5a3b00e6aa6ba5a791b603ee2d848553aaf0329e71175922b1cf62b2a09fda5"
+        }
+      }
+    },
+    {
+      "number": "02",
+      "style": 5,
+      "name": "常规五门两厢",
+      "images": {
+        "front": {
+          "path": "assets/plot/reviews/harbor-cars/front/02.png",
+          "sha256": "bf65dbb214081fcb9d3a643e30a3c5c2c999e69c90998cfc558822f914f52dcd"
+        },
+        "side": {
+          "path": "assets/plot/reviews/harbor-cars/side/02.png",
+          "sha256": "2c0f3cebd603460692f7da24ce8975a02e9a039c11be2c02d3ca8a4223429015"
+        },
+        "rear": {
+          "path": "assets/plot/reviews/harbor-cars/rear/02.png",
+          "sha256": "bf4f7bb6648c33794e7f06ff7938d0bc7e323f7f146a1cf22b29cd14c7a36363"
+        }
+      }
+    },
+    {
+      "number": "03",
+      "style": 6,
+      "name": "高顶方形微车",
+      "images": {
+        "front": {
+          "path": "assets/plot/reviews/harbor-cars/front/03.png",
+          "sha256": "7e711357fdeddce73d52f975cc60f43cd366e331d95ced3572d1154250335124"
+        },
+        "side": {
+          "path": "assets/plot/reviews/harbor-cars/side/03.png",
+          "sha256": "1a687a13ff73a96afa4e307277ddec43be1ab9f80071fbd38c207611a8b692bb"
+        },
+        "rear": {
+          "path": "assets/plot/reviews/harbor-cars/rear/03.png",
+          "sha256": "c6870c98a7340b72855321adbeb8b6c6d73246112ae8d722e1d0e98a456db3df"
+        }
+      }
+    },
+    {
+      "number": "04",
+      "style": 7,
+      "name": "圆顶复古两厢",
+      "images": {
+        "front": {
+          "path": "assets/plot/reviews/harbor-cars/front/04.png",
+          "sha256": "5567279f489a672a5eedadc443e1a6a27c6ade23647af609e5380d1142081b6c"
+        },
+        "side": {
+          "path": "assets/plot/reviews/harbor-cars/side/04.png",
+          "sha256": "ce38a4f2dfadf15cc72330555c325f66e28e3768a2ccd74f33470c667dd4bcf1"
+        },
+        "rear": {
+          "path": "assets/plot/reviews/harbor-cars/rear/04.png",
+          "sha256": "c548f9c40b96804f7fb34230cd5ceb2b250a3319626cbf05795014f7c375e4ae"
+        }
+      }
+    },
+    {
+      "number": "05",
+      "style": 8,
+      "name": "短鼻纯电两厢",
+      "images": {
+        "front": {
+          "path": "assets/plot/reviews/harbor-cars/front/05.png",
+          "sha256": "19221b7ed97c7856ecf32ecf94239b1e555c3389412bb05fd5e90e330db1e8f9"
+        },
+        "side": {
+          "path": "assets/plot/reviews/harbor-cars/side/05.png",
+          "sha256": "d722d5d319e25cb21c4859bb2dcc124b27c724646a85e15f249caade6e4cf964"
+        },
+        "rear": {
+          "path": "assets/plot/reviews/harbor-cars/rear/05.png",
+          "sha256": "cf35467af8f08b42607f220be8cd50a9260a59e498f139a155c958b77b48a11b"
+        }
+      }
+    },
+    {
+      "number": "06",
+      "style": 9,
+      "name": "短尾紧凑三厢",
+      "images": {
+        "front": {
+          "path": "assets/plot/reviews/harbor-cars/front/06.png",
+          "sha256": "599b308b34987bf5b688aa7d04243066554cacbc9bd18c40b025a115a6f684bb"
+        },
+        "side": {
+          "path": "assets/plot/reviews/harbor-cars/side/06.png",
+          "sha256": "02cea29be3eacabf2fedf321a4828b207006e14660e4fe99cc1457e2ce892367"
+        },
+        "rear": {
+          "path": "assets/plot/reviews/harbor-cars/rear/06.png",
+          "sha256": "232853f6bead67935d708d41b029d1f8ec5135d60241c0140b893b49718ed4ef"
+        }
+      }
+    },
+    {
+      "number": "07",
+      "style": 10,
+      "name": "方窗三厢",
+      "images": {
+        "front": {
+          "path": "assets/plot/reviews/harbor-cars/front/07.png",
+          "sha256": "2433ea1a401b8fd1b4a0d9c600cc8d04fcdace22d4542d92102a08dfecaeb7f4"
+        },
+        "side": {
+          "path": "assets/plot/reviews/harbor-cars/side/07.png",
+          "sha256": "1bd6fb645d302f1f96efcef79c15c89f2100ac648e8113c6c7e61286231e7a18"
+        },
+        "rear": {
+          "path": "assets/plot/reviews/harbor-cars/rear/07.png",
+          "sha256": "27bd811c6c69c872d77ddd3de13e1a95ac7eda9a6eea7fd80a91042c5e8f8d41"
+        }
+      }
+    },
+    {
+      "number": "08",
+      "style": 11,
+      "name": "长后排三厢",
+      "images": {
+        "front": {
+          "path": "assets/plot/reviews/harbor-cars/front/08.png",
+          "sha256": "7a6a219f70f8ca3f04052f1395096cf3fe4229c7e0e3ef25d0d5a93718ac3eb6"
+        },
+        "side": {
+          "path": "assets/plot/reviews/harbor-cars/side/08.png",
+          "sha256": "9dad14e5b2b801ee672b3b5ef7fe88deab03557c7ebf3d63b727d98c94aea561"
+        },
+        "rear": {
+          "path": "assets/plot/reviews/harbor-cars/rear/08.png",
+          "sha256": "9769d8380c45d351892df0243d1e0d5b6a4c89b3ac723a354f4e2a2b8cdb03fb"
+        }
+      }
+    },
+    {
+      "number": "09",
+      "style": 12,
+      "name": "四门掀背",
+      "images": {
+        "front": {
+          "path": "assets/plot/reviews/harbor-cars/front/09.png",
+          "sha256": "36e9869ab5df016ebadb53934464d4673c1a42c693faae1b8f78b2c14868b530"
+        },
+        "side": {
+          "path": "assets/plot/reviews/harbor-cars/side/09.png",
+          "sha256": "529b69bfe5076164a345df8a6f81fe7af346614e64b4cc4f2641624c7277b353"
+        },
+        "rear": {
+          "path": "assets/plot/reviews/harbor-cars/rear/09.png",
+          "sha256": "1981334f39ac64f99e9c6ba0633e0aa3d3126f4d8c4c85acd3f84d2884e043e8"
+        }
+      }
+    },
+    {
+      "number": "10",
+      "style": 13,
+      "name": "低顶全景天窗轿车",
+      "images": {
+        "front": {
+          "path": "assets/plot/reviews/harbor-cars/front/10.png",
+          "sha256": "f35304a9a8712e4ba9be96ba16da9f6bf0cde5564214ffaef0a578fad8f9594e"
+        },
+        "side": {
+          "path": "assets/plot/reviews/harbor-cars/side/10.png",
+          "sha256": "774a7164545641bbe16b5174d6f4f5fad67568e8ad78cf8368466c84c7e750b4"
+        },
+        "rear": {
+          "path": "assets/plot/reviews/harbor-cars/rear/10.png",
+          "sha256": "4af99a363a82508a796f62c4eb9488575a2038a64f0e686f4145d99647ffe298"
+        }
+      }
+    },
+    {
+      "number": "11",
+      "style": 14,
+      "name": "短尾小型跨界",
+      "images": {
+        "front": {
+          "path": "assets/plot/reviews/harbor-cars/front/11.png",
+          "sha256": "1bd92b41437f2ec1b85ab0767211e8c39c9e4704a21a3cd6cf1b839828f049af"
+        },
+        "side": {
+          "path": "assets/plot/reviews/harbor-cars/side/11.png",
+          "sha256": "fbda0de1aee01d9914ded0d3e221538ebd3944a8764db799c3a3392e2ef6b0f3"
+        },
+        "rear": {
+          "path": "assets/plot/reviews/harbor-cars/rear/11.png",
+          "sha256": "0064bf5e209666173a1fe2cb8d29c6e4bd489c81c337c85847e5ea678b95128e"
+        }
+      }
+    },
+    {
+      "number": "12",
+      "style": 15,
+      "name": "方正紧凑 SUV",
+      "images": {
+        "front": {
+          "path": "assets/plot/reviews/harbor-cars/front/12.png",
+          "sha256": "c873a34dde6261e6b1153b05ea18c565fa2762e3ee6803028e50b0487f829f7e"
+        },
+        "side": {
+          "path": "assets/plot/reviews/harbor-cars/side/12.png",
+          "sha256": "ff5e6f31e61bc0c67c9a9afdb689dbdd36906bc09bcdff64accfc7105a33d3e5"
+        },
+        "rear": {
+          "path": "assets/plot/reviews/harbor-cars/rear/12.png",
+          "sha256": "893b481cb329544b8339944e3d7de97f98826c81fc51d9e189c665daacfd029f"
+        }
+      }
+    },
+    {
+      "number": "13",
+      "style": 16,
+      "name": "斜背跨界",
+      "images": {
+        "front": {
+          "path": "assets/plot/reviews/harbor-cars/front/13.png",
+          "sha256": "ca833a66a24d2c7607025a554399ae47ae4d6dd76a5782c269d5f17373ff2428"
+        },
+        "side": {
+          "path": "assets/plot/reviews/harbor-cars/side/13.png",
+          "sha256": "c4999b44a349bca46eed7526a645f8c54dc3f70d9f974cecb6039695d6efcf4b"
+        },
+        "rear": {
+          "path": "assets/plot/reviews/harbor-cars/rear/13.png",
+          "sha256": "f070bef20a82d4b100232e86b9ca9fd41dbb938d0a9e2107917c4134bf675db8"
+        }
+      }
+    },
+    {
+      "number": "14",
+      "style": 17,
+      "name": "长窗七座 SUV",
+      "images": {
+        "front": {
+          "path": "assets/plot/reviews/harbor-cars/front/14.png",
+          "sha256": "35f22056ca544cd9a8cc7a78eab0750fce415e2db7d085aa5a9afbc7d034bb6b"
+        },
+        "side": {
+          "path": "assets/plot/reviews/harbor-cars/side/14.png",
+          "sha256": "e9b1303c35c5e6123a60327dbfd0b93ae7897a42bfff88c9f225e7c4290667bc"
+        },
+        "rear": {
+          "path": "assets/plot/reviews/harbor-cars/rear/14.png",
+          "sha256": "bdf12e4d91a473c6a26afdd4d3785e067d1a9afd1a95b118c78744f848ded63e"
+        }
+      }
+    },
+    {
+      "number": "15",
+      "style": 18,
+      "name": "高腰线纯电 SUV",
+      "images": {
+        "front": {
+          "path": "assets/plot/reviews/harbor-cars/front/15.png",
+          "sha256": "4452592ae8bdf4f09775d0f2fb5dc315bdc3e1e9588906198e6d35e3350c5555"
+        },
+        "side": {
+          "path": "assets/plot/reviews/harbor-cars/side/15.png",
+          "sha256": "64c9772f43e33186cc12b9e4afd37a719fc4e30a1f4b8b51f6159682bab98060"
+        },
+        "rear": {
+          "path": "assets/plot/reviews/harbor-cars/rear/15.png",
+          "sha256": "cdcb9e91319f4442fc2b1f357f7f5d04ce55200d8d2cd5458679b05be4cca939"
+        }
+      }
+    },
+    {
+      "number": "16",
+      "style": 19,
+      "name": "低顶斜尾旅行车",
+      "images": {
+        "front": {
+          "path": "assets/plot/reviews/harbor-cars/front/16.png",
+          "sha256": "b4820a45360a0d3d2229459edd46bdb3383f2ba443d6d5335294a4f7e09f1816"
+        },
+        "side": {
+          "path": "assets/plot/reviews/harbor-cars/side/16.png",
+          "sha256": "4c94bc9a950578968d0e1699b6cf43bd10db021502741398bc64f80916b0209a"
+        },
+        "rear": {
+          "path": "assets/plot/reviews/harbor-cars/rear/16.png",
+          "sha256": "eb3ea5535ab6446fe7f02efa661ebae75a208dc0ad4da4484fdc6c16874dc928"
+        }
+      }
+    },
+    {
+      "number": "17",
+      "style": 20,
+      "name": "直尾长窗旅行车",
+      "images": {
+        "front": {
+          "path": "assets/plot/reviews/harbor-cars/front/17.png",
+          "sha256": "b2f8e44ac6e069cd7f1c81cb3d7a4e1a05830a91f0c2ec5ba2d2c58a19104728"
+        },
+        "side": {
+          "path": "assets/plot/reviews/harbor-cars/side/17.png",
+          "sha256": "4ea29f6e19ff276326ad4831752a51bd96e1fd4c9788f3ac0328078bb5a00fc3"
+        },
+        "rear": {
+          "path": "assets/plot/reviews/harbor-cars/rear/17.png",
+          "sha256": "8a9dc2e2d14c9fb4a33c3e3567292376e56c35dfd818194cebe793b197c57c05"
+        }
+      }
+    },
+    {
+      "number": "18",
+      "style": 21,
+      "name": "短鼻紧凑 MPV",
+      "images": {
+        "front": {
+          "path": "assets/plot/reviews/harbor-cars/front/18.png",
+          "sha256": "c6174c7f22fc19efe15b439453f93ab62c79b04f71b441baa9467e317847aa14"
+        },
+        "side": {
+          "path": "assets/plot/reviews/harbor-cars/side/18.png",
+          "sha256": "bdf3ee18a756a6016c6a63d11d267d5b1ce404740d1ffd3bbdfd99b92c44ef06"
+        },
+        "rear": {
+          "path": "assets/plot/reviews/harbor-cars/rear/18.png",
+          "sha256": "f2d13051694e08fc9bb42e09e5ac8893d89b622e984149d714bf42155689d77e"
+        }
+      }
+    },
+    {
+      "number": "19",
+      "style": 22,
+      "name": "大斜前窗 MPV",
+      "images": {
+        "front": {
+          "path": "assets/plot/reviews/harbor-cars/front/19.png",
+          "sha256": "0ff72e236701f1df79600d78acd206d27982a4b1e6478166c8e94b087e943638"
+        },
+        "side": {
+          "path": "assets/plot/reviews/harbor-cars/side/19.png",
+          "sha256": "c255e5e9dd8b26a1bda58983e370362ccb83325b6da4da96ecb83a0da6690328"
+        },
+        "rear": {
+          "path": "assets/plot/reviews/harbor-cars/rear/19.png",
+          "sha256": "773c499fb464b05ce60bb1eda7e3424f8e8d2d49ddcd64dfbedd6c02c5478a18"
+        }
+      }
+    },
+    {
+      "number": "20",
+      "style": 23,
+      "name": "双侧滑门家用 MPV",
+      "images": {
+        "front": {
+          "path": "assets/plot/reviews/harbor-cars/front/20.png",
+          "sha256": "3b61298495ca18576058eb4f4626c113e6243ff623084c93f8203fb98088296b"
+        },
+        "side": {
+          "path": "assets/plot/reviews/harbor-cars/side/20.png",
+          "sha256": "40a158b39410a511ea7071c34c78161569e8c8b77e663892ab41464e3fd8bda0"
+        },
+        "rear": {
+          "path": "assets/plot/reviews/harbor-cars/rear/20.png",
+          "sha256": "e76b2deb671762700c6cbb067ce1982cb90a0303f67f5f6eb781392da4cbaa4a"
+        }
+      }
+    }
+  ],
+  "reference": [
+    {
+      "number": "01",
+      "style": 0,
+      "name": "红色轿跑",
+      "images": {
+        "reference": {
+          "path": "assets/plot/reviews/harbor-cars/reference/01.png",
+          "sha256": "5d1245d748f499566df260365882d1614c8896d78e553700558e7ad53ed14431"
+        }
+      }
+    },
+    {
+      "number": "02",
+      "style": 1,
+      "name": "薄荷绿皮卡",
+      "images": {
+        "reference": {
+          "path": "assets/plot/reviews/harbor-cars/reference/02.png",
+          "sha256": "882a11ccc7a22c9c3789fdceb38df76ba31813d97c5c48429a342359646ea32b"
+        }
+      }
+    },
+    {
+      "number": "03",
+      "style": 2,
+      "name": "黄色厢式车",
+      "images": {
+        "reference": {
+          "path": "assets/plot/reviews/harbor-cars/reference/03.png",
+          "sha256": "aee436154c077f76f0aca2b88eb973a9972353dc966f67d1dad0e84253a62912"
+        }
+      }
+    },
+    {
+      "number": "04",
+      "style": 3,
+      "name": "蓝白旅行车",
+      "images": {
+        "reference": {
+          "path": "assets/plot/reviews/harbor-cars/reference/04.png",
+          "sha256": "323a63ccf8382d5d3053c2b835e461b9e450e19a43a7c03b0660a588642a3239"
+        }
+      }
+    }
+  ]
+}

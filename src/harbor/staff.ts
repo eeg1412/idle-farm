@@ -3,6 +3,7 @@ import { Kit } from './bricks'
 import { citizen } from './citizens'
 import { harborRoutine, workshopSmokeLevel } from './routine'
 import { inspectionKind, type Parcel } from './inspection-trip'
+import { PassageBook } from './passage-book'
 import { managerDefaultGenders } from '../game/managers.ts'
 
 declare const __DEV_TEST_MODE__:boolean
@@ -54,7 +55,7 @@ function flock(){
 }
 
 
-export function townspeople(sites:readonly (readonly [string,number,number])[]){
+export function townspeople(sites:readonly (readonly [string,number,number])[],book=new PassageBook()){
  const root=new T.Group(),animals=flock()
  const staff=sites.map(([id,x,z])=>{
   const role=id==='operations'?'estate':id
@@ -68,7 +69,7 @@ export function townspeople(sites:readonly (readonly [string,number,number])[]){
  root.add(animals.root)
  const miner=staff.find(p=>p.kind==='M')
  function lantern(){return miner?.node.visible?miner.actor?.lantern():undefined}
- const preview=development?{current:undefined as undefined|{
+ const preview=development?{book,current:undefined as undefined|{
   person:typeof staff[number]
   draw:(actor:ReturnType<typeof citizen>,time:number,rain:boolean)=>void
  }}:undefined
@@ -79,7 +80,10 @@ export function townspeople(sites:readonly (readonly [string,number,number])[]){
   }
   return p.actor
  }
- let seed:number|undefined
+ let seed:number|undefined,rate:number|undefined
+ function clearInspections(){
+  for(const p of staff)if(p.kind)book.remove(p.id)
+ }
  const doors=new Map<string,number>(),smoke=new Map<string,number>()
  const destinations=new Map<string,Parcel[]>()
  const empty:readonly Parcel[]=[]
@@ -96,8 +100,9 @@ export function townspeople(sites:readonly (readonly [string,number,number])[]){
  }
  let rainwear=false
  function configure(session:number,genders:Record<string,string>){
+  if(seed!==undefined&&seed!==session)clearInspections()
   for(const p of staff){
-   if(seed!==session||!p.sample)p.sample=harborRoutine(p.id,session)
+   if(seed!==session||!p.sample)p.sample=harborRoutine(p.id,session,book)
    const gender=genders?.[p.role]??managerDefaultGenders[p.role]
    if(gender!==p.gender){
     p.actor?.dispose();p.actor=undefined;p.gender=gender
@@ -106,6 +111,9 @@ export function townspeople(sites:readonly (readonly [string,number,number])[]){
   seed=session
  }
  function tick(clock:any,time:number,rain:number,visible:readonly {id:string}[],elapsed:number,camera:T.OrthographicCamera){
+  // Drop the entire previous schedule before the first new departure.
+  if(rate!==undefined&&rate!==(clock.rate??1))clearInspections()
+  rate=clock.rate??1
   animals.root.visible=false
   rainwear=rain>=(rainwear?.09:.17)
   let moving=false

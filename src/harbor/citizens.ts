@@ -9,7 +9,7 @@ const plastic=new T.MeshPhongMaterial({vertexColors:true,specular:0x464445,shini
 
 // One vertex stream per articulated figure. All studs belonging to the same
 // moulding share a rigid joint, including their normals, shadows and picking.
-function bake(parts:Moulding[],skinned=false){
+export function bake(parts:Moulding[],skinned=false){
   const xyz:number[]=[],normals:number[]=[],colors:number[]=[],indices:number[]=[]
   const joints:number[]=[],weights:number[]=[]
   const m=new T.Matrix4(),normal=new T.Matrix3(),p=new T.Vector3(),c=new T.Color()
@@ -84,8 +84,8 @@ function rainGear(kind:'rain'|'hood'){
 
 // Each foot supports the figure for half a cycle. Roll the rigid boot
 // over its heel or toe so that its contact point stays on the ground.
-const hipHeight=.892,cycleLength=1.6
-function stepLeg(leg:T.Bone,phase:number,walk:number,hipY:number){
+export const hipHeight=.892,cycleLength=1.6
+export function stepLeg(leg:T.Bone,phase:number,walk:number,hipY:number){
   const lifting=phase>.5
   const offset=lifting?Math.cos(tau*(phase-.5)):phase*4-1
   const travel=offset*cycleLength*.25*walk

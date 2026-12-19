@@ -1,110 +1,90 @@
 import { district,sections } from '../game/harbor-land.ts'
-import { addresses } from './addresses.ts'
+import { townWalkways } from './inspection-town.ts'
 import { safeDeparture,safeStop } from './inspection-traffic.ts'
-import { boardOffset,boardWidth,plotColumns,plotRows,plotWidth,vergeWidth } from './plot-grid.ts'
+import { boardOffset,grassBounds,plotColumns,plotRows,plotWidth,vergeWidth } from './plot-grid.ts'
+import { crosswalks,crosswalkTop,type Crosswalk } from './production-roads.ts'
 import { crossings } from './traffic-network.ts'
 
-type Point={x:number,z:number}
+type Point={x:number,z:number,y?:number}
 export type Stop=Point & {yaw:number}
 type Step=Point & {y:number,at:number}
-type Junction=Point & {block?:number,links:{target:Junction,crossing:boolean}[]}
-const key=(x:number,z:number)=>z*1024+x
+type Junction=Point & {links:{target:Junction,crossing?:Crosswalk}[]}
+type WalkLine={min:number,max:number,points:Point[]}
+const key=(x:number,z:number)=>`${x},${z}`
 const distance=(a:Point,b:Point)=>Math.abs(a.x-b.x)+Math.abs(a.z-b.z)
 
 // Streets and board aisles are fixed even when a player moves a line. Build
 // once, independent of the loaded scene chunks and of today's occupied plots.
 function walkways(){
-  const nodes=new Map<number,Junction>(),stops=new Map<number,Stop[]>()
-  const rows=new Map<number,Junction[]>(),columns=new Map<number,Junction[]>()
-  const lanes=[...crossings,10]
-  function node(x:number,z:number,block?:number){
+  const nodes=new Map<string,Junction>(),stops=new Map<string,Stop[]>()
+  const access={x:new Map<number,WalkLine[]>(),z:new Map<number,WalkLine[]>()}
+  function node({x,z,y}:Point){
     const id=key(x,z)
     let p=nodes.get(id)
-    if(!p){
-      if(!safeStop(x,z))throw new Error(`Inspection waypoint on traffic lane: ${x},${z}`)
-      p={x,z,block,links:[]}
+    if(!p&&safeStop(x,z)){
+      p={x,z,y,links:[]}
       nodes.set(id,p)
     }
     return p
   }
-  function add(lines:Map<number,Junction[]>,axis:number,p:Junction){
-    const points=lines.get(axis)
-    if(points)points.push(p)
-    else lines.set(axis,[p])
+  function link(a:Point,b:Point,crossing?:Crosswalk){
+    const start=node(a),end=node(b)
+    if(!start||!end||start===end)return
+    start.links.push({target:end,crossing})
+    end.links.push({target:start,crossing})
   }
-  function street(x:number,z:number){
-    const p=node(x,z)
-    add(rows,z,p)
-    add(columns,x,p)
-  }
-  function join(points:Junction[],axis:'x'|'z'){
+  function join(points:Point[],axis:'x'|'z',min:number,max:number){
     points.sort((a,b)=>a[axis]-b[axis])
-    for(let i=1;i<points.length;i++){
-      const a=points[i-1],b=points[i]
-      if(a===b)continue
-      // Only perpendicular crossings need timetable queries. The ±56
-      // bends are outside the network, which ends there at z = -30.
-      const crossing=axis==='x'?a.x<0&&b.x>0&&a.z<10:lanes.some(z=>a.z<z&&b.z>z)
-      a.links.push({target:b,crossing})
-      b.links.push({target:a,crossing})
-    }
+    for(let i=1;i<points.length;i++)link(points[i-1],points[i])
+    // Keep each block separate even where the next verge is collinear.
+    // Only ordinary paths joined above are entrances, never a street arm.
+    const fixed=axis==='x'?'z':'x',line=points[0][fixed]
+    const usable=points.filter(p=>nodes.get(key(p.x,p.z))?.links.some(
+      edge=>!edge.crossing&&edge.target[fixed]===line))
+    if(!usable.length)return
+    const lines=access[axis].get(line)??[]
+    lines.push({min,max,points:usable})
+    access[axis].set(line,lines)
   }
 
-  // Keep the two wings separate at -51, where the tree walk spans the
-  // centre. No path follows a live lane. A crossing has only two vertices,
-  // on opposite sides of the carriageway, so waits never split a crossing.
-  for(const s of [-1,1]){
-    for(const z of [-30,-10,28,district.front]){
-      street(s*24,z)
-      street(s*6,z)
-    }
-    for(const z of [4,16])add(columns,s*24,node(s*24,z))
-    street(s*56,-30)
-    for(const x of [56,112,168]){
-      street(s*x,-51)
-      street(s*x,28)
-      if(x!==56)for(const z of [-18,-6])add(columns,s*x,node(s*x,z))
-      for(let z=district.front;z>=district.back;z-=40){
-        if(crossings.some(v=>v===z)){
-          for(const d of [-6,6])add(columns,s*x,node(s*x,z+d))
-        }else{
-          street(s*x,z)
-          if(x===56)add(rows,z,node(s*6,z))
-        }
-      }
-    }
+  const marks=crosswalks()
+  townWalkways(link,marks)
+  // Match both approaches to the same painted crossing. Unpaired arms at
+  // the outer boundary never become streets or shortcuts through a corner.
+  const approaches=new Map<Crosswalk,Point>()
+  function approach(mark:Crosswalk,p:Point){
+    const other=approaches.get(mark)
+    if(other)link(other,p,mark)
+    else approaches.set(mark,p)
   }
-  for(const [,x,z] of addresses){
-    if(z===20)add(rows,28,node(x,28))
-    if(z===-20)add(rows,-10,node(x,-10))
+  for(const mark of marks){
+    if(mark.horizontal&&mark.z===district.front&&[20,28].includes(Math.abs(mark.x)))
+      approach(mark,{x:mark.x,z:-62})
   }
 
-  // Walk in from a quiet street onto the two-stud grass strip. Its ends
-  // stop at the outer board centres, clear of the corner lamps. Vertical
-  // seams avoid the planters and fences on the east/west sides.
-  for(const [index,{x,z,strip}] of sections.entries()){
+  for(const {x,z,strip} of sections){
     const count=plotRows(!!strip)
-    const north=strip?district.front:z===-32?-51:z-20
-    const south=strip?-51:z+20
+    const {left,right,top,bottom}=grassBounds(!!strip)
     const verges=[
-      {lane:north,row:0,side:-1,points:[] as Junction[]},
-      {lane:south,row:count-1,side:1,points:[] as Junction[]}
-    ].filter(v=>!crossings.some(c=>c===v.lane))
-    const aisles=Array.from({length:plotColumns-1},()=>[] as Junction[])
+      {lane:strip?district.front:z===-32?-51:z-20,row:0,side:-1,edge:z+top},
+      {lane:strip?-51:z+20,row:count-1,side:1,edge:z+bottom}
+    ].map(v=>({...v,z:v.edge-v.side*vergeWidth/2,points:[] as Point[]}))
+    const aisles=Array.from({length:plotColumns-1},()=>[] as Point[])
     for(let i=0;i<plotColumns;i++)for(let j=0;j<count;j++){
       const px=x+(i-(plotColumns-1)/2)*plotWidth,pz=z+(j-(count-1)/2)*plotWidth
       const cx=px+boardOffset,cz=pz+boardOffset
       const faces:Stop[]=[]
-      for(const {row,side,points} of verges){
-        if(j!==row)continue
-        const p=node(cx,cz+side*(boardWidth+vergeWidth)/2,index)
-        points.push(p)
-        faces[side<0?2:0]={x:p.x,z:p.z,yaw:side<0?0:Math.PI}
-        // Continue every seam onto the grass, including on single-row
-        // wings. A blocked side is reached via the opposite entrance.
+      for(const v of verges){
+        if(j!==v.row)continue
+        // The verge beside a live east-west lane is for transit only.
+        if(!crossings.some(c=>c===v.lane)){
+          const p={x:cx,z:v.z}
+          v.points.push(p)
+          faces[v.side<0?2:0]={...p,yaw:v.side<0?0:Math.PI}
+        }
         if(i<aisles.length){
-          const corner=node(cx+plotWidth/2,p.z,index)
-          points.push(corner)
+          const corner={x:cx+plotWidth/2,z:v.z}
+          v.points.push(corner)
           aisles[i].push(corner)
         }
       }
@@ -112,39 +92,71 @@ function walkways(){
         for(const side of [-1,1]){
           const aisle=aisles[side<0?i-1:i]
           if(!aisle)continue
-          // Share a one-stud seam, three studs apart along it. Face the
-          // board edge squarely so both feet stay inside the seam.
-          const p=node(cx+side*plotWidth/2,cz+side*1.5,index)
+          const p={x:cx+side*plotWidth/2,z:cz+side*1.5}
           aisle.push(p)
-          faces[side<0?3:1]={x:p.x,z:p.z,yaw:-side*Math.PI/2}
+          faces[side<0?3:1]={...p,yaw:-side*Math.PI/2}
         }
       }
       stops.set(key(px,pz),faces)
     }
-    for(const {lane,points} of verges){
-      for(const p of points){
-        const road=node(p.x,lane)
-        add(rows,lane,road)
-        join([road,p],'z')
+    for(const v of verges){
+      for(const mark of marks){
+        const half=mark.width/2
+        if(mark.horizontal){
+          // Use the eastern arm, clear of the southwest corner lamp.
+          if(mark.z-v.side*half!==v.edge||mark.x<=x+left+1||mark.x>x+right-vergeWidth)continue
+          const p={x:mark.x,z:v.z}
+          v.points.push(p)
+          approach(mark,p)
+        }else{
+          // The southern arm clears the northeast lamp and side planters.
+          // A single-row strip has no northeast lamp and uses its north arm.
+          if(Math.abs(mark.z-v.z)>1||(!strip&&v.side<0))continue
+          const side=mark.x+half===x+left?-1:mark.x-half===x+right?1:0
+          if(!side)continue
+          const px=mark.x-side*(half+vergeWidth-.5)
+          const corner={x:px,z:v.z},p={x:px,z:mark.z}
+          v.points.push(corner)
+          link(corner,p)
+          approach(mark,p)
+        }
       }
-      join(points,'x')
+      join(v.points,'x',x+left,x+right)
     }
-    for(const aisle of aisles)join(aisle,'z')
+    for(const aisle of aisles)join(aisle,'z',verges[0].z,verges[1].z)
   }
-  for(const [z,points] of rows){
-    if(z===-51){
-      join(points.filter(p=>p.x<0),'x')
-      join(points.filter(p=>p.x>0),'x')
-    }else join(points,'x')
-  }
-  for(const [x,points] of columns){
-    if(Math.abs(x)===56)join(points.filter(p=>p.z<=-30),'z')
-    else if(Math.abs(x)>6)join(points,'z')
-  }
-  return {nodes,stops}
+  return {nodes,stops,access}
 }
 
 let graph:ReturnType<typeof walkways>
+// A visitor starts partway along a verge or seam. Offer only its immediate
+// neighbours so the trip can head directly toward the selected destination.
+export function inspectionAccess(x:number,z:number,axis:'x'|'z'):Stop[]{
+  graph??=walkways()
+  const at=axis==='x'?x:z
+  const lines=graph.access[axis].get(axis==='x'?z:x)
+  const line=lines?.find(({min,max})=>at>=min&&(axis==='x'?at<max:at<=max))
+  if(!line||!safeStop(x,z))return []
+  const {points}=line
+  const result:Stop[]=[]
+  let i=0
+  while(i<points.length&&points[i][axis]<at)i++
+  if(i>0&&points[i]?.[axis]!==at)result.push({...points[i-1],yaw:0})
+  if(i<points.length)result.push({...points[i],yaw:0})
+  return result
+}
+
+// A side entrance can pass the waiting point before reaching the verge.
+// Expose the near bank only, leaving the timed crossing to inspectionPath.
+export function inspectionArm(x:number,z:number):Stop|undefined{
+  graph??=walkways()
+  if(!graph.access.x.get(z)?.some(({min,max})=>x>=min&&x<max))return
+  const corner=graph.nodes.get(key(x,z))
+  const arm=corner?.links.find(({target,crossing})=>!crossing&&target.x===x&&
+    target.links.some(edge=>edge.crossing&&!edge.crossing.horizontal))
+  if(arm)return {x,z:arm.target.z,yaw:0}
+}
+
 export function inspectionStop(p:{x:number,z:number,turn:number}):Stop{
   graph??=walkways()
   const faces=graph.stops.get(key(p.x,p.z))!
@@ -155,7 +167,7 @@ export function inspectionStop(p:{x:number,z:number,turn:number}):Stop{
   throw new Error('Missing inspection stop')
 }
 
-type Visit={p:Junction,at:number,depart:number,score:number,prev?:Visit}
+type Visit={p:Junction,at:number,depart:number,score:number,prev?:Visit,crossing?:Crosswalk}
 function earlier(a:Visit,b:Visit){
   return a.score<b.score||a.score===b.score&&a.at>b.at
 }
@@ -185,16 +197,27 @@ function pop(heap:Visit[]){
   return first
 }
 
-const height=(p:Junction)=>p.block===undefined ? .025 : 0
+const height=(p:Junction)=>p.y??0
 function itinerary(last:Visit){
   const out:Step[]=[]
   let next:Visit|undefined
   for(let v=last;v;v=v.prev){
     const {x,z}=v.p,y=height(v.p)
-    // Preserve both ends of waits and street/grass transitions.
-    if(!next||!v.prev||next.depart>v.at||v.depart>v.prev.at||
+    // Keep both banks even if a crossing is straight and needs no wait.
+    if(!next||!v.prev||next.crossing||v.crossing||next.depart>v.at||v.depart>v.prev.at||
       height(next.p)!==y||height(v.prev.p)!==y||
       (next.p.x!==v.prev.p.x&&next.p.z!==v.prev.p.z))out.push({x,y,z,at:v.at})
+    if(v.prev&&v.crossing){
+      // These two height samples are animation only. The whole crossing
+      // has already been reserved as one uninterrupted, constant-speed leg.
+      const mark=v.crossing,axis=mark.horizontal?'z':'x'
+      const start=v.prev.p[axis],span=v.p[axis]-start
+      const half=Math.sign(span)*mark.width/2
+      for(const pos of [mark[axis]+half,mark[axis]-half]){
+        const t=(pos-start)/span
+        if(t>0&&t<1)out.push({x,z,[axis]:pos,y:crosswalkTop,at:v.depart+t*(v.at-v.depart)})
+      }
+    }
     if(v.prev&&v.depart>v.prev.at)out.push({x:v.prev.p.x,y:height(v.prev.p),z:v.prev.p.z,at:v.depart})
     next=v
   }
@@ -215,14 +238,13 @@ export function inspectionPath(from:Stop,to:Stop,elapsed:number,speed:number):St
     if(a===end)return itinerary(v)
     if(v.at!==best.get(a))continue
     for(const {target:b,crossing} of a.links){
-      if(b.block!==undefined&&b.block!==start.block&&b.block!==end.block)continue
       const travel=distance(a,b)/speed,limit=best.get(b)??Infinity
       if(v.at+travel>=limit)continue
       const depart=crossing?safeDeparture(a.x,a.z,b.x,b.z,v.at,speed):v.at
       const at=depart+travel
       if(at>=limit)continue
       best.set(b,at)
-      push(heap,{p:b,at,depart,score:at+distance(b,end)/speed,prev:v})
+      push(heap,{p:b,at,depart,score:at+distance(b,end)/speed,prev:v,crossing})
     }
   }
 }

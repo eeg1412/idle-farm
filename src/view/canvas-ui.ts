@@ -1545,7 +1545,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (iconOnly) {
       const size = Math.min(options.iconOnlySize ?? 24, Math.max(8, Math.min(width, height) - 8));
       drawImage(parent, iconOnly, x + (width - size) / 2, y + (height - size) / 2, size, size,
-        false, true, { smooth: !!options.iconOnlySize });
+        false, true, { smooth: !!options.iconOnlySize, grayscale: options.grayscaleIcon });
     } else {
       const faceY = y + (options.segment ? 2 : 0);
       const faceHeight = Math.max(1, height - (options.segment ? 4 : 3));
@@ -6687,7 +6687,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const canChoose=decor&&farmDecorKind(kind);
     const buttonHeight=canChoose?48:43;
     const pw=Math.min(512,width), px=Math.round(left+(width-pw)/2), y=bottom-buttonHeight-42;
-    panel(root,px,y,pw,buttonHeight+38,palette.card,palette.border);
+    const surface=panel(root,px,y,pw,buttonHeight+38,palette.card,palette.border);
+    // The title, gaps and inactive controls must not select a plot behind the panel.
+    surface.eventMode='static';
+    surface.hitArea=new Rectangle(px,y,pw,buttonHeight+38);
     const details=ghostSelection?[t('harbor.ghostLabel',{place:placementName(kind)})]:decor?[t('harbor.'+kind)]:[
       placementName(kind),
       pending?t('harbor.free'):index<0?t('management.units.coins',{amount:compact(cost)}):t('harbor.move'),
@@ -6707,7 +6710,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     ];
     const gap=6, bw=(pw-gap*(actions.length+1))/actions.length;
     actions.forEach(([label,run,iconOnly,tone,guide],i)=>{
-      buttonAt(root,px+gap+(bw+gap)*i,y+31,bw,buttonHeight,label,run,{iconOnly,iconOnlySize:34,tone,...(guide&&{guide})});
+      const fixedEntrance=kind==='parking'&&iconOnly==='harbor-rotate'&&!run;
+      buttonAt(root,px+gap+(bw+gap)*i,y+31,bw,buttonHeight,label,run,{
+        iconOnly,iconOnlySize:34,tone,...(guide&&{guide}),
+        ...(fixedEntrance&&{grayscaleIcon:true,reason:t('harbor.parkingFacing')}),
+      });
     });
   }
 

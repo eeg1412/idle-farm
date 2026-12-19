@@ -1,12 +1,12 @@
 import * as T from 'three'
 import { detailLevel } from './bricks'
-import { trafficCar } from './traffic-cars'
+import { carCount, trafficCar } from './traffic-cars'
 import { period, trips } from './traffic-network'
 
 export function traffic(){
   const root=new T.Group()
   root.name='forest-traffic'
-  const fleets=Array.from({length:4},()=>({
+  const fleets=Array.from({length:carCount},()=>({
     used:0, cars:[] as ReturnType<typeof trafficCar>[]
   }))
   const pose={x:0,z:0,yaw:0,distance:0}
@@ -35,7 +35,9 @@ export function traffic(){
       // Include the beams and shadow as the car enters the viewport.
       if(Math.abs(m[0]*x+m[8]*z+m[12])>camera.right+8 ||
          Math.abs(m[1]*x+m[9]*z+m[13])>camera.top+8)continue
-      const style=(i+cycle)&3
+      // Both strides are coprime to 24. Keep a trip's style even across
+      // a pan, including trips that began in the previous cycle.
+      const style=((i*5+cycle*13)%carCount+carCount)%carCount
       const fleet=fleets[style]
       let car=fleet.cars[fleet.used++]
       if(!car){

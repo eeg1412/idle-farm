@@ -1,5 +1,4 @@
 import { merchantProductionGate, merchantSalesGate, merchantStatus, merchantTradeOffer } from '../game/merchant.ts';
-import { managerStatus } from '../game/managers.ts';
 import { expeditionStatus } from '../game/expedition.ts';
 import { expeditionRewardReady, renderMerchantExpedition } from './merchant-expedition.ts';
 import { compact } from './numbers.ts';
@@ -21,7 +20,7 @@ const tabKeys = ['远征', '买入', '卖出'];
 const tabLabel = (key) => key === '远征' ? pageLabel(key) : t(key === '卖出' ? 'merchant.tab.sell' : 'merchant.tab.buy');
 
 export function merchantEntryIndicator(world) {
-  return Boolean(managerStatus(world, 'merchant')?.claim) || expeditionRewardReady(world);
+  return expeditionRewardReady(world);
 }
 
 export function renderMerchantEntry(ui) {

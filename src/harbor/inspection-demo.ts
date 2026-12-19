@@ -12,10 +12,11 @@ const key=({x,z}:Pick<Plot,'x'|'z'>)=>x+','+z
 
 // Keep the layout order as the tie breaker, including on replay. Prefer
 // the wider grass verge over the narrow aisle between neighbouring boards.
-function station(plots:readonly Plot[]):Station|undefined{
+function station(plots:readonly Plot[],available:(stop:Stop)=>boolean):Station|undefined{
  let first:Station|undefined
  for(const plot of plots){
   const stop=inspectionStop(plot)
+  if(!available(stop))continue
   const distance=Math.max(Math.abs(plot.x+boardOffset-stop.x),Math.abs(plot.z+boardOffset-stop.z))
   if(distance>plotWidth/2)return {plot,stop,aisle:false}
   first??={plot,stop,aisle:true}
@@ -23,10 +24,10 @@ function station(plots:readonly Plot[]):Station|undefined{
  return first
 }
 
-function vacant(scene:Harbor){
+function vacant(scene:Harbor,available:(stop:Stop)=>boolean){
  const taken=new Set(scene.parcels.map(key))
  for(const d of scene.ornaments)taken.add(key(d))
- return station(plots.filter(p=>!taken.has(key(p))).map(({x,z})=>({x,z,turn:0})))
+ return station(plots.filter(p=>!taken.has(key(p))).map(({x,z})=>({x,z,turn:0})),available)
 }
 
 function frame(scene:Harbor,{plot,stop,aisle}:Station){
@@ -55,6 +56,7 @@ export function inspectionDemo(scene:Harbor){
   const preview=crew.preview
   if(!preview)return 'unavailable'
   if(!site||scene.current){
+   preview.book.remove(preview)
    preview.current=undefined
    sample?.dispose()
    sample=undefined
@@ -66,8 +68,12 @@ export function inspectionDemo(scene:Harbor){
   const kind=inspectionKind(site)
   const person=crew.staff.find(p=>p.id===site)
   if(!kind||!person)return 'unavailable'
-  const placed=station(scene.parcels.filter(p=>p.kind===kind))
-  const target=placed??vacant(scene)
+  // The preview remains standing after the gesture. Keep its reservation
+  // separate from the same actor's continuing regular schedule.
+  const hold=(stop:Stop)=>[{...stop,at:scene.cars.elapsed},{...stop,at:Number.MAX_SAFE_INTEGER}]
+  const available=(stop:Stop)=>preview.book.walkDelay(hold(stop),preview)===0
+  const placed=station(scene.parcels.filter(p=>p.kind===kind),available)
+  const target=placed??vacant(scene,available)
   if(!target)return 'unavailable'
   if(placed||preview.current?.person!==person){
    sample?.dispose()
@@ -84,6 +90,7 @@ export function inspectionDemo(scene:Harbor){
    previewLamp(sample.root)
   }
   const {stop}=target
+  preview.book.set(preview,hold(stop))
   person.node.position.set(stop.x,0,stop.z)
   person.node.rotation.y=stop.yaw
   let start:number|undefined

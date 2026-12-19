@@ -11,6 +11,7 @@ import { parkFlowers } from './park-flowers'
 import { parkShrubs } from './park-shrubs'
 import { parkSights } from './park-sights'
 import { parkLeisure, tentLight } from './park-leisure'
+import { parkingLot } from './parking-lot'
 import { townDecoration } from './town-decorations'
 import { cream, gold, ink, oak, red, wheel, wood } from './line-parts'
 
@@ -196,6 +197,7 @@ export function decorationModel(kind: string, joins = 0, choice: DecorationChoic
   root: Group, dispose: () => void, animate?: (seconds: number) => void
 } {
   if (farmDecorKind(kind)) return farmDecoration(kind, choice, view)
+  if (kind === 'parking') return parkingLot(view)
   const k = new Kit()
   for (const [i,[dx,dz]] of [[0,1],[1,0],[0,-1],[-1,0]].entries()) {
     if (!(joins & (1<<i))) continue

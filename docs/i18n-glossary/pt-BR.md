@@ -376,3 +376,4 @@
 | 爱心绿篱 | Buxo coração | 港口装饰 · 灌木 | 自拟 |
 | 玉兔绿篱 | Buxo coelho | 港口装饰 · 灌木 | 自拟 |
 | 枯山水 | Jardim zen | 港口装饰 · 景观 | 模型知识 |
+| 停车场 | Estac.（Estacionamento） | 港口装饰 · 休闲 | 模型知识 |

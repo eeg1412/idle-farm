@@ -6,6 +6,7 @@ import {mountProductionFloats} from './production-floats'
 import {decorationCards} from './decoration-cards'
 import {lineCards} from './line-cards'
 import {decorationKinds,farmDecorKind,nearestLineGhost,plots,sameDecoration} from '../game/harbor.ts'
+import {parkingTurns} from '../game/parking.ts'
 import {t} from '../i18n/index.ts'
 import {taskGuide} from './task-guide'
 import {mountEstateManagerWish} from '../view/estate-manager-wish.ts'
@@ -17,6 +18,12 @@ const development=typeof __DEV_TEST_MODE__!=='undefined'&&__DEV_TEST_MODE__
 const ghostSnapshot=({kind,x,z,turn})=>({kind,x,z,turn})
 const sameGhost=(a,b)=>!!a&&!!b&&a.kind===b.kind&&a.x===b.x&&a.z===b.z&&a.turn===b.turn
 const decorChoice=({variety,stage})=>variety===undefined?{}:stage===undefined?{variety}:{variety,stage}
+// Called only for a free plot. Keep the entrance on the same side when possible.
+function plotTurn({kind,turn},{x,z}){
+ if(kind!=='parking')return turn
+ const turns=parkingTurns(x,z)
+ return turns.includes(turn)?turn:turns[0]
+}
 
 // The UI canvas stage owns all controls, dialogs, badges and tutorial overlays.
 // Only contextual indicators are projected. Building hits use the model itself.
@@ -149,29 +156,34 @@ export function harborFactory(){
    // A matching ghost supplies only the initial plot and turn for the preview.
    const match=!preferred&&!decor&&!line?nearestLineGhost(w,kind):null
    const current=decor&&scene.ornamentAt(preferred)
+   const newParking=kind==='parking'&&!origin
    const request={kind,index,cost,decor,pending,origin,turn:line?.turn??match?.turn??(current?.kind===kind?current.turn:0),
      recipe:index>=0?slot(w,kind,index).recipe:null}
    let dest=line||preferred||match
-   if(!scene.free(dest,request)){
+   if(!scene.free(dest,request)||(newParking&&current?.kind==='parking')){
     if(match){opts.toast(t('harbor.busy'));return}
     // Start near the camera and prefer a bare tile over replacing an ornament.
     const taken=new Set(scene.parcels.map(p=>p.x+','+p.z))
     for(const p of w.lineGhosts??[])taken.add(p.x+','+p.z)
-    const decorated=new Set(scene.ornaments.map(p=>p.x+','+p.z))
+    const decorated=new Map(scene.ornaments.map(p=>[p.x+','+p.z,p.kind] as const))
+    const target=kind==='parking'&&preferred
+    const cx=target?target.x+boardOffset:scene.cx,cz=target?target.z+boardOffset:scene.cz
     let best=Infinity
     for(const p of plots){
      const key=p.x+','+p.z
      if(taken.has(key)||(origin&&decorated.has(key)))continue
-     const score=(p.x+boardOffset-scene.cx)**2+(p.z+boardOffset-scene.cz)**2+(decorated.has(key)?plotWidth**2:0)
+     if(newParking&&decorated.get(key)==='parking')continue
+     if(kind==='parking'&&!parkingTurns(p.x,p.z).length)continue
+     const score=(p.x+boardOffset-cx)**2+(p.z+boardOffset-cz)**2+(decorated.has(key)?plotWidth**2:0)
      if(score<best){best=score;dest=p}
     }
     if(best===Infinity){
-     const canClear=w.lineGhosts?.some(p=>scene.free(p,request))
-     opts.toast(t(canClear?'harbor.clearGhosts':'harbor.noSpace'))
+     const canClear=w.lineGhosts?.some(p=>scene.free(p,request)&&(!newParking||decorated.get(p.x+','+p.z)!=='parking'))
+     opts.toast(t(canClear?'harbor.clearGhosts':kind==='parking'?'harbor.noParkingSpace':'harbor.noSpace'))
      return
     }
    }
-   edit={...request,x:dest.x,z:dest.z,cover:!!scene.ornamentAt(dest),...(origin&&decorChoice(origin))}
+   edit={...request,x:dest.x,z:dest.z,turn:plotTurn(request,dest),cover:!!scene.ornamentAt(dest),...(origin&&decorChoice(origin))}
    position()
    scene.place(edit)
    const x=edit.x+boardOffset,z=edit.z+boardOffset
@@ -215,14 +227,21 @@ export function harborFactory(){
    opts.toast(t('harbor.removed'))
   }
   function blockedMessage(plot){
+   if(edit?.kind==='parking'&&(!plot||!parkingTurns(plot.x,plot.z).length))return t('harbor.parkingRoad')
    if(!plot||!edit?.decor)return t('harbor.busy')
    if(edit.origin&&scene.ornamentAt(plot)&&!scene.parcels.some(p=>p.x===plot.x&&p.z===plot.z))return t('harbor.decorBusy')
    return t('harbor.occupied')
   }
-  const rotatable=(e:any)=>!!e&&!e.ghostSelection
+  const directions=(e:any)=>e.kind==='parking'?parkingTurns(e.x,e.z):[0,1,2,3]
+  const rotatable=(e:any)=>!!e&&!e.ghostSelection&&directions(e).length>1
   function rotate(){
-   if(!rotatable(edit))return
-   edit={...edit,turn:(edit.turn+1)%4};scene.place(edit)
+   if(!edit||edit.ghostSelection)return
+   const turns=directions(edit)
+   if(turns.length<2){
+    if(turns.length===1&&!committing&&!gate()&&!covered())opts.toast(t('harbor.parkingFacing'))
+    return
+   }
+   edit={...edit,turn:turns[(turns.indexOf(edit.turn)+1)%turns.length]};scene.place(edit)
    markDirty()
   }
   function chooseVariety(expected,choice){
@@ -282,12 +301,13 @@ export function harborFactory(){
     return
    }
    if(edit){
-    if(!pick.plot)return
+    if(!pick.plot&&edit.kind!=='parking')return
     if(!scene.free(pick.plot,edit)){opts.toast(blockedMessage(pick.plot));return}
     const cover=!!scene.ornamentAt(pick.plot)
-    const refresh=cover!==edit.cover
-    edit={...edit,x:pick.plot.x,z:pick.plot.z,cover};scene.place(edit);markDirty()
-    if(refresh&&!edit.decor)opts.refresh()
+    const next={...edit,x:pick.plot.x,z:pick.plot.z,turn:plotTurn(edit,pick.plot),cover}
+    const refresh=(!edit.decor&&cover!==edit.cover)||rotatable(edit)!==rotatable(next)
+    edit=next;scene.place(edit);markDirty()
+    if(refresh)opts.refresh()
    }else if(pick.type==='house')takeOver(()=>opts.onOpen(pick.id))
    else if(pick.type==='parcel')void surprise.claim()
    else if(pick.type==='person'){
@@ -368,7 +388,11 @@ export function harborFactory(){
     home:()=>scene.home(),'+':()=>scene.magnify(1.24),'=':()=>scene.magnify(1.24),'-':()=>scene.magnify(1/1.24),
     ...(edit?{r:rotate,escape:cancel}:{})}
    const key=e.key.toLowerCase()
-   if(Object.hasOwn(keys,key)){e.preventDefault();e.stopImmediatePropagation();keys[key]();markDirty()}
+   if(Object.hasOwn(keys,key)){
+    e.preventDefault();e.stopImmediatePropagation()
+    if(key==='r'&&e.repeat&&edit.kind==='parking'&&!rotatable(edit))return
+    keys[key]();markDirty()
+   }
   }
   window.addEventListener('keydown',keyboard,true)
   function pause(){stopTimer();pointers.clear();surprise.pause();outputs.clear()}

@@ -1,7 +1,9 @@
 import * as T from 'three'
 import { Kit,release,studTint } from './bricks'
-import { boardOffset,grassBounds,vergeWidth } from './plot-grid'
+import { boardOffset,boardWidth,grassBounds,plotColumns,plotRows,plotWidth,vergeWidth } from './plot-grid'
 import { roadPlan } from './production-roads'
+import { apron,type Apron,type ParkingLot } from './parking-apron'
+import { roadStudMask } from './road-studs.ts'
 import { forestTunnels,tunnelSites } from './forest-tunnels'
 import { hillBricks } from './forest-hills'
 import { tunnelLength } from './traffic-network'
@@ -11,26 +13,56 @@ import { bush,flower } from './gardens'
 
 const grass=0x93ca50
 
+function roadStudUniforms(){
+  const {left,top,width,height,data}=roadStudMask()
+  const texture=new T.DataTexture(data,width,height,T.RedFormat)
+  texture.unpackAlignment=1
+  texture.minFilter=texture.magFilter=T.NearestFilter
+  texture.generateMipmaps=false
+  texture.needsUpdate=true
+  return {
+    roadStudMap:{value:texture},
+    roadStudUV:{value:new T.Vector4(.5-left,.5-top,1/width,1/height)}
+  }
+}
+let studUniforms:ReturnType<typeof roadStudUniforms>|undefined
+
 // Use the same lit, world-aligned stud pattern at every zoom. Its edge
 // filter follows pixel size continuously without changing the surface.
 const patterned=new T.MeshStandardMaterial({roughness:.285,metalness:.025})
 patterned.onBeforeCompile=s=>{
-  s.vertexShader='varying vec2 grid; varying float facing;\n'+s.vertexShader.replace('#include <project_vertex>',`
-    grid=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xz;
+  Object.assign(s.uniforms,studUniforms??=roadStudUniforms())
+  const varyings='varying vec2 grid; varying float facing; varying float pavingHeight;\n'
+  s.vertexShader=varyings+s.vertexShader.replace('#include <project_vertex>',`
+    vec3 pavingPosition=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;
+    grid=pavingPosition.xz;
+    pavingHeight=pavingPosition.y;
     facing=normal.y*step(.9,min(instanceMatrix[0].x,instanceMatrix[2].z));
     #include <project_vertex>`)
-  s.fragmentShader='varying vec2 grid; varying float facing;\n'+s.fragmentShader.replace('#include <color_fragment>',`
+  s.fragmentShader=varyings+'uniform sampler2D roadStudMap; uniform vec4 roadStudUV;\n'+s.fragmentShader.replace('#include <color_fragment>',`
     #include <color_fragment>
     if(facing>.9){
       float aa=min(.2,.44*length(fwidth(grid)));
       vec2 tilt=.19*vec2(viewMatrix[0].z,viewMatrix[2].z)/max(.2,viewMatrix[1].z);
-      vec2 q=fract(grid+.5*tilt)-.5-.5*tilt;
-      vec2 top=q+tilt;
-      float radius=length(top);
-      float shade=1.-smoothstep(.30-aa,.38+aa,length(q-vec2(.1,-.06)));
-      float edge=1.-smoothstep(.275-aa,.315+aa,radius);
-      float side=1.-smoothstep(.3-aa,.314+aa,length(q+.48*tilt));
-      ${studTint}
+      vec2 shifted=grid+.5*tilt;
+      // Mask the complete projected stud and shadow, including through tile
+      // joints. Hills above the tunnels have their own unbroken pattern.
+      bool showStud=true;
+      if(pavingHeight<.1){
+        vec2 uv=(floor(shifted)+roadStudUV.xy)*roadStudUV.zw;
+        float mask=texture2D(roadStudMap,uv).r;
+        // A neighbouring grass stud must not project onto the road surface.
+        showStud=mask<.75&&(mask>.25||pavingHeight<.01);
+      }
+      if(showStud){
+        vec2 q=fract(shifted)-.5-.5*tilt;
+        vec2 top=q+tilt;
+        float radius=length(top);
+        float shade=1.-smoothstep(.30-aa,.38+aa,length(q-vec2(.1,-.06)));
+        float edge=1.-smoothstep(.275-aa,.315+aa,radius);
+        float side=1.-smoothstep(.3-aa,.314+aa,length(q+.48*tilt));
+        ${studTint}
+      }
     }`)
 }
 export function paving(k:Kit,castShadow=false) {
@@ -99,7 +131,7 @@ export function coast(lamp:StreetLight) {
       if(i>0)woods.plant(x,-53.5,[7,0,4,1][i%4],.85+(i%2)*.18,i)
       if(i%2===1)bush(promenade,x,-57.5,i%3,1.13)
     }
-    for(const x of [s*34.5,s*12.5])promenade.fence(x,0,-63.5,4,false,0xfff3d9)
+    for(const x of [s*35.5,s*12.5])promenade.fence(x,0,-63.5,4,false,0xfff3d9)
     flower(promenade,s*4.5,-54,1,.94)
     lamp(promenade,s*19.5,-56.5,1)
     // A six-stud planted verge keeps production outside the town.
@@ -123,15 +155,30 @@ export function coast(lamp:StreetLight) {
     root.add(paving(street))
   }
   root.add(productionStreetlights(lamp).chunks(56))
+  const outerColumn=(plotColumns-1)*plotWidth/2
+  type Access={driveways:Map<string,Apron>,open:Set<number>}
+  let entries=new Map<number,Access>()
   function createBlock(x:number,z:number,i:number){
     const k=new Kit(),street=new Kit()
     const strip=!!sections[i].strip
     const group=pads(x,z,strip)
+    const access=entries.get(i)
     if(!strip){
       const {left,right}=grassBounds(strip)
       const verge=x+right-vergeWidth/2
+      function blocked(direction:number,v:number,radius:number){
+        if(access)for(const entry of access.driveways.values()){
+          if((entry.x-x-boardOffset)*direction!==outerColumn)continue
+          // At a north/south corner the outer door joins either end of the
+          // side aisle. Only its furniture moves; the curb stays continuous.
+          const span=entry.dx ? boardWidth : plotWidth
+          if(Math.abs(entry.z-v)<span/2+radius)return true
+        }
+        return false
+      }
       for(let j=-1;j<=1;j++){
         const v=z+j*11+boardOffset
+        if(blocked(1,v,1.5))continue
         k.tile(verge,0,v,2,3,0xad7652,.28)
         k.box(verge,.27,v,1.92,.52,2.94,0x328649)
         for(let u=-1;u<=1;u++){
@@ -142,9 +189,18 @@ export function coast(lamp:StreetLight) {
       }
       // A three-bay fence spans nine studs. Integer centres put its four
       // posts on stud centres, mirrored about the middle of the planting.
-      for(const side of [-1,1])k.fence(x+left+.5,0,z+boardOffset+side*6.5,3,true)
+      for(const side of [-1,1]){
+        // Keep each uninterrupted run of bays on its original posts.
+        const post=(j:number)=>z+boardOffset+side*(2+j*3)
+        let start=0
+        for(let j=0;j<=4;j++){
+          if(j<4&&!blocked(-1,post(j),.235))continue
+          if(j-start>1)k.fence(x+left+.5,0,(post(start)+post(j-1))/2,j-start-1,true)
+          start=j+1
+        }
+      }
     }
-    roads.draw(street,roads.blocks[i])
+    roads.draw(street,roads.blocks[i],access?.open)
     const path=paving(street)
     // Group each block around the same local origin as its pad. This also
     // lets Three discard its furniture outside the light's shadow camera.
@@ -162,8 +218,34 @@ export function coast(lamp:StreetLight) {
     const {x,z,dx,dz}=site
     chunks.push(chunk(x+dx*tunnelLength/2,z+dz*tunnelLength/2,()=>paving(hillBricks(site),true)))
   }
+  function parking(lots:readonly ParkingLot[]){
+    const next=new Map<number,Access>()
+    function access(i:number){
+      if(!next.has(i))next.set(i,{driveways:new Map(),open:new Set()})
+      return next.get(i)!
+    }
+    for(const lot of lots){
+      const i=sections.findIndex(({x,z,strip})=>
+        Math.abs(x-lot.x)<=outerColumn&&Math.abs(z-lot.z)<=(plotRows(!!strip)-1)*plotWidth/2)
+      if(i<0)continue
+      const entry=apron(lot)
+      if(!sections[i].strip&&Math.abs(lot.x-sections[i].x)===outerColumn)
+        access(i).driveways.set(lot.x+','+lot.z+','+lot.turn,entry)
+      roads.opening(entry,(owner,cell)=>access(owner).open.add(cell))
+    }
+    // The scene supplies the complete layout before view(). Invalidate only
+    // changed blocks, leaving their reconstruction to normal visibility culling.
+    for(const i of new Set([...entries.keys(),...next.keys()])){
+      const prev=entries.get(i),after=next.get(i)
+      if(prev&&after&&prev.driveways.size===after.driveways.size&&prev.open.size===after.open.size&&
+        [...prev.driveways.keys()].every(id=>after.driveways.has(id))&&[...prev.open].every(cell=>after.open.has(cell)))continue
+      const d=chunks[i]
+      if(d.block){release(d.block);d.block=null}
+    }
+    entries=next
+  }
   let epoch=0
-  return {root,plant:woods.plant,update(cx:number,cz:number,radius:number,scale:number,a:number,w:number,h:number,elev:number){
+  return {root,plant:woods.plant,parking,update(cx:number,cz:number,radius:number,scale:number,a:number,w:number,h:number,elev:number){
     const cs=Math.cos(a),sn=Math.sin(a),up=Math.sin(elev)
     epoch++
     for(const d of chunks){

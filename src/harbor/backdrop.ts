@@ -1,5 +1,9 @@
 import * as T from 'three'
 import {haloBackdrop} from './lamp-halo'
+import {visitCapacity} from './parking-visits'
+
+// The miner and every visiting party may illuminate the cache simultaneously.
+const liveLights=1+visitCapacity
 
 // Orthographic translation changes every point's screen position and depth
 // by the same amount. Keep a small border so dragging is normally a UV shift.
@@ -18,8 +22,9 @@ uniform sampler2D colorMap,depthMap,sunMap,combined;
 uniform vec4 rect;
 uniform mat4 toSun;
 uniform float depthOffset,shadowStrength;
-uniform vec3 lanternPosition,lanternColor,cacheSpan;
-uniform float lanternRadius,lanternDecay;
+uniform vec3 cacheSpan;
+uniform int liveLightCount;
+uniform vec4 positionRadius[${liveLights}],colorDecay[${liveLights}];
 float extraShadow(vec2 uv,float z){
  float d=unpackRGBAToDepth(texture2D(combined,uv));
  if(d>=z-.00014)return 0.;
@@ -40,21 +45,22 @@ void main(){
    rgb*=1.-cover*.25*shadowStrength;
   }
  }
- if(lanternRadius>0.){
-  // Both positions use the padded cache, before the live view's depth shift.
-  // The orthographic projection has a constant scale along each view axis.
-  vec3 toLight=(lanternPosition-vec3(uv,depth))*cacheSpan;
+ // As for the miner's lantern, both positions use the padded cache,
+ // before the live view's depth shift. Use the original surface colour
+ // for every light so overlapping flashes add independently.
+ vec3 base=rgb;
+ for(int i=0;i<liveLightCount;i++){
+  vec4 source=positionRadius[i];
+  vec3 toLight=(source.xyz-vec3(uv,depth))*cacheSpan;
   vec3 dx=dFdx(toLight),dy=dFdy(toLight);
   float d=length(toLight);
-  if(depth<1.&&d<lanternRadius){
+  if(depth<1.&&d<source.w){
    vec3 normal=normalize(cross(dx,dy));
    float cosine=max(dot(normal,toLight),0.)/max(d,.0001);
-   float cutoff=1.-pow(d/lanternRadius,4.);
-   float attenuation=cutoff*cutoff/max(pow(d,lanternDecay),.01);
-   // The cache stores shaded color. Recover some reflectance on dark
-   // bricks so the lamp still lights the stone in the arch's shadow.
-   vec3 paint=mix(rgb,sqrt(rgb),.55);
-   rgb+=paint*lanternColor*(cosine*attenuation/3.14159265);
+   float cutoff=1.-pow(d/source.w,4.);
+   float attenuation=cutoff*cutoff/max(pow(d,colorDecay[i].w),.01);
+   vec3 paint=mix(base,sqrt(base),.55);
+   rgb+=paint*colorDecay[i].rgb*(cosine*attenuation/3.14159265);
   }
  }
  gl_FragColor=vec4(rgb,1.);
@@ -86,14 +92,16 @@ export class Backdrop {
   colorMap:{value:null as T.Texture|null},depthMap:{value:null as T.Texture|null},
   sunMap:{value:null as T.Texture|null},combined:{value:null as T.Texture|null},
   rect:{value:new T.Vector4()},toSun:{value:new T.Matrix4()},
-  lanternPosition:{value:new T.Vector3()},lanternColor:{value:new T.Color()},
-  cacheSpan:{value:new T.Vector3()},lanternRadius:{value:0},lanternDecay:{value:0},
+  liveLightCount:{value:0},cacheSpan:{value:new T.Vector3()},
+  positionRadius:{value:new Float32Array(4*liveLights)},
+  colorDecay:{value:new Float32Array(4*liveLights)},
   depthOffset:{value:0},shadowStrength:{value:.55}
  }
  private layer=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
   vertexShader,fragmentShader:composite,uniforms:this.uniforms,shadowSide:T.FrontSide
  }))
  private delta=new T.Vector3()
+ private lightPosition=new T.Vector3()
  private inverse=new T.Quaternion()
  private lastShadow=-Infinity
  private shadowHasTraffic=false
@@ -276,8 +284,22 @@ export class Backdrop {
   // especially visible when a shadow refresh precedes a cached frame.
   if(shadows&&T.REVISION==='180')r.info.render.frame++
  }
- draw(c:T.OrthographicCamera,now:number,cx:number,cz:number,bg:T.Color,motion:ShadowMotion,frameTime:number,lantern?:T.PointLight){
+ private addLiveLight(light:T.PointLight){
+  if(!light.visible||light.intensity<=0||light.distance<=0)return
+  const u=this.uniforms,offset=4*u.liveLightCount.value++
+  const p=light.getWorldPosition(this.lightPosition).project(this.camera).multiplyScalar(.5).addScalar(.5)
+  p.toArray(u.positionRadius.value,offset)
+  u.positionRadius.value[offset+3]=light.distance
+  const c=u.colorDecay.value
+  c[offset]=light.color.r*light.intensity
+  c[offset+1]=light.color.g*light.intensity
+  c[offset+2]=light.color.b*light.intensity
+  c[offset+3]=light.decay
+ }
+ draw(c:T.OrthographicCamera,now:number,cx:number,cz:number,bg:T.Color,motion:ShadowMotion,frameTime:number,
+      lantern?:T.PointLight,flashes?:readonly T.PointLight[]){
   const {r,scene,light,layer}=this
+  this.uniforms.liveLightCount.value=0
   if(!this.clean){
    scene.background=bg
    const v=this.disabled?c:this.camera
@@ -310,13 +332,8 @@ export class Backdrop {
   }
   layer.visible=true
   scene.background=null
-  const u=this.uniforms
-  if(lantern?.visible&&lantern.intensity>0){
-   lantern.getWorldPosition(u.lanternPosition.value).project(this.camera).multiplyScalar(.5).addScalar(.5)
-   u.lanternColor.value.copy(lantern.color).multiplyScalar(lantern.intensity)
-   u.lanternRadius.value=lantern.distance
-   u.lanternDecay.value=lantern.decay
-  }else u.lanternRadius.value=0
+  if(lantern)this.addLiveLight(lantern)
+  if(flashes)for(let i=0;i<flashes.length;i++)this.addLiveLight(flashes[i])
   this.uniforms.shadowStrength.value=motion==='idle'?0:(.55-.2*this.night)*(1-.32*this.rain)
   // At cruising speed a car travels over a stud between adaptive updates.
   // Use this frame's transforms for its shadow, then clear the last car

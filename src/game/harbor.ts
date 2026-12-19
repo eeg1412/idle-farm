@@ -1,4 +1,5 @@
 import { decorationChoice, decorationKinds, layoutOf, lineTechKeys, validPlacement } from './production-lines.ts';
+import { parkingTurns } from './parking.ts';
 import { assignProductionBatch, buyFacility, buyStation, facilityOffer, stationOffer } from './world.ts';
 
 export { decorationKinds, decorationGroups, farmDecorKind, layoutOf, nearestLineGhost, plots } from './production-lines.ts';
@@ -43,6 +44,7 @@ export function sameDecoration(a, b) {
 export function placeDecoration(world, kind, x, z, turn = 0, origin = null, approvedGhost = null,
     choice?: { variety?: string, stage?: number }) {
   if ((kind !== null && !decorationKinds.includes(kind)) || !validPlacement(x, z, turn)) return false;
+  if (kind === 'parking' && !parkingTurns(x, z).includes(turn)) return false;
   const destination = {x,z};
   const ghost = ghostAt(world, destination);
   if (!canCover(ghost, kind, approvedGhost) || (ghost && kind === null) || (origin && ghostAt(world, origin))) return false;

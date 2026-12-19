@@ -677,7 +677,9 @@ function smartPlan(ui) {
     panel.footer((footer) => footer.buttons([
       { label: t('common.cancel'), disabled: pending, onClick: panel.close },
       { label: t('production.autoPlan.confirm'), tone: 'gold', disabled: pending || computing || !plan?.changes.length, reason, onClick: async () => {
-        if (pending || computing || !plan || !panel.isActive()) return;
+        // A new request asked since this draw (a price or scope change) shows the 「计算中…」 box on its
+        // next draw instead.
+        if (pending || shown?.id !== token || !plan || !panel.isActive()) return;
         pending = true;
         let done = false;
         try {

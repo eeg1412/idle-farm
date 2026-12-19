@@ -21,6 +21,7 @@ export const decorationGroups = Object.freeze({
   leisureTab: [
     'bench', 'picnic', 'swing', 'gazebo', 'lamp', 'well',
     'hammock', 'sunLounger', 'teaTable', 'chessTable', 'slide', 'seesaw', 'sandbox', 'tent', 'bikeRack', 'telescope',
+    'parking',
   ],
   sceneryTab: [
     'fountain', 'pond', 'bridge', 'rockery', 'statue', 'windmill', 'path', 'crossroads',
