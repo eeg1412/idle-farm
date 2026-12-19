@@ -25,6 +25,7 @@
 | 普通研发点 | Forschungspunkte | 游戏资源 | 自拟 |
 | 高级研发点 | Premium-Forschungspunkte | 游戏资源 | 自拟 |
 | 时空胶囊 | Zeitkapseln | 游戏资源 | 自拟 |
+| 装饰贝 | Dekomuscheln | 资源 | 自拟 |
 | 好感 | Sympathie | 游戏设定 | 自拟 |
 | 回礼 | Gegengabe | 游戏设定 | 模型知识 |
 | 常驻保留量 | Feste Reserve | 游戏设定 | 自拟 |
@@ -198,3 +199,34 @@
 | 玉兔绿篱 | Hasenhecke | 港口装饰 · 灌木 | 自拟 |
 | 枯山水 | Zengarten | 港口装饰 · 景观 | 模型知识 |
 | 停车场 | Parkplatz | 港口装饰 · 休闲 | 模型知识 |
+| 苹果树 | Apfelbaum | 港口装饰 · 树木 | 模型知识 |
+| 桂花树 | Osmanthus | 港口装饰 · 树木 | 模型知识 |
+| 可可树 | Kakaobaum | 港口装饰 · 树木 | 模型知识 |
+| 樱桃树 | Süßkirsche | 港口装饰 · 树木 | 模型知识 |
+| 栗树 | Esskastanie | 港口装饰 · 树木 | 模型知识 |
+| 砂梨树 | Nashibirne | 港口装饰 · 树木 | 模型知识 |
+| 白桃树 | Pfirsich | 港口装饰 · 树木 | 模型知识 |
+| 蜜柑树 | Satsuma | 港口装饰 · 树木 | 模型知识 |
+| 甜柿树 | Kakibaum | 港口装饰 · 树木 | 模型知识 |
+| 青梅树 | Ume | 港口装饰 · 树木 | 模型知识 |
+| 金柑树 | Kumquat | 港口装饰 · 树木 | 模型知识 |
+| 无花果树 | Feigenbaum | 港口装饰 · 树木 | 模型知识 |
+| 黄金香柚树 | Goldpomelo | 港口装饰 · 树木 | 自拟 |
+| 琥珀枇杷树 | Wollmispel | 港口装饰 · 树木 | 自拟 |
+| 蜜香花梨树 | Quitte | 港口装饰 · 树木 | 自拟 |
+| 蜜香蕉树 | Banane | 港口装饰 · 树木 | 自拟 |
+| 翡翠青柠树 | Limette | 港口装饰 · 树木 | 自拟 |
+| 雪瓤椰子树 | Kokospalme | 港口装饰 · 树木 | 自拟 |
+| 金煌芒果树 | Mangobaum | 港口装饰 · 树木 | 自拟 |
+| 夏威夷果树 | Macadamia | 港口装饰 · 树木 | 模型知识 |
+| 金盏花花坛 | Ringelblume | 港口装饰 · 花草 | 模型知识 |
+| 洋甘菊花坛 | Kamille | 港口装饰 · 花草 | 模型知识 |
+| 紫锥菊花坛 | Sonnenhut | 港口装饰 · 花草 | 模型知识 |
+| 薰衣草花坛 | Lavendelbeet | 港口装饰 · 花草 | 自拟 |
+| 酿酒梨树 | Mostbirne | 港口装饰 · 树木 | 模型知识 |
+| 桑树 | Maulbeere | 港口装饰 · 树木 | 模型知识 |
+| 芍药花坛 | Pfingstrose | 港口装饰 · 花草 | 模型知识 |
+| 红枣树 | Jujube | 港口装饰 · 树木 | 模型知识 |
+| 金银花花坛 | Geißblatt | 港口装饰 · 花草 | 模型知识 |
+| 桔梗花坛 | Ballonblume | 港口装饰 · 花草 | 模型知识 |
+| 苦杏树 | Mandelbaum | 港口装饰 · 树木 | 模型知识 |

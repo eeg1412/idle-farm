@@ -156,18 +156,18 @@ export function coast(lamp:StreetLight) {
   }
   root.add(productionStreetlights(lamp).chunks(56))
   const outerColumn=(plotColumns-1)*plotWidth/2
-  type Access={driveways:Map<string,Apron>,open:Set<number>}
-  let entries=new Map<number,Access>()
+  type Driveways=Map<string,Apron>
+  let entries=new Map<number,Driveways>()
   function createBlock(x:number,z:number,i:number){
     const k=new Kit(),street=new Kit()
     const strip=!!sections[i].strip
     const group=pads(x,z,strip)
-    const access=entries.get(i)
+    const driveways=entries.get(i)
     if(!strip){
       const {left,right}=grassBounds(strip)
       const verge=x+right-vergeWidth/2
       function blocked(direction:number,v:number,radius:number){
-        if(access)for(const entry of access.driveways.values()){
+        if(driveways)for(const entry of driveways.values()){
           if((entry.x-x-boardOffset)*direction!==outerColumn)continue
           // At a north/south corner the outer door joins either end of the
           // side aisle. Only its furniture moves; the curb stays continuous.
@@ -200,7 +200,7 @@ export function coast(lamp:StreetLight) {
         }
       }
     }
-    roads.draw(street,roads.blocks[i],access?.open)
+    roads.draw(street,roads.blocks[i])
     const path=paving(street)
     // Group each block around the same local origin as its pad. This also
     // lets Three discard its furniture outside the light's shadow camera.
@@ -219,26 +219,20 @@ export function coast(lamp:StreetLight) {
     chunks.push(chunk(x+dx*tunnelLength/2,z+dz*tunnelLength/2,()=>paving(hillBricks(site),true)))
   }
   function parking(lots:readonly ParkingLot[]){
-    const next=new Map<number,Access>()
-    function access(i:number){
-      if(!next.has(i))next.set(i,{driveways:new Map(),open:new Set()})
-      return next.get(i)!
-    }
+    // Only the two outer columns of full blocks have street furniture.
+    const next=new Map<number,Driveways>()
     for(const lot of lots){
       const i=sections.findIndex(({x,z,strip})=>
-        Math.abs(x-lot.x)<=outerColumn&&Math.abs(z-lot.z)<=(plotRows(!!strip)-1)*plotWidth/2)
+        !strip&&Math.abs(x-lot.x)===outerColumn&&Math.abs(z-lot.z)<=(plotRows(false)-1)*plotWidth/2)
       if(i<0)continue
-      const entry=apron(lot)
-      if(!sections[i].strip&&Math.abs(lot.x-sections[i].x)===outerColumn)
-        access(i).driveways.set(lot.x+','+lot.z+','+lot.turn,entry)
-      roads.opening(entry,(owner,cell)=>access(owner).open.add(cell))
+      if(!next.has(i))next.set(i,new Map())
+      next.get(i)!.set(lot.x+','+lot.z+','+lot.turn,apron(lot))
     }
     // The scene supplies the complete layout before view(). Invalidate only
     // changed blocks, leaving their reconstruction to normal visibility culling.
     for(const i of new Set([...entries.keys(),...next.keys()])){
       const prev=entries.get(i),after=next.get(i)
-      if(prev&&after&&prev.driveways.size===after.driveways.size&&prev.open.size===after.open.size&&
-        [...prev.driveways.keys()].every(id=>after.driveways.has(id))&&[...prev.open].every(cell=>after.open.has(cell)))continue
+      if(prev&&after&&prev.size===after.size&&[...prev.keys()].every(id=>after.has(id)))continue
       const d=chunks[i]
       if(d.block){release(d.block);d.block=null}
     }

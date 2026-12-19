@@ -159,10 +159,10 @@ function lamps(front:boolean,style:number){
 }
 
 // Two soft lobes on one depth-tested road decal. Local +X follows the steering.
-const beamLength=3.25
-const roadQuad=new T.PlaneGeometry(beamLength,3.5).rotateX(-Math.PI/2)
-function headlights(){
-  const beam=new T.Mesh(roadQuad,new T.ShaderMaterial({
+export const beamLength=3.25,beamWidth=3.5,beamCenter=2.07+beamLength/2
+const roadQuad=new T.PlaneGeometry(beamLength,beamWidth).rotateX(-Math.PI/2)
+function headlights(geometry:T.BufferGeometry){
+  const beam=new T.Mesh(geometry,new T.ShaderMaterial({
     transparent:true,depthWrite:false,blending:T.AdditiveBlending,
     uniforms:{strength:{value:0}},
     vertexShader:`
@@ -181,17 +181,17 @@ function headlights(){
         gl_FragColor=vec4(1.,.76,.38,lobe*falloff*strength);
       }`,
   }))
-  beam.position.set(2.07+beamLength/2,.045,0)
+  beam.position.set(beamCenter,.045,0)
   beam.visible=false
   return beam
 }
 
-export function trafficCar(style:number){
+export function trafficCar(style:number,beamGeometry:T.BufferGeometry=roadQuad){
   const root=new T.Group(),body=new Kit()
   chassis(body,style)
   bodies[style].build(body)
   const rear=axle(style,-1.26),front=axle(style,1.26)
-  const head=lamps(true,style),tail=lamps(false,style),beam=headlights()
+  const head=lamps(true,style),tail=lamps(false,style),beam=headlights(beamGeometry)
   root.add(body.build(),rear,front,head.root,tail.root,beam)
   function update(distance:number,night:number){
     rear.rotation.z=front.rotation.z=-distance/radius

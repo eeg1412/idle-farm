@@ -4,6 +4,8 @@ import {
 } from '../game/world.ts';
 import { marketRate, marketUnitPrice } from '../game/market.ts';
 import { decorationGroups, pendingLines } from '../game/harbor.ts';
+import { decorationUnlocked } from '../game/crop-decorations.ts';
+import { countDecorations, decorationQuote } from '../game/decoration-economy.ts';
 import { orderItemTags } from '../game/orders.ts';
 import { capsuleStep, capsuleUseLimit, capsuleUseOffer, previewCapsuleUse } from '../game/capsules.ts';
 import { autoPlanCounts, autoPlanKinds, autoPlanSettings, planAutoLines } from '../game/auto-plan.ts';
@@ -1570,6 +1572,13 @@ export function drawVarietyChoices(dlg, edit, category, choose) {
   dlg.buildCards(cards, card => choose(card.choice), { focusAt });
 }
 
+// A move or an edit on the same plot reuses that piece even if another is in stock.
+function decorationPrice({ stock, cost }, reuse) {
+  if (reuse) return undefined;
+  if (stock > 0n) return { text: t('harbor.decorStock', { count: compact(stock) }) };
+  return { shells: cost };
+}
+
 export function drawPlotChoices(dlg,plot,returnKind) {
   const waiting = pendingLines(dlg.w);
   const existing = plot && dlg.w.decorations?.find(d => d.x === plot.x && d.z === plot.z);
@@ -1592,9 +1601,30 @@ export function drawPlotChoices(dlg,plot,returnKind) {
       dlg.local.scroll = dlg.local.indexKeyboard = 0;
       dlg.refresh();
     }, {style:'filter', compact:true, sticky:true, size:'touch'});
-    dlg.buildCards(decorationGroups[category].map(kind => ({
-      kind, label:t('harbor.'+kind),
-    })), item => dlg.placeOnMap(item.kind,0n,plot));
+    const placed = countDecorations(dlg.w.decorations);
+    const available = decorationGroups[category].filter(kind => decorationUnlocked(kind, dlg.w.unlocked));
+    dlg.buildCards(available.map(kind => {
+      const quote = decorationQuote(dlg.w, kind, existing ?? null, placed);
+      return { kind, label: t('harbor.' + kind), price: decorationPrice(quote, existing?.kind === kind), cost: quote.cost };
+    }), item => {
+      const world = dlg.currentWorld?.() ?? dlg.w;
+      if (!decorationUnlocked(item.kind, world.unlocked)) {
+        dlg.refresh();
+        return;
+      }
+      const target = plot && world.decorations.find(d => d.x === plot.x && d.z === plot.z);
+      const { cost } = decorationQuote(world, item.kind, target ?? null);
+      if (cost > world.decorationShells) {
+        dlg.float(t('harbor.shellShort'), { tone: 'danger' });
+        return;
+      }
+      // Show the new price before turning a stock or same-plot choice into a purchase.
+      if (cost > item.cost) {
+        dlg.refresh();
+        return;
+      }
+      dlg.placeOnMap(item.kind, cost, plot);
+    });
     dlg.text(t('harbor.decorHint'), {muted:true, fontSize:14});
     return;
   }
@@ -1603,7 +1633,7 @@ export function drawPlotChoices(dlg,plot,returnKind) {
       const title = isWorkshop(kind)?stationName(kind):facilityName(kind);
       const slot = slotAt(dlg.w,kind,index);
       return {
-        label:title+' '+(index+1), price:{text:t('harbor.free')},
+        label:title+' '+(index+1),
         icon:slot.recipe || emptyStationArt[kind] || emptyListIcons[kind],
         onClick:()=>dlg.placeOnMap(kind,0n,plot,index),
       };

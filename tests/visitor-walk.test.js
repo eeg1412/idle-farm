@@ -427,6 +427,55 @@ test('the outward and return paths cross the live lane on the actual white bars'
   assertRoundTripCrossings(trip,destination)
 })
 
+test('losing a destination on the crossing preserves the crossing before returning to the same door', () => {
+  const elapsed = 119, destination = lamp(-16,-114)
+  const trip = visitorWalk({...lot,z:-98,turn:2},1,[destination],43,elapsed)
+  const {left,top,width,data} = roadStudMask()
+  const onRoad = p => data[(Math.floor(p.z)-top)*width+Math.floor(p.x)-left]
+  const [arrival] = visitRange(trip.points,destination)
+  let age = 0
+  while (age<trip.points[arrival].at-elapsed && !onRoad(trip.sample(age))) age += .125
+  assert.ok(onRoad(trip.sample(age)))
+  const live = new Map(), now = elapsed+age
+  assert.ok(trip.needsReplan(now,live))
+  const back = trip.replan(now,live)
+  assert.ok(back && back.duration<trip.duration)
+  assert.equal(back.points[0].at,elapsed)
+  assert.equal(streetDelay(back.points),0)
+  assert.deepEqual(shots(back),[])
+  const landing = trip.points.find(p => p.at>now && !onRoad(p) && trip.sample(p.at-elapsed).y<1e-6)
+  assert.ok(landing)
+  for (let t=age;t<landing.at-elapsed;t+=.125) {
+    const before = trip.sample(t), after = back.sample(t)
+    assert.ok(Math.hypot(before.x-after.x,before.z-after.z,before.y-after.y)<1e-6)
+    assert.ok(after.walking)
+  }
+  const landed = back.sample(landing.at-elapsed)
+  assert.ok(Math.hypot(landed.x-landing.x,landed.z-landing.z,landed.y)<1e-6)
+  const door = trip.points[0], end = back.sample(back.duration)
+  assert.deepEqual([end.x,end.z,end.opacity],[door.x,door.z,0])
+})
+
+test('removing a future stop leaves the current sightseeing and photographs intact', () => {
+  const elapsed = 119.375, places = [lamp(-32,-74),lamp(-40,-74)]
+  const trip = visitorWalk(lot,0,places,7,elapsed)
+  const [current,next] = shots(trip)
+  assert.ok(current && next)
+  const [first,last] = visitRange(trip.points,current)
+  const now = (trip.points[first].at+trip.points[first+1].at)/2
+  const live = new Map([[current.x+','+current.z,{...current}]])
+  assert.ok(trip.needsReplan(now,live))
+  const revised = trip.replan(now,live)
+  assert.ok(revised && revised.duration<trip.duration)
+  assert.equal(revised.needsReplan(now,live),false)
+  assert.deepEqual(shots(revised),[current])
+  assert.equal(streetDelay(revised.points),0)
+  assertReservationMatches(revised,elapsed)
+  for (let t=0;t<trip.points[last].at-elapsed;t+=.125) {
+    assert.deepEqual(revised.sample(t),trip.sample(t))
+  }
+})
+
 test('a long wait for the return crossing never strands the visitor at the kerb', () => {
   // This return used to stop at (-4,-102) from 253.8875 to 257.441909.
   const destination = lamp(-24,-98,3)

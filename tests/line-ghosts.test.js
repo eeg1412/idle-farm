@@ -144,6 +144,7 @@ test('explicit purchases keep other sites and require a current approval, price 
 
 test('removing a site exposes its protected lower layer and invalidates outstanding approvals', () => {
   const world = soldWorld();
+  world.decorationShells = 600n;
   const siteA = site('I', plots[5], 2);
   const siteB = site('P', plots[6], 3);
   const { x, z } = siteA;

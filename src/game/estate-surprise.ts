@@ -10,6 +10,7 @@ export const estateSurpriseCooldownMaxMs = 900_000;
 
 const capsuleAmounts = [30n, 40n, 50n, 60n];
 const researchAmounts = [40n, 50n, 60n, 70n, 80n];
+const shellAmounts = [50n, 100n, 150n];
 const progressDurations = [60_000, 90_000, 120_000];
 const cooldownSecondChoices = BigInt((estateSurpriseCooldownMaxMs - estateSurpriseCooldownMinMs) / 1000 + 1);
 
@@ -93,7 +94,7 @@ export function claimEstateSurprise(world) {
   const runningSlots = runningProductionSlots(world);
   const state = world.estateSurprise;
   const uniformBelow = accountRandom(world.accountSeed, 'estate-surprise', BigInt(state.sequence));
-  const kindRoll = uniformBelow(runningSlots.length ? 3n : 2n);
+  const kindRoll = uniformBelow(runningSlots.length ? 4n : 3n);
 
   let reward;
   if (kindRoll === 0n) {
@@ -104,6 +105,10 @@ export function claimEstateSurprise(world) {
     const amount = researchAmounts[Number(uniformBelow(BigInt(researchAmounts.length)))];
     world.basicResearchPoints = (world.basicResearchPoints ?? 0n) + amount;
     reward = { kind: 'research', amount };
+  } else if (kindRoll === 2n) {
+    const amount = shellAmounts[Number(uniformBelow(BigInt(shellAmounts.length)))];
+    world.decorationShells += amount;
+    reward = { kind: 'shells', amount };
   } else {
     const durationMs = progressDurations[Number(uniformBelow(BigInt(progressDurations.length)))];
     const target = runningSlots[Number(uniformBelow(BigInt(runningSlots.length)))];

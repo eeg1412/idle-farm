@@ -1,7 +1,7 @@
 import { district } from '../game/harbor-land.ts'
 import { carHalfLength as halfLength, carHalfWidth as halfWidth } from './inspection-traffic.ts'
-import { boardWidth, plotWidth, vergeWidth } from './plot-grid.ts'
-import { apron, bayOffset, parkedZ, parkingHeight, type ParkingLot } from './parking-apron.ts'
+import { boardWidth, plotWidth } from './plot-grid.ts'
+import { apron, bayOffset, curbEnd, curbStart, parkedZ, parkingHeight, type ParkingLot } from './parking-apron.ts'
 import { crossings, period, portalX, portalZ, trips } from './traffic-network.ts'
 
 type Point = {x:number,z:number}
@@ -9,19 +9,25 @@ type Pose = Point & {y:number,yaw:number,distance:number}
 type Drive = {duration:number,sample(age:number):Pose,boundaries?:readonly number[]}
 const radius=2.4, cruise=11
 
-// Match trafficCar's two axles and tyre centres. Only a tyre straddling
-// the edge of an actual surface blends levels, over one tyre diameter.
+// Match trafficCar's two axles and tyre centres. Each edge blends over
+// one tyre diameter, including both edges of the narrow curb.
 const wheelRadius=.49,axleOffset=1.26,trackOffset=.986
-const boardEnd=boardWidth/2,roadStart=boardEnd+vergeWidth
-const boardY=parkingHeight(0),grassY=parkingHeight(boardEnd+vergeWidth/2),roadY=parkingHeight(roadStart+1)
+const boardEnd=boardWidth/2
+const boardY=parkingHeight(0),grassY=parkingHeight((boardEnd+curbStart)/2)
+const curbY=parkingHeight(curbStart),roadY=parkingHeight(curbEnd)
+function coverage(v:number,edge:number){
+  const t=Math.max(0,Math.min(1,.5+(v-edge)/(2*wheelRadius)))
+  return t*t*(3-2*t)
+}
 function wheelHeight(u:number,v:number){
-  if(Math.abs(u)>boardEnd||v< -boardEnd||v>=roadStart+wheelRadius)return roadY
+  if(Math.abs(u)>boardEnd||v< -boardEnd||v>=curbEnd+wheelRadius)return roadY
   if(v<=boardEnd-wheelRadius)return boardY
-  if(v>=boardEnd+wheelRadius&&v<=roadStart-wheelRadius)return grassY
-  const onBoard=v<boardEnd+wheelRadius
-  const t=.5+(v-(onBoard?boardEnd:roadStart))/(2*wheelRadius)
-  const blend=t*t*(3-2*t)
-  return onBoard?boardY+(grassY-boardY)*blend:grassY+(roadY-grassY)*blend
+  if(v<boardEnd+wheelRadius)return boardY+(grassY-boardY)*coverage(v,boardEnd)
+  if(v<=curbStart-wheelRadius)return grassY
+  // The tyre spans more than the curb. Only the share between the two
+  // edges rides on top; the rest is supported by grass or pavement.
+  const paved=coverage(v,curbStart),street=coverage(v,curbEnd)
+  return grassY*(1-paved)+curbY*(paved-street)+roadY*street
 }
 
 // Start at the driveway's intersection with its street. The waterfront

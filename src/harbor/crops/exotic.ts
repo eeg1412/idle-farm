@@ -101,7 +101,8 @@ export const exotic: CropBuilder = (k,n,stage,detail,shape) => {
   // plants grow on furrowed soil, every other stud like vegetables. Both LODs
   // and all four stages share the roots.
   const trees = timber || n === 82 || n === 43 || n === 45
-  const roots = trees ? treeRoots : shape === 'square' ? squareBedRoots : bedRoots
+  const roots = trees ? (shape === 'singleTree' ? [[0,0]] : treeRoots)
+    : shape === 'square' ? squareBedRoots : bedRoots
   for (const [x,z] of roots) {
     if (stage === 0 || stage === 1) nursery(k,n,stage,detail,x,z)
     else if (timber || n === 82) tree(k,n,stage,detail,x,z)

@@ -1,4 +1,5 @@
 import catalog from '../content/game-data.json' with { type: 'json' };
+import { cropDecorationKinds, cropDecorations } from './crop-decorations.ts';
 
 export const lineTechKeys = Object.freeze({
   C: 'cropLines', L: 'livestockLines', F: 'fishLines', M: 'miningLines',
@@ -9,7 +10,10 @@ const baseCounts = { C: 2, L: 0, F: 0, M: 0, I: 1, P: 1 };
 const baseLimits = { C: 40, L: 40, F: 40, M: 40, I: 48, P: 32 };
 
 export const decorationGroups = Object.freeze({
-  treesTab: ['cherry', 'maple', 'willow', 'oak', 'pine', 'cypress', 'birch', 'palm', 'bonsai', 'baobab', 'winter'],
+  treesTab: [
+    'cherry', 'maple', 'willow', 'oak', 'pine', 'cypress', 'birch', 'palm', 'bonsai', 'baobab', 'winter',
+    ...cropDecorationKinds('tree'),
+  ],
   shrubsTab: [
     'shrub', 'hedge', 'berries', 'fern', 'groundcover', 'clipped', 'topiary',
     'hydrangea', 'azalea', 'camellia', 'lilac', 'forsythia', 'holly', 'juniper', 'boxSpiral', 'heartHedge', 'rabbitHedge',
@@ -17,6 +21,7 @@ export const decorationGroups = Object.freeze({
   flowersTab: [
     'garden', 'border', 'tulips', 'wildflowers', 'flowerPots', 'trellis', 'waterLilies', 'roseArch', 'pergola',
     'sunflower', 'lavender', 'daisy', 'poppy', 'iris', 'daffodil', 'bluebell', 'pampas', 'succulent', 'orchid',
+    ...cropDecorationKinds('bed'),
   ],
   leisureTab: [
     'bench', 'picnic', 'swing', 'gazebo', 'lamp', 'well',
@@ -40,6 +45,8 @@ export function farmDecorKind(kind): 'C' | 'F' | 'L' | undefined {
 // Keep only the display selection. An empty scene has no optional fields.
 export function decorationChoice(kind, choice, isUnlocked) {
   if (!choice || typeof choice !== 'object' || Array.isArray(choice)) return null;
+  const crop = cropDecorations.get(kind);
+  if (crop && !isUnlocked(crop.id)) return null;
   const { variety, stage } = choice;
   if (variety === undefined && stage === undefined) return {};
   const category = farmDecorKind(kind);

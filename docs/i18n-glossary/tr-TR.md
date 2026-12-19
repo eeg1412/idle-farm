@@ -9,6 +9,7 @@ Türkçe oyun metinlerinde kullanılan adlar ve özel terimler.
 | 庄园 | Çiftlik | Oyun terimi | 自拟 |
 | 金币 | Altın | Para birimi | 模型知识 |
 | 时空胶囊 | Zaman Kapsülü | Kaynak | 自拟 |
+| 装饰贝 | Süs kabuğu | 资源 | 自拟 |
 | 普通研发点 | Araştırma Puanı | Kaynak | 自拟 |
 | 高级研发点 | İleri Araştırma Puanı | Kaynak | 自拟 |
 | 经营改良 | İyileştirmeler | Arayüz | 自拟 |
@@ -213,3 +214,34 @@ Türkçe oyun metinlerinde kullanılan adlar ve özel terimler.
 | 玉兔绿篱 | Tavşan çit | 港口装饰 · 灌木 | 自拟 |
 | 枯山水 | Zen bahçesi | 港口装饰 · 景观 | 模型知识 |
 | 停车场 | Otopark | 港口装饰 · 休闲 | 模型知识 |
+| 苹果树 | Elma ağacı | 港口装饰 · 树木 | 模型知识 |
+| 桂花树 | Osmanthus | 港口装饰 · 树木 | 模型知识 |
+| 可可树 | Kakao | 港口装饰 · 树木 | 模型知识 |
+| 樱桃树 | Al kiraz | 港口装饰 · 树木 | 模型知识 |
+| 栗树 | Kestane | 港口装饰 · 树木 | 模型知识 |
+| 砂梨树 | Asya armudu | 港口装饰 · 树木 | 模型知识 |
+| 白桃树 | Şeftali | 港口装饰 · 树木 | 模型知识 |
+| 蜜柑树 | Mandalina | 港口装饰 · 树木 | 模型知识 |
+| 甜柿树 | Trabzon hurması | 港口装饰 · 树木 | 模型知识 |
+| 青梅树 | Yeşil ume | 港口装饰 · 树木 | 模型知识 |
+| 金柑树 | Kamkat | 港口装饰 · 树木 | 模型知识 |
+| 无花果树 | İncir | 港口装饰 · 树木 | 模型知识 |
+| 黄金香柚树 | Altın yuzu | 港口装饰 · 树木 | 自拟 |
+| 琥珀枇杷树 | Yenidünya | 港口装饰 · 树木 | 自拟 |
+| 蜜香花梨树 | Çin ayvası | 港口装饰 · 树木 | 自拟 |
+| 蜜香蕉树 | Bal muzu | 港口装饰 · 树木 | 自拟 |
+| 翡翠青柠树 | Misket limonu | 港口装饰 · 树木 | 自拟 |
+| 雪瓤椰子树 | Hindistan cevizi | 港口装饰 · 树木 | 自拟 |
+| 金煌芒果树 | Mango | 港口装饰 · 树木 | 自拟 |
+| 夏威夷果树 | Makademya | 港口装饰 · 树木 | 模型知识 |
+| 金盏花花坛 | Aynısefa | 港口装饰 · 花草 | 模型知识 |
+| 洋甘菊花坛 | Mayıs papatyası | 港口装饰 · 花草 | 模型知识 |
+| 紫锥菊花坛 | Ekinezya | 港口装饰 · 花草 | 模型知识 |
+| 薰衣草花坛 | Lavantalık | 港口装饰 · 花草 | 自拟 |
+| 酿酒梨树 | Şaraplık armut | 港口装饰 · 树木 | 模型知识 |
+| 桑树 | Dut ağacı | 港口装饰 · 树木 | 模型知识 |
+| 芍药花坛 | Şakayık | 港口装饰 · 花草 | 模型知识 |
+| 红枣树 | Hünnap | 港口装饰 · 树木 | 模型知识 |
+| 金银花花坛 | Hanımeli | 港口装饰 · 花草 | 模型知识 |
+| 桔梗花坛 | Balon çiçeği | 港口装饰 · 花草 | 模型知识 |
+| 苦杏树 | Acı badem | 港口装饰 · 树木 | 模型知识 |

@@ -30,6 +30,7 @@
 | 角色管理 | Personagens | 页面 | 自拟 |
 | 金币 | moedas | 账号资源 | 自拟 |
 | 时空胶囊 | cápsulas do tempo | 账号资源 | 自拟 |
+| 装饰贝 | Conchas decorativas | 资源 | 自拟 |
 | 普通研发点 | pontos de pesquisa básicos | 账号资源 | 自拟 |
 | 高级研发点 | pontos de pesquisa avançados | 账号资源 | 自拟 |
 | 好感 | afinidade | 角色数值 | 自拟 |
@@ -377,3 +378,34 @@
 | 玉兔绿篱 | Buxo coelho | 港口装饰 · 灌木 | 自拟 |
 | 枯山水 | Jardim zen | 港口装饰 · 景观 | 模型知识 |
 | 停车场 | Estac.（Estacionamento） | 港口装饰 · 休闲 | 模型知识 |
+| 苹果树 | Macieira | 港口装饰 · 树木 | 模型知识 |
+| 桂花树 | Osmanto | 港口装饰 · 树木 | 模型知识 |
+| 可可树 | Cacaueiro | 港口装饰 · 树木 | 模型知识 |
+| 樱桃树 | Cerejas | 港口装饰 · 树木 | 模型知识 |
+| 栗树 | Castanheira | 港口装饰 · 树木 | 模型知识 |
+| 砂梨树 | Pera nashi | 港口装饰 · 树木 | 模型知识 |
+| 白桃树 | Pessegueiro | 港口装饰 · 树木 | 模型知识 |
+| 蜜柑树 | Satsuma | 港口装饰 · 树木 | 模型知识 |
+| 甜柿树 | Caquizeiro | 港口装饰 · 树木 | 模型知识 |
+| 青梅树 | Ume | 港口装饰 · 树木 | 模型知识 |
+| 金柑树 | Kumquat | 港口装饰 · 树木 | 模型知识 |
+| 无花果树 | Figueira | 港口装饰 · 树木 | 模型知识 |
+| 黄金香柚树 | Yuzu | 港口装饰 · 树木 | 自拟 |
+| 琥珀枇杷树 | Nespereira | 港口装饰 · 树木 | 自拟 |
+| 蜜香花梨树 | Marmeleiro | 港口装饰 · 树木 | 自拟 |
+| 蜜香蕉树 | Bananeira | 港口装饰 · 树木 | 自拟 |
+| 翡翠青柠树 | Limoeiro | 港口装饰 · 树木 | 自拟 |
+| 雪瓤椰子树 | Coqueiro | 港口装饰 · 树木 | 自拟 |
+| 金煌芒果树 | Mangueira | 港口装饰 · 树木 | 自拟 |
+| 夏威夷果树 | Macadâmia | 港口装饰 · 树木 | 模型知识 |
+| 金盏花花坛 | Calêndula | 港口装饰 · 花草 | 模型知识 |
+| 洋甘菊花坛 | Camomila | 港口装饰 · 花草 | 模型知识 |
+| 紫锥菊花坛 | Equinácea | 港口装饰 · 花草 | 模型知识 |
+| 薰衣草花坛 | Lavandas | 港口装饰 · 花草 | 自拟 |
+| 酿酒梨树 | Pera de cidra | 港口装饰 · 树木 | 模型知识 |
+| 桑树 | Amoreira | 港口装饰 · 树木 | 模型知识 |
+| 芍药花坛 | Peônias | 港口装饰 · 花草 | 模型知识 |
+| 红枣树 | Jujubeira | 港口装饰 · 树木 | 模型知识 |
+| 金银花花坛 | Madressilva | 港口装饰 · 花草 | 模型知识 |
+| 桔梗花坛 | Platicodonte | 港口装饰 · 花草 | 模型知识 |
+| 苦杏树 | Amendoeira | 港口装饰 · 树木 | 模型知识 |

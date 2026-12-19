@@ -610,7 +610,7 @@ async function initialize(recovery?) {
   }
 }
 
-function feedback(name, args, revenueBefore, after, actionResult, researchBefore, capsulesBefore) {
+function feedback(name, args, revenueBefore, after, actionResult, researchBefore, capsulesBefore, shellsBefore) {
   if (__DEV_TEST_MODE__ && name === 'grantDevelopmentTools') {
     return { toast: t('boot.toast.developmentGranted'), sound: 'success' };
   }
@@ -654,6 +654,7 @@ function feedback(name, args, revenueBefore, after, actionResult, researchBefore
   if (name === 'deliverOrder' || name === 'deliverOfferedOrder') {
     const items = rewardItems([['coin', after.stats.revenue - revenueBefore],
       ['research-point-basic', after.basicResearchPoints - researchBefore],
+      ['decoration-shell', after.decorationShells - shellsBefore],
       ['time-capsule', (after.capsules ?? 0n) - capsulesBefore]]);
     const delivered = t('boot.toast.delivered');
     return { toast: items.length ? { text: delivered, rewards: [{ label: t('boot.toast.orderRewards'), items }] } : delivered,
@@ -685,11 +686,11 @@ function applyAction(name, draft, args, wallAt) {
     return claimEstateSurprise(draft);
   }
   if (Object.hasOwn(orderActions, name)) {
-    const [shown, expectedResearch] = args;
+    const [shown, expectedReward] = args;
     const order = draft.orders.active.find((entry) => entry.id === shown?.id);
     if (!order || order.status !== shown.status || order.item !== shown.item ||
-        order.count !== shown.count || order.reward !== shown.reward) return false;
-    return orderActions[name](draft, order.id, expectedResearch);
+        order.count !== shown.count || order.reward !== shown.reward || order.shellReward !== shown.shellReward) return false;
+    return orderActions[name](draft, order.id, expectedReward);
   }
   return name === 'sellFarm' ? actions[name](draft, ...args, wallAt) : actions[name](draft, ...args);
 }
@@ -714,10 +715,11 @@ function dispatch(name, ...args) {
       if (!Object.hasOwn(actions, name)) return { ok: false };
       const draft = structuredClone(world);
       const anchor = foreground(draft, true, anchorAt, wallAt);
-      // Feedback reads only the revenue, basic research points and capsules before the action; a BigInt needs no copy.
+      // Snapshot reward balances before the action, separately from later task rewards.
       const revenueBefore = draft.stats.revenue;
       const researchBefore = draft.basicResearchPoints;
       const capsulesBefore = draft.capsules ?? 0n;
+      const shellsBefore = draft.decorationShells;
       const actionResult = applyAction(name, draft, args, wallAt);
       if (actionResult === false || name === 'claimEstateSurprise' && !actionResult.ok) {
         settleProduction(draft);
@@ -743,7 +745,7 @@ function dispatch(name, ...args) {
       // Arrangements, levels and technology only change through actions; keep order size caps current.
       recordOrderCapacity(draft);
       // Snapshot the action's gains before commit credits any task, daily or achievement rewards.
-      const result = feedback(name, args, revenueBefore, draft, actionResult, researchBefore, capsulesBefore);
+      const result = feedback(name, args, revenueBefore, draft, actionResult, researchBefore, capsulesBefore, shellsBefore);
       const toast = await commit(draft, anchor);
       if (name === 'sellFarm') {
         clearProductionAmbience();

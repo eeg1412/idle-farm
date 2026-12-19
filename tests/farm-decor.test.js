@@ -12,6 +12,7 @@ const empty = kind => ({ kind, x, z, turn: 0 });
 function farm() {
   const world = newWorld(0);
   world.decorations = [];
+  world.decorationOwned = { farmField: 1n, farmPond: 1n, farmRanch: 1n, pond: 1n, bench: 1n };
   return world;
 }
 

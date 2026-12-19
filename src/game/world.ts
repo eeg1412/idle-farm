@@ -4,6 +4,7 @@ import { appraisalMultiplierBasisPoints, delegationMilliseconds, discount, facil
 import { coinScale } from './coin-scale.ts';
 import { achievementStatKeys, recordAchievementStat, recordDailyEvent } from './daily-task-pool.ts';
 import { synchronizeDailyTasks } from './daily-tasks.ts';
+import { countDecorations } from './decoration-economy.ts';
 import { deferEstateSurprise, newEstateSurprise } from './estate-surprise.ts';
 import { expeditionStatus, newExpedition, resetExpeditionRun, synchronizeExpedition } from './expedition.ts';
 import { localCalendarDay, marketRate, marketUnitPrice, synchronizeMarket } from './market.ts';
@@ -352,9 +353,10 @@ function makeBatch(world, id, amount, wallAt) {
 
 export function newWorld(now = 0, accountSeed = now.toString(16).padStart(32, '0')) {
   const day = localCalendarDay(now);
+  const decorations = parkDecorations();
   const world = {
     schemaVersion: worldSchemaVersion, harborLayout: 3, revision: 0, clockMs: 0, wallAnchorMs: now, coins: startingCoins,
-    decorations: parkDecorations(),
+    decorations, decorationShells: 0n, decorationOwned: countDecorations(decorations),
     inventory: {}, reserves: {}, unlocked: [...catalog.initial], quality: {}, tech: {},
     researchPoints: 0n, basicResearchPoints: 0n,
     accountSeed, qualityDraws: 0n, market: null, newItemBoosts: {}, merchant: newMerchant(day), expedition: newExpedition(day),

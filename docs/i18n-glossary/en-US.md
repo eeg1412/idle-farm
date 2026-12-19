@@ -12,6 +12,7 @@
 | 大地图 | Map | 游戏术语 | 自拟 |
 | 金币 | Coins | 游戏术语 | 自拟 |
 | 时空胶囊 | Time Capsules | 游戏术语 | 自拟 |
+| 装饰贝 | Decor Shells | 资源 | 自拟 |
 | 普通研发点 | Research Points | 游戏术语 | 自拟 |
 | 高级研发点 | Advanced Research Points | 游戏术语 | 自拟 |
 | 田地 | Field | 游戏术语 | 自拟 |
@@ -415,3 +416,34 @@
 | 玉兔绿篱 | Bunny hedge | 港口装饰 · 灌木 | 自拟 |
 | 枯山水 | Zen garden | 港口装饰 · 景观 | 模型知识 |
 | 停车场 | Parking | 港口装饰 · 休闲 | 模型知识 |
+| 苹果树 | Apple tree | 港口装饰 · 树木 | 模型知识 |
+| 桂花树 | Osmanthus | 港口装饰 · 树木 | 模型知识 |
+| 可可树 | Cacao tree | 港口装饰 · 树木 | 模型知识 |
+| 樱桃树 | Red cherry | 港口装饰 · 树木 | 模型知识 |
+| 栗树 | Chestnut | 港口装饰 · 树木 | 模型知识 |
+| 砂梨树 | Asian pear | 港口装饰 · 树木 | 模型知识 |
+| 白桃树 | Peach tree | 港口装饰 · 树木 | 模型知识 |
+| 蜜柑树 | Satsuma | 港口装饰 · 树木 | 模型知识 |
+| 甜柿树 | Persimmon | 港口装饰 · 树木 | 模型知识 |
+| 青梅树 | Ume tree | 港口装饰 · 树木 | 模型知识 |
+| 金柑树 | Kumquat | 港口装饰 · 树木 | 模型知识 |
+| 无花果树 | Fig tree | 港口装饰 · 树木 | 模型知识 |
+| 黄金香柚树 | Yuzu tree | 港口装饰 · 树木 | 自拟 |
+| 琥珀枇杷树 | Loquat | 港口装饰 · 树木 | 自拟 |
+| 蜜香花梨树 | Quince | 港口装饰 · 树木 | 自拟 |
+| 蜜香蕉树 | Banana | 港口装饰 · 树木 | 自拟 |
+| 翡翠青柠树 | Lime tree | 港口装饰 · 树木 | 自拟 |
+| 雪瓤椰子树 | Coconut | 港口装饰 · 树木 | 自拟 |
+| 金煌芒果树 | Mango tree | 港口装饰 · 树木 | 自拟 |
+| 夏威夷果树 | Macadamia | 港口装饰 · 树木 | 模型知识 |
+| 金盏花花坛 | Calendula | 港口装饰 · 花草 | 模型知识 |
+| 洋甘菊花坛 | Chamomile | 港口装饰 · 花草 | 模型知识 |
+| 紫锥菊花坛 | Echinacea | 港口装饰 · 花草 | 模型知识 |
+| 薰衣草花坛 | Lavender bed | 港口装饰 · 花草 | 自拟 |
+| 酿酒梨树 | Perry pear | 港口装饰 · 树木 | 模型知识 |
+| 桑树 | Mulberry | 港口装饰 · 树木 | 模型知识 |
+| 芍药花坛 | Peony bed | 港口装饰 · 花草 | 模型知识 |
+| 红枣树 | Jujube | 港口装饰 · 树木 | 模型知识 |
+| 金银花花坛 | Honeysuckle | 港口装饰 · 花草 | 模型知识 |
+| 桔梗花坛 | Balloon flower | 港口装饰 · 花草 | 模型知识 |
+| 苦杏树 | Almond | 港口装饰 · 树木 | 模型知识 |

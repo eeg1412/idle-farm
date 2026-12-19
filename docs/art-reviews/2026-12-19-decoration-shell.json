@@ -1,0 +1,16 @@
+{
+  "id": "decoration-shell",
+  "source": {
+    "path": "assets/source/ui-icons/raw/decoration-shell.png",
+    "sha256": "aee0e9c634f985ec8e5e6d75d4eca66981e96aeccd9e5c36e67f7c01026e7710"
+  },
+  "output": {
+    "path": "public/ui-icons/decoration-shell.webp",
+    "sha256": "ba1d78f5b89873df2d8c8f001073c7bae643e14d778a2882e7ff017"
+  },
+  "evidence": {
+    "path": "assets/source/ui-icons/reviews/decoration-shell.png",
+    "sha256": "8f18688647059911019b768085bba92f883190195fffa946809d9423e16dec04",
+    "note": "证据图仅本地保存"
+  }
+}

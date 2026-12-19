@@ -4,6 +4,7 @@ import { coastalPlots } from '../src/game/harbor-land.ts'
 import { parkingTurns } from '../src/game/parking.ts'
 import { parkingDrive, nextDriveTime } from '../src/harbor/parking-drive.ts'
 import { bayOffset, parkedZ } from '../src/harbor/parking-apron.ts'
+import { curb, curbTop } from '../src/harbor/production-roads.ts'
 import { carHalfLength, carHalfWidth } from '../src/harbor/inspection-traffic.ts'
 import { crossings, period, portalX, portalZ, trips } from '../src/harbor/traffic-network.ts'
 
@@ -20,9 +21,32 @@ const lots=[
   {x:104,z:20,turn:1}
 ]
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,`${a} != ${b}`)
+const edge=5.5,r=.49,axle=1.26,track=.986
+// Integrate the centre-weighted contact patch 3/4 (1-x²) over the part
+// of a tyre beyond a surface boundary, using tyre radii as units.
+function share(v,boundary){
+  const x=Math.min(1,Math.max(-1,(v-boundary)/r))
+  return .5+.75*x-.25*x**3
+}
+function streetHeight(v){
+  const road=share(v,edge+curb)
+  return curbTop*(share(v,edge)-road)+.025*road
+}
+function checkRoadHeight(p,u,v,yaw){
+  // A car turning near the entrance can reach the curb with one tyre
+  // even when its centre has already reached the street centreline.
+  const c=Math.cos(yaw),s=Math.sin(yaw)
+  let sum=0
+  for(const x of [-axle,axle])for(const z of [-track,track]){
+    const across=u+c*x+s*z,along=v-s*x+c*z
+    sum+=Math.abs(across)<=3.5&&along<edge+curb+r?streetHeight(along):.025
+  }
+  close(p.y,sum/4)
+}
 
 test('parking drives connect covered tunnels and both bays with a stationary gear change',()=>{
-  for(const lot of lots)for(const bay of [0,1]){
+  const approaches=[...lots,{x:160,z:-154,turn:1},{x:-104,z:-98,turn:3}]
+  for(const lot of approaches)for(const bay of [0,1]){
     const arrival=parkingDrive(lot,bay,false),departure=parkingDrive(lot,bay,true)
     const a=lot.turn*Math.PI/2,u=bayOffset(bay)
     close(u,bay?1.375:-1.375)
@@ -59,6 +83,7 @@ test('parking drives connect covered tunnels and both bays with a stationary gea
         assert.ok(Math.abs(p.y-prev.y)<.04)
         const u=(p.x-lot.x-.5)*Math.cos(a)-(p.z-lot.z-.5)*Math.sin(a)
         const v=(p.x-lot.x-.5)*Math.sin(a)+(p.z-lot.z-.5)*Math.cos(a)
+        if(Math.abs(u)>6||v>=7.5-1e-6)checkRoadHeight(p,u,v,p.yaw-a)
         if(Math.abs(u)<3.5&&Math.abs(v-3.5)<.1){
           // One axle is on the parking board, the other on bare grass.
           close(p.y,.11)
@@ -76,6 +101,29 @@ test('parking drives connect covered tunnels and both bays with a stationary gea
       }
       assert.ok(straddledEdge&&crossedGrass)
       assert.equal(shifted,drive===departure)
+    }
+  }
+})
+
+test('both bays cross the intact curb in either direction on all four headings',()=>{
+  for(const lot of lots)for(const bay of [0,1])for(const outbound of [false,true]){
+    const drive=parkingDrive(lot,bay,outbound),a=lot.turn*Math.PI/2
+    // On the straight nearest the bay, locate the street-facing axle by
+    // position so both manoeuvres are checked independently of their speeds.
+    function sampleAt(v){
+      let lo=outbound?0:drive.boundaries.at(-2),hi=outbound?drive.boundaries[0]:drive.duration
+      for(let i=0;i<40;i++){
+        const mid=(lo+hi)/2,p=drive.sample(mid)
+        const wheel=(p.x-lot.x-.5)*Math.sin(a)+(p.z-lot.z-.5)*Math.cos(a)+axle
+        if((wheel<v)===outbound)lo=mid
+        else hi=mid
+      }
+      return drive.sample(hi).y
+    }
+    for(const v of [edge-r,edge-r/2,edge,edge+curb/2,edge+curb,edge+curb+r/2,edge+curb+r]){
+      // The other axle is still on the board or blending onto grass.
+      const other=.22*(1-share(v-2*axle,3.5))
+      close(sampleAt(v),(streetHeight(v)+other)/2)
     }
   }
 })

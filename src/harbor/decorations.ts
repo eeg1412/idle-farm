@@ -1,6 +1,10 @@
 import { Group } from 'three'
+import crops from '../content/harbor-crops.json' with { type: 'json' }
+import { cropDecorations } from '../game/crop-decorations.ts'
 import { farmDecorKind } from '../game/harbor.ts'
 import { Kit, release } from './bricks'
+import { cropBuilder } from './crops/catalog'
+import { planted } from './crops/parts'
 import { farmDecoration } from './farm-decor'
 import { lawnLamp, type LampView } from './line-light'
 import { boardEdge, plotWidth } from './plot-grid'
@@ -31,14 +35,33 @@ function bloom(k: Kit, x: number, y: number, z: number, color: number) {
   k.cyl(x, y - .07, z + .04, .19, .29, color === gold ? 0xef7915 : gold, .19, 0, tilt)
 }
 
-function garden(k: Kit) {
-  k.tile(0, .4, 0, 5, 5, wood)
-  k.tile(0, .8, 0, 3, 3, soil, .24)
+function gardenBorder(k: Kit, edge: number) {
+  const outer = edge*2+1, inner = outer-2
+  k.tile(0, .4, 0, outer, outer, wood)
+  k.tile(0, .8, 0, inner, inner, soil, .24)
   for (const s of sides) {
-    k.tile(0, .8, s * 2, 5, 1, cream)
-    k.tile(s * 2, .8, 0, 1, 3, cream)
-    for (const t of sides) k.stud(s * 2, 1.18, t * 2, cream)
+    k.tile(0, .8, s * edge, outer, 1, cream)
+    k.tile(s * edge, .8, 0, 1, inner, cream)
+    for (const t of sides) k.stud(s * edge, 1.18, t * edge, cream)
   }
+}
+
+function cropDecoration(k: Kit, id: string, type: 'tree' | 'bed') {
+  if (!Object.hasOwn(crops,id)) throw new Error(`Missing harbor crop registration ${id}`)
+  const n = Number(id.slice(1)), build = cropBuilder(n)
+  const tree = type === 'tree'
+  if (tree) k.cyl(0,.4,0,.9,.19,soil,.84)
+  else gardenBorder(k,boardEdge)
+  // Pose 4 is the mature crop. Fit the complete square planting, including
+  // the honeysuckle trellises, inside the five-stud opening in the rim.
+  planted(k,0,0,tree ? 1 : .8,plants => {
+    build(plants,n,4,true,tree ? 'singleTree' : 'square')
+    if (!plants.parts.size) throw new Error(`Empty crop decoration ${id}`)
+  },tree ? .59 : 1.03)
+}
+
+function garden(k: Kit) {
+  gardenBorder(k,2)
   for (const [x,z,color] of [[-1,-1,pink],[0,-1,gold],[1,-1,red],[-1,0,cream],[1,0,pink],[-1,1,red],[1,1,gold]]) {
     const h = 1.21 - .42*z + .14*x
     k.cyl(x,1.03,z,.32,.14,leaf)
@@ -218,6 +241,11 @@ export function decorationModel(kind: string, joins = 0, choice: DecorationChoic
       parkLandscape(k,kind); break
     case 'garden': garden(k); break
     default: {
+      const crop = cropDecorations.get(kind)
+      if (crop) {
+        cropDecoration(k,crop.id,crop.type)
+        break
+      }
       const draw = parkModels.get(kind)
       if (draw) draw(k)
       else townDecoration(k, kind)

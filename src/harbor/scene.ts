@@ -37,6 +37,7 @@ export {addresses}
 type Ornament=DecorationChoice & {kind:string,x:number,z:number,turn:number}
 type OrnamentModel=DecorationChoice & ReturnType<typeof decorationModel> & {kind:string,joins:number}
 const emptyOrnaments:Ornament[]=[]
+const drivewayKey=({x,z,turn}:Ornament)=>x+','+z+','+turn
 const sameChoice=(a:DecorationChoice,b:DecorationChoice)=>a.variety===b.variety&&a.stage===b.stage
 const clamp=T.MathUtils.clamp, half=Math.PI/2
 const amber=new T.Color(0xff9b50),nightSun=new T.Color(0xa8beff)
@@ -64,6 +65,7 @@ export class Harbor {
  cars=traffic()
  private passages=new PassageBook()
  private visits=new ParkingVisits(Math.random,this.passages)
+ private heldDriveways=new Map<string,Ornament>()
  fx=life()
  crew=townspeople(addresses,this.passages)
  flight=new HarborFlight((x,y,z)=>this.project(x,y,z))
@@ -118,6 +120,10 @@ export class Harbor {
  ghost:any
  current:any
  private get placementEdit(){return this.current?.ghostSelection?null:this.current}
+ private get selectedParking(){
+  const edit=this.placementEdit
+  return edit?.decor&&edit.kind==='parking'?edit.origin:undefined
+ }
  flag=true
  contextLost=false
  private frameProbe=harborFrameProbe(this.renderer)
@@ -330,13 +336,18 @@ export class Harbor {
   this.lineGhosts.cover(occupied)
   if(edit)occupied.add(edit.x+','+edit.z)
   if(edit?.decor&&edit.origin)occupied.add(edit.origin.x+','+edit.origin.z)
-  // Visits and driveway cutouts belong to the whole layout. Camera culling
+  // Visits and street furniture clearance at side doors use the full layout. Camera culling
   // only changes which models are baked, never a trip already under way.
   if(this.layoutDirty){
    const exposed=this.ornaments.filter(d=>!occupied.has(d.x+','+d.z))
    const lots=exposed.filter(d=>d.kind==='parking')
-   this.visits.index(lots,exposed)
-   this.land.parking(lots)
+   const selected=this.selectedParking
+   this.visits.index(lots,exposed,selected)
+   // A move can finish before its visitors fade. A restored lot covers its own approach.
+   const held=this.heldDriveways
+   if(selected&&this.visits.selectionOpacity(selected)>0)held.set(drivewayKey(selected),selected)
+   if(held.size)for(const lot of lots)held.delete(drivewayKey(lot))
+   this.land.parking(held.size?[...lots,...held.values()]:lots)
   }
   const connections=pathConnections(this.ornaments,occupied)
   for(const item of this.ornaments){
@@ -576,7 +587,10 @@ export class Harbor {
   const working=this.production.tick(this.worldRef,time,clock,n)
   if(this.placement){
    if(this.ghost.animate&&this.inAnimalView(this.ghost.root))this.ghost.animate(time)
-   this.placement.tick(time)
+   const origin=this.selectedParking
+   const opacity=origin?this.visits.selectionOpacity(origin):0
+   const atOrigin=origin&&this.current.x===origin.x&&this.current.z===origin.z
+   this.placement.tick(time,atOrigin?(1-opacity)**4:1)
    if(this.ghost.root.userData.workLamp)previewLamp(this.ghost.root)
   }
   else if(this.ghost){
@@ -591,6 +605,16 @@ export class Harbor {
   const moving=working||walking||!!this.ghost||this.activeOrnaments.length>0||this.flight.root.visible||this.visibleBuildings.length>0||this.cz+2*c.top>24
   this.backdrop.draw(c,now,this.cx,this.cz,this.bg,driving||visiting?'traffic':moving?'adaptive':'idle',this.averageFrame,
     this.crew.lantern(),this.visits.flashes)
+  // Invalidate after draw so the next prepare can rebuild the affected street blocks.
+  const held=this.heldDriveways
+  if(held.size){
+   const count=held.size
+   for(const [key,lot] of held)if(!this.visits.selectionOpacity(lot))held.delete(key)
+   if(held.size!==count){
+    this.layoutDirty=true
+    this.backdrop.invalidate()
+   }
+  }
   this.frameProbe.end(performance.now())
   return true
  }

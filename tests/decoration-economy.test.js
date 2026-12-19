@@ -1,0 +1,201 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { cropDecorations } from '../src/game/crop-decorations.ts';
+import { decorationPrices, decorationQuote } from '../src/game/decoration-economy.ts';
+import { decorationGroups, decorationKinds, placeBrick, placeDecoration, plots } from '../src/game/harbor.ts';
+import { farmSaleOffer, newWorld, sellFarm } from '../src/game/world.ts';
+import { decodeWorldRecord, encodeWorldRecord } from '../src/platform/world-save.ts';
+
+const [a, b, c] = plots.slice(4, 7);
+const reload = world => decodeWorldRecord(encodeWorldRecord(world));
+const place = (world, kind, plot, cost, target = null, turn = 0) =>
+  placeDecoration(world, kind, plot.x, plot.z, turn, null, null, undefined, { cost, target });
+
+test('all decorations charge their own price for the first additional piece', () => {
+  const tiers = [
+    [100n, 'path crossroads shrub hedge berries fern groundcover holly juniper tulips wildflowers sunflower lavender daisy poppy iris daffodil bluebell pampas orchid'],
+    [150n, 'garden border flowerPots succulent clipped topiary hydrangea azalea camellia lilac forsythia boxSpiral heartHedge rabbitHedge'],
+    [200n, 'cherry maple willow oak pine cypress birch palm bonsai baobab winter'],
+    [300n, 'bench picnic swing lamp hammock sunLounger teaTable chessTable slide seesaw sandbox tent bikeRack telescope'],
+    [500n, 'trellis waterLilies roseArch pergola gazebo well pond bridge rockery statue waterwheel sundial birdbath zenGarden stonePagoda anchor bellTower sailboat'],
+    [800n, 'fountain windmill lighthouse cascade'],
+    [1000n, 'parking farmField farmPond farmRanch'],
+  ];
+  const entries = tiers.flatMap(([price, names]) => names.split(' ').map(kind => [kind, price]));
+  assert.equal(entries.length, 85);
+  const trees = 'C05 C08 C09 C11 C12 C23 C24 C25 C26 C27 C28 C29 C30 C31 C32 C43 C44 C45 C46 C49 C67 C68 C83 C87'.split(' ');
+  const beds = 'C53 C62 C64 C65 C77 C85 C86'.split(' ');
+  assert.equal(cropDecorations.size, trees.length + beds.length);
+  for (const [ids, type, tab, price] of [[trees, 'tree', 'treesTab', 200n], [beds, 'bed', 'flowersTab', 150n]]) {
+    assert.deepEqual(decorationGroups[tab].slice(-ids.length), ids.map(id => 'crop' + id));
+    for (const id of ids) {
+      const kind = 'crop' + id;
+      assert.deepEqual(cropDecorations.get(kind), { id, type });
+      entries.push([kind, price]);
+    }
+  }
+  assert.deepEqual(entries.map(([id]) => id).sort(), [...decorationKinds].sort());
+  assert.deepEqual(decorationPrices, Object.fromEntries(entries));
+  const world = newWorld(0);
+  assert.equal(world.decorationShells, 0n);
+  const initial = structuredClone(world.decorationOwned);
+  const plot = { x: 48, z: -82 }; // Also permits parking facing the adjacent road.
+  for (const [kind, price] of entries) {
+    const preset = BigInt(world.decorations.filter(d => d.kind === kind).length);
+    assert.equal(initial[kind] ?? 0n, preset, kind);
+    assert.deepEqual(decorationQuote(world, kind), { cost: price, stock: 0n }, kind);
+    world.decorationShells = price;
+    const crop = cropDecorations.get(kind);
+    if (crop) {
+      assert.equal(preset, 0n);
+      const locked = structuredClone(world);
+      assert.equal(place(world, kind, plot, price, null, 1), false, kind);
+      assert.deepEqual(world, locked);
+      world.unlocked.push(crop.id);
+    }
+    assert.ok(place(world, kind, plot, price, null, 1), kind);
+    assert.equal(world.decorationShells, 0n);
+    assert.equal(world.decorationOwned[kind], preset + 1n);
+    assert.ok(place(world, null, plot, 0n, world.decorations.at(-1)));
+    assert.deepEqual(decorationQuote(world, kind), { cost: 0n, stock: 1n });
+    assert.equal(world.decorationShells, 0n);
+  }
+  assert.deepEqual(reload(world), world);
+});
+
+test('crop styles reject locked stock, locked placements and farm field overrides', () => {
+  for (const id of ['C05', 'C08', 'C53']) {
+    const kind = 'crop' + id;
+    const world = newWorld(0);
+    world.decorationShells = 200n;
+    const record = encodeWorldRecord(world);
+    const placement = { kind, ...a, turn: 0 };
+    assert.throws(() => decodeWorldRecord({ ...record, decorationOwned: { ...record.decorationOwned, [kind]: '1' } }),
+      { code: 'corrupt-transfer' });
+    // Omit ownership so only the placement itself can reject the record.
+    delete record.decorationOwned;
+    assert.throws(() => decodeWorldRecord({ ...record, decorations: [placement] }), { code: 'corrupt-transfer' });
+    world.unlocked.push(id);
+    const before = structuredClone(world);
+    for (const choice of [{ stage: 0 }, { variety: id }, { variety: id, stage: 3 }]) {
+      assert.equal(placeDecoration(world, kind, a.x, a.z, 0, null, null, choice), false);
+      assert.throws(() => decodeWorldRecord({ ...record, unlocked: world.unlocked, decorations: [{ ...placement, ...choice }] }),
+        { code: 'corrupt-transfer' });
+    }
+    assert.deepEqual(world, before);
+  }
+});
+
+test('crop styles retain separate placed and stored copies through a sale and reload', () => {
+  const world = newWorld(0);
+  world.legacyGuideCompleted = true;
+  world.unlocked.push('C08', 'C53');
+  world.decorationShells = 350n;
+  assert.ok(place(world, 'cropC08', a, 200n));
+  assert.ok(place(world, 'cropC53', a, 150n, world.decorations.at(-1), 2));
+  assert.ok(sellFarm(world, farmSaleOffer(world)));
+  const sold = reload(world);
+  assert.deepEqual(sold.decorations.at(-1), { kind: 'cropC53', ...a, turn: 2 });
+  assert.deepEqual(decorationQuote(sold, 'cropC08'), { stock: 1n, cost: 0n });
+  assert.deepEqual(decorationQuote(sold, 'cropC53'), { stock: 0n, cost: 150n });
+  assert.ok(place(sold, 'cropC08', b, 0n));
+  assert.equal(sold.decorationShells, 0n);
+  assert.equal(sold.decorationOwned.cropC08, 1n);
+  assert.equal(sold.decorationOwned.cropC53, 1n);
+});
+
+test('paid copies, free moves, replacement and retrieval preserve total ownership across a farm sale', () => {
+  const world = newWorld(0);
+  world.legacyGuideCompleted = true;
+  const original = structuredClone(world);
+  world.decorationShells = 1117n;
+  assert.ok(place(world, 'garden', a, 150n));
+  assert.ok(place(world, 'garden', b, 150n));
+  const first = world.decorations.at(-2);
+  assert.ok(place(world, 'garden', a, 0n, first, 1));
+  const rotated = world.decorations.find(d => d.x === a.x && d.z === a.z);
+  assert.ok(placeDecoration(world, 'garden', c.x, c.z, 2, rotated));
+  const moved = world.decorations.find(d => d.x === c.x && d.z === c.z);
+  assert.equal(moved.turn, 2);
+  assert.ok(place(world, 'fountain', c, 800n, moved));
+  assert.equal(world.decorationShells, 17n);
+  assert.deepEqual(decorationQuote(world, 'garden'), { stock: 1n, cost: 0n });
+  assert.deepEqual(world.decorationOwned, { ...original.decorationOwned,
+    garden: (original.decorationOwned.garden ?? 0n) + 2n, fountain: (original.decorationOwned.fountain ?? 0n) + 1n });
+  assert.deepEqual(world, { ...original, decorationShells: 17n, decorationOwned: world.decorationOwned,
+    decorations: [...original.decorations, { kind: 'fountain', ...c, turn: 0 }, { kind: 'garden', ...b, turn: 0 }] });
+  const before = structuredClone(world);
+  assert.ok(sellFarm(world, farmSaleOffer(world)));
+  const sold = reload(world);
+  assert.equal(sold.decorationShells, 17n);
+  assert.deepEqual(sold.decorationOwned, before.decorationOwned);
+  assert.deepEqual(sold.decorations, before.decorations);
+  const fountain = sold.decorations.at(-2);
+  assert.ok(place(sold, 'garden', c, 0n, fountain));
+  assert.deepEqual(decorationQuote(sold, 'fountain'), { stock: 1n, cost: 0n });
+  assert.deepEqual(decorationQuote(sold, 'garden'), { stock: 0n, cost: 150n });
+  assert.ok(place(sold, 'fountain', a, 0n));
+  assert.equal(sold.decorationShells, 17n);
+  assert.deepEqual(sold.decorationOwned, before.decorationOwned);
+});
+
+test('insufficient shells and stale destination or stock cannot commit a replacement or consume a site', () => {
+  const world = newWorld(0);
+  world.decorationShells = 399n;
+  assert.ok(place(world, 'path', a, 100n));
+  const path = world.decorations.at(-1);
+  const site = { kind: 'I', ...a, turn: 0 };
+  world.lineGhosts = [site];
+  const replace = target => placeDecoration(world, 'bench', a.x, a.z, 0, null, site, undefined,
+    { cost: 300n, target });
+  const before = structuredClone(world);
+  assert.equal(replace(path), false);
+  assert.deepEqual(world, before);
+  world.decorationShells = 600n;
+  const funded = structuredClone(world);
+  for (const stale of [null, { ...path, ...b }, { ...path, turn: 1 }, { ...path, kind: 'crossroads' }]) {
+    assert.equal(replace(stale), false);
+    assert.deepEqual(world, funded);
+  }
+  assert.ok(replace(path));
+  assert.deepEqual(world.lineGhosts, []);
+  assert.equal(world.decorationShells, 300n);
+  assert.ok(place(world, null, a, 0n, world.decorations.at(-1)));
+  const returned = structuredClone(world);
+  assert.equal(place(world, 'bench', b, 300n), false);
+  assert.deepEqual(world, returned);
+  assert.ok(place(world, 'bench', c, 0n));
+  const spent = structuredClone(world);
+  assert.equal(place(world, 'bench', b, 0n), false);
+  assert.deepEqual(world, spent);
+});
+
+test('legacy saves count every placed copy including covered ones, and later saves retain unplaced stock', () => {
+  const world = newWorld(0);
+  assert.ok(placeBrick(world, 'C', 0, a.x, a.z, 0));
+  const record = encodeWorldRecord(world);
+  delete record.decorationOwned;
+  delete record.decorationShells;
+  record.decorations = [a, b].map(plot => ({ kind: 'lamp', ...plot, turn: 0 }));
+  const migrated = decodeWorldRecord(record);
+  assert.equal(migrated.decorationShells, 0n);
+  assert.deepEqual(migrated.decorationOwned, { lamp: 2n });
+  assert.deepEqual(decorationQuote(migrated, 'lamp'), { stock: 0n, cost: 300n });
+  assert.ok(place(migrated, null, b, 0n, migrated.decorations[1]));
+  const restored = reload(migrated);
+  assert.deepEqual(decorationQuote(restored, 'lamp'), { stock: 1n, cost: 0n });
+  assert.ok(place(restored, 'lamp', c, 0n));
+  restored.decorationShells = 9007199254740993n;
+  restored.decorationOwned.bench = 9007199254740995n;
+  const saved = encodeWorldRecord(restored);
+  assert.equal(saved.decorationShells, '9007199254740993');
+  assert.deepEqual(saved.decorationOwned, { lamp: '2', bench: '9007199254740995' });
+  assert.deepEqual(decodeWorldRecord(saved), restored);
+  for (const decorationOwned of [{}, { lamp: '1' }, { lamp: 2 }, { lamp: '2', unknown: '1' },
+    { lamp: '2', bench: '-1' }, { lamp: '2', bench: '0' }]) {
+    assert.throws(() => decodeWorldRecord({ ...saved, decorationOwned }), { code: 'corrupt-transfer' });
+  }
+  for (const decorationShells of [0, '-1', '1.2', null]) {
+    assert.throws(() => decodeWorldRecord({ ...saved, decorationShells }), { code: 'corrupt-transfer' });
+  }
+});

@@ -244,6 +244,44 @@ test('square crops keep the four production poses and fill only the missing root
   }
 })
 
+test('crop decorations keep the mature colours and pieces of one tree or a complete flower bed', async () => {
+  const { decorationModel } = await server.ssrLoadModule('/src/harbor/decorations.ts')
+  const { cropSurface } = await server.ssrLoadModule('/src/harbor/crop-surface.ts')
+  // Derive the expected shape from production, independently of the decoration registry.
+  const kinds = decorationKinds.filter(kind => kind.startsWith('crop'))
+  assert.ok(kinds.includes('cropC08'))
+  assert.equal(cropSurface('C08'), 'orchard')
+  for (const kind of kinds) {
+    const id = kind.slice('crop'.length)
+    const tree = cropSurface(id) === 'orchard'
+    const field = decorationModel('farmField', 0, { variety: id, stage: 3 }, 'card')
+    const model = decorationModel(kind)
+    try {
+      const mature = instances(field.root.getObjectByName('fixed-crop'))
+      const actual = instances(model.root)
+      const copies = tree ? 4 : 1
+      assert.ok(mature.length, id)
+      let trim = actual.reduce((sum, part) => sum + part.pieces.length / 16, 0)
+      for (const part of mature) {
+        // Each orchard, including osmanthus, repeats the same tree at four roots.
+        // A flower bed keeps the entire planting.
+        const count = part.pieces.length / (16 * copies)
+        assert.ok(Number.isInteger(count), id)
+        const matching = actual.find(entry => entry.shape === part.shape)
+        assert.ok(matching, id)
+        assert.deepEqual(matching.colors.subarray(-3 * count), part.colors.subarray(0, 3 * count), id)
+        trim -= count
+      }
+      // One soil disc, or two bed layers with four edges and four corner studs.
+      assert.equal(trim, tree ? 1 : 10, id)
+      assert.equal(model.animate, undefined, id)
+    } finally {
+      model.dispose()
+      field.dispose()
+    }
+  }
+})
+
 function animalParts(actor) {
   return instances(actor).map(({ shape, pieces, colors }) => ({ shape, pieces, colors }))
 }

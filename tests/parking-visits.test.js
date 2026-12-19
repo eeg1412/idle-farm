@@ -186,7 +186,7 @@ test('a car waits through both variable-length reservations and leaves only afte
   assert.equal(book.walkDelay(walk),0)
 })
 
-test('a night flash requires a live subject and clears on the next rendered pose', () => {
+test('a night flash follows the light level and clears on the next rendered pose', () => {
   const book = monitoredBook()
   const visits = setup(book)
   const place = {kind:'lamp',x:144,z:-98,turn:1}
@@ -220,9 +220,6 @@ test('a night flash requires a live subject and clears on the next rendered pose
   assert.equal(visits.flashes.length,0)
   assert.equal(light.intensity,0)
   assert.equal(flash(.028,1),true)
-  visits.index([lot],[lot])
-  assert.equal(flash(.03,1),false)
-  visits.index([lot],[lot,place])
   assert.equal(flash(.04,1),true)
   assert.equal(light.intensity,peak)
   assert.equal(flash(.05,.5),true)
@@ -233,6 +230,147 @@ test('a night flash requires a live subject and clears on the next rendered pose
   assert.ok(light.intensity>0 && light.intensity<peak)
   assert.equal(flash(.3,1),false)
   assert.equal(flash(1,1),false)
+  visits.index([],[])
+})
+
+function reserveVisit(places) {
+  const book = monitoredBook(), visits = setup(book)
+  visits.index([lot],[lot,...places])
+  const start = nextDriveTime(parkingDrive(lot,0,false),14,[])
+  const tick = t => visits.tick(t,closes-1+t-start,1,camera,15)
+  assert.ok(tick(start))
+  return {book,visits,tick,initial:book.updates[0]}
+}
+
+test('reclaiming successive sights interrupts an ordinary stop and a live flash, then releases the bay', () => {
+  const places = [152,136].map(x => ({kind:'lamp',x,z:-98,turn:1}))
+  const {book,visits,tick,initial} = reserveVisit(places)
+  const {owner} = initial
+  const [entry] = initial.drives, origin = initial.walk[0]
+  const [first,second] = places.map(place => ({place,tour:visitLegs(initial.walk,place)}))
+    .sort((a,b) => a.tour[0].at-b.tour[0].at)
+  function pause(tour,photo) {
+    for (let i=1;i<tour.length;i++) {
+      const a = tour[i-1], b = tour[i]
+      if (a.x===b.x && a.z===b.z && takingPhoto(owner,a,b)===photo) return (a.at+b.at)/2
+    }
+    assert.fail('expected a booked '+(photo ? 'photo' : 'look around'))
+  }
+  const look = pause(first.tour,false)
+  assert.ok(tick(look))
+  const person = owner.person.root, car = owner.car.root, parked = car.position.clone()
+  let cameraPose
+  const update = owner.person.update
+  owner.person.update = function (...args) {
+    cameraPose = args[2]
+    return update.apply(this,args)
+  }
+  function interrupt(now,remaining) {
+    const position = person.position.clone(), previous = book.updates.at(-1)
+    visits.index([lot],[lot,...remaining])
+    assert.ok(tick(now))
+    const current = book.updates.at(-1)
+    assert.notEqual(current,previous)
+    assert.equal(current.owner,owner)
+    assert.equal(current.drives[0],entry)
+    assert.equal(owner.walk.start,origin.at)
+    assert.deepEqual(current.walk,owner.walk.route.points)
+    assert.equal(current.drives[1],owner.exit)
+    assert.ok(current.walk.at(-1).at<previous.walk.at(-1).at)
+    assert.equal(book.walkDelay(current.walk,owner),0)
+    assert.equal(book.driveDelay(owner.exit,owner),0)
+    assert.equal(book.parkedDelay(entry,owner.exit,owner),0)
+    assert.ok(person.visible && person.position.distanceTo(position)<1e-6)
+    assert.equal(cameraPose,0)
+    assert.equal(owner.person.flashLight.visible,false)
+    assert.equal(owner.person.flashLight.intensity,0)
+    assert.equal(visits.flashes.length,0)
+    assert.ok(tick(now+.01))
+    assert.ok(person.position.distanceTo(position)>0)
+    assert.ok(car.visible && car.position.distanceTo(parked)<1e-6)
+    return current
+  }
+  // Re-index cloned decorations and add an unrelated one after arrival.
+  visits.index([lot],[lot,...places.map(p => ({...p})),{...first.place,x:144}])
+  assert.ok(tick(look))
+  assert.equal(book.updates.length,1)
+  assert.equal(cameraPose,0)
+  const redirected = interrupt(look,[second.place])
+  const photo = pause(visitLegs(redirected.walk,second.place),true)
+  assert.ok(tick(photo))
+  assert.equal(cameraPose,1)
+  assert.equal(visits.flashes[0],owner.person.flashLight)
+  const returning = interrupt(photo,[])
+  // Restore the very same item inside the cancelled flash window.
+  visits.index([lot],[lot,second.place])
+  assert.ok(tick(photo+.02))
+  assert.equal(cameraPose,0)
+  assert.equal(visits.flashes.length,0)
+  assert.equal(book.updates.at(-1),returning)
+  const returned = returning.walk.at(-1), exit = returning.drives[1]
+  assert.deepEqual([returned.x,returned.z],[origin.x,origin.z])
+  assert.ok(Math.abs(exit.start-nextDriveTime(exit.drive,returned.at,[]))<1e-6)
+  assert.ok(tick(returned.at-.1))
+  assert.ok(person.visible && Math.hypot(person.position.x-origin.x,person.position.z-origin.z)<1e-6)
+  assert.ok(car.visible && car.position.distanceTo(parked)<1e-6)
+  assert.ok(tick(exit.start+.5))
+  assert.ok(!person.visible && car.position.distanceTo(parked)>1e-6)
+  assert.equal(tick(exit.start+exit.drive.duration+.1),false)
+  assert.equal(book.walkDelay(returning.walk),0)
+})
+
+test('a pedestrian blocking an early return keeps the old reservation intact until a safe retry', () => {
+  const place = {kind:'lamp',x:144,z:-98,turn:1}
+  const {book,visits,tick,initial} = reserveVisit([place])
+  const {owner,walk} = initial
+  const tour = visitLegs(walk,place)
+  const i = tour.findIndex((p,i) => takingPhoto(owner,p,tour[i+1]))
+  assert.ok(i>=0)
+  const now = (tour[i].at+tour[i+1].at)/2
+  assert.ok(tick(now))
+  assert.equal(visits.flashes.length,1)
+  const {route} = owner.walk
+  const back = route.replan(now,new Map(),true)
+  assert.ok(back)
+  const door = back.points.at(-1)
+  const stop = tour[i+1]
+  const j = tour.findIndex((p,j) => j>i+1 && (p.x!==stop.x || p.z!==stop.z))
+  assert.ok(j>i+1)
+  const departed = tour[j-1].at, next = tour[j]
+  const yaw = Math.atan2(next.x-stop.x,next.z-stop.z)
+  // Bay 0 opens onto the positive-Z verge. Leave room for the parked
+  // car, but not a second pedestrian during the new boarding fade.
+  const staff = [now,Math.max(tour.at(-1).at,door.at+2)].map(at => ({x:door.x,z:door.z+.5,at}))
+  assert.equal(book.walkDelay(staff),0)
+  book.set('staff',staff)
+  assert.ok(book.walkDelay(back.points,owner)>0)
+  visits.index([lot],[lot])
+  // Keep the reservation across the failed retry. The shutter must stay
+  // cancelled even in the route pose, before the renderer filters lights.
+  const moving = departed+Math.min(.05,(next.at-departed)/2)
+  for (const t of [now,now+.05,stop.at-.05,moving]) {
+    assert.ok(tick(t))
+    const pose = route.sample(t-owner.walk.start)
+    assert.deepEqual([pose.target,pose.photo,pose.flash],[undefined,0,0])
+    assert.equal(visits.flashes.length,0)
+    assert.equal(owner.person.flashLight.intensity,0)
+    const person = owner.person.root
+    const f = Math.max(0,(t-departed)/(next.at-departed))
+    const x = stop.x+(next.x-stop.x)*f, z = stop.z+(next.z-stop.z)*f
+    assert.ok(person.visible && Math.hypot(person.position.x-x,person.position.z-z)<1e-6)
+    if (t>=stop.at-.05) assert.ok(Math.cos(person.rotation.y-yaw)>.999)
+  }
+  assert.equal(book.updates.length,1)
+  assert.equal(owner.walk.route,route)
+  assert.equal(owner.exit,initial.drives[1])
+  assert.ok(book.walkDelay(walk)>0)
+  assert.equal(book.walkDelay(walk,owner),0)
+  book.remove('staff')
+  for (let t=moving+.25;t<tour.at(-1).at && book.updates.length===1;t+=.25) tick(t)
+  assert.equal(book.updates.length,2)
+  assert.equal(book.updates[1].owner,owner)
+  assert.ok(book.updates[1].walk.at(-1).at<walk.at(-1).at)
+  assert.equal(book.walkDelay(book.updates[1].walk,owner),0)
   visits.index([],[])
 })
 

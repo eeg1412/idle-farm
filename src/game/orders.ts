@@ -52,6 +52,20 @@ export function orderResearchReward(world, order) {
   const withTech = base * BigInt(basicResearchRatePercent(world)) / 100n;
   return withTech * BigInt(100 + 2 * managerPassiveLevel(world, 'orders')) / 100n;
 }
+
+// Decoration shells use the fixed reward time in milliseconds. Apply the unlock discount before rounding.
+const shellTerms = { normal: [85n, 15n], high: [225n, 75n], challenge: [600n, 50n] };
+const shellRewardPercent = 20n;
+
+export function orderShellReward(order): bigint {
+  const [fixed, perHour] = shellTerms[order.type];
+  return (fixed * hourMs + perHour * BigInt(order.rewardMs)) / (isUnlockChallenge(order) ? 4n * hourMs : hourMs);
+}
+
+export function orderSelectedReward(world, order): bigint {
+  return order.shellReward ? orderShellReward(order) : orderResearchReward(world, order);
+}
+
 // Base points of the formula before 2026-12-11 (type minimum or the convex reward-time function, a quarter
 // for unlock challenges); only used to give migrated orders their legacyResearch.
 function legacyResearchPoints(type, origin, rewardMs) {
@@ -258,6 +272,12 @@ const firstOrderCount = (world, count) =>
 const offeredHigh = (orders, except = null) => orders.active.filter((order) =>
   order.type === 'high' && order.status === 'offered' && order !== except);
 
+// Draw once per new order ID on a stream independent of product and duration draws.
+function newOffer(world, sequence) {
+  const shells = accountRandom(world.accountSeed, 'order-reward', sequence)(100n) < shellRewardPercent;
+  return { id: sequence.toString(), status: 'offered', ...(shells && { shellReward: true }) };
+}
+
 // High: count = max(1, min(ceil(V / 2U), ceil(peak hourly output × H))), H from highOrderHours (`replaced` is
 // the order being replaced, left out of the tier counts); capped at 10 while the first-order task reward is
 // unissued. tierHours records H and hours the budget hours; boosted marks an order priced with a boost.
@@ -269,7 +289,7 @@ function makeOffer(world, item, sequence, type = 'high', replaced = null) {
   if (type === 'normal') {
     const hours = normalOrderHours(world, sequence);
     const count = atLeastOne(ceilDiv(peak * hours, 100n));
-    return { id: sequence.toString(), type, item, status: 'offered', count, reward: count * 2n * price,
+    return { ...newOffer(world, sequence), type, item, count, reward: count * 2n * price,
       rewardRate: 200, rewardMs: rewardTime(count, peak, hours) };
   }
   const tierHours = highOrderHours(world, sequence, offeredHigh(world.orders, replaced));
@@ -279,7 +299,7 @@ function makeOffer(world, item, sequence, type = 'high', replaced = null) {
   const rewardMs = rewardTime(count, peak, BigInt(tierHours));
   const hours = budgetHours(rewardMs, tierHours);
   const rate = highRate(world, item, hours);
-  return { id: sequence.toString(), type, item, status: 'offered', count, reward: count * ((price * rate + 50n) / 100n),
+  return { ...newOffer(world, sequence), type, item, count, reward: count * ((price * rate + 50n) / 100n),
     rewardRate: Number(rate), rewardMs, tierHours, hours,
     ...((world.orders.boost[item] ?? 0) > 0 && { boosted: true }) };
 }
@@ -301,7 +321,7 @@ function makeChallenge(world, target, sequence, origin = 'timed') {
   const byCapacity = ceilDiv(hourly * hours, 100n);
   const count = orderCount(byValue, byCapacity);
   const rate = 130n + premiumLevel(world);
-  return { id: sequence.toString(), type: 'challenge', origin, item: target, status: 'offered', count,
+  return { ...newOffer(world, sequence), type: 'challenge', origin, item: target, count,
     reward: count * ((price * rate + 5n) / 10n), rewardRate: Number(rate * 10n), bonus: 0n,
     rewardMs: rewardTime(count, hourly, hours) };
 }
@@ -598,11 +618,11 @@ export function abandonOrder(world, id) {
   return true;
 }
 
-export function deliverOrder(world, id, expectedResearch?) {
+export function deliverOrder(world, id, expectedReward?) {
   const order = lookup(world, id);
   if (!deliverable(world, order)) return false;
-  const research = orderResearchReward(world, order);
-  if (expectedResearch !== undefined && research !== expectedResearch) return false;
+  const selectedReward = orderSelectedReward(world, order);
+  if (expectedReward !== undefined && selectedReward !== expectedReward) return false;
   const { item, count, reward } = order;
   world.inventory[item] -= count;
   world.coins += reward;
@@ -612,7 +632,8 @@ export function deliverOrder(world, id, expectedResearch?) {
   world.stats.ordersCompleted += 1n;
   world.stats.orderRevenue = (world.stats.orderRevenue ?? 0n) + reward;
   world.stats.lifetimeOrderRevenue = (world.stats.lifetimeOrderRevenue ?? 0n) + reward;
-  world.basicResearchPoints += research;
+  if (order.shellReward) world.decorationShells += selectedReward;
+  else world.basicResearchPoints += selectedReward;
   endOrder(world, order);
   const orders = world.orders;
   if (order.type === 'high') {
@@ -641,9 +662,9 @@ export function canDeliverOffered(world, id) {
     (world.inventory[order.item] ?? 0n) - activeMerchantHoldQuantity(world, order.item) >= order.count;
 }
 
-export function deliverOfferedOrder(world, id, expectedResearch) {
+export function deliverOfferedOrder(world, id, expectedReward?) {
   if (!canDeliverOffered(world, id)) return false;
-  if (expectedResearch !== undefined && orderResearchReward(world, lookup(world, id)) !== expectedResearch) return false;
+  if (expectedReward !== undefined && orderSelectedReward(world, lookup(world, id)) !== expectedReward) return false;
   acceptOrder(world, id);
   return deliverOrder(world, id);
 }
@@ -778,6 +799,10 @@ export function restoreOrders(raw, world, parseAmount = orderAmount) {
     items[bucket].add(item);
     const restoredOrder: any = { id, type, item, status, count: parseAmount(order.count, field + '.count', 1n),
       reward: parseAmount(order.reward, field + '.reward', 1n) };
+    if (Object.hasOwn(order, 'shellReward')) {
+      requireField(order.shellReward === true, field + '.shellReward');
+      restoredOrder.shellReward = true;
+    }
     // Orders saved before reward rates have none; it is not reconstructed.
     if (Object.hasOwn(order, 'rewardRate')) {
       requireField(Number.isSafeInteger(order.rewardRate) && order.rewardRate >= 100, field + '.rewardRate');

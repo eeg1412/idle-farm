@@ -1,4 +1,5 @@
 import { boardOffset,boardWidth,plotWidth,vergeWidth } from './plot-grid.ts'
+import { curb,curbTop } from './production-roads.ts'
 
 export type ParkingLot={x:number,z:number,turn:number}
 // Cars are 2.5 wide. This leaves .25 between them and at least 2.625
@@ -17,7 +18,8 @@ export function apron(lot:ParkingLot):Apron {
   return {x,z,dx,dz}
 }
 
-// From the central pin along the entrance: board, original grass, street.
+// From the central pin, the full curb sits on the first paved row.
+export const curbStart=boardWidth/2+vergeWidth,curbEnd=curbStart+curb
 export function parkingHeight(v:number){
-  return v<=boardWidth/2 ? .22 : v<boardWidth/2+vergeWidth ? 0 : .025
+  return v<=boardWidth/2 ? .22 : v<curbStart ? 0 : v<curbEnd ? curbTop : .025
 }

@@ -4,7 +4,7 @@ import { showItemDetail } from './item-chain.ts';
 import { hourlyRateLabel, hoursLabel } from './management-pages.ts';
 import { planOrderLines } from '../game/order-plan.ts';
 import { computeOrderPlan } from '../platform/plan-compute.ts';
-import { activeMerchantHoldQuantity, canDeliverOffered, canDeliverOrder, capsuleRushCostAt, challengeCooldownRushCost, canReplaceOrder, highBudgetHours, orderCapsuleReward, orderItemTags, orderPlaceholders, orderReplacementLimit, orderResearchReward, orderRushCost } from '../game/orders.ts';
+import { activeMerchantHoldQuantity, canDeliverOffered, canDeliverOrder, capsuleRushCostAt, challengeCooldownRushCost, canReplaceOrder, highBudgetHours, orderCapsuleReward, orderItemTags, orderPlaceholders, orderReplacementLimit, orderRushCost, orderSelectedReward } from '../game/orders.ts';
 import { t } from '../i18n/index.ts';
 import { itemName, sourceLabel } from '../i18n/game-text.ts';
 
@@ -120,12 +120,12 @@ function quantities(ui, order, rates) {
   ui.rewards(rewardEntries(ui.w, order), { label: t('orders.row.reward') });
 }
 
-// Coins (all of the reward), boosted basic research points, then capsules when there are any.
+// Coins, the reward type assigned at generation, then capsules when there are any.
 function rewardEntries(world, order) {
   // Multiplier over the unit price fixed at generation, drawn like a market rate; older orders have none.
   const rate = typeof order.rewardRate === 'number' ? order.rewardRate - 100 : 0;
   const entries = [{ icon: 'coin', value: order.reward, marketRate: rate || undefined },
-    { icon: 'research-point-basic', value: orderResearchReward(world, order) }];
+    { icon: order.shellReward ? 'decoration-shell' : 'research-point-basic', value: orderSelectedReward(world, order) }];
   const capsules = orderCapsuleReward(world, order);
   if (capsules > 0n) entries.push({ icon: 'time-capsule', value: capsules });
   return entries;
@@ -415,10 +415,10 @@ function planButton(ui, order, inDetail) {
 }
 
 function orderActions(ui, order, inDetail = false) {
-  const researchReward = orderResearchReward(ui.w, order);
+  const selectedReward = orderSelectedReward(ui.w, order);
   const submit = async (action) => {
     if (!ui.isActive()) return;
-    const args = action === 'deliverOrder' || action === 'deliverOfferedOrder' ? [order, researchReward] : [order];
+    const args = action === 'deliverOrder' || action === 'deliverOfferedOrder' ? [order, selectedReward] : [order];
     if (!await ui.action(action, ...args)) return;
     if (successFloat[action]) ui.float(successFloat[action](order));
     if (inDetail && action !== 'acceptOrder' && ui.isActive()) ui.close();

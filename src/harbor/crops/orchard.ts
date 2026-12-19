@@ -264,15 +264,15 @@ function produce(k: Kit, tree: Tree, n: number, tip: Tip, a: number, ripe: boole
   }
 }
 
-// Four trees per field in a 2×2 square. Every stage is scaled alike, so the
-// four crowns form one orchard canopy and a sapling stays below its grown tree.
-export const orchard: CropBuilder = (k,n,stage,detail) => {
+// A standalone decoration uses the full-sized tree at its own origin.
+// Fields retain the same four scaled crowns at every growth stage.
+export const orchard: CropBuilder = (k,n,stage,detail,shape) => {
   const tree = trees[n]
   if (!tree) return
   const young = stage === 0 || stage === 1
-  for (const [x,z] of treeRoots) {
-    planted(k,x,z,orchardScale,local => young ? sapling(local,tree,stage) : grown(local,tree,n,stage,detail))
-  }
+  const draw = (local: Kit) => young ? sapling(local,tree,stage) : grown(local,tree,n,stage,detail)
+  if (shape === 'singleTree') return draw(k)
+  for (const [x,z] of treeRoots) planted(k,x,z,orchardScale,draw)
 }
 
 function grown(k: Kit, tree: Tree, n: number, stage: number, detail: boolean) {

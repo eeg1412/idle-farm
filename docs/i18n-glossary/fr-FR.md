@@ -8,6 +8,7 @@
 | 虚影 | Silhouette | 产线布局 | 自拟 |
 | 金币 | Pièces d’or | 资源 | 自拟 |
 | 时空胶囊 | Capsules temporelles | 资源 | 自拟 |
+| 装饰贝 | Coquillages déco | 资源 | 自拟 |
 | 普通研发点 | Points de recherche ordinaires | 资源 | 自拟 |
 | 高级研发点 | Points de recherche avancés | 资源 | 自拟 |
 | 经营改良 | Améliorations | 研究 | 自拟 |
@@ -396,3 +397,34 @@
 | 玉兔绿篱 | Haie lapin | 港口装饰 · 灌木 | 自拟 |
 | 枯山水 | Jardin zen | 港口装饰 · 景观 | 模型知识 |
 | 停车场 | Parking | 港口装饰 · 休闲 | 模型知识 |
+| 苹果树 | Pommier | 港口装饰 · 树木 | 模型知识 |
+| 桂花树 | Osmanthe | 港口装饰 · 树木 | 模型知识 |
+| 可可树 | Cacaoyer | 港口装饰 · 树木 | 模型知识 |
+| 樱桃树 | Cerises | 港口装饰 · 树木 | 模型知识 |
+| 栗树 | Châtaignier | 港口装饰 · 树木 | 模型知识 |
+| 砂梨树 | Nashi | 港口装饰 · 树木 | 模型知识 |
+| 白桃树 | Pêcher | 港口装饰 · 树木 | 模型知识 |
+| 蜜柑树 | Satsuma | 港口装饰 · 树木 | 模型知识 |
+| 甜柿树 | Kaki | 港口装饰 · 树木 | 模型知识 |
+| 青梅树 | Ume | 港口装饰 · 树木 | 模型知识 |
+| 金柑树 | Kumquat | 港口装饰 · 树木 | 模型知识 |
+| 无花果树 | Figuier | 港口装饰 · 树木 | 模型知识 |
+| 黄金香柚树 | Yuzu doré | 港口装饰 · 树木 | 自拟 |
+| 琥珀枇杷树 | Néflier | 港口装饰 · 树木 | 自拟 |
+| 蜜香花梨树 | Cognassier | 港口装饰 · 树木 | 自拟 |
+| 蜜香蕉树 | Bananier | 港口装饰 · 树木 | 自拟 |
+| 翡翠青柠树 | Limettier | 港口装饰 · 树木 | 自拟 |
+| 雪瓤椰子树 | Cocotier | 港口装饰 · 树木 | 自拟 |
+| 金煌芒果树 | Manguier | 港口装饰 · 树木 | 自拟 |
+| 夏威夷果树 | Macadamia | 港口装饰 · 树木 | 模型知识 |
+| 金盏花花坛 | Soucis | 港口装饰 · 花草 | 模型知识 |
+| 洋甘菊花坛 | Camomille | 港口装饰 · 花草 | 模型知识 |
+| 紫锥菊花坛 | Échinacée | 港口装饰 · 花草 | 模型知识 |
+| 薰衣草花坛 | Lavandes | 港口装饰 · 花草 | 自拟 |
+| 酿酒梨树 | Poire à poiré | 港口装饰 · 树木 | 模型知识 |
+| 桑树 | Mûrier | 港口装饰 · 树木 | 模型知识 |
+| 芍药花坛 | Pivoines | 港口装饰 · 花草 | 模型知识 |
+| 红枣树 | Jujubier | 港口装饰 · 树木 | 模型知识 |
+| 金银花花坛 | Chèvrefeuille | 港口装饰 · 花草 | 模型知识 |
+| 桔梗花坛 | Platycodon | 港口装饰 · 花草 | 模型知识 |
+| 苦杏树 | Amandier | 港口装饰 · 树木 | 模型知识 |

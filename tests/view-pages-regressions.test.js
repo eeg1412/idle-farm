@@ -7,9 +7,9 @@ import {
 } from '../src/game/world.ts';
 import { techDefinitions, techTotalLevels, upgradeTech } from '../src/game/advancement.ts';
 import { useCapsules } from '../src/game/capsules.ts';
-import { farmDecorKind, layoutOf, plots } from '../src/game/harbor.ts';
+import { decorationGroups, farmDecorKind, layoutOf, plots } from '../src/game/harbor.ts';
 import { marketRate, marketUnitPrice } from '../src/game/market.ts';
-import { qualityDrawOffer } from '../src/game/quality.ts';
+import { drawQuality, qualityDrawOffer } from '../src/game/quality.ts';
 import { objectives } from '../src/game/objectives.ts';
 import { hoursLabel, renderAchievements, renderFarmSale, renderTasks, renderWarehouse } from '../src/view/management-pages.ts';
 import { drawPlotChoices, drawVarietyChoices, renderProduction, renderWorkshop } from '../src/view/production-pages.ts';
@@ -220,6 +220,101 @@ test('field decoration stages only change the gallery until a card is picked, in
   clear(selected[0]);
   assert.deepEqual(picks[1], {});
   assert.deepEqual(view.calls.filter(([name]) => name === 'action'), []);
+});
+
+test('research lists each crop only in its own tab, including osmanthus among the trees', () => {
+  for (const [id, tab, cost] of [['C05', 'treesTab', 200n], ['C08', 'treesTab', 200n], ['C53', 'flowersTab', 150n]]) {
+    const world = newWorld(0, '0123456789abcdef0123456789abcdef');
+    world.unlocked = Object.keys(catalog.items).filter(item => item !== id);
+    world.basicResearchPoints = 30_000n;
+    world.decorationShells = 350n;
+    const owned = structuredClone(world.decorationOwned);
+    const listings = () => Object.keys(decorationGroups).flatMap(decorGroup => {
+      const view = pageFixture(world, { buildTab: 'decor', decorGroup });
+      drawPlotChoices(view.ui);
+      const [cards] = view.find('buildCards', () => true);
+      return cards.filter(item => item.kind === 'crop' + id).map(item => [decorGroup, item.price]);
+    });
+    assert.deepEqual(listings(), []);
+    assert.deepEqual(drawQuality(world, 'all', qualityDrawOffer(world, 'all')).unlocked, [id]);
+    assert.deepEqual(listings(), [[tab, { shells: cost }]]);
+    assert.deepEqual(world.decorationOwned, owned);
+    assert.equal(world.decorationShells, 350n);
+  }
+});
+
+test('tree and flower cards follow individual crop unlocks and recheck them on tap', () => {
+  for (const [decorGroup, count, id, cost] of [
+    ['treesTab', 11, 'C05', 200n], ['treesTab', 11, 'C08', 200n], ['flowersTab', 19, 'C53', 150n],
+  ]) {
+    const world = newWorld(0);
+    world.decorationShells = cost;
+    const menu = () => {
+      const view = pageFixture(world, { buildTab: 'decor', decorGroup });
+      drawPlotChoices(view.ui, plots[4]);
+      const [cards, select] = view.find('buildCards', () => true);
+      return { ...view, cards, select };
+    };
+    const original = menu().cards.map(card => card.kind);
+    assert.equal(original.length, count);
+    assert.ok(original.every(kind => !kind.startsWith('crop')));
+    const locked = structuredClone(world);
+    world.unlocked.push(id);
+    const view = menu();
+    const kind = 'crop' + id;
+    assert.deepEqual(view.cards.map(card => card.kind), [...original, kind]);
+    const card = view.cards.at(-1);
+    assert.equal(card.label, t('harbor.' + kind));
+    assert.deepEqual(card.price, { shells: cost });
+    view.ui.currentWorld = () => locked;
+    view.select(card);
+    assert.equal(view.find('placeOnMap', () => true), undefined);
+    assert.ok(view.find('refresh', () => true));
+    view.ui.currentWorld = () => world;
+    view.select(card);
+    assert.deepEqual(view.find('placeOnMap', () => true), [kind, cost, plots[4]]);
+    assert.equal(world.decorationShells, cost);
+    assert.equal(world.decorationOwned[kind], undefined);
+  }
+});
+
+test('decoration cards report a shell shortage on tap and only start an affordable or stocked preview', () => {
+  for (const plot of [undefined, plots[4]]) {
+    for (const [balance, stock, cost] of [[299n, 0n, 300n], [300n, 0n, 300n], [0n, 1n, 0n]]) {
+      const world = newWorld(0);
+      world.decorationShells = balance;
+      if (stock) world.decorationOwned.bench = (world.decorationOwned.bench ?? 0n) + stock;
+      const before = structuredClone(world);
+      const view = pageFixture(world, { buildTab: 'decor', decorGroup: 'leisureTab' });
+      view.ui.currentWorld = () => world;
+      drawPlotChoices(view.ui, plot);
+      const [cards, select] = view.find('buildCards', () => true);
+      const bench = cards.find(card => card.kind === 'bench');
+      assert.ok(bench && !bench.disabled);
+      assert.equal(bench.cost, cost);
+      assert.equal(view.find('toast', () => true), undefined);
+      assert.equal(view.find('float', () => true), undefined);
+      select(bench);
+      const effects = view.calls.filter(([name]) => name === 'float' || name === 'toast' || name === 'placeOnMap');
+      assert.deepEqual(effects, balance < cost
+        ? [['float', [t('harbor.shellShort'), { tone: 'danger' }]]]
+        : [['placeOnMap', ['bench', cost, plot]]]);
+      assert.deepEqual(world, before);
+    }
+  }
+});
+
+test('decoration card taps recheck the current balance before opening a preview', () => {
+  const world = newWorld(0);
+  world.decorationShells = 300n;
+  const view = pageFixture(world, { buildTab: 'decor', decorGroup: 'leisureTab' });
+  drawPlotChoices(view.ui);
+  const [cards, select] = view.find('buildCards', () => true);
+  view.ui.currentWorld = () => ({ ...world, decorationShells: 299n });
+  select(cards.find(card => card.kind === 'bench'));
+  assert.deepEqual(view.find('float', () => true), [t('harbor.shellShort'), { tone: 'danger' }]);
+  assert.equal(view.find('toast', () => true), undefined);
+  assert.equal(view.find('placeOnMap', () => true), undefined);
 });
 
 test('build menu and empty plots show the missing variety on locked production cards', () => {

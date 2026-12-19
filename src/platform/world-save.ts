@@ -4,6 +4,8 @@ import catalog from '../content/game-data.json' with { type: 'json' };
 import { maxFacilityYieldBasis, mergeResearchManualLevels, techMaxLevels } from '../game/advancement.ts';
 import { validAutoPlanSettings } from '../game/auto-plan.ts';
 import { achievementStatKeys, dailyTaskPool } from '../game/daily-task-pool.ts';
+import { decorationUnlocked } from '../game/crop-decorations.ts';
+import { countDecorations } from '../game/decoration-economy.ts';
 import { estateSurpriseCooldownMaxMs, estateSurpriseDailyCap, normalizeEstateSurprise } from '../game/estate-surprise.ts';
 import { expeditionDailyCap, newExpedition, validExpeditionRoute } from '../game/expedition.ts';
 import { managerDailyAffinityCap, managerIds, managerPassiveLevel, managerWishUnlockCount, newManagers,
@@ -804,6 +806,9 @@ function amounts(world, convert, convertSigned) {
   result.lineGhosts = Object.hasOwn(world, 'lineGhosts') ? lineGhostRecords(world.lineGhosts, occupied) : [];
   // Records from before the harbor map have no decoration list; they get the same parks as a new farm.
   result.decorations = Object.hasOwn(world, 'decorations') ? decorationRecords(world.decorations, world.unlocked) : parkDecorations();
+  result.decorationShells = convert === decimal && !Object.hasOwn(world, 'decorationShells')
+    ? 0n : convert(world.decorationShells, 'decorationShells');
+  result.decorationOwned = decorationOwnershipRecord(world, result.decorations, convert);
   // Freeze the old guide's stage once, while its original receipt and progress evidence is available.
   const oldGuide = Object.hasOwn(world, 'legacyGuideCompleted') ? world.legacyGuideCompleted
     : !Object.hasOwn(world, 'orders') && legacyGuideCompleted(result);
@@ -885,6 +890,21 @@ function decorationRecords(entries, unlocked) {
     valid(selection, field);
     return { kind, x, z, turn, ...selection };
   });
+}
+
+function decorationOwnershipRecord(world, decorations, convert) {
+  // Legacy ownership starts with the migrated map, including decorations hidden under lines.
+  // Subsequent saves already include placed copies in the total.
+  const placed = countDecorations(decorations);
+  if (convert === decimal && !Object.hasOwn(world, 'decorationOwned')) return placed;
+  const source = object(world.decorationOwned, 'decorationOwned');
+  const owned = Object.fromEntries(Object.entries(source).map(([kind, quantity]) => {
+    const field = `decorationOwned.${kind}`;
+    valid(decorationKinds.includes(kind) && decorationUnlocked(kind, world.unlocked), field);
+    return [kind, convert(quantity, field, placed[kind] ?? 1n)];
+  }));
+  for (const kind of Object.keys(placed)) valid(Object.hasOwn(owned, kind), `decorationOwned.${kind}`);
+  return owned;
 }
 
 function facilityRecords(world) {

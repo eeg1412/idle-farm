@@ -6,6 +6,8 @@ import {mountProductionFloats} from './production-floats'
 import {decorationCards} from './decoration-cards'
 import {lineCards} from './line-cards'
 import {decorationKinds,farmDecorKind,nearestLineGhost,plots,sameDecoration} from '../game/harbor.ts'
+import {decorationUnlocked} from '../game/crop-decorations.ts'
+import {decorationQuote} from '../game/decoration-economy.ts'
 import {parkingTurns} from '../game/parking.ts'
 import {t} from '../i18n/index.ts'
 import {taskGuide} from './task-guide'
@@ -18,6 +20,7 @@ const development=typeof __DEV_TEST_MODE__!=='undefined'&&__DEV_TEST_MODE__
 const ghostSnapshot=({kind,x,z,turn})=>({kind,x,z,turn})
 const sameGhost=(a,b)=>!!a&&!!b&&a.kind===b.kind&&a.x===b.x&&a.z===b.z&&a.turn===b.turn
 const decorChoice=({variety,stage})=>variety===undefined?{}:stage===undefined?{variety}:{variety,stage}
+const sameQuote=(a,b)=>a.cost===b.cost&&a.stock===b.stock&&(a.target===b.target||sameDecoration(a.target,b.target))
 // Called only for a free plot. Keep the entrance on the same side when possible.
 function plotTurn({kind,turn},{x,z}){
  if(kind!=='parking')return turn
@@ -146,10 +149,22 @@ export function harborFactory(){
   const surprise=mountEstateSurprise(parent,{...opts.estateSurprise,width:W,height:H,hudBottom,flight:scene.flight,markDirty})
   surprise.setViewport(0,H)
 
+  // Quote the actual plot after automatic selection or a tap, including any
+  // decoration hidden under a line ghost. Keep the target independent of world.
+  function atPlot(world,request,plot){
+   const current=scene.ornamentAt(plot)
+   const next={...request,x:plot.x,z:plot.z,turn:plotTurn(request,plot),cover:!!current}
+   if(!request.decor)return next
+   const target=current?{...current}:null
+   const quote=decorationQuote(world,request.kind,target)
+   const cost=request.origin?0n:quote.cost
+   return {...next,cost,decorQuote:{cost,stock:quote.stock,target}}
+  }
   function begin(kind,index=-1,preferred=null,cost=0n,origin=null){
    const w=getWorld()
    scene.sync(w)
    const decor=decorationKinds.includes(kind)
+   if(decor&&!origin&&!decorationUnlocked(kind,w.unlocked))return
    const pending=index>=0&&w.pendingLines?.some(b=>b.kind===kind&&b.index===index)
    const line=index<0?null:scene.parcels.find(b=>b.kind===kind&&b.index===index)
    if(index>=0&&!line&&!pending)return
@@ -183,7 +198,7 @@ export function harborFactory(){
      return
     }
    }
-   edit={...request,x:dest.x,z:dest.z,turn:plotTurn(request,dest),cover:!!scene.ornamentAt(dest),...(origin&&decorChoice(origin))}
+   edit=atPlot(w,{...request,...(origin&&decorChoice(origin))},dest)
    position()
    scene.place(edit)
    const x=edit.x+boardOffset,z=edit.z+boardOffset
@@ -258,10 +273,22 @@ export function harborFactory(){
    if(!edit||edit.ghostSelection||(expectedEdit?edit!==expectedEdit||!active||parent.destroyed:gate()))return false
    const approvedGhost=expectedEdit?approval:null
    const {kind,index,x,z,turn,cost,decor,pending}=edit
-   scene.sync(getWorld())
+   const world=getWorld()
+   scene.sync(world)
    const ghost=scene.ghostAt(edit)
    if(expectedEdit&&!sameGhost(ghost,approvedGhost))return false
    if(!scene.free(edit,edit)){opts.toast(blockedMessage(edit));return false}
+   if(decor){
+    // Recheck on both sides of the overwrite dialog. A stock preview must
+    // never become a purchase without first showing the new quote.
+    const next=atPlot(world,edit,edit)
+    const changed=!sameQuote(edit.decorQuote,next.decorQuote)
+    if(changed){
+     edit=next;scene.place(edit);markDirty();opts.refresh()
+    }
+    if(world.decorationShells<next.cost){opts.toast(t('harbor.shellShort'));return false}
+    if(changed)return false
+   }
    if(ghost&&!approvedGhost&&(decor||ghost.kind!==kind)){
     opts.confirmGhost(ghostSnapshot(ghost),edit)
     return false
@@ -269,7 +296,7 @@ export function harborFactory(){
    if(decor){
     const current=scene.ornamentAt(edit)
     if(!ghost&&sameDecoration(current,edit)){cancel();return true}
-    if(!await submit('placeDecoration',kind,x,z,turn,edit.origin,approvedGhost,decorChoice(edit)))return false
+    if(!await submit('placeDecoration',kind,x,z,turn,edit.origin,approvedGhost,decorChoice(edit),edit.decorQuote))return false
     opts.toast(t('harbor.placed'))
     return true
    }
@@ -302,10 +329,11 @@ export function harborFactory(){
    }
    if(edit){
     if(!pick.plot&&edit.kind!=='parking')return
+    const world=getWorld()
+    if(edit.decor)scene.sync(world)
     if(!scene.free(pick.plot,edit)){opts.toast(blockedMessage(pick.plot));return}
-    const cover=!!scene.ornamentAt(pick.plot)
-    const next={...edit,x:pick.plot.x,z:pick.plot.z,turn:plotTurn(edit,pick.plot),cover}
-    const refresh=(!edit.decor&&cover!==edit.cover)||rotatable(edit)!==rotatable(next)
+    const next=atPlot(world,edit,pick.plot)
+    const refresh=(edit.decor?!sameQuote(edit.decorQuote,next.decorQuote):next.cover!==edit.cover)||rotatable(edit)!==rotatable(next)
     edit=next;scene.place(edit);markDirty()
     if(refresh)opts.refresh()
    }else if(pick.type==='house')takeOver(()=>opts.onOpen(pick.id))

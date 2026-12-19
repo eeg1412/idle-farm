@@ -77,11 +77,11 @@ export class DecorationPlacement extends T.Group{
   this.rim.position.y=.014
   this.rim.renderOrder=1
  }
- tick(time:number){
+ tick(time:number,liftScale=1){
   const wave=Math.sin(time*3)
   const {position}=this.model
   this.position.set(position.x,0,position.z)
-  position.y=lift+bob*wave
+  position.y=(lift+bob*wave)*liftScale
   this.shadow.material.uniforms.pulse.value=this.rim.material.uniforms.pulse.value=.5+.5*wave
  }
  anchor(camera:T.OrthographicCamera,w:number,h:number){

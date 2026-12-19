@@ -11,7 +11,7 @@ description: 新增或修改《放置农场》的作物、牲畜、鱼类、矿�
 
 | 要新增的品项 | 类别 ID | 工作流 | 美术与三维交付 |
 | --- | --- | --- | --- |
-| 作物 | `C` | [new-crop.md](references/new-crop.md) | 物品图标 + [三维产线登记](#三维产线登记) → farm-art-review |
+| 作物 | `C` | [new-crop.md](references/new-crop.md) | 物品图标 + [三维产线登记](#三维产线登记)；新增树类或花类配方同批交付对应的单株树木或花坛装饰 → farm-art-review |
 | 牲畜（含其仓库产物） | `L` | [new-livestock.md](references/new-livestock.md) | 产物图标 + 活体选择图 + 三维产线登记 → farm-art-review |
 | 鱼类（渔获与鱼同名） | `F` | [new-fish.md](references/new-fish.md) | 渔获图标 + 活鱼选择图 + 三维产线登记 → farm-art-review |
 | 矿物原料 | `M` | 本页冻结规则与[矿业任务卡](../../../docs/tasks/2026-11-17-mining.md) | 物品图标 + 三维产线登记 → farm-art-review |
@@ -84,11 +84,12 @@ description: 新增或修改《放置农场》的作物、牲畜、鱼类、矿�
 | 图标所有者（一名） | `assets/source/items/overrides*`、`public/wiki/icons/` | 物品图标原稿、成品、登记 |
 | 选择图所有者（L／F 各一名，可同一人） | `assets/source/art/choices/`（含 `registration.json`）、`public/ui-icons/livestock-*`、`public/ui-icons/fish-*` | 选择图原稿、成品、来源 |
 | 三维产线所有者（C／L／F／M 新增时必设，一名） | 本次涉及的 `src/harbor/crops/catalog.ts` 与株型文件、`src/harbor/crop-surface.ts`、`src/content/harbor-crops.json`、`src/harbor/livestock-layout.ts`、`line-ranch.ts`、`line-water.ts`、`line-mine.ts`、`src/content/harbor-fish.json` | 三维登记与逐 ID 造型 |
+| 作物装饰所有者（新增树类或花类配方时，可由三维产线所有者兼任） | `src/game/crop-decorations.ts`、任务卡指定的装饰名称语言包 | 逐作物登记款式与名称，复用成熟期模型 |
 | 审图者 | `docs/art-reviews/<日期>-<主题>.md` | farm-art-review 结论 |
 | 视图所有者（按需） | `src/view/` 下任务卡指定的文件 | 只在任务卡列出界面改动时设此所有者 |
 | PM | `AGENTS.md`、`docs/economy-guidelines.md`、`docs/feedback-checklist.md`、任务卡 | 整合、最终编译、`npm run art:check`（检查 C／L／F／M 物品图标、作物采收分类、牲畜与鱼选择图及源 PNG、极小牲畜站位数据、鱼的体型与河海分类、矿业图标） |
 
-顺序：目录所有者冻结 ID／名称／基础周期／配方并生成 → 图标、选择图与三维产线登记并行（导出在生成后）→ 审图 → PM 最终编译。
+顺序：目录所有者冻结 ID／名称／基础周期／配方并生成 → 图标、选择图、三维产线登记与适用的作物装饰登记并行（导出在生成后）→ 审图 → PM 最终编译。
 
 ## 通用完成清单
 
@@ -97,3 +98,4 @@ description: 新增或修改《放置农场》的作物、牲畜、鱼类、矿�
 - [ ] 生成并检查目录和任务上限。复算用量跨档后的批量、实际周期、含料工时、售价及研发报价。
 - [ ] 核对 12 小时门禁、收益排序、同窗、加工增值与研发前置分层。
 - [ ] 物品图标、适用的选择图、C／L／F／M 三维产线登记、独立审图和未验事项齐备。
+- [ ] 新增树类（含非果树）或花类作物配方时，按[新作物流程](references/new-crop.md)依据成熟植株形态和产线模型逐项核对装饰分类与实际呈现。开花或采花的树仍交付单株树木。各款随对应配方解锁开放购买。

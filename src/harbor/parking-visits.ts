@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { detailLevel, release } from './bricks'
 import { illuminate } from './line-light'
+import { parkingBeam } from './parking-beam'
 import { parkingLamp } from './parking-lot'
 import { nextDriveTime, parkingDrive } from './parking-drive'
 import { carCount, trafficCar } from './traffic-cars'
@@ -19,12 +20,16 @@ type Stop = {
   lot:Lot, next:Bay, last:number,
   bays:[Visit?,Visit?]
 }
+type SelectionFade = { start?:number, opacity:number, car:boolean, person:boolean }
 type Visit = {
-  stop:Stop, bay:Bay, seed:number, started:boolean, arrived:boolean, revision:number,
+  stop:Stop, bay:Bay, seed:number, started:boolean, arrived:boolean, revision:number, retryAt?:number,
   entry:Booking, exit:Booking, walk:Walk, parkedDistance:number,
+  fade?:SelectionFade, leaving?:boolean, takingPhoto?:boolean, personOpacity:number,
   car?:ReturnType<typeof guestCar>, person?:ReturnType<typeof visitorModel>
 }
 const site = (p:Lot) => p.x+','+p.z
+const sameSite = (a:Lot,b:Lot) => a.x===b.x && a.z===b.z
+const selectionDuration = .45 // The visitor's door fade, in traffic seconds.
 export const visitCapacity = 8
 // Keep the previous four spare places as the catalogue grows.
 const spareCapacity = 4
@@ -32,9 +37,11 @@ const spareCapacity = 4
 // A visiting car owns its lamp uniform. Copy the two shared brick materials
 // once per vehicle. The lenses and the road beam already have private materials.
 function guestCar(style:number) {
-  const car = trafficCar(style)
+  const beam = parkingBeam()
+  const car = trafficCar(style,beam.geometry)
   const lamp = new T.Vector4()
   const copies = new Map<T.Material,T.Material>(), owned = new Set<T.Material>()
+  let fading = false
   car.root.traverse(node => {
     if (!(node instanceof T.Mesh)) return
     const source = node.material as T.Material
@@ -50,10 +57,34 @@ function guestCar(style:number) {
     }
     owned.add(node.material)
   })
-  return { ...car, style, lamp, dispose() {
-    release(car.root)
-    for (const material of owned) material.dispose()
-  }}
+  return {
+    root:car.root, style, lamp,
+    update(distance:number,night:number,lot:Lot,opacity:number) {
+      car.update(distance,night)
+      if (night>0) beam.update(car.root,lot)
+      if (opacity===1) return
+      if (!fading) {
+        fading = true
+        car.root.traverse(node => { node.castShadow = false })
+      }
+      for (const material of owned) {
+        // The road decal uses its own alpha, reset by car.update each frame.
+        if (material instanceof T.ShaderMaterial) material.uniforms.strength.value *= opacity
+        else {
+          if (!material.transparent) {
+            material.transparent = true
+            material.needsUpdate = true
+          }
+          material.opacity = opacity
+        }
+      }
+    },
+    dispose() {
+      release(car.root)
+      beam.geometry.dispose()
+      for (const material of owned) material.dispose()
+    }
+  }
 }
 
 function inView(camera:T.OrthographicCamera,p:{x:number,z:number},pad:number) {
@@ -111,7 +142,14 @@ export class ParkingVisits {
     this.book = book
   }
 
-  index(lots:readonly Lot[],decorations:Decoration[]) {
+  selectionOpacity(lot:Lot) {
+    for (const v of this.active) {
+      if (v.fade && sameSite(v.stop.lot,lot)) return v.fade.opacity
+    }
+    return 0
+  }
+
+  index(lots:readonly Lot[],decorations:Decoration[],selected?:Lot) {
     this.flashes.length = 0
     const stops = new Map<string,Stop>()
     for (const lot of lots) {
@@ -127,7 +165,13 @@ export class ParkingVisits {
     this.targets.clear()
     for (const d of this.decorations) this.targets.set(site(d),d)
     for (const v of this.active) {
-      if (stops.get(site(v.stop.lot))!==v.stop) this.retire(v)
+      if (v.fade || stops.get(site(v.stop.lot))===v.stop) continue
+      const car = !!v.car?.root.visible, person = !!v.person?.root.visible
+      if (selected && sameSite(v.stop.lot,selected) && (car || person)) {
+        // Keep this visit's original stop and reservations through the fade,
+        // even if a later index reinstates the lot or confirms the move.
+        v.fade = {opacity:1,car,person}
+      } else this.retire(v)
     }
     this.active = this.active.filter(v => v.stop.bays[v.bay]===v)
     if (!stops.size) {
@@ -148,7 +192,8 @@ export class ParkingVisits {
     if (v.car) {
       const {style,root} = v.car
       root.removeFromParent()
-      if (this.spare.has(style)) v.car.dispose()
+      // A faded car's materials and shadow flags are no longer reusable.
+      if (v.fade || this.spare.has(style)) v.car.dispose()
       else {
         if (this.spare.size>=spareCapacity) {
           const oldest = this.spare.values().next().value!
@@ -186,6 +231,7 @@ export class ParkingVisits {
     let oldest:Stop|undefined, visible:Stop|undefined
     for (const s of this.stops.values()) {
       if (s.bays[0] && s.bays[1] || s.last+6>now) continue
+      if (this.selectionOpacity(s.lot)>0) continue
       if (!oldest || s.last<oldest.last) oldest = s
       if ((!visible || s.last<visible.last) && inView(camera,s.lot,6)) visible = s
     }
@@ -215,7 +261,7 @@ export class ParkingVisits {
         continue
       }
       const parkedDistance = entry.drive.sample(entry.drive.duration).distance
-      const v:Visit = {stop,bay,seed,entry,walk,exit,parkedDistance,started:false,arrived:false,revision:this.revision}
+      const v:Visit = {stop,bay,seed,entry,walk,exit,parkedDistance,started:false,arrived:false,revision:this.revision,personOpacity:0}
       this.book.set(v,walk.route.points,[entry,exit])
       stop.bays[bay] = v
       this.active.push(v)
@@ -223,30 +269,58 @@ export class ParkingVisits {
     }
   }
 
-  private arrive(v:Visit,arrival:number) {
-    v.arrived = true
-    if (v.revision===this.revision) return
-    // The advance reservation used the previous layout. At the bay, choose
-    // from the current subjects and replace only this party's return slot.
-    const others = this.active.filter(other => other!==v)
-    const reserved = others.flatMap(other => [other.entry,other.exit])
-    const walk = bookWalk(this.book,v.stop,v.bay,v.seed,this.decorations,arrival,v)
-    if (!walk) return
-    const exit = bookDrive(this.book,v.exit.drive,walk.start+walk.route.duration,reserved,v)
-    // Keep the safe original reservation intact until its replacement
-    // passes every check. Neither a second owner nor a gap is exposed.
-    if (!exit || this.book.parkedDelay(v.entry,exit,v)!==0) return
+  private replaceWalk(v:Visit,walk:Walk,reserved:Booking[]) {
+    const ready = walk.start+walk.route.duration
+    let exit = bookDrive(this.book,v.exit.drive,ready,reserved,v)
+    // An early return may leave the old, still reserved departure outside
+    // the drive search window. The visitor can wait in the parked car.
+    if (!exit) {
+      if (ready>v.exit.start || this.book.driveDelay(v.exit,v)!==0) return false
+      exit = v.exit
+    }
+    if (this.book.parkedDelay(v.entry,exit,v)!==0) return false
+    // Keep the old reservation until the entire replacement is safe.
     this.book.set(v,walk.route.points,[v.entry,exit])
     v.walk = walk
     v.exit = exit
+    return true
+  }
+
+  private reviewWalk(v:Visit,arrival:number,now:number) {
+    const arriving = !v.arrived
+    v.arrived = true
+    if (v.revision===this.revision && (v.retryAt===undefined || now<v.retryAt)) return
+    v.revision = this.revision
+    v.retryAt = undefined
+    const {route,start} = v.walk
+    if (!arriving && !route.needsReplan(now,this.targets)) return
+    const reserved = this.active.filter(other => other!==v).flatMap(other => [other.entry,other.exit])
+    if (arriving) {
+      // Only this first choice can redraw the whole outing from the bay.
+      const walk = bookWalk(this.book,v.stop,v.bay,v.seed,this.decorations,arrival,v)
+      if (walk && this.replaceWalk(v,walk,reserved)) return
+      if (!route.needsReplan(now,this.targets)) return
+    }
+    // A pedestrian already outside cannot shift the whole walk in time.
+    // Try the surviving stops, then just the way back to the same door.
+    for (const homeOnly of [false,true]) {
+      const next = route.replan(now,this.targets,homeOnly)
+      if (next && this.book.walkDelay(next.points,v)===0 &&
+          this.replaceWalk(v,{start,route:next},reserved)) return
+    }
+    route.cancelMissingLooks(now,this.targets)
+    v.retryAt = now+1
   }
 
   private show(v:Visit,now:number,night:number,camera:T.OrthographicCamera) {
-    const {entry,walk,exit,stop,seed} = v
-    const leaving = now>=exit.start, leg = leaving ? exit : entry
+    const {entry,walk,exit,stop,seed,fade} = v
+    const opacity = fade?.opacity ?? 1
+    // Continue the current drive or walk without starting the next one.
+    if (!fade) v.leaving = now>=exit.start
+    const leg = v.leaving ? exit : entry
     const age = now-leg.start
     const pose = leg.drive.sample(Math.min(age,leg.drive.duration))
-    const carVisible = inView(camera,pose,8)
+    const carVisible = (!fade || fade.car) && inView(camera,pose,8)
     if (carVisible) {
       if (!v.car) {
         const style = seed % carCount
@@ -260,11 +334,11 @@ export class ParkingVisits {
       v.car.root.visible = true
       v.car.root.position.set(pose.x,pose.y,pose.z)
       v.car.root.rotation.y = pose.yaw
-      v.car.update(pose.distance+(leaving?v.parkedDistance:0),age<leg.drive.duration ? night : 0)
+      v.car.update(pose.distance+(v.leaving?v.parkedDistance:0),age<leg.drive.duration ? night : 0,stop.lot,opacity)
     } else if (v.car) v.car.root.visible = false
 
     const walking = now-walk.start
-    if (walking>=0 && walking<walk.route.duration) {
+    if ((!fade || fade.person) && walking>=0 && walking<walk.route.duration) {
       const p = walk.route.sample(walking)
       if (p.opacity>0 && inView(camera,p,5)) {
         if (!v.person) {
@@ -274,12 +348,17 @@ export class ParkingVisits {
         v.person.root.visible = true
         v.person.root.position.set(p.x,p.y,p.z)
         v.person.root.rotation.y = p.yaw
-        // Keep the round trip continuous when an unrelated edit is made.
-        // Only the photo at a removed or covered subject is cancelled.
+        // Suppress the shutter even while a conflicting route awaits retry.
         const target = p.target && this.targets.get(site(p.target))
-        const photo = !p.target || target?.kind===p.target.kind && target.turn===p.target.turn ? p.photo : 0
-        const flash = target && photo>0 && night>.001 ? night*p.flash : 0
-        v.person.update(p.distance,p.walking,photo,p.opacity,flash)
+        if (!fade) v.takingPhoto = p.photo>0 && (!p.target || target?.kind===p.target.kind && target.turn===p.target.turn)
+        const photo = v.takingPhoto ? p.photo : 0
+        // Finish an existing pulse even when the last lot leaves the index.
+        const shutter = fade ? v.person.flashLight.visible : target
+        const flash = shutter && photo>0 && night>.001 ? night*p.flash : 0
+        // Stop the door fade-in at the last displayed alpha. A passenger
+        // already boarding can still fade out faster at the door.
+        if (!fade) v.personOpacity = p.opacity
+        v.person.update(p.distance,p.walking,photo,Math.min(p.opacity,v.personOpacity)*opacity,flash)
         const light = v.person.flashLight
         if (light.visible && light.intensity>0) this.flashes.push(light)
         return true
@@ -295,7 +374,7 @@ export class ParkingVisits {
 
   tick(now:number,second:number,night:number,camera:T.OrthographicCamera,scale:number,rate=1) {
     this.flashes.length = 0
-    if (!this.stops.size) return false
+    if (!this.stops.size && !this.active.length) return false
     const remaining = 23*3600-second
     const open = second>=6*3600 && remaining>0
     if (this.far!==(scale<10)) {
@@ -306,16 +385,26 @@ export class ParkingVisits {
     // on resume, without replaying the walks or dispatching missed visits.
     for (let i=this.active.length-1;i>=0;i--) {
       const v = this.active[i]
+      if (v.fade) {
+        const start = v.fade.start ??= now
+        if (now<start+selectionDuration) {
+          v.fade.opacity = 1-T.MathUtils.smoothstep(now-start,0,selectionDuration)
+          continue
+        }
+        this.retire(v)
+        this.active.splice(i,1)
+        continue
+      }
       const arrival = v.entry.start+v.entry.drive.duration
-      if (!v.arrived && now>=arrival && now<v.walk.start+v.walk.route.duration && (open || v.started)) {
-        this.arrive(v,arrival)
+      if (now>=arrival && now<v.walk.start+v.walk.route.duration && (open || v.started)) {
+        this.reviewWalk(v,arrival,now)
       }
       if (now>=v.exit.start+v.exit.drive.duration || !open && !v.started) {
         this.retire(v)
         this.active.splice(i,1)
       }
     }
-    if (open && now>=this.next && this.active.length<visitCapacity) {
+    if (this.stops.size && open && now>=this.next && this.active.length<visitCapacity) {
       this.dispatch(now,camera,now+remaining/rate)
     }
     let visible = false

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import catalog from '../src/content/game-data.json' with { type: 'json' };
+import { accountRandom } from '../src/game/account-random.ts';
 import { basicResearchRatePercent, unitPrice } from '../src/game/advancement.ts';
 import { managerGiftRemaining } from '../src/game/managers.ts';
 import { localCalendarDay } from '../src/game/market.ts';
@@ -9,16 +10,27 @@ import { drawQuality, qualityDrawOffer } from '../src/game/quality.ts';
 import {
   abandonOrder, acceptOrder, addUnlockChallenge, canDeliverOffered, canDeliverOrder, canReplaceOrder, challengeCooldownMs,
   deliverOfferedOrder, deliverOrder, hasDeliverableOrder, highBudgetHours, orderPlaceholders,
-  orderItemTags, orderRushCost, raiseOrderCapacity, replaceOrder, rushOrder, synchronizeOrders,
+  orderItemTags, orderRushCost, orderSelectedReward, orderShellReward, raiseOrderCapacity, replaceOrder,
+  rushOrder, synchronizeOrders,
 } from '../src/game/orders.ts';
 import {
-  advanceWorld, arrangeStation, buyStation, farmSaleOffer, newWorld, orderStandardTime, productionDurationMs, sellFarm,
+  advanceWorld, arrangeStation, buyStation, deliverLockedOrder, farmSaleOffer, newWorld, orderStandardTime, productionDurationMs, sellFarm,
   stationMultiplier, updateWorldWallTime,
 } from '../src/game/world.ts';
 import { decodeWorldRecord, encodeWorldRecord } from '../src/platform/world-save.ts';
 
 const halfHour = 30 * 60_000;
 const afternoon = new Date(2026, 10, 22, 15).getTime();
+// Select deterministic account seeds independently of the order generator, including both sides of 20%.
+function rewardSeed(matches) {
+  for (let i = 0; i < 10_000; i++) {
+    const seed = i.toString(16).padStart(32, '0');
+    if (matches(id => accountRandom(seed, 'order-reward', id)(100n))) return seed;
+  }
+  assert.fail('No fixture seed for the requested order reward draws');
+}
+const researchFirst = rewardSeed(draw => draw(1n) === 20n && draw(2n) < 20n);
+const shellsFirst = rewardSeed(draw => draw(1n) === 19n && draw(2n) >= 20n);
 // Base hourly output at level 1 without technology, in hundredths per hour.
 const baseHourly = (id) => {
   const duration = BigInt(catalog.items[id].durationMs);
@@ -290,7 +302,7 @@ function assertChallengeTargets(world, targets, candidates) {
 }
 
 test("after today's high orders a checkpoint adds one challenge and a small normal order", () => {
-  const world = newWorld(afternoon);
+  const world = newWorld(afternoon, researchFirst);
   // P02 and P03 join the candidates below, so their recipes are researched as in real play; P04 stays a
   // researched product never made this run.
   world.unlocked.push('P01', 'I02', 'I03', 'P02', 'P03', 'P04');
@@ -316,6 +328,7 @@ test("after today's high orders a checkpoint adds one challenge and a small norm
   assert.deepEqual(world.orders.active.map(({ type }) => type), ['challenge', 'normal', 'normal']);
   const normal = world.orders.active.find(({ type }) => type === 'normal');
   for (const challenge of challenges) {
+    assert.equal(Object.hasOwn(challenge, 'shellReward'), false);
     // Thirteen times plus the order premium level, without a coin bonus or pioneer reward.
     const price = BigInt(catalog.items[challenge.item].price);
     assert.equal(challenge.origin, 'timed');
@@ -359,6 +372,7 @@ test("after today's high orders a checkpoint adds one challenge and a small norm
   assert.ok(deliverOrder(delivered, first.id));
   assert.deepEqual([delivered.coins - before.coins, delivered.capsules - before.capsules], [first.reward, 2000n]);
   assert.equal(delivered.basicResearchPoints - before.points, orderPoints(delivered, first));
+  assert.equal(delivered.decorationShells, 0n);
   assert.deepEqual(delivered.challengeCapsuleItems, [first.item]);
   // Challenges neither use budget nor add delivered reward time.
   assert.deepEqual([delivered.orders.boost, delivered.orders.deliveredMs, delivered.orders.acceptedHours],
@@ -522,6 +536,7 @@ test('orders saved before order types load as high orders', () => {
   // stored standard time is dropped.
   for (const order of legacy.orders.active) {
     delete order.type;
+    delete order.shellReward;
     delete order.rewardMs;
     delete order.hours;
     delete order.tierHours;
@@ -629,8 +644,153 @@ test('delivering an offered high order at once uses its budget and withdraws off
     [24, [], { P01: 24 * hourMs }]);
 });
 
-test('the opening draws unlock bread then sugarcane and the bread unlock challenge outlives days and farm sales', () => {
+test('shell payouts use fixed reward time, independent of budget hours, legacy research and bonuses', () => {
   const world = newWorld(afternoon);
+  world.tech.basicResearchRate = 50;
+  world.managers.roles.orders.affinity = 10_950_000n;
+  for (const [type, origin, rewardMs, expected] of [
+    ['normal', undefined, 239_999, 85n], ['normal', undefined, 240_000, 86n],
+    ['normal', undefined, 4 * hourMs, 145n], ['high', undefined, halfHour, 262n],
+    ['high', undefined, 24 * hourMs, 2025n], ['challenge', 'timed', 71_999, 600n],
+    ['challenge', 'timed', 72_000, 601n], ['challenge', 'timed', 24 * hourMs, 1800n],
+    ['challenge', 'unlock', 287_999, 150n], ['challenge', 'unlock', 288_000, 151n],
+    ['challenge', 'unlock', hourMs, 162n], ['challenge', 'unlock', 24 * hourMs, 450n],
+  ]) {
+    const order = { type, origin, rewardMs, hours: 1, legacyResearch: 10_000n };
+    assert.equal(orderSelectedReward(world, order), 36_000n);
+    assert.equal(orderShellReward(order), expected);
+    assert.equal(orderSelectedReward(world, { ...order, shellReward: true }), expected);
+  }
+});
+
+function firstHighOffer(seed) {
+  const world = newWorld(afternoon, seed);
+  world.unlocked.push('P01', 'I02', 'P02', 'I03', 'P03');
+  world.inventory.I01 = 2n;
+  assert.ok(arrangeStation(world, 'P', 0, 'P01'));
+  advanceWorld(world, world.stations.P[0].batch.end);
+  return world;
+}
+
+test('a replacement rolls its own reward from the next order ID in both directions', () => {
+  for (const [seed, firstShells] of [[shellsFirst, true], [researchFirst, false]]) {
+    const world = firstHighOffer(seed);
+    const [first] = world.orders.active;
+    assert.equal(Object.hasOwn(first, 'shellReward'), firstShells);
+    raiseOrderCapacity(world, ['P02', 'P03'].map(id => ({ id, produced: 10_000n })));
+    const restored = decodeWorldRecord(encodeWorldRecord(world));
+    for (const draft of [world, restored]) {
+      assert.ok(replaceOrder(draft, first.id));
+      const [next] = draft.orders.active;
+      assert.equal(next.id, '2');
+      assert.equal(next.shellReward, firstShells ? undefined : true);
+      assert.equal(draft.decorationShells, 0n);
+      assert.equal(draft.basicResearchPoints, 0n);
+    }
+    assert.deepEqual(restored.orders, world.orders);
+  }
+});
+
+test('the first high offer rolls shells at generation and an old unmarked order stays research', () => {
+  const world = firstHighOffer(shellsFirst);
+  const [order] = world.orders.active;
+  assert.deepEqual([order.id, order.type, order.shellReward], ['1', 'high', true]);
+  const shells = 225n + BigInt(order.rewardMs) / 48_000n;
+  assert.equal(orderSelectedReward(world, order), shells);
+  const record = encodeWorldRecord(world);
+  assert.equal(record.orders.active[0].shellReward, true);
+  const restored = decodeWorldRecord(record);
+  assert.deepEqual(restored, world);
+  record.orders.active[0].shellReward = 'true';
+  assert.throws(() => decodeWorldRecord(record), { code: 'corrupt-transfer' });
+  delete record.orders.active[0].shellReward;
+  delete record.decorationOwned;
+  delete record.decorationShells;
+  const legacy = decodeWorldRecord(record);
+  assert.equal(Object.hasOwn(legacy.orders.active[0], 'shellReward'), false);
+  const points = orderPoints(legacy, order);
+  assert.equal(orderSelectedReward(legacy, legacy.orders.active[0]), points);
+
+  restored.inventory[order.item] = order.count;
+  const before = structuredClone(restored);
+  assert.equal(deliverOfferedOrder(restored, order.id, points), false);
+  assert.deepEqual(restored, before);
+  assert.ok(deliverOfferedOrder(restored, order.id, shells));
+  assert.equal(deliverOfferedOrder(restored, order.id, shells), false);
+  assert.equal(restored.decorationShells, shells);
+  assert.equal(restored.basicResearchPoints, before.basicResearchPoints);
+  assert.equal(restored.coins, before.coins + order.reward);
+  assert.equal(restored.inventory[order.item], 0n);
+  assert.equal(restored.stats.ordersCompleted, 1n);
+  assert.equal(restored.orders.acceptedHours, order.hours);
+  assert.equal(restored.orders.deliveredMs[order.item], order.rewardMs);
+  legacy.inventory[order.item] = order.count;
+  assert.ok(deliverOfferedOrder(legacy, order.id, points));
+  assert.deepEqual(legacy, { ...restored, basicResearchPoints: restored.basicResearchPoints + points, decorationShells: 0n });
+});
+
+test('timed and normal offers keep their generated shells through acceptance and reload, with challenge capsules and boost', () => {
+  const world = newWorld(afternoon, rewardSeed(draw => draw(4n) < 20n && draw(5n) < 20n));
+  world.unlocked.push('P01', 'I02', 'P02');
+  world.inventory.I01 = 2n;
+  world.orders.generated = 3;
+  world.orders.sequence = 3n;
+  world.orders.acceptedHours = highBudgetHours(world);
+  assert.ok(arrangeStation(world, 'P', 0, 'P01'));
+  advanceWorld(world, world.stations.P[0].batch.end);
+  advanceWorld(world, world.orders.nextAttemptMs);
+  const [timed, normal] = world.orders.active;
+  assert.deepEqual([timed.origin, normal.type], ['timed', 'normal']);
+  assert.deepEqual([timed.id, timed.shellReward, normal.id, normal.shellReward], ['4', true, '5', true]);
+  assert.ok(acceptOrder(world, normal.id));
+  assert.ok(acceptOrder(world, timed.id));
+  assert.deepEqual(world.orders.active, [timed, normal].map(order => ({ ...order, status: 'locked' })));
+  const restored = decodeWorldRecord(encodeWorldRecord(world));
+  assert.deepEqual(restored.orders, world.orders);
+  const before = structuredClone(restored);
+  const challengeShells = 600n + BigInt(timed.rewardMs) / 72_000n;
+  assert.equal(deliverLockedOrder(restored, timed.id, challengeShells), false);
+  assert.deepEqual(restored, before);
+  restored.inventory[timed.item] = timed.count;
+  restored.inventory[normal.item] = normal.count;
+  assert.equal(deliverLockedOrder(restored, timed.id, challengeShells + 1n), false);
+  assert.ok(deliverLockedOrder(restored, timed.id, challengeShells));
+  assert.equal(restored.decorationShells, challengeShells);
+  assert.equal(restored.capsules, before.capsules + 2000n);
+  assert.deepEqual(restored.challengeCapsuleItems, [timed.item]);
+  assert.equal(restored.orders.boost[timed.item], 3);
+  const normalShells = 85n + BigInt(normal.rewardMs) / 240_000n;
+  assert.ok(deliverLockedOrder(restored, normal.id, normalShells));
+  assert.equal(restored.decorationShells, challengeShells + normalShells);
+  assert.equal(restored.basicResearchPoints, before.basicResearchPoints);
+  assert.equal(restored.coins, before.coins + timed.reward + normal.reward);
+  assert.equal(restored.orders.acceptedHours, highBudgetHours(restored));
+});
+
+test('an unlock challenge retains its generated shells through sale and reload, with a quarter of the payout', () => {
+  const world = newWorld(afternoon, shellsFirst);
+  world.legacyGuideCompleted = true;
+  world.unlocked.push('P01');
+  assert.ok(addUnlockChallenge(world, 'P01'));
+  const [order] = world.orders.active;
+  assert.equal(order.shellReward, true);
+  assert.ok(acceptOrder(world, order.id));
+  assert.ok(sellFarm(world, farmSaleOffer(world)));
+  const restored = decodeWorldRecord(encodeWorldRecord(world));
+  assert.deepEqual(restored.orders.active, [{ ...order, status: 'locked', shellReward: true }]);
+  const before = structuredClone(restored);
+  restored.inventory.P01 = order.count;
+  const shells = 150n + BigInt(order.rewardMs) / 288_000n;
+  assert.ok(deliverLockedOrder(restored, order.id, shells));
+  assert.equal(restored.decorationShells, shells);
+  assert.equal(restored.basicResearchPoints, before.basicResearchPoints);
+  assert.equal(restored.capsules, before.capsules + 2000n);
+  assert.equal(restored.coins, before.coins + order.reward);
+  assert.equal(deliverLockedOrder(restored, order.id, shells), false);
+});
+
+test('the opening draws unlock bread then sugarcane and the bread unlock challenge outlives days and farm sales', () => {
+  const world = newWorld(afternoon, researchFirst);
   world.basicResearchPoints = 200n;
   const offer = qualityDrawOffer(world);
   assert.equal(offer.unlockChanceBasisPoints, 1000);
@@ -639,6 +799,7 @@ test('the opening draws unlock bread then sugarcane and the bread unlock challen
   assert.ok(world.unlocked.includes('P01'));
   // The unlock challenge takes the next order ID but no quota; with no run value it asks for one piece.
   const [challenge] = world.orders.active;
+  assert.equal(Object.hasOwn(challenge, 'shellReward'), false);
   const price = BigInt(catalog.items.P01.price);
   assert.deepEqual([challenge.id, challenge.type, challenge.origin, challenge.item, challenge.status, challenge.count],
     ['1', 'challenge', 'unlock', 'P01', 'offered', 1n]);
@@ -680,6 +841,7 @@ test('the opening draws unlock bread then sugarcane and the bread unlock challen
   assert.ok(deliverOrder(delivered, challenge.id));
   assert.deepEqual([delivered.basicResearchPoints - before.points, delivered.capsules - before.capsules],
     [orderPoints(delivered, challenge), 2000n]);
+  assert.equal(delivered.decorationShells, 0n);
   assert.deepEqual(delivered.challengeCapsuleItems, ['P01']);
 });
 

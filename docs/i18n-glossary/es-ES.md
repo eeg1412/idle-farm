@@ -13,6 +13,7 @@
 | 工坊 | Talleres | 游戏术语 | 自拟 |
 | 金币 | Monedas | 资源 | 自拟 |
 | 时空胶囊 | Cápsulas espaciotemporales | 资源 | 自拟 |
+| 装饰贝 | Conchas de adorno | 资源 | 自拟 |
 | 普通研发点 | Puntos básicos de investigación | 资源 | 自拟 |
 | 高级研发点 | Puntos avanzados de investigación | 资源 | 自拟 |
 | 田地 | Campos | 设施 | 自拟 |
@@ -315,3 +316,34 @@
 | 玉兔绿篱 | Seto conejo | 港口装饰 · 灌木 | 自拟 |
 | 枯山水 | Jardín zen | 港口装饰 · 景观 | 模型知识 |
 | 停车场 | Parking | 港口装饰 · 休闲 | 模型知识 |
+| 苹果树 | Manzano | 港口装饰 · 树木 | 模型知识 |
+| 桂花树 | Osmanto | 港口装饰 · 树木 | 模型知识 |
+| 可可树 | Cacaotero | 港口装饰 · 树木 | 模型知识 |
+| 樱桃树 | Cerezas | 港口装饰 · 树木 | 模型知识 |
+| 栗树 | Castaño | 港口装饰 · 树木 | 模型知识 |
+| 砂梨树 | Nashi | 港口装饰 · 树木 | 模型知识 |
+| 白桃树 | Melocotonero | 港口装饰 · 树木 | 模型知识 |
+| 蜜柑树 | Satsuma | 港口装饰 · 树木 | 模型知识 |
+| 甜柿树 | Caqui | 港口装饰 · 树木 | 模型知识 |
+| 青梅树 | Ume | 港口装饰 · 树木 | 模型知识 |
+| 金柑树 | Kumquat | 港口装饰 · 树木 | 模型知识 |
+| 无花果树 | Higuera | 港口装饰 · 树木 | 模型知识 |
+| 黄金香柚树 | Pomelo | 港口装饰 · 树木 | 自拟 |
+| 琥珀枇杷树 | Níspero | 港口装饰 · 树木 | 自拟 |
+| 蜜香花梨树 | Membrillo | 港口装饰 · 树木 | 自拟 |
+| 蜜香蕉树 | Platanera | 港口装饰 · 树木 | 自拟 |
+| 翡翠青柠树 | Lima | 港口装饰 · 树木 | 自拟 |
+| 雪瓤椰子树 | Cocotero | 港口装饰 · 树木 | 自拟 |
+| 金煌芒果树 | Mango | 港口装饰 · 树木 | 自拟 |
+| 夏威夷果树 | Macadamia | 港口装饰 · 树木 | 模型知识 |
+| 金盏花花坛 | Caléndula | 港口装饰 · 花草 | 模型知识 |
+| 洋甘菊花坛 | Manzanilla | 港口装饰 · 花草 | 模型知识 |
+| 紫锥菊花坛 | Equinácea | 港口装饰 · 花草 | 模型知识 |
+| 薰衣草花坛 | Lavandas | 港口装饰 · 花草 | 自拟 |
+| 酿酒梨树 | Pera de sidra | 港口装饰 · 树木 | 模型知识 |
+| 桑树 | Morera | 港口装饰 · 树木 | 模型知识 |
+| 芍药花坛 | Peonías | 港口装饰 · 花草 | 模型知识 |
+| 红枣树 | Azufaifo | 港口装饰 · 树木 | 模型知识 |
+| 金银花花坛 | Madreselva | 港口装饰 · 花草 | 模型知识 |
+| 桔梗花坛 | Platicodón | 港口装饰 · 花草 | 模型知识 |
+| 苦杏树 | Almendro | 港口装饰 · 树木 | 模型知识 |

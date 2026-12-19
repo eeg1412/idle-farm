@@ -13,7 +13,7 @@
 本次需求目标：
 1. 在**完全不影响离线结算确定性**的前提下，为在线浏览大地图的玩家提供随机出现的轻度正向小惊喜。
 2. 惊喜点**与场景机制无关**（不绑定晴雨、昼夜、建筑或管理员日程），采用**多外观通用小物件**（方案 C：小包裹、漂流瓶、迷你木匣，功能完全一致，仅视觉随机轮换）。
-3. 点击即领，从**少量时空胶囊、普通研发点数、随机产线 1–2 分钟进度**三类奖励中随机发放 1 项。
+3. 点击即领，从**时空胶囊、普通研发点、装饰贝、随机产线 1–2 分钟进度**中随机发放 1 项。
 4. 保持轻度无焦虑：同屏至多 1 个、刷出后不设倒计时消失、每日上限 6 次、领取后冷却 10–15 分钟（按现实时间计算）。
 
 ---
@@ -64,10 +64,10 @@
    - 设施：`facilities.C`、`facilities.L`、`facilities.F`、`facilities.M`（各组内按索引 `0..n-1`）。
    - 工位：`stations.I`、`stations.P`（各组内按索引 `0..n-1`）。
 3. 抽取奖励类型：
-   - 当 `runningSlots.length > 0`：调用 `rng.uniformBelow(3n)`，`0` = 时空胶囊、`1` = 普通研发点、`2` = 随机产线进度（各 1/3 权重）。
-   - 当 `runningSlots.length === 0`：调用 `rng.uniformBelow(2n)`，`0` = 时空胶囊、`1` = 普通研发点（各 1/2 权重）。**禁止**在无运行中产线时发放空的产线进度奖励。
+   - 有运行中产线时，`uniformBelow(4n)` 的结果 0、1、2、3 依次对应时空胶囊、普通研发点、装饰贝、随机产线进度，各占 1/4。
+   - 无运行中产线时，`uniformBelow(3n)` 的结果 0、1、2 依次对应时空胶囊、普通研发点、装饰贝，各占 1/3。
 
-### 3.3 三类奖励详细规则
+### 3.3 四类奖励详细规则
 
 #### A. 少量时空胶囊（`kind: 'capsules'`）
 - 候选档位：`[30n, 40n, 50n, 60n]`（4 档等权，由 `rng.uniformBelow(4n)` 抽取）。
@@ -78,7 +78,12 @@
 - 发放方式：直接累加至 `world.researchPoints`（`world.researchPoints = (world.researchPoints ?? 0n) + amount`）。
 - **口径**：固定平数，不乘订单普通研发点科技倍率，不乘订单管理员被动倍率。
 
-#### C. 随机产线 1–2 分钟进度（`kind: 'progress'`）
+#### C. 装饰贝（`kind: 'shells'`）
+
+- 从 `[50n, 100n, 150n]` 等概率抽取一个数量，直接累加至 `world.decorationShells`，与本次领取次数、序号和冷却一起提交。普通研发点倍率及订单时长不影响金额。
+- 抽中装饰贝时平均获得 100 贝，等于一段石板路的价格。每天领取 6 次，若每次都有产线运行，日均获得 150 贝，等于一件花坛的价格。若每次都无产线运行，日均获得 200 贝，等于一棵树的价格。以上为期望值。
+
+#### D. 随机产线 1–2 分钟进度（`kind: 'progress'`）
 - 候选时长：`[60_000, 90_000, 120_000]` 毫秒（60 / 90 / 120 秒，3 档等权，由 `rng.uniformBelow(3n)` 抽取）。
 - 目标产线：由 `rng.uniformBelow(BigInt(runningSlots.length))` 从 `runningSlots` 等权抽取 1 条，记录 `{ slotKind, index, itemId: slot.batch.id }`。
 - **单条产线快进结算**（在 `src/game/capsules.js` 新增并导出 `advanceSingleProductionSlot(world, target, durationMs)`）：
@@ -138,6 +143,7 @@ flowchart LR
   - 气球播放 `240` ms 轻弹淡出动画后移除，同时在点击位置上方弹出漂浮提示（上浮 `24` 逻辑像素、停留 `1,600` ms 后 `300` ms 淡出，靠近画布左右边缘时按安全内边距水平夹紧，防止 320px 竖屏裁切）：
     - 时空胶囊：`时空胶囊 +{count}`
     - 普通研发点：`普通研发点 +{count}`
+    - 装饰贝：`装饰贝 +{count}`
     - 产线进度：`[16×16 现有物品图标] {itemName} 生产加速 {seconds}秒`（写明「生产加速」，让玩家看出这是产线快进奖励）（图标复用 `public/wiki/icons/<itemId>.webp`，与名称同行不折行）
 
 ### 4.3 美术素材与绘图规格（需调用绘图技能）
@@ -170,7 +176,7 @@ flowchart LR
 | 存档读档与校验模块 | 读档兼容缺失 `estateSurprise` 的旧档并规范化字段（`day` 字符串、`claimed` 整数 `0..6`、`readyAtMs` 非负安全整数、`sequence` 非负整数；含 `cooldownMs` 无 `readyAtMs` 的旧档按 §2.1 换算）；`schemaVersion = 3` 不变。 |
 | `src/view/estate-surprise.js`（新增） | 管理高空巡航航线、3 色气球木匣纹理加载、缓飘/浮沉/摆动动画与高空地影、命中测试、点击领取事务与漂浮提示渲染；导出 `estateSurpriseAssetPaths()` 与 `mountEstateSurprise(...)`。 |
 | `src/view/estate-map.js` | 将 `estateSurpriseAssetPaths()` 纳入 `estateMapAssetPaths()`；挂载 `mountEstateSurprise`，接入冷却到期判断（比较 `readyAtMs` 与当前墙钟时刻）与 `sellFarm` 场上清除回调。 |
-| `src/locales/<语言>/estate.js` | 同步全部已支持语言，新增 3 条极简漂浮提示词条（附用途与全角/半角上限注释）：`estate.surprise.capsules`、`estate.surprise.research`、`estate.surprise.progress`。 |
+| `src/locales/<语言>/estate.ts` | 同步全部已支持语言的 `estate.surprise` 漂浮提示词条 `capsules`、`research`、`shells`、`progress`，附用途与全角/半角上限注释。 |
 
 ---
 
@@ -199,7 +205,7 @@ flowchart LR
 - **离线回归**：关闭页面离线任意时长后重开，离线生产、行情、订单与回礼结算与改版前完全一致，且 `estateSurprise` 未被离线结算改写；离线时长按现实时间计入冷却，重开后 `readyAtMs` 已到期时回到大地图可生成。
 - **每日上限与换日**：单日领取满 6 次后不再刷新；跨本地自然日后自动重置为 `0/6` 且冷却归零，回到大地图可再次生成。
 - **卖庄防刷**：当日领取 3 次后执行 `sellFarm`，新周目已领次数仍为 3 次、冷却保持，场上旧物件已清除。
-- **空产线兜底**：全部产线空闲或全部缺料时连续领取，仅发放时空胶囊或普通研发点，不出现空进度提示或异常。
+- **空产线**：全部产线空闲或全部缺料时连续领取，仅发放时空胶囊、普通研发点或装饰贝，不出现空进度提示或异常。
 - **单线快进准确性**：抽中产线进度后，仅目标设施/工位前进 60/90/120 秒，`world.clockMs` 及其他所有产线剩余时间不变；跨批完工时产物正确入库并计入任务统计，工位缺料时在完工处自然停下。
 - **视觉与触控**：3 色气球木匣像素外观通过 `farm-art-review` 验收；气球位于建筑、门牌与管理员之上、弹窗与顶部 HUD 之下，在 `x ∈ [0.10, 0.90]` 内平滑往返不飞离地图；在 320 逻辑宽竖屏与横屏下生成高度避开顶部金币栏与菜单，移动中点击命中稳定，漂浮提示不超出画布边界，双击不重复领取。
 

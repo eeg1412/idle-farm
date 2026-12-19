@@ -1,13 +1,13 @@
 import { district,sections } from '../game/harbor-land.ts'
 import type { Kit } from './bricks.ts'
-import { boardEdge,grassBounds,vergeWidth } from './plot-grid.ts'
-import type { Apron } from './parking-apron.ts'
+import { grassBounds } from './plot-grid.ts'
 import { crossings,portalX,portalZ,tunnelLength } from './traffic-network.ts'
 
 const stones=[0xd2c4ac,0xe6d7b8,0xd8c8ac,0xd9ccba]
 export const curbColor=0xffebce
 export const curb=.22
-const roadTop=.025,crosswalkHeight=.035
+const roadTop=.025,crosswalkHeight=.035,curbHeight=.16
+export const curbTop=roadTop+curbHeight
 export const crosswalkTop=roadTop+crosswalkHeight
 export function roadStone(x:number,z:number){
   return stones[Math.abs(Math.floor(x/2)+2*Math.floor(z/2))%stones.length]
@@ -155,20 +155,7 @@ function buildRoadPlan(){
       else walks.set(owner,[arm])
     }
   }
-  // The adjoining block may own the street. Address only the first paved
-  // row in front of the parking board, without mutating the shared road plan.
-  const owners=new Map(blocks.map((tiles,i)=>[tiles,i]))
-  function opening({x,z,dx,dz}:Apron,cut:(block:number,cell:number)=>void){
-    const v=boardEdge+vergeWidth+1
-    for(let u=-boardEdge;u<=boardEdge;u++){
-      const cell=key(Math.floor(x+dx*v+dz*u),Math.floor(z+dz*v-dx*u))
-      const tiles=paved.get(cell)
-      if(!tiles)continue
-      const owner=owners.get(tiles)
-      if(owner!==undefined)cut(owner,cell)
-    }
-  }
-  function drawCurbs(k:Kit,tiles:Course[],horizontal:boolean,side:number,open?:ReadonlySet<number>){
+  function drawCurbs(k:Kit,tiles:Course[],horizontal:boolean,side:number){
     // u runs along the curb, v is the last paved row inside the edge.
     const at=(u:number,v:number)=>horizontal?key(u,v):key(v,u)
     const rows=new Map<number,number[]>()
@@ -176,7 +163,7 @@ function buildRoadPlan(){
       const start=horizontal?x:z,end=start+(horizontal?w:d)
       const v=(horizontal?z:x)+(side>0?(horizontal?d:w)-1:0)
       for(let u=start;u<end;u++){
-        if(paved.has(at(u,v+side))||open?.has(at(u,v)))continue
+        if(paved.has(at(u,v+side)))continue
         const row=rows.get(v)
         if(row)row.push(u)
         else rows.set(v,[u])
@@ -196,21 +183,21 @@ function buildRoadPlan(){
         let end=start+1
         while(row[i]===end){i++;end++}
         const a=start-extension(start-1),b=end+extension(end),mid=(a+b)/2
-        if(horizontal)k.flat(mid,.025,edge,b-a,.16,curb,curbColor)
-        else k.flat(edge,.025,mid,curb,.16,b-a,curbColor)
+        if(horizontal)k.flat(mid,roadTop,edge,b-a,curbHeight,curb,curbColor)
+        else k.flat(edge,roadTop,mid,curb,curbHeight,b-a,curbColor)
       }
     }
   }
-  function draw(k:Kit,tiles:Course[],open?:ReadonlySet<number>){
+  function draw(k:Kit,tiles:Course[]){
     for(const [left,top,w,d,color] of tiles){
       const x=left+w/2,z=top+d/2
       k.flat(x,-.065,z,w-.035,.09,d-.035,color)
     }
     for(const side of [-1,1]){
-      drawCurbs(k,tiles,true,side,open)
-      drawCurbs(k,tiles,false,side,open)
+      drawCurbs(k,tiles,true,side)
+      drawCurbs(k,tiles,false,side)
     }
     for(const {x,z,horizontal,width} of walks.get(tiles)??[])crosswalk(k,x,z,horizontal,width)
   }
-  return {roads:{blocks,links,approaches,draw,opening},crosswalks:townCrosswalks.concat(...walks.values())}
+  return {roads:{blocks,links,approaches,draw},crosswalks:townCrosswalks.concat(...walks.values())}
 }

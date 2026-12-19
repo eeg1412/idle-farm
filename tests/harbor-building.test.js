@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { cropDecorations } from '../src/game/crop-decorations.ts';
 import {
   decorationGroups, decorationKinds, layoutOf, pendingLines, placeBrick, placeDecoration, plots,
 } from '../src/game/harbor.ts';
@@ -28,6 +29,8 @@ test('legacy farms keep implicit and moved lines and can edit decorations on fre
   const { x, z } = plots.at(-1);
   const legacy = encodeWorldRecord(original);
   delete legacy.decorations;
+  delete legacy.decorationShells;
+  delete legacy.decorationOwned;
   delete legacy.pendingLines;
   delete legacy.bricks;
   delete legacy.lineGhosts;
@@ -36,8 +39,12 @@ test('legacy farms keep implicit and moved lines and can edit decorations on fre
   assert.deepEqual(original.lineGhosts, []);
   // A farm saved before the harbor map gets the same parks as a new farm.
   assert.deepEqual(world.decorations, original.decorations);
+  assert.deepEqual(world.decorationOwned, original.decorationOwned);
+  assert.equal(world.decorationShells, 0n);
   assert.ok(world.decorations.length > 0);
   world.decorations = [];
+  for (const { id } of cropDecorations.values()) world.unlocked.push(id);
+  world.decorationOwned = Object.fromEntries(decorationKinds.map(kind => [kind, 1n]));
   assert.deepEqual(pendingLines(world), []);
   assert.deepEqual(layoutOf(world), layoutOf(original));
   assert.deepEqual(lineIds(layoutOf(world)), baseLines);
@@ -47,9 +54,9 @@ test('legacy farms keep implicit and moved lines and can edit decorations on fre
   assert.deepEqual(world, before);
 
   assert.deepEqual(Object.fromEntries(Object.entries(decorationGroups).map(([key, ids]) => [key, ids.length])), {
-    treesTab: 11, shrubsTab: 17, flowersTab: 19, leisureTab: 17, sceneryTab: 18, farmTab: 3,
+    treesTab: 35, shrubsTab: 17, flowersTab: 26, leisureTab: 17, sceneryTab: 18, farmTab: 3,
   });
-  assert.equal(new Set(decorationKinds).size, 85);
+  assert.equal(new Set(decorationKinds).size, 116);
   assert.equal(decorationGroups.leisureTab.at(-1), 'parking');
   for (const [i, kind] of decorationKinds.entries()) {
     const turn = kind === 'parking' ? 0 : i % 4;
@@ -64,6 +71,7 @@ test('legacy farms keep implicit and moved lines and can edit decorations on fre
   assert.ok(placeBrick(world, 'C', 0, x, z, 1));
   const moved = decodeWorldRecord({ ...legacy, bricks: world.bricks });
   assert.deepEqual(layoutOf(moved), layoutOf(world));
+  moved.decorationShells = 300n;
   assert.ok(placeDecoration(moved, 'bench', occupied.x, occupied.z));
 });
 
@@ -82,6 +90,7 @@ test('parking faces only adjacent roads, including corner and waterfront strip c
 test('invalid parking actions preserve the source and destination, and invalid records are rejected', () => {
   const world = newWorld(0);
   world.decorations = [];
+  world.decorationShells = 2000n;
   assert.ok(placeDecoration(world, 'parking', 48, -82, 1));
   const [origin] = world.decorations;
   const before = structuredClone(world);
@@ -103,15 +112,19 @@ test('invalid parking actions preserve the source and destination, and invalid r
 
 test('outdoor bike racks keep the plot and rotation of a previously placed reading nook', () => {
   const record = encodeWorldRecord(newWorld(0));
+  delete record.decorationOwned;
+  delete record.decorationShells;
   const { x, z } = plots.at(-1);
   record.decorations = [{ kind: 'bookNook', x, z, turn: 2 }];
   const world = decodeWorldRecord(record);
   assert.deepEqual(world.decorations, [{ kind: 'bikeRack', x, z, turn: 2 }]);
+  assert.deepEqual(world.decorationOwned, { bikeRack: 1n });
   assert.deepEqual(reload(world).decorations, world.decorations);
 });
 
 test('moves commit once and retrieval cannot delete a replacement or a covered source', () => {
   const world = newWorld(0);
+  world.decorationShells = 100n;
   const [origin, other] = world.decorations;
   const free = plots[4];
   const before = structuredClone(world);
@@ -136,6 +149,7 @@ test('moves commit once and retrieval cannot delete a replacement or a covered s
 
 test('invalid decoration actions and redundant edits leave the entire world unchanged', () => {
   const world = newWorld(0);
+  world.decorationShells = 600n;
   const { x, z } = plots[4];
   assert.ok(placeDecoration(world, 'lamp', x, z));
   const before = structuredClone(world);
@@ -151,6 +165,7 @@ test('invalid decoration actions and redundant edits leave the entire world unch
 
 test('moving an active station over a decoration protects it until the station moves away', () => {
   const world = newWorld(0);
+  world.decorationShells = 1000n;
   world.inventory.C01 = 2n;
   assert.ok(arrangeStation(world, 'I', 0, 'I01'));
   const { x, z } = plots[4];
@@ -174,6 +189,7 @@ test('moving an active station over a decoration protects it until the station m
 
 test('buying over a decoration charges the quoted price once and a sale retires the paid line', () => {
   const world = newWorld(0);
+  world.decorationShells = 350n;
   world.legacyGuideCompleted = true;
   const { x, z } = plots.find(plot => plot.z < -250);
   assert.ok(placeDecoration(world, 'garden', x, z, 1));
@@ -219,6 +235,7 @@ test('buying over a decoration charges the quoted price once and a sale retires 
 
 test('all six kinds reclaim their sites and older sales still allow partial placement by index', () => {
   const world = newWorld(0);
+  world.decorationShells = 300n;
   world.legacyGuideCompleted = true;
   world.tech = {
     cropLines: 1, livestockLines: 1, fishLines: 1, miningLines: 1, processorLines: 1, refineryLines: 1,
@@ -265,6 +282,7 @@ test('all six kinds reclaim their sites and older sales still allow partial plac
 
 test('new parks occupy the two wings and can be removed, built over and replanted', () => {
   const world = newWorld(0);
+  world.decorationShells = 200n;
   const parks = world.decorations;
   assert.equal(parks.length, 216);
   assert.equal(parks.filter(d => d.x < 0).length, 108);
@@ -291,6 +309,7 @@ test('save decoding rejects duplicate plots, invalid decorations and conflicting
   world.legacyGuideCompleted = true;
   assert.ok(sellFarm(world, farmSaleOffer(world)));
   world = reloadOldSale(world);
+  world.decorationShells = 300n;
   const { x, z } = plots[0];
   assert.ok(placeDecoration(world, 'lamp', x, z));
   assert.ok(placeBrick(world, 'C', 0, x, z, 0));

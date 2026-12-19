@@ -94,7 +94,7 @@ const heroKeys = new Set(['fields', 'livestock', 'fish', 'mining', 'workshop', '
 const sceneKeys = new Set(['scene-wheat', 'scene-hen', 'scene-fish', 'scene-L10', 'scene-F10']);
 const techIconPaths = new Map(Object.entries(techArt).map(([key, id]) => [id, `ui-icons/tech/${key}.webp`]));
 const uiIconKeys = new Set([...Object.keys(drawnIcons), ...techIconPaths.keys(), 'nav-menu', 'nav-workshop', 'nav-warehouse', 'nav-research',
-  'harbor-test', 'harbor-build', 'harbor-lines',
+  'harbor-test', 'harbor-build', 'harbor-lines', 'decoration-shell',
   'harbor-cancel', 'harbor-delete', 'harbor-retrieve', 'harbor-variety', 'harbor-rotate', 'harbor-confirm',
   ...Object.values(menuIcons), ...objectiveIconKeys, 'menu-language', 'menu-save', 'task-surprise',
   'nav-catalog', 'facility-field', 'facility-empty-field',
@@ -4954,7 +4954,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       },
       // Build dialog cards: a picture, the name and, when given, the price beneath it.
       // `kind` shows a decoration's 3D preview; `icon` shows an image ID instead.
-      // `price` is { coins } (coin icon and compact amount) or { text }. A `disabled` card is
+      // `price` is { coins }, { shells } (icon and compact amount) or { text }. A `disabled` card is
       // gray and a tap floats its `reason`.
       buildCards(items, onSelect, { focusAt = -1 } = {}) {
         const columns = width >= 402 ? 4 : width >= 242 ? 3 : 2;
@@ -4992,16 +4992,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           const color = item.selected ? palette.cream : item.disabled ? palette.muted : palette.ink;
           const title = textNode(layer, item.label, left + 4, top, span - 8,
             { align:'center', wrap:false, weight:'750', size:14, color });
-          title.y = top + picture + 3 + (caption - title.height) / 2;
+          const titleHeight = item.price ? caption : caption + priceLine;
+          title.y = top + picture + 3 + (titleHeight - title.height) / 2;
           if (!item.price) return;
           const priceTop = top + picture + 3 + caption - 4;
-          const amount = textNode(layer, item.price.coins != null ? compact(item.price.coins) : item.price.text,
-            0, 0, span - 8, { wrap:false, weight:'800', size:13, color: item.disabled ? palette.muted : palette.green });
-          const coin = item.price.coins != null ? 15 : 0;
-          const lineWidth = coin + (coin ? 3 : 0) + amount.width;
-          const lineLeft = left + (span - lineWidth) / 2;
-          amount.position.set(lineLeft + coin + (coin ? 3 : 0), priceTop + (priceLine - amount.height) / 2);
-          if (coin) drawImage(layer, 'coin', lineLeft, priceTop + (priceLine - coin) / 2, coin, coin, false, false);
+          drawBuildPrice(layer, item.price, left + 4, priceTop + priceLine / 2, span - 8, { disabled: item.disabled });
         }, { toggle: true, focusAt });
       },
       // Production slots as the smallest list: choiceGrid's detailed columns and card style, each tile
@@ -5784,8 +5779,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     // settled: an endable step was tapped, so ending without the final step is a normal end.
     // done: the last tapped closing step (§6.5) { done, action, at, final, trip, ok, expired }; ok is
     // the outcome of the first action started after the tap (undefined until it ends).
+    // sliding: the slider step pressed through the guide, kept lit while that drag lasts (§6.3).
     return { ...fields, gates: new Set(), tip: undefined, tapped: undefined, placing: false, progress: undefined, settled: false,
-      done: undefined };
+      done: undefined, sliding: undefined };
   }
 
   // Ends the deep-button guide and any lesson before it; the next build draws no overlay for them.
@@ -5825,6 +5821,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         return { control: shown[step], step, entry: chain[step] };
       }
     }
+    // A slider pressed through the guide keeps the ring while it is held, even once a deeper step
+    // shows (§6.3); after the release the step is chosen anew.
+    if (guide.sliding !== undefined) {
+      const held = sliderDrag ? shown[guide.sliding] : undefined;
+      if (held) return { control: held, step: guide.sliding, entry: chain[guide.sliding] };
+      guide.sliding = undefined;
+    }
     const step = shown.findIndex(Boolean);
     return step < 0 ? undefined : { control: shown[step], step, entry: chain[step] };
   }
@@ -5835,13 +5838,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   function revealTaskGuideTarget(target) {
     const { parent, x, y, width, height } = target;
     if (!parent || parent.destroyed) return undefined;
-    let inBody = false;
-    if (scrollTarget) {
-      let container = parent;
-      while (container && container !== scrollTarget.body) container = container.parent;
-      inBody = Boolean(container);
-    }
-    if (inBody) {
+    if (inScrollBody(parent)) {
       const { body, state, height: viewHeight, pins } = scrollTarget;
       const start = body.toLocal(parent.toGlobal({ x, y }));
       const end = body.toLocal(parent.toGlobal({ x: x + width, y: y + height }));
@@ -5851,7 +5848,25 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       if (start.y < scroll + pinned || end.y - start.y > viewHeight - pinned) next = start.y - pinned;
       else if (end.y > scroll + viewHeight) next = end.y - viewHeight;
       if (next !== scroll) changeScroll(next, false);
-    } else {
+    }
+    return taskGuideTargetRect(target);
+  }
+
+  // Whether `parent` lies inside the current scroll area's body.
+  function inScrollBody(parent) {
+    if (!scrollTarget) return false;
+    let container = parent;
+    while (container && container !== scrollTarget.body) container = container.parent;
+    return Boolean(container);
+  }
+
+  // The target's rectangle in root coordinates as it is now (no scrolling), clipped to the scroll
+  // area and the canvas; undefined when nothing of it is shown.
+  function taskGuideTargetRect(target) {
+    const { parent, x, y, width, height } = target;
+    if (!parent || parent.destroyed) return undefined;
+    const inBody = inScrollBody(parent);
+    if (!inBody) {
       // Outside a scroll area a hidden layer means the control is not shown.
       for (let layer = parent; layer && layer !== root; layer = layer.parent) {
         if (!layer.visible || layer.alpha <= 0) return undefined;
@@ -5950,13 +5965,23 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       const text = entry.tip ? playGuideTip(entry.tip, role, gender, entry.params ?? {}) : null;
       guide.tip = { key: tipKey, state: createGuideTip({ role, gender, text: text ?? '' }) };
     }
-    taskGuideSpot = { rect, run: found.control.run, final: found.step === 0, step: found.step, entry, control: found.control };
+    // §6.3: a slider step already passed (between the lit step, not yet tapped, and the deepest
+    // tapped one) stays adjustable where it is; its press lights it again while held (guideSliderPress).
+    let passed;
+    for (let step = found.step + 1; guide.progress !== undefined && step <= guide.progress && step < guide.chain.length; step += 1) {
+      const passedEntry = guide.chain[step];
+      if (!passedEntry?.slider) continue;
+      const control = findGuideMark(passedEntry.mark);
+      const passedRect = control && typeof control.press === 'function' ? taskGuideTargetRect(control) : undefined;
+      if (passedRect) { passed = { step, control, rect: passedRect }; break; }
+    }
+    taskGuideSpot = { rect, run: found.control.run, final: found.step === 0, step: found.step, entry, control: found.control, passed };
     return { rect, avoid: modal && modalCover ? modalCover : undefined };
   }
 
   // A tap during the deep-button guide: inside the spotlight it runs the lit control; the final
   // button ends the guide (a closing one once its action has ended, §6.5). Taps elsewhere do
-  // nothing. A lit slider takes its presses directly (guideSliderPress), so a tap on it adds nothing.
+  // nothing. A lit or passed slider takes its presses directly (guideSliderPress), so a tap on it adds nothing.
   function taskGuideTap(at) {
     const spot = taskGuideSpot;
     const guide = taskGuide;
@@ -6070,15 +6095,26 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     requestRender();
   }
 
-  // A press inside a lit slider's ring drags or sets that slider (guided play §6.3).
+  // A press inside a lit slider's ring, or on a passed slider where it is (spot.passed), drags or
+  // sets that slider (guided play §6.3). While the drag lasts the ring stays on that slider
+  // (findTaskGuideTarget); going back to a passed slider is not a regression and ends nothing.
   function guideSliderPress(event) {
     const spot = taskGuideSpot;
-    if (!spot?.entry.slider || typeof spot.control.press !== 'function' || waiting || blockTap || openingBlocked()) return;
+    if (!spot || waiting || blockTap || openingBlocked()) return;
     const at = root.toLocal(event.global);
-    const { rect } = spot;
-    if (at.x < rect.left || at.x > rect.right || at.y < rect.top || at.y > rect.bottom) return;
-    if (taskGuide) taskGuide.progress = Math.min(taskGuide.progress ?? spot.step, spot.step);
-    spot.control.press(event);
+    const inside = (rect) => at.x >= rect.left && at.x <= rect.right && at.y >= rect.top && at.y <= rect.bottom;
+    const target = spot.entry.slider && typeof spot.control.press === 'function' && inside(spot.rect)
+      ? { step: spot.step, control: spot.control }
+      : spot.passed && inside(spot.passed.rect) ? spot.passed : undefined;
+    if (!target) return;
+    const guide = taskGuide;
+    if (guide) guide.progress = Math.min(guide.progress ?? target.step, target.step);
+    const before = sliderDrag;
+    target.control.press(event);
+    if (guide && sliderDrag && sliderDrag !== before) {
+      guide.sliding = target.step;
+      requestRender();
+    }
   }
 
   function onboardingFinished() {
@@ -6652,7 +6688,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
 
   function openBuildMenu(plot?, returnKind?) {
     setDialog(() => t('harbor.build'), dlg => drawPlotChoices(dlg, plot, returnKind),
-      { center: true, minHeight: 350, maxHeight: 510 });
+      { flow: 'build', center: true, minHeight: 350, maxHeight: 510 });
   }
 
   function openVarietyMenu() {
@@ -6662,7 +6698,27 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     // Keep the immutable draft across orientation changes, but use the newly mounted map.
     setDialog(() => t('harbor.chooseVariety'), dlg => drawVarietyChoices(dlg, edit, category, choice => {
       if (dlg.isActive() && !navigation?.returning && estateMap?.chooseVariety(edit, choice)) dismissDialog();
-    }), { available: () => estateMap?.edit === edit });
+    }), { flow: 'build', available: () => estateMap?.edit === edit });
+  }
+
+  // Cards and placement use the same price row. A low shell balance changes only the amount's color.
+  function drawBuildPrice(layer, price, left, cy, width, { disabled, title }: any) {
+    const icon = price.shells != null ? 'decoration-shell' : price.coins != null ? 'coin' : undefined;
+    const iconSize = title ? 20 : 15;
+    const offset = icon ? iconSize + 3 : 0;
+    const short = price.shells != null && price.shells > world.decorationShells;
+    const amount = textNode(layer, icon ? compact(price.shells ?? price.coins) : price.text,
+      0, 0, (title ? width / 2 : width) - offset, {
+        wrap: false, weight: '800', size: title ? 16 : 13,
+        color: short ? palette.red : disabled ? palette.muted : palette.green,
+      });
+    const room = width - amount.width - offset;
+    const name = title && textNode(layer, title, 0, 0, room - 10, { size: 16, weight: '750', wrap: false });
+    const start = left + (room - (name ? name.width + 10 : 0)) / 2;
+    if (name) name.position.set(start, cy - name.height / 2);
+    const priceX = start + (name ? name.width + 10 : 0);
+    if (icon) drawImage(layer, icon, priceX, cy - iconSize / 2, iconSize, iconSize, false, false);
+    amount.position.set(priceX + offset, cy - amount.height / 2);
   }
 
   function placementName(kind) {
@@ -6691,12 +6747,18 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     // The title, gaps and inactive controls must not select a plot behind the panel.
     surface.eventMode='static';
     surface.hitArea=new Rectangle(px,y,pw,buttonHeight+38);
-    const details=ghostSelection?[t('harbor.ghostLabel',{place:placementName(kind)})]:decor?[t('harbor.'+kind)]:[
-      placementName(kind),
-      pending?t('harbor.free'):index<0?t('management.units.coins',{amount:compact(cost)}):t('harbor.move'),
-    ];
-    if(!decor&&cover)details.push(t('harbor.cover'));
-    textNode(root,details.join('  ·  '),px+6,y+6,pw-12,{size:16,weight:'750',wrap:false,align:'center'});
+    const name = decor ? t('harbor.' + kind) : placementName(kind);
+    const details = [ghostSelection ? t('harbor.ghostLabel', { place: name }) : name];
+    const activeLine = !decor && !ghostSelection && !pending;
+    if (activeLine && index >= 0) details.push(t('harbor.move'));
+    if (!decor && cover) details.push(t('harbor.cover'));
+    const title = details.join('   ');
+    if (cost > 0n && (decor || (activeLine && index < 0))) {
+      drawBuildPrice(root, decor ? { shells: cost } : { coins: cost }, px + 6, y + 16, pw - 12, { title });
+    } else {
+      const label = textNode(root, title, px + 6, y, pw - 12, { size: 16, weight: '750', wrap: false, align: 'center' });
+      label.y = y + 16 - label.height / 2;
+    }
     const actions=ghostSelection?[
       [t('common.cancel'),map.cancel,'harbor-cancel'],
       [t('harbor.ghostDelete'),map.removeGhost,'harbor-delete','danger'],
@@ -7061,17 +7123,23 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     layer.addChild(trigger);
   }
 
-  function homeHud(parent, content, { left, top, right }) {
-    const coinX = left + 8;
+  function homeHud(parent, { top, right }) {
     const menuRight = frame.width - right - 8;
-    const balanceHeight = 36;
     const balanceTop = top + 12;
-    // Coins, then time capsules (spec 10.4); both fit beside the menu button at 320 wide.
     const showDevelopment = developmentToolsEnabled && current === homePage && !modal && !pendingModal;
+    if (developmentToolsEnabled && showDevelopment) estateDevelopmentButton(parent, menuRight - 85, balanceTop);
+    const menu = navigationMenuButton(parent, menuRight, balanceTop);
+    return { ...menu, balanceTop, showDevelopment };
+  }
+
+  // The menu keeps its keyboard position before the map. Read balances after the map has
+  // launched (or rejected) any pending placement and restored any draft on a resized viewport.
+  function homeBalances(parent, content, coinX, { right: menuRight, balanceTop, showDevelopment }) {
+    const balanceHeight = 36;
     const room = menuRight - coinX - 43 - (showDevelopment ? 49 : 0);
     const gap = 6;
-    const capsuleWidth = Math.min(100, Math.floor((room - gap) * 0.42));
-    const coinWidth = Math.min(128, room - gap - capsuleWidth);
+    const resourceWidth = Math.min(100, Math.floor((room - gap) * 0.42));
+    const coinWidth = Math.min(128, room - gap - resourceWidth);
     const balance = (x, w, icon, value, label) => {
       const surface = panel(parent, x, balanceTop, w, balanceHeight, palette.pale, palette.line, 18);
       surface.label = label;
@@ -7080,11 +7148,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       amount.y = balanceTop + (balanceHeight - amount.height) / 2;
     };
     if (coinWidth >= 48) balance(coinX, coinWidth, 'coin', content.coins, 'estate-coin-balance');
-    if (coinWidth >= 48 && capsuleWidth >= 48) {
-      balance(coinX + coinWidth + gap, capsuleWidth, 'time-capsule', content.capsules ?? 0n, 'estate-capsule-balance');
+    if (coinWidth >= 48 && resourceWidth >= 48) {
+      const dialog = pendingModal ?? modal;
+      const buildingOnMap = current === homePage && (dialog ? dialog.flow === 'build'
+        : estateMap.edit && !estateMap.edit.ghostSelection);
+      const x = coinX + coinWidth + gap;
+      if (buildingOnMap) balance(x, resourceWidth, 'decoration-shell', content.decorationShells, 'estate-shell-balance');
+      else balance(x, resourceWidth, 'time-capsule', content.capsules ?? 0n, 'estate-capsule-balance');
     }
-    if (developmentToolsEnabled && showDevelopment) estateDevelopmentButton(parent, menuRight - 85, balanceTop);
-    return navigationMenuButton(parent, menuRight, balanceTop);
   }
 
   function createDrawer(previous, key, top, dialog = false) {
@@ -7455,6 +7526,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       waiting: Boolean(waiting),
       coins: world.coins,
       capsules: world.capsules ?? 0n,
+      decorationShells: world.decorationShells,
       researchReady: !waiting && cachedResearchReadyTabs(world).size > 0,
       claims: Object.keys(managerPages).filter((page) => pageHasManagerReturn(world, page)),
       ordersReady: hasDeliverableOrder(world),
@@ -7538,8 +7610,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const bottom = frame.height - inset.bottom - 5;
     if (hasWorld) {
       const hud = new Container();
-      menu = homeHud(hud, world, inset);
+      menu = homeHud(hud, inset);
       estateArea(root, estateGeometry, readyTabs.size > 0, hasClaimableReturn);
+      homeBalances(hud, world, left, menu);
       root.addChild(hud);
       if (!isHome || modal) controls = menu.control ? [menu.control] : [];
     }

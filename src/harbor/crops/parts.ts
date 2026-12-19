@@ -1,24 +1,24 @@
 import * as T from 'three'
 import { Kit } from '../bricks'
 
-export type BedShape = 'notched' | 'square'
+export type BedShape = 'notched' | 'square' | 'singleTree'
 export type CropBuilder = (k: Kit, n: number, stage: number, detail: boolean, shape?: BedShape) => void
 
 // Field-local coordinates. The outer furrows and wide plantings skip one stud.
 export const furrows = [-2, 0, 2] as const
 
-// Every tree planting is a 2×2 square around the bed centre, so its trees
+// Every orchard bed is a 2×2 square around the bed centre, so its trees
 // line up front to back and side to side. The front-right stud stays clear.
 export const treeRoots = [[-1,-1],[1,-1],[-1,1],[1,1]] as const
 // Orchard crowns are modelled for a single tree. At this scale neighbouring
 // crowns just interlock into one canopy without covering the next trunk.
 export const orchardScale = .55
 
-// Draw a plant modelled around the origin, scaled about its root, at (x, z).
-export function planted(k: Kit, x: number, z: number, scale: number, draw: (k: Kit) => void) {
+// Scale a local planting about its root, then seat it on the target surface.
+export function planted(k: Kit, x: number, z: number, scale: number, draw: (k: Kit) => void, y = 0) {
   const local = new Kit()
   draw(local)
-  const place = new T.Matrix4().makeScale(scale,scale,scale).setPosition(x,0,z)
+  const place = new T.Matrix4().makeScale(scale,scale,scale).setPosition(x,y,z)
   for (const [shape, parts] of local.parts) {
     let list = k.parts.get(shape)
     if (!list) k.parts.set(shape, list = [])

@@ -13,6 +13,8 @@ export default {
     capsules: 'Zeitkapseln +{count}',
     // 用途：大地图拾遗的普通研发点奖励飘字（文字区 296px，14px 字，单行缩小）｜上限：全角 21／半角 38（含数量）
     research: 'Forschungspunkte +{count}',
+    // 用途：大地图拾遗的装饰贝奖励飘字（文字区 296px，14px 字，单行缩小）｜上限：全角 21／半角 38（含数量）
+    shells: 'Dekomuscheln +{count}',
     // 用途：大地图拾遗的产线快进奖励飘字，物品名与秒数在图标右侧（文字区 276px，14px 字，单行缩小）｜上限：全角 19／半角 35（含物品名与秒数）
     progress: 'Beschleunigt: {itemName} +{seconds} s',
   },
