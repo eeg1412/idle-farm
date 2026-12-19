@@ -1,0 +1,14 @@
+Built-in image_gen, transparent_background=true
+Reference image 1: public/ui-icons/harbor-build.webp
+Selected tile: top left (index 0)
+Export: node scripts/export-harbor-icons.mjs lines
+
+Use case: style-transfer
+Asset type: a single transparent square 2 by 2 game icon sprite sheet, four small variations of ONE extremely simple, beautiful farm icon.
+Reference image 1 for ART STYLE ONLY: warm dark clean outline, polished bevel highlights, dimensional volume and three-quarter perspective. Ignore the objects AND colors. Do not draw any hammer or blocks.
+Subject: ONE graceful bright green sprout growing directly out of the middle of ONE little square of cultivated reddish brown earth in isometric view, forming a single compact unified silhouette. JUST TWO generous, plump, glossy, sweeping leaves on a short curved stem, one leaf reaching high, the other lower spreading out to the opposite side, strong asymmetry and lovely uplift. The leaves are the main subject and take up the upper two thirds of each image. One is sunlit lime green, the other a deeper fresh leaf green; broad sculpted planes, a single curved central fold on each, bright soft highlights on their upper edges, deep rich emerald underside. Simple, lively and lush. The low soil base is rounded and softly squared in perspective, warm chestnut sides, just three smooth parallel rounded furrows across the top to suggest a miniature farm plot. No detail on its sides. Elegant bold shapes and crisp continuous dark brown contours for great legibility at just 34 pixels.
+Top left: higher pointed leaf to the right, lower one unfurling left, softly rounded lozenge-shaped isometric farm plot.
+Top right: bigger teardrop leaf reaching up left, other flaring right, square of soil turned slightly less.
+Bottom left: broad, rounded two-leaf seedling, high on left, soil ridges diagonally toward viewer.
+Bottom right: upward curving right leaf, softly dipping left leaf, slightly lower viewing angle on the soil.
+All four share the SAME MINIMAL SUBJECT: exactly two green leaves, stem and small tilled earth base. No other objects. No small details, no debris, pebbles, texture noise, grass, flowers, extra leaves, roots, sparkles, drops, decoration, tools, gears, frame, planter, progress bars, UI, badges, letters or text. No cast shadow outside the silhouette. Perfectly transparent canvas and gutters, invisible precise 2x2 grid with equal square cells and no lines or borders. Center each icon in its own cell at 80% width and height with clear equal empty margins.

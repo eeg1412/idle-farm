@@ -3,7 +3,7 @@ import { compact } from './numbers.ts';
 import { showItemDetail } from './item-chain.ts';
 import { hourlyRateLabel, hoursLabel } from './management-pages.ts';
 import { planOrderLines } from '../game/order-plan.ts';
-import { activeMerchantHoldQuantity, canDeliverOffered, canDeliverOrder, capsuleRushCostAt, challengeCooldownRushCost, canReplaceOrder, highBudgetHours, orderCapsuleReward, orderPlaceholders, orderReplacementLimit, orderResearchReward, orderRushCost } from '../game/orders.ts';
+import { activeMerchantHoldQuantity, canDeliverOffered, canDeliverOrder, capsuleRushCostAt, challengeCooldownRushCost, canReplaceOrder, highBudgetHours, orderCapsuleReward, orderItemTags, orderPlaceholders, orderReplacementLimit, orderResearchReward, orderRushCost } from '../game/orders.ts';
 import { t } from '../i18n/index.ts';
 import { itemName, sourceLabel } from '../i18n/game-text.ts';
 
@@ -219,21 +219,28 @@ function planSnapshot(world, orderId, rootLines) {
   const completion = eta?.status === 'ready' ? { value: t('orders.eta.ready'), tone: 'green' }
     : eta?.status === 'scheduled' ? { value: remainingTime(eta.atMs - world.clockMs) }
       : { value: t('orders.eta.unknown'), tone: 'danger' };
-  return { plan, completion };
+  // Arrangements that replace an order line (its old recipe carries the order tag), keyed kind:index.
+  const tags = orderItemTags(world);
+  const orderLines = new Set(plan.changes
+    .filter((change) => change.to !== null && change.from && (tags.products.has(change.from) || tags.materials.has(change.from)))
+    .map((change) => `${change.kind}:${change.index}`));
+  return { plan, completion, orderLines };
 }
 
-// Place at the top left, then the centered swap block; every card reserves a full swap's height.
-function planChangeCard(cell, change) {
+// Place at the top left, the order badge when the card replaces an order line, then the centered swap
+// block; every card reserves a full swap's height.
+function planChangeCard(cell, change, orderLines) {
   cell.card((card) => {
     card.text(t('orders.plan.slot', { place: placeName(change.kind), number: change.index + 1 }), { fontSize: 12, muted: true });
+    if (orderLines.has(`${change.kind}:${change.index}`)) card.badges([{ label: t('production.common.orderTag'), tone: 'gold' }]);
     card.recipeChange(change.from, change.to);
     // gap is the space below the card: 8 matches scrollList's 8px column gap.
   }, { padding: 6, gap: 8, showArrow: false });
 }
 
 // 'auto' gives equal-height cards, two per row on regular widths.
-function planChangeGrid(panel, changes) {
-  panel.scrollList(changes, planChangeCard, { columns: 'auto' });
+function planChangeGrid(panel, changes, orderLines) {
+  panel.scrollList(changes, (cell, change) => planChangeCard(cell, change, orderLines), { columns: 'auto' });
 }
 
 // Preview fixed at opening; only a new slider value or a failed confirm retakes the snapshot (on the next draw,

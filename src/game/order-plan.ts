@@ -46,10 +46,15 @@ import {
 // has no manual priority. Only removable lines of this order are ever taken down; slots bound to
 // other orders keep their lines and their bindings.
 //
-// Candidate slots of a kind, in selection order: idle slots (no recipe, no batch); then the other
-// slots without order tag and without bindings (waiting for inputs, then running by least progress).
-// Within each, higher level first, then lower index. Slots the plan takes down carry this order's
-// binding and order tag, so they are never candidates. The trials for max use the same pools.
+// Candidate slots of a kind, in selection order (docs/tasks/2026-12-19-order-plan-incomplete-chain.md):
+// idle slots (no recipe, no batch); then the other slots without order tag and without bindings;
+// then the order lines of incomplete chains for this order O: slots with order tag, without bindings
+// and without manual priority, whose recipe and batch item are each on no complete chain (a locked
+// order's chain is complete when every item of it is the recipe of at least one slot of the six
+// kinds) and both outside O's own chain. The last two tiers each run waiting for inputs first, then
+// running by least progress. Within each, higher level first, then lower index. Slots the plan takes
+// down carry this order's binding, so they are never candidates. The trials for max use the same
+// pools.
 //
 // The plan picks T, the product's total line count; E is the lines it has now (rootRange.current).
 // The range runs from min = E - (the product's removable lines for this order) to max. Counts are
@@ -192,14 +197,37 @@ function removalOrder(world, kind, id, orderId) {
     .sort(removalCompare(world));
 }
 
-// Candidates of `kind` in selection order (see the header); slots with manual priority, order tag or
-// bindings never.
-function candidatePool(world, kind, tags) {
+// Items on the chain of some locked order whose chain is complete: every chain item is the recipe of
+// at least one slot of the six kinds (stock not looked at).
+function completeChainItems(world) {
+  const made = new Set();
+  for (const kind of slotKinds) for (const slot of slotGroup(world, kind)) if (slot.recipe) made.add(slot.recipe);
+  const items = new Set();
+  for (const order of world.orders.active) {
+    if (order.status !== 'locked' || !catalog.items[order.item]) continue;
+    const chain = topologicalChain(order.item);
+    if (chain.every((id) => made.has(id))) for (const id of chain) items.add(id);
+  }
+  return items;
+}
+
+// Order line of an incomplete chain for the order whose chain is `chain` (see the header): order tag,
+// no bindings, no manual priority; its recipe and batch item each on no complete chain and outside
+// `chain`.
+function incompleteChainLine(slot, tags, complete, chain) {
+  if (slot.priority === true || bound(slot) || !tagged(tags, slot)) return false;
+  return [slot.recipe, slot.batch?.id].filter(Boolean).every((id) => !complete.has(id) && !chain.has(id));
+}
+
+// Candidates of `kind` in selection order (see the header); slots with manual priority or bindings
+// never, slots with order tag only as order lines of incomplete chains (`fallback`), in the last tier.
+function candidatePool(world, kind, tags, fallback) {
   const tier = (slot) => !slot.batch ? (slot.recipe ? 1 : 0) : 2;
   const clock = BigInt(world.clockMs);
-  const free = slotGroup(world, kind).map((slot, index) => ({ slot, index }))
-    .filter(({ slot }) => slot.priority !== true && !tagged(tags, slot) && !bound(slot));
-  free.sort((a, b) => {
+  const slots = slotGroup(world, kind).map((slot, index) => ({ slot, index }));
+  const free = slots.filter(({ slot }) => slot.priority !== true && !tagged(tags, slot) && !bound(slot));
+  const last = slots.filter(({ slot }) => fallback(slot));
+  const order = (a, b) => {
     const tiers = tier(a.slot) - tier(b.slot);
     if (tiers) return tiers;
     if (tier(a.slot) === 2) {
@@ -212,8 +240,10 @@ function candidatePool(world, kind, tags) {
     const levels = BigInt(b.slot.level ?? '1') - BigInt(a.slot.level ?? '1');
     if (levels) return levels > 0n ? 1 : -1;
     return a.index - b.index;
-  });
-  return [...free.filter(({ slot }) => tier(slot) === 0), ...free.filter(({ slot }) => tier(slot) !== 0)];
+  };
+  free.sort(order);
+  last.sort(order);
+  return [...free.filter(({ slot }) => tier(slot) === 0), ...free.filter(({ slot }) => tier(slot) !== 0), ...last];
 }
 
 // Full-speed rate, line count and one-round batch output of every slot already making `id`.
@@ -389,8 +419,11 @@ function planChanges(world, order, requestedLines) {
   if (missing !== undefined) return { status: 'blocked', reason: 'missingFacility', kind: missing };
 
   const tags = orderItemTags(world);
+  const complete = completeChainItems(world);
+  const chain = new Set(items);
+  const fallback = (slot) => incompleteChainLine(slot, tags, complete, chain);
   const pools = new Map();
-  for (const kind of new Set(items.map(slotKind))) pools.set(kind, candidatePool(world, kind, tags));
+  for (const kind of new Set(items.map(slotKind))) pools.set(kind, candidatePool(world, kind, tags, fallback));
   const existing = new Map(items.map((id) => [id, existingLines(world, id)]));
   const medians = new Map([...pools.keys()].map((kind) => [kind, medianLevel(world, kind)]));
   const plan = { root, items, need, existing, pools, tags, medians, orderId: order.id, draw: countedDraw(world, tags) };
@@ -474,13 +507,17 @@ export function planOrderLines(world, orderId, { completion = true, rootLines }:
 // above zero, `changes` is non-empty and every change still holds: a facility or station kind, an
 // existing slot index, no (kind, index) twice, the slot's recipe equals `from` (null for none) and the
 // slot has no manual priority. A take-down (`to` null) needs a slot removable for this order (bound to
-// exactly this order); an arrangement needs `to` a researched item and a slot without order tag and
-// without bindings. Take-downs run before arrangements; then the bindings are written (bindOrderLines).
+// exactly this order); an arrangement needs `to` a researched item and a slot either without order tag
+// and without bindings, or an order line of an incomplete chain for this order (see the header), both
+// judged on the world at confirmation. Take-downs run before arrangements; then the bindings are
+// written (bindOrderLines).
 export function applyOrderLines(world, orderId, changes) {
   const order = lockedOrder(world, orderId);
   if (!order || orderGap(world, order) <= 0n) return false;
   if (!Array.isArray(changes) || !changes.length || !changes.every(validChange)) return false;
   const tags = orderItemTags(world);
+  const complete = completeChainItems(world);
+  const chain = new Set(topologicalChain(order.item));
   const seen = new Set();
   for (const { kind, index, from, to } of changes) {
     if (!slotKinds.has(kind)) return false;
@@ -494,7 +531,7 @@ export function applyOrderLines(world, orderId, changes) {
       continue;
     }
     if (!catalog.items[to] || !world.unlocked.includes(to)) return false;
-    if (tagged(tags, slot) || bound(slot)) return false;
+    if ((tagged(tags, slot) || bound(slot)) && !incompleteChainLine(slot, tags, complete, chain)) return false;
   }
   // Only the checked fields reach executeChanges. Work on a copy so a refused arrangement leaves the
   // world untouched.

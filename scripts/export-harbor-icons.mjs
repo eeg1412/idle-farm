@@ -5,6 +5,7 @@ import sharp from 'sharp';
 const sheets = [
   ['actions', 2, ['harbor-cancel', 'harbor-retrieve', 'harbor-rotate', 'harbor-confirm']],
   ['delete', 2, ['harbor-delete', null, null, null], 'actions'],
+  ['lines', 2, ['harbor-lines', null, null, null]],
   ['park', 5, [
     'build', 'garden', 'fountain', 'bench', 'lamp',
     'pine', 'windmill', 'cherry', 'maple', 'willow',

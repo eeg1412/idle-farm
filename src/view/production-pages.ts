@@ -44,6 +44,17 @@ const sourceList = (item) => item.sources.map(sourceLabel).join(' · ');
 function sourceTabs(ui, selected, onSelect, options) {
   ui.tabs(sources.map((key) => ({ key, label: sourceLabel(key) })), selected, onSelect, options);
 }
+
+// Production line tabs (docs/tasks/2026-12-19-production-line-tabs.md): all six production pages in
+// this order on every one of them, the shown page's kind selected. A tab swaps the page in place.
+const lineTabPages = [['C', '田地'], ['L', '畜牧'], ['F', '鱼塘'], ['M', '矿洞'], ['I', '料坊'], ['P', '工房']];
+function productionLineTabs(ui, kind) {
+  // keepScroll: each page keeps its own scroll; the tab must not reset the page being left.
+  ui.tabs(lineTabPages.map(([key]) => ({ key, label: t('nav.lineTabs.' + key) })), kind, (key) => {
+    const page = lineTabPages.find(([tab]) => tab === key)?.[1];
+    if (page) ui.switchProductionPage(page);
+  }, { style: 'framed', sticky: true, compact: true, keepScroll: true });
+}
 // Footer state per displayed world and kind. capsuleUseOffer simulates the category, so it runs at
 // most once per world object, never per frame.
 const capsuleFooterStates = new WeakMap();
@@ -995,6 +1006,7 @@ function facilitySlots(world, kind) {
 }
 
 export function renderProduction(ui, kind = facilityTabs[ui.local.tab] ?? 'C') {
+  productionLineTabs(ui, kind);
   const scope = (world) => facilitySlots(world, kind);
   const list = scope(ui.w);
   const zoomLevel = productionLayout(ui, kind, list, scope);
@@ -1288,6 +1300,11 @@ export function renderWorkshop(ui, kind = ui.local.tab === '工房' ? 'P' : 'I')
   if (!focus && sources.includes(local.focusSource)) local[sourceKey] = local.focusSource;
   delete local.focusSource;
   const source = !focus && sources.includes(local[sourceKey]) ? local[sourceKey] : sources[0];
+  productionLineTabs(ui, kind);
+  const scope = (world) => workshopSlots(world, kind, source);
+  const list = scope(ui.w);
+  const zoomLevel = productionLayout(ui, kind, list, scope, source);
+  // The source filter sits on its own row under the batch management row, apart from the line tabs.
   sourceTabs(ui, source, (value) => {
     local[sourceKey] = value;
     local.id = null;
@@ -1295,9 +1312,6 @@ export function renderWorkshop(ui, kind = ui.local.tab === '工房' ? 'P' : 'I')
     local.scroll = 0;
     ui.refresh();
   }, { style: 'filter', compact: true });
-  const scope = (world) => workshopSlots(world, kind, source);
-  const list = scope(ui.w);
-  const zoomLevel = productionLayout(ui, kind, list, scope, source);
   const compactMode = zoomLevel === zoomCompact;
   const sourceIndex = focus ? list.findIndex(({ slot }) => slot.recipe === focus || slot.batch?.id === focus) : -1;
   if (sourceIndex < 0) sourceSummary(ui, kind, focus, t('production.page.stationNote', { place: stationName(kind) }));

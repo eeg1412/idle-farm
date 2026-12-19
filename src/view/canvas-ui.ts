@@ -94,7 +94,7 @@ const heroKeys = new Set(['fields', 'livestock', 'fish', 'mining', 'workshop', '
 const sceneKeys = new Set(['scene-wheat', 'scene-hen', 'scene-fish', 'scene-L10', 'scene-F10']);
 const techIconPaths = new Map(Object.entries(techArt).map(([key, id]) => [id, `ui-icons/tech/${key}.webp`]));
 const uiIconKeys = new Set([...Object.keys(drawnIcons), ...techIconPaths.keys(), 'nav-menu', 'nav-workshop', 'nav-warehouse', 'nav-research',
-  'harbor-test', 'harbor-build',
+  'harbor-test', 'harbor-build', 'harbor-lines',
   'harbor-cancel', 'harbor-delete', 'harbor-retrieve', 'harbor-variety', 'harbor-rotate', 'harbor-confirm',
   ...Object.values(menuIcons), ...objectiveIconKeys, 'menu-language', 'menu-save', 'task-surprise',
   'nav-catalog', 'facility-field', 'facility-empty-field',
@@ -636,6 +636,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   let bannerPage;
   // A 「前往」 from a starter task: { taskId, page, focus } until that page is built.
   let pendingPageGuide;
+  // The open drop-down of layoutUI.select: { owner (page locals or dialog), id, keyboard, layer }.
+  // Closed by a choice, a tap outside its list, Escape, scrolling, a dialog or a page change.
+  let selectPopup;
+  // While a scroll area draws: its drop-down lists, mounted above the content once it is laid out.
+  let scrollOverlays;
   // Deep-button guide (page segment) of a task's 「前往」 or of a lesson: { taskId | lessonId, page,
   // chain: GuideStep[] (task-guide.ts), speaker: { role, gender, referenceRole }, gates,
   // tip, tapped, placing, done }. Not saved; kept outside every rebuild.
@@ -1954,6 +1959,46 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     refresh();
   }
 
+  // Production line tabs (docs/tasks/2026-12-19-production-line-tabs.md): one production page swaps
+  // for another in the open drawer, as go() changes pages. Each page keeps its own locals (scroll,
+  // filters); Back still leads to where the first production page was entered from, and the
+  // browser entry is replaced so Back does not step through the tabs.
+  function switchProductionPage(page) {
+    if (page === current || !Object.hasOwn(productionPageKinds, page) || !Object.hasOwn(productionPageKinds, current) ||
+        waiting || navigation?.returning || modal || pendingModal) return;
+    pendingPageGuide = undefined;
+    navigationMenu = undefined;
+    if (developmentToolsEnabled) {
+      settingsTitleClicks = 0;
+      closeEstateDevelopmentPanel();
+    }
+    coast = null;
+    rememberContext();
+    resetManagerSpeech();
+    current = page;
+    delete locals[page].managerSpeechKeys;
+    delete locals[page].managerReplyRoles;
+    // One-shot entry focus belongs to the navigation that set it.
+    delete locals[page].focusSlot;
+    delete locals[page].focusSource;
+    onNavigate?.(current);
+    activateDialog(undefined);
+    focusIndex = -1;
+    recordRoute(true);
+    redraw();
+  }
+
+  // `deferred`: hide the list now and rebuild on the next frame (scrolling is applying in place).
+  function closeSelectPopup(deferred = false) {
+    if (!selectPopup) return false;
+    if (selectPopup.layer && !selectPopup.layer.destroyed) selectPopup.layer.visible = false;
+    selectPopup = undefined;
+    markDirty();
+    if (deferred) requestRender();
+    else redraw();
+    return true;
+  }
+
   function hasMerchantRefreshNotice() {
     return modal?.flow === 'merchant-refresh' || pendingModal?.flow === 'merchant-refresh';
   }
@@ -2837,7 +2882,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     }
     const ui: any = {
       w: world, local, width, height: availableHeight, nightShift, refresh, back, action, quietAction, float, toast,
-      currentWorld: () => world, reserveMerchantSale, switchMerchantTab,
+      currentWorld: () => world, reserveMerchantSale, switchMerchantTab, switchProductionPage,
       go: (page, settings) => go(page, settings, local.routeKey ? local : undefined),
       placeOnMap(kind,cost,plot,index=-1) {
         const guided=Boolean(taskGuide?.chain.some((step)=>step?.mark==='map.confirmPlace'));
@@ -3439,6 +3484,99 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         const buttonOptions = { style, size, compact, ...(trailing && { trailing }) };
         if (sticky && pinTabs) cursor += pinTabs(cursor, choices, buttonOptions);
         else ui.buttons(choices, buttonOptions);
+      },
+      // Currently unused: no page calls it (the workshop source filter went back to a button group).
+      // A labelled drop-down on its own row, right-aligned as one group: `label` (e.g. 「筛选：」), then
+      // a box as wide as the longest option plus its padding and down chevron, showing the selected
+      // option's label; the row's left stays empty. A tap on the box (Enter when focused) opens the
+      // option list over the content, below the box, or above it when the viewport has more room
+      // there; the selected option is highlighted. Choosing an option closes the list and calls
+      // `onSelect(key)` when the key changed; a tap outside the list, Escape, scrolling, a dialog
+      // or a page change closes it without a change. `id` names the drop-down within its page or
+      // dialog; `options` is [{ key, label }]. The list is mounted by the enclosing scroll area.
+      select(id, label, options, selected, onSelect) {
+        if (!options.length) return;
+        const size = 15 * scale();
+        // The height of compact filter buttons (ui.buttons style 'filter', compact).
+        const height = Math.max(44, Math.ceil(26 * scale()));
+        const top = cursor;
+        const gap = 8;
+        const padding = 10;
+        const chevron = Math.min(18, Math.max(8, height - 20));
+        const widest = Math.max(...options.map((option) => measureTextWidth(option.label, size, '750')));
+        // Fitted to the longest option: padding, label, a 6px gap, chevron, padding.
+        const boxWidth = Math.max(1, Math.min(width * 0.6, Math.ceil(widest) + padding * 2 + 6 + chevron));
+        const boxLeft = x + width - boxWidth;
+        const caption = textNode(parent, label, x, top, Math.max(1, Math.min(width * 0.4, width - boxWidth - gap)),
+          { size, weight: '750', wrap: false });
+        caption.position.set(boxLeft - gap - caption.width, top + (height - caption.height) / 2);
+        const chosen = options.find((option) => option.key === selected) ?? options[0];
+        const open = Boolean(selectPopup && selectPopup.owner === local && selectPopup.id === id);
+        const focused = !waiting && controls.length === focusIndex;
+        const box = panel(parent, boxLeft, top, boxWidth, height, palette.card,
+          focused || open ? palette.green : palette.border, 10);
+        const value = textNode(parent, chosen.label, boxLeft + padding, top, Math.max(1, boxWidth - padding * 2 - 6 - chevron),
+          { size, weight: '750', wrap: false });
+        value.y = top + (height - value.height) / 2;
+        drawImage(parent, 'chevron-' + (open ? 'up' : 'down'), boxLeft + boxWidth - padding - chevron,
+          top + (height - chevron) / 2, chevron, chevron);
+        if (!waiting) hitAt(box, parent, boxLeft, top, boxWidth, height, (event) => {
+          if (open) { closeSelectPopup(); return; }
+          selectPopup = { owner: local, id, keyboard: !event };
+          redraw();
+        });
+        cursor += height + rowGap;
+        if (!open) return;
+        const boxParent = parent;
+        const mount = (layer, toArea, area) => {
+          selectPopup.layer = layer;
+          const at = toArea(boxLeft, top, boxParent);
+          const pad = 4;
+          const listHeight = options.length * height + pad * 2;
+          const below = area.bottom - (at.y + height + 4);
+          const above = at.y - 4 - area.top;
+          const upward = below < listHeight && above > below;
+          const listTop = upward ? Math.max(area.top, at.y - 4 - listHeight) : at.y + height + 4;
+          // Taps outside the list only close it; the content under it does not receive them.
+          const outside = inkGraphics();
+          outside.eventMode = 'static';
+          outside.hitArea = new Rectangle(area.left, area.top, area.right - area.left, area.catchBottom - area.top);
+          outside.on('pointertap', (event) => {
+            if (event.button === 0 && !blockTap && !waiting) closeSelectPopup();
+          });
+          layer.addChild(outside);
+          // The list stays inside the scroll viewport.
+          const list = layer.addChild(new Container({ label: 'select-options' }));
+          if (area.clip) list.mask = area.clip;
+          panel(list, at.x, listTop + 2, boxWidth, listHeight, 0xe2c9a6, null, 10);
+          panel(list, at.x, listTop, boxWidth, listHeight, palette.card, palette.border, 10);
+          // Opened from the keyboard: focus starts on the selected option.
+          if (selectPopup.keyboard) {
+            focusIndex = controls.length + Math.max(0, options.indexOf(chosen));
+            selectPopup.keyboard = false;
+          }
+          options.forEach((option, index) => {
+            const rowTop = listTop + pad + index * height;
+            const picked = option === chosen;
+            const rowFocused = !waiting && controls.length === focusIndex;
+            const surface = panel(list, at.x + pad, rowTop, boxWidth - pad * 2, height,
+              picked ? palette.selection : { color: palette.card, alpha: 0 }, rowFocused ? palette.green : null, 8);
+            const text = textNode(list, option.label, at.x + 14, rowTop, Math.max(1, boxWidth - 28),
+              { size, weight: picked ? '800' : '650', color: picked ? palette.green : palette.ink, wrap: false });
+            text.y = rowTop + (height - text.height) / 2;
+            if (!waiting) hitAt(surface, list, at.x + pad, rowTop, boxWidth - pad * 2, height, () => {
+              selectPopup = undefined;
+              if (option.key !== selected) onSelect(option.key);
+              else redraw();
+            });
+          });
+        };
+        if (scrollOverlays) scrollOverlays.push(mount);
+        else {
+          const layer = parent.addChild(new Container({ label: 'select-popup' }));
+          const bottom = y + availableHeight;
+          mount(layer, (px, py) => ({ x: px, y: py }), { left: x, right: x + width, top: y, bottom, catchBottom: bottom });
+        }
       },
       badges(entries, { style, center = false }: any = {}) {
         const gap = 6;
@@ -5221,9 +5359,17 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         observeScroll: (observe) => scrollObservers.push(observe),
       });
     const previousImages = scrollImages;
+    const previousOverlays = scrollOverlays;
+    const overlays = [];
+    // The viewport before a fixed footer takes its share: an open drop-down's outside area covers both.
+    const fullHeight = height;
     scrollImages = images;
+    scrollOverlays = overlays;
     try { draw(ui); }
-    finally { scrollImages = previousImages; }
+    finally {
+      scrollImages = previousImages;
+      scrollOverlays = previousOverlays;
+    }
     const footerBlocks = ui.footerBlocks;
     const footerHeight = footerBlocks.length ? ui.bottom - footerBlocks[0].top + 10 : 0;
     const pinned = pins.reduce((sum, pin) => sum + pin.height, 0);
@@ -5283,6 +5429,15 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     });
     setupScrollTarget(parent, body, state, x - bleed, x + width + bleed, y, height,
       Math.max(contentBottom, fillBottom) + 5, pins, scrollObservers);
+    // An open drop-down list sits above the content, sticky rows and footer of this scroll area,
+    // placed at the final scroll position (scrolling closes it).
+    for (const mount of overlays) {
+      const layer = parent.addChild(new Container({ label: 'select-popup' }));
+      mount(layer, (px, py, from) => {
+        const point = body.toLocal({ x: px, y: py }, from);
+        return { x: point.x + body.x, y: point.y + body.y };
+      }, { left: x - bleed, right: x + width + bleed, top: y, bottom: y + height, catchBottom: y + fullHeight, clip: mask });
+    }
     // Observe after the virtual grid, even when its first visible row is initially empty.
     const observe = observeLinePreviews(viewport, scrollTarget);
     lineObservers.push(observe);
@@ -6370,7 +6525,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
 
   // The processing and refining lessons start their page segment with the page's source filter on
-  // 「全部」 (the workshop pages' first source, production-pages.ts renderWorkshop), so every station shows.
+  // 「全部」 (the workshop pages' first source in their filter drop-down, production-pages.ts
+  // renderWorkshop), so every station shows.
   function showAllLessonSources(lessonId, page) {
     if (lessonId !== 'processing' && lessonId !== 'refining') return;
     const kind = productionPageKinds[page];
@@ -6672,6 +6828,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   function changeScroll(value, active = true) {
     if (!scrollTarget) return;
     const { max, body, state, y, thumb, thumbRange, pins, scrollObservers } = scrollTarget;
+    // Scrolling the content under an open drop-down closes it.
+    if (selectPopup?.owner === state && clamp(value, 0, max) !== state.scroll) closeSelectPopup(true);
     state.scroll = clamp(value, 0, max);
     state.onScrollChange?.(state.scroll);
     for (const observe of scrollObservers) observe(state.scroll);
@@ -7308,6 +7466,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     root.scale.set(zoom);
     root.eventMode = offlineOpening || centerConfirm.active ? 'none' : 'static';
     root.hitArea = new Rectangle(0, 0, frame.width, frame.height);
+    // An open drop-down belongs to the page or dialog it opened on: a page change, a dialog, the
+    // menu or a telling closes it.
+    if (selectPopup && (selectPopup.owner !== (modal ?? locals[current]) || pendingModal || navigationMenu ||
+        taskTalk || intro || !world || status?.busy)) selectPopup = undefined;
     clip.clear().rect(x, y, width, height).fill(0xffffff);
     progressBars.clear();
     countdowns.clear();
@@ -7377,6 +7539,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (hasWorld && isHome) {
       if (!estateMap.edit && !intro && !taskTalk && !lesson && !onboardingShown() && !modal && !pendingModal && !navigationMenu) {
         const bw = Math.min(132, w);
+        // 「产线」 above 「建造」 (same size, tone and gap as the build button's to the bottom edge):
+        // opens the farming line page as the field building does.
+        buttonAt(root, left + w - bw, bottom - 110, bw, 48, t('harbor.linesEntry'), () => openEstateSite('field'),
+          { icon: 'harbor-lines', leadingIconSize: 34, tone: 'gold', compactLabel: true, labelSize: 17 });
         buttonAt(root, left + w - bw, bottom - 55, bw, 48, t('harbor.build'), () => openBuildMenu(),
           { icon: 'harbor-build', leadingIconSize: 34, tone: 'gold', compactLabel: true, labelSize: 17, indicator: !!world.pendingLines?.length });
       }
@@ -7635,6 +7801,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       else if (event.key === 'Tab' || event.key === 'Escape') event.preventDefault();
       return;
     }
+    // Escape first closes an open drop-down list, nothing else.
+    if (event.key === 'Escape' && !navigationMenu && closeSelectPopup()) { event.preventDefault(); return; }
     if (!navigationMenu && modal?.onKeyDown?.(event)) { event.preventDefault(); return; }
     if (event.key === 'Escape') { event.preventDefault(); back(); return; }
     if (!controls.length) return;

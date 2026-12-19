@@ -17,6 +17,8 @@ export default {
   busy: 'Choose a vacant plot', moved: 'Line moved',
   // 用途：港口建造入口按钮（宽 88px，15px 字）｜上限：全角 5／半角 10
   build: 'Build',
+  // 用途：大地图右下「建造」按钮正上方的产线入口按钮，打开产线管理页（宽 132px，左侧 37px 图标位，17px 字）｜上限：全角 5／半角 9
+  linesEntry: 'Lines',
   // 用途：港口建造弹窗产线页签（宽 88px，15px 字）｜上限：全角 5／半角 10
   lines: 'Lines',
   // 用途：港口建造弹窗装饰页签（宽 88px，15px 字）｜上限：全角 5／半角 10

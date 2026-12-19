@@ -1,0 +1,14 @@
+Built-in image_gen, transparent_background=true
+Reference image 1: public/ui-icons/harbor-build.webp
+Selected tile: bottom left (index 2)
+Export: node scripts/export-harbor-icons.mjs lines
+
+Use case: style-transfer
+Asset type: square transparent 2 by 2 production-line icon sprite sheet. Draw four different arrangements of a working FACTORY PACKING LINE. Readable at only 34 pixels: warm orange machine above, several parcels in sequence on a blue conveyor below.
+Image 1 is a brushwork reference ONLY: copy the polished dimensional painting technique, fine dark brown outline, beveled edge highlights, and 3/4 perspective. Ignore its subjects and colors entirely. No building blocks, studs, hammers, tools, gears or cogs anywhere.
+In each quadrant draw one self-contained complete production line. Across the bottom, a prominent industrial conveyor with a bright teal-blue chassis, a dark belt across its top and a row of large exposed silver roller ends along its front side. On the conveyor a row of two or three clearly separated sealed tan kraft cardboard cartons traveling in sequence, each with one broad darker brown packing tape strip across the top and down the front. Above and behind the belt, a prominent curved orange industrial robot arm with two chunky articulated links, round pivot joints with dark centers, and a simple two-finger metal gripper pointing down, visibly placing one of the parcels onto the conveyor. Keep individual cartons and the arm easy to distinguish at tiny size, no clutter, simple bold silhouettes, saturated tangerine orange and ocean teal-blue contrast.
+Top left: bold arching orange robotic arm based at rear left reaches to the right over two boxes in a row on a diagonal conveyor.
+Top right: mirror the direction, orange robotic arm based at rear right holding the third parcel just above the belt, two others traveling down the belt.
+Bottom left: low frontal three-quarter angle of a short blue conveyor carrying three boxes, orange robot arm reaching over it to grip the central box.
+Bottom right ONLY: replace robot arm with a miniature deep-blue factory building with a wide open dispatch bay, sawtooth roof and one chimney; three taped cardboard parcels in single file emerging from that bay along a bright teal conveyor toward the viewer.
+Polished, cheerful hand-painted mobile game item illustrations. Bold clean forms, fine dark brown outline, luminous edges, highlights from upper left and rich shading. Square canvas. Invisible exact 2x2 grid with equal square tiles. Each icon near square, centered and filling 84% of each cell, fully contained with generous equal transparent margins all around. True transparency including gutters. No cast shadow outside icons, no floor, backdrop, plinth, frame, button, glow, grid lines, lettering, labels, arrows, markings, faces or watermarks.

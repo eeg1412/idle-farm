@@ -1,0 +1,17 @@
+Built-in image_gen, transparent_background=true
+Reference image 1: public/ui-icons/harbor-build.webp
+Reference image 2: public/ui-icons/menu-field.webp
+Reference image 3: public/ui-icons/menu-livestock.webp
+Reference image 4: public/ui-icons/menu-fish.webp
+Selected tile: top left (index 0)
+Export: node scripts/export-harbor-icons.mjs lines
+
+Use case: style-transfer
+Asset type: ONE square transparent 2x2 sprite sheet with four separate alternative game icons for managing parallel work on a friendly FARM. Each icon will be seen at only 34 pixels, so prioritize oversized bold symbols with clear silhouettes, vivid colors and extreme simplicity.
+Image 1 is STYLE ONLY: emulate the warm polished dimensional painting, slim dark brown contour, bright beveled edge highlights and volume. Completely ignore its subjects. Images 2, 3 and 4 are the exact themes and colors of the three symbols for the farm: golden wheat with green leaf, cute smiling black-and-white dairy cow head with pink muzzle, blue fish. Paint simplified big versions with recognizable silhouettes.
+Top two icons: a nearly square little FARM MANAGEMENT BOARD facing the viewer, thin dark caramel wood rounded frame and clean creamy ivory center. EXACTLY THREE well-spaced horizontal rows filling the whole board, no header. Top row a large golden wheat ear with green leaf on the left, one bold rounded lime-green progress bar on the right. Middle row a large friendly dairy cow head on the left, one bold rounded lime-green progress bar on the right. Bottom row one large blue fish on the left, one bold rounded lime-green progress bar on the right. Each thick progress bar sits in its own dark brown recessed rounded slot of equal length; clearly different green fill lengths 80%, 45%, 65%, dark unfilled part visible. Left symbols oversized like dimensional enamel badges overlapping the left edge of the frame, each as tall as its row. No decorative elements.
+Top left: straight-on square board with slight three-quarter depth at the right, warm chestnut wood trim.
+Top right: slightly tilted 3/4 board with golden honey wood trim.
+Bottom left: three chunky cream wooden task cards stacked vertically with slight sideways stagger to form one compact nearly square board; each card has one of the same symbols on the left and one green progress bar on the right.
+Bottom right: alternative sunny wooden board with three columns displaying big wheat, cow head, and fish and a short green progress bar immediately UNDER each.
+No words, letters, numbers, labels, checkmarks, pencil, clipboard clip, hammers, blocks, conveyor, robotic arm, gear, machinery or extra symbols. Square transparent canvas. Invisible exact 2x2 grid of equal square cells. Each separate icon fills 85 to 90% of its own quadrant width and height and is centered with equal clear margins and gutters. Fully transparent background. No external shadow, scenery, visible grid lines, borders around the tiles, glow or watermark.

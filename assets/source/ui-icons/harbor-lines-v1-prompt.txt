@@ -1,0 +1,12 @@
+Built-in image_gen, transparent_background=true
+Reference image 1: public/ui-icons/harbor-build.webp
+Selected tile: top left (index 0)
+Export: node scripts/export-harbor-icons.mjs lines
+
+Use case: style-transfer
+Asset type: square transparent 2 by 2 icon sprite sheet, variations of ONE production line game button icon.
+Input image 1: reference for STYLE, colors, lighting, silhouette weight and framing only. Replace the hammer and loose bricks with a miniature working production line.
+Draw four separate, clearly legible variations on this subject, one per equal quadrant. Each is a single cohesive toy machine: a very short and chunky charcoal conveyor belt with two round yellow hub rollers at its ends, carrying a bright red plastic building block with round studs on top just like the reference brick; one prominent upright silver steel cog with 8 stout square teeth and a golden yellow center behind the brick, rising above it with clear open silhouette. Expose the front face of the gear. Keep the belt, gear and block distinct at 34 pixels. Strong compact roughly square silhouette, bold simple shapes. No hammer.
+Top left: red brick at left and cog at rear right, belt receding to the right. Top right: reverse that arrangement. Bottom left: two small red blocks side by side on the belt and a large cog behind them. Bottom right: one red block at left, cog mounted on the front right end of the belt.
+Paint these as siblings of the reference: charming highly polished hand-painted isometric 3/4 toy icon viewed from above, near 45 degrees; clear continuous dark brown outline, restrained inner linework, beveled edges, bright ivory specular highlights from upper left, rich burgundy shadows, saturated scarlet, golden yellow, silver-gray and charcoal. No tiny decorations.
+Square canvas. Precise invisible 2x2 grid with equal square cells. Each motif fills about 85 percent of its own cell width and height, centered with even transparent margins on all sides. No overlap or clipping. Fully transparent background and gutters; absolutely no grid lines, borders, tile, backing plate, scenery, floor, background shadow, glow, sparkles, typography, watermark, arrows or numbers.

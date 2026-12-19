@@ -1,0 +1,129 @@
+{
+  "date": "2026-12-19",
+  "icon": "harbor-lines",
+  "sheetTile": 0,
+  "origin": "2×2 网格按行从 0 编号。原图 Alpha 仅记录选中格，边界为本格内左、上、右、下，含端点。",
+  "review": "静态审图，未验证浏览器游戏运行，用户认可待确认。",
+  "evidence": "证据图仅本地保存。合成方法见同名报告。",
+  "rejected": [
+    {
+      "id": "A-01",
+      "source": "assets/source/ui-icons/raw/harbor-lines-v1.png",
+      "sha256": "930e3ab9f0bf2b7705ba928380a86245a06b94cf839ba36186309b8067a2c1fe",
+      "webpSha256": "790321d0a1e72eca1a5bb866c052bda61ea177659c145fbf910387cafb136059",
+      "comparison": {
+        "path": "assets/source/ui-icons/reviews/harbor-lines/comparison.png",
+        "sha256": "482d66a541db95806e7907ccd9b75479d7b035d5631f42be56c84dee25ebf103",
+        "width": 608,
+        "height": 450,
+        "format": "png",
+        "hasAlpha": true
+      }
+    },
+    {
+      "id": "A-02",
+      "source": "assets/source/ui-icons/raw/harbor-lines-v2.png",
+      "sha256": "cf56c34c547899a0e3a52d760cd46da632c2c19aaa2e4f94dc10bcea9e894535",
+      "comparison": {
+        "path": "assets/source/ui-icons/reviews/harbor-lines/options-v2.png",
+        "sha256": "ca47ec429bc45c1421078faa96300e8b26943e80ab4dfd2399b3972e26543917"
+      }
+    },
+    {
+      "id": "A-03",
+      "source": "assets/source/ui-icons/raw/harbor-lines-v3.png",
+      "sha256": "4672e6ed39b2c94e952cc5a5d45f8c2aad4f9a319ff1279bf679581a58436c45",
+      "webpSha256": "372dc2ada60b3b6fb8a384393b8a41ffd9574427417cbf3eb48ba3e1de59d3ae",
+      "candidates": {
+        "path": "assets/source/ui-icons/reviews/harbor-lines/options-v3.png",
+        "sha256": "8610a72a3f2985bf51fa79b5a4fd6e5f8e9008630481bc81aaeeef52c20be600"
+      },
+      "comparison": {
+        "path": "assets/source/ui-icons/reviews/harbor-lines/comparison-v3.png",
+        "sha256": "accd63163ea5096a2223315e6acfcc9ced6701d0880f365a0615ccc8d81d6f4d",
+        "width": 608,
+        "height": 450,
+        "format": "png",
+        "hasAlpha": true
+      }
+    }
+  ],
+  "candidates": {
+    "path": "assets/source/ui-icons/reviews/harbor-lines/options-v4.png",
+    "sha256": "9897592b175cc97ea9d8c281463b671aa284ed2053009e124b0e29f10c7b93cd"
+  },
+  "sharp": "0.34.5",
+  "files": [
+    {
+      "path": "assets/source/ui-icons/raw/harbor-lines.png",
+      "sha256": "ae846637ad2efff3897e671ffe29ce1b5c57b2bfdfc840c72a9c712cf304c54b",
+      "width": 1254,
+      "height": 1254,
+      "format": "png",
+      "hasAlpha": true,
+      "alpha2Bounds": [
+        85,
+        55,
+        554,
+        580
+      ],
+      "alpha128Bounds": [
+        89,
+        58,
+        550,
+        577
+      ],
+      "maxEdgeAlpha": 1
+    },
+    {
+      "path": "public/ui-icons/harbor-lines.webp",
+      "sha256": "9a062ea9832e4cecdac89565ca799f79e523402a7d5537332d6373c054c4eb40",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha2Bounds": [
+        11,
+        6,
+        86,
+        90
+      ],
+      "alpha128Bounds": [
+        14,
+        9,
+        83,
+        88
+      ],
+      "maxEdgeAlpha": 0
+    },
+    {
+      "path": "public/ui-icons/harbor-build.webp",
+      "sha256": "05e453cdecdda4afb2bb846c203f4dcf8f525fb63458b96b8ed620f513e2ca4d",
+      "width": 96,
+      "height": 96,
+      "format": "webp",
+      "hasAlpha": true,
+      "alpha2Bounds": [
+        10,
+        14,
+        87,
+        88
+      ],
+      "alpha128Bounds": [
+        12,
+        16,
+        84,
+        86
+      ],
+      "maxEdgeAlpha": 0
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/harbor-lines/comparison-v4.png",
+      "sha256": "563c400cd4d090e780a6ba848e4c517c2041637e43658e07d3417cf87f806da6",
+      "width": 608,
+      "height": 450,
+      "format": "png",
+      "hasAlpha": true
+    }
+  ]
+}
