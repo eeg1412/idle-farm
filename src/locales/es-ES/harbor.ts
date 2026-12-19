@@ -57,8 +57,8 @@ export default {
   clearGhosts: 'No hay parcelas libres. Borra algunas siluetas.',
   // 用途：港口产线覆盖装饰预告（宽 260px，14px 字）｜上限：每行全角 18／半角 33，最多 2 行
   cover: 'Tapará el adorno',
-  // 用途：建造弹窗装饰页卡片下方的摆放与订单报酬提示（宽 292px，14px 字，随内容增高）｜上限：多行，每行全角 20／半角 37，单段建议全角 68 以内
-  decorHint: 'Toca una parcela libre o cambia un adorno. Evita las líneas. Algunos pedidos dan conchas de adorno.',
+  // 用途：港口建造弹窗装饰放置说明（宽 260px，14px 字）｜上限：每行全角 18／半角 33，最多 2 行
+  decorHint: 'Toca una parcela libre o cambia un adorno. Evita las líneas.',
   // 用途：港口放置面板收回按钮的无障碍名称（按钮只显示图标）｜上限：全角 4／半角 8
   retrieve: 'Guardar',
   // 用途：港口选择地块时装饰占用提示（宽 260px，14px 字）｜上限：全角 18／半角 33

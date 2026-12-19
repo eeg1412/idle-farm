@@ -57,8 +57,8 @@ export default {
   clearGhosts: 'Plus de place. Retirez quelques silhouettes.',
   // 用途：港口产线覆盖装饰预告（宽 260px，14px 字）｜上限：每行全角 18／半角 33，最多 2 行
   cover: 'Masquera la déco',
-  // 用途：建造弹窗装饰页卡片下方的摆放与订单报酬提示（宽 292px，14px 字，随内容增高）｜上限：多行，每行全角 20／半角 37，单段建议全角 68 以内
-  decorHint: 'Touchez un terrain libre ou changez la déco. Évitez les lignes. Certaines commandes rapportent des coquillages déco.',
+  // 用途：港口建造弹窗装饰放置说明（宽 260px，14px 字）｜上限：每行全角 18／半角 33，最多 2 行
+  decorHint: 'Touchez un terrain libre ou changez la déco. Évitez les lignes.',
   // 用途：港口放置面板收回按钮的无障碍名称（按钮只显示图标）｜上限：全角 4／半角 8
   retrieve: 'Ranger',
   // 用途：港口选择地块时装饰占用提示（宽 260px，14px 字）｜上限：全角 18／半角 33
