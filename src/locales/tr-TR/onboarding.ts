@@ -48,9 +48,9 @@ export default {
   tasks: {
     orderPlan: {
       // 用途：支线任务 orderPlan「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Hatları siparişe ayırabilirsin. Siparişi kabul edip kartında 「Üretimi Planla」 düğmesine dokun.",
+      female: "Hatları siparişe ayırabilirsin. Siparişi kabul edip kartında 「Sipariş Planı」 düğmesine dokun.",
       // 用途：支线任务 orderPlan「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Hatlar sadece o siparişe çalışsın. Kabul et ve 「Üretimi Planla」 düğmesine bas.",
+      male: "Hatlar sadece o siparişe çalışsın. Kabul et ve 「Sipariş Planı」 düğmesine bas.",
     },
     firstChallenge: {
       // 用途：支线任务 firstChallenge「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行

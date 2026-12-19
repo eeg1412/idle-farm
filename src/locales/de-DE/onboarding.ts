@@ -48,9 +48,9 @@ export default {
   tasks: {
     orderPlan: {
       // 用途：支线任务 orderPlan「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Eine Planung reserviert Linien für den Auftrag. Nimm ihn an und tippe auf der Karte auf 「Planen」.",
+      female: "Der Auftragsplan reserviert Linien für einen Auftrag. Nimm ihn an und tippe auf 「Auftragsplan」.",
       // 用途：支线任务 orderPlan「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Linien nur für diesen Auftrag? Nimm ihn an und tippe auf 「Planen」.",
+      male: "Linien nur für diesen Auftrag? Nimm ihn an und tippe auf 「Auftragsplan」.",
     },
     firstChallenge: {
       // 用途：支线任务 firstChallenge「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行

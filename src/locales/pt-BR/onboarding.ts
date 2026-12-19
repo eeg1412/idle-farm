@@ -48,9 +48,9 @@ export default {
   tasks: {
     orderPlan: {
       // 用途：支线任务 orderPlan「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "A programação reserva linhas só para o pedido. Aceite e toque em 「Programar」 no cartão.",
+      female: "O plano de pedido reserva linhas só para ele. Aceite e toque em 「Plano de pedido」.",
       // 用途：支线任务 orderPlan「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Quer linhas só para um pedido? Aceite e toque em 「Programar」.",
+      male: "Quer linhas só para um pedido? Aceite e toque em 「Plano de pedido」.",
     },
     firstChallenge: {
       // 用途：支线任务 firstChallenge「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行

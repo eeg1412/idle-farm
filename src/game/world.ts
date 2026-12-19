@@ -997,6 +997,8 @@ export function assignProductionBatch(world, kind, indices, id) {
     if (kind === 'M' && slot.recipe !== id) delete slot.mining;
     // A changed recipe ends every order plan binding of the slot (docs/tasks/2026-12-12-order-plan-binding.md rule 6.4).
     if (slot.recipe !== id) delete slot.plans;
+    // A changed recipe also ends the smart plan mark (docs/tasks/2026-12-19-smart-production-plan.md §10.2).
+    if (slot.recipe !== id) delete slot.auto;
     if (slot.batch && slot.batch.id !== id) {
       if (selection.station) cancelStationBatch(world, slot);
       else slot.batch = null;
@@ -1018,6 +1020,8 @@ export function clearProductionBatch(world, kind, indices) {
     slot.recipe = null;
     // A cleared slot has no recipe and so no order plan bindings (rule 1.3, rule 6.4).
     delete slot.plans;
+    // Nor a smart plan mark (docs/tasks/2026-12-19-smart-production-plan.md §10.2).
+    delete slot.auto;
     if (station) {
       if (slot.batch) cancelStationBatch(world, slot);
       slot.priority = false;

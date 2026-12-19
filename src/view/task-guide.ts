@@ -94,6 +94,9 @@ const occupiedSlot = (slot) => Boolean(slot?.batch?.id ?? slot?.recipe);
 
 // Number of locked orders a line is planned for (production-pages.ts planCount).
 const planCount = (slot) => slot?.plans?.length ?? 0;
+// A manual change to an order-plan or smart-plan line asks for confirmation first
+// (production-pages.ts confirmPlanChange); its 「改吧」 carries the `confirm.planChange` mark.
+const confirmedLine = (slot) => planCount(slot) > 0 || slot?.auto === true;
 // Workshop source filters (production-pages.ts sources); the first shows every line.
 const allSources = '全部';
 
@@ -140,7 +143,7 @@ const choiceStep = (target, done) => step('choice.' + target, 'choice', {
 const choiceFilterStep = () => step('choice.filter.all', 'filterAll');
 
 // §5.2 on a known slot: press its assignment button, show every choice, pick the target, and
-// confirm the plan change when the line is planned for orders and changes recipe
+// confirm the plan change when the line is an order-plan or smart-plan line and changes recipe
 // (production-pages.ts changedPlanLines). An arranged line's 「换种」 and the like sit in its
 // details (tile view), so its chain starts by opening the line card. An empty line's details have
 // no assignment button; its card button or empty tile carries the `.assign` mark itself, so its
@@ -151,7 +154,7 @@ function assignChain(world, kind, index, target) {
   const slot = 'slot.' + kind + '.' + index;
   const done = assignDone(kind, index, target);
   return [
-    ...(planCount(line) && line.recipe !== target ? [step('confirm.planChange', 'confirmPlan', { done })] : []),
+    ...(confirmedLine(line) && line.recipe !== target ? [step('confirm.planChange', 'confirmPlan', { done })] : []),
     choiceStep(target, done),
     choiceFilterStep(),
     step(slot + (occupied ? '.switch' : '.assign'), 'assign', { params: { action: assignmentLabel(kind, occupied) } }),

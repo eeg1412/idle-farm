@@ -45,9 +45,9 @@ export default {
   tasks: {
     orderPlan: {
       // 用途：支线任务 orderPlan「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Lên lịch để dành riêng dây chuyền cho đơn. Nhận đơn rồi nhấn 「Lên lịch sản xuất」 trên thẻ.",
+      female: "Lịch đơn dành riêng dây chuyền cho một đơn. Nhận đơn rồi nhấn 「Lịch đơn」 trên thẻ.",
       // 用途：支线任务 orderPlan「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Muốn dây chuyền chỉ làm cho một đơn? Nhận đơn rồi nhấn 「Lên lịch sản xuất」.",
+      male: "Muốn dây chuyền chỉ làm cho một đơn? Nhận đơn rồi nhấn 「Lịch đơn」.",
     },
     firstChallenge: {
       // 用途：支线任务 firstChallenge「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行

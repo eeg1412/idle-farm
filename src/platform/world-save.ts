@@ -2,6 +2,7 @@ import {migratePlots} from '../game/harbor-land.ts';
 import {parkDecorations} from '../game/harbor-parks.ts';
 import catalog from '../content/game-data.json' with { type: 'json' };
 import { maxFacilityYieldBasis, mergeResearchManualLevels, techMaxLevels } from '../game/advancement.ts';
+import { validAutoPlanSettings } from '../game/auto-plan.ts';
 import { achievementStatKeys, dailyTaskPool } from '../game/daily-task-pool.ts';
 import { estateSurpriseCooldownMaxMs, estateSurpriseDailyCap, normalizeEstateSurprise } from '../game/estate-surprise.ts';
 import { expeditionDailyCap, newExpedition, validExpeditionRoute } from '../game/expedition.ts';
@@ -711,6 +712,10 @@ function amounts(world, convert, convertSigned) {
   const { music, sound, pickerIconsOnly = false, giftAllMode = 'cap', giftAllEven = false,
     batchUpgradeEven = false } = settings;
   const cardZoom = recordCardZoom(settings);
+  // The smart plan setting arrived without a schema bump; a missing or invalid one is not written and
+  // reads as the default (auto-plan.ts autoPlanSettings).
+  const autoPlan = validAutoPlanSettings(settings.autoPlan)
+    ? { price: settings.autoPlan.price, kinds: [...settings.autoPlan.kinds] } : null;
   const accountSeed = Object.hasOwn(world, 'accountSeed') ? world.accountSeed : null;
   valid(accountSeed === null || typeof accountSeed === 'string' && seedPattern.test(accountSeed), 'accountSeed');
   const affinityWorld = { managers: { roles: Object.fromEntries(['estate', 'merchant', 'warehouse'].map((id) => {
@@ -744,7 +749,7 @@ function amounts(world, convert, convertSigned) {
     quality: world.quality,
     tech,
     facilities: facilityRecords(world),
-    settings: { music, sound, pickerIconsOnly, giftAllMode, giftAllEven, batchUpgradeEven, cardZoom },
+    settings: { music, sound, pickerIconsOnly, giftAllMode, giftAllEven, batchUpgradeEven, cardZoom, ...(autoPlan && { autoPlan }) },
     taskRewards,
     achievementStats: achievementStatRecord(world, convert),
     achievementTimes: achievementTimeRecord(world, taskRewards),
@@ -782,8 +787,8 @@ function amounts(world, convert, convertSigned) {
   };
   // Order plans run after the orders are restored, so plans of removed challenges are dropped too.
   const lockedOrderIds = new Set(orders.active.filter((order) => order.status === 'locked').map((order) => order.id));
-  result.facilities = linePlanRecords(result.facilities, 'facilities', facilityKinds, lockedOrderIds);
-  result.stations = linePlanRecords(result.stations, 'stations', stationKinds, lockedOrderIds);
+  result.facilities = linePlanRecords(lineAutoRecords(result.facilities, facilityKinds), 'facilities', facilityKinds, lockedOrderIds);
+  result.stations = linePlanRecords(lineAutoRecords(result.stations, stationKinds), 'stations', stationKinds, lockedOrderIds);
   // Locations are optional in earlier schema-3 records. Use the same path for
   // IndexedDB, backups, and transferred saves, after normalizing old mine lists.
   // Real lines and remembered sites share a grid. Decorations occupy their own layer.
@@ -897,6 +902,25 @@ function facilityRecords(world) {
 }
 
 const orderIdPattern = /^[1-9]\d*$/;
+
+// Smart plan marks (docs/tasks/2026-12-19-smart-production-plan.md §10.1): only `auto: true` on a line
+// with a recipe and without order plan bindings is kept; any other `auto` field is dropped without
+// failing the record. Runs before linePlanRecords, so a line saved with bindings loses its mark even
+// when the bound orders are gone.
+function lineAutoRecords(lists, kinds) {
+  const records = { ...lists };
+  for (const kind of kinds) {
+    if (!Array.isArray(lists[kind])) continue;
+    records[kind] = lists[kind].map((slot) => {
+      if (slot === null || typeof slot !== 'object' || !Object.hasOwn(slot, 'auto')) return slot;
+      const { auto, ...line } = slot;
+      const plans = slot.plans;
+      const keep = auto === true && typeof slot.recipe === 'string' && !(Array.isArray(plans) && plans.length > 0);
+      return keep ? slot : line;
+    });
+  }
+  return records;
+}
 
 // Locked order IDs each production line is planned for, ascending by value without repeats. A missing
 // field is an empty set; IDs of orders no longer locked are dropped and an empty set is not written.

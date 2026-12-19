@@ -50,3 +50,5 @@ PM：主代理。允许验证：无（未授权测试、预览、试编译）。
 OPC-1 已交付：PM 已读 diff，与规则 A、B 一致；最终 `npm run build` 成功。改动集合按 `[kind, from, to]` 计数比较；`expectedChanges` 每项须为含字符串 `kind`、`to` 与字符串或 null `from` 的对象，否则拒绝；`previewClockMs` 非有限值时用 `world.clockMs`。
 
 未验证：未运行测试与实机。
+
+> 2026-12-19 修订：确认订单排产时强制执行预览方案、逐条静默跳过无法执行的改动，不再浮现「情况有变，请重新排产」，本文相关描述已被取代，见[派工文档第 3 轮](2026-12-19-smart-production-plan-dispatch.md#第-3-轮确认时强制执行2026-12-19)。

@@ -112,9 +112,11 @@ export default {
     goResearch: "Voir la Recherche",
     // 用途：生产卡片、最小视图与批量管理「订单」标签徽章（15px）｜上限：全角 4／半角 7
     orderTag: "Commande",
-    // 用途：生产卡片「排产」徽章，紧接「订单」徽章，不带 ×N（15px）｜上限：全角 4／半角 7
-    planTag: 'Plan',
-    // 用途：最小视图与批量管理标签行把「订单」与「排产」拼成一行；选择格子把「订单×N」与「排产×N」拼成一行，a 为订单标签、b 为排产标签（格宽约 144px，10px 字，单行超宽缩字号）｜上限：拼接结果全角 14／半角 26
+    // 用途：生产卡片「订单排产」徽章，紧接「订单」徽章，不带 ×N（15px）｜上限：全角 4／半角 7
+    planTag: 'Plan commande',
+    // 用途：生产卡片（完整、紧凑）与批量管理「智能排产」徽章（teal 色调），紧接「订单」徽章，不与「订单排产」徽章同时出现，不带 ×N（15px）｜上限：全角 4／半角 7
+    autoTag: 'Plan auto',
+    // 用途：最小视图与批量管理标签行把「订单」与「订单排产」或「智能排产」拼成一行；选择格子把「订单×N」与「订单排产×N」拼成一行，a 为订单标签、b 为订单排产或智能排产标签（格宽约 144px，10px 字，单行超宽缩字号）｜上限：拼接结果全角 14／半角 26
     tagJoin: "{a} · {b}",
     // 用途：清空后浮动提示，place 为设施或工位名（17px，宽约 260px）｜上限：全角 15／半角 27
     cleared: "Vidé · {place}",
@@ -131,18 +133,29 @@ export default {
     // 用途：升级成功浮动提示（17px，宽约 260px）｜上限：全角 15／半角 27
     upgradedTo: "Passé au niv. {level}",
   },
-  // 用途：手动改动排产线（换种／换配方、清空、批量更换与停止）前的确认弹窗
+  // 用途：手动改动订单排产线（换种／换配方、清空、批量更换与停止）前的确认弹窗
   planChange: {
     // 用途：确认弹窗标题（标题区 192px，26px 字）｜上限：全角 7／半角 13
-    title: "Modifier une ligne planifiée",
-    // 用途：单条改动排产线的确认正文（弹窗内容 284px，16px 字）｜上限：每行全角 17／半角 32，最多 3 行
+    title: 'Modifier le plan commande',
+    // 用途：单条改动订单排产线的确认正文（弹窗内容 284px，16px 字）｜上限：每行全角 17／半角 32，最多 3 行
     single: "Cette ligne n'approvisionnera plus les commandes et ne sera plus retirée automatiquement avec elles.",
-    // 用途：批量改动的确认正文，count 为将被实际改动的排产线条数（弹窗内容 284px，16px 字）｜上限：每行全角 17／半角 32，最多 4 行
-    batch: "Parmi les lignes choisies, {count} sont planifiées. Ensuite, elles n'approvisionneront plus les commandes et ne seront plus retirées automatiquement avec elles.",
+    // 用途：批量改动的确认正文，count 为将被实际改动的订单排产线条数（弹窗内容 284px，16px 字）｜上限：每行全角 17／半角 32，最多 4 行
+    batch: "Parmi les lignes choisies, {count} suivent un plan commande. Ensuite, elles n'approvisionneront plus les commandes et ne seront plus retirées automatiquement avec elles.",
     // 用途：确认弹窗取消按钮，关闭确认回到原弹窗或页面（两键并排，每键文字区约 122px，16px 字）｜上限：全角 7／半角 13
     keep: "Réfléchir",
     // 用途：确认弹窗确认按钮，提交原操作（两键并排，每键文字区约 122px，16px 字）｜上限：全角 7／半角 13
     confirm: "Modifier",
+  },
+  // 用途：手动改动智能排产线（换种／换配方、清空、批量更换与停止）前的确认弹窗；与订单排产线确认合并为一个弹窗时标题用 mixedTitle，正文依次显示两段；按钮沿用 planChange.keep／confirm
+  autoChange: {
+    // 用途：确认弹窗标题（标题区 192px，26px 字）｜上限：全角 7／半角 13
+    title: 'Modifier le plan auto',
+    // 用途：订单排产线与智能排产线两种确认合并时的弹窗标题（标题区 192px，26px 字）｜上限：全角 7／半角 13
+    mixedTitle: 'Modifier les lignes',
+    // 用途：单条改动智能排产线的确认正文（弹窗内容 284px，16px 字）｜上限：每行全角 17／半角 32，最多 3 行
+    single: "Le plan auto n'ajustera plus cette ligne.",
+    // 用途：批量改动的确认正文，count 为将被实际改动的智能排产线条数（弹窗内容 284px，16px 字）｜上限：每行全角 17／半角 32，最多 4 行
+    batch: 'Parmi les lignes choisies, {count} suivent le plan auto. Ensuite, le plan auto ne les ajustera plus.',
   },
   reason: {
     // 用途：金币不足的禁用原因提示（浮动提示 17px，宽约 260px）｜上限：全角 15／半角 27
@@ -196,8 +209,8 @@ export default {
     showIcons: "Afficher les icônes seules",
     // 用途：选择格子「订单×N」标记，count 为生产链包含该物品的已接受订单数（10px，格宽约 80px）｜上限：全角 6／半角 11
     orderCount: 'Commande ×{count}',
-    // 用途：选择格子「排产×N」标记，接在「订单×N」之后同一行，count 为该配方全部产线绑定的不同订单数（10px，格宽约 80px）｜上限：全角 6／半角 11
-    planCount: 'Plan ×{count}',
+    // 用途：选择格子「订单排产×N」标记，接在「订单×N」之后同一行，count 为该配方全部产线绑定的不同订单数（格宽约 80px，10px 字）｜上限：全角 8／半角 14
+    planCount: 'Plan cde ×{count}',
     filter: {
       // 用途：选择弹窗筛选组「全部」（4 格页签，每格约 66px，15px 字）｜上限：全角 4／半角 8
       all: 'Tout',
@@ -205,8 +218,8 @@ export default {
       rising: 'Hausses',
       // 用途：选择弹窗筛选组「订单」，筛选带「订单×N」标记的选项（同上）｜上限：全角 4／半角 8
       order: 'Commande',
-      // 用途：选择弹窗筛选组「排产」，筛选已有排产产线的选项（同上）｜上限：全角 4／半角 8
-      plan: 'Plan',
+      // 用途：选择弹窗筛选组「订单排产」，筛选已有订单排产产线的选项（同上）｜上限：全角 4／半角 8
+      plan: 'Plan commande',
     },
     // 用途：选择格中已安排数量（12px，格宽约 80px）｜上限：全角 6／半角 12
     assignedCount: "Lignes affectées : {count}",
@@ -255,9 +268,44 @@ export default {
     // 用途：设施批量升级说明（13px，宽约 270px）｜上限：每行全角 20／半角 37，最多 2 行
     facilityNote: "Le rendement augmente immédiatement. L’heure de récolte du lot en cours reste la même.",
   },
+  // 用途：生产页「智能排产」弹窗（弹窗内容 284px）；类别名沿用 nav.lineTabs，「取消」沿用 common.cancel
+  autoPlan: {
+    // 用途：弹窗标题（标题区 192px，26px 字）｜上限：全角 7／半角 13
+    title: 'Plan auto',
+    // 用途：价格口径小标题（小标题行宽约 284px，15px 字）｜上限：全角 18／半角 34
+    price: 'Prix',
+    // 用途：价格口径单选「按原价」（两项并排，每项文字区约 122px，16px 字）｜上限：全角 7／半角 13
+    priceBase: 'Prix de base',
+    // 用途：价格口径单选「按行情」（同上）｜上限：全角 7／半角 13
+    priceMarket: 'Cours du marché',
+    // 用途：范围小标题（小标题行宽约 284px，15px 字）｜上限：全角 18／半角 34
+    scope: 'Portée',
+    // 用途：范围类别按钮下方的可调产线条数，count 为该类条数（六键分两行，每键约 88px，13px 字）｜上限：全角 6／半角 12
+    kindCount: '{count} lignes',
+    // 用途：预览汇总第一行，count 为改动产线条数（宽约 284px，16px 字）｜上限：全角 17／半角 32
+    changes: '{count} changements',
+    // 用途：预览汇总第二行，改动含手动产线时显示，count 为其中原为普通产线或链路缺损订单线的条数（宽约 284px，15px 字）｜上限：全角 18／半角 34
+    manual: 'Dont {count} manuelles',
+    // 用途：预览「每小时净收益」行标题（行标题区约 142px，16px 字）｜上限：全角 8／半角 16
+    value: 'Net par heure',
+    // 用途：同行右侧值，from 为当前值、to 为执行后值，均为已格式化金币数（行值区约 142px，16px 字）｜上限：全角 8／半角 16（含数字）
+    valueChange: '{from} → {to}',
+    // 用途：变更卡片「手动」徽章，原产线为手动安排的普通产线时显示（15px）｜上限：全角 4／半角 7
+    manualTag: 'Manuel',
+    // 用途：弹窗「执行」按钮，与「取消」并排（两键并排，每键文字区约 122px，16px 字）｜上限：全角 7／半角 13
+    confirm: 'Lancer',
+    // 用途：无改动时点按灰色「执行」的红色原因浮字（17px 浮动提示）｜上限：全角 15／半角 27
+    noChange: 'Déjà optimal',
+    // 用途：后台计算期间智能排产面板汇总区的占位灰字（行宽约 284px），同时作「执行」灰显时点按的原因浮字（17px，宽约 260px）｜上限：全角 15／半角 27
+    computing: 'Calcul en cours…',
+  },
   manage: {
-    // 用途：生产页「批量管理」按钮（三列约 80px，15px 字）｜上限：全角 5／半角 9
+    // 用途：生产页「批量管理」按钮（四键一行「批量管理｜智能排产｜缩小｜放大」，每键约 60px，15px 字）｜上限：全角 4／半角 7
     button: "Gestion en lot",
+    // 用途：生产页「智能排产」按钮，位于「批量管理」右侧，打开智能排产弹窗（四键一行「批量管理｜智能排产｜缩小｜放大」，每键约 60px，15px 字）｜上限：全角 4／半角 7
+    autoPlan: 'Plan auto',
+    // 用途：「智能排产」按钮灰显时点按的原因浮字（17px 浮动提示）｜上限：全角 15／半角 27
+    noAutoLines: 'Aucune ligne ajustable',
     // 用途：批量管理弹窗标题，place 为设施或工位名（18px，宽约 220px）｜上限：全角 12／半角 22
     title: "Gestion en lot · {place}",
     // 用途：批量管理弹窗标题（料坊／工房有来源筛选时），source 为来源分类名｜上限：全角 12／半角 22
@@ -282,13 +330,13 @@ export default {
     noneInFilter: "Aucun résultat pour ce filtre · {place}",
     // 用途：批量管理按钮禁用原因（尚无设施），place 为设施或工位名｜上限：全角 15／半角 27
     noneYet: "Aucune ligne disponible · {place}",
-    // 用途：缩小视图按钮（三列约 80px）｜上限：全角 5／半角 9
+    // 用途：缩小视图按钮（四键一行「批量管理｜智能排产｜缩小｜放大」，每键约 60px，15px 字）｜上限：全角 4／半角 7
     zoomOut: "Réduire",
     // 用途：缩小按钮禁用原因（17px 浮动提示）｜上限：全角 15／半角 27
     zoomedOut: "Zoom minimal atteint",
     // 用途：升级弹窗步进按钮「最高可升」（四列约 60px，15px 字）｜上限：全角 4／半角 7
     maxUpgrade: "Niveau accessible",
-    // 用途：放大视图按钮（三列约 80px）｜上限：全角 5／半角 9
+    // 用途：放大视图按钮（四键一行「批量管理｜智能排产｜缩小｜放大」，每键约 60px，15px 字）｜上限：全角 4／半角 7
     zoomIn: "Agrandir",
     // 用途：放大按钮禁用原因｜上限：全角 15／半角 27
     zoomedIn: "Zoom maximal atteint",

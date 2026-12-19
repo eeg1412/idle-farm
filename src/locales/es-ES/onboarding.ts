@@ -45,9 +45,9 @@ export default {
   tasks: {
     orderPlan: {
       // 用途：支线任务 orderPlan「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Puedes dedicar líneas a un pedido. Acéptalo y pulsa 「Asignar」 en su ficha.",
+      female: "Puedes dedicar líneas a un pedido. Acéptalo y pulsa 「Plan de pedido」 en su ficha.",
       // 用途：支线任务 orderPlan「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Reserva líneas para un pedido. Acéptalo y pulsa 「Asignar」.",
+      male: "Reserva líneas para un pedido. Acéptalo y pulsa 「Plan de pedido」.",
     },
     firstChallenge: {
       // 用途：支线任务 firstChallenge「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行

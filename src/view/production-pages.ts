@@ -6,6 +6,8 @@ import { marketRate, marketUnitPrice } from '../game/market.ts';
 import { decorationGroups, pendingLines } from '../game/harbor.ts';
 import { orderItemTags } from '../game/orders.ts';
 import { capsuleStep, capsuleUseLimit, capsuleUseOffer, previewCapsuleUse } from '../game/capsules.ts';
+import { autoPlanCounts, autoPlanKinds, autoPlanSettings, planAutoLines } from '../game/auto-plan.ts';
+import { computeAutoPlan } from '../platform/plan-compute.ts';
 import { hoursLabel, reservePanel } from './management-pages.ts';
 import { compact } from './numbers.ts';
 import { t } from '../i18n/index.ts';
@@ -65,9 +67,16 @@ const orderTag = () => ({ label: t('production.common.orderTag'), tone: 'gold' }
 const planCount = (slot) => slot?.plans?.length ?? 0;
 // Like the order badge, the plan badge carries no ×N count.
 const planTag = () => ({ label: t('production.common.planTag'), tone: 'blue' });
-// The order badge followed by the plan badge, each only when it applies.
+// A line arranged by smart production planning (docs/tasks/2026-12-19-smart-production-plan.md §4.1).
+const autoLine = (slot) => slot?.auto === true;
+const autoTag = () => ({ label: t('production.common.autoTag'), tone: 'teal' });
+// The order badge followed by the order-plan or the smart-plan badge, each only when it applies. A line
+// never carries both of the last two.
 function lineTags(world, id, slot) {
-  return [...(orderLine(world, id) ? [orderTag()] : []), ...(planCount(slot) ? [planTag()] : [])];
+  return [
+    ...(orderLine(world, id) ? [orderTag()] : []),
+    ...(planCount(slot) ? [planTag()] : autoLine(slot) ? [autoTag()] : []),
+  ];
 }
 
 // The same tags as one text line for grids (minimal view, batch management): joined when both apply.
@@ -80,22 +89,30 @@ function slotAt(world, kind, index) {
   return (isWorkshop(kind) ? world.stations[kind] : world.facilities[kind])?.[index];
 }
 
-// Plan lines among `indices` that a manual change actually alters: every plan line when clearing
-// (`id` undefined), only those whose recipe differs from `id` when assigning.
+// Order-plan and smart-plan lines among `indices` that a manual change actually alters: every such
+// line when clearing (`id` undefined), only those whose recipe differs from `id` when assigning.
 function changedPlanLines(world, kind, indices, id?) {
-  return indices.filter((index) => {
+  const counts = { plan: 0, auto: 0 };
+  for (const index of indices) {
     const slot = slotAt(world, kind, index);
-    return planCount(slot) && (id === undefined || slot.recipe !== id);
-  }).length;
+    if (!slot || (id !== undefined && slot.recipe === id)) continue;
+    if (planCount(slot)) counts.plan += 1;
+    else if (autoLine(slot)) counts.auto += 1;
+  }
+  return counts;
 }
 
-// A manual change to plan lines asks first; `single` picks the one-line text, otherwise `count` is
-// shown. 「再想想」 only closes the confirmation (back to `origin` or the page); 「改吧」 closes it and
-// runs `commit`, the unchanged original submission. Without plan lines `commit` runs directly.
-function confirmPlanChange(ui, count, single, commit, origin) {
-  if (!count) return commit();
-  ui.dialog(t('production.planChange.title'), (panel) => {
-    panel.text(single ? t('production.planChange.single') : t('production.planChange.batch', { count }));
+// A manual change to order-plan or smart-plan lines asks first; `single` picks the one-line texts,
+// otherwise the counts are shown. Both kinds in one change share one dialog, the order-plan sentence
+// first. 「再想想」 only closes the confirmation (back to `origin` or the page); 「改吧」 closes it and
+// runs `commit`, the unchanged original submission. Without such lines `commit` runs directly.
+function confirmPlanChange(ui, { plan, auto }, single, commit, origin) {
+  if (!plan && !auto) return commit();
+  const title = plan && auto ? 'production.autoChange.mixedTitle'
+    : plan ? 'production.planChange.title' : 'production.autoChange.title';
+  ui.dialog(t(title), (panel) => {
+    if (plan) panel.text(single ? t('production.planChange.single') : t('production.planChange.batch', { count: plan }));
+    if (auto) panel.text(single ? t('production.autoChange.single') : t('production.autoChange.batch', { count: auto }));
     panel.buttons([
       { label: t('production.planChange.keep'), onClick: panel.close },
       { label: t('production.planChange.confirm'), tone: 'gold', guide: 'confirm.planChange', onClick: async () => {
@@ -105,7 +122,8 @@ function confirmPlanChange(ui, count, single, commit, origin) {
         commit();
       } },
     ]);
-  }, { center: true, maxHeight: 260 });
+    // The combined dialog carries two sentences.
+  }, { center: true, maxHeight: plan && auto ? 340 : 260 });
 }
 
 function orderLine(world, id) {
@@ -502,6 +520,184 @@ function manageProduction(ui, kind, scope, source) {
   });
 }
 
+// Everything autoPlanCounts reads (auto-plan.ts slotOrigin): per line its recipe, batch item, manual
+// priority, whether it has bindings and its smart plan mark, in kind and index order; and the items of
+// locked orders, which give the order tags and the complete chains. Equal keys give equal counts.
+function autoCountKey(world) {
+  const parts = [];
+  for (const kind of autoPlanKinds) {
+    parts.push(kind);
+    const slots = (isWorkshop(kind) ? world.stations[kind] : world.facilities[kind]) ?? [];
+    for (const slot of slots) {
+      parts.push(`${slot.recipe ?? ''},${slot.batch?.id ?? ''},${slot.priority === true ? 1 : 0}${slot.plans?.length ? 1 : 0}${slot.auto === true ? 1 : 0}`);
+    }
+  }
+  parts.push('O');
+  for (const order of world.orders?.active ?? []) if (order.status === 'locked') parts.push(order.item);
+  return parts.join(';');
+}
+
+// Adjustable line count per kind for the button row. The displayed world is a new object on every
+// frame, so the counts are kept by the structural key above: building it walks the lines once without
+// the chain classification, which runs only when the key changes.
+let autoCountMemo = { key: undefined, counts: {} };
+const autoCountWorlds = new WeakMap();
+function autoLineCounts(world) {
+  const known = autoCountWorlds.get(world);
+  if (known) return known;
+  const key = autoCountKey(world);
+  if (autoCountMemo.key !== key) autoCountMemo = { key, counts: autoPlanCounts(world) ?? {} };
+  autoCountWorlds.set(world, autoCountMemo.counts);
+  return autoCountMemo.counts;
+}
+
+// One change card: line number and level, the origin's tag for a manual or order line, then the swap
+// (an idle line shows its empty-slot icon).
+function autoChangeCard(cell, world, change) {
+  const slot = slotAt(world, change.kind, change.index);
+  const tags = change.origin === 'manual' ? [{ label: t('production.autoPlan.manualTag'), tone: 'orange' }]
+    : change.origin === 'orderLine' ? [orderTag()] : [];
+  cell.card((card) => {
+    card.text(t('production.manage.slot', { index: change.index + 1, level: compact(slot?.level ?? 1) }), { fontSize: 12, muted: true });
+    if (tags.length) card.badges(tags);
+    card.recipeChange(change.from ?? emptyProductionIcons[change.kind], change.to);
+  }, { padding: 6, gap: 8, showArrow: false });
+}
+
+// Room below the visible content end in the dialog's scroll area (src/view/canvas-ui.ts): the fixed
+// footer is one button row of 48px (`buttons`: max(48, 26 × scale()), scale() is 1) with its 7px row
+// gap and the scroll area's 10px footer margin (`footerHeight` in scrollArea), 65px in all; the
+// scrollable height is the content end plus 5px (setupScrollTarget's `contentHeight`).
+const footerReserve = 65 + 5;
+// Content end at which the dialog's scroll range reaches exactly its current offset: the scroll body
+// starts at 0 and `panel.height` is the viewport before the footer takes its share, while
+// `panel.local` is the dialog state whose `scroll` scrollArea keeps and clamps to
+// `contentHeight - viewport` on every draw. Content ending here keeps that offset unclamped.
+const visibleEnd = (panel) => (panel.local.scroll ?? 0) + panel.height - footerReserve;
+// Height for the 「计算中…」 box: it fills the visible room between the last control and the fixed
+// footer (its own 7px row gap taken off). After scrolling, the offset is added, so the box reaches
+// the visible footer edge and the shorter content does not clamp the scroll position: the controls
+// above stay where they are on screen.
+const computingHeight = (panel) => Math.max(112, visibleEnd(panel) - panel.bottom - 7);
+// Blank room after a shown result shorter than the current scroll offset needs, so that a result
+// arriving after a scrolled 「计算中…」 box does not clamp the scroll position either.
+const holdScroll = (panel) => {
+  const room = visibleEnd(panel) - panel.bottom;
+  if ((panel.local.scroll ?? 0) > 0 && room > 0) panel.space(room);
+};
+
+// The panel state of `world` under its saved settings. A saved kind without adjustable lines is shown
+// unticked and left out of the plan; the saved choice itself is kept. The counts are the synchronous
+// line classification; the plan comes from the background computation.
+function autoPlanSnapshot(world) {
+  const { price, kinds } = autoPlanSettings(world);
+  const counts = autoPlanCounts(world) ?? {};
+  const scope = autoPlanKinds.filter((kind) => kinds.includes(kind) && (counts[kind] ?? 0) > 0);
+  return { world, price, kinds, counts, scope };
+}
+
+// Smart production planning panel (docs/tasks/2026-12-19-smart-production-plan.md §3). The preview is
+// requested on opening and again only after a price or scope change or a refused (malformed) run, never
+// per frame or on a world update. Only the newest request's result is kept, and none once the panel is
+// closed. While any request computes, a 「计算中…」 box takes the result's place and fills the visible
+// room above the footer; price and scope stay usable and in place, and 「执行」 waits. A run sends the
+// shown preview's changes for applyAutoLines to carry out as shown.
+function smartPlan(ui) {
+  // Settings and counts of the newest request.
+  let snapshot;
+  // The newest result: { world, plan, id } with `id` the request it answers.
+  let shown;
+  let token = 0;
+  let pending = false;
+  // A new snapshot of `world` and its plan request; an older request in flight is dropped.
+  const request = (panel, world) => {
+    const id = ++token;
+    const snap = snapshot = autoPlanSnapshot(world);
+    const settle = (plan) => {
+      if (id !== token || !panel.isActive()) return;
+      shown = { world, plan, id };
+      panel.refresh();
+    };
+    computeAutoPlan(world, { price: snap.price, kinds: snap.scope }).then(settle,
+      () => settle(planAutoLines(world, { price: snap.price, kinds: snap.scope })));
+  };
+  // Drops any request in flight; the next draw asks again from its world and shows the 「计算中…」 box
+  // until the new result replaces the kept one.
+  const retake = () => {
+    token += 1;
+    snapshot = undefined;
+  };
+  ui.dialog(t('production.autoPlan.title'), (panel) => {
+    if (!snapshot) request(panel, panel.w);
+    const snap = snapshot;
+    const plan = shown?.plan;
+    const computing = shown?.id !== token;
+    const computingText = t('production.autoPlan.computing');
+    const save = async (autoPlan) => {
+      if (pending || !await panel.quietAction('updateSettings', { autoPlan })) return;
+      retake();
+      if (panel.isActive()) panel.refresh();
+    };
+    panel.heading(t('production.autoPlan.price'), { size: 16 });
+    panel.tabs(['base', 'market'].map((key) => ({ key, label: t(key === 'base' ? 'production.autoPlan.priceBase' : 'production.autoPlan.priceMarket') })),
+      snap.price, (price) => {
+        if (price !== snap.price) save({ price, kinds: snap.kinds });
+      }, { style: 'segmented', keepScroll: true });
+    panel.heading(t('production.autoPlan.scope'), { size: 16 });
+    const kindButton = (kind) => {
+      const count = snap.counts[kind] ?? 0;
+      const on = snap.scope.includes(kind);
+      return {
+        label: t('nav.lineTabs.' + kind) + '\n' + t('production.autoPlan.kindCount', { count: compact(count) }),
+        checked: on, disabled: !count || pending,
+        onClick: () => save({ price: snap.price, kinds: on ? snap.kinds.filter((item) => item !== kind)
+          : autoPlanKinds.filter((item) => item === kind || snap.kinds.includes(item)) }),
+      };
+    };
+    // Two rows of three in page-tab order; each button carries its kind and its adjustable line count.
+    panel.buttons(autoPlanKinds.slice(0, 3).map(kindButton), { style: 'filter', size: 'large', compact: true });
+    panel.buttons(autoPlanKinds.slice(3).map(kindButton), { style: 'filter', size: 'large', compact: true });
+    if (computing || !plan) {
+      // Summary and change list wait for the newest result; the last one is not shown meanwhile.
+      panel.empty(computingText, { height: computingHeight(panel) });
+    } else {
+      panel.text(t('production.autoPlan.changes', { count: plan.changes.length }));
+      if (plan.manual > 0) panel.text(t('production.autoPlan.manual', { count: plan.manual }));
+      panel.row(t('production.autoPlan.value'), t('production.autoPlan.valueChange',
+        { from: compact(plan.valueBefore), to: compact(plan.valueAfter) }), { icon: 'coin', compact: true, noWrap: true });
+      for (const kind of autoPlanKinds) {
+        const group = plan.changes.filter((change) => change.kind === kind);
+        if (!group.length) continue;
+        panel.heading(t('nav.lineTabs.' + kind), { size: 16 });
+        panel.scrollList(group, (cell, change) => autoChangeCard(cell, shown.world, change), { columns: 'auto' });
+      }
+      holdScroll(panel);
+    }
+    const reason = pending ? undefined : computing ? computingText : t('production.autoPlan.noChange');
+    panel.footer((footer) => footer.buttons([
+      { label: t('common.cancel'), disabled: pending, onClick: panel.close },
+      { label: t('production.autoPlan.confirm'), tone: 'gold', disabled: pending || computing || !plan?.changes.length, reason, onClick: async () => {
+        if (pending || computing || !plan || !panel.isActive()) return;
+        pending = true;
+        let done = false;
+        try {
+          done = Boolean(await panel.action('applyAutoLines', plan.changes));
+        } finally {
+          pending = false;
+        }
+        if (!panel.isActive()) return;
+        if (!done) {
+          // Refused only for malformed input: the next draw silently asks again from the current world.
+          retake();
+          panel.refresh();
+          return;
+        }
+        await panel.close();
+      } },
+    ]));
+  });
+}
+
 // Production list zoom levels: full cards, compact cards, tiles (icon, name, progress bar).
 const zoomFull = 0;
 const zoomCompact = 1;
@@ -519,13 +715,16 @@ function productionLayout(ui, kind, list, scope, source?) {
     if (value === level) return;
     ui.quietAction('updateSettings', { cardZoom: { [kind]: value } });
   }
+  const adjustable = Object.values(autoLineCounts(ui.w)).some((count) => count > 0);
   ui.buttons([
     { label: t('production.manage.button'), tone: 'gold', disabled: !list.length,
       reason: t(isWorkshop(kind) && source !== sources[0] && ui.w.stations[kind].length ? 'production.manage.noneInFilter' : 'production.manage.noneYet',
         { place: placeName(kind) }), onClick: () => manageProduction(ui, kind, scope, source) },
+    { label: t('production.manage.autoPlan'), disabled: !adjustable, reason: t('production.manage.noAutoLines'), onClick: () => smartPlan(ui) },
     { label: t('production.manage.zoomOut'), disabled: level === zoomTiles, reason: t('production.manage.zoomedOut'), onClick: () => zoom(level + 1) },
     { label: t('production.manage.zoomIn'), disabled: level === zoomFull, reason: t('production.manage.zoomedIn'), onClick: () => zoom(level - 1) },
-  ], { style: 'production' });
+    // One row at every width and scale: the labels share the smallest fitted size instead of wrapping.
+  ], { style: 'production', uniformLabel: true });
   return level;
 }
 

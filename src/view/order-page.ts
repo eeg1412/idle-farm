@@ -3,6 +3,7 @@ import { compact } from './numbers.ts';
 import { showItemDetail } from './item-chain.ts';
 import { hourlyRateLabel, hoursLabel } from './management-pages.ts';
 import { planOrderLines } from '../game/order-plan.ts';
+import { computeOrderPlan } from '../platform/plan-compute.ts';
 import { activeMerchantHoldQuantity, canDeliverOffered, canDeliverOrder, capsuleRushCostAt, challengeCooldownRushCost, canReplaceOrder, highBudgetHours, orderCapsuleReward, orderItemTags, orderPlaceholders, orderReplacementLimit, orderResearchReward, orderRushCost } from '../game/orders.ts';
 import { t } from '../i18n/index.ts';
 import { itemName, sourceLabel } from '../i18n/game-text.ts';
@@ -211,9 +212,8 @@ const planTabs = [
 const industrySources = { C: '农业', L: '畜牧', F: '水产', M: '矿业' };
 
 // The whole plan and its completion text are fixed when taken; later world updates do not redraw them.
-// rootLines is the total line count for the order's product (existing plus new); undefined asks for the recommended one.
-function planSnapshot(world, orderId, rootLines) {
-  const plan = planOrderLines(world, orderId, rootLines === undefined ? undefined : { rootLines });
+// `plan` is the completion plan computed on `world`.
+function planSnapshot(world, plan) {
   if (plan.status !== 'ok') return { plan };
   const eta = plan.completion;
   const completion = eta?.status === 'ready' ? { value: t('orders.eta.ready'), tone: 'green' }
@@ -243,8 +243,63 @@ function planChangeGrid(panel, changes, orderLines) {
   panel.scrollList(changes, (cell, change) => planChangeCard(cell, change, orderLines), { columns: 'auto' });
 }
 
-// Preview fixed at opening; only a new slider value or a failed confirm retakes the snapshot (on the next draw,
-// from the world it receives). Confirming sends that snapshot's changes for applyOrderLines to check and run as shown.
+// Room below the visible content end in the dialog's scroll area (src/view/canvas-ui.ts): the fixed
+// footer is one button row of 48px (`buttons`: max(48, 26 × scale()), scale() is 1) with its 7px row
+// gap and the scroll area's 10px footer margin (`footerHeight` in scrollArea), 65px in all; the
+// scrollable height is the content end plus 5px (setupScrollTarget's `contentHeight`).
+const footerReserve = 65 + 5;
+// Content end at which the dialog's scroll range reaches exactly its current offset: the scroll body
+// starts at 0 and `panel.height` is the viewport before the footer takes its share, while
+// `panel.local` is the dialog state whose `scroll` scrollArea keeps and clamps to
+// `contentHeight - viewport` on every draw. Content ending here keeps that offset unclamped.
+const visibleEnd = (panel) => (panel.local.scroll ?? 0) + panel.height - footerReserve;
+// Height for the 「计算中…」 box: it fills the visible room between the last control and the fixed
+// footer (its own 7px row gap taken off). After scrolling, the offset is added, so the box reaches
+// the visible footer edge and the shorter content does not clamp the scroll position: the slider
+// and the rows above it stay where they are on screen.
+const computingHeight = (panel) => Math.max(112, visibleEnd(panel) - panel.bottom - 7);
+// Blank room after a shown result shorter than the current scroll offset needs, so that a result
+// arriving after a scrolled 「计算中…」 box does not clamp the scroll position either.
+const holdScroll = (panel) => {
+  const room = visibleEnd(panel) - panel.bottom;
+  if ((panel.local.scroll ?? 0) > 0 && room > 0) panel.space(room);
+};
+
+// Asks the background computation for the completion plan of `world` at the current line count; only
+// the newest request's result is kept, and none once the preview is closed. A result replaces the shown
+// snapshot in place and carries its line count and range to the slider.
+function requestPlan(panel, world, orderId) {
+  const local = panel.local;
+  const token = local.planToken = (local.planToken ?? 0) + 1;
+  local.planIssued = true;
+  const rootLines = local.planRootLines;
+  const settle = (plan) => {
+    if (local.planToken !== token || !panel.isActive()) return;
+    local.planSnapshot = planSnapshot(world, plan);
+    local.planShown = token;
+    // A blocked count still carries its range, so the slider stays to pick another count.
+    if (plan.rootRange) {
+      local.planRootLines = plan.rootLines;
+      local.planRange = plan.rootRange;
+    }
+    panel.refresh();
+  };
+  computeOrderPlan(world, orderId, { rootLines }).then(settle,
+    () => settle(planOrderLines(world, orderId, rootLines === undefined ? undefined : { rootLines })));
+}
+
+// Drops any request in flight; the next draw asks again from the world it receives and shows the
+// 「计算中…」 box below the slider until the new result replaces the kept snapshot.
+function retakePlan(local) {
+  local.planToken = (local.planToken ?? 0) + 1;
+  local.planIssued = false;
+}
+
+// Preview requested at opening; only a new slider value asks again (on the next draw, from the world it
+// receives). Before the first result a 「计算中…」 box fills the room above the footer. While a new
+// count computes, the same box takes the place of everything below the slider, the completion slot
+// and the slider stay in place with the last known range, and confirming waits. Confirming sends that
+// snapshot's changes and its smart-plan rebalance for applyOrderLines to carry out as shown.
 function showPlan(ui, order) {
   ui.dialog(t('orders.plan.title'), (panel) => {
     const local = panel.local;
@@ -254,17 +309,31 @@ function showPlan(ui, order) {
       panel.footer((footer) => footer.buttons([{ label: t('common.cancel'), onClick: panel.close }]));
       return;
     }
-    const { plan, completion } = local.planSnapshot ??= planSnapshot(panel.w, current.id, local.planRootLines);
-    // A blocked count still carries its range, so the slider stays to pick another count.
-    if (plan.rootRange) {
-      local.planRootLines = plan.rootLines;
-      local.planRange = plan.rootRange;
+    if (!local.planIssued) requestPlan(panel, panel.w, current.id);
+    const snapshot = local.planSnapshot;
+    const plan = snapshot?.plan;
+    const computing = local.planShown !== local.planToken;
+    const computingText = t('orders.plan.computing');
+    const waitingFooter = () => panel.footer((footer) => footer.buttons([
+      { label: t('common.cancel'), onClick: panel.close },
+      { label: t('orders.plan.confirm'), tone: 'gold', disabled: true, reason: computingText },
+    ]));
+    if (!plan) {
+      panel.empty(computingText, { height: computingHeight(panel) });
+      waitingFooter();
+      return;
     }
-    // The last known range keeps the slider usable even if a blocked plan comes without one.
+    // The last known range keeps the slider usable even if a blocked plan comes without one, and while
+    // a new count computes.
     const range = local.planRange;
-    if (plan.status === 'ok') {
-      panel.row(t('orders.row.eta'), completion.value, { compact: true, noWrap: true, tone: completion.tone });
-    }
+    // One fixed single-line slot above the slider, so the slider stays put between states: the
+    // completion time or the first blocked reason (shrunk to fit, the others below the slider). While
+    // computing it keeps its label with an empty value (a single-line row's height does not depend on
+    // its value); the 「计算中…」 box below says the rest.
+    const blocked = plan.status === 'ok' ? [] : blockedReason(plan).split('\n');
+    const slot = computing ? { value: '' }
+      : blocked.length ? { value: blocked[0], tone: 'danger' } : snapshot.completion;
+    panel.row(t('orders.row.eta'), slot.value, { compact: true, noWrap: true, tone: slot.tone });
     if (range && range.max > range.min) {
       const lines = local.planRootLines ?? range.recommended;
       const linesValue = range.current === undefined || lines === range.current ? String(lines)
@@ -273,12 +342,20 @@ function showPlan(ui, order) {
       panel.slider(lines, (next) => {
         if (next === local.planRootLines) return;
         local.planRootLines = next;
-        local.planSnapshot = undefined;
+        retakePlan(local);
         panel.refresh();
       }, { min: range.min, max: range.max });
     }
+    if (computing) {
+      // The last result is not shown while the new count computes.
+      panel.empty(computingText, { height: computingHeight(panel) });
+      waitingFooter();
+      return;
+    }
+    const { orderLines } = snapshot;
     if (plan.status !== 'ok') {
-      panel.text(blockedReason(plan), { muted: true });
+      for (const text of blocked.slice(1)) panel.text(text, { muted: true });
+      holdScroll(panel);
       panel.footer((footer) => footer.buttons([{ label: t('common.cancel'), onClick: panel.close }]));
       return;
     }
@@ -287,6 +364,14 @@ function showPlan(ui, order) {
     const short = shortTexts(plan.short);
     if (short.length && plan.shortNext) panel.text(t('orders.plan.shortNext'), { muted: true });
     for (const text of short) panel.text(text, { muted: true });
+    // The smart-plan rebalance that runs with this arrangement (smart production plan §8.3); confirming
+    // the order plan confirms it too.
+    const rebalance = plan.rebalance;
+    if (rebalance?.count > 0) {
+      panel.text(rebalance.manual > 0
+        ? t('orders.plan.autoRebalanceManual', { count: rebalance.count, manual: rebalance.manual })
+        : t('orders.plan.autoRebalance', { count: rebalance.count }));
+    }
     const tabs = planTabs.map((tab) => ({ ...tab, label: t(`orders.planTab.${tab.key}`),
       changes: plan.changes.filter((change) => tab.kinds.includes(change.kind)) }))
       .filter((tab) => tab.changes.length);
@@ -302,23 +387,19 @@ function showPlan(ui, order) {
         const group = selected.changes.filter((change) => change.kind === kind);
         if (!group.length) continue;
         panel.heading(sourceLabel(industrySources[kind]), { size: 16 });
-        planChangeGrid(panel, group);
+        planChangeGrid(panel, group, orderLines);
       }
-    } else if (selected) planChangeGrid(panel, selected.changes);
+    } else if (selected) planChangeGrid(panel, selected.changes, orderLines);
+    holdScroll(panel);
     panel.footer((footer) => footer.buttons([
       { label: t('common.cancel'), onClick: panel.close },
-      { label: t('orders.plan.confirm'), tone: 'gold', disabled: !plan.changes.length, reason: t('orders.plan.noChange'), onClick: async () => {
-        if (!panel.isActive()) return;
-        if (!await panel.action('applyOrderLines', current.id, plan.changes)) {
-          if (!panel.isActive()) return;
-          // The refused action has already committed; the live world tells a stock-ready order apart.
-          const now = planOrderLines(panel.currentWorld(), current.id, { completion: false });
-          panel.float(t(now.reason === 'stockReady' ? 'orders.blocked.stockReady' : 'orders.plan.changed'), { tone: 'danger' });
-          // Retaken on the next draw with the current world and the current line count.
-          local.planSnapshot = undefined;
-          panel.refresh();
-          return;
-        }
+      { label: t('orders.plan.confirm'), tone: 'gold', disabled: !plan.changes.length,
+        reason: t('orders.plan.noChange'), onClick: async () => {
+        // A new count asked since this draw shows the 「计算中…」 box on its next draw instead.
+        if (local.planShown !== local.planToken || !panel.isActive()) return;
+        // The preview's changes are carried out as shown; a refusal only means the order is no longer
+        // locked, so either way the preview closes without a float.
+        await panel.action('applyOrderLines', current.id, plan.changes, plan.rebalance?.changes ?? []);
         if (panel.isActive()) await panel.close();
       } },
     ]));

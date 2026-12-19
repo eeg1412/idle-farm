@@ -48,9 +48,9 @@ export default {
   tasks: {
     orderPlan: {
       // 用途：支线任务 orderPlan「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Scheduling dedicates lines to an order. Accept it, then tap 「Schedule」 on its card.",
+      female: "Order Plan ties lines to one order. Accept it, then tap 「Order Plan」.",
       // 用途：支线任务 orderPlan「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Want lines just for one order? Accept it and tap 「Schedule」.",
+      male: "Want lines just for one order? Accept it and tap 「Order Plan」.",
     },
     firstChallenge: {
       // 用途：支线任务 firstChallenge「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行

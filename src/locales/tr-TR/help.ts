@@ -463,7 +463,7 @@ export default {
   tasks: {
     robot: {
       // 用途：机器人·支线 orderPlan 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      orderPlan: "Kabul edilen sipariş kartında 「Üretimi Planla」, ardından 「Planı Onayla」 düğmesine basın.",
+      orderPlan: "Kabul edilen sipariş kartında 「Sipariş Planı」, ardından 「Planı Onayla」 düğmesine basın.",
       // 用途：机器人·支线 firstChallenge 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
       firstChallenge: "「Meydan Okuma」 siparişini kabul edin. Hazır olunca 「Teslim Et」 düğmesine basın.",
       // 用途：机器人·支线 expeditionLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
@@ -557,7 +557,7 @@ export default {
     },
     female: {
       // 用途：女管理员·支线 orderPlan 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      orderPlan: "Kabul ettiğin siparişte 「Üretimi Planla」 ve 「Planı Onayla」 düğmelerine dokun. Hatlar mal hazırlayacak.",
+      orderPlan: "Kabul ettiğin siparişte 「Sipariş Planı」 ve 「Planı Onayla」 düğmelerine dokun. Hatlar mal hazırlayacak.",
       // 用途：女管理员·支线 firstChallenge 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
       firstChallenge: "Siparişler bölümünde 「Meydan Okuma」 çıkınca kabul et. Mallar hazırken 「Teslim Et」 düğmesine dokun.",
       // 用途：女管理员·支线 expeditionLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
@@ -641,7 +641,7 @@ export default {
     },
     male: {
       // 用途：男管理员·支线 orderPlan 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      orderPlan: "Hatları ayırmak için kabul ettiğin siparişte 「Üretimi Planla」, sonra 「Planı Onayla」.",
+      orderPlan: "Hatları ayırmak için kabul ettiğin siparişte 「Sipariş Planı」, sonra 「Planı Onayla」.",
       // 用途：男管理员·支线 firstChallenge 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
       firstChallenge: "「Meydan Okuma」 çıkınca al. Mal tamamsa 「Teslim Et」 düğmesine bas.",
       // 用途：男管理员·支线 expeditionLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60

@@ -463,7 +463,7 @@ export default {
   tasks: {
     robot: {
       // 用途：机器人·支线 orderPlan 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      orderPlan: "On an accepted order card, press 「Schedule」, then 「Confirm Schedule」.",
+      orderPlan: "On an accepted order card, press 「Order Plan」, then 「Confirm Schedule」.",
       // 用途：机器人·支线 firstChallenge 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
       firstChallenge: "Accept a 「Challenge Order」. Press 「Deliver」 when stocked.",
       // 用途：机器人·支线 expeditionLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
@@ -557,7 +557,7 @@ export default {
     },
     female: {
       // 用途：女管理员·支线 orderPlan 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      orderPlan: "Tap 「Schedule」 on an accepted order, then 「Confirm Schedule」. Your lines will stock it.",
+      orderPlan: "Tap 「Order Plan」 on an accepted order, then 「Confirm Schedule」. Your lines will stock it.",
       // 用途：女管理员·支线 firstChallenge 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
       firstChallenge: "Accept a 「Challenge Order」 in the Order Center. Tap 「Deliver」 once the goods are ready.",
       // 用途：女管理员·支线 expeditionLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
@@ -641,7 +641,7 @@ export default {
     },
     male: {
       // 用途：男管理员·支线 orderPlan 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      orderPlan: "On an accepted order, tap 「Schedule」 and 「Confirm Schedule」 to dedicate lines to it.",
+      orderPlan: "On an accepted order, tap 「Order Plan」 and 「Confirm Schedule」 to dedicate lines to it.",
       // 用途：男管理员·支线 firstChallenge 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
       firstChallenge: "Take a 「Challenge Order」 when it appears. Got the goods? Tap 「Deliver」.",
       // 用途：男管理员·支线 expeditionLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60

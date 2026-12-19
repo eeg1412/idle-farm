@@ -465,7 +465,7 @@ export default {
   tasks: {
     robot: {
       // 用途：机器人·支线 orderPlan 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      orderPlan: "Commande acceptée : appuyez sur 「Planifier」 puis 「Confirmer」.",
+      orderPlan: "Commande acceptée : appuyez sur 「Plan commande」 puis 「Confirmer」.",
       // 用途：机器人·支线 firstChallenge 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
       firstChallenge: "Acceptez un 「Défi」. Stock prêt, appuyez sur 「Livrer」.",
       // 用途：机器人·支线 expeditionLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
@@ -559,7 +559,7 @@ export default {
     },
     female: {
       // 用途：女管理员·支线 orderPlan 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      orderPlan: "Sur la commande acceptée, touche 「Planifier」 puis 「Confirmer」. Les lignes s’en occupent.",
+      orderPlan: "Sur la commande acceptée, touche 「Plan commande」 puis 「Confirmer」. Les lignes s’en occupent.",
       // 用途：女管理员·支线 firstChallenge 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
       firstChallenge: "Accepte un 「Défi」 dans Commandes. Une fois le stock prêt, touche 「Livrer」.",
       // 用途：女管理员·支线 expeditionLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
@@ -643,7 +643,7 @@ export default {
     },
     male: {
       // 用途：男管理员·支线 orderPlan 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      orderPlan: "Sur une commande acceptée, choisis 「Planifier」 puis 「Confirmer」 pour lui réserver des lignes.",
+      orderPlan: "Sur une commande acceptée, choisis 「Plan commande」 puis 「Confirmer」 pour lui réserver des lignes.",
       // 用途：男管理员·支线 firstChallenge 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
       firstChallenge: "Prends un 「Défi」 dès qu’il apparaît. Stock prêt ? Touche 「Livrer」.",
       // 用途：男管理员·支线 expeditionLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60

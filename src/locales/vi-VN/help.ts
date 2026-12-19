@@ -465,7 +465,7 @@ export default {
   tasks: {
     robot: {
       // 用途：机器人·支线 orderPlan 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      orderPlan: "Trên thẻ đơn đã nhận, nhấn 「Lên lịch sản xuất」 rồi 「Xác nhận lên lịch」.",
+      orderPlan: "Trên thẻ đơn đã nhận, nhấn 「Lịch đơn」 rồi 「Xác nhận lên lịch」.",
       // 用途：机器人·支线 firstChallenge 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
       firstChallenge: "Nhận 「Đơn thử thách」. Đủ hàng thì nhấn 「Giao hàng」.",
       // 用途：机器人·支线 expeditionLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
@@ -559,7 +559,7 @@ export default {
     },
     female: {
       // 用途：女管理员·支线 orderPlan 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      orderPlan: "Nhấn 「Lên lịch sản xuất」 rồi 「Xác nhận lên lịch」 trên thẻ đơn đã nhận. Dây chuyền sẽ lo hàng.",
+      orderPlan: "Nhấn 「Lịch đơn」 rồi 「Xác nhận lên lịch」 trên thẻ đơn đã nhận. Dây chuyền sẽ lo hàng.",
       // 用途：女管理员·支线 firstChallenge 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
       firstChallenge: "Khi thấy 「Đơn thử thách」 ở Đơn hàng, nhận ngay. Đủ hàng thì nhấn 「Giao hàng」.",
       // 用途：女管理员·支线 expeditionLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
@@ -643,7 +643,7 @@ export default {
     },
     male: {
       // 用途：男管理员·支线 orderPlan 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      orderPlan: "Với đơn đã nhận, nhấn 「Lên lịch sản xuất」 rồi 「Xác nhận lên lịch」 để dành riêng dây chuyền.",
+      orderPlan: "Với đơn đã nhận, nhấn 「Lịch đơn」 rồi 「Xác nhận lên lịch」 để dành riêng dây chuyền.",
       // 用途：男管理员·支线 firstChallenge 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
       firstChallenge: "Thấy 「Đơn thử thách」 thì nhận. Đủ hàng nhấn 「Giao hàng」.",
       // 用途：男管理员·支线 expeditionLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60

@@ -464,7 +464,7 @@ export default {
   tasks: {
     robot: {
       // 用途：机器人·支线 orderPlan 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      orderPlan: "Auf angenommener Auftragskarte 「Planen」, dann 「Planung bestätigen」 drücken.",
+      orderPlan: "Auf angenommener Auftragskarte 「Auftragsplan」, dann 「Planung bestätigen」 drücken.",
       // 用途：机器人·支线 firstChallenge 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
       firstChallenge: "「Herausforderung」 annehmen. Bei ausreichendem Vorrat 「Liefern」 drücken.",
       // 用途：机器人·支线 expeditionLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
@@ -558,7 +558,7 @@ export default {
     },
     female: {
       // 用途：女管理员·支线 orderPlan 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      orderPlan: "Beim angenommenen Auftrag 「Planen」 und 「Planung bestätigen」 antippen. Die Linien liefern dafür.",
+      orderPlan: "Beim angenommenen Auftrag 「Auftragsplan」 und 「Planung bestätigen」 antippen. Die Linien liefern dafür.",
       // 用途：女管理员·支线 firstChallenge 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
       firstChallenge: "Nimm unter Aufträge eine 「Herausforderung」 an. Ist alles bereit, tippe auf 「Liefern」.",
       // 用途：女管理员·支线 expeditionLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
@@ -642,7 +642,7 @@ export default {
     },
     male: {
       // 用途：男管理员·支线 orderPlan 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      orderPlan: "Reserviere Linien für den angenommenen Auftrag mit 「Planen」 und 「Planung bestätigen」.",
+      orderPlan: "Reserviere Linien für den angenommenen Auftrag mit 「Auftragsplan」 und 「Planung bestätigen」.",
       // 用途：男管理员·支线 firstChallenge 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
       firstChallenge: "Nimm die nächste 「Herausforderung」 an. Waren bereit? Dann 「Liefern」.",
       // 用途：男管理员·支线 expeditionLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60

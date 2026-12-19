@@ -48,9 +48,9 @@ export default {
   tasks: {
     orderPlan: {
       // 用途：支线任务 orderPlan「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Une ligne dédiée ne sert que cette commande. Une fois acceptée, touche 「Planifier」 sur sa fiche.",
+      female: "Une ligne dédiée ne sert que cette commande. Une fois acceptée, touche 「Plan commande」 sur sa fiche.",
       // 用途：支线任务 orderPlan「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Réserve tes lignes à une commande. Accepte-la et touche 「Planifier」.",
+      male: "Réserve tes lignes à une commande. Accepte-la et touche 「Plan commande」.",
     },
     firstChallenge: {
       // 用途：支线任务 firstChallenge「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行

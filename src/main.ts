@@ -15,6 +15,7 @@ import { buyMerchant, reserveMerchantSale, restockMerchant, sellMerchant, visitM
 import { claimExpedition, loadExpeditionCargo, rushExpedition, startExpedition } from './game/expedition.ts';
 import { acceptOrder, deliverOfferedOrder, replaceOrder, rushOrder, rushChallengeCooldown } from './game/orders.ts';
 import { applyOrderLines } from './game/order-plan.ts';
+import { applyAutoLines, validAutoPlanSettings } from './game/auto-plan.ts';
 import {
   claimAllManagerGifts, claimManagerGift, giftAllManagers, giftManager, switchManagerAppearance,
 } from './game/managers.ts';
@@ -116,12 +117,14 @@ function updateSettings(draft, partial) {
     const valid = ['pickerIconsOnly', 'giftAllEven', 'batchUpgradeEven'].includes(key) ? typeof value === 'boolean' :
       key === 'giftAllMode' ? value === 'cap' || value === 'all' :
       key === 'cardZoom' ? validCardZoomPartial(value) :
+      key === 'autoPlan' ? validAutoPlanSettings(value) :
       ['music', 'sound'].includes(key) && Number.isInteger(value) && value >= 0 && value <= 100;
     if (!valid) return false;
   }
-  const { cardZoom, ...rest } = partial;
+  const { cardZoom, autoPlan, ...rest } = partial;
   Object.assign(draft.settings, rest);
   if (cardZoom) draft.settings.cardZoom = { ...defaultCardZoom, ...draft.settings.cardZoom, ...cardZoom };
+  if (autoPlan) draft.settings.autoPlan = { price: autoPlan.price, kinds: [...autoPlan.kinds] };
   return true;
 }
 
@@ -138,7 +141,8 @@ const actions: any = {
   loadExpeditionCargo, startExpedition, claimExpedition, rushExpedition,
   ...orderActions,
   giftManager, giftAllManagers, claimManagerGift, claimAllManagerGifts, switchManagerAppearance,
-  useCapsules, claimTaskCapsules, rushOrder, rushChallengeCooldown, applyOrderLines, completeIntro, claimEstateSurprise,
+  useCapsules, claimTaskCapsules, rushOrder, rushChallengeCooldown, applyOrderLines, applyAutoLines, completeIntro,
+  claimEstateSurprise,
   acceptPlayGuide, declinePlayGuide, finishPlayGuide,
 };
 // Play guide records (docs/tasks/2026-12-17-guided-play.md §6.1, §8): a refusal ends the show quietly.
@@ -663,6 +667,10 @@ function feedback(name, args, revenueBefore, after, actionResult, researchBefore
   }
   if (name === 'assignProductionBatch') return { float: t('boot.toast.assigned') };
   if (name === 'applyOrderLines') return { float: t('boot.toast.ordersScheduled'), sound: 'success' };
+  // applyAutoLines returns the lines it actually changed (0 is a success with nothing to show).
+  if (name === 'applyAutoLines') {
+    return actionResult > 0 ? { float: t('boot.toast.autoPlanned', { count: String(actionResult) }), sound: 'success' } : {};
+  }
   if (name === 'clearProductionBatch') return { float: t('boot.toast.cleared') };
   if (name === 'reserve') return { float: t('boot.toast.reserveSaved') };
   return {};
@@ -720,7 +728,8 @@ function dispatch(name, ...args) {
         if (name === 'giftManager') return { ok: false, toast, staleManagerGift: true };
         if (name === 'claimManagerGift') return { ok: false, toast };
         if (name === 'completeIntro' || name === 'claimEstateSurprise' || playGuideActions.has(name)) return { ok: false, toast };
-        if (name === 'useCapsules' || name === 'applyOrderLines' || name === 'startExpedition' || name === 'loadExpeditionCargo') {
+        if (name === 'useCapsules' || name === 'applyOrderLines' || name === 'applyAutoLines' ||
+            name === 'startExpedition' || name === 'loadExpeditionCargo') {
           return { ok: false, toast };
         }
         if (name === 'claimAllManagerGifts') return { ok: false, message: joinToast(t('boot.toast.giftsChanged'), toast) };
