@@ -294,7 +294,7 @@ export function nextDriveTime(drive:Drive,earliest:number,reserved:readonly Book
   const traffic:Window[]=[]
   for(let i=0;i<reserved.length;i++){
     const other=reserved[i],arrived=other.start+other.drive.duration
-    if(arrived+timeMargin>earliest)conflicts(spans,reservations(other.drive).index,other.start,traffic)
+    if(Number.isFinite(arrived)&&arrived+timeMargin>earliest)conflicts(spans,reservations(other.drive).index,other.start,traffic)
     // Each booked visit keeps the same footprint from arrival to departure.
     // Keep it even when the inbound journey is already over.
     const exit=reserved[i+1]

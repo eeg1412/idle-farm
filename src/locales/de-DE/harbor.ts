@@ -7,6 +7,8 @@ export default {
       pending: 'Die Linien sind dein! Wähl den Ort für den Zauberkreis!',
       // 用途：妮娅的装饰横幅提示｜上限：全角 30／半角 60
       decor: 'Deko auf Lager? Die kostet keine Dekomuscheln!',
+      // 用途：点击旅店缺停车场气泡时妮娅的说明｜上限：全角 30／半角 60
+      needsParking: 'Hex den Nachtgästen im Umkreis ’nen Parkplatz an die Straße!',
     },
     male: {
       // 用途：赫曼的产线横幅提示｜上限：全角 30／半角 60
@@ -15,6 +17,8 @@ export default {
       pending: 'Die Linien gehören dir. Such einfach einen Platz aus.',
       // 用途：赫曼的装饰横幅提示｜上限：全角 30／半角 60
       decor: 'Deine Deko ist sicher. Stell sie jederzeit wieder auf.',
+      // 用途：点击旅店缺停车场气泡时赫曼的说明｜上限：全角 30／半角 60
+      needsParking: 'Bau im Umkreis ’nen Parkplatz für Nachtgäste an die Straße.',
     },
     robot: {
       // 用途：夜班机器人产线横幅提示｜上限：全角 30／半角 60
@@ -23,6 +27,8 @@ export default {
       pending: 'Unplatzierte Linien erfordern keinen erneuten Kauf.',
       // 用途：夜班机器人装饰横幅提示｜上限：全角 30／半角 60
       decor: 'Deko aus dem Lager wird zuerst verwendet.',
+      // 用途：点击旅店缺停车场气泡时夜班机器人的说明｜上限：全角 30／半角 60
+      needsParking: 'Parkplatz für Nachtgäste im Gasthofradius an Straße bauen.',
     },
   },
   // 用途：地图底栏选中虚影时的名称（宽 292px，16px 字）｜上限：全角 18／半角 33
@@ -77,7 +83,11 @@ export default {
   parkingRoad: 'Wähle ein Feld an der Straße',
   // 用途：大地图停车场仅有一个临路朝向时的旋转提示（按钮浮字宽 210px，17px 字；R 键顶部提示宽 226px，15px 字）｜上限：每行全角 12／半角 22，最多 2 行
   parkingFacing: 'Die Einfahrt muss zur Straße zeigen',
-  // 用途：大地图停车场无可用地块的顶部提示（文字宽 226px，15px 字，可换行）｜上限：每行全角 15／半角 27，最多 2 行
+  // 用途：大地图旅店选地不临路的顶部提示（文字宽 226px，15px 字，可换行）｜上限：每行全角 15／半角 27，最多 2 行
+  tavernRoad: 'Der Gasthof muss an einer Straße stehen',
+  // 用途：大地图旅店仅有一个临路朝向时的旋转提示（按钮浮字宽 210px，17px 字；R 键顶部提示宽 226px，15px 字）｜上限：每行全角 12／半角 22，最多 2 行
+  tavernFacing: 'Der Gasthofeingang muss zur Straße zeigen',
+  // 用途：大地图停车场或旅店无可用地块的顶部提示（文字宽 226px，15px 字，可换行）｜上限：每行全角 15／半角 27，最多 2 行
   noParkingSpace: 'Kein freies Feld an der Straße',
   // 用途：大地图无空地时删除虚影的顶部提示（文字宽 226px，15px 字，可换行）｜上限：每行全角 15／半角 27，最多 2 行
   clearGhosts: 'Kein Feld frei. Lösche ein paar Umrisse.',
@@ -89,16 +99,16 @@ export default {
   retrieve: 'Lagern',
   // 用途：港口选择地块时装饰占用提示（宽 260px，14px 字）｜上限：全角 18／半角 33
   decorBusy: 'Wähle ein freies Feld ohne Deko',
-  // 用途：港口建造弹窗装饰树木筛选页签（宽约 51px，14px 字）｜上限：全角 3／半角 6
-  treesTab: 'Bäume',
-  // 用途：港口建造弹窗装饰灌木筛选页签（宽约 51px，14px 字）｜上限：全角 3／半角 6
-  shrubsTab: 'Büsche',
-  // 用途：港口建造弹窗装饰花草筛选页签（宽约 51px，14px 字）｜上限：全角 3／半角 6
-  flowersTab: 'Blumen',
+  // 用途：港口建造弹窗装饰植被筛选页签（文字宽 88px，15px 字）｜上限：全角 5／半角 10
+  vegetationTab: 'Pflanzen',
+  // 用途：港口建造弹窗装饰道路筛选页签（文字宽 88px，15px 字）｜上限：全角 5／半角 10
+  roadsTab: 'Straßen',
   // 用途：港口建造弹窗装饰休闲筛选页签（宽约 51px，14px 字）｜上限：全角 3／半角 6
   leisureTab: 'Ruhe',
   // 用途：港口建造弹窗装饰景观筛选页签（宽约 51px，14px 字）｜上限：全角 3／半角 6
   sceneryTab: 'Kulisse',
+  // 用途：港口建造弹窗装饰观光筛选页签（文字宽 88px，15px 字）｜上限：全角 5／半角 10
+  tourismTab: 'Tourismus',
   // 用途：港口建造弹窗装饰田园筛选页签（文字宽 88px，15px 字）｜上限：全角 5／半角 10
   farmTab: 'Bauernhof',
   // 用途：港口建造弹窗田园装饰农田卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
@@ -197,8 +207,10 @@ export default {
   tent: 'Zelt',
   // 用途：港口建造弹窗装饰卡片底部自行车架名称（宽 76px，14px 字）｜上限：全角 5／半角 9
   bikeRack: 'Radständer',
-  // 用途：港口建造弹窗休闲装饰停车场卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  // 用途：港口建造弹窗观光装饰停车场卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
   parking: 'Parkplatz',
+  // 用途：港口建造弹窗观光装饰旅店卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  tavern: 'Gasthof',
   // 用途：港口建造弹窗装饰卡片底部望远镜名称（宽 76px，14px 字）｜上限：全角 5／半角 9
   telescope: 'Teleskop',
   // 用途：港口建造弹窗装饰卡片底部圆灌木名称（宽 76px，14px 字）｜上限：全角 5／半角 9

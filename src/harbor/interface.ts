@@ -3,13 +3,14 @@ import {Harbor,slot} from './scene'
 import {inspectionDemo} from './inspection-demo'
 import {boardOffset,plotWidth} from './plot-grid'
 import {mountProductionFloats} from './production-floats'
+import {mountTavernWarnings} from './tavern-warnings'
 import {decorationCards} from './decoration-cards'
 import {lineCards} from './line-cards'
 import {isRaining} from './weather'
 import {decorationKinds,farmDecorKind,nearestLineGhost,plots,sameDecoration} from '../game/harbor.ts'
 import {decorationUnlocked} from '../game/crop-decorations.ts'
 import {decorationQuote} from '../game/decoration-economy.ts'
-import {parkingTurns} from '../game/parking.ts'
+import {isRoadside,parkingTurns} from '../game/parking.ts'
 import {t} from '../i18n/index.ts'
 import {taskGuide} from './task-guide'
 import {mountEstateManagerWish} from '../view/estate-manager-wish.ts'
@@ -24,7 +25,7 @@ const decorChoice=({variety,stage})=>variety===undefined?{}:stage===undefined?{v
 const sameQuote=(a,b)=>a.cost===b.cost&&a.stock===b.stock&&(a.target===b.target||sameDecoration(a.target,b.target))
 // Called only for a free plot. Keep the entrance on the same side when possible.
 function plotTurn({kind,turn},{x,z}){
- if(kind!=='parking')return turn
+ if(!isRoadside(kind))return turn
  const turns=parkingTurns(x,z)
  return turns.includes(turn)?turn:turns[0]
 }
@@ -137,6 +138,7 @@ export function harborFactory(){
     }}
   })
   const outputs=mountProductionFloats(parent,scene,opts.managerWish,hudBottom)
+  const warnings=mountTavernWarnings(parent,hudBottom,opts.parkingWarningIcon)
   const wishes=mountEstateManagerWish(parent,{width:W,...opts.managerWish})
   const roaming={forEachIdleOutdoors(visit,has,delay=0){
     if(edit||opts.inIntro()||(development&&demo))return
@@ -172,30 +174,31 @@ export function harborFactory(){
    // A matching ghost supplies only the initial plot and turn for the preview.
    const match=!preferred&&!decor&&!line?nearestLineGhost(w,kind):null
    const current=decor&&scene.ornamentAt(preferred)
-   const newParking=kind==='parking'&&!origin
+   const roadside=isRoadside(kind)
+   const newRoadside=roadside&&!origin
    const request={kind,index,cost,decor,pending,origin,turn:line?.turn??match?.turn??(current?.kind===kind?current.turn:0),
      recipe:index>=0?slot(w,kind,index).recipe:null}
    let dest=line||preferred||match
-   if(!scene.free(dest,request)||(newParking&&current?.kind==='parking')){
+   if(!scene.free(dest,request)||(newRoadside&&current?.kind===kind)){
     if(match){opts.toast(t('harbor.busy'));return}
     // Start near the camera and prefer a bare tile over replacing an ornament.
     const taken=new Set(scene.parcels.map(p=>p.x+','+p.z))
     for(const p of w.lineGhosts??[])taken.add(p.x+','+p.z)
     const decorated=new Map(scene.ornaments.map(p=>[p.x+','+p.z,p.kind] as const))
-    const target=kind==='parking'&&preferred
+    const target=roadside&&preferred
     const cx=target?target.x+boardOffset:scene.cx,cz=target?target.z+boardOffset:scene.cz
     let best=Infinity
     for(const p of plots){
      const key=p.x+','+p.z
      if(taken.has(key)||(origin&&decorated.has(key)))continue
-     if(newParking&&decorated.get(key)==='parking')continue
-     if(kind==='parking'&&!parkingTurns(p.x,p.z).length)continue
+     if(newRoadside&&decorated.get(key)===kind)continue
+     if(roadside&&!parkingTurns(p.x,p.z).length)continue
      const score=(p.x+boardOffset-cx)**2+(p.z+boardOffset-cz)**2+(decorated.has(key)?plotWidth**2:0)
      if(score<best){best=score;dest=p}
     }
     if(best===Infinity){
-     const canClear=w.lineGhosts?.some(p=>scene.free(p,request)&&(!newParking||decorated.get(p.x+','+p.z)!=='parking'))
-     opts.toast(t(canClear?'harbor.clearGhosts':kind==='parking'?'harbor.noParkingSpace':'harbor.noSpace'))
+     const canClear=w.lineGhosts?.some(p=>scene.free(p,request)&&(!newRoadside||decorated.get(p.x+','+p.z)!==kind))
+     opts.toast(t(canClear?'harbor.clearGhosts':roadside?'harbor.noParkingSpace':'harbor.noSpace'))
      return
     }
    }
@@ -243,18 +246,18 @@ export function harborFactory(){
    opts.toast(t('harbor.removed'))
   }
   function blockedMessage(plot){
-   if(edit?.kind==='parking'&&(!plot||!parkingTurns(plot.x,plot.z).length))return t('harbor.parkingRoad')
+   if(isRoadside(edit?.kind)&&(!plot||!parkingTurns(plot.x,plot.z).length))return t('harbor.'+edit.kind+'Road')
    if(!plot||!edit?.decor)return t('harbor.busy')
    if(edit.origin&&scene.ornamentAt(plot)&&!scene.parcels.some(p=>p.x===plot.x&&p.z===plot.z))return t('harbor.decorBusy')
    return t('harbor.occupied')
   }
-  const directions=(e:any)=>e.kind==='parking'?parkingTurns(e.x,e.z):[0,1,2,3]
+  const directions=(e:any)=>isRoadside(e.kind)?parkingTurns(e.x,e.z):[0,1,2,3]
   const rotatable=(e:any)=>!!e&&!e.ghostSelection&&directions(e).length>1
   function rotate(){
    if(!edit||edit.ghostSelection)return
    const turns=directions(edit)
    if(turns.length<2){
-    if(turns.length===1&&!committing&&!gate()&&!covered())opts.toast(t('harbor.parkingFacing'))
+    if(turns.length===1&&!committing&&!gate()&&!covered())opts.toast(t('harbor.'+edit.kind+'Facing'))
     return
    }
    edit={...edit,turn:turns[(turns.indexOf(edit.turn)+1)%turns.length]};scene.place(edit)
@@ -318,6 +321,7 @@ export function harborFactory(){
    const bubble=y>=hudBottom&&wishes.bubbleAt(x,y)
    if(!edit&&bubble){takeOver(()=>opts.onManagerTap(bubble));return}
    if(y<hudBottom)return
+   if(!edit&&warnings.hit(x,y)){takeOver(opts.onParkingWarning);return}
    const hint=pins.find(p=>p.hit(x,y))
    if(!edit&&hint){takeOver(()=>opts.onOpen(hint.id));return}
    const pick:any=scene.pick(x,y)
@@ -329,7 +333,7 @@ export function harborFactory(){
     return
    }
    if(edit){
-    if(!pick.plot&&edit.kind!=='parking')return
+    if(!pick.plot&&!isRoadside(edit.kind))return
     const world=getWorld()
     if(edit.decor)scene.sync(world)
     if(!scene.free(pick.plot,edit)){opts.toast(blockedMessage(pick.plot));return}
@@ -367,7 +371,7 @@ export function harborFactory(){
    const pos=coords(e)
    pointers.set(e.pointerId,{start:pos,at:pos,down:e.timeStamp});surface.cursor='grabbing'
    if(pointers.size>1){skip=true;stopTimer();return}
-   if(!edit&&pos.y>hudBottom&&!(development&&demo))longPress=setTimeout(()=>{
+   if(!edit&&pos.y>hudBottom&&!(development&&demo)&&!warnings.hit(pos.x,pos.y))longPress=setTimeout(()=>{
     if(gate()||edit||skip||!pointers.has(e.pointerId))return
     const hit:any=scene.pick(pos.x,pos.y)
     // A long press moves a line or a decoration alike.
@@ -419,7 +423,7 @@ export function harborFactory(){
    const key=e.key.toLowerCase()
    if(Object.hasOwn(keys,key)){
     e.preventDefault();e.stopImmediatePropagation()
-    if(key==='r'&&e.repeat&&edit.kind==='parking'&&!rotatable(edit))return
+    if(key==='r'&&e.repeat&&isRoadside(edit.kind)&&!rotatable(edit))return
     keys[key]();markDirty()
    }
   }
@@ -433,6 +437,7 @@ export function harborFactory(){
   let projection=-1,signalLayout=-1,lastEdit
   function position(){
    for(const pin of pins)pin.position()
+   if(edit)warnings.update()
    projection=scene.projection;signalLayout=scene.signalLayout;lastEdit=edit
   }
   function update(now,enabled,live){
@@ -451,8 +456,9 @@ export function harborFactory(){
    const moved=!lastFrame||projection!==scene.projection||signalLayout!==scene.signalLayout||lastEdit!==edit
    lastFrame=now
    if(moved)position()
+   const warning=warnings.update(edit||opts.inIntro()||(development&&demo)?undefined:scene.tavernWarnings(),scene.zoom)
    const bubble=wishes.update(now,roaming)
-   return moved||bubble||balloon||produced||previews
+   return moved||warning||bubble||balloon||produced||previews
   }
   // The final action redraw can already show the purchased line on this plot. Keep the
   // in-flight edit through that redraw so submit can finish and open the new line once.

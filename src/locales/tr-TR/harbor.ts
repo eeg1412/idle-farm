@@ -7,6 +7,8 @@ export default {
       pending: 'Hatlar senin! Yeri seç, büyü çemberini açayım!',
       // 用途：妮娅的装饰横幅提示｜上限：全角 30／半角 60
       decor: 'Hesapladım! Stoktaki süslere tek süs kabuğu harcamazsın!',
+      // 用途：点击旅店缺停车场气泡时妮娅的说明｜上限：全角 30／半角 60
+      needsParking: 'Han alanında yol kenarına otopark çağır ki turistler kalsın!',
     },
     male: {
       // 用途：赫曼的产线横幅提示｜上限：全角 30／半角 60
@@ -15,6 +17,8 @@ export default {
       pending: 'Bu hatları bir daha almana gerek yok. Yer seçmen yeter.',
       // 用途：赫曼的装饰横幅提示｜上限：全角 30／半角 60
       decor: 'Kaldırdığın süsleri sakladım. İstediğin an geri koyabilirsin.',
+      // 用途：点击旅店缺停车场气泡时赫曼的说明｜上限：全角 30／半角 60
+      needsParking: 'Han alanında yol kenarına otopark kuralım, turistler kalsın.',
     },
     robot: {
       // 用途：夜班机器人产线横幅提示｜上限：全角 30／半角 60
@@ -23,6 +27,8 @@ export default {
       pending: 'Bekleyen hatların tekrar satın alınması gerekmez.',
       // 用途：夜班机器人装饰横幅提示｜上限：全角 30／半角 60
       decor: 'Süs yerleştirirken öncelikle stok kullanılır.',
+      // 用途：点击旅店缺停车场气泡时夜班机器人的说明｜上限：全角 30／半角 60
+      needsParking: 'Han alanında yol kenarında otopark yoksa turist kalamaz.',
     },
   },
   // 用途：地图底栏选中虚影时的名称（宽 292px，16px 字）｜上限：全角 18／半角 33
@@ -77,7 +83,11 @@ export default {
   parkingRoad: 'Yol kenarında bir arazi seç',
   // 用途：大地图停车场仅有一个临路朝向时的旋转提示（按钮浮字宽 210px，17px 字；R 键顶部提示宽 226px，15px 字）｜上限：每行全角 12／半角 22，最多 2 行
   parkingFacing: 'Otopark girişi yola bakmalı',
-  // 用途：大地图停车场无可用地块的顶部提示（文字宽 226px，15px 字，可换行）｜上限：每行全角 15／半角 27，最多 2 行
+  // 用途：大地图旅店选地不临路的顶部提示（文字宽 226px，15px 字，可换行）｜上限：每行全角 15／半角 27，最多 2 行
+  tavernRoad: 'Han yol kenarında olmalı',
+  // 用途：大地图旅店仅有一个临路朝向时的旋转提示（按钮浮字宽 210px，17px 字；R 键顶部提示宽 226px，15px 字）｜上限：每行全角 12／半角 22，最多 2 行
+  tavernFacing: 'Han girişi yola bakmalı',
+  // 用途：大地图停车场或旅店无可用地块的顶部提示（文字宽 226px，15px 字，可换行）｜上限：每行全角 15／半角 27，最多 2 行
   noParkingSpace: 'Yol kenarında boş arazi yok',
   // 用途：大地图无空地时删除虚影的顶部提示（文字宽 226px，15px 字，可换行）｜上限：每行全角 15／半角 27，最多 2 行
   clearGhosts: 'Boş arazi yok. Önce birkaç siluet sil.',
@@ -89,16 +99,16 @@ export default {
   retrieve: 'Topla',
   // 用途：港口选择地块时装饰占用提示（宽 260px，14px 字）｜上限：全角 18／半角 33
   decorBusy: 'Süssüz boş bir alan seç',
-  // 用途：港口建造弹窗装饰树木筛选页签（宽约 51px，14px 字）｜上限：全角 3／半角 6
-  treesTab: 'Ağaç',
-  // 用途：港口建造弹窗装饰灌木筛选页签（宽约 51px，14px 字）｜上限：全角 3／半角 6
-  shrubsTab: 'Çalı',
-  // 用途：港口建造弹窗装饰花草筛选页签（宽约 51px，14px 字）｜上限：全角 3／半角 6
-  flowersTab: 'Çiçek',
+  // 用途：港口建造弹窗装饰植被筛选页签（文字宽 88px，15px 字）｜上限：全角 5／半角 10
+  vegetationTab: 'Bitkiler',
+  // 用途：港口建造弹窗装饰道路筛选页签（文字宽 88px，15px 字）｜上限：全角 5／半角 10
+  roadsTab: 'Yollar',
   // 用途：港口建造弹窗装饰休闲筛选页签（宽约 51px，14px 字）｜上限：全角 3／半角 6
   leisureTab: 'Dinlenme',
   // 用途：港口建造弹窗装饰景观筛选页签（宽约 51px，14px 字）｜上限：全角 3／半角 6
   sceneryTab: 'Peyzaj',
+  // 用途：港口建造弹窗装饰观光筛选页签（文字宽 88px，15px 字）｜上限：全角 5／半角 10
+  tourismTab: 'Turizm',
   // 用途：港口建造弹窗装饰田园筛选页签（文字宽 88px，15px 字）｜上限：全角 5／半角 10
   farmTab: 'Çiftlik',
   // 用途：港口建造弹窗田园装饰农田卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
@@ -197,8 +207,10 @@ export default {
   tent: 'Çadır',
   // 用途：港口建造弹窗装饰卡片底部自行车架名称（宽 76px，14px 字）｜上限：全角 5／半角 9
   bikeRack: 'Bisiklet parkı',
-  // 用途：港口建造弹窗休闲装饰停车场卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  // 用途：港口建造弹窗观光装饰停车场卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
   parking: 'Otopark',
+  // 用途：港口建造弹窗观光装饰旅店卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  tavern: 'Han',
   // 用途：港口建造弹窗装饰卡片底部望远镜名称（宽 76px，14px 字）｜上限：全角 5／半角 9
   telescope: 'Teleskop',
   // 用途：港口建造弹窗装饰卡片底部圆灌木名称（宽 76px，14px 字）｜上限：全角 5／半角 9

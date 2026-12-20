@@ -10,28 +10,25 @@ const baseCounts = { C: 2, L: 0, F: 0, M: 0, I: 1, P: 1 };
 const baseLimits = { C: 40, L: 40, F: 40, M: 40, I: 48, P: 32 };
 
 export const decorationGroups = Object.freeze({
-  treesTab: [
+  vegetationTab: [
     'cherry', 'maple', 'willow', 'oak', 'pine', 'cypress', 'birch', 'palm', 'bonsai', 'baobab', 'winter',
     ...cropDecorationKinds('tree'),
-  ],
-  shrubsTab: [
     'shrub', 'hedge', 'berries', 'fern', 'groundcover', 'clipped', 'topiary',
     'hydrangea', 'azalea', 'camellia', 'lilac', 'forsythia', 'holly', 'juniper', 'boxSpiral', 'heartHedge', 'rabbitHedge',
-  ],
-  flowersTab: [
-    'garden', 'border', 'tulips', 'wildflowers', 'flowerPots', 'trellis', 'waterLilies', 'roseArch', 'pergola',
+    'garden', 'border', 'tulips', 'wildflowers', 'flowerPots', 'trellis', 'waterLilies',
     'sunflower', 'lavender', 'daisy', 'poppy', 'iris', 'daffodil', 'bluebell', 'pampas', 'succulent', 'orchid',
     ...cropDecorationKinds('bed'),
   ],
+  roadsTab: ['path', 'crossroads', 'bridge', 'roseArch', 'pergola'],
   leisureTab: [
     'bench', 'picnic', 'swing', 'gazebo', 'lamp', 'well',
     'hammock', 'sunLounger', 'teaTable', 'chessTable', 'slide', 'seesaw', 'sandbox', 'tent', 'bikeRack', 'telescope',
-    'parking',
   ],
   sceneryTab: [
-    'fountain', 'pond', 'bridge', 'rockery', 'statue', 'windmill', 'path', 'crossroads',
+    'fountain', 'pond', 'rockery', 'statue', 'windmill',
     'lighthouse', 'waterwheel', 'sundial', 'birdbath', 'cascade', 'zenGarden', 'stonePagoda', 'anchor', 'bellTower', 'sailboat',
   ],
+  tourismTab: ['parking', 'tavern'],
   farmTab: ['farmField', 'farmPond', 'farmRanch'],
 });
 export const decorationKinds = Object.freeze(Object.values(decorationGroups).flat());

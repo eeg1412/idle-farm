@@ -1,5 +1,16 @@
 import { validPlacement } from './production-lines.ts';
 
+export function isRoadside(kind: string): kind is 'parking' | 'tavern' {
+  return kind === 'parking' || kind === 'tavern';
+}
+
+export const tourismRadius = 48;
+type MapPoint = { x: number, z: number };
+
+export function withinTourismRange(a: MapPoint, b: MapPoint): boolean {
+  return (a.x - b.x) ** 2 + (a.z - b.z) ** 2 <= tourismRadius ** 2;
+}
+
 // Plot centres within a block are eight units apart. Across a road the gap
 // is larger, including on both sides of the single-row waterfront strips.
 export function parkingTurns(x: number, z: number): readonly number[] {

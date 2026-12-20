@@ -33,6 +33,8 @@ python3 scripts/export-item-icons.py --check
 
 ## 界面图标
 
+建筑牌匾上的图标使用绘图技能制作。三维模型负责牌框、底板、支座与灯具，牌面图案使用绘制的透明贴图，随建筑转向。旅店的深蓝牌面使用[蓝床与金色弯月图标](../public/ui-icons/inn-sign.webp)，由 [2×2 透明原画](../assets/source/ui-icons/raw/inn-sign-moon.png) 的左上格裁切，见[绘图提示词与裁切参数](../assets/source/ui-icons/inn-sign-moon-prompt.txt)和[审图记录](art-reviews/inn-sign.md)。缺少停车场时另在屋顶上方显示 [needs-parking.webp](../public/ui-icons/needs-parking.webp)，显示尺寸随镜头缩放。
+
 装饰贝按用户指定的 64×64 像素使用独立[透明 PNG](../assets/source/ui-icons/raw/decoration-shell.png)，以 sharp 无损转换为 [WebP](../public/ui-icons/decoration-shell.webp)。订单、建造和交付反馈共用 `decoration-shell` 键。见[图标审阅](art-reviews/2026-12-19-decoration-shell.md)。
 
 大地图「产线」按钮使用 [harbor-lines.webp](../public/ui-icons/harbor-lines.webp)，与「建造」共用 34 逻辑像素的前置图标尺寸。取[透明原画](../assets/source/ui-icons/raw/harbor-lines.png)左上格，单独导出用 `node scripts/export-harbor-icons.mjs lines`。见[绘图提示词](../assets/source/ui-icons/harbor-lines-prompt.txt)与[金色底图标对照记录](art-reviews/2026-12-19-harbor-lines.md)。

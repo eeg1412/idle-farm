@@ -1,8 +1,10 @@
 import { sections } from '../game/harbor-land.ts'
+import { withinTourismRange } from '../game/parking.ts'
 import { inspectionAccess, inspectionArm, inspectionPath, inspectionStop, type Stop } from './inspection-paths.ts'
 import { safeStop } from './inspection-traffic.ts'
 import { apron, boardingOffset, boardingZ, type ParkingLot as Plot } from './parking-apron.ts'
 import { boardOffset, boardWidth, plotColumns, plotRows, plotWidth, vergeWidth } from './plot-grid.ts'
+import { tavernInsideZ, tavernOutsideZ } from './tavern-layout.ts'
 import { visitorTour } from './visitor-tour.ts'
 
 type Point = { x:number, z:number }
@@ -21,6 +23,9 @@ type Layout = ReadonlyMap<string,Decoration>
 type Visit = { target:Decoration, index:number, start:number, arrival:number, end:number, cancelled?:boolean }
 export type VisitorRoute = {
   duration:number, points:readonly TimedPoint[], sample(age:number):Pose
+  toTavern(now:number,tavern:Decoration):VisitorRoute|undefined
+  doorStartsAt?:number // Absolute traffic time, including the walk to the door.
+  doorOpen?(age:number):number
   needsReplan(now:number,live:Layout):boolean
   replan(now:number,live:Layout,homeOnly?:boolean):VisitorRoute|undefined
   cancelMissingLooks(now:number,live:Layout):void
@@ -53,6 +58,47 @@ function blockOf(lot:Plot) {
 type Access = { via:Point[], gate:Stop, length:number }
 const span = (a:Point,b:Point) => Math.abs(a.x-b.x)+Math.abs(a.z-b.z)
 
+function addAccess(links:Access[], via:Point[], axis:'x'|'z') {
+  const end = via[via.length-1]
+  let length = 0
+  for (let i=1;i<via.length;i++) length += span(via[i-1],via[i])
+  for (const gate of inspectionAccess(end.x,end.z,axis)) {
+    links.push({via,gate,length:length+span(end,gate)})
+  }
+}
+
+function tavernEntrance(plot:Plot) {
+  const {x,z,dx,dz} = apron(plot)
+  const inside = {x:x+dx*tavernInsideZ,z:z+dz*tavernInsideZ}
+  const outside = {x:x+dx*tavernOutsideZ,z:z+dz*tavernOutsideZ}
+  const block = blockOf(plot), half = plotWidth/2
+  const outerRow = (plotRows(!!block.strip)-1)*half
+  const links:Access[] = []
+  if (dz) {
+    // The waiting point is on the verge centreline, one stud from
+    // both the inward-opening doors and the curb.
+    addAccess(links,[outside],'x')
+    // Where the turn sweeps the verge, join via the inside aisle. The
+    // complete timed approach and door hold still go through streetDelay.
+    if (!links.length) for (const side of [-1,1]) {
+      addAccess(links,[outside,{x:x+half*side,z:outside.z}],'z')
+    }
+  } else {
+    // Follow the cleared side verge to the doorway, skipping the
+    // street corners occupied by lamp posts.
+    for (const side of [-1,1]) {
+      if ((plot.z-block.z)*side===outerRow) {
+        if (dx<0 ? side>0 : side<0 && !block.strip) continue
+        addAccess(links,[outside,{x:outside.x,z:z+side*(boardWidth+vergeWidth)/2}],'x')
+      } else {
+        const gap = {x:outside.x,z:z+side*half}
+        if (safeStop(gap.x,gap.z)) addAccess(links,[outside,gap,{x:x-dx*half,z:gap.z}],'z')
+      }
+    }
+  }
+  return {inside,outside,links,outward:Math.atan2(dx,dz)}
+}
+
 function entrance(lot:Plot, bay:0|1) {
   const { x, z, dx:sin, dz:cos } = apron(lot)
   const u = boardingOffset(bay)
@@ -61,12 +107,7 @@ function entrance(lot:Plot, bay:0|1) {
   const half = plotWidth/2, verge = (boardWidth+vergeWidth)/2
   const links:Access[] = []
   function join(via:Point[], axis:'x'|'z') {
-    const end = via[via.length-1]
-    let length = 0
-    for (let i=1;i<via.length;i++) length += span(via[i-1],via[i])
-    for (const gate of inspectionAccess(end.x,end.z,axis)) {
-      links.push({via,gate,length:length+span(end,gate)})
-    }
+    addAccess(links,via,axis)
   }
   if (sin) {
     // Doors facing north/south open onto a gap leading straight to the
@@ -262,8 +303,18 @@ export function visitorWalk(lot:Plot, bay:0|1, decorations:readonly Decoration[]
   return planWalk(lot,bay,decorations,seed,elapsed)!
 }
 
+type Stay = {tavern:Decoration, phase:'enter'|'leave'|'removed'}
+
+export function walkToTavern(lot:Plot, bay:0|1, tavern:Decoration, elapsed:number) {
+  return planWalk(lot,bay,[],0,elapsed,undefined,{tavern,phase:'enter'})
+}
+
+export function returnFromTavern(lot:Plot, bay:0|1, tavern:Decoration, elapsed:number, removed=false) {
+  return planWalk(lot,bay,[],0,elapsed,undefined,{tavern,phase:removed ? 'removed' : 'leave'})
+}
+
 function planWalk(lot:Plot, bay:0|1, decorations:readonly Decoration[], initialSeed:number, elapsed:number,
-  resume?:Continuation):VisitorRoute|undefined {
+  resume?:Continuation, stay?:Stay):VisitorRoute|undefined {
   let seed = initialSeed
   // Index a separate stream by completed visits. Retrying an approach or
   // rescheduling the trip never consumes a duration or a destination draw.
@@ -277,15 +328,23 @@ function planWalk(lot:Plot, bay:0|1, decorations:readonly Decoration[], initialS
     return fraction(seed)
   }
   const {start,links,outward} = entrance(lot,bay)
+  const arrival = stay?.phase==='enter' ? tavernEntrance(stay.tavern) : undefined
+  const departure = stay?.phase==='leave' ? tavernEntrance(stay.tavern) : undefined
+  // A replacement on the old plot can occupy the entire former doorway.
+  // Start outside that board when waking a guest whose tavern is gone.
+  const displaced = stay?.phase==='removed' ? inspectionStop(stay.tavern) : undefined
+  const source = displaced ?? departure?.inside ?? start
+  const destination = arrival?.outside ?? start
+  const inward = (arrival?.outward ?? outward)+Math.PI
   const legs = resume?.legs ?? []
   const visits = resume?.visits ?? []
   const excluded = resume?.excluded ?? new Set<string>()
   // Collision reservations use the exact world-space endpoints of the
   // rendered legs. Repeated positions retain both ends of every hold.
-  const points:Step[] = resume?.points ?? [{...start,y:0,at:elapsed}]
+  const points:Step[] = resume?.points ?? [{...source,y:0,at:elapsed}]
   const splice = points.length-1
   let point = points[points.length-1]
-  let yaw = resume?.yaw ?? outward, distance = resume?.distance ?? 0
+  let yaw = resume?.yaw ?? departure?.outward ?? displaced?.yaw ?? outward, distance = resume?.distance ?? 0
   function append(to:Step, face?:number, target?:Decoration) {
     const from = point
     if (to.at <= from.at) return
@@ -314,7 +373,21 @@ function planWalk(lot:Plot, bay:0|1, decorations:readonly Decoration[], initialS
     if (resume && points.length===splice+1) useLanding(points,path,resume.ahead)
     for (const p of path) append(p)
   }
-  if (!resume) append({...point,at:point.at+fade})
+  // Wait clear of the swinging leaves on either side. Only the central
+  // walk between those holds passes the threshold, with both leaves open.
+  let opening = Infinity, closing = Infinity
+  function passDoor(to:Point,face:number) {
+    opening = point.at
+    append({...point,at:opening+fade},face)
+    approach(to)
+    closing = point.at
+    append({...point,at:closing+fade})
+  }
+  function doorOpen(age:number) {
+    return ease(Math.max(0,Math.min(1,(age-(opening-elapsed))/fade,(closing+fade-elapsed-age)/fade)))
+  }
+  if (departure) passDoor(departure.outside,departure.outward)
+  else if (!resume) append({...point,at:point.at+fade})
 
   // All A* calls use absolute traffic time, including the arrival fade,
   // the walk to the gate and each complete stop. Only commit a visit
@@ -322,7 +395,7 @@ function planWalk(lot:Plot, bay:0|1, decorations:readonly Decoration[], initialS
   // from the last stop can differ from the one used for the first stop.
   let origin:Stop|undefined
   let home:ReturnType<typeof connect>
-  const approaches = resume?.access.links ?? links
+  const approaches = resume?.access.links ?? departure?.links ?? links
   function visit(options:(Plot|Decoration)[], count:number, first=0) {
     let visited = 0
     while (options.length && visited<count) {
@@ -361,10 +434,22 @@ function planWalk(lot:Plot, bay:0|1, decorations:readonly Decoration[], initialS
     }
     return visited
   }
-  const nearby = (p:Decoration) => p.kind !== 'parking' &&
-    (p.x-lot.x)**2+(p.z-lot.z)**2 <= 48**2
+  const nearby = (p:Decoration) => p.kind !== 'parking' && withinTourismRange(p,lot)
   let photographed = 0, homeVia:Point[] = []
-  if (!resume) {
+  function transfer(to:Access[]) {
+    for (const {gate,length,via} of approaches) {
+      const back = connect(to,gate,point.at+length/speed,true)
+      if (back && (!home || back.arrival<home.arrival)) {
+        home = back
+        homeVia = via
+      }
+    }
+  }
+  if (stay) {
+    if (displaced) home = connect(links,displaced,point.at,true)
+    else transfer(arrival?.links ?? links)
+    if (!home) return
+  } else if (!resume) {
     photographed = visit(decorations.filter(nearby),random()<.5 ? 2 : 3)
     if (!photographed) visit(stroll(lot,random),2)
   } else {
@@ -383,13 +468,7 @@ function planWalk(lot:Plot, bay:0|1, decorations:readonly Decoration[], initialS
       if (access.door) {
         for (const p of access.door) approach(p)
       } else {
-        for (const {gate,length,via} of approaches) {
-          const back = connect(links,gate,point.at+length/speed,true)
-          if (back && (!home || back.arrival<home.arrival)) {
-            home = back
-            homeVia = via
-          }
-        }
+        transfer(links)
         if (!home) return
       }
     }
@@ -408,12 +487,14 @@ function planWalk(lot:Plot, bay:0|1, decorations:readonly Decoration[], initialS
       approach(offset && safeStop(pause.x,pause.z) ? pause : start)
       append({...point,at:point.at+1.5},yaw+(random()<.5 ? -1 : 1)*Math.PI/2)
     }
-    approach(start)
+    approach(destination)
   }
-  const inward = outward+Math.PI
-  if (!resume || distance>resume.distance) yaw = inward
-  append({...point,at:point.at+fade},inward)
-  if (resume) {
+  if (arrival) passDoor(arrival.inside,inward)
+  else {
+    if (!resume || distance>resume.distance) yaw = inward
+    append({...point,at:point.at+fade},inward)
+  }
+  if (resume || stay) {
     // Include time already spent at the splice, even when a different
     // activity (a traffic wait or a new look) starts at the same position.
     let anchor = splice
@@ -499,12 +580,8 @@ function planWalk(lot:Plot, bay:0|1, decorations:readonly Decoration[], initialS
       }
     }
   }
-  function replan(now:number,live:Layout,homeOnly=false) {
-    const index = invalid(now,live)
-    if (index<0) return
-    // Leave the previous valid visit and the door fade intact. Once a
-    // crossing has started it is indivisible, including both height ramps.
-    let at = Math.max(now,visits[index].start)
+  function continuation(at:number,live:Layout,index:number,homeOnly:boolean):Continuation {
+    // Once a crossing has started it is indivisible, including both ramps.
     let next = points.findIndex(p => p.at>at)
     if (points[next-1].y || points[next].y && points[next-1].at<at) {
       while (points[next].y) next++
@@ -514,11 +591,40 @@ function planWalk(lot:Plot, bay:0|1, decorations:readonly Decoration[], initialS
     const prefix = points.slice(0,next)
     if (prefix[next-1].at<at) prefix.push({x,y,z,at})
     const access = at===points[1].at ? {links,door:[start]} : rejoin(points,next,prefix[prefix.length-1])
-    return planWalk(lot,bay,[],initialSeed,elapsed,{
+    return {
       legs:legs.slice(0,prefix.length-1),points:prefix,visits:visits.slice(0,index),
       excluded:new Set(excluded),yaw,distance,access,pending:visits.slice(index),live,homeOnly,
       ahead:points.slice(next)
-    })
+    }
   }
-  return {duration,points,sample,needsReplan:(now,live)=>invalid(now,live)>=0,replan,cancelMissingLooks}
+  function toTavern(now:number,tavern:Decoration) {
+    if (stay || now>=points[points.length-2].at) return
+    // Keep the boarding fade and any shutter sequence already underway.
+    let at = Math.max(now,points[1].at)
+    const next = points.findIndex(p => p.at>at)
+    const active = legs[next-1]
+    if (active?.target && !active.redirect) at = points[next].at
+    const resume = continuation(at,new Map(),0,true)
+    return planWalk(lot,bay,[],initialSeed,elapsed,resume,{tavern,phase:'enter'})
+  }
+  function needsReplan(now:number,live:Layout) {
+    if (stay?.phase==='enter') return now<closing && !present(stay.tavern,live)
+    return invalid(now,live)>=0
+  }
+  function replan(now:number,live:Layout,homeOnly=false) {
+    if (stay?.phase==='enter') {
+      // Daybreak can divert a walker until the door starts moving. A
+      // check-in already underway belongs to the scheduled stay.
+      if (now>=closing || present(stay.tavern,live) && (!homeOnly || now>=opening)) return
+      const resume = continuation(Math.max(now,points[1].at),live,0,true)
+      return planWalk(lot,bay,[],initialSeed,elapsed,resume)
+    }
+    const index = invalid(now,live)
+    if (index<0) return
+    const resume = continuation(Math.max(now,visits[index].start),live,index,homeOnly)
+    return planWalk(lot,bay,[],initialSeed,elapsed,resume)
+  }
+  return {duration,points,sample,toTavern,
+    doorStartsAt:arrival||departure ? opening : undefined,doorOpen:arrival||departure ? doorOpen : undefined,
+    needsReplan,replan,cancelMissingLooks}
 }

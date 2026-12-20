@@ -1,0 +1,235 @@
+{
+  "id": "inn-sign",
+  "date": "2026-12-20",
+  "scope": "证据图仅本地保存",
+  "sharp": "0.34.5",
+  "current": {
+    "revision": "A8",
+    "prompt": {
+      "path": "assets/source/ui-icons/inn-sign-moon-prompt.txt",
+      "sha256": "edcb27819ab12be83d7eb8cda764be8162ee12a68abd6122a406626c8aeb18cf"
+    },
+    "export": {
+      "cell": "upper-left",
+      "left": 42,
+      "top": 52,
+      "width": 546,
+      "height": 546,
+      "size": 96,
+      "kernel": "nearest",
+      "quality": 70,
+      "alphaQuality": 100
+    },
+    "inputs": [
+      {
+        "path": "assets/source/ui-icons/raw/inn-sign-moon.png",
+        "sha256": "9a9666e3009d508c77a7fba11141380622c5d7e728b66b87ebaf9c56ef9267d1",
+        "width": 1254,
+        "height": 1254,
+        "borderMax": 1,
+        "clear": 729400,
+        "alpha128Inclusive": [68, 69, 1163, 1181]
+      },
+      {
+        "path": "public/ui-icons/inn-sign.webp",
+        "sha256": "ebdc03da8cda1bd346a6e73b50cdd5f7a4a49aec2f0917546fcb5ec1a66bfbbd",
+        "width": 96,
+        "height": 96,
+        "borderMax": 2,
+        "clear": 2906,
+        "alpha128Inclusive": [5, 3, 91, 92]
+      }
+    ]
+  },
+  "previous": {
+    "revision": "A6",
+    "status": "用户退回红床浅底，要求深底、月亮与蓝色旅店协调",
+    "archivedWebP": "assets/source/ui-icons/inn-sign-v1.webp",
+    "prompt": {
+      "path": "assets/source/ui-icons/inn-sign-prompt.txt",
+      "sha256": "4cfde612d753a47caadcc49f5200b1f7306e206e85dcced454b707fdf2847dc8"
+    },
+    "export": {
+      "cell": "upper-left",
+      "left": 46,
+      "top": 56,
+      "width": 580,
+      "height": 580,
+      "size": 96,
+      "kernel": "nearest",
+      "quality": 70,
+      "alphaQuality": 100
+    },
+    "inputs": [
+      {
+        "path": "assets/source/ui-icons/raw/inn-sign.png",
+        "sha256": "5cd4d965a0891149e08178ac507fe6c5bf1f32b139f8f3a78aef0ac41a86b0c4",
+        "width": 1254,
+        "height": 1254,
+        "borderMax": 1,
+        "clear": 844209,
+        "alpha128Inclusive": [61, 96, 1190, 1175]
+      },
+      {
+        "path": "assets/source/ui-icons/inn-sign-v1.webp",
+        "sha256": "f3f26e4b7cdf6703d13c32a84b8a20bcc554d50e0b13645d63f6a65cdbc53383",
+        "width": 96,
+        "height": 96,
+        "borderMax": 0,
+        "clear": 4212,
+        "alpha128Inclusive": [4, 7, 92, 89]
+      }
+    ]
+  },
+  "references": [
+    {
+      "path": "public/ui-icons/needs-parking.webp",
+      "sha256": "4f0132104adf8e15ffdc07c0099999e9b90e2728d2affeaeb1db9cca65138656",
+      "width": 96,
+      "height": 96,
+      "borderMax": 0,
+      "clear": 3313,
+      "alpha128Inclusive": [8, 9, 89, 90]
+    },
+    {
+      "path": "public/ui-icons/menu-warehouse.webp",
+      "sha256": "d8666425f28a7807cbaeb6ba0031094be1bc6ee2d051884ca79bc95d45eecb17",
+      "width": 96,
+      "height": 96,
+      "borderMax": 0,
+      "clear": 2883,
+      "alpha128Inclusive": [6, 5, 90, 91]
+    },
+    {
+      "path": "public/ui-icons/menu-merchant.webp",
+      "sha256": "f981e6c78bf0c0c08cfe4ffebd4af5e0ee0287bf76adeb44094b6bbed7991800",
+      "width": 96,
+      "height": 96,
+      "borderMax": 0,
+      "clear": 3812,
+      "alpha128Inclusive": [4, 7, 89, 91]
+    },
+    {
+      "path": "public/wiki/icons/C01.webp",
+      "sha256": "b0d325b25e80ec0790dc519cfab750b653bbbca6e19ce47bab75a200fb2036fc",
+      "width": 96,
+      "height": 96,
+      "borderMax": 0,
+      "clear": 5729,
+      "alpha128Inclusive": [10, 9, 85, 86]
+    },
+    {
+      "path": "public/wiki/icons/P01.webp",
+      "sha256": "037fb0121ea6b47d30b220c2b479ce635da5f8e68e72736b13ef284cb8192df4",
+      "width": 96,
+      "height": 96,
+      "borderMax": 0,
+      "clear": 4406,
+      "alpha128Inclusive": [11, 9, 84, 86]
+    },
+    {
+      "path": "public/wiki/icons/I01.webp",
+      "sha256": "3e78451ff4143b52909d4a431a1ed7a619dcf7a84269834ee324ea00b80de9fa",
+      "width": 96,
+      "height": 96,
+      "borderMax": 0,
+      "clear": 6149,
+      "alpha128Inclusive": [9, 19, 87, 75]
+    },
+    {
+      "path": "public/wiki/icons/M01.webp",
+      "sha256": "003fee17a53d379ee847b281839ad4d428839843e81bd84370e360d3151f877a",
+      "width": 96,
+      "height": 96,
+      "borderMax": 0,
+      "clear": 5212,
+      "alpha128Inclusive": [8, 12, 87, 82]
+    }
+  ],
+  "evidence": [
+    {
+      "path": "assets/source/ui-icons/reviews/inn-sign/sizes-v2.png",
+      "sha256": "d1fba5cd94f5af7b0bb4a02996099cd07fe50a8bacae618ad2bfc1d978c3841f",
+      "bg": [
+        "#102344",
+        "#fff5dc"
+      ],
+      "sizes": [16, 24, 32, 96, 16, 24, 32],
+      "xCenters": [24, 74, 124, 208, 288, 338, 388],
+      "kernel": [
+        "nearest",
+        "nearest",
+        "nearest",
+        "nearest",
+        "lanczos3",
+        "lanczos3",
+        "lanczos3"
+      ],
+      "enlargement": {
+        "size": 384,
+        "kernel": "nearest",
+        "xCenter": 628
+      },
+      "rows": [
+        "public/ui-icons/inn-sign.webp",
+        "public/ui-icons/menu-warehouse.webp",
+        "public/ui-icons/menu-merchant.webp",
+        "public/ui-icons/needs-parking.webp"
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/inn-sign/sizes.png",
+      "sha256": "a3fc59bca9fa2266c0bd68608a57baf6ae315d656f1cd5a5e148708a7c131a14",
+      "bg": [
+        "#fff5dc",
+        "#243242"
+      ],
+      "sizes": [16, 24, 32, 96, 16, 24, 32],
+      "xCenters": [24, 74, 124, 208, 288, 338, 388],
+      "kernel": [
+        "nearest",
+        "nearest",
+        "nearest",
+        "nearest",
+        "lanczos3",
+        "lanczos3",
+        "lanczos3"
+      ],
+      "enlargement": {
+        "size": 384,
+        "kernel": "nearest",
+        "xCenter": 628
+      },
+      "rows": [
+        "assets/source/ui-icons/inn-sign-v1.webp",
+        "public/ui-icons/needs-parking.webp",
+        "public/ui-icons/menu-warehouse.webp",
+        "public/ui-icons/menu-merchant.webp",
+        "public/wiki/icons/C01.webp",
+        "public/wiki/icons/P01.webp",
+        "public/wiki/icons/I01.webp",
+        "public/wiki/icons/M01.webp"
+      ]
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/inn-sign/parking.png",
+      "sha256": "bfae77526173e8d45078fd8607ba7b3663666138a6ff60281ab61dc6f95122c4",
+      "bg": [
+        "#fff5dc",
+        "#243242"
+      ],
+      "sizes": [19, 32, 176],
+      "xCenters": [23, 64, 180],
+      "kernel": [
+        "nearest",
+        "lanczos3"
+      ],
+      "input": "public/ui-icons/needs-parking.webp"
+    },
+    {
+      "path": "assets/source/ui-icons/reviews/needs-parking/sizes.png",
+      "sha256": "00d026b9941a03ef8d87dcec588189f8ca2a54cd15bf21e7c1bb43fc0b21809e",
+      "manifest": "docs/art-reviews/needs-parking.json"
+    }
+  ]
+}

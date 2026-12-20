@@ -7,6 +7,8 @@ export default {
       pending: 'Bạn có sẵn dây chuyền rồi! Chọn đất, mình mở pháp trận!',
       // 用途：妮娅的装饰横幅提示｜上限：全角 30／半角 60
       decor: 'Mình tính rồi, đặt đồ có sẵn khỏi tốn vỏ sò trang trí!',
+      // 用途：点击旅店缺停车场气泡时妮娅的说明｜上限：全角 30／半角 60
+      needsParking: 'Triệu hồi bãi đỗ xe ven đường trong tầm nhà trọ đón khách!',
     },
     male: {
       // 用途：赫曼的产线横幅提示｜上限：全角 30／半角 60
@@ -15,6 +17,8 @@ export default {
       pending: 'Bạn khỏi mua lại dây chuyền, chỉ cần chọn chỗ đặt.',
       // 用途：赫曼的装饰横幅提示｜上限：全角 30／半角 60
       decor: 'Đồ trang trí đã cất, bạn muốn đặt lại lúc nào cũng được.',
+      // 用途：点击旅店缺停车场气泡时赫曼的说明｜上限：全角 30／半角 60
+      needsParking: 'Ta xây bãi đỗ xe ven đường trong tầm nhà trọ đón khách nhé.',
     },
     robot: {
       // 用途：夜班机器人产线横幅提示｜上限：全角 30／半角 60
@@ -23,6 +27,8 @@ export default {
       pending: 'Dây chuyền chờ đặt không cần mua lại.',
       // 用途：夜班机器人装饰横幅提示｜上限：全角 30／半角 60
       decor: 'Ưu tiên dùng đồ trang trí có sẵn trong kho.',
+      // 用途：点击旅店缺停车场气泡时夜班机器人的说明｜上限：全角 30／半角 60
+      needsParking: 'Khách trọ cần bãi đỗ xe ven đường trong phạm vi nhà trọ.',
     },
   },
   // 用途：地图底栏选中虚影时的名称（宽 292px，16px 字）｜上限：全角 18／半角 33
@@ -77,7 +83,11 @@ export default {
   parkingRoad: 'Chọn ô đất ven đường',
   // 用途：大地图停车场仅有一个临路朝向时的旋转提示（按钮浮字宽 210px，17px 字；R 键顶部提示宽 226px，15px 字）｜上限：每行全角 12／半角 22，最多 2 行
   parkingFacing: 'Lối vào bãi đỗ xe phải hướng ra đường',
-  // 用途：大地图停车场无可用地块的顶部提示（文字宽 226px，15px 字，可换行）｜上限：每行全角 15／半角 27，最多 2 行
+  // 用途：大地图旅店选地不临路的顶部提示（文字宽 226px，15px 字，可换行）｜上限：每行全角 15／半角 27，最多 2 行
+  tavernRoad: 'Chỉ được đặt nhà trọ ven đường',
+  // 用途：大地图旅店仅有一个临路朝向时的旋转提示（按钮浮字宽 210px，17px 字；R 键顶部提示宽 226px，15px 字）｜上限：每行全角 12／半角 22，最多 2 行
+  tavernFacing: 'Lối vào nhà trọ phải hướng ra đường',
+  // 用途：大地图停车场或旅店无可用地块的顶部提示（文字宽 226px，15px 字，可换行）｜上限：每行全角 15／半角 27，最多 2 行
   noParkingSpace: 'Không còn ô đất trống ven đường',
   // 用途：大地图无空地时删除虚影的顶部提示（文字宽 226px，15px 字，可换行）｜上限：每行全角 15／半角 27，最多 2 行
   clearGhosts: 'Không còn ô trống. Hãy xóa bớt bóng mờ.',
@@ -89,16 +99,16 @@ export default {
   retrieve: 'Thu lại',
   // 用途：港口选择地块时装饰占用提示（宽 260px，14px 字）｜上限：全角 18／半角 33
   decorBusy: 'Chọn ô đất không có đồ trang trí',
-  // 用途：港口建造弹窗装饰树木筛选页签（宽约 51px，14px 字）｜上限：全角 3／半角 6
-  treesTab: 'Cây',
-  // 用途：港口建造弹窗装饰灌木筛选页签（宽约 51px，14px 字）｜上限：全角 3／半角 6
-  shrubsTab: 'Bụi cây',
-  // 用途：港口建造弹窗装饰花草筛选页签（宽约 51px，14px 字）｜上限：全角 3／半角 6
-  flowersTab: 'Hoa cỏ',
+  // 用途：港口建造弹窗装饰植被筛选页签（文字宽 88px，15px 字）｜上限：全角 5／半角 10
+  vegetationTab: 'Cây cỏ',
+  // 用途：港口建造弹窗装饰道路筛选页签（文字宽 88px，15px 字）｜上限：全角 5／半角 10
+  roadsTab: 'Đường',
   // 用途：港口建造弹窗装饰休闲筛选页签（宽约 51px，14px 字）｜上限：全角 3／半角 6
   leisureTab: 'Thư giãn',
   // 用途：港口建造弹窗装饰景观筛选页签（宽约 51px，14px 字）｜上限：全角 3／半角 6
   sceneryTab: 'Cảnh',
+  // 用途：港口建造弹窗装饰观光筛选页签（文字宽 88px，15px 字）｜上限：全角 5／半角 10
+  tourismTab: 'Du lịch',
   // 用途：港口建造弹窗装饰田园筛选页签（文字宽 88px，15px 字）｜上限：全角 5／半角 10
   farmTab: 'Nông trại',
   // 用途：港口建造弹窗田园装饰农田卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
@@ -197,8 +207,10 @@ export default {
   tent: 'Lều',
   // 用途：港口建造弹窗装饰卡片底部自行车架名称（宽 76px，14px 字）｜上限：全角 5／半角 9
   bikeRack: 'Giá xe đạp',
-  // 用途：港口建造弹窗休闲装饰停车场卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  // 用途：港口建造弹窗观光装饰停车场卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
   parking: 'Bãi đỗ xe',
+  // 用途：港口建造弹窗观光装饰旅店卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  tavern: 'Nhà trọ',
   // 用途：港口建造弹窗装饰卡片底部望远镜名称（宽 76px，14px 字）｜上限：全角 5／半角 9
   telescope: 'Kính thiên văn',
   // 用途：港口建造弹窗装饰卡片底部圆灌木名称（宽 76px，14px 字）｜上限：全角 5／半角 9

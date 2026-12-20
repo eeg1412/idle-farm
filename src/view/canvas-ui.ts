@@ -3,6 +3,7 @@ import data from '../content/game-data.json' with { type: 'json' };
 import { playGuideCandidates, playGuideTarget } from '../game/play-guides.ts';
 import { nearestEmptyPlot } from '../game/production-lines.ts';
 import { farmDecorKind } from '../game/harbor.ts';
+import { isRoadside } from '../game/parking.ts';
 import { managerDailyAffinityCap, managerIds, managerStatus } from '../game/managers.ts';
 import { stagedCargo } from '../game/expedition.ts';
 import { hasDeliverableOrder } from '../game/orders.ts';
@@ -97,7 +98,7 @@ const heroKeys = new Set(['fields', 'livestock', 'fish', 'mining', 'workshop', '
 const sceneKeys = new Set(['scene-wheat', 'scene-hen', 'scene-fish', 'scene-L10', 'scene-F10']);
 const techIconPaths = new Map(Object.entries(techArt).map(([key, id]) => [id, `ui-icons/tech/${key}.webp`]));
 const uiIconKeys = new Set([...Object.keys(drawnIcons), ...techIconPaths.keys(), 'nav-menu', 'nav-workshop', 'nav-warehouse', 'nav-research',
-  'harbor-test', 'harbor-build', 'harbor-lines', 'decoration-shell',
+  'harbor-test', 'harbor-build', 'harbor-lines', 'decoration-shell', 'needs-parking', 'inn-sign',
   'harbor-cancel', 'harbor-delete', 'harbor-retrieve', 'harbor-variety', 'harbor-rotate', 'harbor-confirm',
   ...Object.values(menuIcons), ...objectiveIconKeys, 'menu-language', 'menu-save', 'task-surprise',
   'nav-catalog', 'facility-field', 'facility-empty-field',
@@ -648,7 +649,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // While a scroll area draws: its drop-down lists, mounted above the content once it is laid out.
   let scrollOverlays;
   // Deep-button guide (page segment) of a task's 「前往」 or of a lesson: { taskId | lessonId, page,
-  // chain: GuideStep[] (task-guide.ts), speaker: { role, gender, referenceRole }, gates,
+  // chain: GuideStep[] (task-guide.ts), speaker: { role, gender }, gates,
   // tip, tapped, placing, done }. Not saved; kept outside every rebuild.
   let taskGuide;
   // The lit control of the shown task guide: { rect, run, final, step, entry, control } in root coordinates.
@@ -5704,7 +5705,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const guide = managerTaskGuide(world, pending.taskId, current, { role, gender });
     if (!guide?.text) return;
     // `pageGuide` marks this telling as a 「前往」 guide: its end may start the deep-button guide.
-    taskTalk = { page: current, referenceRole, pageGuide: pending, speaker: { role, gender, referenceRole },
+    taskTalk = { page: current, pageGuide: pending, speaker: { role, gender },
       session: createOnboardingSpeech({ role, gender, lines: [guide] }) };
     taskGuide = undefined;
     hideBannerAtOnce(current);
@@ -5736,7 +5737,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const text = taskExplanationText(taskId);
     if (!text) return;
     const line = role === 'robot' ? roboticLine({ text }) : text;
-    taskTalk = { page: '任务', referenceRole: 'tasks', helpOwner: modal,
+    taskTalk = { page: '任务', helpOwner: modal,
       session: createOnboardingSpeech({ role, gender, lines: [line] }) };
     // Decided before the rebuild, while the drawn banner still reports what the player sees.
     // The overlay (dim, all taps) appears now; its manager rises once the banner's has sunk.
@@ -5774,9 +5775,17 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     redraw();
   }
 
+  function explainTavernParking() {
+    const role = onDutyRole('construction');
+    const gender = dutyAppearance(role);
+    if (!gender) return;
+    const voice = role === 'robot' ? 'robot' : gender;
+    startMapChat({ role, gender }, t('harbor.constructionHelp.' + voice + '.needsParking'));
+  }
+
   // A manager tapped on the estate map rises like the introduction's speaker and says one line
   // for what it is doing. The map keeps running behind the overlay, as during the introduction.
-  function startMapChat(manager) {
+  function startMapChat(manager, explanation?: string) {
     if (blockTap || waiting || openingBlocked() || !world || status?.busy || current !== homePage || !estateMap ||
         modal || pendingModal || navigationMenu || intro || taskTalk || onboardingShown()) return;
     const { role, gender } = manager;
@@ -5787,13 +5796,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const names = wishes?.map((id) => itemName(id));
     const wishText = wishes?.length ? estateManagerWishLine({ role, gender,
       item: names.map((name) => wishIconMark + name).join(t('estate.mapWish.itemSeparator')) }) : undefined;
-    const text = wishText || estateManagerChatLine(manager);
+    const text = explanation || wishText || estateManagerChatLine(manager);
     if (!text) return;
     // One icon per mark in the line, in item order (an {item} used twice repeats the items).
     const marks = wishText ? Array.from(wishText).filter((glyph) => glyph === wishIconMark).length : 0;
     const line = wishText
       ? { text, emphasis: names, iconMark: wishIconMark, icons: Array.from({ length: marks }, (_, index) => wishes[index % wishes.length]) }
-      : { text, emphasis: [] };
+      : explanation ? { text } : { text, emphasis: [] };
     taskTalk = { page: homePage, mapChat: true, wish: wishText ? { role, items: wishes } : undefined,
       session: createOnboardingSpeech({ role, gender, lines: [line] }) };
     coast = null;
@@ -6182,11 +6191,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // (endTaskExplanation). No line, no closing.
   function startGuideClosing({ done, speaker }) {
     if (!world || intro || taskTalk || lesson) return;
-    const { role, gender, referenceRole } = speaker;
+    const { role, gender } = speaker;
     const text = guideClosingLine(done, role, gender);
     if (!text) return;
     const page = current;
-    taskTalk = { page, closing: true, referenceRole,
+    taskTalk = { page, closing: true,
       session: createOnboardingSpeech({ role, gender, lines: [text] }) };
     if (page !== homePage) moveTaskBanner(page, true);
     coast = null;
@@ -6409,7 +6418,6 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     spotlightRect = spotlight;
     const gender = session?.gender;
     const role = session?.role ?? 'tasks';
-    const referenceRole = introShown ? 'tasks' : taskTalk?.referenceRole;
     const art = gender ? managerPortraits[role]?.[gender] : undefined;
     // A map thank-you after a wished gift shows the happy portrait.
     const expression = !introShown && taskTalk?.expression || 'smile';
@@ -6424,7 +6432,6 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       insetTop: layout.inset.top + 50, insetLeft: layout.inset.left, insetRight: layout.inset.right,
       insetBottom: layout.inset.bottom, tip: introTip,
       session, spotlight, dim: 0.55, art, managerMaxWidth,
-      referenceArt: role === 'robot' && referenceRole && gender ? managerPortraits[referenceRole]?.[gender] : undefined,
       requestPortrait: url && ((mount) => {
         const cached = textures.get(url);
         if (cached && !cached.destroyed) mount(cached);
@@ -6548,13 +6555,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const role = referenceRole && onDutyRole(referenceRole);
     const gender = role && dutyAppearance(role);
     if (!gender || !managerPortraits[role]?.[gender]) return false;
-    const speaker = { role, gender, referenceRole };
+    const speaker = { role, gender };
     const scene = current;
     const talk = lessonTalk(id, target, speaker, scene);
     if (!talk) return false;
     const accepted = Boolean(world.playGuides?.accepted?.includes(id));
     lesson = { id, target, speaker, scene, stage: accepted ? 'lead' : 'ask', busy: false, buttonsShown: false, tip: undefined };
-    taskTalk = { page: scene, referenceRole, lesson,
+    taskTalk = { page: scene, lesson,
       session: createOnboardingSpeech({ role, gender, lines: [accepted ? talk.lead : talk.ask] }) };
     if (scene !== homePage) moveTaskBanner(scene, true);
     coast = null;
@@ -6944,10 +6951,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     ];
     const gap=6, bw=(pw-gap*(actions.length+1))/actions.length;
     actions.forEach(([label,run,iconOnly,tone,guide],i)=>{
-      const fixedEntrance=kind==='parking'&&iconOnly==='harbor-rotate'&&!run;
+      const fixedEntrance=isRoadside(kind)&&iconOnly==='harbor-rotate'&&!run;
       buttonAt(root,px+gap+(bw+gap)*i,y+31,bw,buttonHeight,label,run,{
         iconOnly,iconOnlySize:34,tone,...(guide&&{guide}),
-        ...(fixedEntrance&&{grayscaleIcon:true,reason:t('harbor.parkingFacing')}),
+        ...(fixedEntrance&&{grayscaleIcon:true,reason:t('harbor.'+kind+'Facing')}),
       });
     });
   }
@@ -6955,6 +6962,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   function estateArea(parent, geometry, researchReady, hasClaimableReturn) {
     const { width, height } = geometry;
     const managerGenders = estateManagerGenders(world);
+    const warningIcon = assetUrl(imageAssetPath('needs-parking'));
+    if (textures.has(warningIcon)) touchImage(warningIcon, 'icon');
     // Wish bubble icons stay in use while the map can show them, so the icon cache keeps them.
     for (const role of mapManagerIds) {
       for (const id of managerWishes(role) ?? []) {
@@ -7009,6 +7018,15 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         ...presentation,
         onOpen: openEstateSite,
         onManagerTap: startMapChat,
+        onParkingWarning: explainTavernParking,
+        parkingWarningIcon() {
+          const texture = textures.get(warningIcon);
+          if (texture && !texture.destroyed) return texture;
+          if (!loadingImages.has(warningIcon) && !failedImages.has(warningIcon)) {
+            touchImage(warningIcon, 'icon');
+            void loadImage(warningIcon, false);
+          }
+        },
         managerWish,
         estateSurprise: {
           state: estateSurpriseState,

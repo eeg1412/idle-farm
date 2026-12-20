@@ -19,15 +19,16 @@ test('all decorations charge their own price for the first additional piece', ()
     [300n, 'bench picnic swing lamp hammock sunLounger teaTable chessTable slide seesaw sandbox tent bikeRack telescope'],
     [500n, 'trellis waterLilies roseArch pergola gazebo well pond bridge rockery statue waterwheel sundial birdbath zenGarden stonePagoda anchor bellTower sailboat'],
     [800n, 'fountain windmill lighthouse cascade'],
-    [1000n, 'parking farmField farmPond farmRanch'],
+    [1000n, 'parking tavern farmField farmPond farmRanch'],
   ];
   const entries = tiers.flatMap(([price, names]) => names.split(' ').map(kind => [kind, price]));
-  assert.equal(entries.length, 85);
+  assert.equal(entries.length, 86);
   const trees = 'C05 C08 C09 C11 C12 C23 C24 C25 C26 C27 C28 C29 C30 C31 C32 C43 C44 C45 C46 C49 C67 C68 C83 C87'.split(' ');
   const beds = 'C53 C62 C64 C65 C77 C85 C86'.split(' ');
   assert.equal(cropDecorations.size, trees.length + beds.length);
-  for (const [ids, type, tab, price] of [[trees, 'tree', 'treesTab', 200n], [beds, 'bed', 'flowersTab', 150n]]) {
-    assert.deepEqual(decorationGroups[tab].slice(-ids.length), ids.map(id => 'crop' + id));
+  assert.deepEqual(decorationGroups.vegetationTab.filter(kind => kind.startsWith('crop')),
+    [...trees, ...beds].map(id => 'crop' + id));
+  for (const [ids, type, price] of [[trees, 'tree', 200n], [beds, 'bed', 150n]]) {
     for (const id of ids) {
       const kind = 'crop' + id;
       assert.deepEqual(cropDecorations.get(kind), { id, type });

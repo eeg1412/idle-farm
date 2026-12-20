@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict'
+import { fileURLToPath } from 'node:url'
 import { after, before, test } from 'node:test'
+import { Box3, Color, Group, Matrix4, ShaderLib, SRGBColorSpace, Vector3 } from 'three'
 import { createServer } from 'vite'
-import { decorationKinds } from '../src/game/production-lines.ts'
+import { decorationKinds, plots } from '../src/game/production-lines.ts'
+import { boardWidth, boardOffset } from '../src/harbor/plot-grid.ts'
+import { tavernDoorHeight, tavernDoorWidth, tavernDoorZ, tavernInsideZ, tavernOutsideZ } from '../src/harbor/tavern-layout.ts'
+import { walkerRadius } from '../src/harbor/inspection-traffic.ts'
 import data from '../src/content/game-data.json' with { type: 'json' }
 import harborCrops from '../src/content/harbor-crops.json' with { type: 'json' }
 import harborFish from '../src/content/harbor-fish.json' with { type: 'json' }
@@ -51,6 +56,92 @@ function inspect(root, id) {
   return vertices
 }
 
+test('the inn uses the illustrated WebP sign on the map, in placement and on its card', async t => {
+  const { default: sharp } = await import('sharp')
+  const path = 'ui-icons/inn-sign.webp'
+  const asset = sharp(fileURLToPath(new URL('../public/' + path, import.meta.url)))
+  const { format, width, height, hasAlpha } = await asset.metadata()
+  assert.deepEqual([format, width, height, hasAlpha], ['webp', 96, 96, true])
+  const url = new URL(path, document.baseURI).href
+  const images = []
+  t.mock.method(document, 'createElementNS', () => {
+    const image = new EventTarget()
+    images.push(image)
+    return image
+  })
+  const { signIconName, isSignIcon } = await server.ssrLoadModule('/src/harbor/icons.ts')
+  const { decorationModel } = await server.ssrLoadModule('/src/harbor/decorations.ts')
+  const { waitForInnSign } = await server.ssrLoadModule('/src/harbor/inn-sign.ts')
+  let ready = 0, texture
+  const release = waitForInnSign(() => ready++)
+  t.after(release)
+  assert.equal(ready, 0)
+  for (const view of ['map', 'preview', 'card']) {
+    const model = decorationModel('tavern', 0, {}, view)
+    t.after(() => model.dispose())
+    for (const image of images.splice(0)) {
+      if (image.src !== url) continue
+      Object.assign(image, { naturalWidth: width, naturalHeight: height, complete: true })
+      image.dispatchEvent(new Event('load'))
+    }
+    assert.equal(ready, 1)
+    const sign = model.root.getObjectByName(signIconName)
+    assert.ok(sign && isSignIcon(sign) && sign.visible && sign.material.visible, view)
+    texture ??= sign.material.map
+    assert.equal(sign.material.map, texture, view)
+    assert.equal(sign.material.map.image.src, url, view)
+    assert.equal(sign.material.map.colorSpace, SRGBColorSpace, view)
+    assert.ok(sign.material.transparent && sign.material.alphaTest > 0, view)
+  }
+})
+
+test('both inn lamps illuminate the dark-blue panel at night while its card stays in daylight', async t => {
+  const { decorationModel } = await server.ssrLoadModule('/src/harbor/decorations.ts')
+  const { lightLines, previewLamp } = await server.ssrLoadModule('/src/harbor/line-light.ts')
+  t.after(() => lightLines(0))
+  const signs = ['map', 'preview', 'card'].map(view => {
+    const model = decorationModel('tavern', 0, {}, view)
+    t.after(() => model.dispose())
+    const { root } = model
+    if (view === 'preview') previewLamp(root)
+    const bulbs = root.getObjectByName('line-sign-lamp')
+    assert.ok(bulbs?.visible && bulbs.count === 2, view)
+    const matrix = new Matrix4()
+    for (const i of [0, 1]) {
+      bulbs.getMatrixAt(i, matrix)
+      const center = new Vector3().setFromMatrixPosition(matrix)
+      assert.ok(center.distanceTo(new Vector3(i ? 1.22 : -1.22, 5.85, 3.945)) < 1e-5, view)
+    }
+    const face = root.children.find(node => {
+      if (!node.isInstancedMesh || node.count !== 1 || !node.instanceColor) return false
+      node.getMatrixAt(0, matrix)
+      return new Vector3().setFromMatrixPosition(matrix).distanceTo(new Vector3(0, 4.84, 3.81)) < 1e-5
+    })
+    assert.ok(face?.visible, view)
+    const paint = new Color()
+    face.getColorAt(0, paint)
+    assert.equal(paint.getHex(), 0x102344, view)
+    const shader = { ...(face.material.isMeshStandardMaterial ? ShaderLib.standard : ShaderLib.phong), uniforms: {} }
+    face.material.onBeforeCompile(shader)
+    const { signPower, signLayout } = shader.uniforms
+    if (view === 'card') {
+      assert.equal(signPower, undefined)
+      assert.equal(signLayout, undefined)
+    } else {
+      assert.deepEqual(signLayout.value.toArray(), [2.64, 2.11, 1.22, 1.01])
+    }
+    return { view, bulbs, signPower }
+  })
+  for (const [night, power] of [[0, 0], [.425, .5], [1, 1], [0, 0]]) {
+    lightLines(night)
+    for (const { view, bulbs, signPower } of signs) {
+      const expected = view === 'card' ? 0 : power
+      assert.ok(Math.abs(bulbs.material.emissiveIntensity - 1.06 * expected) < 1e-6, view)
+      if (view !== 'card') assert.ok(Math.abs(signPower.value - expected) < 1e-6, view)
+    }
+  }
+})
+
 test('every build menu decoration has a nonempty 3D model', async () => {
   const { decorationModel } = await server.ssrLoadModule('/src/harbor/decorations.ts')
   for (const kind of decorationKinds) {
@@ -60,6 +151,101 @@ test('every build menu decoration has a nonempty 3D model', async () => {
     } finally {
       model.dispose()
     }
+  }
+})
+
+test('the single-storey inn fills the 7 by 7 board and supports the roof above the entrance', async t => {
+  const { Kit } = await server.ssrLoadModule('/src/harbor/bricks.ts')
+  const { decorationModel } = await server.ssrLoadModule('/src/harbor/decorations.ts')
+  const tiles = t.mock.method(Kit.prototype, 'tile')
+  const studs = t.mock.method(Kit.prototype, 'gridStud')
+  const model = decorationModel('tavern')
+  t.after(() => model.dispose())
+  const bricks = tiles.mock.calls.map(call => call.arguments)
+  const roofBase = tavernDoorHeight + .4
+  for (const [x, y, z, w, d] of bricks) {
+    assert.ok([w, d, x - (w - 1) / 2, z - (d - 1) / 2].every(Number.isInteger))
+    if (y < roofBase) assert.ok(Math.abs(x) + w / 2 <= 3.5 && Math.abs(z) + d / 2 <= 3.5)
+  }
+  for (const x of [-3, 3]) for (const z of [-3, 3]) {
+    assert.ok(bricks.some(([bx, y, bz, w, d, , h]) =>
+      bx === x && bz === z && w === 1 && d === 1 && y === .4 && h === tavernDoorHeight - .4))
+  }
+  // The window bays flank the doorway on the street-facing row.
+  for (const x of [-2, 2]) {
+    assert.ok(bricks.some(([bx, y, z, w, d, , h]) =>
+      bx === x && z === 3 && w === 1 && d === 1 && y <= 2 && y + h >= 2))
+  }
+  assert.ok(bricks.some(([x, y, z, w, d]) => x === 0 && y === 0 && z === 0 && w === 7 && d === 7))
+  assert.ok(bricks.some(([x, y, z, w, d]) =>
+    x === 0 && y === roofBase && z === 0 && w === 7 && d === 7))
+  assert.ok(studs.mock.calls.length > 0)
+  for (const { arguments: [x, y, z] } of studs.mock.calls) {
+    assert.ok(Number.isInteger(x) && Number.isInteger(z))
+    assert.ok(bricks.some(([bx, by, bz, w, d, , height = .4]) =>
+      Math.abs(bx - x) < w / 2 && Math.abs(bz - z) < d / 2 && Math.abs(by + height - y) < .02))
+  }
+})
+
+test('inn doors swing inwards from the front edge and clear the visitor path', async t => {
+  const { decorationModel } = await server.ssrLoadModule('/src/harbor/decorations.ts')
+  const model = decorationModel('tavern')
+  t.after(() => model.dispose())
+  const half = tavernDoorWidth / 2
+  assert.equal(tavernDoorZ, boardWidth / 2)
+  assert.equal(tavernOutsideZ, 4.5)
+  assert.equal(tavernInsideZ, .5)
+  for (const [side, name] of [[-1, 'left'], [1, 'right']]) {
+    const leaf = model.root.getObjectByName('tavern-door-' + name)
+    assert.ok(leaf?.userData.motion)
+    for (const fraction of [0, .5, 1, 0]) {
+      model.setDoorOpen(fraction)
+      model.root.updateMatrixWorld(true)
+      assert.deepEqual(leaf.position.toArray(), [side * half, 0, tavernDoorZ])
+      assert.ok(Math.abs(leaf.rotation.y + side * fraction * Math.PI / 2) < 1e-6)
+      const bounds = new Box3().setFromObject(leaf)
+      const innerEdge = side < 0 ? -bounds.max.x : bounds.min.x
+      if (!fraction) {
+        assert.ok(Math.abs(innerEdge) < .05)
+        assert.ok(bounds.min.y < .15 && bounds.max.y > tavernDoorHeight - .15)
+      }
+      if (fraction === 1) assert.ok(innerEdge > walkerRadius)
+      if (fraction > 0) assert.ok(bounds.min.z <= tavernDoorZ - half * Math.sin(fraction * Math.PI / 2) + .05)
+      assert.ok(bounds.min.z > tavernInsideZ + walkerRadius)
+      assert.ok(bounds.max.z < tavernOutsideZ)
+    }
+  }
+})
+
+test('tourism placement fills whole boards by centre distance without an extra outline', async t => {
+  const { DecorationPlacement } = await server.ssrLoadModule('/src/harbor/placement.ts')
+  const model = new Group()
+  const normal = new DecorationPlacement(model)
+  const placement = new DecorationPlacement(model, true)
+  t.after(() => { normal.dispose(); placement.dispose() })
+  const guides = placement.children.filter(node => node.isInstancedMesh)
+  assert.equal(guides.length, 1)
+  assert.equal(placement.children.length, normal.children.length + 1)
+  const [guide] = guides
+  assert.ok(guide.material.isMeshBasicMaterial && guide.material.transparent && !guide.material.wireframe)
+  assert.ok(guide.material.opacity > 0 && guide.material.opacity < 1)
+  assert.deepEqual([guide.geometry.parameters.width, guide.geometry.parameters.height], [boardWidth, boardWidth])
+  const matrix = new Matrix4()
+  for (const [x, z] of [[-16, -74], [160, -98], [-80, -59]]) {
+    model.position.set(x + boardOffset, 0, z + boardOffset)
+    placement.tick(0)
+    placement.updateMatrixWorld(true)
+    const boards = plots.filter(p => Math.hypot(p.x - x, p.z - z) <= 48)
+    assert.equal(guide.count, boards.length)
+    for (const [i, board] of boards.entries()) {
+      guide.getMatrixAt(i, matrix)
+      matrix.premultiply(guide.matrixWorld)
+      assert.deepEqual(matrix.elements, new Matrix4().makeTranslation(
+        board.x + boardOffset, 0, board.z + boardOffset).elements)
+    }
+    const version = guide.instanceMatrix.version
+    placement.tick(1)
+    assert.equal(guide.instanceMatrix.version, version)
   }
 })
 

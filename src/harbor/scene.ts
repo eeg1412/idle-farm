@@ -21,7 +21,7 @@ import {town} from './town'
 import {traffic} from './traffic'
 import {ParkingVisits} from './parking-visits'
 import {PassageBook} from './passage-book'
-import {parkingTurns} from '../game/parking.ts'
+import {isRoadside,parkingTurns,withinTourismRange} from '../game/parking.ts'
 import {life} from './life'
 import {townspeople} from './staff'
 import {HarborFlight} from './flight'
@@ -30,7 +30,7 @@ import {lawnPower,previewLamp} from './line-light'
 import {plaquePower} from './plaque-light'
 import {bakeLampShadows,restoreLampShadows} from './lamp-shadows'
 import {decorationModel,pathConnections,type DecorationChoice} from './decorations'
-import {DecorationPlacement} from './placement'
+import {DecorationPlacement,projectedHeight} from './placement'
 import {boardOffset,boardWidth,onPlot} from './plot-grid'
 import {plots,layoutOf} from '../game/harbor.ts'
 import {estateDayAt,estateSunAt} from './day-cycle'
@@ -114,6 +114,10 @@ export class Harbor {
  ornaments:Ornament[]=[]
  private visibleOrnaments=new Map<string,OrnamentModel>()
  private activeOrnaments:OrnamentModel[]=[]
+ private missingParking=new Set<string>()
+ private warningPoints:{x:number,y:number}[]=[]
+ private roofOrientation=new T.Quaternion()
+ private tavernHeights=new Map<number,number>()
  private lawnLights:T.Group[]=[]
  private lampPosition=new T.Vector3()
  private placement?:DecorationPlacement
@@ -342,7 +346,7 @@ export class Harbor {
  }
  free(q:any,edit:any){
   if(!q||!validPlacement(q.x,q.z,edit.turn))return false
-  if(edit.kind==='parking'&&!parkingTurns(q.x,q.z).length)return false
+  if(isRoadside(edit.kind)&&!parkingTurns(q.x,q.z).length)return false
   if(edit.decor&&edit.origin){
    const d=this.ornamentAt(q),o=edit.origin
    if(d&&(d.x!==o.x||d.z!==o.z||d.kind!==o.kind||d.turn!==o.turn||!sameChoice(d,o)))return false
@@ -351,6 +355,9 @@ export class Harbor {
  }
  decorationAnchor(){
   return this.placement?.anchor(this.camera,this.w,this.h)??{x:this.w/2,y:this.h/2}
+ }
+ tavernWarnings(){
+  return this.warningPoints
  }
  ornamentAt(q:any){
   return q&&this.ornaments.find(d=>d.x===q.x&&d.z===q.z)
@@ -374,13 +381,19 @@ export class Harbor {
   if(this.layoutDirty){
    const exposed=this.ornaments.filter(d=>!occupied.has(d.x+','+d.z))
    const lots=exposed.filter(d=>d.kind==='parking')
+   this.missingParking.clear()
+   for(const d of exposed){
+    if(d.kind==='tavern'&&!lots.some(lot=>withinTourismRange(lot,d)))this.missingParking.add(d.x+','+d.z)
+   }
    const selected=this.selectedParking
    this.visits.index(lots,exposed,selected)
    // A move can finish before its visitors fade. A restored lot covers its own approach.
    const held=this.heldDriveways
    if(selected&&this.visits.selectionOpacity(selected)>0)held.set(drivewayKey(selected),selected)
    if(held.size)for(const lot of lots)held.delete(drivewayKey(lot))
-   this.land.parking(held.size?[...lots,...held.values()]:lots)
+   const approaches=[...lots,...held.values()]
+   for(const d of exposed)if(d.kind==='tavern'&&d.turn%2===1)approaches.push(d)
+   this.land.parking(approaches)
   }
   const connections=pathConnections(this.ornaments,occupied)
   for(const item of this.ornaments){
@@ -451,16 +464,39 @@ export class Harbor {
  }
  // Match the live line bounds, even when panning within the larger baked
  // terrain. The cached bases stay put; only the live parts use root.visible.
- private inAnimalView(root:T.Group){
+ private inOrnamentView(root:T.Group,tall=false){
   const {x,z}=root.position,c=this.camera,e=c.matrixWorldInverse.elements
-  return this.casters.covers(e[0]*x+e[8]*z+e[12],e[1]*x+e[9]*z+e[13]+2,c.right+6,c.top+7,6)
+  // The tavern ridge and chimney can still be in view when the ground
+  // floor is below the frame. Keep the full ornament padding for them.
+  return this.casters.covers(e[0]*x+e[8]*z+e[12],e[1]*x+e[9]*z+e[13]+2,
+   c.right+(tall?8:6),c.top+(tall?10:7),tall?12:6)
  }
  private selectOrnaments(){
   this.activeOrnaments.length=0
-  for(const m of this.visibleOrnaments.values()){
-   if(!m.animate)continue
-   m.root.visible=this.inAnimalView(m.root)
-   if(m.root.visible)this.activeOrnaments.push(m)
+  this.warningPoints.length=0
+  const camera=this.camera
+  if(this.roofOrientation.angleTo(camera.quaternion)>1e-6){
+   this.roofOrientation.copy(camera.quaternion)
+   this.tavernHeights.clear()
+  }
+  for(const [key,m] of this.visibleOrnaments){
+   if(!m.animate&&!m.setDoorOpen)continue
+   m.root.visible=this.inOrnamentView(m.root,m.kind==='tavern')
+   if(!m.root.visible)continue
+   this.activeOrnaments.push(m)
+   if(!this.missingParking.has(key))continue
+   // All taverns of one orientation share the same silhouette. Panning
+   // and zooming only move and scale the screen-space roof anchors.
+   const angle=m.root.rotation.y
+   let height=this.tavernHeights.get(angle)
+   if(height===undefined){
+    height=projectedHeight(m.root,camera)
+    this.tavernHeights.set(angle,height)
+   }
+   const {x,z}=m.root.position
+   const p=this.project(x,0,z)
+   p.y-=height*this.scale
+   if(p.x>=0&&p.x<=this.w&&p.y>=0&&p.y<=this.h)this.warningPoints.push(p)
   }
  }
  sync(world:any){
@@ -519,7 +555,7 @@ export class Harbor {
    }
    m.root.position.set(edit.x+boardOffset,.58,edit.z+boardOffset);m.root.rotation.y=edit.turn*half;if(!m.root.parent)this.backdrop.live(m.root)
    if(edit.decor&&!this.placement){
-    this.placement=new DecorationPlacement(m.root)
+    this.placement=new DecorationPlacement(m.root,isRoadside(edit.kind))
     this.backdrop.live(this.placement)
    }
   }
@@ -686,7 +722,7 @@ export class Harbor {
   }
   const gullShadow=this.land.tick(time,n,r,c,strength>0?direction:undefined,liveSun)
   const driving=this.cars.tick(time,n,c,this.scale,this.casters)
-  const visiting=this.visits.tick(this.cars.elapsed,clockSample.second,n,c,this.scale,clockSample.rate??1,this.casters)
+  const visiting=this.visits.tick(this.cars.elapsed,clockSample.second,n,c,this.scale,clockSample.rate??1,this.casters,day)
   const walking=this.crew.tick(clockSample,time,r,this.visibleBuildings,this.cars.elapsed,c,this.casters)
   this.roofLights.begin()
   for(const b of this.visibleBuildings){
@@ -701,15 +737,24 @@ export class Harbor {
    this.roofLights.add(b.x,b.z,s)
   }
   this.roofLights.finish(n)
-  for(const m of this.activeOrnaments)m.animate!(time)
+  let ornamentMotion=false
+  for(const m of this.activeOrnaments){
+   if(m.animate){m.animate(time);ornamentMotion=true}
+   if(m.setDoorOpen){
+    const {x,z}=m.root.position
+    const open=this.visits.doorOpen(x-boardOffset,z-boardOffset)
+    m.setDoorOpen(open)
+    if(open>0)ornamentMotion=true
+   }
+  }
   this.houses.animate()
-  const moving=this.production.hasScheduled||walking||!!this.ghost||this.activeOrnaments.length>0||this.flight.root.visible||this.visibleBuildings.length>0||this.land.seaVisible
+  const moving=this.production.hasScheduled||walking||!!this.ghost||ornamentMotion||this.flight.root.visible||this.visibleBuildings.length>0||this.land.seaVisible
   const shadowMotion=gullShadow?'gulls':driving||visiting?'traffic':moving?'adaptive':'idle'
   const shadowSpeed=Math.max(this.cars.shadowSpeed,this.visits.shadowSpeed)*this.renderer.domElement.width/(2*c.right)
   const castShadow=this.backdrop.willUpdateShadow(now,shadowMotion,this.averageFrame,shadowSpeed)
   this.production.tick(this.worldRef,time,clock,n,castShadow)
   if(this.placement){
-   if(this.ghost.animate&&this.inAnimalView(this.ghost.root))this.ghost.animate(time)
+   if(this.ghost.animate&&this.inOrnamentView(this.ghost.root))this.ghost.animate(time)
    const origin=this.selectedParking
    const opacity=origin?this.visits.selectionOpacity(origin):0
    const atOrigin=origin&&this.current.x===origin.x&&this.current.z===origin.z

@@ -12,20 +12,23 @@ export const decorationPrices: Readonly<Record<string, bigint>> = Object.freeze(
   heartHedge: 150n, rabbitHedge: 150n,
 
   garden: 150n, border: 150n, tulips: 100n, wildflowers: 100n, flowerPots: 150n,
-  trellis: 500n, waterLilies: 500n, roseArch: 500n, pergola: 500n,
+  trellis: 500n, waterLilies: 500n,
   sunflower: 100n, lavender: 100n, daisy: 100n, poppy: 100n, iris: 100n,
   daffodil: 100n, bluebell: 100n, pampas: 100n, succulent: 150n, orchid: 100n,
   ...Object.fromEntries(cropDecorationKinds('bed').map(kind => [kind, 150n])),
 
+  path: 100n, crossroads: 100n, bridge: 500n, roseArch: 500n, pergola: 500n,
+
   bench: 300n, picnic: 300n, swing: 300n, gazebo: 500n, lamp: 300n, well: 500n,
   hammock: 300n, sunLounger: 300n, teaTable: 300n, chessTable: 300n, slide: 300n,
   seesaw: 300n, sandbox: 300n, tent: 300n, bikeRack: 300n, telescope: 300n,
-  parking: 1000n,
 
-  fountain: 800n, pond: 500n, bridge: 500n, rockery: 500n, statue: 500n,
-  windmill: 800n, path: 100n, crossroads: 100n, lighthouse: 800n, waterwheel: 500n,
+  fountain: 800n, pond: 500n, rockery: 500n, statue: 500n,
+  windmill: 800n, lighthouse: 800n, waterwheel: 500n,
   sundial: 500n, birdbath: 500n, cascade: 800n, zenGarden: 500n, stonePagoda: 500n,
   anchor: 500n, bellTower: 500n, sailboat: 500n,
+
+  parking: 1000n, tavern: 1000n,
 
   farmField: 1000n, farmPond: 1000n, farmRanch: 1000n,
 });

@@ -4,6 +4,7 @@ import { daylightHighlights } from './sun-response'
 import { boardOffset,boardWidth,grassBounds,plotColumns,plotRows,plotWidth,vergeWidth } from './plot-grid'
 import { roadPlan } from './production-roads'
 import { apron,type Apron,type ParkingLot } from './parking-apron'
+import { walkerRadius } from './inspection-traffic'
 import { roadStudMask } from './road-studs.ts'
 import { forestTunnels,tunnelSites } from './forest-tunnels'
 import { hillBricks } from './forest-hills'
@@ -168,7 +169,7 @@ export function coast(lamp:StreetLight) {
   }
   root.add(productionStreetlights(lamp).chunks(56))
   const outerColumn=(plotColumns-1)*plotWidth/2
-  type Driveways=Map<string,Apron>
+  type Driveways=Map<string,Apron & {halfSpan:number}>
   let entries=new Map<number,Driveways>()
   function createBlock(x:number,z:number,i:number){
     const k=new Kit(),street=new Kit()
@@ -183,8 +184,7 @@ export function coast(lamp:StreetLight) {
           if((entry.x-x-boardOffset)*direction!==outerColumn)continue
           // At a north/south corner the outer door joins either end of the
           // side aisle. Only its furniture moves; the curb stays continuous.
-          const span=entry.dx ? boardWidth : plotWidth
-          if(Math.abs(entry.z-v)<span/2+radius)return true
+          if(Math.abs(entry.z-v)<entry.halfSpan+radius)return true
         }
         return false
       }
@@ -230,7 +230,7 @@ export function coast(lamp:StreetLight) {
     const {x,z,dx,dz}=site
     chunks.push(chunk(x+dx*tunnelLength/2,z+dz*tunnelLength/2,()=>paving(hillBricks(site),true)))
   }
-  function parking(lots:readonly ParkingLot[]){
+  function parking(lots:readonly (ParkingLot & {kind?:string})[]){
     // Only the two outer columns of full blocks have street furniture.
     const next=new Map<number,Driveways>()
     for(const lot of lots){
@@ -238,7 +238,12 @@ export function coast(lamp:StreetLight) {
         !strip&&Math.abs(x-lot.x)===outerColumn&&Math.abs(z-lot.z)<=(plotRows(false)-1)*plotWidth/2)
       if(i<0)continue
       if(!next.has(i))next.set(i,new Map())
-      next.get(i)!.set(lot.x+','+lot.z+','+lot.turn,apron(lot))
+      const entry=apron(lot)
+      // A tavern guest crosses the outer verge as far as the seams on
+      // both sides. Leave space for the walker when turning onto them.
+      const halfSpan=lot.kind==='tavern'&&entry.dx ? plotWidth/2+walkerRadius
+        : (entry.dx ? boardWidth : plotWidth)/2
+      next.get(i)!.set(lot.x+','+lot.z+','+lot.turn+','+halfSpan,{...entry,halfSpan})
     }
     // The scene supplies the complete layout before view(). Invalidate only
     // changed blocks, leaving their reconstruction to normal visibility culling.

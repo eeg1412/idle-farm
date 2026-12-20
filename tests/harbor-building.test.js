@@ -4,7 +4,7 @@ import { cropDecorations } from '../src/game/crop-decorations.ts';
 import {
   decorationGroups, decorationKinds, layoutOf, pendingLines, placeBrick, placeDecoration, plots,
 } from '../src/game/harbor.ts';
-import { parkingTurns } from '../src/game/parking.ts';
+import { isRoadside, parkingTurns, tourismRadius, withinTourismRange } from '../src/game/parking.ts';
 import { resetProductionLines } from '../src/game/production-lines.ts';
 import {
   arrangeStation, facilityOffer, farmSaleOffer, newWorld, sellFarm,
@@ -54,12 +54,14 @@ test('legacy farms keep implicit and moved lines and can edit decorations on fre
   assert.deepEqual(world, before);
 
   assert.deepEqual(Object.fromEntries(Object.entries(decorationGroups).map(([key, ids]) => [key, ids.length])), {
-    treesTab: 35, shrubsTab: 17, flowersTab: 26, leisureTab: 17, sceneryTab: 18, farmTab: 3,
+    vegetationTab: 76, roadsTab: 5, leisureTab: 16, sceneryTab: 15, tourismTab: 2, farmTab: 3,
   });
-  assert.equal(new Set(decorationKinds).size, 116);
-  assert.equal(decorationGroups.leisureTab.at(-1), 'parking');
+  assert.equal(new Set(decorationKinds).size, 117);
+  assert.deepEqual(decorationGroups.roadsTab, ['path', 'crossroads', 'bridge', 'roseArch', 'pergola']);
+  assert.deepEqual(decorationGroups.tourismTab, ['parking', 'tavern']);
+  assert.deepEqual(decorationKinds.filter(isRoadside), ['parking', 'tavern']);
   for (const [i, kind] of decorationKinds.entries()) {
-    const turn = kind === 'parking' ? 0 : i % 4;
+    const turn = isRoadside(kind) ? 0 : i % 4;
     assert.ok(placeDecoration(world, kind, x, z, turn));
     assert.deepEqual(world.decorations, [{ kind, x, z, turn }]);
   }
@@ -87,25 +89,34 @@ test('parking faces only adjacent roads, including corner and waterfront strip c
   assert.deepEqual(parkingTurns(52, -82), []);
 });
 
-test('invalid parking actions preserve the source and destination, and invalid records are rejected', () => {
+test('the tourism range includes the circle edge but excludes points outside it', () => {
+  const lot = { x: -16, z: -74 };
+  assert.equal(tourismRadius, 48);
+  assert.ok(withinTourismRange(lot, { x: -64, z: -74 }));
+  assert.ok(withinTourismRange(lot, { x: -48, z: -98 }));
+  assert.equal(withinTourismRange(lot, { x: -64, z: -82 }), false);
+});
+
+for (const kind of ['parking', 'tavern']) test(`invalid ${kind} actions preserve the source and destination, and invalid records are rejected`, () => {
   const world = newWorld(0);
   world.decorations = [];
   world.decorationShells = 2000n;
-  assert.ok(placeDecoration(world, 'parking', 48, -82, 1));
+  assert.ok(placeDecoration(world, kind, 48, -82, 1));
   const [origin] = world.decorations;
   const before = structuredClone(world);
   const record = encodeWorldRecord(world);
   for (const [x, z, turn] of [[24, -82, 0], [48, -82, 0], [24, -98, 1]]) {
-    assert.equal(placeDecoration(world, 'parking', x, z, turn), false);
-    assert.equal(placeDecoration(world, 'parking', x, z, turn, origin), false);
+    assert.equal(placeDecoration(world, kind, x, z, turn), false);
+    assert.equal(placeDecoration(world, kind, x, z, turn, origin), false);
     assert.deepEqual(world, before);
     assert.throws(() => decodeWorldRecord({
-      ...record, decorations: [{ kind: 'parking', x, z, turn }],
+      ...record, decorations: [{ kind, x, z, turn }],
     }), { code: 'corrupt-transfer' });
   }
-  assert.ok(placeDecoration(world, 'parking', 24, -98, 2, origin));
+  assert.ok(placeDecoration(world, kind, 24, -98, 2, origin));
   const moved = reload(world);
-  assert.deepEqual(moved.decorations, [{ kind: 'parking', x: 24, z: -98, turn: 2 }]);
+  assert.deepEqual(moved.decorations, [{ kind, x: 24, z: -98, turn: 2 }]);
+  assert.equal(moved.decorationShells, 1000n);
   assert.ok(placeDecoration(moved, null, 24, -98, 0, moved.decorations[0]));
   assert.deepEqual(moved.decorations, []);
 });

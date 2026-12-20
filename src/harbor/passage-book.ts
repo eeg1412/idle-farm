@@ -154,7 +154,9 @@ export class PassageBook {
   set(owner:Owner,points:readonly WalkPoint[],drives:readonly DriveBooking[]=[]){
     const walk=legs(points),grid:Grid<Leg>=new Map()
     for(const leg of walk)add(grid,leg)
-    const cars=drives.map(moving)
+    // A guest spending the night has no booked departure yet. Only the
+    // occupied bay remains after check-in, never a walk or a moving exit.
+    const cars=drives[1]?.start===Infinity ? (walk.length ? [moving(drives[0])] : []) : drives.map(moving)
     if(drives.length===2)cars.push(parked(drives[0],drives[1]))
     this.entries.set(owner,{walk,grid,cars})
   }

@@ -1,4 +1,5 @@
 import { CanvasTextMetrics, Container, Graphics, Rectangle, Sprite, Texture, TextStyle } from '../gl-ui/index.ts';
+import managerPortraits from '../content/manager-portraits.json' with { type: 'json' };
 import { localeTypography } from '../i18n/index.ts';
 import { createManagerSpeechQueue, fitManagerSpeech } from './manager-speech.ts';
 
@@ -8,6 +9,15 @@ const riseMs = 400;
 // The same typing pace and typing-sound rhythm as manager banners (manager-speech.ts).
 const glyphIntervalMs = 45;
 const bounceMs = 900;
+
+// Keep the opening speaker's height for all rising portraits, including the night robot.
+// Only the widest ink (including props) can limit the group's scale in a narrow safe area.
+const referenceArt = managerPortraits.tasks.female;
+const widestInkAspect = Math.max(...Object.values(managerPortraits).flatMap((pair) =>
+  Object.values(pair).map((art) => (art.inkRight - art.inkLeft) / art.height)));
+// Wish and lesson buttons disappear mid-speech. Reserve their space for sizing the portrait
+// through that transition, remeasuring at the current bubble width on rotation.
+const speakerExtras = new WeakMap<object, (width: number) => number>();
 
 const quotedTerms = (text) => [...new Set(Array.from(text.matchAll(/「([^」]+)」/g), (match) => match[1]))];
 const easeOut = (value) => 1 - (1 - value) ** 3;
@@ -278,7 +288,7 @@ function arrowShape(g, fill, stroke) {
 // with the same ring but no arrow; the small bubble keeps clear of them too (guided play §6.3).
 export function mountOnboardingOverlay(parent, {
   width, height, insetTop = 0, insetLeft = 0, insetRight = 0, insetBottom = 0, managerMaxWidth = width, session, spotlight, dim = 0,
-  art, referenceArt = art, requestPortrait, caption, colors, onTap, markDirty, extra, tip, avoid, secondary = [],
+  art, requestPortrait, caption, colors, onTap, markDirty, extra, tip, avoid, secondary = [],
 }: any) {
   const layer = parent.addChild(new Container({ label: 'onboarding-overlay' }));
   layer.eventMode = 'static';
@@ -336,32 +346,11 @@ export function mountOnboardingOverlay(parent, {
     figure = layer.addChild(new Container({ label: 'onboarding-manager' }));
     figure.eventMode = 'none';
     figure.interactiveChildren = false;
-    const inkSpan = Math.min(width * 0.62, 300);
-    // A substitute speaker uses the original speaker's display height, with its own anchors.
-    const referenceScale = inkSpan / Math.max(1, referenceArt.inkRight - referenceArt.inkLeft);
-    const scale = referenceScale * (referenceArt.height / art.height);
-    const portraitHeight = art.height * scale;
     // Center the portrait and bubble together in the safe area.
     const safeWidth = width - insetLeft - insetRight;
     const contentWidth = Math.min(safeWidth, managerMaxWidth);
     const contentLeft = insetLeft + (safeWidth - contentWidth) / 2;
     const contentCenter = contentLeft + contentWidth / 2;
-    const portraitX = contentCenter - (art.inkLeft + art.inkRight) / 2 * scale;
-    const faceX = portraitX + art.faceX * scale;
-    // The half-length portrait's lower edge stays below the canvas's bottom edge.
-    const portraitTop = height + Math.round(portraitHeight * 0.08) - portraitHeight;
-    const portrait = figure.addChild(new Sprite({ texture: Texture.EMPTY, roundPixels: true, label: 'onboarding-portrait' }));
-    portrait.eventMode = 'none';
-    portrait.visible = false;
-    requestPortrait?.((texture) => {
-      if (!texture || texture.destroyed || portrait.destroyed) return;
-      const factor = art.height * scale / texture.height;
-      portrait.texture = texture;
-      portrait.scale.set(factor);
-      portrait.position.set(portraitX, portraitTop);
-      portrait.visible = true;
-      markDirty();
-    });
     const size = width < 350 ? 15 : 17;
     const lineHeight = Math.ceil(size * 1.36);
     const marginLeft = Math.max(12, 16 - insetLeft);
@@ -371,9 +360,36 @@ export function mountOnboardingOverlay(parent, {
     const bubbleX = contentLeft + marginLeft + (room - bubbleWidth) / 2;
     const wordsHeight = lineHeight * 4 + 20;
     const extraWidth = bubbleWidth - 20;
-    const extraHeight = extra ? Math.max(0, Math.ceil(extra.measure(extraWidth))) : 0;
+    if (extra) speakerExtras.set(session, extra.measure);
+    const reservedExtra = Math.max(0, Math.ceil(speakerExtras.get(session)?.(extraWidth) ?? 0));
+    const extraHeight = extra ? reservedExtra : 0;
     const bubbleHeight = wordsHeight + (extraHeight ? extraHeight + 8 : 0);
-    const bubbleY = Math.max(insetTop + 8, portraitTop - 12 - bubbleHeight);
+    const bubbleMinY = insetTop + 8;
+    const gap = 12;
+    const available = height - bubbleMinY - wordsHeight - (reservedExtra ? reservedExtra + 8 : 0) - gap;
+    const targetHeight = Math.min(width * 0.62, 300) * referenceArt.height / (referenceArt.inkRight - referenceArt.inkLeft);
+    // On short screens, fit the visible part below the bubble. The lower 8% stays off canvas.
+    const crop = 0.08;
+    const visibleLimit = Math.max(tipTextHeight, available);
+    const portraitHeight = Math.min(targetHeight, Math.max(1, contentWidth) / widestInkAspect, visibleLimit / (1 - crop));
+    const scale = portraitHeight / art.height;
+    const portraitX = contentCenter - (art.inkLeft + art.inkRight) / 2 * scale;
+    const faceX = portraitX + art.faceX * scale;
+    // The half-length portrait's lower edge stays below the canvas's bottom edge.
+    const portraitTop = height - Math.min(visibleLimit, portraitHeight - Math.round(portraitHeight * crop));
+    const portrait = figure.addChild(new Sprite({ texture: Texture.EMPTY, roundPixels: true, label: 'onboarding-portrait' }));
+    portrait.eventMode = 'none';
+    portrait.visible = false;
+    requestPortrait?.((texture) => {
+      if (!texture || texture.destroyed || portrait.destroyed) return;
+      const factor = portraitHeight / texture.height;
+      portrait.texture = texture;
+      portrait.scale.set(factor);
+      portrait.position.set(portraitX, portraitTop);
+      portrait.visible = true;
+      markDirty();
+    });
+    const bubbleY = Math.max(bubbleMinY, portraitTop - gap - bubbleHeight);
     const tailX = Math.max(bubbleX + 24, Math.min(bubbleX + bubbleWidth - 24, faceX));
     bubble = figure.addChild(bubblePath(new Graphics(), bubbleX, bubbleY, bubbleWidth, bubbleHeight, tailX)
       .fill(colors.card).stroke({ color: colors.border, width: 1.25 }));

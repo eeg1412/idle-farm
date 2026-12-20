@@ -241,8 +241,32 @@ test('field decoration stages only change the gallery until a card is picked, in
   assert.deepEqual(view.calls.filter(([name]) => name === 'action'), []);
 });
 
-test('research lists each crop only in its own tab, including osmanthus among the trees', () => {
-  for (const [id, tab, cost] of [['C05', 'treesTab', 200n], ['C08', 'treesTab', 200n], ['C53', 'flowersTab', 150n]]) {
+test('returning from placement opens the new decoration group and keeps its card available', () => {
+  const world = newWorld(0);
+  world.decorationShells = 1000n;
+  for (const [kind, group] of [
+    ['shrub', 'vegetationTab'], ['pergola', 'roadsTab'], ['bridge', 'roadsTab'],
+    ['parking', 'tourismTab'], ['tavern', 'tourismTab'],
+  ]) {
+    const view = pageFixture(world);
+    drawPlotChoices(view.ui, undefined, kind);
+    const [tabs, selected] = view.find('tabs', (_, key) => key === group);
+    assert.equal(selected, group);
+    assert.deepEqual(tabs.map(tab => tab.key),
+      ['vegetationTab', 'roadsTab', 'leisureTab', 'sceneryTab', 'tourismTab', 'farmTab']);
+    const [cards, select] = view.find('buildCards', () => true);
+    const card = cards.find(item => item.kind === kind);
+    assert.equal(card.label, t('harbor.' + kind));
+    if (group === 'tourismTab') {
+      assert.deepEqual(card.price, { shells: 1000n });
+      select(card);
+      assert.deepEqual(view.find('placeOnMap', () => true), [kind, 1000n, undefined]);
+    }
+  }
+});
+
+test('research lists each crop only in vegetation and retains the tree price for osmanthus', () => {
+  for (const [id, cost] of [['C05', 200n], ['C08', 200n], ['C53', 150n]]) {
     const world = newWorld(0, '0123456789abcdef0123456789abcdef');
     world.unlocked = Object.keys(catalog.items).filter(item => item !== id);
     world.basicResearchPoints = 30_000n;
@@ -256,33 +280,33 @@ test('research lists each crop only in its own tab, including osmanthus among th
     });
     assert.deepEqual(listings(), []);
     assert.deepEqual(drawQuality(world, 'all', qualityDrawOffer(world, 'all')).unlocked, [id]);
-    assert.deepEqual(listings(), [[tab, { shells: cost }]]);
+    assert.deepEqual(listings(), [['vegetationTab', { shells: cost }]]);
     assert.deepEqual(world.decorationOwned, owned);
     assert.equal(world.decorationShells, 350n);
   }
 });
 
 test('tree and flower cards follow individual crop unlocks and recheck them on tap', () => {
-  for (const [decorGroup, count, id, cost] of [
-    ['treesTab', 11, 'C05', 200n], ['treesTab', 11, 'C08', 200n], ['flowersTab', 19, 'C53', 150n],
-  ]) {
+  for (const [id, cost] of [['C05', 200n], ['C08', 200n], ['C53', 150n]]) {
     const world = newWorld(0);
     world.decorationShells = cost;
     const menu = () => {
-      const view = pageFixture(world, { buildTab: 'decor', decorGroup });
+      const view = pageFixture(world, { buildTab: 'decor', decorGroup: 'vegetationTab' });
       drawPlotChoices(view.ui, plots[4]);
       const [cards, select] = view.find('buildCards', () => true);
       return { ...view, cards, select };
     };
     const original = menu().cards.map(card => card.kind);
-    assert.equal(original.length, count);
+    assert.equal(original.length, 45);
     assert.ok(original.every(kind => !kind.startsWith('crop')));
     const locked = structuredClone(world);
     world.unlocked.push(id);
     const view = menu();
     const kind = 'crop' + id;
-    assert.deepEqual(view.cards.map(card => card.kind), [...original, kind]);
-    const card = view.cards.at(-1);
+    const expected = [...original];
+    expected.splice(id === 'C53' ? expected.length : 11, 0, kind);
+    assert.deepEqual(view.cards.map(card => card.kind), expected);
+    const card = view.cards.find(item => item.kind === kind);
     assert.equal(card.label, t('harbor.' + kind));
     assert.deepEqual(card.price, { shells: cost });
     view.ui.currentWorld = () => locked;

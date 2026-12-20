@@ -1,10 +1,11 @@
 import * as T from 'three'
 import { CanvasSource, Texture } from '../gl-ui/index.ts'
 import { decorationModel, type DecorationChoice } from './decorations'
+import { waitForInnSign } from './inn-sign'
 import { waterUniforms } from './water'
 
 type Receive = (texture:Texture)=>void
-type Card = {kind:string,choice:DecorationChoice,users:number,waiting:Receive[],texture?:Texture}
+type Card = {kind:string,choice:DecorationChoice,users:number,waiting:Receive[],texture?:Texture,releaseSign?:()=>void}
 
 // Render only cards that the scrolling chooser mounts. Reuse the map renderer
 // and one small render target. The retained texture is independent of game time.
@@ -90,8 +91,13 @@ export function decorationCards(currentRenderer:()=>T.WebGLRenderer) {
     if(!currentRenderer().getContext().isContextLost()){
       const card=cache.get(id)!
       pending.delete(id)
-      const texture=card.texture=render(card)
-      for(const receive of card.waiting.splice(0))receive(texture)
+      try {
+        const texture=card.texture=render(card)
+        for(const receive of card.waiting.splice(0))receive(texture)
+      } finally {
+        card.releaseSign?.()
+        card.releaseSign=undefined
+      }
     }
     schedule()
   }
@@ -119,8 +125,10 @@ export function decorationCards(currentRenderer:()=>T.WebGLRenderer) {
     if(card.texture)receive(card.texture)
     else{
       card.waiting.push(receive)
-      pending.add(id)
-      schedule()
+      // Keep network waits out of the one-card-per-frame queue.
+      const enqueue=()=>{pending.add(id);schedule()}
+      if(kind==='tavern')card.releaseSign??=waitForInnSign(enqueue)
+      else enqueue()
     }
     let released=false
     return ()=>{
@@ -130,7 +138,11 @@ export function decorationCards(currentRenderer:()=>T.WebGLRenderer) {
       if(!card.texture){
         const i=card.waiting.indexOf(receive)
         if(i!==-1)card.waiting.splice(i,1)
-        if(!card.users){pending.delete(id);cache.delete(id)}
+        if(!card.users){
+          card.releaseSign?.()
+          pending.delete(id)
+          cache.delete(id)
+        }
       }
       trim()
     }

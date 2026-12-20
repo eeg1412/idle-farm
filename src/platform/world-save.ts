@@ -18,7 +18,7 @@ import { achievementIds, legacyGuideCompleted, taskCapsuleRewardTotal, taskCoinR
 import { restoreOrders } from '../game/orders.ts';
 import { emptyPlayGuides, isPlayGuideLesson } from '../game/play-guides.ts';
 import { decorationChoice, decorationKinds, lineBounds, lineTechKeys, plots, validPlacement } from '../game/production-lines.ts';
-import { parkingTurns } from '../game/parking.ts';
+import { isRoadside, parkingTurns } from '../game/parking.ts';
 import { facilitySnapshotOutput, updateWorldWallTime, worldSchemaVersion } from '../game/world.ts';
 import { prestigeLedgerVersion } from '../game/prestige-ledger.ts';
 
@@ -889,7 +889,7 @@ function decorationRecords(entries, unlocked) {
     const kind = savedKind === 'bookNook' ? 'bikeRack' : savedKind;
     valid(decorationKinds.includes(kind), field);
     claimPlot(occupied, x, z, turn, field);
-    if (kind === 'parking') valid(parkingTurns(x, z).includes(turn), field);
+    if (isRoadside(kind)) valid(parkingTurns(x, z).includes(turn), field);
     const selection = decorationChoice(kind, entry, isUnlocked);
     valid(selection, field);
     return { kind, x, z, turn, ...selection };

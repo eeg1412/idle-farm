@@ -361,55 +361,64 @@
 | 磁牡参茸安神丸 | Pílulas de magnetita, ostra, ginseng e galhada | 配方名 | [本批式样](../tasks/2026-12-10-kampo-tcm-recipes.md) |
 | 马鹿 | Veado-vermelho | 养殖对象 | 模型知识 |
 | 乌头驴 | Burro preto | 养殖对象 | 未证实，按毛色与动物名描述 |
-| 向日葵 | Girassol | 港口装饰 · 花草 | 模型知识 |
-| 雏菊 | Margarida | 港口装饰 · 花草 | 模型知识 |
-| 虞美人 | Papoula | 港口装饰 · 花草 | 模型知识 |
-| 鸢尾 | Íris | 港口装饰 · 花草 | 模型知识 |
-| 水仙 | Narciso | 港口装饰 · 花草 | 模型知识 |
-| 蓝铃花 | Jacinto | 港口装饰 · 花草 | [Jacinto-silvestre](https://lifecharcos.lpn.pt/lifecharcos.lpn.pt/downloads/paginas/865/anexos/guiadasespecieslifecharcosweb.pdf#page=24) 的卡片短名 |
-| 蒲苇 | Pampas | 港口装饰 · 花草 | 模型知识 |
-| 多肉花园 | Suculentas | 港口装饰 · 花草 | 模型知识 |
-| 兰花 | Orquídea | 港口装饰 · 花草 | 模型知识 |
-| 绣球花丛 | Hortênsia | 港口装饰 · 灌木 | 模型知识 |
-| 杜鹃花丛 | Azaleia | 港口装饰 · 灌木 | 模型知识 |
-| 山茶 | Camélia | 港口装饰 · 灌木 | 模型知识 |
-| 丁香 | Lilás | 港口装饰 · 灌木 | 模型知识 |
-| 连翘 | Forsítia | 港口装饰 · 灌木 | 模型知识 |
-| 冬青 | Azevinho | 港口装饰 · 灌木 | 模型知识 |
-| 铺地柏 | Zimbro | 港口装饰 · 灌木 | 模型知识 |
-| 螺旋黄杨 | Buxo espiral | 港口装饰 · 灌木 | 自拟 |
-| 爱心绿篱 | Buxo coração | 港口装饰 · 灌木 | 自拟 |
-| 玉兔绿篱 | Buxo coelho | 港口装饰 · 灌木 | 自拟 |
+| 向日葵 | Girassol | 港口装饰 · 植被（花草） | 模型知识 |
+| 雏菊 | Margarida | 港口装饰 · 植被（花草） | 模型知识 |
+| 虞美人 | Papoula | 港口装饰 · 植被（花草） | 模型知识 |
+| 鸢尾 | Íris | 港口装饰 · 植被（花草） | 模型知识 |
+| 水仙 | Narciso | 港口装饰 · 植被（花草） | 模型知识 |
+| 蓝铃花 | Jacinto | 港口装饰 · 植被（花草） | [Jacinto-silvestre](https://lifecharcos.lpn.pt/lifecharcos.lpn.pt/downloads/paginas/865/anexos/guiadasespecieslifecharcosweb.pdf#page=24) 的卡片短名 |
+| 蒲苇 | Pampas | 港口装饰 · 植被（花草） | 模型知识 |
+| 多肉花园 | Suculentas | 港口装饰 · 植被（花草） | 模型知识 |
+| 兰花 | Orquídea | 港口装饰 · 植被（花草） | 模型知识 |
+| 绣球花丛 | Hortênsia | 港口装饰 · 植被（灌木） | 模型知识 |
+| 杜鹃花丛 | Azaleia | 港口装饰 · 植被（灌木） | 模型知识 |
+| 山茶 | Camélia | 港口装饰 · 植被（灌木） | 模型知识 |
+| 丁香 | Lilás | 港口装饰 · 植被（灌木） | 模型知识 |
+| 连翘 | Forsítia | 港口装饰 · 植被（灌木） | 模型知识 |
+| 冬青 | Azevinho | 港口装饰 · 植被（灌木） | 模型知识 |
+| 铺地柏 | Zimbro | 港口装饰 · 植被（灌木） | 模型知识 |
+| 螺旋黄杨 | Buxo espiral | 港口装饰 · 植被（灌木） | 自拟 |
+| 爱心绿篱 | Buxo coração | 港口装饰 · 植被（灌木） | 自拟 |
+| 玉兔绿篱 | Buxo coelho | 港口装饰 · 植被（灌木） | 自拟 |
 | 枯山水 | Jardim zen | 港口装饰 · 景观 | 模型知识 |
-| 停车场 | Estac.（Estacionamento） | 港口装饰 · 休闲 | 模型知识 |
-| 苹果树 | Macieira | 港口装饰 · 树木 | 模型知识 |
-| 桂花树 | Osmanto | 港口装饰 · 树木 | 模型知识 |
-| 可可树 | Cacaueiro | 港口装饰 · 树木 | 模型知识 |
-| 樱桃树 | Cerejas | 港口装饰 · 树木 | 模型知识 |
-| 栗树 | Castanheira | 港口装饰 · 树木 | 模型知识 |
-| 砂梨树 | Pera nashi | 港口装饰 · 树木 | 模型知识 |
-| 白桃树 | Pessegueiro | 港口装饰 · 树木 | 模型知识 |
-| 蜜柑树 | Satsuma | 港口装饰 · 树木 | 模型知识 |
-| 甜柿树 | Caquizeiro | 港口装饰 · 树木 | 模型知识 |
-| 青梅树 | Ume | 港口装饰 · 树木 | 模型知识 |
-| 金柑树 | Kumquat | 港口装饰 · 树木 | 模型知识 |
-| 无花果树 | Figueira | 港口装饰 · 树木 | 模型知识 |
-| 黄金香柚树 | Yuzu | 港口装饰 · 树木 | 自拟 |
-| 琥珀枇杷树 | Nespereira | 港口装饰 · 树木 | 自拟 |
-| 蜜香花梨树 | Marmeleiro | 港口装饰 · 树木 | 自拟 |
-| 蜜香蕉树 | Bananeira | 港口装饰 · 树木 | 自拟 |
-| 翡翠青柠树 | Limoeiro | 港口装饰 · 树木 | 自拟 |
-| 雪瓤椰子树 | Coqueiro | 港口装饰 · 树木 | 自拟 |
-| 金煌芒果树 | Mangueira | 港口装饰 · 树木 | 自拟 |
-| 夏威夷果树 | Macadâmia | 港口装饰 · 树木 | 模型知识 |
-| 金盏花花坛 | Calêndula | 港口装饰 · 花草 | 模型知识 |
-| 洋甘菊花坛 | Camomila | 港口装饰 · 花草 | 模型知识 |
-| 紫锥菊花坛 | Equinácea | 港口装饰 · 花草 | 模型知识 |
-| 薰衣草花坛 | Lavandas | 港口装饰 · 花草 | 自拟 |
-| 酿酒梨树 | Pera de cidra | 港口装饰 · 树木 | 模型知识 |
-| 桑树 | Amoreira | 港口装饰 · 树木 | 模型知识 |
-| 芍药花坛 | Peônias | 港口装饰 · 花草 | 模型知识 |
-| 红枣树 | Jujubeira | 港口装饰 · 树木 | 模型知识 |
-| 金银花花坛 | Madressilva | 港口装饰 · 花草 | 模型知识 |
-| 桔梗花坛 | Platicodonte | 港口装饰 · 花草 | 模型知识 |
-| 苦杏树 | Amendoeira | 港口装饰 · 树木 | 模型知识 |
+| 植被 | Vegetação | 港口装饰分类 | 模型知识 |
+| 道路 | Estradas | 港口装饰分类 | 模型知识 |
+| 观光 | Turismo | 港口装饰分类 | 模型知识 |
+| 停车场 | Estac.（Estacionamento） | 港口装饰 · 观光 | 模型知识 |
+| 旅店 | Pousada | 港口装饰 · 观光 | 模型知识 |
+| 红拱桥 | Ponte vermelha | 港口装饰 · 道路 | 沿用[语言包](../../src/locales/pt-BR/harbor.ts) |
+| 玫瑰拱门 | Arco de rosas | 港口装饰 · 道路 | 沿用[语言包](../../src/locales/pt-BR/harbor.ts) |
+| 紫藤花架 | Pérgola de glicínias | 港口装饰 · 道路 | 沿用[语言包](../../src/locales/pt-BR/harbor.ts) |
+| 石板路 | Caminho de pedra | 港口装饰 · 道路 | 沿用[语言包](../../src/locales/pt-BR/harbor.ts) |
+| 十字路 | Cruzamento | 港口装饰 · 道路 | 沿用[语言包](../../src/locales/pt-BR/harbor.ts) |
+| 苹果树 | Macieira | 港口装饰 · 植被（树木） | 模型知识 |
+| 桂花树 | Osmanto | 港口装饰 · 植被（树木） | 模型知识 |
+| 可可树 | Cacaueiro | 港口装饰 · 植被（树木） | 模型知识 |
+| 樱桃树 | Cerejas | 港口装饰 · 植被（树木） | 模型知识 |
+| 栗树 | Castanheira | 港口装饰 · 植被（树木） | 模型知识 |
+| 砂梨树 | Pera nashi | 港口装饰 · 植被（树木） | 模型知识 |
+| 白桃树 | Pessegueiro | 港口装饰 · 植被（树木） | 模型知识 |
+| 蜜柑树 | Satsuma | 港口装饰 · 植被（树木） | 模型知识 |
+| 甜柿树 | Caquizeiro | 港口装饰 · 植被（树木） | 模型知识 |
+| 青梅树 | Ume | 港口装饰 · 植被（树木） | 模型知识 |
+| 金柑树 | Kumquat | 港口装饰 · 植被（树木） | 模型知识 |
+| 无花果树 | Figueira | 港口装饰 · 植被（树木） | 模型知识 |
+| 黄金香柚树 | Yuzu | 港口装饰 · 植被（树木） | 自拟 |
+| 琥珀枇杷树 | Nespereira | 港口装饰 · 植被（树木） | 自拟 |
+| 蜜香花梨树 | Marmeleiro | 港口装饰 · 植被（树木） | 自拟 |
+| 蜜香蕉树 | Bananeira | 港口装饰 · 植被（树木） | 自拟 |
+| 翡翠青柠树 | Limoeiro | 港口装饰 · 植被（树木） | 自拟 |
+| 雪瓤椰子树 | Coqueiro | 港口装饰 · 植被（树木） | 自拟 |
+| 金煌芒果树 | Mangueira | 港口装饰 · 植被（树木） | 自拟 |
+| 夏威夷果树 | Macadâmia | 港口装饰 · 植被（树木） | 模型知识 |
+| 金盏花花坛 | Calêndula | 港口装饰 · 植被（花草） | 模型知识 |
+| 洋甘菊花坛 | Camomila | 港口装饰 · 植被（花草） | 模型知识 |
+| 紫锥菊花坛 | Equinácea | 港口装饰 · 植被（花草） | 模型知识 |
+| 薰衣草花坛 | Lavandas | 港口装饰 · 植被（花草） | 自拟 |
+| 酿酒梨树 | Pera de cidra | 港口装饰 · 植被（树木） | 模型知识 |
+| 桑树 | Amoreira | 港口装饰 · 植被（树木） | 模型知识 |
+| 芍药花坛 | Peônias | 港口装饰 · 植被（花草） | 模型知识 |
+| 红枣树 | Jujubeira | 港口装饰 · 植被（树木） | 模型知识 |
+| 金银花花坛 | Madressilva | 港口装饰 · 植被（花草） | 模型知识 |
+| 桔梗花坛 | Platicodonte | 港口装饰 · 植被（花草） | 模型知识 |
+| 苦杏树 | Amendoeira | 港口装饰 · 植被（树木） | 模型知识 |

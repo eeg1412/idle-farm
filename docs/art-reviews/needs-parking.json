@@ -1,0 +1,112 @@
+{
+  "id": "needs-parking",
+  "date": "2026-12-20",
+  "scope": "证据图仅本地保存",
+  "sharp": "0.34.5",
+  "prompt": {
+    "path": "assets/source/ui-icons/needs-parking-prompt.txt",
+    "sha256": "3213a3b229535a4f9d3b1873f708667ee36ff30868738593c54218aed4e714b4"
+  },
+  "inputs": [
+    {
+      "path": "assets/source/ui-icons/raw/needs-parking.png",
+      "sha256": "6d33b3593e9d4c4425cca394af6872b6243b3c7684a6d6b9b1024389c5d8f9ac",
+      "width": 1254,
+      "height": 1254,
+      "borderMax": 1,
+      "clear": 560120,
+      "partial": 1009454,
+      "alpha128Inclusive": [
+        98,
+        117,
+        1174,
+        1185
+      ]
+    },
+    {
+      "path": "public/ui-icons/needs-parking.webp",
+      "sha256": "4f0132104adf8e15ffdc07c0099999e9b90e2728d2affeaeb1db9cca65138656",
+      "width": 96,
+      "height": 96,
+      "borderMax": 0,
+      "clear": 3313,
+      "partial": 5900,
+      "alpha128Inclusive": [
+        8,
+        9,
+        89,
+        90
+      ]
+    },
+    {
+      "path": "public/ui-icons/harbor-delete.webp",
+      "sha256": "1d9bb1ff4bdc27d546831152a0431f96cc96fc7c52d637e67855841539c0dfa0",
+      "width": 96,
+      "height": 96,
+      "borderMax": 0,
+      "clear": 4410,
+      "partial": 4575,
+      "alpha128Inclusive": [
+        16,
+        6,
+        83,
+        90
+      ]
+    },
+    {
+      "path": "public/ui-icons/harbor-lines.webp",
+      "sha256": "9a062ea9832e4cecdac89565ca799f79e523402a7d5537332d6373c054c4eb40",
+      "width": 96,
+      "height": 96,
+      "borderMax": 0,
+      "clear": 5748,
+      "partial": 3264,
+      "alpha128Inclusive": [
+        14,
+        9,
+        83,
+        88
+      ]
+    },
+    {
+      "path": "public/ui-icons/harbor-cancel.webp",
+      "sha256": "f4ed49025ffc3416369df510d0a2144777e0cdbe19cfa877592fc78fa783945c",
+      "width": 96,
+      "height": 96,
+      "borderMax": 0,
+      "clear": 4783,
+      "partial": 4259,
+      "alpha128Inclusive": [
+        12,
+        13,
+        83,
+        86
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "path": "assets/source/ui-icons/reviews/needs-parking/sizes.png",
+      "sha256": "00d026b9941a03ef8d87dcec588189f8ca2a54cd15bf21e7c1bb43fc0b21809e",
+      "bg": [
+        "#fff5d7",
+        "#243242"
+      ],
+      "sizes": [
+        32,
+        24,
+        20,
+        96,
+        384
+      ],
+      "xCenters": [
+        40,
+        115,
+        175,
+        256,
+        520
+      ],
+      "kernel": "nearest"
+    }
+  ]
+}

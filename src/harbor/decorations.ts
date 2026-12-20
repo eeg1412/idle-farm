@@ -1,7 +1,7 @@
 import { Group, type Vector3 } from 'three'
 import crops from '../content/harbor-crops.json' with { type: 'json' }
 import { cropDecorations } from '../game/crop-decorations.ts'
-import { farmDecorKind } from '../game/harbor.ts'
+import { decorationGroups, farmDecorKind } from '../game/production-lines.ts'
 import { Kit, release } from './bricks'
 import { cropBuilder } from './crops/catalog'
 import { planted } from './crops/parts'
@@ -16,6 +16,7 @@ import { parkShrubs } from './park-shrubs'
 import { parkSights } from './park-sights'
 import { parkLeisure, tentLight } from './park-leisure'
 import { parkingLot } from './parking-lot'
+import { tavern } from './tavern'
 import { townDecoration } from './town-decorations'
 import { cream, gold, ink, oak, red, wheel, wood } from './line-parts'
 
@@ -191,7 +192,7 @@ function windmill(k: Kit) {
 }
 
 const parkModels = new Map(Object.entries({ ...parkFlowers, ...parkShrubs, ...parkSights, ...parkLeisure }))
-const walkways = new Set(['path','crossroads','bridge','roseArch','pergola'])
+const walkways = new Set(decorationGroups.roadsTab)
 type Ornament = {kind:string,x:number,z:number,turn:number}
 
 // The lower-numbered cell of every 8-stud plot is the one left free by
@@ -217,10 +218,11 @@ export function pathConnections(items:Ornament[], covered:Set<string>) {
 export type DecorationChoice = { variety?: string, stage?: number }
 
 export function decorationModel(kind: string, joins = 0, choice: DecorationChoice = {}, view: LampView = 'map'): {
-  root: Group, dispose: () => void, animate?: (seconds: number) => void
+  root: Group, dispose: () => void, animate?: (seconds: number) => void, setDoorOpen?: (fraction: number) => void
 } {
   if (farmDecorKind(kind)) return farmDecoration(kind, choice, view)
   if (kind === 'parking') return parkingLot(view)
+  if (kind === 'tavern') return tavern(view)
   const k = new Kit()
   for (const [i,[dx,dz]] of [[0,1],[1,0],[0,-1],[-1,0]].entries()) {
     if (!(joins & (1<<i))) continue

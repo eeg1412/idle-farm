@@ -1,5 +1,7 @@
 import * as T from 'three'
-import {boardWidth} from './plot-grid'
+import {plots} from '../game/harbor.ts'
+import {withinTourismRange} from '../game/parking.ts'
+import {boardOffset,boardWidth} from './plot-grid'
 
 const lift=1.42, bob=.17
 
@@ -38,9 +40,38 @@ function surface(geometry:T.PlaneGeometry,rim:boolean){
  return new T.Mesh(geometry,material)
 }
 
+// Coverage uses the same plot centres as the visitors, including occupied
+// sites. A separate board per hit leaves roads and the one-stud gaps clear.
+function tourismGuide(){
+ const plane=new T.PlaneGeometry(boardWidth,boardWidth).rotateX(-Math.PI/2)
+ const material=new T.MeshBasicMaterial({
+  color:0x35edff,transparent:true,opacity:.25,depthTest:false,depthWrite:false
+ })
+ const mesh=new T.InstancedMesh(plane,material,plots.length)
+ mesh.count=0
+ mesh.renderOrder=-1
+ const matrix=new T.Matrix4()
+ function move(x:number,z:number){
+  const center={x:x-boardOffset,z:z-boardOffset}
+  mesh.count=0
+  for(const plot of plots){
+   if(!withinTourismRange(center,plot))continue
+   mesh.setMatrixAt(mesh.count++,matrix.makeTranslation(plot.x-center.x,0,plot.z-center.z))
+  }
+  mesh.instanceMatrix.needsUpdate=true
+  mesh.computeBoundingSphere()
+ }
+ function dispose(){
+  mesh.dispose()
+  plane.dispose()
+  material.dispose()
+ }
+ return {mesh,move,dispose}
+}
+
 // Project the actual brick vertices onto the screen's up axis. A box
 // around a tree would put the controls well above its tapered crown.
-function projectedHeight(model:T.Group,camera:T.OrthographicCamera){
+export function projectedHeight(model:T.Group,camera:T.OrthographicCamera){
  model.updateWorldMatrix(true,true)
  const origin=new T.Vector3().setFromMatrixPosition(model.matrixWorld).applyMatrix4(camera.matrixWorldInverse)
  const view=new T.Matrix4(),matrix=new T.Matrix4()
@@ -69,17 +100,25 @@ export class DecorationPlacement extends T.Group{
  private turn=NaN
  private height=0
  private model:T.Group
- constructor(model:T.Group){
+ private guide?:ReturnType<typeof tourismGuide>
+ constructor(model:T.Group,showRange=false){
   super()
   this.model=model
   this.add(this.shadow,this.rim)
   this.shadow.position.y=.008
   this.rim.position.y=.014
   this.rim.renderOrder=1
+  if(showRange){
+   this.guide=tourismGuide()
+   this.add(this.guide.mesh)
+  }
  }
  tick(time:number,liftScale=1){
   const wave=Math.sin(time*3)
   const {position}=this.model
+  if(this.guide&&(!this.guide.mesh.count||this.position.x!==position.x||this.position.z!==position.z)){
+   this.guide.move(position.x,position.z)
+  }
   this.position.set(position.x,0,position.z)
   position.y=(lift+bob*wave)*liftScale
   this.shadow.material.uniforms.pulse.value=this.rim.material.uniforms.pulse.value=.5+.5*wave
@@ -99,5 +138,6 @@ export class DecorationPlacement extends T.Group{
   this.plane.dispose()
   this.shadow.material.dispose()
   this.rim.material.dispose()
+  this.guide?.dispose()
  }
 }

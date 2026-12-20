@@ -1,0 +1,11 @@
+Built-in image_gen, transparent_background=true
+Source: assets/source/ui-icons/raw/inn-sign.png (1254×1254)
+Output: public/ui-icons/inn-sign.webp
+Export: sharp, upper-left cell, extract({left:46,top:56,width:580,height:580}).resize(96,96,{kernel:'nearest'}).webp({quality:70,alphaQuality:100})
+
+Use case: stylized-concept
+Asset type: square 2x2 transparent pixel-art icon sprite sheet for a cozy farming game. The upper-left icon will be used on an inn sign.
+Primary request: draw four near-identical versions of one very recognizable cozy bed icon, one per cell on an invisible regular two by two square grid. MUST have four complete beds with generous clear gutters between them. The top left version is the primary design. All beds have the same orientation. Each bed is centered and fills 84% of its own cell width.
+Subject: a single rustic honey-gold wooden bed with tall headboard at upper left, low foot end at lower right, one large puffy white pillow, and a plump bright warm scarlet-red duvet with a clean folded white band. Show mostly side view with a slight elevated three-quarter view so the top of the pillow and duvet are visible. Short sturdy blocky wooden legs and frame. Distinct compact silhouette, easy to recognize at 24px on cream.
+Style: hand-authored 16-bit pixel sprite, about 36x32 logical pixels for each bed, crisp square stair-stepped edges and a strong continuous espresso brown outline. Bold clusters of color, 3 or 4 discrete shades per material, a few bright golden highlights on the wood, subtle pale blue shadows on the white pillow. Simple, cheerful, instantly readable.
+Background: true transparent alpha in all negative space, including under legs. Absolutely no backdrop, floor, cast shadow, scene, signs, plaques, border, grid lines, sticker edge, typography, Zs, symbols, stars, sparkles, characters or other objects. No soft lighting, gradients or blur.

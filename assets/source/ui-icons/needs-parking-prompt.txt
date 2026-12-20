@@ -1,0 +1,6 @@
+Use case: stylized-concept
+Asset type: a single original 2D pixel-art game map status sprite, "parking required", for a cheerful farm game. Square transparent PNG.
+Subject: one front-facing, upright, deep sky-blue square parking sign plate, slightly rounded stepped corners, with a huge bold white capital "P" occupying most of its face. A prominent freestanding orange exclamation mark "!" with a golden highlight and dark brown outline overlaps the lower right edge, extending a little beyond the plate. Keep the P perfectly readable; the exclamation dot must be clearly separated from its stroke.
+Style: crisp chunky 32x32 retro pixel art enlarged with nearest neighbor. Deep navy outer keyline, light blue pixel bevel on upper left, darker indigo lower edge, clean stepped clusters of saturated colors. Strong simple silhouette that reads when tiny.
+Composition: one centered compact symbol on a fully transparent background, filling 90% of the square image, with clear margin all around.
+Avoid: no pole, no car, no speech bubble, no enclosing badge, no background shape behind the orange exclamation, no scene, no shadow on the ground, no glow or blurs, no extra text or decoration.

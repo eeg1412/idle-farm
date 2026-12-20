@@ -53,7 +53,7 @@
 
 ### 逐款单价
 
-共 116 款，含下表的 85 款常规装饰与 31 款[作物装饰](#作物装饰)。ID 对应 [`decorationPrices`](../../src/game/decoration-economy.ts)。同款每件同价。
+共 117 款，含下表的 86 款常规装饰与 31 款[作物装饰](#作物装饰)。ID 对应 [`decorationPrices`](../../src/game/decoration-economy.ts)。同款每件同价。
 
 | 单价（装饰贝／件） | 装饰 ID |
 | ---: | --- |
@@ -63,7 +63,7 @@
 | 300 | `bench`、`picnic`、`swing`、`lamp`、`hammock`、`sunLounger`、`teaTable`、`chessTable`、`slide`、`seesaw`、`sandbox`、`tent`、`bikeRack`、`telescope` |
 | 500 | `trellis`、`waterLilies`、`roseArch`、`pergola`、`gazebo`、`well`、`pond`、`bridge`、`rockery`、`statue`、`waterwheel`、`sundial`、`birdbath`、`zenGarden`、`stonePagoda`、`anchor`、`bellTower`、`sailboat` |
 | 800 | `fountain`、`windmill`、`lighthouse`、`cascade` |
-| 1,000 | `parking`、`farmField`、`farmPond`、`farmRanch` |
+| 1,000 | `parking`、`tavern`、`farmField`、`farmPond`、`farmRanch` |
 
 ### 作物装饰
 

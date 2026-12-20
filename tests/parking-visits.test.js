@@ -2,8 +2,9 @@ import assert from 'node:assert/strict'
 import { after, before, test } from 'node:test'
 import { Color, DirectionalLight, Group, OrthographicCamera, Scene, Texture, Vector3 } from 'three'
 import { createServer } from 'vite'
-import { bayOffset, parkedZ } from '../src/harbor/parking-apron.ts'
+import { apron, bayOffset, parkedZ } from '../src/harbor/parking-apron.ts'
 import { inspectionStop } from '../src/harbor/inspection-paths.ts'
+import { tavernDoorZ } from '../src/harbor/tavern-layout.ts'
 
 let server, ParkingVisits, visitCapacity, Backdrop, LocalEmitter, parkingDrive, nextDriveTime, PassageBook
 before(async () => {
@@ -21,6 +22,7 @@ before(async () => {
 after(async () => { await server?.close() })
 
 const lot = { x:160, z:-98, turn:1, kind:'parking' }
+const tavern = { x:144, z:-98, turn:2, kind:'tavern' }
 const camera = new OrthographicCamera(-600,600,600,-600,.1,1200)
 const opens = 6*3600, closes = 23*3600
 
@@ -45,6 +47,201 @@ test('parking dispatch opens at 06:00, closes at 23:00 and allows started visits
   assert.equal(visits.tick(start+3600,closes+300,1,camera,15),false)
   assert.equal(visits.root.children.length,0)
   assert.equal(setup().tick(start,closes,1,camera,15),false)
+})
+
+const daySeconds = 86400
+function estateDay(clock,night) {
+  return {cycleIndex:100+Math.floor(clock/daySeconds), second:clock%daySeconds,
+    sunrise:6*3600, sunset:18*3600, night}
+}
+
+// Fixed session draws producing one, two and three nights on the first dispatch.
+const stays = [[0xcef40044,1],[0x4ef40044,2],[0x8ef40044,3]]
+function lastArrival(place,night,session=stays[0][0]) {
+  const visits = new ParkingVisits(() => session/0x100000000)
+  visits.index([lot],[lot,place])
+  const start = nextDriveTime(parkingDrive(lot,0,false),14,[])
+  const tick = (now,light=night,day=estateDay(closes-1+now-start,light)) =>
+    visits.tick(now,day.second,light,camera,15,1,undefined,day)
+  tick(start)
+  const [guest] = visits.active
+  const arrival = guest.entry.start+guest.entry.drive.duration
+  // Shut dispatch after the first car leaves the tunnel.
+  tick(arrival)
+  return {visits,guest,tick,arrival}
+}
+
+test('a visitor only seeks lodging at night and within the parking catchment', () => {
+  for (const [place,night] of [[tavern,.639],[{...tavern,x:104},1]]) {
+    const {visits,guest,tick} = lastArrival(place,night)
+    assert.equal(guest.stay,undefined)
+    assert.ok(Number.isFinite(guest.exit.start))
+    tick(guest.exit.start+guest.exit.drive.duration+.1)
+    assert.equal(visits.active.length,0)
+  }
+})
+
+test('each stay keeps its original length across midnight and checks out on its own dawn', () => {
+  for (const [session,nights] of stays) {
+    const {visits,guest,tick,arrival} = lastArrival(tavern,1,session)
+    assert.equal(guest.stay.nights,nights)
+    assert.equal(guest.stay.checkoutDawn,100+nights)
+    tick(arrival+600)
+    for (let morning=1;morning<=nights;morning++) {
+      visits.index([lot],[lot,{...tavern}])
+      const midnight = arrival+3600+(morning-1)*daySeconds
+      tick(midnight,1)
+      assert.equal(guest.stay.phase,'inside')
+      assert.equal(guest.exit.start,Infinity)
+      assert.equal(guest.stay.checkoutDawn,100+nights)
+      tick(midnight+5*3600,.639)
+      assert.equal(guest.stay.phase,morning===nights ? 'checkout' : 'inside')
+    }
+    assert.ok(Number.isFinite(guest.exit.start))
+    visits.index([],[])
+  }
+})
+
+test('a time jump past the final dawn triggers checkout even if the sky is dark again', () => {
+  const {visits,guest,tick,arrival} = lastArrival(tavern,1,stays[2][0])
+  tick(arrival+600)
+  assert.equal(guest.stay.phase,'inside')
+  tick(arrival+601,1,estateDay(2*daySeconds+closes,1))
+  assert.equal(guest.stay.phase,'inside')
+  tick(arrival+602,1,estateDay(4*daySeconds+closes,1))
+  assert.equal(guest.stay.phase,'checkout')
+  assert.ok(Number.isFinite(guest.exit.start))
+  visits.index([],[])
+})
+
+test('the first actual dawn diverts a guest still outside but preserves an ongoing check-in', () => {
+  for (const entering of [false,true]) {
+    const {visits,guest,tick} = lastArrival(tavern,1,stays[2][0])
+    const {start,route} = guest.walk
+    const dawn = estateDay(daySeconds+5*3600,.639)
+    // The rendered sky is still dark during the blend into morning.
+    tick(entering ? route.doorStartsAt+.1 : route.points[1].at,1,dawn)
+    if (entering) {
+      tick(start+route.duration+.1,1,dawn)
+      assert.equal(guest.stay.phase,'inside')
+      assert.equal(guest.stay.checkoutDawn,103)
+    } else {
+      assert.equal(guest.stay,undefined)
+      assert.ok(Number.isFinite(guest.exit.start))
+    }
+    visits.index([],[])
+  }
+})
+
+test('switching clocks preserves the remaining nights across different calendar origins', () => {
+  const {visits,guest,tick,arrival} = lastArrival(tavern,1,stays[2][0])
+  tick(arrival+600)
+  function advance(elapsed,cycle,night,rate) {
+    const day = estateDay(cycle*daySeconds+5*3600,night)
+    visits.tick(arrival+elapsed,day.second,night,camera,15,rate,undefined,day)
+  }
+  advance(601,1,0,1)
+  advance(602,50,0,1440)
+  assert.equal(guest.stay.checkoutDawn,152)
+  advance(603,51,0,1440)
+  advance(604,1,0,1)
+  assert.equal(guest.stay.checkoutDawn,102)
+  assert.equal(guest.stay.phase,'inside')
+  advance(605,2,0,1)
+  assert.equal(guest.stay.phase,'checkout')
+  visits.index([],[])
+})
+
+test('the door opens in both directions, the car keeps its bay overnight and the guest returns at dawn', () => {
+  const {visits,guest,tick,arrival} = lastArrival(tavern,.64)
+  assert.equal(guest.stay.phase,'approach')
+  assert.deepEqual(guest.stay.tavern,tavern)
+  const car = guest.car.root, parked = car.position.clone()
+  const boarding = guest.walk.route.points[0]
+  const {x,z,dz} = apron(tavern)
+  const threshold = z+dz*tavernDoorZ
+  function crossing(direction,light) {
+    const points = guest.walk.route.points
+    const i = points.findIndex((p,i) => i && (p.z-threshold)*direction>0 &&
+      (points[i-1].z-threshold)*direction<0 && p.x===x && points[i-1].x===x)
+    assert.ok(i>0)
+    const a = points[i-1], b = points[i]
+    tick(a.at+(b.at-a.at)*(threshold-a.z)/(b.z-a.z),light)
+    assert.equal(visits.doorOpen(tavern.x,tavern.z),1)
+    assert.ok(guest.person.root.visible)
+    assert.ok(Math.abs(guest.person.root.position.z-threshold)<1e-6)
+    assert.ok(car.visible && car.position.distanceTo(parked)<1e-6)
+  }
+  crossing(-dz,.64)
+  visits.index([lot],[lot,{...tavern}])
+  tick(arrival+3600)
+  assert.equal(guest.stay.phase,'inside')
+  assert.equal(guest.exit.start,Infinity)
+  assert.equal(guest.stop.bays[guest.bay],guest)
+  assert.equal(visits.doorOpen(tavern.x,tavern.z),0)
+  assert.ok(!visits.root.children.some(node => node.name==='visitor' && node.visible))
+  assert.ok(car.visible && car.position.distanceTo(parked)<1e-6)
+  tick(arrival+6*3600,.639)
+  assert.equal(guest.stay.phase,'checkout')
+  crossing(dz,.639)
+  const returned = guest.walk.route.points.at(-1)
+  assert.deepEqual([returned.x,returned.z],[boarding.x,boarding.z])
+  assert.ok(Number.isFinite(guest.exit.start) && guest.exit.start>=returned.at-1e-6)
+  tick(guest.exit.start+guest.exit.drive.duration+.1,.639)
+  assert.equal(visits.doorOpen(tavern.x,tavern.z),0)
+  assert.equal(visits.active.length,0)
+  assert.equal(guest.stop.bays[guest.bay],undefined)
+})
+
+test('removing an occupied tavern sends its guest back without opening a missing door', () => {
+  const {visits,guest,tick,arrival} = lastArrival(tavern,1)
+  tick(arrival+600)
+  assert.equal(guest.stay.phase,'inside')
+  visits.index([lot],[lot])
+  tick(arrival+601)
+  assert.equal(guest.stay.phase,'checkout')
+  assert.ok(Number.isFinite(guest.exit.start))
+  tick(guest.walk.start+1)
+  assert.equal(visits.doorOpen(tavern.x,tavern.z),0)
+  tick(guest.exit.start+guest.exit.drive.duration+.1)
+  assert.equal(visits.active.length,0)
+})
+
+test('four sleepers fill one tavern without reducing the eight ordinary visit slots', () => {
+  assert.equal(visitCapacity,8)
+  const lots = [-98,-90,-82,-74].flatMap(z => [{...lot,z},{...lot,x:120,z,turn:3}])
+  const visits = setup()
+  visits.index(lots,[...lots,tavern])
+  const outside = new OrthographicCamera(-1,1,1,-1,.1,1200)
+  let extra, now = 14
+  for (;now<1800;now++) {
+    const day = estateDay(20*3600+now,1)
+    visits.tick(now,day.second,1,outside,15,1,undefined,day)
+    const guests = visits.active.filter(v => v.stay)
+    const sleeping = guests.filter(v => v.stay.phase==='inside')
+    assert.ok(guests.length<=4)
+    assert.ok(visits.active.length-sleeping.length<=visitCapacity)
+    assert.ok(sleeping.every(v => v.stop.bays[v.bay]===v && v.exit.start===Infinity))
+    if (sleeping.length!==4 || visits.active.length!==4+visitCapacity) continue
+    extra = visits.active.find(v => !v.stay && v.arrived)
+    if (extra) break
+  }
+  assert.ok(extra && Number.isFinite(extra.exit.start))
+  // Offer new destinations away from the departing guests' manoeuvres.
+  const morningLots = [...lots,...lots.map(p => ({...p,x:-p.x,turn:4-p.turn}))]
+  visits.index(morningLots,[...morningLots,tavern])
+  let concurrent = false
+  for (let elapsed=1;elapsed<=120;elapsed++) {
+    const day = estateDay(3*daySeconds+opens+elapsed,0)
+    visits.tick(now+elapsed,day.second,0,outside,15,1,undefined,day)
+    const checkingOut = visits.active.filter(v => v.stay?.phase==='checkout')
+    const ordinary = visits.active.filter(v => !v.stay)
+    assert.ok(checkingOut.length<=8 && ordinary.length<=visitCapacity)
+    if (checkingOut.length+ordinary.length>visitCapacity) concurrent = true
+  }
+  assert.ok(concurrent,'checkout traffic must not take ordinary dispatch slots')
+  visits.index([],[])
+  assert.equal(visits.active.length,0)
 })
 
 test('both bays receive cars, a hidden visit resumes at traffic time and removing the lot clears all actors', () => {
