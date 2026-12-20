@@ -441,34 +441,77 @@ function buildCartWindows(outings, shift) {
   return windows;
 }
 
-function buildMerchantSchedule(rig, shift, random, dayRate) {
-  const morningEnd = shift.start + rig.camp.duration;
-  const eveningStart = shift.end;
-  const openFor = eveningStart - morningEnd;
-  const preview = dayRate > 1;
-  const blockCount = preview ? 1 : Math.max(1, Math.round(openFor / random(52, 63)));
-  const blockDuration = openFor / blockCount;
-  const motionSeed = Math.floor(random(0, 0x100000000));
-  return { shift: { ...shift, homeAt: eveningStart + rig.camp.duration },
-    morningEnd, eveningStart, blockCount, blockDuration, motionSeed, preview };
+const merchantSpotSpacing = 1.6;
+const merchantSpotAttempts = 8;
+
+// Waving spot k of the day. Spot k is where block k starts and block k-1 ends.
+// Each spot has its own seed and depends only on the spot before it, so the
+// chain is extended on demand and a jump ahead replays the same positions.
+function merchantSpots(rig, seed) {
+  const { left, right, back, front } = rig.camp.area;
+  const spots = [];
+  return function spotAt(k) {
+    while (spots.length <= k) {
+      const previous = spots.at(-1);
+      const random = randomForDay(seed, 'merchant/spot', spots.length);
+      let best;
+      let bestDistance = -1;
+      for (let attempt = 0; attempt < merchantSpotAttempts; attempt += 1) {
+        const candidate = { x: random(left, right), y: .19, z: random(back, front) };
+        const distance = previous ? Math.hypot(candidate.x - previous.x, candidate.z - previous.z) : Infinity;
+        if (distance > bestDistance) {
+          best = candidate;
+          bestDistance = distance;
+        }
+        if (distance >= merchantSpotSpacing) break;
+      }
+      // Rarely every draw lands too close. The far corner of the lawn is always
+      // at least half its diagonal (3.3 studs) away.
+      if (bestDistance < merchantSpotSpacing) {
+        best = { x: previous.x < (left + right) / 2 ? right : left, y: .19,
+          z: previous.z < (back + front) / 2 ? front : back };
+      }
+      spots.push(best);
+    }
+    return spots[k];
+  };
 }
 
-function buildMerchantBlock(rig, schedule, random) {
-  const { blockDuration, preview } = schedule;
+// Doorway to a waving spot: out of the door, along the front of the sign, then
+// straight into the lawn. The return uses the same path in reverse.
+function merchantWalk(rig, spot) {
+  const path = measurePath([...rig.camp.approach, spot], 1);
+  return { path, duration: path.total / rig.speed + doorSettles * 2,
+    doorCloses: doorSettles + path.apertureDistance / rig.speed + clearanceSeconds };
+}
+
+function buildMerchantSchedule(rig, shift, random, dayRate) {
+  const preview = dayRate > 1;
+  const motionSeed = Math.floor(random(0, 0x100000000));
+  const spotAt = merchantSpots(rig, motionSeed);
+  const opening = merchantWalk(rig, spotAt(0));
+  const morningEnd = shift.start + opening.duration;
+  const blockCount = preview ? 1 : Math.max(1, Math.round((shift.end - morningEnd) / random(52, 63)));
+  const closing = merchantWalk(rig, spotAt(blockCount));
+  // A compressed day is about a minute long. Start packing up early enough
+  // that the walk home and the door close finish before midnight.
+  const eveningStart = preview ? Math.max(morningEnd,
+    Math.min(shift.end, civilDaySeconds / dayRate - closing.duration - clearanceSeconds)) : shift.end;
+  const blockDuration = (eveningStart - morningEnd) / blockCount;
+  return { shift: { ...shift, homeAt: eveningStart + closing.duration },
+    morningEnd, eveningStart, blockCount, blockDuration, motionSeed, preview, spotAt, opening, closing };
+}
+
+function buildMerchantBlock(rig, schedule, random, index) {
+  const { blockDuration, preview, spotAt } = schedule;
   const { roadYaw } = rig.camp;
-  const dwell = random(minimumDestinationPause, maximumDestinationPause);
-  const walkBudget = preview ? blockDuration * 0.42 : blockDuration;
-  const distance = Math.min(rig.path.total, random(1.6, 3), (walkBudget - dwell) * rig.speed / 2);
-  const stroll = [];
-  if (distance > 0.5) {
-    const freeTime = blockDuration - 2 * distance / rig.speed - dwell;
-    const leave = preview ? freeTime * random(0.60, 0.80) : freeTime / 2 + random(-2, 2);
-    const outward = routeWalk(rig, leave, 0, distance, roadYaw);
-    const end = outward.end + dwell;
-    const fromYaw = walkPoint(rig.path, distance, false, true).yaw;
-    stroll.push(outward, { start: outward.end, end, from: distance, to: distance, returning: false },
-      routeWalk(rig, end, distance, 0, fromYaw, roadYaw));
-  }
+  const from = spotAt(index);
+  const to = spotAt(index + 1);
+  // Midway through the block, walk straight to the next spot and wave there.
+  const path = measurePath([from, to]);
+  const freeTime = Math.max(0, blockDuration - path.total / rig.speed);
+  const leave = preview ? freeTime * random(0.60, 0.80) : clamp(freeTime / 2 + random(-2, 2), 0, freeTime);
+  const stroll = [{ ...routeWalk(rig, leave, 0, path.total, roadYaw, roadYaw), path }];
 
   const waves = [];
   function waveBetween(from, to) {
@@ -488,13 +531,9 @@ function buildMerchantBlock(rig, schedule, random) {
     }
   }
 
-  if (stroll.length) {
-    waveBetween(0, stroll[0].start);
-    waveBetween(stroll.at(-1).end, blockDuration);
-  } else {
-    waveBetween(0, blockDuration);
-  }
-  return { stroll, waves };
+  waveBetween(0, stroll[0].start);
+  waveBetween(stroll[0].end, blockDuration);
+  return { stroll, waves, from, to };
 }
 
 function herdReturnTime(rig, outings, preferredStart) {
@@ -772,10 +811,13 @@ export function harborRoutine(id: string, sessionSeed: number, book?: PassageBoo
     job('feed', -2.1, 8.85, 0);
     job('fish', 3.5, 8.91, 0);
   }
-  const entry = measurePath([inside, apron]);
   if (id === 'merchant') {
-    rig.path = measurePath([apron, point(-5.25, lane)]);
-    rig.camp = { duration: entry.total / speed + doorSettles * 2, apron, roadYaw: 0 };
+    // The merchant waves from random spots on the open lawn east of the sign:
+    // east of its feet and the flower bed, south of the verge fence end and the
+    // bush, short of the road at z 8 and the district road at x 18. The walk out
+    // passes in front of the sign, then enters the lawn at its south-west corner.
+    rig.camp = { roadYaw: 0, area: { left: 10.5, right: 17, back: 6.3, front: 7.5 },
+      approach: [inside, point(0, 6.55), point(0, 7.5), point(10.5, 7.5)] };
   }
   const restActions = { tasks: 'write', orders: 'write', warehouse: 'carry', research: 'inspect',
     processing: 'tinker', refining: 'inspect', mine: 'dig' };
@@ -914,24 +956,34 @@ export function harborRoutine(id: string, sessionSeed: number, book?: PassageBoo
   function merchant(second) {
     const { shift, morningEnd, eveningStart, blockDuration, blockCount, motionSeed } = schedule;
     if (second < shift.start || second >= shift.homeAt) return { door: 0 };
+    const { roadYaw } = rig.camp;
     if (second < morningEnd || second >= eveningStart) {
+      // Open from the doorway to today's first spot; pack up from the spot the last block ended on.
       const returning = second >= eveningStart;
+      const { path: route, duration, doorCloses } = returning ? schedule.closing : schedule.opening;
       const part = second - (returning ? eveningStart : shift.start);
-      const move = routeWalk(rig, doorSettles, returning ? entry.total : 0, returning ? 0 : entry.total);
-      const door = clamp(Math.min(part, rig.camp.duration - part) / doorSeconds, 0, 1);
-      const pose = stepPose(move, clamp(part, move.start, move.end), entry);
+      const move = returning ? routeWalk(rig, doorSettles, route.total, 0, roadYaw)
+        : routeWalk(rig, doorSettles, 0, route.total, undefined, roadYaw);
+      // Closing is the time reverse of opening: the door opens before the merchant
+      // reaches the doorway and closes behind them once they are inside.
+      const t = returning ? duration - part : part;
+      const door = Math.min(clamp(t / doorSeconds, 0, 1), clamp(1 - (t - doorCloses) / doorSeconds, 0, 1));
+      const pose = stepPose(move, clamp(part, move.start, move.end), route);
       return { door, pose };
     }
     const index = Math.min(blockCount - 1, Math.floor((second - morningEnd) / blockDuration));
     if (schedule.motionBlock !== index) {
       schedule.motionBlock = index;
-      schedule.motion = buildMerchantBlock(rig, schedule, randomForDay(motionSeed, 'merchant/motion', index));
+      schedule.motion = buildMerchantBlock(rig, schedule, randomForDay(motionSeed, 'merchant/motion', index), index);
     }
+    const { stroll: [walk], waves, from, to } = schedule.motion;
     const part = second - morningEnd - index * blockDuration;
-    const step = intervalAt(schedule.motion.stroll, part, 'start', 'end');
-    const wave = intervalAt(schedule.motion.waves, part, 'start', 'end');
-    const pose = step ? stepPose(step, part, rig.path) : wave
-      ? standing(apron, 'wave', (part - wave.start) / (wave.end - wave.start)) : standing(apron);
+    const wave = intervalAt(waves, part, 'start', 'end');
+    // Each stand on a spot is one waving spell. Between gestures the progress
+    // stays at 0, the idle pose, so the wish bubble stays hidden until the next
+    // walk and a tap still reads as waving.
+    const pose = part >= walk.start && part < walk.end ? stepPose(walk, part, walk.path)
+      : standing(part < walk.start ? from : to, 'wave', wave ? (part - wave.start) / (wave.end - wave.start) : 0);
     return { door: 0, pose };
   }
   function indoor(second) {

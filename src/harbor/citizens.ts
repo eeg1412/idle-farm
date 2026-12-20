@@ -123,7 +123,20 @@ export function citizen(id:string,gender:string){
   body.add(raincoat)
   head.add(hood)
   const inspect=inspectionMotion(body,head,left,right)
-  function pose(t:number,stride:number,amount:number,rain:boolean,inspection?:Inspection){
+  // A greeting wave over one gesture: raise the right hand above the shoulder,
+  // sway it side to side twice, then lower it. Both ends match the idle pose.
+  function wave(p:number){
+    const weight=T.MathUtils.smoothstep(p,0,.2)*(1-T.MathUtils.smoothstep(p,.8,1))
+    if(!weight)return
+    const sway=Math.sin(T.MathUtils.clamp((p-.15)/.7,0,1)*2*tau)
+    body.rotation.z+=.045*weight
+    head.rotation.x-=.07*weight
+    head.rotation.y*=1-.6*weight
+    right.rotation.x-=2.45*weight
+    right.rotation.z+=(.34+.28*sway-right.rotation.z)*weight
+  }
+  function pose(t:number,stride:number,amount:number,rain:boolean,inspection?:Inspection,
+                action='',progress=0){
     const walk=T.MathUtils.smoothstep(amount,0,1)
     const cycle=(stride/cycleLength)%1
     const swing=Math.cos(tau*cycle)*walk
@@ -137,6 +150,7 @@ export function citizen(id:string,gender:string){
     left.rotation.set(.163*swing,0,-.019)
     right.rotation.set(-.163*swing,0,.019)
     inspect.pose(inspection)
+    if(action==='wave')wave(progress)
     if(rain!==hood.visible){
       geometry.setDrawRange(0,rain?geometry.userData.rainCount:Infinity)
       raincoat.visible=hood.visible=rain

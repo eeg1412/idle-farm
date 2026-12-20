@@ -158,7 +158,7 @@ export function townspeople(sites:readonly (readonly [string,number,number])[],b
    p.activity=pose.rest?'':pose.action
    p.node.position.set(x,pose.y,z)
    p.node.rotation.y=pose.yaw
-   actor(p).pose(time,pose.stride,pose.walk,outside&&rainwear,pose.inspection)
+   actor(p).pose(time,pose.stride,pose.walk,outside&&rainwear,pose.inspection,pose.action,pose.progress)
   }
   return moving
  }
