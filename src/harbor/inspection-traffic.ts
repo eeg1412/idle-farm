@@ -58,8 +58,14 @@ function buildGrid() {
   return grid
 }
 
-// Built once on the first route request, independent of camera and fleet.
+// Independent of camera and fleet. A route can still build it on demand.
 let grid:Grid | undefined
+export function prepareInspectionGrid() {
+  if (grid) return false
+  grid = buildGrid()
+  return true
+}
+
 export function safeStop(x:number, z:number):boolean {
   const boxes = (grid ??= buildGrid()).get(bucket(x))?.get(bucket(z))
   if (boxes) for (const b of boxes) {

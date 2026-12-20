@@ -405,7 +405,7 @@ test('cached surfaces receive the lantern and every active flash without baking 
   backdrop.live(lantern,carrier)
   function draw(active) {
     passes.length = 0
-    backdrop.prepare(camera,0,1,0,0,0)
+    backdrop.prepare(camera,0,1,0,0,0,[0,-1,0],0)
     backdrop.draw(camera,100,0,0,bg,'traffic',16,lantern,active)
     return passes.at(-1).uniforms
   }

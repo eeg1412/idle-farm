@@ -1,84 +1,26 @@
 import * as T from 'three'
 import {haloBackdrop} from './lamp-halo'
-import {visitCapacity} from './parking-visits'
+import {LocalLightPass} from './local-light-pass'
+import {captureSunResponse,prepareSunReceivers,releaseSunReceivers} from './sun-response'
+import {SunShadow,pixelShift,type ShadowMotion} from './sun-shadow'
+import {composite,liveLights,seedShadow,vertexShader} from './backdrop-shaders'
 
-// The miner and every visiting party may illuminate the cache simultaneously.
-const liveLights=1+visitCapacity
-
-// Orthographic translation changes every point's screen position and depth
-// by the same amount. Keep a small border so dragging is normally a UV shift.
-// All buffers stay on the GPU. The depth channel lets moving parts go behind
-// fences, glass frames, trees and individual studs without a second depth pass.
-const vertexShader=`
-varying vec2 st;
-void main(){
- st=uv;
- gl_Position=vec4(position.xy,0.,1.);
-}`
-const composite=`
-#include <packing>
-varying vec2 st;
-uniform sampler2D colorMap,depthMap,sunMap,combined;
-uniform vec4 rect;
-uniform mat4 toSun;
-uniform float depthOffset,shadowStrength;
-uniform vec3 cacheSpan;
-uniform int liveLightCount;
-uniform vec4 positionRadius[${liveLights}],colorDecay[${liveLights}];
-float extraShadow(vec2 uv,float z){
- float d=unpackRGBAToDepth(texture2D(combined,uv));
- if(d>=z-.00014)return 0.;
- float baked=unpackRGBAToDepth(texture2D(sunMap,uv));
- return step(d+.000035,baked)*smoothstep(z-.00042,z+.0001,baked);
-}
-void main(){
- vec2 uv=rect.xy+st*rect.zw;
- float depth=texture2D(depthMap,uv).r;
- vec3 rgb=texture2D(colorMap,uv).rgb;
- gl_FragDepth=depth>=1.?1.:clamp(depth+depthOffset,0.,1.);
- if(depth<1.&&shadowStrength>0.){
-  vec3 p=(toSun*vec4(vec3(uv,depth)*2.-1.,1.)).xyz;
-  if(all(greaterThan(p,vec3(0.)))&&all(lessThan(p,vec3(1.)))){
-   vec2 t=.54/vec2(textureSize(combined,0));
-   float cover=extraShadow(p.xy+t,p.z)+extraShadow(p.xy-t,p.z)
-     +extraShadow(p.xy+vec2(t.x,-t.y),p.z)+extraShadow(p.xy+vec2(-t.x,t.y),p.z);
-   rgb*=1.-cover*.25*shadowStrength;
-  }
+// Motion is only a scheduling hint for sun shadows. Even a stationary
+// crop, vehicle or placement depth prepass can occlude the street lamps.
+function writesDepth(node:T.Object3D):boolean {
+ if(!node.visible)return false
+ const material=(node as T.Mesh).material
+ if(material&&(node as T.InstancedMesh).count!==0){
+  if(Array.isArray(material)){
+   if(material.some(m=>m.visible&&m.depthWrite))return true
+  }else if(material.visible&&material.depthWrite)return true
  }
- // As for the miner's lantern, both positions use the padded cache,
- // before the live view's depth shift. Use the original surface colour
- // for every light so overlapping flashes add independently.
- vec3 base=rgb;
- for(int i=0;i<liveLightCount;i++){
-  vec4 source=positionRadius[i];
-  vec3 toLight=(source.xyz-vec3(uv,depth))*cacheSpan;
-  vec3 dx=dFdx(toLight),dy=dFdy(toLight);
-  float d=length(toLight);
-  if(depth<1.&&d<source.w){
-   vec3 normal=normalize(cross(dx,dy));
-   float cosine=max(dot(normal,toLight),0.)/max(d,.0001);
-   float cutoff=1.-pow(d/source.w,4.);
-   float attenuation=cutoff*cutoff/max(pow(d,colorDecay[i].w),.01);
-   vec3 paint=mix(base,sqrt(base),.55);
-   rgb+=paint*colorDecay[i].rgb*(cosine*attenuation/3.14159265);
-  }
- }
- gl_FragColor=vec4(rgb,1.);
- #include <colorspace_fragment>
-}`
-
-// Align a view to a world-anchored grid in its own image plane. Moving
-// along these axes preserves depth and the direction of the sun.
-function pixelShift(position:T.Vector3,axis:T.Vector3,pitch:number){
- const offset=position.dot(axis)
- return Math.round(offset/pitch)*pitch-offset
+ for(const child of node.children)if(writesDepth(child))return true
+ return false
 }
-const sunDirection=new T.Vector3(-110,136,46)
-const sunX=new T.Vector3(0,1,0).cross(sunDirection).normalize()
-const sunY=sunDirection.clone().cross(sunX).normalize()
-type ShadowMotion='idle'|'adaptive'|'traffic'
 
 export class Backdrop {
+ private localLights=new LocalLightPass()
  private target?:T.WebGLRenderTarget
  private camera=new T.OrthographicCamera()
  private aligned=new T.OrthographicCamera()
@@ -87,27 +29,28 @@ export class Backdrop {
  private textureH=0
  private padX=0
  private padY=0
- private sun=new T.DirectionalLight().shadow
+ private readonly sun:SunShadow
+ private receiversDirty=true
+ get sunStrength(){return this.sun.strength}
  private uniforms={
+  lampMask:{value:null as T.Texture|null},useLampMask:{value:false},
   colorMap:{value:null as T.Texture|null},depthMap:{value:null as T.Texture|null},
-  sunMap:{value:null as T.Texture|null},combined:{value:null as T.Texture|null},
+  shadeMap:{value:null as T.Texture|null},combined:{value:null as T.Texture|null},
   rect:{value:new T.Vector4()},toSun:{value:new T.Matrix4()},
   liveLightCount:{value:0},cacheSpan:{value:new T.Vector3()},
   positionRadius:{value:new Float32Array(4*liveLights)},
   colorDecay:{value:new Float32Array(4*liveLights)},
-  depthOffset:{value:0},shadowStrength:{value:.55}
+  depthOffset:{value:0},sunlit:{value:false},sunRain:{value:0}
  }
  private layer=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
   vertexShader,fragmentShader:composite,uniforms:this.uniforms,shadowSide:T.FrontSide
  }))
  private delta=new T.Vector3()
  private lightPosition=new T.Vector3()
- private inverse=new T.Quaternion()
- private lastShadow=-Infinity
- private shadowHasTraffic=false
+ private rotation=new T.Quaternion()
  private night=-1
  private rain=-1
- private hour=-1
+ private goldenHour=-1
  private evening=-1
  private clean=false
  private disabled=false
@@ -127,26 +70,19 @@ export class Backdrop {
   this.r=r
   this.scene=scene
   this.light=light
+  this.sun=new SunShadow(light)
+  Object.assign(this.uniforms,this.sun.uniforms)
   this.watchShaders(r)
   this.layer.frustumCulled=false
   this.layer.renderOrder=-10000
   this.layer.castShadow=true
   this.layer.raycast=()=>{}
-  // Seed the live shadow buffer from baked light-space depth. Standard Three
-  // depth testing then merges actors and machinery, even under overhangs.
   this.layer.customDepthMaterial=new T.ShaderMaterial({
-    uniforms:{sunMap:this.uniforms.sunMap},vertexShader,
-    fragmentShader:`
-    #include <packing>
-    varying vec2 st;
-    uniform sampler2D sunMap;
-    void main(){
-      vec4 packedZ=texture2D(sunMap,st);
-      gl_FragDepth=unpackRGBAToDepth(packedZ);
-      gl_FragColor=packedZ;
-    }`
+   uniforms:{sunMap:{value:null}},vertexShader,fragmentShader:seedShadow
   })
-  this.layer.onBeforeRender=()=>{this.uniforms.combined.value=light.shadow.map?.texture??this.uniforms.sunMap.value}
+  this.layer.onBeforeRender=()=>{
+   this.uniforms.combined.value=light.shadow.map?.texture??this.sun.baked.map?.texture??null
+  }
   scene.add(this.staticRoot,this.dynamicRoot,this.layer)
  }
  // Some mobile drivers expose multisampled attachments but reject the
@@ -155,7 +91,7 @@ export class Backdrop {
   const previous=r.debug.onShaderError
   r.debug.onShaderError=(gl,program,vs,fs)=>{
    const source=gl.getShaderSource(fs)??''
-   if(source.includes('float extraShadow(')||source.includes('vec4 packedZ=')){
+   if(source.includes('float sunCover(')||source.includes('vec4 packedZ=')||source.includes('out highp vec4 harborShade;')){
     this.disabled=true
    }
    if(previous)previous(gl,program,vs,fs)
@@ -172,61 +108,89 @@ export class Backdrop {
  // The sun's shadow map size changed. The static sun shadow copies the new
  // size when the cache is next drawn; Three only allocates a missing map.
  resetShadows(){
-  this.sun.dispose();this.sun=new T.DirectionalLight().shadow
+  this.sun.reset()
   this.clean=false
  }
  // Free only the cache target. The next prepare() allocates it with the current
  // sample count and redraws the static pass; shadows and programs stay.
  resample(){
   this.target?.dispose();this.target=undefined
+  this.uniforms.colorMap.value=this.uniforms.shadeMap.value=this.uniforms.depthMap.value=null
   this.clean=false
  }
- fixed(...objects:T.Object3D[]){this.staticRoot.add(...objects)}
+ fixed(...objects:T.Object3D[]){
+  this.staticRoot.add(...objects)
+  this.layoutChanged()
+ }
+ layoutChanged(){
+  this.receiversDirty=true
+  this.invalidate()
+ }
  live(...objects:T.Object3D[]){this.dynamicRoot.add(...objects)}
+ // After the first presentation the static root is detached, the real
+ // lights and moving batches exist, and the default framebuffer is bound.
+ // r180 keys programs by output colour space even for an sRGB texture.
+ // Submit the opposite variant once, before the street lamps switch.
+ prepareOutputs(camera:T.OrthographicCamera){
+  const {r,scene,target,localLights}=this
+  if(localLights.captured){
+   r.compile(scene,camera)
+  }else{
+   localLights.prepare(r)
+   if(!target)return
+   // The existing cache supplies the offscreen colour space. compile()
+   // only links programs, so it never draws over the baked pixels.
+   try{
+    r.setRenderTarget(target)
+    r.compile(scene,camera)
+   }finally{
+    r.setRenderTarget(null)
+   }
+  }
+ }
  invalidate(){this.clean=false}
  restore(){
-  this.target?.dispose();this.target=undefined
-  this.sun.dispose();this.sun=new T.DirectionalLight().shadow
-  this.clean=false;this.disabled=false
+  this.localLights.dispose()
+  this.resample()
+  this.sun.reset()
+  this.disabled=false
  }
  private allocate(){
   const {width:w,height:h}=this.r.domElement
-  if(this.target&&w===this.textureW&&h===this.textureH)return
+  const samples=this.multisample?Math.min(4,this.r.capabilities.maxSamples):0
+  if(this.target&&this.target.samples===samples&&w===this.textureW&&h===this.textureH)return
   this.textureW=w;this.textureH=h
   const cap=this.r.capabilities.maxTextureSize
   this.padX=Math.max(0,Math.min(Math.round(w*.15),Math.floor((cap-w)/2)))
   this.padY=Math.max(0,Math.min(Math.round(h*.093),Math.floor((cap-h)/2)))
   const width=w+2*this.padX,height=h+2*this.padY
-  this.target?.dispose()
-  this.target=new T.WebGLRenderTarget(width,height,{
-   colorSpace:T.SRGBColorSpace,depthTexture:new T.DepthTexture(width,height,T.UnsignedIntType),
-   samples:this.multisample?Math.min(4,this.r.capabilities.maxSamples):0,generateMipmaps:false
-  })
-  this.r.setRenderTarget(this.target)
-  const gl=this.r.getContext()
-  const ok=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE
-  this.r.setRenderTarget(null)
-  if(!ok){
-    this.disabled=true;this.target.dispose();this.target=undefined
-    return
+  this.resample()
+  // Keep both endpoints resident overnight. Sunrise changes the captured
+  // lighting without reallocating the framebuffer or synchronizing with GL.
+  let complete=false
+  try{
+   this.target=new T.WebGLRenderTarget(width,height,{
+    count:2,colorSpace:T.SRGBColorSpace,depthTexture:new T.DepthTexture(width,height,T.UnsignedIntType),
+    samples,generateMipmaps:false
+   })
+   this.r.setRenderTarget(this.target)
+   const gl=this.r.getContext()
+   complete=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE
+  }catch(error){
+   console.error(error)
+  }finally{
+   this.r.setRenderTarget(null)
   }
+  if(!complete||!this.target)return this.disableCache()
   this.uniforms.colorMap.value=this.target.texture
+  this.uniforms.shadeMap.value=this.target.textures[1]
   this.uniforms.depthMap.value=this.target.depthTexture
-  this.clean=false
- }
- private aim(cx:number,cz:number,extent:number){
-  const light=this.light
-  const s=light.shadow
-  // Keep static shadow samples on the same studs across cache rebuilds.
-  const center=light.target.position.set(cx,0,cz)
-  center.addScaledVector(sunX,pixelShift(center,sunX,2*extent/s.mapSize.x))
-  center.addScaledVector(sunY,pixelShift(center,sunY,2*extent/s.mapSize.y))
-  light.position.copy(center).add(sunDirection)
-  Object.assign(s.camera,{left:-extent,right:extent,bottom:-extent,top:extent,near:.5,far:345})
-  s.camera.updateProjectionMatrix()
  }
  // null means the previous color, depth and static-shadow buffers remain valid.
- prepare(c:T.OrthographicCamera,angle:number,n:number,rain:number,hour:number,evening:number){
+ prepare(c:T.OrthographicCamera,angle:number,n:number,rain:number,goldenHour:number,evening:number,
+         direction:readonly number[],strength:number){
+  // The composite follows the weather even while reusing the colour cache.
+  this.uniforms.sunRain.value=rain
   if(!this.disabled)this.allocate()
   // Never switch between display-space blending and linear offscreen
   // blending during a gesture. Keep the identical sRGB target, projection
@@ -234,25 +198,28 @@ export class Backdrop {
   const changing=this.lastZoom!==0&&(this.lastZoom!==c.right||angle!==this.lastAngle)
   this.lastZoom=c.right;this.lastAngle=angle
   if(changing)this.clean=false
+  if(this.sun.sample(direction,strength))this.clean=false
   if(this.disabled){
    this.clean=false
+   this.sun.orient(c,strength)
    return c
   }
   if(Math.abs(n-this.night)>.007||Math.abs(rain-this.rain)>.022||
-     Math.abs(hour-this.hour)>.01||Math.abs(evening-this.evening)>.01)this.clean=false
+     Math.abs(goldenHour-this.goldenHour)>.01||Math.abs(evening-this.evening)>.01)this.clean=false
   const w=this.textureW,h=this.textureH,tw=this.target!.width,th=this.target!.height
   // The color cache is filtered, depth is nearest. A fractional cache
   // offset blends adjacent colors while testing just one of their depths.
   // Snap BOTH layers to physical pixels, leaving input and zoom continuous.
   const live=this.aligned.copy(c)
   const pitchX=2*c.right/w,pitchY=2*c.top/h
+  if(this.clean&&strength>0&&this.sun.moved(c,pitchX,pitchY))this.clean=false
   const axis=this.axis.setFromMatrixColumn(c.matrixWorld,0)
   live.position.addScaledVector(axis,pixelShift(c.position,axis,pitchX))
   axis.setFromMatrixColumn(c.matrixWorld,1)
   live.position.addScaledVector(axis,pixelShift(c.position,axis,pitchY))
   live.updateMatrixWorld(true)
   this.delta.subVectors(live.position,this.camera.position)
-  const shift=this.delta.applyQuaternion(this.inverse.copy(this.camera.quaternion).invert())
+  const shift=this.delta.applyQuaternion(this.rotation.copy(this.camera.quaternion).invert())
   let x=Math.round(shift.x/pitchX),y=Math.round(shift.y/pitchY)
   if(Math.abs(x)>this.padX-1||Math.abs(y)>this.padY-1)this.clean=false
   // Zoom frames only shade the visible rectangle. Its border is undefined,
@@ -267,7 +234,8 @@ export class Backdrop {
    v.left=c.left*tw/w;v.right=c.right*tw/w
    v.top=c.top*th/h;v.bottom=c.bottom*th/h
    v.updateProjectionMatrix();v.updateMatrixWorld(true)
-   this.night=n;this.rain=rain;this.hour=hour;this.evening=evening
+   this.sun.orient(v,strength)
+   this.night=n;this.rain=rain;this.goldenHour=goldenHour;this.evening=evening
    x=y=shift.z=0
   }
   this.uniforms.depthOffset.value=shift.z/(c.far-c.near)
@@ -284,6 +252,34 @@ export class Backdrop {
   // especially visible when a shadow refresh precedes a cached frame.
   if(shadows&&T.REVISION==='180')r.info.render.frame++
  }
+ // Use the final, pixel-aligned view. Its depth contains both the cached
+ // buildings and the current pose of every car, pedestrian and moving rig.
+ private present(camera:T.OrthographicCamera,collect?:(pass:LocalLightPass)=>void){
+  const u=this.uniforms
+  u.useLampMask.value=false
+  u.lampMask.value=null
+  if(!collect){
+   this.localLights.releaseTarget()
+   this.renderPass(camera)
+   return
+  }
+  this.localLights.begin(camera)
+  collect(this.localLights)
+  // If all depth comes from the backdrop, light it once before drawing
+  // translucent effects. Otherwise the final frame is the only complete
+  // source of depth, including moving occluders and their receiving faces.
+  if(!this.disabled&&this.target&&this.localLights.active&&!u.liveLightCount.value&&
+     !u.sunlit.value&&!writesDepth(this.dynamicRoot)){
+   const mask=this.localLights.staticMask(this.r,this.target,u.rect.value,u.depthOffset.value)
+   if(mask){
+    u.lampMask.value=mask
+    u.useLampMask.value=true
+    this.renderPass(camera)
+    return
+   }
+  }
+  this.localLights.render(this.r,()=>this.renderPass(camera))
+ }
  private addLiveLight(light:T.PointLight){
   if(!light.visible||light.intensity<=0||light.distance<=0)return
   const u=this.uniforms,offset=4*u.liveLightCount.value++
@@ -296,68 +292,81 @@ export class Backdrop {
   c[offset+2]=light.color.b*light.intensity
   c[offset+3]=light.decay
  }
- draw(c:T.OrthographicCamera,now:number,cx:number,cz:number,bg:T.Color,motion:ShadowMotion,frameTime:number,
-      lantern?:T.PointLight,flashes?:readonly T.PointLight[]){
+ private drawDirect(camera:T.OrthographicCamera,bg:T.Color,collect?:(pass:LocalLightPass)=>void){
   const {r,scene,light,layer}=this
-  this.uniforms.liveLightCount.value=0
-  if(!this.clean){
-   scene.background=bg
-   const v=this.disabled?c:this.camera
-   this.aim(cx,cz,Math.ceil(Math.max(v.right,v.top)*1.54)+12)
-   layer.visible=false
-   if(!this.staticRoot.parent)scene.add(this.staticRoot)
-   this.dynamicRoot.visible=this.disabled
-   r.shadowMap.needsUpdate=true
-   if(this.disabled){haloBackdrop();this.renderPass(c);return}
-   const dynamic=light.shadow
-   this.sun.camera.copy(dynamic.camera)
-   this.sun.mapSize.copy(dynamic.mapSize)
-   this.sun.bias=dynamic.bias;this.sun.normalBias=dynamic.normalBias;this.sun.radius=dynamic.radius
-   light.shadow=this.sun
-   try{
-    r.setRenderTarget(this.target!)
-    this.renderPass(v)
-   }finally{
-    r.setRenderTarget(null)
-    light.shadow=dynamic
-   }
-   this.uniforms.sunMap.value=this.sun.map!.texture
-   this.uniforms.toSun.value.copy(this.sun.matrix).multiply(v.matrixWorld).multiply(v.projectionMatrixInverse)
-   const inv=v.projectionMatrixInverse.elements
-   this.uniforms.cacheSpan.value.set(2*inv[0],2*inv[5],2*inv[10])
+  haloBackdrop()
+  layer.visible=false
+  scene.background=bg
+  if(!this.staticRoot.parent)scene.add(this.staticRoot)
+  r.shadowMap.needsUpdate=this.sun.strength>0||!light.shadow.map
+  this.present(camera,collect)
+ }
+ private disableCache(){
+  this.disabled=true
+  releaseSunReceivers(this.staticRoot)
+  this.receiversDirty=true
+  this.resample()
+  this.sun.reset()
+ }
+ private bake(bg:T.Color){
+  const {r,scene,light,layer,camera:v,sun}=this
+  this.localLights.invalidate()
+  scene.background=bg
+  layer.visible=false
+  if(!this.staticRoot.parent)scene.add(this.staticRoot)
+  const day=sun.strength>0
+  // Register the same material programs on the first bake, even at night.
+  // Only captureSunResponse and the composite's sunlit flag switch at dawn.
+  if(this.receiversDirty){
+   prepareSunReceivers(this.staticRoot)
+   this.receiversDirty=false
+  }
+  this.dynamicRoot.visible=false
+  const dynamic=sun.beginBake()
+  r.shadowMap.needsUpdate=day||!sun.baked.map
+  try{
+   r.setRenderTarget(this.target!)
+   captureSunResponse.value=day
+   this.renderPass(v)
+  }finally{
+   captureSunResponse.value=false
+   light.shadow=dynamic
    this.staticRoot.removeFromParent()
    this.dynamicRoot.visible=true
-   this.lastShadow=-Infinity
-   this.clean=true
+   r.setRenderTarget(null)
+  }
+  if(this.disabled)return
+  const seed=layer.customDepthMaterial as T.ShaderMaterial
+  seed.uniforms.sunMap.value=sun.baked.map!.texture
+  this.uniforms.toSun.value.copy(sun.baked.matrix).multiply(v.matrixWorld).multiply(v.projectionMatrixInverse)
+  const inv=v.projectionMatrixInverse.elements
+  this.uniforms.cacheSpan.value.set(2*inv[0],2*inv[5],2*inv[10])
+  this.clean=true
+ }
+ draw(c:T.OrthographicCamera,now:number,cx:number,cz:number,bg:T.Color,motion:ShadowMotion,frameTime:number,
+      lantern?:T.PointLight,flashes?:readonly T.PointLight[],collect?:(pass:LocalLightPass)=>void){
+  const {r,scene,layer}=this
+  this.uniforms.liveLightCount.value=0
+  if(!this.clean){
+   this.sun.aim(cx,cz)
+   if(this.disabled)return this.drawDirect(c,bg,collect)
+   this.bake(bg)
+   if(this.disabled){
+    this.disableCache()
+    return this.drawDirect(c,bg,collect)
+   }
   }
   layer.visible=true
   scene.background=null
   if(lantern)this.addLiveLight(lantern)
   if(flashes)for(let i=0;i<flashes.length;i++)this.addLiveLight(flashes[i])
-  this.uniforms.shadowStrength.value=motion==='idle'?0:(.55-.2*this.night)*(1-.32*this.rain)
-  // At cruising speed a car travels over a stud between adaptive updates.
-  // Use this frame's transforms for its shadow, then clear the last car
-  // from the combined map once, even if only static scenery remains.
-  const traffic=motion==='traffic'
-  const cadence=T.MathUtils.clamp(frameTime*3.5,55,112)
-  if(traffic||this.shadowHasTraffic||!Number.isFinite(this.lastShadow)||
-     (motion==='adaptive'&&now-this.lastShadow>=cadence)){
-   r.shadowMap.needsUpdate=true
-   this.lastShadow=now
-   this.shadowHasTraffic=traffic
-  }
+  this.uniforms.sunlit.value=this.sun.strength>0
+  r.shadowMap.needsUpdate=this.sun.updateDue(now,motion,frameTime)
   haloBackdrop(this.target,this.uniforms.rect.value,this.uniforms.depthOffset.value)
-  this.renderPass(this.aligned)
+  this.present(this.aligned,collect)
   if(this.disabled){
-   haloBackdrop()
-   this.clean=false
-   layer.visible=false
-   scene.background=bg
-   scene.add(this.staticRoot)
-   r.shadowMap.needsUpdate=true
-   this.renderPass(c)
-   this.target?.dispose();this.target=undefined
-   this.sun.dispose()
+   this.disableCache()
+   this.drawDirect(c,bg,collect)
   }
  }
 }

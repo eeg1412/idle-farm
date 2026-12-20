@@ -1,4 +1,4 @@
-import { Group } from 'three'
+import { Group, type Vector3 } from 'three'
 import crops from '../content/harbor-crops.json' with { type: 'json' }
 import { cropDecorations } from '../game/crop-decorations.ts'
 import { farmDecorKind } from '../game/harbor.ts'
@@ -257,11 +257,17 @@ export function decorationModel(kind: string, joins = 0, choice: DecorationChoic
   const model = k.build()
   model.position.y = -.4
   root.add(model)
-  if (kind === 'tent') tentLight(model)
-  if (kind === 'lamp') for (const x of lampSockets) {
+  let lights: Vector3[] | undefined
+  if (kind === 'tent') lights = [tentLight(model, view)]
+  if (kind === 'lamp') lights = lampSockets.map(x => {
     const glass = new Kit()
     glass.box(x, 4.64, 0, .87, 1.01, .87, 0xffe785)
-    lawnLamp(model, glass, x, .43, 0)
+    return lawnLamp(model, glass, view)
+  })
+  if (lights && view !== 'card') {
+    model.updateMatrix()
+    for (const light of lights) light.applyMatrix4(model.matrix)
+    root.userData.lawnLights = { anchors: lights, radius: kind === 'tent' ? 1.7 : 8 }
   }
   return { root, dispose: () => release(root) }
 }

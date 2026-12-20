@@ -417,7 +417,7 @@ function gulls() {
       }
     }
   })
-  const root=k.build(false),mesh=root.children[0] as T.InstancedMesh
+  const root=k.build(),mesh=root.children[0] as T.InstancedMesh
   const local=frames.map((_,i)=>{
     const matrix=new T.Matrix4()
     mesh.getMatrixAt(i,matrix)
@@ -438,7 +438,7 @@ function gulls() {
 // Test the halo at the emitter's real depth. Moving it toward the camera
 // would paint over the shade, its bracket and any foreground rails.
 const quad=new T.PlaneGeometry(2,2)
-function lamplight(points:Light[],ground:boolean) {
+function lamplight(points:Light[]) {
   const mat=new T.ShaderMaterial({
     transparent:true,depthWrite:false,blending:T.AdditiveBlending,
     uniforms:{strength:{value:0}},
@@ -448,9 +448,7 @@ function lamplight(points:Light[],ground:boolean) {
         p=position.xy;
         vec4 center=modelViewMatrix*instanceMatrix[3];
         float radius=instanceMatrix[0].x;
-        ${ground
-          ? 'center+=modelViewMatrix*vec4(p.x*radius,0.,-p.y*radius,0.);'
-          : 'center.xy+=p*radius;'}
+        center.xy+=p*radius;
         gl_Position=projectionMatrix*center;
       }`,
     fragmentShader:`
@@ -463,9 +461,7 @@ function lamplight(points:Light[],ground:boolean) {
   })
   const mesh=new T.InstancedMesh(quad,mat,points.length)
   points.forEach(([x,y,z,r],i)=>{
-    const radius=ground?3.22:r
-    mesh.setMatrixAt(i,new T.Matrix4().makeScale(radius,radius,radius)
-      .setPosition(x,ground ? .218 : y,z))
+    mesh.setMatrixAt(i,new T.Matrix4().makeScale(r,r,r).setPosition(x,y,z))
   })
   return mesh
 }
@@ -481,8 +477,7 @@ export function town() {
   parks(greenery,lenses,lights,mainland.plant)
   docks(env,dockDots,lenses,lights)
   root.add(mainland.root)
-  const glow=lamplight(lights,false)
-  const pools=lamplight(lights.filter(p=>p[2]<30),true)
+  const glow=lamplight(lights)
   const glass=lenses.build(false)
   const lit=new T.MeshPhongMaterial({color:0xffffff,emissive:0xffae32,shininess:45})
   for(const o of glass.children) (o as T.InstancedMesh).material=lit
@@ -493,17 +488,17 @@ export function town() {
   const water=new T.Group(),wetMeshes:T.Object3D[]=[]
   root.traverse(node=>{if(node.userData.water)wetMeshes.push(node)})
   for(const mesh of wetMeshes)water.attach(mesh)
-  moving.add(water)
-  moving.add(glow,pools)
+  moving.add(water,glow)
   const boats=flotilla(),buoys=floats(),birds=gulls(),sea=new T.Group()
   sea.add(boats.root,buoys,birds.root)
   moving.add(sea)
+  let light=0
   function tick(t:number,night:number,rain:number) {
-    const wind=1+rain*.95,light=Math.min(1,night*1.42+rain*.14)
+    const wind=1+rain*.95
+    light=Math.min(1,night*1.42+rain*.14)
     lit.emissiveIntensity=.24+light*1.19
     glow.material.uniforms.strength.value=light*.92
-    pools.material.uniforms.strength.value=light*.55
-    pools.visible=glow.visible=light>.01
+    glow.visible=light>.01
     if(!sea.visible)return
     boats.tick(t,wind)
     buoys.position.y=-1.4+.115*wind*Math.cos(1.77*t)
@@ -523,5 +518,6 @@ export function town() {
     }
     return mainland.update(...args)
   }
-  return {root,moving,tick,view,parking:mainland.parking}
+  return {root,moving,tick,view,lights,get seaVisible(){return sea.visible},
+    get lightPower(){return glow.visible?light:0},parking:mainland.parking}
 }

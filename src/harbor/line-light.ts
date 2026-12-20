@@ -44,32 +44,12 @@ signFace.onBeforeCompile = shader => {
     `)
 }
 
-// Decorative lanterns cast a soft pool onto the lawn. No
-// camera-facing light planes pass through the lamp bracket or the post.
-const quad = new T.PlaneGeometry(2, 2)
-const pool = new T.ShaderMaterial({
-  transparent: true, depthWrite: false, blending: T.AdditiveBlending,
-  uniforms: { strength },
-  vertexShader: `
-    varying vec2 p;
-    void main() {
-      p = position.xy;
-      gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.);
-    }`,
-  fragmentShader: `
-    varying vec2 p;
-    uniform float strength;
-    void main() {
-      float fade = 1. - smoothstep(.02, 1., dot(p,p));
-      gl_FragColor = vec4(1., .56, .19, .25 * fade * fade * strength);
-    }`,
-})
+export const lawnPower = (night:number) => T.MathUtils.smoothstep(night,0,.85)
 
 export function lightLines(night: number) {
-  strength.value = T.MathUtils.smoothstep(night, 0, .85)
+  strength.value = lawnPower(night)
   lens.emissiveIntensity = workLens.emissiveIntensity = 1.06 * strength.value
   setHaloPower(strength.value)
-  pool.visible = strength.value > 0
 }
 
 function addLens(root:T.Group, glass:Kit, material=lens) {
@@ -86,15 +66,12 @@ export function signLamp(root: T.Group, face: Kit, glass: Kit, view?: LampView) 
   addLens(root, glass, view === 'card' ? daylightLens : lens).name = 'line-sign-lamp'
 }
 
-export function lawnLamp(root:T.Group, glass:Kit, x:number, y:number, z:number, radius?:number) {
-  addLens(root,glass)
-  const light = new T.InstancedMesh(quad, pool, 1)
-  light.raycast = () => {}
-  const m = new T.Matrix4().makeRotationX(-Math.PI / 2)
-  // Low camping lamps use a round pool. The street lamp keeps its longer throw.
-  light.setMatrixAt(0, m.scale(new T.Vector3(radius ?? 1.95, radius ?? 2.75, 1)).setPosition(x,y,z))
-  light.setColorAt(0, new T.Color(1,1,1))
-  root.add(light)
+export function lawnLamp(model:T.Group, glass:Kit, view:LampView) {
+  const bulb = addLens(model, glass, view === 'card' ? daylightLens : lens)
+  // Each socket has one centred glass instance in model space.
+  const matrix = new T.Matrix4()
+  bulb.getMatrixAt(0,matrix)
+  return new T.Vector3().setFromMatrixPosition(matrix)
 }
 
 // One anchor per rig (the midpoint for parking). Batches pass it as an

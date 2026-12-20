@@ -105,12 +105,20 @@ export class CardRig {
   const refit=repack||this.elevation!==map.elevation
   const moving=this.changed(this.assembly.moving),crops=this.changed(this.crops)
   const badges=this.badgesChanged()
-  const shadow=this.shadow??=map.light.shadow.clone()
-  shadow.mapSize.setScalar(Math.min(256,map.light.shadow.mapSize.x))
-  const pitch=map.light.shadow.camera.right*shadow.mapSize.x/map.light.shadow.mapSize.x
-  const recast=this.invalid||refit||changed||crops.cast||moving.cast||!shadow.map||
-   !this.direction.equals(direction)||shadow.camera.right!==Math.max(2*this.extent,pitch)
-  if(!recast&&!moving.draw&&!crops.draw&&!badges&&!particles&&!this.water&&lighting===this.lighting)return
+  const source=map.light.shadow
+  const shadow=this.shadow??=source.clone()
+  shadow.mapSize.setScalar(Math.min(256,source.mapSize.x))
+  const pitch=source.camera.right*shadow.mapSize.x/source.mapSize.x
+  // Keep drawing the production animation at night. Its dormant sun map
+  // only needs initialization, then a fresh cast as daylight returns.
+  const recast=this.invalid||!shadow.map||source.intensity>0&&(
+   shadow.intensity===0||refit||changed||crops.cast||moving.cast||
+   !shadow.camera.up.equals(source.camera.up)||shadow.camera.near!==source.camera.near||shadow.camera.far!==source.camera.far||
+   !this.direction.equals(direction)||shadow.camera.right!==Math.max(2*this.extent,pitch))
+  if(!recast&&!refit&&!changed&&!moving.draw&&!crops.draw&&!badges&&!particles&&!this.water&&lighting===this.lighting&&
+     shadow.intensity===source.intensity&&shadow.radius===source.radius)return
+  shadow.intensity=source.intensity
+  shadow.radius=source.radius
   this.lighting=lighting
   this.direction.copy(direction)
   // Keep the live orthographic elevation and boom length. Local +Z is the
@@ -150,7 +158,8 @@ export class CardRig {
   camera.updateProjectionMatrix()
   if(recast){
    const span=Math.max(2*extent,pitch)
-   Object.assign(shadow.camera,{left:-span,right:span,bottom:-span,top:span})
+   shadow.camera.up.copy(source.camera.up)
+   Object.assign(shadow.camera,{left:-span,right:span,bottom:-span,top:span,near:source.camera.near,far:source.camera.far})
    shadow.camera.updateProjectionMatrix()
   }
   return {shadow,recast}

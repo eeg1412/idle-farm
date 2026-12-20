@@ -1,6 +1,6 @@
 import { district,sections } from '../game/harbor-land.ts'
 import { townWalkways } from './inspection-town.ts'
-import { safeDeparture,safeStop } from './inspection-traffic.ts'
+import { prepareInspectionGrid,safeDeparture,safeStop } from './inspection-traffic.ts'
 import { boardOffset,grassBounds,plotColumns,plotRows,plotWidth,vergeWidth } from './plot-grid.ts'
 import { crosswalks,crosswalkTop,type Crosswalk } from './production-roads.ts'
 import { crossings } from './traffic-network.ts'
@@ -129,6 +129,12 @@ function walkways(){
 }
 
 let graph:ReturnType<typeof walkways>
+export function prepareInspectionPaths(){
+  // walkways calls safeStop for each new junction. Give its grid a separate frame.
+  if(graph||prepareInspectionGrid())return
+  graph=walkways()
+}
+
 // A visitor starts partway along a verge or seam. Offer only its immediate
 // neighbours so the trip can head directly toward the selected destination.
 export function inspectionAccess(x:number,z:number,axis:'x'|'z'):Stop[]{

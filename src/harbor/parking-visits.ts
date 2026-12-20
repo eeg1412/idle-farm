@@ -3,7 +3,8 @@ import { detailLevel, release } from './bricks'
 import { illuminate } from './line-light'
 import { parkingBeam } from './parking-beam'
 import { parkingLamp } from './parking-lot'
-import { nextDriveTime, parkingDrive } from './parking-drive'
+import { nextDriveTime, parkingDrive, prepareParkingTraffic } from './parking-drive'
+import { prepareInspectionPaths } from './inspection-paths'
 import { carCount, trafficCar } from './traffic-cars'
 import { visitorModel } from './visitor-model'
 import { visitorWalk } from './visitor-walk'
@@ -377,6 +378,9 @@ export class ParkingVisits {
     if (!this.stops.size && !this.active.length) return false
     const remaining = 23*3600-second
     const open = second>=6*3600 && remaining>0
+    // Prepare one static index per closed tick. Timed paths and bookings
+    // still use the actual departure time, even if we open on the first tick.
+    if (!open && this.stops.size && !prepareParkingTraffic()) prepareInspectionPaths()
     if (this.far!==(scale<10)) {
       this.far = scale<10
       for (const v of this.active) if (v.car) detailLevel(v.car.root,this.far)

@@ -1,0 +1,143 @@
+import * as T from 'three'
+
+export type ShadowMotion='idle'|'adaptive'|'traffic'
+
+// Snap a camera in its own image plane, preserving depth and direction.
+export function pixelShift(position:T.Vector3,axis:T.Vector3,pitch:number){
+ const offset=position.dot(axis)
+ return Math.round(offset/pitch)*pitch-offset
+}
+
+const worldUp=new T.Vector3(0,1,0)
+// Use the shadow camera's margin as the reference caster height.
+const shadowMargin=12
+const maxSunChord=2*Math.sin(.007/2)
+
+export class SunShadow {
+ strength=-1
+ baked:T.DirectionalLightShadow=new T.DirectionalLight().shadow
+ readonly uniforms={shadowDepthScale:{value:1},shadowPlaneScale:{value:1}}
+ private light:T.DirectionalLight
+ private sunDirection=worldUp.clone()
+ private sampledSun=new T.Vector3()
+ private sunX=new T.Vector3(1,0,0)
+ private sunY=new T.Vector3(0,0,-1)
+ private rotation=new T.Quaternion()
+ private sunDistance=181
+ private lastShadow=-Infinity
+ private lastMotion:ShadowMotion='idle'
+
+ constructor(light:T.DirectionalLight){
+  this.light=light
+ }
+
+ // Keep the last baked direction until the same view can be relit in full.
+ sample(direction:readonly number[],strength:number):boolean{
+  if(strength>0)this.sampledSun.fromArray(direction).normalize()
+  return (strength>0)!==(this.strength>0)||Math.abs(strength-this.strength)>.007
+ }
+
+ moved(c:T.OrthographicCamera,pitchX:number,pitchY:number):boolean{
+  const a=this.sunDirection,b=this.sampledSun
+  const chordSq=a.distanceToSquared(b)
+  // Bound the common direction error even when the shadow is foreshortened.
+  if(chordSq>=maxSunChord*maxSunChord)return true
+  const s=this.light.shadow,extent=s.camera.right
+  const halfTexel=extent/s.mapSize.x
+  // A ray of length L moves at most L times the direction chord in the
+  // light plane. Limit the reference ray to the cached half-span at sunset.
+  const altitude=Math.min(a.y,b.y)
+  const reach=altitude>0?Math.min(extent,shadowMargin/altitude):extent
+  if(chordSq*reach*reach<halfTexel*halfTexel)return false
+  if(altitude<=0)return true
+  // A caster at H projects to ground at -H * sun.xz / sun.y. Compare the
+  // displacement in physical screen pixels, retaining the common denominator
+  // on the right so neither the zenith nor grazing rays need an angle or slope.
+  const dx=shadowMargin*(a.x*b.y-b.x*a.y),dz=shadowMargin*(a.z*b.y-b.z*a.y)
+  const e=c.matrixWorld.elements
+  const x=(dx*e[0]+dz*e[2])/pitchX,y=(dx*e[4]+dz*e[6])/pitchY
+  const halfPixel=.5*a.y*b.y
+  return x*x+y*y>=halfPixel*halfPixel
+ }
+
+ orient(v:T.OrthographicCamera,strength:number){
+  const light=this.light,s=light.shadow
+  this.strength=strength
+  // The direct light already includes the daylight fade.
+  s.intensity=strength>0?1:0
+  if(strength>0){
+   this.sunDirection.copy(this.sampledSun)
+   // Rotate the whole image plane from overhead to avoid a flip at zenith.
+   this.rotation.setFromUnitVectors(worldUp,this.sunDirection)
+   this.sunX.set(1,0,0).applyQuaternion(this.rotation)
+   this.sunY.crossVectors(this.sunDirection,this.sunX)
+  }
+  s.camera.up.copy(this.sunY)
+  // The map camera has no roll. The largest absolute corner projection
+  // is the sum of the two projected ground rectangle half-edge lengths.
+  const e=v.matrixWorld.elements
+  const groundHalfHeight=Math.min(v.far,v.top/Math.abs(e[9]))
+  const projection=(axis:T.Vector3)=>v.right*Math.abs(axis.x*e[0]+axis.z*e[2])
+    +groundHalfHeight*Math.abs(axis.z*e[0]-axis.x*e[2])
+  const baseline=Math.max(v.right,v.top)*1.54
+  const extent=Math.ceil(Math.max(baseline,projection(this.sunX),projection(this.sunY)))+shadowMargin
+  // A low sun can put distant corners on the depth axis even when their
+  // projection occupies very few texels.
+  const depth=Math.ceil(Math.max(baseline,Math.hypot(v.right,groundHalfHeight)))+shadowMargin
+  this.sunDistance=Math.max(181,depth+1)
+  light.position.copy(light.target.position).addScaledVector(this.sunDirection,this.sunDistance)
+  const far=Math.max(345,this.sunDistance+depth)
+  Object.assign(s.camera,{left:-extent,right:extent,bottom:-extent,top:extent,near:.5,far})
+  s.camera.updateProjectionMatrix()
+  this.uniforms.shadowDepthScale.value=(345-.5)/(far-.5)
+  this.uniforms.shadowPlaneScale.value=2*extent/(far-.5)
+ }
+
+ aim(cx:number,cz:number){
+  const {light,sunX,sunY}=this
+  const s=light.shadow,extent=s.camera.right
+  const center=light.target.position.set(cx,0,cz)
+  center.addScaledVector(sunX,pixelShift(center,sunX,2*extent/s.mapSize.x))
+  center.addScaledVector(sunY,pixelShift(center,sunY,2*extent/s.mapSize.y))
+  light.position.copy(center).addScaledVector(this.sunDirection,this.sunDistance)
+ }
+
+ // The caller restores the returned live shadow in its render-pass finally.
+ beginBake():T.DirectionalLightShadow{
+  const dynamic=this.light.shadow,baked=this.baked
+  baked.camera.copy(dynamic.camera)
+  baked.mapSize.copy(dynamic.mapSize)
+  baked.intensity=dynamic.intensity
+  baked.bias=dynamic.bias
+  baked.normalBias=dynamic.normalBias
+  baked.radius=dynamic.radius
+  this.light.shadow=baked
+  this.restart()
+  return dynamic
+ }
+
+ reset(){
+  this.baked.dispose()
+  this.baked=new T.DirectionalLight().shadow
+  this.restart()
+ }
+
+ private restart(){
+  this.lastShadow=-Infinity
+  this.lastMotion='idle'
+ }
+
+ updateDue(now:number,motion:ShadowMotion,frameTime:number):boolean{
+  // Three binds the combined map even at night. Initialize a missing map
+  // once; the first daylight bake restarts the schedule.
+  if(this.strength<=0)return !this.light.shadow.map
+  // Cars can move over a stud during one adaptive interval. Refresh them
+  // every frame, including the first frame after the last car leaves.
+  const due=motion!==this.lastMotion||motion==='traffic'||
+    (motion==='adaptive'&&now-this.lastShadow>=T.MathUtils.clamp(frameTime*3.5,55,112))
+  if(!due&&Number.isFinite(this.lastShadow)&&this.light.shadow.map)return false
+  this.lastShadow=now
+  this.lastMotion=motion
+  return true
+ }
+}

@@ -1,6 +1,6 @@
 import type { Group } from 'three'
 import { Kit } from './bricks'
-import { lawnLamp } from './line-light'
+import { lawnLamp, type LampView } from './line-light'
 import { cream, gold, oak, red, wood } from './line-parts'
 
 const sides = [-1, 1]
@@ -199,10 +199,10 @@ function tent(k: Kit) {
   k.cyl(lanternX, .98, lanternZ, .29, .2, navy, .13)
 }
 
-export function tentLight(model: Group) {
+export function tentLight(model: Group, view: LampView) {
   const glass = new Kit()
   glass.cyl(lanternX, .56, lanternZ, .23, .42, 0xffdf76)
-  lawnLamp(model, glass, lanternX, .43, lanternZ, 1.3)
+  return lawnLamp(model, glass, view)
 }
 
 function bikeRack(k: Kit) {

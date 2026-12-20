@@ -1,5 +1,6 @@
 import * as T from 'three'
-import { Kit,release,studTint } from './bricks'
+import { Kit,release,studLighting,studTint } from './bricks'
+import { daylightHighlights } from './sun-response'
 import { boardOffset,boardWidth,grassBounds,plotColumns,plotRows,plotWidth,vergeWidth } from './plot-grid'
 import { roadPlan } from './production-roads'
 import { apron,type Apron,type ParkingLot } from './parking-apron'
@@ -31,6 +32,7 @@ let studUniforms:ReturnType<typeof roadStudUniforms>|undefined
 // filter follows pixel size continuously without changing the surface.
 const patterned=new T.MeshStandardMaterial({roughness:.285,metalness:.025})
 patterned.onBeforeCompile=s=>{
+  daylightHighlights(s)
   Object.assign(s.uniforms,studUniforms??=roadStudUniforms())
   const varyings='varying vec2 grid; varying float facing; varying float pavingHeight;\n'
   s.vertexShader=varyings+s.vertexShader.replace('#include <project_vertex>',`
@@ -39,7 +41,8 @@ patterned.onBeforeCompile=s=>{
     pavingHeight=pavingPosition.y;
     facing=normal.y*step(.9,min(instanceMatrix[0].x,instanceMatrix[2].z));
     #include <project_vertex>`)
-  s.fragmentShader=varyings+'uniform sampler2D roadStudMap; uniform vec4 roadStudUV;\n'+s.fragmentShader.replace('#include <color_fragment>',`
+  s.fragmentShader=varyings+'uniform sampler2D roadStudMap; uniform vec4 roadStudUV;\n'+s.fragmentShader
+    .replace('#include <lights_pars_begin>',studLighting).replace('#include <color_fragment>',`
     #include <color_fragment>
     if(facing>.9){
       float aa=min(.2,.44*length(fwidth(grid)));
@@ -61,7 +64,10 @@ patterned.onBeforeCompile=s=>{
         vec2 q=fract(shifted)-.5-.5*tilt;
         vec2 top=q+tilt;
         float radius=length(top);
-        float shade=1.-smoothstep(.30-aa,.38+aa,length(q-vec2(.1,-.06)));
+        vec3 lightXZ=studSun();
+        // Settle the short cast shadow into a faint centred contact ring.
+        float studDistance=length(q+.117*lightXZ.xy*lightXZ.z);
+        float shade=mix(.36,1.,lightXZ.z)*(1.-smoothstep(.30-aa,.38+aa,studDistance));
         float edge=1.-smoothstep(.275-aa,.315+aa,radius);
         float side=1.-smoothstep(.3-aa,.314+aa,length(q+.48*tilt));
         ${studTint}

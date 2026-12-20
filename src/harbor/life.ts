@@ -92,6 +92,7 @@ export function life(){
   const root=new T.Group()
   const uniforms={
     ...waterUniforms,
+    sunStrength:{value:0},
     centre:{value:new T.Vector2()},span:{value:100},rows:{value:1}
   }
   const water=harborSea(uniforms,shaderCommon)
@@ -119,7 +120,8 @@ export function life(){
     return mesh
   }
   const drops=particles(false),flies=particles(true)
-  function tick(timeSeconds:number,night:number,rain:number,cx:number,cz:number,span:number,scale:number,camera:T.OrthographicCamera){
+  function tick(timeSeconds:number,night:number,rain:number,cx:number,cz:number,span:number,scale:number,camera:T.OrthographicCamera,sunStrength:number){
+    uniforms.sunStrength.value=sunStrength
     uniforms.seconds.value=timeSeconds
     uniforms.night.value=night
     uniforms.rain.value=rain

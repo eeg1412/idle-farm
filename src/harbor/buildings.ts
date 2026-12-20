@@ -3,6 +3,7 @@ import { Kit } from './bricks'
 import type { Color } from './bricks'
 import { beam, disk, storefront } from './plaques'
 import { townFloor } from './town-floors'
+import { daylightHighlights } from './sun-response'
 
 // The threshold of every storefront is on the same line in local space.
 const front = 4.5, pi = Math.PI, half = pi / 2
@@ -341,7 +342,7 @@ const shade=new T.ShaderMaterial({
       float a=1.-smoothstep(.0,.144,length(p));
       gl_FragColor=vec4(.062,.055,.082,.44*a*a);}`
 })
-export function building(id:string,invalidate:()=>void=()=>{}):{root:T.Group,tick:Update,roof:T.Vector3,hatch:RoofHatch} {
+export function building(id:string,invalidate:()=>void=()=>{}):{root:T.Group,tick:Update,roof:T.Vector3,hatch:RoofHatch,plaqueLights?:T.Vector3[]} {
   const k=new Kit(), panes=new Kit(), animated:T.Group[]=[], updates:Update[]=[]
   let hatch:RoofHatch|undefined
   let width=0,depth=0,exhaustLevel=0
@@ -791,6 +792,7 @@ export function building(id:string,invalidate:()=>void=()=>{}):{root:T.Group,tic
   if(!material) {
     material=new T.MeshPhysicalMaterial({color:noon,emissive:dusk,emissiveIntensity:0,
       roughness:.105,metalness:.18,clearcoat:1,clearcoatRoughness:.07,ior:1.53})
+    material.onBeforeCompile=daylightHighlights
     windows.set('harbor',material)
   }
   const glazing=material
@@ -812,5 +814,5 @@ export function building(id:string,invalidate:()=>void=()=>{}):{root:T.Group,tic
     for(const update of updates)update(id==='warehouse'&&aperture===0?0:timeSeconds,n,aperture)
   }
   tick(0,0)
-  return {root,tick,roof,hatch}
+  return {root,tick,roof,hatch,plaqueLights:plaque?.plaqueLights}
 }

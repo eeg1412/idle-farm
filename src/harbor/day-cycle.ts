@@ -248,6 +248,8 @@ function eveningNightLevel(second, sunsetSecond) {
   return smooth(sunsetSecond - 12 * minute, sunsetSecond + 45 * minute, second);
 }
 
+export type Twilight = { dawn: number, sunrise: number, sunset: number, dusk: number }
+
 export function estateDayAt(sample: any) {
   const { second, sunrise: sunriseSecond, sunset: sunsetSecond, coordinates, epochMs } = sample;
   const { direction, altitudeSine } = coordinates
@@ -265,9 +267,14 @@ export function estateDayAt(sample: any) {
   const [fromTime, from] = palettes[next - 1];
   const [toTime, to] = palettes[next];
   const amount = smooth(fromTime, toTime, second);
+  // Lighting and the final map grade use the same two palette stops.
+  const weight = (stop: typeof dawn) => from === stop ? 1 - amount : to === stop ? amount : 0;
+  const twilight: Twilight = {
+    dawn: weight(dawn), sunrise: weight(sunrise), sunset: weight(sunset), dusk: weight(dusk),
+  };
   return {
     ...sample,
-    seconds: second, direction, strength,
+    seconds: second, direction, strength, twilight,
     radiance: blend(from.radiance, to.radiance, amount),
     sky: blend(from.sky, to.sky, amount),
     bounce: blend(from.bounce, to.bounce, amount),

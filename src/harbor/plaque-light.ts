@@ -7,6 +7,7 @@ const glass = new T.MeshStandardMaterial({
 })
 const quad = new T.PlaneGeometry(2,2)
 const strength = {value:0}
+export const plaquePower = (night:number) => T.MathUtils.smoothstep(night,.025,.8)
 const halo = new T.ShaderMaterial({
   uniforms:{strength}, transparent:true, depthWrite:false, blending:T.AdditiveBlending,
   vertexShader:`
@@ -76,7 +77,7 @@ export function lightPlaque(root:T.Group, picture:T.Mesh<T.PlaneGeometry,T.MeshS
       }`)
   }
   function tick(night:number){
-    strength.value=T.MathUtils.smoothstep(night,.025,.8)
+    strength.value=plaquePower(night)
     glass.emissiveIntensity=1.85*strength.value
     halo.visible=strength.value>0
     for(let i=0;i<bulbs.length;i++){
@@ -84,5 +85,6 @@ export function lightPlaque(root:T.Group, picture:T.Mesh<T.PlaneGeometry,T.MeshS
       centers[i].set(x,y,z).applyMatrix4(root.matrixWorld)
     }
   }
-  return {root,tick}
+  // Share the live vectors with the map, leaving the two shader slots intact.
+  return {root,tick,plaqueLights:centers.slice(0,bulbs.length)}
 }

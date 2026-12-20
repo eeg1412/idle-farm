@@ -1,5 +1,32 @@
 import * as T from 'three'
 
+// Shared by the harbor and its line cards, including already compiled materials.
+export const sunCompression = {value:0}
+
+// Lift only low daylight rays. At y=.6 the curve rejoins the solar path
+// with slope 1. At the horizon a level shadow is just under twice the height.
+export function renderSunDirection(direction:readonly number[]){
+ const [x,y,z]=direction
+ if(y<0||y>=.6)return direction
+ const raised=.45+.15*(y/.6)**4
+ const scale=Math.sqrt(1-raised*raised)/Math.hypot(x,z)
+ return [x*scale,raised,z*scale]
+}
+
+// The former fixed sun at (-110,136,46) sets the direct-light ceiling on
+// horizontal surfaces. Ease into it with matching slopes at both ends.
+const referenceSunY=136/Math.hypot(110,136,46)
+export function sunIntensity(y:number,strength:number,night:number){
+ const direct=2.73*strength
+ const reference=2.73-2.13*night
+ const limit=reference*referenceSunY
+ const halfWidth=(reference-limit)/2
+ const horizontal=direct*y
+ if(horizontal<=limit-halfWidth)return direct
+ const gap=Math.max(0,limit+halfWidth-horizontal)
+ return (limit-gap*gap/(4*halfWidth))/y
+}
+
 // Bake a small light probe once. The diffuse sky, warm quay, cool sea and
 // long white windows give curved studs, panels and glass different highlights.
 export function skylight(renderer:T.WebGLRenderer) {

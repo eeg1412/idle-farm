@@ -1,0 +1,366 @@
+import * as T from 'three'
+
+// Both the padded backdrop and the final frame use normalized texture
+// coordinates, with a negative Z span (larger depth is farther from the eye).
+export const localOcclusion=`
+float lampVisibility(highp sampler2D depths, vec3 receiver, vec3 source, vec3 span, vec4 bounds, float radius){
+ vec3 ray=source-receiver;
+ vec2 size=vec2(textureSize(depths,0));
+ // Skip the receiver texel. Trace to the bulb in orthographic image space.
+ float steps=clamp(ceil(length(ray.xy*size)),1.,20.);
+ if(steps<=1.)return 1.;
+ float pitch=max(span.x/size.x,span.y/size.y);
+ float bias=.022+.95*pitch;
+ // A front surface only represents a finite thickness. A foreground roof
+ // well in front of the entire ray must not shadow the road behind it.
+ float thickness=clamp(.32*radius,.65,2.5);
+ if(bias>=thickness)return 1.;
+ float shell=min(.85,radius*.135)+pitch;
+ float inner=2.*bias,outer=.65*thickness;
+ vec2 upper=bounds.xy+bounds.zw;
+ float cover=0.;
+ for(int i=1;i<20;i++){
+  if(float(i)>=steps)break;
+  vec3 p=receiver+ray*(float(i)/steps);
+  if(any(lessThan(p.xy,bounds.xy))||any(greaterThanEqual(p.xy,upper)))break;
+  // Once the ray leaves the near plane, all remaining gaps are nonpositive.
+  if(p.z<=0.&&ray.z<=0.)break;
+  float z=textureLod(depths,p.xy,0.).r;
+  float gap=(z-p.z)*span.z;
+  if(gap<=bias||gap>=thickness)continue;
+  // Exclude the source's own glass and hood using their actual depth.
+  vec3 offset=(vec3(p.xy,z)-source)*span;
+  if(dot(offset,offset)<=shell*shell)continue;
+  // Both smoothstep factors are exactly one throughout the opaque band.
+  if(gap>=inner&&gap<=outer)return 0.;
+  float hit=smoothstep(bias,inner,gap)*(1.-smoothstep(outer,thickness,gap));
+  cover=max(cover,hit);
+  if(cover>=1.)break;
+ }
+ return 1.-cover;
+}
+`
+
+const lightFragment=`
+uniform highp sampler2D depthMap;
+uniform sampler2D colorMap;
+uniform vec4 region;
+uniform vec3 span;
+varying vec4 lamp;
+varying float power;
+${localOcclusion}
+// Choose a one-sided slope on the same surface at silhouettes. The far
+// plane doubles as the invalid neighbour outside the image.
+float slope(vec2 uv, vec2 stepUV, float depth){
+ vec2 lo=uv-stepUV,hi=uv+stepUV;
+ float a=any(lessThan(lo,region.xy))?1.:textureLod(depthMap,lo,0.).r;
+ float b=any(greaterThanEqual(hi,region.xy+region.zw))?1.:textureLod(depthMap,hi,0.).r;
+ return abs(depth-a)<abs(b-depth)?depth-a:b-depth;
+}
+void main(){
+ vec2 pixel=1./vec2(textureSize(depthMap,0));
+ vec2 uv=region.xy+gl_FragCoord.xy*pixel;
+ // Reject the footprint corners before fetching depth. Keep a rounding margin
+ // here and let the original 3D distance test decide the boundary.
+ vec2 planar=(lamp.xy-uv)*span.xy;
+ if(dot(planar,planar)>lamp.w*lamp.w*1.00001)discard;
+ float z=textureLod(depthMap,uv,0.).r;
+ if(z>=1.)discard;
+ vec3 receiver=vec3(uv,z);
+ vec3 delta=vec3(planar,(lamp.z-z)*span.z);
+ float d=length(delta);
+ if(d>=lamp.w||d<.001)discard;
+ vec2 gradient=vec2(slope(uv,vec2(pixel.x,0.),z),slope(uv,vec2(0.,pixel.y),z))*span.z/(pixel*span.xy);
+ vec3 normal=normalize(vec3(-gradient,1.));
+ vec3 L=delta/d;
+ float diffuse=dot(normal,L);
+ if(diffuse<=0.)discard;
+ float visible=lampVisibility(depthMap,receiver,lamp.xyz,span,region,lamp.w);
+ if(visible<=0.)discard;
+ vec3 halfDir=L+vec3(0.,0.,1.);
+ float spec=pow(max(0.,dot(normal,halfDir)/max(.0001,length(halfDir))),24.);
+ float q=d/lamp.w;
+ float falloff=(1.-q*q)*(1.-q*q)/(1.+2.*q*q);
+ vec3 base=textureLod(colorMap,uv,0.).rgb;
+ vec3 paint=mix(base,sqrt(base),.8);
+ vec3 energy=vec3(1.,.61,.24)*(paint*1.7+vec3(.17*spec))*(power*falloff*visible*diffuse);
+ // WebGL decodes the sRGB capture on read. Compute a single light in
+ // linear space, then express its display-space increment as a fraction
+ // of the remaining headroom. Overlap is order independent and bounded.
+ // The screen blend and the cached mask both use display-space gain.
+ vec3 before=sRGBTransferOETF(vec4(base,1.)).rgb;
+ vec3 after=sRGBTransferOETF(vec4(base+energy,1.)).rgb;
+ gl_FragColor=vec4(clamp((after-before)/max(1.-before,vec3(.001)),0.,1.),0.);
+}`
+
+function footprints(buffer:T.InstancedInterleavedBuffer){
+ const g=new T.InstancedBufferGeometry()
+ // The projected light sphere fits inside this circumscribed octagon.
+ // Trim the four empty corners before rasterization, including live frames.
+ const k=Math.SQRT2-1
+ g.setAttribute('position',new T.Float32BufferAttribute([
+  -k,-1,0,k,-1,0,1,-k,0,1,k,0,k,1,0,-k,1,0,-1,k,0,-1,-k,0
+ ],3))
+ g.setIndex([0,1,2,0,2,3,0,3,4,0,4,5,0,5,6,0,6,7])
+ g.setAttribute('source',new T.InterleavedBufferAttribute(buffer,4,0))
+ g.setAttribute('strength',new T.InterleavedBufferAttribute(buffer,1,4))
+ return g
+}
+
+function makeBuffer(capacity:number){
+ return new T.InstancedInterleavedBuffer(new Float32Array(capacity*5),5).setUsage(T.DynamicDrawUsage)
+}
+
+export class LocalLightPass {
+ private scene=new T.Scene()
+ private camera=new T.Camera()
+ private target?:T.WebGLRenderTarget
+ private projection=new T.Matrix4()
+ private position=new T.Vector3()
+ private uniforms={
+  colorMap:{value:null as T.Texture|null},depthMap:{value:null as T.DepthTexture|null},
+  region:{value:new T.Vector4(0,0,1,1)},depthOffset:{value:0},
+  span:{value:new T.Vector3()}
+ }
+ private base=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
+  uniforms:this.uniforms,depthTest:false,depthWrite:false,
+  vertexShader:`
+   varying vec2 st;
+   void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
+  fragmentShader:`
+   varying vec2 st;
+   uniform sampler2D colorMap;
+   void main(){
+    gl_FragColor=vec4(texture2D(colorMap,st).rgb,1.);
+    #include <colorspace_fragment>
+   }`
+ }))
+ private count=0
+ private buffer=makeBuffer(64)
+ private pending=new Float32Array(this.buffer.array.length)
+ private lamps=new T.Mesh(footprints(this.buffer),new T.ShaderMaterial({
+  uniforms:this.uniforms,depthTest:false,depthWrite:false,transparent:true,
+  blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcColorFactor,
+  blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor,
+  vertexShader:`
+   attribute vec4 source;
+   attribute float strength;
+   uniform vec3 span;
+   uniform vec4 region;
+   uniform float depthOffset;
+   varying vec4 lamp;
+   varying float power;
+   void main(){
+    lamp=vec4(region.xy+source.xy*region.zw,source.z-depthOffset,source.w);
+    power=strength;
+    vec2 screenUV=source.xy+position.xy*source.w/(span.xy*region.zw);
+    gl_Position=vec4(2.*screenUV-1.,0.,1.);
+   }`,
+  fragmentShader:lightFragment
+ }))
+ constructor(){
+  this.base.frustumCulled=this.lamps.frustumCulled=false
+  this.scene.add(this.base,this.lamps)
+ }
+ prepare(r:T.WebGLRenderer){
+  r.compile(this.scene,this.camera)
+ }
+ get captured(){return this.count>0&&this.target!==undefined}
+ begin(camera:T.OrthographicCamera){
+  this.count=0
+  this.projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
+  const inv=camera.projectionMatrixInverse.elements
+  this.uniforms.span.value.set(2*inv[0],2*inv[5],2*inv[10])
+ }
+ add(x:number,y:number,z:number,radius:number,power:number){
+  if(radius<=0||power<=0)return
+  const p=this.position.set(x,y,z).applyMatrix4(this.projection).multiplyScalar(.5).addScalar(.5)
+  const s=this.uniforms.span.value
+  if(Math.abs(p.x-.5)>.5+radius/s.x||Math.abs(p.y-.5)>.5+radius/s.y||Math.abs(p.z-.5)>.5-radius/s.z)return
+  // The nearest point in the orthographic view box bounds the distance
+  // to every possible receiver. Keep tangencies and allow for Float32
+  // rounding of projected coordinates, span and radius in the shader.
+  const dx=Math.max(0,-p.x,p.x-1)*s.x
+  const dy=Math.max(0,-p.y,p.y-1)*s.y
+  const dz=Math.max(0,-p.z,p.z-1)*s.z
+  const reach=radius+1e-6*(radius+s.x+s.y-s.z)
+  if(dx*dx+dy*dy+dz*dz>reach*reach)return
+  if(this.count===this.buffer.count){
+   const next=makeBuffer(this.count*2)
+   const pending=new Float32Array(next.array.length)
+   pending.set(this.pending)
+   this.pending=pending
+   this.buffer=next
+   this.invalidate()
+   this.lamps.geometry.dispose()
+   this.lamps.geometry=footprints(next)
+  }
+  const i=this.count++*5,data=this.pending
+  p.toArray(data,i)
+  data[i+3]=radius
+  data[i+4]=power
+ }
+ // Only commit after the capture succeeds. A skipped render may have
+ // gathered completely different lights, even in slots now inactive.
+ private upload(){
+  const {buffer,pending}=this,data=buffer.array
+  if(!buffer.version){
+   // WebGL allocates the entire store on first use, including after growth.
+   data.set(pending)
+   buffer.needsUpdate=true
+   return
+  }
+  const end=this.count*5
+  let start=-1,changed=false
+  for(let i=0;i<end;i+=5){
+   if(data[i]===pending[i]&&data[i+1]===pending[i+1]&&data[i+2]===pending[i+2]&&
+      data[i+3]===pending[i+3]&&data[i+4]===pending[i+4]){
+    if(start>=0){buffer.addUpdateRange(start,i-start);start=-1}
+    continue
+   }
+   if(start<0)start=i
+   changed=true
+   for(let j=i;j<i+5;j++)data[j]=pending[j]
+  }
+  if(start>=0)buffer.addUpdateRange(start,end-start)
+  if(changed)buffer.needsUpdate=true
+ }
+ get active(){return this.count>0}
+ private mask?:T.WebGLRenderTarget
+ private maskFailed=false
+ private captureFailed=false
+ private maskVersion=-1
+ private maskCount=0
+ private black=new T.Color(0)
+ invalidate(){this.maskVersion=-1}
+ private resize(r:T.WebGLRenderer){
+  const {width,height}=r.domElement
+  if(this.width!==width||this.height!==height){
+   this.releaseTarget()
+   this.width=width;this.height=height
+  }
+ }
+ // Accumulate the same screen blend against black. Applying the result
+ // to the backdrop uses 1 - product(1 - gain) for overlapping lamps.
+ staticMask(r:T.WebGLRenderer,source:T.WebGLRenderTarget,rect:T.Vector4,shift:number){
+  if(!this.count||r.getRenderTarget()!==null)return
+  this.resize(r)
+  if(this.maskFailed&&!this.target)return
+  this.upload()
+  const u=this.uniforms
+  // Reuse the resolved capture if a live frame already needed it. Its
+  // sRGB write/read pair round-trips the gain. Purely static views only
+  // need a single-sample colour attachment, no additional depth buffer.
+  let mask=this.target??this.mask
+  if(mask&&this.maskVersion===this.buffer.version&&this.maskCount===this.count&&
+     u.region.value.equals(rect)&&u.depthOffset.value===shift)return mask.texture
+  const shadows=r.shadowMap.needsUpdate
+  try{
+   if(!mask){
+    mask=new T.WebGLRenderTarget(this.width,this.height,{
+     depthBuffer:false,generateMipmaps:false,minFilter:T.NearestFilter,magFilter:T.NearestFilter
+    })
+    r.setRenderTarget(mask)
+    const gl=r.getContext()
+    if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE){
+     this.maskFailed=true
+     r.setRenderTarget(null)
+     mask.dispose()
+     return
+    }
+    this.mask=mask
+   }else r.setRenderTarget(mask)
+   r.shadowMap.needsUpdate=false
+   this.base.visible=false
+   this.scene.background=this.black
+   u.region.value.copy(rect)
+   u.depthOffset.value=shift
+   u.span.value.x/=rect.z
+   u.span.value.y/=rect.w
+   u.colorMap.value=source.texture
+   u.depthMap.value=source.depthTexture
+   this.lamps.geometry.instanceCount=this.count
+   r.render(this.scene,this.camera)
+   this.maskVersion=this.buffer.version
+   this.maskCount=this.count
+   return mask.texture
+  }finally{
+   this.scene.background=null
+   this.base.visible=true
+   r.shadowMap.needsUpdate=shadows
+   r.setRenderTarget(null)
+  }
+ }
+ // Keep the capture between night views, even on a pan across an empty
+ // stretch. Return its multisample storage once the lamps turn off.
+ releaseTarget(){
+  this.width=this.height=0
+  this.mask?.dispose()
+  this.mask=undefined
+  this.maskFailed=this.captureFailed=false
+  this.invalidate()
+  this.target?.dispose()
+  this.target=undefined
+  this.uniforms.colorMap.value=this.uniforms.depthMap.value=null
+ }
+ private width=0
+ private height=0
+ private allocate(r:T.WebGLRenderer){
+  this.resize(r)
+  if(this.target||this.captureFailed)return
+  const {width,height}=this
+  this.mask?.dispose()
+  this.mask=undefined
+  this.invalidate()
+  if(width<=0||height<=0||Math.max(width,height)>r.capabilities.maxTextureSize)return
+  // Match the always-antialiased live framebuffer independently of the
+  // cache tier. Try a single sample if the GPU rejects this MSAA format.
+  const gl=r.getContext()
+  let samples=Math.min(4,r.capabilities.maxSamples)
+  for(;;){
+   const t=new T.WebGLRenderTarget(width,height,{
+    colorSpace:T.SRGBColorSpace,generateMipmaps:false,samples,
+    depthTexture:new T.DepthTexture(width,height,T.UnsignedIntType)
+   })
+   try{
+    r.setRenderTarget(t)
+    if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE){
+     this.target=t
+     return
+    }
+   }finally{
+    r.setRenderTarget(null)
+    if(!this.target)t.dispose()
+   }
+   if(!samples){this.captureFailed=true;return}
+   samples=0
+  }
+ }
+ render(r:T.WebGLRenderer,draw:()=>void){
+  if(!this.count||r.getRenderTarget()!==null)return draw()
+  this.allocate(r)
+  if(!this.target)return draw()
+  this.invalidate()
+  this.uniforms.region.value.set(0,0,1,1)
+  this.uniforms.depthOffset.value=0
+  this.uniforms.colorMap.value=this.target.texture
+  this.uniforms.depthMap.value=this.target.depthTexture
+  try{
+   r.setRenderTarget(this.target)
+   draw()
+  }finally{
+   r.setRenderTarget(null)
+  }
+  this.upload()
+  this.lamps.geometry.instanceCount=this.count
+  r.render(this.scene,this.camera)
+ }
+ dispose(){
+  this.releaseTarget()
+  this.count=0
+  this.base.geometry.dispose()
+  this.base.material.dispose()
+  this.lamps.geometry.dispose()
+  this.lamps.material.dispose()
+ }
+}

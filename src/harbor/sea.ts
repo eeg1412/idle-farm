@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { studLighting } from './bricks'
 import { waterSurface, waterUniforms } from './water'
 
 const surfaceY=-1.4,depth=.42
@@ -28,6 +29,8 @@ void main(){
 `
 
 const bedFragment=/* glsl */`
+#include <common>
+${studLighting}
 varying vec2 bed, slope;
 uniform vec4 patchRect;
 uniform bool distant;
@@ -36,19 +39,20 @@ uniform bool distant;
 #endif
 
 // Matched shading for the moulded cylinders and distant analytic silhouettes.
-vec3 studColor(vec3 base,vec2 q,float lid,float aa) {
+vec3 studColor(vec3 base,vec2 q,float lid,float aa,vec3 sun) {
   float r=length(q);
   vec2 n=q/max(.001,r);
-  float light=dot(n,vec2(-.79,.61));
+  float light=dot(n,sun.xy);
   float rim=1.-smoothstep(.009,.032+aa,abs(r-.264));
-  float gloss=smoothstep(.52,.98,light)+.35*smoothstep(.72,1.,-light);
-  vec3 side=base*(.45+.18*light)+vec3(.009,.076,.091)*gloss;
+  float gloss=sun.z*(smoothstep(.52,.98,light)+.35*smoothstep(.72,1.,-light));
+  vec3 side=base*(.45+.18*light*sun.z)+vec3(.009,.076,.091)*gloss;
   vec3 top=base*(1.21-.22*smoothstep(.19,.3,r))+vec3(.054,.115,.102);
   top+=vec3(.29,.55,.58)*rim*(.18+gloss);
   return mix(side,top,lid);
 }
 
 vec3 seabed(vec2 p,float aa){
+  vec3 sun=studSun();
   #ifndef SUBMERGED_PEG
     // At a few pixels per stud, two filtered discs give the same stepped
     // profile without a ray/cylinder intersection or per-pixel rim lighting.
@@ -63,7 +67,7 @@ vec3 seabed(vec2 p,float aa){
       float detail=1.-smoothstep(.13,.32,aa);
       float wall=1.-smoothstep(.106-aa*.65,.15+aa*.65,dot(q,q));
       float lid=1.-smoothstep(.073-aa*.54,.095+aa*.54,dot(top,top));
-      vec3 cap=base*.58+vec3(.074,.14,.137)*(.94-top.x+top.y);
+      vec3 cap=base*.58+vec3(.074,.14,.137)*(.94+1.414*dot(top,sun.xy)*sun.z);
       return base+detail*(lid*cap-.36*wall*base);
     }
   #endif
@@ -76,16 +80,16 @@ vec3 seabed(vec2 p,float aa){
   vec3 base=mix(pool,vec3(.009,.134,.385),depth*.86);
   base*=.71+.54*id+.14*hash(cell+7.);
   #ifdef SUBMERGED_PEG
-    vec3 color=studColor(base,button.xz,smoothstep(.142,.165,button.y),min(.05,aa));
+    vec3 color=studColor(base,button.xz,smoothstep(.142,.165,button.y),min(.05,aa),sun);
   #else
     // Keep narrow moving caustics on the bed. Both the mesh lids and
     // their analytic continuation use the same uninterrupted pool tint.
     float caustic=abs(sin(p.x*1.51+wave+seconds*.61)+sin(p.y*1.95-wave));
     vec3 floorTint=base+vec3(.023,.10,.094)*(1.-smoothstep(.01,.27,caustic))*(1.-depth*.61);
-    // Ambient occlusion and the short contact shadow to the right of each peg.
+    // The contact shadow falls away from the sun. Occlusion stays centred.
     vec2 q=fract(p)-.5;
     float ao=1.-smoothstep(.28,.42+aa,length(q));
-    float shade=1.-smoothstep(.29,.345+aa,length(q-vec2(.105,-.083)));
+    float shade=sun.z*(1.-smoothstep(.29,.345+aa,length(q+.134*sun.xy*sun.z)));
     float detail=1.-smoothstep(.13,.32,aa);
     vec3 color=floorTint*(1.-detail*(.36*ao+.28*shade));
     // Intersect the projected upper and lower discs outside the instanced strip.
@@ -97,7 +101,7 @@ vec3 seabed(vec2 p,float aa){
       float h=clamp(-dot(low,lift)/max(.00001,dot(lift,lift)),0.,1.);
       float body=1.-smoothstep(.30-aa,.31+aa,length(low+h*lift));
       float lid=1.-smoothstep(.282-aa,.301+aa,length(top));
-      color=mix(color,studColor(base,top,lid,aa),body*detail);
+      color=mix(color,studColor(base,top,lid,aa,sun),body*detail);
     }
   #endif
   return color;
@@ -135,26 +139,34 @@ void main(){
 const surfaceFragment=/* glsl */`
 #include <common>
 #include <packing>
+${studLighting}
 #include <shadowmap_pars_fragment>
-uniform bool receiveShadow;
 ${waterSurface}
 #include <shadowmask_pars_fragment>
 varying vec2 sea;
+uniform float sunStrength;
 
 float sunlight(){
-  // No shadow casters beyond the buoys. At town scale a single sun shadow
-  // texel is already smaller than one pixel of the water.
-  if(sea.y>54.)return 1.;
-  #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0 && !defined(SHADOWMAP_TYPE_VSM)
-    if(distant){
-      vec3 coord=vDirectionalShadowCoord[0].xyz/vDirectionalShadowCoord[0].w;
-      coord.z+=directionalLightShadows[0].shadowBias;
-      if(!receiveShadow||any(lessThan(coord,vec3(0.)))||any(greaterThan(coord,vec3(1.))))return 1.;
-      float light=texture2DCompare(directionalShadowMap[0],coord.xy,coord.z);
-      return mix(1.,light,directionalLightShadows[0].shadowIntensity);
-    }
+  // Boats and gulls travel beyond the buoys. Only the sun's shadow
+  // camera bounds its coverage. Zoom alone selects the sampling cost.
+  #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
+    float sunShadow=directionalLightShadows[0].shadowIntensity;
+    if(!receiveShadow||sunShadow<=0.||max3(directionalLights[0].color)<=0.)return 1.;
+    vec4 projected=vDirectionalShadowCoord[0];
+    if(projected.w<=0.)return 1.;
+    vec3 coord=projected.xyz/projected.w;
+    coord.z+=directionalLightShadows[0].shadowBias;
+    if(any(lessThan(coord,vec3(0.)))||any(greaterThan(coord,vec3(1.))))return 1.;
+    #ifndef SHADOWMAP_TYPE_VSM
+      if(distant){
+        float light=texture2DCompare(directionalShadowMap[0],coord.xy,coord.z);
+        return mix(1.,light,sunStrength);
+      }
+    #endif
   #endif
-  return getShadowMask();
+  // Unlike the lit brick shaders the painted water does not include
+  // the sun's radiance, so fade its shadow explicitly here.
+  return mix(1.,getShadowMask(),sunStrength);
 }
 
 #ifdef GLASS_PEG
@@ -164,8 +176,9 @@ void main(){
   float aa=min(.07,.48*fwidth(r));
   vec2 direction=peg.xz/max(.001,r);
   float lid=smoothstep(.14,.17,peg.y);
-  float facing=dot(direction,vec2(-.79,.61));
-  float sparkle=smoothstep(.63,.99,abs(facing));
+  vec3 sun=studSun();
+  float facing=dot(direction,sun.xy);
+  float sparkle=sun.z*smoothstep(.63,.99,abs(facing));
   float lip=1.-smoothstep(.012,.036+aa,abs(r-.266));
   float ring=1.-smoothstep(.004,.022+aa,abs(peg.y-.06));
   float gloss=lip*lid+ring*.69+(1.-lid)*sparkle*.57;
@@ -197,7 +210,8 @@ void main(){
   float bevel=0.,inner=0.;
   if(!distant){
     bevel=1.-smoothstep(.004,.025+aa,abs(seam-.044));
-    float glancing=edge.x<edge.y ? -sign(local.x) : sign(local.y);
+    vec3 sun=studSun();
+    float glancing=sun.z*(edge.x<edge.y ? sign(local.x)*sun.x : sign(local.y)*sun.y);
     bevel*=crisp*(1.-.85*gap)*(.58+.35*glancing)*(.85+.28*wave);
     inner=crisp*(1.-smoothstep(.003,.021+aa,abs(seam-.108)));
   }else{
@@ -253,7 +267,8 @@ export function harborSea(uniforms:Record<string,T.IUniform>,common:string){
   const {distant}=waterUniforms
   const sheet=new T.PlaneGeometry(1,1).rotateX(-Math.PI*.5)
   const bedShader={
-    uniforms:{...uniforms,distant,patchRect:{value:patchRect}},
+    uniforms:{...T.UniformsUtils.clone(T.UniformsLib.lights),...uniforms,distant,patchRect:{value:patchRect}},
+    lights:true,
     vertexShader:bedVertex,fragmentShader:common+bedFragment
   }
   const bedMaterial=new T.ShaderMaterial(bedShader)

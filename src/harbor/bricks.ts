@@ -2,6 +2,7 @@ import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
 import { waterMaterial } from './water'
+import { daylightHighlights } from './sun-response'
 
 export type Color = number
 const plastic = new T.MeshStandardMaterial({roughness:.285, metalness:.025})
@@ -10,28 +11,50 @@ const plastic = new T.MeshStandardMaterial({roughness:.285, metalness:.025})
 const waterPlastic = waterMaterial(false)
 const waterStud = waterMaterial(true)
 const cap = new T.MeshPhongMaterial({vertexColors:true,specular:0x737679,shininess:43})
+
+plastic.onBeforeCompile=cap.onBeforeCompile=daylightHighlights
+
+// Three supplies the shadow-casting sun first, in view space. Keep the
+// azimuth in world XZ. Only blend out the azimuth near the zenith, where
+// the horizontal projection vanishes and reverses across the vertical.
+export const studLighting=/* glsl */`
+  #include <lights_pars_begin>
+  vec3 studSun(){
+    #if NUM_DIR_LIGHTS > 0
+      vec2 studProjection=(vec4(directionalLights[0].direction,0.)*viewMatrix).xz;
+      float studSpan=length(studProjection);
+      float studIntensity=clamp(max3(directionalLights[0].color),0.,1.);
+      return vec3(studProjection/max(.001,studSpan),smoothstep(0.,.2,studSpan)*studIntensity);
+    #else
+      return vec3(0.);
+    #endif
+  }
+`
+
 // Raised studs on individual planks and production lines use exactly the
 // same diffuse tint as the projected pavement. Both receive the scene light
 // on a horizontal normal, with the darker side already in the tint.
 export const studTint=/* glsl */`
-  float rim=1.-smoothstep(.005,.044+aa,abs(radius-.247));
-  float sun=clamp(dot(top,vec2(-2.7,1.9)),0.,1.);
-  float base=mix(1.-.37*shade,.58+.19*sun,side);
-  diffuseColor.rgb*=mix(base,1.07+.42*rim*sun,edge);
-  diffuseColor.rgb+=vec3(.105,.11,.12)*rim*sun*edge;
+  float studRim=1.-smoothstep(.005,.044+aa,abs(radius-.247));
+  float studGlint=mix(.18,clamp(3.3*dot(top,lightXZ.xy),0.,1.),lightXZ.z);
+  float studBase=mix(1.-.37*shade,.58+.19*studGlint,side);
+  diffuseColor.rgb*=mix(studBase,1.07+.42*studRim*studGlint,edge);
+  diffuseColor.rgb+=vec3(.105,.11,.12)*studRim*studGlint*edge;
 `
 const groundCap=plastic.clone()
 groundCap.onBeforeCompile=s=>{
+ daylightHighlights(s)
  const varyings='varying vec2 studOffset; varying float studLid;\n'
  s.vertexShader=varyings+s.vertexShader.replace('#include <beginnormal_vertex>',`
    #include <beginnormal_vertex>
    studOffset=(modelMatrix*instanceMatrix*vec4(position.x,0.,position.z,0.)).xz;
    studLid=normal.y;
    objectNormal=vec3(0.,1.,0.);`)
- s.fragmentShader=varyings+s.fragmentShader.replace('#include <color_fragment>',`
+ s.fragmentShader=varyings+s.fragmentShader.replace('#include <lights_pars_begin>',studLighting).replace('#include <color_fragment>',`
    #include <color_fragment>
    {
      vec2 top=studOffset;
+     vec3 lightXZ=studSun();
      float aa=min(.2,.44*length(fwidth(top)));
      float radius=length(top);
      float edge=max(0.,studLid),side=1.,shade=0.;

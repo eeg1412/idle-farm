@@ -185,6 +185,12 @@ function scheduledTraffic(){
   return timetable
 }
 
+export function prepareParkingTraffic(){
+  if(timetable)return false
+  scheduledTraffic()
+  return true
+}
+
 // Two overlapping swept rectangles rule out the starts for which their
 // occupancy windows intersect. Each half-extent is <4, so nine cells suffice.
 function overlap(a:Span,b:Span,offset:number,blocked:Window[]){

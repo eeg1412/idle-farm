@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {Kit,release,tierFor} from './bricks'
 import {Backdrop} from './backdrop'
+import type {LocalLightPass} from './local-light-pass'
 import {Assembly} from './batches'
 import {Production,slot,tickLine} from './production'
 import {LineGhosts} from './line-ghosts'
@@ -10,7 +11,8 @@ import {building} from './buildings'
 import {addresses} from './addresses'
 import {roofSignal} from './roof-signal'
 import {roofGlow} from './roof-glow'
-import {skylight} from './daylight'
+import {renderSunDirection,skylight,sunCompression,sunIntensity} from './daylight'
+import {Atmosphere} from './atmosphere'
 import {validPlacement} from '../game/production-lines.ts'
 import {district} from '../game/harbor-land.ts'
 import {town} from './town'
@@ -22,7 +24,8 @@ import {life} from './life'
 import {townspeople} from './staff'
 import {HarborFlight} from './flight'
 import {lineModel} from './lines'
-import {previewLamp} from './line-light'
+import {lawnPower,previewLamp} from './line-light'
+import {plaquePower} from './plaque-light'
 import {bakeLampShadows,restoreLampShadows} from './lamp-shadows'
 import {decorationModel,pathConnections,type DecorationChoice} from './decorations'
 import {DecorationPlacement} from './placement'
@@ -84,6 +87,8 @@ export class Harbor {
  private lineGhosts=new LineGhosts()
  houses=new Assembly()
  backdrop=new Backdrop(this.renderer,this.scene,this.light)
+ private readonly atmosphere=new Atmosphere()
+ private prepareOutputs=true
  layoutDirty=true
  projection=0
  bakedProjection=-1
@@ -93,6 +98,8 @@ export class Harbor {
  bg=seaBlue.clone()
  private fill=new T.Color()
  private tint=new T.Color()
+ private sunDirection=new T.Vector3()
+ private renderedSun!:readonly number[]
  sampleTime=0
  daylight:any
  needed=0
@@ -101,6 +108,8 @@ export class Harbor {
  ornaments:Ornament[]=[]
  private visibleOrnaments=new Map<string,OrnamentModel>()
  private activeOrnaments:OrnamentModel[]=[]
+ private lawnLights:T.Group[]=[]
+ private lampPosition=new T.Vector3()
  private placement?:DecorationPlacement
 
  w=1;h=1;scale=1;zoom=1;cx=-8;cz=-3
@@ -130,6 +139,8 @@ export class Harbor {
  private onContextLost=()=>{this.contextLost=true}
  private onContextRestored=()=>{
   this.contextLost=false
+  this.prepareOutputs=true
+  this.atmosphere.dispose()
   this.probe.dispose()
   this.probe=skylight(this.renderer)
   this.scene.environment=this.probe.texture
@@ -141,7 +152,7 @@ export class Harbor {
   this.light.castShadow=true
   const sh=this.light.shadow
   Object.assign(sh.camera,{left:-68,right:68,top:68,bottom:-68,near:.5,far:345})
-  sh.camera.updateProjectionMatrix(); sh.bias=-.000074;sh.normalBias=.028;sh.radius=1.32
+  sh.camera.updateProjectionMatrix(); sh.bias=-.000074;sh.normalBias=.028
   this.setupRenderer()
   this.rim.position.set(24,25,-36)
   this.scene.add(this.light,this.light.target,this.sky,this.rim)
@@ -157,6 +168,7 @@ export class Harbor {
  // Shadow settings and context listeners of the current renderer.
  private setupRenderer(){
   const r=this.renderer
+  this.prepareOutputs=true
   r.shadowMap.enabled=true
   r.shadowMap.type=this.graphics.shadowFilter==='basic'?T.BasicShadowMap:T.PCFShadowMap
   r.shadowMap.autoUpdate=false
@@ -217,6 +229,7 @@ export class Harbor {
   oldCanvas.removeEventListener('webglcontextlost',this.onContextLost)
   oldCanvas.removeEventListener('webglcontextrestored',this.onContextRestored)
   // Release what the old renderer still tracks while its context is alive.
+  this.atmosphere.dispose()
   this.probe.dispose()
   const sh=this.light.shadow
   sh.map?.dispose();sh.map=null
@@ -329,6 +342,7 @@ export class Harbor {
  // Decorations share the static building pass. Only keep models inside the
  // camera's padded bounds, and leave the lower layer intact in the save.
  private gatherOrnaments(level:number,c:T.OrthographicCamera){
+  this.lawnLights.length=0
   const cs=Math.cos(this.angle),sn=Math.sin(this.angle),up=Math.sin(this.elevation)
   const next:typeof this.visibleOrnaments=new Map()
   const edit=this.placementEdit
@@ -362,10 +376,37 @@ export class Harbor {
     {kind,joins,variety:item.variety,stage:item.stage,...decorationModel(kind,joins,item)}
    m.root.position.set(x+boardOffset,0,z+boardOffset);m.root.rotation.y=turn*half
    this.houses.add(m.root,level)
+   if(m.root.userData.lawnLights)this.lawnLights.push(m.root)
    next.set(key,m)
   }
   for(const [key,m] of this.visibleOrnaments)if(next.get(key)!==m)m.dispose()
   this.visibleOrnaments=next
+ }
+ private collectLamps=(pass:LocalLightPass)=>{
+  // Match the switching curves of the corresponding glass. Work lights
+  // already have their own five-face shadow atlas in line-light.ts.
+  const street=this.land.lightPower
+  if(street>0)for(const [x,y,z] of this.land.lights)pass.add(x,y,z,8,street)
+  const sign=plaquePower(this.night)
+  if(sign>0)for(const b of this.visibleBuildings){
+   if(b.plaqueLights)for(const p of b.plaqueLights)pass.add(p.x,p.y,p.z,4.3,.42*sign)
+  }
+  const lawn=lawnPower(this.night)
+  if(lawn>0){
+   for(const root of this.lawnLights)this.addLawnLights(pass,root,lawn)
+   const preview=this.ghost?.root
+   if(preview?.userData.lawnLights){
+    preview.updateWorldMatrix(true,false)
+    this.addLawnLights(pass,preview,lawn)
+   }
+  }
+ }
+ private addLawnLights(pass:LocalLightPass,root:T.Group,power:number){
+  const {anchors,radius}=root.userData.lawnLights
+  for(const anchor of anchors){
+   const p=this.lampPosition.copy(anchor).applyMatrix4(root.matrixWorld)
+   pass.add(p.x,p.y,p.z,radius,power)
+  }
  }
  // Match the live line bounds, even when panning within the larger baked
  // terrain. The cached bases stay put; only the live parts use root.visible.
@@ -493,31 +534,45 @@ export class Harbor {
   }
   const time=now/1000
   const clockSample=sample.sample()
-  if(!this.daylight||now-this.sampleTime>200||force){
+  if(!this.daylight||now-this.sampleTime>200||force||this.daylight.rate!==clockSample.rate||
+     this.daylight.dayKey!==clockSample.dayKey){
    this.daylight=estateDayAt(clockSample);this.sampleTime=now
+   this.renderedSun=renderSunDirection(this.daylight.direction)
   }
   const day=this.daylight
   const night=day.night
   const f=force?1:Math.min(1,dt*3.8)
   this.seconds=day.second
   this.night+=(night-this.night)*f;this.rain+=(rain-this.rain)*f
+  // End the smoothing tail so clearing skies release the rain-only passes.
+  if((rain===0||rain===1)&&Math.abs(rain-this.rain)<.001)this.rain=rain
   const n=this.night,r=this.rain
-  const goldenHour=Math.min(1,(1-day.strength)*(1-n))
+  const sunlight=day.strength*(1-n)
+  const evening=day.twilight.sunset+day.twilight.dusk
+  const c=this.camera
+  const snapshot=this.backdrop.prepare(c,this.angle,n,r,(1-day.strength)*(1-n),evening,this.renderedSun,sunlight)
+  // Use the direction and strength committed for the shadow map, so live
+  // objects and cards follow the cached terrain between solar updates.
+  const direction=this.sunDirection.subVectors(this.light.position,this.light.target.position).normalize()
+  const strength=this.backdrop.sunStrength
+  // Rain stands in for cloud cover. Transfer some directional light to
+  // the sky. The two shadow endpoints already include the reduced contrast.
+  const brightSun=T.MathUtils.smoothstep(strength,.6,.9)
+  const transmission=1-.76*r
+  sunCompression.value=brightSun*(1-r)
+  const goldenHour=clamp(1-n-strength,0,1)
   this.light.color.setHex(0xfff1d3).lerp(amber,goldenHour*.84).lerp(nightSun,n)
-  this.light.intensity=(2.73-2.13*n)*(1-.52*r)
+  this.light.intensity=sunIntensity(direction.y,strength,n)*(1-.25*brightSun)*transmission
+  this.light.shadow.radius=1.32+.68*r
   this.sky.color.setHex(0xfffdf9).lerp(duskSky,goldenHour*.57).lerp(nightSky,n)
   this.sky.groundColor.setHex(0xa9b7de)
-  this.sky.intensity=(1.03-.48*n)*(1-.22*r)
+  this.sky.intensity=(1.03-.48*n)*(1-.22*r-.2*sunCompression.value)+.38*strength*r
   this.rim.color.setHex(0xb8ddff)
   this.rim.intensity=.46-.22*n
   this.scene.environmentIntensity=(.68-.58*n)*(1-.27*r)
   this.bg.copy(seaBlue).lerp(moonBlue,n)
-  // Fade the estate palette into the harbor's existing noon and moonlight.
+  // Fade the estate palette into the harbor's noon and night sky.
   // Lamp levels reach full night 20 minutes before the last twilight colors.
-  const {second,sunrise,sunset}=day
-  const dusk=sunset+25*60
-  const evening=T.MathUtils.smoothstep(second,sunrise+.7*(sunset-sunrise),sunset)
-    -T.MathUtils.smoothstep(second,dusk,sunset+65*60)
   if(evening>0){
    // Only the painted terrain tint is in display space. The harbor terrain
    // shares the same lights as its buildings, so tint the incident light.
@@ -528,11 +583,9 @@ export class Harbor {
    this.sky.groundColor.lerp(this.fill.fromArray(day.bounce),evening)
    this.rim.color.lerp(tint,evening)
    const sun=this.fill.fromArray(day.radiance).multiply(tint)
-   sun.lerp(this.sky.color,T.MathUtils.smoothstep(second,sunset,dusk))
+   sun.lerp(this.sky.color,day.twilight.dusk/evening)
    this.light.color.lerp(sun,evening)
   }
-  const c=this.camera
-  const snapshot=this.backdrop.prepare(c,this.angle,n,r,goldenHour,evening)
   // A change of daylight can re-light the same geometry without rebuilding
   // the spatial index, allocating batches or waking parked machines.
   if(snapshot&&(this.layoutDirty||this.bakedProjection!==this.projection||snapshot!==this.lastView)){
@@ -557,6 +610,7 @@ export class Harbor {
    const edit=this.placementEdit
    this.production.gather(this.worldRef,edit,level,cx,cz,angle,elevation,snapshot)
    this.lineGhosts.gather(edit,level,cx,cz,angle,elevation,snapshot)
+   this.backdrop.layoutChanged()
   }
   if(snapshot||this.renderedProjection!==this.projection){
    this.production.select(this.cx,this.cz,this.angle,this.elevation,c)
@@ -564,7 +618,8 @@ export class Harbor {
    this.renderedProjection=this.projection
   }
   if(this.current)this.updateMarks(this.current)
-  this.fx.tick(time,n,r,this.cx,this.cz,Math.max(this.w,this.h)/this.scale,this.scale,c)
+  // The hand-shaded sea doesn't use the direct irradiance of the sun.
+  this.fx.tick(time,n,r,this.cx,this.cz,Math.max(this.w,this.h)/this.scale,this.scale,c,strength*transmission)
   this.land.tick(time,n,r)
   const driving=this.cars.tick(time,n,c,this.scale)
   const visiting=this.visits.tick(this.cars.elapsed,clockSample.second,n,c,this.scale,clockSample.rate??1)
@@ -602,9 +657,15 @@ export class Harbor {
    previewLamp(ghost.root)
   }
   bakeLampShadows(this.renderer)
-  const moving=working||walking||!!this.ghost||this.activeOrnaments.length>0||this.flight.root.visible||this.visibleBuildings.length>0||this.cz+2*c.top>24
+  const moving=working||walking||!!this.ghost||this.activeOrnaments.length>0||this.flight.root.visible||this.visibleBuildings.length>0||this.land.seaVisible
   this.backdrop.draw(c,now,this.cx,this.cz,this.bg,driving||visiting?'traffic':moving?'adaptive':'idle',this.averageFrame,
-    this.crew.lantern(),this.visits.flashes)
+    this.crew.lantern(),this.visits.flashes,this.land.lightPower>0||this.night>.001?this.collectLamps:undefined)
+  this.atmosphere.draw(this.renderer,day.twilight,n,r)
+  if(this.prepareOutputs){
+   this.backdrop.prepareOutputs(c)
+   this.atmosphere.prepare(this.renderer)
+   this.prepareOutputs=false
+  }
   // Invalidate after draw so the next prepare can rebuild the affected street blocks.
   const held=this.heldDriveways
   if(held.size){
