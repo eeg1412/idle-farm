@@ -6915,13 +6915,22 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     });
   }
 
+  function estateBottom() {
+    return frame.height - layout.inset.bottom - 5;
+  }
+
+  function placementPanelLayout(canChoose) {
+    const buttonHeight = canChoose ? 48 : 43;
+    return { buttonHeight, y: estateBottom() - buttonHeight - 42 };
+  }
+
   // Placing or moving a line or a decoration: one panel at the bottom, at most 512px wide and
   // centered, with the item's name and icon buttons.
-  function drawPlacementPanel(map, left, width, bottom) {
+  function drawPlacementPanel(map, left, width) {
     const {kind,index,cost,pending,cover,decor,ghostSelection}=map.edit;
     const canChoose=decor&&farmDecorKind(kind);
-    const buttonHeight=canChoose?48:43;
-    const pw=Math.min(512,width), px=Math.round(left+(width-pw)/2), y=bottom-buttonHeight-42;
+    const {buttonHeight,y}=placementPanelLayout(canChoose);
+    const pw=Math.min(512,width), px=Math.round(left+(width-pw)/2);
     const surface=panel(root,px,y,pw,buttonHeight+38,palette.card,palette.border);
     // The title, gaps and inactive controls must not select a plot behind the panel.
     surface.eventMode='static';
@@ -7003,6 +7012,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       retainedEstate.map = mountHarbor(body, {
         getWorld: () => world, action, toast, refresh: requestRender, clock: progressClock,
         resumeEdit, currentMap: () => estateMap, confirmGhost,
+        placementBottom: kind => placementPanelLayout(farmDecorKind(kind)).y,
         inIntro: () => Boolean(intro && current === homePage),
         // A guide running its lit control (the placement panel's 「确认放置」) passes its own overlay.
         blocked: () => !!(blockTap || waiting || centerConfirm.active || openingBlocked() || !world || status?.busy ||
@@ -7788,7 +7798,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       managerIds.some((role) => managerStatus(world, role)?.claim));
     let menu;
     const readyTabs = hasWorld && !waiting ? cachedResearchReadyTabs(world) : noResearchReadyTabs;
-    const bottom = frame.height - inset.bottom - 5;
+    const bottom = estateBottom();
     if (hasWorld) {
       const hud = new Container();
       menu = homeHud(hud, inset);
@@ -7807,7 +7817,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         buttonAt(root, left + w - bw, bottom - 55, bw, 48, t('harbor.build'), () => openBuildMenu(),
           { icon: 'harbor-build', leadingIconSize: 34, tone: 'gold', compactLabel: true, labelSize: 17, indicator: !!world.pendingLines?.length });
       }
-      if (estateMap.edit && !modal && !pendingModal && !navigationMenu) drawPlacementPanel(estateMap, left, w, bottom);
+      if (estateMap.edit && !modal && !pendingModal && !navigationMenu) drawPlacementPanel(estateMap, left, w);
     }
     if (hasWorld && !isHome) {
       pageDrawer = createDrawer(pageDrawer, current, menu.y);

@@ -1,10 +1,15 @@
 import * as T from 'three'
+import { fireflyMask } from './firefly-mask'
+import { boardWidth } from './plot-grid'
 import { harborSea } from './sea'
 import { waterUniforms, weatherCommon } from './water'
 
 const shaderCommon = weatherCommon + /* glsl */`
 uniform float span;
 uniform vec2 centre;
+#ifdef FIREFLY
+  const float coreRadius = .187;
+#endif
 float coast(vec2 p) {
   return p.y-30.;
 }
@@ -15,6 +20,21 @@ float coast(vec2 p) {
 const weatherVertex = /* glsl */`
 attribute float serial;
 uniform float rows;
+#ifdef TAVERN_MASK
+  uniform sampler2D taverns;
+  uniform vec2 tavernOrigin;
+  uniform vec3 tavernPreview;
+  float tavernFade(vec2 point,float radius) {
+    vec2 uv = (point-tavernOrigin+.5)/vec2(textureSize(taverns,0));
+    float cover = texture2D(taverns,uv).r;
+    // Match the texture's one-stud linear fringe even on a moving board.
+    vec2 d = abs(point-tavernPreview.xy)-${boardWidth/2};
+    vec2 weight = clamp(1.-d,0.,1.);
+    cover = max(cover,tavernPreview.z*weight.x*weight.y);
+    // Include the bright core. At a corner both axes attenuate the sample.
+    return 1.-smoothstep(0.,(1.-radius)*(1.-radius),cover);
+  }
+#endif
 varying vec2 local;
 varying float strength, age;
 void main() {
@@ -36,9 +56,13 @@ void main() {
     float y = 2.3+2.2*hash(tile+73.)+.75*sin(seconds*1.15+seed*47.);
     strength = night*night*(1.-.88*rain)*(1.-smoothstep(-2.,4.,coast(point)))
       *smoothstep(.81,.94,seed)*(.55+.45*sin(seconds*2.4+seed*51.));
+    float glowSize = size*.92;
+    #ifdef TAVERN_MASK
+      strength *= tavernFade(point,glowSize*coreRadius);
+    #endif
     age = seed;
     eye = viewMatrix*vec4(point.x,y,point.y,1.);
-    eye.xy += local*size*.92;
+    eye.xy += local*glowSize;
   #else
     float clock = seconds*(.83+.33*seed)+seed*41.;
     vec2 key = tile+floor(clock)*vec2(5.87,9.7);
@@ -71,7 +95,7 @@ void main() {
   float r = length(local);
   #ifdef FIREFLY
     float light = exp(-r*r*4.8);
-    float dotLight = 1.-smoothstep(.104,.187,r);
+    float dotLight = 1.-smoothstep(.104,coreRadius,r);
     gl_FragColor = vec4(mix(vec3(.66,1.,.049),vec3(1.,1.,.59),dotLight),
                         strength*(dotLight+.36*light));
   #else
@@ -97,6 +121,25 @@ export function life(){
   const water=harborSea(uniforms,shaderCommon)
   root.add(water.root)
 
+  const mask=fireflyMask()
+  function particleMaterial(firefly:boolean,cardCentre?:T.Vector2){
+    const defines:Record<string,number>={}
+    const inputs={...uniforms}
+    if(cardCentre)inputs.centre={value:cardCentre}
+    if(firefly)defines.FIREFLY=1
+    if(firefly&&!cardCentre){
+      defines.TAVERN_MASK=1
+      Object.assign(inputs,{
+        taverns:{value:mask.texture},tavernOrigin:{value:mask.origin},tavernPreview:{value:mask.preview}
+      })
+    }
+    return new T.ShaderMaterial({
+      uniforms:inputs,defines,
+      vertexShader:shaderCommon+weatherVertex,fragmentShader:shaderCommon+weatherFragment,
+      transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,
+      blending:firefly?T.AdditiveBlending:T.NormalBlending
+    })
+  }
   const maxRows=120
   function particles(firefly:boolean){
     const geo=new T.InstancedBufferGeometry()
@@ -104,12 +147,7 @@ export function life(){
     geo.setIndex([0,1,2,0,2,3])
     geo.setAttribute('serial',new T.InstancedBufferAttribute(
       Float32Array.from({length:maxRows*maxRows},(_,i)=>i),1))
-    const material=new T.ShaderMaterial({
-      uniforms,defines:firefly?{FIREFLY:1}:{},
-      vertexShader:shaderCommon+weatherVertex,fragmentShader:shaderCommon+weatherFragment,
-      transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,
-      blending:firefly?T.AdditiveBlending:T.NormalBlending
-    })
+    const material=particleMaterial(firefly)
     const mesh=new T.Mesh(geo,material)
     mesh.name=firefly?'harbor-fireflies':'harbor-rain'
     mesh.visible=false
@@ -136,10 +174,12 @@ export function life(){
   function dispose(){
     root.removeFromParent()
     water.dispose()
+    mask.dispose()
     for(const obj of [drops,flies]){
       obj.material.dispose()
       obj.geometry.dispose()
     }
   }
-  return {root,tick,dispose}
+  return {root,tick,dispose,cardMaterial:particleMaterial,
+    indexTaverns:mask.indexTaverns,previewTavern:mask.previewTavern}
 }

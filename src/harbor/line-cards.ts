@@ -163,7 +163,7 @@ export function lineCards(map:Harbor,markDirty:()=>void){
   try {
    const result=renderer.readRenderTargetPixelsAsync(target,0,0,target.width,height,pixels.subarray(0,count*4))
    // r180 keeps the PBO bound while waiting for its fence. Leave the shared
-   // context ready for the map and the decoration chooser's synchronous read.
+   // context ready for the map and the decoration chooser's readback.
    gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null)
    await result
    if(sheet.disposed||map.contextLost||map.scene.environment!==probe)return

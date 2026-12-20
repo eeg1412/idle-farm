@@ -168,13 +168,12 @@ export class CardRig {
  }
 }
 
-// The map owns the particle geometry, shader source and all time/weather
-// inputs. Only the world tile at the centre of the rain/firefly grid changes.
+// Share geometry, shaders and weather, but give each card its own grid
+// centre and leave out the map's taverns.
 function particles(map:Harbor,stage:T.Scene,name:string){
  const source=map.fx.root.getObjectByName(name) as T.Mesh<T.InstancedBufferGeometry,T.ShaderMaterial>
- const material=source.material.clone()
  const centre=new T.Vector2()
- material.uniforms={...source.material.uniforms,centre:{value:centre}}
+ const material=map.fx.cardMaterial(name==='harbor-fireflies',centre)
  const mesh=new T.Mesh(source.geometry,material)
  mesh.frustumCulled=false
  stage.add(mesh)

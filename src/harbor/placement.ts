@@ -4,6 +4,7 @@ import {withinTourismRange} from '../game/parking.ts'
 import {boardOffset,boardWidth} from './plot-grid'
 
 const lift=1.42, bob=.17
+export const decorationPeakLift=lift+bob
 
 // Both the shadow and the selection outline stay on the grass as the model lifts.
 function surface(geometry:T.PlaneGeometry,rim:boolean){
@@ -130,7 +131,7 @@ export class DecorationPlacement extends T.Group{
    this.orientation.copy(camera.quaternion)
    this.turn=rotation.y
   }
-  const p=new T.Vector3(position.x,lift+bob,position.z).project(camera)
+  const p=new T.Vector3(position.x,decorationPeakLift,position.z).project(camera)
   return {x:(1+p.x)*w/2,y:(1-p.y)*h/2-this.height*camera.projectionMatrix.elements[5]*h/2-8}
  }
  dispose(){

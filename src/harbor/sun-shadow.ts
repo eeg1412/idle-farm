@@ -134,7 +134,7 @@ export class SunShadow {
   this.restart()
  }
 
- private restart(){
+ restart(){
   this.lastShadow=-Infinity
   this.lastMotion='idle'
   this.tracking=false

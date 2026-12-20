@@ -161,6 +161,9 @@ export class Backdrop {
  configureSun(opts:{rebakePixels:number,rebakeAngle:number,trafficPixels:number,minIntervalMs:number}):void{
   this.sun.configure(opts)
  }
+ // A live caster entering or leaving the scene needs a fresh combined
+ // map. Keep the baked layer and any pending static invalidation intact.
+ restartLiveShadow(){this.sun.restart()}
  willUpdateShadow(now:number,motion:ShadowMotion,frameTime:number,shadowSpeed=0):boolean{
   if(this.sun.strength<=0){
    return this.disabled?!this.light.shadow.map:(!this.clean&&!this.sun.baked.map)||!this.light.shadow.map

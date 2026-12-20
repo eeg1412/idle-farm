@@ -100,6 +100,12 @@ function geometry(shape:string) {
  shapes.set(shape,geo)
  return geo
 }
+// Same geometry, plastic and shadow flags as Kit.flat + build(false).
+export function flatInstances(count:number){
+ const mesh=new T.InstancedMesh(geometry('t'),plastic,count)
+ mesh.receiveShadow=true
+ return mesh
+}
 export class Kit{
  private wet?:Kit
  private below?:Kit

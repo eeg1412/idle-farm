@@ -1,13 +1,14 @@
 import {Container,Graphics,Rectangle} from '../gl-ui/index.ts'
 import {Harbor,slot} from './scene'
 import {inspectionDemo} from './inspection-demo'
-import {boardOffset,plotWidth} from './plot-grid'
+import {boardOffset} from './plot-grid'
+import {initialPlot} from './initial-plot'
 import {mountProductionFloats} from './production-floats'
 import {mountTavernWarnings} from './tavern-warnings'
 import {decorationCards} from './decoration-cards'
 import {lineCards} from './line-cards'
 import {isRaining} from './weather'
-import {decorationKinds,farmDecorKind,nearestLineGhost,plots,sameDecoration} from '../game/harbor.ts'
+import {decorationKinds,farmDecorKind,nearestLineGhost,sameDecoration} from '../game/harbor.ts'
 import {decorationUnlocked} from '../game/crop-decorations.ts'
 import {decorationQuote} from '../game/decoration-economy.ts'
 import {isRoadside,parkingTurns} from '../game/parking.ts'
@@ -181,23 +182,9 @@ export function harborFactory(){
    let dest=line||preferred||match
    if(!scene.free(dest,request)||(newRoadside&&current?.kind===kind)){
     if(match){opts.toast(t('harbor.busy'));return}
-    // Start near the camera and prefer a bare tile over replacing an ornament.
-    const taken=new Set(scene.parcels.map(p=>p.x+','+p.z))
-    for(const p of w.lineGhosts??[])taken.add(p.x+','+p.z)
-    const decorated=new Map(scene.ornaments.map(p=>[p.x+','+p.z,p.kind] as const))
-    const target=roadside&&preferred
-    const cx=target?target.x+boardOffset:scene.cx,cz=target?target.z+boardOffset:scene.cz
-    let best=Infinity
-    for(const p of plots){
-     const key=p.x+','+p.z
-     if(taken.has(key)||(origin&&decorated.has(key)))continue
-     if(newRoadside&&decorated.get(key)===kind)continue
-     if(roadside&&!parkingTurns(p.x,p.z).length)continue
-     const score=(p.x+boardOffset-cx)**2+(p.z+boardOffset-cz)**2+(decorated.has(key)?plotWidth**2:0)
-     if(score<best){best=score;dest=p}
-    }
-    if(best===Infinity){
-     const canClear=w.lineGhosts?.some(p=>scene.free(p,request)&&(!newRoadside||decorated.get(p.x+','+p.z)!==kind))
+    dest=initialPlot(scene,w.lineGhosts??[],kind,preferred,origin)
+    if(!dest){
+     const canClear=w.lineGhosts?.some(p=>scene.free(p,request)&&(!newRoadside||scene.ornamentAt(p)?.kind!==kind))
      opts.toast(t(canClear?'harbor.clearGhosts':roadside?'harbor.noParkingSpace':'harbor.noSpace'))
      return
     }
@@ -205,12 +192,15 @@ export function harborFactory(){
    edit=atPlot(w,{...request,...(origin&&decorChoice(origin))},dest)
    position()
    scene.place(edit)
-   const x=edit.x+boardOffset,z=edit.z+boardOffset
-   const v=scene.project(x,0,z)
-   if(match||v.x<45||v.x>W-45||v.y<hudBottom+62||v.y>H-135)scene.focus(x,z)
+   if(!line&&!origin)scene.focusPlacement(hudBottom,opts.placementBottom(kind))
+   else{
+    const x=edit.x+boardOffset,z=edit.z+boardOffset
+    const v=scene.project(x,0,z)
+    if(v.x<45||v.x>W-45||v.y<hudBottom+62||v.y>H-135)scene.focus(x,z)
+   }
    markDirty()
   }
-  function cancel(){edit=null;position();scene.place(null);opts.refresh()}
+  function cancel(){scene.stopPlacementFocus();edit=null;position();scene.place(null);opts.refresh()}
   function selectGhost(ghost){
    scene.sync(getWorld())
    if(!sameGhost(scene.ghostAt(ghost),ghost))return
@@ -220,6 +210,7 @@ export function harborFactory(){
   // Orientation and locale changes remount the map with the same immutable edit object.
   async function submit(name,...args){
    if(!edit||committing)return false
+   scene.stopPlacementFocus()
    committing=edit
    try{
     if(!await opts.action(name,...args))return false
@@ -337,6 +328,7 @@ export function harborFactory(){
     const world=getWorld()
     if(edit.decor)scene.sync(world)
     if(!scene.free(pick.plot,edit)){opts.toast(blockedMessage(pick.plot));return}
+    scene.stopPlacementFocus()
     const next=atPlot(world,edit,pick.plot)
     const refresh=(edit.decor?!sameQuote(edit.decorQuote,next.decorQuote):next.cover!==edit.cover)||rotatable(edit)!==rotatable(next)
     edit=next;scene.place(edit);markDirty()
@@ -367,6 +359,7 @@ export function harborFactory(){
   const coords=e=>parent.toLocal(e.global)
   surface.on('pointerdown',e=>{
    if(gate())return
+   scene.stopPlacementFocus()
    if(!pointers.size)skip=false
    const pos=coords(e)
    pointers.set(e.pointerId,{start:pos,at:pos,down:e.timeStamp});surface.cursor='grabbing'

@@ -28,9 +28,9 @@ export function decorationCards(currentRenderer:()=>T.WebGLRenderer) {
   const pending=new Set<string>()
   let scheduled=false
 
-  function render({kind,choice}:Card) {
+  function render({kind,choice}:Card,renderer:T.WebGLRenderer) {
     const model=decorationModel(kind,0,choice,'card')
-    const renderer=currentRenderer()
+    const gl=renderer.getContext() as WebGL2RenderingContext
     const previous=renderer.getRenderTarget(),clear=renderer.getClearColor(new T.Color())
     const alpha=renderer.getClearAlpha(),shadow=renderer.shadowMap.enabled,auto=renderer.autoClear
     const {seconds,night,rain,distant}=waterUniforms
@@ -64,17 +64,10 @@ export function decorationCards(currentRenderer:()=>T.WebGLRenderer) {
       seconds.value=night.value=rain.value=0
       distant.value=false
       renderer.render(stage,camera)
-      renderer.readRenderTargetPixels(target,0,0,width,height,pixels)
-      const source=new CanvasSource({width,height,resolution:1,transparent:true,scaleMode:'linear'})
-      const ctx=source.context2D, image=ctx.createImageData(width,height)
-      const stride=width*4
-      for(let y=0;y<height;y++){
-        image.data.set(pixels.subarray(y*stride,(y+1)*stride),(height-y-1)*stride)
-      }
-      ctx.putImageData(image,0,0)
-      source.update()
-      return new Texture({source})
+      // Return the fence promise without awaiting it. Restore the map synchronously.
+      return renderer.readRenderTargetPixelsAsync(target,0,0,width,height,pixels)
     } finally {
+      gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null)
       seconds.value=water.seconds;night.value=water.night
       rain.value=water.rain;distant.value=water.distant
       renderer.setRenderTarget(previous)
@@ -84,22 +77,50 @@ export function decorationCards(currentRenderer:()=>T.WebGLRenderer) {
       model.dispose()
     }
   }
-  function next(){
-    scheduled=false
-    const id=pending.values().next().value
-    if(!id)return
-    if(!currentRenderer().getContext().isContextLost()){
-      const card=cache.get(id)!
-      pending.delete(id)
-      try {
-        const texture=card.texture=render(card)
-        for(const receive of card.waiting.splice(0))receive(texture)
-      } finally {
+  function makeTexture(){
+    const source=new CanvasSource({width,height,resolution:1,transparent:true,scaleMode:'linear'})
+    const ctx=source.context2D, image=ctx.createImageData(width,height)
+    const stride=width*4
+    for(let y=0;y<height;y++){
+      image.data.set(pixels.subarray(y*stride,(y+1)*stride),(height-y-1)*stride)
+    }
+    ctx.putImageData(image,0,0)
+    source.update()
+    return new Texture({source})
+  }
+  async function publish(id:string,card:Card){
+    const renderer=currentRenderer(),gl=renderer.getContext(),state=renderer.state
+    if(gl.isContextLost())return
+    // Three rebuilds state on restoration even if the GL context object survives.
+    const stale=()=>renderer!==currentRenderer()||renderer.state!==state||gl.isContextLost()
+    let retry=false
+    try {
+      await render(card,renderer)
+    } catch(error){
+      if(!stale())throw error
+    } finally {
+      retry=stale()
+      if(!retry&&cache.get(id)===card){
+        pending.delete(id)
         card.releaseSign?.()
         card.releaseSign=undefined
       }
     }
-    schedule()
+    // A remount after cancellation has a new Card, even under the same id.
+    if(retry||cache.get(id)!==card)return
+    const texture=card.texture=makeTexture()
+    for(const receive of card.waiting.splice(0))receive(texture)
+  }
+  async function next(){
+    // Keep the id queued and the single pixel buffer reserved through the fence.
+    // Other mounts of the same card join the existing waiters.
+    try {
+      const id=pending.values().next().value
+      if(id)await publish(id,cache.get(id)!)
+    } finally {
+      scheduled=false
+      schedule()
+    }
   }
   function schedule(){
     if(!scheduled&&pending.size){scheduled=true;requestAnimationFrame(next)}

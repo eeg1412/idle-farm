@@ -1,5 +1,6 @@
 import * as T from 'three'
-import {Kit,release,tierFor} from './bricks'
+import {tierFor} from './bricks'
+import {PlotMarks} from './plot-marks'
 import {Backdrop} from './backdrop'
 import {SunView} from './sun-view'
 import {liveSunRain} from './sun-response'
@@ -16,7 +17,6 @@ import {roofGlow} from './roof-glow'
 import {renderSunDirection,skylight,sunCompression,sunIntensity} from './daylight'
 import {Atmosphere} from './atmosphere'
 import {validPlacement} from '../game/production-lines.ts'
-import {district} from '../game/harbor-land.ts'
 import {town} from './town'
 import {traffic} from './traffic'
 import {ParkingVisits} from './parking-visits'
@@ -30,8 +30,9 @@ import {lawnPower,previewLamp} from './line-light'
 import {plaquePower} from './plaque-light'
 import {bakeLampShadows,restoreLampShadows} from './lamp-shadows'
 import {decorationModel,pathConnections,type DecorationChoice} from './decorations'
-import {DecorationPlacement,projectedHeight} from './placement'
-import {boardOffset,boardWidth,onPlot} from './plot-grid'
+import {DecorationPlacement,decorationPeakLift,projectedHeight} from './placement'
+import {PlacementFocus,cameraLimits,clampZoom,lineLift,lineBob} from './placement-camera'
+import {boardOffset,onPlot} from './plot-grid'
 import {plots,layoutOf} from '../game/harbor.ts'
 import {estateDayAt,estateSunAt} from './day-cycle'
 import {graphicsProfile,onGraphicsChange,type GraphicsProfile} from '../platform/graphics'
@@ -42,6 +43,11 @@ export {addresses}
 type Ornament=DecorationChoice & {kind:string,x:number,z:number,turn:number}
 type OrnamentModel=DecorationChoice & ReturnType<typeof decorationModel> & {kind:string,joins:number}
 const emptyOrnaments:Ornament[]=[]
+function plotIndex(items:readonly {x:number,z:number}[]){
+ const index=new Map<string,number>()
+ items.forEach(({x,z},i)=>index.set(x+','+z,i))
+ return index
+}
 const drivewayKey=({x,z,turn}:Ornament)=>x+','+z+','+turn
 const sameChoice=(a:DecorationChoice,b:DecorationChoice)=>a.variety===b.variety&&a.stage===b.stage
 const clamp=T.MathUtils.clamp, half=Math.PI/2
@@ -112,6 +118,8 @@ export class Harbor {
  averageFrame=16.67
  parcels:any[]=[]
  ornaments:Ornament[]=[]
+ private parcelIndex=plotIndex(this.parcels)
+ private ornamentIndex=plotIndex(this.ornaments)
  private visibleOrnaments=new Map<string,OrnamentModel>()
  private activeOrnaments:OrnamentModel[]=[]
  private missingParking=new Set<string>()
@@ -121,6 +129,7 @@ export class Harbor {
  private lawnLights:T.Group[]=[]
  private lampPosition=new T.Vector3()
  private placement?:DecorationPlacement
+ private placementFocus?:PlacementFocus
 
  w=1;h=1;scale=1;zoom=1;cx=-8;cz=-3
  angle=.165;targetAngle=.165; elevation=.747
@@ -129,7 +138,7 @@ export class Harbor {
  seaPlane=new T.Plane(new T.Vector3(0,1,0),0)
  worldRef:any
  lastFrame=0
- marks=new T.Group()
+ marks=new PlotMarks()
  private markerKey=''
  private markerSpan=0
  private markerX=0
@@ -201,6 +210,7 @@ export class Harbor {
  }
  resize(w:number,h:number){
   if(w===this.w&&h===this.h)return
+  this.finishPlacementFocus()
   this.w=w;this.h=h;this.backdrop.invalidate()
   this.fitBuffer()
   this.view()
@@ -280,24 +290,39 @@ export class Harbor {
   this.scale=Math.min(w/53,h/87)*this.zoom
   const x=w/this.scale/2,y=h/this.scale/2
   Object.assign(c,{left:-x,right:x,top:y,bottom:-y})
-  this.cz=clamp(this.cz,district.back+5,36)
-  const width=district.halfWidth-4
-  this.cx=clamp(this.cx,-width,width)
+  this.cz=clamp(this.cz,cameraLimits.back,cameraLimits.front)
+  this.cx=clamp(this.cx,cameraLimits.left,cameraLimits.right)
   const arm=435*Math.cos(this.elevation)
   c.position.set(this.cx+arm*Math.sin(this.angle),435*Math.sin(this.elevation),this.cz+arm*Math.cos(this.angle))
   c.lookAt(this.cx,0,this.cz);c.updateProjectionMatrix();c.updateMatrixWorld()
   this.flag=true
  }
- home(){this.cx=-8;this.cz=-3;this.zoom=1;this.angle=this.targetAngle=.165;this.view()}
- focus(x:number,z:number){this.cx=x;this.cz=z+2;this.view()}
+ focusPlacement(top:number,bottom:number){
+  this.stopPlacementFocus()
+  if(!this.placementEdit||!this.ghost||bottom<=top)return
+  const peak=this.placement?decorationPeakLift:lineLift+lineBob
+  this.placementFocus=new PlacementFocus(this,this.ghost.root,peak,top,bottom)
+  this.flag=true
+ }
+ stopPlacementFocus(){this.placementFocus=undefined}
+ private finishPlacementFocus(){
+  if(!this.placementFocus)return
+  this.placementFocus.finish(this)
+  this.stopPlacementFocus()
+  this.view()
+ }
+ home(){this.stopPlacementFocus();this.cx=-8;this.cz=-3;this.zoom=1;this.angle=this.targetAngle=.165;this.view()}
+ focus(x:number,z:number){this.stopPlacementFocus();this.cx=x;this.cz=z+2;this.view()}
  pan(dx:number,dy:number){
+  this.stopPlacementFocus()
   const a=this.angle,cs=Math.cos(a),sn=Math.sin(a)
   dy/=Math.sin(this.elevation)
   this.cx-=(dx*cs+dy*sn)/this.scale;this.cz-=(dy*cs-dx*sn)/this.scale;this.view()
  }
  magnify(f:number,x=this.w/2,y=this.h/2){
+  this.stopPlacementFocus()
   const at=this.unproject(x,y)
-  this.zoom=clamp(this.zoom*f,.58,5.5);this.view()
+  this.zoom=clampZoom(this.zoom*f);this.view()
   const to=this.unproject(x,y)
   this.cx+=at.x-to.x;this.cz+=at.z-to.z;this.view()
  }
@@ -351,7 +376,10 @@ export class Harbor {
    const d=this.ornamentAt(q),o=edit.origin
    if(d&&(d.x!==o.x||d.z!==o.z||d.kind!==o.kind||d.turn!==o.turn||!sameChoice(d,o)))return false
   }
-  return !this.parcels.some(p=>p.x===q.x&&p.z===q.z&&(edit.decor||p.index!==edit.index||p.kind!==edit.kind))
+  const i=this.parcelIndex.get(q.x+','+q.z)
+  if(i===undefined)return true
+  const p=this.parcels[i]
+  return !edit.decor&&p.index===edit.index&&p.kind===edit.kind
  }
  decorationAnchor(){
   return this.placement?.anchor(this.camera,this.w,this.h)??{x:this.w/2,y:this.h/2}
@@ -360,7 +388,9 @@ export class Harbor {
   return this.warningPoints
  }
  ornamentAt(q:any){
-  return q&&this.ornaments.find(d=>d.x===q.x&&d.z===q.z)
+  if(!q)return q
+  const i=this.ornamentIndex.get(q.x+','+q.z)
+  return i===undefined?undefined:this.ornaments[i]
  }
  ghostAt(q?:{x:number,z:number}|null){
   return q?this.lineGhosts.at(q):undefined
@@ -380,6 +410,7 @@ export class Harbor {
   // only changes which models are baked, never a trip already under way.
   if(this.layoutDirty){
    const exposed=this.ornaments.filter(d=>!occupied.has(d.x+','+d.z))
+   this.fx.indexTaverns(exposed)
    const lots=exposed.filter(d=>d.kind==='parking')
    this.missingParking.clear()
    for(const d of exposed){
@@ -517,7 +548,11 @@ export class Harbor {
   if(!changed&&!changedDecor&&!changedGhosts&&!this.production.changed(world))return
   this.markerKey=''
   this.parcels=arr
-  if(changed)this.crew.index(arr,this.placementEdit)
+  if(changed){
+   this.parcelIndex=plotIndex(arr)
+   this.crew.index(arr,this.placementEdit)
+  }
+  if(changedDecor)this.ornamentIndex=plotIndex(ornaments)
   this.production.index(arr)
   this.layoutDirty=true
   this.backdrop.invalidate();this.flag=true
@@ -528,21 +563,31 @@ export class Harbor {
   const before=this.placementEdit
   this.current=next
   const edit=this.placementEdit
+  // Moving across empty plots leaves the static layout untouched.
+  this.fx.previewTavern(edit?.decor&&edit.kind==='tavern'?edit:undefined)
+  // Remount tears down the old preview before restoring the same edit.
+  // Explicit cancellation and manual input already stopped the journey.
+  const changedTarget=before?.index!==edit?.index||before?.kind!==edit?.kind
+  if(!next)this.finishPlacementFocus()
+  else if(changedTarget||before?.x!==edit?.x||before?.z!==edit?.z)this.stopPlacementFocus()
   // Moving between bare plots changes only the live preview. The original
   // model stays out of the static pass until the edit is closed.
   const covered=(e:any)=>{
    if(!e||e.decor&&e.origin&&e.x===e.origin.x&&e.z===e.origin.z)return
    return this.ghostAt(e)??this.ornamentAt(e)
   }
-  if(before?.index!==edit?.index||before?.kind!==edit?.kind||
+  // A pending line only enters parcels on commit. Resolve both sides
+  // against the current layout so closing the preview restores that line.
+  const lifted=(e:any)=>e&&!e.decor&&e.index>=0
+   ?this.parcels.find(p=>p.kind===e.kind&&p.index===e.index):undefined
+  const changedLine=changedTarget&&lifted(before)!==lifted(edit)
+  if(changedLine||
      before?.origin?.x!==edit?.origin?.x||before?.origin?.z!==edit?.origin?.z||covered(before)!==covered(edit)){
    this.backdrop.invalidate();this.layoutDirty=true
-  }
-  if(before?.index!==edit?.index||before?.kind!==edit?.kind){
-   this.crew.index(this.parcels,edit)
-  }
+  }else if(changedTarget)this.backdrop.restartLiveShadow()
+  if(changedLine)this.crew.index(this.parcels,edit)
   this.markerKey=''
-  if(!edit)this.marks.children.slice().forEach(release)
+  if(!edit)this.marks.hide()
   if(this.ghost && (!edit||this.ghost.kind!==edit.kind||this.ghost.recipe!==edit.recipe||
      !!this.placement!==!!edit.decor||edit.decor&&!sameChoice(this.ghost,edit))){
    this.placement?.dispose();this.placement=undefined
@@ -573,25 +618,16 @@ export class Harbor {
   this.markerSpan=span
   this.markerAngle=this.angle;this.markerX=this.cx;this.markerZ=this.cz
   this.markerKey=key
-  this.marks.children.slice().forEach(release)
-  const k=new Kit()
+  this.marks.plots.length=0
   const cs=Math.cos(this.angle),sn=Math.sin(this.angle),up=Math.sin(this.elevation)
-  const edge=(boardWidth-line)/2
-  const cross=Math.min(1.2,Math.max(.45,2*line)),arm=Math.min(3.2,Math.max(1.8,4*cross))
   for(const p of edit.ghostSelection?[edit]:plots){
    const dx=p.x-this.cx,dz=p.z-this.cz
    if(Math.abs(dx*cs-dz*sn)>this.camera.right+16||Math.abs((dx*sn+dz*cs)*up)>this.camera.top+16)continue
    const selected=p.x===edit.x&&p.z===edit.z
    if(!selected&&!this.free(p,edit))continue
-   const x=p.x+boardOffset,z=p.z+boardOffset
-   const c=selected?0xffdf33:0xcdffbd
-   for(const s of [-1,1]){
-    k.flat(x,.012,z+s*edge,boardWidth,.022,line,c)
-    k.flat(x+s*edge,.012,z,line,.022,boardWidth-2*line,c)
-   }
-   k.flat(x,.012,z,arm,.022,cross,c);k.flat(x,.012,z,cross,.022,arm,c)
+   this.marks.plots.push(p)
   }
-  this.marks.add(k.build(false))
+  this.marks.draw(edit,line)
  }
  // Keep global light colours and exposure on the same sample as the
  // baked surfaces. Moving objects and cards consume these same lights.
@@ -642,6 +678,12 @@ export class Harbor {
   this.needed=due<now||due>now+frameInterval+frameSlack?now+frameInterval:due
   const dt=Math.min(.12,(now-this.lastFrame)/1000)
   this.flag=false;this.lastFrame=now
+  if(this.placementFocus){
+   if(this.placementFocus.advance(this,now))this.stopPlacementFocus()
+   this.view()
+   // This projection is consumed below. Keep the next frame on the normal grid.
+   this.flag=false
+  }
   if(Math.abs(this.targetAngle-this.angle)>.0005){
    this.angle+=(this.targetAngle-this.angle)*Math.min(1,dt*12);this.view()
   }
@@ -766,7 +808,7 @@ export class Harbor {
    const facility=current.index<0?undefined:slot(this.worldRef,current.kind,current.index)
    ghost.crop?.show(cropPhase(facility ?? {},clock),tierFor(this.scale)>=2)
    tickLine(ghost,time,clock,facility)
-   ghost.root.position.y=.7+.12*Math.sin(time*3)
+   ghost.root.position.y=lineLift+lineBob*Math.sin(time*3)
    previewLamp(ghost.root)
   }
   bakeLampShadows(this.renderer)
