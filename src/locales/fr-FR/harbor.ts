@@ -7,7 +7,7 @@ export default {
       pending: 'Ces lignes sont à toi ! Où dois-je tracer mon cercle ?',
       // 用途：妮娅的装饰横幅提示｜上限：全角 30／半角 60
       decor: 'Pose tes décos en stock sans payer un seul coquillage déco !',
-      // 用途：点击旅店缺停车场气泡时妮娅的说明｜上限：全角 30／半角 60
+      // 用途：点击旅店或帐篷缺停车场气泡时妮娅的说明｜上限：全角 30／半角 60
       needsParking: 'Invoque un parking tout près pour loger nos visiteurs !',
     },
     male: {
@@ -17,7 +17,7 @@ export default {
       pending: 'Inutile de racheter ces lignes, choisis juste où les poser.',
       // 用途：赫曼的装饰横幅提示｜上限：全角 30／半角 60
       decor: 'Tes décos sont bien rangées. Replace-les quand tu veux.',
-      // 用途：点击旅店缺停车场气泡时赫曼的说明｜上限：全角 30／半角 60
+      // 用途：点击旅店或帐篷缺停车场气泡时赫曼的说明｜上限：全角 30／半角 60
       needsParking: 'Pour loger nos visiteurs, il nous faut un parking tout près.',
     },
     robot: {
@@ -27,7 +27,7 @@ export default {
       pending: 'Aucun rachat requis pour les lignes à placer.',
       // 用途：夜班机器人装饰横幅提示｜上限：全角 30／半角 60
       decor: 'Placement des décorations : stock utilisé en priorité.',
-      // 用途：点击旅店缺停车场气泡时夜班机器人的说明｜上限：全角 30／半角 60
+      // 用途：点击旅店或帐篷缺停车场气泡时夜班机器人的说明｜上限：全角 30／半角 60
       needsParking: 'Nuitée des visiteurs impossible sans parking à proximité.',
     },
   },
@@ -67,6 +67,8 @@ export default {
   pending: 'À placer',
   // 用途：装饰卡片价位行与摆放标题，count 为已格式化的可用件数（卡片文字宽 84.67px，13px 字）｜上限：全角 6／半角 11（含数字）
   decorStock: 'Stock ×{count}',
+  // 用途：建造菜单停车场、旅店、帐篷卡片居中提示与放置浮字（卡片宽约 82px，14px 字，浮字宽 210px，17px 字）｜上限：全角 5／半角 10
+  decorLimit: 'Au maximum',
   // 用途：点选装饰卡或确认时余额不足的浮层提示（宽 226px，15px 字）｜上限：每行全角 15／半角 27，最多 2 行
   shellShort: 'Manque de coquillages déco',
   // 用途：港口装饰移除按钮（宽 88px，15px 字）｜上限：全角 5／半角 10

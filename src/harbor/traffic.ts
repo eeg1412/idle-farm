@@ -21,10 +21,10 @@ export function traffic(){
   }))
   const pose={x:0,z:0,yaw:0,distance:0,speed:0}
   let start:number|undefined, elapsed=0, distant=false, shadowSpeed=0
-  function tick(seconds:number,night:number,camera:T.OrthographicCamera,scale:number,solar?:SunView){
-    // The first trip is already on its way when the map opens. All later
-    // positions are absolute, including after a pan or a hidden tab.
-    start??=seconds-14
+  function tick(seconds:number,night:number,camera:T.OrthographicCamera,scale:number,solar?:SunView,initialElapsed=14){
+    // Only the first frame establishes the phase. Later civil clock changes,
+    // new parking lots and hidden tabs all keep the original monotonic origin.
+    start??=seconds-initialElapsed
     elapsed=seconds-start
     shadowSpeed=0
     const far=scale<10

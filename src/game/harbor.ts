@@ -1,5 +1,6 @@
-import { decorationChoice, decorationKinds, layoutOf, lineTechKeys, validPlacement } from './production-lines.ts';
-import { decorationQuote } from './decoration-economy.ts';
+import { decorationChoice, decorationGroups, decorationKinds, layoutOf, lineTechKeys,
+  returnCoveredDecorations, validPlacement } from './production-lines.ts';
+import { countDecorations, decorationAtLimit, decorationQuote } from './decoration-economy.ts';
 import { isRoadside, parkingTurns } from './parking.ts';
 import { assignProductionBatch, buyFacility, buyStation, facilityOffer, stationOffer } from './world.ts';
 
@@ -40,8 +41,11 @@ export function sameDecoration(a, b) {
     a.variety === b.variety && a.stage === b.stage;
 }
 
-// A line can cover a decoration. Keep that lower layer intact until the plot
-// is exposed again, including when an action arrives from a stale preview.
+// A matching preview can refer to a building that was retrieved and placed again.
+const sameInstance = (a, b) => sameDecoration(a, b) && a.instanceId === b.instanceId;
+
+// A production line owns its plot once placed. Reject stale decoration actions
+// involving that plot, including a move whose source has returned to stock.
 export function placeDecoration(world, kind, x, z, turn = 0, origin = null, approvedGhost = null,
     choice?: { variety?: string, stage?: number }, expected?: { cost: bigint, target: any }) {
   if ((kind !== null && !decorationKinds.includes(kind)) || !validPlacement(x, z, turn)) return false;
@@ -56,16 +60,18 @@ export function placeDecoration(world, kind, x, z, turn = 0, origin = null, appr
   const target = decorations[index];
   if (expected !== undefined) {
     if (!expected || typeof expected.cost !== 'bigint') return false;
-    if (target ? !sameDecoration(target, expected.target) || !at(target, expected.target)
+    if (target ? !sameInstance(target, expected.target) || !at(target, expected.target)
                : expected.target !== null) return false;
   }
   const source = origin ? decorations.findIndex(item => at(item, origin)) : index;
   if (origin) {
     // A move or retrieval commits once. Reject a stale selection and never
     // replace another decoration during a move, even if the preview was stale.
-    if (source < 0 || !sameDecoration(decorations[source], origin)) return false;
+    if (source < 0 || !sameInstance(decorations[source], origin)) return false;
     if ((kind !== null && kind !== origin.kind) || (index >= 0 && index !== source)) return false;
   }
+  let sequence = world.decorationSequence;
+  let cost = 0n;
   if (kind === null) {
     if (index < 0 || index !== source) return false;
     decorations.splice(index, 1);
@@ -76,12 +82,22 @@ export function placeDecoration(world, kind, x, z, turn = 0, origin = null, appr
     if (!selection) return false;
     const next = { kind, x, z, turn, ...selection };
     if (!ghost && sameDecoration(target, next)) return false;
+    // Only a net addition uses a slot, including placements from stock.
+    if (!origin && target?.kind !== kind) {
+      const placed = countDecorations(decorations);
+      if (decorationAtLimit(kind, placed)) return false;
+      cost = decorationQuote(world, kind, target, placed).cost;
+    }
+    if (decorationGroups.tourismTab.includes(kind)) {
+      // Moves and in-place rotations reuse the building. Stock has no identity.
+      const reuse = decorations[source]?.kind === kind ? decorations[source].instanceId : undefined;
+      const instanceId = reuse ?? ++sequence;
+      if (!Number.isSafeInteger(instanceId)) return false;
+      Object.assign(next, { instanceId });
+    }
     decorations[source < 0 ? decorations.length : source] = next;
   }
 
-  // A move reuses its source. Retrieval and replacement release the old piece
-  // automatically because stock is derived from the committed layout.
-  const cost = origin || kind === null ? 0n : decorationQuote(world, kind, target).cost;
   if (typeof cost !== 'bigint' || (expected && expected.cost !== cost)) return false;
   if (cost > 0n) {
     if (world.decorationShells < cost) return false;
@@ -89,6 +105,7 @@ export function placeDecoration(world, kind, x, z, turn = 0, origin = null, appr
     world.decorationOwned = { ...world.decorationOwned, [kind]: (world.decorationOwned[kind] ?? 0n) + 1n };
   }
   world.decorations = decorations;
+  world.decorationSequence = sequence;
   if (ghost) commitLayout(world, layout, ghost);
   return true;
 }
@@ -121,6 +138,7 @@ export function placeBrick(world, kind, index, x, z, turn, recipe = null, expect
       layout.push({ kind, index, x, z, turn });
     }
     commitLayout(world, layout, ghost);
+    returnCoveredDecorations(world, layout);
     return true;
   }
 
@@ -139,7 +157,11 @@ export function placeBrick(world, kind, index, x, z, turn, recipe = null, expect
   if (recipe !== null && !assignProductionBatch(draft, kind, [quote.count], recipe)) return false;
   layout.push({ kind, index: quote.count, x, z, turn });
   draft.lineGhosts = world.lineGhosts ?? [];
+  // The automatic grant may have returned a decoration on a temporary plot.
+  // Only the confirmed layout determines which pieces go back into stock.
+  draft.decorations = world.decorations;
   commitLayout(draft, layout, ghost);
+  returnCoveredDecorations(draft, layout);
   Object.assign(world, draft);
   return true;
 }

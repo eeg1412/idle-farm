@@ -7,8 +7,8 @@ export default {
       pending: 'Bạn có sẵn dây chuyền rồi! Chọn đất, mình mở pháp trận!',
       // 用途：妮娅的装饰横幅提示｜上限：全角 30／半角 60
       decor: 'Mình tính rồi, đặt đồ có sẵn khỏi tốn vỏ sò trang trí!',
-      // 用途：点击旅店缺停车场气泡时妮娅的说明｜上限：全角 30／半角 60
-      needsParking: 'Triệu hồi bãi đỗ xe ven đường trong tầm nhà trọ đón khách!',
+      // 用途：点击旅店或帐篷缺停车场气泡时妮娅的说明｜上限：全角 30／半角 60
+      needsParking: 'Bạn triệu hồi bãi đỗ xe ven đường gần đây để khách ở lại!',
     },
     male: {
       // 用途：赫曼的产线横幅提示｜上限：全角 30／半角 60
@@ -17,8 +17,8 @@ export default {
       pending: 'Bạn khỏi mua lại dây chuyền, chỉ cần chọn chỗ đặt.',
       // 用途：赫曼的装饰横幅提示｜上限：全角 30／半角 60
       decor: 'Đồ trang trí đã cất, bạn muốn đặt lại lúc nào cũng được.',
-      // 用途：点击旅店缺停车场气泡时赫曼的说明｜上限：全角 30／半角 60
-      needsParking: 'Ta xây bãi đỗ xe ven đường trong tầm nhà trọ đón khách nhé.',
+      // 用途：点击旅店或帐篷缺停车场气泡时赫曼的说明｜上限：全角 30／半角 60
+      needsParking: 'Ta xây bãi đỗ xe ven đường gần đây để khách ở lại nhé.',
     },
     robot: {
       // 用途：夜班机器人产线横幅提示｜上限：全角 30／半角 60
@@ -27,8 +27,8 @@ export default {
       pending: 'Dây chuyền chờ đặt không cần mua lại.',
       // 用途：夜班机器人装饰横幅提示｜上限：全角 30／半角 60
       decor: 'Ưu tiên dùng đồ trang trí có sẵn trong kho.',
-      // 用途：点击旅店缺停车场气泡时夜班机器人的说明｜上限：全角 30／半角 60
-      needsParking: 'Khách trọ cần bãi đỗ xe ven đường trong phạm vi nhà trọ.',
+      // 用途：点击旅店或帐篷缺停车场气泡时夜班机器人的说明｜上限：全角 30／半角 60
+      needsParking: 'Cần có bãi đỗ xe ven đường gần đây để khách lưu trú.',
     },
   },
   // 用途：地图底栏选中虚影时的名称（宽 292px，16px 字）｜上限：全角 18／半角 33
@@ -67,6 +67,8 @@ export default {
   pending: 'Chờ đặt',
   // 用途：装饰卡片价位行与摆放标题，count 为已格式化的可用件数（卡片文字宽 84.67px，13px 字）｜上限：全角 6／半角 11（含数字）
   decorStock: 'Kho ×{count}',
+  // 用途：建造菜单停车场、旅店、帐篷卡片居中提示与放置浮字（卡片宽约 82px，14px 字，浮字宽 210px，17px 字）｜上限：全角 5／半角 10
+  decorLimit: 'Đạt tối đa',
   // 用途：点选装饰卡或确认时余额不足的浮层提示（宽 226px，15px 字）｜上限：每行全角 15／半角 27，最多 2 行
   shellShort: 'Thiếu vỏ sò trang trí',
   // 用途：港口装饰移除按钮（宽 88px，15px 字）｜上限：全角 5／半角 10

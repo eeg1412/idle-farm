@@ -21,7 +21,7 @@ import {town} from './town'
 import {traffic} from './traffic'
 import {ParkingVisits} from './parking-visits'
 import {PassageBook} from './passage-book'
-import {isRoadside,parkingTurns,withinTourismRange} from '../game/parking.ts'
+import {isRoadside,parkingTurns,showsTourismRange,withinTourismRange} from '../game/parking.ts'
 import {life} from './life'
 import {townspeople} from './staff'
 import {HarborFlight} from './flight'
@@ -40,7 +40,7 @@ import {graphicsProfile,onGraphicsChange,type GraphicsProfile} from '../platform
 import {harborFrameProbe} from '../platform/graphics-detect'
 
 export {addresses}
-type Ornament=DecorationChoice & {kind:string,x:number,z:number,turn:number}
+type Ornament=DecorationChoice & {kind:string,x:number,z:number,turn:number,instanceId?:number}
 type OrnamentModel=DecorationChoice & ReturnType<typeof decorationModel> & {kind:string,joins:number}
 const emptyOrnaments:Ornament[]=[]
 function plotIndex(items:readonly {x:number,z:number}[]){
@@ -75,7 +75,10 @@ export class Harbor {
  land=town()
  cars=traffic()
  private passages=new PassageBook()
+ // Preview and accountless sessions use the original random draw. The live
+ // estate replaces it with its own seed before the first dispatch.
  private visits=new ParkingVisits(Math.random,this.passages)
+ private parkingLots:Ornament[]=[]
  private heldDriveways=new Map<string,Ornament>()
  fx=life()
  crew=townspeople(addresses,this.passages)
@@ -126,6 +129,7 @@ export class Harbor {
  private warningPoints:{x:number,y:number}[]=[]
  private roofOrientation=new T.Quaternion()
  private tavernHeights=new Map<number,number>()
+ private tentHeights=new Map<number,number>()
  private lawnLights:T.Group[]=[]
  private lampPosition=new T.Vector3()
  private placement?:DecorationPlacement
@@ -148,10 +152,6 @@ export class Harbor {
  ghost:any
  current:any
  private get placementEdit(){return this.current?.ghostSelection?null:this.current}
- private get selectedParking(){
-  const edit=this.placementEdit
-  return edit?.decor&&edit.kind==='parking'?edit.origin:undefined
- }
  flag=true
  contextLost=false
  private frameProbe=harborFrameProbe(this.renderer)
@@ -374,7 +374,7 @@ export class Harbor {
   if(isRoadside(edit.kind)&&!parkingTurns(q.x,q.z).length)return false
   if(edit.decor&&edit.origin){
    const d=this.ornamentAt(q),o=edit.origin
-   if(d&&(d.x!==o.x||d.z!==o.z||d.kind!==o.kind||d.turn!==o.turn||!sameChoice(d,o)))return false
+   if(d&&(d.x!==o.x||d.z!==o.z||d.kind!==o.kind||d.turn!==o.turn||d.instanceId!==o.instanceId||!sameChoice(d,o)))return false
   }
   const i=this.parcelIndex.get(q.x+','+q.z)
   if(i===undefined)return true
@@ -395,6 +395,13 @@ export class Harbor {
  ghostAt(q?:{x:number,z:number}|null){
   return q?this.lineGhosts.at(q):undefined
  }
+ private selectedLot(edit:any):Ornament|undefined{
+  if(!edit?.decor||edit.kind!=='parking'||!edit.origin)return
+  // A committed layout can arrive before the placement panel closes. Never
+  // hide a replacement or a newly rotated lot on behalf of the old edit.
+  const origin=edit.origin,lot=this.ornamentAt(origin)
+  if(lot?.kind==='parking'&&lot.turn===origin.turn&&lot.instanceId===origin.instanceId)return lot
+ }
  // Decorations share the static building pass. Only keep models inside the
  // camera's padded bounds, and leave the lower layer intact in the save.
  private gatherOrnaments(level:number,c:T.OrthographicCamera){
@@ -402,30 +409,48 @@ export class Harbor {
   const cs=Math.cos(this.angle),sn=Math.sin(this.angle),up=Math.sin(this.elevation)
   const next:typeof this.visibleOrnaments=new Map()
   const edit=this.placementEdit
-  const occupied=new Set(this.parcels.filter(p=>p.kind!==edit?.kind||p.index!==edit?.index).map(p=>p.x+','+p.z))
+  // A lifted line still covers any reception site underneath until the move commits.
+  const occupied=new Set<string>()
+  const placedLines=this.parcels.filter(p=>{
+   const placed=p.kind!==edit?.kind||p.index!==edit?.index
+   if(placed||showsTourismRange(this.ornamentAt(p)?.kind))occupied.add(p.x+','+p.z)
+   return placed
+  })
   this.lineGhosts.cover(occupied)
-  if(edit)occupied.add(edit.x+','+edit.z)
-  if(edit?.decor&&edit.origin)occupied.add(edit.origin.x+','+edit.origin.z)
+  // The preview may obscure a real reception site without interrupting its guests.
+  const underPreview=this.ornamentAt(edit)
+  const selected=this.selectedLot(edit)
+  if(edit&&!showsTourismRange(underPreview?.kind))occupied.add(edit.x+','+edit.z)
+  if(edit?.decor&&edit.origin&&!showsTourismRange(edit.kind))occupied.add(edit.origin.x+','+edit.origin.z)
   // Visits and street furniture clearance at side doors use the full layout. Camera culling
   // only changes which models are baked, never a trip already under way.
   if(this.layoutDirty){
-   const exposed=this.ornaments.filter(d=>!occupied.has(d.x+','+d.z))
-   this.fx.indexTaverns(exposed)
-   const lots=exposed.filter(d=>d.kind==='parking')
+   const destinations=this.ornaments.filter(d=>!occupied.has(d.x+','+d.z))
+   this.fx.indexTaverns(underPreview?.kind==='tavern'?destinations.filter(d=>d!==underPreview):destinations)
+   const lots=destinations.filter(d=>d.kind==='parking')
    this.missingParking.clear()
-   for(const d of exposed){
-    if(d.kind==='tavern'&&!lots.some(lot=>withinTourismRange(lot,d)))this.missingParking.add(d.x+','+d.z)
+   for(const d of destinations){
+    if((d.kind==='tavern'||d.kind==='tent')&&!lots.some(lot=>withinTourismRange(lot,d)))this.missingParking.add(d.x+','+d.z)
    }
-   const selected=this.selectedParking
-   this.visits.index(lots,exposed,selected)
-   // A move can finish before its visitors fade. A restored lot covers its own approach.
+   this.visits.index(lots,[...destinations,...placedLines],selected)
+   // Retain each old approach until its last fading car is gone, including
+   // direct removal, rotation and covering by a line. A new lot can share it.
    const held=this.heldDriveways
-   if(selected&&this.visits.selectionOpacity(selected)>0)held.set(drivewayKey(selected),selected)
+   for(const lot of this.parkingLots)if(this.visits.selectionOpacity(lot)>0)held.set(drivewayKey(lot),lot)
+   this.parkingLots=lots
    if(held.size)for(const lot of lots)held.delete(drivewayKey(lot))
    const approaches=[...lots,...held.values()]
-   for(const d of exposed)if(d.kind==='tavern'&&d.turn%2===1)approaches.push(d)
+   for(const d of destinations){
+    if(d.turn%2!==1)continue
+    // A tent can face another plot. Only a street-facing door needs a gap.
+    if(d.kind==='tavern'||d.kind==='tent'&&parkingTurns(d.x,d.z).includes(d.turn))approaches.push(d)
+   }
    this.land.parking(approaches)
   }
+  // Hide the lifted lot only in the render pass, including its lamps and
+  // shadow casters. This also applies when a camera change rebuilds the batch.
+  if(selected)occupied.add(selected.x+','+selected.z)
+  if(edit)occupied.add(edit.x+','+edit.z)
   const connections=pathConnections(this.ornaments,occupied)
   for(const item of this.ornaments){
    const {kind,x,z,turn}=item
@@ -509,20 +534,22 @@ export class Harbor {
   if(this.roofOrientation.angleTo(camera.quaternion)>1e-6){
    this.roofOrientation.copy(camera.quaternion)
    this.tavernHeights.clear()
+   this.tentHeights.clear()
   }
   for(const [key,m] of this.visibleOrnaments){
-   if(!m.animate&&!m.setDoorOpen)continue
-   m.root.visible=this.inOrnamentView(m.root,m.kind==='tavern')
-   if(!m.root.visible)continue
-   this.activeOrnaments.push(m)
+   if(m.animate||m.setDoorOpen){
+    m.root.visible=this.inOrnamentView(m.root,m.kind==='tavern')
+    if(!m.root.visible)continue
+    this.activeOrnaments.push(m)
+   }else if(m.kind!=='tent')continue
    if(!this.missingParking.has(key))continue
-   // All taverns of one orientation share the same silhouette. Panning
-   // and zooming only move and scale the screen-space roof anchors.
+   // Static tents also need anchors. Cache each roof shape by orientation.
+   const heights=m.kind==='tent'?this.tentHeights:this.tavernHeights
    const angle=m.root.rotation.y
-   let height=this.tavernHeights.get(angle)
+   let height=heights.get(angle)
    if(height===undefined){
     height=projectedHeight(m.root,camera)
-    this.tavernHeights.set(angle,height)
+    heights.set(angle,height)
    }
    const {x,z}=m.root.position
    const p=this.project(x,0,z)
@@ -541,7 +568,7 @@ export class Harbor {
   })
   const changedDecor=ornaments.length!==this.ornaments.length||ornaments.some((d,i)=>{
    const a=this.ornaments[i]
-   return d.kind!==a.kind||d.turn!==a.turn||d.x!==a.x||d.z!==a.z||!sameChoice(d,a)
+   return d.kind!==a.kind||d.turn!==a.turn||d.x!==a.x||d.z!==a.z||d.instanceId!==a.instanceId||!sameChoice(d,a)
   })
   this.worldRef=world
   this.ornaments=ornaments
@@ -570,19 +597,21 @@ export class Harbor {
   const changedTarget=before?.index!==edit?.index||before?.kind!==edit?.kind
   if(!next)this.finishPlacementFocus()
   else if(changedTarget||before?.x!==edit?.x||before?.z!==edit?.z)this.stopPlacementFocus()
-  // Moving between bare plots changes only the live preview. The original
-  // model stays out of the static pass until the edit is closed.
-  const covered=(e:any)=>{
-   if(!e||e.decor&&e.origin&&e.x===e.origin.x&&e.z===e.origin.z)return
-   return this.ghostAt(e)??this.ornamentAt(e)
+  // Moving between bare plots changes only the live preview. A lifted lot
+  // already left the static pass when selected, unlike a tavern or tent.
+  const oldLot=this.selectedLot(before),newLot=this.selectedLot(edit)
+  const covered=(e:any,selected:Ornament|undefined)=>{
+   if(!e||e.decor&&e.origin&&!showsTourismRange(e.kind)&&e.x===e.origin.x&&e.z===e.origin.z)return
+   const target=this.ghostAt(e)??this.ornamentAt(e)
+   if(target!==selected)return target
   }
   // A pending line only enters parcels on commit. Resolve both sides
   // against the current layout so closing the preview restores that line.
   const lifted=(e:any)=>e&&!e.decor&&e.index>=0
    ?this.parcels.find(p=>p.kind===e.kind&&p.index===e.index):undefined
   const changedLine=changedTarget&&lifted(before)!==lifted(edit)
-  if(changedLine||
-     before?.origin?.x!==edit?.origin?.x||before?.origin?.z!==edit?.origin?.z||covered(before)!==covered(edit)){
+  if(changedLine||oldLot!==newLot||
+     before?.origin?.x!==edit?.origin?.x||before?.origin?.z!==edit?.origin?.z||covered(before,oldLot)!==covered(edit,newLot)){
    this.backdrop.invalidate();this.layoutDirty=true
   }else if(changedTarget)this.backdrop.restartLiveShadow()
   if(changedLine)this.crew.index(this.parcels,edit)
@@ -600,11 +629,30 @@ export class Harbor {
    }
    m.root.position.set(edit.x+boardOffset,.58,edit.z+boardOffset);m.root.rotation.y=edit.turn*half;if(!m.root.parent)this.backdrop.live(m.root)
    if(edit.decor&&!this.placement){
-    this.placement=new DecorationPlacement(m.root,isRoadside(edit.kind))
+    this.placement=new DecorationPlacement(m.root,showsTourismRange(edit.kind))
     this.backdrop.live(this.placement)
    }
   }
   this.flag=true
+ }
+ private tickDecorationPreview(time:number,placement:DecorationPlacement){
+  if(this.ghost.animate&&this.inOrnamentView(this.ghost.root))this.ghost.animate(time)
+  if(this.ghost.setDoorOpen){
+   const {origin,x,z}=this.current
+   this.ghost.setDoorOpen(origin&&x===origin.x&&z===origin.z?this.visits.doorOpen(x,z):0)
+  }
+  placement.tick(time)
+  if(this.ghost.root.userData.workLamp)previewLamp(this.ghost.root)
+ }
+ private releaseDriveways(){
+  const held=this.heldDriveways
+  if(!held.size)return
+  const count=held.size
+  for(const [key,lot] of held)if(!this.visits.selectionOpacity(lot))held.delete(key)
+  if(held.size!==count){
+   this.layoutDirty=true
+   this.backdrop.invalidate()
+  }
  }
  // While placing a line or a decoration, every plot in view where it can go
  // shows a pale border and cross; the selected plot is yellow.
@@ -664,6 +712,27 @@ export class Harbor {
    sun.lerp(this.sky.color,day.twilight.dusk/evening)
    this.light.color.lerp(sun,evening)
   }
+ }
+ private tickTraffic(time:number,clock:{second:number,rate?:number,epochMs?:number}){
+  const world=this.worldRef,rate=clock.rate??1
+  const estate=typeof world?.accountSeed==='string'&&world.accountSeed.length>0&&
+   Number.isSafeInteger(world.completedRuns)&&world.completedRuns>=0
+  // Seed even an empty estate. A parking lot built later starts with no past guests.
+  if(estate){
+   // No reconstructed guest can have arrived before the most recent sale.
+   const sale=world.farmSaleHistory?.at(-1),epoch=clock.epochMs
+   const age=sale?.run===world.completedRuns&&Number.isSafeInteger(sale.soldAt)&&sale.soldAt>=0&&
+    epoch!==undefined&&Number.isFinite(epoch)&&epoch>=0?Math.max(0,(epoch-sale.soldAt)/1000):undefined
+   this.visits.seedEstate(world.accountSeed,world.completedRuns,age)
+  }
+  // Leave room before midnight for the longest stays and their arrival trips.
+  // Guests, through traffic and staff all use this same elapsed time.
+  const initial=estate&&this.parkingLots.length&&rate===1?4*86400+clock.second:undefined
+  const {night,camera,scale,casters}=this
+  const driving=this.cars.tick(time,night,camera,scale,casters,initial)
+  // The daylight palette is cached. Use the current sample for dispatch and arrival times.
+  const visiting=this.visits.tick(this.cars.elapsed,clock.second,night,camera,scale,rate,casters,this.daylight)
+  return driving||visiting
  }
  frame(now:number,clock:number,sample:any,rain:number,force=false){
   if(this.contextLost||(!force&&!this.flag&&now<this.needed-frameSlack))return false
@@ -763,8 +832,7 @@ export class Harbor {
    if(ray[1]>0&&ray.every(Number.isFinite))liveSun=ray
   }
   const gullShadow=this.land.tick(time,n,r,c,strength>0?direction:undefined,liveSun)
-  const driving=this.cars.tick(time,n,c,this.scale,this.casters)
-  const visiting=this.visits.tick(this.cars.elapsed,clockSample.second,n,c,this.scale,clockSample.rate??1,this.casters,day)
+  const trafficMotion=this.tickTraffic(time,clockSample)
   const walking=this.crew.tick(clockSample,time,r,this.visibleBuildings,this.cars.elapsed,c,this.casters)
   this.roofLights.begin()
   for(const b of this.visibleBuildings){
@@ -791,18 +859,11 @@ export class Harbor {
   }
   this.houses.animate()
   const moving=this.production.hasScheduled||walking||!!this.ghost||ornamentMotion||this.flight.root.visible||this.visibleBuildings.length>0||this.land.seaVisible
-  const shadowMotion=gullShadow?'gulls':driving||visiting?'traffic':moving?'adaptive':'idle'
+  const shadowMotion=gullShadow?'gulls':trafficMotion?'traffic':moving?'adaptive':'idle'
   const shadowSpeed=Math.max(this.cars.shadowSpeed,this.visits.shadowSpeed)*this.renderer.domElement.width/(2*c.right)
   const castShadow=this.backdrop.willUpdateShadow(now,shadowMotion,this.averageFrame,shadowSpeed)
   this.production.tick(this.worldRef,time,clock,n,castShadow)
-  if(this.placement){
-   if(this.ghost.animate&&this.inOrnamentView(this.ghost.root))this.ghost.animate(time)
-   const origin=this.selectedParking
-   const opacity=origin?this.visits.selectionOpacity(origin):0
-   const atOrigin=origin&&this.current.x===origin.x&&this.current.z===origin.z
-   this.placement.tick(time,atOrigin?(1-opacity)**4:1)
-   if(this.ghost.root.userData.workLamp)previewLamp(this.ghost.root)
-  }
+  if(this.placement)this.tickDecorationPreview(time,this.placement)
   else if(this.ghost){
    const {ghost,current}=this
    const facility=current.index<0?undefined:slot(this.worldRef,current.kind,current.index)
@@ -822,15 +883,7 @@ export class Harbor {
    this.prepareOutputs=false
   }
   // Invalidate after draw so the next prepare can rebuild the affected street blocks.
-  const held=this.heldDriveways
-  if(held.size){
-   const count=held.size
-   for(const [key,lot] of held)if(!this.visits.selectionOpacity(lot))held.delete(key)
-   if(held.size!==count){
-    this.layoutDirty=true
-    this.backdrop.invalidate()
-   }
-  }
+  this.releaseDriveways()
   this.frameProbe.end(performance.now())
   return true
  }

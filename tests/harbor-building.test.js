@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cropDecorations } from '../src/game/crop-decorations.ts';
+import { decorationQuote } from '../src/game/decoration-economy.ts';
 import {
-  decorationGroups, decorationKinds, layoutOf, pendingLines, placeBrick, placeDecoration, plots,
+  decorationGroups, decorationKinds, layoutOf, pendingLines, placeBrick, placeDecoration, plots, removeLineGhost,
 } from '../src/game/harbor.ts';
 import { isRoadside, parkingTurns, tourismRadius, withinTourismRange } from '../src/game/parking.ts';
 import { resetProductionLines } from '../src/game/production-lines.ts';
@@ -29,6 +30,7 @@ test('legacy farms keep implicit and moved lines and can edit decorations on fre
   const { x, z } = plots.at(-1);
   const legacy = encodeWorldRecord(original);
   delete legacy.decorations;
+  delete legacy.decorationSequence;
   delete legacy.decorationShells;
   delete legacy.decorationOwned;
   delete legacy.pendingLines;
@@ -54,21 +56,23 @@ test('legacy farms keep implicit and moved lines and can edit decorations on fre
   assert.deepEqual(world, before);
 
   assert.deepEqual(Object.fromEntries(Object.entries(decorationGroups).map(([key, ids]) => [key, ids.length])), {
-    vegetationTab: 76, roadsTab: 5, leisureTab: 16, sceneryTab: 15, tourismTab: 2, farmTab: 3,
+    vegetationTab: 76, roadsTab: 5, leisureTab: 15, sceneryTab: 15, tourismTab: 3, farmTab: 3,
   });
   assert.equal(new Set(decorationKinds).size, 117);
   assert.deepEqual(decorationGroups.roadsTab, ['path', 'crossroads', 'bridge', 'roseArch', 'pergola']);
-  assert.deepEqual(decorationGroups.tourismTab, ['parking', 'tavern']);
+  assert.deepEqual(decorationGroups.tourismTab, ['parking', 'tavern', 'tent']);
   assert.deepEqual(decorationKinds.filter(isRoadside), ['parking', 'tavern']);
   for (const [i, kind] of decorationKinds.entries()) {
     const turn = isRoadside(kind) ? 0 : i % 4;
     assert.ok(placeDecoration(world, kind, x, z, turn));
-    assert.deepEqual(world.decorations, [{ kind, x, z, turn }]);
+    const instanceId = decorationGroups.tourismTab.indexOf(kind) + 1;
+    const expected = { kind, x, z, turn };
+    assert.deepEqual(world.decorations, [instanceId ? { ...expected, instanceId } : expected]);
   }
   assert.ok(placeDecoration(world, 'windmill', x, z, 3));
   assert.deepEqual(reload(world).decorations, [{ kind: 'windmill', x, z, turn: 3 }]);
   assert.ok(placeDecoration(world, null, x, z));
-  assert.deepEqual(world, before);
+  assert.deepEqual(world, { ...before, decorationSequence: 3 });
 
   assert.ok(placeBrick(world, 'C', 0, x, z, 1));
   const moved = decodeWorldRecord({ ...legacy, bricks: world.bricks });
@@ -87,6 +91,18 @@ test('parking faces only adjacent roads, including corner and waterfront strip c
   assert.deepEqual(parkingTurns(-104, -59), [0, 2, 3]);
   assert.deepEqual(parkingTurns(24, -82), []);
   assert.deepEqual(parkingTurns(52, -82), []);
+});
+
+test('tourism tents can face any direction on an interior plot and survive reload', () => {
+  const world = newWorld(0);
+  world.decorations = [];
+  world.decorationOwned = { tent: 1n };
+  const x = 144, z = -90;
+  assert.deepEqual(parkingTurns(x, z), []);
+  for (const turn of [0, 1, 2, 3]) {
+    assert.ok(placeDecoration(world, 'tent', x, z, turn));
+    assert.deepEqual(reload(world).decorations, [{ kind: 'tent', x, z, turn, instanceId: 1 }]);
+  }
 });
 
 test('the tourism range includes the circle edge but excludes points outside it', () => {
@@ -110,12 +126,12 @@ for (const kind of ['parking', 'tavern']) test(`invalid ${kind} actions preserve
     assert.equal(placeDecoration(world, kind, x, z, turn, origin), false);
     assert.deepEqual(world, before);
     assert.throws(() => decodeWorldRecord({
-      ...record, decorations: [{ kind, x, z, turn }],
+      ...record, decorations: [{ ...origin, x, z, turn }],
     }), { code: 'corrupt-transfer' });
   }
   assert.ok(placeDecoration(world, kind, 24, -98, 2, origin));
   const moved = reload(world);
-  assert.deepEqual(moved.decorations, [{ kind, x: 24, z: -98, turn: 2 }]);
+  assert.deepEqual(moved.decorations, [{ kind, x: 24, z: -98, turn: 2, instanceId: origin.instanceId }]);
   assert.equal(moved.decorationShells, 1000n);
   assert.ok(placeDecoration(moved, null, 24, -98, 0, moved.decorations[0]));
   assert.deepEqual(moved.decorations, []);
@@ -133,7 +149,7 @@ test('outdoor bike racks keep the plot and rotation of a previously placed readi
   assert.deepEqual(reload(world).decorations, world.decorations);
 });
 
-test('moves commit once and retrieval cannot delete a replacement or a covered source', () => {
+test('moves commit once and stale retrieval cannot delete a replacement or a piece returned to stock', () => {
   const world = newWorld(0);
   world.decorationShells = 100n;
   const [origin, other] = world.decorations;
@@ -154,7 +170,8 @@ test('moves commit once and retrieval cannot delete a replacement or a covered s
   assert.ok(placeBrick(world, 'C', 0, origin.x, origin.z, 1));
   assert.equal(placeDecoration(world, null, origin.x, origin.z, 0, replacement), false);
   assert.ok(placeBrick(world, 'C', 0, plots[0].x, plots[0].z, 1));
-  assert.ok(placeDecoration(world, null, origin.x, origin.z, 0, replacement));
+  assert.equal(placeDecoration(world, null, origin.x, origin.z, 0, replacement), false);
+  assert.deepEqual(decorationQuote(world, 'tulips'), { stock: 1n, cost: 0n });
   assert.equal(world.decorations.length, before.decorations.length);
 });
 
@@ -174,7 +191,22 @@ test('invalid decoration actions and redundant edits leave the entire world unch
   }
 });
 
-test('moving an active station over a decoration protects it until the station moves away', () => {
+test('a remembered site and failed line placement leave the decoration on the map', () => {
+  const world = newWorld(0);
+  const { x, z } = plots[4];
+  world.decorationShells = 100n;
+  assert.ok(placeDecoration(world, 'path', x, z));
+  const site = { kind: 'I', x, z, turn: 0 };
+  world.lineGhosts = [site];
+  const before = structuredClone(world);
+  assert.equal(placeBrick(world, 'C', 0, x, z, 0), false);
+  assert.deepEqual(world, before);
+  assert.ok(removeLineGhost(world, site));
+  assert.deepEqual(world.decorations, before.decorations);
+  assert.deepEqual(decorationQuote(world, 'path'), { cost: 100n, stock: 0n });
+});
+
+test('moving an active station returns the decoration to stock without restoring it when the station leaves', () => {
   const world = newWorld(0);
   world.decorationShells = 1000n;
   world.inventory.C01 = 2n;
@@ -183,9 +215,11 @@ test('moving an active station over a decoration protects it until the station m
   assert.ok(placeDecoration(world, 'fountain', x, z, 2));
   const before = structuredClone(world);
   assert.ok(placeBrick(world, 'I', 0, x, z, 3));
-  assert.deepEqual(world, { ...before, bricks: world.bricks });
+  const remaining = before.decorations.filter(d => d.x !== x || d.z !== z);
+  assert.deepEqual(world, { ...before, bricks: world.bricks, decorations: remaining });
   const restored = reload(world);
-  assert.deepEqual(restored.decorations, before.decorations);
+  assert.deepEqual(restored.decorations, remaining);
+  assert.deepEqual(decorationQuote(restored, 'fountain'), { stock: 1n, cost: 0n });
   assert.deepEqual(restored.stations, before.stations);
   const covered = structuredClone(restored);
   for (const kind of ['pine', null]) {
@@ -193,27 +227,35 @@ test('moving an active station over a decoration protects it until the station m
     assert.deepEqual(restored, covered);
   }
   assert.ok(placeBrick(restored, 'I', 0, plots[5].x, plots[5].z, 0));
+  assert.deepEqual(restored.decorations, remaining);
+  assert.equal(placeDecoration(restored, null, x, z), false);
+  assert.ok(placeDecoration(restored, 'fountain', x, z, 2));
   assert.deepEqual(restored.decorations, before.decorations);
-  assert.ok(placeDecoration(restored, null, x, z));
-  assert.deepEqual(restored.decorations, before.decorations.filter(d => d.x !== x || d.z !== z));
+  assert.equal(restored.decorationShells, before.decorationShells);
 });
 
 test('buying over a decoration charges the quoted price once and a sale retires the paid line', () => {
   const world = newWorld(0);
-  world.decorationShells = 350n;
+  world.decorationShells = 450n;
   world.legacyGuideCompleted = true;
-  const { x, z } = plots.find(plot => plot.z < -250);
+  const { x, z } = plots.find(plot => plot.z < -250 && plot !== plots[4]);
+  // appendLines uses the first free plot before the manual destination is committed.
+  assert.ok(placeDecoration(world, 'path', plots[4].x, plots[4].z));
+  const remaining = structuredClone(world.decorations);
   assert.ok(placeDecoration(world, 'garden', x, z, 1));
   const { count, cost } = facilityOffer(world, 'C');
   world.coins = cost;
   const before = structuredClone(world);
   assert.equal(placeBrick(world, 'C', -1, x, z, 2, null, cost + 1n), false);
+  assert.equal(placeBrick(world, 'C', -1, x, z, 2, 'I01', cost), false);
   assert.deepEqual(world, before);
   assert.ok(placeBrick(world, 'C', -1, x, z, 2, null, cost));
   assert.equal(world.coins, 0n);
   assert.equal(world.stats.plots, 1n);
   assert.equal(world.facilities.C.length, count + 1);
-  assert.deepEqual(world.decorations, before.decorations);
+  assert.deepEqual(world.decorations, remaining);
+  assert.deepEqual(world.decorationOwned, before.decorationOwned);
+  assert.deepEqual(decorationQuote(world, 'garden'), { stock: 1n, cost: 0n });
   assert.equal(placeDecoration(world, null, x, z), false);
   const offer = farmSaleOffer(world);
   assert.ok(sellFarm(world, offer));
@@ -222,7 +264,7 @@ test('buying over a decoration charges the quoted price once and a sale retires 
   assert.deepEqual(pendingLines(world), []);
   const site = { kind: 'C', x, z, turn: 2 };
   assert.deepEqual(world.lineGhosts, [site]);
-  assert.deepEqual(world.decorations, before.decorations);
+  assert.deepEqual(world.decorations, remaining);
   assert.equal(placeDecoration(world, 'pine', x, z), false);
   assert.ok(placeDecoration(world, 'pine', x, z, 0, null, site));
   assert.deepEqual(world.lineGhosts, []);
@@ -232,6 +274,8 @@ test('buying over a decoration charges the quoted price once and a sale retires 
   assert.ok(placeBrick(world, 'C', -1, x, z, 0, null, next.cost));
   const record = encodeWorldRecord(world);
   const restored = decodeWorldRecord(record);
+  assert.deepEqual(restored.decorations, remaining);
+  assert.deepEqual(decorationQuote(restored, 'pine'), { stock: 1n, cost: 0n });
   assert.deepEqual(pendingLines(restored), []);
   assert.deepEqual(lineIds(layoutOf(restored)), [...baseLines, 'C2'].sort());
   assert.deepEqual(layoutOf(restored).find(b => b.kind === 'C' && b.index === 2),
@@ -269,6 +313,9 @@ test('all six kinds reclaim their sites and older sales still allow partial plac
   assert.deepEqual(layoutOf(sold), []);
   assert.deepEqual(lineIds(pendingLines(sold)), expected);
   assert.deepEqual(sold.decorations, world.decorations);
+  assert.equal(sold.decorations.some(d => d.x === x && d.z === z), false);
+  assert.deepEqual(decorationQuote(sold, 'bench'), { stock: 1n, cost: 0n });
+  assert.ok(placeDecoration(sold, 'bench', x, z, 2));
   assert.deepEqual(sold.decorations.find(d => d.x === x && d.z === z), { kind: 'bench', x, z, turn: 2 });
   assert.equal(sold.coins, offer.startingCoins);
   assert.equal(sold.researchPoints, offer.reward);
@@ -279,6 +326,8 @@ test('all six kinds reclaim their sites and older sales still allow partial plac
   assert.deepEqual(sold, before);
   assert.ok(placeBrick(sold, 'I', 1, x, z, 1));
   const partial = reload(sold);
+  assert.deepEqual(partial.decorations, world.decorations);
+  assert.deepEqual(decorationQuote(partial, 'bench'), { stock: 1n, cost: 0n });
   assert.deepEqual(layoutOf(partial), [{ kind: 'I', index: 1, x, z, turn: 1 }]);
   assert.deepEqual(lineIds(pendingLines(partial)), expected.filter((id) => id !== 'I1'));
   assert.equal(placeBrick(partial, 'C', 0, x, z, 0), false);
@@ -288,7 +337,7 @@ test('all six kinds reclaim their sites and older sales still allow partial plac
   }
   assert.deepEqual(pendingLines(partial), []);
   assert.deepEqual(lineIds(layoutOf(partial)), expected);
-  assert.deepEqual(reload(partial), { ...before, bricks: partial.bricks, pendingLines: [] });
+  assert.deepEqual(reload(partial), { ...before, bricks: partial.bricks, pendingLines: [], decorations: world.decorations });
 });
 
 test('new parks occupy the two wings and can be removed, built over and replanted', () => {

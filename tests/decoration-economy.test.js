@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { techOffer, upgradeTech } from '../src/game/advancement.ts';
 import { cropDecorations } from '../src/game/crop-decorations.ts';
 import { decorationPrices, decorationQuote } from '../src/game/decoration-economy.ts';
 import { decorationGroups, decorationKinds, placeBrick, placeDecoration, plots } from '../src/game/harbor.ts';
-import { farmSaleOffer, newWorld, sellFarm } from '../src/game/world.ts';
+import { buyFacility, facilityOffer, farmSaleOffer, newWorld, sellFarm } from '../src/game/world.ts';
 import { decodeWorldRecord, encodeWorldRecord } from '../src/platform/world-save.ts';
 
 const [a, b, c] = plots.slice(4, 7);
@@ -171,7 +172,71 @@ test('insufficient shells and stale destination or stock cannot commit a replace
   assert.deepEqual(world, spent);
 });
 
-test('legacy saves count every placed copy including covered ones, and later saves retain unplaced stock', () => {
+test('automatic purchases and expansion return only the pieces at actual line destinations', () => {
+  const world = newWorld(0);
+  world.decorationShells = 407n;
+  assert.ok(place(world, 'path', a, 100n));
+  assert.ok(place(world, 'tent', c, 300n));
+  world.completedRuns = 1;
+  world.lineGhosts = [{ kind: 'I', ...c, turn: 1 }];
+  const owned = structuredClone(world.decorationOwned);
+  world.coins = 0n;
+  const before = structuredClone(world);
+  assert.equal(buyFacility(world, 'C'), false);
+  assert.deepEqual(world, before);
+  world.coins = facilityOffer(world, 'C').cost;
+  assert.ok(buyFacility(world, 'C'));
+  assert.deepEqual(world.bricks.at(-1), { kind: 'C', index: 2, ...a, turn: 0 });
+  assert.deepEqual(decorationQuote(world, 'path'), { stock: 1n, cost: 0n });
+  assert.equal(decorationQuote(world, 'tent').stock, 0n);
+  world.researchPoints = techOffer(world, 'processorLines').cost;
+  assert.ok(upgradeTech(world, 'processorLines', techOffer(world, 'processorLines')));
+  assert.deepEqual(world.bricks.at(-1), { kind: 'I', index: 1, ...c, turn: 1 });
+  assert.deepEqual(world.lineGhosts, []);
+  assert.deepEqual(decorationQuote(world, 'tent'), { stock: 1n, cost: 0n });
+  assert.equal(world.decorationSequence, before.decorationSequence);
+  assert.ok(place(world, 'tent', b, 0n));
+  assert.equal(world.decorations.at(-1).instanceId, before.decorationSequence + 1);
+  assert.deepEqual(world.decorationOwned, owned);
+  assert.equal(world.decorationShells, 7n);
+});
+
+test('a sale returns decorations only on restored sites, leaving unclaimed ghosts intact', () => {
+  const world = newWorld(0);
+  world.legacyGuideCompleted = true;
+  world.completedRuns = 1;
+  world.pendingLines = [{ kind: 'I', index: 0 }];
+  world.decorationShells = 405n;
+  assert.ok(place(world, 'cherry', a, 200n));
+  assert.ok(place(world, 'cherry', b, 200n));
+  const ghost = { kind: 'F', ...b, turn: 0 };
+  world.lineGhosts = [{ kind: 'I', ...a, turn: 2 }, ghost];
+  const restored = reload(world);
+  assert.equal(decorationQuote(restored, 'cherry').stock, 0n);
+  assert.ok(sellFarm(restored, farmSaleOffer(restored)));
+  assert.deepEqual(restored.bricks.find(line => line.kind === 'I'), { kind: 'I', index: 0, ...a, turn: 2 });
+  assert.deepEqual(restored.lineGhosts, [ghost]);
+  assert.deepEqual(restored.decorations.at(-1), { kind: 'cherry', ...b, turn: 0 });
+  assert.equal(decorationQuote(restored, 'cherry').stock, 1n);
+  assert.deepEqual(restored.decorationOwned, world.decorationOwned);
+  assert.equal(restored.decorationShells, 5n);
+});
+
+test('implicit legacy positions return covered pieces after validating their original ownership', () => {
+  const record = encodeWorldRecord(newWorld(0));
+  delete record.bricks;
+  record.decorations = [plots[0], b].map(plot => ({ kind: 'lamp', ...plot, turn: 0 }));
+  record.decorationOwned = { lamp: '1' };
+  assert.throws(() => decodeWorldRecord(record), { code: 'corrupt-transfer' });
+  record.decorationOwned.lamp = '3';
+  const restored = decodeWorldRecord(record);
+  assert.deepEqual(restored.decorations, [record.decorations[1]]);
+  assert.deepEqual(restored.decorationOwned, { lamp: 3n });
+  assert.deepEqual(decorationQuote(restored, 'lamp'), { stock: 2n, cost: 0n });
+  assert.deepEqual(reload(restored), restored);
+});
+
+test('legacy saves count every placed copy before returning covered pieces to stock', () => {
   const world = newWorld(0);
   assert.ok(placeBrick(world, 'C', 0, a.x, a.z, 0));
   const record = encodeWorldRecord(world);
@@ -181,11 +246,13 @@ test('legacy saves count every placed copy including covered ones, and later sav
   const migrated = decodeWorldRecord(record);
   assert.equal(migrated.decorationShells, 0n);
   assert.deepEqual(migrated.decorationOwned, { lamp: 2n });
-  assert.deepEqual(decorationQuote(migrated, 'lamp'), { stock: 0n, cost: 300n });
-  assert.ok(place(migrated, null, b, 0n, migrated.decorations[1]));
+  assert.deepEqual(migrated.decorations, [record.decorations[1]]);
+  assert.deepEqual(decorationQuote(migrated, 'lamp'), { stock: 1n, cost: 0n });
+  assert.ok(place(migrated, null, b, 0n, migrated.decorations[0]));
   const restored = reload(migrated);
-  assert.deepEqual(decorationQuote(restored, 'lamp'), { stock: 1n, cost: 0n });
+  assert.deepEqual(decorationQuote(restored, 'lamp'), { stock: 2n, cost: 0n });
   assert.ok(place(restored, 'lamp', c, 0n));
+  assert.ok(place(restored, 'lamp', b, 0n));
   restored.decorationShells = 9007199254740993n;
   restored.decorationOwned.bench = 9007199254740995n;
   const saved = encodeWorldRecord(restored);

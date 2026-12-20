@@ -5,6 +5,7 @@ import { city } from './traffic-city'
 import { sedans } from './traffic-sedans'
 import { suv } from './traffic-suv'
 import { family } from './traffic-family'
+import { coaches } from './traffic-coaches'
 
 const paints=[0xe9382a,0x38c5a4,0xffbe18,0x2261bb]
 const glass=[0x4983a2,0x357491,0x365d77,0x549eb4]
@@ -136,14 +137,18 @@ function wagon(k:Kit){
   k.box(-1,2.64,0,1.76,.055,1.41,0x853d22)
 }
 
-const bodies:readonly CarBody[]=[
+const roadBodies:readonly CarBody[]=[
   {paint:paints[0],build:coupe,round:true},
   {paint:paints[1],build:pickup,round:true},
   {paint:paints[2],build:van},
   {paint:paints[3],build:wagon},
   ...city,...sedans,...suv,...family,
 ]
-export const carCount=bodies.length
+// Keep the original road schedule and its style IDs. Only parking visits
+// sample the extended range, with coaches grouped after the road fleet.
+const bodies=[...roadBodies,...coaches]
+export const carCount=roadBodies.length
+export const parkingCarCount=bodies.length
 
 const lensOffset=.69
 function lamps(front:boolean,style:number){

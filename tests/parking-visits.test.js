@@ -6,14 +6,16 @@ import { apron, bayOffset, parkedZ } from '../src/harbor/parking-apron.ts'
 import { inspectionStop } from '../src/harbor/inspection-paths.ts'
 import { tavernDoorZ } from '../src/harbor/tavern-layout.ts'
 
-let server, ParkingVisits, visitCapacity, Backdrop, LocalEmitter, parkingDrive, nextDriveTime, PassageBook
+let server, ParkingVisits, capacityFor, activeCapacity, returnCapacity
+let Backdrop, LocalEmitter, parkingDrive, nextDriveTime, PassageBook
 before(async () => {
   server = await createServer({
     configFile: false,
     server: { middlewareMode: true, hmr: false, ws: false, watch: null },
     optimizeDeps: { noDiscovery: true },
   })
-  ;({ ParkingVisits, visitCapacity } = await server.ssrLoadModule('/src/harbor/parking-visits.ts'))
+  ;({ ParkingVisits } = await server.ssrLoadModule('/src/harbor/parking-visits.ts'))
+  ;({ capacityFor, activeCapacity, returnCapacity } = await server.ssrLoadModule('/src/harbor/parking-schedule.ts'))
   ;({ Backdrop } = await server.ssrLoadModule('/src/harbor/backdrop.ts'))
   ;({ LocalEmitter } = await server.ssrLoadModule('/src/harbor/local-light-pass.ts'))
   ;({ parkingDrive, nextDriveTime } = await server.ssrLoadModule('/src/harbor/parking-drive.ts'))
@@ -29,7 +31,24 @@ const opens = 6*3600, closes = 23*3600
 function setup(book) {
   const visits = new ParkingVisits(() => .125,book)
   visits.index([lot],[lot])
+  if (book) {
+    const tick = visits.tick.bind(visits)
+    visits.tick = (...args) => {
+      const visible = tick(...args)
+      book.record(visits.active)
+      return visible
+    }
+  }
   return visits
+}
+
+function removeLots(visits,now,view=camera) {
+  visits.index([],[])
+  visits.tick(now,closes,0,view,15)
+  visits.tick(now+.45,closes,0,view,15)
+  assert.equal(visits.active.length,0)
+  assert.equal(visits.root.children.length,0)
+  assert.equal(visits.root.visible,false)
 }
 
 test('parking dispatch opens at 06:00, closes at 23:00 and allows started visits to finish', () => {
@@ -49,6 +68,23 @@ test('parking dispatch opens at 06:00, closes at 23:00 and allows started visits
   assert.equal(setup().tick(start,closes,1,camera,15),false)
 })
 
+test('a camera on the second lot cannot put it ahead of the first due booking', () => {
+  const second = {...lot,x:-160,turn:3}
+  const start = nextDriveTime(parkingDrive(lot,0,false),14,[])
+  const closeup = new OrthographicCamera(-12,12,12,-12,.1,1200)
+  closeup.position.x = second.x
+  closeup.updateMatrixWorld()
+  for (const view of [camera,closeup]) {
+    const visits = setup()
+    visits.index([lot,second],[lot,second])
+    visits.tick(start,opens,0,view,15)
+    assert.equal(visits.active.length,1)
+    assert.deepEqual(visits.active[0].stop.lot,lot)
+    assert.equal(visits.active[0].entry.start,start)
+    removeLots(visits,start+.01)
+  }
+})
+
 const daySeconds = 86400
 function estateDay(clock,night) {
   return {cycleIndex:100+Math.floor(clock/daySeconds), second:clock%daySeconds,
@@ -64,26 +100,88 @@ function lastArrival(place,night,session=stays[0][0]) {
   const tick = (now,light=night,day=estateDay(closes-1+now-start,light)) =>
     visits.tick(now,day.second,light,camera,15,1,undefined,day)
   tick(start)
-  const [guest] = visits.active
-  const arrival = guest.entry.start+guest.entry.drive.duration
-  // Shut dispatch after the first car leaves the tunnel.
+  const [visit] = visits.active
+  assert.equal(visit.passengers.length,1)
+  const [guest] = visit.passengers
+  const arrival = visit.entry.start+visit.entry.drive.duration
+  // Isolate this party even if its morning walk extends past 06:00.
+  visits.next = Infinity
   tick(arrival)
-  return {visits,guest,tick,arrival}
+  return {visits,visit,guest,tick,arrival}
 }
 
 test('a visitor only seeks lodging at night and within the parking catchment', () => {
   for (const [place,night] of [[tavern,.639],[{...tavern,x:104},1]]) {
-    const {visits,guest,tick} = lastArrival(place,night)
+    const {visits,visit,guest,tick} = lastArrival(place,night)
     assert.equal(guest.stay,undefined)
-    assert.ok(Number.isFinite(guest.exit.start))
-    tick(guest.exit.start+guest.exit.drive.duration+.1)
+    assert.ok(Number.isFinite(visit.exit.start))
+    tick(visit.exit.start+visit.exit.drive.duration+.1)
     assert.equal(visits.active.length,0)
   }
 })
 
+function morningThreshold() {
+  // Invert the morning light curve independently by bisecting its blend window.
+  let lo = 0, hi = 1
+  for (let i=0;i<48;i++) {
+    const x = (lo+hi)/2
+    if (1-x*x*(3-2*x)>=.64) lo = x
+    else hi = x
+  }
+  return opens-40*60+55*60*lo
+}
+
+test('the last companion must reach the door before the actual dawn threshold', () => {
+  const daybreak = morningThreshold()
+  const start = nextDriveTime(parkingDrive(lot,0,false),14,[])
+  function reserve(secondsLeft) {
+    const book = new PassageBook()
+    const visits = new ParkingVisits(() => ((2072-0x9e3779b1)>>>0)/0x100000000,book)
+    visits.index([lot],[lot,tavern])
+    visits.tick(start,closes-1,1,camera,15)
+    const [v] = visits.active, arrival = v.entry.start+v.entry.drive.duration
+    const old = v.passengers.map(p => p.walk), exit = v.exit
+    const day = estateDay(daySeconds+daybreak-secondsLeft,.64)
+    visits.tick(arrival,day.second,.64,camera,15,1,undefined,day)
+    return {v,arrival,old,exit,book}
+  }
+  const {v,arrival} = reserve(600)
+  const [first,last] = v.passengers.map(p => p.walk.route.doorStartsAt-arrival)
+  assert.ok(first>0 && last>first)
+  const tooLate = reserve((first+last)/2)
+  assert.equal(tooLate.v.exit,tooLate.exit)
+  for (const [i,p] of tooLate.v.passengers.entries()) {
+    assert.equal(p.stay,undefined)
+    assert.equal(p.walk,tooLate.old[i])
+    assert.equal(tooLate.book.walkDelay(p.walk.route.points,p),0)
+    assert.ok(tooLate.book.walkDelay(p.walk.route.points)>0)
+  }
+  const justInTime = reserve(last+.01)
+  assert.ok(justInTime.v.passengers.every(p => p.stay?.phase==='approach'))
+})
+
+test('each car keeps its checkout time within the first fifteen estate minutes after dawn', () => {
+  const offsets = new Set()
+  for (const [session,nights] of stays) {
+    const {visit,guest,tick,arrival} = lastArrival(tavern,1,session)
+    const offset = guest.stay.checkoutOffset
+    assert.ok(offset>=0 && offset<=900)
+    offsets.add(offset)
+    tick(arrival+600)
+    const due = nights*daySeconds+morningThreshold()+offset
+    tick(arrival+601,.639,estateDay(due-.01,.639))
+    assert.equal(guest.stay.phase,'inside')
+    assert.equal(visit.exit.start,Infinity)
+    tick(arrival+601.02,.639,estateDay(due+.01,.639))
+    assert.equal(guest.stay.phase,'checkout')
+    assert.ok(visit.exit.start>=guest.walk.start+guest.walk.route.duration-1e-6)
+  }
+  assert.ok(offsets.size>1)
+})
+
 test('each stay keeps its original length across midnight and checks out on its own dawn', () => {
   for (const [session,nights] of stays) {
-    const {visits,guest,tick,arrival} = lastArrival(tavern,1,session)
+    const {visits,visit,guest,tick,arrival} = lastArrival(tavern,1,session)
     assert.equal(guest.stay.nights,nights)
     assert.equal(guest.stay.checkoutDawn,100+nights)
     tick(arrival+600)
@@ -92,33 +190,33 @@ test('each stay keeps its original length across midnight and checks out on its 
       const midnight = arrival+3600+(morning-1)*daySeconds
       tick(midnight,1)
       assert.equal(guest.stay.phase,'inside')
-      assert.equal(guest.exit.start,Infinity)
+      assert.equal(visit.exit.start,Infinity)
       assert.equal(guest.stay.checkoutDawn,100+nights)
-      tick(midnight+5*3600,.639)
+      tick(midnight+5*3600+57*60,.639)
       assert.equal(guest.stay.phase,morning===nights ? 'checkout' : 'inside')
     }
-    assert.ok(Number.isFinite(guest.exit.start))
+    assert.ok(Number.isFinite(visit.exit.start))
     visits.index([],[])
   }
 })
 
 test('a time jump past the final dawn triggers checkout even if the sky is dark again', () => {
-  const {visits,guest,tick,arrival} = lastArrival(tavern,1,stays[2][0])
+  const {visits,visit,guest,tick,arrival} = lastArrival(tavern,1,stays[2][0])
   tick(arrival+600)
   assert.equal(guest.stay.phase,'inside')
   tick(arrival+601,1,estateDay(2*daySeconds+closes,1))
   assert.equal(guest.stay.phase,'inside')
   tick(arrival+602,1,estateDay(4*daySeconds+closes,1))
   assert.equal(guest.stay.phase,'checkout')
-  assert.ok(Number.isFinite(guest.exit.start))
+  assert.ok(Number.isFinite(visit.exit.start))
   visits.index([],[])
 })
 
 test('the first actual dawn diverts a guest still outside but preserves an ongoing check-in', () => {
   for (const entering of [false,true]) {
-    const {visits,guest,tick} = lastArrival(tavern,1,stays[2][0])
+    const {visits,visit,guest,tick} = lastArrival(tavern,1,stays[2][0])
     const {start,route} = guest.walk
-    const dawn = estateDay(daySeconds+5*3600,.639)
+    const dawn = estateDay(daySeconds+opens-1,.639)
     // The rendered sky is still dark during the blend into morning.
     tick(entering ? route.doorStartsAt+.1 : route.points[1].at,1,dawn)
     if (entering) {
@@ -127,7 +225,7 @@ test('the first actual dawn diverts a guest still outside but preserves an ongoi
       assert.equal(guest.stay.checkoutDawn,103)
     } else {
       assert.equal(guest.stay,undefined)
-      assert.ok(Number.isFinite(guest.exit.start))
+      assert.ok(Number.isFinite(visit.exit.start))
     }
     visits.index([],[])
   }
@@ -137,7 +235,7 @@ test('switching clocks preserves the remaining nights across different calendar 
   const {visits,guest,tick,arrival} = lastArrival(tavern,1,stays[2][0])
   tick(arrival+600)
   function advance(elapsed,cycle,night,rate) {
-    const day = estateDay(cycle*daySeconds+5*3600,night)
+    const day = estateDay(cycle*daySeconds+opens-1,night)
     visits.tick(arrival+elapsed,day.second,night,camera,15,rate,undefined,day)
   }
   advance(601,1,0,1)
@@ -153,10 +251,10 @@ test('switching clocks preserves the remaining nights across different calendar 
 })
 
 test('the door opens in both directions, the car keeps its bay overnight and the guest returns at dawn', () => {
-  const {visits,guest,tick,arrival} = lastArrival(tavern,.64)
+  const {visits,visit,guest,tick,arrival} = lastArrival(tavern,.64)
   assert.equal(guest.stay.phase,'approach')
   assert.deepEqual(guest.stay.tavern,tavern)
-  const car = guest.car.root, parked = car.position.clone()
+  const car = visit.car.root, parked = car.position.clone()
   const boarding = guest.walk.route.points[0]
   const {x,z,dz} = apron(tavern)
   const threshold = z+dz*tavernDoorZ
@@ -176,72 +274,270 @@ test('the door opens in both directions, the car keeps its bay overnight and the
   visits.index([lot],[lot,{...tavern}])
   tick(arrival+3600)
   assert.equal(guest.stay.phase,'inside')
-  assert.equal(guest.exit.start,Infinity)
-  assert.equal(guest.stop.bays[guest.bay],guest)
+  assert.equal(visit.exit.start,Infinity)
+  assert.equal(visit.stop.bays[visit.bay],visit)
   assert.equal(visits.doorOpen(tavern.x,tavern.z),0)
   assert.ok(!visits.root.children.some(node => node.name==='visitor' && node.visible))
   assert.ok(car.visible && car.position.distanceTo(parked)<1e-6)
-  tick(arrival+6*3600,.639)
+  tick(arrival+6*3600+57*60,.639)
   assert.equal(guest.stay.phase,'checkout')
   crossing(dz,.639)
   const returned = guest.walk.route.points.at(-1)
   assert.deepEqual([returned.x,returned.z],[boarding.x,boarding.z])
-  assert.ok(Number.isFinite(guest.exit.start) && guest.exit.start>=returned.at-1e-6)
-  tick(guest.exit.start+guest.exit.drive.duration+.1,.639)
+  assert.ok(Number.isFinite(visit.exit.start) && visit.exit.start>=returned.at-1e-6)
+  tick(visit.exit.start+visit.exit.drive.duration+.1,.639)
   assert.equal(visits.doorOpen(tavern.x,tavern.z),0)
   assert.equal(visits.active.length,0)
-  assert.equal(guest.stop.bays[guest.bay],undefined)
+  assert.equal(visit.stop.bays[visit.bay],undefined)
+})
+
+test('checkout books a newly placed production line beyond the lot, then cancels a removed sight and returns to the car', () => {
+  const {visits,visit,guest,tick,arrival} = lastArrival(tavern,1)
+  const boarding = guest.walk.route.points[0], car = visit.car.root
+  const parked = car.position.clone()
+  tick(arrival+600)
+  assert.equal(guest.stay.phase,'inside')
+  // 40 studs from the tavern but 56 from the parked car.
+  const line = {kind:'M',index:1,x:104,z:-98,turn:2}
+  const busy = {...line,index:0,x:152}
+  const dawn = arrival+6*3600+57*60
+  // Cover the second stop as well, after the walk and the first tour.
+  visits.book.set('mine',[],[],[{role:'inspection',line:busy,from:dawn,to:dawn+600}])
+  visits.index([lot],[lot,{...tavern},line,busy])
+  tick(dawn,.639)
+  assert.equal(guest.stay.phase,'checkout')
+  const {route,start} = guest.walk
+  assert.deepEqual(route.lineVisits.map(v => v.line),[line])
+  const probe = {...route.lineVisits[0],role:'inspection'}
+  assert.equal(visits.book.lineAvailable(probe),false)
+  const tour = visitLegs(route.points,line)
+  const shot = tour.find((p,i) => takingPhoto(guest,p,tour[i+1]))
+  assert.ok(shot)
+  const now = shot.at+.96
+  assert.deepEqual(route.sample(now-start).target,line)
+  assert.ok(visit.exit.start>=route.points.at(-1).at-1e-6)
+  assert.ok(visits.book.walkDelay(route.points)>0)
+  assert.equal(visits.book.walkDelay(route.points,guest),0)
+  tick(now,.639)
+  assert.equal(visits.flashes[0],guest.person.flashLight)
+  const position = guest.person.root.position.clone()
+  assert.ok(car.visible && car.position.distanceTo(parked)<1e-6)
+  assert.equal(visit.stop.bays[visit.bay],visit)
+
+  visits.index([lot],[lot,tavern,busy])
+  tick(now,.639)
+  assert.notEqual(guest.walk.route,route)
+  assert.equal(guest.walk.start,start)
+  assert.ok(visits.book.lineAvailable({...probe,from:now}))
+  assert.ok(guest.walk.route.lineVisits.every(v => v.to<=now))
+  assert.equal(visits.flashes.length,0)
+  assert.ok(guest.person.root.position.distanceTo(position)<1e-6)
+  const walk = guest.walk.route.points, returned = walk.at(-1)
+  assert.deepEqual([returned.x,returned.z],[boarding.x,boarding.z])
+  assert.ok(returned.at<route.points.at(-1).at)
+  assert.ok(!guest.walk.route.targets.includes(line))
+  assert.ok(Number.isFinite(visit.exit.start) && visit.exit.start>=returned.at-1e-6)
+  assert.equal(visits.book.walkDelay(walk,guest),0)
+  tick(returned.at-.1,.639)
+  assert.ok(car.visible && car.position.distanceTo(parked)<1e-6)
+  assert.ok(guest.person.root.visible)
+  tick(visit.exit.start+visit.exit.drive.duration+.1,.639)
+  assert.equal(visit.stop.bays[visit.bay],undefined)
+  assert.equal(visits.book.walkDelay(walk),0)
 })
 
 test('removing an occupied tavern sends its guest back without opening a missing door', () => {
-  const {visits,guest,tick,arrival} = lastArrival(tavern,1)
+  const {visits,visit,guest,tick,arrival} = lastArrival(tavern,1)
   tick(arrival+600)
   assert.equal(guest.stay.phase,'inside')
   visits.index([lot],[lot])
   tick(arrival+601)
   assert.equal(guest.stay.phase,'checkout')
-  assert.ok(Number.isFinite(guest.exit.start))
+  assert.ok(Number.isFinite(visit.exit.start))
   tick(guest.walk.start+1)
   assert.equal(visits.doorOpen(tavern.x,tavern.z),0)
-  tick(guest.exit.start+guest.exit.drive.duration+.1)
+  tick(visit.exit.start+visit.exit.drive.duration+.1)
   assert.equal(visits.active.length,0)
 })
 
-test('four sleepers fill one tavern without reducing the eight ordinary visit slots', () => {
-  assert.equal(visitCapacity,8)
-  const lots = [-98,-90,-82,-74].flatMap(z => [{...lot,z},{...lot,x:120,z,turn:3}])
+function parkingStreets(rows) {
+  const east = rows.flatMap(z => [{...lot,z},{...lot,x:120,z,turn:3}])
+  return [...east,...east.map(p => ({...p,x:-p.x,turn:4-p.turn}))]
+}
+const morningLots = [...parkingStreets([-98,-74,-90,-82]),...[64,88,-64,-88].flatMap(x => [
+  {...lot,x,z:-20,turn:0},{...lot,x,z:-4,turn:2},
+])]
+
+test('four sleepers keep their physical bays while new streets expand morning admissions', () => {
+  assert.deepEqual([0,1,8,9,11,12,16,32].map(capacityFor),[0,2,16,18,22,24,24,24])
+  assert.equal(activeCapacity,32)
+  assert.equal(returnCapacity,16)
+  const lots = parkingStreets([-98,-74])
+  const visitCapacity = capacityFor(lots.length)
   const visits = setup()
   visits.index(lots,[...lots,tavern])
   const outside = new OrthographicCamera(-1,1,1,-1,.1,1200)
-  let extra, now = 14
+  // A mixed party can occupy both budgets. Once everyone is back, the
+  // departing car keeps one slot until it reaches the tunnel.
+  function groups(capacity=visitCapacity) {
+    for (const visit of visits.active) {
+      const away = visit.passengers.filter(p => !p.returned)
+      if (away.length) {
+        assert.equal(visit.ordinary,away.some(p => !p.stay || p.stay.phase==='approach'))
+        assert.equal(visit.returning,away.some(p => p.stay?.phase==='checkout'))
+      } else assert.equal(Number(visit.ordinary)+Number(visit.returning),1)
+    }
+    const ordinary = visits.active.filter(v => v.ordinary)
+    const checkingOut = visits.active.filter(v => v.returning)
+    assert.ok(checkingOut.length<=returnCapacity && ordinary.length<=capacity)
+    assert.ok(new Set([...ordinary,...checkingOut]).size<=activeCapacity)
+    const coaches = visits.active.filter(v => v.style>=24)
+    assert.ok(coaches.length<=4)
+    assert.ok(coaches.every(v => v.ordinary && !v.returning && v.passengers.length===5))
+    return {ordinary,checkingOut}
+  }
+  let extra, now = 14, peakSleeping = 0, peakOrdinaryWithFullRooms = 0
   for (;now<1800;now++) {
     const day = estateDay(20*3600+now,1)
     visits.tick(now,day.second,1,outside,15,1,undefined,day)
-    const guests = visits.active.filter(v => v.stay)
-    const sleeping = guests.filter(v => v.stay.phase==='inside')
+    const guests = visits.active.flatMap(v => v.passengers).filter(p => p.stay)
+    const sleeping = guests.filter(p => p.stay.phase==='inside')
     assert.ok(guests.length<=4)
-    assert.ok(visits.active.length-sleeping.length<=visitCapacity)
-    assert.ok(sleeping.every(v => v.stop.bays[v.bay]===v && v.exit.start===Infinity))
-    if (sleeping.length!==4 || visits.active.length!==4+visitCapacity) continue
-    extra = visits.active.find(v => !v.stay && v.arrived)
+    assert.ok(sleeping.every(({visit:v}) => v.stop.bays[v.bay]===v && v.exit.start===Infinity))
+    const {ordinary} = groups()
+    peakSleeping = Math.max(peakSleeping,sleeping.length)
+    if (sleeping.length===4) peakOrdinaryWithFullRooms = Math.max(peakOrdinaryWithFullRooms,ordinary.length)
+    if (sleeping.length!==4) continue
+    const overnightCars = new Set(sleeping.map(p => p.visit))
+    for (const v of overnightCars) assert.ok(!v.ordinary && !v.returning)
+    assert.equal(visits.active.length,overnightCars.size+ordinary.length)
+    assert.ok(visits.active.length<=lots.length*2)
+    // Keep at least the original eight concurrent ordinary visits. The
+    // sleepers still occupy their bays among the sixteen physical spaces.
+    if (ordinary.length<8) continue
+    extra = ordinary.find(v => v.arrived && v.passengers.every(p => !p.stay))
     if (extra) break
   }
+  assert.equal(peakSleeping,4)
+  assert.ok(peakOrdinaryWithFullRooms>=8)
   assert.ok(extra && Number.isFinite(extra.exit.start))
   // Offer new destinations away from the departing guests' manoeuvres.
-  const morningLots = [...lots,...lots.map(p => ({...p,x:-p.x,turn:4-p.turn}))]
+  const expanded = capacityFor(morningLots.length)
   visits.index(morningLots,[...morningLots,tavern])
-  let concurrent = false
-  for (let elapsed=1;elapsed<=120;elapsed++) {
+  let concurrent = false, grew = false
+  for (let elapsed=1;elapsed<=240;elapsed++) {
     const day = estateDay(3*daySeconds+opens+elapsed,0)
     visits.tick(now+elapsed,day.second,0,outside,15,1,undefined,day)
-    const checkingOut = visits.active.filter(v => v.stay?.phase==='checkout')
-    const ordinary = visits.active.filter(v => !v.stay)
-    assert.ok(checkingOut.length<=8 && ordinary.length<=visitCapacity)
-    if (checkingOut.length+ordinary.length>visitCapacity) concurrent = true
+    const {ordinary,checkingOut} = groups(expanded)
+    if (ordinary.length>visitCapacity) grew = true
+    if (ordinary.length>visitCapacity && checkingOut.length>0) concurrent = true
   }
+  assert.ok(grew,'new ordinary visits must use the expanded capacity')
   assert.ok(concurrent,'checkout traffic must not take ordinary dispatch slots')
-  visits.index([],[])
-  assert.equal(visits.active.length,0)
+  removeLots(visits,now+241,outside)
+})
+
+// Isolate the admission limits from path contention. Fill distinct bays
+// with counting fixtures whose passengers are waiting to start walking.
+// Only the sleeping party and the new arrival use the real passage book.
+function capacityFrame({ordinary,returns,mixed=0,sleep=false,coaches=0}) {
+  const {visits,visit,guest,tick,arrival} = lastArrival(tavern,1,stays[sleep ? 1 : 0][0])
+  tick(arrival+600)
+  assert.equal(guest.stay.phase,'inside')
+  const now = arrival+daySeconds
+  // Only the four-coach case draws another coach. Give its western lot
+  // ten local kinds so only the fleet limit can turn that draw into a car.
+  const sights = coaches ? ['C','L','F','M','I','P','lamp','bench','fountain','statue']
+    .map((kind,i) => ({kind,x:-152+8*(i%4),z:-98+8*Math.floor(i/4),turn:i%4,
+      ...(i<6 ? {index:0} : {instanceId:i})})) : []
+  visits.index(morningLots,[...morningLots,tavern,...sights])
+  const stops = [...visits.stops.values()]
+  const destination = stops.find(s => s.lot.x===-160 && s.lot.z===-98)
+  if (coaches) assert.equal(destination.allowCoach,true)
+  for (const s of stops) s.due = s===destination ? now : Infinity
+  const slots = stops.filter(s => s!==destination && s!==visit.stop)
+    .flatMap(stop => [0,1].map(bay => ({stop,bay})))
+  const fixtures = []
+  const reserved = [visit.entry,visit.exit]
+  function occupy(isOrdinary,isReturning,coach=false) {
+    const {stop,bay} = slots.shift()
+    // The drive's endpoint defines the parked footprint. Each counting
+    // fixture must occupy its own bay throughout the admission frame.
+    const inbound = parkingDrive(stop.lot,bay,false)
+    const outbound = parkingDrive(stop.lot,bay,true)
+    const previous = fixtures.at(-1)
+    const enter = previous ? previous.entry.start+previous.entry.drive.duration+1 : now-daySeconds/2
+    const leave = previous ? previous.exit.start+previous.exit.drive.duration+1 : now+3600
+    const entry = {drive:inbound,start:nextDriveTime(inbound,enter,reserved)}
+    const exit = {drive:outbound,start:nextDriveTime(outbound,leave,reserved)}
+    assert.ok(entry.start+inbound.duration<now && Number.isFinite(exit.start))
+    reserved.push(entry,exit)
+    const v = {...visit,stop,bay,car:undefined,style:coach ? 24 : 0,
+      ordinary:isOrdinary,returning:isReturning,entry,exit}
+    const passenger = checkout => ({
+      ...guest,visit:v,revision:visits.revision,walk:{...guest.walk,start:now+1},
+      stay:checkout ? {...guest.stay,phase:'checkout'} : undefined,
+    })
+    v.passengers = isOrdinary ? Array.from({length:coach ? 5 : 1},() => passenger(false)) : []
+    if (isReturning) v.passengers.push(passenger(true))
+    stop.bays[bay] = v
+    fixtures.push(v)
+  }
+  for (let i=0;i<ordinary;i++) occupy(true,false,i<coaches)
+  for (let i=0;i<returns;i++) occupy(false,true)
+  for (let i=0;i<mixed;i++) occupy(true,true)
+  visits.active.push(...fixtures)
+  const serial = visits.serial
+  visits.next = now
+  // Force the next draw into the coach band when four coaches are present.
+  visits.session = ((coaches ? 24 : 28)-Math.imul(serial+1,0x9e3779b1))>>>0
+  const day = estateDay(daySeconds+opens,0)
+  const outside = new OrthographicCamera(-1,1,1,-1,.1,1200)
+  visits.tick(now,day.second,0,outside,15,1,undefined,day)
+  assert.ok(fixtures.every(v => v.stop.bays[v.bay]===v && visits.active.includes(v)))
+  const incoming = visits.active.find(v => v.stop===destination)
+  assert.equal(visits.serial-serial,Number(!!incoming))
+  const active = visits.active.filter(v => v.ordinary || v.returning)
+  assert.ok(active.length<=32)
+  assert.ok(active.filter(v => v.ordinary).length<=24)
+  assert.ok(active.filter(v => v.returning).length<=16)
+  assert.ok(active.filter(v => v.style>=24).length<=4)
+  assert.equal(visit.stop.bays[visit.bay],visit)
+  const out = guest.stay.phase==='checkout'
+  if (out) {
+    assert.ok(visit.returning && !visit.ordinary)
+    assert.equal(visits.book.walkDelay(guest.walk.route.points,guest),0)
+    assert.ok(visits.book.walkDelay(guest.walk.route.points)>0)
+    assert.ok(Number.isFinite(visit.exit.start) && visit.exit.start>=guest.walk.start+guest.walk.route.duration-1e-6)
+  } else {
+    assert.equal(guest.stay.phase,'inside')
+    assert.ok(!visit.returning && !visit.ordinary)
+    assert.equal(visit.exit.start,Infinity)
+    assert.equal(visit.checkoutSince,sleep ? undefined : now)
+  }
+  if (incoming) {
+    assert.equal(visits.book.driveDelay(incoming.entry,incoming),0)
+    assert.equal(visits.book.parkedDelay(incoming.entry,incoming.exit,incoming),0)
+    for (const p of incoming.passengers) assert.equal(visits.book.walkDelay(p.walk.route.points,p),0)
+  }
+  const result = [out,!!incoming,active.length]
+  removeLots(visits,now+.1,outside)
+  assert.equal(visits.book.entries.size,0)
+  return result
+}
+
+test('one mixed car uses one shared slot and checkout gets the last slot before dispatch', () => {
+  // [checked out, new car booked, total active vehicles]
+  assert.deepEqual(capacityFrame({ordinary:22,returns:7,mixed:1}),[true,true,32])
+  assert.deepEqual(capacityFrame({ordinary:22,returns:8,mixed:1}),[true,false,32])
+  assert.deepEqual(capacityFrame({ordinary:22,returns:9,mixed:1}),[false,false,32])
+  assert.deepEqual(capacityFrame({ordinary:22,returns:8,mixed:1,sleep:true}),[false,true,32])
+})
+
+test('ordinary, checkout and coach limits apply independently inside the shared limit', () => {
+  assert.deepEqual(capacityFrame({ordinary:23,returns:0,mixed:1}),[true,false,25])
+  assert.deepEqual(capacityFrame({ordinary:14,returns:15,mixed:1}),[false,true,31])
+  assert.deepEqual(capacityFrame({ordinary:4,returns:0,coaches:4}),[true,true,6])
 })
 
 test('both bays receive cars, a hidden visit resumes at traffic time and removing the lot clears all actors', () => {
@@ -262,32 +558,60 @@ test('both bays receive cars, a hidden visit resumes at traffic time and removin
     if (bays.size!==2 || !visits.root.children.some(node => node.name==='visitor' && node.visible)) continue
     assert.equal(visits.tick(t+.01,opens+t,0,outside,15),false)
     assert.equal(visits.tick(t+.02,opens+t,0,camera,15),true)
-    visits.index([],[])
-    assert.equal(visits.root.visible,false)
-    assert.equal(visits.root.children.length,0)
+    removeLots(visits,t+.03)
     assert.equal(visits.tick(t+3600,opens+t+3600,0,camera,15),false)
     return
   }
   assert.fail('both bays must park a car and let a visitor out')
 })
 
-// Record the public reservations while still using the real conflict checks.
+// A dispatch may roll back several tentative bookings. Join the car and
+// passenger reservations only after the tick has committed the whole party.
 function monitoredBook() {
   return new class extends PassageBook {
     updates = []
-    set(owner,walk,drives) {
-      super.set(owner,walk,drives)
-      if (drives) {
-        // Multiple annotations at the same position are a single pause,
-        // even if one belongs to the preceding tour or a crossing wait.
-        let anchor = walk[0]
-        for (const point of walk) {
-          if (Math.hypot(point.x-anchor.x,point.z-anchor.z)>1e-7) anchor = point
-          assert.ok(point.at-anchor.at<=3+1e-6,
-            `reservation at (${point.x},${point.z}) lasted ${point.at-anchor.at}s`)
-        }
-        this.updates.push({owner,walk,drives})
+    booked = new Map()
+    set(owner,walk,drives=[],lineVisits=[]) {
+      super.set(owner,walk,drives,lineVisits)
+      if (typeof owner!=='string') this.booked.set(owner,{walk,drives,lineVisits})
+    }
+    remove(owner) {
+      super.remove(owner)
+      this.booked.delete(owner)
+    }
+    record(active) {
+      for (const key of this.booked.keys()) {
+        assert.ok(active.includes(key) || active.some(v => v.passengers.includes(key)),
+          'a rejected or retired party left a reservation behind')
       }
+      for (const visit of active) {
+        const car = this.booked.get(visit)
+        assert.equal(car.walk.length,0)
+        const {drives} = car
+        assert.equal(drives.length,2)
+        assert.equal(drives[0],visit.entry)
+        assert.equal(drives[1],visit.exit)
+        for (const owner of visit.passengers) {
+          if (owner.returned) continue
+          const booking = this.booked.get(owner)
+          assert.equal(booking.drives.length,0)
+          assert.equal(booking.walk,owner.walk.route.points)
+          const previous = this.updates.findLast(update => update.owner===owner)
+          if (previous?.walk===booking.walk && previous.drives[1]===visit.exit) continue
+          this.recordWalk(owner,booking.walk,drives,booking.lineVisits)
+        }
+      }
+    }
+    recordWalk(owner,walk,drives,lineVisits) {
+      // Multiple annotations at the same position are a single pause,
+      // even if one belongs to the preceding tour or a crossing wait.
+      let anchor = walk[0]
+      for (const point of walk) {
+        if (Math.hypot(point.x-anchor.x,point.z-anchor.z)>1e-7) anchor = point
+        assert.ok(point.at-anchor.at<=3+1e-6,
+          `reservation at (${point.x},${point.z}) lasted ${point.at-anchor.at}s`)
+      }
+      this.updates.push({owner,walk,drives,lineVisits})
     }
   }()
 }
@@ -310,6 +634,26 @@ function visitLegs(walk,place) {
   assert.ok(stops.length>=2)
   return walk.slice(stops[0],stops.at(-1)+2)
 }
+
+test('a booked inspection diverts a day visitor to another line and the new booking leaves with its owner', () => {
+  const book = monitoredBook(), visits = setup(book)
+  const busy = {kind:'C',index:0,x:152,z:-98,turn:1}
+  const free = {...busy,index:1,x:136}
+  const start = nextDriveTime(parkingDrive(lot,0,false),14,[])
+  const inspection = {role:'inspection',line:busy,from:start,to:start+240}
+  book.set('field',[],undefined,[inspection])
+  visits.index([lot],[lot,busy,free])
+  assert.ok(visits.tick(start,closes-1,1,camera,15))
+  const {walk,owner,lineVisits} = book.updates[0]
+  const tour = visitLegs(walk,free)
+  assert.deepEqual(lineVisits,[{role:'visitor',line:free,from:tour[0].at,to:tour.at(-1).at}])
+  assert.deepEqual(lineVisits,owner.walk.route.lineVisits)
+  const probe = {...lineVisits[0],role:'inspection'}
+  assert.equal(book.lineAvailable(probe),false)
+  removeLots(visits,start+.1)
+  assert.ok(book.lineAvailable(probe))
+  assert.equal(book.lineAvailable({...inspection,role:'visitor'}),false)
+})
 
 test('a car waits through both variable-length reservations and leaves only after the visitor is back', () => {
   const book = monitoredBook()
@@ -343,7 +687,8 @@ test('a car waits through both variable-length reservations and leaves only afte
   let total = 0
   for (const tour of tours) {
     const duration = tour.at(-1).at-tour[0].at
-    assert.ok(Math.abs(duration-Math.round(duration))<1e-6 && duration>=60-1e-6 && duration<=180+1e-6)
+    // The final circuit can be clipped at a fractional second to fit the return.
+    assert.ok(duration>=60-1e-6 && duration<=180+1e-6)
     total += duration
     let moving = false, flashes = 0
     for (let i=1;i<tour.length;i++) {
@@ -456,7 +801,7 @@ test('reclaiming successive sights interrupts an ordinary stop and a live flash,
   }
   const look = pause(first.tour,false)
   assert.ok(tick(look))
-  const person = owner.person.root, car = owner.car.root, parked = car.position.clone()
+  const person = owner.person.root, car = owner.visit.car.root, parked = car.position.clone()
   let cameraPose
   const update = owner.person.update
   owner.person.update = function (...args) {
@@ -473,11 +818,13 @@ test('reclaiming successive sights interrupts an ordinary stop and a live flash,
     assert.equal(current.drives[0],entry)
     assert.equal(owner.walk.start,origin.at)
     assert.deepEqual(current.walk,owner.walk.route.points)
-    assert.equal(current.drives[1],owner.exit)
-    assert.ok(current.walk.at(-1).at<previous.walk.at(-1).at)
+    assert.equal(current.drives[1],owner.visit.exit)
+    if (!remaining.length) assert.ok(current.walk.at(-1).at<previous.walk.at(-1).at)
+    else assert.ok(current.walk.at(-1).at<=owner.returnAt+1e-6)
+    assert.notDeepEqual(current.walk,previous.walk)
     assert.equal(book.walkDelay(current.walk,owner),0)
-    assert.equal(book.driveDelay(owner.exit,owner),0)
-    assert.equal(book.parkedDelay(entry,owner.exit,owner),0)
+    assert.equal(book.driveDelay(owner.visit.exit,owner.visit),0)
+    assert.equal(book.parkedDelay(entry,owner.visit.exit,owner.visit),0)
     assert.ok(person.visible && person.position.distanceTo(position)<1e-6)
     assert.equal(cameraPose,0)
     assert.equal(owner.person.flashLight.visible,false)
@@ -560,11 +907,12 @@ test('a pedestrian blocking an early return keeps the old reservation intact unt
   }
   assert.equal(book.updates.length,1)
   assert.equal(owner.walk.route,route)
-  assert.equal(owner.exit,initial.drives[1])
+  assert.equal(owner.visit.exit,initial.drives[1])
   assert.ok(book.walkDelay(walk)>0)
   assert.equal(book.walkDelay(walk,owner),0)
   book.remove('staff')
-  for (let t=moving+.25;t<tour.at(-1).at && book.updates.length===1;t+=.25) tick(t)
+  // The older request takes the clear direct route before another stroll.
+  for (let t=Math.max(moving+.25,now+6);t<tour.at(-1).at && book.updates.length===1;t+=.25) tick(t)
   assert.equal(book.updates.length,2)
   assert.equal(book.updates[1].owner,owner)
   assert.ok(book.updates[1].walk.at(-1).at<walk.at(-1).at)
@@ -576,11 +924,14 @@ test('cached surfaces receive the lantern and every active flash without baking 
   // Inspect the render passes and shared instance buffer without a WebGL context.
   const scene = new Scene(), sun = new DirectionalLight(), bg = new Color()
   const passes = []
-  let target = null, complete = true
+  let target = null, rejectBackdrop = false
   const renderer = {
     debug:{}, shadowMap:{enabled:false}, domElement:{width:400,height:300},
     capabilities:{maxTextureSize:2048,maxSamples:0},
-    getContext:() => ({FRAMEBUFFER_COMPLETE:1,checkFramebufferStatus:() => complete ? 1 : 0}),
+    getContext:() => ({
+      FRAMEBUFFER_COMPLETE:1,
+      checkFramebufferStatus:() => rejectBackdrop && target.textures.length>1 ? 0 : 1,
+    }),
     getRenderTarget:() => target,
     setRenderTarget(value) { target = value },
     render(root,view) {
@@ -596,7 +947,7 @@ test('cached surfaces receive the lantern and every active flash without baking 
   }
   const backdrop = new Backdrop(renderer,scene,sun)
   const lantern = new LocalEmitter(0xffddaa,2,9,2)
-  const flashes = Array.from({length:visitCapacity},(_,i) => new LocalEmitter(0xffffff,i+1,7,1.5))
+  const flashes = Array.from({length:capacityFor(16)},(_,i) => new LocalEmitter(0xffffff,i+1,7,1.5))
   const carrier = new Group()
   carrier.position.set(62,2,-110)
   carrier.rotation.y = .52
@@ -638,8 +989,8 @@ test('cached surfaces receive the lantern and every active flash without baking 
   lantern.visible = false
   assert.equal(draw([]),undefined)
   assert.equal(passes.length,1)
-  // The live capture remains usable when the GPU rejects the backdrop.
-  complete = false
+  // Reject the two-colour backdrop but allow the single-colour live capture.
+  rejectBackdrop = true
   backdrop.resample()
   flashes[0].visible = true
   assertBatch(draw([flashes[0]]),[flashes[0]])
@@ -647,7 +998,7 @@ test('cached surfaces receive the lantern and every active flash without baking 
   assert.equal(passes[0].cached,false)
 })
 
-test('a shared pedestrian reservation delays the car and a layout edit replaces the visit under one owner', () => {
+test('a shared pedestrian reservation delays the car and a layout edit replaces the visit without changing owners', () => {
   const book = monitoredBook()
   const visits = setup(book)
   const drive = parkingDrive(lot,0,false)
@@ -659,7 +1010,7 @@ test('a shared pedestrian reservation delays the car and a layout edit replaces 
   const initial = book.updates[0]
   const [entry,exit] = initial.drives
   assert.ok(entry.start>start)
-  assert.equal(book.driveDelay(entry,initial.owner),0)
+  assert.equal(book.driveDelay(entry,initial.owner.visit),0)
   assert.ok(exit.start+1e-6>=initial.walk.at(-1).at)
   assert.ok(book.walkDelay(initial.walk)>0)
   assert.equal(book.walkDelay(initial.walk,initial.owner),0)
@@ -671,7 +1022,7 @@ test('a shared pedestrian reservation delays the car and a layout edit replaces 
   assert.equal(revisions[1].drives[0],entry)
   assert.notDeepEqual(revisions[1].walk,initial.walk)
   assert.equal(book.walkDelay(initial.walk,initial.owner),0)
-  visits.index([],[])
+  removeLots(visits,entry.start+drive.duration+.02)
   assert.equal(book.walkDelay(revisions[1].walk),0)
   assert.equal(book.walkDelay(initial.walk),0)
 })

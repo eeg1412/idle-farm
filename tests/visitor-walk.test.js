@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { coastalPlots } from '../src/game/harbor-land.ts'
+import { decorationGroups } from '../src/game/production-lines.ts'
 import { inspectionStop } from '../src/harbor/inspection-paths.ts'
 import { safeStop, streetDelay } from '../src/harbor/inspection-traffic.ts'
 import { apron, bayOffset, boardingOffset, boardingZ, parkedZ } from '../src/harbor/parking-apron.ts'
@@ -8,7 +9,7 @@ import { parkingDrive } from '../src/harbor/parking-drive.ts'
 import { boardOffset, boardWidth, onPlot } from '../src/harbor/plot-grid.ts'
 import { crosswalks } from '../src/harbor/production-roads.ts'
 import { roadStudMask } from '../src/harbor/road-studs.ts'
-import { visitorWalk } from '../src/harbor/visitor-walk.ts'
+import { returnFromTavern, visitorWalk } from '../src/harbor/visitor-walk.ts'
 
 const lot = { kind:'parking', x:-16, z:-74, turn:0 }
 const lamp = (x,z,turn=0) => ({kind:'lamp', x, z, turn})
@@ -22,6 +23,10 @@ function assertPauseLimit(trip) {
     const a = points[i-1], b = points[i]
     assert.ok(b.at>a.at)
     if (Math.hypot(b.x-anchor.x,b.z-anchor.z)>1e-7) {
+      const distance = Math.hypot(b.x-a.x,b.z-a.z)
+      const p = trip.sample((a.at+b.at)/2-points[0].at)
+      assert.ok(Math.abs(distance-2*(b.at-a.at))<1e-6)
+      assert.ok(p.walking && Math.abs(p.speed-2)<1e-6)
       anchor = b
       continue
     }
@@ -261,6 +266,95 @@ test('neighbourhood visits sample different decorations without replacement', ()
   assert.deepEqual(shots(visitorWalk(lot,1,[edge,lamp(-64,-82)],0,0)),[edge])
 })
 
+const inn = {kind:'tavern',x:-40,z:-74,turn:0}
+const tent = {kind:'tent',x:-32,z:-82,turn:2}
+const otherInn = {...inn,x:-48}
+const lotEdge = {kind:'C',index:0,x:32,z:-74,turn:0}
+const innEdge = {kind:'P',index:0,x:-88,z:-74,turn:0}
+const beyond = {...innEdge,index:1,z:-82}
+
+test('no building on the tourism tab can be a sightseeing or photo target', () => {
+  for (const kind of decorationGroups.tourismTab) {
+    const building = {kind,x:-24,z:-74,turn:0}
+    const trip = visitorWalk(lot,0,[building],7,10)
+    assert.deepEqual(trip.targets,[],kind)
+    assert.deepEqual(shots(trip),[],kind)
+    const checkout = returnFromTavern(lot,1,inn,10,false,{seed:7,targets:[building]})
+    assert.deepEqual(checkout.targets,[],kind)
+    assert.deepEqual(shots(checkout),[],kind)
+  }
+})
+
+test('day visitors photograph all six production types alongside decorations within the lot circle', () => {
+  const decor = lamp(-24,-74)
+  const excluded = [lot,{...lot,x:-8},inn,tent,innEdge,beyond]
+  const stroll = visitorWalk(lot,0,excluded,7,10)
+  assert.deepEqual(stroll.targets,[])
+  assert.deepEqual(shots(stroll),[])
+  for (const kind of ['C','L','F','M','I','P']) {
+    const line = {...lotEdge,kind,index:2}
+    const targets = shots(visitorWalk(lot,0,[...excluded,decor,line],7,10))
+    assert.equal(targets.length,2)
+    assert.deepEqual(new Set(targets),new Set([line,decor]))
+  }
+})
+
+test('checkout draws from both inclusive circles, skips the lodging and visits an overlapping site once', () => {
+  const seed = 7, elapsed = 10
+  const checkout = places => returnFromTavern(lot,1,inn,elapsed,false,{
+    seed,targets:[lot,{...lot,x:-8},{...inn},otherInn,tent,beyond,...places]
+  })
+  assert.deepEqual(shots(checkout([])),[])
+  const edges = checkout([lotEdge,innEdge])
+  const targets = shots(edges)
+  assert.equal(targets.length,2)
+  assert.deepEqual(new Set(targets),new Set([lotEdge,innEdge]))
+  const end = edges.sample(edges.duration)
+  assert.deepEqual([end.x,end.z,end.opacity],[lot.x+boardOffset+boardingOffset(1),lot.z+boardOffset+boardingZ,0])
+
+  const shared = lamp(-24,-74)
+  const overlap = checkout([shared])
+  assert.deepEqual(shots(overlap),[shared])
+  // Consecutive photos of the same target collapse in shots(). An extra
+  // tour of the same plot would still extend its reserved time.
+  const [first,last] = visitRange(overlap.points,shared)
+  const [seconds] = visitDurations([shared],seed,elapsed)
+  assert.ok(Math.abs(overlap.points[last].at-overlap.points[first].at-seconds)<1e-6)
+})
+
+test('losing a sight during checkout preserves the doorway and allows a replacement in the inn circle', () => {
+  const elapsed = 119
+  const trip = returnFromTavern(lot,0,inn,elapsed,false,{seed:7,targets:[lotEdge]})
+  const [inside,open,outside,closed] = trip.points
+  const now = (open.at+outside.at)/2
+  assert.equal(trip.doorOpen(now-elapsed),1)
+  const live = new Map([lot,inn,otherInn,tent,innEdge,beyond].map(p => [p.x+','+p.z,p]))
+  assert.ok(trip.needsReplan(now,live))
+  const revised = trip.replan(now,live)
+  assert.ok(revised)
+  assert.deepEqual(revised.points.slice(0,4),[inside,open,outside,closed])
+  for (let age=0;age<closed.at-elapsed;age+=.125) {
+    assert.equal(revised.doorOpen(age),trip.doorOpen(age))
+    assert.deepEqual(revised.sample(age),trip.sample(age))
+  }
+  assert.deepEqual(shots(revised),[innEdge])
+  assert.equal(revised.needsReplan(now,live),false)
+  const [first,last] = visitRange(revised.points,innEdge)
+  assert.deepEqual(revised.lineVisits,[{
+    role:'visitor',line:innEdge,from:revised.points[first].at,to:revised.points[last].at
+  }])
+  const offers = []
+  const busy = trip.replan(now,live,false,visit => {
+    offers.push(visit)
+    return false
+  })
+  assert.deepEqual(offers,revised.lineVisits)
+  assert.deepEqual(busy.lineVisits,[])
+  assert.deepEqual(shots(busy),[])
+  const end = revised.sample(revised.duration)
+  assert.deepEqual([end.x,end.z,end.opacity],[lot.x+boardOffset+boardingOffset(0),lot.z+boardOffset+boardingZ,0])
+})
+
 function visitDurations(places,seed,elapsed) {
   const trip = visitorWalk(lot,0,places,seed,elapsed)
   const targets = shots(trip)
@@ -485,16 +579,20 @@ test('a long wait for the return crossing never strands the visitor at the kerb'
   assertReservationMatches(trip,83.125)
 })
 
-test('a one-stud approach slows down without delaying or slowing the next crossing', () => {
+test('a one-stud approach splits the wait between landing and bank without moving the crossing', () => {
   const elapsed = 117.125, destination = lamp(24,-122,3)
   const trip = visitorWalk({x:-8,z:-98,turn:2},1,[destination],1677,elapsed)
   const {points} = trip
   const i = points.findIndex((p,j) => p.x===-3.5 && p.z===-109 &&
     points[j+1]?.x===-3.5 && points[j+1].z===-110)
-  assert.ok(i>=0)
-  const [landing,bank,leave,crossing] = points.slice(i,i+4)
-  assert.ok(bank.at-landing.at>.5)
-  assert.ok(Math.abs(bank.at-128.250135)<1e-6)
+  assert.ok(i>0)
+  const [corner,bank,leave,crossing] = points.slice(i,i+4)
+  const landed = points.findLastIndex((p,j) => j<=i && points[j-1]?.y>0 && !p.y)
+  assert.ok(landed>=0 && landed<i)
+  const [landing,resume] = points.slice(landed,landed+2)
+  assert.deepEqual([landing.x,landing.z],[resume.x,resume.z])
+  assert.ok(resume.at>landing.at && resume.at-landing.at<=3+1e-6)
+  assert.ok(Math.abs(bank.at-corner.at-.5)<1e-6)
   assert.deepEqual([leave.x,leave.z],[bank.x,bank.z])
   assert.ok(leave.at-bank.at<=3+1e-6)
   assert.ok(Math.abs(leave.at-131.250135)<1e-6)

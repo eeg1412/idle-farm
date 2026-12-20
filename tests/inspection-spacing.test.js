@@ -9,6 +9,11 @@ const lines = [{ kind:'C', index:0, x:-160, z:-378, turn:2 }]
 test('reservations reproduce the sampled walk, including quiet time at a board', () => {
   const trip = planInspection('field', lines, 51, 2, min => min)
   const { points } = trip
+  assert.equal(trip.lineVisits.length,1)
+  const [visit] = trip.lineVisits
+  assert.equal(visit.role,'inspection')
+  assert.deepEqual(visit.line,lines[0])
+  assert.ok(visit.from>points[0].at && visit.to<points.at(-1).at)
   assert.equal(points[0].at, 51)
   assert.equal(points.at(-1).at, 51 + trip.duration)
   let stationary = 0
@@ -19,6 +24,7 @@ test('reservations reproduce the sampled walk, including quiet time at a board',
     assert.ok(Math.abs(pose.x-12-(a.x+b.x)/2) < 1e-8)
     assert.ok(Math.abs(pose.z+20-(a.z+b.z)/2) < 1e-8)
     if (pose.action === 'inspection') {
+      assert.ok(visit.from<=a.at && visit.to>=b.at)
       assert.equal(a.x, b.x)
       assert.equal(a.z, b.z)
       stationary += b.at-a.at
@@ -29,13 +35,16 @@ test('reservations reproduce the sampled walk, including quiet time at a board',
 
 class Recorder extends PassageBook {
   tries=[]
-  walkDelay(points, ignore) {
+  walkDelay(points, ignore, lineVisits) {
     this.tries.push(points)
-    return super.walkDelay(points, ignore)
+    return super.walkDelay(points, ignore, lineVisits)
   }
-  set(owner, points) {
-    if (owner === 'field') this.reserved=points
-    super.set(owner, points)
+  set(owner, points, drives, lineVisits) {
+    if (owner === 'field') {
+      this.reserved=points
+      this.visits=lineVisits
+    }
+    super.set(owner, points, drives, lineVisits)
   }
   remove(owner) {
     if (owner === 'field') this.reserved=undefined
@@ -50,10 +59,30 @@ function departure() {
   for (let seed=0; seed<32; seed++) {
     const book=new Recorder()
     harborRoutine('field', seed, book)(clock(190), false, 190, lines)
-    if (book.reserved) return { seed, at:book.reserved[0].at }
+    if (book.reserved) return { seed, at:book.reserved[0].at, visit:book.visits[0] }
   }
   assert.fail('no inspection in sample shifts')
 }
+
+test('an earlier visitor defers the field inspection even with no pedestrian obstruction', () => {
+  const { seed, at, visit }=departure()
+  const book=new Recorder()
+  const visitor={role:'visitor',line:{...lines[0]},from:visit.from-58,to:visit.from+2}
+  book.set('visitor',[],[],[visitor])
+  const sample=harborRoutine('field', seed, book)
+  sample(clock(at), false, at, lines)
+  assert.ok(book.tries.length>1)
+  assert.ok(book.reserved[0].at>at)
+  const [later]=book.visits
+  assert.deepEqual(later.line,visit.line)
+  assert.ok(later.from>=visitor.to)
+  assert.equal(book.walkDelay(book.reserved,'field',book.visits),0)
+  const probe={...later,role:'visitor'}
+  assert.equal(book.lineAvailable(probe),false)
+  const home=book.reserved.at(-1).at+1
+  sample(clock(home), false, home, [])
+  assert.ok(book.lineAvailable(probe))
+})
 
 test('a blocked crossing defers departure indoors and the booking survives midnight', () => {
   const { seed, at }=departure()

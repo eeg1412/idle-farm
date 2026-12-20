@@ -887,7 +887,7 @@ export function harborRoutine(id: string, sessionSeed: number, book?: PassageBoo
       const at = offset + start + outing.departure;
       const trip = planInspection(id, lines, at, speed, random);
       if (!trip) return;
-      const delay = book?.walkDelay(trip.points, id) ?? 0;
+      const delay = book?.walkDelay(trip.points, id, trip.lineVisits) ?? 0;
       if (!delay) return { outing, start, at, trip };
       start += delay;
     }
@@ -915,7 +915,7 @@ export function harborRoutine(id: string, sessionSeed: number, book?: PassageBoo
     const booked = reserveInspection(start, outing, at, trip);
     if (elapsed < lastHome) {
       inspection = booked;
-      book?.set(id, trip.points);
+      book?.set(id, trip.points, [], trip.lineVisits);
     }
     while (outings[nextInspection]?.activeFrom <= second) nextInspection++;
   }

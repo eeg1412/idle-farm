@@ -8,6 +8,7 @@ import {
 import { techDefinitions, techTotalLevels, upgradeTech } from '../src/game/advancement.ts';
 import { useCapsules } from '../src/game/capsules.ts';
 import { decorationGroups, farmDecorKind, layoutOf, plots } from '../src/game/harbor.ts';
+import { parkingTurns } from '../src/game/parking.ts';
 import { marketRate, marketUnitPrice } from '../src/game/market.ts';
 import { drawQuality, qualityDrawOffer } from '../src/game/quality.ts';
 import { objectives } from '../src/game/objectives.ts';
@@ -262,6 +263,51 @@ test('returning from placement opens the new decoration group and keeps its card
       select(card);
       assert.deepEqual(view.find('placeOnMap', () => true), [kind, 1000n, undefined]);
     }
+  }
+});
+
+test('tourism cards disable only the full kind, recheck stale picks and reopen after retrieval', () => {
+  for (const [kind, limit] of [['parking', 24], ['tavern', 12], ['tent', 12]]) {
+    const world = newWorld(0);
+    const lines = layoutOf(world);
+    const sites = plots.filter(({ x, z }) => parkingTurns(x, z).length && !lines.some(p => p.x === x && p.z === z));
+    const pieces = sites.slice(0, limit).map(({ x, z }, i) =>
+      ({ kind, x, z, turn: parkingTurns(x, z)[0], instanceId: i + 1 }));
+    world.decorations = pieces.slice(1);
+    world.decorationOwned[kind] = BigInt(limit);
+    world.decorationShells = 0n;
+    const menu = plot => {
+      const view = pageFixture(world);
+      drawPlotChoices(view.ui, plot, kind);
+      const [cards, select] = view.find('buildCards', () => true);
+      return { ...view, cards, card: cards.find(item => item.kind === kind), select };
+    };
+    const stale = menu(sites[limit]);
+    assert.equal(stale.card.disabled, false);
+    assert.equal(stale.card.purchaseHint, undefined);
+    world.decorations = pieces;
+    stale.select(stale.card);
+    assert.ok(stale.find('refresh', () => true));
+    assert.equal(stale.find('placeOnMap', () => true), undefined);
+
+    for (const plot of [undefined, sites[limit], sites[0]]) {
+      const { card, cards } = menu(plot);
+      assert.equal(card.disabled, true);
+      assert.equal(card.purchaseHint, t('harbor.decorLimit'));
+      assert.equal(card.reason, card.purchaseHint);
+      assert.equal(card.price, undefined);
+      assert.ok(cards.filter(item => item !== card).every(item => !item.disabled && !item.purchaseHint));
+    }
+    world.decorationOwned[kind]++;
+    const stocked = menu();
+    assert.equal(stocked.card.disabled, true);
+    assert.deepEqual(stocked.card.price, { text: t('harbor.decorStock', { count: compact(1n) }) });
+    world.decorations = pieces.slice(1);
+    const reopened = menu();
+    assert.equal(reopened.card.disabled, false);
+    assert.equal(reopened.card.purchaseHint, undefined);
+    reopened.select(reopened.card);
+    assert.deepEqual(reopened.find('placeOnMap', () => true), [kind, 0n, undefined]);
   }
 });
 

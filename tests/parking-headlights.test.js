@@ -6,7 +6,7 @@ import { apron, bayOffset, parkingHeight } from '../src/harbor/parking-apron.ts'
 import { boardWidth } from '../src/harbor/plot-grid.ts'
 
 const camera = new OrthographicCamera(-600,600,600,-600,.1,1200)
-let server, ParkingVisits, PassageBook, trafficCar, parkingDrive, nextDriveTime
+let server, ParkingVisits, trafficCar, parkingDrive, nextDriveTime
 before(async () => {
   server = await createServer({
     configFile: false,
@@ -14,7 +14,6 @@ before(async () => {
     optimizeDeps: { noDiscovery: true },
   })
   ;({ ParkingVisits } = await server.ssrLoadModule('/src/harbor/parking-visits.ts'))
-  ;({ PassageBook } = await server.ssrLoadModule('/src/harbor/passage-book.ts'))
   ;({ trafficCar } = await server.ssrLoadModule('/src/harbor/traffic-cars.ts'))
   ;({ parkingDrive, nextDriveTime } = await server.ssrLoadModule('/src/harbor/parking-drive.ts'))
 })
@@ -85,13 +84,7 @@ const lots = [
   {x:128,z:-59,turn:2}, {x:8,z:-154,turn:3},
 ]
 for (const lot of lots) test(`parking headlights follow both surfaces through turn ${lot.turn}, both bays`, () => {
-  const book = new class extends PassageBook {
-    set(owner,walk,drives) {
-      super.set(owner,walk,drives)
-      this.drives = drives
-    }
-  }()
-  const visits = new ParkingVisits(() => .125,book)
+  const visits = new ParkingVisits(() => .125)
   visits.index([lot],[{...lot,kind:'parking'}])
   const road = trafficCar(0), regular = headlights(road.root)
   road.update(0,1)
@@ -102,8 +95,11 @@ for (const lot of lots) test(`parking headlights follow both surfaces through tu
     const start = nextDriveTime(parkingDrive(lot,bay,false),ready,[])
     assert.ok(Number.isFinite(start))
     assert.ok(visits.tick(start,20*3600,1,camera,15))
-    const [entry,exit] = book.drives
-    const car = visits.root.children[0], beam = headlights(car)
+    assert.equal(visits.active.length,1)
+    const [visit] = visits.active
+    assert.equal(visit.bay,bay)
+    const {entry,exit} = visit
+    const car = visit.car.root, beam = headlights(car)
     assert.notEqual(beam.geometry,regular.geometry)
     const front = car.children.find(node => node.isGroup && node.position.x>0)
     // Close dispatch after the first departure to isolate one actual visit.

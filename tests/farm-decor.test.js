@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { decorationQuote } from '../src/game/decoration-economy.ts';
 import { decorationGroups, farmDecorKind, layoutOf, placeBrick, placeDecoration, plots } from '../src/game/harbor.ts';
 import { farmSaleOffer, newWorld, sellFarm } from '../src/game/world.ts';
 import { decodeWorldRecord, encodeWorldRecord } from '../src/platform/world-save.ts';
@@ -79,19 +80,28 @@ test('invalid, locked, or mismatched selections cannot be committed or imported'
   assert.deepEqual(world, before);
 });
 
-test('covered selections survive a sale and reload, and replacements do not inherit a variety', () => {
+test('covered farm scenery returns to stock without its variety and stays available after a sale', () => {
   const world = farm();
   world.legacyGuideCompleted = true;
   world.unlocked.push('F01', 'L01');
   const pond = { ...empty('farmPond'), variety: 'F01' };
   assert.ok(placeDecoration(world, pond.kind, x, z, 0, null, null, { variety: pond.variety }));
   assert.ok(placeBrick(world, 'C', 0, x, z, 1));
+  assert.deepEqual(world.decorations, []);
+  assert.deepEqual(decorationQuote(world, pond.kind), { stock: 1n, cost: 0n });
   assert.equal(placeDecoration(world, pond.kind, x, z, 0, pond, null, {}), false);
   assert.ok(sellFarm(world, farmSaleOffer(world)));
   const restored = reload(world);
-  assert.deepEqual(restored.decorations, [pond]);
+  assert.deepEqual(restored.decorations, []);
+  assert.deepEqual(decorationQuote(restored, pond.kind), { stock: 1n, cost: 0n });
   const line = layoutOf(restored).find(item => item.x === x && item.z === z);
   assert.ok(placeBrick(restored, 'C', line.index, plots[0].x, plots[0].z, 0));
+  assert.deepEqual(restored.decorations, []);
+  assert.ok(placeDecoration(restored, pond.kind, x, z));
+  assert.deepEqual(restored.decorations, [empty(pond.kind)]);
+  assert.equal(decorationQuote(restored, pond.kind).stock, 0n);
+  assert.equal(restored.decorationOwned.farmPond, 1n);
+  assert.equal(restored.decorationShells, 0n);
   assert.ok(placeDecoration(restored, 'farmRanch', x, z, 0, null, null, { variety: 'L01' }));
   assert.deepEqual(reload(restored).decorations, [{ ...empty('farmRanch'), variety: 'L01' }]);
   assert.ok(placeDecoration(restored, 'farmRanch', x, z));

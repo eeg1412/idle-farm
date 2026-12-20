@@ -22,13 +22,13 @@ export const decorationGroups = Object.freeze({
   roadsTab: ['path', 'crossroads', 'bridge', 'roseArch', 'pergola'],
   leisureTab: [
     'bench', 'picnic', 'swing', 'gazebo', 'lamp', 'well',
-    'hammock', 'sunLounger', 'teaTable', 'chessTable', 'slide', 'seesaw', 'sandbox', 'tent', 'bikeRack', 'telescope',
+    'hammock', 'sunLounger', 'teaTable', 'chessTable', 'slide', 'seesaw', 'sandbox', 'bikeRack', 'telescope',
   ],
   sceneryTab: [
     'fountain', 'pond', 'rockery', 'statue', 'windmill',
     'lighthouse', 'waterwheel', 'sundial', 'birdbath', 'cascade', 'zenGarden', 'stonePagoda', 'anchor', 'bellTower', 'sailboat',
   ],
-  tourismTab: ['parking', 'tavern'],
+  tourismTab: ['parking', 'tavern', 'tent'],
   farmTab: ['farmField', 'farmPond', 'farmRanch'],
 });
 export const decorationKinds = Object.freeze(Object.values(decorationGroups).flat());
@@ -128,6 +128,15 @@ export function layoutOf(world) {
   return planLayout(world).layout;
 }
 
+// Stock is derived from total ownership minus placements. Only a committed
+// line layout claims decorations. A purchase draft may share the original array.
+export function returnCoveredDecorations(world, layout) {
+  if (!world.decorations?.length || !layout.length) return;
+  const occupied = new Set(layout.map(plotIndex));
+  const remaining = world.decorations.filter(item => !occupied.has(plotIndex(item)));
+  if (remaining.length !== world.decorations.length) world.decorations = remaining;
+}
+
 // Only newly granted lines can claim a remembered site. A legacy line without
 // coordinates must never consume the site of a later grant of the same kind.
 function restoreSites(world, kind, first, count) {
@@ -158,6 +167,7 @@ export function appendLines(world, kind, count = 1) {
     if (!placeOnFreePlot(kind, index)) world.pendingLines.push({ kind, index });
   }
   addLines(world, kind, count);
+  returnCoveredDecorations(world, layout);
 }
 
 function addLines(world, kind, count) {
@@ -200,5 +210,6 @@ export function resetProductionLines(world, afterSale = false) {
       const restored = restoreSites(world, kind, 0, lines.length);
       for (let index = restored; index < lines.length; index++) world.pendingLines.push({ kind, index });
     }
+    returnCoveredDecorations(world, world.bricks);
   }
 }

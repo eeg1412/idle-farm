@@ -16,26 +16,27 @@ before(async () => {
 })
 after(async () => { await server?.close() })
 
-const lot = {kind:'parking',x:160,z:-98,turn:1}
+const lot = {kind:'parking',x:160,z:-98,turn:1,instanceId:1}
 const place = {kind:'lamp',x:144,z:-98,turn:1}
 const camera = new OrthographicCamera(-600,600,600,-600,.1,1200)
 const closes = 23*3600
 const close = (a,b) => assert.ok(Math.abs(a-b)<1e-6,`${a} != ${b}`)
 
 function reserve() {
-  const book = new class extends PassageBook {
-    set(owner,walk,drives) {
-      super.set(owner,walk,drives)
-      if (!this.initial) this.initial = {owner,walk,entry:drives[0]}
-    }
-  }()
+  const book = new PassageBook()
   const visits = new ParkingVisits(() => .125,book)
   visits.index([lot],[lot,place])
   const start = nextDriveTime(parkingDrive(lot,0,false),14,[])
   assert.ok(visits.tick(start,closes-1,1,camera,15))
+  const [visit] = visits.active
+  assert.equal(visit.passengers.length,1)
+  const [owner] = visit.passengers
+  const walk = owner.walk.route.points
+  assert.ok(book.walkDelay(walk)>0)
+  assert.equal(book.walkDelay(walk,owner),0)
   // Only the original visit may appear, even after cancelling a selection.
   const tick = t => visits.tick(t,closes,1,camera,15)
-  return {visits,book,tick,...book.initial}
+  return {visits,book,tick,owner,walk,entry:visit.entry}
 }
 
 function checkOpacity(root,alpha) {
@@ -59,7 +60,7 @@ function finished(visits,book,walk) {
   assert.equal(book.walkDelay(walk),0)
 }
 
-test('selecting the last lot fades the walking visitor and parked car while preserving the booked path', () => {
+test('removing the last lot fades the walking visitor and parked car while preserving the booked path', () => {
   const {visits,book,tick,owner,walk} = reserve()
   const leg = walk.find((a,i) => {
     const b = walk[i+1]
@@ -68,14 +69,14 @@ test('selecting the last lot fades the walking visitor and parked car while pres
   })
   assert.ok(leg)
   assert.ok(tick(leg.at+.05))
-  const person = owner.person.root, car = owner.car.root
+  const person = owner.person.root, car = owner.visit.car.root
   const origin = person.position.clone(), parked = car.position.clone()
-  visits.index([],[place],{...lot})
+  visits.index([],[place])
   assert.equal(visits.selectionOpacity(lot),1)
   const start = leg.at+.1
   for (const [dt,alpha] of [[0,1],[.1125,.84375],[.225,.5],[.3375,.15625]]) {
-    // Selection previews can rebuild the index between successive frames.
-    visits.index([],[place],{...lot})
+    // Later layout updates must not restart a committed fade.
+    visits.index([],[place])
     assert.ok(tick(start+dt))
     close(visits.selectionOpacity(lot),alpha)
     const pose = owner.walk.route.sample(start+dt-owner.walk.start)
@@ -93,7 +94,7 @@ test('selecting the last lot fades the walking visitor and parked car while pres
   finished(visits,book,walk)
 })
 
-test('selection during disembarking fades from the last visible opacity without finishing the fade-in', () => {
+test('removal during disembarking fades from the last visible opacity without finishing the fade-in', () => {
   const {visits,book,tick,owner,walk} = reserve()
   const normal = reserve()
   const t = walk[0].at+.1
@@ -103,9 +104,9 @@ test('selection during disembarking fades from the last visible opacity without 
   const person = owner.person.root, other = normal.owner.person.root
   checkOpacity(person,initial)
   checkOpacity(other,initial)
-  visits.index([],[place],lot)
+  visits.index([],[place])
 
-  // The next frame is later on the door animation, even at selection age 0.
+  // The next frame is later on the door animation, even at fade age 0.
   const start = t+.05
   for (const [dt,alpha] of [[0,1],[.1125,.84375],[.225,.5],[.3375,.15625]]) {
     assert.ok(tick(start+dt) && normal.tick(start+dt))
@@ -125,19 +126,18 @@ test('selection during disembarking fades from the last visible opacity without 
   normal.visits.index([],[])
 })
 
-for (const action of ['cancel','confirm']) test(`immediate ${action} preserves the moving car and fading headlight beam`, () => {
+for (const action of ['move','replace']) test(`committed ${action} fades the moving car and headlight beam`, () => {
   const {visits,book,tick,owner,entry,walk} = reserve()
   const now = entry.start+entry.drive.duration-1
   assert.ok(tick(now))
-  const car = owner.car.root
+  const car = owner.visit.car.root
   const beam = car.children.find(node => node.material?.isShaderMaterial)
   const strength = beam.material.uniforms.strength.value
   assert.ok(beam.visible && strength>0)
   // A second instance of the same style exposes changes to shared materials.
   const other = reserve()
   assert.ok(other.tick(now))
-  const target = action==='cancel' ? {...lot} : {...lot,z:-154}
-  visits.index([],[place],lot)
+  const target = action==='replace' ? {...lot,instanceId:2} : {...lot,z:-154}
   visits.index([target],[target,place])
   assert.ok(tick(now))
   close(visits.selectionOpacity(lot),1)
@@ -151,15 +151,18 @@ for (const action of ['cancel','confirm']) test(`immediate ${action} preserves t
   checkOpacity(car,.5)
   assert.ok(beam.visible)
   close(beam.material.uniforms.strength.value,strength*.5)
-  assert.ok(book.walkDelay([{x:expected.x,z:expected.z,at:now+.225}])>0)
-  checkOpacity(other.owner.car.root,1)
+  const probe = [{x:expected.x,z:expected.z,at:now+.225}]
+  assert.ok(book.walkDelay(probe)>0)
+  assert.equal(book.walkDelay(probe,owner.visit),0)
+  checkOpacity(other.owner.visit.car.root,1)
   assert.equal(other.visits.selectionOpacity(lot),0)
   assert.equal(tick(now+.451),false)
   finished(visits,book,walk)
+  assert.equal(book.walkDelay(probe),0)
   other.visits.index([],[])
 })
 
-test('an active shutter flash dims with the selected visitor, then ends on its original schedule', () => {
+test('an active shutter flash dims after removal, then ends on its original schedule', () => {
   const {visits,tick,owner,walk,book} = reserve()
   const shot = walk.find((a,i) => {
     const b = walk[i+1]
@@ -172,7 +175,7 @@ test('an active shutter flash dims with the selected visitor, then ends on its o
   const [light] = visits.flashes
   const peak = light.intensity
   assert.ok(peak>0)
-  visits.index([],[place],lot)
+  visits.index([],[place])
   assert.ok(tick(t))
   assert.ok(tick(t+.04))
   assert.equal(visits.flashes[0],light)
@@ -185,10 +188,15 @@ test('an active shutter flash dims with the selected visitor, then ends on its o
   finished(visits,book,walk)
 })
 
-test('direct removal without selection still releases the visit immediately', () => {
-  const {visits,book,tick,walk} = reserve()
-  assert.ok(tick(walk[0].at+.1))
-  assert.ok(visits.root.children.some(node => node.name==='visitor' && node.visible))
-  visits.index([],[place])
-  finished(visits,book,walk)
+test('a layout refresh with the same parking instance keeps the trip and reservations', () => {
+  const {visits,book,tick,walk,owner} = reserve()
+  const now = walk[0].at+.1
+  assert.ok(tick(now))
+  const same = {...lot}
+  visits.index([same],[same,place])
+  assert.equal(visits.selectionOpacity(lot),0)
+  assert.ok(tick(now+.451))
+  assert.equal(visits.active[0],owner.visit)
+  checkOpacity(owner.visit.car.root,1)
+  assert.ok(book.walkDelay(walk)>0)
 })

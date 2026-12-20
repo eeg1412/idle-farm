@@ -5,7 +5,7 @@ import { createServer } from 'vite'
 import { apron, bayOffset, parkedZ } from '../src/harbor/parking-apron.ts'
 
 let server, decorationModel, Assembly, lampCenter, lightLines, previewLamp, bakeLampShadows, gardenLayouts
-let ParkingVisits, PassageBook, parkingDrive, nextDriveTime
+let ParkingVisits, parkingDrive, nextDriveTime
 before(async () => {
   server = await createServer({
     configFile: false,
@@ -18,7 +18,6 @@ before(async () => {
   ;({ lampCenter, lightLines, previewLamp } = await load('line-light'))
   ;({ bakeLampShadows, gardenLayouts } = await load('lamp-shadows'))
   ;({ ParkingVisits } = await load('parking-visits'))
-  ;({ PassageBook } = await load('passage-book'))
   ;({ parkingDrive, nextDriveTime } = await load('parking-drive'))
 })
 after(async () => { await server?.close() })
@@ -164,13 +163,7 @@ for (const lot of lots) test(`turn ${lot.turn}: pavement, preview and both parke
   previewLamp(preview)
   checkUniforms(preview)
 
-  const book = new class extends PassageBook {
-    set(owner,walk,drives) {
-      super.set(owner,walk,drives)
-      this.drives = drives
-    }
-  }()
-  const visits = new ParkingVisits(() => .125,book)
+  const visits = new ParkingVisits(() => .125)
   visits.index([lot],[{...lot,kind:'parking'}])
   t.after(() => visits.index([],[]))
   let ready = 14
@@ -178,8 +171,11 @@ for (const lot of lots) test(`turn ${lot.turn}: pavement, preview and both parke
     const start = nextDriveTime(parkingDrive(lot,bay,false),ready,[])
     assert.ok(Number.isFinite(start))
     assert.ok(visits.tick(start,20*3600,1,camera,15))
-    const [entry,exit] = book.drives
-    const car = visits.root.children[0]
+    assert.equal(visits.active.length,1)
+    const [visit] = visits.active
+    assert.equal(visit.bay,bay)
+    const {entry,exit} = visit
+    const car = visit.car.root
     assert.ok(visits.tick(entry.start+entry.drive.duration+.01,23*3600,1,camera,15))
     checkUniforms(car)
     const side = bayOffset(bay)

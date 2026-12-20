@@ -1209,7 +1209,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     return entry.texture;
   }
 
-  // Assets.unload destroys the original icon on LRU eviction, releasing its copy at the same time.
+  // Evicting an icon or a 3D preview releases its grayscale copy with the original.
   function grayscaleTexture(original: Texture) {
     const cached = grayscaleTextures.get(original);
     if (cached) return cached;
@@ -5065,27 +5065,29 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           panel(layer, left, top, span, height, item.selected ? palette.green : item.disabled ? palette.gray : palette.pale,
             item.selected ? palette.green : palette.border, 10);
           panel(layer, left + 3, top + 3, span - 6, picture, item.disabled ? 0xe3ddd2 : 0xe4efd6, null, 8);
+          // Reserve the picture layer below the hint before either kind of image can arrive.
+          const art = new Container();
+          art.eventMode = 'none';
+          layer.addChild(art);
           if (item.icon) {
-            const art = new Container();
-            art.eventMode = 'none';
             if (item.disabled && !item.purchaseHint) art.alpha = .55;
-            layer.addChild(art);
             const size = Math.round(picture * .72);
             drawImage(art, item.icon, left + (span - size) / 2, top + 3 + (picture - size) / 2, size, size,
               false, false, { grayscale: Boolean(item.purchaseHint) });
-            if (item.purchaseHint) {
-              // Keep the label above the icon layer even if its image arrives later.
-              const strokeWidth = 3;
-              const hint = textNode(layer, item.purchaseHint, left + span / 2, top + 3 + picture / 2, span - 8 - strokeWidth,
-                { size: 14, weight: '900', color: 0x353535, wrap: false });
-              hint.style.stroke = { color: 0xffffff, width: strokeWidth, join: 'round' };
-              hint.anchor.set(0.5);
-            }
           } else {
             const cancelLoad = estateMap.decorationPreview(item.kind, texture => {
-              if (!layer.destroyed) mountImage(layer, texture, left + 4, top + 3, span - 8, picture, false, false);
+              if (art.destroyed) return;
+              mountImage(art, item.purchaseHint ? grayscaleTexture(texture) : texture,
+                left + 4, top + 3, span - 8, picture, false, false);
             }, item.choice);
             if (cancelLoad) layer.once('destroyed', cancelLoad);
+          }
+          if (item.purchaseHint) {
+            const strokeWidth = 3;
+            const hint = textNode(layer, item.purchaseHint, left + span / 2, top + 3 + picture / 2, span - 8 - strokeWidth,
+              { size: 14, weight: '900', color: 0x353535, wrap: false });
+            hint.style.stroke = { color: 0xffffff, width: strokeWidth, join: 'round' };
+            hint.anchor.set(0.5);
           }
           const color = item.selected ? palette.cream : item.disabled ? palette.muted : palette.ink;
           const title = textNode(layer, item.label, left + 4, top, span - 8,

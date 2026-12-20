@@ -1,14 +1,16 @@
 import { sections } from '../game/harbor-land.ts'
 import { withinTourismRange } from '../game/parking.ts'
+import { decorationGroups } from '../game/production-lines.ts'
 import { inspectionAccess, inspectionArm, inspectionPath, inspectionStop, type Stop } from './inspection-paths.ts'
 import { safeStop } from './inspection-traffic.ts'
 import { apron, boardingOffset, boardingZ, type ParkingLot as Plot } from './parking-apron.ts'
-import { boardOffset, boardWidth, plotColumns, plotRows, plotWidth, vergeWidth } from './plot-grid.ts'
+import type { LineVisit } from './passage-book.ts'
+import { boardEdge, boardOffset, boardWidth, plotColumns, plotRows, plotWidth, vergeWidth } from './plot-grid.ts'
 import { tavernInsideZ, tavernOutsideZ } from './tavern-layout.ts'
-import { visitorTour } from './visitor-tour.ts'
+import { promenade, visitorTour } from './visitor-tour.ts'
 
 type Point = { x:number, z:number }
-type Decoration = Plot & { kind:string }
+type Decoration = Plot & { kind:string, index?:number, instanceId?:number }
 type TimedPoint = Point & { at:number }
 type Step = TimedPoint & { y:number }
 type Leg = {
@@ -21,20 +23,34 @@ type Pose = Point & {
 }
 type Layout = ReadonlyMap<string,Decoration>
 type Visit = { target:Decoration, index:number, start:number, arrival:number, end:number, cancelled?:boolean }
+type CanVisit = (visit:LineVisit)=>boolean
+type CanWalk = (points:readonly TimedPoint[])=>boolean
+export type TourPlan = {returnAt:number, avoid?:ReadonlySet<string>, canWalk?:CanWalk}
 export type VisitorRoute = {
   duration:number, points:readonly TimedPoint[], sample(age:number):Pose
+  readonly targets:readonly Decoration[]
+  lineVisits:LineVisit[]
   toTavern(now:number,tavern:Decoration):VisitorRoute|undefined
   doorStartsAt?:number // Absolute traffic time, including the walk to the door.
   doorOpen?(age:number):number
   needsReplan(now:number,live:Layout):boolean
-  replan(now:number,live:Layout,homeOnly?:boolean):VisitorRoute|undefined
+  replan(now:number,live:Layout,homeOnly?:boolean,canVisit?:CanVisit,canWalk?:CanWalk):VisitorRoute|undefined
   cancelMissingLooks(now:number,live:Layout):void
 }
 const site = (p:Point) => p.x+','+p.z
 
+export function isVisitorSight(p:{kind:string}):boolean {
+  return !decorationGroups.tourismTab.includes(p.kind)
+}
+
+// Callers look up the same plot first. A different line of the same type
+// on that plot still replaces the subject of a scheduled picture.
+export function sameTarget(a:Decoration|undefined,b:Decoration):boolean {
+  return a?.kind===b.kind && a.turn===b.turn && a.index===b.index && a.instanceId===b.instanceId
+}
+
 function present(target:Decoration,live:Layout) {
-  const current = live.get(site(target))
-  return current?.kind===target.kind && current.turn===target.turn
+  return sameTarget(live.get(site(target)),target)
 }
 
 const speed = 2, fade = .45, turnTime = .45
@@ -67,22 +83,28 @@ function addAccess(links:Access[], via:Point[], axis:'x'|'z') {
   }
 }
 
-function tavernEntrance(plot:Plot) {
+function tavernEntrance(plot:Decoration) {
   const {x,z,dx,dz} = apron(plot)
-  const inside = {x:x+dx*tavernInsideZ,z:z+dz*tavernInsideZ}
-  const outside = {x:x+dx*tavernOutsideZ,z:z+dz*tavernOutsideZ}
   const block = blockOf(plot), half = plotWidth/2
   const outerRow = (plotRows(!!block.strip)-1)*half
+  const roadside = dz ? (plot.z-block.z)*dz===outerRow : (plot.x-block.x)*dx===(plotColumns-1)*half
+  // The open tent flap is at +2.5. Fade at the centre of the free stud
+  // in front, between the tied canvas and the lantern two studs to its side.
+  const threshold = plot.kind==='tent' ? boardEdge : tavernInsideZ
+  const aisle = roadside ? tavernOutsideZ : half
+  const inside = {x:x+dx*threshold,z:z+dz*threshold}
+  const outside = {x:x+dx*aisle,z:z+dz*aisle}
   const links:Access[] = []
   if (dz) {
-    // The waiting point is on the verge centreline, one stud from
-    // both the inward-opening doors and the curb.
-    addAccess(links,[outside],'x')
-    // Where the turn sweeps the verge, join via the inside aisle. The
-    // complete timed approach and door hold still go through streetDelay.
+    // Join the verge directly, except where a turning vehicle sweeps it.
+    // Interior tents follow the horizontal seam to the same inner aisles.
+    if (roadside) addAccess(links,[outside],'x')
     if (!links.length) for (const side of [-1,1]) {
       addAccess(links,[outside,{x:x+half*side,z:outside.z}],'z')
     }
+  } else if (!roadside) {
+    // East/west flaps facing another board open directly onto an aisle.
+    addAccess(links,[outside],'z')
   } else {
     // Follow the cleared side verge to the doorway, skipping the
     // street corners occupied by lamp posts.
@@ -182,7 +204,7 @@ function connect(links:Access[], stop:Stop, at:number, back:boolean) {
 // The middle of a tour can lie on a seam between two boards, outside the
 // inspection graph. Follow just that seam to its nearest access on either
 // side, skipping the old looks. Never extend a seam across a road.
-function rejoin(points:Step[], next:number, start:Step) {
+function rejoin(points:Step[], next:number, start:Step, first:number, onPromenade:boolean) {
   const links:Access[] = []
   let door:Point[]|undefined
   function join(via:Point[], length:number) {
@@ -199,15 +221,26 @@ function rejoin(points:Step[], next:number, start:Step) {
     if (direction>0 && connected) break
     const via:Point[] = [start]
     let length = 0
-    for (let i=direction<0 ? next-1 : next; points[i]; i+=direction) {
+    for (let i=direction<0 ? next-1 : next; i>=first && points[i]; i+=direction) {
       const p = points[i]
       if (p.y) break
+      const last = via[via.length-1]
+      if (onPromenade && via.length>1) {
+        // The same aisle can be reached after many passes over a seam.
+        // Collapse only consecutive collinear legs, keeping every corner
+        // and never extending beyond the pavement already in this walk.
+        const prev = via[via.length-2]
+        if (prev.x===last.x && last.x===p.x || prev.z===last.z && last.z===p.z) {
+          length -= span(prev,last)
+          via.pop()
+        }
+      }
       const step = span(via[via.length-1],p)
       if (step) {
         length += step
         via.push(p)
       }
-      if (i<=1) door = via
+      if (i===1) door = via
       if (step && (connected || join(via,length))) break
     }
   }
@@ -225,58 +258,121 @@ function stroll(lot:Plot, random:()=>number) {
   return options
 }
 
-// Work backwards so inserting a pause cannot move a later crossing. Only
-// ground-level legs since the last landing or stop belong to this approach.
-function spaceCrossingWaits(path:Step[], start:Step) {
-  for (let i=path.length-1; i>0; i--) {
-    const bank = path[i-1], leave = path[i], wait = leave.at-bank.at
-    if (wait<=maxWait || bank.y || span(bank,leave)) continue
-    let first = i-1
-    while (first>0 && !path[first-1].y && span(path[first-1],path[first])) first--
-    const begin = first ? path[first].at : start.at
-    const available = bank.at-begin
-    // Pause three studs back if possible. At a tight corner the previous
-    // landing is also usable. Keep at least 1.5 studs between two pauses.
-    const landed = first>0 && path[first-1].y>0
-    const lead = Math.min(3/speed,available-(landed ? 0 : 1.5/speed))
-    if (lead>=1.5/speed && wait<=2*maxWait) {
-      const at = bank.at-lead
-      let j = i-1
-      while (j>first && path[j-1].at>=at) j--
-      const a = path[j-1] ?? start, b = path[j]
-      const t = (at-a.at)/(b.at-a.at)
-      const pause = b.at===at ? b : {x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t,y:0,at}
-      if (safeStop(pause.x,pause.z)) {
-        const extra = wait/2
-        for (let k=j; k<i; k++) path[k] = {...path[k],at:path[k].at+extra}
-        if (pause!==b) path.splice(j,0,pause,{...pause,at:at+extra})
-        else path.splice(j,0,pause)
-        continue
+// A group can turn back at different points along the existing block
+// walkways. Keep only one plot per stop, leaving nearer turns for later
+// passengers so that the group need not pass head-on in the same aisle.
+export function strollStops(lot:Plot,bay:0|1,across=false) {
+  const local = blockOf(lot)
+  const {start,links} = entrance(lot,bay)
+  const stops = new Map<string,{plot:Plot,length:number}>()
+  // Only the fallback asks for other blocks. Offer interior walkways
+  // within the original lot's radius; the timed graph still decides
+  // whether there is a usable crossing for each outward and return leg.
+  for (const block of across ? sections : [local]) {
+    if (across && (block===local || block.strip)) continue
+    const rows = plotRows(!!block.strip)
+    for (let i=0;i<plotColumns;i++) for (let j=0;j<rows;j++) {
+      const x = block.x+(i-(plotColumns-1)/2)*plotWidth
+      const z = block.z+(j-(rows-1)/2)*plotWidth
+      if (x===lot.x && z===lot.z || across && !withinTourismRange({x,z},lot)) continue
+      for (let turn=0;turn<4;turn++) {
+        const plot = {x,z,turn}
+        const stop = inspectionStop(plot), key = site(stop)
+        if (stops.has(key) || !safeStop(stop.x,stop.z)) continue
+        stops.set(key,{plot,length:span(start,stop)})
       }
     }
-    // A shorter approach cannot fit another distinct stop. Slow only that
-    // approach, leaving every crossing departure and arrival untouched.
-    if (available>0) for (let k=first; k<i; k++) {
-      const p = path[k], t = (p.at-begin)/available
-      path[k] = {...p,at:p.at+t*(wait-maxWait)}
+  }
+  const options = [...stops.values()]
+  if (!across) return options.sort((a,b) => b.length-a.length).map(s => s.plot)
+
+  // Try close crossings first. Skip neighbouring faces of the same
+  // two-board promenade so the next passenger gets a separate corridor.
+  // The graph has fixed, bidirectional links. Probe connectivity once;
+  // visitorWalk recomputes both crossing times at the actual appointment.
+  const turns:Plot[] = []
+  for (const {plot} of options.sort((a,b) => a.length-b.length)) {
+    if (turns.some(p => Math.abs(plot.x-p.x)<2*plotWidth && Math.abs(plot.z-p.z)<2*plotWidth)) continue
+    if (!connect(links,inspectionStop(plot),0,false)) continue
+    turns.push(plot)
+    if (turns.length===5) break
+  }
+  return turns
+}
+
+// Keep the arrival at each landing and the departure from each bank fixed.
+// Move waits onto the approach, shifting whole legs without stretching them.
+function spaceCrossingWaits(path:Step[], points:Step[], ahead?:Step[]) {
+  const start = points[points.length-1]
+  let anchor = points.length-1
+  while (anchor>0 && !span(start,points[anchor-1])) anchor--
+  const stood = start.at-points[anchor].at
+  crossings: for (let i=path.length-1; i>0; i--) {
+    const bank = path[i-1], leave = path[i], wait = leave.at-bank.at
+    const prior = i===1 && !span(start,bank) ? stood : 0
+    if (bank.y || span(bank,leave) || wait+prior<=maxWait+1e-7) continue
+    let first = i-1
+    while (first>0 && !path[first-1].y && span(path[first-1],path[first])) first--
+    if (!first && span(start,path[0])) {
+      path.unshift(start)
+      i++
     }
+    if (first===i-1) {
+      // A splice can already be on the bank, partway through a hold.
+      if (!first) useLanding(path,ahead,points,anchor)
+      continue
+    }
+
+    // Even a one-stud approach can use both ends. Keep clear of an
+    // existing hold (a look or a door fade) at the start of this path.
+    const count = Math.ceil(wait/maxWait), extra = wait-wait/count
+    const available = bank.at-path[first].at
+    const useStart = first>0 || !stood
+    const interval = Math.min(3/speed,available/(useStart ? count-1 : count))
+    const at = Math.max(path[first].at,bank.at-interval)
+    let j = i-1
+    while (j>first && path[j-1].at>=at) j--
+    let stop = path[j]
+    if (stop.at!==at) {
+      const a = path[j-1], t = (at-a.at)/(stop.at-a.at)
+      stop = {x:a.x+(stop.x-a.x)*t,z:a.z+(stop.z-a.z)*t,y:0,at}
+    }
+    if (!safeStop(stop.x,stop.z)) {
+      // Prefer an existing safe junction. With just a single leg after
+      // a prior hold, narrow the interval towards its known safe bank.
+      j = i-2
+      while (j>first && !safeStop(path[j].x,path[j].z)) j--
+      if (j>first || useStart && count===2 && safeStop(path[j].x,path[j].z)) stop = path[j]
+      else {
+        j = i-1
+        stop = path[j-1]
+        for (;;) {
+          const middle = (stop.at+bank.at)/2
+          if (middle<=stop.at || middle>=bank.at) continue crossings
+          stop = {x:(stop.x+bank.x)/2,z:(stop.z+bank.z)/2,y:0,at:middle}
+          if (safeStop(stop.x,stop.z)) break
+        }
+      }
+    }
+    const existing = stop===path[j]
+    for (let k=j;k<i;k++) path[k] = {...path[k],at:path[k].at+extra}
+    if (existing) path.splice(j,0,stop)
+    else path.splice(j,0,stop,{...stop,at:stop.at+extra})
+    // Revisit the new pause if more than two holds were needed.
+    i = j+2
   }
 }
 
-// A return across the very same road can begin on the landing itself.
-// There is then no approach left to slow down. Spend the wait walking a
-// short way along the reserved exit and back, keeping departure unchanged.
-function useLanding(points:Step[], path:Step[], ahead:Step[]) {
-  const bank = points[points.length-1]
-  if (path.length<2 || span(bank,path[0]) || span(bank,path[1])) return
-  let i = points.length-1
-  while (i>0 && !span(bank,points[i-1])) i--
-  if (path[1].at-points[i].at<=maxWait) return
-  const wait = path[1].at-bank.at
+// No approach remains to split. Walk along the original ground-level
+// exit, or back along the incoming pavement if already waiting to cross.
+function useLanding(path:Step[], ahead:Step[]|undefined, points:Step[], anchor:number) {
+  const [bank,leave] = path
+  const wait = leave.at-bank.at
   const limit = Math.min(3,wait*speed/2)
   const lead = [{x:bank.x,z:bank.z,distance:0}]
   let length = 0
-  for (const p of ahead) {
+  const exit = ahead?.find(p => span(p,bank))?.y===0 ? ahead : points.slice(0,anchor).reverse()
+  for (const p of exit) {
     if (p.y || length>=limit) break
     const a = lead[lead.length-1], step = span(a,p)
     if (!step) continue
@@ -287,20 +383,35 @@ function useLanding(points:Step[], path:Step[], ahead:Step[]) {
     length += d
     lead.push({x,z,distance:length})
   }
-  if (!length) return
-  const out = lead.slice(1).map(({x,z,distance}) => ({x,z,y:0,at:bank.at+wait*distance/(2*length)}))
-  const back = out.slice(0,-1).reverse().map(p => ({...p,at:path[1].at-(p.at-bank.at)}))
-  path.splice(1,0,...out,...back)
+  if (length<turnTime*speed) return
+  const travel = length/speed
+  const trips = Math.ceil(wait/(2*(travel+maxWait)))
+  const pause = wait/(2*trips)-travel
+  const steps:Step[] = []
+  for (let n=0;n<trips;n++) {
+    const at = bank.at+n*wait/trips
+    const out = lead.slice(1).map(({x,z,distance}) => ({x,z,y:0,at:at+distance/speed}))
+    steps.push(...out)
+    if (pause>0) steps.push({...out[out.length-1],at:at+travel+pause})
+    for (let j=lead.length-2;j>=0;j--) {
+      const {x,z,distance} = lead[j]
+      steps.push({x,z,y:0,at:at+2*travel+pause-distance/speed})
+    }
+    if (pause>0 && n+1<trips) steps.push({...bank,at:at+wait/trips})
+  }
+  path.splice(1,0,...steps)
 }
 
 type Continuation = {
-  legs:Leg[], points:Step[], visits:Visit[], excluded:Set<string>,
+  legs:Leg[], points:Step[], visits:Visit[], lineVisits:LineVisit[], excluded:Set<string>,
   yaw:number, distance:number, access:ReturnType<typeof rejoin>,
+  exit?:{index:number, opening:number, closing:number},
   pending:Visit[], live:Layout, homeOnly:boolean, ahead:Step[]
 }
 
-export function visitorWalk(lot:Plot, bay:0|1, decorations:readonly Decoration[], seed:number, elapsed:number):VisitorRoute {
-  return planWalk(lot,bay,decorations,seed,elapsed)!
+export function visitorWalk(lot:Plot, bay:0|1, decorations:readonly Decoration[], seed:number, elapsed:number,
+  canVisit?:CanVisit,strollStop?:Plot,strollFirst=false,plan?:TourPlan):VisitorRoute {
+  return planWalk(lot,bay,decorations,seed,elapsed,undefined,undefined,canVisit,strollStop,strollFirst,plan)!
 }
 
 type Stay = {tavern:Decoration, phase:'enter'|'leave'|'removed'}
@@ -309,12 +420,19 @@ export function walkToTavern(lot:Plot, bay:0|1, tavern:Decoration, elapsed:numbe
   return planWalk(lot,bay,[],0,elapsed,undefined,{tavern,phase:'enter'})
 }
 
-export function returnFromTavern(lot:Plot, bay:0|1, tavern:Decoration, elapsed:number, removed=false) {
-  return planWalk(lot,bay,[],0,elapsed,undefined,{tavern,phase:removed ? 'removed' : 'leave'})
+export function returnFromTavern(lot:Plot, bay:0|1, tavern:Decoration, elapsed:number, removed=false,
+  outing?:{targets:readonly Decoration[],seed:number,canVisit?:CanVisit,plan?:TourPlan}) {
+  if (removed) return planWalk(lot,bay,[],0,elapsed,undefined,{tavern,phase:'removed'})
+  return planWalk(lot,bay,outing?.targets ?? [],outing?.seed ?? 0,elapsed,undefined,{tavern,phase:'leave'},outing?.canVisit,
+    undefined,false,outing?.plan)
 }
 
 function planWalk(lot:Plot, bay:0|1, decorations:readonly Decoration[], initialSeed:number, elapsed:number,
-  resume?:Continuation, stay?:Stay):VisitorRoute|undefined {
+  resume?:Continuation, stay?:Stay, canVisit?:CanVisit, strollStop?:Plot, strollFirst=false,request?:TourPlan):VisitorRoute|undefined {
+  // The passage query belongs to this booking attempt only. A diversion
+  // must check the new book while excluding its own old reservation.
+  const plan = request && {returnAt:request.returnAt,avoid:request.avoid}
+  let canWalk = request?.canWalk
   let seed = initialSeed
   // Index a separate stream by completed visits. Retrying an approach or
   // rescheduling the trip never consumes a duration or a destination draw.
@@ -329,7 +447,8 @@ function planWalk(lot:Plot, bay:0|1, decorations:readonly Decoration[], initialS
   }
   const {start,links,outward} = entrance(lot,bay)
   const arrival = stay?.phase==='enter' ? tavernEntrance(stay.tavern) : undefined
-  const departure = stay?.phase==='leave' ? tavernEntrance(stay.tavern) : undefined
+  const checkout = stay?.phase==='leave' ? stay.tavern : undefined
+  const departure = checkout && tavernEntrance(checkout)
   // A replacement on the old plot can occupy the entire former doorway.
   // Start outside that board when waking a guest whose tavern is gone.
   const displaced = stay?.phase==='removed' ? inspectionStop(stay.tavern) : undefined
@@ -338,6 +457,7 @@ function planWalk(lot:Plot, bay:0|1, decorations:readonly Decoration[], initialS
   const inward = (arrival?.outward ?? outward)+Math.PI
   const legs = resume?.legs ?? []
   const visits = resume?.visits ?? []
+  const lineVisits = resume?.lineVisits ?? []
   const excluded = resume?.excluded ?? new Set<string>()
   // Collision reservations use the exact world-space endpoints of the
   // rendered legs. Repeated positions retain both ends of every hold.
@@ -369,13 +489,12 @@ function planWalk(lot:Plot, bay:0|1, decorations:readonly Decoration[], initialS
       prefix.push(from)
     }
     if (prefix.length) path.unshift(...prefix)
-    spaceCrossingWaits(path,point)
-    if (resume && points.length===splice+1) useLanding(points,path,resume.ahead)
+    spaceCrossingWaits(path,points,points.length===splice+1 ? resume?.ahead : undefined)
     for (const p of path) append(p)
   }
   // Wait clear of the swinging leaves on either side. Only the central
   // walk between those holds passes the threshold, with both leaves open.
-  let opening = Infinity, closing = Infinity
+  let opening = resume?.exit?.opening ?? Infinity, closing = resume?.exit?.closing ?? Infinity
   function passDoor(to:Point,face:number) {
     opening = point.at
     append({...point,at:opening+fade},face)
@@ -386,37 +505,87 @@ function planWalk(lot:Plot, bay:0|1, decorations:readonly Decoration[], initialS
   function doorOpen(age:number) {
     return ease(Math.max(0,Math.min(1,(age-(opening-elapsed))/fade,(closing+fade-elapsed-age)/fade)))
   }
-  if (departure) passDoor(departure.outside,departure.outward)
-  else if (!resume) append({...point,at:point.at+fade})
+  if (!resume) {
+    if (departure && checkout?.kind!=='tent') passDoor(departure.outside,departure.outward)
+    else {
+      append({...point,at:point.at+fade})
+      if (departure) approach(departure.outside)
+    }
+  }
+  // Even an edit before departure keeps the complete passage through the
+  // door. Reconnect only from the outside, never through the tavern again.
+  const exit = departure && (resume?.exit ?? {index:points.length-1,opening,closing})
 
   // All A* calls use absolute traffic time, including the arrival fade,
   // the walk to the gate and each complete stop. Only commit a visit
   // if a timed return to this same bay also exists. The best approach
   // from the last stop can differ from the one used for the first stop.
   let origin:Stop|undefined
+  let lastPlot:Plot|undefined
   let home:ReturnType<typeof connect>
   const approaches = resume?.access.links ?? departure?.links ?? links
-  function visit(options:(Plot|Decoration)[], count:number, first=0) {
+  const deadline = plan ? plan.returnAt-fade : Infinity
+  const timed = Number.isFinite(deadline)
+  function visit(options:(Plot|Decoration)[], count:number, first=0, walk?:'short'|'free', blocked?:Decoration[]) {
     let visited = 0
     while (options.length && visited<count) {
       const i = Math.floor(random()*options.length), plot = options[i]
       options[i] = options[options.length-1]
       options.pop()
+      const target = !walk && 'kind' in plot ? plot : undefined
+      if (target && !isVisitorSight(target)) continue
+      if (timed && target && excluded.has(site(target))) continue
+      const minimum = target ? 60 : walk ? .5 : 1.5
+      if (point.at+minimum+span(point,start)/speed>deadline) break
       const stop = inspectionStop(plot)
+      if (point.at+minimum+(span(point,stop)+span(stop,start))/speed>deadline) continue
       const outbound = origin ? undefined : connect(approaches,stop,point.at,false)
       const path = origin ? inspectionPath(origin,stop,point.at,speed) : outbound?.path
       if (!path) continue
-      const target = 'kind' in plot ? plot : undefined
       const index = first+visited
-      const seconds = target ? visitSeconds(index) : 1.5
-      const arrival = path[path.length-1].at, until = arrival + seconds
-      const back = connect(links,stop,until,true)
-      if (!back) continue
-      const departed = point.at
+      const arrival = path[path.length-1].at
+      if (plan && origin && !span(origin,stop) && !walk) {
+        if (target) blocked?.push(target)
+        continue
+      }
+      // Spend only the available time, including the true timed walk
+      // back to this door. Crossing delays can change as we leave earlier.
+      const budget = deadline-arrival-span(stop,start)/speed
+      let walking = budget
+      if (walk==='short') {
+        // End away from the blocked sight. Leave time for at least one
+        // approach, a complete minimum visit and the walk back to the bay.
+        let remaining = Infinity
+        for (const p of blocked ?? []) {
+          const next = inspectionStop(p)
+          if (span(stop,next)) remaining = Math.min(remaining,span(stop,next)+span(next,start))
+        }
+        walking = Math.min(60-(arrival-point.at),deadline-arrival-60-remaining/speed)
+      }
+      let seconds = Math.min(budget,target ? visitSeconds(index) : walk ? walking : 1.5)
+      if (seconds<minimum || !Number.isFinite(seconds)) continue
+      let until = arrival+seconds
+      let back = connect(links,stop,until,true)
+      for (let retry=0;back && back.arrival>deadline+1e-7 && seconds>minimum && retry<3;retry++) {
+        // Arriving a fraction earlier can still produce the very same
+        // crossing slot. Back off farther on a repeated miss.
+        seconds = Math.max(minimum,seconds-Math.max(back.arrival-deadline,retry*maxWait))
+        until = arrival+seconds
+        back = connect(links,stop,until,true)
+      }
+      if (!back || back.arrival>deadline+1e-7) continue
+      // Reserve the full circuit, including looks between photos, but
+      // exclude the walk to the plot and the onward journey.
+      const interval:LineVisit|undefined = target?.index===undefined ? undefined : {
+        role:'visitor', line:{...target,index:target.index}, from:arrival, to:until
+      }
+      if (interval && canVisit && !canVisit(interval)) {
+        if (target) blocked?.push(target)
+        continue
+      }
+      const before = point, heading = yaw, walked = distance, mark = legs.length
       follow(path,outbound?.link.via)
       if (target) {
-        visits.push({target,index,start:departed,arrival,end:until})
-        excluded.add(site(target))
         const draw = fraction(durationSeed^Math.imul(index+1,0x85ebca6b))
         const tour = visitorTour(target,blockOf(target),stop,seconds,speed,photoSeconds,draw)
         for (const view of tour) {
@@ -427,15 +596,88 @@ function planWalk(lot:Plot, bay:0|1, decorations:readonly Decoration[], initialS
           const at = view===tour[tour.length-1] ? until : point.at+view.wait
           append({...point,at},face,view.photo ? target : undefined)
         }
+      } else if (walk) {
+        // Adding a sight to an already assigned group turn must leave
+        // this guest on the same seam. Use a separate stream for the walk.
+        let walkSeed = initialSeed^0x4e3b287d
+        const walkDraw = () => fraction(walkSeed=(walkSeed+0x6d2b79f5)|0)
+        promenade(plot,blockOf(plot),stop,seconds,speed,walkDraw,(p,dt) => {
+          append({x:p.x,z:p.z,y:0,at:point.at+dt})
+        })
+        point.at = until
       } else append({...point,at:until},stop.yaw)
+      // Check just this approach and circuit, including their join to
+      // the retained route. Commit the subject and line only on success.
+      if (walk!=='free' && canWalk && !canWalk(points.slice(mark))) {
+        legs.length = mark
+        points.length = mark+1
+        point = before
+        yaw = heading
+        distance = walked
+        if (target) blocked?.push(target)
+        continue
+      }
+      if (target) {
+        visits.push({target,index,start:before.at,arrival,end:until})
+        if (interval) lineVisits.push(interval)
+        excluded.add(site(target))
+      }
       origin = stop
+      lastPlot = plot
       home = back
       visited++
     }
     return visited
   }
-  const nearby = (p:Decoration) => p.kind !== 'parking' && withinTourismRange(p,lot)
+  const nearby = (p:Decoration) => isVisitorSight(p) && (!checkout || span(p,checkout)>0) &&
+    (withinTourismRange(p,lot) || !!checkout && withinTourismRange(p,checkout))
+  function sights(options:Decoration[],count:number,first=0,blocked?:Decoration[]) {
+    const avoid = plan?.avoid
+    if (!avoid?.size) return visit(options,count,first,undefined,blocked)
+    const fresh = visit(options.filter(p => !avoid.has(site(p))),count,first,undefined,blocked)
+    return fresh+visit(options.filter(p => avoid.has(site(p))),count-fresh,first+fresh,undefined,blocked)
+  }
+  function freeWalk(walk:'short'|'free',retry?:Decoration[]) {
+    if (strollStop && visit([strollStop],1,0,walk,retry)) return true
+    if (visit(stroll(lot,random),1,0,walk,retry)) return true
+    return !!lastPlot && !!visit([lastPlot],1,0,walk,retry)
+  }
+  function timedSights(options:Decoration[]) {
+    let visited = 0, first = 0, delayed = false
+    let blocked:Decoration[] = []
+    // Keep the surviving appointments in order after an edit, then use
+    // any time still available for additional, personally unseen sights.
+    if (resume) {
+      const scheduled = new Set<string>()
+      for (const {target,index,cancelled} of resume.pending) {
+        if (cancelled || !present(target,resume.live)) continue
+        scheduled.add(site(target))
+        visited += visit([target],1,index,undefined,blocked)
+        first = index+1
+      }
+      options = options.filter(p => !scheduled.has(site(p)))
+    }
+    // Only a successful visit or a single short walk advances the clock
+    // for a retry. A passenger's choices are preferences for companions,
+    // never a permanent exclusion from their later rounds.
+    let progress = visited
+    for (;;) {
+      const added = sights(options,Infinity,first,blocked)
+      visited += added
+      first += added
+      if (!blocked.length || point.at+60+span(point,start)/speed>deadline) break
+      if (!progress && !added) {
+        if (delayed || !freeWalk('short',blocked)) break
+        delayed = true
+      }
+      progress = 0
+      options = blocked
+      blocked = []
+    }
+    return visited
+  }
   let photographed = 0, homeVia:Point[] = []
+  let emptyStroll:{from:number,to:number}|undefined
   function transfer(to:Access[]) {
     for (const {gate,length,via} of approaches) {
       const back = connect(to,gate,point.at+length/speed,true)
@@ -445,26 +687,46 @@ function planWalk(lot:Plot, bay:0|1, decorations:readonly Decoration[], initialS
       }
     }
   }
-  if (stay) {
+  if (arrival || displaced) {
     if (displaced) home = connect(links,displaced,point.at,true)
     else transfer(arrival?.links ?? links)
     if (!home) return
   } else if (!resume) {
-    photographed = visit(decorations.filter(nearby),random()<.5 ? 2 : 3)
-    if (!photographed) visit(stroll(lot,random),2)
+    const from = point.at
+    // If the first nearby sight would block a group's only way out,
+    // pass the distant turn before starting the normal sightseeing tour.
+    const detour = strollFirst && strollStop && visit([strollStop],1)
+    const options = decorations.filter(nearby)
+    if (timed) {
+      const empty = !options.length
+      photographed = timedSights(options)
+      // With no sights, the full promenade is scheduled as one route.
+      // A blocked booking instead leaves the next attempt to the caller.
+      if (empty) {
+        if (freeWalk('free')) emptyStroll = {from,to:point.at}
+      } else if (!home && !departure && deadline-point.at<=60) freeWalk('free')
+    } else photographed = sights(options,random()<.5 ? 2 : 3)
+    if (!home && !photographed && !detour) {
+      if (departure) {
+        transfer(links)
+        if (!home) return
+      } else if (!plan && (!strollStop || !visit([strollStop],1))) visit(stroll(lot,random),2)
+    }
   } else {
     const {live,pending,access} = resume
-    if (!resume.homeOnly) {
+    if (!resume.homeOnly && timed) {
+      photographed = timedSights([...live.values()].filter(nearby))
+    } else if (!resume.homeOnly) {
       for (const {target,index,cancelled} of pending) {
         if (!cancelled && present(target,live)) photographed += visit([target],1,index)
       }
       // One replacement only when there is no reachable scheduled stop.
       if (!photographed) {
         const alternatives = [...live.values()].filter(p => nearby(p) && !excluded.has(site(p)))
-        photographed = visit(alternatives,1,pending[0].index)
+        photographed = sights(alternatives,1,pending[0].index)
       }
     }
-    if (!photographed) {
+    if (!home) {
       if (access.door) {
         for (const p of access.door) approach(p)
       } else {
@@ -473,11 +735,12 @@ function planWalk(lot:Plot, bay:0|1, decorations:readonly Decoration[], initialS
       }
     }
   }
+  canWalk = undefined
   if (home) {
     const {path,link:{via}} = home
     follow(path,homeVia)
     for (let i=via.length-1; i>0; i--) approach(via[i])
-    if (photographed) {
+    if (photographed && !plan) {
       // Look around near the original door after the final timed crossing.
       const dx = start.x-point.x, dz = start.z-point.z
       const length = Math.hypot(dx,dz)
@@ -489,8 +752,13 @@ function planWalk(lot:Plot, bay:0|1, decorations:readonly Decoration[], initialS
     }
     approach(destination)
   }
-  if (arrival) passDoor(arrival.inside,inward)
+  if (arrival && stay?.tavern.kind!=='tent') passDoor(arrival.inside,inward)
   else {
+    if (arrival) {
+      approach(arrival.inside)
+      // At dawn, reaching the open flap commits the guest to the fade.
+      opening = closing = point.at
+    }
     if (!resume || distance>resume.distance) yaw = inward
     append({...point,at:point.at+fade},inward)
   }
@@ -590,10 +858,21 @@ function planWalk(lot:Plot, bay:0|1, decorations:readonly Decoration[], initialS
     const {x,y,z,yaw,distance} = sample(at-elapsed)
     const prefix = points.slice(0,next)
     if (prefix[next-1].at<at) prefix.push({x,y,z,at})
-    const access = at===points[1].at ? {links,door:[start]} : rejoin(points,next,prefix[prefix.length-1])
+    const first = exit?.index ?? 1
+    const onPromenade = !!emptyStroll && at>=emptyStroll.from && at<emptyStroll.to
+    const access = at!==points[first].at ? rejoin(points,next,prefix[prefix.length-1],first,onPromenade)
+      : departure ? {links:departure.links,door:undefined} : {links,door:[start]}
+    const pending = visits.slice(index), seen = new Set(excluded)
+    // Unwalked reservations are still candidates at a different time.
+    if (timed) for (const v of pending) {
+      if (!v.cancelled && present(v.target,live) && v.arrival>=at) seen.delete(site(v.target))
+    }
     return {
       legs:legs.slice(0,prefix.length-1),points:prefix,visits:visits.slice(0,index),
-      excluded:new Set(excluded),yaw,distance,access,pending:visits.slice(index),live,homeOnly,
+      // The splice can interrupt a circuit or keep a shutter sequence
+      // through its end. Only the retained prefix still occupies the line.
+      lineVisits:lineVisits.filter(v => v.from<at).map(v => v.to<=at ? v : {...v,to:at}),
+      excluded:seen,yaw,distance,access,exit,pending,live,homeOnly,
       ahead:points.slice(next)
     }
   }
@@ -611,7 +890,7 @@ function planWalk(lot:Plot, bay:0|1, decorations:readonly Decoration[], initialS
     if (stay?.phase==='enter') return now<closing && !present(stay.tavern,live)
     return invalid(now,live)>=0
   }
-  function replan(now:number,live:Layout,homeOnly=false) {
+  function replan(now:number,live:Layout,homeOnly=false,canVisit?:CanVisit,canWalk?:CanWalk) {
     if (stay?.phase==='enter') {
       // Daybreak can divert a walker until the door starts moving. A
       // check-in already underway belongs to the scheduled stay.
@@ -619,12 +898,30 @@ function planWalk(lot:Plot, bay:0|1, decorations:readonly Decoration[], initialS
       const resume = continuation(Math.max(now,points[1].at),live,0,true)
       return planWalk(lot,bay,[],initialSeed,elapsed,resume)
     }
+    const revised = plan && {...plan,canWalk}
+    if (homeOnly && plan) {
+      const at = Math.max(now,points[exit?.index ?? 1].at)
+      if (at>=points[points.length-2].at) return
+      const completed = visits.filter(v => v.end<=at).length
+      const resume = continuation(at,live,completed,true)
+      return planWalk(lot,bay,[],initialSeed,elapsed,resume,stay,canVisit,strollStop,false,revised)
+    }
     const index = invalid(now,live)
-    if (index<0) return
+    if (index<0) {
+      // An empty neighbourhood can gain a sight during the promenade.
+      // This diversion is optional: keep the existing booking unless a
+      // new visit actually fits. Never turn a returning passenger around.
+      if (!emptyStroll || now<emptyStroll.from || now>=emptyStroll.to || deadline-now<60 ||
+          ![...live.values()].some(nearby)) return
+      const walk = continuation(now,live,0,false)
+      const route = planWalk(lot,bay,[],initialSeed,elapsed,walk,stay,canVisit,strollStop,false,revised)
+      return route?.targets.length ? route : undefined
+    }
     const resume = continuation(Math.max(now,visits[index].start),live,index,homeOnly)
-    return planWalk(lot,bay,[],initialSeed,elapsed,resume)
+    return planWalk(lot,bay,[],initialSeed,elapsed,resume,stay,canVisit,strollStop,false,revised)
   }
-  return {duration,points,sample,toTavern,
-    doorStartsAt:arrival||departure ? opening : undefined,doorOpen:arrival||departure ? doorOpen : undefined,
+  return {duration,points,sample,toTavern,lineVisits,targets:visits.map(v=>v.target),
+    doorStartsAt:Number.isFinite(opening) ? opening : undefined,
+    doorOpen:(arrival||departure) && stay?.tavern.kind!=='tent' ? doorOpen : undefined,
     needsReplan,replan,cancelMissingLooks}
 }

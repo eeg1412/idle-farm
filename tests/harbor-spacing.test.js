@@ -117,6 +117,13 @@ test('daytime staff, visitors, parking manoeuvres and through traffic keep clear
   assertConcurrent()
   visits.index([], [])
   frame(4200)
+  assert.ok(visits.active.length>0)
+  assert.ok(visits.active.every(v => v.fade.opacity===1))
+  frame(4200.225)
+  assert.ok(visits.root.visible && visits.active.length>0)
+  assert.ok(visits.active.every(v => Math.abs(v.fade.opacity-.5)<1e-6))
+  frame(4200.451)
+  assert.equal(visits.active.length, 0)
   assert.equal(visits.root.children.length, 0)
   assert.equal(visits.root.visible, false)
 })
@@ -158,6 +165,9 @@ test('opposing wing lots share the turning street during edits, rain and closing
   }
   assert.ok(finishing, 'a real guest car must still be present after closing')
   frame(closing+3000, { night: 1 })
+  assert.ok(visits.active.every(v => v.passengers.length===5 && v.started))
+  // A coach has a full hour after parking, plus its inbound and outbound drives.
+  frame(closing+4200, { night: 1 })
   assert.equal(visits.root.children.length, 0)
   assert.equal(visits.root.visible, false)
 })

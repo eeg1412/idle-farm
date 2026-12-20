@@ -10,7 +10,7 @@ import {lineCards} from './line-cards'
 import {isRaining} from './weather'
 import {decorationKinds,farmDecorKind,nearestLineGhost,sameDecoration} from '../game/harbor.ts'
 import {decorationUnlocked} from '../game/crop-decorations.ts'
-import {decorationQuote} from '../game/decoration-economy.ts'
+import {countDecorations,decorationAtLimit,decorationQuote} from '../game/decoration-economy.ts'
 import {isRoadside,parkingTurns} from '../game/parking.ts'
 import {t} from '../i18n/index.ts'
 import {taskGuide} from './task-guide'
@@ -159,8 +159,14 @@ export function harborFactory(){
    const current=scene.ornamentAt(plot)
    const next={...request,x:plot.x,z:plot.z,turn:plotTurn(request,plot),cover:!!current}
    if(!request.decor)return next
+   // New placements share this check on launch, retarget and both sides of ghost approval.
+   const placed=countDecorations(world.decorations)
+   if(!request.origin&&decorationAtLimit(request.kind,placed)){
+    opts.toast(t('harbor.decorLimit'))
+    return null
+   }
    const target=current?{...current}:null
-   const quote=decorationQuote(world,request.kind,target)
+   const quote=decorationQuote(world,request.kind,target,placed)
    const cost=request.origin?0n:quote.cost
    return {...next,cost,decorQuote:{cost,stock:quote.stock,target}}
   }
@@ -189,7 +195,9 @@ export function harborFactory(){
      return
     }
    }
-   edit=atPlot(w,{...request,...(origin&&decorChoice(origin))},dest)
+   const next=atPlot(w,{...request,...(origin&&decorChoice(origin))},dest)
+   if(!next)return
+   edit=next
    position()
    scene.place(edit)
    if(!line&&!origin)scene.focusPlacement(hudBottom,opts.placementBottom(kind))
@@ -277,6 +285,7 @@ export function harborFactory(){
     // Recheck on both sides of the overwrite dialog. A stock preview must
     // never become a purchase without first showing the new quote.
     const next=atPlot(world,edit,edit)
+    if(!next)return false
     const changed=!sameQuote(edit.decorQuote,next.decorQuote)
     if(changed){
      edit=next;scene.place(edit);markDirty();opts.refresh()
@@ -330,6 +339,7 @@ export function harborFactory(){
     if(!scene.free(pick.plot,edit)){opts.toast(blockedMessage(pick.plot));return}
     scene.stopPlacementFocus()
     const next=atPlot(world,edit,pick.plot)
+    if(!next)return
     const refresh=(edit.decor?!sameQuote(edit.decorQuote,next.decorQuote):next.cover!==edit.cover)||rotatable(edit)!==rotatable(next)
     edit=next;scene.place(edit);markDirty()
     if(refresh)opts.refresh()

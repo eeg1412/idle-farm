@@ -1,22 +1,28 @@
 import * as T from 'three'
-import {flatInstances} from './bricks'
+import {showsTourismRange} from '../game/parking.ts'
+import {brickPlastic,flatInstances} from './bricks'
+import {tourismOrder} from './placement'
 import {boardOffset,boardWidth} from './plot-grid'
 
 type Plot={x:number,z:number}
 const pale=new T.Color(0xcdffbd),yellow=new T.Color(0xffdf33)
+// Match flatInstances' shared town plastic without changing its depth state.
+const rangePlastic=brickPlastic()
+rangePlastic.depthWrite=false
 
 // A zoom changes the border width as well as the visible plots. Reuse
 // both instance buffers and write only the six unrotated flats per plot.
 export class PlotMarks extends T.Group{
  readonly plots:Plot[]=[]
  private mesh?:T.InstancedMesh
+ private plastic?:T.InstancedMesh['material']
  private readonly pose=new T.Matrix4()
 
  hide(){
   this.plots.length=0
   this.visible=false
  }
- draw(edit:Plot,line:number){
+ draw(edit:Plot & {kind:string},line:number){
   const count=this.plots.length*6
   this.visible=count>0
   if(!count)return
@@ -25,12 +31,18 @@ export class PlotMarks extends T.Group{
    this.mesh?.dispose()
    const capacity=2**Math.ceil(Math.log2(count))
    const mesh=this.mesh=flatInstances(capacity)
+   this.plastic=mesh.material
    mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
    mesh.instanceColor=new T.InstancedBufferAttribute(new Float32Array(capacity*3),3)
    mesh.instanceColor.setUsage(T.DynamicDrawUsage)
    this.add(mesh)
   }
   const mesh=this.mesh,colors=mesh.instanceColor!
+  const range=showsTourismRange(edit.kind)
+  this.renderOrder=range?tourismOrder.grid:0
+  // During the parking fade the deck starts at ground level. Test the
+  // town depth as usual, but don't let the grid cut into the rising deck.
+  mesh.material=range?rangePlastic:this.plastic!
   mesh.count=count
   const edge=(boardWidth-line)/2
   const cross=Math.min(1.2,Math.max(.45,2*line)),arm=Math.min(3.2,Math.max(1.8,4*cross))

@@ -17,7 +17,8 @@ import { merchantItemTier, merchantProductionGate, merchantPurchaseMultipliers, 
 import { achievementIds, legacyGuideCompleted, taskCapsuleRewardTotal, taskCoinRewards } from '../game/objectives.ts';
 import { restoreOrders } from '../game/orders.ts';
 import { emptyPlayGuides, isPlayGuideLesson } from '../game/play-guides.ts';
-import { decorationChoice, decorationKinds, lineBounds, lineTechKeys, plots, validPlacement } from '../game/production-lines.ts';
+import { decorationChoice, decorationGroups, decorationKinds, layoutOf, lineBounds, lineTechKeys,
+  plots, returnCoveredDecorations, validPlacement } from '../game/production-lines.ts';
 import { isRoadside, parkingTurns } from '../game/parking.ts';
 import { facilitySnapshotOutput, updateWorldWallTime, worldSchemaVersion } from '../game/world.ts';
 import { prestigeLedgerVersion } from '../game/prestige-ledger.ts';
@@ -798,7 +799,7 @@ function amounts(world, convert, convertSigned) {
   result.stations = linePlanRecords(lineAutoRecords(result.stations, stationKinds), 'stations', stationKinds, lockedOrderIds);
   // Locations are optional in earlier schema-3 records. Use the same path for
   // IndexedDB, backups, and transferred saves, after normalizing old mine lists.
-  // Real lines and remembered sites share a grid. Decorations occupy their own layer.
+  // Validate the original decoration layer separately, including legacy overlaps.
   const firstHarbor = convert === decimal && Object.hasOwn(world,'bricks') && !Object.hasOwn(world,'harborLayout');
   const gridVersion = convert === decimal ? (firstHarbor ? 1 : world.harborLayout ?? 3) : 3;
   result.harborLayout = 3;
@@ -808,8 +809,7 @@ function amounts(world, convert, convertSigned) {
     ? brickRecords(migratePlots(world.bricks, gridVersion), result, owners, occupied) : [];
   result.pendingLines = Object.hasOwn(world, 'pendingLines') ? pendingLineRecords(world.pendingLines, result, owners) : [];
   result.lineGhosts = Object.hasOwn(world, 'lineGhosts') ? lineGhostRecords(world.lineGhosts, occupied) : [];
-  // Records from before the harbor map have no decoration list; they get the same parks as a new farm.
-  result.decorations = Object.hasOwn(world, 'decorations') ? decorationRecords(world.decorations, world.unlocked) : parkDecorations();
+  Object.assign(result, decorationRecords(world));
   result.decorationShells = convert === decimal && !Object.hasOwn(world, 'decorationShells')
     ? 0n : convert(world.decorationShells, 'decorationShells');
   result.decorationOwned = decorationOwnershipRecord(world, result.decorations, convert);
@@ -877,12 +877,18 @@ function lineGhostRecords(entries, occupied) {
   });
 }
 
-function decorationRecords(entries, unlocked) {
+function decorationRecords(world) {
+  const legacy = !Object.hasOwn(world, 'decorationSequence');
+  let decorationSequence = legacy ? 0 : integer(world.decorationSequence, 'decorationSequence');
+  // Records from before the harbor map have no decoration list; they get the same parks as a new farm.
+  if (!Object.hasOwn(world, 'decorations')) return { decorations: parkDecorations(), decorationSequence };
+  const { decorations: entries, unlocked } = world;
   valid(Array.isArray(entries) && entries.length <= plots.length, 'decorations');
   const occupied = new Set();
+  const instances = new Set<number>();
   let ids: Set<string> | undefined;
   const isUnlocked = id => (ids ??= new Set<string>(unlocked)).has(id);
-  return Array.from(entries, (entry, i) => {
+  const decorations = Array.from(entries, (entry, i) => {
     const field = `decorations.${i}`;
     const { kind: savedKind, x, z, turn } = object(entry, field);
     // Preserve placements made while the leisure slot still held the reading nook.
@@ -892,8 +898,15 @@ function decorationRecords(entries, unlocked) {
     if (isRoadside(kind)) valid(parkingTurns(x, z).includes(turn), field);
     const selection = decorationChoice(kind, entry, isUnlocked);
     valid(selection, field);
-    return { kind, x, z, turn, ...selection };
+    const placement = { kind, x, z, turn, ...selection };
+    if (!decorationGroups.tourismTab.includes(kind)) return placement;
+    // Migrate in save order once. Keep the counter even after the last retrieval.
+    const instanceId = legacy ? ++decorationSequence : integer(entry.instanceId, field);
+    valid(instanceId > 0 && instanceId <= decorationSequence && !instances.has(instanceId), field);
+    instances.add(instanceId);
+    return { ...placement, instanceId };
   });
+  return { decorations, decorationSequence };
 }
 
 function decorationOwnershipRecord(world, decorations, convert) {
@@ -1127,7 +1140,9 @@ function validateWorld(world) {
   const ghosts = world.lineGhosts?.length ?? 0;
   valid(ghosts === 0 || world.completedRuns > 0, 'lineGhosts');
   // layoutOf fills unspecified legacy positions around the ghosts. Every non-pending line needs a plot.
-  valid(lines - (world.pendingLines?.length ?? 0) + ghosts <= plots.length, 'lineGhosts');
+  const placedLines = lines - (world.pendingLines?.length ?? 0);
+  valid(placedLines + ghosts <= plots.length, 'lineGhosts');
+  return placedLines;
 }
 
 function encodeWorld(world) {
@@ -1143,7 +1158,13 @@ function readRecord(record, slot) {
   try {
     object(record, slot);
     const world = amounts(record, decimal, signedDecimal);
-    validateWorld(world);
+    const placedLines = validateWorld(world);
+    // Ownership must first include every original placement. Only legacy
+    // layouts missing coordinates need to resolve the implicit line positions.
+    if (world.decorations.length && placedLines) {
+      const layout = world.bricks.length === placedLines ? world.bricks : layoutOf(world);
+      returnCoveredDecorations(world, layout);
+    }
     return world;
   } catch (error) {
     const failure = new WorldSaveError(`corrupt-${slot}`, error);

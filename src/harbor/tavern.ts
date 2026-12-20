@@ -34,13 +34,28 @@ function windowBay(k: Kit, glass: Kit, x: number, z: number, dx: number, dz: num
 }
 
 function shell(k: Kit, glass: Kit) {
-  k.tile(0,0,0,boardWidth,boardWidth,slate,.04)
-  k.tile(0,.04,back,boardWidth,1,stone,.36)
+  // The cedar backing shows through the joints. Finish the planks, sill
+  // and wall footings at .033, below both in-swinging leaves.
+  k.tile(0,0,0,boardWidth,boardWidth,cedar,.023)
+  function lay(x: number, z: number, w: number, d: number, color: number) {
+    k.flat(x,.016,z,w-.026,.017,d-.026,color)
+  }
+  function footing(x: number, z: number, w: number, d: number) {
+    lay(x,z,w,d,slate)
+    k.tile(x,.04,z,w,d,stone,.36)
+  }
+  for (let z=back+1;z<front;z++) {
+    const side = z%2 ? 1 : -1
+    lay(side*1.5,z,2,1,0xefa654)
+    lay(-side,z,3,1,0xffcd7e)
+  }
+  lay(0,front,tavernDoorWidth,1,oak)
+  footing(0,back,boardWidth,1)
   k.tile(0,.4,back,1,1,butter,lintel-.4)
   for (const s of sides) {
     const x = s*edge
-    k.tile(x,.04,0,1,boardWidth-2,stone,.36)
-    k.tile(s*(half+1),.04,front,2,1,stone,.36)
+    footing(x,0,1,boardWidth-2)
+    footing(s*(half+1),front,2,1)
     k.tile(x,.4,0,1,1,butter,lintel-.4)
     for (const end of [back,front]) k.tile(x,.4,end,1,1,milk,lintel-.4)
     // Stagger the corner stones on each return and carry the bed joints

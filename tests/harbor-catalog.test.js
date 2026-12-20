@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
 import { fileURLToPath } from 'node:url'
 import { after, before, test } from 'node:test'
-import { Box3, Color, Group, Matrix4, ShaderLib, SRGBColorSpace, Vector3 } from 'three'
+import { Box3, Color, CustomBlending, Group, Matrix4, OneMinusSrcAlphaFactor, ShaderLib, SrcAlphaFactor, SRGBColorSpace, Vector3 } from 'three'
+import { WebGLRenderList } from 'three/src/renderers/webgl/WebGLRenderLists.js'
 import { createServer } from 'vite'
 import { decorationKinds, plots } from '../src/game/production-lines.ts'
+import { showsTourismRange } from '../src/game/parking.ts'
 import { boardWidth, boardOffset } from '../src/harbor/plot-grid.ts'
 import { tavernDoorHeight, tavernDoorWidth, tavernDoorZ, tavernInsideZ, tavernOutsideZ } from '../src/harbor/tavern-layout.ts'
 import { walkerRadius } from '../src/harbor/inspection-traffic.ts'
@@ -158,6 +160,7 @@ test('the single-storey inn fills the 7 by 7 board and supports the roof above t
   const { Kit } = await server.ssrLoadModule('/src/harbor/bricks.ts')
   const { decorationModel } = await server.ssrLoadModule('/src/harbor/decorations.ts')
   const tiles = t.mock.method(Kit.prototype, 'tile')
+  const flats = t.mock.method(Kit.prototype, 'flat')
   const studs = t.mock.method(Kit.prototype, 'gridStud')
   const model = decorationModel('tavern')
   t.after(() => model.dispose())
@@ -177,6 +180,22 @@ test('the single-storey inn fills the 7 by 7 board and supports the roof above t
       bx === x && z === 3 && w === 1 && d === 1 && y <= 2 && y + h >= 2))
   }
   assert.ok(bricks.some(([x, y, z, w, d]) => x === 0 && y === 0 && z === 0 && w === 7 && d === 7))
+  // Warm wood covers the entire room and sill below both swinging doors.
+  const doorBottom = Math.min(...['left', 'right'].map(side =>
+    new Box3().setFromObject(model.root.getObjectByName('tavern-door-' + side)).min.y))
+  const floor = flats.mock.calls.map(call => call.arguments).filter(([, y]) => y >= 0 && y < doorBottom)
+  for (let z = -2; z <= 3; z++) for (let x = -2; x <= 2; x++) {
+    if (z === 3 && Math.abs(x) > 1) continue
+    const plank = floor.find(([cx, , cz, w, , d]) => Math.abs(cx - x) < w / 2 && Math.abs(cz - z) < d / 2)
+    assert.ok(plank, `missing inn floor at ${x},${z}`)
+    const [cx, y, cz, w, h, d, color] = plank
+    const { r, g, b } = new Color(color)
+    assert.ok(r > g && g > b && h > 0 && y + h < doorBottom)
+    for (const [center, span] of [[cx, w], [cz, d]]) {
+      const cells = Math.round(span)
+      assert.ok(Math.abs(span - cells) < .03 && Number.isInteger(center - (cells - 1) / 2))
+    }
+  }
   assert.ok(bricks.some(([x, y, z, w, d]) =>
     x === 0 && y === roofBase && z === 0 && w === 7 && d === 7))
   assert.ok(studs.mock.calls.length > 0)
@@ -227,8 +246,12 @@ test('tourism placement fills whole boards by centre distance without an extra o
   assert.equal(guides.length, 1)
   assert.equal(placement.children.length, normal.children.length + 1)
   const [guide] = guides
-  assert.ok(guide.material.isMeshBasicMaterial && guide.material.transparent && !guide.material.wireframe)
-  assert.ok(guide.material.opacity > 0 && guide.material.opacity < 1)
+  assert.ok(guide.material.isMeshBasicMaterial && !guide.material.wireframe)
+  assert.equal(guide.material.opacity, .25)
+  assert.equal(guide.material.blending, CustomBlending)
+  assert.equal(guide.material.blendSrc, SrcAlphaFactor)
+  assert.equal(guide.material.blendDst, OneMinusSrcAlphaFactor)
+  assert.ok(!guide.material.depthTest && !guide.material.depthWrite)
   assert.deepEqual([guide.geometry.parameters.width, guide.geometry.parameters.height], [boardWidth, boardWidth])
   const matrix = new Matrix4()
   for (const [x, z] of [[-16, -74], [160, -98], [-80, -59]]) {
@@ -246,6 +269,59 @@ test('tourism placement fills whole boards by centre distance without an extra o
     const version = guide.instanceMatrix.version
     placement.tick(1)
     assert.equal(guide.instanceMatrix.version, version)
+  }
+})
+
+test('tourism colours occupied plots before the grid and all lifted model groups', async t => {
+  const { DecorationPlacement } = await server.ssrLoadModule('/src/harbor/placement.ts')
+  const { PlotMarks } = await server.ssrLoadModule('/src/harbor/plot-marks.ts')
+  const { decorationModel } = await server.ssrLoadModule('/src/harbor/decorations.ts')
+  const marks = new PlotMarks()
+  const plot = { x: -16, z: -74 }
+  marks.plots.push(plot)
+  marks.draw({ ...plot, kind: 'pine' }, .3)
+  const [grid] = marks.children
+  const plastic = grid.material
+  const placed = decorationModel('parking')
+  t.after(() => { grid.dispose(); placed.dispose() })
+  assert.deepEqual(decorationKinds.filter(showsTourismRange), ['parking', 'tavern', 'tent'])
+  for (const kind of ['parking', 'tavern', 'tent']) {
+    const model = decorationModel(kind, 0, {}, 'preview')
+    const placement = new DecorationPlacement(model.root, showsTourismRange(kind))
+    model.root.position.set(plot.x + boardOffset, 0, plot.z + boardOffset)
+    placement.tick(0, kind === 'parking' ? 0 : 1)
+    marks.draw({ ...plot, kind }, .3)
+    assert.equal(marks.children[0], grid)
+    assert.ok(grid.material.depthTest && !grid.material.depthWrite && plastic.depthWrite)
+
+    // Feed the renderer's real sort in reverse submission order. Three
+    // replaces groupOrder whenever projection descends into a Group.
+    const list = new WebGLRenderList()
+    function submit(node, order = 0) {
+      if (node.isGroup) order = node.renderOrder
+      if (node.isMesh) list.push(node, node.geometry, node.material, order, 0, null)
+      for (const child of node.children) submit(child, order)
+    }
+    submit(model.root)
+    submit(marks)
+    submit(placement)
+    submit(placed.root)
+    list.sort()
+    const solid = list.opaque.map(entry => entry.object)
+    const guide = placement.children.find(node => node.isInstancedMesh)
+    const lower = solid.indexOf(guide), upper = solid.indexOf(grid)
+    assert.ok(lower > 0 && upper > lower, kind)
+    placed.root.traverse(node => {
+      if (node.isMesh && !node.material.transparent) assert.ok(solid.indexOf(node) < lower, kind)
+    })
+    model.root.traverse(node => {
+      if (node.isMesh && !node.material.transparent) assert.ok(solid.indexOf(node) > upper, kind)
+    })
+    placement.dispose()
+    model.dispose()
+    marks.draw({ ...plot, kind: 'pine' }, .3)
+    assert.equal(grid.material, plastic)
+    assert.equal(marks.renderOrder, 0)
   }
 })
 

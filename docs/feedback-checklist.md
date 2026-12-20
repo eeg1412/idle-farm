@@ -2,6 +2,108 @@
 
 按实际源码接入、构建和交付结果维护；未运行的验收不得记为通过。用户重新报告的问题应重新打开。
 
+## 2026-12-20 观光分类建筑排除与游客回归
+
+- [x] 用户明确「观光」类建筑始终不属于游客可游览装饰。原逻辑只排除停车场和刚退房的住处，旅店、帐篷仍可能被拍照并计入大巴资格。已写入 AGENTS.md 和庄园页面规则。X7（crossing 续接 visitor-walk.ts）按 decorationGroups.tourismTab 统一判断初选、补选和改道。L7（lifecycle 续接 parking-visits.ts）在实时与种子推算的大巴门槛、下车及退房选点使用同一判断，保留完整的住宿与停车索引。
+- [x] 用户重新授权测试。分类修正前，27 个文件 260 项中 258 项通过。两项失败涉及帐篷双人退房游览预算、空场闲逛中途返车。X7 在空场改道时合并同一直线上的重复折返，L7 从首位实际出门时刻计算退房游览时间，遇到预约冲突时尝试其他路线。
+- [x] R7（regression 续接游客与大巴回归）交回 visitor-walk、visitor-deadline、tent-walk、parking-passengers、parking-seeded-visits、parking-visits、traffic-cars 测试源码。覆盖遍历观光分类、禁止拍照、两圈选点、替换目标和实时与推算的 9／10 种门槛。
+- [x] X7、L7、R7 已交回。PM 运行 27 个相关文件，262 项全部通过，无跳过。包括此前失败的车型覆盖、两项车辆容量、帐篷双人退房和空场中途返车。针对退房路线超时判断的最终版本又复跑其中 18 项，全部通过。未预览、未编译。模拟已获准大巴周围失去所有景点的部分用例耗时数秒，测试时长包含预约与断言，实际帧耗未测。
+
+## 2026-12-20 游览优先、独立上车与分先后入住
+
+- [x] 用户指出周围有可观赏建筑时游客仍会闲逛。重开并修正目标分配。X6（crossing 续接 visitor-walk.ts）将有限行程的固定站数改为按可用时间选择未看过的地点。L6（lifecycle 续接 parking-visits.ts）从全范围选点，按站检查通行，最终复核完整预约。同伴选过的地点可错时游览。遇阻先换目标，必要时短暂散步后再试一次。空场长闲逛期间新增可达目标时，布局变更触发尝试，成功才替换原预约，保留经过的路线。
+- [x] bookParty 按全员实际回车时间的最大值预约离场，取消固定返车次序。整车时长作为上限，先完成的乘客先上车，全员完成后可提前离开。普通车由 bookRooms 整车订同一住处，reviewStay 按各人的到达时刻进入，保留同晚数、大巴禁宿和已有同伴上车时不再申请住宿的条件。
+- [x] X6、L6、R6（regression 续接 parking-passengers、parking-seeded-visits 和 visitor-deadline 测试源码）已交回。恢复测试后，先到先上车、同车分批入住、人齐发车和新增目标改道用例通过。拥堵时预约成功率和多目标规划开销未实测。
+
+## 2026-12-20 游客慢走、大巴门槛与停车场移动重影
+
+- [x] 用户再次报告游客慢动作，重开并修改源码。原先闲逛和过街前等候把部分时间分摊到移动段。visitor-model.ts 按行进距离驱动步态，位置和迈步都会变慢。W5（promenade，新上下文）负责闲逛，X5（crossing，新上下文）已交回 visitor-walk.ts 与 visitor-walk 测试源码。spaceCrossingWaits 与 useLanding 拆分等候，移动时按每秒 2 格行走，保留预约过街时刻。未验证改动后的实际步态及极短步道上的累计等待。
+- [x] 用户明确满 10 种即可接待大巴。L4（lifecycle 续接 parking-visits.ts）在地块索引更新时按场统计半径 48 内的目标类型。实时派车和 D4（timetable 续接 parking-seed.ts 及同名测试）的种子候选共用资格，少于 10 种时沿用普通班次。目标减少时清理未出发大巴及其预约，在途车辆继续行程。
+- [x] 重开并修正停车场移动预览。拖离原址后旧模型重新加入静态场景，车辆独立绘制。V4（preview 续接 scene.ts 和 parking-preview 测试）由 selectedLot 确认原址，在 gatherOrnaments 索引完成后剔除原址静态模型。L4 通过 Stop.hidden 保留接待和预约，取消后恢复车辆，确认后由 fade.car 保持旧车隐藏。PM 已核对选中、连续换地、确认时同步布局与取消路径。
+- [x] R4（regression 续接 parking-passengers、parking-seeded-visits、parking-strip 和 parking-visits 测试源码）补充 9／10 种门槛、资格变化、存量大巴及全图容量用例。D4、L4、V4、R4 均已交回文件。
+- [ ] 步速修复前获准运行一次相关回归，27 个文件共 254 项，251 项通过、3 项失败。9／10 种门槛、在途保留、尚未发车的预约释放与移动预览的场景节点用例通过。traffic-cars 的全车型用例在空场要求出现大巴。parking-visits 的两项容量用例在模拟车辆复用退房车辆的进出路线时，未获得有限的离场时刻。随后用户要求暂停测试，未复测、未预览、未编译。实际灯光和阴影未验证。
+- [x] W5 已交回 visitor-tour.ts 及 visitor-deadline、parking-strip 测试源码。闲逛按可走距离决定折返次数和终点，移动段耗时为距离除以步速。短步道上的长行程会产生更多折返点，预约开销未实测。
+- [x] R5（regression 续接容量和大巴门槛用例）已交回 parking-visits、traffic-cars 测试源码。模拟车分别按自己的停车场、车位和方向预约进出，车型场景配齐 10 种游览目标。保留有限离场时间与全车型断言。三项均已复测通过。
+
+## 2026-12-20 按种子推算打开地图时的游客
+
+- [x] 17 按用户选择接入种子推算。Harbor.frame 在索引地块后调用 tickTraffic，以账号种子、周目和售庄时刻限定来访。初次有停车场时以庄园秒数对齐交通时钟，过境车流、游客和巡访共用。ParkingVisits.seedEstate 同周目只初始化一次，首次为空也消耗初始化机会。切换账号或周目清理原游客和预约。游客不写入存档，不做多窗口写入协调或离线逐程结算。
+- [x] D3（timetable 续接派车，parking-seed 及同名测试）、L3（lifecycle 续接 parking-visits）、V3（preview 续接 scene、traffic 与 parking-preview 测试）、R3（regression 续接停车回归，parking-seeded-visits 测试）已交回。PM 核对 beginHistory → seededArrivals → restoreNext → reserveArrival → restoreParty，逐帧复用实际车位、乘客路线、床位和通行预约。抽取普通游览候选时两位相差 200 秒，单个车位每 400 秒一班，小时班次可替换为大巴。每场一个车位参与过夜候选，每晚抽中概率为二分之一，再排除重叠、过期及预约失败的候选。这些参数仅用于首次打开时的推算。
+- [ ] 步速修复前，种子推算、相邻时刻刷新、同车住宿退房和大巴夜间游览用例通过。实际分布、帧耗及不同窗口的一致程度未验证。历史日照按当日估算，没有建筑摆放时刻或实际行程记录，刷新可能改变人物、路线和旅店分配。
+
+## 2026-12-20 观光建筑上限、派车容量与产线覆盖归库
+
+- [x] 15、18 源码已调整。D2（timetable 续接 parking-schedule 与测试）、L2（lifecycle 续接 parking-visits）、R2（regression 续接 parking-visits 测试）已交回。ParkingVisits.tick 按每场两位、全图来访含大巴最多 24 辆、退房最多 16 辆、活动合计去重最多 32 辆调度。先退房后派车，静置住宿只保留车位。parkingStyle 限制同时最多 4 辆大巴。
+- [x] I2（identity 续接 harbor、decoration-economy 和 decoration-identity 测试）、U2（buildcards，新上下文，负责 production-pages、canvas-ui、interface 及 view-pages-regressions 测试）、T2（limit_text，新上下文，负责 12 份 harbor 语言包）已交回。drawPlotChoices、地图 atPlot 和 placeDecoration 共用 decorationAtLimit，按摆放量分别限制停车场 24、旅店 12、帐篷 12。buildCards 给满额预览加灰度，中央显示「已达上限」。已有超额建筑可移动、回收，低于上限可再次摆放。
+- [x] I3（identity 续接 I2，含 harbor-building 测试）与 S3（line_stock，新上下文，负责 production-lines、world-save、decoration-economy 与 farm-decor 测试）已交回。按用户更正同步 E-34。placeBrick、appendLines、resetProductionLines 在实体落位后通过 returnCoveredDecorations 将同格任意款式归库。手动购买按最终落位处理，预览与虚影保留装饰。readRecord 先恢复并校验原持有量，再处理旧档实体下的装饰。不保存游客。
+- [ ] 本轮仅按源码核对接入路径并补充用例。用户明确不运行测试。运行效果、触控与键盘、画面、性能和编译均未验证。上阶段测试结果仅对应当时的版本。
+
+## 2026-12-20 整车来访与刷新恢复
+
+本次实施 01–16、18–30 共 29 项。用户明确游客存档部分只讨论，暂停 17、31–40，测试通过不构成接入存档的授权。下列条目重开前次交付中独立晚数、选中即淡出和镜头优先等行为。
+
+- [x] 01–06、09、26。ParkingVisits.bookParty 和 visitorWalk 按车定时，大巴约一小时，行人分散选点，在目标不足时散步，预留返车时间，逐一下车，回车内等候。23 点后只完成既有行程。
+- [x] 07–13。ParkingVisits.bookRooms 整车统一晚数、同日错峰退房和后续游览，优先近处整车可入住的房间，天亮前校验入门时间，堵塞时优先退房。帐篷整车独占，旅店四人，大巴不住宿。
+- [x] 14–16、18。ParkingVisits.dispatch 使用 parking-schedule 去除镜头派车偏好，各场独立间隔，动态并发上限，按在场数量调整大巴概率。
+- [x] 19–24。Harbor.gatherOrnaments 选中、移动预览和取消保留来访及住宿。确认停车场失效才整车淡出，住处失效全车中断返程。同址替换区分实例，建筑编号随装饰保存。
+- [x] 25–30。ParkingVisits.tick 与 PassageBook 保留路上进度，优先处理退房、返车与离场，异常预约重排或清理，全部上车才发车。已覆盖持续阻塞后解除、过早发车、缺失乘客和非法日期等场景。持续没有安全路线时仍等待。
+- 17、31–40 仅讨论。没有接入游客记录、跨窗口同步和离线恢复，S、W2 已停止。
+- 第一阶段各任务为新上下文，原成果物的后续修订由原负责人续接。W（tour）负责 visitor-walk、visitor-tour 和 visitor-deadline 测试。L（lifecycle）负责 parking-visits，D（timetable）负责 parking-schedule 及测试。I（identity）负责装饰实例身份、存取和相关断言。V（preview）负责 scene 和选择、预览测试。R（regression）负责 parking-visits、parking-passengers、harbor-spacing 测试。B（windows）负责 passage-book 与限时预约测试。PM 负责接入复核、文档和相关测试。D、I、V、R、B 已交回。用户要求修完全部问题再统一测试，不编译、不预览。
+- 追加缺陷。41–43 刷新后的常驻车流时间、长路线的记录大小和多窗口并发写入需随恢复处理。44 首轮大巴预约可能退化为整车只散步，已按分区选点、逐人补选。45 反复散步的预约检查成本高，现用等待窗口排除不相关的预约时段。空场全地块采样暴露单排街区行人通道冲突，重开 W、L 的散步路线选择。退房等待过久时按邻近范围降低新派车频率，保留远场来访。
+
+- 用户授权统一回归后，原 24 个文件 214 项通过。另取无景点停车场的所有合规位置、朝向和车位，每个组合最多抽取 5 个出发时刻和种子。发现 58 个单排街区组合连续未约到五人完整行程。L（lifecycle 续接 parking-visits）增加先跨街再安排本地步行的次序，F1（strip，新上下文）修改 visitor-tour 的单排散步范围，补充 parking-strip 回归。两者均已交回。
+- 最终 25 个文件 216 项通过，失败、跳过均为 0。全图 2,352 个组合中首次预约成功 2,349 个，另外 3 个在更换出发时刻和种子后成功。单排街区 112 个组合均覆盖。第五人完成下车最迟为停稳后 14.58 秒内，乘客在停稳后 3,519～3,600 秒完成回车，未见车先走、下车重叠或失败后遗留预约。覆盖既定样本，未验证所有拥堵组合及实际画面。未编译、未预览。
+
+## 2026-12-20 任务开始前的设计缺陷检查
+
+- [x] D1（design_rule，新上下文，已交付）已在 `AGENTS.md` 写入检查要求，在[开发规范](development.md#任务开始前的设计缺陷检查)列出表格模板。除非用户要求进入无人值守模式，项目经理在任务开始前先判断是否存在设计缺陷，发现缺陷时向用户列出「序号、内容、推荐方案」三列表格。
+
+## 2026-12-20 观光范围图层和帐篷住宿
+
+- [x] L1（layers，新上下文）负责 `game/parking.ts`、`harbor/placement.ts`、`plot-marks.ts` 与 `tests/harbor-catalog.test.js`。范围原来最后混合，覆盖网格与抬起的建筑。现在 `Harbor.place → DecorationPlacement` 和 `updateMarks → PlotMarks` 共用范围判定，按范围色块、可放置网格、漂浮建筑的顺序绘制。使用实际三款预览模型和 Three.js 绘制队列核对了排序，未预览显卡画面。
+- [x] T1（party 续接 P5）负责 `parking-visits.ts` 的整车预订。T2（tent_paths，新上下文）负责 `visitor-walk.ts` 的帐篷入口与 `tests/tent-walk.test.js`。T3（boarding_cases 续接 P6）负责 `game/production-lines.ts` 的观光分组、`tests/harbor-building.test.js` 与 `tests/parking-passengers.test.js`。帐篷可在内侧地块四向放置。单人车与双人车均整车独占，直到最后一人开始退房。大巴游客不住宿。退房等待或门前淡入时若替换帐篷，游客改从公共步道返车。已上步道者保留原行程。T1、T3 已交回 PM。
+- T4（harbor_resume，新上下文）接入 `scene.ts`、`coast.ts` 的范围预览、门外让路和缺停车场气泡。T5（zhcn、zhtw、en、de、ja、ko、hi、tr、vi、pt，各用新上下文分别负责对应语言的 `harbor.ts`）将限定旅店的选址说明调整为两种住宿地点通用的提示。法语、西班牙语沿用已有通用提示。L1、T2、T4、T5 已交回 PM。
+- 18 个相关文件的 165 项测试通过，含图层、四向放置、住宿与中断、过街和停车预约。未进行画面预览，实际气泡排版和 GPU 画面未验证。
+- 讨论项。用户明确第三点只探讨。未接入游客存档或刷新恢复，`ParkingVisits.dispatch` 保留原镜头优先和全图轮换。
+
+## 2026-12-20 普通车同车同店
+
+- [x] 用户补充同车乘客凑不齐入住同一家旅店时，整车不留宿。原 `seekRoom` 逐人选店，可能只接待一人或分住两店。现由 `ParkingVisits.tick → seekRoom → bookRooms` 按车确认同店空床、全体乘客的到店路线和原车位，再一起登记床位。失败时还原游览和返程预约，可继续查找其他旅店。已有同伴回车时不能落单投宿。
+- 天亮时若有人未赶上入住，`reviewCheckIn` 中断同车全员住宿。成功入住后沿用原有独立晚数和分批退房规则。大巴仍不订房。
+- P5（party）续接 P2 的 `parking-visits.ts`。P6（boarding_cases）续接 P4 的 `tests/parking-passengers.test.js`。两项均已交回 PM。12 个相关测试文件共 109 项通过，含单店剩一床、两店各剩一床、换店同住、第二人路线受阻回滚、有人先回车和天亮中断。另对多车争用两家旅店的夜间行程采样，14 辆单人车、9 辆双人车完成预约，未出现拆住或超过每店 4 人。未预览实机画面。
+
+- 同车同店改动最终 `npm run build` 成功。
+
+## 2026-12-20 停车场多人来访与四款大巴
+
+- [x] 用户反馈每车只有一人下车。原 `ParkingVisits` 每车只保存一条步行路线和一个人物。现按来访种子分别确定车型与人数，普通车每趟随机 1 或 2 人。每辆车占一个车位，同伴各自游览和返车。
+- [x] 停车场新增城市巴士、旅游大巴、复古圆灯观光大巴、敞篷双层观光巴士。用户问及初版校车的用途后，按庄园游客的出行场景将第 26 号车换为带行李架的复古观光大巴。原 24 款过境车流不变。四款大巴停稳后均依次下车 5 人，最后一人回到原车并淡出后才能发车。
+- [x] 用户补充大巴游客不住宿。重开夜间行程，`seekRoom` 在查找旅店和占用床位前排除大巴乘客，覆盖夜间抵达和游览途中入夜。仍可游览旅店外景。普通车同伴分别退房，车辆等齐后离场。
+- 补齐通行和离场。首版多人预约在唯一通道被同伴占用时会把下车间隔拉长到数分钟。现优先安排短间隔下车，冲突时重选路线，沿同一街区错开折返点，仍受阻才留在车内等候。`Harbor.frame → ParkingVisits.tick` 与巡访共享 `PassageBook`。车辆与各位乘客分别预约，改道时重算整车返程，选中淡出、收回和派车失败时清理相应预约。
+- P1（coach）交付 `traffic-cars.ts`、`traffic-coaches.ts` 和车型用例。P2（party）交付 `parking-visits.ts`、`visitor-walk.ts`。P3（visit_cases）更新来访、选中与照明用例，并修正巡访时段过短和模拟背景失败时误拒单附件目标两处测试设置。P4（boarding_cases）交付 `parking-passengers.test.js`。四项均为独立上下文，同项修订续接原负责人，文件已交回 PM。
+- PM 已核对场景接入。停车、车辆和通行预约相关 12 个测试文件共 105 项通过。另按可用地块、朝向和双车位采样 2,352 个无景点大巴来访，均在第一位乘客回车前完成五人下车。最终 `npm run build` 成功。实机画面与满载性能未验证。
+
+## 2026-12-20 产线游览与管理员巡访错时
+
+- [x] 重开产线游览。用户要求游客浏览产线时不与管理员巡逻重叠。两者原先共用 `PassageBook` 校验轨迹间距，但没有登记同一产线的完整到访时段。现按类别、产线序号、坐标和朝向识别实体，使用同一交通时钟登记各站的到达与离开时间。限游客与管理员之间错时，其他产线、装饰和途经道路沿用原通行规则。
+- `Harbor.frame` 中的来访与六岗巡访共用同一预约表。先约巡访时，`ParkingVisits → planWalk` 在普通行程、退房和改道选站时跳过冲突产线。先约游客时，`planInspection → availableInspection` 将巡访动作、静观和离站转身作为整段检查，冲突时在原班次内延后出发并重算往返。
+- 补齐预约交接。游览改道或转去旅店时按实际接路时刻截断旧预约，完整新路线安全后才替换。进店后释放游览预约，离场和巡访结束沿原入口撤销。仅首尾相接的两段仍须满足人车间距。
+- B line_book 独立负责 `passage-book.ts`，A patrol 独立负责 `inspection-trip.ts`、`routine.ts`。W2 walk、V2 visits、T2 cases 续接上一项的步行、来访调度和回归用例，T2 增加巡访与通行簿用例。项目经理整合并维护说明。
+- [ ] 源码已交回并复核，最终 `npm run build` 成功。已补充 `passage-book.test.js`、`inspection-spacing.test.js`、`parking-visits.test.js` 和 `visitor-walk.test.js`。未运行测试或预览，同一产线两侧错时、先后预约、退房改道和预约释放未实机验证。
+
+## 2026-12-20 游客浏览产线与住客游览范围
+
+- [x] 游客可浏览装饰和产线。原 `Harbor.gatherOrnaments` 只把外露装饰交给 `ParkingVisits.index`。现复用全图占地计算中的已落位产线，排除提起的产线、虚影和预览。六类产线均按地块参与游览，空闲和换批不改变目标。布局版本、改道和快门除同格种类、朝向外还比对产线序号。
+- [x] 入住游客的范围扩展到原停车场与所住旅店两个半径 48 的圆的并集。原 `returnFromTavern` 直接回车。按[庄园首页](ui/pages/estate.md)接入正常退房出门游览，再回原车。首次选点与改道补选均对同一份地块列表取两圈并集，重叠地块只参与一次。未入住仍用停车场范围，留宿期间不新增外出。
+- 补齐退房预约与中途改道。`ParkingVisits.checkout` 先预约出门、游览和返车全程，无法安排或住宿中断时尝试直接返车。退房后沿用独立返程名额，`reviewStay → reviewWalk → replan` 在目标失效时保留开关门、已走路段和过街预约。
+- L layout 交回 `scene.ts`，V visits 交回 `parking-visits.ts`，W walk 交回 `visitor-walk.ts`，T cases 交回 `tests/visitor-walk.test.js` 和 `tests/parking-visits.test.js`，均为独立上下文。项目经理已按实际调用路径复核源码。
+- [ ] 最终 `npm run build` 成功。未运行回归用例或预览。六类产线与装饰混选、两圈边界和重叠、退房时改道、实机拍照及车位释放未验证。
+
+## 2026-12-20 经营楼钟塔对时
+
+- [x] 经营楼钟面已按[镇区与入口](ui/pages/estate.md#镇区与入口)接入设备本地时间。原 `operations` 两针从固定角度按动画秒数旋转。现由建模时的 `tick(0,0)` 和 `Harbor.frame → b.tick` 在两针转动前读取同一时刻，分针计入秒和毫秒，时针计入分钟，`houses.animate()` 提交两针变换。钟塔重新入镜或返回前台时直接取当前时间，开发模式的日夜加速不影响钟面。
+- C clock 使用独立上下文交付 `src/harbor/buildings.ts`。沿用原指针、转轴、钟塔承托和底板坐标。未运行测试、预览或编译，首次显示、跨小时和恢复画面时的实机读数未验证。
+
 ## 2026-12-20 建造初次选址与镜头
 
 - [ ] 选择建筑偶发停顿。原 `Harbor.place` 进入、取消空地预览时使静态背景和布局失效，触发建筑合批、游客与巡查索引更新。现在按提起的实体产线、装饰原址和被覆盖对象判定，空地出入只重新调度实时阴影。镜头投影、天气或世界数据变化仍按原条件刷新。地块标记改用坐标索引和复用实例缓冲，保留每格六块标线的几何、色值、材质和阴影。装饰菜单退出的 200 毫秒内可能仍有未画完的卡片，`decoration-cards.ts` 将同步像素读取改为单缓冲异步读取，保留相机、光照、图像尺寸和翻行，过期回调不能写入重开的卡片。待实测首次建模、灯光阴影、着色器、缩放重绘和卡片回读耗时，尚不能判定各项对停顿的贡献。
@@ -15,6 +117,9 @@
 - [x] 用户征集结合游客玩法和经营数据的新建筑想法。本次交付为对话中的候选方案。V（独立上下文 visits）交回游客行程摘要，项目经理对照 `visitor-walk.ts`、`parking-visits.ts`、观光分类、装饰贝价格和品项目录整理方案。现有观光仍为停车场和旅店，候选建筑、游客动作和长住客日间外出均未实装。
 
 ## 2026-12-20 植被、道路与观光旅店
+
+- [x] 重开旅店地板。用户反馈开门后能看到灰地。原先旅店直接露出灰色基座。G1（inn_floor，独立上下文）在 `tavern.ts → shell` 的 7×7 底板上补齐 5×5 格错缝木板和 3×1 格橡木门槛，板缝下铺深木色底板。面高保持 0.033 格，内开门底高 0.04 格。地图、摆放预览和建造卡共用 `decorationModel('tavern')`，铺装随整栋旅店旋转，门扇与游客通行逻辑未变。
+- [ ] G2（floor_case，独立上下文）在 `tests/harbor-catalog.test.js` 补充 28 格铺装覆盖、色调、网格对齐和门底净空断言。PM 已复核源码，最终 `npm run build` 成功。未运行用例，开门后的实际画面未验证。
 
 - [x] 重开旅店夜景。用户看到萤火虫穿到旅店内部。`life.ts` 按世界格生成光点并漂移，原先未检查建筑占地。街区建筑的 `buildings.ts → shell` 以侧板、背板和顶板围住门厅，`tavern.ts` 双门打开可直接看进室内。F1（flies，独立上下文）已在 `scene.ts → firefly-mask.ts → life.ts` 接入外露旅店的 7×7 整板遮罩和独立的摆放坐标。每次漂移后按墙距和光点半径让光点与光晕一同淡出。位置集合改变才更新遮罩，移除、遮挡、改位和取消随布局与预览同步。雨滴和 `line-card-stage.ts` 的产线卡片沿用无遮罩粒子。旅店模型、门和游客行为未变。
 - [ ] F2（flies_cases，独立上下文）已交付 `tests/firefly-mask.test.js`，覆盖相邻旅店、地图边缘、停车场、清空和预览改位与取消。PM 已复核源码接入，最终 `npm run build` 成功。未运行回归用例，夜间开关门、缩放和移动摆放的实机画面未验证。

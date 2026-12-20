@@ -2,6 +2,12 @@ import { blockedWindow,carHalfLength as halfLength,carHalfWidth as halfWidth,str
   walkerRadius as radius,type WalkPoint } from './inspection-traffic.ts'
 
 export type { WalkPoint }
+export type LineVisit={
+  role:'visitor'|'inspection'
+  line:{kind:string,index:number,x:number,z:number,turn:number}
+  from:number
+  to:number
+}
 export type DriveBooking={
   drive:{duration:number,sample(age:number):{x:number,z:number,yaw:number}}
   start:number
@@ -9,19 +15,28 @@ export type DriveBooking={
 type Owner=object|string
 type Box={minX:number,maxX:number,minZ:number,maxZ:number,from:number,to:number}
 type Leg=Box & {x:number,z:number,dx:number,dz:number}
-type Window={lo:number,hi:number}
+type Window={lo:number,hi:number,open?:boolean}
 type Grid<T extends Box>=Map<number,T[]>
 type Vehicle={start:number,grid:Grid<Box>}
 const gap=2*radius
 const diagonal=Math.hypot(halfLength,halfWidth)
 
-// Each pair contributes a closed interval of forbidden shifts. Skip the
-// entire connected interval containing zero, including chained conflicts.
+// Line visits use [arrival, departure) in traffic seconds. Unlike physical
+// contact, their forbidden shifts exclude both endpoints, even on opposite sides.
+function visitWindow(a:LineVisit,b:LineVisit):Window|undefined{
+  if(a.role===b.role||a.from>=a.to||b.from>=b.to||b.to<=a.from)return
+  const p=a.line,q=b.line
+  if(p.kind!==q.kind||p.index!==q.index||p.x!==q.x||p.z!==q.z||p.turn!==q.turn)return
+  return {lo:b.from-a.to,hi:b.to-a.from,open:true}
+}
+
+// At equal lower bounds process closed windows first: a physical contact
+// can force the walk past an otherwise valid handoff between line visits.
 function delay(blocked:Window[]){
   let wait=0
-  for(const {lo,hi} of blocked.sort((a,b)=>a.lo-b.lo)){
-    if(lo>wait)break
-    wait=Math.max(wait,hi+Math.max(.001,Math.abs(hi)*Number.EPSILON))
+  for(const {lo,hi,open} of blocked.sort((a,b)=>a.lo-b.lo||Number(!!a.open)-Number(!!b.open))){
+    if(lo>wait||open&&lo===wait)break
+    wait=Math.max(wait,open?hi:hi+Math.max(.001,Math.abs(hi)*Number.EPSILON))
   }
   return wait
 }
@@ -41,7 +56,7 @@ function legs(points:readonly WalkPoint[]){
 // [0,1]². The delay B(v).time - A(u).time has extrema on the four edges
 // or at a tangent to the contact circle. Waits and parallel legs need
 // only the edges. This also catches an encounter entirely between frames.
-function people(a:Leg,b:Leg,blocked:Window[]){
+function people(a:Leg,b:Leg){
   const da=a.to-a.from,db=b.to-b.from,base=b.from-a.from
   let lo=Infinity,hi=-Infinity
   function edge(line:Leg,x:number,z:number,offset:number,rate:number){
@@ -76,7 +91,7 @@ function people(a:Leg,b:Leg,blocked:Window[]){
       hi=Math.max(hi,shift)
     }
   }
-  if(hi>=0)blocked.push({lo,hi})
+  if(hi>=0)return {lo,hi}
 }
 
 // Index occupied cells once per reservation, including long walk segments.
@@ -88,12 +103,31 @@ function add<T extends Box>(grid:Grid<T>,box:T){
     else grid.set(key,[box])
   }
 }
-function* nearby<T extends Box>(grid:Grid<T>,leg:Leg,pad:number){
+// Each pedestrian cell is a subsequence of a single chronological walk.
+// Only shifts in [0, maxDelay] matter: skip visits already over and stop
+// when the earliest shift for this and all later visits exceeds the limit.
+function firstPossible(list:Box[],from:number){
+  // people() computes the latest shift as (b.from-from)+(b.to-b.from)
+  // or less. Keep near ties where rounding those differences can cancel.
+  const earliest=from-4*Number.EPSILON*Math.max(Math.abs(from),Math.abs(list[0].from))
+  let lo=0,hi=list.length
+  while(lo<hi){
+    const mid=(lo+hi)>>>1
+    if(list[mid].to<earliest)lo=mid+1
+    else hi=mid
+  }
+  return lo
+}
+function* nearby<T extends Box>(grid:Grid<T>,leg:Leg,pad:number,maxDelay=Infinity){
   const x=leg.minX-pad,z=leg.minZ-pad
+  const bounded=maxDelay<Infinity&&leg.from<=leg.to
   for(let i=cell(x);i<=cell(leg.maxX+pad);i++)for(let j=cell(z);j<=cell(leg.maxZ+pad);j++){
     const list=grid.get(i+j*128)
     if(!list)continue
-    for(const b of list){
+    for(let k=bounded?firstPossible(list,leg.from):0;k<list.length;k++){
+      const b=list[k]
+      // Use the same subtraction order as people()'s base-da.
+      if(bounded&&b.from-leg.from-(leg.to-leg.from)>maxDelay)break
       if(x>b.maxX||z>b.maxZ||leg.maxX+pad<b.minX||leg.maxZ+pad<b.minZ)continue
       if(i===cell(Math.max(x,b.minX))&&j===cell(Math.max(z,b.minZ)))yield b
     }
@@ -148,26 +182,45 @@ function vehicles(walk:Leg[],vehicle:Vehicle,driving:boolean,blocked:Window[]){
 }
 
 export class PassageBook {
-  private entries=new Map<Owner,{walk:Leg[],grid:Grid<Leg>,cars:Vehicle[]}>()
+  private entries=new Map<Owner,{walk:Leg[],grid:Grid<Leg>,ordered:boolean,cars:Vehicle[],visits:readonly LineVisit[]}>()
   private checkStreet:typeof streetDelay
   constructor(checkStreet=streetDelay){this.checkStreet=checkStreet}
-  set(owner:Owner,points:readonly WalkPoint[],drives:readonly DriveBooking[]=[]){
+  set(owner:Owner,points:readonly WalkPoint[],drives:readonly DriveBooking[]=[],lineVisits:readonly LineVisit[]=[]){
     const walk=legs(points),grid:Grid<Leg>=new Map()
     for(const leg of walk)add(grid,leg)
     // A guest spending the night has no booked departure yet. Only the
     // occupied bay remains after check-in, never a walk or a moving exit.
     const cars=drives[1]?.start===Infinity ? (walk.length ? [moving(drives[0])] : []) : drives.map(moving)
     if(drives.length===2)cars.push(parked(drives[0],drives[1]))
-    this.entries.set(owner,{walk,grid,cars})
+    const ordered=walk.every(leg=>leg.from<=leg.to)
+    this.entries.set(owner,{walk,grid,ordered,cars,visits:lineVisits})
   }
   remove(owner:Owner){this.entries.delete(owner)}
-  walkDelay(points:readonly WalkPoint[],ignore?:Owner){
+  lineAvailable(visit:LineVisit){
+    for(const {visits} of this.entries.values())for(const booked of visits){
+      const window=visitWindow(visit,booked)
+      if(window&&window.lo<0)return false
+    }
+    return true
+  }
+  // A result above maxDelay only signals that no retry fits the budget.
+  walkDelay(points:readonly WalkPoint[],ignore?:Owner,lineVisits:readonly LineVisit[]=[],maxDelay=Infinity){
     const street=this.checkStreet(points)
-    if(street===Infinity)return Infinity
+    if(street===Infinity||street>maxDelay)return street
     const walk=legs(points),blocked:Window[]=[]
-    for(const [owner,{grid,cars}] of this.entries){
+    for(const [owner,{grid,ordered,cars,visits}] of this.entries){
       if(owner===ignore)continue
-      for(const a of walk)for(const b of nearby(grid,a,gap))people(a,b,blocked)
+      for(const visit of lineVisits)for(const booked of visits){
+        const window=visitWindow(visit,booked)
+        if(window)blocked.push(window)
+      }
+      const limit=ordered?maxDelay:Infinity
+      for(const a of walk)for(const b of nearby(grid,a,gap,limit)){
+        const window=people(a,b)
+        if(!window)continue
+        if(window.lo<=0&&window.hi>=maxDelay)return Infinity
+        blocked.push(window)
+      }
       for(const car of cars)vehicles(walk,car,false,blocked)
     }
     return Math.max(street,delay(blocked))

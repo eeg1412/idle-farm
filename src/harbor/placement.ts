@@ -5,6 +5,19 @@ import {boardOffset,boardWidth} from './plot-grid'
 
 const lift=1.42, bob=.17
 export const decorationPeakLift=lift+bob
+export const tourismOrder={ground:1,grid:2,model:3} as const
+
+// Three draws its entire transparent queue after the solid bricks. Blend
+// the ground in the opaque queue instead, after the town but before the
+// grid and lifted model. Keep the same source-over colour and alpha.
+function blendGround(material:T.Material){
+ material.transparent=false
+ material.blending=T.CustomBlending
+ material.blendSrc=T.SrcAlphaFactor
+ material.blendDst=T.OneMinusSrcAlphaFactor
+ material.blendSrcAlpha=T.OneFactor
+ material.blendDstAlpha=T.OneMinusSrcAlphaFactor
+}
 
 // Both the shadow and the selection outline stay on the grass as the model lifts.
 function surface(geometry:T.PlaneGeometry,rim:boolean){
@@ -46,8 +59,9 @@ function surface(geometry:T.PlaneGeometry,rim:boolean){
 function tourismGuide(){
  const plane=new T.PlaneGeometry(boardWidth,boardWidth).rotateX(-Math.PI/2)
  const material=new T.MeshBasicMaterial({
-  color:0x35edff,transparent:true,opacity:.25,depthTest:false,depthWrite:false
+  color:0x35edff,opacity:.25,depthTest:false,depthWrite:false
  })
+ blendGround(material)
  const mesh=new T.InstancedMesh(plane,material,plots.length)
  mesh.count=0
  mesh.renderOrder=-1
@@ -102,6 +116,7 @@ export class DecorationPlacement extends T.Group{
  private height=0
  private model:T.Group
  private guide?:ReturnType<typeof tourismGuide>
+ private originalOrders?:Map<T.Object3D,number>
  constructor(model:T.Group,showRange=false){
   super()
   this.model=model
@@ -110,8 +125,18 @@ export class DecorationPlacement extends T.Group{
   this.rim.position.y=.014
   this.rim.renderOrder=1
   if(showRange){
+   this.renderOrder=tourismOrder.ground
+   blendGround(this.shadow.material)
+   blendGround(this.rim.material)
    this.guide=tourismGuide()
    this.add(this.guide.mesh)
+   // Each nested Group replaces its parent's groupOrder in WebGLRenderer.
+   const orders=this.originalOrders=new Map<T.Object3D,number>()
+   model.traverse(node=>{
+    if(!(node as T.Group).isGroup)return
+    orders.set(node,node.renderOrder)
+    node.renderOrder=tourismOrder.model
+   })
   }
  }
  tick(time:number,liftScale=1){
@@ -140,5 +165,6 @@ export class DecorationPlacement extends T.Group{
   this.shadow.material.dispose()
   this.rim.material.dispose()
   this.guide?.dispose()
+  this.originalOrders?.forEach((order,node)=>{node.renderOrder=order})
  }
 }

@@ -7,7 +7,7 @@ export default {
       pending: 'Die Linien sind dein! Wähl den Ort für den Zauberkreis!',
       // 用途：妮娅的装饰横幅提示｜上限：全角 30／半角 60
       decor: 'Deko auf Lager? Die kostet keine Dekomuscheln!',
-      // 用途：点击旅店缺停车场气泡时妮娅的说明｜上限：全角 30／半角 60
+      // 用途：点击旅店或帐篷缺停车场气泡时妮娅的说明｜上限：全角 30／半角 60
       needsParking: 'Hex den Nachtgästen im Umkreis ’nen Parkplatz an die Straße!',
     },
     male: {
@@ -17,7 +17,7 @@ export default {
       pending: 'Die Linien gehören dir. Such einfach einen Platz aus.',
       // 用途：赫曼的装饰横幅提示｜上限：全角 30／半角 60
       decor: 'Deine Deko ist sicher. Stell sie jederzeit wieder auf.',
-      // 用途：点击旅店缺停车场气泡时赫曼的说明｜上限：全角 30／半角 60
+      // 用途：点击旅店或帐篷缺停车场气泡时赫曼的说明｜上限：全角 30／半角 60
       needsParking: 'Bau im Umkreis ’nen Parkplatz für Nachtgäste an die Straße.',
     },
     robot: {
@@ -27,8 +27,8 @@ export default {
       pending: 'Unplatzierte Linien erfordern keinen erneuten Kauf.',
       // 用途：夜班机器人装饰横幅提示｜上限：全角 30／半角 60
       decor: 'Deko aus dem Lager wird zuerst verwendet.',
-      // 用途：点击旅店缺停车场气泡时夜班机器人的说明｜上限：全角 30／半角 60
-      needsParking: 'Parkplatz für Nachtgäste im Gasthofradius an Straße bauen.',
+      // 用途：点击旅店或帐篷缺停车场气泡时夜班机器人的说明｜上限：全角 30／半角 60
+      needsParking: 'Parkplatz für Nachtgäste in der Nähe an der Straße bauen.',
     },
   },
   // 用途：地图底栏选中虚影时的名称（宽 292px，16px 字）｜上限：全角 18／半角 33
@@ -67,6 +67,8 @@ export default {
   pending: 'Zu setzen',
   // 用途：装饰卡片价位行与摆放标题，count 为已格式化的可用件数（卡片文字宽 84.67px，13px 字）｜上限：全角 6／半角 11（含数字）
   decorStock: 'Lager ×{count}',
+  // 用途：建造菜单停车场、旅店、帐篷卡片居中提示与放置浮字（卡片宽约 82px，14px 字，浮字宽 210px，17px 字）｜上限：全角 5／半角 10
+  decorLimit: 'Am Limit',
   // 用途：点选装饰卡或确认时余额不足的浮层提示（宽 226px，15px 字）｜上限：每行全角 15／半角 27，最多 2 行
   shellShort: 'Zu wenig Dekomuscheln',
   // 用途：港口装饰移除按钮（宽 88px，15px 字）｜上限：全角 5／半角 10

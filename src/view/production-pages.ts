@@ -5,7 +5,7 @@ import {
 import { marketRate, marketUnitPrice } from '../game/market.ts';
 import { decorationGroups, pendingLines } from '../game/harbor.ts';
 import { decorationUnlocked } from '../game/crop-decorations.ts';
-import { countDecorations, decorationQuote } from '../game/decoration-economy.ts';
+import { countDecorations, decorationAtLimit, decorationQuote } from '../game/decoration-economy.ts';
 import { orderItemTags } from '../game/orders.ts';
 import { capsuleStep, capsuleUseLimit, capsuleUseOffer, previewCapsuleUse } from '../game/capsules.ts';
 import { autoPlanCounts, autoPlanKinds, autoPlanSettings, planAutoLines } from '../game/auto-plan.ts';
@@ -1758,15 +1758,19 @@ export function drawPlotChoices(dlg,plot,returnKind) {
     const available = decorationGroups[category].filter(kind => decorationUnlocked(kind, dlg.w.unlocked));
     dlg.buildCards(available.map(kind => {
       const quote = decorationQuote(dlg.w, kind, existing ?? null, placed);
-      return { kind, label: t('harbor.' + kind), price: decorationPrice(quote, existing?.kind === kind), cost: quote.cost };
+      const disabled = decorationAtLimit(kind, placed);
+      const purchaseHint = disabled ? t('harbor.decorLimit') : undefined;
+      const price = disabled && quote.stock <= 0n ? undefined : decorationPrice(quote, existing?.kind === kind);
+      return { kind, label: t('harbor.' + kind), price, cost: quote.cost, disabled, purchaseHint, reason: purchaseHint };
     }), item => {
       const world = dlg.currentWorld?.() ?? dlg.w;
-      if (!decorationUnlocked(item.kind, world.unlocked)) {
+      const counts = countDecorations(world.decorations);
+      if (!decorationUnlocked(item.kind, world.unlocked) || decorationAtLimit(item.kind, counts)) {
         dlg.refresh();
         return;
       }
       const target = plot && world.decorations.find(d => d.x === plot.x && d.z === plot.z);
-      const { cost } = decorationQuote(world, item.kind, target ?? null);
+      const { cost } = decorationQuote(world, item.kind, target ?? null, counts);
       if (cost > world.decorationShells) {
         dlg.float(t('harbor.shellShort'), { tone: 'danger' });
         return;

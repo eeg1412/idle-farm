@@ -5,6 +5,88 @@ type Point = {x:number,z:number}
 type View = Point & {distance:number,wait:number,photo:boolean}
 const span = (a:Point,b:Point) => Math.abs(a.x-b.x)+Math.abs(a.z-b.z)
 
+// A free walk starts and ends at an inspection stop. Enter a horizontal
+// seam from the inside aisle, clear of the main verge and of the car door.
+// The one-row strip has no such seam, so use the opposite verge there.
+export function promenade(plot:Point,block:Point & {strip?:boolean},stop:Point,
+  seconds:number,speed:number,random:()=>number,move:(p:Point,seconds:number)=>void) {
+  const half=plotWidth/2, x=plot.x+boardOffset, z=plot.z+boardOffset
+  const outer=(plotColumns-1)*half, row=(plotRows(!!block.strip)-1)*half
+  const side=stop.x!==x ? Math.sign(stop.x-x)
+    : Math.abs(plot.x-block.x)===outer ? Math.sign(block.x-plot.x) : random()<.5 ? -1 : 1
+  const aisle=x+side*half
+  const north=plot.z-block.z===row || plot.z-block.z!==-row && random()<.5
+  const join={x:aisle,z:stop.z}
+  // A stop on a strip's vertical aisle may lie on the centre line.
+  // Either verge is reachable from the centre of a vertical aisle.
+  const verge=(boardWidth+vergeWidth)/2
+  const entry={x:aisle,z:row ? z+(north ? -half : half)
+    : z+(stop.z<z || stop.z===z && random()<.5 ? verge : -verge)}
+  const centre=block.x+boardOffset
+  // Leave the furnished outer columns clear. On a strip, share the two
+  // verges by walking one board per guest. Only the approach and return
+  // reach the aisle, leaving three studs between neighbouring circuits.
+  const dir=Math.abs(aisle-centre)===outer-half ? Math.sign(centre-aisle) : -side
+  const distance=row ? Math.min(2*plotWidth,outer-half-(aisle-centre)*dir) : plotWidth
+  const margin=row ? 1 : 1.5
+  const first=span(stop,join), second=span(join,entry)
+  const approach=first+second
+  const room=seconds*speed/2
+  // Walk as much of the approach as fits, including the second leg.
+  // Instead of stepping a fraction of a stud past a corner and straight
+  // back, spend at most one second looking around at that corner.
+  const short=Math.min(1,speed/2)
+  if (room<approach+short) {
+    const pastJoin=room>=first
+    const start=pastJoin ? join : stop, goal=pastJoin ? entry : join
+    const available=room-(pastJoin ? first : 0)
+    const reach=available<short ? 0 : Math.min(available,span(start,goal))
+    if (pastJoin && first) move(join,first/speed)
+    const tip={x:start.x+Math.sign(goal.x-start.x)*reach,z:start.z+Math.sign(goal.z-start.z)*reach}
+    if (reach) move(tip,reach/speed)
+    if (available>reach) move(tip,2*(available-reach)/speed)
+    if (reach) move(start,reach/speed)
+    if (pastJoin && first) move(stop,first/speed)
+    return
+  }
+  if (first) move(join,first/speed)
+  if (second) move(entry,second/speed)
+  const length=distance-margin, width=length-margin
+  const end=(at:number)=>({x:entry.x+dir*at,z:entry.z})
+  // Count only outward distance. Every outward stud has a matching
+  // inward stud by the time the guest is back at the aisle.
+  const inset=width*.1
+  let from=0,remaining=room-approach,nextLook=Math.floor(random()*4)
+  for (let i=0;;i++) {
+    let pause=0
+    if (i===nextLook && remaining>length) {
+      pause=Math.min(1+random()*1.75,width/speed)
+      remaining-=pause*speed/2
+      nextLook+=4+Math.floor(random()*4)
+    }
+    // Leave at least half a corridor for the final turn, even if the
+    // budget would otherwise take us just beyond the end of this lap.
+    const last=remaining<=length
+    const far=last ? remaining : Math.min(length-random()*inset,remaining-width/2)
+    const near=last ? 0 : margin+random()*inset
+    if (pause && far-from>=4 && random()>.5) {
+      const at=from+(far-from)*(.25+random()*.5)
+      move(end(at),(at-from)/speed)
+      move(end(at),pause)
+      from=at
+      pause=0
+    }
+    move(end(far),(far-from)/speed)
+    if (pause) move(end(far),pause)
+    move(end(near),(far-near)/speed)
+    if (last) break
+    remaining-=far-near
+    from=near
+  }
+  if (second) move(join,second/speed)
+  if (first) move(stop,first/speed)
+}
+
 // The inspection stop is on one of these sides, sometimes partway between
 // the corner and the centre. Split that edge without cutting across a board.
 function insertStop(line:Point[],stop:Point) {

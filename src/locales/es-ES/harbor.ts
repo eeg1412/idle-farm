@@ -7,7 +7,7 @@ export default {
       pending: '¡Ya son tuyas! Elige sitio y trazo el círculo mágico.',
       // 用途：妮娅的装饰横幅提示｜上限：全角 30／半角 60
       decor: '¡Lo calculé! Usa adornos en stock y no gastarás conchas.',
-      // 用途：点击旅店缺停车场气泡时妮娅的说明｜上限：全角 30／半角 60
+      // 用途：点击旅店或帐篷缺停车场气泡时妮娅的说明｜上限：全角 30／半角 60
       needsParking: '¡Invoca un parking cerca para alojar a los turistas!',
     },
     male: {
@@ -17,7 +17,7 @@ export default {
       pending: 'No hace falta volver a pagarlas. Elige dónde van.',
       // 用途：赫曼的装饰横幅提示｜上限：全角 30／半角 60
       decor: 'Tus adornos están a salvo. Ponlos cuando quieras.',
-      // 用途：点击旅店缺停车场气泡时赫曼的说明｜上限：全角 30／半角 60
+      // 用途：点击旅店或帐篷缺停车场气泡时赫曼的说明｜上限：全角 30／半角 60
       needsParking: 'Con un parking cerca, los turistas podrán pasar la noche.',
     },
     robot: {
@@ -27,7 +27,7 @@ export default {
       pending: 'No es necesario volver a comprar las líneas pendientes.',
       // 用途：夜班机器人装饰横幅提示｜上限：全角 30／半角 60
       decor: 'Al colocar adornos se usa primero el stock.',
-      // 用途：点击旅店缺停车场气泡时夜班机器人的说明｜上限：全角 30／半角 60
+      // 用途：点击旅店或帐篷缺停车场气泡时夜班机器人的说明｜上限：全角 30／半角 60
       needsParking: 'Se requiere un parking cercano para alojar a los turistas.',
     },
   },
@@ -67,6 +67,8 @@ export default {
   pending: 'Pendiente',
   // 用途：装饰卡片价位行与摆放标题，count 为已格式化的可用件数（卡片文字宽 84.67px，13px 字）｜上限：全角 6／半角 11（含数字）
   decorStock: 'Stock ×{count}',
+  // 用途：建造菜单停车场、旅店、帐篷卡片居中提示与放置浮字（卡片宽约 82px，14px 字，浮字宽 210px，17px 字）｜上限：全角 5／半角 10
+  decorLimit: 'Al máximo',
   // 用途：点选装饰卡或确认时余额不足的浮层提示（宽 226px，15px 字）｜上限：每行全角 15／半角 27，最多 2 行
   shellShort: 'Faltan conchas de adorno',
   // 用途：港口装饰移除按钮（宽 88px，15px 字）｜上限：全角 5／半角 10

@@ -239,9 +239,9 @@ export function coast(lamp:StreetLight) {
       if(i<0)continue
       if(!next.has(i))next.set(i,new Map())
       const entry=apron(lot)
-      // A tavern guest crosses the outer verge as far as the seams on
+      // A tavern or tent guest crosses the outer verge as far as the seams on
       // both sides. Leave space for the walker when turning onto them.
-      const halfSpan=lot.kind==='tavern'&&entry.dx ? plotWidth/2+walkerRadius
+      const halfSpan=(lot.kind==='tavern'||lot.kind==='tent')&&entry.dx ? plotWidth/2+walkerRadius
         : (entry.dx ? boardWidth : plotWidth)/2
       next.get(i)!.set(lot.x+','+lot.z+','+lot.turn+','+halfSpan,{...entry,halfSpan})
     }

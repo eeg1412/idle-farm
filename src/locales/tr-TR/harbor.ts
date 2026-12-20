@@ -7,8 +7,8 @@ export default {
       pending: 'Hatlar senin! Yeri seç, büyü çemberini açayım!',
       // 用途：妮娅的装饰横幅提示｜上限：全角 30／半角 60
       decor: 'Hesapladım! Stoktaki süslere tek süs kabuğu harcamazsın!',
-      // 用途：点击旅店缺停车场气泡时妮娅的说明｜上限：全角 30／半角 60
-      needsParking: 'Han alanında yol kenarına otopark çağır ki turistler kalsın!',
+      // 用途：点击旅店或帐篷缺停车场气泡时妮娅的说明｜上限：全角 30／半角 60
+      needsParking: 'Yakınlarda yol kenarına otopark çağır ki turistler kalsın!',
     },
     male: {
       // 用途：赫曼的产线横幅提示｜上限：全角 30／半角 60
@@ -17,8 +17,8 @@ export default {
       pending: 'Bu hatları bir daha almana gerek yok. Yer seçmen yeter.',
       // 用途：赫曼的装饰横幅提示｜上限：全角 30／半角 60
       decor: 'Kaldırdığın süsleri sakladım. İstediğin an geri koyabilirsin.',
-      // 用途：点击旅店缺停车场气泡时赫曼的说明｜上限：全角 30／半角 60
-      needsParking: 'Han alanında yol kenarına otopark kuralım, turistler kalsın.',
+      // 用途：点击旅店或帐篷缺停车场气泡时赫曼的说明｜上限：全角 30／半角 60
+      needsParking: 'Yakınlarda yol kenarına otopark kuralım, turistler kalsın.',
     },
     robot: {
       // 用途：夜班机器人产线横幅提示｜上限：全角 30／半角 60
@@ -27,8 +27,8 @@ export default {
       pending: 'Bekleyen hatların tekrar satın alınması gerekmez.',
       // 用途：夜班机器人装饰横幅提示｜上限：全角 30／半角 60
       decor: 'Süs yerleştirirken öncelikle stok kullanılır.',
-      // 用途：点击旅店缺停车场气泡时夜班机器人的说明｜上限：全角 30／半角 60
-      needsParking: 'Han alanında yol kenarında otopark yoksa turist kalamaz.',
+      // 用途：点击旅店或帐篷缺停车场气泡时夜班机器人的说明｜上限：全角 30／半角 60
+      needsParking: 'Yakınlarda yol kenarında otopark yoksa turist kalamaz.',
     },
   },
   // 用途：地图底栏选中虚影时的名称（宽 292px，16px 字）｜上限：全角 18／半角 33
@@ -67,6 +67,8 @@ export default {
   pending: 'Bekliyor',
   // 用途：装饰卡片价位行与摆放标题，count 为已格式化的可用件数（卡片文字宽 84.67px，13px 字）｜上限：全角 6／半角 11（含数字）
   decorStock: 'Stok ×{count}',
+  // 用途：建造菜单停车场、旅店、帐篷卡片居中提示与放置浮字（卡片宽约 82px，14px 字，浮字宽 210px，17px 字）｜上限：全角 5／半角 10
+  decorLimit: 'Limit dolu',
   // 用途：点选装饰卡或确认时余额不足的浮层提示（宽 226px，15px 字）｜上限：每行全角 15／半角 27，最多 2 行
   shellShort: 'Süs kabuğu yetersiz',
   // 用途：港口装饰移除按钮（宽 88px，15px 字）｜上限：全角 5／半角 10

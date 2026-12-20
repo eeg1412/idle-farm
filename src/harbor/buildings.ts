@@ -681,8 +681,17 @@ export function building(id:string,invalidate:()=>void=()=>{}):{root:T.Group,tic
         const a=i*pi/6
         k.box(.96*Math.cos(a),8.56+.96*Math.sin(a),4.61,.22,.11,.08,navy,a)
       }
-      pivot(0,8.62,4.71,p=>p.box(0,-.12,0,.14,.94,.09,ink),(g,t)=>g.rotation.z=-.86-t*.05)
-      pivot(0,8.62,4.8,p=>p.box(0,-.11,0,.18,.76,.13,navy),(g,t)=>g.rotation.z=.98-t*.05/12)
+      // Sample local time once before both hands move, independently of the scene clock.
+      const localTime=new Date(0)
+      let minutes=0
+      updates.push(()=>{
+        localTime.setTime(Date.now())
+        minutes=localTime.getMinutes()+localTime.getSeconds()/60+localTime.getMilliseconds()/60000
+      })
+      pivot(0,8.62,4.71,p=>p.box(0,-.12,0,.14,.94,.09,ink),
+        g=>g.rotation.z=-2*pi*minutes/60)
+      pivot(0,8.62,4.8,p=>p.box(0,-.11,0,.18,.76,.13,navy),
+        g=>g.rotation.z=-2*pi*(localTime.getHours()%12+minutes/60)/12)
       disk(k,0,8.62,4.93,.14,red)
       k.tile(0,10.05,2,4.85,4.42,butter)
       k.tile(0,10.45,2,4,4,teal,.76)

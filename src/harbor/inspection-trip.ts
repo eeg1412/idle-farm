@@ -1,6 +1,7 @@
 import {addresses} from './addresses.ts'
 import {inspectionPath,inspectionStop,type Stop} from './inspection-paths.ts'
 import {inspectionGate} from './inspection-town.ts'
+import type {LineVisit} from './passage-book.ts'
 
 export type Parcel={kind:string,index:number,x:number,z:number,turn:number}
 
@@ -81,6 +82,7 @@ export function planInspection(id:string,lines:readonly Parcel[],at:number,speed
   const apron={x,y:.19,z:z+6.55}
   const gate=inspectionGate(x,z)
   const steps:Step[]=[]
+  const lineVisits:LineVisit[]=[]
   let point=inside,mileage=0
   function append(to:Point,stop?:Stop,visit?:Step['visit']){
     const from=point
@@ -129,6 +131,7 @@ export function planInspection(id:string,lines:readonly Parcel[],at:number,speed
     if(lines[slot].kind!==kind) return
     const stop=inspectionStop(lines[slot])
     if(!route(stop)) return
+    const from=point.at
     // A wait at the destination may leave us facing away from the board.
     const prev=steps[steps.length-1]
     if(!prev.distance && prev.yaw!==stop.yaw) append({...point,at:point.at+turnSeconds},stop)
@@ -142,6 +145,8 @@ export function planInspection(id:string,lines:readonly Parcel[],at:number,speed
       const next=point.at+random(6,18)
       append({...point,at:next+inspectionActionSeconds<=until ? next : until},stop,observation)
     }while(point.at<until)
+    // Reserve this board through the departure turn in route(), not the walk to the next stop.
+    lineVisits.push({role:'inspection',line:{...lines[slot]},from,to:point.at+turnSeconds})
   }
   if(!route(gate)) return
   approach(apron)
@@ -172,5 +177,5 @@ export function planInspection(id:string,lines:readonly Parcel[],at:number,speed
   // Share the sampler's actual linear segments, including both approaches,
   // traffic waits, turns and every stationary part of a visit.
   const points=[inside,...steps.map(step=>step.to)]
-  return {duration:end-at,sample,points}
+  return {duration:end-at,sample,points,lineVisits}
 }

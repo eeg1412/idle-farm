@@ -33,11 +33,18 @@ export const decorationPrices: Readonly<Record<string, bigint>> = Object.freeze(
   farmField: 1000n, farmPond: 1000n, farmRanch: 1000n,
 });
 
-// Covered pieces still occupy their plots. Count the saved layer, not just visible models.
+// Count placements on the map independently of permanent ownership and stock.
 export function countDecorations(decorations: readonly { kind: string }[]) {
   const placed: Record<string, bigint> = {};
   for (const { kind } of decorations) placed[kind] = (placed[kind] ?? 0n) + 1n;
   return placed;
+}
+
+export function decorationAtLimit(kind: string, placed: Record<string, bigint>): boolean {
+  const count = placed[kind] ?? 0n;
+  if (kind === 'parking') return count >= 24n;
+  if (kind === 'tavern' || kind === 'tent') return count >= 12n;
+  return false;
 }
 
 // A menu may share one count across its cards. Recount on the action draft at confirmation.

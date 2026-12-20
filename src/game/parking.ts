@@ -4,6 +4,10 @@ export function isRoadside(kind: string): kind is 'parking' | 'tavern' {
   return kind === 'parking' || kind === 'tavern';
 }
 
+export function showsTourismRange(kind: string): boolean {
+  return isRoadside(kind) || kind === 'tent';
+}
+
 export const tourismRadius = 48;
 type MapPoint = { x: number, z: number };
 
