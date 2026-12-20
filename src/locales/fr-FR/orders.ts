@@ -264,9 +264,9 @@ export default {
   help: {
     standardTime: {
       // 用途：「标准完成时间」行「？」由订单管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
-      female: "Pff, c’est le temps si toute la Fabrication tourne dessus avec assez de matières. Pense à stocker avant, hein !",
+      female: "Hé, ce n’est pas une échéance ! C’est la commande entière à plein régime sur tous les postes, hors stock et préparation.",
       // 用途：同上（男）｜上限：每行全角 17／半角 32，最多 4 行
-      male: "C’est le temps si toute la Fabrication s’y consacre. Les matières ne sont pas comptées, alors garde un peu de marge.",
+      male: "Compte tous les postes de fabrication à plein régime pour la commande entière, sans déduire le stock ni compter la préparation.",
     },
   },
 };

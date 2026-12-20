@@ -430,9 +430,9 @@ export default {
     priority: "Répartition",
     priorityHelp: {
       // 用途：「原料分配」行「？」由该工位所属类型（料坊／工房）管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
-      female: "Quand la matière manque, Haute se sert d’abord, puis Commande, puis le reste : du pain en Haute avant tout. Sinon, laisse faire !",
+      female: "Pour la farine, on sert les postes 「Haute」, puis 「Commande」, puis les autres. S’il y en a assez, ne change rien !",
       // 用途：同上（男）｜上限：每行全角 17／半角 32，最多 4 行
-      male: "Si plusieurs postes partagent une matière, on sert Haute, puis Commande, puis le reste. S’il y a assez de stock, pas de souci.",
+      male: "On sert les postes 「Haute」, puis 「Commande」, puis les autres. Si le pain presse, règle son poste sur 「Haute」.",
     },
     // 用途：原料分配值「优先」，也用作工位卡标签徽章（15px）｜上限：全角 4／半角 10
     priorityHigh: "Haute",

@@ -44,376 +44,376 @@ export default {
   production: {
     robot: {
       // 用途：机器人·尚无生产位置时的购置引导（管理员气泡）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      buy: 'No production site detected. Select 「{purchase}」, review the cost, then press 「Confirm Purchase」.',
+      buy: 'Press 「{purchase}」, then 「Pick a spot」 and 「Place」.',
       // 用途：机器人·任务需要再建一座设施时的购置引导｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      buyMore: 'This goal requires another site. Select 「{purchase}」, review the cost, then press 「Confirm Purchase」.',
+      buyMore: 'Add a site via 「{purchase}」, 「Pick a spot」 and 「Place」.',
       // 用途：机器人·任务需要再添田地或工位时的扩建引导｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      addMore: 'Expansion target: {what}. Select 「{purchase}」, review the cost, then press 「Confirm Purchase」.',
+      addMore: 'Add {what} via 「{purchase}」, 「Pick a spot」 and 「Place」.',
       // 用途：机器人·购置金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
       funds: 'Funds insufficient. 「Sell」 stock in the Warehouse, then return to 「{purchase}」.',
       // 用途：机器人·升级金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
       upgradeFunds: 'Upgrade funds insufficient. 「Sell」 stock in the Warehouse, then open 「Batch Manage」.',
       // 用途：机器人·空位排产引导（指定品种）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      empty: '{slot} unassigned. Press 「{button}」 and select 「{name}」.',
+      empty: 'At {slot}, press 「{button}」. Select 「{name}」.',
       // 用途：机器人·空位排产引导（页面情境提示，未指定品种）｜上限：多行，单段建议全角 33 以内（管理员气泡）
       emptyUnnamed: '{slot} unassigned. Press 「{button}」 and select a variety.',
       // 用途：机器人·目标品种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
       locked: '「{name}」 locked. On the Research page, press 「Research Once」. Return once it’s drawn.',
       // 用途：机器人·目标品种生产中｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      running: '「{name}」 in production. It counts toward the task on arrival in storage.',
+      running: '「{name}」 batch active. Storage automatic at timer end.',
       // 用途：机器人·目标品种已排产待开工｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      ready: '「{name}」 assigned. Production starts with materials and goes straight to storage.',
+      ready: '「{name}」 scheduled. Automatic storage on completion.',
       // 用途：机器人·工位缺料（指定配方）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      missing: '{slot} needs 「{item}」. Use 「View Source」. 「{name}」 starts when supplied.',
+      missing: '{slot} lacks 「{item}」 for 「{name}」. Press 「View Source」.',
       // 用途：机器人·工位缺料（页面情境提示，未指定配方）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      missingUnnamed: '{slot} needs 「{item}」. Use 「View Source」. The batch starts when supplied.',
+      missingUnnamed: '{slot} lacks 「{item}」. Press 「View Source」.',
       // 用途：机器人·工位未选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
       idle: '{slot} idle. Press 「Choose Recipe」 to assign production.',
       // 用途：机器人·升级任务引导｜上限：多行，单段建议全角 33 以内（管理员气泡）
       upgrade: 'Target: level {target} {place}. Select it in 「Batch Manage」, then 「Upgrade」 and 「Confirm Upgrade」.',
       // 用途：机器人·有设施可升级时的提示｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      upgradeReady: '{place} ready. Press 「Batch Manage」, 「Select All」, 「Upgrade」, then 「Confirm Upgrade」.',
+      upgradeReady: 'Select a {place} in 「Batch Manage」. Press 「Upgrade」 and 「Confirm Upgrade」.',
     },
     tasks: {
       female: {
         // 用途：任务管理员露斐·尚无生产位置｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        buy: 'First we’ll need a spot to produce! Tap 「{purchase}」, and if the price looks good, hit 「Confirm Purchase」.',
+        buy: 'Tap 「{purchase}」, then 「Pick a spot」 and 「Place」!',
         // 用途：露斐·再建一座设施｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        buyMore: 'Let’s build another one! Tap 「{purchase}」, and hit 「Confirm Purchase」 if the price looks right.',
+        buyMore: 'Another one? Tap 「{purchase}」, 「Pick a spot」, then 「Place」!',
         // 用途：露斐·再添田地或工位｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        addMore: 'Let’s add {what}! Tap 「{purchase}」, and hit 「Confirm Purchase」 once you check the price.',
+        addMore: 'Add {what}! Tap 「{purchase}」, 「Pick a spot」, then 「Place」.',
         // 用途：露斐·购置金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        funds: 'Still a bit short—no worries! 「Sell」 a few items at the Warehouse, then come back to 「{purchase}」.',
+        funds: 'Need Coins? 「Sell」 Warehouse stock, then tap 「{purchase}」.',
         // 用途：露斐·升级金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgradeFunds: 'Short on upgrade Coins—no rush! 「Sell」 a few things at the Warehouse, then head to 「Batch Manage」.',
+        upgradeFunds: '「Sell」 Warehouse stock for Coins, then try 「Batch Manage」.',
         // 用途：露斐·空位排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        empty: '{slot} is the perfect spot! Tap 「{button}」 and pick 「{name}」.',
+        empty: 'At {slot}, tap 「{button}」 and choose 「{name}」!',
         // 用途：露斐·目标未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'We haven’t unlocked 「{name}」 yet! Tap 「Research Once」 on the Research page, then come back once you draw it.',
+        locked: '「{name}」 is locked. Try 「Research Once」 in Research!',
         // 用途：露斐·目标生产中｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        running: '「{name}」 is already rolling! Once the timer wraps up and it hits storage, you’re all set.',
+        running: 'We’ve started 「{name}」! It goes into stock at zero.',
         // 用途：露斐·目标已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        ready: '「{name}」 is all lined up—it’ll start and stock itself once materials arrive, so no need to worry!',
+        ready: '「{name}」 is set! The batch goes into stock when done.',
         // 用途：露斐·工位缺料（指定配方）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        missing: '{slot} is missing 「{item}」! Tap 「View Source」 to track it down, and 「{name}」 will start right up.',
+        missing: '{slot} needs 「{item}」 for 「{name}」. Try 「View Source」!',
         // 用途：露斐·工位缺料（未指定配方）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        missingUnnamed: '{slot} is missing 「{item}」! Tap 「View Source」 to find it—this batch will start once stocked.',
+        missingUnnamed: '{slot} needs 「{item}」. Let’s try 「View Source」!',
         // 用途：露斐·升级任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgrade: 'We need a level {target} {place}! Pick one in 「Batch Manage」, then tap 「Upgrade」 and 「Confirm Upgrade」.',
+        upgrade: 'For level {target}, pick a {place} in 「Batch Manage」. Tap 「Upgrade」, then 「Confirm Upgrade」!',
         // 用途：露斐·有设施可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgradeReady: 'Got a {place} ready to upgrade! Open 「Batch Manage」, hit 「Select All」, then 「Upgrade」 and 「Confirm Upgrade」.',
+        upgradeReady: 'Pick a {place} in 「Batch Manage」. Tap 「Upgrade」, then 「Confirm Upgrade」!',
       },
       male: {
         // 用途：任务管理员维诺·尚无生产位置｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        buy: 'Alright, we’ll need a production spot first. Tap 「{purchase}」, check the quote, then 「Confirm Purchase」.',
+        buy: 'Tap 「{purchase}」 and 「Pick a spot」. Check it, then 「Place」.',
         // 用途：维诺·再建一座设施｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        buyMore: 'Let’s add another one. Tap 「{purchase}」, and if the quote looks right, hit 「Confirm Purchase」.',
+        buyMore: 'Add another. Tap 「{purchase}」, 「Pick a spot」, then 「Place」.',
         // 用途：维诺·再添田地或工位｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        addMore: 'Let’s add {what}. Tap 「{purchase}」, review the cost, then tap 「Confirm Purchase」.',
+        addMore: 'Add {what} via 「{purchase}」, 「Pick a spot」, then 「Place」.',
         // 用途：维诺·购置金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        funds: 'We’re a bit short on Coins. Mind heading to the Warehouse to 「Sell」 some stock, then back to 「{purchase}」?',
+        funds: '「Sell」 Warehouse stock for Coins, then tap 「{purchase}」.',
         // 用途：维诺·升级金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgradeFunds: 'Not quite enough for the upgrade yet. 「Sell」 a little stock in the Warehouse, then return to 「Batch Manage」.',
+        upgradeFunds: '「Sell」 Warehouse stock for Coins, then open 「Batch Manage」.',
         // 用途：维诺·空位排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        empty: 'Putting 「{name}」 in {slot} keeps everything tidy. Tap 「{button}」 and select it.',
+        empty: 'At {slot}, please tap 「{button}」 and select 「{name}」.',
         // 用途：维诺·目标未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'Actually, 「{name}」 isn’t unlocked yet. Tap 「Research Once」 on the Research page, then come back once drawn.',
+        locked: 'To unlock 「{name}」, try 「Research Once」 in Research.',
         // 用途：维诺·目标生产中｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        running: '「{name}」 is already underway. Tasks count on delivery to storage, so just let the timer finish.',
+        running: '「{name}」 is underway. It enters stock when time runs out.',
         // 用途：维诺·目标已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        ready: '「{name}」 is all set. Once materials are in, it’ll start and store automatically—nothing left to fuss over.',
+        ready: '「{name}」 is scheduled. We’ll store the batch when done.',
         // 用途：维诺·工位缺料（指定配方）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        missing: '{slot} still needs 「{item}」. Tap 「View Source」 to restock it, and 「{name}」 will start right up.',
+        missing: '{slot} needs 「{item}」 for 「{name}」. Check 「View Source」.',
         // 用途：维诺·工位缺料（未指定配方）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        missingUnnamed: '{slot} still needs 「{item}」. Tap 「View Source」 to restock it, and this batch will get going.',
+        missingUnnamed: '{slot} needs 「{item}」. Check 「View Source」 to find it.',
         // 用途：维诺·升级任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgrade: 'We need one {place} at level {target}. Select it in 「Batch Manage」, then tap 「Upgrade」 and 「Confirm Upgrade」.',
+        upgrade: 'For level {target}, select a {place} in 「Batch Manage」. Tap 「Upgrade」, then 「Confirm Upgrade」.',
         // 用途：维诺·有设施可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgradeReady: 'Your {place} is ready to upgrade! Open 「Batch Manage」, 「Select All」, then 「Upgrade」 and 「Confirm Upgrade」.',
+        upgradeReady: 'Select a {place} in 「Batch Manage」. Tap 「Upgrade」, then 「Confirm Upgrade」.',
       },
     },
     field: {
       female: {
         // 用途：农田管理员莉芙·购地引导｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        buy: 'One more field means more healthy sprouts! Tap 「{purchase}」, check the cost, then 「Confirm Purchase」.',
+        buy: 'Tap 「{purchase}」, 「Pick a spot」, then 「Place」 your field.',
         // 用途：莉芙·购地金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        funds: 'Still a bit short for new land. 「Sell」 a few things in the Warehouse, then come back to 「{purchase}」.',
+        funds: 'Need land? 「Sell」 Warehouse stock, then try 「{purchase}」.',
         // 用途：莉芙·升级金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgradeFunds: 'A little short for the upgrade. 「Sell」 some stock in the Warehouse, then head back to 「Batch Manage」.',
+        upgradeFunds: '「Sell」 some Warehouse stock first, then try 「Batch Manage」.',
         // 用途：莉芙·空田播种｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        empty: 'Look, the soil in {slot} is still bare. Tap 「{button}」 and let’s plant 「{name}」.',
+        empty: 'Tap 「{button}」 at {slot}. Let’s plant 「{name}」.',
         // 用途：莉芙·作物未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'We don’t have 「{name}」 seeds yet. Tap 「Research Once」 on the Research page—maybe we’ll draw them!',
+        locked: 'For 「{name}」 seeds, try 「Research Once」 in Research.',
         // 用途：莉芙·作物生长中｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        running: '「{name}」 is growing nice and steady. When the timer finishes, it goes right into storage on its own.',
+        running: '「{name}」 goes into stock when the timer ends.',
         // 用途：莉芙·作物已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        ready: '「{name}」 is all picked out. Once supplies arrive, it’ll start growing and harvest itself into storage.',
+        ready: 'We chose 「{name}」. The harvest goes right into storage.',
         // 用途：莉芙·田地升级任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgrade: 'We need a level {target} field. Select one in 「Batch Manage」, then tap 「Upgrade」 and 「Confirm Upgrade」.',
+        upgrade: 'For level {target}, pick a field in 「Batch Manage」. Tap 「Upgrade」 and 「Confirm Upgrade」.',
         // 用途：莉芙·有田可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgradeReady: 'Some fields can upgrade for bigger harvests! Tap 「Batch Manage」, 「Select All」, 「Upgrade」, then 「Confirm Upgrade」.',
+        upgradeReady: 'Choose a field in 「Batch Manage」. Try 「Upgrade」, then 「Confirm Upgrade」.',
       },
       male: {
         // 用途：农田管理员芮可·购地引导｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        buy: 'Let’s add a field. Tap 「{purchase}」, eyeball the price first, then hit 「Confirm Purchase」—don’t waste coin!',
+        buy: 'Tap 「{purchase}」, then 「Pick a spot」. Check before 「Place」!',
         // 用途：芮可·购地金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        funds: 'Don’t stretch yourself thin—「Sell」 some Warehouse stock first, then come back to 「{purchase}」.',
+        funds: '「Sell」 Warehouse stock first. Then try 「{purchase}」.',
         // 用途：芮可·升级金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgradeFunds: 'No point forcing an upgrade broke! 「Sell」 some Warehouse stock, then come back to 「Batch Manage」.',
+        upgradeFunds: '「Sell」 Warehouse stock before you try 「Batch Manage」.',
         // 用途：芮可·空田播种｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        empty: 'Shame letting {slot} sit idle! Tap 「{button}」 and get 「{name}」 in the ground.',
+        empty: 'Hit 「{button}」 at {slot} and plant 「{name}」.',
         // 用途：芮可·作物未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'Haven’t got 「{name}」 seeds on hand yet. Tap 「Research Once」 on the Research page, then plant once drawn.',
+        locked: 'Need 「{name}」 seeds? Try 「Research Once」 in Research.',
         // 用途：芮可·作物生长中｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        running: '「{name}」 is growing fine—leave it be! When the timer’s up, it’ll head right into storage.',
+        running: '「{name}」 goes straight into stock when time’s up!',
         // 用途：芮可·作物已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        ready: '「{name}」 is lined up. Starts when stocked, stores when ripe—nice and fuss-free.',
+        ready: '「{name}」 is set. We’ll store the harvest for you!',
         // 用途：芮可·田地升级任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgrade: 'Need a level {target} field! Pick one in 「Batch Manage」, hit 「Upgrade」, then 「Confirm Upgrade」.',
+        upgrade: 'For level {target}, pick a field in 「Batch Manage」. Hit 「Upgrade」, then 「Confirm Upgrade」.',
         // 用途：芮可·有田可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgradeReady: 'Upgrading brings in way more grain—worth it! Hit 「Batch Manage」, 「Select All」, 「Upgrade」, then 「Confirm Upgrade」.',
+        upgradeReady: 'Pick a field in 「Batch Manage」. Hit 「Upgrade」, check the cost, then 「Confirm Upgrade」.',
       },
     },
     livestock: {
       female: {
         // 用途：畜牧管理员米绒·购买养殖场｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        buy: 'Let’s get a pen! Tap 「{purchase}」, then 「Confirm Purchase」, and we can pick out a cute critter!',
+        buy: 'Tap 「{purchase}」! Now 「Pick a spot」 and 「Place」!',
         // 用途：米绒·再建养殖场｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        buyMore: 'Ooh, let’s build another pen for even more little guys! Tap 「{purchase}」, then 「Confirm Purchase」!',
+        buyMore: 'Another pen! Tap 「{purchase}」, 「Pick a spot」, then 「Place」!',
         // 用途：米绒·购置金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        funds: 'Aw, we’re a bit short! Hurry and 「Sell」 some Warehouse stock, then come right back to 「{purchase}」!',
+        funds: 'Quick, 「Sell」 Warehouse stock! Then try 「{purchase}」!',
         // 用途：米绒·升级金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgradeFunds: 'Aw, short on upgrade Coins! 「Sell」 a few things at the Warehouse, then hurry back to 「Batch Manage」!',
+        upgradeFunds: '「Sell」 Warehouse stock, then hop back to 「Batch Manage」!',
         // 用途：米绒·空栏安排养殖｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        empty: 'Ooh, {slot} is all empty! Tap 「{button}」 and let’s welcome 「{name}」 in!',
+        empty: 'Let’s raise 「{name}」! Tap 「{button}」 at {slot}!',
         // 用途：米绒·品种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'Wanna raise 「{name}」? Head to Research and tap 「Research Once」—let’s see if we draw ’em!',
+        locked: 'Wanna raise 「{name}」? Try 「Research Once」 in Research!',
         // 用途：米绒·养殖中｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        running: 'Hehe, 「{name}」 is munching away happily! Once the timer ends, the goods head right into storage!',
+        running: 'I’ve got 「{name}」! We’ll store this batch at zero!',
         // 用途：米绒·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        ready: '「{name}」 is all set! Once supplies arrive, it’ll start right up and send goods straight to storage!',
+        ready: 'Yay, 「{name}」! I’ll take care of this batch till it’s ready!',
         // 用途：米绒·养殖场升级任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgrade: 'We need a level {target} pen! Pick one in 「Batch Manage」, then tap 「Upgrade」 and 「Confirm Upgrade」!',
+        upgrade: 'For level {target}, pick a pen in 「Batch Manage」. Tap 「Upgrade」 and 「Confirm Upgrade」!',
         // 用途：米绒·有养殖场可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgradeReady: 'Yay, pens can upgrade! Tap 「Batch Manage」, 「Select All」, 「Upgrade」, then 「Confirm Upgrade」—all at once!',
+        upgradeReady: 'Yay! Pick a pen in 「Batch Manage」, tap 「Upgrade」, then 「Confirm Upgrade」!',
       },
       male: {
         // 用途：畜牧管理员塔珀·购买养殖场｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        buy: 'Critters need a comfy spot first. Tap 「{purchase}」, and if the price feels right, hit 「Confirm Purchase」.',
+        buy: 'Tap 「{purchase}」 and 「Pick a spot」. Like it? Tap 「Place」.',
         // 用途：塔珀·再建养殖场｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        buyMore: 'Let’s build another pen—extra elbow room keeps ’em happy. Tap 「{purchase}」, then 「Confirm Purchase」.',
+        buyMore: 'Another pen? Tap 「{purchase}」, 「Pick a spot」, then 「Place」.',
         // 用途：塔珀·购置金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        funds: 'Bit short on coin—no rush. 「Sell」 a little stock in the Warehouse, then swing back to 「{purchase}」.',
+        funds: '「Sell」 Warehouse stock, then swing back to 「{purchase}」.',
         // 用途：塔珀·升级金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgradeFunds: 'Short a few Coins for upgrades—no rush. 「Sell」 some Warehouse stock, then head back to 「Batch Manage」.',
+        upgradeFunds: '「Sell」 Warehouse stock, then ease back to 「Batch Manage」.',
         // 用途：塔珀·空栏安排养殖｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        empty: '{slot} is sitting open—「{name}」 would fit right in. Just tap 「{button}」 and pick it.',
+        empty: '「{name}」 would suit {slot}. Just tap 「{button}」.',
         // 用途：塔珀·品种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'Haven’t unlocked 「{name}」 yet. Tap 「Research Once」 on the Research page, and we’ll raise it once drawn.',
+        locked: 'To raise 「{name}」, try 「Research Once」 in Research.',
         // 用途：塔珀·养殖中｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        running: '「{name}」 is coming along nice and easy. Once the timer wraps up, the goods go right to storage.',
+        running: '「{name}」 is doing fine. We’ll store the batch at zero.',
         // 用途：塔珀·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        ready: '「{name}」 is all lined up. Starts with supplies, stores itself—nice and easy.',
+        ready: '「{name}」 is all set. Leave the care to me.',
         // 用途：塔珀·养殖场升级任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgrade: 'Need a level {target} pen, huh? Pick one in 「Batch Manage」, hit 「Upgrade」, then 「Confirm Upgrade」.',
+        upgrade: 'For level {target}, pick a pen in 「Batch Manage」. Tap 「Upgrade」, then 「Confirm Upgrade」.',
         // 用途：塔珀·有养殖场可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgradeReady: 'Pens are ready to upgrade whenever you’ve got a minute—「Batch Manage」, 「Select All」, 「Upgrade」, 「Confirm Upgrade」.',
+        upgradeReady: 'Just pick a pen in 「Batch Manage」, tap 「Upgrade」, then 「Confirm Upgrade」.',
       },
     },
     fish: {
       female: {
         // 用途：渔场管理员缇澜·购买鱼塘｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        buy: 'Hey, grab us a pond and leave the fish to me! Tap 「{purchase}」, then 「Confirm Purchase」!',
+        buy: 'Hit 「{purchase}」, 「Pick a spot」 and 「Place」. I’ll take over!',
         // 用途：缇澜·再建鱼塘｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        buyMore: 'Bring on another pond—I’ll keep it thriving too! Tap 「{purchase}」, then 「Confirm Purchase」!',
+        buyMore: 'New pond! Hit 「{purchase}」, 「Pick a spot」 and 「Place」!',
         // 用途：缇澜·购置金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        funds: 'Short on Coins? Then let’s cash in! 「Sell」 a batch at the Warehouse and race back to 「{purchase}」!',
+        funds: '「Sell」 Warehouse stock and race back to 「{purchase}」!',
         // 用途：缇澜·升级金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgradeFunds: 'Short on upgrade cash? 「Sell」 a batch at the Warehouse and hurry back to 「Batch Manage」!',
+        upgradeFunds: '「Sell」 Warehouse stock and hurry back to 「Batch Manage」!',
         // 用途：缇澜·空塘安排养殖｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        empty: 'Let’s stock {slot} with 「{name}」! Hit 「{button}」, pick it, and let’s roll!',
+        empty: 'Hit 「{button}」 and stock {slot} with 「{name}」!',
         // 用途：缇澜·鱼种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'We haven’t unlocked 「{name}」 yet! Tap 「Research Once」 on the Research page—draw it and leave the rest to me!',
+        locked: 'Want 「{name}」? Hit 「Research Once」 in Research!',
         // 用途：缇澜·养殖中｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        running: '「{name}」 is growing fast—I’m keeping watch! Once the timer hits zero, it goes straight to storage!',
+        running: 'I’ve got 「{name}」! It goes into stock when time’s up!',
         // 用途：缇澜·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        ready: '「{name}」 is locked in! Starts the moment supplies arrive and stores itself—rock solid!',
+        ready: '「{name}」 it is! I’ll raise this batch. Get the nets ready!',
         // 用途：缇澜·鱼塘升级任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgrade: 'Let’s push a pond to level {target}! Pick one in 「Batch Manage」, hit 「Upgrade」, then 「Confirm Upgrade」!',
+        upgrade: 'Pick a pond for level {target} in 「Batch Manage」. Hit 「Upgrade」, then 「Confirm Upgrade」!',
         // 用途：缇澜·有鱼塘可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgradeReady: 'Ha, ponds are ready to level up! Hit 「Batch Manage」, 「Select All」, 「Upgrade」, 「Confirm Upgrade」—full speed!',
+        upgradeReady: 'Pick a pond in 「Batch Manage」, hit 「Upgrade」 and 「Confirm Upgrade」!',
       },
       male: {
         // 用途：渔场管理员泊恩·购买鱼塘｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        buy: 'Fish gotta live somewhere, right? Tap 「{purchase}」, and if the price looks fair, hit 「Confirm Purchase」.',
+        buy: 'Tap 「{purchase}」 and 「Pick a spot」. Looks good? 「Place」!',
         // 用途：泊恩·再建鱼塘｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        buyMore: 'One pond’s getting elbow-to-fin! Tap 「{purchase}」, then 「Confirm Purchase」 if the price suits you.',
+        buyMore: 'One more pond? 「{purchase}」, 「Pick a spot」, then 「Place」!',
         // 用途：泊恩·购置金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        funds: 'Ha, wallet’s shallower than a puddle! 「Sell」 some Warehouse stock, then swing back to 「{purchase}」.',
+        funds: '「Sell」 Warehouse stock and sail back to 「{purchase}」.',
         // 用途：泊恩·升级金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgradeFunds: 'Hey, wallet’s not quite deep enough for upgrades yet. 「Sell」 Warehouse stock, then hit 「Batch Manage」.',
+        upgradeFunds: '「Sell」 Warehouse stock and sail back to 「Batch Manage」.',
         // 用途：泊恩·空塘安排养殖｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        empty: '{slot} is so quiet I can hear an echo—toss 「{name}」 in! Just tap 「{button}」.',
+        empty: 'How about 「{name}」 in {slot}? Tap 「{button}」.',
         // 用途：泊恩·鱼种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'Can’t reel in 「{name}」 before unlocking it! Try your luck with 「Research Once」 on the Research page.',
+        locked: 'Want 「{name}」? Try your luck with 「Research Once」!',
         // 用途：泊恩·养殖中｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        running: '「{name}」 won’t swim any faster if we yell at it, ha. Once the timer ends, it heads right to storage.',
+        running: '「{name}」 takes time! It goes into stock at zero.',
         // 用途：泊恩·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        ready: '「{name}」 is all set. Starts when stocked, and swims straight into storage—no net needed!',
+        ready: '「{name}」 is all set. Leave the net work to me!',
         // 用途：泊恩·鱼塘升级任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgrade: 'Time for a level {target} pond! Pick one in 「Batch Manage」, hit 「Upgrade」, then 「Confirm Upgrade」—easy.',
+        upgrade: 'Pick a pond for level {target} in 「Batch Manage」. Tap 「Upgrade」, then 「Confirm Upgrade」.',
         // 用途：泊恩·有鱼塘可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgradeReady: 'Nice—ponds are ready to upgrade! Open 「Batch Manage」, 「Select All」, 「Upgrade」, then 「Confirm Upgrade」.',
+        upgradeReady: 'Pick a pond in 「Batch Manage」, tap 「Upgrade」 and 「Confirm Upgrade」. Easy!',
       },
     },
     mine: {
       female: {
         // 用途：矿洞管理员诺珥·购买矿洞｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        buy: '…Yeah, we’ll need a mine first. Tap 「{purchase}」, then 「Confirm Purchase」.',
+        buy: '…Tap 「{purchase}」, then 「Pick a spot」 and 「Place」.',
         // 用途：诺珥·再开矿洞｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        buyMore: '…Let’s open another mine. Just tap 「{purchase}」, then 「Confirm Purchase」.',
+        buyMore: '…One more? Tap 「{purchase}」, 「Pick a spot」, then 「Place」.',
         // 用途：诺珥·购置金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        funds: 'We’re still short on Coins… 「Sell」 a bit at the Warehouse, then come back to 「{purchase}」.',
+        funds: '…「Sell」 Warehouse stock, then return to 「{purchase}」.',
         // 用途：诺珥·升级金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgradeFunds: 'Not enough Coins to upgrade yet… 「Sell」 a bit at the Warehouse, then open 「Batch Manage」.',
+        upgradeFunds: '…「Sell」 Warehouse stock, then open 「Batch Manage」.',
         // 用途：诺珥·空矿洞安排开采｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        empty: '{slot} is still empty. Tap 「{button}」 and pick 「{name}」.',
+        empty: 'Tap 「{button}」 at {slot}… Choose 「{name}」.',
         // 用途：诺珥·矿种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: '「{name}」 isn’t unlocked yet… try tapping 「Research Once」 on the Research page.',
+        locked: '「{name}」 is locked… Try 「Research Once」 in Research.',
         // 用途：诺珥·开采中｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        running: 'We’re digging up 「{name}」 right now—once the timer ends, it’ll go straight to storage.',
+        running: 'We’ll store 「{name}」 when the timer ends.',
         // 用途：诺珥·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        ready: '「{name}」 is all lined up. It’ll start once supplied and store itself automatically.',
+        ready: '…We’ll mine 「{name}」 and send it to the Warehouse.',
         // 用途：诺珥·矿洞升级任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgrade: 'We need a level {target} mine… pick it in 「Batch Manage」, then tap 「Upgrade」 and 「Confirm Upgrade」.',
+        upgrade: 'Pick a mine for level {target} in 「Batch Manage」… Tap 「Upgrade」 and 「Confirm Upgrade」.',
         // 用途：诺珥·有矿洞可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgradeReady: 'Mines are ready to upgrade… tap 「Batch Manage」, 「Select All」, 「Upgrade」, then 「Confirm Upgrade」.',
+        upgradeReady: 'Pick a mine in 「Batch Manage」… Tap 「Upgrade」 and 「Confirm Upgrade」.',
       },
       male: {
         // 用途：矿洞管理员赛穆·购买矿洞｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        buy: 'Can’t go underground without a mine. Tap 「{purchase}」, double-check the cost, then 「Confirm Purchase」.',
+        buy: 'Tap 「{purchase}」, then 「Pick a spot」. Check before 「Place」.',
         // 用途：赛穆·再开矿洞｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        buyMore: 'Let’s open a new mine. Tap 「{purchase}」, check the numbers, then 「Confirm Purchase」—steady does it.',
+        buyMore: 'Add a mine via 「{purchase}」, 「Pick a spot」, then 「Place」.',
         // 用途：赛穆·购置金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        funds: 'Not enough Coins yet—don’t push it. 「Sell」 some Warehouse stock, then come back to 「{purchase}」.',
+        funds: '「Sell」 Warehouse stock for Coins, then try 「{purchase}」.',
         // 用途：赛穆·升级金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgradeFunds: 'A bit short for upgrades—no rush. 「Sell」 some Warehouse stock, then return to 「Batch Manage」.',
+        upgradeFunds: '「Sell」 Warehouse stock first, then open 「Batch Manage」.',
         // 用途：赛穆·空矿洞安排开采｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        empty: 'Let’s run {slot} for this. Tap 「{button}」 and select 「{name}」.',
+        empty: 'At {slot}, tap 「{button}」 and select 「{name}」.',
         // 用途：赛穆·矿种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'We can’t mine 「{name}」 just yet. Tap 「Research Once」 on the Research page, then come back once drawn.',
+        locked: 'To mine 「{name}」, try 「Research Once」 in Research first.',
         // 用途：赛穆·开采中｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        running: '「{name}」 is running nice and steady—leave it be. Once the timer ends, it heads straight to storage.',
+        running: 'Mining 「{name}」 now. We’ll store it when time’s up.',
         // 用途：赛穆·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        ready: '「{name}」 is all set. Once supplied, it’ll start and store on its own—you’re in good hands.',
+        ready: 'We’ll mine 「{name}」. It goes into stock when ready.',
         // 用途：赛穆·矿洞升级任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgrade: 'Need a level {target} mine. Pick it in 「Batch Manage」, tap 「Upgrade」, check the cost, then 「Confirm Upgrade」.',
+        upgrade: 'Pick a mine for level {target} in 「Batch Manage」. Tap 「Upgrade」, then 「Confirm Upgrade」.',
         // 用途：赛穆·有矿洞可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgradeReady: 'Mines can upgrade for more ore. 「Batch Manage」, 「Select All」, 「Upgrade」, check the quote, then 「Confirm Upgrade」.',
+        upgradeReady: 'Select a mine in 「Batch Manage」. Tap 「Upgrade」, check the cost, then 「Confirm Upgrade」.',
       },
     },
     processing: {
       female: {
         // 用途：料坊管理员芮塔·增设料坊位｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        buy: 'We need another slot! Hit 「{purchase}」, then 「Confirm Purchase」—let’s get rolling!',
+        buy: 'New slot! Hit 「{purchase}」, 「Pick a spot」 and 「Place」!',
         // 用途：芮塔·购置金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        funds: 'Short on cash! Go 「Sell」 a batch at the Warehouse and hustle back to 「{purchase}」!',
+        funds: '「Sell」 Warehouse stock! Then get back to 「{purchase}」!',
         // 用途：芮塔·升级金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgradeFunds: 'Short on upgrade cash! Go 「Sell」 a batch at the Warehouse and zip back to 「Batch Manage」!',
+        upgradeFunds: '「Sell」 Warehouse stock and hop back to 「Batch Manage」!',
         // 用途：芮塔·空工位选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        empty: '「{name}」 fits right into {slot}! Hit 「{button}」 and grab it—chop-chop!',
+        empty: 'Hit 「{button}」 at {slot}. Pick 「{name}」 and let’s go!',
         // 用途：芮塔·配方未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: '「{name}」 isn’t unlocked yet! Hit 「Research Once」 on the Research page—don’t stall!',
+        locked: '「{name}」 is locked! Hit 「Research Once」 in Research!',
         // 用途：芮塔·加工中｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        running: '「{name}」 is rolling right now—when the timer wraps up, it goes straight to storage!',
+        running: '「{name}」 is underway! We’ll store it when time’s up.',
         // 用途：芮塔·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        ready: 'Boom—「{name}」 is queued! Starts the second stock lands and ships straight to storage.',
+        ready: '「{name}」 is set! Once we’ve got supplies we’re on it!',
         // 用途：芮塔·工位缺料（指定配方）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        missing: '{slot} is out of 「{item}」, so 「{name}」 is stalled! Hit 「View Source」 to restock and fire it right back up.',
+        missing: '{slot} needs 「{item}」 for 「{name}」. Hit 「View Source」!',
         // 用途：芮塔·工位缺料（页面情境提示，未指定配方）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        missingUnnamed: '{slot} is out of 「{item}」—batch is stalled! Hit 「View Source」 to restock and get moving.',
+        missingUnnamed: '{slot} needs 「{item}」! Hit 「View Source」 to track it down.',
         // 用途：芮塔·工位未选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        idle: '{slot} is just sitting there! Hit 「Choose Recipe」 and pick something—no idle benches!',
+        idle: '{slot} is idle! Hit 「Choose Recipe」 and get going!',
         // 用途：芮塔·工位升级任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgrade: 'We need a level {target} {place}! Grab it in 「Batch Manage」, hit 「Upgrade」, then 「Confirm Upgrade」—go!',
+        upgrade: 'Pick a {place} for level {target} in 「Batch Manage」. Hit 「Upgrade」 and 「Confirm Upgrade」!',
         // 用途：芮塔·有工位可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgradeReady: '{place} is ready to upgrade! 「Batch Manage」, 「Select All」, 「Upgrade」, 「Confirm Upgrade」—nice and snappy!',
+        upgradeReady: 'Pick a {place} in 「Batch Manage」. Hit 「Upgrade」 and 「Confirm Upgrade」!',
       },
       male: {
         // 用途：料坊管理员柯斐·增设料坊位｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        buy: 'To run another batch, we’ll need another slot. Tap 「{purchase}」, check the price, then 「Confirm Purchase」.',
+        buy: 'Tap 「{purchase}」, then 「Pick a spot」 and 「Place」 the slot.',
         // 用途：柯斐·购置金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        funds: 'Still a bit short—no rush at all. 「Sell」 a few things in the Warehouse, then come back to 「{purchase}」.',
+        funds: '「Sell」 some Warehouse stock, then return to 「{purchase}」.',
         // 用途：柯斐·升级金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgradeFunds: 'A little short for the upgrade—no worries. 「Sell」 some Warehouse stock, then return to 「Batch Manage」.',
+        upgradeFunds: '「Sell」 Warehouse stock, then head back to 「Batch Manage」.',
         // 用途：柯斐·空工位选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        empty: 'Let’s make 「{name}」 in {slot}. Tap 「{button}」, find it on the list, and you’re all set.',
+        empty: 'Let’s make 「{name}」 in {slot}. Tap 「{button}」.',
         // 用途：柯斐·配方未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'We haven’t learned 「{name}」 yet. Tap 「Research Once」 on the Research page, then we’ll make it once drawn.',
+        locked: 'To learn 「{name}」, try 「Research Once」 in Research.',
         // 用途：柯斐·加工中｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        running: '「{name}」 is working away—good craft takes a moment. Once the timer’s up, it goes right into storage.',
+        running: 'Give 「{name}」 time. It goes into stock when ready.',
         // 用途：柯斐·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        ready: '「{name}」 is all picked out. Once materials arrive, it’ll start up and store itself neatly.',
+        ready: '「{name}」 is set. We’ll start once we’ve got the materials.',
         // 用途：柯斐·工位缺料（指定配方）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        missing: '{slot} is still short on 「{item}」. Tap 「View Source」 to see where it comes from—「{name}」 starts once stocked.',
+        missing: '{slot} needs 「{item}」 for 「{name}」. Try 「View Source」.',
         // 用途：柯斐·工位缺料（页面情境提示，未指定配方）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        missingUnnamed: '{slot} is still short on 「{item}」. Tap 「View Source」 to check where it’s made—this batch starts once stocked.',
+        missingUnnamed: '{slot} needs 「{item}」. Let’s look under 「View Source」.',
         // 用途：柯斐·工位未选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        idle: 'What should we make in {slot}? Tap 「Choose Recipe」 first, and we’ll gather materials step by step.',
+        idle: 'What shall we make in {slot}? Tap 「Choose Recipe」.',
         // 用途：柯斐·工位升级任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgrade: 'The task asks for a level {target} {place}. Pick it in 「Batch Manage」, then tap 「Upgrade」 and 「Confirm Upgrade」.',
+        upgrade: 'For level {target}, choose a {place} in 「Batch Manage」. Tap 「Upgrade」 and 「Confirm Upgrade」.',
         // 用途：柯斐·有工位可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgradeReady: '{place} can upgrade for bigger batches! Tap 「Batch Manage」, 「Select All」, 「Upgrade」, then 「Confirm Upgrade」.',
+        upgradeReady: 'Choose a {place} in 「Batch Manage」, tap 「Upgrade」, then 「Confirm Upgrade」.',
       },
     },
     refining: {
       female: {
         // 用途：工房管理员塞菈·增设工房位｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        buy: 'Let’s add another workshop slot. Tap 「{purchase}」, check the figure carefully, then 「Confirm Purchase」.',
+        buy: 'Tap 「{purchase}」 and 「Pick a spot」, then 「Place」 the slot.',
         // 用途：塞菈·购置金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        funds: 'Not quite enough Coins yet. 「Sell」 a few items at the Warehouse, then come right back to 「{purchase}」.',
+        funds: '「Sell」 some Warehouse stock before tapping 「{purchase}」.',
         // 用途：塞菈·升级金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgradeFunds: 'Short on Coins for the upgrade. 「Sell」 some Warehouse stock, then return to 「Batch Manage」.',
+        upgradeFunds: '「Sell」 Warehouse stock before returning to 「Batch Manage」.',
         // 用途：塞菈·空工位选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        empty: 'I just wiped {slot} spotless—perfect for 「{name}」! Tap 「{button}」 and select it.',
+        empty: 'Let’s make 「{name}」 in {slot}. Select it via 「{button}」.',
         // 用途：塞菈·配方未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'We don’t have the 「{name}」 recipe yet. Head over to Research and tap 「Research Once」.',
+        locked: 'For 「{name}」, try 「Research Once」 in Research.',
         // 用途：塞菈·制作中｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        running: '「{name}」 is underway—hands off so it stays spotless! When the timer finishes, it goes right to storage.',
+        running: 'Let 「{name}」 finish. We’ll store it when time’s up.',
         // 用途：塞菈·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        ready: '「{name}」 is set. Once supplies are in, it’ll start up and go straight to storage.',
+        ready: '「{name}」 is ready to start once the supplies arrive.',
         // 用途：塞菈·工位缺料｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        missing: '{slot} is still missing 「{item}」. Tap 「View Source」 to top it off, and the batch starts right away.',
+        missing: '{slot} lacks 「{item}」. Check 「View Source」 for details.',
         // 用途：塞菈·工位未选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        idle: 'The bench at {slot} is clear—let’s decide what to make. Tap 「Choose Recipe」 and pick one.',
+        idle: '{slot} is clear. Tap 「Choose Recipe」 to plan a batch.',
         // 用途：塞菈·工位升级任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgrade: 'We need a level {target} {place}. Pick it in 「Batch Manage」, tap 「Upgrade」, check the price, then 「Confirm Upgrade」.',
+        upgrade: 'Select a {place} for level {target} in 「Batch Manage」. Tap 「Upgrade」 and 「Confirm Upgrade」.',
         // 用途：塞菈·有工位可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgradeReady: '{place} is ready to upgrade! Tap 「Batch Manage」, 「Select All」, 「Upgrade」, check the quote, then 「Confirm Upgrade」.',
+        upgradeReady: 'Select a {place} in 「Batch Manage」. Tap 「Upgrade」 and 「Confirm Upgrade」.',
       },
       male: {
         // 用途：工房管理员诺铎·增设工房位｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        buy: 'Want another batch going? Add a bench first! Tap 「{purchase}」, eyeball the cost, then 「Confirm Purchase」.',
+        buy: 'Add a slot! Hit 「{purchase}」, 「Pick a spot」 and 「Place」.',
         // 用途：诺铎·购置金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        funds: 'Short on coin? Go move some stock! 「Sell」 a bit at the Warehouse, then come back to 「{purchase}」.',
+        funds: '「Sell」 Warehouse stock, then come back to 「{purchase}」!',
         // 用途：诺铎·升级金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgradeFunds: 'Short for upgrades? Go 「Sell」 some stock at the Warehouse, then come back to 「Batch Manage」.',
+        upgradeFunds: '「Sell」 Warehouse stock and get back to 「Batch Manage」!',
         // 用途：诺铎·空工位选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        empty: '「{name}」, huh? I’ll teach you right! Hit 「{button}」 at {slot} and pick it off the list.',
+        empty: 'Learn 「{name}」? Hit 「{button}」 at {slot} and pick it!',
         // 用途：诺铎·配方未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'Haven’t got the 「{name}」 recipe in hand yet. Tap 「Research Once」 on the Research page, then we’ll craft it.',
+        locked: 'For 「{name}」, hit 「Research Once」 in Research first.',
         // 用途：诺铎·制作中｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        running: 'Hold your horses—「{name}」 isn’t done cooking yet! Timer ends, and the goods head right to storage.',
+        running: 'Give 「{name}」 time! It goes into stock when the timer ends.',
         // 用途：诺铎·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        ready: '「{name}」 is locked in—proper craft all the way! Starts when stocked, stores when finished.',
+        ready: '「{name}」 it is! We’ll start once we’ve got the goods.',
         // 用途：诺铎·工位缺料｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        missing: '{slot} is still short on 「{item}」! Tap 「View Source」 to round it up, and we’re off the second it lands!',
+        missing: '{slot} needs 「{item}」! Find it via 「View Source」.',
         // 用途：诺铎·工位未选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        idle: 'What craft are we tackling? {slot} is wide open—tap 「Choose Recipe」 and pick your project.',
+        idle: 'What’ll you craft in {slot}? Hit 「Choose Recipe」!',
         // 用途：诺铎·工位升级任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgrade: 'Need a level {target} {place}, eh? Grab it in 「Batch Manage」, hit 「Upgrade」, then 「Confirm Upgrade」.',
+        upgrade: 'Pick a {place} for level {target} in 「Batch Manage」. Hit 「Upgrade」, then 「Confirm Upgrade」.',
         // 用途：诺铎·有工位可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgradeReady: 'Ha, {place} can upgrade—fine craft deserves bigger output! 「Batch Manage」, 「Select All」, 「Upgrade」, 「Confirm Upgrade」.',
+        upgradeReady: 'Pick a {place} in 「Batch Manage」, hit 「Upgrade」, then 「Confirm Upgrade」!',
       },
     },
   },
@@ -428,31 +428,31 @@ export default {
     },
     robot: {
       // 用途：机器人·在研究页时的研究操作分句｜上限：单句建议全角 30 以内（管理员气泡）
-      here: 'Press 「Research Once」 in 「Research」 several times for a chance to unlock {what}.',
+      here: '「Research Once」 may unlock {what}.',
       // 用途：机器人·在其他页时的研究操作分句｜上限：单句建议全角 33 以内（管理员气泡）
-      away: 'Go to the Research page and press 「Research Once」 several times for a chance to unlock {what}.',
+      away: 'Go to Research. 「Research Once」 may unlock {what}.',
       // 用途：机器人·普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
-      points: 'Research Points insufficient. Deliver orders first.',
+      points: 'Research Points low. Complete tasks or deliver orders.',
     },
     female: {
       // 用途：女管理员·在研究页时的研究操作分句｜上限：单句建议全角 26 以内（管理员气泡）
-      here: 'Tap 「Research Once」 a few times here for a chance to unlock {what}!',
+      here: 'Try 「Research Once」 for a shot at {what}!',
       // 用途：女管理员·任务页引导（已带「前往」前缀）的研究操作分句｜上限：单句建议全角 24 以内（管理员气泡）
-      go: 'Try tapping 「Research Once」 a few times for a chance to unlock {what}!',
+      go: 'Tap 「Research Once」 to try for {what}!',
       // 用途：女管理员·在生产页时的研究操作分句｜上限：单句建议全角 24 以内（管理员气泡）
-      away: 'Research a few times on the Research page for a chance to unlock {what}!',
+      away: 'Try 「Research」 for a chance at {what}!',
       // 用途：女管理员·普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
-      lack: 'Still short on Research Points—go deliver a few orders first!',
+      lack: 'Low on Research Points? Try tasks or orders!',
     },
     male: {
       // 用途：男管理员·在研究页时的研究操作分句｜上限：单句建议全角 24 以内（管理员气泡）
-      here: 'Tap 「Research Once」 a few times for a chance to unlock {what}.',
+      here: '「Research Once」 may unlock {what} here.',
       // 用途：男管理员·任务页引导（已带「前往」前缀）的研究操作分句｜上限：单句建议全角 24 以内（管理员气泡）
-      go: 'Just tap 「Research Once」 a few times for a chance to unlock {what}.',
+      go: 'Try 「Research Once」 to unlock {what}.',
       // 用途：男管理员·在生产页时的研究操作分句｜上限：单句建议全角 24 以内（管理员气泡）
-      away: 'Try researching a few times on the Research page for a chance to unlock {what}.',
+      away: 'You may unlock {what} in 「Research」.',
       // 用途：男管理员·普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
-      lack: 'Short on Research Points—deliver a few orders first.',
+      lack: 'Earn more Research Points from tasks or orders.',
     },
   },
   // 新手任务引导，按任务 ID。robot、female、male 为通用版本（female／male 由任务管理员等未专设台词的角色使用）；
@@ -465,11 +465,11 @@ export default {
       // 用途：机器人·支线 orderPlan 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
       orderPlan: "On an accepted order card, press 「Order Plan」, then 「Confirm Schedule」.",
       // 用途：机器人·支线 firstChallenge 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      firstChallenge: "Accept a 「Challenge Order」. Press 「Deliver」 when stocked.",
+      firstChallenge: "Once stocked, 「Deliver」 an accepted 「Challenge Order」. If unaccepted, use 「Deliver Now」.",
       // 用途：机器人·支线 expeditionLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      expeditionLocked: "Expeditions locked. Raw and intermediate goods produced: {count} of 10 types.",
+      expeditionLocked: "Expedition locked. Raw or intermediate types this run: {count}/10.",
       // 用途：机器人·支线 firstExpedition 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      firstExpedition: "Press 「Auto-load」, select a route and press 「Depart」. On return, press 「Claim Rewards」.",
+      firstExpedition: "Select route. Press 「Auto-load」, 「Depart」, then 「Claim Rewards」 on return.",
       // 用途：机器人·支线 merchantLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
       merchantLocked: "Trading locked. Check 「Trading Requirements」 on the 「Buy」 tab.",
       // 用途：机器人·支线 merchantTrade 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
@@ -479,11 +479,11 @@ export default {
       // 用途：机器人·支线 marketSale 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
       marketSale: "Open 「Market Prices」 and sell an item on the 「Rising」 tab.",
       // 用途：机器人·支线 firstGift 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      firstGift: "Select a character in 「Managers」. Press 「Gift」, then 「Confirm Gift」.",
+      firstGift: "Select recipient, 「Gift」, item, then 「Confirm Gift」.",
       // 用途：机器人·支线 returnReady 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      returnReady: "Return gift available. Open the profile in 「Managers」 and press 「Claim Gift」.",
+      returnReady: "Return gift available. Open profile. Press 「Claim Gift」.",
       // 用途：机器人·支线 returnWait 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      returnWait: "Return gifts arrive the next day. Give a gift first.",
+      returnWait: "No gift pending. Check the day after giving.",
       // 用途：机器人·支线 capsuleLack 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
       capsuleLack: "Under 100 Time Capsules. Sources: return gifts, balloon crates, tasks.",
       // 用途：机器人·支线 firstCapsule 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
@@ -491,17 +491,17 @@ export default {
       // 用途：机器人·支线 firstSurprise 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
       firstSurprise: "Balloon crates appear at random on the Map. Tap to collect.",
       // 用途：机器人·「解锁乡村面包」任务引导｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      breadRecipe: 'Goal: unlock the 「Bagged Country Bread」 recipe. Press 「Research Once」 in 「Research」 to unlock it.',
+      breadRecipe: 'Press 「Research Once」 to unlock 「Bagged Country Bread」.',
       // 用途：机器人·首张订单待接受｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstOrder: 'Select an order and press 「Accept」. When all stock is ready, press 「Deliver」.',
+      firstOrder: 'Stocked: 「Deliver Now」. Otherwise 「Accept」, stock up, then 「Deliver」.',
       // 用途：机器人·出单计时未启动｜上限：多行，单段建议全角 33 以内（管理员气泡）
       orderProduction: 'Order timer inactive. Complete a batch of a retail product and put it in storage.',
       // 用途：机器人·等待下一单（无后续任务）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      orderWaiting: 'Next order in about {minutes} min.',
+      orderWaiting: 'No orders. Check again in {minutes} min.',
       // 用途：机器人·等待下一单并接下一项任务引导｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      orderWaitingNext: 'Next order in about {minutes} min. {next}',
+      orderWaitingNext: 'Check orders in {minutes} min. {next}',
       // 用途：机器人·等待下一单，先说前往页面再接下一项任务引导｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      orderWaitingGo: 'Next order in about {minutes} min. Go to 「{place}」. {next}',
+      orderWaitingGo: 'Check in {minutes} min. Go to 「{place}」 first. {next}',
       // 用途：机器人·有可交付订单｜上限：多行，单段建议全角 33 以内（管理员气泡）
       orderReady: 'An order is ready. Open it and press 「Deliver」.',
       // 用途：机器人·已接订单尚缺货｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -509,17 +509,17 @@ export default {
       // 用途：机器人·面包配方暂不能解锁｜上限：多行，单段建议全角 33 以内（管理员气泡）
       breadLack: '「{name}」 can’t be unlocked yet.',
       // 用途：机器人·面包配方研究所需普通研发点不足时追加的分句｜上限：单句建议全角 20 以内（管理员气泡）
-      breadLackPoints: 'Research Points insufficient. Deliver orders first.',
+      breadLackPoints: 'Research Points low. Complete tasks or deliver orders.',
       // 用途：机器人·首次出售任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstSale: 'In the Warehouse, press 「Sell」, choose a quantity, then 「Confirm Sale」. Or stock an order and press 「Deliver」 in the Order Center.',
+      firstSale: 'Press 「Sell」, set quantity, then 「Confirm Sale」.',
       // 用途：机器人·解锁甘蔗任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstSeed: 'Goal: unlock 「Sugarcane」. Press 「Research Once」 in 「Research」 to unlock it.',
+      firstSeed: 'Press 「Research Once」. 「Sugarcane」 follows 「Bagged Country Bread」.',
       // 用途：机器人·首次换种任务（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstSwitch: 'Only Wheat is available. Press 「Research Once」 on the Research page to unlock 「Sugarcane」. Return to Field, press 「Switch Crop」, and select Sugarcane.',
+      firstSwitch: 'Unlock 「Sugarcane」 in 「Research」. In Field, press 「Sow」 or 「Switch Crop」.',
       // 用途：机器人·设置留存数量任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
       reserveStock: 'Open an item’s details, choose 「Keep in Stock」, enter a positive amount, then press 「Save」.',
       // 用途：机器人·解锁3种商品配方任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      recipeTrio: 'Unlock 3 product recipes. Press 「Research Once」 in 「Research」. Each new product recipe drawn counts.',
+      recipeTrio: 'Target: 3 product recipes. Press 「Research Once」. New products count.',
       // 用途：机器人·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
       recipeNext: 'More product recipes are required.',
       // 用途：机器人·图鉴20种任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -533,9 +533,9 @@ export default {
       // 用途：机器人·该类无已解锁品种、不能购置，之后接研发引导分句｜上限：单句建议全角 18 以内（管理员气泡）
       purchaseLocked: 'No {what} unlocked. 「{purchase}」 unavailable.',
       // 用途：机器人·出售庄园产值未达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      newFarmGate: 'Output value below handover threshold. Keep producing, then review rewards and resets in 「Sell Manor」 and press 「Confirm Sale」.',
+      newFarmGate: 'Total output value below task target. Continue production.',
       // 用途：机器人·出售庄园产值已达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      newFarm: 'Handover threshold met. Review rewards and resets in 「Sell Manor」, then press 「Confirm Sale」.',
+      newFarm: 'Review rewards and resets. To proceed, press 「Sell Manor」 and 「Confirm Sale」.',
       // 用途：机器人·主线未完成不能出售庄园｜上限：多行，单段建议全角 33 以内（管理员气泡）
       newFarmLocked: 'Handover locked. Complete the introductory line in 「Tasks」.',
       // 用途：机器人·首次经营改良任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -557,368 +557,368 @@ export default {
     },
     female: {
       // 用途：女管理员·支线 orderPlan 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      orderPlan: "Tap 「Order Plan」 on an accepted order, then 「Confirm Schedule」—your lines will stock it right up!",
+      orderPlan: "Accepted it? Check 「Order Plan」, then 「Confirm Schedule」!",
       // 用途：女管理员·支线 firstChallenge 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      firstChallenge: "Grab a 「Challenge Order」 when it pops up in the Order Center, then hit 「Deliver」 once stocked!",
+      firstChallenge: "Accept a 「Challenge Order」 and 「Deliver」 when stocked!",
       // 用途：女管理员·支线 expeditionLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      expeditionLocked: "Expeditions aren’t open yet—we need 10 kinds of raw or intermediate goods, and you’ve made {count} so far!",
+      expeditionLocked: "This run we’ve made {count}/10 raw or intermediate types!",
       // 用途：女管理员·支线 firstExpedition 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      firstExpedition: "Head to 「Expedition」, tap 「Auto-load」, pick a route, hit 「Depart」, then 「Claim Rewards」 when back!",
+      firstExpedition: "In 「Expedition」, pick a route, 「Auto-load」 and 「Depart」. Tap 「Claim Rewards」 on return!",
       // 用途：女管理员·支线 merchantLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      merchantLocked: "The merchant’s stall isn’t open yet—check 「Trading Requirements」 under 「Buy」 and meet both!",
+      merchantLocked: "Can’t trade yet? Check 「Trading Requirements」 under 「Buy」.",
       // 用途：女管理员·支线 merchantTrade 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      merchantTrade: "Pick something under 「Buy」 and hit 「Confirm Buy」, or head to 「Sell」 and tap 「Confirm Sell」!",
+      merchantTrade: "Try 「Confirm Buy」 in 「Buy」 or 「Confirm Sell」 in 「Sell」!",
       // 用途：女管理员·支线 marketLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      marketLocked: "「Market Prices」 opens once this run hits {value} in production value—keep producing!",
+      marketLocked: "Reach {value} in output this run for 「Market Prices」!",
       // 用途：女管理员·支线 marketSale 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      marketSale: "Pop open 「Market Prices」 at the Warehouse and sell anything in stock under 「Rising」!",
+      marketSale: "In 「Market Prices」, sell stock from the 「Rising」 tab!",
       // 用途：女管理员·支线 firstGift 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      firstGift: "Head to 「Managers」, pick someone, tap 「Gift」, choose a present, and hit 「Confirm Gift」!",
+      firstGift: "Pick a friend! Tap 「Gift」, choose, then 「Confirm Gift」.",
       // 用途：女管理员·支线 returnReady 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      returnReady: "Someone brought you a return gift! Open their profile in 「Managers」 and tap 「Claim Gift」!",
+      returnReady: "A gift for you! Open their profile and tap 「Claim Gift」.",
       // 用途：女管理员·支线 returnWait 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      returnWait: "Give someone a gift today, and they’ll bring you a return gift tomorrow—go send one!",
+      returnWait: "Sent a gift? Check for a return gift the next day!",
       // 用途：女管理员·支线 capsuleLack 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      capsuleLack: "Still under 100 Time Capsules! Return gifts, balloon crates, and tasks all hand ’em out.",
+      capsuleLack: "Need 100 Time Capsules? Try gifts, balloon crates or tasks!",
       // 用途：女管理员·支线 firstCapsule 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      firstCapsule: "While a line’s running, tap 「Fast Forward」 at the bottom, pick an amount, and tap 「Fast Forward」!",
+      firstCapsule: "Mid-batch, tap 「Fast Forward」, choose how many, then 「Fast Forward」 again!",
       // 用途：女管理员·支线 firstSurprise 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      firstSurprise: "Balloon crates drift over the Map now and then—spot one and give it a quick tap!",
+      firstSurprise: "Spot a balloon crate on the Map? Give it a tap!",
       // 用途：女管理员通用·解锁乡村面包配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      breadRecipe: 'We’re just learning the recipe first—baking comes next! Tap 「Research Once」 in 「Research」 for 「Bagged Country Bread」.',
+      breadRecipe: 'Tap 「Research Once」 for 「Bagged Country Bread」. Bake next!',
       // 用途：女管理员通用·首张订单待接受｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstOrder: 'Pick an order and tap 「Accept」! Once you’ve got the goods stocked, hit 「Deliver」.',
+      firstOrder: 'Ready? 「Deliver Now」! Or 「Accept」, stock up and 「Deliver」.',
       // 用途：女管理员通用·出单计时未启动｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      orderProduction: 'Let’s make a batch of finished goods first—check back for orders once it lands in storage!',
+      orderProduction: 'Finish a Workshop product, then check for orders!',
       // 用途：女管理员通用·等待下一单（无后续任务）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      orderWaiting: 'Next order shows up in {minutes} min—let’s take care of something else while we wait!',
+      orderWaiting: 'Check for new orders in {minutes} min!',
       // 用途：女管理员通用·等待下一单并接下一项任务引导｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      orderWaitingNext: 'Next order arrives in {minutes} min! {next}',
+      orderWaitingNext: 'Check for orders in {minutes} min! {next}',
       // 用途：女管理员通用·等待下一单，先说前往页面再接引导｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      orderWaitingGo: 'Next order arrives in {minutes} min—let’s swing by 「{place}」 first! {next}',
+      orderWaitingGo: 'Check orders in {minutes} min. Visit 「{place}」 first! {next}',
       // 用途：女管理员通用·有可交付订单｜上限：多行，单段建议全角 33 以内（管理员气泡）
       orderReady: 'Everything’s stocked! Open up that order and hit 「Deliver」!',
       // 用途：女管理员通用·已接订单缺货｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      orderStock: 'Order’s accepted! Just {left} more {item} to go, then come back and tap 「Deliver」.',
+      orderStock: 'Get {left} more 「{item}」, then tap 「Deliver」!',
       // 用途：女管理员通用·面包配方暂不能解锁，之后接普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
-      breadLack: 'We’re just a bit shy of unlocking 「{name}」.',
+      breadLack: 'We can’t unlock 「{name}」 yet.',
       // 用途：女管理员通用·首次出售｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstSale: 'Tap 「Sell」 and 「Confirm Sale」 at the Warehouse—or stock up an order and hit 「Deliver」!',
+      firstSale: 'Pick an item, tap 「Sell」, then 「Confirm Sale」!',
       // 用途：女管理员通用·解锁甘蔗｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstSeed: 'Let’s unlock Sugarcane next! Just head to 「Research」 and tap 「Research Once」.',
+      firstSeed: 'Tap 「Research Once」! 「Sugarcane」 follows 「Bagged Country Bread」.',
       // 用途：女管理员通用·首次换种（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstSwitch: 'We’ve only got Wheat right now! Tap 「Research Once」 on Research to unlock 「Sugarcane」, then hit 「Switch Crop」 in Field.',
+      firstSwitch: 'Unlock 「Sugarcane」 in 「Research」. Then 「Switch Crop」 or 「Sow」!',
       // 用途：女管理员通用·设置留存数量｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      reserveStock: 'Open any item’s details, tap 「Keep in Stock」, enter a number above 0, and hit 「Save」!',
+      reserveStock: 'Open an item, set 「Keep in Stock」 above 0 and tap 「Save」!',
       // 用途：女管理员通用·解锁3种商品配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      recipeTrio: 'We need 3 product recipes in total! Keep tapping 「Research Once」 in 「Research」—every new product counts.',
+      recipeTrio: 'Let’s get 3 product recipes! Try 「Research Once」.',
       // 用途：女管理员通用·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-      recipeNext: 'We still need one more product recipe!',
+      recipeNext: 'We’re shy of 3 product recipes!',
       // 用途：女管理员通用·图鉴20种｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      codex20: 'Let’s fill the Catalog up to 20! Tap 「Research Once」 on the Research page—every new draw gets logged.',
+      codex20: 'Aim for 20 items! Try 「Research Once」 in 「Research」.',
       // 用途：女管理员通用·分支品种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-      collectLocked: 'We don’t have any {branch} varieties yet.',
+      collectLocked: 'No {branch} varieties unlocked yet!',
       // 用途：女管理员通用·分支加工配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-      processingLocked: 'We don’t have any {branch} processing recipes yet.',
+      processingLocked: 'We need a {branch} processing recipe!',
       // 用途：女管理员通用·多来源商品配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-      mixedLocked: 'We haven’t unlocked any multi-source recipes yet.',
+      mixedLocked: 'We need a multi-source recipe!',
       // 用途：女管理员通用·该类无已解锁品种、不能购置，之后接研发引导分句｜上限：单句建议全角 18 以内（管理员气泡）
-      purchaseLocked: 'No {what} yet, so 「{purchase}」 has to wait a bit.',
+      purchaseLocked: 'We need {what} for 「{purchase}」.',
       // 用途：女管理员通用·出售庄园产值未达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      newFarmGate: 'Output value’s a little short still—keep producing! Once ready, check 「Sell Manor」 and hit 「Confirm Sale」.',
+      newFarmGate: 'Our total output value is low. Let’s keep producing!',
       // 用途：女管理员通用·出售庄园产值已达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      newFarm: 'Output value’s right on target! Review your rewards and resets, then tap 「Sell Manor」 and 「Confirm Sale」.',
+      newFarm: 'Check rewards and resets. Ready? 「Sell Manor」, then 「Confirm Sale」.',
       // 用途：女管理员通用·主线未完成不能出售庄园｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      newFarmLocked: 'We’ve gotta wrap up the starter tasks first! Finish up the main line in 「Tasks」!',
+      newFarmLocked: 'Finish the main starter tasks in 「Tasks」 first!',
       // 用途：女管理员通用·首次经营改良｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstTech: 'Pick any uncapped upgrade in 「Upgrades」—once you have the Advanced Research Points, tap 「Confirm Upgrade」!',
+      firstTech: 'Choose an upgrade below its cap in 「Upgrades」. Enough Advanced Research Points? Tap 「Confirm Upgrade」!',
       // 用途：女管理员通用·升级代管时长｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      delegationTech: 'Let’s upgrade 「Offline Limit」! Tap it in 「Upgrades」, then hit 「Confirm Upgrade」 once you have the points.',
+      delegationTech: 'In 「Upgrades」, pick 「Offline Limit」. Enough Advanced Research Points? Tap 「Confirm Upgrade」!',
       // 用途：女管理员通用·首次经营改良高级研发点不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstTechPoints: 'You earn Advanced Research Points from 「Sell Manor」! Once you’ve got ’em, pick one in 「Upgrades」 and 「Confirm Upgrade」.',
+      firstTechPoints: '「Sell Manor」 earns Advanced Research Points for 「Upgrades」!',
       // 用途：女管理员通用·代管时长高级研发点不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      delegationTechPoints: 'Earn Advanced Research Points from 「Sell Manor」 first, then pick 「Offline Limit」 in 「Upgrades」 and 「Confirm Upgrade」!',
+      delegationTechPoints: '「Sell Manor」 earns Advanced Research Points for 「Offline Limit」 in 「Upgrades」.',
     },
     male: {
       // 用途：男管理员·支线 orderPlan 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      orderPlan: "Tap 「Order Plan」 on an accepted order, then 「Confirm Schedule」 to dedicate lines right to it.",
+      orderPlan: "After accepting, check 「Order Plan」, then 「Confirm Schedule」.",
       // 用途：男管理员·支线 firstChallenge 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      firstChallenge: "Accept a 「Challenge Order」 once it shows up, then tap 「Deliver」 as soon as you’re stocked.",
+      firstChallenge: "Accept a 「Challenge Order」. Tap 「Deliver」 when stocked.",
       // 用途：男管理员·支线 expeditionLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      expeditionLocked: "Expeditions unlock after making 10 kinds of raw or intermediate goods—we’re at {count} so far.",
+      expeditionLocked: "This run, we’ve made {count}/10 raw or intermediate types.",
       // 用途：男管理员·支线 firstExpedition 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      firstExpedition: "In 「Expedition」, tap 「Auto-load」, choose a route, hit 「Depart」, and remember to 「Claim Rewards」 after.",
+      firstExpedition: "Choose a route in 「Expedition」. Tap 「Auto-load」, then 「Depart」. Use 「Claim Rewards」 on return.",
       // 用途：男管理员·支线 merchantLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      merchantLocked: "Trading isn’t open yet. Let’s check 「Trading Requirements」 under 「Buy」—we’ll need both met.",
+      merchantLocked: "Please check 「Trading Requirements」 under 「Buy」 first.",
       // 用途：男管理员·支线 merchantTrade 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      merchantTrade: "Just wrap up one deal with the merchant—either 「Confirm Buy」 or 「Confirm Sell」 does the trick.",
+      merchantTrade: "For a trade, tap 「Confirm Buy」 or 「Confirm Sell」.",
       // 用途：男管理员·支线 marketLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      marketLocked: "「Market Prices」 opens in the Warehouse once this run hits {value} in production value—let’s keep producing.",
+      marketLocked: "「Market Prices」 needs {value} in output value this run.",
       // 用途：男管理员·支线 marketSale 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      marketSale: "Open 「Market Prices」 in the Warehouse, check the 「Rising」 tab, and sell any stocked item from it.",
+      marketSale: "In 「Market Prices」, sell an item under 「Rising」.",
       // 用途：男管理员·支线 firstGift 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      firstGift: "Pick someone in 「Managers」, tap 「Gift」, choose an item, then hit 「Confirm Gift」.",
+      firstGift: "Pick a manager, tap 「Gift」, choose, then 「Confirm Gift」.",
       // 用途：男管理员·支线 returnReady 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      returnReady: "A return gift arrived! Mind opening their profile in 「Managers」 and tapping 「Claim Gift」?",
+      returnReady: "A gift’s ready. Open their profile and tap 「Claim Gift」.",
       // 用途：男管理员·支线 returnWait 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      returnWait: "Send someone a gift today, and there’ll be a return gift waiting for you tomorrow.",
+      returnWait: "Please check for a return gift the day after giving.",
       // 用途：男管理员·支线 capsuleLack 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      capsuleLack: "Under 100 Time Capsules for now—claiming return gifts and tapping balloon crates builds them up.",
+      capsuleLack: "Under 100 Time Capsules? Try return gifts or balloon crates.",
       // 用途：男管理员·支线 firstCapsule 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      firstCapsule: "While a line’s running, tap 「Fast Forward」 at the bottom, pick an amount, and tap 「Fast Forward」.",
+      firstCapsule: "During a batch, tap 「Fast Forward」, set a count, then tap 「Fast Forward」 again.",
       // 用途：男管理员·支线 firstSurprise 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      firstSurprise: "Balloon crates drift over the Map every now and then—just give one a tap to collect it.",
+      firstSurprise: "Tap a balloon crate when you spot one on the Map.",
       // 用途：男管理员通用·解锁乡村面包配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      breadRecipe: 'This step only unlocks 「Bagged Country Bread」—baking comes next. Tap 「Research Once」 in 「Research」.',
+      breadRecipe: 'Tap 「Research Once」 for 「Bagged Country Bread」. Baking follows.',
       // 用途：男管理员通用·首张订单待接受｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstOrder: 'Tap 「Accept」 on an order, check the count needed, and hit 「Deliver」 once stocked.',
+      firstOrder: 'Stock ready? 「Deliver Now」. Otherwise 「Accept」, stock up and 「Deliver」.',
       // 用途：男管理员通用·出单计时未启动｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      orderProduction: 'Alright, let’s finish one batch of retail goods into storage first—then we can check for orders.',
+      orderProduction: 'Finish a product in the Workshop, then check for orders.',
       // 用途：男管理员通用·等待下一单（无后续任务）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      orderWaiting: 'Next order’s about {minutes} min away—we can grab it as soon as it arrives.',
+      orderWaiting: 'Let’s check for new orders in {minutes} min.',
       // 用途：男管理员通用·等待下一单并接下一项任务引导｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      orderWaitingNext: 'Next order’s about {minutes} min away. {next}',
+      orderWaitingNext: 'Check orders again in {minutes} min. {next}',
       // 用途：男管理员通用·等待下一单，先说前往页面再接引导｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      orderWaitingGo: 'Next order’s {minutes} min out—let’s head to 「{place}」 meanwhile. {next}',
+      orderWaitingGo: 'Check in {minutes} min. Visit 「{place}」 first. {next}',
       // 用途：男管理员通用·有可交付订单｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      orderReady: 'One of our orders is all stocked! Go ahead and tap 「Deliver」.',
+      orderReady: 'We have enough stock. Please tap 「Deliver」.',
       // 用途：男管理员通用·已接订单缺货｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      orderStock: 'We still need {left} more {item} for your order—once stocked, tap 「Deliver」.',
+      orderStock: 'We need {left} more 「{item}」. Then tap 「Deliver」.',
       // 用途：男管理员通用·面包配方暂不能解锁，之后接普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
-      breadLack: 'We can’t quite unlock 「{name}」 just yet.',
+      breadLack: '「{name}」 is still locked.',
       // 用途：男管理员通用·首次出售｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstSale: 'Tap 「Confirm Sale」 in the Warehouse or 「Deliver」 at the Order Center—just one sale gets it done.',
+      firstSale: 'Tap 「Sell」, check the count, then 「Confirm Sale」.',
       // 用途：男管理员通用·解锁甘蔗｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstSeed: 'Next up is unlocking 「Sugarcane」—head to 「Research」 and tap 「Research Once」.',
+      firstSeed: 'Tap 「Research Once」. 「Bagged Country Bread」 comes before 「Sugarcane」.',
       // 用途：男管理员通用·首次换种（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstSwitch: 'We only have Wheat so far. Tap 「Research Once」 on Research to unlock 「Sugarcane」, then hit 「Switch Crop」 in Field.',
+      firstSwitch: 'Unlock 「Sugarcane」 in 「Research」, then 「Sow」 or 「Switch Crop」.',
       // 用途：男管理员通用·设置留存数量｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      reserveStock: 'Just make sure the number’s above 0—open any item, tap 「Keep in Stock」, enter an amount, and hit 「Save」.',
+      reserveStock: 'Open an item. Set 「Keep in Stock」 above 0, then 「Save」.',
       // 用途：男管理员通用·解锁3种商品配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      recipeTrio: 'We’re aiming for 3 product recipes total. Tap 「Research Once」 in 「Research」—only new product draws count.',
+      recipeTrio: 'Try 「Research Once」 until we have 3 product recipes.',
       // 用途：男管理员通用·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-      recipeNext: 'We still need another product recipe.',
+      recipeNext: 'We have fewer than 3 product recipes.',
       // 用途：男管理员通用·图鉴20种｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      codex20: 'The Catalog tracks unlocked items—we need 20. Tap 「Research Once」 on Research, and every new draw counts.',
+      codex20: 'Unlock 20 items in 「Research」 to fill out the Catalog.',
       // 用途：男管理员通用·分支品种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-      collectLocked: 'We haven’t unlocked any {branch} varieties yet.',
+      collectLocked: 'No {branch} varieties are available yet.',
       // 用途：男管理员通用·分支加工配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-      processingLocked: 'We’re still missing a {branch} processing recipe.',
+      processingLocked: 'We lack a {branch} processing recipe.',
       // 用途：男管理员通用·多来源商品配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-      mixedLocked: 'We don’t have a multi-source product recipe yet.',
+      mixedLocked: 'We still need a multi-source recipe.',
       // 用途：男管理员通用·该类无已解锁品种、不能购置，之后接研发引导分句｜上限：单句建议全角 18 以内（管理员气泡）
-      purchaseLocked: 'Without any {what}, we can’t use 「{purchase}」 yet.',
+      purchaseLocked: '「{purchase}」 requires {what}.',
       // 用途：男管理员通用·出售庄园产值未达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      newFarmGate: 'Output value’s a bit short still—let’s keep producing. Once ready, check 「Sell Manor」 and hit 「Confirm Sale」.',
+      newFarmGate: 'We need more total output value. Let’s keep producing.',
       // 用途：男管理员通用·出售庄园产值已达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      newFarm: 'Output value hit the mark! Review rewards and resets, then tap 「Sell Manor」 and 「Confirm Sale」.',
+      newFarm: 'Check gains and resets before 「Sell Manor」 and 「Confirm Sale」.',
       // 用途：男管理员通用·主线未完成不能出售庄园｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      newFarmLocked: 'We can’t hand over before finishing the starter tasks. Let’s wrap up the main line in 「Tasks」 first.',
+      newFarmLocked: 'Finish the main starter tasks under 「Tasks」 first.',
       // 用途：男管理员通用·首次经营改良｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstTech: 'Pick an uncapped upgrade in 「Upgrades」, and once you have the Advanced Research Points, tap 「Confirm Upgrade」.',
+      firstTech: 'Pick an upgrade below its cap in 「Upgrades」. With enough Advanced Research Points, tap 「Confirm Upgrade」.',
       // 用途：男管理员通用·升级代管时长｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      delegationTech: 'This one’s for 「Offline Limit」. Pick it in 「Upgrades」, then tap 「Confirm Upgrade」 once you have the points.',
+      delegationTech: 'Pick 「Offline Limit」 in 「Upgrades」. With enough Advanced Research Points, tap 「Confirm Upgrade」.',
       // 用途：男管理员通用·首次经营改良高级研发点不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstTechPoints: 'Advanced Research Points come from 「Sell Manor」. Once you have some, pick an upgrade in 「Upgrades」 and 「Confirm Upgrade」.',
+      firstTechPoints: '「Sell Manor」 gives Advanced Research Points for 「Upgrades」.',
       // 用途：男管理员通用·代管时长高级研发点不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      delegationTechPoints: 'Get Advanced Research Points from 「Sell Manor」 first, then pick 「Offline Limit」 in 「Upgrades」 and 「Confirm Upgrade」.',
+      delegationTechPoints: '「Sell Manor」 gives Advanced Research Points for 「Offline Limit」 in 「Upgrades」.',
     },
     roles: {
       research: {
         female: {
           // 用途：研发管理员芙缇·研究页解锁乡村面包配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          breadRecipe: 'Aren’t you dying to see what the bread recipe looks like? Hit 「Research Once」 to learn 「Bagged Country Bread」!',
+          breadRecipe: 'Curious about 「Bagged Country Bread」? Tap 「Research Once」!',
           // 用途：芙缇·研究页解锁甘蔗｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          firstSeed: 'Ooh, Sugarcane’s up next! Hit 「Research Once」 and we’ll unlock it right away!',
+          firstSeed: 'Try 「Research Once」! 「Sugarcane」 is after 「Bagged Country Bread」!',
           // 用途：芙缇·研究页解锁3种商品配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          recipeTrio: 'Unlocking more product recipes is half the fun! Tap 「Research Once」 till we’ve got 3 new products!',
+          recipeTrio: 'What’s next? Try 「Research Once」 for 3 product recipes!',
           // 用途：芙缇·研究页首次经营改良｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          firstTech: 'Ooh, what’ll an upgrade do? Pick an uncapped one in 「Upgrades」 and hit 「Confirm Upgrade」 once you have points!',
+          firstTech: 'Curious? Pick one in 「Upgrades」 and tap 「Confirm Upgrade」!',
           // 用途：芙缇·研究页升级代管时长｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          delegationTech: 'Can we stretch offline time even further? Tap 「Offline Limit」 in 「Upgrades」, then 「Confirm Upgrade」!',
+          delegationTech: 'More time? In 「Upgrades」, pick 「Offline Limit」 and tap 「Confirm Upgrade」!',
           // 用途：芙缇·面包配方暂不能解锁，之后接普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
-          breadLack: 'Wait—why can’t we unlock 「{name}」 yet?',
+          breadLack: 'Oh! We can’t unlock 「{name}」 yet.',
           // 用途：芙缇·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-          recipeNext: 'Let’s go unlock one more product recipe!',
+          recipeNext: 'We’re still short of 3 product recipes!',
           // 用途：芙缇·分支品种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-          collectLocked: 'Whoa, {branch} varieties are hiding right inside research!',
+          collectLocked: 'We’ve yet to unlock {branch} varieties!',
           // 用途：芙缇·分支加工配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-          processingLocked: 'Ooh, what do {branch} processing recipes even look like?',
+          processingLocked: 'No {branch} processing recipes yet!',
           // 用途：芙缇·多来源商品配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-          mixedLocked: 'I wonder what happens when we mix different sources?',
+          mixedLocked: 'Multi-source recipes are still locked!',
           // 用途：芙缇·该类无已解锁品种、不能购置，之后接研发引导分句｜上限：单句建议全角 18 以内（管理员气泡）
-          purchaseLocked: 'No {what} yet—so 「{purchase}」 won’t work!',
+          purchaseLocked: 'No 「{purchase}」 until we unlock {what}!',
           // 用途：芙缇·首次经营改良高级研发点不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          firstTechPoints: 'Advanced Research Points come from 「Sell Manor」! Grab some, then come hit 「Confirm Upgrade」 in 「Upgrades」!',
+          firstTechPoints: '「Sell Manor」 earns Advanced Research Points for 「Upgrades」!',
           // 用途：芙缇·代管时长高级研发点不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          delegationTechPoints: 'Want longer offline time? Earn Advanced Research Points via 「Sell Manor」, then 「Offline Limit」 and 「Confirm Upgrade」!',
+          delegationTechPoints: '「Sell Manor」 earns Advanced Research Points for 「Offline Limit」!',
           // 用途：芙缇·该任务目标已解锁，{place} 为生产页｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          researchDone: 'Whoa, it’s unlocked! Hurry back to 「{place}」 and get it running—I wanna see how it turns out!',
+          researchDone: 'We did it! Back to 「{place}」 to try it out!',
           // 用途：芙缇·购置任务所需品种已解锁，{place} 为设施页，{purchase} 为购置按钮名｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          researchDonePurchase: 'Ooh, a variety unlocked! Zip back to 「{place}」 and tap 「{purchase}」—we can start right now!',
+          researchDonePurchase: 'Unlocked! Tap 「{purchase}」 in 「{place}」 and pick a spot!',
         },
         male: {
           // 用途：研发管理员伊珞·研究页解锁乡村面包配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          breadRecipe: 'Hmm, we only need the recipe right now—no rush baking. Tap 「Research Once」 to unlock 「Bagged Country Bread」.',
+          breadRecipe: 'Learn 「Bagged Country Bread」 first via 「Research Once」.',
           // 用途：伊珞·研究页解锁甘蔗｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          firstSeed: 'Ah, our target this time is 「Sugarcane」. Tap 「Research Once」 and it’ll unlock right away.',
+          firstSeed: '「Sugarcane」 follows 「Bagged Country Bread」. Try 「Research Once」.',
           // 用途：伊珞·研究页解锁3种商品配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          recipeTrio: 'It counts unlocked product recipes—we need 3. Tap 「Research Once」; only new product draws count.',
+          recipeTrio: 'Try 「Research Once」. Do we have 3 product recipes yet?',
           // 用途：伊珞·研究页首次经营改良｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          firstTech: 'Careful now, this takes Advanced Research Points. Pick an uncapped upgrade in 「Upgrades」 and tap 「Confirm Upgrade」.',
+          firstTech: 'Check costs and effects in 「Upgrades」, then 「Confirm Upgrade」.',
           // 用途：伊珞·研究页升级代管时长｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          delegationTech: 'To extend offline time, pick 「Offline Limit」 under 「Upgrades」—once you have the points, tap 「Confirm Upgrade」.',
+          delegationTech: 'Check 「Offline Limit」 costs in 「Upgrades」, then 「Confirm Upgrade」.',
           // 用途：伊珞·面包配方暂不能解锁，之后接普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
-          breadLack: 'Huh? Looks like 「{name}」 can’t be unlocked right now.',
+          breadLack: 'Hmm… 「{name}」 is still locked.',
           // 用途：伊珞·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-          recipeNext: 'Still shy of 3 product recipes, eh?',
+          recipeNext: 'Still short of 3 product recipes?',
           // 用途：伊珞·分支品种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-          collectLocked: 'Hmm, {branch} varieties have to come from research.',
+          collectLocked: 'Hmm, no {branch} varieties yet.',
           // 用途：伊珞·分支加工配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-          processingLocked: 'Come to think of it, we’re still short a {branch} processing recipe.',
+          processingLocked: 'We lack a {branch} processing recipe.',
           // 用途：伊珞·多来源商品配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-          mixedLocked: 'We don’t have a multi-source product recipe on hand yet.',
+          mixedLocked: 'We lack a multi-source recipe.',
           // 用途：伊珞·该类无已解锁品种、不能购置，之后接研发引导分句｜上限：单句建议全角 18 以内（管理员气泡）
-          purchaseLocked: 'Without {what}, 「{purchase}」 won’t work just yet.',
+          purchaseLocked: 'We need {what} for 「{purchase}」.',
           // 用途：伊珞·首次经营改良高级研发点不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          firstTechPoints: 'Advanced Research Points only come from 「Sell Manor」. Once you’ve got some, tap 「Confirm Upgrade」 in 「Upgrades」.',
+          firstTechPoints: '「Sell Manor」 grants Advanced Research Points for 「Upgrades」.',
           // 用途：伊珞·代管时长高级研发点不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          delegationTechPoints: 'You’ll need 「Sell Manor」 for Advanced Research Points first—then pick 「Offline Limit」 in 「Upgrades」 and 「Confirm Upgrade」.',
+          delegationTechPoints: '「Sell Manor」 grants Advanced Research Points for 「Offline Limit」 in 「Upgrades」.',
           // 用途：伊珞·该任务目标已解锁，{place} 为生产页｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          researchDone: 'Oh, that one’s unlocked already! Go back to 「{place}」 and get it assigned.',
+          researchDone: 'Already unlocked? Return to 「{place}」 and assign it.',
           // 用途：伊珞·购置任务所需品种已解锁，{place} 为设施页，{purchase} 为购置按钮名｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          researchDonePurchase: 'Ah, the variety’s unlocked! Just head back to 「{place}」 and tap 「{purchase}」.',
+          researchDonePurchase: 'A new variety! Back to 「{place}」 for 「{purchase}」.',
         },
       },
       warehouse: {
         female: {
           // 用途：仓库管理员薇珀·首次出售｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          firstSale: 'Selling through me is easy—pick a count and hit 「Confirm Sale」! Or stock an order and 「Deliver」 it.',
+          firstSale: 'Tap 「Sell」, then 「Confirm Sale」. Order deliveries count too!',
           // 用途：薇珀·设置留存数量｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          reserveStock: 'Open any item, tap 「Keep in Stock」, type a number over 0, and hit 「Save」—your call how much to hold back!',
+          reserveStock: 'Open an item, set 「Keep in Stock」 above 0 and 「Save」!',
           // 用途：薇珀·任务卡送来赚金币，{place} 为回去的页面，{button} 为要按的按钮｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          earn: 'Short on Coins? Turn stock into cash! Pick a few to 「Sell」, then head back to 「{place}」 and hit 「{button}」.',
+          earn: '「Sell」 for Coins! Back to 「{place}」 for 「{button}」.',
           // 用途：薇珀·金币已够｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          earnDone: 'Click—checked the books, and you’ve got plenty! Zip back to 「{place}」 and tap 「{button}」.',
+          earnDone: 'Click! Enough Coins. Tap 「{button}」 in 「{place}」!',
         },
         male: {
           // 用途：仓库管理员米昂·首次出售｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          firstSale: 'Um, just tap 「Sell」 here, pick how many, and hit 「Confirm Sale」—or 「Deliver」 a stocked order!',
+          firstSale: 'Try 「Sell」, then 「Confirm Sale」. Order deliveries count too.',
           // 用途：米昂·设置留存数量｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          reserveStock: 'Open any item’s details, tap 「Keep in Stock」, enter a number above 0, and tap 「Save」 to set stock aside.',
+          reserveStock: 'Open an item, set 「Keep in Stock」 above 0, then 「Save」.',
           // 用途：米昂·任务卡送来赚金币｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          earn: 'Um, looks like we’re a bit short on Coins… pick a few items to 「Sell」, then go back to 「{place}」 for 「{button}」.',
+          earn: 'Um… 「Sell」 for Coins, then tap 「{button}」 in 「{place}」.',
           // 用途：米昂·金币已够｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          earnDone: 'Oh, I just counted—you’ve got enough Coins now! Head back to 「{place}」 and tap 「{button}」.',
+          earnDone: 'I counted… enough Coins! Tap 「{button}」 in 「{place}」.',
         },
       },
       estate: {
         female: {
           // 用途：庄园管理员瑟菈·图鉴20种｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          codex20: 'Let’s bring the Catalog up to 20 entries. Tap 「Research Once」 on Research, and every new draw is recorded.',
+          codex20: 'Aim for 20 entries. Try 「Research Once」 in 「Research」.',
           // 用途：瑟菈·出售庄园产值未达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          newFarmGate: 'Output value is still a little shy, so please keep producing. Once ready, review 「Sell Manor」 and tap 「Confirm Sale」.',
+          newFarmGate: 'Please keep producing until your total output value qualifies.',
           // 用途：瑟菈·出售庄园产值已达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          newFarm: 'We’re ready to hand over whenever you like. Please review the rewards and resets, then tap 「Sell Manor」 and 「Confirm Sale」.',
+          newFarm: 'Review gains and resets. Then 「Sell Manor」 and 「Confirm Sale」.',
           // 用途：瑟菈·主线未完成不能出售庄园｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          newFarmLocked: 'We can’t hand over just yet—please head back to 「Tasks」 and finish the starter line at your own pace.',
+          newFarmLocked: 'Please finish the main starter tasks in 「Tasks」 first.',
         },
         male: {
           // 用途：庄园管理员斐洛·图鉴20种｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          codex20: 'Hey, how many more for the Catalog? Tap 「Research Once」 on Research—every new draw counts toward 20!',
+          codex20: 'Let’s hit 20 entries! Try 「Research Once」 in 「Research」.',
           // 用途：斐洛·出售庄园产值未达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          newFarmGate: 'Whoa, not quite there yet! Keep producing a bit longer, then check 「Sell Manor」 and hit 「Confirm Sale」.',
+          newFarmGate: 'Let’s raise total output value before we talk sales!',
           // 用途：斐洛·出售庄园产值已达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          newFarm: 'So what’s the game plan for next run? Check rewards and resets, then tap 「Sell Manor」 and 「Confirm Sale」!',
+          newFarm: 'Check gains and resets. Ready? 「Sell Manor」, 「Confirm Sale」!',
           // 用途：斐洛·主线未完成不能出售庄园｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          newFarmLocked: 'Hey, eager to hand over already? Knock out the starter tasks in 「Tasks」 first, then we’ll talk!',
+          newFarmLocked: 'Hey, finish the main starter tasks in 「Tasks」 first!',
         },
       },
       orders: {
         female: {
           // 用途：订单管理员茜梨·首张订单待接受｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          firstOrder: 'Hey, quit staring at me and look at the orders! Tap 「Accept」 if you want one, then 「Deliver」 once stocked.',
+          firstOrder: 'Ready? 「Deliver Now」! Short? 「Accept」, stock up and 「Deliver」!',
           // 用途：茜梨·出单计时未启动｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          orderProduction: 'Standing at my counter won’t make goods appear out of thin air! Go make a retail product first, then come back.',
+          orderProduction: 'Go make a Workshop product first! Then check back.',
           // 用途：茜梨·等待下一单（无后续任务）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          orderWaiting: 'Next order’s {minutes} min away… aren’t your feet tired? Go sit down for a minute, honestly.',
+          orderWaiting: 'Don’t just wait here! Check again in {minutes} min.',
           // 用途：茜梨·等待下一单并接下一项任务引导｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          orderWaitingNext: 'Next order’s {minutes} min out—don’t just stand there! {next}',
+          orderWaitingNext: 'You’ve got {minutes} min. Go on! {next}',
           // 用途：茜梨·等待下一单，先说前往页面再接引导｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          orderWaitingGo: 'Next order’s {minutes} min out—don’t just stand around, go to 「{place}」! {next}',
+          orderWaitingGo: 'Check in {minutes} min! Go to 「{place}」 first. {next}',
           // 用途：茜梨·已接订单缺货｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          orderStock: 'Hmph, I already set your order aside! You still need {left} more {item}—don’t miscount this time!',
+          orderStock: 'I counted for you! Still short {left} 「{item}」. Got that?',
           // 用途：茜梨·有可交付订单｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          orderReady: 'I already counted ’em for you—every single one’s here! Well? Hit 「Deliver」 already!',
+          orderReady: 'I counted for you! Well? Tap 「Deliver」 already!',
         },
         male: {
           // 用途：订单管理员奥林·首张订单待接受｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          firstOrder: 'Take your time checking the count—tap 「Accept」 if it looks right, then 「Deliver」 once stocked.',
+          firstOrder: 'Ready? Tap 「Deliver Now」. Or 「Accept」, stock up, then 「Deliver」.',
         },
       },
       field: {
         female: {
           // 用途：农田管理员莉芙·首次换种（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          firstSwitch: 'We only have Wheat right now. Tap 「Research Once」 on Research to unlock 「Sugarcane」, then tap 「Switch Crop」 in Field.',
+          firstSwitch: 'Try 「Research」 for 「Sugarcane」, then 「Sow」 or 「Switch Crop」.',
         },
         male: {
           // 用途：农田管理员芮可·首次换种（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          firstSwitch: 'Can’t switch with no other seeds! Hit 「Research Once」 on Research for 「Sugarcane」, then 「Switch Crop」 in Field.',
+          firstSwitch: 'Get 「Sugarcane」 in 「Research」. 「Sow」 on bare land or 「Switch Crop」 on Wheat.',
         },
       },
       livestock: {
         female: {
           // 用途：米绒·畜牧品种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-          collectLocked: 'Let’s unlock a cute critter to raise first!',
+          collectLocked: 'We need a breed to raise!',
           // 用途：米绒·无牲畜品种、不能购买养殖场，之后接研发引导分句｜上限：单句建议全角 18 以内（管理员气泡）
-          purchaseLocked: 'No little guys to raise yet, so the pen has to wait!',
+          purchaseLocked: 'No breeds yet! The pen has to wait.',
         },
         male: {
           // 用途：塔珀·畜牧品种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-          collectLocked: 'Haven’t unlocked any breeds to raise yet.',
+          collectLocked: 'No breeds to raise yet.',
           // 用途：塔珀·无牲畜品种、不能购买养殖场，之后接研发引导分句｜上限：单句建议全角 18 以内（管理员气泡）
-          purchaseLocked: 'No breeds unlocked yet, so no rush on the pen.',
+          purchaseLocked: 'No pen till we unlock a breed.',
         },
       },
       fish: {
         female: {
           // 用途：缇澜·鱼种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-          collectLocked: 'Unlock a fish species first—leave the rest to me!',
+          collectLocked: 'We need a fish species first!',
           // 用途：缇澜·无鱼种、不能购买鱼塘，之后接研发引导分句｜上限：单句建议全角 18 以内（管理员气泡）
-          purchaseLocked: 'No fish to stock yet, so let’s hold off on the pond!',
+          purchaseLocked: 'The pond needs a fish species first!',
         },
         male: {
           // 用途：泊恩·鱼种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-          collectLocked: 'No fish species yet—waiting by the dock won’t summon ’em!',
+          collectLocked: 'No fish species yet, even if we call!',
           // 用途：泊恩·无鱼种、不能购买鱼塘，之后接研发引导分句｜上限：单句建议全角 18 以内（管理员气泡）
-          purchaseLocked: 'No fish yet—buying a pond now just raises fancy water, ha.',
+          purchaseLocked: 'No fish species yet. The pond can wait.',
         },
       },
       mine: {
         female: {
           // 用途：诺珥·矿种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-          collectLocked: '…We’ll need to unlock an ore type first.',
+          collectLocked: '…We need an ore type first.',
           // 用途：诺珥·无矿种、不能购买矿洞，之后接研发引导分句｜上限：单句建议全角 18 以内（管理员气泡）
-          purchaseLocked: '…We don’t have any ore types yet, so we can’t buy a mine.',
+          purchaseLocked: '…No mine until we unlock an ore type.',
         },
         male: {
           // 用途：赛穆·矿种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-          collectLocked: 'We’ve gotta research an ore type before we can dig.',
+          collectLocked: 'Unlock an ore type before digging.',
           // 用途：赛穆·无矿种、不能购买矿洞，之后接研发引导分句｜上限：单句建议全角 18 以内（管理员气泡）
-          purchaseLocked: 'No ore types unlocked yet, so a mine has to wait.',
+          purchaseLocked: 'A mine requires an ore type first.',
         },
       },
       processing: {
         // 用途：芮塔·分支加工配方未解锁，{branch} 为来源分类，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-        female: { processingLocked: 'We’re still missing a {branch} processing recipe!' },
+        female: { processingLocked: 'We need a {branch} processing recipe!' },
         // 用途：柯斐·分支加工配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-        male: { processingLocked: 'Let’s learn a {branch} processing recipe first.' },
+        male: { processingLocked: 'Let’s learn a {branch} processing recipe.' },
       },
       refining: {
         // 用途：塞菈·多来源商品配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-        female: { mixedLocked: 'We’ll need a recipe before crafting multi-source goods.' },
+        female: { mixedLocked: 'We need a multi-source recipe first.' },
         // 用途：诺铎·多来源商品配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-        male: { mixedLocked: 'Gotta learn a multi-source recipe first!' },
+        male: { mixedLocked: 'Learn a multi-source recipe first!' },
       },
     },
   },
@@ -927,9 +927,9 @@ export default {
     // 用途：机器人·任务页引导开头说明操作位置｜上限：前缀全角 8 以内；整段多行，单段建议全角 33 以内（管理员气泡）
     robot: 'Action site: 「{place}」. {text}',
     // 用途：女管理员·任务页引导开头说明去处｜上限：前缀全角 8 以内；整段多行，单段建议全角 33 以内（管理员气泡）
-    female: 'Head to 「{place}」 first! {text}',
+    female: 'Try 「{place}」! {text}',
     // 用途：男管理员·任务页引导开头说明去处｜上限：前缀全角 8 以内；整段多行，单段建议全角 33 以内（管理员气泡）
-    male: 'Let’s go to 「{place}」 first. {text}',
+    male: 'Open 「{place}」. {text}',
   },
   mixedProduct: {
     // 用途：复合商品任务引导开头标明任务标题（管理员气泡）｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -943,21 +943,21 @@ export default {
     robot: 'This slot type is at the target level. Go to the other type, then press 「Upgrade」 and 「Confirm Upgrade」.',
     tasks: {
       // 用途：露斐（及未专设台词的女管理员）·另一类工位升级提示｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      female: 'This slot type’s all leveled up—let’s switch to the other! Tap 「Upgrade」, then 「Confirm Upgrade」.',
+      female: 'Try the other slots! Tap 「Upgrade」, then 「Confirm Upgrade」.',
       // 用途：维诺（及未专设台词的男管理员）·另一类工位升级提示｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      male: 'This slot type’s already on target, so just the other left. Tap 「Upgrade」, check the quote, then 「Confirm Upgrade」.',
+      male: 'For the other type, tap 「Upgrade」 and 「Confirm Upgrade」.',
     },
     processing: {
       // 用途：芮塔·另一类工位升级提示｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      female: 'Materials Slots are all set—go bump up the other type! Tap 「Upgrade」 and 「Confirm Upgrade」, done!',
+      female: 'Switch to Workshop! Hit 「Upgrade」, then 「Confirm Upgrade」.',
       // 用途：柯斐·另一类工位升级提示｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      male: 'Materials Slots are already up to level—just the other type left. Tap 「Upgrade」, check the cost, then 「Confirm Upgrade」.',
+      male: 'In Materials we’re set. Try 「Upgrade」 and 「Confirm Upgrade」 in Workshop.',
     },
     refining: {
       // 用途：塞菈·另一类工位升级提示｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      female: 'Workshop Slots already hit the mark—just the other type left. Tap 「Upgrade」, check the cost, then 「Confirm Upgrade」.',
+      female: 'Try 「Upgrade」 and 「Confirm Upgrade」 in Materials Workshop.',
       // 用途：诺铎·另一类工位升级提示｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      male: 'Workshop Slots are solid—now it’s the other type’s turn! Hit 「Upgrade」, then 「Confirm Upgrade」.',
+      male: 'Now for Materials! Hit 「Upgrade」 and 「Confirm Upgrade」.',
     },
   },
   // 研究页「研究」页签与经营改良提示；qualityAll 在可研究多次时追加在 quality 之后，{name} 为经营改良名称。
@@ -972,19 +972,19 @@ export default {
     },
     female: {
       // 用途：芙缇·研究页签可研究｜上限：单句建议全角 22 以内（管理员气泡）
-      quality: 'Ooh, we’ve got enough Research Points! Hit 「Research Once」—wonder what we’ll get!',
+      quality: 'Ooh, enough points! Try 「Research Once」!',
       // 用途：芙缇·研究页签可研究多次时追加的分句｜上限：单句建议全角 14 以内（管理员气泡）
-      qualityAll: 'Can’t wait? Hit 「Research All」!',
+      qualityAll: 'More? Tap 「Research All」!',
       // 用途：芙缇·经营改良可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      tech: 'Ooh, 「{name}」 in 「Upgrades」 can level up again! Check the boost and hit 「Confirm Upgrade」!',
+      tech: 'Check 「{name}」 in 「Upgrades」, then 「Confirm Upgrade」!',
     },
     male: {
       // 用途：伊珞·研究页签可研究｜上限：单句建议全角 22 以内（管理员气泡）
-      quality: 'Hmm, enough Research Points for a draw—go ahead and tap 「Research Once」.',
+      quality: 'Enough Research Points. Try 「Research Once」.',
       // 用途：伊珞·研究页签可研究多次时追加的分句｜上限：单句建议全角 14 以内（管理员气泡）
-      qualityAll: 'Or tap 「Research All」 to spend the lot.',
+      qualityAll: 'Or try 「Research All」.',
       // 用途：伊珞·经营改良可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      tech: 'Ah, 「{name}」 in 「Upgrades」 is ready to upgrade. Check the numbers and tap 「Confirm Upgrade」.',
+      tech: 'Check 「{name}」 costs in 「Upgrades」, then 「Confirm Upgrade」.',
     },
   },
   // 庄园管理员在角色管理、成就、统计、出售庄园历史、图鉴、出售庄园、设置页的页面介绍。
@@ -1007,35 +1007,35 @@ export default {
     },
     female: {
       // 用途：女管理员·成就页介绍（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      achievements: "Every milestone along your journey is kept right here—one glance shows your next goal!",
+      achievements: "Here are your milestones! Which one shall we aim for?",
       // 用途：瑟菈·角色管理页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      managers: 'Everyone’s affinity and wishes are right here—give gifts or switch characters anytime, and get to know the team at your own pace.',
+      managers: 'See affinity and wishes, give gifts or switch characters.',
       // 用途：瑟菈·统计页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      statistics: 'Check your production status, inventory value, and lifetime income here—you’ll spot what needs care right away.',
+      statistics: 'Here’s production status, inventory value and lifetime income.',
       // 用途：瑟菈·出售庄园历史页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      saleHistory: 'I’ve kept a neat log of every Manor sale right here, along with its date and output value.',
+      saleHistory: 'I’ve noted each sale’s date and output value for you.',
       // 用途：瑟菈·图鉴页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      codex: 'Look up any item’s materials, sources, and uses here—and tap locked entries to check their research requirements.',
+      codex: 'Find materials, sources and uses. Tap locked items for research requirements.',
       // 用途：瑟菈·出售庄园页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      farmSale: 'Before handing over, please check your expected Advanced Research Points and next run’s setup—take your time deciding.',
+      farmSale: 'Check expected Advanced Research Points and next run’s setup.',
       // 用途：瑟菈·设置页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      settings: 'Your sound and save data settings live right here—tweak things however feels best for you.',
+      settings: 'You can adjust sound or manage your save data here.',
     },
     male: {
       // 用途：男管理员·成就页介绍（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      achievements: "Hey, here’s your hall of fame! See what’s left, pick one, and go knock it out!",
+      achievements: "Look how far you’ve come! Which goal’s next?",
       // 用途：斐洛·角色管理页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      managers: 'Hey, who do you wanna meet first? Check affinity and wishes, hand out gifts, or switch characters right here!',
+      managers: 'Check affinity and wishes, give gifts or switch characters!',
       // 用途：斐洛·统计页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      statistics: 'Look—production status, inventory value, and lifetime income are all right here! Where should we push harder?',
+      statistics: 'See production status, inventory value and lifetime income!',
       // 用途：斐洛·出售庄园历史页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      saleHistory: 'Flipping through the old ledgers? Every sale’s date and output value are right here—see how well we did!',
+      saleHistory: 'Old deals? Here’s each sale’s date and output value!',
       // 用途：斐洛·图鉴页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      codex: 'Check this before crafting—materials, sources, and uses are all listed, plus research requirements on locked entries!',
+      codex: 'Check materials, sources and uses! Tap locked items for research requirements.',
       // 用途：斐洛·出售庄园页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      farmSale: 'Got plans for next run? Check your expected Advanced Research Points and next run’s setup, then let’s talk it over!',
+      farmSale: 'Let’s see projected Advanced Research Points and next run’s setup!',
       // 用途：斐洛·设置页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      settings: 'Adjust your sound right here, or import and export your save data whenever you need!',
+      settings: 'Tweak your sound or move your save data right here!',
     },
   },
   // 用途：页面介绍中额外标红的关键词，须与对应介绍正文中的写法一致（未出现的词不显示）｜上限：每项全角 6／半角 12
@@ -1053,27 +1053,27 @@ export default {
   context: {
     field: {
       // 用途：莉芙·空田提示｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      female: 'Nothing planted in {slot} yet. Tap 「{button}」, pick a crop, and let’s watch it grow.',
+      female: '{slot} is bare. Tap 「{button}」 and choose a crop.',
       // 用途：芮可·空田提示｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      male: '{slot} is sitting empty—shame to waste good soil! Tap 「{button}」 and get some seeds in.',
+      male: 'Don’t waste {slot}! Hit 「{button}」 and pick a crop.',
     },
     livestock: {
       // 用途：米绒·空栏提示｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      female: 'No little guys in {slot} yet! Tap 「{button}」 and pick out a favorite!',
+      female: '{slot} is empty! Tap 「{button}」 and pick a favorite breed!',
       // 用途：塔珀·空栏提示｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      male: '{slot} has plenty of room to spare. Tap 「{button}」 and pick a nice breed.',
+      male: '{slot} is open. Tap 「{button}」 and choose a breed.',
     },
     fish: {
       // 用途：缇澜·空塘提示｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      female: '{slot} is still open—leave this pond to me too! Tap 「{button}」 and pick a fish!',
+      female: 'Tap 「{button}」 at {slot}, pick a fish and leave it to me!',
       // 用途：泊恩·空塘提示｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      male: 'Hey, {slot} is all prepped, but the fish haven’t clocked in yet! Tap 「{button}」 and pick one.',
+      male: '{slot} is waiting for fish! Pick one via 「{button}」.',
     },
     mine: {
       // 用途：诺珥·空矿洞提示｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      female: '{slot} isn’t assigned yet… tap 「{button}」 and pick an ore.',
+      female: '…Pick an ore via 「{button}」 at {slot}.',
       // 用途：赛穆·空矿洞提示｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      male: 'No ore lined up in {slot} yet. Tap 「{button}」, pick one, and we’ll get digging.',
+      male: '{slot} needs ore. Tap 「{button}」 and choose a type.',
     },
   },
   // 产线详情横幅的本线提示：详情只指当前这一条产线，句中不写序号。{button} 为排产按钮，{item} 为缺少的物品名。
@@ -1082,69 +1082,69 @@ export default {
       // 用途：机器人·产线详情·本线空置待排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
       empty: 'Current line unassigned. Press 「{button}」 and select a variety.',
       // 用途：机器人·产线详情·本线工位缺料｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      missing: 'Current line needs 「{item}」. Use 「View Source」. The batch starts when supplied.',
+      missing: 'Line lacks 「{item}」. Press 「View Source」.',
       // 用途：机器人·产线详情·本线工位未选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
       idle: 'Current line idle. Press 「Choose Recipe」 to assign production.',
     },
     context: {
       field: {
         // 用途：莉芙·产线详情·这块田空置｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        female: 'Nothing planted in this field yet. Tap 「{button}」, pick a crop, and let’s watch it grow.',
+        female: 'This field’s bare. Tap 「{button}」 and choose a crop.',
         // 用途：芮可·产线详情·这块田空置｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        male: 'This field is sitting empty—shame to waste good soil! Tap 「{button}」 and get some seeds in.',
+        male: 'Don’t waste good soil! Hit 「{button}」 and pick a crop.',
       },
       livestock: {
         // 用途：米绒·产线详情·这个养殖场空置｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        female: 'No little guys in this pen yet! Tap 「{button}」 and pick out a favorite!',
+        female: 'This pen’s open! Tap 「{button}」 and pick a breed!',
         // 用途：塔珀·产线详情·这个养殖场空置｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        male: 'This pen has plenty of room to spare. Tap 「{button}」 and pick a nice breed.',
+        male: 'This pen’s open. Tap 「{button}」 and pick a breed.',
       },
       fish: {
         // 用途：缇澜·产线详情·这口鱼塘空置｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        female: 'This fishery is still open—leave this pond to me too! Tap 「{button}」 and pick a fish!',
+        female: 'Tap 「{button}」 in this empty pond and pick a fish! I’m on it!',
         // 用途：泊恩·产线详情·这口鱼塘空置｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        male: 'Hey, this fishery is all prepped, but the fish haven’t clocked in yet! Tap 「{button}」 and pick one.',
+        male: 'The fish haven’t clocked in! Tap 「{button}」 and pick one.',
       },
       mine: {
         // 用途：诺珥·产线详情·这座矿洞空置｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        female: 'This mine isn’t assigned yet… tap 「{button}」 and pick an ore.',
+        female: '…The mine’s empty. Tap 「{button}」 and pick an ore.',
         // 用途：赛穆·产线详情·这座矿洞空置｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        male: 'No ore lined up in this mine yet. Tap 「{button}」, pick one, and we’ll get digging.',
+        male: 'No ore chosen. Tap 「{button}」 and select a type.',
       },
     },
     processing: {
       female: {
         // 用途：芮塔·产线详情·这个料坊位缺料｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        missing: 'This materials slot is out of 「{item}」—batch is stalled! Hit 「View Source」 to restock and get moving.',
+        missing: 'We need 「{item}」! Hit 「View Source」 to find it.',
         // 用途：芮塔·产线详情·这个料坊位未选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        idle: 'This materials slot is just sitting there! Hit 「Choose Recipe」 and pick something—no idle benches!',
+        idle: 'This slot’s free! Hit 「Choose Recipe」 and let’s go!',
       },
       male: {
         // 用途：柯斐·产线详情·这个料坊位缺料｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        missing: 'This materials slot is still short on 「{item}」. Tap 「View Source」 to check where it’s made—this batch starts once stocked.',
+        missing: 'Still short of 「{item}」. Try 「View Source」 for ideas.',
         // 用途：柯斐·产线详情·这个料坊位未选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        idle: 'What should we make in this materials slot? Tap 「Choose Recipe」 first, and we’ll gather materials step by step.',
+        idle: 'What shall we make? Let’s start with 「Choose Recipe」.',
       },
     },
     refining: {
       female: {
         // 用途：塞菈·产线详情·这个工房位缺料｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        missing: 'This workshop slot is still missing 「{item}」. Tap 「View Source」 to top it off, and the batch starts right away.',
+        missing: 'We need 「{item}」. Check 「View Source」 before stocking up.',
         // 用途：塞菈·产线详情·这个工房位未选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        idle: 'The bench at this workshop slot is clear—let’s decide what to make. Tap 「Choose Recipe」 and pick one.',
+        idle: 'The bench is clear. Tap 「Choose Recipe」 and pick one.',
       },
       male: {
         // 用途：诺铎·产线详情·这个工房位缺料｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        missing: 'This workshop slot is still short on 「{item}」! Tap 「View Source」 to round it up, and we’re off the second it lands!',
+        missing: 'Find 「{item}」 via 「View Source」 and we’ll get cracking!',
         // 用途：诺铎·产线详情·这个工房位未选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        idle: 'What craft are we tackling? This workshop slot is wide open—tap 「Choose Recipe」 and pick your project.',
+        idle: 'What’ll you make? Hit 「Choose Recipe」 to get started!',
       },
     },
   },
   // 夜班代工机器人在各角色页面的情境提示。
   robotCharacter: {
     // 用途：机器人·尚无田地／养殖场／鱼塘／矿洞时的购置提示，{purchase} 为购置按钮名｜上限：多行，单段建议全角 33 以内（管理员气泡）
-    purchase: 'Select 「{purchase}」, review the cost, then press 「Confirm Purchase」.',
+    purchase: 'Press 「{purchase}」, then 「Pick a spot」 and 「Place」.',
     // 用途：机器人·尚无养殖场／鱼塘／矿洞且该类无已解锁品种时的提示，{what} 为解锁对象类别（见 research.targets）｜上限：多行，单段建议全角 33 以内（管理员气泡）
     purchaseLocked: 'No available {what} detected. Go to the Research page and press 「Research Once」 several times for a chance to unlock some.',
     // 用途：机器人·仓库页某物品今日售价下调，{name} 为物品名｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -1161,7 +1161,7 @@ export default {
       // 用途：机器人·订单中心有可交付订单｜上限：多行，单段建议全角 33 以内（管理员气泡）
       ready: 'An order is ready. Open it and press 「Deliver」.',
       // 用途：机器人·订单中心有待接受订单｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      pending: 'New order pending. Review quantity and pay, then press 「Accept」.',
+      pending: 'Order pending. If stocked, press 「Deliver Now」. Otherwise press 「Accept」.',
       // 用途：机器人·订单中心无订单｜上限：多行，单段建议全角 33 以内（管理员气泡）
       none: 'No current orders. New orders will appear here.',
     },
@@ -1173,44 +1173,44 @@ export default {
       // 用途：露斐·下一项任务提示，{name} 为任务名｜上限：多行，单段建议全角 33 以内（管理员气泡）
       female: { next: 'Up next is 「{name}」—let’s knock it out before moving on!' },
       // 用途：维诺·下一项任务提示｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      male: { next: 'Alright, next up is 「{name}」. Let’s check the details before diving in.' },
+      male: { next: 'Next is 「{name}」. Let’s check the details first.' },
     },
     estate: {
       // 用途：瑟菈·出售庄园提示｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      female: { farmSale: 'Thinking of handing over? Open 「Sell Manor」 to see your expected Advanced Research Points and plan your next run first.' },
+      female: { farmSale: 'See expected Advanced Research Points under 「Sell Manor」.' },
       // 用途：斐洛·出售庄园提示｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      male: { farmSale: 'Hey, ready to start a fresh run? Check your Advanced Research Points in 「Sell Manor」—and call me before you decide!' },
+      male: { farmSale: 'New run? Let’s check Advanced Research Points in 「Sell Manor」!' },
     },
     livestock: {
       female: {
         // 用途：米绒·有空栏｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        empty: 'Ooh, plenty of room in this pen! Tap 「Raise」 and pick an animal to move in!',
+        empty: 'Empty pen! Tap 「Raise」 and pick an animal you like!',
         // 用途：米绒·尚无养殖场｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        none: 'Let’s add a pen first! Tap 「Buy Pen」, then 「Confirm Purchase」, and we can welcome some critters!',
+        none: 'Let’s add a pen! Tap 「Buy Pen」, 「Pick a spot」, then 「Place」!',
         // 用途：米绒·尚无养殖场且无牲畜品种｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'No little guys to raise yet! Try researching a few times on the Research page to unlock animal breeds!',
+        locked: 'No breeds yet! Try Research to unlock animal breeds!',
       },
       male: {
         // 用途：塔珀·有空栏｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        empty: 'This pen’s wide open—plenty of room! Tap 「Raise」 and pick the right animal.',
+        empty: 'Empty pen? Tap 「Raise」 to find the right animal.',
         // 用途：塔珀·尚无养殖场｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        none: 'Build an animal pen so our critters have a comfy spot. Tap 「Buy Pen」, then 「Confirm Purchase」 if the price feels right.',
+        none: 'Build an animal pen via 「Buy Pen」, 「Pick a spot」 and 「Place」.',
         // 用途：塔珀·尚无养殖场且无牲畜品种｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'Haven’t unlocked any breeds yet. Try researching a few times on the Research page for a chance at animal breeds.',
+        locked: 'No breeds yet. Try Research to unlock animal breeds.',
       },
     },
     field: {
       female: {
         // 用途：莉芙·有空田｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        empty: 'This field’s still bare. Tap 「Sow」 to sow the seeds, and let’s watch ’em grow.',
+        empty: 'Tap 「Sow」 to sow the seeds. Let’s watch them grow.',
         // 用途：莉芙·尚无田地｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        none: 'Let’s add a field first. Tap 「Buy Land」, check the cost, then 「Confirm Purchase」.',
+        none: 'Let’s add a field. Tap 「Buy Land」, 「Pick a spot」, then 「Place」.',
       },
       male: {
         // 用途：芮可·有空田｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        empty: 'Shame leaving good soil idle! Tap 「Sow」 and get some seeds in the ground.',
+        empty: 'Tap 「Sow」! Get those seeds in the ground.',
         // 用途：芮可·尚无田地｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        none: 'Can’t plant without dirt! Tap 「Buy Land」, check the price, then hit 「Confirm Purchase」.',
+        none: 'Need land? Hit 「Buy Land」, 「Pick a spot」, then 「Place」.',
       },
     },
     mine: {
@@ -1218,115 +1218,115 @@ export default {
         // 用途：诺珥·有空矿洞｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: '…The mine’s still empty. Tap 「Mine」 and pick an ore.',
         // 用途：诺珥·尚无矿洞｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        none: '…Let’s buy a mine first. Tap 「Buy Mine」, then 「Confirm Purchase」.',
+        none: '…To buy a mine, tap 「Buy Mine」, 「Pick a spot」 and 「Place」.',
         // 用途：诺珥·尚无矿洞且无矿种｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: '…We don’t have any ore types yet. Try researching a few times on the Research page.',
+        locked: '…No ore types yet. Try Research to unlock one.',
       },
       male: {
         // 用途：赛穆·有空矿洞｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        empty: 'Mine’s all prepped—just needs an ore type. Tap 「Mine」 and pick one off the list.',
+        empty: 'Choose an ore type. Tap 「Mine」 and check the list.',
         // 用途：赛穆·尚无矿洞｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        none: 'Gotta get a mine ready before heading down. Tap 「Buy Mine」, check the cost, then 「Confirm Purchase」.',
+        none: 'To get a mine ready, tap 「Buy Mine」, 「Pick a spot」 and 「Place」.',
         // 用途：赛穆·尚无矿洞且无矿种｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'Can’t buy a mine without an ore type yet. Research a few times on the Research page for a chance to unlock one.',
+        locked: 'Need an ore type to buy a mine. Try 「Research」.',
       },
     },
     fish: {
       female: {
         // 用途：缇澜·有空塘｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        empty: 'Leave this pond to me! Hit 「Raise」 to pick a fish, and let’s get swimming!',
+        empty: 'Leave it to me! Hit 「Raise」 to pick a fish!',
         // 用途：缇澜·尚无鱼塘｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        none: 'Wanna raise fish? Let’s add a pond first! Tap 「Buy Fishery」, then 「Confirm Purchase」—go!',
+        none: 'Let’s add a pond! 「Buy Fishery」, 「Pick a spot」, 「Place」!',
         // 用途：缇澜·尚无鱼塘且无鱼种｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'No fish to raise yet! Research a few times on Research for a chance to unlock one—then leave it to me!',
+        locked: 'No fish yet! Try 「Research」 and leave the rest to me!',
       },
       male: {
         // 用途：泊恩·有空塘｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        empty: 'Pond’s all ready, just waiting on the fish! Tap 「Raise」 and pick a fish species.',
+        empty: 'Hey, the pond’s ready! Tap 「Raise」 and pick a fish species.',
         // 用途：泊恩·尚无鱼塘｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        none: 'Build a pond first—can’t raise fish in thin air, ha. Tap 「Buy Fishery」, then 「Confirm Purchase」.',
+        none: 'Build a pond via 「Buy Fishery」, 「Pick a spot」 and 「Place」.',
         // 用途：泊恩·尚无鱼塘且无鱼种｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'No fish yet—a pond now would just raise water! Research a few times on the Research page to unlock some.',
+        locked: 'A pond can wait. Try 「Research」 to unlock a fish species.',
       },
     },
     processing: {
       female: {
         // 用途：芮塔·工位缺料，{name} 为材料名｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        missing: 'We’re out of 「{name}」! Hit 「View Source」 to restock—we’ll fire right up once it’s in!',
+        missing: 'Find 「{name}」 via 「View Source」 so we can start!',
         // 用途：芮塔·工位闲置｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        idle: 'This slot’s sitting idle! Hit 「Choose Recipe」 and pick something—chop-chop!',
+        idle: 'This slot’s idle! Hit 「Choose Recipe」 and get moving!',
       },
       male: {
         // 用途：柯斐·工位缺料｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        missing: 'This batch still needs 「{name}」. Tap 「View Source」 to see where it’s from—it’ll start right up once stocked.',
+        missing: 'We need 「{name}」. Tap 「View Source」 to see where to look.',
         // 用途：柯斐·工位闲置｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        idle: 'Let’s pick a recipe first. Tap 「Choose Recipe」, and we’ll take it step by step.',
+        idle: 'Let’s start with 「Choose Recipe」. One step at a time.',
       },
     },
     refining: {
       female: {
         // 用途：塞菈·工位缺料｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        missing: 'We’re still missing 「{name}」. Tap 「View Source」 to top it off, and the batch starts right away.',
+        missing: 'We lack 「{name}」. Check 「View Source」 before stocking up.',
         // 用途：塞菈·工位闲置｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        idle: 'This workshop slot’s clear. Tap 「Choose Recipe」 to pick a product, then keep the materials tidy.',
+        idle: 'Tap 「Choose Recipe」, then gather the materials.',
       },
       male: {
         // 用途：诺铎·工位缺料｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        missing: 'Recipe’s short on 「{name}」! Tap 「View Source」 to round it up, and we’re rolling the second it lands!',
+        missing: 'Need 「{name}」? Hit 「View Source」 and find some!',
         // 用途：诺铎·工位闲置｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        idle: 'What craft do you wanna pick up? Tap 「Choose Recipe」 and I’ll start you off right!',
+        idle: 'Want to learn a craft? Start with 「Choose Recipe」!',
       },
     },
     warehouse: {
       female: {
         // 用途：薇珀·物品今日售价下跌，{name} 为物品名｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        down: 'Oof, 「{name}」 dipped today. Still wanna sell? Tap 「Sell」 and eyeball the numbers yourself!',
+        down: '「{name}」 fell today. Tap 「Sell」 to check the total.',
         // 用途：薇珀·物品今日售价上涨｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        up: 'Ha, 「{name}」 is up today! Ready to cash in? Tap 「Sell」—your call how much to move!',
+        up: 'Ha, 「{name}」 is up! Tap 「Sell」 and pick how many.',
       },
       male: {
         // 用途：米昂·物品今日售价下跌｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        down: 'Um, 「{name}」 is running a bit low today… if you’d like to sell, tap 「Sell」 to check the total.',
+        down: 'Um… 「{name}」 fell in price. Tap 「Sell」 for the total.',
         // 用途：米昂·物品今日售价上涨｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        up: 'Oh, 「{name}」 went up today—I just double-checked! Tap 「Sell」 anytime if you want to move some.',
+        up: 'Oh, 「{name}」 rose in price! Tap 「Sell」 if you like.',
       },
     },
     research: {
       // 用途：芙缇·配方图谱页签上提示普通研发点够研究｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      female: { ready: 'Ooh, enough Research Points! Head to 「Research」 and hit 「Research Once」—maybe a brand-new recipe!' },
+      female: { ready: 'Enough Research Points! Try 「Research Once」 in 「Research」!' },
       // 用途：伊珞·配方图谱页签上提示普通研发点够研究｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      male: { ready: 'Hmm, enough Research Points for a draw. Head over to 「Research」 and tap 「Research Once」.' },
+      male: { ready: 'Hmm… try 「Research Once」 in 「Research」. We have the points.' },
     },
     merchant: {
       // 用途：赛琳·买卖未开放（买入／卖出页签）｜上限：多行，单段建议全角 33 以内（管理员气泡）
       female: {
-        closed: "Hey, trading isn’t open just yet! Check what’s missing under 「Trading Requirements」, then let’s deal!",
+        closed: "Can’t trade yet? Check 「Trading Requirements」 first!",
         // 用途：赛琳·远征页签未开放（指向「远征条件」卡）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        expedition: "Caravan’s not quite ready! Check what’s missing under 「Expedition Requirements」, and we’ll roll right out!",
+        expedition: "Check 「Expedition Requirements」! Make 10 kinds of raw or intermediate goods this run.",
       },
       // 用途：洛缇·买卖未开放（买入／卖出页签）｜上限：多行，单段建议全角 33 以内（管理员气泡）
       male: {
-        closed: "Trading’s not open yet, so browse easy—no rush. Check 「Trading Requirements」 below and swing back once you’re set.",
+        closed: "Can’t trade yet. Check 「Trading Requirements」, no rush.",
         // 用途：洛缇·远征页签未开放（指向「远征条件」卡）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        expedition: "Caravan’s not quite ready—can’t rush the road, ha. Check 「Expedition Requirements」 below and we’ll roll once set.",
+        expedition: "Ready to set out? See what’s missing in 「Expedition Requirements」.",
       },
     },
     orders: {
       female: {
         // 用途：茜梨·有可交付订单｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        ready: 'I already counted your order—not one short! Well? Quit standing there and hit 「Deliver」!',
+        ready: 'I counted for you! All set, so hit 「Deliver」 already!',
         // 用途：茜梨·有待接受订单｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        pending: 'New order’s right here! Check the count and tap 「Accept」 if you want it—and stop staring at me!',
+        pending: 'New order! Stocked? 「Deliver Now」! Short? 「Accept」 first!',
         // 用途：茜梨·无订单｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        none: 'No orders right now. Don’t just loiter at my counter—new ones will pop up here soon enough.',
+        none: 'No orders yet. Come back when the next one arrives!',
       },
       male: {
         // 用途：奥林·有可交付订单｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        ready: 'This order’s all stocked! Tap 「Deliver」 to make good on our promise.',
+        ready: 'Stock’s ready. Tap 「Deliver」 to keep our promise.',
         // 用途：奥林·有待接受订单｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        pending: 'A new request is waiting for your word. Take your time checking the count and pay, then tap 「Accept」.',
+        pending: 'Check quantity. Ready? 「Deliver Now」. If short, tap 「Accept」.',
         // 用途：奥林·无订单｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        none: 'No new requests just yet. No rush—they’ll show up right here when they come in.',
+        none: 'No orders yet. New ones will appear here.',
       },
     },
   },

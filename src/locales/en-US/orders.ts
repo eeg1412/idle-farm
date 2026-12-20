@@ -263,9 +263,9 @@ export default {
   help: {
     standardTime: {
       // 用途：「标准完成时间」行「？」由订单管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
-      female: "Hmph—that’s how long it takes if every Workshop Slot makes this with full supplies. Stock up first, okay?",
+      female: "Hey, no deadline here! It’s the full order at top speed across all Workshop Slots, ignoring stock and prep time.",
       // 用途：同上（男）｜上限：每行全角 17／半角 32，最多 4 行
-      male: "That’s how long it takes with every Workshop Slot on this order. It doesn’t count materials, so leave extra time to stock up.",
+      male: "Allow this long for all Workshop Slots at full speed to make the whole order, before counting stock or material prep.",
     },
   },
 };

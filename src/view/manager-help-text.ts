@@ -1,4 +1,4 @@
-import { t } from '../i18n/index.ts';
+import { localeTypography, t } from '../i18n/index.ts';
 import { pageLabel } from '../i18n/nav-text.ts';
 
 // Help copy is separate from the world queries: these functions only describe facts supplied by the caller.
@@ -6,6 +6,11 @@ import { pageLabel } from '../i18n/nav-text.ts';
 // so the fallbacks stay the same in every language.
 const say = (female, male) => ({ female, male });
 const slot = (d) => t('help.format.slot', { index: d.index, place: d.place });
+
+function joinSentences(first, second) {
+  const separator = localeTypography().lineBreak === 'word' ? ' ' : '';
+  return [first.trim(), second.trim()].filter(Boolean).join(separator);
+}
 
 // Production entries per voice; a type missing from a voice falls back as productionHelpCopy describes.
 const workshopTypes = ['buy', 'funds', 'upgradeFunds', 'empty', 'locked', 'running', 'ready', 'missing', 'idle', 'upgrade', 'upgradeReady'];
@@ -44,17 +49,14 @@ export function productionHelpCopy(speaker, type, details) {
 
 // Research guidance pieces. d.what: the kind of item research draws may unlock (help.research.targets);
 // draws are random, so no single item is named. d.points: basic research points are short of one draw.
-// mode 'here' (research page), 'go' (after a destination prefix) or 'away' (other pages).
-function researchGuide(d, male, mode) {
-  return t('help.research.' + (male ? 'male' : 'female') + '.' + mode, { what: d.what }) + researchLack(d, male);
-}
-function researchLack(d, male) {
-  return d.points ? t('help.research.' + (male ? 'male' : 'female') + '.lack') : '';
+function researchLack(voice) {
+  return t('help.research.' + voice + (voice === 'robot' ? '.points' : '.lack'));
 }
 
-function robotResearchGuide(d, page) {
-  const points = d.points ? t('help.research.robot.points') : '';
-  return t('help.research.robot.' + (page === '研究' ? 'here' : 'away'), { what: d.what }) + points;
+// mode 'here' (research page), 'go' (after a destination prefix) or 'away' (other pages).
+function researchGuide(d, voice, mode) {
+  if (d.points) return researchLack(voice);
+  return t('help.research.' + voice + '.' + mode, { what: d.what });
 }
 
 // Task guidance. Entries per voice; specialized role tables fall back to the voice's general table.
@@ -94,22 +96,32 @@ function orderWaitingKey(base, d) {
 
 export function taskHelpCopy(speaker, type, details: any = {}) {
   const voice = helpVoice(speaker);
+  // The full codex line directs a draw. Keep its target via the task context
+  // template when the player must earn points first.
+  if (type === 'codex20' && details.points) {
+    return mixedProductContext(details.task, researchLack(voice.role === 'robot' ? 'robot' : voice.gender));
+  }
   if (voice.role === 'robot') {
     if (!robotTaskTypes.includes(type)) return undefined;
     const base = 'help.tasks.robot.';
     if (type === 'orderWaiting') return t(orderWaitingKey(base, details), taskParams(details));
-    if (type === 'breadLack') return t(base + type, details) + (details.points ? t(base + 'breadLackPoints') : '');
-    if (lockedTypes.has(type)) return t(base + type, details) + robotResearchGuide(details, speaker.page);
+    if (type === 'breadLack') return joinSentences(t(base + type, details), details.points ? t(base + 'breadLackPoints') : '');
+    if (lockedTypes.has(type)) {
+      const mode = speaker.page === '研究' ? 'here' : 'away';
+      return joinSentences(t(base + type, details), researchGuide(details, 'robot', mode));
+    }
     return t(base + type, taskParams(details));
   }
   const specialized = roleTaskTypes[voice.role]?.[voice.gender]?.includes(type);
   if (!specialized && !generalTaskTypes.includes(type)) return undefined;
   const base = specialized ? 'help.tasks.roles.' + voice.role + '.' + voice.gender + '.' : 'help.tasks.' + voice.gender + '.';
-  const male = voice.gender === 'male';
   if (type === 'orderWaiting') return t(orderWaitingKey(base, details), taskParams(details));
-  if (type === 'breadLack') return t(base + type, details) + researchLack(details, male);
+  if (type === 'breadLack') {
+    return joinSentences(t(base + type, details), details.points ? researchLack(voice.gender) : '');
+  }
   if (lockedTypes.has(type)) {
-    return t(base + type, details) + researchGuide(details, male, specialized ? researchModes[voice.role] : 'go');
+    const mode = specialized ? researchModes[voice.role] : 'go';
+    return joinSentences(t(base + type, details), researchGuide(details, voice.gender, mode));
   }
   return t(base + type, taskParams(details));
 }
@@ -138,7 +150,7 @@ export function otherStationCopy(speaker) {
 export function researchHelpCopy(speaker, type, details: any = {}) {
   const voice = speaker.role === 'robot' ? 'robot' : helpVoice(speaker, 'research').gender;
   const base = 'help.researchHelp.' + voice + '.';
-  if (type === 'quality') return t(base + 'quality') + (details.all ? t(base + 'qualityAll') : '');
+  if (type === 'quality') return joinSentences(t(base + 'quality'), details.all ? t(base + 'qualityAll') : '');
   return t(base + 'tech', { name: details.name });
 }
 

@@ -145,9 +145,9 @@ export default {
       hint: 'Tezgâhlar yalnız fazlasını kullanır; satış ve teslim serbest.',
       help: {
         // 用途：留存数量弹窗「？」由当前页面管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
-        female: 'Diyelim 100 buğday ayırdın; tezgâhlar yalnız fazlasını alır, o 100’ü satışa ya da siparişe kalır. Ayırmayacaksan 0 yaz.',
+        female: '100 buğday ayırırsan tezgâhlar sadece fazlasını kullanır. O 100’ü satabilir ya da teslim edebilirsin. Ayırmayacaksan 0 yaz!',
         // 用途：同上（男）｜上限：每行全角 17／半角 32，最多 4 行
-        male: 'Şey, ayırdığın miktara tezgâhlar dokunmaz. Mesela 100 buğday ayırırsan satış ya da sipariş için kalır; 0 yazarsan ayrılmaz.',
+        male: 'Tezgâhlar ayırdığın 100 buğdaya dokunmaz, fazlasını kullanır. O 100’ü satabilir ya da teslim edebilirsin. 0 yazarsan pay kalkar.',
       },
       // 用途：留存数量弹窗行名（行名区约 140px，16px 字）｜上限：全角 8／半角 15
       inventory: 'Mevcut Stok',

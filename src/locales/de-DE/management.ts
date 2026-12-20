@@ -145,9 +145,9 @@ export default {
       hint: 'Werkstätten nutzen nur den Überschuss; Verkauf und Aufträge frei.',
       help: {
         // 用途：留存数量弹窗「？」由当前页面管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
-        female: 'Bei 100 Weizen nehmen Werkstätten nur den Rest – die 100 bleiben für Verkauf und Aufträge. Und 0 heißt eben nichts.',
+        female: 'Bei 100 Weizen verarbeiten wir nur den Überschuss. Die 100 kannst du verkaufen oder liefern. Mit 0 löst du die Reserve auf.',
         // 用途：同上（男）｜上限：每行全角 17／半角 32，最多 4 行
-        male: 'Werkstätten nutzen dann nur, was darüber liegt. Mit 100 Weizen bleiben 100 für Verkauf oder Aufträge, bei 0 eben nichts.',
+        male: 'Wir verarbeiten nur den Überschuss. So bleiben etwa 100 Weizen zum Verkaufen oder Liefern. Bei 0 entfällt die Reserve.',
       },
       // 用途：留存数量弹窗行名（行名区约 140px，16px 字）｜上限：全角 8／半角 15
       inventory: 'Lagerbestand',

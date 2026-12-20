@@ -7,6 +7,7 @@ import { t } from '../i18n/index.ts';
 import { itemName, itemSubject } from '../i18n/game-text.ts';
 import { pageLabel } from '../i18n/nav-text.ts';
 import { managerPages } from './manager-page.ts';
+import { firstSwitchTarget, firstUnlocked } from './manager-help.ts';
 
 // Deep-button guide chains built from the action templates of the play guide
 // (docs/tasks/2026-12-17-guided-play.md §5). Lessons and the task cards' 「前往」 share them.
@@ -21,7 +22,6 @@ import { managerPages } from './manager-page.ts';
 // closing line once the draw result dialog closes.
 
 const isMixedProduct = (item) => item?.kind.startsWith('P') && item.sources.length >= 2;
-const itemIds = Object.keys(catalog.items);
 
 // Production tasks: [facility or station kind, fixed target or predicate over catalog items].
 const productionTasks = {
@@ -185,15 +185,8 @@ function productionChain(world, kind, target, focus) {
 }
 
 function firstSwitchChain(world) {
-  const target = itemIds.find((id) => id !== 'C01' && catalog.items[id].kind === 'C' && world.unlocked.includes(id));
-  if (!target) return null;
-  const slots = slotsOf(world, 'C');
-  if (slots.some((slot) => slot.recipe === target)) return null;
-  const planted = slots.findIndex((slot) => slot.recipe === 'C01');
-  if (planted >= 0) return assignChain(world, 'C', planted, target);
-  const empty = slots.findIndex((slot) => !slot.recipe);
-  if (empty >= 0) return assignChain(world, 'C', empty, target);
-  return null;
+  const choice = firstSwitchTarget(world);
+  return choice && choice.index >= 0 ? assignChain(world, 'C', choice.index, choice.target) : null;
 }
 
 // §5.5.
@@ -350,8 +343,7 @@ export function taskGuideChain(world, taskId, page, focus = {}) {
   if (page === '研究' && !researchTasks.has(taskId)) return drawReady(world) ? researchChain() : null;
   if (Object.hasOwn(productionTasks, taskId)) {
     const [kind, target] = productionTasks[taskId];
-    const id = typeof target === 'string' ? target
-      : itemIds.find((entry) => world.unlocked.includes(entry) && target(catalog.items[entry]));
+    const id = typeof target === 'string' ? target : firstUnlocked(world, target);
     return productionChain(world, kind, id, focus);
   }
   if (taskId === 'firstSwitch') return firstSwitchChain(world);

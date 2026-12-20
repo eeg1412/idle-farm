@@ -71,9 +71,9 @@ export default {
   quality: {
     fixedUnlockHelp: {
       // 用途：研究页解锁概率旁「？」由研发管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
-      female: "Oh, regarde mes notes ! Tant qu’il reste des recettes de base, chaque tirage en débloque une. Après, place au hasard !",
+      female: "Tu as vu ? Chaque tirage débloque une variété ou recette de base, dans l’ordre ! Une fois la série finie, place au hasard !",
       // 用途：研究页解锁概率旁「？」由研发管理员（男）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
-      male: "Hum, j’ai bien vérifié : chaque tirage donne une recette de base jusqu’à la dernière. Ensuite, tout dépend des probabilités.",
+      male: "Hum… Chaque tirage débloque la prochaine variété ou recette de base qu’il te manque. Après la série, plus de garantie.",
     },
     // 用途：研究结果弹窗标题（18px，宽约 220px）｜上限：全角 12／半角 22
     resultTitle: "Résultat de recherche",

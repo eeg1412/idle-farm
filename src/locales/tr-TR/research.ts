@@ -70,9 +70,9 @@ export default {
   quality: {
     fixedUnlockHelp: {
       // 用途：研究页解锁概率旁「？」由研发管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Ay, notlarıma baksana! Temel tarifler bitene kadar her araştırmada biri kesin açılıyor, sonrası tamamen şans işi!',
+      female: 'Fark ettin mi? Her araştırmada başlangıç türleri ve tarifleri sırayla açılıyor! Hepsi bitince yenisi çıkarsa şansına!',
       // 用途：研究页解锁概率旁「？」由研发管理员（男）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Hım, defalarca kontrol ettim. Temel tarifler tamamlanana dek her araştırma garanti; hepsi bitince artık olasılığa kalıyor.',
+      male: 'Hım, başlangıç türleri ve tarifleri sırayla açılır. Bildiklerini atlayıp her seferinde birini öğrenirsin. Sonrası şansa bağlı.',
     },
     // 用途：研究结果弹窗标题（18px，宽约 220px）｜上限：全角 12／半角 22
     resultTitle: 'Araştırma Sonucu',

@@ -429,9 +429,9 @@ export default {
     priority: "Allocation",
     priorityHelp: {
       // 用途：「原料分配」行「？」由该工位所属类型（料坊／工房）管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
-      female: "When slots share a material, High goes first, then Order, then the rest. Short on Flour? The bread slot set to High gets it first. Got plenty? You’re all set!",
+      female: "Short on Flour? 「High」 slots get it first, then 「Order」, then the rest. Got plenty? No need to change a thing!",
       // 用途：同上（男）｜上限：每行全角 17／半角 32，最多 4 行
-      male: "Shared materials go to High first, then Order, then the rest. If Flour runs low, the bread slot set to High gets it first. If there’s enough to go around, you can leave things as they are.",
+      male: "Shared materials go to 「High」 slots, then 「Order」, then the rest. Need bread soon? Set its slot to High.",
     },
     // 用途：原料分配值「优先」，也用作工位卡标签徽章（15px）｜上限：全角 4／半角 10
     priorityHigh: "High",

@@ -4,14 +4,14 @@ export default {
     // 用途：新庄园开场白，逐句点按推进（头顶气泡）｜上限：每句每行全角 17／半角 32，最多 4 行
     female: [
       'Chào mừng bạn đến trang trại nha! Mình là Lộ Phi, quản lý nhiệm vụ, từ nay tụi mình cùng lo liệu nơi này nhé.',
-      'Thực ra ở đây dễ quen lắm — trồng trọt, sơ chế rồi làm hàng đem bán hay giao đơn kiếm vàng, rồi mở rộng nâng cấp dần lên thôi à.',
-      'Việc cần làm mình dán sẵn trên bảng có biển gỗ 「Nhiệm vụ」 rồi đấy. Đi nào, tụi mình sang ngó thử nhé!',
+      'Trồng lúa mì, xay bột rồi nướng bánh mì nhé. Bán bánh hay giao đơn là có vàng mua đất, nâng cấp rồi!',
+      'Mình dán việc cần làm lên bảng rồi. Thấy biển 「Nhiệm vụ」 không? Qua xem nha!',
     ],
     // 用途：同上（男声）｜上限：每句每行全角 17／半角 32，最多 4 行
     male: [
-      'Chào mừng bạn đến trang trại, tôi là Duy Nặc, quản lý nhiệm vụ. Từ nay việc sắp xếp cứ để tôi hỗ trợ bạn nhé.',
-      'Thực ra đường đi nước bước ở đây rất rõ ràng đấy: trồng thu nguyên liệu, sơ chế làm hàng, bán hoặc giao đơn kiếm vàng rồi nâng cấp dần.',
-      'Các việc cần làm tôi đã xếp thứ tự lên bảng biển gỗ 「Nhiệm vụ」 rồi. Phiền bạn qua xem trước một lượt nhé.',
+      'Chào mừng bạn đến trang trại. Tôi là Duy Nặc, quản lý nhiệm vụ. Ta cùng bàn xem việc nào làm trước nhé.',
+      'Ta trồng lúa mì, xay bột ở Xưởng sơ chế rồi nướng bánh ở Xưởng chế tạo. Bán hàng hay giao đơn lấy vàng mở rộng, nâng cấp nhé.',
+      'Tôi đã xếp việc theo thứ tự. Mời bạn xem bảng có biển 「Nhiệm vụ」 trước nhé.',
     ],
   },
   robotIntro: {
@@ -30,14 +30,14 @@ export default {
   taskPage: {
     // 用途：首次进入任务页的介绍，逐句点按推进（头顶气泡）｜上限：每句每行全角 17／半角 32，最多 4 行
     female: [
-      'Này, đây là danh sách nhiệm vụ đấy! Việc tân thủ cứ làm lần lượt từng món, đừng vội nha, xong việc nào có thưởng việc ấy ngay.',
-      'Chạm nút như 「Đến Ruộng」 trên thẻ là tới thẳng nơi luôn; còn chỗ nào chưa rõ cứ bấm 「？」 hỏi mình nha.',
+      'Đây là danh sách nhiệm vụ! Cứ làm lần lượt các việc nhập môn nha, xong việc nào có thưởng việc ấy.',
+      'Muốn ra ruộng, bấm 「Đến Ruộng」 trên thẻ. Chưa rõ bước nào cứ bấm 「？」 hỏi mình nha.',
       'Nào, tụi mình bắt tay vào việc đầu tiên thôi!',
     ],
     // 用途：同上（男声）｜上限：每句每行全角 17／半角 32，最多 4 行
     male: [
-      'Ừm, đây là danh sách nhiệm vụ đấy. Việc tân thủ tôi đã xếp sẵn thứ tự rồi, cứ làm xong từng việc là có thưởng ngay nhé.',
-      'Chạm nút như 「Đến Ruộng」 trên thẻ sẽ đưa bạn tới đúng chỗ; nếu còn phân vân cách làm thì cứ bấm 「？」 hỏi tôi nhé.',
+      'Đây là danh sách nhiệm vụ. Tôi đã xếp các nhiệm vụ nhập môn theo thứ tự. Xong mỗi việc, bạn sẽ nhận một phần thưởng.',
+      'Ví dụ, bấm 「Đến Ruộng」 trên thẻ nhiệm vụ để ra ruộng. Chưa rõ cách làm thì bấm 「？」 hỏi tôi nhé.',
       'Vậy chúng ta bắt đầu từ nhiệm vụ đầu tiên nào.',
     ],
   },
@@ -45,51 +45,51 @@ export default {
   tasks: {
     orderPlan: {
       // 用途：支线任务 orderPlan「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Lịch đơn giúp dây chuyền chạy riêng cho đơn đấy, nhận đơn rồi bấm 「Lịch đơn」 trên thẻ nhé!",
+      female: "Nhận đơn rồi bấm 「Lịch đơn」 xem cách xếp dây chuyền nha!",
       // 用途：支线任务 orderPlan「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Lịch đơn sẽ dành riêng dây chuyền phục vụ đơn ấy nhé, nhận đơn rồi bấm 「Lịch đơn」 trên thẻ là được.",
+      male: "Nhận đơn, xem 「Lịch đơn」 rồi bấm 「Xác nhận lên lịch」 nhé.",
     },
     firstChallenge: {
       // 用途：支线任务 firstChallenge「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Đơn thử thách đòi món bạn chưa làm bao giờ, thưởng hời lắm nha, lần đầu xong còn tặng viên nang thời không đấy!",
+      female: "Mỗi món giao 「Đơn thử thách」 lần đầu có viên nang thời không!",
       // 用途：支线任务 firstChallenge「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Đơn thử thách cần mặt hàng mới, tiền thưởng rất khá nhé, lần đầu hoàn thành còn có viên nang thời không nữa.",
+      male: "「Đơn thử thách」 lần đầu mỗi món có thêm viên nang thời không.",
     },
     firstExpedition: {
       // 用途：支线任务 firstExpedition「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Viễn hành là chất hàng trong Kho lên xe chở đi xa bán, về mang theo cả vàng lẫn điểm NC đấy nha!",
+      female: "Chọn tuyến, xếp hàng. Đoàn về nhớ 「Nhận thưởng」 nha!",
       // 用途：支线任务 firstExpedition「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Viễn hành là chở hàng trong Kho đi bán ở nơi xa, khi về sẽ mang theo vàng và điểm NC đấy.",
+      male: "Chọn tuyến rồi xếp hàng. Đoàn về, bấm 「Nhận thưởng」 nhé.",
     },
     merchantTrade: {
       // 用途：支线任务 merchantTrade「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Chỗ Thương nhân lưu động có đồ hiếm, lại thu mua hàng của mình nữa, lúc mở quầy nhớ ghé làm một chuyến nhé!",
+      female: "Ghé Thương nhân lưu động nhé! Mua hay bán đều tính.",
       // 用途：支线任务 merchantTrade「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Thương nhân lưu động vừa bán hàng hiếm vừa mua đồ của ta đấy, đủ điều kiện mở quầy thì ghé giao dịch một lượt nhé.",
+      male: "Mua hoặc bán một lần với Thương nhân lưu động là đủ.",
     },
     marketSale: {
       // 用途：支线任务 marketSale「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Giá trong Kho đổi mỗi ngày đấy, cứ lựa món đang tăng giá mà bán là lời thêm được khối nha!",
+      female: "Vào 「Giá thị trường」 ở Kho bán món còn hàng bên 「Tăng giá」 nha!",
       // 用途：支线任务 marketSale「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Giá Kho thay đổi hằng ngày nhé, bạn để ý các món đang tăng giá rồi chọn bán lúc ấy là lợi nhất đấy.",
+      male: "Xem 「Giá thị trường」 ở Kho. Bán món còn hàng mục 「Tăng giá」.",
     },
     firstGift: {
       // 用途：支线任务 firstGift「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Tặng quà giúp tăng thiện cảm đấy nha, mọi người thân với bạn hơn thì lúc thường cũng giúp nhiều hơn nữa!",
+      female: "Tặng đúng món người ta mong, thiện cảm tăng nhanh hơn đấy!",
       // 用途：支线任务 firstGift「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Tặng quà cho mọi người sẽ tăng thiện cảm nhé, thân thiết hơn rồi thì ai cũng hỗ trợ bạn được nhiều hơn đấy.",
+      male: "Tặng quà tăng thiện cảm. Xem mong muốn rồi chọn quà nhé.",
     },
     firstReturnGift: {
       // 用途：支线任务 firstReturnGift「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Hôm nay bạn tặng quà cho ai thì mai người ấy sẽ mang quà đáp lễ sang nhé! Nếu hôm nay thiện cảm của họ tăng ít nhất 300 điểm thì quà còn kèm viên nang thời không nữa!",
+      female: "Tặng quà rồi hôm sau nhận quà đáp lễ nha! Ai tăng đủ 300 thiện cảm hôm được tặng có thể gửi viên nang thời không đấy!",
       // 用途：支线任务 firstReturnGift「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Người nhận quà hôm nay sẽ mang quà đáp lễ vào ngày mai nhé. Nếu hôm nay thiện cảm của họ tăng ít nhất 300 điểm thì quà sẽ kèm cả viên nang thời không đấy.",
+      male: "Tặng quà rồi hôm sau nhận quà đáp lễ nhé. Ai tăng đủ 300 thiện cảm trong ngày được tặng có thể gửi viên nang thời không.",
     },
     firstCapsule: {
       // 用途：支线任务 firstCapsule「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Viên nang thời không tua nhanh cả loạt cơ sở cùng loại luôn đấy, đỡ tốn công mà hàng vẫn nhập Kho đủ nhé!",
+      female: "Dùng viên nang thời không 「Tăng tốc」 cả nhóm dây chuyền nha!",
       // 用途：支线任务 firstCapsule「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Dùng viên nang thời không sẽ tua nhanh đồng loạt một loại cơ sở nhé, sản lượng vẫn tính và nhập Kho bình thường.",
+      male: "Chọn nhóm đang chạy, bấm 「Tăng tốc」 dùng viên nang thời không.",
     },
     firstSurprise: {
       // 用途：支线任务 firstSurprise「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
@@ -99,39 +99,39 @@ export default {
     },
     firstHarvest: {
       // 用途：任务 firstHarvest 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Vạn sự khởi đầu từ đồng ruộng mà! Tụi mình thu một mẻ lúa mì trước nha, có nó thì mấy bước sơ chế sau mới có đồ làm.',
+      female: 'Trồng lúa mì trước nha. Khi chín, lúa tự vào Kho, vừa hay để dành xay bột!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Ta bắt đầu từ việc căn bản nhất trước nhé — ra ruộng thu một mẻ lúa mì, về sau nhiều khâu sơ chế đều cần đến nó đấy.',
+      male: 'Ta trồng một vụ lúa mì trước nhé. Khi lúa chín và vào Kho là xong nhiệm vụ này.',
     },
     firstFlour: {
       // 用途：任务 firstFlour 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Xay lúa mì thành bột mì là giá trị nhảy vọt ngay đấy! Đây cũng là công đoạn đầu tiên ở Xưởng sơ chế nha.',
+      female: 'Thu lúa mì rồi, sang Xưởng sơ chế xay bột nha. Tụi mình cần bột để nướng bánh!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Tiếp theo ta đem lúa mì đi xay thành bột mì nhé. Nguyên liệu qua Xưởng sơ chế mới tăng giá trị, đây là khâu đầu tiên đấy.',
+      male: 'Tiếp theo cần bột mì. Vào Xưởng sơ chế chọn công thức bột mì để xay lúa mì nhé.',
     },
     breadRecipe: {
       // 用途：任务 breadRecipe 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Bột mì còn làm được món xịn hơn nữa nha! Tốn chút điểm NC thường nghiên cứu một lần là học ngay công thức bánh mì quê đóng túi rồi.',
+      female: 'Bột có rồi, còn thiếu công thức bánh! Sang 「Nghiên cứu」 bấm 「Nghiên cứu 1 lần」 để học làm bánh mì quê nhé.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Có bột mì rồi ta bắt đầu làm hàng hóa nhé. Dùng điểm NC thường nghiên cứu một lần để mở công thức bánh mì quê đóng túi, rồi bước sau đem nướng.',
+      male: 'Học công thức trước, nướng bánh sau nhé. Đủ 100 điểm NC thường, bấm 「Nghiên cứu 1 lần」 là mở được bánh mì quê.',
     },
     firstBread: {
       // 用途：任务 firstBread 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Đem bột mì vào Xưởng chế tạo làm bánh mì quê đóng túi là có hàng bán được giá ngay! Chạy trọn một vòng là quen tay liền à.',
+      female: 'Nướng bánh thôi! Vào Xưởng chế tạo chọn công thức bánh mì quê. Bánh ra lò nhập Kho là bán được rồi!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Vào Xưởng chế tạo dùng bột mì nướng bánh mì quê đóng túi nhé. Đi trọn một vòng từ ruộng đến thành phẩm là bạn sẽ nắm chắc ngay thôi.',
+      male: 'Chọn bánh mì quê ở Xưởng chế tạo nhé. Mẻ này nướng xong vào Kho là ta có hàng giao đơn.',
     },
     firstOrder: {
       // 用途：任务 firstOrder 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Số lượng với tiền thưởng của đơn là chốt cứng ngay từ đầu luôn đấy! Lựa đơn vừa tay nhận rồi giao đủ hàng là chắc ăn nha.',
+      female: 'Xem số lượng và tiền công rồi nhận đơn nha. Đủ hàng thì bấm 「Giao hàng」, chưa nhận đơn thì bấm 「Giao ngay」!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Nói mới nhớ, số lượng và thưởng của đơn cố định ngay khi lên bảng đấy. Bạn chọn đơn hợp lý rồi giao đủ là xong nhé.',
+      male: 'Xem số lượng và tiền công trước nhé. Đã nhận đơn thì chờ đủ hàng rồi bấm 「Giao hàng」. Chưa nhận mà đủ hàng thì bấm 「Giao ngay」.',
     },
     firstSale: {
       // 用途：任务 firstSale 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Hàng cất mãi đâu tự đẻ ra tiền, đem bán mới thành vàng được chứ! Xoay được vốn rồi thì mở rộng nâng cấp mới trơn tru nha.',
+      female: 'Vào Kho 「Bán」 ít hàng nha. Giao đơn cũng tính đấy! Vàng kiếm được dùng để mua đất và nâng cấp.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Hàng bán ra mới đổi thành vàng được đấy. Vốn liếng để mở rộng và nâng cấp trang trại về sau phần lớn đều xoay từ đây cả.',
+      male: 'Bán một món trong Kho hoặc giao một đơn đều tính là xuất hàng. Ta dùng vàng kiếm được để mở rộng nhé.',
     },
     firstPlot: {
       // 用途：任务 firstPlot 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
@@ -147,57 +147,57 @@ export default {
     },
     firstSeed: {
       // 用途：任务 firstSeed 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Chỉ có mỗi lúa mì thì làm được ít món quá à. Mình đi nghiên cứu thêm lần nữa mở khóa mía nha, có thêm nguồn nguyên liệu cho rộng đường!',
+      female: 'Muốn trồng mía không? Thử vào 「Nghiên cứu」 nha! Học làm bánh mì quê xong là đến lượt mía rồi!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Hiện tại ta mới có mỗi lúa mì thôi nhé. Đi nghiên cứu thêm một lần để mở khóa mía nào, vậy là có thêm một loại nguyên liệu mới rồi.',
+      male: 'Ta mở thêm một cây trồng nhé. Học làm bánh mì quê rồi bấm 「Nghiên cứu 1 lần」 nữa là mở được mía.',
     },
     firstSwitch: {
       // 用途：任务 firstSwitch 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Mở được mía rồi thì tranh thủ dành một thửa ruộng trồng ngay nhé! Thêm nguyên liệu là danh sách hàng làm được cũng dày lên liền à.',
+      female: 'Lần này trồng cây khác lúa mì nha! Ruộng trống thì bấm 「Gieo hạt」, muốn thay lúa mì thì bấm 「Đổi cây」.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Mía mở khóa rồi, ta cần chọn một thửa ruộng để trồng thực tế nhé. Có thêm nguyên liệu thì mặt hàng làm ra về sau cũng phong phú hơn đấy.',
+      male: 'Chọn một thửa trồng cây khác lúa mì, như mía nhé. Ruộng trống bấm 「Gieo hạt」, ruộng có lúa mì bấm 「Đổi cây」.',
     },
     reserveStock: {
       // 用途：任务 reserveStock 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Món nào muốn chừa lại thì đặt lượng giữ lại nhé, hai xưởng tự chạy sẽ né phần đó ra. Như chừa ít lúa mì cho khỏi xay sạch thành bột đấy!',
+      female: 'Sợ xay hết lúa mì à? Mở chi tiết lúa mì, điền 「Lượng giữ lại」 rồi bấm 「Lưu」 nha.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Đặt lượng giữ lại cho món cần chừa thì hai xưởng lúc tự chạy sẽ tránh phần tồn kho ấy ra nhé. Ví dụ chừa ít lúa mì khỏi bị xay hết thành bột.',
+      male: 'Đặt 「Lượng giữ lại」 thì hai xưởng chỉ dùng phần dư. Chẳng hạn giữ lại ít lúa mì để khỏi xay hết thành bột.',
     },
     addProcessor: {
       // 用途：任务 addProcessor 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
       female: 'Một ô sơ chế mỗi lần chỉ xoay được một mẻ thôi, thêm ô nữa là chạy song song hai món luôn, nhịp làm ăn mượt hẳn ra nha!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Một ô sơ chế mỗi lúc chỉ chạy được một mẻ thôi nhé. Thêm thành hai ô là sơ chế song song được rồi, sắp xếp cũng thảnh thơi hơn nhiều.',
+      male: 'Mỗi ô sơ chế làm một mẻ mỗi lần. Thêm một ô và chuẩn bị đủ nguyên liệu là làm được hai mẻ cùng lúc.',
     },
     addRefinery: {
       // 用途：任务 addRefinery 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Ô chế tạo cũng y chang vậy đấy, thêm một ô là làm cùng lúc hai mặt hàng, xuất hàng kiểu gì cũng kịp nha!',
+      female: 'Thêm ô chế tạo nữa nhé! Hai món có thể làm cùng lúc, khỏi chờ nhau!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Ô chế tạo cũng tương tự nhé. Tăng lên hai ô là làm đồng thời hai mặt hàng, tốc độ xoay vòng sẽ nhanh hơn hẳn đấy.',
+      male: 'Thêm một ô chế tạo nhé. Đủ nguyên liệu thì hai ô làm được hai mẻ cùng lúc.',
     },
     stationUpgrade: {
       // 用途：任务 stationUpgrade 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Nâng cấp ô thì mỗi mẻ tốn thêm nguyên liệu mà ra hàng cũng nhiều hơn nha! Nhớ nhé, từ mẻ kế tiếp mới bắt đầu tính đấy.',
+      female: 'Nâng một ô sơ chế hay chế tạo lên cấp 2 nhé. Mẻ sau làm được nhiều hơn, nhớ lo thêm nguyên liệu nha!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Sau khi nâng cấp ô, lượng nguyên liệu vào và hàng ra mỗi mẻ đều tăng theo nhé, nhưng từ mẻ sau mới có hiệu lực, bạn lưu ý nha.',
+      male: 'Nâng một ô sơ chế hoặc chế tạo lên cấp 2. Từ mẻ sau, mỗi mẻ cho nhiều hàng hơn và cần thêm nguyên liệu.',
     },
     recipeTrio: {
       // 用途：任务 recipeTrio 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
       female: 'Trong tay có vài công thức thì đỡ phải làm mãi một món nha. Rảnh cứ nghiên cứu thêm mấy lần, góp dần cho đủ ba công thức nhé!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Ta tranh thủ nghiên cứu gom thêm công thức hàng hóa, trước mắt đủ ba món nhé. Chủng loại phong phú thì xếp lịch cũng dễ xoay xở hơn đấy.',
+      male: 'Ta cần ba công thức hàng bán. Thử nghiên cứu thêm nhé, mỗi mặt hàng mới mở được tính thêm một loại.',
     },
     fieldLevel10: {
       // 用途：任务 fieldLevel10 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Đẩy ruộng lên cấp mười là mỗi mẻ thu hoạch khác bọt liền đấy, hai xưởng bên kia cũng đỡ lo thiếu nguyên liệu hơn nhiều nha!',
+      female: 'Nâng một thửa ruộng lên cấp 10 nha! Mỗi vụ thu được nhiều hơn, hai xưởng cũng có thêm nguyên liệu.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
       male: 'Thử nâng một thửa ruộng lên cấp mười xem nhé. Sản lượng mỗi mẻ tăng lên một khúc, áp lực cấp liệu cho hai xưởng sẽ nhẹ đi nhiều đấy.',
     },
     codex20: {
       // 用途：任务 codex20 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Danh mục ghi lại hết mấy món xịn bạn đã mở đấy nha. Gom đủ hai mươi loại là trang trại mình rộng đường làm ăn lắm rồi!',
+      female: 'Muốn thêm vài trang vào Danh mục à? Vào 「Nghiên cứu」 nhé! Mở món nào là ghi món ấy, ta gom đủ 20 loại trước nha.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Danh mục tự động lưu lại mọi món đã mở khóa nhé. Thu thập đủ hai mươi loại thì hàng hóa trang trại điều phối được sẽ dồi dào hơn hẳn.',
+      male: 'Danh mục ghi các món đã mở khóa. Nếu chưa đủ 20 loại, ta vào 「Nghiên cứu」 thử thêm vài lần nhé.',
     },
     livestockIntro: {
       // 用途：任务 livestockIntro 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
@@ -207,15 +207,15 @@ export default {
     },
     collectLivestock: {
       // 用途：任务 collectLivestock 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Dựng xong trại rồi thì đợi ra mẻ sản phẩm chăn nuôi đầu tiên nha, nhớ là vào kho rồi mới tính đấy!',
+      female: 'Ở trại bấm 「Bắt đầu nuôi」. Lứa đầu vào Kho là xong nha!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Xây trại xong phải để nó vận hành đã nhé, đợi phần sản phẩm chăn nuôi đầu tiên nhập kho trót lọt là xong việc này rồi.',
+      male: 'Chọn giống ở trại. Lứa đầu cho sản phẩm vào Kho là xong.',
     },
     buildLivestock: {
       // 用途：任务 buildLivestock 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Mỗi trại cùng lúc chỉ nuôi được một giống thôi à. Xây thêm trại nữa là bên chăn nuôi có thêm món mới liền nha!',
+      female: 'Mua thêm trại chăn nuôi để nuôi riêng hai giống nha!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Mỗi trại chăn nuôi cùng lúc chỉ nuôi một giống thôi nhé. Thêm trại thứ hai là cả sản lượng lẫn chủng loại đều mở rộng được rồi.',
+      male: 'Mỗi trại nuôi một giống. Thêm trại là nuôi được cả hai.',
     },
     livestockUpgrade: {
       // 用途：任务 livestockUpgrade 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
@@ -225,27 +225,27 @@ export default {
     },
     firstLivestockProcessing: {
       // 用途：任务 firstLivestockProcessing 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Đồ chăn nuôi bán thẳng đâu có giá bằng đem sơ chế đâu nha! Mang một mẻ vào Xưởng sơ chế làm thử xem nào.',
+      female: 'Ta sơ chế thử nhé! Ví dụ, đánh trứng gà nguyên quả.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Nguyên liệu chăn nuôi qua sơ chế mới bán được giá cao hơn đấy. Phiền bạn qua Xưởng sơ chế làm một bán thành phẩm chăn nuôi nhé.',
+      male: 'Chọn công thức sơ chế chăn nuôi, như đánh trứng gà nguyên quả.',
     },
     fishIntro: {
       // 用途：任务 fishIntro 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
       female: 'Làm trên cạn chưa đã, dưới nước cũng thu bộn đấy nha! Đào một ao cá cho mảng thủy sản xôm tụ lên nào.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Thủy sản cũng là một nhánh nguyên liệu quan trọng đấy. Ta xây ao cá đầu tiên để dựng mảng này lên trước nhé.',
+      male: 'Mua một ao cá, chọn giống là bắt đầu nuôi được rồi.',
     },
     collectFish: {
       // 用途：任务 collectFish 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Ao cá xong xuôi rồi đấy, kiên nhẫn chờ chút để thu con cá đầu tiên vào kho nha!',
+      female: 'Bấm 「Bắt đầu nuôi」 ở ao chọn cá nhé! Nuôi xong cá tự vào Kho.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Ao cá dựng xong là thả nuôi được rồi nhé, đợi con cá đầu tiên lớn và nhập kho là hoàn thành mục này thôi.',
+      male: 'Chọn giống trong ao nhé. Lứa cá đầu vào Kho là xong.',
     },
     buildFish: {
       // 用途：任务 buildFish 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Đào thêm cái ao nữa đi nào, vậy là cả sản lượng lẫn giống cá đều tăng thêm được khối đấy!',
+      female: 'Thêm ao nữa nha! Hai ao có thể nuôi hai giống cá cùng lúc.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Ta xây thêm ao cá thứ hai nhé, cả sản lượng lẫn số giống thủy sản nuôi được đều sẽ rộng rãi hơn nhiều đấy.',
+      male: 'Mua thêm ao để nuôi hai lứa cùng lúc, chọn giống riêng nhé.',
     },
     fishUpgrade: {
       // 用途：任务 fishUpgrade 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
@@ -255,27 +255,27 @@ export default {
     },
     firstFishProcessing: {
       // 用途：任务 firstFishProcessing 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Cá đem qua Xưởng sơ chế xử lý một chút là thành món đáng giá ngay! Làm thử một mẻ trước nhé.',
+      female: 'Qua Xưởng sơ chế làm món thủy sản như cá diếc xay nha!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Nguyên liệu thủy sản cũng cần sơ chế mới được giá hơn nhé. Bạn qua Xưởng sơ chế làm trước một bán thành phẩm thủy sản nào.',
+      male: 'Chọn công thức sơ chế thủy sản, như xay cá diếc nhé.',
     },
     miningIntro: {
       // 用途：任务 miningIntro 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
       female: 'Này, dưới lòng đất cũng giấu khối của quý đấy nha! Mở một cái mỏ là mảng khai khoáng có nguồn hàng ngay.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Khai khoáng là tuyến nguyên liệu thứ tư của chúng ta đấy. Xây mỏ đầu tiên để nối luôn nhánh dưới lòng đất này nhé.',
+      male: 'Ta mua mỏ trước nhé. Chọn loại quặng rồi khai thác.',
     },
     collectMining: {
       // 用途：任务 collectMining 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Mỏ dựng xong hết rồi đấy, chờ xe chở mẻ khoáng sản đầu tiên êm xuôi vào kho thôi nha!',
+      female: 'Bấm 「Khai thác」 chọn quặng. Xe đầu về Kho là xong!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Mỏ dựng xong là bắt đầu đào được rồi, đợi mẻ khoáng sản đầu tiên nhập kho suôn sẻ là coi như xong nhé.',
+      male: 'Chọn quặng rồi khai thác. Mẻ đầu vào Kho là xong nhé.',
     },
     buildMine: {
       // 用途：任务 buildMine 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Mở thêm một mỏ nữa đi nào, vậy là cả lượng lẫn loại khoáng sản đều tăng lên vù vù nha!',
+      female: 'Thêm mỏ để mình khai thác hai mẻ cùng lúc nha!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Xây thêm một mỏ nữa thì cả sản lượng quặng lẫn chủng loại khai thác được đều mở rộng ra thêm đấy.',
+      male: 'Mua thêm mỏ nhé. Hai mỏ cùng chạy, mỗi mỏ chọn quặng riêng.',
     },
     miningUpgrade: {
       // 用途：任务 miningUpgrade 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
@@ -285,9 +285,9 @@ export default {
     },
     firstMiningProcessing: {
       // 用途：任务 firstMiningProcessing 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Quặng cũng phải qua Xưởng sơ chế trước thì mấy món hàng sau mới dùng được mà. Làm thử một mẻ nha!',
+      female: 'Quặng vào Kho rồi! Qua Xưởng sơ chế làm thử một mẻ nha!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Quặng cũng cần sơ chế trước mới dùng cho khâu sau được nhé, bạn qua Xưởng sơ chế làm một bán thành phẩm khai khoáng nào.',
+      male: 'Chọn công thức sơ chế khoáng sản, làm một mẻ là đủ.',
     },
     firstMixedProduct: {
       // 用途：任务 firstMixedProduct 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
@@ -297,9 +297,9 @@ export default {
     },
     newFarm: {
       // 用途：任务 newFarm 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Lượt này gom đủ giá trị sản xuất là bàn giao trang trại đổi điểm NC cao cấp được rồi nha! Lượt sau khởi đầu nhanh hơn nhiều lắm đấy.',
+      female: 'Xem thẻ nhiệm vụ đã đủ giá trị sản xuất chưa nhé. Xong tuyến chính nhập môn là được 「Bán trang trại」. Nhớ xem vòng sau giữ gì!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Tổng giá trị sản xuất đạt mốc là bán trang trại được rồi nhé. Điểm NC cao cấp đổi về dùng nâng cải tiến vĩnh viễn, giữ qua mọi lượt luôn đấy.',
+      male: 'Ta cần đủ giá trị sản xuất và số lần bán. Xong tuyến chính nhập môn, xem lợi ích và mục đặt lại trước khi 「Bán trang trại」.',
     },
     firstTech: {
       // 用途：任务 firstTech 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
@@ -319,21 +319,21 @@ export default {
   varietyLocked: {
     L: {
       // 用途：畜牧支线任务讲解，尚无牲畜品种（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Ấy, phải có giống vật nuôi mới mua được trại chăn nuôi nha! Sang trang Nghiên cứu thử vài lần có cơ hội mở, mở rồi là nuôi ngay thôi.',
+      female: 'Cần giống đã nhé! Thử 「Nghiên cứu」 vài lần, mở được giống vật nuôi là mua trại được!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Giống vật nuôi phải mở qua nghiên cứu trước, chưa mở thì tạm chưa mua được trại chăn nuôi nhé. Sang trang Nghiên cứu thử vài lần xem sao.',
+      male: 'Trước khi mua trại cần có giống. Thử 「Nghiên cứu」 vài lần để có cơ hội mở giống vật nuôi nhé.',
     },
     F: {
       // 用途：水产支线任务讲解，尚无鱼种（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Ao cá cũng phải có giống cá mới mua được nha! Sang trang Nghiên cứu thử vài lần có cơ hội mở giống cá, xong là thả nuôi liền.',
+      female: 'Có giống cá mới mua được ao! Vào 「Nghiên cứu」 thử vài lần xem mở được cá gì nha.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Phải nghiên cứu mở được giống cá trước mới mua ao cá được nhé. Bạn sang trang Nghiên cứu thử vài lần, có cơ hội mở đấy.',
+      male: 'Ta thử 「Nghiên cứu」 trước nhé. Mở được giống cá thì mua được ao.',
     },
     M: {
       // 用途：矿业支线任务讲解，尚无矿种（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Mỏ cũng cần có loại khoáng sản mới mua được nhé! Sang trang Nghiên cứu thử vài lần có cơ hội mở, tới lúc đó đào rôm rả luôn.',
+      female: 'Thử 「Nghiên cứu」 vài lần nhé! Mở được loại quặng là mua mỏ được rồi.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Loại khoáng sản cũng phải mở bằng nghiên cứu, chưa mở thì tạm chưa mua được mỏ đâu. Sang trang Nghiên cứu thử vài lần nhé.',
+      male: 'Mua mỏ cần mở loại quặng trước. Vào 「Nghiên cứu」 thử vài lần để có cơ hội mở khóa nhé.',
     },
   },
 };

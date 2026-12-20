@@ -68,9 +68,9 @@ export default {
   quality: {
     fixedUnlockHelp: {
       // 用途：研究页解锁概率旁「？」由研发管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Ối, xem sổ tay mình này! Chưa đủ bộ cơ bản nên giờ nghiên cứu lần nào cũng mở chắc một món, đủ rồi mới tùy vận may nha!',
+      female: 'Bạn để ý chưa? Mỗi lần nghiên cứu đều mở một giống hay công thức theo thứ tự! Đủ bộ cơ bản rồi mới tùy vận may đấy!',
       // 用途：研究页解锁概率旁「？」由研发管理员（男）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Ừm, tôi kiểm tra kỹ rồi đấy. Chưa đủ bộ cơ bản thì mỗi lần nghiên cứu chắc chắn mở một món; đủ rồi mới tính theo tỉ lệ nhé.',
+      male: 'Ừm, giống và công thức cơ bản mở theo thứ tự, bỏ qua món đã có. Mỗi lần nghiên cứu mở một món mới. Đủ bộ rồi thì chưa chắc.',
     },
     // 用途：研究结果弹窗标题（18px，宽约 220px）｜上限：全角 12／半角 22
     resultTitle: 'Kết quả nghiên cứu',

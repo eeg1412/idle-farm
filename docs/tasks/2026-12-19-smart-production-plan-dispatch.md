@@ -336,3 +336,5 @@ F3 交付：规格（§3 物品行与切换存档、§5 排产物品、§6.2 第
 用户：「放到范围下面去，这个switch」
 
 50. 「含未产过的物品」开关移到「范围」类别按钮两行之下、预览汇总（或「计算中…」框）之上。D3 已结束，PM 接手 production-pages.ts 此处移动；F3 同步文档位置描述。
+
+F3 第 7d 轮交付：裁定 49、50 的开关写法与位置已同步规格、game-design、ui/pages、feedback-checklist。F3 执行替换命令时 shell 反引号误触发两次 `npm run build`（dist 已忽略，无仓库文件变化）。PM 在裁定 49、50 改动后各执行一次 `npm run build`，均通过。

@@ -261,9 +261,9 @@ export default {
   help: {
     standardTime: {
       // 用途：「标准完成时间」行「？」由订单管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
-      female: '¡Pff! Es lo que tardas con todos los puestos de Fabricación en esto. El material va aparte, ¡así que tenlo listo!',
+      female: '¡Oye, que no es un plazo! Es lo que tardan todos los puestos de Fabricación a tope en hacer todo el pedido, sin descontar existencias ni contar la preparación de materiales.',
       // 用途：同上（男）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Es el tiempo con todos los puestos de Fabricación en esto. El material va aparte, así que ve preparándolo con margen.',
+      male: 'Es lo que tardarían todos los puestos de Fabricación a pleno ritmo en hacer el pedido entero. No se descuentan existencias y el tiempo de preparar materiales va aparte.',
     },
   },
 };

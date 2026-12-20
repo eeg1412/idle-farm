@@ -2,14 +2,15 @@ import { activeGuideTask, objectives } from '../game/objectives.ts';
 import { catalog, facilityOffer, stationOffer, stationUpgradeOffer, stationRequirements } from '../game/world.ts';
 import { techDefinitions, techOffer } from '../game/advancement.ts';
 import { qualityDrawOffer } from '../game/quality.ts';
-import { activeMerchantHoldQuantity, hasDeliverableOrder } from '../game/orders.ts';
+import { activeMerchantHoldQuantity } from '../game/orders.ts';
+import { orderGuideTarget } from '../game/play-guides.ts';
 import { expeditionStatus } from '../game/expedition.ts';
 import { merchantStatus } from '../game/merchant.ts';
 import { marketIsActive, marketProductionGate } from '../game/market.ts';
 import { managerIds, managerStatus } from '../game/managers.ts';
 import { compact } from './numbers.ts';
 import { getLocale, t, tList } from '../i18n/index.ts';
-import { itemName, itemSubject, objectiveTitle, sourceLabel, techName } from '../i18n/game-text.ts';
+import { itemName, itemSubject, objectiveCondition, objectiveTitle, sourceLabel, techName } from '../i18n/game-text.ts';
 import {
   helpVoice, productionHelpCopy, taskHelpCopy, tutorialDestination, otherStationCopy, researchHelpCopy, contextHelpCopy,
   introductionKey, mixedProductContext, mixedProductNotScheduled,
@@ -67,6 +68,7 @@ const researchGoals = {
 };
 // Purchase tasks among them: once a variety is unlocked the research page sends the player back to buy.
 const purchaseGoals = { livestockIntro: 'L', buildLivestock: 'L', fishIntro: 'F', buildFish: 'F', miningIntro: 'M', buildMine: 'M' };
+const itemIds = Object.keys(catalog.items);
 const researchIds = Object.keys(catalog.research).filter((id) => Object.hasOwn(catalog.items, id)).sort();
 
 // While the task's item is locked, the guide and the task card's 「前往」 point to research: { target } names the kind
@@ -106,14 +108,40 @@ function slotsFor(world, kind) {
   return world.facilities[kind] ?? world.stations[kind];
 }
 
+// The banner and the task card's guide pick the same crop and field. An existing
+// assignment or no field leaves the spoken status in place without a button chain.
+export function firstSwitchTarget(world) {
+  const target = firstUnlocked(world, (item, id) => id !== 'C01' && item.kind === 'C');
+  if (!target) return null;
+  const slots = world.facilities.C ?? [];
+  if (slots.some((slot) => slot.recipe === target)) return { target, index: -1 };
+  const planted = slots.findIndex((slot) => slot.recipe === 'C01');
+  return { target, index: planted >= 0 ? planted : slots.findIndex((slot) => !slot.recipe) };
+}
+
 // what: the kind of item research may unlock; points: basic research points are short of one research draw.
 function researchDetails(world, { target }) {
   return { what: t('help.research.targets.' + target), points: !qualityDrawOffer(world, 'single').affordable };
 }
 
+// A lack of points sends the player to earn them. Suppress both the task page's
+// destination and the order-waiting transition to a draw they cannot make.
+function researchStep(speaker, type, details) {
+  const text = taskHelpCopy(speaker, type, details);
+  return details.points ? elsewhere(text) : text;
+}
+
+function fixedUnlockStep(world, speaker, type, id) {
+  if (!qualityDrawOffer(world, 'single').affordable) {
+    return researchStep(speaker, 'breadLack', { name: itemName(id), points: true });
+  }
+  const text = taskHelpCopy(speaker, type);
+  return type === 'firstSwitch' ? elsewhere(text) : text;
+}
+
 function lockedStep(world, task, type, speaker) {
   const focus = guideResearchFocus(world, task.id);
-  return focus ? taskHelpCopy(speaker, type, {
+  return focus ? researchStep(speaker, type, {
     branch: sourceLabel(task.branch), ...researchDetails(world, focus),
   }) : null;
 }
@@ -123,7 +151,7 @@ function purchaseStep(world, kind, speaker) {
   const purchase = purchaseName(kind);
   // No unlocked variety of this kind: the facility cannot be bought yet, so the step is research.
   if (quote?.varietyLocked) {
-    return taskHelpCopy(speaker, 'purchaseLocked', { purchase, ...researchDetails(world, { target: kind }) });
+    return researchStep(speaker, 'purchaseLocked', { purchase, ...researchDetails(world, { target: kind }) });
   }
   if (quote && !quote.affordable) return elsewhere(productionHelpCopy(speaker, 'funds', { purchase }));
   if (!slotsFor(world, kind).length) return productionHelpCopy(speaker, 'buy', { purchase });
@@ -133,7 +161,7 @@ function purchaseStep(world, kind, speaker) {
   });
 }
 
-function assignStep(world, kind, id, speaker, { scheduledSlot, notScheduledCopy }: any = {}) {
+function assignStep(world, kind, id, speaker, { scheduledSlot, notScheduledCopy, preferredIndex }: any = {}) {
   const slots = slotsFor(world, kind);
   const name = itemSubject(id) ?? itemName(id);
   if (!slots.length) return purchaseStep(world, kind, speaker);
@@ -147,8 +175,9 @@ function assignStep(world, kind, id, speaker, { scheduledSlot, notScheduledCopy 
       name, index: slots.indexOf(assigned) + 1, place: placeName(kind), item: itemName(missing.id),
     }) : productionHelpCopy(speaker, 'ready', { name });
   }
-  const index = Math.max(0, slots.findIndex((slot) => !slot.recipe));
-  const button = slots[index].recipe ? replacementName(kind) : assignmentName(kind);
+  const index = preferredIndex >= 0 ? preferredIndex : Math.max(0, slots.findIndex((slot) => !slot.recipe));
+  const occupied = slots[index].batch?.id ?? slots[index].recipe;
+  const button = occupied ? replacementName(kind) : assignmentName(kind);
   const details = { index: index + 1, place: placeName(kind), button, name };
   return notScheduledCopy ? notScheduledCopy(details) : productionHelpCopy(speaker, 'empty', details);
 }
@@ -182,8 +211,10 @@ function upgradeStep(world, kind, target, speaker) {
   return productionHelpCopy(speaker, 'upgrade', { place: placeName(kind), target });
 }
 
-function firstUnlocked(world, predicate) {
-  return world.unlocked.find((id) => predicate(catalog.items[id]));
+// Use catalog order for both the spoken assignment and its choice button.
+export function firstUnlocked(world, predicate) {
+  const unlocked = new Set(world.unlocked);
+  return itemIds.find((id) => unlocked.has(id) && predicate(catalog.items[id], id));
 }
 
 function mixedProductStep(world, task, speaker) {
@@ -237,34 +268,40 @@ function taskStep(world, task, page, speaker) {
       if (!world.orders.active.length) {
         return world.orders.nextAttemptMs === null ? taskHelpCopy(speaker, 'orderProduction') : orderWaiting(world, speaker);
       }
-      if (hasDeliverableOrder(world)) return taskHelpCopy(speaker, 'orderReady');
+      const step = orderGuideTarget(world)?.step;
+      if (step === 'deliverNow') return taskHelpCopy(speaker, 'firstOrder');
+      if (step === 'deliver') return taskHelpCopy(speaker, 'orderReady');
       if (world.orders.active.some((order) => order.status === 'locked')) return orderStock(world, speaker);
       return taskHelpCopy(speaker, 'firstOrder');
     }
-    case 'breadRecipe':
-      // The first draw always unlocks 乡村面包; without points for one draw the guide says where points come from.
-      return qualityDrawOffer(world, 'single').affordable ? taskHelpCopy(speaker, 'breadRecipe')
-        : taskHelpCopy(speaker, 'breadLack', { name: itemName('P01'), points: true });
+    case 'breadRecipe': return fixedUnlockStep(world, speaker, task.id, 'P01');
+    case 'firstSeed': return fixedUnlockStep(world, speaker, task.id, 'C02');
     case 'recipeTrio': {
       const focus = guideResearchFocus(world, task.id);
-      return focus ? taskHelpCopy(speaker, 'recipeNext', researchDetails(world, focus)) : taskHelpCopy(speaker, task.id);
+      return focus ? researchStep(speaker, 'recipeNext', researchDetails(world, focus)) : taskHelpCopy(speaker, task.id);
     }
     case 'firstTech': {
       const ready = techDefinitions.some((definition) => {
         const offer = techOffer(world, definition.key);
         return offer?.eligible && offer.affordable;
       });
-      return taskHelpCopy(speaker, ready ? 'firstTech' : 'firstTechPoints');
+      return ready ? taskHelpCopy(speaker, 'firstTech') : elsewhere(taskHelpCopy(speaker, 'firstTechPoints'));
     }
     case 'delegationTech':
-      return taskHelpCopy(speaker, techOffer(world, 'delegation')?.affordable ? 'delegationTech' : 'delegationTechPoints');
-    case 'firstSale': case 'firstSeed': case 'reserveStock': case 'codex20': return taskHelpCopy(speaker, task.id);
+      return techOffer(world, 'delegation')?.affordable ? taskHelpCopy(speaker, 'delegationTech')
+        : elsewhere(taskHelpCopy(speaker, 'delegationTechPoints'));
+    case 'codex20': {
+      const affordable = qualityDrawOffer(world, 'single').affordable;
+      return elsewhere(taskHelpCopy(speaker, task.id, affordable ? {} : { points: true, task: objectiveCondition(task) }));
+    }
+    case 'firstSale': case 'reserveStock': return taskHelpCopy(speaker, task.id);
     case 'firstBread': return assignStep(world, 'P', 'P01', speaker);
     case 'firstPlot': return purchaseStep(world, 'C', speaker);
     case 'firstUpgrade': return upgradeStep(world, ...(upgradeTasks.firstUpgrade as [any, any]), speaker);
     case 'firstSwitch': {
-      const alternative = world.unlocked.find((id) => id !== 'C01' && catalog.items[id]?.kind === 'C');
-      return alternative ? assignStep(world, 'C', alternative, speaker) : taskHelpCopy(speaker, 'firstSwitch');
+      const choice = firstSwitchTarget(world);
+      return choice ? assignStep(world, 'C', choice.target, speaker, { preferredIndex: choice.index })
+        : fixedUnlockStep(world, speaker, 'firstSwitch', 'C02');
     }
     case 'addProcessor': return purchaseStep(world, 'I', speaker);
     case 'addRefinery': return purchaseStep(world, 'P', speaker);
@@ -299,8 +336,9 @@ function taskStep(world, task, page, speaker) {
     case 'firstCapsule': return taskHelpCopy(speaker, world.capsules < 100n ? 'capsuleLack' : task.id);
     case 'firstSurprise': return elsewhere(taskHelpCopy(speaker, task.id));
     // The sale stays closed until the main line is done (farmSaleOffer.guideLocked); that copy names 「任务」 itself.
-    case 'newFarm': return activeGuideTask(world) ? elsewhere(taskHelpCopy(speaker, 'newFarmLocked'))
-      : taskHelpCopy(speaker, task.gateMet ? 'newFarm' : 'newFarmGate');
+    case 'newFarm':
+      if (activeGuideTask(world)) return elsewhere(taskHelpCopy(speaker, 'newFarmLocked'));
+      return task.gateMet ? taskHelpCopy(speaker, 'newFarm') : elsewhere(taskHelpCopy(speaker, 'newFarmGate'));
     default: return null;
   }
 }

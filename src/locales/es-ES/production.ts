@@ -427,9 +427,9 @@ export default {
     priority: 'Reparto',
     priorityHelp: {
       // 用途：「原料分配」行「？」由该工位所属类型（料坊／工房）管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Si varios puestos necesitan lo mismo, primero va Alta, luego Pedido y el resto. ¿Hay poca harina? ¡Va primero al puesto de pan con prioridad Alta! Si hay de sobra, ni te preocupes.',
+      female: '¿Varios puestos necesitan harina? Primero va a los de prioridad 「Alta」, luego a los de 「Pedido」 y al final al resto. Si hay de sobra, ¡no hace falta tocar nada!',
       // 用途：同上（男）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Si comparten material, van Alta, Pedido y el resto. Si hay poca harina, la recibe primero el puesto de pan con prioridad Alta. Si hay suficiente, da igual.',
+      male: 'Si varios puestos usan el mismo material, lo reciben primero los de prioridad 「Alta」, luego los de 「Pedido」 y al final los demás. Si urge el pan, dale prioridad alta a su puesto.',
     },
     // 用途：原料分配值「优先」，也用作工位卡标签徽章（15px）｜上限：全角 4／半角 10
     priorityHigh: 'Alta',

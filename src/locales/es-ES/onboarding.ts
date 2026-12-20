@@ -3,15 +3,15 @@ export default {
   intro: {
     // 用途：新庄园开场白，逐句点按推进（头顶气泡）｜上限：每句每行全角 17／半角 32，最多 4 行
     female: [
-      '¡Oye, qué bien verte por aquí! Soy Lufei, la encargada de las tareas. ¡Entre los dos vamos a dejar esta finca estupenda!',
-      'Ya verás qué rápido le coges el truco: cultivas, procesas, fabricas, vendes o entregas pedidos… y con eso amplías todo.',
-      'Te he dejado los encargos en el tablón de 「Tareas」. ¡Venga, vamos a echarle un vistazo!',
+      '¡Qué bien verte! Soy Lufei, la responsable de tareas. ¡Vamos a dejar la finca estupenda!',
+      'Sembremos trigo, molamos harina y hagamos pan. ¡Con las ventas y los pedidos podremos comprar campos y mejorarlos!',
+      'Lo he puesto todo en el tablón. ¿Ves el cartel de 「Tareas」? ¡Vamos a echar un vistazo!',
     ],
     // 用途：同上（男声）｜上限：每句每行全角 17／半角 32，最多 4 行
     male: [
-      'Bienvenido a la finca. Soy Vino, responsable de las tareas; cuentas conmigo para llevarlo todo en orden.',
-      'La verdad es que el ritmo es muy claro: cultivar, procesar, fabricar y vender o entregar pedidos para ir ampliando.',
-      'He dejado tus encargos ordenados en el tablón de 「Tareas」. Pásate a echar un ojo cuando quieras.',
+      'Te doy la bienvenida a la finca. Soy Vino, el responsable de tareas. Podemos decidir juntos por dónde empezar.',
+      'Cultivamos trigo, lo molemos en Procesado y horneamos pan en Fabricación. Ventas y pedidos nos dan monedas para ampliar y mejorar.',
+      'He ordenado las tareas. Ve primero al tablón con el cartel de 「Tareas」, por favor.',
     ],
   },
   robotIntro: {
@@ -31,13 +31,13 @@ export default {
     // 用途：首次进入任务页的介绍，逐句点按推进（头顶气泡）｜上限：每句每行全角 17／半角 32，最多 4 行
     female: [
       '¡Mira, aquí tienes la lista de tareas! Haz las iniciales por orden y sin prisas, que cada una trae su recompensa.',
-      'Con botones como 「Ir a Campos」 vas directo al sitio; si te atascas, dale a 「？」 y pregúntame.',
+      'Para ir al campo, pulsa 「Ir a Campos」 en la tarjeta. Si tienes dudas, pregúntame con 「？」.',
       '¡Venga, al lío con la primera!',
     ],
     // 用途：同上（男声）｜上限：每句每行全角 17／半角 32，最多 4 行
     male: [
-      'Bien, esta es la lista de tareas. Ya tienes las iniciales ordenadas y cada una te dará su recompensa.',
-      'Pulsa botones como 「Ir a Campos」 para ir directo; si tienes alguna duda, dale a 「？」 y te echo un cable.',
+      'Esta es la lista de tareas. He ordenado las iniciales. Recibirás una recompensa por cada una que completes.',
+      'Por ejemplo, en la tarjeta tienes 「Ir a Campos」. Si dudas de algún paso, puedes preguntarme con 「？」.',
       'Pues nada, empecemos por la primera.',
     ],
   },
@@ -45,51 +45,51 @@ export default {
   tasks: {
     orderPlan: {
       // 用途：支线任务 orderPlan「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Así las líneas trabajan solo para ese pedido. Acéptalo y dale a 「Plan de pedido」.",
+      female: "Tras aceptar, mira las líneas en 「Plan de pedido」.",
       // 用途：支线任务 orderPlan「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Sirve para reservar líneas a un pedido. Acéptalo y pulsa 「Plan de pedido」.",
+      male: "Al aceptar, revisa 「Plan de pedido」 y pulsa 「Confirmar」.",
     },
     firstChallenge: {
       // 用途：支线任务 firstChallenge「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Piden productos nuevos y pagan de maravilla; ¡la primera vez te llevas cápsulas espaciotemporales!",
+      female: "¡El primer 「Desafío」 por producto da cápsulas al entregarlo!",
       // 用途：支线任务 firstChallenge「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Piden productos aún sin fabricar y pagan muy bien. La primera vez dan cápsulas espaciotemporales.",
+      male: "El primer 「Desafío」 de cada producto da pago y cápsulas.",
     },
     firstExpedition: {
       // 用途：支线任务 firstExpedition「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Cargas mercancía del Almacén para venderla lejos y te traes monedas y puntos de investigación.",
+      female: "¡Elige ruta, carga y al volver pulsa 「Cobrar recompensas」!",
       // 用途：支线任务 firstExpedition「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Mandar género lejos sale a cuenta: al volver traes monedas y puntos de investigación.",
+      male: "Elige ruta, carga y al volver pulsa 「Cobrar recompensas」.",
     },
     merchantTrade: {
       // 用途：支线任务 merchantTrade「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "El Mercader trae cosas raras y también compra lo tuyo. ¡Pásate a hacer un trato en cuanto abra!",
+      female: "¡Compra o vende algo en el puesto del Mercader!",
       // 用途：支线任务 merchantTrade「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "El Mercader vende rarezas y compra tus existencias. En cuanto abra, pásate a cerrar un trato.",
+      male: "Basta con comprar o vender algo en el puesto del Mercader.",
     },
     marketSale: {
       // 用途：支线任务 marketSale「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
       female: "Los precios del Almacén cambian a diario; ¡vende lo que esté subiendo y te sacas un buen pico!",
       // 用途：支线任务 marketSale「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Los precios varían cada día. Fíjate en lo que sube y véndelo para sacar más beneficio.",
+      male: "En Almacén, vende algo de 「Suben」 en 「Precios」.",
     },
     firstGift: {
       // 用途：支线任务 firstGift「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Un detallito sube la afinidad, ¡y cuanta más confianza haya, más te echarán una mano!",
+      female: "¡Si regalas lo que desean, ganas más afinidad!",
       // 用途：支线任务 firstGift「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Hacer regalos sube la afinidad; cuando haya más trato, todos podrán ayudarte mucho más.",
+      male: "Mira el deseo antes de regalar. Así ganarás afinidad.",
     },
     firstReturnGift: {
       // 用途：支线任务 firstReturnGift「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Si hoy le haces un regalo a alguien, mañana te dará otro. ¡Y si hoy ganas al menos 300 de afinidad con esa persona, mañana te traerá también cápsulas espaciotemporales!",
+      female: "¡Recoge el regalo al día siguiente! Si esa persona ganó 300 de afinidad el día del regalo, quizá incluya cápsulas.",
       // 用途：支线任务 firstReturnGift「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Quien recibe tu regalo hoy te da otro mañana. Si hoy sumas al menos 300 de afinidad con esa persona, recibirás cápsulas espaciotemporales con su regalo.",
+      male: "Recoge al día siguiente de regalar. Si esa persona ganó 300 de afinidad el día del regalo, quizá te dé cápsulas.",
     },
     firstCapsule: {
       // 用途：支线任务 firstCapsule「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "¡Con cápsulas espaciotemporales aceleras todo un sector de golpe y lo producido entra igual!",
+      female: "¡Usa cápsulas en 「Acelerar」! Avanza toda la categoría.",
       // 用途：支线任务 firstCapsule「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Las cápsulas espaciotemporales adelantan un sector entero y todo va al Almacén como siempre.",
+      male: "Elige un tipo activo y usa cápsulas en 「Acelerar」.",
     },
     firstSurprise: {
       // 用途：支线任务 firstSurprise「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
@@ -99,39 +99,39 @@ export default {
     },
     firstHarvest: {
       // 用途：任务 firstHarvest 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Todo arranca en la tierra, claro. Vamos a recoger un lote de trigo para tener material con el que empezar.',
+      female: 'Vamos a sembrar trigo. Al madurar irá solo al almacén. ¡Ya tendremos para hacer harina!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Empecemos por la base: cosecha un lote de trigo. Verás que luego hace falta para un montón de cosas.',
+      male: 'Empecemos por sembrar trigo. Al madurar y entrar en el almacén, la tarea quedará hecha.',
     },
     firstFlour: {
       // 用途：任务 firstFlour 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: '¡En cuanto mueles el trigo a harina ya vale bastante más! Es el primer paso en Procesado.',
+      female: 'Ya tenemos trigo. ¡Vamos a molerlo en Procesado! Nos hará falta harina para el pan.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Ahora toca llevar el trigo a Procesado para hacer harina. Al procesarlo gana valor, es el primer paso.',
+      male: 'Ahora necesitamos harina. Elige su receta en Procesado para moler el trigo.',
     },
     breadRecipe: {
       // 用途：任务 breadRecipe 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: '¡Con la harina podemos llegar más lejos! Investiga una vez con puntos básicos de investigación para aprender la bolsa de pan rústico.',
+      female: '¡Tenemos harina, pero falta la receta! En 「Investigación」 pulsa 「Investigar una vez」 para aprender a hacer pan rústico.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Con harina ya puedes preparar productos. Usa puntos básicos de investigación para sacar la receta de la bolsa de pan rústico.',
+      male: 'Primero aprendamos la receta. Con 100 puntos básicos de investigación, pulsa 「Investigar una vez」 para desbloquear el pan rústico.',
     },
     firstBread: {
       // 用途：任务 firstBread 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Lleva la harina a Fabricación para hacer una bolsa de pan rústico. ¡Cuando cierres el ciclo ya verás qué fácil!',
+      female: '¡A hornear! Elige la receta de Bolsa de pan rústico en Fabricación. Cuando llegue al almacén, podremos venderlo.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Ve a Fabricación y hornea una bolsa de pan rústico. En cuanto hagas la cadena entera, lo tendrás dominado.',
+      male: 'Elige Bolsa de pan rústico en Fabricación. Cuando el pan esté hecho y entre en el almacén, podremos entregar pedidos.',
     },
     firstOrder: {
       // 用途：任务 firstOrder 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'La cantidad y la paga del pedido no cambian al salir. ¡Elige uno que te venga bien y entrégalo todo!',
+      female: 'Mira la cantidad y el pago. Con todo listo, pulsa 「Entregar」 o, si aún no has aceptado, ¡「Entregar ya」!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Los pedidos traen fijadas las unidades y la recompensa desde el inicio. Escoge uno que convenga y complétalo.',
+      male: 'Revisa cantidad y pago. Con todo listo pulsa 「Entregar」 si aceptaste el pedido o 「Entregar ya」 si aún no lo has aceptado.',
     },
     firstSale: {
       // 用途：任务 firstSale 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: '¡Lo guardado no da monedas hasta que lo vendes! Así tendrás fondo para ampliar y mejorar la finca.',
+      female: 'Pulsa 「Vender」 en Almacén. ¡Entregar pedidos también cuenta! Con las monedas puedes comprar más campos y mejorarlos.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Hasta que no vendas no entran monedas, claro. De ahí sale el presupuesto para ampliar y mejorar todo.',
+      male: 'Vender un artículo en Almacén o entregar un pedido cuenta como envío. Con las monedas podremos ampliar la finca.',
     },
     firstPlot: {
       // 用途：任务 firstPlot 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
@@ -147,57 +147,57 @@ export default {
     },
     firstSeed: {
       // 用途：任务 firstSeed 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Solo con trigo nos quedamos un poco cortos. ¡Investiga otra vez para desbloquear la caña de azúcar!',
+      female: '¿Quieres cultivar caña de azúcar? ¡Ve a 「Investigación」! Tras aprender a hacer pan rústico, podrás desbloquearla.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'De momento solo tenemos trigo. Si investigas otra vez desbloquearás la caña de azúcar y ganarás variedad.',
+      male: 'Vamos a desbloquear otro cultivo. Tras aprender a hacer pan rústico, pulsa 「Investigar una vez」 para obtener caña de azúcar.',
     },
     firstSwitch: {
       // 用途：任务 firstSwitch 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: '¡Pues ya que tienes la caña de azúcar, siémbrala en un campo! Más materias primas, más productos.',
+      female: '¡Probemos algo que no sea trigo! En un campo libre pulsa 「Sembrar」. Si quieres sustituir el trigo, pulsa 「Cambiar cultivo」.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Con la caña de azúcar desbloqueada, toca sembrarla en algún campo. Así podrás fabricar más variedad.',
+      male: 'Elige otro cultivo, por ejemplo caña de azúcar. Pulsa 「Sembrar」 en un campo libre o 「Cambiar cultivo」 si hay trigo.',
     },
     reserveStock: {
       // 用途：任务 reserveStock 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Si pones un stock mínimo, los talleres no tocarán esa parte. ¡Así dejas trigo aparte y no se muele todo!',
+      female: '¿Quieres evitar que se muela todo el trigo? Abre sus detalles, fija el 「Stock mínimo」 y pulsa 「Guardar」.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Al fijar un stock mínimo, Procesado y Fabricación lo respetan al arrancar solos. Así guardas algo de trigo.',
+      male: 'Los talleres solo usan lo que supera el 「Stock mínimo」. Si reservas unas unidades de trigo, no se molerá todo.',
     },
     addProcessor: {
       // 用途：任务 addProcessor 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
       female: 'Un puesto de procesado solo lleva un lote a la vez. ¡Añade otro y ya verás qué ritmo coges!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Un solo puesto de procesado va lote a lote. Con dos trabajas en paralelo y te organizas con más soltura.',
+      male: 'Cada puesto de procesado trabaja un lote a la vez. Con otro puesto y material suficiente, puedes hacer dos a la vez.',
     },
     addRefinery: {
       // 用途：任务 addRefinery 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: '¡Con Fabricación igual! Dos puestos a la vez te permiten sacar dos productos y no quedarte atrás.',
+      female: '¡Añade otro puesto de fabricación! Así podremos hacer dos productos a la vez, sin esperas.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'En Fabricación pasa lo mismo: con dos puestos sacas dos productos a la vez y la rotación mejora mucho.',
+      male: 'Añade otro puesto de fabricación. Si hay material suficiente, ambos podrán trabajar a la vez.',
     },
     stationUpgrade: {
       // 用途：任务 stationUpgrade 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: '¡Mejorar un puesto sube tanto lo que gasta como lo que produce! Eso sí, se nota a partir del próximo lote.',
+      female: '¡Sube un puesto de procesado o de fabricación al nivel 2! El próximo lote dará más, así que prepara más material.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Subir un puesto aumenta el consumo y la producción a la vez; ten en cuenta que aplica desde el siguiente lote.',
+      male: 'Sube un puesto de procesado o de fabricación al nivel 2. Desde el próximo lote, producirá más y usará más material.',
     },
     recipeTrio: {
       // 用途：任务 recipeTrio 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
       female: 'Con varias recetas ya no haces siempre lo mismo. ¡Ve investigando cuando puedas hasta reunir tres!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Investiga para ir reuniendo recetas de productos hasta tener tres. Con más oferta se planifica mejor.',
+      male: 'Necesitamos tres recetas de producto. Investiga varias veces. Cada producto nuevo que desbloquees cuenta.',
     },
     fieldLevel10: {
       // 用途：任务 fieldLevel10 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: '¡Un campo al nivel diez es otro mundo! Da tanta cosecha que los talleres irán sobrados.',
+      female: '¡Sube un campo al nivel diez! Con cada cosecha tendrás más material para los talleres.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
       male: 'Prueba a subir un campo al nivel diez. La cosecha pega un buen salto y alivia la demanda de los talleres.',
     },
     codex20: {
       // 用途：任务 codex20 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'En el Catálogo queda todo lo que vas desbloqueando. ¡En cuanto llegues a veinte tendrás mil opciones!',
+      female: '¿Ampliamos el catálogo? En 「Investigación」, cada artículo nuevo que desbloquees se añade a la lista. ¡A por veinte!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'El Catálogo registra cada artículo desbloqueado. Al llegar a veinte, el abanico de la finca ya se nota.',
+      male: 'El catálogo recoge los artículos desbloqueados. Si aún no hay veinte, probemos unas veces más en 「Investigación」.',
     },
     livestockIntro: {
       // 用途：任务 livestockIntro 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
@@ -207,15 +207,15 @@ export default {
     },
     collectLivestock: {
       // 用途：任务 collectLivestock 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: '¡Granja lista! Ahora a esperar a que entre en el almacén el primer producto ganadero, que ahí es cuando cuenta.',
+      female: 'Pulsa 「Empezar cría」 en la granja. ¡Al entrar el primer lote en el almacén, tarea hecha!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Con la granja en marcha, en cuanto la primera producción entre en el almacén, tarea cumplida.',
+      male: 'Elige una raza en la granja. La tarea se completa cuando el primer lote de la granja llegue al almacén.',
     },
     buildLivestock: {
       // 用途：任务 buildLivestock 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'En cada granja cabe solo una especie. ¡Construye otra y así amplías la variedad ganadera!',
+      female: '¡Compremos otra granja! Así podremos criar dos especies por separado.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Cada granja cría una especie a la vez. Con una segunda amplías tanto la producción como la variedad.',
+      male: 'Cada granja solo admite una especie a la vez. Compra otra para criar dos a la vez.',
     },
     livestockUpgrade: {
       // 用途：任务 livestockUpgrade 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
@@ -225,27 +225,27 @@ export default {
     },
     firstLivestockProcessing: {
       // 用途：任务 firstLivestockProcessing 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: '¡Lo de la granja vale mucho más si pasa por Procesado! Anímate a preparar un lote.',
+      female: '¡Vamos a Procesado con lo que da la granja! Por ejemplo, con huevos podemos hacer huevo entero líquido.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'La materia ganadera rinde más cuando se procesa. Pásate por Procesado y prepara una unidad intermedia.',
+      male: 'Elige una receta ganadera en Procesado. Por ejemplo, puedes hacer huevo entero líquido con huevos.',
     },
     fishIntro: {
       // 用途：任务 fishIntro 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
       female: '¡En el agua también hay buena cosecha! Compra un estanque y estrenamos la acuicultura.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'La acuicultura es otra fuente clave de materias primas. Empecemos construyendo el primer estanque.',
+      male: 'Compremos un estanque. En cuanto elijas la especie, podrás empezar la cría.',
     },
     collectFish: {
       // 用途：任务 collectFish 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: '¡El estanque ya está listo! Un poquito de paciencia hasta que entre el primer pez en el almacén.',
+      female: 'Pulsa 「Empezar cría」 en el estanque y elige especie. ¡Los peces irán solos al almacén cuando crezcan!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Con el estanque listo ya puedes criar. En cuanto llegue el primer pez al almacén, listo.',
+      male: 'Elige una especie para el estanque. La tarea se completa al entrar el primer lote de peces en el almacén.',
     },
     buildFish: {
       // 用途：任务 buildFish 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: '¡Venga, añade otro estanque! Así crías más cantidad y tienes más especies a la vez.',
+      female: '¡Añade otro estanque! Podremos criar dos lotes a la vez, incluso de especies distintas.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Conviene abrir un segundo estanque para ir más holgado tanto en cantidad como en especies.',
+      male: 'Compra otro estanque para criar dos lotes a la vez. Puedes elegir una especie distinta en cada uno.',
     },
     fishUpgrade: {
       // 用途：任务 fishUpgrade 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
@@ -255,27 +255,27 @@ export default {
     },
     firstFishProcessing: {
       // 用途：任务 firstFishProcessing 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: '¡Si pasas el pescado por Procesado le sacas mucho más partido! Prueba con una unidad.',
+      female: '¡Hagamos un lote de pesca en Procesado! Por ejemplo, con carpín podemos hacer pasta de carpín.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Los productos del agua también ganan valor al procesarlos. Prepara uno intermedio en Procesado.',
+      male: 'Elige una receta acuícola en Procesado. Puedes hacer pasta de carpín con el carpín, por ejemplo.',
     },
     miningIntro: {
       // 用途：任务 miningIntro 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
       female: '¡Eh, que bajo tierra también hay tesoros! Abre una mina y ya tenemos el sector minero en marcha.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'La minería es nuestra cuarta fuente de materias primas. Construyamos la primera mina para arrancar.',
+      male: 'Compremos una mina. En cuanto elijas un mineral, podrás programar la extracción.',
     },
     collectMining: {
       // 用途：任务 collectMining 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: '¡Mina lista! Ahora a esperar a que salga la primera vagoneta y entre en el almacén.',
+      female: 'Pulsa 「Extraer」 en la mina y elige un mineral. ¡Solo falta que la primera carga llegue al almacén!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Ya puedes extraer. En cuanto llegue el primer mineral al almacén, esta tarea quedará lista.',
+      male: 'Elige el mineral que vas a extraer. Al llegar el primer lote al almacén, habrás completado la tarea.',
     },
     buildMine: {
       // 用途：任务 buildMine 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: '¡Abre otra mina! Así sacarás más mineral y podrás ir a por más tipos a la vez.',
+      female: '¡Añade otra mina y podremos extraer dos lotes a la vez!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Con una segunda mina aumentas tanto el volumen de extracción como los minerales disponibles.',
+      male: 'Compra otra mina. Así podrás extraer un mineral distinto en cada una al mismo tiempo.',
     },
     miningUpgrade: {
       // 用途：任务 miningUpgrade 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
@@ -285,9 +285,9 @@ export default {
     },
     firstMiningProcessing: {
       // 用途：任务 firstMiningProcessing 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'El mineral también tiene que pasar primero por Procesado para servir luego. ¡Prepara una unidad!',
+      female: '¡Ya hay mineral en el almacén! Elige una receta minera en Procesado y probemos con un lote.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Primero conviene procesar el mineral para poder usarlo después. Haz uno intermedio en Procesado.',
+      male: 'Elige una receta minera en Procesado. Basta con preparar un lote de material procesado.',
     },
     firstMixedProduct: {
       // 用途：任务 firstMixedProduct 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
@@ -297,9 +297,9 @@ export default {
     },
     newFarm: {
       // 用途：任务 newFarm 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Cuando reúnas suficiente valor, puedes traspasar la finca por puntos avanzados de investigación. ¡La siguiente irá volando!',
+      female: 'Mira el valor producido en la tarea. Al acabar la serie inicial podrás 「Vender finca」. ¡Revisa antes qué conservarás!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Al alcanzar el valor requerido podrás vender la finca por puntos avanzados de investigación para mejoras permanentes.',
+      male: 'Revisa valor producido y ventas. Al acabar la serie inicial podrás 「Vender finca」. Antes mira qué ganarás y qué se reinicia.',
     },
     firstTech: {
       // 用途：任务 firstTech 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
@@ -319,21 +319,21 @@ export default {
   varietyLocked: {
     L: {
       // 用途：畜牧支线任务讲解，尚无牲畜品种（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: '¡Uy, para comprar una granja antes necesitas una raza! Investiga unas cuantas veces y en cuanto salga, ¡a criar!',
+      female: '¡Falta una raza! Prueba varias veces en 「Investigación」. Cuando desbloquees una, podremos comprar una granja.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Antes de comprar una granja hay que desbloquear una raza investigando. Prueba varias tiradas en Investigación.',
+      male: 'Antes de comprar la granja hace falta una raza. Prueba varias veces en 「Investigación」 para intentar desbloquearla.',
     },
     F: {
       // 用途：水产支线任务讲解，尚无鱼种（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: '¡Primero hace falta algún pez para comprar un estanque! Investiga unas cuantas veces y en cuanto salga, ¡al agua!',
+      female: '¡Sin peces no hay estanque! Prueba varias veces en 「Investigación」, a ver qué especie desbloqueas.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Primero debemos desbloquear algún pez en Investigación; sin eso no se puede comprar estanque. Prueba varias veces.',
+      male: 'Empieza por 「Investigación」. Al desbloquear una especie de pez, podremos comprar un estanque.',
     },
     M: {
       // 用途：矿业支线任务讲解，尚无矿种（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: '¡Para comprar una mina antes necesitas un mineral! Investiga unas cuantas veces y en cuanto salga, ¡a picar!',
+      female: '¡Prueba varias veces en 「Investigación」! En cuanto desbloquees un mineral podremos comprar una mina.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Sin haber desbloqueado un mineral aún no se puede comprar una mina. Pásate por Investigación e inténtalo varias veces.',
+      male: 'Para comprar la mina necesitamos un mineral. Prueba varias veces en 「Investigación」 para intentar desbloquearlo.',
     },
   },
 };

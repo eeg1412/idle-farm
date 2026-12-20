@@ -70,9 +70,9 @@ export default {
   quality: {
     fixedUnlockHelp: {
       // 用途：研究页解锁概率旁「？」由研发管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
-      female: "Ooh, look at my notes! You still need starter recipes, so every draw guarantees one—after that, it’s all up to luck!",
+      female: "See the pattern? Each draw unlocks the next starter variety or recipe! After that, new unlocks are up to chance.",
       // 用途：研究页解锁概率旁「？」由研发管理员（男）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
-      male: "Hmm, I double-checked this! Every draw guarantees a starter recipe until the set’s complete—after that, it goes by chance.",
+      male: "Each draw unlocks the next starter variety or recipe you lack. Once you have them all, new unlocks depend on luck.",
     },
     // 用途：研究结果弹窗标题（18px，宽约 220px）｜上限：全角 12／半角 22
     resultTitle: "Research Results",

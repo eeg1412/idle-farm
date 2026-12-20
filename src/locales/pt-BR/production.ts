@@ -429,9 +429,9 @@ export default {
     priority: 'Distribuição',
     priorityHelp: {
       // 用途：「原料分配」行「？」由该工位所属类型（料坊／工房）管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Insumo disputado? Primeiro Prioridade, depois Pedido e o resto. Pouca farinha? Vai primeiro pro posto de pão marcado com Prioridade. Se tem pra todos, relaxa!',
+      female: 'Pouca farinha? Vai primeiro pra 「Prioridade」, depois pra 「Pedido」 e por fim pros demais. Se der pra todos, nem mexa!',
       // 用途：同上（男）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Pro mesmo insumo, a ordem é Prioridade, Pedido e o resto, viu? Se a farinha é pouca, o posto de pão com Prioridade recebe primeiro. Se tem pra todos, tudo bem.',
+      male: 'O insumo vai para 「Prioridade」, depois 「Pedido」 e por fim os demais. Tem pressa no pão? Dê prioridade ao posto dele.',
     },
     // 用途：原料分配值「优先」，也用作工位卡标签徽章（15px）｜上限：全角 4／半角 10
     priorityHigh: 'Prioridade',

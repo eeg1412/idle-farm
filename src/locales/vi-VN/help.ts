@@ -45,188 +45,188 @@ export default {
   production: {
     robot: {
       // 用途：机器人·尚无生产位置时的购置引导（管理员气泡）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      buy: 'Chưa có chỗ sản xuất. Chọn 「{purchase}」, xem giá rồi 「Xác nhận mua」.',
+      buy: 'Bấm 「{purchase}」, 「Chọn chỗ」. Chọn xong bấm 「Đặt」.',
       // 用途：机器人·任务需要再建一座设施时的购置引导｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      buyMore: 'Cần thêm chỗ sản xuất. Chọn 「{purchase}」, xem giá rồi 「Xác nhận mua」.',
+      buyMore: 'Thêm cơ sở. Bấm 「{purchase}」, 「Chọn chỗ」, 「Đặt」.',
       // 用途：机器人·任务需要再添田地或工位时的扩建引导｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      addMore: 'Cần thêm {what}. Chọn 「{purchase}」, xem giá rồi 「Xác nhận mua」.',
+      addMore: 'Thêm {what}. Bấm 「{purchase}」, 「Chọn chỗ」, 「Đặt」.',
       // 用途：机器人·购置金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
       funds: 'Thiếu tiền. Vào Kho 「Bán」 hàng rồi quay lại 「{purchase}」.',
       // 用途：机器人·升级金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
       upgradeFunds: 'Thiếu tiền nâng cấp. Vào Kho 「Bán」 hàng rồi mở 「Quản lý hàng loạt」.',
       // 用途：机器人·空位排产引导（指定品种）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      empty: '{slot} đang trống. Bấm 「{button}」, chọn 「{name}」.',
+      empty: 'Ở {slot}, bấm 「{button}」, chọn 「{name}」.',
       // 用途：机器人·空位排产引导（页面情境提示，未指定品种）｜上限：多行，单段建议全角 33 以内（管理员气泡）
       emptyUnnamed: '{slot} đang trống. Bấm 「{button}」 để chọn giống.',
       // 用途：机器人·目标品种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
       locked: '「{name}」 còn khóa. Vào trang Nghiên cứu bấm 「Nghiên cứu 1 lần」, rút trúng rồi quay lại.',
       // 用途：机器人·目标品种生产中｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      running: 'Đang làm 「{name}」. Hết giờ tự nhập kho và tính vào nhiệm vụ.',
+      running: 'Đang sản xuất 「{name}」. Hết giờ tự nhập Kho.',
       // 用途：机器人·目标品种已排产待开工｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      ready: 'Đã xếp 「{name}」. Đủ liệu tự làm, xong tự nhập kho.',
+      ready: 'Đã xếp 「{name}」. Hoàn thành sẽ tự nhập Kho.',
       // 用途：机器人·工位缺料（指定配方）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      missing: '{slot} thiếu 「{item}」. Bấm 「Xem nguồn」 lấy đủ liệu để làm 「{name}」.',
+      missing: '{slot} thiếu 「{item}」 để làm 「{name}」. Bấm 「Xem nguồn」.',
       // 用途：机器人·工位缺料（页面情境提示，未指定配方）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      missingUnnamed: '{slot} thiếu 「{item}」. Bấm 「Xem nguồn」 lấy đủ liệu để chạy mẻ.',
+      missingUnnamed: '{slot} không đủ 「{item}」. Bấm 「Xem nguồn」.',
       // 用途：机器人·工位未选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
       idle: '{slot} đang chờ. Bấm 「Chọn công thức」 để sản xuất.',
       // 用途：机器人·升级任务引导｜上限：多行，单段建议全角 33 以内（管理员气泡）
       upgrade: 'Cần {place} cấp {target}. Vào 「Quản lý hàng loạt」, chọn ô, bấm 「Nâng cấp」「Xác nhận nâng cấp」.',
       // 用途：机器人·有设施可升级时的提示｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      upgradeReady: '{place} có thể nâng. Bấm 「Quản lý hàng loạt」「Chọn tất cả」「Nâng cấp」「Xác nhận nâng cấp」.',
+      upgradeReady: 'Chọn {place} trong 「Quản lý hàng loạt」, bấm 「Nâng cấp」 rồi 「Xác nhận nâng cấp」.',
     },
     tasks: {
       female: {
         // 用途：任务管理员露斐·尚无生产位置｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        buy: 'Phải có chỗ sản xuất trước đã nha. Bấm 「{purchase}」, thấy vừa giá thì 「Xác nhận mua」 nhé!',
+        buy: 'Bấm 「{purchase}」 rồi 「Chọn chỗ」, ưng thì 「Đặt」 nha.',
         // 用途：露斐·再建一座设施｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        buyMore: 'Tụi mình xây thêm một chỗ nữa nhé. Bấm 「{purchase}」, giá ổn thì 「Xác nhận mua」 nha.',
+        buyMore: 'Xây thêm nhé! Bấm 「{purchase}」, 「Chọn chỗ」 rồi 「Đặt」.',
         // 用途：露斐·再添田地或工位｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        addMore: 'Mình thêm {what} nữa nhé. Bấm 「{purchase}」, thấy vừa giá thì 「Xác nhận mua」 nha.',
+        addMore: 'Thêm {what} nhé! Bấm 「{purchase}」, 「Chọn chỗ」 rồi 「Đặt」.',
         // 用途：露斐·购置金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        funds: 'Vàng còn thiếu một chút đấy, đừng vội nha. Qua Kho 「Bán」 vài món, đủ rồi hãy bấm 「{purchase}」 nhé.',
+        funds: 'Thiếu vàng rồi. Qua Kho 「Bán」 ít hàng, đủ thì bấm 「{purchase}」 nha.',
         // 用途：露斐·升级金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgradeFunds: 'Tiền nâng cấp còn hụt chút đấy, đừng vội. Qua Kho 「Bán」 ít hàng, đủ rồi mở 「Quản lý hàng loạt」 nhé.',
+        upgradeFunds: 'Thiếu vàng nâng cấp. Qua Kho 「Bán」 hàng rồi về 「Quản lý hàng loạt」 nhé.',
         // 用途：露斐·空位排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        empty: 'Xếp vào {slot} là đẹp luôn đấy. Bấm 「{button}」 rồi chọn 「{name}」 là xong nha.',
+        empty: 'Ở {slot}, bấm 「{button}」 rồi chọn 「{name}」 nha.',
         // 用途：露斐·目标未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
         locked: '「{name}」 vẫn chưa mở khóa đâu nha. Sang trang Nghiên cứu bấm 「Nghiên cứu 1 lần」, trúng rồi mình quay lại xếp nhé.',
         // 用途：露斐·目标生产中｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        running: '「{name}」 đang làm rồi đấy, chờ hết giờ nhập kho là được tính ngay nha.',
+        running: 'Mẻ 「{name}」 bắt đầu rồi. Hết giờ là vào Kho nhé.',
         // 用途：露斐·目标已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        ready: '「{name}」 xếp gọn gàng rồi đấy, đủ nguyên liệu sẽ tự chạy và nhập kho, khỏi lo nha.',
+        ready: 'Xếp 「{name}」 rồi, xong mẻ này sẽ tự vào Kho nha.',
         // 用途：露斐·工位缺料（指定配方）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        missing: '{slot} còn thiếu 「{item}」 đấy. Bấm 「Xem nguồn」 xem lấy ở đâu nhé, đủ liệu là làm 「{name}」 ngay.',
+        missing: '{slot} thiếu 「{item}」. Bấm 「Xem nguồn」, đủ liệu thì làm 「{name}」.',
         // 用途：露斐·工位缺料（未指定配方）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        missingUnnamed: '{slot} còn thiếu 「{item}」 đấy. Bấm 「Xem nguồn」 tìm thử xem, đủ đồ là mẻ này chạy liền nha.',
+        missingUnnamed: '{slot} thiếu 「{item}」 đấy. Bấm 「Xem nguồn」 tìm nhé.',
         // 用途：露斐·升级任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgrade: 'Cần nâng một {place} lên cấp {target} nhé. Mở 「Quản lý hàng loạt」 chọn nó rồi bấm 「Nâng cấp」「Xác nhận nâng cấp」 nha.',
+        upgrade: 'Chọn {place} trong 「Quản lý hàng loạt」, bấm 「Nâng cấp」 lên {target} rồi 「Xác nhận nâng cấp」 nhé.',
         // 用途：露斐·有设施可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgradeReady: 'Có {place} nâng cấp được rồi kìa! Mở 「Quản lý hàng loạt」 bấm 「Chọn tất cả」, rồi 「Nâng cấp」「Xác nhận nâng cấp」 nhé.',
+        upgradeReady: 'Vào 「Quản lý hàng loạt」 chọn {place}, bấm 「Nâng cấp」 rồi 「Xác nhận nâng cấp」 nha.',
       },
       male: {
         // 用途：任务管理员维诺·尚无生产位置｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        buy: 'Ừm, trước hết ta cần có chỗ sản xuất nhé. Bấm 「{purchase}」, xem kỹ giá rồi 「Xác nhận mua」 nào.',
+        buy: 'Bấm 「{purchase}」 rồi 「Chọn chỗ」, xem kỹ trước khi 「Đặt」.',
         // 用途：维诺·再建一座设施｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        buyMore: 'Ta mở thêm một chỗ nữa nhé. Bấm 「{purchase}」, thấy giá ổn thì 「Xác nhận mua」 là được.',
+        buyMore: 'Thêm một chỗ nhé. Bấm 「{purchase}」, 「Chọn chỗ」 rồi 「Đặt」.',
         // 用途：维诺·再添田地或工位｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        addMore: 'Ta thêm {what} nữa nhé. Bấm 「{purchase}」, giá cả ổn thỏa thì 「Xác nhận mua」 nhé.',
+        addMore: 'Thêm {what}. Bấm 「{purchase}」, 「Chọn chỗ」 rồi 「Đặt」 nhé.',
         // 用途：维诺·购置金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        funds: 'Tiền mua vẫn còn thiếu một ít đấy. Phiền bạn qua Kho 「Bán」 ít hàng, gom đủ rồi quay lại bấm 「{purchase}」 nhé.',
+        funds: 'Chưa đủ vàng. Vào Kho 「Bán」 hàng, đủ rồi bấm 「{purchase}」 nhé.',
         // 用途：维诺·升级金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgradeFunds: 'Tiền nâng cấp chưa đủ rồi. Bạn qua Kho 「Bán」 bớt ít hàng, đủ rồi hãy vào 「Quản lý hàng loạt」 nâng nhé.',
+        upgradeFunds: 'Còn thiếu vàng nâng cấp. Vào Kho 「Bán」 hàng cho đủ rồi về 「Quản lý hàng loạt」.',
         // 用途：维诺·空位排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        empty: 'Xếp 「{name}」 vào {slot} là gọn gàng nhất đấy. Bấm 「{button}」 để chọn nó nhé.',
+        empty: 'Ở {slot}, bạn bấm 「{button}」 và chọn 「{name}」 nhé.',
         // 用途：维诺·目标未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
         locked: 'Nói mới nhớ, 「{name}」 vẫn chưa mở khóa đấy. Qua trang Nghiên cứu bấm 「Nghiên cứu 1 lần」, trúng rồi về xếp nhé.',
         // 用途：维诺·目标生产中｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        running: '「{name}」 đang sản xuất rồi đấy. Nhiệm vụ tính lúc nhập kho, chờ hết giờ mẻ này là xong thôi.',
+        running: 'Mẻ 「{name}」 đã bắt đầu. Hết giờ sẽ vào Kho.',
         // 用途：维诺·目标已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        ready: '「{name}」 đã xếp ổn thỏa rồi nhé. Đủ liệu máy sẽ tự làm và nhập kho, chỗ này khỏi bận tâm đâu.',
+        ready: 'Đã xếp 「{name}」. Xong mẻ này sẽ tự vào Kho nhé.',
         // 用途：维诺·工位缺料（指定配方）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        missing: '{slot} đang thiếu 「{item}」 đấy. Bấm 「Xem nguồn」 để bổ sung nhé, đủ liệu là chạy 「{name}」 ngay.',
+        missing: '{slot} thiếu 「{item}」 để làm 「{name}」. Bấm 「Xem nguồn」 nhé.',
         // 用途：维诺·工位缺料（未指定配方）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        missingUnnamed: '{slot} đang thiếu 「{item}」 đấy. Bấm 「Xem nguồn」 bổ sung thêm nhé, đủ đồ là mẻ này tự chạy.',
+        missingUnnamed: '{slot} thiếu 「{item}」. Bấm 「Xem nguồn」 xem lấy ở đâu nhé.',
         // 用途：维诺·升级任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgrade: 'Cần nâng một {place} lên cấp {target} nhé. Chọn nó trong 「Quản lý hàng loạt」, bấm 「Nâng cấp」 rồi 「Xác nhận nâng cấp」.',
+        upgrade: 'Chọn {place} ở 「Quản lý hàng loạt」, bấm 「Nâng cấp」 lên {target} rồi 「Xác nhận nâng cấp」.',
         // 用途：维诺·有设施可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgradeReady: '{place} nâng cấp được rồi đấy. Mở 「Quản lý hàng loạt」「Chọn tất cả」, rồi bấm 「Nâng cấp」「Xác nhận nâng cấp」 cho gọn nhé.',
+        upgradeReady: 'Chọn {place} ở 「Quản lý hàng loạt」, bấm 「Nâng cấp」 rồi 「Xác nhận nâng cấp」 nhé.',
       },
     },
     field: {
       female: {
         // 用途：农田管理员莉芙·购地引导｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        buy: 'Mở thêm một thửa ruộng là trồng được thêm giống hay đấy. Bấm 「{purchase}」, xem giá xong rồi 「Xác nhận mua」 nha.',
+        buy: 'Thêm ruộng nhé. Bấm 「{purchase}」 rồi 「Chọn chỗ」 và 「Đặt」.',
         // 用途：莉芙·购地金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
         funds: 'Tiền mua đất còn thiếu chút đấy. Qua Kho 「Bán」 vài món trước, đủ rồi mình quay lại bấm 「{purchase}」 nhé.',
         // 用途：莉芙·升级金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
         upgradeFunds: 'Tiền nâng cấp còn hụt chút nha. Sang Kho 「Bán」 vài món, đủ rồi quay lại bấm 「Quản lý hàng loạt」 nhé.',
         // 用途：莉芙·空田播种｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        empty: 'Nhìn kìa, đất ở {slot} còn trống đấy. Bấm 「{button}」 gieo 「{name}」 xuống nhé.',
+        empty: 'Ở {slot}, bấm 「{button}」 trồng 「{name}」 nhé.',
         // 用途：莉芙·作物未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
         locked: 'Mình vẫn chưa có hạt giống 「{name}」 đâu nha. Sang trang Nghiên cứu bấm 「Nghiên cứu 1 lần」, biết đâu lại trúng đấy.',
         // 用途：莉芙·作物生长中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 đang lớn từ từ đấy nha. Đợi hết giờ là thu hoạch tự vào Kho, không cần tự gặt đâu.',
         // 用途：莉芙·作物已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        ready: 'Chọn 「{name}」 rồi đấy nhé. Đủ liệu ruộng tự gieo, chín tới là tự vào Kho luôn nha.',
+        ready: 'Chọn 「{name}」 rồi. Chín là tự vào Kho đấy.',
         // 用途：莉芙·田地升级任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgrade: 'Cần một thửa ruộng cấp {target} đấy nha. Bấm 「Quản lý hàng loạt」 chọn nó rồi 「Nâng cấp」「Xác nhận nâng cấp」 nhé.',
+        upgrade: 'Ở 「Quản lý hàng loạt」 chọn ruộng, bấm 「Nâng cấp」 lên {target} rồi 「Xác nhận nâng cấp」 nhé.',
         // 用途：莉芙·有田可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgradeReady: 'Có ruộng nâng cấp được rồi đấy, nâng lên thu hoạch thích hơn nha. Bấm 「Quản lý hàng loạt」「Chọn tất cả」 rồi 「Nâng cấp」「Xác nhận nâng cấp」 nhé.',
+        upgradeReady: 'Chọn ruộng ở 「Quản lý hàng loạt」, bấm 「Nâng cấp」 rồi 「Xác nhận nâng cấp」 nhé.',
       },
       male: {
         // 用途：农田管理员芮可·购地引导｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        buy: 'Mua thêm ruộng đi nào. Bấm 「{purchase}」, ngó kỹ giá rồi hãy 「Xác nhận mua」, đừng tiêu hoang đấy.',
+        buy: 'Thêm ruộng đi. Bấm 「{purchase}」, 「Chọn chỗ」 kỹ rồi 「Đặt」.',
         // 用途：芮可·购地金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
         funds: 'Thiếu tiền thì đừng cố mua vội. Sang Kho 「Bán」 bớt hàng, đủ rồi về bấm 「{purchase}」 nhé.',
         // 用途：芮可·升级金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
         upgradeFunds: 'Chưa đủ tiền thì khoan nâng đã. Sang Kho 「Bán」 bớt hàng, gom đủ rồi mở 「Quản lý hàng loạt」 nhé.',
         // 用途：芮可·空田播种｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        empty: '{slot} bỏ trống phí đất lắm đấy! Bấm 「{button}」 gieo ngay 「{name}」 xuống đi nào.',
+        empty: 'Vào {slot} bấm 「{button}」 trồng 「{name}」 đi.',
         // 用途：芮可·作物未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
         locked: 'Trong tay đã có hạt 「{name}」 đâu. Sang trang Nghiên cứu bấm 「Nghiên cứu 1 lần」, trúng rồi về trồng nhé.',
         // 用途：芮可·作物生长中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 đang lên đẹp đấy, đừng đụng vào nó. Hết giờ là tự nhập Kho gọn gàng.',
         // 用途：芮可·作物已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        ready: 'Xếp 「{name}」 xong rồi đấy. Đủ liệu tự gieo, thu hoạch tự nhập kho, nhàn tênh.',
+        ready: 'Chọn 「{name}」 rồi, chín tự vào Kho, nhàn lắm.',
         // 用途：芮可·田地升级任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgrade: 'Cần nâng một thửa lên cấp {target} nhé. Mở 「Quản lý hàng loạt」 chọn thửa, bấm 「Nâng cấp」「Xác nhận nâng cấp」 là xong.',
+        upgrade: 'Chọn ruộng ở 「Quản lý hàng loạt」, bấm 「Nâng cấp」 lên {target} rồi 「Xác nhận nâng cấp」.',
         // 用途：芮可·有田可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgradeReady: 'Ruộng nâng được rồi đấy, nâng lên được thêm khối thóc, lời lắm! Bấm 「Quản lý hàng loạt」「Chọn tất cả」 rồi 「Nâng cấp」「Xác nhận nâng cấp」 đi.',
+        upgradeReady: 'Chọn ruộng ở 「Quản lý hàng loạt」, bấm 「Nâng cấp」, tính giá rồi 「Xác nhận nâng cấp」.',
       },
     },
     livestock: {
       female: {
         // 用途：畜牧管理员米绒·购买养殖场｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        buy: 'Mình thêm trại chăn nuôi đi nha! Bấm 「{purchase}」 rồi 「Xác nhận mua」 là đón được mấy bé rồi!',
+        buy: 'Bấm 「{purchase}」 nha! 「Chọn chỗ」 rồi 「Đặt」 luôn!',
         // 用途：米绒·再建养殖场｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        buyMore: 'Xây thêm trại nữa đi nha, nuôi được thêm khối bé luôn! Bấm 「{purchase}」 rồi 「Xác nhận mua」 nào!',
+        buyMore: 'Xây thêm đi! Bấm 「{purchase}」, 「Chọn chỗ」 rồi 「Đặt」 nha!',
         // 用途：米绒·购置金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
         funds: 'Ôi, vàng còn thiếu một xíu rồi! Mau qua Kho 「Bán」 ít hàng, đủ rồi quay lại bấm 「{purchase}」 nha!',
         // 用途：米绒·升级金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
         upgradeFunds: 'Ôi, tiền nâng cấp còn thiếu một xíu! Qua Kho 「Bán」 ít hàng, đủ rồi mau về mở 「Quản lý hàng loạt」 nha!',
         // 用途：米绒·空栏安排养殖｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        empty: 'Oa, {slot} còn trống trơn kìa! Bấm 「{button}」 đón 「{name}」 vào ở ngay đi nào!',
+        empty: 'Bấm 「{button}」 ở {slot} nha! Nuôi 「{name}」 nào!',
         // 用途：米绒·品种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
         locked: 'Muốn nuôi 「{name}」 hả? Mau qua trang Nghiên cứu bấm 「Nghiên cứu 1 lần」 xem có rút trúng không nha!',
         // 用途：米绒·养殖中｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        running: 'Hihi, 「{name}」 đang ăn ngon lành lắm! Hết giờ là sản phẩm tự vào Kho hết luôn nha!',
+        running: 'Nuôi 「{name}」 rồi! Hết giờ là thu hoạch vào Kho nha!',
         // 用途：米绒·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        ready: 'Xếp 「{name}」 xong xuôi rồi đấy! Đủ liệu tự nuôi, xong cũng tự vào Kho luôn nha!',
+        ready: 'Chọn 「{name}」 rồi! Mình chăm cho, lớn là thu được nha!',
         // 用途：米绒·养殖场升级任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgrade: 'Cần một trại cấp {target} đấy nha! Mở 「Quản lý hàng loạt」 chọn nó rồi bấm 「Nâng cấp」「Xác nhận nâng cấp」 đi!',
+        upgrade: 'Chọn trại ở 「Quản lý hàng loạt」, bấm 「Nâng cấp」 lên {target} rồi 「Xác nhận nâng cấp」 nha!',
         // 用途：米绒·有养殖场可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgradeReady: 'Trại chăn nuôi nâng cấp được rồi kìa! Bấm 「Quản lý hàng loạt」「Chọn tất cả」 rồi 「Nâng cấp」「Xác nhận nâng cấp」 lên hết luôn nha!',
+        upgradeReady: 'Chọn trại ở 「Quản lý hàng loạt」, bấm 「Nâng cấp」 rồi 「Xác nhận nâng cấp」 nha!',
       },
       male: {
         // 用途：畜牧管理员塔珀·购买养殖场｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        buy: 'Xây trại trước thì các con mới có chỗ ở thoải mái chứ. Bấm 「{purchase}」, vừa giá thì 「Xác nhận mua」 nhé.',
+        buy: 'Bấm 「{purchase}」, 「Chọn chỗ」 ưng ý rồi 「Đặt」 nhé.',
         // 用途：塔珀·再建养殖场｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        buyMore: 'Dựng thêm cái trại nữa cho rộng rãi, tụi nó ở cũng thích hơn đấy. Bấm 「{purchase}」, ổn giá thì 「Xác nhận mua」 nhé.',
+        buyMore: 'Thêm trại thôi. Bấm 「{purchase}」, 「Chọn chỗ」 rồi 「Đặt」.',
         // 用途：塔珀·购置金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
         funds: 'Vàng còn thiếu chút đỉnh, đâu có vội. Cứ qua Kho 「Bán」 ít hàng, đủ rồi về bấm 「{purchase}」 nhé.',
         // 用途：塔珀·升级金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
         upgradeFunds: 'Tiền nâng còn hụt chút, đừng vội nhé. Qua Kho 「Bán」 ít hàng, đủ rồi mở 「Quản lý hàng loạt」 thôi.',
         // 用途：塔珀·空栏安排养殖｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        empty: '{slot} để không cũng phí, nuôi 「{name}」 ổn đấy chứ. Bấm 「{button}」 chọn nó là xong.',
+        empty: 'Nuôi 「{name}」 ở {slot} hay đấy. Bấm 「{button}」 chọn nhé.',
         // 用途：塔珀·品种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
         locked: '「{name}」 vẫn chưa mở khóa đấy. Qua trang Nghiên cứu bấm 「Nghiên cứu 1 lần」, trúng rồi mình nuôi nhé.',
         // 用途：塔珀·养殖中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 đang lớn đều rồi, cứ thong thả nhé. Hết giờ là hàng tự vào Kho hết thôi.',
         // 用途：塔珀·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        ready: 'Xếp 「{name}」 rồi đấy. Đủ liệu tự nuôi, thu xong tự nhập kho, nhàn lắm.',
+        ready: 'Xếp 「{name}」 rồi, tôi chăm lứa này, cứ yên tâm chờ thu nhé.',
         // 用途：塔珀·养殖场升级任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgrade: 'Cần một trại cấp {target} nhé. Mở 「Quản lý hàng loạt」 chọn trại, bấm 「Nâng cấp」 rồi 「Xác nhận nâng cấp」 là xong.',
+        upgrade: 'Chọn trại ở 「Quản lý hàng loạt」, bấm 「Nâng cấp」 lên {target} rồi 「Xác nhận nâng cấp」 nhé.',
         // 用途：塔珀·有养殖场可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgradeReady: 'Trại nâng cấp được rồi đấy, rảnh thì mở 「Quản lý hàng loạt」「Chọn tất cả」 rồi 「Nâng cấp」「Xác nhận nâng cấp」 nhé.',
+        upgradeReady: 'Ở 「Quản lý hàng loạt」 chọn trại, bấm 「Nâng cấp」 rồi 「Xác nhận nâng cấp」 là được.',
       },
     },
     fish: {
       female: {
         // 用途：渔场管理员缇澜·购买鱼塘｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        buy: 'Này, mua ao trước đi, chuyện nuôi cá cứ để tôi lo! Bấm 「{purchase}」 rồi 「Xác nhận mua」 nha!',
+        buy: 'Bấm 「{purchase}」, 「Chọn chỗ」 rồi 「Đặt」, còn lại để tôi!',
         // 用途：缇澜·再建鱼塘｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        buyMore: 'Thêm ao nữa đi, tôi nuôi vẫn phất ầm ầm cho xem! Bấm 「{purchase}」 rồi 「Xác nhận mua」 nào!',
+        buyMore: 'Thêm ao! Bấm 「{purchase}」, 「Chọn chỗ」 rồi 「Đặt」 nào!',
         // 用途：缇澜·购置金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
         funds: 'Thiếu vàng à? Thế thì xuất hàng ngay thôi! Vào Kho 「Bán」 một mẻ, đủ rồi quay lại bấm 「{purchase}」 nhé!',
         // 用途：缇澜·升级金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -238,63 +238,63 @@ export default {
         // 用途：缇澜·养殖中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 đang lớn vù vù đấy, mẻ này tôi trông sát sao luôn! Hết giờ tự vào Kho ngay.',
         // 用途：缇澜·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        ready: 'Xếp 「{name}」 xong rồi! Đủ liệu tự nuôi liền, hàng ra tự nhập kho, chắc cú luôn!',
+        ready: 'Chọn 「{name}」 rồi! Tôi nuôi, bạn cứ chờ kéo lưới thôi!',
         // 用途：缇澜·鱼塘升级任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgrade: 'Phải đẩy một ao lên cấp {target} đấy! Mở 「Quản lý hàng loạt」 chọn ao rồi 「Nâng cấp」「Xác nhận nâng cấp」 đi!',
+        upgrade: 'Chọn ao ở 「Quản lý hàng loạt」, bấm 「Nâng cấp」 lên {target} rồi 「Xác nhận nâng cấp」!',
         // 用途：缇澜·有鱼塘可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgradeReady: 'Haha, ao cá nâng được rồi kìa! Bấm 「Quản lý hàng loạt」「Chọn tất cả」 rồi 「Nâng cấp」「Xác nhận nâng cấp」, lên một mạch luôn!',
+        upgradeReady: 'Vào 「Quản lý hàng loạt」 chọn ao, bấm 「Nâng cấp」 rồi 「Xác nhận nâng cấp」!',
       },
       male: {
         // 用途：渔场管理员泊恩·购买鱼塘｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        buy: 'Không có ao thì cá biết ở đâu bây giờ. Bấm 「{purchase}」, vừa mắt thì 「Xác nhận mua」 nhé.',
+        buy: 'Bấm 「{purchase}」 rồi 「Chọn chỗ」, ưng đâu 「Đặt」 đấy.',
         // 用途：泊恩·再建鱼塘｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        buyMore: 'Một ao hơi chật đấy, đào thêm ao nữa cho thoáng nào. Bấm 「{purchase}」, ổn giá thì 「Xác nhận mua」 nhé.',
+        buyMore: 'Đào thêm ao đi! Bấm 「{purchase}」, 「Chọn chỗ」 rồi 「Đặt」.',
         // 用途：泊恩·购置金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
         funds: 'Ồ, ví đang cạn hơn cả ao nữa kìa. Qua Kho 「Bán」 ít hàng rồi quay lại bấm 「{purchase}」 nhé.',
         // 用途：泊恩·升级金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
         upgradeFunds: 'Ồ, ví chưa kham nổi vụ nâng cấp này rồi. Sang Kho 「Bán」 ít hàng rồi mở 「Quản lý hàng loạt」 nhé.',
         // 用途：泊恩·空塘安排养殖｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        empty: '{slot} vắng đến nghe cả tiếng gió kìa, thả 「{name}」 vào đi. Bấm 「{button}」 là xong thôi.',
+        empty: '{slot} nuôi 「{name}」 nhé? Bấm 「{button}」 chọn đi nào.',
         // 用途：泊恩·鱼种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
         locked: '「{name}」 chưa mở thì quăng cần mỏi tay cũng chẳng câu được đâu. Qua trang Nghiên cứu bấm 「Nghiên cứu 1 lần」 thử vận may nhé.',
         // 用途：泊恩·养殖中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 đang lớn đấy, mình có giục thì cá cũng chẳng bơi nhanh hơn đâu haha. Hết giờ tự vào Kho nhé.',
         // 用途：泊恩·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        ready: 'Xếp 「{name}」 gọn rồi đấy. Đủ liệu tự chạy, thu hoạch cũng chẳng cần anh em mình cầm vợt đi vớt đâu.',
+        ready: 'Xếp 「{name}」 rồi. Đến lúc kéo lưới cứ để tôi!',
         // 用途：泊恩·鱼塘升级任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgrade: 'Vụ này cần một ao cấp {target} đấy. Vào 「Quản lý hàng loạt」 chọn ao rồi bấm 「Nâng cấp」「Xác nhận nâng cấp」 là xong.',
+        upgrade: 'Chọn ao ở 「Quản lý hàng loạt」, bấm 「Nâng cấp」 lên {target} rồi 「Xác nhận nâng cấp」 nhé.',
         // 用途：泊恩·有鱼塘可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgradeReady: 'Ao nâng cấp được rồi, tin vui đấy! Bấm 「Quản lý hàng loạt」「Chọn tất cả」 rồi 「Nâng cấp」「Xác nhận nâng cấp」 một lượt cho gọn nhé.',
+        upgradeReady: 'Chọn ao ở 「Quản lý hàng loạt」, bấm 「Nâng cấp」 rồi 「Xác nhận nâng cấp」 là xong.',
       },
     },
     mine: {
       female: {
         // 用途：矿洞管理员诺珥·购买矿洞｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        buy: '…Ừm, mình cần mua một mỏ trước đấy. Bấm 「{purchase}」 rồi 「Xác nhận mua」 nhé.',
+        buy: '…Bấm 「{purchase}」 rồi 「Chọn chỗ」 và 「Đặt」 nhé.',
         // 用途：诺珥·再开矿洞｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        buyMore: '…Ta mở thêm một mỏ nữa nhé. Bấm 「{purchase}」 rồi 「Xác nhận mua」 là được.',
+        buyMore: '…Thêm mỏ nhé. Bấm 「{purchase}」, 「Chọn chỗ」 rồi 「Đặt」.',
         // 用途：诺珥·购置金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
         funds: 'Vàng vẫn chưa đủ đâu… Qua Kho 「Bán」 ít hàng, đủ rồi quay lại bấm 「{purchase}」 nhé.',
         // 用途：诺珥·升级金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
         upgradeFunds: 'Tiền nâng cấp chưa đủ đâu… Sang Kho 「Bán」 ít hàng rồi về mở 「Quản lý hàng loạt」 nhé.',
         // 用途：诺珥·空矿洞安排开采｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        empty: '{slot} vẫn còn trống đấy. Bấm 「{button}」 rồi chọn 「{name}」 nhé.',
+        empty: 'Ở {slot}, bấm 「{button}」… rồi chọn 「{name}」 nhé.',
         // 用途：诺珥·矿种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
         locked: '「{name}」 vẫn chưa mở khóa đâu… Sang trang Nghiên cứu bấm 「Nghiên cứu 1 lần」 thử xem nhé.',
         // 用途：诺珥·开采中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 đang được đào rồi đấy, đợi hết giờ là tự nhập kho thôi.',
         // 用途：诺珥·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        ready: '「{name}」 đã xếp xong rồi đấy. Đủ liệu tự đào, nhập kho cũng không cần lo đâu.',
+        ready: '…Chọn 「{name}」 rồi. Khai thác xong sẽ vào Kho.',
         // 用途：诺珥·矿洞升级任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgrade: 'Cần một mỏ cấp {target} đấy… Vào 「Quản lý hàng loạt」 chọn nó rồi 「Nâng cấp」「Xác nhận nâng cấp」 nhé.',
+        upgrade: 'Chọn mỏ ở 「Quản lý hàng loạt」, bấm 「Nâng cấp」 lên {target} rồi 「Xác nhận nâng cấp」.',
         // 用途：诺珥·有矿洞可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgradeReady: 'Mỏ nâng cấp được rồi đấy… Bấm 「Quản lý hàng loạt」「Chọn tất cả」 rồi 「Nâng cấp」「Xác nhận nâng cấp」 là được.',
+        upgradeReady: 'Chọn mỏ ở 「Quản lý hàng loạt」… bấm 「Nâng cấp」 rồi 「Xác nhận nâng cấp」 nhé.',
       },
       male: {
         // 用途：矿洞管理员赛穆·购买矿洞｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        buy: 'Không có mỏ thì đâu xuống hầm được. Bấm 「{purchase}」, xem chắc giá rồi 「Xác nhận mua」 nhé.',
+        buy: 'Bấm 「{purchase}」 rồi 「Chọn chỗ」. Xem kỹ rồi bấm 「Đặt」.',
         // 用途：赛穆·再开矿洞｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        buyMore: 'Mở thêm một mỏ nữa nhé. Bấm 「{purchase}」, soát kỹ giá rồi 「Xác nhận mua」, cứ chắc tay.',
+        buyMore: 'Mở thêm mỏ. Bấm 「{purchase}」, 「Chọn chỗ」 kỹ rồi 「Đặt」.',
         // 用途：赛穆·购置金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
         funds: 'Vàng chưa đủ thì đừng cố vội. Sang Kho 「Bán」 ít hàng, gom đủ rồi quay lại bấm 「{purchase}」 nhé.',
         // 用途：赛穆·升级金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -306,17 +306,17 @@ export default {
         // 用途：赛穆·开采中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: '「{name}」 đang chạy đều rồi, đừng đụng vào nó nhé. Hết giờ là tự nhập Kho thôi.',
         // 用途：赛穆·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        ready: 'Chốt 「{name}」 xong rồi đấy. Đủ nguyên liệu sẽ tự đào và nhập Kho, bạn cứ yên tâm.',
+        ready: 'Đã chọn khai thác 「{name}」. Xong mẻ này sẽ tự vào Kho.',
         // 用途：赛穆·矿洞升级任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgrade: 'Cần một mỏ cấp {target} đấy. Vào 「Quản lý hàng loạt」 chọn mỏ, bấm 「Nâng cấp」, xem giá rồi 「Xác nhận nâng cấp」 nhé.',
+        upgrade: 'Chọn mỏ ở 「Quản lý hàng loạt」, bấm 「Nâng cấp」 lên {target} rồi 「Xác nhận nâng cấp」.',
         // 用途：赛穆·有矿洞可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgradeReady: 'Mỏ nâng cấp được rồi, sản lượng sẽ tăng đấy. Bấm 「Quản lý hàng loạt」「Chọn tất cả」「Nâng cấp」, xem giá rồi 「Xác nhận nâng cấp」 nhé.',
+        upgradeReady: 'Chọn mỏ ở 「Quản lý hàng loạt」, bấm 「Nâng cấp」, kiểm giá rồi 「Xác nhận nâng cấp」.',
       },
     },
     processing: {
       female: {
         // 用途：料坊管理员芮塔·增设料坊位｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        buy: 'Thiếu ô rồi đấy! Mau bấm 「{purchase}」 rồi 「Xác nhận mua」, ta bắt tay làm gọn nào!',
+        buy: 'Thêm ô! Bấm 「{purchase}」, 「Chọn chỗ」 rồi 「Đặt」!',
         // 用途：芮塔·购置金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
         funds: 'Đang thiếu tiền kìa! Mau qua Kho 「Bán」 một mẻ, gom đủ về bấm 「{purchase}」 ngay nhé!',
         // 用途：芮塔·升级金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -326,29 +326,29 @@ export default {
         // 用途：芮塔·配方未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
         locked: '「{name}」 vẫn chưa mở đâu! Qua trang Nghiên cứu bấm 「Nghiên cứu 1 lần」 đi, đừng chần chừ nữa!',
         // 用途：芮塔·加工中｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        running: '「{name}」 đang chạy rồi đấy, chờ hết giờ là tự động vào Kho luôn!',
+        running: 'Đang làm 「{name}」! Hết giờ là tự vào Kho.',
         // 用途：芮塔·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
         ready: 'Chuẩn luôn, 「{name}」 xếp xong rồi! Đủ liệu tự làm, xong cũng tự nhập Kho.',
         // 用途：芮塔·工位缺料（指定配方）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        missing: '{slot} thiếu 「{item}」, kẹt mẻ 「{name}」 rồi kìa! Bấm 「Xem nguồn」 bổ sung đi, đủ đồ là chạy ngay!',
+        missing: '{slot} thiếu 「{item}」! Bấm 「Xem nguồn」 tìm liệu làm 「{name}」.',
         // 用途：芮塔·工位缺料（页面情境提示，未指定配方）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        missingUnnamed: '{slot} thiếu 「{item}」, mẻ này kẹt rồi kìa! Bấm 「Xem nguồn」 tìm bù ngay, đủ đồ là chạy liền!',
+        missingUnnamed: '{slot} thiếu 「{item}」! Bấm 「Xem nguồn」, đủ liệu là làm!',
         // 用途：芮塔·工位未选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
         idle: '{slot} còn đang rảnh kìa! Mau bấm 「Chọn công thức」 chọn một món đi, đừng để bàn trống chứ!',
         // 用途：芮塔·工位升级任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgrade: 'Cần một {place} cấp {target} đấy! Vào 「Quản lý hàng loạt」 chọn nó rồi 「Nâng cấp」「Xác nhận nâng cấp」, tới luôn!',
+        upgrade: 'Chọn {place} ở 「Quản lý hàng loạt」, bấm 「Nâng cấp」 lên {target} rồi 「Xác nhận nâng cấp」!',
         // 用途：芮塔·有工位可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgradeReady: '{place} nâng cấp được rồi kìa! Bấm 「Quản lý hàng loạt」「Chọn tất cả」 rồi 「Nâng cấp」「Xác nhận nâng cấp」, làm một lèo cho gọn!',
+        upgradeReady: 'Vào 「Quản lý hàng loạt」 chọn {place}, bấm 「Nâng cấp」 rồi 「Xác nhận nâng cấp」!',
       },
       male: {
         // 用途：料坊管理员柯斐·增设料坊位｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        buy: 'Muốn chạy thêm mẻ thì ta thêm một ô nhé. Bấm 「{purchase}」 xem giá, ổn thì 「Xác nhận mua」 nào.',
+        buy: 'Thêm ô nhé. Bấm 「{purchase}」, 「Chọn chỗ」 rồi 「Đặt」.',
         // 用途：柯斐·购置金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
         funds: 'Vàng còn thiếu chút, đừng vội nha. Qua Kho 「Bán」 ít hàng, gom đủ rồi quay lại bấm 「{purchase}」 nhé.',
         // 用途：柯斐·升级金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
         upgradeFunds: 'Tiền nâng cấp còn thiếu chút, đừng vội nha. Qua Kho 「Bán」 ít hàng rồi mở 「Quản lý hàng loạt」 nhé.',
         // 用途：柯斐·空工位选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        empty: 'Ta làm 「{name}」 ở {slot} trước nhé. Bấm 「{button}」 tìm trong danh sách rồi chọn là được.',
+        empty: 'Làm 「{name}」 ở {slot} nhé. Bấm 「{button}」 chọn thôi.',
         // 用途：柯斐·配方未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
         locked: 'Công thức 「{name}」 ta vẫn chưa học đâu. Qua trang Nghiên cứu bấm 「Nghiên cứu 1 lần」, trúng rồi về làm nhé.',
         // 用途：柯斐·加工中｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -356,27 +356,27 @@ export default {
         // 用途：柯斐·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
         ready: 'Chọn 「{name}」 xong rồi đấy. Đợi đủ liệu là tự chạy và tự nhập kho luôn nhé.',
         // 用途：柯斐·工位缺料（指定配方）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        missing: '{slot} còn thiếu 「{item}」 đấy. Bấm 「Xem nguồn」 xem lấy từ đâu nhé, đủ liệu là làm 「{name}」 ngay.',
+        missing: '{slot} thiếu 「{item}」 để làm 「{name}」. Bấm 「Xem nguồn」 tìm nhé.',
         // 用途：柯斐·工位缺料（页面情境提示，未指定配方）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        missingUnnamed: '{slot} còn thiếu 「{item}」 đấy. Bấm 「Xem nguồn」 xem lấy ở đâu nhé, đủ liệu là mẻ này chạy ngay.',
+        missingUnnamed: '{slot} còn thiếu 「{item}」. Bấm 「Xem nguồn」 xem lấy ở đâu nhé.',
         // 用途：柯斐·工位未选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
         idle: 'Bạn muốn làm món gì ở {slot} nhỉ? Bấm 「Chọn công thức」 chốt trước rồi ta chuẩn bị liệu từng bước nha.',
         // 用途：柯斐·工位升级任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgrade: 'Nhiệm vụ cần một {place} cấp {target} nhé. Chọn trong 「Quản lý hàng loạt」 rồi bấm 「Nâng cấp」「Xác nhận nâng cấp」 nha.',
+        upgrade: 'Chọn {place} ở 「Quản lý hàng loạt」, bấm 「Nâng cấp」 lên {target} rồi 「Xác nhận nâng cấp」 nhé.',
         // 用途：柯斐·有工位可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgradeReady: '{place} nâng được rồi đấy, mỗi mẻ làm nhiều hơn hẳn. Bấm 「Quản lý hàng loạt」「Chọn tất cả」 rồi 「Nâng cấp」「Xác nhận nâng cấp」 nhé.',
+        upgradeReady: 'Vào 「Quản lý hàng loạt」 chọn {place}, bấm 「Nâng cấp」 rồi 「Xác nhận nâng cấp」 nhé.',
       },
     },
     refining: {
       female: {
         // 用途：工房管理员塞菈·增设工房位｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        buy: 'Ta thêm một ô chế tạo nữa nhé. Bấm 「{purchase}」, xem rõ giá rồi hãy 「Xác nhận mua」 nha.',
+        buy: 'Thêm ô nhé. Bấm 「{purchase}」 rồi 「Chọn chỗ」, ưng thì 「Đặt」.',
         // 用途：塞菈·购置金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
         funds: 'Vàng chưa đủ rồi đấy. Qua Kho 「Bán」 ít hàng, gom đủ rồi quay lại bấm 「{purchase}」 nhé.',
         // 用途：塞菈·升级金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
         upgradeFunds: 'Vàng nâng cấp chưa đủ rồi đấy. Sang Kho 「Bán」 ít hàng rồi quay lại mở 「Quản lý hàng loạt」 nhé.',
         // 用途：塞菈·空工位选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        empty: 'Mặt bàn ở {slot} tôi vừa lau bóng loáng, làm 「{name}」 là đẹp luôn nha. Bấm 「{button}」 chọn nó đi.',
+        empty: 'Làm 「{name}」 ở {slot} nhé. Bấm 「{button}」 chọn công thức.',
         // 用途：塞菈·配方未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
         locked: 'Vẫn chưa có công thức 「{name}」 đâu nhé. Qua trang Nghiên cứu bấm 「Nghiên cứu 1 lần」 đi.',
         // 用途：塞菈·制作中｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -384,37 +384,37 @@ export default {
         // 用途：塞菈·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
         ready: 'Chốt 「{name}」 rồi đấy. Đợi đủ liệu tự chạy, làm xong thành phẩm cũng tự vào Kho nhé.',
         // 用途：塞菈·工位缺料｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        missing: '{slot} còn thiếu 「{item}」 đấy. Bấm 「Xem nguồn」 gom đủ món này nhé, đủ liệu là chạy ngay.',
+        missing: '{slot} thiếu 「{item}」. Bấm 「Xem nguồn」 rồi chuẩn bị nguyên liệu.',
         // 用途：塞菈·工位未选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
         idle: 'Mặt bàn ở {slot} còn trống đấy, chọn món trước nhé. Bấm 「Chọn công thức」 đi nào.',
         // 用途：塞菈·工位升级任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgrade: 'Cần nâng một {place} lên cấp {target} nhé. Chọn trong 「Quản lý hàng loạt」, bấm 「Nâng cấp」, xem rõ giá rồi 「Xác nhận nâng cấp」.',
+        upgrade: 'Chọn {place} ở 「Quản lý hàng loạt」, bấm 「Nâng cấp」 lên {target} rồi 「Xác nhận nâng cấp」.',
         // 用途：塞菈·有工位可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgradeReady: '{place} nâng được rồi đấy. Bấm 「Quản lý hàng loạt」「Chọn tất cả」「Nâng cấp」, xem kỹ giá rồi 「Xác nhận nâng cấp」 nhé.',
+        upgradeReady: 'Chọn {place} ở 「Quản lý hàng loạt」, bấm 「Nâng cấp」 rồi 「Xác nhận nâng cấp」 nhé.',
       },
       male: {
         // 用途：工房管理员诺铎·增设工房位｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        buy: 'Muốn làm thêm mẻ thì sắm thêm ô đi chứ. Bấm 「{purchase}」, nhìn kỹ giá rồi 「Xác nhận mua」 nhé.',
+        buy: 'Thêm ô đi! Bấm 「{purchase}」, 「Chọn chỗ」 kỹ rồi 「Đặt」.',
         // 用途：诺铎·购置金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
         funds: 'Thiếu tiền thì đem hàng ra bán trước đi. Qua Kho 「Bán」 một ít, đủ rồi về bấm 「{purchase}」 nhé.',
         // 用途：诺铎·升级金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
         upgradeFunds: 'Chưa đủ tiền nâng thì cứ bán hàng đã. Qua Kho 「Bán」 một ít, đủ rồi mở 「Quản lý hàng loạt」 nhé.',
         // 用途：诺铎·空工位选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        empty: '「{name}」 à, món này tôi truyền nghề cho. Qua {slot} bấm 「{button}」 rồi chọn nó trong danh sách đi.',
+        empty: 'Muốn học làm 「{name}」? Tới {slot} bấm 「{button}」 chọn đi.',
         // 用途：诺铎·配方未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
         locked: 'Công thức 「{name}」 chưa về tay đâu. Sang trang Nghiên cứu bấm 「Nghiên cứu 1 lần」, trúng rồi mình làm.',
         // 用途：诺铎·制作中｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        running: '「{name}」 chưa tới lửa đâu, cứ bình tĩnh nhé. Hết giờ là thành phẩm tự vào Kho thôi.',
+        running: '「{name}」 chưa xong, cứ bình tĩnh. Hết giờ sẽ tự vào Kho.',
         // 用途：诺铎·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
         ready: 'Chốt 「{name}」 rồi thì cứ theo đúng công thức chuẩn nghề mà làm! Đủ liệu tự chạy, xong tự vào Kho.',
         // 用途：诺铎·工位缺料｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        missing: '{slot} còn thiếu 「{item}」 đấy. Bấm 「Xem nguồn」 gom cho đủ đi, đủ liệu là bắt tay làm ngay!',
+        missing: '{slot} thiếu 「{item}」. Bấm 「Xem nguồn」, đủ liệu thì làm!',
         // 用途：诺铎·工位未选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
         idle: 'Muốn học nghề làm món nào đây? {slot} đang trống đấy, bấm 「Chọn công thức」 chốt đi nào.',
         // 用途：诺铎·工位升级任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgrade: 'Cần một {place} cấp {target} nhé. Vào 「Quản lý hàng loạt」 chọn nó rồi bấm 「Nâng cấp」「Xác nhận nâng cấp」 đi.',
+        upgrade: 'Chọn {place} ở 「Quản lý hàng loạt」, bấm 「Nâng cấp」 lên {target} rồi 「Xác nhận nâng cấp」 đi.',
         // 用途：诺铎·有工位可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgradeReady: 'Haha, {place} nâng được rồi, tay nghề giỏi phải ra nhiều hàng chứ! Bấm 「Quản lý hàng loạt」「Chọn tất cả」「Nâng cấp」「Xác nhận nâng cấp」 đi.',
+        upgradeReady: 'Chọn {place} ở 「Quản lý hàng loạt」, bấm 「Nâng cấp」 rồi 「Xác nhận nâng cấp」!',
       },
     },
   },
@@ -430,31 +430,31 @@ export default {
     },
     robot: {
       // 用途：机器人·在研究页时的研究操作分句｜上限：单句建议全角 30 以内（管理员气泡）
-      here: 'Ở 「Nghiên cứu」 bấm 「Nghiên cứu 1 lần」 nhiều lần, có cơ hội mở {what}.',
+      here: 'Bấm 「Nghiên cứu 1 lần」 để có cơ hội mở {what}.',
       // 用途：机器人·在其他页时的研究操作分句｜上限：单句建议全角 33 以内（管理员气泡）
-      away: 'Vào trang Nghiên cứu bấm 「Nghiên cứu 1 lần」 nhiều lần, có cơ hội mở {what}.',
+      away: 'Vào Nghiên cứu, bấm 「Nghiên cứu 1 lần」 để có cơ hội mở {what}.',
       // 用途：机器人·普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
-      points: 'Thiếu điểm NC thường. Hãy giao đơn trước.',
+      points: 'Thiếu điểm NC thường. Hoàn thành nhiệm vụ hoặc giao đơn.',
     },
     female: {
       // 用途：女管理员·在研究页时的研究操作分句｜上限：单句建议全角 26 以内（管理员气泡）
-      here: 'Bấm 「Nghiên cứu 1 lần」 ở đây vài lần nhé, có cơ hội mở {what} đấy.',
+      here: 'Thử 「Nghiên cứu 1 lần」 xem có mở được {what} không nhé!',
       // 用途：女管理员·任务页引导（已带「前往」前缀）的研究操作分句｜上限：单句建议全角 24 以内（管理员气泡）
-      go: 'Bấm 「Nghiên cứu 1 lần」 vài lần nhé, có cơ hội mở {what} đấy.',
+      go: 'Bấm 「Nghiên cứu 1 lần」 có cơ hội mở {what} nhé.',
       // 用途：女管理员·在生产页时的研究操作分句｜上限：单句建议全角 24 以内（管理员气泡）
-      away: 'Sang trang Nghiên cứu thử vài lần nhé, có cơ hội mở {what} đấy.',
+      away: 'Thử vào 「Nghiên cứu」 xem có mở được {what} không nhé.',
       // 用途：女管理员·普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
-      lack: 'Điểm NC thường chưa đủ đâu nha, đi giao đơn trước nhé.',
+      lack: 'Thiếu điểm NC thường, làm nhiệm vụ hoặc giao đơn nhé.',
     },
     male: {
       // 用途：男管理员·在研究页时的研究操作分句｜上限：单句建议全角 24 以内（管理员气泡）
-      here: 'Bấm 「Nghiên cứu 1 lần」 vài lần nhé, có cơ hội mở {what} đấy.',
+      here: 'Bấm 「Nghiên cứu 1 lần」 để có cơ hội mở {what} nhé.',
       // 用途：男管理员·任务页引导（已带「前往」前缀）的研究操作分句｜上限：单句建议全角 24 以内（管理员气泡）
-      go: 'Cứ bấm 「Nghiên cứu 1 lần」 vài lần là có cơ hội mở {what} nhé.',
+      go: 'Thử 「Nghiên cứu 1 lần」 để có cơ hội mở {what}.',
       // 用途：男管理员·在生产页时的研究操作分句｜上限：单句建议全角 24 以内（管理员气泡）
-      away: 'Sang trang Nghiên cứu thử vài lần nhé, có cơ hội mở {what} đấy.',
+      away: 'Vào 「Nghiên cứu」 thử nhé, có cơ hội mở {what}.',
       // 用途：男管理员·普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
-      lack: 'Điểm NC thường còn thiếu chút, đi giao đơn trước nhé.',
+      lack: 'Làm nhiệm vụ hoặc giao đơn để bù số điểm NC thường còn thiếu.',
     },
   },
   // 新手任务引导，按任务 ID。robot、female、male 为通用版本（female／male 由任务管理员等未专设台词的角色使用）；
@@ -467,11 +467,11 @@ export default {
       // 用途：机器人·支线 orderPlan 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
       orderPlan: "Trên thẻ đơn đã nhận, nhấn 「Lịch đơn」 rồi 「Xác nhận lên lịch」.",
       // 用途：机器人·支线 firstChallenge 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      firstChallenge: "Nhận 「Đơn thử thách」. Đủ hàng thì nhấn 「Giao hàng」.",
+      firstChallenge: "Đủ hàng cho 「Đơn thử thách」, bấm 「Giao hàng」. Chưa nhận đơn có thể 「Giao ngay」.",
       // 用途：机器人·支线 expeditionLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      expeditionLocked: "Chưa mở viễn hành. Đã làm {count}/10 loại nguyên liệu và bán thành phẩm.",
+      expeditionLocked: "Chưa mở viễn hành. Vòng này đã làm {count}/10 loại nguyên liệu và bán thành phẩm.",
       // 用途：机器人·支线 firstExpedition 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      firstExpedition: "Nhấn 「Xếp tự động」, chọn tuyến rồi 「Khởi hành」. Sau khi về, nhấn 「Nhận thưởng」.",
+      firstExpedition: "Chọn tuyến, bấm 「Xếp tự động」 rồi 「Khởi hành」. Khi về, bấm 「Nhận thưởng」.",
       // 用途：机器人·支线 merchantLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
       merchantLocked: "Chưa mở mua bán. Xem 「Điều kiện mua bán」 trong thẻ 「Mua」.",
       // 用途：机器人·支线 merchantTrade 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
@@ -481,11 +481,11 @@ export default {
       // 用途：机器人·支线 marketSale 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
       marketSale: "Bán một mặt hàng trong thẻ 「Tăng giá」 của 「Giá thị trường」.",
       // 用途：机器人·支线 firstGift 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      firstGift: "Chọn người trong 「Nhân vật」. Nhấn 「Tặng quà」 rồi 「Xác nhận tặng」.",
+      firstGift: "Chọn nhân vật, bấm 「Tặng quà」. Chọn quà, bấm 「Xác nhận tặng」.",
       // 用途：机器人·支线 returnReady 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      returnReady: "Có quà đáp lễ. Mở hồ sơ tương ứng trong 「Nhân vật」 và nhấn 「Nhận quà」.",
+      returnReady: "Có quà đáp lễ. Mở hồ sơ nhân vật tương ứng, bấm 「Nhận quà」.",
       // 用途：机器人·支线 returnWait 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      returnWait: "Quà đáp lễ đến hôm sau. Hãy tặng quà trước.",
+      returnWait: "Chưa có quà đáp lễ. Kiểm tra vào ngày sau hôm tặng quà.",
       // 用途：机器人·支线 capsuleLack 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
       capsuleLack: "Thiếu mốc 100 viên nang thời không. Nguồn: quà đáp lễ, hòm bóng bay, nhiệm vụ.",
       // 用途：机器人·支线 firstCapsule 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
@@ -493,17 +493,17 @@ export default {
       // 用途：机器人·支线 firstSurprise 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
       firstSurprise: "Hòm bóng bay xuất hiện ngẫu nhiên trên Bản đồ. Chạm để nhận.",
       // 用途：机器人·「解锁乡村面包」任务引导｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      breadRecipe: 'Mở công thức 「Bánh mì quê đóng túi」. Ở 「Nghiên cứu」 bấm 「Nghiên cứu 1 lần」 là mở.',
+      breadRecipe: 'Bấm 「Nghiên cứu 1 lần」 mở công thức 「Bánh mì quê đóng túi」.',
       // 用途：机器人·首张订单待接受｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstOrder: 'Chọn một đơn rồi 「Nhận đơn」. Đủ hàng, bấm 「Giao hàng」.',
+      firstOrder: 'Đủ hàng bấm 「Giao ngay」. Nếu thiếu bấm 「Nhận đơn」, đủ rồi bấm 「Giao hàng」.',
       // 用途：机器人·出单计时未启动｜上限：多行，单段建议全角 33 以内（管理员气泡）
       orderProduction: 'Chưa tính giờ ra đơn. Cho một mẻ thành phẩm nhập kho trước.',
       // 用途：机器人·等待下一单（无后续任务）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      orderWaiting: 'Dự kiến có đơn mới sau {minutes} phút.',
+      orderWaiting: 'Không có đơn. Kiểm tra sau {minutes} phút.',
       // 用途：机器人·等待下一单并接下一项任务引导｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      orderWaitingNext: 'Dự kiến có đơn mới sau {minutes} phút. {next}',
+      orderWaitingNext: 'Kiểm tra đơn mới sau {minutes} phút. {next}',
       // 用途：机器人·等待下一单，先说前往页面再接下一项任务引导｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      orderWaitingGo: 'Dự kiến có đơn mới sau {minutes} phút. Đến 「{place}」. {next}',
+      orderWaitingGo: 'Xem đơn sau {minutes} phút. Đến 「{place}」 trước. {next}',
       // 用途：机器人·有可交付订单｜上限：多行，单段建议全角 33 以内（管理员气泡）
       orderReady: 'Có đơn đủ hàng. Mở đơn rồi bấm 「Giao hàng」.',
       // 用途：机器人·已接订单尚缺货｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -511,17 +511,17 @@ export default {
       // 用途：机器人·面包配方暂不能解锁｜上限：多行，单段建议全角 33 以内（管理员气泡）
       breadLack: 'Tạm chưa mở được 「{name}」.',
       // 用途：机器人·面包配方研究所需普通研发点不足时追加的分句｜上限：单句建议全角 20 以内（管理员气泡）
-      breadLackPoints: 'Thiếu điểm NC thường, hãy giao đơn trước.',
+      breadLackPoints: 'Thiếu điểm NC thường. Hoàn thành nhiệm vụ hoặc giao đơn.',
       // 用途：机器人·首次出售任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstSale: 'Vào Kho 「Bán」, chọn số lượng rồi 「Xác nhận bán」. Hoặc đủ hàng thì 「Giao hàng」 trong Đơn hàng.',
+      firstSale: 'Bấm 「Bán」, chọn số lượng rồi bấm 「Xác nhận bán」.',
       // 用途：机器人·解锁甘蔗任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstSeed: 'Mở 「Mía」. Ở 「Nghiên cứu」 bấm 「Nghiên cứu 1 lần」 là mở.',
+      firstSeed: 'Bấm 「Nghiên cứu 1 lần」. Sau 「Bánh mì quê đóng túi」 là 「Mía」.',
       // 用途：机器人·首次换种任务（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstSwitch: 'Mới có lúa mì. Vào trang Nghiên cứu bấm 「Nghiên cứu 1 lần」 mở 「Mía」, rồi về Ruộng bấm 「Đổi cây」 và chọn mía.',
+      firstSwitch: 'Vào 「Nghiên cứu」 mở 「Mía」, về Ruộng bấm 「Gieo hạt」 hoặc 「Đổi cây」.',
       // 用途：机器人·设置留存数量任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
       reserveStock: 'Mở chi tiết một món, chọn 「Lượng giữ lại」, nhập số lớn hơn 0 rồi 「Lưu」.',
       // 用途：机器人·解锁3种商品配方任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      recipeTrio: 'Mở 3 công thức hàng bán. Ở 「Nghiên cứu」 bấm 「Nghiên cứu 1 lần」, trúng công thức hàng mới là được tính.',
+      recipeTrio: 'Cần mở 3 công thức hàng bán. Bấm 「Nghiên cứu 1 lần」. Mở mới sẽ được tính.',
       // 用途：机器人·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
       recipeNext: 'Chưa đủ công thức hàng bán.',
       // 用途：机器人·图鉴20种任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -535,9 +535,9 @@ export default {
       // 用途：机器人·该类无已解锁品种、不能购置，之后接研发引导分句｜上限：单句建议全角 18 以内（管理员气泡）
       purchaseLocked: 'Chưa mở {what} nào, chưa thể 「{purchase}」.',
       // 用途：机器人·出售庄园产值未达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      newFarmGate: 'Chưa đủ giá trị sản xuất để bàn giao. Sản xuất tiếp. Khi đủ, xem tiền thu và mục đặt lại ở 「Bán trang trại」 rồi 「Xác nhận bán」.',
+      newFarmGate: 'Tổng giá trị sản xuất chưa đạt yêu cầu. Tiếp tục sản xuất.',
       // 用途：机器人·出售庄园产值已达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      newFarm: 'Đủ giá trị sản xuất để bàn giao. Xem tiền thu và mục đặt lại ở 「Bán trang trại」 rồi 「Xác nhận bán」.',
+      newFarm: 'Kiểm tra lợi ích và mục đặt lại. Bàn giao bằng 「Bán trang trại」 rồi 「Xác nhận bán」.',
       // 用途：机器人·主线未完成不能出售庄园｜上限：多行，单段建议全角 33 以内（管理员气泡）
       newFarmLocked: 'Chưa thể bàn giao. Hoàn tất chuỗi nhập môn trong 「Nhiệm vụ」.',
       // 用途：机器人·首次经营改良任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -559,27 +559,27 @@ export default {
     },
     female: {
       // 用途：女管理员·支线 orderPlan 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      orderPlan: "Trên thẻ đơn đã nhận bấm 「Lịch đơn」 rồi 「Xác nhận lên lịch」 nhé, dây chuyền sẽ lo gom hàng cho!",
+      orderPlan: "Nhận đơn, xem 「Lịch đơn」 rồi bấm 「Xác nhận lên lịch」 nha.",
       // 用途：女管理员·支线 firstChallenge 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      firstChallenge: "Khi thấy 「Đơn thử thách」 ở Đơn hàng thì nhận ngay nhé, đủ hàng rồi bấm 「Giao hàng」 nha!",
+      firstChallenge: "Nhận 「Đơn thử thách」 nhé. Đủ hàng thì bấm 「Giao hàng」.",
       // 用途：女管理员·支线 expeditionLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      expeditionLocked: "Viễn hành chưa mở đâu nha, cần sản xuất đủ 10 loại nguyên liệu hay bán thành phẩm, hiện có {count} loại rồi đấy.",
+      expeditionLocked: "Viễn hành cần làm 10 loại nguyên liệu hoặc bán thành phẩm. Vòng này có {count} rồi!",
       // 用途：女管理员·支线 firstExpedition 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      firstExpedition: "Vào 「Viễn hành」 bấm 「Xếp tự động」, chọn đường rồi 「Khởi hành」 nhé, về nhớ 「Nhận thưởng」 nha!",
+      firstExpedition: "Ở 「Viễn hành」 chọn tuyến, bấm 「Xếp tự động」 rồi 「Khởi hành」. Về nhớ 「Nhận thưởng」!",
       // 用途：女管理员·支线 merchantLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      merchantLocked: "Thương nhân lưu động chưa mở quầy đâu nha, sang 「Mua」 xem 「Điều kiện mua bán」, đạt đủ cả hai là được.",
+      merchantLocked: "Chưa mở quầy. Vào 「Mua」 xem thiếu 「Điều kiện mua bán」 nào nhé.",
       // 用途：女管理员·支线 merchantTrade 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      merchantTrade: "Vào 「Mua」 chọn món bấm 「Xác nhận mua」, hay sang 「Bán」 bấm 「Xác nhận bán」 đều tính nha!",
+      merchantTrade: "Vào 「Mua」 chọn hàng rồi 「Xác nhận mua」 hoặc vào 「Bán」 bấm 「Xác nhận bán」.",
       // 用途：女管理员·支线 marketLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      marketLocked: "Tổng giá trị sản xuất lượt này chạm mốc {value} thì Kho mới mở 「Giá thị trường」 nhé, cứ làm tiếp đi nha.",
+      marketLocked: "Vòng này làm đủ giá trị {value} là Kho có 「Giá thị trường」 nha.",
       // 用途：女管理员·支线 marketSale 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
       marketSale: "Mở 「Giá thị trường」 trong Kho, qua mục 「Tăng giá」 lựa một món còn hàng đem bán là xong nha!",
       // 用途：女管理员·支线 firstGift 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      firstGift: "Sang 「Nhân vật」 chọn một người rồi bấm 「Tặng quà」, lựa quà xong bấm 「Xác nhận tặng」 nhé!",
+      firstGift: "Chọn người, bấm 「Tặng quà」, chọn quà rồi 「Xác nhận tặng」 nhé.",
       // 用途：女管理员·支线 returnReady 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      returnReady: "Có người mang quà đáp lễ sang rồi kìa! Vào 「Nhân vật」 mở hồ sơ rồi bấm 「Nhận quà」 nha.",
+      returnReady: "Có quà đáp lễ rồi! Mở hồ sơ người tặng, bấm 「Nhận quà」 nhé.",
       // 用途：女管理员·支线 returnWait 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      returnWait: "Hôm nay tặng quà thì ngày mai mới có quà đáp lễ nhé. Bạn tặng trước một món đi nào!",
+      returnWait: "Hôm sau ngày tặng nhớ xem có quà đáp lễ không nha.",
       // 用途：女管理员·支线 capsuleLack 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
       capsuleLack: "Viên nang thời không chưa đủ 100 đâu nha, quà đáp lễ, hòm bóng bay với nhiều nhiệm vụ đều có đấy.",
       // 用途：女管理员·支线 firstCapsule 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
@@ -587,39 +587,39 @@ export default {
       // 用途：女管理员·支线 firstSurprise 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
       firstSurprise: "Thỉnh thoảng trên Bản đồ có hòm bóng bay trôi qua đấy, thấy là chạm nhận liền nha!",
       // 用途：女管理员通用·解锁乡村面包配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      breadRecipe: 'Bước này chỉ học công thức thôi, bánh để bước sau nhé! Vào 「Nghiên cứu」 bấm 「Nghiên cứu 1 lần」 là mở 「Bánh mì quê đóng túi」 ngay.',
+      breadRecipe: 'Bấm 「Nghiên cứu 1 lần」 học làm 「Bánh mì quê đóng túi」 rồi nướng nhé!',
       // 用途：女管理员通用·首张订单待接受｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstOrder: 'Lựa một đơn bấm 「Nhận đơn」 đi nào, đợi Kho gom đủ hàng thì bấm 「Giao hàng」 nhé!',
+      firstOrder: 'Bấm 「Nhận đơn」, đủ hàng thì 「Giao hàng」. Đã đủ thì 「Giao ngay」 nha.',
       // 用途：女管理员通用·出单计时未启动｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      orderProduction: 'Mình xếp làm một mẻ hàng trước đã nhé, đợi thành phẩm nhập Kho rồi hãy xem đơn nha.',
+      orderProduction: 'Qua Xưởng chế tạo làm một mẻ, hàng vào Kho rồi xem đơn nhé.',
       // 用途：女管理员通用·等待下一单（无后续任务）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      orderWaiting: 'Đơn kế tiếp còn {minutes} phút nữa mới tới cơ, mình tranh thủ làm việc khác trước nhé.',
+      orderWaiting: '{minutes} phút nữa quay lại xem đơn mới nhé.',
       // 用途：女管理员通用·等待下一单并接下一项任务引导｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      orderWaitingNext: 'Đơn kế tiếp còn {minutes} phút nữa mới tới cơ. {next}',
+      orderWaitingNext: '{minutes} phút nữa xem đơn nhé. {next}',
       // 用途：女管理员通用·等待下一单，先说前往页面再接引导｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      orderWaitingGo: 'Đơn kế tiếp còn {minutes} phút nữa mới tới, qua 「{place}」 trước nhé! {next}',
+      orderWaitingGo: '{minutes} phút nữa xem đơn nhé. Qua 「{place}」 trước nha. {next}',
       // 用途：女管理员通用·有可交付订单｜上限：多行，单段建议全角 33 以内（管理员气泡）
       orderReady: 'Đủ hàng hết rồi kìa, mở đơn ấy ra bấm 「Giao hàng」 ngay nhé!',
       // 用途：女管理员通用·已接订单缺货｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      orderStock: 'Đơn đã nhận rồi đấy, còn thiếu {left} {item}, gom đủ là quay lại 「Giao hàng」 nha.',
+      orderStock: 'Thiếu {left} 「{item}」 nữa. Đủ thì bấm 「Giao hàng」 nhé.',
       // 用途：女管理员通用·面包配方暂不能解锁，之后接普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
-      breadLack: 'Còn thiếu chút xíu nữa mới mở được 「{name}」 nha.',
+      breadLack: 'Chưa mở được 「{name}」 đâu.',
       // 用途：女管理员通用·首次出售｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstSale: 'Vào Kho bấm 「Bán」 rồi 「Xác nhận bán」 là được nha, hoặc gom đủ hàng bấm 「Giao hàng」 đơn đã nhận cũng tính nhé!',
+      firstSale: 'Chọn món, bấm 「Bán」 rồi 「Xác nhận bán」 nhé.',
       // 用途：女管理员通用·解锁甘蔗｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstSeed: 'Mình mở khóa mía trước nha, vào 「Nghiên cứu」 bấm 「Nghiên cứu 1 lần」 là xong liền đấy!',
+      firstSeed: 'Bấm 「Nghiên cứu 1 lần」 nha. Sau 「Bánh mì quê đóng túi」 là 「Mía」!',
       // 用途：女管理员通用·首次换种（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstSwitch: 'Giờ mới có mỗi lúa mì thôi nha. Sang trang Nghiên cứu bấm 「Nghiên cứu 1 lần」 mở 「Mía」, rồi về Ruộng bấm 「Đổi cây」 chọn nó nhé.',
+      firstSwitch: 'Vào 「Nghiên cứu」 mở 「Mía」 rồi về Ruộng 「Đổi cây」 hoặc 「Gieo hạt」.',
       // 用途：女管理员通用·设置留存数量｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      reserveStock: 'Mở chi tiết một món bất kỳ, bấm 「Lượng giữ lại」 điền số lớn hơn 0 rồi 「Lưu」 nhé, chừa ít nguyên liệu cho yên tâm!',
+      reserveStock: 'Mở chi tiết, điền 「Lượng giữ lại」 trên 0 rồi 「Lưu」 nha.',
       // 用途：女管理员通用·解锁3种商品配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      recipeTrio: 'Cần mở đủ 3 công thức hàng bán đấy nha. Vào 「Nghiên cứu」 bấm 「Nghiên cứu 1 lần」 nhiều lượt, trúng món mới là được tính.',
+      recipeTrio: 'Cần 3 công thức hàng bán. Thử 「Nghiên cứu 1 lần」 nhé.',
       // 用途：女管理员通用·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-      recipeNext: 'Mình cần mở thêm một công thức hàng bán nữa nhé.',
+      recipeNext: 'Chưa đủ 3 công thức hàng bán đâu.',
       // 用途：女管理员通用·图鉴20种｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      codex20: 'Danh mục cần gom đủ 20 loại nhé. Qua trang Nghiên cứu bấm 「Nghiên cứu 1 lần」, món mới rút ra sẽ tự ghi vào ngay nha.',
+      codex20: 'Vào 「Nghiên cứu」 bấm 「Nghiên cứu 1 lần」, mở đủ 20 loại nhé.',
       // 用途：女管理员通用·分支品种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-      collectLocked: 'Bên {branch} vẫn chưa có giống nào mở khóa đâu nha.',
+      collectLocked: 'Chưa mở được giống nào cho {branch}.',
       // 用途：女管理员通用·分支加工配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
       processingLocked: 'Bên sơ chế {branch} vẫn chưa có công thức nào nhé.',
       // 用途：女管理员通用·多来源商品配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
@@ -627,43 +627,43 @@ export default {
       // 用途：女管理员通用·该类无已解锁品种、不能购置，之后接研发引导分句｜上限：单句建议全角 18 以内（管理员气泡）
       purchaseLocked: 'Chưa có {what} nên tạm chưa bấm 「{purchase}」 được nha.',
       // 用途：女管理员通用·出售庄园产值未达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      newFarmGate: 'Giá trị sản xuất còn thiếu chút đấy, cứ làm tiếp nhé. Đủ mốc rồi vào 「Bán trang trại」 xem kỹ tiền thu với mục đặt lại rồi 「Xác nhận bán」 nha.',
+      newFarmGate: 'Tổng giá trị sản xuất chưa đủ, mình làm thêm nhé.',
       // 用途：女管理员通用·出售庄园产值已达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      newFarm: 'Đủ giá trị bàn giao rồi kìa! Xem rõ tiền dự thu với mục đặt lại, xong bấm 「Bán trang trại」 rồi 「Xác nhận bán」 nhé.',
+      newFarm: 'Xem lợi ích và mục đặt lại rồi 「Bán trang trại」, 「Xác nhận bán」 nhé.',
       // 用途：女管理员通用·主线未完成不能出售庄园｜上限：多行，单段建议全角 33 以内（管理员气泡）
       newFarmLocked: 'Phải làm xong chuỗi nhập môn mới bàn giao được nhé. Mình quay lại 「Nhiệm vụ」 xử gọn từng việc trước nào!',
       // 用途：女管理员通用·首次经营改良｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstTech: 'Vào 「Cải tiến」 chọn một mục chưa tối đa, đủ điểm NC cao cấp thì bấm 「Xác nhận nâng cấp」 luôn nhé!',
       // 用途：女管理员通用·升级代管时长｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      delegationTech: 'Lần này nâng 「Thời gian trông nom」 nha. Chọn nó trong 「Cải tiến」, đủ điểm NC cao cấp thì bấm 「Xác nhận nâng cấp」 nhé.',
+      delegationTech: 'Vào 「Cải tiến」 chọn 「Thời gian trông nom」. Đủ điểm NC cao cấp thì 「Xác nhận nâng cấp」.',
       // 用途：女管理员通用·首次经营改良高级研发点不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstTechPoints: 'Điểm NC cao cấp phải kiếm từ 「Bán trang trại」 đấy nha. Có điểm rồi vào 「Cải tiến」 chọn một mục bấm 「Xác nhận nâng cấp」 nhé.',
+      firstTechPoints: '「Bán trang trại」 lấy điểm NC cao cấp, vào 「Cải tiến」 chọn mục nâng nhé.',
       // 用途：女管理员通用·代管时长高级研发点不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      delegationTechPoints: 'Điểm NC cao cấp lấy từ 「Bán trang trại」 nha. Có rồi vào 「Cải tiến」 chọn 「Thời gian trông nom」 rồi 「Xác nhận nâng cấp」 nhé.',
+      delegationTechPoints: '「Bán trang trại」 lấy điểm NC cao cấp, vào 「Cải tiến」 nâng 「Thời gian trông nom」.',
     },
     male: {
       // 用途：男管理员·支线 orderPlan 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      orderPlan: "Trên thẻ đơn đã nhận bấm 「Lịch đơn」 rồi 「Xác nhận lên lịch」 nhé, dây chuyền sẽ cấp hàng riêng cho đơn đó đấy.",
+      orderPlan: "Trên đơn đã nhận, xem 「Lịch đơn」 rồi bấm 「Xác nhận lên lịch」.",
       // 用途：男管理员·支线 firstChallenge 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      firstChallenge: "Thấy 「Đơn thử thách」 xuất hiện thì nhận ngay nhé, gom đủ hàng rồi bấm 「Giao hàng」 là được.",
+      firstChallenge: "Nhận một 「Đơn thử thách」, chuẩn bị đủ rồi bấm 「Giao hàng」 nhé.",
       // 用途：男管理员·支线 expeditionLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      expeditionLocked: "Viễn hành đòi hỏi đã làm đủ 10 loại nguyên liệu hoặc bán thành phẩm nhé, ta hiện có {count} loại rồi đấy.",
+      expeditionLocked: "Vòng này cần làm 10 loại nguyên liệu hoặc bán thành phẩm để viễn hành. Đã có {count} loại.",
       // 用途：男管理员·支线 firstExpedition 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      firstExpedition: "Vào 「Viễn hành」 bấm 「Xếp tự động」, chọn tuyến rồi 「Khởi hành」 nhé, đoàn về nhớ bấm 「Nhận thưởng」 đấy.",
+      firstExpedition: "Vào 「Viễn hành」 chọn tuyến, 「Xếp tự động」 rồi 「Khởi hành」. Về bấm 「Nhận thưởng」.",
       // 用途：男管理员·支线 merchantLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      merchantLocked: "Mua bán vẫn chưa mở đâu, ta xem 「Điều kiện mua bán」 trong 「Mua」 trước nhé, phải đạt đủ cả hai đấy.",
+      merchantLocked: "Chưa giao dịch được. Mời vào 「Mua」 xem 「Điều kiện mua bán」.",
       // 用途：男管理员·支线 merchantTrade 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
       merchantTrade: "Giao dịch xong một lượt với thương nhân là được nhé, 「Xác nhận mua」 hay 「Xác nhận bán」 đều tính cả.",
       // 用途：男管理员·支线 marketLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      marketLocked: "Tổng giá trị sản xuất lượt này cần đạt {value} thì Kho mới mở 「Giá thị trường」 nhé, ta cứ sản xuất tiếp nào.",
+      marketLocked: "Khi giá trị sản xuất vòng này đạt {value}, Kho mới hiện 「Giá thị trường」.",
       // 用途：男管理员·支线 marketSale 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
       marketSale: "Vào Kho bấm 「Giá thị trường」, xem thẻ 「Tăng giá」 rồi bán một món đang có hàng là xong ngay thôi.",
       // 用途：男管理员·支线 firstGift 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      firstGift: "Vào 「Nhân vật」 chọn một người rồi bấm 「Tặng quà」, chọn món xong bấm 「Xác nhận tặng」 nhé.",
+      firstGift: "Chọn người, bấm 「Tặng quà」. Chọn quà rồi 「Xác nhận tặng」 nhé.",
       // 用途：男管理员·支线 returnReady 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      returnReady: "Có quà đáp lễ gửi tới rồi đấy, phiền bạn vào 「Nhân vật」 mở hồ sơ rồi bấm 「Nhận quà」 nhé.",
+      returnReady: "Có quà đáp lễ rồi. Mời mở hồ sơ người tặng, bấm 「Nhận quà」.",
       // 用途：男管理员·支线 returnWait 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      returnWait: "Hôm nay tặng trước một phần quà nhé, ngày mai sẽ có quà đáp lễ để nhận đấy.",
+      returnWait: "Nhớ nhận quà đáp lễ vào ngày sau hôm tặng quà nhé.",
       // 用途：男管理员·支线 capsuleLack 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
       capsuleLack: "Viên nang chưa đủ 100 đâu nhé, nhận quà đáp lễ với mở hòm bóng bay sẽ gom thêm dần đấy.",
       // 用途：男管理员·支线 firstCapsule 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
@@ -671,39 +671,39 @@ export default {
       // 用途：男管理员·支线 firstSurprise 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
       firstSurprise: "Trên Bản đồ đôi lúc có hòm bóng bay bay qua đấy, thấy thì chạm vào nhận nhé.",
       // 用途：男管理员通用·解锁乡村面包配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      breadRecipe: 'Bước này chỉ mở công thức 「Bánh mì quê đóng túi」, làm bánh để bước sau nhé. Vào 「Nghiên cứu」 bấm 「Nghiên cứu 1 lần」 nào.',
+      breadRecipe: 'Bấm 「Nghiên cứu 1 lần」 mở 「Bánh mì quê đóng túi」 rồi làm bánh nhé.',
       // 用途：男管理员通用·首张订单待接受｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstOrder: 'Bấm 「Nhận đơn」 để nhận một đơn nhé, kiểm kỹ số lượng rồi đủ hàng thì bấm 「Giao hàng」 nha.',
+      firstOrder: 'Đủ hàng bấm 「Giao ngay」. Chưa đủ thì 「Nhận đơn」, đủ rồi 「Giao hàng」.',
       // 用途：男管理员通用·出单计时未启动｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      orderProduction: 'Ừm, ta cần làm xong một mẻ hàng nhập Kho trước rồi mới xem đơn được nhé.',
+      orderProduction: 'Làm một mẻ ở Xưởng chế tạo, nhập Kho rồi xem đơn nhé.',
       // 用途：男管理员通用·等待下一单（无后续任务）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      orderWaiting: 'Đơn kế tiếp còn phải chờ {minutes} phút đấy, đợi đơn mới lên bảng rồi ta nhận nhé.',
+      orderWaiting: 'Đợi {minutes} phút, ta quay lại xem có đơn mới không nhé.',
       // 用途：男管理员通用·等待下一单并接下一项任务引导｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      orderWaitingNext: 'Đơn kế tiếp còn chờ {minutes} phút đấy. {next}',
+      orderWaitingNext: '{minutes} phút nữa ta xem lại đơn. {next}',
       // 用途：男管理员通用·等待下一单，先说前往页面再接引导｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      orderWaitingGo: 'Đơn kế tiếp còn chờ {minutes} phút, ta qua 「{place}」 trước nhé. {next}',
+      orderWaitingGo: 'Xem đơn sau {minutes} phút. Ta đến 「{place}」 trước nhé. {next}',
       // 用途：男管理员通用·有可交付订单｜上限：多行，单段建议全角 33 以内（管理员气泡）
       orderReady: 'Có một đơn đã đủ hàng rồi đấy, bấm 「Giao hàng」 hoàn tất luôn nhé.',
       // 用途：男管理员通用·已接订单缺货｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      orderStock: 'Đơn đã nhận còn thiếu {left} {item} đấy, gom đủ hàng rồi quay lại bấm 「Giao hàng」 nhé.',
+      orderStock: 'Đơn còn thiếu {left} 「{item}」. Đủ rồi bấm 「Giao hàng」.',
       // 用途：男管理员通用·面包配方暂不能解锁，之后接普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
       breadLack: 'Hiện tại vẫn chưa mở khóa được 「{name}」 nhé.',
       // 用途：男管理员通用·首次出售｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstSale: 'Vào Kho bấm 「Xác nhận bán」, hoặc qua Đơn hàng bấm 「Giao hàng」, bán được một món là ổn rồi.',
+      firstSale: 'Bấm 「Bán」, kiểm số lượng rồi 「Xác nhận bán」 nhé.',
       // 用途：男管理员通用·解锁甘蔗｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstSeed: 'Bước này ta cần mở khóa 「Mía」 nhé, vào 「Nghiên cứu」 bấm 「Nghiên cứu 1 lần」 nào.',
+      firstSeed: 'Bấm 「Nghiên cứu 1 lần」. Sau 「Bánh mì quê đóng túi」 là 「Mía」.',
       // 用途：男管理员通用·首次换种（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstSwitch: 'Ngoài lúa mì ta chưa có giống nào khác đấy. Qua trang Nghiên cứu bấm 「Nghiên cứu 1 lần」 mở 「Mía」, rồi về Ruộng bấm 「Đổi cây」 nhé.',
+      firstSwitch: 'Vào 「Nghiên cứu」 mở 「Mía」, về Ruộng 「Gieo hạt」 hoặc 「Đổi cây」.',
       // 用途：男管理员通用·设置留存数量｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      reserveStock: 'Lượng giữ lại cần lớn hơn 0 đấy nhé. Mở chi tiết một món, bấm 「Lượng giữ lại」, nhập số xong bấm 「Lưu」.',
+      reserveStock: 'Mở chi tiết, nhập 「Lượng giữ lại」 lớn hơn 0 rồi bấm 「Lưu」.',
       // 用途：男管理员通用·解锁3种商品配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      recipeTrio: 'Cần mở tổng cộng 3 công thức hàng bán nhé. Vào 「Nghiên cứu」 bấm 「Nghiên cứu 1 lần」, trúng công thức hàng mới mới được tính đấy.',
+      recipeTrio: 'Cần 3 công thức hàng bán. Thử bấm 「Nghiên cứu 1 lần」 vài lượt nhé.',
       // 用途：男管理员通用·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-      recipeNext: 'Ta vẫn cần mở thêm một công thức hàng bán nữa nhé.',
+      recipeNext: 'Chưa đủ 3 công thức hàng bán.',
       // 用途：男管理员通用·图鉴20种｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      codex20: 'Danh mục ghi theo số món đã mở, cần đủ 20 loại nhé. Vào trang Nghiên cứu bấm 「Nghiên cứu 1 lần」, món mới trúng đều được tính.',
+      codex20: 'Vào 「Nghiên cứu」 mở thêm cho đủ 20 loại trong Danh mục nhé.',
       // 用途：男管理员通用·分支品种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-      collectLocked: 'Hiện tại {branch} vẫn chưa có giống nào được mở khóa nhé.',
+      collectLocked: 'Chưa có giống cho {branch}.',
       // 用途：男管理员通用·分支加工配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
       processingLocked: 'Bên sơ chế {branch} vẫn còn thiếu công thức đấy.',
       // 用途：男管理员通用·多来源商品配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
@@ -711,65 +711,65 @@ export default {
       // 用途：男管理员通用·该类无已解锁品种、不能购置，之后接研发引导分句｜上限：单句建议全角 18 以内（管理员气泡）
       purchaseLocked: 'Chưa có {what} nên giờ vẫn chưa thể 「{purchase}」 nhé.',
       // 用途：男管理员通用·出售庄园产值未达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      newFarmGate: 'Giá trị sản xuất còn thiếu chút đấy, ta cứ làm tiếp nhé. Đủ mốc thì vào 「Bán trang trại」 kiểm kỹ tiền thu với mục đặt lại rồi 「Xác nhận bán」.',
+      newFarmGate: 'Tổng giá trị sản xuất chưa đạt yêu cầu. Ta làm tiếp nhé.',
       // 用途：男管理员通用·出售庄园产值已达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      newFarm: 'Tổng giá trị đạt mốc rồi đấy! Kiểm kỹ tiền dự thu cùng các mục đặt lại, rồi bấm 「Bán trang trại」 và 「Xác nhận bán」 nhé.',
+      newFarm: 'Kiểm tra lợi ích và mục đặt lại rồi 「Bán trang trại」, 「Xác nhận bán」.',
       // 用途：男管理员通用·主线未完成不能出售庄园｜上限：多行，单段建议全角 33 以内（管理员气泡）
       newFarmLocked: 'Chuỗi tân thủ vẫn chưa xong nên chưa bàn giao được nhé. Ta qua 「Nhiệm vụ」 làm gọn phần chính trước nào.',
       // 用途：男管理员通用·首次经营改良｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstTech: 'Vào 「Cải tiến」 chọn một mục chưa tối đa, đủ điểm NC cao cấp rồi bấm 「Xác nhận nâng cấp」 nhé.',
       // 用途：男管理员通用·升级代管时长｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      delegationTech: 'Lần này cần nâng 「Thời gian trông nom」 nhé. Chọn nó trong 「Cải tiến」, đủ điểm NC cao cấp thì bấm 「Xác nhận nâng cấp」.',
+      delegationTech: 'Ở 「Cải tiến」 chọn 「Thời gian trông nom」. Đủ điểm NC cao cấp thì 「Xác nhận nâng cấp」.',
       // 用途：男管理员通用·首次经营改良高级研发点不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstTechPoints: 'Điểm NC cao cấp phải có từ 「Bán trang trại」 đấy. Có điểm rồi bạn vào 「Cải tiến」 chọn một mục bấm 「Xác nhận nâng cấp」 nhé.',
+      firstTechPoints: '「Bán trang trại」 có điểm NC cao cấp. Đủ rồi vào 「Cải tiến」 nâng nhé.',
       // 用途：男管理员通用·代管时长高级研发点不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      delegationTechPoints: 'Điểm NC cao cấp kiếm qua 「Bán trang trại」 nhé. Có điểm rồi vào 「Cải tiến」 chọn 「Thời gian trông nom」 và 「Xác nhận nâng cấp」.',
+      delegationTechPoints: '「Bán trang trại」 lấy điểm NC cao cấp rồi nâng 「Thời gian trông nom」 ở 「Cải tiến」.',
     },
     roles: {
       research: {
         female: {
           // 用途：研发管理员芙缇·研究页解锁乡村面包配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          breadRecipe: 'Công thức bánh mì sẽ thế nào nhỉ, bạn có tò mò không? Mau bấm 「Nghiên cứu 1 lần」 là học ngay 「Bánh mì quê đóng túi」 đấy!',
+          breadRecipe: 'Muốn học làm 「Bánh mì quê đóng túi」? Bấm 「Nghiên cứu 1 lần」!',
           // 用途：芙缇·研究页解锁甘蔗｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          firstSeed: 'Kế tiếp là mía rồi kìa! Mau bấm 「Nghiên cứu 1 lần」 là mở được ngay nha!',
+          firstSeed: 'Thử 「Nghiên cứu 1 lần」 đi! Sau 「Bánh mì quê đóng túi」 là 「Mía」!',
           // 用途：芙缇·研究页解锁3种商品配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          recipeTrio: 'Mở thêm mấy công thức hàng bán mới thú vị chứ! Bấm 「Nghiên cứu 1 lần」 vài lượt, trúng món mới là tính, đủ 3 món nha!',
+          recipeTrio: 'Sẽ học được gì nhỉ? Bấm 「Nghiên cứu 1 lần」 đến khi đủ 3 công thức hàng bán nhé!',
           // 用途：芙缇·研究页首次经营改良｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          firstTech: 'Cải tiến xong sẽ đổi khác thế nào nhỉ? Vào 「Cải tiến」 chọn một mục chưa tối đa, đủ điểm thì 「Xác nhận nâng cấp」 nha!',
+          firstTech: 'Thử hiệu quả mới nhé? Vào 「Cải tiến」 chọn rồi 「Xác nhận nâng cấp」!',
           // 用途：芙缇·研究页升级代管时长｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          delegationTech: 'Không biết trông nom thêm được bao lâu nhỉ? Vào 「Cải tiến」 bấm 「Thời gian trông nom」, đủ điểm NC cao cấp thì 「Xác nhận nâng cấp」 nha!',
+          delegationTech: 'Muốn trông lâu hơn? Vào 「Cải tiến」 chọn 「Thời gian trông nom」 rồi 「Xác nhận nâng cấp」!',
           // 用途：芙缇·面包配方暂不能解锁，之后接普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
           breadLack: 'Ủa, sao 「{name}」 vẫn chưa mở được thế nhỉ?',
           // 用途：芙缇·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-          recipeNext: 'Tụi mình mở thêm một công thức hàng bán nữa nha!',
+          recipeNext: 'Chưa đủ 3 công thức hàng bán kìa!',
           // 用途：芙缇·分支品种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-          collectLocked: 'Oa, giống {branch} đang trốn trong mục nghiên cứu đấy!',
+          collectLocked: '{branch} còn giống mới chờ mở khóa đấy!',
           // 用途：芙缇·分支加工配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
           processingLocked: 'Không biết công thức sơ chế {branch} trông ra sao nhỉ?',
           // 用途：芙缇·多来源商品配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-          mixedLocked: 'Gộp nhiều nguồn lại với nhau sẽ thành món gì nhỉ?',
+          mixedLocked: 'Chưa mở công thức hàng đa nguồn rồi!',
           // 用途：芙缇·该类无已解锁品种、不能购置，之后接研发引导分句｜上限：单句建议全角 18 以内（管理员气泡）
           purchaseLocked: 'Chưa có {what} thì làm sao 「{purchase}」 được nha!',
           // 用途：芙缇·首次经营改良高级研发点不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          firstTechPoints: 'Điểm NC cao cấp phải lấy từ 「Bán trang trại」 đấy nha! Có điểm rồi về 「Cải tiến」 bấm 「Xác nhận nâng cấp」 nhé!',
+          firstTechPoints: '「Bán trang trại」 có điểm NC cao cấp! Đủ là vào 「Cải tiến」 nâng được!',
           // 用途：芙缇·代管时长高级研发点不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          delegationTechPoints: 'Muốn trông nom lâu hơn hả? Điểm NC cao cấp lấy ở 「Bán trang trại」 nhé, có rồi bấm 「Thời gian trông nom」「Xác nhận nâng cấp」 nha!',
+          delegationTechPoints: '「Bán trang trại」 có điểm NC cao cấp! Đủ là nâng được 「Thời gian trông nom」!',
           // 用途：芙缇·该任务目标已解锁，{place} 为生产页｜上限：多行，单段建议全角 33 以内（管理员气泡）
           researchDone: 'Oa, mục này mở khóa rồi kìa! Mau về 「{place}」 xếp sản xuất xem kết quả ra sao đi nha!',
           // 用途：芙缇·购置任务所需品种已解锁，{place} 为设施页，{purchase} 为购置按钮名｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          researchDonePurchase: 'Mở được giống rồi kìa! Mau về 「{place}」 bấm 「{purchase}」 để bắt tay làm ngay thôi!',
+          researchDonePurchase: 'Mở giống rồi! Về 「{place}」 bấm 「{purchase}」 chọn chỗ nào!',
         },
         male: {
           // 用途：研发管理员伊珞·研究页解锁乡村面包配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          breadRecipe: 'Ừm, bước này chỉ cần mở công thức thôi, bánh chưa vội nướng. Bấm 「Nghiên cứu 1 lần」 là mở 「Bánh mì quê đóng túi」 đấy.',
+          breadRecipe: 'Học trước nhé. Bấm 「Nghiên cứu 1 lần」 để học làm 「Bánh mì quê đóng túi」.',
           // 用途：伊珞·研究页解锁甘蔗｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          firstSeed: 'Mục tiêu đợt này là 「Mía」 đấy. Bấm 「Nghiên cứu 1 lần」 là mở được ngay nhé.',
+          firstSeed: 'Ừm, 「Mía」 sau 「Bánh mì quê đóng túi」. Thử 「Nghiên cứu 1 lần」 nhé.',
           // 用途：伊珞·研究页解锁3种商品配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          recipeTrio: 'Mốc này tính số công thức hàng bán đã mở, cần đủ 3 món đấy. Bấm 「Nghiên cứu 1 lần」, trúng công thức mới mới tính nhé.',
+          recipeTrio: 'Cần 3 công thức hàng bán. Thử 「Nghiên cứu 1 lần」 vài lượt xem còn thiếu mấy.',
           // 用途：伊珞·研究页首次经营改良｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          firstTech: 'Chú ý nhé, mục này dùng điểm NC cao cấp đấy. Vào 「Cải tiến」 chọn mục chưa tối đa, đủ điểm thì 「Xác nhận nâng cấp」.',
+          firstTech: 'Ừm, ở 「Cải tiến」 xem hiệu quả và giá, chọn rồi 「Xác nhận nâng cấp」 nhé.',
           // 用途：伊珞·研究页升级代管时长｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          delegationTech: 'Muốn kéo dài trông nom thì chọn 「Thời gian trông nom」 trong 「Cải tiến」 nhé. Đủ điểm NC cao cấp thì bấm 「Xác nhận nâng cấp」.',
+          delegationTech: 'Vào 「Cải tiến」 chọn 「Thời gian trông nom」, xem giá rồi 「Xác nhận nâng cấp」.',
           // 用途：伊珞·面包配方暂不能解锁，之后接普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
           breadLack: 'Ừm? Hiện tại vẫn chưa mở được 「{name}」 à.',
           // 用途：伊珞·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
@@ -783,9 +783,9 @@ export default {
           // 用途：伊珞·该类无已解锁品种、不能购置，之后接研发引导分句｜上限：单句建议全角 18 以内（管理员气泡）
           purchaseLocked: 'Chưa có {what} nên 「{purchase}」 tạm thời chưa thực hiện được đâu.',
           // 用途：伊珞·首次经营改良高级研发点不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          firstTechPoints: 'Điểm NC cao cấp chỉ kiếm được qua 「Bán trang trại」 thôi nhé. Có điểm rồi về 「Cải tiến」 bấm 「Xác nhận nâng cấp」.',
+          firstTechPoints: '「Bán trang trại」 có điểm NC cao cấp. Đủ rồi vào 「Cải tiến」 chọn mục nâng nhé.',
           // 用途：伊珞·代管时长高级研发点不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          delegationTechPoints: 'Điểm NC cao cấp phải lấy từ 「Bán trang trại」 nhé. Có rồi vào 「Cải tiến」 chọn 「Thời gian trông nom」「Xác nhận nâng cấp」.',
+          delegationTechPoints: '「Bán trang trại」 có điểm NC cao cấp. Đủ thì vào 「Cải tiến」 nâng 「Thời gian trông nom」.',
           // 用途：伊珞·该任务目标已解锁，{place} 为生产页｜上限：多行，单段建议全角 33 以内（管理员气泡）
           researchDone: 'À, mục này mở khóa rồi đấy. Về 「{place}」 xếp lịch sản xuất đi nhé.',
           // 用途：伊珞·购置任务所需品种已解锁，{place} 为设施页，{purchase} 为购置按钮名｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -795,21 +795,21 @@ export default {
       warehouse: {
         female: {
           // 用途：仓库管理员薇珀·首次出售｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          firstSale: 'Bán ngay ở chỗ tôi thì chọn số lượng rồi bấm 「Xác nhận bán」 là xong. Còn nếu nhận đơn rồi thì gom đủ hàng 「Giao hàng」 cũng tính nhé!',
+          firstSale: 'Bấm 「Bán」, kiểm số rồi 「Xác nhận bán」. Giao đơn cũng tính nhé.',
           // 用途：薇珀·设置留存数量｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          reserveStock: 'Mở chi tiết món nào cũng được, bấm 「Lượng giữ lại」 điền số lớn hơn 0 rồi 「Lưu」 đi, giữ bao nhiêu tùy bạn quyết định đấy.',
+          reserveStock: 'Mở chi tiết, điền 「Lượng giữ lại」 trên 0 rồi 「Lưu」 là xong!',
           // 用途：薇珀·任务卡送来赚金币，{place} 为回去的页面，{button} 为要按的按钮｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          earn: 'Thiếu tiền thì cứ lấy hàng đổi ra vàng thôi! Chọn vài món bấm 「Bán」, đủ rồi quay về 「{place}」 bấm 「{button}」 đi.',
+          earn: 'Bấm 「Bán」 hàng nhé! Đủ vàng về 「{place}」 bấm 「{button}」.',
           // 用途：薇珀·金币已够｜上限：多行，单段建议全角 33 以内（管理员气泡）
           earnDone: 'Tách, sổ tôi đối chiếu xong rồi, đủ vàng rồi đấy! Mau về 「{place}」 bấm 「{button}」 đi nhé.',
         },
         male: {
           // 用途：仓库管理员米昂·首次出售｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          firstSale: 'À, ở Kho bạn bấm 「Bán」, chọn số lượng rồi 「Xác nhận bán」 là được nhé. Hoặc gom đủ hàng giao đơn bấm 「Giao hàng」 cũng ổn đấy.',
+          firstSale: 'Ừm, bấm 「Bán」 chọn số rồi 「Xác nhận bán」 nhé. Giao đơn cũng tính.',
           // 用途：米昂·设置留存数量｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          reserveStock: 'Mở chi tiết một món, bấm 「Lượng giữ lại」 nhập số lớn hơn 0 rồi 「Lưu」 nhé, vậy là chừa được phần nguyên liệu rồi đấy.',
+          reserveStock: 'Mở chi tiết, nhập 「Lượng giữ lại」 lớn hơn 0 rồi 「Lưu」 nhé.',
           // 用途：米昂·任务卡送来赚金币｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          earn: 'À, vàng hình như vẫn thiếu một chút đấy. Bạn chọn vài món bấm 「Bán」, đủ rồi quay về 「{place}」 bấm 「{button}」 nhé.',
+          earn: 'Ừm, 「Bán」 ít hàng đã nhé. Đủ vàng về 「{place}」 bấm 「{button}」.',
           // 用途：米昂·金币已够｜上限：多行，单段建议全角 33 以内（管理员气泡）
           earnDone: 'Ừm, tôi vừa đếm lại, vàng đủ cả rồi đấy. Về 「{place}」 bấm 「{button}」 là được nhé.',
         },
@@ -817,21 +817,21 @@ export default {
       estate: {
         female: {
           // 用途：庄园管理员瑟菈·图鉴20种｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          codex20: 'Danh mục cần gom đủ 20 loại đấy nhé. Bạn qua trang Nghiên cứu bấm 「Nghiên cứu 1 lần」, món mới rút được sẽ tự ghi vào ngay nha.',
+          codex20: 'Chưa đủ 20 loại. Vào 「Nghiên cứu」 thử 「Nghiên cứu 1 lần」 nhé.',
           // 用途：瑟菈·出售庄园产值未达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          newFarmGate: 'Giá trị sản xuất còn thiếu chút đấy, bạn cứ làm tiếp nhé. Đủ rồi vào 「Bán trang trại」 xem kỹ tiền thu với mục đặt lại rồi 「Xác nhận bán」 nha.',
+          newFarmGate: 'Mời bạn làm thêm cho đủ tổng giá trị sản xuất rồi hãy bàn giao.',
           // 用途：瑟菈·出售庄园产值已达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          newFarm: 'Đã có thể bàn giao rồi đấy. Bạn nhớ xem kỹ tiền dự thu với các mục đặt lại, rồi bấm 「Bán trang trại」 và 「Xác nhận bán」 nhé.',
+          newFarm: 'Xem lợi ích và mục đặt lại rồi 「Bán trang trại」, 「Xác nhận bán」 nhé.',
           // 用途：瑟菈·主线未完成不能出售庄园｜上限：多行，单段建议全角 33 以内（管理员气泡）
           newFarmLocked: 'Chuỗi tân thủ vẫn chưa xong nên tạm chưa bàn giao được đâu. Bạn quay lại 「Nhiệm vụ」 làm thong thả từng việc trước nhé.',
         },
         male: {
           // 用途：庄园管理员斐洛·图鉴20种｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          codex20: 'Bạn xem này, Danh mục còn thiếu mấy loại nhỉ? Qua trang Nghiên cứu bấm 「Nghiên cứu 1 lần」, món mới trúng đều tính, gom đủ 20 là xong!',
+          codex20: 'Nào, cần 20 loại! Vào 「Nghiên cứu」 thử 「Nghiên cứu 1 lần」 đi!',
           // 用途：斐洛·出售庄园产值未达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          newFarmGate: 'Ồ, giá trị sản xuất còn hụt chút đấy! Làm thêm một chặng nữa, đủ mốc thì vào 「Bán trang trại」 xem lợi nhuận rồi 「Xác nhận bán」 nhé.',
+          newFarmGate: 'Tổng giá trị sản xuất còn thiếu! Làm thêm rồi bàn giao nhé?',
           // 用途：斐洛·出售庄园产值已达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          newFarm: 'Vòng tới bạn tính thế nào rồi? Xem kỹ tiền dự thu với mục đặt lại, chốt xong thì bấm 「Bán trang trại」 rồi 「Xác nhận bán」 nha!',
+          newFarm: 'Vòng sau tính sao? Xem lợi ích và mục đặt lại rồi 「Bán trang trại」, 「Xác nhận bán」!',
           // 用途：斐洛·主线未完成不能出售庄园｜上限：多行，单段建议全角 33 以内（管理员气泡）
           newFarmLocked: 'Ồ, mới đó đã nóng lòng bàn giao rồi à? Chuỗi tân thủ còn chưa xong kìa! Về 「Nhiệm vụ」 làm gọn đã rồi ta bàn tiếp nhé.',
         },
@@ -839,33 +839,33 @@ export default {
       orders: {
         female: {
           // 用途：订单管理员茜梨·首张订单待接受｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          firstOrder: 'Này, nhìn chằm chằm vào tôi làm gì, xem đơn đi chứ! Muốn làm thì bấm 「Nhận đơn」, gom đủ hàng rồi bấm 「Giao hàng」 nha.',
+          firstOrder: 'Đủ thì 「Giao ngay」 chứ! Thiếu thì 「Nhận đơn」, đủ mới 「Giao hàng」!',
           // 用途：茜梨·出单计时未启动｜上限：多行，单段建议全角 33 以内（管理员气泡）
           orderProduction: 'Đứng lì trước quầy cũng đâu tự mọc ra hàng được! Đi làm một mẻ thành phẩm nhập Kho trước rồi quay lại đây nhé.',
           // 用途：茜梨·等待下一单（无后续任务）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          orderWaiting: 'Đơn kế tiếp còn {minutes} phút nữa mới tới đấy. …Đứng lâu thế không mỏi chân à? Mau ra kia ngồi nghỉ chút đi!',
+          orderWaiting: 'Đừng chờ suông, {minutes} phút nữa xem có đơn mới không!',
           // 用途：茜梨·等待下一单并接下一项任务引导｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          orderWaitingNext: 'Đơn kế tiếp còn {minutes} phút nữa mới tới đấy, đừng đứng ngẩn ra nữa. {next}',
+          orderWaitingNext: 'Còn {minutes} phút đấy, lo việc khác đi. {next}',
           // 用途：茜梨·等待下一单，先说前往页面再接引导｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          orderWaitingGo: 'Đơn kế tiếp còn {minutes} phút nữa mới tới, đừng đứng không nữa, qua 「{place}」 đi! {next}',
+          orderWaitingGo: '{minutes} phút nữa xem đơn. Qua 「{place}」 trước đi! {next}',
           // 用途：茜梨·已接订单缺货｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          orderStock: 'Hứ, đơn của bạn tôi giữ sẵn rồi đấy! Còn thiếu {left} {item}, đừng có đếm nhầm nữa nha.',
+          orderStock: 'Đếm hộ rồi đấy, thiếu {left} 「{item}」 nữa. Nhớ chưa?',
           // 用途：茜梨·有可交付订单｜上限：多行，单段建议全角 33 以内（管理员气泡）
           orderReady: 'Tôi đếm giùm đủ hết rồi đấy! Còn đứng đực ra làm gì nữa, mau bấm 「Giao hàng」 đi nào!',
         },
         male: {
           // 用途：订单管理员奥林·首张订单待接受｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          firstOrder: 'Bạn cứ thong thả xem kỹ số lượng, thấy hợp thì bấm 「Nhận đơn」, đủ hàng rồi quay lại bấm 「Giao hàng」 nhé.',
+          firstOrder: 'Đủ hàng thì 「Giao ngay」 nhé. Thiếu thì 「Nhận đơn」, đủ rồi 「Giao hàng」.',
         },
       },
       field: {
         female: {
           // 用途：农田管理员莉芙·首次换种（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          firstSwitch: 'Giờ mới chỉ có mỗi lúa mì thôi đấy. Sang trang Nghiên cứu bấm 「Nghiên cứu 1 lần」 mở 「Mía」, rồi về Ruộng bấm 「Đổi cây」 chọn nó nhé.',
+          firstSwitch: 'Chỉ có lúa mì. Vào 「Nghiên cứu」 mở 「Mía」 rồi 「Gieo hạt」 hoặc 「Đổi cây」 nhé.',
         },
         male: {
           // 用途：农田管理员芮可·首次换种（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          firstSwitch: 'Đã có giống khác đâu mà đổi chứ? Qua trang Nghiên cứu bấm 「Nghiên cứu 1 lần」 mở 「Mía」, rồi về Ruộng bấm 「Đổi cây」 chọn nó đi.',
+          firstSwitch: 'Mở 「Mía」 ở 「Nghiên cứu」. Đất trống 「Gieo hạt」, có lúa mì thì 「Đổi cây」.',
         },
       },
       livestock: {
@@ -893,7 +893,7 @@ export default {
           // 用途：泊恩·鱼种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
           collectLocked: 'Chưa có giống cá thì đứng ngóng cũng chẳng ra cá đâu nhé.',
           // 用途：泊恩·无鱼种、不能购买鱼塘，之后接研发引导分句｜上限：单句建议全角 18 以内（管理员气泡）
-          purchaseLocked: 'Chưa có giống cá đâu, mua ao về cũng chỉ nuôi nước thôi haha.',
+          purchaseLocked: 'Chưa có giống cá, ao đành chờ vậy.',
         },
       },
       mine: {
@@ -974,19 +974,19 @@ export default {
     },
     female: {
       // 用途：芙缇·研究页签可研究｜上限：单句建议全角 22 以内（管理员气泡）
-      quality: 'Đủ điểm NC thường rồi kìa! Mau bấm 「Nghiên cứu 1 lần」 xem lần này ra gì nha!',
+      quality: 'Đủ điểm rồi! Thử 「Nghiên cứu 1 lần」 xem!',
       // 用途：芙缇·研究页签可研究多次时追加的分句｜上限：单句建议全角 14 以内（管理员气泡）
-      qualityAll: 'Nóng ruột quá thì bấm 「Nghiên cứu hết」 luôn đi nha!',
+      qualityAll: 'Muốn thử nhiều lần thì bấm 「Nghiên cứu hết」!',
       // 用途：芙缇·经营改良可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      tech: '「{name}」 trong 「Cải tiến」 lại nâng cấp được rồi kìa! Mở xem hiệu quả, ưng thì 「Xác nhận nâng cấp」 nha!',
+      tech: 'Nâng được 「{name}」 ở 「Cải tiến」 rồi! Xem hiệu quả rồi 「Xác nhận nâng cấp」.',
     },
     male: {
       // 用途：伊珞·研究页签可研究｜上限：单句建议全角 22 以内（管理员气泡）
-      quality: 'Ừm, đủ điểm NC thường cho một lượt rồi đấy, bấm 「Nghiên cứu 1 lần」 nhé.',
+      quality: 'Đủ điểm NC thường rồi. Bấm 「Nghiên cứu 1 lần」 nhé.',
       // 用途：伊珞·研究页签可研究多次时追加的分句｜上限：单句建议全角 14 以内（管理员气泡）
-      qualityAll: 'Muốn dùng hết một lượt thì bấm 「Nghiên cứu hết」 nhé.',
+      qualityAll: 'Muốn rút cùng lúc thì bấm 「Nghiên cứu hết」.',
       // 用途：伊珞·经营改良可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      tech: '「{name}」 trong 「Cải tiến」 đủ điều kiện rồi đấy. Xem kỹ hiệu quả với giá, hợp lý thì 「Xác nhận nâng cấp」 nhé.',
+      tech: '「{name}」 ở 「Cải tiến」 nâng được rồi. Xem giá rồi 「Xác nhận nâng cấp」 nhé.',
     },
   },
   // 庄园管理员在角色管理、成就、统计、出售庄园历史、图鉴、出售庄园、设置页的页面介绍。
@@ -1011,15 +1011,15 @@ export default {
       // 用途：女管理员·成就页介绍（管理员气泡）｜上限：多行，单段全角 33／半角 60
       achievements: "Từng chút thành quả dọc đường đi đều ghi cả ở đây đấy, mục tiêu kế tiếp ở đâu nhìn là rõ ngay nha.",
       // 用途：瑟菈·角色管理页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      managers: 'Thiện cảm và Mong muốn hôm nay của mọi người đều ở đây đấy, Tặng quà hay Đổi nhân vật cũng chọn tại đây luôn, cứ từ từ làm quen nhé.',
+      managers: 'Xem Thiện cảm và Mong muốn hôm nay ở đây. Chọn người rồi Tặng quà hay Đổi nhân vật nhé.',
       // 用途：瑟菈·统计页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      statistics: 'Trang này có đủ tình trạng sản xuất, giá trị tồn kho và tổng thu nhập đấy, chỗ nào cần chăm chút nhìn qua là rõ ngay nha.',
+      statistics: 'Mời xem tình trạng sản xuất, giá trị tồn kho và tổng thu nhập.',
       // 用途：瑟菈·出售庄园历史页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
       saleHistory: 'Mọi ngày bán và giá trị sản xuất các lần bàn giao Trang trại đều được tôi ghi cẩn thận ở đây cả rồi nhé.',
       // 用途：瑟菈·图鉴页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      codex: 'Ở đây tra được cả nguyên liệu, nguồn lẫn công dụng của từng món đấy, món chưa mở cũng chạm xem điều kiện nghiên cứu được nha.',
+      codex: 'Xem nguyên liệu, nguồn, công dụng và điều kiện nghiên cứu cả món chưa có nhé.',
       // 用途：瑟菈·出售庄园页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      farmSale: 'Trước khi bàn giao, bạn nhớ xem kỹ điểm NC cao cấp dự kiến và thiết lập vòng mới nhé, suy nghĩ thấu đáo rồi hãy bán nha.',
+      farmSale: 'Xin xem điểm NC cao cấp dự kiến và thiết lập vòng mới trước khi quyết định.',
       // 用途：瑟菈·设置页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
       settings: 'Phần âm thanh và bản lưu đều ở đây cả đấy, bạn cứ chỉnh theo thói quen cho thật thoải mái nhé.',
     },
@@ -1027,15 +1027,15 @@ export default {
       // 用途：男管理员·成就页介绍（管理员气泡）｜上限：多行，单段全角 33／半角 60
       achievements: "Này, đây chính là sổ công trạng của bạn đấy! Xem thử còn thiếu gì, nhắm lấy một mục rồi hốt gọn đi nhé!",
       // 用途：斐洛·角色管理页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      managers: 'Nào nào, muốn làm quen với ai trước đây? Thiện cảm và Mong muốn hôm nay đủ cả, Tặng quà hay Đổi nhân vật cũng tiện tay làm ngay ở đây nhé!',
+      managers: 'Muốn gặp ai? Xem Thiện cảm và Mong muốn hôm nay, Tặng quà hay Đổi nhân vật ở đây!',
       // 用途：斐洛·统计页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      statistics: 'Bạn xem này, tình trạng sản xuất, giá trị tồn kho lẫn tổng thu nhập bày đủ hết rồi đấy, chỗ nào cần đẩy mạnh thêm nhỉ?',
+      statistics: 'Xem tình trạng sản xuất, giá trị tồn kho và tổng thu nhập rồi bàn nhé!',
       // 用途：斐洛·出售庄园历史页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      saleHistory: 'Muốn lật lại sổ cũ à? Từng ngày bán với giá trị sản xuất các vòng trước đều ở đây hết đấy, xem hồi đó tụi mình làm ăn ra sao nào!',
+      saleHistory: 'Muốn ôn chuyện cũ? Xem ngày bán và giá trị sản xuất từng lần ở đây!',
       // 用途：斐洛·图鉴页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      codex: 'Định làm món gì thì cứ qua đây tra nguyên liệu, nguồn với công dụng trước nhé, món chưa có cũng mở xem điều kiện nghiên cứu được luôn!',
+      codex: 'Muốn làm gì? Xem nguyên liệu, nguồn, công dụng và điều kiện nghiên cứu cả món chưa có!',
       // 用途：斐洛·出售庄园页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      farmSale: 'Vòng tới bạn tính thế nào rồi? Xem trước điểm NC cao cấp dự kiến với thiết lập vòng mới đi, anh em mình bàn ổn thỏa rồi chốt nhé!',
+      farmSale: 'Xem điểm NC cao cấp dự kiến và thiết lập vòng mới rồi bàn xem có bán không!',
       // 用途：斐洛·设置页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
       settings: 'Chỉnh âm thanh cứ vào đây là gọn, còn muốn nhập hay xuất bản lưu cũng làm ngay ở đây nhé!',
     },
@@ -1061,15 +1061,15 @@ export default {
     },
     livestock: {
       // 用途：米绒·空栏提示｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      female: '{slot} chưa có bé nào ở hết kìa! Mau bấm 「{button}」 đón một bé bạn thích vào nha!',
+      female: '{slot} còn trống! Bấm 「{button}」 chọn giống bạn thích nha!',
       // 用途：塔珀·空栏提示｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      male: '{slot} đang trống, còn nuôi thêm được đấy. Bấm 「{button}」 chọn một giống phù hợp nhé.',
+      male: '{slot} còn trống đấy. Bấm 「{button}」 chọn giống nuôi nhé.',
     },
     fish: {
       // 用途：缇澜·空塘提示｜上限：多行，单段建议全角 33 以内（管理员气泡）
       female: '{slot} còn trống kìa, ao này cũng cứ để tôi lo! Bấm 「{button}」 chọn giống cá đi nha!',
       // 用途：泊恩·空塘提示｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      male: 'Ồ, chỗ ở {slot} dọn sẵn cả rồi mà cá chưa thấy đâu kìa. Bấm 「{button}」 chọn một giống cá nhé.',
+      male: 'Ồ, {slot} còn đợi cá tới đấy. Bấm 「{button}」 chọn giống nhé.',
     },
     mine: {
       // 用途：诺珥·空矿洞提示｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -1084,7 +1084,7 @@ export default {
       // 用途：机器人·产线详情·本线空置待排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
       empty: 'Dây chuyền hiện tại đang trống. Bấm 「{button}」 để chọn giống.',
       // 用途：机器人·产线详情·本线工位缺料｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      missing: 'Dây chuyền hiện tại thiếu 「{item}」. Bấm 「Xem nguồn」 lấy đủ liệu để chạy mẻ.',
+      missing: 'Dây chuyền không đủ 「{item}」. Bấm 「Xem nguồn」.',
       // 用途：机器人·产线详情·本线工位未选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
       idle: 'Dây chuyền hiện tại đang chờ. Bấm 「Chọn công thức」 để sản xuất.',
     },
@@ -1097,15 +1097,15 @@ export default {
       },
       livestock: {
         // 用途：米绒·产线详情·这个养殖场空置｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        female: 'Trại chăn nuôi này chưa có bé nào ở hết kìa! Mau bấm 「{button}」 đón một bé bạn thích vào nha!',
+        female: 'Trại còn trống! Mau bấm 「{button}」 chọn giống bạn thích!',
         // 用途：塔珀·产线详情·这个养殖场空置｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        male: 'Trại chăn nuôi này đang trống, còn nuôi thêm được đấy. Bấm 「{button}」 chọn một giống phù hợp nhé.',
+        male: 'Trại này còn trống, bấm 「{button}」 chọn giống nuôi nhé.',
       },
       fish: {
         // 用途：缇澜·产线详情·这口鱼塘空置｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        female: 'Ao cá này còn trống kìa, cũng cứ để tôi lo! Bấm 「{button}」 chọn giống cá đi nha!',
+        female: 'Ao trống kìa! Bấm 「{button}」 chọn giống cá, còn lại để tôi!',
         // 用途：泊恩·产线详情·这口鱼塘空置｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        male: 'Ồ, chỗ ở ao cá này dọn sẵn cả rồi mà cá chưa thấy đâu kìa. Bấm 「{button}」 chọn một giống cá nhé.',
+        male: 'Ồ, cá chưa đến trình diện! Bấm 「{button}」 chọn giống đi.',
       },
       mine: {
         // 用途：诺珥·产线详情·这座矿洞空置｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -1117,27 +1117,27 @@ export default {
     processing: {
       female: {
         // 用途：芮塔·产线详情·这个料坊位缺料｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        missing: 'Ô sơ chế này thiếu 「{item}」, mẻ này kẹt rồi kìa! Bấm 「Xem nguồn」 tìm bù ngay, đủ đồ là chạy liền!',
+        missing: 'Thiếu 「{item}」! Bấm 「Xem nguồn」, đủ liệu là làm!',
         // 用途：芮塔·产线详情·这个料坊位未选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
         idle: 'Ô sơ chế này còn đang rảnh kìa! Mau bấm 「Chọn công thức」 chọn một món đi, đừng để bàn trống chứ!',
       },
       male: {
         // 用途：柯斐·产线详情·这个料坊位缺料｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        missing: 'Ô sơ chế này còn thiếu 「{item}」 đấy. Bấm 「Xem nguồn」 xem lấy ở đâu nhé, đủ liệu là mẻ này chạy ngay.',
+        missing: 'Còn thiếu 「{item}」. Bấm 「Xem nguồn」 xem lấy ở đâu nhé.',
         // 用途：柯斐·产线详情·这个料坊位未选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        idle: 'Bạn muốn làm món gì ở ô sơ chế này nhỉ? Bấm 「Chọn công thức」 chốt trước rồi ta chuẩn bị liệu từng bước nha.',
+        idle: 'Muốn làm gì ở đây? Bấm 「Chọn công thức」 rồi ta lo từng thứ nhé.',
       },
     },
     refining: {
       female: {
         // 用途：塞菈·产线详情·这个工房位缺料｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        missing: 'Ô chế tạo này còn thiếu 「{item}」 đấy. Bấm 「Xem nguồn」 gom đủ món này nhé, đủ liệu là chạy ngay.',
+        missing: 'Còn thiếu 「{item}」. Bấm 「Xem nguồn」 rồi chuẩn bị nguyên liệu.',
         // 用途：塞菈·产线详情·这个工房位未选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
         idle: 'Mặt bàn ở ô chế tạo này còn trống đấy, chọn món trước nhé. Bấm 「Chọn công thức」 đi nào.',
       },
       male: {
         // 用途：诺铎·产线详情·这个工房位缺料｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        missing: 'Ô chế tạo này còn thiếu 「{item}」 đấy. Bấm 「Xem nguồn」 gom cho đủ đi, đủ liệu là bắt tay làm ngay!',
+        missing: 'Thiếu 「{item}」 đấy. Bấm 「Xem nguồn」, đủ liệu là làm!',
         // 用途：诺铎·产线详情·这个工房位未选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
         idle: 'Muốn học nghề làm món nào đây? Ô chế tạo này đang trống đấy, bấm 「Chọn công thức」 chốt đi nào.',
       },
@@ -1146,7 +1146,7 @@ export default {
   // 夜班代工机器人在各角色页面的情境提示。
   robotCharacter: {
     // 用途：机器人·尚无田地／养殖场／鱼塘／矿洞时的购置提示，{purchase} 为购置按钮名｜上限：多行，单段建议全角 33 以内（管理员气泡）
-    purchase: 'Chọn 「{purchase}」, xem giá rồi bấm 「Xác nhận mua」.',
+    purchase: 'Bấm 「{purchase}」 rồi 「Chọn chỗ」. Chọn xong bấm 「Đặt」.',
     // 用途：机器人·尚无养殖场／鱼塘／矿洞且该类无已解锁品种时的提示，{what} 为解锁对象类别（见 research.targets）｜上限：多行，单段建议全角 33 以内（管理员气泡）
     purchaseLocked: 'Không tìm thấy {what} khả dụng. Vào trang Nghiên cứu bấm 「Nghiên cứu 1 lần」 nhiều lần, có cơ hội mở khóa.',
     // 用途：机器人·仓库页某物品今日售价下调，{name} 为物品名｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -1163,7 +1163,7 @@ export default {
       // 用途：机器人·订单中心有可交付订单｜上限：多行，单段建议全角 33 以内（管理员气泡）
       ready: 'Có đơn đủ hàng. Mở đơn rồi bấm 「Giao hàng」.',
       // 用途：机器人·订单中心有待接受订单｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      pending: 'Có đơn mới. Xem số lượng và tiền công rồi bấm 「Nhận đơn」.',
+      pending: 'Có đơn chưa nhận. Đủ hàng bấm 「Giao ngay」, nếu thiếu bấm 「Nhận đơn」.',
       // 用途：机器人·订单中心无订单｜上限：多行，单段建议全角 33 以内（管理员气泡）
       none: 'Danh sách đang trống. Đơn mới sẽ hiện ở đây.',
     },
@@ -1186,9 +1186,9 @@ export default {
     livestock: {
       female: {
         // 用途：米绒·有空栏｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        empty: 'Chuồng trống còn nuôi được khối bé đấy! Bấm 「Bắt đầu nuôi」 rồi chọn con giống bạn thích đi nào!',
+        empty: 'Chuồng trống kìa! Bấm 「Bắt đầu nuôi」 chọn giống bạn thích!',
         // 用途：米绒·尚无养殖场｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        none: 'Mình thêm trại chăn nuôi trước nha! Bấm 「Mua trại chăn nuôi」 rồi 「Xác nhận mua」 là đón các bé vào được ngay!',
+        none: 'Bấm 「Mua trại chăn nuôi」, 「Chọn chỗ」 rồi 「Đặt」 nha!',
         // 用途：米绒·尚无养殖场且无牲畜品种｜上限：多行，单段建议全角 33 以内（管理员气泡）
         locked: 'Chưa có bé nào để nuôi hết nha! Qua trang Nghiên cứu thử vài lần, có cơ hội mở giống vật nuôi đấy!',
       },
@@ -1196,7 +1196,7 @@ export default {
         // 用途：塔珀·有空栏｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: 'Chuồng này đang trống, nuôi thêm được đấy. Bấm 「Bắt đầu nuôi」 chọn vật nuôi phù hợp nhé.',
         // 用途：塔珀·尚无养殖场｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        none: 'Cần xây trại chăn nuôi trước thì mấy con mới có chỗ ở chứ. Bấm 「Mua trại chăn nuôi」, vừa giá thì 「Xác nhận mua」 nhé.',
+        none: 'Bấm 「Mua trại chăn nuôi」, 「Chọn chỗ」 rồi 「Đặt」 nhé.',
         // 用途：塔珀·尚无养殖场且无牲畜品种｜上限：多行，单段建议全角 33 以内（管理员气泡）
         locked: 'Hiện vẫn chưa có giống để nuôi đâu đấy. Qua trang Nghiên cứu thử vài lần xem, có cơ hội mở giống vật nuôi nhé.',
       },
@@ -1206,13 +1206,13 @@ export default {
         // 用途：莉芙·有空田｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: 'Thửa ruộng này còn trống đấy. Bấm 「Gieo hạt」 chọn giống để gieo hạt rồi ngắm cây lớn dần nha.',
         // 用途：莉芙·尚无田地｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        none: 'Mình mua thêm ruộng trước nhé. Bấm 「Mua đất」, xem kỹ giá rồi 「Xác nhận mua」 nha.',
+        none: 'Bấm 「Mua đất」, 「Chọn chỗ」 rồi 「Đặt」 nhé.',
       },
       male: {
         // 用途：芮可·有空田｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: 'Ruộng tốt bỏ trống phí lắm đấy! Bấm 「Gieo hạt」 chọn hạt rồi xuống giống ngay mới có thu chứ.',
         // 用途：芮可·尚无田地｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        none: 'Không có ruộng thì hạt biết gieo vào đâu. Bấm 「Mua đất」, ngó kỹ giá rồi 「Xác nhận mua」 nhé.',
+        none: 'Bấm 「Mua đất」, 「Chọn chỗ」 kỹ rồi 「Đặt」.',
       },
     },
     mine: {
@@ -1220,7 +1220,7 @@ export default {
         // 用途：诺珥·有空矿洞｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: '…Mỏ vẫn còn trống đấy. Bấm 「Khai thác」 rồi chọn loại quặng nhé.',
         // 用途：诺珥·尚无矿洞｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        none: '…Trước hết ta mua mỏ đã nhé. Bấm 「Mua mỏ」 rồi 「Xác nhận mua」 là được.',
+        none: '…Bấm 「Mua mỏ」, 「Chọn chỗ」 rồi 「Đặt」 nhé.',
         // 用途：诺珥·尚无矿洞且无矿种｜上限：多行，单段建议全角 33 以内（管理员气泡）
         locked: '…Vẫn chưa có loại khoáng sản nào đâu. Sang trang Nghiên cứu thử vài lần nhé, có cơ hội mở khóa đấy.',
       },
@@ -1228,9 +1228,9 @@ export default {
         // 用途：赛穆·有空矿洞｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: 'Mỏ sẵn sàng cả rồi, chỉ còn chọn quặng thôi đấy. Bấm 「Khai thác」 chọn một loại trong danh sách nhé.',
         // 用途：赛穆·尚无矿洞｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        none: 'Trước khi xuống hầm phải chuẩn bị mỏ đã nhé. Bấm 「Mua mỏ」, soát kỹ giá rồi 「Xác nhận mua」.',
+        none: 'Bấm 「Mua mỏ」, 「Chọn chỗ」, xem kỹ rồi 「Đặt」.',
         // 用途：赛穆·尚无矿洞且无矿种｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'Hiện chưa có loại khoáng sản nào nên tạm chưa mua mỏ được đâu. Sang trang Nghiên cứu thử vài lần, có cơ hội mở nhé.',
+        locked: 'Chưa có quặng thì chưa mua được mỏ. Thử 「Nghiên cứu」 vài lần để mở nhé.',
       },
     },
     fish: {
@@ -1238,29 +1238,29 @@ export default {
         // 用途：缇澜·有空塘｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: 'Ao này cứ để tôi lo! Mau bấm 「Bắt đầu nuôi」 chọn giống cá rồi thả xuống luôn nào!',
         // 用途：缇澜·尚无鱼塘｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        none: 'Muốn nuôi cá thì phải thêm ao trước chứ! Bấm 「Mua ao cá」 rồi 「Xác nhận mua」, tới luôn!',
+        none: 'Thêm ao nào! Bấm 「Mua ao cá」, 「Chọn chỗ」 rồi 「Đặt」!',
         // 用途：缇澜·尚无鱼塘且无鱼种｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'Vẫn chưa có giống cá nào đâu! Sang trang Nghiên cứu thử vài lần có cơ hội mở giống cá, trúng là để tôi lo hết!',
+        locked: 'Chưa có giống cá! Thử 「Nghiên cứu」 vài lần, mở rồi để tôi!',
       },
       male: {
         // 用途：泊恩·有空塘｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: 'Ao cá sẵn sàng hết rồi, chỉ chờ cá tới điểm danh thôi. Bấm 「Bắt đầu nuôi」 chọn cá thả vào nhé.',
         // 用途：泊恩·尚无鱼塘｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        none: 'Không có ao sao nuôi cá được, mình đào ao trước nhé. Bấm 「Mua ao cá」, ổn giá thì 「Xác nhận mua」 nào.',
+        none: 'Bấm 「Mua ao cá」, 「Chọn chỗ」 ưng ý rồi 「Đặt」 thôi!',
         // 用途：泊恩·尚无鱼塘且无鱼种｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: 'Không có giống cá thì mua ao về cũng chỉ nuôi nước thôi haha. Sang trang Nghiên cứu thử vài lần nhé, có cơ hội mở đấy.',
+        locked: 'Chưa có giống, ao đành chờ! Thử 「Nghiên cứu」 vài lần xem sao.',
       },
     },
     processing: {
       female: {
         // 用途：芮塔·工位缺料，{name} 为材料名｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        missing: 'Thiếu 「{name}」 rồi kìa! Mau bấm 「Xem nguồn」 gom bù ngay, đủ đồ là chạy liền tay!',
+        missing: 'Thiếu 「{name}」! Bấm 「Xem nguồn」, đủ liệu là làm!',
         // 用途：芮塔·工位闲置｜上限：多行，单段建议全角 33 以内（管理员气泡）
         idle: 'Ô sơ chế đang rảnh kìa! Mau bấm 「Chọn công thức」 chọn một món đi, đừng chần chừ nữa!',
       },
       male: {
         // 用途：柯斐·工位缺料｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        missing: 'Mẻ này còn thiếu 「{name}」 đấy. Bấm 「Xem nguồn」 xem lấy từ đâu nhé, đủ đồ là máy tự chạy thôi.',
+        missing: 'Mẻ này thiếu 「{name}」. Bấm 「Xem nguồn」 xem lấy ở đâu nhé.',
         // 用途：柯斐·工位闲置｜上限：多行，单段建议全角 33 以内（管理员气泡）
         idle: 'Ta chọn trước một công thức nhé. Bấm 「Chọn công thức」 chốt rồi cứ từng bước theo đó mà làm nha.',
       },
@@ -1268,13 +1268,13 @@ export default {
     refining: {
       female: {
         // 用途：塞菈·工位缺料｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        missing: 'Còn thiếu 「{name}」 đấy nhé. Bấm 「Xem nguồn」 bổ sung đi, đủ liệu là xưởng chạy ngay nha.',
+        missing: 'Còn thiếu 「{name}」. Bấm 「Xem nguồn」 rồi chuẩn bị nguyên liệu.',
         // 用途：塞菈·工位闲置｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        idle: 'Ô chế tạo vẫn đang trống đấy. Bấm 「Chọn công thức」 chọn món trước rồi chuẩn bị nguyên liệu gọn gàng nhé.',
+        idle: 'Ô chế tạo còn trống. Bấm 「Chọn công thức」 rồi lo nguyên liệu nhé.',
       },
       male: {
         // 用途：诺铎·工位缺料｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        missing: 'Công thức còn thiếu 「{name}」 đấy. Bấm 「Xem nguồn」 tìm cho đủ đi, đủ đồ là bắt tay làm ngay!',
+        missing: 'Thiếu 「{name}」 đấy. Bấm 「Xem nguồn」, đủ liệu là làm!',
         // 用途：诺铎·工位闲置｜上限：多行，单段建议全角 33 以内（管理员气泡）
         idle: 'Muốn học tay nghề làm món nào đây? Bấm 「Chọn công thức」 đi, tôi sẽ dạy bắt đầu từ công thức ấy!',
       },
@@ -1295,22 +1295,22 @@ export default {
     },
     research: {
       // 用途：芙缇·配方图谱页签上提示普通研发点够研究｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      female: { ready: 'Oa, đủ điểm NC thường rồi kìa! Mau vào 「Nghiên cứu」 bấm 「Nghiên cứu 1 lần」, biết đâu trúng công thức mới đấy nha!' },
+      female: { ready: 'Đủ điểm NC thường! Qua 「Nghiên cứu」 bấm 「Nghiên cứu 1 lần」 xem nào!' },
       // 用途：伊珞·配方图谱页签上提示普通研发点够研究｜上限：多行，单段建议全角 33 以内（管理员气泡）
       male: { ready: 'Ừm, đủ điểm NC thường để nghiên cứu rồi đấy. Vào 「Nghiên cứu」 bấm 「Nghiên cứu 1 lần」 nhé.' },
     },
     merchant: {
       // 用途：赛琳·买卖未开放（买入／卖出页签）｜上限：多行，单段建议全角 33 以内（管理员气泡）
       female: {
-        closed: "Này, vẫn chưa mua bán được đâu nha! Ngó xuống 「Điều kiện mua bán」 xem thiếu gì, đủ là mình giao dịch sảng khoái luôn!",
+        closed: "Chưa mở quầy! Xem 「Điều kiện mua bán」, đủ là mở thôi!",
         // 用途：赛琳·远征页签未开放（指向「远征条件」卡）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        expedition: "Đoàn buôn vẫn chưa đủ điều kiện đâu nha! Xem dưới 「Điều kiện viễn hành」 còn thiếu gì, gom đủ là ta lên đường liền!",
+        expedition: "Muốn đi? Xem 「Điều kiện viễn hành」! Vòng này cần làm 10 loại nguyên liệu hoặc bán thành phẩm!",
       },
       // 用途：洛缇·买卖未开放（买入／卖出页签）｜上限：多行，单段建议全角 33 以内（管理员气泡）
       male: {
-        closed: "Mua bán chưa mở đâu, hàng cứ ngắm thong thả thôi, đừng vội. Xem bên dưới 「Điều kiện mua bán」, đủ rồi quay lại nhé.",
+        closed: "Chưa mua bán được đâu. Xem 「Điều kiện mua bán」, đủ rồi bàn nhé.",
         // 用途：洛缇·远征页签未开放（指向「远征条件」卡）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        expedition: "Đoàn buôn chưa sẵn sàng đâu, chẳng vội được haha. Ngó qua 「Điều kiện viễn hành」, đủ rồi ta thong thả lên đường nhé.",
+        expedition: "Muốn lên đường? Xem 「Điều kiện viễn hành」 là biết thiếu mấy loại.",
       },
     },
     orders: {
@@ -1318,7 +1318,7 @@ export default {
         // 用途：茜梨·有可交付订单｜上限：多行，单段建议全角 33 以内（管理员气泡）
         ready: 'Đơn của bạn tôi đếm sẵn rồi, không thiếu một món! Còn đứng ngẩn ra gì nữa, mau bấm 「Giao hàng」 đi nào!',
         // 用途：茜梨·有待接受订单｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        pending: 'Đơn mới bày sẵn ra đấy rồi. Xem kỹ số lượng, muốn làm thì bấm 「Nhận đơn」, đừng có nhìn chằm chằm vào tôi nữa nha!',
+        pending: 'Đơn mới kìa! Đủ hàng thì 「Giao ngay」, chưa đủ cứ 「Nhận đơn」 đi!',
         // 用途：茜梨·无订单｜上限：多行，单段建议全角 33 以内（管理员气泡）
         none: 'Giờ hết đơn rồi đấy. Đừng đứng chờ lì trước quầy thế chứ, có đơn mới tôi tự bày ra thôi.',
       },
@@ -1326,7 +1326,7 @@ export default {
         // 用途：奥林·有可交付订单｜上限：多行，单段建议全角 33 以内（管理员气泡）
         ready: 'Đơn này gom đủ hàng rồi đấy. Bấm 「Giao hàng」 để hoàn tất trọn vẹn lời hẹn nhé.',
         // 用途：奥林·有待接受订单｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        pending: 'Có người gửi đơn mới đang chờ hồi âm đấy. Bạn cứ thong thả xem số lượng và tiền thưởng, ưng thì bấm 「Nhận đơn」 nhé.',
+        pending: 'Mời xem số lượng đơn mới. Đủ hàng thì 「Giao ngay」, chưa đủ thì 「Nhận đơn」 nhé.',
         // 用途：奥林·无订单｜上限：多行，单段建议全角 33 以内（管理员气泡）
         none: 'Tạm thời chưa có ai gửi đơn cả. Đừng vội nhé, có đơn mới sẽ hiện ngay ở đây, lúc ấy bạn quay lại nha.',
       },
