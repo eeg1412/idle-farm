@@ -824,6 +824,10 @@ export default {
         market: 'Liếc qua 「Giá thị trường」 nào.',
         // 用途：行情弹窗关闭按钮一环（薇珀）｜上限：固定部分全角 12，最多 2 行
         closeMarket: 'Rõ cả rồi thì đóng lại đi.',
+        // 用途：行情弹窗「涨价」页签一环（薇珀）｜上限：固定部分全角 12，最多 2 行
+        tabRising: 'Qua mục 「Tăng giá」 đi nha.',
+        // 用途：行情弹窗今日涨价板目标物品卡片一环（薇珀），{item} 为物品名｜上限：固定部分全角 12，代入后最多 2 行
+        marketItem: 'Bấm 「{item}」 xem thử đi.',
         // 用途：仓库「全部」筛选一环（薇珀）｜上限：固定部分全角 12，最多 2 行
         filterAll: 'Sang mục 「Tất cả」 bên này nha.',
         // 用途：目标物品「出售」一环（薇珀）｜上限：固定部分全角 12，最多 2 行
@@ -848,6 +852,10 @@ export default {
         market: 'Xem qua 「Giá thị trường」 trước nhé.',
         // 用途：行情弹窗关闭按钮一环（米昂）｜上限：固定部分全角 12，最多 2 行
         closeMarket: 'Xem xong thì đóng lại là được.',
+        // 用途：行情弹窗「涨价」页签一环（米昂）｜上限：固定部分全角 12，最多 2 行
+        tabRising: 'Xem trang 「Tăng giá」 trước nhé.',
+        // 用途：行情弹窗今日涨价板目标物品卡片一环（米昂），{item} 为物品名｜上限：固定部分全角 12，代入后最多 2 行
+        marketItem: 'Bấm thẻ 「{item}」 này nhé.',
         // 用途：仓库「全部」筛选一环（米昂）｜上限：固定部分全角 12，最多 2 行
         filterAll: 'Ừm, chuyển sang 「Tất cả」 nhé.',
         // 用途：目标物品「出售」一环（米昂）｜上限：固定部分全角 12，最多 2 行
@@ -984,6 +992,10 @@ export default {
       market: 'Mở 「Giá thị trường」.',
       // 用途：行情弹窗关闭按钮一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
       closeMarket: 'Đóng bảng giá.',
+      // 用途：行情弹窗「涨价」页签一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      tabRising: 'Bấm 「Tăng giá」.',
+      // 用途：行情弹窗今日涨价板目标物品卡片一环（夜班机器人），{item} 为物品名｜上限：固定部分全角 12，代入后最多 2 行
+      marketItem: 'Bấm 「{item}」.',
       // 用途：仓库「全部」筛选一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
       filterAll: 'Bấm 「Tất cả」.',
       // 用途：目标物品「出售」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行

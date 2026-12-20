@@ -824,6 +824,10 @@ export default {
         market: 'Erst mal zu 「Marktpreise」.',
         // 用途：行情弹窗关闭按钮一环（薇珀）｜上限：固定部分全角 12，最多 2 行
         closeMarket: 'Gesehen? Dann wieder zu.',
+        // 用途：行情弹窗「涨价」页签一环（薇珀）｜上限：固定部分全角 12，最多 2 行
+        tabRising: 'Schnell zu 「Steigend」!',
+        // 用途：行情弹窗今日涨价板目标物品卡片一环（薇珀），{item} 为物品名｜上限：固定部分全角 12，代入后最多 2 行
+        marketItem: 'Tipp mal 「{item}」 an!',
         // 用途：仓库「全部」筛选一环（薇珀）｜上限：固定部分全角 12，最多 2 行
         filterAll: 'Rüber auf 「Alles」.',
         // 用途：目标物品「出售」一环（薇珀）｜上限：固定部分全角 12，最多 2 行
@@ -848,6 +852,10 @@ export default {
         market: 'Schauen wir bei 「Marktpreise」.',
         // 用途：行情弹窗关闭按钮一环（米昂）｜上限：固定部分全角 12，最多 2 行
         closeMarket: 'Fertig? Dann einfach zu.',
+        // 用途：行情弹窗「涨价」页签一环（米昂）｜上限：固定部分全角 12，最多 2 行
+        tabRising: 'Schau mal unter 「Steigend」.',
+        // 用途：行情弹窗今日涨价板目标物品卡片一环（米昂），{item} 为物品名｜上限：固定部分全角 12，代入后最多 2 行
+        marketItem: 'Tipp ruhig 「{item}」 an.',
         // 用途：仓库「全部」筛选一环（米昂）｜上限：固定部分全角 12，最多 2 行
         filterAll: 'Hm, rüber auf 「Alles」.',
         // 用途：目标物品「出售」一环（米昂）｜上限：固定部分全角 12，最多 2 行
@@ -984,6 +992,10 @@ export default {
       market: '「Marktpreise」.',
       // 用途：行情弹窗关闭按钮一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
       closeMarket: 'Marktpreise schließen.',
+      // 用途：行情弹窗「涨价」页签一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      tabRising: '「Steigend」 antippen.',
+      // 用途：行情弹窗今日涨价板目标物品卡片一环（夜班机器人），{item} 为物品名｜上限：固定部分全角 12，代入后最多 2 行
+      marketItem: '「{item}」 antippen.',
       // 用途：仓库「全部」筛选一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
       filterAll: '「Alles」 antippen.',
       // 用途：目标物品「出售」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行

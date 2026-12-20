@@ -6040,7 +6040,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       if (passedRect) { passed = { step, control, rect: passedRect }; break; }
     }
     taskGuideSpot = { rect, run: found.control.run, final: found.step === 0, step: found.step, entry, control: found.control, passed };
-    return { rect, avoid: modal && modalCover ? modalCover : undefined };
+    // The passed slider keeps a ring without the arrow or the small bubble (§6.3).
+    return { rect, avoid: modal && modalCover ? modalCover : undefined, secondary: passed ? [passed.rect] : undefined };
   }
 
   // A tap during the deep-button guide: inside the spotlight it runs the lit control; the final
@@ -6281,7 +6282,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           width: frame.width, height: frame.height,
           insetTop: layout.inset.top + 50, insetLeft: layout.inset.left, insetRight: layout.inset.right,
           insetBottom: layout.inset.bottom,
-          spotlight: guide.rect, dim: 0.55, avoid: guide.avoid,
+          spotlight: guide.rect, dim: 0.55, avoid: guide.avoid, secondary: guide.secondary,
           tip: lit ? guideTipOptions(taskGuide.speaker, taskGuide.tip.state) : undefined,
           caption: managerCaption,
           colors: { dim: palette.dark, card: palette.card, border: palette.border, ring: 0xfff0a9, arrow: palette.gold, arrowStroke: 0x76502a },

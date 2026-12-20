@@ -824,6 +824,10 @@ export default {
         market: 'Echa un ojo a 「Precios」.',
         // 用途：行情弹窗关闭按钮一环（薇珀）｜上限：固定部分全角 12，最多 2 行
         closeMarket: '¿Ya lo viste? Ciérralo.',
+        // 用途：行情弹窗「涨价」页签一环（薇珀）｜上限：固定部分全角 12，最多 2 行
+        tabRising: 'Pasa a 「Suben」, anda.',
+        // 用途：行情弹窗今日涨价板目标物品卡片一环（薇珀），{item} 为物品名｜上限：固定部分全角 12，代入后最多 2 行
+        marketItem: 'Dale a 「{item}」 y mira.',
         // 用途：仓库「全部」筛选一环（薇珀）｜上限：固定部分全角 12，最多 2 行
         filterAll: 'Cambia a 「Todos」.',
         // 用途：目标物品「出售」一环（薇珀）｜上限：固定部分全角 12，最多 2 行
@@ -848,6 +852,10 @@ export default {
         market: 'Mira primero 「Precios」.',
         // 用途：行情弹窗关闭按钮一环（米昂）｜上限：固定部分全角 12，最多 2 行
         closeMarket: 'Cuando acabes, ciérralo.',
+        // 用途：行情弹窗「涨价」页签一环（米昂）｜上限：固定部分全角 12，最多 2 行
+        tabRising: 'Abre la pestaña 「Suben」.',
+        // 用途：行情弹窗今日涨价板目标物品卡片一环（米昂），{item} 为物品名｜上限：固定部分全角 12，代入后最多 2 行
+        marketItem: 'Pulsa 「{item}」, por favor.',
         // 用途：仓库「全部」筛选一环（米昂）｜上限：固定部分全角 12，最多 2 行
         filterAll: 'Bueno… pasa a 「Todos」.',
         // 用途：目标物品「出售」一环（米昂）｜上限：固定部分全角 12，最多 2 行
@@ -984,6 +992,10 @@ export default {
       market: 'Pulsa 「Precios」.',
       // 用途：行情弹窗关闭按钮一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
       closeMarket: 'Cierra la lista.',
+      // 用途：行情弹窗「涨价」页签一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      tabRising: 'Pulsa 「Suben」.',
+      // 用途：行情弹窗今日涨价板目标物品卡片一环（夜班机器人），{item} 为物品名｜上限：固定部分全角 12，代入后最多 2 行
+      marketItem: 'Pulsa 「{item}」.',
       // 用途：仓库「全部」筛选一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
       filterAll: 'Pulsa 「Todos」.',
       // 用途：目标物品「出售」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行

@@ -824,6 +824,10 @@ export default {
         market: 'Önce 「Piyasa」ya bak.',
         // 用途：行情弹窗关闭按钮一环（薇珀）｜上限：固定部分全角 12，最多 2 行
         closeMarket: 'Baktıysan kapat.',
+        // 用途：行情弹窗「涨价」页签一环（薇珀）｜上限：固定部分全角 12，最多 2 行
+        tabRising: '「Yükselen」 sekmesine geç.',
+        // 用途：行情弹窗今日涨价板目标物品卡片一环（薇珀），{item} 为物品名｜上限：固定部分全角 12，代入后最多 2 行
+        marketItem: '「{item}」 kartına bir bak!',
         // 用途：仓库「全部」筛选一环（薇珀）｜上限：固定部分全角 12，最多 2 行
         filterAll: '「Tümü」ne geç bakalım.',
         // 用途：目标物品「出售」一环（薇珀）｜上限：固定部分全角 12，最多 2 行
@@ -848,6 +852,10 @@ export default {
         market: '「Piyasa」ya bakalım.',
         // 用途：行情弹窗关闭按钮一环（米昂）｜上限：固定部分全角 12，最多 2 行
         closeMarket: 'Baktıysan kapat.',
+        // 用途：行情弹窗「涨价」页签一环（米昂）｜上限：固定部分全角 12，最多 2 行
+        tabRising: '「Yükselen」 sekmesine bakalım.',
+        // 用途：行情弹窗今日涨价板目标物品卡片一环（米昂），{item} 为物品名｜上限：固定部分全角 12，代入后最多 2 行
+        marketItem: '「{item}」 kartına basalım.',
         // 用途：仓库「全部」筛选一环（米昂）｜上限：固定部分全角 12，最多 2 行
         filterAll: 'Mm, 「Tümü」ne geçelim.',
         // 用途：目标物品「出售」一环（米昂）｜上限：固定部分全角 12，最多 2 行
@@ -984,6 +992,10 @@ export default {
       market: 'Bas: 「Piyasa」.',
       // 用途：行情弹窗关闭按钮一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
       closeMarket: 'Piyasayı kapat.',
+      // 用途：行情弹窗「涨价」页签一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      tabRising: 'Bas: 「Yükselen」.',
+      // 用途：行情弹窗今日涨价板目标物品卡片一环（夜班机器人），{item} 为物品名｜上限：固定部分全角 12，代入后最多 2 行
+      marketItem: 'Bas: 「{item}」.',
       // 用途：仓库「全部」筛选一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
       filterAll: 'Bas: 「Tümü」.',
       // 用途：目标物品「出售」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行

@@ -824,6 +824,10 @@ export default {
         market: 'Jette un œil à 「Cours du marché」.',
         // 用途：行情弹窗关闭按钮一环（薇珀）｜上限：固定部分全角 12，最多 2 行
         closeMarket: 'C’est bon ? Referme.',
+        // 用途：行情弹窗「涨价」页签一环（薇珀）｜上限：固定部分全角 12，最多 2 行
+        tabRising: 'Va voir 「Hausses」.',
+        // 用途：行情弹窗今日涨价板目标物品卡片一环（薇珀），{item} 为物品名｜上限：固定部分全角 12，代入后最多 2 行
+        marketItem: 'Touche 「{item}」, pour voir !',
         // 用途：仓库「全部」筛选一环（薇珀）｜上限：固定部分全角 12，最多 2 行
         filterAll: 'Passe sur 「Tout」.',
         // 用途：目标物品「出售」一环（薇珀）｜上限：固定部分全角 12，最多 2 行
@@ -848,6 +852,10 @@ export default {
         market: 'Regarde d’abord 「Cours du marché」.',
         // 用途：行情弹窗关闭按钮一环（米昂）｜上限：固定部分全角 12，最多 2 行
         closeMarket: 'Tu peux refermer après.',
+        // 用途：行情弹窗「涨价」页签一环（米昂）｜上限：固定部分全角 12，最多 2 行
+        tabRising: 'Regarde d’abord 「Hausses」.',
+        // 用途：行情弹窗今日涨价板目标物品卡片一环（米昂），{item} 为物品名｜上限：固定部分全角 12，代入后最多 2 行
+        marketItem: 'Touche la carte 「{item}」.',
         // 用途：仓库「全部」筛选一环（米昂）｜上限：固定部分全角 12，最多 2 行
         filterAll: 'Voilà, passe sur 「Tout」.',
         // 用途：目标物品「出售」一环（米昂）｜上限：固定部分全角 12，最多 2 行
@@ -984,6 +992,10 @@ export default {
       market: '「Cours du marché」.',
       // 用途：行情弹窗关闭按钮一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
       closeMarket: 'Fermer les cours.',
+      // 用途：行情弹窗「涨价」页签一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      tabRising: 'Ouvrir 「Hausses」.',
+      // 用途：行情弹窗今日涨价板目标物品卡片一环（夜班机器人），{item} 为物品名｜上限：固定部分全角 12，代入后最多 2 行
+      marketItem: 'Toucher 「{item}」.',
       // 用途：仓库「全部」筛选一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
       filterAll: 'Toucher 「Tout」.',
       // 用途：目标物品「出售」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行

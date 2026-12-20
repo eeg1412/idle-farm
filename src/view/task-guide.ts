@@ -281,8 +281,9 @@ const warehouseSaleChain = () => [
   step('warehouse.filter.all', 'filterAll'),
 ];
 
-// §5.10. The warehouse lists stock in catalog order under its default 「全部」 filters, so the
-// first of the target's items (catalog order) is the first match in that order.
+// §5.10: 「市场行情」, the 「涨价」 tab (marked only while unselected), the target's card on today's
+// board, then 「出售」 in the item detail that card opens. The target's items rise today, so the
+// first of them (catalog order) is on today's 「涨价」 board.
 function marketSaleChain(target) {
   const item = target?.items?.[0];
   if (!item) return null;
@@ -290,8 +291,8 @@ function marketSaleChain(target) {
     saleConfirmStep(),
     step('sale.amount', 'amount', { slider: true }),
     step('warehouse.sell.' + item, 'sell', { params: { item: itemName(item) } }),
-    step('warehouse.filter.all', 'filterAll'),
-    step('market.close', 'closeMarket'),
+    step('market.item.' + item, 'marketItem', { params: { item: itemName(item) } }),
+    step('market.tab.rising', 'tabRising'),
     step('warehouse.market', 'market', { gate: true }),
   ];
 }

@@ -34,7 +34,7 @@
 | orders | building、openOrder、deliverNow、deliver、accept |
 | tasks | building、accelerate、confirmAccelerate |
 | merchant | building、tabExpedition、route、autoLoad、start、startConfirm、claim、tabSell、chooseAmount、amount、confirmSell |
-| warehouse | building、market、closeMarket、filterAll、sell、amount、confirmSale、detail、reserve |
+| warehouse | building、market、tabRising、marketItem、closeMarket、filterAll、sell、amount、confirmSale、detail、reserve |
 | research | building、tabTech、filterReady、node、confirmTech |
 | estate | building、sellFarmEntry |
 | robot | 以上全部键的并集，同名键只有一份 |

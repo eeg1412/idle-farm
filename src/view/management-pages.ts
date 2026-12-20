@@ -358,30 +358,46 @@ export function reservePanel(ui, id, manager) {
   });
 }
 
+// Whole integer with thousands separators, never abbreviated (the detail shows exact amounts).
+const wholeNumber = (value) => BigInt(value).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+
+// Item detail, laid out like the line detail (production-pages.ts detailPreview, detailBatch,
+// detailNextBatch): icon beside name, subtitle and order badges; stock and unit price as large
+// figures; quality and reserve in a subtle card; the actions pinned at the bottom.
+// Opened from the warehouse list and from the market dialog's cards; closing returns there.
 function warehouseDetail(ui, id) {
   const item = catalog.items[id];
   if (!item) return;
   ui.dialog(itemName(id), (panel) => {
     const amount = quantity(panel.w, id);
-    panel.item(id, itemName(id), itemSubtitle(item), { marketRate: marketRate(panel.w, id) });
-    for (const [label, value] of [
-      ['management.warehouse.detail.inventory', amount],
-      ['management.warehouse.detail.quality', BigInt(panel.w.quality[id] ?? 1)],
-      ['management.warehouse.detail.unitPrice', marketUnitPrice(panel.w, id)],
-      ['management.warehouse.reserve.title', panel.w.reserves[id] ?? 0n],
-    ]) {
-      panel.text(t(label));
-      panel.fullNumber(value);
-    }
-    panel.buttons([
-      { label: t('management.warehouse.reserve.title'), onClick: () => reservePanel(panel, id, 'warehouse'), guide: 'item.reserve' },
-      { label: t('management.warehouse.sell'), tone: 'gold', onClick: () => salePanel(panel, id), disabled: amount <= 0n,
-        reason: t('management.warehouse.noStock'), ...(amount > 0n && { guide: 'warehouse.sell.' + id }) },
-    ]);
-    panel.buttons([
-      { label: t('management.warehouse.detail.goProduction'), onClick: () => showSource(panel, id) },
-      { label: t('management.warehouse.detail.chain'), onClick: () => showProductionChain(panel, id) },
-    ]);
+    const orderBadges = orderTagLabels(orderItemTags(panel.w), id).map((label) => ({ label, tone: 'green' }));
+    panel.feature(id, (copy) => {
+      copy.heading(itemName(id), { size: 21, marketRate: marketRate(panel.w, id) });
+      copy.text(itemSubtitle(item), { fontSize: 13, muted: true });
+      if (orderBadges.length) copy.badges(orderBadges, { style: 'production' });
+    }, { ratio: 0.23, align: 'center' });
+    panel.stats([
+      { label: t('management.warehouse.detail.inventory'), value: wholeNumber(amount), icon: id, tone: 'green' },
+      { label: t('management.warehouse.detail.unitPrice'), icon: 'coin',
+        value: t('management.units.coins', { amount: wholeNumber(marketUnitPrice(panel.w, id)) }) },
+    ], { style: 'lineDetail' });
+    panel.card((group) => {
+      // The label already names the unit (「品质（级）」).
+      group.row(t('management.warehouse.detail.quality'), wholeNumber(panel.w.quality[id] ?? 1), { divider: true });
+      group.row(t('management.warehouse.reserve.title'), wholeNumber(panel.w.reserves[id] ?? 0n));
+    }, { style: 'subtle', padding: 8, gap: 7 });
+    // Each row keeps one line: a long caption shrinks the row's labels together.
+    panel.footer((footer) => {
+      footer.buttons([
+        { label: t('management.warehouse.detail.goProduction'), onClick: () => showSource(panel, id) },
+        { label: t('management.warehouse.detail.chain'), onClick: () => showProductionChain(panel, id) },
+      ], { style: 'production', uniformLabel: true });
+      footer.buttons([
+        { label: t('management.warehouse.reserve.title'), onClick: () => reservePanel(panel, id, 'warehouse'), guide: 'item.reserve' },
+        { label: t('management.warehouse.sell'), tone: 'gold', onClick: () => salePanel(panel, id), disabled: amount <= 0n,
+          reason: t('management.warehouse.noStock'), ...(amount > 0n && { guide: 'warehouse.sell.' + id }) },
+      ], { style: 'production', uniformLabel: true });
+    });
   });
 }
 
@@ -443,6 +459,8 @@ function forecastUnitPrice(world, id, rate) {
 
 // One day's rising or falling goods as the normal choice grid (icon, name, trade price, rate
 // badge); only visible cards load their icons. `forecast` prices the entries at their own rate.
+// A tap on a card opens that item's detail over the market dialog. Today's cards (not the
+// forecast's) carry guide mark `market.item.<id>` for the market-sale guide (task-guide.ts).
 function marketGrid(ui, entries, forecast = false) {
   if (!entries?.length) {
     ui.empty(t('management.warehouse.marketDetail.noChange'), { height: 72 });
@@ -453,7 +471,8 @@ function marketGrid(ui, entries, forecast = false) {
     duration: t('management.units.coins', {
       amount: compact(forecast ? forecastUnitPrice(ui.w, id, rate) : marketUnitPrice(ui.w, id)),
     }),
-  })), undefined);
+    ...(!forecast && { guide: 'market.item.' + id }),
+  })), ({ id }) => warehouseDetail(ui, id));
 }
 
 function showMarket(ui) {
@@ -463,11 +482,12 @@ function showMarket(ui) {
     if (!board) return;
     const { day, sequence } = panel.w.market;
     const tab = marketTabs.includes(panel.local.marketTab) ? panel.local.marketTab : 'rising';
-    // One tab choice covers today's board and the forecast below it.
+    // One tab choice covers today's board and the forecast below it. The unselected 「涨价」 tab
+    // carries guide mark `market.tab.rising` (the market-sale guide's targets are rising items).
     panel.tabs(marketTabs.map((key) => ({ key, label: t('management.warehouse.marketDetail.tabs.' + key) })), tab, (key) => {
       panel.local.marketTab = key;
       panel.refresh();
-    }, { style: 'filter', compact: true });
+    }, { style: 'filter', compact: true, guides: { rising: 'market.tab.rising' } });
     panel.heading(t('management.warehouse.marketDetail.today', { day: board.day }));
     marketGrid(panel, board[tab]);
     const forecast = marketForecast(panel.w);

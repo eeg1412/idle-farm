@@ -200,17 +200,20 @@ const expandRect = (r, by) => ({ left: r.left - by, top: r.top - by, right: r.ri
 const rectsOverlap = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 
 // Places a w×h bubble by guided-play §6.3: the first position that stays clear of the forbidden
-// zones (ring and arrow, each with 8px clearance), out of `avoid`, and wholly inside `safe`.
-function placeGuideTip({ w, h, safe, ring, arrow, arrowAbove, avoid }) {
+// zones (ring and arrow, each with 8px clearance; the arrowless rings in `others` likewise), out of
+// `avoid`, and wholly inside `safe`.
+function placeGuideTip({ w, h, safe, ring, arrow, arrowAbove, avoid, others = [] }) {
   const ringZone = expandRect(ring, tipClearance);
   const arrowZone = expandRect(arrow, tipClearance);
+  const otherZones = others.map((other) => expandRect(other, tipClearance));
   const centerX = (ring.left + ring.right) / 2;
   const centerY = (ring.top + ring.bottom) / 2;
   const box = (x, y) => ({ left: x, top: y, right: x + w, bottom: y + h });
   const clampX = (x) => Math.max(safe.left + tipEdge, Math.min(safe.right - tipEdge - w, x));
   const clampY = (y) => Math.max(safe.top, Math.min(safe.bottom - h, y));
   const fits = (r) => r.left >= safe.left && r.right <= safe.right && r.top >= safe.top && r.bottom <= safe.bottom &&
-    !rectsOverlap(r, ringZone) && !rectsOverlap(r, arrowZone) && !(avoid && rectsOverlap(r, avoid));
+    !rectsOverlap(r, ringZone) && !rectsOverlap(r, arrowZone) && !(avoid && rectsOverlap(r, avoid)) &&
+    !otherZones.some((zone) => rectsOverlap(r, zone));
   // Above or below `from`, centered on the ring and clamped; past the dialog when it would overlap it.
   const vertical = (below, from) => {
     const x = clampX(centerX - w / 2);
@@ -271,9 +274,11 @@ function arrowShape(g, fill, stroke) {
 // (cover-cropped to `avatarAspect` = height / width) on the left and `state.line` typed by `caption`
 // on the right. It takes no input. Its place is computed on every mount (placeGuideTip), out of the
 // `avoid` rectangle (the ring's dialog) and inside the safe area, which `insetBottom` also bounds.
+// Optional `secondary` (rectangles like `spotlight`, used only with it) leaves more areas undimmed
+// with the same ring but no arrow; the small bubble keeps clear of them too (guided play §6.3).
 export function mountOnboardingOverlay(parent, {
   width, height, insetTop = 0, insetLeft = 0, insetRight = 0, insetBottom = 0, managerMaxWidth = width, session, spotlight, dim = 0,
-  art, referenceArt = art, requestPortrait, caption, colors, onTap, markDirty, extra, tip, avoid,
+  art, referenceArt = art, requestPortrait, caption, colors, onTap, markDirty, extra, tip, avoid, secondary = [],
 }: any) {
   const layer = parent.addChild(new Container({ label: 'onboarding-overlay' }));
   layer.eventMode = 'static';
@@ -282,20 +287,28 @@ export function mountOnboardingOverlay(parent, {
   layer.on('pointertap', (event) => onTap?.(layer.toLocal(event.global), event));
 
   let hole;
+  // The arrowless rings' holes (`secondary`), in the same form as `hole`.
+  let sideHoles = [];
   if (dim > 0 || spotlight) {
     const shade = layer.addChild(new Graphics());
     shade.eventMode = 'none';
     shade.rect(0, 0, width, height).fill({ color: colors.dim, alpha: dim });
     if (spotlight) {
       const pad = 10;
-      hole = {
-        x: spotlight.left - pad, y: spotlight.top - pad,
-        width: spotlight.right - spotlight.left + pad * 2, height: spotlight.bottom - spotlight.top + pad * 2,
-      };
-      shade.roundRect(hole.x, hole.y, hole.width, hole.height, 16).cut();
-      const ring = layer.addChild(new Graphics().roundRect(hole.x, hole.y, hole.width, hole.height, 16)
-        .stroke({ color: colors.ring, width: 3 }));
-      ring.eventMode = 'none';
+      const holeOf = (area) => ({
+        x: area.left - pad, y: area.top - pad,
+        width: area.right - area.left + pad * 2, height: area.bottom - area.top + pad * 2,
+      });
+      hole = holeOf(spotlight);
+      sideHoles = secondary.map(holeOf);
+      // Every hole is cut from the one shade in a single path.
+      for (const cut of [hole, ...sideHoles]) shade.roundRect(cut.x, cut.y, cut.width, cut.height, 16);
+      shade.cut();
+      for (const ringHole of [hole, ...sideHoles]) {
+        const ring = layer.addChild(new Graphics().roundRect(ringHole.x, ringHole.y, ringHole.width, ringHole.height, 16)
+          .stroke({ color: colors.ring, width: 3 }));
+        ring.eventMode = 'none';
+      }
     }
   }
 
@@ -411,7 +424,9 @@ export function mountOnboardingOverlay(parent, {
       top: arrowAbove ? arrowBase.y - 40 : arrowBase.y - 1,
       bottom: arrowAbove ? arrowBase.y + 1 : arrowBase.y + 40,
     };
-    const place = placeGuideTip({ w, h, safe, ring, arrow: arrowBox, arrowAbove, avoid });
+    const others = sideHoles.map((side) => ({ left: side.x - 1.5, top: side.y - 1.5,
+      right: side.x + side.width + 1.5, bottom: side.y + side.height + 1.5 }));
+    const place = placeGuideTip({ w, h, safe, ring, arrow: arrowBox, arrowAbove, avoid, others });
     const tipBubble = tipLayer.addChild(new Graphics().roundRect(place.left, place.top, w, h, 10)
       .fill(colors.card).stroke({ color: colors.border, width: 1.25 }));
     tipBubble.eventMode = 'none';

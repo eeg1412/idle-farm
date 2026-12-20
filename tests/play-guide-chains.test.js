@@ -230,11 +230,15 @@ test('warehouse: sale, reserve and market sale', () => {
   assert.deepEqual(marks(reserve), ['item.reserve', 'warehouse.detail', 'warehouse.filter.all']);
   assert.deepEqual(tips(reserve), ['reserve', 'detail', 'filterAll']);
   const market = lessonGuideChain(w, 'market', { items: ['C01', 'I01'] }, '仓库');
-  assert.deepEqual(marks(market), ['sale.confirm', 'sale.amount', 'warehouse.sell.C01', 'warehouse.filter.all',
-    'market.close', 'warehouse.market']);
-  assert.deepEqual(tips(market), ['confirmSale', 'amount', 'sell', 'filterAll', 'closeMarket', 'market']);
+  // §5.10: the market dialog's 「涨价」 tab and the target's card open its detail; no list or filter step.
+  assert.deepEqual(marks(market), ['sale.confirm', 'sale.amount', 'warehouse.sell.C01', 'market.item.C01',
+    'market.tab.rising', 'warehouse.market']);
+  assert.deepEqual(tips(market), ['confirmSale', 'amount', 'sell', 'marketItem', 'tabRising', 'market']);
   assert.equal(byMark(market, 'warehouse.market').gate, true);
   assert.equal(byMark(market, 'sale.amount').slider, true);
+  assert.deepEqual(byMark(market, 'sale.confirm').done, { tip: 'doneSale' });
+  assert.equal(byMark(market, 'market.item.C01').params.item, itemName('C01'));
+  assert.equal(byMark(market, 'warehouse.sell.C01').params.item, itemName('C01'));
 });
 
 test('tech: delegation chain while affordable, null when not', () => {
