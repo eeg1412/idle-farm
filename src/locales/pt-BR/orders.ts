@@ -263,9 +263,9 @@ export default {
   help: {
     standardTime: {
       // 用途：「标准完成时间」行「？」由订单管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Se todos os postos de fabricação fizerem este produto e tiverem material de sobra, esse é o tempo até a entrega. Separe os materiais antes de contar com esse prazo.',
+      female: 'Hunf, é o tempo com todo posto de fabricação nisso e insumo de sobra, viu? O preparo não conta, então já deixa separado!',
       // 用途：同上（男）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'O tempo padrão é o tempo até a entrega com todos os postos de fabricação dedicados ao produto. Prepare material extra, pois esse tempo exclui o preparo dos insumos.',
+      male: 'É o tempo com todos os postos de fabricação nisso, viu? Insumo não entra na conta, então deixa sempre uma folguinha, tá?',
     },
   },
 };

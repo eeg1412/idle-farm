@@ -28,6 +28,8 @@ description: 在《放置庄园》新增功能、页面、按钮、提示、弹�
 | 新管理员台词 | `dialogue.ts` 的台词池数组；追加到池末尾，已有台词的位置与条数保持不变 |
 | 新页面整体（文字量大且独立） | 新建分类文件，见第 6 节 |
 
+**角色台词联动**：新增或修改 `dialogue.ts`、`help.ts`、`playGuide.ts`、`onboarding.ts` 以及 4 处页面「？」角色讲解（`orders.help.standardTime`、`management.warehouse.reserve.help`、`production.station.priorityHelp`、`research.quality.fixedUnlockHelp`）中的人类角色台词时，必须同步读取 [farm-character-dialogue](../farm-character-dialogue/SKILL.md) 及其 `references/voices-zh.md`。
+
 **文件编码**：语言包与源码一律 UTF-8（无 BOM），任何语言都不改编码。用编辑工具写文件；必须用 PowerShell 写入时，禁止 `Set-Content`、`Add-Content`、`Out-File` 与 `>` 的默认编码，改用 `[System.IO.File]::WriteAllText($path, $text, (New-Object System.Text.UTF8Encoding $false))`。写入后读回，确认文字无乱码、开头无 BOM。
 
 ## 2. 键名
@@ -101,4 +103,5 @@ import { pageLabel } from '../i18n/nav-text.ts';
 - [ ] 模块顶层无 `t()` 调用；逻辑层无界面文字。
 - [ ] 无自写省略号、无按字数估宽、无按显示文字判断控件身份。
 - [ ] 新分类已登记入口与分类表；其他语言已同步或列入「待翻译」。
+- [ ] 涉及人类角色台词时，已按 farm-character-dialogue 核对角色声线、自然口语及机器人保护区未误改。
 - [ ] 测试、预览、编译按用户授权执行；未执行的写明「未验证」。

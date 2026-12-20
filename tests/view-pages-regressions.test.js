@@ -12,7 +12,7 @@ import { marketRate, marketUnitPrice } from '../src/game/market.ts';
 import { drawQuality, qualityDrawOffer } from '../src/game/quality.ts';
 import { objectives } from '../src/game/objectives.ts';
 import { hoursLabel, renderAchievements, renderFarmSale, renderTasks, renderWarehouse } from '../src/view/management-pages.ts';
-import { drawPlotChoices, drawVarietyChoices, renderProduction, renderWorkshop } from '../src/view/production-pages.ts';
+import { drawPlotChoices, drawVarietyChoices, openMappedLine, renderProduction, renderWorkshop } from '../src/view/production-pages.ts';
 import { renderResearch, researchReadyTabs } from '../src/view/research-page.ts';
 import { pageExplanation } from '../src/view/onboarding-text.ts';
 import { compact } from '../src/view/numbers.ts';
@@ -584,6 +584,62 @@ test('a claimed full-technology card shows completion and receipt without a revi
 // Production line cards and details show the line's own harbor model (linePreview) beside the item they produce.
 const lineCard = (view, index = 0) =>
   view.find('feature', (_, __, options) => options.style === 'facility' && options.linePreview?.index === index);
+
+for (const kind of ['C', 'L', 'F', 'M', 'I', 'P']) {
+  const workshop = kind === 'I' || kind === 'P';
+  const id = kind + '01';
+  const place = t((workshop ? 'production.stationName.' : 'production.facility.') + kind);
+  const chooser = t('production.choose.' + (workshop ? 'recipe' : kind));
+  const guide = 'slot.' + kind + '.0.';
+  const action = (view, name) => view.calls.flatMap(([method, args]) => method === 'buttons' ? args[0] : [])
+    .find((button) => button.guide === guide + name);
+
+  test(`${kind} line details pass the header kind and offer the card's assignment action only when empty`, () => {
+    for (const recipe of [null, id]) {
+      const world = newWorld(0);
+      if (!world.unlocked.includes(id)) world.unlocked.push(id);
+      (workshop ? world.stations : world.facilities)[kind] = [{ level: '1', recipe, batch: null }];
+      const source = workshop ? catalog.items[id].sources[0] : undefined;
+      for (const entry of ['full', 'compact', 'tile', 'map']) {
+        const view = pageFixture(world, { focusSource: source });
+        if (entry === 'map') openMappedLine(view.ui, kind, 0);
+        else {
+          world.settings.cardZoom = { [kind]: entry === 'tile' ? 2 : entry === 'compact' ? 1 : 0 };
+          if (workshop) renderWorkshop(view.ui, kind);
+          else renderProduction(view.ui, kind);
+          if (entry === 'tile') {
+            const [[tile], open] = view.find('productionTiles', () => true);
+            open(tile);
+          } else {
+            const card = view.find(entry === 'compact' ? 'row' : 'feature', (_, __, options) => options?.guide === guide + 'open');
+            card[2].onClick();
+          }
+        }
+        const direct = entry === 'tile' || entry === 'map';
+        if (!recipe && direct) {
+          assert.ok(view.dialog(chooser).find('choiceGrid', (items) => items.some((item) => item.id === id)));
+          continue;
+        }
+        const details = view.dialog(t('production.common.detailsTitle', { place }));
+        assert.equal(details.options.lineDetailKind, kind, entry);
+        const assign = action(details, 'assign');
+        if (recipe) {
+          assert.equal(assign, undefined, entry);
+          if (direct) assert.ok(action(details, 'switch'), entry);
+          continue;
+        }
+        assert.equal(assign.label, action(view, 'assign').label, entry);
+        assert.equal(assign.tone, 'green', entry);
+        assert.ok(!assign.disabled, entry);
+        assert.ok(action(details, 'upgrade'), entry);
+        assign.onClick();
+        const picker = details.dialog(chooser);
+        assert.ok(picker.find('choiceGrid', (items) => items.some((item) => item.id === id)));
+        if (workshop) assert.ok(picker.find('tabs', (_, selected) => selected === source), entry);
+      }
+    }
+  });
+}
 
 test('each crop, livestock and fish facility card previews its own line and names its item', () => {
   const world = newWorld(0);

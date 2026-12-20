@@ -125,35 +125,39 @@ function characterHelpMessage(text, emphasis = []) {
   return { text, emphasis: [...new Set([...emphasis, ...Array.from(text.matchAll(/「([^」]+)」/g), (match) => match[1])])] };
 }
 
-function managerContextMessages(ui, id, help, researchReady, { role, gender }) {
+// `lineIndex` (a line detail) keeps only the lines about that production line, which name no slot number.
+function managerContextMessages(ui, id, help, researchReady, { role, gender }, lineIndex?: number) {
   const world = ui.w;
+  const onLine = (index) => lineIndex === undefined || index === lineIndex;
+  const where = (index) => lineIndex === undefined ? { index: index + 1, place: contextPlaceName(id) } : { lineDetail: true };
   if (id === 'tasks' || id === 'estate') return [];
   if (Object.hasOwn(facilities, id)) {
     const slots = world.facilities[facilities[id]];
+    if (lineIndex !== undefined && !slots[lineIndex]) return [];
     if (!slots.length) {
       // No unlocked variety of this kind: the facility cannot be bought yet, so the line points to research.
       const entry = facilityOffer(world, facilities[id])?.varietyLocked ? 'locked' : 'none';
       return [characterHelpMessage(help(entry), facilityHelpEmphasis(id))];
     }
-    return slots.flatMap((slot, index) => slot.recipe ? [] : [managerContextHelp(role, gender, 'empty', {
-      index: index + 1, place: contextPlaceName(id), button: assignmentName(id),
+    return slots.flatMap((slot, index) => slot.recipe || !onLine(index) ? [] : [managerContextHelp(role, gender, 'empty', {
+      ...where(index), button: assignmentName(id),
     })]);
   }
   if (Object.hasOwn(workshops, id)) {
     const stations = world.stations[workshops[id]];
     const messages = [];
     for (const [index, station] of stations.entries()) {
-      if (!station.recipe || station.batch) continue;
+      if (!station.recipe || station.batch || !onLine(index)) continue;
       for (const missing of stationRequirements(world, station.recipe, station.level)) {
         if (missing.owned >= missing.needed) continue;
         const name = itemName(missing.id);
         messages.push(managerContextHelp(role, gender, 'missing', {
-          index: index + 1, place: contextPlaceName(id), item: name, button: t('help.buttons.viewSource'),
+          ...where(index), item: name, button: t('help.buttons.viewSource'),
         }));
       }
     }
-    for (const [index, station] of stations.entries()) if (!station.recipe) messages.push(managerContextHelp(role, gender, 'idle', {
-      index: index + 1, place: contextPlaceName(id), button: t('help.buttons.chooseRecipe'),
+    for (const [index, station] of stations.entries()) if (!station.recipe && onLine(index)) messages.push(managerContextHelp(role, gender, 'idle', {
+      ...where(index), button: t('help.buttons.chooseRecipe'),
     }));
     return messages;
   }
@@ -457,19 +461,24 @@ function giftQuantity(page, picker, id, item, inCard, fixed = false) {
   }, { flow: 'manager-quantity', minHeight: 465 });
 }
 
-export function renderManager(ui, id, researchReady = false, page = Object.keys(managerPages).find((page) => managerPages[page] === id)) {
+// `lineIndex`: the banner of one production line's detail. It speaks only of that line (its
+// empty, idle or missing-material line) and otherwise the daily greeting; a ready return keeps its prompt.
+export function renderManager(ui, id, researchReady = false, page = Object.keys(managerPages).find((page) => managerPages[page] === id),
+  lineIndex?: number) {
   const role = ui.nightShift ? 'robot' : id;
   const status = managerStatus(ui.w, role);
   const character = managerCharacters[role][status.gender];
   const help = role === 'robot' ? robotCharacterHelpCopy[id] : character.help;
   const speaker = { role, gender: status.gender };
   const seen = new Set();
-  const messages = (status.claim ? character.returnPrompts.map((text) => ({
+  const candidates: any[] = status.claim ? character.returnPrompts.map((text) => ({
     text, expression: 'smile', priority: 4,
-  })) : [
+  })) : lineIndex !== undefined ? managerContextMessages(ui, id, help, false, speaker, lineIndex)
+    .filter(Boolean).map((help) => ({ priority: 1, ...help })) : [
     ...managerHelp(ui, id, help, researchReady, page, speaker).map((help) => ({ priority: 1, ...help })),
     ...(estateIntroductionPages.has(page) ? [{ ...managerContextHelp(role, status.gender, 'introduction', { page }), priority: 0 }] : []),
-  ]).sort((a, b) => b.priority - a.priority).filter(({ text }) => {
+  ];
+  const messages = candidates.sort((a, b) => b.priority - a.priority).filter(({ text }) => {
     if (!text || seen.has(text)) return false;
     seen.add(text);
     return true;

@@ -22,7 +22,7 @@ const pending = new Map();
 
 function computeLocally(request) {
   return request.type === 'auto'
-    ? planAutoLines(request.world, { price: request.price, kinds: request.kinds })
+    ? planAutoLines(request.world, { price: request.price, kinds: request.kinds, items: request.items })
     : planOrderLines(request.world, request.orderId, { completion: true, rootLines: request.rootLines });
 }
 
@@ -83,9 +83,9 @@ function compute(request): Promise<any> {
   });
 }
 
-// planAutoLines(world, { price, kinds }) off the main thread.
-export function computeAutoPlan(world, { price, kinds }: { price?: any, kinds?: any } = {}): Promise<ReturnType<typeof planAutoLines>> {
-  return compute({ type: 'auto', world, price, kinds });
+// planAutoLines(world, { price, kinds, items }) off the main thread.
+export function computeAutoPlan(world, { price, kinds, items }: { price?: any, kinds?: any, items?: any } = {}): Promise<ReturnType<typeof planAutoLines>> {
+  return compute({ type: 'auto', world, price, kinds, items });
 }
 
 // planOrderLines(world, orderId, { completion: true, rootLines }) off the main thread.

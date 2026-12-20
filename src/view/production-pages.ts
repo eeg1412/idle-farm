@@ -566,6 +566,13 @@ function autoChangeCard(cell, world, change) {
   }, { padding: 6, gap: 8, showArrow: false });
 }
 
+// Content key of a change card's virtual row (scrollList `virtual`, docs/performance.md §5.4): every
+// value autoChangeCard draws. The kind gives the empty-slot icon, the origin the tag.
+function autoChangeKey(world, change) {
+  return [change.kind, change.index, compact(slotAt(world, change.kind, change.index)?.level ?? 1),
+    change.origin ?? '', change.from ?? '', change.to ?? ''].join('|');
+}
+
 // Room below the visible content end in the dialog's scroll area (src/view/canvas-ui.ts): the fixed
 // footer is one button row of 48px (`buttons`: max(48, 26 × scale()), scale() is 1) with its 7px row
 // gap and the scroll area's 10px footer margin (`footerHeight` in scrollArea), 65px in all; the
@@ -588,14 +595,15 @@ const holdScroll = (panel) => {
   if ((panel.local.scroll ?? 0) > 0 && room > 0) panel.space(room);
 };
 
-// The panel state of `world` under its saved settings. A saved kind without adjustable lines is shown
-// unticked and left out of the plan; the saved choice itself is kept. The counts are the synchronous
-// line classification; the plan comes from the background computation.
-function autoPlanSnapshot(world) {
-  const { price, kinds } = autoPlanSettings(world);
+// The panel state of `world` under `settings` (its saved settings unless a choice made in the panel
+// is still being saved). A chosen kind without adjustable lines is shown unticked and left out of the
+// plan; the choice itself is kept. The counts are the synchronous line classification; the plan comes
+// from the background computation.
+function autoPlanSnapshot(world, settings = autoPlanSettings(world)) {
+  const { price, kinds, items } = settings;
   const counts = autoPlanCounts(world) ?? {};
   const scope = autoPlanKinds.filter((kind) => kinds.includes(kind) && (counts[kind] ?? 0) > 0);
-  return { world, price, kinds, counts, scope };
+  return { world, price, kinds, items, counts, scope };
 }
 
 // Smart production planning panel (docs/tasks/2026-12-19-smart-production-plan.md §3). The preview is
@@ -604,6 +612,10 @@ function autoPlanSnapshot(world) {
 // closed. While any request computes, a 「计算中…」 box takes the result's place and fills the visible
 // room above the footer; price and scope stay usable and in place, and 「执行」 waits. A run sends the
 // shown preview's changes for applyAutoLines to carry out as shown.
+// A price or scope tap shows its choice, the 「计算中…」 box and the new request in the same redraw;
+// the setting is saved in the background after that frame (docs/performance.md §5.4 keeps the page
+// below cheap to redraw). The panel shows and plans its unsaved choice until the world holds it; a
+// refused save drops the unsaved choice and asks again under the world's saved settings.
 function smartPlan(ui) {
   // Settings and counts of the newest request.
   let snapshot;
@@ -611,17 +623,24 @@ function smartPlan(ui) {
   let shown;
   let token = 0;
   let pending = false;
+  // The newest price and scope chosen in the panel and not yet saved; undefined while the world's
+  // saved settings are the shown ones.
+  let chosen;
+  // The background save: `queued` until it starts after the frame that shows the choice, then
+  // `saving`, the save in flight (true once the world holds the newest choice).
+  let queued = false;
+  let saving;
   // A new snapshot of `world` and its plan request; an older request in flight is dropped.
   const request = (panel, world) => {
     const id = ++token;
-    const snap = snapshot = autoPlanSnapshot(world);
+    const snap = snapshot = autoPlanSnapshot(world, chosen ?? autoPlanSettings(world));
     const settle = (plan) => {
       if (id !== token || !panel.isActive()) return;
       shown = { world, plan, id };
       panel.refresh();
     };
-    computeAutoPlan(world, { price: snap.price, kinds: snap.scope }).then(settle,
-      () => settle(planAutoLines(world, { price: snap.price, kinds: snap.scope })));
+    const options = { price: snap.price, kinds: snap.scope, items: snap.items };
+    computeAutoPlan(world, options).then(settle, () => settle(planAutoLines(world, options)));
   };
   // Drops any request in flight; the next draw asks again from its world and shows the 「计算中…」 box
   // until the new result replaces the kept one.
@@ -629,21 +648,65 @@ function smartPlan(ui) {
     token += 1;
     snapshot = undefined;
   };
+  // Saves the newest choice until the world holds it; a choice made while a save is in flight is
+  // saved next, so the last choice is the one kept. quietAction refuses to start while another action
+  // runs; that is not a failed save, so the save waits (checked every 50 ms) and the shown choice and
+  // its plan stay. A save refused while no other action ran drops every unsaved choice and asks again
+  // under the world's saved settings. A save started from here runs on after the panel closes.
+  const persist = async (panel) => {
+    while (chosen) {
+      if (panel.isBusy()) {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        continue;
+      }
+      // Checked idle and started in the same synchronous step: no other action can begin in between.
+      const target = chosen;
+      if (!await panel.quietAction('updateSettings', { autoPlan: target })) {
+        chosen = undefined;
+        retake();
+        if (panel.isActive()) panel.refresh();
+        return false;
+      }
+      if (chosen === target) chosen = undefined;
+    }
+    return true;
+  };
+  const startSave = (panel) => {
+    queued = false;
+    saving = persist(panel).finally(() => {
+      saving = undefined;
+    });
+    return saving;
+  };
+  // Starts a queued save at once; resolves true when nothing is left unsaved.
+  const flushSave = (panel) => queued ? startSave(panel) : saving ?? Promise.resolve(true);
+  // The save waits until the frame showing the choice has been drawn: a save blocks taps and redraws
+  // the page and the panel while it runs.
+  const queueSave = (panel) => {
+    if (queued || saving) return;
+    queued = true;
+    requestAnimationFrame(() => setTimeout(() => {
+      if (queued) startSave(panel);
+    }));
+  };
   ui.dialog(t('production.autoPlan.title'), (panel) => {
     if (!snapshot) request(panel, panel.w);
     const snap = snapshot;
     const plan = shown?.plan;
     const computing = shown?.id !== token;
     const computingText = t('production.autoPlan.computing');
-    const save = async (autoPlan) => {
-      if (pending || !await panel.quietAction('updateSettings', { autoPlan })) return;
+    // Shows the choice and asks for its plan in this redraw; the save follows in the background.
+    const choose = (autoPlan) => {
+      if (pending) return;
+      chosen = autoPlan;
       retake();
-      if (panel.isActive()) panel.refresh();
+      panel.refresh();
+      queueSave(panel);
     };
     panel.heading(t('production.autoPlan.price'), { size: 16 });
     panel.tabs(['base', 'market'].map((key) => ({ key, label: t(key === 'base' ? 'production.autoPlan.priceBase' : 'production.autoPlan.priceMarket') })),
       snap.price, (price) => {
-        if (price !== snap.price) save({ price, kinds: snap.kinds });
+        if (price !== snap.price) choose({ price, kinds: snap.kinds, items: snap.items });
       }, { style: 'segmented', keepScroll: true });
     panel.heading(t('production.autoPlan.scope'), { size: 16 });
     const kindButton = (kind) => {
@@ -652,13 +715,21 @@ function smartPlan(ui) {
       return {
         label: t('nav.lineTabs.' + kind) + '\n' + t('production.autoPlan.kindCount', { count: compact(count) }),
         checked: on, disabled: !count || pending,
-        onClick: () => save({ price: snap.price, kinds: on ? snap.kinds.filter((item) => item !== kind)
+        onClick: () => choose({ price: snap.price, items: snap.items, kinds: on ? snap.kinds.filter((item) => item !== kind)
           : autoPlanKinds.filter((item) => item === kind || snap.kinds.includes(item)) }),
       };
     };
     // Two rows of three in page-tab order; each button carries its kind and its adjustable line count.
     panel.buttons(autoPlanKinds.slice(0, 3).map(kindButton), { style: 'filter', size: 'large', compact: true });
     panel.buttons(autoPlanKinds.slice(3).map(kindButton), { style: 'filter', size: 'large', compact: true });
+    // Items the plan may arrange (smart production plan dispatch, rulings 46, 49 and 50): one switch
+    // below the scope buttons, on for every researched item, off (default) for those made this run.
+    // Switched like the price.
+    panel.toggle(t('production.autoPlan.includeUnproduced'), snap.items === 'researched', (on) => {
+      if (pending) return;
+      const items = on ? 'researched' : 'produced';
+      if (items !== snap.items) choose({ price: snap.price, kinds: snap.kinds, items });
+    });
     if (computing || !plan) {
       // Summary and change list wait for the newest result; the last one is not shown meanwhile.
       panel.empty(computingText, { height: computingHeight(panel) });
@@ -667,11 +738,14 @@ function smartPlan(ui) {
       if (plan.manual > 0) panel.text(t('production.autoPlan.manual', { count: plan.manual }));
       panel.row(t('production.autoPlan.value'), t('production.autoPlan.valueChange',
         { from: compact(plan.valueBefore), to: compact(plan.valueAfter) }), { icon: 'coin', compact: true, noWrap: true });
+      // Virtual rows: only cards near the visible area are built (docs/performance.md §5.4).
+      const resultWorld = shown.world;
       for (const kind of autoPlanKinds) {
         const group = plan.changes.filter((change) => change.kind === kind);
         if (!group.length) continue;
         panel.heading(t('nav.lineTabs.' + kind), { size: 16 });
-        panel.scrollList(group, (cell, change) => autoChangeCard(cell, shown.world, change), { columns: 'auto' });
+        panel.scrollList(group, (cell, change) => autoChangeCard(cell, resultWorld, change),
+          { columns: 'auto', virtual: { key: (change) => autoChangeKey(resultWorld, change) } });
       }
       holdScroll(panel);
     }
@@ -683,13 +757,21 @@ function smartPlan(ui) {
         // next draw instead.
         if (pending || shown?.id !== token || !plan || !panel.isActive()) return;
         pending = true;
+        let saved = false;
         let done = false;
         try {
-          done = Boolean(await panel.action('applyAutoLines', plan.changes));
+          // A choice whose background save has not started yet is saved first.
+          saved = await flushSave(panel);
+          if (saved && panel.isActive()) done = Boolean(await panel.action('applyAutoLines', plan.changes));
         } finally {
           pending = false;
         }
         if (!panel.isActive()) return;
+        if (!saved) {
+          // The refused save already asked again under the saved settings; enable the choices again.
+          panel.refresh();
+          return;
+        }
         if (!done) {
           // Refused only for malformed input: the next draw silently asks again from the current world.
           retake();
@@ -759,15 +841,15 @@ function productionTiles(ui, kind, list, focusIndex, source?) {
     if (empty) {
       if (workshop) chooseRecipe(ui, kind, index, source);
       else chooseFacility(ui, kind, index);
-    } else if (workshop) stationDetails(ui, kind, index, true, { actions: true, source });
-    else facilityDetails(ui, kind, index, true, { actions: true });
+    } else if (workshop) stationDetails(ui, kind, index, source);
+    else facilityDetails(ui, kind, index);
   }, { focusIndex });
 }
 
 function compactProductionCard(ui, kind, index, slot, source?) {
   const workshop = isWorkshop(kind);
   const id = slot.batch?.id ?? slot.recipe;
-  const openDetails = () => workshop ? stationDetails(ui, kind, index, true) : facilityDetails(ui, kind, index, true);
+  const openDetails = () => workshop ? stationDetails(ui, kind, index, source) : facilityDetails(ui, kind, index);
   const choose = workshop ? () => chooseRecipe(ui, kind, index, source) : () => chooseFacility(ui, kind, index);
   const improve = workshop ? () => improveStation(ui, kind, index) : () => improveFacility(ui, kind, index);
   const offer = workshop ? stationUpgradeOffer : facilityOffer;
@@ -960,31 +1042,32 @@ function detailNextBatch(dlg, kind, slot, output) {
   }, { style: 'subtle', padding: 8, gap: 7 });
 }
 
-// Map and tile entries have no card actions. Other entries retain their own set of shortcuts.
-function detailActions(ui, dlg, kind, index, id, quote, compactMode, actions, source?) {
+// Every entry (card, compact card, tile, map) shows the same footer: clear, replace and upgrade on an
+// assigned line; the green assignment and upgrade on an empty one.
+function detailActions(ui, dlg, kind, index, id, quote, source?) {
   const workshop = isWorkshop(kind);
   const place = workshop ? stationName(kind) : facilityName(kind);
   const guide = 'slot.' + kind + '.' + index;
   const buttons = [];
-  if (compactMode && id) buttons.push({
-    label: actions ? t('production.manage.clear') : t('production.common.clear', { place }), tone: 'danger',
+  if (id) buttons.push({
+    label: t('production.manage.clear'), tone: 'danger',
     onClick: () => clearProduction(ui, workshop ? 'clearStation' : 'clearFacility', kind, index, place, dlg),
   });
-  if (actions && id) buttons.push({
-    label: assignmentLabel(kind, true), guide: guide + '.switch',
+  buttons.push({
+    label: assignmentLabel(kind, Boolean(id)), tone: id ? undefined : 'green', guide: guide + (id ? '.switch' : '.assign'),
     onClick: () => workshop ? chooseRecipe(dlg, kind, index, source) : chooseFacility(dlg, kind, index),
   });
-  if (workshop || !id || actions) buttons.push({
+  buttons.push({
     label: t('production.common.upgrade'), tone: 'gold', guide: guide + '.upgrade',
     onClick: () => workshop ? improveStation(dlg, kind, index) : improveFacility(dlg, kind, index),
     disabled: !quote?.affordable, reason: coinShortfall(quote?.cost, dlg.w.coins),
   });
   // Long translated captions wrap inside their own button without shrinking the other labels.
-  if (buttons.length) dlg.buttons(buttons.length === 3
+  dlg.buttons(buttons.length === 3
     ? buttons.map((button) => ({ ...button, labelSize: 16 })) : buttons, { style: 'production' });
 }
 
-function facilityDetails(ui, kind, index, compactMode = false, { actions = false } = {}) {
+function facilityDetails(ui, kind, index) {
   ui.dialog(t('production.common.detailsTitle', { place: facilityName(kind) }), (dlg) => {
     const facility = dlg.w.facilities[kind][index];
     if (!facility) return;
@@ -993,8 +1076,8 @@ function facilityDetails(ui, kind, index, compactMode = false, { actions = false
     detailPreview(dlg, kind, index, facility, id);
     detailBatch(dlg, kind, index, facility, id, quote?.currentNextOutput);
     detailNextBatch(dlg, kind, facility, quote?.currentNextOutput);
-    detailActions(ui, dlg, kind, index, id, quote, compactMode, actions);
-  });
+    detailActions(ui, dlg, kind, index, id, quote);
+  }, { lineDetailKind: kind, lineDetailIndex: index });
 }
 
 function facilityCard(ui, kind, index, facility) {
@@ -1204,6 +1287,59 @@ function capsuleFooter(ui, kind, quote, purchase) {
   };
 }
 
+// Content keys of the production lists' virtual rows (scrollList `virtual`, docs/performance.md §5.4).
+// Each key lists every value its card draws that can set the card's height, its controls (a disabled
+// upgrade button has none), its guide marks (kind and index), its images or its watched countdown.
+// Countdown texts and progress bars follow the clock and stay out; the countdown row keeps one height
+// whatever its text. A card that starts drawing a new value adds it to its key in the same change.
+const tagsKey = (tags) => tags.map(({ label, tone }) => label + ':' + (tone ?? '')).join('+');
+
+// facilityCard (full zoom level).
+function facilityCardKey(world, kind, index, facility) {
+  const active = facility.batch;
+  const id = active?.id ?? facility.recipe;
+  if (!catalog.items[id]) return ['facility', kind, index].join('|');
+  const quote = facilityOffer(world, kind, index, 1n);
+  const amount = active?.amount ?? quote?.currentOutput;
+  return ['facility', kind, index, id, levelText(facility.level), marketRate(world, id),
+    tagsKey(lineTags(world, id, facility)),
+    amount == null ? '' : compact(amount) + ':' + compact(BigInt(amount) * marketUnitPrice(world, id)),
+    // A running batch adds the countdown and progress rows, and the next recipe's row when it differs.
+    active ? (facility.recipe !== active.id ? 'next:' + facility.recipe : 'active') : '',
+    quote?.affordable ? 1 : 0].join('|');
+}
+
+// stationCard (full zoom level), including its material table and its reserve buttons.
+function stationCardKey(world, kind, index, station) {
+  const active = station.batch;
+  const id = active?.id ?? station.recipe;
+  const item = catalog.items[id];
+  const quote = stationUpgradeOffer(world, kind, index, 1n);
+  const parts = ['station', kind, index, item ? id : '', levelText(station.level), stationBadge(world, station).label,
+    station.priority ? 1 : 0, quote?.affordable ? 1 : 0];
+  if (item) {
+    parts.push(marketRate(world, id), active ? 1 : 0, compact(quantity(world, id)),
+      compact(active?.amount ?? quote?.currentOutput), tagsKey(lineTags(world, id, station)));
+    for (const { id: material, owned, needed } of stationRequirements(world, station.recipe, BigInt(station.level))) {
+      parts.push(material, owned, needed, marketRate(world, material), quantity(world, material) >= needed ? 1 : 0);
+    }
+  }
+  return parts.join('|');
+}
+
+// compactProductionCard (compact zoom level) of a facility or a station.
+function compactCardKey(world, kind, index, slot) {
+  const workshop = isWorkshop(kind);
+  const id = slot.batch?.id ?? slot.recipe;
+  const quote = (workshop ? stationUpgradeOffer : facilityOffer)(world, kind, index, 1n);
+  const status = workshop ? stationBadge(world, slot) : null;
+  const output = id ? batchOutput(world, kind, index, slot, id, quote) : null;
+  return ['compact', kind, index, id ?? '', marketRate(world, id), levelText(slot.level),
+    status ? status.label + ':' + status.tone : '', tagsKey(lineTags(world, id, slot)),
+    output ? output.label + ':' + output.amount + ':' + compact(output.total) : '',
+    slot.batch ? 1 : 0, quote?.affordable ? 1 : 0].join('|');
+}
+
 function facilitySlots(world, kind) {
   return world.facilities[kind].map((slot, index) => ({ slot, index }));
 }
@@ -1224,7 +1360,12 @@ export function renderProduction(ui, kind = facilityTabs[ui.local.tab] ?? 'C') {
     else ui.scrollList(list, (cell, { slot, index }) => {
       if (compactMode) compactProductionCard(cell, kind, index, slot);
       else facilityCard(cell, kind, index, slot);
-    }, { columns: compactMode ? 'auto' : 1, equalHeight: true, focusIndex });
+    }, {
+      columns: compactMode ? 'auto' : 1, equalHeight: true, focusIndex,
+      // Only cards near the visible area are built; the keys follow the cards (see facilityCardKey).
+      virtual: { key: ({ slot, index }) => compactMode ? compactCardKey(ui.w, kind, index, slot)
+        : facilityCardKey(ui.w, kind, index, slot) },
+    });
   } else {
     // Without an unlocked variety of this kind the facility cannot be bought yet: point to research instead.
     ui.empty(t((quote?.varietyLocked ? 'production.page.researchHint.' : 'production.page.emptyHint.') + kind), {
@@ -1402,9 +1543,8 @@ function priorityRow(dlg, kind, index, station) {
   });
 }
 
-// `actions` (opened from a tile, which has no buttons of its own) adds the replace-recipe entry; `source`
-// is the page's source filter for the recipe choice.
-function stationDetails(ui, kind, index, compactMode = false, { actions = false, source = sources[0] } = {}) {
+// `source` is the page's source filter for the recipe choice.
+function stationDetails(ui, kind, index, source = sources[0]) {
   ui.dialog(t('production.common.detailsTitle', { place: stationName(kind) }), (dlg) => {
     const station = dlg.w.stations[kind][index];
     if (!station) return;
@@ -1420,8 +1560,8 @@ function stationDetails(ui, kind, index, compactMode = false, { actions = false,
       });
       reserveButtons(dlg, requirements, kind, { inline: true });
     }
-    detailActions(ui, dlg, kind, index, id, quote, compactMode, actions, source);
-  });
+    detailActions(ui, dlg, kind, index, id, quote, source);
+  }, { lineDetailKind: kind, lineDetailIndex: index });
 }
 
 function stationCard(ui, kind, index, station, source) {
@@ -1431,7 +1571,7 @@ function stationCard(ui, kind, index, station, source) {
   const badge = stationBadge(ui.w, station);
   const level = { label: levelText(station.level) };
   const priority = station.priority ? [{ label: t('production.station.priorityHigh'), tone: 'priority' }] : [];
-  const openDetails = () => stationDetails(ui, kind, index);
+  const openDetails = () => stationDetails(ui, kind, index, source);
   const upgradeQuote = stationUpgradeOffer(ui.w, kind, index, 1n);
   const upgrade = {
     label: t('production.common.upgrade'), tone: 'gold', onClick: () => improveStation(ui, kind, index),
@@ -1524,7 +1664,12 @@ export function renderWorkshop(ui, kind = ui.local.tab === '工房' ? 'P' : 'I')
     else ui.scrollList(list, (cell, { slot, index }) => {
       if (compactMode) compactProductionCard(cell, kind, index, slot, source);
       else stationCard(cell, kind, index, slot, source);
-    }, { columns: compactMode ? 'auto' : 1, equalHeight: true, focusIndex });
+    }, {
+      columns: compactMode ? 'auto' : 1, equalHeight: true, focusIndex,
+      // Only cards near the visible area are built; the keys follow the cards (see stationCardKey).
+      virtual: { key: ({ slot, index }) => compactMode ? compactCardKey(ui.w, kind, index, slot)
+        : stationCardKey(ui.w, kind, index, slot) },
+    });
   } else ui.empty(t('production.page.noStations'), { icon: 'nav-workshop' });
   const quote = stationOffer(ui.w, kind);
   // Fixed page footer: must stay the last draw call of the page.
@@ -1541,9 +1686,9 @@ export function openMappedLine(ui,kind,index) {
   const active=slot.recipe||slot.batch;
   if(isWorkshop(kind)) {
     if(!active) chooseRecipe(ui,kind,index,sources[0]);
-    else stationDetails(ui,kind,index,true,{actions:true,source:sources[0]});
+    else stationDetails(ui,kind,index,sources[0]);
   } else if (!active) chooseFacility(ui,kind,index);
-  else facilityDetails(ui,kind,index,true,{actions:true});
+  else facilityDetails(ui,kind,index);
 }
 
 // Browsing a stage only changes the gallery. A card returns a complete selection

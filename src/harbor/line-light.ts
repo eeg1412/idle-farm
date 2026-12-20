@@ -1,8 +1,10 @@
 import * as T from 'three'
 import { Kit } from './bricks'
 import { addWorkHalo, markWorkLens, setHaloPower } from './lamp-halo'
-import { hoodRadius, hoodRise, lampDepth, lampVisibility, registerLamp } from './lamp-shadows'
+import { gardenLayouts, hoodRadius, hoodRise, lampDepth, lampVisibility, registerLamp, secondBayShadow } from './lamp-shadows'
 import { type Line, ink, oak, wood, gold } from './line-parts'
+import { mineGateZ } from './mine-layout'
+import { bayLampOffset } from './parking-apron'
 
 const strength = { value: 0 }
 const lens = new T.MeshPhongMaterial({
@@ -18,7 +20,8 @@ export type LampView = 'map' | 'preview' | 'card'
 
 // Keep the work lamp and its shadows on the inset. Both previewLamp and
 // Buffers copy the shader hook, so their copies still follow lightLines.
-const signFace = new T.MeshStandardMaterial({ roughness: .285, metalness: .025 })
+const daylightSignFace = new T.MeshStandardMaterial({ roughness: .285, metalness: .025 })
+const signFace = daylightSignFace.clone()
 signFace.onBeforeCompile = shader => {
   shader.uniforms.signPower = strength
   shader.vertexShader = 'varying vec3 vSignLocal;\n' + shader.vertexShader.replace('#include <begin_vertex>', `
@@ -76,11 +79,11 @@ function addLens(root:T.Group, glass:Kit, material=lens) {
   return bulb
 }
 
-export function signLamp(root: T.Group, face: Kit, glass: Kit) {
+export function signLamp(root: T.Group, face: Kit, glass: Kit, view?: LampView) {
   const inset = face.build().children[0] as T.InstancedMesh
-  inset.material = signFace
+  inset.material = view === 'card' ? daylightSignFace : signFace
   root.add(inset)
-  addLens(root, glass).name = 'line-sign-lamp'
+  addLens(root, glass, view === 'card' ? daylightLens : lens).name = 'line-sign-lamp'
 }
 
 export function lawnLamp(root:T.Group, glass:Kit, x:number, y:number, z:number, radius?:number) {
@@ -94,9 +97,8 @@ export function lawnLamp(root:T.Group, glass:Kit, x:number, y:number, z:number, 
   root.add(light)
 }
 
-// One light per rig. The batched version gets the world position
-// from an instance attribute. The placement preview uses the same shader
-// with one uniform. Neither path needs a scene light per production line.
+// One anchor per rig (the midpoint for parking). Batches pass it as an
+// instance attribute. Placement previews and visiting cars use a uniform.
 export function lampCenter(root:T.Group):T.Vector4|undefined {
   const lamp = root.userData.workLamp
   if (!lamp) return
@@ -130,22 +132,34 @@ export function illuminate(material:T.Material, preview?:T.Vector4) {
       varying vec3 vWorkLight;
       uniform float workPower;
       ${lampVisibility}
-    ` + shader.fragmentShader.replace('#include <opaque_fragment>',`
-      if (workPower > 0.) {
-        float d2 = max(dot(vWorkLight,vWorkLight),.01);
-        vec3 L = vWorkLight * inversesqrt(d2);
-        float facing = max(0., dot(normal,L));
-        // First reject blocked paths. Only visible surfaces receive
-        // either the diffuse term or the specular highlight.
-        float visible = 0.;
-        if (facing > 0. && d2 < 26.) visible = workVisibility(vWorkLight,normal);
+      vec3 workRadiance(vec3 toLamp, vec3 n, vec3 albedo, float turn, float slot) {
+        float d2 = max(dot(toLamp,toLamp),.01);
+        vec3 L = toLamp * inversesqrt(d2);
+        float facing = max(0., dot(n,L));
+        if (facing <= 0. || d2 >= 26.) return vec3(0.);
+        float visible = workVisibility(toLamp,n,turn,slot);
         float down = smoothstep(-.26,.56,dot(L,viewMatrix[1].xyz));
         float falloff = (1.-smoothstep(11.,26.,d2))/(1.+.34*d2);
         vec3 halfDir = normalize(L + vec3(0.,0.,1.001));
-        float lampGlint = pow(max(0.,dot(normal,halfDir)),28.);
-        vec3 paint = diffuseColor.rgb * 1.34 + vec3(.045 + .16 * lampGlint);
-        outgoingLight += visible * workPower * falloff * (.22+.78*down)
+        float lampGlint = pow(max(0.,dot(n,halfDir)),28.);
+        vec3 paint = albedo * 1.34 + vec3(.045 + .16 * lampGlint);
+        return visible * workPower * falloff * (.22+.78*down)
           * facing * vec3(1.,.56,.205) * paint;
+      }
+    ` + shader.fragmentShader.replace('#include <opaque_fragment>',`
+      if (workPower > 0.) {
+        float code = floor(vWorkCode+.5);
+        float turn = mod(code,4.);
+        float slot = floor(code*.25);
+        if (slot == ${gardenLayouts.parking.toFixed(1)}) {
+          // Local +X rotates to +X, -Z, -X, +Z in world space.
+          vec3 axis = mod(turn,2.) < .5 ? viewMatrix[0].xyz : -viewMatrix[2].xyz;
+          if (turn >= 2.) axis = -axis;
+          outgoingLight += workRadiance(vWorkLight + axis * ${bayLampOffset(0).toFixed(1)},normal,diffuseColor.rgb,turn,slot);
+          outgoingLight += workRadiance(vWorkLight + axis * ${bayLampOffset(1).toFixed(1)},normal,diffuseColor.rgb,turn,${secondBayShadow.toFixed(1)});
+        } else {
+          outgoingLight += workRadiance(vWorkLight,normal,diffuseColor.rgb,turn,slot);
+        }
       }
       #include <opaque_fragment>
     `)
@@ -181,35 +195,74 @@ export function previewLamp(root:T.Group) {
 
 export function lineLamp(line: Line, kind: string, layout: number, preview: boolean) {
   const k = line.base
-  const mine = kind === 'M', pond = kind === 'F', machine = kind === 'I' || kind === 'P'
+  const view = preview ? 'preview' : 'map'
+  if (kind === 'M') {
+    // A short L-bracket on the lintel raises the glass above the load in front view.
+    const z = mineGateZ + 1, y = 4.18
+    k.box(0, y, mineGateZ+.34, .28, .43, .24, ink)
+    k.box(0, y+.43, z-.31, .34, .15, .96, ink)
+    lampHead(line,layout,view,0,y,z,gold,ink)
+    return
+  }
+  const pond = kind === 'F', machine = kind === 'I' || kind === 'P'
   // The pond lantern stands on the landing. On land the post is inset
   // one stud and the bracket reaches along the aisle, clear of the rail.
-  const x = pond ? -3 : 2, z = pond ? 3 : mine ? 2 : 0
+  const x = pond ? -3 : 2, z = pond ? 3 : 0
   const base = pond ? 1.11 : .4
-  const y = base + (machine ? 3.35 : mine ? 3.36 : 2.55)
-  const lampX = mine ? x-1 : x, lampZ = pond ? z-1 : mine ? z : z+1
-  const post = mine || machine ? ink : wood
-  const trim = mine || machine ? gold : oak
+  const y = base + (machine ? 3.35 : 2.55)
+  const lampZ = pond ? z-1 : z+1
+  const post = machine ? ink : wood
+  const trim = machine ? gold : oak
   k.box(x, base, z, .61, .5, .61, ink)
   k.box(x, base + .5, z, .28, y - base, .28, post)
   k.box(x, base + .5, z, .4, .15, .4, trim)
-  k.box((x+lampX)/2, y+.43, (z+lampZ)/2, mine ? 1.62 : .34, .19, mine ? .34 : 1.62, post)
-  lampHead(line,layout,preview ? 'preview' : 'map',lampX,y,lampZ,trim,ink)
+  k.box(x, y+.43, (z+lampZ)/2, .34, .19, 1.62, post)
+  lampHead(line,layout,view,x,y,lampZ,trim,ink)
 }
 
 // The gardens provide their own brackets. Keep the glass, shade and halo
 // aligned with the same aperture and shadow tests as the work lights.
 export function lampHead(line: Line, layout: number, view: LampView, lampX: number, y: number, lampZ: number, trim: number, shade: number) {
-  const k = line.base
+  const center = lampHood(line.base,lampX,y,lampZ,trim,shade)
+  if (view !== 'card') {
+    registerLamp(layout,line.base,center)
+    setLampAnchor(line,layout,center)
+  }
+  lampGlass(line,view,center,y,trim)
+}
+
+export function parkingLampHeads(line: Line, view: LampView, y: number, z: number, trim: number, shade: number) {
+  const left = lampHood(line.base,bayLampOffset(0),y,z,trim,shade)
+  const right = lampHood(line.base,bayLampOffset(1),y,z,trim,shade)
+  // Both depth views include both brackets and shades. As for a single
+  // lamp, snapshot before fitting the open bezels to avoid ring shadows.
+  if (view !== 'card') {
+    registerLamp(gardenLayouts.parking,line.base,left)
+    registerLamp(secondBayShadow,line.base,right)
+    setLampAnchor(line,gardenLayouts.parking,new T.Vector3(0,left.y,z))
+  }
+  lampGlass(line,view,left,y,trim)
+  lampGlass(line,view,right,y,trim)
+}
+
+function setLampAnchor(line: Line, layout: number, center: T.Vector3) {
+  line.root.userData.workLamp = {
+    local:center, world:new T.Vector3(), encoded:new T.Vector4(), layout
+  }
+}
+
+function lampHood(k: Kit, lampX: number, y: number, lampZ: number, trim: number, shade: number) {
   // A brass socket, rolled dark shade, opal glass and a trim ring.
   // The bracket sits on the socket with continuous solid geometry.
   k.cyl(lampX, y+.385, lampZ, .19, .12, trim)
   k.cyl(lampX, y+.24, lampZ, .46, .165, shade, .235)
   const center=new T.Vector3(lampX,y-.04,lampZ)
   k.cyl(lampX, center.y+hoodRise, lampZ, hoodRadius, .065, shade)
-  // Registration snapshots the occluders. Exclude the close bezel from
-  // this lamp's shadow map so it doesn't project a large ring onto the water.
-  if (view !== 'card') registerLamp(layout,k,center)
+  return center
+}
+
+function lampGlass(line: Line, view: LampView, center: T.Vector3, y: number, trim: number) {
+  const k = line.base, { x:lampX, z:lampZ } = center
   // The lower end is an open brass bezel, not a solid disk. Its aperture
   // lets the lamp light the work surface without shining through metal.
   const segments=12
@@ -226,7 +279,4 @@ export function lampHead(line: Line, layout: number, view: LampView, lampX: numb
   const preview = view === 'preview'
   addLens(line.root,glass,preview ? lens : workLens)
   addWorkHalo(line.root,center,preview)
-  line.root.userData.workLamp = {
-    local:center, world:new T.Vector3(), encoded:new T.Vector4(), layout
-  }
 }

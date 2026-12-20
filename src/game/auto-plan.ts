@@ -8,7 +8,7 @@ import { activeMerchantHoldQuantity, orderItemTags } from './orders.ts';
 import { actualHourlyProduction, assignProductionBatch, quantity } from './world.ts';
 
 // Smart production plan (docs/tasks/2026-12-19-smart-production-plan.md, as amended by
-// docs/tasks/2026-12-19-smart-production-plan-dispatch.md round 5).
+// docs/tasks/2026-12-19-smart-production-plan-dispatch.md rounds 5 and 7).
 //
 // Slots (§1): a slot with manual priority, with bindings, or with order tag whose order chain is
 // complete (order-plan.ts incompleteChainLine with an empty chain fails) is fixed. Every other slot is
@@ -34,12 +34,18 @@ import { actualHourlyProduction, assignProductionBatch, quantity } from './world
 // Pack of r (§6.3): one line of r, then, along r's chain in topological order (consumers first), lines
 // of every chain item x other than r until B(x) >= 0 with the pack counted (a free line it takes no
 // longer supplies its item nor draws its inputs); every line comes from the candidates of the item's
-// kind and the item must be researched, else the pack is not feasible. Value V = rate(r) x P(r) - sum
-// over the chain items x of max(0, draw of x by the pack's lines - pack rate of x) x P(x); the draws a
+// kind and the item must be one of the plan items (below), else the pack is not feasible. Value V =
+// rate(r) x P(r) - sum over the chain items x of max(0, draw of x by the pack's lines - pack rate of x) x P(x); the draws a
 // taken free line gives up are not credited, its cost below counts them. Its gain G = V - the cost of
 // the free lines it takes, the cost of a line being max(0, its model net value): (rate x P(its item) -
 // sum of its draws x P(input)), scaled by the smallest share of its inputs' draw the supply covers at
 // the step's start.
+//
+// Plan items (rulings 40 and 46), by the setting `items`: 'produced' (the default) the researched items
+// produced this run, the keys of world.merchant.produced (recorded at every real completion, cleared on
+// farm sale); 'researched' every researched item. Every new line of every step, the order plan rebalance
+// included (which reads the saved setting), takes one of them; an idle slot whose kind has none stays
+// idle.
 //
 // Steps (§6.2 as amended):
 // 1. Shortfalls of the fixed lines: every researched item with B < 0 drawn by a fixed line, items
@@ -48,13 +54,15 @@ import { actualHourlyProduction, assignProductionBatch, quantity } from './world
 //    already making the item are kept for it (ruling 6: they are counted and never free while the item
 //    is short). A pack that takes lines with a recipe is arranged only when their cost is below the
 //    value it restores, min(its rate of the item, -B(item)) x P(item) less its input charges; otherwise
-//    the item's pack of idle slots alone is arranged (ruling 12).
-// 2. Chains: this run's items (orders.capacity above zero and their order chains, researched). Every
-//    idle slot a pack takes is charged the kind's opportunity value lambda(k): the best rate x P of a
-//    raw candidate item (no inputs) of kind k on the kind's highest free candidate, 0 when there is
-//    none. Repeatedly the pack with the highest (G - its idle slots' lambda) per line is arranged while
-//    that score and G are above zero; ties to fewer lines, then the lower recipe ID.
-// 3. Fill: repeatedly the pack with the highest G per line (ties as above) while G is above zero.
+//    the item's pack of idle slots alone is arranged (ruling 12). A shortfall of an item
+//    outside the plan items finds no pack and stays.
+// 2. Chains: over the plan items of the kinds in range, each a root on its own (a raw material needs
+//    no product chain). Every idle slot a pack takes is charged the kind's opportunity value lambda(k):
+//    the best rate x P of a raw root (no inputs) of kind k on the kind's highest free candidate, 0 when
+//    there is none. Repeatedly the pack with the highest (G - its idle slots' lambda) per line is
+//    arranged while that score and G are above zero; ties to fewer lines, then the lower recipe ID.
+// 3. Fill: over the same roots, repeatedly the pack with the highest G per line (ties as above) while G
+//    is above zero.
 // In steps 2 and 3 a pack is a candidate only when G is at least 10% of the cost of the free lines it
 // takes (ruling 28; packs of idle slots and of lines with no cost always pass). The order plan
 // rebalance runs step 1 alone, so the threshold does not apply to it.
@@ -66,6 +74,20 @@ import { actualHourlyProduction, assignProductionBatch, quantity } from './world
 // Revenue guard (ruling 2): planAutoLines runs the plan on a copy and reads the hourly net revenue
 // (§7.3). When it is below the current value, the arrangements of steps 2 and 3 are cut back to the
 // first half of what is left, again and again, down to step 1 alone if need be; step 1 is exempt.
+//
+// Researched items (rulings 47 and 48): with items 'researched', a round computes the preview of the
+// researched items and that of the produced items (same price and range; those items are a subset of
+// the researched ones, so that plan is valid for 'researched' too) and takes the one with the higher
+// hourly net revenue after the changes (valueAfter), the produced one when equal. The first round runs
+// on `world`; each further round runs on a copy with every taken round's changes executed and is taken
+// only when it changes something and its valueAfter strictly exceeds its valueBefore, at most
+// researchedRounds rounds, so that the preview run again on its result finds no change. The taken
+// rounds are merged into one preview: per slot `from` the recipe on `world` and `to` the last one,
+// slots ending at their own recipe left out, `origin`, `running` and `manual` read on `world`
+// (a slot fixed on `world` that a later round could change keeps that round's origin), valueBefore of
+// `world` and valueAfter of the last round. When the produced items are all the researched ones both
+// previews are the same, so the produced preview alone is returned. The order plan rebalance does not
+// compare.
 //
 // Changes (§6.4) are the adjustable slots given a recipe other than their own; executing them assigns
 // the recipe (assignProductionBatch) and writes the smart plan mark (§7.2). Confirmation runs them as
@@ -92,23 +114,29 @@ import { actualHourlyProduction, assignProductionBatch, quantity } from './world
 
 export const autoPlanKinds = ['C', 'L', 'F', 'M', 'I', 'P'];
 const autoPlanPrices = ['base', 'market'];
+export const autoPlanItems = ['produced', 'researched'];
 const noChain = new Set();
 const originTiers = { idle: 0, auto: 1, manual: 2, orderLine: 3 };
 
-// Whether `value` is a valid saved smart plan setting { price, kinds } (§10.3): kinds a subset of the
-// six kinds without repeats, possibly empty.
+// Whether `value` is a valid saved smart plan setting { price, kinds, items } (§10.3): kinds a subset of
+// the six kinds without repeats, possibly empty; items missing (read as 'produced') or one of
+// autoPlanItems (ruling 46).
 export function validAutoPlanSettings(value) {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) return false;
-  const { price, kinds } = value;
+  const { price, kinds, items } = value;
   return autoPlanPrices.includes(price) && Array.isArray(kinds) &&
-    kinds.every((kind) => autoPlanKinds.includes(kind)) && new Set(kinds).size === kinds.length;
+    kinds.every((kind) => autoPlanKinds.includes(kind)) && new Set(kinds).size === kinds.length &&
+    (items === undefined || autoPlanItems.includes(items));
 }
 
-// The saved setting, kinds in autoPlanKinds order; missing or invalid reads as market, all six kinds.
+// The saved setting, kinds in autoPlanKinds order; missing or invalid reads as market, all six kinds,
+// produced items; a valid one without items reads as produced items.
 export function autoPlanSettings(world) {
   const value = world.settings?.autoPlan;
-  if (!validAutoPlanSettings(value)) return { price: 'market', kinds: [...autoPlanKinds] };
-  return { price: value.price, kinds: autoPlanKinds.filter((kind) => value.kinds.includes(kind)) };
+  if (!validAutoPlanSettings(value)) return { price: 'market', kinds: [...autoPlanKinds], items: 'produced' };
+  return {
+    price: value.price, kinds: autoPlanKinds.filter((kind) => value.kinds.includes(kind)), items: value.items ?? 'produced',
+  };
 }
 
 // Origin of an adjustable slot (see the header), or null for a fixed one.
@@ -268,11 +296,20 @@ function effectiveBalance(world, lineOf) {
 const byIdAscending = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const bigDescending = (a, b) => (a === b ? 0 : a > b ? -1 : 1);
 
+// Plan items (rulings 40 and 46, see the header): `items` 'researched' gives every researched item the
+// catalog knows; any other value the items produced this run (world.merchant.produced, cleared on farm
+// sale), researched.
+function planItems(world, items) {
+  const researched = new Set(world.unlocked);
+  if (items === 'researched') return new Set([...researched].filter((id) => catalog.items[id]));
+  return new Set(Object.keys(world.merchant?.produced ?? {}).filter((id) => catalog.items[id] && researched.has(id)));
+}
+
 // The planner shared by the smart plan and the order plan rebalance: `entries` are every slot (counted
-// at their current recipe), `adjustable` those a step may give a new recipe. Steps run in order with
-// arrange / chains / fill; `commits` records every arranged pack with its step.
-function createPlanner(world, priceOf, entries, adjustable) {
-  const unlocked = new Set(world.unlocked);
+// at their current recipe), `adjustable` those a step may give a new recipe, `allowed` the plan items
+// (planItems). Steps run in order with arrange / chains / fill; `commits` records every arranged pack
+// with its step.
+function createPlanner(world, priceOf, entries, adjustable, allowed) {
   const lineOf = lineReader(world);
   const balance = createBalance(lineOf);
   for (const entry of entries) {
@@ -399,7 +436,7 @@ function createPlanner(world, priceOf, entries, adjustable) {
     let cost = 0n;
     const pick = (id) => {
       const kind = slotKind(id);
-      if (!kind || !unlocked.has(id)) return false;
+      if (!kind || !allowed.has(id)) return false;
       const pool = pools.get(kind);
       if (!pool) return false;
       let entry = null;
@@ -518,7 +555,7 @@ function createPlanner(world, priceOf, entries, adjustable) {
       if (!netBest.has(id)) {
         const kind = slotKind(id);
         let best = 0n;
-        if (kind && unlocked.has(id)) {
+        if (kind && allowed.has(id)) {
           for (const level of levels.get(kind) ?? []) {
             const line = lineOf(kind, id, level);
             let value = line.rate * priceOf(id);
@@ -531,7 +568,7 @@ function createPlanner(world, priceOf, entries, adjustable) {
       return netBest.get(id);
     };
     const bound = new Map(roots.map((id) => {
-      if (!unlocked.has(id) || !slotKind(id) || !pools.has(slotKind(id))) return [id, 0n];
+      if (!allowed.has(id) || !slotKind(id) || !pools.has(slotKind(id))) return [id, 0n];
       let best = 0n;
       for (const item of chainOf(id)) {
         const value = netOf(item);
@@ -544,7 +581,7 @@ function createPlanner(world, priceOf, entries, adjustable) {
     // Raw candidate items (no inputs) per kind for lambda: best rate x P at a level, memoized.
     const raw = new Map();
     for (const id of roots) {
-      if (Object.keys(catalog.items[id]?.inputs ?? {}).length || !unlocked.has(id)) continue;
+      if (Object.keys(catalog.items[id]?.inputs ?? {}).length || !allowed.has(id)) continue;
       const kind = slotKind(id);
       if (!raw.has(kind)) raw.set(kind, []);
       raw.get(kind).push(id);
@@ -676,11 +713,13 @@ function changesOf(commits, count) {
 }
 
 const improveRounds = 8;
+// Researched rounds (ruling 48): as improveRounds, the bound of rounds of the researched preview.
+const researchedRounds = 8;
 
 const manualCount = (changes) => changes.filter(({ origin }) => origin === 'manual' || origin === 'orderLine').length;
 
 // The plan (see the header) on `world`, unchanged: its commits and how many belong to step 1.
-function computePlan(world, price, kinds) {
+function computePlan(world, price, kinds, items) {
   const range = new Set(Array.isArray(kinds) ? kinds.filter((kind) => autoPlanKinds.includes(kind)) : []);
   const tags = orderItemTags(world);
   const entries = slotEntries(world, smartOrigins(world));
@@ -688,8 +727,9 @@ function computePlan(world, price, kinds) {
   if (!adjustable.length) return { commits: [], exempt: 0 };
   const isAdjustable = new Set(adjustable);
   const priceOf = priceReader(world, price);
-  const planner = createPlanner(world, priceOf, entries, adjustable);
-  const { balance, lineOf, chainOf } = planner;
+  const allowed = planItems(world, items);
+  const planner = createPlanner(world, priceOf, entries, adjustable, allowed);
+  const { balance, lineOf } = planner;
   const unlocked = new Set(world.unlocked);
 
   // Step 1: the fixed lines' shortfalls.
@@ -710,13 +750,8 @@ function computePlan(world, price, kinds) {
   planner.arrange(shortOf(), undefined, true);
   const exempt = planner.commits.length;
 
-  // Steps 2 and 3: this run's items.
-  const candidates = new Set<string>();
-  for (const [id, peak] of Object.entries(world.orders?.capacity ?? {}) as [string, any][]) {
-    if (BigInt(peak) <= 0n || !catalog.items[id]) continue;
-    for (const item of chainOf(id)) if (unlocked.has(item)) candidates.add(item);
-  }
-  const roots = [...candidates].sort();
+  // Steps 2 and 3: the plan items of the kinds in range (a root of another kind finds no slot).
+  const roots = [...allowed].filter((id) => range.has(slotKind(id))).sort();
   // Steps 2 and 3, then step 1 again for the free lines they left, until a round arranges nothing
   // (at most improveRounds rounds), so that running the plan again on its result finds no change.
   for (let round = 0; round < improveRounds; round += 1) {
@@ -759,10 +794,55 @@ function executeAutoChanges(world, changes) {
 }
 
 // Preview (§3, §6, §7.3) with the revenue guard (see the header). An empty or invalid range gives no
-// changes.
-export function planAutoLines(world, { price, kinds }: { price?: any, kinds?: any } = {}) {
+// changes; `items` other than 'researched' (missing included) plans the produced items, 'researched'
+// returns the better of the researched and the produced preview, round after round, merged (rulings 47
+// and 48, see the header).
+export function planAutoLines(world, { price, kinds, items }: { price?: any, kinds?: any, items?: any } = {}) {
   const chosen = autoPlanPrices.includes(price) ? price : 'market';
-  const { commits, exempt } = computePlan(world, chosen, kinds);
+  const produced = guardedPlan(world, chosen, kinds, 'produced');
+  if (items !== 'researched') return produced;
+  // The produced items are a subset of the researched ones: the same size means the same items, hence
+  // the same plan, and the equal case keeps the produced one.
+  if (planItems(world, 'produced').size === planItems(world, 'researched').size) return produced;
+  // One round (ruling 47): the better of the two previews on `at`, the produced one when equal.
+  const better = (at, producedPlan = guardedPlan(at, chosen, kinds, 'produced')) => {
+    const researched = guardedPlan(at, chosen, kinds, 'researched');
+    return researched.valueAfter > producedPlan.valueAfter ? researched : producedPlan;
+  };
+  // Further rounds (ruling 48) on copies with the taken rounds executed.
+  let plan = better(world, produced);
+  let current = world;
+  let rounds = 0;
+  const assigned = new Map();
+  while (plan.changes.length) {
+    rounds += 1;
+    const next = structuredClone(current);
+    executeAutoChanges(next, plan.changes);
+    current = next;
+    for (const { kind, index, to, origin } of plan.changes) {
+      const key = `${kind}:${index}`;
+      if (!assigned.has(key)) assigned.set(key, { kind, index, to, origin });
+      else assigned.get(key).to = to;
+    }
+    if (rounds === researchedRounds) break;
+    const again = better(current);
+    if (!again.changes.length || again.valueAfter <= again.valueBefore) break;
+    plan = again;
+  }
+  if (rounds <= 1) return plan;
+  // Merged changes (see the header), in kind then index order as changesOf.
+  const smartOrigin = smartOrigins(world);
+  const changes = [...assigned.values()].map(({ kind, index, to, origin }) => {
+    const slot = slotGroup(world, kind)[index];
+    return { kind, index, from: slot.recipe ?? null, to, running: Boolean(slot.batch), origin: smartOrigin(slot) ?? origin };
+  }).filter(({ from, to }) => from !== to)
+    .sort((a, b) => kindRank.get(a.kind) - kindRank.get(b.kind) || a.index - b.index);
+  return { changes, manual: manualCount(changes), valueBefore: produced.valueBefore, valueAfter: plan.valueAfter };
+}
+
+// One preview of the plan items `items` with the revenue guard (see the header).
+function guardedPlan(world, chosen, kinds, items) {
+  const { commits, exempt } = computePlan(world, chosen, kinds, items);
   const priceOf = priceReader(world, chosen);
   const valueBefore = hourlyValue(world, priceOf);
   const evaluate = (count) => {
@@ -844,9 +924,10 @@ export function applyAutoLines(world, changes) {
 // handled by -B(x) x P(x) descending, then by ID. Fixed for it: every slot with manual priority, with
 // bindings, with order tag (any locked order's chain, ruling 5), or in `touched`; every other slot of
 // the six kinds may be taken as in the smart plan (idle slots and free lines, the take order of the
-// header). No step 2 or 3 runs. The price is the saved setting. Returns { count, manual, changes } of
-// the changes it ran (shaped as planAutoLines'), or null when it ran none. applyOrderLines does not
-// recompute it: it reviews and runs the preview's changes (runAutoChanges).
+// header), new lines taking the plan items only (rulings 40 and 46). No step 2 or 3 runs. The price and
+// the plan items are the saved setting (autoPlanSettings). Returns { count, manual, changes } of the
+// changes it ran (shaped as planAutoLines'), or null when it ran none. applyOrderLines does not recompute it: it reviews and runs the preview's
+// changes (runAutoChanges).
 export function rebalanceAfterOrderPlan(world, before, touched) {
   const tags = orderItemTags(world);
   // Smart plan lines off the locked orders' chains: a marked line with order tag is an order chain line,
@@ -867,7 +948,7 @@ export function rebalanceAfterOrderPlan(world, before, touched) {
   for (const id of marked) for (const input of Object.keys(catalog.items[id].inputs ?? {})) inputs.add(input);
   const affected = [...inputs].filter((id) => catalog.items[id] && after.of(id) < 0n && (was(id) >= 0n || after.of(id) < was(id)));
   if (!affected.length) return null;
-  const { price } = autoPlanSettings(world);
+  const { price, items } = autoPlanSettings(world);
   const priceOf = priceReader(world, price);
   const fixed = new Set((Array.isArray(touched) ? touched : []).filter((entry) => entry && typeof entry === 'object')
     .map(({ kind, index }) => `${kind}:${index}`));
@@ -878,7 +959,7 @@ export function rebalanceAfterOrderPlan(world, before, touched) {
   });
   const adjustable = entries.filter((entry) => entry.origin);
   if (!adjustable.length) return null;
-  const planner = createPlanner(world, priceOf, entries, adjustable);
+  const planner = createPlanner(world, priceOf, entries, adjustable, planItems(world, items));
   // The order chain lines are fixed here, so their effective draws stay as on `world`.
   for (const [input, amount] of chainDrawCut(world, lineOf)) bump(planner.balance.draw, input, -amount);
   const short = affected.map((id) => ({ id, gap: -planner.balance.of(id) * priceOf(id) }))

@@ -1,5 +1,5 @@
 import { coast,paving } from './coast'
-import { crosswalk,curb,curbColor,roadStone,townCrossings as crossings,townCrosswalks,townStreets as streets } from './production-roads.ts'
+import { crosswalk,curb,curbColor,roadTile,townCrossings as crossings,townCrosswalks,townStreets as streets } from './production-roads.ts'
 import * as T from 'three'
 import { Kit,detailLevel } from './bricks'
 import { square } from './square'
@@ -17,8 +17,8 @@ function face(k:Kit,x:number,y:number,z:number,r:number,c:number,d=.16) {
   k.cyl(x,y-d/2,z,r,d,c,r,0,half)
 }
 
-// Two-stud paving courses follow one absolute module across roads, paths
-// and lawns. At the water's edge, smooth coping caps the stone courses.
+// Streets use single-stud squares within the two-stud town grid.
+// Paths and lawns keep their full two-stud courses.
 function townCenter(k:Kit,plaza:Kit) {
   k.flat(0,-2.5,-10,95.8,2.1,79.8,0x747582)
   // Keep the stone visible through the joints above the shared grass
@@ -35,7 +35,7 @@ function townCenter(k:Kit,plaza:Kit) {
     const road=streets.some(a=>Math.abs(x-a)===1)||crossings.some(a=>Math.abs(z-a)===1)
     if(road){
       // The town has a lower stone bed. Keep its depth and meet the links at +.025.
-      plaza.flat(x,-.14,z,2-.035,.165,2-.035,roadStone(x-1,z-1))
+      for(let b=z-1;b<=z;b++)for(let a=x-1;a<=x;a++)roadTile(plaza,a,b,-.14)
       continue
     }
     const shore=z>=25

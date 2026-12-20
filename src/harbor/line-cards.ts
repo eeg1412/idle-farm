@@ -9,8 +9,15 @@ type Card=Line&{
  rig:CardRig,views:Map<Sprite,number>,sheet?:Sheet,row:number,ready:boolean,
  parcels?:Harbor['parcels'],plot?:any,revision:number,
  // Views that lay out around the model's visible height; told on every published change.
- watchers:Map<Sprite,(fill:number)=>void>,fill?:number
+ watchers:Map<Sprite,(fill:number)=>void>,fill?:number,
+ // While a new size is rendered and read back, every view keeps showing this last published frame.
+ held?:Held
 }
+type Held={sheet:Sheet,row:number}
+// Occupies a held row: no card renders into it, no other card takes it, and its sheet stays alive.
+// Its pixels stay in the render target (scissored passes clear only their own row) and are read back unchanged.
+const reserved={reserved:true} as const
+const cardAt=(entry:Card|typeof reserved|undefined)=>entry===reserved?undefined:entry
 
 // One contiguous PBO read and one UI texture upload per strip. Frame coordinates
 // start at the bottom of the render target, so flip the sprite, not the bytes.
@@ -18,7 +25,7 @@ class Sheet {
  readonly target:T.WebGLRenderTarget
  readonly source:BufferImageSource
  readonly frames:Texture[]
- readonly rows:(Card|undefined)[]
+ readonly rows:(Card|typeof reserved|undefined)[]
  readonly spare:Uint8Array[]=[]
  pending=0
  sequence=0
@@ -54,11 +61,12 @@ function reportFill(card:Card){
 }
 
 function present(card:Card){
+ const shown=card.ready?{sheet:card.sheet!,row:card.row}:card.held
  for(const [sprite,side] of card.views){
-  sprite.visible=card.ready
-  if(card.ready){
-   const sheet=card.sheet!
-   sprite.texture=sheet.frames[card.row]
+  sprite.visible=Boolean(shown)
+  if(shown){
+   const {sheet,row}=shown
+   sprite.texture=sheet.frames[row]
    sprite.scale.set(side/sheet.size,-side/sheet.size)
   }else sprite.texture=Texture.EMPTY
  }
@@ -72,17 +80,35 @@ export function lineCards(map:Harbor,markDirty:()=>void){
  let pending=0,dirty=false,cleanup=false
  let environment=map.scene.environment
 
- function detach(card:Card){
-  const sheet=card.sheet
-  if(!sheet)return
-  card.revision++
-  card.ready=false;present(card)
-  sheet.rows[card.row]=undefined
-  card.sheet=undefined
+ function freeRow(sheet:Sheet,row:number){
+  sheet.rows[row]=undefined
   if(!sheet.rows.some(Boolean)){
    sheets.splice(sheets.indexOf(sheet),1)
    sheet.dispose()
   }
+ }
+ // Call after present() has moved the sprites off the held frame.
+ function freeHeld(held?:Held){
+  if(held)freeRow(held.sheet,held.row)
+ }
+ // resize: the card moves to a sheet of another size. Its last published frame stays shown, with
+ // its row reserved, until the new size is read back. A resize before that keeps the older frame.
+ function detach(card:Card,resize=false){
+  const sheet=card.sheet,held=card.held
+  const hold=resize&&card.ready&&sheet
+  const drop=held&&(!resize||hold)
+  if(drop)card.held=undefined
+  if(!sheet){freeHeld(drop?held:undefined);return}
+  card.revision++
+  card.ready=false
+  card.sheet=undefined
+  if(hold){
+   card.held={sheet,row:card.row}
+   sheet.rows[card.row]=reserved
+  }
+  present(card)
+  if(!hold)freeRow(sheet,card.row)
+  freeHeld(drop?held:undefined)
  }
  function release(){
   cleanup=false
@@ -128,7 +154,7 @@ export function lineCards(map:Harbor,markDirty:()=>void){
   const {target}=sheet
   const serial=++sheet.sequence,probe=environment
   const pixels=sheet.spare.pop()??new Uint8Array(target.width*target.height*4)
-  const captured=sheet.rows.map(card=>({card,revision:card?.revision}))
+  const captured=sheet.rows.map(entry=>{const card=cardAt(entry);return {card,revision:card?.revision}})
   const height=(sheet.rows.findLastIndex(Boolean)+1)*sheet.size
   const count=target.width*height
   const renderer=map.renderer
@@ -148,16 +174,23 @@ export function lineCards(map:Harbor,markDirty:()=>void){
    sheet.spare.push(sheet.source.resource as Uint8Array)
    sheet.source.resource=pixels
    sheet.source.update(0,count)
-   sheet.rows.forEach((card,i)=>{
+   sheet.rows.forEach((entry,i)=>{
+    const card=cardAt(entry)
     if(!card||card!==captured[i].card||card.revision!==captured[i].revision)return
-    if(!card.ready){card.ready=true;present(card)}
+    if(!card.ready){
+     // The new size replaces the held frame in the same step.
+     const held=card.held
+     card.held=undefined
+     card.ready=true;present(card)
+     freeHeld(held)
+    }
     reportFill(card)
    })
    dirty=true
    markDirty()
   } catch(error){
    if(!gl.isContextLost()&&!sheet.disposed&&map.scene.environment===probe){
-    for(const card of sheet.rows)if(card)card.rig.invalid=true
+    for(const entry of sheet.rows){const card=cardAt(entry);if(card)card.rig.invalid=true}
     throw error
    }
   } finally {
@@ -189,12 +222,16 @@ export function lineCards(map:Harbor,markDirty:()=>void){
     card.rig.model=model
     card.rig.invalid=true
     card.revision++
+    // A changed model or plot clears every view, held frame included.
+    const held=card.held
+    card.held=undefined
     card.ready=false;present(card)
+    freeHeld(held)
     dirty=true
    }
    const size=Math.min(limit,Math.max(32,Math.ceil(Math.max(...card.views.values())*scale/32)*32))
    if(card.sheet?.size!==size){
-    detach(card)
+    detach(card,true)
     let sheet=sheets.find(s=>s.size===size&&s.rows.includes(undefined))
     if(!sheet){sheet=new Sheet(size,limit);sheets.push(sheet)}
     card.sheet=sheet
@@ -210,9 +247,10 @@ export function lineCards(map:Harbor,markDirty:()=>void){
   for(let left=sheets.length;left>0&&pending<6;left--){
    const sheet=sheets.shift()!
    sheets.push(sheet)
-   if(sheet.pending>=2)continue
+   // A strip holding only held frames has nothing to render or read back.
+   if(sheet.pending>=2||!sheet.rows.some(cardAt))continue
    stage??=cardStage(map)
-   if(stage.render(sheet.target,sheet.rows.map(card=>card?.rig)))void publish(sheet)
+   if(stage.render(sheet.target,sheet.rows.map(entry=>cardAt(entry)?.rig)))void publish(sheet)
   }
   const changed=dirty
   dirty=false

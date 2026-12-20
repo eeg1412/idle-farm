@@ -277,6 +277,8 @@ export default {
     priceBase: 'Grundpreis',
     // 用途：价格口径单选「按行情」（同上）｜上限：全角 7／半角 13
     priceMarket: 'Marktpreis',
+    // 用途：物品范围开关，打开时排产也可安排本轮未生产过的已研发物品（开关行文字区约 232px＝面板 284px 减开关 52px，15px 字，单行）｜上限：全角 15／半角 28
+    includeUnproduced: 'Auch nicht Produziertes',
     // 用途：范围小标题（小标题行宽约 284px，15px 字）｜上限：全角 18／半角 34
     scope: 'Bereich',
     // 用途：范围类别按钮下方的可调产线条数，count 为该类条数（六键分两行，每键约 88px，13px 字）｜上限：全角 6／半角 12
@@ -427,9 +429,9 @@ export default {
     priority: 'Zuteilung',
     priorityHelp: {
       // 用途：「原料分配」行「？」由该工位所属类型（料坊／工房）管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Bei gleichem Material zuerst Bevorzugt, dann Auftrag, dann der Rest. Fehlt Mehl, geht es erst ans bevorzugte Brot.',
+      female: 'Wird’s knapp, kriegt erst Bevorzugt Material, dann Auftrag, dann der Rest – wie Mehl fürs Brot. Reicht’s, egal!',
       // 用途：同上（男）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Bei geteiltem Material starten Bevorzugt, dann Auftrag, dann der Rest. Fehlt Mehl, startet erst das bevorzugte Brot.',
+      male: 'Geht ein Material zur Neige, zählt erst Bevorzugt, dann Auftrag, dann der Rest – wie beim Brotmehl. Reicht’s, passt’s.',
     },
     // 用途：原料分配值「优先」，也用作工位卡标签徽章（15px）｜上限：全角 4／半角 10
     priorityHigh: 'Bevorzugt',

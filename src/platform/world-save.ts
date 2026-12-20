@@ -716,9 +716,11 @@ function amounts(world, convert, convertSigned) {
     batchUpgradeEven = false } = settings;
   const cardZoom = recordCardZoom(settings);
   // The smart plan setting arrived without a schema bump; a missing or invalid one is not written and
-  // reads as the default (auto-plan.ts autoPlanSettings).
+  // reads as the default (auto-plan.ts autoPlanSettings). Its plan items (ruling 46) came later still: a
+  // valid setting without them keeps them unwritten and reads as 'produced'.
   const autoPlan = validAutoPlanSettings(settings.autoPlan)
-    ? { price: settings.autoPlan.price, kinds: [...settings.autoPlan.kinds] } : null;
+    ? { price: settings.autoPlan.price, kinds: [...settings.autoPlan.kinds],
+      ...(settings.autoPlan.items !== undefined && { items: settings.autoPlan.items }) } : null;
   const accountSeed = Object.hasOwn(world, 'accountSeed') ? world.accountSeed : null;
   valid(accountSeed === null || typeof accountSeed === 'string' && seedPattern.test(accountSeed), 'accountSeed');
   const affinityWorld = { managers: { roles: Object.fromEntries(['estate', 'merchant', 'warehouse'].map((id) => {

@@ -151,12 +151,26 @@ export function introductionKey(page) {
   return introductionKeys[page] ?? null;
 }
 
+const lineDetailWorkshops = new Set(['processing', 'refining']);
+
+// A line detail's banner speaks of the line it shows, so these entries name no slot number
+// (help.lineDetail.*): facility roles have the empty-line hint, workshop roles the missing and idle hints.
+function lineDetailCopy(role, gender, type, details) {
+  if (role === 'robot') {
+    return ['empty', 'missing', 'idle'].includes(type) ? t('help.lineDetail.robot.' + type, details) : null;
+  }
+  if (type === 'empty') return contextRoles.has(role) ? t('help.lineDetail.context.' + role + '.' + gender, details) : null;
+  if (type !== 'missing' && type !== 'idle') return null;
+  return lineDetailWorkshops.has(role) ? t('help.lineDetail.' + role + '.' + gender + '.' + type, details) : null;
+}
+
 export function contextHelpCopy(role, gender, type, details) {
   const speaker = helpVoice({ role, gender });
   if (type === 'introduction') {
     const key = introductionKey(details.page);
     return key ? t('help.introductions.' + (role === 'robot' ? 'robot' : speaker.gender) + '.' + key) : null;
   }
+  if (details.lineDetail) return lineDetailCopy(role, speaker.gender, type, details);
   if (role === 'robot') return productionTypes.robot.includes(type) ? productionLine('robot', speaker.gender, type, details) : null;
   if (type === 'missing' || type === 'idle') return productionHelpCopy(speaker, type, details);
   // The remaining page hint for these roles is the empty-slot line.

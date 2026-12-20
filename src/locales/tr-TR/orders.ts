@@ -263,9 +263,9 @@ export default {
   help: {
     standardTime: {
       // 用途：「标准完成时间」行「？」由订单管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Bütün atölye tezgâhlarını bu mamule ayırırsan ve malzemen yeterse sipariş bu sürede hazır olur. Bu süreye yetişmek için malzemeyi önceden ayır.',
+      female: 'Hıh, tüm atölye bunu yapsa ve malzeme tam olsa bu kadar sürer işte. Malzeme buna dâhil değil, önceden ayır!',
       // 用途：同上（男）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Standart bitiş, tüm atölye tezgâhları bu mamule ayrıldığında gereken süredir. Malzeme hazırlığı süreye dâhil değildir. Yeterli stok bulundur.',
+      male: 'Tüm atölye tezgâhları buna çalışırsa teslim bu kadar sürer. Malzeme hazırlığı ayrı, o yüzden baştan biraz pay bırak.',
     },
   },
 };

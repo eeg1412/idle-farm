@@ -145,9 +145,9 @@ export default {
       hint: "Workshops use only the excess; sales and orders use all.",
       help: {
         // 用途：留存数量弹窗「？」由当前页面管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
-        female: "Say you keep 100 Wheat: the mill only grinds the extra, and those 100 stay for selling or orders. Set 0 to keep none.",
+        female: "Say you keep 100 Wheat—workshops only touch the extra, leaving those 100 for sales or orders. Set 0 to keep none.",
         // 用途：同上（男）｜上限：每行全角 17／半角 32，最多 4 行
-        male: "With Keep in Stock set, workshops only use the excess. Keep 100 Wheat and those 100 stay for sale or orders. 0 keeps none.",
+        male: "Oh, if you keep 100 Wheat, workshops only use the extra—the rest stays safe for sales or orders. Just set 0 to keep none.",
       },
       // 用途：留存数量弹窗行名（行名区约 140px，16px 字）｜上限：全角 8／半角 15
       inventory: "Current Stock",

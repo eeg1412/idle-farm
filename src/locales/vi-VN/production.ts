@@ -275,6 +275,8 @@ export default {
     priceBase: 'Giá gốc',
     // 用途：价格口径单选「按行情」（同上）｜上限：全角 7／半角 13
     priceMarket: 'Giá thị trường',
+    // 用途：物品范围开关，打开时排产也可安排本轮未生产过的已研发物品（开关行文字区约 232px＝面板 284px 减开关 52px，15px 字，单行）｜上限：全角 15／半角 28
+    includeUnproduced: 'Gồm cả vật phẩm chưa làm',
     // 用途：范围小标题（小标题行宽约 284px，15px 字）｜上限：全角 18／半角 34
     scope: 'Phạm vi',
     // 用途：范围类别按钮下方的可调产线条数，count 为该类条数（六键分两行，每键约 88px，13px 字）｜上限：全角 6／半角 12
@@ -425,9 +427,9 @@ export default {
     priority: 'Chia nguyên liệu',
     priorityHelp: {
       // 用途：「原料分配」行「？」由该工位所属类型（料坊／工房）管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Tranh nguyên liệu thì ô ưu tiên lấy trước, rồi ô đơn hàng, sau cùng ô khác. Thiếu bột mì thì ô bánh mì ưu tiên trước.',
+      female: 'Tranh nguyên liệu thì ô ưu tiên lấy trước, kế đến ô đơn hàng rồi ô khác nhé. Thiếu bột mì thì ô bánh mì đã đặt ưu tiên được lấy trước, đủ đồ thì khỏi lo!',
       // 用途：同上（男）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Ô dùng chung nguyên liệu theo thứ tự: ô ưu tiên, ô đơn hàng, rồi ô khác. Thiếu bột mì thì ô bánh mì ưu tiên trước.',
+      male: 'Các ô dùng chung nguyên liệu thì ô ưu tiên nhận trước, rồi đến ô đơn hàng và các ô khác nhé. Thiếu bột mì thì ô bánh mì đã đặt ưu tiên được cấp trước, đủ đồ cứ yên tâm.',
     },
     // 用途：原料分配值「优先」，也用作工位卡标签徽章（15px）｜上限：全角 4／半角 10
     priorityHigh: 'Ưu tiên',

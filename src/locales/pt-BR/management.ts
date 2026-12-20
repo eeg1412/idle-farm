@@ -145,9 +145,9 @@ export default {
       hint: 'Oficinas só usam o excedente; venda e pedidos sem limite.',
       help: {
         // 用途：留存数量弹窗「？」由当前页面管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
-        female: 'Se guardar 100 de trigo, o moinho só mói o resto, e esses 100 ficam pra vender ou entregar. Com 0, nada fica guardado.',
+        female: 'Tipo: guardou 100 de trigo, as oficinas só usam o que passar e esses ficam pra vender ou entregar. Não quer guardar? Bota 0!',
         // 用途：同上（男）｜上限：每行全角 17／半角 32，最多 4 行
-        male: 'Com estoque mínimo, as oficinas só usam o excedente. Com 100 de trigo, esses 100 ficam para venda ou pedidos. 0 = nada.',
+        male: 'Olha, as oficinas só usam o que passar desse mínimo, viu? Tipo 100 de trigo pra vender ou entregar. Em 0, não guarda nada.',
       },
       // 用途：留存数量弹窗行名（行名区约 140px，16px 字）｜上限：全角 8／半角 15
       inventory: 'Estoque atual',

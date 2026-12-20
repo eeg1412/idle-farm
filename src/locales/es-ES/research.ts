@@ -68,9 +68,9 @@ export default {
   quality: {
     fixedUnlockHelp: {
       // 用途：研究页解锁概率旁「？」由研发管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
-      female: '¡Mira mis notas! Cada tirada te da una receta básica hasta tenerlas todas. ¡Luego ya es cuestión de suerte!',
+      female: '¡Uy, mira mis notas! Hasta reunir las recetas básicas, cada tirada te da una fija. ¡Luego ya es cuestión de suerte!',
       // 用途：研究页解锁概率旁「？」由研发管理员（男）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Lo he comprobado. Una receta básica por tirada hasta reunirlas todas. Después depende del azar.',
+      male: 'Mmm, lo he comprobado bien. Hasta completar las básicas, cada tirada da una fija; después ya depende de la probabilidad.',
     },
     // 用途：研究结果弹窗标题（18px，宽约 220px）｜上限：全角 12／半角 22
     resultTitle: 'Resultado',

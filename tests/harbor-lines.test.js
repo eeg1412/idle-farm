@@ -54,7 +54,7 @@ function fixture(t, id, duration = data.items[id].durationMs) {
 
 const signPositions = [
   ['C01', 1.5, 3], ['L01', 1.5, 3], ['F01', 1.5, 3],
-  ['M01', -2.5, -1], ['I01', -.5, 2], ['P02', -.5, 2],
+  ['M01', -2.5, 1], ['I01', -.5, 2], ['P02', -.5, 2],
 ]
 
 for (const [id, x, z] of signPositions) {
@@ -160,6 +160,17 @@ function mineWheel(model) {
   return wheel
 }
 
+test('mine hoist sits behind the entrance and the work lamp stays centered in front of the lintel', t => {
+  for (const [recipe, preview] of [[null, false], ['M01', false], ['M01', true]]) {
+    const model = lineModel(data.items.M01.kind, recipe, preview)
+    t.after(() => model.dispose())
+    assert.ok(Math.abs(mineWheel(model).position.z + .3) < 1e-6)
+    const lamp = model.root.userData.workLamp.local
+    assert.equal(lamp.x, 0)
+    assert.ok(lamp.z > 2.5 && lamp.z < 3.5)
+  }
+})
+
 test('an unassigned mine has no ore icons and its hoist stays still', t => {
   const model = lineModel(data.items.M01.kind, null)
   t.after(() => model.dispose())
@@ -224,6 +235,7 @@ for (const duration of [data.items.M01.durationMs, 800]) {
     assert.ok(body.userData.motionFade > 0 && body.userData.motionFade < 1)
     assert.deepEqual(cartIcons(duration / 2), [])
     assert.equal(body.visible, false)
+    assert.ok(Math.abs(cart.position.z + 1.46) < 1e-6)
     // The scaled trip can put the start of the return between game-clock milliseconds.
     assert.deepEqual(cartIcons(Math.ceil(outbound)), [])
     const offset = cargo.position.clone()

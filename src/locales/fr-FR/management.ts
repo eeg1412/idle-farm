@@ -146,9 +146,9 @@ export default {
       hint: "Seul le surplus part en atelier ; vente et livraison libres.",
       help: {
         // 用途：留存数量弹窗「？」由当前页面管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
-        female: "Garde 100 Blé : le moulin ne moud que le surplus, et ces 100 restent pour la vente ou les commandes. À 0, rien n’est gardé.",
+        female: "Tiens, avec 100 Blé gardés, les Ateliers ne touchent qu’au surplus, et tu vends ou livres le reste. À 0, tu ne gardes rien !",
         // 用途：同上（男）｜上限：每行全角 17／半角 32，最多 4 行
-        male: "Avec un stock minimum, les ateliers ne prennent que le surplus. 100 Blé gardés restent pour vente ou commandes. 0 = aucun.",
+        male: "Tu vois, les Ateliers ne prennent que le surplus. Garde 100 Blé pour vendre ou livrer, et mets 0 si tu ne veux rien réserver.",
       },
       // 用途：留存数量弹窗行名（行名区约 140px，16px 字）｜上限：全角 8／半角 15
       inventory: "Stock actuel",

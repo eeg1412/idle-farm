@@ -6,7 +6,7 @@ import { attachCrop } from './crops/transition'
 import { furrows, lastRootX, paddyDepth, paddyMudY, paddyWaterY, treeRoots, type BedShape } from './crops/parts'
 
 // Fruit trees and tropical trees share one root square, so one orchard layout.
-// Index 11 (a former second orchard pattern) stays unused in the lamp shadow cache.
+// The second parking bay now uses the former orchard shadow slot at index 11.
 const orchard = 10, paddy = 12
 export function fieldLayout(id: string | null): number {
   if (!id) return 1

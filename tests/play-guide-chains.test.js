@@ -135,7 +135,7 @@ test('lesson production with a null slot buys first', () => {
   assert.deepEqual(marks(field), ['choice.C01', 'choice.filter.all', 'slot.C.0.assign']);
 });
 
-// An empty line's details have no assignment button, so neither lessons nor tasks lead into them.
+// Lessons and tasks use the empty card or tile's direct assignment shortcut even when details also offer it.
 const emptyLineCases = [
   { kind: 'C', lesson: 'field', task: 'firstHarvest', page: '田地' },
   { kind: 'L', lesson: 'livestock', task: 'collectLivestock', page: '畜牧' },

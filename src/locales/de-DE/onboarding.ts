@@ -6,15 +6,15 @@ export default {
   intro: {
     // 用途：新庄园开场白，逐句点按推进（头顶气泡）｜上限：每句每行全角 17／半角 32，最多 4 行
     female: [
-      'Willkommen auf dem Gut! Ich bin Lufi von der Aufgabenleitung. Schön, dass du da bist.',
-      'Hier baust du Pflanzen an, verarbeitest die Ernte und stellst Waren her. Mit Verkäufen und Aufträgen verdienst du Gold für den Ausbau.',
-      'Alles, was ansteht, hängt am Brett mit dem Holzschild 「Aufgaben」. Schau zuerst dort nach!',
+      'Willkommen auf dem Gut! Ich bin Lufi von der Aufgabenleitung – schön, dass wir das jetzt zusammen anpacken!',
+      'Das hast du schnell raus: anbauen, verarbeiten, Waren fertigen, verkaufen oder liefern – und vom Gold bauen wir aus.',
+      'Alles Wichtige hab ich dir ans Brett mit dem Schild 「Aufgaben」 gehängt. Komm, schauen wir doch mal rüber!',
     ],
     // 用途：同上（男声）｜上限：每句每行全角 17／半角 32，最多 4 行
     male: [
-      'Willkommen. Ich bin Vino und für die Aufgaben auf dem Gut zuständig.',
-      'Der Ablauf lautet: anbauen, verarbeiten, Waren fertigen, verkaufen oder Aufträge liefern und vom Erlös ausbauen.',
-      'Die Aufgaben hängen am Brett mit dem Schild 「Aufgaben」. Prüfe sie zuerst dort.',
+      'Willkommen auf dem Gut, ich bin Vino von der Aufgabenleitung. Bei allem, was ansteht, helfe ich dir gern weiter.',
+      'Eigentlich ist das Prinzip ganz einfach: erst anbauen und verarbeiten, dann Waren verkaufen oder liefern und ausbauen.',
+      'Die Aufgaben hab ich dir schon ordentlich ans Brett 「Aufgaben」 gehängt. Wirf doch am besten zuerst einen Blick drauf.',
     ],
   },
   robotIntro: {
@@ -33,288 +33,288 @@ export default {
   taskPage: {
     // 用途：首次进入任务页的介绍，逐句点按推进（头顶气泡）｜上限：每句每行全角 17／半角 32，最多 4 行
     female: [
-      'Hier stehen deine Aufgaben. Die Einstiegsaufgaben kommen der Reihe nach, mit einer Belohnung für jede.',
-      'Schaltflächen wie 「Felder öffnen」 bringen dich direkt hin. Bei Fragen tipp einfach auf 「？」.',
-      'Fangen wir mit der ersten Aufgabe an!',
+      'Schau mal, hier ist deine Aufgabenliste! Mach die Einstiegsaufgaben ganz in Ruhe der Reihe nach – für jede gibt’s was.',
+      'Mit Knöpfen wie 「Felder öffnen」 landest du direkt dort. Und wenn mal was unklar ist, tipp einfach auf 「？」!',
+      'Na los, packen wir doch gleich die erste Aufgabe an!',
     ],
     // 用途：同上（男声）｜上限：每句每行全角 17／半角 32，最多 4 行
     male: [
-      'Dies ist die Aufgabenliste. Schließe die Einstiegsaufgaben der Reihe nach ab. Für jede gibt es eine Belohnung.',
-      'Schaltflächen wie 「Felder öffnen」 führen zum Einsatzort. Bei Fragen tippe auf 「？」.',
-      'Beginne mit der ersten Aufgabe.',
+      'So, das ist unsere Aufgabenliste. Ich hab die Einstiegsaufgaben schön der Reihe nach sortiert – jede bringt dir eine Belohnung.',
+      'Über Knöpfe wie 「Felder öffnen」 kommst du direkt hin. Falls du mal unsicher bist, tipp einfach auf 「？」 und frag mich.',
+      'Fangen wir doch direkt mit der ersten Aufgabe an, ja?',
     ],
   },
   // 各任务卡「？」讲解，键为任务 ID；均显示在头顶气泡｜上限：每行全角 17／半角 32，最多 4 行
   tasks: {
     orderPlan: {
       // 用途：支线任务 orderPlan「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Der Auftragsplan reserviert Linien für einen Auftrag. Nimm ihn an und tippe auf 「Auftragsplan」.",
+      female: "Damit arbeiten Linien gezielt für deinen Auftrag – einfach annehmen und auf 「Auftragsplan」 tippen!",
       // 用途：支线任务 orderPlan「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Linien nur für diesen Auftrag? Nimm ihn an und tippe auf 「Auftragsplan」.",
+      male: "So produzieren deine Linien gezielt für diesen Auftrag: einfach annehmen und 「Auftragsplan」 wählen.",
     },
     firstChallenge: {
       // 用途：支线任务 firstChallenge「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Herausforderungen verlangen neue Produkte. Sie zahlen gut und bringen beim ersten Erfolg Zeitkapseln.",
+      female: "Herausforderungen verlangen ganz neue Waren – die zahlen super und bringen beim ersten Mal Zeitkapseln!",
       // 用途：支线任务 firstChallenge「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Neue Ware, hoher Lohn. Beim ersten Erfolg einer Herausforderung gibt’s auch Zeitkapseln.",
+      male: "Hier sind neue Waren gefragt. Das lohnt sich richtig – beim ersten Mal gibt’s sogar Zeitkapseln dazu.",
     },
     firstExpedition: {
       // 用途：支线任务 firstExpedition「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Handelszüge bringen Lagerware in die Ferne und kehren mit Goldmünzen und Forschungspunkten zurück.",
+      female: "Bei Handelszügen schickst du Lagerware in die Ferne – zurück kommen Goldmünzen und Forschungspunkte!",
       // 用途：支线任务 firstExpedition「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Lade Waren für den Fernhandel. Zurück kommen Goldmünzen und Forschungspunkte.",
+      male: "Du lädst Lagerware auf und schickst sie fort – bei der Rückkehr warten Goldmünzen und Forschungspunkte.",
     },
     merchantTrade: {
       // 用途：支线任务 merchantTrade「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Der Wanderhändler bietet Raritäten und kauft dir Waren ab. Handle mit ihm, sobald er öffnet.",
+      female: "Der Wanderhändler hat echte Schätze und kauft dir auch was ab. Schau doch mal vorbei, sobald er öffnet!",
       // 用途：支线任务 merchantTrade「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Der Wanderhändler kauft und verkauft. Erfülle die Bedingungen und handle einmal.",
+      male: "Beim Wanderhändler kannst du Raritäten kaufen und eigene Ware loswerden – probier’s aus, sobald er öffnet.",
     },
     marketSale: {
       // 用途：支线任务 marketSale「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Die Lagerpreise ändern sich täglich. Waren mit gestiegenem Preis bringen mehr ein.",
+      female: "Die Marktpreise ändern sich ja jeden Tag – verkauf einfach was mit steigendem Preis, dann bleibt mehr hängen!",
       // 用途：支线任务 marketSale「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Jeden Tag steigen einige Preise. Verkaufe diese Waren für mehr Gewinn.",
+      male: "Die Lagerpreise schwanken täglich. Achte auf steigende Waren – die zu verkaufen lohnt sich am meisten.",
     },
     firstGift: {
       // 用途：支线任务 firstGift「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Geschenke erhöhen die Sympathie. Je höher sie ist, desto mehr hilft dir die Figur.",
+      female: "Kleine Geschenke heben doch immer die Sympathie! Je besser ihr euch versteht, desto mehr helfen dir alle.",
       // 用途：支线任务 firstGift「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Schenke etwas für mehr Sympathie. Mehr Sympathie bringt mehr Hilfe.",
+      male: "Mit Geschenken steigt die Sympathie. Und je enger der Kontakt, desto stärker unterstützen dich alle im Alltag.",
     },
     firstReturnGift: {
       // 用途：支线任务 firstReturnGift「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Am Tag nach dem Geschenk kommt eine Gegengabe. Bei 300 Sympathiepunkten am Schenktag gibt es auch Zeitkapseln.",
+      female: "Wer heute beschenkt wird, bringt morgen eine Gegengabe. Gewinnst du bei der Person heute mindestens 300 Sympathiepunkte, gibt’s Zeitkapseln dazu!",
       // 用途：支线任务 firstReturnGift「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Morgen kommt die Gegengabe. Erhöhe die Sympathie heute um 300, dann gibt’s auch Zeitkapseln.",
+      male: "Wer heute ein Geschenk bekommt, bringt morgen eine Gegengabe. Steigt die Sympathie der Person heute um mindestens 300 Punkte, sind Zeitkapseln dabei.",
     },
     firstCapsule: {
       // 用途：支线任务 firstCapsule「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Zeitkapseln spulen alle Anlagen eines Typs vor. Die Waren kommen wie immer ins Lager.",
+      female: "Mit Zeitkapseln spulst du gleich eine ganze Anlagenart vor – spart Zeit, und die Ernte landet ganz normal im Lager!",
       // 用途：支线任务 firstCapsule「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Kapseln beschleunigen einen ganzen Anlagentyp. Die Waren landen normal im Lager.",
+      male: "Zeitkapseln beschleunigen alle Anlagen eines Typs auf einmal. Die Erträge landen ganz regulär im Lager.",
     },
     firstSurprise: {
       // 用途：支线任务 firstSurprise「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Auf der Karte schweben manchmal Ballonkisten mit kleinen Geschenken vorbei.",
+      female: "Über die Karte schweben ab und zu Ballonkisten – tipp sie ruhig an, da stecken nette Kleinigkeiten drin!",
       // 用途：支线任务 firstSurprise「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Ab und zu fliegen Ballonkisten über die Karte. Da ist was Kleines drin.",
+      male: "Ab und an treiben Ballonkisten über die Karte. Tipp sie einfach im Vorbeigehen an – drin wartet ein kleines Geschenk.",
     },
     firstHarvest: {
       // 用途：任务 firstHarvest 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Alles beginnt auf dem Feld. Ernte eine Charge Weizen, damit wir etwas zum Verarbeiten haben.',
+      female: 'Aller Anfang ist auf dem Feld! Holen wir erst mal eine Ladung Weizen rein, damit später genug Material da ist.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Erste Aufgabe: Ernte eine Charge Weizen als Ausgangsstoff für die weitere Verarbeitung.',
+      male: 'Fangen wir ganz von vorn an: Ernte zuerst eine Charge Weizen – den brauchen wir später für vieles noch.',
     },
     firstFlour: {
       // 用途：任务 firstFlour 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Aus Weizen wird Mehl, und schon ist er mehr wert. Das ist der erste Schritt in der Verarbeitung.',
+      female: 'Mahlst du den Weizen zu Mehl, ist er gleich viel mehr wert! Das ist dein erster echter Schritt in der Verarbeitung.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Verarbeite Weizen zu Mehl. Die Verarbeitung erhöht den Rohstoffwert. Dies ist der erste Verarbeitungsschritt.',
+      male: 'Als Nächstes mahlen wir Weizen zu Mehl. Durch Verarbeitung steigt der Wert – das ist der erste Schritt.',
     },
     breadRecipe: {
       // 用途：任务 breadRecipe 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Mit dem Mehl geht es weiter. Einmal mit Forschungspunkten forschen, dann kennst du das Landbrotrezept und es kann ans Backen gehen.',
+      female: 'Aus Mehl lässt sich noch mehr machen! Einmal forschen, dann kennst du das Landbrotrezept und kannst losbacken.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Aus Mehl werden Waren. Einmal mit Forschungspunkten forschen schaltet das Landbrotrezept frei. Die Fertigung folgt danach.',
+      male: 'Mit Mehl können wir schon Waren herstellen. Forsche einmal für das Landbrotrezept, dann geht’s ans Backen.',
     },
     firstBread: {
       // 用途：任务 firstBread 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Back in der Fertigung aus Mehl ein Landbrot. Das kannst du gut verkaufen. Danach kennst du den ganzen Ablauf.',
+      female: 'Ab in die Fertigung und aus Mehl ein Landbrot backen! Hast du die Kette einmal durch, läuft’s wie von selbst.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Fertige aus Mehl ein Landbrot. Damit durchläufst du die ganze Kette vom Rohstoff zur Ware.',
+      male: 'Back in der Fertigung aus dem Mehl ein Landbrot. Vom Feld bis zur Ware – einmal durchlaufen, und alles sitzt.',
     },
     firstOrder: {
       // 用途：任务 firstOrder 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Menge und Vergütung stehen schon fest. Such dir einen Auftrag aus, nimm ihn an und liefere die volle Menge.',
+      female: 'Menge und Lohn stehen bei jedem Auftrag fest. Such dir einfach einen passenden aus, liefere komplett und kassier ab!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Menge und Vergütung gelten ab Auftragserstellung. Nimm den Auftrag an und liefere die geforderte Menge.',
+      male: 'Übrigens: Menge und Vergütung stehen ab Erstellung fest. Such dir einen guten Auftrag aus und liefere pünktlich ab.',
     },
     firstSale: {
       // 用途：任务 firstSale 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Erst beim Verkauf wird aus den Waren Gold. Damit finanzierst du Ausbau und Verbesserungen.',
+      female: 'Vom Horten allein wird die Kasse ja nicht voll! Verkauf ruhig was – mit Gold laufen Ausbau und Verbesserungen rund.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Verkäufe bringen Goldmünzen. Das ist das Kapital für Ausbau und Verbesserungen.',
+      male: 'Erst durch Verkäufe kommen Goldmünzen rein – und genau das Kapital brauchen wir für Ausbau und Verbesserungen.',
     },
     firstPlot: {
       // 用途：任务 firstPlot 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Ein weiteres Feld bringt mehr Ernte. Später brauchst du immer mehr Rohstoffe. Am besten sorgst du jetzt schon vor.',
+      female: 'Ein Feld mehr bringt doch gleich viel mehr Ernte! Später brauchen wir dauernd Material – hol dir ruhig jetzt eins dazu.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Ein weiteres Feld steigert den Rohstoffertrag. Der Materialbedarf wird weiter wachsen.',
+      male: 'Mit einem weiteren Feld wächst dein Rohstoffertrag. Der Bedarf steigt bald spürbar – da sorgen wir besser früh vor.',
     },
     firstUpgrade: {
       // 用途：任务 firstUpgrade 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Auf einem ausgebauten Feld erntest du mehr je Charge. Das lohnt sich genauso wie ein weiteres Feld.',
+      female: 'Baust du ein Feld aus, wirft jede Charge deutlich mehr ab! Lohnt sich neben neuen Feldern richtig.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Ein Feldausbau erhöht den Ertrag je Charge. Das ergänzt den Kauf weiterer Felder.',
+      male: 'Ein Feldausbau erhöht die Ernte je Charge. Zusammen mit neuen Feldern ist das eine starke Kombination.',
     },
     firstSeed: {
       // 用途：任务 firstSeed 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Mit Weizen allein kommst du nicht weit. Forsche noch einmal und schalte Zuckerrohr frei, dann hast du einen weiteren Rohstoff.',
+      female: 'Nur mit Weizen kommen wir ja nicht weit! Forsche noch einmal für Zuckerrohr, dann hast du gleich mehr Auswahl.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Bisher ist nur Weizen verfügbar. Noch einmal forschen schaltet Zuckerrohr als weiteren Rohstoff frei.',
+      male: 'Bisher haben wir nur Weizen im Angebot. Forsche noch einmal für Zuckerrohr, dann kommt ein neuer Rohstoff dazu.',
     },
     firstSwitch: {
       // 用途：任务 firstSwitch 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Jetzt ist Zuckerrohr verfügbar. Pflanz es auf einem Feld an. Aus mehr Rohstoffen werden mehr Waren.',
+      female: 'Zuckerrohr ist da – also schnell ein Feld damit einsäen! Mehr Rohstoffe heißen schließlich auch mehr Waren.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Zuckerrohr ist freigeschaltet und muss noch angebaut werden. Die zusätzliche Kultur erweitert das Warenangebot.',
+      male: 'Zuckerrohr ist freigeschaltet, jetzt muss es nur noch aufs Feld. Mit jedem Rohstoff wächst dein Warenangebot.',
     },
     reserveStock: {
       // 用途：任务 reserveStock 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Leg einen Mindestbestand fest, dann bleiben die Artikel beim automatischen Start in Verarbeitung und Fertigung im Lager. So wird zum Beispiel aus deinem Weizen nicht alles zu Mehl.',
+      female: 'Mit einem Mindestbestand lassen Werkstätten deine Reserve in Ruhe – so wird nicht gleich dein ganzer Weizen vermahlen!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Der Mindestbestand bleibt beim automatischen Chargenstart in Verarbeitung und Fertigung im Lager. Mit einem Mindestbestand für Weizen wird nur ein Teil gemahlen.',
+      male: 'Legst du einen Mindestbestand fest, greifen Werkstätten ihn beim Start nicht an. So bleibt immer etwas Weizen übrig.',
     },
     addProcessor: {
       // 用途：任务 addProcessor 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'An jedem Verarbeitungsplatz läuft nur eine Charge. Mit einem weiteren können zwei Chargen gleichzeitig laufen.',
+      female: 'Ein Verarbeitungsplatz schafft ja nur eine Charge auf einmal. Mit einem zweiten läuft’s gleich doppelt so flüssig!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Ein Verarbeitungsplatz bearbeitet je eine Charge. Zwei Plätze ermöglichen parallele Verarbeitung.',
+      male: 'Ein Platz bearbeitet immer nur eine Charge. Mit zwei Plätzen kannst du parallel verarbeiten – das entspannt die Planung.',
     },
     addRefinery: {
       // 用途：任务 addRefinery 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Auch in der Fertigung kannst du mit einem weiteren Platz zwei Waren gleichzeitig herstellen.',
+      female: 'In der Fertigung ist’s genauso: Mit einem zweiten Platz laufen zwei Waren parallel und der Nachschub klemmt nicht mehr!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Zwei Fertigungsplätze ermöglichen die gleichzeitige Herstellung zweier Waren.',
+      male: 'Bei der Fertigung gilt dasselbe: Zwei Plätze fertigen zwei Waren gleichzeitig – das bringt ordentlich Tempo rein.',
     },
     stationUpgrade: {
       // 用途：任务 stationUpgrade 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Mit dem Ausbau steigen Einsatz und Ertrag. Das merkst du ab der nächsten Charge.',
+      female: 'Baust du einen Platz aus, steigen Einsatz und Ertrag zusammen. Denk nur dran: Das gilt erst ab der nächsten Charge!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Der Ausbau erhöht Materialeinsatz und Ertrag ab der nächsten Charge.',
+      male: 'Nach dem Ausbau steigen Materialeinsatz und Ertrag zugleich – allerdings erst ab der nächsten Charge, also behalt’s im Blick.',
     },
     recipeTrio: {
       // 用途：任务 recipeTrio 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Mit mehreren Rezepten bist du flexibler. Forsche ein paar Mal und sammle nach und nach drei Warenrezepte.',
+      female: 'Mit mehr Rezepten musst du nicht immer dasselbe fertigen. Forsche ruhig ab und zu, bis wir drei zusammenhaben!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Erforsche insgesamt drei Warenrezepte. Mehr Auswahl vereinfacht die Produktionsplanung.',
+      male: 'Sammeln wir über die Forschung erst mal drei Warenrezepte. Mehr Auswahl gibt uns bei der Planung deutlich mehr Spielraum.',
     },
     fieldLevel10: {
       // 用途：任务 fieldLevel10 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Auf Stufe zehn erntest du je Feldcharge viel mehr. Dann haben Verarbeitung und Fertigung Material im Überfluss.',
+      female: 'Auf Stufe zehn wirft ein Feld schon richtig ordentlich was ab! Dann atmen Verarbeitung und Fertigung erst mal auf.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Baue ein Feld auf Stufe zehn aus. Der höhere Chargenertrag verbessert die Materialversorgung.',
+      male: 'Bring doch mal ein Feld auf Stufe zehn. Der Ertrag macht einen großen Sprung und entlastet deine Werkstätten spürbar.',
     },
     codex20: {
       // 用途：任务 codex20 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Im Katalog stehen deine freigeschalteten Artikel. Sammle zwanzig, dann hast du viel mehr Möglichkeiten.',
+      female: 'Im Katalog landet alles, was du freischaltest. Hast du erst mal zwanzig beisammen, stehen dir so viele Wege offen!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Der Katalog zählt freigeschaltete Artikel. Ziel sind zwanzig verschiedene Artikel.',
+      male: 'Der Katalog merkt sich jeden freigeschalteten Artikel. Ab zwanzig Einträgen wird dein Sortiment richtig vielseitig.',
     },
     livestockIntro: {
       // 用途：任务 livestockIntro 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Auf dem Gut kannst du auch Tiere halten. Bau dazu erst mal einen Stall.',
+      female: 'Neben den Feldern können wir ja auch Tiere halten! Bau erst mal einen Stall, dann legen wir mit der Tierhaltung los.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Tierhaltung liefert weitere Rohstoffe. Baue den ersten Stall.',
+      male: 'Die Tierhaltung eröffnet uns ganz neue Rohstoffe. Lass uns erst mal den ersten Stall bauen, damit es losgehen kann.',
     },
     collectLivestock: {
       // 用途：任务 collectLivestock 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Der Stall steht. Warte, bis sein erstes Erzeugnis im Lager ankommt. Erst dann zählt es.',
+      female: 'Der Stall steht ja schon – jetzt hol dir das erste Erzeugnis rein! Denk dran, es zählt erst, wenn’s im Lager liegt.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Der erste Stallertrag muss im Lager ankommen.',
+      male: 'Jetzt muss der Stall nur noch anlaufen. Sobald das erste Erzeugnis im Lager ankommt, ist die Aufgabe erledigt.',
     },
     buildLivestock: {
       // 用途：任务 buildLivestock 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'In jedem Stall lebt nur eine Tierart. Bau einen zweiten Stall für weitere tierische Rohstoffe.',
+      female: 'In einen Stall passt ja immer nur eine Tierart. Bau einfach noch einen dazu, dann gibt’s gleich mehr tierische Rohstoffe!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Ein Stall beherbergt je eine Tierart. Ein zweiter Stall erweitert Menge und Auswahl.',
+      male: 'Pro Stall lässt sich nur eine Tierart halten. Mit einem zweiten Stall wachsen Menge und Auswahl gleichzeitig.',
     },
     livestockUpgrade: {
       // 用途：任务 livestockUpgrade 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Beim Stall ist es wie beim Feld: Je höher die Stufe, desto mehr Ertrag. Probier erst mal Stufe fünf.',
+      female: 'Beim Stall läuft’s wie beim Feld: höhere Stufe, mehr Ertrag je Charge. Probier doch erst mal Stufe fünf aus!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Höhere Stallstufen erhöhen den Chargenertrag. Ziel ist Stufe fünf.',
+      male: 'Genau wie bei Feldern bringt jede Stallstufe mehr Ertrag. Peilen wir doch erst mal ganz entspannt Stufe fünf an.',
     },
     firstLivestockProcessing: {
       // 用途：任务 firstLivestockProcessing 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Verarbeitet sind Tierprodukte mehr wert. Stell in der Verarbeitung ein Zwischenprodukt her.',
+      female: 'Roh sind Tierprodukte halb so spannend – verarbeitet bringen sie viel mehr! Stell doch mal eins in der Verarbeitung her.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Verarbeite ein tierisches Rohprodukt zu einem Zwischenprodukt.',
+      male: 'Tierische Rohstoffe bringen verarbeitet deutlich mehr ein. Stell am besten gleich mal ein Zwischenprodukt her.',
     },
     fishIntro: {
       // 用途：任务 fishIntro 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Auch aus dem Wasser lässt sich etwas ernten. Bau einen Fischteich und fang mit der Fischzucht an.',
+      female: 'Nicht nur an Land, auch im Wasser wartet fette Beute! Bau einen Fischteich, dann kommt Leben in die Fischzucht.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Fischzucht liefert weitere Rohstoffe. Baue den ersten Fischteich.',
+      male: 'Auch die Fischzucht ist eine wichtige Rohstoffquelle. Lass uns den ersten Teich anlegen und diesen Zweig starten.',
     },
     collectFish: {
       // 用途：任务 collectFish 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Der Teich ist fertig. Warte, bis der erste Fisch im Lager ankommt.',
+      female: 'Der Teich ist startklar! Hab ein bisschen Geduld und hol dir den ersten Fisch frisch ins Lager.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Der erste Fisch aus dem Teich muss im Lager ankommen.',
+      male: 'Der Fischteich steht bereit – jetzt heißt es kurz warten, bis der erste Fisch im Lager landet, dann ist’s geschafft.',
     },
     buildFish: {
       // 用途：任务 buildFish 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Mit einem weiteren Fischteich kannst du mehr Fische und mehr Arten züchten.',
+      female: 'Gönn dir doch noch einen zweiten Fischteich – dann hast du gleich mehr Ertrag und mehr Fischarten am Start!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Ein zweiter Fischteich erweitert Ertrag und Artenauswahl.',
+      male: 'Mit einem zweiten Fischteich bist du viel flexibler – sowohl beim Ertrag als auch bei den Fischarten.',
     },
     fishUpgrade: {
       // 用途：任务 fishUpgrade 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Auch der Fischteich bringt auf höheren Stufen mehr ein. Versuch es erst mal mit Stufe fünf.',
+      female: 'Auch beim Fischteich lohnt sich jeder Ausbau! Komm, wir bringen ihn erst mal auf Stufe fünf.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Höhere Teichstufen erhöhen den Chargenertrag. Ziel ist Stufe fünf.',
+      male: 'Höhere Teichstufen bringen natürlich auch mehr Ertrag je Charge. Bringen wir ihn erst mal solide auf Stufe fünf.',
     },
     firstFishProcessing: {
       // 用途：任务 firstFishProcessing 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Aus Fisch kannst du in der Verarbeitung etwas Wertvolleres machen. Probier es mit einer Portion.',
+      female: 'In der Verarbeitung wird aus Fisch gleich was viel Wertvolleres! Probier’s doch mal mit einer Portion.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Verarbeite einen Fischrohstoff zu einem Zwischenprodukt.',
+      male: 'Auch Fischrohstoffe gewinnen durch Verarbeitung an Wert. Stell in der Verarbeitung erst mal eine Portion her.',
     },
     miningIntro: {
       // 用途：任务 miningIntro 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Unter der Erde warten Schätze. Bau ein Bergwerk, damit du an mineralische Rohstoffe kommst.',
+      female: 'Hey, unter der Erde schlummern echte Schätze! Bau ein Bergwerk, dann hast du auch mineralische Rohstoffe sicher.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Der Bergbau ist der vierte Rohstoffzweig. Baue das erste Bergwerk.',
+      male: 'Der Bergbau ist unser vierter Rohstoffzweig. Lass uns das erste Bergwerk bauen, dann decken wir auch das ab.',
     },
     collectMining: {
       // 用途：任务 collectMining 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Das Bergwerk steht. Warte, bis die erste Ladung aus der Grube im Lager angekommen ist.',
+      female: 'Das Bergwerk steht schon! Jetzt warte einfach, bis die erste Lore Erze sicher im Lager landet.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Der erste Ertrag aus dem Bergwerk muss im Lager ankommen.',
+      male: 'Das Bergwerk kann loslegen. Sobald der erste Abbau sauber im Lager angekommen ist, haken wir die Aufgabe ab.',
     },
     buildMine: {
       // 用途：任务 buildMine 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Bau ein zweites Bergwerk, dann kannst du mehr und verschiedene Mineralien fördern.',
+      female: 'Grab dir ruhig noch ein zweites Bergwerk! Dann wachsen Ausbeute und Mineralauswahl gleich mit.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Ein zweites Bergwerk erhöht Ausbeute und Artenauswahl.',
+      male: 'Mit einem zweiten Bergwerk lassen sich Ausbeute und Mineralauswahl spürbar ausbauen.',
     },
     miningUpgrade: {
       // 用途：任务 miningUpgrade 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Ein ausgebautes Bergwerk bringt mehr je Charge. Bau es erst mal auf Stufe fünf aus.',
+      female: 'Baust du das Bergwerk aus, holst du jede Charge mehr Erz raus! Fang doch erst mal mit Stufe fünf an.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Höhere Bergwerksstufen erhöhen die Ausbeute. Ziel ist Stufe fünf.',
+      male: 'Je höher die Bergwerksstufe, desto mehr Erz kommt pro Charge raus. Probieren wir erst mal Stufe fünf aus.',
     },
     firstMiningProcessing: {
       // 用途：任务 firstMiningProcessing 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Bevor Erze in Waren landen, müssen sie verarbeitet werden. Stell eine Portion her.',
+      female: 'Erze müssen erst durch die Verarbeitung, bevor später Waren draus werden. Mach doch gleich mal eine Portion!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Verarbeite einen Bergbaurohstoff zu einem Zwischenprodukt.',
+      male: 'Auch Erze müssen erst verarbeitet werden, bevor sie weiterverwendet werden können. Stell in der Verarbeitung eins her.',
     },
     firstMixedProduct: {
       // 用途：任务 firstMixedProduct 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Stell in der Fertigung eine kombinierte Ware her und lagere sie ein. Das Rezept nutzt Material aus mindestens zwei Bereichen.',
+      female: 'Such dir in der Fertigung eine Ware mit Material aus mindestens zwei Zweigen und lagere eine Portion ein!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Stelle eine kombinierte Ware in der Fertigung her und lagere sie ein. Das Rezept nutzt Material aus mindestens zwei Bereichen.',
+      male: 'Fertige eine kombinierte Ware und lagere sie ein – achte nur darauf, dass die Zutaten aus mindestens zwei Zweigen kommen.',
     },
     newFarm: {
       // 用途：任务 newFarm 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Mit genug Produktionswert kannst du das Gut verkaufen. Dafür gibt es Premium-Forschungspunkte und einen schnelleren Neustart!',
+      female: 'Reicht der Produktionswert, kannst du das Gut gegen Premium-Forschungspunkte übergeben – der nächste Start geht viel fixer!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Ab dem geforderten Produktionswert kannst du das Gut verkaufen. Premium-Forschungspunkte aus dem Verkauf finanzieren dauerhafte Verbesserungen.',
+      male: 'Sobald der Produktionswert reicht, kannst du das Gut verkaufen. Die Premium-Forschungspunkte sichern dauerhafte Verbesserungen.',
     },
     firstTech: {
       // 用途：任务 firstTech 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Mit Premium-Forschungspunkten kaufst du Verbesserungen, die auch nach dem Gutverkauf bleiben. Probier eine aus!',
+      female: 'Dauerhafte Verbesserungen lohnen sich total – die bleiben sogar nach dem Gutverkauf! Such dir doch mal eine aus.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Dauerhafte Verbesserungen bleiben über Durchläufe hinweg. Kaufe eine Stufe mit Premium-Forschungspunkten.',
+      male: 'Verbesserungen für Premium-Forschungspunkte bleiben über alle Durchläufe erhalten. Probier doch mal die erste Stufe aus.',
     },
     delegationTech: {
       // 用途：任务 delegationTech 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Auch in deiner Abwesenheit läuft das Gut weiter. Baue die Vertretung aus, damit sie länger für dich übernimmt.',
+      female: 'Auch wenn du mal weg bist, läuft das Gut weiter! Bau die Vertretungsdauer aus, dann passen wir noch länger für dich auf.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Offlineproduktion wird bis zur Dauer der Vertretung angerechnet. Ein Ausbau verlängert diese Dauer.',
+      male: 'Wenn du offline bist, läuft dein Gut bis zur Vertretungsdauer weiter. Mit einem Ausbau übernehmen wir entsprechend länger.',
     },
   },
   // 畜牧／水产／矿业支线任务（livestockIntro、buildLivestock、collectLivestock 及鱼塘、矿洞同类任务）的「？」讲解，
@@ -322,21 +322,21 @@ export default {
   varietyLocked: {
     L: {
       // 用途：畜牧支线任务讲解，尚无牲畜品种（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Ein Stall braucht erst eine Tierart. Forsche ein paar Mal, vielleicht wird eine frei. Dann geht die Zucht los!',
+      female: 'Huch, für einen Stall brauchst du erst eine Tierart! Forsche ein paar Mal – mit Glück wird eine frei, dann geht’s los!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Tierarten werden erforscht, vorher ist kein Stall kaufbar. Forsche mehrmals, mit Glück wird eine frei.',
+      male: 'Einen Stall kannst du erst kaufen, wenn eine Tierart erforscht ist. Forsche einfach ein paar Mal – mit Glück klappt’s.',
     },
     F: {
       // 用途：水产支线任务讲解，尚无鱼种（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Ein Fischteich braucht erst eine Fischart. Forsche ein paar Mal, vielleicht wird eine frei. Dann geht die Zucht los!',
+      female: 'Für einen Fischteich brauchst du erst eine Fischart! Forsche ein paar Mal – wird eine frei, kann die Zucht losgehen!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Fischarten werden erforscht, vorher ist kein Fischteich kaufbar. Forsche mehrmals, mit Glück wird eine frei.',
+      male: 'Vor dem ersten Fischteich brauchst du erst eine Fischart aus der Forschung. Probier’s dort ruhig ein paar Mal aus.',
     },
     M: {
       // 用途：矿业支线任务讲解，尚无矿种（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Ein Bergwerk braucht erst ein Mineral. Forsche ein paar Mal, vielleicht wird eins frei. Dann geht der Abbau los!',
+      female: 'Ein Bergwerk gibt’s erst, wenn du ein Mineral kennst! Forsche ein paar Mal – sobald eins frei ist, legen wir los!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Minerale werden erforscht, vorher ist kein Bergwerk kaufbar. Forsche mehrmals, mit Glück wird eins frei.',
+      male: 'Minerale müssen erst erforscht werden, bevor ein Bergwerk kaufbar ist. Forsche dort einfach ein paar Mal nach.',
     },
   },
 };

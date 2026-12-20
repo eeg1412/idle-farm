@@ -278,6 +278,8 @@ export default {
     priceBase: 'Prix de base',
     // 用途：价格口径单选「按行情」（同上）｜上限：全角 7／半角 13
     priceMarket: 'Cours du marché',
+    // 用途：物品范围开关，打开时排产也可安排本轮未生产过的已研发物品（开关行文字区约 232px＝面板 284px 减开关 52px，15px 字，单行）｜上限：全角 15／半角 28
+    includeUnproduced: 'Inclure les non produits',
     // 用途：范围小标题（小标题行宽约 284px，15px 字）｜上限：全角 18／半角 34
     scope: 'Portée',
     // 用途：范围类别按钮下方的可调产线条数，count 为该类条数（六键分两行，每键约 88px，13px 字）｜上限：全角 6／半角 12
@@ -428,9 +430,9 @@ export default {
     priority: "Répartition",
     priorityHelp: {
       // 用途：「原料分配」行「？」由该工位所属类型（料坊／工房）管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
-      female: "Même matière demandée ? Haute se sert d’abord, puis Commande, puis le reste. Farine rare ? Le pain en Haute d’abord.",
+      female: "Quand la matière manque, Haute se sert d’abord, puis Commande, puis le reste : du pain en Haute avant tout. Sinon, laisse faire !",
       // 用途：同上（男）｜上限：每行全角 17／半角 32，最多 4 行
-      male: "Postes en concurrence : Haute d’abord, puis Commande, puis le reste. Farine rare : le pain en Haute d’abord.",
+      male: "Si plusieurs postes partagent une matière, on sert Haute, puis Commande, puis le reste. S’il y a assez de stock, pas de souci.",
     },
     // 用途：原料分配值「优先」，也用作工位卡标签徽章（15px）｜上限：全角 4／半角 10
     priorityHigh: "Haute",

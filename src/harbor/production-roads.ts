@@ -10,7 +10,13 @@ const roadTop=.025,crosswalkHeight=.035,curbHeight=.16
 export const curbTop=roadTop+curbHeight
 export const crosswalkTop=roadTop+crosswalkHeight
 export function roadStone(x:number,z:number){
-  return stones[Math.abs(Math.floor(x/2)+2*Math.floor(z/2))%stones.length]
+  // Wrap across zero so neighbouring cells always have distinct colours.
+  const index=(Math.floor(x)+2*Math.floor(z))%stones.length
+  return stones[index<0?index+stones.length:index]
+}
+export function roadTile(k:Kit,left:number,top:number,base:number,color=roadStone(left,top)){
+  const size=1-.035
+  k.flat(left+.5,base,top+.5,size,roadTop-base,size,color)
 }
 type Course=[left:number,top:number,width:number,depth:number,color:number]
 // horizontal refers to traffic along X. Pedestrians then cross along Z.
@@ -68,19 +74,20 @@ function buildRoadPlan(){
       }else deeper.add(key(x+a,z+north-2))
     }
   }
-  function tile(tiles:Course[],x:number,z:number,w:number,d:number,offsetZ=0){
-    // Keep the colour anchored to the unmodified world grid.
-    const color=roadStone(x,z)
-    z+=offsetZ
-    if(paved.has(key(x,z)))return
-    for(let b=z;b<z+d;b++)for(let a=x;a<x+w;a++)paved.set(key(a,b),tiles)
-    tiles.push([x,z,w,d,color])
+  // Apply the road footprint first, then assign each square to one owner.
+  function pave(tiles:Course[],x:number,z:number,w:number,d:number){
+    for(let b=z;b<z+d;b++)for(let a=x;a<x+w;a++){
+      const id=key(a,b)
+      if(paved.has(id))continue
+      paved.set(id,tiles)
+      tiles.push([a,b,1,1,roadStone(a,b)])
+    }
   }
   function fill(tiles:Course[],x:number,z:number,w:number,d:number){
     for(let b=z-d/2;b<z+d/2;b+=2)for(let a=x-w/2;a<x+w/2;a+=2){
       const id=key(a,b)
-      if(shifted.has(id))tile(tiles,a,b,2,2,1)
-      else tile(tiles,a,b,wider.has(id)?3:2,deeper.has(id)?3:2)
+      if(shifted.has(id))pave(tiles,a,b+1,2,2)
+      else pave(tiles,a,b,wider.has(id)?3:2,deeper.has(id)?3:2)
     }
   }
   const blocks=sections.map(({x,z,strip})=>{
@@ -91,9 +98,9 @@ function buildRoadPlan(){
       fill(tiles,x,z+side*depth/2,halfWidth*2+roadWidth,roadWidth)
       fill(tiles,x+side*halfWidth,z,roadWidth,depth-roadWidth)
     }
-    // The odd-length west edge leaves one stud beside the first or last tile.
+    // The odd-length west edge leaves one stud beside the first or last course.
     const {left,top,bottom}=grassBounds(!!strip)
-    tile(tiles,x+west,z+(strip?bottom-1:top),left-west,1)
+    pave(tiles,x+west,z+(strip?bottom-1:top),left-west,1)
     return tiles
   })
   // Extend one course into the centre for adjacency only. townCenter owns it.
@@ -189,10 +196,7 @@ function buildRoadPlan(){
     }
   }
   function draw(k:Kit,tiles:Course[]){
-    for(const [left,top,w,d,color] of tiles){
-      const x=left+w/2,z=top+d/2
-      k.flat(x,-.065,z,w-.035,.09,d-.035,color)
-    }
+    for(const [left,top,,,color] of tiles)roadTile(k,left,top,-.065,color)
     for(const side of [-1,1]){
       drawCurbs(k,tiles,true,side)
       drawCurbs(k,tiles,false,side)

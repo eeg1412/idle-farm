@@ -238,9 +238,15 @@ function planChangeCard(cell, change, orderLines) {
   }, { padding: 6, gap: 8, showArrow: false });
 }
 
-// 'auto' gives equal-height cards, two per row on regular widths.
+// 'auto' gives equal-height cards, two per row on regular widths. Virtual rows: only cards near the
+// visible area are built (docs/performance.md §5.4); the key lists every value planChangeCard draws
+// (place, number, order badge, both sides of the swap).
 function planChangeGrid(panel, changes, orderLines) {
-  panel.scrollList(changes, (cell, change) => planChangeCard(cell, change, orderLines), { columns: 'auto' });
+  panel.scrollList(changes, (cell, change) => planChangeCard(cell, change, orderLines), {
+    columns: 'auto',
+    virtual: { key: (change) => [change.kind, change.index, orderLines.has(`${change.kind}:${change.index}`) ? 1 : 0,
+      change.from ?? '', change.to ?? ''].join('|') },
+  });
 }
 
 // Room below the visible content end in the dialog's scroll area (src/view/canvas-ui.ts): the fixed

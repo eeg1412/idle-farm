@@ -17,6 +17,8 @@ export const gardenLayouts = {
   soil:13, emptyField:14, orchard:15, paddy:16,
   pool:17, seaPool:18, pasture:19, hive:20, tray:21, parking:22,
 } as const
+// The second bay uses the retired orchard slot, outside the garden rows.
+export const secondBayShadow = 11
 const columns = 2, gardenStart = gardenLayouts.soil
 const gardenY = Math.ceil(gardenStart/columns)*size
 const gardenRows = Math.ceil(Object.keys(gardenLayouts).length/columns)
@@ -37,8 +39,7 @@ const layouts = new Map<number,{model:T.Group,center:T.Vector3}>()
 const pending = new Set<number>()
 let owner:T.WebGLRenderer|undefined
 
-// The retired second production orchard (index 11) remains unused.
-// Store one small immutable copy per layout for WebGL context restoration.
+// Store one small immutable copy per shadow slot for WebGL context restoration.
 export function registerLamp(row:number, kit:Kit, center:T.Vector3) {
   if (layouts.has(row)) return
   const model=kit.build(false)
@@ -101,9 +102,7 @@ vec3 boardDirection(vec3 v, float turn) {
   if (mod(turn,2.) > .5) v.xz = vec2(-v.z,v.x);
   return v;
 }
-float workVisibility(vec3 toLamp, vec3 surfaceNormal) {
-  float code = floor(vWorkCode+.5);
-  float turn = mod(code,4.);
+float workVisibility(vec3 toLamp, vec3 surfaceNormal, float turn, float layoutIndex) {
   vec3 ray = boardDirection(-toLamp * mat3(viewMatrix),turn);
   vec3 n = boardDirection(surfaceNormal * mat3(viewMatrix),turn);
   // Test the complete metal lip, including the gaps between polygon edges.
@@ -124,7 +123,6 @@ float workVisibility(vec3 toLamp, vec3 surfaceNormal) {
   right=cross(forward,up);
   float distanceAlongFace=dot(ray,forward);
   vec2 plane=vec2(dot(ray,right),dot(ray,up))/max(distanceAlongFace,.001);
-  float layoutIndex=floor(code*.25);
   bool garden=layoutIndex>=${gardenStart.toFixed(1)};
   if(garden) layoutIndex-=${gardenStart.toFixed(1)};
   float res=garden ? ${gardenSize.toFixed(1)} : ${size.toFixed(1)};

@@ -118,6 +118,7 @@ const itemTitle = (id) => Object.hasOwn(data.items, id) ? itemName(id) : '';
 const merchantCartWaiting = (world) => stagedCargo(world).length > 0 && !world.expedition?.active;
 // Production pages and their line kinds (guided play: capsule lessons and the {place} name).
 const productionPageKinds = { 田地: 'C', 畜牧: 'L', 鱼塘: 'F', 矿洞: 'M', 料坊: 'I', 工房: 'P' };
+const productionPages = Object.fromEntries(Object.entries(productionPageKinds).map(([page, kind]) => [kind, page]));
 // A guide control's mark is one key or a list of keys (docs/tasks/2026-12-17-guided-play.md §15.4).
 const hasGuideMark = (guide, key) => guide === key || (Array.isArray(guide) && guide.includes(key));
 const number = (value) => typeof value === 'bigint' ? compact(value) : String(value ?? '—');
@@ -731,7 +732,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   let listRow;
   // While set, touchImage also records each [url, category] here (a virtual list row's shape).
   let imageTouchLog;
-  // Virtual scrollList row shapes by content key, oldest first: { height, controls, touches }.
+  // While set, a countdown also records each production slot it watches for yield floats here
+  // (a virtual list row's shape), so rows left unbuilt keep watching their slots as a full list does.
+  let yieldWatchLog;
+  // Virtual scrollList row shapes by content key, oldest first: { height, controls, touches, watches }.
   const virtualRowShapes = new Map();
   const virtualRowShapeLimit = 4096;
   const progressBars = new Set<any>();
@@ -1778,6 +1782,18 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // A directory card and the banner can show the same role without sharing replies or expressions.
   const managerSpeechKey = (role, inCard = false) => inCard ? role + ':card' : role;
 
+  function lineDetailDialog() {
+    for (let dialog = modal; dialog; dialog = dialog.parentDialog) {
+      if (dialog.lineDetailKind) return dialog;
+    }
+  }
+
+  // A line detail owns its conversation, whether opened from the map or its management page,
+  // including while a profile, gift or result dialog is on top; the page keeps its own queue.
+  function managerBannerOwner() {
+    return lineDetailDialog() ?? locals[current];
+  }
+
   function conversationFor(owner, role, gender, greeting, { inCard = false }: any = {}) {
     owner.managerSpeechKeys ??= {};
     const source = managerSpeechKey(role, inCard);
@@ -1828,8 +1844,17 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     }
   }
 
+  function bannerSpeech(owner, { role, gender, greeting, messages = [], nextGreeting, message }) {
+    const speech = conversationFor(owner, role, gender, greeting);
+    managerCandidates.set(role + ':' + gender, { messages, nextGreeting });
+    const selection = managerSelections.get(speech);
+    if (selection && selection.candidates !== JSON.stringify(messages)) managerSelections.delete(speech);
+    speech.offer(managerSelections.get(speech)?.line ?? message ?? managerDailyLines.get(speech));
+    return speech;
+  }
+
   function queueManagerSpeech(role, gender, line, { inCard = false }: any = {}) {
-    const owner = modal?.managerRole === role && modal.managerFocus !== '管理员资料' ? modal : locals[current];
+    const owner = modal?.managerRole === role && modal.managerFocus !== '管理员资料' ? modal : managerBannerOwner();
     releaseManagerCardReply(owner, inCard ? [role] : []);
     const speech = conversationFor(owner, role, gender, undefined, { inCard });
     if (inCard) owner.managerReplyRoles = [role];
@@ -1862,7 +1887,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const now = performance.now();
     if (now - (managerTapTimes.get(role) ?? -Infinity) < 300) return;
     managerTapTimes.set(role, now);
-    const owner = modal?.managerRole === role && modal.managerFocus !== '管理员资料' ? modal : locals[current];
+    const owner = modal?.managerRole === role && modal.managerFocus !== '管理员资料' ? modal : managerBannerOwner();
     const speech = conversationFor(owner, role, gender, undefined, { inCard });
     const candidates = messages ?? (inCard ? [] : managerCandidates.get(role + ':' + gender)?.messages) ?? [];
     const nextDaily = nextGreeting ?? managerCandidates.get(role + ':' + gender)?.nextGreeting;
@@ -2669,8 +2694,16 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     // scrollList with the same rows, positions and controls, but only rows within one viewport
     // height of the visible area exist as display objects. A row's height, keyboard controls and
     // drawn images come from drawing that row once off-stage, cached by the caller's content key
-    // together with the list geometry and waiting state. Rows that are not built keep placeholder
+    // together with the list geometry and waiting state (while waiting, an idle shape of the same
+    // content is used first; see the shape lookup). Rows that are not built keep placeholder
     // controls at their indices, so control order, Tab scrolling and focus match the full list.
+    // Rows draw anything a full list row draws, including 3D line previews (lineArt: a destroyed row
+    // releases its preview; the scroll area's line observer runs after this list's observer, so a
+    // row built on scrolling gets its preview in the same pass), countdowns and progress bars (they
+    // drop themselves once their node is destroyed) and equal-height cells; `registerPlot`
+    // animations are not supported. The content key must change whenever anything that sets the
+    // row's height, controls, guide marks, images or watched slots changes; text that only follows
+    // the clock (countdowns) stays out of it.
     function virtualScrollList(items, draw, { count, gap, cellWidth, equalHeight, focusAt, keyOf }) {
       const owner = parent;
       const outerRow = listRow;
@@ -2696,17 +2729,19 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       // Draws a row at top 0 into a detached container and keeps only its measurements.
       const measure = (entries, index) => {
         const scratch = new Container();
-        const saved = { controls, scrollImages, listRow, imageTouchLog };
+        const saved = { controls, scrollImages, listRow, imageTouchLog, yieldWatchLog };
         const registered = [];
         const touches = [];
+        const watches = [];
         controls = registered;
         scrollImages = [];
         listRow = { layer: scratch, top: 0, observeIndicators: true };
         imageTouchLog = touches;
+        yieldWatchLog = watches;
         try {
           const height = drawCells(scratch, entries, index, 0, () => {});
           return {
-            height, touches,
+            height, touches, watches,
             controls: registered.map((control) => {
               const at = scratch.toLocal({ x: control.x, y: control.y }, control.parent);
               return { x: at.x, dy: at.y, width: control.width, height: control.height, guide: control.guide };
@@ -2717,6 +2752,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           scrollImages = saved.scrollImages;
           listRow = saved.listRow;
           imageTouchLog = saved.imageTouchLog;
+          yieldWatchLog = saved.yieldWatchLog;
           scratch.destroy({ children: true });
         }
       };
@@ -2727,8 +2763,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         pageControls.splice(row.slot, row.count, ...next);
         row.count = next.length;
         if (!shift) return;
-        // The content key missed something that changes the controls: measure again next build.
-        virtualRowShapes.delete(row.key);
+        // The content key missed something that changes the controls: measure again next build. While
+        // an action runs, a row drawn in the waiting state differs from the idle shape it borrowed by
+        // design (see the shape lookup below), so that shape stays.
+        if (!waiting) virtualRowShapes.delete(row.key);
         for (let later = row.position + 1; later < rows.length; later += 1) rows[later].slot += shift;
       };
       const createRow = (row) => {
@@ -2792,11 +2830,26 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         return pageControls[row.slot + at];
       };
       // Equal-height cards shift footer controls, including the cached guide and focus targets.
-      const scope = [x, cellWidth, count, equalHeight, availableHeight, waiting ? 1 : 0, quietWaiting ? 1 : 0].join('\u0002');
+      const geometry = [x, cellWidth, count, equalHeight, availableHeight].join('\u0002');
+      const idleScope = geometry + '\u00020\u00020';
+      const scope = [geometry, waiting ? 1 : 0, quietWaiting ? 1 : 0].join('\u0002');
+      // While an action runs (`waiting`, quiet or not), a row takes the idle shape already cached for its
+      // content: its height, images, watched slots and placeholder controls. Only without one is the
+      // row measured in the waiting state, cached under the waiting key. Rows built now are drawn in the
+      // waiting state and register their real controls. Equivalence: the waiting state changes only
+      // which controls and hit areas register (each `hitAt` behind `!waiting`, and buttonAt's quiet-less
+      // `disabled`), focus outlines and button colours; no row height, position, image or watched slot
+      // depends on it. Placeholders take no input meanwhile: taps reach only built rows, every control's
+      // run returns while `waiting`, a placeholder hands input to its built row's control, and runAction
+      // refuses a second action. runAction redraws when the action ends, which restores the idle shapes.
+      // Within that window only control order differs from a full list drawn while waiting: a Tab step
+      // or a quiet action's task-guide mark can still land on an unbuilt row's idle placeholder.
       const rows = [];
       for (let index = 0; index < items.length; index += count) {
         const entries = items.slice(index, index + count);
-        const key = scope + '\u0002' + entries.map((entry, column) => keyOf(entry, index + column)).join('\u0001');
+        const content = entries.map((entry, column) => keyOf(entry, index + column)).join('\u0001');
+        const idleKey = idleScope + '\u0002' + content;
+        const key = waiting && virtualRowShapes.has(idleKey) ? idleKey : scope + '\u0002' + content;
         let shape = virtualRowShapes.get(key);
         if (shape) virtualRowShapes.delete(key);
         else shape = measure(entries, index);
@@ -2804,6 +2857,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         if (virtualRowShapes.size > virtualRowShapeLimit) virtualRowShapes.delete(virtualRowShapes.keys().next().value);
         // A full list draws every row's images during the build; keep them in use the same way.
         for (const [url, category] of shape.touches) touchImage(url, category);
+        // A full list's countdowns watch every row's slot for yield floats during the build; a row
+        // scrolled into view later then shows a float that is still running, as a full list does.
+        for (const watched of shape.watches) yieldWatch.set(yieldKey(watched), watched);
         const top = cursor;
         const row = { position: rows.length, index, entries, key, top, bottom: top + shape.height,
           slot: pageControls.length, count: shape.controls.length, placeholders: [] };
@@ -2900,6 +2956,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         else go(homePage);
       },
       isActive: () => local.routeKey ? modal === local && local.navigationEpoch === navigationEpoch : locals[current] === local,
+      // Whether an action or save operation runs now; action and quietAction refuse to start meanwhile.
+      isBusy: () => waiting,
       saveManagement, saveAction,
       dialog: setDialog, close: closeDialog, closeManagerGift, queueManagerSpeech, queueManagerReplies, advanceManagerSpeech,
       // The task page's explanation trigger, or undefined when the task has no explanation.
@@ -3614,16 +3672,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         cursor += h + rowGap;
       },
       managerExpression(role, gender, { inCard = false }: any = {}) {
-        const owner = local.managerFocus === '管理员资料' ? locals[current] : local;
+        const owner = local.managerFocus === '管理员资料' ? managerBannerOwner() : local;
         const speech = managerConversations.get(owner.managerSpeechKeys?.[managerSpeechKey(role, inCard)]);
         return speech?.gender === gender ? speech.line?.expression ?? 'smile' : 'smile';
       },
-      managerBanner({ role, gender, greeting, background, message, messages = [], nextGreeting, receive, receiveIcon, actions }) {
-        const speech = conversationFor(local, role, gender, greeting);
-        managerCandidates.set(role + ':' + gender, { messages, nextGreeting });
-        const selection = managerSelections.get(speech);
-        if (selection && selection.candidates !== JSON.stringify(messages)) managerSelections.delete(speech);
-        speech.offer(managerSelections.get(speech)?.line ?? message ?? managerDailyLines.get(speech));
+      managerBanner(config, speech = bannerSpeech(local, config)) {
+        const { role, gender, background, message, messages = [], nextGreeting, receive, receiveIcon, actions } = config;
+        const detail = lineDetailDialog();
         if (!receive && current === '角色管理' && local.managerReplyRoles) {
           for (const replyRole of local.managerReplyRoles) {
             const cardSpeech = managerConversations.get(local.managerSpeechKeys?.[managerSpeechKey(replyRole, true)]);
@@ -3631,7 +3686,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           }
         }
         managerSpeech = speech;
-        const height = Math.max(66, Math.min(205, Math.round(width * 0.45)));
+        // Line details keep their extra 4px of content padding per side below the banner.
+        const bannerWidth = local.lineDetailKind ? width + 8 : width;
+        const height = Math.max(66, Math.min(205, Math.round(bannerWidth * 0.45)));
         const bleed = fullBleed;
         const sceneWidth = width + bleed * 2;
         const span = Math.min(sceneWidth, managerMaxWidth);
@@ -3650,7 +3707,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         portraitLayer.eventMode = 'none';
         const banner = parent.addChild(new Container({ label: 'manager-banner' }));
         const tight = span < 275;
-        const gap = tight ? 3 : width < 350 ? 6 : 8;
+        const gap = tight ? 3 : bannerWidth < 350 ? 6 : 8;
         const actionWidth = tight ? Math.max(20, Math.min(48, Math.floor((span * 0.64 - 10 - 2 * gap) / 3))) : 48;
         const actionSpan = actionWidth * actions.length + gap * (actions.length - 1);
         const dialogueX = Math.max(left + 5, Math.min(left + Math.round(span * 0.39), right - actionSpan - 14));
@@ -3727,7 +3784,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         let bubbleVisible = false;
         const startLine = () => {
           reveal = managerCaption(caption, speech.line, dialogueX + 10, bubbleY + 3, bubbleWidth,
-            bubbleHeight - claimHeight - 6, width < 350 ? 14 : 16, Infinity);
+            bubbleHeight - claimHeight - 6, bannerWidth < 350 ? 14 : 16, Infinity);
           reveal(speech.shown);
           showPortrait();
           updateManagerPortraits(speech);
@@ -3735,7 +3792,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         };
         const mount = {
           inCard: false,
-          visible: () => bubbleVisible,
+          visible: () => detail?.managerBubbleVisible ?? bubbleVisible,
           startLine,
           reveal: () => { if (reveal(speech.shown)) markDirty(); },
         };
@@ -3750,7 +3807,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           const covered = pinnedBands(viewport.pins, scroll).some((band) => dialogueX < band.right &&
             dialogueX + dialogueWidth > band.left && bubbleY < band.bottom && bubbleY + bubbleHeight > band.top);
           bubbleVisible = !covered && bubbleY + bubbleHeight > scroll && bubbleY < scroll + viewport.height;
-          if (!bubbleVisible) speech.pause();
+          if (local === detail) detail.managerBubbleVisible = bubbleVisible;
+          if (!mount.visible()) speech.pause();
           showPortrait();
         };
         if (options.observeScroll) options.observeScroll(observe);
@@ -3769,6 +3827,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
             () => receive(), { tone: 'plain', icon: receiveIcon, compactLabel: true });
         }
         managerBannerMount = {
+          config,
           urgent: Boolean(receive),
           role,
           layer: banner,
@@ -3977,7 +4036,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         } else {
           const portrait = managerAsset(id)?.match(/^portraits\/([^/]+)\/([^-]+)-/);
           if (portrait) {
-            const owner = local.managerFocus === '管理员资料' ? locals[current] : local;
+            const owner = local.managerFocus === '管理员资料' ? managerBannerOwner() : local;
             const speech = conversationFor(owner, portrait[1], portrait[2], undefined,
               { inCard: Boolean(managerReply) || Boolean(local.managerInCard) });
             mountManagerPortrait(parent, speech, artX + inset, artY + inset, imageWidth, imageHeight, crop,
@@ -4217,7 +4276,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       countdown(label, source, { format, inactiveText = t('hud.countdown.paused'), inactiveTone = 'plain', yieldFloat = true, ...options }: any = {}) {
         const target = { ...source };
         if (target.type && target.kind && target.index !== undefined) {
-          yieldWatch.set(yieldKey(target), { type: target.type, kind: target.kind, index: target.index });
+          const watched = { type: target.type, kind: target.kind, index: target.index };
+          yieldWatch.set(yieldKey(target), watched);
+          yieldWatchLog?.push(watched);
           if (yieldFloat) yieldAnchor(parent, local, target, x + width, cursor);
         }
         const readValue = (clock) => {
@@ -5285,8 +5346,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   function observeLinePreviews(viewport, { body, state, y }) {
     const tab = state.tab;
     return (scroll = state.scroll) => {
+      // This layout's page or dialog was replaced and its rebuild is pending (a press defers it): keep
+      // the previews as they are. The next build keeps them in a closing drawer or releases them.
+      if (state !== (viewport.page ? locals[current] : modal)) return;
       const shown = estateMap && world && !status?.busy && !document.hidden && openingScreen.complete &&
-        !offlineOpening && state.tab === tab && state === (viewport.page ? locals[current] : modal);
+        !offlineOpening && state.tab === tab;
       const cover = viewport.page && dialogDrawer?.settled && modalCover;
       for (const slot of viewport.lines) {
         const { key, art, box, line, watch } = slot;
@@ -5494,7 +5558,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       const nextShift = inNightShift(sceneTime.second);
       if (nightShift !== nextShift) {
         nightShift = nextShift;
-        if (current !== homePage) requestRender();
+        if (current !== homePage || lineDetailDialog()) requestRender();
       }
       nextSceneSample = now + 1000 / (sceneTime.rate ?? 1);
     }
@@ -7698,8 +7762,36 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       topBar(dialogDrawer, modal);
       const { layer, x, width, bodyTop, bodyHeight } = dialogDrawer;
       modalCover = { left: x, top: menu.y, right: x + width, bottom: frame.height };
-      scrollArea(layer, x + 12, bodyTop + 8, width - 24, Math.max(1, bodyHeight - 12), modal, modal.draw,
-        10, { captureFooter: true, backdrop: palette.card });
+      const detail = lineDetailDialog();
+      const page = detail && productionPages[detail.lineDetailKind];
+      const showBanner = detail === modal;
+      // The page under the dialog has drawn its own banner by now; its queue holds still while the detail speaks.
+      const pageSpeech = managerSpeech;
+      const holdPageSpeech = () => { if (pageSpeech && pageSpeech !== managerSpeech) pageSpeech.pause(); };
+      if (detail && !showBanner) {
+        // Only the top dialog is laid out. Keep the detail's speech and profile expressions
+        // advancing without building hidden controls or another drawer.
+        renderManager({
+          w: world, local: detail, nightShift,
+          managerBanner(config) {
+            const speech = bannerSpeech(detail, config);
+            managerSpeech = speech;
+            managerSpeechMount = {
+              inCard: false, visible: () => detail.managerBubbleVisible,
+              startLine: () => updateManagerPortraits(speech), reveal() {},
+            };
+          },
+        }, managerPages[page], readyTabs.has('品质'), page, detail.lineDetailIndex);
+        holdPageSpeech();
+      }
+      const draw = showBanner ? (ui) => {
+        renderManager(ui, managerPages[page], readyTabs.has('品质'), page, detail.lineDetailIndex);
+        holdPageSpeech();
+        modal.draw(ui);
+      } : modal.draw;
+      const topPadding = showBanner ? 0 : 8;
+      scrollArea(layer, x + 12, bodyTop + topPadding, width - 24, Math.max(1, bodyHeight - topPadding - 4), modal, draw,
+        showBanner ? 12 : 10, { captureFooter: true, backdrop: palette.card });
     } else dialogDrawer = undefined;
     mountLeavingDrawers();
     if (!onboardingUnderModal) {

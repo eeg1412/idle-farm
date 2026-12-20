@@ -6,15 +6,15 @@ export default {
   intro: {
     // 用途：新庄园开场白，逐句点按推进（头顶气泡）｜上限：每句每行全角 17／半角 32，最多 4 行
     female: [
-      ' Hoş geldin! Ben görev yöneticisi Lufi. Birlikte güzel işler yapacağız.',
-      ' Tarladan çıkan ürünü işle, mamule dönüştür. Satış ve siparişlerden altın kazanınca çiftliği büyütüp yükseltirsin. Buranın düzeni böyle.',
-      ' Yapılacakları 「Görevler」 yazan panoya astım. Önce oraya uğra!',
+      'Çiftliğe hoş geldin ya! Ben görev yöneticisi Lufi, burayı beraber şenlendireceğiz, şimdiden kolay gelsin!',
+      'Aslında alışması çok kolay: ekin yetiştir, işle, mamul yap, satışla ya da siparişle kazanıp çiftliği büyüt işte.',
+      'Yapılacakları 「Görevler」 tabelalı panoya astım bile; hadi gel, önce oraya bir bakalım!',
     ],
     // 用途：同上（男声）｜上限：每句每行全角 17／半角 32，最多 4 行
     male: [
-      ' Hoş geldin. Ben görev yöneticisi Vino. Buradaki işleri sıraya koyarım.',
-      ' İş sırası şöyle ilerler. Ekin yetiştir, işle, mamule dönüştür. Satış ya da siparişle altın kazan, sonra genişletip yükselt.',
-      ' Görevler 「Görevler」 yazılı panoda. Lütfen önce oraya bak.',
+      'Çiftliğe hoş geldin, ben görev yöneticisi Vino. Bundan sonra görevleri birlikte sıraya koyarız, memnun oldum.',
+      'Aslında işleyiş gayet net: önce tarladan malzeme topla, işleyip mamul yap, satış ya da siparişle gelir kazanıp geliştir.',
+      'Yapılacakları sırayla 「Görevler」 tabelalı panoya astım; rica etsem önce bir göz atar mısın?',
     ],
   },
   robotIntro: {
@@ -33,288 +33,288 @@ export default {
   taskPage: {
     // 用途：首次进入任务页的介绍，逐句点按推进（头顶气泡）｜上限：每句每行全角 17／半角 32，最多 4 行
     female: [
-      ' İşte görev listesi! Başlangıç görevlerini sırayla yap. Her birinin ödülü var.',
-      ' Karttaki 「Git · Tarla」 gibi düğmeler seni ilgili yere götürür. Yardım istersen 「？」 düğmesine dokun.',
-      ' Hadi ilk görevden başlayalım!',
+      'Bak, görev listemiz burası! Başlangıç görevlerini sırayla yap, acele etme, her birinin ödülü hazır!',
+      'Karttaki 「Git · Tarla」 gibi düğmelere dokununca hemen gidersin; takılırsan 「？」 düğmesinden bana sor, tamam mı?',
+      'Hadi bakalım, ilk görevden başlıyoruz!',
     ],
     // 用途：同上（男声）｜上限：每句每行全角 17／半角 32，最多 4 行
     male: [
-      ' Bu panel görev listesidir. Başlangıç görevleri sırayla tamamlanır. Her görev sonunda ödül verilir.',
-      ' Görev kartındaki 「Git · Tarla」 gibi düğmeler ilgili yere götürür. Yardım için 「？」 düğmesine dokun.',
-      ' İlk görevden başla.',
+      'İşte görev listemiz burası. Başlangıç görevlerini sıraya dizdim, tek tek bitirdikçe ödülleri alacaksın.',
+      'Karttaki 「Git · Tarla」 gibi düğmeler seni doğrudan götürür; emin olamadığın yerde 「？」 simgesinden bana sorabilirsin.',
+      'O hâlde önce ilk görevden başlayalım.',
     ],
   },
   // 各任务卡「？」讲解，键为任务 ID；均显示在头顶气泡｜上限：每行全角 17／半角 32，最多 4 行
   tasks: {
     orderPlan: {
       // 用途：支线任务 orderPlan「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Hatları siparişe ayırabilirsin. Siparişi kabul edip kartında 「Sipariş Planı」 düğmesine dokun.",
+      female: "Sipariş planı hatları o siparişe ayırır ya; kabul edince kartta 「Sipariş Planı」na dokun!",
       // 用途：支线任务 orderPlan「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Hatlar sadece o siparişe çalışsın. Kabul et ve 「Sipariş Planı」 düğmesine bas.",
+      male: "Sipariş planı hatları tek siparişe odaklar; kabul ettikten sonra 「Sipariş Planı」na basman yeterli.",
     },
     firstChallenge: {
       // 用途：支线任务 firstChallenge「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Meydan Okuma daha önce yapmadığın bir ürünü ister. Ödülü büyük, ilk başarıda Zaman Kapsülü de var.",
+      female: "Meydan Okuma yeni ürün ister ama ödülü şahane, ilk seferde Zaman Kapsülü de hediye!",
       // 用途：支线任务 firstChallenge「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Meydan Okuma yeni ürün ister, çok kazandırır. İlkinde Zaman Kapsülü de alırsın.",
+      male: "Meydan Okuma yeni ürün ister, getirisi yüksektir; ilk tamamlayışında Zaman Kapsülü de kazanırsın.",
     },
     firstExpedition: {
       // 用途：支线任务 firstExpedition「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Seferler depodaki malları uzağa götürür, Altın ve Araştırma Puanı getirir.",
+      female: "Seferle depodaki malları uzağa yollarsın, dönüşte Altın ve Araştırma Puanı gelir!",
       // 用途：支线任务 firstExpedition「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Malları yükleyip uzağa satarsın. Dönüşte Altın ve Araştırma Puanı gelir.",
+      male: "Depodaki malları arabaya yükleyip uzağa gönderirsin; dönüşte Altın ve Araştırma Puanı getirir.",
     },
     merchantTrade: {
       // 用途：支线任务 merchantTrade「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Gezgin Tüccar nadir mallar satar, seninkileri de alır. Açılınca bir alışveriş yap.",
+      female: "Gezgin Tüccar’da nadir mallar var, elindekini de alır; tezgâh açılınca bir uğra!",
       // 用途：支线任务 merchantTrade「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Gezgin Tüccar hem alır hem satar. Şartları sağla ve alışveriş yap.",
+      male: "Gezgin Tüccar hem nadir mal satar hem bizden alır; koşullar dolup açılınca bir alışveriş yapalım.",
     },
     marketSale: {
       // 用途：支线任务 marketSale「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Depo fiyatları her gün değişir. Fiyatı artanları satmak daha kârlı.",
+      female: "Depo piyasası her gün değişir ya, fiyatı yükselenleri seçip satarsan ekstra kazanırsın!",
       // 用途：支线任务 marketSale「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Her gün bir şeyin fiyatı artar. En iyi kazanç onları satmakta.",
+      male: "Depo piyasası her gün yenilenir; fiyatı artanlara göz atıp onları satmak en kârlısıdır.",
     },
     firstGift: {
       // 用途：支线任务 firstGift「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Hediye vermek yakınlığı artırır. Yakınlaştıkça daha çok yardım alırsın.",
+      female: "Hediye verince yakınlık artar canım, herkesle samimi oldukça sana daha çok destek olurlar!",
       // 用途：支线任务 firstGift「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Hediyeyle yakınlık artar. Yakınlık arttıkça yardım da artar.",
+      male: "Herkese hediye vermek yakınlığı artırır; aramız ısındıkça vereceğimiz destek de büyür.",
     },
     firstReturnGift: {
       // 用途：支线任务 firstReturnGift「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Hediyenin karşılığı ertesi gün gelir. Aynı gün 300 yakınlık kazanırsan Zaman Kapsülü de alırsın.",
+      female: "Bugün hediye verdiğin kişi yarın karşılık getirir. Sana yakınlığı bugün en az 300 puan artarsa Zaman Kapsülü de getirir!",
       // 用途：支线任务 firstReturnGift「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Bugün hediye ver, yarın karşılığını al. Bugün 300 yakınlık kazanırsan Zaman Kapsülü de var.",
+      male: "Hediye verdiğin kişi ertesi gün karşılık getirir. Hediyeyi aldığı gün yakınlığı en az 300 puan artarsa Zaman Kapsülü de verir.",
     },
     firstCapsule: {
       // 用途：支线任务 firstCapsule「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Zaman Kapsülleri aynı türdeki tüm tesisleri hızlandırır. Ürünler normal şekilde depoya girer.",
+      female: "Zaman Kapsülü bir tesis türünü topluca ileri sarar; zaman kazanırsın, ürünler de depoya girer!",
       // 用途：支线任务 firstCapsule「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Kapsüller bir tesis türünü topluca hızlandırır. Mallar yine depoya gider.",
+      male: "Zaman Kapsülü aynı türdeki tüm tesisleri birlikte hızlandırır; ürünler normal şekilde depoya işlenir.",
     },
     firstSurprise: {
       // 用途：支线任务 firstSurprise「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Haritada bazen balonlu sandıklar süzülür. İçlerinde küçük hediyeler var.",
+      female: "Haritada arada balonlu sandıklar süzülür ya, görünce hemen dokun, içinden küçük hediyeler çıkar!",
       // 用途：支线任务 firstSurprise「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Haritada arada balonlu sandıklar geçer. İçinde ufak tefek şeyler olur.",
+      male: "Haritada zaman zaman balonlu sandıklar geçer; denk gelince dokun, içinde ufak hediyeler oluyor.",
     },
     firstHarvest: {
       // 用途：任务 firstHarvest 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: ' Her şey tarlada başlar. Bir parti buğday biçersen işlenecek malzemen hazır olur.',
+      female: 'Her iş tarladan başlar canım! Önce bir parti buğday biçelim ki sonraki işlemlerin malzemesi hazır olsun.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: ' İlk görev bir parti buğday hasadı. Sonraki işlemler için ham madde sağlar.',
+      male: 'Önce en temelinden başlayalım: tarladan bir parti buğday topla, ileride pek çok işlem buna dayanacak.',
     },
     firstFlour: {
       // 用途：任务 firstFlour 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: ' Buğdayı öğütüp un yapınca değeri artar. İşlemehanedeki ilk iş bu.',
+      female: 'Buğdayı una çevirince değeri hemen artar ya! İşlemehanedeki ilk ciddi adımımız bu işte.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: ' Buğdayı una dönüştür. İşlemehanenin ilk aşamasında buğday değer kazanır.',
+      male: 'Şimdi buğdayı işlemehanede öğütüp un yapalım. Ham madde işlendikçe değer kazanır, ilk aşamamız bu.',
     },
     breadRecipe: {
       // 用途：任务 breadRecipe 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: ' Unu mamule dönüştürelim. Araştırma Puanı ile bir kez araştır, Paketli Köy Ekmeği tarifini öğren; sonra fırına geçeriz.',
+      female: 'Undan neler çıkar neler! Araştırma Puanı ile bir kez araştırıp Paketli Köy Ekmeği tarifini öğren, sonra pişiririz.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: ' Unun ardından mamul gelir. Araştırma Puanı harcayıp bir kez araştır, Paketli Köy Ekmeği tarifini aç. Üretim sonraki adımda.',
+      male: 'Un hazırsa mamule geçebiliriz. Araştırma Puanı harcayıp bir kez araştır; Paketli Köy Ekmeği tarifi açılsın, sonra üretiriz.',
     },
     firstBread: {
       // 用途：任务 firstBread 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: ' Atölyede buğday unundan köy ekmeği yapınca daha iyi fiyata satarsın. Bu hattı bir kere işletince gerisi kolay!',
+      female: 'Unu atölyede Paketli Köy Ekmeği’ne çevirince iyi para eder! Bu hattı bir döndürdün mü gerisi çorap söküğü gibi gelir.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: ' Atölyede undan Paketli Köy Ekmeği üret. Ham maddeden mamule kadar hattı bir kez tamamla.',
+      male: 'Atölyede undan Paketli Köy Ekmeği yapalım. Tarladan mamule bütün zinciri bir kez tamamlayınca düzen iyice oturur.',
     },
     firstOrder: {
       // 用途：任务 firstOrder 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: ' Sipariş çıktığında adet ve ödeme belli olur. Uygun birini kabul et, istenen adedi teslim et.',
+      female: 'Siparişin adedi de ödemesi de baştan bellidir ya; gözüne kestirdiğini kabul et, eksiksiz teslim edip kazan!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: ' Sipariş adedi ve ödeme oluştuğu anda sabitlenir. Kabul ettiğinde istenen adedi teslim et.',
+      male: 'Aslında siparişlerin adedi ve ödemesi çıktığı anda sabitlenir. Uygun birini kabul edip tam adette teslim etmen yeter.',
     },
     firstSale: {
       // 用途：任务 firstSale 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: ' Ürün satınca altın kazanırsın. Genişletme ve geliştirme için bu gelir lazım.',
+      female: 'Depoda bekleyen mal altın etmez ki! Satış yapıp elini rahatlat ki genişletme ve yükseltmeler dönsün.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: ' Satılan mallar altına dönüşür. Genişletme ve geliştirme bu gelirle finanse edilir.',
+      male: 'Mallar satılınca altına dönüşür. Çiftliğin büyümesi ve yükseltmeleri büyük ölçüde bu gelirle dönecek.',
     },
     firstPlot: {
       // 用途：任务 firstPlot 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: ' Bir tarla daha, bir hasat daha demek. Sonra çok ham madde gerekecek. Şimdiden hazır ol!',
+      female: 'Bir tarla daha demek, bir hasat daha demek! İleride her yer malzeme isteyecek, şimdiden bir tarla daha açalım.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: ' Yeni tarla ham madde üretimini artırır. İlerledikçe malzeme gereksinimi artacak.',
+      male: 'Bir tarla daha eklersek ham madde akışı rahatlar. İlerledikçe ihtiyaç artacak, erkenden genişlemek daha sağlam olur.',
     },
     firstUpgrade: {
       // 用途：任务 firstUpgrade 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: ' Tarlayı yükseltirsen her hasatta daha çok alırsın. Yeni tarla almak kadar işe yarar!',
+      female: 'Tarlayı yükseltince her hasatta epey fazla ürün gelir ya! Hep yeni tarla almak yerine arada yükseltmek de çok kârlı.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: ' Tarla seviyesi parti verimini artırır. Yeni tarla almanın yanında ikinci bir üretim artışı yoludur.',
+      male: 'Tarla seviyesi arttıkça her partinin verimi yükselir. Yeni tarla almakla birlikte yürütürsek üretim hızla artar.',
     },
     firstSeed: {
       // 用途：任务 firstSeed 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: ' Sadece buğdayla az şey yapabiliyoruz. Bir kez daha araştırıp Şeker Kamışı açarsan yeni bir ham madden olur.',
+      female: 'Sadece buğdayla yapabileceklerimiz kısıtlı kalıyor ya. Bir kez daha araştırıp Şeker Kamışı açalım, elimiz bollaşsın!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: ' Şu anda tek ekin buğday. Bir kez daha araştırıp Şeker Kamışı açarsan ham madde çeşidi bir artar.',
+      male: 'Şu an elimizde yalnız buğday var. Bir kez daha araştırıp Şeker Kamışı’nı açalım ki yeni bir ham madde hattımız olsun.',
     },
     firstSwitch: {
       // 用途：任务 firstSwitch 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: ' Şeker kamışı hazırsa bir tarlaya ek. Ham madde çeşitlendikçe daha çok mamul yaparız!',
+      female: 'Şeker Kamışı elimizde olduğuna göre hemen bir tarlaya ekelim! Ham madde çeşitlendikçe yeni mamuller de açılır.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: ' Şeker kamışı açıldı. Şimdi ekim yap. Yeni ham madde daha çok mamule olanak verir.',
+      male: 'Şeker Kamışı açıldı, şimdi bir tarlaya ekip üretime geçelim. Yeni ham madde demek daha zengin mamul seçenekleri demek.',
     },
     reserveStock: {
       // 用途：任务 reserveStock 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: ' Saklamak istediğin ürün için saklanan stok ayarla. İşlemehane ve atölye otomatik çalışınca ona dokunmaz. Biraz buğday saklarsan hepsi un olmaz!',
+      female: 'Elinde kalsın istediğin ürüne saklanan stok koy, tezgâhlar otomatik çalışırken dokunmaz. Biraz buğday ayır, hepsi un olmasın!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: ' Saklanan stok, işlemehane ve atölyenin otomatik partilerinde kullanılmaz. Buğday saklarsan hepsi öğütülmez.',
+      male: 'Saklamak istediğin miktara sınır koyarsan işlemehane ve atölye otomatik çalışırken ona dokunmaz; buğdayın hepsi öğütülmez.',
     },
     addProcessor: {
       // 用途：任务 addProcessor 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: ' Bir işleme tezgâhı aynı anda bir parti yapar. Bir tezgâh daha ekle, iki iş birden yürüsün.',
+      female: 'Tek işleme tezgâhı aynı anda bir parti çevirir ya; bir tane daha ekle, iki iş birden aksın, oh ne rahat!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: ' Her işleme tezgâhı aynı anda tek parti işler. İkinci tezgâh paralel işleme sağlar.',
+      male: 'Tek işleme tezgâhı aynı anda bir parti işler. İkinciyi kurarsak paralel çalışırlar, planlama çok daha rahat olur.',
     },
     addRefinery: {
       // 用途：任务 addRefinery 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: ' Atölye de öyle. İkinci tezgâhla birden fazla mamul hazırlayıp daha çok mal çıkarırsın.',
+      female: 'Atölye de aynı mantık canım; bir tezgâh daha ekleyince iki mamul birden çıkar, teslimatlar hiç aksamaz!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: ' Atölyede de her tezgâh bir parti işler. İkinci tezgâh iki farklı mamulü aynı anda üretebilir.',
+      male: 'Atölye tezgâhında da durum aynı. İkinciyi eklediğimizde aynı anda iki mamul üretebilir, dönüşü epey hızlandırabiliriz.',
     },
     stationUpgrade: {
       // 用途：任务 stationUpgrade 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: ' Tezgâh yükselince her partide hem giren hem çıkan artar. Etki sonraki partide başlar.',
+      female: 'Tezgâhı yükseltince her partide hem giren hem çıkan birlikte artar! Yalnız aklında olsun, bir sonraki partide başlar.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: ' Tezgâh seviyesi parti girdisini ve çıktısını birlikte artırır. Değişiklik sonraki partide başlar.',
+      male: 'Tezgâh yükselince parti başına girdi ve çıktı birlikte artar; yalnız bu etki sonraki partide devreye girer, aklında olsun.',
     },
     recipeTrio: {
       // 用途：任务 recipeTrio 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: ' Daha çok tarifin olunca hep aynı mamulü yapmazsın. Birkaç kez araştır, üç tarife ulaşalım!',
+      female: 'Elinde birkaç tarif olunca hep aynı mamule takılıp kalmazsın ya. Fırsat buldukça araştırıp üç tarife ulaşalım!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: ' Araştırmayla çıkan mamul tarifleri üçe ulaşmalı. Daha fazla çeşit üretim planını esnek kılar.',
+      male: 'Araştırmayla mamul tariflerimizi artıralım, önce üç tarife ulaşalım. Seçenek çoğaldıkça üretimi dengelemek kolaylaşır.',
     },
     fieldLevel10: {
       // 用途：任务 fieldLevel10 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: ' Onuncu seviyede tarlanın hasadı epey artar. İşlemehane ve atölyeye daha çok malzeme kalır.',
+      female: 'Tarlayı onuncu seviyeye çekince bir hasatta çıkan ürün bayağı fark eder ya; işlemehane de atölye de rahatlar!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: ' Bir tarlayı onuncu seviyeye yükselt. Yüksek parti verimi işlemehane ve atölyeye daha çok ham madde sağlar.',
+      male: 'Bir tarlayı onuncu seviyeye çıkarmayı deneyelim. Parti verimi epey artınca tezgâhların malzeme yükü hafifler.',
     },
     codex20: {
       // 用途：任务 codex20 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: ' Katalog açtığın ürünleri gösterir. Yirmi çeşide çıkınca çiftliğin seçenekleri artar!',
+      female: 'Katalog açtığın bütün güzel ürünleri kaydeder! Yirmi çeşidi doldurunca çiftliğimizin önü iyice açılacak.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: ' Katalog açılan ürünleri sayar. Yirmi çeşit daha geniş bir üretim yelpazesi sağlar.',
+      male: 'Katalog, açtığın her ürünü otomatik kaydeder. Yirmi çeşide ulaştığımızda çiftliğin üretim yelpazesi iyice zenginleşir.',
     },
     livestockIntro: {
       // 用途：任务 livestockIntro 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: ' Tarımın yanında hayvan da yetiştirebiliriz. Bir ağıl kurup bu işe de girelim.',
+      female: 'Sadece tarlayla kalmayalım, tatlı hayvanlar da yetiştirelim! Önce bir ağıl kurup hayvancılığa başlayalım.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: ' Hayvancılık yeni bir ham madde kaynağıdır. Önce ilk ağılı kur.',
+      male: 'Hayvancılık bize yeni bir ham madde kapısı açacak. Önce ilk ağılı kurup bu hattı devreye alalım.',
     },
     collectLivestock: {
       // 用途：任务 collectLivestock 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: ' Ağıl hazır. İlk hayvansal ürün depoya girince görev tamam!',
+      female: 'Ağıl kuruldu bile! Hadi ilk hayvansal ürünü çıkaralım, yalnız depoya girince sayılır, aklında olsun!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: ' Ağılda üretim yap. İlk hayvansal ürün depoya girince görev tamamlanır.',
+      male: 'Ağılı kurduk, şimdi üretimi başlatalım. İlk hayvansal ürün sorunsuzca depoya girince bu görev tamam olur.',
     },
     buildLivestock: {
       // 用途：任务 buildLivestock 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: ' Bir ağılda bir tür yetişir. Bir tane daha kurarsan başka bir ham madden olur.',
+      female: 'Bir ağılda tek tür yetişir ya. Bir tane daha kuralım ki hayvancılıkta başka bir ham maddemiz daha olsun!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: ' Her ağılda tek tür yetişir. İkinci ağıl miktarı ve çeşitliliği artırır.',
+      male: 'Her ağılda aynı anda tek tür yetişiyor. İkinci ağılı eklersek hem üretim miktarı hem çeşitlilik artar.',
     },
     livestockUpgrade: {
       // 用途：任务 livestockUpgrade 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: ' Ağıl da tarla gibi yükseldikçe daha çok ürün verir. Önce beşinci seviyeyi dene!',
+      female: 'Ağıl da tarla gibi, seviyesi arttıkça her partide daha çok ürün verir. Önce beşinci seviyeye bir çıkaralım!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: ' Ağıl seviyesi parti verimini artırır. Hedef beşinci seviye.',
+      male: 'Ağıl da tarla gibi yükseldikçe parti verimi artar. Şimdilik küçük bir hedef koyup beşinci seviyeye çıkaralım.',
     },
     firstLivestockProcessing: {
       // 用途：任务 firstLivestockProcessing 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: ' Hayvansal ürünü işleyince daha değerli olur. İşlemehanede bir tane hazırla!',
+      female: 'Hayvansal ürünleri ham satmak yerine işleyince çok daha iyi değerlenir! Hemen işlemehanede bir parti deneyelim.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: ' İşlemehanede bir hayvansal ara ürün üret. İşleme sonucu ürün değer kazanır.',
+      male: 'Hayvansal ham maddeler işlenince daha yüksek değer kazanır. Rica etsem işlemehanede bir hayvansal ara ürün üretir misin?',
     },
     fishIntro: {
       // 用途：任务 fishIntro 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: ' Sudaki hasadı unutma! Bir balık havuzu kur, balıkçılık başlasın.',
+      female: 'Sadece kara değil, suyun da bereketi var! Bir balık havuzu kuralım da balıkçılık tarafı şenlensin.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: ' Balıkçılık başka bir ham madde kaynağıdır. İlk balık havuzunu kur.',
+      male: 'Balıkçılık da önemli bir ham madde hattı. Önce ilk balık havuzumuzu kurup bu tarafı hazırlayalım.',
     },
     collectFish: {
       // 用途：任务 collectFish 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: ' Havuz hazır. İlk balık yetişip depoya girsin.',
+      female: 'Balık havuzu hazır bile! Biraz sabredelim, ilk yetişen balığı depoya alınca tamamdır!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: ' Havuzda üretim yap. İlk balık depoya girdiğinde görev tamamlanır.',
+      male: 'Havuz kurulduğuna göre yetiştirmeye geçebiliriz. İlk balık yetişip depoya girdiğinde görev bitmiş olacak.',
     },
     buildFish: {
       // 用途：任务 buildFish 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: ' Bir havuz daha ekleyince hem daha çok hem farklı balık yetişir.',
+      female: 'Hadi bir balık havuzu daha ekleyelim de hem miktar artsın hem farklı balıklar yetiştirelim!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: ' İkinci balık havuzu üretimi ve çeşitliliği artırır.',
+      male: 'İkinci bir balık havuzu daha kuralım; böylece hem üretim miktarı hem yetiştirebildiğimiz balık çeşidi genişler.',
     },
     fishUpgrade: {
       // 用途：任务 fishUpgrade 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: ' Havuz seviyesi yükseldikçe partide daha çok balık gelir. Beşinci seviyeye bir çıkalım.',
+      female: 'Havuz da yükseldikçe her partide daha bol balık verir. Gel, önce beşinci seviyeye bir çıkaralım!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: ' Havuz seviyesi parti verimini artırır. Hedef beşinci seviye.',
+      male: 'Balık havuzunu yükseltmek de parti verimini artırır. Önce güzelce beşinci seviyeye çıkaralım.',
     },
     firstFishProcessing: {
       // 用途：任务 firstFishProcessing 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: ' İşlemehanede balığın değeri artar. Bir tane işleyip deneyelim.',
+      female: 'Balığı işlemehaneden geçirince kıymeti hemen artar! Hadi ilk olarak bir parti işleyip görelim.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: ' İşlemehanede bir balık ara ürünü üret. İşleme sonucu ürün değer kazanır.',
+      male: 'Su ürünleri de işlendikçe daha fazla değer kazanır. İşlemehanede bir balık ara ürünü hazırlayalım.',
     },
     miningIntro: {
       // 用途：任务 miningIntro 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: ' Yer altında da hazine var. Maden aç ki cevherimiz olsun!',
+      female: 'Hey, yerin altında da ne hazineler var bilsen! Bir maden açalım ki cevherlerimiz eksik olmasın.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: ' Madencilik dördüncü ham madde kaynağıdır. İlk madeni kur.',
+      male: 'Madencilik dördüncü ham madde hattımız olacak. İlk madeni kurup yer altı üretimini de bağlayalım.',
     },
     collectMining: {
       // 用途：任务 collectMining 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: ' Maden hazır. İlk vagonun yükünü çıkarıp depoya taşımasını bekle.',
+      female: 'Madenimiz hazır! Şimdi ilk vagonun yükünü sağ salim çıkarıp depoya boşaltmasını bekleyelim.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: ' Madende üretim yap. İlk maden ürünü depoya girince görev tamamlanır.',
+      male: 'Maden kuruldu, kazı başlayabilir. İlk maden ürünü depoya ulaştığında bu görevi tamamlamış oluruz.',
     },
     buildMine: {
       // 用途：任务 buildMine 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: ' Bir maden daha açarsan daha çok ve daha çeşitli cevher çıkarırsın.',
+      female: 'Bir maden daha açalım bence, hem daha çok cevher çıkar hem çeşitlerimiz artar!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: ' İkinci maden miktarı ve çeşitliliği artırır.',
+      male: 'Bir maden daha eklersek hem cevher miktarını hem çıkarabildiğimiz türleri rahatça genişletebiliriz.',
     },
     miningUpgrade: {
       // 用途：任务 miningUpgrade 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: ' Maden yükselince her partide daha çok çıkarırsın. Hadi beşinci seviyeye!',
+      female: 'Madeni yükselttikçe her partide daha bol cevher çıkar ya! Hadi önce beşinci seviyeye çıkaralım.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: ' Maden seviyesi parti verimini artırır. Hedef beşinci seviye.',
+      male: 'Madenin seviyesi arttıkça parti başına çıkan cevher çoğalır. Önce beşinci seviyeye çıkarıp farkı görelim.',
     },
     firstMiningProcessing: {
       // 用途：任务 firstMiningProcessing 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: ' Cevherin mamule girmeden önce işlemehaneye uğraması lazım. Bir tane hazırla.',
+      female: 'Cevherleri de önce işlemehaneden geçirmek lazım ki sonraki mamullerde işe yarasın. Hadi bir tane yapalım!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: ' Maden ürünü sonraki aşamaya girmeden işlenir. İşlemehanede bir maden ara ürünü üret.',
+      male: 'Cevherler sonraki üretimde kullanılmadan önce işlenmeli. İşlemehanede bir maden ara ürünü hazırlayalım.',
     },
     firstMixedProduct: {
       // 用途：任务 firstMixedProduct 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Atölyede bir karma mamul üretip depola. Tarifinde en az iki sektörden malzeme var.',
+      female: 'Atölyede en az iki sektörün malzemesini kullanan karma bir mamul seçip depoya çıkaralım, hadi!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Atölyede herhangi bir karma mamul üret ve depola. Tarifi en az iki sektörün malzemelerini içerir.',
+      male: 'Atölyede karma bir mamul üretip depolayalım; yalnız tarifte en az iki farklı sektörden malzeme olmasına dikkat et.',
     },
     newFarm: {
       // 用途：任务 newFarm 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: ' Yeterince üretim değeri biriktirince çiftliği devredip İleri Araştırma Puanı alabilirsin. Yeni çiftliğe daha hızlı başlarsın!',
+      female: 'Bu turda yeterince üretim değeri birikince çiftliği devredip İleri Araştırma Puanı alırsın; yeni turda uçarsın valla!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: ' Toplam üretim değeri hedefe ulaşınca çiftliği satabilirsin. Kalıcı iyileştirmelerde kullanılan İleri Araştırma Puanı kazanırsın.',
+      male: 'Toplam üretim değeri hedefe ulaşınca çiftliği satabilirsin. Kazandığın İleri Araştırma Puanı kalıcı iyileştirmelerde kalır.',
     },
     firstTech: {
       // 用途：任务 firstTech 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: ' İleri Araştırma Puanıyla kalıcı iyileştirmeler alırsın. Çiftliği satınca da kalırlar. Birini yükseltmeyi dene!',
+      female: 'İleri Araştırma Puanı’yla alınan kalıcı iyileştirmeler çiftliği satsan bile gitmez! Hadi birini seçip yükselt.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: ' Kalıcı teknoloji yeni çiftliğe taşınır. İleri Araştırma Puanıyla bir seviye yükselt.',
+      male: 'İleri Araştırma Puanı’yla yükseltilen kalıcı iyileştirmeler yeni turlara taşınır, erkenden almak çok rahatlatır. Birini deneyelim.',
     },
     delegationTech: {
       // 用途：任务 delegationTech 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: ' Sen yokken de çiftlik işler. Vardiya Süresini yükseltirsen sen yokken çiftliğe daha uzun süre bakarlar.',
+      female: 'Sen yokken de çiftlik tıkır tıkır döner ya; Vardiya Süresi’ni yükselt de çiftliğine daha uzun süre göz kulak olalım!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: ' Çevrimdışı üretim Vardiya Süresine göre hesaplanır. Yükseltme bu süreyi uzatır.',
+      male: 'Çevrimdışıyken üretim Vardiya Süresi boyunca devam eder. Bunu yükseltirsen biz de çiftliğe daha uzun süre bakarız.',
     },
   },
   // 畜牧／水产／矿业支线任务（livestockIntro、buildLivestock、collectLivestock 及鱼塘、矿洞同类任务）的「？」讲解，
@@ -322,21 +322,21 @@ export default {
   varietyLocked: {
     L: {
       // 用途：畜牧支线任务讲解，尚无牲畜品种（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Ağıl almak için yetiştirecek bir tür gerek. Araştırma sayfasında birkaç kez araştır; şansla hayvan türü açılabilir, açılınca hemen yetiştirirsin.',
+      female: 'Ay, ağıl almadan önce yetiştirecek bir hayvan türü lazım! Araştırma sayfasında birkaç kez dene, açılınca hemen başlarız.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Hayvan türleri araştırmayla açılır; açılmadan ağıl alınamaz. Araştırma sayfasında birkaç kez araştır, açılma şansı var.',
+      male: 'Hayvan türü araştırmayla açılmadan ağıl alınamıyor. Araştırma sayfasında birkaç kez araştır, açılma şansı var.',
     },
     F: {
       // 用途：水产支线任务讲解，尚无鱼种（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Havuz almak için yetiştirecek bir balık türü gerek. Araştırma sayfasında birkaç kez araştır; şansla balık türü açılabilir, açılınca hemen yetiştirirsin.',
+      female: 'Balık havuzu almak için de önce bir balık türü açılmalı ya! Araştırma sayfasında birkaç kez dene, çıkınca hemen yetiştiririz.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Balık türleri araştırmayla açılır; açılmadan havuz alınamaz. Araştırma sayfasında birkaç kez araştır, açılma şansı var.',
+      male: 'Önce araştırmayla bir balık türü açmamız gerekiyor, yoksa havuz alınamıyor. Araştırma sayfasında birkaç kez dene bakalım.',
     },
     M: {
       // 用途：矿业支线任务讲解，尚无矿种（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Maden almak için çıkarılacak bir cevher türü gerek. Araştırma sayfasında birkaç kez araştır; şansla cevher türü açılabilir, açılınca hemen kazarsın.',
+      female: 'Maden açmak için önce çıkarılacak bir cevher türü lazım canım! Araştırmada birkaç kez dene, açıldı mı hemen kazıya geçeriz.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Cevher türleri araştırmayla açılır; açılmadan maden alınamaz. Araştırma sayfasında birkaç kez araştır, açılma şansı var.',
+      male: 'Cevher türü de araştırmayla açılıyor; açılmadan maden alamıyoruz. Araştırma sayfasında birkaç kez araştırıp şansını dene.',
     },
   },
 };

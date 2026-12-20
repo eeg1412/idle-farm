@@ -45,14 +45,17 @@ patterned.onBeforeCompile=s=>{
       float aa=min(.2,.44*length(fwidth(grid)));
       vec2 tilt=.19*vec2(viewMatrix[0].z,viewMatrix[2].z)/max(.2,viewMatrix[1].z);
       vec2 shifted=grid+.5*tilt;
-      // Mask the complete projected stud and shadow, including through tile
-      // joints. Hills above the tunnels have their own unbroken pattern.
-      bool showStud=true;
-      if(pavingHeight<.1){
-        vec2 uv=(floor(shifted)+roadStudUV.xy)*roadStudUV.zw;
-        float mask=texture2D(roadStudMap,uv).r;
-        // A neighbouring grass stud must not project onto the road surface.
-        showStud=mask<.75&&(mask>.25||pavingHeight<.01);
+      // Roads and stripes sit above ground but below the tunnel hills.
+      bool showStud=pavingHeight>=.1;
+      if(pavingHeight<.01){
+        // Keep the baseplate smooth through road joints. At oblique angles
+        // also suppress studs and shadows projected from a road onto grass.
+        vec2 cell=floor(grid);
+        vec2 source=floor(shifted);
+        showStud=texture2D(roadStudMap,(cell+roadStudUV.xy)*roadStudUV.zw).r<.5;
+        if(showStud&&any(notEqual(source,cell))){
+          showStud=texture2D(roadStudMap,(source+roadStudUV.xy)*roadStudUV.zw).r<.5;
+        }
       }
       if(showStud){
         vec2 q=fract(shifted)-.5-.5*tilt;

@@ -1,0 +1,10 @@
+{
+  "note": "证据图仅本地保存",
+  "images": [
+    {"path":"assets/plot/reviews/bay-lights/parking.png","version":"内斜臂退回","sha256":"54afa324e1e3ae10d5225a21c5051a1b4fe014185d2b7655de9146bf596427ee"},
+    {"path":"assets/plot/reviews/bay-lights/bays.png","version":"长直臂退回","sha256":"a0e72e4e9c17024e7ca4f6cba451dae916d25b981292e2a114cff4866a083fa4"},
+    {"path":"assets/plot/reviews/bay-lights/sign-short.png","version":"短臂版与料坊牌灯对照","sha256":"fe1d35a01a085a3317f9e1fb961a0668d0b24765e451cf886d3f2fc1486c79d9"},
+    {"path":"assets/plot/reviews/bay-lights/short.png","version":"短臂版日夜实景","sha256":"54fc30a4e61d5316a871d80ab3a7c3247f310f1df68c64ddcc3b428c9d76283a"},
+    {"path":"assets/plot/reviews/bay-lights/lighting-short.png","version":"短臂版逐灯核对","sha256":"0860189284f6e133919e38958acf25f7bd5f24b466365f22827308e070e36852"}
+  ]
+}

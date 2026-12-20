@@ -261,9 +261,9 @@ export default {
   help: {
     standardTime: {
       // 用途：「标准完成时间」行「？」由订单管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Nếu mọi ô chế tạo cùng làm mặt hàng này và đủ nguyên liệu, đó là thời gian cần để giao đủ. Muốn kịp thì nhớ chuẩn bị nguyên liệu trước nhé.',
+      female: 'Hứ, đấy là lúc mọi ô chế tạo cùng làm và sẵn nguyên liệu nhé! Không tính giờ gom đồ đâu, nhớ chuẩn bị trước đi!',
       // 用途：同上（男）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Thời gian chuẩn tính từ khi mọi ô chế tạo cùng làm mặt hàng này đến khi đủ hàng giao. Hãy dự trù thêm thời gian chuẩn bị nguyên liệu.',
+      male: 'Đây là thời gian mọi ô chế tạo cùng làm đủ đơn nhé. Chưa tính công gom nguyên liệu đâu, bạn nhớ dự trù thêm nha.',
     },
   },
 };

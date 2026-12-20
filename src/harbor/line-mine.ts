@@ -1,6 +1,7 @@
 import { Kit } from './bricks'
 import { Line, ground, cream, ink, oak, wood, red, gold, smooth, wheel } from './line-parts'
 import { lineSign } from './line-sign'
+import { mineGateZ as gate } from './mine-layout'
 import { minMiningAnimationMs, miningTravelMs, miningUnloadMs, miningDwellMs } from './mining-timing'
 
 const ore = [
@@ -11,18 +12,19 @@ const ore = [
 ]
 // An empty mine shows bare grey rock on its banks.
 const emptyOre = 0xc6d4df
+const hoistZ = gate-3
 
 function roofHoist(line: Line) {
   const k = line.base
   const orange = 0xff691a, slate = 0x47576b, sun = 0xffb114, iron = 0x1c2b3d
-  // Two open frames on the forward row keep the skyline behind the mine clear.
+  // The feet seat just inside the rock roof.
   for (const s of [-1,1]) {
-    k.tile(s,4.44,-1,1,1,iron,.19)
-    for (const z of [-1.3,-.7]) k.box(s*.79,4.54,z,.28,1.14,.26,orange,s*.4)
+    k.tile(s,4.44,hoistZ,1,1,iron,.19)
+    for (const z of [hoistZ-.3,hoistZ+.3]) k.box(s*.79,4.54,z,.28,1.14,.26,orange,s*.4)
   }
-  k.box(0,5.48,-1,1.69,.21,1.02,iron)
-  k.box(0,5.69,-1,1.84,.14,1.11,slate)
-  wheel(k,0,5.55,-.49,.17,.34,iron)
+  k.box(0,5.48,hoistZ,1.69,.21,1.02,iron)
+  k.box(0,5.69,hoistZ,1.84,.14,1.11,slate)
+  wheel(k,0,5.55,hoistZ+.51,.17,.34,iron)
 
   // The drum and six spokes share the front axle. Only this group moves.
   const drum = new Kit()
@@ -31,7 +33,7 @@ function roofHoist(line: Line) {
   wheel(drum,0,0,.22,.51,.08,slate)
   for (let j=0;j<3;j++) drum.box(0,-.065,.29,1.13,.13,.09,sun,j*Math.PI/3)
   wheel(drum,0,0,.34,.19,.16,iron)
-  const rotor = line.part(drum,0,5.55,-.3)
+  const rotor = line.part(drum,0,5.55,hoistZ+.7)
   rotor.name = 'mine-hoist-wheel'
   return rotor
 }
@@ -40,57 +42,58 @@ export function mine(line: Line, n: number) {
   const k = line.base, c = line.id ? ore[n-1] : emptyOre
   if (c===undefined) throw new Error(`Missing ore color ${line.id}`)
   // Broad ore bank on the left, narrow buttress beside the right rail.
+  // Keep the back wall and track fixed. The sides and roof span every
+  // row from the wall through the row behind the front rock shelf.
+  const rear = -3, depth = gate-1-rear, middle = (rear+gate-2)/2
   ground(k,0xaf9380,0x715455,(x,z) =>
-    z===-3 || z===3 || (x===-3 && z<=1))
+    z===rear || z===3 || x===-3)
   const steel = 0x677281
-  k.tile(0,.4,-3,3,1,ink,3.44)
-  k.tile(0,3.84,-2.5,5,2,steel,.63)
+  k.tile(0,.4,rear,3,1,ink,3.44)
+  k.tile(0,3.84,middle,5,depth,steel,.63)
+  for (let z=rear;z<rear+depth;z++) for (let x=-2;x<=2;x++) {
+    if (z===hoistZ && Math.abs(x)===1) continue
+    k.gridStud(x,4.46,z,steel)
+  }
   // Overlap both the rock roof and the timber lintel across the full opening.
-  k.box(.5,3.84,-1,4.06,.6,1.12,steel)
-  k.studs(0,4.46,-3,5,1,steel)
-  for (const x of [-2,2]) k.stud(x,4.46,-2,steel)
+  k.box(.5,3.84,gate-1,4.06,.6,1.12,steel)
+  for (let x=-1;x<=2;x++) k.gridStud(x,4.44,gate-1,steel)
   const rotor = roofHoist(line)
   // Keep the opening centred on the rails. The left shelf steps out to
   // three studs, while the right pier carries a short capped return.
-  k.tile(-3,.4,-2.5,1,2,steel,3.49)
-  k.plate(-3,3.89,-2.5,1,2,0x878994,.6)
-  k.tile(-2.5,.4,-1,2,1,steel,3.49)
+  k.tile(-3,.4,middle,1,depth,steel,3.49)
+  k.plate(-3,3.89,middle,1,depth,0x878994,.6)
+  k.tile(-2.5,.4,gate-1,2,1,steel,3.49)
   // Kit.tile deducts .007 from the thickness. Keep the sign flush at 4.49.
-  k.tile(-2.5,3.89,-1,2,1,0x878994,.607)
-  lineSign(line,'M',-2.5,4.49,-1)
-  k.tile(2,.4,-1,1,1,steel,2.71)
-  k.tile(2,3.11,-1,1,1,0x878994,.74)
-  k.tile(-3,.4,.5,1,2,0x998985,1.07)
-  k.stud(-3,1.46,1,0x998985)
-  for (const z of [1,2]) k.gridStud(-2,.39,z,0xaf9380,true)
-  k.tile(2,.4,1,1,1,0x998985,.45)
+  k.tile(-2.5,3.89,gate-1,2,1,0x878994,.607)
+  lineSign(line,'M',-2.5,4.49,gate-1)
+  k.tile(2,.4,gate-1,1,1,steel,2.71)
+  k.tile(2,3.11,gate-1,1,1,0x878994,.74)
+  k.tile(-3,.4,gate+.5,1,2,0x998985,1.07)
+  k.gridStud(-3,1.46,gate+1,0x998985)
   for (let i=-1;i<=1;i++) {
-    k.box(-3+i*.27,1.46,0,.27,i ? .64 : .93,.51,c,-i*.2)
-    k.box(2+i*.25,.85,1,.23,i ? .37 : .61,.43,c,-i*.24)
+    k.box(-3+i*.27,1.46,gate,.27,i ? .64 : .93,.51,c,-i*.2)
+    k.box(2+i*.25,.76,3,.23,i ? .37 : .61,.43,c,-i*.24)
   }
 
   for (const s of [-1,1]) {
     const post = s*2
-    k.tile(post,.4,-2.5,1,2,steel,3.44)
-    k.tile(post,.4,0,1,1,ink,.6)
-    k.box(post,1,0,.64,2.67,.64,wood)
-    k.box(s*1.42,2.69,0,.34,1.19,.51,oak,s*.79)
-    k.box(post,2.27,0,.76,.65,.76,gold)
-    wheel(k,post,2.62,.46,.21,.2,cream)
+    k.tile(post,.4,middle,1,depth,steel,3.44)
+    k.tile(post,.4,gate,1,1,ink,.6)
+    k.box(post,1,gate,.64,2.67,.64,wood)
+    k.box(s*1.42,2.69,gate,.34,1.19,.51,oak,s*.79)
+    k.box(post,2.27,gate,.76,.65,.76,gold)
+    wheel(k,post,2.62,gate+.46,.21,.2,cream)
   }
-  k.tile(0,3.67,0,5,1,oak,.53)
-  for (let i=-2;i<=2;i++) k.box(i*.46,3.68,.51,.24,.49,.08,i%2 ? ink : gold,-.29)
+  k.tile(0,3.67,gate,5,1,oak,.53)
   const railX = 1
   for (let i=-2;i<=3;i++) k.box(0,.4,i,2.97,.21,.45,wood)
   for (const s of [-1,1]) {
     k.box(s*railX,.61,.5,.24,.19,5.97,0xb5c6ce)
     k.box(s*railX,.8,3,.42,.33,.64,ink)
     k.tile(s*2,.4,3,1,1,steel,.37)
-    k.stud(s*2,.76,3,0x94a6b4)
   }
-  // Buffer beam, cushioned stops and a pair of bolted stone shoulders
-  // finish the front of the track without an overhead crossbar.
-  k.plate(-3,.4,3,1,1,0x998985,.64)
+  // The right stone shoulder now carries the smaller ore cluster.
+  k.gridStud(-2,.76,3,0x94a6b4)
   k.box(0,1.13,3,2.97,.38,.32,red)
   for (const s of [-1,1]) {
     wheel(k,s*railX,1.32,2.77,.19,.16,ink)

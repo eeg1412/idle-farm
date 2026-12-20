@@ -52,15 +52,12 @@ export function lineSign(line: Line, kind: 'C' | 'L' | 'F' | 'M' | 'I' | 'P',
       trim(s * .87, 0, 0, .17, 1.68, .34, cream)
       for (const t of [-1, 1]) trim(s * .87, t * .49, 0, .21, .34, .38, 0xff691a)
     }
-  } else if (kind === 'M') {
-    trim(0, .91, 0, 1.96, .24, .34, gold)
-    for (let i = -2; i <= 2; i++) trim(i * .36, .91, .17, .16, .2, .05, ink, -.32)
   } else if (kind === 'I') {
     // Six teeth and a steel axle, parallel to the face of the mill.
     for (let i = 0; i < 3; i++) trim(0, .99, 0, .38, .1, .32, gold, i * Math.PI / 3)
     k.cyl(x, cy + .99 * cos - .17 * sin - .04, z + .99 * sin + .17 * cos,
       .105, .08, ink, .105, 0, Math.PI / 2 + tilt)
-  } else {
+  } else if (kind === 'P') {
     for (const s of [-1, 1]) trim(s * .88, 0, 0, .14, 1.78, .32, 0xd0e4ea)
     trim(0, .9, 0, 1.96, .21, .36, frame)
     trim(0, .94, .08, .53, .27, .26, gold)

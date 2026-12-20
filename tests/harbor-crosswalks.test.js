@@ -3,34 +3,57 @@ import { test } from 'node:test'
 import { createServer } from 'vite'
 import { Color } from 'three'
 
-test('production roads draw one zebra crossing per junction arm, clear of curbs', async t => {
+test('roads hide all studs and production roads draw square tiles with one crossing per junction arm, clear of curbs', async t => {
   const server = await createServer({
     configFile: false,
     server: { middlewareMode: true, hmr: false, watch: null },
     optimizeDeps: { noDiscovery: true },
   })
   t.after(() => server.close())
-  const { roadPlan, curbColor, crosswalks } = await server.ssrLoadModule('/src/harbor/production-roads.ts')
+  const { roadPlan, curbColor, crosswalks, townStreets, townCrossings } = await server.ssrLoadModule('/src/harbor/production-roads.ts')
   const { roadStudMask } = await server.ssrLoadModule('/src/harbor/road-studs.ts')
   const { blocks, links, approaches, draw } = roadPlan()
-  const pavement = new Set(), bars = [], curbs = []
+  const { left, top, width, height, data } = roadStudMask()
+  const expected = new Uint8Array(width*height), pavement = new Uint8Array(width*height)
+  const bars = [], curbs = []
+  function cell(x, z) {
+    assert.ok(Number.isInteger(x) && Number.isInteger(z))
+    assert.ok(x >= left && x < left+width && z >= top && z < top+height)
+    return (z-top)*width + x-left
+  }
   const kit = {
     flat(x, y, z, w, h, d, color) {
       if (color === 0xffffff) bars.push({ x, z, w, d })
-      if (color === curbColor) curbs.push({ x, z, w, d })
+      else if (color === curbColor) curbs.push({ x, z, w, d })
+      else {
+        assert.equal(w, 1-.035)
+        assert.equal(d, w)
+        const i = cell(x-.5, z-.5)
+        assert.equal(pavement[i], 0, `duplicate paving at ${x},${z}`)
+        pavement[i] = 255
+      }
     },
   }
   for (const tiles of [...blocks, links, ...approaches]) {
     draw(kit, tiles)
     for (const [left, top, w, d] of tiles) {
       for (let x = left; x < left+w; x++) {
-        for (let z = top; z < top+d; z++) pavement.add([x, z].join())
+        for (let z = top; z < top+d; z++) expected[cell(x, z)] = 255
       }
     }
   }
 
+  assert.deepEqual(pavement, expected)
+  // The town draws its own streets but shares the same stud mask.
+  for (const x of townStreets) {
+    for (let a = x-2; a < x+2; a++) for (let z = -50; z < 30; z++) expected[cell(a, z)] = 255
+  }
+  for (const z of townCrossings) {
+    for (let b = z-2; b < z+2; b++) for (let x = -48; x < 48; x++) expected[cell(x, b)] = 255
+  }
+  assert.deepEqual(data, expected)
+
   assert.ok(curbs.length)
-  const { left, top, width, data } = roadStudMask()
   const stud = (x, z) => data[(Math.floor(z)-top)*width + Math.floor(x)-left]
   // Check the full crossing, including gaps between the painted bars.
   for (const { x, z, horizontal, width: span } of crosswalks()) {
@@ -43,8 +66,8 @@ test('production roads draw one zebra crossing per junction arm, clear of curbs'
   }
   for (const { x, z } of curbs) assert.equal(stud(x, z), 255, `curb at ${x},${z}`)
   assert.equal(stud(1.5, -20.5), 255) // town road edge
-  assert.equal(stud(.5, -20.5), 127) // interior studs remain visible
-  assert.equal(stud(140.5, -105.5), 127)
+  assert.equal(stud(.5, -20.5), 255) // town road interior
+  assert.equal(stud(140.5, -105.5), 255)
   assert.equal(stud(140.5, -86.5), 0) // off road
 
   for (const bar of bars) {
@@ -54,7 +77,7 @@ test('production roads draw one zebra crossing per junction arm, clear of curbs'
     assert.ok(!bars.some(b => b !== bar && overlaps(b)), `overlapping stripes at ${x},${z}`)
     for (let a = Math.floor(x-w/2); a < x+w/2; a++) {
       for (let b = Math.floor(z-d/2); b < z+d/2; b++) {
-        assert.ok(pavement.has([a, b].join()), `unpaved at ${a},${b}`)
+        assert.equal(pavement[cell(a, b)], 255, `unpaved at ${a},${b}`)
       }
     }
   }

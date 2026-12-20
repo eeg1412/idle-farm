@@ -142,9 +142,9 @@ export default {
       hint: 'Los talleres usan solo el excedente; ventas y pedidos, todo.',
       help: {
         // 用途：留存数量弹窗「？」由当前页面管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
-        female: 'Si dejas 100 de trigo, el molino solo muele el resto y esas 100 quedan para vender o pedidos. Con 0 no se guarda nada.',
+        female: 'Por ejemplo, si dejas 100 de trigo, los talleres solo usan lo que sobre y tú puedes vender o entregar eso. Si no, pon 0.',
         // 用途：同上（男）｜上限：每行全角 17／半角 32，最多 4 行
-        male: 'Con stock mínimo, los talleres solo usan el excedente. Si fijas 100 de trigo, esas 100 quedan para vender o pedidos. 0 = nada.',
+        male: 'Mira, los talleres solo tocan lo que pase de aquí. Si dejas 100 de trigo, quedan para vender o pedidos; con 0, nada.',
       },
       // 用途：留存数量弹窗行名（行名区约 140px，16px 字）｜上限：全角 8／半角 15
       inventory: 'Existencias',

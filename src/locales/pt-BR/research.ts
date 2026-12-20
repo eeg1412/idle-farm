@@ -70,9 +70,9 @@ export default {
   quality: {
     fixedUnlockHelp: {
       // 用途：研究页解锁概率旁「？」由研发管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Olha minhas anotações! Cada pesquisa dá uma receita básica até juntar todas. Aí é questão de sorte!',
+      female: 'Olha minhas anotações! Até juntar todas as receitas básicas, cada pesquisa libera uma na certa. Depois disso, aí é na sorte!',
       // 用途：研究页解锁概率旁「？」由研发管理员（男）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Conferi. Cada pesquisa garante uma receita básica até completar a coleção. Depois, depende da sorte.',
+      male: 'Hum, conferi direitinho, viu? Até completar as receitas básicas, toda pesquisa libera uma; depois, vai pela chance mesmo.',
     },
     // 用途：研究结果弹窗标题（18px，宽约 220px）｜上限：全角 12／半角 22
     resultTitle: 'Resultado da pesquisa',

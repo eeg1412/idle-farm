@@ -70,9 +70,9 @@ export default {
   quality: {
     fixedUnlockHelp: {
       // 用途：研究页解锁概率旁「？」由研发管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Schau in mein Heft! Jede Ziehung bringt ein Grundrezept, bis du alle hast. Dann zählt Glück!',
+      female: 'Oh, schau mal in mein Heft! Bis alle Grundrezepte da sind, bringt jede Forschung sicher eins – danach zählt’s Glück!',
       // 用途：研究页解锁概率旁「？」由研发管理员（男）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Ich habe es geprüft. Bis alle Grundrezepte da sind, gibt es eins pro Ziehung. Danach entscheidet der Zufall.',
+      male: 'Hm, ich hab’s nachgeprüft: Bis alle Grundrezepte da sind, gibt’s jedes Mal sicher eins – danach entscheidet der Zufall.',
     },
     // 用途：研究结果弹窗标题（18px，宽约 220px）｜上限：全角 12／半角 22
     resultTitle: 'Forschungsergebnis',

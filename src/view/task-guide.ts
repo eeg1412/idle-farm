@@ -145,9 +145,8 @@ const choiceFilterStep = () => step('choice.filter.all', 'filterAll');
 // §5.2 on a known slot: press its assignment button, show every choice, pick the target, and
 // confirm the plan change when the line is an order-plan or smart-plan line and changes recipe
 // (production-pages.ts changedPlanLines). An arranged line's 「换种」 and the like sit in its
-// details (tile view), so its chain starts by opening the line card. An empty line's details have
-// no assignment button; its card button or empty tile carries the `.assign` mark itself, so its
-// chain has no open step that would lead into those details.
+// details (tile view), so its chain starts by opening the line card. For an empty line the card
+// button or tile already carries `.assign`, so the guide skips the optional details step.
 function assignChain(world, kind, index, target) {
   const line = slotsOf(world, kind)[index];
   const occupied = occupiedSlot(line);

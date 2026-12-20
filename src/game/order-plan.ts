@@ -173,10 +173,11 @@ import {
 // Upstream step, after step A, in topological order (all consumers of x already counted, the plan's
 // take-downs no longer supplying or drawing, its new lines supplying and drawing): when lines may be
 // added and S(x) + L(x) < D(x), step B adds lines for x. Then (round 5 ruling 24: lines added first,
-// trimmed after) the removable lines of x for this order are checked in take-down order: a line is
-// taken down while (S(x) - its rate) + (L(x) - 1) stays at or above keep(x), S(x) and L(x) here
-// leaving out the virtual lines added for x; its rate leaves S(x) and its draw leaves the targets of
-// its inputs; the check stops at the first line that does not pass. So a new line that alone covers
+// trimmed after) the removable lines of x for this order (released lines of x given back x included:
+// one taken off goes free again and is taken down at the end when nothing takes it) are checked in
+// take-down order: a line is taken down while (S(x) - its rate) + (L(x) - 1) stays at or above
+// keep(x), S(x) and L(x) here leaving out the virtual lines added for x; its rate leaves S(x) and its
+// draw leaves the targets of its inputs; the check stops at the first line that does not pass. So a new line that alone covers
 // what an old removable line gave replaces it in the same plan. Trimming runs for every T, T = E and
 // T = 0 included; lines added by this plan are never trimmed (they are not bound yet).
 //
@@ -836,14 +837,38 @@ function allocate(world, plan, total, released = [], merged = false, back = true
       virtualRate += levelLine(state, level).rate;
       virtualLines += 1n;
     }
-    const list = removalOf(state.kind, state.id);
-    if (!list.length) return;
     const gone = new Set(chosen.filter(({ to }) => to === null).map(({ kind, entry }) => slotKey(kind, entry.index)));
-    for (const entry of list.filter(({ index }) => !gone.has(slotKey(state.kind, index)))) {
+    const list = removalOf(state.kind, state.id).filter(({ index }) => !gone.has(slotKey(state.kind, index)))
+      .map((entry) => ({ entry, record: null }));
+    // Released lines of x given back x and removable for O are trimmed with them (they were existing
+    // removable lines before the release).
+    for (const record of kept.values()) {
+      if (record.item === state.id && record.entry.item === state.id && removable(record.entry.slot, orderId)) {
+        list.push({ entry: record.entry, record });
+      }
+    }
+    if (!list.length) return;
+    list.sort((a, b) => takeDown(a.entry, b.entry));
+    for (const { entry, record } of list) {
       const rate = lineFor(world, state.kind, state.id, entry.slot.level ?? '1').rate;
       if (state.rate - virtualRate - rate + state.lines - virtualLines - 1n < keep) break;
-      remove(state, entry);
+      if (record) untake(state, record);
+      else remove(state, entry);
     }
+  };
+  // A released line of x given back x goes free again (taken down at the end when nothing takes it).
+  const untake = (state, record) => {
+    const { entry } = record;
+    const level = entry.slot.level ?? '1';
+    const line = lineFor(world, state.kind, state.id, level);
+    state.rate -= line.rate;
+    state.lines -= 1n;
+    state.round -= line.output;
+    shift(state.kind, state.id, level, -1n, false, smart(entry.slot));
+    const key = slotKey(entry.kind, entry.index);
+    chosen.splice(chosen.indexOf(record), 1);
+    usedReleased.delete(key);
+    kept.delete(key);
   };
   // Takes the existing removable line `entry` of `state` down: it no longer supplies nor draws.
   const remove = (state, entry) => {

@@ -124,7 +124,8 @@ function updateSettings(draft, partial) {
   const { cardZoom, autoPlan, ...rest } = partial;
   Object.assign(draft.settings, rest);
   if (cardZoom) draft.settings.cardZoom = { ...defaultCardZoom, ...draft.settings.cardZoom, ...cardZoom };
-  if (autoPlan) draft.settings.autoPlan = { price: autoPlan.price, kinds: [...autoPlan.kinds] };
+  // The plan items are always written (ruling 46): a setting saved without them reads as 'produced'.
+  if (autoPlan) draft.settings.autoPlan = { price: autoPlan.price, kinds: [...autoPlan.kinds], items: autoPlan.items ?? 'produced' };
   return true;
 }
 

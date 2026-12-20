@@ -5,6 +5,7 @@ export type ParkingLot={x:number,z:number,turn:number}
 // Cars are 2.5 wide. This leaves .25 between them and at least 2.625
 // from either car's centreline to the path between boards (walker radius 1.35).
 export function bayOffset(bay:0|1):number { return bay ? 1.375 : -1.375 }
+export function bayLampOffset(bay:0|1):number { return bay ? 2 : -2 }
 // The 4.5-long body spans z=-2.625..1.875, clear of the rear path by 1.375.
 export const parkedZ=-.375
 // Each outer door opens onto the grass between boards.
