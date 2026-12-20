@@ -104,10 +104,15 @@ test('roads hide all studs and production roads draw square tiles with one cross
   junction(168, -386, '') // bend
   junction(140, -106, '') // straight
   junction(56, -12, 'NESW') // stepped link to town
-  const shifted = junction(56, -52, 'NESW')
-  for (const [side, center] of [['W', -52], ['E', -51]]) {
-    const { across } = shifted.get(side)
-    assert.equal((Math.min(...across) + Math.max(...across))/2, center)
+  for (const [side, outward] of [[-1, 'W'], [1, 'E']]) {
+    const { across } = junction(side*56, -52, 'NS'+outward).get(outward)
+    assert.equal((Math.min(...across) + Math.max(...across))/2, -51)
+    // The former inward arm is grass across the full six-stud verge.
+    for (let x = 48.5; x < 54; x++) for (let z = -54; z < -50; z++) {
+      const i = cell(Math.floor(side*x), z)
+      assert.equal(pavement[i], 0)
+      assert.equal(data[i], 0)
+    }
   }
 })
 
@@ -122,6 +127,19 @@ test('parking preserves complete curbs, paving, grass and crossings while cleari
   const { curbColor, curbTop, curb } = await server.ssrLoadModule('/src/harbor/production-roads.ts')
   const { parkingHeight } = await server.ssrLoadModule('/src/harbor/parking-apron.ts')
   const land = coast(() => {})
+  // Both white rails span the original end posts at -61.5 and -34.5.
+  const rails = [], tint = new Color()
+  land.root.traverse(mesh => {
+    if (!mesh.isInstancedMesh) return
+    for (let i = 0; i < mesh.count; i++) {
+      const m = mesh.instanceMatrix.array.subarray(i*16, (i+1)*16)
+      if (Math.abs(m[12]) !== 49.5 || m[14] !== -48 || m[10] !== 27) continue
+      mesh.getColorAt(i, tint)
+      if (tint.getHex() === 0xfff4cf) rails.push(m[12])
+    }
+  })
+  assert.deepEqual(rails.sort((a,b)=>a-b), [-49.5,-49.5,49.5,49.5])
+
   // The narrow block's south curb belongs to the block across the street.
   // Its last plot borders the shifted zebra crossing at (108, -51).
   const lot = { x: 104, z: -59, turn: 0 }

@@ -60,7 +60,11 @@ export function roofSignal({lid,origin,pitch}:RoofHatch){
   const axleZ=-half*normal.y
   hinge.position.set(0,half*normal.z,axleZ)
   lid.position.z=half
-  hinge.add(lid)
+  // Batches group by castShadow at assembly time. Switch visible sources
+  // on the same hinge so a shut lid casts no extra shadow on the roof.
+  const closedLid=lid.clone()
+  closedLid.traverse(piece=>{piece.castShadow=false})
+  hinge.add(lid,closedLid)
   root.add(hinge)
   const connect=hingeLinks(root,hinge,pitch)
 
@@ -92,6 +96,8 @@ export function roofSignal({lid,origin,pitch}:RoofHatch){
     // Slide the knuckle clear of the next row of studs after passing upright.
     hinge.position.z=axleZ+slide*T.MathUtils.clamp((turn-Math.PI/2)/(open-Math.PI/2),0,1)
     connect(phase>0)
+    lid.visible=phase>0
+    closedLid.visible=phase===0
 
     // Keep the lower edge at the roof until the whole dot has emerged.
     // The rest of the stroke lifts both pieces together at their full size.

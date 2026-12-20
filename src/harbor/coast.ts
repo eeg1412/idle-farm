@@ -138,12 +138,15 @@ export function coast(lamp:StreetLight) {
     flower(promenade,s*4.5,-54,1,.94)
     lamp(promenade,s*19.5,-56.5,1)
     // A six-stud planted verge keeps production outside the town.
+    // One continuous run between the original end posts at -61.5 and -34.5.
+    promenade.fence(49.5*s,0,-48,9,true)
     for(let z=-64;z<30;z+=4){
-      const crossing=[-52,-30,-12,-10,10,28].some(t=>Math.abs(z-t)<=2)
+      const crossing=[-30,-12,-10,10,28].some(t=>Math.abs(z-t)<=2)
       const inset=z===-64?1:0
       lawn.flat(51*s,-.14,z+inset,5.98,.14,3.98-2*inset,0x8fc94d)
       if(!crossing){
-        if(!inset)promenade.fence(49.5*s,0,z,1,true)
+        if(z>-36)promenade.fence(49.5*s,0,z,1,true)
+        if(z===-52)continue // Leave the reclaimed grass unplanted.
         if(z%12===0)bush(promenade,52*s,z+.5,1,.82)
         else if(z%12===-4||z%12===8)flower(promenade,52*s,z+inset,4,.77)
       }

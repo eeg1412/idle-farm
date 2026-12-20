@@ -110,7 +110,8 @@ function buildRoadPlan(){
     fill([],x,-49,4,2)
   }
   for(const side of [-1,1]){
-    for(const z of [-52,-30,10,28]){
+    // The blocks already form T-junctions at -52, with no link into town.
+    for(const z of [-30,10,28]){
       junction(side*halfWidth*2,z)
       fill(links,side*51,z,6,4)
     }
