@@ -524,3 +524,12 @@ H58E 由独立上下文的 decor_names 负责 12 份 `src/locales/*/harbor.ts` �
 - R7 续接 surfaces 的水面受光。`life.ts`、`water.ts` 和 `sea.ts` 共用雨天直射衰减和波光遮挡，保留海岸接触暗部、透明度与灯塔反光。R8 续接 lamp_sources 的光源交接，与 R2 分别同步既有停车闪光和日影用例源码。
 
 性能边界包括人物和凸点增加环境采样、远景海面增加阴影采样、低角度保留更多投影者、静态局部灯增量多一次全屏绘制。实时日影晴雨采样数低于原 17 点 PCF，静止交通无需逐帧重投，提灯和闪光切换不再改变 Three 点光数量。仅完成源码修改和阅读，未运行游戏、测试、编译、设备兼容性检查或帧耗采样。净性能变化和画面结果未验证。
+
+### 光影开销减负与中低画质分级
+
+用户询问光影大幅调整后中、低画质是否需要调整并指示开始优化。五项任务均使用独立新上下文，文件所有权已全部交回主代理：OPT-1 扩展 `src/platform/graphics.ts` 三档光影参数；OPT-2 更新 `src/harbor/local-light-pass.ts`、`src/harbor/backdrop.ts` 与 `src/harbor/batches.ts` 的离屏采样、遮挡步数、视图空间胶囊包络检测与夜间单附件写入；OPT-3 更新 `src/harbor/sun-shadow.ts`、`src/harbor/sun-view.ts`、`src/harbor/sun-response.ts` 与 `src/harbor/sea.ts` 的日影刷新节流、逆光外扩上限、雨天滤波核分级及远景海面双线性遮挡；OPT-4 更新 `src/harbor/production.ts` 的屏外投影产线动画调度；OPT-5 在 `src/harbor/scene.ts`、`src/harbor/batches.ts` 与 `tests/harbor-lighting.test.mjs` 完成全链路接线与单元测试。
+
+- 画质分级与无重编切档：`Harbor.setupRenderer` 与 `Harbor.applyGraphics` 经 `syncGraphicsLighting` 同步局部光步数（高 20／中 10／低 0）与日影调度参数（重烘焙 0.5／1.0／1.8 屏幕像素和 0.007／0.012／0.02 弧度、交通步进 0.5／1.0／1.5 屏幕像素、最小刷新间隔 0／33／100ms）。中档与低档 `antialias` 均设为 `false`，`Backdrop.resample` 同步释放并以单采样重建静态背景与 `LocalLightPass` 离屏捕获目标；地图默认帧缓冲抗锯齿与材质程序键不变，切档不走 `rebuildRenderer()`、不重编着色器。`maxCasterReachRatio`（2.5／1.3／0.8）变化时标记静态缓存失效，下一帧按新上限重筛建筑、装饰、林带、产线与活动角色；高档 `2.5` 高于 `renderSunDirection` 低角度投影比上限 `1.985`，高档取景范围不变。
+- 夜间写入带宽与局部光范围：静态背景目标跨昼夜保留双颜色附件，夜间烘焙调用 `gl.drawBuffers([COLOR_ATTACHMENT0, NONE])` 关闭背光色附件写入。`writesDepthNearLamps` 与 `Buffers.intersectsDepth` 用活跃灯具的视图空间胶囊包络（球半径 `r`，朝镜头 `+Z` 延伸遮挡厚度 `clamp(0.32r, 0.65, 2.5)`）检测动态深度写入者，`LineGhosts` 透明网格通过共享 `instanceMatrix` 的深度预通道兄弟遮罩纳入同一相交判断；胶囊外的远处车辆、行人与屋顶活动件不触发实时全屏捕获，继续复用 `staticMask`。中、低档在 `scale < 6` 时跳过半径小于 4.5 格的已放置小灯（建筑牌匾灯 4.3 格、帐篷灯 1.7 格），路灯与码头灯（8 格）及玩家手持摆放预览灯具保留。
+- 雨天滤波、远景海面与屏外投影产线：高档雨天对静态背景合成、实时模型与近景海面启用 9 点二次 B 样条日影滤波；中档将 `liveSunRain` 置 0，仅静态背景合成保留 9 点滤波，实时模型与近景海面保持 4 点双线性；低档静态与实时日影均用 4 点双线性，保留雨天直射衰减、雨滴粒子、角色雨具与 `Atmosphere` 调色滤镜。远景海面（`distant`）在全档位改走 4 点双线性日影采样，省去平面导数与 9 点滤波。`Harbor.frame` 以 `Production.hasScheduled` 与 `Backdrop.willUpdateShadow` 预判当帧是否刷新阴影；仅因逆光投影保留在视野外、首次姿态已写入且未在产线卡片打开的产线，在非阴影刷新帧跳过 `advance` 动画更新，运动停止或活动状态切换当帧仍立即刷新终态阴影。
+- 用例与验证状态：`tests/harbor-lighting.test.mjs` 新增局部光胶囊包络相交与离屏采样切换、`SunView` 逆光外扩限幅、`SunShadow` 节流与运动停止刷新及 `tierProfiles` 三档字段用例。项目经理已复核全部源码差异并完成最终编译 `npm run build`；未运行自动化测试、浏览器预览或实机帧耗采样，画面表现、多设备兼容性与实际设备耗时未验证。

@@ -429,9 +429,9 @@ export default {
     priority: 'Zuteilung',
     priorityHelp: {
       // 用途：「原料分配」行「？」由该工位所属类型（料坊／工房）管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Mehl geht erst an 「Bevorzugt」, dann an 「Auftrag」, zuletzt an normale Plätze. Reicht’s für alle, lass es einfach so!',
+      female: 'Fehlt Mehl? Erst kommt 「Bevorzugt」, dann 「Auftrag」, dann der Rest. Ist genug da, brauchst du nichts zu ändern.',
       // 用途：同上（男）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Material geht erst an 「Bevorzugt」, dann an 「Auftrag」, dann an normale Plätze. Eilt das Brot, bevorzuge den Brotbackplatz.',
+      male: 'Erst bekommt 「Bevorzugt」 Material, dann 「Auftrag」, dann der Rest. Eilt das Brot, tipp am Brotbackplatz auf 「Bevorzugen」.',
     },
     // 用途：原料分配值「优先」，也用作工位卡标签徽章（15px）｜上限：全角 4／半角 10
     priorityHigh: 'Bevorzugt',

@@ -99,7 +99,7 @@ const loaders = {
 | 固定名词 | 金币、时空胶囊、普通研发点、高级研发点等资源名在全包中统一一个译法；普通研发点与高级研发点不得合并为同一译名 |
 | 专有名词 | 按下文「专有名词与查证」处理，译名登记在术语表 |
 
-**角色台词联动**：翻译或修订 `dialogue.ts`、`help.ts`、`playGuide.ts`、`onboarding.ts` 以及 4 处页面「？」角色讲解（`orders.ts` 的 `orders.help.standardTime`、`management.ts` 的 `management.warehouse.reserve.help`、`production.ts` 的 `production.station.priorityHelp`、`research.ts` 的 `research.quality.fixedUnlockHelp`）中的人类角色台词时（包括整包新增语言与多语言同步修订），必须同步读取 [farm-character-dialogue](../farm-character-dialogue/SKILL.md) 及其 `references/voices-zh.md`、`references/locales-style.md`，按目标语言自然口语与 24 角色声线本地化，并保持所有机器人分支及保护区不口语化、不误改。
+**角色台词联动**：翻译或修订 `dialogue.ts`、`help.ts`、`playGuide.ts`、`onboarding.ts` 以及 4 处页面「？」角色讲解（`orders.ts` 的 `orders.help.standardTime`、`management.ts` 的 `management.warehouse.reserve.help`、`production.ts` 的 `production.station.priorityHelp`、`research.ts` 的 `research.quality.fixedUnlockHelp`）中的人类角色台词时（包括整包新增语言与多语言同步修订），必须同步读取 [farm-character-dialogue](../farm-character-dialogue/SKILL.md) 及其 `references/voices-zh.md`、`references/locales-style.md`，按目标语言自然口语与各角色声线本地化，并保持所有机器人分支及保护区不口语化、不误改。
 
 ## 5. 专有名词与查证
 
@@ -162,5 +162,5 @@ const loaders = {
 - [ ] `meta.fontFamily` 与 `lineBreak` 已设置。
 - [ ] 语言包分块已移入按需缓存清单，离线切换到未缓存语言时保持原语言并提示。
 - [ ] 超出上限的词条与未翻译词条列入交付报告。
-- [ ] 涉及人类角色台词翻译时，已按 farm-character-dialogue 与 references/locales-style.md 核对目标语言自然口语、24 角色声线、「」标红、introductionEmphasis 命中及机器人分支未改动。
+- [ ] 涉及人类角色台词翻译时，已按 farm-character-dialogue 与 references/locales-style.md 核对目标语言自然口语、各角色声线、「」标红、introductionEmphasis 命中及机器人分支未改动。
 - [ ] 键覆盖比对、画面核对、编译按用户授权执行；未执行的写明「未验证」。

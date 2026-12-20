@@ -745,7 +745,10 @@ function dispatch(name, ...args) {
       paint();
       if (name === 'claimEstateSurprise') return { ...actionResult, toast };
       result.toast = joinToast(result.toast, toast);
-      if (result.sound) (audio as any).play(result.sound);
+      // The reward panel plays its cue when it appears. Return gifts keep their own feedback.
+      const rewardCue = typeof result.toast === 'object' && result.toast.rewards.items.some(({ value }) => value > 0n);
+      const returnGift = name === 'claimManagerGift' || name === 'claimAllManagerGifts';
+      if (result.sound && (!rewardCue || returnGift)) (audio as any).play(result.sound);
       return { ok: true, ...result };
     } catch (error) {
       if (error.code === 'revision-conflict') {

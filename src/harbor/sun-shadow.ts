@@ -1,6 +1,6 @@
 import * as T from 'three'
 
-export type ShadowMotion='idle'|'adaptive'|'traffic'
+export type ShadowMotion='idle'|'adaptive'|'traffic'|'gulls'
 
 // Snap a camera in its own image plane, preserving depth and direction.
 export function pixelShift(position:T.Vector3,axis:T.Vector3,pitch:number){
@@ -27,9 +27,20 @@ export class SunShadow {
  private lastShadow=-Infinity
  private lastMotion:ShadowMotion='idle'
  private tracking=false
+ private rebakePixels=.5
+ private rebakeChord=maxSunChord
+ private trafficPixels=.5
+ private minIntervalMs=0
 
  constructor(light:T.DirectionalLight){
   this.light=light
+ }
+
+ configure(opts:{rebakePixels:number,rebakeAngle:number,trafficPixels:number,minIntervalMs:number}):void{
+  this.rebakePixels=opts.rebakePixels
+  this.rebakeChord=2*Math.sin(opts.rebakeAngle/2)
+  this.trafficPixels=opts.trafficPixels
+  this.minIntervalMs=opts.minIntervalMs
  }
 
  // Keep the last baked direction until the same view can be relit in full.
@@ -42,7 +53,7 @@ export class SunShadow {
   const a=this.sunDirection,b=this.sampledSun
   const chordSq=a.distanceToSquared(b)
   // Bound the common direction error even when the shadow is foreshortened.
-  if(chordSq>=maxSunChord*maxSunChord)return true
+  if(chordSq>=this.rebakeChord*this.rebakeChord)return true
   const s=this.light.shadow,extent=s.camera.right
   const halfTexel=extent/s.mapSize.x
   // A ray of length L moves at most L times the direction chord in the
@@ -57,8 +68,8 @@ export class SunShadow {
   const dx=shadowMargin*(a.x*b.y-b.x*a.y),dz=shadowMargin*(a.z*b.y-b.z*a.y)
   const e=c.matrixWorld.elements
   const x=(dx*e[0]+dz*e[2])/pitchX,y=(dx*e[4]+dz*e[6])/pitchY
-  const halfPixel=.5*a.y*b.y
-  return x*x+y*y>=halfPixel*halfPixel
+  const pixelLimit=this.rebakePixels*a.y*b.y
+  return x*x+y*y>=pixelLimit*pixelLimit
  }
 
  orient(v:T.OrthographicCamera,strength:number){
@@ -129,22 +140,30 @@ export class SunShadow {
   this.tracking=false
  }
 
- updateDue(now:number,motion:ShadowMotion,frameTime:number,speed=0):boolean{
+ peekDue(now:number,motion:ShadowMotion,frameTime:number,speed=0):boolean{
   // Three binds the combined map even at night. Initialize a missing map
   // once; the first daylight bake restarts the schedule.
   if(this.strength<=0)return !this.light.shadow.map
+  // Match visible gull shadows to the current wing pose. The motion change
+  // below clears the last shadow immediately when the flock leaves.
+  if(motion==='gulls')return true
   // Speed is measured in screen pixels per second. Keep the adaptive
-  // interval for slow traffic and shorten it to half a pixel for fast
-  // vehicles. A stop must still cast the final pose, even within a frame.
+  // interval for slow traffic and shorten it to the configured pixel budget
+  // for fast vehicles. A stop must still cast the final pose, even within a frame.
   const tracking=speed>0
-  const adaptive=T.MathUtils.clamp(frameTime*3.5,55,112)
-  const interval=tracking?Math.min(adaptive,500/speed):adaptive
+  const adaptive=Math.max(this.minIntervalMs,T.MathUtils.clamp(frameTime*3.5,55,112))
+  const interval=tracking?Math.max(this.minIntervalMs,Math.min(adaptive,(this.trafficPixels*1000)/speed)):adaptive
   const due=motion!==this.lastMotion||tracking!==this.tracking||
     ((motion!=='idle'||tracking)&&now-this.lastShadow>=interval)
-  if(!due&&Number.isFinite(this.lastShadow)&&this.light.shadow.map)return false
+  return !(!due&&Number.isFinite(this.lastShadow)&&this.light.shadow.map)
+ }
+
+ updateDue(now:number,motion:ShadowMotion,frameTime:number,speed=0):boolean{
+  if(!this.peekDue(now,motion,frameTime,speed))return false
+  if(this.strength<=0)return true
   this.lastShadow=now
   this.lastMotion=motion
-  this.tracking=tracking
+  this.tracking=speed>0
   return true
  }
 }

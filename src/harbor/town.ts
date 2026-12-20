@@ -2,6 +2,8 @@ import { coast,paving } from './coast'
 import { crosswalk,curb,curbColor,roadTile,townCrossings as crossings,townCrosswalks,townStreets as streets } from './production-roads.ts'
 import * as T from 'three'
 import { Kit,detailLevel } from './bricks'
+import { preparePreviewFade } from './crops/fade'
+import { gullShadow } from './gull-shadow'
 import { square } from './square'
 import { bush,flower,lamp } from './gardens'
 import type { PlantTree } from './forest'
@@ -370,10 +372,12 @@ function floats() {
 
 function gulls() {
   const k=new Kit()
+  const radius=2.5,seaY=-1.4,fadeSeconds=1
   // Keep all birds in one draw. Each brick follows a body or shoulder.
-  const frames:T.Matrix4[]=[]
+  type Frame={visible:T.Matrix4,shadow:T.Matrix4}
+  const frames:Frame[]=[]
   const bounds=new T.Box3()
-  function block(frame:T.Matrix4,...args:Parameters<Kit['box']>) {
+  function block(frame:Frame,...args:Parameters<Kit['box']>) {
     frames.push(frame)
     k.box(...args)
   }
@@ -392,17 +396,18 @@ function gulls() {
     bounds.expandByPoint(new T.Vector3(x-rx,y,z-rz))
     bounds.expandByPoint(new T.Vector3(x+rx,y,z+rz))
     const body=new T.Matrix4(),attitude=new T.Euler()
-    block(body,0,-.17,0,.87,.34,.41,white)
-    block(body,.37,.02,0,.41,.32,.36,white)
-    block(body,.65,.06,0,.29,.13,.18,sun)
+    const trunk={visible:body,shadow:body}
+    block(trunk,0,-.17,0,.87,.34,.41,white)
+    block(trunk,.37,.02,0,.41,.32,.36,white)
+    block(trunk,.65,.06,0,.29,.13,.18,sun)
     const wings=sides.map(s=>{
-      const hinge=new T.Matrix4()
+      const hinge={visible:new T.Matrix4(),shadow:new T.Matrix4()}
       block(hinge,0,.052,s*.41,.47,.144,.92,white,0,-s*.29)
       block(hinge,-.02,.077,s*1.16,.38,.146,.69,0xdbe4ed,0,s*.29)
       block(hinge,-.065,-.046,s*1.6,.29,.13,.255,navy,0,s*.29)
       return hinge
     })
-    return (t:number)=>{
+    return (t:number,shadowBeat:number|undefined)=>{
       const a=rate*t+phase,c=Math.cos(a),s=Math.sin(a)
       const lift=beat*.061*t+phase
       const dx=rate*rx*c,dz=-rate*rz*s,dy=.46*beat*.061*Math.cos(lift)
@@ -410,14 +415,22 @@ function gulls() {
       attitude.set(bank,Math.atan2(-dz,dx),Math.atan2(dy,Math.hypot(dx,dz)),'YZX')
       body.makeRotationFromEuler(attitude).setPosition(x+rx*s,y+.46*Math.sin(lift),z+rz*c)
       const burst=T.MathUtils.smoothstep(Math.sin(beat*.095*t+phase),-.45,.5)
-      const stroke=.13+burst*.66*Math.sin(beat*t+phase)
+      const flap=burst*.66*Math.sin(beat*t+phase)
       for(let i=0;i<wings.length;i++){
-        const side=sides[i]
-        wings[i].makeRotationX(-side*stroke).setPosition(0,.075,side*.15).premultiply(body)
+        const side=sides[i],wing=wings[i]
+        wing.visible.makeRotationX(-side*(.13+flap)).setPosition(0,.075,side*.15).premultiply(body)
+        if(shadowBeat!==undefined){
+          wing.shadow.makeRotationX(-side*(.13+flap*shadowBeat)).setPosition(0,.075,side*.15).premultiply(body)
+        }
       }
+      return body
     }
   })
   const root=k.build(),mesh=root.children[0] as T.InstancedMesh
+  const material=preparePreviewFade(mesh,true)
+  const shadow=gullShadow(mesh,seaY)
+  mesh.renderOrder=0
+  material.transparent=false
   const local=frames.map((_,i)=>{
     const matrix=new T.Matrix4()
     mesh.getMatrixAt(i,matrix)
@@ -426,11 +439,57 @@ function gulls() {
   const world=new T.Matrix4()
   mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
   // Cover the full flight paths instead of the initial folded model bounds.
-  mesh.boundingSphere=bounds.expandByScalar(2.5).getBoundingSphere(new T.Sphere())
-  function tick(t:number) {
-    for(const fly of flights)fly(t)
-    for(let i=0;i<frames.length;i++)mesh.setMatrixAt(i,world.multiplyMatrices(frames[i],local[i]))
+  mesh.boundingSphere=bounds.expandByScalar(radius).getBoundingSphere(new T.Sphere())
+  const start=new T.Vector3(),end=new T.Vector3()
+  function shadowInView(body:T.Matrix4,camera:T.OrthographicCamera,direction:T.Vector3){
+    // Test the whole ray down to the sea: boats and docks receive it sooner.
+    // Extend the ray for the highest wing, then pad the viewport for its span.
+    start.setFromMatrixPosition(body)
+    end.copy(start).addScaledVector(direction,-(start.y+radius-seaY)/direction.y)
+    start.project(camera)
+    end.project(camera)
+    const projection=camera.projectionMatrix.elements
+    const w=1+radius*Math.abs(projection[0]),h=1+radius*Math.abs(projection[5])
+    // Separating axes of the projected segment and the padded view rectangle.
+    return Math.min(start.x,end.x)<=w && Math.max(start.x,end.x)>=-w &&
+      Math.min(start.y,end.y)<=h && Math.max(start.y,end.y)>=-h &&
+      Math.abs(start.x*end.y-start.y*end.x)<=w*Math.abs(end.y-start.y)+h*Math.abs(end.x-start.x)
+  }
+  let progress=1,lastDay=true
+  function tick(t:number,day:boolean,elapsed:number|undefined,camera?:T.OrthographicCamera,direction?:T.Vector3,liveSun?:readonly number[]) {
+    // Start or reverse at the current pose, even across a long gap between frames.
+    if(elapsed===undefined)progress=day?1:0
+    else if(day===lastDay)progress=T.MathUtils.clamp(progress+(day?1:-1)*Math.max(0,elapsed)/fadeSeconds,0,1)
+    lastDay=day
+    material.opacity=T.MathUtils.smoothstep(progress,0,1)
+    root.visible=progress>0
+    if(!root.visible)return false
+    const fading=progress<1
+    if(material.transparent!==fading){
+      material.transparent=fading
+      material.needsUpdate=true
+    }
+    const sunDirection=shadow.update(direction,liveSun)
+    mesh.castShadow=!!sunDirection
+    // Low light magnifies a vertical wingbeat into a large horizontal sweep.
+    // Dampen only that beat, keeping the glide, bank and full body motion.
+    const shadowBeat=sunDirection?sunDirection.y*sunDirection.y:undefined
+    let shadowVisible=false
+    for(const fly of flights){
+      const body=fly(t,shadowBeat)
+      if(!shadowVisible && camera && sunDirection)shadowVisible=shadowInView(body,camera,sunDirection)
+    }
+    for(let i=0;i<frames.length;i++){
+      const frame=frames[i]
+      mesh.setMatrixAt(i,world.multiplyMatrices(frame.visible,local[i]))
+      if(sunDirection){
+        if(frame.shadow!==frame.visible)world.multiplyMatrices(frame.shadow,local[i])
+        world.toArray(shadow.matrices.array,16*i)
+      }
+    }
+    if(sunDirection)shadow.matrices.needsUpdate=true
     mesh.instanceMatrix.needsUpdate=true
+    return shadowVisible
   }
   return {root,tick}
 }
@@ -492,20 +551,23 @@ export function town() {
   const boats=flotilla(),buoys=floats(),birds=gulls(),sea=new T.Group()
   sea.add(boats.root,buoys,birds.root)
   moving.add(sea)
-  let light=0
-  function tick(t:number,night:number,rain:number) {
+  let light=0,lastBirdTime:number|undefined
+  function tick(t:number,night:number,rain:number,camera?:T.OrthographicCamera,direction?:T.Vector3,liveSun?:readonly number[]) {
     const wind=1+rain*.95
     light=Math.min(1,night*1.42+rain*.14)
     lit.emissiveIntensity=.24+light*1.19
     glow.material.uniforms.strength.value=light*.92
     glow.visible=light>.01
-    if(!sea.visible)return
+    const elapsed=lastBirdTime===undefined?undefined:t-lastBirdTime
+    lastBirdTime=sea.visible && rain<.77?t:undefined
+    if(!sea.visible)return false
     boats.tick(t,wind)
     buoys.position.y=-1.4+.115*wind*Math.cos(1.77*t)
-    birds.root.visible=rain<.77 && night<.64
-    if(birds.root.visible)birds.tick(t)
+    birds.root.visible=rain<.77
+    return birds.root.visible && birds.tick(t,night<.64,elapsed,camera,direction,liveSun)
   }
   tick(0,0,0)
+  lastBirdTime=undefined // Bootstrap poses precede the first real day/night sample.
   let lastDistant:boolean|undefined
   function view(...args:Parameters<typeof mainland.update>){
     // The camera's ground radius plus headroom for the highest gulls.

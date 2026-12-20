@@ -4,9 +4,9 @@ export default {
       // 用途：妮娅的产线横幅提示｜上限：全角 30／半角 60
       lines: 'Bạn chọn dây chuyền, mình mở pháp trận xây dựng!',
       // 用途：妮娅的待放置横幅提示｜上限：全角 30／半角 60
-      pending: 'Dây chuyền này của bạn rồi. Chỉ còn chọn đất thôi!',
+      pending: 'Bạn có sẵn dây chuyền rồi! Chọn đất, mình mở pháp trận!',
       // 用途：妮娅的装饰横幅提示｜上限：全角 30／半角 60
-      decor: 'Mình tính rồi, có sẵn thì khỏi tốn vỏ sò trang trí!',
+      decor: 'Mình tính rồi, đặt đồ có sẵn khỏi tốn vỏ sò trang trí!',
     },
     male: {
       // 用途：赫曼的产线横幅提示｜上限：全角 30／半角 60

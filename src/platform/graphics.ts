@@ -3,6 +3,7 @@
 export type GraphicsTier = 'high' | 'medium' | 'low'
 export type GraphicsMode = 'auto' | GraphicsTier
 export type GpuPreference = 'high-performance' | 'low-power'
+export type RainShadowFilter = 'full' | 'backdrop' | 'off'
 export interface GraphicsProfile {
   pixels: number
   /**
@@ -14,6 +15,14 @@ export interface GraphicsProfile {
   shadowFilter: 'pcf' | 'basic'
   /** 0 = unlimited */
   maxFps: number
+  localLightSteps: number
+  minorLampMinScale: number
+  rainShadowFilter: RainShadowFilter
+  sunRebakePixels: number
+  sunRebakeAngle: number
+  trafficShadowPixels: number
+  minShadowIntervalMs: number
+  maxCasterReachRatio: number
   powerPreference: GpuPreference
 }
 export interface GraphicsState {
@@ -25,13 +34,56 @@ export interface GraphicsState {
   detecting: boolean
 }
 
-// `high` is the renderer configuration that predates the setting. The low tier turns off
-// antialiasing of the static map cache; the default framebuffer keeps antialiasing in every
-// tier, so switching tiers never rebuilds the renderer or recompiles its shaders.
+// `high` is the renderer configuration that predates the setting. The medium and low tiers
+// turn off multisampling of the static offscreen map cache; the default framebuffer keeps
+// antialiasing in every tier, so switching tiers never rebuilds the renderer or recompiles
+// its shaders.
 export const tierProfiles: Record<GraphicsTier, Omit<GraphicsProfile, 'powerPreference'>> = {
-  high: { pixels: 2_450_000, antialias: true, shadowSize: 2048, shadowFilter: 'pcf', maxFps: 0 },
-  medium: { pixels: 1_600_000, antialias: true, shadowSize: 1024, shadowFilter: 'pcf', maxFps: 0 },
-  low: { pixels: 1_000_000, antialias: false, shadowSize: 1024, shadowFilter: 'pcf', maxFps: 30 },
+  high: {
+    pixels: 2_450_000,
+    antialias: true,
+    shadowSize: 2048,
+    shadowFilter: 'pcf',
+    maxFps: 0,
+    localLightSteps: 20,
+    minorLampMinScale: 0,
+    rainShadowFilter: 'full',
+    sunRebakePixels: 0.5,
+    sunRebakeAngle: 0.007,
+    trafficShadowPixels: 0.5,
+    minShadowIntervalMs: 0,
+    maxCasterReachRatio: 2.5,
+  },
+  medium: {
+    pixels: 1_600_000,
+    antialias: false,
+    shadowSize: 1024,
+    shadowFilter: 'pcf',
+    maxFps: 0,
+    localLightSteps: 10,
+    minorLampMinScale: 6,
+    rainShadowFilter: 'backdrop',
+    sunRebakePixels: 1.0,
+    sunRebakeAngle: 0.012,
+    trafficShadowPixels: 1.0,
+    minShadowIntervalMs: 33,
+    maxCasterReachRatio: 1.3,
+  },
+  low: {
+    pixels: 1_000_000,
+    antialias: false,
+    shadowSize: 1024,
+    shadowFilter: 'pcf',
+    maxFps: 30,
+    localLightSteps: 0,
+    minorLampMinScale: 6,
+    rainShadowFilter: 'off',
+    sunRebakePixels: 1.8,
+    sunRebakeAngle: 0.02,
+    trafficShadowPixels: 1.5,
+    minShadowIntervalMs: 100,
+    maxCasterReachRatio: 0.8,
+  },
 }
 
 const storageKey = 'idle-farm:graphics'

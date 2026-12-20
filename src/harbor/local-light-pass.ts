@@ -20,10 +20,11 @@ export class LocalEmitter extends T.Object3D {
 // coordinates, with a negative Z span (larger depth is farther from the eye).
 const localOcclusion=`
 float lampVisibility(highp sampler2D depths, vec3 receiver, vec3 source, vec3 span, vec4 bounds, float radius){
+ if(maxSteps<=0.)return 1.;
  vec3 ray=source-receiver;
  vec2 size=vec2(textureSize(depths,0));
  // Skip the receiver texel. Trace to the bulb in orthographic image space.
- float steps=clamp(ceil(length(ray.xy*size)),1.,20.);
+ float steps=clamp(ceil(length(ray.xy*size)),1.,maxSteps);
  if(steps<=1.)return 1.;
  float pitch=max(span.x/size.x,span.y/size.y);
  float bias=.022+.95*pitch;
@@ -67,6 +68,7 @@ uniform vec4 backdropRect;
 uniform float backdropShift;
 uniform vec4 region;
 uniform vec3 span;
+uniform float maxSteps;
 varying vec4 lamp;
 varying float power;
 varying vec4 tintDecay;
@@ -147,18 +149,23 @@ function makeBuffer(capacity:number){
 }
 
 export class LocalLightPass {
+ multisample=true
  private scene=new T.Scene()
  private camera=new T.Camera()
  private target?:T.WebGLRenderTarget
  private projection=new T.Matrix4()
  private position=new T.Vector3()
+ private viewMatrix=new T.Matrix4()
+ private viewPoint=new T.Vector3()
+ private viewBox=new T.Box3()
+ private viewLamps=new Float32Array(64*4)
  private uniforms={
   colorMap:{value:null as T.Texture|null},depthMap:{value:null as T.DepthTexture|null},
   hasBackdrop:{value:false},backdropColor:{value:null as T.Texture|null},
   backdropDepth:{value:null as T.DepthTexture|null},backdropRect:{value:new T.Vector4()},
   backdropShift:{value:0},
   region:{value:new T.Vector4(0,0,1,1)},depthOffset:{value:0},
-  span:{value:new T.Vector3()}
+  span:{value:new T.Vector3()},maxSteps:{value:20}
  }
  private base=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
   uniforms:this.uniforms,depthTest:false,depthWrite:false,
@@ -214,8 +221,23 @@ export class LocalLightPass {
   r.compile(this.scene,this.camera)
  }
  get captured(){return this.count>0&&this.target!==undefined}
+ setMaxSteps(steps:number):void{
+  const next=Math.max(0,Math.min(20,Math.round(steps)))
+  if(this.uniforms.maxSteps.value!==next){
+   this.uniforms.maxSteps.value=next
+   this.invalidate()
+  }
+ }
+ resample():void{
+  this.target?.dispose()
+  this.target=undefined
+  this.captureFailed=false
+  this.uniforms.colorMap.value=this.uniforms.depthMap.value=null
+  this.invalidate()
+ }
  begin(camera:T.OrthographicCamera){
   this.count=0
+  this.viewMatrix.copy(camera.matrixWorldInverse)
   this.projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
   const inv=camera.projectionMatrixInverse.elements
   this.uniforms.span.value.set(2*inv[0],2*inv[5],2*inv[10])
@@ -243,12 +265,15 @@ export class LocalLightPass {
    const pending=new Float32Array(next.array.length)
    pending.set(this.pending)
    this.pending=pending
+   const viewLamps=new Float32Array(next.count*4)
+   viewLamps.set(this.viewLamps)
+   this.viewLamps=viewLamps
    this.buffer=next
    this.invalidate()
    this.lamps.geometry.dispose()
    this.lamps.geometry=footprints(next)
   }
-  const i=this.count++*stride,data=this.pending
+  const slot=this.count++,i=slot*stride,data=this.pending
   p.toArray(data,i)
   data[i+3]=radius
   data[i+4]=power
@@ -256,6 +281,39 @@ export class LocalLightPass {
   data[i+6]=color?.g??.61
   data[i+7]=color?.b??.24
   data[i+8]=decay
+  const vp=this.viewPoint.set(x,y,z).applyMatrix4(this.viewMatrix),vi=slot*4
+  this.viewLamps[vi]=vp.x
+  this.viewLamps[vi+1]=vp.y
+  this.viewLamps[vi+2]=vp.z
+  this.viewLamps[vi+3]=radius
+ }
+ occludesSphere(worldCenter:T.Vector3,worldRadius:number):boolean{
+  if(!this.count||worldRadius<0)return false
+  const v=this.viewPoint.copy(worldCenter).applyMatrix4(this.viewMatrix)
+  const lamps=this.viewLamps,end=this.count*4
+  for(let i=0;i<end;i+=4){
+   const lx=lamps[i],ly=lamps[i+1],lz=lamps[i+2],lr=lamps[i+3]
+   const thickness=Math.min(2.5,Math.max(.65,.32*lr))
+   const dx=v.x-lx,dy=v.y-ly
+   const dz=v.z<lz?lz-v.z:v.z>lz+thickness?v.z-(lz+thickness):0
+   const sum=lr+worldRadius
+   if(dx*dx+dy*dy+dz*dz<=sum*sum)return true
+  }
+  return false
+ }
+ occludesBox(worldBox:T.Box3):boolean{
+  if(!this.count||worldBox.isEmpty())return false
+  const b=this.viewBox.copy(worldBox).applyMatrix4(this.viewMatrix)
+  const lamps=this.viewLamps,end=this.count*4
+  for(let i=0;i<end;i+=4){
+   const lx=lamps[i],ly=lamps[i+1],lz=lamps[i+2],lr=lamps[i+3]
+   const thickness=Math.min(2.5,Math.max(.65,.32*lr))
+   const dx=Math.max(0,b.min.x-lx,lx-b.max.x)
+   const dy=Math.max(0,b.min.y-ly,ly-b.max.y)
+   const dz=b.max.z<lz?lz-b.max.z:b.min.z>lz+thickness?b.min.z-(lz+thickness):0
+   if(dx*dx+dy*dy+dz*dz<=lr*lr)return true
+  }
+  return false
  }
  // Only commit after the capture succeeds. A skipped render may have
  // gathered completely different lights, even in slots now inactive.
@@ -390,10 +448,10 @@ export class LocalLightPass {
   this.mask=undefined
   this.invalidate()
   if(width<=0||height<=0||Math.max(width,height)>r.capabilities.maxTextureSize)return
-  // Match the always-antialiased live framebuffer independently of the
-  // cache tier. Try a single sample if the GPU rejects this MSAA format.
+  // Match the map's antialiasing tier. Try a single sample if the GPU
+  // rejects this MSAA format.
   const gl=r.getContext()
-  let samples=Math.min(4,r.capabilities.maxSamples)
+  let samples=this.multisample?Math.min(4,r.capabilities.maxSamples):0
   for(;;){
    const t=new T.WebGLRenderTarget(width,height,{
     colorSpace:T.SRGBColorSpace,generateMipmaps:false,samples,

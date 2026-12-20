@@ -2,6 +2,7 @@ import * as T from 'three'
 import {Kit,release,tierFor} from './bricks'
 import {Backdrop} from './backdrop'
 import {SunView} from './sun-view'
+import {liveSunRain} from './sun-response'
 import type {LocalLightPass} from './local-light-pass'
 import {Assembly} from './batches'
 import {Production,slot,tickLine} from './production'
@@ -32,7 +33,7 @@ import {decorationModel,pathConnections,type DecorationChoice} from './decoratio
 import {DecorationPlacement} from './placement'
 import {boardOffset,boardWidth,onPlot} from './plot-grid'
 import {plots,layoutOf} from '../game/harbor.ts'
-import {estateDayAt} from './day-cycle'
+import {estateDayAt,estateSunAt} from './day-cycle'
 import {graphicsProfile,onGraphicsChange,type GraphicsProfile} from '../platform/graphics'
 // Imported for its side effect as well: it settles the initial automatic tier before any Harbor exists.
 import {harborFrameProbe} from '../platform/graphics-detect'
@@ -170,6 +171,16 @@ export class Harbor {
   // that can render: the map may be unmounted, hidden or without a context.
   onGraphicsChange(()=>{this.graphicsPending=true;this.flag=true})
  }
+ private syncGraphicsLighting(){
+  const g=this.graphics
+  this.backdrop.setLocalLightSteps(g.localLightSteps)
+  this.backdrop.configureSun({
+   rebakePixels:g.sunRebakePixels,
+   rebakeAngle:g.sunRebakeAngle,
+   trafficPixels:g.trafficShadowPixels,
+   minIntervalMs:g.minShadowIntervalMs
+  })
+ }
  // Shadow settings and context listeners of the current renderer.
  private setupRenderer(){
   const r=this.renderer
@@ -178,6 +189,7 @@ export class Harbor {
   r.shadowMap.type=this.graphics.shadowFilter==='basic'?T.BasicShadowMap:T.PCFShadowMap
   r.shadowMap.autoUpdate=false
   this.backdrop.multisample=this.graphics.antialias
+  this.syncGraphicsLighting()
   const res=Math.min(this.graphics.shadowSize,r.capabilities.maxTextureSize)
   this.light.shadow.mapSize.set(res,res)
   r.domElement.addEventListener('webglcontextlost',this.onContextLost)
@@ -206,6 +218,8 @@ export class Harbor {
    this.rebuildRenderer()
    return
   }
+  this.syncGraphicsLighting()
+  if(next.maxCasterReachRatio!==before.maxCasterReachRatio)this.backdrop.invalidate()
   if(next.antialias!==before.antialias){
    // Reallocate the static cache with the new sample count. Programs do not
    // depend on a target's samples, so nothing is recompiled.
@@ -390,24 +404,26 @@ export class Harbor {
  private collectLamps=(pass:LocalLightPass)=>{
   // Match the switching curves of the corresponding glass. Work lights
   // already have their own five-face shadow atlas in line-light.ts.
+  const minRadius=this.scale<this.graphics.minorLampMinScale?4.5:0
   const street=this.land.lightPower
   if(street>0)for(const [x,y,z] of this.land.lights)pass.add(x,y,z,8,street)
   const sign=plaquePower(this.night)
-  if(sign>0)for(const b of this.visibleBuildings){
+  if(sign>0&&4.3>=minRadius)for(const b of this.visibleBuildings){
    if(b.plaqueLights)for(const p of b.plaqueLights)pass.add(p.x,p.y,p.z,4.3,.42*sign)
   }
   const lawn=lawnPower(this.night)
   if(lawn>0){
-   for(const root of this.lawnLights)this.addLawnLights(pass,root,lawn)
+   for(const root of this.lawnLights)this.addLawnLights(pass,root,lawn,minRadius)
    const preview=this.ghost?.root
    if(preview?.userData.lawnLights){
     preview.updateWorldMatrix(true,false)
-    this.addLawnLights(pass,preview,lawn)
+    this.addLawnLights(pass,preview,lawn,0)
    }
   }
  }
- private addLawnLights(pass:LocalLightPass,root:T.Group,power:number){
+ private addLawnLights(pass:LocalLightPass,root:T.Group,power:number,minRadius=0){
   const {anchors,radius}=root.userData.lawnLights
+  if(radius<minRadius)return
   for(const anchor of anchors){
    const p=this.lampPosition.copy(anchor).applyMatrix4(root.matrixWorld)
    pass.add(p.x,p.y,p.z,radius,power)
@@ -417,6 +433,7 @@ export class Harbor {
  // the next background refresh. Do not turn on the sun or change the
  // simulation clock while getting the caster list ready.
  private updateCasters(sun:T.Vector3,strength:number){
+  const maxRatio=this.graphics.maxCasterReachRatio
   const day=this.daylight
   if(strength<=0&&day.second<=day.sunrise&&day.twilight.dawn+day.twilight.sunrise>0){
    const key=day.dayKey+'/'+(day.rate??1)
@@ -428,9 +445,9 @@ export class Harbor {
     const rise=estateDayAt({...day,second,epochMs})
     this.sunriseDirection.fromArray(renderSunDirection(rise.direction))
    }
-   return this.casters.update(this.camera,this.sunriseDirection,1)
+   return this.casters.update(this.camera,this.sunriseDirection,1,maxRatio)
   }
-  return this.casters.update(this.camera,sun,strength)
+  return this.casters.update(this.camera,sun,strength,maxRatio)
  }
  // Match the live line bounds, even when panning within the larger baked
  // terrain. The cached bases stay put; only the live parts use root.visible.
@@ -610,10 +627,12 @@ export class Harbor {
   // End the smoothing tail so clearing skies release the rain-only passes.
   if((rain===0||rain===1)&&Math.abs(rain-this.rain)<.001)this.rain=rain
   const n=this.night,r=this.rain
+  const filter=this.graphics.rainShadowFilter
+  liveSunRain.value=filter==='full'?r:0
   const sunlight=day.strength*(1-n)
   const evening=day.twilight.sunset+day.twilight.dusk
   const c=this.camera
-  const snapshot=this.backdrop.prepare(c,this.angle,n,r,(1-day.strength)*(1-n),evening,this.renderedSun,sunlight)
+  const snapshot=this.backdrop.prepare(c,this.angle,n,r,(1-day.strength)*(1-n),evening,this.renderedSun,sunlight,filter==='off'?0:r)
   // Use the direction and strength committed for the shadow map, so live
   // objects and cards follow the cached terrain between solar updates.
   const direction=this.sunDirection.subVectors(this.light.position,this.light.target.position).normalize()
@@ -657,7 +676,15 @@ export class Harbor {
   if(this.current)this.updateMarks(this.current)
   // The hand-shaded sea doesn't use the direct irradiance of the sun.
   this.fx.tick(time,n,r,this.cx,this.cz,Math.max(this.w,this.h)/this.scale,this.scale,c,this.transmittedSun)
-  this.land.tick(time,n,r)
+  // The accelerated preview can cross several minutes between sky samples.
+  // Keep the gull projection on the solar arc without rebaking the terrain.
+  let liveSun:readonly number[]|undefined
+  if(strength>0&&this.land.seaVisible){
+   const ray=clockSample.rate>1&&now!==this.sampleTime
+    ?renderSunDirection(estateSunAt(clockSample).direction):this.renderedSun
+   if(ray[1]>0&&ray.every(Number.isFinite))liveSun=ray
+  }
+  const gullShadow=this.land.tick(time,n,r,c,strength>0?direction:undefined,liveSun)
   const driving=this.cars.tick(time,n,c,this.scale,this.casters)
   const visiting=this.visits.tick(this.cars.elapsed,clockSample.second,n,c,this.scale,clockSample.rate??1,this.casters)
   const walking=this.crew.tick(clockSample,time,r,this.visibleBuildings,this.cars.elapsed,c,this.casters)
@@ -676,7 +703,11 @@ export class Harbor {
   this.roofLights.finish(n)
   for(const m of this.activeOrnaments)m.animate!(time)
   this.houses.animate()
-  const working=this.production.tick(this.worldRef,time,clock,n)
+  const moving=this.production.hasScheduled||walking||!!this.ghost||this.activeOrnaments.length>0||this.flight.root.visible||this.visibleBuildings.length>0||this.land.seaVisible
+  const shadowMotion=gullShadow?'gulls':driving||visiting?'traffic':moving?'adaptive':'idle'
+  const shadowSpeed=Math.max(this.cars.shadowSpeed,this.visits.shadowSpeed)*this.renderer.domElement.width/(2*c.right)
+  const castShadow=this.backdrop.willUpdateShadow(now,shadowMotion,this.averageFrame,shadowSpeed)
+  this.production.tick(this.worldRef,time,clock,n,castShadow)
   if(this.placement){
    if(this.ghost.animate&&this.inAnimalView(this.ghost.root))this.ghost.animate(time)
    const origin=this.selectedParking
@@ -694,10 +725,9 @@ export class Harbor {
    previewLamp(ghost.root)
   }
   bakeLampShadows(this.renderer)
-  const moving=working||walking||!!this.ghost||this.activeOrnaments.length>0||this.flight.root.visible||this.visibleBuildings.length>0||this.land.seaVisible
-  this.backdrop.draw(c,now,this.cx,this.cz,this.bg,driving||visiting?'traffic':moving?'adaptive':'idle',this.averageFrame,
+  this.backdrop.draw(c,now,this.cx,this.cz,this.bg,shadowMotion,this.averageFrame,
     this.crew.lantern(),this.visits.flashes,this.land.lightPower>0||this.night>.001?this.collectLamps:undefined,
-    Math.max(this.cars.shadowSpeed,this.visits.shadowSpeed)*this.renderer.domElement.width/(2*c.right))
+    shadowSpeed)
   this.atmosphere.draw(this.renderer,day.twilight,n,r)
   if(this.prepareOutputs){
    this.backdrop.prepareOutputs(c)

@@ -145,9 +145,9 @@ export default {
       hint: "Workshops use only the excess; sales and orders use all.",
       help: {
         // 用途：留存数量弹窗「？」由当前页面管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
-        female: "Save 100 Wheat and both workshops use only the extra. You can still sell those 100 or fill orders. Set 0 to save none.",
+        female: "Keep 100 Wheat? Both workshops use only the extra. You can still sell or fill orders. To cancel, enter 0 and tap 「Save」.",
         // 用途：同上（男）｜上限：每行全角 17／半角 32，最多 4 行
-        male: "Both workshops use only the surplus. Reserve 100 Wheat for sales or orders, for instance. Set 0 to clear the reserve.",
+        male: "Sales and orders still work. Keep 100 Wheat and both workshops use only the extra. Enter 0 and tap 「Save」 to cancel.",
       },
       // 用途：留存数量弹窗行名（行名区约 140px，16px 字）｜上限：全角 8／半角 15
       inventory: "Current Stock",

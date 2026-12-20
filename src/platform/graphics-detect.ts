@@ -262,7 +262,7 @@ let probedOnce = false
 function profileSignature(state: GraphicsState): string {
   const p = graphicsProfile()
   budget = 1000 / (p.maxFps || 60)
-  return `${state.mode}|${state.tier}|${p.pixels}|${p.antialias}|${p.shadowSize}|${p.shadowFilter}|${p.maxFps}|${p.powerPreference}`
+  return `${state.mode}|${state.tier}|${p.pixels}|${p.antialias}|${p.shadowSize}|${p.shadowFilter}|${p.maxFps}|${p.localLightSteps}|${p.minorLampMinScale}|${p.rainShadowFilter}|${p.sunRebakePixels}|${p.sunRebakeAngle}|${p.trafficShadowPixels}|${p.minShadowIntervalMs}|${p.maxCasterReachRatio}|${p.powerPreference}`
 }
 
 /** 自动模式才采样或监视；低档已无可降，只有检测中才采样。 */

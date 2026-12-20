@@ -6,8 +6,8 @@ export default {
   intro: {
     // 用途：新庄园开场白，逐句点按推进（头顶气泡）｜上限：每句每行全角 17／半角 32，最多 4 行
     female: [
-      'Boas-vindas à fazenda! Sou a Lufi, cuido das tarefas por aqui. Bora deixar esse lugar tinindo juntos, viu?',
-      'Vamos plantar trigo, fazer farinha e assar pão! Com as vendas e os pedidos, dá pra comprar e melhorar terrenos.',
+      'Boas-vindas à fazenda! Sou a Lufi, cuido das tarefas por aqui. Vamos cuidar da fazenda juntos?',
+      'Vamos plantar trigo, moer o grão e assar pão! Com as vendas e os pedidos, dá pra comprar e melhorar terrenos.',
       'Deixei tudo no mural. Viu a placa 「Tarefas」? Bora lá!',
     ],
     // 用途：同上（男声）｜上限：每句每行全角 17／半角 32，最多 4 行
@@ -33,7 +33,7 @@ export default {
   taskPage: {
     // 用途：首次进入任务页的介绍，逐句点按推进（头顶气泡）｜上限：每句每行全角 17／半角 32，最多 4 行
     female: [
-      'Olha só, aqui fica a lista de tarefas! Vai fazendo as iniciais na ordem, sem pressa, que cada uma rende recompensa, viu?',
+      'Aqui fica a lista de tarefas! Faça as iniciais na ordem, sem pressa. Cada uma rende uma recompensa!',
       'Pra plantar, toca em 「Abrir Lavoura」 no cartão. Se pintar dúvida, toca em 「？」 e me chama!',
       'Beleza, bora começar pela primeira?',
     ],
@@ -48,9 +48,9 @@ export default {
   tasks: {
     orderPlan: {
       // 用途：支线任务 orderPlan「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Aceitou? Veja as linhas em 「Plano de pedido」!",
+      female: "Aceitou? Veja 「Plano de pedido」 e 「Confirmar programação」!",
       // 用途：支线任务 orderPlan「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Aceitou? Veja 「Plano de pedido」 e 「Confirmar programação」.",
+      male: "Aceite, veja 「Plano de pedido」 e use 「Confirmar programação」.",
     },
     firstChallenge: {
       // 用途：支线任务 firstChallenge「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
@@ -60,7 +60,7 @@ export default {
     },
     firstExpedition: {
       // 用途：支线任务 firstExpedition「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Escolha rota e carga. Na volta, 「Resgatar recompensas」!",
+      female: "Defina a rota e carregue! Na volta, 「Resgatar recompensas」!",
       // 用途：支线任务 firstExpedition「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
       male: "Escolha a rota e carregue. Na volta, 「Resgatar recompensas」.",
     },
@@ -78,31 +78,31 @@ export default {
     },
     firstGift: {
       // 用途：支线任务 firstGift「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Presenteie alguém! Atender ao desejo dá mais afinidade.",
+      female: "Já sabe pra quem dar? Realizar o desejo dá mais afinidade!",
       // 用途：支线任务 firstGift「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Para ganhar afinidade, veja o desejo e dê um presente.",
+      male: "Um presente que atende ao desejo dá mais afinidade.",
     },
     firstReturnGift: {
       // 用途：支线任务 firstReturnGift「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Pegue a retribuição no dia seguinte! Quem ganhar 300 de afinidade no dia do presente pode dar cápsulas do tempo.",
+      female: "Veja a retribuição no dia seguinte! Quem ganhar 300 de afinidade no dia do presente pode dar cápsulas do tempo também.",
       // 用途：支线任务 firstReturnGift「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Receba no dia seguinte. Quem ganhou 300 de afinidade no dia do presente pode dar cápsulas do tempo.",
+      male: "Veja a retribuição no dia seguinte. Quem ganhou 300 de afinidade no dia do presente pode incluir cápsulas do tempo.",
     },
     firstCapsule: {
       // 用途：支线任务 firstCapsule「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "「Acelerar」 usa cápsulas do tempo em toda a categoria!",
+      female: "Vamos 「Acelerar」 a categoria toda com cápsulas do tempo?",
       // 用途：支线任务 firstCapsule「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Use 「Acelerar」 na categoria ativa com cápsulas do tempo.",
+      male: "「Acelerar」 usa cápsulas do tempo na categoria inteira.",
     },
     firstSurprise: {
       // 用途：支线任务 firstSurprise「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Viu uma caixa de balão no Mapa? Toque nela pra abrir!",
+      female: "Viu uma caixa de balão no Mapa? Abra e pegue o presente!",
       // 用途：支线任务 firstSurprise「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Toque nas caixas de balões que aparecem no Mapa.",
+      male: "Abra as caixas de balão no Mapa para ganhar presentes.",
     },
     firstHarvest: {
       // 用途：任务 firstHarvest 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Plante trigo! Na colheita, ele vai direto pro Armazém. Guarde pra fazer farinha, viu?',
+      female: 'Vamos plantar trigo? A colheita vai direto pro Armazém. Guarde o trigo pra fazer farinha!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
       male: 'Vamos plantar trigo. Quando a colheita entrar no Armazém, a tarefa estará completa.',
     },
@@ -110,7 +110,7 @@ export default {
       // 用途：任务 firstFlour 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
       female: 'Colhemos o trigo! Bora moer em Processamento? Vamos precisar de farinha pro pão!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Para moer o trigo, escolha a receita de farinha em Processamento.',
+      male: 'Escolha a receita de farinha em Processamento. Assim teremos farinha para assar pão em Fabricação.',
     },
     breadRecipe: {
       // 用途：任务 breadRecipe 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
@@ -138,19 +138,19 @@ export default {
     },
     firstPlot: {
       // 用途：任务 firstPlot 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Que tal comprar outro terreno? Assim colhemos mais de uma vez!',
+      female: 'Vamos comprar outro terreno? O pessoal do Processamento vai precisar de bastante grão!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
       male: 'Com mais um terreno, teremos mais matéria-prima para as oficinas.',
     },
     firstUpgrade: {
       // 用途：任务 firstUpgrade 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Eleve o nível do terreno e cada safra vai render mais!',
+      female: 'Vamos levar um terreno ao nível 2? Aí cada colheita nele vai render mais!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Melhorar o terreno aumenta a produção de cada colheita.',
+      male: 'Escolha um terreno e leve ao nível 2. Cada colheita nele vai render mais.',
     },
     firstSeed: {
       // 用途：任务 firstSeed 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Quer plantar cana? Em 「Pesquisa」, depois do pão rústico, é a vez da cana-de-açúcar!',
+      female: 'Quer plantar cana? Depois do pão rústico, faça mais uma tentativa em 「Pesquisa」 pra liberar a semente de cana-de-açúcar!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
       male: 'Vamos liberar outra cultura? Depois do pão rústico, toque em 「Pesquisar 1 vez」 para liberar a cana-de-açúcar.',
     },
@@ -180,7 +180,7 @@ export default {
     },
     stationUpgrade: {
       // 用途：任务 stationUpgrade 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Leve um posto de processamento ou fabricação ao nível 2! O próximo lote rende mais e usa mais insumos.',
+      female: 'Melhore um posto de processamento ou fabricação até o nível 2! Do próximo lote em diante, ele produz e consome mais.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
       male: 'Eleve um posto de processamento ou fabricação ao nível 2. A partir do próximo lote, a produção e o consumo aumentam.',
     },
@@ -206,11 +206,11 @@ export default {
       // 用途：任务 livestockIntro 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
       female: 'Que tal comprar o primeiro criatório pra criar bichinhos?',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Vamos comprar o primeiro criatório para obter novos insumos.',
+      male: 'Vamos comprar o primeiro criatório. Assim teremos ovos para o Processamento.',
     },
     collectLivestock: {
       // 用途：任务 collectLivestock 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: '「Iniciar criação」 no criatório! O primeiro lote conta ao entrar no Armazém.',
+      female: 'No criatório, toque em 「Iniciar criação」 e escolha uma raça! A tarefa acaba quando a produção chegar ao Armazém.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
       male: 'Escolha uma raça no criatório. A tarefa termina quando a primeira produção entrar no Armazém.',
     },
@@ -228,19 +228,19 @@ export default {
     },
     firstLivestockProcessing: {
       // 用途：任务 firstLivestockProcessing 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Em Processamento, faça ovo integral líquido com ovos!',
+      female: 'Em Processamento, use ovos pra fazer ovo integral líquido!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
       male: 'Escolha uma receita pecuária, como ovo integral líquido.',
     },
     fishIntro: {
       // 用途：任务 fishIntro 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Bora comprar o primeiro viveiro pra criar peixes?',
+      female: 'Vamos comprar um viveiro e escolher o peixe pra criar?',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
       male: 'Compre um viveiro e escolha o peixe para começar a criação.',
     },
     collectFish: {
       // 用途：任务 collectFish 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Toque em 「Iniciar criação」. Escolha o peixe e ele vai pro Armazém quando crescer!',
+      female: 'No viveiro, toque em 「Iniciar criação」 e escolha uma espécie. O lote de peixes vai direto pro Armazém!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
       male: 'Escolha o peixe no viveiro. O primeiro lote no Armazém já conta.',
     },
@@ -248,7 +248,7 @@ export default {
       // 用途：任务 buildFish 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
       female: 'Com outro viveiro dá até pra criar duas espécies de uma vez!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Mais um viveiro permite dois lotes de espécies diferentes.',
+      male: 'Com dois viveiros, você pode criar duas espécies de uma vez.',
     },
     fishUpgrade: {
       // 用途：任务 fishUpgrade 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
@@ -278,7 +278,7 @@ export default {
       // 用途：任务 buildMine 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
       female: 'Com outra mina, já dá pra extrair dois lotes de uma vez!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Compre mais uma mina. Cada uma pode extrair um minério.',
+      male: 'Vamos comprar outra mina? Podemos extrair dois minérios.',
     },
     miningUpgrade: {
       // 用途：任务 miningUpgrade 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
@@ -288,9 +288,9 @@ export default {
     },
     firstMiningProcessing: {
       // 用途：任务 firstMiningProcessing 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Já tem minério? Faça um lote de uma receita mineral em Processamento!',
+      female: 'Bora fazer um lote de uma receita mineral em Processamento?',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Em Processamento, produza um lote de um intermediário mineral.',
+      male: 'Escolha uma receita mineral em Processamento e faça um lote.',
     },
     firstMixedProduct: {
       // 用途：任务 firstMixedProduct 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
@@ -300,21 +300,21 @@ export default {
     },
     newFarm: {
       // 用途：任务 newFarm 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Confira o valor produzido! Após as tarefas iniciais, antes de 「Vender a fazenda」, veja o que vai manter.',
+      female: 'Concluiu a série inicial? Já pode 「Vender a fazenda」! A tarefa exige valor produzido acumulado. Veja o que fica antes!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Confira o valor produzido e as vendas. Após as tarefas iniciais, veja os ganhos e o que zera ao 「Vender a fazenda」.',
+      male: 'Após a série inicial, já pode 「Vender a fazenda」. A tarefa conta vendas da fazenda e valor produzido acumulado. Veja o que muda.',
     },
     firstTech: {
       // 用途：任务 firstTech 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Escolha uma melhoria permanente e suba um nível! Ela continua valendo mesmo depois de vender a fazenda.',
+      female: 'Use pontos de pesquisa avançados pra subir uma melhoria permanente em um nível! Ela continua valendo após a venda da fazenda.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Invista um nível numa melhoria permanente. Ela continuará em vigor após a venda da fazenda.',
+      male: 'Com pontos de pesquisa avançados, eleve uma melhoria permanente em um nível. Ela vale também na próxima fazenda.',
     },
     delegationTech: {
       // 用途：任务 delegationTech 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Quer deixar a fazenda com a gente por mais tempo? Melhore a gestão offline!',
+      female: 'Que tal subir um nível de Gestão offline? Assim a gente cuida da fazenda por mais tempo na sua ausência!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'A gestão offline mantém a produção enquanto você está fora. Melhore a gestão para ter mais horas.',
+      male: 'Suba um nível de Gestão offline. Assim a fazenda produz por mais tempo enquanto você está fora.',
     },
   },
   // 畜牧／水产／矿业支线任务（livestockIntro、buildLivestock、collectLivestock 及鱼塘、矿洞同类任务）的「？」讲解，

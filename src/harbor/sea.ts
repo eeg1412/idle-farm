@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { studLighting } from './bricks'
 import { liveSunFilter } from './sun-filter.ts'
+import { liveSunRain } from './sun-response.ts'
 import { waterSurface, waterUniforms } from './water'
 
 const surfaceY=-1.4,depth=.42
@@ -149,12 +150,12 @@ ${liveSunFilter}
 ${waterSurface}
 varying vec2 sea;
 varying vec3 seaViewPosition;
-
-float sunlight(){
-  return 1.-liveSunCover(seaViewPosition,rain)*sunStrength;
-}
+uniform float shadowRain;
 
 #ifdef GLASS_PEG
+float sunlight(){
+  return 1.-liveSunCover(seaViewPosition,shadowRain)*sunStrength;
+}
 varying vec3 peg;
 void main(){
   float r=length(peg.xz);
@@ -175,6 +176,34 @@ void main(){
   #include <colorspace_fragment>
 }
 #else
+float distantSunCover(){
+  #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
+    if(!receiveShadow||directionalLightShadows[0].shadowIntensity<=0.)return 0.;
+    vec3 p=vDirectionalShadowCoord[0].xyz;
+    if(any(lessThanEqual(p,vec3(0.)))||any(greaterThanEqual(p,vec3(1.))))return 0.;
+    vec2 size=vec2(textureSize(directionalShadowMap[0],0));
+    vec2 grid=p.xy*size-.5;
+    vec2 base=floor(grid),f=grid-base;
+    vec2 lo=clamp(base,vec2(0.),size-1.),hi=clamp(base+1.,vec2(0.),size-1.);
+    float bias=.000074*(345.-.5)*length(transpose(mat3(directionalShadowMatrix[0]))[2]);
+    float a=sunCover(directionalShadowMap[0],ivec2(lo),p.z,bias);
+    float b=sunCover(directionalShadowMap[0],ivec2(hi.x,lo.y),p.z,bias);
+    float c=sunCover(directionalShadowMap[0],ivec2(lo.x,hi.y),p.z,bias);
+    float d=sunCover(directionalShadowMap[0],ivec2(hi),p.z,bias);
+    return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);
+  #else
+    return 0.;
+  #endif
+}
+float sunlight(){
+  float cover;
+  if(distant){
+    cover=distantSunCover();
+  }else{
+    cover=liveSunCover(seaViewPosition,shadowRain);
+  }
+  return 1.-cover*sunStrength;
+}
 void main(){
   vec2 p=sea;
   WaterSample surface=sampleWater(p);
@@ -269,7 +298,7 @@ export function harborSea(uniforms:Record<string,T.IUniform>,common:string){
   const matrix=new T.Matrix4()
 
   const surfaceShader={
-    uniforms:{...T.UniformsUtils.clone(T.UniformsLib.lights),...uniforms,distant},
+    uniforms:{...T.UniformsUtils.clone(T.UniformsLib.lights),...uniforms,distant,shadowRain:liveSunRain},
     vertexShader:surfaceVertex,fragmentShader:common+surfaceFragment,
     lights:true,transparent:true,depthWrite:false
   }

@@ -63,11 +63,11 @@ export default {
       // 用途：农业课询问句（农田女管理员莉芙）｜上限：全角 24；每行全角 17／半角 32，最多 4 行
       female: { ask: 'Tarla boş. Birlikte ekelim mi?',
         // 用途：农业课引导句（莉芙）｜上限：全角 24
-        lead: 'Tarlaya gel, ağır ağır yaparız.' },
+        lead: 'Tarlaya gel, birlikte tohum seçelim.' },
       // 用途：农业课询问句（农田男管理员芮可）｜上限：全角 24
       male: { ask: 'Toprak boş kalır mı? Ekimi göstereyim mi?',
         // 用途：农业课引导句（芮可）｜上限：全角 24
-        lead: 'Hadi gel, tarlaya şöyle bir bakalım.' },
+        lead: 'Tarlaya gidip bakalım, ne eksek?' },
       // 用途：农业课询问句（夜班机器人）｜上限：全角 24
       robot: { ask: 'Boş tarla bulundu. Ekim dersi açılsın mı?',
         // 用途：农业课引导句（夜班机器人）｜上限：全角 24
@@ -75,11 +75,11 @@ export default {
     },
     processing: {
       // 用途：料坊课询问句（料坊女管理员芮塔）｜上限：全角 24
-      female: { ask: 'Malzeme tam, yer var! Başlatalım mı?',
+      female: { ask: 'Malzeme tam, tezgâh boş! Başlayalım mı?',
         // 用途：料坊课引导句（芮塔）｜上限：全角 24
         lead: 'Oyalanma, peşimden işlemehaneye!' },
       // 用途：料坊课询问句（料坊男管理员柯斐）｜上限：全角 24
-      male: { ask: 'Hazırız. Birlikte bir parti yapalım mı?',
+      male: { ask: 'Malzeme hazır. Bir parti yapalım mı?',
         // 用途：料坊课引导句（柯斐）｜上限：全角 24
         lead: 'İşlemehaneye gel, adım adım bakalım.' },
       // 用途：料坊课询问句（夜班机器人）｜上限：全角 24
@@ -93,7 +93,7 @@ export default {
         // 用途：研究课引导句（芙缇）｜上限：全角 24
         lead: 'Hadi 「Araştırma」ya! Ne öğreneceğiz acaba?' },
       // 用途：研究课询问句（研发男管理员伊珞）｜上限：全角 24
-      male: { ask: 'Puan yetiyor. Yolu göstereyim mi?',
+      male: { ask: 'Araştırma Puanı yeter. Anlatayım mı?',
         // 用途：研究课引导句（伊珞）｜上限：全角 24
         lead: '「Araştırma」ya gel, sonuca bakalım.' },
       // 用途：研究课询问句（夜班机器人）｜上限：全角 24
@@ -103,13 +103,13 @@ export default {
     },
     refining: {
       // 用途：工房课询问句（工房女管理员塞菈）｜上限：全角 24
-      female: { ask: 'Malzeme hazır. Mamul yapmayı öğrenir misin?',
+      female: { ask: 'Malzeme hazır. Mamul yapmayı göstereyim mi?',
         // 用途：工房课引导句（塞菈）｜上限：全角 24
         lead: 'Atölyeye gel, önce ellerini temizle.' },
       // 用途：工房课询问句（工房男管理员诺铎）｜上限：全角 24
-      male: { ask: 'Malzeme tamam! Ustalık öğrenmek ister misin?',
+      male: { ask: 'Malzeme tam! İşin sırrını öğrenir misin?',
         // 用途：工房课引导句（诺铎）｜上限：全角 24
-        lead: 'Atölyeye gel, işin sırrını göstereyim!' },
+        lead: 'Atölyeye gel, tarif seçmeyi göstereyim.' },
       // 用途：工房课询问句（夜班机器人）｜上限：全角 24
       robot: { ask: 'Atölye hazır. Üretim dersi açılsın mı?',
         // 用途：工房课引导句（夜班机器人）｜上限：全角 24
@@ -117,13 +117,13 @@ export default {
     },
     ordersAccept: {
       // 用途：订单课询问句，目标为「接受」（订单女管理员茜梨）｜上限：全角 24
-      female: { ask: 'Yeni sipariş var! Göstereyim mi bari?',
+      female: { ask: 'Sipariş geldi! Almayı öğreteyim mi bari?',
         // 用途：订单课引导句，目标为「接受」（茜梨）｜上限：全角 24
         lead: 'Hıh, peşimden gel. Siparişler bu tarafta.' },
       // 用途：订单课询问句，目标为「接受」（订单男管理员奥林）｜上限：全角 24
       male: { ask: 'Yeni sipariş var. Birlikte alalım mı?',
         // 用途：订单课引导句，目标为「接受」（奥林）｜上限：全角 24
-        lead: 'Acele etme, Siparişler sayfasına geçelim.' },
+        lead: 'Siparişler sayfasında isteğe bakalım.' },
       // 用途：订单课询问句，目标为「接受」（夜班机器人）｜上限：全角 24
       robot: { ask: 'Yeni sipariş. Kabul dersi açılsın mı?',
         // 用途：订单课引导句，目标为「接受」（夜班机器人）｜上限：全角 24
@@ -131,9 +131,9 @@ export default {
     },
     ordersDeliver: {
       // 用途：订单课询问句，目标为「立即交付」或「交付」（茜梨）｜上限：全角 24
-      female: { ask: 'Mal tamam! Teslime götüreyim mi seni?',
+      female: { ask: 'İki kez saydım! Teslimi göstereyim mi?',
         // 用途：订单课引导句，目标为交付（茜梨）｜上限：全角 24
-        lead: 'Hadi hadi, Siparişler hemen şurada zaten.' },
+        lead: 'Hadi Siparişler sayfasına! Bekletme!' },
       // 用途：订单课询问句，目标为「立即交付」或「交付」（奥林）｜上限：全角 24
       male: { ask: 'Mal hazır. Birlikte teslim edelim mi?',
         // 用途：订单课引导句，目标为交付（奥林）｜上限：全角 24
@@ -147,11 +147,11 @@ export default {
       // 用途：升级课询问句（莉芙）｜上限：全角 24
       female: { ask: 'Altın yeterli. Bir tarla yükseltelim mi?',
         // 用途：升级课引导句（莉芙）｜上限：全角 24
-        lead: 'Tarlaya gidelim, önce birini seçelim.' },
+        lead: 'Tarlaya gel, hangisi yükselir göstereyim.' },
       // 用途：升级课询问句（芮可）｜上限：全角 24
       male: { ask: 'Bol hasat için yükseltelim mi?',
         // 用途：升级课引导句（芮可）｜上限：全角 24
-        lead: 'Benimle tarlaya gel, bu masrafa valla değer.' },
+        lead: 'Tarlaya gel, masrafa değer mi bakalım.' },
       // 用途：升级课询问句（夜班机器人）｜上限：全角 24
       robot: { ask: 'Altın tam. Tarla yükseltme dersi açılsın mı?',
         // 用途：升级课引导句（夜班机器人）｜上限：全角 24
@@ -161,7 +161,7 @@ export default {
       // 用途：畜牧课询问句（畜牧女管理员米绒）｜上限：全角 24
       female: { ask: 'Yaşasın! İlk minikleri birlikte seçelim mi?',
         // 用途：畜牧课引导句（米绒）｜上限：全角 24
-        lead: 'Hihi, koş hemen Hayvancılık tarafına!' },
+        lead: 'Hayvancılığa koş! Yuva kuralım!' },
       // 用途：畜牧课询问句（畜牧男管理员塔珀）｜上限：全角 24
       male: { ask: 'Hayvan bakabiliriz, bir tür seçelim mi?',
         // 用途：畜牧课引导句（塔珀）｜上限：全角 24
@@ -173,13 +173,13 @@ export default {
     },
     fish: {
       // 用途：渔业课询问句（渔场女管理员缇澜）｜上限：全角 24
-      female: { ask: 'Balık vakti! Havuzu nasıl açarız, bakalım mı?',
+      female: { ask: 'İlk havuzda birlikte balık besleyelim mi?',
         // 用途：渔业课引导句（缇澜）｜上限：全角 24
         lead: 'Hadi bakalım, arkamdan Balıkçılık tarafına!' },
       // 用途：渔业课询问句（渔场男管理员泊恩）｜上限：全角 24
-      male: { ask: 'Hey, bir havuz balık yetiştirelim mi?',
+      male: { ask: 'Balık yetiştirip havuz sahibi olalım mı?',
         // 用途：渔业课引导句（泊恩）｜上限：全角 24
-        lead: 'Gel, Balıkçılık tarafında laflayalım.' },
+        lead: 'Havuza gel, işin sırrını anlatayım.' },
       // 用途：渔业课询问句（夜班机器人）｜上限：全角 24
       robot: { ask: 'Balıkçılık hazır. Ders açılsın mı?',
         // 用途：渔业课引导句（夜班机器人）｜上限：全角 24
@@ -191,9 +191,9 @@ export default {
         // 用途：矿业课引导句（诺珥）｜上限：全角 24
         lead: '…Maden tarafına gel, yolu göstereyim.' },
       // 用途：矿业课询问句（矿洞男管理员赛穆）｜上限：全角 24
-      male: { ask: 'Kazı mümkün. Cevher seçimini anlatayım mı?',
+      male: { ask: 'Kazabiliriz. Cevher seçmeyi anlatayım mı?',
         // 用途：矿业课引导句（赛穆）｜上限：全角 24
-        lead: 'Maden tarafına gel, adım adım gidelim.' },
+        lead: 'Madene gel, önce tünele bakalım.' },
       // 用途：矿业课询问句（夜班机器人）｜上限：全角 24
       robot: { ask: 'Maden hazır. Kazı dersi açılsın mı?',
         // 用途：矿业课引导句（夜班机器人）｜上限：全角 24
@@ -201,11 +201,11 @@ export default {
     },
     capsule: {
       // 用途：时空胶囊课询问句（任务女管理员露斐）｜上限：全角 24
-      female: { ask: 'Zaman Kapsülü var, hızlandıralım mı?',
+      female: { ask: 'Zaman Kapsülüyle hatları hızlandıralım mı?',
         // 用途：时空胶囊课引导句，{place} 为胶囊加速类别名（露斐）｜上限：固定部分全角 24 减类别名
         lead: 'Önce {place} tarafına uğrayalım.' },
       // 用途：时空胶囊课询问句（任务男管理员维诺）｜上限：全角 24
-      male: { ask: 'Zaman Kapsülü yetiyor. Deneyelim mi?',
+      male: { ask: 'Zaman Kapsülü yeter. Anlatayım mı?',
         // 用途：时空胶囊课引导句，{place} 为胶囊加速类别名（维诺）｜上限：固定部分全角 24 减类别名
         lead: 'Önce {place} tarafına geçelim.' },
       // 用途：时空胶囊课询问句（夜班机器人）｜上限：全角 24
@@ -221,7 +221,7 @@ export default {
       // 用途：远征课询问句，目标为出发（行脚商男管理员洛缇）｜上限：全角 24
       male: { ask: 'Malı sefere yollayıp Altın kazanalım mı?',
         // 用途：远征课引导句，目标为出发（洛缇）｜上限：全角 24
-        lead: 'Acele etme, yanıma gel de arabayı yükleyelim.' },
+        lead: 'Tezgâhımın yanında arabayı yükleyelim.' },
       // 用途：远征课询问句，目标为出发（夜班机器人）｜上限：全角 24
       robot: { ask: 'Banliyö pazarı: Yük yeterli. Sefer dersi?',
         // 用途：远征课引导句，目标为出发（夜班机器人）｜上限：全角 24
@@ -229,13 +229,13 @@ export default {
     },
     expeditionClaim: {
       // 用途：远征课询问句，目标为领取（赛琳）｜上限：全角 24
-      female: { ask: 'Kervan döndü! Paran için gidelim mi?',
+      female: { ask: 'Kervan döndü! Kazancını almaya gidelim mi?',
         // 用途：远征课引导句，目标为领取（赛琳）｜上限：全角 24
-        lead: 'Koş yanıma, kazancını al bakalım!' },
+        lead: 'Kazancın tezgâhımda, değdi bu sefere!' },
       // 用途：远征课询问句，目标为领取（洛缇）｜上限：全角 24
       male: { ask: 'Kervan döndü, kazancı sayalım mı?',
         // 用途：远征课引导句，目标为领取（洛缇）｜上限：全角 24
-        lead: 'Gel bakalım yanıma, paraları sayalım.' },
+        lead: 'Tezgâha gel, parayı birlikte sayalım.' },
       // 用途：远征课询问句，目标为领取（夜班机器人）｜上限：全角 24
       robot: { ask: 'Kervan döndü. Tahsilat dersi açılsın mı?',
         // 用途：远征课引导句，目标为领取（夜班机器人）｜上限：全角 24
@@ -243,13 +243,13 @@ export default {
     },
     merchantTrade: {
       // 用途：行脚商买卖课询问句（赛琳）｜上限：全角 24
-      female: { ask: 'Aradığım mal sende! Satışı göstereyim mi?',
+      female: { ask: 'Aradığım mal depoda! Anlaşalım mı?',
         // 用途：行脚商买卖课引导句（赛琳）｜上限：全角 24
         lead: 'Tezgâha gel, alış fiyatımı söyleyeyim!' },
       // 用途：行脚商买卖课询问句（洛缇）｜上限：全角 24
-      male: { ask: 'Aradığım mal sende. Alıp satalım mı?',
+      male: { ask: 'Aradığım mal sende. Bana biraz satar mısın?',
         // 用途：行脚商买卖课引导句（洛缇）｜上限：全角 24
-        lead: 'Tezgâha gel, fiyata ve adede bakalım.' },
+        lead: 'Tezgâhta hesaplayalım, zararın olmasın.' },
       // 用途：行脚商买卖课询问句（夜班机器人）｜上限：全角 24
       robot: { ask: 'Aranan mal stokta. Satış dersi açılsın mı?',
         // 用途：行脚商买卖课引导句（夜班机器人）｜上限：全角 24
@@ -263,7 +263,7 @@ export default {
       // 用途：市场行情课询问句（仓库男管理员米昂）｜上限：全角 24
       male: { ask: 'Şey… Fiyat arttı. Birlikte satalım mı?',
         // 用途：市场行情课引导句（米昂）｜上限：全角 24
-        lead: 'Mm… Rica etsem depoya gelir misin?' },
+        lead: 'Depoya gel, o malın yerini biliyorum.' },
       // 用途：市场行情课询问句（夜班机器人）｜上限：全角 24
       robot: { ask: 'Değer artışı var. Piyasa dersi açılsın mı?',
         // 用途：市场行情课引导句（夜班机器人）｜上限：全角 24
@@ -275,7 +275,7 @@ export default {
         // 用途：经营改良课引导句（芙缇）｜上限：全角 24
         lead: '「Araştırma」ya gel! Hadi 「İyileştirmeler」e!' },
       // 用途：经营改良课询问句（研发男管理员伊珞）｜上限：全角 24
-      male: { ask: 'İleri Araştırma Puanı yeter. Etkiye bakalım mı?',
+      male: { ask: 'İleri Araştırma Puanı tam. Bakalım mı?',
         // 用途：经营改良课引导句（伊珞）｜上限：全角 24
         lead: '「Araştırma」da 「İyileştirmeler」e bakalım.' },
       // 用途：经营改良课询问句（夜班机器人）｜上限：全角 24
@@ -285,7 +285,7 @@ export default {
     },
     sellFarm: {
       // 用途：出售庄园课询问句（庄园女管理员瑟菈）｜上限：全角 24
-      female: { ask: 'Satış İleri Araştırma Puanı verir. Bakalım mı?',
+      female: { ask: 'İleri Araştırma Puanı var. Satışa bakalım mı?',
         // 用途：出售庄园课引导句（瑟菈）｜上限：全角 24
         lead: '「Yönetim」de teklife bakalım lütfen.' },
       // 用途：出售庄园课询问句（庄园男管理员斐洛）｜上限：全角 24
@@ -321,23 +321,23 @@ export default {
         // 用途：购买确认窗「选择位置」一环（莉芙）｜上限：固定部分全角 12，最多 2 行
         pick: 'Sonra 「Yer seç」 de.',
         // 用途：地图摆放面板「确认放置」一环（莉芙）｜上限：固定部分全角 12，最多 2 行
-        place: 'Güzel yer, 「Yerleştir」.',
+        place: 'Seçip 「Yerleştir」 de.',
         // 用途：产线详情「升级」一环（莉芙）｜上限：固定部分全角 12，最多 2 行
         upgrade: 'Burada 「Yükselt」 de.',
         // 用途：升级确认窗「确认升级」一环（莉芙）｜上限：固定部分全角 12，最多 2 行
-        confirmUpgrade: 'Hıhı, şimdi 「Yükselt」.',
+        confirmUpgrade: 'Yine 「Yükselt」 de.',
         // 用途：田地安排生产成功且目标产线已开批的收尾句（莉芙），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
-        doneAssign: 'Ektin! 「{item}」 {time} sonra depoya girer.',
+        doneAssign: '「{item}」 ekildi! {time} sonra depoya girer.',
         // 用途：田地安排生产成功但目标产线未开批（材料不足等待）的收尾句（莉芙），{item} 品项名｜上限：固定部分全角 22，最多 4 行
-        doneAssignWait: '「{item}」 seçtik, büyümesini bekleyelim.',
+        doneAssignWait: '「{item}」 seçtik! Şimdi ekimi bekleyelim.',
         // 用途：单独购买田地任务「确认放置」成功后的收尾句（莉芙）｜上限：全角 22，最多 4 行
         doneBuy: 'Tarla hazır! Şimdi tohum seçelim.',
         // 用途：田地产线「确认升级」成功后的收尾句（莉芙）｜上限：全角 22，最多 4 行
-        doneUpgrade: 'Yükseldi! Her hasat daha bol olacak.',
+        doneUpgrade: 'Tarla yükseldi! Her hasat daha bol olacak.',
       },
       male: {
         // 用途：地图段田地建筑旁小气泡（芮可），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
-        building: 'Hadi {building} tarafına gir.',
+        building: '{building} yazısına dokun.',
         // 用途：田地页点开空产线一环（芮可）｜上限：固定部分全角 12，最多 2 行
         open: 'Şu tarlayı aç bakalım.',
         // 用途：安排按钮一环（芮可），{action} 为该按钮文字｜上限：固定部分全角 12，代入后最多 2 行
@@ -345,23 +345,23 @@ export default {
         // 用途：选择弹窗「全部」筛选一环（芮可）｜上限：固定部分全角 12，最多 2 行
         filterAll: '「Tümü」ne dönüp bak.',
         // 用途：目标品项一环（芮可），{item} 为品项名｜上限：固定部分全角 12，代入后最多 2 行
-        choice: '「{item}」 ekelim işte.',
+        choice: 'Buraya 「{item}」 ekelim.',
         // 用途：改动排产确认窗「改吧」一环（芮可）｜上限：固定部分全角 12，最多 2 行
         confirmPlan: 'İyi bak, 「Değiştir」 de.',
         // 用途：购买产线按钮一环（芮可），{buy} 为购买按钮文字｜上限：固定部分全角 12，代入后最多 2 行
-        buy: 'Hadi 「{buy}」 de.',
+        buy: '「{buy}」 de, fiyata bak.',
         // 用途：「选择位置」一环（芮可）｜上限：固定部分全角 12，最多 2 行
         pick: 'Sonra 「Yer seç」 de.',
         // 用途：「确认放置」一环（芮可）｜上限：固定部分全角 12，最多 2 行
         place: 'Tamamdır, 「Yerleştir」!',
         // 用途：「升级」一环（芮可）｜上限：固定部分全角 12，最多 2 行
-        upgrade: 'Hadi 「Yükselt」 de.',
+        upgrade: '「Yükselt」ten fiyata bak.',
         // 用途：「确认升级」一环（芮可）｜上限：固定部分全角 12，最多 2 行
         confirmUpgrade: 'Uygunsa 「Yükselt」 de.',
         // 用途：田地安排生产成功且目标产线已开批的收尾句（芮可），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
         doneAssign: 'Ektin! 「{item}」 {time} sonra depoda.',
         // 用途：田地安排生产成功但目标产线未开批（材料不足等待）的收尾句（芮可）｜上限：全角 22，最多 4 行
-        doneAssignWait: 'Tohum seçtik! Filizlensin bakalım.',
+        doneAssignWait: 'Tohum seçtik! Sırada ekim var.',
         // 用途：单独购买田地任务「确认放置」成功后的收尾句（芮可）｜上限：全角 22，最多 4 行
         doneBuy: 'Tarla hazır! Boş kalmasın, ekelim!',
         // 用途：田地产线「确认升级」成功后的收尾句（芮可）｜上限：全角 22，最多 4 行
@@ -371,7 +371,7 @@ export default {
     processing: {
       female: {
         // 用途：地图段料坊建筑旁小气泡（芮塔），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
-        building: '{building} tarafına, hadi!',
+        building: '{building} seç, başlayalım!',
         // 用途：料坊页点开空工位一环（芮塔）｜上限：固定部分全角 12，最多 2 行
         open: 'Aç şu tezgâhı hadi!',
         // 用途：安排按钮一环（芮塔），{action} 为该按钮文字｜上限：固定部分全角 12，代入后最多 2 行
@@ -391,15 +391,15 @@ export default {
         // 用途：「升级」一环（芮塔）｜上限：固定部分全角 12，最多 2 行
         upgrade: 'Çabuk 「Yükselt」 de!',
         // 用途：「确认升级」一环（芮塔）｜上限：固定部分全角 12，最多 2 行
-        confirmUpgrade: '「Yükselt」, şipşak!',
+        confirmUpgrade: 'Yine 「Yükselt」 de!',
         // 用途：料坊安排生产成功且目标工位已开批的收尾句（芮塔），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
-        doneAssign: 'İyi! 「{item}」 {time} sonra hazır, malzeme varsa sürer!',
+        doneAssign: 'Bravo! 「{item}」 {time} sonra hazır. Malzeme varsa sürer!',
         // 用途：料坊安排生产成功但目标工位未开批（材料不足等待）的收尾句（芮塔）｜上限：全角 22，最多 4 行
-        doneAssignWait: 'Tarif hazır! Malzeme gelince başlarız!',
+        doneAssignWait: 'Tarif seçildi! Malzeme tamamsa iş başlar!',
         // 用途：单独购买料坊工位任务「确认放置」成功后的收尾句（芮塔）｜上限：全角 22，最多 4 行
         doneBuy: 'Tezgâh hazır! Hadi tarif seç!',
         // 用途：料坊工位「确认升级」成功后的收尾句（芮塔）｜上限：全角 22，最多 4 行
-        doneUpgrade: 'Yükseldi! Her partide daha çok çıkar!',
+        doneUpgrade: 'Ne hız! Sonraki parti daha büyük olacak!',
       },
       male: {
         // 用途：地图段料坊建筑旁小气泡（柯斐），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
@@ -427,11 +427,11 @@ export default {
         // 用途：料坊安排生产成功且目标工位已开批的收尾句（柯斐），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
         doneAssign: 'Oldu! 「{item}」 {time} sonra hazır, malzeme varsa sürer.',
         // 用途：料坊安排生产成功但目标工位未开批（材料不足等待）的收尾句（柯斐）｜上限：全角 22，最多 4 行
-        doneAssignWait: 'Tarif hazır! Malzeme gelince başlar.',
+        doneAssignWait: 'Tarif seçildi. Malzeme yetince iş başlar.',
         // 用途：单独购买料坊工位任务「确认放置」成功后的收尾句（柯斐）｜上限：全角 22，最多 4 行
         doneBuy: 'Tezgâh hazır, şimdi tarif seçelim.',
         // 用途：料坊工位「确认升级」成功后的收尾句（柯斐）｜上限：全角 22，最多 4 行
-        doneUpgrade: 'Yükseldi! Her parti daha bol olacak.',
+        doneUpgrade: 'Tezgâh yükseldi! Sonraki parti büyüyecek.',
       },
     },
     refining: {
@@ -455,23 +455,23 @@ export default {
         // 用途：「确认放置」一环（塞菈）｜上限：固定部分全角 12，最多 2 行
         place: 'Seçtiysen 「Yerleştir」.',
         // 用途：「升级」一环（塞菈）｜上限：固定部分全角 12，最多 2 行
-        upgrade: 'Buradan 「Yükselt」 de.',
+        upgrade: '「Yükselt」ten fiyata bak.',
         // 用途：「确认升级」一环（塞菈）｜上限：固定部分全角 12，最多 2 行
-        confirmUpgrade: '「Yükselt」 de, bitsin.',
+        confirmUpgrade: 'Yine 「Yükselt」 de.',
         // 用途：工房安排生产成功且目标工位已开批的收尾句（塞菈），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
-        doneAssign: 'İyi! 「{item}」 {time} sonra hazır, malzeme varsa sürer.',
+        doneAssign: 'İyi! 「{item}」 {time} sonra hazır. Malzeme varsa sürer.',
         // 用途：工房安排生产成功但目标工位未开批（材料不足等待）的收尾句（塞菈）｜上限：全角 22，最多 4 行
-        doneAssignWait: 'Tarif hazır. Malzeme gelince başlar.',
+        doneAssignWait: 'Tarif seçtin. Malzeme yetince iş başlar.',
         // 用途：单独购买工房工位任务「确认放置」成功后的收尾句（塞菈）｜上限：全角 22，最多 4 行
         doneBuy: 'Tezgâh hazır. Tarifi seç, malzeme ayır.',
         // 用途：工房工位「确认升级」成功后的收尾句（塞菈）｜上限：全角 22，最多 4 行
-        doneUpgrade: 'Yükseldi. Her partide daha çok çıkar.',
+        doneUpgrade: 'İyi. Sonraki partide üretim artacak.',
       },
       male: {
         // 用途：地图段工房建筑旁小气泡（诺铎），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
-        building: 'Gel, {building} tarafına.',
+        building: '{building} tarafına gel.',
         // 用途：工房页点开空工位一环（诺铎）｜上限：固定部分全角 12，最多 2 行
-        open: 'Aç şunu, iyi bak ha.',
+        open: 'Tezgâhı aç, iyi bak.',
         // 用途：安排按钮一环（诺铎），{action} 为该按钮文字｜上限：固定部分全角 12，代入后最多 2 行
         assign: 'Hadi bakalım, 「{action}」.',
         // 用途：选择弹窗「全部」筛选一环（诺铎）｜上限：固定部分全角 12，最多 2 行
@@ -491,13 +491,13 @@ export default {
         // 用途：「确认升级」一环（诺铎）｜上限：固定部分全角 12，最多 2 行
         confirmUpgrade: 'İyi bak, 「Yükselt」 de!',
         // 用途：工房安排生产成功且目标工位已开批的收尾句（诺铎），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
-        doneAssign: 'Hızlısın! 「{item}」 {time} sonra hazır, malzeme varsa sürer.',
+        doneAssign: 'Bravo! 「{item}」 {time} sonra hazır. Malzeme varsa devam!',
         // 用途：工房安排生产成功但目标工位未开批（材料不足等待）的收尾句（诺铎）｜上限：全角 22，最多 4 行
-        doneAssignWait: 'Tarif hazır. Malzemeyle işe koyuluruz.',
+        doneAssignWait: 'İyi tarif! Malzeme gelince başlarız.',
         // 用途：单独购买工房工位任务「确认放置」成功后的收尾句（诺铎）｜上限：全角 22，最多 4 行
-        doneBuy: 'Tezgâh kuruldu! Hadi iş ver.',
+        doneBuy: 'Tezgâh kuruldu! Bir tarif seç bakalım.',
         // 用途：工房工位「确认升级」成功后的收尾句（诺铎）｜上限：全角 22，最多 4 行
-        doneUpgrade: 'Yükseldi! Yeni partiye bol malzeme ayır!',
+        doneUpgrade: 'İyi! Sonraki parti büyür, bol malzeme ayır.',
       },
     },
     livestock: {
@@ -505,13 +505,13 @@ export default {
         // 用途：地图段畜牧建筑旁小气泡（米绒），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
         building: 'Hadi {building} tarafına!',
         // 用途：畜牧页点开空养殖场一环（米绒）｜上限：固定部分全角 12，最多 2 行
-        open: 'Aç da bir bakalım!',
+        open: 'Ağılı açıp bakalım!',
         // 用途：安排按钮一环（米绒），{action} 为该按钮文字｜上限：固定部分全角 12，代入后最多 2 行
         assign: 'Hadi 「{action}」 de!',
         // 用途：选择弹窗「全部」筛选一环（米绒）｜上限：固定部分全角 12，最多 2 行
         filterAll: 'Önce 「Tümü」ne dön!',
         // 用途：目标牲畜一环（米绒），{item} 为品项名｜上限：固定部分全角 12，代入后最多 2 行
-        choice: '「{item}」 seçelim ya!',
+        choice: '「{item}」 yetiştirelim!',
         // 用途：改动排产确认窗「改吧」一环（米绒）｜上限：固定部分全角 12，最多 2 行
         confirmPlan: 'İstersen 「Değiştir」!',
         // 用途：购买养殖场按钮一环（米绒），{buy} 为购买按钮文字｜上限：固定部分全角 12，代入后最多 2 行
@@ -523,27 +523,27 @@ export default {
         // 用途：「升级」一环（米绒）｜上限：固定部分全角 12，最多 2 行
         upgrade: 'Hadi 「Yükselt」 de!',
         // 用途：「确认升级」一环（米绒）｜上限：固定部分全角 12，最多 2 行
-        confirmUpgrade: '「Yükselt」, yaşasın!',
+        confirmUpgrade: 'Yine 「Yükselt」 de!',
         // 用途：畜牧安排养殖成功且目标养殖场已开批的收尾句（米绒），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
-        doneAssign: 'Harika! 「{item}」 {time} sonra hazır!',
+        doneAssign: 'Harika! 「{item}」 yetişiyor. {time} sonra ürün var!',
         // 用途：畜牧安排养殖成功但目标养殖场未开批（材料不足等待）的收尾句（米绒）｜上限：全角 22，最多 4 行
-        doneAssignWait: 'Seçtik! Bakımını bana bırak!',
+        doneAssignWait: 'Türü seçtik! Miniklere beraber bakalım!',
         // 用途：单独购买养殖场任务「确认放置」成功后的收尾句（米绒）｜上限：全角 22，最多 4 行
         doneBuy: 'Ağıl hazır! Minikleri getirelim!',
         // 用途：养殖场「确认升级」成功后的收尾句（米绒）｜上限：全角 22，最多 4 行
-        doneUpgrade: 'Yaşasın! Her seferinde daha çok ürün!',
+        doneUpgrade: 'Ağıl yükseldi! Her parti daha bereketli!',
       },
       male: {
         // 用途：地图段畜牧建筑旁小气泡（塔珀），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
         building: '{building} tarafına geçelim.',
         // 用途：畜牧页点开空养殖场一环（塔珀）｜上限：固定部分全角 12，最多 2 行
-        open: 'Aç da bir göz atalım.',
+        open: 'Ağılı açalım.',
         // 用途：安排按钮一环（塔珀），{action} 为该按钮文字｜上限：固定部分全角 12，代入后最多 2 行
         assign: '「{action}」 desen yeter.',
         // 用途：选择弹窗「全部」筛选一环（塔珀）｜上限：固定部分全角 12，最多 2 行
         filterAll: '「Tümü」ne dönmen yeter.',
         // 用途：目标牲畜一环（塔珀），{item} 为品项名｜上限：固定部分全角 12，代入后最多 2 行
-        choice: '「{item}」 seçelim.',
+        choice: '「{item}」 yetiştirelim.',
         // 用途：改动排产确认窗「改吧」一环（塔珀）｜上限：固定部分全角 12，最多 2 行
         confirmPlan: 'İstersen 「Değiştir」.',
         // 用途：购买养殖场按钮一环（塔珀），{buy} 为购买按钮文字｜上限：固定部分全角 12，代入后最多 2 行
@@ -557,19 +557,19 @@ export default {
         // 用途：「确认升级」一环（塔珀）｜上限：固定部分全角 12，最多 2 行
         confirmUpgrade: 'Uygunsa 「Yükselt」 de.',
         // 用途：畜牧安排养殖成功且目标养殖场已开批的收尾句（塔珀），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
-        doneAssign: 'Tamamdır! 「{item}」 {time} sonra hazır.',
+        doneAssign: 'Oldu! 「{item}」 yetişiyor. {time} sonra ürün gelir.',
         // 用途：畜牧安排养殖成功但目标养殖场未开批（材料不足等待）的收尾句（塔珀）｜上限：全角 22，最多 4 行
         doneAssignWait: 'Türü seçtik, bundan sonrası bende.',
         // 用途：单独购买养殖场任务「确认放置」成功后的收尾句（塔珀）｜上限：全角 22，最多 4 行
         doneBuy: 'Ağıl hazır, bir hayvan seçelim.',
         // 用途：养殖场「确认升级」成功后的收尾句（塔珀）｜上限：全角 22，最多 4 行
-        doneUpgrade: 'Yükseldi, her partide daha çok ürün var.',
+        doneUpgrade: 'Ağıl yükseldi. Her parti daha bol olur.',
       },
     },
     fish: {
       female: {
         // 用途：地图段鱼塘建筑旁小气泡（缇澜），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
-        building: 'Hadi {building} tarafına, koş!',
+        building: 'Hadi {building} tarafına!',
         // 用途：鱼塘页点开空鱼塘一环（缇澜）｜上限：固定部分全角 12，最多 2 行
         open: 'Aç şu havuzu hemen!',
         // 用途：安排按钮一环（缇澜），{action} 为该按钮文字｜上限：固定部分全角 12，代入后最多 2 行
@@ -589,15 +589,15 @@ export default {
         // 用途：「升级」一环（缇澜）｜上限：固定部分全角 12，最多 2 行
         upgrade: 'Hadi 「Yükselt」 de!',
         // 用途：「确认升级」一环（缇澜）｜上限：固定部分全角 12，最多 2 行
-        confirmUpgrade: '「Yükselt」, şahane!',
+        confirmUpgrade: 'Son kez 「Yükselt」 de!',
         // 用途：渔业安排养殖成功且目标鱼塘已开批的收尾句（缇澜），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
-        doneAssign: 'Oldu! 「{item}」 için {time} sonra ağı çekerim!',
+        doneAssign: 'Süper! 「{item}」 suda! {time} sonra ağı çekerim!',
         // 用途：渔业安排养殖成功但目标鱼塘未开批（材料不足等待）的收尾句（缇澜）｜上限：全角 22，最多 4 行
         doneAssignWait: 'Türü seçtik! İş bende!',
         // 用途：单独购买鱼塘任务「确认放置」成功后的收尾句（缇澜）｜上限：全角 22，最多 4 行
         doneBuy: 'Havuz hazır! Balıkları getirelim!',
         // 用途：鱼塘「确认升级」成功后的收尾句（缇澜）｜上限：全角 22，最多 4 行
-        doneUpgrade: 'Yükseldi! Her ağda daha çok balık!',
+        doneUpgrade: 'Havuz yükseldi! Ağlar daha dolu gelecek!',
       },
       male: {
         // 用途：地图段鱼塘建筑旁小气泡（泊恩），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
@@ -621,23 +621,23 @@ export default {
         // 用途：「升级」一环（泊恩）｜上限：固定部分全角 12，最多 2 行
         upgrade: 'Hadi 「Yükselt」 de.',
         // 用途：「确认升级」一环（泊恩）｜上限：固定部分全角 12，最多 2 行
-        confirmUpgrade: '「Yükselt」, sağlam iş!',
+        confirmUpgrade: 'Değerse 「Yükselt」 de.',
         // 用途：渔业安排养殖成功且目标鱼塘已开批的收尾句（泊恩），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
-        doneAssign: '「{item}」 suda! {time} sonra ben tutarım!',
+        doneAssign: '「{item}」 suda! {time} sonra ağı ben çekerim!',
         // 用途：渔业安排养殖成功但目标鱼塘未开批（材料不足等待）的收尾句（泊恩）｜上限：全角 22，最多 4 行
         doneAssignWait: 'Türü seçtik, ben bakarım. Rahat ol.',
         // 用途：单独购买鱼塘任务「确认放置」成功后的收尾句（泊恩）｜上限：全角 22，最多 4 行
         doneBuy: 'Havuz hazır, kiracılarını seçelim!',
         // 用途：鱼塘「确认升级」成功后的收尾句（泊恩）｜上限：全角 22，最多 4 行
-        doneUpgrade: 'Yükseldi! Her partide daha çok balık.',
+        doneUpgrade: 'Değdi! Havuz artık bol balık verir.',
       },
     },
     mine: {
       female: {
         // 用途：地图段矿洞建筑旁小气泡（诺珥），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
-        building: '…{building} tarafına girelim.',
+        building: '{building} tarafına geç.',
         // 用途：矿洞页点开空矿洞一环（诺珥）｜上限：固定部分全角 12，最多 2 行
-        open: '…Burayı açalım.',
+        open: 'Madeni açalım.',
         // 用途：安排按钮一环（诺珥），{action} 为该按钮文字｜上限：固定部分全角 12，代入后最多 2 行
         assign: '「{action}」 dersen olur.',
         // 用途：选择弹窗「全部」筛选一环（诺珥）｜上限：固定部分全角 12，最多 2 行
@@ -657,19 +657,19 @@ export default {
         // 用途：「确认升级」一环（诺珥）｜上限：固定部分全角 12，最多 2 行
         confirmUpgrade: '…「Yükselt」 diyelim.',
         // 用途：矿业安排开采成功且目标矿洞已开批的收尾句（诺珥），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
-        doneAssign: '…Başladık. {time} sonra 「{item}」 çıkar.',
+        doneAssign: 'Kazı başladı. {time} sonra 「{item}」 depoya girer.',
         // 用途：矿业安排开采成功但目标矿洞未开批（材料不足等待）的收尾句（诺珥）｜上限：全角 22，最多 4 行
         doneAssignWait: '…Cevher seçildi. Kazıyı bekleyelim.',
         // 用途：单独购买矿洞任务「确认放置」成功后的收尾句（诺珥）｜上限：全角 22，最多 4 行
-        doneBuy: '…Maden hazır. Cevher seçelim.',
+        doneBuy: 'Maden hazır. Cevher seçebilirsin.',
         // 用途：矿洞「确认升级」成功后的收尾句（诺珥）｜上限：全角 22，最多 4 行
-        doneUpgrade: '…Yükseldi. Her partide daha çok çıkar.',
+        doneUpgrade: 'Maden yükseldi. Daha çok cevher çıkar.',
       },
       male: {
         // 用途：地图段矿洞建筑旁小气泡（赛穆），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
         building: '{building} tarafına girelim.',
         // 用途：矿洞页点开空矿洞一环（赛穆）｜上限：固定部分全角 12，最多 2 行
-        open: 'Önce açıp bir bakalım.',
+        open: 'Önce madeni aç.',
         // 用途：安排按钮一环（赛穆），{action} 为该按钮文字｜上限：固定部分全角 12，代入后最多 2 行
         assign: 'Buradan 「{action}」 de.',
         // 用途：选择弹窗「全部」筛选一环（赛穆）｜上限：固定部分全角 12，最多 2 行
@@ -685,9 +685,9 @@ export default {
         // 用途：「确认放置」一环（赛穆）｜上限：固定部分全角 12，最多 2 行
         place: 'Seçtiysen 「Yerleştir」.',
         // 用途：「升级」一环（赛穆）｜上限：固定部分全角 12，最多 2 行
-        upgrade: 'Şimdi 「Yükselt」 de.',
+        upgrade: '「Yükselt」ten fiyata bak.',
         // 用途：「确认升级」一环（赛穆）｜上限：固定部分全角 12，最多 2 行
-        confirmUpgrade: 'Tamamdır, 「Yükselt」.',
+        confirmUpgrade: 'Bakıp 「Yükselt」 de.',
         // 用途：矿业安排开采成功且目标矿洞已开批的收尾句（赛穆），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
         doneAssign: '「{item}」 kazısı başladı. {time} sonra depoda.',
         // 用途：矿业安排开采成功但目标矿洞未开批（材料不足等待）的收尾句（赛穆）｜上限：全角 22，最多 4 行
@@ -695,7 +695,7 @@ export default {
         // 用途：单独购买矿洞任务「确认放置」成功后的收尾句（赛穆）｜上限：全角 22，最多 4 行
         doneBuy: 'Maden hazır. İnmeden cevheri seç.',
         // 用途：矿洞「确认升级」成功后的收尾句（赛穆）｜上限：全角 22，最多 4 行
-        doneUpgrade: 'Yükseldi. Her partide daha çok çıkar.',
+        doneUpgrade: 'Maden yükseldi. Her parti daha verimli.',
       },
     },
     orders: {
@@ -707,17 +707,17 @@ export default {
         // 用途：订单卡「立即交付」一环（茜梨）｜上限：固定部分全角 12，最多 2 行
         deliverNow: '「Hemen Teslim Et」 de!',
         // 用途：订单卡「交付」一环（茜梨）｜上限：固定部分全角 12，最多 2 行
-        deliver: 'Hazır, 「Teslim Et」!',
+        deliver: 'Mal tam, 「Teslim Et」!',
         // 用途：订单卡「接受」一环（茜梨）｜上限：固定部分全角 12，最多 2 行
         accept: 'Hadi 「Kabul Et」 de!',
         // 用途：订单「接受」成功后的收尾句（茜梨）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
-        doneAccept: 'Aldın! Mal hazır olunca getir artık!',
+        doneAccept: 'Hızlı aldın! Mal hazırken teslimi unutma!',
         // 用途：订单「立即交付」或「交付」成功后的收尾句（茜梨）｜上限：全角 22，最多 4 行
-        doneDeliver: 'Teslim ettin! Hıh, hızlıydın. Ödeme geldi.',
+        doneDeliver: 'Hızlı teslim ettin! Ödeme de geldi.',
       },
       male: {
         // 用途：地图段订单中心建筑旁小气泡（奥林），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
-        building: '{building} tarafına dokun.',
+        building: '{building} tarafına gel.',
         // 用途：目标订单卡（打开订单详情）一环（奥林）｜上限：固定部分全角 12，最多 2 行
         openOrder: 'Bu siparişi açalım.',
         // 用途：订单卡「立即交付」一环（奥林）｜上限：固定部分全角 12，最多 2 行
@@ -725,9 +725,9 @@ export default {
         // 用途：订单卡「交付」一环（奥林）｜上限：固定部分全角 12，最多 2 行
         deliver: '「Teslim Et」 diyelim.',
         // 用途：订单卡「接受」一环（奥林）｜上限：固定部分全角 12，最多 2 行
-        accept: 'Önce 「Kabul Et」 de.',
+        accept: 'Eminsen 「Kabul Et」 de.',
         // 用途：订单「接受」成功后的收尾句（奥林）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
-        doneAccept: 'Kabul ettin. Hazır olunca getir, beklerim.',
+        doneAccept: 'Siparişi aldın. Hazır olunca teslim et.',
         // 用途：订单「立即交付」或「交付」成功后的收尾句（奥林）｜上限：全角 22，最多 4 行
         doneDeliver: 'Teslim ettin. Ödemen hesabına geçti.',
       },
@@ -735,23 +735,23 @@ export default {
     tasks: {
       female: {
         // 用途：时空胶囊课地图段目标生产建筑旁小气泡（露斐），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
-        building: '{building} tarafına girelim.',
+        building: '{building} tarafına geç.',
         // 用途：生产页页脚「加速」一环（露斐）｜上限：固定部分全角 12，最多 2 行
         accelerate: 'Alttan 「Hızlandır」 de.',
         // 用途：加速弹窗「加速」确认一环（露斐）｜上限：固定部分全角 12，最多 2 行
-        confirmAccelerate: 'Yine 「Hızlandır」 de!',
+        confirmAccelerate: 'Adet seç, 「Hızlandır」.',
         // 用途：胶囊加速弹窗「加速」成功后的收尾句（露斐）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
-        doneAccelerate: 'Oldu! Aynı tür hatlar birlikte ilerledi!',
+        doneAccelerate: 'Aferin! Bu türde tüm hatlar ilerledi!',
       },
       male: {
         // 用途：时空胶囊课地图段目标生产建筑旁小气泡（维诺），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
-        building: 'Önce {building} tarafına.',
+        building: 'Önce {building} seçelim.',
         // 用途：生产页页脚「加速」一环（维诺）｜上限：固定部分全角 12，最多 2 行
         accelerate: 'Altta 「Hızlandır」 var.',
         // 用途：加速弹窗「加速」确认一环（维诺）｜上限：固定部分全角 12，最多 2 行
-        confirmAccelerate: 'Şimdi 「Hızlandır」 de.',
+        confirmAccelerate: 'Sayıya bak, 「Hızlandır」.',
         // 用途：胶囊加速弹窗「加速」成功后的收尾句（维诺）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
-        doneAccelerate: 'Tamam. Aynı tür hatlar birlikte ilerledi.',
+        doneAccelerate: 'Kapsül bu türde tüm hatları ilerletti.',
       },
     },
     merchant: {
@@ -777,13 +777,13 @@ export default {
         // 用途：求购品「选择数量」一环（赛琳）｜上限：固定部分全角 12，最多 2 行
         chooseAmount: '「Miktar Seç」e dokun!',
         // 用途：「确认卖出」一环（赛琳）｜上限：固定部分全角 12，最多 2 行
-        confirmSell: '「Satışı Onayla」 de!',
+        confirmSell: 'Fiyatı görüp dokun!',
         // 用途：远征出发确认成功后的收尾句（赛琳），{time} 商队剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
-        doneStart: 'Çıktık! {time} sonra dönünce paranı al!',
+        doneStart: 'Kervan yolda! {time} sonra döner, paranı al!',
         // 用途：远征「领取奖励」成功后的收尾句（赛琳）｜上限：全角 22，最多 4 行
         doneClaim: 'Para cepte! Değdi, değil mi?',
         // 用途：行脚商「确认卖出」成功后的收尾句（赛琳）｜上限：全角 22，最多 4 行
-        doneSell: 'Anlaştık! Yine uğra, kapım açık!',
+        doneSell: 'Anlaştık! Mal bende, Altın sende!',
       },
       male: {
         // 用途：地图段行脚商建筑旁小气泡（洛缇），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
@@ -803,17 +803,17 @@ export default {
         // 用途：行脚商「卖出」页签一环（洛缇）｜上限：固定部分全角 12，最多 2 行
         tabSell: '「Sat」a geçelim.',
         // 用途：卖出数量进度条一环（洛缇）｜上限：固定部分全角 12，最多 2 行
-        amount: 'Yavaşça kaydır, seç.',
+        amount: 'Kaydırıp adedi seç.',
         // 用途：求购品「选择数量」一环（洛缇）｜上限：固定部分全角 12，最多 2 行
         chooseAmount: '「Miktar Seç」ten ayarla.',
         // 用途：「确认卖出」一环（洛缇）｜上限：固定部分全角 12，最多 2 行
-        confirmSell: '「Satışı Onayla」 de.',
+        confirmSell: 'Fiyat uyarsa dokun.',
         // 用途：远征出发确认成功后的收尾句（洛缇），{time} 商队剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
-        doneStart: 'Yola çıktı! {time} sonra döner, paranı al.',
+        doneStart: 'Kervan çıktı. {time} sonra döner, paranı al.',
         // 用途：远征「领取奖励」成功后的收尾句（洛缇）｜上限：全角 22，最多 4 行
         doneClaim: 'Ödeme geldi! Say bakalım, kazanç ne?',
         // 用途：行脚商「确认卖出」成功后的收尾句（洛缇）｜上限：全角 22，最多 4 行
-        doneSell: 'Anlaştık! Yine beklerim.',
+        doneSell: 'Anlaştık. Malı aldım, Altını say bakalım!',
       },
     },
     warehouse: {
@@ -825,7 +825,7 @@ export default {
         // 用途：行情弹窗关闭按钮一环（薇珀）｜上限：固定部分全角 12，最多 2 行
         closeMarket: 'Baktıysan kapat.',
         // 用途：行情弹窗「涨价」页签一环（薇珀）｜上限：固定部分全角 12，最多 2 行
-        tabRising: '「Yükselen」 sekmesine geç.',
+        tabRising: '「Yükselen」e geç.',
         // 用途：行情弹窗今日涨价板目标物品卡片一环（薇珀），{item} 为物品名｜上限：固定部分全角 12，代入后最多 2 行
         marketItem: '「{item}」 kartına bir bak!',
         // 用途：仓库「全部」筛选一环（薇珀）｜上限：固定部分全角 12，最多 2 行
@@ -833,7 +833,7 @@ export default {
         // 用途：目标物品「出售」一环（薇珀）｜上限：固定部分全角 12，最多 2 行
         sell: 'İşte bu, 「Sat」 de!',
         // 用途：出售弹窗数量进度条一环（薇珀）｜上限：固定部分全角 12，最多 2 行
-        amount: 'Satış adedini seç.',
+        amount: 'Kaydırıp adedi seç.',
         // 用途：「确认出售」一环（薇珀）｜上限：固定部分全角 12，最多 2 行
         confirmSale: '「Satışı Onayla」 de!',
         // 用途：仓库物品「详情」一环（薇珀）｜上限：固定部分全角 12，最多 2 行
@@ -843,25 +843,25 @@ export default {
         // 用途：仓库「确认出售」（含行情出售）成功后的收尾句（薇珀）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
         doneSale: 'Sattın! Altınlar kasada.',
         // 用途：点开「留存数量」后在留存面板上方说的收尾句（薇珀）｜上限：全角 22，最多 4 行
-        doneReserve: 'Adet gir, 「Kaydet」 de. Bu pay işlenmez!',
+        doneReserve: 'Alan açıldı! Adedi girip 「Kaydet」 de.',
       },
       male: {
         // 用途：地图段仓库建筑旁小气泡（米昂），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
-        building: 'Şey, {building} tarafına.',
+        building: '{building} tarafına gel.',
         // 用途：仓库「市场行情」一环（米昂）｜上限：固定部分全角 12，最多 2 行
         market: '「Piyasa」ya bakalım.',
         // 用途：行情弹窗关闭按钮一环（米昂）｜上限：固定部分全角 12，最多 2 行
         closeMarket: 'Baktıysan kapat.',
         // 用途：行情弹窗「涨价」页签一环（米昂）｜上限：固定部分全角 12，最多 2 行
-        tabRising: '「Yükselen」 sekmesine bakalım.',
+        tabRising: '「Yükselen」e bakalım.',
         // 用途：行情弹窗今日涨价板目标物品卡片一环（米昂），{item} 为物品名｜上限：固定部分全角 12，代入后最多 2 行
         marketItem: '「{item}」 kartına basalım.',
         // 用途：仓库「全部」筛选一环（米昂）｜上限：固定部分全角 12，最多 2 行
-        filterAll: 'Mm, 「Tümü」ne geçelim.',
+        filterAll: '「Tümü」ne geçelim.',
         // 用途：目标物品「出售」一环（米昂）｜上限：固定部分全角 12，最多 2 行
         sell: 'Şimdi 「Sat」 diyelim.',
         // 用途：出售弹窗数量进度条一环（米昂）｜上限：固定部分全角 12，最多 2 行
-        amount: 'Buradan miktarı seç.',
+        amount: 'Kaydırıp adedi seç.',
         // 用途：「确认出售」一环（米昂）｜上限：固定部分全角 12，最多 2 行
         confirmSale: '「Satışı Onayla」 de.',
         // 用途：仓库物品「详情」一环（米昂）｜上限：固定部分全角 12，最多 2 行
@@ -869,9 +869,9 @@ export default {
         // 用途：物品详情「留存数量」一环（米昂）｜上限：固定部分全角 12，最多 2 行
         reserve: '「Saklanan Stok」u aç.',
         // 用途：仓库「确认出售」（含行情出售）成功后的收尾句（米昂）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
-        doneSale: 'Satıldı! Altın hesabına geçti.',
+        doneSale: 'Mal satıldı, Altın hesabına geçti.',
         // 用途：点开「留存数量」后在留存面板上方说的收尾句（米昂）｜上限：全角 22，最多 4 行
-        doneReserve: '0 üstü yazıp 「Kaydet」 de. Bu pay işlenmez.',
+        doneReserve: 'Alan açık. Pozitif sayı girip 「Kaydet」 de.',
       },
     },
     research: {
@@ -885,15 +885,15 @@ export default {
         // 用途：研究页「经营改良」页签一环（芙缇）｜上限：固定部分全角 12，最多 2 行
         tabTech: '「İyileştirmeler」e geç!',
         // 用途：研究树工具栏「可升级」一环（芙缇）｜上限：固定部分全角 12，最多 2 行
-        filterReady: '「Hazır」ı aç, ne rahat!',
+        filterReady: '「Hazır」ı işaretle!',
         // 用途：「代管时长」节点一环（芙缇）｜上限：固定部分全角 12，最多 2 行
         node: 'Önce 「Vardiya Süresi」!',
         // 用途：经营改良确认窗「确认升级」一环（芙缇）｜上限：固定部分全角 12，最多 2 行
         confirmTech: 'Hadi 「Yükselt」 de!',
         // 用途：经营改良「确认升级」成功后的收尾句（芙缇）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
-        doneTech: 'Vardiya uzadı! Görev de 15 İleri Araştırma Puanı verdi!',
+        doneTech: 'Süre uzadı! Ödül 15 İleri Araştırma Puanı!',
         // 用途：「研究一次」成功且抽取结果弹窗关闭后的收尾句（芙缇）｜上限：全角 22，最多 4 行
-        doneDraw: 'Sonuç çıktı! Puanla yine deneyelim!',
+        doneDraw: 'Sonuç çıktı! Puan yetince yine deneyelim!',
       },
       male: {
         // 用途：地图段研发楼建筑旁小气泡（伊珞），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
@@ -911,19 +911,19 @@ export default {
         // 用途：经营改良确认窗「确认升级」一环（伊珞）｜上限：固定部分全角 12，最多 2 行
         confirmTech: 'Fiyata bak, 「Yükselt」.',
         // 用途：经营改良「确认升级」成功后的收尾句（伊珞）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
-        doneTech: 'Vardiya uzadı. Görev ödülü 15 İleri Araştırma Puanı.',
+        doneTech: 'Süre uzadı. 15 İleri Araştırma Puanı aldın.',
         // 用途：「研究一次」成功且抽取结果弹窗关闭后的收尾句（伊珞）｜上限：全角 22，最多 4 行
-        doneDraw: 'Sonucu not ettim. Puanla devam ederiz.',
+        doneDraw: 'Not aldım. Puan yetince devam ederiz.',
       },
     },
     estate: {
       female: {
         // 用途：地图段经营楼建筑旁小气泡（瑟菈），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
-        building: 'Lütfen {building} tarafına.',
+        building: '{building} tarafına gel.',
         // 用途：经营页「出售庄园」入口一环（瑟菈）｜上限：固定部分全角 12，最多 2 行
         sellFarmEntry: '「Çiftliği Sat」a bakalım.',
         // 用途：点开「出售庄园」入口后在出售庄园页上说的收尾句（瑟菈）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
-        doneSellFarmEntry: 'Teklif hazır. İncele, öyle karar ver.',
+        doneSellFarmEntry: 'Teklif burada. İncele, sonra karar ver.',
       },
       male: {
         // 用途：地图段经营楼建筑旁小气泡（斐洛），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
@@ -931,7 +931,7 @@ export default {
         // 用途：经营页「出售庄园」入口一环（斐洛）｜上限：固定部分全角 12，最多 2 行
         sellFarmEntry: 'Bak, 「Çiftliği Sat」!',
         // 用途：点开「出售庄园」入口后在出售庄园页上说的收尾句（斐洛）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
-        doneSellFarmEntry: 'Teklif geldi! Ne kalacak, bak da seç!',
+        doneSellFarmEntry: 'Teklif hazır! Ne kalacak, bak da karar ver!',
       },
     },
     // 夜班机器人一套，全部岗位共用；merchant 与 warehouse 的 amount 同键同文

@@ -4,9 +4,9 @@ export default {
       // 用途：妮娅的产线横幅提示｜上限：全角 30／半角 60
       lines: 'Sen bir hat seç, ben de inşa büyüsünün çemberini çizeyim!',
       // 用途：妮娅的待放置横幅提示｜上限：全角 30／半角 60
-      pending: 'Bu hatlar zaten senin. Bir tek yer seçmek kaldı!',
+      pending: 'Hatlar senin! Yeri seç, büyü çemberini açayım!',
       // 用途：妮娅的装饰横幅提示｜上限：全角 30／半角 60
-      decor: 'Hesapladım, stokta varsa süs kabuğu harcamazsın!',
+      decor: 'Hesapladım! Stoktaki süslere tek süs kabuğu harcamazsın!',
     },
     male: {
       // 用途：赫曼的产线横幅提示｜上限：全角 30／半角 60
@@ -14,7 +14,7 @@ export default {
       // 用途：赫曼的待放置横幅提示｜上限：全角 30／半角 60
       pending: 'Bu hatları bir daha almana gerek yok. Yer seçmen yeter.',
       // 用途：赫曼的装饰横幅提示｜上限：全角 30／半角 60
-      decor: 'Kaldırdığın süsleri dilediğin zaman yine koyabilirsin.',
+      decor: 'Kaldırdığın süsleri sakladım. İstediğin an geri koyabilirsin.',
     },
     robot: {
       // 用途：夜班机器人产线横幅提示｜上限：全角 30／半角 60

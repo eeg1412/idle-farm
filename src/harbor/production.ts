@@ -64,8 +64,11 @@ export class Production {
  private cards=new Map<string,Model>()
  // Models shown in line cards, by line id; the same object as the map's while that line is mapped.
  get cardModels():ReadonlyMap<string,Model>{return this.cards}
+ get hasScheduled():boolean{return this.scheduled.length>0}
  private current=new Set<string>()
  private scheduled:Model[]=[]
+ private casterOnly=new Map<Model,string>()
+ private seededCasters=new Set<Model>()
  index(parcels:any[]){
   this.bins.clear()
   const removed=new Set(this.parked.keys())
@@ -179,18 +182,27 @@ export class Production {
   this.cropsDirty=true
   const cs=Math.cos(angle),sn=Math.sin(angle),up=Math.sin(elevation)
   this.scheduled.length=0
-  for(const m of this.models.values()){
+  this.casterOnly.clear()
+  this.seededCasters.clear()
+  for(const [id,m] of this.models){
    const dx=m.root.position.x-cx,dz=m.root.position.z-cz
    const x=dx*cs-dz*sn,y=2-(dx*sn+dz*cs)*up
-   const visible=viewSun?.covers(x,y,c.right+6,c.top+7,casterHeight)??(Math.abs(x)<=c.right+6&&Math.abs(y)<=c.top+7)
+   const onScreen=Math.abs(x)<=c.right+6&&Math.abs(y)<=c.top+7
+   const visible=onScreen||(viewSun?.covers(x,y,c.right+6,c.top+7,casterHeight)??false)
    m.root.visible=visible
-   if(visible)this.scheduled.push(m)
+   if(visible){
+    this.scheduled.push(m)
+    if(!onScreen)this.casterOnly.set(m,id)
+   }
   }
  }
- tick(world:any,time:number,clock:number,night:number){
+ tick(world:any,time:number,clock:number,night:number,castShadow=true):boolean{
   lightLines(night)
   lightProgress(night,time)
   for(const m of this.scheduled){
+   const offscreenId=this.casterOnly.get(m)
+   if(offscreenId!==undefined&&!castShadow&&this.seededCasters.has(m)&&!this.cards.has(offscreenId))continue
+   if(offscreenId!==undefined)this.seededCasters.add(m)
    const facility=slot(world,m.p.kind,m.p.index)
    if(advance(m,facility,time,clock,this.level>=2,this.cropsDirty))this.cropsDirty=true
   }

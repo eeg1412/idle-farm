@@ -261,11 +261,14 @@ function eveningNightLevel(second, sunsetSecond) {
 
 export type Twilight = { dawn: number, sunrise: number, sunset: number, dusk: number }
 
+export function estateSunAt(sample: any) {
+  const { second, sunrise, sunset, coordinates, epochMs } = sample;
+  return coordinates ? solarPosition(epochMs, coordinates) : artisticSunPosition(second, sunrise, sunset);
+}
+
 export function estateDayAt(sample: any) {
-  const { second, sunrise: sunriseSecond, sunset: sunsetSecond, coordinates, epochMs } = sample;
-  const { direction, altitudeSine } = coordinates
-    ? solarPosition(epochMs, coordinates)
-    : artisticSunPosition(second, sunriseSecond, sunsetSecond);
+  const { second, sunrise: sunriseSecond, sunset: sunsetSecond } = sample;
+  const { direction, altitudeSine } = estateSunAt(sample);
   const strength = smooth(0, 0.14, altitudeSine) * (0.38 + 0.62 * Math.sqrt(Math.max(0, altitudeSine)));
   const daylight = sunsetSecond - sunriseSecond;
   const palettes = [

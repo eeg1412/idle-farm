@@ -1,21 +1,55 @@
 import * as T from 'three'
+import {materialWritesDepth,type Buffers} from './batches'
 import {haloBackdrop} from './lamp-halo'
 import {LocalLightPass,type LocalEmitter} from './local-light-pass'
 import {captureSunResponse,prepareSunReceivers,prepareDirectSunReceivers,releaseSunReceivers,watchLiveSunReceivers} from './sun-response'
 import {SunShadow,pixelShift,type ShadowMotion} from './sun-shadow'
 import {composite,seedShadow,vertexShader} from './backdrop-shaders'
 
-// Only a depth writer can change the occlusion or receiving geometry.
-// Transparent colour is drawn before the lamp gain on both paths.
-function writesDepth(node:T.Object3D):boolean {
+const worldCenter=new T.Vector3(),worldBox=new T.Box3()
+let activePass:LocalLightPass|null=null
+const testLampSphere=(center:T.Vector3,radius:number)=>activePass!.occludesSphere(center,radius)
+
+// Only a depth writer inside an active lamp's light/occlusion capsule can
+// change the receiving or shadowing geometry. Transparent colour is drawn
+// before the lamp gain on both paths.
+function writesDepthNearLamps(node:T.Object3D,pass:LocalLightPass):boolean {
  if(!node.visible)return false
- const material=(node as T.Mesh).material
- if(material&&(node as T.InstancedMesh).count!==0){
-  if(Array.isArray(material)){
-   if(material.some(m=>m.visible&&m.depthWrite))return true
-  }else if(material.visible&&material.depthWrite)return true
+ const buffers=node.userData?.harborBuffers as Buffers|undefined
+ if(buffers){
+  activePass=pass
+  try{
+   return buffers.intersectsDepth(testLampSphere)
+  }finally{
+   activePass=null
+  }
  }
- for(const child of node.children)if(writesDepth(child))return true
+ if((node as T.Mesh).isMesh&&(node as T.InstancedMesh).count!==0&&materialWritesDepth((node as T.Mesh).material)){
+  if(node instanceof T.InstancedMesh){
+   if(!node.boundingSphere||node.instanceMatrix.usage===T.DynamicDrawUsage)node.computeBoundingSphere()
+   const bs=node.boundingSphere
+   if(bs&&bs.radius>=0){
+    worldCenter.copy(bs.center).applyMatrix4(node.matrixWorld)
+    if(pass.occludesSphere(worldCenter,bs.radius*node.matrixWorld.getMaxScaleOnAxis()))return true
+   }
+  }else if(node instanceof T.SkinnedMesh){
+   if(!node.boundingSphere&&!node.geometry.boundingSphere)node.geometry.computeBoundingSphere()
+   const bs=node.boundingSphere??node.geometry.boundingSphere
+   if(bs&&bs.radius>=0){
+    worldCenter.copy(bs.center).applyMatrix4(node.matrixWorld)
+    if(pass.occludesSphere(worldCenter,bs.radius*node.matrixWorld.getMaxScaleOnAxis()+1))return true
+   }
+  }else{
+   const mesh=node as T.Mesh
+   if(!mesh.geometry.boundingBox)mesh.geometry.computeBoundingBox()
+   const bb=mesh.geometry.boundingBox
+   if(bb&&!bb.isEmpty()){
+    worldBox.copy(bb).applyMatrix4(mesh.matrixWorld)
+    if(pass.occludesBox(worldBox))return true
+   }
+  }
+ }
+ for(const child of node.children)if(writesDepthNearLamps(child,pass))return true
  return false
 }
 
@@ -115,9 +149,23 @@ export class Backdrop {
  // Free only the cache target. The next prepare() allocates it with the current
  // sample count and redraws the static pass; shadows and programs stay.
  resample(){
+  this.localLights.multisample=this.multisample
+  this.localLights.resample()
   this.target?.dispose();this.target=undefined
   this.uniforms.colorMap.value=this.uniforms.shadeMap.value=this.uniforms.depthMap.value=null
   this.clean=false
+ }
+ setLocalLightSteps(steps:number):void{
+  this.localLights.setMaxSteps(steps)
+ }
+ configureSun(opts:{rebakePixels:number,rebakeAngle:number,trafficPixels:number,minIntervalMs:number}):void{
+  this.sun.configure(opts)
+ }
+ willUpdateShadow(now:number,motion:ShadowMotion,frameTime:number,shadowSpeed=0):boolean{
+  if(this.sun.strength<=0){
+   return this.disabled?!this.light.shadow.map:(!this.clean&&!this.sun.baked.map)||!this.light.shadow.map
+  }
+  return !this.clean||this.disabled||this.sun.peekDue(now,motion,frameTime,shadowSpeed)
  }
  fixed(...objects:T.Object3D[]){
   this.staticRoot.add(...objects)
@@ -158,6 +206,7 @@ export class Backdrop {
   this.disabled=false
  }
  private allocate(){
+  this.localLights.multisample=this.multisample
   const {width:w,height:h}=this.r.domElement
   const samples=this.multisample?Math.min(4,this.r.capabilities.maxSamples):0
   if(this.target&&this.target.samples===samples&&w===this.textureW&&h===this.textureH)return
@@ -190,9 +239,9 @@ export class Backdrop {
  }
  // null means the previous color, depth and static-shadow buffers remain valid.
  prepare(c:T.OrthographicCamera,angle:number,n:number,rain:number,goldenHour:number,evening:number,
-         direction:readonly number[],strength:number){
+         direction:readonly number[],strength:number,shadowRain=rain){
   // The composite follows the weather even while reusing the colour cache.
-  this.uniforms.sunRain.value=rain
+  this.uniforms.sunRain.value=shadowRain
   if(!this.disabled)this.allocate()
   // Never switch between display-space blending and linear offscreen
   // blending during a gesture. Keep the identical sRGB target, projection
@@ -272,12 +321,15 @@ export class Backdrop {
   // At night the backdrop already holds the shaded surface colours. Daytime
   // sunlight needs the combined shadow map, so use the final image instead.
   const source=!this.disabled&&!u.sunlit.value?this.target:undefined
-  if(source&&this.localLights.active&&!lantern&&!flashes?.length&&!writesDepth(this.dynamicRoot)){
-   const mask=this.localLights.staticMask(this.r,source,u.rect.value,u.depthOffset.value)
-   if(mask){
-    this.renderPass(camera)
-    this.localLights.overlay(this.r,mask)
-    return
+  if(source&&this.localLights.active&&!lantern&&!flashes?.length){
+   this.dynamicRoot.updateMatrixWorld()
+   if(!writesDepthNearLamps(this.dynamicRoot,this.localLights)){
+    const mask=this.localLights.staticMask(this.r,source,u.rect.value,u.depthOffset.value)
+    if(mask){
+     this.renderPass(camera)
+     this.localLights.overlay(this.r,mask)
+     return
+    }
    }
   }
   this.localLights.render(this.r,()=>this.renderPass(camera),source,u.rect.value,u.depthOffset.value)
@@ -321,6 +373,10 @@ export class Backdrop {
   r.shadowMap.needsUpdate=day||!sun.baked.map
   try{
    r.setRenderTarget(this.target!)
+   const gl=r.getContext() as WebGL2RenderingContext|null
+   if(typeof gl?.drawBuffers==='function'){
+    gl.drawBuffers(day?[gl.COLOR_ATTACHMENT0,gl.COLOR_ATTACHMENT1]:[gl.COLOR_ATTACHMENT0,gl.NONE])
+   }
    captureSunResponse.value=day
    this.renderPass(v)
   }finally{

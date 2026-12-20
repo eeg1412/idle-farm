@@ -1,6 +1,6 @@
 ---
 name: farm-character-dialogue
-description: 编写、润色或翻译《放置庄园》角色台词、新手引导、玩法引导、管理员帮助气泡及页面「？」讲解时使用。规定全仓角色台词分布、机器人与人类台词隔离、24 人自然口语声线、主语省略标准、语气词节制与语义分工、多语言口语本地化工作流、标红与占位符语法避坑及交付核对清单。
+description: 编写、润色或翻译《放置庄园》角色台词、新手引导、玩法引导、管理员帮助气泡及页面「？」讲解时使用。规定全仓角色台词分布、机器人与人类台词隔离、各人类角色自然口语声线、主语省略标准、语气词节制与语义分工、多语言口语本地化工作流、标红与占位符语法避坑及交付核对清单。
 ---
 
 # 角色台词写作与多语言口语本地化
@@ -8,7 +8,7 @@ description: 编写、润色或翻译《放置庄园》角色台词、新手引�
 路径均以仓库根目录为准。先读 `AGENTS.md`、[多语言](../../../docs/i18n.md) 与 [管理员与行脚商性格设定](../../../docs/npc-personalities.md)；本技能与前述文档冲突时以前述文档为准，并在差异说明中列出。
 
 职责分工：
-- **本技能**：规定人类角色台词的口语写作规范、24 人声线一致、机器人台词隔离、拼接句衔接以及多语言口语本地化工作流。
+- **本技能**：规定人类角色台词的口语写作规范、各角色声线一致、机器人台词隔离、拼接句衔接以及多语言口语本地化工作流。
 - [farm-i18n-text](../farm-i18n-text/SKILL.md)：规定词条分类归属、键名规范、注释格式、排版上限计算与代码中 `t()`/`tList()` 调用规则。
 - [farm-i18n-language](../farm-i18n-language/SKILL.md)：规定语言包 `code`/`matches` 登记、目录建包、专有名词术语表查证、字体排版与离线缓存配置。
 
@@ -18,7 +18,7 @@ description: 编写、润色或翻译《放置庄园》角色台词、新手引�
 
 | 语言包文件 | 人类角色台词键范围 | 说话人 | 气泡容器与排版上限（320px 竖屏） |
 | --- | --- | --- | --- |
-| `dialogue.ts` | 12 岗位（`tasks`、`estate`、`livestock`、`field`、`mine`、`fish`、`processing`、`refining`、`warehouse`、`research`、`orders`、`merchant`）下 `female`/`male` 的 `returnPrompts`、`hello`、`thanks`、`wantedThanks`、`return`、`received`、`mapChat`、`mapRain`、`mapWork.*`、`mapWish` | 对应岗位当班人类管理员或行脚商 | 横幅气泡：每行全角 11／半角 21，最多 3 行（单句不超过全角 30）；大地图头顶气泡（`mapChat`/`mapRain`/`mapWork`/`mapWish`）：每行全角 17／半角 32，最多 4 行，单句不超过全角 34 |
+| `dialogue.ts` | 各人类岗位（除 `robot` 外全部登记岗位，以 `managers.ts` 为准）下 `female`/`male` 的 `returnPrompts`、`hello`、`thanks`、`wantedThanks`、`return`、`received`、`mapChat`、`mapRain`、`mapWork.*`、`mapWish` | 对应岗位当班人类管理员或行脚商 | 横幅气泡：每行全角 11／半角 21，最多 3 行（单句不超过全角 30）；大地图头顶气泡（`mapChat`/`mapRain`/`mapWork`/`mapWish`）：每行全角 17／半角 32，最多 4 行，单句不超过全角 34 |
 | `help.ts` | `production.<岗位>.{female,male}`、`research.{female,male}`、`tasks.{female,male}`、`tasks.roles.<岗位>.{female,male}`、`destination.{female,male}`、`otherStation.<岗位>.{female,male}`、`researchHelp.{female,male}`、`introductions.{female,male}`、`context.<设施>.{female,male}`、`character.<岗位>.{female,male}` | 对应页面或任务当班人类角色；未专设分角色条目的通用句由当前岗位男女声共用 | 管理员横幅气泡：每行全角 11／半角 21，3 行内基准 14px 字（超行整体缩字号）；完整单段不超过全角 33／半角 60，拼接分句严格遵守对应词条注释上限 |
 | `playGuide.ts` | `talk.<talkKey>.{female,male}.{ask,lead}`、`tips.<role>.{female,male}.*` | 对应课程引导岗位的当班人类管理员或行脚商 | `talk` 与 `tips.*.done*`（头顶气泡）：每行全角 17／半角 32，最多 4 行；`talk.*.ask`/`lead` 单句不超过全角 24，`done*` 固定部分不超过全角 22；其余 `tips`（亮圈旁小气泡）：最多 2 行，固定部分不超过全角 12 |
 | `onboarding.ts` | `intro.{female,male}`、`taskPage.{female,male}`、`tasks.<taskId>.{female,male}`、`varietyLocked.{L,F,M}.{female,male}` | 任务管理员女声（露斐）／男声（维诺） | 管理员头顶气泡：每行全角 17／半角 32，最多 4 行；支线任务注释标明上限为单段全角 33／半角 60 的按该上限控制 |
@@ -47,13 +47,13 @@ description: 编写、润色或翻译《放置庄园》角色台词、新手引�
 
 ## 3. 简体中文角色台词写作原则
 
-写作前必读 [简体中文 24 人声线卡](references/voices-zh.md) 与 [管理员与行脚商性格设定](../../../docs/npc-personalities.md)。
+写作前必读 [简体中文人类角色声线卡](references/voices-zh.md) 与 [管理员与行脚商性格设定](../../../docs/npc-personalities.md)。
 
 ### 3.1 必须消除的失真写法
 
 1. **电报碎片短句**：禁止将完整话语切碎为冰冷词组与密集句号（如「……外面。亮。」「回礼备好了，请来取。」）。寡言角色（诺珥）也须写完整自然短句，以轻停顿与克制措辞体现性格。
 2. **说明书与公文腔**：禁止在新手引导、玩法引导、帮助气泡与「？」讲解中使用「流程如下」「目标为……」「可扩充产量」「请执行第一项」等说明文或公文句式；须以角色面对面口吻把操作步骤讲清、讲短。
-3. **跨角色复读模板**：禁止 24 位角色共用同一句式骨架（如所有人在 `playGuide.ts` 中都套用同一提问模板）。不同角色在询问、带路、提醒、道谢与收尾上须各自体现性格与职业习惯。
+3. **跨角色复读模板**：禁止不同人类角色共用同一句式骨架（如所有人在 `playGuide.ts` 中都套用同一提问模板）。不同角色在询问、带路、提醒、道谢与收尾上须各自体现性格与职业习惯。
 4. **翻译腔与机械口吃**：禁止直译式书面腔（如「我想不出准确的词」「这是验证过的结论」）；腼腆角色（米昂）通过轻声措辞、微顿（`那个……`、`不好意思`）表达拘谨，禁止高频叠加「请、请」「卖、卖」式机械口吃。
 5. **无头无尾的过度省主语**：禁止把独立气泡、主语切换分句或结果收尾句砍成只剩孤立谓语的无主句，导致玩家脱离上下文无法判断动作主体或变化对象。
 6. **语气词泛滥与语用错位**：禁止句句在句尾硬塞语气词或连续多条重复同一语气词，禁止把 `呀`、`呢`、`咯`、`呗` 错贴在祈使句或普通操作指引句尾。
@@ -125,14 +125,14 @@ description: 编写、润色或翻译《放置庄园》角色台词、新手引�
 ### 4.1 必读参考
 
 动手前完整阅读：
-1. [简体中文 24 人声线卡](references/voices-zh.md)（对齐 24 人性格基调与说话习惯）
+1. [简体中文人类角色声线卡](references/voices-zh.md)（对齐各角色性格基调与说话习惯）
 2. [多语言口语本地化指南](references/locales-style.md)（对齐目标语言口语策略、声线分化与语法避坑清单）
 
 ### 4.2 冻结对照表（开工前必做）
 
 修改任意台词文件前，先从目标语言现有语言包与术语表抽取并冻结以下四类基准，确保全包逐字一致：
 
-1. **24 位人类角色译名与 2 位机器人译名**：核对 `src/locales/<code>/managers.ts` 与 `docs/i18n-glossary/<code>.md`。
+1. **全部已登记人类角色与机器人译名**：核对 `src/locales/<code>/managers.ts` 与 `docs/i18n-glossary/<code>.md`。
 2. **设施名、按钮名、页签名与页面名**：核对目标语言 `help.ts` 顶部映射表（`places`/`purchases`/`additions`/`assignments`/`replacements`/`buttons`/`emphasis`/`research.targets`）、`nav.ts`、`production.ts`、`management.ts`、`orders.ts`、`research.ts`。
 3. **额外标红关键词**：核对目标语言 `help.ts` 的 `introductionEmphasis` 与 `facilityEmphasis`。
 4. **既有 `「」` 标红词**：核对目标语言现有 `help.ts`、`playGuide.ts`、`onboarding.ts` 中全部用 `「」` 括起的界面名词与按钮名，翻译时逐字复用，不另造近义译法。
@@ -156,9 +156,9 @@ description: 编写、润色或翻译《放置庄园》角色台词、新手引�
   1. `onboarding.ts` + 4 个页面文件对应 `help` 节点（`orders.ts`、`management.ts`、`production.ts`、`research.ts`）
   2. `playGuide.ts`
   3. `help.ts`
-- **`dialogue.ts` 大批量串行接力**：单个 `dialogue.ts` 约 2,400 行、涵盖 12 岗位 24 人；大批量改写或翻译时拆分为两段串行接力，禁止两代理同时写同一文件：
-  1. **前 6 岗位**：`tasks`、`estate`、`livestock`、`field`、`mine`、`fish` → 交付并由 PM 明确结束所有权；
-  2. **后 6 岗位**：`processing`、`refining`、`warehouse`、`research`、`orders`、`merchant` → 接手同一文件继续完成并核对全文。
+- **`dialogue.ts` 大批量串行接力**：单个 `dialogue.ts` 涵盖全部岗位台词池，体量较大；大批量改写或翻译时按岗位均分为多段（如前半岗位与后半岗位）串行接力，禁止两代理同时写同一文件：
+  1. **前半岗位**：完成指定岗位区块 → 交付并由 PM 明确结束文件所有权；
+  2. **后半岗位**：接手同一文件完成剩余人类岗位并核对全文。
 
 ## 5. 交付核对清单
 
@@ -172,6 +172,6 @@ description: 编写、润色或翻译《放置庄园》角色台词、新手引�
 - [ ] **问句与上限达标**：`playGuide.ts` 全部人类 `talk.*.ask` 以问号结尾；所有台词符合对应容器全角／半角上限，超限项已改短或列入交付报告。
 - [ ] **主语清晰无歧义**：独立气泡、主语切换分句、多主体场景与结果收尾句均保留明确主语；脱离键名与上下文单独朗读无「谁做什么／什么怎么样了」歧义，仅在亮圈短步提示、同主语连动分句或固定寒暄语中省略。
 - [ ] **语气词节制且语用准确**：同池／同组台词的句末语气词覆盖率未超过对应性格分档上限，连续短句组无刷屏重复；祈使句与操作指引未错用 `呀`、`呢`、`咯`、`呗`，各语气词符合语义分工（非中文语言包同步满足对应语种情态词节制要求）。
-- [ ] **声线与拼接自然**：24 位人类角色各自符合声线设定，无电报碎片、说明书腔、跨角色复读或千人一面；`help.ts` 所有拼接句连读通顺。
+- [ ] **声线与拼接自然**：全部已登记人类角色各自符合声线设定，无电报碎片、说明书腔、跨角色复读或千人一面；`help.ts` 所有拼接句连读通顺。
 - [ ] **文件编码正确**：全部修改文件为 UTF-8 无 BOM，写后读回无乱码、无未转义引号断串。
 - [ ] **验证权限合规**：严格遵从 [farm-task-dispatch](../farm-task-dispatch/SKILL.md)，未获用户明确授权前不运行测试、试编译、语法或运行时校验脚本，并在交付报告标注「未验证」；最终编译由 PM 统一执行。

@@ -142,9 +142,9 @@ export default {
       hint: 'Xưởng chỉ dùng phần vượt; bán và giao đơn không giới hạn.',
       help: {
         // 用途：留存数量弹窗「？」由当前页面管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
-        female: 'Giữ lại 100 lúa mì thì hai xưởng chỉ dùng phần dư. Bạn vẫn bán hoặc giao đơn được cả 100 đấy! Không giữ thì nhập 0 nhé.',
+        female: 'Ví dụ, bạn giữ 100 lúa mì, hai xưởng chỉ dùng phần dư. Bạn vẫn bán và giao đơn như cũ. Muốn bỏ giữ, nhập 0 rồi bấm 「Lưu」.',
         // 用途：同上（男）｜上限：每行全角 17／半角 32，最多 4 行
-        male: 'Hai xưởng chỉ dùng phần vượt mức giữ lại. Ví dụ, giữ 100 lúa mì thì vẫn bán hay giao đơn được số đó. Nhập 0 để bỏ mức giữ nhé.',
+        male: 'Bạn vẫn bán và giao đơn như cũ. Ví dụ, giữ 100 lúa mì thì hai xưởng chỉ dùng phần dư. Để bỏ giữ, bạn nhập 0 rồi bấm 「Lưu」.',
       },
       // 用途：留存数量弹窗行名（行名区约 140px，16px 字）｜上限：全角 8／半角 15
       inventory: 'Trong kho',

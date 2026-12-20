@@ -27,6 +27,14 @@ function musicLimitCurve() {
   return curve;
 }
 const hz = (note) => 440 * 2 ** ((note - 69) / 12);
+// One row per last visible slot: its pop, the bright star peak, then the softer echo.
+const rewardPitches = [
+  [72, 79, 84],
+  [76, 81, 84],
+  [79, 84, 88],
+  [81, 84, 88],
+  [84, 88, 91],
+];
 
 export function createFarmAudio() {
   let audio;
@@ -37,6 +45,7 @@ export function createFarmAudio() {
   let visible = !document.hidden;
   let musicBus;
   let effectsBus;
+  const rewardVoices = new Set<ReturnType<typeof tone>>();
   let lastTyping = -Infinity;
   let typingPulse;
   let rainAmount = 0;
@@ -133,26 +142,84 @@ export function createFarmAudio() {
 
   // One pitched effect voice: a short attack, then an exponential decay while the
   // pitch glides from `from` to `to` Hz. Pure tones, so no hiss.
-  function tone(type, from, to, duration, level, attack) {
+  function tone(type, from, to, duration, level, attack, { glide = duration, bodyEnd = 0 } = {}) {
     const start = audio.currentTime;
     const oscillator = audio.createOscillator();
     const gain = audio.createGain();
     oscillator.type = type;
     oscillator.frequency.setValueAtTime(from, start);
-    if (to !== from) oscillator.frequency.exponentialRampToValueAtTime(to, start + duration);
+    if (to !== from) oscillator.frequency.exponentialRampToValueAtTime(to, start + glide);
+    gain.gain.value = 0;
     gain.gain.setValueAtTime(0, start);
     gain.gain.linearRampToValueAtTime(level, start + attack);
+    // Let reward fundamentals ring before the tail. Knocks and overtones decay immediately.
+    if (bodyEnd) gain.gain.exponentialRampToValueAtTime(level * 0.55, start + bodyEnd);
     gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
     oscillator.connect(gain).connect(effectsBus);
-    const voice = { oscillator, gain };
+    const voice = { oscillator, gain, stopping: false };
     oscillator.onended = () => {
       oscillator.disconnect();
       gain.disconnect();
+      rewardVoices.delete(voice);
       if (typingPulse === voice) typingPulse = undefined;
     };
     oscillator.start(start);
     oscillator.stop(start + duration + 0.01);
     return voice;
+  }
+
+  function stopReward() {
+    if (!rewardVoices.size) return;
+    const now = audio.currentTime;
+    for (const voice of rewardVoices) {
+      const { oscillator, gain } = voice;
+      // The context clock can freeze mid-release. Detach even fading voices before resume.
+      if (audio.state !== 'running') {
+        gain.disconnect();
+        oscillator.stop(now);
+        rewardVoices.delete(voice);
+        continue;
+      }
+      if (voice.stopping) continue;
+      voice.stopping = true;
+      const level = gain.gain.value;
+      gain.gain.cancelScheduledValues(now);
+      gain.gain.setValueAtTime(level, now);
+      gain.gain.linearRampToValueAtTime(0, now + 0.015);
+      oscillator.stop(now + 0.015);
+    }
+  }
+
+  // The banner emits only the current visual beat. Never queue the rest of the phrase.
+  function rewardCue(phase: 'pop' | 'spark' | 'glint' | 'close', index: number) {
+    if (!effectsAudible()) { stopReward(); return; }
+    // A short glass strike. Roll off the higher partials as the melody climbs.
+    const partial = (frequency: number, duration: number, level: number) => {
+      const gain = level * Math.min(1, 1600 / frequency);
+      rewardVoices.add(tone('sine', frequency, frequency, duration, gain, 0.0015));
+    };
+    if (phase === 'close') {
+      stopReward();
+      rewardVoices.add(tone('sine', hz(79), hz(72), 0.17, 0.27, 0.003, { glide: 0.08, bodyEnd: 0.045 }));
+      partial(hz(79) * 2, 0.055, 0.045);
+      return;
+    }
+    const [pop, spark, glint] = rewardPitches[index];
+    if (phase === 'pop') {
+      const pitch = hz(pop);
+      rewardVoices.add(tone('sine', pitch, pitch, 0.205, 0.4, 0.002, { bodyEnd: 0.055 }));
+      partial(pitch * 2.01, 0.15, 0.095);
+      partial(pitch * 3.8, 0.055, 0.05);
+    } else if (phase === 'spark') {
+      const pitch = hz(spark);
+      rewardVoices.add(tone('sine', pitch, pitch, 0.46, 0.315, 0.0025, { bodyEnd: 0.1 }));
+      partial(pitch * 2.01, 0.27, 0.09);
+      partial(pitch * 3.04, 0.095, 0.045);
+    } else {
+      const pitch = hz(glint);
+      rewardVoices.add(tone('sine', pitch, pitch, 0.17, 0.15, 0.002, { bodyEnd: 0.055 }));
+      partial(pitch * 2.01, 0.09, 0.035);
+    }
   }
 
   // A soft wooden knock for a successful action: a low body that drops in pitch
@@ -200,6 +267,7 @@ export function createFarmAudio() {
 
   function applyVolume() {
     if (!audio) return;
+    if (!effectsAudible()) stopReward();
     musicBus.gain.setTargetAtTime(volume.music / 100 * musicGainMultiplier * (visible ? 1 : 0), audio.currentTime, 0.03);
     effectsBus.gain.setTargetAtTime(volume.sound / 100 * (visible ? 1 : 0), audio.currentTime, 0.03);
   }
@@ -371,7 +439,10 @@ export function createFarmAudio() {
           limiter.curve = musicLimitCurve();
           musicBus.connect(limiterInput).connect(limiter).connect(audio.destination);
           effectsBus.connect(audio.destination);
-          audio.addEventListener('statechange', () => { syncMusic(); syncRain(); productionAmbience.sync(); });
+          audio.addEventListener('statechange', () => {
+            if (!effectsAudible()) stopReward();
+            syncMusic(); syncRain(); productionAmbience.sync();
+          });
           applyVolume();
         } catch { return; }
       }
@@ -381,6 +452,8 @@ export function createFarmAudio() {
       productionAmbience.sync();
     },
     play() { knock(); },
+    rewardCue,
+    stopReward,
     typeDialogue() {
       if (!audio || audio.currentTime - lastTyping < 0.11) return;
       lastTyping = audio.currentTime;

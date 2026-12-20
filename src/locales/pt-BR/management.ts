@@ -145,9 +145,9 @@ export default {
       hint: 'Oficinas só usam o excedente; venda e pedidos sem limite.',
       help: {
         // 用途：留存数量弹窗「？」由当前页面管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
-        female: 'Guardou 100 de trigo? As oficinas só usam o que passar de 100. Pode vender ou entregar a reserva. Pra cancelar, digite 0!',
+        female: 'Que tal guardar 100 de trigo? Só a sobra vai pras oficinas. Vendas e entregas seguem livres. Pra cancelar, ponha 0 e use 「Salvar」.',
         // 用途：同上（男）｜上限：每行全角 17／半角 32，最多 4 行
-        male: 'Só o excedente vai às oficinas. Se reservar 100 de trigo, ainda pode vender ou entregar os 100. Digite 0 para cancelar.',
+        male: 'A reserva não afeta vendas nem entregas. Se guardar 100 de trigo, só a sobra vai às oficinas. Para cancelar, use 0 e 「Salvar」.',
       },
       // 用途：留存数量弹窗行名（行名区约 140px，16px 字）｜上限：全角 8／半角 15
       inventory: 'Estoque atual',

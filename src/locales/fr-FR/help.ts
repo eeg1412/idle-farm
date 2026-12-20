@@ -90,11 +90,11 @@ export default {
         // 用途：露斐·空位排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: "Sur {slot}, touche 「{button}」 et choisis 「{name}」 !",
         // 用途：露斐·目标未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: "Pour débloquer 「{name}」, essaie 「Rechercher une fois」 dans 「Recherche」 !",
+        locked: "Essaie 「Rechercher une fois」 dans 「Recherche」 pour 「{name}」 !",
         // 用途：露斐·目标生产中｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        running: "C’est parti pour 「{name}」 ! En stock à la fin du chrono.",
+        running: "Le lot 「{name}」 ira en stock à la fin du chrono !",
         // 用途：露斐·目标已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        ready: "Tout est prévu pour 「{name}」 ! Le lot ira seul en stock.",
+        ready: "Tout est prévu pour 「{name}」. Le lot ira en stock.",
         // 用途：露斐·工位缺料（指定配方）｜上限：多行，单段建议全角 33 以内（管理员气泡）
         missing: "{slot} : il manque 「{item}」 pour 「{name}」. Touche 「Voir la source」 !",
         // 用途：露斐·工位缺料（未指定配方）｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -118,11 +118,11 @@ export default {
         // 用途：维诺·空位排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: "Sur {slot}, touche 「{button}」 puis choisis 「{name}」.",
         // 用途：维诺·目标未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: "Débloque 「{name}」 via 「Rechercher une fois」 dans 「Recherche」 avant de revenir.",
+        locked: "Pour 「{name}」, tente 「Rechercher une fois」 en 「Recherche」.",
         // 用途：维诺·目标生产中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: "Le lot 「{name}」 ira en stock à la fin du chrono.",
         // 用途：维诺·目标已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        ready: "La production de 「{name}」 est prévue. Stockage automatique en fin de lot.",
+        ready: "On a prévu 「{name}」. Le lot ira tout seul en stock.",
         // 用途：维诺·工位缺料（指定配方）｜上限：多行，单段建议全角 33 以内（管理员气泡）
         missing: "Pour 「{name}」 sur {slot}, il manque 「{item}」. Touche 「Voir la source」.",
         // 用途：维诺·工位缺料（未指定配方）｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -138,15 +138,15 @@ export default {
         // 用途：农田管理员莉芙·购地引导｜上限：多行，单段建议全角 33 以内（管理员气泡）
         buy: "Un champ de plus ? 「{purchase}」 puis 「Choisir」 et 「Placer」.",
         // 用途：莉芙·购地金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        funds: "Il manque encore un peu d’or pour ce champ. Va 「Vendre」 un peu à l’Entrepôt, puis reviens sur 「{purchase}」.",
+        funds: "À court d’or ? Va 「Vendre」 à l’Entrepôt avant 「{purchase}」.",
         // 用途：莉芙·升级金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgradeFunds: "Il manque un peu d’or pour améliorer. Passe 「Vendre」 quelques articles à l’Entrepôt, puis ouvre 「Gestion en lot」.",
+        upgradeFunds: "Pour améliorer, va 「Vendre」 à l’Entrepôt, puis ouvre 「Gestion en lot」.",
         // 用途：莉芙·空田播种｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: "Sur {slot}, touche 「{button}」. Semons 「{name}」.",
         // 用途：莉芙·作物未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: "On n’a pas encore les graines de 「{name}」. Passe faire 「Rechercher une fois」 en Recherche, elles tomberont peut-être !",
+        locked: "Pas de graines pour 「{name}」… Essaie 「Rechercher une fois」 en Recherche.",
         // 用途：莉芙·作物生长中｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        running: "「{name}」 pousse tout doucement. À la fin du chrono, la récolte rentre toute seule à l’entrepôt.",
+        running: "「{name}」 pousse. La récolte ira en stock en fin de cycle.",
         // 用途：莉芙·作物已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
         ready: "Bon choix pour 「{name}」. La récolte ira seule en stock.",
         // 用途：莉芙·田地升级任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -158,15 +158,15 @@ export default {
         // 用途：农田管理员芮可·购地引导｜上限：多行，单段建议全角 33 以内（管理员气泡）
         buy: "Touche 「{purchase}」, puis 「Choisir」. Vise bien et 「Placer」 !",
         // 用途：芮可·购地金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        funds: "Pas la peine de forcer si t’as pas l’or ! Va 「Vendre」 un peu à l’Entrepôt, puis reviens toucher 「{purchase}」.",
+        funds: "Va 「Vendre」 à l’Entrepôt. Assez d’or ? Touche 「{purchase}」 !",
         // 用途：芮可·升级金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        upgradeFunds: "Si t’as pas de quoi améliorer, va d’abord 「Vendre」 à l’Entrepôt, puis reviens ouvrir 「Gestion en lot」.",
+        upgradeFunds: "Va 「Vendre」 à l’Entrepôt avant d’ouvrir 「Gestion en lot」.",
         // 用途：芮可·空田播种｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: "Sur {slot}, touche 「{button}」 et sème 「{name}」.",
         // 用途：芮可·作物未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: "On n’a pas les graines de 「{name}」 sous la main. Va faire 「Rechercher une fois」 en Recherche, tu sèmeras après.",
+        locked: "Pas de semis sans graines ! Pour 「{name}」, tente 「Rechercher une fois」 en Recherche.",
         // 用途：芮可·作物生长中｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        running: "「{name}」 est en train de pousser, touche pas ! À la fin du chrono, la récolte file direct en stock.",
+        running: "「{name}」 pousse ! La récolte ira en stock en fin de cycle.",
         // 用途：芮可·作物已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
         ready: "Va pour 「{name}」 ! La récolte ira toute seule au stock.",
         // 用途：芮可·田地升级任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -182,15 +182,15 @@ export default {
         // 用途：米绒·再建养殖场｜上限：多行，单段建议全角 33 以内（管理员气泡）
         buyMore: "Un enclos de plus ! 「{purchase}」, 「Choisir」 et 「Placer」 !",
         // 用途：米绒·购置金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        funds: "Oh mince, il manque encore un peu d’or ! File 「Vendre」 du stock à l’Entrepôt, et reviens vite sur 「{purchase}」 !",
+        funds: "Pas assez d’or ! Va 「Vendre」 à l’Entrepôt avant 「{purchase}」 !",
         // 用途：米绒·升级金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
         upgradeFunds: "Oh, il manque un peu d’or pour améliorer ! Va 「Vendre」 un peu à l’Entrepôt, puis reviens ouvrir 「Gestion en lot」 !",
         // 用途：米绒·空栏安排养殖｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: "Sur {slot}, touche 「{button}」 ! On élève 「{name}」 !",
         // 用途：米绒·品种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: "Tu veux élever 「{name}」 ? File en Recherche appuyer sur 「Rechercher une fois」 pour voir si tu le débloques !",
+        locked: "Tu rêves de 「{name}」 ? File en Recherche tenter 「Rechercher une fois」 !",
         // 用途：米绒·养殖中｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        running: "Ça y est pour 「{name}」 ! En stock à la fin du chrono !",
+        running: "J’élève 「{name}」 ! La récolte ira en stock en fin de cycle !",
         // 用途：米绒·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
         ready: "Va pour 「{name}」 ! Je m’en occupe jusqu’à la récolte !",
         // 用途：米绒·养殖场升级任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -204,15 +204,15 @@ export default {
         // 用途：塔珀·再建养殖场｜上限：多行，单段建议全角 33 以内（管理员气泡）
         buyMore: "Un de plus ? Fais 「{purchase}」, 「Choisir」 puis 「Placer」.",
         // 用途：塔珀·购置金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        funds: "Il manque un petit peu d’or, pas de presse. Va 「Vendre」 du stock à l’Entrepôt, et reviens sur 「{purchase}」.",
+        funds: "Pour l’or, va 「Vendre」 à l’Entrepôt avant 「{purchase}」.",
         // 用途：塔珀·升级金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
         upgradeFunds: "Il manque un peu d’or pour améliorer, rien ne presse. Va 「Vendre」 à l’Entrepôt, puis ouvre 「Gestion en lot」.",
         // 用途：塔珀·空栏安排养殖｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: "「{name}」 sur {slot}, ça irait bien. Touche 「{button}」.",
         // 用途：塔珀·品种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: "「{name}」 n’est pas encore débloqué. Passe faire 「Rechercher une fois」 en Recherche, on l’élèvera après.",
+        locked: "Pour élever 「{name}」, tente déjà 「Rechercher une fois」 en Recherche.",
         // 用途：塔珀·养殖中｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        running: "「{name}」 grandit tranquillou. Laisse finir le chrono, les produits entreront tout seuls en stock.",
+        running: "J’élève 「{name}」. La récolte ira en stock en fin de cycle.",
         // 用途：塔珀·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
         ready: "Va pour 「{name}」. Je veille sur ce lot, attends la récolte.",
         // 用途：塔珀·养殖场升级任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -228,13 +228,13 @@ export default {
         // 用途：缇澜·再建鱼塘｜上限：多行，单段建议全角 33 以内（管理员气泡）
         buyMore: "Un autre bassin ! 「{purchase}」 puis 「Choisir」 et 「Placer」 !",
         // 用途：缇澜·购置金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        funds: "À court d’or ? Allez, va 「Vendre」 un lot à l’Entrepôt et reviens vite sur 「{purchase}」 !",
+        funds: "À court d’or ? File 「Vendre」 à l’Entrepôt avant 「{purchase}」 !",
         // 用途：缇澜·升级金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
         upgradeFunds: "Pas assez d’or pour améliorer ? Va 「Vendre」 un lot à l’Entrepôt, puis reviens vite sur 「Gestion en lot」 !",
         // 用途：缇澜·空塘安排养殖｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        empty: "Allez, on met 「{name}」 dans {slot} ! Touche vite 「{button}」 et c’est parti !",
+        empty: "Dans {slot}, touche 「{button}」 et choisis 「{name}」 !",
         // 用途：缇澜·鱼种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: "「{name}」 est encore verrouillé. Va faire 「Rechercher une fois」 en Recherche, dès que tu l’as je gère !",
+        locked: "「{name}」 ? Tente 「Rechercher une fois」 en Recherche, je prends le relais !",
         // 用途：缇澜·养殖中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: "J’élève 「{name}」 ! En stock à la fin du chrono !",
         // 用途：缇澜·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -250,15 +250,15 @@ export default {
         // 用途：泊恩·再建鱼塘｜上限：多行，单段建议全角 33 以内（管理员气泡）
         buyMore: "Un de plus ? 「{purchase}」 puis 「Choisir」 et enfin 「Placer」.",
         // 用途：泊恩·购置金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        funds: "Dis donc, ta bourse est moins profonde que le bassin ! Va 「Vendre」 un peu à l’Entrepôt, puis reviens sur 「{purchase}」.",
+        funds: "Bourse à sec ? Va 「Vendre」 à l’Entrepôt avant 「{purchase}」 !",
         // 用途：泊恩·升级金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
         upgradeFunds: "Ta bourse est un peu juste pour améliorer, hein. Va 「Vendre」 du stock à l’Entrepôt, puis ouvre 「Gestion en lot」.",
         // 用途：泊恩·空塘安排养殖｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: "「{name}」 dans {slot}, ça te dit ? Touche 「{button}」 !",
         // 用途：泊恩·鱼种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: "「{name}」 n’est pas encore débloqué, inutile de lancer ta ligne ! Va tenter 「Rechercher une fois」 en Recherche.",
+        locked: "Pour 「{name}」, pas besoin de canne ! Tente 「Rechercher une fois」 en Recherche.",
         // 用途：泊恩·养殖中｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        running: "Pour 「{name}」, on attend tranquillement la fin du chrono. Et hop, en stock !",
+        running: "「{name}」 grandit. En fin de cycle, le lot ira en stock !",
         // 用途：泊恩·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
         ready: "Va pour 「{name}」 ! Je relèverai les filets à l’heure.",
         // 用途：泊恩·鱼塘升级任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -274,15 +274,15 @@ export default {
         // 用途：诺珥·再开矿洞｜上限：多行，单段建议全角 33 以内（管理员气泡）
         buyMore: "… Une autre ? 「{purchase}」 puis 「Choisir」 et 「Placer」.",
         // 用途：诺珥·购置金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        funds: "On n’a pas encore assez d’or… Va 「Vendre」 un peu à l’Entrepôt, puis reviens sur 「{purchase}」.",
+        funds: "Il manque de l’or… Va 「Vendre」 à l’Entrepôt avant 「{purchase}」.",
         // 用途：诺珥·升级金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
         upgradeFunds: "Il manque encore un peu d’or… Va 「Vendre」 à l’Entrepôt, puis reviens ouvrir 「Gestion en lot」.",
         // 用途：诺珥·空矿洞安排开采｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: "Sur {slot}, touche 「{button}」… Choisis 「{name}」.",
         // 用途：诺珥·矿种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: "「{name}」 n’est pas encore débloqué… Va essayer 「Rechercher une fois」 en Recherche.",
+        locked: "「{name}」 reste à débloquer… Essaie 「Rechercher une fois」 en Recherche.",
         // 用途：诺珥·开采中｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        running: "On est en train d’extraire 「{name}」. À la fin du chrono, tout entrera seul en stock.",
+        running: "On extrait 「{name}」. Le lot ira en stock en fin de cycle.",
         // 用途：诺珥·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
         ready: "… Va pour 「{name}」. Après extraction, le lot ira en stock.",
         // 用途：诺珥·矿洞升级任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -296,15 +296,15 @@ export default {
         // 用途：赛穆·再开矿洞｜上限：多行，单段建议全角 33 以内（管理员气泡）
         buyMore: "Encore une mine ? 「{purchase}」 puis 「Choisir」 et 「Placer」.",
         // 用途：赛穆·购置金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        funds: "On n’a pas encore assez d’or, mieux vaut attendre. Va 「Vendre」 du stock à l’Entrepôt, puis reviens sur 「{purchase}」.",
+        funds: "Va 「Vendre」 à l’Entrepôt avant 「{purchase}」. Il manque de l’or.",
         // 用途：赛穆·升级金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
         upgradeFunds: "Il manque encore un peu d’or pour améliorer. Passe 「Vendre」 à l’Entrepôt, puis reviens ouvrir 「Gestion en lot」.",
         // 用途：赛穆·空矿洞安排开采｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        empty: "Mettons l’extraction sur {slot}. Touche 「{button}」 et sélectionne 「{name}」.",
+        empty: "Dans {slot}, touche 「{button}」 et choisis 「{name}」.",
         // 用途：赛穆·矿种未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: "On ne peut pas encore extraire 「{name}」. Passe faire 「Rechercher une fois」 en Recherche, puis reviens le lancer.",
+        locked: "Avant d’extraire 「{name}」, tente 「Rechercher une fois」 en Recherche.",
         // 用途：赛穆·开采中｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        running: "L’extraction de 「{name}」 tourne bien, laisse faire. À la fin du chrono, tout rentrera en stock.",
+        running: "On extrait 「{name}」. Le lot ira en stock en fin de cycle.",
         // 用途：赛穆·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
         ready: "On extraira 「{name}」. Le minerai ira directement en stock.",
         // 用途：赛穆·矿洞升级任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -318,23 +318,23 @@ export default {
         // 用途：料坊管理员芮塔·增设料坊位｜上限：多行，单段建议全角 33 以内（管理员气泡）
         buy: "Un poste ! Touche 「{purchase}」 puis 「Choisir」 et 「Placer」 !",
         // 用途：芮塔·购置金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        funds: "À court d’or ! File 「Vendre」 un lot à l’Entrepôt, et reviens vite toucher 「{purchase}」 !",
+        funds: "À sec ! File 「Vendre」 à l’Entrepôt avant 「{purchase}」 !",
         // 用途：芮塔·升级金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
         upgradeFunds: "Manque d’or pour améliorer ! Va 「Vendre」 un lot à l’Entrepôt, puis reviens ouvrir 「Gestion en lot」 !",
         // 用途：芮塔·空工位选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        empty: "「{name}」 ira super bien sur {slot} ! Touche 「{button}」 et choisis-le vite fait !",
+        empty: "Sur {slot}, touche 「{button}」 et choisis vite 「{name}」 !",
         // 用途：芮塔·配方未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: "「{name}」 n’est pas encore débloqué ! File en Recherche toucher 「Rechercher une fois」, on traîne pas !",
+        locked: "「{name}」 ? Vite, en Recherche, touche 「Rechercher une fois」 !",
         // 用途：芮塔·加工中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: "On prépare 「{name}」 ! En stock à la fin du chrono.",
         // 用途：芮塔·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        ready: "Nickel, 「{name}」 est calé ! Dès que le stock est là, ça démarre et se range tout seul.",
+        ready: "「{name}」 ? Dès qu’on a de quoi, on produit et on stocke !",
         // 用途：芮塔·工位缺料（指定配方）｜上限：多行，单段建议全角 33 以内（管理员气泡）
         missing: "{slot} : il manque 「{item}」 pour 「{name}」 ! Vite, 「Voir la source」 !",
         // 用途：芮塔·工位缺料（页面情境提示，未指定配方）｜上限：多行，单段建议全角 33 以内（管理员气泡）
         missingUnnamed: "Il manque 「{item}」 sur {slot} ! Touche 「Voir la source」 !",
         // 用途：芮塔·工位未选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        idle: "{slot} se tourne les pouces ! Touche vite 「Choisir la recette」 pour le mettre au boulot !",
+        idle: "{slot} attend ! Touche vite 「Choisir la recette」 !",
         // 用途：芮塔·工位升级任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
         upgrade: "Vise {place} niv. {target} ! Choisis dans 「Gestion en lot」, puis 「Améliorer」 et 「Confirmer」 !",
         // 用途：芮塔·有工位可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -344,23 +344,23 @@ export default {
         // 用途：料坊管理员柯斐·增设料坊位｜上限：多行，单段建议全角 33 以内（管理员气泡）
         buy: "Un poste de plus ? 「{purchase}」 puis 「Choisir」 et 「Placer」.",
         // 用途：柯斐·购置金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        funds: "Il manque encore un peu d’or, t’inquiète. Va 「Vendre」 un peu à l’Entrepôt, puis reviens sur 「{purchase}」.",
+        funds: "Un peu juste ? Va 「Vendre」 à l’Entrepôt avant 「{purchase}」.",
         // 用途：柯斐·升级金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
         upgradeFunds: "Il manque un peu d’or pour améliorer, pas de souci. Va 「Vendre」 à l’Entrepôt, puis ouvre 「Gestion en lot」.",
         // 用途：柯斐·空工位选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: "Sur {slot}, touche 「{button}」. Préparons 「{name}」.",
         // 用途：柯斐·配方未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: "On n’a pas encore appris la recette de 「{name}」. Passe faire 「Rechercher une fois」 en Recherche, on y reviendra après.",
+        locked: "Apprenons à préparer 「{name}」. Essaie 「Rechercher une fois」 en Recherche.",
         // 用途：柯斐·加工中｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        running: "La préparation de 「{name}」 suit son cours. En stock à la fin du chrono.",
+        running: "On prépare 「{name}」. Le lot ira en stock en fin de cycle.",
         // 用途：柯斐·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        ready: "「{name}」 est bien choisi. Dès que les matières arrivent, tout se lance et se range tout seul.",
+        ready: "Pour 「{name}」, tout se fera seul, jusqu’au stock, dès qu’on aura de quoi.",
         // 用途：柯斐·工位缺料（指定配方）｜上限：多行，单段建议全角 33 以内（管理员气泡）
         missing: "Sur {slot}, il manque 「{item}」 pour 「{name}」. Essaie 「Voir la source」.",
         // 用途：柯斐·工位缺料（页面情境提示，未指定配方）｜上限：多行，单段建议全角 33 以内（管理员气泡）
         missingUnnamed: "Il manque 「{item}」 sur {slot}. Regarde dans 「Voir la source」.",
         // 用途：柯斐·工位未选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        idle: "Qu’est-ce qu’on prépare sur {slot} ? Touche 「Choisir la recette」, puis on rassemblera les matières pas à pas.",
+        idle: "Que faire sur {slot} ? Touche 「Choisir la recette」.",
         // 用途：柯斐·工位升级任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
         upgrade: "Pour {place} niv. {target}, choisis dans 「Gestion en lot」 puis 「Améliorer」 et 「Confirmer」.",
         // 用途：柯斐·有工位可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -372,21 +372,21 @@ export default {
         // 用途：工房管理员塞菈·增设工房位｜上限：多行，单段建议全角 33 以内（管理员气泡）
         buy: "Ajoutons un poste. 「{purchase}」 puis 「Choisir」 et 「Placer」.",
         // 用途：塞菈·购置金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        funds: "Il manque encore un peu d’or. Va 「Vendre」 quelques articles à l’Entrepôt, puis reviens toucher 「{purchase}」.",
+        funds: "Il manque de l’or. Va 「Vendre」 à l’Entrepôt avant 「{purchase}」.",
         // 用途：塞菈·升级金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
         upgradeFunds: "Pas assez d’or pour améliorer. Passe 「Vendre」 du stock à l’Entrepôt, puis ouvre 「Gestion en lot」.",
         // 用途：塞菈·空工位选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
         empty: "Sur {slot}, touche 「{button}」 pour choisir 「{name}」.",
         // 用途：塞菈·配方未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: "On n’a pas encore la recette de 「{name}」. Passe faire 「Rechercher une fois」 en Recherche.",
+        locked: "Pour 「{name}」, il faut la recette. Essaie 「Rechercher une fois」 en Recherche.",
         // 用途：塞菈·制作中｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        running: "La fabrication de 「{name}」 avance. En stock à la fin du chrono.",
+        running: "On fabrique 「{name}」. Le lot ira en stock en fin de cycle.",
         // 用途：塞菈·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        ready: "「{name}」 est bien fixé. Dès que les matières arrivent, tout démarre et se range proprement.",
+        ready: "Pour 「{name}」, on attend les matières. Le lot ira en stock.",
         // 用途：塞菈·工位缺料｜上限：多行，单段建议全角 33 以内（管理员气泡）
         missing: "Il manque 「{item}」 sur {slot}. Vérifie avec 「Voir la source」.",
         // 用途：塞菈·工位未选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        idle: "Le plan de {slot} est encore libre. Touche 「Choisir la recette」 pour décider quoi fabriquer.",
+        idle: "{slot} est libre. Touche 「Choisir la recette」.",
         // 用途：塞菈·工位升级任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
         upgrade: "Pour {place} niv. {target}, sélectionne dans 「Gestion en lot」 puis 「Améliorer」 et 「Confirmer」.",
         // 用途：塞菈·有工位可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -396,21 +396,21 @@ export default {
         // 用途：工房管理员诺铎·增设工房位｜上限：多行，单段建议全角 33 以内（管理员气泡）
         buy: "Un poste ! 「{purchase}」 puis 「Choisir」. Vise bien et 「Placer」 !",
         // 用途：诺铎·购置金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        funds: "À court d’or ? Bah, va 「Vendre」 un peu à l’Entrepôt, puis reviens toucher 「{purchase}」.",
+        funds: "À court d’or ? Va 「Vendre」 à l’Entrepôt avant 「{purchase}」.",
         // 用途：诺铎·升级金币不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
         upgradeFunds: "Pas assez d’or pour améliorer ? File 「Vendre」 du stock à l’Entrepôt, puis ouvre 「Gestion en lot」.",
         // 用途：诺铎·空工位选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        empty: "Pour apprendre 「{name}」, touche 「{button}」 sur {slot}.",
+        empty: "Sur {slot}, touche 「{button}」. On va faire 「{name}」 !",
         // 用途：诺铎·配方未研发｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: "Tu n’as pas encore la recette de 「{name}」. Passe faire 「Rechercher une fois」 en Recherche, on s’y met après.",
+        locked: "Tu veux faire 「{name}」 ? Tente 「Rechercher une fois」 en Recherche.",
         // 用途：诺铎·制作中｜上限：多行，单段建议全角 33 以内（管理员气泡）
         running: "Patience, 「{name}」 ira en stock à la fin du chrono.",
         // 用途：诺铎·已排产｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        ready: "「{name}」 est posé — du vrai savoir-faire ! Dès que le stock est là, ça tourne et ça se range tout seul.",
+        ready: "Va pour 「{name}」 ! Dès qu’on a de quoi, on produit et on stocke !",
         // 用途：诺铎·工位缺料｜上限：多行，单段建议全角 33 以内（管理员气泡）
         missing: "Il manque 「{item}」 sur {slot}. Touche 「Voir la source」 pour réunir le nécessaire !",
         // 用途：诺铎·工位未选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        idle: "Quel tour de main tu veux apprendre ? {slot} attend, touche 「Choisir la recette」.",
+        idle: "{slot} est libre. Au boulot, touche 「Choisir la recette」 !",
         // 用途：诺铎·工位升级任务｜上限：多行，单段建议全角 33 以内（管理员气泡）
         upgrade: "Monte {place} au niv. {target} ! Choisis dans 「Gestion en lot」 puis 「Améliorer」 et 「Confirmer」.",
         // 用途：诺铎·有工位可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -438,23 +438,23 @@ export default {
     },
     female: {
       // 用途：女管理员·在研究页时的研究操作分句｜上限：单句建议全角 26 以内（管理员气泡）
-      here: "Essaie 「Rechercher une fois」, tu pourrais débloquer des {what} !",
+      here: "Essaie 「Rechercher une fois」 pour débloquer des {what} !",
       // 用途：女管理员·任务页引导（已带「前往」前缀）的研究操作分句｜上限：单句建议全角 24 以内（管理员气泡）
-      go: "Touche 「Rechercher une fois」 pour tenter de débloquer des {what}.",
+      go: "Tente 「Rechercher une fois」 pour débloquer des {what}.",
       // 用途：女管理员·在生产页时的研究操作分句｜上限：单句建议全角 24 以内（管理员气泡）
-      away: "Essaie dans 「Recherche」, tu pourrais débloquer des {what} !",
+      away: "Tente ta chance dans 「Recherche」 pour les {what} !",
       // 用途：女管理员·普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
-      lack: "Gagne les points ordinaires qui manquent via les tâches ou les commandes !",
+      lack: "À court de points ordinaires ? Fais des tâches ou livre une commande !",
     },
     male: {
       // 用途：男管理员·在研究页时的研究操作分句｜上限：单句建议全角 24 以内（管理员气泡）
-      here: "Tente 「Rechercher une fois」 pour débloquer des {what}.",
+      here: "Essaie 「Rechercher une fois」 pour débloquer des {what}.",
       // 用途：男管理员·任务页引导（已带「前往」前缀）的研究操作分句｜上限：单句建议全角 24 以内（管理员气泡）
-      go: "Avec 「Rechercher une fois」, tu peux débloquer des {what}.",
+      go: "「Rechercher une fois」 peut débloquer des {what}.",
       // 用途：男管理员·在生产页时的研究操作分句｜上限：单句建议全角 24 以内（管理员气泡）
       away: "Dans 「Recherche」, tu peux débloquer des {what}.",
       // 用途：男管理员·普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
-      lack: "Tâches et livraisons rapportent les points ordinaires qui manquent.",
+      lack: "Il manque des points ordinaires. Fais des tâches ou livre tes commandes.",
     },
   },
   // 新手任务引导，按任务 ID。robot、female、male 为通用版本（female／male 由任务管理员等未专设台词的角色使用）；
@@ -559,81 +559,81 @@ export default {
     },
     female: {
       // 用途：女管理员·支线 orderPlan 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      orderPlan: "Commande acceptée ? Vérifie 「Plan commande」 puis touche 「Confirmer」 !",
+      orderPlan: "Tu as accepté ? Vérifie 「Plan commande」, puis 「Confirmer」 !",
       // 用途：女管理员·支线 firstChallenge 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      firstChallenge: "Accepte un 「Défi」. Quand tu as tout, touche 「Livrer」 !",
+      firstChallenge: "Le 「Défi」 est prêt ? Accepté, c’est 「Livrer」. Sinon, 「Livrer maintenant」 !",
       // 用途：女管理员·支线 expeditionLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      expeditionLocked: "Pour partir, produis 10 matières ou intermédiaires différents. Ce cycle, on en est à {count} !",
+      expeditionLocked: "Produis 10 matières ou intermédiaires différents ce cycle. On en est à {count} !",
       // 用途：女管理员·支线 firstExpedition 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      firstExpedition: "Dans 「Expédition」, choisis la route, puis 「Chargement auto」 et 「Partir」 ! Au retour, 「Récupérer les récompenses」 !",
+      firstExpedition: "Dans 「Expédition」, choisis la route, puis 「Chargement auto」 et 「Partir」 ! Au retour, touche 「Récupérer les récompenses」.",
       // 用途：女管理员·支线 merchantLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      merchantLocked: "Pas encore ouvert ! Dans 「Acheter」, regarde 「Conditions du commerce」.",
+      merchantLocked: "On attend ! Sous 「Acheter」, vois 「Conditions du commerce」.",
       // 用途：女管理员·支线 merchantTrade 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
       merchantTrade: "Dans 「Acheter」, touche 「Confirmer l’achat」 ou dans 「Vendre」, 「Confirmer la vente」 !",
       // 用途：女管理员·支线 marketLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
       marketLocked: "Dès {value} de production ce cycle, vois 「Cours du marché」 à l’Entrepôt !",
       // 用途：女管理员·支线 marketSale 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      marketSale: "Ouvre 「Cours du marché」 à l’Entrepôt, et vends un article en stock dans l’onglet 「Hausses」 !",
+      marketSale: "Vends en 「Hausses」 dans 「Cours du marché」 à l’Entrepôt !",
       // 用途：女管理员·支线 firstGift 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      firstGift: "Choisis quelqu’un, touche 「Offrir」, choisis le cadeau puis 「Confirmer」 !",
+      firstGift: "Choisis à qui 「Offrir」, puis le cadeau et 「Confirmer」 !",
       // 用途：女管理员·支线 returnReady 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
       returnReady: "Un cadeau ! Ouvre sa fiche et touche 「Prendre le cadeau」.",
       // 用途：女管理员·支线 returnWait 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      returnWait: "Si tu as offert un cadeau, reviens le lendemain !",
+      returnWait: "Tu as fait un cadeau ? Regarde le lendemain si tu en as un !",
       // 用途：女管理员·支线 capsuleLack 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      capsuleLack: "Tu as moins de 100 capsules temporelles ! Les cadeaux en retour, les caisses volantes et les tâches en donnent plein.",
+      capsuleLack: "Moins de 100 capsules ? Pense aux cadeaux, caisses et tâches !",
       // 用途：女管理员·支线 firstCapsule 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      firstCapsule: "Pendant qu’une ligne tourne, touche 「Accélérer」 en bas, choisis la quantité puis retouche 「Accélérer」 !",
+      firstCapsule: "En pleine production, touche 「Accélérer」 en bas, choisis combien, puis 「Accélérer」 !",
       // 用途：女管理员·支线 firstSurprise 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      firstSurprise: "Des caisses en ballon passent de temps en temps sur la Carte : touche-les dès que tu les vois !",
+      firstSurprise: "Un ballon sur la Carte ? Touche vite sa caisse !",
       // 用途：女管理员通用·解锁乡村面包配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      breadRecipe: "Apprends 「Pain de campagne en sachet」 avec 「Rechercher une fois」 ! Ensuite, au four !",
+      breadRecipe: "Pour 「Pain de campagne en sachet」, touche 「Rechercher une fois」 !",
       // 用途：女管理员通用·首张订单待接受｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstOrder: "「Accepter」 puis 「Livrer」 quand tout est prêt. Déjà assez ? 「Livrer maintenant」 !",
       // 用途：女管理员通用·出单计时未启动｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      orderProduction: "Fais un lot en Fabrication. Dès son entrée en stock, reviens voir les commandes !",
+      orderProduction: "Fais un lot en Fabrication. Une fois en stock, reviens !",
       // 用途：女管理员通用·等待下一单（无后续任务）｜上限：多行，单段建议全角 33 以内（管理员气泡）
       orderWaiting: "Reviens voir les commandes dans {minutes} min !",
       // 用途：女管理员通用·等待下一单并接下一项任务引导｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      orderWaitingNext: "Reviens voir les commandes dans {minutes} min. {next}",
+      orderWaitingNext: "On revoit les commandes dans {minutes} min. En attendant… {next}",
       // 用途：女管理员通用·等待下一单，先说前往页面再接引导｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      orderWaitingGo: "Reviens dans {minutes} min. Allons à 「{place}」 ! {next}",
+      orderWaitingGo: "Reviens dans {minutes} min. En attendant, va dans 「{place}」. {next}",
       // 用途：女管理员通用·有可交付订单｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      orderReady: "Tout est prêt en stock ! Ouvre cette commande et touche 「Livrer」.",
+      orderReady: "Tout y est ! Ouvre la commande et touche 「Livrer」.",
       // 用途：女管理员通用·已接订单缺货｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      orderStock: "Il manque {left} unités pour 「{item}」. Une fois au complet, touche 「Livrer」 !",
+      orderStock: "Pour 「{item}」, réunis les {left} qui manquent, puis 「Livrer」 !",
       // 用途：女管理员通用·面包配方暂不能解锁，之后接普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
       breadLack: "On ne peut pas encore débloquer 「{name}」.",
       // 用途：女管理员通用·首次出售｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstSale: "Choisis un article, touche 「Vendre」 puis 「Confirmer」 !",
+      firstSale: "Touche 「Vendre」, choisis combien, puis 「Confirmer」 !",
       // 用途：女管理员通用·解锁甘蔗｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstSeed: "Essaie 「Rechercher une fois」 ! Après 「Pain de campagne en sachet」, place à 「Canne à sucre」 !",
       // 用途：女管理员通用·首次换种（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstSwitch: "Débloque 「Canne à sucre」 dans 「Recherche」 puis, aux Champs, 「Changer de culture」 ou 「Semer」.",
       // 用途：女管理员通用·设置留存数量｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      reserveStock: "Dans la fiche, mets plus de 0 en 「Stock minimum」 puis touche 「Enregistrer」 !",
+      reserveStock: "Dans 「Stock minimum」, mets plus de 0 puis 「Enregistrer」 !",
       // 用途：女管理员通用·解锁3种商品配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
       recipeTrio: "Visons 3 recettes de produits ! Essaie 「Rechercher une fois」.",
       // 用途：女管理员通用·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
       recipeNext: "On n’a pas encore 3 recettes de produits.",
       // 用途：女管理员通用·图鉴20种｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      codex20: "Dans 「Recherche」, touche 「Rechercher une fois」. Visons 20 articles !",
+      codex20: "Vise 20 articles ! En 「Recherche」, tente 「Rechercher une fois」.",
       // 用途：女管理员通用·分支品种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-      collectLocked: "Côté {branch}, les variétés restent à débloquer.",
+      collectLocked: "Côté {branch}, on n’a pas encore de variété.",
       // 用途：女管理员通用·分支加工配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-      processingLocked: "On n’a pas encore de recette de préparation côté {branch}.",
+      processingLocked: "Côté {branch}, il manque une recette de préparation.",
       // 用途：女管理员通用·多来源商品配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-      mixedLocked: "On n’a pas encore de recette multifilière sous la main.",
+      mixedLocked: "On n’a pas de recette multifilière.",
       // 用途：女管理员通用·该类无已解锁品种、不能购置，之后接研发引导分句｜上限：单句建议全角 18 以内（管理员气泡）
-      purchaseLocked: "Sans {what}, on ne peut pas encore faire 「{purchase}」 !",
+      purchaseLocked: "Sans {what}, 「{purchase}」 attendra !",
       // 用途：女管理员通用·出售庄园产值未达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      newFarmGate: "Encore un peu de production pour atteindre le cumul demandé !",
+      newFarmGate: "La tâche exige plus de valeur cumulée. On continue ?",
       // 用途：女管理员通用·出售庄园产值已达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
       newFarm: "Vérifie gains et remises à zéro. Si ça te va, 「Vendre le manoir」 puis 「Confirmer」 !",
       // 用途：女管理员通用·主线未完成不能出售庄园｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      newFarmLocked: "Il faut d’abord boucler les tâches d’initiation avant de céder le manoir ! Finis ça tranquillement dans 「Tâches」.",
+      newFarmLocked: "Finis l’initiation dans 「Tâches」 pour vendre le manoir !",
       // 用途：女管理员通用·首次经营改良｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      firstTech: "Dans 「Améliorations」, choisis une amélioration pas encore au max, et dès que tu as assez de points avancés, 「Confirmer」 !",
+      firstTech: "Dans 「Améliorations」, choisis un niveau à acheter. Assez de points avancés ? Touche 「Confirmer」 !",
       // 用途：女管理员通用·升级代管时长｜上限：多行，单段建议全角 33 以内（管理员气泡）
       delegationTech: "Dans 「Améliorations」, choisis 「Durée hors ligne」. Assez de points avancés ? 「Confirmer」 !",
       // 用途：女管理员通用·首次经营改良高级研发点不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -643,51 +643,51 @@ export default {
     },
     male: {
       // 用途：男管理员·支线 orderPlan 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      orderPlan: "Sur la commande acceptée, vérifie les lignes dans 「Plan commande」 avant 「Confirmer」.",
+      orderPlan: "Tu as accepté. Vérifie 「Plan commande」 avant 「Confirmer」.",
       // 用途：男管理员·支线 firstChallenge 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      firstChallenge: "Accepte un 「Défi」, réunis le stock puis touche 「Livrer」.",
+      firstChallenge: "Tout est prêt pour le 「Défi」 ? Si tu l’as accepté, touche 「Livrer」, sinon 「Livrer maintenant」.",
       // 用途：男管理员·支线 expeditionLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      expeditionLocked: "L’expédition exige 10 matières ou intermédiaires différents. Tu en as produit {count} ce cycle.",
+      expeditionLocked: "Ce cycle, tu as produit {count} matières ou intermédiaires sur les 10 types requis.",
       // 用途：男管理员·支线 firstExpedition 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      firstExpedition: "Dans 「Expédition」, choisis la route, puis 「Chargement auto」 et 「Partir」. Au retour, 「Récupérer les récompenses」.",
+      firstExpedition: "Choisis la route, puis 「Chargement auto」 et 「Partir」. Au retour, touche 「Récupérer les récompenses」.",
       // 用途：男管理员·支线 merchantLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      merchantLocked: "Commerce fermé. Vérifie 「Conditions du commerce」 sous 「Acheter」.",
+      merchantLocked: "Sous 「Acheter」, vérifie 「Conditions du commerce」.",
       // 用途：男管理员·支线 merchantTrade 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
       merchantTrade: "Un seul échange avec le Marchand suffit : 「Confirmer l’achat」 ou 「Confirmer la vente」.",
       // 用途：男管理员·支线 marketLocked 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
       marketLocked: "L’Entrepôt affiche 「Cours du marché」 dès {value} de production ce cycle.",
       // 用途：男管理员·支线 marketSale 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      marketSale: "À l’Entrepôt, ouvre 「Cours du marché」, regarde sous 「Hausses」 et vends un article que tu as en stock.",
+      marketSale: "Dans 「Cours du marché」, vends du stock sous 「Hausses」.",
       // 用途：男管理员·支线 firstGift 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      firstGift: "Sélectionne une personne, touche 「Offrir」, choisis le cadeau puis 「Confirmer」.",
+      firstGift: "Choisis à qui 「Offrir」, le cadeau puis 「Confirmer」.",
       // 用途：男管理员·支线 returnReady 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      returnReady: "Un cadeau t’attend. Ouvre sa fiche puis touche 「Prendre le cadeau」.",
+      returnReady: "Ouvre la fiche et touche 「Prendre le cadeau」.",
       // 用途：男管理员·支线 returnWait 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      returnWait: "Pense à prendre le cadeau en retour le lendemain du don.",
+      returnWait: "Le lendemain du don, regarde si tu as reçu un cadeau.",
       // 用途：男管理员·支线 capsuleLack 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      capsuleLack: "Il te manque encore de quoi arriver à 100 capsules ; les cadeaux en retour et les caisses volantes aident bien.",
+      capsuleLack: "Moins de 100 capsules ? Pense aux cadeaux et aux caisses.",
       // 用途：男管理员·支线 firstCapsule 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      firstCapsule: "Quand une ligne tourne, touche 「Accélérer」 en bas, choisis la quantité, puis retouche 「Accélérer」.",
+      firstCapsule: "En production, touche 「Accélérer」 en bas, indique combien, puis 「Accélérer」.",
       // 用途：男管理员·支线 firstSurprise 横幅与前往指导（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      firstSurprise: "Des caisses sous ballon passent parfois sur la Carte : touche-les dès que tu en aperçois une.",
+      firstSurprise: "Sur la Carte, touche les caisses qui passent sous un ballon.",
       // 用途：男管理员通用·解锁乡村面包配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
       breadRecipe: "Touche 「Rechercher une fois」 pour débloquer 「Pain de campagne en sachet」 avant la cuisson.",
       // 用途：男管理员通用·首张订单待接受｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstOrder: "Stock complet ? 「Livrer maintenant」. Sinon, 「Accepter」 puis 「Livrer」 quand tout est prêt.",
       // 用途：男管理员通用·出单计时未启动｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      orderProduction: "Produis un lot en Fabrication. Une fois en stock, reviens voir les commandes.",
+      orderProduction: "Fais un lot en Fabrication. Reviens après sa mise en stock.",
       // 用途：男管理员通用·等待下一单（无后续任务）｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      orderWaiting: "Dans {minutes} min, revenons voir s’il y a du nouveau.",
+      orderWaiting: "Revoyons les commandes dans {minutes} min.",
       // 用途：男管理员通用·等待下一单并接下一项任务引导｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      orderWaitingNext: "Revoyons les commandes dans {minutes} min. {next}",
+      orderWaitingNext: "On revoit les commandes dans {minutes} min. D’ici là… {next}",
       // 用途：男管理员通用·等待下一单，先说前往页面再接引导｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      orderWaitingGo: "Revérifions dans {minutes} min. Direction 「{place}」. {next}",
+      orderWaitingGo: "Reviens dans {minutes} min. D’ici là, ouvre 「{place}」. {next}",
       // 用途：男管理员通用·有可交付订单｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      orderReady: "Une commande est déjà prête ! Touche 「Livrer」 pour la boucler.",
+      orderReady: "La commande est prête. Touche 「Livrer」.",
       // 用途：男管理员通用·已接订单缺货｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      orderStock: "Il manque {left} unités pour 「{item}」. Complète puis touche 「Livrer」.",
+      orderStock: "Il manque {left} unités pour 「{item}」. Réunis-les puis 「Livrer」.",
       // 用途：男管理员通用·面包配方暂不能解锁，之后接普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
-      breadLack: "On ne peut pas encore débloquer 「{name}」 pour le moment.",
+      breadLack: "On ne peut pas encore débloquer 「{name}」.",
       // 用途：男管理员通用·首次出售｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstSale: "Touche 「Vendre」, vérifie la quantité puis 「Confirmer」.",
       // 用途：男管理员通用·解锁甘蔗｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -695,27 +695,27 @@ export default {
       // 用途：男管理员通用·首次换种（尚无其他作物）｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstSwitch: "Débloque 「Canne à sucre」 dans 「Recherche」 puis reviens aux Champs pour 「Semer」 ou 「Changer de culture」.",
       // 用途：男管理员通用·设置留存数量｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      reserveStock: "Dans la fiche, mets plus de 0 en 「Stock minimum」 puis touche 「Enregistrer」.",
+      reserveStock: "Règle 「Stock minimum」 au-dessus de 0 puis 「Enregistrer」.",
       // 用途：男管理员通用·解锁3种商品配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      recipeTrio: "Il faut 3 recettes de produits. Répète 「Rechercher une fois」.",
+      recipeTrio: "Visons 3 recettes de produits. Essaie 「Rechercher une fois」.",
       // 用途：男管理员通用·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-      recipeNext: "Il nous manque des recettes de produits pour arriver à 3.",
+      recipeNext: "On a moins de 3 recettes de produits.",
       // 用途：男管理员通用·图鉴20种｜上限：多行，单段建议全角 33 以内（管理员气泡）
       codex20: "Dans 「Recherche」, débloque 20 articles pour le Catalogue.",
       // 用途：男管理员通用·分支品种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-      collectLocked: "Côté {branch}, aucune variété n’est encore disponible.",
+      collectLocked: "Côté {branch}, on n’a encore aucune variété.",
       // 用途：男管理员通用·分支加工配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-      processingLocked: "Il manque encore une recette de préparation côté {branch}.",
+      processingLocked: "Côté {branch}, il manque une recette de préparation.",
       // 用途：男管理员通用·多来源商品配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
       mixedLocked: "Nous n’avons pas encore de recette multifilière.",
       // 用途：男管理员通用·该类无已解锁品种、不能购置，之后接研发引导分句｜上限：单句建议全角 18 以内（管理员气泡）
-      purchaseLocked: "Sans {what}, impossible de faire 「{purchase}」 pour l’instant.",
+      purchaseLocked: "Sans {what}, on doit attendre pour 「{purchase}」.",
       // 用途：男管理员通用·出售庄园产值未达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      newFarmGate: "La valeur produite cumulée reste sous l’objectif. Continuons à produire.",
+      newFarmGate: "La tâche exige plus de valeur produite cumulée.",
       // 用途：男管理员通用·出售庄园产值已达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
       newFarm: "Vérifie gains et remises à zéro. Pour céder, touche 「Vendre le manoir」 puis 「Confirmer」.",
       // 用途：男管理员通用·主线未完成不能出售庄园｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      newFarmLocked: "Tant que l’initiation n’est pas terminée, on ne peut pas céder le manoir. Bouclons d’abord la suite dans 「Tâches」.",
+      newFarmLocked: "Finis l’initiation dans 「Tâches」 avant de vendre le manoir.",
       // 用途：男管理员通用·首次经营改良｜上限：多行，单段建议全角 33 以内（管理员气泡）
       firstTech: "Dans 「Améliorations」, choisis une amélioration pas encore au max, puis fais 「Confirmer」 si tu as assez de points avancés.",
       // 用途：男管理员通用·升级代管时长｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -733,31 +733,31 @@ export default {
           // 用途：芙缇·研究页解锁甘蔗｜上限：多行，单段建议全角 33 以内（管理员气泡）
           firstSeed: "Essaie 「Rechercher une fois」 ! 「Canne à sucre」 suit 「Pain de campagne en sachet」 !",
           // 用途：芙缇·研究页解锁3种商品配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          recipeTrio: "Quelle découverte ? Répète 「Rechercher une fois」 pour réunir 3 recettes de produits !",
+          recipeTrio: "Trois recettes de produits ? Essaie 「Rechercher une fois」 !",
           // 用途：芙缇·研究页首次经营改良｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          firstTech: "Envie de voir l’effet ? Choisis dans 「Améliorations」 puis touche 「Confirmer」 !",
+          firstTech: "Envie d’essayer ? Dans 「Améliorations」, choisis puis touche 「Confirmer」 !",
           // 用途：芙缇·研究页升级代管时长｜上限：多行，单段建议全角 33 以内（管理员气泡）
           delegationTech: "Dans 「Améliorations」, choisis 「Durée hors ligne」 puis touche 「Confirmer」 !",
           // 用途：芙缇·面包配方暂不能解锁，之后接普通研发点不足分句｜上限：单句建议全角 20 以内（管理员气泡）
           breadLack: "Tiens, on ne peut pas encore débloquer 「{name}」 !",
           // 用途：芙缇·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-          recipeNext: "Pas encore 3 recettes de produits !",
+          recipeNext: "Il nous manque des recettes de produits !",
           // 用途：芙缇·分支品种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-          collectLocked: "Côté {branch}, de nouvelles variétés nous attendent !",
+          collectLocked: "Côté {branch}, on n’a encore aucune variété !",
           // 用途：芙缇·分支加工配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-          processingLocked: "À quoi ressemble une recette de préparation côté {branch} ?",
+          processingLocked: "Il nous manque une recette de préparation côté {branch} !",
           // 用途：芙缇·多来源商品配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
           mixedLocked: "On n’a pas encore de recette de produit multifilière !",
           // 用途：芙缇·该类无已解锁品种、不能购置，之后接研发引导分句｜上限：单句建议全角 18 以内（管理员气泡）
-          purchaseLocked: "Sans {what}, pas moyen de faire 「{purchase}」 !",
+          purchaseLocked: "Sans {what}, on attend pour 「{purchase}」 !",
           // 用途：芙缇·首次经营改良高级研发点不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
           firstTechPoints: "「Vendre le manoir」 donne des points avancés ! De quoi monter une option dans 「Améliorations」 !",
           // 用途：芙缇·代管时长高级研发点不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
           delegationTechPoints: "「Vendre le manoir」 rapporte des points avancés ! De quoi monter 「Durée hors ligne」 !",
           // 用途：芙缇·该任务目标已解锁，{place} 为生产页｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          researchDone: "Oh génial, c’est déjà débloqué ! File à 「{place}」 lancer la production qu’on voie le résultat !",
+          researchDone: "Déjà débloqué ! Ouvre 「{place}」 et lance la production !",
           // 用途：芙缇·购置任务所需品种已解锁，{place} 为设施页，{purchase} 为购置按钮名｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          researchDonePurchase: "Débloqué ! Retourne à 「{place}」, touche 「{purchase}」 et choisis où !",
+          researchDonePurchase: "Ça y est ! Dans 「{place}」, touche 「{purchase}」 !",
         },
         male: {
           // 用途：研发管理员伊珞·研究页解锁乡村面包配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -765,7 +765,7 @@ export default {
           // 用途：伊珞·研究页解锁甘蔗｜上限：多行，单段建议全角 33 以内（管理员气泡）
           firstSeed: "「Canne à sucre」 suit 「Pain de campagne en sachet」. Essaie 「Rechercher une fois」.",
           // 用途：伊珞·研究页解锁3种商品配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          recipeTrio: "Il faut 3 recettes de produits. Répète 「Rechercher une fois」 et recompte.",
+          recipeTrio: "Pour nos 3 recettes de produits, tente 「Rechercher une fois」.",
           // 用途：伊珞·研究页首次经营改良｜上限：多行，单段建议全角 33 以内（管理员气泡）
           firstTech: "Dans 「Améliorations」, vérifie effet et coût avant de toucher 「Confirmer」.",
           // 用途：伊珞·研究页升级代管时长｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -775,11 +775,11 @@ export default {
           // 用途：伊珞·商品配方未达标，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
           recipeNext: "On n’a pas encore nos 3 recettes de produits finis.",
           // 用途：伊珞·分支品种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-          collectLocked: "Hum, côté {branch}, les variétés passent d’abord par la recherche.",
+          collectLocked: "Côté {branch}, il nous manque une variété.",
           // 用途：伊珞·分支加工配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-          processingLocked: "Voyons, il nous manque encore une recette de préparation côté {branch}.",
+          processingLocked: "On n’a pas de recette de préparation côté {branch}.",
           // 用途：伊珞·多来源商品配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-          mixedLocked: "Nous n’avons pas encore de recette multifilière pour le moment.",
+          mixedLocked: "Nous n’avons pas encore de recette multifilière.",
           // 用途：伊珞·该类无已解锁品种、不能购置，之后接研发引导分句｜上限：单句建议全角 18 以内（管理员气泡）
           purchaseLocked: "Sans {what}, 「{purchase}」 ne marchera pas encore.",
           // 用途：伊珞·首次经营改良高级研发点不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -787,31 +787,31 @@ export default {
           // 用途：伊珞·代管时长高级研发点不足｜上限：多行，单段建议全角 33 以内（管理员气泡）
           delegationTechPoints: "「Vendre le manoir」 rapporte des points avancés. Monte ensuite 「Durée hors ligne」 dans 「Améliorations」.",
           // 用途：伊珞·该任务目标已解锁，{place} 为生产页｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          researchDone: "Oh, mais c’est déjà débloqué ! Retourne à 「{place}」 lancer la production.",
+          researchDone: "C’est débloqué ! Va dans 「{place}」 lancer la production.",
           // 用途：伊珞·购置任务所需品种已解锁，{place} 为设施页，{purchase} 为购置按钮名｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          researchDonePurchase: "La variété est déjà débloquée. Retourne à 「{place}」 toucher 「{purchase}」.",
+          researchDonePurchase: "C’est débloqué. Dans 「{place}」, touche 「{purchase}」.",
         },
       },
       warehouse: {
         female: {
           // 用途：仓库管理员薇珀·首次出售｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          firstSale: "「Vendre」, vérifie la quantité puis 「Confirmer」 ! Livrer compte aussi.",
+          firstSale: "Touche 「Vendre」, vérifie combien, puis 「Confirmer」 ! Livrer compte aussi.",
           // 用途：薇珀·设置留存数量｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          reserveStock: "Dans la fiche, mets plus de 0 en 「Stock minimum」 puis 「Enregistrer」 !",
+          reserveStock: "Dans 「Stock minimum」, mets plus de 0 puis 「Enregistrer」 !",
           // 用途：薇珀·任务卡送来赚金币，{place} 为回去的页面，{button} 为要按的按钮｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          earn: "Touche 「Vendre」 ! Assez d’or ? Retour à 「{place}」 pour 「{button}」.",
+          earn: "Va 「Vendre」 ! Assez d’or ? Ouvre 「{place}」 puis 「{button}」.",
           // 用途：薇珀·金币已够｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          earnDone: "Clic, j’ai vérifié les comptes : tu as assez d’or ! File vite à 「{place}」 toucher 「{button}」.",
+          earnDone: "Clic, tu as assez d’or ! Dans 「{place}」, touche 「{button}」.",
         },
         male: {
           // 用途：仓库管理员米昂·首次出售｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          firstSale: "Euh… 「Vendre」, puis la quantité et 「Confirmer」. Livrer compte aussi.",
+          firstSale: "Touche 「Vendre」, choisis combien, puis 「Confirmer」. Livrer compte aussi.",
           // 用途：米昂·设置留存数量｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          reserveStock: "Dans la fiche… Mets plus de 0 en 「Stock minimum」 puis touche 「Enregistrer」.",
+          reserveStock: "Mets plus de 0 en 「Stock minimum」 puis 「Enregistrer」.",
           // 用途：米昂·任务卡送来赚金币｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          earn: "Va 「Vendre」 un peu… Assez d’or ? Reviens à 「{place}」 et touche 「{button}」.",
+          earn: "Va 「Vendre」… Assez d’or ? Dans 「{place}」, touche 「{button}」.",
           // 用途：米昂·金币已够｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          earnDone: "Voilà, je viens de recompter : tu as assez d’or ! Retourne à 「{place}」 appuyer sur 「{button}」.",
+          earnDone: "J’ai recompté, tu as assez d’or. Dans 「{place}」, touche 「{button}」.",
         },
       },
       estate: {
@@ -819,21 +819,21 @@ export default {
           // 用途：庄园管理员瑟菈·图鉴20种｜上限：多行，单段建议全角 33 以内（管理员气泡）
           codex20: "Moins de 20 au Catalogue ? Dans 「Recherche」, essayez 「Rechercher une fois」.",
           // 用途：瑟菈·出售庄园产值未达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          newFarmGate: "Pour atteindre la valeur cumulée requise, poursuivez la production.",
+          newFarmGate: "Produisons encore pour atteindre le cumul de la tâche.",
           // 用途：瑟菈·出售庄园产值已达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
           newFarm: "Vérifiez gains et remises à zéro avant 「Vendre le manoir」 puis 「Confirmer」.",
           // 用途：瑟菈·主线未完成不能出售庄园｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          newFarmLocked: "L’initiation n’est pas encore bouclée, il faudra patienter un peu. Prenez le temps de la finir dans 「Tâches」.",
+          newFarmLocked: "Pour vendre, finissez l’initiation dans 「Tâches」.",
         },
         male: {
           // 用途：庄园管理员斐洛·图鉴20种｜上限：多行，单段建议全角 33 以内（管理员气泡）
           codex20: "Visons 20 au Catalogue ! Dans 「Recherche」, tente 「Rechercher une fois」 !",
           // 用途：斐洛·出售庄园产值未达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          newFarmGate: "Encore un peu de valeur à produire ! On reparle de cession après ?",
+          newFarmGate: "On produit encore un peu pour le cumul de la tâche ?",
           // 用途：斐洛·出售庄园产值已达标｜上限：多行，单段建议全角 33 以内（管理员气泡）
           newFarm: "Et la suite ? Vérifie gains et remises à zéro avant 「Vendre le manoir」 puis 「Confirmer」 !",
           // 用途：斐洛·主线未完成不能出售庄园｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          newFarmLocked: "Hé, déjà pressé de passer la main ? L’initiation n’est pas finie ! Boucle d’abord ça dans 「Tâches」, et on en reparle.",
+          newFarmLocked: "Déjà envie de vendre ? Finis l’initiation dans 「Tâches」 !",
         },
       },
       orders: {
@@ -841,17 +841,17 @@ export default {
           // 用途：订单管理员茜梨·首张订单待接受｜上限：多行，单段建议全角 33 以内（管理员气泡）
           firstOrder: "Assez ? 「Livrer maintenant」 ! Sinon 「Accepter」 puis 「Livrer」 quand tout est prêt !",
           // 用途：茜梨·出单计时未启动｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          orderProduction: "Rester planté au comptoir va pas fabriquer la marchandise ! Va sortir un lot de produits finis et reviens après.",
+          orderProduction: "Fais un lot en Fabrication ! Reviens quand il est en stock !",
           // 用途：茜梨·等待下一单（无后续任务）｜上限：多行，单段建议全角 33 以内（管理员气泡）
           orderWaiting: "Attends pas là ! Reviens voir dans {minutes} min.",
           // 用途：茜梨·等待下一单并接下一项任务引导｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          orderWaitingNext: "Encore {minutes} min ! Fais autre chose. {next}",
+          orderWaitingNext: "Encore {minutes} min avant la prochaine commande ! D’ici là… {next}",
           // 用途：茜梨·等待下一单，先说前往页面再接引导｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          orderWaitingGo: "Reviens dans {minutes} min ! D’abord, va à 「{place}」. {next}",
+          orderWaitingGo: "Pour les commandes, reviens dans {minutes} min ! Va dans 「{place}」. {next}",
           // 用途：茜梨·已接订单缺货｜上限：多行，单段建议全角 33 以内（管理员气泡）
           orderStock: "J’ai compté ! Il manque {left} unités pour 「{item}」. Compris ?",
           // 用途：茜梨·有可交付订单｜上限：多行，单段建议全角 33 以内（管理员气泡）
-          orderReady: "J’ai compté pour toi, tout y est ! Allez, qu’est-ce que tu attends pour toucher 「Livrer」 ?",
+          orderReady: "J’ai tout compté ! Qu’attends-tu pour toucher 「Livrer」 ?",
         },
         male: {
           // 用途：订单管理员奥林·首张订单待接受｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -873,7 +873,7 @@ export default {
           // 用途：米绒·畜牧品种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
           collectLocked: "Débloquons vite une petite bête à élever !",
           // 用途：米绒·无牲畜品种、不能购买养殖场，之后接研发引导分句｜上限：单句建议全角 18 以内（管理员气泡）
-          purchaseLocked: "On n’a pas encore de petites bêtes, l’enclos attendra un peu !",
+          purchaseLocked: "On doit débloquer une race avant d’acheter l’enclos !",
         },
         male: {
           // 用途：塔珀·畜牧品种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
@@ -887,13 +887,13 @@ export default {
           // 用途：缇澜·鱼种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
           collectLocked: "Débloque vite un poisson, et après je m’en charge !",
           // 用途：缇澜·无鱼种、不能购买鱼塘，之后接研发引导分句｜上限：单句建议全角 18 以内（管理员气泡）
-          purchaseLocked: "Pas encore de poissons à élever, on met le bassin en attente !",
+          purchaseLocked: "Pas de bassin tant qu’on n’a pas débloqué de poisson !",
         },
         male: {
           // 用途：泊恩·鱼种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
           collectLocked: "Sans poisson débloqué, on peut toujours attendre au bord de l’eau !",
           // 用途：泊恩·无鱼种、不能购买鱼塘，之后接研发引导分句｜上限：单句建议全角 18 以内（管理员气泡）
-          purchaseLocked: "Sans poisson, le bassin attendra un peu.",
+          purchaseLocked: "Sans poisson débloqué, pas de bassin pour nos nageurs.",
         },
       },
       mine: {
@@ -901,20 +901,20 @@ export default {
           // 用途：诺珥·矿种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
           collectLocked: "… Il faut d’abord débloquer un minerai.",
           // 用途：诺珥·无矿种、不能购买矿洞，之后接研发引导分句｜上限：单句建议全角 18 以内（管理员气泡）
-          purchaseLocked: "… On n’a pas encore de minerai, on ne peut pas acheter de mine.",
+          purchaseLocked: "… On doit débloquer un minerai pour acheter la mine.",
         },
         male: {
           // 用途：赛穆·矿种未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-          collectLocked: "Il faut d’abord trouver un minerai avant de creuser.",
+          collectLocked: "Débloque un minerai avant de creuser.",
           // 用途：赛穆·无矿种、不能购买矿洞，之后接研发引导分句｜上限：单句建议全角 18 以内（管理员气泡）
-          purchaseLocked: "Aucun minerai pour l’instant, impossible d’acheter une mine.",
+          purchaseLocked: "Sans minerai débloqué, on ne peut pas acheter la mine.",
         },
       },
       processing: {
         // 用途：芮塔·分支加工配方未解锁，{branch} 为来源分类，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-        female: { processingLocked: "Il nous manque encore une recette de préparation côté {branch} !" },
+        female: { processingLocked: "Côté {branch}, il nous manque une recette de préparation !" },
         // 用途：柯斐·分支加工配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
-        male: { processingLocked: "Il faut d’abord apprendre une recette de préparation côté {branch}." },
+        male: { processingLocked: "Côté {branch}, il faut une recette de préparation." },
       },
       refining: {
         // 用途：塞菈·多来源商品配方未解锁，之后接研发引导分句｜上限：单句建议全角 16 以内（管理员气泡）
@@ -929,9 +929,9 @@ export default {
     // 用途：机器人·任务页引导开头说明操作位置｜上限：前缀全角 8 以内；整段多行，单段建议全角 33 以内（管理员气泡）
     robot: "Action à effectuer dans 「{place}」. {text}",
     // 用途：女管理员·任务页引导开头说明去处｜上限：前缀全角 8 以内；整段多行，单段建议全角 33 以内（管理员气泡）
-    female: "Passe d’abord à 「{place}」 ! {text}",
+    female: "Ouvre 「{place}」. {text}",
     // 用途：男管理员·任务页引导开头说明去处｜上限：前缀全角 8 以内；整段多行，单段建议全角 33 以内（管理员气泡）
-    male: "Allons d’abord à 「{place}」. {text}",
+    male: "Allons dans 「{place}」. {text}",
   },
   mixedProduct: {
     // 用途：复合商品任务引导开头标明任务标题（管理员气泡）｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -945,21 +945,21 @@ export default {
     robot: "Niveau atteint pour ce type de poste. Passer à l’autre type, puis 「Améliorer」 et 「Confirmer」.",
     tasks: {
       // 用途：露斐（及未专设台词的女管理员）·另一类工位升级提示｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      female: "Ces postes sont déjà au bon niveau ! Passe à l’autre type, touche 「Améliorer」 puis 「Confirmer」.",
+      female: "Ici c’est bon ! Sur l’autre type de poste, touche 「Améliorer」 puis 「Confirmer」.",
       // 用途：维诺（及未专设台词的男管理员）·另一类工位升级提示｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      male: "Ce type de poste est déjà bon, il reste l’autre. Va là-bas toucher 「Améliorer」, vérifie le prix puis 「Confirmer」.",
+      male: "Le niveau suffit ici. Sur l’autre type de poste, touche 「Améliorer」, vérifie le prix puis 「Confirmer」.",
     },
     processing: {
       // 用途：芮塔·另一类工位升级提示｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      female: "C’est bon côté Préparation, file améliorer l’autre type ! Là-bas, 「Améliorer」 puis 「Confirmer」, et c’est plié !",
+      female: "Préparation au niveau ! En Fabrication, touche 「Améliorer」 puis 「Confirmer」 !",
       // 用途：柯斐·另一类工位升级提示｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      male: "La Préparation est déjà au niveau, il reste l’autre type de poste. Touche 「Améliorer」, regarde le prix puis 「Confirmer」.",
+      male: "Le niveau suffit en Préparation. En Fabrication, touche 「Améliorer」, vérifie le prix puis 「Confirmer」.",
     },
     refining: {
       // 用途：塞菈·另一类工位升级提示｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      female: "Côté Fabrication, c’est bon ; il reste l’autre type de poste. Touche 「Améliorer」, vérifie le prix puis 「Confirmer」.",
+      female: "Le niveau suffit en Fabrication. En Préparation, touche 「Améliorer」, vérifie le prix puis 「Confirmer」.",
       // 用途：诺铎·另一类工位升级提示｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      male: "La Fabrication est au niveau, au tour de l’autre type maintenant ! Va toucher 「Améliorer」 puis 「Confirmer」.",
+      male: "La Fabrication est au niveau ! En Préparation, touche 「Améliorer」 puis 「Confirmer」.",
     },
   },
   // 研究页「研究」页签与经营改良提示；qualityAll 在可研究多次时追加在 quality 之后，{name} 为经营改良名称。
@@ -974,17 +974,17 @@ export default {
     },
     female: {
       // 用途：芙缇·研究页签可研究｜上限：单句建议全角 22 以内（管理员气泡）
-      quality: "Assez de points ! Essaie 「Rechercher une fois」 !",
+      quality: "On a les points ordinaires ! Tente 「Rechercher une fois」 !",
       // 用途：芙缇·研究页签可研究多次时追加的分句｜上限：单句建议全角 14 以内（管理员气泡）
-      qualityAll: "Plusieurs tirages ? Touche 「Tout rechercher」 !",
+      qualityAll: "Tu peux aussi toucher 「Tout rechercher」 !",
       // 用途：芙缇·经营改良可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
       tech: "Dans 「Améliorations」, vérifie l’effet de 「{name}」 puis touche 「Confirmer」 !",
     },
     male: {
       // 用途：伊珞·研究页签可研究｜上限：单句建议全角 22 以内（管理员气泡）
-      quality: "Assez de points ordinaires. Touche 「Rechercher une fois」.",
+      quality: "Tes points ordinaires suffisent. Touche 「Rechercher une fois」.",
       // 用途：伊珞·研究页签可研究多次时追加的分句｜上限：单句建议全角 14 以内（管理员气泡）
-      qualityAll: "Pour tout tirer ensemble, touche 「Tout rechercher」.",
+      qualityAll: "Pour plusieurs tirages, touche 「Tout rechercher」.",
       // 用途：伊珞·经营改良可升级｜上限：多行，单段建议全角 33 以内（管理员气泡）
       tech: "Dans 「Améliorations」, vérifie le coût de 「{name}」 puis touche 「Confirmer」.",
     },
@@ -1009,35 +1009,35 @@ export default {
     },
     female: {
       // 用途：女管理员·成就页介绍（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      achievements: "Chaque petit pas de votre parcours est noté ici ; un coup d’œil suffit pour voir votre prochain objectif.",
+      achievements: "Voici vos succès. Lequel aimeriez-vous viser ensuite ?",
       // 用途：瑟菈·角色管理页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      managers: "Voici l’affinité et le souhait du jour. Choisissez à qui offrir un cadeau ou quand changer de personnage.",
+      managers: "Voyez l’affinité et le souhait du jour. Vous pouvez offrir un cadeau ou changer de personnage.",
       // 用途：瑟菈·统计页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
       statistics: "Voici l’état de la production, la valeur du stock et les recettes cumulées.",
       // 用途：瑟菈·出售庄园历史页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      saleHistory: "J’ai soigneusement noté ici la date et la valeur produite de chaque vente du manoir.",
+      saleHistory: "J’ai noté la date et la valeur produite à chaque vente.",
       // 用途：瑟菈·图鉴页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      codex: "Vérifiez matières, source et usages. Même une case vide indique les prérequis.",
+      codex: "Voyez les matières, la source, les usages et les prérequis.",
       // 用途：瑟菈·出售庄园页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      farmSale: "Avant de décider, vérifiez les points de recherche avancés prévus et les conditions de départ.",
+      farmSale: "Vérifiez vos points de recherche avancés prévus et les conditions de départ.",
       // 用途：瑟菈·设置页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      settings: "Le son et vos sauvegardes se règlent ici, prenez le temps de tout ajuster à votre goût.",
+      settings: "Réglez le son ou gérez vos sauvegardes ici.",
     },
     male: {
       // 用途：男管理员·成就页介绍（管理员气泡）｜上限：多行，单段全角 33／半角 60
-      achievements: "Hé, voilà tout ton tableau d’honneur ! Regarde ce qu’il manque et vise ton prochain exploit !",
+      achievements: "Joli palmarès ! Quel succès vise-t-on ensuite ?",
       // 用途：斐洛·角色管理页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      managers: "Qui voir ? Ici, tu peux consulter l’affinité et le souhait du jour, offrir un cadeau ou changer de personnage !",
+      managers: "Tu vois l’affinité et le souhait du jour. Envie d’offrir un cadeau ou de changer de personnage ?",
       // 用途：斐洛·统计页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
       statistics: "Regarde l’état de la production, la valeur du stock et les recettes cumulées. On en parle ?",
       // 用途：斐洛·出售庄园历史页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      saleHistory: "On ressort les comptes ? Voici la date et la valeur produite à chaque vente du manoir !",
+      saleHistory: "Tu vois la date et la valeur produite à chaque vente !",
       // 用途：斐洛·图鉴页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      codex: "Tu veux faire quoi ? Vérifie matières, source et usages ! Même une case vide donne les prérequis.",
+      codex: "On regarde les matières, la source, les usages et les prérequis ?",
       // 用途：斐洛·出售庄园页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      farmSale: "Regarde les points de recherche avancés prévus et les conditions de départ. Alors, on vend ?",
+      farmSale: "On vérifie les points de recherche avancés prévus et les conditions de départ ?",
       // 用途：斐洛·设置页介绍｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      settings: "Tu règles le son ici, et si tu veux importer ou exporter tes sauvegardes, c’est au même endroit !",
+      settings: "Ici, tu règles le son et tu gères tes sauvegardes !",
     },
   },
   // 用途：页面介绍中额外标红的关键词，须与对应介绍正文中的写法一致（未出现的词不显示）｜上限：每项全角 6／半角 12
@@ -1055,9 +1055,9 @@ export default {
   context: {
     field: {
       // 用途：莉芙·空田提示｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      female: "Regarde, {slot} n’a encore rien de semé. Touche 「{button}」, choisis une culture et regarde-la pousser doucement.",
+      female: "{slot} attend tes graines. Touche 「{button}」 et choisis.",
       // 用途：芮可·空田提示｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      male: "{slot} reste vide, faut pas laisser une bonne terre en friche ! Touche 「{button}」 et mets des graines en terre.",
+      male: "{slot} en friche ? Touche 「{button}」, sème vite !",
     },
     livestock: {
       // 用途：米绒·空栏提示｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -1067,15 +1067,15 @@ export default {
     },
     fish: {
       // 用途：缇澜·空塘提示｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      female: "{slot} est encore libre, et celui-là aussi je m’en occupe ! Touche 「{button}」 et choisis un poisson !",
+      female: "{slot} est libre ! Touche 「{button}」 et choisis un poisson !",
       // 用途：泊恩·空塘提示｜上限：多行，单段建议全角 33 以内（管理员气泡）
       male: "{slot} attend ses poissons ! Touche 「{button}」 et choisis.",
     },
     mine: {
       // 用途：诺珥·空矿洞提示｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      female: "{slot} n’a encore rien de prévu… Touche 「{button}」 pour choisir un minerai.",
+      female: "{slot} est libre… Touche 「{button}」 et choisis un minerai.",
       // 用途：赛穆·空矿洞提示｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      male: "Rien n’est encore lancé dans {slot}. Touche 「{button}」, choisis un minerai et on démarre.",
+      male: "{slot} est libre. Choisis un minerai avec 「{button}」.",
     },
   },
   // 产线详情横幅的本线提示：详情只指当前这一条产线，句中不写序号。{button} 为排产按钮，{item} 为缺少的物品名。
@@ -1091,9 +1091,9 @@ export default {
     context: {
       field: {
         // 用途：莉芙·产线详情·这块田空置｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        female: "Regarde, ce champ n’a encore rien de semé. Touche 「{button}」, choisis une culture et regarde-la pousser doucement.",
+        female: "Ce champ est libre. Touche 「{button}」 et choisis une culture.",
         // 用途：芮可·产线详情·这块田空置｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        male: "Ce champ reste vide, faut pas laisser une bonne terre en friche ! Touche 「{button}」 et mets des graines en terre.",
+        male: "Une bonne terre en friche ? Touche 「{button}」 et sème !",
       },
       livestock: {
         // 用途：米绒·产线详情·这个养殖场空置｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -1103,23 +1103,23 @@ export default {
       },
       fish: {
         // 用途：缇澜·产线详情·这口鱼塘空置｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        female: "Bassin libre ! Touche 「{button}」, choisis, je m’en occupe !",
+        female: "Ce bassin est libre ! Touche 「{button}」 et choisis ton poisson !",
         // 用途：泊恩·产线详情·这口鱼塘空置｜上限：多行，单段建议全角 33 以内（管理员气泡）
         male: "Pas encore de nageurs ? Touche 「{button}」 et choisis l’espèce.",
       },
       mine: {
         // 用途：诺珥·产线详情·这座矿洞空置｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        female: "Cette mine n’a encore rien de prévu… Touche 「{button}」 pour choisir un minerai.",
+        female: "La mine est libre… Touche 「{button}」 et choisis un minerai.",
         // 用途：赛穆·产线详情·这座矿洞空置｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        male: "Rien n’est encore lancé dans cette mine. Touche 「{button}」, choisis un minerai et on démarre.",
+        male: "Dans cette mine, choisis un minerai avec 「{button}」.",
       },
     },
     processing: {
       female: {
         // 用途：芮塔·产线详情·这个料坊位缺料｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        missing: "Il manque 「{item}」 ! Touche 「Voir la source」 et réunis le stock !",
+        missing: "Il manque 「{item}」 ! Touche 「Voir la source」 !",
         // 用途：芮塔·产线详情·这个料坊位未选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        idle: "Ce poste de préparation se tourne les pouces ! Touche vite 「Choisir la recette」 pour le mettre au boulot !",
+        idle: "Ce poste attend ! Vite, touche 「Choisir la recette」 !",
       },
       male: {
         // 用途：柯斐·产线详情·这个料坊位缺料｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -1133,13 +1133,13 @@ export default {
         // 用途：塞菈·产线详情·这个工房位缺料｜上限：多行，单段建议全角 33 以内（管理员气泡）
         missing: "Il manque 「{item}」. Vérifie avec 「Voir la source」.",
         // 用途：塞菈·产线详情·这个工房位未选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        idle: "Le plan de ce poste est encore libre. Touche 「Choisir la recette」 pour décider quoi fabriquer.",
+        idle: "Le poste est libre. Touche 「Choisir la recette」.",
       },
       male: {
         // 用途：诺铎·产线详情·这个工房位缺料｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        missing: "Il manque 「{item}」. Touche 「Voir la source」 et réunis le nécessaire !",
+        missing: "Il manque 「{item}」 ! Touche 「Voir la source」.",
         // 用途：诺铎·产线详情·这个工房位未选配方｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        idle: "Quel tour de main tu veux apprendre ? Ce poste de fabrication attend, touche 「Choisir la recette」.",
+        idle: "À toi de jouer ! Touche 「Choisir la recette」.",
       },
     },
   },
@@ -1173,44 +1173,44 @@ export default {
   character: {
     tasks: {
       // 用途：露斐·下一项任务提示，{name} 为任务名｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      female: { next: "La suite, c’est 「{name}」 ! On boucle ça ensemble avant de passer au reste." },
+      female: { next: "On s’occupe de 「{name}」 ensemble avant de passer à la suite ?" },
       // 用途：维诺·下一项任务提示｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      male: { next: "Bon, la prochaine tâche est 「{name}」. Regardons bien ce qu’il faut avant de nous lancer." },
+      male: { next: "La prochaine tâche est 「{name}」. Voyons ce qu’il faut faire." },
     },
     estate: {
       // 用途：瑟菈·出售庄园提示｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      female: { farmSale: "Si vous songez à céder le manoir, jetez d’abord un œil aux points avancés dans 「Vendre le manoir」, puis décidez à tête reposée." },
+      female: { farmSale: "Voyez les points avancés dans 「Vendre le manoir」 avant de décider." },
       // 用途：斐洛·出售庄园提示｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      male: { farmSale: "Hé, envie d’attaquer la partie suivante ? Va voir les points avancés dans 「Vendre le manoir」, et appelle-moi avant de trancher !" },
+      male: { farmSale: "On vérifie les points avancés dans 「Vendre le manoir」 ?" },
     },
     livestock: {
       female: {
         // 用途：米绒·有空栏｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        empty: "Enclos libre ! Touche 「Lancer l’élevage」 pour choisir une petite bête !",
+        empty: "Touche 「Lancer l’élevage」 pour choisir une petite bête !",
         // 用途：米绒·尚无养殖场｜上限：多行，单段建议全角 33 以内（管理员气泡）
         none: "Vite, 「Acheter un enclos」 puis 「Choisir」 et 「Placer」 !",
         // 用途：米绒·尚无养殖场且无牲畜品种｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: "On n’a encore aucune petite bête à élever ! File faire quelques recherches, tu pourrais débloquer des races animales !",
+        locked: "Aucune race débloquée ! Fais un tour en Recherche !",
       },
       male: {
         // 用途：塔珀·有空栏｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        empty: "Cet enclos est libre, il y a de la place. Touche 「Lancer l’élevage」 et choisis le bon animal, va.",
+        empty: "Touche 「Lancer l’élevage」 et choisis le bon animal.",
         // 用途：塔珀·尚无养殖场｜上限：多行，单段建议全角 33 以内（管理员气泡）
         none: "Pour commencer, 「Acheter un enclos」, 「Choisir」 puis 「Placer」.",
         // 用途：塔珀·尚无养殖场且无牲畜品种｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: "On n’a pas encore de race à élever. Passe faire quelques recherches, tu finiras par débloquer des races animales.",
+        locked: "Pas de race débloquée. Tente ta chance en Recherche.",
       },
     },
     field: {
       female: {
         // 用途：莉芙·有空田｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        empty: "Ce champ n’est pas encore semé. Touche 「Semer」 pour semer les graines et regarde-les pousser doucement.",
+        empty: "Touche 「Semer」 pour semer les graines dans ce champ.",
         // 用途：莉芙·尚无田地｜上限：多行，单段建议全角 33 以内（管理员气泡）
         none: "Touche 「Acheter un champ」 puis 「Choisir」 et 「Placer」.",
       },
       male: {
         // 用途：芮可·有空田｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        empty: "Faut pas laisser une bonne terre vide ! Touche 「Semer」 pour mettre les graines en terre, sinon pas de récolte.",
+        empty: "Bonne terre ! Touche 「Semer」 pour mettre les graines en terre.",
         // 用途：芮可·尚无田地｜上限：多行，单段建议全角 33 以内（管理员气泡）
         none: "「Acheter un champ」 puis 「Choisir」. Vise bien et 「Placer」 !",
       },
@@ -1218,25 +1218,25 @@ export default {
     mine: {
       female: {
         // 用途：诺珥·有空矿洞｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        empty: "… La mine est encore vide. Touche 「Extraire」 pour choisir un minerai.",
+        empty: "Touche 「Extraire」 pour choisir un minerai…",
         // 用途：诺珥·尚无矿洞｜上限：多行，单段建议全角 33 以内（管理员气泡）
         none: "… Touche 「Acheter une mine」, 「Choisir」 puis 「Placer」.",
         // 用途：诺珥·尚无矿洞且无矿种｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: "… On n’a pas encore de minerai. Fais quelques essais en Recherche, ça finira par se débloquer.",
+        locked: "Pas de minerai… Tente ta chance en Recherche.",
       },
       male: {
         // 用途：赛穆·有空矿洞｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        empty: "La mine est prête, il manque juste le type de minerai. Touche 「Extraire」 et choisis dans la liste.",
+        empty: "Touche 「Extraire」 puis choisis le type de minerai.",
         // 用途：赛穆·尚无矿洞｜上限：多行，单段建议全角 33 以内（管理员气泡）
         none: "「Acheter une mine」 puis 「Choisir」. Vérifie avant 「Placer」.",
         // 用途：赛穆·尚无矿洞且无矿种｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: "Débloque un minerai avant l’achat. Essaie plusieurs fois dans 「Recherche」.",
+        locked: "Débloque un minerai dans 「Recherche」 avant l’achat.",
       },
     },
     fish: {
       female: {
         // 用途：缇澜·有空塘｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        empty: "Ce bassin, compte sur moi ! Touche vite 「Lancer l’élevage」 pour choisir un poisson, et c’est parti !",
+        empty: "Touche 「Lancer l’élevage」 pour choisir un poisson !",
         // 用途：缇澜·尚无鱼塘｜上限：多行，单段建议全角 33 以内（管理员气泡）
         none: "Allez, 「Acheter un bassin」 puis 「Choisir」 et 「Placer」 !",
         // 用途：缇澜·尚无鱼塘且无鱼种｜上限：多行，单段建议全角 33 以内（管理员气泡）
@@ -1244,25 +1244,25 @@ export default {
       },
       male: {
         // 用途：泊恩·有空塘｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        empty: "Le bassin est prêt, il manque plus que les poissons ! Touche 「Lancer l’élevage」 et choisis une espèce de poisson.",
+        empty: "Touche 「Lancer l’élevage」 et choisis une espèce de poisson.",
         // 用途：泊恩·尚无鱼塘｜上限：多行，单段建议全角 33 以内（管理员气泡）
         none: "Un bassin ? 「Acheter un bassin」 puis 「Choisir」 et 「Placer」.",
         // 用途：泊恩·尚无鱼塘且无鱼种｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        locked: "Le bassin attendra un poisson. Essaie plusieurs fois dans 「Recherche」.",
+        locked: "Pas de poisson débloqué ? Essaie dans 「Recherche」.",
       },
     },
     processing: {
       female: {
         // 用途：芮塔·工位缺料，{name} 为材料名｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        missing: "Il manque 「{name}」 ! Touche 「Voir la source」, réunis le stock et on démarre !",
+        missing: "Il manque 「{name}」 ! Touche vite 「Voir la source」 !",
         // 用途：芮塔·工位闲置｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        idle: "Ce poste se tourne les pouces ! Touche 「Choisir la recette」 et mets-le vite au boulot !",
+        idle: "Ce poste attend ! Vite, touche 「Choisir la recette」 !",
       },
       male: {
         // 用途：柯斐·工位缺料｜上限：多行，单段建议全角 33 以内（管理员气泡）
         missing: "Il manque 「{name}」 pour ce lot. Essaie 「Voir la source」.",
         // 用途：柯斐·工位闲置｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        idle: "Commençons par choisir une recette. Touche 「Choisir la recette」, puis on avancera tranquillement.",
+        idle: "Touche 「Choisir la recette」. On ira pas à pas.",
       },
     },
     refining: {
@@ -1270,45 +1270,45 @@ export default {
         // 用途：塞菈·工位缺料｜上限：多行，单段建议全角 33 以内（管理员气泡）
         missing: "Il manque 「{name}」. Vérifie avec 「Voir la source」.",
         // 用途：塞菈·工位闲置｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        idle: "Poste libre. Touche 「Choisir la recette」 puis prépare les matières.",
+        idle: "Touche 「Choisir la recette」 puis prépare les matières.",
       },
       male: {
         // 用途：诺铎·工位缺料｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        missing: "Il manque 「{name}」. Touche 「Voir la source」 pour réunir le nécessaire !",
+        missing: "Il manque 「{name}」 ! Touche 「Voir la source」.",
         // 用途：诺铎·工位闲置｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        idle: "Quel savoir-faire tu veux apprendre ? Touche 「Choisir la recette」 et on commence par celle-là !",
+        idle: "Tu veux apprendre ? Touche 「Choisir la recette」 !",
       },
     },
     warehouse: {
       female: {
         // 用途：薇珀·物品今日售价下跌，{name} 为物品名｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        down: "Tiens, 「{name}」 a baissé aujourd’hui. Si tu veux quand même vendre, touche 「Vendre」 et vérifie bien le total.",
+        down: "「{name}」 baisse. Touche 「Vendre」 et vérifie le total.",
         // 用途：薇珀·物品今日售价上涨｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        up: "Ha, 「{name}」 grimpe aujourd’hui ! Si tu veux écouler du stock, touche 「Vendre」 — c’est toi qui décides combien.",
+        up: "「{name}」 grimpe ! Touche 「Vendre」 et choisis combien.",
       },
       male: {
         // 用途：米昂·物品今日售价下跌｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        down: "Euh, le prix de 「{name}」 est un peu bas aujourd’hui. Si tu veux vendre, touche 「Vendre」 pour vérifier le montant.",
+        down: "「{name}」 baisse… Touche 「Vendre」 pour vérifier le prix.",
         // 用途：米昂·物品今日售价上涨｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        up: "Tiens, 「{name}」 a monté aujourd’hui, je viens de vérifier ! Touche 「Vendre」 si tu veux en profiter.",
+        up: "J’ai vérifié, 「{name}」 monte. Tu peux toucher 「Vendre」.",
       },
     },
     research: {
       // 用途：芙缇·配方图谱页签上提示普通研发点够研究｜上限：多行，单段建议全角 33 以内（管理员气泡）
       female: { ready: "Assez de points ordinaires ! Dans 「Recherche」, tente 「Rechercher une fois」 !" },
       // 用途：伊珞·配方图谱页签上提示普通研发点够研究｜上限：多行，单段建议全角 33 以内（管理员气泡）
-      male: { ready: "Hum, tu as assez de points ordinaires. Passe sur 「Recherche」 et fais 「Rechercher une fois」." },
+      male: { ready: "Tes points ordinaires suffisent. Dans 「Recherche」, touche 「Rechercher une fois」." },
     },
     merchant: {
       // 用途：赛琳·买卖未开放（买入／卖出页签）｜上限：多行，单段建议全角 33 以内（管理员气泡）
       female: {
-        closed: "Pas encore ouvert ! Voyons ce qui manque sous 「Conditions du commerce」 !",
+        closed: "C’est fermé ! Vérifie 「Conditions du commerce」.",
         // 用途：赛琳·远征页签未开放（指向「远征条件」卡）｜上限：多行，单段建议全角 33 以内（管理员气泡）
         expedition: "「Conditions d’expédition」 : produis 10 matières ou intermédiaires différents ce cycle !",
       },
       // 用途：洛缇·买卖未开放（买入／卖出页签）｜上限：多行，单段建议全角 33 以内（管理员气泡）
       male: {
-        closed: "Pas de commerce pour l’instant. Voyons 「Conditions du commerce」.",
+        closed: "On attend encore. Voyons 「Conditions du commerce」.",
         // 用途：洛缇·远征页签未开放（指向「远征条件」卡）｜上限：多行，单段建议全角 33 以内（管理员气泡）
         expedition: "On part ? 「Conditions d’expédition」 indique combien d’articles il manque.",
       },
@@ -1316,19 +1316,19 @@ export default {
     orders: {
       female: {
         // 用途：茜梨·有可交付订单｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        ready: "J’ai tout compté pour ta commande, il manque pas une pièce ! Allez, qu’est-ce que tu attends pour faire 「Livrer」 ?",
+        ready: "J’ai compté, tout y est ! Allez, touche 「Livrer」 !",
         // 用途：茜梨·有待接受订单｜上限：多行，单段建议全角 33 以内（管理员气泡）
         pending: "Nouvelle commande ! Stock prêt ? 「Livrer maintenant」 ! Sinon 「Accepter」.",
         // 用途：茜梨·无订单｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        none: "Il n’y a plus de commande pour le moment. Reste pas planté au comptoir, dès qu’il en arrive une elle s’affichera ici !",
+        none: "Plus de commandes ! File, la prochaine s’affichera ici !",
       },
       male: {
         // 用途：奥林·有可交付订单｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        ready: "Tout est prêt pour cette commande. Touche 「Livrer」 pour tenir joliment ta promesse.",
+        ready: "Tout est prêt. Touche 「Livrer」 pour tenir ta promesse.",
         // 用途：奥林·有待接受订单｜上限：多行，单段建议全角 33 以内（管理员气泡）
         pending: "Vérifie la quantité. Assez ? 「Livrer maintenant」. Sinon, 「Accepter」.",
         // 用途：奥林·无订单｜上限：多行，单段建议全角 33 以内（管理员气泡）
-        none: "Personne n’a encore passé commande. Ne t’inquiète pas, dès qu’il y en aura une elle apparaîtra ici.",
+        none: "Les nouvelles commandes apparaîtront ici. Rien ne presse.",
       },
     },
   },

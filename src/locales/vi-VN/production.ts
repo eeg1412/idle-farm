@@ -427,9 +427,9 @@ export default {
     priority: 'Chia nguyên liệu',
     priorityHelp: {
       // 用途：「原料分配」行「？」由该工位所属类型（料坊／工房）管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Nhiều ô cùng cần bột mì à? Chia cho ô 「Ưu tiên」 trước, rồi 「Đơn hàng」, cuối cùng là ô thường. Đủ bột thì cứ để vậy nhé!',
+      female: 'Nhiều ô cùng cần bột mì à? Ô 「Ưu tiên」 nhận trước, rồi ô 「Đơn hàng」, cuối cùng là ô thường. Đủ bột thì bạn cứ để vậy.',
       // 用途：同上（男）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Khi dùng chung nguyên liệu, ô 「Ưu tiên」 nhận trước, rồi 「Đơn hàng」, sau cùng là ô thường. Cần bánh mì gấp thì ưu tiên ô làm bánh.',
+      male: 'Ô 「Ưu tiên」 nhận nguyên liệu trước, rồi ô 「Đơn hàng」, sau cùng là ô thường. Cần bánh gấp, bạn bấm 「Đặt ưu tiên」 ở ô làm bánh.',
     },
     // 用途：原料分配值「优先」，也用作工位卡标签徽章（15px）｜上限：全角 4／半角 10
     priorityHigh: 'Ưu tiên',

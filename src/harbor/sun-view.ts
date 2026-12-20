@@ -10,12 +10,19 @@ export class SunView {
  private dy=0
  private distance=0
 
- update(camera:T.OrthographicCamera,sun:T.Vector3,strength:number):boolean{
+ update(camera:T.OrthographicCamera,sun:T.Vector3,strength:number,maxRatio=Infinity):boolean{
   let dx=0,dy=0,distance=0
   if(strength>0&&sun.y>0){
    // Trace from a visible receiver towards a possible caster. Project
    // only the ground offset; the caller already pads for the model itself.
-   const e=camera.matrixWorld.elements,x=sun.x/sun.y,z=sun.z/sun.y
+   const e=camera.matrixWorld.elements
+   let x=sun.x/sun.y,z=sun.z/sun.y
+   const raw=Math.hypot(x,z)
+   if(raw>maxRatio&&raw>0){
+    const k=maxRatio/raw
+    x*=k
+    z*=k
+   }
    dx=outward(x*e[0]+z*e[2])
    dy=outward(x*e[4]+z*e[6])
    distance=outward(Math.hypot(x,z))

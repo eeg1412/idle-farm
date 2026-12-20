@@ -2388,6 +2388,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // loads already in flight for another page, without a redraw of the whole interface.
   const rewardNotice = createRewardNotice({
     textNode, textStyle, markDirty,
+    rewardCue: (phase, index) => audio.rewardCue?.(phase, index),
+    stopReward: () => audio.stopReward?.(),
     onEmpty() {
       // Closing the last reward unlocks the usual page and dialog checks. The
       // automatic lesson checkpoints are picked up by syncLessonVisit below.

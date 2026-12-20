@@ -4,17 +4,17 @@ export default {
       // 用途：妮娅的产线横幅提示｜上限：全角 30／半角 60
       lines: 'Wähl eine Linie, dann zieh ich den Zauberkreis!',
       // 用途：妮娅的待放置横幅提示｜上限：全角 30／半角 60
-      pending: 'Die Linien gehören dir schon! Wähl nur noch ein Feld!',
+      pending: 'Die Linien sind dein! Wähl den Ort für den Zauberkreis!',
       // 用途：妮娅的装饰横幅提示｜上限：全角 30／半角 60
-      decor: 'Ich hab’s! Deko aus dem Lager kostet keine Dekomuscheln!',
+      decor: 'Deko auf Lager? Die kostet keine Dekomuscheln!',
     },
     male: {
       // 用途：赫曼的产线横幅提示｜上限：全角 30／半角 60
       lines: 'Such dir eine Linie aus. Wir finden zusammen einen Platz.',
       // 用途：赫曼的待放置横幅提示｜上限：全角 30／半角 60
-      pending: 'Du musst die Linien nicht neu kaufen. Such einen Platz aus.',
+      pending: 'Die Linien gehören dir. Such einfach einen Platz aus.',
       // 用途：赫曼的装饰横幅提示｜上限：全角 30／半角 60
-      decor: 'Du kannst die Deko im Lager jederzeit wieder aufstellen.',
+      decor: 'Deine Deko ist sicher. Stell sie jederzeit wieder auf.',
     },
     robot: {
       // 用途：夜班机器人产线横幅提示｜上限：全角 30／半角 60

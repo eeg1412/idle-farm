@@ -1,11 +1,11 @@
 import * as T from 'three'
 import { sunCompression } from './daylight.ts'
 import { liveSunFilter } from './sun-filter.ts'
-import { waterUniforms } from './water.ts'
 
 // During the static pass, store lit and fully shaded colors side by side.
 // Both alphas still carry exactly the same coverage, including work lenses.
 export const captureSunResponse = { value: false }
+export const liveSunRain = { value: 0 }
 
 const lightChunk = '#include <lights_fragment_begin>'
 const shadeMarker = '/* HARBOR_SHADE_HIGHLIGHTS */'
@@ -106,7 +106,7 @@ function addOutput(shader: Parameters<Hook>[0], {receiver, mrt}: Binding) {
   if (lit) {
     const glossy = source.includes(shadeMarker)
     shader.uniforms.captureSunResponse = captureSunResponse
-    shader.uniforms.harborSunRain = waterUniforms.rain
+    shader.uniforms.harborSunRain = liveSunRain
     source = source.replace('#include <shadowmap_pars_fragment>', `$&
       #define HARBOR_SUN_FILTER
       ${glossy ? '#define HARBOR_HIGHLIGHTS' : ''}

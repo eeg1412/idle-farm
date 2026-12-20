@@ -19,7 +19,10 @@ const firstTileMs = 90;
 const staggerMs = 150;
 const growMs = 245;
 const settleMs = 145;
-const flashDelayMs = growMs - 120;
+const flashRiseMs = 120;
+const flashDelayMs = growMs - flashRiseMs;
+const glintDelayMs = 310;
+const glintRiseMs = 145;
 const flashMs = 720;
 const pageMs = 2300;
 const pageFadeMs = 160;
@@ -157,8 +160,8 @@ function drawGroup({ textNode, textStyle, drawIcon }, batch: RewardGroup, { widt
       spark.visible = flash > 0 && flash < flashMs;
       if (spark.visible) {
         // The first peak coincides with the frame's largest size, then a smaller glint follows.
-        const burst = smooth(flash / 120) * (1 - smooth((flash - 160) / 200));
-        const glint = smooth((flash - 310) / 145) * (1 - smooth((flash - 475) / (flashMs - 475)));
+        const burst = smooth(flash / flashRiseMs) * (1 - smooth((flash - 160) / 200));
+        const glint = smooth((flash - glintDelayMs) / glintRiseMs) * (1 - smooth((flash - 475) / (flashMs - 475)));
         const light = burst + 0.78 * glint;
         spark.scale.set(0.2 + 0.8 * light);
         spark.alpha = light;
@@ -253,8 +256,24 @@ export function createRewardNotice(draw) {
   }
 
   function pause() {
+    if (previous !== undefined) draw.stopReward?.();
     previous = undefined;
     pressed = undefined;
+  }
+
+  function playEntranceCue(items: RewardGroup['items'], before: number) {
+    // Use visible animation time, never a timer. A late frame may only play a
+    // cue from the last half stagger, so missed notes cannot pile up on resume.
+    const since = Math.max(before, age - staggerMs / 2);
+    const last = items.length - 1;
+    const spark = items[last].start + growMs;
+    const glint = items[last].start + flashDelayMs + glintDelayMs + glintRiseMs;
+    if (since < glint && glint <= age) return draw.rewardCue?.('glint', last);
+    if (since < spark && spark <= age) return draw.rewardCue?.('spark', last);
+    for (let index = last; index >= 0; index--) {
+      const { start } = items[index];
+      if (since < start && start <= age) return draw.rewardCue?.('pop', index);
+    }
   }
 
   function dismiss() {
@@ -264,6 +283,7 @@ export function createRewardNotice(draw) {
     closing = { elapsed: 0, alpha: current?.layer.alpha ?? progress(age / fadeInMs) };
     pressed = undefined;
     previous = performance.now();
+    draw.rewardCue?.('close', 0);
     draw.markDirty();
   }
 
@@ -308,6 +328,7 @@ export function createRewardNotice(draw) {
     layer.visible = true;
     current.animate(age, age - descriptionStart);
     if (closing) current.layer.alpha = closing.alpha * (1 - closing.elapsed / dismissMs);
+    else if (before < current.introEnd && age > before) playEntranceCue(current.items, before);
     draw.markDirty();
   }
 

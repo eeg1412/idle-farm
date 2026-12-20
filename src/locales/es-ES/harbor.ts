@@ -4,17 +4,17 @@ export default {
       // 用途：妮娅的产线横幅提示｜上限：全角 30／半角 60
       lines: 'Elige una línea. ¡Yo trazo el círculo mágico de obra!',
       // 用途：妮娅的待放置横幅提示｜上限：全角 30／半角 60
-      pending: '¡Estas líneas ya son tuyas! Solo falta elegir parcela.',
+      pending: '¡Ya son tuyas! Elige sitio y trazo el círculo mágico.',
       // 用途：妮娅的装饰横幅提示｜上限：全角 30／半角 60
-      decor: '¡Lo calculé! Si hay stock, no gastas conchas de adorno.',
+      decor: '¡Lo calculé! Usa adornos en stock y no gastarás conchas.',
     },
     male: {
       // 用途：赫曼的产线横幅提示｜上限：全角 30／半角 60
       lines: 'Elige una línea y vamos a buscarle sitio.',
       // 用途：赫曼的待放置横幅提示｜上限：全角 30／半角 60
-      pending: 'Ya tienes esas líneas. Solo tienes que elegir dónde van.',
+      pending: 'No hace falta volver a pagarlas. Elige dónde van.',
       // 用途：赫曼的装饰横幅提示｜上限：全角 30／半角 60
-      decor: 'Puedes volver a colocar los adornos que has guardado.',
+      decor: 'Tus adornos están a salvo. Ponlos cuando quieras.',
     },
     robot: {
       // 用途：夜班机器人产线横幅提示｜上限：全角 30／半角 60

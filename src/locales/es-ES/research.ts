@@ -70,7 +70,7 @@ export default {
       // 用途：研究页解锁概率旁「？」由研发管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
       female: '¿Te has fijado? ¡Las variedades y recetas iniciales salen en orden, una por investigación! Luego ya es cuestión de suerte.',
       // 用途：研究页解锁概率旁「？」由研发管理员（男）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Las variedades y recetas iniciales salen en orden, una por vez. Se saltan las que tienes. Luego ya no hay garantía.',
+      male: 'Las variedades y recetas iniciales salen por orden, de una en una, sin repetir. Después no siempre sale algo nuevo.',
     },
     // 用途：研究结果弹窗标题（18px，宽约 220px）｜上限：全角 12／半角 22
     resultTitle: 'Resultado',

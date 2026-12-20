@@ -429,9 +429,9 @@ export default {
     priority: 'Dağıtım',
     priorityHelp: {
       // 用途：「原料分配」行「？」由该工位所属类型（料坊／工房）管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Unu önce 「Öncelikli」, sonra 「Sipariş」, en son normal tezgâhlar alır. Herkese yetiyorsa ayarı değiştirmene gerek yok.',
+      female: 'Diyelim un az. Önce 「Öncelikli」, sonra 「Sipariş」, en son normal tezgâhlar alır. Un yetiyorsa ayara gerek yok.',
       // 用途：同上（男）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Malzemeyi önce 「Öncelikli」, sonra 「Sipariş」, son olarak normal tezgâhlar alır. Ekmek acilse tezgâhına öncelik ver.',
+      male: 'Malzemeyi önce 「Öncelikli」, sonra 「Sipariş」, en son normal tezgâhlar alır. Ekmek acilse o tezgâhta 「Öncelik Ver」 de.',
     },
     // 用途：原料分配值「优先」，也用作工位卡标签徽章（15px）｜上限：全角 4／半角 10
     priorityHigh: 'Öncelikli',

@@ -4,9 +4,9 @@ export default {
       // 用途：妮娅的产线横幅提示｜上限：全角 30／半角 60
       lines: 'Pick a line and I’ll cast my building spell!',
       // 用途：妮娅的待放置横幅提示｜上限：全角 30／半角 60
-      pending: 'These lines are yours! All you need is a plot!',
+      pending: 'These lines are yours! Pick a spot and I’ll cast my spell!',
       // 用途：妮娅的装饰横幅提示｜上限：全角 30／半角 60
-      decor: 'I checked! Decor in stock costs you no Decor Shells!',
+      decor: 'I did the math! Placing stored decor costs no Decor Shells!',
     },
     male: {
       // 用途：赫曼的产线横幅提示｜上限：全角 30／半角 60

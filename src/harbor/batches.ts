@@ -11,9 +11,14 @@ type Run={
  opacity?:T.InstancedBufferAttribute,lights?:T.InstancedBufferAttribute
 }
 const product=new T.Matrix4(),local=new T.Matrix4(),placed=new T.Matrix4()
+const sphereWorld=new T.Matrix4(),sphereCenter=new T.Vector3()
 function shown(node:T.Object3D){
  for(let at:T.Object3D|null=node;at;at=at.parent)if(!at.visible)return false
  return true
+}
+export function materialWritesDepth(material:T.Material|T.Material[]|undefined):boolean{
+ if(!material)return false
+ return Array.isArray(material)?material.some(m=>m.visible&&m.depthWrite):material.visible&&material.depthWrite
 }
 
 // The individual rigs stay available for ray selection and the original
@@ -22,7 +27,10 @@ export class Buffers{
  root=new T.Group()
  runs=new Map<string,Run>()
  private animated:boolean
- constructor(animated:boolean){this.animated=animated}
+ constructor(animated:boolean){
+  this.animated=animated
+  this.root.userData.harborBuffers=this
+ }
  begin(){
   for(const run of this.runs.values()){run.length=0;run.parts.length=0}
  }
@@ -170,6 +178,27 @@ export class Buffers{
    mesh.instanceMatrix.addUpdateRange(first*16,(end-first)*16)
    mesh.instanceMatrix.needsUpdate=true
   }
+ }
+ intersectsDepth(testSphere:(center:T.Vector3,radius:number)=>boolean):boolean{
+  for(const {mesh,parts} of this.runs.values()){
+   const writes=materialWritesDepth(mesh.material)||this.root.children.some(
+    c=>c!==mesh&&c.visible&&(c as T.InstancedMesh).instanceMatrix===mesh.instanceMatrix&&
+      (c as T.InstancedMesh).count!==0&&materialWritesDepth((c as T.Mesh).material)
+   )
+   if(!mesh.visible||mesh.count===0||!writes)continue
+   for(const part of parts){
+    const {source}=part
+    if((this.animated?part.slot<0:!shown(source))||source.count===0)continue
+    if(!source.boundingSphere)source.computeBoundingSphere()
+    const bs=source.boundingSphere
+    if(!bs||bs.radius<0)continue
+    const world=this.animated&&part.last?part.last:
+      (part.placement?sphereWorld.multiplyMatrices(part.placement,source.matrixWorld):source.matrixWorld)
+    sphereCenter.copy(bs.center).applyMatrix4(world)
+    if(testSphere(sphereCenter,bs.radius*world.getMaxScaleOnAxis()))return true
+   }
+  }
+  return false
  }
 }
 

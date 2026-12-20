@@ -6,14 +6,14 @@ export default {
   intro: {
     // 用途：新庄园开场白，逐句点按推进（头顶气泡）｜上限：每句每行全角 17／半角 32，最多 4 行
     female: [
-      "Bienvenue au manoir ! Moi, c’est Loufé, la responsable des tâches. On va bien s’en occuper ensemble, tu vas voir !",
-      "On sème le blé, on le moud et on cuit le pain ! Ventes et commandes paient les nouveaux champs et les améliorations.",
+      "Bienvenue au manoir ! Moi, c’est Loufé, je m’occupe des tâches. On va prendre soin du manoir ensemble !",
+      "On sème le blé, on le moud, puis on cuit le pain. Vendre le pain ou livrer une commande nous aidera à agrandir les champs !",
       "J’ai tout mis au panneau. Tu vois l’enseigne 「Tâches」 ? On va regarder ensemble !",
     ],
     // 用途：同上（男声）｜上限：每句每行全角 17／半角 32，最多 4 行
     male: [
       "Bienvenue au manoir ! Je suis Vino, responsable des tâches. Ensemble, on décidera des priorités.",
-      "Blé aux champs, farine en Préparation, pain en Fabrication. Les ventes et les commandes financeront nos améliorations et extensions.",
+      "Du blé, on fait la farine en Préparation, puis le pain en Fabrication. Les ventes et livraisons paient nos travaux.",
       "J’ai classé les tâches dans l’ordre. Allons d’abord au panneau qui porte l’enseigne 「Tâches」.",
     ],
   },
@@ -41,28 +41,28 @@ export default {
     male: [
       "Voici la liste des tâches. J’ai mis les premières dans l’ordre. Chacune te vaudra une récompense une fois terminée.",
       "Pour aller aux champs, touche 「Voir · Champs」 sur la fiche. Si tu hésites, demande-moi avec 「？」.",
-      "Alors, on attaque la première ensemble ?",
+      "Commençons ensemble par la première tâche de la liste.",
     ],
   },
   // 各任务卡「？」讲解，键为任务 ID；均显示在头顶气泡｜上限：每行全角 17／半角 32，最多 4 行
   tasks: {
     orderPlan: {
       // 用途：支线任务 orderPlan「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Après acceptation, vois les lignes dans 「Plan commande」 !",
+      female: "Tu as accepté ? Vérifie 「Plan commande」, puis 「Confirmer」 !",
       // 用途：支线任务 orderPlan「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
       male: "Accepte, vérifie 「Plan commande」, puis touche 「Confirmer」.",
     },
     firstChallenge: {
       // 用途：支线任务 firstChallenge「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Premier 「Défi」 livré par produit ? Capsules temporelles !",
+      female: "Le premier 「Défi」 livré par produit te vaut des capsules !",
       // 用途：支线任务 firstChallenge「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
       male: "Le premier 「Défi」 livré par produit rapporte des capsules.",
     },
     firstExpedition: {
       // 用途：支线任务 firstExpedition「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Choisis la route, charge ! Au retour, 「Récupérer les récompenses」 !",
+      female: "Choisis ta route et charge ! Au retour, touche 「Récupérer les récompenses」.",
       // 用途：支线任务 firstExpedition「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Choisis la route, charge, puis au retour 「Récupérer les récompenses」.",
+      male: "Choisis la route et charge. Au retour, touche 「Récupérer les récompenses」.",
     },
     merchantTrade: {
       // 用途：支线任务 merchantTrade「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
@@ -72,7 +72,7 @@ export default {
     },
     marketSale: {
       // 用途：支线任务 marketSale「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Entrepôt, 「Cours du marché」 : vends du stock en 「Hausses」 !",
+      female: "À l’Entrepôt, vends en 「Hausses」 dans 「Cours du marché」 !",
       // 用途：支线任务 marketSale「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
       male: "Dans 「Cours du marché」, vends un article des 「Hausses」.",
     },
@@ -80,25 +80,25 @@ export default {
       // 用途：支线任务 firstGift「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
       female: "Offre un cadeau souhaité, l’affinité monte plus vite !",
       // 用途：支线任务 firstGift「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Pour l’affinité, regarde les souhaits avant d’offrir.",
+      male: "Un cadeau souhaité fait monter l’affinité plus vite.",
     },
     firstReturnGift: {
       // 用途：支线任务 firstReturnGift「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Prends le cadeau le lendemain ! Si une même personne gagne 300 d’affinité le jour du don, des capsules sont possibles.",
+      female: "Reviens le lendemain pour ton cadeau ! Si la personne gagne 300 points d’affinité le jour du don, elle peut ajouter des capsules.",
       // 用途：支线任务 firstReturnGift「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Récupère le cadeau le lendemain. Si une même personne gagne 300 d’affinité le jour du don, tu peux recevoir des capsules.",
+      male: "Reviens le lendemain. Le cadeau peut inclure des capsules si la personne gagne 300 points d’affinité le jour du don.",
     },
     firstCapsule: {
       // 用途：支线任务 firstCapsule「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
       female: "Avec des capsules, 「Accélérer」 avance toute une catégorie !",
       // 用途：支线任务 firstCapsule「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Choisis une catégorie active. 「Accélérer」 utilise tes capsules.",
+      male: "Avec tes capsules, 「Accélérer」 avance toute la catégorie.",
     },
     firstSurprise: {
       // 用途：支线任务 firstSurprise「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
       female: "Sur la Carte, touche les caisses sous ballon pour un cadeau !",
       // 用途：支线任务 firstSurprise「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Touche les caisses sous ballon qui passent sur la Carte.",
+      male: "Ouvre les caisses sous ballon sur la Carte pour un cadeau.",
     },
     firstHarvest: {
       // 用途：任务 firstHarvest 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
@@ -108,13 +108,13 @@ export default {
     },
     firstFlour: {
       // 用途：任务 firstFlour 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: "Le blé est récolté ! Allons le moudre en Préparation, on aura besoin de farine pour le pain !",
+      female: "Pour le pain, il nous faut de la farine ! Allons moudre le blé en Préparation.",
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: "Préparons la farine. Dans Préparation, choisis sa recette pour moudre le blé.",
+      male: "En Préparation, choisis la recette de la farine. On va moudre le blé pour faire du pain.",
     },
     breadRecipe: {
       // 用途：任务 breadRecipe 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: "La farine est prête ! Pour apprendre le pain de campagne, ouvre 「Recherche」 et touche 「Rechercher une fois」.",
+      female: "On a la farine ! Pour apprendre à faire le pain de campagne, ouvre 「Recherche」 et touche 「Rechercher une fois」.",
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
       male: "Avant de cuire le pain de campagne, débloque-le avec 100 points de recherche ordinaires et 「Rechercher une fois」.",
     },
@@ -126,7 +126,7 @@ export default {
     },
     firstOrder: {
       // 用途：任务 firstOrder 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: "Vérifie quantité et gain ! Stock prêt ? 「Livrer」 après acceptation ou 「Livrer maintenant」 sans accepter.",
+      female: "Vérifie la quantité et le gain. Tu as tout ? Touche 「Livrer」 si tu as accepté la commande, sinon 「Livrer maintenant」 !",
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
       male: "Vérifie quantité et gain. Stock complet ? Touche 「Livrer」 si tu as accepté, sinon 「Livrer maintenant」.",
     },
@@ -134,23 +134,23 @@ export default {
       // 用途：任务 firstSale 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
       female: "Va 「Vendre」 du stock à l’Entrepôt ! Livrer compte aussi. Avec l’or, on peut acheter des champs et les améliorer !",
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: "Vendre un article à l’Entrepôt ou livrer une commande compte comme expédition de marchandises. L’or financera l’extension.",
+      male: "Tu peux vendre à l’Entrepôt ou livrer une commande. Les deux comptent et l’or nous permettra d’agrandir le manoir.",
     },
     firstPlot: {
       // 用途：任务 firstPlot 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: "Un champ en plus, c’est une récolte en plus ! Comme on va consommer de plus en plus, autant agrandir tout de suite.",
+      female: "Il nous faudra du grain en Préparation. Et si on achetait un autre champ ?",
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: "Avec un champ de plus, les matières suivent mieux. Les besoins vont vite grimper, alors mieux vaut prendre de l’avance.",
+      male: "Achetons un autre champ. On récoltera davantage et on aura de quoi alimenter les postes de préparation.",
     },
     firstUpgrade: {
       // 用途：任务 firstUpgrade 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: "Un champ amélioré donne bien plus à chaque récolte ! Ça vaut vraiment le coup, pas besoin d’acheter sans arrêt.",
+      female: "On peut aussi améliorer un champ ! Passe le tien au niveau 2, il donnera plus à chaque récolte.",
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: "Améliorer un champ augmente ce qu’il donne à chaque lot. En alternant avec de nouveaux champs, c’est très efficace.",
+      male: "Choisis un champ et monte-le au niveau 2. Dès lors, chaque récolte de ce champ sera plus abondante.",
     },
     firstSeed: {
       // 用途：任务 firstSeed 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: "Envie de canne à sucre ? Ouvre 「Recherche」. Après le pain de campagne, c’est la canne à sucre !",
+      female: "Envie de semer de la canne à sucre ? Après le pain de campagne, fais un tirage dans 「Recherche」 pour avoir ses graines !",
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
       male: "Débloquons une autre culture. Après le pain de campagne, touche 「Rechercher une fois」 pour obtenir la canne à sucre.",
     },
@@ -158,7 +158,7 @@ export default {
       // 用途：任务 firstSwitch 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
       female: "Et si on changeait du blé ? 「Semer」 sur un champ libre ou 「Changer de culture」 pour remplacer le blé !",
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: "Choisis autre chose que du blé, par exemple la canne à sucre. Touche 「Semer」 sur un champ libre ou 「Changer de culture」.",
+      male: "Pour semer autre chose que du blé, touche 「Semer」 sur un champ libre ou 「Changer de culture」 sur un champ de blé.",
     },
     reserveStock: {
       // 用途：任务 reserveStock 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
@@ -168,7 +168,7 @@ export default {
     },
     addProcessor: {
       // 用途：任务 addProcessor 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: "Un seul poste de préparation ne fait qu’un lot à la fois. Ajoutes-en un second, ça rend tout de suite le rythme plus fluide !",
+      female: "Un poste de préparation ne fait qu’un lot à la fois. Avec deux et assez de matières, on peut en faire deux à la fois !",
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
       male: "Un poste de préparation traite un lot à la fois. Avec deux postes et assez de matières, on prépare deux lots en parallèle.",
     },
@@ -180,7 +180,7 @@ export default {
     },
     stationUpgrade: {
       // 用途：任务 stationUpgrade 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: "Monte un poste de préparation ou de fabrication au niveau 2. Prochain lot plus gros, prévois plus de matières !",
+      female: "Monte un poste de préparation ou de fabrication au niveau 2. Le prochain lot sera plus gros, prévois plus de matières !",
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
       male: "Passe un poste de préparation ou de fabrication au niveau 2. Dès le prochain lot, production et consommation augmenteront.",
     },
@@ -204,13 +204,13 @@ export default {
     },
     livestockIntro: {
       // 用途：任务 livestockIntro 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: "On ne fait pas que cultiver ici, on peut aussi élever des petites bêtes ! Construis un premier enclos pour te lancer.",
+      female: "Tu veux élever des petites bêtes ? Achetons un premier enclos !",
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: "L’élevage nous ouvre une toute nouvelle source de matières. Commençons par bâtir notre premier enclos.",
+      male: "Achetons un enclos pour l’élevage. On aura des œufs pour la Préparation.",
     },
     collectLivestock: {
       // 用途：任务 collectLivestock 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: "Dans l’enclos, touche 「Lancer l’élevage」. Quand le premier lot entre en stock, c’est fait !",
+      female: "Touche 「Lancer l’élevage」 et choisis une race. La tâche est finie quand le premier lot entre en stock !",
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
       male: "Choisis une espèce dans l’enclos. La tâche sera terminée dès la mise en stock du premier lot d’élevage.",
     },
@@ -228,13 +228,13 @@ export default {
     },
     firstLivestockProcessing: {
       // 用途：任务 firstLivestockProcessing 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: "Des matières d’élevage en stock ? Allons en Préparation ! Des œufs aux œufs entiers liquides, par exemple.",
+      female: "Les produits d’élevage vont aussi en Préparation ! On peut y faire des œufs entiers liquides avec nos œufs.",
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
       male: "En Préparation, choisis une recette d’élevage. Avec des œufs, on peut faire des œufs entiers liquides.",
     },
     fishIntro: {
       // 用途：任务 fishIntro 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: "La terre c’est bien, mais l’eau a aussi ses trésors ! Construis un bassin pour faire vivre la Pisciculture.",
+      female: "On peut aussi élever des poissons ! Achetons un bassin et choisissons une espèce.",
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
       male: "Achetons d’abord un bassin. Une fois l’espèce choisie, l’élevage pourra commencer.",
     },
@@ -258,13 +258,13 @@ export default {
     },
     firstFishProcessing: {
       // 用途：任务 firstFishProcessing 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: "Allons en Préparation pour un lot de poisson transformé ! Du carassin pour faire de la chair de carassin hachée, par exemple.",
+      female: "En Préparation, on peut transformer le poisson ! Avec du carassin, on fera de la chair de carassin hachée.",
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
       male: "En Préparation, choisis une recette de poisson. On peut transformer le carassin en chair de carassin hachée.",
     },
     miningIntro: {
       // 用途：任务 miningIntro 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: "Hé, il y a plein de trésors sous nos pieds ! Construis une mine, et voilà toute la filière minière lancée.",
+      female: "Achetons une mine. On pourra extraire le minerai dont on a besoin en Préparation !",
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
       male: "Achetons une mine. Après le choix du minerai, on pourra lancer l’extraction.",
     },
@@ -284,11 +284,11 @@ export default {
       // 用途：任务 miningUpgrade 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
       female: "Plus la mine monte de niveau, plus elle sort de minerai par lot ! Allez, on la passe au niveau cinq.",
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: "Plus une mine est haute en niveau, plus chaque lot est généreux. Montons-la au niveau cinq pour voir la différence.",
+      male: "Monte une mine au niveau cinq. À chaque niveau, tu extrais plus de minerai par lot.",
     },
     firstMiningProcessing: {
       // 用途：任务 firstMiningProcessing 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: "Le minerai est en stock ! Allons en Préparation choisir une recette minière pour notre premier lot !",
+      female: "On peut transformer le minerai en Préparation ! Choisis une recette minière et faisons un premier lot.",
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
       male: "Choisis une recette minière en Préparation. Un lot de produit intermédiaire suffit.",
     },
@@ -300,19 +300,19 @@ export default {
     },
     newFarm: {
       // 用途：任务 newFarm 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: "Vérifie la valeur produite sur la fiche ! Après les tâches principales, vois ce que tu gardes avant de 「Vendre le manoir」.",
+      female: "Après l’initiation, tu peux 「Vendre le manoir」 ! Vérifie tes acquis. La tâche exige aussi une valeur produite cumulée.",
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: "Vérifie valeur et ventes cumulées. Après les tâches principales, vois gains et remises à zéro avant de 「Vendre le manoir」.",
+      male: "L’initiation finie, tu peux 「Vendre le manoir」. La tâche compte ventes et valeur produite cumulée. Vérifie ce qui reste.",
     },
     firstTech: {
       // 用途：任务 firstTech 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: "Les améliorations permanentes valent de l’or : elles restent même après la vente du manoir ! Choisis-en une pour essayer.",
+      female: "Monte une amélioration d’un niveau avec tes points de recherche avancés. Tu la garderas même après la vente du manoir !",
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: "Les améliorations achetées en points avancés survivent d’une partie à l’autre. Autant en débloquer une première dès maintenant.",
+      male: "Utilise tes points de recherche avancés pour gagner un niveau d’amélioration. Tu le garderas pour le prochain manoir.",
     },
     delegationTech: {
       // 用途：任务 delegationTech 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: "Le manoir continue de tourner même quand tu n’es pas là ! Améliore la durée hors ligne, on pourra veiller dessus plus longtemps.",
+      female: "On veille sur le manoir quand tu pars. Gagne un niveau de durée hors ligne pour nous laisser plus de temps !",
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
       male: "En ton absence, tout continue dans la limite de 「Durée hors ligne」. Améliore-la pour qu’on puisse gérer plus longtemps.",
     },

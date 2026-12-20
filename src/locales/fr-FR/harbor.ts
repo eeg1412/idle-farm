@@ -2,11 +2,11 @@ export default {
   constructionHelp: {
     female: {
       // 用途：妮娅的产线横幅提示｜上限：全角 30／半角 60
-      lines: 'Choisis une ligne, je trace le cercle de construction !',
+      lines: 'Choisis une ligne, je trace le cercle magique du chantier !',
       // 用途：妮娅的待放置横幅提示｜上限：全角 30／半角 60
-      pending: 'Ces lignes sont à toi ! Choisis juste une parcelle.',
+      pending: 'Ces lignes sont à toi ! Où dois-je tracer mon cercle ?',
       // 用途：妮娅的装饰横幅提示｜上限：全角 30／半角 60
-      decor: 'J’ai vérifié : en stock, tu gardes tes coquillages déco !',
+      decor: 'Pose tes décos en stock sans payer un seul coquillage déco !',
     },
     male: {
       // 用途：赫曼的产线横幅提示｜上限：全角 30／半角 60
@@ -14,7 +14,7 @@ export default {
       // 用途：赫曼的待放置横幅提示｜上限：全角 30／半角 60
       pending: 'Inutile de racheter ces lignes, choisis juste où les poser.',
       // 用途：赫曼的装饰横幅提示｜上限：全角 30／半角 60
-      decor: 'Tu peux replacer tes décos rangées quand tu veux.',
+      decor: 'Tes décos sont bien rangées. Replace-les quand tu veux.',
     },
     robot: {
       // 用途：夜班机器人产线横幅提示｜上限：全角 30／半角 60

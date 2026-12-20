@@ -261,9 +261,9 @@ export default {
   help: {
     standardTime: {
       // 用途：「标准完成时间」行「？」由订单管理员（女）在头顶气泡讲解（气泡文字区 268px，15px 字）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Này, đây đâu phải hạn giao! Mọi ô chế tạo chạy hết tốc lực để làm trọn đơn, chưa trừ tồn kho hay tính giờ chuẩn bị nguyên liệu.',
+      female: 'Đâu phải hạn giao! Tôi tính lúc mọi ô chế tạo chạy hết sức làm trọn đơn, chưa trừ hàng sẵn hay tính giờ chuẩn bị nguyên liệu.',
       // 用途：同上（男）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Nếu mọi ô chế tạo chạy hết tốc lực thì làm trọn đơn mất chừng này. Chưa trừ hàng có sẵn, giờ chuẩn bị nguyên liệu tính riêng.',
+      male: 'Mọi ô chế tạo chạy hết sức thì làm trọn đơn mất chừng này. Tôi chưa trừ hàng có sẵn. Bạn nhớ chừa giờ chuẩn bị nguyên liệu.',
     },
   },
 };

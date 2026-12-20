@@ -61,13 +61,13 @@ export default {
   talk: {
     field: {
       // 用途：农业课询问句（农田女管理员莉芙）｜上限：全角 24；每行全角 17／半角 32，最多 4 行
-      female: { ask: 'Nhìn kìa, ruộng còn trống đấy, mình cùng bạn gieo vụ đầu nhé?',
+      female: { ask: 'Ruộng trống kìa, tôi cùng bạn gieo vụ đầu nhé?',
         // 用途：农业课引导句（莉芙）｜上限：全角 24
-        lead: 'Ta ra ruộng nào, cứ từ từ thôi, có mình ở đây mà.' },
+        lead: 'Ta ra ruộng, tôi cùng bạn chọn giống.' },
       // 用途：农业课询问句（农田男管理员芮可）｜上限：全角 24
-      male: { ask: 'Ruộng tốt bỏ không phí lắm đấy, để tôi chỉ cách gieo cho nhé?',
+      male: { ask: 'Đất tốt bỏ phí quá! Tôi chỉ bạn gieo nhé?',
         // 用途：农业课引导句（芮可）｜上限：全角 24
-        lead: 'Đi thôi, theo tôi ra ruộng ngó thử nào.' },
+        lead: 'Ta ra ruộng xem trồng gì thì hợp.' },
       // 用途：农业课询问句（夜班机器人）｜上限：全角 24
       robot: { ask: 'Ruộng trống. Tải hướng dẫn gieo hạt?',
         // 用途：农业课引导句（夜班机器人）｜上限：全角 24
@@ -75,13 +75,13 @@ export default {
     },
     processing: {
       // 用途：料坊课询问句（料坊女管理员芮塔）｜上限：全角 24
-      female: { ask: 'Đủ liệu, còn ô trống! Tôi chỉ cách làm nhé?',
+      female: { ask: 'Đủ nguyên liệu, ô trống! Tôi chỉ bạn làm nhé?',
         // 用途：料坊课引导句（芮塔）｜上限：全角 24
-        lead: 'Đừng chần chừ nữa, đi sang Xưởng sơ chế với tôi!' },
+        lead: 'Theo tôi sang Xưởng sơ chế, ta làm ngay!' },
       // 用途：料坊课询问句（料坊男管理员柯斐）｜上限：全角 24
       male: { ask: 'Đủ nguyên liệu rồi, cùng làm một mẻ nhé?',
         // 用途：料坊课引导句（柯斐）｜上限：全角 24
-        lead: 'Qua Xưởng sơ chế nào, đừng vội, ta làm từng bước nha.' },
+        lead: 'Ta qua Xưởng sơ chế, tôi chỉ từng bước.' },
       // 用途：料坊课询问句（夜班机器人）｜上限：全角 24
       robot: { ask: 'Ô sơ chế trống, đủ vật liệu. Tải hướng dẫn?',
         // 用途：料坊课引导句（夜班机器人）｜上限：全角 24
@@ -93,7 +93,7 @@ export default {
         // 用途：研究课引导句（芙缇）｜上限：全角 24
         lead: 'Qua 「Nghiên cứu」 xem học được gì nào!' },
       // 用途：研究课询问句（研发男管理员伊珞）｜上限：全角 24
-      male: { ask: 'Ừm, đủ điểm NC thường cho một lượt rồi, để tôi giảng qua nhé?',
+      male: { ask: 'Đủ điểm NC thường rồi. Bạn muốn biết cách rút?',
         // 用途：研究课引导句（伊珞）｜上限：全角 24
         lead: 'Ta vào 「Nghiên cứu」 cùng xem kết quả nhé.' },
       // 用途：研究课询问句（夜班机器人）｜上限：全角 24
@@ -103,13 +103,13 @@ export default {
     },
     refining: {
       // 用途：工房课询问句（工房女管理员塞菈）｜上限：全角 24
-      female: { ask: 'Đủ liệu rồi, muốn học làm hàng ở xưởng không?',
+      female: { ask: 'Đủ nguyên liệu! Bạn muốn học làm hàng không?',
         // 用途：工房课引导句（塞菈）｜上限：全角 24
-        lead: 'Sang Xưởng chế tạo nhé, vào trong nhớ lau tay sạch trước nha.' },
+        lead: 'Theo tôi tới Xưởng chế tạo. Nhớ lau sạch tay.' },
       // 用途：工房课询问句（工房男管理员诺铎）｜上限：全角 24
-      male: { ask: 'Đủ liệu rồi, muốn học một chiêu không?',
+      male: { ask: 'Đủ nguyên liệu rồi, học tôi một chiêu chứ?',
         // 用途：工房课引导句（诺铎）｜上限：全角 24
-        lead: 'Qua Xưởng chế tạo đi, nay tôi truyền cho vài đường chuẩn nghề.' },
+        lead: 'Ta qua Xưởng chế tạo, tôi chỉ cách chọn món.' },
       // 用途：工房课询问句（夜班机器人）｜上限：全角 24
       robot: { ask: 'Ô chế tạo trống, đủ vật liệu. Xem chỉ dẫn?',
         // 用途：工房课引导句（夜班机器人）｜上限：全角 24
@@ -117,13 +117,13 @@ export default {
     },
     ordersAccept: {
       // 用途：订单课询问句，目标为「接受」（订单女管理员茜梨）｜上限：全角 24
-      female: { ask: 'Này, có đơn mới kìa! Chưa biết nhận thì để tôi miễn cưỡng chỉ cho nhé?',
+      female: { ask: 'Này, đơn mới! Cần tôi chỉ cách nhận không?',
         // 用途：订单课引导句，目标为「接受」（茜梨）｜上限：全角 24
-        lead: 'Hứ, theo sát vào nha, Đơn hàng ở ngay bên này đấy.' },
+        lead: 'Theo sát tôi, Đơn hàng bên này!' },
       // 用途：订单课询问句，目标为「接受」（订单男管理员奥林）｜上限：全角 24
-      male: { ask: 'Bên Đơn hàng vừa có đơn mới đấy, bạn có cần tôi dẫn đi nhận thử không?',
+      male: { ask: 'Khách vừa gửi đơn. Tôi cùng bạn nhận nhé?',
         // 用途：订单课引导句，目标为「接受」（奥林）｜上限：全角 24
-        lead: 'Không cần vội đâu, cứ theo tôi sang bên Đơn hàng nhé.' },
+        lead: 'Ta qua Đơn hàng, thong thả xem khách cần gì.' },
       // 用途：订单课询问句，目标为「接受」（夜班机器人）｜上限：全角 24
       robot: { ask: 'Có đơn mới. Tải hướng dẫn nhận đơn?',
         // 用途：订单课引导句，目标为「接受」（夜班机器人）｜上限：全角 24
@@ -131,11 +131,11 @@ export default {
     },
     ordersDeliver: {
       // 用途：订单课询问句，目标为「立即交付」或「交付」（茜梨）｜上限：全角 24
-      female: { ask: 'Đủ hàng rồi! Để tôi chỉ bạn giao đơn nhé?',
+      female: { ask: 'Đủ hàng, tôi đếm hai lần rồi! Học giao đơn nhé?',
         // 用途：订单课引导句，目标为交付（茜梨）｜上限：全角 24
-        lead: 'Đi mau đi nào, Đơn hàng ở ngay bên này chứ đâu.' },
+        lead: 'Mau qua Đơn hàng, đừng để khách đợi!' },
       // 用途：订单课询问句，目标为「立即交付」或「交付」（奥林）｜上限：全角 24
-      male: { ask: 'Có một đơn gom đủ hàng rồi đấy, để tôi đi cùng bạn sang giao nhé?',
+      male: { ask: 'Hàng đủ rồi, ta cùng đi giao nhé?',
         // 用途：订单课引导句，目标为交付（奥林）｜上限：全角 24
         lead: 'Tới Đơn hàng nhé, ta soát lại trước khi giao.' },
       // 用途：订单课询问句，目标为交付（夜班机器人）｜上限：全角 24
@@ -147,11 +147,11 @@ export default {
       // 用途：升级课询问句（莉芙）｜上限：全角 24
       female: { ask: 'Đủ vàng rồi, ta nâng một thửa lên một cấp nhé?',
         // 用途：升级课引导句（莉芙）｜上限：全角 24
-        lead: 'Ra Ruộng chọn một thửa xem nhé.' },
+        lead: 'Ra Ruộng, tôi chỉ bạn thửa nào nâng được.' },
       // 用途：升级课询问句（芮可）｜上限：全角 24
-      male: { ask: 'Nâng cấp thu thêm, đi xem cách nâng chứ?',
+      male: { ask: 'Nâng ruộng thu thêm, tôi chỉ bạn nhé?',
         // 用途：升级课引导句（芮可）｜上限：全角 24
-        lead: 'Theo tôi ra ruộng nào, khoản này tiêu đáng tiền lắm đấy.' },
+        lead: 'Ta ra Ruộng xem nâng có đáng tiền không.' },
       // 用途：升级课询问句（夜班机器人）｜上限：全角 24
       robot: { ask: 'Đủ vàng. Tải hướng dẫn nâng cấp ruộng?',
         // 用途：升级课引导句（夜班机器人）｜上限：全角 24
@@ -159,13 +159,13 @@ export default {
     },
     livestock: {
       // 用途：畜牧课询问句（畜牧女管理员米绒）｜上限：全角 24
-      female: { ask: 'Oa, nuôi được mấy bé rồi kìa! Cho mình dẫn bạn nuôi lứa đầu nha?',
+      female: { ask: 'Nuôi được rồi! Mình giúp bạn chọn lứa đầu nha?',
         // 用途：畜牧课引导句（米绒）｜上限：全角 24
-        lead: 'Hihi, mau sang bên Chăn nuôi với mình nào!' },
+        lead: 'Qua Chăn nuôi nào! Ta làm nhà cho mấy bé!' },
       // 用途：畜牧课询问句（畜牧男管理员塔珀）｜上限：全角 24
       male: { ask: 'Nuôi được rồi, ta chọn một giống thử nhé?',
         // 用途：畜牧课引导句（塔珀）｜上限：全角 24
-        lead: 'Đâu có vội, cứ thong thả theo tôi qua Chăn nuôi thôi.' },
+        lead: 'Bạn theo tôi qua Chăn nuôi, ta cứ từ từ chọn.' },
       // 用途：畜牧课询问句（夜班机器人）｜上限：全角 24
       robot: { ask: 'Đủ điều kiện chăn nuôi. Tải hướng dẫn?',
         // 用途：畜牧课引导句（夜班机器人）｜上限：全角 24
@@ -173,13 +173,13 @@ export default {
     },
     fish: {
       // 用途：渔业课询问句（渔场女管理员缇澜）｜上限：全角 24
-      female: { ask: 'Này, nuôi cá được rồi đấy! Ao đầu tiên để tôi dẫn bạn mở hàng nhé?',
+      female: { ask: 'Nuôi cá được rồi! Tôi dẫn bạn thả cá nhé?',
         // 用途：渔业课引导句（缇澜）｜上限：全角 24
         lead: 'Đi thôi, bám sát tôi phi thẳng ra ao cá nào!' },
       // 用途：渔业课询问句（渔场男管理员泊恩）｜上限：全角 24
-      male: { ask: 'Ồ, nuôi cá được rồi! Thử một ao với tôi nhé?',
+      male: { ask: 'Ồ, bạn muốn làm chủ ao cá thử không?',
         // 用途：渔业课引导句（泊恩）｜上限：全角 24
-        lead: 'Đi thôi nào, ra bờ ao rồi anh em mình nói tiếp haha.' },
+        lead: 'Ta ra Ao cá, tôi mách bạn vài mẹo!' },
       // 用途：渔业课询问句（夜班机器人）｜上限：全角 24
       robot: { ask: 'Đủ điều kiện nuôi cá. Tải hướng dẫn?',
         // 用途：渔业课引导句（夜班机器人）｜上限：全角 24
@@ -187,13 +187,13 @@ export default {
     },
     mine: {
       // 用途：矿业课询问句（矿洞女管理员诺珥）｜上限：全角 24
-      female: { ask: '…Ừm, giờ khai mỏ được rồi đấy, bạn có muốn tôi đi cùng xem thử không?',
+      female: { ask: '…Ta khai mỏ được rồi. Tôi đi cùng bạn nhé?',
         // 用途：矿业课引导句（诺珥）｜上限：全角 24
-        lead: '…Qua bên mỏ nhé, tôi dẫn đường cho bạn.' },
+        lead: 'Mỏ ở bên này, tôi dẫn đường.' },
       // 用途：矿业课询问句（矿洞男管理员赛穆）｜上限：全角 24
       male: { ask: 'Khai mỏ được rồi. Tôi chỉ cách chọn quặng nhé?',
         // 用途：矿业课引导句（赛穆）｜上限：全角 24
-        lead: 'Theo tôi qua mỏ nào, cứ đi từng bước cho vững.' },
+        lead: 'Theo tôi đến Mỏ, ta xem đường hầm trước.' },
       // 用途：矿业课询问句（夜班机器人）｜上限：全角 24
       robot: { ask: 'Đủ điều kiện khai mỏ. Tải hướng dẫn?',
         // 用途：矿业课引导句（夜班机器人）｜上限：全角 24
@@ -201,13 +201,13 @@ export default {
     },
     capsule: {
       // 用途：时空胶囊课询问句（任务女管理员露斐）｜上限：全角 24
-      female: { ask: 'Viên nang thời không gom được dùng tua nhanh hay lắm, thử với mình nhé?',
+      female: { ask: 'Viên nang thời không giúp tua nhanh. Thử nhé?',
         // 用途：时空胶囊课引导句，{place} 为胶囊加速类别名（露斐）｜上限：固定部分全角 24 减类别名
-        lead: 'Đi nào, tụi mình ghé qua {place} ngó thử trước nha.' },
+        lead: 'Ta qua {place} xem chỗ nào tăng tốc được.' },
       // 用途：时空胶囊课询问句（任务男管理员维诺）｜上限：全角 24
       male: { ask: 'Đủ viên nang thời không, thử tăng tốc nhé?',
         // 用途：时空胶囊课引导句，{place} 为胶囊加速类别名（维诺）｜上限：固定部分全角 24 减类别名
-        lead: 'Ta qua {place} trước nhé, cứ làm từng bước là quen ngay.' },
+        lead: 'Ta qua {place} xem cách tăng tốc cả nhóm.' },
       // 用途：时空胶囊课询问句（夜班机器人）｜上限：全角 24
       robot: { ask: 'Đủ 100 viên nang thời không. Học tăng tốc?',
         // 用途：时空胶囊课引导句，{place} 为胶囊加速类别名（夜班机器人）｜上限：固定部分全角 24 减类别名
@@ -217,11 +217,11 @@ export default {
       // 用途：远征课询问句，目标为出发（行脚商女管理员赛琳）｜上限：全角 24
       female: { ask: 'Đủ hàng đi Chợ ngoại ô! Cùng cho xe đi nhé?',
         // 用途：远征课引导句，目标为出发（赛琳）｜上限：全角 24
-        lead: 'Qua quầy tôi đi, xếp gọn lên xe là lên đường luôn!' },
+        lead: 'Qua sạp tôi, chất hàng lên xe là đi!' },
       // 用途：远征课询问句，目标为出发（行脚商男管理员洛缇）｜上限：全角 24
       male: { ask: 'Cho hàng đi xa một chuyến đổi lấy vàng nhé?',
         // 用途：远征课引导句，目标为出发（洛缇）｜上限：全角 24
-        lead: 'Đừng vội, cứ qua chỗ tôi xếp hàng lên xe nào.' },
+        lead: 'Xe ở cạnh sạp tôi. Ta qua chất hàng nhé.' },
       // 用途：远征课询问句，目标为出发（夜班机器人）｜上限：全角 24
       robot: { ask: 'Đủ hàng đi Chợ ngoại ô. Tải hướng dẫn?',
         // 用途：远征课引导句，目标为出发（夜班机器人）｜上限：全角 24
@@ -231,9 +231,9 @@ export default {
       // 用途：远征课询问句，目标为领取（赛琳）｜上限：全角 24
       female: { ask: 'Đoàn về rồi! Tôi dẫn bạn đi nhận tiền nhé?',
         // 用途：远征课引导句，目标为领取（赛琳）｜上限：全角 24
-        lead: 'Mau qua chỗ tôi lĩnh vàng nào!' },
+        lead: 'Tiền chờ ở sạp tôi, ta đi không uổng công!' },
       // 用途：远征课询问句，目标为领取（洛缇）｜上限：全角 24
-      male: { ask: 'Đoàn về rồi, cùng đếm xem lãi bao nhiêu nhé?',
+      male: { ask: 'Đoàn về rồi! Bạn muốn đếm tiền hàng không?',
         // 用途：远征课引导句，目标为领取（洛缇）｜上限：全角 24
         lead: 'Đi nào, qua quầy tôi ngồi đếm tiền thôi.' },
       // 用途：远征课询问句，目标为领取（夜班机器人）｜上限：全角 24
@@ -243,13 +243,13 @@ export default {
     },
     merchantTrade: {
       // 用途：行脚商买卖课询问句（赛琳）｜上限：全角 24
-      female: { ask: 'Này, trong Kho có đúng món tôi đang thu mua đấy, học cách bán cho tôi nhé?',
+      female: { ask: 'Kho có hàng tôi cần mua! Ta giao dịch chứ?',
         // 用途：行脚商买卖课引导句（赛琳）｜上限：全角 24
         lead: 'Qua sạp tôi, tôi báo giá thu mua!' },
       // 用途：行脚商买卖课询问句（洛缇）｜上限：全角 24
-      male: { ask: 'Kho bạn đang có đúng thứ tôi cần mua đấy, thử giao dịch một chuyến nhé?',
+      male: { ask: 'Kho có đúng món tôi cần. Bạn bán ít nhé?',
         // 用途：行脚商买卖课引导句（洛缇）｜上限：全角 24
-        lead: 'Qua sạp tôi xem kỹ giá và số lượng nhé.' },
+        lead: 'Ta qua sạp tính kỹ, đừng để bạn bán lỗ.' },
       // 用途：行脚商买卖课询问句（夜班机器人）｜上限：全角 24
       robot: { ask: 'Kho có hàng cần mua. Tải hướng dẫn bán?',
         // 用途：行脚商买卖课引导句（夜班机器人）｜上限：全角 24
@@ -261,9 +261,9 @@ export default {
         // 用途：市场行情课引导句（薇珀）｜上限：全角 24
         lead: 'Vào Kho, tôi chỉ bạn món nào tăng giá.' },
       // 用途：市场行情课询问句（仓库男管理员米昂）｜上限：全角 24
-      male: { ask: 'À… hôm nay có mấy món tăng giá đấy, bạn có muốn tôi hướng dẫn bán không?',
+      male: { ask: 'Ừm… hàng lên giá rồi. Tôi cùng bạn đi bán nhé?',
         // 用途：市场行情课引导句（米昂）｜上限：全角 24
-        lead: 'Ừm, phiền bạn qua Kho bên này với tôi nhé.' },
+        lead: 'Bạn qua Kho với tôi, tôi nhớ chỗ để hàng.' },
       // 用途：市场行情课询问句（夜班机器人）｜上限：全角 24
       robot: { ask: 'Có hàng tăng giá. Tải hướng dẫn xem giá?',
         // 用途：市场行情课引导句（夜班机器人）｜上限：全角 24
@@ -285,7 +285,7 @@ export default {
     },
     sellFarm: {
       // 用途：出售庄园课询问句（庄园女管理员瑟菈）｜上限：全角 24
-      female: { ask: 'Giờ bán trang trại đã đổi được điểm NC cao cấp rồi đấy, mình đi xem cùng bạn nhé?',
+      female: { ask: 'Bán trại được điểm NC cao cấp. Ta xem nhé?',
         // 用途：出售庄园课引导句（瑟菈）｜上限：全角 24
         lead: 'Mời vào 「Quản lý trang trại」 xem giá vòng này.' },
       // 用途：出售庄园课询问句（庄园男管理员斐洛）｜上限：全角 24
@@ -305,67 +305,67 @@ export default {
     field: {
       female: {
         // 用途：地图段田地建筑旁小气泡（莉芙），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
-        building: 'Bấm {building} vào trước nha.',
+        building: 'Bấm {building} trước nhé.',
         // 用途：田地页点开空产线一环（莉芙）｜上限：固定部分全角 12，最多 2 行
         open: 'Mở thửa đất này xem nhé.',
         // 用途：产线详情安排按钮一环（莉芙），{action} 为该按钮文字｜上限：固定部分全角 12，代入后最多 2 行
-        assign: 'Bấm 「{action}」 ở đây nha.',
+        assign: 'Bấm 「{action}」 ở đây.',
         // 用途：选择弹窗「全部」筛选一环（莉芙）｜上限：固定部分全角 12，最多 2 行
-        filterAll: 'Về lại 「Tất cả」 trước nhé.',
+        filterAll: 'Về 「Tất cả」 trước.',
         // 用途：选择网格中目标品项一环（莉芙），{item} 为品项名｜上限：固定部分全角 12，代入后最多 2 行
-        choice: 'Ta gieo 「{item}」 trước nha.',
+        choice: 'Ta gieo 「{item}」 nhé.',
         // 用途：改动排产确认窗「改吧」一环（莉芙）｜上限：固定部分全角 12，最多 2 行
         confirmPlan: 'Nghĩ kỹ rồi bấm 「Đổi」.',
         // 用途：购买产线按钮一环（莉芙），{buy} 为购买按钮文字｜上限：固定部分全角 12，代入后最多 2 行
-        buy: 'Bấm 「{buy}」 ở đây nhé.',
+        buy: 'Bấm 「{buy}」 ở đây.',
         // 用途：购买确认窗「选择位置」一环（莉芙）｜上限：固定部分全角 12，最多 2 行
-        pick: 'Rồi bấm 「Chọn chỗ」 nha.',
+        pick: 'Rồi bấm 「Chọn chỗ」.',
         // 用途：地图摆放面板「确认放置」一环（莉芙）｜上限：固定部分全角 12，最多 2 行
-        place: 'Chỗ này xinh đấy, 「Đặt」 nha.',
+        place: 'Ưng chỗ thì bấm 「Đặt」.',
         // 用途：产线详情「升级」一环（莉芙）｜上限：固定部分全角 12，最多 2 行
-        upgrade: 'Bấm 「Nâng cấp」 ở đây nha.',
+        upgrade: 'Bấm 「Nâng cấp」 nhé.',
         // 用途：升级确认窗「确认升级」一环（莉芙）｜上限：固定部分全角 12，最多 2 行
-        confirmUpgrade: 'Ừm, 「Xác nhận nâng cấp」 nhé.',
+        confirmUpgrade: 'Bấm 「Xác nhận nâng cấp」.',
         // 用途：田地安排生产成功且目标产线已开批的收尾句（莉芙），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
-        doneAssign: 'Gieo rồi! 「{item}」 tự vào Kho sau {time}.',
+        doneAssign: 'Gieo 「{item}」 rồi! Sau {time} hàng tự vào Kho.',
         // 用途：田地安排生产成功但目标产线未开批（材料不足等待）的收尾句（莉芙），{item} 品项名｜上限：固定部分全角 22，最多 4 行
-        doneAssignWait: 'Chọn 「{item}」 rồi, chờ cây lớn nhé.',
+        doneAssignWait: 'Chọn 「{item}」 rồi, ta chờ gieo nhé.',
         // 用途：单独购买田地任务「确认放置」成功后的收尾句（莉芙）｜上限：全角 22，最多 4 行
-        doneBuy: 'Ruộng mới gọn ghẽ quá nha! Giờ ta bắt đầu gieo hạt thôi.',
+        doneBuy: 'Ruộng sẵn rồi! Ta gieo hạt thôi.',
         // 用途：田地产线「确认升级」成功后的收尾句（莉芙）｜上限：全角 22，最多 4 行
-        doneUpgrade: 'Nâng xong rồi đấy! Từ giờ mỗi vụ thửa này sẽ thu nhiều hơn nha.',
+        doneUpgrade: 'Ruộng lên cấp rồi, mỗi vụ thu nhiều hơn!',
       },
       male: {
         // 用途：地图段田地建筑旁小气泡（芮可），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
-        building: 'Bấm {building} vào đi nào.',
+        building: 'Bấm {building} xem nào.',
         // 用途：田地页点开空产线一环（芮可）｜上限：固定部分全角 12，最多 2 行
         open: 'Mở thửa này ngó thử đi.',
         // 用途：安排按钮一环（芮可），{action} 为该按钮文字｜上限：固定部分全角 12，代入后最多 2 行
-        assign: 'Bấm 「{action}」 đi nào.',
+        assign: 'Bấm 「{action}」.',
         // 用途：选择弹窗「全部」筛选一环（芮可）｜上限：固定部分全角 12，最多 2 行
         filterAll: 'Về 「Tất cả」 xem đã.',
         // 用途：目标品项一环（芮可），{item} 为品项名｜上限：固定部分全角 12，代入后最多 2 行
-        choice: 'Cứ trồng 「{item}」 đi nào.',
+        choice: 'Cứ trồng 「{item}」 đi.',
         // 用途：改动排产确认窗「改吧」一环（芮可）｜上限：固定部分全角 12，最多 2 行
         confirmPlan: 'Xem kỹ rồi bấm 「Đổi」.',
         // 用途：购买产线按钮一环（芮可），{buy} 为购买按钮文字｜上限：固定部分全角 12，代入后最多 2 行
-        buy: 'Bấm 「{buy}」 đi nào.',
+        buy: 'Bấm 「{buy}」 thôi.',
         // 用途：「选择位置」一环（芮可）｜上限：固定部分全角 12，最多 2 行
         pick: 'Bấm 「Chọn chỗ」 nhé.',
         // 用途：「确认放置」一环（芮可）｜上限：固定部分全角 12，最多 2 行
         place: 'Ngay đây, 「Đặt」 đi nào!',
         // 用途：「升级」一环（芮可）｜上限：固定部分全角 12，最多 2 行
-        upgrade: 'Bấm 「Nâng cấp」 đi nào.',
+        upgrade: 'Bấm 「Nâng cấp」.',
         // 用途：「确认升级」一环（芮可）｜上限：固定部分全角 12，最多 2 行
-        confirmUpgrade: 'Giá ổn? 「Xác nhận nâng cấp」.',
+        confirmUpgrade: '「Xác nhận nâng cấp」 nhé.',
         // 用途：田地安排生产成功且目标产线已开批的收尾句（芮可），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
-        doneAssign: 'Trồng gọn tay đấy! Sau {time} thu 「{item}」, tự vào Kho hết nhé.',
+        doneAssign: 'Gieo 「{item}」 rồi! Sau {time} nông sản tự vào Kho.',
         // 用途：田地安排生产成功但目标产线未开批（材料不足等待）的收尾句（芮可）｜上限：全角 22，最多 4 行
-        doneAssignWait: 'Chọn xong, chờ hạt nảy mầm nhé.',
+        doneAssignWait: 'Hạt chọn xong rồi, ta chờ gieo.',
         // 用途：单独购买田地任务「确认放置」成功后的收尾句（芮可）｜上限：全角 22，最多 4 行
-        doneBuy: 'Đất mới tậu xong rồi, đừng bỏ không phí lắm, gieo hạt ngay đi!',
+        doneBuy: 'Đất mua đáng tiền! Ta gieo ngay đi.',
         // 用途：田地产线「确认升级」成功后的收尾句（芮可）｜上限：全角 22，最多 4 行
-        doneUpgrade: 'Khoản này tiêu đáng tiền đấy! Mai này vụ nào cũng thu đậm hơn.',
+        doneUpgrade: 'Đáng tiền! Ruộng này mỗi vụ thu thêm.',
       },
     },
     processing: {
@@ -391,185 +391,185 @@ export default {
         // 用途：「升级」一环（芮塔）｜上限：固定部分全角 12，最多 2 行
         upgrade: 'Mau bấm 「Nâng cấp」 nhé!',
         // 用途：「确认升级」一环（芮塔）｜上限：固定部分全角 12，最多 2 行
-        confirmUpgrade: '「Xác nhận nâng cấp」, xong!',
+        confirmUpgrade: 'Bấm 「Xác nhận nâng cấp」!',
         // 用途：料坊安排生产成功且目标工位已开批的收尾句（芮塔），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
-        doneAssign: 'Giỏi! 「{item}」 xong sau {time}, đủ liệu làm tiếp!',
+        doneAssign: 'Nhanh! 「{item}」 xong sau {time}. Đủ đồ, ta làm tiếp!',
         // 用途：料坊安排生产成功但目标工位未开批（材料不足等待）的收尾句（芮塔）｜上限：全角 22，最多 4 行
-        doneAssignWait: 'Chọn xong! Đủ nguyên liệu là làm ngay!',
+        doneAssignWait: 'Chọn xong! Đủ nguyên liệu là ô chạy!',
         // 用途：单独购买料坊工位任务「确认放置」成功后的收尾句（芮塔）｜上限：全角 22，最多 4 行
-        doneBuy: 'Ô mới dựng xong rồi đấy! Đừng để không, xếp việc ngay nào!',
+        doneBuy: 'Ô mới sẵn rồi! Mau xếp việc đi!',
         // 用途：料坊工位「确认升级」成功后的收尾句（芮塔）｜上限：全角 22，最多 4 行
-        doneUpgrade: 'Nâng xong rồi, nhanh tay ghê! Từ giờ mỗi mẻ ra thêm khối hàng!',
+        doneUpgrade: 'Nhanh thật! Từ mẻ sau ô này ra thêm hàng!',
       },
       male: {
         // 用途：地图段料坊建筑旁小气泡（柯斐），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
-        building: 'Bấm {building} vào xem nhé.',
+        building: 'Bấm {building} xem nhé.',
         // 用途：料坊页点开空工位一环（柯斐）｜上限：固定部分全角 12，最多 2 行
-        open: 'Ta mở ô này trước nha.',
+        open: 'Ta mở ô này trước.',
         // 用途：安排按钮一环（柯斐），{action} 为该按钮文字｜上限：固定部分全角 12，代入后最多 2 行
-        assign: 'Tiếp theo bấm 「{action}」 nhé.',
+        assign: 'Tiếp theo bấm 「{action}」.',
         // 用途：选择弹窗「全部」筛选一环（柯斐）｜上限：固定部分全角 12，最多 2 行
-        filterAll: 'Về 「Tất cả」 xem trước nha.',
+        filterAll: 'Về 「Tất cả」 xem đã.',
         // 用途：目标配方一环（柯斐），{item} 为品项名｜上限：固定部分全角 12，代入后最多 2 行
         choice: 'Chọn 「{item}」 là ổn rồi.',
         // 用途：改动排产确认窗「改吧」一环（柯斐）｜上限：固定部分全角 12，最多 2 行
         confirmPlan: 'Nghĩ kỹ rồi bấm 「Đổi」.',
         // 用途：购买工位按钮一环（柯斐），{buy} 为购买按钮文字｜上限：固定部分全角 12，代入后最多 2 行
-        buy: 'Nào, bấm 「{buy}」 nhé.',
+        buy: 'Bấm 「{buy}」 nhé.',
         // 用途：「选择位置」一环（柯斐）｜上限：固定部分全角 12，最多 2 行
-        pick: 'Kế đến bấm 「Chọn chỗ」 nha.',
+        pick: 'Kế đến bấm 「Chọn chỗ」.',
         // 用途：「确认放置」一环（柯斐）｜上限：固定部分全角 12，最多 2 行
         place: 'Ổn rồi, bấm 「Đặt」 nhé.',
         // 用途：「升级」一环（柯斐）｜上限：固定部分全角 12，最多 2 行
-        upgrade: 'Bấm 「Nâng cấp」 ở đây nha.',
+        upgrade: 'Bấm 「Nâng cấp」 ở đây.',
         // 用途：「确认升级」一环（柯斐）｜上限：固定部分全角 12，最多 2 行
-        confirmUpgrade: 'Cuối cùng 「Xác nhận nâng cấp」.',
+        confirmUpgrade: 'Bấm 「Xác nhận nâng cấp」.',
         // 用途：料坊安排生产成功且目标工位已开批的收尾句（柯斐），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
-        doneAssign: '「{item}」 xong sau {time}, đủ liệu sẽ làm tiếp.',
+        doneAssign: '「{item}」 xong sau {time}. Đủ vật liệu, ta làm tiếp.',
         // 用途：料坊安排生产成功但目标工位未开批（材料不足等待）的收尾句（柯斐）｜上限：全角 22，最多 4 行
-        doneAssignWait: 'Chốt công thức rồi nhé, đủ nguyên liệu là máy tự chạy thôi.',
+        doneAssignWait: 'Chọn xong! Đủ nguyên liệu là ô tự chạy.',
         // 用途：单独购买料坊工位任务「确认放置」成功后的收尾句（柯斐）｜上限：全角 22，最多 4 行
-        doneBuy: 'Ô mới lắp êm rồi đấy, tiếp theo ta chọn công thức cho nó nha.',
+        doneBuy: 'Ô mới sẵn rồi, ta chọn công thức nhé.',
         // 用途：料坊工位「确认升级」成功后的收尾句（柯斐）｜上限：全角 22，最多 4 行
-        doneUpgrade: 'Nâng xong rồi, khá lắm nhé! Sau này mỗi mẻ đều làm nhiều hơn.',
+        doneUpgrade: 'Ô lên cấp rồi, từ mẻ sau ta làm nhiều hơn.',
       },
     },
     refining: {
       female: {
         // 用途：地图段工房建筑旁小气泡（塞菈），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
-        building: 'Bấm {building} vào đây nhé.',
+        building: 'Bấm {building} để vào.',
         // 用途：工房页点开空工位一环（塞菈）｜上限：固定部分全角 12，最多 2 行
-        open: 'Mở ô này ra trước nha.',
+        open: 'Mở ô này trước.',
         // 用途：安排按钮一环（塞菈），{action} 为该按钮文字｜上限：固定部分全角 12，代入后最多 2 行
-        assign: 'Bấm 「{action}」 ở đây nhé.',
+        assign: 'Bấm 「{action}」 ở đây.',
         // 用途：选择弹窗「全部」筛选一环（塞菈）｜上限：固定部分全角 12，最多 2 行
-        filterAll: 'Về lại 「Tất cả」 trước nhé.',
+        filterAll: 'Về 「Tất cả」 xem thử.',
         // 用途：目标配方一环（塞菈），{item} 为品项名｜上限：固定部分全角 12，代入后最多 2 行
-        choice: 'Chọn 「{item}」 đi nhé.',
+        choice: 'Chọn 「{item}」 nhé.',
         // 用途：改动排产确认窗「改吧」一环（塞菈）｜上限：固定部分全角 12，最多 2 行
-        confirmPlan: 'Muốn đổi bấm 「Đổi」 nhé.',
+        confirmPlan: 'Đã quyết thì bấm 「Đổi」.',
         // 用途：购买工位按钮一环（塞菈），{buy} 为购买按钮文字｜上限：固定部分全角 12，代入后最多 2 行
-        buy: 'Bấm 「{buy}」 đi nhé.',
+        buy: 'Bấm 「{buy}」.',
         // 用途：「选择位置」一环（塞菈）｜上限：固定部分全角 12，最多 2 行
-        pick: 'Rồi bấm 「Chọn chỗ」 nha.',
+        pick: 'Rồi bấm 「Chọn chỗ」.',
         // 用途：「确认放置」一环（塞菈）｜上限：固定部分全角 12，最多 2 行
         place: 'Chọn rồi bấm 「Đặt」.',
         // 用途：「升级」一环（塞菈）｜上限：固定部分全角 12，最多 2 行
-        upgrade: 'Bấm 「Nâng cấp」 ở đây nhé.',
+        upgrade: 'Bấm 「Nâng cấp」 ở đây.',
         // 用途：「确认升级」一环（塞菈）｜上限：固定部分全角 12，最多 2 行
-        confirmUpgrade: '「Xác nhận nâng cấp」 là xong.',
+        confirmUpgrade: 'Bấm 「Xác nhận nâng cấp」.',
         // 用途：工房安排生产成功且目标工位已开批的收尾句（塞菈），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
-        doneAssign: 'Cũng khá lắm đấy! 「{item}」 xong sau {time}, đủ liệu sẽ chạy tiếp nhé.',
+        doneAssign: 'Tốt! 「{item}」 xong sau {time}. Đủ đồ, xưởng làm tiếp.',
         // 用途：工房安排生产成功但目标工位未开批（材料不足等待）的收尾句（塞菈）｜上限：全角 22，最多 4 行
-        doneAssignWait: 'Chốt công thức rồi, đủ liệu sẽ làm.',
+        doneAssignWait: 'Đã chọn! Đủ nguyên liệu là ô tự chạy.',
         // 用途：单独购买工房工位任务「确认放置」成功后的收尾句（塞菈）｜上限：全角 22，最多 4 行
-        doneBuy: 'Có ô rồi. Chọn công thức rồi lo nguyên liệu.',
+        doneBuy: 'Có ô rồi. Ta chọn công thức rồi chuẩn bị.',
         // 用途：工房工位「确认升级」成功后的收尾句（塞菈）｜上限：全角 22，最多 4 行
-        doneUpgrade: 'Nâng xong gọn ghẽ hẳn! Sau này mỗi mẻ ra được nhiều hàng hơn đấy.',
+        doneUpgrade: 'Ô lên cấp rồi, mẻ sau ra nhiều hàng hơn.',
       },
       male: {
         // 用途：地图段工房建筑旁小气泡（诺铎），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
-        building: 'Bấm {building} vào đây nào.',
+        building: 'Bấm {building} vào xem.',
         // 用途：工房页点开空工位一环（诺铎）｜上限：固定部分全角 12，最多 2 行
         open: 'Mở ra, nhìn cho kỹ vào.',
         // 用途：安排按钮一环（诺铎），{action} 为该按钮文字｜上限：固定部分全角 12，代入后最多 2 行
-        assign: 'Nào, bấm 「{action}」 đi.',
+        assign: 'Bấm 「{action}」 đi.',
         // 用途：选择弹窗「全部」筛选一环（诺铎）｜上限：固定部分全角 12，最多 2 行
-        filterAll: 'Vào 「Tất cả」 tìm nhé.',
+        filterAll: 'Tìm trong 「Tất cả」.',
         // 用途：目标配方一环（诺铎），{item} 为品项名｜上限：固定部分全角 12，代入后最多 2 行
         choice: 'Cứ làm 「{item}」 đi nào.',
         // 用途：改动排产确认窗「改吧」一环（诺铎）｜上限：固定部分全角 12，最多 2 行
         confirmPlan: 'Chốt rồi bấm 「Đổi」.',
         // 用途：购买工位按钮一环（诺铎），{buy} 为购买按钮文字｜上限：固定部分全角 12，代入后最多 2 行
-        buy: 'Bấm 「{buy}」 đi nào.',
+        buy: 'Bấm 「{buy}」 đi.',
         // 用途：「选择位置」一环（诺铎）｜上限：固定部分全角 12，最多 2 行
         pick: 'Rồi bấm 「Chọn chỗ」 đi.',
         // 用途：「确认放置」一环（诺铎）｜上限：固定部分全角 12，最多 2 行
         place: 'Chỗ này đẹp, 「Đặt」 luôn!',
         // 用途：「升级」一环（诺铎）｜上限：固定部分全角 12，最多 2 行
-        upgrade: 'Bấm 「Nâng cấp」 đi nào.',
+        upgrade: 'Bấm 「Nâng cấp」.',
         // 用途：「确认升级」一环（诺铎）｜上限：固定部分全角 12，最多 2 行
         confirmUpgrade: 'Bấm 「Xác nhận nâng cấp」!',
         // 用途：工房安排生产成功且目标工位已开批的收尾句（诺铎），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
-        doneAssign: 'Nhanh đấy! 「{item}」 xong sau {time}, đủ liệu làm tiếp.',
+        doneAssign: 'Khá! Sau {time} có 「{item}」. Đủ đồ, ta làm tiếp.',
         // 用途：工房安排生产成功但目标工位未开批（材料不足等待）的收尾句（诺铎）｜上限：全角 22，最多 4 行
-        doneAssignWait: 'Có công thức rồi, đủ liệu là làm được.',
+        doneAssignWait: 'Chọn khéo! Đủ nguyên liệu là ta làm.',
         // 用途：单独购买工房工位任务「确认放置」成功后的收尾句（诺铎）｜上限：全角 22，最多 4 行
-        doneBuy: 'Ô mới dựng xong rồi đấy! Tay nghề giỏi phải có chỗ trổ tài, xếp việc đi!',
+        doneBuy: 'Có ô mới rồi, bạn chọn công thức đi!',
         // 用途：工房工位「确认升级」成功后的收尾句（诺铎）｜上限：全角 22，最多 4 行
-        doneUpgrade: 'Nâng rồi! Mẻ sau cần thêm liệu, ra thêm hàng.',
+        doneUpgrade: 'Ô lên cấp! Mẻ sau cần thêm đồ, ra thêm hàng!',
       },
     },
     livestock: {
       female: {
         // 用途：地图段畜牧建筑旁小气泡（米绒），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
-        building: 'Mau bấm {building} đi nha!',
+        building: 'Bấm {building} nào!',
         // 用途：畜牧页点开空养殖场一环（米绒）｜上限：固定部分全角 12，最多 2 行
         open: 'Mau mở ra xem nào!',
         // 用途：安排按钮一环（米绒），{action} 为该按钮文字｜上限：固定部分全角 12，代入后最多 2 行
-        assign: 'Mau bấm 「{action}」 nha!',
+        assign: 'Mau bấm 「{action}」!',
         // 用途：选择弹窗「全部」筛选一环（米绒）｜上限：固定部分全角 12，最多 2 行
         filterAll: 'Về lại 「Tất cả」 đã nào!',
         // 用途：目标牲畜一环（米绒），{item} 为品项名｜上限：固定部分全角 12，代入后最多 2 行
-        choice: 'Chọn ngay 「{item}」 nha!',
+        choice: 'Chọn 「{item}」 nha!',
         // 用途：改动排产确认窗「改吧」一环（米绒）｜上限：固定部分全角 12，最多 2 行
-        confirmPlan: 'Muốn đổi bấm 「Đổi」 nha!',
+        confirmPlan: 'Muốn đổi bấm 「Đổi」!',
         // 用途：购买养殖场按钮一环（米绒），{buy} 为购买按钮文字｜上限：固定部分全角 12，代入后最多 2 行
-        buy: 'Mau bấm 「{buy}」 nha!',
+        buy: 'Mau bấm 「{buy}」!',
         // 用途：「选择位置」一环（米绒）｜上限：固定部分全角 12，最多 2 行
         pick: 'Rồi bấm 「Chọn chỗ」 nhé!',
         // 用途：「确认放置」一环（米绒）｜上限：固定部分全角 12，最多 2 行
         place: 'Chỗ này luôn, 「Đặt」 nào!',
         // 用途：「升级」一环（米绒）｜上限：固定部分全角 12，最多 2 行
-        upgrade: 'Mau bấm 「Nâng cấp」 nha!',
+        upgrade: 'Bấm 「Nâng cấp」 nào!',
         // 用途：「确认升级」一环（米绒）｜上限：固定部分全角 12，最多 2 行
-        confirmUpgrade: '「Xác nhận nâng cấp」, yeah!',
+        confirmUpgrade: 'Bấm 「Xác nhận nâng cấp」!',
         // 用途：畜牧安排养殖成功且目标养殖场已开批的收尾句（米绒），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
-        doneAssign: 'Oa, xếp xong hết rồi! Sau {time} là có 「{item}」 thu hoạch đấy nha!',
+        doneAssign: 'Nuôi 「{item}」 rồi! Sau {time} sản phẩm vào Kho!',
         // 用途：畜牧安排养殖成功但目标养殖场未开批（材料不足等待）的收尾句（米绒）｜上限：全角 22，最多 4 行
-        doneAssignWait: 'Chọn rồi! Cứ để mình chăm nhé!',
+        doneAssignWait: 'Chọn giống rồi! Mình cùng bạn chăm bé!',
         // 用途：单独购买养殖场任务「确认放置」成功后的收尾句（米绒）｜上限：全角 22，最多 4 行
-        doneBuy: 'Oa, chuồng mới dựng xong rồi kìa! Mau đón các bé vào ở đi nha!',
+        doneBuy: 'Có chuồng rồi! Ta đón bé nào về đây?',
         // 用途：养殖场「确认升级」成功后的收尾句（米绒）｜上限：全角 22，最多 4 行
-        doneUpgrade: 'Hay quá! Nâng rồi, mỗi lứa thu thêm đấy!',
+        doneUpgrade: 'Trại lên cấp rồi! Mỗi lứa thu thêm!',
       },
       male: {
         // 用途：地图段畜牧建筑旁小气泡（塔珀），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
-        building: 'Cứ bấm {building} là được.',
+        building: 'Cứ bấm {building}.',
         // 用途：畜牧页点开空养殖场一环（塔珀）｜上限：固定部分全角 12，最多 2 行
         open: 'Mở ra ngó thử xem sao.',
         // 用途：安排按钮一环（塔珀），{action} 为该按钮文字｜上限：固定部分全角 12，代入后最多 2 行
         assign: 'Cứ bấm 「{action}」 nhé.',
         // 用途：选择弹窗「全部」筛选一环（塔珀）｜上限：固定部分全角 12，最多 2 行
-        filterAll: 'Về 「Tất cả」 là thấy ngay.',
+        filterAll: 'Về 「Tất cả」 là thấy.',
         // 用途：目标牲畜一环（塔珀），{item} 为品项名｜上限：固定部分全角 12，代入后最多 2 行
-        choice: 'Cứ nuôi 「{item}」 đi nhé.',
+        choice: 'Ta nuôi 「{item}」 thôi.',
         // 用途：改动排产确认窗「改吧」一环（塔珀）｜上限：固定部分全角 12，最多 2 行
         confirmPlan: 'Muốn thì bấm 「Đổi」 nhé.',
         // 用途：购买养殖场按钮一环（塔珀），{buy} 为购买按钮文字｜上限：固定部分全角 12，代入后最多 2 行
-        buy: 'Cứ bấm 「{buy}」 là được.',
+        buy: 'Bấm 「{buy}」 là được.',
         // 用途：「选择位置」一环（塔珀）｜上限：固定部分全角 12，最多 2 行
         pick: 'Rồi bấm 「Chọn chỗ」 nhé.',
         // 用途：「确认放置」一环（塔珀）｜上限：固定部分全角 12，最多 2 行
-        place: 'Ổn áp đấy, 「Đặt」 thôi.',
+        place: 'Ưng thì bấm 「Đặt」.',
         // 用途：「升级」一环（塔珀）｜上限：固定部分全角 12，最多 2 行
-        upgrade: 'Bấm 「Nâng cấp」 đi nhé.',
+        upgrade: 'Bấm 「Nâng cấp」.',
         // 用途：「确认升级」一环（塔珀）｜上限：固定部分全角 12，最多 2 行
         confirmUpgrade: 'Ổn? 「Xác nhận nâng cấp」.',
         // 用途：畜牧安排养殖成功且目标养殖场已开批的收尾句（塔珀），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
-        doneAssign: 'Được rồi đấy! 「{item}」 cho thu sau {time}, cứ thong thả chờ thôi.',
+        doneAssign: 'Ta nuôi 「{item}」 rồi, sau {time} hàng tự vào Kho.',
         // 用途：畜牧安排养殖成功但目标养殖场未开批（材料不足等待）的收尾句（塔珀）｜上限：全角 22，最多 4 行
         doneAssignWait: 'Chọn giống rồi, để tôi chăm nhé.',
         // 用途：单独购买养殖场任务「确认放置」成功后的收尾句（塔珀）｜上限：全角 22，最多 4 行
-        doneBuy: 'Chuồng mới rộng rãi quá đấy, chọn giống vật nuôi thả vào nhé.',
+        doneBuy: 'Có chuồng rồi, ta chọn giống nuôi nhé.',
         // 用途：养殖场「确认升级」成功后的收尾句（塔珀）｜上限：全角 22，最多 4 行
-        doneUpgrade: 'Nâng rồi, mỗi lứa thu thêm. Tốt quá.',
+        doneUpgrade: 'Trại lên cấp rồi, mỗi lứa thu thêm.',
       },
     },
     fish: {
       female: {
         // 用途：地图段鱼塘建筑旁小气泡（缇澜），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
-        building: 'Bấm {building}, tới luôn nào!',
+        building: 'Bấm {building}, tới luôn!',
         // 用途：鱼塘页点开空鱼塘一环（缇澜）｜上限：固定部分全角 12，最多 2 行
         open: 'Mau mở ao này ra đi!',
         // 用途：安排按钮一环（缇澜），{action} 为该按钮文字｜上限：固定部分全角 12，代入后最多 2 行
@@ -589,15 +589,15 @@ export default {
         // 用途：「升级」一环（缇澜）｜上限：固定部分全角 12，最多 2 行
         upgrade: 'Mau bấm 「Nâng cấp」 đi!',
         // 用途：「确认升级」一环（缇澜）｜上限：固定部分全角 12，最多 2 行
-        confirmUpgrade: '「Xác nhận nâng cấp」, quá đỉnh!',
+        confirmUpgrade: 'Bấm 「Xác nhận nâng cấp」!',
         // 用途：渔业安排养殖成功且目标鱼塘已开批的收尾句（缇澜），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
-        doneAssign: 'Xếp xong! Sau {time} tôi kéo lưới 「{item}」!',
+        doneAssign: 'Thả 「{item}」 rồi! Sau {time} cá tự vào Kho!',
         // 用途：渔业安排养殖成功但目标鱼塘未开批（材料不足等待）的收尾句（缇澜）｜上限：全角 22，最多 4 行
         doneAssignWait: 'Chọn giống cá rồi! Cứ để tôi!',
         // 用途：单独购买鱼塘任务「确认放置」成功后的收尾句（缇澜）｜上限：全角 22，最多 4 行
-        doneBuy: 'Ao mới đào xong rồi đấy! Mau thả cá giống vào, đừng để ao trống nha!',
+        doneBuy: 'Có ao mới rồi! Ta mau thả cá giống!',
         // 用途：鱼塘「确认升级」成功后的收尾句（缇澜）｜上限：全角 22，最多 4 行
-        doneUpgrade: 'Nâng rồi! Mỗi mẻ lưới sẽ được nhiều hơn!',
+        doneUpgrade: 'Ao lên cấp rồi! Mỗi lưới thêm cá!',
       },
       male: {
         // 用途：地图段鱼塘建筑旁小气泡（泊恩），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
@@ -607,95 +607,95 @@ export default {
         // 用途：安排按钮一环（泊恩），{action} 为该按钮文字｜上限：固定部分全角 12，代入后最多 2 行
         assign: 'Nào, bấm 「{action}」 nhé.',
         // 用途：选择弹窗「全部」筛选一环（泊恩）｜上限：固定部分全角 12，最多 2 行
-        filterAll: 'Về lại 「Tất cả」 trước nhé.',
+        filterAll: 'Về 「Tất cả」 trước.',
         // 用途：目标鱼种一环（泊恩），{item} 为品项名｜上限：固定部分全角 12，代入后最多 2 行
         choice: 'Cứ nuôi 「{item}」 đi nào.',
         // 用途：改动排产确认窗「改吧」一环（泊恩）｜上限：固定部分全角 12，最多 2 行
         confirmPlan: 'Nghĩ kỹ rồi bấm 「Đổi」.',
         // 用途：购买鱼塘按钮一环（泊恩），{buy} 为购买按钮文字｜上限：固定部分全角 12，代入后最多 2 行
-        buy: 'Nào, bấm 「{buy}」 đi.',
+        buy: 'Bấm 「{buy}」 nào.',
         // 用途：「选择位置」一环（泊恩）｜上限：固定部分全角 12，最多 2 行
         pick: 'Bấm 「Chọn chỗ」 xem sao.',
         // 用途：「确认放置」一环（泊恩）｜上限：固定部分全角 12，最多 2 行
         place: 'Chọn xong bấm 「Đặt」.',
         // 用途：「升级」一环（泊恩）｜上限：固定部分全角 12，最多 2 行
-        upgrade: 'Bấm 「Nâng cấp」 đi nào.',
+        upgrade: 'Bấm 「Nâng cấp」 đi.',
         // 用途：「确认升级」一环（泊恩）｜上限：固定部分全角 12，最多 2 行
-        confirmUpgrade: '「Xác nhận nâng cấp」, quá ổn!',
+        confirmUpgrade: 'Bấm 「Xác nhận nâng cấp」.',
         // 用途：渔业安排养殖成功且目标鱼塘已开批的收尾句（泊恩），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
-        doneAssign: 'Thả 「{item}」 rồi! Sau {time} tôi kéo lưới.',
+        doneAssign: 'Thả 「{item}」 rồi! {time} nữa tôi kéo cá về Kho!',
         // 用途：渔业安排养殖成功但目标鱼塘未开批（材料不足等待）的收尾句（泊恩）｜上限：全角 22，最多 4 行
-        doneAssignWait: 'Xong giống cá rồi, cứ để tôi lo nhé.',
+        doneAssignWait: 'Giống cá tốt đấy, để tôi lo tiếp.',
         // 用途：单独购买鱼塘任务「确认放置」成功后的收尾句（泊恩）｜上限：全角 22，最多 4 行
-        doneBuy: 'Ao mới làm xong rồi, chỉ còn thiếu cư dân thôi, thả ít cá giống nào!',
+        doneBuy: 'Ao mới thiếu cư dân! Ta thả cá đi!',
         // 用途：鱼塘「确认升级」成功后的收尾句（泊恩）｜上限：全角 22，最多 4 行
-        doneUpgrade: 'Nâng rồi! Mỗi lứa thu thêm đấy.',
+        doneUpgrade: 'Ao lên cấp, mỗi mẻ lưới được thêm cá!',
       },
     },
     mine: {
       female: {
         // 用途：地图段矿洞建筑旁小气泡（诺珥），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
-        building: '…Bấm {building} vào nhé.',
+        building: '…Bấm {building} để vào.',
         // 用途：矿洞页点开空矿洞一环（诺珥）｜上限：固定部分全角 12，最多 2 行
-        open: '…Mở chỗ này ra nhé.',
+        open: 'Mở mỏ này ra.',
         // 用途：安排按钮一环（诺珥），{action} 为该按钮文字｜上限：固定部分全角 12，代入后最多 2 行
-        assign: 'Bấm 「{action}」 là được đấy.',
+        assign: 'Bấm 「{action}」 ở đây.',
         // 用途：选择弹窗「全部」筛选一环（诺珥）｜上限：固定部分全角 12，最多 2 行
-        filterAll: 'Về lại 「Tất cả」 trước nhé.',
+        filterAll: 'Về 「Tất cả」 trước.',
         // 用途：目标矿种一环（诺珥），{item} 为品项名｜上限：固定部分全角 12，代入后最多 2 行
         choice: '…Chọn 「{item}」 nhé.',
         // 用途：改动排产确认窗「改吧」一环（诺珥）｜上限：固定部分全角 12，最多 2 行
-        confirmPlan: '…Nghĩ kỹ rồi bấm 「Đổi」.',
+        confirmPlan: 'Chắc rồi thì bấm 「Đổi」.',
         // 用途：购买矿洞按钮一环（诺珥），{buy} 为购买按钮文字｜上限：固定部分全角 12，代入后最多 2 行
-        buy: 'Bấm 「{buy}」 đi nhé.',
+        buy: 'Bấm 「{buy}」.',
         // 用途：「选择位置」一环（诺珥）｜上限：固定部分全角 12，最多 2 行
-        pick: 'Rồi bấm 「Chọn chỗ」 nhé.',
+        pick: 'Rồi bấm 「Chọn chỗ」.',
         // 用途：「确认放置」一环（诺珥）｜上限：固定部分全角 12，最多 2 行
-        place: '…Bấm 「Đặt」 ở đây nhé.',
+        place: '…Bấm 「Đặt」 ở đây.',
         // 用途：「升级」一环（诺珥）｜上限：固定部分全角 12，最多 2 行
-        upgrade: '…Bấm 「Nâng cấp」 nhé.',
+        upgrade: 'Bấm 「Nâng cấp」.',
         // 用途：「确认升级」一环（诺珥）｜上限：固定部分全角 12，最多 2 行
-        confirmUpgrade: 'Ừm, 「Xác nhận nâng cấp」 nhé.',
+        confirmUpgrade: 'Ừm, 「Xác nhận nâng cấp」.',
         // 用途：矿业安排开采成功且目标矿洞已开批的收尾句（诺珥），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
-        doneAssign: '…Bắt đầu rồi. Sau {time} sẽ có 「{item}」.',
+        doneAssign: '…Mỏ chạy rồi. Sau {time}, 「{item}」 vào Kho.',
         // 用途：矿业安排开采成功但目标矿洞未开批（材料不足等待）的收尾句（诺珥）｜上限：全角 22，最多 4 行
         doneAssignWait: '…Chọn quặng rồi, chờ khai thác nhé.',
         // 用途：单独购买矿洞任务「确认放置」成功后的收尾句（诺珥）｜上限：全角 22，最多 4 行
         doneBuy: '…Có mỏ rồi. Chọn quặng nhé.',
         // 用途：矿洞「确认升级」成功后的收尾句（诺珥）｜上限：全角 22，最多 4 行
-        doneUpgrade: '…Nâng rồi. Mỗi mẻ được thêm quặng.',
+        doneUpgrade: 'Mỏ lên cấp rồi. Mỗi mẻ thêm quặng.',
       },
       male: {
         // 用途：地图段矿洞建筑旁小气泡（赛穆），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
-        building: 'Bấm {building} vào trong nhé.',
+        building: 'Bấm {building} để vào.',
         // 用途：矿洞页点开空矿洞一环（赛穆）｜上限：固定部分全角 12，最多 2 行
-        open: 'Mở ra kiểm tra trước nhé.',
+        open: 'Kiểm tra mỏ trước.',
         // 用途：安排按钮一环（赛穆），{action} 为该按钮文字｜上限：固定部分全角 12，代入后最多 2 行
-        assign: 'Bấm 「{action}」 ở đây nhé.',
+        assign: 'Bấm 「{action}」.',
         // 用途：选择弹窗「全部」筛选一环（赛穆）｜上限：固定部分全角 12，最多 2 行
-        filterAll: 'Chuyển sang 「Tất cả」 trước nhé.',
+        filterAll: 'Chuyển sang 「Tất cả」.',
         // 用途：目标矿种一环（赛穆），{item} 为品项名｜上限：固定部分全角 12，代入后最多 2 行
-        choice: 'Cứ chọn 「{item}」 nhé.',
+        choice: 'Bạn chọn 「{item}」 nhé.',
         // 用途：改动排产确认窗「改吧」一环（赛穆）｜上限：固定部分全角 12，最多 2 行
-        confirmPlan: 'Xem kỹ rồi bấm 「Đổi」 nhé.',
+        confirmPlan: 'Xem kỹ rồi bấm 「Đổi」.',
         // 用途：购买矿洞按钮一环（赛穆），{buy} 为购买按钮文字｜上限：固定部分全角 12，代入后最多 2 行
-        buy: 'Bấm 「{buy}」 đi nhé.',
+        buy: 'Bấm 「{buy}」.',
         // 用途：「选择位置」一环（赛穆）｜上限：固定部分全角 12，最多 2 行
-        pick: 'Rồi bấm 「Chọn chỗ」 nhé.',
+        pick: 'Sau đó bấm 「Chọn chỗ」.',
         // 用途：「确认放置」一环（赛穆）｜上限：固定部分全角 12，最多 2 行
         place: 'Xem kỹ rồi bấm 「Đặt」.',
         // 用途：「升级」一环（赛穆）｜上限：固定部分全角 12，最多 2 行
-        upgrade: 'Bấm 「Nâng cấp」 đi nhé.',
+        upgrade: 'Bấm 「Nâng cấp」.',
         // 用途：「确认升级」一环（赛穆）｜上限：固定部分全角 12，最多 2 行
-        confirmUpgrade: 'Ổn rồi, 「Xác nhận nâng cấp」.',
+        confirmUpgrade: 'Bấm 「Xác nhận nâng cấp」.',
         // 用途：矿业安排开采成功且目标矿洞已开批的收尾句（赛穆），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
-        doneAssign: 'Đang khai thác 「{item}」. Sau {time} sẽ vào Kho.',
+        doneAssign: 'Ta khai thác 「{item}」 rồi. Sau {time} quặng vào Kho.',
         // 用途：矿业安排开采成功但目标矿洞未开批（材料不足等待）的收尾句（赛穆）｜上限：全角 22，最多 4 行
         doneAssignWait: 'Chọn quặng rồi, chuẩn bị khai thác nhé.',
         // 用途：单独购买矿洞任务「确认放置」成功后的收尾句（赛穆）｜上限：全角 22，最多 4 行
         doneBuy: 'Có mỏ rồi. Chọn quặng trước khi xuống.',
         // 用途：矿洞「确认升级」成功后的收尾句（赛穆）｜上限：全角 22，最多 4 行
-        doneUpgrade: 'Nâng xong. Mỗi mẻ được thêm quặng.',
+        doneUpgrade: 'Mỏ lên cấp, mỗi mẻ thêm quặng.',
       },
     },
     orders: {
@@ -707,51 +707,51 @@ export default {
         // 用途：订单卡「立即交付」一环（茜梨）｜上限：固定部分全角 12，最多 2 行
         deliverNow: 'Đủ rồi, 「Giao ngay」 đi!',
         // 用途：订单卡「交付」一环（茜梨）｜上限：固定部分全角 12，最多 2 行
-        deliver: 'Đủ hàng rồi, 「Giao hàng」 mau!',
+        deliver: 'Đủ rồi! 「Giao hàng」 mau!',
         // 用途：订单卡「接受」一环（茜梨）｜上限：固定部分全角 12，最多 2 行
-        accept: '「Nhận đơn」 đi, đừng ngẩn ra!',
+        accept: 'Mau bấm 「Nhận đơn」!',
         // 用途：订单「接受」成功后的收尾句（茜梨）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
-        doneAccept: 'Nhận rồi đấy! Gom đủ hàng nhớ mang giao ngay, đừng bắt tôi chờ dài cổ nha!',
+        doneAccept: 'Bạn nhận đơn nhanh đấy! Đủ hàng nhớ giao!',
         // 用途：订单「立即交付」或「交付」成功后的收尾句（茜梨）｜上限：全角 22，最多 4 行
-        doneDeliver: 'Giao xong rồi đấy! Hứ, lần này gọn ghê, cầm chắc tiền thưởng đi nhé.',
+        doneDeliver: 'Đơn giao nhanh đấy! Tiền đã về rồi.',
       },
       male: {
         // 用途：地图段订单中心建筑旁小气泡（奥林），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
-        building: 'Bấm {building} là được nhé.',
+        building: 'Bấm {building} nhé.',
         // 用途：目标订单卡（打开订单详情）一环（奥林）｜上限：固定部分全角 12，最多 2 行
         openOrder: 'Ta mở đơn này trước nha.',
         // 用途：订单卡「立即交付」一环（奥林）｜上限：固定部分全角 12，最多 2 行
-        deliverNow: 'Đủ hàng rồi, 「Giao ngay」 nhé.',
+        deliverNow: 'Đủ hàng, 「Giao ngay」.',
         // 用途：订单卡「交付」一环（奥林）｜上限：固定部分全角 12，最多 2 行
-        deliver: 'Đủ rồi, bấm 「Giao hàng」 nhé.',
+        deliver: 'Bấm 「Giao hàng」 nhé.',
         // 用途：订单卡「接受」一环（奥林）｜上限：固定部分全角 12，最多 2 行
-        accept: '「Nhận đơn」 trước, đừng vội nha.',
+        accept: 'Bạn bấm 「Nhận đơn」.',
         // 用途：订单「接受」成功后的收尾句（奥林）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
-        doneAccept: 'Nhận gọn rồi, bạn yên tâm nhé! Đủ hàng hẵng sang giao, tôi giữ đơn cho.',
+        doneAccept: 'Bạn nhận đơn rồi. Đủ hàng hãy tới giao.',
         // 用途：订单「立即交付」或「交付」成功后的收尾句（奥林）｜上限：全角 22，最多 4 行
-        doneDeliver: 'Giao trọn vẹn rồi, giữ đúng hẹn thật nhẹ lòng! Tiền thưởng đã về đủ nhé.',
+        doneDeliver: 'Bạn giao đúng hẹn. Tiền đã về rồi.',
       },
     },
     tasks: {
       female: {
         // 用途：时空胶囊课地图段目标生产建筑旁小气泡（露斐），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
-        building: 'Bấm {building} vào xem nha.',
+        building: 'Bấm {building} xem nào.',
         // 用途：生产页页脚「加速」一环（露斐）｜上限：固定部分全角 12，最多 2 行
-        accelerate: 'Bấm 「Tăng tốc」 bên dưới nha.',
+        accelerate: 'Bấm 「Tăng tốc」 bên dưới.',
         // 用途：加速弹窗「加速」确认一环（露斐）｜上限：固定部分全角 12，最多 2 行
-        confirmAccelerate: 'Bấm 「Tăng tốc」 là tua ngay.',
+        confirmAccelerate: 'Bấm 「Tăng tốc」 lần nữa.',
         // 用途：胶囊加速弹窗「加速」成功后的收尾句（露斐）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
-        doneAccelerate: 'Xong rồi! Cả nhóm dây chuyền cùng tăng tốc!',
+        doneAccelerate: 'Đúng rồi! Viên nang tua nhanh cả nhóm!',
       },
       male: {
         // 用途：时空胶囊课地图段目标生产建筑旁小气泡（维诺），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
-        building: 'Ta bấm {building} trước nhé.',
+        building: 'Ta bấm {building} trước.',
         // 用途：生产页页脚「加速」一环（维诺）｜上限：固定部分全角 12，最多 2 行
-        accelerate: 'Bấm 「Tăng tốc」 ở thanh dưới nhé.',
+        accelerate: 'Bấm 「Tăng tốc」 ở dưới.',
         // 用途：加速弹窗「加速」确认一环（维诺）｜上限：固定部分全角 12，最多 2 行
-        confirmAccelerate: 'Ừm, bấm 「Tăng tốc」 là xong.',
+        confirmAccelerate: 'Bấm 「Tăng tốc」 để tua.',
         // 用途：胶囊加速弹窗「加速」成功后的收尾句（维诺）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
-        doneAccelerate: 'Xong rồi. Cả nhóm dây chuyền đã tăng tốc.',
+        doneAccelerate: 'Viên nang đã tua nhanh cả nhóm rồi.',
       },
     },
     merchant: {
@@ -759,177 +759,177 @@ export default {
         // 用途：地图段行脚商建筑旁小气泡（赛琳），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
         building: 'Bấm {building} tìm tôi nha!',
         // 用途：行脚商「远征」页签一环（赛琳）｜上限：固定部分全角 12，最多 2 行
-        tabExpedition: 'Mở 「Viễn hành」 ngó thử đi!',
+        tabExpedition: 'Mở mục 「Viễn hành」!',
         // 用途：「近郊集市」路线一环（赛琳）｜上限：固定部分全角 12，最多 2 行
-        route: 'Chọn ngay 「Chợ ngoại ô」 đi!',
+        route: 'Chọn 「Chợ ngoại ô」!',
         // 用途：「一键装货」一环（赛琳）｜上限：固定部分全角 12，最多 2 行
-        autoLoad: '「Xếp tự động」, nhàn tênh!',
+        autoLoad: 'Bấm 「Xếp tự động」!',
         // 用途：「出发」一环（赛琳）｜上限：固定部分全角 12，最多 2 行
-        start: 'Xếp xong rồi, 「Khởi hành」 nào!',
+        start: 'Bấm 「Khởi hành」 nào!',
         // 用途：出发确认弹窗确认按钮一环（赛琳）｜上限：固定部分全角 12，最多 2 行
         startConfirm: 'Bấm 「Xác nhận」, đi thôi!',
         // 用途：「领取奖励」一环（赛琳）｜上限：固定部分全角 12，最多 2 行
         claim: 'Mau bấm 「Nhận thưởng」 đi!',
         // 用途：行脚商「卖出」页签一环（赛琳）｜上限：固定部分全角 12，最多 2 行
-        tabSell: 'Sang mục 「Bán」 bên này nha!',
+        tabSell: 'Qua mục 「Bán」!',
         // 用途：卖出数量进度条一环（赛琳）｜上限：固定部分全角 12，最多 2 行
-        amount: 'Kéo thử chọn số lượng đi!',
+        amount: 'Kéo chọn số lượng!',
         // 用途：求购品「选择数量」一环（赛琳）｜上限：固定部分全角 12，最多 2 行
-        chooseAmount: 'Bấm 「Chọn số lượng」 xem nào!',
+        chooseAmount: 'Bấm 「Chọn số lượng」!',
         // 用途：「确认卖出」一环（赛琳）｜上限：固定部分全角 12，最多 2 行
-        confirmSell: '「Xác nhận bán」, sướng tay!',
+        confirmSell: 'Ưng giá thì bấm đây!',
         // 用途：远征出发确认成功后的收尾句（赛琳），{time} 商队剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
-        doneStart: 'Đi rồi! Sau {time} về, nhớ nhận tiền nhé!',
+        doneStart: 'Đoàn đi rồi! {time} nữa về, bạn nhớ lấy tiền!',
         // 用途：远征「领取奖励」成功后的收尾句（赛琳）｜上限：全角 22，最多 4 行
         doneClaim: 'Ha ha, có tiền rồi! Đáng công đi chứ?',
         // 用途：行脚商「确认卖出」成功后的收尾句（赛琳）｜上限：全角 22，最多 4 行
-        doneSell: 'Chốt đơn luôn! Giá sòng phẳng hết chỗ chê, lần sau có hàng lại ghé tôi nha!',
+        doneSell: 'Tôi mua rồi! Vàng về tay bạn rồi!',
       },
       male: {
         // 用途：地图段行脚商建筑旁小气泡（洛缇），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
-        building: 'Bấm {building}, tôi chờ ở đây.',
+        building: 'Bấm {building}, tôi đợi đây.',
         // 用途：行脚商「远征」页签一环（洛缇）｜上限：固定部分全角 12，最多 2 行
-        tabExpedition: 'Mở qua 「Viễn hành」 trước nhé.',
+        tabExpedition: 'Mở 「Viễn hành」 trước.',
         // 用途：「近郊集市」路线一环（洛缇）｜上限：固定部分全角 12，最多 2 行
-        route: 'Chạy 「Chợ ngoại ô」 trước đi.',
+        route: 'Chọn 「Chợ ngoại ô」 nhé.',
         // 用途：「一键装货」一环（洛缇）｜上限：固定部分全角 12，最多 2 行
-        autoLoad: '「Xếp tự động」, để tôi lo.',
+        autoLoad: 'Bấm 「Xếp tự động」.',
         // 用途：「出发」一环（洛缇）｜上限：固定部分全角 12，最多 2 行
-        start: 'Đủ cả rồi, 「Khởi hành」 thôi.',
+        start: 'Đủ rồi, 「Khởi hành」!',
         // 用途：出发确认弹窗确认按钮一环（洛缇）｜上限：固定部分全角 12，最多 2 行
         startConfirm: 'Bấm 「Xác nhận」 là đi.',
         // 用途：「领取奖励」一环（洛缇）｜上限：固定部分全角 12，最多 2 行
-        claim: '「Nhận thưởng」 đi đếm tiền nào!',
+        claim: 'Bấm 「Nhận thưởng」.',
         // 用途：行脚商「卖出」页签一环（洛缇）｜上限：固定部分全角 12，最多 2 行
         tabSell: 'Lật sang bên 「Bán」 nhé.',
         // 用途：卖出数量进度条一环（洛缇）｜上限：固定部分全角 12，最多 2 行
-        amount: 'Thong thả kéo chọn số lượng nhé.',
+        amount: 'Cứ kéo chọn số lượng.',
         // 用途：求购品「选择数量」一环（洛缇）｜上限：固定部分全角 12，最多 2 行
-        chooseAmount: 'Bấm 「Chọn số lượng」 xem sao.',
+        chooseAmount: 'Bấm 「Chọn số lượng」.',
         // 用途：「确认卖出」一环（洛缇）｜上限：固定部分全角 12，最多 2 行
-        confirmSell: '「Xác nhận bán」, chốt kèo!',
+        confirmSell: 'Giá ổn thì bấm đây.',
         // 用途：远征出发确认成功后的收尾句（洛缇），{time} 商队剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
-        doneStart: 'Xe đi rồi! Sau {time} về, nhớ nhận tiền.',
+        doneStart: 'Đoàn đi rồi, {time} nữa về. Bạn nhớ lấy tiền.',
         // 用途：远征「领取奖励」成功后的收尾句（洛缇）｜上限：全角 22，最多 4 行
         doneClaim: 'Tiền về rồi! Đếm xem kiếm được bao nhiêu.',
         // 用途：行脚商「确认卖出」成功后的收尾句（洛缇）｜上限：全角 22，最多 4 行
-        doneSell: 'Haha, chốt kèo ngon lành! Buôn bán với bạn dễ chịu thật, lần sau ghé nữa nhé.',
+        doneSell: 'Tôi nhận hàng rồi, bạn đếm vàng đi.',
       },
     },
     warehouse: {
       female: {
         // 用途：地图段仓库建筑旁小气泡（薇珀），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
-        building: 'Bấm {building} vào đây nha.',
+        building: 'Bấm {building} để vào.',
         // 用途：仓库「市场行情」一环（薇珀）｜上限：固定部分全角 12，最多 2 行
-        market: 'Liếc qua 「Giá thị trường」 nào.',
+        market: 'Xem 「Giá thị trường」.',
         // 用途：行情弹窗关闭按钮一环（薇珀）｜上限：固定部分全角 12，最多 2 行
-        closeMarket: 'Rõ cả rồi thì đóng lại đi.',
+        closeMarket: 'Xem xong thì đóng lại.',
         // 用途：行情弹窗「涨价」页签一环（薇珀）｜上限：固定部分全角 12，最多 2 行
-        tabRising: 'Qua mục 「Tăng giá」 đi nha.',
+        tabRising: 'Qua mục 「Tăng giá」.',
         // 用途：行情弹窗今日涨价板目标物品卡片一环（薇珀），{item} 为物品名｜上限：固定部分全角 12，代入后最多 2 行
         marketItem: 'Bấm 「{item}」 xem thử đi.',
         // 用途：仓库「全部」筛选一环（薇珀）｜上限：固定部分全角 12，最多 2 行
-        filterAll: 'Sang mục 「Tất cả」 bên này nha.',
+        filterAll: 'Sang 「Tất cả」 nào.',
         // 用途：目标物品「出售」一环（薇珀）｜上限：固定部分全角 12，最多 2 行
-        sell: 'Đúng nó rồi, bấm 「Bán」 đi!',
+        sell: 'Đúng rồi, bấm 「Bán」!',
         // 用途：出售弹窗数量进度条一环（薇珀）｜上限：固定部分全角 12，最多 2 行
-        amount: 'Chọn thử xem bán mấy món nha.',
+        amount: 'Chọn số lượng bán.',
         // 用途：「确认出售」一环（薇珀）｜上限：固定部分全角 12，最多 2 行
-        confirmSale: '「Xác nhận bán」, tách, vào sổ!',
+        confirmSale: 'Bấm 「Xác nhận bán」!',
         // 用途：仓库物品「详情」一环（薇珀）｜上限：固定部分全角 12，最多 2 行
-        detail: 'Mở 「Chi tiết」 ngó thử trước đi.',
+        detail: 'Mở 「Chi tiết」 trước.',
         // 用途：物品详情「留存数量」一环（薇珀）｜上限：固定部分全角 12，最多 2 行
-        reserve: 'Đặt 「Lượng giữ lại」 ở đây nha.',
+        reserve: 'Đặt 「Lượng giữ lại」.',
         // 用途：仓库「确认出售」（含行情出售）成功后的收尾句（薇珀）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
-        doneSale: 'Khá lắm, bán chuẩn đét! Sổ tôi ghi xong rồi, vàng cũng về túi luôn đấy.',
+        doneSale: 'Bạn bán khéo đấy! Vàng về rồi!',
         // 用途：点开「留存数量」后在留存面板上方说的收尾句（薇珀）｜上限：全角 22，最多 4 行
-        doneReserve: 'Nhập số giữ rồi 「Lưu」 để xưởng chừa lại!',
+        doneReserve: 'Đúng ô rồi! Nhập số giữ rồi bấm 「Lưu」.',
       },
       male: {
         // 用途：地图段仓库建筑旁小气泡（米昂），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
-        building: 'Phiền bạn bấm {building} vào nhé.',
+        building: 'Bạn bấm {building} nhé.',
         // 用途：仓库「市场行情」一环（米昂）｜上限：固定部分全角 12，最多 2 行
-        market: 'Xem qua 「Giá thị trường」 trước nhé.',
+        market: 'Xem 「Giá thị trường」.',
         // 用途：行情弹窗关闭按钮一环（米昂）｜上限：固定部分全角 12，最多 2 行
-        closeMarket: 'Xem xong thì đóng lại là được.',
+        closeMarket: 'Xem xong thì đóng lại.',
         // 用途：行情弹窗「涨价」页签一环（米昂）｜上限：固定部分全角 12，最多 2 行
-        tabRising: 'Xem trang 「Tăng giá」 trước nhé.',
+        tabRising: 'Mở mục 「Tăng giá」.',
         // 用途：行情弹窗今日涨价板目标物品卡片一环（米昂），{item} 为物品名｜上限：固定部分全角 12，代入后最多 2 行
         marketItem: 'Bấm thẻ 「{item}」 này nhé.',
         // 用途：仓库「全部」筛选一环（米昂）｜上限：固定部分全角 12，最多 2 行
-        filterAll: 'Ừm, chuyển sang 「Tất cả」 nhé.',
+        filterAll: 'Ừm, về 「Tất cả」 nhé.',
         // 用途：目标物品「出售」一环（米昂）｜上限：固定部分全角 12，最多 2 行
-        sell: 'Món này đấy, bấm 「Bán」 nhé.',
+        sell: 'Đúng món rồi, bấm 「Bán」.',
         // 用途：出售弹窗数量进度条一环（米昂）｜上限：固定部分全角 12，最多 2 行
-        amount: 'Chọn số lượng ở đây là được.',
+        amount: 'Chọn số lượng ở đây.',
         // 用途：「确认出售」一环（米昂）｜上限：固定部分全角 12，最多 2 行
-        confirmSale: 'Bấm 「Xác nhận bán」 là xong nha.',
+        confirmSale: 'Bấm 「Xác nhận bán」.',
         // 用途：仓库物品「详情」一环（米昂）｜上限：固定部分全角 12，最多 2 行
-        detail: 'Phiền bạn mở 「Chi tiết」 trước nhé.',
+        detail: 'Bạn mở 「Chi tiết」 nhé.',
         // 用途：物品详情「留存数量」一环（米昂）｜上限：固定部分全角 12，最多 2 行
-        reserve: 'Bấm đây đặt 「Lượng giữ lại」 nhé.',
+        reserve: 'Bấm 「Lượng giữ lại」.',
         // 用途：仓库「确认出售」（含行情出售）成功后的收尾句（米昂）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
-        doneSale: 'Ừm, bán xong xuôi rồi đấy! Vàng đã về đủ cả rồi, bạn cứ yên tâm nha.',
+        doneSale: 'Bán xong rồi, bạn đã nhận đủ vàng.',
         // 用途：点开「留存数量」后在留存面板上方说的收尾句（米昂）｜上限：全角 22，最多 4 行
-        doneReserve: 'Nhập số trên 0 rồi 「Lưu」, xưởng sẽ chừa lại.',
+        doneReserve: 'Ô mở rồi. Nhập số dương rồi bấm 「Lưu」.',
       },
     },
     research: {
       female: {
         // 用途：地图段研发楼建筑旁小气泡（芙缇），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
-        building: 'Mau bấm {building} vào nha!',
+        building: 'Mau bấm {building}!',
         // 用途：研究页「研究」页签一环（芙缇）｜上限：固定部分全角 12，最多 2 行
-        tabResearch: 'Mau sang 「Nghiên cứu」 đi!',
+        tabResearch: 'Qua 「Nghiên cứu」!',
         // 用途：研究页「研究一次」按钮一环（芙缇）｜上限：固定部分全角 12，最多 2 行
-        drawOne: 'Mau bấm 「Nghiên cứu 1 lần」 nha!',
+        drawOne: 'Bấm 「Nghiên cứu 1 lần」!',
         // 用途：研究页「经营改良」页签一环（芙缇）｜上限：固定部分全角 12，最多 2 行
-        tabTech: 'Chuyển sang 「Cải tiến」 nhé!',
+        tabTech: 'Qua 「Cải tiến」 nào!',
         // 用途：研究树工具栏「可升级」一环（芙缇）｜上限：固定部分全角 12，最多 2 行
-        filterReady: 'Tích 「Nâng được」 cho gọn nha!',
+        filterReady: 'Tích 「Nâng được」!',
         // 用途：「代管时长」节点一环（芙缇）｜上限：固定部分全角 12，最多 2 行
-        node: 'Thử 「Thời gian trông nom」 trước nha!',
+        node: '「Thời gian trông nom」!',
         // 用途：经营改良确认窗「确认升级」一环（芙缇）｜上限：固定部分全角 12，最多 2 行
         confirmTech: 'Bấm 「Xác nhận nâng cấp」!',
         // 用途：经营改良「确认升级」成功后的收尾句（芙缇）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
-        doneTech: 'Trông lâu hơn! Thưởng thêm 15 điểm NC cao cấp!',
+        doneTech: 'Trông lâu hơn! Thưởng 15 điểm NC cao cấp!',
         // 用途：「研究一次」成功且抽取结果弹窗关闭后的收尾句（芙缇）｜上限：全角 22，最多 4 行
-        doneDraw: 'Oa, có kết quả rồi kìa! Gom đủ điểm NC tụi mình lại rút tiếp nha!',
+        doneDraw: 'Có kết quả rồi! Đủ điểm ta lại thử!',
       },
       male: {
         // 用途：地图段研发楼建筑旁小气泡（伊珞），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
-        building: 'Bấm {building} vào xem nào.',
+        building: 'Bấm {building} vào xem.',
         // 用途：研究页「研究」页签一环（伊珞）｜上限：固定部分全角 12，最多 2 行
-        tabResearch: 'Lật sang 「Nghiên cứu」 trước nhé.',
+        tabResearch: 'Qua 「Nghiên cứu」 trước.',
         // 用途：研究页「研究一次」按钮一环（伊珞）｜上限：固定部分全角 12，最多 2 行
-        drawOne: 'Ừm, bấm 「Nghiên cứu 1 lần」 nhé.',
+        drawOne: 'Bấm 「Nghiên cứu 1 lần」.',
         // 用途：研究页「经营改良」页签一环（伊珞）｜上限：固定部分全角 12，最多 2 行
-        tabTech: 'Lật sang bên 「Cải tiến」 nhé.',
+        tabTech: 'Ta mở 「Cải tiến」.',
         // 用途：研究树工具栏「可升级」一环（伊珞）｜上限：固定部分全角 12，最多 2 行
-        filterReady: 'Tích 「Nâng được」 lọc bớt đi.',
+        filterReady: 'Tích 「Nâng được」.',
         // 用途：「代管时长」节点一环（伊珞）｜上限：固定部分全角 12，最多 2 行
-        node: 'Ta xem 「Thời gian trông nom」 trước.',
+        node: '「Thời gian trông nom」.',
         // 用途：经营改良确认窗「确认升级」一环（伊珞）｜上限：固定部分全角 12，最多 2 行
         confirmTech: '「Xác nhận nâng cấp」 nhé.',
         // 用途：经营改良「确认升级」成功后的收尾句（伊珞）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
-        doneTech: 'Trông lâu hơn. Có thêm 15 điểm NC cao cấp.',
+        doneTech: 'Trông lâu hơn, được 15 điểm NC cao cấp.',
         // 用途：「研究一次」成功且抽取结果弹窗关闭后的收尾句（伊珞）｜上限：全角 22，最多 4 行
-        doneDraw: 'Ừm, tôi ghi kết quả lại rồi đấy. Gom đủ điểm ta lại nghiên cứu tiếp nhé.',
+        doneDraw: 'Tôi ghi kết quả rồi. Đủ điểm ta làm tiếp.',
       },
     },
     estate: {
       female: {
         // 用途：地图段经营楼建筑旁小气泡（瑟菈），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
-        building: 'Mời bạn bấm {building} vào nhé.',
+        building: 'Mời bạn bấm {building}.',
         // 用途：经营页「出售庄园」入口一环（瑟菈）｜上限：固定部分全角 12，最多 2 行
-        sellFarmEntry: 'Bấm 「Bán trang trại」 xem thử nhé.',
+        sellFarmEntry: 'Mở 「Bán trang trại」 nhé.',
         // 用途：点开「出售庄园」入口后在出售庄园页上说的收尾句（瑟菈）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
         doneSellFarmEntry: 'Giá dự kiến đây. Xem kỹ rồi hãy quyết nhé.',
       },
       male: {
         // 用途：地图段经营楼建筑旁小气泡（斐洛），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
-        building: 'Bấm {building}, đi nào!',
+        building: 'Bấm {building} xem nào!',
         // 用途：经营页「出售庄园」入口一环（斐洛）｜上限：固定部分全角 12，最多 2 行
-        sellFarmEntry: 'Bấm 「Bán trang trại」 ngó thử đi!',
+        sellFarmEntry: 'Mở 「Bán trang trại」!',
         // 用途：点开「出售庄园」入口后在出售庄园页上说的收尾句（斐洛）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
         doneSellFarmEntry: 'Có giá rồi! Xem vòng sau giữ gì rồi tính!',
       },

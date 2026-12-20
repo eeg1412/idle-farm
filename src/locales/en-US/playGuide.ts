@@ -61,13 +61,13 @@ export default {
   talk: {
     field: {
       // 用途：农业课询问句（农田女管理员莉芙）｜上限：全角 24；每行全角 17／半角 32，最多 4 行
-      female: { ask: "Bare soil… Shall we plant our first crop?",
+      female: { ask: "This field’s bare. Shall we plant it?",
         // 用途：农业课引导句（莉芙）｜上限：全角 24
-        lead: "Let’s go to the Field. I’m right here." },
+        lead: "Let’s pick seeds together at the Field." },
       // 用途：农业课询问句（农田男管理员芮可）｜上限：全角 24
-      male: { ask: "Good soil going spare! Want a sowing tip?",
+      male: { ask: "Why waste good land? Want to learn to sow?",
         // 用途：农业课引导句（芮可）｜上限：全角 24
-        lead: "Come on, let’s look at the Field." },
+        lead: "Let’s see what to grow at the Field." },
       // 用途：农业课询问句（夜班机器人）｜上限：全角 24
       robot: { ask: "Idle field detected. Load sowing guide?",
         // 用途：农业课引导句（夜班机器人）｜上限：全角 24
@@ -75,13 +75,13 @@ export default {
     },
     processing: {
       // 用途：料坊课询问句（料坊女管理员芮塔）｜上限：全角 24
-      female: { ask: "Free slot, stock ready! Want a hand?",
+      female: { ask: "We have supplies and a free slot! Ready?",
         // 用途：料坊课引导句（芮塔）｜上限：全角 24
-        lead: "Quick, to the Materials Workshop!" },
+        lead: "Follow me to the Materials Workshop!" },
       // 用途：料坊课询问句（料坊男管理员柯斐）｜上限：全角 24
-      male: { ask: "Supplies ready. Shall we make a batch?",
+      male: { ask: "We’ve got supplies. Shall we start a batch?",
         // 用途：料坊课引导句（柯斐）｜上限：全角 24
-        lead: "Join me at the Materials Workshop." },
+        lead: "I’ll guide you at the Materials Workshop." },
       // 用途：料坊课询问句（夜班机器人）｜上限：全角 24
       robot: { ask: "Materials Slot ready. Load startup guide?",
         // 用途：料坊课引导句（夜班机器人）｜上限：全角 24
@@ -93,9 +93,9 @@ export default {
         // 用途：研究课引导句（芙缇）｜上限：全角 24
         lead: "Let’s see what 「Research」 turns up!" },
       // 用途：研究课询问句（研发男管理员伊珞）｜上限：全角 24
-      male: { ask: "Enough Research Points. Shall we try?",
+      male: { ask: "Enough Research Points! Shall I show you?",
         // 用途：研究课引导句（伊珞）｜上限：全角 24
-        lead: "Come see the results in 「Research」." },
+        lead: "Let’s try a draw in 「Research」 and see." },
       // 用途：研究课询问句（夜班机器人）｜上限：全角 24
       robot: { ask: "100 Research Points. Load research guide?",
         // 用途：研究课引导句（夜班机器人）｜上限：全角 24
@@ -109,7 +109,7 @@ export default {
       // 用途：工房课询问句（工房男管理员诺铎）｜上限：全角 24
       male: { ask: "Stock’s ready! Want a lesson in my craft?",
         // 用途：工房课引导句（诺铎）｜上限：全角 24
-        lead: "Step into the Workshop. Watch closely!" },
+        lead: "I’ll show you recipes at the Workshop!" },
       // 用途：工房课询问句（夜班机器人）｜上限：全角 24
       robot: { ask: "Workshop Slot ready. Load startup guide?",
         // 用途：工房课引导句（夜班机器人）｜上限：全角 24
@@ -117,13 +117,13 @@ export default {
     },
     ordersAccept: {
       // 用途：订单课询问句，目标为「接受」（订单女管理员茜梨）｜上限：全角 24
-      female: { ask: "New order! Need me to show you how?",
+      female: { ask: "A new order! Need help accepting it?",
         // 用途：订单课引导句，目标为「接受」（茜梨）｜上限：全角 24
         lead: "Hmph, keep up! The Order Center’s here." },
       // 用途：订单课询问句，目标为「接受」（订单男管理员奥林）｜上限：全角 24
-      male: { ask: "A new order. Shall we look together?",
+      male: { ask: "A new order’s in. Shall we take it?",
         // 用途：订单课引导句，目标为「接受」（奥林）｜上限：全角 24
-        lead: "Right this way to the Order Center." },
+        lead: "Let’s read it over at the Order Center." },
       // 用途：订单课询问句，目标为「接受」（夜班机器人）｜上限：全角 24
       robot: { ask: "New order. Load acceptance guide?",
         // 用途：订单课引导句，目标为「接受」（夜班机器人）｜上限：全角 24
@@ -131,11 +131,11 @@ export default {
     },
     ordersDeliver: {
       // 用途：订单课询问句，目标为「立即交付」或「交付」（茜梨）｜上限：全角 24
-      female: { ask: "Stock’s ready! Need help delivering?",
+      female: { ask: "I checked twice! Want help delivering?",
         // 用途：订单课引导句，目标为交付（茜梨）｜上限：全角 24
-        lead: "Come on! The Order Center’s right here!" },
+        lead: "To the Order Center! Don’t keep them waiting!" },
       // 用途：订单课询问句，目标为「立即交付」或「交付」（奥林）｜上限：全角 24
-      male: { ask: "All stocked. Shall we deliver together?",
+      male: { ask: "We’ve got it all. Shall we deliver?",
         // 用途：订单课引导句，目标为交付（奥林）｜上限：全角 24
         lead: "Let’s double-check at the Order Center." },
       // 用途：订单课询问句，目标为交付（夜班机器人）｜上限：全角 24
@@ -145,13 +145,13 @@ export default {
     },
     upgrade: {
       // 用途：升级课询问句（莉芙）｜上限：全角 24
-      female: { ask: "Enough Coins! Shall we upgrade a field?",
+      female: { ask: "We can afford a field upgrade. Try it?",
         // 用途：升级课引导句（莉芙）｜上限：全角 24
-        lead: "Let’s pick a plot in the Field." },
+        lead: "Let’s find a plot to upgrade at the Field." },
       // 用途：升级课询问句（芮可）｜上限：全角 24
-      male: { ask: "More per harvest! Want to see how?",
+      male: { ask: "Want to upgrade a field for a bigger crop?",
         // 用途：升级课引导句（芮可）｜上限：全角 24
-        lead: "Come to the Field. It’s worth a look!" },
+        lead: "Let’s check costs over at the Field." },
       // 用途：升级课询问句（夜班机器人）｜上限：全角 24
       robot: { ask: "Coins sufficient. Load field upgrade guide?",
         // 用途：升级课引导句（夜班机器人）｜上限：全角 24
@@ -159,13 +159,13 @@ export default {
     },
     livestock: {
       // 用途：畜牧课询问句（畜牧女管理员米绒）｜上限：全角 24
-      female: { ask: "Ooh, animals! Want help raising some?",
+      female: { ask: "Ooh, animals! Can I help pick our first?",
         // 用途：畜牧课引导句（米绒）｜上限：全角 24
-        lead: "Hehe, hurry over to Livestock!" },
+        lead: "Hurry to Livestock! Let’s make a home!" },
       // 用途：畜牧课询问句（畜牧男管理员塔珀）｜上限：全角 24
-      male: { ask: "Ready to try raising a breed together?",
+      male: { ask: "Want to pick a breed with me?",
         // 用途：畜牧课引导句（塔珀）｜上限：全角 24
-        lead: "Take it easy—follow me over to Livestock." },
+        lead: "Follow me to Livestock. We’ll take our time." },
       // 用途：畜牧课询问句（夜班机器人）｜上限：全角 24
       robot: { ask: "Livestock available. Load care guide?",
         // 用途：畜牧课引导句（夜班机器人）｜上限：全角 24
@@ -173,13 +173,13 @@ export default {
     },
     fish: {
       // 用途：渔业课询问句（渔场女管理员缇澜）｜上限：全角 24
-      female: { ask: "We can raise fish! Want me on your team?",
+      female: { ask: "Want me to show you how to raise fish?",
         // 用途：渔业课引导句（缇澜）｜上限：全角 24
         lead: "Let’s go—race you to the Fishery!" },
       // 用途：渔业课询问句（渔场男管理员泊恩）｜上限：全角 24
-      male: { ask: "Hey, want to try raising fish with me?",
+      male: { ask: "Hey, ready to run a pond of your own?",
         // 用途：渔业课引导句（泊恩）｜上限：全角 24
-        lead: "Come on, let’s chat down by the Fishery." },
+        lead: "I’ll share my tricks at the Fishery." },
       // 用途：渔业课询问句（夜班机器人）｜上限：全角 24
       robot: { ask: "Fishery available. Load fish farming guide?",
         // 用途：渔业课引导句（夜班机器人）｜上限：全角 24
@@ -187,13 +187,13 @@ export default {
     },
     mine: {
       // 用途：矿业课询问句（矿洞女管理员诺珥）｜上限：全角 24
-      female: { ask: "…Yeah, we can mine now. Want me to come along?",
+      female: { ask: "…We can mine now. Want some company?",
         // 用途：矿业课引导句（诺珥）｜上限：全角 24
-        lead: "…Over to the Mine. I’ll lead the way." },
+        lead: "…I’ll show you the way to the Mine." },
       // 用途：矿业课询问句（矿洞男管理员赛穆）｜上限：全角 24
-      male: { ask: "Ready to mine? Shall we pick an ore type?",
+      male: { ask: "We can mine now. Need help picking ore?",
         // 用途：矿业课引导句（赛穆）｜上限：全角 24
-        lead: "To the Mine. One step at a time." },
+        lead: "Let’s check the tunnels at the Mine first." },
       // 用途：矿业课询问句（夜班机器人）｜上限：全角 24
       robot: { ask: "Mining available. Load mining guide?",
         // 用途：矿业课引导句（夜班机器人）｜上限：全角 24
@@ -201,13 +201,13 @@ export default {
     },
     capsule: {
       // 用途：时空胶囊课询问句（任务女管理员露斐）｜上限：全角 24
-      female: { ask: "Want to try a boost with Time Capsules?",
+      female: { ask: "Want to speed up lines with Time Capsules?",
         // 用途：时空胶囊课引导句，{place} 为胶囊加速类别名（露斐）｜上限：固定部分全角 24 减类别名
-        lead: "Come on, let’s check out {place} first!" },
+        lead: "Let’s see what we can speed up in {place}!" },
       // 用途：时空胶囊课询问句（任务男管理员维诺）｜上限：全角 24
-      male: { ask: "Shall we try using Time Capsules?",
+      male: { ask: "Need a hand using your Time Capsules?",
         // 用途：时空胶囊课引导句，{place} 为胶囊加速类别名（维诺）｜上限：固定部分全角 24 减类别名
-        lead: "Let’s start at {place}." },
+        lead: "Let’s see how to speed things up in {place}." },
       // 用途：时空胶囊课询问句（夜班机器人）｜上限：全角 24
       robot: { ask: "100 Time Capsules. Load Fast Forward guide?",
         // 用途：时空胶囊课引导句，{place} 为胶囊加速类别名（夜班机器人）｜上限：固定部分全角 24 减类别名
@@ -221,7 +221,7 @@ export default {
       // 用途：远征课询问句，目标为出发（行脚商男管理员洛缇）｜上限：全角 24
       male: { ask: "Send some goods off to earn a few Coins?",
         // 用途：远征课引导句，目标为出发（洛缇）｜上限：全角 24
-        lead: "Come by my stall. We’ll pack there." },
+        lead: "Let’s load the cart by my stall." },
       // 用途：远征课询问句，目标为出发（夜班机器人）｜上限：全角 24
       robot: { ask: "Outskirts Market ready. Load route guide?",
         // 用途：远征课引导句，目标为出发（夜班机器人）｜上限：全角 24
@@ -231,11 +231,11 @@ export default {
       // 用途：远征课询问句，目标为领取（赛琳）｜上限：全角 24
       female: { ask: "Caravan’s back! Want help getting paid?",
         // 用途：远征课引导句，目标为领取（赛琳）｜上限：全角 24
-        lead: "Come grab your payout right here!" },
+        lead: "Your pay’s waiting at my stall!" },
       // 用途：远征课询问句，目标为领取（洛缇）｜上限：全角 24
-      male: { ask: "Caravan’s back. Shall we count our Coins?",
+      male: { ask: "Our caravan’s back. Shall we count Coins?",
         // 用途：远征课引导句，目标为领取（洛缇）｜上限：全角 24
-        lead: "Come on over—let’s count out those Coins." },
+        lead: "Let’s count the Coins at my stall." },
       // 用途：远征课询问句，目标为领取（夜班机器人）｜上限：全角 24
       robot: { ask: "Caravan returned. Load reward claim guide?",
         // 用途：远征课引导句，目标为领取（夜班机器人）｜上限：全角 24
@@ -243,13 +243,13 @@ export default {
     },
     merchantTrade: {
       // 用途：行脚商买卖课询问句（赛琳）｜上限：全角 24
-      female: { ask: "I’m buying! Want to see how to sell?",
+      female: { ask: "You’ve got what I’m buying! Wanna trade?",
         // 用途：行脚商买卖课引导句（赛琳）｜上限：全角 24
         lead: "Come by my stall for a straight quote!" },
       // 用途：行脚商买卖课询问句（洛缇）｜上限：全角 24
-      male: { ask: "Got what I need. Care to make a trade?",
+      male: { ask: "You’ve got what I need. Care to sell?",
         // 用途：行脚商买卖课引导句（洛缇）｜上限：全角 24
-        lead: "At my stall we’ll check price and count." },
+        lead: "We’ll check the price at my stall." },
       // 用途：行脚商买卖课询问句（夜班机器人）｜上限：全角 24
       robot: { ask: "Wanted goods in stock. Load selling guide?",
         // 用途：行脚商买卖课引导句（夜班机器人）｜上限：全角 24
@@ -257,13 +257,13 @@ export default {
     },
     market: {
       // 用途：市场行情课询问句（仓库女管理员薇珀）｜上限：全角 24
-      female: { ask: "Price up! Want to make a sale?",
+      female: { ask: "Prices are up! Want to sell some stock?",
         // 用途：市场行情课引导句（薇珀）｜上限：全角 24
         lead: "I’ll show you what’s up at the Warehouse!" },
       // 用途：市场行情课询问句（仓库男管理员米昂）｜上限：全角 24
       male: { ask: "Um… a price went up. Want help selling?",
         // 用途：市场行情课引导句（米昂）｜上限：全角 24
-        lead: "This way to the Warehouse, please." },
+        lead: "Come to the Warehouse. I know the spot." },
       // 用途：市场行情课询问句（夜班机器人）｜上限：全角 24
       robot: { ask: "Prices up on stock. Load market guide?",
         // 用途：市场行情课引导句（夜班机器人）｜上限：全角 24
@@ -275,7 +275,7 @@ export default {
         // 用途：经营改良课引导句（芙缇）｜上限：全角 24
         lead: "Come see 「Upgrades」 in 「Research」!" },
       // 用途：经营改良课询问句（研发男管理员伊珞）｜上限：全角 24
-      male: { ask: "Advanced Research Points! Check the boost?",
+      male: { ask: "Spend Advanced Research Points to upgrade?",
         // 用途：经营改良课引导句（伊珞）｜上限：全角 24
         lead: "Let’s check 「Upgrades」 in 「Research」." },
       // 用途：经营改良课询问句（夜班机器人）｜上限：全角 24
@@ -285,11 +285,11 @@ export default {
     },
     sellFarm: {
       // 用途：出售庄园课询问句（庄园女管理员瑟菈）｜上限：全角 24
-      female: { ask: "Check Advanced Research Points for a sale?",
+      female: { ask: "Check your offer in Advanced Research Points?",
         // 用途：出售庄园课引导句（瑟菈）｜上限：全角 24
         lead: "See this run’s offer in 「Management」." },
       // 用途：出售庄园课询问句（庄园男管理员斐洛）｜上限：全角 24
-      male: { ask: "See the Advanced Research Points for selling?",
+      male: { ask: "How many Advanced Research Points if we sell?",
         // 用途：出售庄园课引导句（斐洛）｜上限：全角 24
         lead: "Let’s plan our next run in 「Management」!" },
       // 用途：出售庄园课询问句（夜班机器人）｜上限：全角 24
@@ -315,7 +315,7 @@ export default {
         // 用途：选择网格中目标品项一环（莉芙），{item} 为品项名｜上限：固定部分全角 12，代入后最多 2 行
         choice: "Let’s plant 「{item}」.",
         // 用途：改动排产确认窗「改吧」一环（莉芙）｜上限：固定部分全角 12，最多 2 行
-        confirmPlan: "Sure? Tap 「Change It」.",
+        confirmPlan: "Ready? Tap 「Change It」.",
         // 用途：购买产线按钮一环（莉芙），{buy} 为购买按钮文字｜上限：固定部分全角 12，代入后最多 2 行
         buy: "Tap 「{buy}」 here.",
         // 用途：购买确认窗「选择位置」一环（莉芙）｜上限：固定部分全角 12，最多 2 行
@@ -327,13 +327,13 @@ export default {
         // 用途：升级确认窗「确认升级」一环（莉芙）｜上限：固定部分全角 12，最多 2 行
         confirmUpgrade: "Tap 「Confirm Upgrade」.",
         // 用途：田地安排生产成功且目标产线已开批的收尾句（莉芙），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
-        doneAssign: "Planted! 「{item}」 goes into stock in {time}.",
+        doneAssign: "「{item}」 planted! We’ll store the crop in {time}.",
         // 用途：田地安排生产成功但目标产线未开批（材料不足等待）的收尾句（莉芙），{item} 品项名｜上限：固定部分全角 22，最多 4 行
-        doneAssignWait: "「{item}」 is set. Let’s watch it grow.",
+        doneAssignWait: "You chose 「{item}」! Now we wait to plant.",
         // 用途：单独购买田地任务「确认放置」成功后的收尾句（莉芙）｜上限：全角 22，最多 4 行
-        doneBuy: "New field! Let’s plant it next.",
+        doneBuy: "A lovely new field! Let’s plant it.",
         // 用途：田地产线「确认升级」成功后的收尾句（莉芙）｜上限：全角 22，最多 4 行
-        doneUpgrade: "Nice! Bigger harvests from now on.",
+        doneUpgrade: "Nice! This field will yield more now.",
       },
       male: {
         // 用途：地图段田地建筑旁小气泡（芮可），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
@@ -347,7 +347,7 @@ export default {
         // 用途：目标品项一环（芮可），{item} 为品项名｜上限：固定部分全角 12，代入后最多 2 行
         choice: "Go with 「{item}」.",
         // 用途：改动排产确认窗「改吧」一环（芮可）｜上限：固定部分全角 12，最多 2 行
-        confirmPlan: "Sure? Hit 「Change It」.",
+        confirmPlan: "Switch? Hit 「Change It」.",
         // 用途：购买产线按钮一环（芮可），{buy} 为购买按钮文字｜上限：固定部分全角 12，代入后最多 2 行
         buy: "Hit 「{buy}」 here.",
         // 用途：「选择位置」一环（芮可）｜上限：固定部分全角 12，最多 2 行
@@ -359,13 +359,13 @@ export default {
         // 用途：「确认升级」一环（芮可）｜上限：固定部分全角 12，最多 2 行
         confirmUpgrade: "Tap 「Confirm Upgrade」.",
         // 用途：田地安排生产成功且目标产线已开批的收尾句（芮可），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
-        doneAssign: "Good! We’ll store 「{item}」 in {time}.",
+        doneAssign: "「{item}」 sown! We’ll store the crop in {time}.",
         // 用途：田地安排生产成功但目标产线未开批（材料不足等待）的收尾句（芮可）｜上限：全角 22，最多 4 行
-        doneAssignWait: "Seeds chosen! Now watch ’em sprout.",
+        doneAssignWait: "Good seeds! Now we wait to sow them.",
         // 用途：单独购买田地任务「确认放置」成功后的收尾句（芮可）｜上限：全角 22，最多 4 行
         doneBuy: "Plot’s ready! Don’t leave it bare.",
         // 用途：田地产线「确认升级」成功后的收尾句（芮可）｜上限：全角 22，最多 4 行
-        doneUpgrade: "Worth it! Bigger harvests from now on.",
+        doneUpgrade: "Money well spent! This plot yields more.",
       },
     },
     processing: {
@@ -381,25 +381,25 @@ export default {
         // 用途：目标配方一环（芮塔），{item} 为品项名｜上限：固定部分全角 12，代入后最多 2 行
         choice: "Grab 「{item}」!",
         // 用途：改动排产确认窗「改吧」一环（芮塔）｜上限：固定部分全角 12，最多 2 行
-        confirmPlan: "Sure? Hit 「Change It」!",
+        confirmPlan: "Hit 「Change It」 to swap!",
         // 用途：购买工位按钮一环（芮塔），{buy} 为购买按钮文字｜上限：固定部分全角 12，代入后最多 2 行
         buy: "Hit 「{buy}」 right now!",
         // 用途：「选择位置」一环（芮塔）｜上限：固定部分全角 12，最多 2 行
         pick: "Now 「Pick a spot」!",
         // 用途：「确认放置」一环（芮塔）｜上限：固定部分全角 12，最多 2 行
-        place: "Boom—hit 「Place」!",
+        place: "Good spot! Tap 「Place」.",
         // 用途：「升级」一环（芮塔）｜上限：固定部分全角 12，最多 2 行
         upgrade: "Hit 「Upgrade」—quick!",
         // 用途：「确认升级」一环（芮塔）｜上限：固定部分全角 12，最多 2 行
-        confirmUpgrade: "「Confirm Upgrade」—boom!",
+        confirmUpgrade: "Tap 「Confirm Upgrade」.",
         // 用途：料坊安排生产成功且目标工位已开批的收尾句（芮塔），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
-        doneAssign: "Great! 「{item}」 in {time}. More if stocked!",
+        doneAssign: "Nice! 「{item}」 in {time}. Supplies keep us going!",
         // 用途：料坊安排生产成功但目标工位未开批（材料不足等待）的收尾句（芮塔）｜上限：全角 22，最多 4 行
-        doneAssignWait: "Recipe set! Stock up and we start!",
+        doneAssignWait: "Recipe set! We start when supplies arrive!",
         // 用途：单独购买料坊工位任务「确认放置」成功后的收尾句（芮塔）｜上限：全角 22，最多 4 行
         doneBuy: "Slot’s in! Time to put it to work!",
         // 用途：料坊工位「确认升级」成功后的收尾句（芮塔）｜上限：全角 22，最多 4 行
-        doneUpgrade: "Upgraded! Next batch makes more!",
+        doneUpgrade: "Nice! This slot makes more next batch!",
       },
       male: {
         // 用途：地图段料坊建筑旁小气泡（柯斐），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
@@ -413,7 +413,7 @@ export default {
         // 用途：目标配方一环（柯斐），{item} 为品项名｜上限：固定部分全角 12，代入后最多 2 行
         choice: "Go ahead—pick 「{item}」.",
         // 用途：改动排产确认窗「改吧」一环（柯斐）｜上限：固定部分全角 12，最多 2 行
-        confirmPlan: "Sure? Tap 「Change It」.",
+        confirmPlan: "To switch, 「Change It」.",
         // 用途：购买工位按钮一环（柯斐），{buy} 为购买按钮文字｜上限：固定部分全角 12，代入后最多 2 行
         buy: "Tap 「{buy}」 here.",
         // 用途：「选择位置」一环（柯斐）｜上限：固定部分全角 12，最多 2 行
@@ -425,13 +425,13 @@ export default {
         // 用途：「确认升级」一环（柯斐）｜上限：固定部分全角 12，最多 2 行
         confirmUpgrade: "Tap 「Confirm Upgrade」.",
         // 用途：料坊安排生产成功且目标工位已开批的收尾句（柯斐），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
-        doneAssign: "Set! 「{item}」 in {time}. More if stocked.",
+        doneAssign: "「{item}」 due in {time}. We go on if stocked.",
         // 用途：料坊安排生产成功但目标工位未开批（材料不足等待）的收尾句（柯斐）｜上限：全角 22，最多 4 行
-        doneAssignWait: "Recipe set. We’ll start once stocked.",
+        doneAssignWait: "Good pick! We start once supplies arrive.",
         // 用途：单独购买料坊工位任务「确认放置」成功后的收尾句（柯斐）｜上限：全角 22，最多 4 行
         doneBuy: "Slot ready! Let’s pick a recipe now.",
         // 用途：料坊工位「确认升级」成功后的收尾句（柯斐）｜上限：全角 22，最多 4 行
-        doneUpgrade: "Nice work! More from the next batch.",
+        doneUpgrade: "Slot upgraded! We’ll make more next batch.",
       },
     },
     refining: {
@@ -459,13 +459,13 @@ export default {
         // 用途：「确认升级」一环（塞菈）｜上限：固定部分全角 12，最多 2 行
         confirmUpgrade: "Tap 「Confirm Upgrade」.",
         // 用途：工房安排生产成功且目标工位已开批的收尾句（塞菈），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
-        doneAssign: "Good. 「{item}」 in {time}. More if supplied.",
+        doneAssign: "Good. 「{item}」 in {time}. We go on if supplied.",
         // 用途：工房安排生产成功但目标工位未开批（材料不足等待）的收尾句（塞菈）｜上限：全角 22，最多 4 行
-        doneAssignWait: "Recipe set. We’ll start once supplied.",
+        doneAssignWait: "Recipe set. This slot starts when supplied.",
         // 用途：单独购买工房工位任务「确认放置」成功后的收尾句（塞菈）｜上限：全角 22，最多 4 行
-        doneBuy: "Slot in place. Pick a recipe, then stock up.",
+        doneBuy: "Slot ready. Pick a recipe, then stock up.",
         // 用途：工房工位「确认升级」成功后的收尾句（塞菈）｜上限：全角 22，最多 4 行
-        doneUpgrade: "Upgraded. Bigger batches next time.",
+        doneUpgrade: "Slot upgraded. Output rises next batch.",
       },
       male: {
         // 用途：地图段工房建筑旁小气泡（诺铎），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
@@ -479,7 +479,7 @@ export default {
         // 用途：目标配方一环（诺铎），{item} 为品项名｜上限：固定部分全角 12，代入后最多 2 行
         choice: "Let’s craft 「{item}」.",
         // 用途：改动排产确认窗「改吧」一环（诺铎）｜上限：固定部分全角 12，最多 2 行
-        confirmPlan: "Sure? Hit 「Change It」.",
+        confirmPlan: "Ready? Hit 「Change It」.",
         // 用途：购买工位按钮一环（诺铎），{buy} 为购买按钮文字｜上限：固定部分全角 12，代入后最多 2 行
         buy: "Go on, tap 「{buy}」.",
         // 用途：「选择位置」一环（诺铎）｜上限：固定部分全角 12，最多 2 行
@@ -493,11 +493,11 @@ export default {
         // 用途：工房安排生产成功且目标工位已开批的收尾句（诺铎），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
         doneAssign: "Fine work! 「{item}」 in {time}. More if stocked!",
         // 用途：工房安排生产成功但目标工位未开批（材料不足等待）的收尾句（诺铎）｜上限：全角 22，最多 4 行
-        doneAssignWait: "Recipe set! Get the supplies ready.",
+        doneAssignWait: "Good recipe! We start once we have supplies.",
         // 用途：单独购买工房工位任务「确认放置」成功后的收尾句（诺铎）｜上限：全角 22，最多 4 行
-        doneBuy: "Bench ready! Time to get to work.",
+        doneBuy: "New slot! Pick a recipe to practice.",
         // 用途：工房工位「确认升级」成功后的收尾句（诺铎）｜上限：全角 22，最多 4 行
-        doneUpgrade: "Upgraded! Next batch takes and makes more.",
+        doneUpgrade: "Nice! Next batch uses more to make more.",
       },
     },
     livestock: {
@@ -507,13 +507,13 @@ export default {
         // 用途：畜牧页点开空养殖场一环（米绒）｜上限：固定部分全角 12，最多 2 行
         open: "Let’s peek inside!",
         // 用途：安排按钮一环（米绒），{action} 为该按钮文字｜上限：固定部分全角 12，代入后最多 2 行
-        assign: "Tap 「{action}」 right here!",
+        assign: "Quick, tap 「{action}」!",
         // 用途：选择弹窗「全部」筛选一环（米绒）｜上限：固定部分全角 12，最多 2 行
         filterAll: "Switch back to 「All」!",
         // 用途：目标牲畜一环（米绒），{item} 为品项名｜上限：固定部分全角 12，代入后最多 2 行
-        choice: "Ooh, pick 「{item}」!",
+        choice: "Let’s raise 「{item}」!",
         // 用途：改动排产确认窗「改吧」一环（米绒）｜上限：固定部分全角 12，最多 2 行
-        confirmPlan: "Sure? Tap 「Change It」!",
+        confirmPlan: "Tap 「Change It」 to swap!",
         // 用途：购买养殖场按钮一环（米绒），{buy} 为购买按钮文字｜上限：固定部分全角 12，代入后最多 2 行
         buy: "Quick, tap 「{buy}」!",
         // 用途：「选择位置」一环（米绒）｜上限：固定部分全角 12，最多 2 行
@@ -523,15 +523,15 @@ export default {
         // 用途：「升级」一环（米绒）｜上限：固定部分全角 12，最多 2 行
         upgrade: "Quick, tap 「Upgrade」!",
         // 用途：「确认升级」一环（米绒）｜上限：固定部分全角 12，最多 2 行
-        confirmUpgrade: "「Confirm Upgrade」—yay!",
+        confirmUpgrade: "Tap 「Confirm Upgrade」!",
         // 用途：畜牧安排养殖成功且目标养殖场已开批的收尾句（米绒），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
-        doneAssign: "Yay, all cozy! We’ll harvest 「{item}」 in {time}!",
+        doneAssign: "Yay, we’re raising 「{item}」! We collect in {time}!",
         // 用途：畜牧安排养殖成功但目标养殖场未开批（材料不足等待）的收尾句（米绒）｜上限：全角 22，最多 4 行
-        doneAssignWait: "Great choice! Leave the care to me!",
+        doneAssignWait: "Great pick! I’ll help raise them!",
         // 用途：单独购买养殖场任务「确认放置」成功后的收尾句（米绒）｜上限：全角 22，最多 4 行
         doneBuy: "New pen! Let’s pick an animal!",
         // 用途：养殖场「确认升级」成功后的收尾句（米绒）｜上限：全角 22，最多 4 行
-        doneUpgrade: "Yay! More from every batch now!",
+        doneUpgrade: "Pen upgraded! We’ll get more each time!",
       },
       male: {
         // 用途：地图段畜牧建筑旁小气泡（塔珀），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
@@ -545,7 +545,7 @@ export default {
         // 用途：目标牲畜一环（塔珀），{item} 为品项名｜上限：固定部分全角 12，代入后最多 2 行
         choice: "Let’s raise 「{item}」.",
         // 用途：改动排产确认窗「改吧」一环（塔珀）｜上限：固定部分全角 12，最多 2 行
-        confirmPlan: "Sure? Tap 「Change It」.",
+        confirmPlan: "Switch? Tap 「Change It」.",
         // 用途：购买养殖场按钮一环（塔珀），{buy} 为购买按钮文字｜上限：固定部分全角 12，代入后最多 2 行
         buy: "Just tap 「{buy}」.",
         // 用途：「选择位置」一环（塔珀）｜上限：固定部分全角 12，最多 2 行
@@ -557,13 +557,13 @@ export default {
         // 用途：「确认升级」一环（塔珀）｜上限：固定部分全角 12，最多 2 行
         confirmUpgrade: "Tap 「Confirm Upgrade」.",
         // 用途：畜牧安排养殖成功且目标养殖场已开批的收尾句（塔珀），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
-        doneAssign: "All set! We’ll get 「{item}」 in {time}.",
+        doneAssign: "「{item}」 it is. We’ll have a harvest in {time}.",
         // 用途：畜牧安排养殖成功但目标养殖场未开批（材料不足等待）的收尾句（塔珀）｜上限：全角 22，最多 4 行
         doneAssignWait: "Breed chosen. I’ll look after ’em.",
         // 用途：单独购买养殖场任务「确认放置」成功后的收尾句（塔珀）｜上限：全角 22，最多 4 行
         doneBuy: "Pen’s ready. Go pick a breed.",
         // 用途：养殖场「确认升级」成功后的收尾句（塔珀）｜上限：全角 22，最多 4 行
-        doneUpgrade: "All upgraded! Bigger batches now.",
+        doneUpgrade: "Good job. Our pen gives us more now.",
       },
     },
     fish: {
@@ -571,7 +571,7 @@ export default {
         // 用途：地图段鱼塘建筑旁小气泡（缇澜），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
         building: "Tap {building}—let’s go!",
         // 用途：鱼塘页点开空鱼塘一环（缇澜）｜上限：固定部分全角 12，最多 2 行
-        open: "Pop this pond open!",
+        open: "Open this pond!",
         // 用途：安排按钮一环（缇澜），{action} 为该按钮文字｜上限：固定部分全角 12，代入后最多 2 行
         assign: "Hit 「{action}」 and go!",
         // 用途：选择弹窗「全部」筛选一环（缇澜）｜上限：固定部分全角 12，代入后最多 2 行
@@ -579,7 +579,7 @@ export default {
         // 用途：目标鱼种一环（缇澜），{item} 为品项名｜上限：固定部分全角 12，代入后最多 2 行
         choice: "Go with 「{item}」!",
         // 用途：改动排产确认窗「改吧」一环（缇澜）｜上限：固定部分全角 12，最多 2 行
-        confirmPlan: "Sure? Hit 「Change It」!",
+        confirmPlan: "Hit 「Change It」 to swap!",
         // 用途：购买鱼塘按钮一环（缇澜），{buy} 为购买按钮文字｜上限：固定部分全角 12，代入后最多 2 行
         buy: "Hit 「{buy}」 right now!",
         // 用途：「选择位置」一环（缇澜）｜上限：固定部分全角 12，最多 2 行
@@ -597,7 +597,7 @@ export default {
         // 用途：单独购买鱼塘任务「确认放置」成功后的收尾句（缇澜）｜上限：全角 22，最多 4 行
         doneBuy: "New pond! Let’s get fish in there!",
         // 用途：鱼塘「确认升级」成功后的收尾句（缇澜）｜上限：全角 22，最多 4 行
-        doneUpgrade: "Nailed it! Bigger catches from now on!",
+        doneUpgrade: "Pond upgraded! We’ll net more fish!",
       },
       male: {
         // 用途：地图段鱼塘建筑旁小气泡（泊恩），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
@@ -611,7 +611,7 @@ export default {
         // 用途：目标鱼种一环（泊恩），{item} 为品项名｜上限：固定部分全角 12，代入后最多 2 行
         choice: "Let’s go with 「{item}」.",
         // 用途：改动排产确认窗「改吧」一环（泊恩）｜上限：固定部分全角 12，最多 2 行
-        confirmPlan: "Sure? Tap 「Change It」.",
+        confirmPlan: "Ready? Tap 「Change It」.",
         // 用途：购买鱼塘按钮一环（泊恩），{buy} 为购买按钮文字｜上限：固定部分全角 12，代入后最多 2 行
         buy: "Come on, tap 「{buy}」.",
         // 用途：「选择位置」一环（泊恩）｜上限：固定部分全角 12，最多 2 行
@@ -623,13 +623,13 @@ export default {
         // 用途：「确认升级」一环（泊恩）｜上限：固定部分全角 12，最多 2 行
         confirmUpgrade: "Tap 「Confirm Upgrade」.",
         // 用途：渔业安排养殖成功且目标鱼塘已开批的收尾句（泊恩），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
-        doneAssign: "「{item}」 is in! I’ll cast the net in {time}.",
+        doneAssign: "「{item}」 it is! I’ll haul the net in {time}.",
         // 用途：渔业安排养殖成功但目标鱼塘未开批（材料不足等待）的收尾句（泊恩）｜上限：全角 22，最多 4 行
-        doneAssignWait: "Fish chosen! I’ll mind the crew.",
+        doneAssignWait: "Nice pick! I’ll mind the fish.",
         // 用途：单独购买鱼塘任务「确认放置」成功后的收尾句（泊恩）｜上限：全角 22，最多 4 行
         doneBuy: "Pond ready! Let’s find some tenants.",
         // 用途：鱼塘「确认升级」成功后的收尾句（泊恩）｜上限：全角 22，最多 4 行
-        doneUpgrade: "Upgraded! Bigger catches ahead!",
+        doneUpgrade: "Worth it! We’ll net more each time!",
       },
     },
     mine: {
@@ -637,7 +637,7 @@ export default {
         // 用途：地图段矿洞建筑旁小气泡（诺珥），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
         building: "…Tap {building} to go in.",
         // 用途：矿洞页点开空矿洞一环（诺珥）｜上限：固定部分全角 12，最多 2 行
-        open: "…Open this one up.",
+        open: "Open this mine.",
         // 用途：安排按钮一环（诺珥），{action} 为该按钮文字｜上限：固定部分全角 12，代入后最多 2 行
         assign: "Just tap 「{action}」.",
         // 用途：选择弹窗「全部」筛选一环（诺珥）｜上限：固定部分全角 12，最多 2 行
@@ -645,7 +645,7 @@ export default {
         // 用途：目标矿种一环（诺珥），{item} 为品项名｜上限：固定部分全角 12，代入后最多 2 行
         choice: "…Let’s pick 「{item}」.",
         // 用途：改动排产确认窗「改吧」一环（诺珥）｜上限：固定部分全角 12，最多 2 行
-        confirmPlan: "…Sure? 「Change It」.",
+        confirmPlan: "Sure? Tap 「Change It」.",
         // 用途：购买矿洞按钮一环（诺珥），{buy} 为购买按钮文字｜上限：固定部分全角 12，代入后最多 2 行
         buy: "Tap 「{buy}」 here.",
         // 用途：「选择位置」一环（诺珥）｜上限：固定部分全角 12，最多 2 行
@@ -657,19 +657,19 @@ export default {
         // 用途：「确认升级」一环（诺珥）｜上限：固定部分全角 12，最多 2 行
         confirmUpgrade: "Tap 「Confirm Upgrade」.",
         // 用途：矿业安排开采成功且目标矿洞已开批的收尾句（诺珥），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
-        doneAssign: "…We’ve started. We’ll get 「{item}」 in {time}.",
+        doneAssign: "…We’re mining. 「{item}」 goes in stock in {time}.",
         // 用途：矿业安排开采成功但目标矿洞未开批（材料不足等待）的收尾句（诺珥）｜上限：全角 22，最多 4 行
-        doneAssignWait: "…Ore chosen. We can prepare to mine.",
+        doneAssignWait: "We’ve picked the ore. Now we wait.",
         // 用途：单独购买矿洞任务「确认放置」成功后的收尾句（诺珥）｜上限：全角 22，最多 4 行
         doneBuy: "…The mine’s ready. Choose an ore.",
         // 用途：矿洞「确认升级」成功后的收尾句（诺珥）｜上限：全角 22，最多 4 行
-        doneUpgrade: "…Upgraded. More ore per batch now.",
+        doneUpgrade: "…Good. The mine yields more each time.",
       },
       male: {
         // 用途：地图段矿洞建筑旁小气泡（赛穆），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
         building: "Tap {building} to head in.",
         // 用途：矿洞页点开空矿洞一环（赛穆）｜上限：固定部分全角 12，最多 2 行
-        open: "Open this up first.",
+        open: "Open this mine first.",
         // 用途：安排按钮一环（赛穆），{action} 为该按钮文字｜上限：固定部分全角 12，代入后最多 2 行
         assign: "Tap 「{action}」 here.",
         // 用途：选择弹窗「全部」筛选一环（赛穆）｜上限：固定部分全角 12，最多 2 行
@@ -677,7 +677,7 @@ export default {
         // 用途：目标矿种一环（赛穆），{item} 为品项名｜上限：固定部分全角 12，代入后最多 2 行
         choice: "Go ahead—pick 「{item}」.",
         // 用途：改动排产确认窗「改吧」一环（赛穆）｜上限：固定部分全角 12，最多 2 行
-        confirmPlan: "Sure? Tap 「Change It」.",
+        confirmPlan: "Check, then 「Change It」.",
         // 用途：购买矿洞按钮一环（赛穆），{buy} 为购买按钮文字｜上限：固定部分全角 12，代入后最多 2 行
         buy: "Tap 「{buy}」 here.",
         // 用途：「选择位置」一环（赛穆）｜上限：固定部分全角 12，最多 2 行
@@ -685,17 +685,17 @@ export default {
         // 用途：「确认放置」一环（赛穆）｜上限：固定部分全角 12，最多 2 行
         place: "Ready? Tap 「Place」.",
         // 用途：「升级」一环（赛穆）｜上限：固定部分全角 12，最多 2 行
-        upgrade: "Tap 「Upgrade」.",
+        upgrade: "Check 「Upgrade」 costs.",
         // 用途：「确认升级」一环（赛穆）｜上限：固定部分全角 12，最多 2 行
         confirmUpgrade: "Tap 「Confirm Upgrade」.",
         // 用途：矿业安排开采成功且目标矿洞已开批的收尾句（赛穆），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
-        doneAssign: "Mining 「{item}」 now. In stock in {time}.",
+        doneAssign: "We’re mining 「{item}」. It’s in stock in {time}.",
         // 用途：矿业安排开采成功但目标矿洞未开批（材料不足等待）的收尾句（赛穆）｜上限：全角 22，最多 4 行
         doneAssignWait: "Ore chosen. Get ready to mine.",
         // 用途：单独购买矿洞任务「确认放置」成功后的收尾句（赛穆）｜上限：全角 22，最多 4 行
         doneBuy: "Mine ready. Choose ore before going in.",
         // 用途：矿洞「确认升级」成功后的收尾句（赛穆）｜上限：全角 22，最多 4 行
-        doneUpgrade: "Upgraded. More ore from each batch.",
+        doneUpgrade: "Good. Each load brings more ore now.",
       },
     },
     orders: {
@@ -711,9 +711,9 @@ export default {
         // 用途：订单卡「接受」一环（茜梨）｜上限：固定部分全角 12，最多 2 行
         accept: "Hey, hit 「Accept」!",
         // 用途：订单「接受」成功后的收尾句（茜梨）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
-        doneAccept: "Accepted! Deliver when stocked, okay?",
+        doneAccept: "You took the order! Deliver when stocked!",
         // 用途：订单「立即交付」或「交付」成功后的收尾句（茜梨）｜上限：全角 22，最多 4 行
-        doneDeliver: "Delivered! Hmph, quick work. You’re paid!",
+        doneDeliver: "Fast delivery! Your pay’s in, of course!",
       },
       male: {
         // 用途：地图段订单中心建筑旁小气泡（奥林），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
@@ -727,9 +727,9 @@ export default {
         // 用途：订单卡「接受」一环（奥林）｜上限：固定部分全角 12，最多 2 行
         accept: "Tap 「Accept」—no rush.",
         // 用途：订单「接受」成功后的收尾句（奥林）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
-        doneAccept: "Accepted. I’ll wait till you’re ready.",
+        doneAccept: "Order accepted. Deliver when stock’s ready.",
         // 用途：订单「立即交付」或「交付」成功后的收尾句（奥林）｜上限：全角 22，最多 4 行
-        doneDeliver: "Delivered! You kept your word. Pay’s in.",
+        doneDeliver: "You delivered as promised. You’re paid.",
       },
     },
     tasks: {
@@ -741,7 +741,7 @@ export default {
         // 用途：加速弹窗「加速」确认一环（露斐）｜上限：固定部分全角 12，最多 2 行
         confirmAccelerate: "Hit 「Fast Forward」!",
         // 用途：胶囊加速弹窗「加速」成功后的收尾句（露斐）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
-        doneAccelerate: "Done! All lines of this type sped up!",
+        doneAccelerate: "Great! All lines of this type moved ahead!",
       },
       male: {
         // 用途：时空胶囊课地图段目标生产建筑旁小气泡（维诺），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
@@ -751,7 +751,7 @@ export default {
         // 用途：加速弹窗「加速」确认一环（维诺）｜上限：固定部分全角 12，最多 2 行
         confirmAccelerate: "Now tap 「Fast Forward」.",
         // 用途：胶囊加速弹窗「加速」成功后的收尾句（维诺）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
-        doneAccelerate: "Done. This whole type moved ahead.",
+        doneAccelerate: "The capsules sped up all lines of this type.",
       },
     },
     merchant: {
@@ -777,13 +777,13 @@ export default {
         // 用途：求购品「选择数量」一环（赛琳）｜上限：固定部分全角 12，最多 2 行
         chooseAmount: "Tap 「Choose Quantity」!",
         // 用途：「确认卖出」一环（赛琳）｜上限：固定部分全角 12，最多 2 行
-        confirmSell: "「Confirm Sell」—love it!",
+        confirmSell: "Check the price and tap!",
         // 用途：远征出发确认成功后的收尾句（赛琳），{time} 商队剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
-        doneStart: "Off we go! Back in {time}. Claim your pay then!",
+        doneStart: "Caravan’s off! Claim pay on return in {time}!",
         // 用途：远征「领取奖励」成功后的收尾句（赛琳）｜上限：全角 22，最多 4 行
-        doneClaim: "Paid! Worth the trip, right?",
+        doneClaim: "You got paid! Worth the trip, right?",
         // 用途：行脚商「确认卖出」成功后的收尾句（赛琳）｜上限：全角 22，最多 4 行
-        doneSell: "Deal! Come trade again anytime!",
+        doneSell: "Deal! I’ll take the goods. You get Coins!",
       },
       male: {
         // 用途：地图段行脚商建筑旁小气泡（洛缇），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
@@ -807,13 +807,13 @@ export default {
         // 用途：求购品「选择数量」一环（洛缇）｜上限：固定部分全角 12，最多 2 行
         chooseAmount: "Tap 「Choose Quantity」.",
         // 用途：「确认卖出」一环（洛缇）｜上限：固定部分全角 12，最多 2 行
-        confirmSell: "「Confirm Sell」—deal!",
+        confirmSell: "Fair price? Tap here.",
         // 用途：远征出发确认成功后的收尾句（洛缇），{time} 商队剩余时间｜上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
-        doneStart: "We’re off! Back in {time}. Claim pay then.",
+        doneStart: "Our caravan’s due back in {time}. Claim pay then.",
         // 用途：远征「领取奖励」成功后的收尾句（洛缇）｜上限：全角 22，最多 4 行
-        doneClaim: "Paid up! Care to count it out?",
+        doneClaim: "Your pay’s in. Care to count it?",
         // 用途：行脚商「确认卖出」成功后的收尾句（洛缇）｜上限：全角 22，最多 4 行
-        doneSell: "Deal! Always a pleasure. Come again!",
+        doneSell: "Deal! I’ve got the goods. Count your Coins!",
       },
     },
     warehouse: {
@@ -843,7 +843,7 @@ export default {
         // 用途：仓库「确认出售」（含行情出售）成功后的收尾句（薇珀）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
         doneSale: "Sold! Your Coins are in the books!",
         // 用途：点开「留存数量」后在留存面板上方说的收尾句（薇珀）｜上限：全角 22，最多 4 行
-        doneReserve: "Here! 「Save」 a count to keep it from processing.",
+        doneReserve: "Choose how many to keep and tap 「Save」!",
       },
       male: {
         // 用途：地图段仓库建筑旁小气泡（米昂），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
@@ -857,7 +857,7 @@ export default {
         // 用途：行情弹窗今日涨价板目标物品卡片一环（米昂），{item} 为物品名｜上限：固定部分全角 12，代入后最多 2 行
         marketItem: "Tap the 「{item}」 card.",
         // 用途：仓库「全部」筛选一环（米昂）｜上限：固定部分全角 12，最多 2 行
-        filterAll: "Um, switch to 「All」.",
+        filterAll: "Back to 「All」.",
         // 用途：目标物品「出售」一环（米昂）｜上限：固定部分全角 12，最多 2 行
         sell: "This one—tap 「Sell」.",
         // 用途：出售弹窗数量进度条一环（米昂）｜上限：固定部分全角 12，最多 2 行
@@ -871,7 +871,7 @@ export default {
         // 用途：仓库「确认出售」（含行情出售）成功后的收尾句（米昂）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
         doneSale: "Sold! Your Coins are safely in.",
         // 用途：点开「留存数量」后在留存面板上方说的收尾句（米昂）｜上限：全角 22，最多 4 行
-        doneReserve: "Set a reserve above 0, then tap 「Save」.",
+        doneReserve: "Reserve’s open. Enter 1+ and tap 「Save」.",
       },
     },
     research: {
@@ -891,9 +891,9 @@ export default {
         // 用途：经营改良确认窗「确认升级」一环（芙缇）｜上限：固定部分全角 12，最多 2 行
         confirmTech: "Tap 「Confirm Upgrade」!",
         // 用途：经营改良「确认升级」成功后的收尾句（芙缇）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
-        doneTech: "More time! Task pays 15 Advanced Research Points!",
+        doneTech: "Longer care! +15 Advanced Research Points!",
         // 用途：「研究一次」成功且抽取结果弹窗关闭后的收尾句（芙缇）｜上限：全角 22，最多 4 行
-        doneDraw: "Results in! Save up for another draw!",
+        doneDraw: "Results are in! Let’s save up to try again!",
       },
       male: {
         // 用途：地图段研发楼建筑旁小气泡（伊珞），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
@@ -911,9 +911,9 @@ export default {
         // 用途：经营改良确认窗「确认升级」一环（伊珞）｜上限：固定部分全角 12，最多 2 行
         confirmTech: "Tap 「Confirm Upgrade」.",
         // 用途：经营改良「确认升级」成功后的收尾句（伊珞）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
-        doneTech: "More time. Task pays 15 Advanced Research Points.",
+        doneTech: "More time. +15 Advanced Research Points.",
         // 用途：「研究一次」成功且抽取结果弹窗关闭后的收尾句（伊珞）｜上限：全角 22，最多 4 行
-        doneDraw: "Logged. Save points for another draw.",
+        doneDraw: "I logged the result. Let’s save up to retry.",
       },
     },
     estate: {
@@ -931,7 +931,7 @@ export default {
         // 用途：经营页「出售庄园」入口一环（斐洛）｜上限：固定部分全角 12，最多 2 行
         sellFarmEntry: "Peek at 「Sell Manor」!",
         // 用途：点开「出售庄园」入口后在出售庄园页上说的收尾句（斐洛）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
-        doneSellFarmEntry: "Offer’s in! Check what carries over!",
+        doneSellFarmEntry: "Our offer’s in! Check what carries over!",
       },
     },
     // 夜班机器人一套，全部岗位共用；merchant 与 warehouse 的 amount 同键同文

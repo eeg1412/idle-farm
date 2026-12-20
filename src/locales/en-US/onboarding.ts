@@ -7,14 +7,14 @@ export default {
     // 用途：新庄园开场白，逐句点按推进（头顶气泡）｜上限：每句每行全角 17／半角 32，最多 4 行
     female: [
       'Hey, welcome to the Manor! I’m Luffy, your Task Manager—let’s get this place thriving together!',
-      'Grow Wheat, mill it into Flour and bake bread. Sell it or fill orders to pay for more land and upgrades!',
+      'Let’s grow Wheat, mill it into Flour and bake bread. Sales and orders will pay for land and upgrades!',
       'Your to-do list’s on the board. See the 「Tasks」 sign? Let’s take a look!',
     ],
     // 用途：同上（男声）｜上限：每句每行全角 17／半角 32，最多 4 行
     male: [
       'Welcome to the Manor. I’m Vino, your Task Manager. Let’s decide what to tackle first together.',
-      'Mill Wheat into Flour in the Materials Workshop. Bake bread in the Workshop. Sales and orders pay for land and upgrades.',
-      'I’ve listed everything in order. Please start at the board marked 「Tasks」.',
+      'Grow Wheat, mill it into Flour in the Materials Workshop, then bake bread in the Workshop. Sales and orders fund upgrades.',
+      'I’ve put everything in order. Let’s check the board marked 「Tasks」 together.',
     ],
   },
   robotIntro: {
@@ -33,14 +33,14 @@ export default {
   taskPage: {
     // 用途：首次进入任务页的介绍，逐句点按推进（头顶气泡）｜上限：每句每行全角 17／半角 32，最多 4 行
     female: [
-      'Here’s your task list! Just take the starter tasks in order—no rush, every single one pays out a reward.',
+      'Here’s your list! Take the starter tasks in order. You get a reward for each one you finish.',
       'Tap 「Go to Field」 on the task card to get there. If you’re stuck, tap 「？」 to ask me!',
       'Alright, let’s kick things off with the first one!',
     ],
     // 用途：同上（男声）｜上限：每句每行全角 17／半角 32，最多 4 行
     male: [
       'Here’s your task list. I’ve put the starter tasks in order. You’ll earn a reward for each one you finish.',
-      'For example, tap 「Go to Field」 on a task card to get there. If you’re unsure what to do, tap 「？」 and ask me.',
+      'Tap 「Go to Field」 on the first card to get there. If I’ve missed anything, tap 「？」 and ask me.',
       'Shall we get started on the first one?',
     ],
   },
@@ -48,21 +48,21 @@ export default {
   tasks: {
     orderPlan: {
       // 用途：支线任务 orderPlan「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Accepted an order? Tap 「Order Plan」 to see the lines!",
+      female: "Order accepted? Check 「Order Plan」, then 「Confirm Schedule」!",
       // 用途：支线任务 orderPlan「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "After accepting, check 「Order Plan」, then 「Confirm Schedule」.",
+      male: "Accept, review 「Order Plan」, then tap 「Confirm Schedule」.",
     },
     firstChallenge: {
       // 用途：支线任务 firstChallenge「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "First 「Challenge Order」 filled per product? Time Capsules!",
+      female: "You earn Time Capsules the first time you deliver a 「Challenge Order」 for each product!",
       // 用途：支线任务 firstChallenge「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Fill a 「Challenge Order」 for Time Capsules once per product.",
+      male: "For each product, your first 「Challenge Order」 delivery also earns Time Capsules.",
     },
     firstExpedition: {
       // 用途：支线任务 firstExpedition「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
       female: "Pick a route, load up and go! 「Claim Rewards」 on return!",
       // 用途：支线任务 firstExpedition「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Choose a route and load up. Tap 「Claim Rewards」 on return.",
+      male: "Pick a route, load up and 「Claim Rewards」 on return.",
     },
     merchantTrade: {
       // 用途：支线任务 merchantTrade「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
@@ -72,27 +72,27 @@ export default {
     },
     marketSale: {
       // 用途：支线任务 marketSale「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Prices shift daily. Sell when they’re up for extra Coins!",
+      female: "Check Warehouse prices. Sell high for extra Coins!",
       // 用途：支线任务 marketSale「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
       male: "Sell 「Rising」 stock under 「Market Prices」 in the Warehouse.",
     },
     firstGift: {
       // 用途：支线任务 firstGift「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Pick a gift from a wish list for extra affinity!",
+      female: "Who’s getting a gift? Match a wish for extra affinity!",
       // 用途：支线任务 firstGift「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Gifts build affinity. Check their wishes before choosing.",
+      male: "Check their wishes. A match earns more affinity.",
     },
     firstReturnGift: {
       // 用途：支线任务 firstReturnGift「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      female: "Pick up their return gift the next day! Gain 300+ affinity with them on gift day and you might get Time Capsules too!",
+      female: "Give a gift and check back the next day! If they gained 300+ affinity on gift day, you might get Time Capsules too!",
       // 用途：支线任务 firstReturnGift「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Claim the return gift the next day. It may include Time Capsules if you gained 300+ affinity with that person on gift day.",
+      male: "Look for a gift the next day. You may also get Time Capsules if they gained 300+ affinity the day you gave yours.",
     },
     firstCapsule: {
       // 用途：支线任务 firstCapsule「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
       female: "Use Time Capsules to 「Fast Forward」 a whole line type!",
       // 用途：支线任务 firstCapsule「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
-      male: "Tap 「Fast Forward」 to speed a line type with Time Capsules.",
+      male: "Use Time Capsules to 「Fast Forward」 all lines of one type.",
     },
     firstSurprise: {
       // 用途：支线任务 firstSurprise「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
@@ -110,7 +110,7 @@ export default {
       // 用途：任务 firstFlour 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
       female: 'Wheat’s in! Let’s mill it into Flour in the Materials Workshop. We’ll need it for bread!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Next we need Flour. Pick the Flour recipe in the Materials Workshop to mill your Wheat.',
+      male: 'Choose Flour in the Materials Workshop to mill your Wheat. We’ll need that Flour to bake bread in the Workshop.',
     },
     breadRecipe: {
       // 用途：任务 breadRecipe 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
@@ -126,9 +126,9 @@ export default {
     },
     firstOrder: {
       // 用途：任务 firstOrder 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Check the count and pay first! Stocked? Tap 「Deliver」 on accepted orders, 「Deliver Now」 on new ones.',
+      female: 'Check the quantity and reward! Got the goods? Tap 「Deliver」 if you’ve accepted or 「Deliver Now」 if you haven’t.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Check the count and pay. Once stocked, tap 「Deliver」 for accepted orders or 「Deliver Now」 for unaccepted ones.',
+      male: 'Check the quantity and reward. With enough stock, tap 「Deliver」 if you accepted or 「Deliver Now」 if you didn’t.',
     },
     firstSale: {
       // 用途：任务 firstSale 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
@@ -138,19 +138,19 @@ export default {
     },
     firstPlot: {
       // 用途：任务 firstPlot 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'One more field means one more harvest! Everything’s gonna need materials soon, so let’s grab another plot early.',
+      female: 'We’ll need plenty of grain for the Materials Workshop. Let’s buy another field!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'An extra field gives us room for another crop. Let’s add one before we need more materials.',
+      male: 'Let’s buy another field. We can grow more crops and keep the Materials Workshop supplied.',
     },
     firstUpgrade: {
       // 用途：任务 firstUpgrade 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Upgrade a field and every harvest brings in way more! Honestly, mixing upgrades in beats just buying land.',
+      female: 'We can buy land or improve what we have. Let’s get one field to level 2 for a bigger harvest each time!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Upgrading a field raises its yield per batch. Pairing upgrades with new plots is a solid way to scale up.',
+      male: 'Pick one field and upgrade it to level 2. You’ll get more from every harvest on that field.',
     },
     firstSeed: {
       // 用途：任务 firstSeed 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Want to grow Sugarcane? Try 「Research」! It comes right after Bagged Country Bread.',
+      female: 'Want to grow Sugarcane? After Bagged Country Bread, one more draw in 「Research」 unlocks the seeds!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
       male: 'Let’s unlock another crop. After learning Bagged Country Bread, tap 「Research Once」 to unlock Sugarcane.',
     },
@@ -168,7 +168,7 @@ export default {
     },
     addProcessor: {
       // 用途：任务 addProcessor 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'One Materials Slot only handles one batch at a time—add a second and we’ll have two going smoothly together!',
+      female: 'A Materials Slot can only run one batch at a time. Let’s add another so we can make two things when supplies are ready!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
       male: 'Each Materials Slot handles one batch at a time. Add a second and supply both to run two batches at once.',
     },
@@ -186,7 +186,7 @@ export default {
     },
     recipeTrio: {
       // 用途：任务 recipeTrio 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Having more recipes means we’re not stuck making one thing! Research when you can and work up to three.',
+      female: 'Let’s give the Workshop more to make! Keep researching until we have three product recipes.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
       male: 'Let’s research until we have three product recipes. Each new product we unlock counts.',
     },
@@ -194,7 +194,7 @@ export default {
       // 用途：任务 fieldLevel10 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
       female: 'Get a field to level 10! Bigger harvests help us supply both workshops.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Try getting a field up to level 10. Output per batch jumps noticeably, easing supply pressure on both workshops.',
+      male: 'Raise one field to level 10. Each harvest will give us more to supply both workshops.',
     },
     codex20: {
       // 用途：任务 codex20 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
@@ -204,13 +204,13 @@ export default {
     },
     livestockIntro: {
       // 用途：任务 livestockIntro 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'It’s not just farming here—we can raise animals too! Build a pen first to kick off our Livestock line.',
+      female: 'Want to raise some animals? Let’s buy a pen first!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Livestock opens up a whole new raw material line. Let’s build our first pen to get things underway.',
+      male: 'Let’s buy a pen so we can raise animals. That’ll give us a way to get Eggs for the Materials Workshop.',
     },
     collectLivestock: {
       // 用途：任务 collectLivestock 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Tap 「Raise」 in the pen. Once your first harvest reaches the Warehouse, you’re done!',
+      female: 'Tap 「Raise」 in the pen and pick a breed. Once the first batch reaches the Warehouse, you’re done!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
       male: 'Choose a breed in the pen first. The task ends when the first batch reaches the Warehouse.',
     },
@@ -224,17 +224,17 @@ export default {
       // 用途：任务 livestockUpgrade 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
       female: 'Pens upgrade just like fields—higher levels mean bigger batches! Let’s bump one up to level 5.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Just like fields, upgrading a pen boosts output per batch. Let’s set a neat goal and bring it to level 5.',
+      male: 'Let’s raise one pen to level 5. As with fields, each upgrade gives us more per batch.',
     },
     firstLivestockProcessing: {
       // 用途：任务 firstLivestockProcessing 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
       female: 'Let’s process some Livestock goods at the Materials Workshop! How about making Liquid Whole Eggs from Eggs?',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Choose a Livestock recipe in the Materials Workshop. For instance, Eggs can become Liquid Whole Eggs.',
+      male: 'Make one batch with a Livestock recipe in the Materials Workshop. We could turn Eggs into Liquid Whole Eggs.',
     },
     fishIntro: {
       // 用途：任务 fishIntro 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Why stop on land when the water’s full of great harvests too? Build a fishery and let’s liven up the docks!',
+      female: 'We can get a good harvest from the water too! Let’s buy a fishery and pick a fish to raise.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
       male: 'Let’s buy a fishery first. Choose a fish species to start raising it.',
     },
@@ -254,7 +254,7 @@ export default {
       // 用途：任务 fishUpgrade 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
       female: 'Fisheries yield more per batch as they level up too! Come on, let’s upgrade one to level 5.',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Upgrading a fishery increases each batch’s yield as well. Let’s steadily bring it up to level 5.',
+      male: 'Each level gives us more fish per batch. Let’s bring one fishery to level 5 for now.',
     },
     firstFishProcessing: {
       // 用途：任务 firstFishProcessing 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
@@ -264,7 +264,7 @@ export default {
     },
     miningIntro: {
       // 用途：任务 miningIntro 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Hey, there’s real treasure underground too! Build a mine and we’ll have ore coming in.',
+      female: 'Let’s buy a mine. Then we can get our own ore for the Materials Workshop!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
       male: 'Let’s buy a mine first. Choose an ore type to start mining.',
     },
@@ -288,27 +288,27 @@ export default {
     },
     firstMiningProcessing: {
       // 用途：任务 firstMiningProcessing 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Got ore in stock? Let’s try a Mining recipe in the Materials Workshop!',
+      female: 'Let’s pick a Mining recipe in the Materials Workshop and try making a batch with our ore!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Pick a Mining recipe in the Materials Workshop and make one batch of intermediate goods.',
+      male: 'Choose a Mining recipe in the Materials Workshop. You only need to make one batch.',
     },
     firstMixedProduct: {
       // 用途：任务 firstMixedProduct 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Pick any mixed good at the Workshop that blends at least two industries, and craft one into stock!',
+      female: 'Let’s make a product in the Workshop with materials from at least two industries. It counts once it’s in stock!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Make and stock any mixed product in the Workshop—just check that its recipe uses at least two industries.',
+      male: 'Pick a Workshop recipe that uses materials from at least two industries. Make one product and wait for it to reach storage.',
     },
     newFarm: {
       // 用途：任务 newFarm 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
-      female: 'Check total output value. Finish the main starter tasks to 「Sell Manor」. See what carries over first!',
+      female: 'The main starter tasks unlock 「Sell Manor」. This task also counts total output value. Check what carries over first!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Check total output value and sale count. Main starter tasks unlock 「Sell Manor」. Review rewards and resets first.',
+      male: 'Main starter tasks unlock 「Sell Manor」. This task counts Manor sales and total output value. Check rewards and resets first.',
     },
     firstTech: {
       // 用途：任务 firstTech 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
       female: 'Permanent upgrades bought with Advanced Research Points stay even after you sell the Manor—go try one!',
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
-      male: 'Permanent upgrades carry across every run, so getting started early pays off. Let’s pick one and upgrade a level.',
+      male: 'Spend Advanced Research Points to raise a permanent upgrade by one level. You’ll keep it when you sell the Manor.',
     },
     delegationTech: {
       // 用途：任务 delegationTech 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
