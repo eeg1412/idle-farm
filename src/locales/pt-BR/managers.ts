@@ -195,6 +195,22 @@ export default {
         bio: 'Espera o cliente terminar de falar para fechar a pasta de pedidos. Antes da saída da carroça, puxa pessoalmente as amarras da lona.',
       },
     },
+    construction: {
+      // 用途：资料卡与角色管理卡中名字下方的称号（14px 字，文字区约 170px）｜上限：全角 12／半角 22
+      title: 'Gestão de obras',
+      female: {
+        // 用途：管理员名字，资料卡标题（19px 字，文字区约 170px）与全员送礼卡片标题｜上限：全角 8／半角 16
+        name: 'Nia',
+        // 用途：管理员资料弹窗中的简介（14px 字，文字区约 170px）｜上限：每行全角 12／半角 22，建议 5 行以内
+        bio: 'Usa a marreta estelar como varinha. Vê de cara a viga torta. Elogiou? Ela se esconde atrás da planta.',
+      },
+      male: {
+        // 用途：管理员名字，资料卡标题（19px 字，文字区约 170px）与全员送礼卡片标题｜上限：全角 8／半角 16
+        name: 'Hermann',
+        // 用途：管理员资料弹窗中的简介（14px 字，文字区约 170px）｜上限：每行全角 12／半角 22，建议 5 行以内
+        bio: 'Leva vigas no ombro. Costurou o laço do coelho de pano. Sonha com um jardim de flores cor-de-rosa.',
+      },
+    },
     merchant: {
       // 用途：资料卡与角色管理卡中名字下方的称号（14px 字，文字区约 170px）｜上限：全角 12／半角 22
       title: 'Mercador ambulante',

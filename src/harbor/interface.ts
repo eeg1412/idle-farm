@@ -5,6 +5,7 @@ import {boardOffset,plotWidth} from './plot-grid'
 import {mountProductionFloats} from './production-floats'
 import {decorationCards} from './decoration-cards'
 import {lineCards} from './line-cards'
+import {isRaining} from './weather'
 import {decorationKinds,farmDecorKind,nearestLineGhost,plots,sameDecoration} from '../game/harbor.ts'
 import {decorationUnlocked} from '../game/crop-decorations.ts'
 import {decorationQuote} from '../game/decoration-economy.ts'
@@ -340,7 +341,7 @@ export function harborFactory(){
    else if(pick.type==='parcel')void surprise.claim()
    else if(pick.type==='person'){
     const {role,gender,activity,id}=pick.p
-    const manager={role,gender,activity,raining:scene.rain>.5,wish:wishes.shownItem(id)}
+    const manager={role,gender,activity,raining:isRaining(opts.weatherSession.rain),wish:wishes.shownItem(id)}
     takeOver(()=>opts.onManagerTap(manager))
    }
    else if(pick.type==='line'){const {kind,index}=pick.p;takeOver(()=>opts.openLine(kind,index))}

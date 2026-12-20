@@ -1,4 +1,30 @@
 export default {
+  constructionHelp: {
+    female: {
+      // 用途：妮娅的产线横幅提示｜上限：全角 30／半角 60
+      lines: 'Wähl eine Linie, dann zieh ich den Zauberkreis!',
+      // 用途：妮娅的待放置横幅提示｜上限：全角 30／半角 60
+      pending: 'Die Linien gehören dir schon! Wähl nur noch ein Feld!',
+      // 用途：妮娅的装饰横幅提示｜上限：全角 30／半角 60
+      decor: 'Ich hab’s! Deko aus dem Lager kostet keine Dekomuscheln!',
+    },
+    male: {
+      // 用途：赫曼的产线横幅提示｜上限：全角 30／半角 60
+      lines: 'Such dir eine Linie aus. Wir finden zusammen einen Platz.',
+      // 用途：赫曼的待放置横幅提示｜上限：全角 30／半角 60
+      pending: 'Du musst die Linien nicht neu kaufen. Such einen Platz aus.',
+      // 用途：赫曼的装饰横幅提示｜上限：全角 30／半角 60
+      decor: 'Du kannst die Deko im Lager jederzeit wieder aufstellen.',
+    },
+    robot: {
+      // 用途：夜班机器人产线横幅提示｜上限：全角 30／半角 60
+      lines: 'Linie auswählen. Anschließend Feld angeben.',
+      // 用途：夜班机器人待放置横幅提示｜上限：全角 30／半角 60
+      pending: 'Unplatzierte Linien erfordern keinen erneuten Kauf.',
+      // 用途：夜班机器人装饰横幅提示｜上限：全角 30／半角 60
+      decor: 'Deko aus dem Lager wird zuerst verwendet.',
+    },
+  },
   // 用途：地图底栏选中虚影时的名称（宽 292px，16px 字）｜上限：全角 18／半角 33
   ghostLabel: 'Umriss ({place})',
   // 用途：地图底栏删除虚影按钮的辅助名称（只显示图标）｜上限：全角 12／半角 22

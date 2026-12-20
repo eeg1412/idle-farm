@@ -193,6 +193,22 @@ export default {
         bio: 'Chờ khách nói hết mới khép bìa đơn. Trước giờ xe chạy, anh tự kéo kiểm tra từng dây bạt.',
       },
     },
+    construction: {
+      // 用途：资料卡与角色管理卡中名字下方的称号（14px 字，文字区约 170px）｜上限：全角 12／半角 22
+      title: 'Quản lý xây dựng',
+      female: {
+        // 用途：管理员名字，资料卡标题（19px 字，文字区约 170px）与全员送礼卡片标题｜上限：全角 8／半角 16
+        name: 'Nia',
+        // 用途：管理员资料弹窗中的简介（14px 字，文字区约 170px）｜上限：每行全角 12／半角 22，建议 5 行以内
+        bio: 'Thiên tài lấy búa gỗ khắc sao làm gậy phép. Xà lệch nửa tấc cô cũng thấy. Được khen là nấp sau bản vẽ.',
+      },
+      male: {
+        // 用途：管理员名字，资料卡标题（19px 字，文字区约 170px）与全员送礼卡片标题｜上限：全角 8／半角 16
+        name: 'Hermann',
+        // 用途：管理员资料弹窗中的简介（14px 字，文字区约 170px）｜上限：每行全角 12／半角 22，建议 5 行以内
+        bio: 'Thợ mộc vác xà trên một vai, tự khâu nơ cho thỏ bông trong túi áo. Anh mơ có vườn hoa sắc hồng.',
+      },
+    },
     merchant: {
       // 用途：资料卡与角色管理卡中名字下方的称号（14px 字，文字区约 170px）｜上限：全角 12／半角 22
       title: 'Thương nhân lưu động',

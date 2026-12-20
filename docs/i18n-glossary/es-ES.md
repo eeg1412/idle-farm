@@ -68,6 +68,7 @@
 | 仓库管理员 | Responsable del almacén | 称号 | 自拟 |
 | 研发管理员 | Responsable de investigación | 称号 | 自拟 |
 | 订单管理员 | Responsable de pedidos | 称号 | 自拟 |
+| 建造管理员 | Responsable de obras | 称号 | 自拟 |
 | 穗序、衡尺 | Espiga, Compás | 人名 | 自拟 |
 | 露斐、维诺 | Lufei, Vino | 人名 | 自拟 |
 | 瑟菈、斐洛 | Sera, Filo | 人名 | 自拟 |
@@ -80,7 +81,9 @@
 | 薇珀、米昂 | Viper, Mian | 人名 | 自拟 |
 | 芙缇、伊珞 | Futi, Ilo | 人名 | 自拟 |
 | 茜梨、奥林 | Quili, Olin | 人名 | 自拟 |
+| 妮娅、赫曼 | Nia, Hermann | 人名 | 自拟 |
 | 赛琳、洛缇 | Celin, Loti | 人名 | 自拟 |
+| 晨星 | Lucero | 妮娅给礼物起的名字 | 自拟 |
 | 老黄 | Viejo Rubio | 动物名 | 自拟 |
 | 老大 | Jefazo | 动物名 | 自拟 |
 

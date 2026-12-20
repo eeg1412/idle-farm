@@ -2,7 +2,8 @@ import catalog from '../content/game-data.json' with { type: 'json' };
 import generatedCoinCaps from '../content/task-coin-caps.json' with { type: 'json' };
 import { purchasedTechLevels, techTotalLevels } from './advancement.ts';
 import { coinScale } from './coin-scale.ts';
-import { managerAffinityLevel, managerIds } from './managers.ts';
+import { managerAffinityLevel } from './manager-affinity.ts';
+import { managerIds } from './manager-roster.ts';
 import { lineTechKeys } from './production-lines.ts';
 import { qualityDrawTaskTargets } from './quality-tasks.ts';
 import { grantCapsules } from './capsules.ts';
@@ -437,8 +438,8 @@ const achievements = [
   ['capsule1m', field, stat('capsulesSpent'), 1_000_000n, undefined, 'capsulesSpent'],
   ...tiers('surprises', estate, surprises, [10n, 100n, 500n], 'surprise'),
   ...tiers('affinityAny', managers, highestAffinity, [5n, 10n]),
-  ['affinityAll5', managers, affinityCount(5), 13n, undefined, 'affinityAll'],
-  ['affinityAll10', managers, affinityCount(10), 13n, undefined, 'affinityAll'],
+  ['affinityAll5', managers, affinityCount(5), BigInt(managerIds.length), undefined, 'affinityAll'],
+  ['affinityAll10', managers, affinityCount(10), BigInt(managerIds.length), undefined, 'affinityAll'],
   ...tiers('dailyClears', destination('任务'), stat('dailyClears'), [7n, 30n, 100n, 365n], 'daily'),
   single('fourSectorProduct', refining,
     (world) => sumProduced(world, (item) => item?.kind.startsWith('P') && item.sources.length >= 4)),
@@ -515,6 +516,9 @@ export function activeGuideTask(world) {
 
 // Settlement order: introduction tasks (main guide, then branches), then achievements.
 const settledTaskGroups = [[...mainGuide, ...introductionBranches], achievements];
+export const objectiveTargets = Object.freeze(Object.fromEntries(
+  settledTaskGroups.flat().map(([id, , , required = 1n]) => [id, required])
+));
 
 // The one reward condition shared by settleTaskRewards and hasUnsettledTaskRewards.
 // Returns the progress entry when the task is complete and has no receipt in `rewarded`, otherwise null.

@@ -195,6 +195,22 @@ export default {
         bio: 'Müşteri sözünü bitirmeden sipariş dosyasını kapatmaz. Araba yola çıkmadan yağmurluğun bağlarını kendi eliyle çeker.',
       },
     },
+    construction: {
+      // 用途：资料卡与角色管理卡中名字下方的称号（14px 字，文字区约 170px）｜上限：全角 12／半角 22
+      title: 'İnşaat Yöneticisi',
+      female: {
+        // 用途：管理员名字，资料卡标题（19px 字，文字区约 170px）与全员送礼卡片标题｜上限：全角 8／半角 16
+        name: 'Nia',
+        // 用途：管理员资料弹窗中的简介（14px 字，文字区约 170px）｜上限：每行全角 12／半角 22，建议 5 行以内
+        bio: 'Yıldızlı tokmağı asasıdır. Bu dâhi mimar eğri kirişi hemen görür, övülünce planın ardına saklanır.',
+      },
+      male: {
+        // 用途：管理员名字，资料卡标题（19px 字，文字区约 170px）与全员送礼卡片标题｜上限：全角 8／半角 16
+        name: 'Hermann',
+        // 用途：管理员资料弹窗中的简介（14px 字，文字区约 170px）｜上限：每行全角 12／半角 22，建议 5 行以内
+        bio: 'Tek omuzda kiriş taşır. Tavşanının fiyongunu kendi diken bu marangoz pembe çiçekli bir bahçe düşler.',
+      },
+    },
     merchant: {
       // 用途：资料卡与角色管理卡中名字下方的称号（14px 字，文字区约 170px）｜上限：全角 12／半角 22
       title: 'Gezgin Tüccar',

@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {Kit,release} from './bricks'
+import {LocalEmitter} from './local-light-pass'
 
 export type Inspection={kind:string,progress:number}
 
@@ -40,8 +41,7 @@ function makeLantern(tool:T.Group){
   core.material=material
   core.raycast=noPick
   const halo=lanternHalo()
-  const point=new T.PointLight(0xffbd68,2.2,4.5,1.5)
-  point.castShadow=false
+  const point=new LocalEmitter(0xffbd68,2.2,4.5,1.5)
   point.raycast=noPick
   insert.add(halo,point)
   tool.add(insert)
@@ -54,7 +54,6 @@ function makeLantern(tool:T.Group){
   }
   function dispose(){
     fade(0)
-    point.dispose()
     halo.material.map?.dispose()
     halo.material.dispose()
     material.dispose()
@@ -125,7 +124,7 @@ function ease(p:number,start:number,end:number){
 export function inspectionMotion(body:T.Bone,head:T.Bone,left:T.Bone,right:T.Bone){
   let tool:T.Group|undefined,toolKind=''
   let lamp:ReturnType<typeof makeLantern>|undefined
-  function lantern():T.PointLight|undefined{
+  function lantern():LocalEmitter|undefined{
     if(!lamp)return
     for(let node:T.Object3D|null=lamp.point;node;node=node.parent)if(!node.visible)return
     return lamp.point

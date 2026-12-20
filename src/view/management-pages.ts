@@ -1,10 +1,11 @@
 import { actualHourlyProduction, catalog, facilityOffer, farmSaleOffer, quantity, tradeOffer } from '../game/world.ts';
 import { marketBoard, marketForecast, marketIsActive, marketRate, marketResetsRemaining, marketUnitPrice } from '../game/market.ts';
-import { achievementIds, collectionTaskId, collectionTaskTiers, isDynamicCollectionTask, objectives,
+import { achievementIds, collectionTaskId, collectionTaskTiers, objectives,
   taskCoinRewards, taskProductionGates } from '../game/objectives.ts';
 import { dailyTaskStatus } from '../game/daily-tasks.ts';
 import { unitPrice } from '../game/advancement.ts';
 import { compact } from './numbers.ts';
+import { objectiveEntryId } from './reward-sources.ts';
 import { saleDate } from './management-records.ts';
 import { showProductionChain } from './item-chain.ts';
 import { guideNeedsCoins, guideResearchFocus } from './manager-help.ts';
@@ -818,11 +819,6 @@ function taskDestination(world, goal) {
     id: goal.itemId ?? focus.id ?? (production ? null : undefined),
     ...(focus.source && { source: focus.source }),
   };
-}
-
-// Catalog collection tiers derived from the catalog size (500 and up) share one locale entry.
-function objectiveEntryId(goal) {
-  return isDynamicCollectionTask(goal.id) ? 'collectionTier' : goal.id;
 }
 
 function goalTabs(ui, tabs, label) {

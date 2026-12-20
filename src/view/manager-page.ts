@@ -107,6 +107,11 @@ function managerResearchTab(ui) {
 }
 
 function managerHelp(ui, id, help, researchReady, page, speaker) {
+  // The build dialog has no task destination. Its active tab supplies the banner hint.
+  if (id === 'construction') {
+    const voice = speaker.role === 'robot' ? 'robot' : speaker.gender;
+    return [characterHelpMessage(t('harbor.constructionHelp.' + voice + '.' + (ui.local.buildTab ?? 'lines')))];
+  }
   const world = ui.w;
   const tutorial = managerTutorial(world, page, speaker);
   const tab = managerResearchTab(ui);
@@ -248,7 +253,9 @@ const passiveRows = {
 };
 
 function managerSpecialty(panel, id) {
-  const { current, next } = managerPassiveSummary(panel.w, id);
+  const summary = managerPassiveSummary(panel.w, id);
+  if (!summary) return;
+  const { current, next } = summary;
   const formatter = new Intl.NumberFormat(getLocale());
   const base = 'managers.passive.roles.' + id;
   const name = t(base + '.name');
@@ -500,7 +507,7 @@ export function renderManager(ui, id, researchReady = false, page = Object.keys(
 
 
 export const managerDirectoryOrder = ['tasks', 'estate', 'field', 'livestock', 'fish', 'mine',
-  'processing', 'refining', 'warehouse', 'research', 'merchant', 'orders', 'robot'];
+  'processing', 'refining', 'warehouse', 'research', 'merchant', 'orders', 'construction', 'robot'];
 
 export function renderManagerDirectory(ui) {
   ui.scrollList(managerDirectoryOrder, (cell, id) => {

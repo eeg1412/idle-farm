@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { Kit, release } from '../bricks'
 import { cropBuilder } from './catalog'
+import { preparePreviewFade } from './fade'
 import type { CropFrame } from './cycle'
 
 // Share immutable local poses between fields of the same variety. Render
@@ -91,13 +92,8 @@ export function attachCrop(root: T.Group, id: number, surfaceY = .89) {
       // The placement ghost renders directly, outside Production's buffers.
       let preview: T.Material | undefined
       if (root.parent) {
-        preview = (mesh.material as T.Material).clone()
-        preview.transparent = true
-        preview.depthWrite = incoming
-        preview.alphaTest = .001
+        preview = preparePreviewFade(mesh,false,incoming)
         if (incoming) mesh.renderOrder++
-        mesh.material = preview
-        mesh.addEventListener('dispose', () => preview!.dispose())
       }
       fading.push({mesh,incoming,preview})
     }
@@ -127,6 +123,7 @@ export function attachCrop(root: T.Group, id: number, surfaceY = .89) {
     for (const {mesh,incoming,preview} of fading) {
       const alpha = incoming ? frame.mix : 1-frame.mix
       mesh.userData.cropFade = alpha
+      mesh.visible = alpha > 0
       if (incoming && growth && !mesh.userData.submerged) {
         // Scale around the bed, not individual brick centres. Updating the
         // world transform also wakes Buffers.update at windless zoom levels.

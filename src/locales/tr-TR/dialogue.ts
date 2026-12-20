@@ -2189,6 +2189,114 @@ export default {
       ],
     },
   },
+  construction: {
+    female: {
+      // 用途：妮娅有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
+      returnPrompts: [
+        'Yıldızlar seni seçti! Koş, hediyeni al!',
+        'Hediyene bir yıldız çizdim. Gelip bakar mısın?',
+        'Hediyen elimde. Elini uzat, mühür çözülsün!',
+        'Hediyenin başında nöbet tutuyordum. Nihayet geldin!',
+        'Yıldızlı asam şahidim, bu hediye yalnız senin.',
+      ],
+      // 用途：妮娅问候气泡，随机抽取，点头像依次轮换｜上限：每行全角 11／半角 21，最多 3 行
+      hello: [
+        'Tam vaktinde geldin. Yıldızlı asam da uyandı!',
+        'Kim demiş tokmak diye? Hiç büyü yapan tokmak gördün mü?',
+        'Yıldızları nereden izleyelim? Oraya tavan camı takayım.',
+        'Bu büyü çemberi… Öhöm, çizdiğim temel planı.',
+        'O kiriş bir parmak kısa. İnanmadın mı? Al, cetvelim.',
+        'Az önce havalı mıydım dedin? … Bir daha söylesene.',
+        'Parmaklarımla hesapladım… Saçak bir karış daha uzamalı.',
+        'Dinle, ahşap konuşuyor. Bu çivi gevşemiş diyor.',
+        'Gözümün mührü çözülünce… Hey, bandımı kaldırma!',
+        'Ne yapacağına karar verdin mi? Ben büyüyü bile seçtim.',
+      ],
+      // 用途：妮娅收到普通礼物后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      thanks: [
+        'Yıldızlar adına bu hediyeyi kabul ediyorum!',
+        'Bana hediye mi getirdin? Büyünün sözlerini unuttum!',
+        'Hediyene bayıldım. Biraz yaklaş… Teşekkür ederim.',
+        'Hediyene en güzel yeri bulmalıyım. Cam kenarı nasıl?',
+        'Bu hediyeyi yıldızlar bile öngöremedi. Sağ ol!',
+        'Asamı bırakayım. Hediyen iki elle alınmayı hak ediyor.',
+        'Çizimden yorulduğumu nasıl anladın? Tam zamanında!',
+        'Hediyene bir ad vereyim. Sabah Yıldızı nasıl?',
+        'Gülümsediğim o kadar belli mi? Çok beğendim de.',
+        'Sağ ol. Takvimde bugünü bir yıldızla işaretleyeceğim.',
+      ],
+      // 用途：妮娅收到今日心愿物品后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      wantedThanks: [
+        'İşte bu! Dilek büyüm tuttu… Teşekkürler!',
+        'Bir kez kayan yıldıza fısıldadım. Nasıl bildin?',
+        'Gerçekten bulmuşsun! Biraz sarılıp gülebilir miyim?',
+        'Ciddi ciddi teşekkür edecektim ama sevinçten uçuyorum!',
+        'Dileğimi gerçekleştirdin. Sen de mi büyü biliyorsun?',
+        'On kez çizdim, olmadı. Sen gerçeğini getirdin!',
+        'Tam istediğim şey! Seni baş müttefikim ilan ediyorum!',
+        'Bunca zaman bekledim, sonunda dokunabildim. Sağ ol.',
+        'Dileğimi bildin! Göz bandım sırlarımı saklamıyor mu?',
+        'Düşlerimdeki hazine karşımda… Çabuk, çimdikle beni!',
+      ],
+      // 用途：妮娅回礼备好时的台词（保留词条）｜上限：每行全角 11／半角 21，最多 3 行
+      return: 'Hediyen hazır. Gel, yıldızların mührünü çöz.',
+      // 用途：妮娅资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
+      received: 'Hediyen elinde. Yıldızlar şahidim… Kızarmadım!',
+    },
+    male: {
+      // 用途：赫曼有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
+      returnPrompts: [
+        'Hediyeni paketledim. Gel de aç.',
+        'Hediyen burada. Fiyongunu üç kez bağladım.',
+        'Vaktin var mı? Hediyeni sana kendim vermek isterim.',
+        'Gel, hediyeni al. Seçmem epey sürdü.',
+        'Hediyen tavşanın yanında. Bak, kurdeleleri bile takım.',
+      ],
+      // 用途：赫曼问候气泡，随机抽取，点头像依次轮换｜上限：每行全角 11／半角 21，最多 3 行
+      hello: [
+        'Hoş geldin! Şu kirişi indireyim de sana çarpmasın.',
+        'Bir bakar mısın, tavşanın fiyongu kaymış mı?',
+        'Bir çardak yapsam da üstünü pembe güller sarsa…',
+        'Şu kıvrılan talaşa bak, tıpkı bir gül!',
+        'Kirişi ben taşırım. Sen tavşanın kulaklarını korur musun?',
+        'Bahçede iki kişilik salıncak olsa… Yanıma oturur musun?',
+        'En sevdiğin pembe hangisi? Benimki şeftali çiçeği.',
+        'Artan tahtalardan tavşanıma bir sallanan koltuk yaptım.',
+        'Dokun şu kolçağa. Zımparaladım, gül yaprağı gibi oldu.',
+        'Banka iki kalp oysam diyorum. Fazla mı romantik olur?',
+      ],
+      // 用途：赫曼收到普通礼物后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      thanks: [
+        'Sağ ol! Önce elimdeki talaşı silkeleyeyim.',
+        'Bana mı? Yardım isteyeceksin sanmıştım.',
+        'Özellikle benim için mi seçtin? Yanaklarım ısındı.',
+        'Çok sevdim! Gel, sen de bak tavşancığım.',
+        'Bir saniye, iki elimi de boşaltıp öyle alayım.',
+        'Beni düşündüğün için sağ ol. Şimdi işe dört elle sarılırım!',
+        'Hediyeni görünce elimi kolumu nereye koysam bilemedim.',
+        'Hediyeni uzağa koyayım da üstüne talaş bulaşmasın.',
+        'Öylece sırıtıp kaldım. Hediyen için teşekkürler!',
+        'Ne güzel seçmişsin. Hediyeni görür görmez sevdim.',
+      ],
+      // 用途：赫曼收到今日心愿物品后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      wantedThanks: [
+        'İşte bu! Dün gece rüyamda da bunu veriyordun bana.',
+        'Ne istediğimi unutmamışsın… Çok sevindim.',
+        'Çok bekledim! Dinle, kalbimin sesi çekicimi bastırıyor.',
+        'Dileğim oldu! Sana sarılabilir miyim?',
+        'Tavşanıma fısıldadığım dileği sen de mi duydun?',
+        'En çok istediğim şeyi getirdin! Biraz oturmam lazım.',
+        'Çok istiyordum ama bu kadar sevineceğimi düşünmemiştim!',
+        'Tam da bunu istiyordum! Sağ ol, avuçlarım terledi.',
+        'Nasıl buldun bunu? Bana en başından anlatsana.',
+        'Bugünü bir yere yazmalıyım. Bir hayalimi gerçekleştirdin.',
+      ],
+      // 用途：赫曼回礼备好时的台词（保留词条）｜上限：每行全角 11／半角 21，最多 3 行
+      return: 'Hediyeni pembe kurdeleyle bağladım, gel al.',
+      // 用途：赫曼资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
+      received: 'Hediyemi aldın! Kiriş takarken bile bu kadar gerilmem.',
+    },
+  },
   merchant: {
     female: {
       // 用途：赛琳有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行

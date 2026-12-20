@@ -672,6 +672,62 @@
         },
         "faceBoundsStatus": "estimated"
       }
+    },
+    {
+      "id": "construction-female",
+      "role": "construction",
+      "gender": "female",
+      "path": "art/loading/scenes/construction-female.webp",
+      "source": "assets/source/art/loading/solo/construction/female.png",
+      "width": 1024,
+      "height": 1536,
+      "faceBounds": {
+        "x": 330,
+        "y": 492,
+        "width": 322,
+        "height": 234
+      },
+      "faceBoundsStatus": "reviewed-source",
+      "landscape": {
+        "path": "art/loading/scenes-landscape/construction-female.webp",
+        "width": 2048,
+        "height": 1152,
+        "faceBounds": {
+          "x": 1155,
+          "y": 338,
+          "width": 274,
+          "height": 191
+        },
+        "faceBoundsStatus": "estimated"
+      }
+    },
+    {
+      "id": "construction-male",
+      "role": "construction",
+      "gender": "male",
+      "path": "art/loading/scenes/construction-male.webp",
+      "source": "assets/source/art/loading/solo/construction/male.png",
+      "width": 1024,
+      "height": 1536,
+      "faceBounds": {
+        "x": 420,
+        "y": 584,
+        "width": 188,
+        "height": 170
+      },
+      "faceBoundsStatus": "reviewed-source",
+      "landscape": {
+        "path": "art/loading/scenes-landscape/construction-male.webp",
+        "width": 2048,
+        "height": 1152,
+        "faceBounds": {
+          "x": 1118,
+          "y": 269,
+          "width": 214,
+          "height": 194
+        },
+        "faceBoundsStatus": "estimated"
+      }
     }
   ]
 }

@@ -21,6 +21,7 @@
 | 普通订单 | Normaler Auftrag | 订单类别 | 模型知识 |
 | 挑战订单 | Herausforderung | 订单类别 | 自拟 |
 | 行脚商 | Wanderhändler | 角色称号 | 模型知识 |
+| 建造管理员 | Bauleitung | 角色称号 | 自拟 |
 | 金币 | Goldmünzen | 游戏资源 | 模型知识 |
 | 普通研发点 | Forschungspunkte | 游戏资源 | 自拟 |
 | 高级研发点 | Premium-Forschungspunkte | 游戏资源 | 自拟 |
@@ -57,6 +58,8 @@
 | 伊珞 | Ilo | 角色名字 | 自拟 |
 | 茜梨 | Kiri | 角色名字 | 自拟 |
 | 奥林 | Orin | 角色名字 | 自拟 |
+| 妮娅 | Nia | 角色名字 | 自拟 |
+| 赫曼 | Hermann | 角色名字 | 自拟 |
 | 赛琳 | Selin | 角色名字 | 自拟 |
 | 洛缇 | Loti | 角色名字 | 自拟 |
 | 桂花 | Osmanthusblüten | 作物 | 模型知识 |

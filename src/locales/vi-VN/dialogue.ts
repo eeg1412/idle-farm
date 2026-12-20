@@ -2190,6 +2190,114 @@ export default {
       ],
     },
   },
+  construction: {
+    female: {
+      // 用途：妮娅有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
+      returnPrompts: [
+        'Sao trời chọn bạn rồi! Mau nhận quà đáp lễ của mình!',
+        'Mình vẽ ngôi sao lên quà đáp lễ. Bạn xem không?',
+        'Quà đáp lễ trên tay mình. Bạn đưa tay là giải ấn!',
+        'Mình giữ quà đáp lễ cho bạn. Cuối cùng bạn cũng tới!',
+        'Có gậy sao làm chứng, quà đáp lễ này chỉ dành cho bạn!',
+      ],
+      // 用途：妮娅问候气泡，随机抽取，点头像依次轮换｜上限：每行全角 11／半角 21，最多 3 行
+      hello: [
+        'Bạn tới đúng lúc. Gậy sao của mình cũng tỉnh rồi!',
+        'Ai bảo đây là búa gỗ? Bạn thấy búa nào biết làm phép?',
+        'Bạn muốn ngắm sao ở đâu? Mình sẽ mở cửa sổ mái ở đó.',
+        'Pháp trận này… E hèm, là bản vẽ móng của mình.',
+        'Xà kia ngắn nửa tấc. Bạn chưa tin? Mình cho mượn thước.',
+        'Bạn bảo lúc nãy mình ngầu lắm à? …Nói lại đi.',
+        'Mình bấm quẻ rồi. Mái hiên phải vươn thêm một thước.',
+        'Bạn nghe gỗ nói không? Nó bảo cái đinh này lỏng rồi.',
+        'Khi mắt mình được giải ấn… Ơ, đừng vén miếng che mắt!',
+        'Bạn định xây gì chưa? Mình nghĩ ra cả câu chú rồi.',
+      ],
+      // 用途：妮娅收到普通礼物后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      thanks: [
+        'Nhân danh các vì sao, mình xin nhận món quà này!',
+        'Bạn còn mang quà cho mình? Mình quên cả câu chú rồi.',
+        'Mình thích quà lắm. Bạn ghé lại gần đi… Cảm ơn bạn.',
+        'Mình phải tìm chỗ đẹp cho quà của bạn. Bên cửa sổ nhé?',
+        'Sao trời cũng chẳng tiên đoán được món quà này. Cảm ơn!',
+        'Mình đặt gậy xuống đã. Quà này phải nhận bằng hai tay.',
+        'Sao bạn biết mình vẽ mệt rồi? Quà đến đúng lúc quá.',
+        'Mình đặt tên cho món quà nhé. Bạn thấy Sao Mai thế nào?',
+        'Mình cười rõ lắm à? Thật ra mình thích lắm.',
+        'Cảm ơn bạn. Mình sẽ khoanh ngày này rồi vẽ thêm sao.',
+      ],
+      // 用途：妮娅收到今日心愿物品后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      wantedThanks: [
+        'Đúng nó rồi! Phép cầu ước của mình linh thật… Cảm ơn!',
+        'Mình chỉ ước với sao băng một lần. Sao bạn biết?',
+        'Bạn tìm ra thật rồi! Cho mình ôm nó cười một lát nhé?',
+        'Mình định cảm ơn thật trịnh trọng mà vui quá đi mất!',
+        'Bạn giúp mình thỏa ước nguyện. Bạn cũng biết phép à?',
+        'Mình vẽ mãi mười lần chẳng giống, bạn đem cả đồ thật!',
+        'Đúng thứ mình muốn! Bạn là đồng minh số một của mình!',
+        'Mình mong mãi mới được tận tay chạm vào nó. Cảm ơn!',
+        'Bạn đoán trúng rồi! Bịt mắt mà vẫn lộ điều mình ước à?',
+        'Báu vật mình ao ước ngay trước mắt… Bạn véo mình đi!',
+      ],
+      // 用途：妮娅回礼备好时的台词（保留词条）｜上限：每行全角 11／半角 21，最多 3 行
+      return: 'Mình có quà đáp lễ rồi. Bạn đến giải ấn sao trời đi.',
+      // 用途：妮娅资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
+      received: 'Bạn nhận quà đáp lễ rồi. Sao làm chứng… mình đâu đỏ mặt!',
+    },
+    male: {
+      // 用途：赫曼有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
+      returnPrompts: [
+        'Tôi gói quà đáp lễ xong rồi. Bạn đến mở đi.',
+        'Quà đáp lễ của bạn đây. Tôi thắt nơ đến ba lần đấy.',
+        'Bạn rảnh không? Tôi muốn tận tay trao bạn quà đáp lễ.',
+        'Bạn đến lấy quà đáp lễ đi. Tôi chọn lâu lắm đấy.',
+        'Quà đáp lễ cạnh bé thỏ. Bạn xem, cả ruy băng cũng có đôi.',
+      ],
+      // 用途：赫曼问候气泡，随机抽取，点头像依次轮换｜上限：每行全角 11／半角 21，最多 3 行
+      hello: [
+        'Bạn đến rồi! Tôi hạ xà xuống kẻo va vào bạn.',
+        'Bạn xem giúp tôi cái nơ của thỏ có lệch không?',
+        'Tôi muốn làm giàn chờ tầm xuân hồng leo kín.',
+        'Bạn nhìn dăm bào này, nó cuộn y như đóa hồng!',
+        'Xà này tôi vác được. Bạn che tai thỏ giúp tôi nhé.',
+        'Nếu vườn có xích đu đôi… bạn ngồi cùng tôi chứ?',
+        'Bạn thích sắc hồng nào? Tôi mê màu hoa đào mới hé.',
+        'Tôi lấy gỗ thừa làm ghế bập bênh cho bé thỏ.',
+        'Bạn sờ tay vịn đi. Tôi mài nhẵn như cánh hoa đấy.',
+        'Tôi muốn khắc hai trái tim lên ghế dài. Có sến quá không?',
+      ],
+      // 用途：赫曼收到普通礼物后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      thanks: [
+        'Cảm ơn bạn! Tôi phủi mùn cưa trên tay rồi nhận.',
+        'Cho tôi à? Tôi cứ tưởng bạn cần tôi phụ một tay.',
+        'Bạn chọn riêng cho tôi à? Mặt tôi nóng ran rồi.',
+        'Tôi thích lắm! Bé thỏ cũng lại xem nào.',
+        'Bạn đợi chút. Tôi muốn rảnh cả hai tay để nhận quà.',
+        'Cảm ơn bạn đã nhớ đến tôi. Hôm nay tôi làm hăng hẳn!',
+        'Lúc bạn tặng quà, tôi quên cả phải để tay ở đâu.',
+        'Tôi để quà ra xa một chút kẻo dính mùn cưa.',
+        'Nãy giờ tôi cứ cười ngây ra. Cảm ơn bạn đã tặng quà!',
+        'Bạn khéo chọn thật. Tôi vừa thấy quà đã thích ngay.',
+      ],
+      // 用途：赫曼收到今日心愿物品后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      wantedThanks: [
+        'Đúng nó rồi! Đêm qua tôi còn mơ bạn tặng tôi món này.',
+        'Bạn vẫn nhớ tôi muốn gì… Tôi vui lắm.',
+        'Tôi mong mãi! Bạn nghe tim tôi đập to hơn đóng đinh kìa.',
+        'Điều ước của tôi thành sự thật rồi! Tôi ôm bạn nhé?',
+        'Tôi chỉ dám thì thầm điều ước với thỏ. Bạn nghe thấy à?',
+        'Bạn tặng đúng thứ tôi thích nhất! Tôi phải ngồi nghỉ đã.',
+        'Lúc mong có nó, tôi đâu ngờ được tặng lại vui thế!',
+        'Đúng thứ tôi muốn! Cảm ơn bạn, tay tôi đổ mồ hôi rồi.',
+        'Bạn tìm ra nó thế nào? Tôi muốn nghe kể từ đầu.',
+        'Tôi phải ghi lại ngày này. Bạn giúp tôi tròn ước mơ rồi.',
+      ],
+      // 用途：赫曼回礼备好时的台词（保留词条）｜上限：每行全角 11／半角 21，最多 3 行
+      return: 'Tôi buộc nơ hồng lên quà đáp lễ rồi. Bạn đến lấy đi.',
+      // 用途：赫曼资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
+      received: 'Bạn nhận quà đáp lễ rồi! Tôi còn hồi hộp hơn lúc gác xà.',
+    },
+  },
   merchant: {
     female: {
       // 用途：赛琳有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行

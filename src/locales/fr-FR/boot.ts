@@ -62,6 +62,8 @@ export default {
     taskRewards: "Récompenses de tâches",
     // 用途：顶部提示内的奖励分组名，后接奖励图标与数量（提示文字区宽 226px，15px 字）｜上限：全角 6／半角 10
     orderRewards: "Récompenses de commandes",
+    // 用途：中央奖励提示底部的关闭提示（288px，14px 字）｜上限：全角 20／半角 37
+    dismissRewards: 'Touchez n’importe où pour fermer',
     // 用途：重置今日行情后的顶部提示（提示文字区宽 226px，15px 字）｜上限：全角 15／半角 27
     marketReset: "Cours du jour réinitialisés",
     // 用途：开发测试模式发放完成后的顶部提示，仅开发构建出现（提示文字区宽 226px，15px 字）｜上限：全角 15／半角 27

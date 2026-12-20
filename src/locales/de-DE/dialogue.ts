@@ -2189,6 +2189,114 @@ export default {
       ],
     },
   },
+  construction: {
+    female: {
+      // 用途：妮娅有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
+      returnPrompts: [
+        'Die Sterne wählen dich! Hol dir meine Gegengabe.',
+        'Ich hab dir einen Stern aufs Paket gemalt. Schau mal!',
+        'Streck die Hand aus! Dann bricht das Siegel am Paket.',
+        'Endlich! Ich halte Wache bei deinem Geschenk.',
+        'Bei meinem Sternenstab! Das ist nur für dich.',
+      ],
+      // 用途：妮娅问候气泡，随机抽取，点头像依次轮换｜上限：每行全角 11／半角 21，最多 3 行
+      hello: [
+        'Wie gerufen! Mein Sternenstab ist auch wach!',
+        'Ein Holzhammer? Seit wann kann der zaubern?',
+        'Wo siehst du gern Sterne? Da bau ich ein Dachfenster.',
+        'Der Zauberkreis… äh, das ist mein Fundamentplan.',
+        'Dem Balken fehlt ein halber Zoll. Miss ruhig nach.',
+        'Du fandest mich cool? … Sag das noch mal.',
+        'Ich seh’s voraus… Das Dach muss einen Fuß weiter raus.',
+        'Hörst du das Holz? Es sagt, der Nagel ist locker.',
+        'Wenn mein Auge erwacht… He, lass die Augenklappe!',
+        'Was willst du bauen? Den Spruch hab ich schon.',
+      ],
+      // 用途：妮娅收到普通礼物后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      thanks: [
+        'Im Namen der Sterne nehme ich dein Geschenk an!',
+        'Für mich? Jetzt hab ich den Spruch vergessen!',
+        'Ich mag es sehr. Komm mal näher… Danke.',
+        'Dein Geschenk braucht den besten Platz. Am Fenster?',
+        'Das sahen nicht mal die Sterne voraus. Danke!',
+        'Ich leg den Stab weg. Das nehm ich mit beiden Händen.',
+        'Woher wusstest du, dass ich ’ne Zeichenpause brauch?',
+        'Wie soll ich es nennen? Wie wär’s mit Morgenstern?',
+        'Hab ich so gegrinst? Ich mag’s wirklich.',
+        'Danke! Der Tag kriegt einen Stern im Kalender.',
+      ],
+      // 用途：妮娅收到今日心愿物品后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      wantedThanks: [
+        'Genau das! Mein Wunschzauber wirkt… Danke!',
+        'Nur die Sternschnuppe wusste es! Woher weißt du’s?',
+        'Du hast es gefunden! Darf ich’s drücken und grinsen?',
+        'Ich wollte feierlich danken, aber ich freu mich so!',
+        'Du erfüllst mir meinen Wunsch! Zauberst du auch?',
+        'Zehn Skizzen gingen schief. Du bringst das Original!',
+        'Genau das! Unser Bund hat ab jetzt höchsten Rang!',
+        'Endlich halte ich es in den Händen. Danke dir.',
+        'Du hast es erraten! Verrät mich die Augenklappe?',
+        'Der Schatz meiner Träume… Kneif mich schnell!',
+      ],
+      // 用途：妮娅回礼备好时的台词（保留词条）｜上限：每行全角 11／半角 21，最多 3 行
+      return: 'Deine Gegengabe ist bereit. Brich das Sternensiegel!',
+      // 用途：妮娅资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
+      received: 'Du hast es! Bei den Sternen, ich bin nicht rot!',
+    },
+    male: {
+      // 用途：赫曼有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
+      returnPrompts: [
+        'Ich hab dir was eingepackt. Pack’s aus!',
+        'Hier, für dich. Ich hab die Schleife dreimal gebunden.',
+        'Hast du kurz Zeit? Ich geb’s dir gern persönlich.',
+        'Hol dir dein Geschenk. Ich hab so lang gesucht.',
+        'Dein Paket liegt beim Hasen. Die Bänder passen!',
+      ],
+      // 用途：赫曼问候气泡，随机抽取，点头像依次轮换｜上限：每行全角 11／半角 21，最多 3 行
+      hello: [
+        'Hallo! Ich leg den Balken ab, sonst stoß ich dich.',
+        'Sitzt die Schleife von meinem Häschen schief?',
+        'Ich will ein Spalier für rosa Kletterrosen bauen.',
+        'Schau, der Holzspan rollt sich wie eine Rose!',
+        'Den Balken trag ich. Hütest du die Hasenohren?',
+        'Eine Schaukel für zwei im Garten… Sitzt du bei mir?',
+        'Welches Rosa magst du? Ich mag das der Pfirsichblüte.',
+        'Ich baute dem Hasen aus Resten einen Schaukelstuhl.',
+        'Fühl mal, die Lehne ist glatt wie ein Blütenblatt.',
+        'Zwei Herzen in die Bank schnitzen… Ist das zu süß?',
+      ],
+      // 用途：赫曼收到普通礼物后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      thanks: [
+        'Danke! Ich klopf mir erst die Späne von den Händen.',
+        'Für mich? Ich dachte, ich soll mit anpacken.',
+        'Extra für mich ausgesucht? Mir glühen die Wangen.',
+        'Ich liebe es! Schau mal her, kleines Häschen.',
+        'Warte kurz, ich will beide Hände dafür frei haben.',
+        'Danke, dass du an mich denkst! Jetzt hab ich Kraft.',
+        'Für mich? Ich weiß gar nicht, wohin mit den Händen.',
+        'Ich leg’s weiter weg, damit keine Späne drankommen.',
+        'Jetzt hab ich nur gegrinst. Danke fürs Geschenk!',
+        'Du hast Geschmack! Mir gefiel es auf Anhieb.',
+      ],
+      // 用途：赫曼收到今日心愿物品后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      wantedThanks: [
+        'Genau das! Letzte Nacht hab ich davon geträumt.',
+        'Du weißt noch, was ich wollte… Das freut mich so.',
+        'Endlich! Mein Herz klopft lauter als mein Hammer!',
+        'Mein Wunsch wird wahr! Darf ich dich umarmen?',
+        'Ich hab’s dem Hasen zugeflüstert. Hast du’s gehört?',
+        'Mein größter Wunsch! Ich muss mich kurz setzen.',
+        'Ich hätte nie gedacht, dass ich mich so freuen würde!',
+        'Genau das! Danke, mir schwitzen schon die Hände.',
+        'Wie hast du’s gefunden? Erzähl von Anfang an.',
+        'Das schreib ich auf. Du hast mir einen Traum erfüllt.',
+      ],
+      // 用途：赫曼回礼备好时的台词（保留词条）｜上限：每行全角 11／半角 21，最多 3 行
+      return: 'Dein Paket hat ein rosa Band. Hol’s dir ab!',
+      // 用途：赫曼资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
+      received: 'Du nimmst es! Beim Balkenheben bin ich ruhiger.',
+    },
+  },
   merchant: {
     female: {
       // 用途：赛琳有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行

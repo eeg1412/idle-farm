@@ -2,7 +2,7 @@ import * as T from 'three'
 
 // life.tick drives the sea, the weather and all water in the shared brick kit.
 export const waterUniforms = {
-  seconds:{value:0}, night:{value:0}, rain:{value:0}, distant:{value:false}
+  seconds:{value:0}, night:{value:0}, rain:{value:0}, distant:{value:false}, sunStrength:{value:0}
 }
 
 export const weatherCommon = /* glsl */`
@@ -18,6 +18,7 @@ float hash(vec2 p) {
 // axis, leaving the geometry, seams and studs in world space.
 export const waterSurface = /* glsl */`
 uniform bool distant;
+uniform float sunStrength;
 float flecks(vec2 p,float t,float aa) {
   float phase=hash(floor(p));
   vec2 q=fract(p)-.5;
@@ -43,8 +44,10 @@ WaterSample sampleWater(vec2 p) {
   glint*=1.-.53*rain;
   return WaterSample(t,aa,wave,glint,uv);
 }
-void reflectWater(inout vec3 tint,inout float alpha,float glint) {
-  tint+=mix(vec3(1.,1.1,1.2),vec3(.09,.23,.38),night)*glint;
+// Retain the sea's faint ambient flecks in shade. The sun changes their
+// radiance, not the coverage of the transparent plastic.
+void reflectWater(inout vec3 tint,inout float alpha,float glint,float shadow) {
+  tint+=mix(vec3(1.,1.1,1.2),vec3(.09,.23,.38),night)*glint*(1.-.94*shadow);
   alpha+=.47*glint;
 }
 `
@@ -67,7 +70,12 @@ export function waterMaterial(stud:boolean) {
       {
         WaterSample surface = sampleWater(waterPoint.xz);
         outgoingLight *= 1. + .09*surface.wave;
-        reflectWater(outgoingLight,diffuseColor.a,surface.glint);
+        float waterShadow=0.;
+        #if defined(HARBOR_SUN_FILTER) && defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
+          // The standard lighting path already shaded the brick itself.
+          waterShadow=harborCover*sunStrength;
+        #endif
+        reflectWater(outgoingLight,diffuseColor.a,surface.glint,waterShadow);
         diffuseColor.a = min(diffuseColor.a,.96);
       }
       #include <opaque_fragment>

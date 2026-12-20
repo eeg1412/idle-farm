@@ -54,6 +54,7 @@
 | 仓库管理员 | Gestão do armazém | 角色称号 | 自拟 |
 | 研发管理员 | Gestão da pesquisa | 角色称号 | 自拟 |
 | 订单管理员 | Gestão de pedidos | 角色称号 | 自拟 |
+| 建造管理员 | Gestão de obras | 角色称号 | 自拟 |
 | 夜班代工机器人 | Robô do turno da noite | 角色称号 | 自拟 |
 | 穗序 | Sui | 角色名 | 自拟 |
 | 衡尺 | Heng | 角色名 | 自拟 |
@@ -79,8 +80,11 @@
 | 伊珞 | Ilo | 角色名 | 自拟 |
 | 茜梨 | Cili | 角色名 | 自拟 |
 | 奥林 | Olin | 角色名 | 自拟 |
+| 妮娅 | Nia | 角色名 | 自拟 |
+| 赫曼 | Hermann | 角色名 | 自拟 |
 | 赛琳 | Celine | 角色名 | 自拟 |
 | 洛缇 | Loti | 角色名 | 自拟 |
+| 晨星 | Estrela da Manhã | 妮娅给礼物起的名字 | 自拟 |
 | 老黄 | Amarelão | 牲畜昵称 | 自拟（沿用既有对话译名） |
 | 老大 | Chefão | 鱼昵称 | 自拟 |
 | 黄金香柚 | Yuzu dourado | 作物品项 | 自拟 |

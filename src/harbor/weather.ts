@@ -3,6 +3,12 @@
 const transitionMs = 8000;
 const interval = () => (10 + Math.random() * 20) * 60000;
 
+// Scene artwork and spoken lines switch at the midpoint of the same transition.
+export const isRaining = (rain: number) => rain >= 0.5;
+
+// Staff respond to the first drops and keep their coats on through a lull.
+export const needsRainwear = (rain: number, wearing: boolean) => rain >= (wearing ? 0.09 : 0.17);
+
 // A view-owned session: neither the world nor saved/game random sequences are
 // involved. The application clock continues on other pages.
 export function createEstateWeatherSession() {

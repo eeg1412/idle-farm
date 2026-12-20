@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { Kit, release } from './bricks'
+import { preparePreviewFade } from './crops/fade'
 import { signIconName } from './icons'
 import { boardWidth, boardEdge as edge } from './plot-grid'
 import { assetUrl, reportAssetLoadFailure } from '../view/asset-url.ts'
@@ -96,13 +97,7 @@ export class Line {
     return (alpha: number) => {
       if (this.root.parent && !standalone) {
         standalone = true
-        for (const mesh of parts) {
-          const mat = (mesh.material as T.Material).clone()
-          mat.transparent = true
-          mesh.material = mat
-          mesh.renderOrder = -1
-          mesh.addEventListener('dispose', () => mat.dispose())
-        }
+        for (const mesh of parts) preparePreviewFade(mesh,true)
       }
       for (const mesh of parts) {
         mesh.userData.motionFade = alpha

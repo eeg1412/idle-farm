@@ -1,0 +1,398 @@
+{
+  "generator": "image_gen",
+  "role": "construction",
+  "evidence": "证据图仅本地保存。本轮直接查看原图及 WebP，并在内存中合成对照，未落盘预览图。",
+  "portraits": {
+    "reference": "各自的微笑全身 PNG，来源见 2026-12-20-construction.json。",
+    "transparent_background": true,
+    "transform": "顶部 566 行，按同一性别四图 Alpha > 0 的横向并集外扩至偶数列，nearest 缩半至 283 行，顶补 6 行透明像素，WebP quality 88，alphaQuality 100，effort 6。alpha128 为闭区间包围盒，edge 为边框最大 Alpha。",
+    "female": {
+      "generation": {
+        "sourceFolder": "E:/Codex/generated_images/01a29283-c50d-7201-8824-449c91137acc/",
+        "sourceIds": {
+          "happy": "exec-8cad29de-62c9-4d70-adc6-e18cde7c9a70.png",
+          "angry": "exec-7fa230f4-9812-46c2-83b1-5fd119e38fe2.png",
+          "sad": "exec-aa1c09ee-2e81-4705-9efd-7c16ce13089e.png"
+        },
+        "rejected": [
+          {
+            "reason": "眼罩绑带变淡或消失",
+            "files": [
+              "exec-942af09b-afbc-435f-b024-f8d26a08983b.png",
+              "exec-70824c9d-0052-4d11-9020-ba190011d078.png"
+            ]
+          },
+          {
+            "reason": "背景残留",
+            "files": [
+              "exec-0cb0987f-76f9-4e2c-ac64-854e03a92d6d.png",
+              "exec-1b57cb0a-4e44-4d78-b250-38ea605824e2.png"
+            ]
+          }
+        ],
+        "prompt": "Identity-preserve edit of image 1. ONLY change the visible eyebrow, eye and mouth expression. {emotion} Preserve all other pixels of this full-body pixel-art sprite: head angle, dark blue bob and hair curl, eyepatch AND its bright curved white strap crossing her cheek below the visible eye, fingers, hammer, cape, blueprints, pose, body direction, boots, palette and texture. Same exact scale, placement and margins, tip of curl to soles fully visible. One 1024x1536 portrait PNG with fully transparent background, alpha zero everywhere outside her silhouette. No backdrop, dark corners, glow, haze, added props, text, effects or shadows.",
+        "angryPrompt": "Identity-preserve edit of image 1. ONLY change the visible eyebrow, eye and mouth expression. {emotion} Preserve all other pixels of this full-body pixel-art sprite: head angle, dark blue bob and hair curl, eyepatch, fingers, hammer, cape, blueprints, pose, body direction, boots, palette and texture. Same exact scale, placement and margins, tip of curl to soles fully visible. One 1024x1536 portrait PNG with transparent background. No props added, text, effects or shadows.",
+        "emotion": {
+          "happy": "Delighted laughter! Relax the brow, squeeze the visible eye completely closed in a happy upward arc and open the mouth into a wide radiant laughing smile.",
+          "angry": "Angrily protesting! Lower the inner brow sharply toward the nose, glaring intensely at the viewer with her teal eye, mouth open in a fierce shout with downturned corners, no smile.",
+          "sad": "Hurt, embarrassed sulking. Raise the inner brow in a worried frown, her sad teal eye still looking at the viewer, and press the lips into a small, distinct downturned closed pout. No smile, no tears."
+        }
+      },
+      "crop": {
+        "left": 0,
+        "top": 0,
+        "width": 1010,
+        "height": 566
+      },
+      "inkLeft": 15,
+      "inkRight": 498,
+      "images": [
+        {
+          "id": "smile",
+          "original": {
+            "path": "docs/Pixel-Characters-Complete-Pack/立绘/13_建造管理/建造管理_女_微笑.png",
+            "width": 1024,
+            "height": 1536,
+            "hasAlpha": true,
+            "sha256": "ab41eabe505cc905ffdd7323e7a0426c0db0938f8eb2adb62854690e378a2d77"
+          },
+          "alpha128": [
+            32,
+            5,
+            1004,
+            1530
+          ],
+          "edge": 12,
+          "webp": {
+            "path": "public/art/managers/portraits/construction/female-smile.webp",
+            "width": 505,
+            "height": 289,
+            "hasAlpha": true,
+            "sha256": "29c266c7e0c93b9db0b291443089c3c6f7a18023bc2c235455838704e520934a"
+          }
+        },
+        {
+          "id": "happy",
+          "original": {
+            "path": "docs/Pixel-Characters-Complete-Pack/立绘/13_建造管理/建造管理_女_高兴.png",
+            "width": 1024,
+            "height": 1536,
+            "hasAlpha": true,
+            "sha256": "26aba9519016fe5c0fef0810f75053ae85c954015a484c8aaf4f0c08dc5e112b"
+          },
+          "alpha128": [
+            32,
+            4,
+            1005,
+            1531
+          ],
+          "edge": 9,
+          "webp": {
+            "path": "public/art/managers/portraits/construction/female-happy.webp",
+            "width": 505,
+            "height": 289,
+            "hasAlpha": true,
+            "sha256": "16d323414446b59fd46fb3191b7c58e02d68e7ff7ac62710bc5568da0f976898"
+          }
+        },
+        {
+          "id": "angry",
+          "original": {
+            "path": "docs/Pixel-Characters-Complete-Pack/立绘/13_建造管理/建造管理_女_生气.png",
+            "width": 1024,
+            "height": 1536,
+            "hasAlpha": true,
+            "sha256": "31b11d8e940f87917cc84a5ddeef18d948f28f66ef7d0d493d4e6d14b6d846b3"
+          },
+          "alpha128": [
+            32,
+            4,
+            1004,
+            1530
+          ],
+          "edge": 8,
+          "webp": {
+            "path": "public/art/managers/portraits/construction/female-angry.webp",
+            "width": 505,
+            "height": 289,
+            "hasAlpha": true,
+            "sha256": "ecc9d2afd9fc1a8c5ecdc47c18b8e794ae2101046c3b0a4a2e8b4f75055f35c8"
+          }
+        },
+        {
+          "id": "sad",
+          "original": {
+            "path": "docs/Pixel-Characters-Complete-Pack/立绘/13_建造管理/建造管理_女_不高兴.png",
+            "width": 1024,
+            "height": 1536,
+            "hasAlpha": true,
+            "sha256": "e1719500d956f53ba7fbf055d484df9b997744ac703f620f5d2344cb1467ec9e"
+          },
+          "alpha128": [
+            32,
+            5,
+            1004,
+            1531
+          ],
+          "edge": 14,
+          "webp": {
+            "path": "public/art/managers/portraits/construction/female-sad.webp",
+            "width": 505,
+            "height": 289,
+            "hasAlpha": true,
+            "sha256": "0909080c3d7f8d68621049a6561da6728b8bbb33edbe71665b48365d9872aa1e"
+          }
+        }
+      ]
+    },
+    "male": {
+      "generation": {
+        "sourceFolder": "E:/Codex/generated_images/01a29283-f8be-7120-bcc5-6e5e97bffefd/",
+        "sourceIds": {
+          "happy": "exec-53885909-89a5-4a68-aabf-e20fe47725b5.png",
+          "angry": "exec-fd404672-d699-4847-ba19-4dcae13a8a54.png",
+          "sad": "exec-38bdf5a6-b8cd-4906-b5c2-ff1e85256bec.png"
+        },
+        "rejected": {
+          "reason": "背景残留",
+          "files": [
+            "exec-2deb269f-4db9-4a0c-b279-866a241a57f6.png",
+            "exec-7eb25894-52dc-4dd4-b087-5e8a1c8ad3a8.png",
+            "exec-4c507dd1-e1c4-45d9-8519-11dd24fe83d1.png"
+          ]
+        },
+        "prompt": "Isolated game character cutout on a completely transparent canvas. Remove ALL of the dark brown-black background, vignette, glow, shadow and gradients around the subject. Empty areas and corners must be clear alpha zero. Image 1 is the edit target. ONLY change the man's eyebrows, eyes and mouth expression: {emotion} Preserve every other character detail. Keep exact 1024x1536 transparent full-body pixel art and framing from hair tips to boot soles. Lock head angle, hair, stubble, body orientation, stance, clothing, belt tools, both hands and fingers, shoulder beam and plush rabbit including its expression. No new details or background. Outside the exact silhouette leave 100% transparency, no backdrop of any kind.",
+        "emotion": {
+          "happy": "Overjoyed, eyes squeezed fully shut in cheerful upward arcs, relaxed brows and wide open laughing mouth with upper teeth and tongue visible. Warm, purehearted delight.",
+          "angry": "Angry, thick brows furrowed hard in a V, narrowed icy teal eyes staring sternly at the viewer, teeth clenched in an unmistakably downturned angry grimace. No smile.",
+          "sad": "Visibly hurt and sad, brows raised at inner ends and drooping steeply outward, teal eyes brimming with tear glints on the lower lids gazing at the viewer, lips closed in a small deeply downturned pout. No smile."
+        }
+      },
+      "crop": {
+        "left": 0,
+        "top": 0,
+        "width": 1004,
+        "height": 566
+      },
+      "inkLeft": 53,
+      "inkRight": 476,
+      "images": [
+        {
+          "id": "smile",
+          "original": {
+            "path": "docs/Pixel-Characters-Complete-Pack/立绘/13_建造管理/建造管理_男_微笑.png",
+            "width": 1024,
+            "height": 1536,
+            "hasAlpha": true,
+            "sha256": "97f925df9044f73fd7532426a93a8211703cd602ad12c7bf034cd50af8e59bee"
+          },
+          "alpha128": [
+            109,
+            4,
+            948,
+            1530
+          ],
+          "edge": 9,
+          "webp": {
+            "path": "public/art/managers/portraits/construction/male-smile.webp",
+            "width": 502,
+            "height": 289,
+            "hasAlpha": true,
+            "sha256": "da05da2f2c35df4baa3a33d3dea8ef24247bf08af460fd277d9e66491e70aa05"
+          }
+        },
+        {
+          "id": "happy",
+          "original": {
+            "path": "docs/Pixel-Characters-Complete-Pack/立绘/13_建造管理/建造管理_男_高兴.png",
+            "width": 1024,
+            "height": 1536,
+            "hasAlpha": true,
+            "sha256": "c2ee222f5e26250999b616d56152f68c2328a8ba670cebf0b91e75bae86b384d"
+          },
+          "alpha128": [
+            107,
+            1,
+            950,
+            1530
+          ],
+          "edge": 60,
+          "webp": {
+            "path": "public/art/managers/portraits/construction/male-happy.webp",
+            "width": 502,
+            "height": 289,
+            "hasAlpha": true,
+            "sha256": "8aa7f15c6d90fbe79ded6bdad59d62be78d9d2e3d0d11d154b13afff689b737a"
+          }
+        },
+        {
+          "id": "angry",
+          "original": {
+            "path": "docs/Pixel-Characters-Complete-Pack/立绘/13_建造管理/建造管理_男_生气.png",
+            "width": 1024,
+            "height": 1536,
+            "hasAlpha": true,
+            "sha256": "d044a1d137766a4af674953ecc973fc3095f7e09e5c1b28739fd01a01d9165d8"
+          },
+          "alpha128": [
+            108,
+            2,
+            950,
+            1531
+          ],
+          "edge": 15,
+          "webp": {
+            "path": "public/art/managers/portraits/construction/male-angry.webp",
+            "width": 502,
+            "height": 289,
+            "hasAlpha": true,
+            "sha256": "fa579e30cdaf26dabe54ef95a27e7890fdb0a1941a92ca8297547e6bc310b39e"
+          }
+        },
+        {
+          "id": "sad",
+          "original": {
+            "path": "docs/Pixel-Characters-Complete-Pack/立绘/13_建造管理/建造管理_男_不高兴.png",
+            "width": 1024,
+            "height": 1536,
+            "hasAlpha": true,
+            "sha256": "b5cfa55ac70e349f97a908633c71022da89e60db47c09aa55b75127deea42695"
+          },
+          "alpha128": [
+            108,
+            2,
+            949,
+            1530
+          ],
+          "edge": 27,
+          "webp": {
+            "path": "public/art/managers/portraits/construction/male-sad.webp",
+            "width": 502,
+            "height": 289,
+            "hasAlpha": true,
+            "sha256": "bbb3ffb44f0208631eaab3f78cb2c49aa24e4078ce7658da79a4c550c318e0bc"
+          }
+        }
+      ]
+    }
+  },
+  "scenes": {
+    "transparent_background": false,
+    "transform": "竖版原尺寸，横版 sharp.resize 2048×1152 cover centre lanczos3，WebP quality 90，effort 6。脸框按 WebP 估算 [x,y,w,h]，未验证界面布局。",
+    "female": {
+      "inputs": [
+        "docs/Pixel-Characters-Complete-Pack/立绘/13_建造管理/建造管理_女_微笑.png",
+        "public/art/loading/scenes/orders-female.webp"
+      ],
+      "portrait": {
+        "source": "E:\\Codex\\generated_images\\01a2926c-315c-7791-9357-bf98b7613e50\\exec-00b96ca6-7329-4dc9-8fee-6384ef8a707f.png",
+        "prompt": "Create a beautiful, richly detailed Japanese pixel-anime RPG splash illustration filling a vertical portrait 2:3 canvas, 1024x1536. Image 1 Nia is the ONLY character, match her identity exactly. Image 2 is solely the pixel-art rendering, lighting and composition quality target, do not reproduce that character or location. This is a newly illustrated scene with an engaging NEW work pose. No text, logo, UI or borders.\nOn a sunny breezy terrace workshop high above a little Mediterranean harbor town, the young adult genius architect Nia leans over a wooden drafting table. She has just finished a fantastically detailed handmade miniature of the manor house. With two fingertips of her bandaged hand on image RIGHT she dramatically lowers the final tiny conical dark blue roof with its gold star finial onto the model's highest round turret like a magician performing her greatest spell. Her other hand braces the model at its base, correctly planted on the table on image left. She is not holding a hammer and neither hand is near her eye. Focus on the precise contact of small roof, turret and fingers. Her visible turquoise eye watches that roof with intense gleeful focus and she has an impish, proud grin and soft rosy cheeks. Model sits on top of unrolled cobalt blue architectural blueprints, warm pale balsa timber, adorable arched windows, asymmetrical several little peaked roofs. Her star-inlaid mallet resting to the side, golden ruler, a few curled wood shavings. Strong close-up portrait composition showing her from waist up, dynamic diagonal. Large readable character face centered at x 50% y 39% canvas. Do not let model cover face. Her hair and ochre cape blowing out to left. Clear blue sky with fluffy sunlit clouds above her, leave top 22 percent natural quiet sky, top corners can have leafy vine or wooden awning. Bright teal harbor dotted with little sails, terracotta tiled roofs and lighthouse in luminous receding layers beyond the terrace. Warm sun and cool sea reflected light illuminate her and the model as the clear focal points. Bottom 12% is just worktable foreground. \nNia: dark midnight navy tousled SHORT bob with teal tinted ends and one distinctive tall curved cowlick, large gold compass and drafting triangle hair ornament at image LEFT, single turquoise eye at image LEFT, gold star embroidered white cloth eyepatch over eye at image RIGHT with fine straps, gold plumb bob earring, ochre hooded cape with inky blue and gold embroidered cityscape lining and compass clasp, dark tunic, rolled white sleeves, white linen wrist wraps and diagonal leather strap just like first reference. Do NOT mirror her. Preserve same delicate anime face. Exquisite hand-placed pixel clusters, crisp dark stepped contours, discrete cel shading, detailed hair glints, tiny golden highlights, intricate environment, vibrant color and charming visual storytelling matching game art. No real magic effects, no text, labels, words, logos, watermarks, frames or progress bars.",
+        "original": {
+          "path": "assets/source/art/loading/solo/construction/female.png",
+          "width": 1024,
+          "height": 1536,
+          "hasAlpha": false,
+          "sha256": "b0dd6e350dce0072c951027e77e7aee19d7595a0953cbd48af681557edbc46c4"
+        },
+        "webp": {
+          "path": "public/art/loading/scenes/construction-female.webp",
+          "width": 1024,
+          "height": 1536,
+          "hasAlpha": false,
+          "sha256": "8a75ee9716d4cf097ecb120e960d117f6b8663676368c76b3c21b52a5967b789"
+        },
+        "faceBoundsEstimated": [
+          330,
+          492,
+          322,
+          234
+        ]
+      },
+      "landscape": {
+        "source": "E:\\Codex\\generated_images\\01a2926c-315c-7791-9357-bf98b7613e50\\exec-691ba244-8b26-48c6-9c5e-656fcd79d5f5.png",
+        "input": "assets/source/art/loading/solo/construction/female.png",
+        "prompt": "OUTPAINT the attached vertical illustration into a wide 16:9 LANDSCAPE full-bleed loading-screen CG, target 2048x1152 pixels. Fill newly revealed space on the left and right in identical professional anime pixel art. Keep this EXACT same scene, identity, moment and action, no reposing, no change of clothes. Compose the existing young architect and her miniature in the center-right of this widescreen frame: her face centered at x 60% y 37%, large and readable. Include her entire tall cowlick, compass hairpin, dark blue bob, teal visible eye at image left, white gold-star eyepatch at image right, mischievous smile. Keep her two fingers carefully placing the gold star on the manor model's blue turret, other hand bracing the base on wooden worktable, billowing golden cape. Show the whole miniature. Extend her terrace studio to both sides with bright turquoise bay, sailboats, harbor town rooftops and distant lighthouse, draping flowers on a pergola post near the far left edge. Keep the upper LEFT quarter mostly open luminous blue sky with gentle clouds and distant horizon. Wide view of sunlit tabletop foreground with blueprints, wood shavings and star mallet. No duplicates or second character. Preserve the beautiful delicate pixel-art outlines and discrete highlights of supplied image. Absolutely no text, logos, borders, UI or watermark. Wide horizontal 16:9, no letterboxing.",
+        "original": {
+          "path": "assets/source/art/loading/solo/construction/female-landscape.png",
+          "width": 1672,
+          "height": 941,
+          "hasAlpha": false,
+          "sha256": "0106399820ac53eee4659084b7a38acdfc84cf1ff0c53d52213acf53dc60b83e"
+        },
+        "webp": {
+          "path": "public/art/loading/scenes-landscape/construction-female.webp",
+          "width": 2048,
+          "height": 1152,
+          "hasAlpha": false,
+          "sha256": "856de6b8854d58fb4112a63f21a6a5bd36759fad65360dd85a343f87084b9db9"
+        },
+        "faceBoundsEstimated": [
+          1155,
+          338,
+          274,
+          191
+        ]
+      }
+    },
+    "male": {
+      "sourceFolder": "E:/Codex/generated_images/01a29284-3a59-7e21-9bcb-1310fc00d4da/",
+      "inputs": [
+        "docs/Pixel-Characters-Complete-Pack/立绘/13_建造管理/建造管理_男_微笑.png",
+        "public/art/loading/scenes/orders-male.webp"
+      ],
+      "initial": {
+        "id": "exec-097cad50-c758-4ce9-9e93-3bfa49d113b5.png",
+        "status": "竖版扩画前原稿",
+        "prompt": "绘制一张全新单幅竖版1024×1536乙女向庄园游戏开屏CG，背景与人物一体绘制，无字无标无UI。图1仅为赫曼身份与服装基准。图2仅作画风、像素颗粒和取景大小参考，严禁画图2角色、马车或阴雨。按图2精致日系像素插画，像素阶梯轮廓和离散明暗色块，点绘高光，清透细腻，有光影纵深。\n温暖明媚的港镇花园，繁花簇拥崭新的木栅门，远方碧海、白帆、红瓦屋顶。近景是图1同一位魁梧的成年木匠赫曼正在安装门柱顶端的小巧粉色木雕兔子。他侧转上身向画面右方，身体俯向柱头，微微低头温柔微笑，清晰的青绿双眼看着雕饰。近侧粗壮的前臂伸向前方，手指轻轻扶正兔子，另只手稳住下面方形木柱顶盖。雕饰和盖板切实接触。大手轻巧细致，温柔与力量共存。手指解剖自然、双臂动作清楚。禁止扛木头或照搬立绘站姿。\n保持图1英俊方脸、晒成蜜色的肤色、浓眉、短络腮胡、蓬松棕色短发与画面左侧鬓角醒目白挑染。宽阔肩背，象牙色卷袖衬衫，玫瑰粉领巾，深蓝绿色背带工装，黄铜星章，胸袋露出戴粉蝴蝶结的米白色小兔玩偶，腰间棕皮工具袋露锤子与折尺。中近景从大腿取景，脸居画面横向中部、高度1/3处，顶部22%留给自然蓝天白云，下缘是花叶与栏杆。晴朗金色光线勾勒头发和肌肉的边缘。不要文字、拼图、画框或任何标识。"
+      },
+      "portrait": {
+        "id": "exec-1fc9d25f-baca-43f8-aa2b-e3c934edde35.png",
+        "prompt": "仅调整取景，依旧竖版1024x1536，向上扩图约画面高度10%，裁掉底部同样高度。将原画整体往下平移10%，水平位置与人物尺寸保持不变。在头发最高点上方必须留出整个画面高度四分之一的连续自然蓝天白云区域，确保头发最高点在画面高度25%，人物眼睛处于高度36%接近1/3的位置。绝对保留既有人物、长相、眼神、姿势、动作、服饰、道具、手部、粉色兔子雕塑、口袋里白色兔子、港镇与花园及原图细腻像素画风不变。无字无图标无框。",
+        "original": {
+          "path": "assets/source/art/loading/solo/construction/male.png",
+          "width": 1024,
+          "height": 1536,
+          "hasAlpha": false,
+          "sha256": "dbeecfc1d4f8274e4fe418ebcdea60f0a03ce7b1c9cf680c4875fd363bb80cd5"
+        },
+        "webp": {
+          "path": "public/art/loading/scenes/construction-male.webp",
+          "width": 1024,
+          "height": 1536,
+          "hasAlpha": false,
+          "sha256": "7f17e2b10d57cc68f0d1ece7f91a06d3e045435226b20f5f5796175cf3935706"
+        },
+        "faceBoundsEstimated": [
+          420,
+          584,
+          188,
+          170
+        ]
+      },
+      "landscape": {
+        "id": "exec-7cf75f20-f720-4dd2-801c-454621adf429.png",
+        "prompt": "横向扩图，输出一张完整横版16:9、2048×1152的全幅乙女向游戏开屏CG。裁切原图上部多余天空和下部腰带以下，向两侧扩画相同场景，主要扩展左方。中近景，男子脸部位于全幅水平约56%、高度约1/3，在中间略偏右，头顶留空，画面左上角自然天空与藤架，远处港镇和海湾，画面右方延伸花园栅门。人物足够大、完整保留手和木雕及胸袋玩偶。不改动人物，严格保留图中赫曼英俊的脸、棕色短发与鬓边白色挑染、短胡子、青绿眼睛、温柔微笑和注视兔子的眼神，魁梧肌肉，象牙卷袖衬衫、粉领巾和深蓝绿背带工装、黄铜星章、白色小兔玩偶。保持原图姿态和工作动作不变，双手细心将粉色兔子木雕安装在花园门柱上，门柱雕花、粉兔子与手指位置精确延续。保留明媚晴日暖金色阳光、花园和海港，精美像素阶梯线条、点绘高光和色块明暗层次。无其他人物，无字无UI无水印无画框。",
+        "original": {
+          "path": "assets/source/art/loading/solo/construction/male-landscape.png",
+          "width": 1672,
+          "height": 941,
+          "hasAlpha": false,
+          "sha256": "f348b7a08a6f06a69d5ebcfdc06f247b96d8856f633bb67ad307e9c3c0d284f8"
+        },
+        "webp": {
+          "path": "public/art/loading/scenes-landscape/construction-male.webp",
+          "width": 2048,
+          "height": 1152,
+          "hasAlpha": false,
+          "sha256": "920de014bebcc24c1a75b930a11c5a9f22957ba248ba88b104b86f1559c5d635"
+        },
+        "faceBoundsEstimated": [
+          1118,
+          269,
+          214,
+          194
+        ]
+      }
+    }
+  }
+}

@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {Kit,release,tierFor} from './bricks'
 import {Backdrop} from './backdrop'
+import {SunView} from './sun-view'
 import type {LocalLightPass} from './local-light-pass'
 import {Assembly} from './batches'
 import {Production,slot,tickLine} from './production'
@@ -99,6 +100,10 @@ export class Harbor {
  private fill=new T.Color()
  private tint=new T.Color()
  private sunDirection=new T.Vector3()
+ private readonly casters=new SunView()
+ private readonly sunriseDirection=new T.Vector3()
+ private sunriseKey=''
+ private transmittedSun=0
  private renderedSun!:readonly number[]
  sampleTime=0
  daylight:any
@@ -152,7 +157,7 @@ export class Harbor {
   this.light.castShadow=true
   const sh=this.light.shadow
   Object.assign(sh.camera,{left:-68,right:68,top:68,bottom:-68,near:.5,far:345})
-  sh.camera.updateProjectionMatrix(); sh.bias=-.000074;sh.normalBias=.028
+  sh.camera.updateProjectionMatrix(); sh.bias=-.000074;sh.normalBias=0
   this.setupRenderer()
   this.rim.position.set(24,25,-36)
   this.scene.add(this.light,this.light.target,this.sky,this.rim)
@@ -367,7 +372,7 @@ export class Harbor {
   for(const item of this.ornaments){
    const {kind,x,z,turn}=item
    const dx=x+boardOffset-this.cx,dz=z+boardOffset-this.cz
-   if(Math.abs(dx*cs-dz*sn)>c.right+8||Math.abs((dx*sn+dz*cs)*up-2)>c.top+10)continue
+   if(!this.casters.covers(dx*cs-dz*sn,2-(dx*sn+dz*cs)*up,c.right+8,c.top+10,12))continue
    const key=x+','+z
    if(occupied.has(key))continue
    const cached=this.visibleOrnaments.get(key)
@@ -408,11 +413,30 @@ export class Harbor {
    pass.add(p.x,p.y,p.z,radius,power)
   }
  }
+ // Once morning twilight starts, prepare the first sun-facing strip on
+ // the next background refresh. Do not turn on the sun or change the
+ // simulation clock while getting the caster list ready.
+ private updateCasters(sun:T.Vector3,strength:number){
+  const day=this.daylight
+  if(strength<=0&&day.second<=day.sunrise&&day.twilight.dawn+day.twilight.sunrise>0){
+   const key=day.dayKey+'/'+(day.rate??1)
+   if(key!==this.sunriseKey){
+    this.sunriseKey=key
+    // The civil crossing is rounded to a second. Sample just inside daylight.
+    const second=day.sunrise+1
+    const epochMs=day.coordinates?day.epochMs+(second-day.second)*1000:undefined
+    const rise=estateDayAt({...day,second,epochMs})
+    this.sunriseDirection.fromArray(renderSunDirection(rise.direction))
+   }
+   return this.casters.update(this.camera,this.sunriseDirection,1)
+  }
+  return this.casters.update(this.camera,sun,strength)
+ }
  // Match the live line bounds, even when panning within the larger baked
  // terrain. The cached bases stay put; only the live parts use root.visible.
  private inAnimalView(root:T.Group){
   const {x,z}=root.position,c=this.camera,e=c.matrixWorldInverse.elements
-  return Math.abs(e[0]*x+e[8]*z+e[12])<=c.right+6&&Math.abs(e[1]*x+e[9]*z+e[13]+2)<=c.top+7
+  return this.casters.covers(e[0]*x+e[8]*z+e[12],e[1]*x+e[9]*z+e[13]+2,c.right+6,c.top+7,6)
  }
  private selectOrnaments(){
   this.activeOrnaments.length=0
@@ -516,54 +540,19 @@ export class Harbor {
   }
   this.marks.add(k.build(false))
  }
- frame(now:number,clock:number,sample:any,rain:number,force=false){
-  if(this.contextLost||(!force&&!this.flag&&now<this.needed-frameSlack))return false
-  if(this.graphicsPending)this.applyGraphics()
-  this.frameProbe.begin(now)
-  const elapsed=now-this.lastFrame
-  if(elapsed>0&&elapsed<90)this.averageFrame+=.05*(elapsed-this.averageFrame)
-  // Advance the due time by one interval, so 144 Hz alternates two and three
-  // refreshes and averages 60. After a stall restart the grid from this frame
-  // instead of catching up; an early forced frame cannot push it further ahead.
-  const due=this.needed+frameInterval
-  this.needed=due<now||due>now+frameInterval+frameSlack?now+frameInterval:due
-  const dt=Math.min(.12,(now-this.lastFrame)/1000)
-  this.flag=false;this.lastFrame=now
-  if(Math.abs(this.targetAngle-this.angle)>.0005){
-   this.angle+=(this.targetAngle-this.angle)*Math.min(1,dt*12);this.view()
-  }
-  const time=now/1000
-  const clockSample=sample.sample()
-  if(!this.daylight||now-this.sampleTime>200||force||this.daylight.rate!==clockSample.rate||
-     this.daylight.dayKey!==clockSample.dayKey){
-   this.daylight=estateDayAt(clockSample);this.sampleTime=now
-   this.renderedSun=renderSunDirection(this.daylight.direction)
-  }
-  const day=this.daylight
-  const night=day.night
-  const f=force?1:Math.min(1,dt*3.8)
-  this.seconds=day.second
-  this.night+=(night-this.night)*f;this.rain+=(rain-this.rain)*f
-  // End the smoothing tail so clearing skies release the rain-only passes.
-  if((rain===0||rain===1)&&Math.abs(rain-this.rain)<.001)this.rain=rain
-  const n=this.night,r=this.rain
-  const sunlight=day.strength*(1-n)
-  const evening=day.twilight.sunset+day.twilight.dusk
-  const c=this.camera
-  const snapshot=this.backdrop.prepare(c,this.angle,n,r,(1-day.strength)*(1-n),evening,this.renderedSun,sunlight)
-  // Use the direction and strength committed for the shadow map, so live
-  // objects and cards follow the cached terrain between solar updates.
-  const direction=this.sunDirection.subVectors(this.light.position,this.light.target.position).normalize()
-  const strength=this.backdrop.sunStrength
+ // Keep global light colours and exposure on the same sample as the
+ // baked surfaces. Moving objects and cards consume these same lights.
+ private updateLighting(direction:T.Vector3,strength:number,evening:number){
+  const day=this.daylight,n=this.night,r=this.rain
   // Rain stands in for cloud cover. Transfer some directional light to
   // the sky. The two shadow endpoints already include the reduced contrast.
   const brightSun=T.MathUtils.smoothstep(strength,.6,.9)
   const transmission=1-.76*r
+  this.transmittedSun=strength*transmission
   sunCompression.value=brightSun*(1-r)
   const goldenHour=clamp(1-n-strength,0,1)
   this.light.color.setHex(0xfff1d3).lerp(amber,goldenHour*.84).lerp(nightSun,n)
   this.light.intensity=sunIntensity(direction.y,strength,n)*(1-.25*brightSun)*transmission
-  this.light.shadow.radius=1.32+.68*r
   this.sky.color.setHex(0xfffdf9).lerp(duskSky,goldenHour*.57).lerp(nightSky,n)
   this.sky.groundColor.setHex(0xa9b7de)
   this.sky.intensity=(1.03-.48*n)*(1-.22*r-.2*sunCompression.value)+.38*strength*r
@@ -586,9 +575,54 @@ export class Harbor {
    sun.lerp(this.sky.color,day.twilight.dusk/evening)
    this.light.color.lerp(sun,evening)
   }
-  // A change of daylight can re-light the same geometry without rebuilding
-  // the spatial index, allocating batches or waking parked machines.
-  if(snapshot&&(this.layoutDirty||this.bakedProjection!==this.projection||snapshot!==this.lastView)){
+ }
+ frame(now:number,clock:number,sample:any,rain:number,force=false){
+  if(this.contextLost||(!force&&!this.flag&&now<this.needed-frameSlack))return false
+  if(this.graphicsPending)this.applyGraphics()
+  this.frameProbe.begin(now)
+  const elapsed=now-this.lastFrame
+  if(elapsed>0&&elapsed<90)this.averageFrame+=.05*(elapsed-this.averageFrame)
+  // Advance the due time by one interval, so 144 Hz alternates two and three
+  // refreshes and averages 60. After a stall restart the grid from this frame
+  // instead of catching up; an early forced frame cannot push it further ahead.
+  const due=this.needed+frameInterval
+  this.needed=due<now||due>now+frameInterval+frameSlack?now+frameInterval:due
+  const dt=Math.min(.12,(now-this.lastFrame)/1000)
+  this.flag=false;this.lastFrame=now
+  if(Math.abs(this.targetAngle-this.angle)>.0005){
+   this.angle+=(this.targetAngle-this.angle)*Math.min(1,dt*12);this.view()
+  }
+  const time=now/1000
+  const clockSample=sample.sample()
+  const clockChanged=!this.daylight||this.daylight.rate!==clockSample.rate
+  if(clockChanged||now-this.sampleTime>200||force||
+     this.daylight.dayKey!==clockSample.dayKey){
+   this.daylight=estateDayAt(clockSample);this.sampleTime=now
+   this.renderedSun=renderSunDirection(this.daylight.direction)
+  }
+  const day=this.daylight
+  const night=day.night
+  const f=force?1:Math.min(1,dt*3.8)
+  this.seconds=clockSample.second
+  this.night=clockChanged?night:this.night+(night-this.night)*f
+  if((night===0||night===1)&&Math.abs(night-this.night)<.001)this.night=night
+  this.rain+=(rain-this.rain)*f
+  // End the smoothing tail so clearing skies release the rain-only passes.
+  if((rain===0||rain===1)&&Math.abs(rain-this.rain)<.001)this.rain=rain
+  const n=this.night,r=this.rain
+  const sunlight=day.strength*(1-n)
+  const evening=day.twilight.sunset+day.twilight.dusk
+  const c=this.camera
+  const snapshot=this.backdrop.prepare(c,this.angle,n,r,(1-day.strength)*(1-n),evening,this.renderedSun,sunlight)
+  // Use the direction and strength committed for the shadow map, so live
+  // objects and cards follow the cached terrain between solar updates.
+  const direction=this.sunDirection.subVectors(this.light.position,this.light.target.position).normalize()
+  const strength=this.backdrop.sunStrength
+  if(snapshot)this.updateLighting(direction,strength,evening)
+  // Most daylight changes can reuse the previous selection. Repack only
+  // when a different strip outside the viewport can cast onto the scene.
+  const castersChanged=snapshot&&this.updateCasters(direction,strength)
+  if(snapshot&&(castersChanged||this.layoutDirty||this.bakedProjection!==this.projection||snapshot!==this.lastView)){
    this.lastView=snapshot;this.bakedProjection=this.projection
    const {cx,cz,scale,angle,elevation}=this
    const {right:x,top:y}=snapshot
@@ -598,32 +632,35 @@ export class Harbor {
    this.visibleBuildings.length=0
    for(const b of this.buildings){
     const dx=b.x-cx,dz=b.z-cz
-    b.root.visible=Math.abs(dx*cs-dz*sn)<x+22&&Math.abs((dx*sn+dz*cs)*up-4)<y+17
+    b.root.visible=this.casters.covers(dx*cs-dz*sn,4-(dx*sn+dz*cs)*up,x+22,y+17,b.roof.y+4)
     if(!b.root.visible)continue
     this.visibleBuildings.push(b)
     this.houses.add(b.root,level===1?2:level,true)
    }
    this.gatherOrnaments(level,snapshot)
    this.layoutDirty=false
-   this.land.view(cx,cz,Math.hypot(x,y/up),scale,angle,x*2,y*2,elevation)
+   // The forest bins take full, symmetric camera spans. Keep the physical
+   // viewport and pick ray unchanged when retaining upstream casters.
+   const forestW=x+this.casters.extentX(12),forestH=y+this.casters.extentY(12)
+   this.land.view(cx,cz,Math.hypot(forestW,forestH/up),scale,angle,forestW*2,forestH*2,elevation)
    this.houses.finish()
    const edit=this.placementEdit
-   this.production.gather(this.worldRef,edit,level,cx,cz,angle,elevation,snapshot)
+   this.production.gather(this.worldRef,edit,level,cx,cz,angle,elevation,snapshot,this.casters)
    this.lineGhosts.gather(edit,level,cx,cz,angle,elevation,snapshot)
    this.backdrop.layoutChanged()
   }
   if(snapshot||this.renderedProjection!==this.projection){
-   this.production.select(this.cx,this.cz,this.angle,this.elevation,c)
+   this.production.select(this.cx,this.cz,this.angle,this.elevation,c,this.casters)
    this.selectOrnaments()
    this.renderedProjection=this.projection
   }
   if(this.current)this.updateMarks(this.current)
   // The hand-shaded sea doesn't use the direct irradiance of the sun.
-  this.fx.tick(time,n,r,this.cx,this.cz,Math.max(this.w,this.h)/this.scale,this.scale,c,strength*transmission)
+  this.fx.tick(time,n,r,this.cx,this.cz,Math.max(this.w,this.h)/this.scale,this.scale,c,this.transmittedSun)
   this.land.tick(time,n,r)
-  const driving=this.cars.tick(time,n,c,this.scale)
-  const visiting=this.visits.tick(this.cars.elapsed,clockSample.second,n,c,this.scale,clockSample.rate??1)
-  const walking=this.crew.tick(clockSample,time,r,this.visibleBuildings,this.cars.elapsed,c)
+  const driving=this.cars.tick(time,n,c,this.scale,this.casters)
+  const visiting=this.visits.tick(this.cars.elapsed,clockSample.second,n,c,this.scale,clockSample.rate??1,this.casters)
+  const walking=this.crew.tick(clockSample,time,r,this.visibleBuildings,this.cars.elapsed,c,this.casters)
   this.roofLights.begin()
   for(const b of this.visibleBuildings){
    b.tick(time,n,this.crew.doors.get(b.id)??0,this.crew.smoke.get(b.id)??0)
@@ -659,7 +696,8 @@ export class Harbor {
   bakeLampShadows(this.renderer)
   const moving=working||walking||!!this.ghost||this.activeOrnaments.length>0||this.flight.root.visible||this.visibleBuildings.length>0||this.land.seaVisible
   this.backdrop.draw(c,now,this.cx,this.cz,this.bg,driving||visiting?'traffic':moving?'adaptive':'idle',this.averageFrame,
-    this.crew.lantern(),this.visits.flashes,this.land.lightPower>0||this.night>.001?this.collectLamps:undefined)
+    this.crew.lantern(),this.visits.flashes,this.land.lightPower>0||this.night>.001?this.collectLamps:undefined,
+    Math.max(this.cars.shadowSpeed,this.visits.shadowSpeed)*this.renderer.domElement.width/(2*c.right))
   this.atmosphere.draw(this.renderer,day.twilight,n,r)
   if(this.prepareOutputs){
    this.backdrop.prepareOutputs(c)

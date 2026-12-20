@@ -2,11 +2,7 @@
 // the harbour scene lights itself from estateDayAt.
 import zoneCoordinates from '../content/estate-time-zone-latitudes.json' with { type: 'json' };
 
-// The normal maps use x to the right, y up, and z toward the camera.
-const sun = [-0.66, 0.66, 0.36];
-const length = Math.hypot(...sun);
 const estateDaylight = {
-  direction: sun.map((axis) => axis / length),
   sky: [0.55, 0.58, 0.64],
   bounce: [0.33, 0.31, 0.30],
   radiance: [0.86, 0.79, 0.68],
@@ -47,29 +43,44 @@ function localOffsetAt(epochMs, formatter) {
   return (civilDateUtc(civil) - epochMs) / 1000 + civil.second;
 }
 
-function solarSchedule(civil, dateUtc, formatter, coordinates) {
+function solarSchedule(dateUtc, formatter, coordinates) {
   if (!coordinates) return { sunrise: 6 * hour, sunset: 18 * hour };
-  const [latitude, longitude] = coordinates;
-  const startOfYear = civilDateUtc({ year: civil.year, month: 1, day: 1 });
-  const startOfNextYear = civilDateUtc({ year: civil.year + 1, month: 1, day: 1 });
-  const dayOfYear = (dateUtc - startOfYear) / dayMilliseconds + 1;
-  const daysInYear = (startOfNextYear - startOfYear) / dayMilliseconds;
-  const declination = 23.44 * radians * Math.cos(2 * Math.PI * (dayOfYear - 172) / daysInYear);
-  const horizon = -Math.tan(latitude * radians) * Math.tan(declination);
-  const halfDay = Math.acos(clamp(horizon, -1, 1)) / Math.PI * 12 * hour;
 
-  // Use the offset around local noon so the same schedule applies on both sides of a DST change.
+  // Choose the solar transit belonging to this civil date, including cities
+  // whose UTC date differs from the local date across the date line.
   const utcNoon = dateUtc + dayMilliseconds / 2;
   const nearLocalNoon = utcNoon - localOffsetAt(utcNoon, formatter) * 1000;
   const offset = localOffsetAt(nearLocalNoon, formatter);
-  const localSolarNoon = 12 * hour + offset - longitude * hour / 15;
-  const noonWithinDay = ((localSolarNoon % daySeconds) + daySeconds) % daySeconds;
+  const meanNoon = utcNoon - coordinates[1] * hour * 1000 / 15;
+  const transit = meanNoon + Math.round((nearLocalNoon - meanNoon) / dayMilliseconds) * dayMilliseconds;
+  const noonMs = Math.round(transit - solarPosition(transit, coordinates).equationOfTime * minute * 1000);
+  const localNoon = (noonMs - dateUtc) / 1000 + offset;
+
+  // Only on a change of civil date. Bracket each horizon crossing in UTC
+  // using the same altitude that drives direct light. Convert each event
+  // with its own offset so a DST transition cannot shift the other event.
+  const above = (ms: number) => solarPosition(ms, coordinates).altitudeSine > 0;
+  const daylightAtNoon = above(noonMs);
+  function crossing(side: -1 | 1) {
+    if (!daylightAtNoon) return localNoon;
+    let light = noonMs, dark = noonMs + side * dayMilliseconds / 2;
+    if (above(dark)) return localNoon + side * 12 * hour;
+    while (Math.abs(dark - light) > 1000) {
+      const middle = Math.floor((light + dark) / 2);
+      if (above(middle)) light = middle;
+      else dark = middle;
+    }
+    const event = Math.round((light + dark) / 2);
+    return (event - dateUtc) / 1000 + localOffsetAt(event, formatter);
+  }
+  const rise = crossing(-1), set = crossing(1);
+  const halfDay = (set - rise) / 2;
 
   // Polar days retain 4–20 hours of daylight, with both twilight periods inside the civil date.
   const earliestSunrise = 2 * hour;
   const latestSunset = 22 * hour + 30 * minute;
   const minimumHalfDay = 2 * hour;
-  const noon = clamp(noonWithinDay, earliestSunrise + minimumHalfDay, latestSunset - minimumHalfDay);
+  const noon = clamp((rise + set) / 2, earliestSunrise + minimumHalfDay, latestSunset - minimumHalfDay);
   const playableHalfDay = clamp(
     halfDay, minimumHalfDay, Math.min(10 * hour, noon - earliestSunrise, latestSunset - noon),
   );
@@ -110,7 +121,7 @@ function solarPosition(epochMs, [latitude, longitude]) {
       altitudeSine,
       sinLatitude * meridian - cosLatitude * sinDeclination,
     ],
-    altitudeSine,
+    altitudeSine, equationOfTime,
   };
 }
 
@@ -178,7 +189,7 @@ export function createEstateClock(timeZone?: string, { preview = false, monotoni
         cachedSample = {
           dayKey,
           cycleIndex: dateUtc / dayMilliseconds,
-          ...solarSchedule(civil, dateUtc, formatter, coordinates),
+          ...solarSchedule(dateUtc, formatter, coordinates),
           coordinates,
         };
       }

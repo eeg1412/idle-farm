@@ -7,7 +7,7 @@ import { marketIsActive, validCalendarDay } from './market.ts';
 import { merchantStatus } from './merchant.ts';
 import { activeGuideTask } from './objectives.ts';
 
-const dailyCount = 3;
+export const dailyCount = 3;
 const byId = new Map(dailyTaskPool.map((entry) => [entry.id, entry]));
 
 function eligible(world, id) {

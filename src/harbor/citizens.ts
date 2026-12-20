@@ -1,11 +1,11 @@
 import * as T from 'three'
-import {Kit,release,variant} from './bricks'
+import {brickPlastic,Kit,release,variant} from './bricks'
 import {figure} from './figures'
 import {bootCenter,bootDepth,sides,type Moulding} from './figures/parts'
 import {inspectionMotion,type Inspection} from './inspection-motion'
 
 const navy=0x21385a,cream=0xfff6d9,tau=2*Math.PI
-const plastic=new T.MeshPhongMaterial({vertexColors:true,specular:0x464445,shininess:36})
+const plastic=brickPlastic(true)
 
 // One vertex stream per articulated figure. All studs belonging to the same
 // moulding share a rigid joint, including their normals, shadows and picking.

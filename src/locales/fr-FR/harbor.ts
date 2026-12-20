@@ -1,4 +1,30 @@
 export default {
+  constructionHelp: {
+    female: {
+      // 用途：妮娅的产线横幅提示｜上限：全角 30／半角 60
+      lines: 'Choisis une ligne, je trace le cercle de construction !',
+      // 用途：妮娅的待放置横幅提示｜上限：全角 30／半角 60
+      pending: 'Ces lignes sont à toi ! Choisis juste une parcelle.',
+      // 用途：妮娅的装饰横幅提示｜上限：全角 30／半角 60
+      decor: 'J’ai vérifié : en stock, tu gardes tes coquillages déco !',
+    },
+    male: {
+      // 用途：赫曼的产线横幅提示｜上限：全角 30／半角 60
+      lines: 'Choisis une ligne, on ira voir le terrain ensemble.',
+      // 用途：赫曼的待放置横幅提示｜上限：全角 30／半角 60
+      pending: 'Inutile de racheter ces lignes, choisis juste où les poser.',
+      // 用途：赫曼的装饰横幅提示｜上限：全角 30／半角 60
+      decor: 'Tu peux replacer tes décos rangées quand tu veux.',
+    },
+    robot: {
+      // 用途：夜班机器人产线横幅提示｜上限：全角 30／半角 60
+      lines: 'Sélectionnez une ligne, puis une parcelle.',
+      // 用途：夜班机器人待放置横幅提示｜上限：全角 30／半角 60
+      pending: 'Aucun rachat requis pour les lignes à placer.',
+      // 用途：夜班机器人装饰横幅提示｜上限：全角 30／半角 60
+      decor: 'Placement des décorations : stock utilisé en priorité.',
+    },
+  },
   // 用途：地图底栏选中虚影时的名称（宽 292px，16px 字）｜上限：全角 18／半角 33
   ghostLabel: 'Silhouette ({place})',
   // 用途：地图底栏删除虚影按钮的辅助名称（只显示图标）｜上限：全角 12／半角 22

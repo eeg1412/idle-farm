@@ -1,4 +1,30 @@
 export default {
+  constructionHelp: {
+    female: {
+      // 用途：妮娅的产线横幅提示｜上限：全角 30／半角 60
+      lines: 'Bạn chọn dây chuyền, mình mở pháp trận xây dựng!',
+      // 用途：妮娅的待放置横幅提示｜上限：全角 30／半角 60
+      pending: 'Dây chuyền này của bạn rồi. Chỉ còn chọn đất thôi!',
+      // 用途：妮娅的装饰横幅提示｜上限：全角 30／半角 60
+      decor: 'Mình tính rồi, có sẵn thì khỏi tốn vỏ sò trang trí!',
+    },
+    male: {
+      // 用途：赫曼的产线横幅提示｜上限：全角 30／半角 60
+      lines: 'Bạn chọn dây chuyền đi, rồi ta cùng xem chỗ đặt.',
+      // 用途：赫曼的待放置横幅提示｜上限：全角 30／半角 60
+      pending: 'Bạn khỏi mua lại dây chuyền, chỉ cần chọn chỗ đặt.',
+      // 用途：赫曼的装饰横幅提示｜上限：全角 30／半角 60
+      decor: 'Đồ trang trí đã cất, bạn muốn đặt lại lúc nào cũng được.',
+    },
+    robot: {
+      // 用途：夜班机器人产线横幅提示｜上限：全角 30／半角 60
+      lines: 'Vui lòng chọn dây chuyền, sau đó chỉ định ô đất.',
+      // 用途：夜班机器人待放置横幅提示｜上限：全角 30／半角 60
+      pending: 'Dây chuyền chờ đặt không cần mua lại.',
+      // 用途：夜班机器人装饰横幅提示｜上限：全角 30／半角 60
+      decor: 'Ưu tiên dùng đồ trang trí có sẵn trong kho.',
+    },
+  },
   // 用途：地图底栏选中虚影时的名称（宽 292px，16px 字）｜上限：全角 18／半角 33
   ghostLabel: 'Bóng mờ {place}',
   // 用途：地图底栏删除虚影按钮的辅助名称（只显示图标）｜上限：全角 12／半角 22

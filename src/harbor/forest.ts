@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {Kit} from './bricks'
+import {brickPlastic,Kit} from './bricks'
 import {tree,woodland} from './trees'
 import {district} from '../game/harbor-land.ts'
 import {crossings,portalX,portalZ,tunnelLength} from './traffic-network'
@@ -7,7 +7,8 @@ import {hillHeight} from './forest-hills'
 
 type Plant={x:number,y:number,z:number,type:number,size:number,angle:number,depth:number}
 export type PlantTree=(x:number,z:number,type:number,size:number,seed:number)=>void
-const paint=new T.MeshPhongMaterial({vertexColors:true,shininess:39,specular:0x383e35})
+// Templates bake each brick's tint into vertices so one instance carries a whole tree.
+const paint=brickPlastic(true)
 const models=new Map<number,T.BufferGeometry>()
 const box=new T.BoxGeometry()
 const rounds=new Map<string,T.BufferGeometry>()

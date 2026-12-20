@@ -4,6 +4,8 @@ import {isSignIcon} from './icons'
 import {lampCenter} from './line-light'
 import {withDirectLamps} from './lamp-halo'
 import {bakeLampShadows} from './lamp-shadows'
+import {watchLiveSunReceivers} from './sun-response'
+import {waterUniforms} from './water'
 import type {Harbor} from './scene'
 
 type Model=ReturnType<Harbor['production']['cardModel']>
@@ -30,6 +32,7 @@ export class CardRig {
  model?:Model
  constructor(){
   this.root.add(this.assembly.fixed.root,this.assembly.moving.root,this.crops.root)
+  watchLiveSunReceivers(this.root)
  }
  dispose(){
   this.root.removeFromParent()
@@ -116,9 +119,8 @@ export class CardRig {
    !shadow.camera.up.equals(source.camera.up)||shadow.camera.near!==source.camera.near||shadow.camera.far!==source.camera.far||
    !this.direction.equals(direction)||shadow.camera.right!==Math.max(2*this.extent,pitch))
   if(!recast&&!refit&&!changed&&!moving.draw&&!crops.draw&&!badges&&!particles&&!this.water&&lighting===this.lighting&&
-     shadow.intensity===source.intensity&&shadow.radius===source.radius)return
+     shadow.intensity===source.intensity)return
   shadow.intensity=source.intensity
-  shadow.radius=source.radius
   this.lighting=lighting
   this.direction.copy(direction)
   // Keep the live orthographic elevation and boom length. Local +Z is the
@@ -212,7 +214,10 @@ export function cardStage(map:Harbor){
   rim.color.copy(map.rim.color);rim.intensity=map.rim.intensity
   direction.subVectors(map.light.position,map.light.target.position)
   let drew=false
+  const mapDistant=waterUniforms.distant.value
   try {
+   // The board always uses the close-up model regardless of map zoom.
+   waterUniforms.distant.value=false
    bakeLampShadows(r)
    r.autoClear=true
    r.setClearColor(0,0)
@@ -247,6 +252,7 @@ export function cardStage(map:Harbor){
     }
    })
   } finally {
+   waterUniforms.distant.value=mapDistant
    r.setRenderTarget(previous)
    r.setClearColor(clear,alpha)
    r.autoClear=auto

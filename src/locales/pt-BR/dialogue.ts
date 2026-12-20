@@ -2190,6 +2190,114 @@ export default {
       ],
     },
   },
+  construction: {
+    female: {
+      // 用途：妮娅有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
+      returnPrompts: [
+        'Os astros te escolheram! Vem pegar minha retribuição!',
+        'Desenhei uma estrela na sua retribuição. Quer ver?',
+        'Aqui está sua retribuição. É só tocar pra romper o selo!',
+        'Você chegou! Eu tava guardando sua retribuição.',
+        'Juro pela varinha estelar que a retribuição é só sua!',
+      ],
+      // 用途：妮娅问候气泡，随机抽取，点头像依次轮换｜上限：每行全角 11／半角 21，最多 3 行
+      hello: [
+        'Bem na hora! Minha varinha estelar despertou!',
+        'Marreta? Já viu uma marreta lançar feitiços?',
+        'Onde quer ver as estrelas? Vou abrir uma claraboia lá.',
+        'Esse círculo mágico… cof, cof… é a planta da fundação.',
+        'Essa viga tá um tiquinho curta. Quer minha trena?',
+        'Achou que eu arrasei? Fala de novo…',
+        'Fiz as contas. O beiral precisa de mais um pé.',
+        'Escuta a madeira. Ela diz que esse prego tá solto.',
+        'Se eu soltar o poder deste olho… Ei, larga o tapa-olho!',
+        'Já sabe o que construir? Já tenho até o feitiço!',
+      ],
+      // 用途：妮娅收到普通礼物后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      thanks: [
+        'Em nome dos astros, aceito seu presente!',
+        'Um presente pra mim? Até esqueci o feitiço!',
+        'Amei seu presente. Chega pertinho… Obrigada.',
+        'Seu presente merece um lugar de honra. Que tal na janela?',
+        'Nem os astros previram esse presente. Obrigada!',
+        'Vou soltar a varinha. Seu presente merece as duas mãos.',
+        'Eu já tava cansada de desenhar. Seu presente veio na hora!',
+        'Vou dar um nome ao presente. Que tal Estrela da Manhã?',
+        'Deu pra ver meu sorriso? É que eu gostei mesmo.',
+        'Obrigada. Vou marcar o dia de hoje com uma estrela.',
+      ],
+      // 用途：妮娅收到今日心愿物品后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      wantedThanks: [
+        'É isso! Meu feitiço dos desejos deu certo! Obrigada!',
+        'Só contei pra uma estrela cadente. Como você sabia?',
+        'Você achou! Posso abraçar meu presente um pouquinho?',
+        'Eu ia agradecer com toda a pompa, mas tô tão feliz!',
+        'Você realizou meu desejo! Também faz magia?',
+        'Errei dez vezes o desenho e você trouxe o original!',
+        'Era o que eu queria! Agora você é meu braço direito!',
+        'Esperei tanto… Enfim tá nas minhas mãos. Obrigada.',
+        'Acertou meu desejo! Nem o tapa-olho guarda segredo?',
+        'O tesouro que eu tanto queria… Me belisca!',
+      ],
+      // 用途：妮娅回礼备好时的台词（保留词条）｜上限：每行全角 11／半角 21，最多 3 行
+      return: 'Sua retribuição tá pronta. Vem romper o selo estelar!',
+      // 用途：妮娅资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
+      received: 'Você pegou minha retribuição! Pelos astros, nem corei!',
+    },
+    male: {
+      // 用途：赫曼有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
+      returnPrompts: [
+        'Já embrulhei sua retribuição. Vem abrir!',
+        'Sua retribuição tá aqui. Fiz o laço três vezes.',
+        'Tem um minutinho? Quero te dar a retribuição em mãos.',
+        'Vem pegar sua retribuição. Levei um tempão pra escolher.',
+        'Sua retribuição tá com o coelho. Até as fitas combinam!',
+      ],
+      // 用途：赫曼问候气泡，随机抽取，点头像依次轮换｜上限：每行全角 11／半角 21，最多 3 行
+      hello: [
+        'Você chegou! Vou baixar a viga pra não te acertar.',
+        'Dá uma olhada, o laço do coelhinho tá torto?',
+        'Quero fazer uma treliça pras roseiras cor-de-rosa.',
+        'Olha só essa lasquinha enrolada! Parece uma rosa!',
+        'Eu aguento a viga. Cuida das orelhinhas do coelho?',
+        'Se eu fizer um balanço duplo no jardim… vem comigo?',
+        'Qual rosa você ama? Eu amo o da flor do pessegueiro.',
+        'Com as sobras, fiz uma cadeira de balanço pro coelho.',
+        'Sente o corrimão. Lixei até ficar liso como uma pétala.',
+        'Será que fica meloso gravar dois corações no banco?',
+      ],
+      // 用途：赫曼收到普通礼物后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      thanks: [
+        'Obrigado! Deixa eu tirar a serragem das mãos.',
+        'Pra mim? Achei que você queria uma mãozinha.',
+        'Escolheu só pra mim? Minhas bochechas tão quentes.',
+        'Eu adorei! Vem ver também, coelhinho!',
+        'Espera só um pouquinho. Quero pegar com as duas mãos.',
+        'Obrigado por lembrar de mim! Até me animei pro trabalho.',
+        'Ganhei seu presente e nem sabia onde pôr as mãos.',
+        'Vou pôr seu presente longe da serragem.',
+        'Fiquei aqui sorrindo feito bobo. Obrigado pelo presente!',
+        'Que bom gosto! Adorei o presente de cara.',
+      ],
+      // 用途：赫曼收到今日心愿物品后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      wantedThanks: [
+        'É isso mesmo! Ontem sonhei que você me dava isso.',
+        'Você lembrou do que eu queria… Tô tão feliz!',
+        'Até que enfim! Meu coração bate mais alto que o martelo!',
+        'Meu desejo se realizou! Posso te dar um abraço?',
+        'Só sussurrei meu desejo pro coelho… Você também ouviu?',
+        'Você me deu o que eu mais queria! Preciso me sentar.',
+        'Eu queria tanto… Nem sonhei que ia ficar tão feliz!',
+        'Era isso! Obrigado, minhas mãos tão até suando.',
+        'Como você achou? Quero ouvir tudo desde o começo.',
+        'Vou anotar a data. Você realizou meu sonho.',
+      ],
+      // 用途：赫曼回礼备好时的台词（保留词条）｜上限：每行全角 11／半角 21，最多 3 行
+      return: 'Pus uma fita rosa na sua retribuição. Vem buscar!',
+      // 用途：赫曼资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
+      received: 'Pegou a retribuição! Nem ao içar vigas fico tão nervoso.',
+    },
+  },
   merchant: {
     female: {
       // 用途：赛琳有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行

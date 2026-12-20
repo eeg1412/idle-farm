@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { Kit,release,studLighting,studTint } from './bricks'
+import { brickPlastic,Kit,release,studLighting,studTint } from './bricks'
 import { daylightHighlights } from './sun-response'
 import { boardOffset,boardWidth,grassBounds,plotColumns,plotRows,plotWidth,vergeWidth } from './plot-grid'
 import { roadPlan } from './production-roads'
@@ -30,7 +30,7 @@ let studUniforms:ReturnType<typeof roadStudUniforms>|undefined
 
 // Use the same lit, world-aligned stud pattern at every zoom. Its edge
 // filter follows pixel size continuously without changing the surface.
-const patterned=new T.MeshStandardMaterial({roughness:.285,metalness:.025})
+const patterned=brickPlastic()
 patterned.onBeforeCompile=s=>{
   daylightHighlights(s)
   Object.assign(s.uniforms,studUniforms??=roadStudUniforms())

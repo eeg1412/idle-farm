@@ -3,6 +3,7 @@ import test from 'node:test';
 import { claimManagerGift, giftManager, managerDailyCap, managerGiftLimit, managerGiftRemaining, managerIds,
   managerStatus, quoteManagerGift, switchManagerAppearance } from '../src/game/managers.ts';
 import { recordMerchantProduction } from '../src/game/merchant.ts';
+import { objectiveTargets } from '../src/game/objectives.ts';
 import { advanceWorld, arrangeStation, assignFacility, catalog, farmSaleOffer, marketUnitPrice, newWorld, sell, sellFarm,
   synchronizeWorldCalendar, updateWorldWallTime } from '../src/game/world.ts';
 import { decodeWorldRecord, encodeWorldRecord } from '../src/platform/world-save.ts';
@@ -24,6 +25,29 @@ function markProduced(world, ids) {
     recordMerchantProduction(world, id);
   }
 }
+
+// Keep managers.ts first above: its world dependency can initialize objectives.ts before managers.ts returns.
+test('starting from managers initializes both all-affinity targets from the full roster', () => {
+  assert.ok(managerIds.includes('construction'));
+  assert.ok(managerIds.includes('robot'));
+  for (const id of ['affinityAll5', 'affinityAll10']) {
+    assert.equal(objectiveTargets[id], BigInt(managerIds.length));
+  }
+});
+
+test('construction is added to old saves without replacing existing relationships or redrawing their wishes', () => {
+  const world = newWorld(firstDay);
+  markProduced(world, Object.keys(catalog.items).filter((id) => id.startsWith('C')).slice(0, 11));
+  synchronizeWorldCalendar(world, firstDay);
+  const record = encodeWorldRecord(world);
+  delete record.managers.roles.construction;
+  const restored = decodeWorldRecord(record);
+  assert.equal(managerStatus(restored, 'construction').gender, 'female');
+  synchronizeWorldCalendar(restored, firstDay);
+  assert.deepEqual(restored.managers, world.managers);
+  assert.equal(switchManagerAppearance(restored, 'construction'), 'male');
+  assert.deepEqual(decodeWorldRecord(encodeWorldRecord(restored)).managers, restored.managers);
+});
 
 test('warehouse sales fund one quota, and the gift that raises affinity uses the higher rate', () => {
   const world = newWorld(firstDay);

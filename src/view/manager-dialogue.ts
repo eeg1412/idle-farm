@@ -27,7 +27,7 @@ function localizedList(key) {
 export const robotTaskPageLines = localizedList('dialogue.robot.taskPage');
 
 const managerRoles = ['robot', 'tasks', 'estate', 'livestock', 'field', 'mine', 'fish', 'processing', 'refining',
-  'warehouse', 'research', 'orders', 'merchant'];
+  'warehouse', 'research', 'orders', 'merchant', 'construction'];
 
 // One appearance: name and bio from managers.*, lines from dialogue.*; every read takes the current language.
 function appearance(role, gender) {

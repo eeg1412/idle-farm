@@ -10,6 +10,9 @@ import { visitorModel } from './visitor-model'
 import { visitorWalk } from './visitor-walk'
 import { PassageBook } from './passage-book'
 import { period } from './traffic-network'
+import { inTrafficView } from './traffic'
+import type { LocalEmitter } from './local-light-pass'
+import type { SunView } from './sun-view'
 
 type Lot = { x:number, z:number, turn:number }
 type Decoration = Lot & { kind:string }
@@ -88,12 +91,6 @@ function guestCar(style:number) {
   }
 }
 
-function inView(camera:T.OrthographicCamera,p:{x:number,z:number},pad:number) {
-  const m = camera.matrixWorldInverse.elements
-  return Math.abs(m[0]*p.x+m[8]*p.z+m[12]) <= camera.right+pad &&
-         Math.abs(m[1]*p.x+m[9]*p.z+m[13]) <= camera.top+pad
-}
-
 // Each delay skips a conflicting interval, then the traffic timetable
 // must be checked again. Give up this attempt rather than claiming a bay
 // for more than a traffic cycle just to wait for a clear passage.
@@ -124,7 +121,9 @@ function bookWalk(book:PassageBook,stop:Stop,bay:Bay,seed:number,decorations:Dec
 
 export class ParkingVisits {
   readonly root = new T.Group()
-  readonly flashes:T.PointLight[] = []
+  readonly flashes:LocalEmitter[] = []
+  private speed = 0
+  get shadowSpeed() { return this.speed }
   private stops = new Map<string,Stop>()
   private active:Visit[] = []
   private decorations:Decoration[] = []
@@ -234,7 +233,7 @@ export class ParkingVisits {
       if (s.bays[0] && s.bays[1] || s.last+6>now) continue
       if (this.selectionOpacity(s.lot)>0) continue
       if (!oldest || s.last<oldest.last) oldest = s
-      if ((!visible || s.last<visible.last) && inView(camera,s.lot,6)) visible = s
+      if ((!visible || s.last<visible.last) && inTrafficView(camera,s.lot,6)) visible = s
     }
     this.next = now+1
     const stop = this.serial%2===0 && visible ? visible : oldest
@@ -313,7 +312,7 @@ export class ParkingVisits {
     v.retryAt = now+1
   }
 
-  private show(v:Visit,now:number,night:number,camera:T.OrthographicCamera) {
+  private show(v:Visit,now:number,night:number,camera:T.OrthographicCamera,solar?:SunView) {
     const {entry,walk,exit,stop,seed,fade} = v
     const opacity = fade?.opacity ?? 1
     // Continue the current drive or walk without starting the next one.
@@ -321,8 +320,9 @@ export class ParkingVisits {
     const leg = v.leaving ? exit : entry
     const age = now-leg.start
     const pose = leg.drive.sample(Math.min(age,leg.drive.duration))
-    const carVisible = (!fade || fade.car) && inView(camera,pose,8)
+    const carVisible = (!fade || fade.car) && inTrafficView(camera,pose,8,solar)
     if (carVisible) {
+      if (age<leg.drive.duration && opacity===1) this.speed = Math.max(this.speed,pose.speed)
       if (!v.car) {
         const style = seed % carCount
         v.car = this.spare.get(style) ?? guestCar(style)
@@ -341,7 +341,7 @@ export class ParkingVisits {
     const walking = now-walk.start
     if ((!fade || fade.person) && walking>=0 && walking<walk.route.duration) {
       const p = walk.route.sample(walking)
-      if (p.opacity>0 && inView(camera,p,5)) {
+      if (p.opacity>0 && inTrafficView(camera,p,5,solar)) {
         if (!v.person) {
           v.person = visitorModel(seed)
           this.root.add(v.person.root)
@@ -359,7 +359,9 @@ export class ParkingVisits {
         // Stop the door fade-in at the last displayed alpha. A passenger
         // already boarding can still fade out faster at the door.
         if (!fade) v.personOpacity = p.opacity
-        v.person.update(p.distance,p.walking,photo,Math.min(p.opacity,v.personOpacity)*opacity,flash)
+        const alpha = Math.min(p.opacity,v.personOpacity)*opacity
+        v.person.update(p.distance,p.walking,photo,alpha,flash)
+        if (alpha===1) this.speed = Math.max(this.speed,p.speed)
         const light = v.person.flashLight
         if (light.visible && light.intensity>0) this.flashes.push(light)
         return true
@@ -373,8 +375,9 @@ export class ParkingVisits {
     return carVisible
   }
 
-  tick(now:number,second:number,night:number,camera:T.OrthographicCamera,scale:number,rate=1) {
+  tick(now:number,second:number,night:number,camera:T.OrthographicCamera,scale:number,rate=1,solar?:SunView) {
     this.flashes.length = 0
+    this.speed = 0
     if (!this.stops.size && !this.active.length) return false
     const remaining = 23*3600-second
     const open = second>=6*3600 && remaining>0
@@ -415,7 +418,7 @@ export class ParkingVisits {
     for (const v of this.active) {
       if (now<v.entry.start) continue
       v.started = true
-      if (this.show(v,now,night,camera)) visible = true
+      if (this.show(v,now,night,camera,solar)) visible = true
     }
     this.trim()
     this.root.visible = visible

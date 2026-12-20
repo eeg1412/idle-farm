@@ -1,5 +1,6 @@
 import * as T from 'three'
-import {Kit} from './bricks'
+import {brickPlastic,Kit} from './bricks'
+import {LocalEmitter} from './local-light-pass'
 import {bake,cycleLength,hipHeight,stepLeg} from './citizens'
 import {boot,disc,face,glasses,hand,mould,sides,type Figure} from './figures/parts'
 
@@ -167,7 +168,7 @@ export function visitorModel(seed:number){
   const root=new T.Group()
   root.name='visitor'
   const geometry=bake(outfit(seed),true)
-  const material=new T.MeshPhongMaterial({vertexColors:true,specular:0x464445,shininess:36})
+  const material=brickPlastic(true)
   const mesh=new T.SkinnedMesh(geometry,material)
   const joints=Array.from({length:10},()=>new T.Bone())
   const [body,head,left,right,legL,legR,camera,wristL,wristR,strap]=joints
@@ -194,10 +195,9 @@ export function visitorModel(seed:number){
   root.add(mesh)
   const glow=cameraFlash()
   // Leave room for falloff beyond a subject four to five studs away.
-  const flashLight=new T.PointLight(0xe0efff,0,7,1.5)
+  const flashLight=new LocalEmitter(0xe0efff,0,7,1.5)
   flashLight.name='visitor-flash-light'
   flashLight.position.copy(glow.position)
-  flashLight.castShadow=false
   camera.add(glow,flashLight)
 
   const grip=new T.Euler()
@@ -249,7 +249,6 @@ export function visitorModel(seed:number){
   function dispose(){
     root.removeFromParent()
     setFlash(0)
-    flashLight.dispose()
     glow.geometry.dispose()
     glow.material.dispose()
     mesh.skeleton.dispose()

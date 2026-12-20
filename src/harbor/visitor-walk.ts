@@ -14,7 +14,7 @@ type Leg = {
   target?:Decoration, redirect?:{at:number,startYaw:number,yaw:number}
 }
 type Pose = Point & {
-  y:number, yaw:number, distance:number, walking:boolean,
+  y:number, yaw:number, distance:number, speed:number, walking:boolean,
   photo:number, flash:number, opacity:number, target?:Decoration
 }
 type Layout = ReadonlyMap<string,Decoration>
@@ -425,7 +425,7 @@ function planWalk(lot:Plot, bay:0|1, decorations:readonly Decoration[], initialS
   }
   const duration = point.at-elapsed
 
-  const pose:Pose = {x:0,y:0,z:0,yaw:0,distance:0,walking:false,photo:0,flash:0,opacity:0}
+  const pose:Pose = {x:0,y:0,z:0,yaw:0,distance:0,speed:0,walking:false,photo:0,flash:0,opacity:0}
   // Reuse the pose for both collision queries and drawing. Copy values
   // before sampling the same trip again.
   function sample(age:number) {
@@ -446,6 +446,7 @@ function planWalk(lot:Plot, bay:0|1, decorations:readonly Decoration[], initialS
     pose.z = from.z+(to.z-from.z)*t
     pose.y = from.y+(to.y-from.y)*t
     pose.distance = stride+length*t
+    pose.speed = length/span
     const turn = leg.redirect && (time>=leg.redirect.at || age===leg.redirect.at-elapsed) ? leg.redirect : undefined
     const {startYaw,yaw} = turn ?? leg
     const angle = yaw-startYaw

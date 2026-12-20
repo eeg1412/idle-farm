@@ -2189,6 +2189,114 @@ export default {
       ],
     },
   },
+  construction: {
+    female: {
+      // 用途：妮娅有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
+      returnPrompts: [
+        "Les astres te désignent ! Viens chercher ton cadeau !",
+        "J’ai dessiné une étoile sur ton cadeau. Tu viens voir ?",
+        "J’ai ton cadeau. Tends la main et le sceau se brisera !",
+        "Je monte la garde près de ton cadeau. Te voilà enfin !",
+        "Par mon sceptre étoilé, ce cadeau n’est qu’à toi !",
+      ],
+      // 用途：妮娅问候气泡，随机抽取，点头像依次轮换｜上限：每行全角 11／半角 21，最多 3 行
+      hello: [
+        "Pile à temps ! Mon sceptre étoilé s’éveille aussi !",
+        "Un maillet, ça ? T’en connais qui jettent des sorts ?",
+        "Où veux-tu voir les étoiles ? J’y ferai un puits de jour.",
+        "Ce cercle magique… euh, c’est mon plan des fondations.",
+        "Il manque un bon cm à cette poutre. Tu veux ma règle ?",
+        "Tu m’as trouvée classe ? … Redis-le pour voir.",
+        "Je le devine… il faut prolonger le toit d’un bon pied.",
+        "Écoute le bois. Il me dit que ce clou bouge.",
+        "Si je libère mon œil… Hé, touche pas à mon bandeau !",
+        "Tu sais quoi bâtir ? Moi, j’ai déjà la formule.",
+      ],
+      // 用途：妮娅收到普通礼物后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      thanks: [
+        "Au nom des astres, j’accepte ton cadeau !",
+        "Un cadeau pour moi ? J’en ai oublié ma formule !",
+        "J’adore ton cadeau. Approche un peu… merci.",
+        "Ton cadeau mérite la place d’honneur. Près de la fenêtre ?",
+        "Même les astres n’avaient pas vu venir ce cadeau. Merci !",
+        "Je pose mon sceptre. Ton cadeau mérite mes deux mains.",
+        "Tu me voyais peiner sur mes plans ? Tu tombes bien !",
+        "Et si j’appelais ton cadeau Étoile du matin ?",
+        "J’ai tant souri que ça ? C’est vrai, j’adore ton cadeau.",
+        "Merci ! Je marque ce jour d’une étoile dans mon agenda.",
+      ],
+      // 用途：妮娅收到今日心愿物品后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      wantedThanks: [
+        "C’est ça ! Mon sort de vœu a marché… Merci !",
+        "Je l’ai dit à une étoile filante. Comment tu as su ?",
+        "Tu l’as trouvé ! Je peux le serrer un peu contre moi ?",
+        "Je voulais te dire merci dignement, mais je suis aux anges !",
+        "Tu as exaucé mon vœu. Tu fais de la magie aussi ?",
+        "J’ai raté dix croquis et toi, tu m’apportes l’original !",
+        "C’est mon vœu ! Je te nomme mon allié numéro un !",
+        "Après tout ce temps, je peux enfin le toucher. Merci.",
+        "Tu as deviné mon vœu ! Mon bandeau ne cache donc rien ?",
+        "Le trésor de mes rêves est là… Pince-moi, vite !",
+      ],
+      // 用途：妮娅回礼备好时的台词（保留词条）｜上限：每行全角 11／半角 21，最多 3 行
+      return: "Ton cadeau est prêt. Viens briser le sceau des astres !",
+      // 用途：妮娅资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
+      received: "Tu as ton cadeau. Foi d’étoile… je rougis pas !",
+    },
+    male: {
+      // 用途：赫曼有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
+      returnPrompts: [
+        "J’ai emballé ton cadeau. Viens l’ouvrir !",
+        "Voilà ton cadeau. J’ai refait le nœud trois fois.",
+        "Tu as un instant ? Je tiens à t’offrir ce cadeau moi-même.",
+        "Viens prendre ton cadeau. J’ai mis du temps à le choisir.",
+        "Ton cadeau est près du lapin. Leurs rubans vont de pair !",
+      ],
+      // 用途：赫曼问候气泡，随机抽取，点头像依次轮换｜上限：每行全角 11／半角 21，最多 3 行
+      hello: [
+        "Te voilà ! Je pose la poutre pour pas te cogner.",
+        "Dis, le nœud de mon lapin est de travers ?",
+        "Je ferais bien grimper un rosier rose sur un treillis.",
+        "Regarde ce copeau qui s’enroule… on dirait une rose !",
+        "Je porte la poutre. Tu veilles sur les oreilles du lapin ?",
+        "Tu viendrais te balancer avec moi au jardin, à deux ?",
+        "Tu aimes quel rose ? Moi, celui des fleurs de pêcher.",
+        "Avec les chutes, j’ai fait un rocking-chair à mon lapin.",
+        "Touche cet accoudoir ! Je l’ai poli. Un vrai pétale !",
+        "Si je grave deux cœurs sur le banc, ça fait trop ?",
+      ],
+      // 用途：赫曼收到普通礼物后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      thanks: [
+        "Merci ! Attends, j’ai de la sciure sur les mains.",
+        "Pour moi ? Je croyais que tu voulais un coup de main.",
+        "Tu l’as choisi rien que pour moi ? Je sens que je rougis.",
+        "J’adore ! Viens voir, toi aussi, mon petit lapin.",
+        "Attends, je tiens à le prendre à deux mains.",
+        "Merci d’avoir pensé à moi. Ça me donne du cœur à l’ouvrage !",
+        "Devant ton cadeau, je savais plus quoi faire de mes mains.",
+        "Je vais mettre ton cadeau à l’abri de la sciure.",
+        "Je souriais comme un idiot… Merci pour ton cadeau !",
+        "Tu as l’œil ! Ton cadeau, je l’ai aimé au premier regard.",
+      ],
+      // 用途：赫曼收到今日心愿物品后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      wantedThanks: [
+        "C’est ça ! J’ai rêvé cette nuit que tu me l’offrais.",
+        "Tu te souviens de mon souhait… Ça me fait si plaisir.",
+        "Enfin ! Écoute, mon cœur cogne plus fort que mon marteau.",
+        "Mon vœu se réalise ! Je peux te prendre dans mes bras ?",
+        "Tu as entendu le vœu que j’ai murmuré à mon lapin ?",
+        "C’est ce que je voulais le plus ! Il faut que je m’assoie.",
+        "J’en rêvais, mais je pensais pas être si heureux de l’avoir !",
+        "C’est pile ça ! Merci, j’en ai les mains moites.",
+        "Comment tu as trouvé ça ? Raconte-moi depuis le début.",
+        "Je vais noter la date. Tu as réalisé mon rêve.",
+      ],
+      // 用途：赫曼回礼备好时的台词（保留词条）｜上限：每行全角 11／半角 21，最多 3 行
+      return: "J’ai noué un ruban rose sur ton cadeau. Viens le prendre !",
+      // 用途：赫曼资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
+      received: "Tu l’as accepté ! J’ai moins le trac en posant une poutre.",
+    },
+  },
   merchant: {
     female: {
       // 用途：赛琳有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行

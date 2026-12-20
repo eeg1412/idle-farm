@@ -6,6 +6,7 @@ import {lightProgress} from './line-progress'
 import {Assembly, Buffers} from './batches'
 import {cropPhase} from './crops/cycle'
 import {boardOffset} from './plot-grid'
+import type {SunView} from './sun-view'
 
 export const slot=(world,k,i)=>(world.facilities[k]||world.stations[k])[i]
 // Placement previews and placed lines must show the same batch on their lamps.
@@ -17,6 +18,8 @@ export function tickLine(model:ReturnType<typeof lineModel>,time:number,clock:nu
 const product=s=>s?.batch?.id??s?.recipe
 type Model=ReturnType<typeof lineModel>&{key:string,recipe:string|null,p:any}
 const cell=(x:number,z:number)=>Math.floor(x/32)+','+Math.floor(z/32)
+// Allow for the mine hoist, raised orchard crowns and rotating parts.
+const casterHeight=7
 
 function locate(m:Model,p:any){
  m.p=p
@@ -127,19 +130,24 @@ export class Production {
   if(!this.models.has(id)&&!m.p.unplaced)this.parked.set(id,{key:m.key,phase:m.phase()})
   m.dispose()
  }
- gather(world:any,edit:any,level:number,cx:number,cz:number,angle:number,elevation:number,view:T.OrthographicCamera){
+ gather(world:any,edit:any,level:number,cx:number,cz:number,angle:number,elevation:number,view:T.OrthographicCamera,viewSun?:SunView){
   this.level=level
   const cs=Math.cos(angle),sn=Math.sin(angle),up=Math.sin(elevation)
-  const w=view.right+8,h=view.top+10,r=Math.hypot(w,h/up)
+  const w=view.right+8,h=view.top+10
+  const r=Math.hypot(w,h/up)+(viewSun?.reach(casterHeight)??0)
   const take=this.current
   take.clear()
   const visible=[]
-  for(let i=Math.floor((cx-r)/32);i<=(cx+r)/32;i++)for(let j=Math.floor((cz-r)/32);j<=(cz+r)/32;j++){
+  // Bins index saved plot centres, while visibility uses board centres.
+  const bx=cx-boardOffset,bz=cz-boardOffset
+  for(let i=Math.floor((bx-r)/32);i<=(bx+r)/32;i++)for(let j=Math.floor((bz-r)/32);j<=(bz+r)/32;j++){
    const bin=this.bins.get(i+','+j)
    if(!bin)continue
    for(const p of bin){
     const dx=p.x+boardOffset-cx,dz=p.z+boardOffset-cz
-    if(Math.abs(dx*cs-dz*sn)>w||Math.abs((dx*sn+dz*cs)*up)>h)continue
+    const x=dx*cs-dz*sn,y=-(dx*sn+dz*cs)*up
+    const covered=viewSun?.covers(x,y,w,h,casterHeight)??(Math.abs(x)<=w&&Math.abs(y)<=h)
+    if(!covered)continue
     if(edit&&edit.kind===p.kind&&edit.index===p.index)continue
     visible.push(p);take.add(p.kind+p.index)
    }
@@ -167,13 +175,14 @@ export class Production {
   this.peak=Math.max(this.peak,this.models.size)
   this.rigs.finish()
  }
- select(cx:number,cz:number,angle:number,elevation:number,c:T.OrthographicCamera){
+ select(cx:number,cz:number,angle:number,elevation:number,c:T.OrthographicCamera,viewSun?:SunView){
   this.cropsDirty=true
   const cs=Math.cos(angle),sn=Math.sin(angle),up=Math.sin(elevation)
   this.scheduled.length=0
   for(const m of this.models.values()){
    const dx=m.root.position.x-cx,dz=m.root.position.z-cz
-   const visible=Math.abs(dx*cs-dz*sn)<=c.right+6&&Math.abs((dx*sn+dz*cs)*up-2)<=c.top+7
+   const x=dx*cs-dz*sn,y=2-(dx*sn+dz*cs)*up
+   const visible=viewSun?.covers(x,y,c.right+6,c.top+7,casterHeight)??(Math.abs(x)<=c.right+6&&Math.abs(y)<=c.top+7)
    m.root.visible=visible
    if(visible)this.scheduled.push(m)
   }

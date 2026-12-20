@@ -2,6 +2,16 @@ import * as T from 'three'
 import { detailLevel } from './bricks'
 import { carCount, trafficCar } from './traffic-cars'
 import { period, trips } from './traffic-network'
+import type { SunView } from './sun-view'
+
+// Four world units cover the highest roof load on the raised parking
+// apron and the visitor's hat. Dispatch uses only the original view.
+export function inTrafficView(camera:T.OrthographicCamera,p:{x:number,z:number},pad:number,solar?:SunView){
+  const m=camera.matrixWorldInverse.elements
+  const x=m[0]*p.x+m[8]*p.z+m[12], y=m[1]*p.x+m[9]*p.z+m[13]
+  const w=camera.right+pad,h=camera.top+pad
+  return solar?solar.covers(x,y,w,h,4):Math.abs(x)<=w&&Math.abs(y)<=h
+}
 
 export function traffic(){
   const root=new T.Group()
@@ -9,14 +19,14 @@ export function traffic(){
   const fleets=Array.from({length:carCount},()=>({
     used:0, cars:[] as ReturnType<typeof trafficCar>[]
   }))
-  const pose={x:0,z:0,yaw:0,distance:0}
-  let start:number|undefined, elapsed=0, distant=false
-  function tick(seconds:number,night:number,camera:T.OrthographicCamera,scale:number){
+  const pose={x:0,z:0,yaw:0,distance:0,speed:0}
+  let start:number|undefined, elapsed=0, distant=false, shadowSpeed=0
+  function tick(seconds:number,night:number,camera:T.OrthographicCamera,scale:number,solar?:SunView){
     // The first trip is already on its way when the map opens. All later
     // positions are absolute, including after a pan or a hidden tab.
     start??=seconds-14
     elapsed=seconds-start
-    const m=camera.matrixWorldInverse.elements
+    shadowSpeed=0
     const far=scale<10
     if(distant!==far){
       distant=far
@@ -33,8 +43,8 @@ export function traffic(){
       route.sample(age,pose)
       const {x,z}=pose
       // Include the beams and shadow as the car enters the viewport.
-      if(Math.abs(m[0]*x+m[8]*z+m[12])>camera.right+8 ||
-         Math.abs(m[1]*x+m[9]*z+m[13])>camera.top+8)continue
+      if(!inTrafficView(camera,pose,8,solar))continue
+      shadowSpeed=Math.max(shadowSpeed,pose.speed)
       // Both strides are coprime to 24. Keep a trip's style even across
       // a pan, including trips that began in the previous cycle.
       const style=((i*5+cycle*13)%carCount+carCount)%carCount
@@ -60,5 +70,5 @@ export function traffic(){
     root.visible=visible
     return visible
   }
-  return {root,tick,get elapsed(){return elapsed}}
+  return {root,tick,get elapsed(){return elapsed},get shadowSpeed(){return shadowSpeed}}
 }

@@ -1,4 +1,30 @@
 export default {
+  constructionHelp: {
+    female: {
+      // 用途：妮娅的产线横幅提示｜上限：全角 30／半角 60
+      lines: 'Pick a line and I’ll cast my building spell!',
+      // 用途：妮娅的待放置横幅提示｜上限：全角 30／半角 60
+      pending: 'These lines are yours! All you need is a plot!',
+      // 用途：妮娅的装饰横幅提示｜上限：全角 30／半角 60
+      decor: 'I checked! Decor in stock costs you no Decor Shells!',
+    },
+    male: {
+      // 用途：赫曼的产线横幅提示｜上限：全角 30／半角 60
+      lines: 'Pick a line. Let’s find a spot for it together.',
+      // 用途：赫曼的待放置横幅提示｜上限：全角 30／半角 60
+      pending: 'No need to buy these lines again. Just pick a spot.',
+      // 用途：赫曼的装饰横幅提示｜上限：全角 30／半角 60
+      decor: 'Your decor’s tucked away. Put it back out anytime.',
+    },
+    robot: {
+      // 用途：夜班机器人产线横幅提示｜上限：全角 30／半角 60
+      lines: 'Select a line, then specify a plot.',
+      // 用途：夜班机器人待放置横幅提示｜上限：全角 30／半角 60
+      pending: 'Lines awaiting placement require no further purchase.',
+      // 用途：夜班机器人装饰横幅提示｜上限：全角 30／半角 60
+      decor: 'Decor placement uses existing stock first.',
+    },
+  },
   // 用途：地图底栏选中虚影时的名称（宽 292px，16px 字）｜上限：全角 18／半角 33
   ghostLabel: '{place} outline',
   // 用途：地图底栏删除虚影按钮的辅助名称（只显示图标）｜上限：全角 12／半角 22

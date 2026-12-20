@@ -8,7 +8,7 @@ export const portalZ = district.back - 30
 export const tunnelLength = 16
 
 type Point = [x:number,z:number]
-type Pose = {x:number,z:number,yaw:number,distance:number}
+type Pose = {x:number,z:number,yaw:number,distance:number,speed?:number}
 const cruise = 11, corner = 5, radius = 2.4
 
 // Orthogonal streets with tangent quarter circles at junctions. Brake on
@@ -27,6 +27,7 @@ function path(points:Point[], pivot=0) {
       p.z=startZ+dz*d
       p.yaw=yaw
       p.distance=base+d
+      p.speed=v0+(v1-v0)*t/duration
     })
     x+=dx*length
     z+=dz*length
@@ -52,6 +53,7 @@ function path(points:Point[], pivot=0) {
       p.z=cz+radius*(dz*s-nz*c)
       p.yaw=Math.atan2(-dz*c-nz*s,dx*c+nx*s)
       p.distance=base+t*corner
+      p.speed=corner
     })
     x=endX+nx*radius
     z=endZ+nz*radius

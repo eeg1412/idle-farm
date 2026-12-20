@@ -62,6 +62,25 @@ function pageFixture(w, local = {}) {
   return { ui, calls, find, click, dialog };
 }
 
+test('build menu uses the standard manager banner above its existing tabs, with night duty and tab hints', () => {
+  const world = newWorld(0);
+  for (const [nightShift, gender, buildTab] of [
+    [false, 'female', 'lines'], [false, 'male', 'decor'], [true, 'female', 'lines'],
+  ]) {
+    world.managers.roles.construction.gender = gender;
+    const view = pageFixture(world, { buildTab });
+    view.ui.nightShift = nightShift;
+    drawPlotChoices(view.ui);
+    const [banner] = view.find('managerBanner', () => true);
+    assert.equal(banner.role, nightShift ? 'robot' : 'construction');
+    assert.equal(banner.gender, nightShift ? world.managers.roles.robot.gender : gender);
+    assert.equal(banner.background, 'manager-art:backgrounds/construction');
+    assert.equal(banner.message.text, t('harbor.constructionHelp.' + (nightShift ? 'robot' : gender) + '.' + buildTab));
+    assert.deepEqual(banner.actions.map(action => action.icon), ['info', 'gift', 'switch'].map(id => 'manager-art:icons/' + id));
+    assert.deepEqual(view.calls.slice(0, 2).map(([method]) => method), ['managerBanner', 'tabs']);
+  }
+});
+
 test('farm sale preview and confirmation use plain description lists', () => {
   const world = newWorld(0);
   world.lifetimeProductionValue = 100_000_000n;

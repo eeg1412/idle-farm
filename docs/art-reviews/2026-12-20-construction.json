@@ -1,0 +1,185 @@
+{
+  "generator": "image_gen",
+  "note": "证据图仅本地保存。两张交付 PNG 均直接复制工具原画，未裁切、未缩放。",
+  "evidence": {
+    "path": "C:/Users/eeg14/AppData/Local/Temp/tianjian-construction-01a2926c/comparison.png",
+    "sha256": "dab003b3c0f3389c8beab6ceb395d625157adaa1a041b5d072d09a1341ee0926",
+    "inputs": [
+      "docs/Pixel-Characters-Complete-Pack/立绘/07_加工管理/加工管理_女_微笑.png",
+      "female-v2",
+      "male-v1"
+    ],
+    "method": "sharp nearest 320×480，每图按所列顺序从左到右排入 960×480 画布，底色 #ede9df。仅对应女二稿。"
+  },
+  "images": [
+    {
+      "id": "female-v4",
+      "status": "交付",
+      "file": "docs/Pixel-Characters-Complete-Pack/立绘/13_建造管理/建造管理_女_微笑.png",
+      "source": "E:\\Codex\\generated_images\\01a2926c-315c-7791-9357-bf98b7613e50\\exec-72283710-83b4-4c4f-8f01-c2a75c51abd7.png",
+      "reference": "docs/Pixel-Characters-Complete-Pack/立绘/01_任务管理/任务管理_女_微笑.png",
+      "prompt": "Draw a completely NEW original full-body character for this cozy fantasy harbor farm RPG. Use the provided project image ONLY to match its beautiful, detailed Japanese anime pixel art rendering, character scale and format. No copying the pictured character or her costume. Create a fresh NEW composition. Vertical 2:3 transparent 1024x1536 PNG. Solo adult young woman, full silhouette including all hair, feet, tools. Generous narrow clear margins, fill 94% of image height.\n\nNIA, a young adult genius town architect with a very theatrical imagination. She is an endearingly bashful eccentric trying desperately to look powerful as she pretends to command buildings to rise with a magic hammer. Her personality is carried by her very expressive eye, gesture and body language. Her visible eye looks straight at the viewer, head tipped slightly down in dramatic concentration. Determined little angled brow, one luminous large jewel turquoise iris with bright pixel highlights, rosy blush hatching, a little brave crooked closed-mouth smile. Short tousled deep MIDNIGHT PETROL BLUE layered bob with asymmetrical jagged bangs, flipped ends, vivid teal under-layers at the nape and a single extremely expressive springy bent cowlick sticking out of the crown. A unique prominent bright brass OPEN drafting compass over a golden triangular set square as a hair ornament above one ear, small brass plumb bob earring. A white cloth eyepatch over the eye on the RIGHT of the image with a tiny embroidered gold architectural four-point star. Her whole head and distinctively unruly short hair are uncovered, no hat, no tied hair.\n\nMake an entirely original lively theatrical action pose with a clear silhouette. Her torso twists THREE QUARTERS toward image LEFT, knees slightly flexed, one sturdy work boot planted forward to the left, the other further back to right, wind catching her short asymmetrical mantle. Her hand on image RIGHT is held theatrically against her white eyepatch, fingers spread diagonally as if sealing a magic power. Fingers lightly brush the temple and the edge of the patch, leave her open eye and smile clear. White bandage wraps on that wrist. Her other hand on image LEFT extends a short wooden-handled carpenter's mallet diagonally outward like a magical scepter, gripping it firmly. A big beautiful polished walnut rectangular mallet head with brass bands and an inlaid turquoise star, NOT a weapon. Keep tools well clear of face. Both arms and anatomically natural fingers clear. She has a rolled blue architectural plan with white blueprint lines tucked in a holder on her belt, NOT held in hands.\nFresh distinct costume: dramatic windblown golden ochre cropped hooded capelet (hood DOWN behind shoulders), flowing scarf-like split tails streaming to the right, lined in inky blue with fine golden blueprint drawings of peaked rooftops and towers embroidered near hem. Round brass compass rose clasp. Dark ink fitted high-neck work tunic with ivory sleeves pushed up, bold caramel leather cross-body strap and toolbelt with folding ruler and rolled plans. High waisted roomy dark teal cuffed work breeches, below the knee, dark stockings, tough brown knee-high lace-up work boots with brass buckles. No skirt or uniform. Keep it practical, adorable, iconic and readable. \nMeticulous Japanese fantasy anime pixel sprite illustration matching reference, roughly 5.5 to 6 heads tall, crisp fine staircase edges, dark colored pixel outlines, discrete shaded pixel clusters, beautiful grouped hair sheen, expressive eye and detailed brass and leather. Not chibi, no smooth vector or painted gradients. NO hat, witch hat, no long hair, no ponytail, no glasses, no hair ribbon, no school clothing, no clipboard or quill. No magic effects, text, speech bubbles, glow, ground, cast shadow, props on ground, scene, framing or background color. True transparent alpha around the whole figure.",
+      "transparent_background": true,
+      "sha256": "ab41eabe505cc905ffdd7323e7a0426c0db0938f8eb2adb62854690e378a2d77",
+      "pixels": {
+        "w": 1024,
+        "h": 1536,
+        "format": "png",
+        "hasAlpha": true,
+        "corners": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "alpha1": [
+          0,
+          0,
+          1009,
+          1535
+        ],
+        "alpha128": [
+          32,
+          5,
+          1004,
+          1530
+        ]
+      }
+    },
+    {
+      "id": "female-v3",
+      "status": "局部修改，用户要求重绘",
+      "source": "E:\\Codex\\generated_images\\01a2926c-315c-7791-9357-bf98b7613e50\\exec-6bce0db6-7958-4abb-b2f3-87d6aa056dee.png",
+      "sha256": "c4759f232574b853328b58006cc74c2cd99b40938ab723d08286026a053784b7",
+      "reference": "female-v2",
+      "prompt": "Edit this exact full-length transparent pixel art portrait of Nia, our original adult woman architect at a fantasy harbor farm. Make one precise character acting change: the lovable, dead-serious make-believe of a brilliant architect who thinks her covered eye contains magical power. Preserve her face identity and HER long loose silver-white mint-tipped hair, her iconic asymmetrical teal witch hat with drafting compass and plumb bob, exact costume colors, building plans, tools, body proportions and pose. Keep the original three-quarter angle of shoulders, chest and pelvis, her wide planted legs and the directions of both feet, the unmodified arm and hand clutching the rigid mansion blueprint portfolio, the split long coat tails and BOTH complete boots. No change to framing.\n\nEdit only her facial expression, eyepatch, and the raised hand on image RIGHT. Replace the black patch over the eye on image RIGHT with a neat white cloth eye patch with fine pale straps and a tiny embroidered gold star at center. Lower the raised hand to frame this patch with a very dramatic spellcasting 'seal' gesture: back of her hand toward us, index and middle finger forming a sideways open V, one fingertip just above and one just below the patch, two other fingers tucked in naturally and thumb relaxed. Leave the star, nose, mouth and her one open eye clearly readable. Delicate anatomically correct five fingers. Add a few thin white linen wraps around her raised wrist. Make her acting much more comically earnest: head tilted a little forward, large luminous turquoise visible eye looking INTENTLY directly at viewer beneath a determined brow. A slight shy blush on cheeks and a tiny self-satisfied closed catlike smile as if she is nervously trying very hard to look cool. A whimsical eccentric genius, warm and likeable. No real magic effects. \nKeep the same exquisite high resolution Japanese anime pixel art finish, fine stepped dark outlines, discrete color clusters, hair shading and bright brass highlights. Keep same portrait 1024 x 1536 canvas, head to toe fully visible with transparent space around all outer edges, nothing clipped. Genuinely transparent alpha background, no cast shadow, no glow, no text, labels or extra decorations.",
+      "transparent_background": true,
+      "pixels": {
+        "w": 1024,
+        "h": 1536,
+        "format": "png",
+        "hasAlpha": true,
+        "corners": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "alpha1": [
+          0,
+          0,
+          1009,
+          1535
+        ],
+        "alpha128": [
+          79,
+          6,
+          984,
+          1531
+        ]
+      }
+    },
+    {
+      "id": "male-v1",
+      "status": "交付",
+      "file": "docs/Pixel-Characters-Complete-Pack/立绘/13_建造管理/建造管理_男_微笑.png",
+      "source": "E:\\Codex\\generated_images\\01a2926c-315c-7791-9357-bf98b7613e50\\exec-294f5deb-3af0-42e3-a6bb-563c799f0d44.png",
+      "sha256": "97f925df9044f73fd7532426a93a8211703cd602ad12c7bf034cd50af8e59bee",
+      "reference": "docs/Pixel-Characters-Complete-Pack/立绘/05_矿洞管理/矿洞管理_男_微笑.png",
+      "prompt": "Create one new original full-length character PNG for a cozy harbor farm simulation game's existing Japanese fantasy RPG pixel art cast. Match the provided project reference exactly in rendering style: detailed high resolution anime pixel illustration with visible fine stepped dark colored outlines, crisp discrete pixel clusters, grouped hair highlights, carefully shaded cloth folds and little golden highlights, expressive multi-tone anime iris and facial features, same human proportions around six heads tall as reference. No smooth vector lines, not chibi, not painterly, no photorealism. Portrait 2:3 canvas 1024x1536, solo figure tall and centered with overall height 95 percent of frame, full hair and both boot soles and entire props fully inside frame with small clear margin on all sides. Genuine transparent alpha background right up to the silhouette. No ground, cast shadow, halo, background color, atmospheric haze, floating marks, UI, lettering, watermark, border or text. Draw Hermann, an imposing, extremely muscular, broad-shouldered adult male master carpenter in his early thirties with an unexpectedly delicate, tender, bashful side. Wholesome, handsome strong square jaw, warm suntan, short tousled chestnut brown hair with a pale streak at temple, thick expressive eyebrows, neatly trimmed short brown beard framing chin and jaw, kind clear teal eyes looking straight at viewer, soft shy closed mouth smile, warm blush at cheeks. Body, hips and boots in a confident grounded three-quarter stance toward viewer's left, head turned back to viewer at eye level. On the shoulder on image right he carries a single thick sawn rectangular timber beam in foreshortening, receding behind shoulder, short visible square end with wood grain, his big raised hand securely grips it, keep clear of his face. Tucked in his chest bib pocket is one adorable little cream stuffed bunny with stitched eyes, upright ears and a pink bow. With the fingertips of his other large hand he is very delicately straightening the bunny's pink ribbon. This contrast is the heart of the character. Rolled-up short sleeves of an ivory linen work shirt stretched over large biceps, dark teal carpenter's bib overalls, muted rose-pink knotted scarf, warm chestnut leather toolbelt and pouch with a steel claw hammer and folding wooden ruler, heavy leather work boots, little gold compass rose pin, subtle pink stitched heart on pocket. Solid, powerful and sweet. No weapons. Use the supplied man only for visual style. Make this man visibly far more brawny, older and wider. No mining helmet, lantern, pickaxe or miner styling.",
+      "transparent_background": true,
+      "pixels": {
+        "w": 1024,
+        "h": 1536,
+        "format": "png",
+        "hasAlpha": true,
+        "corners": [
+          0,
+          0,
+          1,
+          0
+        ],
+        "alpha1": [
+          0,
+          0,
+          1009,
+          1535
+        ],
+        "alpha128": [
+          109,
+          4,
+          948,
+          1530
+        ]
+      }
+    },
+    {
+      "id": "female-v1",
+      "status": "退回",
+      "source": "E:\\Codex\\generated_images\\01a2926c-315c-7791-9357-bf98b7613e50\\exec-162495fd-ecdd-418d-bb84-509a5e202f00.png",
+      "sha256": "0d107fe1dfb69763fd880a3c675afe19ac9261cd847b44e20372e5442c424b43",
+      "reference": "docs/Pixel-Characters-Complete-Pack/立绘/01_任务管理/任务管理_女_微笑.png",
+      "prompt": "Create one new original full-length character PNG for a cozy harbor farm simulation game's existing Japanese fantasy RPG pixel art cast. Match the provided project reference exactly in rendering style: detailed high resolution anime pixel illustration with visible fine stepped dark colored outlines, crisp discrete pixel clusters, grouped hair highlights, carefully shaded cloth folds and little golden highlights, expressive multi-tone anime iris and facial features, same human proportions around six heads tall as reference. No smooth vector lines, not chibi, not painterly, no photorealism. Portrait 2:3 canvas 1024x1536, solo figure tall and centered with overall height 95 percent of frame, full hair and both boot soles and entire props fully inside frame with small clear margin on all sides. Genuine transparent alpha background right up to the silhouette. No ground, cast shadow, halo, background color, atmospheric haze, floating marks, UI, lettering, watermark, border or text. Draw Nia, an adult young woman, brilliant architect who theatrically pretends she is a grand sorceress. She is acting out a spell with her actual drafting tools. Charming self-satisfied little closed-mouth smile with one cocky raised brow, BOTH bright amber eyes looking directly at the viewer, chin only slightly lifted. Deep mulberry-violet hair in one high flamboyant flowing side ponytail, tied with a scarlet bow, expressive spiky forelock. A small brass star with a drafting triangle pins her fringe. Bare head. Three-quarter standing pose with shoulders, pelvis and boots turned toward viewer's right and head turned back to viewer, one foot forward. Her raised right hand on image left brandishes a long red carpenter pencil with a brass star cap diagonally like a magic wand between thumb and fingers beside her face. Her left hand firmly grasps a half-unfurled cobalt blue blueprint scroll at her left hip with a highly legible fine white architectural elevation of a whimsical turreted manor on it. A lively short flared oxblood red cape with gold geometric trim and navy lining flips out behind her; ivory blouse, dark tailored plum work tunic and pleated skirt, opaque navy tights, stout brown lace-up leather ankle work boots with brass hardware. Compact leather toolbelt holding a carpenter's square and a small hammer, tiny golden compass rose clasp at collar. Playful dramatic silhouette yet practical builder. No wizard hat, no magic effects, no glow. Use the supplied woman only for art direction and proportions. Do not copy her uniform, hair, objects or glasses.",
+      "transparent_background": true,
+      "pixels": {
+        "w": 1024,
+        "h": 1536,
+        "format": "png",
+        "hasAlpha": true,
+        "corners": [
+          0,
+          0,
+          1,
+          0
+        ],
+        "alpha1": [
+          0,
+          0,
+          1009,
+          1535
+        ],
+        "alpha128": [
+          82,
+          1,
+          939,
+          1533
+        ],
+        "top": 182,
+        "bottom": 105
+      }
+    },
+    {
+      "id": "female-v2",
+      "status": "修改前原画",
+      "source": "E:\\Codex\\generated_images\\01a2926c-315c-7791-9357-bf98b7613e50\\exec-08eb72f1-86bf-4548-add4-0ae4b219ab85.png",
+      "sha256": "e832b7df917122dfbfdd77d621e7b6f96f1089532e7aa1df67cd7af56885dd29",
+      "reference": "docs/Pixel-Characters-Complete-Pack/立绘/01_任务管理/任务管理_女_微笑.png",
+      "prompt": "Draw a brand new original adult woman character for the harbor farm RPG, Nia the eccentric genius architect who roleplays a dramatic dark sorceress. Use the reference solely to match the professional detailed Japanese anime pixel art rendering, scale, expressive face and ~6 head tall human proportions. Invent an entirely DIFFERENT character design, silhouette, pose, hands and costume. 2:3 vertical full-body isolated transparent PNG 1024x1536, entire hat, boots and props with clear breathing room above and below and at sides. Fill most of the height.\n\nA striking wedge shaped silhouette: a broad-brimmed deep petrol teal witch's hat with a sharply bent crooked tip, warm gold edging, silk sea-green underside. A large brass architect's drafting compass and set square form the hat badge, with a dangling plumb bob. LONG STRAIGHT loose moon white hair with precise blunt bangs, hime cut side locks, long silky sections billowing behind her toward image right to her knees, ends tipped in mint. A signature small black fantasy eyepatch with one gold four-point star on the eye on image right. Her ONE visible eye on image left is bright turquoise, with a sharp playful eyebrow. Head turned back to look STRAIGHT at the viewer, cheeky smug closed smile as if declaring her greatest invention. Face clearly lit and not covered by hat.\nDynamic standing 3/4 pose with her shoulders, pelvis, and separated planted boots distinctly turned toward SCREEN LEFT. One hand on screen right dramatically pinches and tips her hat brim above her eyepatch with thumb and forefinger like a secret salute, elbow sticking out to right. The opposite arm on screen left presses a large flat rigid rectangular dark blue architect's portfolio to her hip under her arm, gripping its lower edge. On the portfolio a bold precise white blueprint drawing of a turreted mansion and drafting lines, no words. A long golden carpenter's T-square tucked behind the portfolio. No scroll. Confident broad stance, one boot forward to the left. Chic ivory high-collared tailored architect's waistcoat with brass fasteners over black fitted long sleeves, a turquoise jewel at the throat, high waisted black charcoal tailored work trousers tucked into knee-high dark leather work boots with gold buckles. Asymmetric deep teal split long coat tails flaring behind legs, Art Deco golden roofline embroidery. On a narrow tool belt a small wooden-handled claw hammer and folding measure. Clean stylish shapes, limited elegant palette of dark teal, ivory, charcoal, pale mint and brass. \nCrisp fine staircase pixel outlines, hand placed pixel clusters, distinct iris, hair highlights, discrete shadows on folds, match reference game's sprite aesthetic. No red, ponytail, tied hair, hair bows, goggles, glasses, beret, raised fist, waving, pencil, skirt, rolled paper, quill, clipboard, apron or crossed legs. No actual spells, glow, floating objects, background, shadows on ground, text, lettering, frames, or UI. True transparent background.",
+      "transparent_background": true,
+      "pixels": {
+        "w": 1024,
+        "h": 1536,
+        "format": "png",
+        "hasAlpha": true,
+        "corners": [
+          0,
+          0,
+          1,
+          0
+        ],
+        "alpha1": [
+          0,
+          0,
+          1020,
+          1535
+        ],
+        "alpha128": [
+          83,
+          6,
+          984,
+          1531
+        ]
+      }
+    }
+  ]
+}

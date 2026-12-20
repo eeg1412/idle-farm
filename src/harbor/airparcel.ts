@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {Kit,release} from './bricks'
+import {daylightHighlights} from './sun-response'
 
 const paint=[
   [0xf03227,0xff4c35,0xc91a21,0x951a22],
@@ -91,6 +92,7 @@ export function airParcel(skin:number){
   const material=new T.MeshStandardMaterial({
     roughness:.216,metalness:.022,side:T.DoubleSide,vertexColors:true
   })
+  material.onBeforeCompile=daylightHighlights
   const panels=new T.InstancedMesh(mould(),material,segments)
   const tone=new T.Color()
   for(let i=0;i<segments;i++)panels.setColorAt(i,tone.setHex(colors[[0,1,0,2][i%4]]))

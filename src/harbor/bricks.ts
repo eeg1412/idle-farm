@@ -5,14 +5,17 @@ import { waterMaterial } from './water'
 import { daylightHighlights } from './sun-response'
 
 export type Color = number
-const plastic = new T.MeshStandardMaterial({roughness:.285, metalness:.025})
+export function brickPlastic(vertexColors=false){
+ const material=new T.MeshStandardMaterial({roughness:.285,metalness:.025,vertexColors})
+ material.onBeforeCompile=daylightHighlights
+ return material
+}
+const plastic=brickPlastic()
 // Keep the bed visible through the ABS, including in a placement ghost.
 // Studs carry vertex shading and sit on top of the translucent plate.
 const waterPlastic = waterMaterial(false)
 const waterStud = waterMaterial(true)
-const cap = new T.MeshPhongMaterial({vertexColors:true,specular:0x737679,shininess:43})
-
-plastic.onBeforeCompile=cap.onBeforeCompile=daylightHighlights
+const cap=brickPlastic(true)
 
 // Three supplies the shadow-casting sun first, in view space. Keep the
 // azimuth in world XZ. Only blend out the azimuth near the zenith, where
@@ -41,7 +44,7 @@ export const studTint=/* glsl */`
   diffuseColor.rgb*=mix(studBase,1.07+.42*studRim*studGlint,edge);
   diffuseColor.rgb+=vec3(.105,.11,.12)*studRim*studGlint*edge;
 `
-const groundCap=plastic.clone()
+const groundCap=brickPlastic()
 groundCap.onBeforeCompile=s=>{
  daylightHighlights(s)
  const varyings='varying vec2 studOffset; varying float studLid;\n'

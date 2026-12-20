@@ -15,16 +15,19 @@ import { itemName, itemSubject } from '../i18n/game-text.ts';
 import { homeLabel, pageLabel } from '../i18n/nav-text.ts';
 import { drawLanguagePicker, languagePickerRows } from './language-picker.ts';
 import { createCenterConfirm } from './center-confirm.ts';
+import { createRewardNotice } from './reward-notice.ts';
 import { gameHistory, pageForRoute, routeForPage } from './navigation.ts';
 import { createEstateClock } from '../harbor/day-cycle.ts';
 import type { TownSite } from '../harbor/addresses.ts';
-import { createEstateWeatherSession } from '../harbor/weather.ts';
+import { createEstateWeatherSession, isRaining } from '../harbor/weather.ts';
 import { inNightShift, mountSceneRain, sceneVariantAt, sceneVariantPath, sceneVariants } from './scene-weather.ts';
 import { estateSurpriseAssetPaths } from './estate-surprise.ts';
 import { createLoadingTasks, loadWithDeadline } from './loading-tasks.ts';
 import { createLoadingScreen, openingAssetPaths } from './loading-screen.ts';
 import { assetUrl, normalizeAssetPath, reportAssetLoadFailure } from './asset-url.ts';
-import { renderProduction, renderWorkshop, openMappedLine, drawPlotChoices, drawVarietyChoices, capsuleDuration } from './production-pages.ts';
+import {
+  renderProduction, renderWorkshop, openMappedLine, drawPlotChoices, renderBuildManager, drawVarietyChoices, capsuleDuration,
+} from './production-pages.ts';
 import miningVisuals from '../content/mining-visuals.json' with { type: 'json' };
 import { renderResearch, researchReadyTabs, techArt } from './research-page.ts';
 import { mountResearchTree, productionTreeHeight } from './research-tree.ts';
@@ -157,7 +160,7 @@ const managerExpressions = ['smile', 'happy', 'sad', 'angry'];
 const managerActionIcons = ['gift', 'info', 'receive', 'switch'];
 const outdoorManagerScenes = new Set(['estate', 'field', 'fish', 'livestock', 'merchant', 'mine', 'tasks']);
 const managerScenePath = (role) => imageAssetPath('manager-art:backgrounds/' + role);
-const humanManagerIds = managerIds.filter((role) => role !== 'robot');
+const mapManagerIds = managerIds.filter((role) => role !== 'robot' && role !== 'construction');
 function addSceneVariants(add, path) {
   for (const variant of sceneVariants) add(sceneVariantPath(normalizeAssetPath(path), variant));
 }
@@ -606,6 +609,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   let intro;
   let introChecked = false;
   let taskTalk;
+  let presentedSession;
+  let pendingHelp;
   let onboardingMount;
   // The overlay was drawn below the open dialog (a map wish talk under its gift dialog).
   let onboardingUnderModal = false;
@@ -659,7 +664,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   let checkedRevision;
   let checkedWorld;
   let worldCheckpoint = false;
-  // A closing line (§6.5) waiting for the draw's dialog to open and close (「研究一次」):
+  // A closing line (§6.5) waiting for rewards and, for 「研究一次」, the draw's dialog:
   // { done, speaker, page, sawDialog, since }.
   let guideClosing;
   // Numbers of the last action (runAction) started and the last one ended; a closing step's tap
@@ -1782,16 +1787,15 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // A directory card and the banner can show the same role without sharing replies or expressions.
   const managerSpeechKey = (role, inCard = false) => inCard ? role + ':card' : role;
 
-  function lineDetailDialog() {
-    for (let dialog = modal; dialog; dialog = dialog.parentDialog) {
-      if (dialog.lineDetailKind) return dialog;
+  function managerBannerDialog(top = modal) {
+    for (let dialog = top; dialog; dialog = dialog.parentDialog) {
+      if (dialog.lineDetailKind || dialog.buildMenu) return dialog;
     }
   }
 
-  // A line detail owns its conversation, whether opened from the map or its management page,
-  // including while a profile, gift or result dialog is on top; the page keeps its own queue.
+  // Line details and the build menu own their conversations through profile, gift and result dialogs.
   function managerBannerOwner() {
-    return lineDetailDialog() ?? locals[current];
+    return managerBannerDialog() ?? locals[current];
   }
 
   function conversationFor(owner, role, gender, greeting, { inCard = false }: any = {}) {
@@ -1897,7 +1901,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const currentIndex = help.findIndex((line) => line.text === currentText);
     const another = help.find((line, index) => index > currentIndex && line.text !== currentText)
       ?? help.find((line) => line.text !== currentText);
-    const daily = !another && nextDaily?.(currentText);
+    // A build tab has one hint. Continue from its last greeting when the hint is tapped again.
+    const previousGreeting = owner.buildMenu && !inCard ? managerDailyLines.get(speech)?.text : undefined;
+    const daily = !another && nextDaily?.(previousGreeting ?? currentText);
     const selected = another ?? (daily ? { text: daily, expression: 'smile', priority: 0 } : undefined);
     if (!selected) return;
     const returnReminder = !inCard && selected.priority === 4;
@@ -2378,7 +2384,35 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     redraw();
   }
 
+  // A reward survives page rebuilds. Mount late images directly on its tile, including
+  // loads already in flight for another page, without a redraw of the whole interface.
+  const rewardNotice = createRewardNotice({
+    textNode, textStyle, markDirty,
+    onEmpty() {
+      // Closing the last reward unlocks the usual page and dialog checks. The
+      // automatic lesson checkpoints are picked up by syncLessonVisit below.
+      if (intro?.afterRewards || taskTalk?.afterRewards || guideClosing || pendingPageGuide ||
+          pendingHelp || lesson?.queuedLead) requestRender();
+    },
+    drawIcon(parent, icon, x, y, size) {
+      const draw = () => drawImage(parent, icon, x, y, size, size, false, false);
+      if (drawnIcons[icon]) return draw();
+      const url = assetUrl(imageAssetPath(icon));
+      touchImage(url, 'icon');
+      if (textures.has(url)) return draw();
+      loadImage(url, false).then(asset => {
+        if (asset && !parent.destroyed) draw();
+      });
+    },
+  });
+
   function toast(message, { placement = 'top' }: any = {}) {
+    if (message?.rewards) {
+      rewardNotice.reward(message.rewards);
+      if (rewardNotice.pending) deferUnshownTelling();
+      if (!message.text) return;
+      message = message.text;
+    }
     notices = { message, placement, expires: performance.now() + 2500 };
     drawFeedback();
   }
@@ -3678,7 +3712,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       },
       managerBanner(config, speech = bannerSpeech(local, config)) {
         const { role, gender, background, message, messages = [], nextGreeting, receive, receiveIcon, actions } = config;
-        const detail = lineDetailDialog();
+        const bannerDialog = managerBannerDialog();
         if (!receive && current === '角色管理' && local.managerReplyRoles) {
           for (const replyRole of local.managerReplyRoles) {
             const cardSpeech = managerConversations.get(local.managerSpeechKeys?.[managerSpeechKey(replyRole, true)]);
@@ -3686,8 +3720,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           }
         }
         managerSpeech = speech;
-        // Line details keep their extra 4px of content padding per side below the banner.
-        const bannerWidth = local.lineDetailKind ? width + 8 : width;
+        // Dialogs keep their extra 4px of content padding per side below the banner.
+        const bannerWidth = local === bannerDialog ? width + 8 : width;
         const height = Math.max(66, Math.min(205, Math.round(bannerWidth * 0.45)));
         const bleed = fullBleed;
         const sceneWidth = width + bleed * 2;
@@ -3792,7 +3826,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         };
         const mount = {
           inCard: false,
-          visible: () => detail?.managerBubbleVisible ?? bubbleVisible,
+          visible: () => bannerDialog?.managerBubbleVisible ?? bubbleVisible,
           startLine,
           reveal: () => { if (reveal(speech.shown)) markDirty(); },
         };
@@ -3807,7 +3841,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           const covered = pinnedBands(viewport.pins, scroll).some((band) => dialogueX < band.right &&
             dialogueX + dialogueWidth > band.left && bubbleY < band.bottom && bubbleY + bubbleHeight > band.top);
           bubbleVisible = !covered && bubbleY + bubbleHeight > scroll && bubbleY < scroll + viewport.height;
-          if (local === detail) detail.managerBubbleVisible = bubbleVisible;
+          if (local === bannerDialog) bannerDialog.managerBubbleVisible = bubbleVisible;
           if (!mount.visible()) speech.pause();
           showPortrait();
         };
@@ -5558,11 +5592,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       const nextShift = inNightShift(sceneTime.second);
       if (nightShift !== nextShift) {
         nightShift = nextShift;
-        if (current !== homePage || lineDetailDialog()) requestRender();
+        if (current !== homePage || managerBannerDialog()) requestRender();
       }
       nextSceneSample = now + 1000 / (sceneTime.rate ?? 1);
     }
-    sceneVariant = sceneVariantAt(sceneTime, estateWeatherSession.rain >= 0.5);
+    sceneVariant = sceneVariantAt(sceneTime, isRaining(estateWeatherSession.rain));
   }
 
   function onDutyRole(role) {
@@ -5589,7 +5623,27 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // Whether the overlay is shown and owns input. A map wish talk drawn under its gift dialog
   // stays visible there, but the dialog owns every tap, key, drag and wheel.
   function onboardingShown() {
-    return Boolean(onboardingMount && !onboardingMount.layer.destroyed && !onboardingUnderModal);
+    return Boolean(onboardingMount && !onboardingMount.layer.destroyed && !onboardingUnderModal &&
+      !intro?.afterRewards && !taskTalk?.afterRewards);
+  }
+
+  // A committed world can be painted before its reward toast is delivered in
+  // the same frame. Keep a newly created session at the start of its entrance.
+  function deferUnshownTelling() {
+    const telling = intro?.session ? intro : taskTalk;
+    if (!telling || telling.mapChat || telling.afterRewards || telling.session === presentedSession) return;
+    telling.afterRewards = true;
+    if (bannerPage === current && bannerFadeTarget === 1) {
+      bannerFade = bannerFadeTarget = 0;
+      lastBannerFadeAt = undefined;
+      applyTaskBannerFade();
+      bannerPage = undefined;
+    }
+    if (onboardingMount) {
+      onboardingMount.pause();
+      onboardingMount.layer.visible = false;
+      redraw();
+    }
   }
 
   // A new estate's first loaded world starts the introduction on the estate map, clear sky first.
@@ -5602,7 +5656,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const lines = role === 'robot' ? robotIntroLines(gender) : introLines(gender);
     estateWeatherSession.setSunnyLock(true);
     endTaskGuide();
-    intro = { stage: 'speech', role, gender, session: createOnboardingSpeech({ role, gender, lines }) };
+    intro = { stage: 'speech', role, gender, afterRewards: rewardNotice.pending,
+      session: createOnboardingSpeech({ role, gender, lines }) };
     locals[homePage].scroll = 0;
     if (current !== homePage || modal || pendingModal || navigationMenu) go(homePage);
   }
@@ -5614,9 +5669,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     estateWeatherSession.setSunnyLock(false);
     const { role, gender } = intro;
     const lines = role === 'robot' ? robotTaskPageLines : taskPageLines(gender);
-    intro = { stage: 'taskPage', role, gender, session: createOnboardingSpeech({ role, gender, lines }) };
+    intro = { stage: 'taskPage', role, gender, afterRewards: rewardNotice.pending,
+      session: createOnboardingSpeech({ role, gender, lines }) };
     // Continuing from the map, the banner's manager starts already hidden (no leaving animation).
-    hideBannerAtOnce('任务');
+    if (!intro.afterRewards) hideBannerAtOnce('任务');
   }
 
   // Arriving from another page, the banner's manager is already away: no leaving animation.
@@ -5631,6 +5687,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // A 「前往」 from a starter task reached its page: that page's own manager explains the task here.
   function startPageGuide() {
     const pending = pendingPageGuide;
+    if (pending?.page === current && rewardNotice.pending) {
+      pending.afterRewards = true;
+      return;
+    }
     pendingPageGuide = undefined;
     if (!pending || pending.page !== current || intro || taskTalk || lesson) return;
     // The page's own role speaks; the capsule template's task speaks for the tasks role (guided
@@ -5665,12 +5725,17 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
 
   function startTaskExplanation(taskId) {
     if (taskTalk || intro || current !== '任务' || modal || pendingModal) return;
+    if (rewardNotice.pending) {
+      pendingHelp = { page: current, modal, play: () => startTaskExplanation(taskId) };
+      return;
+    }
     const role = onDutyRole('tasks');
     const gender = dutyAppearance(role);
     const text = taskExplanationText(taskId);
     if (!text) return;
     const line = role === 'robot' ? roboticLine({ text }) : text;
-    taskTalk = { page: '任务', referenceRole: 'tasks', session: createOnboardingSpeech({ role, gender, lines: [line] }) };
+    taskTalk = { page: '任务', referenceRole: 'tasks', helpOwner: modal,
+      session: createOnboardingSpeech({ role, gender, lines: [line] }) };
     // Decided before the rebuild, while the drawn banner still reports what the player sees.
     // The overlay (dim, all taps) appears now; its manager rises once the banner's has sunk.
     moveTaskBanner('任务', true);
@@ -5692,12 +5757,16 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // banner manager sinks meanwhile and comes back afterwards.
   function startPageExplanation(topic, manager) {
     if (taskTalk || intro || !managerPages[current] || pendingModal || navigationMenu) return;
+    if (rewardNotice.pending) {
+      pendingHelp = { page: current, modal, play: () => startPageExplanation(topic, manager) };
+      return;
+    }
     const role = onDutyRole(manager);
     const gender = dutyAppearance(role);
     const text = pageExplanationText(topic, manager);
     if (!text) return;
     const line = role === 'robot' ? roboticLine({ text }) : text;
-    taskTalk = { page: current, session: createOnboardingSpeech({ role, gender, lines: [line] }) };
+    taskTalk = { page: current, helpOwner: modal, session: createOnboardingSpeech({ role, gender, lines: [line] }) };
     moveTaskBanner(current, true);
     focusIndex = -1;
     redraw();
@@ -5851,6 +5920,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // Ends the deep-button guide and any lesson before it; the next build draws no overlay for them.
   // A closing line waiting or being said goes with it (interruptions, §6.5).
   function endTaskGuide() {
+    pendingHelp = undefined;
+    if (rewardNotice.pending || pendingPageGuide?.afterRewards) pendingPageGuide = undefined;
+    if (taskTalk?.afterRewards) taskTalk = undefined;
     endLesson();
     dropGuideClosing();
     if (!taskGuide && !taskGuideSpot) return;
@@ -6097,8 +6169,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const closing = { done: record.done, speaker, page: current };
     // The draw's result dialog opens only after its action returns, so the closing always waits
     // to see a dialog first (sawDialog), then for it to close; see the ticker for no dialog at all.
-    if (record.done.afterDialog) guideClosing = { ...closing, sawDialog: Boolean(modal || pendingModal), since: performance.now() };
-    else startGuideClosing(closing);
+    if (record.done.afterDialog || rewardNotice.pending) {
+      guideClosing = { ...closing, sawDialog: !record.done.afterDialog || Boolean(modal || pendingModal),
+        since: performance.now() };
+    } else startGuideClosing(closing);
   }
 
   // The closing line rises like a lesson's speaker (§6.5 step 1): on a page the banner's manager
@@ -6234,13 +6308,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   function drawOnboarding() {
     extraControls = [];
     if (intro && current === '任务') enterIntroTaskPage();
-    // The introduction's task-page telling hides the top banner's manager like an explanation.
-    if (intro?.stage === 'taskPage' && current === '任务') {
-      bannerPage = '任务';
-      bannerFadeTarget = 1;
-    }
     // Leaving a telling's page by any route drops it without fading; banners draw as usual.
     if (taskTalk && current !== taskTalk.page) taskTalk = undefined;
+    if (taskTalk?.afterRewards && 'helpOwner' in taskTalk && taskTalk.helpOwner !== modal) taskTalk = undefined;
+    if (pendingHelp && (pendingHelp.page !== current || pendingHelp.modal !== modal)) pendingHelp = undefined;
     // A lesson whose question or lead line was dropped with its page ends with it (no record is
     // written); its map step ends when the bare map is no longer shown (§6.4).
     if (lesson && (lesson.stage === 'map' ? current !== homePage || modal || pendingModal || !estateMap
@@ -6252,17 +6323,37 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       bannerPage = undefined;
       bannerFade = bannerFadeTarget = 0;
     }
-    // 「研究一次」's closing line comes once the draw's dialogs have closed; leaving the page drops it (§6.5).
+    const telling = intro?.session ? intro : taskTalk;
+    if (telling?.afterRewards) {
+      if (rewardNotice.pending) return;
+      telling.afterRewards = false;
+      if (telling.pageGuide || (intro?.stage === 'taskPage' && current === '任务')) hideBannerAtOnce(current);
+      else if (telling === taskTalk && current !== homePage) moveTaskBanner(current, true);
+    }
+    if (intro?.stage === 'taskPage' && current === '任务') {
+      bannerPage = '任务';
+      bannerFadeTarget = 1;
+    }
+    // Only 「研究一次」 waits for its result dialog. Other closing lines may
+    // rise over a dialog as soon as the reward queue is empty.
     if (guideClosing) {
       if (guideClosing.page !== current || intro) guideClosing = undefined;
-      else if (modal || pendingModal) guideClosing.sawDialog = true;
-      else if (guideClosing.sawDialog && !waiting && !taskTalk) {
+      else if (guideClosing.done.afterDialog && (modal || pendingModal)) guideClosing.sawDialog = true;
+      else if (!rewardNotice.pending && guideClosing.sawDialog && !waiting && !taskTalk) {
         const closing = guideClosing;
         guideClosing = undefined;
         startGuideClosing(closing);
       }
     }
     startPageGuide();
+    if (!rewardNotice.pending && pendingHelp && !taskTalk && !guideClosing && !intro && !taskGuide && !lesson) {
+      const help = pendingHelp;
+      pendingHelp = undefined;
+      help.play();
+    }
+    if (!rewardNotice.pending && lesson?.queuedLead && taskTalk?.lesson === lesson) {
+      leadLesson(lesson, lesson.queuedLead);
+    }
     // A telling without lines ends at once instead of leaving an empty overlay.
     if (overlaySession()?.finished) onboardingFinished();
     const introShown = Boolean(intro && (intro.stage === 'taskPage' ? current === '任务' : current === homePage && estateMap));
@@ -6376,6 +6467,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   function lessonIdle() {
     // A closing line waiting for its dialogs (§6.5) still belongs to the play that ended.
     return Boolean(world && world.introPending === false && !intro && !taskTalk && !taskGuide && !pendingPageGuide &&
+      !pendingHelp && !saveManagement.rewardSettlementPending?.() &&
       !lesson && !guideClosing && !offlineOpening && !waiting && !building && !document.hidden && !onboardingShown());
   }
 
@@ -6401,6 +6493,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       worldCheckpoint = false;
       return;
     }
+    // Preserve both a due entry check and a world checkpoint across the award.
+    if (rewardNotice.pending) return;
     if (lessonScene() !== current) {
       sceneVisit.settledAt = undefined;
       worldCheckpoint = false;
@@ -6515,8 +6609,19 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       return;
     }
     asking.target = target;
+    if (rewardNotice.pending) {
+      asking.queuedLead = talk.lead;
+      asking.busy = true;
+      return;
+    }
+    leadLesson(asking, talk.lead);
+  }
+
+  function leadLesson(asking, line) {
+    asking.queuedLead = undefined;
+    asking.busy = false;
     asking.stage = 'lead';
-    taskTalk.session.say([talk.lead]);
+    taskTalk.session.say([line]);
     focusIndex = -1;
     requestRender();
   }
@@ -6753,7 +6858,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
 
   function openBuildMenu(plot?, returnKind?) {
     setDialog(() => t('harbor.build'), dlg => drawPlotChoices(dlg, plot, returnKind),
-      { flow: 'build', center: true, minHeight: 350, maxHeight: 510 });
+      { flow: 'build', buildMenu: true, center: true, minHeight: 350, maxHeight: 510 });
   }
 
   function openVarietyMenu() {
@@ -6849,7 +6954,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const { width, height } = geometry;
     const managerGenders = estateManagerGenders(world);
     // Wish bubble icons stay in use while the map can show them, so the icon cache keeps them.
-    for (const role of humanManagerIds) {
+    for (const role of mapManagerIds) {
       for (const id of managerWishes(role) ?? []) {
         const url = wishIconUrl(id);
         if (textures.has(url)) touchImage(url, 'icon');
@@ -6893,7 +6998,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           navigationMenu || intro || taskTalk || (onboardingShown() && !guideRunning)),
         // A page or dialog is open: the map still pans, zooms and takes taps outside it, but
         // its keys stay with the drawer and anything a tap opens replaces the open drawer.
-        covered: () => Boolean(current !== homePage || modal || pendingModal),
+        covered: () => Boolean(current !== homePage || modal || pendingModal || rewardNotice.active),
         takeOver: replaceWithMapAction,
         openPlot: openBuildMenu,
         openLine: (kind,index) => openMappedLine({w:world, local:locals[homePage], dialog:mappedLineDialog(kind,index),
@@ -7215,7 +7320,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (coinWidth >= 48) balance(coinX, coinWidth, 'coin', content.coins, 'estate-coin-balance');
     if (coinWidth >= 48 && resourceWidth >= 48) {
       const dialog = pendingModal ?? modal;
-      const buildingOnMap = current === homePage && (dialog ? dialog.flow === 'build'
+      const buildingOnMap = current === homePage && (dialog
+        ? dialog.flow === 'build' || managerBannerDialog(dialog)?.buildMenu
         : estateMap.edit && !estateMap.edit.ghostSelection);
       const x = coinX + coinWidth + gap;
       if (buildingOnMap) balance(x, resourceWidth, 'decoration-shell', content.decorationShells, 'estate-shell-balance');
@@ -7401,22 +7507,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         const top = drawer?.bodyTop ?? layout.inset.top + 69;
         layer.x = drawer?.x ?? 0;
         const size = 15 * Math.min(1.45, scale());
-        let bubble;
-        let contentHeight;
-        if (source.message && typeof source.message === 'object') {
-          // Reward toasts: leading text, then each group's label and icon + amount items.
-          const { text, rewards } = source.message;
-          bubble = layer.addChild(new Container());
-          bubble.eventMode = 'none';
-          const entries = [...(text ? [{ text: text + ' ·' }] : []), ...rewards.flatMap((group, index) =>
-            [{ text: (index ? '· ' : '') + group.label }, ...group.items])];
-          contentHeight = rewardFlow(bubble, entries, 23, 0, width - 66,
-            { size, color: palette.cream, align: 'center', trackViewport: false });
-        } else {
-          bubble = textNode(layer, source.message, 23, top, width - 66,
-            { size, color: palette.cream, align: 'center' });
-          contentHeight = bubble.height;
-        }
+        const bubble = textNode(layer, source.message, 23, top, width - 66,
+          { size, color: palette.cream, align: 'center' });
+        const contentHeight = bubble.height;
         const height = Math.max(48, contentHeight + 15);
         bubble.y = top + (height - contentHeight) / 2;
         const bg = panel(layer, 14, top, width, height, palette.dark, null);
@@ -7580,7 +7673,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
 
   function estateManagerGenders(world) {
-    return Object.fromEntries(humanManagerIds.map((role) => [role, managerStatus(world, role)?.gender]));
+    return Object.fromEntries(mapManagerIds.map((role) => [role, managerStatus(world, role)?.gender]));
   }
 
   // Every value the estate map and its HUD read from `world` (build's home branch). Production
@@ -7594,6 +7687,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       decorationShells: world.decorationShells,
       researchReady: !waiting && cachedResearchReadyTabs(world).size > 0,
       claims: Object.keys(managerPages).filter((page) => pageHasManagerReturn(world, page)),
+      // The build menu is a dialog, so its manager contributes to the operations indicator outside managerPages.
+      constructionClaim: Boolean(managerStatus(world, 'construction')?.claim),
       ordersReady: hasDeliverableOrder(world),
       merchantReady: merchantEntryIndicator(world),
       merchantCart: merchantCartWaiting(world),
@@ -7655,6 +7750,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     retireDrawer(pageDrawer, Boolean(hasWorld && !isHome));
     retireDrawer(dialogDrawer, Boolean(modal && hasWorld && dialogDrawer?.key.parentDialog !== modal));
     for (const leaving of leavingDrawers) leaving.layer.removeFromParent();
+    rewardNotice.layer.removeFromParent();
     for (const child of root.removeChildren()) child.destroy({ children: true });
     controls = [];
     guideTrees = [];
@@ -7763,30 +7859,36 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       topBar(dialogDrawer, modal);
       const { layer, x, width, bodyTop, bodyHeight } = dialogDrawer;
       modalCover = { left: x, top: menu.y, right: x + width, bottom: frame.height };
-      const detail = lineDetailDialog();
-      const page = detail && productionPages[detail.lineDetailKind];
-      const showBanner = detail === modal;
-      // The page under the dialog has drawn its own banner by now; its queue holds still while the detail speaks.
+      const bannerDialog = managerBannerDialog();
+      const showBanner = bannerDialog === modal;
+      const renderLineBanner = (ui) => {
+        const page = productionPages[bannerDialog.lineDetailKind];
+        renderManager(ui, managerPages[page], readyTabs.has('品质'), page, bannerDialog.lineDetailIndex);
+      };
+      // The page under the dialog has drawn its own banner by now; its queue holds still while the dialog speaks.
       const pageSpeech = managerSpeech;
       const holdPageSpeech = () => { if (pageSpeech && pageSpeech !== managerSpeech) pageSpeech.pause(); };
-      if (detail && !showBanner) {
-        // Only the top dialog is laid out. Keep the detail's speech and profile expressions
+      if (bannerDialog && !showBanner) {
+        // Only the top dialog is laid out. Keep the owner's speech and profile expressions
         // advancing without building hidden controls or another drawer.
-        renderManager({
-          w: world, local: detail, nightShift,
+        const hidden = {
+          w: world, local: bannerDialog, nightShift,
           managerBanner(config) {
-            const speech = bannerSpeech(detail, config);
+            const speech = bannerSpeech(bannerDialog, config);
             managerSpeech = speech;
             managerSpeechMount = {
-              inCard: false, visible: () => detail.managerBubbleVisible,
+              inCard: false, visible: () => bannerDialog.managerBubbleVisible,
               startLine: () => updateManagerPortraits(speech), reveal() {},
             };
           },
-        }, managerPages[page], readyTabs.has('品质'), page, detail.lineDetailIndex);
+        };
+        if (bannerDialog.buildMenu) renderBuildManager(hidden);
+        else renderLineBanner(hidden);
         holdPageSpeech();
       }
-      const draw = showBanner ? (ui) => {
-        renderManager(ui, managerPages[page], readyTabs.has('品质'), page, detail.lineDetailIndex);
+      // The build menu resolves the active tab before drawing its own banner.
+      const draw = showBanner && !bannerDialog.buildMenu ? (ui) => {
+        renderLineBanner(ui);
         holdPageSpeech();
         modal.draw(ui);
       } : modal.draw;
@@ -7804,8 +7906,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     feedbackLayer = new Container();
     feedbackLayer.eventMode = 'passive';
     root.addChild(feedbackLayer);
+    rewardNotice.resize(frame, inset);
+    for (const { icon } of rewardNotice.items) {
+      if (!drawnIcons[icon]) touchImage(assetUrl(imageAssetPath(icon)), 'icon');
+    }
     drawFeedback();
     if (navigationMenu && menu) drawNavigationMenu(root, menu, hasClaimableReturn);
+    root.addChild(rewardNotice.layer);
   }
 
   function beginDrag(event, thumb = false) {
@@ -7828,7 +7935,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     beginDrag(event);
   });
   root.on('globalpointermove', (event) => {
-    if (offlineOpening || centerConfirm.active) return;
+    if (offlineOpening || centerConfirm.active || rewardNotice.active) return;
     if (sliderDrag) { sliderDrag(event); return; }
     if (!drag || event.pointerId !== drag.pointerId || !scrollTarget) return;
     const distance = root.toLocal(event.global).y - drag.y;
@@ -7870,7 +7977,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   root.on('pointerupoutside', (event) => endPointer(event));
   root.on('pointercancel', (event) => endPointer(event, true));
   app.canvas.addEventListener('pointerdown', (event) => {
-    if (openingBlocked() || centerConfirm.active) return;
+    if (openingBlocked() || centerConfirm.active || rewardNotice.active) return;
     if (event.isPrimary && event.button === 0) pressedPointer = event.pointerId;
   }, { capture: true });
   function releasePointer(event) {
@@ -7890,7 +7997,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   });
   let scrollWheelEvent;
   root.on('wheel', (event) => {
-    if (openingBlocked()) return;
+    if (openingBlocked() || rewardNotice.active) return;
     if (onboardingShown() || (drawerMoving() && !navigationMenu)) {
       scrollWheelEvent = event.nativeEvent;
       return;
@@ -7907,7 +8014,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   });
   // The gl-ui EventSystem handles wheel in a passive capture listener; cancel only the event it consumed.
   function preventScrollWheel(event) {
-    if (event !== scrollWheelEvent && !centerConfirm.active) return;
+    if (event !== scrollWheelEvent && !centerConfirm.active && !rewardNotice.active) return;
     scrollWheelEvent = undefined;
     event.preventDefault();
   }
@@ -7916,6 +8023,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   wheelCanvas.addEventListener('webglcontextrestored', restoreEstateOutput);
   wheelCanvas.addEventListener('wheel', preventScrollWheel, { passive: false });
   root.on('destroyed', () => {
+    rewardNotice.reset();
     if (developmentToolsEnabled) {
       developmentPanelRequest = undefined;
       estateDevelopmentPanel?.destroy();
@@ -7931,7 +8039,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // Only activation-triggering input counts: mouse pointerdown, other pointerup, non-Escape keydown.
   function addPendingDirectLinkParents(event) {
     if (developmentToolsEnabled && estateDevelopmentPanel?.isOpen) return;
-    if (offlineOpening || centerConfirm.active || !directLinkParentsPending || event.target !== app.canvas) return;
+    if (offlineOpening || centerConfirm.active || rewardNotice.active ||
+        !directLinkParentsPending || event.target !== app.canvas) return;
     if (event.type === 'keydown' ? event.key === 'Escape'
       : (event.pointerType === 'mouse') !== (event.type === 'pointerdown')) return;
     const pending = directLinkParentsPending;
@@ -7942,8 +8051,23 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     window.addEventListener(type, addPendingDirectLinkParents, { capture: true });
   }
 
+  // Consume the dismiss key before the map's window-capture shortcuts. Holding it
+  // down must not close the next group or activate the control underneath.
+  let rewardDismissKey;
   window.addEventListener('keydown', (event) => {
-    if (!centerConfirm.active) return;
+    if (!event.repeat) rewardDismissKey = undefined;
+    if (!centerConfirm.active) {
+      if (event.target !== app.canvas || openingBlocked() ||
+          (!rewardNotice.active && event.key !== rewardDismissKey)) return;
+      event.stopImmediatePropagation();
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      if (['Escape', 'Tab', 'Enter', ' '].includes(event.key)) event.preventDefault();
+      if (!event.repeat && ['Enter', ' ', 'Escape'].includes(event.key)) {
+        rewardDismissKey = event.key;
+        rewardNotice.dismiss();
+      }
+      return;
+    }
     event.stopImmediatePropagation();
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     if (['Escape', 'Tab', 'Enter', ' '].includes(event.key)) event.preventDefault();
@@ -8038,6 +8162,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   });
   document.addEventListener?.('visibilitychange', () => {
     markDirty();
+    rewardNotice.pause();
     pauseManagerSpeech();
     syncLinePreviews();
     // Browsers may suspend the ticker while hidden, so reset at the visibility
@@ -8079,6 +8204,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     offlineOpening?.update(now, !needsRender && !pendingRender && !building);
     centerConfirm.update(now);
     const gameShown = openingScreen.complete && !offlineOpening;
+    // Let the gesture that triggered a reward finish before the full-screen hit area takes over.
+    rewardNotice.update(now, Boolean(gameShown && !openingBlocked() && world && !status?.busy &&
+      !document.hidden && !centerConfirm.active && floating?.placement !== 'middle' &&
+      pressedPointer === null && !drag && !sliderDrag && !treeGesture));
+    if (rewardNotice.active) coast = null;
     positionDrawers(now, gameShown && !document.hidden && !status?.busy);
     positionLeavingDrawers(now, gameShown && !document.hidden && !status?.busy);
     estateWeatherSession.update(now, !document.hidden && gameShown);
@@ -8092,12 +8222,22 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       // An explanation's manager starts rising only after the visible banner manager has sunk;
       // until then its telling stays in the not-yet-risen 'enter' state, where taps are ignored.
       const bannerSinking = taskTalk && current === taskTalk.page && bannerFade < bannerFadeTarget;
-      if (!gameShown || document.hidden || status?.busy || bannerSinking || drawerMoving()) {
+      const mayPresent = gameShown && !document.hidden && !status?.busy && !drawerMoving();
+      if (intro?.afterRewards || taskTalk?.afterRewards) {
+        onboardingMount.layer.visible = false;
+        onboardingMount.pause();
+      } else if (!mayPresent) {
         onboardingMount.pause();
       } else {
-        const onboardingUpdate = onboardingMount.update(now);
-        if (onboardingUpdate?.audible) audio.typeDialogue?.();
-        if (onboardingUpdate?.finished) onboardingFinished();
+        // The banner sinking is already part of the presentation. A later reward
+        // must not rewind a telling that has started on screen.
+        presentedSession = overlaySession();
+        if (bannerSinking) onboardingMount.pause();
+        else {
+          const onboardingUpdate = onboardingMount.update(now);
+          if (onboardingUpdate?.audible) audio.typeDialogue?.();
+          if (onboardingUpdate?.finished) onboardingFinished();
+        }
       }
     }
     // A lesson's question shows its two buttons once typed in full; a rebuild draws them.
@@ -8141,7 +8281,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     // An explanation, or the introduction's task-page telling, pauses the task banner's typing;
     // it continues from there afterwards.
     const speechVisible = !openingBlocked() && managerSpeechMount?.visible() && !document.hidden && !status?.busy &&
-      !navigationMenu && !taskTalk && !(intro?.stage === 'taskPage' && current === '任务');
+      !navigationMenu && (!taskTalk || taskTalk.afterRewards) &&
+      !(intro?.stage === 'taskPage' && current === '任务' && !intro.afterRewards);
     if (!speechVisible && managerSpeechWasVisible) pauseManagerSpeech();
     managerSpeechWasVisible = speechVisible;
     const speechUpdate = managerSpeech?.update(now, speechVisible);
@@ -8276,6 +8417,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     intro = undefined;
     introChecked = false;
     taskTalk = undefined;
+    presentedSession = undefined;
+    pendingHelp = undefined;
     spotlightRect = undefined;
     bannerFade = bannerFadeTarget = 0;
     bannerPage = undefined;
@@ -8311,6 +8454,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     focusIndex = -1;
     floating = undefined;
     notices = undefined;
+    rewardDismissKey = undefined;
+    rewardNotice.reset();
     point = undefined;
     if (developmentToolsEnabled) settingsTitleClicks = 0;
     // A new history session leaves old browser entries unable to restore stale dialogs.

@@ -2,6 +2,8 @@ import * as T from 'three'
 import { Kit } from './bricks'
 import { citizen } from './citizens'
 import { harborRoutine, workshopSmokeLevel } from './routine'
+import { needsRainwear } from './weather'
+import type { SunView } from './sun-view'
 import { inspectionKind, type Parcel } from './inspection-trip'
 import { PassageBook } from './passage-book'
 import { managerDefaultGenders } from '../game/managers.ts'
@@ -110,12 +112,12 @@ export function townspeople(sites:readonly (readonly [string,number,number])[],b
   }
   seed=session
  }
- function tick(clock:any,time:number,rain:number,visible:readonly {id:string}[],elapsed:number,camera:T.OrthographicCamera){
+ function tick(clock:any,time:number,rain:number,visible:readonly {id:string}[],elapsed:number,camera:T.OrthographicCamera,solar?:SunView){
   // Drop the entire previous schedule before the first new departure.
   if(rate!==undefined&&rate!==(clock.rate??1))clearInspections()
   rate=clock.rate??1
   animals.root.visible=false
-  rainwear=rain>=(rainwear?.09:.17)
+  rainwear=needsRainwear(rain,rainwear)
   let moving=false
   const m=camera.matrixWorldInverse.elements
   for(const p of staff){
@@ -143,12 +145,17 @@ export function townspeople(sites:readonly (readonly [string,number,number])[],b
     continue
    }
    const x=p.x+pose.x,z=p.z+pose.z
-   // The raised lamp can still light the frame after its carrier leaves it.
-   const lit=pose.inspection?.kind==='M'
-   if(inspecting&&(Math.abs(m[0]*x+m[8]*z+m[12])>camera.right+(lit?6:4)||
-                   Math.abs(m[1]*x+m[9]*z+m[13])>camera.top+(lit?7:5))){
-    p.node.visible=p.outdoors=false
-    continue
+   if(inspecting){
+    // Preserve the raised lamp's reach. The citizen's bounding sphere
+    // reaches 1.65 + 2.25 above the path and may still cast into view.
+    const lit=pose.inspection?.kind==='M'
+    const u=m[0]*x+m[8]*z+m[12],v=m[1]*x+m[9]*z+m[13]
+    const w=camera.right+(lit?6:4),h=camera.top+(lit?7:5)
+    const inView=solar?solar.covers(u,v,w,h,4+pose.y):Math.abs(u)<=w&&Math.abs(v)<=h
+    if(!inView){
+     p.node.visible=p.outdoors=false
+     continue
+    }
    }
    p.node.visible=moving=true
    const outside=state.inspectionOutside??(pose.z>=5.5)

@@ -37,6 +37,9 @@ Türkçe oyun metinlerinde kullanılan adlar ve özel terimler.
 | 挑战订单 | Meydan Okuma | Sipariş türü | 自拟 |
 | 管理员 | Yönetici | Karakter unvanı | 模型知识 |
 | 任务管理员 | Görev Yöneticisi | Karakter unvanı | 自拟 |
+| 建造管理员 | İnşaat Yöneticisi | Karakter unvanı | 自拟 |
+| 妮娅 | Nia | Karakter | 自拟 |
+| 赫曼 | Hermann | Karakter | 自拟 |
 | 好感 | Yakınlık | Oyun terimi | 自拟 |
 | 回礼 | Karşılık | Oyun terimi | 自拟 |
 | 保留量 | Ayrılan Stok | Oyun terimi | 自拟 |

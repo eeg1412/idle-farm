@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import { after, before, test } from 'node:test'
-import { Color, DirectionalLight, Group, OrthographicCamera, PointLight, Scene, Texture, Vector3 } from 'three'
+import { Color, DirectionalLight, Group, OrthographicCamera, Scene, Texture, Vector3 } from 'three'
 import { createServer } from 'vite'
 import { bayOffset, parkedZ } from '../src/harbor/parking-apron.ts'
 import { inspectionStop } from '../src/harbor/inspection-paths.ts'
 
-let server, ParkingVisits, visitCapacity, Backdrop, parkingDrive, nextDriveTime, PassageBook
+let server, ParkingVisits, visitCapacity, Backdrop, LocalEmitter, parkingDrive, nextDriveTime, PassageBook
 before(async () => {
   server = await createServer({
     configFile: false,
@@ -14,6 +14,7 @@ before(async () => {
   })
   ;({ ParkingVisits, visitCapacity } = await server.ssrLoadModule('/src/harbor/parking-visits.ts'))
   ;({ Backdrop } = await server.ssrLoadModule('/src/harbor/backdrop.ts'))
+  ;({ LocalEmitter } = await server.ssrLoadModule('/src/harbor/local-light-pass.ts'))
   ;({ parkingDrive, nextDriveTime } = await server.ssrLoadModule('/src/harbor/parking-drive.ts'))
   ;({ PassageBook } = await server.ssrLoadModule('/src/harbor/passage-book.ts'))
 })
@@ -203,7 +204,7 @@ test('a night flash follows the light level and clears on the next rendered pose
     visits.tick(t,closes-1+t-start,night,camera,15)
     const person = visits.root.children.find(node => node.name==='visitor' && node.visible)
     const light = person.getObjectByName('visitor-flash-light')
-    assert.ok(light.isPointLight && light.distance>0)
+    assert.ok(light instanceof LocalEmitter && !light.isPointLight && light.distance>0)
     assert.equal(light.visible,person.getObjectByName('visitor-flash').visible)
     assert.equal(light.visible,light.intensity>0)
     assert.equal(visits.flashes.length,light.visible ? 1 : 0)
@@ -375,28 +376,30 @@ test('a pedestrian blocking an early return keeps the old reservation intact unt
 })
 
 test('cached surfaces receive the lantern and every active flash without baking or retaining the lights', () => {
-  // Inspect the render passes and uniform handoff without a WebGL context.
+  // Inspect the render passes and shared instance buffer without a WebGL context.
   const scene = new Scene(), sun = new DirectionalLight(), bg = new Color()
   const passes = []
-  let target, complete = true
+  let target = null, complete = true
   const renderer = {
     debug:{}, shadowMap:{enabled:false}, domElement:{width:400,height:300},
     capabilities:{maxTextureSize:2048,maxSamples:0},
     getContext:() => ({FRAMEBUFFER_COMPLETE:1,checkFramebufferStatus:() => complete ? 1 : 0}),
+    getRenderTarget:() => target,
     setRenderTarget(value) { target = value },
     render(root,view) {
-      const pass = {lights:0,view}
+      const pass = {view,cached:false}
       root.traverseVisible(node => {
-        if (node.isPointLight) pass.lights++
-        if (node.material?.uniforms?.liveLightCount) pass.uniforms = node.material.uniforms
+        assert.ok(!node.isPointLight)
+        if (node.material?.uniforms?.combined && node.material.uniforms.toSun) pass.cached = true
+        if (node.geometry?.attributes.source) pass.batch = node.geometry
       })
-      if (target) sun.shadow.map = {texture:new Texture()}
+      if (target && root===scene) sun.shadow.map = {texture:new Texture(),dispose() {}}
       passes.push(pass)
     },
   }
   const backdrop = new Backdrop(renderer,scene,sun)
-  const lantern = new PointLight(0xffddaa,2,9,2)
-  const flashes = Array.from({length:visitCapacity},(_,i) => new PointLight(0xffffff,i+1,7,1.5))
+  const lantern = new LocalEmitter(0xffddaa,2,9,2)
+  const flashes = Array.from({length:visitCapacity},(_,i) => new LocalEmitter(0xffffff,i+1,7,1.5))
   const carrier = new Group()
   carrier.position.set(62,2,-110)
   carrier.rotation.y = .52
@@ -407,38 +410,44 @@ test('cached surfaces receive the lantern and every active flash without baking 
     passes.length = 0
     backdrop.prepare(camera,0,1,0,0,0,[0,-1,0],0)
     backdrop.draw(camera,100,0,0,bg,'traffic',16,lantern,active)
-    return passes.at(-1).uniforms
+    return passes.at(-1).batch
   }
-  const u = draw(flashes)
-  assert.equal(passes.length,2)
-  assert.equal(passes[0].lights,0)
-  assert.equal(passes[1].lights,1+visitCapacity)
-  assert.equal(u.liveLightCount.value,1+visitCapacity)
-  const position = u.positionRadius.value, color = u.colorDecay.value
-  assert.equal(position[3],lantern.distance)
-  assert.equal(color[3],lantern.decay)
-  for (let i=0;i<flashes.length;i++) {
-    const offset = 4*(i+1)
-    const uv = flashes[i].getWorldPosition(new Vector3()).project(passes[0].view).multiplyScalar(.5).addScalar(.5)
-    assert.ok(uv.distanceTo(new Vector3().fromArray(position,offset))<1e-6)
-    assert.equal(position[offset+3],flashes[i].distance)
-    assert.equal(color[offset],flashes[i].intensity)
-    assert.equal(color[offset+3],flashes[i].decay)
+  function assertBatch(batch,lights) {
+    assert.equal(batch.instanceCount,lights.length)
+    const {source,strength,colorDecay} = batch.attributes
+    // The light pass follows the final camera, not the padded bake.
+    const view = passes.at(-2).view
+    for (const [i,light] of lights.entries()) {
+      const uv = light.getWorldPosition(new Vector3()).project(view).multiplyScalar(.5).addScalar(.5)
+      assert.ok(uv.distanceTo(new Vector3().fromBufferAttribute(source,i))<1e-6)
+      assert.equal(source.getW(i),light.distance)
+      assert.equal(strength.getX(i),light.intensity)
+      assert.deepEqual([colorDecay.getX(i),colorDecay.getY(i),colorDecay.getZ(i)],light.color.toArray().map(Math.fround))
+      assert.equal(colorDecay.getW(i),light.decay)
+    }
   }
+  const batch = draw(flashes)
+  assert.equal(passes.length,3)
+  assert.equal(passes[0].batch,undefined)
+  assert.equal(passes[1].cached,true)
+  assertBatch(batch,[lantern,...flashes])
+  const buffer = batch.attributes.source.data
   for (const light of flashes) light.visible = false
-  assert.equal(draw([]).liveLightCount.value,1)
-  assert.equal(passes.length,1)
-  assert.equal(u.positionRadius.value,position)
-  assert.equal(u.colorDecay.value,color)
+  const single = draw([])
+  assert.equal(passes.length,2)
+  assertBatch(single,[lantern])
+  assert.equal(single.attributes.source.data,buffer)
+  assert.equal(single.attributes.colorDecay.data,buffer)
   lantern.visible = false
-  assert.equal(draw([]).liveLightCount.value,0)
-  // When the GPU rejects the cache, only the regular scene is drawn.
+  assert.equal(draw([]),undefined)
+  assert.equal(passes.length,1)
+  // The live capture remains usable when the GPU rejects the backdrop.
   complete = false
   backdrop.resample()
   flashes[0].visible = true
-  assert.equal(draw([flashes[0]]),undefined)
-  assert.equal(passes.length,1)
-  assert.equal(passes[0].lights,1)
+  assertBatch(draw([flashes[0]]),[flashes[0]])
+  assert.equal(passes.length,2)
+  assert.equal(passes[0].cached,false)
 })
 
 test('a shared pedestrian reservation delays the car and a layout edit replaces the visit under one owner', () => {

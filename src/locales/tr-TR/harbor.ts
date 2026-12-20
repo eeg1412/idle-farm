@@ -1,4 +1,30 @@
 export default {
+  constructionHelp: {
+    female: {
+      // 用途：妮娅的产线横幅提示｜上限：全角 30／半角 60
+      lines: 'Sen bir hat seç, ben de inşa büyüsünün çemberini çizeyim!',
+      // 用途：妮娅的待放置横幅提示｜上限：全角 30／半角 60
+      pending: 'Bu hatlar zaten senin. Bir tek yer seçmek kaldı!',
+      // 用途：妮娅的装饰横幅提示｜上限：全角 30／半角 60
+      decor: 'Hesapladım, stokta varsa süs kabuğu harcamazsın!',
+    },
+    male: {
+      // 用途：赫曼的产线横幅提示｜上限：全角 30／半角 60
+      lines: 'Bir hat seç, birlikte yer bakalım.',
+      // 用途：赫曼的待放置横幅提示｜上限：全角 30／半角 60
+      pending: 'Bu hatları bir daha almana gerek yok. Yer seçmen yeter.',
+      // 用途：赫曼的装饰横幅提示｜上限：全角 30／半角 60
+      decor: 'Kaldırdığın süsleri dilediğin zaman yine koyabilirsin.',
+    },
+    robot: {
+      // 用途：夜班机器人产线横幅提示｜上限：全角 30／半角 60
+      lines: 'Önce hattı, ardından alanı seçin.',
+      // 用途：夜班机器人待放置横幅提示｜上限：全角 30／半角 60
+      pending: 'Bekleyen hatların tekrar satın alınması gerekmez.',
+      // 用途：夜班机器人装饰横幅提示｜上限：全角 30／半角 60
+      decor: 'Süs yerleştirirken öncelikle stok kullanılır.',
+    },
+  },
   // 用途：地图底栏选中虚影时的名称（宽 292px，16px 字）｜上限：全角 18／半角 33
   ghostLabel: '{place} silueti',
   // 用途：地图底栏删除虚影按钮的辅助名称（只显示图标）｜上限：全角 12／半角 22

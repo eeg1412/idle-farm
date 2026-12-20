@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as T from 'three'
-import { captureSunResponse, prepareSunReceivers } from '../src/harbor/sun-response.ts'
+import { captureSunResponse, prepareSunReceivers, releaseSunReceivers, watchLiveSunReceivers } from '../src/harbor/sun-response.ts'
+import { sunFilter } from '../src/harbor/sun-filter.ts'
 
 function mesh(material, receiveShadow = true) {
   const node = new T.Mesh(new T.BufferGeometry(), material)
@@ -28,10 +29,11 @@ for (const Material of [T.MeshStandardMaterial, T.MeshPhongMaterial]) {
     assert.match(source, /#else\s+const bool harborCapture = false;/)
 
     const chunk = T.ShaderChunk.lights_fragment_begin
-    const lookup = chunk.match(/directLight\.color \*= ([^;]*directionalShadowMap[^;]*;)/)[1]
     const dir = source.indexOf('getDirectionalLightInfo(')
     const loop = source.slice(source.lastIndexOf('#pragma unroll_loop_start', dir), source.indexOf('#pragma unroll_loop_end', dir))
-    assert.ok(loop.includes('directLight.color *= ( UNROLLED_LOOP_INDEX == 0 && harborCapture ) ? 1.0 : ' + lookup))
+    assert.ok(source.includes(sunFilter))
+    assert.ok(source.includes('harborCapture ? 0.0 : liveSunCover( vViewPosition, harborSunRain )'))
+    assert.ok(loop.includes('if ( ! harborSplit ) directLight.color *= 1.0 - harborCover * directionalLightShadow.shadowIntensity;'))
     for (const call of ['getShadow(', 'getPointShadow(', 'RE_Direct(']) {
       assert.equal(source.split(call).length, chunk.split(call).length)
     }
@@ -40,11 +42,16 @@ for (const Material of [T.MeshStandardMaterial, T.MeshPhongMaterial]) {
     assert.ok(before.includes('harborSpecularBefore = reflectedLight.directSpecular'))
     assert.ok(after.includes('reflectedLight.directDiffuse - harborDiffuseBefore'))
     assert.ok(after.includes('reflectedLight.directSpecular - harborSpecularBefore'))
-    assert.match(after, /NUM_DIR_LIGHT_SHADOWS > 0 && UNROLLED_LOOP_INDEX == 0\s+if \( harborCapture \)/)
+    assert.match(after, /NUM_DIR_LIGHT_SHADOWS > 0 && UNROLLED_LOOP_INDEX == 0\s+if \( harborSplit \)/)
     assert.ok(after.includes('harborSunLoss = sun * directionalLightShadow.shadowIntensity;'))
     assert.ok(source.includes('harborShade.rgb = max( outgoingLight - harborSunLoss, vec3( 0.0 ) );'))
     assert.ok(source.includes('harborShade = gl_FragColor;'))
     assert.doesNotMatch(source, /gl_FragColor\.a\s*=/)
+    const receiver = mesh(material)
+    releaseSunReceivers(receiver)
+    const direct = inject(material).fragmentShader
+    assert.ok(direct.includes(sunFilter))
+    assert.doesNotMatch(direct, /harborShade/)
   })
 }
 
@@ -69,12 +76,16 @@ test('non-receivers, translucent materials and additive shaders copy final RGBA'
   const root = new T.Group()
   root.add(mesh(lens, false), mesh([halo, fade]))
   prepareSunReceivers(root)
-  for (const material of [lens, halo, fade]) {
+  for (const material of [lens, halo]) {
     const { fragmentShader: source } = inject(material)
     assert.match(source, /layout\(location = 1\) out highp vec4 harborShade;/)
     assert.match(source, /harborShade = gl_FragColor;\s*}$/)
     assert.doesNotMatch(source, /captureSunResponse/)
   }
+  const faded = inject(fade).fragmentShader
+  assert.ok(faded.includes(sunFilter))
+  assert.match(faded, /harborShade = gl_FragColor;\s*if \( harborCapture \)/)
+  assert.match(faded, /#if defined\( OPAQUE \)[^\n]+\s+bool harborCapture/)
   assert.ok(inject(lens).fragmentShader.includes('gl_FragColor.a = 0.;'))
 })
 
@@ -114,4 +125,15 @@ test('lamp clones retain their original keys and run their own hooks before MRT 
   const { fragmentShader: source } = inject(copy)
   assert.equal(source.split('out highp vec4 harborShade;').length, 2)
   assert.match(source, /litBrick - brickHighlights[\s\S]+outgoingLight=litBrick;[\s\S]+outgoingLight\+=workLight;[\s\S]+harborShade = gl_FragColor;/)
+  assert.ok(source.includes('litBrick -= harborCover * harborSunLoss;'))
+  const live = new T.Group()
+  watchLiveSunReceivers(live)
+  const node = mesh(brick)
+  live.add(node)
+  node.material = copy.clone()
+  node.material.onBeforeCompile = copy.onBeforeCompile
+  node.onBeforeRender(null, null, null, node.geometry, node.material, null)
+  const direct = inject(node.material).fragmentShader
+  assert.ok(direct.includes(sunFilter))
+  assert.doesNotMatch(direct, /harborShade/)
 })

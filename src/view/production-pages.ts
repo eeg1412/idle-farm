@@ -11,6 +11,7 @@ import { capsuleStep, capsuleUseLimit, capsuleUseOffer, previewCapsuleUse } from
 import { autoPlanCounts, autoPlanKinds, autoPlanSettings, planAutoLines } from '../game/auto-plan.ts';
 import { computeAutoPlan } from '../platform/plan-compute.ts';
 import { hoursLabel, reservePanel } from './management-pages.ts';
+import { renderManager } from './manager-page.ts';
 import { compact } from './numbers.ts';
 import { t } from '../i18n/index.ts';
 import { itemName, itemSubject, sourceLabel } from '../i18n/game-text.ts';
@@ -1724,11 +1725,18 @@ function decorationPrice({ stock, cost }, reuse) {
   return { shells: cost };
 }
 
+export function renderBuildManager(dlg) {
+  renderManager(dlg, 'construction', false, '建造');
+}
+
 export function drawPlotChoices(dlg,plot,returnKind) {
   const waiting = pendingLines(dlg.w);
   const existing = plot && dlg.w.decorations?.find(d => d.x === plot.x && d.z === plot.z);
   const tabs = waiting.length ? ['pending', 'lines', 'decor'] : ['lines', 'decor'];
   const selected = tabs.includes(dlg.local.buildTab) ? dlg.local.buildTab : existing || returnKind ? 'decor' : tabs[0];
+  // Let the banner use the active tab, including the initial selection on return from placement.
+  dlg.local.buildTab = selected;
+  renderBuildManager(dlg);
   dlg.tabs(tabs.map(key => ({key, label:t('harbor.' + key)})), selected, key => {
     dlg.local.buildTab = key;
     dlg.local.indexKeyboard = 0;

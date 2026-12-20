@@ -26,6 +26,7 @@ export class SunShadow {
  private sunDistance=181
  private lastShadow=-Infinity
  private lastMotion:ShadowMotion='idle'
+ private tracking=false
 
  constructor(light:T.DirectionalLight){
   this.light=light
@@ -125,19 +126,25 @@ export class SunShadow {
  private restart(){
   this.lastShadow=-Infinity
   this.lastMotion='idle'
+  this.tracking=false
  }
 
- updateDue(now:number,motion:ShadowMotion,frameTime:number):boolean{
+ updateDue(now:number,motion:ShadowMotion,frameTime:number,speed=0):boolean{
   // Three binds the combined map even at night. Initialize a missing map
   // once; the first daylight bake restarts the schedule.
   if(this.strength<=0)return !this.light.shadow.map
-  // Cars can move over a stud during one adaptive interval. Refresh them
-  // every frame, including the first frame after the last car leaves.
-  const due=motion!==this.lastMotion||motion==='traffic'||
-    (motion==='adaptive'&&now-this.lastShadow>=T.MathUtils.clamp(frameTime*3.5,55,112))
+  // Speed is measured in screen pixels per second. Keep the adaptive
+  // interval for slow traffic and shorten it to half a pixel for fast
+  // vehicles. A stop must still cast the final pose, even within a frame.
+  const tracking=speed>0
+  const adaptive=T.MathUtils.clamp(frameTime*3.5,55,112)
+  const interval=tracking?Math.min(adaptive,500/speed):adaptive
+  const due=motion!==this.lastMotion||tracking!==this.tracking||
+    ((motion!=='idle'||tracking)&&now-this.lastShadow>=interval)
   if(!due&&Number.isFinite(this.lastShadow)&&this.light.shadow.map)return false
   this.lastShadow=now
   this.lastMotion=motion
+  this.tracking=tracking
   return true
  }
 }

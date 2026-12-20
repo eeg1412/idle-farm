@@ -2189,6 +2189,114 @@ export default {
       ],
     },
   },
+  construction: {
+    female: {
+      // 用途：妮娅有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
+      returnPrompts: [
+        'The stars chose you! Come claim my gift.',
+        'I drew a star on your gift. Want a peek?',
+        'Hold out your hand to break the seal on your gift.',
+        'At last! I’ve been guarding your gift.',
+        'By my star wand, this gift is yours alone.',
+      ],
+      // 用途：妮娅问候气泡，随机抽取，点头像依次轮换｜上限：每行全角 11／半角 21，最多 3 行
+      hello: [
+        'Just in time! My star wand’s awake too!',
+        'A mallet? Ever seen a mallet cast spells?',
+        'Where do you stargaze? I’ll put in a skylight.',
+        'This magic circle… ahem. It’s my foundation plan.',
+        'That beam’s half an inch short. Here, try my ruler.',
+        'You thought I looked cool? …Say it again.',
+        'I foresee… another foot of overhang for that roof.',
+        'Listen! The wood says this nail’s loose.',
+        'Once I unseal this eye… Hey, hands off my patch!',
+        'Know what to build yet? I’ve got the spell ready.',
+      ],
+      // 用途：妮娅收到普通礼物后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      thanks: [
+        'In the name of the stars, I accept your gift!',
+        'A gift for me? I forgot my spell!',
+        'I love it. Come a little closer… Thank you.',
+        'Your gift needs a prime spot. By the window?',
+        'Even the stars didn’t see this coming! Thanks!',
+        'Let me set my wand down. This gift merits both hands.',
+        'How’d you know I needed a break from drawing?',
+        'Let’s name your gift. How about Morning Star?',
+        'Was my grin that obvious? I really do like it.',
+        'Thanks! I’ll mark today with a star on my calendar.',
+      ],
+      // 用途：妮娅收到今日心愿物品后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      wantedThanks: [
+        'That’s it! My wishing spell worked… Thank you!',
+        'I only told a shooting star. How did you know?',
+        'You found it! Can I just hug it and grin a bit?',
+        'I had a speech to thank you, but I’m too happy!',
+        'You granted my wish! Do you know magic too?',
+        'Ten bad sketches, and you brought me the real thing!',
+        'Just what I wanted! I name you my most trusted ally!',
+        'I’ve waited so long to hold this. Thank you.',
+        'You guessed my wish! Can’t my patch hide a secret?',
+        'The treasure I wished for… Quick, pinch me!',
+      ],
+      // 用途：妮娅回礼备好时的台词（保留词条）｜上限：每行全角 11／半角 21，最多 3 行
+      return: 'Your gift’s ready. Come break the star seal!',
+      // 用途：妮娅资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
+      received: 'You got my gift! I swear by the stars I’m not blushing!',
+    },
+    male: {
+      // 用途：赫曼有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
+      returnPrompts: [
+        'I wrapped your gift. Come open it!',
+        'Here’s your gift. I tied the bow three times.',
+        'Got a minute? I’d love to give you this in person.',
+        'Come get your gift. I took ages picking it out.',
+        'Your gift’s by my bunny. See the matching ribbons?',
+      ],
+      // 用途：赫曼问候气泡，随机抽取，点头像依次轮换｜上限：每行全角 11／半角 21，最多 3 行
+      hello: [
+        'Hi! Let me put this beam down so I don’t bump you.',
+        'Can you check if my bunny’s bow is crooked?',
+        'I’d love to build a trellis for pink climbing roses.',
+        'Look! This wood shaving curls up like a rose!',
+        'I’ve got the beam. Can you guard those bunny ears?',
+        'If I put in a garden swing for two… would you join me?',
+        'What pink do you like? I love peach blossom pink.',
+        'I made my bunny a rocking chair from scrap wood.',
+        'Feel this armrest. I sanded it smooth as a petal.',
+        'Should I carve two hearts on the bench? Too sweet?',
+      ],
+      // 用途：赫曼收到普通礼物后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      thanks: [
+        'Thanks! Let me brush the sawdust off my hands.',
+        'For me? I thought you needed a hand.',
+        'You picked it out for me? My cheeks feel warm.',
+        'I love it! Come take a peek, little bunny.',
+        'Just a sec. I want both hands free to take it.',
+        'Thanks for thinking of me! I’m fired up for work!',
+        'A gift from you… What do I do with my hands?',
+        'I’ll keep your gift well away from the sawdust.',
+        'I was too busy grinning! Thanks for the gift.',
+        'You’ve got great taste. I loved it at first sight.',
+      ],
+      // 用途：赫曼收到今日心愿物品后的致谢气泡，随机抽取｜上限：每行全角 11／半角 21，最多 3 行
+      wantedThanks: [
+        'That’s it! I dreamed you gave me this last night.',
+        'You remembered what I wanted… I’m so happy.',
+        'At last! My heart’s pounding louder than my hammer!',
+        'My wish came true! Can I give you a hug?',
+        'I whispered my wish to my bunny. You heard it too?',
+        'It’s what I wanted most! I need to sit down.',
+        'I wanted it so much. I never knew I’d be this happy!',
+        'That’s it! Thanks! My palms are all sweaty.',
+        'How’d you find it? Tell me the whole story.',
+        'I’ll write this down. You made my dream come true.',
+      ],
+      // 用途：赫曼回礼备好时的台词（保留词条）｜上限：每行全角 11／半角 21，最多 3 行
+      return: 'I tied a pink ribbon on your gift. Come get it!',
+      // 用途：赫曼资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
+      received: 'You took it! I get less nervous lifting beams.',
+    },
+  },
   merchant: {
     female: {
       // 用途：赛琳有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行

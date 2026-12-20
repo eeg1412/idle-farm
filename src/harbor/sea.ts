@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { studLighting } from './bricks'
+import { liveSunFilter } from './sun-filter.ts'
 import { waterSurface, waterUniforms } from './water'
 
 const surfaceY=-1.4,depth=.42
@@ -119,6 +120,7 @@ const surfaceVertex=/* glsl */`
 #include <common>
 #include <shadowmap_pars_vertex>
 varying vec2 sea;
+varying vec3 seaViewPosition;
 #ifdef GLASS_PEG
   varying vec3 peg;
 #endif
@@ -132,7 +134,9 @@ void main(){
   vec3 transformedNormal=normalMatrix*normal;
   #include <shadowmap_vertex>
   sea=worldPosition.xz;
-  gl_Position=projectionMatrix*viewMatrix*worldPosition;
+  vec4 viewPoint=viewMatrix*worldPosition;
+  seaViewPosition=viewPoint.xyz;
+  gl_Position=projectionMatrix*viewPoint;
 }
 `
 
@@ -141,32 +145,13 @@ const surfaceFragment=/* glsl */`
 #include <packing>
 ${studLighting}
 #include <shadowmap_pars_fragment>
+${liveSunFilter}
 ${waterSurface}
-#include <shadowmask_pars_fragment>
 varying vec2 sea;
-uniform float sunStrength;
+varying vec3 seaViewPosition;
 
 float sunlight(){
-  // Boats and gulls travel beyond the buoys. Only the sun's shadow
-  // camera bounds its coverage. Zoom alone selects the sampling cost.
-  #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
-    float sunShadow=directionalLightShadows[0].shadowIntensity;
-    if(!receiveShadow||sunShadow<=0.||max3(directionalLights[0].color)<=0.)return 1.;
-    vec4 projected=vDirectionalShadowCoord[0];
-    if(projected.w<=0.)return 1.;
-    vec3 coord=projected.xyz/projected.w;
-    coord.z+=directionalLightShadows[0].shadowBias;
-    if(any(lessThan(coord,vec3(0.)))||any(greaterThan(coord,vec3(1.))))return 1.;
-    #ifndef SHADOWMAP_TYPE_VSM
-      if(distant){
-        float light=texture2DCompare(directionalShadowMap[0],coord.xy,coord.z);
-        return mix(1.,light,sunStrength);
-      }
-    #endif
-  #endif
-  // Unlike the lit brick shaders the painted water does not include
-  // the sun's radiance, so fade its shadow explicitly here.
-  return mix(1.,getShadowMask(),sunStrength);
+  return 1.-liveSunCover(seaViewPosition,rain)*sunStrength;
 }
 
 #ifdef GLASS_PEG
@@ -229,11 +214,10 @@ void main(){
   tint*=mix(vec3(1.),vec3(.09,.138,.27),night);
   tint=mix(tint,tint*vec3(.66,.63,.79)+vec3(.017,.025,.035),rain);
 
-  reflectWater(tint,alpha,surface.glint);
-
   // Occlusion under the quay, hulls and piers. Keep the floor visible in shade.
   float shadow=max(1.-sunlight(),1.-smoothstep(.3,1.88,d));
   tint=mix(tint,vec3(.002,.015,.05)*(1.-.73*night),.94*shadow);
+  reflectWater(tint,alpha,surface.glint,shadow);
   alpha=mix(alpha,.78,shadow);
   if(d<3.){
     float tide=.25*wave+.11*sin(1.8*(p.x+p.y)+t);

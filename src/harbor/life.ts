@@ -92,7 +92,6 @@ export function life(){
   const root=new T.Group()
   const uniforms={
     ...waterUniforms,
-    sunStrength:{value:0},
     centre:{value:new T.Vector2()},span:{value:100},rows:{value:1}
   }
   const water=harborSea(uniforms,shaderCommon)

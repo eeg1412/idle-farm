@@ -37,6 +37,9 @@
 | 挑战订单 | Défi | 订单 | 自拟 |
 | 加工保留量 | Réserve permanente | 库存 | 自拟 |
 | 夜班代工机器人 | Robot de nuit | 角色 | 自拟 |
+| 建造管理员 | Responsable du bâti | 角色 | 自拟 |
+| 妮娅 | Nia | 角色 | 自拟 |
+| 赫曼 | Hermann | 角色 | 自拟 |
 | 穗序 | Sui | 角色 | 自拟 |
 | 衡尺 | Heng | 角色 | 自拟 |
 | 露斐 | Loufé | 角色 | 自拟 |

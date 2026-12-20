@@ -1,0 +1,182 @@
+{
+  "role": "construction",
+  "date": "2026-12-20",
+  "generator": "built-in imagegen",
+  "reference": [
+    "public/art/managers/backgrounds/orders.webp",
+    "public/art/managers/backgrounds/research.webp"
+  ],
+  "conversion": "sharp resize 960×320 cover center lanczos3, WebP lossless",
+  "evidence": "证据图仅本地保存。本次仅在内存查看，不写入文件。以对应 WebP 路径为输入，crop 使用 sharp resize 400×180 cover center，zoom 从 (518,145) 提取 96×64，以 nearest 放大为 288×192。两项均以 PNG 编码计算 SHA-256。",
+  "runtimeAssessment": "未验证浏览器游戏运行或实机叠层",
+  "records": [
+    {
+      "variant": "day",
+      "source": {
+        "path": "assets/source/art/managers/backgrounds/construction.png",
+        "sha256": "be07343be0d4cef5a1e42bf8b0dbee788f5da5c31af8cbb3bc27f614c71bf024",
+        "width": 2172,
+        "height": 724,
+        "format": "png",
+        "hasAlpha": false,
+        "bytes": 2778687
+      },
+      "runtime": {
+        "path": "public/art/managers/backgrounds/construction.webp",
+        "sha256": "64e5a023ded9681c253050502cab951f528492c541e68fdc624f7a86653467de",
+        "width": 960,
+        "height": 320,
+        "format": "webp",
+        "hasAlpha": false,
+        "bytes": 498650
+      },
+      "prompt": "Use case: illustration-story. Create an original charming game background, ONE extra wide panoramic horizontal 3:1 ratio banner (ideally 2304x768, highest possible landscape aspect). Full bleed to edges. Fine artisanal pixel art for a cozy countryside farming sim, like an exquisitely detailed 32-bit Japanese adventure game backdrop. Crisp stepped pixel edges and deliberate color clusters, dappled lighting. Interior of a warm timber-framed architect's design studio overlooking a little sunny farm harbor at noon. Straight-on eye-level view across room, clear depth. Compose all important visual motifs within central horizontal strip for a very wide banner crop. Anchor the left edge with climbing ivy and simple honey-oak cabinetry with rolled plans and a small leafy plant; left third low contrast for later character overlay. Middle is calm open pale warm plaster wall with wood rafters and gentle shadows, uncluttered and quiet for a game dialogue overlay but no dialogue or overlay in the image itself. On right, a sunlit generous multi-pane picture window overlooks turquoise sea, small sailboats, red tiled harbor village, a white lighthouse and green hills under blue skies. On lower right around x=70%, y=60%, placed on a long wooden draughtsman's table directly beneath the window, a VERY recognizable charming miniature architectural scale model of a timber-framed manor farmhouse with red gabled roofs and tiny trees on a wooden plinth, alongside an unrolled vivid blue blueprint with simple white architectural linework, a wooden carpenter's mallet and a triangular wooden set square ruler. Brass articulated desk lamp on far right. Keep model and tools fully in view, at mid-height. Gentle rich warm colors, happy bright sunlight, handcrafted, soft shadows. No text, no letters, no figures, no person, no animals, no interface, no bubbles, no border, no watermark, no collage. No painting, no 3D render, no blur, no vector.",
+      "editTarget": null,
+      "evidence": {
+        "cropSha256": "1788f16f2f4d3f11cce15e9f6e461950688e330892594c1ad683def2603dd1ad",
+        "zoomSha256": "eb223cd187bb50da5d85d2a41b16a623717d29bf0158620489aff0934b8b4ef8"
+      },
+      "staticAssessment": "通过原稿和发布图静态审阅。室内木色、红屋顶与蓝图形成分区，港口晴朗。"
+    },
+    {
+      "variant": "dawn",
+      "source": {
+        "path": "assets/source/art/scene-variants/managers/backgrounds/construction-dawn.png",
+        "sha256": "7500e0393f960197644a6fe26137e51a8749a925ac082a1edde93e998ae4ddfa",
+        "width": 2172,
+        "height": 724,
+        "format": "png",
+        "hasAlpha": false,
+        "bytes": 2643572
+      },
+      "runtime": {
+        "path": "public/art/scene-variants/managers/backgrounds/construction-dawn.webp",
+        "sha256": "ac541c1c42776876d33e27f8a6499ebc980535ddd304c416079c91e46bbecc85",
+        "width": 960,
+        "height": 320,
+        "format": "webp",
+        "hasAlpha": false,
+        "bytes": 457872
+      },
+      "prompt": "Use case: lighting-weather. The input is the edit target. Carefully hand-repaint this exact original fine pixel-art game background. Change ONLY weather and lighting. EARLY DAWN. Soft pale lilac and pink peach sky, pale blue mist over the harbor and dewy hills. Very low early pink light glinting on the horizon, cool lavender shadows and hints of peach light through window. A peaceful luminous pastel morning. Lamp barely lit. Preserve EXACT camera framing and original extreme panoramic 3:1 aspect ratio (2172x724). Keep all geometric shapes, dimensions and positions fixed. Full-bleed edge-to-edge. Preserve left cabinet, books, plans, ivy, blank plaster wall and beams, right multi-pane window, boats, lighthouse, coastal village, entire wooden desk, stool, small manor model, blue architectural drawing, mallet, triangular set square and brass lamp, all at the same coordinates and same sizes. Keep the room dry. Outside weather strictly limited to the window. Express lighting through localized changes in highlights and shadows and re-pixel the sky and water with crisp pixel clusters. Avoid flat color filter, soft focus or painterly effects. No new furniture. No text, no labels, no UI, no characters, no border, no collage.",
+      "editTarget": "assets/source/art/managers/backgrounds/construction.png",
+      "evidence": {
+        "cropSha256": "7862d03cb60ee5437889e302a5e35791d9e7bc81a44b4c7680ba353792f0e6f6",
+        "zoomSha256": "a7e66168a3a4e4662712cbb2683a1d46d2d9ddc22fe18fe37303a46afae3bc8e"
+      },
+      "staticAssessment": "通过原稿和发布图静态审阅。薄雾和粉紫天空、墙面晨光可辨。"
+    },
+    {
+      "variant": "sunset",
+      "source": {
+        "path": "assets/source/art/scene-variants/managers/backgrounds/construction-sunset.png",
+        "sha256": "51d6ae95e54ea0bcb8a2c52eefaa95b8bac981f2151c36f1a9f1d9fd4c66f95e",
+        "width": 2172,
+        "height": 724,
+        "format": "png",
+        "hasAlpha": false,
+        "bytes": 2574758
+      },
+      "runtime": {
+        "path": "public/art/scene-variants/managers/backgrounds/construction-sunset.webp",
+        "sha256": "dc71f4918e56c18b5705453dd97fa9f19aeb0fb786a001272862488dea6f3245",
+        "width": 960,
+        "height": 320,
+        "format": "webp",
+        "hasAlpha": false,
+        "bytes": 484080
+      },
+      "prompt": "Use case: lighting-weather. The input is the edit target. Carefully hand-repaint this exact original fine pixel-art game background. Change ONLY weather and lighting. GOLDEN SUNSET. A vivid low orange sun dipping toward the horizon and reflecting across harbor water, glowing vermilion and coral clouds, the distant harbor rimlit with fiery amber, long golden light streaming through window and long burgundy shadows within. Lamp off. Preserve EXACT camera framing and original extreme panoramic 3:1 aspect ratio (2172x724). Keep all geometric shapes, dimensions and positions fixed. Full-bleed edge-to-edge. Preserve left cabinet, books, plans, ivy, blank plaster wall and beams, right multi-pane window, boats, lighthouse, coastal village, entire wooden desk, stool, small manor model, blue architectural drawing, mallet, triangular set square and brass lamp, all at the same coordinates and same sizes. Keep the room dry. Outside weather strictly limited to the window. Express lighting through localized changes in highlights and shadows and re-pixel the sky and water with crisp pixel clusters. Avoid flat color filter, soft focus or painterly effects. No new furniture. No text, no labels, no UI, no characters, no border, no collage.",
+      "editTarget": "assets/source/art/managers/backgrounds/construction.png",
+      "evidence": {
+        "cropSha256": "42c0f62fc8036fda1b65f25aaae8903075a01777fa9cbed5c405f6cca3b6032f",
+        "zoomSha256": "90ae36050c02ae9b41fec55a776c4478f4b05b801ce5c54f944408bacc9ab00e"
+      },
+      "staticAssessment": "通过原稿和发布图静态审阅。窗影橙金，天空及港湾呈红橘色。"
+    },
+    {
+      "variant": "night",
+      "source": {
+        "path": "assets/source/art/scene-variants/managers/backgrounds/construction-night.png",
+        "sha256": "9aee431b8e1efa1cf8ef0186ec5a9a10e8cbfded8bbdc60c05b2fd2e2aa0a7c9",
+        "width": 2172,
+        "height": 724,
+        "format": "png",
+        "hasAlpha": false,
+        "bytes": 2652883
+      },
+      "runtime": {
+        "path": "public/art/scene-variants/managers/backgrounds/construction-night.webp",
+        "sha256": "09cab42bb5f652127cc9c85b41d64b7b65bcb0cd1d46901f3c5a5fe9baec1fc1",
+        "width": 960,
+        "height": 320,
+        "format": "webp",
+        "hasAlpha": false,
+        "bytes": 472126
+      },
+      "prompt": "Use case: lighting-weather. The input is the edit target. Carefully hand-repaint this exact original fine pixel-art game background. Change ONLY weather and lighting. CLEAR STARRY NIGHT. Midnight navy starry sky and a white crescent moon reflected in deep blue harbor water, coastal cottages dotted with glowing amber windows, lighthouse shines. Pale blue moonlight on the room, existing brass desk lamp switched on, casting a distinct pool of cozy golden light on blueprint and miniature. Retain legibility. Preserve EXACT camera framing and original extreme panoramic 3:1 aspect ratio (2172x724). Keep all geometric shapes, dimensions and positions fixed. Full-bleed edge-to-edge. Preserve left cabinet, books, plans, ivy, blank plaster wall and beams, right multi-pane window, boats, lighthouse, coastal village, entire wooden desk, stool, small manor model, blue architectural drawing, mallet, triangular set square and brass lamp, all at the same coordinates and same sizes. Keep the room dry. Outside weather strictly limited to the window. Express lighting through localized changes in highlights and shadows and re-pixel the sky and water with crisp pixel clusters. Avoid flat color filter, soft focus or painterly effects. No new furniture. No text, no labels, no UI, no characters, no border, no collage.",
+      "editTarget": "assets/source/art/managers/backgrounds/construction.png",
+      "evidence": {
+        "cropSha256": "d15bd770bdd5fdc11ee1b1cce1726950b668b49aca3f7f4a90c0c27629555269",
+        "zoomSha256": "781d00d2c6bde1640d45ee0b87f8cf694ca95dd2fe42a6acf964076df39dc290"
+      },
+      "staticAssessment": "通过原稿和发布图静态审阅。星月与海面冷色倒影、室内金色灯光可辨。"
+    },
+    {
+      "variant": "rain-day",
+      "source": {
+        "path": "assets/source/art/scene-variants/managers/backgrounds/construction-rain-day.png",
+        "sha256": "6532b77c561ccfd04346139ee01c12450b76fb0e71cd3accb0984264c87f2134",
+        "width": 2172,
+        "height": 724,
+        "format": "png",
+        "hasAlpha": false,
+        "bytes": 2655520
+      },
+      "runtime": {
+        "path": "public/art/scene-variants/managers/backgrounds/construction-rain-day.webp",
+        "sha256": "7932bcc25f3d0f076d3280d42b036f8cd15ae659f6ad487f9048db0286f042b3",
+        "width": 960,
+        "height": 320,
+        "format": "webp",
+        "hasAlpha": false,
+        "bytes": 433778
+      },
+      "prompt": "Use case: lighting-weather. The input is the edit target. Carefully hand-repaint this exact original fine pixel-art game background. Change ONLY weather and lighting. OVERCAST RAINY DAY. Silver-gray rain clouds, pale mist gradually obscuring the hills, muted blue-gray harbor with rain-splashed water, clearly visible fine rain streaks outside and tiny water droplets beading on window panes. No sun, diffuse cool ambient daylight, no sharp shadows, existing brass desk lamp switched on over blueprint. Preserve EXACT camera framing and original extreme panoramic 3:1 aspect ratio (2172x724). Keep all geometric shapes, dimensions and positions fixed. Full-bleed edge-to-edge. Preserve left cabinet, books, plans, ivy, blank plaster wall and beams, right multi-pane window, boats, lighthouse, coastal village, entire wooden desk, stool, small manor model, blue architectural drawing, mallet, triangular set square and brass lamp, all at the same coordinates and same sizes. Keep the room dry. Outside weather strictly limited to the window. Express lighting through localized changes in highlights and shadows and re-pixel the sky and water with crisp pixel clusters. Avoid flat color filter, soft focus or painterly effects. No new furniture. No text, no labels, no UI, no characters, no border, no collage.",
+      "editTarget": "assets/source/art/managers/backgrounds/construction.png",
+      "evidence": {
+        "cropSha256": "413c8fe45c9c6895be1b633cf6678c1580ac064c7dcace25e5a28d3e2d8d01bf",
+        "zoomSha256": "cb81f05da986247137fc19076d84e627ecfe78022508cc459bd55e3ee46666e8"
+      },
+      "staticAssessment": "通过原稿和发布图静态审阅。窗外灰云、雨痕与雾气，桌面干燥。"
+    },
+    {
+      "variant": "rain-night",
+      "source": {
+        "path": "assets/source/art/scene-variants/managers/backgrounds/construction-rain-night.png",
+        "sha256": "6ad30d367271c7cc8f5102e530a25884450f066406e698e454342fceaa9daf17",
+        "width": 2172,
+        "height": 724,
+        "format": "png",
+        "hasAlpha": false,
+        "bytes": 2606637
+      },
+      "runtime": {
+        "path": "public/art/scene-variants/managers/backgrounds/construction-rain-night.webp",
+        "sha256": "1bd63f7f6d0607fb728b68388ffa350977f98e76c6d087a654ac50b9ade3d07a",
+        "width": 960,
+        "height": 320,
+        "format": "webp",
+        "hasAlpha": false,
+        "bytes": 452752
+      },
+      "prompt": "Use case: lighting-weather. The input is the edit target. Carefully hand-repaint this exact original fine pixel-art game background. Change ONLY weather and lighting. STORMY RAINY NIGHT. Dark blue-black rainy sky with no moon or stars, distant misty silhouette of headland, golden lights reflected on rain-swept dark harbor. Distinct slanting rain outside and tiny droplets trailing on the windowpanes. Soft blue reflections, existing brass desk lamp switched on, illuminating the miniature and blueprint with warm golden light. Keep legible. Preserve EXACT camera framing and original extreme panoramic 3:1 aspect ratio (2172x724). Keep all geometric shapes, dimensions and positions fixed. Full-bleed edge-to-edge. Preserve left cabinet, books, plans, ivy, blank plaster wall and beams, right multi-pane window, boats, lighthouse, coastal village, entire wooden desk, stool, small manor model, blue architectural drawing, mallet, triangular set square and brass lamp, all at the same coordinates and same sizes. Keep the room dry. Outside weather strictly limited to the window. Express lighting through localized changes in highlights and shadows and re-pixel the sky and water with crisp pixel clusters. Avoid flat color filter, soft focus or painterly effects. No new furniture. No text, no labels, no UI, no characters, no border, no collage.",
+      "editTarget": "assets/source/art/managers/backgrounds/construction.png",
+      "evidence": {
+        "cropSha256": "e2b005af4007ccc035c9c085c1b62d630ab0968882ba7395b6a0356686aa9005",
+        "zoomSha256": "ccb1f8683df203296a786508b041b441f16e85d2222a593fc8045550873a47d6"
+      },
+      "staticAssessment": "通过原稿和发布图静态审阅。斜雨和港镇灯火倒影并存，室内无雨。"
+    }
+  ]
+}

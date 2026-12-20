@@ -513,6 +513,7 @@ function managerRecord(world, merchant, seed, revenue, dailyCap, convert) {
   object(roles, 'managers.roles');
   const addedIds = [
     ...(!Object.hasOwn(world, 'orders') && !Object.hasOwn(roles, 'orders') ? ['orders'] : []),
+    ...(!Object.hasOwn(roles, 'construction') ? ['construction'] : []),
     ...(!Object.hasOwn(roles, 'robot') ? ['robot'] : []),
   ];
   const existingIds = managerIds.filter((id) => !addedIds.includes(id));
@@ -545,7 +546,8 @@ function managerRecord(world, merchant, seed, revenue, dailyCap, convert) {
   }));
   const hasWishes = Object.values(savedRoles).some(({ wants }) => wants.length > 0);
   // An imported save can carry today's wishes for the original roles before the added roles draw theirs.
-  const allOriginalWishes = managerIds.every((id) => id === 'orders' || id === 'robot' || savedRoles[id].wants.length > 0);
+  const allOriginalWishes = managerIds.every((id) =>
+    id === 'orders' || id === 'construction' || id === 'robot' || savedRoles[id].wants.length > 0);
   valid(!hasWishes || allOriginalWishes && day !== null && seed !== null &&
     Object.keys(merchant.produced).length > managerWishUnlockCount, 'managers.wants');
   return { day, spent: savedSpent, affinitySpent, roles: savedRoles };

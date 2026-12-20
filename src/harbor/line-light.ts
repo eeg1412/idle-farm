@@ -1,5 +1,6 @@
 import * as T from 'three'
-import { Kit } from './bricks'
+import { brickPlastic, Kit } from './bricks'
+import { localRadiance } from './local-radiance'
 import { addWorkHalo, markWorkLens, setHaloPower } from './lamp-halo'
 import { gardenLayouts, hoodRadius, hoodRise, lampDepth, lampVisibility, registerLamp, secondBayShadow } from './lamp-shadows'
 import { type Line, ink, oak, wood, gold } from './line-parts'
@@ -20,9 +21,11 @@ export type LampView = 'map' | 'preview' | 'card'
 
 // Keep the work lamp and its shadows on the inset. Both previewLamp and
 // Buffers copy the shader hook, so their copies still follow lightLines.
-const daylightSignFace = new T.MeshStandardMaterial({ roughness: .285, metalness: .025 })
-const signFace = daylightSignFace.clone()
-signFace.onBeforeCompile = shader => {
+const daylightSignFace = brickPlastic()
+const signFace = brickPlastic()
+const paintSign = signFace.onBeforeCompile
+signFace.onBeforeCompile = function(shader,renderer) {
+  paintSign.call(this,shader,renderer)
   shader.uniforms.signPower = strength
   shader.vertexShader = 'varying vec3 vSignLocal;\n' + shader.vertexShader.replace('#include <begin_vertex>', `
     #include <begin_vertex>
@@ -109,6 +112,7 @@ export function illuminate(material:T.Material, preview?:T.Vector4) {
       varying vec3 vWorkLight;
       uniform float workPower;
       ${lampVisibility}
+      ${localRadiance}
       vec3 workRadiance(vec3 toLamp, vec3 n, vec3 albedo, float turn, float slot) {
         float d2 = max(dot(toLamp,toLamp),.01);
         vec3 L = toLamp * inversesqrt(d2);
@@ -116,12 +120,8 @@ export function illuminate(material:T.Material, preview?:T.Vector4) {
         if (facing <= 0. || d2 >= 26.) return vec3(0.);
         float visible = workVisibility(toLamp,n,turn,slot);
         float down = smoothstep(-.26,.56,dot(L,viewMatrix[1].xyz));
-        float falloff = (1.-smoothstep(11.,26.,d2))/(1.+.34*d2);
-        vec3 halfDir = normalize(L + vec3(0.,0.,1.001));
-        float lampGlint = pow(max(0.,dot(n,halfDir)),28.);
-        vec3 paint = albedo * 1.34 + vec3(.045 + .16 * lampGlint);
-        return visible * workPower * falloff * (.22+.78*down)
-          * facing * vec3(1.,.56,.205) * paint;
+        return lampRadiance(n,L,albedo,vec3(1.,.56,.205),workPower*(.22+.78*down),
+                            facing,visible,lampFalloff(d2,26.,0.));
       }
     ` + shader.fragmentShader.replace('#include <opaque_fragment>',`
       if (workPower > 0.) {

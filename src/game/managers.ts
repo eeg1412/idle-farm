@@ -5,6 +5,7 @@ import { recordAchievementStat, recordDailyEvent } from './daily-task-pool.ts';
 import {
   managerAffinityLevel, managerAffinityThreshold, managerOrderDecayFloor, managerPassiveLevel, managerRewardLevelCap,
 } from './manager-affinity.ts';
+import { managerDefaultGenders, managerIds } from './manager-roster.ts';
 import { marketUnitPrice, validCalendarDay } from './market.ts';
 import { orderItemTags, recordOrderAcquisition } from './orders.ts';
 import { availableToProduce, settleProduction } from './world.ts';
@@ -13,23 +14,8 @@ export {
   managerAffinityLevel, managerAffinityThreshold, managerAffinityThresholds, managerPassiveLevel, managerRewardLevelCap,
 } from './manager-affinity.ts';
 
-export const managerIds = Object.freeze(['tasks', 'estate', 'livestock', 'field', 'mine', 'fish',
-  'processing', 'refining', 'warehouse', 'research', 'merchant', 'orders', 'robot']);
-export const managerDefaultGenders = Object.freeze({
-  tasks: 'female',
-  estate: 'male',
-  livestock: 'female',
-  field: 'male',
-  mine: 'female',
-  fish: 'male',
-  processing: 'female',
-  refining: 'male',
-  warehouse: 'female',
-  research: 'male',
-  merchant: 'female',
-  orders: 'male',
-  robot: 'female',
-});
+export { managerDefaultGenders, managerIds };
+
 export const managerDailyCap = 30_000n;
 export const managerWishUnlockCount = 10;
 const affinityUnitCosts = [100n, 100n, 100n, 1_000n, 10_000n, 100_000n,

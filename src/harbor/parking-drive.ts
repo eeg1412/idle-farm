@@ -5,7 +5,7 @@ import { apron, bayOffset, curbEnd, curbStart, parkedZ, parkingHeight, type Park
 import { crossings, period, portalX, portalZ, trips } from './traffic-network.ts'
 
 type Point = {x:number,z:number}
-type Pose = Point & {y:number,yaw:number,distance:number}
+type Pose = Point & {y:number,yaw:number,distance:number,speed:number}
 type Drive = {duration:number,sample(age:number):Pose,boundaries?:readonly number[]}
 const radius=2.4, cruise=11
 
@@ -66,7 +66,7 @@ function routes(street:Point,horizontal:boolean){
 // spaced corners the entire short straight is used to change speed.
 function journey(park:Point,street:Point,path:Point[],outbound:boolean,height:(p:Pose)=>number):Drive{
   const legs:{end:number,run:(t:number)=>void}[]=[]
-  const pose:Pose={x:0,z:0,y:.025,yaw:0,distance:0}
+  const pose:Pose={x:0,z:0,y:.025,yaw:0,distance:0,speed:0}
   let duration=0,distance=0
   function motion(points:Point[],reverse:boolean){
     let {x,z}=points[0]
@@ -82,6 +82,8 @@ function journey(park:Point,street:Point,path:Point[],outbound:boolean,height:(p
         pose.z=startZ+dz*d
         pose.yaw=yaw
         pose.distance=base+sign*d
+        // Reversing changes wheel direction, not the speed of the shadow.
+        pose.speed=Math.max(0,from+(to-from)*t/dt)
       }})
       x+=dx*length
       z+=dz*length
@@ -108,6 +110,7 @@ function journey(park:Point,street:Point,path:Point[],outbound:boolean,height:(p
         pose.z=cz+radius*(dz*s-nz*c)
         pose.yaw=Math.atan2(-sign*(dz*c+nz*s),sign*(dx*c+nx*s))
         pose.distance=base+sign*t*target
+        pose.speed=target
       }})
       x=p.x+nx*radius
       z=p.z+nz*radius
@@ -177,7 +180,7 @@ function index(spans:Span[]){
 let timetable:Index|undefined
 function scheduledTraffic(){
   if(!timetable){
-    const pose:Pose={x:0,z:0,y:.025,yaw:0,distance:0}
+    const pose:Pose={x:0,z:0,y:.025,yaw:0,distance:0,speed:0}
     timetable=index(trips.flatMap(({route,at})=>footprint({
       duration:route.duration,sample(t){route.sample(t,pose);return pose}
     },at-route.center)))

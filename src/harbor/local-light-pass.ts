@@ -1,8 +1,24 @@
 import * as T from 'three'
+import {localRadiance} from './local-radiance.ts'
+
+// Follow the actor's hierarchy without adding an unshadowed scene light.
+export class LocalEmitter extends T.Object3D {
+ readonly color:T.Color
+ intensity:number
+ distance:number
+ decay:number
+ constructor(hex:number,intensity:number,distance:number,decay:number){
+  super()
+  this.color=new T.Color(hex)
+  this.intensity=intensity
+  this.distance=distance
+  this.decay=decay
+ }
+}
 
 // Both the padded backdrop and the final frame use normalized texture
 // coordinates, with a negative Z span (larger depth is farther from the eye).
-export const localOcclusion=`
+const localOcclusion=`
 float lampVisibility(highp sampler2D depths, vec3 receiver, vec3 source, vec3 span, vec4 bounds, float radius){
  vec3 ray=source-receiver;
  vec2 size=vec2(textureSize(depths,0));
@@ -44,11 +60,18 @@ float lampVisibility(highp sampler2D depths, vec3 receiver, vec3 source, vec3 sp
 const lightFragment=`
 uniform highp sampler2D depthMap;
 uniform sampler2D colorMap;
+uniform bool hasBackdrop;
+uniform highp sampler2D backdropDepth;
+uniform sampler2D backdropColor;
+uniform vec4 backdropRect;
+uniform float backdropShift;
 uniform vec4 region;
 uniform vec3 span;
 varying vec4 lamp;
 varying float power;
+varying vec4 tintDecay;
 ${localOcclusion}
+${localRadiance}
 // Choose a one-sided slope on the same surface at silhouettes. The far
 // plane doubles as the invalid neighbour outside the image.
 float slope(vec2 uv, vec2 stepUV, float depth){
@@ -68,22 +91,27 @@ void main(){
  if(z>=1.)discard;
  vec3 receiver=vec3(uv,z);
  vec3 delta=vec3(planar,(lamp.z-z)*span.z);
- float d=length(delta);
- if(d>=lamp.w||d<.001)discard;
+ float d2=dot(delta,delta);
+ if(d2>=lamp.w*lamp.w||d2<.000001)discard;
  vec2 gradient=vec2(slope(uv,vec2(pixel.x,0.),z),slope(uv,vec2(0.,pixel.y),z))*span.z/(pixel*span.xy);
  vec3 normal=normalize(vec3(-gradient,1.));
- vec3 L=delta/d;
+ vec3 L=delta*inversesqrt(d2);
  float diffuse=dot(normal,L);
  if(diffuse<=0.)discard;
  float visible=lampVisibility(depthMap,receiver,lamp.xyz,span,region,lamp.w);
  if(visible<=0.)discard;
- vec3 halfDir=L+vec3(0.,0.,1.);
- float spec=pow(max(0.,dot(normal,halfDir)/max(.0001,length(halfDir))),24.);
- float q=d/lamp.w;
- float falloff=(1.-q*q)*(1.-q*q)/(1.+2.*q*q);
- vec3 base=textureLod(colorMap,uv,0.).rgb;
- vec3 paint=mix(base,sqrt(base),.8);
- vec3 energy=vec3(1.,.61,.24)*(paint*1.7+vec3(.17*spec))*(power*falloff*visible*diffuse);
+ float falloff=lampFalloff(d2,lamp.w*lamp.w,tintDecay.w);
+ // A stationary surface keeps its own paint when a car enters the frame.
+ // The live colour may also contain a halo, rain or translucent water.
+ vec2 backUV=backdropRect.xy+uv*backdropRect.zw;
+ bool cached=hasBackdrop && abs(textureLod(backdropDepth,backUV,0.).r+backdropShift-z)<.0000002;
+ vec3 base=cached?textureLod(backdropColor,backUV,0.).rgb:textureLod(colorMap,uv,0.).rgb;
+ bool pointSource=tintDecay.w>0.;
+ vec3 paint=mix(base,sqrt(base),pointSource ? .55 : .8);
+ // Portable sources are specified in point-light units. Keep the former
+ // Lambertian 1/pi conversion instead of applying the fixture gain twice.
+ if(pointSource)falloff/=1.7*3.14159265;
+ vec3 energy=lampRadiance(normal,L,paint,tintDecay.rgb,power,diffuse,visible,falloff);
  // WebGL decodes the sRGB capture on read. Compute a single light in
  // linear space, then express its display-space increment as a fraction
  // of the remaining headroom. Overlap is order independent and bounded.
@@ -104,11 +132,18 @@ function footprints(buffer:T.InstancedInterleavedBuffer){
  g.setIndex([0,1,2,0,2,3,0,3,4,0,4,5,0,5,6,0,6,7])
  g.setAttribute('source',new T.InterleavedBufferAttribute(buffer,4,0))
  g.setAttribute('strength',new T.InterleavedBufferAttribute(buffer,1,4))
+ g.setAttribute('colorDecay',new T.InterleavedBufferAttribute(buffer,4,5))
  return g
 }
 
+const stride=9
+const gainBlend={
+ depthTest:false,depthWrite:false,transparent:true,
+ blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcColorFactor,
+ blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor
+} as const
 function makeBuffer(capacity:number){
- return new T.InstancedInterleavedBuffer(new Float32Array(capacity*5),5).setUsage(T.DynamicDrawUsage)
+ return new T.InstancedInterleavedBuffer(new Float32Array(capacity*stride),stride).setUsage(T.DynamicDrawUsage)
 }
 
 export class LocalLightPass {
@@ -119,6 +154,9 @@ export class LocalLightPass {
  private position=new T.Vector3()
  private uniforms={
   colorMap:{value:null as T.Texture|null},depthMap:{value:null as T.DepthTexture|null},
+  hasBackdrop:{value:false},backdropColor:{value:null as T.Texture|null},
+  backdropDepth:{value:null as T.DepthTexture|null},backdropRect:{value:new T.Vector4()},
+  backdropShift:{value:0},
   region:{value:new T.Vector4(0,0,1,1)},depthOffset:{value:0},
   span:{value:new T.Vector3()}
  }
@@ -136,31 +174,41 @@ export class LocalLightPass {
    }`
  }))
  private count=0
+ private gains=new T.Mesh(this.base.geometry,new T.ShaderMaterial({
+  ...gainBlend,uniforms:{mask:{value:null as T.Texture|null}},
+  vertexShader:this.base.material.vertexShader,
+  fragmentShader:`
+   varying vec2 st;
+   uniform sampler2D mask;
+   void main(){gl_FragColor=vec4(texture2D(mask,st).rgb,0.);}`
+ }))
  private buffer=makeBuffer(64)
  private pending=new Float32Array(this.buffer.array.length)
  private lamps=new T.Mesh(footprints(this.buffer),new T.ShaderMaterial({
-  uniforms:this.uniforms,depthTest:false,depthWrite:false,transparent:true,
-  blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcColorFactor,
-  blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor,
+  uniforms:this.uniforms,...gainBlend,
   vertexShader:`
    attribute vec4 source;
    attribute float strength;
+   attribute vec4 colorDecay;
    uniform vec3 span;
    uniform vec4 region;
    uniform float depthOffset;
    varying vec4 lamp;
    varying float power;
+   varying vec4 tintDecay;
    void main(){
     lamp=vec4(region.xy+source.xy*region.zw,source.z-depthOffset,source.w);
     power=strength;
+    tintDecay=colorDecay;
     vec2 screenUV=source.xy+position.xy*source.w/(span.xy*region.zw);
     gl_Position=vec4(2.*screenUV-1.,0.,1.);
    }`,
   fragmentShader:lightFragment
  }))
  constructor(){
-  this.base.frustumCulled=this.lamps.frustumCulled=false
-  this.scene.add(this.base,this.lamps)
+  this.gains.visible=false
+  this.gains.frustumCulled=this.base.frustumCulled=this.lamps.frustumCulled=false
+  this.scene.add(this.base,this.lamps,this.gains)
  }
  prepare(r:T.WebGLRenderer){
   r.compile(this.scene,this.camera)
@@ -172,7 +220,12 @@ export class LocalLightPass {
   const inv=camera.projectionMatrixInverse.elements
   this.uniforms.span.value.set(2*inv[0],2*inv[5],2*inv[10])
  }
- add(x:number,y:number,z:number,radius:number,power:number){
+ addEmitter(light:LocalEmitter){
+  if(!light.visible||light.intensity<=0||light.distance<=0)return
+  const p=light.getWorldPosition(this.position)
+  this.add(p.x,p.y,p.z,light.distance,light.intensity,light.color,light.decay)
+ }
+ add(x:number,y:number,z:number,radius:number,power:number,color?:T.Color,decay=0){
   if(radius<=0||power<=0)return
   const p=this.position.set(x,y,z).applyMatrix4(this.projection).multiplyScalar(.5).addScalar(.5)
   const s=this.uniforms.span.value
@@ -195,10 +248,14 @@ export class LocalLightPass {
    this.lamps.geometry.dispose()
    this.lamps.geometry=footprints(next)
   }
-  const i=this.count++*5,data=this.pending
+  const i=this.count++*stride,data=this.pending
   p.toArray(data,i)
   data[i+3]=radius
   data[i+4]=power
+  data[i+5]=color?.r??1
+  data[i+6]=color?.g??.61
+  data[i+7]=color?.b??.24
+  data[i+8]=decay
  }
  // Only commit after the capture succeeds. A skipped render may have
  // gathered completely different lights, even in slots now inactive.
@@ -210,17 +267,18 @@ export class LocalLightPass {
    buffer.needsUpdate=true
    return
   }
-  const end=this.count*5
+  const end=this.count*stride
   let start=-1,changed=false
-  for(let i=0;i<end;i+=5){
-   if(data[i]===pending[i]&&data[i+1]===pending[i+1]&&data[i+2]===pending[i+2]&&
-      data[i+3]===pending[i+3]&&data[i+4]===pending[i+4]){
+  for(let i=0;i<end;i+=stride){
+   let j=i
+   while(j<i+stride&&data[j]===pending[j])j++
+   if(j===i+stride){
     if(start>=0){buffer.addUpdateRange(start,i-start);start=-1}
     continue
    }
    if(start<0)start=i
    changed=true
-   for(let j=i;j<i+5;j++)data[j]=pending[j]
+   for(;j<i+stride;j++)data[j]=pending[j]
   }
   if(start>=0)buffer.addUpdateRange(start,end-start)
   if(changed)buffer.needsUpdate=true
@@ -273,6 +331,8 @@ export class LocalLightPass {
    r.shadowMap.needsUpdate=false
    this.base.visible=false
    this.scene.background=this.black
+   u.hasBackdrop.value=false
+   u.backdropColor.value=u.backdropDepth.value=null
    u.region.value.copy(rect)
    u.depthOffset.value=shift
    u.span.value.x/=rect.z
@@ -291,6 +351,22 @@ export class LocalLightPass {
    r.setRenderTarget(null)
   }
  }
+ // Screen-blend after all transparent draws, just like the live light draw.
+ overlay(r:T.WebGLRenderer,mask:T.Texture){
+  const auto=r.autoClear,uniform=this.gains.material.uniforms.mask
+  try{
+   this.base.visible=this.lamps.visible=false
+   uniform.value=mask
+   this.gains.visible=true
+   r.autoClear=false
+   r.render(this.scene,this.camera)
+  }finally{
+   this.base.visible=this.lamps.visible=true
+   this.gains.visible=false
+   uniform.value=null
+   r.autoClear=auto
+  }
+ }
  // Keep the capture between night views, even on a pan across an empty
  // stretch. Return its multisample storage once the lamps turn off.
  releaseTarget(){
@@ -302,6 +378,7 @@ export class LocalLightPass {
   this.target?.dispose()
   this.target=undefined
   this.uniforms.colorMap.value=this.uniforms.depthMap.value=null
+  this.uniforms.backdropColor.value=this.uniforms.backdropDepth.value=null
  }
  private width=0
  private height=0
@@ -336,7 +413,7 @@ export class LocalLightPass {
    samples=0
   }
  }
- render(r:T.WebGLRenderer,draw:()=>void){
+ render(r:T.WebGLRenderer,draw:()=>void,source?:T.WebGLRenderTarget,rect?:T.Vector4,shift=0){
   if(!this.count||r.getRenderTarget()!==null)return draw()
   this.allocate(r)
   if(!this.target)return draw()
@@ -345,6 +422,11 @@ export class LocalLightPass {
   this.uniforms.depthOffset.value=0
   this.uniforms.colorMap.value=this.target.texture
   this.uniforms.depthMap.value=this.target.depthTexture
+  this.uniforms.hasBackdrop.value=!!source
+  this.uniforms.backdropColor.value=source?.texture??null
+  this.uniforms.backdropDepth.value=source?.depthTexture??null
+  if(rect)this.uniforms.backdropRect.value.copy(rect)
+  this.uniforms.backdropShift.value=shift
   try{
    r.setRenderTarget(this.target)
    draw()
@@ -360,6 +442,7 @@ export class LocalLightPass {
   this.count=0
   this.base.geometry.dispose()
   this.base.material.dispose()
+  this.gains.material.dispose()
   this.lamps.geometry.dispose()
   this.lamps.material.dispose()
  }

@@ -36,6 +36,8 @@ import { startPwaUpdates } from './platform/pwa-update.ts';
 import { createSaveTransfer, saveFormatMessage, saveTransferError } from './platform/save-transfer.ts';
 import { compact } from './view/numbers.ts';
 import { createGameView } from './view/canvas-ui.ts';
+import { expeditionRewards, orderRewards, settlementRewards } from './view/reward-sources.ts';
+import type { RewardBatch } from './view/reward-notice.ts';
 import { capsuleDuration } from './view/production-pages.ts';
 import { onAssetLoadFailure } from './view/asset-url.ts';
 import { createFarmAudio } from './platform/farm-audio.ts';
@@ -89,7 +91,7 @@ let settleWatch: { epoch: number, dueMs: number, day: string } | undefined;
 // A boundary found unsettled rewards while a save could not be queued; later paints retry.
 let settlePending = false;
 // The epoch and revision an instant save was already queued for: at most one per revision.
-let settleSavedFor: { epoch: number, revision: unknown } | undefined;
+let settleSavedFor: { epoch: number, revision: unknown, pending: boolean } | undefined;
 const audio = createFarmAudio();
 const saveQueue = createSaveQueue();
 const { enqueue } = saveQueue;
@@ -265,8 +267,12 @@ function settleInstantly(display) {
   // Settlement and this check share one condition, so a committed save clears it. Should it stay true,
   // the same revision never queues a second instant save; the autosave and later boundaries still run.
   if (settleSavedFor?.epoch === worldEpoch && settleSavedFor.revision === display.revision) return;
-  settleSavedFor = { epoch: worldEpoch, revision: display.revision };
-  enqueueCurrent(saveForeground);
+  const request = { epoch: worldEpoch, revision: display.revision, pending: true };
+  settleSavedFor = request;
+  // Keep the gate through the committed paint, until saveForeground has handed off its toast.
+  // Release this request even if the queue skips it after a session change.
+  const finish = () => { request.pending = false; };
+  enqueueCurrent(saveForeground).then(finish, finish);
 }
 function resize() {
   viewportResizePending = false;
@@ -422,32 +428,20 @@ function completedGuide(before, after) {
   return guideActive(before) && !guideActive(after);
 }
 
-// Rewards travel as icon + amount items; the view draws each group's items after its label.
-function rewardItems(entries) {
-  return entries.filter(([, value]) => value > 0n).map(([icon, value]) => ({ icon, value }));
-}
-
-function taskRewardItems(rewards) {
-  return rewardItems([['coin', rewards?.coins], ['research-point', rewards?.researchPoints],
-    ['research-point-basic', rewards?.basicResearchPoints], ['time-capsule', rewards?.capsules]]);
-}
-
-// Joins toast parts with 「 · 」; every reward group from every part follows the joined text in order.
 function joinToast(...parts) {
-  const structured = parts.filter((part) => part && typeof part === 'object');
   const text = parts.map((part) => part && typeof part === 'object' ? part.text : part).filter(Boolean).join(' · ');
-  return structured.length ? { text, rewards: structured.flatMap((part) => part.rewards) } : text;
+  const groups: RewardBatch[] = parts.filter((part) => part?.rewards).map((part) => part.rewards);
+  if (!groups.length) return text;
+  return { text, rewards: {
+    sources: groups.flatMap((group) => group.sources),
+    items: groups.flatMap((group) => group.items),
+  } };
 }
 
 function progressToast(before, after, rewards, daily) {
   const text = completedGuide(before, after) ? t(dailyTasksToast) : '';
-  const groups = [];
-  for (const [key, group] of [['boot.toast.taskRewards', rewards.task], ['boot.toast.dailyRewards', daily],
-    ['boot.toast.achievementRewards', rewards.achievement]]) {
-    const items = taskRewardItems(group);
-    if (items.length) groups.push({ label: t(key), items });
-  }
-  return groups.length ? { text, rewards: groups } : text;
+  const batch = settlementRewards(rewards, daily);
+  return batch.items.length ? { text, rewards: batch } : text;
 }
 
 function showOffline() {
@@ -643,9 +637,7 @@ function feedback(name, args, revenueBefore, after, actionResult, researchBefore
   if (name === 'restockMerchant') return { sound: 'success' };
   if (name === 'startExpedition') return { sound: 'success' };
   if (name === 'claimExpedition' || name === 'rushExpedition') {
-    const { coinReward, researchReward, capsuleReward } = actionResult;
-    const items = rewardItems([['coin', coinReward], ['research-point-basic', researchReward], ['time-capsule', capsuleReward]]);
-    return { toast: { rewards: [{ label: t('merchant.expedition.rewards'), items }] }, sound: 'success' };
+    return { toast: { rewards: expeditionRewards(actionResult) }, sound: 'success' };
   }
   if (name === 'upgradeTech') return { toast: t('boot.toast.techUpgraded'), sound: 'success' };
   if (name === 'sellFarm') return { toast: t('boot.toast.newRun'), sound: 'prestige' };
@@ -653,13 +645,9 @@ function feedback(name, args, revenueBefore, after, actionResult, researchBefore
     return { float: t('boot.toast.coinsGained', { amount: compact(after.stats.revenue - revenueBefore) }), sound: 'sell' };
   }
   if (name === 'deliverOrder' || name === 'deliverOfferedOrder') {
-    const items = rewardItems([['coin', after.stats.revenue - revenueBefore],
-      ['research-point-basic', after.basicResearchPoints - researchBefore],
-      ['decoration-shell', after.decorationShells - shellsBefore],
-      ['time-capsule', (after.capsules ?? 0n) - capsulesBefore]]);
-    const delivered = t('boot.toast.delivered');
-    return { toast: items.length ? { text: delivered, rewards: [{ label: t('boot.toast.orderRewards'), items }] } : delivered,
-      sound: 'sell' };
+    const rewards = orderRewards(args[0], after.stats.revenue - revenueBefore, after.basicResearchPoints - researchBefore,
+      after.decorationShells - shellsBefore, (after.capsules ?? 0n) - capsulesBefore);
+    return { toast: rewards.items.length ? { rewards } : t('boot.toast.delivered'), sound: 'sell' };
   }
   if (name === 'placeBrick' || name === 'placeDecoration') return { sound: 'success' };
   if (name === 'buyFacility') return { toast: t('boot.toast.buyFacility.' + args[0]), sound: 'success' };
@@ -861,6 +849,10 @@ function clearSave() {
 }
 
 const saveManagement = {
+  rewardSettlementPending: () => !!world && (
+    (settleWatch?.epoch === worldEpoch && settlePending) ||
+    (settleSavedFor?.epoch === worldEpoch && settleSavedFor.pending)
+  ),
   version: transfer.version, environment: transfer.environment, retryInitialization,
   exportSave, inspectSave: transfer.inspectSave, importSave, clearSave,
   captureImport: transfer.captureImport, readImportFile: transfer.readImportFile, readClipboard: transfer.readClipboard,

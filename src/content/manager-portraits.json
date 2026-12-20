@@ -191,6 +191,22 @@
       "inkRight": 350
     }
   },
+  "construction": {
+    "female": {
+      "width": 505,
+      "height": 289,
+      "faceX": 254,
+      "inkLeft": 15,
+      "inkRight": 498
+    },
+    "male": {
+      "width": 502,
+      "height": 289,
+      "faceX": 218,
+      "inkLeft": 53,
+      "inkRight": 476
+    }
+  },
   "robot": {
     "female": {
       "width": 460,

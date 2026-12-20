@@ -1,5 +1,4 @@
 import * as T from 'three'
-import { farmDecorKind } from '../game/harbor.ts'
 import { CanvasSource, Texture } from '../gl-ui/index.ts'
 import { decorationModel, type DecorationChoice } from './decorations'
 import { waterUniforms } from './water'
@@ -59,12 +58,10 @@ export function decorationCards(currentRenderer:()=>T.WebGLRenderer) {
       renderer.autoClear=true
       renderer.setRenderTarget(target)
       renderer.setClearColor(0,0)
-      // A variety always gets the same still, even after eviction and a
-      // change of map weather. Keep the transparent water and its highlights.
-      if(farmDecorKind(kind)){
-        seconds.value=night.value=rain.value=0
-        distant.value=false
-      }
+      // Every still uses the same clear daylight and near water detail,
+      // including fountains and park ponds after eviction from the cache.
+      seconds.value=night.value=rain.value=0
+      distant.value=false
       renderer.render(stage,camera)
       renderer.readRenderTargetPixels(target,0,0,width,height,pixels)
       const source=new CanvasSource({width,height,resolution:1,transparent:true,scaleMode:'linear'})

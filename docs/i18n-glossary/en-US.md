@@ -81,6 +81,8 @@
 | 伊珞 | Ilo | 游戏角色 | 自拟 |
 | 茜梨 | Ceri | 游戏角色 | 自拟 |
 | 奥林 | Orin | 游戏角色 | 自拟 |
+| 妮娅 | Nia | 游戏角色 | 自拟 |
+| 赫曼 | Hermann | 游戏角色 | 自拟 |
 | 赛琳 | Celine | 游戏角色 | 自拟 |
 | 洛缇 | Loti | 游戏角色 | 自拟 |
 | 老黄 | Old Yellow | 牲畜昵称 | 自拟（沿用英语台词） |
@@ -97,6 +99,7 @@
 | 仓库管理员 | Warehouse Manager | 游戏角色 | 自拟 |
 | 研发管理员 | Research Manager | 游戏角色 | 自拟 |
 | 订单管理员 | Order Manager | 游戏角色 | 自拟 |
+| 建造管理员 | Construction Manager | 游戏角色 | 自拟 |
 
 ## 原料与养殖对象
 
