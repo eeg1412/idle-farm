@@ -1,0 +1,2923 @@
+import * as T from 'three'
+import { brickPlastic, Kit, release, studLighting, studTint } from '../bricks'
+import { daylightHighlights } from '../sun-response'
+import { bush, flower } from '../gardens'
+import { parkTree } from '../park-trees'
+import {
+  defaultDoorId,
+  defaultFloorId,
+  defaultWallId,
+  doorKeyOf,
+  type ExteriorWindowDef,
+  type HouseKind,
+  type HouseLayoutDef,
+  type RoomDef,
+} from '../../game/house-catalog.ts'
+import type { HouseInterior } from '../../game/house-interior.ts'
+
+export const cellSize = 2
+
+export function cellToWorld(layout: HouseLayoutDef, x: number, z: number): { wx: number; wz: number } {
+  return {
+    wx: (x + 0.5) * cellSize - layout.width,
+    wz: (z + 0.5) * cellSize - layout.depth,
+  }
+}
+
+export function worldToCell(layout: HouseLayoutDef, wx: number, wz: number): { x: number; z: number } {
+  return {
+    x: Math.floor((wx + layout.width) / cellSize),
+    z: Math.floor((wz + layout.depth) / cellSize),
+  }
+}
+
+export type WallMode = 'half' | 'full' | 'low'
+export type ExteriorWallSide = 'north' | 'south' | 'east' | 'west'
+
+export type HouseShell = {
+  root: T.Group
+  floorMeshes: T.Object3D[]
+  doorMeshes: T.Object3D[]
+  wallGroups: Record<ExteriorWallSide, { full: T.Group; low: T.Group }>
+  innerWalls: { full: T.Group; half: T.Group; low: T.Group }
+  windowPanes: T.Mesh[]
+  setCutaway: (hiddenSides: readonly ExteriorWallSide[], innerMode: WallMode) => void
+  setWindowTint: (color: number, emissive: number, intensity: number) => void
+  dispose: () => void
+}
+
+// Architectural dimensions in LEGO stud units (1 cell = 2×2 studs).
+const EXT_WALL_H = 4.4
+const EXT_LOW_H = 0.34
+const EXT_WALL_T = 0.56
+
+const IN_WALL_FULL_H = 4.2
+const IN_WALL_HALF_H = 1.35
+const IN_WALL_LOW_H = 0.32
+const IN_WALL_T = 0.24
+
+const WIN_BOTTOM = 1.15
+const WIN_TOP = 3.35
+const WIN_MARGIN = 0.18
+
+const EXT_DOOR_TOP = 3.45
+const IN_DOOR_TOP = 3.4
+
+// Architectural exterior & trim palette.
+const EXT_STUCCO = 0xf5ecd9
+const EXT_STUCCO_ALT = 0xefe3cb
+const EXT_CORNER_STONE = 0xe8dec9
+const EXT_TRIM = 0xfffaf0
+const EXT_CAP = 0xe9e1d2
+const EXT_CAP_DARK = 0xc9beac
+
+const PLINTH_DARK = 0x473325
+const PLINTH_STONE = 0xc9bfb0
+const PLINTH_QUOIN = 0xe3dac9
+const PLINTH_LIP = 0x5c4230
+const PORCH_STONE = 0xd9d1c2
+const PORCH_EDGE = 0xb5ab9a
+
+const DOOR_WOOD = 0x7c4526
+const DOOR_WOOD_LIGHT = 0x9c5e35
+const DOOR_WOOD_DARK = 0x592e17
+const DOOR_CASING = 0x8f5633
+const DOOR_THRESHOLD = 0xb98a54
+const BRASS = 0xe8b948
+
+const DOOR_FRENCH_WHITE = 0xfaf7f0
+const DOOR_FRENCH_CREAM = 0xede6d8
+const DOOR_FRENCH_MUNTIN = 0xffffff
+const DOOR_FRENCH_THRESHOLD = 0xe6dfd0
+const DOOR_FRENCH_HANDLE = 0xd6b45c
+
+const DOOR_FROST_FRAME = 0xb4bec9
+const DOOR_FROST_TRIM = 0xdce3ea
+const DOOR_FROST_DARK = 0x838e9b
+const DOOR_FROST_THRESHOLD = 0x9aa5b1
+const DOOR_FROST_HANDLE = 0xeaf0f6
+const DOOR_FROST_TINT = 0xc5dfee
+
+const DOOR_ARCH_CASING = 0x4b2d1d
+const DOOR_ARCH_PLANKS = [0x5e3924, 0x4f2f1d, 0x6b432b, 0x54321f]
+const DOOR_ARCH_THRESHOLD = 0x3e2416
+const DOOR_ARCH_IRON = 0x26292e
+const DOOR_ARCH_RIVET = 0x5d6470
+
+const DOOR_PALACE_LEAF = 0xfcf6e8
+const DOOR_PALACE_CASING = 0xf6eedc
+const DOOR_PALACE_GOLD = 0xd9b35e
+const DOOR_PALACE_GOLD_BRIGHT = 0xf1d37a
+const DOOR_PALACE_THRESHOLD = 0xd4ab52
+
+// Exterior-matched bespoke villa entrance door palettes.
+const ENT_VILLA_CREAM = 0xfffef4
+const ENT_VILLA_WALNUT = 0xa85528
+const ENT_VILLA_HONEY = 0xe39246
+const ENT_VILLA_CEDAR = 0x6d3320
+const ENT_VILLA_BRASS = 0xffcb45
+
+const ENT_LUX_MARBLE = 0xfffef7
+const ENT_LUX_STONE = 0xc9c1b2
+const ENT_LUX_GOLD = 0xf5be3b
+const ENT_LUX_MAHOGANY = 0x5e2c1c
+const ENT_LUX_MAHOGANY_DEEP = 0x451e12
+const ENT_LUX_LAMP = 0xfff0c2
+
+const ENT_PAL_MARBLE = 0xfffdf5
+const ENT_PAL_STONE = 0xd0c6b4
+const ENT_PAL_GOLD = 0xf6c13c
+const ENT_PAL_GOLD_DEEP = 0xd99b26
+const ENT_PAL_EBONY = 0x4a2216
+const ENT_PAL_EBONY_DEEP = 0x33150c
+const ENT_PAL_CRIMSON = 0x9e1f34
+
+// Outdoor garden & courtyard bespoke architectural palettes.
+const GARDEN_FENCE_WHITE = 0xfffaf0
+const GARDEN_FENCE_CAP = 0xede4d3
+const GARDEN_FENCE_WOOD = 0xba7a40
+const GARDEN_FENCE_POST_BASE = 0xd8d0c0
+const GARDEN_IRON = 0x24303e
+const GARDEN_MARBLE_WARM = 0xf3ead9
+const GARDEN_CARPET_CRIMSON = 0x9e1f34
+const GARDEN_CARPET_CRIMSON_DARK = 0x86182b
+const GARDEN_VERDIGRIS = 0x167c72
+const GARDEN_EMERALD = 0x249d8e
+const GARDEN_HEDGE_DARK = 0x1e6b47
+const GARDEN_HEDGE_MID = 0x2f8c49
+const GARDEN_HEDGE_BRIGHT = 0x4fb348
+const GARDEN_WATER_BLUE = 0x27b5e8
+const GARDEN_WATER_FOAM = 0xa6f4ff
+const GARDEN_LUX_ROSES = [0xd93848, 0xf47ca2, 0xffc940, 0xfff5dc]
+const GARDEN_PAL_ROSES = [0xd92b43, 0xffca3a, 0xfff8e6, 0xf47ca2]
+
+const WIN_WOOD = 0xf9f5eb
+const WIN_GOLD = 0xd9b35e
+const WIN_SILL = 0xf4ecdd
+const WIN_GLINT = 0xd8f1ff
+
+// Floor palettes.
+const OAK_BACK = 0x6b4125
+const OAK_TONES = [0xdba362, 0xcf9350, 0xe3b173, 0xc48543]
+
+const CERAMIC_GROUT = 0xc8c1b6
+const CERAMIC_TONES = [0xf9f5ec, 0xf2ece0, 0xfbf8f2, 0xeee7da]
+const CERAMIC_INLAY = 0xd7cdc0
+
+const HERRING_BACK = 0x56351f
+const HERRING_TONES = [0x9c663b, 0xb57c4a, 0x86542e, 0xc48c57]
+const HERRING_BORDER = 0x6f4324
+
+const MARBLE_GROUT = 0xa0a6ae
+const MARBLE_WHITE = [0xf6f5f1, 0xedece6]
+const MARBLE_WHITE_VEIN = 0xd6d9df
+const MARBLE_DARK = [0x353c46, 0x2c323b]
+const MARBLE_DARK_VEIN = 0x4c5460
+const MARBLE_GOLD_TRIM = 0xd9b25f
+
+const TERRAZZO_GROUT = 0xd4cab8
+const TERRAZZO_BASE = [0xeee6d8, 0xe9e0d0, 0xf2ebe0]
+const TERRAZZO_CHIPS = [0xc9694a, 0x6f997a, 0xdca64b, 0x65829b, 0x4b4e54, 0xd89c94]
+
+// Outdoor harbor-matched grass & garden walkway palettes.
+const GROUND_Y = -0.34
+const GROUND_BASE_GRASS = 0x93ca50
+const GROUND_LAWN_TONES = [0x93ca50, 0x89c84a, 0x94ce48, 0x83c349, 0x95cc4d]
+const WALKWAY_PEARL = [0xe2d7c6, 0xeadfcc, 0xe6d9c2, 0xede2ce]
+const WALKWAY_CURB = 0xd4cab8
+const PLANTER_WOOD = 0x98552a
+const PLANTER_TRIM = 0xc98142
+const PLANTER_SOIL = 0x6b3e24
+const PLANTER_LEAF = 0x3ea642
+const PLANTER_LEAF_DARK = 0x228445
+const PLANTER_BLOOMS = [0xffd128, 0xff659e, 0xed2533, 0xff8214, 0xbc74eb, 0xfffdf3]
+
+// World-aligned 1.0-pitch LEGO stud shader matching coast.ts parameters 1:1.
+// Uses worldNormal.y > 0.9 + worldPos.y bounds so narrow oak planks and
+// 45°-rotated herringbone strips render all 2×2 studs per cell cleanly.
+function createStudSurfaceMaterial(minY: number, maxY: number): T.MeshStandardMaterial {
+  const minLiteral = minY.toFixed(4)
+  const maxLiteral = maxY.toFixed(4)
+  const material = brickPlastic()
+  material.customProgramCacheKey = () => `interior-stud-surface:${minLiteral}:${maxLiteral}`
+  material.onBeforeCompile = s => {
+    daylightHighlights(s)
+    const varyings = 'varying vec2 grid; varying float facing; varying float studSurfaceY;\n'
+    s.vertexShader = varyings + s.vertexShader.replace('#include <project_vertex>', `
+      vec4 studLocalPos = vec4(transformed, 1.);
+      #ifdef USE_INSTANCING
+        studLocalPos = instanceMatrix * studLocalPos;
+      #endif
+      vec3 studWorldPos = (modelMatrix * studLocalPos).xyz;
+      grid = studWorldPos.xz;
+      studSurfaceY = studWorldPos.y;
+      vec3 studN = normal;
+      #ifdef USE_INSTANCING
+        mat3 studIM = mat3(instanceMatrix);
+        studN /= vec3(
+          max(1e-6, dot(studIM[0], studIM[0])),
+          max(1e-6, dot(studIM[1], studIM[1])),
+          max(1e-6, dot(studIM[2], studIM[2]))
+        );
+        studN = studIM * studN;
+      #endif
+      facing = normalize(mat3(modelMatrix) * studN).y;
+      #include <project_vertex>`)
+    s.fragmentShader = varyings + s.fragmentShader
+      .replace('#include <lights_pars_begin>', studLighting)
+      .replace('#include <color_fragment>', `
+      #include <color_fragment>
+      if (facing > .9 && studSurfaceY >= ${minLiteral} && studSurfaceY <= ${maxLiteral}) {
+        float aa = min(.2, .44 * length(fwidth(grid)));
+        vec2 tilt = .19 * vec2(viewMatrix[0].z, viewMatrix[2].z) / max(.2, viewMatrix[1].z);
+        vec2 shifted = grid + .5 * tilt;
+        vec2 q = fract(shifted) - .5 - .5 * tilt;
+        vec2 top = q + tilt;
+        float radius = length(top);
+        vec3 lightXZ = studSun();
+        // Settle the short cast shadow into a faint centred contact ring.
+        float studDistance = length(q + .117 * lightXZ.xy * lightXZ.z);
+        float shade = mix(.36, 1., lightXZ.z) * (1. - smoothstep(.30 - aa, .38 + aa, studDistance));
+        float edge = 1. - smoothstep(.275 - aa, .315 + aa, radius);
+        float side = 1. - smoothstep(.3 - aa, .314 + aa, length(q + .48 * tilt));
+        ${studTint}
+      }`)
+  }
+  return material
+}
+
+// Interior roof-occluded brick plastic material.
+// Attenuates sky hemisphere + IBL indirect light inside the house footprint
+// (|x| <= width + 0.08, |z| <= depth + 0.08) while preserving 100% of direct
+// sunlight through window cutouts and all player-placed PointLight fixtures.
+export function createInteriorBrickMaterial(
+  width: number,
+  depth: number,
+  ambientScale = 0.24,
+): T.MeshStandardMaterial {
+  const scaleLiteral = ambientScale.toFixed(4)
+  const innerX = (width + 0.04).toFixed(4)
+  const outerX = (width + 0.12).toFixed(4)
+  const innerZ = (depth + 0.04).toFixed(4)
+  const outerZ = (depth + 0.12).toFixed(4)
+  const material = brickPlastic()
+  material.customProgramCacheKey = () =>
+    `interior-roof-occlusion:${innerX}:${innerZ}:${scaleLiteral}`
+  material.onBeforeCompile = s => {
+    daylightHighlights(s)
+    const varyings = 'varying vec3 vInteriorWorldPos;\n'
+    s.vertexShader = varyings + s.vertexShader.replace(
+      '#include <project_vertex>',
+      `
+      vec4 intOccLocalPos = vec4(transformed, 1.0);
+      #ifdef USE_INSTANCING
+        intOccLocalPos = instanceMatrix * intOccLocalPos;
+      #endif
+      vInteriorWorldPos = (modelMatrix * intOccLocalPos).xyz;
+      #include <project_vertex>`,
+    )
+    s.fragmentShader = varyings + s.fragmentShader.replace(
+      '#include <lights_fragment_maps>',
+      `#include <lights_fragment_maps>
+      {
+        float inInteriorX = 1.0 - smoothstep(${innerX}, ${outerX}, abs(vInteriorWorldPos.x));
+        float inInteriorZ = 1.0 - smoothstep(${innerZ}, ${outerZ}, abs(vInteriorWorldPos.z));
+        float ambientFactor = mix(1.0, ${scaleLiteral}, inInteriorX * inInteriorZ);
+        #if defined( RE_IndirectDiffuse )
+          irradiance *= ambientFactor;
+          iblIrradiance *= ambientFactor;
+        #endif
+        #if defined( RE_IndirectSpecular )
+          radiance *= ambientFactor;
+        #endif
+      }`,
+    )
+  }
+  return material
+}
+
+function applyInstancedMaterial(root: T.Object3D, material: T.Material) {
+  root.traverse(node => {
+    if (node instanceof T.InstancedMesh) {
+      node.material = material
+    }
+  })
+}
+
+// Wall palettes.
+const CREAM_BASE = [0xf7efe0, 0xf3e9d7]
+const CREAM_OAK_TRIM = 0xc79258
+const CREAM_CROWN = 0xfffaf0
+const CREAM_CROWN_LIP = 0xe3d6be
+
+const SAGE_UPPER = 0xfaf6ec
+const SAGE_FIELD = 0x76967d
+const SAGE_RECESS = 0x628068
+const SAGE_PANEL = 0x8aa890
+const SAGE_WHITE = 0xfdfbf6
+
+const BRICK_MORTAR = 0xd4cdc2
+const BRICK_TONES = [0xb85a3e, 0xc76b48, 0xa54d35, 0xd17d56, 0x994732]
+const BRICK_BASEBOARD = 0x4b4440
+const BRICK_BEAM = 0x5b3f2e
+
+const STRIPE_BLUE = 0xb7d4e8
+const STRIPE_WHITE = 0xf8fafc
+const STRIPE_TRIM = 0xffffff
+
+const GOLD_IVORY = 0xfbf7ee
+const GOLD_BASEBOARD = 0xf4ede0
+const GOLD_TRIM = 0xd9b35e
+const GOLD_BRIGHT = 0xecd086
+
+function hash(a: number, b: number, c = 0): number {
+  let h = (Math.imul(a + 37, 374761393) + Math.imul(b + 17, 668265263) + Math.imul(c + 7, 1442695041)) | 0
+  h = Math.imul(h ^ (h >>> 13), 1274126177)
+  return (h ^ (h >>> 16)) >>> 0
+}
+
+function buildRoomGrid(layout: HouseLayoutDef): (RoomDef | null)[][] {
+  const grid: (RoomDef | null)[][] = Array.from({ length: layout.depth }, () =>
+    Array.from({ length: layout.width }, () => null),
+  )
+  for (const room of layout.rooms) {
+    for (let dz = 0; dz < room.d; dz++) {
+      const z = room.z + dz
+      if (z < 0 || z >= layout.depth) continue
+      for (let dx = 0; dx < room.w; dx++) {
+        const x = room.x + dx
+        if (x < 0 || x >= layout.width) continue
+        grid[z][x] = room
+      }
+    }
+  }
+  return grid
+}
+
+function roomStyle(interior: HouseInterior | undefined, roomId: string | undefined) {
+  const entry = roomId ? interior?.rooms?.[roomId] : undefined
+  return {
+    floor: entry?.floor ?? defaultFloorId,
+    wall: entry?.wall ?? defaultWallId,
+  }
+}
+
+function doorStyle(interior: HouseInterior | undefined, doorKey: string): string {
+  return interior?.doors?.[doorKey] ?? defaultDoorId
+}
+
+function doorPalette(style: string): {
+  casing: number
+  threshold: number
+  leaf: number
+  accent: number
+} {
+  switch (style) {
+    case 'whiteFrenchDoor':
+      return {
+        casing: DOOR_FRENCH_WHITE,
+        threshold: DOOR_FRENCH_THRESHOLD,
+        leaf: DOOR_FRENCH_WHITE,
+        accent: DOOR_FRENCH_HANDLE,
+      }
+    case 'frostedBathDoor':
+      return {
+        casing: DOOR_FROST_FRAME,
+        threshold: DOOR_FROST_THRESHOLD,
+        leaf: DOOR_FROST_TINT,
+        accent: DOOR_FROST_TRIM,
+      }
+    case 'archWoodDoor':
+      return {
+        casing: DOOR_ARCH_CASING,
+        threshold: DOOR_ARCH_THRESHOLD,
+        leaf: DOOR_ARCH_PLANKS[0],
+        accent: DOOR_ARCH_IRON,
+      }
+    case 'gildedPalaceDoor':
+      return {
+        casing: DOOR_PALACE_CASING,
+        threshold: DOOR_PALACE_THRESHOLD,
+        leaf: DOOR_PALACE_LEAF,
+        accent: DOOR_PALACE_GOLD,
+      }
+    default:
+      return {
+        casing: DOOR_CASING,
+        threshold: DOOR_THRESHOLD,
+        leaf: DOOR_WOOD_LIGHT,
+        accent: BRASS,
+      }
+  }
+}
+
+function doorBox(
+  k: Kit,
+  axis: 'x' | 'z',
+  u: number,
+  wallCenter: number,
+  nOffset: number,
+  y: number,
+  uLen: number,
+  h: number,
+  nThick: number,
+  color: number,
+  flat = false,
+) {
+  if (h <= 0.004 || uLen <= 0.004 || nThick <= 0.004) return
+  const n = wallCenter + nOffset
+  if (axis === 'x') {
+    if (flat) k.flat(u, y, n, uLen, h, nThick, color)
+    else k.box(u, y, n, uLen, h, nThick, color)
+  } else {
+    if (flat) k.flat(n, y, u, nThick, h, uLen, color)
+    else k.box(n, y, u, nThick, h, uLen, color)
+  }
+}
+
+function addDoorGlassPane(
+  axis: 'x' | 'z',
+  u: number,
+  wallCenter: number,
+  y0: number,
+  y1: number,
+  uLen: number,
+  thickness: number,
+  mat: T.MeshStandardMaterial,
+  paneGeos: T.BufferGeometry[],
+  targetPanes: T.Mesh[],
+  name: string,
+  trackAsWindow?: T.Mesh[],
+) {
+  const h = y1 - y0
+  if (h <= 0.02 || uLen <= 0.02) return
+  const geo =
+    axis === 'x'
+      ? new T.BoxGeometry(uLen, h, thickness)
+      : new T.BoxGeometry(thickness, h, uLen)
+  paneGeos.push(geo)
+  const mesh = new T.Mesh(geo, mat)
+  mesh.position.set(
+    axis === 'x' ? u : wallCenter,
+    (y0 + y1) / 2,
+    axis === 'x' ? wallCenter : u,
+  )
+  mesh.name = name
+  targetPanes.push(mesh)
+  if (trackAsWindow) trackAsWindow.push(mesh)
+}
+
+function addGildedReliefFrame(
+  k: Kit,
+  axis: 'x' | 'z',
+  uCenter: number,
+  wallCenter: number,
+  y0: number,
+  y1: number,
+  frameW: number,
+  baseThick: number,
+) {
+  const h = y1 - y0
+  if (h < 0.24 || frameW < 0.3) return
+  const bar = 0.055
+  const outerT = baseThick + 0.036
+  const rosetteT = baseThick + 0.056
+  // Outer champagne-gold rails & stiles (protruding symmetrically on both faces)
+  doorBox(k, axis, uCenter, wallCenter, 0, y0, frameW, bar, outerT, DOOR_PALACE_GOLD)
+  doorBox(k, axis, uCenter, wallCenter, 0, y1 - bar, frameW, bar, outerT, DOOR_PALACE_GOLD)
+  for (const s of [-1, 1]) {
+    const su = uCenter + s * (frameW / 2 - bar / 2)
+    doorBox(k, axis, su, wallCenter, 0, y0 + bar, bar, h - bar * 2, outerT, DOOR_PALACE_GOLD)
+    // Bright-gold corner rosettes
+    doorBox(k, axis, su, wallCenter, 0, y0 - 0.008, bar + 0.028, bar + 0.024, rosetteT, DOOR_PALACE_GOLD_BRIGHT)
+    doorBox(k, axis, su, wallCenter, 0, y1 - bar - 0.016, bar + 0.028, bar + 0.024, rosetteT, DOOR_PALACE_GOLD_BRIGHT)
+  }
+  // Inner subtle bright-gold bead frame if tall enough
+  if (h >= 0.62 && frameW >= 0.56) {
+    const inW = frameW - 0.22
+    const inBar = 0.032
+    const inT = baseThick + 0.028
+    doorBox(k, axis, uCenter, wallCenter, 0, y0 + 0.11, inW, inBar, inT, DOOR_PALACE_GOLD_BRIGHT)
+    doorBox(k, axis, uCenter, wallCenter, 0, y1 - 0.11 - inBar, inW, inBar, inT, DOOR_PALACE_GOLD_BRIGHT)
+    for (const s of [-1, 1]) {
+      doorBox(k, axis, uCenter + s * (inW / 2 - inBar / 2), wallCenter, 0, y0 + 0.11 + inBar, inBar, h - 0.22 - inBar * 2, inT, DOOR_PALACE_GOLD_BRIGHT)
+    }
+  }
+}
+
+function wallLowTint(style: string): number {
+  switch (style) {
+    case 'sageWainscot': return SAGE_FIELD
+    case 'brickLoft': return BRICK_TONES[0]
+    case 'blueStripe': return STRIPE_BLUE
+    case 'goldPanel': return GOLD_TRIM
+    default: return CREAM_OAK_TRIM
+  }
+}
+
+function wallCoreColor(style: string): number {
+  switch (style) {
+    case 'sageWainscot': return SAGE_UPPER
+    case 'brickLoft': return BRICK_MORTAR
+    case 'blueStripe': return STRIPE_WHITE
+    case 'goldPanel': return GOLD_IVORY
+    default: return CREAM_BASE[0]
+  }
+}
+
+// Add an axis-aligned panel on a wall face.
+// Axis 'x' means wall runs along X (normal along Z: nz = ±1).
+// Axis 'z' means wall runs along Z (normal along X: nx = ±1).
+function faceBox(
+  k: Kit,
+  axis: 'x' | 'z',
+  uCenter: number,
+  wallCenter: number,
+  normalSign: number,
+  faceOffset: number,
+  y: number,
+  uLen: number,
+  h: number,
+  thickness: number,
+  color: number,
+  flat = false,
+) {
+  if (h <= 0.008 || uLen <= 0.008) return
+  const nPos = wallCenter + normalSign * (faceOffset + thickness / 2)
+  if (axis === 'x') {
+    if (flat) k.flat(uCenter, y, nPos, uLen, h, thickness, color)
+    else k.box(uCenter, y, nPos, uLen, h, thickness, color)
+  } else {
+    if (flat) k.flat(nPos, y, uCenter, thickness, h, uLen, color)
+    else k.box(nPos, y, uCenter, thickness, h, uLen, color)
+  }
+}
+
+function clippedBox(
+  k: Kit,
+  axis: 'x' | 'z',
+  uCenter: number,
+  wallCenter: number,
+  normalSign: number,
+  faceOffset: number,
+  y0: number,
+  y1: number,
+  a: number,
+  b: number,
+  uLen: number,
+  thickness: number,
+  color: number,
+  flat = false,
+) {
+  const lo = Math.max(a, y0)
+  const hi = Math.min(b, y1)
+  if (hi - lo <= 0.012) return
+  faceBox(k, axis, uCenter, wallCenter, normalSign, faceOffset, lo, uLen, hi - lo, thickness, color, flat)
+}
+
+// Apply one of the 5 interior wall finishes onto a single wall face slice [y0..y1].
+function decorateWallFace(
+  k: Kit,
+  style: string,
+  axis: 'x' | 'z',
+  uCenter: number,
+  wallCenter: number,
+  normalSign: number,
+  faceOffset: number,
+  y0: number,
+  y1: number,
+  totalH: number,
+  cellIdx: number,
+  uSpan = cellSize,
+) {
+  const isFull = totalH >= 3.0
+  const isHalf = totalH > 0.5 && totalH < 3.0
+  const crownBase = totalH - 0.24
+
+  if (style === 'sageWainscot') {
+    const railY = isHalf ? 1.18 : 1.42
+    // Lower sage field & upper warm white wall
+    clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset, y0, y1, 0, railY, uSpan, 0.024, SAGE_FIELD, true)
+    clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset, y0, y1, railY, totalH, uSpan, 0.024, SAGE_UPPER, true)
+    // Two raised wainscot panels per 2-unit bay
+    const panelCount = Math.max(1, Math.round(uSpan))
+    const panelStep = uSpan / panelCount
+    for (let i = 0; i < panelCount; i++) {
+      const pu = uCenter - uSpan / 2 + (i + 0.5) * panelStep
+      const pTop = isHalf ? 1.08 : 1.3
+      clippedBox(k, axis, pu, wallCenter, normalSign, faceOffset + 0.018, y0, y1, 0.36, pTop, panelStep - 0.2, 0.02, SAGE_RECESS, true)
+      clippedBox(k, axis, pu, wallCenter, normalSign, faceOffset + 0.03, y0, y1, 0.43, pTop - 0.07, panelStep - 0.34, 0.026, SAGE_PANEL)
+    }
+    // Chair rail & white baseboard & crown
+    clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset + 0.018, y0, y1, railY - 0.02, railY + 0.1, uSpan, 0.048, SAGE_WHITE)
+    clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset + 0.016, y0, y1, 0, 0.28, uSpan, 0.044, SAGE_WHITE)
+    if (isFull) {
+      clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset + 0.018, y0, y1, totalH - 0.22, totalH, uSpan, 0.052, SAGE_WHITE)
+    }
+    return
+  }
+
+  if (style === 'brickLoft') {
+    // Light mortar backing
+    clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset, y0, y1, 0, totalH, uSpan, 0.02, BRICK_MORTAR, true)
+    // Staggered running-bond cultural brick courses
+    const courseH = 0.34
+    const brickStart = 0.28
+    const brickEnd = isFull ? totalH - 0.22 : totalH - 0.07
+    const maxRows = Math.ceil((brickEnd - brickStart) / courseH)
+    for (let row = 0; row < maxRows; row++) {
+      const ry0 = brickStart + row * courseH
+      const ry1 = Math.min(ry0 + courseH - 0.048, brickEnd)
+      if (ry1 <= y0 + 0.02 || ry0 >= y1 - 0.02) continue
+      const stagger = row % 2 === 1
+      if (!stagger) {
+        const halfW = uSpan / 2
+        for (let b = 0; b < 2; b++) {
+          const bu = uCenter - uSpan / 2 + (b + 0.5) * halfW
+          const col = BRICK_TONES[hash(cellIdx * 2 + b, row, normalSign + 3) % BRICK_TONES.length]
+          clippedBox(k, axis, bu, wallCenter, normalSign, faceOffset + 0.016, y0, y1, ry0, ry1, halfW - 0.055, 0.036, col)
+        }
+      } else {
+        const pieces: [number, number, number][] = [
+          [-uSpan * 0.375, uSpan * 0.25 - 0.04, 0],
+          [0, uSpan * 0.5 - 0.055, 1],
+          [uSpan * 0.375, uSpan * 0.25 - 0.04, 2],
+        ]
+        for (const [du, w, pIdx] of pieces) {
+          const col = BRICK_TONES[hash(cellIdx * 3 + pIdx, row, normalSign + 7) % BRICK_TONES.length]
+          clippedBox(k, axis, uCenter + du, wallCenter, normalSign, faceOffset + 0.016, y0, y1, ry0, ry1, w, 0.036, col)
+        }
+      }
+    }
+    // Dark charcoal baseboard & top loft beam
+    clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset + 0.018, y0, y1, 0, 0.26, uSpan, 0.046, BRICK_BASEBOARD)
+    if (isFull) {
+      clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset + 0.018, y0, y1, totalH - 0.2, totalH, uSpan, 0.052, BRICK_BEAM)
+    }
+    return
+  }
+
+  if (style === 'blueStripe') {
+    const stripeCount = Math.max(2, Math.round(uSpan * 2))
+    const stripeW = uSpan / stripeCount
+    for (let s = 0; s < stripeCount; s++) {
+      const su = uCenter - uSpan / 2 + (s + 0.5) * stripeW
+      const col = (cellIdx * stripeCount + s) % 2 === 0 ? STRIPE_BLUE : STRIPE_WHITE
+      clippedBox(k, axis, su, wallCenter, normalSign, faceOffset, y0, y1, 0, totalH, stripeW - 0.004, 0.024, col, true)
+    }
+    const waistY = isHalf ? 1.15 : 1.26
+    clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset + 0.018, y0, y1, waistY, waistY + 0.11, uSpan, 0.046, STRIPE_TRIM)
+    clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset + 0.016, y0, y1, 0, 0.28, uSpan, 0.044, STRIPE_TRIM)
+    if (isFull) {
+      clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset + 0.018, y0, y1, totalH - 0.22, totalH, uSpan, 0.05, STRIPE_TRIM)
+    }
+    return
+  }
+
+  if (style === 'goldPanel') {
+    clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset, y0, y1, 0, totalH, uSpan, 0.024, GOLD_IVORY, true)
+    const addGoldFrame = (fy0: number, fy1: number) => {
+      if (fy1 - fy0 < 0.35 || uSpan < 0.8) return
+      if (y0 > fy0 + 0.05 || y1 < fy1 - 0.05) return
+      const fw = uSpan - 0.34
+      const bar = 0.068
+      const d = 0.036
+      const fo = faceOffset + 0.016
+      // Top & bottom gilded rails
+      clippedBox(k, axis, uCenter, wallCenter, normalSign, fo, y0, y1, fy0, fy0 + bar, fw, d, GOLD_TRIM)
+      clippedBox(k, axis, uCenter, wallCenter, normalSign, fo, y0, y1, fy1 - bar, fy1, fw, d, GOLD_TRIM)
+      // Left & right gilded stiles
+      for (const side of [-1, 1]) {
+        const su = uCenter + side * (fw / 2 - bar / 2)
+        clippedBox(k, axis, su, wallCenter, normalSign, fo, y0, y1, fy0 + bar, fy1 - bar, bar, d, GOLD_TRIM)
+        // Corner rosettes
+        clippedBox(k, axis, su, wallCenter, normalSign, fo + 0.008, y0, y1, fy0 - 0.01, fy0 + bar + 0.02, bar + 0.03, d, GOLD_BRIGHT)
+        clippedBox(k, axis, su, wallCenter, normalSign, fo + 0.008, y0, y1, fy1 - bar - 0.02, fy1 + 0.01, bar + 0.03, d, GOLD_BRIGHT)
+      }
+    }
+    // Lower molding frame (visible in both full & half modes!)
+    addGoldFrame(0.42, isHalf ? 1.16 : 1.24)
+    // Upper tall boiserie frame (full solid bays)
+    if (isFull) addGoldFrame(1.5, totalH - 0.56)
+    // Ivory baseboard with champagne-gold top bead
+    clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset + 0.016, y0, y1, 0, 0.28, uSpan, 0.042, GOLD_BASEBOARD)
+    clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset + 0.02, y0, y1, 0.26, 0.32, uSpan, 0.048, GOLD_TRIM)
+    if (isFull) {
+      clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset + 0.018, y0, y1, totalH - 0.26, totalH, uSpan, 0.056, GOLD_TRIM)
+      clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset + 0.028, y0, y1, totalH - 0.14, totalH - 0.05, uSpan, 0.044, GOLD_BRIGHT)
+    }
+    return
+  }
+
+  // Default: 'creamPlaster'
+  const baseCol = CREAM_BASE[cellIdx % CREAM_BASE.length]
+  clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset, y0, y1, 0, totalH, uSpan, 0.024, baseCol, true)
+  clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset + 0.016, y0, y1, 0, 0.3, uSpan, 0.044, CREAM_OAK_TRIM)
+  if (isFull) {
+    clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset + 0.014, y0, y1, crownBase - 0.05, crownBase, uSpan, 0.032, CREAM_CROWN_LIP)
+    clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset + 0.018, y0, y1, crownBase, totalH, uSpan, 0.054, CREAM_CROWN)
+  }
+}
+
+function buildFloorsAndPlinth(
+  layout: HouseLayoutDef,
+  interior: HouseInterior,
+  grid: (RoomDef | null)[][],
+): { floorGroup: T.Group; floorMeshes: T.Object3D[]; hitGeos: T.BufferGeometry[]; hitMat: T.Material } {
+  const plinthKit = new Kit()
+  const floorSurfaceKit = new Kit()
+  const W = layout.width
+  const D = layout.depth
+
+  // 1. Thick LEGO architectural plinth / foundation base seated cleanly on GROUND_Y (-0.34).
+  const outerW = W * 2 + EXT_WALL_T * 2 + 0.36
+  const outerD = D * 2 + EXT_WALL_T * 2 + 0.36
+  const midW = W * 2 + EXT_WALL_T * 2 + 0.14
+  const midD = D * 2 + EXT_WALL_T * 2 + 0.14
+
+  // Embedded espresso walnut base footing (y = -0.44..-0.31, seated firmly into the -0.34 grass)
+  plinthKit.box(0, -0.44, 0, outerW, 0.13, outerD, PLINTH_DARK)
+  // Middle warm architectural stone foundation course (y = -0.31..-0.12)
+  plinthKit.box(0, -0.31, 0, midW, 0.19, midD, PLINTH_STONE)
+  // Corner plinth quoins
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) {
+      plinthKit.box(sx * (midW / 2 - 0.55), -0.31, sz * (midD / 2 - 0.55), 1.18, 0.2, 1.18, PLINTH_QUOIN)
+    }
+  }
+  // Upper dark reveal lip framing the floor & wall footprints (y = -0.14..-0.01)
+  plinthKit.box(0, -0.14, 0, W * 2 + EXT_WALL_T * 2, 0.13, D * 2 + EXT_WALL_T * 2, PLINTH_LIP)
+
+  // South entrance porch landing steps descending smoothly from -0.02 to GROUND_Y (-0.34) & walkway (z = D + 2).
+  const ent = layout.entrance
+  const entCenterX = (ent.x + ent.span / 2) * cellSize - W
+  const entWidth = ent.span * cellSize + 0.56
+  const wallOuterZ = D + EXT_WALL_T
+  // Lower stone tread seated into grass/walkway (y = -0.36..-0.24, outer edge aligns at z = D + 2)
+  const step3D = D + 2 - wallOuterZ
+  plinthKit.box(entCenterX, -0.36, wallOuterZ + step3D / 2, entWidth + 0.24, 0.12, step3D, PORCH_STONE)
+  // Middle stone tread (y = -0.24..-0.13)
+  const step2D = step3D * 0.68
+  plinthKit.box(entCenterX, -0.24, wallOuterZ + step2D / 2, entWidth, 0.11, step2D, PORCH_STONE)
+  // Top threshold step (y = -0.13..-0.02)
+  const step1D = step3D * 0.36
+  plinthKit.box(entCenterX, -0.13, wallOuterZ + step1D / 2, entWidth - 0.18, 0.11, step1D, PORCH_EDGE)
+
+  const sameOakRoom = (room: RoomDef | null, nx: number, nz: number) => {
+    if (nx < 0 || nx >= W || nz < 0 || nz >= D) return false
+    const other = grid[nz][nx]
+    if (other?.id !== room?.id) return false
+    return roomStyle(interior, other?.id).floor === 'oakPlank'
+  }
+
+  // 2. Per-cell smooth interior floors aligned to the 2×2 cell grid (top surface flush at y = 0).
+  // Floor tiles stay smooth (brickPlastic without LEGO studs); recessed grout/backing sits in plinthKit.
+  for (let z = 0; z < D; z++) {
+    for (let x = 0; x < W; x++) {
+      const room = grid[z][x]
+      const { floor } = roomStyle(interior, room?.id)
+      const { wx, wz } = cellToWorld(layout, x, z)
+
+      if (floor === 'ceramicTile') {
+        plinthKit.flat(wx, -0.14, wz, cellSize, 0.115, cellSize, CERAMIC_GROUT)
+        for (let sx = 0; sx < 2; sx++) {
+          for (let sz = 0; sz < 2; sz++) {
+            const tx = wx - 0.5 + sx
+            const tz = wz - 0.5 + sz
+            const col = CERAMIC_TONES[hash(x * 2 + sx, z * 2 + sz, 11) % CERAMIC_TONES.length]
+            floorSurfaceKit.box(tx, -0.042, tz, 0.94, 0.042, 0.94, col)
+          }
+        }
+        if ((x + z) % 2 === 0) {
+          floorSurfaceKit.flat(wx, -0.008, wz, 0.19, 0.011, 0.19, CERAMIC_INLAY, 0, 0, Math.PI / 4)
+        }
+      } else if (floor === 'herringbone') {
+        plinthKit.flat(wx, -0.14, wz, cellSize, 0.12, cellSize, HERRING_BACK)
+        // French chevron / herringbone parquet in two opposing diagonal bands strictly within cell bounds
+        for (let band = 0; band < 2; band++) {
+          const dir = band === 0 ? 1 : -1
+          const bx = wx + (band === 0 ? -0.5 : 0.5)
+          for (let strip = 0; strip < 3; strip++) {
+            const bz = wz - 0.52 + strip * 0.52
+            const col = HERRING_TONES[hash(x * 2 + band, z * 3 + strip, 23) % HERRING_TONES.length]
+            floorSurfaceKit.box(bx, -0.036, bz, 0.92, 0.036, 0.355, col, 0, 0, dir * (Math.PI / 4))
+          }
+        }
+        // Subtle dark walnut border along room boundaries
+        if (room) {
+          const sameRoom = (nx: number, nz: number) =>
+            nx >= 0 && nx < W && nz >= 0 && nz < D && grid[nz][nx]?.id === room.id
+          if (!sameRoom(x, z - 1)) floorSurfaceKit.flat(wx, -0.016, wz - 0.95, cellSize, 0.018, 0.1, HERRING_BORDER)
+          if (!sameRoom(x, z + 1)) floorSurfaceKit.flat(wx, -0.016, wz + 0.95, cellSize, 0.018, 0.1, HERRING_BORDER)
+          if (!sameRoom(x - 1, z)) floorSurfaceKit.flat(wx - 0.95, -0.016, wz, 0.1, 0.018, cellSize, HERRING_BORDER)
+          if (!sameRoom(x + 1, z)) floorSurfaceKit.flat(wx + 0.95, -0.016, wz, 0.1, 0.018, cellSize, HERRING_BORDER)
+        }
+      } else if (floor === 'marbleCheck') {
+        plinthKit.flat(wx, -0.14, wz, cellSize, 0.115, cellSize, MARBLE_GROUT)
+        for (let sx = 0; sx < 2; sx++) {
+          for (let sz = 0; sz < 2; sz++) {
+            const tx = wx - 0.5 + sx
+            const tz = wz - 0.5 + sz
+            const dark = (x * 2 + sx + z * 2 + sz) % 2 === 1
+            const h = hash(x * 2 + sx, z * 2 + sz, 31)
+            const col = dark ? MARBLE_DARK[h % MARBLE_DARK.length] : MARBLE_WHITE[h % MARBLE_WHITE.length]
+            floorSurfaceKit.box(tx, -0.042, tz, 0.95, 0.042, 0.95, col)
+            // Delicate diagonal marble vein
+            const veinCol = dark ? MARBLE_DARK_VEIN : MARBLE_WHITE_VEIN
+            const angle = (h % 2 === 0 ? 1 : -1) * 0.58
+            floorSurfaceKit.flat(tx + ((h % 3) - 1) * 0.1, -0.006, tz, 0.64, 0.009, 0.06, veinCol, 0, 0, angle)
+          }
+        }
+        // Champagne-gold border inlay along room edges
+        if (room) {
+          const sameRoom = (nx: number, nz: number) =>
+            nx >= 0 && nx < W && nz >= 0 && nz < D && grid[nz][nx]?.id === room.id
+          if (!sameRoom(x, z - 1)) floorSurfaceKit.flat(wx, -0.012, wz - 0.955, cellSize, 0.016, 0.09, MARBLE_GOLD_TRIM)
+          if (!sameRoom(x, z + 1)) floorSurfaceKit.flat(wx, -0.012, wz + 0.955, cellSize, 0.016, 0.09, MARBLE_GOLD_TRIM)
+          if (!sameRoom(x - 1, z)) floorSurfaceKit.flat(wx - 0.955, -0.012, wz, 0.09, 0.016, cellSize, MARBLE_GOLD_TRIM)
+          if (!sameRoom(x + 1, z)) floorSurfaceKit.flat(wx + 0.955, -0.012, wz, 0.09, 0.016, cellSize, MARBLE_GOLD_TRIM)
+        }
+      } else if (floor === 'terrazzo') {
+        plinthKit.flat(wx, -0.14, wz, cellSize, 0.115, cellSize, TERRAZZO_GROUT)
+        for (let sx = 0; sx < 2; sx++) {
+          for (let sz = 0; sz < 2; sz++) {
+            const tx = wx - 0.5 + sx
+            const tz = wz - 0.5 + sz
+            const baseCol = TERRAZZO_BASE[hash(x * 2 + sx, z * 2 + sz, 41) % TERRAZZO_BASE.length]
+            floorSurfaceKit.box(tx, -0.04, tz, 0.96, 0.04, 0.96, baseCol)
+          }
+        }
+        // Embedded colorful stone aggregate chips flush with floor surface
+        for (let c = 0; c < 6; c++) {
+          const h1 = hash(x, z, 100 + c * 3)
+          const h2 = hash(x, z, 200 + c * 5)
+          const ox = ((h1 % 160) / 100 - 0.8)
+          const oz = ((h2 % 160) / 100 - 0.8)
+          const cw = 0.09 + (h1 % 8) * 0.012
+          const cd = 0.08 + (h2 % 7) * 0.012
+          const rot = ((h1 + h2) % 628) / 100
+          const chipCol = TERRAZZO_CHIPS[(h1 + c) % TERRAZZO_CHIPS.length]
+          floorSurfaceKit.flat(wx + ox, -0.005, wz + oz, cw, 0.008, cd, chipCol, 0, 0, rot)
+        }
+      } else {
+        // Default: 'oakPlank' — staggered 1×2 stud-width warm oak planks so all seams
+        // sit cleanly on integer boundaries and every 1.0-pitch stud centers on its plank.
+        plinthKit.flat(wx, -0.14, wz, cellSize, 0.12, cellSize, OAK_BACK)
+        // Row 0 (z = wz - 0.5): 1×2 oak plank aligned to cell X span
+        const row0Col = OAK_TONES[hash(x, z * 2, 5) % OAK_TONES.length]
+        floorSurfaceKit.box(wx, -0.038, wz - 0.5, 1.968, 0.038, 0.968, row0Col)
+        // Row 1 (z = wz + 0.5): staggered by 1 stud across adjacent oak cells in the same room
+        const rz1 = wz + 0.5
+        if (!sameOakRoom(room, x - 1, z)) {
+          const leftCol = OAK_TONES[hash(x, z * 2 + 1, 9) % OAK_TONES.length]
+          floorSurfaceKit.box(wx - 0.5, -0.038, rz1, 0.968, 0.038, 0.968, leftCol)
+        }
+        const rightCol = OAK_TONES[hash(x + 1, z * 2 + 1, 9) % OAK_TONES.length]
+        if (sameOakRoom(room, x + 1, z)) {
+          floorSurfaceKit.box(wx + 1, -0.038, rz1, 1.968, 0.038, 0.968, rightCol)
+        } else {
+          floorSurfaceKit.box(wx + 0.5, -0.038, rz1, 0.968, 0.038, 0.968, rightCol)
+        }
+      }
+    }
+  }
+
+  const floorGroup = new T.Group()
+  floorGroup.name = 'house-floor'
+  const plinthGroup = plinthKit.build(true)
+  plinthGroup.name = 'house-plinth'
+  const surfaceGroup = floorSurfaceKit.build(false)
+  surfaceGroup.name = 'house-floor-surface'
+  floorGroup.add(plinthGroup, surfaceGroup)
+
+  // Invisible per-room raycast planes at y = 0.004 (material.visible = false skips draw, keeps Raycaster hits).
+  const hitMat = new T.MeshBasicMaterial({ visible: false, side: T.DoubleSide })
+  const hitGeos: T.BufferGeometry[] = []
+  const floorMeshes: T.Object3D[] = []
+  for (const room of layout.rooms) {
+    const geo = new T.PlaneGeometry(room.w * cellSize, room.d * cellSize)
+    hitGeos.push(geo)
+    const mesh = new T.Mesh(geo, hitMat)
+    mesh.rotation.x = -Math.PI / 2
+    mesh.position.set(
+      (room.x + room.w / 2) * cellSize - W,
+      0.004,
+      (room.z + room.d / 2) * cellSize - D,
+    )
+    mesh.name = `floor-hit-${room.id}`
+    mesh.userData = { roomId: room.id }
+    floorGroup.add(mesh)
+    floorMeshes.push(mesh)
+  }
+
+  return { floorGroup, floorMeshes, hitGeos, hitMat }
+}
+
+// Low wooden-bordered LEGO flowerbed (height ~0.95 <= 1.5) for mid-ring garden accents.
+function addWoodFlowerBed(k: Kit, x: number, z: number, alongZ = false, seed = 0) {
+  const len = 3
+  const wid = 2
+  const bw = alongZ ? wid : len
+  const bd = alongZ ? len : wid
+  const rimT = 0.22
+  const boxH = 0.28
+
+  // Soil bed seated cleanly on GROUND_Y
+  k.box(x, GROUND_Y, z, bw - rimT * 1.4, 0.22, bd - rimT * 1.4, PLANTER_SOIL)
+  // Timber border planks + warm top trim
+  for (const s of [-1, 1]) {
+    k.box(x, GROUND_Y, z + s * (bd / 2 - rimT / 2), bw, boxH, rimT, PLANTER_WOOD)
+    k.box(x, GROUND_Y + boxH - 0.05, z + s * (bd / 2 - rimT / 2), bw + 0.04, 0.06, rimT + 0.04, PLANTER_TRIM)
+    k.box(x + s * (bw / 2 - rimT / 2), GROUND_Y, z, rimT, boxH, bd - rimT * 2, PLANTER_WOOD)
+    k.box(x + s * (bw / 2 - rimT / 2), GROUND_Y + boxH - 0.05, z, rimT + 0.04, 0.06, bd - rimT * 1.6, PLANTER_TRIM)
+  }
+
+  // Low foliage cushion + colorful LEGO blossoms
+  const cols = alongZ ? 2 : 3
+  const rows = alongZ ? 3 : 2
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const fx = x + (c - (cols - 1) / 2) * 0.72
+      const fz = z + (r - (rows - 1) / 2) * 0.72
+      const h = hash(seed + c, r * 7 + Math.round(x), Math.round(z))
+      const stemH = 0.24 + (h % 3) * 0.08
+      const leafCol = (r + c) % 2 === 0 ? PLANTER_LEAF : PLANTER_LEAF_DARK
+      const bloomCol = PLANTER_BLOOMS[h % PLANTER_BLOOMS.length]
+      k.box(fx, GROUND_Y + 0.2, fz, 0.44, 0.16, 0.44, leafCol, 0, 0, (h % 4) * 0.35)
+      k.cyl(fx, GROUND_Y + 0.32, fz, 0.06, stemH, PLANTER_LEAF_DARK)
+      k.cyl(fx, GROUND_Y + 0.32 + stemH, fz, 0.2, 0.14, bloomCol)
+      k.cyl(fx, GROUND_Y + 0.45 + stemH, fz, 0.075, 0.055, bloomCol === 0xffd128 ? 0xff8214 : 0xffd128)
+    }
+  }
+}
+
+// Cottage entrance planter: cream stone plinth + warm timber pot + low blooms (h <= 1.0).
+function addCottageEntryPlanter(k: Kit, x: number, z: number, seed = 0) {
+  k.box(x, GROUND_Y, z, 1.08, 0.16, 1.08, ENT_VILLA_CREAM)
+  k.box(x, GROUND_Y + 0.16, z, 0.88, 0.34, 0.88, PLANTER_WOOD)
+  k.box(x, GROUND_Y + 0.46, z, 0.96, 0.08, 0.96, PLANTER_TRIM)
+  k.box(x, GROUND_Y + 0.48, z, 0.74, 0.06, 0.74, PLANTER_SOIL)
+  const offsets: readonly [number, number][] = [
+    [-0.2, -0.18],
+    [0.2, -0.16],
+    [0, 0],
+    [-0.18, 0.2],
+    [0.2, 0.18],
+  ]
+  for (let i = 0; i < offsets.length; i++) {
+    const [dx, dz] = offsets[i]
+    const h = hash(seed + i, Math.round(x * 3), Math.round(z * 3))
+    const col = PLANTER_BLOOMS[h % PLANTER_BLOOMS.length]
+    k.box(x + dx, GROUND_Y + 0.52, z + dz, 0.28, 0.14, 0.28, i % 2 === 0 ? PLANTER_LEAF : PLANTER_LEAF_DARK, 0, 0, i * 0.4)
+    k.cyl(x + dx, GROUND_Y + 0.65, z + dz, 0.12, 0.11, col)
+    k.cyl(x + dx, GROUND_Y + 0.76, z + dz, 0.05, 0.045, col === 0xffd128 ? 0xff8214 : 0xffd128)
+  }
+}
+
+// Formal stone/marble urn planter for luxury & palace entrances (h <= 1.25).
+function addFormalUrnPlanter(k: Kit, x: number, z: number, isPalace: boolean, seed = 0) {
+  const stone = isPalace ? ENT_PAL_MARBLE : ENT_LUX_MARBLE
+  const gold = isPalace ? ENT_PAL_GOLD : ENT_LUX_GOLD
+  const roses = isPalace ? GARDEN_PAL_ROSES : GARDEN_LUX_ROSES
+  k.box(x, GROUND_Y, z, 1.16, 0.16, 1.16, isPalace ? ENT_PAL_STONE : ENT_LUX_STONE)
+  k.box(x, GROUND_Y + 0.16, z, 0.94, 0.22, 0.94, stone)
+  k.box(x, GROUND_Y + 0.36, z, 0.98, 0.05, 0.98, gold)
+  k.cyl(x, GROUND_Y + 0.41, z, 0.34, 0.18, stone, 0.46)
+  k.cyl(x, GROUND_Y + 0.59, z, 0.48, 0.09, stone, 0.44)
+  k.cyl(x, GROUND_Y + 0.63, z, 0.46, 0.04, gold)
+  k.cyl(x, GROUND_Y + 0.64, z, 0.38, 0.06, PLANTER_SOIL)
+  k.cyl(x, GROUND_Y + 0.68, z, 0.34, 0.22, GARDEN_HEDGE_DARK, 0.24)
+  for (let i = 0; i < 6; i++) {
+    const ang = (i * Math.PI) / 3 + seed * 0.2
+    const r = i === 0 ? 0 : 0.22
+    const bx = x + Math.cos(ang) * r
+    const bz = z + Math.sin(ang) * r
+    const by = GROUND_Y + (i === 0 ? 0.9 : 0.78)
+    k.cyl(bx, by, bz, 0.11, 0.1, roses[(seed + i) % roses.length])
+    k.cyl(bx, by + 0.1, bz, 0.045, 0.04, 0xfff8e6)
+  }
+}
+
+// Cottage white-post + natural timber two-rail fence (fence h ~ 0.92, gate piers h ~ 1.22).
+function addCottageFence(k: Kit, fx: number, fz: number, gateHalfW: number) {
+  const addSpan = (axis: 'x' | 'z', fixed: number, a: number, b: number) => {
+    const len = b - a
+    if (len <= 0.4) return
+    const count = Math.max(2, Math.round(len / 2.6))
+    const mid = (a + b) / 2
+    for (const ry of [0.28, 0.62]) {
+      if (axis === 'x') k.box(mid, GROUND_Y + ry, fixed, len, 0.11, 0.1, GARDEN_FENCE_WOOD)
+      else k.box(fixed, GROUND_Y + ry, mid, 0.1, 0.11, len, GARDEN_FENCE_WOOD)
+    }
+    for (let i = 0; i <= count; i++) {
+      const u = a + (len * i) / count
+      const px = axis === 'x' ? u : fixed
+      const pz = axis === 'x' ? fixed : u
+      k.box(px, GROUND_Y, pz, 0.24, 0.86, 0.24, GARDEN_FENCE_WHITE)
+      k.box(px, GROUND_Y + 0.86, pz, 0.29, 0.06, 0.29, GARDEN_FENCE_CAP)
+    }
+  }
+
+  addSpan('x', -fz, -fx, fx)
+  addSpan('z', -fx, -fz, fz)
+  addSpan('z', fx, -fz, fz)
+  addSpan('x', fz, -fx, -gateHalfW)
+  addSpan('x', fz, gateHalfW, fx)
+
+  // Slightly taller timber-capped gate posts framing the south entrance opening
+  for (const s of [-1, 1]) {
+    const gx = s * gateHalfW
+    k.box(gx, GROUND_Y, fz, 0.5, 0.22, 0.5, GARDEN_FENCE_POST_BASE)
+    k.box(gx, GROUND_Y + 0.22, fz, 0.36, 0.86, 0.36, GARDEN_FENCE_WHITE)
+    k.box(gx, GROUND_Y + 1.08, fz, 0.46, 0.08, 0.46, GARDEN_FENCE_WOOD)
+    k.box(gx, GROUND_Y + 1.16, fz, 0.32, 0.06, 0.32, PLANTER_TRIM)
+  }
+}
+
+// French / Royal boxwood geometric parterre frame with inset rose beds (h <= 0.82).
+function addBoxwoodParterre(
+  k: Kit,
+  cx: number,
+  cz: number,
+  pw: number,
+  pd: number,
+  stoneCol: number,
+  goldTrim: number | null,
+  roseColors: readonly number[],
+  clearCenterRadius = 0,
+  seed = 0,
+) {
+  const hedgeW = 0.42
+  const curbH = 0.16
+  const hedgeH = 0.42
+
+  // Stone perimeter curb
+  k.box(cx, GROUND_Y, cz - pd / 2 + 0.24, pw, curbH, 0.48, stoneCol)
+  k.box(cx, GROUND_Y, cz + pd / 2 - 0.24, pw, curbH, 0.48, stoneCol)
+  k.box(cx - pw / 2 + 0.24, GROUND_Y, cz, 0.48, curbH, pd - 0.96, stoneCol)
+  k.box(cx + pw / 2 - 0.24, GROUND_Y, cz, 0.48, curbH, pd - 0.96, stoneCol)
+  if (goldTrim !== null) {
+    k.box(cx, GROUND_Y + curbH - 0.04, cz - pd / 2 + 0.24, pw + 0.04, 0.045, 0.52, goldTrim)
+    k.box(cx, GROUND_Y + curbH - 0.04, cz + pd / 2 - 0.24, pw + 0.04, 0.045, 0.52, goldTrim)
+    k.box(cx - pw / 2 + 0.24, GROUND_Y + curbH - 0.04, cz, 0.52, 0.045, pd - 0.92, goldTrim)
+    k.box(cx + pw / 2 - 0.24, GROUND_Y + curbH - 0.04, cz, 0.52, 0.045, pd - 0.92, goldTrim)
+  }
+
+  // Clipped boxwood hedge bars + crisp corner bollards
+  k.box(cx, GROUND_Y + curbH, cz - pd / 2 + 0.24, pw - 0.12, hedgeH, hedgeW, GARDEN_HEDGE_MID)
+  k.box(cx, GROUND_Y + curbH, cz + pd / 2 - 0.24, pw - 0.12, hedgeH, hedgeW, GARDEN_HEDGE_MID)
+  k.box(cx - pw / 2 + 0.24, GROUND_Y + curbH, cz, hedgeW, hedgeH, pd - 0.92, GARDEN_HEDGE_MID)
+  k.box(cx + pw / 2 - 0.24, GROUND_Y + curbH, cz, hedgeW, hedgeH, pd - 0.92, GARDEN_HEDGE_MID)
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) {
+      k.box(cx + sx * (pw / 2 - 0.24), GROUND_Y + curbH, cz + sz * (pd / 2 - 0.24), 0.52, hedgeH + 0.08, 0.52, GARDEN_HEDGE_DARK)
+    }
+  }
+
+  // Inner dark soil & colorful rose blossoms
+  const inW = Math.max(0.4, pw - 0.96)
+  const inD = Math.max(0.4, pd - 0.96)
+  k.box(cx, GROUND_Y, cz, inW, 0.18, inD, PLANTER_SOIL)
+
+  const cols = Math.max(1, Math.floor(inW / 0.95))
+  const rows = Math.max(1, Math.floor(inD / 0.95))
+  const stepX = inW / cols
+  const stepZ = inD / rows
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const fx = cx - inW / 2 + (c + 0.5) * stepX
+      const fz = cz - inD / 2 + (r + 0.5) * stepZ
+      if (clearCenterRadius > 0 && Math.hypot(fx - cx, fz - cz) < clearCenterRadius) continue
+      const h = hash(seed + c * 5, r * 11 + Math.round(cx), Math.round(cz))
+      const roseCol = roseColors[h % roseColors.length]
+      k.box(fx, GROUND_Y + 0.17, fz, 0.44, 0.16, 0.44, (r + c) % 2 === 0 ? GARDEN_HEDGE_MID : GARDEN_HEDGE_BRIGHT, 0, 0, (h % 4) * 0.4)
+      k.cyl(fx, GROUND_Y + 0.31, fz, 0.05, 0.2, GARDEN_HEDGE_DARK)
+      k.cyl(fx, GROUND_Y + 0.49, fz, 0.16, 0.13, roseCol)
+      k.cyl(fx, GROUND_Y + 0.61, fz, 0.06, 0.045, 0xfff8e6)
+    }
+  }
+}
+
+// Sculpted marble urn with three-tier spiral topiary (total h = 1.60 <= 1.65).
+function addSpiralTopiaryUrn(k: Kit, x: number, z: number) {
+  k.box(x, GROUND_Y, z, 1.32, 0.16, 1.32, ENT_LUX_STONE)
+  k.box(x, GROUND_Y + 0.16, z, 1.06, 0.22, 1.06, ENT_LUX_MARBLE)
+  k.box(x, GROUND_Y + 0.36, z, 1.1, 0.05, 1.1, ENT_LUX_GOLD)
+  k.cyl(x, GROUND_Y + 0.41, z, 0.34, 0.18, ENT_LUX_MARBLE, 0.46)
+  k.cyl(x, GROUND_Y + 0.59, z, 0.48, 0.09, ENT_LUX_MARBLE, 0.42)
+  k.cyl(x, GROUND_Y + 0.65, z, 0.45, 0.04, ENT_LUX_GOLD)
+  // Three-tier sculpted spiral topiary foliage (y = 0.68..1.60)
+  k.cyl(x, GROUND_Y + 0.68, z, 0.1, 0.84, PLANTER_WOOD)
+  k.cyl(x, GROUND_Y + 0.69, z, 0.44, 0.28, GARDEN_HEDGE_DARK, 0.34)
+  k.cyl(x, GROUND_Y + 0.96, z, 0.35, 0.26, GARDEN_HEDGE_MID, 0.25)
+  k.cyl(x, GROUND_Y + 1.21, z, 0.25, 0.24, GARDEN_HEDGE_BRIGHT, 0.13)
+  k.cyl(x, GROUND_Y + 1.44, z, 0.12, 0.16, GARDEN_HEDGE_BRIGHT, 0.04)
+}
+
+// French low marble courtyard fountain pool with water surface & spray (total h = 1.54 <= 1.65).
+function addFrenchFountain(k: Kit, x: number, z: number) {
+  const basinW = 2.32
+  const wallT = 0.24
+  const wallH = 0.42
+  // Basin floor & 4 marble walls with gold rim
+  k.box(x, GROUND_Y, z, basinW, 0.12, basinW, ENT_LUX_STONE)
+  k.box(x, GROUND_Y + 0.12, z - basinW / 2 + wallT / 2, basinW, wallH - 0.12, wallT, ENT_LUX_MARBLE)
+  k.box(x, GROUND_Y + 0.12, z + basinW / 2 - wallT / 2, basinW, wallH - 0.12, wallT, ENT_LUX_MARBLE)
+  k.box(x - basinW / 2 + wallT / 2, GROUND_Y + 0.12, z, wallT, wallH - 0.12, basinW - wallT * 2, ENT_LUX_MARBLE)
+  k.box(x + basinW / 2 - wallT / 2, GROUND_Y + 0.12, z, wallT, wallH - 0.12, basinW - wallT * 2, ENT_LUX_MARBLE)
+  k.box(x, GROUND_Y + wallH, z - basinW / 2 + wallT / 2, basinW + 0.06, 0.05, wallT + 0.06, ENT_LUX_GOLD)
+  k.box(x, GROUND_Y + wallH, z + basinW / 2 - wallT / 2, basinW + 0.06, 0.05, wallT + 0.06, ENT_LUX_GOLD)
+  k.box(x - basinW / 2 + wallT / 2, GROUND_Y + wallH, z, wallT + 0.06, 0.05, basinW - wallT * 2, ENT_LUX_GOLD)
+  k.box(x + basinW / 2 - wallT / 2, GROUND_Y + wallH, z, wallT + 0.06, 0.05, basinW - wallT * 2, ENT_LUX_GOLD)
+  // Clear blue water & white ripple ring
+  k.flat(x, GROUND_Y + 0.29, z, basinW - wallT * 2, 0.08, basinW - wallT * 2, GARDEN_WATER_BLUE)
+  k.cyl(x, GROUND_Y + 0.36, z, 0.56, 0.03, GARDEN_WATER_FOAM)
+  // Central sculpted pedestal, bowl & bright water plume (top at +1.54)
+  k.cyl(x, GROUND_Y + 0.34, z, 0.26, 0.5, ENT_LUX_MARBLE, 0.2)
+  k.cyl(x, GROUND_Y + 0.82, z, 0.44, 0.14, ENT_LUX_MARBLE, 0.58)
+  k.cyl(x, GROUND_Y + 0.94, z, 0.56, 0.04, ENT_LUX_GOLD)
+  k.cyl(x, GROUND_Y + 0.95, z, 0.48, 0.06, GARDEN_WATER_BLUE)
+  k.cyl(x, GROUND_Y + 1.0, z, 0.16, 0.24, ENT_LUX_MARBLE, 0.1)
+  k.cyl(x, GROUND_Y + 1.22, z, 0.12, 0.22, GARDEN_WATER_FOAM, 0.2)
+  k.cyl(x, GROUND_Y + 1.42, z, 0.16, 0.12, GARDEN_WATER_FOAM, 0.05)
+}
+
+// Royal twin-tier gilded white-marble palace fountain pool (total h = 1.60 <= 1.65).
+function addPalaceFountain(k: Kit, x: number, z: number) {
+  const basinW = 2.84
+  const wallT = 0.26
+  const wallH = 0.42
+  k.box(x, GROUND_Y, z, basinW + 0.16, 0.12, basinW + 0.16, ENT_PAL_STONE)
+  k.box(x, GROUND_Y + 0.12, z - basinW / 2 + wallT / 2, basinW, wallH - 0.12, wallT, ENT_PAL_MARBLE)
+  k.box(x, GROUND_Y + 0.12, z + basinW / 2 - wallT / 2, basinW, wallH - 0.12, wallT, ENT_PAL_MARBLE)
+  k.box(x - basinW / 2 + wallT / 2, GROUND_Y + 0.12, z, wallT, wallH - 0.12, basinW - wallT * 2, ENT_PAL_MARBLE)
+  k.box(x + basinW / 2 - wallT / 2, GROUND_Y + 0.12, z, wallT, wallH - 0.12, basinW - wallT * 2, ENT_PAL_MARBLE)
+  // Gilded coping & corner finials
+  k.box(x, GROUND_Y + wallH, z - basinW / 2 + wallT / 2, basinW + 0.08, 0.06, wallT + 0.06, ENT_PAL_GOLD)
+  k.box(x, GROUND_Y + wallH, z + basinW / 2 - wallT / 2, basinW + 0.08, 0.06, wallT + 0.06, ENT_PAL_GOLD)
+  k.box(x - basinW / 2 + wallT / 2, GROUND_Y + wallH, z, wallT + 0.06, 0.06, basinW - wallT * 2, ENT_PAL_GOLD)
+  k.box(x + basinW / 2 - wallT / 2, GROUND_Y + wallH, z, wallT + 0.06, 0.06, basinW - wallT * 2, ENT_PAL_GOLD)
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) {
+      const cx = x + sx * (basinW / 2 - wallT / 2)
+      const cz = z + sz * (basinW / 2 - wallT / 2)
+      k.box(cx, GROUND_Y + 0.12, cz, 0.36, wallH + 0.06, 0.36, ENT_PAL_MARBLE)
+      k.cyl(cx, GROUND_Y + wallH + 0.18, cz, 0.11, 0.14, ENT_PAL_GOLD, 0.06)
+    }
+  }
+  // Clear water surface & white spray ripples
+  k.flat(x, GROUND_Y + 0.28, z, basinW - wallT * 2, 0.09, basinW - wallT * 2, GARDEN_WATER_BLUE)
+  k.cyl(x, GROUND_Y + 0.36, z, 0.72, 0.03, GARDEN_WATER_FOAM)
+  // Twin-tier gilded white-marble fountain column (top at +1.60)
+  k.cyl(x, GROUND_Y + 0.34, z, 0.3, 0.34, ENT_PAL_MARBLE, 0.24)
+  k.cyl(x, GROUND_Y + 0.66, z, 0.56, 0.13, ENT_PAL_MARBLE, 0.72)
+  k.cyl(x, GROUND_Y + 0.77, z, 0.7, 0.04, ENT_PAL_GOLD)
+  k.cyl(x, GROUND_Y + 0.78, z, 0.62, 0.05, GARDEN_WATER_BLUE)
+  k.cyl(x, GROUND_Y + 0.82, z, 0.2, 0.26, ENT_PAL_MARBLE, 0.16)
+  k.cyl(x, GROUND_Y + 1.07, z, 0.32, 0.11, ENT_PAL_MARBLE, 0.44)
+  k.cyl(x, GROUND_Y + 1.16, z, 0.43, 0.04, ENT_PAL_GOLD)
+  k.cyl(x, GROUND_Y + 1.18, z, 0.36, 0.05, GARDEN_WATER_FOAM)
+  k.cyl(x, GROUND_Y + 1.22, z, 0.11, 0.24, GARDEN_WATER_FOAM, 0.19)
+  k.cyl(x, GROUND_Y + 1.44, z, 0.17, 0.16, GARDEN_WATER_FOAM, 0.04)
+}
+
+// Luxury French grey-stone curb + wrought-iron gilded spear fence (h = 0.95) & marble gate piers (h = 1.54).
+function addLuxuryIronFence(k: Kit, fx: number, fz: number, gateHalfW: number) {
+  const addSpan = (axis: 'x' | 'z', fixed: number, a: number, b: number) => {
+    const len = b - a
+    if (len <= 0.4) return
+    const mid = (a + b) / 2
+    // Grey stone plinth & light stone coping
+    if (axis === 'x') {
+      k.box(mid, GROUND_Y, fixed, len, 0.3, 0.32, ENT_LUX_STONE)
+      k.box(mid, GROUND_Y + 0.3, fixed, len + 0.04, 0.06, 0.36, GARDEN_MARBLE_WARM)
+      k.box(mid, GROUND_Y + 0.44, fixed, len, 0.05, 0.08, GARDEN_IRON)
+      k.box(mid, GROUND_Y + 0.8, fixed, len, 0.055, 0.08, GARDEN_IRON)
+    } else {
+      k.box(fixed, GROUND_Y, mid, 0.32, 0.3, len, ENT_LUX_STONE)
+      k.box(fixed, GROUND_Y + 0.3, mid, 0.36, 0.06, len + 0.04, GARDEN_MARBLE_WARM)
+      k.box(fixed, GROUND_Y + 0.44, mid, 0.08, 0.05, len, GARDEN_IRON)
+      k.box(fixed, GROUND_Y + 0.8, mid, 0.08, 0.055, len, GARDEN_IRON)
+    }
+    // Wrought-iron pickets with gilded spear finials (top = +0.95)
+    const pickets = Math.max(2, Math.round(len / 0.56))
+    for (let i = 1; i < pickets; i++) {
+      const u = a + (len * i) / pickets
+      const px = axis === 'x' ? u : fixed
+      const pz = axis === 'x' ? fixed : u
+      k.box(px, GROUND_Y + 0.36, pz, 0.065, 0.5, 0.065, GARDEN_IRON)
+      k.cyl(px, GROUND_Y + 0.86, pz, 0.045, 0.09, ENT_LUX_GOLD, 0.012)
+    }
+    // Periodic carved stone & marble piers
+    const piers = Math.max(1, Math.round(len / 5.4))
+    for (let i = 0; i <= piers; i++) {
+      const u = a + (len * i) / piers
+      const px = axis === 'x' ? u : fixed
+      const pz = axis === 'x' ? fixed : u
+      k.box(px, GROUND_Y, pz, 0.5, 0.34, 0.5, ENT_LUX_STONE)
+      k.box(px, GROUND_Y + 0.34, pz, 0.42, 0.62, 0.42, ENT_LUX_MARBLE)
+      k.box(px, GROUND_Y + 0.96, pz, 0.48, 0.07, 0.48, ENT_LUX_GOLD)
+      k.cyl(px, GROUND_Y + 1.03, pz, 0.13, 0.12, ENT_LUX_GOLD, 0.08)
+    }
+  }
+
+  addSpan('x', -fz, -fx, fx)
+  addSpan('z', -fx, -fz, fz)
+  addSpan('z', fx, -fz, fz)
+  addSpan('x', fz, -fx, -gateHalfW)
+  addSpan('x', fz, gateHalfW, fx)
+
+  // Pair of carved white-marble gold-finial gate piers framing the south avenue (h = 1.54 <= 1.65)
+  for (const s of [-1, 1]) {
+    const gx = s * gateHalfW
+    k.box(gx, GROUND_Y, fz, 0.84, 0.24, 0.84, ENT_LUX_STONE)
+    k.box(gx, GROUND_Y + 0.24, fz, 0.68, 0.94, 0.68, ENT_LUX_MARBLE)
+    k.box(gx, GROUND_Y + 0.32, fz, 0.72, 0.06, 0.72, ENT_LUX_GOLD)
+    k.box(gx, GROUND_Y + 1.1, fz, 0.74, 0.07, 0.74, ENT_LUX_GOLD)
+    k.box(gx, GROUND_Y + 1.18, fz, 0.8, 0.12, 0.8, ENT_LUX_MARBLE)
+    k.cyl(gx, GROUND_Y + 1.3, fz, 0.19, 0.24, ENT_LUX_GOLD, 0.08)
+  }
+}
+
+// Royal white-marble classical balustrade (h = 0.95) & verdigris-capped palace gate piers (h = 1.60).
+function addPalaceBalustrade(k: Kit, fx: number, fz: number, gateHalfW: number) {
+  const addSpan = (axis: 'x' | 'z', fixed: number, a: number, b: number) => {
+    const len = b - a
+    if (len <= 0.4) return
+    const mid = (a + b) / 2
+    if (axis === 'x') {
+      k.box(mid, GROUND_Y, fixed, len, 0.22, 0.34, ENT_PAL_MARBLE)
+      k.box(mid, GROUND_Y + 0.2, fixed, len, 0.04, 0.37, ENT_PAL_GOLD)
+      k.box(mid, GROUND_Y + 0.82, fixed, len, 0.13, 0.34, ENT_PAL_MARBLE)
+      k.box(mid, GROUND_Y + 0.91, fixed, len + 0.04, 0.04, 0.37, ENT_PAL_GOLD)
+    } else {
+      k.box(fixed, GROUND_Y, mid, 0.34, 0.22, len, ENT_PAL_MARBLE)
+      k.box(fixed, GROUND_Y + 0.2, mid, 0.37, 0.04, len, ENT_PAL_GOLD)
+      k.box(fixed, GROUND_Y + 0.82, mid, 0.34, 0.13, len, ENT_PAL_MARBLE)
+      k.box(fixed, GROUND_Y + 0.91, mid, 0.37, 0.04, len + 0.04, ENT_PAL_GOLD)
+    }
+    // Classical turned marble balusters
+    const balusters = Math.max(2, Math.round(len / 0.62))
+    for (let i = 1; i < balusters; i++) {
+      const u = a + (len * i) / balusters
+      const px = axis === 'x' ? u : fixed
+      const pz = axis === 'x' ? fixed : u
+      k.cyl(px, GROUND_Y + 0.24, pz, 0.085, 0.28, ENT_PAL_MARBLE, 0.115)
+      k.cyl(px, GROUND_Y + 0.52, pz, 0.115, 0.3, ENT_PAL_MARBLE, 0.08)
+    }
+    // Gilded marble corner & section piers (h = 1.18)
+    const piers = Math.max(1, Math.round(len / 6.0))
+    for (let i = 0; i <= piers; i++) {
+      const u = a + (len * i) / piers
+      const px = axis === 'x' ? u : fixed
+      const pz = axis === 'x' ? fixed : u
+      k.box(px, GROUND_Y, pz, 0.56, 0.26, 0.56, ENT_PAL_STONE)
+      k.box(px, GROUND_Y + 0.26, pz, 0.48, 0.72, 0.48, ENT_PAL_MARBLE)
+      k.box(px, GROUND_Y + 0.96, pz, 0.54, 0.08, 0.54, ENT_PAL_GOLD)
+      k.cyl(px, GROUND_Y + 1.04, pz, 0.14, 0.14, ENT_PAL_GOLD, 0.07)
+    }
+  }
+
+  addSpan('x', -fz, -fx, fx)
+  addSpan('z', -fx, -fz, fz)
+  addSpan('z', fx, -fz, fz)
+  addSpan('x', fz, -fx, -gateHalfW)
+  addSpan('x', fz, gateHalfW, fx)
+
+  // Pair of royal gilded marble gate piers crowned with verdigris copper cupolas (h = 1.60 <= 1.65)
+  for (const s of [-1, 1]) {
+    const gx = s * gateHalfW
+    k.box(gx, GROUND_Y, fz, 0.94, 0.24, 0.94, ENT_PAL_STONE)
+    k.box(gx, GROUND_Y + 0.24, fz, 0.78, 0.88, 0.78, ENT_PAL_MARBLE)
+    k.box(gx, GROUND_Y + 0.32, fz, 0.82, 0.06, 0.82, ENT_PAL_GOLD)
+    k.box(gx, GROUND_Y + 1.04, fz, 0.84, 0.08, 0.84, ENT_PAL_GOLD)
+    k.box(gx, GROUND_Y + 1.12, fz, 0.88, 0.1, 0.88, ENT_PAL_MARBLE)
+    k.cyl(gx, GROUND_Y + 1.22, fz, 0.34, 0.18, GARDEN_VERDIGRIS, 0.22)
+    k.cyl(gx, GROUND_Y + 1.4, fz, 0.22, 0.1, GARDEN_EMERALD, 0.08)
+    k.cyl(gx, GROUND_Y + 1.5, fz, 0.055, 0.1, ENT_PAL_GOLD, 0.012)
+  }
+}
+
+// Reuse harbor parkTree(k, kind), grounding its y = 0.4 base cleanly onto GROUND_Y (-0.34).
+function addParkTree(dest: Kit, kind: string, x: number, z: number, scale = 1, rotY = 0) {
+  const tmp = new Kit()
+  parkTree(tmp, kind)
+  const xform = new T.Matrix4()
+    .makeTranslation(x, GROUND_Y - 0.4 * scale, z)
+    .multiply(new T.Matrix4().makeRotationY(rotY))
+    .multiply(new T.Matrix4().makeScale(scale, scale, scale))
+  for (const [shape, parts] of tmp.parts) {
+    let list = dest.parts.get(shape)
+    if (!list) {
+      list = []
+      dest.parts.set(shape, list)
+    }
+    for (const part of parts) {
+      list.push({ color: part.color, matrix: xform.clone().multiply(part.matrix) })
+    }
+  }
+}
+
+function buildSurroundings(
+  layout: HouseLayoutDef,
+  outdoorGroundMaterial: T.MeshStandardMaterial,
+): T.Group {
+  const surroundingsGroup = new T.Group()
+  surroundingsGroup.name = 'house-surroundings'
+
+  const W = layout.width
+  const D = layout.depth
+  const ent = layout.entrance
+  const entCenterX = (ent.x + ent.span / 2) * cellSize - W
+
+  // 1. Harbor-style green grass ground (top flush at GROUND_Y = -0.34, 1.0-pitch stud shader).
+  // Central tiled 8×8 lawn zone extends ~32+ units past all walls; 4 framing slabs extend to ±120
+  // so extreme zoom-out / ultrawide viewports never expose bare edges and never Z-fight.
+  const lawnKit = new Kit()
+  const plotHalf = Math.ceil((Math.max(W, D) + 32) / 8) * 8
+  const outerHalf = 120
+  const slabH = 0.3
+  const slabY = GROUND_Y - slabH
+
+  for (let bz = -plotHalf; bz < plotHalf; bz += 8) {
+    for (let bx = -plotHalf; bx < plotHalf; bx += 8) {
+      const cx = bx + 4
+      const cz = bz + 4
+      const dist = Math.max(Math.abs(cx) - W, Math.abs(cz) - D)
+      // Blend smoothly into default harbor grass green (0x93ca50) toward the outer rim.
+      const col =
+        dist > 28
+          ? GROUND_BASE_GRASS
+          : GROUND_LAWN_TONES[hash(bx >> 3, bz >> 3, 71) % GROUND_LAWN_TONES.length]
+      lawnKit.flat(cx, slabY, cz, 8, slabH, 8, col)
+    }
+  }
+  const frameDepth = outerHalf - plotHalf
+  const frameCenter = plotHalf + frameDepth / 2
+  lawnKit.flat(0, slabY, -frameCenter, outerHalf * 2, slabH, frameDepth, GROUND_BASE_GRASS)
+  lawnKit.flat(0, slabY, frameCenter, outerHalf * 2, slabH, frameDepth, GROUND_BASE_GRASS)
+  lawnKit.flat(-frameCenter, slabY, 0, frameDepth, slabH, plotHalf * 2, GROUND_BASE_GRASS)
+  lawnKit.flat(frameCenter, slabY, 0, frameDepth, slabH, plotHalf * 2, GROUND_BASE_GRASS)
+
+  const lawnGroup = lawnKit.build(false)
+  lawnGroup.name = 'house-outdoor-grass'
+  for (const child of lawnGroup.children) {
+    if (child instanceof T.InstancedMesh) {
+      child.material = outdoorGroundMaterial
+    }
+  }
+  surroundingsGroup.add(lawnGroup)
+
+  // 2. Bespoke south entrance promenade leading from the entrance steps (z = D + 2..plotHalf).
+  const walkwayKit = new Kit()
+  const walkStartZ = D + 2
+  const walkEndZ = plotHalf
+  const walkLen = walkEndZ - walkStartZ
+
+  if (layout.kind === 'villa') {
+    // 4-stud-wide warm pearl-stone cottage path with light stone curbs
+    for (let z = walkStartZ; z < walkEndZ; z += 2) {
+      const rowIdx = (z - walkStartZ) >> 1
+      for (let sx = 0; sx < 2; sx++) {
+        const px = entCenterX - 1 + sx * 2
+        const col = WALKWAY_PEARL[hash(sx + rowIdx, rowIdx * 3, 83) % WALKWAY_PEARL.length]
+        walkwayKit.box(px, GROUND_Y - 0.01, z + 1, 1.94, 0.045, 1.94, col)
+      }
+    }
+    for (const side of [-1, 1]) {
+      walkwayKit.box(
+        entCenterX + side * 2.08,
+        GROUND_Y - 0.01,
+        walkStartZ + walkLen / 2,
+        0.16,
+        0.06,
+        walkLen,
+        WALKWAY_CURB,
+      )
+    }
+  } else if (layout.kind === 'villaLuxury') {
+    // 4.6-stud-wide French white & warm-cream checkerboard marble promenade with gilded edge lines
+    const tileW = 1.1
+    const cols = 4
+    for (let z = walkStartZ; z < walkEndZ; z += 1.5) {
+      const rowIdx = Math.round((z - walkStartZ) / 1.5)
+      const tileD = Math.min(1.5, walkEndZ - z)
+      for (let c = 0; c < cols; c++) {
+        const px = entCenterX + (c - (cols - 1) / 2) * tileW
+        const col = (rowIdx + c) % 2 === 0 ? ENT_LUX_MARBLE : GARDEN_MARBLE_WARM
+        walkwayKit.box(px, GROUND_Y - 0.01, z + tileD / 2, tileW - 0.04, 0.048, tileD - 0.04, col)
+      }
+    }
+    for (const side of [-1, 1]) {
+      walkwayKit.box(
+        entCenterX + side * 2.26,
+        GROUND_Y - 0.008,
+        walkStartZ + walkLen / 2,
+        0.1,
+        0.056,
+        walkLen,
+        ENT_LUX_GOLD,
+      )
+      walkwayKit.box(
+        entCenterX + side * 2.4,
+        GROUND_Y - 0.01,
+        walkStartZ + walkLen / 2,
+        0.18,
+        0.064,
+        walkLen,
+        ENT_LUX_STONE,
+      )
+    }
+  } else {
+    // 5.2-stud-wide royal white-marble ceremonial avenue with crimson carpet inlay & twin gilded borders
+    for (let z = walkStartZ; z < walkEndZ; z += 2) {
+      const rowIdx = (z - walkStartZ) >> 1
+      const segD = Math.min(2, walkEndZ - z)
+      const cz = z + segD / 2
+      // Flanking white marble bands
+      for (const side of [-1, 1]) {
+        const marbleCol = (rowIdx + (side > 0 ? 1 : 0)) % 2 === 0 ? ENT_PAL_MARBLE : GARDEN_MARBLE_WARM
+        walkwayKit.box(entCenterX + side * 1.82, GROUND_Y - 0.01, cz, 1.48, 0.05, segD - 0.04, marbleCol)
+      }
+      // Central royal crimson stone carpet runner
+      const carpetCol = rowIdx % 2 === 0 ? GARDEN_CARPET_CRIMSON : GARDEN_CARPET_CRIMSON_DARK
+      walkwayKit.box(entCenterX, GROUND_Y - 0.006, cz, 1.82, 0.056, segD - 0.03, carpetCol)
+    }
+    for (const side of [-1, 1]) {
+      // Twin gilded carpet trim rails
+      walkwayKit.box(
+        entCenterX + side * 0.99,
+        GROUND_Y - 0.005,
+        walkStartZ + walkLen / 2,
+        0.14,
+        0.06,
+        walkLen,
+        ENT_PAL_GOLD,
+      )
+      // Outer marble & carved-stone avenue curbs
+      walkwayKit.box(
+        entCenterX + side * 2.66,
+        GROUND_Y - 0.01,
+        walkStartZ + walkLen / 2,
+        0.2,
+        0.068,
+        walkLen,
+        ENT_PAL_STONE,
+      )
+    }
+  }
+
+  const walkwayGroup = walkwayKit.build(false)
+  walkwayGroup.name = 'house-outdoor-walkway'
+  surroundingsGroup.add(walkwayGroup)
+
+  // 3. Bespoke symmetrical courtyard landscaping & outer park trees (all batched into greeneryKit).
+  // Strict anti-occlusion clearance for 4-way 90° rotation:
+  // - Near/mid courtyard (<= 6.0 from walls): low fences, parterres, planters & fountains strictly <= 1.65 high
+  // - Outer perimeter (>= 8.5 from walls): full harbor park trees + companion shrubs
+  const greeneryKit = new Kit()
+
+  if (layout.kind === 'villa') {
+    // Cottage white-post & timber fence enclosing the garden (5.2 units from walls, open at south path)
+    const fx = W + 5.2
+    const fz = D + 5.2
+    addCottageFence(greeneryKit, fx, fz, 2.38)
+
+    // Entry flanking cream-stone timber planters & low blossoms
+    for (const s of [-1, 1]) {
+      addCottageEntryPlanter(greeneryKit, entCenterX + s * 3.15, D + 1.55, s > 0 ? 11 : 7)
+      flower(greeneryKit, entCenterX + s * 4.65, D + 1.85, 0, 0.72, GROUND_Y)
+      // Front yard symmetrical wooden flowerbeds, rounded shrubs & blooms
+      addWoodFlowerBed(greeneryKit, s * 6.8, D + 3.25, false, s > 0 ? 21 : 13)
+      bush(greeneryKit, s * 10.7, D + 3.2, 2, 0.74, GROUND_Y)
+      flower(greeneryKit, s * 13.0, D + 3.35, s > 0 ? 1 : 3, 0.74, GROUND_Y)
+      flower(greeneryKit, entCenterX + s * 3.65, D + 3.5, s > 0 ? 4 : 2, 0.72, GROUND_Y)
+      // West & East symmetrical garden beds & shrubs
+      addWoodFlowerBed(greeneryKit, s * (W + 2.9), -4.2, true, s > 0 ? 35 : 29)
+      addWoodFlowerBed(greeneryKit, s * (W + 2.9), 4.2, true, s > 0 ? 43 : 39)
+      bush(greeneryKit, s * (W + 2.9), 0, 5, 0.74, GROUND_Y)
+      flower(greeneryKit, s * (W + 2.9), -8.4, 3, 0.74, GROUND_Y)
+      flower(greeneryKit, s * (W + 2.9), 8.4, 1, 0.74, GROUND_Y)
+      // North rear garden symmetrical flowerbeds & blooms
+      addWoodFlowerBed(greeneryKit, s * 5.6, -(D + 2.9), false, s > 0 ? 59 : 51)
+      flower(greeneryKit, s * 10.2, -(D + 2.9), s > 0 ? 2 : 4, 0.74, GROUND_Y)
+    }
+    bush(greeneryKit, 0, -(D + 2.9), 2, 0.76, GROUND_Y)
+
+    // Outer countryside trees (>= 8.5 units from walls) + companion shrubs
+    addParkTree(greeneryKit, 'cherry', -(W + 8.8), -(D + 8.4), 0.94, 0.4)
+    addParkTree(greeneryKit, 'oak', W + 8.8, -(D + 8.4), 0.94, 1.5)
+    addParkTree(greeneryKit, 'oak', -(W + 8.8), D + 8.6, 0.92, 2.3)
+    addParkTree(greeneryKit, 'cherry', W + 8.8, D + 8.6, 0.92, 3.7)
+    addParkTree(greeneryKit, 'maple', -4.8, -(D + 9.8), 0.9, 0.9)
+    addParkTree(greeneryKit, 'cherry', 4.8, -(D + 9.8), 0.9, 2.8)
+    addParkTree(greeneryKit, 'cherry', -(W + 9.8), -1.2, 0.88, 5.0)
+    addParkTree(greeneryKit, 'oak', W + 9.8, 1.2, 0.9, 2.1)
+    addParkTree(greeneryKit, 'maple', -8.4, D + 9.8, 0.9, 1.4)
+    addParkTree(greeneryKit, 'cherry', 8.4, D + 9.8, 0.9, 4.3)
+
+    for (const s of [-1, 1]) {
+      bush(greeneryKit, s * (W + 7.2), -(D + 9.6), 0, 0.78, GROUND_Y)
+      bush(greeneryKit, s * (W + 9.6), -(D + 4.4), 3, 0.78, GROUND_Y)
+      bush(greeneryKit, s * (W + 9.6), D + 4.4, 2, 0.78, GROUND_Y)
+      flower(greeneryKit, entCenterX + s * 3.8, D + 8.6, s > 0 ? 1 : 3, 0.78, GROUND_Y)
+    }
+  } else if (layout.kind === 'villaLuxury') {
+    // French stone-base wrought-iron fence with gilded spears & marble gate piers (5.6 units from walls)
+    const fx = W + 5.6
+    const fz = D + 5.6
+    addLuxuryIronFence(greeneryKit, fx, fz, 2.72)
+
+    // Flanking marble urns beside the entrance steps
+    for (const s of [-1, 1]) {
+      addFormalUrnPlanter(greeneryKit, entCenterX + s * 3.45, D + 1.55, false, s > 0 ? 17 : 9)
+    }
+
+    // South formal front garden: symmetric Boxwood Parterres — west spiral topiary urn, east marble fountain
+    addBoxwoodParterre(greeneryKit, -8.8, D + 3.25, 8.4, 3.2, ENT_LUX_STONE, ENT_LUX_GOLD, GARDEN_LUX_ROSES, 1.35, 31)
+    addSpiralTopiaryUrn(greeneryKit, -8.8, D + 3.25)
+
+    addBoxwoodParterre(greeneryKit, 8.8, D + 3.25, 8.4, 3.2, ENT_LUX_STONE, ENT_LUX_GOLD, GARDEN_LUX_ROSES, 1.85, 47)
+    addFrenchFountain(greeneryKit, 8.8, D + 3.25)
+
+    for (const s of [-1, 1]) {
+      bush(greeneryKit, s * 15.8, D + 3.25, 1, 0.84, GROUND_Y)
+      flower(greeneryKit, s * 17.5, D + 1.5, 1, 0.76, GROUND_Y)
+      // West & East formal side rose beds & clipped shrubs
+      addBoxwoodParterre(greeneryKit, s * (W + 3.1), -6.2, 2.6, 5.2, ENT_LUX_STONE, null, GARDEN_LUX_ROSES, 0, s > 0 ? 63 : 53)
+      addBoxwoodParterre(greeneryKit, s * (W + 3.1), 6.2, 2.6, 5.2, ENT_LUX_STONE, null, GARDEN_LUX_ROSES, 0, s > 0 ? 79 : 71)
+      bush(greeneryKit, s * (W + 3.1), 0, 5, 0.82, GROUND_Y)
+      flower(greeneryKit, s * (W + 3.1), -11.2, 3, 0.76, GROUND_Y)
+      flower(greeneryKit, s * (W + 3.1), 11.2, 1, 0.76, GROUND_Y)
+      // North formal rose beds & clipped boxwood hedges
+      addBoxwoodParterre(greeneryKit, s * 9.6, -(D + 3.1), 5.0, 2.6, ENT_LUX_STONE, null, GARDEN_LUX_ROSES, 0, s > 0 ? 97 : 89)
+      bush(greeneryKit, s * 4.8, -(D + 3.1), 1, 0.84, GROUND_Y)
+      bush(greeneryKit, s * 14.8, -(D + 3.1), 1, 0.84, GROUND_Y)
+    }
+    addBoxwoodParterre(greeneryKit, 0, -(D + 3.1), 5.2, 2.6, ENT_LUX_STONE, ENT_LUX_GOLD, GARDEN_LUX_ROSES, 0, 103)
+
+    // Outer symmetrical French park trees (>= 9.0 units from walls)
+    addParkTree(greeneryKit, 'maple', -(W + 9.2), -(D + 9.2), 0.96, 0.5)
+    addParkTree(greeneryKit, 'maple', W + 9.2, -(D + 9.2), 0.96, 2.0)
+    addParkTree(greeneryKit, 'cherry', -(W + 9.2), D + 9.2, 0.94, 2.9)
+    addParkTree(greeneryKit, 'cherry', W + 9.2, D + 9.2, 0.94, 4.2)
+    addParkTree(greeneryKit, 'cherry', -8.6, -(D + 10.2), 0.92, 0.9)
+    addParkTree(greeneryKit, 'oak', 0, -(D + 10.8), 0.95, 1.8)
+    addParkTree(greeneryKit, 'cherry', 8.6, -(D + 10.2), 0.92, 3.1)
+    addParkTree(greeneryKit, 'oak', -(W + 10.0), -5.4, 0.92, 1.1)
+    addParkTree(greeneryKit, 'cherry', -(W + 10.0), 5.4, 0.92, 3.6)
+    addParkTree(greeneryKit, 'oak', W + 10.0, -5.4, 0.92, 2.4)
+    addParkTree(greeneryKit, 'cherry', W + 10.0, 5.4, 0.92, 4.8)
+    addParkTree(greeneryKit, 'oak', -11.4, D + 10.0, 0.94, 1.5)
+    addParkTree(greeneryKit, 'oak', 11.4, D + 10.0, 0.94, 3.9)
+
+    for (const s of [-1, 1]) {
+      bush(greeneryKit, s * (W + 8.6), -(D + 5.2), 3, 0.8, GROUND_Y)
+      bush(greeneryKit, s * (W + 8.6), D + 5.2, 0, 0.8, GROUND_Y)
+      flower(greeneryKit, entCenterX + s * 4.4, D + 9.0, s > 0 ? 1 : 3, 0.8, GROUND_Y)
+    }
+  } else {
+    // 'villaPalace' — Grand mirror-symmetrical royal estate with marble balustrade & twin palace fountains
+    const fx = W + 6.0
+    const fz = D + 6.0
+    addPalaceBalustrade(greeneryKit, fx, fz, 3.0)
+
+    // Flanking royal marble urns beside entrance steps
+    for (const s of [-1, 1]) {
+      addFormalUrnPlanter(greeneryKit, entCenterX + s * 3.55, D + 1.35, true, s > 0 ? 29 : 19)
+      // Strictly mirror-symmetric front courtyard wings: twin royal tiered fountains + gilded rose parterres
+      addPalaceFountain(greeneryKit, s * 10.6, D + 3.4)
+      addBoxwoodParterre(greeneryKit, s * 6.0, D + 3.4, 3.6, 2.9, ENT_PAL_MARBLE, ENT_PAL_GOLD, GARDEN_PAL_ROSES, 0, s > 0 ? 41 : 37)
+      addBoxwoodParterre(greeneryKit, s * 15.2, D + 3.4, 3.6, 2.9, ENT_PAL_MARBLE, ENT_PAL_GOLD, GARDEN_PAL_ROSES, 0, s > 0 ? 59 : 53)
+      bush(greeneryKit, s * 19.6, D + 3.4, 1, 0.88, GROUND_Y)
+      flower(greeneryKit, s * 21.4, D + 1.6, 1, 0.78, GROUND_Y)
+      // West & East formal palace parterres & clipped hedges
+      addBoxwoodParterre(greeneryKit, s * (W + 3.3), -8.6, 2.8, 4.8, ENT_PAL_MARBLE, ENT_PAL_GOLD, GARDEN_PAL_ROSES, 0, s > 0 ? 73 : 67)
+      addBoxwoodParterre(greeneryKit, s * (W + 3.3), 0, 2.8, 4.8, ENT_PAL_MARBLE, ENT_PAL_GOLD, GARDEN_PAL_ROSES, 0, s > 0 ? 83 : 79)
+      addBoxwoodParterre(greeneryKit, s * (W + 3.3), 8.6, 2.8, 4.8, ENT_PAL_MARBLE, ENT_PAL_GOLD, GARDEN_PAL_ROSES, 0, s > 0 ? 97 : 89)
+      bush(greeneryKit, s * (W + 3.3), -4.3, 1, 0.84, GROUND_Y)
+      bush(greeneryKit, s * (W + 3.3), 4.3, 1, 0.84, GROUND_Y)
+      bush(greeneryKit, s * (W + 3.3), -13.2, 5, 0.82, GROUND_Y)
+      bush(greeneryKit, s * (W + 3.3), 13.2, 5, 0.82, GROUND_Y)
+      // North royal rear garden gilded rose parterres & hedges
+      addBoxwoodParterre(greeneryKit, s * 9.6, -(D + 3.3), 5.2, 2.8, ENT_PAL_MARBLE, ENT_PAL_GOLD, GARDEN_PAL_ROSES, 0, s > 0 ? 113 : 107)
+      addBoxwoodParterre(greeneryKit, s * 17.2, -(D + 3.3), 4.4, 2.8, ENT_PAL_MARBLE, ENT_PAL_GOLD, GARDEN_PAL_ROSES, 0, s > 0 ? 131 : 127)
+      bush(greeneryKit, s * 5.2, -(D + 3.3), 1, 0.88, GROUND_Y)
+      bush(greeneryKit, s * 13.6, -(D + 3.3), 1, 0.88, GROUND_Y)
+    }
+    addBoxwoodParterre(greeneryKit, 0, -(D + 3.3), 6.2, 2.8, ENT_PAL_MARBLE, ENT_PAL_GOLD, GARDEN_PAL_ROSES, 0, 101)
+
+    // Outer perimeter strictly symmetrical royal cypress colonnade (>= 9.4 units from walls)
+    for (const s of [-1, 1]) {
+      addParkTree(greeneryKit, 'cypress', s * 7.4, D + 9.4, 0.94, s > 0 ? 0.4 : 1.9)
+      addParkTree(greeneryKit, 'cypress', s * 15.8, D + 9.4, 0.94, s > 0 ? 1.2 : 2.7)
+      addParkTree(greeneryKit, 'cypress', s * 8.6, -(D + 9.6), 0.95, s > 0 ? 0.6 : 2.1)
+      addParkTree(greeneryKit, 'cypress', s * 16.8, -(D + 9.6), 0.95, s > 0 ? 1.6 : 3.2)
+      addParkTree(greeneryKit, 'cypress', s * (W + 9.6), -10.4, 0.95, s > 0 ? 0.8 : 2.4)
+      addParkTree(greeneryKit, 'cypress', s * (W + 9.6), 0, 0.96, s > 0 ? 1.5 : 3.1)
+      addParkTree(greeneryKit, 'cypress', s * (W + 9.6), 10.4, 0.95, s > 0 ? 2.2 : 3.8)
+    }
+    addParkTree(greeneryKit, 'cypress', 0, -(D + 9.6), 0.96, 1.1)
+
+    // Outer framing grove (cherries, oaks, maples symmetrically framing corners & rear park)
+    addParkTree(greeneryKit, 'cherry', -(W + 9.8), -(D + 9.8), 1.0, 0.3)
+    addParkTree(greeneryKit, 'cherry', W + 9.8, -(D + 9.8), 1.0, 2.4)
+    addParkTree(greeneryKit, 'maple', -(W + 9.8), D + 9.6, 0.96, 1.5)
+    addParkTree(greeneryKit, 'maple', W + 9.8, D + 9.6, 0.96, 3.6)
+    addParkTree(greeneryKit, 'oak', -12.6, -(D + 12.6), 1.0, 0.7)
+    addParkTree(greeneryKit, 'maple', 0, -(D + 13.0), 1.0, 2.0)
+    addParkTree(greeneryKit, 'oak', 12.6, -(D + 12.6), 1.0, 3.3)
+    addParkTree(greeneryKit, 'cherry', -(W + 12.2), -5.2, 0.96, 1.1)
+    addParkTree(greeneryKit, 'oak', -(W + 12.2), 5.2, 0.98, 2.8)
+    addParkTree(greeneryKit, 'cherry', W + 12.2, -5.2, 0.96, 3.9)
+    addParkTree(greeneryKit, 'oak', W + 12.2, 5.2, 0.98, 5.1)
+
+    for (const s of [-1, 1]) {
+      bush(greeneryKit, s * 11.6, D + 9.6, 2, 0.84, GROUND_Y)
+      bush(greeneryKit, s * 12.6, -(D + 9.8), 0, 0.84, GROUND_Y)
+      flower(greeneryKit, entCenterX + s * 4.8, D + 9.2, s > 0 ? 1 : 3, 0.82, GROUND_Y)
+    }
+  }
+
+  const greeneryGroup = greeneryKit.build(true)
+  greeneryGroup.name = 'house-outdoor-greenery'
+  surroundingsGroup.add(greeneryGroup)
+
+  return surroundingsGroup
+}
+
+function addExteriorWindow(
+  k: Kit,
+  axis: 'x' | 'z',
+  uCenter: number,
+  wallCenter: number,
+  inwardNormal: number,
+  span: number,
+  useGoldFrame: boolean,
+  windowMat: T.MeshStandardMaterial,
+  paneGeos: T.BufferGeometry[],
+  paneMeshes: T.Mesh[],
+) {
+  const spanLen = span * cellSize
+  const openW = spanLen - WIN_MARGIN * 2
+  const openH = WIN_TOP - WIN_BOTTOM
+  const frameCol = useGoldFrame ? WIN_GOLD : WIN_WOOD
+  const frameT = 0.11
+  const frameD = EXT_WALL_T + 0.08
+
+  // Sill & head lintel spanning slightly past the window jambs
+  if (axis === 'x') {
+    k.box(uCenter, WIN_BOTTOM - 0.08, wallCenter, openW + 0.24, 0.12, EXT_WALL_T + 0.22, WIN_SILL)
+    k.box(uCenter, WIN_TOP - 0.02, wallCenter, openW + 0.2, 0.12, EXT_WALL_T + 0.14, frameCol)
+    // Left & right jamb frames
+    for (const s of [-1, 1]) {
+      k.box(uCenter + s * (openW / 2 - frameT / 2), WIN_BOTTOM + 0.04, wallCenter, frameT, openH - 0.06, frameD, frameCol)
+    }
+    // Delicate French mullions
+    const panes = span >= 2 ? 3 : 2
+    for (let m = 1; m < panes; m++) {
+      const mu = uCenter - openW / 2 + (openW * m) / panes
+      k.flat(mu, WIN_BOTTOM + 0.06, wallCenter, 0.065, openH - 0.1, 0.12, frameCol)
+    }
+    k.flat(uCenter, WIN_BOTTOM + openH * 0.56, wallCenter, openW - 0.12, 0.065, 0.12, frameCol)
+    // Subtle corner glass sheen
+    k.flat(uCenter - openW * 0.24, WIN_TOP - 0.55, wallCenter + inwardNormal * 0.04, 0.07, 0.42, 0.012, WIN_GLINT, -0.52)
+  } else {
+    k.box(wallCenter, WIN_BOTTOM - 0.08, uCenter, EXT_WALL_T + 0.22, 0.12, openW + 0.24, WIN_SILL)
+    k.box(wallCenter, WIN_TOP - 0.02, uCenter, EXT_WALL_T + 0.14, 0.12, openW + 0.2, frameCol)
+    for (const s of [-1, 1]) {
+      k.box(wallCenter, WIN_BOTTOM + 0.04, uCenter + s * (openW / 2 - frameT / 2), frameD, openH - 0.06, frameT, frameCol)
+    }
+    const panes = span >= 2 ? 3 : 2
+    for (let m = 1; m < panes; m++) {
+      const mu = uCenter - openW / 2 + (openW * m) / panes
+      k.flat(wallCenter, WIN_BOTTOM + 0.06, mu, 0.12, openH - 0.1, 0.065, frameCol)
+    }
+    k.flat(wallCenter, WIN_BOTTOM + openH * 0.56, uCenter, 0.12, 0.065, openW - 0.12, frameCol)
+    k.flat(wallCenter + inwardNormal * 0.04, WIN_TOP - 0.55, uCenter - openW * 0.24, 0.012, 0.42, 0.07, WIN_GLINT, 0, -0.52)
+  }
+
+  // Translucent glass pane mesh (controlled via setWindowTint)
+  const paneGeo =
+    axis === 'x'
+      ? new T.BoxGeometry(openW - frameT * 1.4, openH - 0.16, 0.045)
+      : new T.BoxGeometry(0.045, openH - 0.16, openW - frameT * 1.4)
+  paneGeos.push(paneGeo)
+  const pane = new T.Mesh(paneGeo, windowMat)
+  pane.position.set(
+    axis === 'x' ? uCenter : wallCenter,
+    (WIN_BOTTOM + WIN_TOP) / 2,
+    axis === 'x' ? wallCenter : uCenter,
+  )
+  pane.name = 'house-window-pane'
+  paneMeshes.push(pane)
+}
+
+// Fixed villa-specific double entrance doors strictly matched to each exterior harbor villa model.
+function addSouthEntranceDoor(
+  k: Kit,
+  kind: HouseKind,
+  uCenter: number,
+  wallCenter: number,
+  span: number,
+  windowMat: T.MeshStandardMaterial,
+  paneGeos: T.BufferGeometry[],
+  sidePanes: T.Mesh[],
+  allWindowPanes: T.Mesh[],
+) {
+  const spanLen = span * cellSize
+  const openW = Math.min(spanLen - WIN_MARGIN * 2, 3.32)
+  const jambW = 0.16
+  const leafSpan = (openW - jambW * 2 - 0.06) / 2
+  const doorH = EXT_DOOR_TOP - 0.08
+  const leafT = 0.14
+
+  if (kind === 'villa') {
+    // Coastal Villa: cream stone surround + warm walnut threshold & twin walnut leaves + honey trim +
+    // deep cedar lower raised panel + upper 6-pane cream-mullioned French glass + brass hinges & twin pulls.
+    k.box(uCenter, 0, wallCenter, openW + 0.22, 0.06, EXT_WALL_T + 0.18, ENT_VILLA_WALNUT)
+    k.box(uCenter, 0.045, wallCenter, openW + 0.14, 0.025, EXT_WALL_T + 0.2, ENT_VILLA_HONEY)
+    k.box(uCenter, EXT_DOOR_TOP - 0.06, wallCenter, openW + 0.26, 0.16, EXT_WALL_T + 0.16, ENT_VILLA_CREAM)
+    k.box(uCenter, EXT_DOOR_TOP + 0.08, wallCenter, openW + 0.38, 0.09, EXT_WALL_T + 0.24, ENT_VILLA_CREAM)
+    for (const s of [-1, 1]) {
+      const jx = uCenter + s * (openW / 2 - jambW / 2)
+      k.box(jx, 0.05, wallCenter, jambW, doorH, EXT_WALL_T + 0.12, ENT_VILLA_CREAM)
+      // Brass hinges visible on both faces along the outer jamb pivot
+      const hingeX = uCenter + s * (openW / 2 - jambW - 0.01)
+      for (const hy of [0.46, 2.78]) {
+        k.cyl(hingeX, hy, wallCenter, 0.055, 0.34, ENT_VILLA_BRASS)
+      }
+    }
+
+    for (const s of [-1, 1]) {
+      const lx = uCenter + s * (leafSpan / 2 + 0.025)
+      const lowerTop = 1.36
+      const glassY0 = 1.44
+      const glassY1 = doorH - 0.16
+      const glassH = glassY1 - glassY0
+      const stileW = 0.15
+
+      // Lower solid walnut section + horizontal honey wood accent bars (double-sided)
+      k.box(lx, 0.06, wallCenter, leafSpan, lowerTop - 0.06, leafT, ENT_VILLA_WALNUT)
+      for (const ry of [0.14, 1.24, doorH - 0.12]) {
+        k.box(lx, ry, wallCenter, leafSpan - 0.12, 0.1, leafT + 0.032, ENT_VILLA_HONEY)
+      }
+      // Lower deep-cedar recessed panel & walnut core (double-sided relief)
+      k.box(lx, 0.32, wallCenter, leafSpan - 0.24, 0.82, leafT + 0.032, ENT_VILLA_CEDAR)
+      k.box(lx, 0.41, wallCenter, leafSpan - 0.38, 0.64, leafT + 0.054, ENT_VILLA_WALNUT)
+
+      // Upper walnut outer stiles & top rail framing the open glass bay
+      k.box(lx, glassY1, wallCenter, leafSpan, doorH - glassY1, leafT, ENT_VILLA_WALNUT)
+      for (const side of [-1, 1]) {
+        k.box(lx + side * (leafSpan / 2 - stileW / 2), lowerTop, wallCenter, stileW, glassY1 - lowerTop, leafT, ENT_VILLA_WALNUT)
+      }
+      // Cream French window inner frame + 6-pane cream muntins (1 vertical + 2 horizontal)
+      const frameW = leafSpan - stileW * 2
+      k.box(lx, lowerTop, wallCenter, frameW + 0.06, 0.08, leafT + 0.02, ENT_VILLA_CREAM)
+      k.box(lx, glassY1 - 0.06, wallCenter, frameW + 0.06, 0.08, leafT + 0.02, ENT_VILLA_CREAM)
+      for (const side of [-1, 1]) {
+        k.box(lx + side * (frameW / 2 - 0.03), glassY0, wallCenter, 0.075, glassH, leafT + 0.02, ENT_VILLA_CREAM)
+      }
+      k.flat(lx, glassY0, wallCenter, 0.055, glassH, 0.1, ENT_VILLA_CREAM)
+      for (const frac of [1 / 3, 2 / 3]) {
+        k.flat(lx, glassY0 + glassH * frac - 0.028, wallCenter, frameW - 0.08, 0.055, 0.1, ENT_VILLA_CREAM)
+      }
+      // Double-sided brass pull handles near the center meeting stile
+      const hx = uCenter + s * 0.17
+      k.box(hx, 1.38, wallCenter, 0.085, 0.44, leafT + 0.04, ENT_VILLA_BRASS)
+      for (const fz of [-1, 1]) {
+        k.box(hx, 1.44, wallCenter + fz * 0.12, 0.06, 0.34, 0.04, ENT_VILLA_BRASS)
+        for (const py of [1.46, 1.74]) {
+          k.box(hx, py, wallCenter + fz * 0.09, 0.045, 0.045, 0.06, ENT_VILLA_BRASS)
+        }
+      }
+      addDoorGlassPane(
+        'x',
+        lx,
+        wallCenter,
+        glassY0 + 0.02,
+        glassY1 - 0.06,
+        frameW - 0.1,
+        0.04,
+        windowMat,
+        paneGeos,
+        sidePanes,
+        'house-door-pane',
+        allWindowPanes,
+      )
+    }
+    return
+  }
+
+  if (kind === 'villaLuxury') {
+    // Luxury Garden Villa: carved fluted white-marble piers + gold neckings & lantern accents +
+    // carved grey-stone threshold + deep mahogany double leaves + brushed gold kickplate & waist rail +
+    // gilded lower mahogany relief + gold/white 6-pane French glass + elongated gilded twin pulls.
+    k.box(uCenter, 0, wallCenter, openW + 0.24, 0.06, EXT_WALL_T + 0.2, ENT_LUX_STONE)
+    k.box(uCenter, 0.045, wallCenter, openW + 0.14, 0.022, EXT_WALL_T + 0.22, ENT_LUX_GOLD)
+    k.box(uCenter, EXT_DOOR_TOP - 0.07, wallCenter, openW + 0.3, 0.17, EXT_WALL_T + 0.18, ENT_LUX_MARBLE)
+    k.box(uCenter, EXT_DOOR_TOP + 0.09, wallCenter, openW + 0.42, 0.07, EXT_WALL_T + 0.24, ENT_LUX_GOLD)
+    k.box(uCenter, EXT_DOOR_TOP + 0.15, wallCenter, openW + 0.48, 0.09, EXT_WALL_T + 0.28, ENT_LUX_MARBLE)
+    for (const s of [-1, 1]) {
+      const jx = uCenter + s * (openW / 2 - jambW / 2)
+      k.box(jx, 0.05, wallCenter, jambW + 0.04, doorH, EXT_WALL_T + 0.14, ENT_LUX_MARBLE)
+      // Fluted pilaster ribs + upper & lower gold necking rings
+      k.box(jx, 0.26, wallCenter, jambW + 0.08, 0.07, EXT_WALL_T + 0.18, ENT_LUX_GOLD)
+      k.box(jx, doorH - 0.26, wallCenter, jambW + 0.08, 0.07, EXT_WALL_T + 0.18, ENT_LUX_GOLD)
+      k.box(jx, 0.34, wallCenter, 0.05, doorH - 0.62, EXT_WALL_T + 0.18, ENT_LUX_STONE)
+      // Subtle twin-sided pilaster coach-lantern accent on the jamb shoulder
+      const lanternX = uCenter + s * (openW / 2 + 0.06)
+      k.box(lanternX, 2.38, wallCenter, 0.12, 0.32, EXT_WALL_T + 0.22, ENT_LUX_GOLD)
+      k.box(lanternX, 2.44, wallCenter, 0.09, 0.2, EXT_WALL_T + 0.25, ENT_LUX_LAMP)
+      // Three gilded brass hinges along the outer jamb pivot
+      const hingeX = uCenter + s * (openW / 2 - jambW - 0.01)
+      for (const hy of [0.44, 1.66, 2.86]) {
+        k.cyl(hingeX, hy, wallCenter, 0.052, 0.32, ENT_LUX_GOLD)
+      }
+    }
+
+    for (const s of [-1, 1]) {
+      const lx = uCenter + s * (leafSpan / 2 + 0.025)
+      const lowerTop = 1.28
+      const glassY0 = 1.38
+      const glassY1 = doorH - 0.18
+      const glassH = glassY1 - glassY0
+      const stileW = 0.14
+
+      // Deep mahogany lower door leaf + brushed gold kickplate & accent rails (double-sided)
+      k.box(lx, 0.06, wallCenter, leafSpan, lowerTop - 0.06, leafT, ENT_LUX_MAHOGANY)
+      k.box(lx, 0.06, wallCenter, leafSpan - 0.06, 0.24, leafT + 0.032, ENT_LUX_GOLD)
+      for (const ry of [1.18, doorH - 0.12]) {
+        k.box(lx, ry, wallCenter, leafSpan - 0.08, 0.085, leafT + 0.032, ENT_LUX_GOLD)
+      }
+      // Gilded lower mahogany relief panel
+      k.box(lx, 0.36, wallCenter, leafSpan - 0.2, 0.74, leafT + 0.03, ENT_LUX_GOLD)
+      k.box(lx, 0.41, wallCenter, leafSpan - 0.3, 0.64, leafT + 0.048, ENT_LUX_MAHOGANY_DEEP)
+      k.box(lx, 0.49, wallCenter, leafSpan - 0.44, 0.48, leafT + 0.062, ENT_LUX_MAHOGANY)
+
+      // Upper mahogany stiles & top rail
+      k.box(lx, glassY1, wallCenter, leafSpan, doorH - glassY1, leafT, ENT_LUX_MAHOGANY)
+      for (const side of [-1, 1]) {
+        k.box(lx + side * (leafSpan / 2 - stileW / 2), lowerTop, wallCenter, stileW, glassY1 - lowerTop, leafT, ENT_LUX_MAHOGANY)
+      }
+      // Gold outer bezel + white marble inner window frame + 6-pane white French muntins
+      const frameW = leafSpan - stileW * 2
+      k.box(lx, lowerTop, wallCenter, frameW + 0.06, 0.06, leafT + 0.032, ENT_LUX_GOLD)
+      k.box(lx, glassY1 - 0.05, wallCenter, frameW + 0.06, 0.06, leafT + 0.032, ENT_LUX_GOLD)
+      for (const side of [-1, 1]) {
+        k.box(lx + side * (frameW / 2 - 0.025), lowerTop, wallCenter, 0.055, glassY1 - lowerTop, leafT + 0.032, ENT_LUX_GOLD)
+        k.box(lx + side * (frameW / 2 - 0.065), glassY0, wallCenter, 0.05, glassH, leafT + 0.02, ENT_LUX_MARBLE)
+      }
+      k.box(lx, glassY0 - 0.04, wallCenter, frameW - 0.06, 0.05, leafT + 0.02, ENT_LUX_MARBLE)
+      k.box(lx, glassY1 - 0.09, wallCenter, frameW - 0.06, 0.05, leafT + 0.02, ENT_LUX_MARBLE)
+      k.flat(lx, glassY0, wallCenter, 0.05, glassH, 0.1, ENT_LUX_MARBLE)
+      for (const frac of [1 / 3, 2 / 3]) {
+        k.flat(lx, glassY0 + glassH * frac - 0.025, wallCenter, frameW - 0.12, 0.05, 0.1, ENT_LUX_MARBLE)
+      }
+
+      // Slender elongated gilded twin pulls (double-sided)
+      const hx = uCenter + s * 0.16
+      k.box(hx, 1.32, wallCenter, 0.095, 0.64, leafT + 0.036, ENT_LUX_GOLD)
+      for (const fz of [-1, 1]) {
+        k.box(hx, 1.4, wallCenter + fz * 0.12, 0.046, 0.48, 0.038, ENT_LUX_GOLD)
+        for (const py of [1.44, 1.82]) {
+          k.box(hx, py, wallCenter + fz * 0.09, 0.04, 0.04, 0.06, ENT_LUX_GOLD)
+        }
+      }
+      addDoorGlassPane(
+        'x',
+        lx,
+        wallCenter,
+        glassY0 + 0.01,
+        glassY1 - 0.09,
+        frameW - 0.16,
+        0.04,
+        windowMat,
+        paneGeos,
+        sidePanes,
+        'house-door-pane',
+        allWindowPanes,
+      )
+    }
+    return
+  }
+
+  // 'villaPalace' — Corinthian white-marble & gold pilasters + gilded marble threshold +
+  // royal ebony double doors + full gilded perimeter trim + double-framed diamond crimson jewel panel +
+  // grand gold-mullioned 6-pane French glass + elongated royal gilded pulls.
+  k.box(uCenter, 0, wallCenter, openW + 0.28, 0.06, EXT_WALL_T + 0.22, ENT_PAL_MARBLE)
+  k.box(uCenter, 0.045, wallCenter, openW + 0.2, 0.025, EXT_WALL_T + 0.25, ENT_PAL_GOLD)
+  k.box(uCenter, EXT_DOOR_TOP - 0.07, wallCenter, openW + 0.34, 0.18, EXT_WALL_T + 0.2, ENT_PAL_MARBLE)
+  k.box(uCenter, EXT_DOOR_TOP + 0.09, wallCenter, openW + 0.48, 0.08, EXT_WALL_T + 0.26, ENT_PAL_GOLD)
+  // Royal gilded pediment crest above the palace lintel
+  k.box(uCenter, EXT_DOOR_TOP + 0.17, wallCenter, openW * 0.58, 0.12, EXT_WALL_T + 0.24, ENT_PAL_MARBLE)
+  k.box(uCenter, EXT_DOOR_TOP + 0.27, wallCenter, openW * 0.32, 0.1, EXT_WALL_T + 0.26, ENT_PAL_GOLD)
+  for (const s of [-1, 1]) {
+    const jx = uCenter + s * (openW / 2 - jambW / 2)
+    // Corinthian stepped plinth + fluted marble shaft + gilded Corinthian capital
+    k.box(jx, 0.05, wallCenter, jambW + 0.1, 0.24, EXT_WALL_T + 0.2, ENT_PAL_MARBLE)
+    k.box(jx, 0.28, wallCenter, jambW + 0.12, 0.06, EXT_WALL_T + 0.22, ENT_PAL_GOLD)
+    k.box(jx, 0.34, wallCenter, jambW + 0.04, doorH - 0.68, EXT_WALL_T + 0.16, ENT_PAL_MARBLE)
+    k.box(jx, 0.38, wallCenter, 0.05, doorH - 0.76, EXT_WALL_T + 0.2, ENT_PAL_STONE)
+    k.box(jx, doorH - 0.34, wallCenter, jambW + 0.1, 0.12, EXT_WALL_T + 0.22, ENT_PAL_GOLD)
+    k.box(jx, doorH - 0.22, wallCenter, jambW + 0.14, 0.14, EXT_WALL_T + 0.24, ENT_PAL_GOLD_DEEP)
+    k.box(jx, doorH - 0.08, wallCenter, jambW + 0.16, 0.08, EXT_WALL_T + 0.26, ENT_PAL_MARBLE)
+    const hingeX = uCenter + s * (openW / 2 - jambW - 0.01)
+    for (const hy of [0.44, 1.66, 2.86]) {
+      k.cyl(hingeX, hy, wallCenter, 0.052, 0.32, ENT_PAL_GOLD)
+    }
+  }
+
+  for (const s of [-1, 1]) {
+    const lx = uCenter + s * (leafSpan / 2 + 0.025)
+    const lowerTop = 1.26
+    const glassY0 = 1.36
+    const glassY1 = doorH - 0.16
+    const glassH = glassY1 - glassY0
+    const stileW = 0.14
+
+    // Royal ebony lower leaf body + wide gilded kickplate, waist rail & full perimeter gilded trim
+    k.box(lx, 0.06, wallCenter, leafSpan, lowerTop - 0.06, leafT, ENT_PAL_EBONY)
+    k.box(lx, 0.06, wallCenter, leafSpan - 0.04, 0.26, leafT + 0.034, ENT_PAL_GOLD)
+    for (const ry of [1.18, doorH - 0.11]) {
+      k.box(lx, ry, wallCenter, leafSpan - 0.04, 0.08, leafT + 0.034, ENT_PAL_GOLD)
+    }
+    for (const side of [-1, 1]) {
+      k.box(lx + side * (leafSpan / 2 - 0.045), 0.3, wallCenter, 0.055, doorH - 0.36, leafT + 0.032, ENT_PAL_GOLD)
+    }
+
+    // Lower double-framed gilded ebony relief panel with central gold diamond & royal crimson jewel
+    k.box(lx, 0.36, wallCenter, leafSpan - 0.2, 0.76, leafT + 0.028, ENT_PAL_GOLD)
+    k.box(lx, 0.41, wallCenter, leafSpan - 0.3, 0.66, leafT + 0.044, ENT_PAL_EBONY_DEEP)
+    k.box(lx, 0.48, wallCenter, leafSpan - 0.42, 0.52, leafT + 0.056, ENT_PAL_GOLD_DEEP)
+    k.box(lx, 0.52, wallCenter, leafSpan - 0.5, 0.44, leafT + 0.066, ENT_PAL_EBONY)
+    k.box(lx, 0.62, wallCenter, 0.24, 0.24, leafT + 0.078, ENT_PAL_GOLD, Math.PI / 4)
+    k.box(lx, 0.675, wallCenter, 0.13, 0.13, leafT + 0.092, ENT_PAL_CRIMSON, Math.PI / 4)
+
+    // Upper royal ebony stiles & top rail
+    k.box(lx, glassY1, wallCenter, leafSpan, doorH - glassY1, leafT, ENT_PAL_EBONY)
+    for (const side of [-1, 1]) {
+      k.box(lx + side * (leafSpan / 2 - stileW / 2), lowerTop, wallCenter, stileW, glassY1 - lowerTop, leafT, ENT_PAL_EBONY)
+    }
+    // Gilded window frame + white-marble inner bezel + fine gilded 6-pane French muntins
+    const frameW = leafSpan - stileW * 2
+    k.box(lx, lowerTop, wallCenter, frameW + 0.06, 0.06, leafT + 0.034, ENT_PAL_GOLD)
+    k.box(lx, glassY1 - 0.05, wallCenter, frameW + 0.06, 0.06, leafT + 0.034, ENT_PAL_GOLD)
+    for (const side of [-1, 1]) {
+      k.box(lx + side * (frameW / 2 - 0.025), lowerTop, wallCenter, 0.055, glassY1 - lowerTop, leafT + 0.034, ENT_PAL_GOLD)
+      k.box(lx + side * (frameW / 2 - 0.062), glassY0, wallCenter, 0.042, glassH, leafT + 0.02, ENT_PAL_MARBLE)
+    }
+    k.box(lx, glassY0 - 0.04, wallCenter, frameW - 0.06, 0.042, leafT + 0.02, ENT_PAL_MARBLE)
+    k.box(lx, glassY1 - 0.09, wallCenter, frameW - 0.06, 0.042, leafT + 0.02, ENT_PAL_MARBLE)
+    k.flat(lx, glassY0, wallCenter, 0.048, glassH, 0.1, ENT_PAL_GOLD)
+    for (const frac of [1 / 3, 2 / 3]) {
+      k.flat(lx, glassY0 + glassH * frac - 0.024, wallCenter, frameW - 0.12, 0.048, 0.1, ENT_PAL_GOLD)
+    }
+
+    // Elongated royal gilded double pulls (double-sided)
+    const hx = uCenter + s * 0.16
+    k.box(hx, 1.28, wallCenter, 0.105, 0.7, leafT + 0.038, ENT_PAL_GOLD)
+    for (const fz of [-1, 1]) {
+      k.box(hx, 1.38, wallCenter + fz * 0.125, 0.048, 0.52, 0.04, ENT_PAL_GOLD)
+      for (const py of [1.42, 1.84]) {
+        k.box(hx, py, wallCenter + fz * 0.092, 0.042, 0.042, 0.062, ENT_PAL_GOLD)
+      }
+    }
+    addDoorGlassPane(
+      'x',
+      lx,
+      wallCenter,
+      glassY0 + 0.01,
+      glassY1 - 0.09,
+      frameW - 0.16,
+      0.04,
+      windowMat,
+      paneGeos,
+      sidePanes,
+      'house-door-pane',
+      allWindowPanes,
+    )
+  }
+}
+
+function addSouthEntranceDoorLow(
+  k: Kit,
+  kind: HouseKind,
+  uCenter: number,
+  wallCenter: number,
+  span: number,
+) {
+  const spanLen = span * cellSize
+  const openW = Math.min(spanLen - WIN_MARGIN * 2, 3.32)
+  const jambW = 0.16
+  const leafSpan = (openW - jambW * 2 - 0.06) / 2
+
+  const isPalace = kind === 'villaPalace'
+  const isLuxury = kind === 'villaLuxury'
+  const thresholdCol = isPalace ? ENT_PAL_MARBLE : isLuxury ? ENT_LUX_STONE : ENT_VILLA_WALNUT
+  const jambCol = isPalace ? ENT_PAL_MARBLE : isLuxury ? ENT_LUX_MARBLE : ENT_VILLA_CREAM
+  const leafCol = isPalace ? ENT_PAL_EBONY : isLuxury ? ENT_LUX_MAHOGANY : ENT_VILLA_WALNUT
+  const trimCol = isPalace ? ENT_PAL_GOLD : isLuxury ? ENT_LUX_GOLD : ENT_VILLA_HONEY
+
+  // Low bespoke threshold across entrance opening
+  k.box(uCenter, 0, wallCenter, openW + 0.22, 0.06, EXT_WALL_T + 0.18, thresholdCol)
+  if (isPalace || isLuxury) {
+    k.box(uCenter, 0.045, wallCenter, openW + 0.14, 0.022, EXT_WALL_T + 0.21, trimCol)
+  }
+
+  for (const s of [-1, 1]) {
+    const jx = uCenter + s * (openW / 2 - jambW / 2)
+    k.box(jx, 0.04, wallCenter, jambW + (isPalace ? 0.08 : isLuxury ? 0.04 : 0), EXT_LOW_H - 0.09, EXT_WALL_T + (isPalace ? 0.18 : 0.12), jambCol)
+    k.box(jx, EXT_LOW_H - 0.05, wallCenter, jambW + (isPalace ? 0.1 : 0.04), 0.05, EXT_WALL_T + (isPalace ? 0.2 : 0.14), isPalace || isLuxury ? trimCol : EXT_CAP)
+    if (isPalace || isLuxury) {
+      k.box(jx, 0.22, wallCenter, jambW + 0.1, 0.05, EXT_WALL_T + 0.2, trimCol)
+    }
+    const lx = uCenter + s * (leafSpan / 2 + 0.025)
+    k.box(lx, 0.06, wallCenter, leafSpan, 0.16, 0.14, leafCol)
+    k.box(lx, isPalace || isLuxury ? 0.06 : 0.17, wallCenter, leafSpan - 0.08, isPalace || isLuxury ? 0.13 : 0.045, 0.168, trimCol)
+  }
+}
+
+function addInteriorDoor(
+  fullKit: Kit,
+  halfKit: Kit,
+  lowKit: Kit,
+  style: string,
+  axis: 'x' | 'z',
+  uCenter: number,
+  wallCenter: number,
+  windowMat: T.MeshStandardMaterial,
+  frostedGlassMat: T.MeshStandardMaterial,
+  paneGeos: T.BufferGeometry[],
+  fullPanes: T.Mesh[],
+  halfPanes: T.Mesh[],
+  allWindowPanes: T.Mesh[],
+) {
+  const jambW = 0.14
+  const jambT = IN_WALL_T + 0.08
+  const thresholdT = IN_WALL_T + 0.14
+  const leafW = cellSize - jambW * 2 - 0.02
+  const leafT = 0.12
+  const pal = doorPalette(style)
+
+  const halfCapY = IN_WALL_HALF_H - 0.06
+  const lowCapY = IN_WALL_LOW_H - 0.05
+  const fullTopY = IN_DOOR_TOP - 0.06
+
+  // Flush stylized threshold across doorway in all 3 modes
+  for (const kit of [fullKit, halfKit, lowKit]) {
+    doorBox(kit, axis, uCenter, wallCenter, 0, 0, cellSize, 0.03, thresholdT, pal.threshold, true)
+  }
+
+  // Jambs in full, half & low modes
+  for (const s of [-1, 1]) {
+    const ju = uCenter + s * (cellSize / 2 - jambW / 2)
+    doorBox(fullKit, axis, ju, wallCenter, 0, 0.03, jambW, fullTopY - 0.03, jambT, pal.casing)
+    doorBox(halfKit, axis, ju, wallCenter, 0, 0.03, jambW, halfCapY - 0.03, jambT, pal.casing)
+    doorBox(halfKit, axis, ju, wallCenter, 0, halfCapY, jambW + 0.02, 0.06, jambT + 0.02, EXT_CAP)
+    doorBox(lowKit, axis, ju, wallCenter, 0, 0.03, jambW, lowCapY - 0.03, jambT, pal.casing)
+    doorBox(lowKit, axis, ju, wallCenter, 0, lowCapY, jambW + 0.02, 0.05, jambT + 0.02, EXT_CAP)
+    if (style === 'gildedPalaceDoor') {
+      const trimU = uCenter + s * (cellSize / 2 - jambW - 0.015)
+      doorBox(fullKit, axis, trimU, wallCenter, 0, 0.03, 0.035, fullTopY - 0.04, jambT + 0.03, DOOR_PALACE_GOLD)
+      doorBox(halfKit, axis, trimU, wallCenter, 0, 0.03, 0.035, halfCapY - 0.03, jambT + 0.03, DOOR_PALACE_GOLD)
+      doorBox(lowKit, axis, trimU, wallCenter, 0, 0.03, 0.035, lowCapY - 0.03, jambT + 0.03, DOOR_PALACE_GOLD)
+    }
+  }
+
+  // Full-mode lintel
+  doorBox(fullKit, axis, uCenter, wallCenter, 0, fullTopY, cellSize, 0.14, jambT + 0.04, pal.casing)
+
+  // Low-mode stylized door bottom indicator bar (0.18 high)
+  doorBox(lowKit, axis, uCenter, wallCenter, 0, 0.03, leafW, 0.18, leafT, pal.leaf)
+  doorBox(lowKit, axis, uCenter, wallCenter, 0, 0.17, leafW - 0.08, 0.04, leafT + 0.03, pal.accent)
+
+  // Half-mode neat cut-cap flush across door leaf top (y = 1.29..1.35)
+  doorBox(halfKit, axis, uCenter, wallCenter, 0, halfCapY, leafW + 0.02, 0.06, leafT + 0.04, EXT_CAP)
+
+  const latchU = uCenter + leafW * 0.35
+
+  if (style === 'whiteFrenchDoor') {
+    // HALF: white stiles + bottom kick panel + lower transparent French glass + white lattice + refined pull
+    const stileW = 0.15
+    doorBox(halfKit, axis, uCenter, wallCenter, 0, 0.03, leafW, 0.42, leafT, DOOR_FRENCH_WHITE)
+    doorBox(halfKit, axis, uCenter, wallCenter, 0, 0.11, leafW - 0.28, 0.26, leafT + 0.03, DOOR_FRENCH_CREAM)
+    for (const s of [-1, 1]) {
+      doorBox(halfKit, axis, uCenter + s * (leafW / 2 - stileW / 2), wallCenter, 0, 0.45, stileW, halfCapY - 0.45, leafT, DOOR_FRENCH_WHITE)
+    }
+    doorBox(halfKit, axis, uCenter, wallCenter, 0, 0.45, 0.045, halfCapY - 0.45, 0.08, DOOR_FRENCH_MUNTIN, true)
+    doorBox(halfKit, axis, uCenter, wallCenter, 0, 0.86, leafW - stileW * 1.8, 0.045, 0.08, DOOR_FRENCH_MUNTIN, true)
+    doorBox(halfKit, axis, uCenter + leafW * 0.41, wallCenter, 0, 0.96, 0.055, 0.22, 0.21, DOOR_FRENCH_HANDLE)
+    addDoorGlassPane(axis, uCenter, wallCenter, 0.45, halfCapY, leafW - stileW * 2, 0.036, windowMat, paneGeos, halfPanes, 'interior-door-french-half', allWindowPanes)
+
+    // FULL: white stiles + kick panel + tall 2×4 French grid glass + refined pull
+    const glassY0 = 0.64
+    const glassY1 = fullTopY - 0.16
+    const glassH = glassY1 - glassY0
+    doorBox(fullKit, axis, uCenter, wallCenter, 0, 0.03, leafW, glassY0 - 0.03, leafT, DOOR_FRENCH_WHITE)
+    doorBox(fullKit, axis, uCenter, wallCenter, 0, 0.14, leafW - 0.28, 0.38, leafT + 0.03, DOOR_FRENCH_CREAM)
+    doorBox(fullKit, axis, uCenter, wallCenter, 0, glassY1, leafW, fullTopY - glassY1, leafT, DOOR_FRENCH_WHITE)
+    for (const s of [-1, 1]) {
+      doorBox(fullKit, axis, uCenter + s * (leafW / 2 - stileW / 2), wallCenter, 0, glassY0, stileW, glassH, leafT, DOOR_FRENCH_WHITE)
+    }
+    doorBox(fullKit, axis, uCenter, wallCenter, 0, glassY0, 0.046, glassH, 0.08, DOOR_FRENCH_MUNTIN, true)
+    for (let row = 1; row <= 3; row++) {
+      doorBox(fullKit, axis, uCenter, wallCenter, 0, glassY0 + (glassH * row) / 4, leafW - stileW * 1.8, 0.046, 0.08, DOOR_FRENCH_MUNTIN, true)
+    }
+    doorBox(fullKit, axis, uCenter + leafW * 0.41, wallCenter, 0, 0.98, 0.055, 0.28, 0.22, DOOR_FRENCH_HANDLE)
+    addDoorGlassPane(axis, uCenter, wallCenter, glassY0 + 0.02, glassY1 - 0.02, leafW - stileW * 2, 0.038, windowMat, paneGeos, fullPanes, 'interior-door-french-full', allWindowPanes)
+    return
+  }
+
+  if (style === 'frostedBathDoor') {
+    const stileW = 0.11
+    // HALF: silver aluminum frame + frosted glass bottom section + horizontal anti-collision waist bar + silver pull
+    doorBox(halfKit, axis, uCenter, wallCenter, 0, 0.03, leafW, 0.18, leafT, DOOR_FROST_FRAME)
+    for (const s of [-1, 1]) {
+      doorBox(halfKit, axis, uCenter + s * (leafW / 2 - stileW / 2), wallCenter, 0, 0.21, stileW, halfCapY - 0.21, leafT, DOOR_FROST_FRAME)
+    }
+    doorBox(halfKit, axis, uCenter, wallCenter, 0, 0.92, leafW - 0.06, 0.13, leafT + 0.04, DOOR_FROST_FRAME)
+    doorBox(halfKit, axis, uCenter, wallCenter, 0, 0.96, leafW - 0.14, 0.045, leafT + 0.06, DOOR_FROST_TRIM, true)
+    doorBox(halfKit, axis, latchU, wallCenter, 0, 0.95, 0.05, 0.26, 0.22, DOOR_FROST_HANDLE)
+    doorBox(halfKit, axis, latchU, wallCenter, 0, 1.00, 0.065, 0.04, 0.18, DOOR_FROST_DARK)
+    doorBox(halfKit, axis, latchU, wallCenter, 0, 1.14, 0.065, 0.04, 0.18, DOOR_FROST_DARK)
+    addDoorGlassPane(axis, uCenter, wallCenter, 0.21, halfCapY, leafW - stileW * 2, 0.045, frostedGlassMat, paneGeos, halfPanes, 'interior-door-frosted-half')
+
+    // FULL: silver aluminum perimeter + full frosted glass + anti-collision waist bar + silver pull
+    doorBox(fullKit, axis, uCenter, wallCenter, 0, 0.03, leafW, 0.20, leafT, DOOR_FROST_FRAME)
+    doorBox(fullKit, axis, uCenter, wallCenter, 0, fullTopY - 0.14, leafW, 0.14, leafT, DOOR_FROST_FRAME)
+    for (const s of [-1, 1]) {
+      doorBox(fullKit, axis, uCenter + s * (leafW / 2 - stileW / 2), wallCenter, 0, 0.23, stileW, fullTopY - 0.37, leafT, DOOR_FROST_FRAME)
+    }
+    doorBox(fullKit, axis, uCenter, wallCenter, 0, 0.96, leafW - 0.06, 0.14, leafT + 0.04, DOOR_FROST_FRAME)
+    doorBox(fullKit, axis, uCenter, wallCenter, 0, 1.00, leafW - 0.14, 0.05, leafT + 0.06, DOOR_FROST_TRIM, true)
+    doorBox(fullKit, axis, uCenter, wallCenter, 0, 2.46, leafW - 0.16, 0.05, leafT + 0.02, DOOR_FROST_DARK, true)
+    doorBox(fullKit, axis, latchU, wallCenter, 0, 0.98, 0.055, 0.34, 0.22, DOOR_FROST_HANDLE)
+    doorBox(fullKit, axis, latchU, wallCenter, 0, 1.04, 0.07, 0.045, 0.18, DOOR_FROST_DARK)
+    doorBox(fullKit, axis, latchU, wallCenter, 0, 1.24, 0.07, 0.045, 0.18, DOOR_FROST_DARK)
+    addDoorGlassPane(axis, uCenter, wallCenter, 0.23, fullTopY - 0.14, leafW - stileW * 2, 0.048, frostedGlassMat, paneGeos, fullPanes, 'interior-door-frosted-full')
+    return
+  }
+
+  if (style === 'archWoodDoor') {
+    const planks = 4
+    const pw = (leafW - 0.02) / planks
+
+    // HALF: deep walnut vertical planks + forged black-iron straps, rivets & long vintage handle
+    for (let p = 0; p < planks; p++) {
+      const pu = uCenter - leafW / 2 + 0.01 + (p + 0.5) * pw
+      doorBox(halfKit, axis, pu, wallCenter, 0, 0.03, pw - 0.022, halfCapY - 0.03, leafT, DOOR_ARCH_PLANKS[p % DOOR_ARCH_PLANKS.length])
+    }
+    for (const ry of [0.26, 0.98]) {
+      doorBox(halfKit, axis, uCenter, wallCenter, 0, ry, leafW - 0.04, 0.085, leafT + 0.04, DOOR_ARCH_IRON)
+      for (let r = 0; r < 3; r++) {
+        const ru = uCenter - leafW * 0.34 + r * (leafW * 0.34)
+        doorBox(halfKit, axis, ru, wallCenter, 0, ry + 0.015, 0.055, 0.055, leafT + 0.065, DOOR_ARCH_RIVET)
+      }
+    }
+    doorBox(halfKit, axis, latchU, wallCenter, 0, 0.92, 0.065, 0.30, 0.22, DOOR_ARCH_IRON)
+    doorBox(halfKit, axis, latchU, wallCenter, 0, 0.89, 0.095, 0.06, 0.17, DOOR_ARCH_RIVET)
+    doorBox(halfKit, axis, latchU, wallCenter, 0, 1.19, 0.095, 0.06, 0.17, DOOR_ARCH_RIVET)
+
+    // FULL: stepped LEGO arch lintel & arched vertical-plank door + iron straps, rivets & long handle
+    const archSteps: readonly [number, number, number][] = [
+      [2.58, 0.20, leafW - 0.22],
+      [2.78, 0.19, leafW - 0.54],
+      [2.97, 0.19, leafW - 0.92],
+      [3.16, 0.18, leafW - 1.30],
+    ]
+    for (const [sy, sh, clearW] of archSteps) {
+      const sideW = (leafW - clearW) / 2 + 0.02
+      for (const s of [-1, 1]) {
+        const su = uCenter + s * (clearW / 2 + sideW / 2)
+        doorBox(fullKit, axis, su, wallCenter, 0, sy, sideW, sh, jambT, DOOR_ARCH_CASING)
+      }
+    }
+    doorBox(fullKit, axis, uCenter, wallCenter, 0, fullTopY - 0.04, 0.28, 0.20, jambT + 0.06, DOOR_ARCH_CASING)
+
+    for (let p = 0; p < planks; p++) {
+      const pu = uCenter - leafW / 2 + 0.01 + (p + 0.5) * pw
+      doorBox(fullKit, axis, pu, wallCenter, 0, 0.03, pw - 0.022, fullTopY - 0.03, leafT, DOOR_ARCH_PLANKS[p % DOOR_ARCH_PLANKS.length])
+    }
+    for (const ry of [0.30, 1.04, 2.26]) {
+      doorBox(fullKit, axis, uCenter, wallCenter, 0, ry, leafW - 0.04, 0.09, leafT + 0.04, DOOR_ARCH_IRON)
+      for (let r = 0; r < 3; r++) {
+        const ru = uCenter - leafW * 0.34 + r * (leafW * 0.34)
+        doorBox(fullKit, axis, ru, wallCenter, 0, ry + 0.015, 0.055, 0.055, leafT + 0.065, DOOR_ARCH_RIVET)
+      }
+    }
+    doorBox(fullKit, axis, latchU, wallCenter, 0, 0.96, 0.065, 0.34, 0.22, DOOR_ARCH_IRON)
+    doorBox(fullKit, axis, latchU, wallCenter, 0, 0.92, 0.095, 0.07, 0.17, DOOR_ARCH_RIVET)
+    doorBox(fullKit, axis, latchU, wallCenter, 0, 1.26, 0.095, 0.07, 0.17, DOOR_ARCH_RIVET)
+    return
+  }
+
+  if (style === 'gildedPalaceDoor') {
+    // HALF: cream-ivory leaf + complete lower double-layered gold relief frame + symmetrical gilded double handles
+    doorBox(halfKit, axis, uCenter, wallCenter, 0, 0.03, leafW, halfCapY - 0.03, leafT, DOOR_PALACE_LEAF)
+    addGildedReliefFrame(halfKit, axis, uCenter, wallCenter, 0.16, 0.88, leafW - 0.26, leafT)
+    for (const s of [-1, 1]) {
+      const hu = uCenter + s * 0.16
+      doorBox(halfKit, axis, hu, wallCenter, 0, 0.94, 0.095, 0.26, leafT + 0.045, DOOR_PALACE_GOLD)
+      doorBox(halfKit, axis, hu, wallCenter, 0, 0.97, 0.055, 0.20, 0.22, DOOR_PALACE_GOLD_BRIGHT)
+    }
+
+    // FULL: cream-ivory leaf + gilded crown crest + upper & lower carved relief frames + symmetrical gilded double handles
+    doorBox(fullKit, axis, uCenter, wallCenter, 0, 0.03, leafW, fullTopY - 0.03, leafT, DOOR_PALACE_LEAF)
+    addGildedReliefFrame(fullKit, axis, uCenter, wallCenter, 0.20, 1.26, leafW - 0.26, leafT)
+    addGildedReliefFrame(fullKit, axis, uCenter, wallCenter, 1.56, fullTopY - 0.22, leafW - 0.26, leafT)
+    doorBox(fullKit, axis, uCenter, wallCenter, 0, 2.24, 0.20, 0.20, leafT + 0.055, DOOR_PALACE_GOLD_BRIGHT)
+    // Gilded crown ornament atop lintel
+    doorBox(fullKit, axis, uCenter, wallCenter, 0, fullTopY + 0.10, cellSize * 0.62, 0.12, jambT + 0.08, DOOR_PALACE_GOLD)
+    doorBox(fullKit, axis, uCenter, wallCenter, 0, fullTopY + 0.20, cellSize * 0.30, 0.11, jambT + 0.10, DOOR_PALACE_GOLD_BRIGHT)
+    for (const s of [-1, 1]) {
+      const hu = uCenter + s * 0.16
+      doorBox(fullKit, axis, hu, wallCenter, 0, 0.98, 0.10, 0.34, leafT + 0.045, DOOR_PALACE_GOLD)
+      doorBox(fullKit, axis, hu, wallCenter, 0, 1.02, 0.06, 0.26, 0.22, DOOR_PALACE_GOLD_BRIGHT)
+    }
+    return
+  }
+
+  // Default: 'oakDoor' — Warm solid oak door with double-layer beveled panels & brass lever handles
+  // HALF
+  doorBox(halfKit, axis, uCenter, wallCenter, 0, 0.03, leafW, halfCapY - 0.03, leafT, DOOR_WOOD_LIGHT)
+  doorBox(halfKit, axis, uCenter, wallCenter, 0, 0.16, leafW - 0.26, 0.78, leafT + 0.032, DOOR_WOOD_DARK)
+  doorBox(halfKit, axis, uCenter, wallCenter, 0, 0.24, leafW - 0.42, 0.62, leafT + 0.056, DOOR_WOOD)
+  doorBox(halfKit, axis, latchU, wallCenter, 0, 0.98, 0.08, 0.20, leafT + 0.045, DOOR_WOOD_DARK)
+  doorBox(halfKit, axis, latchU - 0.05, wallCenter, 0, 1.05, 0.16, 0.055, 0.22, BRASS)
+
+  // FULL
+  doorBox(fullKit, axis, uCenter, wallCenter, 0, 0.03, leafW, fullTopY - 0.03, leafT, DOOR_WOOD_LIGHT)
+  doorBox(fullKit, axis, uCenter, wallCenter, 0, 0.20, leafW - 0.26, 1.18, leafT + 0.032, DOOR_WOOD_DARK)
+  doorBox(fullKit, axis, uCenter, wallCenter, 0, 0.30, leafW - 0.42, 0.98, leafT + 0.056, DOOR_WOOD)
+  doorBox(fullKit, axis, uCenter, wallCenter, 0, 1.62, leafW - 0.26, 1.48, leafT + 0.032, DOOR_WOOD_DARK)
+  doorBox(fullKit, axis, uCenter, wallCenter, 0, 1.72, leafW - 0.42, 1.28, leafT + 0.056, DOOR_WOOD)
+  doorBox(fullKit, axis, latchU, wallCenter, 0, 1.00, 0.085, 0.24, leafT + 0.045, DOOR_WOOD_DARK)
+  doorBox(fullKit, axis, latchU - 0.05, wallCenter, 0, 1.09, 0.17, 0.06, 0.22, BRASS)
+}
+
+function buildExteriorWall(
+  side: ExteriorWallSide,
+  layout: HouseLayoutDef,
+  interior: HouseInterior,
+  grid: (RoomDef | null)[][],
+  windowMat: T.MeshStandardMaterial,
+  paneGeos: T.BufferGeometry[],
+  allWindowPanes: T.Mesh[],
+): { full: T.Group; low: T.Group } {
+  const W = layout.width
+  const D = layout.depth
+  const isNS = side === 'north' || side === 'south'
+  const axis: 'x' | 'z' = isNS ? 'x' : 'z'
+  const cellCount = isNS ? W : D
+  const halfLen = isNS ? W : D
+  const inwardNormal = side === 'north' || side === 'west' ? 1 : -1
+  const wallCenter =
+    side === 'north'
+      ? -(D + EXT_WALL_T / 2)
+      : side === 'south'
+        ? D + EXT_WALL_T / 2
+        : side === 'west'
+          ? -(W + EXT_WALL_T / 2)
+          : W + EXT_WALL_T / 2
+
+  const fullKit = new Kit()
+  const lowKit = new Kit()
+  const sidePanes: T.Mesh[] = []
+
+  const getAdjacentRoom = (i: number): RoomDef | null => {
+    if (side === 'north') return grid[0]?.[i] ?? null
+    if (side === 'south') return grid[D - 1]?.[i] ?? null
+    if (side === 'west') return grid[i]?.[0] ?? null
+    return grid[i]?.[W - 1] ?? null
+  }
+
+  // Index windows on this wall by cell offset
+  const windowsOnSide = layout.windows.filter(w => w.wall === side)
+  const cellWindow = new Map<number, ExteriorWindowDef>()
+  for (const win of windowsOnSide) {
+    for (let k = 0; k < win.span; k++) cellWindow.set(win.offset + k, win)
+  }
+
+  const isEntranceCell = (i: number) =>
+    side === 'south' && i >= layout.entrance.x && i < layout.entrance.x + layout.entrance.span
+
+  const addWallCore = (k: Kit, uCenter: number, y0: number, y1: number, uLen: number, col: number) => {
+    const h = y1 - y0
+    if (h <= 0.01 || uLen <= 0.01) return
+    if (axis === 'x') k.box(uCenter, y0, wallCenter, uLen, h, EXT_WALL_T, col)
+    else k.box(wallCenter, y0, uCenter, EXT_WALL_T, h, uLen, col)
+  }
+
+  // Corner piers owned by North & South walls so all 16 cutaway states have zero gaps & zero Z-fighting.
+  const extCapY = EXT_WALL_H - 0.08
+  if (isNS) {
+    for (const cornerSign of [-1, 1]) {
+      const cu = cornerSign * (W + EXT_WALL_T / 2)
+      addWallCore(fullKit, cu, 0, extCapY, EXT_WALL_T, EXT_CORNER_STONE)
+      fullKit.box(cu, extCapY, wallCenter, EXT_WALL_T + 0.04, 0.08, EXT_WALL_T + 0.04, EXT_CAP)
+      addWallCore(lowKit, cu, 0, EXT_LOW_H - 0.06, EXT_WALL_T, EXT_CORNER_STONE)
+      lowKit.box(cu, EXT_LOW_H - 0.06, wallCenter, EXT_WALL_T + 0.02, 0.06, EXT_WALL_T + 0.02, EXT_CAP)
+    }
+  }
+
+  // Build each cell column along the exterior wall
+  const builtWindows = new Set<ExteriorWindowDef>()
+  let builtEntrance = false
+  let builtEntranceLow = false
+
+  for (let i = 0; i < cellCount; i++) {
+    const uCenter = (i + 0.5) * cellSize - halfLen
+    const room = getAdjacentRoom(i)
+    const { wall: style } = roomStyle(interior, room?.id)
+    const extCol = i % 2 === 0 ? EXT_STUCCO : EXT_STUCCO_ALT
+    const coreFaceOffset = EXT_WALL_T / 2 - 0.01
+
+    // Low cutaway wall (continuous crisp 0.34-high cross-section plinth)
+    if (isEntranceCell(i)) {
+      const ent = layout.entrance
+      const pierW = Math.max(WIN_MARGIN, (ent.span * cellSize - Math.min(ent.span * cellSize - WIN_MARGIN * 2, 3.32)) / 2)
+      if (i === ent.x) {
+        const pu = ent.x * cellSize - halfLen + pierW / 2
+        addWallCore(lowKit, pu, 0, EXT_LOW_H - 0.06, pierW, extCol)
+        lowKit.box(pu, EXT_LOW_H - 0.06, wallCenter, pierW, 0.06, EXT_WALL_T + 0.02, EXT_CAP)
+        faceBox(lowKit, axis, pu, wallCenter, inwardNormal, coreFaceOffset, 0, pierW, EXT_LOW_H - 0.06, 0.04, wallLowTint(style), true)
+      }
+      if (i === ent.x + ent.span - 1) {
+        const pu = (ent.x + ent.span) * cellSize - halfLen - pierW / 2
+        addWallCore(lowKit, pu, 0, EXT_LOW_H - 0.06, pierW, extCol)
+        lowKit.box(pu, EXT_LOW_H - 0.06, wallCenter, pierW, 0.06, EXT_WALL_T + 0.02, EXT_CAP)
+        faceBox(lowKit, axis, pu, wallCenter, inwardNormal, coreFaceOffset, 0, pierW, EXT_LOW_H - 0.06, 0.04, wallLowTint(style), true)
+      }
+      if (!builtEntranceLow) {
+        builtEntranceLow = true
+        const entCenter = (ent.x + ent.span / 2) * cellSize - halfLen
+        addSouthEntranceDoorLow(lowKit, layout.kind, entCenter, wallCenter, ent.span)
+      }
+    } else {
+      addWallCore(lowKit, uCenter, 0, EXT_LOW_H - 0.06, cellSize, extCol)
+      if (axis === 'x') lowKit.box(uCenter, EXT_LOW_H - 0.06, wallCenter, cellSize, 0.06, EXT_WALL_T + 0.02, EXT_CAP)
+      else lowKit.box(wallCenter, EXT_LOW_H - 0.06, uCenter, EXT_WALL_T + 0.02, 0.06, cellSize, EXT_CAP)
+      faceBox(lowKit, axis, uCenter, wallCenter, inwardNormal, coreFaceOffset, 0, cellSize, EXT_LOW_H - 0.06, 0.04, wallLowTint(style), true)
+    }
+
+    // Full exterior wall
+    if (isEntranceCell(i)) {
+      // Header above entrance doors (y = EXT_DOOR_TOP..extCapY)
+      addWallCore(fullKit, uCenter, EXT_DOOR_TOP, extCapY, cellSize, extCol)
+      decorateWallFace(fullKit, style, axis, uCenter, wallCenter, inwardNormal, coreFaceOffset, EXT_DOOR_TOP, extCapY, EXT_WALL_H, i)
+      // Side jamb piers at outer edges of entrance span
+      const ent = layout.entrance
+      if (i === ent.x) {
+        const pierW = Math.max(WIN_MARGIN, (ent.span * cellSize - Math.min(ent.span * cellSize - WIN_MARGIN * 2, 3.32)) / 2)
+        const pu = (ent.x * cellSize - halfLen) + pierW / 2
+        addWallCore(fullKit, pu, 0, EXT_DOOR_TOP, pierW, extCol)
+        decorateWallFace(fullKit, style, axis, pu, wallCenter, inwardNormal, coreFaceOffset, 0, EXT_DOOR_TOP, EXT_WALL_H, i, pierW)
+      }
+      if (i === ent.x + ent.span - 1) {
+        const pierW = Math.max(WIN_MARGIN, (ent.span * cellSize - Math.min(ent.span * cellSize - WIN_MARGIN * 2, 3.32)) / 2)
+        const pu = ((ent.x + ent.span) * cellSize - halfLen) - pierW / 2
+        addWallCore(fullKit, pu, 0, EXT_DOOR_TOP, pierW, extCol)
+        decorateWallFace(fullKit, style, axis, pu, wallCenter, inwardNormal, coreFaceOffset, 0, EXT_DOOR_TOP, EXT_WALL_H, i, pierW)
+      }
+      if (!builtEntrance) {
+        builtEntrance = true
+        const entCenter = (ent.x + ent.span / 2) * cellSize - halfLen
+        addSouthEntranceDoor(
+          fullKit,
+          layout.kind,
+          entCenter,
+          wallCenter,
+          ent.span,
+          windowMat,
+          paneGeos,
+          sidePanes,
+          allWindowPanes,
+        )
+      }
+    } else {
+      const win = cellWindow.get(i)
+      if (win) {
+        // Below-sill solid wall (y = 0..WIN_BOTTOM)
+        addWallCore(fullKit, uCenter, 0, WIN_BOTTOM, cellSize, extCol)
+        decorateWallFace(fullKit, style, axis, uCenter, wallCenter, inwardNormal, coreFaceOffset, 0, WIN_BOTTOM, EXT_WALL_H, i)
+        // Above-lintel header wall (y = WIN_TOP..extCapY)
+        addWallCore(fullKit, uCenter, WIN_TOP, extCapY, cellSize, extCol)
+        decorateWallFace(fullKit, style, axis, uCenter, wallCenter, inwardNormal, coreFaceOffset, WIN_TOP, extCapY, EXT_WALL_H, i)
+        // Solid jamb piers at start & end of window opening
+        if (i === win.offset) {
+          const pu = win.offset * cellSize - halfLen + WIN_MARGIN / 2
+          addWallCore(fullKit, pu, WIN_BOTTOM, WIN_TOP, WIN_MARGIN, extCol)
+          decorateWallFace(fullKit, style, axis, pu, wallCenter, inwardNormal, coreFaceOffset, WIN_BOTTOM, WIN_TOP, EXT_WALL_H, i, WIN_MARGIN)
+        }
+        if (i === win.offset + win.span - 1) {
+          const pu = (win.offset + win.span) * cellSize - halfLen - WIN_MARGIN / 2
+          addWallCore(fullKit, pu, WIN_BOTTOM, WIN_TOP, WIN_MARGIN, extCol)
+          decorateWallFace(fullKit, style, axis, pu, wallCenter, inwardNormal, coreFaceOffset, WIN_BOTTOM, WIN_TOP, EXT_WALL_H, i, WIN_MARGIN)
+        }
+        if (!builtWindows.has(win)) {
+          builtWindows.add(win)
+          const winCenter = (win.offset + win.span / 2) * cellSize - halfLen
+          addExteriorWindow(fullKit, axis, winCenter, wallCenter, inwardNormal, win.span, style === 'goldPanel', windowMat, paneGeos, sidePanes)
+        }
+      } else {
+        // Full solid wall column
+        addWallCore(fullKit, uCenter, 0, extCapY, cellSize, extCol)
+        decorateWallFace(fullKit, style, axis, uCenter, wallCenter, inwardNormal, coreFaceOffset, 0, extCapY, EXT_WALL_H, i)
+      }
+    }
+
+    // Crisp architectural exterior plinth band & top coping
+    if (!isEntranceCell(i)) {
+      faceBox(fullKit, axis, uCenter, wallCenter, -inwardNormal, coreFaceOffset, 0, cellSize, 0.34, 0.036, EXT_CORNER_STONE)
+    }
+    if (axis === 'x') fullKit.box(uCenter, extCapY, wallCenter, cellSize, 0.08, EXT_WALL_T + 0.04, EXT_CAP)
+    else fullKit.box(wallCenter, extCapY, uCenter, EXT_WALL_T + 0.04, 0.08, cellSize, EXT_CAP)
+    // Exterior cornice lip
+    faceBox(fullKit, axis, uCenter, wallCenter, -inwardNormal, coreFaceOffset, extCapY - 0.14, cellSize, 0.14, 0.06, EXT_TRIM)
+  }
+
+  const full = fullKit.build()
+  full.name = `exterior-wall-${side}-full`
+  for (const pane of sidePanes) {
+    full.add(pane)
+    if (pane.material === windowMat && !allWindowPanes.includes(pane)) {
+      allWindowPanes.push(pane)
+    }
+  }
+
+  const low = lowKit.build()
+  low.name = `exterior-wall-${side}-low`
+  return { full, low }
+}
+
+type InnerSegment = {
+  axis: 'x' | 'z'
+  x: number
+  z: number
+  negRoom: RoomDef
+  posRoom: RoomDef
+  isDoor: boolean
+}
+
+function buildInnerWalls(
+  layout: HouseLayoutDef,
+  interior: HouseInterior,
+  grid: (RoomDef | null)[][],
+  windowMat: T.MeshStandardMaterial,
+  frostedGlassMat: T.MeshStandardMaterial,
+  paneGeos: T.BufferGeometry[],
+  allWindowPanes: T.Mesh[],
+): { full: T.Group; half: T.Group; low: T.Group } {
+  const W = layout.width
+  const D = layout.depth
+
+  const doorSet = new Set<string>()
+  for (const d of layout.doors) {
+    doorSet.add(doorKeyOf(d))
+  }
+
+  const segments: InnerSegment[] = []
+  const vertexCounts = new Map<string, { hasX: boolean; hasZ: boolean; vx: number; vz: number }>()
+  const markVertex = (vx: number, vz: number, axis: 'x' | 'z') => {
+    const key = `${vx},${vz}`
+    let entry = vertexCounts.get(key)
+    if (!entry) {
+      entry = { hasX: false, hasZ: false, vx, vz }
+      vertexCounts.set(key, entry)
+    }
+    if (axis === 'x') entry.hasX = true
+    else entry.hasZ = true
+  }
+
+  // Horizontal interior boundaries (along X, between z - 1 and z)
+  for (let z = 1; z < D; z++) {
+    for (let x = 0; x < W; x++) {
+      const north = grid[z - 1][x]
+      const south = grid[z][x]
+      if (!north || !south || north.id === south.id) continue
+      segments.push({
+        axis: 'x',
+        x,
+        z,
+        negRoom: north,
+        posRoom: south,
+        isDoor: doorSet.has(`x:${x},${z}`),
+      })
+      markVertex(x, z, 'x')
+      markVertex(x + 1, z, 'x')
+    }
+  }
+
+  // Vertical interior boundaries (along Z, between x - 1 and x)
+  for (let x = 1; x < W; x++) {
+    for (let z = 0; z < D; z++) {
+      const west = grid[z][x - 1]
+      const east = grid[z][x]
+      if (!west || !east || west.id === east.id) continue
+      segments.push({
+        axis: 'z',
+        x,
+        z,
+        negRoom: west,
+        posRoom: east,
+        isDoor: doorSet.has(`z:${x},${z}`),
+      })
+      markVertex(x, z, 'z')
+      markVertex(x, z + 1, 'z')
+    }
+  }
+
+  const fullKit = new Kit()
+  const halfKit = new Kit()
+  const lowKit = new Kit()
+  const fullPanes: T.Mesh[] = []
+  const halfPanes: T.Mesh[] = []
+
+  const halfT = IN_WALL_T / 2
+  const coreFaceOffset = halfT - 0.01
+
+  const addCore = (k: Kit, axis: 'x' | 'z', uCenter: number, wallCenter: number, y0: number, y1: number, uLen: number, col: number) => {
+    const h = y1 - y0
+    if (h <= 0.01 || uLen <= 0.01) return
+    if (axis === 'x') k.box(uCenter, y0, wallCenter, uLen, h, IN_WALL_T, col)
+    else k.box(wallCenter, y0, uCenter, IN_WALL_T, h, uLen, col)
+  }
+
+  for (const seg of segments) {
+    const { axis, x, z, negRoom, posRoom, isDoor } = seg
+    const negStyle = roomStyle(interior, negRoom.id).wall
+    const posStyle = roomStyle(interior, posRoom.id).wall
+    const coreCol = wallCoreColor(negStyle)
+    const uCenter = axis === 'x' ? (x + 0.5) * cellSize - W : (z + 0.5) * cellSize - D
+    const wallCenter = axis === 'x' ? z * cellSize - D : x * cellSize - W
+    const cellIdx = axis === 'x' ? x : z
+
+    if (isDoor) {
+      const dKey = doorKeyOf({ axis, x, z })
+      const dStyle = doorStyle(interior, dKey)
+      addInteriorDoor(
+        fullKit,
+        halfKit,
+        lowKit,
+        dStyle,
+        axis,
+        uCenter,
+        wallCenter,
+        windowMat,
+        frostedGlassMat,
+        paneGeos,
+        fullPanes,
+        halfPanes,
+        allWindowPanes,
+      )
+      // Transom header wall & top cap in full mode (y = 3.4..4.2)
+      const inFullCapY = IN_WALL_FULL_H - 0.06
+      if (axis === 'x') {
+        fullKit.box(uCenter, inFullCapY, wallCenter, cellSize, 0.06, IN_WALL_T + 0.04, EXT_CAP)
+      } else {
+        fullKit.box(wallCenter, inFullCapY, uCenter, IN_WALL_T + 0.04, 0.06, cellSize, EXT_CAP)
+      }
+      addCore(fullKit, axis, uCenter, wallCenter, IN_DOOR_TOP + 0.04, inFullCapY, cellSize, coreCol)
+      decorateWallFace(fullKit, negStyle, axis, uCenter, wallCenter, -1, coreFaceOffset, IN_DOOR_TOP + 0.04, inFullCapY, IN_WALL_FULL_H, cellIdx)
+      decorateWallFace(fullKit, posStyle, axis, uCenter, wallCenter, 1, coreFaceOffset, IN_DOOR_TOP + 0.04, inFullCapY, IN_WALL_FULL_H, cellIdx)
+    } else {
+      // Solid interior partition wall — FULL (4.2)
+      const inFullCapY = IN_WALL_FULL_H - 0.06
+      addCore(fullKit, axis, uCenter, wallCenter, 0, inFullCapY, cellSize, coreCol)
+      decorateWallFace(fullKit, negStyle, axis, uCenter, wallCenter, -1, coreFaceOffset, 0, inFullCapY, IN_WALL_FULL_H, cellIdx)
+      decorateWallFace(fullKit, posStyle, axis, uCenter, wallCenter, 1, coreFaceOffset, 0, inFullCapY, IN_WALL_FULL_H, cellIdx)
+      if (axis === 'x') {
+        fullKit.box(uCenter, inFullCapY, wallCenter, cellSize, 0.06, IN_WALL_T + 0.04, EXT_CAP)
+      } else {
+        fullKit.box(wallCenter, inFullCapY, uCenter, IN_WALL_T + 0.04, 0.06, cellSize, EXT_CAP)
+      }
+
+      // Solid interior partition wall — HALF (1.35, cutaway with pale architectural top cap)
+      addCore(halfKit, axis, uCenter, wallCenter, 0, IN_WALL_HALF_H - 0.06, cellSize, coreCol)
+      decorateWallFace(halfKit, negStyle, axis, uCenter, wallCenter, -1, coreFaceOffset, 0, IN_WALL_HALF_H - 0.06, IN_WALL_HALF_H, cellIdx)
+      decorateWallFace(halfKit, posStyle, axis, uCenter, wallCenter, 1, coreFaceOffset, 0, IN_WALL_HALF_H - 0.06, IN_WALL_HALF_H, cellIdx)
+      if (axis === 'x') {
+        halfKit.box(uCenter, IN_WALL_HALF_H - 0.06, wallCenter, cellSize, 0.06, IN_WALL_T + 0.06, EXT_CAP)
+      } else {
+        halfKit.box(wallCenter, IN_WALL_HALF_H - 0.06, uCenter, IN_WALL_T + 0.06, 0.06, cellSize, EXT_CAP)
+      }
+
+      // Solid interior partition wall — LOW (0.32, sleek floor-plan divider)
+      addCore(lowKit, axis, uCenter, wallCenter, 0, IN_WALL_LOW_H - 0.06, cellSize, EXT_CAP_DARK)
+      faceBox(lowKit, axis, uCenter, wallCenter, -1, coreFaceOffset, 0, cellSize, IN_WALL_LOW_H - 0.06, 0.036, wallLowTint(negStyle), true)
+      faceBox(lowKit, axis, uCenter, wallCenter, 1, coreFaceOffset, 0, cellSize, IN_WALL_LOW_H - 0.06, 0.036, wallLowTint(posStyle), true)
+      if (axis === 'x') {
+        lowKit.box(uCenter, IN_WALL_LOW_H - 0.06, wallCenter, cellSize, 0.06, IN_WALL_T + 0.04, EXT_CAP)
+      } else {
+        lowKit.box(wallCenter, IN_WALL_LOW_H - 0.06, uCenter, IN_WALL_T + 0.04, 0.06, cellSize, EXT_CAP)
+      }
+    }
+  }
+
+  // Seal corner & T-junction posts where orthogonal interior walls meet
+  for (const { hasX, hasZ, vx, vz } of vertexCounts.values()) {
+    if (!hasX || !hasZ) continue
+    if (vx <= 0 || vx >= W || vz <= 0 || vz >= D) continue
+    const wx = vx * cellSize - W
+    const wz = vz * cellSize - D
+    fullKit.box(wx, 0, wz, IN_WALL_T + 0.04, IN_WALL_FULL_H, IN_WALL_T + 0.04, EXT_CAP)
+    halfKit.box(wx, 0, wz, IN_WALL_T + 0.06, IN_WALL_HALF_H, IN_WALL_T + 0.06, EXT_CAP)
+    lowKit.box(wx, 0, wz, IN_WALL_T + 0.04, IN_WALL_LOW_H, IN_WALL_T + 0.04, EXT_CAP)
+  }
+
+  const full = fullKit.build()
+  full.name = 'interior-walls-full'
+  for (const pane of fullPanes) full.add(pane)
+  const half = halfKit.build()
+  half.name = 'interior-walls-half'
+  for (const pane of halfPanes) half.add(pane)
+  const low = lowKit.build()
+  low.name = 'interior-walls-low'
+  return { full, half, low }
+}
+
+function buildDoorHitboxes(layout: HouseLayoutDef): {
+  doorHitGroup: T.Group
+  doorMeshes: T.Object3D[]
+  doorHitGeos: T.BufferGeometry[]
+  doorHitMat: T.Material
+} {
+  const doorHitGroup = new T.Group()
+  doorHitGroup.name = 'house-door-hitboxes'
+  // Matches floorMeshes hitMat pattern: material.visible = false skips draw while mesh.visible stays true for Raycaster.
+  const doorHitMat = new T.MeshBasicMaterial({ visible: false, side: T.DoubleSide })
+  const doorHitGeos: T.BufferGeometry[] = []
+  const doorMeshes: T.Object3D[] = []
+
+  const W = layout.width
+  const D = layout.depth
+  const hitH = 1.75
+  const hitT = 0.78
+
+  // Interior doorway hitboxes only (exterior entrance door is fixed per villa kind and not customizable)
+  for (const d of layout.doors) {
+    const key = doorKeyOf(d)
+    const geo =
+      d.axis === 'x'
+        ? new T.BoxGeometry(cellSize, hitH, hitT)
+        : new T.BoxGeometry(hitT, hitH, cellSize)
+    doorHitGeos.push(geo)
+    const mesh = new T.Mesh(geo, doorHitMat)
+    if (d.axis === 'x') {
+      mesh.position.set((d.x + 0.5) * cellSize - W, hitH / 2, d.z * cellSize - D)
+    } else {
+      mesh.position.set(d.x * cellSize - W, hitH / 2, (d.z + 0.5) * cellSize - D)
+    }
+    mesh.name = `door-hit-${key}`
+    mesh.userData = { doorKey: key }
+    doorHitGroup.add(mesh)
+    doorMeshes.push(mesh)
+  }
+
+  return { doorHitGroup, doorMeshes, doorHitGeos, doorHitMat }
+}
+
+// Invisible shadow-only roof + four exterior walls with exact window and south-door
+// glass cutouts. Casts real architectural shadows into sunLight.shadow.map regardless
+// of which cutaway walls are lowered for viewing, while writing zero color/depth to
+// the main camera pass and ignoring raycasts.
+function buildShadowEnclosure(layout: HouseLayoutDef): {
+  shadowGroup: T.Group
+  shadowGeos: T.BufferGeometry[]
+  shadowOnlyMat: T.MeshBasicMaterial
+} {
+  const shadowGroup = new T.Group()
+  shadowGroup.name = 'house-shadow-enclosure'
+  const shadowGeos: T.BufferGeometry[] = []
+  const shadowOnlyMat = new T.MeshBasicMaterial({
+    colorWrite: false,
+    depthWrite: false,
+    side: T.DoubleSide,
+  })
+
+  const W = layout.width
+  const D = layout.depth
+  // Inset slightly from outer stucco & inner plaster faces so sunlit exterior facades
+  // never suffer coplanar DoubleSide self-shadowing artifacts.
+  const wallInset = 0.08
+  const wallThick = EXT_WALL_T - wallInset * 2
+  const roofHalfW = W + EXT_WALL_T - wallInset
+  const roofHalfD = D + EXT_WALL_T - wallInset
+  const roofThick = 0.24
+  const wallBaseY = -0.05
+
+  const addShadowBox = (
+    cx: number,
+    cy: number,
+    cz: number,
+    sx: number,
+    sy: number,
+    sz: number,
+  ) => {
+    if (sx <= 0.01 || sy <= 0.01 || sz <= 0.01) return
+    const geo = new T.BoxGeometry(sx, sy, sz)
+    shadowGeos.push(geo)
+    const mesh = new T.Mesh(geo, shadowOnlyMat)
+    mesh.position.set(cx, cy, cz)
+    mesh.castShadow = true
+    mesh.receiveShadow = false
+    mesh.raycast = () => {}
+    shadowGroup.add(mesh)
+  }
+
+  // 1. Invisible roof cap sealing overhead sunlight from entering the room.
+  addShadowBox(0, EXT_WALL_H + 0.06, 0, roofHalfW * 2, roofThick, roofHalfD * 2)
+
+  // 2. Four exterior wall shadow planes with real cutouts for windows & south door glass.
+  type Opening = { u0: number; u1: number; y0: number; y1: number }
+  const sides: ExteriorWallSide[] = ['north', 'south', 'east', 'west']
+
+  for (const side of sides) {
+    const isNS = side === 'north' || side === 'south'
+    const halfLen = isNS ? W : D
+    const wallCenter =
+      side === 'north'
+        ? -(D + EXT_WALL_T / 2)
+        : side === 'south'
+          ? D + EXT_WALL_T / 2
+          : side === 'west'
+            ? -(W + EXT_WALL_T / 2)
+            : W + EXT_WALL_T / 2
+
+    const uMin = isNS ? -roofHalfW : -(D + wallInset)
+    const uMax = isNS ? roofHalfW : D + wallInset
+    const openings: Opening[] = []
+
+    for (const win of layout.windows) {
+      if (win.wall !== side) continue
+      const u0 = win.offset * cellSize - halfLen + WIN_MARGIN
+      const u1 = (win.offset + win.span) * cellSize - halfLen - WIN_MARGIN
+      if (u1 > u0 + 0.02) {
+        openings.push({ u0, u1, y0: WIN_BOTTOM, y1: WIN_TOP })
+      }
+    }
+
+    if (side === 'south') {
+      const ent = layout.entrance
+      const spanLen = ent.span * cellSize
+      const openW = Math.min(spanLen - WIN_MARGIN * 2, 3.32)
+      const entCenter = (ent.x + ent.span / 2) * cellSize - W
+      const jambW = 0.16
+      const glassHalfW = Math.max(0.2, openW / 2 - jambW)
+      openings.push({
+        u0: entCenter - glassHalfW,
+        u1: entCenter + glassHalfW,
+        y0: 1.35,
+        y1: EXT_DOOR_TOP - 0.15,
+      })
+    }
+
+    openings.sort((a, b) => a.u0 - b.u0)
+
+    const addWallPatch = (u0: number, u1: number, y0: number, y1: number) => {
+      const uLen = u1 - u0
+      const h = y1 - y0
+      if (uLen <= 0.01 || h <= 0.01) return
+      const uMid = (u0 + u1) / 2
+      const yMid = (y0 + y1) / 2
+      if (isNS) {
+        addShadowBox(uMid, yMid, wallCenter, uLen, h, wallThick)
+      } else {
+        addShadowBox(wallCenter, yMid, uMid, wallThick, h, uLen)
+      }
+    }
+
+    let cursor = uMin
+    for (const op of openings) {
+      const clampedU0 = Math.max(cursor, Math.min(uMax, op.u0))
+      const clampedU1 = Math.max(clampedU0, Math.min(uMax, op.u1))
+      if (clampedU0 > cursor + 0.01) {
+        addWallPatch(cursor, clampedU0, wallBaseY, EXT_WALL_H)
+      }
+      if (clampedU1 > clampedU0 + 0.01) {
+        addWallPatch(clampedU0, clampedU1, wallBaseY, op.y0)
+        addWallPatch(clampedU0, clampedU1, op.y1, EXT_WALL_H)
+      }
+      cursor = Math.max(cursor, clampedU1)
+    }
+    if (uMax > cursor + 0.01) {
+      addWallPatch(cursor, uMax, wallBaseY, EXT_WALL_H)
+    }
+  }
+
+  return { shadowGroup, shadowGeos, shadowOnlyMat }
+}
+
+export function buildHouseShell(layout: HouseLayoutDef, interior: HouseInterior): HouseShell {
+  const root = new T.Group()
+  root.name = `house-shell-${layout.kind}`
+
+  const outdoorGroundMaterial = createStudSurfaceMaterial(GROUND_Y - 0.03, GROUND_Y + 0.03)
+  const interiorSurfaceMat = createInteriorBrickMaterial(layout.width, layout.depth, 0.22)
+
+  const grid = buildRoomGrid(layout)
+  const { floorGroup, floorMeshes, hitGeos, hitMat } = buildFloorsAndPlinth(
+    layout,
+    interior,
+    grid,
+  )
+  applyInstancedMaterial(floorGroup, interiorSurfaceMat)
+  const surroundingsGroup = buildSurroundings(layout, outdoorGroundMaterial)
+  root.add(surroundingsGroup, floorGroup)
+
+  const windowMat = new T.MeshStandardMaterial({
+    color: 0xaad8f5,
+    emissive: 0x8bc8f0,
+    emissiveIntensity: 0.25,
+    roughness: 0.14,
+    metalness: 0.08,
+    transparent: true,
+    opacity: 0.36,
+    depthWrite: false,
+    side: T.DoubleSide,
+  })
+  const frostedGlassMat = new T.MeshStandardMaterial({
+    color: 0xd9ecf6,
+    emissive: 0xbdd8e8,
+    emissiveIntensity: 0.14,
+    roughness: 0.78,
+    metalness: 0.04,
+    transparent: true,
+    opacity: 0.68,
+    depthWrite: false,
+    side: T.DoubleSide,
+  })
+  const paneGeos: T.BufferGeometry[] = []
+  const windowPanes: T.Mesh[] = []
+
+  const sides: ExteriorWallSide[] = ['north', 'south', 'east', 'west']
+  const wallGroups = {} as Record<ExteriorWallSide, { full: T.Group; low: T.Group }>
+  for (const side of sides) {
+    const pair = buildExteriorWall(side, layout, interior, grid, windowMat, paneGeos, windowPanes)
+    applyInstancedMaterial(pair.full, interiorSurfaceMat)
+    applyInstancedMaterial(pair.low, interiorSurfaceMat)
+    wallGroups[side] = pair
+    root.add(pair.full, pair.low)
+  }
+
+  const innerWalls = buildInnerWalls(layout, interior, grid, windowMat, frostedGlassMat, paneGeos, windowPanes)
+  applyInstancedMaterial(innerWalls.full, interiorSurfaceMat)
+  applyInstancedMaterial(innerWalls.half, interiorSurfaceMat)
+  applyInstancedMaterial(innerWalls.low, interiorSurfaceMat)
+  root.add(innerWalls.full, innerWalls.half, innerWalls.low)
+
+  const { shadowGroup, shadowGeos, shadowOnlyMat } = buildShadowEnclosure(layout)
+  root.add(shadowGroup)
+
+  const { doorHitGroup, doorMeshes, doorHitGeos, doorHitMat } = buildDoorHitboxes(layout)
+  root.add(doorHitGroup)
+
+  function setCutaway(hiddenSides: readonly ExteriorWallSide[], innerMode: WallMode) {
+    const hidden = new Set(hiddenSides)
+    for (const side of sides) {
+      const isHidden = hidden.has(side)
+      wallGroups[side].full.visible = !isHidden
+      wallGroups[side].low.visible = isHidden
+    }
+    innerWalls.full.visible = innerMode === 'full'
+    innerWalls.half.visible = innerMode === 'half'
+    innerWalls.low.visible = innerMode === 'low'
+  }
+
+  function setWindowTint(color: number, emissive: number, intensity: number) {
+    windowMat.color.setHex(color)
+    windowMat.emissive.setHex(emissive)
+    windowMat.emissiveIntensity = intensity
+  }
+
+  // Initialize to classic south-east isometric cutaway with half interior walls
+  setCutaway(['south', 'east'], 'half')
+
+  function dispose() {
+    release(root)
+    for (const geo of hitGeos) geo.dispose()
+    hitMat.dispose()
+    for (const geo of doorHitGeos) geo.dispose()
+    doorHitMat.dispose()
+    for (const geo of paneGeos) geo.dispose()
+    windowMat.dispose()
+    frostedGlassMat.dispose()
+    for (const geo of shadowGeos) geo.dispose()
+    shadowOnlyMat.dispose()
+    interiorSurfaceMat.dispose()
+    outdoorGroundMaterial.dispose()
+  }
+
+  return {
+    root,
+    floorMeshes,
+    doorMeshes,
+    wallGroups,
+    innerWalls,
+    windowPanes,
+    setCutaway,
+    setWindowTint,
+    dispose,
+  }
+}

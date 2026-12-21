@@ -1,0 +1,398 @@
+export const houseKinds = ['villa', 'villaLuxury', 'villaPalace'] as const;
+export type HouseKind = typeof houseKinds[number];
+
+export function isHouseKind(kind: unknown): kind is HouseKind {
+  return typeof kind === 'string' && (houseKinds as readonly string[]).includes(kind);
+}
+
+export type RoomDef = { id: string, x: number, z: number, w: number, d: number };
+export type InteriorDoorDef = { axis: 'x' | 'z', x: number, z: number };
+export type ExteriorWindowDef = { wall: 'north' | 'south' | 'east' | 'west', offset: number, span: number };
+export type HouseLayoutDef = {
+  kind: HouseKind,
+  width: number,
+  depth: number,
+  rooms: readonly RoomDef[],
+  entrance: { wall: 'south', x: number, z: number, span: number },
+  doors: readonly InteriorDoorDef[],
+  windows: readonly ExteriorWindowDef[],
+};
+
+const room = (id: string, x: number, z: number, w: number, d: number): RoomDef =>
+  Object.freeze({ id, x, z, w, d });
+const door = (axis: 'x' | 'z', x: number, z: number): InteriorDoorDef =>
+  Object.freeze({ axis, x, z });
+const win = (wall: 'north' | 'south' | 'east' | 'west', offset: number, span: number): ExteriorWindowDef =>
+  Object.freeze({ wall, offset, span });
+
+export const houseLayouts: Readonly<Record<HouseKind, HouseLayoutDef>> = Object.freeze({
+  villa: Object.freeze({
+    kind: 'villa',
+    width: 10,
+    depth: 10,
+    rooms: Object.freeze([
+      room('bedroom', 0, 0, 4, 6),
+      room('kitchen', 4, 0, 3, 6),
+      room('bathroom', 7, 0, 3, 3),
+      room('toilet', 7, 3, 3, 3),
+      room('living', 0, 6, 10, 4),
+    ]),
+    entrance: Object.freeze({ wall: 'south', x: 4, z: 9, span: 2 }),
+    doors: Object.freeze([
+      door('x', 2, 6),
+      door('x', 5, 6),
+      door('x', 8, 6),
+      door('z', 7, 1),
+      door('x', 8, 3),
+    ]),
+    windows: Object.freeze([
+      win('north', 1, 2), win('north', 5, 1), win('north', 8, 1),
+      win('west', 2, 2), win('west', 7, 2),
+      win('east', 1, 1), win('east', 4, 1), win('east', 7, 2),
+      win('south', 1, 2), win('south', 7, 2),
+    ]),
+  }),
+  villaLuxury: Object.freeze({
+    kind: 'villaLuxury',
+    width: 14,
+    depth: 12,
+    rooms: Object.freeze([
+      room('bedroom', 0, 0, 5, 6),
+      room('study', 5, 0, 4, 6),
+      room('bathroom', 9, 0, 3, 6),
+      room('toilet', 12, 0, 2, 6),
+      room('kitchen', 0, 6, 4, 6),
+      room('living', 4, 6, 6, 6),
+      room('hobby', 10, 6, 4, 6),
+    ]),
+    entrance: Object.freeze({ wall: 'south', x: 6, z: 11, span: 2 }),
+    doors: Object.freeze([
+      door('z', 4, 8),
+      door('x', 4, 6),
+      door('x', 6, 6),
+      door('x', 9, 6),
+      door('z', 10, 8),
+      door('x', 12, 6),
+      door('z', 12, 2),
+    ]),
+    windows: Object.freeze([
+      win('north', 1, 2), win('north', 6, 2), win('north', 10, 1), win('north', 12, 1),
+      win('west', 2, 2), win('west', 8, 2),
+      win('east', 2, 2), win('east', 8, 2),
+      win('south', 1, 2), win('south', 4, 1), win('south', 9, 1), win('south', 11, 2),
+    ]),
+  }),
+  villaPalace: Object.freeze({
+    kind: 'villaPalace',
+    width: 18,
+    depth: 14,
+    rooms: Object.freeze([
+      room('bedroom', 0, 0, 7, 6),
+      room('bathroom', 7, 0, 3, 6),
+      room('study', 10, 0, 4, 6),
+      room('guestBedroom', 14, 0, 4, 6),
+      room('kitchen', 0, 6, 6, 8),
+      room('living', 6, 6, 6, 8),
+      room('toilet', 12, 6, 3, 3),
+      room('guestBathroom', 15, 6, 3, 3),
+      room('hobby', 12, 9, 6, 5),
+    ]),
+    entrance: Object.freeze({ wall: 'south', x: 8, z: 13, span: 2 }),
+    doors: Object.freeze([
+      door('x', 6, 6),
+      door('z', 7, 3),
+      door('x', 8, 6),
+      door('x', 11, 6),
+      door('z', 14, 3),
+      door('z', 6, 10),
+      door('z', 12, 7),
+      door('z', 15, 7),
+      door('x', 16, 6),
+      door('z', 12, 11),
+      door('x', 16, 9),
+    ]),
+    windows: Object.freeze([
+      win('north', 1, 2), win('north', 4, 2), win('north', 8, 1), win('north', 11, 2), win('north', 15, 2),
+      win('west', 2, 2), win('west', 8, 2), win('west', 11, 2),
+      win('east', 2, 2), win('east', 7, 1), win('east', 10, 2),
+      win('south', 1, 2), win('south', 4, 1), win('south', 6, 1), win('south', 11, 1), win('south', 13, 1), win('south', 15, 2),
+    ]),
+  }),
+});
+
+export const defaultFloorId = 'oakPlank';
+export const floorCatalog = [
+  { id: 'oakPlank', price: 0n, defaultUnlocked: true },
+  { id: 'ceramicTile', price: 300n },
+  { id: 'herringbone', price: 500n },
+  { id: 'marbleCheck', price: 650n },
+  { id: 'terrazzo', price: 450n },
+] as const;
+export const floorById: Readonly<Record<string, typeof floorCatalog[number]>> = Object.freeze(
+  Object.fromEntries(floorCatalog.map((item) => [item.id, item])),
+);
+
+export const defaultWallId = 'creamPlaster';
+export const wallCatalog = [
+  { id: 'creamPlaster', price: 0n, defaultUnlocked: true },
+  { id: 'sageWainscot', price: 300n },
+  { id: 'brickLoft', price: 450n },
+  { id: 'blueStripe', price: 500n },
+  { id: 'goldPanel', price: 800n },
+] as const;
+export const wallById: Readonly<Record<string, typeof wallCatalog[number]>> = Object.freeze(
+  Object.fromEntries(wallCatalog.map((item) => [item.id, item])),
+);
+
+export const entranceDoorKey = 'entrance';
+export function doorKeyOf(door: InteriorDoorDef): string {
+  return `${door.axis}:${door.x},${door.z}`;
+}
+export function layoutDoorKeys(layout: HouseLayoutDef): string[] {
+  return layout.doors.map(doorKeyOf);
+}
+
+export const defaultDoorId = 'oakDoor';
+export const doorCatalog = [
+  { id: 'oakDoor', price: 0n, defaultUnlocked: true },
+  { id: 'whiteFrenchDoor', price: 300n },
+  { id: 'frostedBathDoor', price: 400n },
+  { id: 'archWoodDoor', price: 450n },
+  { id: 'gildedPalaceDoor', price: 700n },
+] as const;
+export const doorById: Readonly<Record<string, typeof doorCatalog[number]>> = Object.freeze(
+  Object.fromEntries(doorCatalog.map((item) => [item.id, item])),
+);
+
+export const furnitureCategories = ['kitchen', 'bedroom', 'living', 'bathroom', 'toilet', 'study', 'hobby'] as const;
+export type FurnitureCategory = typeof furnitureCategories[number];
+
+export const furnitureSubcategories: Readonly<Record<FurnitureCategory, readonly string[]>> = Object.freeze({
+  kitchen: Object.freeze(['kitchenCounter', 'kitchenDining', 'kitchenAppliance', 'kitchenLighting']),
+  bedroom: Object.freeze(['bedroomBed', 'bedroomWardrobe', 'bedroomVanity', 'bedroomLighting']),
+  living: Object.freeze(['livingSofa', 'livingTableTv', 'livingDecor', 'livingLighting']),
+  bathroom: Object.freeze(['bathroomTub', 'bathroomVanity', 'bathroomLighting']),
+  toilet: Object.freeze(['toiletFixture', 'toiletStorage', 'toiletLighting']),
+  study: Object.freeze(['studyDesk', 'studyBookcase', 'studyLighting']),
+  hobby: Object.freeze(['hobbyMusicArt', 'hobbyGameMedia', 'hobbyCraftSport', 'hobbyLighting']),
+});
+
+export type FurnitureLayer = 'solid' | 'floor' | 'wall' | 'ceiling';
+export type FurnitureLightSpec = {
+  readonly color: number,
+  readonly intensity: number,
+  readonly distance: number,
+  readonly y: number,
+  readonly priority: number,
+};
+export type FurnitureDef = {
+  id: string,
+  category: FurnitureCategory,
+  sub: string,
+  w: number,
+  d: number,
+  layer: FurnitureLayer,
+  price: bigint,
+  lamp?: boolean,
+  light?: FurnitureLightSpec,
+};
+
+const light = (
+  color: number,
+  intensity: number,
+  distance: number,
+  y: number,
+  priority: number,
+): FurnitureLightSpec => Object.freeze({ color, intensity, distance, y, priority });
+
+const item = (
+  id: string,
+  category: FurnitureCategory,
+  sub: string,
+  w: number,
+  d: number,
+  layer: FurnitureLayer,
+  price: bigint,
+  lightSpec?: FurnitureLightSpec,
+): FurnitureDef => Object.freeze(
+  lightSpec
+    ? { id, category, sub, w, d, layer, price, lamp: true, light: lightSpec }
+    : { id, category, sub, w, d, layer, price },
+);
+
+export const furnitureCatalog: readonly FurnitureDef[] = Object.freeze([
+  // kitchen — kitchenCounter
+  item('kcGasStove', 'kitchen', 'kitchenCounter', 2, 1, 'solid', 120n),
+  item('kcBrickHearth', 'kitchen', 'kitchenCounter', 2, 1, 'solid', 160n),
+  item('kcSteelPrep', 'kitchen', 'kitchenCounter', 2, 1, 'solid', 150n),
+  item('kcMarbleIsland', 'kitchen', 'kitchenCounter', 2, 2, 'solid', 280n),
+  item('kcBakeryBench', 'kitchen', 'kitchenCounter', 2, 1, 'solid', 180n),
+  // kitchen — kitchenDining
+  item('kdOakFour', 'kitchen', 'kitchenDining', 2, 2, 'solid', 160n),
+  item('kdRoundCafe', 'kitchen', 'kitchenDining', 2, 2, 'solid', 140n),
+  item('kdLongFarm', 'kitchen', 'kitchenDining', 3, 2, 'solid', 240n),
+  item('kdFrenchWhite', 'kitchen', 'kitchenDining', 2, 2, 'solid', 220n),
+  item('kdBanquetMarble', 'kitchen', 'kitchenDining', 3, 2, 'solid', 340n),
+  // kitchen — kitchenAppliance
+  item('kaMintFridge', 'kitchen', 'kitchenAppliance', 1, 1, 'solid', 140n),
+  item('kaDoubleFridge', 'kitchen', 'kitchenAppliance', 2, 1, 'solid', 220n),
+  item('kaCoffeeBar', 'kitchen', 'kitchenAppliance', 1, 1, 'solid', 150n),
+  item('kaOvenTower', 'kitchen', 'kitchenAppliance', 1, 1, 'solid', 180n),
+  item('kaWaterStation', 'kitchen', 'kitchenAppliance', 1, 1, 'solid', 100n),
+  // kitchen — kitchenLighting
+  item('klWarmBarSconce', 'kitchen', 'kitchenLighting', 1, 1, 'wall', 90n, light(0xfff0d4, 1.7, 7.5, 1.95, 1)),
+  item('klCopperGooseneck', 'kitchen', 'kitchenLighting', 1, 1, 'wall', 120n, light(0xffd185, 1.9, 8, 2.05, 1)),
+  item('klDiningFloorArc', 'kitchen', 'kitchenLighting', 1, 1, 'solid', 160n, light(0xffd996, 2.6, 10.5, 2.45, 2)),
+  item('klMasonJarLamp', 'kitchen', 'kitchenLighting', 1, 1, 'solid', 100n, light(0xffc26e, 1.3, 6.5, 1.45, 1)),
+  item('klMarblePillarLamp', 'kitchen', 'kitchenLighting', 1, 1, 'solid', 180n, light(0xffe6bd, 2.0, 8.5, 1.75, 2)),
+  item('klFlushPanelCeiling', 'kitchen', 'kitchenLighting', 2, 1, 'ceiling', 160n, light(0xf4faff, 4.0, 14, 3.55, 3)),
+  item('klTrackSpotCeiling', 'kitchen', 'kitchenLighting', 2, 1, 'ceiling', 200n, light(0xfff4df, 3.8, 13.5, 3.45, 3)),
+
+  // bedroom — bedroomBed
+  item('bbOakSingle', 'bedroom', 'bedroomBed', 1, 2, 'solid', 120n),
+  item('bbCozyDouble', 'bedroom', 'bedroomBed', 2, 2, 'solid', 200n),
+  item('bbFrenchIron', 'bedroom', 'bedroomBed', 2, 2, 'solid', 260n),
+  item('bbCanopyGrand', 'bedroom', 'bedroomBed', 2, 3, 'solid', 380n),
+  item('bbTatamiLow', 'bedroom', 'bedroomBed', 2, 2, 'solid', 180n),
+  // bedroom — bedroomWardrobe
+  item('bwOakDouble', 'bedroom', 'bedroomWardrobe', 2, 1, 'solid', 160n),
+  item('bwWhiteLouver', 'bedroom', 'bedroomWardrobe', 2, 1, 'solid', 190n),
+  item('bwWalnutChest', 'bedroom', 'bedroomWardrobe', 2, 1, 'solid', 150n),
+  item('bwGlassDisplay', 'bedroom', 'bedroomWardrobe', 2, 1, 'solid', 240n),
+  item('bwCarvedArmoire', 'bedroom', 'bedroomWardrobe', 2, 1, 'solid', 300n),
+  // bedroom — bedroomVanity
+  item('bvOakNightstand', 'bedroom', 'bedroomVanity', 1, 1, 'solid', 70n, light(0xffcf82, 1.1, 5.5, 1.35, 0)),
+  item('bvCreamDresser', 'bedroom', 'bedroomVanity', 2, 1, 'solid', 160n),
+  item('bvOvalVanity', 'bedroom', 'bedroomVanity', 2, 1, 'solid', 200n, light(0xfff0d6, 1.25, 6, 1.8, 0)),
+  item('bvLampSideboard', 'bedroom', 'bedroomVanity', 1, 1, 'solid', 90n, light(0xffd48c, 1.25, 6, 1.55, 0)),
+  item('bvFullMirror', 'bedroom', 'bedroomVanity', 1, 1, 'solid', 110n),
+  // bedroom — bedroomLighting
+  item('blPleatedFloor', 'bedroom', 'bedroomLighting', 1, 1, 'solid', 140n, light(0xffd084, 2.4, 10, 2.35, 2)),
+  item('blMoonNightLamp', 'bedroom', 'bedroomLighting', 1, 1, 'solid', 110n, light(0xffe7bd, 1.1, 6, 1.35, 1)),
+  item('blBrassWallSconce', 'bedroom', 'bedroomLighting', 1, 1, 'wall', 100n, light(0xffca7a, 1.5, 7, 1.85, 1)),
+  item('blPaperLanternTall', 'bedroom', 'bedroomLighting', 1, 1, 'solid', 130n, light(0xffca75, 2.1, 9, 2.15, 2)),
+  item('blCrystalBedside', 'bedroom', 'bedroomLighting', 1, 1, 'solid', 200n, light(0xffe2ad, 1.6, 7.5, 1.5, 1)),
+  item('blCloudFlushCeiling', 'bedroom', 'bedroomLighting', 2, 2, 'ceiling', 220n, light(0xffe4b8, 3.4, 13.5, 3.5, 3)),
+  item('blStarryRingCeiling', 'bedroom', 'bedroomLighting', 2, 2, 'ceiling', 260n, light(0xffefd2, 3.6, 14.5, 3.5, 3)),
+
+  // living — livingSofa
+  item('lsCreamLoveseat', 'living', 'livingSofa', 2, 1, 'solid', 160n),
+  item('lsCaramelLeather', 'living', 'livingSofa', 3, 1, 'solid', 260n),
+  item('lsSageSectional', 'living', 'livingSofa', 3, 2, 'solid', 340n),
+  item('lsVelvetChaise', 'living', 'livingSofa', 2, 1, 'solid', 220n),
+  item('lsGreyArmchair', 'living', 'livingSofa', 1, 1, 'solid', 110n),
+  // living — livingTableTv
+  item('ltOakCoffee', 'living', 'livingTableTv', 2, 1, 'solid', 100n),
+  item('ltMarbleOval', 'living', 'livingTableTv', 2, 1, 'solid', 160n),
+  item('ltMinimalTv', 'living', 'livingTableTv', 2, 1, 'solid', 200n),
+  item('ltFireplaceTv', 'living', 'livingTableTv', 3, 1, 'solid', 360n, light(0xff7a2e, 1.65, 7.5, 0.95, 0)),
+  item('ltVinylConsole', 'living', 'livingTableTv', 2, 1, 'solid', 180n),
+  // living — livingDecor
+  item('ldGeoRug', 'living', 'livingDecor', 2, 2, 'floor', 80n),
+  item('ldPersianRug', 'living', 'livingDecor', 3, 2, 'floor', 140n),
+  item('ldRoundPlushRug', 'living', 'livingDecor', 2, 2, 'floor', 100n),
+  item('ldFiddleFig', 'living', 'livingDecor', 1, 1, 'solid', 90n),
+  item('ldMonsteraPot', 'living', 'livingDecor', 1, 1, 'solid', 80n),
+  // living — livingLighting
+  item('llArchMarbleFloor', 'living', 'livingLighting', 1, 1, 'solid', 240n, light(0xffe8c2, 3.1, 12.5, 2.65, 2)),
+  item('llTripodLinenFloor', 'living', 'livingLighting', 1, 1, 'solid', 160n, light(0xffd691, 2.6, 11, 2.35, 2)),
+  item('llTiffanyStandLamp', 'living', 'livingLighting', 1, 1, 'solid', 220n, light(0xffb95c, 2.2, 9.5, 2.3, 2)),
+  item('llLinearWallLight', 'living', 'livingLighting', 2, 1, 'wall', 180n, light(0xffe8c4, 2.2, 9.5, 2.1, 1)),
+  item('llTorchereGold', 'living', 'livingLighting', 1, 1, 'solid', 260n, light(0xffdf9e, 3.0, 12, 2.75, 2)),
+  item('llCrystalFlushCeiling', 'living', 'livingLighting', 2, 2, 'ceiling', 360n, light(0xfff2d8, 4.8, 17, 3.35, 3)),
+  item('llMolecularCeiling', 'living', 'livingLighting', 2, 2, 'ceiling', 320n, light(0xffe3b0, 4.4, 16, 3.35, 3)),
+
+  // bathroom — bathroomTub
+  item('btFreeTub', 'bathroom', 'bathroomTub', 2, 1, 'solid', 200n),
+  item('btClawfootTub', 'bathroom', 'bathroomTub', 2, 1, 'solid', 260n),
+  item('btGlassShower', 'bathroom', 'bathroomTub', 2, 2, 'solid', 240n),
+  item('btHinokiTub', 'bathroom', 'bathroomTub', 2, 2, 'solid', 280n),
+  item('btSpaJacuzzi', 'bathroom', 'bathroomTub', 2, 2, 'solid', 380n),
+  // bathroom — bathroomVanity
+  item('bnPedestalSink', 'bathroom', 'bathroomVanity', 1, 1, 'solid', 100n),
+  item('bnOakMirrorVanity', 'bathroom', 'bathroomVanity', 2, 1, 'solid', 180n, light(0xf4faff, 1.35, 6, 1.9, 0)),
+  item('bnDoubleMarble', 'bathroom', 'bathroomVanity', 2, 1, 'solid', 280n, light(0xf4faff, 1.5, 6.5, 1.9, 0)),
+  item('bnCeramicCabinet', 'bathroom', 'bathroomVanity', 1, 1, 'solid', 140n),
+  item('bnBrassVintage', 'bathroom', 'bathroomVanity', 2, 1, 'solid', 240n, light(0xffe3b0, 1.35, 6, 1.9, 0)),
+  // bathroom — bathroomLighting
+  item('btlMirrorBarLight', 'bathroom', 'bathroomLighting', 2, 1, 'wall', 140n, light(0xf5fbff, 2.4, 9.5, 2.15, 2)),
+  item('btlGlobeWallSconce', 'bathroom', 'bathroomLighting', 1, 1, 'wall', 110n, light(0xfff6e8, 1.7, 7.5, 2.0, 1)),
+  item('btlTwinBrassSconce', 'bathroom', 'bathroomLighting', 1, 1, 'wall', 150n, light(0xffe7bf, 2.1, 8.5, 2.05, 1)),
+  item('btlSpaCandlePillar', 'bathroom', 'bathroomLighting', 1, 1, 'solid', 130n, light(0xffa94d, 1.0, 5.5, 1.15, 0)),
+  item('btlWaterproofTower', 'bathroom', 'bathroomLighting', 1, 1, 'solid', 160n, light(0xf4f9ff, 2.2, 9, 2.0, 2)),
+  item('btlHeaterPanelCeiling', 'bathroom', 'bathroomLighting', 2, 1, 'ceiling', 210n, light(0xf0f8ff, 3.6, 12.5, 3.6, 3)),
+  item('btlMistRoundCeiling', 'bathroom', 'bathroomLighting', 1, 1, 'ceiling', 150n, light(0xf6fbff, 3.1, 11.5, 3.6, 3)),
+
+  // toilet — toiletFixture
+  item('tfClassicWhite', 'toilet', 'toiletFixture', 1, 1, 'solid', 100n),
+  item('tfSmartBidet', 'toilet', 'toiletFixture', 1, 1, 'solid', 220n),
+  item('tfVintageHighTank', 'toilet', 'toiletFixture', 1, 1, 'solid', 160n),
+  item('tfWallHung', 'toilet', 'toiletFixture', 1, 1, 'solid', 180n),
+  item('tfCreamRound', 'toilet', 'toiletFixture', 1, 1, 'solid', 130n),
+  // toilet — toiletStorage
+  item('tsSlimRack', 'toilet', 'toiletStorage', 1, 1, 'solid', 70n),
+  item('tsMirrorWallCab', 'toilet', 'toiletStorage', 1, 1, 'wall', 110n),
+  item('tsLaundryHamper', 'toilet', 'toiletStorage', 1, 1, 'solid', 80n),
+  item('tsTowelWarmer', 'toilet', 'toiletStorage', 1, 1, 'wall', 120n),
+  item('tsCleanCloset', 'toilet', 'toiletStorage', 1, 1, 'solid', 110n),
+  // toilet — toiletLighting
+  item('tlSensorNightLight', 'toilet', 'toiletLighting', 1, 1, 'wall', 80n, light(0xffb45c, 0.75, 4.5, 0.85, 0)),
+  item('tlCylWallLamp', 'toilet', 'toiletLighting', 1, 1, 'wall', 100n, light(0xffe8c4, 1.5, 7, 1.95, 1)),
+  item('tlWoodBracketLamp', 'toilet', 'toiletLighting', 1, 1, 'wall', 110n, light(0xffefd4, 1.6, 7.5, 1.95, 1)),
+  item('tlSlimCornerLamp', 'toilet', 'toiletLighting', 1, 1, 'solid', 120n, light(0xffe3b5, 1.8, 8, 2.1, 1)),
+  item('tlFrostedTubeWall', 'toilet', 'toiletLighting', 1, 1, 'wall', 130n, light(0xf5faff, 2.0, 8.5, 2.05, 1)),
+  item('tlMiniDomeCeiling', 'toilet', 'toiletLighting', 1, 1, 'ceiling', 110n, light(0xfffaf0, 2.6, 10, 3.6, 3)),
+  item('tlWoodSquareCeiling', 'toilet', 'toiletLighting', 1, 1, 'ceiling', 130n, light(0xffedd0, 2.8, 10.5, 3.58, 3)),
+
+  // study — studyDesk
+  item('sdOakStudy', 'study', 'studyDesk', 2, 1, 'solid', 150n, light(0xfff2d6, 1.2, 5.8, 1.5, 0)),
+  item('sdDualGaming', 'study', 'studyDesk', 2, 1, 'solid', 240n, light(0x6bc4ff, 1.15, 5.5, 1.55, 0)),
+  item('sdExecutiveWood', 'study', 'studyDesk', 3, 2, 'solid', 340n, light(0xffe4b3, 1.35, 6.2, 1.55, 0)),
+  item('sdStandingDesk', 'study', 'studyDesk', 2, 1, 'solid', 180n),
+  item('sdDraftingTable', 'study', 'studyDesk', 2, 1, 'solid', 170n, light(0xfff9eb, 1.25, 5.8, 1.6, 0)),
+  // study — studyBookcase
+  item('sbFiveTierOak', 'study', 'studyBookcase', 2, 1, 'solid', 150n),
+  item('sbArchFrench', 'study', 'studyBookcase', 2, 1, 'solid', 220n),
+  item('sbStepDisplay', 'study', 'studyBookcase', 2, 1, 'solid', 170n),
+  item('sbGlassCollector', 'study', 'studyBookcase', 2, 1, 'solid', 260n, light(0xffebd0, 1.1, 5.5, 2.0, 0)),
+  item('sbVinylMagRack', 'study', 'studyBookcase', 1, 1, 'solid', 100n),
+  // study — studyLighting
+  item('slBankerFloorLamp', 'study', 'studyLighting', 1, 1, 'solid', 180n, light(0xe8f5d6, 2.4, 10, 2.3, 2)),
+  item('slArchitectSwing', 'study', 'studyLighting', 1, 1, 'wall', 130n, light(0xfffcf2, 2.1, 8.5, 1.95, 1)),
+  item('slReadingColumn', 'study', 'studyLighting', 1, 1, 'solid', 150n, light(0xfff8ea, 2.9, 11.5, 2.55, 2)),
+  item('slPictureGalleryLight', 'study', 'studyLighting', 2, 1, 'wall', 160n, light(0xffe9c2, 2.0, 8.5, 2.3, 1)),
+  item('slSmartRingFloor', 'study', 'studyLighting', 1, 1, 'solid', 200n, light(0xf8fbff, 3.0, 12, 2.45, 2)),
+  item('slFullSpecCeiling', 'study', 'studyLighting', 2, 1, 'ceiling', 240n, light(0xfffdf8, 4.2, 15, 3.55, 3)),
+  item('slOakFrameCeiling', 'study', 'studyLighting', 2, 2, 'ceiling', 260n, light(0xfff1d8, 3.9, 14.5, 3.55, 3)),
+
+  // hobby — hobbyMusicArt
+  item('hmUprightPiano', 'hobby', 'hobbyMusicArt', 2, 1, 'solid', 280n),
+  item('hmGrandPiano', 'hobby', 'hobbyMusicArt', 3, 2, 'solid', 400n),
+  item('hmArtEasel', 'hobby', 'hobbyMusicArt', 1, 1, 'solid', 110n),
+  item('hmGuitarAmp', 'hobby', 'hobbyMusicArt', 1, 1, 'solid', 140n),
+  item('hmPotteryWheel', 'hobby', 'hobbyMusicArt', 1, 1, 'solid', 150n),
+  // hobby — hobbyGameMedia
+  item('hgRetroArcade', 'hobby', 'hobbyGameMedia', 1, 1, 'solid', 200n, light(0x78c8ff, 1.1, 5.2, 1.7, 0)),
+  item('hgPoolTable', 'hobby', 'hobbyGameMedia', 3, 2, 'solid', 360n),
+  item('hgBoardGameTable', 'hobby', 'hobbyGameMedia', 2, 2, 'solid', 180n),
+  item('hgProjectorScreen', 'hobby', 'hobbyGameMedia', 2, 1, 'wall', 220n),
+  item('hgMiniBar', 'hobby', 'hobbyGameMedia', 2, 1, 'solid', 260n, light(0xffb85c, 1.25, 6, 1.6, 0)),
+  // hobby — hobbyCraftSport
+  item('hcTreadmill', 'hobby', 'hobbyCraftSport', 2, 1, 'solid', 220n),
+  item('hcSpinBike', 'hobby', 'hobbyCraftSport', 1, 1, 'solid', 160n),
+  item('hcDumbbellRack', 'hobby', 'hobbyCraftSport', 2, 1, 'solid', 140n),
+  item('hcSewingBench', 'hobby', 'hobbyCraftSport', 2, 1, 'solid', 170n, light(0xfff5de, 1.15, 5.5, 1.5, 0)),
+  item('hcSucculentStand', 'hobby', 'hobbyCraftSport', 1, 1, 'solid', 110n),
+  // hobby — hobbyLighting
+  item('hlStudioSoftbox', 'hobby', 'hobbyLighting', 1, 1, 'solid', 190n, light(0xffffff, 3.4, 12.5, 2.35, 2)),
+  item('hlNeonWallBar', 'hobby', 'hobbyLighting', 2, 1, 'wall', 170n, light(0xff5cd6, 2.1, 9, 2.0, 1)),
+  item('hlRgbCornerPole', 'hobby', 'hobbyLighting', 1, 1, 'solid', 180n, light(0x4ce2ff, 2.2, 9.5, 2.0, 1)),
+  item('hlStageSpotlight', 'hobby', 'hobbyLighting', 1, 1, 'solid', 220n, light(0xfff0c8, 3.1, 12, 2.45, 2)),
+  item('hlLavaAmbientLamp', 'hobby', 'hobbyLighting', 1, 1, 'solid', 140n, light(0xff6e38, 1.35, 6.5, 1.45, 1)),
+  item('hlHaloRgbCeiling', 'hobby', 'hobbyLighting', 2, 2, 'ceiling', 280n, light(0xdcebff, 4.1, 15.5, 3.5, 3)),
+  item('hlGeoGridCeiling', 'hobby', 'hobbyLighting', 2, 2, 'ceiling', 300n, light(0xf4f7ff, 4.2, 15.5, 3.5, 3)),
+]);
+
+export const furnitureById: Readonly<Record<string, FurnitureDef>> = Object.freeze(
+  Object.fromEntries(furnitureCatalog.map((def) => [def.id, def])),
+);

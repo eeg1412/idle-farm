@@ -30,6 +30,12 @@ export function routeForPage(page, tab) {
 }
 
 export function gameHash(route) {
+  if (Number.isSafeInteger(route.house) && route.house > 0) {
+    const params = new URLSearchParams();
+    params.set('house', String(route.house));
+    if (route.dialog) params.set('dialog', route.dialog);
+    return '#/house?' + params.toString();
+  }
   const { page, tab } = routeForPage(route.page, route.tab);
   const [slug, tabs] = Object.hasOwn(routes, page) ? routes[page] : routes.庄园;
   const params = new URLSearchParams();
@@ -42,8 +48,14 @@ export function gameHash(route) {
 
 export function parseGameHash(hash) {
   const [slug, query] = hash.replace(/^#\/?/, '').split('?');
-  const [page, [, tabs]] = Object.entries(routes).find(([, [path]]) => path === slug) ?? ['庄园', routes.庄园];
   const params = new URLSearchParams(query);
+  if (slug === 'house') {
+    const raw = params.get('house') ?? '';
+    const parsed = /^[1-9]\d*$/.test(raw) ? Number(raw) : NaN;
+    const house = Number.isSafeInteger(parsed) && parsed > 0 ? parsed : undefined;
+    return { page: '庄园', tab: undefined, id: undefined, house };
+  }
+  const [page, [, tabs]] = Object.entries(routes).find(([, [path]]) => path === slug) ?? ['庄园', routes.庄园];
   const value = params.get('tab');
   const tab = page === '行脚商' && value === 'give' ? '卖出' : Object.keys(tabs).find((label) => tabs[label] === value);
   return {
@@ -83,8 +95,9 @@ export function gameHistory(browser) {
     },
     write(route, modal, replace = false, scroll = 0, context) {
       const hash = gameHash(route);
-      // Switching tabs replaces the page entry. Keep dialog entries layered.
+      // Switching tabs replaces the page entry. Keep dialog and house entries layered.
       if (!modal && !active?.modal && !route.dialog && !active?.route.dialog &&
+          !route.house && !active?.route.house &&
           (route.page === '研究' || route.page === '行脚商' || route.page === '任务' || route.page === '成就') &&
           active?.route.page === route.page &&
           route.tab !== active.route.tab) replace = true;

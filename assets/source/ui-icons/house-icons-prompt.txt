@@ -1,0 +1,31 @@
+Generator: Nano Banana (image-generator), 3 sheets (2x2 grid, 1024x1024 each)
+Style references: assets/source/ui-icons/raw/harbor-actions.png, public/ui-icons/harbor-build.webp
+Art style: warm dark brown closed outer outline (#3B1E08), crisp cel-shaded bevel highlights, playful farm-game glossy 3/4 icon volume, no text, no drop shadow outside silhouette.
+Export command: node scripts/export-harbor-icons.mjs house
+
+== Sheet 1: assets/source/ui-icons/raw/house-icons-1.png ==
+Original generation file: house_ui_icons_sheet_v3_1797837454302.jpg (1024x1024 RGB JPEG, solid white background)
+Post-processing: per-quadrant 4-connected BFS flood-fill from outer borders (r>235, g>235, b>235, chroma<22) plus enclosed paint-roller handle triangle seed (445, 300) in top-right cell; 2-ring edge white-matte un-premultiplication against dark brown outline; alpha>16 bbox trim and centered scaling into 82% safe zone (420x420 within 512x512 cell, 46px transparent margin).
+Grid mapping (2x2):
+- Top-left (index 0) -> house-exit: warm wooden curved return/back arrow pointing left with wood grain and dark brown outline.
+- Top-right (index 1) -> house-decorate: cozy cream tufted wingback armchair with gold piping and a yellow paint roller leaning on its right armrest.
+- Bottom-left (index 2) -> house-rotate-left: glossy cyan-blue counter-clockwise circular rotation arrow matching harbor-rotate style.
+- Bottom-right (index 3) -> house-rotate-right: glossy cyan-blue clockwise circular rotation arrow, mirrored pair of house-rotate-left.
+
+== Sheet 2: assets/source/ui-icons/raw/house-icons-2.png ==
+Original generation file: house_icons_2_v2_1797837348086.png (1024x1024 RGBA PNG, native transparent background)
+Post-processing: preserved native alpha channel with stray-alpha cleanup (alpha<=4 -> 0); alpha>16 bbox trim; unified scale from house-wall-full (420/414 = 1.0145) applied to all three wall-mode icons so the isometric wood floor maintains identical width across modes, centered in each 512x512 cell; house-reset-view scaled to 82% safe zone (420x420) and centered.
+Grid mapping (2x2):
+- Top-left (index 0) -> house-wall-full: isometric room corner with full-height cream walls, four-pane wooden window, and warm wood plank floor.
+- Top-right (index 1) -> house-wall-half: isometric room corner with half-height cutaway cream walls and matching wood plank floor.
+- Bottom-left (index 2) -> house-wall-low: isometric room corner with low baseboard-height walls and matching wood plank floor.
+- Bottom-right (index 3) -> house-reset-view: miniature terracotta-roof farmhouse encircled by a glossy blue camera-orbit reset arrow.
+
+== Sheet 3: assets/source/ui-icons/raw/house-icons-3.png ==
+Original generation file: house_icons_3_v3_1797837384713.png (1024x1024 RGBA PNG, native transparent background)
+Post-processing: preserved native alpha channel with stray-alpha cleanup (alpha<=4 -> 0); alpha>16 bbox trim; unified scale from house-light-on (420/448 = 0.9375) applied to house-light-on and house-light-off so bulb size stays consistent when toggling; house-apply-all and unused bottom-right cell scaled to 82% safe zone (420x420) and centered.
+Grid mapping (2x2):
+- Top-left (index 0) -> house-light-on: glowing warm yellow lightbulb with five dark-outlined golden rays and brass screw base.
+- Top-right (index 1) -> house-light-off: unlit cool grey-blue glass lightbulb with glossy white specular highlight and brass screw base.
+- Bottom-left (index 2) -> house-apply-all: yellow paint roller brushing cream paint across a miniature house (apply style to all rooms).
+- Bottom-right (index 3) -> null (unused paint bucket variant, not exported to public/ui-icons/).

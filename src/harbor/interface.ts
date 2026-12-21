@@ -12,6 +12,8 @@ import {decorationKinds,farmDecorKind,nearestLineGhost,sameDecoration} from '../
 import {decorationUnlocked} from '../game/crop-decorations.ts'
 import {countDecorations,decorationAtLimit,decorationQuote} from '../game/decoration-economy.ts'
 import {isRoadside,parkingTurns} from '../game/parking.ts'
+import {isHouseKind} from '../game/house-catalog.ts'
+import {houseHasFurniture} from '../game/house-interior.ts'
 import {t} from '../i18n/index.ts'
 import {taskGuide} from './task-guide'
 import {mountEstateManagerWish} from '../view/estate-manager-wish.ts'
@@ -241,13 +243,24 @@ export function harborFactory(){
     opts.openPlot(null,kind)
     return
    }
-   if(!await submit('placeDecoration',null,origin.x,origin.z,origin.turn,origin,null))return
-   opts.toast(t('harbor.removed'))
+   const doRetrieve=async()=>{
+    if(!await submit('placeDecoration',null,origin.x,origin.z,origin.turn,origin,null))return
+    opts.toast(t('harbor.removed'))
+   }
+   if(isHouseKind(origin.kind)&&houseHasFurniture(getWorld(),origin.instanceId)&&opts.confirmRetrieveHouse){
+    opts.confirmRetrieveHouse(origin,doRetrieve)
+    return
+   }
+   await doRetrieve()
   }
   function blockedMessage(plot){
    if(isRoadside(edit?.kind)&&(!plot||!parkingTurns(plot.x,plot.z).length))return t('harbor.'+edit.kind+'Road')
+   const target=plot&&scene.ornamentAt(plot)
+   if(target&&isHouseKind(target.kind)&&!(edit?.decor&&edit.kind===target.kind&&(!edit.origin||(edit.origin.x===target.x&&edit.origin.z===target.z&&edit.origin.instanceId===target.instanceId)))){
+    return t('harbor.houseBlocked')
+   }
    if(!plot||!edit?.decor)return t('harbor.busy')
-   if(edit.origin&&scene.ornamentAt(plot)&&!scene.parcels.some(p=>p.x===plot.x&&p.z===plot.z))return t('harbor.decorBusy')
+   if(edit.origin&&target&&!scene.parcels.some(p=>p.x===plot.x&&p.z===plot.z))return t('harbor.decorBusy')
    return t('harbor.occupied')
   }
   const directions=(e:any)=>isRoadside(e.kind)?parkingTurns(e.x,e.z):[0,1,2,3]
@@ -355,6 +368,10 @@ export function harborFactory(){
    else if(pick.type==='empty'){
     const ornament=scene.ornamentAt(pick.plot)
     if(!ornament){takeOver(()=>opts.openPlot(pick.plot));return}
+    if(isHouseKind(ornament.kind)){
+     if(!held)takeOver(()=>opts.openHouse?.(ornament))
+     return
+    }
     takeOver(()=>startMove(ornament.kind,-1,pick.plot,0n,{...ornament}))
    }
   }
@@ -479,6 +496,9 @@ export function harborFactory(){
    home(){scene.home();markDirty()},
    focus(id){const b=scene.buildings.find(b=>b.id===id);if(b){scene.focus(b.x,b.z);markDirty()}},
    height:H,openingReady:true,update,suspend,pauseAnimations:pause,
+   get renderer(){return scene.renderer},
+   suspendForInterior(){active=false;pause();scene.suspendForInterior()},
+   resumeFromInterior(){active=true;scene.resumeFromInterior();markDirty()},
    prepareBuildings(){scene.flag=true;position()},
    setPresentation(next){presentation=next;scene.flag=true;position()},
    ...(development?{

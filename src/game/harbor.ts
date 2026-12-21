@@ -1,6 +1,8 @@
 import { decorationChoice, decorationGroups, decorationKinds, layoutOf, lineTechKeys,
   returnCoveredDecorations, validPlacement } from './production-lines.ts';
 import { countDecorations, decorationAtLimit, decorationQuote } from './decoration-economy.ts';
+import { isHouseKind, type HouseKind } from './house-catalog.ts';
+import { defaultHouseInterior } from './house-interior.ts';
 import { isRoadside, parkingTurns } from './parking.ts';
 import { assignProductionBatch, buyFacility, buyStation, facilityOffer, stationOffer } from './world.ts';
 
@@ -72,10 +74,15 @@ export function placeDecoration(world, kind, x, z, turn = 0, origin = null, appr
   }
   let sequence = world.decorationSequence;
   let cost = 0n;
+  let createdHouse: { instanceId: number, kind: HouseKind } | null = null;
+  let removedHouseId: number | null = null;
   if (kind === null) {
     if (index < 0 || index !== source) return false;
+    const removed = decorations[index];
     decorations.splice(index, 1);
+    if (isHouseKind(removed.kind) && removed.instanceId !== undefined) removedHouseId = removed.instanceId;
   } else {
+    if (!origin && target && isHouseKind(target.kind) && target.kind !== kind) return false;
     // Omit the choice to move as-is, or pass {} to clear an existing selection.
     const selection = decorationChoice(kind, choice === undefined ? origin ?? {} : choice,
       id => world.unlocked.includes(id));
@@ -88,12 +95,13 @@ export function placeDecoration(world, kind, x, z, turn = 0, origin = null, appr
       if (decorationAtLimit(kind, placed)) return false;
       cost = decorationQuote(world, kind, target, placed).cost;
     }
-    if (decorationGroups.tourismTab.includes(kind)) {
+    if (decorationGroups.tourismTab.includes(kind) || isHouseKind(kind)) {
       // Moves and in-place rotations reuse the building. Stock has no identity.
       const reuse = decorations[source]?.kind === kind ? decorations[source].instanceId : undefined;
       const instanceId = reuse ?? ++sequence;
       if (!Number.isSafeInteger(instanceId)) return false;
       Object.assign(next, { instanceId });
+      if (isHouseKind(kind) && reuse === undefined) createdHouse = { instanceId, kind };
     }
     decorations[source < 0 ? decorations.length : source] = next;
   }
@@ -106,6 +114,17 @@ export function placeDecoration(world, kind, x, z, turn = 0, origin = null, appr
   }
   world.decorations = decorations;
   world.decorationSequence = sequence;
+  if (removedHouseId !== null && world.houseInteriors && Object.hasOwn(world.houseInteriors, String(removedHouseId))) {
+    const nextInteriors = { ...world.houseInteriors };
+    delete nextInteriors[String(removedHouseId)];
+    world.houseInteriors = nextInteriors;
+  }
+  if (createdHouse !== null) {
+    world.houseInteriors = {
+      ...(world.houseInteriors ?? {}),
+      [String(createdHouse.instanceId)]: defaultHouseInterior(createdHouse.kind),
+    };
+  }
   if (ghost) commitLayout(world, layout, ghost);
   return true;
 }
@@ -118,6 +137,7 @@ export function placeBrick(world, kind, index, x, z, turn, recipe = null, expect
   const group = station ? 'stations' : 'facilities';
   const lines = world[group][kind];
   if (index >= lines.length) return false;
+  if ((world.decorations ?? []).some((item) => item.x === x && item.z === z && isHouseKind(item.kind))) return false;
 
   const ghost = ghostAt(world, { x, z });
   if (!canCover(ghost, kind, approvedGhost)) return false;

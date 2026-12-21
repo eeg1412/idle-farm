@@ -24,12 +24,24 @@ const sheets = [
     'menu-processing', 'menu-refining',
     'menu-orders', null,
   ], 'town'],
+  ['house-1', 2, [
+    'house-exit', 'house-decorate',
+    'house-rotate-left', 'house-rotate-right',
+  ], 'house', 'house-icons-1.png'],
+  ['house-2', 2, [
+    'house-wall-full', 'house-wall-half',
+    'house-wall-low', 'house-reset-view',
+  ], 'house', 'house-icons-2.png'],
+  ['house-3', 2, [
+    'house-light-on', 'house-light-off',
+    'house-apply-all', null,
+  ], 'house', 'house-icons-3.png'],
 ];
 
 const target = process.argv[2];
-for (const [name, count, ids, group] of sheets) {
+for (const [name, count, ids, group, file] of sheets) {
   if (target && target !== name && target !== group) continue;
-  const sheet = sharp('assets/source/ui-icons/raw/harbor-' + name + '.png');
+  const sheet = sharp('assets/source/ui-icons/raw/' + (file ?? 'harbor-' + name + '.png'));
   const {width, height} = await sheet.metadata();
   const x = i => Math.round(i * width / count);
   const y = i => Math.round(i * height / count);

@@ -1,4 +1,5 @@
 import { cropDecorationKinds } from './crop-decorations.ts';
+import { isHouseKind } from './house-catalog.ts';
 import { managerPassiveLevel } from './manager-affinity.ts';
 
 // One permanent piece per purchase. Prices follow the order within each build tab.
@@ -32,6 +33,8 @@ export const decorationPrices: Readonly<Record<string, bigint>> = Object.freeze(
   parking: 1000n, tavern: 1000n,
 
   farmField: 1000n, farmPond: 1000n, farmRanch: 1000n,
+
+  villa: 10000n, villaLuxury: 20000n, villaPalace: 40000n,
 });
 
 // Count placements on the map independently of permanent ownership and stock.
@@ -45,6 +48,7 @@ export function decorationAtLimit(kind: string, placed: Record<string, bigint>):
   const count = placed[kind] ?? 0n;
   if (kind === 'parking') return count >= 24n;
   if (kind === 'tavern' || kind === 'tent') return count >= 12n;
+  if (isHouseKind(kind)) return count >= 3n;
   return false;
 }
 

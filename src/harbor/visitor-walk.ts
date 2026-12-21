@@ -40,7 +40,7 @@ export type VisitorRoute = {
 const site = (p:Point) => p.x+','+p.z
 
 export function isVisitorSight(p:{kind:string}):boolean {
-  return !decorationGroups.tourismTab.includes(p.kind)
+  return !decorationGroups.tourismTab.includes(p.kind) && !decorationGroups.houseTab.includes(p.kind)
 }
 
 // Callers look up the same plot first. A different line of the same type

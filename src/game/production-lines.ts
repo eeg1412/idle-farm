@@ -1,5 +1,6 @@
 import catalog from '../content/game-data.json' with { type: 'json' };
 import { cropDecorationKinds, cropDecorations } from './crop-decorations.ts';
+import { houseKinds, isHouseKind } from './house-catalog.ts';
 
 export const lineTechKeys = Object.freeze({
   C: 'cropLines', L: 'livestockLines', F: 'fishLines', M: 'miningLines',
@@ -30,6 +31,7 @@ export const decorationGroups = Object.freeze({
   ],
   tourismTab: ['parking', 'tavern', 'tent'],
   farmTab: ['farmField', 'farmPond', 'farmRanch'],
+  houseTab: [...houseKinds],
 });
 export const decorationKinds = Object.freeze(Object.values(decorationGroups).flat());
 
@@ -92,6 +94,12 @@ export function validPlacement(x, z, turn) {
 function planLayout(world) {
   const layout = [];
   const occupied = new Set((world.lineGhosts ?? []).map(plotIndex));
+  for (const item of world.decorations ?? []) {
+    if (isHouseKind(item.kind)) {
+      const idx = plotIndex(item);
+      if (idx !== undefined) occupied.add(idx);
+    }
+  }
   const saved = new Map();
   const pending = new Set((world.pendingLines ?? []).map(({ kind, index }) => kind + index));
   for (const brick of world.bricks ?? []) {
@@ -133,7 +141,7 @@ export function layoutOf(world) {
 export function returnCoveredDecorations(world, layout) {
   if (!world.decorations?.length || !layout.length) return;
   const occupied = new Set(layout.map(plotIndex));
-  const remaining = world.decorations.filter(item => !occupied.has(plotIndex(item)));
+  const remaining = world.decorations.filter(item => isHouseKind(item.kind) || !occupied.has(plotIndex(item)));
   if (remaining.length !== world.decorations.length) world.decorations = remaining;
 }
 

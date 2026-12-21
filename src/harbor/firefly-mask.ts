@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {coastalPlots} from '../game/harbor-land.ts'
+import {isHouseKind} from '../game/house-catalog.ts'
 import {boardOffset,boardWidth} from './plot-grid.ts'
 
 type Plot={x:number,z:number}
@@ -21,7 +22,7 @@ export function fireflyMask(){
   function indexTaverns(exposed:readonly (Plot & {kind:string})[]){
     const next=new Set<number>()
     for(const {kind,x,z} of exposed){
-      if(kind==='tavern')next.add((z+edge-origin.y)*width+x+edge-origin.x)
+      if(kind==='tavern'||isHouseKind(kind))next.add((z+edge-origin.y)*width+x+edge-origin.x)
     }
     if(next.size===occupied.size&&[...next].every(i=>occupied.has(i)))return
     occupied=next

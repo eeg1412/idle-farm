@@ -1,4 +1,5 @@
 import harbor from './harbor.ts';
+import house from './house.ts';
 // 美式英文语言包入口：汇总全部分类与排版信息，由 src/i18n/index.ts 动态加载。 本包供所有英语用户使用，以美国英语为准。
 import common from './common.ts';
 import boot from './boot.ts';
@@ -29,6 +30,7 @@ export default {
   },
   messages: {
     harbor,
+    house,
     common, boot, save, nav, hud, language, estate, management, production, research,
     managers, dialogue, help, orders, merchant, onboarding, playGuide, game, items, subjects,
   },

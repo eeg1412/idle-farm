@@ -357,6 +357,7 @@ export function newWorld(now = 0, accountSeed = now.toString(16).padStart(32, '0
   const world = {
     schemaVersion: worldSchemaVersion, harborLayout: 3, revision: 0, clockMs: 0, wallAnchorMs: now, coins: startingCoins,
     decorations, decorationSequence: 0, decorationShells: 0n, decorationOwned: countDecorations(decorations),
+    houseInteriors: {}, furnitureOwned: {}, furnitureSequence: 0, houseFloorsUnlocked: [], houseWallsUnlocked: [], houseDoorsUnlocked: [],
     inventory: {}, reserves: {}, unlocked: [...catalog.initial], quality: {}, tech: {},
     researchPoints: 0n, basicResearchPoints: 0n,
     accountSeed, qualityDraws: 0n, market: null, newItemBoosts: {}, merchant: newMerchant(day), expedition: newExpedition(day),

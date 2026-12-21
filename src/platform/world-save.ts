@@ -6,6 +6,11 @@ import { validAutoPlanSettings } from '../game/auto-plan.ts';
 import { achievementStatKeys, dailyTaskPool } from '../game/daily-task-pool.ts';
 import { decorationUnlocked } from '../game/crop-decorations.ts';
 import { countDecorations } from '../game/decoration-economy.ts';
+import {
+  defaultDoorId, doorById, floorById, furnitureById, houseLayouts, isHouseKind, layoutDoorKeys, wallById,
+  type HouseKind,
+} from '../game/house-catalog.ts';
+import { canPlaceFurniture, countPlacedFurniture, defaultHouseInterior, type HouseInterior } from '../game/house-interior.ts';
 import { estateSurpriseCooldownMaxMs, estateSurpriseDailyCap, normalizeEstateSurprise } from '../game/estate-surprise.ts';
 import { expeditionDailyCap, newExpedition, validExpeditionRoute } from '../game/expedition.ts';
 import { managerDailyAffinityCap, managerIds, managerPassiveLevel, managerWishUnlockCount, newManagers,
@@ -813,6 +818,14 @@ function amounts(world, convert, convertSigned) {
   result.decorationShells = convert === decimal && !Object.hasOwn(world, 'decorationShells')
     ? 0n : convert(world.decorationShells, 'decorationShells');
   result.decorationOwned = decorationOwnershipRecord(world, result.decorations, convert);
+  result.houseFloorsUnlocked = houseSurfaceUnlockedRecord(world, 'houseFloorsUnlocked', floorById);
+  result.houseWallsUnlocked = houseSurfaceUnlockedRecord(world, 'houseWallsUnlocked', wallById);
+  result.houseDoorsUnlocked = houseSurfaceUnlockedRecord(world, 'houseDoorsUnlocked', doorById);
+  const furnitureSequence = Object.hasOwn(world, 'furnitureSequence')
+    ? integer(world.furnitureSequence, 'furnitureSequence') : 0;
+  result.furnitureSequence = furnitureSequence;
+  result.houseInteriors = houseInteriorRecords(world, result.decorations, furnitureSequence);
+  result.furnitureOwned = furnitureOwnershipRecord(world, result.houseInteriors, convert);
   // Freeze the old guide's stage once, while its original receipt and progress evidence is available.
   const oldGuide = Object.hasOwn(world, 'legacyGuideCompleted') ? world.legacyGuideCompleted
     : !Object.hasOwn(world, 'orders') && legacyGuideCompleted(result);
@@ -899,7 +912,7 @@ function decorationRecords(world) {
     const selection = decorationChoice(kind, entry, isUnlocked);
     valid(selection, field);
     const placement = { kind, x, z, turn, ...selection };
-    if (!decorationGroups.tourismTab.includes(kind)) return placement;
+    if (!decorationGroups.tourismTab.includes(kind) && !isHouseKind(kind)) return placement;
     // Migrate in save order once. Keep the counter even after the last retrieval.
     const instanceId = legacy ? ++decorationSequence : integer(entry.instanceId, field);
     valid(instanceId > 0 && instanceId <= decorationSequence && !instances.has(instanceId), field);
@@ -921,6 +934,100 @@ function decorationOwnershipRecord(world, decorations, convert) {
     return [kind, convert(quantity, field, placed[kind] ?? 1n)];
   }));
   for (const kind of Object.keys(placed)) valid(Object.hasOwn(owned, kind), `decorationOwned.${kind}`);
+  return owned;
+}
+
+function houseSurfaceUnlockedRecord(world, field, catalogById) {
+  if (!Object.hasOwn(world, field)) return [];
+  const list = world[field];
+  valid(Array.isArray(list), field);
+  const seen = new Set();
+  return list.map((id, index) => {
+    valid(typeof id === 'string' && Object.hasOwn(catalogById, id) && !seen.has(id), `${field}.${index}`);
+    seen.add(id);
+    return id;
+  });
+}
+
+function houseInteriorRecords(world, decorations, furnitureSequence) {
+  const placedHouses = new Map<string, HouseKind>();
+  for (const item of decorations) {
+    if (isHouseKind(item.kind)) placedHouses.set(String(item.instanceId), item.kind);
+  }
+  const source = Object.hasOwn(world, 'houseInteriors') ? object(world.houseInteriors, 'houseInteriors') : {};
+  for (const key of Object.keys(source)) {
+    valid(placedHouses.has(key), `houseInteriors.${key}`);
+  }
+  const seenUids = new Set<number>();
+  const interiors: Record<string, HouseInterior> = {};
+  for (const [key, kind] of placedHouses) {
+    if (!Object.hasOwn(source, key)) {
+      interiors[key] = defaultHouseInterior(kind);
+      continue;
+    }
+    const entry = object(source[key], `houseInteriors.${key}`);
+    const layout = houseLayouts[kind];
+    const rawRooms = object(entry.rooms, `houseInteriors.${key}.rooms`);
+    valid(Object.keys(rawRooms).length === layout.rooms.length, `houseInteriors.${key}.rooms`);
+    const rooms: Record<string, { floor: string, wall: string }> = {};
+    for (const room of layout.rooms) {
+      valid(Object.hasOwn(rawRooms, room.id), `houseInteriors.${key}.rooms.${room.id}`);
+      const style = object(rawRooms[room.id], `houseInteriors.${key}.rooms.${room.id}`);
+      valid(typeof style.floor === 'string' && Object.hasOwn(floorById, style.floor),
+        `houseInteriors.${key}.rooms.${room.id}.floor`);
+      valid(typeof style.wall === 'string' && Object.hasOwn(wallById, style.wall),
+        `houseInteriors.${key}.rooms.${room.id}.wall`);
+      rooms[room.id] = { floor: style.floor, wall: style.wall };
+    }
+    const doorKeys = layoutDoorKeys(layout);
+    const doors: Record<string, string> = {};
+    if (Object.hasOwn(entry, 'doors') && entry.doors !== undefined) {
+      const rawDoors = object(entry.doors, `houseInteriors.${key}.doors`);
+      for (const doorKey of doorKeys) {
+        if (!Object.hasOwn(rawDoors, doorKey)) {
+          doors[doorKey] = defaultDoorId;
+          continue;
+        }
+        const style = rawDoors[doorKey];
+        valid(typeof style === 'string' && Object.hasOwn(doorById, style),
+          `houseInteriors.${key}.doors.${doorKey}`);
+        doors[doorKey] = style;
+      }
+    } else {
+      for (const doorKey of doorKeys) {
+        doors[doorKey] = defaultDoorId;
+      }
+    }
+    valid(Array.isArray(entry.furniture), `houseInteriors.${key}.furniture`);
+    const interior: HouseInterior = { rooms, doors, furniture: [] };
+    for (let i = 0; i < entry.furniture.length; i++) {
+      const field = `houseInteriors.${key}.furniture.${i}`;
+      const { uid, id, x, z, turn } = object(entry.furniture[i], field);
+      valid(integer(uid, `${field}.uid`) > 0 && uid <= furnitureSequence && !seenUids.has(uid), `${field}.uid`);
+      seenUids.add(uid);
+      valid(typeof id === 'string' && Object.hasOwn(furnitureById, id), `${field}.id`);
+      valid(Number.isInteger(x) && Number.isInteger(z) && Number.isInteger(turn) && turn >= 0 && turn <= 3, field);
+      valid(canPlaceFurniture(layout, interior, furnitureById[id], x, z, turn), field);
+      interior.furniture.push({ uid, id, x, z, turn });
+    }
+    interiors[key] = interior;
+  }
+  return interiors;
+}
+
+function furnitureOwnershipRecord(world, houseInteriors, convert) {
+  const placed = countPlacedFurniture(houseInteriors);
+  if (!Object.hasOwn(world, 'furnitureOwned')) {
+    valid(Object.keys(placed).length === 0, 'furnitureOwned');
+    return {};
+  }
+  const source = object(world.furnitureOwned, 'furnitureOwned');
+  const owned = Object.fromEntries(Object.entries(source).map(([id, quantity]) => {
+    const field = `furnitureOwned.${id}`;
+    valid(Object.hasOwn(furnitureById, id), field);
+    return [id, convert(quantity, field, placed[id] ?? 0n)];
+  }));
+  for (const id of Object.keys(placed)) valid(Object.hasOwn(owned, id), `furnitureOwned.${id}`);
   return owned;
 }
 

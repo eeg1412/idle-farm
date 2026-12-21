@@ -17,6 +17,7 @@ import {roofGlow} from './roof-glow'
 import {renderSunDirection,skylight,sunCompression,sunIntensity} from './daylight'
 import {Atmosphere} from './atmosphere'
 import {validPlacement} from '../game/production-lines.ts'
+import {isHouseKind} from '../game/house-catalog.ts'
 import {town} from './town'
 import {traffic} from './traffic'
 import {ParkingVisits} from './parking-visits'
@@ -154,6 +155,7 @@ export class Harbor {
  private get placementEdit(){return this.current?.ghostSelection?null:this.current}
  flag=true
  contextLost=false
+ private suspendedForInterior=false
  private frameProbe=harborFrameProbe(this.renderer)
  private onContextLost=()=>{this.contextLost=true}
  private onContextRestored=()=>{
@@ -369,11 +371,37 @@ export class Harbor {
   if(house)return {type:'house',id:house.id}
   return {type:'ground'}
  }
+ suspendForInterior(){
+  this.suspendedForInterior=true
+  this.stopPlacementFocus()
+  this.flag=false
+ }
+ resumeFromInterior(){
+  this.suspendedForInterior=false
+  const r=this.renderer
+  r.setRenderTarget(null)
+  r.setScissorTest(false)
+  r.setPixelRatio(1)
+  r.toneMapping=T.NoToneMapping
+  r.toneMappingExposure=1
+  r.shadowMap.enabled=true
+  r.shadowMap.type=this.graphics.shadowFilter==='basic'?T.BasicShadowMap:T.PCFShadowMap
+  r.shadowMap.autoUpdate=false
+  r.autoClear=true
+  this.fitBuffer()
+  this.backdrop.invalidate()
+  this.flag=true
+ }
  free(q:any,edit:any){
   if(!q||!validPlacement(q.x,q.z,edit.turn))return false
   if(isRoadside(edit.kind)&&!parkingTurns(q.x,q.z).length)return false
+  const d=this.ornamentAt(q)
+  if(d&&isHouseKind(d.kind)){
+   if(!edit.decor)return false
+   if(!edit.origin&&d.kind!==edit.kind)return false
+  }
   if(edit.decor&&edit.origin){
-   const d=this.ornamentAt(q),o=edit.origin
+   const o=edit.origin
    if(d&&(d.x!==o.x||d.z!==o.z||d.kind!==o.kind||d.turn!==o.turn||d.instanceId!==o.instanceId||!sameChoice(d,o)))return false
   }
   const i=this.parcelIndex.get(q.x+','+q.z)
@@ -538,7 +566,7 @@ export class Harbor {
   }
   for(const [key,m] of this.visibleOrnaments){
    if(m.animate||m.setDoorOpen){
-    m.root.visible=this.inOrnamentView(m.root,m.kind==='tavern')
+    m.root.visible=this.inOrnamentView(m.root,m.kind==='tavern'||isHouseKind(m.kind))
     if(!m.root.visible)continue
     this.activeOrnaments.push(m)
    }else if(m.kind!=='tent')continue
@@ -591,7 +619,7 @@ export class Harbor {
   this.current=next
   const edit=this.placementEdit
   // Moving across empty plots leaves the static layout untouched.
-  this.fx.previewTavern(edit?.decor&&edit.kind==='tavern'?edit:undefined)
+  this.fx.previewTavern(edit?.decor&&(edit.kind==='tavern'||isHouseKind(edit.kind))?edit:undefined)
   // Remount tears down the old preview before restoring the same edit.
   // Explicit cancellation and manual input already stopped the journey.
   const changedTarget=before?.index!==edit?.index||before?.kind!==edit?.kind
@@ -735,7 +763,7 @@ export class Harbor {
   return driving||visiting
  }
  frame(now:number,clock:number,sample:any,rain:number,force=false){
-  if(this.contextLost||(!force&&!this.flag&&now<this.needed-frameSlack))return false
+  if(this.contextLost||this.suspendedForInterior||(!force&&!this.flag&&now<this.needed-frameSlack))return false
   if(this.graphicsPending)this.applyGraphics()
   this.frameProbe.begin(now)
   const elapsed=now-this.lastFrame

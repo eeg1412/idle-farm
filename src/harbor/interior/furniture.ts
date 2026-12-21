@@ -1,0 +1,1005 @@
+import * as T from 'three'
+import { CanvasSource, Texture } from '../../gl-ui/index.ts'
+import { Kit, release } from '../bricks'
+import { waterUniforms } from '../water'
+import { furniturePart1 } from './furniture-part1'
+import { furniturePart2 } from './furniture-part2'
+import { furniturePart3, type FurnitureBuilder } from './furniture-part3'
+import { furnitureLighting } from './furniture-lighting'
+import { furnitureById } from '../../game/house-catalog.ts'
+
+export type { FurnitureBuilder }
+
+export const furnitureBuilders: Readonly<Record<string, FurnitureBuilder>> = Object.freeze({
+  ...furniturePart1,
+  ...furniturePart2,
+  ...furniturePart3,
+  ...furnitureLighting,
+})
+
+const LAMP_EMISSIVE_COLOR = 0xffd27d
+const LAMP_EMISSIVE_MAX = 1.55
+
+function catalogLampColor(id: string): number | undefined {
+  if (!Object.hasOwn(furnitureById, id)) return undefined
+  const def = furnitureById[id] as { light?: { color?: number } } | undefined
+  const color = def?.light?.color
+  return typeof color === 'number' && Number.isFinite(color) ? color : undefined
+}
+
+export type FurnitureModel = {
+  root: T.Group
+  lampMesh?: T.InstancedMesh
+  setLampPower: (power: number) => void
+  dispose: () => void
+}
+
+export function furnitureModel(
+  id: string,
+  options?: { lampOn?: boolean; lampColor?: number },
+): FurnitureModel {
+  const builder = Object.hasOwn(furnitureBuilders, id) ? furnitureBuilders[id] : undefined
+  if (!builder) throw new Error(`Unknown interior furniture model: ${id}`)
+
+  const bodyKit = new Kit()
+  const lampKit = new Kit()
+  builder(bodyKit, lampKit)
+
+  const root = new T.Group()
+  root.name = `furniture-${id}`
+
+  const body = bodyKit.build(true)
+  root.add(body)
+  bodyKit.parts.clear()
+
+  let lampMesh: T.InstancedMesh | undefined
+  let lampMaterial: T.MeshStandardMaterial | undefined
+  let currentPower = options?.lampOn ? 1 : 0
+  const emissiveColor =
+    typeof options?.lampColor === 'number' && Number.isFinite(options.lampColor)
+      ? options.lampColor
+      : (catalogLampColor(id) ?? LAMP_EMISSIVE_COLOR)
+
+  if (lampKit.parts.size > 0) {
+    lampMaterial = new T.MeshStandardMaterial({
+      roughness: 0.22,
+      metalness: 0.02,
+      emissive: emissiveColor,
+      emissiveIntensity: currentPower * LAMP_EMISSIVE_MAX,
+    })
+    const lampGroup = lampKit.build(false)
+    lampGroup.traverse(node => {
+      if (!(node instanceof T.InstancedMesh)) return
+      node.material = lampMaterial!
+      node.castShadow = false
+      node.receiveShadow = false
+      if (!lampMesh) lampMesh = node
+    })
+    root.add(lampGroup)
+    lampKit.parts.clear()
+  }
+
+  let disposed = false
+  const setLampPower = (power: number) => {
+    if (disposed || !lampMaterial) return
+    currentPower = T.MathUtils.clamp(Number.isFinite(power) ? power : 0, 0, 1)
+    lampMaterial.emissiveIntensity = currentPower * LAMP_EMISSIVE_MAX
+  }
+
+  const dispose = () => {
+    if (disposed) return
+    disposed = true
+    release(root)
+    root.clear()
+    lampMaterial?.dispose()
+    lampMaterial = undefined
+    lampMesh = undefined
+  }
+
+  return { root, lampMesh, setLampPower, dispose }
+}
+
+// =============================================================================
+// 3D Offscreen Furniture Card Renderer (160×140, LRU cap 60, 1 card/frame)
+// =============================================================================
+
+type Receive = (texture: Texture) => void
+type CardEntry = { id: string; users: number; waiting: Receive[]; texture?: Texture }
+
+const CARD_WIDTH = 160
+const CARD_HEIGHT = 140
+const CARD_CACHE_LIMIT = 60
+
+export function furnitureCards(
+  currentRenderer: () => T.WebGLRenderer,
+): (id: string, receive: Receive) => () => void {
+  const target = new T.WebGLRenderTarget(CARD_WIDTH, CARD_HEIGHT, { colorSpace: T.SRGBColorSpace })
+  const pixels = new Uint8Array(CARD_WIDTH * CARD_HEIGHT * 4)
+
+  const stage = new T.Scene()
+  const key = new T.DirectionalLight(0xfff2d7, 2.45)
+  key.position.set(-5, 9, 6)
+  const edge = new T.DirectionalLight(0xc8ecff, 1.05)
+  edge.position.set(4, 5, -5)
+  stage.add(key, edge, new T.HemisphereLight(0xfff9ef, 0xc7c4b4, 1.85))
+
+  const camera = new T.OrthographicCamera(-4, 4, 3.5, -3.5, 0.1, 80)
+  camera.position.set(10, 14.5, 25)
+  camera.lookAt(0, 0, 0)
+  camera.updateMatrixWorld()
+
+  const cache = new Map<string, CardEntry>()
+  const pending = new Set<string>()
+  let scheduled = false
+
+  function renderCard(id: string, renderer: T.WebGLRenderer) {
+    const model = furnitureModel(id, { lampOn: true, lampColor: catalogLampColor(id) })
+    model.setLampPower(0.7)
+    const gl = renderer.getContext() as WebGL2RenderingContext
+    const previous = renderer.getRenderTarget()
+    const clear = renderer.getClearColor(new T.Color())
+    const alpha = renderer.getClearAlpha()
+    const shadow = renderer.shadowMap.enabled
+    const auto = renderer.autoClear
+    const { seconds, night, rain, distant } = waterUniforms
+    const water = {
+      seconds: seconds.value,
+      night: night.value,
+      rain: rain.value,
+      distant: distant.value,
+    }
+    try {
+      const bounds = new T.Box3()
+      const box = new T.Box3()
+      const mat = new T.Matrix4()
+      stage.add(model.root)
+      model.root.updateMatrixWorld(true)
+      model.root.traverseVisible(node => {
+        if (!(node instanceof T.InstancedMesh)) return
+        if (!node.geometry.boundingBox) node.geometry.computeBoundingBox()
+        for (let i = 0; i < node.count; i++) {
+          node.getMatrixAt(i, mat)
+          mat.premultiply(node.matrixWorld).premultiply(camera.matrixWorldInverse)
+          bounds.union(box.copy(node.geometry.boundingBox!).applyMatrix4(mat))
+        }
+      })
+      const center = bounds.getCenter(new T.Vector3())
+      const size = bounds.getSize(new T.Vector3())
+      const unit = 1.12 * Math.max(size.x / CARD_WIDTH, size.y / CARD_HEIGHT, 0.004)
+      camera.left = center.x - (CARD_WIDTH * unit) / 2
+      camera.right = center.x + (CARD_WIDTH * unit) / 2
+      camera.bottom = center.y - (CARD_HEIGHT * unit) / 2
+      camera.top = center.y + (CARD_HEIGHT * unit) / 2
+      camera.updateProjectionMatrix()
+
+      renderer.shadowMap.enabled = false
+      renderer.autoClear = true
+      renderer.setRenderTarget(target)
+      renderer.setClearColor(0, 0)
+      seconds.value = night.value = rain.value = 0
+      distant.value = false
+      renderer.render(stage, camera)
+      return renderer.readRenderTargetPixelsAsync(target, 0, 0, CARD_WIDTH, CARD_HEIGHT, pixels)
+    } finally {
+      gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null)
+      seconds.value = water.seconds
+      night.value = water.night
+      rain.value = water.rain
+      distant.value = water.distant
+      renderer.setRenderTarget(previous)
+      renderer.setClearColor(clear, alpha)
+      renderer.shadowMap.enabled = shadow
+      renderer.autoClear = auto
+      model.dispose()
+    }
+  }
+
+  function makeTexture(): Texture {
+    const source = new CanvasSource({
+      width: CARD_WIDTH,
+      height: CARD_HEIGHT,
+      resolution: 1,
+      transparent: true,
+      scaleMode: 'linear',
+    })
+    const ctx = source.context2D
+    const image = ctx.createImageData(CARD_WIDTH, CARD_HEIGHT)
+    const stride = CARD_WIDTH * 4
+    for (let y = 0; y < CARD_HEIGHT; y++) {
+      image.data.set(pixels.subarray(y * stride, (y + 1) * stride), (CARD_HEIGHT - y - 1) * stride)
+    }
+    ctx.putImageData(image, 0, 0)
+    source.update()
+    return new Texture({ source })
+  }
+
+  async function publish(id: string, card: CardEntry) {
+    const renderer = currentRenderer()
+    const gl = renderer.getContext()
+    const state = renderer.state
+    if (gl.isContextLost()) return
+    const stale = () => renderer !== currentRenderer() || renderer.state !== state || gl.isContextLost()
+    let retry = false
+    try {
+      await renderCard(id, renderer)
+    } catch (error) {
+      if (!stale()) throw error
+    } finally {
+      retry = stale()
+      if (!retry && cache.get(id) === card) pending.delete(id)
+    }
+    if (retry || cache.get(id) !== card) return
+    const texture = (card.texture = makeTexture())
+    for (const receive of card.waiting.splice(0)) receive(texture)
+  }
+
+  async function next() {
+    try {
+      const id = pending.values().next().value
+      if (id) await publish(id, cache.get(id)!)
+    } finally {
+      scheduled = false
+      schedule()
+    }
+  }
+
+  function schedule() {
+    if (!scheduled && pending.size) {
+      scheduled = true
+      requestAnimationFrame(next)
+    }
+  }
+
+  function trim() {
+    if (cache.size <= CARD_CACHE_LIMIT) return
+    for (const [id, card] of cache) {
+      if (card.users) continue
+      cache.delete(id)
+      card.texture?.destroy(true)
+      if (cache.size <= CARD_CACHE_LIMIT) break
+    }
+  }
+
+  return (id: string, receive: Receive) => {
+    if (!Object.hasOwn(furnitureBuilders, id)) {
+      throw new Error(`Unknown interior furniture model: ${id}`)
+    }
+    const card: CardEntry = cache.get(id) ?? { id, users: 0, waiting: [] }
+    cache.delete(id)
+    cache.set(id, card)
+    card.users++
+    trim()
+    if (card.texture) {
+      receive(card.texture)
+    } else {
+      card.waiting.push(receive)
+      pending.add(id)
+      schedule()
+    }
+    let released = false
+    return () => {
+      if (released) return
+      released = true
+      card.users--
+      if (!card.texture) {
+        const i = card.waiting.indexOf(receive)
+        if (i !== -1) card.waiting.splice(i, 1)
+        if (!card.users) {
+          pending.delete(id)
+          cache.delete(id)
+        }
+      }
+      trim()
+    }
+  }
+}
+
+// =============================================================================
+// 2D LEGO Brick Floor & Wall Material Swatch Cards (CanvasSource, zero GPU cost)
+// =============================================================================
+
+type SurfaceCacheEntry = { texture: Texture; users: number }
+const surfaceCache = new Map<string, SurfaceCacheEntry>()
+const SURFACE_CACHE_LIMIT = 24
+
+function drawRoundedRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+) {
+  ctx.beginPath()
+  ctx.moveTo(x + r, y)
+  ctx.arcTo(x + w, y, x + w, y + h, r)
+  ctx.arcTo(x + w, y + h, x, y + h, r)
+  ctx.arcTo(x, y + h, x, y, r)
+  ctx.arcTo(x, y, x + w, y, r)
+  ctx.closePath()
+}
+
+function drawFloorSwatch(ctx: CanvasRenderingContext2D, styleId: string, x: number, y: number, w: number, h: number) {
+  if (styleId === 'oakPlank') {
+    const tones = ['#dba362', '#cf9350', '#e3b173', '#c48543']
+    ctx.fillStyle = '#6b4125'
+    ctx.fillRect(x, y, w, h)
+    const rows = 5
+    const rh = h / rows
+    for (let r = 0; r < rows; r++) {
+      const py = y + r * rh
+      const split = r % 2 === 0 ? w * 0.62 : w * 0.36
+      ctx.fillStyle = tones[(r * 2) % tones.length]
+      ctx.fillRect(x + 1.5, py + 1.5, split - 3, rh - 3)
+      ctx.fillStyle = tones[(r * 2 + 1) % tones.length]
+      ctx.fillRect(x + split + 1.5, py + 1.5, w - split - 3, rh - 3)
+      // Subtle wood grain highlight
+      ctx.fillStyle = 'rgba(255,244,218,0.16)'
+      ctx.fillRect(x + 3, py + 3, w - 6, 2)
+    }
+    return
+  }
+
+  if (styleId === 'ceramicTile') {
+    const tones = ['#f9f5ec', '#f2ece0', '#fbf8f2', '#eee7da']
+    ctx.fillStyle = '#c8c1b6'
+    ctx.fillRect(x, y, w, h)
+    const cols = 3, rows = 3
+    const tw = w / cols, th = h / rows
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const tx = x + c * tw + 2
+        const ty = y + r * th + 2
+        ctx.fillStyle = tones[(r * 3 + c) % tones.length]
+        ctx.fillRect(tx, ty, tw - 4, th - 4)
+        ctx.fillStyle = 'rgba(255,255,255,0.5)'
+        ctx.fillRect(tx, ty, tw - 4, 2)
+      }
+    }
+    // Diamond corner inlays
+    ctx.fillStyle = '#d7cdc0'
+    for (let r = 1; r < rows; r++) {
+      for (let c = 1; c < cols; c++) {
+        const ix = x + c * tw
+        const iy = y + r * th
+        ctx.save()
+        ctx.translate(ix, iy)
+        ctx.rotate(Math.PI / 4)
+        ctx.fillRect(-5, -5, 10, 10)
+        ctx.restore()
+      }
+    }
+    return
+  }
+
+  if (styleId === 'herringbone') {
+    const tones = ['#9c663b', '#b57c4a', '#86542e', '#c48c57']
+    ctx.fillStyle = '#56351f'
+    ctx.fillRect(x, y, w, h)
+    const bands = 4
+    const bw = w / bands
+    const step = 18
+    for (let b = 0; b < bands; b++) {
+      const dir = b % 2 === 0 ? 1 : -1
+      const bx0 = x + b * bw
+      const bx1 = bx0 + bw
+      for (let ry = -bw; ry < h + bw; ry += step) {
+        ctx.fillStyle = tones[Math.abs(b * 3 + Math.floor(ry / step)) % tones.length]
+        ctx.beginPath()
+        if (dir > 0) {
+          ctx.moveTo(bx0 + 1, y + ry)
+          ctx.lineTo(bx1 - 1, y + ry + bw * 0.72)
+          ctx.lineTo(bx1 - 1, y + ry + bw * 0.72 + step - 2.2)
+          ctx.lineTo(bx0 + 1, y + ry + step - 2.2)
+        } else {
+          ctx.moveTo(bx0 + 1, y + ry + bw * 0.72)
+          ctx.lineTo(bx1 - 1, y + ry)
+          ctx.lineTo(bx1 - 1, y + ry + step - 2.2)
+          ctx.lineTo(bx0 + 1, y + ry + bw * 0.72 + step - 2.2)
+        }
+        ctx.closePath()
+        ctx.fill()
+      }
+    }
+    ctx.strokeStyle = '#6f4324'
+    ctx.lineWidth = 5
+    ctx.strokeRect(x + 2.5, y + 2.5, w - 5, h - 5)
+    return
+  }
+
+  if (styleId === 'marbleCheck') {
+    ctx.fillStyle = '#a0a6ae'
+    ctx.fillRect(x, y, w, h)
+    const cols = 4, rows = 3
+    const tw = w / cols, th = h / rows
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const dark = (r + c) % 2 === 1
+        const tx = x + c * tw + 1.5
+        const ty = y + r * th + 1.5
+        ctx.fillStyle = dark ? (r % 2 === 0 ? '#353c46' : '#2c323b') : (c % 2 === 0 ? '#f6f5f1' : '#edece6')
+        ctx.fillRect(tx, ty, tw - 3, th - 3)
+        // Delicate diagonal marble vein
+        ctx.strokeStyle = dark ? '#4c5460' : '#d6d9df'
+        ctx.lineWidth = 1.6
+        ctx.beginPath()
+        ctx.moveTo(tx + 4, ty + th - 7)
+        ctx.lineTo(tx + tw - 8, ty + 6)
+        ctx.stroke()
+      }
+    }
+    ctx.strokeStyle = '#d9b25f'
+    ctx.lineWidth = 4
+    ctx.strokeRect(x + 2, y + 2, w - 4, h - 4)
+    return
+  }
+
+  if (styleId === 'terrazzo') {
+    const bases = ['#eee6d8', '#e9e0d0', '#f2ebe0']
+    const chips = ['#c9694a', '#6f997a', '#dca64b', '#65829b', '#4b4e54', '#d89c94']
+    ctx.fillStyle = '#d4cab8'
+    ctx.fillRect(x, y, w, h)
+    const tw = w / 2, th = h / 2
+    for (let r = 0; r < 2; r++) {
+      for (let c = 0; c < 2; c++) {
+        ctx.fillStyle = bases[(r * 2 + c) % bases.length]
+        ctx.fillRect(x + c * tw + 1.5, y + r * th + 1.5, tw - 3, th - 3)
+      }
+    }
+    // Deterministic scattered colorful stone aggregate chips
+    for (let i = 0; i < 34; i++) {
+      const h1 = ((i * 73 + 19) * 2654435761) >>> 0
+      const h2 = ((i * 41 + 7) * 2246822519) >>> 0
+      const cx = x + 8 + (h1 % Math.max(1, Math.floor(w - 16)))
+      const cy = y + 8 + (h2 % Math.max(1, Math.floor(h - 16)))
+      const cw = 5 + (h1 % 6)
+      const ch = 4 + (h2 % 5)
+      ctx.save()
+      ctx.translate(cx, cy)
+      ctx.rotate(((h1 + h2) % 314) / 100)
+      ctx.fillStyle = chips[i % chips.length]
+      ctx.fillRect(-cw / 2, -ch / 2, cw, ch)
+      ctx.restore()
+    }
+    return
+  }
+
+  throw new Error(`Unknown interior floor style: ${styleId}`)
+}
+
+function drawWallSwatch(ctx: CanvasRenderingContext2D, styleId: string, x: number, y: number, w: number, h: number) {
+  if (styleId === 'creamPlaster') {
+    ctx.fillStyle = '#f7efe0'
+    ctx.fillRect(x, y, w, h)
+    ctx.fillStyle = '#f3e9d7'
+    ctx.fillRect(x + w / 2, y, w / 2, h)
+    // Crown molding
+    ctx.fillStyle = '#fffaf0'
+    ctx.fillRect(x, y, w, 13)
+    ctx.fillStyle = '#e3d6be'
+    ctx.fillRect(x, y + 13, w, 3.5)
+    // Oak baseboard
+    ctx.fillStyle = '#c79258'
+    ctx.fillRect(x, y + h - 16, w, 16)
+    ctx.fillStyle = 'rgba(255,244,218,0.35)'
+    ctx.fillRect(x, y + h - 16, w, 2)
+    return
+  }
+
+  if (styleId === 'sageWainscot') {
+    const railY = y + Math.round(h * 0.44)
+    ctx.fillStyle = '#faf6ec'
+    ctx.fillRect(x, y, w, railY - y)
+    ctx.fillStyle = '#76967d'
+    ctx.fillRect(x, railY, w, y + h - railY)
+    // Two raised wainscot panels
+    const pw = (w - 24) / 2
+    const py = railY + 11
+    const ph = h - (railY - y) - 31
+    for (let i = 0; i < 2; i++) {
+      const px = x + 8 + i * (pw + 8)
+      ctx.fillStyle = '#628068'
+      ctx.fillRect(px, py, pw, ph)
+      ctx.fillStyle = '#8aa890'
+      ctx.fillRect(px + 4, py + 4, pw - 8, ph - 8)
+    }
+    // White crown, chair rail & baseboard
+    ctx.fillStyle = '#fdfbf6'
+    ctx.fillRect(x, y, w, 11)
+    ctx.fillRect(x, railY - 2, w, 7)
+    ctx.fillRect(x, y + h - 13, w, 13)
+    return
+  }
+
+  if (styleId === 'brickLoft') {
+    const tones = ['#b85a3e', '#c76b48', '#a54d35', '#d17d56', '#994732']
+    ctx.fillStyle = '#d4cdc2'
+    ctx.fillRect(x, y, w, h)
+    const rows = 7
+    const topPad = 11
+    const botPad = 13
+    const rh = (h - topPad - botPad) / rows
+    const bw = w / 3
+    for (let r = 0; r < rows; r++) {
+      const by = y + topPad + r * rh
+      const offset = r % 2 === 1 ? -bw * 0.5 : 0
+      for (let c = 0; c < 4; c++) {
+        const bx = x + offset + c * bw
+        ctx.fillStyle = tones[(r * 3 + c * 2) % tones.length]
+        ctx.fillRect(bx + 1.5, by + 1.5, bw - 3, rh - 3)
+      }
+    }
+    // Loft timber beam & charcoal baseboard
+    ctx.fillStyle = '#5b3f2e'
+    ctx.fillRect(x, y, w, topPad)
+    ctx.fillStyle = '#4b4440'
+    ctx.fillRect(x, y + h - botPad, w, botPad)
+    return
+  }
+
+  if (styleId === 'blueStripe') {
+    const stripes = 8
+    const sw = w / stripes
+    for (let s = 0; s < stripes; s++) {
+      ctx.fillStyle = s % 2 === 0 ? '#b7d4e8' : '#f8fafc'
+      ctx.fillRect(x + s * sw, y, sw + 0.5, h)
+    }
+    const waistY = y + Math.round(h * 0.54)
+    ctx.fillStyle = '#ffffff'
+    ctx.fillRect(x, y, w, 11)
+    ctx.fillRect(x, waistY, w, 6.5)
+    ctx.fillRect(x, y + h - 13, w, 13)
+    ctx.fillStyle = 'rgba(130,160,185,0.28)'
+    ctx.fillRect(x, waistY + 6.5, w, 1.5)
+    return
+  }
+
+  if (styleId === 'goldPanel') {
+    ctx.fillStyle = '#fbf7ee'
+    ctx.fillRect(x, y, w, h)
+    // Upper & lower gilded boiserie frames
+    const frames: ReadonlyArray<readonly [number, number]> = [
+      [y + 18, Math.round(h * 0.42)],
+      [y + Math.round(h * 0.66), Math.round(h * 0.17)],
+    ]
+    for (const [fy, fh] of frames) {
+      const fx = x + 14
+      const fw = w - 28
+      ctx.strokeStyle = '#d9b35e'
+      ctx.lineWidth = 3.5
+      ctx.strokeRect(fx, fy, fw, fh)
+      // Corner rosettes
+      ctx.fillStyle = '#ecd086'
+      for (const cx of [fx, fx + fw]) {
+        for (const cy of [fy, fy + fh]) ctx.fillRect(cx - 3.5, cy - 3.5, 7, 7)
+      }
+    }
+    // Gilded crown & ivory/gold baseboard
+    ctx.fillStyle = '#d9b35e'
+    ctx.fillRect(x, y, w, 11)
+    ctx.fillStyle = '#ecd086'
+    ctx.fillRect(x, y + 4, w, 3)
+    ctx.fillStyle = '#f4ede0'
+    ctx.fillRect(x, y + h - 13, w, 13)
+    ctx.fillStyle = '#d9b35e'
+    ctx.fillRect(x, y + h - 14, w, 3)
+    return
+  }
+
+  throw new Error(`Unknown interior wall style: ${styleId}`)
+}
+
+function drawDoorSwatch(ctx: CanvasRenderingContext2D, styleId: string, x: number, y: number, w: number, h: number) {
+  // Warm architectural plaster wall & wooden floor strip backdrop
+  const wallGrad = ctx.createLinearGradient(x, y, x, y + h)
+  wallGrad.addColorStop(0, '#f5eee0')
+  wallGrad.addColorStop(1, '#ebe1ce')
+  ctx.fillStyle = wallGrad
+  ctx.fillRect(x, y, w, h)
+
+  const floorH = Math.round(h * 0.12)
+  const floorY = y + h - floorH
+  ctx.fillStyle = '#d9c5a6'
+  ctx.fillRect(x, floorY, w, floorH)
+  ctx.fillStyle = '#bfa682'
+  ctx.fillRect(x, floorY, w, 2)
+
+  // Centered door elevation bounds seated cleanly on the floor line
+  const frameW = Math.round(w * 0.56)
+  const frameH = Math.round(h * 0.80)
+  const fx = x + Math.round((w - frameW) / 2)
+  const fy = floorY - frameH
+  const jamb = 7
+  const lx = fx + jamb
+  const ly = fy + jamb
+  const lw = frameW - jamb * 2
+  const lh = frameH - jamb - 2
+
+  // Soft architectural drop shadow behind frame
+  ctx.fillStyle = 'rgba(42,30,18,0.16)'
+  ctx.fillRect(fx + 3, fy + 3, frameW, frameH)
+
+  if (styleId === 'oakDoor') {
+    // Warm oak casing & threshold
+    ctx.fillStyle = '#8f5633'
+    ctx.fillRect(fx, fy, frameW, frameH)
+    ctx.fillStyle = '#b98a54'
+    ctx.fillRect(fx - 3, floorY - 3, frameW + 6, 4)
+    // Solid oak leaf
+    ctx.fillStyle = '#a06136'
+    ctx.fillRect(lx, ly, lw, lh)
+    ctx.strokeStyle = '#68391d'
+    ctx.lineWidth = 1.2
+    ctx.strokeRect(lx + 0.5, ly + 0.5, lw - 1, lh - 1)
+    // Upper & lower double-layer raised oak panels
+    const panels: readonly [number, number][] = [
+      [ly + 7, Math.round(lh * 0.42)],
+      [ly + Math.round(lh * 0.57), Math.round(lh * 0.34)],
+    ]
+    for (const [py, ph] of panels) {
+      ctx.fillStyle = '#5d3219'
+      ctx.fillRect(lx + 6, py, lw - 12, ph)
+      ctx.fillStyle = '#864c26'
+      ctx.fillRect(lx + 9, py + 3, lw - 18, ph - 6)
+      ctx.fillStyle = 'rgba(255,235,200,0.22)'
+      ctx.fillRect(lx + 9, py + 3, lw - 18, 2)
+    }
+    // Brass escutcheon & lever handle
+    const hy = ly + Math.round(lh * 0.53)
+    ctx.fillStyle = '#592e17'
+    ctx.fillRect(lx + lw - 10, hy - 5, 5, 11)
+    ctx.fillStyle = '#e8b948'
+    ctx.fillRect(lx + lw - 15, hy - 1.5, 10, 3.5)
+    return
+  }
+
+  if (styleId === 'whiteFrenchDoor') {
+    // Ivory white lacquered casing & pale stone threshold
+    ctx.fillStyle = '#faf7f0'
+    ctx.fillRect(fx, fy, frameW, frameH)
+    ctx.strokeStyle = '#cec6b8'
+    ctx.lineWidth = 1.4
+    ctx.strokeRect(fx + 0.5, fy + 0.5, frameW - 1, frameH - 1)
+    ctx.fillStyle = '#e4ddd0'
+    ctx.fillRect(fx - 3, floorY - 3, frameW + 6, 4)
+    // White door leaf body
+    ctx.fillStyle = '#ffffff'
+    ctx.fillRect(lx, ly, lw, lh)
+    ctx.strokeStyle = '#d6cfc2'
+    ctx.lineWidth = 1
+    ctx.strokeRect(lx + 0.5, ly + 0.5, lw - 1, lh - 1)
+    // Upper transparent glass lattice area
+    const gx = lx + 6
+    const gy = ly + 6
+    const gw = lw - 12
+    const gh = Math.round(lh * 0.68)
+    const glassGrad = ctx.createLinearGradient(gx, gy, gx + gw, gy + gh)
+    glassGrad.addColorStop(0, '#9fd3f2')
+    glassGrad.addColorStop(0.55, '#d5eefc')
+    glassGrad.addColorStop(1, '#aedcf7')
+    ctx.fillStyle = glassGrad
+    ctx.fillRect(gx, gy, gw, gh)
+    // Crisp diagonal glass reflection glint
+    ctx.save()
+    ctx.beginPath()
+    ctx.rect(gx, gy, gw, gh)
+    ctx.clip()
+    ctx.fillStyle = 'rgba(255,255,255,0.45)'
+    ctx.beginPath()
+    ctx.moveTo(gx - 4, gy + 16)
+    ctx.lineTo(gx + 16, gy - 4)
+    ctx.lineTo(gx + 26, gy - 4)
+    ctx.lineTo(gx - 4, gy + 26)
+    ctx.closePath()
+    ctx.fill()
+    ctx.restore()
+    // Fine white French 2×3 muntin grid
+    ctx.fillStyle = '#ffffff'
+    ctx.fillRect(gx + Math.round(gw / 2) - 1.2, gy, 2.4, gh)
+    ctx.fillRect(gx, gy + Math.round(gh / 3) - 1.2, gw, 2.4)
+    ctx.fillRect(gx, gy + Math.round((gh * 2) / 3) - 1.2, gw, 2.4)
+    // Lower recessed kick panel
+    const ky = gy + gh + 5
+    const kh = Math.max(8, ly + lh - ky - 5)
+    ctx.fillStyle = '#ede6d8'
+    ctx.fillRect(lx + 7, ky, lw - 14, kh)
+    ctx.strokeStyle = '#dcd4c5'
+    ctx.strokeRect(lx + 7.5, ky + 0.5, lw - 15, kh - 1)
+    // Delicate satin-gold pull handle
+    ctx.fillStyle = '#d6b45c'
+    ctx.fillRect(lx + lw - 6, ly + Math.round(lh * 0.50), 3.2, 13)
+    return
+  }
+
+  if (styleId === 'frostedBathDoor') {
+    // Silver-grey anodized aluminum casing & slate threshold
+    ctx.fillStyle = '#b4bec9'
+    ctx.fillRect(fx, fy, frameW, frameH)
+    ctx.strokeStyle = '#7e8996'
+    ctx.lineWidth = 1.4
+    ctx.strokeRect(fx + 0.5, fy + 0.5, frameW - 1, frameH - 1)
+    ctx.fillStyle = '#dce3ea'
+    ctx.fillRect(fx + 1.5, fy + 1.5, frameW - 3, 2)
+    ctx.fillStyle = '#929da9'
+    ctx.fillRect(fx - 3, floorY - 3, frameW + 6, 4)
+    // Slim aluminum leaf border
+    ctx.fillStyle = '#a4afb9'
+    ctx.fillRect(lx, ly, lw, lh)
+    // Misty blue-white frosted glass body
+    const gx = lx + 4
+    const gy = ly + 4
+    const gw = lw - 8
+    const gh = lh - 9
+    const frostGrad = ctx.createLinearGradient(gx, gy, gx + gw, gy + gh)
+    frostGrad.addColorStop(0, '#cfe5f2')
+    frostGrad.addColorStop(0.45, '#edf6fb')
+    frostGrad.addColorStop(1, '#c0dceb')
+    ctx.fillStyle = frostGrad
+    ctx.fillRect(gx, gy, gw, gh)
+    // Soft diffused frost sheen bands
+    ctx.save()
+    ctx.beginPath()
+    ctx.rect(gx, gy, gw, gh)
+    ctx.clip()
+    ctx.fillStyle = 'rgba(255,255,255,0.48)'
+    ctx.beginPath()
+    ctx.moveTo(gx - 6, gy + 28)
+    ctx.lineTo(gx + 28, gy - 6)
+    ctx.lineTo(gx + 44, gy - 6)
+    ctx.lineTo(gx - 6, gy + 44)
+    ctx.closePath()
+    ctx.fill()
+    ctx.fillStyle = 'rgba(175,208,228,0.28)'
+    ctx.fillRect(gx, gy + Math.round(gh * 0.62), gw, Math.round(gh * 0.38))
+    ctx.restore()
+    // Prominent horizontal anti-collision aluminum waist bar
+    const wy = ly + Math.round(lh * 0.56)
+    ctx.fillStyle = '#aeb9c4'
+    ctx.fillRect(lx + 1, wy, lw - 2, 7)
+    ctx.fillStyle = '#e5ecf2'
+    ctx.fillRect(lx + 2, wy + 1.5, lw - 4, 2)
+    // Minimalist vertical brushed-silver handle
+    ctx.fillStyle = '#6f7a87'
+    ctx.fillRect(lx + lw - 9, wy - 7, 4.5, 16)
+    ctx.fillStyle = '#f1f5f9'
+    ctx.fillRect(lx + lw - 8.2, wy - 6, 3, 14)
+    return
+  }
+
+  if (styleId === 'archWoodDoor') {
+    // Deep walnut casing with stepped LEGO arch profile
+    ctx.fillStyle = '#4b2d1d'
+    ctx.fillRect(fx, fy, frameW, frameH)
+    ctx.fillStyle = '#3c2315'
+    ctx.fillRect(fx - 3, floorY - 3, frameW + 6, 4)
+
+    // Stepped LEGO arch interior clipping path for vertical planks
+    const s1 = 7
+    const s2 = 14
+    const s3 = 21
+    ctx.save()
+    ctx.beginPath()
+    ctx.moveTo(lx, ly + lh)
+    ctx.lineTo(lx, ly + s3)
+    ctx.lineTo(lx + 5, ly + s3)
+    ctx.lineTo(lx + 5, ly + s2)
+    ctx.lineTo(lx + 11, ly + s2)
+    ctx.lineTo(lx + 11, ly + s1)
+    ctx.lineTo(lx + 18, ly + s1)
+    ctx.lineTo(lx + 18, ly + 1)
+    ctx.lineTo(lx + lw - 18, ly + 1)
+    ctx.lineTo(lx + lw - 18, ly + s1)
+    ctx.lineTo(lx + lw - 11, ly + s1)
+    ctx.lineTo(lx + lw - 11, ly + s2)
+    ctx.lineTo(lx + lw - 5, ly + s2)
+    ctx.lineTo(lx + lw - 5, ly + s3)
+    ctx.lineTo(lx + lw, ly + s3)
+    ctx.lineTo(lx + lw, ly + lh)
+    ctx.closePath()
+    ctx.clip()
+
+    // Alternating dark-walnut vertical planks
+    const plankColors = ['#5e3924', '#4f2f1d', '#6b432b', '#54321f']
+    const pw = lw / 4
+    for (let p = 0; p < 4; p++) {
+      ctx.fillStyle = plankColors[p]
+      ctx.fillRect(lx + p * pw, ly, pw + 0.5, lh)
+      if (p > 0) {
+        ctx.fillStyle = '#331c10'
+        ctx.fillRect(lx + p * pw - 0.6, ly, 1.2, lh)
+      }
+    }
+    ctx.restore()
+
+    // Subtle highlight tracing the stepped arch keystone
+    ctx.fillStyle = '#6b432b'
+    ctx.fillRect(fx + Math.round(frameW / 2) - 5, fy + 1, 10, 6)
+
+    // Forged black-iron horizontal cross straps & rivets
+    for (const ry of [ly + Math.round(lh * 0.36), ly + Math.round(lh * 0.74)]) {
+      ctx.fillStyle = '#24272c'
+      ctx.fillRect(lx + 1, ry, lw - 2, 5.5)
+      ctx.fillStyle = '#717884'
+      for (const rx of [lx + 7, lx + Math.round(lw / 2), lx + lw - 7]) {
+        ctx.fillRect(rx - 1.5, ry + 1.5, 3, 2.5)
+      }
+    }
+    // Long forged black-iron pull handle
+    const hy = ly + Math.round(lh * 0.48)
+    ctx.fillStyle = '#1f2227'
+    ctx.fillRect(lx + lw - 11, hy, 4.5, 18)
+    ctx.fillStyle = '#6c737f'
+    ctx.fillRect(lx + lw - 12, hy - 1, 6.5, 2.5)
+    ctx.fillRect(lx + lw - 12, hy + 16.5, 6.5, 2.5)
+    return
+  }
+
+  if (styleId === 'gildedPalaceDoor') {
+    // Gilded stepped palace crown ornament above casing
+    const crownW1 = Math.round(frameW * 0.66)
+    const crownW2 = Math.round(frameW * 0.34)
+    ctx.fillStyle = '#d9b35e'
+    ctx.fillRect(fx + Math.round((frameW - crownW1) / 2), fy - 5, crownW1, 6)
+    ctx.fillStyle = '#f3d782'
+    ctx.fillRect(fx + Math.round((frameW - crownW2) / 2), fy - 9, crownW2, 5)
+
+    // Cream-ivory palace casing with gold inner trim & warm gold threshold
+    ctx.fillStyle = '#f6eedc'
+    ctx.fillRect(fx, fy, frameW, frameH)
+    ctx.strokeStyle = '#d9b35e'
+    ctx.lineWidth = 2.2
+    ctx.strokeRect(fx + 1, fy + 1, frameW - 2, frameH - 2)
+    ctx.fillStyle = '#d4ab52'
+    ctx.fillRect(fx - 3, floorY - 3, frameW + 6, 4)
+
+    // Cream-ivory door leaf with center vertical palace seam
+    ctx.fillStyle = '#fcf6e8'
+    ctx.fillRect(lx, ly, lw, lh)
+    ctx.fillStyle = '#e5d8bc'
+    ctx.fillRect(lx + Math.round(lw / 2) - 0.5, ly + 2, 1, lh - 4)
+
+    // Upper & lower double-layered gilded relief molding frames + corner rosettes
+    const frames: readonly [number, number][] = [
+      [ly + 7, Math.round(lh * 0.42)],
+      [ly + Math.round(lh * 0.59), Math.round(lh * 0.32)],
+    ]
+    for (const [py, ph] of frames) {
+      const rx = lx + 6
+      const rw = lw - 12
+      ctx.strokeStyle = '#d9b35e'
+      ctx.lineWidth = 2.6
+      ctx.strokeRect(rx, py, rw, ph)
+      ctx.strokeStyle = '#f3d782'
+      ctx.lineWidth = 1.2
+      ctx.strokeRect(rx + 3.5, py + 3.5, rw - 7, ph - 7)
+      // Corner gold rosettes
+      ctx.fillStyle = '#f3d782'
+      for (const cx of [rx, rx + rw]) {
+        for (const cy of [py, py + ph]) {
+          ctx.fillRect(cx - 2.5, cy - 2.5, 5, 5)
+        }
+      }
+    }
+    // Central bright-gold diamond medallion in upper panel
+    const mx = lx + lw / 2
+    const my = ly + 7 + Math.round(lh * 0.21)
+    ctx.save()
+    ctx.translate(mx, my)
+    ctx.rotate(Math.PI / 4)
+    ctx.fillStyle = '#f1d37a'
+    ctx.fillRect(-4.5, -4.5, 9, 9)
+    ctx.restore()
+
+    // Symmetrical gilded palace double pulls
+    const hy = ly + Math.round(lh * 0.49)
+    for (const side of [-1, 1]) {
+      const hx = lx + Math.round(lw / 2) + side * 6 - 1.8
+      ctx.fillStyle = '#c89b3c'
+      ctx.fillRect(hx - 0.8, hy - 1, 5.2, 13)
+      ctx.fillStyle = '#f5dc88'
+      ctx.fillRect(hx, hy, 3.6, 11)
+    }
+    return
+  }
+
+  throw new Error(`Unknown interior door style: ${styleId}`)
+}
+
+const FLOOR_STYLES = new Set(['oakPlank', 'ceramicTile', 'herringbone', 'marbleCheck', 'terrazzo'])
+const WALL_STYLES = new Set(['creamPlaster', 'sageWainscot', 'brickLoft', 'blueStripe', 'goldPanel'])
+const DOOR_STYLES = new Set(['oakDoor', 'whiteFrenchDoor', 'frostedBathDoor', 'archWoodDoor', 'gildedPalaceDoor'])
+
+function renderSurfaceTexture(kind: 'floor' | 'wall' | 'door', styleId: string): Texture {
+  const valid =
+    kind === 'floor'
+      ? FLOOR_STYLES.has(styleId)
+      : kind === 'wall'
+        ? WALL_STYLES.has(styleId)
+        : DOOR_STYLES.has(styleId)
+  if (!valid) {
+    throw new Error(`Unknown interior ${kind} style: ${styleId}`)
+  }
+  const source = new CanvasSource({
+    width: CARD_WIDTH,
+    height: CARD_HEIGHT,
+    resolution: 1,
+    transparent: true,
+    scaleMode: 'linear',
+  })
+  const ctx = source.context2D
+  ctx.clearRect(0, 0, CARD_WIDTH, CARD_HEIGHT)
+
+  // Framed 3D LEGO architectural swatch tile with drop shadow and thick rim
+  const padX = 16
+  const padY = 14
+  const sw = CARD_WIDTH - padX * 2
+  const sh = CARD_HEIGHT - padY * 2 - 6
+
+  // Soft drop shadow
+  ctx.save()
+  ctx.fillStyle = 'rgba(30,24,18,0.22)'
+  drawRoundedRect(ctx, padX + 2, padY + 8, sw, sh, 10)
+  ctx.fill()
+  ctx.restore()
+
+  // Thick LEGO tile underside rim
+  ctx.fillStyle = kind === 'floor' ? '#5c4230' : kind === 'door' ? '#8c6b4a' : '#b8ae9e'
+  drawRoundedRect(ctx, padX, padY + 5, sw, sh, 9)
+  ctx.fill()
+
+  // Clipped material surface face
+  ctx.save()
+  drawRoundedRect(ctx, padX, padY, sw, sh, 9)
+  ctx.clip()
+  if (kind === 'floor') drawFloorSwatch(ctx, styleId, padX, padY, sw, sh)
+  else if (kind === 'wall') drawWallSwatch(ctx, styleId, padX, padY, sw, sh)
+  else drawDoorSwatch(ctx, styleId, padX, padY, sw, sh)
+  ctx.restore()
+
+  // Crisp subtle top bevel & outer frame
+  ctx.save()
+  drawRoundedRect(ctx, padX + 0.75, padY + 0.75, sw - 1.5, sh - 1.5, 8.5)
+  ctx.strokeStyle = 'rgba(255,255,255,0.45)'
+  ctx.lineWidth = 1.5
+  ctx.stroke()
+  ctx.restore()
+
+  source.update()
+  return new Texture({ source })
+}
+
+function trimSurfaceCache() {
+  if (surfaceCache.size <= SURFACE_CACHE_LIMIT) return
+  for (const [key, entry] of surfaceCache) {
+    if (entry.users) continue
+    surfaceCache.delete(key)
+    entry.texture.destroy(true)
+    if (surfaceCache.size <= SURFACE_CACHE_LIMIT) break
+  }
+}
+
+export function surfaceCard(
+  kind: 'floor' | 'wall' | 'door',
+  styleId: string,
+  receive: Receive,
+): () => void {
+  const key = `${kind}/${styleId}`
+  let entry = surfaceCache.get(key)
+  if (!entry) {
+    entry = { texture: renderSurfaceTexture(kind, styleId), users: 0 }
+  }
+  surfaceCache.delete(key)
+  surfaceCache.set(key, entry)
+  entry.users++
+  trimSurfaceCache()
+
+  receive(entry.texture)
+
+  let released = false
+  return () => {
+    if (released) return
+    released = true
+    entry!.users--
+    trimSurfaceCache()
+  }
+}

@@ -17,6 +17,9 @@ import { parkSights } from './park-sights'
 import { parkLeisure, tentLight } from './park-leisure'
 import { parkingLot } from './parking-lot'
 import { tavern } from './tavern'
+import { villa } from './villa'
+import { villaLuxury } from './villa-luxury'
+import { villaPalace } from './villa-palace'
 import { townDecoration } from './town-decorations'
 import { cream, gold, ink, oak, red, wheel, wood } from './line-parts'
 
@@ -223,6 +226,9 @@ export function decorationModel(kind: string, joins = 0, choice: DecorationChoic
   if (farmDecorKind(kind)) return farmDecoration(kind, choice, view)
   if (kind === 'parking') return parkingLot(view)
   if (kind === 'tavern') return tavern(view)
+  if (kind === 'villa') return villa(view)
+  if (kind === 'villaLuxury') return villaLuxury(view)
+  if (kind === 'villaPalace') return villaPalace(view)
   const k = new Kit()
   for (const [i,[dx,dz]] of [[0,1],[1,0],[0,-1],[-1,0]].entries()) {
     if (!(joins & (1<<i))) continue
