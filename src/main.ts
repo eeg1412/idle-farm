@@ -1,4 +1,3 @@
-import { harborFactory } from './harbor/interface.ts';
 import { placeBrick, placeDecoration, removeLineGhost } from './game/harbor.ts';
 import { placeHouseFurniture, removeHouseFurniture, applyHouseSurface } from './game/house-interior.ts';
 import { AccessibilitySystem, Application, extensions, UPDATE_PRIORITY } from './gl-ui/index.ts';
@@ -917,7 +916,7 @@ const view = createGameView(app, dispatch, () => {
       if (message || toast) view.toast(message || toast);
     });
   }
-}, window, saveManagement, audio, harborFactory());
+}, window, saveManagement, audio, { load: () => import('./harbor/interface.ts').then((mod) => mod.harborFactory()) });
 productionViewReady = true;
 
 window.addEventListener('resize', requestViewportResize);

@@ -106,7 +106,7 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
   let lastFailure;
   let retrying = false;
   // A resumed opening starts with the two textures already drawn during cold startup.
-  const preparedTasks = preparedArt && { total: art.length, done: art.length, pending: false, failed: [] };
+  const preparedTasks = preparedArt && !tasks && { total: art.length, done: art.length, pending: false, failed: [] };
   const snapshot = () => preparedTasks ?? tasks.snapshot();
   const stop = (event) => event.stopPropagation();
   for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointertap', 'wheel']) layer.on(type, stop);

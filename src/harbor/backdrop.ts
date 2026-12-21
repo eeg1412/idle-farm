@@ -201,6 +201,17 @@ export class Backdrop {
    }
   }
  }
+ // Free transient offscreen render targets and static sun shadow while
+ // suspended (e.g. inside a house interior). Keeps disabled state and
+ // persistent geometries/materials intact so resume rebakes in one frame.
+ releaseTransientTargets():void{
+  this.localLights.releaseTarget()
+  this.resample()
+  this.sun.reset()
+  this.uniforms.combined.value=null
+  const seed=this.layer.customDepthMaterial as T.ShaderMaterial
+  if(seed?.uniforms?.sunMap)seed.uniforms.sunMap.value=null
+ }
  invalidate(){this.clean=false}
  restore(){
   this.localLights.dispose()

@@ -1,4 +1,3 @@
-import type * as THREE from 'three';
 import {
   Container,
   Graphics,
@@ -44,12 +43,17 @@ import {
   type InteriorHit,
   type InteriorSurfaceDraft,
 } from '../harbor/interior/scene.ts';
-import { furnitureCards, surfaceCard } from '../harbor/interior/furniture.ts';
+import {
+  furnitureCards,
+  surfaceCard,
+  type FurnitureCardsHandle,
+} from '../harbor/interior/furniture.ts';
+import type { SharedThreeHost } from '../harbor/shared-renderer.ts';
 import { localeTypography, onLocaleChange, t } from '../i18n/index.ts';
 import { compact } from './numbers.ts';
 
 export type HouseInteriorMountOptions = {
-  renderer: () => THREE.WebGLRenderer;
+  host: SharedThreeHost;
   instanceId: number;
   kind: HouseKind;
   houseTurn: number;
@@ -66,9 +70,12 @@ export type HouseInteriorMountOptions = {
   weatherSession: { readonly rain: number };
   shellIcon?: () => Texture | undefined;
   uiIcon?: (id: string) => Texture | undefined;
+  suppressLoadingOverlay?: boolean;
+  onFirstFrameReady?: () => void;
 };
 
 export type HouseInteriorController = {
+  readonly openingReady: boolean;
   resize(layout: {
     width: number;
     height: number;
@@ -568,6 +575,26 @@ function isEditableKeyboardTarget(target: EventTarget | null): boolean {
   return Boolean((target as { isContentEditable?: boolean }).isContentEditable);
 }
 
+let sharedCardsHost: SharedThreeHost | null = null;
+let sharedCards: FurnitureCardsHandle | null = null;
+let sharedCardsUnsub: (() => void) | null = null;
+
+function obtainFurnitureCards(host: SharedThreeHost): FurnitureCardsHandle {
+  if (sharedCards && sharedCardsHost === host) {
+    return sharedCards;
+  }
+  sharedCardsUnsub?.();
+  sharedCardsUnsub = null;
+  sharedCards?.dispose();
+  sharedCards = furnitureCards(() => host.renderer);
+  sharedCardsHost = host;
+  sharedCardsUnsub = host.subscribe({
+    onBeforeRendererReplace: () => sharedCards?.reset(),
+    onContextRestored: () => sharedCards?.reset(),
+  });
+  return sharedCards;
+}
+
 export function mountHouseInterior(
   parent: Container,
   opts: HouseInteriorMountOptions,
@@ -593,13 +620,17 @@ export function mountHouseInterior(
   let lastHoverDoorKey: string | null = null;
 
   // Loading state
+  const suppressLoadingOverlay = Boolean(opts.suppressLoadingOverlay);
   let loadingTargetProgress = 0.08;
   let loadingDisplayedProgress = 0.04;
   let loadingPrepared = false;
   let firstSceneRendered = false;
   let loadingFadeStart: number | null = null;
-  let loadingDone = false;
-  const isInteractive = () => loadingDone || loadingFadeStart !== null;
+  let loadingDone = suppressLoadingOverlay;
+  const isInteractive = () =>
+    loadingPrepared &&
+    firstSceneRendered &&
+    (suppressLoadingOverlay || loadingDone || loadingFadeStart !== null);
 
   // Sync signature to avoid needless UI rebuilds on clock-only syncs
   let lastUiWorldKey = '';
@@ -611,12 +642,12 @@ export function mountHouseInterior(
     opts.uiIcon?.(id) ?? (id === 'decoration-shell' ? opts.shellIcon?.() : undefined);
 
   const scene = new HouseInteriorScene(
-    opts.renderer(),
+    opts.host,
     opts.kind,
     currentHouseTurn,
     readInterior(),
   );
-  const requestFurnitureThumb = furnitureCards(opts.renderer);
+  const requestFurnitureThumb = obtainFurnitureCards(opts.host);
 
   // Layer stack in gl-ui draw order (back -> front; no zIndex)
   const root = parent.addChild(new Container({ label: 'house-interior-root' }));
@@ -627,8 +658,15 @@ export function mountHouseInterior(
   const hudLayer = root.addChild(new Container({ label: 'house-interior-hud' }));
   const actionBarLayer = root.addChild(new Container({ label: 'house-interior-action-bar' }));
   const loadingLayer = root.addChild(new Container({ label: 'house-interior-loading' }));
-  loadingLayer.eventMode = 'static';
-  stopPointerPropagation(loadingLayer);
+  if (suppressLoadingOverlay) {
+    loadingLayer.visible = false;
+    loadingLayer.eventMode = 'none';
+    loadingLayer.interactiveChildren = false;
+    loadingLayer.hitArea = null;
+  } else {
+    loadingLayer.eventMode = 'static';
+    stopPointerPropagation(loadingLayer);
+  }
 
   // Persistent loading overlay nodes
   const loadingBg = loadingLayer.addChild(inkGraphics());
@@ -1229,6 +1267,7 @@ export function mountHouseInterior(
       loadingLayer.visible = false;
       loadingLayer.eventMode = 'none';
       loadingLayer.interactiveChildren = false;
+      loadingLayer.hitArea = null;
       return;
     }
     const { width, height } = viewport;
@@ -2121,6 +2160,8 @@ export function mountHouseInterior(
     if (rendered && loadingPrepared && !firstSceneRendered) {
       firstSceneRendered = true;
       animating = true;
+      opts.onFirstFrameReady?.();
+      opts.markDirty();
     }
 
     return rendered || animating;
@@ -2177,6 +2218,9 @@ export function mountHouseInterior(
   rebuildUi();
 
   return {
+    get openingReady() {
+      return loadingPrepared && firstSceneRendered;
+    },
     resize,
     sync,
     update,

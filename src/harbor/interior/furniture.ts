@@ -106,15 +106,22 @@ export function furnitureModel(
 type Receive = (texture: Texture) => void
 type CardEntry = { id: string; users: number; waiting: Receive[]; texture?: Texture }
 
+export type FurnitureCardsHandle = ((id: string, receive: Receive) => () => void) & {
+  /** Cancel pending queue, destroy all cached card textures, and release the offscreen WebGLRenderTarget. */
+  reset(): void
+  /** Permanently release all resources and ignore further requests. */
+  dispose(): void
+}
+
 const CARD_WIDTH = 160
 const CARD_HEIGHT = 140
 const CARD_CACHE_LIMIT = 60
 
 export function furnitureCards(
   currentRenderer: () => T.WebGLRenderer,
-): (id: string, receive: Receive) => () => void {
-  const target = new T.WebGLRenderTarget(CARD_WIDTH, CARD_HEIGHT, { colorSpace: T.SRGBColorSpace })
-  const pixels = new Uint8Array(CARD_WIDTH * CARD_HEIGHT * 4)
+): FurnitureCardsHandle {
+  let target: T.WebGLRenderTarget | null = null
+  let pixels = new Uint8Array(CARD_WIDTH * CARD_HEIGHT * 4)
 
   const stage = new T.Scene()
   const key = new T.DirectionalLight(0xfff2d7, 2.45)
@@ -131,8 +138,15 @@ export function furnitureCards(
   const cache = new Map<string, CardEntry>()
   const pending = new Set<string>()
   let scheduled = false
+  let rafId: number | null = null
+  let generation = 0
+  let disposed = false
 
-  function renderCard(id: string, renderer: T.WebGLRenderer) {
+  function renderCard(id: string, renderer: T.WebGLRenderer, buffer: Uint8Array) {
+    if (!target) {
+      target = new T.WebGLRenderTarget(CARD_WIDTH, CARD_HEIGHT, { colorSpace: T.SRGBColorSpace })
+    }
+    const activeTarget = target
     const model = furnitureModel(id, { lampOn: true, lampColor: catalogLampColor(id) })
     model.setLampPower(0.7)
     const gl = renderer.getContext() as WebGL2RenderingContext
@@ -174,12 +188,12 @@ export function furnitureCards(
 
       renderer.shadowMap.enabled = false
       renderer.autoClear = true
-      renderer.setRenderTarget(target)
+      renderer.setRenderTarget(activeTarget)
       renderer.setClearColor(0, 0)
       seconds.value = night.value = rain.value = 0
       distant.value = false
       renderer.render(stage, camera)
-      return renderer.readRenderTargetPixelsAsync(target, 0, 0, CARD_WIDTH, CARD_HEIGHT, pixels)
+      return renderer.readRenderTargetPixelsAsync(activeTarget, 0, 0, CARD_WIDTH, CARD_HEIGHT, buffer)
     } finally {
       gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null)
       seconds.value = water.seconds
@@ -190,11 +204,12 @@ export function furnitureCards(
       renderer.setClearColor(clear, alpha)
       renderer.shadowMap.enabled = shadow
       renderer.autoClear = auto
+      stage.remove(model.root)
       model.dispose()
     }
   }
 
-  function makeTexture(): Texture {
+  function makeTexture(buffer: Uint8Array): Texture {
     const source = new CanvasSource({
       width: CARD_WIDTH,
       height: CARD_HEIGHT,
@@ -206,22 +221,29 @@ export function furnitureCards(
     const image = ctx.createImageData(CARD_WIDTH, CARD_HEIGHT)
     const stride = CARD_WIDTH * 4
     for (let y = 0; y < CARD_HEIGHT; y++) {
-      image.data.set(pixels.subarray(y * stride, (y + 1) * stride), (CARD_HEIGHT - y - 1) * stride)
+      image.data.set(buffer.subarray(y * stride, (y + 1) * stride), (CARD_HEIGHT - y - 1) * stride)
     }
     ctx.putImageData(image, 0, 0)
     source.update()
     return new Texture({ source })
   }
 
-  async function publish(id: string, card: CardEntry) {
+  async function publish(id: string, card: CardEntry, gen: number) {
+    if (disposed || gen !== generation) return
     const renderer = currentRenderer()
     const gl = renderer.getContext()
     const state = renderer.state
     if (gl.isContextLost()) return
-    const stale = () => renderer !== currentRenderer() || renderer.state !== state || gl.isContextLost()
+    const buffer = pixels
+    const stale = () =>
+      disposed ||
+      gen !== generation ||
+      renderer !== currentRenderer() ||
+      renderer.state !== state ||
+      gl.isContextLost()
     let retry = false
     try {
-      await renderCard(id, renderer)
+      await renderCard(id, renderer, buffer)
     } catch (error) {
       if (!stale()) throw error
     } finally {
@@ -229,24 +251,35 @@ export function furnitureCards(
       if (!retry && cache.get(id) === card) pending.delete(id)
     }
     if (retry || cache.get(id) !== card) return
-    const texture = (card.texture = makeTexture())
+    const texture = (card.texture = makeTexture(buffer))
     for (const receive of card.waiting.splice(0)) receive(texture)
   }
 
-  async function next() {
+  async function next(gen: number) {
+    if (disposed || gen !== generation) return
     try {
       const id = pending.values().next().value
-      if (id) await publish(id, cache.get(id)!)
+      if (id) {
+        const card = cache.get(id)
+        if (card) await publish(id, card, gen)
+        else pending.delete(id)
+      }
     } finally {
-      scheduled = false
-      schedule()
+      if (!disposed && gen === generation) {
+        scheduled = false
+        schedule()
+      }
     }
   }
 
   function schedule() {
-    if (!scheduled && pending.size) {
+    if (!disposed && !scheduled && pending.size) {
       scheduled = true
-      requestAnimationFrame(next)
+      const gen = generation
+      rafId = requestAnimationFrame(() => {
+        rafId = null
+        void next(gen)
+      })
     }
   }
 
@@ -260,7 +293,36 @@ export function furnitureCards(
     }
   }
 
-  return (id: string, receive: Receive) => {
+  function reset() {
+    generation += 1
+    if (rafId !== null && typeof cancelAnimationFrame === 'function') {
+      cancelAnimationFrame(rafId)
+    }
+    rafId = null
+    scheduled = false
+    pending.clear()
+    for (const card of cache.values()) {
+      card.waiting.length = 0
+      card.texture?.destroy(true)
+      card.texture = undefined
+    }
+    cache.clear()
+    if (target) {
+      target.dispose()
+      target = null
+    }
+    pixels = new Uint8Array(CARD_WIDTH * CARD_HEIGHT * 4)
+  }
+
+  function dispose() {
+    if (disposed) return
+    disposed = true
+    reset()
+    stage.clear()
+  }
+
+  const request = (id: string, receive: Receive): (() => void) => {
+    if (disposed) return () => {}
     if (!Object.hasOwn(furnitureBuilders, id)) {
       throw new Error(`Unknown interior furniture model: ${id}`)
     }
@@ -280,7 +342,8 @@ export function furnitureCards(
     return () => {
       if (released) return
       released = true
-      card.users--
+      card.users = Math.max(0, card.users - 1)
+      if (cache.get(id) !== card) return
       if (!card.texture) {
         const i = card.waiting.indexOf(receive)
         if (i !== -1) card.waiting.splice(i, 1)
@@ -292,6 +355,8 @@ export function furnitureCards(
       trim()
     }
   }
+
+  return Object.assign(request, { reset, dispose })
 }
 
 // =============================================================================

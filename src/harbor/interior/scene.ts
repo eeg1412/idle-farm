@@ -31,6 +31,7 @@ import {
 import { estateDayAt } from '../day-cycle'
 import { renderSunDirection, skylight, sunCompression, sunIntensity } from '../daylight'
 import { captureSunResponse, liveSunRain } from '../sun-response'
+import type { SharedThreeHost } from '../shared-renderer'
 import { graphicsProfile, onGraphicsChange, type GraphicsProfile } from '../../platform/graphics'
 
 export type InteriorEditPreview = {
@@ -698,8 +699,17 @@ function buildFootprintIndicator(wCells: number, dCells: number, isCeiling = fal
   return { group, geometries, fillMat, borderMat, arrowMat, arrowCoreMat, beamMat }
 }
 
+function isSharedThreeHost(
+  value: SharedThreeHost | T.WebGLRenderer,
+): value is SharedThreeHost {
+  return 'subscribe' in value && 'renderer' in value
+}
+
 export class HouseInteriorScene {
-  private readonly renderer: T.WebGLRenderer
+  private readonly host: SharedThreeHost | null
+  private renderer: T.WebGLRenderer
+  private contextLost = false
+  private unsubscribeHost: (() => void) | null = null
   private readonly layout: HouseLayoutDef
   private houseTurn: 0 | 1 | 2 | 3
   private interior: HouseInterior
@@ -802,12 +812,20 @@ export class HouseInteriorScene {
   private readonly tmpColorB = new T.Color()
 
   constructor(
-    renderer: T.WebGLRenderer,
+    hostOrRenderer: SharedThreeHost | T.WebGLRenderer,
     kind: HouseKind,
     houseTurn: number,
     interior: HouseInterior,
   ) {
-    this.renderer = renderer
+    if (isSharedThreeHost(hostOrRenderer)) {
+      this.host = hostOrRenderer
+      this.renderer = hostOrRenderer.renderer
+      this.contextLost = hostOrRenderer.contextLost
+    } else {
+      this.host = null
+      this.renderer = hostOrRenderer
+      this.contextLost = false
+    }
     this.layout = houseLayouts[kind]
     this.houseTurn = normalizeTurn(houseTurn)
     this._viewQuarter = this.defaultViewQuarter()
@@ -901,6 +919,67 @@ export class HouseInteriorScene {
       this.graphicsPending = true
       this.dirty = true
     })
+
+    if (this.host) {
+      this.unsubscribeHost = this.host.subscribe({
+        onBeforeRendererReplace: () => {
+          if (this.disposed) return
+          if (this.probe) {
+            this.probe.dispose()
+            this.probe = null
+          }
+          this.scene.environment = null
+          if (this.sunLight.shadow.map) {
+            this.sunLight.shadow.map.dispose()
+            this.sunLight.shadow.map = null
+          }
+        },
+        onRendererReplaced: (newRenderer) => {
+          if (this.disposed) return
+          this.renderer = newRenderer
+          this.contextLost = false
+          if (this.prepared) {
+            if (this.probe) {
+              this.probe.dispose()
+              this.probe = null
+            }
+            if (!newRenderer.getContext().isContextLost()) {
+              this.probe = skylight(newRenderer)
+              this.scene.environment = this.probe.texture
+            }
+          }
+          this.applyShadowResolution()
+          this.fitBuffer()
+          this.dirty = true
+          this.shadowDirty = true
+        },
+        onContextLost: () => {
+          if (this.disposed) return
+          this.contextLost = true
+        },
+        onContextRestored: (r) => {
+          if (this.disposed) return
+          this.renderer = r
+          this.contextLost = false
+          if (this.prepared) {
+            if (this.probe) {
+              this.probe.dispose()
+              this.probe = null
+            }
+            if (!r.getContext().isContextLost()) {
+              this.probe = skylight(r)
+              this.scene.environment = this.probe.texture
+            }
+          }
+          if (this.sunLight.shadow.map) {
+            this.sunLight.shadow.map.dispose()
+            this.sunLight.shadow.map = null
+          }
+          this.dirty = true
+          this.shadowDirty = true
+        },
+      })
+    }
   }
 
   async prepare(onProgress?: (fraction: number) => void): Promise<void> {
@@ -966,7 +1045,7 @@ export class HouseInteriorScene {
     }
 
     // Step 4: Initialize environment probe, cutaway, overlays & camera (0.95 -> 1.0)
-    if (!this.probe && !this.renderer.getContext().isContextLost()) {
+    if (!this.probe && !this.contextLost && !this.renderer.getContext().isContextLost()) {
       this.probe = skylight(this.renderer)
       this.scene.environment = this.probe.texture
     }
@@ -1349,7 +1428,10 @@ export class HouseInteriorScene {
     force = false,
   ): boolean {
     if (this.disposed || !this.prepared || this.w <= 0 || this.h <= 0) return false
-    if (this.renderer.getContext().isContextLost()) return false
+    this.host?.syncGraphicsIfNeeded()
+    if (this.contextLost || this.host?.contextLost || this.renderer.getContext().isContextLost()) {
+      return false
+    }
 
     if (this.graphicsPending) this.applyGraphics()
 
@@ -1490,6 +1572,8 @@ export class HouseInteriorScene {
     if (this.disposed) return
     this.disposed = true
 
+    this.unsubscribeHost?.()
+    this.unsubscribeHost = null
     this.unsubscribeGraphics?.()
     this.unsubscribeGraphics = null
     this.surfaceDraft = null

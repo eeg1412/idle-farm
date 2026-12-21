@@ -36,9 +36,10 @@ import {PlacementFocus,cameraLimits,clampZoom,lineLift,lineBob} from './placemen
 import {boardOffset,onPlot} from './plot-grid'
 import {plots,layoutOf} from '../game/harbor.ts'
 import {estateDayAt,estateSunAt} from './day-cycle'
-import {graphicsProfile,onGraphicsChange,type GraphicsProfile} from '../platform/graphics'
+import {graphicsProfile,onGraphicsChange} from '../platform/graphics'
 // Imported for its side effect as well: it settles the initial automatic tier before any Harbor exists.
 import {harborFrameProbe} from '../platform/graphics-detect'
+import {getSharedThreeHost,type SharedThreeHost} from './shared-renderer'
 
 export {addresses}
 type Ornament=DecorationChoice & {kind:string,x:number,z:number,turn:number,instanceId?:number}
@@ -58,18 +59,13 @@ const seaBlue=new T.Color(0x399dd3),moonBlue=new T.Color(0x183e76)
 // Unforced map frames are paced to 60 per second on a fixed grid of due times.
 // A frame up to this early still counts, so 60 Hz timing jitter never drops one.
 const frameInterval=1000/60,frameSlack=4
-// The default framebuffer is always antialiased in every tier: recreating the context
-// would recompile every shader and freeze the map. A tier's `antialias` only sets the
-// static cache's multisampling (Backdrop.multisample).
-function mapRenderer(p:GraphicsProfile){
- return new T.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:false,powerPreference:p.powerPreference})
-}
 export class Harbor {
+ private readonly host:SharedThreeHost
  scene=new T.Scene()
  camera=new T.OrthographicCamera(-1,1,1,-1,.1,1080)
  private graphics=graphicsProfile()
  private graphicsPending=false
- renderer=mapRenderer(this.graphics)
+ renderer:T.WebGLRenderer
  light=new T.DirectionalLight(0xfff1cd,2.18)
  sky=new T.HemisphereLight(0xfffcf3,0xa9b7de,1.84)
  rim=new T.DirectionalLight(0xb8ddff,.52)
@@ -85,7 +81,7 @@ export class Harbor {
  crew=townspeople(addresses,this.passages)
  flight=new HarborFlight((x,y,z)=>this.project(x,y,z))
  buildings=addresses.map(([id,x,z])=>{
-  const {hatch,...b}=building(id,()=>{this.backdrop.invalidate();this.flag=true})
+  const {hatch,...b}=building(id,()=>{this.backdrop?.invalidate();this.flag=true})
   b.root.position.set(x,0,z)
   // The lid stays in the moving batch even when closed. Keep the model's
   // live active and strength getters when attaching the reminder state.
@@ -98,7 +94,7 @@ export class Harbor {
  production=new Production()
  private lineGhosts=new LineGhosts()
  houses=new Assembly()
- backdrop=new Backdrop(this.renderer,this.scene,this.light)
+ backdrop:Backdrop
  private readonly atmosphere=new Atmosphere()
  private prepareOutputs=true
  layoutDirty=true
@@ -149,26 +145,23 @@ export class Harbor {
  private markerX=0
  private markerZ=0
  private markerAngle=0
- probe=skylight(this.renderer)
+ probe:ReturnType<typeof skylight>
  ghost:any
  current:any
  private get placementEdit(){return this.current?.ghostSelection?null:this.current}
  flag=true
  contextLost=false
  private suspendedForInterior=false
- private frameProbe=harborFrameProbe(this.renderer)
- private onContextLost=()=>{this.contextLost=true}
- private onContextRestored=()=>{
-  this.contextLost=false
-  this.prepareOutputs=true
-  this.atmosphere.dispose()
-  this.probe.dispose()
+ private pendingRendererSync=false
+ private pendingContextRestore=false
+ private frameProbe:ReturnType<typeof harborFrameProbe>
+ constructor(host:SharedThreeHost=getSharedThreeHost()){
+  this.host=host
+  this.renderer=host.renderer
+  this.contextLost=host.contextLost
+  this.backdrop=new Backdrop(this.renderer,this.scene,this.light)
   this.probe=skylight(this.renderer)
-  this.scene.environment=this.probe.texture
-  restoreLampShadows()
-  this.flag=true;this.backdrop.restore()
- }
- constructor(){
+  this.frameProbe=harborFrameProbe(this.renderer)
   this.scene.environment=this.probe.texture
   this.light.castShadow=true
   const sh=this.light.shadow
@@ -182,6 +175,37 @@ export class Harbor {
   // prepass never writes into the cached terrain or its lighting data.
   this.backdrop.live(this.land.moving,this.cars.root,this.visits.root,this.fx.root,this.crew.root,this.flight.root,this.marks,this.lineGhosts.root,
    this.houses.moving.root,this.roofLights.root,this.production.rigs.moving.root)
+  this.host.subscribe({
+   onBeforeRendererReplace:()=>{
+    this.frameProbe.dispose()
+    this.atmosphere.dispose()
+    this.probe.dispose()
+    this.scene.environment=null
+    const shadow=this.light.shadow
+    shadow.map?.dispose();shadow.map=null
+    this.backdrop.releaseTransientTargets()
+   },
+   onRendererReplaced:(r)=>{
+    this.renderer=r
+    this.contextLost=false
+    if(this.suspendedForInterior){
+     this.pendingRendererSync=true
+     this.pendingContextRestore=false
+     return
+    }
+    this.syncReplacedRenderer(r)
+   },
+   onContextLost:()=>{this.contextLost=true},
+   onContextRestored:(r)=>{
+    this.renderer=r
+    this.contextLost=false
+    if(this.suspendedForInterior){
+     this.pendingContextRestore=true
+     return
+    }
+    this.restoreAfterContextLoss()
+   }
+  })
   // The Harbor lives for the whole session. A change waits for the next frame
   // that can render: the map may be unmounted, hidden or without a context.
   onGraphicsChange(()=>{this.graphicsPending=true;this.flag=true})
@@ -196,19 +220,54 @@ export class Harbor {
    minIntervalMs:g.minShadowIntervalMs
   })
  }
- // Shadow settings and context listeners of the current renderer.
- private setupRenderer(){
+ private applyRendererState(){
   const r=this.renderer
-  this.prepareOutputs=true
+  r.setRenderTarget(null)
+  r.setScissorTest(false)
+  r.setPixelRatio(1)
+  r.toneMapping=T.NoToneMapping
+  r.toneMappingExposure=1
   r.shadowMap.enabled=true
   r.shadowMap.type=this.graphics.shadowFilter==='basic'?T.BasicShadowMap:T.PCFShadowMap
   r.shadowMap.autoUpdate=false
+  r.autoClear=true
+ }
+ // Shadow and pipeline settings of the current shared renderer.
+ private setupRenderer(){
+  const r=this.renderer
+  this.prepareOutputs=true
+  this.applyRendererState()
   this.backdrop.multisample=this.graphics.antialias
   this.syncGraphicsLighting()
   const res=Math.min(this.graphics.shadowSize,r.capabilities.maxTextureSize)
   this.light.shadow.mapSize.set(res,res)
-  r.domElement.addEventListener('webglcontextlost',this.onContextLost)
-  r.domElement.addEventListener('webglcontextrestored',this.onContextRestored)
+ }
+ private syncReplacedRenderer(r:T.WebGLRenderer){
+  this.pendingRendererSync=false
+  this.pendingContextRestore=false
+  this.graphicsPending=false
+  this.renderer=r
+  this.graphics=graphicsProfile()
+  this.backdrop.attach(r)
+  this.setupRenderer()
+  this.probe=skylight(r)
+  this.scene.environment=this.probe.texture
+  restoreLampShadows()
+  this.fitBuffer()
+  this.frameProbe=harborFrameProbe(r)
+  this.contextLost=false
+  this.flag=true
+ }
+ private restoreAfterContextLoss(){
+  this.pendingContextRestore=false
+  this.contextLost=false
+  this.prepareOutputs=true
+  this.atmosphere.dispose()
+  this.probe.dispose()
+  this.probe=skylight(this.renderer)
+  this.scene.environment=this.probe.texture
+  restoreLampShadows()
+  this.flag=true;this.backdrop.restore()
  }
  resize(w:number,h:number){
   if(w===this.w&&h===this.h)return
@@ -231,8 +290,7 @@ export class Harbor {
   // A shadow filter change would need every program recompiled, which a new renderer
   // does by itself; the current tier table keeps every tier on PCF, so it never occurs.
   if(next.powerPreference!==before.powerPreference||next.shadowFilter!==before.shadowFilter){
-   this.rebuildRenderer()
-   return
+   if(this.host.syncGraphicsIfNeeded())return
   }
   this.syncGraphicsLighting()
   if(next.maxCasterReachRatio!==before.maxCasterReachRatio)this.backdrop.invalidate()
@@ -253,37 +311,6 @@ export class Harbor {
    this.fitBuffer()
    this.backdrop.invalidate()
   }
-  this.flag=true
- }
- // Replace the map's WebGL renderer in place. The camera, world state, scene
- // graph and every CPU-side texture or geometry stay; the new context uploads
- // them on first use. Content baked on the old context is baked again.
- private rebuildRenderer(){
-  const old=this.renderer,oldCanvas=old.domElement
-  this.frameProbe.dispose()
-  oldCanvas.removeEventListener('webglcontextlost',this.onContextLost)
-  oldCanvas.removeEventListener('webglcontextrestored',this.onContextRestored)
-  // Release what the old renderer still tracks while its context is alive.
-  this.atmosphere.dispose()
-  this.probe.dispose()
-  const sh=this.light.shadow
-  sh.map?.dispose();sh.map=null
-  const r=this.renderer=mapRenderer(this.graphics)
-  this.backdrop.attach(r)
-  this.setupRenderer()
-  this.probe=skylight(r)
-  this.scene.environment=this.probe.texture
-  restoreLampShadows()
-  this.fitBuffer()
-  const canvas=r.domElement
-  canvas.style.cssText=oldCanvas.style.cssText
-  const hidden=oldCanvas.getAttribute('aria-hidden')
-  if(hidden!==null)canvas.setAttribute('aria-hidden',hidden)
-  if(oldCanvas.parentNode)oldCanvas.replaceWith(canvas)
-  old.dispose()
-  old.forceContextLoss()
-  this.frameProbe=harborFrameProbe(r)
-  this.contextLost=false
   this.flag=true
  }
  view(){
@@ -374,20 +401,20 @@ export class Harbor {
  suspendForInterior(){
   this.suspendedForInterior=true
   this.stopPlacementFocus()
+  this.backdrop.releaseTransientTargets()
+  const sh=this.light.shadow
+  sh.map?.dispose();sh.map=null
   this.flag=false
  }
  resumeFromInterior(){
   this.suspendedForInterior=false
-  const r=this.renderer
-  r.setRenderTarget(null)
-  r.setScissorTest(false)
-  r.setPixelRatio(1)
-  r.toneMapping=T.NoToneMapping
-  r.toneMappingExposure=1
-  r.shadowMap.enabled=true
-  r.shadowMap.type=this.graphics.shadowFilter==='basic'?T.BasicShadowMap:T.PCFShadowMap
-  r.shadowMap.autoUpdate=false
-  r.autoClear=true
+  this.host.syncGraphicsIfNeeded()
+  if(this.pendingRendererSync){
+   this.syncReplacedRenderer(this.host.renderer)
+  }else if(this.pendingContextRestore){
+   this.restoreAfterContextLoss()
+  }
+  this.applyRendererState()
   this.fitBuffer()
   this.backdrop.invalidate()
   this.flag=true
@@ -763,7 +790,9 @@ export class Harbor {
   return driving||visiting
  }
  frame(now:number,clock:number,sample:any,rain:number,force=false){
-  if(this.contextLost||this.suspendedForInterior||(!force&&!this.flag&&now<this.needed-frameSlack))return false
+  if(this.suspendedForInterior)return false
+  this.host.syncGraphicsIfNeeded()
+  if(this.contextLost||(!force&&!this.flag&&now<this.needed-frameSlack))return false
   if(this.graphicsPending)this.applyGraphics()
   this.frameProbe.begin(now)
   const elapsed=now-this.lastFrame

@@ -1,5 +1,6 @@
 import {Container,Graphics,Rectangle} from '../gl-ui/index.ts'
 import {Harbor,slot} from './scene'
+import {getSharedThreeHost,type SharedThreeHost} from './shared-renderer'
 import {inspectionDemo} from './inspection-demo'
 import {boardOffset} from './plot-grid'
 import {initialPlot} from './initial-plot'
@@ -35,34 +36,25 @@ function plotTurn({kind,turn},{x,z}){
 
 // The UI canvas stage owns all controls, dialogs, badges and tutorial overlays.
 // Only contextual indicators are projected. Building hits use the model itself.
-export function harborFactory(){
+export function harborFactory(host:SharedThreeHost=getSharedThreeHost()){
  let scene:Harbor
  let preview:ReturnType<typeof decorationCards>
  let committing:object|null=null
+ let inInterior=false
  return function mount(parent:Container,opts:any){
   const {width:W,height:H,markDirty,getWorld,blocked}=opts
-  if(!scene)scene=new Harbor()
-  preview??=decorationCards(()=>scene.renderer)
+  if(!scene)scene=new Harbor(host)
+  preview??=decorationCards(()=>host.renderer)
   const cards=lineCards(scene,markDirty)
   scene.resize(W,H);scene.sync(getWorld())
   scene.crew.configure(opts.sessionSeed,opts.managerGenders)
   if(opts.inIntro())scene.home()
-  // Graphics settings may replace the map renderer; the Harbor moves the new
-  // canvas into the old one's place and style, so always use the current one.
-  let canvas=scene.renderer.domElement
-  // The browser composites WebGL layers directly. UI canvas hit areas
-  // stay in logical map coordinates even when the portrait viewport moves.
+  // The shared host owns the underlying WebGL canvas, its lifecycle and DOM replacement.
+  // UI canvas hit areas stay in logical map coordinates even when the portrait viewport moves.
   const ui=opts.renderer.canvas as HTMLCanvasElement
-  if(!canvas.parentElement){
-   canvas.setAttribute('aria-hidden','true')
-   Object.assign(canvas.style,{position:'absolute',pointerEvents:'none',display:'none',zIndex:'0'})
-   ui.style.position='relative'
-   ui.style.zIndex='1'
-   ui.before(canvas)
-  }
+  host.mountCanvas(ui)
   function placeCanvas({x,y,width,height}){
-   canvas=scene.renderer.domElement
-   Object.assign(canvas.style,{display:'block',left:x+'px',top:y+'px',width:width+'px',height:height+'px'})
+   host.placeCanvas({x,y,width,height})
   }
   const surface=parent.addChild(new Container())
   surface.hitArea=new Rectangle(0,0,W,H)
@@ -451,7 +443,7 @@ export function harborFactory(){
   function pause(){stopTimer();pointers.clear();surprise.pause();outputs.clear()}
   function suspend(){
    if(development&&demo){demo.play(null);demo=undefined}
-   active=false;canvas=scene.renderer.domElement;canvas.style.display="none";pause();cards.clear();if(edit){edit=null;scene.place(null)}
+   active=false;if(!inInterior)host.hideCanvas();pause();cards.clear();if(edit){edit=null;scene.place(null)}
   }
   parent.on('destroyed',()=>{suspend();window.removeEventListener('keydown',keyboard,true)})
   let projection=-1,signalLayout=-1,lastEdit
@@ -496,9 +488,9 @@ export function harborFactory(){
    home(){scene.home();markDirty()},
    focus(id){const b=scene.buildings.find(b=>b.id===id);if(b){scene.focus(b.x,b.z);markDirty()}},
    height:H,openingReady:true,update,suspend,pauseAnimations:pause,
-   get renderer(){return scene.renderer},
-   suspendForInterior(){active=false;pause();scene.suspendForInterior()},
-   resumeFromInterior(){active=true;scene.resumeFromInterior();markDirty()},
+   get renderer(){return host.renderer},
+   suspendForInterior(){inInterior=true;active=false;pause();scene.suspendForInterior()},
+   resumeFromInterior(){inInterior=false;active=true;scene.resumeFromInterior();markDirty()},
    prepareBuildings(){scene.flag=true;position()},
    setPresentation(next){presentation=next;scene.flag=true;position()},
    ...(development?{

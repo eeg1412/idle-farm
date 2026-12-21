@@ -21,6 +21,7 @@ import { createRewardNotice } from './reward-notice.ts';
 import { gameHistory, pageForRoute, routeForPage } from './navigation.ts';
 import { createEstateClock } from '../harbor/day-cycle.ts';
 import type { TownSite } from '../harbor/addresses.ts';
+import { getSharedThreeHost, type SharedThreeHost } from '../harbor/shared-renderer.ts';
 import { createEstateWeatherSession, isRaining } from '../harbor/weather.ts';
 import { inNightShift, mountSceneRain, sceneVariantAt, sceneVariantPath, sceneVariants } from './scene-weather.ts';
 import { estateSurpriseAssetPaths } from './estate-surprise.ts';
@@ -529,7 +530,7 @@ function compactLabel(parent, value, x, y, width, options) {
   return label;
 }
 
-export function createGameView(app, dispatch, restore, replace, onNavigate, browser = window, saveManagement: any = {}, audio: any = {}, mountHarbor?) {
+export function createGameView(app, dispatch, restore, replace, onNavigate, browser = window, saveManagement: any = {}, audio: any = {}, harborInput?) {
   const developmentToolsEnabled = typeof __DEV_TEST_MODE__ !== 'undefined' && __DEV_TEST_MODE__;
   let settingsTitleClicks = 0;
   let developmentTitleTarget;
@@ -612,7 +613,16 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   let retainedEstate;
   let activeHouse: { instanceId: number; kind: string; layer: Container; controller: HouseInteriorController } | undefined;
   let houseOpenRequest = 0;
+  let houseOpeningTarget: number | undefined;
   let pendingHouseRoute: number | undefined;
+  const houseRoutePending = () => pendingHouseRoute != null || houseOpeningTarget != null;
+  let sharedHost: SharedThreeHost | undefined;
+  const ensureSharedHost = () => (sharedHost ??= getSharedThreeHost());
+  let harborMountFn = typeof harborInput === 'function' ? harborInput : undefined;
+  const harborLoader = typeof harborInput === 'object' && typeof harborInput?.load === 'function'
+    ? harborInput.load : undefined;
+  let harborLoadPromise: Promise<any> | undefined;
+  let harborLoadFailed = false;
   // New-estate introduction ({ stage: 'speech' | 'spotlight', session }) and task explanation
   // ({ taskId, session }); both draw through one onboarding overlay mount.
   let intro;
@@ -709,7 +719,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   const estateSessionSeed = Math.floor(Math.random() * 0x100000000);
   let openingScreen;
   let offlineOpening;
-  const openingBlocked = () => openingScreen?.blocking || Boolean(offlineOpening);
+  let harborOpening;
+  let harborTasks;
+  const openingBlocked = () => Boolean(openingScreen?.blocking || offlineOpening || harborOpening);
   // Reserve a Back step at the unchanged URL. It contains only the underlying page,
   // never the callbacks or the confirmation state, so Forward cannot resubmit it.
   let confirmEntry;
@@ -733,7 +745,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     },
     onClosing: releaseConfirmEntry,
     onClosed() {
-      root.eventMode = offlineOpening ? 'none' : 'static';
+      root.eventMode = offlineOpening || harborOpening ? 'none' : 'static';
       flushDeferredOffline();
     },
   });
@@ -1013,6 +1025,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     openingTasks.clearFailures(failedKeys);
     // The retained map issues new opening tasks for its failed images.
     retainedEstate?.map?.retryFailedAssets(failedKeys);
+    if (harborLoadFailed || failedKeys.has('harbor:module')) void ensureHarborLoaded(true);
     openingScreen.retryArt();
     requestRender();
   }
@@ -1055,11 +1068,108 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (!offlineOpening) return;
     offlineOpening.cancel();
     offlineOpening = undefined;
-    root.eventMode = centerConfirm.active ? 'none' : 'static';
+    root.eventMode = centerConfirm.active || harborOpening ? 'none' : 'static';
     flushDeferredOffline();
     consumePendingHouseRoute();
     syncLinePreviews();
     markDirty();
+  }
+
+  function syncHarborOpeningState() {
+    if (!harborOpening) return;
+    harborOpening.pageState(Boolean(harborMountFn && world && !status?.busy && !harborLoadFailed), undefined);
+  }
+
+  function ensureHarborLoaded(force = false) {
+    if (harborMountFn) return Promise.resolve(harborMountFn);
+    if (!harborLoader) return undefined;
+    if (harborLoadPromise) return harborLoadPromise;
+    if (harborLoadFailed && !force) return undefined;
+    harborLoadFailed = false;
+    syncHarborOpeningState();
+    const runLoad = async () => {
+      const mountFn = await harborLoader();
+      if (typeof mountFn !== 'function') throw new Error('大地图加载失败');
+      return mountFn;
+    };
+    const activeTasks = harborTasks?.active ? harborTasks : openingTasks.active ? openingTasks : undefined;
+    const pending = (activeTasks ? activeTasks.run('harbor:module', runLoad) : runLoad())
+      .then((mountFn) => {
+        harborLoadPromise = undefined;
+        harborMountFn = mountFn;
+        harborLoadFailed = false;
+        syncHarborOpeningState();
+        requestRender();
+        return mountFn;
+      }, () => {
+        harborLoadPromise = undefined;
+        harborLoadFailed = true;
+        reportAssetLoadFailure();
+        syncHarborOpeningState();
+        markDirty();
+        return undefined;
+      });
+    harborLoadPromise = pending;
+    return pending;
+  }
+
+  function retryHarborLoad() {
+    harborTasks?.clearFailures(new Set(['harbor:module']));
+    harborLoadFailed = false;
+    syncHarborOpeningState();
+    return ensureHarborLoaded(true);
+  }
+
+  function beginHarborOpening() {
+    const preparedArt = openingScreen.completedArt;
+    if (!preparedArt || harborOpening || offlineOpening) return;
+    if (developmentToolsEnabled) closeEstateDevelopmentPanel();
+    endTaskGuide();
+    harborTasks = createLoadingTasks(markDirty);
+    harborOpening = createLoadingScreen(app, {
+      preparedArt, tasks: harborTasks, load: loadOpeningImage, markDirty,
+      retry: retryHarborLoad, onComplete: () => cancelHarborOpening(),
+    });
+    if (harborLoadPromise) {
+      const inFlight = harborLoadPromise;
+      void harborTasks.run('harbor:module', async () => {
+        const mountFn = await inFlight;
+        if (!mountFn) throw new Error('大地图加载失败');
+        return mountFn;
+      }).catch(() => {});
+    }
+    syncHarborOpeningState();
+    syncLinePreviews();
+    root.eventMode = 'none';
+    pressedPointer = null;
+    treeGesture = false;
+    coast = null;
+    const cancelSlider = sliderDrag?.cancel;
+    sliderDrag = null;
+    endPointer(undefined, true);
+    cancelSlider?.();
+    if (layout) harborOpening.resize(layout);
+    markDirty();
+  }
+
+  function cancelHarborOpening(silent = false) {
+    if (!harborOpening) return;
+    harborOpening.cancel();
+    harborOpening = undefined;
+    harborTasks = undefined;
+    root.eventMode = centerConfirm.active || offlineOpening ? 'none' : 'static';
+    if (!silent) {
+      flushDeferredOffline();
+      consumePendingHouseRoute();
+      syncLinePreviews();
+    }
+    markDirty();
+  }
+
+  function requestHarborLoad() {
+    if (harborMountFn || !harborLoader) return;
+    if (openingScreen.complete && !offlineOpening && !harborOpening) beginHarborOpening();
+    void ensureHarborLoaded();
   }
 
   // Map decorations may download while the opening is visible, but
@@ -1701,7 +1811,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // placement it returns to. Recheck the report ID after editing / line detail ends.
   function flushDeferredOffline() {
     if (!deferredOffline || centerConfirm.active || confirmEntry || navigation?.returning || openingBlocked() ||
-        waiting || building || status?.busy || estateMap?.edit || activeHouse || pendingHouseRoute != null ||
+        waiting || building || status?.busy || estateMap?.edit || activeHouse || houseRoutePending() ||
         modal || pendingModal || navigationMenu) return;
     const { title, draw, options } = deferredOffline;
     deferredOffline = undefined;
@@ -1709,7 +1819,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
 
   function setDialog(title, draw, options: any = false) {
-    if (options?.flow === 'offline-report' && (centerConfirm.active || confirmEntry || deferredOffline || activeHouse || pendingHouseRoute != null)) {
+    if (options?.flow === 'offline-report' && (centerConfirm.active || confirmEntry || deferredOffline || activeHouse || houseRoutePending())) {
       deferredOffline = { title, draw, options };
       return;
     }
@@ -1746,9 +1856,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
 
   function showGameUpdate({ accept, isAvailable, onDismiss }) {
-    if (!openingScreen.complete || offlineOpening || !world || status?.busy || document.hidden || waiting || modal || pendingModal ||
+    if (!openingScreen.complete || offlineOpening || harborOpening || !world || status?.busy || document.hidden || waiting || modal || pendingModal ||
         navigationMenu || navigation?.returning || building || pendingRender || drag || sliderDrag || treeGesture ||
-        centerConfirm.active || deferredOffline || estateMap?.edit || activeHouse || pendingHouseRoute != null ||
+        centerConfirm.active || deferredOffline || estateMap?.edit || activeHouse || houseRoutePending() ||
         pendingPlacement || mapActionAfterReturn || drawerMoving() ||
         onboardingShown() || intro || taskTalk || estateDevelopmentPanel?.isOpen || developmentPanelRequest ||
         pressedPointer !== null || !isAvailable()) return false;
@@ -2202,6 +2312,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const tab = page === destination ? options.tab : undefined;
     if (!Object.hasOwn(pages, page) || navigation?.returning) return;
     pendingHouseRoute = undefined;
+    houseOpeningTarget = undefined;
     closeHouse();
     // Only this navigation carries its starter task; history, reloads and other routes never do.
     pendingPageGuide = options.fromTask !== undefined && !intro ? { taskId: options.fromTask, page,
@@ -2292,7 +2403,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
 
   function routeSnapshot() {
-    const house = activeHouse?.instanceId ?? pendingHouseRoute;
+    const house = activeHouse?.instanceId ?? houseOpeningTarget ?? pendingHouseRoute;
     if (house != null) {
       return {
         ...routeForPage(homePage, undefined),
@@ -2373,7 +2484,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     }
     let leftHouse = false;
     if (!initial && activeHouse && targetHouse !== activeHouse.instanceId) {
-      closeHouse(false);
+      closeHouse(Boolean(targetHouse));
       leftHouse = true;
     }
     pendingHouseRoute = targetHouse;
@@ -5141,7 +5252,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
             });
             if (typeof cancelLoad === 'function') layer.once('destroyed', cancelLoad);
           } else {
-            const cancelLoad = estateMap.decorationPreview(item.kind, texture => {
+            const cancelLoad = estateMap?.decorationPreview(item.kind, texture => {
               if (art.destroyed) return;
               mountImage(art, item.purchaseHint ? grayscaleTexture(texture) : texture,
                 left + 4, top + 3, span - 8, picture, false, false);
@@ -5476,7 +5587,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       // the previews as they are. The next build keeps them in a closing drawer or releases them.
       if (state !== (viewport.page ? locals[current] : modal)) return;
       const shown = estateMap && world && !status?.busy && !document.hidden && openingScreen.complete &&
-        !offlineOpening && state.tab === tab;
+        !offlineOpening && !harborOpening && state.tab === tab;
       const cover = viewport.page && dialogDrawer?.settled && modalCover;
       for (const slot of viewport.lines) {
         const { key, art, box, line, watch } = slot;
@@ -5743,6 +5854,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (introChecked || !world || status?.busy) return;
     introChecked = true;
     if (world.introPending !== true) return;
+    const hadHouseRoute = houseRoutePending() || Boolean(activeHouse);
+    pendingHouseRoute = undefined;
+    houseOpeningTarget = undefined;
+    if (activeHouse) closeHouse(true);
     const role = onDutyRole('tasks');
     const gender = dutyAppearance(role) ?? 'female';
     const lines = role === 'robot' ? robotIntroLines(gender) : introLines(gender);
@@ -5751,7 +5866,24 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     intro = { stage: 'speech', role, gender, afterRewards: rewardNotice.pending,
       session: createOnboardingSpeech({ role, gender, lines }) };
     locals[homePage].scroll = 0;
-    if (current !== homePage || modal || pendingModal || navigationMenu) go(homePage);
+    const changedRoute = hadHouseRoute || current !== homePage || Boolean(modal || pendingModal || navigationMenu);
+    if (changedRoute) {
+      navigationMenu = undefined;
+      directLinkParentsPending = undefined;
+      pageParent = undefined;
+      linkedEntryParent = undefined;
+      pendingModal = undefined;
+      activateDialog(undefined);
+      if (current !== homePage) {
+        resetManagerSpeech();
+        current = homePage;
+        delete locals[homePage].managerSpeechKeys;
+        delete locals[homePage].managerReplyRoles;
+        onNavigate?.(current);
+      }
+      focusIndex = -1;
+      recordRoute(true);
+    }
   }
 
   // Reaching the task page by any route releases the clear sky and starts the page's own telling.
@@ -6493,7 +6625,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     let spotlight;
     let introTip;
     if (introShown && intro.stage === 'spotlight') {
-      const bounds = estateMap.siteBounds('tasks');
+      const bounds = estateMap?.siteBounds('tasks');
       const scroll = locals[homePage].scroll ?? 0;
       spotlight = bounds && { left: bounds.left, right: bounds.right, top: bounds.top - scroll, bottom: bounds.bottom - scroll };
       // The lit task house carries the introduction speaker's small bubble (guided play §10.2).
@@ -6556,7 +6688,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // undefined elsewhere (a drawer, dialog, confirmation, map chat or placement is open).
   function lessonScene() {
     if (!world || status?.busy || openingBlocked() || centerConfirm.active || navigationMenu || modal || pendingModal ||
-        activeHouse || pendingHouseRoute != null || navigation?.returning || mapActionAfterReturn) return undefined;
+        activeHouse || houseRoutePending() || navigation?.returning || mapActionAfterReturn) return undefined;
     if (current === homePage) return estateMap && !estateMap.edit && !pendingPlacement ? homePage : undefined;
     return current;
   }
@@ -6566,7 +6698,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     // A closing line waiting for its dialogs (§6.5) still belongs to the play that ended.
     return Boolean(world && world.introPending === false && !intro && !taskTalk && !taskGuide && !pendingPageGuide &&
       !pendingHelp && !saveManagement.rewardSettlementPending?.() &&
-      !lesson && !guideClosing && !offlineOpening && !waiting && !building && !document.hidden && !onboardingShown());
+      !lesson && !guideClosing && !offlineOpening && !harborOpening && !waiting && !building && !document.hidden && !onboardingShown());
   }
 
   // Whether render() compares the drawn worlds for checkpoint 2 (§4.2): only while the shown scene's
@@ -6963,7 +7095,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   function openVarietyMenu() {
     const edit = estateMap?.edit;
     const category = edit?.decor && farmDecorKind(edit.kind);
-    if (!category || estateMap.committing) return;
+    if (!category || estateMap?.committing) return;
     // Keep the immutable draft across orientation changes, but use the newly mounted map.
     setDialog(() => t('harbor.chooseVariety'), dlg => drawVarietyChoices(dlg, edit, category, choice => {
       if (dlg.isActive() && !navigation?.returning && estateMap?.chooseVariety(edit, choice)) dismissDialog();
@@ -7020,6 +7152,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
 
   function closeHouse(skipResume = false) {
     houseOpenRequest += 1;
+    houseOpeningTarget = undefined;
     if (!activeHouse) return;
     const closing = activeHouse;
     activeHouse = undefined;
@@ -7029,7 +7162,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     closing.layer.removeFromParent();
     if (!closing.layer.destroyed) closing.layer.destroy({ children: true });
     if (!skipResume) {
-      estateMap?.resumeFromInterior();
+      if (estateMap) estateMap.resumeFromInterior();
+      else requestHarborLoad();
       requestRender();
     }
   }
@@ -7061,57 +7195,96 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     );
   }
 
+  function directHouseTarget(w) {
+    if (pendingHouseRoute == null || !w || status?.busy || w.introPending === true || intro ||
+        current !== homePage || modal || pendingModal || navigationMenu || centerConfirm.active) return null;
+    return w.decorations?.find((d) => d.instanceId === pendingHouseRoute && isHouseKind(d.kind)) ?? null;
+  }
+
   function consumePendingHouseRoute() {
-    if (pendingHouseRoute == null || building || applyingRoute || !world || status?.busy || intro || !estateMap ||
-        openingBlocked() || waiting || centerConfirm.active || estateMap.edit ||
-        navigation?.returning || !bareEstatePage()) return;
+    if (pendingHouseRoute == null || building || applyingRoute || !world || status?.busy ||
+        world.introPending === true || intro || offlineOpening || harborOpening || waiting ||
+        centerConfirm.active || estateMap?.edit || navigation?.returning || !bareEstatePage()) return;
     const targetId = pendingHouseRoute;
     pendingHouseRoute = undefined;
     const found = world.decorations?.find((d) => d.instanceId === targetId && isHouseKind(d.kind));
     if (found) {
-      void openHouse(found, { fromRoute: true });
+      void openHouse(found, { fromRoute: true, suppressLoadingOverlay: !openingScreen.complete });
     } else {
       recordRoute(true);
       requestRender();
     }
   }
 
-  async function openHouse(ornament, { fromRoute = false } = {}) {
+  async function openHouse(ornament, { fromRoute = false, suppressLoadingOverlay = false } = {}) {
     const kind = ornament?.kind;
-    if (!world || status?.busy || !estateMap || !ornament || !isHouseKind(kind) ||
+    if (!world || status?.busy || !ornament || !isHouseKind(kind) ||
         !Number.isSafeInteger(ornament.instanceId) || (!fromRoute && navigation?.returning)) {
-      if (fromRoute) recordRoute(true);
+      if (fromRoute) {
+        recordRoute(true);
+        requestRender();
+      }
       return;
     }
     const initialHouse = world.decorations?.find((d) => d.instanceId === ornament.instanceId && d.kind === kind);
     if (!initialHouse) {
-      if (fromRoute) recordRoute(true);
+      if (fromRoute) {
+        recordRoute(true);
+        requestRender();
+      }
       return;
     }
     const map = estateMap;
     const request = ++houseOpenRequest;
+    houseOpeningTarget = ornament.instanceId;
     let mountHouseInterior;
     try {
       ({ mountHouseInterior } = await import('./house-interior-ui.ts'));
     } catch {
-      if (fromRoute && request === houseOpenRequest && !activeHouse) recordRoute(true);
+      if (request === houseOpenRequest) {
+        houseOpeningTarget = undefined;
+        if (fromRoute && !activeHouse && !root.destroyed) {
+          pendingHouseRoute = undefined;
+          recordRoute(true);
+          requestHarborLoad();
+          requestRender();
+        }
+      }
       return;
     }
+    const blockedByOverlay = fromRoute ? Boolean(offlineOpening || harborOpening) : openingBlocked();
     if (request !== houseOpenRequest || root.destroyed || !layout || !world || status?.busy ||
-        !estateMap || estateMap !== map || !bareEstatePage() || waiting || openingBlocked() ||
-        centerConfirm.active || estateMap.edit || (!fromRoute && navigation?.returning)) {
-      if (fromRoute && request === houseOpenRequest && !activeHouse && !root.destroyed) recordRoute(true);
+        world.introPending === true || intro || (map && estateMap !== map) || !bareEstatePage() ||
+        waiting || blockedByOverlay || centerConfirm.active || estateMap?.edit ||
+        (!fromRoute && navigation?.returning)) {
+      if (request === houseOpenRequest) {
+        houseOpeningTarget = undefined;
+        if (fromRoute && !activeHouse && !root.destroyed) {
+          recordRoute(true);
+          requestRender();
+        }
+      }
       return;
     }
     const placedHouse = world.decorations?.find((d) => d.instanceId === ornament.instanceId && d.kind === kind);
     if (!placedHouse) {
-      if (fromRoute && request === houseOpenRequest && !activeHouse) recordRoute(true);
+      if (request === houseOpenRequest) {
+        houseOpeningTarget = undefined;
+        if (fromRoute && !activeHouse) {
+          recordRoute(true);
+          requestRender();
+        }
+      }
       return;
     }
     if (developmentToolsEnabled) closeEstateDevelopmentPanel();
     if (activeHouse) closeHouse(true);
+    houseOpeningTarget = undefined;
     pendingHouseRoute = undefined;
-    estateMap.suspendForInterior();
+    estateMap?.suspendForInterior();
+    const host = ensureSharedHost();
+    host.mountCanvas(app.canvas);
+    if (layout) host.placeCanvas(layout);
     const layer = new Container({ label: 'house-interior' });
     let controllerRef;
     const pendingHouseIcons = new Set();
@@ -7136,7 +7309,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       return undefined;
     };
     const controller = mountHouseInterior(layer, {
-      renderer: () => estateMap.renderer,
+      host,
+      suppressLoadingOverlay: suppressLoadingOverlay && !openingScreen.complete,
+      onFirstFrameReady: () => markDirty(),
       instanceId: ornament.instanceId,
       kind,
       houseTurn: placedHouse.turn ?? ornament.turn,
@@ -7256,7 +7431,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       retainedEstate = { body, mask, geometry, managerGenders, locale };
       parent.addChild(body, mask);
       body.mask = mask;
-      retainedEstate.map = mountHarbor(body, {
+      retainedEstate.map = harborMountFn(body, {
         getWorld: () => world, action, toast, refresh: requestRender, clock: progressClock,
         resumeEdit, currentMap: () => estateMap, confirmGhost, confirmRetrieveHouse, openHouse,
         placementBottom: kind => placementPanelLayout(farmDecorKind(kind)).y,
@@ -7337,7 +7512,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     // Configure time-dependent poses before the first composite after remounting.
     const active = !document.hidden;
     const now = performance.now();
-    if (resuming) map.update(now, active && openingScreen.complete && !offlineOpening, active);
+    if (resuming) map.update(now, active && openingScreen.complete && !offlineOpening && !harborOpening, active);
     else map.prepareBuildings(now, active);
   }
 
@@ -7599,7 +7774,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       const dialog = pendingModal ?? modal;
       const buildingOnMap = current === homePage && (dialog
         ? dialog.flow === 'build' || managerBannerDialog(dialog)?.buildMenu
-        : estateMap.edit && !estateMap.edit.ghostSelection);
+        : estateMap?.edit && !estateMap.edit.ghostSelection);
       const x = coinX + coinWidth + gap;
       if (buildingOnMap) balance(x, resourceWidth, 'decoration-shell', content.decorationShells, 'estate-shell-balance');
       else balance(x, resourceWidth, 'time-capsule', content.capsules ?? 0n, 'estate-capsule-balance');
@@ -7959,6 +8134,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   function homeViewKey(world) {
     return {
       activeHouseId: activeHouse?.instanceId ?? null,
+      estateMounted: Boolean(estateMap),
       pendingLines: world.pendingLines?.length ?? 0,
       waiting: Boolean(waiting),
       coins: world.coins,
@@ -7982,7 +8158,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     frame.height = height / zoom;
     root.position.set(x, y);
     root.scale.set(zoom);
-    root.eventMode = offlineOpening || centerConfirm.active ? 'none' : 'static';
+    root.eventMode = offlineOpening || harborOpening || centerConfirm.active ? 'none' : 'static';
     root.hitArea = new Rectangle(0, 0, frame.width, frame.height);
     // An open drop-down belongs to the page or dialog it opened on: a page change, a dialog, the
     // menu or a telling closes it.
@@ -8026,6 +8202,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         estateMap = undefined;
       }
     }
+    if (!hasWorld) {
+      closeHouse(true);
+      sharedHost?.hideCanvas();
+    }
     if (activeHouse) activeHouse.layer.removeFromParent();
     // A page drawer stays while a page is shown; a dialog stays unless it closes or returns to its parent.
     retireDrawer(pageDrawer, Boolean(hasWorld && !isHome && !activeHouse));
@@ -8060,20 +8240,43 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     let menu;
     const readyTabs = hasWorld && !waiting ? cachedResearchReadyTabs(world) : noResearchReadyTabs;
     const bottom = estateBottom();
+    const pendingHouseExists = pendingHouseRoute != null && hasWorld && !status?.busy &&
+      world.introPending !== true && !intro &&
+      Boolean(world.decorations?.some((d) => d.instanceId === pendingHouseRoute && isHouseKind(d.kind)));
+    if (pendingHouseRoute != null && hasWorld && !status?.busy && world.introPending !== true &&
+        !intro && current === homePage && !activeHouse && !pendingHouseExists) {
+      pendingHouseRoute = undefined;
+      recordRoute(true);
+    }
+    const directHouse = hasWorld && !activeHouse ? directHouseTarget(world) : null;
+    const stayInHouse = Boolean(activeHouse || directHouse || houseOpeningTarget != null);
     if (hasWorld && activeHouse) {
-      estateMap?.placeCanvas(layout);
+      const host = ensureSharedHost();
+      host.mountCanvas(app.canvas);
+      host.placeCanvas(layout);
       root.addChild(activeHouse.layer);
       activeHouse.controller.resize({ width: frame.width, height: frame.height, inset });
       activeHouse.controller.sync(world, placedHouse.turn);
     } else if (hasWorld) {
-      const hud = new Container();
-      menu = homeHud(hud, inset);
-      estateArea(root, estateGeometry, readyTabs.size > 0, hasClaimableReturn);
-      homeBalances(hud, world, left, menu);
-      root.addChild(hud);
-      if (!isHome || modal) controls = menu.control ? [menu.control] : [];
+      if (stayInHouse) {
+        const host = ensureSharedHost();
+        host.mountCanvas(app.canvas);
+        host.placeCanvas(layout);
+      } else {
+        const hud = new Container();
+        menu = homeHud(hud, inset);
+        if (harborMountFn) {
+          estateArea(root, estateGeometry, readyTabs.size > 0, hasClaimableReturn);
+        } else {
+          panel(root, 0, 0, frame.width, frame.height, palette.paper, null, 0);
+          requestHarborLoad();
+        }
+        homeBalances(hud, world, left, menu);
+        root.addChild(hud);
+        if (!isHome || modal) controls = menu.control ? [menu.control] : [];
+      }
     }
-    if (hasWorld && isHome && !activeHouse) {
+    if (hasWorld && isHome && !activeHouse && estateMap) {
       if (!estateMap.edit && !intro && !taskTalk && !lesson && !onboardingShown() && !modal && !pendingModal && !navigationMenu) {
         const bw = Math.min(132, w);
         // 「产线」 above 「建造」 (same size, tone and gap as the build button's to the bottom edge):
@@ -8232,7 +8435,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     beginDrag(event);
   });
   root.on('globalpointermove', (event) => {
-    if (offlineOpening || centerConfirm.active || rewardNotice.active) return;
+    if (offlineOpening || harborOpening || centerConfirm.active || rewardNotice.active) return;
     if (sliderDrag) { sliderDrag(event); return; }
     if (!drag || event.pointerId !== drag.pointerId || !scrollTarget) return;
     const distance = root.toLocal(event.global).y - drag.y;
@@ -8326,8 +8529,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       estateDevelopmentPanel?.destroy();
       estateDevelopmentPanel = undefined;
     }
+    cancelHarborOpening(true);
     closeHouse(true);
     destroyEstateArea();
+    sharedHost?.hideCanvas();
     wheelCanvas.removeEventListener('wheel', preventScrollWheel);
     wheelCanvas.removeEventListener('webglcontextrestored', restoreEstateOutput);
     scrollWheelEvent = undefined;
@@ -8337,7 +8542,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // Only activation-triggering input counts: mouse pointerdown, other pointerup, non-Escape keydown.
   function addPendingDirectLinkParents(event) {
     if (developmentToolsEnabled && estateDevelopmentPanel?.isOpen) return;
-    if (offlineOpening || centerConfirm.active || rewardNotice.active ||
+    if (offlineOpening || harborOpening || centerConfirm.active || rewardNotice.active ||
         !directLinkParentsPending || event.target !== app.canvas) return;
     if (event.type === 'keydown' ? event.key === 'Escape'
       : (event.pointerType === 'mouse') !== (event.type === 'pointerdown')) return;
@@ -8382,6 +8587,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       }
     }
     if (offlineOpening) { event.preventDefault(); return; }
+    if (harborOpening) {
+      event.preventDefault();
+      if (event.key === 'Enter' || event.key === ' ') harborOpening.retryFailed();
+      return;
+    }
     if (openingScreen?.blocking) {
       if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openingScreen.retryFailed(); }
       return;
@@ -8435,10 +8645,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (text) Promise.resolve(modal.onImportText(text)).catch(() => toast(t('hud.import.unreadableText')));
   });
   app.canvas.addEventListener('dragover', (event) => {
-    if (centerConfirm.active || offlineOpening || modal?.onImportText || modal?.onImportFile) event.preventDefault();
+    if (centerConfirm.active || offlineOpening || harborOpening || modal?.onImportText || modal?.onImportFile) event.preventDefault();
   });
   app.canvas.addEventListener('drop', async (event) => {
-    if (centerConfirm.active || offlineOpening || navigationMenu || drawerMoving() || onboardingShown()) { event.preventDefault(); return; }
+    if (centerConfirm.active || offlineOpening || harborOpening || navigationMenu || drawerMoving() || onboardingShown()) { event.preventDefault(); return; }
     if (openingScreen?.blocking) return;
     const shown = modal;
     if (!shown?.onImportText && !shown?.onImportFile) return;
@@ -8496,12 +8706,22 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (!openingScreen.complete) {
       // The first viewport's models finish loading first; a failed one is a failed opening
       // task, which keeps the screen up with its retry button.
-      const estateSettled = !estateMap || estateMap.openingReady;
-      openingScreen.update(now, estateSettled && !needsRender && !pendingRender && !building);
+      const expectingDirectHouse = Boolean(
+        world && !status?.busy && (activeHouse || houseOpeningTarget != null || directHouseTarget(world)),
+      );
+      const sceneSettled = !world || status?.busy
+        ? true
+        : expectingDirectHouse
+          ? Boolean(activeHouse?.controller.openingReady)
+          : !harborLoader && !harborMountFn
+            ? true
+            : Boolean(estateMap?.openingReady);
+      openingScreen.update(now, sceneSettled && !needsRender && !pendingRender && !building);
     }
     offlineOpening?.update(now, !needsRender && !pendingRender && !building);
+    harborOpening?.update(now, Boolean(estateMap && estateMap.openingReady && !needsRender && !pendingRender && !building));
     centerConfirm.update(now);
-    const gameShown = openingScreen.complete && !offlineOpening;
+    const gameShown = openingScreen.complete && !offlineOpening && !harborOpening;
     // Let the gesture that triggered a reward finish before the full-screen hit area takes over.
     rewardNotice.update(now, Boolean(gameShown && !openingBlocked() && world && !status?.busy &&
       !document.hidden && !centerConfirm.active && floating?.placement !== 'middle' &&
@@ -8618,7 +8838,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       }
     }
     if (activeHouse) {
-      if (activeHouse.controller.update(now, !document.hidden && gameShown && !status?.busy && !offlineOpening)) {
+      if (activeHouse.controller.update(now, !document.hidden && !status?.busy && !offlineOpening && !harborOpening)) {
         markDirty();
       }
     } else if (estateMap) {
@@ -8648,6 +8868,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       app.render();
       openingScreen.afterRender();
       offlineOpening?.afterRender();
+      harborOpening?.afterRender();
     }, undefined, UPDATE_PRIORITY.LOW);
   }
 
@@ -8683,6 +8904,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     centerConfirm.resize(nextLayout);
     openingScreen.resize(nextLayout);
     offlineOpening?.resize(nextLayout);
+    harborOpening?.resize(nextLayout);
+    if (world && !status?.busy && (activeHouse || estateMap || harborOpening || houseOpeningTarget != null)) {
+      sharedHost?.placeCanvas(nextLayout);
+    }
     markDirty();
     if (resized) { pressedPointer = null; treeGesture = false; coast = null; endPointer(undefined, true); floating = undefined; }
     // Keep captured pointer targets intact until a drag finishes.
@@ -8698,6 +8923,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     clearEstateSurprise();
     pendingPlacement=undefined;
     pendingHouseRoute = undefined;
+    houseOpeningTarget = undefined;
+    cancelHarborOpening(true);
     closeHouse(true);
     destroyEstateArea();
     pageDrawer = undefined;
@@ -8882,6 +9109,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       }
       openingScreen.pageState(Boolean(world && !status?.busy), !world && status && !status.busy ? status : undefined);
       offlineOpening?.pageState(Boolean(world && !status?.busy));
+      syncHarborOpeningState();
       // The restored page stays mounted during settlement; rebuild for viewport changes or the committed result.
       if (structural && (!offlineOpening || !status?.busy || nextLayout !== drawn?.layout)) resize(nextLayout);
       if (pendingHouseRoute != null) consumePendingHouseRoute();
