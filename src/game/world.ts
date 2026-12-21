@@ -815,7 +815,10 @@ export function facilityOffer(world, kind, index = null, steps = 1n) {
     const atLimit = count >= limit;
     // Livestock, fish and mine sites need at least one unlocked variety of their kind before purchase.
     const varietyLocked = kind !== 'C' && !world.unlocked.some((id) => catalog.items[id]?.kind === kind);
-    const cost = discounted(world, geometric(facilityBuyBase, facilityGrowth, count - initial), type.buy);
+    const base = geometric(facilityBuyBase, facilityGrowth, count - initial);
+    const totalDiscount = discount(world, type.buy) + 100 * managerPassiveLevel(world, 'construction');
+    const discountedCost = ceilDiv(base * BigInt(10000 - totalDiscount), 10000n);
+    const cost = discountedCost > 1n ? discountedCost : 1n;
     return { cost, count, limit, atLimit, varietyLocked,
       affordable: !varietyLocked && !atLimit && world.coins >= cost,
       target: null, currentOutput: null, output: null, currentNextOutput: null, nextOutput: null, durationMs: null };
@@ -845,7 +848,9 @@ export function stationOffer(world, kind) {
   const { initial, limit } = lineBounds(world, kind);
   const count = world.stations[kind].length;
   const atLimit = count >= limit;
-  const cost = geometric(base, stationGrowth, count - initial);
+  const rawBase = geometric(base, stationGrowth, count - initial);
+  const discountedCost = ceilDiv(rawBase * BigInt(100 - managerPassiveLevel(world, 'construction')), 100n);
+  const cost = discountedCost > 1n ? discountedCost : 1n;
   return { cost, count, limit, atLimit, affordable: !atLimit && world.coins >= cost };
 }
 

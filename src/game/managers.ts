@@ -55,6 +55,7 @@ const passiveEffects = {
   research: (level) => ({ unlockChanceBp: 30 * level, doubleChanceBp: 200 * level }),
   estate: (level) => ({ dailyCapBonus: 15 * level, startingCoinsBonusPercent: 10 * level }),
   tasks: (level) => ({ stepMs: 60_000 + 3_000 * level }),
+  construction: (level) => ({ lineDiscountPercent: level, decorDiscountPercent: level }),
   robot: (level) => ({ rateBp: 100 * level }),
 };
 

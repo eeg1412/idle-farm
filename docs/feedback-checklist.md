@@ -2,6 +2,15 @@
 
 按实际源码接入、构建和交付结果维护；未运行的验收不得记为通过。用户重新报告的问题应重新打开。
 
+## 2026-12-21 建造管理员岗位专长「巧匠省工」
+
+- [x] 为建造管理员 `construction`（妮娅／赫曼）接入岗位专长「巧匠省工」（有效好感 0–10 级，每级降低全部 6 类产线新购金币价 1% 与装饰按件购买价格 1%，满级双 −10%，跨周回保留、零新增存档字段）。
+- [x] C1（core_logic，新上下文）交付 `src/game/managers.ts`、`src/game/world.ts`、`src/game/decoration-economy.ts`、`src/view/manager-page.ts`。`facilityOffer`（新购分支）将四类设施购置折扣科技与建造专长加算（上限 60%，`ceilDiv` 保底 1 金）；`stationOffer` 对料坊／工房新购适用建造专长（上限 10%，保底 1 金），设施与工位升级不变；`decorationUnitPrice` 从 `manager-affinity.ts` 读取等级避免循环依赖，保留 `decorationPrices` 原价表并在 `decorationQuote` 折算无库存且非原格同款的新购单价（保底 1 贝）；`passiveRows.construction` 接入资料弹窗两行展示。
+- [x] C2（locales_i18n，新上下文）交付全部 12 份 `src/locales/*/managers.ts` 的 `passive.roles.construction` 词条（`zh-CN` 为「巧匠省工」「新购产线费用」「装饰购买费用」配 `-{value}%`，其余 11 语言均符合单行字符上限并对齐各自百分比格式）。
+- [x] C3（tests_owner，新上下文）交付回归测试源码 `tests/construction-passive.test.js`，覆盖 `managerPassiveSummary` 封顶、四类设施加算折扣与升级隔离、两类工位新购折扣与升级隔离、`placeBrick`/`placeDecoration` 扣款与过期报价拦截、装饰 7 档与 150 贝 0–10 级逐级取整及免费复用、售庄保留与性别切换不变性。
+- [x] C4（docs_owner，新上下文）同步更新 `docs/economy-guidelines.md`（E-09、E-10、E-34）、`docs/game-design.md`（§3.1）、`docs/tasks/2026-12-11-manager-role-passives.md`（§3.14 及红线 #2）与 `docs/tasks/2026-12-19-decoration-shells.md`。
+- [x] PM 逐行复核全部 diff 并执行最终编译 `npm run build`，退出码 0（572 modules，12 语言块与离线产物均构建成功）。未运行单元测试、未执行类型检查与实机界面预览，自动化测试与 320px 窄屏 12 语言实机排版均为未验证。
+
 ## 2026-12-20 观光分类建筑排除与游客回归
 
 - [x] 用户明确「观光」类建筑始终不属于游客可游览装饰。原逻辑只排除停车场和刚退房的住处，旅店、帐篷仍可能被拍照并计入大巴资格。已写入 AGENTS.md 和庄园页面规则。X7（crossing 续接 visitor-walk.ts）按 decorationGroups.tourismTab 统一判断初选、补选和改道。L7（lifecycle 续接 parking-visits.ts）在实时与种子推算的大巴门槛、下车及退房选点使用同一判断，保留完整的住宿与停车索引。

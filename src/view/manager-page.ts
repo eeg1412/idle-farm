@@ -249,6 +249,7 @@ const passiveRows = {
   research: [['unlock', 'unlockChanceBp', 100], ['double', 'doubleChanceBp', 100]],
   estate: [['dailyCap', 'dailyCapBonus'], ['startingCoins', 'startingCoinsBonusPercent']],
   tasks: [['step', 'stepMs', 1000]],
+  construction: [['line', 'lineDiscountPercent'], ['decor', 'decorDiscountPercent']],
   robot: [['rate', 'rateBp', 100]],
 };
 

@@ -1,4 +1,5 @@
 import { cropDecorationKinds } from './crop-decorations.ts';
+import { managerPassiveLevel } from './manager-affinity.ts';
 
 // One permanent piece per purchase. Prices follow the order within each build tab.
 export const decorationPrices: Readonly<Record<string, bigint>> = Object.freeze({
@@ -47,11 +48,22 @@ export function decorationAtLimit(kind: string, placed: Record<string, bigint>):
   return false;
 }
 
+const ceilDiv = (value: bigint, divisor: bigint): bigint => (value + divisor - 1n) / divisor;
+
+export function decorationUnitPrice(world, kind: string): bigint {
+  const base = decorationPrices[kind];
+  if (base === undefined) return base;
+  const level = managerPassiveLevel(world, 'construction');
+  if (level <= 0) return base;
+  const discounted = ceilDiv(base * BigInt(100 - level), 100n);
+  return discounted > 1n ? discounted : 1n;
+}
+
 // A menu may share one count across its cards. Recount on the action draft at confirmation.
 export function decorationQuote(world, kind: string, target?: { kind: string } | null,
     placed = countDecorations(world.decorations)) {
   const owned: bigint = world.decorationOwned[kind] ?? 0n;
   const stock = owned - (placed[kind] ?? 0n);
-  const cost = target?.kind === kind || stock > 0n ? 0n : decorationPrices[kind];
+  const cost = target?.kind === kind || stock > 0n ? 0n : decorationUnitPrice(world, kind);
   return { stock, cost };
 }
