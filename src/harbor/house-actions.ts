@@ -6,15 +6,14 @@ export type HouseActionIconLookup = (id: HouseActionIconId) => Texture | undefin
 export type HouseRoofPoint = { x: number; y: number }
 export type HouseTarget = { kind: string; x: number; z: number; turn: number; instanceId?: number }
 
-const buttonOffsetX = 24
+const iconOffsetX = 20
 const pairHalfSpan = 44
 const marginX = 8
 const iconSize = 32
 
-type ActionButton = {
+type ActionIcon = {
   id: HouseActionId
   iconId: HouseActionIconId
-  offsetX: number
   sprite: Sprite
 }
 
@@ -38,55 +37,53 @@ export function mountHouseActions(
   const frame = new GraphicsContext()
   const fill = 0xfff6df
   const border = { color: 0x5a3a22, width: 1.5 }
-  frame.roundRect(-20, -20, 40, 40, 10).fill(fill).stroke(border)
+  frame.roundRect(-42, -20, 84, 40, 10).fill(fill).stroke(border)
   frame.poly([-7, 18, 0, 26, 7, 18]).fill(fill)
   frame.moveTo(-6, 20).lineTo(0, 26).lineTo(6, 20).stroke(border)
+  // Subtle center divider separating the left and right icon halves.
+  frame.moveTo(0, -12).lineTo(0, 12).stroke({ color: 0x5a3a22, width: 1, alpha: 0.22 })
   layer.once('destroyed', () => frame.destroy())
 
-  const pair = layer.addChild(new Container({ label: 'house-actions-pair' }))
-  pair.visible = false
+  const bubble = layer.addChild(new Container({ label: 'house-actions-bubble' }))
+  bubble.addChild(new Graphics(frame))
+  bubble.visible = false
 
   const specs: readonly { id: HouseActionId; iconId: HouseActionIconId; offsetX: number }[] = [
-    { id: 'edit', iconId: 'harbor-house-edit', offsetX: -buttonOffsetX },
-    { id: 'enter', iconId: 'harbor-house-enter', offsetX: buttonOffsetX },
+    { id: 'edit', iconId: 'harbor-house-edit', offsetX: -iconOffsetX },
+    { id: 'enter', iconId: 'harbor-house-enter', offsetX: iconOffsetX },
   ]
 
-  function syncIcon(btn: ActionButton): boolean {
-    const raw = icon?.(btn.iconId)
+  function syncIcon(entry: ActionIcon): boolean {
+    const raw = icon?.(entry.iconId)
     const texture = raw && !raw.destroyed ? raw : undefined
     if (!texture) {
-      if (!btn.sprite.visible && btn.sprite.texture === Texture.EMPTY) return false
-      btn.sprite.texture = Texture.EMPTY
-      btn.sprite.visible = false
+      if (!entry.sprite.visible && entry.sprite.texture === Texture.EMPTY) return false
+      entry.sprite.texture = Texture.EMPTY
+      entry.sprite.visible = false
       return true
     }
     let changed = false
-    if (btn.sprite.texture !== texture) {
-      btn.sprite.texture = texture
+    if (entry.sprite.texture !== texture) {
+      entry.sprite.texture = texture
       const maxDim = Math.max(texture.width, texture.height)
-      btn.sprite.scale.set(maxDim > 0 ? iconSize / maxDim : 1)
+      entry.sprite.scale.set(maxDim > 0 ? iconSize / maxDim : 1)
       changed = true
     }
-    if (!btn.sprite.visible) {
-      btn.sprite.visible = true
+    if (!entry.sprite.visible) {
+      entry.sprite.visible = true
       changed = true
     }
     return changed
   }
 
-  const buttons: ActionButton[] = specs.map((spec) => {
-    const node = pair.addChild(new Container({ label: 'house-action-' + spec.id }))
-    node.position.set(spec.offsetX, 0)
-    node.addChild(new Graphics(frame))
-
-    const sprite = node.addChild(new Sprite({ texture: Texture.EMPTY, roundPixels: true }))
+  const icons: ActionIcon[] = specs.map((spec) => {
+    const sprite = bubble.addChild(new Sprite({ texture: Texture.EMPTY, roundPixels: true }))
     sprite.anchor.set(0.5)
+    sprite.position.set(spec.offsetX, 0)
     sprite.visible = false
-
     return {
       id: spec.id,
       iconId: spec.iconId,
-      offsetX: spec.offsetX,
       sprite,
     }
   })
@@ -94,9 +91,9 @@ export function mountHouseActions(
   let selected: HouseTarget | null = null
 
   function dismiss(): boolean {
-    const wasActive = selected !== null || pair.visible
+    const wasActive = selected !== null || bubble.visible
     selected = null
-    if (!layer.destroyed) pair.visible = false
+    if (!layer.destroyed) bubble.visible = false
     return wasActive
   }
 
@@ -116,19 +113,19 @@ export function mountHouseActions(
       : Math.round(width / 2)
 
     let changed = false
-    for (const btn of buttons) {
-      if (syncIcon(btn)) changed = true
+    for (const entry of icons) {
+      if (syncIcon(entry)) changed = true
     }
-    if (pair.x !== x || pair.y !== y) {
-      pair.position.set(x, y)
+    if (bubble.x !== x || bubble.y !== y) {
+      bubble.position.set(x, y)
       changed = true
     }
-    if (pair.scale.x !== zoom) {
-      pair.scale.set(zoom)
+    if (bubble.scale.x !== zoom) {
+      bubble.scale.set(zoom)
       changed = true
     }
-    if (!pair.visible) {
-      pair.visible = true
+    if (!bubble.visible) {
+      bubble.visible = true
       changed = true
     }
     return changed
@@ -136,7 +133,7 @@ export function mountHouseActions(
 
   return {
     get visible() {
-      return !layer.destroyed && pair.visible && selected !== null
+      return !layer.destroyed && bubble.visible && selected !== null
     },
     get selected() {
       return selected
@@ -153,14 +150,13 @@ export function mountHouseActions(
     },
     dismiss,
     hit(x: number, y: number): HouseActionId | null {
-      if (layer.destroyed || !pair.visible || !selected) return null
-      const scale = pair.scale.x || 1
-      const lx = (x - pair.x) / scale
-      const ly = (y - pair.y) / scale
-      for (const btn of buttons) {
-        const dx = Math.abs(lx - btn.offsetX)
-        if ((dx <= 22 && Math.abs(ly) <= 22) || (dx <= 6 && ly > 22 && ly <= 26)) return btn.id
-      }
+      if (layer.destroyed || !bubble.visible || !selected) return null
+      const scale = bubble.scale.x || 1
+      const lx = (x - bubble.x) / scale
+      const ly = (y - bubble.y) / scale
+      const inBody = Math.abs(lx) <= 44 && Math.abs(ly) <= 22
+      const inTail = Math.abs(lx) <= 6 && ly > 22 && ly <= 26
+      if (inBody || inTail) return lx < 0 ? 'edit' : 'enter'
       return null
     },
   }
