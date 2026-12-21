@@ -359,4 +359,24 @@ export default {
   cropC86: 'Platicodón',
   // 用途：港口建造装饰卡与摆放面板的苦杏树名称（卡片文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
   cropC87: 'Almendro',
+  // 用途：港口建造弹窗装饰房屋筛选页签（文字宽 88px，15px 字）｜上限：全角 5／半角 10
+  houseTab: 'Casas',
+  // 用途：港口建造弹窗房屋装饰田园别墅卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  villa: 'Casa rural',
+  // 用途：港口建造弹窗房屋装饰法式别墅卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  villaLuxury: 'Villa francesa',
+  // 用途：港口建造弹窗房屋装饰穹顶庄园卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  villaPalace: 'Palacete',
+  // 用途：港口地块被房屋占用时的顶部提示（宽 260px，14px 字）｜上限：全角 18／半角 33
+  houseBlocked: 'Mueve o guarda la casa primero',
+  // 用途：收回房屋居中确认窗标题（宽 256px，20px 字）｜上限：全角 12／半角 23
+  houseRetrieveTitle: 'Guardar casa',
+  // 用途：收回房屋居中确认窗正文（宽 256px，16px 字）｜上限：每行全角 16／半角 29，最多 3 行
+  houseRetrieveBody: 'Los muebles volverán al stock y la casa se guardará. ¿Continuar?',
+  // 用途：收回房屋居中确认窗主按钮（文字宽 106px，16px 字）｜上限：全角 6／半角 12
+  houseRetrieveConfirm: 'Sí, guardar',
+  // 用途：大地图点击别墅后屋顶左侧「编辑」气泡标签（气泡文字宽 52px，12px 字）｜上限：全角 4／半角 8
+  houseActionEdit: 'Editar',
+  // 用途：大地图点击别墅后屋顶右侧「进入」气泡标签（气泡文字宽 52px，12px 字）｜上限：全角 4／半角 8
+  houseActionEnter: 'Entrar',
 }

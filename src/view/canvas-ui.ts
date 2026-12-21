@@ -103,6 +103,7 @@ const techIconPaths = new Map(Object.entries(techArt).map(([key, id]) => [id, `u
 const uiIconKeys = new Set([...Object.keys(drawnIcons), ...techIconPaths.keys(), 'nav-menu', 'nav-workshop', 'nav-warehouse', 'nav-research',
   'harbor-test', 'harbor-build', 'harbor-lines', 'decoration-shell', 'needs-parking', 'inn-sign',
   'harbor-cancel', 'harbor-delete', 'harbor-retrieve', 'harbor-variety', 'harbor-rotate', 'harbor-confirm',
+  'harbor-house-edit', 'harbor-house-enter',
   'house-exit', 'house-decorate', 'house-rotate-left', 'house-rotate-right',
   'house-wall-full', 'house-wall-half', 'house-wall-low', 'house-reset-view',
   'house-light-on', 'house-light-off', 'house-apply-all',
@@ -721,6 +722,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   let offlineOpening;
   let harborOpening;
   let harborTasks;
+  let lastManagerArt;
   const openingBlocked = () => Boolean(openingScreen?.blocking || offlineOpening || harborOpening);
   // Reserve a Back step at the unchanged URL. It contains only the underlying page,
   // never the callbacks or the confirmation state, so Forward cannot resubmit it.
@@ -963,7 +965,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     });
   };
 
-  function loadImage(url, requiredForOpening = true) {
+  function loadImage(url, requiredForOpening = true, taskRegistry = openingTasks) {
     const texture = textures.get(url);
     if (texture && !texture.destroyed) return Promise.resolve(texture);
     if (texture) textures.delete(url);
@@ -975,17 +977,18 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       if (unloading) await unloading;
       return Assets.load(url);
     };
+    const activeTasks = requiredForOpening && taskRegistry?.active ? taskRegistry : undefined;
     const fetchTexture = async () => {
       // Only the winning await may publish. A timed-out Assets request can finish
       // internally later, but its continuation cannot populate our live texture map.
-      const asset = (openingTasks.active && requiredForOpening ? await loadWithDeadline(requestTexture) : await requestTexture()) as Texture;
+      const asset = (activeTasks ? await loadWithDeadline(requestTexture) : await requestTexture()) as Texture;
       if (!asset || asset.destroyed || !asset.width || !asset.height) throw new Error('图片无效');
       asset.source.scaleMode = smoothImages.has(url) ? 'linear' : 'nearest';
       textures.set(url, asset);
       markDirty();
       return asset;
     };
-    const request = requiredForOpening ? openingTasks.run('image:' + url, fetchTexture) : fetchTexture();
+    const request = activeTasks ? activeTasks.run('image:' + url, fetchTexture) : fetchTexture();
     const pending = request.catch(() => {
       failedImages.add(url);
       // A hashed image missing from the server usually means a newer build replaced this one.
@@ -995,12 +998,12 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     return pending;
   }
 
-  function loadOpeningImage(url, scaleMode = 'linear', required = true) {
+  function loadOpeningImage(url, scaleMode = 'linear', required = true, taskRegistry = openingTasks) {
     // Opening URLs belong only to this overlay. Its selected textures have
     // no icon/scene LRU category and retain the existing cache ownership.
     // The scene for the other orientation is optional: it never blocks or fails the opening.
     if (scaleMode === 'linear') smoothImages.add(url);
-    return loadImage(url, required);
+    return loadImage(url, required, taskRegistry);
   }
 
   async function retryOpeningResources() {
@@ -1044,13 +1047,23 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   });
 
   function beginOfflineOpening() {
-    const preparedArt = openingScreen.completedArt;
-    if (!preparedArt || offlineOpening) return;
+    if (!openingScreen.complete || offlineOpening) return;
+    const completedArt = openingScreen.completedArt;
+    const preparedArt = completedArt && !completedArt.isHouse ? completedArt : lastManagerArt;
+    const logoTexture = preparedArt ? undefined : completedArt?.textures?.logo;
+    if (!preparedArt && !world) return;
     if (developmentToolsEnabled) closeEstateDevelopmentPanel();
     endTaskGuide();
     offlineOpening = createLoadingScreen(app, {
-      preparedArt, load: loadOpeningImage, markDirty, onComplete: cancelOfflineOpening,
+      preparedArt, logoTexture, load: loadOpeningImage, markDirty,
+      onComplete: () => {
+        if (offlineOpening?.completedArt && !offlineOpening.completedArt.isHouse) {
+          lastManagerArt = offlineOpening.completedArt;
+        }
+        cancelOfflineOpening();
+      },
     });
+    if (!preparedArt && world) offlineOpening.setWorld(world);
     syncLinePreviews();
     root.eventMode = 'none';
     pressedPointer = null;
@@ -1113,23 +1126,51 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     return pending;
   }
 
-  function retryHarborLoad() {
-    harborTasks?.clearFailures(new Set(['harbor:module']));
+  async function retryHarborLoad() {
+    if (harborTasks) {
+      await harborTasks.settlePending();
+      const failedKeys = new Set(harborTasks.snapshot().failed.map((task) => task.key));
+      const failedUrls = [...failedImages].filter((url) => failedKeys.has('image:' + url));
+      await Promise.allSettled(failedUrls.map((url) => {
+        let unloading = unloadingImages.get(url);
+        if (!unloading) {
+          unloading = Assets.unload(url as string).catch(() => {}).finally(() => {
+            if (unloadingImages.get(url) === unloading) unloadingImages.delete(url);
+          });
+          unloadingImages.set(url, unloading);
+        }
+        return loadWithDeadline(() => unloading, 5000);
+      }));
+      for (const url of failedUrls) failedImages.delete(url);
+      harborTasks.clearFailures(failedKeys);
+    }
     harborLoadFailed = false;
     syncHarborOpeningState();
+    harborOpening?.retryArt();
     return ensureHarborLoaded(true);
   }
 
   function beginHarborOpening() {
-    const preparedArt = openingScreen.completedArt;
-    if (!preparedArt || harborOpening || offlineOpening) return;
+    if (harborOpening || offlineOpening) return;
     if (developmentToolsEnabled) closeEstateDevelopmentPanel();
     endTaskGuide();
+    const completedArt = openingScreen.completedArt;
+    const preparedArt = completedArt && !completedArt.isHouse ? completedArt : lastManagerArt;
+    const logoTexture = preparedArt ? undefined : completedArt?.textures?.logo;
     harborTasks = createLoadingTasks(markDirty);
     harborOpening = createLoadingScreen(app, {
-      preparedArt, tasks: harborTasks, load: loadOpeningImage, markDirty,
-      retry: retryHarborLoad, onComplete: () => cancelHarborOpening(),
+      preparedArt, logoTexture, tasks: harborTasks,
+      load: (url, scaleMode = 'linear', required = true) => loadOpeningImage(url, scaleMode, required, harborTasks),
+      markDirty,
+      retry: retryHarborLoad,
+      onComplete: () => {
+        if (harborOpening?.completedArt && !harborOpening.completedArt.isHouse) {
+          lastManagerArt = harborOpening.completedArt;
+        }
+        cancelHarborOpening();
+      },
     });
+    if (!preparedArt && world) harborOpening.setWorld(world);
     if (harborLoadPromise) {
       const inFlight = harborLoadPromise;
       void harborTasks.run('harbor:module', async () => {
@@ -7328,6 +7369,17 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       weatherSession: estateWeatherSession,
       uiIcon,
       shellIcon: () => uiIcon('decoration-shell'),
+      initialViewport: { width: frame.width, height: frame.height, inset: layout.inset },
+      cachedTexture: (path) => {
+        const url = assetUrl(path);
+        const tex = textures.get(url);
+        return tex && !tex.destroyed ? tex : undefined;
+      },
+      loadTexture: (path) => {
+        const url = assetUrl(path);
+        smoothImages.add(url);
+        return loadImage(url, false);
+      },
     });
     controllerRef = controller;
     activeHouse = { instanceId: ornament.instanceId, kind, layer, controller };
@@ -7395,6 +7447,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const managerGenders = estateManagerGenders(world);
     const warningIcon = assetUrl(imageAssetPath('needs-parking'));
     if (textures.has(warningIcon)) touchImage(warningIcon, 'icon');
+    for (const id of ['harbor-house-edit', 'harbor-house-enter']) {
+      const url = assetUrl(imageAssetPath(id));
+      if (textures.has(url)) touchImage(url, 'icon');
+    }
     // Wish bubble icons stay in use while the map can show them, so the icon cache keeps them.
     for (const role of mapManagerIds) {
       for (const id of managerWishes(role) ?? []) {
@@ -7457,6 +7513,20 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           if (!loadingImages.has(warningIcon) && !failedImages.has(warningIcon)) {
             touchImage(warningIcon, 'icon');
             void loadImage(warningIcon, false);
+          }
+        },
+        houseActionIcon(id) {
+          const path = imageAssetPath(id);
+          if (!path) return undefined;
+          const url = assetUrl(path);
+          const texture = textures.get(url);
+          if (texture && !texture.destroyed) {
+            touchImage(url, 'icon');
+            return texture;
+          }
+          if (!loadingImages.has(url) && !failedImages.has(url)) {
+            touchImage(url, 'icon');
+            void loadImage(url, false);
           }
         },
         managerWish,
@@ -9098,7 +9168,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         syncIntro();
         if (intro) structural = true;
       }
-      if (world && !status?.busy) openingScreen.setWorld(world);
+      if (world && !status?.busy) {
+        openingScreen.setWorld(world, directHouseTarget(world));
+        harborOpening?.setWorld(world);
+      }
       if (activeHouse && world && !status?.busy) {
         const placedHouse = world.decorations?.find((d) => d.instanceId === activeHouse.instanceId && d.kind === activeHouse.kind);
         if (placedHouse) activeHouse.controller.sync(world, placedHouse.turn);

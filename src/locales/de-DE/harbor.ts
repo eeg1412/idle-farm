@@ -359,4 +359,24 @@ export default {
   cropC86: 'Ballonblume',
   // 用途：港口建造装饰卡与摆放面板的苦杏树名称（卡片文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
   cropC87: 'Mandelbaum',
+  // 用途：港口建造弹窗装饰房屋筛选页签（文字宽 88px，15px 字）｜上限：全角 5／半角 10
+  houseTab: 'Häuser',
+  // 用途：港口建造弹窗房屋装饰田园别墅卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  villa: 'Landvilla',
+  // 用途：港口建造弹窗房屋装饰法式别墅卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  villaLuxury: 'Château-Villa',
+  // 用途：港口建造弹窗房屋装饰穹顶庄园卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
+  villaPalace: 'Kuppelpalais',
+  // 用途：港口地块被房屋占用时的顶部提示（宽 260px，14px 字）｜上限：全角 18／半角 33
+  houseBlocked: 'Haus erst verschieben oder lagern',
+  // 用途：收回房屋居中确认窗标题（宽 256px，20px 字）｜上限：全角 12／半角 23
+  houseRetrieveTitle: 'Haus einlagern',
+  // 用途：收回房屋居中确认窗正文（宽 256px，16px 字）｜上限：每行全角 16／半角 29，最多 3 行
+  houseRetrieveBody: 'Alle Möbel gehen ins Lager und das Haus wird eingelagert. Fortfahren?',
+  // 用途：收回房屋居中确认窗主按钮（文字宽 106px，16px 字）｜上限：全角 6／半角 12
+  houseRetrieveConfirm: 'Einlagern',
+  // 用途：大地图点击别墅后屋顶左侧「编辑」气泡标签（气泡文字宽 52px，12px 字）｜上限：全角 4／半角 8
+  houseActionEdit: 'Ändern',
+  // 用途：大地图点击别墅后屋顶右侧「进入」气泡标签（气泡文字宽 52px，12px 字）｜上限：全角 4／半角 8
+  houseActionEnter: 'Betreten',
 }

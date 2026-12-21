@@ -127,6 +127,7 @@ export class Harbor {
  private roofOrientation=new T.Quaternion()
  private tavernHeights=new Map<number,number>()
  private tentHeights=new Map<number,number>()
+ private ornamentHeights=new Map<string,number>()
  private lawnLights:T.Group[]=[]
  private lampPosition=new T.Vector3()
  private placement?:DecorationPlacement
@@ -442,6 +443,27 @@ export class Harbor {
  tavernWarnings(){
   return this.warningPoints
  }
+ ornamentRoofPoint(x:number,z:number):{x:number,y:number}|null{
+  const m=this.visibleOrnaments.get(x+','+z)
+  if(!m||!m.root.visible)return null
+  const camera=this.camera
+  if(this.roofOrientation.angleTo(camera.quaternion)>1e-6){
+   this.roofOrientation.copy(camera.quaternion)
+   this.tavernHeights.clear()
+   this.tentHeights.clear()
+   this.ornamentHeights.clear()
+  }
+  const key=`${m.kind}:${m.joins}:${m.variety??''}:${m.stage??''}:${m.root.rotation.y}`
+  let height=this.ornamentHeights.get(key)
+  if(height===undefined){
+   height=projectedHeight(m.root,camera)
+   this.ornamentHeights.set(key,height)
+  }
+  const {x:mx,z:mz}=m.root.position
+  const p=this.project(mx,0,mz)
+  p.y-=height*this.scale
+  return p.x>=0&&p.x<=this.w&&p.y>=0&&p.y<=this.h?p:null
+ }
  ornamentAt(q:any){
   if(!q)return q
   const i=this.ornamentIndex.get(q.x+','+q.z)
@@ -590,6 +612,7 @@ export class Harbor {
    this.roofOrientation.copy(camera.quaternion)
    this.tavernHeights.clear()
    this.tentHeights.clear()
+   this.ornamentHeights.clear()
   }
   for(const [key,m] of this.visibleOrnaments){
    if(m.animate||m.setDoorOpen){

@@ -1,6 +1,7 @@
 import { Container, Graphics, Rectangle, Sprite, Text } from '../gl-ui/index.ts';
 import { loadingLayout } from './loading-layout.ts';
 import loadingScenes from '../content/loading-scenes.json' with { type: 'json' };
+import houseLoadingScenes from '../content/house-loading-scenes.json' with { type: 'json' };
 import { managerDefaultGenders } from '../game/managers.ts';
 import { assetUrl } from './asset-url.ts';
 import { localeTypography, onLocaleChange, t } from '../i18n/index.ts';
@@ -22,31 +23,41 @@ const openingLogoPath = 'art/loading/logo.webp';
 const openingRoles = [...new Set(loadingScenes.scenes.map(({ role }) => role))];
 // Every opening image the overlay can request (build-time manifest check).
 export const openingAssetPaths = () => [openingLogoPath,
-  ...loadingScenes.scenes.flatMap((scene) => [scene.path, scene.landscape.path])];
+  ...loadingScenes.scenes.flatMap((scene) => [scene.path, scene.landscape.path]),
+  ...Object.values(houseLoadingScenes.houses).flatMap((house) => [house.portrait.path, house.landscape.path])];
 // Each scene has a portrait image and a landscape one; the viewport picks which to show.
 const orientationOf = (box) => (box && box.width >= box.height ? 'landscape' : 'portrait');
 const sceneVariant = (scene, orientation) => (orientation === 'landscape' ? scene.landscape : scene);
 
 // A single UI overlay shares the game's canvas; it never pauses page construction.
-export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryStartup, onComplete, preparedArt }: any) {
+export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryStartup, onComplete, preparedArt, logoTexture }: any) {
   const layer = app.stage.addChild(new Container({ label: 'opening-screen' }));
   layer.eventMode = 'static';
   const shade = layer.addChild(new Graphics());
   const art = ['scene', 'logo'].map((name) => {
     const sprite = layer.addChild(new Sprite({ label: 'opening-' + name, roundPixels: true }));
-    const texture = name === 'logo' ? preparedArt?.textures.logo
+    const texture = name === 'logo'
+      ? (preparedArt?.textures.logo ?? (logoTexture && !logoTexture.destroyed ? logoTexture : undefined))
       : preparedArt?.textures.portrait ?? preparedArt?.textures.landscape;
-    if (texture) sprite.texture = texture;
-    sprite.visible = Boolean(texture);
+    if (texture && !texture.destroyed) sprite.texture = texture;
+    sprite.visible = Boolean(texture && !texture.destroyed);
     sprite.eventMode = 'none';
     return sprite;
   });
   const mask = layer.addChild(new Graphics());
   for (const sprite of art) sprite.mask = mask;
+  const houseTitleSurface = layer.addChild(new Graphics());
+  const { fontFamily } = localeTypography();
+  const houseTitleLabel = layer.addChild(new Text({ text: '', style: {
+    fontFamily, fontSize: 20, fontWeight: '800', fill: 0xf6dfa2, align: 'center',
+  } }));
+  houseTitleSurface.eventMode = 'none';
+  houseTitleLabel.eventMode = 'none';
+  houseTitleSurface.visible = false;
+  houseTitleLabel.visible = false;
   const track = layer.addChild(new Graphics());
   const fill = layer.addChild(new Graphics());
   const captionSurface = layer.addChild(new Graphics());
-  const { fontFamily } = localeTypography();
   const label = layer.addChild(new Text({ text: t('boot.loading.preparing'), style: {
     fontFamily, fontSize: 15, wordWrap: true, breakWords: true, fontWeight: '700', fill: 0xfff4d6, align: 'center',
   } }));
@@ -68,7 +79,7 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
   fitButtonLabels();
   const stopLocaleChange = onLocaleChange(() => {
     const typography = localeTypography();
-    for (const text of [label, retryLabel, problemLabel]) text.style.fontFamily = typography.fontFamily;
+    for (const text of [label, retryLabel, problemLabel, houseTitleLabel]) text.style.fontFamily = typography.fontFamily;
     retryLabel.text = t('boot.loading.retry');
     problemLabel.text = t('boot.loading.showProblem');
     fitButtonLabels();
@@ -105,9 +116,13 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
   let lastCaption;
   let lastFailure;
   let retrying = false;
+  let sceneFailed = false;
+  let logoFailed = false;
   // A resumed opening starts with the two textures already drawn during cold startup.
-  const preparedTasks = preparedArt && !tasks && { total: art.length, done: art.length, pending: false, failed: [] };
-  const snapshot = () => preparedTasks ?? tasks.snapshot();
+  const preparedTasks = preparedArt && !tasks
+    ? { total: art.length, done: art.length, pending: false, failed: [] }
+    : undefined;
+  const snapshot = () => preparedTasks ?? tasks?.snapshot() ?? { total: 0, done: 0, pending: false, failed: [] };
   const stop = (event) => event.stopPropagation();
   for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointertap', 'wheel']) layer.on(type, stop);
   retryButton.eventMode = 'static';
@@ -172,6 +187,30 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
       sprite.position.set(box.x, box.y);
     }
     const { width: barWidth, x: barX, y: barY } = geometry.bar;
+    const houseTitle = selectedScene?.isHouse && selectedScene.kind && selectedScene.instanceId != null
+      ? t('house.loadingTitle', { name: t('harbor.' + selectedScene.kind), id: selectedScene.instanceId })
+      : '';
+    if (houseTitle) {
+      houseTitleLabel.text = houseTitle;
+      const maxPillW = Math.max(120, Math.min(width - 32, Math.max(barWidth + 24, 340)));
+      const padX = 20;
+      fitSingleLine(houseTitleLabel, 20, Math.max(60, maxPillW - padX * 2));
+      const pillW = Math.min(maxPillW, Math.max(140, Math.ceil(houseTitleLabel.width + padX * 2)));
+      const pillH = Math.max(36, Math.ceil(houseTitleLabel.height + 12));
+      const pillX = Math.round(barX + barWidth / 2 - pillW / 2);
+      const pillY = Math.round(barY - 3 - 12 - pillH);
+      houseTitleSurface.clear()
+        .roundRect(pillX, pillY, pillW, pillH, pillH / 2)
+        .fill({ color: 0x172b20, alpha: 0.78 })
+        .stroke({ color: 0xf6dfa2, width: 1.5, alpha: 0.9 });
+      houseTitleLabel.anchor.set(0.5);
+      houseTitleLabel.position.set(pillX + pillW / 2, pillY + pillH / 2);
+      houseTitleSurface.visible = true;
+      houseTitleLabel.visible = true;
+    } else {
+      houseTitleSurface.visible = false;
+      houseTitleLabel.visible = false;
+    }
     track.clear().roundRect(barX - 3, barY - 3, barWidth + 6, 17, 8).fill(0x263f29)
       .stroke({ color: 0xf6dfa2, width: 2 });
     // Keep the fill geometry local so changing its x scale cannot shift its anchor.
@@ -201,7 +240,10 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
     const url = assetUrl(sceneVariant(selectedScene, orientation).path);
     load(url, selectedScene.role === 'orders' ? 'nearest' : 'linear', required).then((texture) => {
       sceneRequests.delete(orientation);
-      if (!texture || texture.destroyed || done) return;
+      if (!texture || texture.destroyed || done) {
+        if (!tasks && orientation === requiredOrientation && !done) { sceneFailed = true; markDirty(); }
+        return;
+      }
       sceneTextures[orientation] = texture;
       arrange();
     });
@@ -210,7 +252,10 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
     const logo = art[1];
     if (!logo.visible && load) {
       load(assetUrl(openingLogoPath), 'linear', true).then((texture) => {
-        if (!texture || texture.destroyed || done || logo.destroyed) return;
+        if (!texture || texture.destroyed || done || logo.destroyed) {
+          if (!tasks && !done) { logoFailed = true; markDirty(); }
+          return;
+        }
         logo.texture = texture;
         logo.visible = true;
         arrange();
@@ -236,14 +281,30 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
     get complete() { return done; },
     get completedArt() { return completedArt; },
     cancel: dispose,
-    setWorld(world) {
+    setWorld(world, houseTarget?: { kind: string; instanceId: number } | null) {
       // Called only after restoration/new-save creation has resolved. Lock the one
-      // startup draw, including its selected gender, across resource retries.
+      // startup draw, including its selected gender or villa target, across resource retries.
       if (selectedScene || done || !world) return;
-      const role = openingRoles[Math.floor(Math.random() * openingRoles.length)];
-      const savedGender = world.managers?.roles?.[role]?.gender;
-      const gender = savedGender === 'female' || savedGender === 'male' ? savedGender : managerDefaultGenders[role];
-      selectedScene = loadingScenes.scenes.find((scene) => scene.role === role && scene.gender === gender);
+      const houseEntry = houseTarget?.kind && Object.hasOwn(houseLoadingScenes.houses, houseTarget.kind)
+        ? houseLoadingScenes.houses[houseTarget.kind as keyof typeof houseLoadingScenes.houses]
+        : undefined;
+      if (houseEntry && houseTarget) {
+        selectedScene = {
+          id: 'house-' + houseTarget.kind,
+          isHouse: true,
+          kind: houseTarget.kind,
+          instanceId: houseTarget.instanceId,
+          path: houseEntry.portrait.path,
+          width: houseEntry.portrait.width,
+          height: houseEntry.portrait.height,
+          landscape: { ...houseEntry.landscape, isHouse: true },
+        };
+      } else {
+        const role = openingRoles[Math.floor(Math.random() * openingRoles.length)];
+        const savedGender = world.managers?.roles?.[role]?.gender;
+        const gender = savedGender === 'female' || savedGender === 'male' ? savedGender : managerDefaultGenders[role];
+        selectedScene = loadingScenes.scenes.find((scene) => scene.role === role && scene.gender === gender);
+      }
       loadArt();
       arrange();
     },
@@ -256,7 +317,8 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
       if (!problem && revealedProblem) { revealedProblem = false; layer.visible = true; markDirty(); }
     },
     afterRender() {
-      if (!done && !firstCompleteRendered && layer.visible && art.every((sprite) => sprite.visible)) {
+      const artReady = (art[0].visible || sceneFailed) && (art[1].visible || logoFailed);
+      if (!done && !firstCompleteRendered && layer.visible && artReady) {
         firstCompleteRendered = true; shownMs = 0; lastTick = undefined;
       }
     },
@@ -298,8 +360,12 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
       layer.alpha = Math.max(0, 1 - (now - fadeAt) / 300);
       markDirty();
       if (layer.alpha > 0) return;
-      if (!preparedArt) {
-        completedArt = { scene: selectedScene, textures: { ...sceneTextures, logo: art[1].texture } };
+      if (!preparedArt && art[0].visible && art[1].visible) {
+        completedArt = {
+          scene: selectedScene,
+          isHouse: Boolean(selectedScene?.isHouse),
+          textures: { ...sceneTextures, logo: art[1].texture },
+        };
       }
       dispose();
       onComplete?.();

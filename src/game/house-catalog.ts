@@ -245,8 +245,8 @@ export const furnitureCatalog: readonly FurnitureDef[] = Object.freeze([
   item('klDiningFloorArc', 'kitchen', 'kitchenLighting', 1, 1, 'solid', 160n, light(0xffd996, 2.6, 10.5, 2.45, 2)),
   item('klMasonJarLamp', 'kitchen', 'kitchenLighting', 1, 1, 'solid', 100n, light(0xffc26e, 1.3, 6.5, 1.45, 1)),
   item('klMarblePillarLamp', 'kitchen', 'kitchenLighting', 1, 1, 'solid', 180n, light(0xffe6bd, 2.0, 8.5, 1.75, 2)),
-  item('klFlushPanelCeiling', 'kitchen', 'kitchenLighting', 2, 1, 'ceiling', 160n, light(0xf4faff, 4.0, 14, 3.55, 3)),
-  item('klTrackSpotCeiling', 'kitchen', 'kitchenLighting', 2, 1, 'ceiling', 200n, light(0xfff4df, 3.8, 13.5, 3.45, 3)),
+  item('klFlushPanelCeiling', 'kitchen', 'kitchenLighting', 2, 1, 'ceiling', 160n, light(0xf4faff, 22.5, 17.5, 3.55, 3)),
+  item('klTrackSpotCeiling', 'kitchen', 'kitchenLighting', 2, 1, 'ceiling', 200n, light(0xfff4df, 20.5, 16.5, 3.45, 3)),
 
   // bedroom — bedroomBed
   item('bbOakSingle', 'bedroom', 'bedroomBed', 1, 2, 'solid', 120n),
@@ -272,8 +272,8 @@ export const furnitureCatalog: readonly FurnitureDef[] = Object.freeze([
   item('blBrassWallSconce', 'bedroom', 'bedroomLighting', 1, 1, 'wall', 100n, light(0xffca7a, 1.5, 7, 1.85, 1)),
   item('blPaperLanternTall', 'bedroom', 'bedroomLighting', 1, 1, 'solid', 130n, light(0xffca75, 2.1, 9, 2.15, 2)),
   item('blCrystalBedside', 'bedroom', 'bedroomLighting', 1, 1, 'solid', 200n, light(0xffe2ad, 1.6, 7.5, 1.5, 1)),
-  item('blCloudFlushCeiling', 'bedroom', 'bedroomLighting', 2, 2, 'ceiling', 220n, light(0xffe4b8, 3.4, 13.5, 3.5, 3)),
-  item('blStarryRingCeiling', 'bedroom', 'bedroomLighting', 2, 2, 'ceiling', 260n, light(0xffefd2, 3.6, 14.5, 3.5, 3)),
+  item('blCloudFlushCeiling', 'bedroom', 'bedroomLighting', 2, 2, 'ceiling', 220n, light(0xffe4b8, 18.5, 15, 3.5, 3)),
+  item('blStarryRingCeiling', 'bedroom', 'bedroomLighting', 2, 2, 'ceiling', 260n, light(0xffefd2, 20, 16, 3.5, 3)),
 
   // living — livingSofa
   item('lsCreamLoveseat', 'living', 'livingSofa', 2, 1, 'solid', 160n),
@@ -299,8 +299,8 @@ export const furnitureCatalog: readonly FurnitureDef[] = Object.freeze([
   item('llTiffanyStandLamp', 'living', 'livingLighting', 1, 1, 'solid', 220n, light(0xffb95c, 2.2, 9.5, 2.3, 2)),
   item('llLinearWallLight', 'living', 'livingLighting', 2, 1, 'wall', 180n, light(0xffe8c4, 2.2, 9.5, 2.1, 1)),
   item('llTorchereGold', 'living', 'livingLighting', 1, 1, 'solid', 260n, light(0xffdf9e, 3.0, 12, 2.75, 2)),
-  item('llCrystalFlushCeiling', 'living', 'livingLighting', 2, 2, 'ceiling', 360n, light(0xfff2d8, 4.8, 17, 3.35, 3)),
-  item('llMolecularCeiling', 'living', 'livingLighting', 2, 2, 'ceiling', 320n, light(0xffe3b0, 4.4, 16, 3.35, 3)),
+  item('llCrystalFlushCeiling', 'living', 'livingLighting', 2, 2, 'ceiling', 360n, light(0xfff2d8, 27, 20, 3.35, 3)),
+  item('llMolecularCeiling', 'living', 'livingLighting', 2, 2, 'ceiling', 320n, light(0xffe3b0, 25, 19, 3.35, 3)),
 
   // bathroom — bathroomTub
   item('btFreeTub', 'bathroom', 'bathroomTub', 2, 1, 'solid', 200n),
@@ -320,8 +320,8 @@ export const furnitureCatalog: readonly FurnitureDef[] = Object.freeze([
   item('btlTwinBrassSconce', 'bathroom', 'bathroomLighting', 1, 1, 'wall', 150n, light(0xffe7bf, 2.1, 8.5, 2.05, 1)),
   item('btlSpaCandlePillar', 'bathroom', 'bathroomLighting', 1, 1, 'solid', 130n, light(0xffa94d, 1.0, 5.5, 1.15, 0)),
   item('btlWaterproofTower', 'bathroom', 'bathroomLighting', 1, 1, 'solid', 160n, light(0xf4f9ff, 2.2, 9, 2.0, 2)),
-  item('btlHeaterPanelCeiling', 'bathroom', 'bathroomLighting', 2, 1, 'ceiling', 210n, light(0xf0f8ff, 3.6, 12.5, 3.6, 3)),
-  item('btlMistRoundCeiling', 'bathroom', 'bathroomLighting', 1, 1, 'ceiling', 150n, light(0xf6fbff, 3.1, 11.5, 3.6, 3)),
+  item('btlHeaterPanelCeiling', 'bathroom', 'bathroomLighting', 2, 1, 'ceiling', 210n, light(0xf0f8ff, 20, 15.5, 3.6, 3)),
+  item('btlMistRoundCeiling', 'bathroom', 'bathroomLighting', 1, 1, 'ceiling', 150n, light(0xf6fbff, 17.5, 14.5, 3.6, 3)),
 
   // toilet — toiletFixture
   item('tfClassicWhite', 'toilet', 'toiletFixture', 1, 1, 'solid', 100n),
@@ -341,8 +341,8 @@ export const furnitureCatalog: readonly FurnitureDef[] = Object.freeze([
   item('tlWoodBracketLamp', 'toilet', 'toiletLighting', 1, 1, 'wall', 110n, light(0xffefd4, 1.6, 7.5, 1.95, 1)),
   item('tlSlimCornerLamp', 'toilet', 'toiletLighting', 1, 1, 'solid', 120n, light(0xffe3b5, 1.8, 8, 2.1, 1)),
   item('tlFrostedTubeWall', 'toilet', 'toiletLighting', 1, 1, 'wall', 130n, light(0xf5faff, 2.0, 8.5, 2.05, 1)),
-  item('tlMiniDomeCeiling', 'toilet', 'toiletLighting', 1, 1, 'ceiling', 110n, light(0xfffaf0, 2.6, 10, 3.6, 3)),
-  item('tlWoodSquareCeiling', 'toilet', 'toiletLighting', 1, 1, 'ceiling', 130n, light(0xffedd0, 2.8, 10.5, 3.58, 3)),
+  item('tlMiniDomeCeiling', 'toilet', 'toiletLighting', 1, 1, 'ceiling', 110n, light(0xfffaf0, 14.5, 11.5, 3.6, 3)),
+  item('tlWoodSquareCeiling', 'toilet', 'toiletLighting', 1, 1, 'ceiling', 130n, light(0xffedd0, 15.5, 12.5, 3.58, 3)),
 
   // study — studyDesk
   item('sdOakStudy', 'study', 'studyDesk', 2, 1, 'solid', 150n, light(0xfff2d6, 1.2, 5.8, 1.5, 0)),
@@ -362,8 +362,8 @@ export const furnitureCatalog: readonly FurnitureDef[] = Object.freeze([
   item('slReadingColumn', 'study', 'studyLighting', 1, 1, 'solid', 150n, light(0xfff8ea, 2.9, 11.5, 2.55, 2)),
   item('slPictureGalleryLight', 'study', 'studyLighting', 2, 1, 'wall', 160n, light(0xffe9c2, 2.0, 8.5, 2.3, 1)),
   item('slSmartRingFloor', 'study', 'studyLighting', 1, 1, 'solid', 200n, light(0xf8fbff, 3.0, 12, 2.45, 2)),
-  item('slFullSpecCeiling', 'study', 'studyLighting', 2, 1, 'ceiling', 240n, light(0xfffdf8, 4.2, 15, 3.55, 3)),
-  item('slOakFrameCeiling', 'study', 'studyLighting', 2, 2, 'ceiling', 260n, light(0xfff1d8, 3.9, 14.5, 3.55, 3)),
+  item('slFullSpecCeiling', 'study', 'studyLighting', 2, 1, 'ceiling', 240n, light(0xfffdf8, 23.5, 18, 3.55, 3)),
+  item('slOakFrameCeiling', 'study', 'studyLighting', 2, 2, 'ceiling', 260n, light(0xfff1d8, 21.5, 17, 3.55, 3)),
 
   // hobby — hobbyMusicArt
   item('hmUprightPiano', 'hobby', 'hobbyMusicArt', 2, 1, 'solid', 280n),
@@ -389,8 +389,8 @@ export const furnitureCatalog: readonly FurnitureDef[] = Object.freeze([
   item('hlRgbCornerPole', 'hobby', 'hobbyLighting', 1, 1, 'solid', 180n, light(0x4ce2ff, 2.2, 9.5, 2.0, 1)),
   item('hlStageSpotlight', 'hobby', 'hobbyLighting', 1, 1, 'solid', 220n, light(0xfff0c8, 3.1, 12, 2.45, 2)),
   item('hlLavaAmbientLamp', 'hobby', 'hobbyLighting', 1, 1, 'solid', 140n, light(0xff6e38, 1.35, 6.5, 1.45, 1)),
-  item('hlHaloRgbCeiling', 'hobby', 'hobbyLighting', 2, 2, 'ceiling', 280n, light(0xdcebff, 4.1, 15.5, 3.5, 3)),
-  item('hlGeoGridCeiling', 'hobby', 'hobbyLighting', 2, 2, 'ceiling', 300n, light(0xf4f7ff, 4.2, 15.5, 3.5, 3)),
+  item('hlHaloRgbCeiling', 'hobby', 'hobbyLighting', 2, 2, 'ceiling', 280n, light(0xdcebff, 22, 17.5, 3.5, 3)),
+  item('hlGeoGridCeiling', 'hobby', 'hobbyLighting', 2, 2, 'ceiling', 300n, light(0xf4f7ff, 23, 18, 3.5, 3)),
 ]);
 
 export const furnitureById: Readonly<Record<string, FurnitureDef>> = Object.freeze(

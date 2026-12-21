@@ -64,7 +64,7 @@ export function loadingLayout(viewport, { scene: art, failed = false, problem = 
   const faceSource = art?.faceBounds ?? LOADING_FACE_BOUNDS;
   const face = { x: scene.x + faceSource.x * sceneScale, y: scene.y + faceSource.y * sceneScale,
     width: faceSource.width * sceneScale, height: faceSource.height * sceneScale };
-  if (landscape) {
+  if (landscape && !art?.isHouse && art?.faceBounds) {
     // Portrait art in a landscape viewport (until the landscape image arrives) is much taller than
     // the screen: move its crop so the face sits mid-screen and below the logo. Landscape art keeps
     // the centred crop with the face under the top safe inset. Cover scale and image edges stay.

@@ -1,0 +1,23 @@
+Generator: Nano Banana (image-generator), 1 sheet (2x2 grid, 1024x1024)
+Style references: assets/source/ui-icons/raw/harbor-actions.png, assets/source/ui-icons/raw/house-icons-1.png, public/ui-icons/harbor-build.webp
+Art style: warm dark brown closed outer outline (#3B1E08), crisp cel-shaded bevel highlights, playful farm-game glossy 3/4 icon volume, no text, no drop shadow outside silhouette.
+Export command: node scripts/export-harbor-icons.mjs house-map-actions (also included in group: node scripts/export-harbor-icons.mjs house)
+
+== Sheet: assets/source/ui-icons/raw/house-map-actions.png ==
+Original generation file: villa_action_icons_sheet_1797845258875.jpg (1024x1024 RGB JPEG, solid white background, sha256=f65f2fdb5fca208d9cee4ddd1a1879792a2d8e133802ea49e78780e1b33e0152)
+Post-processing:
+- Split top-left and top-right 512x512 quadrants; bottom-left and bottom-right quadrants kept completely transparent (alpha=0).
+- Per-quadrant 4-connected BFS flood-fill from outer borders for near-white low-chroma pixels (r>235 && g>235 && b>235 && max-min<20); stops cleanly at the warm golden doorway glow (y=446..449, b<=223, chroma>=32) without leaking into the doorway interior.
+- Enclosed interior background seeds keyed in the same BFS pass:
+  - Top-left (harbor-house-edit): 4 triangular gaps between the four-way cyan arrow and diagonal pencil at local (145, 300) [233px], (298, 147) [31px], (366, 211) [29px], and (213, 368) [2px, local bounding box 210..217 x 365..370, r>225 && g>210 && b>195 && r-b<40]. Pencil ferrule specular highlights remain isolated and 100% opaque.
+  - Top-right (harbor-house-enter): 1 enclosed gap inside the curved green arrow loop next to the right doorframe at local (423, 249) [9px].
+- 2-ring anti-aliased white-matte un-premultiplication against local weighted deep-interior foreground color (3-ring distance field, smoothstep color stabilization for low-alpha fringe pixels, alpha<=8 cleared to 0), eliminating white halo along both dark brown outlines and the warm golden doorway bottom threshold.
+- alpha>16 bbox trim and uniform Lanczos3 scaling into 82% safe zone (420x420 within each 512x512 cell, >=46px transparent margin):
+  - Top-left: raw bbox [42,44,469,471] -> 420x420 at offset (46, 46), scale 0.9813.
+  - Top-right: raw bbox [89,45,463,466] -> 373x420 at offset (69, 46), scale 0.9953.
+
+Grid mapping (2x2):
+- Top-left (index 0) -> harbor-house-edit: glossy cyan four-way move arrow crossed diagonally by a glossy orange-gold wooden pencil with silver ferrule and pink eraser (edit / relocate / decorate house from map bubble).
+- Top-right (index 1) -> harbor-house-enter: arched wooden doorway slightly ajar with warm golden interior glow and a glossy curved green arrow pointing inward (enter house interior from map bubble).
+- Bottom-left (index 2) -> null (transparent, not exported).
+- Bottom-right (index 3) -> null (transparent, not exported).

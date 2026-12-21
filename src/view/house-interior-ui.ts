@@ -49,6 +49,7 @@ import {
   type FurnitureCardsHandle,
 } from '../harbor/interior/furniture.ts';
 import type { SharedThreeHost } from '../harbor/shared-renderer.ts';
+import houseLoadingScenes from '../content/house-loading-scenes.json' with { type: 'json' };
 import { localeTypography, onLocaleChange, t } from '../i18n/index.ts';
 import { compact } from './numbers.ts';
 
@@ -70,6 +71,13 @@ export type HouseInteriorMountOptions = {
   weatherSession: { readonly rain: number };
   shellIcon?: () => Texture | undefined;
   uiIcon?: (id: string) => Texture | undefined;
+  cachedTexture?: (path: string) => Texture | undefined;
+  loadTexture?: (path: string) => Promise<Texture | undefined>;
+  initialViewport?: {
+    width: number;
+    height: number;
+    inset: { top: number; bottom: number; left: number; right: number };
+  };
   suppressLoadingOverlay?: boolean;
   onFirstFrameReady?: () => void;
 };
@@ -162,6 +170,8 @@ const palette = {
 
 const MIN_TEXT_SCALE = 0.25;
 const DRAG_THRESHOLD = 6;
+const LOADING_ART_WAIT_CAP_MS = 600;
+const LOADING_ART_MIN_HOLD_MS = 500;
 const LOADING_FADE_MS = 280;
 
 const clamp = (value: number, low: number, high: number): number =>
@@ -606,11 +616,17 @@ export function mountHouseInterior(
   let committing = false;
   let forceSceneFrame = true;
 
-  let viewport: LayoutBox = {
-    width: 360,
-    height: 640,
-    inset: { top: 0, bottom: 0, left: 0, right: 0 },
-  };
+  let viewport: LayoutBox = opts.initialViewport
+    ? {
+        width: Math.max(1, opts.initialViewport.width),
+        height: Math.max(1, opts.initialViewport.height),
+        inset: { ...opts.initialViewport.inset },
+      }
+    : {
+        width: 360,
+        height: 640,
+        inset: { top: 0, bottom: 0, left: 0, right: 0 },
+      };
 
   let activeTab: DrawerTabKey = 'kitchen';
 
@@ -621,10 +637,19 @@ export function mountHouseInterior(
 
   // Loading state
   const suppressLoadingOverlay = Boolean(opts.suppressLoadingOverlay);
+  type LoadingOrientation = 'portrait' | 'landscape';
+  const loadingHouseEntry = Object.hasOwn(houseLoadingScenes.houses, opts.kind)
+    ? houseLoadingScenes.houses[opts.kind as keyof typeof houseLoadingScenes.houses]
+    : undefined;
+  const loadingSceneTextures: Partial<Record<LoadingOrientation, Texture>> = {};
+  const loadingScenePending = new Set<LoadingOrientation>();
+  const loadingSceneFailed = new Set<LoadingOrientation>();
   let loadingTargetProgress = 0.08;
   let loadingDisplayedProgress = 0.04;
   let loadingPrepared = false;
   let firstSceneRendered = false;
+  let loadingOverlayStart: number | null = null;
+  let loadingArtShownAt: number | null = null;
   let loadingFadeStart: number | null = null;
   let loadingDone = suppressLoadingOverlay;
   const isInteractive = () =>
@@ -668,26 +693,77 @@ export function mountHouseInterior(
     stopPointerPropagation(loadingLayer);
   }
 
-  // Persistent loading overlay nodes
+  // Persistent loading overlay nodes (fullscreen villa background + bottom HUD card; no game Logo)
   const loadingBg = loadingLayer.addChild(inkGraphics());
+  const loadingSceneSprite = loadingLayer.addChild(new Sprite({ label: 'house-loading-scene', roundPixels: true }));
+  loadingSceneSprite.eventMode = 'none';
+  loadingSceneSprite.visible = false;
+  const loadingSceneMask = loadingLayer.addChild(inkGraphics());
+  loadingSceneSprite.mask = loadingSceneMask;
   const loadingCard = loadingLayer.addChild(inkGraphics());
   const loadingTitle = loadingLayer.addChild(
     new Text({
-      text: t('harbor.' + opts.kind),
+      text: t('house.loadingTitle', { name: t('harbor.' + opts.kind), id: opts.instanceId }),
       style: makeTextStyle(22, palette.loadingAccent, '800', 'center'),
     }),
   );
   loadingTitle.eventMode = 'none';
+  const loadingTrack = loadingLayer.addChild(inkGraphics());
+  const loadingFill = loadingLayer.addChild(inkGraphics());
   const loadingCaption = loadingLayer.addChild(
     new Text({
       text: t('house.loading'),
-      style: makeTextStyle(15, palette.cream, '700', 'center'),
+      style: makeTextStyle(14, palette.cream, '700', 'center'),
     }),
   );
   loadingCaption.eventMode = 'none';
-  const loadingTrack = loadingLayer.addChild(inkGraphics());
-  const loadingFill = loadingLayer.addChild(inkGraphics());
   let loadingBarW = 220;
+
+  const orientationOfViewport = (): LoadingOrientation =>
+    viewport.width >= viewport.height ? 'landscape' : 'portrait';
+
+  function activeLoadingTexture(): Texture | undefined {
+    const current = orientationOfViewport();
+    const curTex = loadingSceneTextures[current];
+    if (curTex && !curTex.destroyed) return curTex;
+    const other: LoadingOrientation = current === 'landscape' ? 'portrait' : 'landscape';
+    const otherTex = loadingSceneTextures[other];
+    return otherTex && !otherTex.destroyed ? otherTex : undefined;
+  }
+
+  function requestLoadingArt(orientation: LoadingOrientation): void {
+    if (suppressLoadingOverlay || loadingDone || disposed || !loadingHouseEntry) return;
+    const existing = loadingSceneTextures[orientation];
+    if (existing && !existing.destroyed) return;
+    if (loadingScenePending.has(orientation) || loadingSceneFailed.has(orientation)) return;
+    const variant = loadingHouseEntry[orientation];
+    const cached = opts.cachedTexture?.(variant.path);
+    if (cached && !cached.destroyed) {
+      loadingSceneTextures[orientation] = cached;
+      layoutLoadingOverlay();
+      opts.markDirty();
+      return;
+    }
+    if (!opts.loadTexture) return;
+    loadingScenePending.add(orientation);
+    void opts.loadTexture(variant.path).then((tex) => {
+      loadingScenePending.delete(orientation);
+      if (disposed || loadingDone) return;
+      if (tex && !tex.destroyed) {
+        loadingSceneTextures[orientation] = tex;
+        layoutLoadingOverlay();
+        opts.markDirty();
+      } else {
+        loadingSceneFailed.add(orientation);
+        opts.markDirty();
+      }
+    }).catch(() => {
+      loadingScenePending.delete(orientation);
+      if (disposed || loadingDone) return;
+      loadingSceneFailed.add(orientation);
+      opts.markDirty();
+    });
+  }
 
   function clearContainer(layer: Container): void {
     const removed = layer.removeChildren();
@@ -1270,7 +1346,7 @@ export function mountHouseInterior(
       loadingLayer.hitArea = null;
       return;
     }
-    const { width, height } = viewport;
+    const { width, height, inset } = viewport;
     loadingLayer.visible = true;
     const blocking = loadingFadeStart === null;
     loadingLayer.eventMode = blocking ? 'static' : 'none';
@@ -1278,28 +1354,51 @@ export function mountHouseInterior(
     loadingLayer.hitArea = blocking ? new Rectangle(0, 0, width, height) : null;
 
     loadingBg.clear().rect(0, 0, width, height).fill(palette.loadingBg);
+    loadingSceneMask.clear().rect(0, 0, width, height).fill(0xffffff);
 
-    const cardW = clamp(width - 40, 240, 340);
-    const cardH = 148;
+    const sceneTex = activeLoadingTexture();
+    if (sceneTex && !sceneTex.destroyed && sceneTex.width > 0 && sceneTex.height > 0) {
+      if (loadingSceneSprite.texture !== sceneTex) {
+        loadingSceneSprite.texture = sceneTex;
+      }
+      const scale = Math.max(width / sceneTex.width, height / sceneTex.height);
+      loadingSceneSprite.scale.set(scale);
+      loadingSceneSprite.position.set(
+        (width - sceneTex.width * scale) / 2,
+        (height - sceneTex.height * scale) / 2,
+      );
+      loadingSceneSprite.visible = true;
+    } else {
+      loadingSceneSprite.visible = false;
+    }
+
+    const cardW = Math.max(200, Math.min(width - 32, 420));
+    const cardH = 122;
+    const bottomMargin = Math.max(18, Math.round(height * 0.035));
     const cardX = Math.round((width - cardW) / 2);
-    const cardY = Math.round((height - cardH) / 2);
+    const cardY = Math.max(inset.top + 12, Math.round(height - inset.bottom - bottomMargin - cardH));
 
     loadingCard.clear();
-    paintPanel(loadingCard, cardX, cardY, cardW, cardH, palette.loadingCard, palette.loadingAccent, 14, 1.5);
+    paintPanel(
+      loadingCard,
+      cardX,
+      cardY,
+      cardW,
+      cardH,
+      { color: palette.loadingBg, alpha: 0.86 },
+      palette.loadingAccent,
+      14,
+      1.5,
+    );
 
-    loadingTitle.text = t('harbor.' + opts.kind);
+    loadingTitle.text = t('house.loadingTitle', { name: t('harbor.' + opts.kind), id: opts.instanceId });
     loadingTitle.style.fontFamily = localeTypography().fontFamily;
     fitSingleLine(loadingTitle, 22, cardW - 32);
-    loadingTitle.position.set(cardX + (cardW - loadingTitle.width) / 2, cardY + 24);
+    loadingTitle.position.set(cardX + (cardW - loadingTitle.width) / 2, cardY + 16);
 
-    loadingCaption.text = t('house.loading');
-    loadingCaption.style.fontFamily = localeTypography().fontFamily;
-    fitSingleLine(loadingCaption, 15, cardW - 32);
-    loadingCaption.position.set(cardX + (cardW - loadingCaption.width) / 2, cardY + 62);
-
-    loadingBarW = cardW - 44;
-    const barX = cardX + 22;
-    const barY = cardY + 102;
+    loadingBarW = Math.max(120, cardW - 44);
+    const barX = cardX + Math.round((cardW - loadingBarW) / 2);
+    const barY = cardY + 58;
     loadingTrack
       .clear()
       .roundRect(barX - 2, barY - 2, loadingBarW + 4, 16, 8)
@@ -1308,6 +1407,11 @@ export function mountHouseInterior(
     loadingFill.clear().roundRect(0, 0, loadingBarW, 12, 6).fill(palette.loadingFill);
     loadingFill.position.set(barX, barY);
     loadingFill.scale.x = clamp(loadingDisplayedProgress, 0.02, 1);
+
+    loadingCaption.text = t('house.loading');
+    loadingCaption.style.fontFamily = localeTypography().fontFamily;
+    fitSingleLine(loadingCaption, 14, cardW - 32);
+    loadingCaption.position.set(cardX + (cardW - loadingCaption.width) / 2, cardY + 86);
   }
 
   // =========================================================================
@@ -2088,6 +2192,9 @@ export function mountHouseInterior(
     surface.hitArea = new Rectangle(0, 0, viewport.width, viewport.height);
     scene.resize(viewport.width, viewport.height);
     forceSceneFrame = true;
+    if (!suppressLoadingOverlay && !loadingDone) {
+      requestLoadingArt(orientationOfViewport());
+    }
     layoutLoadingOverlay();
     rebuildUi();
   }
@@ -2122,6 +2229,10 @@ export function mountHouseInterior(
     let animating = false;
 
     if (!loadingDone) {
+      loadingOverlayStart ??= now;
+      if (loadingSceneSprite.visible && loadingArtShownAt === null) {
+        loadingArtShownAt = now;
+      }
       const target = loadingPrepared ? 1 : loadingTargetProgress;
       if (loadingDisplayedProgress < target) {
         loadingDisplayedProgress = Math.min(target, loadingDisplayedProgress + Math.max(0.03, (target - loadingDisplayedProgress) * 0.25));
@@ -2129,7 +2240,14 @@ export function mountHouseInterior(
         animating = true;
         opts.markDirty();
       }
-      if (loadingPrepared && firstSceneRendered && loadingDisplayedProgress >= 0.99) {
+      const hasArt = loadingSceneSprite.visible;
+      const artPending =
+        !hasArt &&
+        Boolean(loadingHouseEntry && opts.loadTexture) &&
+        loadingScenePending.has(orientationOfViewport()) &&
+        now - loadingOverlayStart < LOADING_ART_WAIT_CAP_MS;
+      const artHoldDone = !hasArt || (loadingArtShownAt !== null && now - loadingArtShownAt >= LOADING_ART_MIN_HOLD_MS);
+      if (loadingPrepared && firstSceneRendered && loadingDisplayedProgress >= 0.99 && !artPending && artHoldDone) {
         if (loadingFadeStart === null) {
           loadingFadeStart = now;
           loadingLayer.eventMode = 'none';
@@ -2214,6 +2332,9 @@ export function mountHouseInterior(
 
   // Initial draw
   lastUiWorldKey = computeUiWorldKey(opts.getWorld(), readInterior());
+  if (!suppressLoadingOverlay) {
+    requestLoadingArt(orientationOfViewport());
+  }
   layoutLoadingOverlay();
   rebuildUi();
 

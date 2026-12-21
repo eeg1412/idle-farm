@@ -3,9 +3,12 @@ import {
   buildHouseShell,
   cellSize,
   createInteriorBrickMaterial,
+  createInteriorLampUniforms,
+  INTERIOR_LAMP_POOL_SIZE,
   worldToCell,
   type ExteriorWallSide,
   type HouseShell,
+  type InteriorLampUniforms,
   type WallMode,
 } from './materials'
 import { furnitureModel } from './furniture'
@@ -86,11 +89,19 @@ type LampCandidate = {
   color: number
   intensity: number
   distance: number
+  decay: number
+  isCeiling: boolean
   priority: number
   distSq: number
+  minX: number
+  minZ: number
+  maxX: number
+  maxZ: number
 }
 
-const LAMP_POOL_SIZE = 14
+const LAMP_POOL_SIZE = INTERIOR_LAMP_POOL_SIZE
+const CEILING_LAMP_DECAY = 1.05
+const ACCENT_LAMP_DECAY = 1.35
 const EXTERIOR_WALL_SIDES: readonly ExteriorWallSide[] = ['north', 'south', 'east', 'west']
 
 const HALF_PI = Math.PI / 2
@@ -727,6 +738,7 @@ export class HouseInteriorScene {
   private readonly hemiLight = new T.HemisphereLight(0xf6fbff, 0xcab69f, 1.15)
   private readonly windowLights: WindowLightSlot[] = []
   private readonly lampPool: T.PointLight[] = []
+  private readonly lampUniforms: InteriorLampUniforms = createInteriorLampUniforms()
   private readonly interiorFurnitureMat: T.MeshStandardMaterial
   private totalActiveLampCount = 0
   private probe: T.WebGLRenderTarget | null = null
@@ -859,7 +871,12 @@ export class HouseInteriorScene {
     this.sunLight.position.set(26, 40, 24)
     this.sunLight.target.position.set(0, 0, 0)
 
-    this.interiorFurnitureMat = createInteriorBrickMaterial(this.layout.width, this.layout.depth, 0.24)
+    this.interiorFurnitureMat = createInteriorBrickMaterial(
+      this.layout.width,
+      this.layout.depth,
+      0.24,
+      this.lampUniforms,
+    )
 
     this.scene.add(this.sunLight, this.sunLight.target, this.hemiLight)
 
@@ -909,7 +926,7 @@ export class HouseInteriorScene {
 
     // Pre-allocate fixed PBR PointLight pool for user-placed lamps (zero runtime shader recompile).
     for (let i = 0; i < LAMP_POOL_SIZE; i++) {
-      const pt = new T.PointLight(0xfff2d6, 0, 10, 1.45)
+      const pt = new T.PointLight(0xfff2d6, 0, 10, ACCENT_LAMP_DECAY)
       pt.name = `interior-lamp-pool-${i}`
       this.lampPool.push(pt)
       this.scene.add(pt)
@@ -1736,7 +1753,7 @@ export class HouseInteriorScene {
       this.shell.dispose()
       this.shell = null
     }
-    const shell = buildHouseShell(this.layout, this.effectiveInterior())
+    const shell = buildHouseShell(this.layout, this.effectiveInterior(), this.lampUniforms)
     this.shell = shell
     this.scene.add(shell.root)
     this.applyCutaway()
@@ -1980,10 +1997,38 @@ export class HouseInteriorScene {
     }
   }
 
+  private roomBoundsForCell(
+    x: number,
+    z: number,
+  ): { minX: number; minZ: number; maxX: number; maxZ: number } {
+    const W = this.layout.width
+    const D = this.layout.depth
+    const cx = clamp(Math.floor(x), 0, W - 1)
+    const cz = clamp(Math.floor(z), 0, D - 1)
+    const room = roomAtCell(this.layout, cx, cz)
+    const extPad = 0.1
+    if (!room) {
+      return { minX: -W - extPad, minZ: -D - extPad, maxX: W + extPad, maxZ: D + extPad }
+    }
+    const rawMinX = room.x * cellSize - W
+    const rawMaxX = (room.x + room.w) * cellSize - W
+    const rawMinZ = room.z * cellSize - D
+    const rawMaxZ = (room.z + room.d) * cellSize - D
+    return {
+      minX: room.x === 0 ? rawMinX - extPad : rawMinX,
+      minZ: room.z === 0 ? rawMinZ - extPad : rawMinZ,
+      maxX: room.x + room.w === W ? rawMaxX + extPad : rawMaxX,
+      maxZ: room.z + room.d === D ? rawMaxZ + extPad : rawMaxZ,
+    }
+  }
+
   private updateLampLights(): void {
     if (!this._lightsOn) {
-      for (const light of this.lampPool) {
-        light.intensity = 0
+      for (let i = 0; i < LAMP_POOL_SIZE; i++) {
+        this.lampPool[i].intensity = 0
+        this.lampUniforms.uLampWorldPos.value[i].set(0, 0, 0, 0)
+        this.lampUniforms.uLampRoomBounds.value[i].set(0, 0, 0, 0)
+        this.lampUniforms.uLampBounce.value[i].set(0, 0, 0, 0)
       }
       this.totalActiveLampCount = 0
       this.applyLampPower(0)
@@ -2006,6 +2051,8 @@ export class HouseInteriorScene {
       }
       const dx = wx - this.cx
       const dz = wz - this.cz
+      const isCeiling = entry.def.layer === 'ceiling'
+      const bounds = this.roomBoundsForCell(entry.placed.x, entry.placed.z)
       candidates.push({
         wx,
         wy: spec.y,
@@ -2013,8 +2060,14 @@ export class HouseInteriorScene {
         color: spec.color,
         intensity: spec.intensity,
         distance: spec.distance,
+        decay: isCeiling ? CEILING_LAMP_DECAY : ACCENT_LAMP_DECAY,
+        isCeiling,
         priority: spec.priority,
         distSq: dx * dx + dz * dz,
+        minX: bounds.minX,
+        minZ: bounds.minZ,
+        maxX: bounds.maxX,
+        maxZ: bounds.maxZ,
       })
     }
 
@@ -2031,6 +2084,8 @@ export class HouseInteriorScene {
         }
         const dx = wx - this.cx
         const dz = wz - this.cz
+        const isCeiling = def.layer === 'ceiling'
+        const bounds = this.roomBoundsForCell(this.editPreview.x, this.editPreview.z)
         candidates.push({
           wx,
           wy: spec.y,
@@ -2038,8 +2093,14 @@ export class HouseInteriorScene {
           color: spec.color,
           intensity: spec.intensity,
           distance: spec.distance,
+          decay: isCeiling ? CEILING_LAMP_DECAY : ACCENT_LAMP_DECAY,
+          isCeiling,
           priority: spec.priority + 100,
           distSq: dx * dx + dz * dz,
+          minX: bounds.minX,
+          minZ: bounds.minZ,
+          maxX: bounds.maxX,
+          maxZ: bounds.maxZ,
         })
       }
     }
@@ -2049,14 +2110,29 @@ export class HouseInteriorScene {
 
     for (let i = 0; i < LAMP_POOL_SIZE; i++) {
       const light = this.lampPool[i]
+      const posUniform = this.lampUniforms.uLampWorldPos.value[i]
+      const boundsUniform = this.lampUniforms.uLampRoomBounds.value[i]
+      const bounceUniform = this.lampUniforms.uLampBounce.value[i]
       if (i < candidates.length) {
         const c = candidates[i]
         light.position.set(c.wx, c.wy, c.wz)
         light.color.setHex(c.color)
         light.intensity = c.intensity
         light.distance = c.distance
+        light.decay = c.decay
+        posUniform.set(c.wx, c.wy, c.wz, 1)
+        boundsUniform.set(c.minX, c.minZ, c.maxX, c.maxZ)
+        if (c.isCeiling) {
+          const bounceStrength = clamp(c.intensity * 0.032, 0.42, 0.88)
+          bounceUniform.set(light.color.r, light.color.g, light.color.b, bounceStrength)
+        } else {
+          bounceUniform.set(0, 0, 0, 0)
+        }
       } else {
         light.intensity = 0
+        posUniform.set(0, 0, 0, 0)
+        boundsUniform.set(0, 0, 0, 0)
+        bounceUniform.set(0, 0, 0, 0)
       }
     }
   }

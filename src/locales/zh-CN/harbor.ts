@@ -367,4 +367,8 @@ export default {
   houseRetrieveBody: '室内家具将全部退回库存，房屋也会收回。是否继续？',
   // 用途：收回房屋居中确认窗主按钮（文字宽 106px，16px 字）｜上限：全角 6／半角 12
   houseRetrieveConfirm: '确认收回',
+  // 用途：大地图点击别墅后屋顶左侧「编辑」气泡标签（气泡文字宽 52px，12px 字）｜上限：全角 4／半角 8
+  houseActionEdit: '编辑',
+  // 用途：大地图点击别墅后屋顶右侧「进入」气泡标签（气泡文字宽 52px，12px 字）｜上限：全角 4／半角 8
+  houseActionEnter: '进入',
 }

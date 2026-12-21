@@ -39,7 +39,7 @@ python3 scripts/export-item-icons.py --check
 
 大地图「产线」按钮使用 [harbor-lines.webp](../public/ui-icons/harbor-lines.webp)，与「建造」共用 34 逻辑像素的前置图标尺寸。取[透明原画](../assets/source/ui-icons/raw/harbor-lines.png)左上格，单独导出用 `node scripts/export-harbor-icons.mjs lines`。见[绘图提示词](../assets/source/ui-icons/harbor-lines-prompt.txt)与[金色底图标对照记录](art-reviews/2026-12-19-harbor-lines.md)。
 
-房屋三维室内场景操作与装修按钮使用 11 张 96×96 透明 WebP 图标（`public/ui-icons/house-{exit,decorate,rotate-left,rotate-right,wall-full,wall-half,wall-low,reset-view,light-on,light-off,apply-all}.webp`，质量 70，Alpha 质量 100），分别由三张 1024×1024 透明 2×2 原图 [house-icons-1.png](../assets/source/ui-icons/raw/house-icons-1.png)、[house-icons-2.png](../assets/source/ui-icons/raw/house-icons-2.png)、[house-icons-3.png](../assets/source/ui-icons/raw/house-icons-3.png) 裁切导出（第三张右下格留空不导出）。整组导出命令为 `node scripts/export-harbor-icons.mjs house`。提示词与归一化参数见[室内图标提示词](../assets/source/ui-icons/house-icons-prompt.txt)，审图记录见[室内界面图标审阅](art-reviews/2026-12-21-house-interior-icons.md)。
+房屋三维室内场景操作与装修按钮使用 11 张 96×96 透明 WebP 图标（`public/ui-icons/house-{exit,decorate,rotate-left,rotate-right,wall-full,wall-half,wall-low,reset-view,light-on,light-off,apply-all}.webp`，质量 70，Alpha 质量 100），分别由三张 1024×1024 透明 2×2 原图 [house-icons-1.png](../assets/source/ui-icons/raw/house-icons-1.png)、[house-icons-2.png](../assets/source/ui-icons/raw/house-icons-2.png)、[house-icons-3.png](../assets/source/ui-icons/raw/house-icons-3.png) 裁切导出（第三张右下格留空不导出）。大地图点击已摆放房屋弹出的操作气泡使用 2 张 96×96 透明 WebP 图标（`public/ui-icons/harbor-house-edit.webp` 编辑与移动、`public/ui-icons/harbor-house-enter.webp` 进入室内，质量 70，Alpha 质量 100），由 1024×1024 透明 2×2 原图 [house-map-actions.png](../assets/source/ui-icons/raw/house-map-actions.png) 的左上格与右上格裁切导出（下排两格留空不导出），单独导出命令为 `node scripts/export-harbor-icons.mjs house-map-actions`，整组导出命令为 `node scripts/export-harbor-icons.mjs house`。提示词与归一化参数分别见[室内图标提示词](../assets/source/ui-icons/house-icons-prompt.txt)与[房屋气泡图标提示词](../assets/source/ui-icons/house-map-actions-prompt.txt)，审图记录见[室内界面图标审阅](art-reviews/2026-12-21-house-interior-icons.md)与[房屋气泡图标与加载背景审阅](art-reviews/2026-12-21-house-bubble-and-loading-art.md)。
 
 大地图选中产线虚影后，底栏删除按钮使用 `public/ui-icons/harbor-delete.webp`，与取消按钮同组加载。图标为 96×96 透明红色像素垃圾桶，桶盖带提手，桶身有三道竖槽。取自透明 2×2 原图 `assets/source/ui-icons/raw/harbor-delete.png` 的左上格，提示词见 `assets/source/ui-icons/harbor-delete-prompt.txt`。单独导出用 `node scripts/export-harbor-icons.mjs delete`，随操作图标整组导出用 `node scripts/export-harbor-icons.mjs actions`。见[原图、发布图与底栏尺寸对照](art-reviews/2026-12-17-harbor-delete.md)。
 
@@ -141,6 +141,21 @@ L02 仓库牛奶使用奶桶图：规范透明 96px PNG 持久保存在 `assets/
 奥林的微笑、高兴、生气和失落全身原画位于 `assets/source/art/managers/orders/redesign-v2/male-{smile,happy,angry,sad}.png`。四表情共用裁切范围，以 nearest 缩至 500×283，顶部透明留 6 像素，发布为 500×289 胸像。`assets/source/art/managers/orders/anchors.json` 的 male 字段与 `src/content/manager-portraits.json` 的 orders.male 保持同一登记。四张全身原图、两张 CG 的提示词、真实生成来源、裁切参数及发布图对应记录在 [source-manifest.json](../assets/source/art/managers/orders/redesign-v2/source-manifest.json)，专用导出入口为 `scripts/export-order-redesign-v2.mjs`。
 
 旧群像与背景两层仅作历史留存，运行开屏不以它们回退。独立场景 CG 须保留真实背景、角色身份参考与场景登记，禁止程序拼立绘或用纯色背景替代。
+
+### 房屋室内进入加载背景
+
+进入三款房屋（`villa`、`villaLuxury`、`villaPalace`）三维室内场景时的加载画面使用 6 张独立场景插画，按视口方向区分竖版与横版：
+
+| 房屋 ID | 方向 | 源图 PNG（原生分辨率） | 发布图 WebP（质量 82） | 发布尺寸 |
+| --- | --- | --- | --- | --- |
+| `villa` | 竖版 | `assets/source/art/loading/houses/villa-portrait.png`（832×1248） | `public/art/loading/houses/villa-portrait.webp` | 1024×1536 |
+| `villa` | 横版 | `assets/source/art/loading/houses/villa-landscape.png`（1344×756） | `public/art/loading/houses/villa-landscape.webp` | 2048×1152 |
+| `villaLuxury` | 竖版 | `assets/source/art/loading/houses/villaLuxury-portrait.png`（832×1248） | `public/art/loading/houses/villaLuxury-portrait.webp` | 1024×1536 |
+| `villaLuxury` | 横版 | `assets/source/art/loading/houses/villaLuxury-landscape.png`（1344×756） | `public/art/loading/houses/villaLuxury-landscape.webp` | 2048×1152 |
+| `villaPalace` | 竖版 | `assets/source/art/loading/houses/villaPalace-portrait.png`（832×1248） | `public/art/loading/houses/villaPalace-portrait.webp` | 1024×1536 |
+| `villaPalace` | 横版 | `assets/source/art/loading/houses/villaPalace-landscape.png`（1344×756） | `public/art/loading/houses/villaPalace-landscape.webp` | 2048×1152 |
+
+发布尺寸与管理员场景开屏一致（竖版 1024×1536、横版 2048×1152，源图纵横比严格为 2:3 与 16:9，缩放无裁切损失）。审图与哈希登记见[房屋气泡图标与加载背景审阅](art-reviews/2026-12-21-house-bubble-and-loading-art.md)。
 
 ### 二维地图素材（已停用）
 

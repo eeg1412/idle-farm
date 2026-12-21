@@ -6,6 +6,7 @@ import {boardOffset} from './plot-grid'
 import {initialPlot} from './initial-plot'
 import {mountProductionFloats} from './production-floats'
 import {mountTavernWarnings} from './tavern-warnings'
+import {mountHouseActions} from './house-actions'
 import {decorationCards} from './decoration-cards'
 import {lineCards} from './line-cards'
 import {isRaining} from './weather'
@@ -27,6 +28,7 @@ const ghostSnapshot=({kind,x,z,turn})=>({kind,x,z,turn})
 const sameGhost=(a,b)=>!!a&&!!b&&a.kind===b.kind&&a.x===b.x&&a.z===b.z&&a.turn===b.turn
 const decorChoice=({variety,stage})=>variety===undefined?{}:stage===undefined?{variety}:{variety,stage}
 const sameQuote=(a,b)=>a.cost===b.cost&&a.stock===b.stock&&(a.target===b.target||sameDecoration(a.target,b.target))
+const sameHouse=(a,b)=>!!a&&!!b&&a.kind===b.kind&&a.x===b.x&&a.z===b.z&&a.turn===b.turn&&a.instanceId===b.instanceId
 // Called only for a free plot. Keep the entrance on the same side when possible.
 function plotTurn({kind,turn},{x,z}){
  if(!isRoadside(kind))return turn
@@ -146,6 +148,35 @@ export function harborFactory(host:SharedThreeHost=getSharedThreeHost()){
   }}
   const surprise=mountEstateSurprise(parent,{...opts.estateSurprise,width:W,height:H,hudBottom,flight:scene.flight,markDirty})
   surprise.setViewport(0,H)
+  const houseActions=mountHouseActions(parent,{width:W,height:H,hudBottom,icon:opts.houseActionIcon})
+  function liveHouse(target,world=getWorld()){
+   if(!target||!isHouseKind(target.kind)||!world?.decorations)return undefined
+   return world.decorations.find(d=>sameHouse(d,target))
+  }
+  function dismissHouseActions(){
+   if(houseActions.dismiss())markDirty()
+  }
+  function showHouseActions(ornament){
+   if(gate()||edit||covered()||opts.inIntro()||(development&&demo)){dismissHouseActions();return}
+   const live=liveHouse(ornament)
+   if(!live){dismissHouseActions();return}
+   let roof=scene.ornamentRoofPoint(live.x,live.z)
+   if(!roof){dismissHouseActions();return}
+   const top=houseActions.topAt(roof.y,scene.zoom)
+   if(top<hudBottom+4){
+    scene.pan(0,hudBottom+8-top)
+    roof=scene.ornamentRoofPoint(live.x,live.z)
+    if(!roof){dismissHouseActions();return}
+   }
+   if(houseActions.open(live,roof,scene.zoom))markDirty()
+  }
+  function syncHouseActions(world){
+   if(!houseActions.visible)return false
+   if(edit||covered()||opts.inIntro()||(development&&demo))return houseActions.dismiss()
+   const live=liveHouse(houseActions.selected,world)
+   if(!live)return houseActions.dismiss()
+   return houseActions.update(scene.ornamentRoofPoint(live.x,live.z),scene.zoom)
+  }
 
   // Quote the actual plot after automatic selection or a tap, including any
   // decoration hidden under a line ghost. Keep the target independent of world.
@@ -191,6 +222,7 @@ export function harborFactory(host:SharedThreeHost=getSharedThreeHost()){
    }
    const next=atPlot(w,{...request,...(origin&&decorChoice(origin))},dest)
    if(!next)return
+   houseActions.dismiss()
    edit=next
    position()
    scene.place(edit)
@@ -206,6 +238,7 @@ export function harborFactory(host:SharedThreeHost=getSharedThreeHost()){
   function selectGhost(ghost){
    scene.sync(getWorld())
    if(!sameGhost(scene.ghostAt(ghost),ghost))return
+   houseActions.dismiss()
    edit={...ghostSnapshot(ghost),index:-2,ghostSelection:true}
    position();scene.place(edit);markDirty();opts.refresh()
   }
@@ -323,6 +356,28 @@ export function harborFactory(host:SharedThreeHost=getSharedThreeHost()){
    if(gate()||(development&&demo))return
    // A move in progress stays as it is while a page or dialog is open.
    if(edit&&covered())return
+   if(!edit&&houseActions.visible){
+    const action=y>=hudBottom?houseActions.hit(x,y):null
+    if(action){
+     const target=houseActions.selected
+     dismissHouseActions()
+     const live=liveHouse(target)
+     if(!live)return
+     if(action==='edit')takeOver(()=>startMove(live.kind,-1,{x:live.x,z:live.z},0n,{...live}))
+     else takeOver(()=>opts.openHouse?.(live))
+     return
+    }
+    if(y<hudBottom){dismissHouseActions();return}
+    const pick:any=scene.pick(x,y)
+    const ornament=pick.type==='empty'?scene.ornamentAt(pick.plot):undefined
+    if(!held&&ornament&&isHouseKind(ornament.kind)){
+     if(sameHouse(ornament,houseActions.selected))dismissHouseActions()
+     else showHouseActions(ornament)
+     return
+    }
+    dismissHouseActions()
+    return
+   }
    const bubble=y>=hudBottom&&wishes.bubbleAt(x,y)
    if(!edit&&bubble){takeOver(()=>opts.onManagerTap(bubble));return}
    if(y<hudBottom)return
@@ -361,7 +416,7 @@ export function harborFactory(host:SharedThreeHost=getSharedThreeHost()){
     const ornament=scene.ornamentAt(pick.plot)
     if(!ornament){takeOver(()=>opts.openPlot(pick.plot));return}
     if(isHouseKind(ornament.kind)){
-     if(!held)takeOver(()=>opts.openHouse?.(ornament))
+     if(!held)takeOver(()=>showHouseActions(ornament))
      return
     }
     takeOver(()=>startMove(ornament.kind,-1,pick.plot,0n,{...ornament}))
@@ -383,15 +438,15 @@ export function harborFactory(host:SharedThreeHost=getSharedThreeHost()){
    const pos=coords(e)
    pointers.set(e.pointerId,{start:pos,at:pos,down:e.timeStamp});surface.cursor='grabbing'
    if(pointers.size>1){skip=true;stopTimer();return}
-   if(!edit&&pos.y>hudBottom&&!(development&&demo)&&!warnings.hit(pos.x,pos.y))longPress=setTimeout(()=>{
+   if(!edit&&pos.y>hudBottom&&!(development&&demo)&&!warnings.hit(pos.x,pos.y)&&!houseActions.hit(pos.x,pos.y))longPress=setTimeout(()=>{
     if(gate()||edit||skip||!pointers.has(e.pointerId))return
     const hit:any=scene.pick(pos.x,pos.y)
     // A long press moves a line or a decoration alike.
-    if(hit.type==='line'){skip=true;const {kind,index}=hit.p;takeOver(()=>startMove(kind,index))}
+    if(hit.type==='line'){skip=true;dismissHouseActions();const {kind,index}=hit.p;takeOver(()=>startMove(kind,index))}
     else if(hit.type==='ghost')skip=true
     else if(hit.type==='empty'){
      const ornament=scene.ornamentAt(hit.plot)
-     if(ornament){skip=true;takeOver(()=>startMove(ornament.kind,-1,hit.plot,0n,{...ornament}))}
+     if(ornament){skip=true;dismissHouseActions();takeOver(()=>startMove(ornament.kind,-1,hit.plot,0n,{...ornament}))}
     }
    },longPressMs)
   })
@@ -431,7 +486,7 @@ export function harborFactory(host:SharedThreeHost=getSharedThreeHost()){
    if(development&&(previewSite||demo)&&e.key==='Escape')return
    const keys={a:()=>scene.pan(50,0),d:()=>scene.pan(-50,0),w:()=>scene.pan(0,50),s:()=>scene.pan(0,-50),
     home:()=>scene.home(),'+':()=>scene.magnify(1.24),'=':()=>scene.magnify(1.24),'-':()=>scene.magnify(1/1.24),
-    ...(edit?{r:rotate,escape:cancel}:{})}
+    ...(edit?{r:rotate,escape:cancel}:houseActions.visible?{escape:dismissHouseActions}:{})}
    const key=e.key.toLowerCase()
    if(Object.hasOwn(keys,key)){
     e.preventDefault();e.stopImmediatePropagation()
@@ -443,19 +498,23 @@ export function harborFactory(host:SharedThreeHost=getSharedThreeHost()){
   function pause(){stopTimer();pointers.clear();surprise.pause();outputs.clear()}
   function suspend(){
    if(development&&demo){demo.play(null);demo=undefined}
+   houseActions.dismiss()
    active=false;if(!inInterior)host.hideCanvas();pause();cards.clear();if(edit){edit=null;scene.place(null)}
   }
   parent.on('destroyed',()=>{suspend();window.removeEventListener('keydown',keyboard,true)})
   let projection=-1,signalLayout=-1,lastEdit
   function position(){
    for(const pin of pins)pin.position()
-   if(edit)warnings.update()
+   if(edit){warnings.update();houseActions.dismiss()}
    projection=scene.projection;signalLayout=scene.signalLayout;lastEdit=edit
   }
   function update(now,enabled,live){
    active=true
    const world=getWorld()
-   if(!world||(!live&&lastFrame))return outputs.clear()
+   if(!world||(!live&&lastFrame)){
+    if(!world)houseActions.dismiss()
+    return outputs.clear()
+   }
    scene.sync(world)
    // An expansion can restore the selected plot while another drawer is open.
    if(edit?.ghostSelection&&!committing&&!sameGhost(scene.ghostAt(edit),edit))cancel()
@@ -463,14 +522,18 @@ export function harborFactory(host:SharedThreeHost=getSharedThreeHost()){
    const clock=opts.clock(now)
    const rendered=scene.frame(now,clock,opts.estateClock,opts.weatherSession.rain,!lastFrame)
    const produced=enabled&&!edit&&!opts.inIntro()&&!(development&&demo)?outputs.update(now,world):outputs.clear()
-   if(!rendered)return balloon||produced
+   if(!rendered){
+    const houseAction=syncHouseActions(world)
+    return balloon||produced||houseAction
+   }
    const previews=cards.update(world,clock)
    const moved=!lastFrame||projection!==scene.projection||signalLayout!==scene.signalLayout||lastEdit!==edit
    lastFrame=now
    if(moved)position()
    const warning=warnings.update(edit||opts.inIntro()||(development&&demo)?undefined:scene.tavernWarnings(),scene.zoom)
    const bubble=wishes.update(now,roaming)
-   return moved||warning||bubble||balloon||produced||previews
+   const houseAction=syncHouseActions(world)
+   return moved||warning||bubble||balloon||produced||previews||houseAction
   }
   // The final action redraw can already show the purchased line on this plot. Keep the
   // in-flight edit through that redraw so submit can finish and open the new line once.
@@ -489,7 +552,7 @@ export function harborFactory(host:SharedThreeHost=getSharedThreeHost()){
    focus(id){const b=scene.buildings.find(b=>b.id===id);if(b){scene.focus(b.x,b.z);markDirty()}},
    height:H,openingReady:true,update,suspend,pauseAnimations:pause,
    get renderer(){return host.renderer},
-   suspendForInterior(){inInterior=true;active=false;pause();scene.suspendForInterior()},
+   suspendForInterior(){inInterior=true;active=false;houseActions.dismiss();pause();scene.suspendForInterior()},
    resumeFromInterior(){inInterior=false;active=true;scene.resumeFromInterior();markDirty()},
    prepareBuildings(){scene.flag=true;position()},
    setPresentation(next){presentation=next;scene.flag=true;position()},
@@ -497,6 +560,7 @@ export function harborFactory(host:SharedThreeHost=getSharedThreeHost()){
     setInspectionPreview(site:string|null){
      if(site!==null){
       if(edit||!active)return 'unavailable'
+      houseActions.dismiss()
       stopTimer()
       scene.sync(getWorld())
       demo??=inspectionDemo(scene)

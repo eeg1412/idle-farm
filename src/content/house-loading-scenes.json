@@ -1,0 +1,17 @@
+{
+  "version": "house-loading-v1",
+  "houses": {
+    "villa": {
+      "portrait": { "path": "art/loading/houses/villa-portrait.webp", "width": 1024, "height": 1536 },
+      "landscape": { "path": "art/loading/houses/villa-landscape.webp", "width": 2048, "height": 1152 }
+    },
+    "villaLuxury": {
+      "portrait": { "path": "art/loading/houses/villaLuxury-portrait.webp", "width": 1024, "height": 1536 },
+      "landscape": { "path": "art/loading/houses/villaLuxury-landscape.webp", "width": 2048, "height": 1152 }
+    },
+    "villaPalace": {
+      "portrait": { "path": "art/loading/houses/villaPalace-portrait.webp", "width": 1024, "height": 1536 },
+      "landscape": { "path": "art/loading/houses/villaPalace-landscape.webp", "width": 2048, "height": 1152 }
+    }
+  }
+}

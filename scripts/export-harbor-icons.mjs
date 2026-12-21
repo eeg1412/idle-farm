@@ -36,6 +36,10 @@ const sheets = [
     'house-light-on', 'house-light-off',
     'house-apply-all', null,
   ], 'house', 'house-icons-3.png'],
+  ['house-map-actions', 2, [
+    'harbor-house-edit', 'harbor-house-enter',
+    null, null,
+  ], 'house', 'house-map-actions.png'],
 ];
 
 const target = process.argv[2];

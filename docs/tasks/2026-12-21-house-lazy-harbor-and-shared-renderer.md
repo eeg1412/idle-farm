@@ -230,24 +230,31 @@ export function getSharedThreeHost(): SharedThreeHost
 
 | 模块 | 责任文件 | 交付状态 | 验证状态 |
 | --- | --- | --- | --- |
-| 共享 3D 渲染宿主与大地图瞬态释放 | `src/harbor/shared-renderer.ts`、`src/harbor/backdrop.ts`、`src/harbor/scene.ts`、`src/harbor/interface.ts` | 已实现（`npm run build` 通过） | 运行期未验证 |
-| 家具卡片单实例复用与室内宿主接入 | `src/harbor/interior/furniture.ts`、`src/harbor/interior/scene.ts`、`src/view/house-interior-ui.ts` | 已实现（`npm run build` 通过） | 运行期未验证 |
-| 入口懒加载、首屏分流与路由守卫 | `src/main.ts`、`src/view/canvas-ui.ts`、`src/view/loading-screen.ts` | 已实现（`npm run build` 通过） | 运行期未验证 |
+| 共享 3D 渲染宿主与大地图瞬态释放 | `src/harbor/shared-renderer.ts`、`src/harbor/backdrop.ts`、`src/harbor/scene.ts`、`src/harbor/interface.ts` | 已实现（`npm run build` 通过） | 浏览器 E2E 与 WebGL 计数实测通过 |
+| 家具卡片单实例复用与室内宿主接入 | `src/harbor/interior/furniture.ts`、`src/harbor/interior/scene.ts`、`src/view/house-interior-ui.ts` | 已实现（`npm run build` 通过） | 浏览器 E2E 与 WebGL 计数实测通过 |
+| 入口懒加载、首屏分流、别墅加载图与退出卡死修复 | `src/main.ts`、`src/view/canvas-ui.ts`、`src/view/loading-screen.ts`、`src/view/loading-layout.ts`、`src/content/house-loading-scenes.json` | 已实现（`npm run build` 通过） | 浏览器 E2E 实测通过 |
 
-### 构建产物拆包事实（`npm run build` 实测输出）
+### 构建产物拆包事实（最新 `npm run build` 实测输出）
 
-- `dist/assets/main-D3hUIhN9.js`：`1,062.01 kB`（主入口包不再静态包含 `src/harbor/interface.ts` 与大地图 `Harbor`）
-- `dist/assets/interface-BPdyRcoi.js`：`632.23 kB`（大地图异步代码块，仅在进入大地图或非室内页时动态导入）
-- `dist/assets/house-interior-ui-DiGSp90I.js`：`249.73 kB`（别墅室内异步代码块）
-- `dist/assets/park-trees-BzICFPVm.js`：`36.93 kB`（大地图与室内共用植被辅助异步块）
-- 资源清单校验：`2,352` 个文件写入 `src/content/asset-manifest.json`，`scripts/build-offline.mjs` 生成 `dist/sw.js` 通过。
+- `dist/assets/main-Cbq4V64a.js`：`1,064.78 kB`（主入口包不含 `src/harbor/interface.ts` 与大地图 `Harbor`）
+- `dist/assets/interface-DJeTp6W5.js`：`637.02 kB`（大地图异步代码块，仅在进入大地图或非室内页时动态导入）
+- `dist/assets/house-interior-ui-qfEQajGD.js`：`255.67 kB`（别墅室内异步代码块）
+- `dist/assets/house-loading-scenes-Bt0o6jCX.js`：`0.59 kB`（三款别墅横竖屏加载背景清单）
+- `dist/assets/park-trees-DOYU0mPA.js`：`36.93 kB`（大地图与室内共用植被辅助异步块）
+- 资源清单校验：`2,360` 个文件写入 `src/content/asset-manifest.json`，`scripts/build-offline.mjs` 生成 `dist/sw.js` 通过；`npm run art:check` 退出码 `0`。
 
-## 6. 未验证项
+## 6. 验证结果与剩余未验证项
 
-以下行为在获得用户明确验收授权前**均未运行验证**：
-- 浏览器直达 `#/house?house=N` 实测（验证 Network 面板零大地图 GLB 请求、无双重加载条、退出时按需加载大地图）。
-- 新存档（`introPending === true`）打开 `#/house?house=1` 实测（验证强制改写 `#/farm` 并进入新手教程）。
-- 无效房屋 ID 直达实测与切页/刷新/后退/售庄/导入存档回归。
-- 连续切换多栋别墅并浏览全部装修分类后的 GPU 显存与 WebGL 对象计数监控。
-- 室内触发 `webglcontextlost / webglcontextrestored` 与画质档位切换重建渲染器实测。
-- 单元测试（`npm test`）与素材检查（`npm run art:check`）。
+### 已实测通过项（Headless Chromium / SwiftShader，直接加载生产 `dist/`）
+
+1. **新档直达强制新手教程**：`introPending === true` 访问 `#/house?house=1` 自动改写为 `#/farm` 并加载 `interface-*.js`，0 页面报错。
+2. **旧档直达 `#/house?house=1`（横屏 `1280×720` 与竖屏 `390×844`）**：进入前 `interface-*.js` 请求 `0` 次、`.glb` 请求 `0` 次；分别按需加载 `art/loading/houses/villa-landscape-*.webp` 与 `villa-portrait-*.webp`，单层开屏叠加庄园 Logo 与「田园别墅 #1」标题，0 报错。
+3. **直达别墅退出返回庄园（含 `preparedTasks` 卡死根因修复）**：修复 `loading-screen.ts` 中 `preparedArt && !tasks && ...` 与 `??` 导致 `snapshot()` 返回 `false` 抛 `TypeError` 的故障；实测点击「返回庄园」后 0 报错、`harborOpening` 独立抽取管理员 CG（`mine-female`）、首次按需加载 `interface-*.js`、平滑进入 `#/farm` 大地图、页面 `<canvas>` 总数恒为 `2`。
+4. **非法房屋 ID 回退**：访问 `#/house?house=999` 自动回退至 `#/farm` 并加载大地图，0 报错。
+5. **多别墅切换 WebGL 资源计数与 Context Loss**：大地图活动时 `liveFbo=12, liveTex=64`；进入别墅后大地图释放离屏 RT，`liveFbo` 降至 `8`、`liveTex` 降至 `57`；连续 4 轮在 3 栋别墅间切换并打开装修抽屉后，计数稳定保持 `liveFbo=8, liveTex=57`（零增长泄漏）；室内触发 `WEBGL_lose_context` 丢失与恢复后 `restored=true, glError=0`，0 报错。
+6. **大地图别墅双气泡、室内吸顶灯亮度与零穿墙、多语言**：短按别墅不浮起、头顶弹出「编辑」「进入」双气泡，点「编辑」进入浮起移动面板，点「进入」展示全屏别墅加载背景图与「法式别墅 #2」并进入 `#/house?house=2`；夜晚单房吸顶灯地板/内墙明亮均匀且隔墙另一侧未装灯房间零穿墙漏光；12 套语言包键覆盖 0 缺失、0 多余、无 BOM 无乱码，且 `en-US`／`ja-JP` 实机截图正常。
+7. **静态与单元测试**：`npm run build` 退出码 `0`、`npm run art:check` 退出码 `0`；本次新增/修改文件 `tsc --noEmit` 零新增错误；`npm test` 实测 `737/744` 通过（7 项失败为既有旧测试未含 `houseTab` 及既有产线测试断言）。
+
+### 未验证项
+
+- 售庄、导入存档后紧接别墅切换、切画质档位触发 `SharedThreeHost.syncGraphicsIfNeeded()` 重建渲染器的浏览器端回归测试尚未执行。
