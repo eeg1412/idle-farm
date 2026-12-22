@@ -17,7 +17,7 @@ test('development tools unlock every item and complete every technology without 
   assert.equal(grantDevelopmentTools(world), true);
 
   assert.equal(world.coins, existingCoins + 1_000_000_000_000n);
-  assert.equal(world.decorationShells, existingShells + 1_000_000n);
+  assert.equal(world.decorationShells, existingShells + 10_000_000n);
   assert.deepEqual(new Set(world.unlocked), new Set(Object.keys(catalog.items)));
   assert.equal(world.unlocked.length, new Set(world.unlocked).size);
   for (const id of Object.keys(catalog.research)) assert.equal(researchOffer(world, id), null);
@@ -72,7 +72,7 @@ test('development tools preserve production batches, quality, inventory and reco
       assert.ok(added.every(({ level, batch, recipe }) => level === '1' && batch === null && recipe === null));
     }
   }
-  assert.deepEqual(afterBusiness, { ...beforeBusiness, decorationShells: beforeBusiness.decorationShells + 1_000_000n });
+  assert.deepEqual(afterBusiness, { ...beforeBusiness, decorationShells: beforeBusiness.decorationShells + 10_000_000n });
 });
 
 test('repeated development grants add coins and shells again while leaving completed unlocks and business state unchanged', () => {
@@ -84,7 +84,7 @@ test('repeated development grants add coins and shells again while leaving compl
   const existing = structuredClone(world.stations);
   grantDevelopmentTools(world);
   assert.equal(world.capsules, 144_000n);
-  assert.equal(world.decorationShells, 1_000_000n);
+  assert.equal(world.decorationShells, 10_000_000n);
   assert.deepEqual(world.stations.I.slice(0, 16), existing.I);
   assert.deepEqual(world.stations.P.slice(0, 2), existing.P);
   assert.deepEqual(world.stations.I.slice(16).map(({ order }) => order), Array.from({ length: 85 }, (_, i) => i + 18));
@@ -95,5 +95,5 @@ test('repeated development grants add coins and shells again while leaving compl
 
   assert.equal(grantDevelopmentTools(world), true);
 
-  assert.deepEqual(world, { ...firstGrant, coins: firstGrant.coins + 1_000_000_000_000n, decorationShells: 2_000_000n });
+  assert.deepEqual(world, { ...firstGrant, coins: firstGrant.coins + 1_000_000_000_000n, decorationShells: 20_000_000n });
 });

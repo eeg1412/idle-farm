@@ -12,7 +12,7 @@ export function grantDevelopmentTools(world) {
     appendLines(world, kind, world.tech[key] - (previous[key] ?? 0));
   }
   world.coins += coinGrant;
-  world.decorationShells += 1_000_000n;
+  world.decorationShells += 10_000_000n;
   // Development grant: a fixed stock of 144,000 capsules (holdings have no cap).
   world.capsules = 144_000n;
   return true;

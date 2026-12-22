@@ -358,3 +358,75 @@ test('construction passive persists across sellFarm and is invariant to switchin
   assert.equal(switchManagerAppearance(world, 'construction'), 'female');
   assert.deepEqual(snapshotQuotes(world), beforeSwitch);
 });
+
+test('house purchase scaling doubles per owned copy before applying construction passive discount', () => {
+  const houseTiers = [
+    ['villa', 50000n],
+    ['villaLuxury', 100000n],
+    ['villaPalace', 200000n],
+  ];
+
+  // Verify scaled prices with construction discount across all 3 house kinds, owned counts 0..2, and affinity levels.
+  for (const [kind, base] of houseTiers) {
+    for (const owned of [0n, 1n, 2n]) {
+      const scaled = base * (1n << owned);
+      for (const affinityLevel of [0, 1, 7, 10, 15]) {
+        const world = newWorld(0);
+        if (owned > 0n) world.decorationOwned[kind] = owned;
+        setConstructionLevel(world, affinityLevel);
+        assert.equal(decorationPrices[kind], base);
+        const expected = expectedPercentDiscount(scaled, affinityLevel);
+        assert.equal(decorationUnitPrice(world, kind), expected, `${kind} owned=${owned} aff=${affinityLevel}`);
+        assert.deepEqual(
+          decorationQuote(world, kind, null, { [kind]: owned }),
+          { stock: 0n, cost: expected },
+          `${kind} owned=${owned} aff=${affinityLevel}`,
+        );
+      }
+    }
+  }
+
+  // End-to-end placement charges scaled discounted shells, rejects stale undiscounted/prior-tier quotes,
+  // and keeps retrieving/re-placing from stock free.
+  const world = newWorld(0);
+  const [p1, p2, p3] = freePlots(world, 3);
+  setConstructionLevel(world, 7);
+
+  const firstCost = 46500n; // 50000n * 93 / 100
+  world.decorationShells = 50000n;
+  const beforeStale1 = structuredClone(world);
+  assert.equal(placeDecor(world, 'villa', p1, 50000n), false);
+  assert.deepEqual(world, beforeStale1);
+  assert.equal(placeDecor(world, 'villa', p1, firstCost), true);
+  assert.equal(world.decorationShells, 3500n);
+  assert.equal(world.decorationOwned.villa, 1n);
+
+  const secondCost = 93000n; // 100000n * 93 / 100
+  world.decorationShells = 100000n;
+  const beforeStale2 = structuredClone(world);
+  assert.equal(placeDecor(world, 'villa', p2, firstCost), false);
+  assert.equal(placeDecor(world, 'villa', p2, 100000n), false);
+  assert.deepEqual(world, beforeStale2);
+  assert.equal(placeDecor(world, 'villa', p2, secondCost), true);
+  assert.equal(world.decorationShells, 7000n);
+  assert.equal(world.decorationOwned.villa, 2n);
+
+  // Level 15 caps at level 10 (10% discount) on the 3rd copy (x4 base = 200000n -> 180000n).
+  setConstructionLevel(world, 15);
+  const thirdCost = 180000n;
+  world.decorationShells = 200000n;
+  const beforeStale3 = structuredClone(world);
+  assert.equal(placeDecor(world, 'villa', p3, 200000n), false);
+  assert.deepEqual(world, beforeStale3);
+  assert.equal(placeDecor(world, 'villa', p3, thirdCost), true);
+  assert.equal(world.decorationShells, 20000n);
+  assert.equal(world.decorationOwned.villa, 3n);
+
+  // Retrieving and placing back from stock remains free while unit price stays scaled & discounted.
+  const firstPlaced = world.decorations.find((d) => d.x === p1.x && d.z === p1.z);
+  assert.equal(placeDecor(world, null, p1, 0n, firstPlaced), true);
+  assert.equal(decorationUnitPrice(world, 'villa'), 360000n);
+  assert.deepEqual(decorationQuote(world, 'villa'), { stock: 1n, cost: 0n });
+  assert.equal(placeDecor(world, 'villa', p1, 0n), true);
+  assert.equal(world.decorationShells, 20000n);
+});

@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { techOffer, upgradeTech } from '../src/game/advancement.ts';
 import { cropDecorations } from '../src/game/crop-decorations.ts';
-import { decorationPrices, decorationQuote } from '../src/game/decoration-economy.ts';
-import { decorationGroups, decorationKinds, placeBrick, placeDecoration, plots } from '../src/game/harbor.ts';
+import { decorationPrices, decorationQuote, decorationUnitPrice } from '../src/game/decoration-economy.ts';
+import { decorationGroups, decorationKinds, layoutOf, placeBrick, placeDecoration, plots } from '../src/game/harbor.ts';
 import { buyFacility, facilityOffer, farmSaleOffer, newWorld, sellFarm } from '../src/game/world.ts';
 import { decodeWorldRecord, encodeWorldRecord } from '../src/platform/world-save.ts';
 
@@ -21,9 +21,13 @@ test('all decorations charge their own price for the first additional piece', ()
     [500n, 'trellis waterLilies roseArch pergola gazebo well pond bridge rockery statue waterwheel sundial birdbath zenGarden stonePagoda anchor bellTower sailboat'],
     [800n, 'fountain windmill lighthouse cascade'],
     [1000n, 'parking tavern farmField farmPond farmRanch'],
+    [50000n, 'villa'],
+    [100000n, 'villaLuxury'],
+    [200000n, 'villaPalace'],
   ];
   const entries = tiers.flatMap(([price, names]) => names.split(' ').map(kind => [kind, price]));
-  assert.equal(entries.length, 86);
+  // 86 regular decorations + 3 houses.
+  assert.equal(entries.length, 89);
   const trees = 'C05 C08 C09 C11 C12 C23 C24 C25 C26 C27 C28 C29 C30 C31 C32 C43 C44 C45 C46 C49 C67 C68 C83 C87'.split(' ');
   const beds = 'C53 C62 C64 C65 C77 C85 C86'.split(' ');
   assert.equal(cropDecorations.size, trees.length + beds.length);
@@ -265,5 +269,75 @@ test('legacy saves count every placed copy before returning covered pieces to st
   }
   for (const decorationShells of [0, '-1', '1.2', null]) {
     assert.throws(() => decodeWorldRecord({ ...saved, decorationShells }), { code: 'corrupt-transfer' });
+  }
+});
+
+test('house prices double per owned copy, stay free from stock without resetting, survive sellFarm, and cap at 3 placed', () => {
+  const houseTiers = [
+    ['villa', 50000n],
+    ['villaLuxury', 100000n],
+    ['villaPalace', 200000n],
+  ];
+  // Minimal world without decorationOwned still resolves base price safely.
+  assert.equal(decorationUnitPrice({}, 'villa'), 50000n);
+  assert.equal(decorationUnitPrice({ decorationOwned: {} }, 'villaLuxury'), 100000n);
+
+  for (const [kind, base] of houseTiers) {
+    const world = newWorld(0);
+    world.legacyGuideCompleted = true;
+    const taken = new Set([...layoutOf(world), ...world.decorations].map(({ x, z }) => `${x},${z}`));
+    const [p1, p2, p3, p4] = plots.filter(({ x, z }) => !taken.has(`${x},${z}`)).slice(0, 4);
+
+    // 1st house: x1 base.
+    assert.equal(decorationUnitPrice(world, kind), base);
+    assert.deepEqual(decorationQuote(world, kind), { stock: 0n, cost: base });
+    world.decorationShells = base + 17n;
+    assert.ok(place(world, kind, p1, base));
+    assert.equal(world.decorationShells, 17n);
+    assert.equal(world.decorationOwned[kind], 1n);
+
+    // Retrieving returns to stock for 0n without resetting x2 pricing; re-placing from stock is free.
+    const firstPlaced = world.decorations.at(-1);
+    assert.ok(place(world, null, p1, 0n, firstPlaced));
+    assert.equal(world.decorationOwned[kind], 1n);
+    assert.equal(decorationUnitPrice(world, kind), base * 2n);
+    assert.deepEqual(decorationQuote(world, kind), { stock: 1n, cost: 0n });
+    assert.ok(place(world, kind, p1, 0n));
+    assert.equal(world.decorationShells, 17n);
+    assert.equal(world.decorationOwned[kind], 1n);
+
+    // Other house kinds remain at x1 base.
+    for (const [other, otherBase] of houseTiers) {
+      if (other !== kind) assert.equal(decorationUnitPrice(world, other), otherBase);
+    }
+
+    // 2nd house: x2 base; stale x1 quote is rejected.
+    assert.deepEqual(decorationQuote(world, kind), { stock: 0n, cost: base * 2n });
+    world.decorationShells = base * 2n + 17n;
+    const beforeStale = structuredClone(world);
+    assert.equal(place(world, kind, p2, base), false);
+    assert.deepEqual(world, beforeStale);
+    assert.ok(place(world, kind, p2, base * 2n));
+    assert.equal(world.decorationShells, 17n);
+    assert.equal(world.decorationOwned[kind], 2n);
+
+    // Farm sale and reload preserve ownership and x4 pricing for the 3rd house.
+    assert.ok(sellFarm(world, farmSaleOffer(world)));
+    const sold = reload(world);
+    assert.equal(sold.decorationOwned[kind], 2n);
+    assert.equal(decorationUnitPrice(sold, kind), base * 4n);
+    assert.deepEqual(decorationQuote(sold, kind), { stock: 0n, cost: base * 4n });
+
+    // 3rd house: x4 base.
+    sold.decorationShells = base * 4n + base * 8n;
+    assert.ok(place(sold, kind, p3, base * 4n));
+    assert.equal(sold.decorationShells, base * 8n);
+    assert.equal(sold.decorationOwned[kind], 3n);
+
+    // 4th house: rejected by the per-kind limit of 3 placed houses.
+    const atLimit = structuredClone(sold);
+    assert.equal(decorationUnitPrice(sold, kind), base * 8n);
+    assert.equal(place(sold, kind, p4, base * 8n), false);
+    assert.deepEqual(sold, atLimit);
   }
 });

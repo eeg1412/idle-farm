@@ -54,9 +54,9 @@
 
 ### 逐款单价
 
-共 117 款，含下表的 86 款常规装饰与 31 款[作物装饰](#作物装饰)。ID 与原价对应 [`decorationPrices`](../../src/game/decoration-economy.ts)，原价表保持不变。无库存且非原格同款复用时，按建造管理员有效好感等级 `L`（0–10，取自 `managerPassiveLevel(world, 'construction')`）折算实际购买单价：`max(1, ceilDiv(原价 × (100 − L), 100))`（每级减 1%、满级减 10%，向上取整、保底 1 贝）；以 150 贝档为例，0→10 级依次为 150／149／147／146／144／143／141／140／138／137／135 贝。使用库存、原格同款复用、收回、移动与田园选种仍为 0 贝，已购装饰不退差价。同款原价每件相同。
+共 120 款，含下表的 86 款常规装饰、3 款房屋建筑与 31 款[作物装饰](#作物装饰)。ID 与基准单价对应 [`decorationPrices`](../../src/game/decoration-economy.ts)。无库存且非原格同款复用时，先按款式规则计算当次原价，再按建造管理员有效好感等级 `L`（0–10，取自 `managerPassiveLevel(world, 'construction')`）折算实际购买单价：`max(1, ceilDiv(当次原价 × (100 − L), 100))`（每级减 1%、满级减 10%，向上取整、保底 1 贝）；以 150 贝档为例，0→10 级依次为 150／149／147／146／144／143／141／140／138／137／135 贝。使用库存、原格同款复用、收回、移动、原地旋转与田园选种均为 0 贝，已购装饰不退差价。常规装饰与作物装饰同款当次原价每件相同；房屋建筑（`villa`、`villaLuxury`、`villaPalace`）按该款永久已购件数 `owned`（`world.decorationOwned[kind]`，收回与售庄不重置，每款地图摆放上限 3 栋）翻倍计价，当次原价为 `基准价 × 2^owned`（第 1／2／3 栋依次为基准价 ×1／×2／×4：田园别墅 `villa` 50,000／100,000／200,000 贝，法式别墅 `villaLuxury` 100,000／200,000／400,000 贝，穹顶庄园 `villaPalace` 200,000／400,000／800,000 贝），再应用上述建造管理员专长折扣。
 
-| 单价（装饰贝／件） | 装饰 ID |
+| 基准单价（装饰贝／件） | 装饰 ID |
 | ---: | --- |
 | 100 | `shrub`、`hedge`、`berries`、`fern`、`groundcover`、`holly`、`juniper`、`tulips`、`wildflowers`、`sunflower`、`lavender`、`daisy`、`poppy`、`iris`、`daffodil`、`bluebell`、`pampas`、`orchid`、`path`、`crossroads` |
 | 150 | `clipped`、`topiary`、`hydrangea`、`azalea`、`camellia`、`lilac`、`forsythia`、`boxSpiral`、`heartHedge`、`rabbitHedge`、`garden`、`border`、`flowerPots`、`succulent` |
@@ -65,6 +65,9 @@
 | 500 | `trellis`、`waterLilies`、`roseArch`、`pergola`、`gazebo`、`well`、`pond`、`bridge`、`rockery`、`statue`、`waterwheel`、`sundial`、`birdbath`、`zenGarden`、`stonePagoda`、`anchor`、`bellTower`、`sailboat` |
 | 800 | `fountain`、`windmill`、`lighthouse`、`cascade` |
 | 1,000 | `parking`、`tavern`、`farmField`、`farmPond`、`farmRanch` |
+| 50,000 | `villa`（房屋建筑基准价；第 1／2／3 栋原价 50,000／100,000／200,000） |
+| 100,000 | `villaLuxury`（房屋建筑基准价；第 1／2／3 栋原价 100,000／200,000／400,000） |
+| 200,000 | `villaPalace`（房屋建筑基准价；第 1／2／3 栋原价 200,000／400,000／800,000） |
 
 ### 作物装饰
 
@@ -88,7 +91,7 @@
 
 ## 开发发放
 
-在[开发测试模式](../development.md#开发测试模式)下，大地图测试面板与设置页标题连续点击 11 下共用 `grantDevelopmentTools`。每次成功执行在现有装饰贝余额上追加 1,000,000 个，重复执行继续累加。装饰持有量与摆放记录不变。该开发动作不计入订单交付或经营统计。
+在[开发测试模式](../development.md#开发测试模式)下，大地图测试面板与设置页标题连续点击 11 下共用 `grantDevelopmentTools`。每次成功执行在现有装饰贝余额上追加 10,000,000 个，重复执行继续累加。装饰持有量与摆放记录不变。该开发动作不计入订单交付或经营统计。
 
 ## 衔接与差异
 

@@ -34,7 +34,7 @@ export const decorationPrices: Readonly<Record<string, bigint>> = Object.freeze(
 
   farmField: 1000n, farmPond: 1000n, farmRanch: 1000n,
 
-  villa: 10000n, villaLuxury: 20000n, villaPalace: 40000n,
+  villa: 50000n, villaLuxury: 100000n, villaPalace: 200000n,
 });
 
 // Count placements on the map independently of permanent ownership and stock.
@@ -57,9 +57,11 @@ const ceilDiv = (value: bigint, divisor: bigint): bigint => (value + divisor - 1
 export function decorationUnitPrice(world, kind: string): bigint {
   const base = decorationPrices[kind];
   if (base === undefined) return base;
+  const owned: bigint = world?.decorationOwned?.[kind] ?? 0n;
+  const scaled = isHouseKind(kind) && owned > 0n ? base * (1n << owned) : base;
   const level = managerPassiveLevel(world, 'construction');
-  if (level <= 0) return base;
-  const discounted = ceilDiv(base * BigInt(100 - level), 100n);
+  if (level <= 0) return scaled;
+  const discounted = ceilDiv(scaled * BigInt(100 - level), 100n);
   return discounted > 1n ? discounted : 1n;
 }
 
