@@ -4,6 +4,7 @@ import { playGuideCandidates, playGuideTarget } from '../game/play-guides.ts';
 import { nearestEmptyPlot } from '../game/production-lines.ts';
 import { farmDecorKind } from '../game/harbor.ts';
 import { isHouseKind } from '../game/house-catalog.ts';
+import { getHouseInterior, HOUSE_NAME_MAX_WEIGHT, houseNameWeight, normalizeHouseName, truncateByWeight } from '../game/house-interior.ts';
 import { isRoadside } from '../game/parking.ts';
 import { managerDailyAffinityCap, managerIds, managerStatus } from '../game/managers.ts';
 import { stagedCargo } from '../game/expedition.ts';
@@ -17,6 +18,7 @@ import { itemName, itemSubject } from '../i18n/game-text.ts';
 import { homeLabel, pageLabel } from '../i18n/nav-text.ts';
 import { drawLanguagePicker, languagePickerRows } from './language-picker.ts';
 import { createCenterConfirm } from './center-confirm.ts';
+import { createCenterInput } from './center-input.ts';
 import { createRewardNotice } from './reward-notice.ts';
 import { gameHistory, pageForRoute, routeForPage } from './navigation.ts';
 import { createEstateClock } from '../harbor/day-cycle.ts';
@@ -103,7 +105,7 @@ const techIconPaths = new Map(Object.entries(techArt).map(([key, id]) => [id, `u
 const uiIconKeys = new Set([...Object.keys(drawnIcons), ...techIconPaths.keys(), 'nav-menu', 'nav-workshop', 'nav-warehouse', 'nav-research',
   'harbor-test', 'harbor-build', 'harbor-lines', 'decoration-shell', 'needs-parking', 'inn-sign',
   'harbor-cancel', 'harbor-delete', 'harbor-retrieve', 'harbor-variety', 'harbor-rotate', 'harbor-confirm',
-  'harbor-house-edit', 'harbor-house-enter',
+  'harbor-house-edit', 'harbor-house-rename', 'harbor-house-enter',
   'house-exit', 'house-decorate', 'house-rotate-left', 'house-rotate-right',
   'house-wall-full', 'house-wall-half', 'house-wall-low', 'house-reset-view',
   'house-light-on', 'house-light-off', 'house-apply-all',
@@ -731,6 +733,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // never the callbacks or the confirmation state, so Forward cannot resubmit it.
   let confirmEntry;
   let deferredOffline;
+  let pendingHouseName: { house: any; cancellable: boolean } | undefined;
   function reserveConfirmEntry() {
     confirmEntry = navigation?.write(routeSnapshot(), undefined, false, locals[current].scroll, captureContext());
   }
@@ -750,10 +753,30 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     },
     onClosing: releaseConfirmEntry,
     onClosed() {
-      root.eventMode = offlineOpening || harborOpening ? 'none' : 'static';
+      root.eventMode = offlineOpening || harborOpening || centerInput.active ? 'none' : 'static';
+      if (pendingHouseName && !centerInput.active) {
+        const next = pendingHouseName;
+        pendingHouseName = undefined;
+        openHouseNameDialog(next.house, { cancellable: next.cancellable });
+      }
       flushDeferredOffline();
     },
   });
+  const centerInput = createCenterInput({
+    stage: app.stage, panel, textNode, palette, markDirty, canvas: app.canvas,
+    canInteract: () => !!world && !document.hidden && !openingBlocked() && !status?.busy && !waiting,
+    onOpen() {
+      coast = null;
+      root.eventMode = 'none';
+      reserveConfirmEntry();
+    },
+    onClosing: releaseConfirmEntry,
+    onClosed() {
+      root.eventMode = offlineOpening || harborOpening || centerConfirm.active ? 'none' : 'static';
+      flushDeferredOffline();
+    },
+  });
+  const centerModalActive = () => centerConfirm.active || centerInput.active;
   let progressTiming;
   let progressEpoch;
   let lastProgressClock;
@@ -1084,7 +1107,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (!offlineOpening) return;
     offlineOpening.cancel();
     offlineOpening = undefined;
-    root.eventMode = centerConfirm.active || harborOpening ? 'none' : 'static';
+    root.eventMode = centerModalActive() || harborOpening ? 'none' : 'static';
     flushDeferredOffline();
     consumePendingHouseRoute();
     syncLinePreviews();
@@ -1201,7 +1224,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     harborOpening.cancel();
     harborOpening = undefined;
     harborTasks = undefined;
-    root.eventMode = centerConfirm.active || offlineOpening ? 'none' : 'static';
+    root.eventMode = centerModalActive() || offlineOpening ? 'none' : 'static';
     if (!silent) {
       flushDeferredOffline();
       consumePendingHouseRoute();
@@ -1585,7 +1608,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const hitArea = new Rectangle(x, y, width, height);
     g.hitArea = hitArea;
     const run = (event?) => {
-      if (blockTap || waiting || centerConfirm.active || openingBlocked()) return;
+      if (blockTap || waiting || centerModalActive() || openingBlocked()) return;
       if (developmentToolsEnabled) settingsTitleClicks = 0;
       if (event) point = root.toLocal(event.global);
       else point = root.toLocal(parent.toGlobal({ x: hitArea.x + hitArea.width / 2, y: hitArea.y + hitArea.height / 2 }));
@@ -1604,7 +1627,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     g.eventMode = 'static';
     g.hitArea = new Rectangle(x, y, width, height);
     g.on('pointertap', (event) => {
-      if (blockTap || waiting || centerConfirm.active || openingBlocked()) return;
+      if (blockTap || waiting || centerModalActive() || openingBlocked()) return;
       if (developmentToolsEnabled) settingsTitleClicks = 0;
       if (event) point = root.toLocal(event.global);
       else point = root.toLocal(parent.toGlobal({ x: x + width / 2, y: y + height / 2 }));
@@ -1854,7 +1877,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // A report arriving during an overwrite must not take its Back step or cover the
   // placement it returns to. Recheck the report ID after editing / line detail ends.
   function flushDeferredOffline() {
-    if (!deferredOffline || centerConfirm.active || confirmEntry || navigation?.returning || openingBlocked() ||
+    if (!deferredOffline || centerModalActive() || confirmEntry || navigation?.returning || openingBlocked() ||
         waiting || building || status?.busy || estateMap?.edit || activeHouse || houseRoutePending() ||
         modal || pendingModal || navigationMenu) return;
     const { title, draw, options } = deferredOffline;
@@ -1863,7 +1886,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
 
   function setDialog(title, draw, options: any = false) {
-    if (options?.flow === 'offline-report' && (centerConfirm.active || confirmEntry || deferredOffline || activeHouse || houseRoutePending())) {
+    if (options?.flow === 'offline-report' && (centerModalActive() || confirmEntry || deferredOffline || activeHouse || houseRoutePending())) {
       deferredOffline = { title, draw, options };
       return;
     }
@@ -1902,7 +1925,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   function showGameUpdate({ accept, isAvailable, onDismiss }) {
     if (!openingScreen.complete || offlineOpening || harborOpening || !world || status?.busy || document.hidden || waiting || modal || pendingModal ||
         navigationMenu || navigation?.returning || building || pendingRender || drag || sliderDrag || treeGesture ||
-        centerConfirm.active || deferredOffline || estateMap?.edit || activeHouse || houseRoutePending() ||
+        centerModalActive() || deferredOffline || estateMap?.edit || activeHouse || houseRoutePending() ||
         pendingPlacement || mapActionAfterReturn || drawerMoving() ||
         onboardingShown() || intro || taskTalk || estateDevelopmentPanel?.isOpen || developmentPanelRequest ||
         pressedPointer !== null || !isAvailable()) return false;
@@ -6318,7 +6341,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     // A tapped 「确认放置」 of a purchase task closes on whatever screen the placement ends on (§6.5).
     const placedTrip = Boolean(guide.done?.trip && guide.done.final);
     if ((guide.page !== current && !placingTrip && !placedTrip) || intro || !world || status?.busy || navigationMenu ||
-        centerConfirm.active) {
+        centerModalActive()) {
       taskGuide = undefined;
       return undefined;
     }
@@ -6731,7 +6754,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // The trigger scene the player is in now (§4.1): the bare estate map or a page without a dialog;
   // undefined elsewhere (a drawer, dialog, confirmation, map chat or placement is open).
   function lessonScene() {
-    if (!world || status?.busy || openingBlocked() || centerConfirm.active || navigationMenu || modal || pendingModal ||
+    if (!world || status?.busy || openingBlocked() || centerModalActive() || navigationMenu || modal || pendingModal ||
         activeHouse || houseRoutePending() || navigation?.returning || mapActionAfterReturn) return undefined;
     if (current === homePage) return estateMap && !estateMap.edit && !pendingPlacement ? homePage : undefined;
     return current;
@@ -7194,6 +7217,45 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     });
   }
 
+  function houseDisplayName(w, house) {
+    return getHouseInterior(w, house?.instanceId)?.name || t('harbor.' + house.kind);
+  }
+
+  function openHouseNameDialog(house, { cancellable }: { cancellable: boolean }) {
+    if (!world || status?.busy || !house || !isHouseKind(house.kind) ||
+        !Number.isSafeInteger(house.instanceId) || openingBlocked() || activeHouse) return;
+    if (centerConfirm.active && !centerInput.active && !cancellable) {
+      pendingHouseName = { house, cancellable };
+      return;
+    }
+    if (centerModalActive()) return;
+    const defaultValue = cancellable ? houseDisplayName(world, house) : t('harbor.' + house.kind);
+    centerInput.show({
+      title: () => t(cancellable ? 'house.renameTitle' : 'house.nameConfirmTitle'),
+      placeholder: () => t('house.namePlaceholder'),
+      defaultValue,
+      maxWeight: HOUSE_NAME_MAX_WEIGHT,
+      measureWeight: houseNameWeight,
+      truncate: (v) => truncateByWeight(v, HOUSE_NAME_MAX_WEIGHT),
+      cancellable,
+      cancel: () => t('common.cancel'),
+      confirm: () => t('common.confirm'),
+      tone: 'green',
+      validate: (v) => normalizeHouseName(v) === null ? t('house.nameEmpty') : null,
+      async onConfirm(rawValue) {
+        const normalized = normalizeHouseName(rawValue);
+        if (normalized === null) return 'retry';
+        const liveInterior = getHouseInterior(world, house.instanceId);
+        if (!liveInterior) return;
+        if (liveInterior.name === normalized) return;
+        const ok = await action('renameHouse', house.instanceId, normalized);
+        if (!ok) return getHouseInterior(world, house.instanceId) ? 'retry' : undefined;
+        if (cancellable) toast(t('house.renamed'));
+        return;
+      },
+    });
+  }
+
   function closeHouse(skipResume = false) {
     houseOpenRequest += 1;
     houseOpeningTarget = undefined;
@@ -7225,7 +7287,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
 
   function openHouseDecorate() {
     if (!activeHouse || modal || pendingModal || waiting || navigation?.returning ||
-        centerConfirm.active || openingBlocked()) return;
+        centerModalActive() || openingBlocked()) return;
     const ownerHouse = activeHouse;
     setDialog(
       () => t('house.decorate'),
@@ -7241,14 +7303,14 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
 
   function directHouseTarget(w) {
     if (pendingHouseRoute == null || !w || status?.busy || w.introPending === true || intro ||
-        current !== homePage || modal || pendingModal || navigationMenu || centerConfirm.active) return null;
+        current !== homePage || modal || pendingModal || navigationMenu || centerModalActive()) return null;
     return w.decorations?.find((d) => d.instanceId === pendingHouseRoute && isHouseKind(d.kind)) ?? null;
   }
 
   function consumePendingHouseRoute() {
     if (pendingHouseRoute == null || building || applyingRoute || !world || status?.busy ||
         world.introPending === true || intro || offlineOpening || harborOpening || waiting ||
-        centerConfirm.active || estateMap?.edit || navigation?.returning || !bareEstatePage()) return;
+        centerModalActive() || estateMap?.edit || navigation?.returning || !bareEstatePage()) return;
     const targetId = pendingHouseRoute;
     pendingHouseRoute = undefined;
     const found = world.decorations?.find((d) => d.instanceId === targetId && isHouseKind(d.kind));
@@ -7299,7 +7361,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const blockedByOverlay = fromRoute ? Boolean(offlineOpening || harborOpening) : openingBlocked();
     if (request !== houseOpenRequest || root.destroyed || !layout || !world || status?.busy ||
         world.introPending === true || intro || (map && estateMap !== map) || !bareEstatePage() ||
-        waiting || blockedByOverlay || centerConfirm.active || estateMap?.edit ||
+        waiting || blockedByOverlay || centerModalActive() || estateMap?.edit ||
         (!fromRoute && navigation?.returning)) {
       if (request === houseOpenRequest) {
         houseOpeningTarget = undefined;
@@ -7367,7 +7429,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       onExit: exitHouse,
       onOpenDecorate: openHouseDecorate,
       onCloseDecorate: () => { if (modal?.flow === 'house-decorate') dismissDialog(); },
-      isDialogOpen: () => Boolean(modal || pendingModal || centerConfirm.active || rewardNotice.active),
+      isDialogOpen: () => Boolean(modal || pendingModal || centerModalActive() || rewardNotice.active),
       estateClock: developmentToolsEnabled ? { sample: () => estateClock.sample() } : estateClock,
       weatherSession: estateWeatherSession,
       uiIcon,
@@ -7450,7 +7512,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const managerGenders = estateManagerGenders(world);
     const warningIcon = assetUrl(imageAssetPath('needs-parking'));
     if (textures.has(warningIcon)) touchImage(warningIcon, 'icon');
-    for (const id of ['harbor-house-edit', 'harbor-house-enter']) {
+    for (const id of ['harbor-house-edit', 'harbor-house-rename', 'harbor-house-enter']) {
       const url = assetUrl(imageAssetPath(id));
       if (textures.has(url)) touchImage(url, 'icon');
     }
@@ -7493,10 +7555,12 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       retainedEstate.map = harborMountFn(body, {
         getWorld: () => world, action, toast, refresh: requestRender, clock: progressClock,
         resumeEdit, currentMap: () => estateMap, confirmGhost, confirmRetrieveHouse, openHouse,
+        onHouseCreated: (house) => openHouseNameDialog(house, { cancellable: false }),
+        renameHouse: (house) => openHouseNameDialog(house, { cancellable: true }),
         placementBottom: kind => placementPanelLayout(farmDecorKind(kind)).y,
         inIntro: () => Boolean(intro && current === homePage),
         // A guide running its lit control (the placement panel's 「确认放置」) passes its own overlay.
-        blocked: () => !!(blockTap || waiting || centerConfirm.active || openingBlocked() || !world || status?.busy ||
+        blocked: () => !!(blockTap || waiting || centerModalActive() || openingBlocked() || !world || status?.busy ||
           navigationMenu || intro || taskTalk || (onboardingShown() && !guideRunning)),
         // A page or dialog is open: the map still pans, zooms and takes taps outside it, but
         // its keys stay with the drawer and anything a tap opens replaces the open drawer.
@@ -7539,7 +7603,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
             estateSurprise: world.estateSurprise, introPending: world.introPending,
             wallAnchorMs: Math.max(world.wallAnchorMs, Date.now()),
           })),
-          isBlocked: () => blockTap || waiting || centerConfirm.active || openingBlocked() || navigationMenu ||
+          isBlocked: () => blockTap || waiting || centerModalActive() || openingBlocked() || navigationMenu ||
             onboardingShown() || document.hidden || status?.busy,
           async onClaim() {
             const surprise = world?.estateSurprise;
@@ -8232,7 +8296,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     frame.height = height / zoom;
     root.position.set(x, y);
     root.scale.set(zoom);
-    root.eventMode = offlineOpening || harborOpening || centerConfirm.active ? 'none' : 'static';
+    root.eventMode = offlineOpening || harborOpening || centerModalActive() ? 'none' : 'static';
     root.hitArea = new Rectangle(0, 0, frame.width, frame.height);
     // An open drop-down belongs to the page or dialog it opened on: a page change, a dialog, the
     // menu or a telling closes it.
@@ -8509,7 +8573,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     beginDrag(event);
   });
   root.on('globalpointermove', (event) => {
-    if (offlineOpening || harborOpening || centerConfirm.active || rewardNotice.active) return;
+    if (offlineOpening || harborOpening || centerModalActive() || rewardNotice.active) return;
     if (sliderDrag) { sliderDrag(event); return; }
     if (!drag || event.pointerId !== drag.pointerId || !scrollTarget) return;
     const distance = root.toLocal(event.global).y - drag.y;
@@ -8551,7 +8615,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   root.on('pointerupoutside', (event) => endPointer(event));
   root.on('pointercancel', (event) => endPointer(event, true));
   app.canvas.addEventListener('pointerdown', (event) => {
-    if (openingBlocked() || centerConfirm.active || rewardNotice.active) return;
+    if (openingBlocked() || centerModalActive() || rewardNotice.active) return;
     if (event.isPrimary && event.button === 0) pressedPointer = event.pointerId;
   }, { capture: true });
   function releasePointer(event) {
@@ -8588,7 +8652,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   });
   // The gl-ui EventSystem handles wheel in a passive capture listener; cancel only the event it consumed.
   function preventScrollWheel(event) {
-    if (event !== scrollWheelEvent && !centerConfirm.active && !rewardNotice.active) return;
+    if (event !== scrollWheelEvent && !centerModalActive() && !rewardNotice.active) return;
     scrollWheelEvent = undefined;
     event.preventDefault();
   }
@@ -8598,6 +8662,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   wheelCanvas.addEventListener('wheel', preventScrollWheel, { passive: false });
   root.on('destroyed', () => {
     rewardNotice.reset();
+    centerInput.dispose();
     if (developmentToolsEnabled) {
       developmentPanelRequest = undefined;
       estateDevelopmentPanel?.destroy();
@@ -8616,7 +8681,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // Only activation-triggering input counts: mouse pointerdown, other pointerup, non-Escape keydown.
   function addPendingDirectLinkParents(event) {
     if (developmentToolsEnabled && estateDevelopmentPanel?.isOpen) return;
-    if (offlineOpening || harborOpening || centerConfirm.active || rewardNotice.active ||
+    if (offlineOpening || harborOpening || centerModalActive() || rewardNotice.active ||
         !directLinkParentsPending || event.target !== app.canvas) return;
     if (event.type === 'keydown' ? event.key === 'Escape'
       : (event.pointerType === 'mouse') !== (event.type === 'pointerdown')) return;
@@ -8633,6 +8698,16 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   let rewardDismissKey;
   window.addEventListener('keydown', (event) => {
     if (!event.repeat) rewardDismissKey = undefined;
+    if (centerInput.active) {
+      event.stopImmediatePropagation();
+      if (event.target === centerInput.inputElement) {
+        centerInput.key(event);
+      } else if (!event.altKey && !event.ctrlKey && !event.metaKey) {
+        if (['Escape', 'Tab', 'Enter', ' '].includes(event.key)) event.preventDefault();
+        centerInput.key(event);
+      }
+      return;
+    }
     if (!centerConfirm.active) {
       if (event.target !== app.canvas || openingBlocked() ||
           (!rewardNotice.active && event.key !== rewardDismissKey)) return;
@@ -8708,7 +8783,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     } else if (controls[activeFocus]?.key?.(event.key)) event.preventDefault();
   });
   app.canvas.addEventListener('paste', (event) => {
-    if (centerConfirm.active) { event.preventDefault(); return; }
+    if (centerModalActive()) { event.preventDefault(); return; }
     if (openingBlocked()) return;
     // A telling over a dialog owns input like its keys: the dialog's entry stays as it was.
     if (onboardingShown() || navigationMenu || drawerMoving()) { event.preventDefault(); return; }
@@ -8719,10 +8794,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (text) Promise.resolve(modal.onImportText(text)).catch(() => toast(t('hud.import.unreadableText')));
   });
   app.canvas.addEventListener('dragover', (event) => {
-    if (centerConfirm.active || offlineOpening || harborOpening || modal?.onImportText || modal?.onImportFile) event.preventDefault();
+    if (centerModalActive() || offlineOpening || harborOpening || modal?.onImportText || modal?.onImportFile) event.preventDefault();
   });
   app.canvas.addEventListener('drop', async (event) => {
-    if (centerConfirm.active || offlineOpening || harborOpening || navigationMenu || drawerMoving() || onboardingShown()) { event.preventDefault(); return; }
+    if (centerModalActive() || offlineOpening || harborOpening || navigationMenu || drawerMoving() || onboardingShown()) { event.preventDefault(); return; }
     if (openingScreen?.blocking) return;
     const shown = modal;
     if (!shown?.onImportText && !shown?.onImportFile) return;
@@ -8784,6 +8859,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   onLocaleChange(() => {
     virtualRowShapes.clear();
     centerConfirm.refresh();
+    centerInput.refresh();
     // A map chat line was picked in the old language; it closes instead of showing it.
     if (taskTalk?.mapChat) taskTalk = undefined;
     redraw();
@@ -8812,10 +8888,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     offlineOpening?.update(now, !needsRender && !pendingRender && !building);
     harborOpening?.update(now, Boolean(estateMap && estateMap.openingReady && !needsRender && !pendingRender && !building));
     centerConfirm.update(now);
+    centerInput.update(now);
     const gameShown = openingScreen.complete && !offlineOpening && !harborOpening;
     // Let the gesture that triggered a reward finish before the full-screen hit area takes over.
     rewardNotice.update(now, Boolean(gameShown && !openingBlocked() && world && !status?.busy &&
-      !document.hidden && !centerConfirm.active && floating?.placement !== 'middle' &&
+      !document.hidden && !centerModalActive() && floating?.placement !== 'middle' &&
       pressedPointer === null && !drag && !sliderDrag && !treeGesture));
     if (rewardNotice.active) coast = null;
     positionDrawers(now, gameShown && !document.hidden && !status?.busy);
@@ -8971,7 +9048,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         const entry = navigation.read();
         if (entry.key !== prior) navigation.write(routeSnapshot(), modal, true, locals[current].scroll, captureContext());
         else rememberContext();
-        if (centerConfirm.busy) reserveConfirmEntry();
+        if (centerInput.active) {
+          if (centerInput.busy || !centerInput.cancellable) reserveConfirmEntry();
+          else centerInput.cancel();
+        } else if (centerConfirm.busy) reserveConfirmEntry();
         else centerConfirm.cancel();
         if (!world || status?.retry) requestRender();
         flushDeferredOffline();
@@ -8988,6 +9068,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const resized = !layout || layout.width !== nextLayout.width || layout.height !== nextLayout.height;
     layout = nextLayout;
     centerConfirm.resize(nextLayout);
+    centerInput.resize(nextLayout);
     openingScreen.resize(nextLayout);
     offlineOpening?.resize(nextLayout);
     harborOpening?.resize(nextLayout);
@@ -9003,8 +9084,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   function resetSession() {
     if (developmentToolsEnabled) closeEstateDevelopmentPanel();
     deferredOffline = undefined;
+    pendingHouseName = undefined;
     confirmEntry = undefined;
     centerConfirm.reset();
+    centerInput.reset();
     navigationEpoch += 1;
     clearEstateSurprise();
     pendingPlacement=undefined;
@@ -9180,9 +9263,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       if (deferredOffline && (!world || !deferredOffline.options.available(world))) deferredOffline = undefined;
       // A lost save or a failed settlement must expose the recovery controls, even
       // when the failing transaction was the confirmation's own submission.
-      if (centerConfirm.active && (!world || status?.retry)) {
+      if (!world || status?.retry) pendingHouseName = undefined;
+      if (centerModalActive() && (!world || status?.retry)) {
         releaseConfirmEntry();
         centerConfirm.reset();
+        centerInput.reset();
       }
       progressTiming = nextProgressTiming;
       if (!introChecked && world && !status?.busy) {

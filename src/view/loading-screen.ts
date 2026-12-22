@@ -187,8 +187,8 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
       sprite.position.set(box.x, box.y);
     }
     const { width: barWidth, x: barX, y: barY } = geometry.bar;
-    const houseTitle = selectedScene?.isHouse && selectedScene.kind && selectedScene.instanceId != null
-      ? t('house.loadingTitle', { name: t('harbor.' + selectedScene.kind), id: selectedScene.instanceId })
+    const houseTitle = selectedScene?.isHouse && selectedScene.kind
+      ? (selectedScene.houseName || t('harbor.' + selectedScene.kind))
       : '';
     if (houseTitle) {
       houseTitleLabel.text = houseTitle;
@@ -289,11 +289,13 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
         ? houseLoadingScenes.houses[houseTarget.kind as keyof typeof houseLoadingScenes.houses]
         : undefined;
       if (houseEntry && houseTarget) {
+        const houseName = world.houseInteriors?.[String(houseTarget.instanceId)]?.name;
         selectedScene = {
           id: 'house-' + houseTarget.kind,
           isHouse: true,
           kind: houseTarget.kind,
           instanceId: houseTarget.instanceId,
+          houseName,
           path: houseEntry.portrait.path,
           width: houseEntry.portrait.width,
           height: houseEntry.portrait.height,

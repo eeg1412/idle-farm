@@ -40,6 +40,7 @@ const sheets = [
     'harbor-house-edit', 'harbor-house-enter',
     null, null,
   ], 'house', 'house-map-actions.png'],
+  ['house-name-exit', 2, ['harbor-house-rename', 'house-exit', null, null], 'house', 'house-name-exit.png'],
 ];
 
 const target = process.argv[2];

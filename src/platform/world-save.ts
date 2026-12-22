@@ -11,7 +11,7 @@ import {
   type HouseKind,
 } from '../game/house-catalog.ts';
 import {
-  canPlaceFurniture, countPlacedFurniture, defaultHouseInterior, normalizeFurnitureLight,
+  canPlaceFurniture, countPlacedFurniture, defaultHouseInterior, normalizeFurnitureLight, normalizeHouseName,
   type HouseInterior,
 } from '../game/house-interior.ts';
 import { estateSurpriseCooldownMaxMs, estateSurpriseDailyCap, normalizeEstateSurprise } from '../game/estate-surprise.ts';
@@ -1001,8 +1001,20 @@ function houseInteriorRecords(world, decorations, furnitureSequence) {
         doors[doorKey] = defaultDoorId;
       }
     }
+    let normalizedName: string | undefined;
+    if (Object.hasOwn(entry, 'name') && entry.name !== undefined) {
+      valid(typeof entry.name === 'string', `houseInteriors.${key}.name`);
+      const checked = normalizeHouseName(entry.name);
+      valid(checked !== null && checked === entry.name, `houseInteriors.${key}.name`);
+      normalizedName = checked;
+    }
     valid(Array.isArray(entry.furniture), `houseInteriors.${key}.furniture`);
-    const interior: HouseInterior = { rooms, doors, furniture: [] };
+    const interior: HouseInterior = {
+      ...(normalizedName !== undefined && { name: normalizedName }),
+      rooms,
+      doors,
+      furniture: [],
+    };
     for (let i = 0; i < entry.furniture.length; i++) {
       const field = `houseInteriors.${key}.furniture.${i}`;
       const raw = object(entry.furniture[i], field);

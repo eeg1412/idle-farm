@@ -1,0 +1,27 @@
+Generator: Nano Banana (image-generator), 1 sheet (2x2 grid, 1024x1024)
+Style references: public/ui-icons/harbor-house-edit.webp, public/ui-icons/harbor-house-enter.webp
+Art style: warm dark brown closed outer outline (#3B1E08), crisp cel-shaded bevel highlights, playful farm-game glossy 3/4 icon volume, no text, no drop shadow outside silhouette.
+Export command: node scripts/export-harbor-icons.mjs house-name-exit (also included in group: node scripts/export-harbor-icons.mjs house)
+
+== Sheet: assets/source/ui-icons/raw/house-name-exit.png ==
+Original generation file: farm_ui_icons_nameplate_manor_v2_1797917660119.jpg (1024x1024 RGB JPEG, solid white background, sha256=abbd7558ea01556b86af03e0df27bcf2597eeb7b5917920b1954e6c8bbaee4d5)
+Post-processing:
+- Split top-left (0..511, 0..511) and top-right (512..1023, 0..511) 512x512 quadrants; bottom-left and bottom-right quadrants kept completely transparent (alpha=0).
+- Per-quadrant 4-connected BFS flood-fill from outer borders for near-white low-chroma pixels (r>235 && g>235 && b>235 && max-min<20); closed dark brown outer outlines prevent any leakage into the cream nameplate parchment or cream manor walls.
+- Enclosed interior background seeds keyed in the same BFS pass:
+  - Top-left (harbor-house-rename):
+    - Left upper brass hanging ring hole at local (144, 131) within [132..156, 121..142] (r>225 && g>220 && b>215 && chroma<28) [228px].
+    - Right upper brass hanging ring hole at local (367, 131) within [355..379, 121..142] (r>225 && g>220 && b>215 && chroma<28) [223px].
+    - Left wooden board punched eyelet crescent at local (144, 189) within [138..151, 187..191] (r>210 && g>195 && b>185 && chroma<35) [27px].
+    - Right wooden board punched eyelet crescent at local (367, 189) within [360..375, 186..191] (r>210 && g>195 && b>185 && chroma<35) [31px].
+  - Top-right (house-exit): 0 enclosed background holes (area between curved golden return arrow and manor facade is opaque cream painted stone wall, verified visually and by connected-component scan).
+- 2-ring anti-aliased white-matte un-premultiplication (8-connected distance field, dist=1..2) against local dark-weighted deep interior foreground color (radius 3 for dist>=3, fallback radius 2 for dist>=2), smoothstep color stabilization for low-alpha fringe, alpha<=8 cleared to 0.
+- alpha>16 bbox trim and uniform Lanczos3 scaling into 82% safe zone (420x420 within each 512x512 cell, >=46px transparent margin):
+  - Top-left: raw bbox [86,108,458,440] (373x333) -> 420x375 at offset (46, 68), scale 1.1260.
+  - Top-right: raw bbox [62,102,443,408] (382x307) -> 420x338 at offset (46, 87), scale 1.0995.
+
+Grid mapping (2x2):
+- Top-left (index 0) -> harbor-house-rename: hanging wooden nameplate plaque with twin brass hanging rings and eyelets, warm cream parchment face with two subtle inscribed lines, and a glossy golden feather quill resting on the lower-right corner (rename house action).
+- Top-right (index 1) -> house-exit: red-tiled manor cottage with cream stone walls, warm lit windows, chimney, and green garden lawn, overlaid with a glossy curved golden return arrow pointing left-outward (exit house interior to harbor map).
+- Bottom-left (index 2) -> null (transparent, not exported).
+- Bottom-right (index 3) -> null (transparent, not exported).

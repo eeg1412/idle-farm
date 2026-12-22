@@ -825,6 +825,9 @@ export function mountHouseInterior(
   const readInterior = (world = opts.getWorld()): HouseInterior =>
     getHouseInterior(world, opts.instanceId) ?? defaultHouseInterior(opts.kind);
 
+  const resolveHouseName = (world = opts.getWorld()): string =>
+    getHouseInterior(world, opts.instanceId)?.name || t('harbor.' + opts.kind);
+
   const resolveIcon = (id: string): Texture | undefined =>
     opts.uiIcon?.(id) ?? (id === 'decoration-shell' ? opts.shellIcon?.() : undefined);
 
@@ -865,7 +868,7 @@ export function mountHouseInterior(
   const loadingCard = loadingLayer.addChild(inkGraphics());
   const loadingTitle = loadingLayer.addChild(
     new Text({
-      text: t('house.loadingTitle', { name: t('harbor.' + opts.kind), id: opts.instanceId }),
+      text: resolveHouseName(),
       style: makeTextStyle(22, palette.loadingAccent, '800', 'center'),
     }),
   );
@@ -1635,7 +1638,7 @@ export function mountHouseInterior(
       1.5,
     );
 
-    loadingTitle.text = t('house.loadingTitle', { name: t('harbor.' + opts.kind), id: opts.instanceId });
+    loadingTitle.text = resolveHouseName();
     loadingTitle.style.fontFamily = localeTypography().fontFamily;
     fitSingleLine(loadingTitle, 22, cardW - 32);
     loadingTitle.position.set(cardX + (cardW - loadingTitle.width) / 2, cardY + 16);
@@ -1673,27 +1676,9 @@ export function mountHouseInterior(
     const barH = 38;
     const availW = Math.max(200, rightEdge - leftEdge);
 
-    // Top-left Exit button
-    const exitW = availW < 340 ? 100 : 114;
-    createButton(hudLayer, leftEdge, topY, exitW, barH, {
-      label: 'house-exit-btn',
-      text: t('house.exit'),
-      tone: 'plain',
-      fontSize: 14,
-      radius: 12,
-      iconId: 'house-exit',
-      iconSize: 20,
-      resolveIcon,
-      onTap: () => {
-        if (committing) return;
-        opts.onExit();
-      },
-    });
-
-    // Top-right Decoration Shell balance pill + House name pill
+    // Top-right Decoration Shell balance pill & Top-left House name pill
     const gap = 6;
-    const rightRoom = Math.max(110, rightEdge - (leftEdge + exitW + 8));
-    const shellW = clamp(Math.round(rightRoom * 0.46), 78, 118);
+    const shellW = clamp(Math.round(availW * 0.34), 78, 118);
     const shellX = rightEdge - shellW;
 
     const shellPill = hudLayer.addChild(new Container({ label: 'house-shell-balance' }));
@@ -1711,24 +1696,22 @@ export function mountHouseInterior(
       centerY: barH / 2,
     });
 
-    const titleAvail = shellX - gap - (leftEdge + exitW + 8);
-    if (titleAvail >= 58) {
-      const titleW = Math.min(148, titleAvail);
-      const titleX = shellX - gap - titleW;
-      const titlePill = hudLayer.addChild(new Container({ label: 'house-title-pill' }));
-      titlePill.position.set(titleX, topY);
-      titlePill.eventMode = 'static';
-      titlePill.hitArea = new Rectangle(0, 0, titleW, barH);
-      stopPointerPropagation(titlePill);
-      addPanel(titlePill, 0, 0, titleW, barH, palette.card, palette.border, 19, 1.3);
-      singleLineText(titlePill, t('harbor.' + opts.kind), 10, 0, Math.max(24, titleW - 20), {
-        size: 14,
-        color: palette.ink,
-        weight: '800',
-        align: 'center',
-        centerY: barH / 2,
-      });
-    }
+    const maxTitleW = Math.max(88, Math.min(220, shellX - gap - leftEdge));
+    const titleLabel = new Text({
+      text: resolveHouseName(world),
+      style: makeTextStyle(14, palette.ink, '800', 'center'),
+    });
+    titleLabel.eventMode = 'none';
+    fitSingleLine(titleLabel, 14, Math.max(40, maxTitleW - 24));
+    const titleW = clamp(Math.ceil(titleLabel.width) + 24, Math.min(96, maxTitleW), maxTitleW);
+    const titlePill = hudLayer.addChild(new Container({ label: 'house-title-pill' }));
+    titlePill.position.set(leftEdge, topY);
+    titlePill.eventMode = 'static';
+    titlePill.hitArea = new Rectangle(0, 0, titleW, barH);
+    stopPointerPropagation(titlePill);
+    addPanel(titlePill, 0, 0, titleW, barH, palette.card, palette.border, 19, 1.3);
+    titleLabel.position.set((titleW - titleLabel.width) / 2, (barH - titleLabel.height) / 2);
+    titlePill.addChild(titleLabel);
 
     // Right-side Quick Action Toolbar:
     // Row 1: Rotate Left 90° (Q) | Rotate Right 90° (E)
@@ -1836,9 +1819,28 @@ export function mountHouseInterior(
       },
     });
 
-    // Bottom-right "装修" entry button
-    const hideDecorateBtn = Boolean(editState || paintState || opts.isDialogOpen());
-    if (!hideDecorateBtn) {
+    // Bottom-left circular icon-only "返回庄园" button & Bottom-right "装修" entry button
+    const hideBottomActions = Boolean(editState || paintState || opts.isDialogOpen());
+    if (!hideBottomActions) {
+      const exitD = 48;
+      const r = exitD / 2;
+      const exitBtn = hudLayer.addChild(new Container({ label: 'house-exit-btn' }));
+      exitBtn.position.set(leftEdge, height - inset.bottom - exitD - 12);
+      exitBtn.eventMode = 'static';
+      exitBtn.hitArea = new Rectangle(0, 0, exitD, exitD);
+      exitBtn.cursor = 'pointer';
+      stopPointerPropagation(exitBtn);
+      const exitBg = exitBtn.addChild(inkGraphics());
+      exitBg.circle(r, r + 2, r).fill(palette.buttonShadow);
+      exitBg.circle(r, r, r).fill(palette.pale).stroke({ color: palette.border, width: 1.4 });
+      exitBg.circle(r, r, r - 1.5).stroke({ color: 0xfff6e0, width: 0.9 });
+      drawUiIcon(exitBtn, r, r, 32, 'house-exit', resolveIcon);
+      exitBtn.on('pointertap', (e: any) => {
+        if (e.isPrimary === false || (typeof e.button === 'number' && e.button !== 0)) return;
+        if (committing) return;
+        opts.onExit();
+      });
+
       const decW = 114;
       const decH = 48;
       createButton(hudLayer, rightEdge - decW, height - inset.bottom - decH - 12, decW, decH, {
@@ -2784,6 +2786,7 @@ export function mountHouseInterior(
   // =========================================================================
 
   function computeUiWorldKey(world: any, interior: HouseInterior): string {
+    const houseName = interior.name ?? '';
     const shells = String(world?.decorationShells ?? 0n);
     const floors = Array.isArray(world?.houseFloorsUnlocked) ? world.houseFloorsUnlocked.join(',') : '';
     const walls = Array.isArray(world?.houseWallsUnlocked) ? world.houseWallsUnlocked.join(',') : '';
@@ -2804,7 +2807,7 @@ export function mountHouseInterior(
           .map(([k, v]) => `${k}:${v}`)
           .join(';')
       : '';
-    return `${shells}|${floors}|${walls}|${doorsUnlocked}|${owned}|${placed}|${rooms}|${doors}`;
+    return `${houseName}|${shells}|${floors}|${walls}|${doorsUnlocked}|${owned}|${placed}|${rooms}|${doors}`;
   }
 
   function resize(nextLayout: LayoutBox): void {

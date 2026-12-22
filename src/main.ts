@@ -1,5 +1,5 @@
 import { placeBrick, placeDecoration, removeLineGhost } from './game/harbor.ts';
-import { placeHouseFurniture, removeHouseFurniture, applyHouseSurface } from './game/house-interior.ts';
+import { placeHouseFurniture, removeHouseFurniture, applyHouseSurface, renameHouse } from './game/house-interior.ts';
 import { AccessibilitySystem, Application, extensions, UPDATE_PRIORITY } from './gl-ui/index.ts';
 import {
   advanceWorld, newWorld, settleProduction,
@@ -138,7 +138,7 @@ const orderActions = {
 };
 const actions: any = {
   placeBrick, placeDecoration, removeLineGhost,
-  placeHouseFurniture, removeHouseFurniture, applyHouseSurface,
+  placeHouseFurniture, removeHouseFurniture, applyHouseSurface, renameHouse,
   buyFacility, upgradeFacility, assignFacility, clearFacility, buyStation, upgradeStation, arrangeStation, clearStation,
   ...productionBatchActions,
   setStationPriority, reserve, sell, sellBatch, sellFarm, drawQuality, upgradeTech, resetMarket, updateSettings,

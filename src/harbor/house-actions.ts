@@ -1,13 +1,13 @@
 import { Container, Graphics, GraphicsContext, Sprite, Texture } from '../gl-ui/index.ts'
 
-export type HouseActionId = 'edit' | 'enter'
-export type HouseActionIconId = 'harbor-house-edit' | 'harbor-house-enter'
+export type HouseActionId = 'edit' | 'rename' | 'enter'
+export type HouseActionIconId = 'harbor-house-edit' | 'harbor-house-rename' | 'harbor-house-enter'
 export type HouseActionIconLookup = (id: HouseActionIconId) => Texture | undefined
 export type HouseRoofPoint = { x: number; y: number }
 export type HouseTarget = { kind: string; x: number; z: number; turn: number; instanceId?: number }
 
-const iconOffsetX = 20
-const pairHalfSpan = 44
+const iconOffsetX = 42
+const pairHalfSpan = 65
 const marginX = 8
 const iconSize = 32
 
@@ -37,11 +37,12 @@ export function mountHouseActions(
   const frame = new GraphicsContext()
   const fill = 0xfff6df
   const border = { color: 0x5a3a22, width: 1.5 }
-  frame.roundRect(-42, -20, 84, 40, 10).fill(fill).stroke(border)
+  frame.roundRect(-63, -20, 126, 40, 10).fill(fill).stroke(border)
   frame.poly([-7, 18, 0, 26, 7, 18]).fill(fill)
   frame.moveTo(-6, 20).lineTo(0, 26).lineTo(6, 20).stroke(border)
-  // Subtle center divider separating the left and right icon halves.
-  frame.moveTo(0, -12).lineTo(0, 12).stroke({ color: 0x5a3a22, width: 1, alpha: 0.22 })
+  // Subtle dividers separating the three icon columns.
+  frame.moveTo(-21, -12).lineTo(-21, 12).stroke({ color: 0x5a3a22, width: 1, alpha: 0.22 })
+  frame.moveTo(21, -12).lineTo(21, 12).stroke({ color: 0x5a3a22, width: 1, alpha: 0.22 })
   layer.once('destroyed', () => frame.destroy())
 
   const bubble = layer.addChild(new Container({ label: 'house-actions-bubble' }))
@@ -50,6 +51,7 @@ export function mountHouseActions(
 
   const specs: readonly { id: HouseActionId; iconId: HouseActionIconId; offsetX: number }[] = [
     { id: 'edit', iconId: 'harbor-house-edit', offsetX: -iconOffsetX },
+    { id: 'rename', iconId: 'harbor-house-rename', offsetX: 0 },
     { id: 'enter', iconId: 'harbor-house-enter', offsetX: iconOffsetX },
   ]
 
@@ -154,9 +156,13 @@ export function mountHouseActions(
       const scale = bubble.scale.x || 1
       const lx = (x - bubble.x) / scale
       const ly = (y - bubble.y) / scale
-      const inBody = Math.abs(lx) <= 44 && Math.abs(ly) <= 22
+      const inBody = Math.abs(lx) <= 63 && Math.abs(ly) <= 22
       const inTail = Math.abs(lx) <= 6 && ly > 22 && ly <= 26
-      if (inBody || inTail) return lx < 0 ? 'edit' : 'enter'
+      if (inBody || inTail) {
+        if (lx < -21) return 'edit'
+        if (lx <= 21) return 'rename'
+        return 'enter'
+      }
       return null
     },
   }

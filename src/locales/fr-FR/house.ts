@@ -2,8 +2,18 @@
 export default {
   // 用途：进入房屋室内时的加载遮罩提示文字（居中宽 260px，16px 字）｜上限：全角 16／半角 29
   loading: 'Entrée dans la maison…',
-  // 用途：进入别墅加载界面及直达别墅冷启动开屏的带序号别墅标题，name 为别墅名称，id 为房屋持久化编号（居中宽 260px，22px 字）｜上限：全角 12／半角 22
+  // 用途：未自定义名称时进入房屋加载界面及直达房屋冷启动开屏的带序号默认标题（保留兼容键），name 为房屋类型名称，id 为房屋持久化编号（居中宽 260px，22px 字）｜上限：全角 12／半角 22
   loadingTitle: '{name} #{id}',
+  // 用途：首次摆放房屋后弹出的房屋命名弹窗标题（弹窗标题宽 256px，20px 字）｜上限：全角 12／半角 23
+  nameConfirmTitle: 'Nommer la maison',
+  // 用途：点击房屋气泡改名按钮后弹出的修改名称弹窗标题（弹窗标题宽 256px，20px 字）｜上限：全角 12／半角 23
+  renameTitle: 'Renommer la maison',
+  // 用途：房屋命名与改名输入框为空时的占位提示（输入框内宽 220px，16px 字）｜上限：全角 13／半角 25
+  namePlaceholder: 'Nom de la maison',
+  // 用途：房屋命名或改名提交空名称时的红字校验提示（浮字宽 280px，16px 字）｜上限：全角 17／半角 31
+  nameEmpty: 'Entrez un nom de maison',
+  // 用途：成功保存房屋名称后的顶部轻提示（宽 260px，14px 字）｜上限：全角 18／半角 33
+  renamed: 'Nom de la maison enregistré',
   // 用途：房屋室内顶部栏返回庄园按钮（宽 88px，15px 字）｜上限：全角 5／半角 10
   exit: 'Au manoir',
   // 用途：房屋室内装修面板入口按钮（宽 88px，15px 字）｜上限：全角 5／半角 10

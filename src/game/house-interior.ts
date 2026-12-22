@@ -24,7 +24,68 @@ export type NormalizedFurnitureLight = {
   lightColor?: number,
   lightBrightness?: number,
 };
-export type HouseInterior = { rooms: Record<string, HouseRoomStyle>, doors: Record<string, string>, furniture: PlacedFurniture[] };
+export type HouseInterior = { name?: string, rooms: Record<string, HouseRoomStyle>, doors: Record<string, string>, furniture: PlacedFurniture[] };
+
+export const HOUSE_NAME_MAX_WEIGHT = 20;
+
+const controlCharsPattern = /[\u0000-\u001F\u007F-\u009F]/g;
+
+export function houseNameCharWeight(char: string): number {
+  const code = char.codePointAt(0);
+  if (code === undefined) return 0;
+  if (
+    (code >= 0x1100 && code <= 0x115f) ||
+    (code >= 0x2329 && code <= 0x232a) ||
+    (code >= 0x2600 && code <= 0x27bf) ||
+    (code >= 0x2e80 && code <= 0x303e) ||
+    (code >= 0x3040 && code <= 0x33ff) ||
+    (code >= 0x3400 && code <= 0x4dbf) ||
+    (code >= 0x4e00 && code <= 0xa4cf) ||
+    (code >= 0xac00 && code <= 0xd7a3) ||
+    (code >= 0xf900 && code <= 0xfaff) ||
+    (code >= 0xfe10 && code <= 0xfe19) ||
+    (code >= 0xfe30 && code <= 0xfe6f) ||
+    (code >= 0xff01 && code <= 0xff60) ||
+    (code >= 0xffe0 && code <= 0xffe6) ||
+    (code >= 0x1f000 && code <= 0x1faff) ||
+    (code >= 0x20000 && code <= 0x2fffd) ||
+    (code >= 0x30000 && code <= 0x3fffd)
+  ) {
+    return 2;
+  }
+  return 1;
+}
+
+export function houseNameWeight(value: string): number {
+  let weight = 0;
+  for (const ch of Array.from(value)) {
+    weight += houseNameCharWeight(ch);
+  }
+  return weight;
+}
+
+export function stripControlChars(value: string): string {
+  return value.replace(controlCharsPattern, '');
+}
+
+export function truncateByWeight(value: string, maxWeight: number = HOUSE_NAME_MAX_WEIGHT): string {
+  let weight = 0;
+  let result = '';
+  for (const ch of Array.from(value)) {
+    const nextWeight = weight + houseNameCharWeight(ch);
+    if (nextWeight > maxWeight) break;
+    weight = nextWeight;
+    result += ch;
+  }
+  return result;
+}
+
+export function normalizeHouseName(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  const cleaned = stripControlChars(raw).trim();
+  if (!cleaned || houseNameWeight(cleaned) > HOUSE_NAME_MAX_WEIGHT) return null;
+  return cleaned;
+}
 
 export function normalizeFurnitureLight(
   furnitureId: string,
@@ -507,6 +568,20 @@ export function applyHouseSurface(
   world.houseInteriors = {
     ...world.houseInteriors,
     [String(instanceId)]: { ...interior, rooms: nextRooms },
+  };
+  return true;
+}
+
+export function renameHouse(world, instanceId: number, rawName: string): boolean {
+  if (!findPlacedHouse(world, instanceId)) return false;
+  const interior = getHouseInterior(world, instanceId);
+  if (!interior) return false;
+  const normalized = normalizeHouseName(rawName);
+  if (normalized === null) return false;
+  if (interior.name === normalized) return false;
+  world.houseInteriors = {
+    ...world.houseInteriors,
+    [String(instanceId)]: { ...interior, name: normalized },
   };
   return true;
 }

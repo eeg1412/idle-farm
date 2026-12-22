@@ -338,8 +338,13 @@ export function harborFactory(host:SharedThreeHost=getSharedThreeHost()){
    if(decor){
     const current=scene.ornamentAt(edit)
     if(!ghost&&sameDecoration(current,edit)){cancel();return true}
+    const creatingHouse=isHouseKind(kind)&&!edit.origin&&current?.kind!==kind
     if(!await submit('placeDecoration',kind,x,z,turn,edit.origin,approvedGhost,decorChoice(edit),edit.decorQuote))return false
     opts.toast(t('harbor.placed'))
+    if(creatingHouse){
+     const placed=getWorld()?.decorations?.find(d=>d.x===x&&d.z===z&&d.kind===kind&&Number.isSafeInteger(d.instanceId))
+     if(placed)opts.onHouseCreated?.(placed)
+    }
     return true
    }
    // Confirming a line left where it was simply ends the move.
@@ -364,6 +369,7 @@ export function harborFactory(host:SharedThreeHost=getSharedThreeHost()){
      const live=liveHouse(target)
      if(!live)return
      if(action==='edit')takeOver(()=>startMove(live.kind,-1,{x:live.x,z:live.z},0n,{...live}))
+     else if(action==='rename')takeOver(()=>opts.renameHouse?.(live))
      else takeOver(()=>opts.openHouse?.(live))
      return
     }
@@ -481,6 +487,9 @@ export function harborFactory(host:SharedThreeHost=getSharedThreeHost()){
    scene.magnify(Math.exp(-Math.max(-160,Math.min(e.deltaY,160))*.0018),v.x,v.y)
   })
   function keyboard(e){
+   const target=e.target as {tagName?:string;isContentEditable?:boolean}|null
+   const tag=typeof target?.tagName==='string'?target.tagName.toUpperCase():''
+   if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||target?.isContentEditable)return
    if(gate()||covered()||e.ctrlKey||e.metaKey||e.altKey)return
    // Escape closes the live tool before it can cancel a placement.
    if(development&&(previewSite||demo)&&e.key==='Escape')return
