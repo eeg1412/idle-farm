@@ -26,9 +26,11 @@ import merchantFemale from './merchant-female'
 import merchantMale from './merchant-male'
 import ordersFemale from './orders-female'
 import ordersMale from './orders-male'
+import robotFemale from './robot-female'
+import robotMale from './robot-male'
 
 type Build=(figure:Figure)=>void
-type Role=Exclude<TownSite,'operations'>|'estate'
+type Role=Exclude<TownSite,'operations'>|'estate'|'robot'
 const figures={
   tasks:[tasksFemale,tasksMale],
   estate:[estateFemale,estateMale],
@@ -42,6 +44,7 @@ const figures={
   research:[researchFemale,researchMale],
   merchant:[merchantFemale,merchantMale],
   orders:[ordersFemale,ordersMale],
+  robot:[robotFemale,robotMale],
 } satisfies Record<Role,[Build,Build]>
 
 // Preserve the original face print and idle/glance phases.
@@ -49,6 +52,11 @@ const profiles=[...farmProfiles,...townProfiles]
 export function figure(id:string,female:boolean){
   const role=id==='operations'?'estate':id
   const name=role+(female?'-female':'-male')
+  if(role==='robot')return {
+    name,
+    phase:(profiles.length+(female?0:1))*2.39996,
+    parts:mould(figures.robot[female?0:1],female,female?undefined:0x8f8690),
+  }
   const index=profiles.findIndex(p=>p.id===name)
   if(index<0)throw new RangeError(`Unknown harbor role: ${id}`)
   const profile=profiles[index]

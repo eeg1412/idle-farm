@@ -47,7 +47,7 @@ import { managerPages, openManagerGift, renderManager, renderManagerDirectory } 
 import { renderStatistics, renderFarmSaleHistory } from './management-records.ts';
 import { createManagerSpeechQueue, fitManagerSpeech, managerSpeechReadMs, managerSpeechTypingMs } from './manager-speech.ts';
 import { createGuideTip, createOnboardingSpeech, mountOnboardingOverlay } from './onboarding-overlay.ts';
-import { estateManagerChatLine, estateManagerWishLine } from './estate-manager-chat.ts';
+import { estateManagerChatLine, estateManagerWishLine, houseRobotChatLine } from './estate-manager-chat.ts';
 import { robotIntroLines, introLines, pageExplanation, taskExplanation, taskPageLines } from './onboarding-text.ts';
 import { managerTaskGuide } from './manager-help.ts';
 import { roboticLine, robotTaskPageLines } from './manager-dialogue.ts';
@@ -6071,10 +6071,12 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     startMapChat({ role, gender }, t('harbor.constructionHelp.' + voice + '.needsParking'));
   }
 
-  // A manager tapped on the estate map rises like the introduction's speaker and says one line
-  // for what it is doing. The map keeps running behind the overlay, as during the introduction.
+  // A manager tapped on the estate map (or the shift robot inside a house) rises like the
+  // introduction's speaker and says one line for what it is doing. The scene keeps running behind
+  // the overlay, as during the introduction.
   function startMapChat(manager, explanation?: string) {
-    if (blockTap || waiting || openingBlocked() || !world || status?.busy || current !== homePage || !estateMap ||
+    if (blockTap || waiting || openingBlocked() || !world || status?.busy || current !== homePage ||
+        (!estateMap && !activeHouse) ||
         modal || pendingModal || navigationMenu || intro || taskTalk || onboardingShown()) return;
     const { role, gender } = manager;
     if (!managerPortraits[role]?.[gender]) return;
@@ -6084,24 +6086,30 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const names = wishes?.map((id) => itemName(id));
     const wishText = wishes?.length ? estateManagerWishLine({ role, gender,
       item: names.map((name) => wishIconMark + name).join(t('estate.mapWish.itemSeparator')) }) : undefined;
-    const text = explanation || wishText || estateManagerChatLine(manager);
+    const text = explanation || wishText || (manager.houseChat ? houseRobotChatLine(manager) : estateManagerChatLine(manager));
     if (!text) return;
     // One icon per mark in the line, in item order (an {item} used twice repeats the items).
     const marks = wishText ? Array.from(wishText).filter((glyph) => glyph === wishIconMark).length : 0;
     const line = wishText
       ? { text, emphasis: names, iconMark: wishIconMark, icons: Array.from({ length: marks }, (_, index) => wishes[index % wishes.length]) }
       : explanation ? { text } : { text, emphasis: [] };
-    taskTalk = { page: homePage, mapChat: true, wish: wishText ? { role, items: wishes } : undefined,
+    const houseRobot = Boolean(manager.houseChat && activeHouse);
+    taskTalk = { page: homePage, mapChat: true, houseRobot, wish: wishText ? { role, items: wishes } : undefined,
       session: createOnboardingSpeech({ role, gender, lines: [line] }) };
+    if (activeHouse && role === 'robot') {
+      activeHouse.controller.setRobotTalking(true);
+      activeHouse.controller.onDialogStateChange();
+    }
     coast = null;
     focusIndex = -1;
     redraw();
   }
 
   // Today's wished items of a map manager while its wish bubble may show: daytime (no robot
-  // shift), wishes left and today's affinity below the daily cap. Undefined otherwise.
+  // shift; the robot itself may show wishes all day), wishes left and today's affinity below the
+  // daily cap. Undefined otherwise.
   function managerWishes(role) {
-    if (nightShift || !world || status?.busy) return undefined;
+    if ((role !== 'robot' && nightShift) || !world || status?.busy) return undefined;
     const relationship = world.managers?.roles?.[role];
     if (!relationship?.wants?.length || relationship.dailyGain >= managerDailyAffinityCap(world)) return undefined;
     return relationship.wants;
@@ -6125,19 +6133,25 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // After a gift from a wish talk: the same talk turns into the thanks in place (the manager stays
   // risen, its portrait changes expression, the buttons go). Without that talk a new one starts.
   function startMapThanks(role, line, wishTalk) {
-    if (!line?.text || !world || current !== homePage || !estateMap || modal || pendingModal || intro) return;
+    if (!line?.text || !world || current !== homePage || (!estateMap && !activeHouse) || modal || pendingModal || intro) return;
     if (wishTalk && taskTalk === wishTalk && !wishTalk.session.finished) {
       wishTalk.wish = undefined;
       wishTalk.expression = line.expression ?? 'smile';
       wishTalk.session.say([{ text: line.text, emphasis: [] }]);
+      if (activeHouse && role === 'robot') activeHouse.controller.setRobotTalking(true);
       focusIndex = -1;
       return;
     }
     if (taskTalk) return;
     const gender = managerStatus(world, role)?.gender;
     if (!gender || !managerPortraits[role]?.[gender]) return;
-    taskTalk = { page: homePage, mapChat: true, expression: line.expression ?? 'smile',
+    const houseRobot = Boolean(activeHouse && role === 'robot');
+    taskTalk = { page: homePage, mapChat: true, houseRobot, expression: line.expression ?? 'smile',
       session: createOnboardingSpeech({ role, gender, lines: [{ text: line.text, emphasis: [] }] }) };
+    if (activeHouse && role === 'robot') {
+      activeHouse.controller.setRobotTalking(true);
+      activeHouse.controller.onDialogStateChange();
+    }
     coast = null;
     focusIndex = -1;
   }
@@ -6184,6 +6198,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (!taskTalk) return;
     const { page, pageGuide, speaker, lesson: told, closing } = taskTalk;
     taskTalk = undefined;
+    if (activeHouse) {
+      activeHouse.controller.setRobotTalking(false);
+      activeHouse.controller.onDialogStateChange();
+    }
     moveTaskBanner(page, false);
     // A closing line (§6.5) ends the play: the page is usable again, no guide follows it.
     if (closing) {
@@ -7262,6 +7280,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (!activeHouse) return;
     const closing = activeHouse;
     activeHouse = undefined;
+    closing.controller.setRobotTalking(false);
+    if (taskTalk?.houseRobot) taskTalk = undefined;
     if (modal?.flow === 'house-decorate') activateDialog(undefined);
     if (pendingModal?.flow === 'house-decorate') pendingModal = undefined;
     closing.controller.dispose();
@@ -7429,7 +7449,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       onExit: exitHouse,
       onOpenDecorate: openHouseDecorate,
       onCloseDecorate: () => { if (modal?.flow === 'house-decorate') dismissDialog(); },
-      isDialogOpen: () => Boolean(modal || pendingModal || centerModalActive() || rewardNotice.active),
+      isDialogOpen: () => Boolean(modal || pendingModal || centerModalActive() || rewardNotice.active || taskTalk || onboardingShown()),
+      onRobotTap: (context) => startMapChat({ ...context, houseChat: true }),
+      getRobotWishes: () => managerWishes('robot'),
+      getItemIcon: managerWish.getIcon,
+      loadItemIcon: managerWish.loadIcon,
       estateClock: developmentToolsEnabled ? { sample: () => estateClock.sample() } : estateClock,
       weatherSession: estateWeatherSession,
       uiIcon,
@@ -8389,6 +8413,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const directHouse = hasWorld && !activeHouse ? directHouseTarget(world) : null;
     const stayInHouse = Boolean(activeHouse || directHouse || houseOpeningTarget != null);
     if (hasWorld && activeHouse) {
+      for (const id of managerWishes('robot') ?? []) {
+        const url = wishIconUrl(id);
+        if (textures.has(url)) touchImage(url, 'icon');
+      }
       const host = ensureSharedHost();
       host.mountCanvas(app.canvas);
       host.placeCanvas(layout);
@@ -8478,10 +8506,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       }
     }
 
-    // A map wish talk stays shown under the gift dialog it opened: drawn before the dialog; the
-    // talk takes no taps and the map stays blocked while it is shown, so the dialog's controls
-    // replace the talk's.
-    onboardingUnderModal = Boolean(modal && hasWorld && isHome && !activeHouse && taskTalk?.wish && taskTalk.page === homePage);
+    // A map wish talk (or house robot wish talk) stays shown under the gift dialog it opened:
+    // drawn before the dialog; the talk takes no taps and the scene stays blocked while it is
+    // shown, so the dialog's controls replace the talk's.
+    onboardingUnderModal = Boolean(modal && hasWorld && isHome && (!activeHouse || taskTalk?.houseRobot) && taskTalk?.wish && taskTalk.page === homePage);
     if (onboardingUnderModal) {
       onboardingMount = undefined;
       drawOnboarding();
@@ -8537,7 +8565,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     mountLeavingDrawers();
     if (!onboardingUnderModal) {
       onboardingMount = undefined;
-      if (hasWorld && !activeHouse) drawOnboarding();
+      if (hasWorld && (!activeHouse || taskTalk?.houseRobot)) drawOnboarding();
     }
     positionDrawers(performance.now(), false);
     positionLeavingDrawers(performance.now(), Boolean(hasWorld && !document.hidden));
@@ -8861,7 +8889,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     centerConfirm.refresh();
     centerInput.refresh();
     // A map chat line was picked in the old language; it closes instead of showing it.
-    if (taskTalk?.mapChat) taskTalk = undefined;
+    if (taskTalk?.mapChat) {
+      taskTalk = undefined;
+      if (activeHouse) {
+        activeHouse.controller.setRobotTalking(false);
+        activeHouse.controller.onDialogStateChange();
+      }
+    }
     redraw();
   });
   // The gl-ui EventSystem tracks drags that leave the canvas through document-level pointer moves.

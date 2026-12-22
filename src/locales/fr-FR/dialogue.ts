@@ -58,6 +58,92 @@ export default {
       return: "Cadeau prêt. Procédez au retrait.",
       // 用途：穗序资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: "Retrait confirmé. Registre mis à jour.",
+      // 用途：穗序在房屋或大地图有今日心愿时的心愿气泡，{item} 为物品名｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        "Souhait du jour consigné au registre privé : {item}.",
+        "Journal d’entretien mis à jour. Objet souhaité aujourd’hui : {item}.",
+        "Sui réserve une ligne sur sa liste de souhaits : {item}.",
+        "Le module affectif note une douce attente pour ceci : {item}.",
+        "Souhait personnel actif. Objet attendu : {item}.",
+      ],
+      // 用途：穗序在房屋内外按环境、天气、时段与装修状态触发的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+      houseChat: {
+        // 用途：室内无灯且白天／清晨的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        noLampDay: [
+          "Aucune lampe détectée ici. Le jour suffit, pensez à en poser avant le soir.",
+          "Zéro luminaire relevé. La lumière du jour reste suffisante jusqu’au soir.",
+        ],
+        // 用途：室内无亮灯且黄昏／夜晚的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        darkRoom: [
+          "Luminosité faible. Mode basse lumière activé, pensez à allumer une lampe.",
+          "Aucune lampe allumée ce soir. Optique nocturne enclenchée pour cette pièce.",
+        ],
+        // 用途：室内有亮灯且黄昏／夜晚的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        litRoom: [
+          "Lampe allumée. Lumière chaude stable ; le module affectif note le calme.",
+          "Éclairage intérieur doux et régulier. Le confort de la pièce est optimal.",
+        ],
+        // 用途：室内雨天的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        rainIndoor: [
+          "Pluie détectée derrière la vitre. L’air intérieur reste sec et agréable.",
+          "Bruit de pluie entendu dedans. Étanchéité et confort intérieur confirmés.",
+        ],
+        // 用途：室外雨天穿雨衣巡检的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        rainOutdoor: [
+          "Imperméable vérifié étanche. Ronde de la cour sous la pluie en cours.",
+          "Protection pluie intacte. Sui inspecte le jardin malgré l’averse.",
+        ],
+        // 用途：清晨晴朗的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        morningClear: [
+          "Contrôle matinal terminé. Une lumière douce baigne déjà la maison.",
+          "Matin clair confirmé. Sui est prête pour l’entretien quotidien.",
+        ],
+        // 用途：白天晴朗的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        dayClear: [
+          "Ciel dégagé et air sain relevés. Conditions idéales pour l’entretien.",
+          "Journée claire et lumineuse. Le module affectif enregistre un état serein.",
+        ],
+        // 用途：黄昏晴朗的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        eveningClear: [
+          "Coucher du soleil en cours. Préparation de la ronde et des lumières.",
+          "Soirée claire confirmée. Sui passe doucement en mode veille du soir.",
+        ],
+        // 用途：夜晚晴朗且室内的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        nightIndoor: [
+          "Nuit calme à l’intérieur. Mode silencieux activé pour préserver le repos.",
+          "Veille nocturne stable dedans. Tous les relevés de la maison sont calmes.",
+        ],
+        // 用途：夜晚晴朗且室外可见萤火虫的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        nightFirefly: [
+          "Lucioles repérées dans la cour. Bruit de pas réduit pour ne pas les gêner.",
+          "Lueur des lucioles consignée dehors. Le module affectif note une douce joie.",
+        ],
+        // 用途：正在扫地／浇花／擦拭／除尘／修剪等家务的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        housework: [
+          "Entretien ménager en cours. Poussière et désordre traités selon le plan.",
+          "Soin de la maison vérifié. Chaque recoin propre améliore le bien-être.",
+        ],
+        // 用途：全屋零家具时的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        emptyHouse: [
+          "Zéro meuble détecté. La pièce résonne, mais le passage du balai est 100 % libre.",
+          "Sol entièrement nu. Malgré l’écho, l’efficacité du ménage est maximale.",
+        ],
+        // 用途：全屋有家具但无床时的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        noBed: [
+          "Sui ne dort pas, mais sans lit, les invités humains n’ont où se reposer.",
+          "Nombre de lits : zéro. La veille me suffit, pas aux visiteurs fatigués.",
+        ],
+        // 用途：全屋有家具但无马桶时的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        noToilet: [
+          "Aucunes toilettes détectées. Sui s’en passe, mais vos invités seront gênés.",
+          "Sanitaires absents. Le journal relève un manque critique pour le confort.",
+        ],
+        // 用途：全屋有家具但无灶台与餐桌时的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        noKitchen: [
+          "Sui se recharge bien, mais sans fourneau ni table, impossible de cuisiner.",
+          "Cuisine et repas : zéro. Les humains ne peuvent pas vivre de batterie.",
+        ],
+      },
     },
     male: {
       // 用途：衡尺有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -105,6 +191,92 @@ export default {
       return: "Cadeau prêt. Interface de retrait en attente.",
       // 用途：衡尺资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: "Retrait confirmé. Registre archivé.",
+      // 用途：衡尺在房屋或大地图有今日心愿时的心愿气泡，{item} 为物品名｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        "Paramètre de souhait calibré. Objet ciblé aujourd’hui : {item}.",
+        "Compartiment de sacoche réservé pour cet objet : {item}.",
+        "Le diagnostic de Heng inscrit un objet souhaité : {item}.",
+        "Souhait du jour verrouillé. Objet attendu : {item}.",
+        "Archive personnelle en attente de l’article suivant : {item}.",
+      ],
+      // 用途：衡尺在房屋内外按环境、天气、时段与装修状态触发的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+      houseChat: {
+        // 用途：室内无灯且白天／清晨的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        noLampDay: [
+          "Scan lumineux : zéro lampe. Le jour suffit, posez-en une avant la nuit.",
+          "Aucun luminaire détecté. Luminosité diurne correcte, mais prévoyez le soir.",
+        ],
+        // 用途：室内无亮灯且黄昏／夜晚的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        darkRoom: [
+          "Lux sous le seuil. Capteurs basse lumière actifs ; allumez une lampe.",
+          "Obscurité intérieure confirmée. Le diagnostic conseille d’allumer la pièce.",
+        ],
+        // 用途：室内有亮灯且黄昏／夜晚的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        litRoom: [
+          "Puissance lumineuse stable. Lux optimaux et teinte intérieure chaleureuse.",
+          "Éclairage du soir validé. Diagnostic : agréable écart de confort.",
+        ],
+        // 用途：室内雨天的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        rainIndoor: [
+          "Pluie mesurée sur la vitre. L’humidité intérieure reste dans les normes.",
+          "Averse extérieure relevée. Toit et vitres affichent zéro vibration anormale.",
+        ],
+        // 用途：室外雨天穿雨衣巡检的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        rainOutdoor: [
+          "Étanchéité de l’imperméable à 100 %. Ronde extérieure sous la pluie active.",
+          "Vibrations normales sous l’averse. Heng poursuit l’inspection de la cour.",
+        ],
+        // 用途：清晨晴朗的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        morningClear: [
+          "Autodiagnostic matinal validé. Ciel clair et luminosité en hausse.",
+          "Calibrage de l’aube achevé. Tous les paramètres du foyer sont nominaux.",
+        ],
+        // 用途：白天晴朗的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        dayClear: [
+          "Temps diurne dégagé. Aération et lumière respectent les spécifications.",
+          "Zéro nuage relevé. Visibilité optimale pour le diagnostic de midi.",
+        ],
+        // 用途：黄昏晴朗的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        eveningClear: [
+          "Angle crépusculaire atteint. Liste de ronde et d’éclairage prête.",
+          "Soirée dégagée relevée. Heng calibre ses capteurs pour la garde de nuit.",
+        ],
+        // 用途：夜晚晴朗且室内的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        nightIndoor: [
+          "Mode nuit dedans. Moteurs passés en régime silencieux pour la garde.",
+          "Aucune perturbation intérieure. La surveillance silencieuse reste nominale.",
+        ],
+        // 用途：夜晚晴朗且室外可见萤火虫的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        nightFirefly: [
+          "Bioluminescence dehors : lucioles. Bruit moteur abaissé par précaution.",
+          "Trajectoires de lucioles relevées. Vibrations réduites pour leur calme.",
+        ],
+        // 用途：正在扫地／浇花／擦拭／除尘／修剪等家务的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        housework: [
+          "Routine ménagère active. Taux de poussière ramené vers zéro.",
+          "Cycle d’entretien vérifié. La propreté reste strictement conforme.",
+        ],
+        // 用途：全屋零家具时的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        emptyHouse: [
+          "Meubles : zéro. Écho prononcé, mais voies de balayage 100 % dégagées.",
+          "Pièce nue mesurée. Forte réverbération, zéro obstacle au nettoyage.",
+        ],
+        // 用途：全屋有家具但无床时的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        noBed: [
+          "Zéro lit détecté. Heng ne dort jamais, mais les humains ont besoin de repos.",
+          "Module de sommeil absent. Les visiteurs humains n’ont aucun lieu de repos.",
+        ],
+        // 用途：全屋有家具但无马桶时的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        noToilet: [
+          "Aucunes toilettes au relevé. Heng s’en passe, mais la note d’habitat chute.",
+          "Sanitaires absents. Le diagnostic signale un fort embarras pour les invités.",
+        ],
+        // 用途：全屋有家具但无灶台与餐桌时的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        noKitchen: [
+          "Ni fourneau ni table. Heng se branche ; les humains doivent manger.",
+          "Modules repas : zéro. Impossible de recharger un invité sur secteur.",
+        ],
+      },
     },
   },
   tasks: {

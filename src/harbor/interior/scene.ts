@@ -20,6 +20,7 @@ import {
   defaultFloorId,
   defaultWallId,
   doorKeyOf,
+  entranceDoorKey,
   furnitureById,
   houseLayouts,
   layoutDoorKeys,
@@ -28,6 +29,13 @@ import {
   type HouseLayoutDef,
   type RoomDef,
 } from '../../game/house-catalog.ts'
+import {
+  createHouseRobot,
+  type HouseRobotController,
+  type RobotGender,
+  type RobotTimePeriod,
+} from './robot-actor'
+import type { RobotActionId } from './robot-interactions'
 import {
   doorClearanceCells,
   furnitureSpan,
@@ -58,7 +66,28 @@ export type InteriorSurfaceDraft = {
   doors?: Record<string, string>
 }
 
+export type HouseRobotChatContext = {
+  role: 'robot'
+  gender: RobotGender
+  zone: 'indoor' | 'outdoor'
+  roomId: string | null
+  roomHasAnyLamp: boolean
+  roomHasActiveLight: boolean
+  lightingOn: boolean
+  furnitureCount: number
+  hasBed: boolean
+  hasToilet: boolean
+  hasKitchen: boolean
+  action: RobotActionId | null
+  raining: boolean
+  wearingRainwear: boolean
+  timePeriod: RobotTimePeriod
+  firefliesVisible: boolean
+  wish?: string
+}
+
 export type InteriorHit =
+  | { type: 'robot'; context: HouseRobotChatContext }
   | { type: 'furniture'; uid: number; id: string; x: number; z: number; turn: number }
   | { type: 'door'; doorKey: string }
   | { type: 'cell'; x: number; z: number; roomId: string }
@@ -1009,6 +1038,15 @@ export class HouseInteriorScene {
   private fireflyMat: T.ShaderMaterial | null = null
   private fireflyMaxCount = 0
 
+  // Autonomous interior/courtyard robot & animated door state
+  private robotGender: RobotGender
+  private readonly robotSeed: number | undefined
+  private robot: HouseRobotController | null = null
+  private readonly robotHeadTmp = new T.Vector3()
+  private readonly doorAngles = new Map<string, number>()
+  private readonly doorShadowAngles = new Map<string, number>()
+  private lastDoorShadowAt = -Infinity
+
   // Camera & view state
   private w = 1
   private h = 1
@@ -1036,6 +1074,10 @@ export class HouseInteriorScene {
   private cachedDaylight: ReturnType<typeof estateDayAt> | null = null
   private lastDayKey = ''
   private lastClockRate: number | undefined
+  private lastClockSecond = 12 * 3600
+  private lastClockSunrise = 6 * 3600
+  private lastClockSunset = 18 * 3600
+  private lastFirefliesVisible = false
   private night = 0
   private rain = 0
   private lastSunDir = new T.Vector3(0, 0, 0)
@@ -1049,6 +1091,8 @@ export class HouseInteriorScene {
     kind: HouseKind,
     houseTurn: number,
     interior: HouseInterior,
+    robotGender: RobotGender = 'female',
+    robotSeed?: number,
   ) {
     if (isSharedThreeHost(hostOrRenderer)) {
       this.host = hostOrRenderer
@@ -1061,6 +1105,8 @@ export class HouseInteriorScene {
     }
     this.layout = houseLayouts[kind]
     this.houseTurn = normalizeTurn(houseTurn)
+    this.robotGender = robotGender === 'male' ? 'male' : 'female'
+    this.robotSeed = robotSeed
     this._viewQuarter = this.defaultViewQuarter()
     this.angle = BASE_ANGLE + this._viewQuarter * HALF_PI
     this.targetAngle = this.angle
@@ -1324,7 +1370,22 @@ export class HouseInteriorScene {
       }
     }
 
-    // Step 4: Initialize environment probe, cutaway, overlays & camera (0.95 -> 1.0)
+    // Step 4: Initialize environment probe, robot, cutaway, overlays & camera (0.95 -> 1.0)
+    if (!this.robot) {
+      this.doorAngles.clear()
+      this.doorShadowAngles.clear()
+      this.robot = createHouseRobot({
+        layout: this.layout,
+        interior: this.interior,
+        gender: this.robotGender,
+        lampUniforms: this.lampUniforms,
+        seed: this.robotSeed,
+      })
+      this.scene.add(this.robot.root)
+      if (this.editPreview) {
+        this.robot.syncInterior(this.interior, this.editPreview)
+      }
+    }
     if (!this.probe && !this.contextLost && !this.renderer.getContext().isContextLost()) {
       this.probe = skylight(this.renderer)
       this.scene.environment = this.probe.texture
@@ -1342,8 +1403,22 @@ export class HouseInteriorScene {
     onProgress?.(1)
   }
 
-  sync(houseTurn: number, interior: HouseInterior): void {
+  setRobotGender(gender: RobotGender): void {
     if (this.disposed) return
+    const next: RobotGender = gender === 'male' ? 'male' : 'female'
+    if (this.robotGender === next) return
+    this.robotGender = next
+    if (this.robot) {
+      this.robot.setGender(next)
+      this.dirty = true
+    }
+  }
+
+  sync(houseTurn: number, interior: HouseInterior, robotGender?: RobotGender): void {
+    if (this.disposed) return
+    if (robotGender !== undefined) {
+      this.setRobotGender(robotGender)
+    }
     const nextTurn = normalizeTurn(houseTurn)
     const turnChanged = nextTurn !== this.houseTurn
     this.houseTurn = nextTurn
@@ -1357,6 +1432,7 @@ export class HouseInteriorScene {
     if (!this.prepared) return
 
     let changed = turnChanged
+    let furnitureChanged = false
 
     if (stylesChanged) {
       this.rebuildShell()
@@ -1377,6 +1453,7 @@ export class HouseInteriorScene {
         entry.model.dispose()
         this.placedEntries.delete(uid)
         changed = true
+        furnitureChanged = true
       }
     }
 
@@ -1386,6 +1463,7 @@ export class HouseInteriorScene {
       if (!existing) {
         this.mountPlacedFurniture(item)
         changed = true
+        furnitureChanged = true
       } else if (existing.placed.id !== item.id) {
         existing.contactShadow?.removeFromParent()
         existing.model.root.removeFromParent()
@@ -1393,6 +1471,7 @@ export class HouseInteriorScene {
         this.placedEntries.delete(item.uid)
         this.mountPlacedFurniture(item)
         changed = true
+        furnitureChanged = true
       } else if (
         existing.placed.x !== item.x ||
         existing.placed.z !== item.z ||
@@ -1402,6 +1481,7 @@ export class HouseInteriorScene {
         this.positionPlacedEntry(existing)
         this.applyEntryLightAppearance(existing)
         changed = true
+        furnitureChanged = true
       } else if (
         existing.placed.lightColor !== item.lightColor ||
         existing.placed.lightBrightness !== item.lightBrightness
@@ -1410,6 +1490,10 @@ export class HouseInteriorScene {
         this.applyEntryLightAppearance(existing)
         changed = true
       }
+    }
+
+    if (furnitureChanged) {
+      this.robot?.syncInterior(this.interior, this.editPreview)
     }
 
     if (changed) {
@@ -1548,6 +1632,7 @@ export class HouseInteriorScene {
       this.applyCutaway()
       this.updateLampLights()
       this.updateGridVisibility()
+      this.robot?.syncInterior(this.interior, this.editPreview)
     }
     this.dirty = true
     this.shadowDirty = true
@@ -1623,13 +1708,28 @@ export class HouseInteriorScene {
     this.dirty = true
   }
 
-  pick(sx: number, sy: number, ignoreFurniture = false, pickDoors = false): InteriorHit {
+  pick(
+    sx: number,
+    sy: number,
+    ignoreFurniture = false,
+    pickDoors = false,
+    includeRobot = false,
+  ): InteriorHit {
     if (this.disposed || !this.prepared || this.w <= 0 || this.h <= 0) {
       return { type: 'none' }
     }
     this.camera.updateMatrixWorld()
     this.ndc.set((2 * sx) / this.w - 1, 1 - (2 * sy) / this.h)
     this.raycaster.setFromCamera(this.ndc, this.camera)
+
+    if (!ignoreFurniture && !pickDoors && includeRobot && this.robot) {
+      if (this.robot.hitTestRay(this.raycaster)) {
+        const context = this.getRobotChatContext()
+        if (context) {
+          return { type: 'robot', context }
+        }
+      }
+    }
 
     if (pickDoors && this.shell && this.shell.doorMeshes.length > 0) {
       this.shell.root.updateMatrixWorld(true)
@@ -1710,6 +1810,99 @@ export class HouseInteriorScene {
     return null
   }
 
+  getRobotChatContext(): HouseRobotChatContext | null {
+    if (this.disposed || !this.robot) return null
+    const snap = this.robot.getTapSnapshot()
+    const furniture = this.interior.furniture
+    const furnitureCount = furniture.length
+    let hasBed = false
+    let hasToilet = false
+    let hasKitchen = false
+    let roomHasAnyLamp = false
+    let roomHasActiveLight = false
+    const checkRoomLight = snap.zone === 'indoor' && snap.roomId !== null
+
+    for (let i = 0; i < furnitureCount; i++) {
+      const f = furniture[i]
+      if (!Object.hasOwn(furnitureById, f.id)) continue
+      const def = furnitureById[f.id]
+      if (def.sub === 'bedroomBed') hasBed = true
+      else if (def.sub === 'toiletFixture') hasToilet = true
+      else if (def.sub === 'kitchenCounter' || def.sub === 'kitchenDining') hasKitchen = true
+
+      if (checkRoomLight && def.light) {
+        if (roomAtCell(this.layout, f.x, f.z)?.id === snap.roomId) {
+          roomHasAnyLamp = true
+          if (this._lightsOn && (f.lightBrightness ?? 100) > 0) {
+            roomHasActiveLight = true
+          }
+        }
+      }
+    }
+
+    const sec = this.lastClockSecond
+    const sunrise = this.lastClockSunrise
+    const sunset = this.lastClockSunset
+    const eveningStart = Math.max(10 * 3600 + 1800, sunset - 2700)
+    let timePeriod: RobotTimePeriod
+    if (sec >= sunrise - 1800 && sec < 10 * 3600) {
+      timePeriod = 'morning'
+    } else if (sec >= 10 * 3600 && sec < eveningStart) {
+      timePeriod = 'day'
+    } else if (sec >= eveningStart && sec < sunset + 2400) {
+      timePeriod = 'evening'
+    } else {
+      timePeriod = 'night'
+    }
+
+    const raining = this.rain > 0.15
+    const firefliesVisible = this.lastFirefliesVisible && this.rain <= 0.15
+
+    return {
+      role: 'robot',
+      gender: this.robotGender,
+      zone: snap.zone,
+      roomId: snap.roomId,
+      roomHasAnyLamp,
+      roomHasActiveLight,
+      lightingOn: this._lightsOn,
+      furnitureCount,
+      hasBed,
+      hasToilet,
+      hasKitchen,
+      action: snap.action,
+      raining,
+      wearingRainwear: snap.wearingRainwear,
+      timePeriod,
+      firefliesVisible,
+    }
+  }
+
+  getRobotHeadScreenPosition(): { x: number; y: number; scale: number; visible: boolean } | null {
+    if (this.disposed || !this.prepared || !this.robot || this.w <= 0 || this.h <= 0) {
+      return null
+    }
+    this.camera.updateMatrixWorld()
+    const ndc = this.robot.getHeadWorldPosition(this.robotHeadTmp).project(this.camera)
+    const x = (ndc.x * 0.5 + 0.5) * this.w
+    const y = (-ndc.y * 0.5 + 0.5) * this.h
+    const scale = clamp(this.zoom / 1.5, 0.85, 1.45)
+    const visible =
+      ndc.z >= -1 &&
+      ndc.z <= 1 &&
+      x >= -40 &&
+      x <= this.w + 40 &&
+      y >= -40 &&
+      y <= this.h + 40
+    return { x, y, scale, visible }
+  }
+
+  setRobotTalking(active: boolean): void {
+    if (this.disposed) return
+    this.robot?.setTalking(active, this.camera.position)
+    this.dirty = true
+  }
+
   frame(
     now: number,
     estateClock: { sample: () => any },
@@ -1739,6 +1932,7 @@ export class HouseInteriorScene {
     const previewActive = this.editPreview !== null
     const highlightActive = this.surfaceHighlight !== null
     const doorHighlightActive = this.doorHighlight !== null
+    const robotActive = this.robot !== null
     const daylightDue = !this.cachedDaylight || now - this.lastDaySampleAt >= DAYLIGHT_SAMPLE_INTERVAL_MS
 
     if (
@@ -1751,6 +1945,7 @@ export class HouseInteriorScene {
       !previewActive &&
       !highlightActive &&
       !doorHighlightActive &&
+      !robotActive &&
       !daylightDue
     ) {
       return false
@@ -1777,6 +1972,15 @@ export class HouseInteriorScene {
 
     // Sample estate daylight & smooth weather/night
     const clockSample = normalizeClockSample(estateClock?.sample?.())
+    if (typeof clockSample.second === 'number' && Number.isFinite(clockSample.second)) {
+      this.lastClockSecond = ((clockSample.second % 86400) + 86400) % 86400
+    }
+    if (typeof clockSample.sunrise === 'number' && Number.isFinite(clockSample.sunrise)) {
+      this.lastClockSunrise = clockSample.sunrise
+    }
+    if (typeof clockSample.sunset === 'number' && Number.isFinite(clockSample.sunset)) {
+      this.lastClockSunset = clockSample.sunset
+    }
     const clockChanged =
       !this.cachedDaylight ||
       this.lastDayKey !== clockSample.dayKey ||
@@ -1800,11 +2004,15 @@ export class HouseInteriorScene {
       this.rain = clampedRain
     }
 
-    // Update lighting, window tint, lamps, outdoor rain & fireflies
+    // Update lighting, window tint, lamps, outdoor rain, fireflies & autonomous robot
     const timeSec = now / 1000
     this.updateLighting(day)
     this.updateRain(dt)
     this.updateFireflies(timeSec)
+    if (this.robot) {
+      const { doorTargets } = this.robot.update(dt, timeSec, this.rain)
+      this.updateAnimatedDoors(doorTargets, dt, now)
+    }
 
     // Animate preview gentle hover & surface highlight pulse
     if (this.previewModel && this.editPreview) {
@@ -1886,6 +2094,13 @@ export class HouseInteriorScene {
     this.unsubscribeGraphics?.()
     this.unsubscribeGraphics = null
     this.surfaceDraft = null
+
+    if (this.robot) {
+      this.robot.dispose()
+      this.robot = null
+    }
+    this.doorAngles.clear()
+    this.doorShadowAngles.clear()
 
     if (this.shell) {
       this.shell.root.removeFromParent()
@@ -2154,9 +2369,79 @@ export class HouseInteriorScene {
     const shell = buildHouseShell(this.layout, this.effectiveInterior(), this.lampUniforms)
     this.shell = shell
     this.scene.add(shell.root)
+    for (const [doorKey, angle] of this.doorAngles) {
+      if (Math.abs(angle) > 0.0005) {
+        shell.setDoorOpen(doorKey, angle)
+      }
+    }
     this.applyDetailLevel()
     this.applyCutaway()
     this.shadowDirty = true
+  }
+
+  private isExteriorHidden(side: ExteriorWallSide): boolean {
+    return HIDDEN_EXTERIOR_BY_QUARTER[this._viewQuarter].includes(side)
+  }
+
+  private updateAnimatedDoors(doorTargets: Map<string, number>, dt: number, now: number): void {
+    if (!this.shell) return
+    const allKeys = new Set<string>(doorTargets.keys())
+    for (const key of this.doorAngles.keys()) {
+      allKeys.add(key)
+    }
+    if (allKeys.size === 0) return
+
+    let visibleDoorNeedsShadow = false
+    for (const key of allKeys) {
+      const target = doorTargets.get(key) ?? 0
+      const current = this.doorAngles.get(key) ?? 0
+      let next: number
+      if (Math.abs(target - current) < 0.002) {
+        next = Math.abs(target) < 0.002 ? 0 : target
+      } else {
+        const opening = Math.abs(target) > Math.abs(current)
+        const rate = opening ? 11 : 7
+        const k = Math.min(1, 1 - Math.exp(-dt * rate))
+        next = current + (target - current) * k
+        if (Math.abs(target - next) < 0.002) {
+          next = Math.abs(target) < 0.002 ? 0 : target
+        }
+      }
+
+      if (next !== current) {
+        if (next === 0) {
+          this.doorAngles.delete(key)
+        } else {
+          this.doorAngles.set(key, next)
+        }
+        this.shell.setDoorOpen(key, next)
+      }
+
+      const isVisible =
+        key === entranceDoorKey ? !this.isExteriorHidden('south') : this._wallMode === 'full'
+      if (isVisible) {
+        const lastShadowAngle = this.doorShadowAngles.get(key) ?? 0
+        if (Math.abs(next - lastShadowAngle) >= 0.08) {
+          visibleDoorNeedsShadow = true
+        }
+      }
+    }
+
+    if (visibleDoorNeedsShadow && now - this.lastDoorShadowAt >= 100) {
+      this.shadowDirty = true
+      this.lastDoorShadowAt = now
+      for (const key of allKeys) {
+        const isVisible =
+          key === entranceDoorKey ? !this.isExteriorHidden('south') : this._wallMode === 'full'
+        if (!isVisible) continue
+        const angle = this.doorAngles.get(key) ?? 0
+        if (angle === 0) {
+          this.doorShadowAngles.delete(key)
+        } else {
+          this.doorShadowAngles.set(key, angle)
+        }
+      }
+    }
   }
 
   private mountPlacedFurniture(placed: PlacedFurniture): void {
@@ -2354,7 +2639,10 @@ export class HouseInteriorScene {
 
     // Soften contact shadow in dark unlit rooms at night; keep crisp ~0.34 in daylight or lit rooms.
     const contactFactor = this.totalActiveLampCount > 0 ? 1 : (1 - n) * (1 - 0.18 * r)
-    this.contactShadowMat.opacity = 0.18 + 0.16 * contactFactor
+    const indoorShadowOpacity = 0.18 + 0.16 * contactFactor
+    this.contactShadowMat.opacity = indoorShadowOpacity
+    const outdoorShadowOpacity = 0.14 + 0.2 * (1 - n) * (1 - 0.25 * r)
+    this.robot?.setShadowOpacity(indoorShadowOpacity, outdoorShadowOpacity)
 
     // Scene clear background color
     this.bgColor
@@ -2696,13 +2984,20 @@ export class HouseInteriorScene {
   }
 
   private updateFireflies(timeSec: number): void {
-    if (!this.fireflyMesh || !this.fireflyMat) return
+    if (!this.fireflyMesh || !this.fireflyMat) {
+      this.lastFirefliesVisible = false
+      return
+    }
     const strength =
       T.MathUtils.smoothstep(this.night, 0.18, 0.72) *
       (1 - T.MathUtils.smoothstep(this.rain, 0.02, 0.25))
     const active = strength > 0.005
     this.fireflyMesh.visible = active
-    if (!active) return
+    this.lastFirefliesVisible = active && strength > 0.05
+    if (!active) {
+      this.fireflyMat.uniforms.uStrength.value = 0
+      return
+    }
     this.fireflyMat.uniforms.uTime.value = timeSec
     this.fireflyMat.uniforms.uStrength.value = strength
   }

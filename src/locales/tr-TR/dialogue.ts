@@ -58,6 +58,92 @@ export default {
       return: 'Karşılık hazır. Teslim al.',
       // 用途：穗序资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Teslim alındı. Hediye kaydı güncel.',
+      // 用途：穗序在房屋或大地图有今日心愿时的心愿气泡，{item} 为物品名｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Günün kişisel dileği özel kayda eklendi: {item}.',
+        'Bakım günlüğü güncellendi. Bugün istenen eşya: {item}.',
+        'Ekin dilek listesinde bir satır ayırdı: {item}.',
+        'Duygu modülü şu eşya için tatlı bir beklenti kaydediyor: {item}.',
+        'Kişisel dilek etkin. Beklenen eşya: {item}.',
+      ],
+      // 用途：穗序在房屋内外按环境、天气、时段与装修状态触发的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+      houseChat: {
+        // 用途：室内无灯且白天／清晨的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        noLampDay: [
+          'Bu odada lamba algılanmadı. Gündüz ışığı yeterli, akşamdan önce lamba ekle.',
+          'Bakım günlüğü: sıfır lamba. Gün ışığı şimdilik yeterli ama geceye hazırlık gerek.',
+        ],
+        // 用途：室内无亮灯且黄昏／夜晚的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        darkRoom: [
+          'Oda aydınlığı düşük. Düşük ışık modu etkin, lütfen bir lamba yak.',
+          'Akşam oldu ve yanan lamba yok. Düşük ışık bakım optiği devrede.',
+        ],
+        // 用途：室内有亮灯且黄昏／夜晚的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        litRoom: [
+          'İç lamba açık. Sıcak ışık doğrulandı; duygu modülü huzur kaydediyor.',
+          'Akşam aydınlatması dengeli ve yumuşak. Oda konforu ideal düzeyde.',
+        ],
+        // 用途：室内雨天的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        rainIndoor: [
+          'Cam dışında yağmur algılandı. İç mekan nemi konforlu aralıkta.',
+          'İçeriden yağmur sesi dinleniyor. Kuruluk ve yalıtım değerleri normal.',
+        ],
+        // 用途：室外雨天穿雨衣巡检的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        rainOutdoor: [
+          'Yağmurluk su geçirmezliği doğrulandı. Yağmurlu avlu devriyesi sürüyor.',
+          'Su yalıtımlı koruma sağlam. Ekin yağmur altında bahçeyi kontrol ediyor.',
+        ],
+        // 用途：清晨晴朗的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        morningClear: [
+          'Sabah öz denetimi tamam. Eve yumuşak sabah ışığı doluyor.',
+          'Açık sabah doğrulandı. Ekin gündüz ev bakımına hazır.',
+        ],
+        // 用途：白天晴朗的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        dayClear: [
+          'Açık gökyüzü ve temiz hava akışı algılandı. Bakım için ideal koşullar.',
+          'Gün ışığı parlak ve dengeli. Duygu modülü hoş bir gün kaydediyor.',
+        ],
+        // 用途：黄昏晴朗的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        eveningClear: [
+          'Gün batımı başladı. Akşam devriyesi ve lamba kontrolü hazırlanıyor.',
+          'Akşam göğü açık. Ekin yumuşak biçimde akşam bakım moduna geçiyor.',
+        ],
+        // 用途：夜晚晴朗且室内的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        nightIndoor: [
+          'İçeride sakin gece. Huzurlu dinlenme için sessiz bekleme modu açık.',
+          'Ev içi gece nöbeti dengeli. Tüm oda ölçümleri sakin seyrediyor.',
+        ],
+        // 用途：夜晚晴朗且室外可见萤火虫的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        nightFirefly: [
+          'Avluda ateş böcekleri algılandı. Ürkütmemek için adım sesi azaltıldı.',
+          'Bahçede ateş böceği ışıltısı kaydedildi. Duygu modülü dingin sevinç bildiriyor.',
+        ],
+        // 用途：正在扫地／浇花／擦拭／除尘／修剪等家务的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        housework: [
+          'Rutin ev bakımı sürüyor. Toz ve dağınıklık programa göre temizleniyor.',
+          'Bakım görevi doğrulandı. Her köşenin temizliği oda konforunu artırıyor.',
+        ],
+        // 用途：全屋零家具时的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        emptyHouse: [
+          'Sıfır mobilya algılandı. Oda yankılanıyor ama süpürme yolu %100 açık.',
+          'Boş zemin tarandı. Yankı dışında temizlik verimi en üst düzeyde.',
+        ],
+        // 用途：全屋有家具但无床时的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        noBed: [
+          'Ekin uyumaz ama yatak yok. İnsan konukların dinlenecek yeri olmayacak.',
+          'Yatak sayısı: sıfır. Bana bekleme modu yeter, yorgun konuklara yatak gerek.',
+        ],
+        // 用途：全屋有家具但无马桶时的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        noToilet: [
+          'Tuvalet algılanmadı. Ekin’in ihtiyacı yok ama konuklar zor durumda kalır.',
+          'Tuvalet eksik. Yaşam günlüğü insanlar için acil bir eksiklik bildiriyor.',
+        ],
+        // 用途：全屋有家具但无灶台与餐桌时的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        noKitchen: [
+          'Ekin şarjla idare eder ama ocak ve masa olmadan insanlar yemek yiyemez.',
+          'Mutfak ve yemek masası: sıfır. Konuklar pil enerjisiyle doyamaz.',
+        ],
+      },
     },
     male: {
       // 用途：衡尺有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -105,6 +191,92 @@ export default {
       return: 'Karşılık hazır. Alım arayüzü beklemede.',
       // 用途：衡尺资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Teslim onaylandı. Hediye arşive alındı.',
+      // 用途：衡尺在房屋或大地图有今日心愿时的心愿气泡，{item} 为物品名｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Dilek parametresi kalibre edildi. Bugünkü hedef eşya: {item}.',
+        'Bel çantası bölmesi şu eşya için ayrıldı: {item}.',
+        'Ölçer’in tanı günlüğünde istenen eşya: {item}.',
+        'Günlük dilek kilitlendi. Beklenen eşya: {item}.',
+        'Özel arşiv kaydı şu eşyayı bekliyor: {item}.',
+      ],
+      // 用途：衡尺在房屋内外按环境、天气、时段与装修状态触发的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+      houseChat: {
+        // 用途：室内无灯且白天／清晨的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        noLampDay: [
+          'Armatür taraması: sıfır lamba. Gündüz lüksü yeterli; gece öncesi ekle.',
+          'Lamba bulunmadı. Mevcut gün ışığı kurtarıyor ama gece hazırlığı şart.',
+        ],
+        // 用途：室内无亮灯且黄昏／夜晚的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        darkRoom: [
+          'Lüks değeri eşiğin altında. Düşük ışık sensörü açık; bir lamba yak.',
+          'İçeride karanlık doğrulandı. Tanı paneli aktif aydınlatma öneriyor.',
+        ],
+        // 用途：室内有亮灯且黄昏／夜晚的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        litRoom: [
+          'Lamba çıkışı kararlı. Lüks değeri ideal, ışık tonu sıcak ölçülüyor.',
+          'Akşam aydınlatması doğrulandı. Tanı çıktısı: hoş bir sapma.',
+        ],
+        // 用途：室内雨天的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        rainIndoor: [
+          'Dış camda yağmur ölçüldü. İç mekan nemi tolerans sınırları içinde.',
+          'Dış yağış kaydedildi. Çatı ve cam contalarında titreşim sıfır.',
+        ],
+        // 用途：室外雨天穿雨衣巡检的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        rainOutdoor: [
+          'Yağmurluk sızdırmazlığı %100 doğrulandı. Avlu denetimi sürüyor.',
+          'Yağmurda dişli titreşimi normal. Ölçer dış devriyeyi tamamlıyor.',
+        ],
+        // 用途：清晨晴朗的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        morningClear: [
+          'Sabah açılış testi geçti. Açık gökyüzü ve artan lüks doğrulandı.',
+          'Şafak kalibrasyonu tamam. Tüm ev sistemleri nominal okunuyor.',
+        ],
+        // 用途：白天晴朗的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        dayClear: [
+          'Gündüz havası açık. Hava akışı ve ışık standart değerlere uygun.',
+          'Sıfır bulut algılandı. Öğle ev tanısı için görüş kalitesi kusursuz.',
+        ],
+        // 用途：黄昏晴朗的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        eveningClear: [
+          'Gün batımı açısına ulaşıldı. Gece devriyesi ve ışık listesi hazır.',
+          'Açık akşam kaydedildi. Ölçer gece vardiyası için sensörleri ayarlıyor.',
+        ],
+        // 用途：夜晚晴朗且室内的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        nightIndoor: [
+          'İçeride gece nöbeti. Sürüş motorları sessiz çalışma moduna alındı.',
+          'İçeride sıfır parazit algılandı. Sessiz gece izlemesi kararlı.',
+        ],
+        // 用途：夜晚晴朗且室外可见萤火虫的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        nightFirefly: [
+          'Avluda biyolüminesans: ateş böcekleri. Motor sesi önlem olarak düşürüldü.',
+          'Dışarıda ateş böceği rotaları ölçüldü. Ürkütmemek için titreşim sönümlendi.',
+        ],
+        // 用途：正在扫地／浇花／擦拭／除尘／修剪等家务的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        housework: [
+          'Temizlik rutini etkin. Yüzey toz sayımı sıfıra doğru iniyor.',
+          'Bakım taraması doğrulandı. Temizlik toleransları standart içinde.',
+        ],
+        // 用途：全屋零家具时的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        emptyHouse: [
+          'Mobilya sayısı: sıfır. Güçlü yankı var ama devriye koridoru %100 açık.',
+          'Boş iç mekan ölçüldü. Yüksek akustik yankı, süpürmeye sıfır engel.',
+        ],
+        // 用途：全屋有家具但无床时的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        noBed: [
+          'Sıfır yatak algılandı. Ölçer uyumaz ama insanların yatay dinlenmesi şart.',
+          'Uyku modülü eksik. Teknik not: insan konukların dinlenecek alanı yok.',
+        ],
+        // 用途：全屋有家具但无马桶时的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        noToilet: [
+          'Kayıtta tuvalet yok. Ölçer etkilenmez ama yaşanabilirlik puanı sert düşer.',
+          'Sağlık birimi eksik. Konuk konfor endeksi mahcubiyet açığı veriyor.',
+        ],
+        // 用途：全屋有家具但无灶台与餐桌时的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        noKitchen: [
+          'Ocak ve yemek masası yok. Ölçer prizden beslenir; insanlar yemek ister.',
+          'Yemek hazırlama modülü: sıfır. Konuklar akşam yemeğini kabloyla alamaz.',
+        ],
+      },
     },
   },
   tasks: {

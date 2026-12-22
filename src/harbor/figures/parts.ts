@@ -32,10 +32,10 @@ export function disc(k:Kit,x:number,y:number,z:number,r:number,color:number,dept
   k.cyl(x,y-depth/2,z,r,depth,color,r,0,Math.PI/2)
 }
 
-export function face({features:head}:Head,skin:number) {
-  head.cyl(0,1.868,0,.301,.179,skin)
+export function face({features:head}:Head,skin:number,neck=skin,ears=true) {
+  head.cyl(0,1.868,0,.301,.179,neck)
   head.cyl(0,1.997,0,.546,.849,skin)
-  for(const s of sides)head.box(s*.536,2.24,-.005,.113,.208,.162,skin)
+  if(ears)for(const s of sides)head.box(s*.536,2.24,-.005,.113,.208,.162,skin)
 }
 
 // Original minifigure print, independent of the pose in the full-body art.

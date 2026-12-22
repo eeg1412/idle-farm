@@ -43,6 +43,8 @@ export type HouseShell = {
   windowPanes: T.Mesh[]
   setCutaway: (hiddenSides: readonly ExteriorWallSide[], innerMode: WallMode) => void
   setWindowTint: (color: number, emissive: number, intensity: number) => void
+  setDoorOpen: (doorKey: string, angleRad: number) => void
+  getDoorOpen: (doorKey: string) => number
   dispose: () => void
 }
 
@@ -387,15 +389,16 @@ export function createInteriorBrickMaterial(
   depth: number,
   ambientScale = 0.24,
   lampUniforms?: InteriorLampUniforms,
+  vertexColors = false,
 ): T.MeshStandardMaterial {
   const scaleLiteral = ambientScale.toFixed(4)
   const innerX = (width + 0.04).toFixed(4)
   const outerX = (width + 0.12).toFixed(4)
   const innerZ = (depth + 0.04).toFixed(4)
   const outerZ = (depth + 0.12).toFixed(4)
-  const material = brickPlastic()
+  const material = brickPlastic(vertexColors)
   material.customProgramCacheKey = () =>
-    `interior-roof-occlusion-v3:${innerX}:${innerZ}:${scaleLiteral}:${lampUniforms ? 'room-lamps' : 'plain'}`
+    `interior-roof-occlusion-v3:${innerX}:${innerZ}:${scaleLiteral}:${lampUniforms ? 'room-lamps' : 'plain'}:${vertexColors ? 'vc' : 'flat'}`
   material.onBeforeCompile = s => {
     daylightHighlights(s)
     if (lampUniforms) {
@@ -1964,7 +1967,15 @@ function addExteriorWindow(
   paneMeshes.push(pane)
 }
 
+type DoorPivotEntry =
+  | { kind: 'interior'; pivot: T.Group; angle: number }
+  | { kind: 'entrance'; leftPivot: T.Group; rightPivot: T.Group; angle: number }
+
+const MAX_DOOR_ANGLE = 1.65
+
 // Fixed villa-specific double entrance doors strictly matched to each exterior harbor villa model.
+// Static surround (threshold, jambs, pilasters, lintels, pediment, hinges) stays in `k`;
+// movable left/right leaves (with embedded glass panes) are returned as hinged `T.Group` pivots.
 function addSouthEntranceDoor(
   k: Kit,
   kind: HouseKind,
@@ -1973,15 +1984,31 @@ function addSouthEntranceDoor(
   span: number,
   windowMat: T.MeshStandardMaterial,
   paneGeos: T.BufferGeometry[],
-  sidePanes: T.Mesh[],
   allWindowPanes: T.Mesh[],
-) {
+): { leftPivot: T.Group; rightPivot: T.Group } {
   const spanLen = span * cellSize
   const openW = Math.min(spanLen - WIN_MARGIN * 2, 3.32)
   const jambW = 0.16
   const leafSpan = (openW - jambW * 2 - 0.06) / 2
   const doorH = EXT_DOOR_TOP - 0.08
   const leafT = 0.14
+
+  const buildLeaf = (
+    s: -1 | 1,
+    populate: (leafKit: Kit, lx: number, hingeX: number, leafPanes: T.Mesh[]) => void,
+  ): T.Group => {
+    const hingeX = uCenter + s * (openW / 2 - jambW)
+    const lx = uCenter + s * (leafSpan / 2 + 0.025) - hingeX
+    const pivot = new T.Group()
+    pivot.name = s < 0 ? 'entrance-door-leaf-left' : 'entrance-door-leaf-right'
+    pivot.position.set(hingeX, 0, wallCenter)
+    const leafKit = new Kit()
+    const leafPanes: T.Mesh[] = []
+    populate(leafKit, lx, hingeX, leafPanes)
+    pivot.add(leafKit.build())
+    for (const pane of leafPanes) pivot.add(pane)
+    return pivot
+  }
 
   if (kind === 'villa') {
     // Coastal Villa: cream stone surround + warm walnut threshold & twin walnut leaves + honey trim +
@@ -1994,70 +2021,71 @@ function addSouthEntranceDoor(
       const jx = uCenter + s * (openW / 2 - jambW / 2)
       k.box(jx, 0.05, wallCenter, jambW, doorH, EXT_WALL_T + 0.12, ENT_VILLA_CREAM)
       // Brass hinges visible on both faces along the outer jamb pivot
-      const hingeX = uCenter + s * (openW / 2 - jambW - 0.01)
+      const pinX = uCenter + s * (openW / 2 - jambW - 0.01)
       for (const hy of [0.46, 2.9]) {
-        k.cyl(hingeX, hy, wallCenter, 0.055, 0.34, ENT_VILLA_BRASS)
+        k.cyl(pinX, hy, wallCenter, 0.055, 0.34, ENT_VILLA_BRASS)
       }
     }
 
-    for (const s of [-1, 1]) {
-      const lx = uCenter + s * (leafSpan / 2 + 0.025)
-      const lowerTop = 1.36
-      const glassY0 = 1.44
-      const glassY1 = doorH - 0.16
-      const glassH = glassY1 - glassY0
-      const stileW = 0.15
+    const buildVillaLeaf = (s: -1 | 1) =>
+      buildLeaf(s, (leafKit, lx, hingeX, leafPanes) => {
+        const lowerTop = 1.36
+        const glassY0 = 1.44
+        const glassY1 = doorH - 0.16
+        const glassH = glassY1 - glassY0
+        const stileW = 0.15
 
-      // Lower solid walnut section + horizontal honey wood accent bars (double-sided)
-      k.box(lx, 0.06, wallCenter, leafSpan, lowerTop - 0.06, leafT, ENT_VILLA_WALNUT)
-      for (const ry of [0.14, 1.24, doorH - 0.12]) {
-        k.box(lx, ry, wallCenter, leafSpan - 0.12, 0.1, leafT + 0.032, ENT_VILLA_HONEY)
-      }
-      // Lower deep-cedar recessed panel & walnut core (double-sided relief)
-      k.box(lx, 0.32, wallCenter, leafSpan - 0.24, 0.82, leafT + 0.032, ENT_VILLA_CEDAR)
-      k.box(lx, 0.41, wallCenter, leafSpan - 0.38, 0.64, leafT + 0.054, ENT_VILLA_WALNUT)
-
-      // Upper walnut outer stiles & top rail framing the open glass bay
-      k.box(lx, glassY1, wallCenter, leafSpan, doorH - glassY1, leafT, ENT_VILLA_WALNUT)
-      for (const side of [-1, 1]) {
-        k.box(lx + side * (leafSpan / 2 - stileW / 2), lowerTop, wallCenter, stileW, glassY1 - lowerTop, leafT, ENT_VILLA_WALNUT)
-      }
-      // Cream French window inner frame + 6-pane cream muntins (1 vertical + 2 horizontal)
-      const frameW = leafSpan - stileW * 2
-      k.box(lx, lowerTop, wallCenter, frameW + 0.06, 0.08, leafT + 0.02, ENT_VILLA_CREAM)
-      k.box(lx, glassY1 - 0.06, wallCenter, frameW + 0.06, 0.08, leafT + 0.02, ENT_VILLA_CREAM)
-      for (const side of [-1, 1]) {
-        k.box(lx + side * (frameW / 2 - 0.03), glassY0, wallCenter, 0.075, glassH, leafT + 0.02, ENT_VILLA_CREAM)
-      }
-      k.flat(lx, glassY0, wallCenter, 0.055, glassH, 0.1, ENT_VILLA_CREAM)
-      for (const frac of [1 / 3, 2 / 3]) {
-        k.flat(lx, glassY0 + glassH * frac - 0.028, wallCenter, frameW - 0.08, 0.055, 0.1, ENT_VILLA_CREAM)
-      }
-      // Double-sided brass pull handles near the center meeting stile
-      const hx = uCenter + s * 0.17
-      k.box(hx, 1.38, wallCenter, 0.085, 0.44, leafT + 0.04, ENT_VILLA_BRASS)
-      for (const fz of [-1, 1]) {
-        k.box(hx, 1.44, wallCenter + fz * 0.12, 0.06, 0.34, 0.04, ENT_VILLA_BRASS)
-        for (const py of [1.46, 1.74]) {
-          k.box(hx, py, wallCenter + fz * 0.09, 0.045, 0.045, 0.06, ENT_VILLA_BRASS)
+        // Lower solid walnut section + horizontal honey wood accent bars (double-sided)
+        leafKit.box(lx, 0.06, 0, leafSpan, lowerTop - 0.06, leafT, ENT_VILLA_WALNUT)
+        for (const ry of [0.14, 1.24, doorH - 0.12]) {
+          leafKit.box(lx, ry, 0, leafSpan - 0.12, 0.1, leafT + 0.032, ENT_VILLA_HONEY)
         }
-      }
-      addDoorGlassPane(
-        'x',
-        lx,
-        wallCenter,
-        glassY0 + 0.02,
-        glassY1 - 0.06,
-        frameW - 0.1,
-        0.04,
-        windowMat,
-        paneGeos,
-        sidePanes,
-        'house-door-pane',
-        allWindowPanes,
-      )
-    }
-    return
+        // Lower deep-cedar recessed panel & walnut core (double-sided relief)
+        leafKit.box(lx, 0.32, 0, leafSpan - 0.24, 0.82, leafT + 0.032, ENT_VILLA_CEDAR)
+        leafKit.box(lx, 0.41, 0, leafSpan - 0.38, 0.64, leafT + 0.054, ENT_VILLA_WALNUT)
+
+        // Upper walnut outer stiles & top rail framing the open glass bay
+        leafKit.box(lx, glassY1, 0, leafSpan, doorH - glassY1, leafT, ENT_VILLA_WALNUT)
+        for (const side of [-1, 1]) {
+          leafKit.box(lx + side * (leafSpan / 2 - stileW / 2), lowerTop, 0, stileW, glassY1 - lowerTop, leafT, ENT_VILLA_WALNUT)
+        }
+        // Cream French window inner frame + 6-pane cream muntins (1 vertical + 2 horizontal)
+        const frameW = leafSpan - stileW * 2
+        leafKit.box(lx, lowerTop, 0, frameW + 0.06, 0.08, leafT + 0.02, ENT_VILLA_CREAM)
+        leafKit.box(lx, glassY1 - 0.06, 0, frameW + 0.06, 0.08, leafT + 0.02, ENT_VILLA_CREAM)
+        for (const side of [-1, 1]) {
+          leafKit.box(lx + side * (frameW / 2 - 0.03), glassY0, 0, 0.075, glassH, leafT + 0.02, ENT_VILLA_CREAM)
+        }
+        leafKit.flat(lx, glassY0, 0, 0.055, glassH, 0.1, ENT_VILLA_CREAM)
+        for (const frac of [1 / 3, 2 / 3]) {
+          leafKit.flat(lx, glassY0 + glassH * frac - 0.028, 0, frameW - 0.08, 0.055, 0.1, ENT_VILLA_CREAM)
+        }
+        // Double-sided brass pull handles near the center meeting stile
+        const hx = uCenter + s * 0.17 - hingeX
+        leafKit.box(hx, 1.38, 0, 0.085, 0.44, leafT + 0.04, ENT_VILLA_BRASS)
+        for (const fz of [-1, 1]) {
+          leafKit.box(hx, 1.44, fz * 0.12, 0.06, 0.34, 0.04, ENT_VILLA_BRASS)
+          for (const py of [1.46, 1.74]) {
+            leafKit.box(hx, py, fz * 0.09, 0.045, 0.045, 0.06, ENT_VILLA_BRASS)
+          }
+        }
+        addDoorGlassPane(
+          'x',
+          lx,
+          0,
+          glassY0 + 0.02,
+          glassY1 - 0.06,
+          frameW - 0.1,
+          0.04,
+          windowMat,
+          paneGeos,
+          leafPanes,
+          'house-door-pane',
+          allWindowPanes,
+        )
+      })
+
+    return { leftPivot: buildVillaLeaf(-1), rightPivot: buildVillaLeaf(1) }
   }
 
   if (kind === 'villaLuxury') {
@@ -2081,76 +2109,77 @@ function addSouthEntranceDoor(
       k.box(lanternX, 2.38, wallCenter, 0.12, 0.32, EXT_WALL_T + 0.22, ENT_LUX_GOLD)
       k.box(lanternX, 2.44, wallCenter, 0.09, 0.2, EXT_WALL_T + 0.25, ENT_LUX_LAMP)
       // Three gilded brass hinges along the outer jamb pivot
-      const hingeX = uCenter + s * (openW / 2 - jambW - 0.01)
+      const pinX = uCenter + s * (openW / 2 - jambW - 0.01)
       for (const hy of [0.44, 1.72, 2.98]) {
-        k.cyl(hingeX, hy, wallCenter, 0.052, 0.32, ENT_LUX_GOLD)
+        k.cyl(pinX, hy, wallCenter, 0.052, 0.32, ENT_LUX_GOLD)
       }
     }
 
-    for (const s of [-1, 1]) {
-      const lx = uCenter + s * (leafSpan / 2 + 0.025)
-      const lowerTop = 1.28
-      const glassY0 = 1.38
-      const glassY1 = doorH - 0.18
-      const glassH = glassY1 - glassY0
-      const stileW = 0.14
+    const buildLuxuryLeaf = (s: -1 | 1) =>
+      buildLeaf(s, (leafKit, lx, hingeX, leafPanes) => {
+        const lowerTop = 1.28
+        const glassY0 = 1.38
+        const glassY1 = doorH - 0.18
+        const glassH = glassY1 - glassY0
+        const stileW = 0.14
 
-      // Deep mahogany lower door leaf + brushed gold kickplate & accent rails (double-sided)
-      k.box(lx, 0.06, wallCenter, leafSpan, lowerTop - 0.06, leafT, ENT_LUX_MAHOGANY)
-      k.box(lx, 0.06, wallCenter, leafSpan - 0.06, 0.24, leafT + 0.032, ENT_LUX_GOLD)
-      for (const ry of [1.18, doorH - 0.12]) {
-        k.box(lx, ry, wallCenter, leafSpan - 0.08, 0.085, leafT + 0.032, ENT_LUX_GOLD)
-      }
-      // Gilded lower mahogany relief panel
-      k.box(lx, 0.36, wallCenter, leafSpan - 0.2, 0.74, leafT + 0.03, ENT_LUX_GOLD)
-      k.box(lx, 0.41, wallCenter, leafSpan - 0.3, 0.64, leafT + 0.048, ENT_LUX_MAHOGANY_DEEP)
-      k.box(lx, 0.49, wallCenter, leafSpan - 0.44, 0.48, leafT + 0.062, ENT_LUX_MAHOGANY)
-
-      // Upper mahogany stiles & top rail
-      k.box(lx, glassY1, wallCenter, leafSpan, doorH - glassY1, leafT, ENT_LUX_MAHOGANY)
-      for (const side of [-1, 1]) {
-        k.box(lx + side * (leafSpan / 2 - stileW / 2), lowerTop, wallCenter, stileW, glassY1 - lowerTop, leafT, ENT_LUX_MAHOGANY)
-      }
-      // Gold outer bezel + white marble inner window frame + 6-pane white French muntins
-      const frameW = leafSpan - stileW * 2
-      k.box(lx, lowerTop, wallCenter, frameW + 0.06, 0.06, leafT + 0.032, ENT_LUX_GOLD)
-      k.box(lx, glassY1 - 0.05, wallCenter, frameW + 0.06, 0.06, leafT + 0.032, ENT_LUX_GOLD)
-      for (const side of [-1, 1]) {
-        k.box(lx + side * (frameW / 2 - 0.025), lowerTop, wallCenter, 0.055, glassY1 - lowerTop, leafT + 0.032, ENT_LUX_GOLD)
-        k.box(lx + side * (frameW / 2 - 0.065), glassY0, wallCenter, 0.05, glassH, leafT + 0.02, ENT_LUX_MARBLE)
-      }
-      k.box(lx, glassY0 - 0.04, wallCenter, frameW - 0.06, 0.05, leafT + 0.02, ENT_LUX_MARBLE)
-      k.box(lx, glassY1 - 0.09, wallCenter, frameW - 0.06, 0.05, leafT + 0.02, ENT_LUX_MARBLE)
-      k.flat(lx, glassY0, wallCenter, 0.05, glassH, 0.1, ENT_LUX_MARBLE)
-      for (const frac of [1 / 3, 2 / 3]) {
-        k.flat(lx, glassY0 + glassH * frac - 0.025, wallCenter, frameW - 0.12, 0.05, 0.1, ENT_LUX_MARBLE)
-      }
-
-      // Slender elongated gilded twin pulls (double-sided)
-      const hx = uCenter + s * 0.16
-      k.box(hx, 1.32, wallCenter, 0.095, 0.64, leafT + 0.036, ENT_LUX_GOLD)
-      for (const fz of [-1, 1]) {
-        k.box(hx, 1.4, wallCenter + fz * 0.12, 0.046, 0.48, 0.038, ENT_LUX_GOLD)
-        for (const py of [1.44, 1.82]) {
-          k.box(hx, py, wallCenter + fz * 0.09, 0.04, 0.04, 0.06, ENT_LUX_GOLD)
+        // Deep mahogany lower door leaf + brushed gold kickplate & accent rails (double-sided)
+        leafKit.box(lx, 0.06, 0, leafSpan, lowerTop - 0.06, leafT, ENT_LUX_MAHOGANY)
+        leafKit.box(lx, 0.06, 0, leafSpan - 0.06, 0.24, leafT + 0.032, ENT_LUX_GOLD)
+        for (const ry of [1.18, doorH - 0.12]) {
+          leafKit.box(lx, ry, 0, leafSpan - 0.08, 0.085, leafT + 0.032, ENT_LUX_GOLD)
         }
-      }
-      addDoorGlassPane(
-        'x',
-        lx,
-        wallCenter,
-        glassY0 + 0.01,
-        glassY1 - 0.09,
-        frameW - 0.16,
-        0.04,
-        windowMat,
-        paneGeos,
-        sidePanes,
-        'house-door-pane',
-        allWindowPanes,
-      )
-    }
-    return
+        // Gilded lower mahogany relief panel
+        leafKit.box(lx, 0.36, 0, leafSpan - 0.2, 0.74, leafT + 0.03, ENT_LUX_GOLD)
+        leafKit.box(lx, 0.41, 0, leafSpan - 0.3, 0.64, leafT + 0.048, ENT_LUX_MAHOGANY_DEEP)
+        leafKit.box(lx, 0.49, 0, leafSpan - 0.44, 0.48, leafT + 0.062, ENT_LUX_MAHOGANY)
+
+        // Upper mahogany stiles & top rail
+        leafKit.box(lx, glassY1, 0, leafSpan, doorH - glassY1, leafT, ENT_LUX_MAHOGANY)
+        for (const side of [-1, 1]) {
+          leafKit.box(lx + side * (leafSpan / 2 - stileW / 2), lowerTop, 0, stileW, glassY1 - lowerTop, leafT, ENT_LUX_MAHOGANY)
+        }
+        // Gold outer bezel + white marble inner window frame + 6-pane white French muntins
+        const frameW = leafSpan - stileW * 2
+        leafKit.box(lx, lowerTop, 0, frameW + 0.06, 0.06, leafT + 0.032, ENT_LUX_GOLD)
+        leafKit.box(lx, glassY1 - 0.05, 0, frameW + 0.06, 0.06, leafT + 0.032, ENT_LUX_GOLD)
+        for (const side of [-1, 1]) {
+          leafKit.box(lx + side * (frameW / 2 - 0.025), lowerTop, 0, 0.055, glassY1 - lowerTop, leafT + 0.032, ENT_LUX_GOLD)
+          leafKit.box(lx + side * (frameW / 2 - 0.065), glassY0, 0, 0.05, glassH, leafT + 0.02, ENT_LUX_MARBLE)
+        }
+        leafKit.box(lx, glassY0 - 0.04, 0, frameW - 0.06, 0.05, leafT + 0.02, ENT_LUX_MARBLE)
+        leafKit.box(lx, glassY1 - 0.09, 0, frameW - 0.06, 0.05, leafT + 0.02, ENT_LUX_MARBLE)
+        leafKit.flat(lx, glassY0, 0, 0.05, glassH, 0.1, ENT_LUX_MARBLE)
+        for (const frac of [1 / 3, 2 / 3]) {
+          leafKit.flat(lx, glassY0 + glassH * frac - 0.025, 0, frameW - 0.12, 0.05, 0.1, ENT_LUX_MARBLE)
+        }
+
+        // Slender elongated gilded twin pulls (double-sided)
+        const hx = uCenter + s * 0.16 - hingeX
+        leafKit.box(hx, 1.32, 0, 0.095, 0.64, leafT + 0.036, ENT_LUX_GOLD)
+        for (const fz of [-1, 1]) {
+          leafKit.box(hx, 1.4, fz * 0.12, 0.046, 0.48, 0.038, ENT_LUX_GOLD)
+          for (const py of [1.44, 1.82]) {
+            leafKit.box(hx, py, fz * 0.09, 0.04, 0.04, 0.06, ENT_LUX_GOLD)
+          }
+        }
+        addDoorGlassPane(
+          'x',
+          lx,
+          0,
+          glassY0 + 0.01,
+          glassY1 - 0.09,
+          frameW - 0.16,
+          0.04,
+          windowMat,
+          paneGeos,
+          leafPanes,
+          'house-door-pane',
+          allWindowPanes,
+        )
+      })
+
+    return { leftPivot: buildLuxuryLeaf(-1), rightPivot: buildLuxuryLeaf(1) }
   }
 
   // 'villaPalace' — Corinthian white-marble & gold pilasters + gilded marble threshold +
@@ -2173,86 +2202,89 @@ function addSouthEntranceDoor(
     k.box(jx, doorH - 0.34, wallCenter, jambW + 0.1, 0.12, EXT_WALL_T + 0.22, ENT_PAL_GOLD)
     k.box(jx, doorH - 0.22, wallCenter, jambW + 0.14, 0.14, EXT_WALL_T + 0.24, ENT_PAL_GOLD_DEEP)
     k.box(jx, doorH - 0.08, wallCenter, jambW + 0.16, 0.08, EXT_WALL_T + 0.26, ENT_PAL_MARBLE)
-    const hingeX = uCenter + s * (openW / 2 - jambW - 0.01)
+    const pinX = uCenter + s * (openW / 2 - jambW - 0.01)
     for (const hy of [0.44, 1.72, 2.98]) {
-      k.cyl(hingeX, hy, wallCenter, 0.052, 0.32, ENT_PAL_GOLD)
+      k.cyl(pinX, hy, wallCenter, 0.052, 0.32, ENT_PAL_GOLD)
     }
   }
 
-  for (const s of [-1, 1]) {
-    const lx = uCenter + s * (leafSpan / 2 + 0.025)
-    const lowerTop = 1.26
-    const glassY0 = 1.36
-    const glassY1 = doorH - 0.16
-    const glassH = glassY1 - glassY0
-    const stileW = 0.14
+  const buildPalaceLeaf = (s: -1 | 1) =>
+    buildLeaf(s, (leafKit, lx, hingeX, leafPanes) => {
+      const lowerTop = 1.26
+      const glassY0 = 1.36
+      const glassY1 = doorH - 0.16
+      const glassH = glassY1 - glassY0
+      const stileW = 0.14
 
-    // Royal ebony lower leaf body + wide gilded kickplate, waist rail & full perimeter gilded trim
-    k.box(lx, 0.06, wallCenter, leafSpan, lowerTop - 0.06, leafT, ENT_PAL_EBONY)
-    k.box(lx, 0.06, wallCenter, leafSpan - 0.04, 0.26, leafT + 0.034, ENT_PAL_GOLD)
-    for (const ry of [1.18, doorH - 0.11]) {
-      k.box(lx, ry, wallCenter, leafSpan - 0.04, 0.08, leafT + 0.034, ENT_PAL_GOLD)
-    }
-    for (const side of [-1, 1]) {
-      k.box(lx + side * (leafSpan / 2 - 0.045), 0.3, wallCenter, 0.055, doorH - 0.36, leafT + 0.032, ENT_PAL_GOLD)
-    }
-
-    // Lower double-framed gilded ebony relief panel with central gold diamond & royal crimson jewel
-    k.box(lx, 0.36, wallCenter, leafSpan - 0.2, 0.76, leafT + 0.028, ENT_PAL_GOLD)
-    k.box(lx, 0.41, wallCenter, leafSpan - 0.3, 0.66, leafT + 0.044, ENT_PAL_EBONY_DEEP)
-    k.box(lx, 0.48, wallCenter, leafSpan - 0.42, 0.52, leafT + 0.056, ENT_PAL_GOLD_DEEP)
-    k.box(lx, 0.52, wallCenter, leafSpan - 0.5, 0.44, leafT + 0.066, ENT_PAL_EBONY)
-    k.box(lx, 0.62, wallCenter, 0.24, 0.24, leafT + 0.078, ENT_PAL_GOLD, Math.PI / 4)
-    k.box(lx, 0.675, wallCenter, 0.13, 0.13, leafT + 0.092, ENT_PAL_CRIMSON, Math.PI / 4)
-
-    // Upper royal ebony stiles & top rail
-    k.box(lx, glassY1, wallCenter, leafSpan, doorH - glassY1, leafT, ENT_PAL_EBONY)
-    for (const side of [-1, 1]) {
-      k.box(lx + side * (leafSpan / 2 - stileW / 2), lowerTop, wallCenter, stileW, glassY1 - lowerTop, leafT, ENT_PAL_EBONY)
-    }
-    // Gilded window frame + white-marble inner bezel + fine gilded 6-pane French muntins
-    const frameW = leafSpan - stileW * 2
-    k.box(lx, lowerTop, wallCenter, frameW + 0.06, 0.06, leafT + 0.034, ENT_PAL_GOLD)
-    k.box(lx, glassY1 - 0.05, wallCenter, frameW + 0.06, 0.06, leafT + 0.034, ENT_PAL_GOLD)
-    for (const side of [-1, 1]) {
-      k.box(lx + side * (frameW / 2 - 0.025), lowerTop, wallCenter, 0.055, glassY1 - lowerTop, leafT + 0.034, ENT_PAL_GOLD)
-      k.box(lx + side * (frameW / 2 - 0.062), glassY0, wallCenter, 0.042, glassH, leafT + 0.02, ENT_PAL_MARBLE)
-    }
-    k.box(lx, glassY0 - 0.04, wallCenter, frameW - 0.06, 0.042, leafT + 0.02, ENT_PAL_MARBLE)
-    k.box(lx, glassY1 - 0.09, wallCenter, frameW - 0.06, 0.042, leafT + 0.02, ENT_PAL_MARBLE)
-    k.flat(lx, glassY0, wallCenter, 0.048, glassH, 0.1, ENT_PAL_GOLD)
-    for (const frac of [1 / 3, 2 / 3]) {
-      k.flat(lx, glassY0 + glassH * frac - 0.024, wallCenter, frameW - 0.12, 0.048, 0.1, ENT_PAL_GOLD)
-    }
-
-    // Elongated royal gilded double pulls (double-sided)
-    const hx = uCenter + s * 0.16
-    k.box(hx, 1.28, wallCenter, 0.105, 0.7, leafT + 0.038, ENT_PAL_GOLD)
-    for (const fz of [-1, 1]) {
-      k.box(hx, 1.38, wallCenter + fz * 0.125, 0.048, 0.52, 0.04, ENT_PAL_GOLD)
-      for (const py of [1.42, 1.84]) {
-        k.box(hx, py, wallCenter + fz * 0.092, 0.042, 0.042, 0.062, ENT_PAL_GOLD)
+      // Royal ebony lower leaf body + wide gilded kickplate, waist rail & full perimeter gilded trim
+      leafKit.box(lx, 0.06, 0, leafSpan, lowerTop - 0.06, leafT, ENT_PAL_EBONY)
+      leafKit.box(lx, 0.06, 0, leafSpan - 0.04, 0.26, leafT + 0.034, ENT_PAL_GOLD)
+      for (const ry of [1.18, doorH - 0.11]) {
+        leafKit.box(lx, ry, 0, leafSpan - 0.04, 0.08, leafT + 0.034, ENT_PAL_GOLD)
       }
-    }
-    addDoorGlassPane(
-      'x',
-      lx,
-      wallCenter,
-      glassY0 + 0.01,
-      glassY1 - 0.09,
-      frameW - 0.16,
-      0.04,
-      windowMat,
-      paneGeos,
-      sidePanes,
-      'house-door-pane',
-      allWindowPanes,
-    )
-  }
+      for (const side of [-1, 1]) {
+        leafKit.box(lx + side * (leafSpan / 2 - 0.045), 0.3, 0, 0.055, doorH - 0.36, leafT + 0.032, ENT_PAL_GOLD)
+      }
+
+      // Lower double-framed gilded ebony relief panel with central gold diamond & royal crimson jewel
+      leafKit.box(lx, 0.36, 0, leafSpan - 0.2, 0.76, leafT + 0.028, ENT_PAL_GOLD)
+      leafKit.box(lx, 0.41, 0, leafSpan - 0.3, 0.66, leafT + 0.044, ENT_PAL_EBONY_DEEP)
+      leafKit.box(lx, 0.48, 0, leafSpan - 0.42, 0.52, leafT + 0.056, ENT_PAL_GOLD_DEEP)
+      leafKit.box(lx, 0.52, 0, leafSpan - 0.5, 0.44, leafT + 0.066, ENT_PAL_EBONY)
+      leafKit.box(lx, 0.62, 0, 0.24, 0.24, leafT + 0.078, ENT_PAL_GOLD, Math.PI / 4)
+      leafKit.box(lx, 0.675, 0, 0.13, 0.13, leafT + 0.092, ENT_PAL_CRIMSON, Math.PI / 4)
+
+      // Upper royal ebony stiles & top rail
+      leafKit.box(lx, glassY1, 0, leafSpan, doorH - glassY1, leafT, ENT_PAL_EBONY)
+      for (const side of [-1, 1]) {
+        leafKit.box(lx + side * (leafSpan / 2 - stileW / 2), lowerTop, 0, stileW, glassY1 - lowerTop, leafT, ENT_PAL_EBONY)
+      }
+      // Gilded window frame + white-marble inner bezel + fine gilded 6-pane French muntins
+      const frameW = leafSpan - stileW * 2
+      leafKit.box(lx, lowerTop, 0, frameW + 0.06, 0.06, leafT + 0.034, ENT_PAL_GOLD)
+      leafKit.box(lx, glassY1 - 0.05, 0, frameW + 0.06, 0.06, leafT + 0.034, ENT_PAL_GOLD)
+      for (const side of [-1, 1]) {
+        leafKit.box(lx + side * (frameW / 2 - 0.025), lowerTop, 0, 0.055, glassY1 - lowerTop, leafT + 0.034, ENT_PAL_GOLD)
+        leafKit.box(lx + side * (frameW / 2 - 0.062), glassY0, 0, 0.042, glassH, leafT + 0.02, ENT_PAL_MARBLE)
+      }
+      leafKit.box(lx, glassY0 - 0.04, 0, frameW - 0.06, 0.042, leafT + 0.02, ENT_PAL_MARBLE)
+      leafKit.box(lx, glassY1 - 0.09, 0, frameW - 0.06, 0.042, leafT + 0.02, ENT_PAL_MARBLE)
+      leafKit.flat(lx, glassY0, 0, 0.048, glassH, 0.1, ENT_PAL_GOLD)
+      for (const frac of [1 / 3, 2 / 3]) {
+        leafKit.flat(lx, glassY0 + glassH * frac - 0.024, 0, frameW - 0.12, 0.048, 0.1, ENT_PAL_GOLD)
+      }
+
+      // Elongated royal gilded double pulls (double-sided)
+      const hx = uCenter + s * 0.16 - hingeX
+      leafKit.box(hx, 1.28, 0, 0.105, 0.7, leafT + 0.038, ENT_PAL_GOLD)
+      for (const fz of [-1, 1]) {
+        leafKit.box(hx, 1.38, fz * 0.125, 0.048, 0.52, 0.04, ENT_PAL_GOLD)
+        for (const py of [1.42, 1.84]) {
+          leafKit.box(hx, py, fz * 0.092, 0.042, 0.042, 0.062, ENT_PAL_GOLD)
+        }
+      }
+      addDoorGlassPane(
+        'x',
+        lx,
+        0,
+        glassY0 + 0.01,
+        glassY1 - 0.09,
+        frameW - 0.16,
+        0.04,
+        windowMat,
+        paneGeos,
+        leafPanes,
+        'house-door-pane',
+        allWindowPanes,
+      )
+    })
+
+  return { leftPivot: buildPalaceLeaf(-1), rightPivot: buildPalaceLeaf(1) }
 }
 
 function addInteriorDoor(
   fullKit: Kit,
+  doorKey: string,
   style: string,
   axis: 'x' | 'z',
   uCenter: number,
@@ -2260,9 +2292,8 @@ function addInteriorDoor(
   windowMat: T.MeshStandardMaterial,
   frostedGlassMat: T.MeshStandardMaterial,
   paneGeos: T.BufferGeometry[],
-  fullPanes: T.Mesh[],
   allWindowPanes: T.Mesh[],
-) {
+): T.Group {
   const jambW = 0.14
   const jambT = IN_WALL_T + 0.14
   const thresholdT = IN_WALL_T + 0.18
@@ -2288,7 +2319,26 @@ function addInteriorDoor(
   // Full-mode lintel
   doorBox(fullKit, axis, uCenter, wallCenter, 0, fullTopY, cellSize, 0.14, jambT + 0.04, pal.casing)
 
-  const latchU = uCenter + leafW * 0.35
+  // Hinge pivot at the -u leaf edge so the latch sits on the +u free edge.
+  const hingeU = uCenter - leafW / 2
+  const pivot = new T.Group()
+  pivot.name = `interior-door-leaf-${doorKey}`
+  if (axis === 'x') {
+    pivot.position.set(hingeU, 0, wallCenter)
+  } else {
+    pivot.position.set(wallCenter, 0, hingeU)
+  }
+
+  const leafKit = new Kit()
+  const leafPanes: T.Mesh[] = []
+  const uLocal = leafW / 2
+  const latchULocal = uLocal + leafW * 0.35
+
+  const finalizeLeaf = (): T.Group => {
+    pivot.add(leafKit.build())
+    for (const pane of leafPanes) pivot.add(pane)
+    return pivot
+  }
 
   if (style === 'whiteFrenchDoor') {
     // FULL: white stiles + kick panel + tall 2×4 French grid glass + refined pull
@@ -2296,44 +2346,44 @@ function addInteriorDoor(
     const glassY0 = 0.64
     const glassY1 = fullTopY - 0.16
     const glassH = glassY1 - glassY0
-    doorBox(fullKit, axis, uCenter, wallCenter, 0, 0.03, leafW, glassY0 - 0.03, leafT, DOOR_FRENCH_WHITE)
-    doorBox(fullKit, axis, uCenter, wallCenter, 0, 0.14, leafW - 0.28, 0.38, leafT + 0.03, DOOR_FRENCH_CREAM)
-    doorBox(fullKit, axis, uCenter, wallCenter, 0, glassY1, leafW, fullTopY - glassY1, leafT, DOOR_FRENCH_WHITE)
+    doorBox(leafKit, axis, uLocal, 0, 0, 0.03, leafW, glassY0 - 0.03, leafT, DOOR_FRENCH_WHITE)
+    doorBox(leafKit, axis, uLocal, 0, 0, 0.14, leafW - 0.28, 0.38, leafT + 0.03, DOOR_FRENCH_CREAM)
+    doorBox(leafKit, axis, uLocal, 0, 0, glassY1, leafW, fullTopY - glassY1, leafT, DOOR_FRENCH_WHITE)
     for (const s of [-1, 1]) {
-      doorBox(fullKit, axis, uCenter + s * (leafW / 2 - stileW / 2), wallCenter, 0, glassY0, stileW, glassH, leafT, DOOR_FRENCH_WHITE)
+      doorBox(leafKit, axis, uLocal + s * (leafW / 2 - stileW / 2), 0, 0, glassY0, stileW, glassH, leafT, DOOR_FRENCH_WHITE)
     }
-    doorBox(fullKit, axis, uCenter, wallCenter, 0, glassY0, 0.046, glassH, 0.08, DOOR_FRENCH_MUNTIN, true)
+    doorBox(leafKit, axis, uLocal, 0, 0, glassY0, 0.046, glassH, 0.08, DOOR_FRENCH_MUNTIN, true)
     for (let row = 1; row <= 3; row++) {
-      doorBox(fullKit, axis, uCenter, wallCenter, 0, glassY0 + (glassH * row) / 4, leafW - stileW * 1.8, 0.046, 0.08, DOOR_FRENCH_MUNTIN, true)
+      doorBox(leafKit, axis, uLocal, 0, 0, glassY0 + (glassH * row) / 4, leafW - stileW * 1.8, 0.046, 0.08, DOOR_FRENCH_MUNTIN, true)
     }
-    doorBox(fullKit, axis, uCenter + leafW * 0.41, wallCenter, 0, 1.04, 0.055, 0.28, 0.22, DOOR_FRENCH_HANDLE)
-    addDoorGlassPane(axis, uCenter, wallCenter, glassY0 + 0.02, glassY1 - 0.02, leafW - stileW * 2, 0.038, windowMat, paneGeos, fullPanes, 'interior-door-french-full', allWindowPanes)
-    return
+    doorBox(leafKit, axis, uLocal + leafW * 0.41, 0, 0, 1.04, 0.055, 0.28, 0.22, DOOR_FRENCH_HANDLE)
+    addDoorGlassPane(axis, uLocal, 0, glassY0 + 0.02, glassY1 - 0.02, leafW - stileW * 2, 0.038, windowMat, paneGeos, leafPanes, 'interior-door-french-full', allWindowPanes)
+    return finalizeLeaf()
   }
 
   if (style === 'frostedBathDoor') {
     const stileW = 0.11
     // FULL: silver aluminum perimeter + full frosted glass + anti-collision waist bar + silver pull
-    doorBox(fullKit, axis, uCenter, wallCenter, 0, 0.03, leafW, 0.20, leafT, DOOR_FROST_FRAME)
-    doorBox(fullKit, axis, uCenter, wallCenter, 0, fullTopY - 0.14, leafW, 0.14, leafT, DOOR_FROST_FRAME)
+    doorBox(leafKit, axis, uLocal, 0, 0, 0.03, leafW, 0.20, leafT, DOOR_FROST_FRAME)
+    doorBox(leafKit, axis, uLocal, 0, 0, fullTopY - 0.14, leafW, 0.14, leafT, DOOR_FROST_FRAME)
     for (const s of [-1, 1]) {
-      doorBox(fullKit, axis, uCenter + s * (leafW / 2 - stileW / 2), wallCenter, 0, 0.23, stileW, fullTopY - 0.37, leafT, DOOR_FROST_FRAME)
+      doorBox(leafKit, axis, uLocal + s * (leafW / 2 - stileW / 2), 0, 0, 0.23, stileW, fullTopY - 0.37, leafT, DOOR_FROST_FRAME)
     }
-    doorBox(fullKit, axis, uCenter, wallCenter, 0, 1.0, leafW - 0.06, 0.14, leafT + 0.04, DOOR_FROST_FRAME)
-    doorBox(fullKit, axis, uCenter, wallCenter, 0, 1.04, leafW - 0.14, 0.05, leafT + 0.06, DOOR_FROST_TRIM, true)
-    doorBox(fullKit, axis, uCenter, wallCenter, 0, 2.56, leafW - 0.16, 0.05, leafT + 0.02, DOOR_FROST_DARK, true)
-    doorBox(fullKit, axis, latchU, wallCenter, 0, 1.02, 0.055, 0.34, 0.22, DOOR_FROST_HANDLE)
-    doorBox(fullKit, axis, latchU, wallCenter, 0, 1.08, 0.07, 0.045, 0.18, DOOR_FROST_DARK)
-    doorBox(fullKit, axis, latchU, wallCenter, 0, 1.28, 0.07, 0.045, 0.18, DOOR_FROST_DARK)
-    addDoorGlassPane(axis, uCenter, wallCenter, 0.23, fullTopY - 0.14, leafW - stileW * 2, 0.048, frostedGlassMat, paneGeos, fullPanes, 'interior-door-frosted-full')
-    return
+    doorBox(leafKit, axis, uLocal, 0, 0, 1.0, leafW - 0.06, 0.14, leafT + 0.04, DOOR_FROST_FRAME)
+    doorBox(leafKit, axis, uLocal, 0, 0, 1.04, leafW - 0.14, 0.05, leafT + 0.06, DOOR_FROST_TRIM, true)
+    doorBox(leafKit, axis, uLocal, 0, 0, 2.56, leafW - 0.16, 0.05, leafT + 0.02, DOOR_FROST_DARK, true)
+    doorBox(leafKit, axis, latchULocal, 0, 0, 1.02, 0.055, 0.34, 0.22, DOOR_FROST_HANDLE)
+    doorBox(leafKit, axis, latchULocal, 0, 0, 1.08, 0.07, 0.045, 0.18, DOOR_FROST_DARK)
+    doorBox(leafKit, axis, latchULocal, 0, 0, 1.28, 0.07, 0.045, 0.18, DOOR_FROST_DARK)
+    addDoorGlassPane(axis, uLocal, 0, 0.23, fullTopY - 0.14, leafW - stileW * 2, 0.048, frostedGlassMat, paneGeos, leafPanes, 'interior-door-frosted-full')
+    return finalizeLeaf()
   }
 
   if (style === 'archWoodDoor') {
     const planks = 4
     const pw = (leafW - 0.02) / planks
 
-    // FULL: stepped LEGO arch lintel & arched vertical-plank door + iron straps, rivets & long handle
+    // FULL: stepped LEGO arch lintel (static frame) & arched vertical-plank door + iron straps, rivets & long handle (leaf)
     const archSteps: readonly [number, number, number][] = [
       [2.73, 0.20, leafW - 0.22],
       [2.93, 0.19, leafW - 0.54],
@@ -2350,48 +2400,49 @@ function addInteriorDoor(
     doorBox(fullKit, axis, uCenter, wallCenter, 0, fullTopY - 0.04, 0.28, 0.20, jambT + 0.06, DOOR_ARCH_CASING)
 
     for (let p = 0; p < planks; p++) {
-      const pu = uCenter - leafW / 2 + 0.01 + (p + 0.5) * pw
-      doorBox(fullKit, axis, pu, wallCenter, 0, 0.03, pw - 0.022, fullTopY - 0.03, leafT, DOOR_ARCH_PLANKS[p % DOOR_ARCH_PLANKS.length])
+      const pu = 0.01 + (p + 0.5) * pw
+      doorBox(leafKit, axis, pu, 0, 0, 0.03, pw - 0.022, fullTopY - 0.03, leafT, DOOR_ARCH_PLANKS[p % DOOR_ARCH_PLANKS.length])
     }
     for (const ry of [0.30, 1.08, 2.38]) {
-      doorBox(fullKit, axis, uCenter, wallCenter, 0, ry, leafW - 0.04, 0.09, leafT + 0.04, DOOR_ARCH_IRON)
+      doorBox(leafKit, axis, uLocal, 0, 0, ry, leafW - 0.04, 0.09, leafT + 0.04, DOOR_ARCH_IRON)
       for (let r = 0; r < 3; r++) {
-        const ru = uCenter - leafW * 0.34 + r * (leafW * 0.34)
-        doorBox(fullKit, axis, ru, wallCenter, 0, ry + 0.015, 0.055, 0.055, leafT + 0.065, DOOR_ARCH_RIVET)
+        const ru = uLocal - leafW * 0.34 + r * (leafW * 0.34)
+        doorBox(leafKit, axis, ru, 0, 0, ry + 0.015, 0.055, 0.055, leafT + 0.065, DOOR_ARCH_RIVET)
       }
     }
-    doorBox(fullKit, axis, latchU, wallCenter, 0, 1.02, 0.065, 0.34, 0.22, DOOR_ARCH_IRON)
-    doorBox(fullKit, axis, latchU, wallCenter, 0, 0.98, 0.095, 0.07, 0.17, DOOR_ARCH_RIVET)
-    doorBox(fullKit, axis, latchU, wallCenter, 0, 1.32, 0.095, 0.07, 0.17, DOOR_ARCH_RIVET)
-    return
+    doorBox(leafKit, axis, latchULocal, 0, 0, 1.02, 0.065, 0.34, 0.22, DOOR_ARCH_IRON)
+    doorBox(leafKit, axis, latchULocal, 0, 0, 0.98, 0.095, 0.07, 0.17, DOOR_ARCH_RIVET)
+    doorBox(leafKit, axis, latchULocal, 0, 0, 1.32, 0.095, 0.07, 0.17, DOOR_ARCH_RIVET)
+    return finalizeLeaf()
   }
 
   if (style === 'gildedPalaceDoor') {
-    // FULL: cream-ivory leaf + gilded crown crest + upper & lower carved relief frames + symmetrical gilded double handles
-    doorBox(fullKit, axis, uCenter, wallCenter, 0, 0.03, leafW, fullTopY - 0.03, leafT, DOOR_PALACE_LEAF)
-    addGildedReliefFrame(fullKit, axis, uCenter, wallCenter, 0.20, 1.32, leafW - 0.26, leafT)
-    addGildedReliefFrame(fullKit, axis, uCenter, wallCenter, 1.62, fullTopY - 0.22, leafW - 0.26, leafT)
-    doorBox(fullKit, axis, uCenter, wallCenter, 0, 2.34, 0.20, 0.20, leafT + 0.055, DOOR_PALACE_GOLD_BRIGHT)
-    // Gilded crown ornament atop lintel
+    // FULL: cream-ivory leaf + gilded crown crest (static) + upper & lower carved relief frames + symmetrical gilded double handles
+    doorBox(leafKit, axis, uLocal, 0, 0, 0.03, leafW, fullTopY - 0.03, leafT, DOOR_PALACE_LEAF)
+    addGildedReliefFrame(leafKit, axis, uLocal, 0, 0.20, 1.32, leafW - 0.26, leafT)
+    addGildedReliefFrame(leafKit, axis, uLocal, 0, 1.62, fullTopY - 0.22, leafW - 0.26, leafT)
+    doorBox(leafKit, axis, uLocal, 0, 0, 2.34, 0.20, 0.20, leafT + 0.055, DOOR_PALACE_GOLD_BRIGHT)
+    // Gilded crown ornament atop lintel (stays in static frame)
     doorBox(fullKit, axis, uCenter, wallCenter, 0, fullTopY + 0.10, cellSize * 0.62, 0.12, jambT + 0.08, DOOR_PALACE_GOLD)
     doorBox(fullKit, axis, uCenter, wallCenter, 0, fullTopY + 0.20, cellSize * 0.30, 0.11, jambT + 0.10, DOOR_PALACE_GOLD_BRIGHT)
     for (const s of [-1, 1]) {
-      const hu = uCenter + s * 0.16
-      doorBox(fullKit, axis, hu, wallCenter, 0, 1.02, 0.10, 0.34, leafT + 0.045, DOOR_PALACE_GOLD)
-      doorBox(fullKit, axis, hu, wallCenter, 0, 1.06, 0.06, 0.26, 0.22, DOOR_PALACE_GOLD_BRIGHT)
+      const hu = uLocal + s * 0.16
+      doorBox(leafKit, axis, hu, 0, 0, 1.02, 0.10, 0.34, leafT + 0.045, DOOR_PALACE_GOLD)
+      doorBox(leafKit, axis, hu, 0, 0, 1.06, 0.06, 0.26, 0.22, DOOR_PALACE_GOLD_BRIGHT)
     }
-    return
+    return finalizeLeaf()
   }
 
   // Default: 'oakDoor' — Warm solid oak door with double-layer beveled panels & brass lever handles
   // FULL
-  doorBox(fullKit, axis, uCenter, wallCenter, 0, 0.03, leafW, fullTopY - 0.03, leafT, DOOR_WOOD_LIGHT)
-  doorBox(fullKit, axis, uCenter, wallCenter, 0, 0.20, leafW - 0.26, 1.22, leafT + 0.032, DOOR_WOOD_DARK)
-  doorBox(fullKit, axis, uCenter, wallCenter, 0, 0.30, leafW - 0.42, 1.02, leafT + 0.056, DOOR_WOOD)
-  doorBox(fullKit, axis, uCenter, wallCenter, 0, 1.66, leafW - 0.26, 1.56, leafT + 0.032, DOOR_WOOD_DARK)
-  doorBox(fullKit, axis, uCenter, wallCenter, 0, 1.76, leafW - 0.42, 1.36, leafT + 0.056, DOOR_WOOD)
-  doorBox(fullKit, axis, latchU, wallCenter, 0, 1.04, 0.085, 0.24, leafT + 0.045, DOOR_WOOD_DARK)
-  doorBox(fullKit, axis, latchU - 0.05, wallCenter, 0, 1.13, 0.17, 0.06, 0.22, BRASS)
+  doorBox(leafKit, axis, uLocal, 0, 0, 0.03, leafW, fullTopY - 0.03, leafT, DOOR_WOOD_LIGHT)
+  doorBox(leafKit, axis, uLocal, 0, 0, 0.20, leafW - 0.26, 1.22, leafT + 0.032, DOOR_WOOD_DARK)
+  doorBox(leafKit, axis, uLocal, 0, 0, 0.30, leafW - 0.42, 1.02, leafT + 0.056, DOOR_WOOD)
+  doorBox(leafKit, axis, uLocal, 0, 0, 1.66, leafW - 0.26, 1.56, leafT + 0.032, DOOR_WOOD_DARK)
+  doorBox(leafKit, axis, uLocal, 0, 0, 1.76, leafW - 0.42, 1.36, leafT + 0.056, DOOR_WOOD)
+  doorBox(leafKit, axis, latchULocal, 0, 0, 1.04, 0.085, 0.24, leafT + 0.045, DOOR_WOOD_DARK)
+  doorBox(leafKit, axis, latchULocal - 0.05, 0, 0, 1.13, 0.17, 0.06, 0.22, BRASS)
+  return finalizeLeaf()
 }
 
 function buildExteriorWall(
@@ -2402,6 +2453,7 @@ function buildExteriorWall(
   windowMat: T.MeshStandardMaterial,
   paneGeos: T.BufferGeometry[],
   allWindowPanes: T.Mesh[],
+  doorPivots: Map<string, DoorPivotEntry>,
 ): { full: T.Group; low: T.Group } {
   const W = layout.width
   const D = layout.depth
@@ -2463,6 +2515,7 @@ function buildExteriorWall(
   // Build each cell column along the exterior wall
   const builtWindows = new Set<ExteriorWindowDef>()
   let builtEntrance = false
+  let entrancePivots: { leftPivot: T.Group; rightPivot: T.Group } | null = null
 
   for (let i = 0; i < cellCount; i++) {
     const uStart = i * cellSize - halfLen
@@ -2518,7 +2571,7 @@ function buildExteriorWall(
       if (!builtEntrance) {
         builtEntrance = true
         const entCenter = (ent.x + ent.span / 2) * cellSize - halfLen
-        addSouthEntranceDoor(
+        entrancePivots = addSouthEntranceDoor(
           fullKit,
           layout.kind,
           entCenter,
@@ -2526,7 +2579,6 @@ function buildExteriorWall(
           ent.span,
           windowMat,
           paneGeos,
-          sidePanes,
           allWindowPanes,
         )
       }
@@ -2578,6 +2630,15 @@ function buildExteriorWall(
       allWindowPanes.push(pane)
     }
   }
+  if (entrancePivots) {
+    full.add(entrancePivots.leftPivot, entrancePivots.rightPivot)
+    doorPivots.set('entrance', {
+      kind: 'entrance',
+      leftPivot: entrancePivots.leftPivot,
+      rightPivot: entrancePivots.rightPivot,
+      angle: 0,
+    })
+  }
 
   const low = lowKit.build()
   low.name = `exterior-wall-${side}-low`
@@ -2601,6 +2662,7 @@ function buildInnerWalls(
   frostedGlassMat: T.MeshStandardMaterial,
   paneGeos: T.BufferGeometry[],
   allWindowPanes: T.Mesh[],
+  doorPivots: Map<string, DoorPivotEntry>,
 ): { full: T.Group; half: T.Group; low: T.Group } {
   const W = layout.width
   const D = layout.depth
@@ -2664,7 +2726,7 @@ function buildInnerWalls(
   const fullKit = new Kit()
   const halfKit = new Kit()
   const lowKit = new Kit()
-  const fullPanes: T.Mesh[] = []
+  const innerDoorPivots: T.Group[] = []
 
   const halfT = IN_WALL_T / 2
   const coreFaceOffset = halfT - 0.01
@@ -2692,8 +2754,9 @@ function buildInnerWalls(
     if (isDoor) {
       const dKey = doorKeyOf({ axis, x, z })
       const dStyle = doorStyle(interior, dKey)
-      addInteriorDoor(
+      const pivot = addInteriorDoor(
         fullKit,
+        dKey,
         dStyle,
         axis,
         uCenter,
@@ -2701,9 +2764,10 @@ function buildInnerWalls(
         windowMat,
         frostedGlassMat,
         paneGeos,
-        fullPanes,
         allWindowPanes,
       )
+      innerDoorPivots.push(pivot)
+      doorPivots.set(dKey, { kind: 'interior', pivot, angle: 0 })
       // Transom header wall & segmented LEGO tile top cap in full mode (y = IN_DOOR_TOP..IN_WALL_FULL_H)
       addSegmentedCap(fullKit, axis, uStart, cellSize, wallCenter, inFullCapY, IN_WALL_T + 0.04, 0.087, 1.0, cellIdx * 2)
       addCore(fullKit, axis, uCenter, wallCenter, IN_DOOR_TOP + 0.04, inFullCapY, cellSize, coreCol)
@@ -2749,7 +2813,7 @@ function buildInnerWalls(
 
   const full = fullKit.build()
   full.name = 'interior-walls-full'
-  for (const pane of fullPanes) full.add(pane)
+  for (const pivot of innerDoorPivots) full.add(pivot)
   const half = halfKit.build()
   half.name = 'interior-walls-half'
   const low = lowKit.build()
@@ -2974,18 +3038,19 @@ export function buildHouseShell(
   })
   const paneGeos: T.BufferGeometry[] = []
   const windowPanes: T.Mesh[] = []
+  const doorPivots = new Map<string, DoorPivotEntry>()
 
   const sides: ExteriorWallSide[] = ['north', 'south', 'east', 'west']
   const wallGroups = {} as Record<ExteriorWallSide, { full: T.Group; low: T.Group }>
   for (const side of sides) {
-    const pair = buildExteriorWall(side, layout, interior, grid, windowMat, paneGeos, windowPanes)
+    const pair = buildExteriorWall(side, layout, interior, grid, windowMat, paneGeos, windowPanes, doorPivots)
     applyInstancedMaterial(pair.full, interiorSurfaceMat)
     applyInstancedMaterial(pair.low, interiorSurfaceMat)
     wallGroups[side] = pair
     root.add(pair.full, pair.low)
   }
 
-  const innerWalls = buildInnerWalls(layout, interior, grid, windowMat, frostedGlassMat, paneGeos, windowPanes)
+  const innerWalls = buildInnerWalls(layout, interior, grid, windowMat, frostedGlassMat, paneGeos, windowPanes, doorPivots)
   applyInstancedMaterial(innerWalls.full, interiorSurfaceMat)
   applyInstancedMaterial(innerWalls.half, interiorSurfaceMat)
   applyInstancedMaterial(innerWalls.low, interiorSurfaceMat)
@@ -3015,6 +3080,27 @@ export function buildHouseShell(
     windowMat.emissiveIntensity = intensity
   }
 
+  function setDoorOpen(doorKey: string, angleRad: number) {
+    const entry = doorPivots.get(doorKey)
+    if (!entry) return
+    const clamped = Number.isFinite(angleRad)
+      ? Math.max(-MAX_DOOR_ANGLE, Math.min(MAX_DOOR_ANGLE, angleRad))
+      : 0
+    if (entry.kind === 'entrance') {
+      const openAngle = Math.abs(clamped)
+      entry.angle = openAngle
+      entry.leftPivot.rotation.y = openAngle
+      entry.rightPivot.rotation.y = -openAngle
+    } else {
+      entry.angle = clamped
+      entry.pivot.rotation.y = clamped
+    }
+  }
+
+  function getDoorOpen(doorKey: string): number {
+    return doorPivots.get(doorKey)?.angle ?? 0
+  }
+
   // Initialize to classic south-east isometric cutaway with half interior walls
   setCutaway(['south', 'east'], 'half')
 
@@ -3042,6 +3128,8 @@ export function buildHouseShell(
     windowPanes,
     setCutaway,
     setWindowTint,
+    setDoorOpen,
+    getDoorOpen,
     dispose,
   }
 }

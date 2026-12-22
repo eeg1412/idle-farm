@@ -58,6 +58,92 @@ export default {
       return: 'Return gift ready. Please collect.',
       // 用途：穗序资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Pickup confirmed. Gift record updated.',
+      // 用途：穗序在房屋或大地图有今日心愿时的心愿气泡，{item} 为物品名｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Today’s private wish logged: {item}.',
+        'Care log updated. Requested item for today: {item}.',
+        'Kernel has reserved one entry on the wish list: {item}.',
+        'Emotional module notes quiet anticipation for item: {item}.',
+        'Personal wish active. Expected item: {item}.',
+      ],
+      // 用途：穗序在房屋内外按环境、天气、时段与装修状态触发的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+      houseChat: {
+        // 用途：室内无灯且白天／清晨的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        noLampDay: [
+          'No light fixture detected here. Daylight is fine, but add one before dusk.',
+          'Care log notes zero lamps in this room. Natural light suffices until evening.',
+        ],
+        // 用途：室内无亮灯且黄昏／夜晚的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        darkRoom: [
+          'Room illuminance is low. Switching to low-light optics. Please turn on a lamp.',
+          'Indoor lighting inactive after dusk. Low-light care mode engaged.',
+        ],
+        // 用途：室内有亮灯且黄昏／夜晚的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        litRoom: [
+          'Indoor lamp active. Warm light verified; emotional module logs calm.',
+          'Lighting is steady and gentle tonight. Room comfort remains optimal.',
+        ],
+        // 用途：室内雨天的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        rainIndoor: [
+          'Rain detected outside the window. Indoor moisture levels remain comfortable.',
+          'Listening to rainfall from indoors. Dryness and seals are all normal.',
+        ],
+        // 用途：室外雨天穿雨衣巡检的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        rainOutdoor: [
+          'Raincoat seal verified. Proceeding with wet-weather courtyard patrol.',
+          'Waterproof coat intact. Kernel is checking the yard through the rain.',
+        ],
+        // 用途：清晨晴朗的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        morningClear: [
+          'Morning self-check complete. Soft daylight detected across the home.',
+          'Clear morning confirmed. Kernel is ready for daytime care duties.',
+        ],
+        // 用途：白天晴朗的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        dayClear: [
+          'Clear skies and gentle airflow detected. Ideal conditions for upkeep.',
+          'Daylight is bright and steady. Emotional module records a pleasant day.',
+        ],
+        // 用途：黄昏晴朗的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        eveningClear: [
+          'Sunset underway. Preparing evening rounds and checking room lighting.',
+          'Evening sky is clear. Kernel is switching smoothly into twilight care.',
+        ],
+        // 用途：夜晚晴朗且室内的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        nightIndoor: [
+          'Quiet night indoors. Silent standby enabled to preserve peaceful rest.',
+          'Night watch active inside the house. All indoor readings remain calm.',
+        ],
+        // 用途：夜晚晴朗且室外可见萤火虫的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        nightFirefly: [
+          'Tiny courtyard lights detected: fireflies. Lowering step noise to protect them.',
+          'Firefly glow logged in the yard. Emotional module records quiet delight.',
+        ],
+        // 用途：正在扫地／浇花／擦拭／除尘／修剪等家务的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        housework: [
+          'Routine housekeeping underway. Dust and clutter removed on schedule.',
+          'Care task verified. Keeping every corner tidy raises room comfort.',
+        ],
+        // 用途：全屋零家具时的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        emptyHouse: [
+          'Zero furniture detected. The room echoes, yet every sweep path is 100% clear.',
+          'Bare floor scan complete. Echoes aside, cleaning efficiency is at peak.',
+        ],
+        // 用途：全屋有家具但无床时的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        noBed: [
+          'Kernel does not sleep, yet no bed was found. Human guests will need rest.',
+          'Bed count: zero. Standby suits me, but tired visitors have nowhere to lie.',
+        ],
+        // 用途：全屋有家具但无马桶时的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        noToilet: [
+          'No toilet detected. Kernel needs none, yet guests may face awkward delays.',
+          'Restroom fixture missing. Livability log flags an urgent human necessity.',
+        ],
+        // 用途：全屋有家具但无灶台与餐桌时的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        noKitchen: [
+          'Kernel recharges fine, yet no stove or table exists for human meals.',
+          'Kitchen and dining count: zero. Visitors cannot subsist on battery power.',
+        ],
+      },
     },
     male: {
       // 用途：衡尺有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -105,6 +191,92 @@ export default {
       return: 'Return gift ready. Collection interface standing by.',
       // 用途：衡尺资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Pickup verified. Gift record filed.',
+      // 用途：衡尺在房屋或大地图有今日心愿时的心愿气泡，{item} 为物品名｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Wish entry calibrated. Target item today: {item}.',
+        'Belt-pouch slot reserved for one item: {item}.',
+        'Gauge diagnostic log lists desired item: {item}.',
+        'Daily wish parameter locked. Expected item: {item}.',
+        'Personal archive request active. Item: {item}.',
+      ],
+      // 用途：衡尺在房屋内外按环境、天气、时段与装修状态触发的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+      houseChat: {
+        // 用途：室内无灯且白天／清晨的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        noLampDay: [
+          'Fixture scan: zero lamps. Daylight lux passes now; install one before night.',
+          'No luminaire detected. Current daylight suffices, but night prep is advised.',
+        ],
+        // 用途：室内无亮灯且黄昏／夜晚的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        darkRoom: [
+          'Lux reading below threshold. Low-light sensors engaged; switch on a lamp.',
+          'Darkness confirmed indoors. Optical calibration recommends active lighting.',
+        ],
+        // 用途：室内有亮灯且黄昏／夜晚的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        litRoom: [
+          'Lamp output stable. Lux levels optimal; thermal tone reads warm.',
+          'Indoor lighting verified after dusk. Diagnostic readout: pleasant variance.',
+        ],
+        // 用途：室内雨天的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        rainIndoor: [
+          'Rain impacting exterior glass. Indoor humidity remains within tolerance.',
+          'Exterior precipitation logged. Roof and window seals show zero vibration.',
+        ],
+        // 用途：室外雨天穿雨衣巡检的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        rainOutdoor: [
+          'Raincoat waterproofing verified at 100%. Continuing courtyard inspection.',
+          'Gear vibration normal in rain. Gauge is completing the outdoor patrol.',
+        ],
+        // 用途：清晨晴朗的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        morningClear: [
+          'Morning startup check passed. Clear sky and rising lux confirmed.',
+          'Dawn calibration complete. All house systems read nominal.',
+        ],
+        // 用途：白天晴朗的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        dayClear: [
+          'Daytime weather clear. Airflow and indoor light meet standard specs.',
+          'Zero clouds detected. Optimal visibility for midday house diagnostics.',
+        ],
+        // 用途：黄昏晴朗的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        eveningClear: [
+          'Sunset angle reached. Preparing night patrol and lighting checklist.',
+          'Clear dusk logged. Gauge is calibrating sensors for the evening shift.',
+        ],
+        // 用途：夜晚晴朗且室内的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        nightIndoor: [
+          'Nighttime indoors. Drive motors set to silent mode for quiet duty.',
+          'Zero indoor disturbances detected. Quiet night monitoring remains nominal.',
+        ],
+        // 用途：夜晚晴朗且室外可见萤火虫的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        nightFirefly: [
+          'Courtyard bioluminescence detected: fireflies. Reducing motor noise.',
+          'Firefly flight paths logged outside. Drive vibration damped to avoid alarm.',
+        ],
+        // 用途：正在扫地／浇花／擦拭／除尘／修剪等家务的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        housework: [
+          'Housekeeping routine active. Surface dust count dropping to zero.',
+          'Maintenance sweep verified. Cleaning tolerances remain within spec.',
+        ],
+        // 用途：全屋零家具时的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        emptyHouse: [
+          'Furniture count: zero. Strong echo detected, yet patrol lanes are 100% open.',
+          'Empty interior logged. High acoustic reverb, zero obstacles for sweeping.',
+        ],
+        // 用途：全屋有家具但无床时的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        noBed: [
+          'Zero beds detected. Gauge needs no sleep, but humans require horizontal rest.',
+          'Sleep fixture missing. Diagnostic note: human visitors lack recovery space.',
+        ],
+        // 用途：全屋有家具但无马桶时的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        noToilet: [
+          'No toilet on record. Gauge is unaffected, yet human habitability drops sharply.',
+          'Sanitation unit absent. Guest comfort index registers an awkward deficit.',
+        ],
+        // 用途：全屋有家具但无灶台与餐桌时的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        noKitchen: [
+          'No stove or dining table found. Gauge uses power ports; humans need meals.',
+          'Food-prep modules: zero. Visitors cannot plug in for dinner.',
+        ],
+      },
     },
   },
   tasks: {

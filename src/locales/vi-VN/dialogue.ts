@@ -59,6 +59,92 @@ export default {
       return: 'Quà đáp lễ sẵn sàng. Mời nhận.',
       // 用途：穗序资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Đã ký nhận. Cập nhật hồ sơ quà đáp lễ.',
+      // 用途：穗序在房屋或大地图有今日心愿时的心愿气泡，{item} 为物品名｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Đã ghi mong muốn riêng hôm nay: {item}.',
+        'Nhật ký chăm sóc đã cập nhật. Vật phẩm mong muốn: {item}.',
+        'Tuệ Tự giữ sẵn một dòng trong danh sách mong muốn: {item}.',
+        'Mô-đun cảm xúc ghi nhận nỗi mong chờ dịu nhẹ cho: {item}.',
+        'Mong muốn cá nhân đang bật. Vật phẩm mong đợi: {item}.',
+      ],
+      // 用途：穗序在房屋内外按环境、天气、时段与装修状态触发的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+      houseChat: {
+        // 用途：室内无灯且白天／清晨的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        noLampDay: [
+          'Không thấy đèn trong phòng. Ban ngày đủ sáng, nhớ lắp đèn trước tối.',
+          'Nhật ký báo 0 bóng đèn. Ánh sáng tự nhiên tạm đủ đến chiều tối.',
+        ],
+        // 用途：室内无亮灯且黄昏／夜晚的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        darkRoom: [
+          'Độ sáng trong phòng thấp. Đã bật chế độ ánh sáng yếu, mời bật đèn.',
+          'Trời tối và phòng chưa có đèn sáng. Đã chuyển sang chế độ nhìn đêm.',
+        ],
+        // 用途：室内有亮灯且黄昏／夜晚的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        litRoom: [
+          'Đèn trong phòng đang sáng. Ánh sáng ấm ổn định, cảm xúc ghi nhận êm dịu.',
+          'Ánh đèn buổi tối dịu và đều. Độ thoải mái trong phòng đạt mức tối ưu.',
+        ],
+        // 用途：室内雨天的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        rainIndoor: [
+          'Phát hiện mưa ngoài cửa sổ. Độ ẩm trong nhà vẫn rất dễ chịu.',
+          'Nghe tiếng mưa từ trong nhà. Độ khô ráo và khe kín đều bình thường.',
+        ],
+        // 用途：室外雨天穿雨衣巡检的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        rainOutdoor: [
+          'Đã kiểm tra áo mưa kín nước. Tiếp tục tuần tra sân dưới mưa.',
+          'Áo mưa chống thấm nguyên vẹn. Tuệ Tự đang kiểm tra sân vườn trong mưa.',
+        ],
+        // 用途：清晨晴朗的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        morningClear: [
+          'Tự kiểm tra buổi sáng hoàn tất. Ánh nắng sớm dịu nhẹ khắp ngôi nhà.',
+          'Xác nhận sáng trời quang. Tuệ Tự đã sẵn sàng chăm sóc nhà cửa.',
+        ],
+        // 用途：白天晴朗的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        dayClear: [
+          'Trời quang và không khí thoáng mát. Điều kiện lý tưởng để dọn dẹp.',
+          'Ánh sáng ban ngày rõ và đều. Mô-đun cảm xúc ghi nhận ngày dễ chịu.',
+        ],
+        // 用途：黄昏晴朗的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        eveningClear: [
+          'Hoàng hôn đang xuống. Chuẩn bị tuần tra tối và kiểm tra hệ thống đèn.',
+          'Trời chiều quang đãng. Tuệ Tự chuyển nhẹ sang chế độ chăm sóc buổi tối.',
+        ],
+        // 用途：夜晚晴朗且室内的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        nightIndoor: [
+          'Đêm yên tĩnh trong nhà. Đã bật chế độ im lặng để giữ trọn giấc nghỉ.',
+          'Trực đêm trong nhà ổn định. Mọi chỉ số trong phòng đều bình yên.',
+        ],
+        // 用途：夜晚晴朗且室外可见萤火虫的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        nightFirefly: [
+          'Phát hiện đom đóm ngoài sân. Đã giảm tiếng bước chân để không làm giật mình.',
+          'Ghi nhận ánh sáng đom đóm trong vườn. Mô-đun cảm xúc thấy vui dịu nhẹ.',
+        ],
+        // 用途：正在扫地／浇花／擦拭／除尘／修剪等家务的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        housework: [
+          'Đang thực hiện việc nhà định kỳ. Bụi bẩn và đồ đạc được dọn đúng lịch.',
+          'Hoàn tất kiểm tra dọn dẹp. Mỗi góc sạch sẽ giúp ngôi nhà dễ chịu hơn.',
+        ],
+        // 用途：全屋零家具时的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        emptyHouse: [
+          'Không phát hiện nội thất. Phòng có tiếng vang, nhưng lối quét thông suốt 100%.',
+          'Sàn nhà trống hoàn toàn. Ngoài tiếng vang ra, hiệu suất dọn dẹp đạt tối đa.',
+        ],
+        // 用途：全屋有家具但无床时的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        noBed: [
+          'Tuệ Tự không ngủ, nhưng thiếu giường thì khách con người không có chỗ nghỉ.',
+          'Số giường: 0. Chế độ chờ đủ với tôi, nhưng khách mệt vẫn cần chỗ nằm.',
+        ],
+        // 用途：全屋有家具但无马桶时的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        noToilet: [
+          'Không phát hiện nhà vệ sinh. Tuệ Tự không cần, nhưng khách sẽ rất lúng túng.',
+          'Thiếu bồn cầu. Nhật ký tiện nghi đánh dấu một thiếu hụt cấp bách.',
+        ],
+        // 用途：全屋有家具但无灶台与餐桌时的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        noKitchen: [
+          'Tuệ Tự chỉ cần sạc pin, nhưng thiếu bếp và bàn thì con người không nấu ăn được.',
+          'Số bếp và bàn ăn: 0. Khách đến chơi không thể sống bằng nguồn điện.',
+        ],
+      },
     },
     male: {
       // 用途：衡尺有待领回礼时轮流显示的提示气泡｜上限：每行全角 11／半角 21，最多 3 行
@@ -106,6 +192,92 @@ export default {
       return: 'Quà đáp lễ sẵn sàng. Giao diện nhận chờ lệnh.',
       // 用途：衡尺资料弹窗外领取回礼后的签收气泡｜上限：每行全角 11／半角 21，最多 3 行
       received: 'Đã xác nhận nhận quà và lưu hồ sơ.',
+      // 用途：衡尺在房屋或大地图有今日心愿时的心愿气泡，{item} 为物品名｜上限：每行全角 17／半角 32，最多 4 行；替换物品名后单句全角 34 以内
+      mapWish: [
+        'Đã hiệu chuẩn mục mong muốn. Vật phẩm mục tiêu hôm nay: {item}.',
+        'Ngăn túi hông đã chừa chỗ cho một món: {item}.',
+        'Nhật ký chẩn đoán của Cân Thước ghi nhận món mong muốn: {item}.',
+        'Đã khóa tham số mong muốn trong ngày. Vật phẩm mong đợi: {item}.',
+        'Hồ sơ cá nhân đang chờ tiếp nhận vật phẩm: {item}.',
+      ],
+      // 用途：衡尺在房屋内外按环境、天气、时段与装修状态触发的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+      houseChat: {
+        // 用途：室内无灯且白天／清晨的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        noLampDay: [
+          'Quét thiết bị: 0 đèn. Độ sáng ban ngày đạt chuẩn; cần lắp đèn trước đêm.',
+          'Chưa có đèn chiếu sáng. Nắng ngày tạm đủ, nhưng cần chuẩn bị cho tối.',
+        ],
+        // 用途：室内无亮灯且黄昏／夜晚的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        darkRoom: [
+          'Chỉ số ánh sáng dưới ngưỡng. Cảm biến thiếu sáng đã bật; hãy bật đèn.',
+          'Xác nhận trong phòng tối. Chẩn đoán khuyến nghị bật đèn chiếu sáng.',
+        ],
+        // 用途：室内有亮灯且黄昏／夜晚的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        litRoom: [
+          'Công suất đèn ổn định. Độ sáng tối ưu và sắc ánh sáng ấm áp.',
+          'Ánh sáng buổi tối đạt chuẩn. Chẩn đoán: sai số dễ chịu ngoài dự kiến.',
+        ],
+        // 用途：室内雨天的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        rainIndoor: [
+          'Đo thấy mưa rơi trên kính ngoài. Độ ẩm trong phòng vẫn đạt chuẩn.',
+          'Ghi nhận mưa bên ngoài. Mái và cửa sổ có độ rung bằng không.',
+        ],
+        // 用途：室外雨天穿雨衣巡检的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        rainOutdoor: [
+          'Độ chống thấm áo mưa đạt 100%. Tiếp tục kiểm tra khu vực sân.',
+          'Độ rung bánh răng ổn định dưới mưa. Cân Thước hoàn tất tuần tra ngoài trời.',
+        ],
+        // 用途：清晨晴朗的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        morningClear: [
+          'Tự kiểm tra khởi động sáng đạt chuẩn. Trời quang và độ sáng đang tăng.',
+          'Hiệu chuẩn bình minh hoàn tất. Mọi thông số ngôi nhà đều bình thường.',
+        ],
+        // 用途：白天晴朗的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        dayClear: [
+          'Thời tiết ban ngày quang đãng. Thông gió và ánh sáng đúng thông số.',
+          'Không phát hiện mây mù. Tầm nhìn tối ưu cho chẩn đoán giữa ngày.',
+        ],
+        // 用途：黄昏晴朗的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        eveningClear: [
+          'Đã tới góc hoàng hôn. Danh sách tuần tra đêm và kiểm tra đèn đã sẵn sàng.',
+          'Hoàng hôn quang đãng. Cân Thước đang hiệu chuẩn cảm biến cho ca tối.',
+        ],
+        // 用途：夜晚晴朗且室内的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        nightIndoor: [
+          'Ca đêm trong nhà. Động cơ đã chuyển sang chế độ êm ái để trực yên tĩnh.',
+          'Không có nhiễu động trong nhà. Giám sát yên tĩnh ban đêm vẫn ổn định.',
+        ],
+        // 用途：夜晚晴朗且室外可见萤火虫的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        nightFirefly: [
+          'Phát hiện phát quang sinh học ngoài sân: đom đóm. Đang giảm ồn động cơ.',
+          'Đã đo quỹ đạo đom đóm bên ngoài. Giảm rung truyền động để tránh làm động.',
+        ],
+        // 用途：正在扫地／浇花／擦拭／除尘／修剪等家务的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        housework: [
+          'Chu trình dọn dẹp đang chạy. Chỉ số bụi bề mặt đang giảm về không.',
+          'Đã xác nhận lượt bảo trì. Mức độ sạch sẽ nằm đúng dung sai chuẩn.',
+        ],
+        // 用途：全屋零家具时的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        emptyHouse: [
+          'Số nội thất: 0. Độ vang âm cao, nhưng lối tuần tra và quét dọn thông 100%.',
+          'Nội thất trống hoàn toàn. Âm vang lớn, nhưng không hề có vật cản khi quét.',
+        ],
+        // 用途：全屋有家具但无床时的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        noBed: [
+          'Phát hiện 0 giường. Cân Thước không ngủ, nhưng con người cần nằm nghỉ.',
+          'Thiếu thiết bị ngủ. Ghi chú kỹ thuật: khách con người thiếu chỗ hồi sức.',
+        ],
+        // 用途：全屋有家具但无马桶时的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        noToilet: [
+          'Không có bồn cầu trong hồ sơ. Tôi không ảnh hưởng, nhưng điểm ở giảm mạnh.',
+          'Thiếu khu vệ sinh. Chỉ số tiện nghi báo một thiếu hụt gây ngại cho khách.',
+        ],
+        // 用途：全屋有家具但无灶台与餐桌时的日常气泡｜上限：每行全角 17／半角 32，最多 4 行；单句半角 95 以内
+        noKitchen: [
+          'Không có bếp và bàn ăn. Cân Thước dùng cổng sạc; con người cần bữa ăn.',
+          'Mô-đun nấu ăn: 0. Khách không thể cắm điện để dùng bữa tối.',
+        ],
+      },
     },
   },
   tasks: {

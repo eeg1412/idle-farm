@@ -1,0 +1,1710 @@
+import {
+  doorKeyOf,
+  entranceDoorKey,
+  furnitureById,
+  type HouseKind,
+  type HouseLayoutDef,
+  type InteriorDoorDef,
+  type RoomDef,
+} from '../../game/house-catalog.ts'
+import { furnitureSpan, roomAtCell, type HouseInterior, type PlacedFurniture } from '../../game/house-interior.ts'
+import { cellSize, cellToWorld, worldToCell } from './materials'
+import {
+  CHORE_SPECS,
+  resolveFurnitureInteraction,
+  type ChoreId,
+  type InteractionSpec,
+} from './robot-interactions'
+
+export type NavZone = 'indoor' | 'outdoor'
+
+export type NavPoint = {
+  wx: number
+  wz: number
+  y: number
+  zone: NavZone
+  cell?: { x: number; z: number }
+  doorKey?: string
+  pushSign?: number
+}
+
+export type RobotTarget = {
+  key: string
+  kind: 'furniture' | 'chore'
+  choreId?: ChoreId
+  furnitureUid?: number
+  furnitureId?: string
+  point: NavPoint
+  faceYaw: number
+  spec: InteractionSpec
+  isOutdoor: boolean
+}
+
+export type ReachableSet = {
+  indoorCells: ReadonlySet<string>
+  canReachOutdoor: boolean
+  componentSize: number
+}
+
+export type OutdoorNode = {
+  readonly id: string
+  readonly wx: number
+  readonly wz: number
+  readonly neighbors: readonly string[]
+}
+
+export type OutdoorChoreSpot = {
+  readonly key: string
+  readonly nodeId: string
+  readonly choreId: 'sweepOutdoor' | 'waterOutdoor' | 'trimOutdoor' | 'inspectGarden'
+  readonly lookX: number
+  readonly lookZ: number
+}
+
+export type OutdoorGraph = {
+  readonly kind: HouseKind
+  readonly stepsNodeId: string
+  readonly fenceHalfX: number
+  readonly fenceHalfZ: number
+  readonly nodes: Readonly<Record<string, OutdoorNode>>
+  readonly nodeList: readonly OutdoorNode[]
+  readonly choreSpots: readonly OutdoorChoreSpot[]
+}
+
+// 与 materials.ts 严格同源的建筑与庭院几何常量
+export const OUTDOOR_GROUND_Y = -0.34
+export const DOOR_OPEN_ANGLE = 1.536 // ≈ 88°
+const EXT_WALL_T = 0.8
+const STEP_TOP_OFFSET = EXT_WALL_T // z = D + 0.8
+const STEP_BOTTOM_OFFSET = 2.0 // z = D + 2.0
+
+const INNER_DOOR_ENTER_DIST = 2.2
+const INNER_DOOR_LEAVE_DIST = 2.3
+const ENTRANCE_ENTER_DZ = 2.6
+const ENTRANCE_LEAVE_DZ = 2.7
+const DOOR_CLOSE_DELAY_SEC = 0.35
+
+const RAIN_THRESHOLD = 0.05
+
+// turn 朝向映射：0:+Z, 1:+X, 2:-Z, 3:-X（与 house-interior.ts isWallBackingValid 一致）
+const TURN_DIRS: readonly { readonly dx: number; readonly dz: number }[] = [
+  { dx: 0, dz: 1 },
+  { dx: 1, dz: 0 },
+  { dx: 0, dz: -1 },
+  { dx: -1, dz: 0 },
+]
+
+const ORTHO_DIRS: readonly { readonly dx: number; readonly dz: number }[] = [
+  { dx: 0, dz: -1 },
+  { dx: 1, dz: 0 },
+  { dx: 0, dz: 1 },
+  { dx: -1, dz: 0 },
+]
+
+function cellKey(x: number, z: number): string {
+  return `${x},${z}`
+}
+
+function clamp(v: number, lo: number, hi: number): number {
+  return v < lo ? lo : v > hi ? hi : v
+}
+
+function yawBetween(fromX: number, fromZ: number, toX: number, toZ: number, fallback = 0): number {
+  const dx = toX - fromX
+  const dz = toZ - fromZ
+  if (dx * dx + dz * dz < 1e-6) return fallback
+  return Math.atan2(dx, dz)
+}
+
+/**
+ * 根据世界坐标 Z 计算跨南门台阶地面高度：
+ * - `wz <= D + 0.8`（室内与门槛）：返回 `0`
+ * - `wz >= D + 2.0`（室外草地/步道）：返回 `-0.34`
+ * - 其间沿 3 级石阶平滑过渡
+ */
+export function entranceGroundYForDepth(depth: number, wz: number): number {
+  const zTop = depth + STEP_TOP_OFFSET
+  const zBot = depth + STEP_BOTTOM_OFFSET
+  if (wz <= zTop) return 0
+  if (wz >= zBot) return OUTDOOR_GROUND_Y
+  const t = (wz - zTop) / (zBot - zTop)
+  const smooth = t * t * (3 - 2 * t)
+  return OUTDOOR_GROUND_Y * smooth
+}
+
+type RawNodeSpec = readonly [id: string, wx: number, wz: number]
+type RawEdgeSpec = readonly [a: string, b: string]
+
+function buildGraph(
+  kind: HouseKind,
+  fenceHalfX: number,
+  fenceHalfZ: number,
+  rawNodes: readonly RawNodeSpec[],
+  rawEdges: readonly RawEdgeSpec[],
+  choreSpots: readonly OutdoorChoreSpot[],
+): OutdoorGraph {
+  const adj = new Map<string, Set<string>>()
+  for (const [id] of rawNodes) adj.set(id, new Set())
+  for (const [a, b] of rawEdges) {
+    adj.get(a)?.add(b)
+    adj.get(b)?.add(a)
+  }
+  const nodes: Record<string, OutdoorNode> = {}
+  const nodeList: OutdoorNode[] = []
+  for (const [id, wx, wz] of rawNodes) {
+    const node: OutdoorNode = Object.freeze({
+      id,
+      wx,
+      wz,
+      neighbors: Object.freeze(Array.from(adj.get(id) ?? [])),
+    })
+    nodes[id] = node
+    nodeList.push(node)
+  }
+  return Object.freeze({
+    kind,
+    stepsNodeId: 'out_steps',
+    fenceHalfX,
+    fenceHalfZ,
+    nodes: Object.freeze(nodes),
+    nodeList: Object.freeze(nodeList),
+    choreSpots: Object.freeze(choreSpots),
+  })
+}
+
+function spot(
+  key: string,
+  nodeId: string,
+  choreId: OutdoorChoreSpot['choreId'],
+  lookX: number,
+  lookZ: number,
+): OutdoorChoreSpot {
+  return Object.freeze({ key, nodeId, choreId, lookX, lookZ })
+}
+
+/**
+ * 构建 3 种别墅（villa / villaLuxury / villaPalace）的室外庭院无碰撞节点图与园艺停靠点。
+ * 坐标严格核对自 materials.ts buildSurroundings：
+ * - 全部节点落在南门主步道、绕屋石板散步道与宽敞庭院通廊内；
+ * - 严格避开入口花盆、木花坛、玫瑰花坛、喷泉、螺旋绿雕、灌木、角花丛与围栏。
+ */
+export function buildOutdoorGraph(layout: HouseLayoutDef): OutdoorGraph {
+  const W = layout.width
+  const D = layout.depth
+  const entCenterX = (layout.entrance.x + layout.entrance.span / 2) * cellSize - W
+
+  if (layout.kind === 'villa') {
+    // W=10, D=10, fx=15.2, fz=15.2, apronCX=11.49, apronCZ=11.49
+    // 入口花盆在 (±3.15, 11.55)；南木花坛 (±6.8, 13.25) 与南灌木 (±10.7, 13.2) 间 x=±9.15 有 1.75 宽通道；
+    // 南围栏内侧 z=14.67 距木花坛南沿(14.25)与围栏内沿(15.08)均居中无碰撞。
+    const ax = W + 1.45 // 11.45（墙外沿 10.8，东西花坛内沿 11.9）
+    const azN = -(D + 1.45) // -11.45（北墙外沿 -10.8，北花坛南沿 -11.9）
+    const azS = D + 1.49 // 11.49（南墙外沿 10.8，南花坛北沿 12.25）
+    const zFenceLane = D + 4.67 // 14.67
+    const xGap = 9.15
+
+    const nodes: RawNodeSpec[] = [
+      ['out_steps', entCenterX, D + 2.1],
+      ['out_path_mid', entCenterX, D + 3.4],
+      ['out_path_south', entCenterX, zFenceLane],
+      // 南院绕行通廊（花坛与灌木间宽通道）
+      ['out_sw_gate', -xGap, zFenceLane],
+      ['out_se_gate', xGap, zFenceLane],
+      ['out_sw_mid', -xGap, D + 3.25],
+      ['out_se_mid', xGap, D + 3.25],
+      // 南散步道（入口花盆外侧至东西角）
+      ['out_s_west_bed', -6.8, azS],
+      ['out_s_west_lane', -xGap, azS],
+      ['out_s_east_bed', 6.8, azS],
+      ['out_s_east_lane', xGap, azS],
+      // 四角
+      ['out_sw', -ax, azS],
+      ['out_se', ax, azS],
+      ['out_nw', -ax, azN],
+      ['out_ne', ax, azN],
+      // 西散步道
+      ['out_w_south', -ax, 4.2],
+      ['out_w_mid', -ax, 0],
+      ['out_w_north', -ax, -4.2],
+      // 东散步道
+      ['out_e_south', ax, 4.2],
+      ['out_e_mid', ax, 0],
+      ['out_e_north', ax, -4.2],
+      // 北散步道
+      ['out_n_west', -5.6, azN],
+      ['out_n_mid', 0, azN],
+      ['out_n_east', 5.6, azN],
+    ]
+
+    const edges: RawEdgeSpec[] = [
+      ['out_steps', 'out_path_mid'],
+      ['out_path_mid', 'out_path_south'],
+      ['out_path_south', 'out_sw_gate'],
+      ['out_path_south', 'out_se_gate'],
+      ['out_sw_gate', 'out_sw_mid'],
+      ['out_sw_mid', 'out_s_west_lane'],
+      ['out_se_gate', 'out_se_mid'],
+      ['out_se_mid', 'out_s_east_lane'],
+      ['out_s_west_bed', 'out_s_west_lane'],
+      ['out_s_west_lane', 'out_sw'],
+      ['out_s_east_bed', 'out_s_east_lane'],
+      ['out_s_east_lane', 'out_se'],
+      ['out_sw', 'out_w_south'],
+      ['out_w_south', 'out_w_mid'],
+      ['out_w_mid', 'out_w_north'],
+      ['out_w_north', 'out_nw'],
+      ['out_nw', 'out_n_west'],
+      ['out_n_west', 'out_n_mid'],
+      ['out_n_mid', 'out_n_east'],
+      ['out_n_east', 'out_ne'],
+      ['out_ne', 'out_e_north'],
+      ['out_e_north', 'out_e_mid'],
+      ['out_e_mid', 'out_e_south'],
+      ['out_e_south', 'out_se'],
+    ]
+
+    const spots: OutdoorChoreSpot[] = [
+      spot('out:sweep:pathMid', 'out_path_mid', 'sweepOutdoor', entCenterX, D + 5.2),
+      spot('out:sweep:pathSouth', 'out_path_south', 'sweepOutdoor', entCenterX, D + 2.0),
+      spot('out:inspect:frontYard', 'out_path_mid', 'inspectGarden', entCenterX, D + 5.2),
+      spot('out:water:southWestBed', 'out_s_west_bed', 'waterOutdoor', -6.8, D + 3.25),
+      spot('out:water:southEastBed', 'out_s_east_bed', 'waterOutdoor', 6.8, D + 3.25),
+      spot('out:trim:southWestBush', 'out_sw_mid', 'trimOutdoor', -10.7, D + 3.2),
+      spot('out:trim:southEastBush', 'out_se_mid', 'trimOutdoor', 10.7, D + 3.2),
+      spot('out:water:westSouthBed', 'out_w_south', 'waterOutdoor', -(W + 2.9), 4.2),
+      spot('out:trim:westBush', 'out_w_mid', 'trimOutdoor', -(W + 2.9), 0),
+      spot('out:water:westNorthBed', 'out_w_north', 'waterOutdoor', -(W + 2.9), -4.2),
+      spot('out:water:eastSouthBed', 'out_e_south', 'waterOutdoor', W + 2.9, 4.2),
+      spot('out:trim:eastBush', 'out_e_mid', 'trimOutdoor', W + 2.9, 0),
+      spot('out:water:eastNorthBed', 'out_e_north', 'waterOutdoor', W + 2.9, -4.2),
+      spot('out:water:northWestBed', 'out_n_west', 'waterOutdoor', -5.6, -(D + 2.9)),
+      spot('out:trim:northBush', 'out_n_mid', 'trimOutdoor', 0, -(D + 2.9)),
+      spot('out:water:northEastBed', 'out_n_east', 'waterOutdoor', 5.6, -(D + 2.9)),
+      spot('out:sweep:northWest', 'out_nw', 'sweepOutdoor', 0, azN),
+      spot('out:sweep:northEast', 'out_ne', 'sweepOutdoor', 0, azN),
+    ]
+
+    return buildGraph('villa', W + 5.2, D + 5.2, nodes, edges, spots)
+  }
+
+  if (layout.kind === 'villaLuxury') {
+    // W=14, D=12, fx=19.6, fz=17.6
+    // 入口花瓮底座 (±3.45, 13.55, 宽1.16 → 外沿 4.03/南沿 14.13)，大花坛 (±8.8, 15.25, 8.4×3.2 → 内沿 4.6/北沿 13.65)
+    // 经前院广场 (±3.85, 14.85) → 对角通口 (±4.32, 13.86) → 南散步道内线 z=13.22（距墙 0.42、距花坛北沿 0.43）绕行全庭院。
+    const ax = W + 1.32 // 15.32（东西墙外沿 14.8，东西花坛内沿 15.8）
+    const azN = -(D + 1.30) // -13.30（北墙外沿 -12.8，北花坛南沿 -13.8）
+    const azS = D + 1.22 // 13.22（南墙外沿 12.8，大花坛北沿 13.65）
+
+    const nodes: RawNodeSpec[] = [
+      ['out_steps', entCenterX, D + 2.1],
+      ['out_path_mid', entCenterX, D + 2.85],
+      ['out_path_south', entCenterX, D + 4.5],
+      // 主步道两侧前院观景广场与绕花瓮通口
+      ['out_sw_plaza', -3.85, D + 2.85],
+      ['out_se_plaza', 3.85, D + 2.85],
+      ['out_sw_view', -3.55, D + 3.65],
+      ['out_se_view', 3.55, D + 3.65],
+      ['out_sw_pass', -4.32, D + 1.86],
+      ['out_se_pass', 4.32, D + 1.86],
+      // 南散步道
+      ['out_s_w_in', -4.9, azS],
+      ['out_s_e_in', 4.9, azS],
+      ['out_s_west', -8.8, azS],
+      ['out_s_east', 8.8, azS],
+      // 四角
+      ['out_sw', -ax, azS],
+      ['out_se', ax, azS],
+      ['out_nw', -ax, azN],
+      ['out_ne', ax, azN],
+      // 西散步道
+      ['out_w_south', -ax, 6.2],
+      ['out_w_mid', -ax, 0],
+      ['out_w_north', -ax, -6.2],
+      // 东散步道
+      ['out_e_south', ax, 6.2],
+      ['out_e_mid', ax, 0],
+      ['out_e_north', ax, -6.2],
+      // 北散步道
+      ['out_n_west', -9.6, azN],
+      ['out_n_bw', -4.8, azN],
+      ['out_n_mid', 0, azN],
+      ['out_n_be', 4.8, azN],
+      ['out_n_east', 9.6, azN],
+    ]
+
+    const edges: RawEdgeSpec[] = [
+      ['out_steps', 'out_path_mid'],
+      ['out_path_mid', 'out_path_south'],
+      ['out_path_mid', 'out_sw_plaza'],
+      ['out_path_mid', 'out_se_plaza'],
+      ['out_sw_plaza', 'out_sw_view'],
+      ['out_se_plaza', 'out_se_view'],
+      ['out_sw_plaza', 'out_sw_pass'],
+      ['out_se_plaza', 'out_se_pass'],
+      ['out_sw_pass', 'out_s_w_in'],
+      ['out_se_pass', 'out_s_e_in'],
+      ['out_s_w_in', 'out_s_west'],
+      ['out_s_west', 'out_sw'],
+      ['out_s_e_in', 'out_s_east'],
+      ['out_s_east', 'out_se'],
+      ['out_sw', 'out_w_south'],
+      ['out_w_south', 'out_w_mid'],
+      ['out_w_mid', 'out_w_north'],
+      ['out_w_north', 'out_nw'],
+      ['out_nw', 'out_n_west'],
+      ['out_n_west', 'out_n_bw'],
+      ['out_n_bw', 'out_n_mid'],
+      ['out_n_mid', 'out_n_be'],
+      ['out_n_be', 'out_n_east'],
+      ['out_n_east', 'out_ne'],
+      ['out_ne', 'out_e_north'],
+      ['out_e_north', 'out_e_mid'],
+      ['out_e_mid', 'out_e_south'],
+      ['out_e_south', 'out_se'],
+    ]
+
+    const spots: OutdoorChoreSpot[] = [
+      spot('out:sweep:pathMid', 'out_path_mid', 'sweepOutdoor', entCenterX, D + 5.6),
+      spot('out:sweep:pathSouth', 'out_path_south', 'sweepOutdoor', entCenterX, D + 2.0),
+      spot('out:inspect:fountainSide', 'out_se_view', 'inspectGarden', 8.8, D + 3.25),
+      spot('out:inspect:fountainNorth', 'out_s_east', 'inspectGarden', 8.8, D + 3.25),
+      spot('out:trim:topiarySide', 'out_sw_view', 'trimOutdoor', -8.8, D + 3.25),
+      spot('out:water:southWestParterre', 'out_s_west', 'waterOutdoor', -8.8, D + 3.25),
+      spot('out:water:westSouthBed', 'out_w_south', 'waterOutdoor', -(W + 3.1), 6.2),
+      spot('out:trim:westBush', 'out_w_mid', 'trimOutdoor', -(W + 3.1), 0),
+      spot('out:water:westNorthBed', 'out_w_north', 'waterOutdoor', -(W + 3.1), -6.2),
+      spot('out:water:eastSouthBed', 'out_e_south', 'waterOutdoor', W + 3.1, 6.2),
+      spot('out:trim:eastBush', 'out_e_mid', 'trimOutdoor', W + 3.1, 0),
+      spot('out:water:eastNorthBed', 'out_e_north', 'waterOutdoor', W + 3.1, -6.2),
+      spot('out:water:northWestBed', 'out_n_west', 'waterOutdoor', -9.6, -(D + 3.1)),
+      spot('out:trim:northWestBush', 'out_n_bw', 'trimOutdoor', -4.8, -(D + 3.1)),
+      spot('out:water:northCenterBed', 'out_n_mid', 'waterOutdoor', 0, -(D + 3.1)),
+      spot('out:trim:northEastBush', 'out_n_be', 'trimOutdoor', 4.8, -(D + 3.1)),
+      spot('out:water:northEastBed', 'out_n_east', 'waterOutdoor', 9.6, -(D + 3.1)),
+      spot('out:sweep:northWest', 'out_nw', 'sweepOutdoor', 0, azN),
+      spot('out:sweep:northEast', 'out_ne', 'sweepOutdoor', 0, azN),
+    ]
+
+    return buildGraph('villaLuxury', W + 5.6, D + 5.6, nodes, edges, spots)
+  }
+
+  // villaPalace: W=18, D=14, fx=24.0, fz=20.0
+  // 入口花瓮 (±3.55, 15.35) 紧邻内花坛 (±6.0, 17.4)；从主步道南段 z=19.35（花坛南沿 18.85 与围栏内沿 19.81 正中）
+  // 经花坛与双喷泉间宽 1.30 的纵廊 (x=±8.45) 及喷泉与外花坛间纵廊 (x=±12.75) 接入南散步道 z=15.35。
+  const ax = W + 1.45 // 19.45（东西墙外沿 18.8，东西花坛内沿 19.9）
+  const azN = -(D + 1.40) // -15.40（北墙外沿 -14.8，北花坛南沿 -15.9）
+  const azS = D + 1.35 // 15.35（南墙外沿 14.8，喷泉/花坛北沿 15.9）
+  const zSouthLane = D + 5.35 // 19.35
+  const xLaneInner = 8.45
+  const xLaneOuter = 12.75
+
+  const nodes: RawNodeSpec[] = [
+    ['out_steps', entCenterX, D + 2.1],
+    ['out_path_mid', entCenterX, D + 3.7],
+    ['out_path_south', entCenterX, zSouthLane],
+    // 南栏杆内侧横廊与两对花坛/喷泉纵廊
+    ['out_sw_gate1', -xLaneInner, zSouthLane],
+    ['out_se_gate1', xLaneInner, zSouthLane],
+    ['out_sw_lane1', -xLaneInner, D + 3.4],
+    ['out_se_lane1', xLaneInner, D + 3.4],
+    ['out_sw_gate2', -xLaneOuter, zSouthLane],
+    ['out_se_gate2', xLaneOuter, zSouthLane],
+    ['out_sw_lane2', -xLaneOuter, D + 3.4],
+    ['out_se_lane2', xLaneOuter, D + 3.4],
+    // 南散步道
+    ['out_s_w_in', -6.0, azS],
+    ['out_s_w_l1', -xLaneInner, azS],
+    ['out_s_w_fnt', -10.6, azS],
+    ['out_s_w_l2', -xLaneOuter, azS],
+    ['out_s_w_out', -15.2, azS],
+    ['out_s_e_in', 6.0, azS],
+    ['out_s_e_l1', xLaneInner, azS],
+    ['out_s_e_fnt', 10.6, azS],
+    ['out_s_e_l2', xLaneOuter, azS],
+    ['out_s_e_out', 15.2, azS],
+    // 四角
+    ['out_sw', -ax, azS],
+    ['out_se', ax, azS],
+    ['out_nw', -ax, azN],
+    ['out_ne', ax, azN],
+    // 西散步道
+    ['out_w_south', -ax, 8.6],
+    ['out_w_ms', -ax, 4.3],
+    ['out_w_mid', -ax, 0],
+    ['out_w_mn', -ax, -4.3],
+    ['out_w_north', -ax, -8.6],
+    // 东散步道
+    ['out_e_south', ax, 8.6],
+    ['out_e_ms', ax, 4.3],
+    ['out_e_mid', ax, 0],
+    ['out_e_mn', ax, -4.3],
+    ['out_e_north', ax, -8.6],
+    // 北散步道
+    ['out_n_w2', -17.2, azN],
+    ['out_n_bw2', -13.6, azN],
+    ['out_n_w1', -9.6, azN],
+    ['out_n_bw1', -5.2, azN],
+    ['out_n_mid', 0, azN],
+    ['out_n_be1', 5.2, azN],
+    ['out_n_e1', 9.6, azN],
+    ['out_n_be2', 13.6, azN],
+    ['out_n_e2', 17.2, azN],
+  ]
+
+  const edges: RawEdgeSpec[] = [
+    ['out_steps', 'out_path_mid'],
+    ['out_path_mid', 'out_path_south'],
+    ['out_path_south', 'out_sw_gate1'],
+    ['out_path_south', 'out_se_gate1'],
+    ['out_sw_gate1', 'out_sw_lane1'],
+    ['out_sw_lane1', 'out_s_w_l1'],
+    ['out_sw_gate1', 'out_sw_gate2'],
+    ['out_sw_gate2', 'out_sw_lane2'],
+    ['out_sw_lane2', 'out_s_w_l2'],
+    ['out_se_gate1', 'out_se_lane1'],
+    ['out_se_lane1', 'out_s_e_l1'],
+    ['out_se_gate1', 'out_se_gate2'],
+    ['out_se_gate2', 'out_se_lane2'],
+    ['out_se_lane2', 'out_s_e_l2'],
+    ['out_s_w_in', 'out_s_w_l1'],
+    ['out_s_w_l1', 'out_s_w_fnt'],
+    ['out_s_w_fnt', 'out_s_w_l2'],
+    ['out_s_w_l2', 'out_s_w_out'],
+    ['out_s_w_out', 'out_sw'],
+    ['out_s_e_in', 'out_s_e_l1'],
+    ['out_s_e_l1', 'out_s_e_fnt'],
+    ['out_s_e_fnt', 'out_s_e_l2'],
+    ['out_s_e_l2', 'out_s_e_out'],
+    ['out_s_e_out', 'out_se'],
+    ['out_sw', 'out_w_south'],
+    ['out_w_south', 'out_w_ms'],
+    ['out_w_ms', 'out_w_mid'],
+    ['out_w_mid', 'out_w_mn'],
+    ['out_w_mn', 'out_w_north'],
+    ['out_w_north', 'out_nw'],
+    ['out_nw', 'out_n_w2'],
+    ['out_n_w2', 'out_n_bw2'],
+    ['out_n_bw2', 'out_n_w1'],
+    ['out_n_w1', 'out_n_bw1'],
+    ['out_n_bw1', 'out_n_mid'],
+    ['out_n_mid', 'out_n_be1'],
+    ['out_n_be1', 'out_n_e1'],
+    ['out_n_e1', 'out_n_be2'],
+    ['out_n_be2', 'out_n_e2'],
+    ['out_n_e2', 'out_ne'],
+    ['out_ne', 'out_e_north'],
+    ['out_e_north', 'out_e_mn'],
+    ['out_e_mn', 'out_e_mid'],
+    ['out_e_mid', 'out_e_ms'],
+    ['out_e_ms', 'out_e_south'],
+    ['out_e_south', 'out_se'],
+  ]
+
+  const spots: OutdoorChoreSpot[] = [
+    spot('out:sweep:pathMid', 'out_path_mid', 'sweepOutdoor', entCenterX, D + 6.0),
+    spot('out:sweep:pathSouth', 'out_path_south', 'sweepOutdoor', entCenterX, D + 2.0),
+    spot('out:inspect:westFountainSide', 'out_sw_lane1', 'inspectGarden', -10.6, D + 3.4),
+    spot('out:inspect:eastFountainSide', 'out_se_lane1', 'inspectGarden', 10.6, D + 3.4),
+    spot('out:inspect:westFountainNorth', 'out_s_w_fnt', 'inspectGarden', -10.6, D + 3.4),
+    spot('out:inspect:eastFountainNorth', 'out_s_e_fnt', 'inspectGarden', 10.6, D + 3.4),
+    spot('out:water:southWestInnerBed', 'out_s_w_in', 'waterOutdoor', -6.0, D + 3.4),
+    spot('out:water:southEastInnerBed', 'out_s_e_in', 'waterOutdoor', 6.0, D + 3.4),
+    spot('out:water:southWestOuterBed', 'out_s_w_out', 'waterOutdoor', -15.2, D + 3.4),
+    spot('out:water:southEastOuterBed', 'out_s_e_out', 'waterOutdoor', 15.2, D + 3.4),
+    spot('out:water:westSouthBed', 'out_w_south', 'waterOutdoor', -(W + 3.3), 8.6),
+    spot('out:trim:westSouthBush', 'out_w_ms', 'trimOutdoor', -(W + 3.3), 4.3),
+    spot('out:water:westMidBed', 'out_w_mid', 'waterOutdoor', -(W + 3.3), 0),
+    spot('out:trim:westNorthBush', 'out_w_mn', 'trimOutdoor', -(W + 3.3), -4.3),
+    spot('out:water:westNorthBed', 'out_w_north', 'waterOutdoor', -(W + 3.3), -8.6),
+    spot('out:water:eastSouthBed', 'out_e_south', 'waterOutdoor', W + 3.3, 8.6),
+    spot('out:trim:eastSouthBush', 'out_e_ms', 'trimOutdoor', W + 3.3, 4.3),
+    spot('out:water:eastMidBed', 'out_e_mid', 'waterOutdoor', W + 3.3, 0),
+    spot('out:trim:eastNorthBush', 'out_e_mn', 'trimOutdoor', W + 3.3, -4.3),
+    spot('out:water:eastNorthBed', 'out_e_north', 'waterOutdoor', W + 3.3, -8.6),
+    spot('out:water:northW2', 'out_n_w2', 'waterOutdoor', -17.2, -(D + 3.3)),
+    spot('out:trim:northBW2', 'out_n_bw2', 'trimOutdoor', -13.6, -(D + 3.3)),
+    spot('out:water:northW1', 'out_n_w1', 'waterOutdoor', -9.6, -(D + 3.3)),
+    spot('out:trim:northBW1', 'out_n_bw1', 'trimOutdoor', -5.2, -(D + 3.3)),
+    spot('out:water:northMid', 'out_n_mid', 'waterOutdoor', 0, -(D + 3.3)),
+    spot('out:trim:northBE1', 'out_n_be1', 'trimOutdoor', 5.2, -(D + 3.3)),
+    spot('out:water:northE1', 'out_n_e1', 'waterOutdoor', 9.6, -(D + 3.3)),
+    spot('out:trim:northBE2', 'out_n_be2', 'trimOutdoor', 13.6, -(D + 3.3)),
+    spot('out:water:northE2', 'out_n_e2', 'waterOutdoor', 17.2, -(D + 3.3)),
+    spot('out:sweep:northWest', 'out_nw', 'sweepOutdoor', 0, azN),
+    spot('out:sweep:northEast', 'out_ne', 'sweepOutdoor', 0, azN),
+  ]
+
+  return buildGraph('villaPalace', W + 6.0, D + 6.0, nodes, edges, spots)
+}
+
+type DoorStateEntry = {
+  open: boolean
+  angle: number
+  leaveTimer: number
+}
+
+type InnerDoorMeta = {
+  readonly key: string
+  readonly def: InteriorDoorDef
+  readonly wx: number
+  readonly wz: number
+}
+
+/**
+ * 门接近传感器：追踪机器人相对每扇室内门与南墙入户双开门的距离、推门方向与延迟关闭。
+ */
+export class DoorTriggerTracker {
+  private readonly innerDoors: readonly InnerDoorMeta[]
+  private readonly entCenterX: number
+  private readonly entWallZ: number
+  private readonly entHalfW: number
+  private readonly states = new Map<string, DoorStateEntry>()
+
+  constructor(layout: HouseLayoutDef) {
+    const W = layout.width
+    const D = layout.depth
+    this.entCenterX = (layout.entrance.x + layout.entrance.span / 2) * cellSize - W
+    this.entWallZ = D + EXT_WALL_T / 2
+    this.entHalfW = (layout.entrance.span * cellSize) / 2
+    this.innerDoors = layout.doors.map((def) => ({
+      key: doorKeyOf(def),
+      def,
+      wx: def.axis === 'x' ? (def.x + 0.5) * cellSize - W : def.x * cellSize - W,
+      wz: def.axis === 'x' ? def.z * cellSize - D : (def.z + 0.5) * cellSize - D,
+    }))
+    this.states.set(entranceDoorKey, { open: false, angle: 0, leaveTimer: 0 })
+    for (const d of this.innerDoors) {
+      this.states.set(d.key, { open: false, angle: 0, leaveTimer: 0 })
+    }
+  }
+
+  reset(): void {
+    for (const st of this.states.values()) {
+      st.open = false
+      st.angle = 0
+      st.leaveTimer = 0
+    }
+  }
+
+  evaluate(
+    wx: number,
+    wz: number,
+    moveDx: number,
+    moveDz: number,
+    dt = 1 / 60,
+  ): Map<string, number> {
+    const stepDt = dt > 0 && Number.isFinite(dt) ? Math.min(dt, 0.25) : 0
+    const result = new Map<string, number>()
+
+    // 1. 室内单扇门
+    for (const door of this.innerDoors) {
+      const st = this.states.get(door.key)!
+      const dist = Math.hypot(wx - door.wx, wz - door.wz)
+      if (dist <= INNER_DOOR_ENTER_DIST) {
+        st.leaveTimer = 0
+        if (!st.open) {
+          st.open = true
+          st.angle = this.computeInnerPushSign(door, wx, wz, moveDx, moveDz) * DOOR_OPEN_ANGLE
+        }
+      } else if (st.open) {
+        if (dist <= INNER_DOOR_LEAVE_DIST) {
+          st.leaveTimer = 0
+        } else {
+          st.leaveTimer += stepDt
+          if (st.leaveTimer >= DOOR_CLOSE_DELAY_SEC) {
+            st.open = false
+            st.angle = 0
+            st.leaveTimer = 0
+          }
+        }
+      }
+      result.set(door.key, st.angle)
+    }
+
+    // 2. 南墙入户双开门（双扇对称向室内内开 +DOOR_OPEN_ANGLE）
+    const entSt = this.states.get(entranceDoorKey)!
+    const entDx = Math.abs(wx - this.entCenterX)
+    const entDz = Math.abs(wz - this.entWallZ)
+    const insideEnter = entDz <= ENTRANCE_ENTER_DZ && entDx <= this.entHalfW + 0.4
+    const insideHold = entDz <= ENTRANCE_LEAVE_DZ && entDx <= this.entHalfW + 0.65
+
+    if (insideEnter) {
+      entSt.open = true
+      entSt.angle = DOOR_OPEN_ANGLE
+      entSt.leaveTimer = 0
+    } else if (entSt.open) {
+      if (insideHold) {
+        entSt.leaveTimer = 0
+      } else {
+        entSt.leaveTimer += stepDt
+        if (entSt.leaveTimer >= DOOR_CLOSE_DELAY_SEC) {
+          entSt.open = false
+          entSt.angle = 0
+          entSt.leaveTimer = 0
+        }
+      }
+    }
+    result.set(entranceDoorKey, entSt.angle)
+
+    return result
+  }
+
+  private computeInnerPushSign(
+    door: InnerDoorMeta,
+    wx: number,
+    wz: number,
+    moveDx: number,
+    moveDz: number,
+  ): 1 | -1 {
+    if (door.def.axis === 'x') {
+      // axis === 'x'：向 -Z 推为 +1.536，向 +Z 推为 -1.536
+      if (Math.abs(moveDz) > 1e-4) {
+        return moveDz < 0 ? 1 : -1
+      }
+      // 静止时朝机器人对侧打开，避免迎面拍打
+      return wz >= door.wz ? 1 : -1
+    }
+    // axis === 'z'：向 +X 推为 +1.536，向 -X 推为 -1.536
+    if (Math.abs(moveDx) > 1e-4) {
+      return moveDx > 0 ? 1 : -1
+    }
+    return wx <= door.wx ? 1 : -1
+  }
+}
+
+type WindowChoreCandidate = {
+  readonly key: string
+  readonly x: number
+  readonly z: number
+  readonly faceYaw: number
+}
+
+export class InteriorNavigator {
+  readonly layout: HouseLayoutDef
+  readonly outdoorGraph: OutdoorGraph
+  private readonly roomGrid: (RoomDef | null)[][]
+  private readonly doorSet: ReadonlySet<string>
+  private readonly windowCandidates: readonly WindowChoreCandidate[]
+  private readonly doorTracker: DoorTriggerTracker
+  private readonly entCenterX: number
+
+  private blocked: boolean[][]
+  private furnitureList: readonly PlacedFurniture[] = []
+  private furnitureByUid = new Map<number, PlacedFurniture>()
+
+  constructor(layout: HouseLayoutDef) {
+    this.layout = layout
+    this.outdoorGraph = buildOutdoorGraph(layout)
+    this.doorTracker = new DoorTriggerTracker(layout)
+    this.entCenterX = (layout.entrance.x + layout.entrance.span / 2) * cellSize - layout.width
+
+    this.roomGrid = Array.from({ length: layout.depth }, (_, z) =>
+      Array.from({ length: layout.width }, (_, x) => roomAtCell(layout, x, z) ?? null),
+    )
+    this.blocked = Array.from({ length: layout.depth }, () =>
+      Array.from({ length: layout.width }, () => false),
+    )
+
+    const doors = new Set<string>()
+    for (const d of layout.doors) doors.add(doorKeyOf(d))
+    this.doorSet = doors
+
+    this.windowCandidates = this.buildWindowCandidates()
+  }
+
+  private buildWindowCandidates(): WindowChoreCandidate[] {
+    const W = this.layout.width
+    const D = this.layout.depth
+    const out: WindowChoreCandidate[] = []
+    for (const win of this.layout.windows) {
+      const mid = win.offset + Math.floor(win.span / 2)
+      let x = 0
+      let z = 0
+      let faceYaw = 0
+      if (win.wall === 'north') {
+        x = mid
+        z = 0
+        faceYaw = Math.PI
+      } else if (win.wall === 'south') {
+        x = mid
+        z = D - 1
+        faceYaw = 0
+      } else if (win.wall === 'west') {
+        x = 0
+        z = mid
+        faceYaw = -Math.PI / 2
+      } else {
+        x = W - 1
+        z = mid
+        faceYaw = Math.PI / 2
+      }
+      if (x >= 0 && x < W && z >= 0 && z < D && this.roomGrid[z][x]) {
+        out.push({
+          key: `chore:inspectWindow:${win.wall}:${win.offset}`,
+          x,
+          z,
+          faceYaw,
+        })
+      }
+    }
+    return out
+  }
+
+  rebuild(interior: HouseInterior, blockedExtra?: ReadonlyArray<{ x: number; z: number }>): void {
+    const W = this.layout.width
+    const D = this.layout.depth
+    for (let z = 0; z < D; z++) {
+      for (let x = 0; x < W; x++) {
+        this.blocked[z][x] = false
+      }
+    }
+
+    this.furnitureList = interior.furniture
+    this.furnitureByUid.clear()
+
+    for (const placed of interior.furniture) {
+      this.furnitureByUid.set(placed.uid, placed)
+      const def = Object.hasOwn(furnitureById, placed.id) ? furnitureById[placed.id] : undefined
+      if (!def || def.layer !== 'solid') continue
+      const { w, d } = furnitureSpan(def, placed.turn)
+      for (let dz = 0; dz < d; dz++) {
+        for (let dx = 0; dx < w; dx++) {
+          const cx = placed.x + dx
+          const cz = placed.z + dz
+          if (cx >= 0 && cx < W && cz >= 0 && cz < D) {
+            this.blocked[cz][cx] = true
+          }
+        }
+      }
+    }
+
+    if (blockedExtra) {
+      for (const cell of blockedExtra) {
+        if (
+          Number.isInteger(cell.x) &&
+          Number.isInteger(cell.z) &&
+          cell.x >= 0 &&
+          cell.x < W &&
+          cell.z >= 0 &&
+          cell.z < D
+        ) {
+          this.blocked[cell.z][cell.x] = true
+        }
+      }
+    }
+  }
+
+  isCellWalkable(x: number, z: number): boolean {
+    if (!Number.isInteger(x) || !Number.isInteger(z)) return false
+    if (x < 0 || x >= this.layout.width || z < 0 || z >= this.layout.depth) return false
+    if (!this.roomGrid[z][x]) return false
+    return !this.blocked[z][x]
+  }
+
+  entranceGroundY(wz: number): number {
+    return entranceGroundYForDepth(this.layout.depth, wz)
+  }
+
+  evaluateDoorTriggers(
+    wx: number,
+    wz: number,
+    moveDx: number,
+    moveDz: number,
+    dt = 1 / 60,
+  ): Map<string, number> {
+    return this.doorTracker.evaluate(wx, wz, moveDx, moveDz, dt)
+  }
+
+  resetDoorTriggers(): void {
+    this.doorTracker.reset()
+  }
+
+  /**
+   * 室内相邻两格之间是否允许直接通行（同房间直接通，跨房仅经 layout.doors 连通）。
+   */
+  private canStepBetween(x1: number, z1: number, x2: number, z2: number): boolean {
+    const r1 = this.roomGrid[z1]?.[x1]
+    const r2 = this.roomGrid[z2]?.[x2]
+    if (!r1 || !r2) return false
+    if (r1.id === r2.id) return true
+    if (z1 === z2 && Math.abs(x1 - x2) === 1) {
+      const mx = Math.max(x1, x2)
+      return this.doorSet.has(`z:${mx},${z1}`)
+    }
+    if (x1 === x2 && Math.abs(z1 - z2) === 1) {
+      const mz = Math.max(z1, z2)
+      return this.doorSet.has(`x:${x1},${mz}`)
+    }
+    return false
+  }
+
+  private getDoorBetween(
+    x1: number,
+    z1: number,
+    x2: number,
+    z2: number,
+  ): { doorKey: string; wx: number; wz: number; pushSign: 1 | -1 } | null {
+    const r1 = this.roomGrid[z1]?.[x1]
+    const r2 = this.roomGrid[z2]?.[x2]
+    if (!r1 || !r2 || r1.id === r2.id) return null
+    const W = this.layout.width
+    const D = this.layout.depth
+    if (z1 === z2 && Math.abs(x1 - x2) === 1) {
+      const mx = Math.max(x1, x2)
+      const key = `z:${mx},${z1}`
+      if (!this.doorSet.has(key)) return null
+      return {
+        doorKey: key,
+        wx: mx * cellSize - W,
+        wz: (z1 + 0.5) * cellSize - D,
+        pushSign: x2 > x1 ? 1 : -1,
+      }
+    }
+    if (x1 === x2 && Math.abs(z1 - z2) === 1) {
+      const mz = Math.max(z1, z2)
+      const key = `x:${x1},${mz}`
+      if (!this.doorSet.has(key)) return null
+      return {
+        doorKey: key,
+        wx: (x1 + 0.5) * cellSize - W,
+        wz: mz * cellSize - D,
+        pushSign: z2 < z1 ? 1 : -1,
+      }
+    }
+    return null
+  }
+
+  private entranceInnerCells(): Array<{ x: number; z: number }> {
+    const { entrance } = this.layout
+    const cells: Array<{ x: number; z: number }> = []
+    for (let i = 0; i < entrance.span; i++) {
+      cells.push({ x: entrance.x + i, z: entrance.z })
+    }
+    return cells
+  }
+
+  private indoorPointForCell(x: number, z: number): NavPoint {
+    const { wx, wz } = cellToWorld(this.layout, x, z)
+    return { wx, wz, y: 0, zone: 'indoor', cell: { x, z } }
+  }
+
+  private outdoorPointForNode(node: OutdoorNode): NavPoint {
+    return { wx: node.wx, wz: node.wz, y: OUTDOOR_GROUND_Y, zone: 'outdoor' }
+  }
+
+  private nearestOutdoorNode(wx: number, wz: number): OutdoorNode {
+    let best = this.outdoorGraph.nodeList[0]
+    let bestD2 = Infinity
+    for (const node of this.outdoorGraph.nodeList) {
+      const dx = node.wx - wx
+      const dz = node.wz - wz
+      const d2 = dx * dx + dz * dz
+      if (d2 < bestD2) {
+        bestD2 = d2
+        best = node
+      }
+    }
+    return best
+  }
+
+  /**
+   * 4 层防卡死核心（层 1）：全屋 BFS 返回当前可达室内格集合及是否可达室外庭院。
+   */
+  computeReachable(start: NavPoint): ReachableSet {
+    const indoorCells = new Set<string>()
+    const queue: Array<{ x: number; z: number }> = []
+
+    const pushSeed = (x: number, z: number) => {
+      if (!this.isCellWalkable(x, z)) return
+      const key = cellKey(x, z)
+      if (indoorCells.has(key)) return
+      indoorCells.add(key)
+      queue.push({ x, z })
+    }
+
+    if (start.zone === 'outdoor') {
+      for (const c of this.entranceInnerCells()) {
+        pushSeed(c.x, c.z)
+      }
+    } else {
+      const raw = start.cell ?? worldToCell(this.layout, start.wx, start.wz)
+      const sx = clamp(raw.x, 0, this.layout.width - 1)
+      const sz = clamp(raw.z, 0, this.layout.depth - 1)
+      if (this.isCellWalkable(sx, sz)) {
+        pushSeed(sx, sz)
+      } else {
+        // 起点格被刚落位的家具覆盖时，允许从紧邻的连通可站立格起搜
+        for (const dir of ORTHO_DIRS) {
+          const nx = sx + dir.dx
+          const nz = sz + dir.dz
+          if (this.isCellWalkable(nx, nz) && this.canStepBetween(sx, sz, nx, nz)) {
+            pushSeed(nx, nz)
+          }
+        }
+      }
+    }
+
+    let head = 0
+    while (head < queue.length) {
+      const cur = queue[head++]
+      for (const dir of ORTHO_DIRS) {
+        const nx = cur.x + dir.dx
+        const nz = cur.z + dir.dz
+        if (!this.isCellWalkable(nx, nz)) continue
+        if (!this.canStepBetween(cur.x, cur.z, nx, nz)) continue
+        const k = cellKey(nx, nz)
+        if (indoorCells.has(k)) continue
+        indoorCells.add(k)
+        queue.push({ x: nx, z: nz })
+      }
+    }
+
+    let canReachOutdoor = start.zone === 'outdoor'
+    if (!canReachOutdoor) {
+      for (const c of this.entranceInnerCells()) {
+        if (indoorCells.has(cellKey(c.x, c.z))) {
+          canReachOutdoor = true
+          break
+        }
+      }
+    }
+
+    return {
+      indoorCells,
+      canReachOutdoor,
+      componentSize: indoorCells.size,
+    }
+  }
+
+  /**
+   * 4 层防卡死核心（层 2）：寻最近安全可站立点。
+   * - 室外坐标直接吸附最近室外图节点；
+   * - 室内先沿连通片 BFS 找最近可站立空格；
+   * - 若当前连通片全被 `solid` 家具塞满无格可站，回退到受 `doorClearanceCells` 永久保护的南大门内侧净空格。
+   */
+  findNearestSafeCell(wx: number, wz: number): NavPoint {
+    if (wz > this.layout.depth + STEP_TOP_OFFSET) {
+      const node = this.nearestOutdoorNode(wx, wz)
+      return this.outdoorPointForNode(node)
+    }
+
+    const raw = worldToCell(this.layout, wx, wz)
+    const sx = clamp(raw.x, 0, this.layout.width - 1)
+    const sz = clamp(raw.z, 0, this.layout.depth - 1)
+    if (this.isCellWalkable(sx, sz)) {
+      return this.indoorPointForCell(sx, sz)
+    }
+
+    // BFS 沿室内门洞/同房间边界找最近的可站立空格（允许从被占起点格踏出）
+    const visited = new Set<string>([cellKey(sx, sz)])
+    const queue: Array<{ x: number; z: number }> = [{ x: sx, z: sz }]
+    let head = 0
+    while (head < queue.length) {
+      const cur = queue[head++]
+      for (const dir of ORTHO_DIRS) {
+        const nx = cur.x + dir.dx
+        const nz = cur.z + dir.dz
+        if (nx < 0 || nx >= this.layout.width || nz < 0 || nz >= this.layout.depth) continue
+        if (!this.roomGrid[nz][nx]) continue
+        if (!this.canStepBetween(cur.x, cur.z, nx, nz)) continue
+        const k = cellKey(nx, nz)
+        if (visited.has(k)) continue
+        visited.add(k)
+        if (this.isCellWalkable(nx, nz)) {
+          return this.indoorPointForCell(nx, nz)
+        }
+        queue.push({ x: nx, z: nz })
+      }
+    }
+
+    // 终极安全回退：受 doorClearanceCells 永久保护的南大门内侧净空格
+    const entCells = this.entranceInnerCells()
+    for (const c of entCells) {
+      if (this.isCellWalkable(c.x, c.z)) {
+        return this.indoorPointForCell(c.x, c.z)
+      }
+    }
+    const fallback = entCells[0] ?? { x: this.layout.entrance.x, z: this.layout.entrance.z }
+    return this.indoorPointForCell(fallback.x, fallback.z)
+  }
+
+  /**
+   * 室内 4-邻域 A* 寻路，并在跨越室内门洞时自动插入门中线过渡点防斜切蹭门框。
+   */
+  private findIndoorCellPath(
+    startCell: { x: number; z: number },
+    goalCell: { x: number; z: number },
+  ): NavPoint[] | null {
+    if (!this.isCellWalkable(goalCell.x, goalCell.z)) return null
+    if (startCell.x === goalCell.x && startCell.z === goalCell.z) {
+      return [this.indoorPointForCell(goalCell.x, goalCell.z)]
+    }
+
+    const startKey = cellKey(startCell.x, startCell.z)
+    const goalKey = cellKey(goalCell.x, goalCell.z)
+
+    const gScore = new Map<string, number>([[startKey, 0]])
+    const fScore = new Map<string, number>([
+      [startKey, Math.abs(goalCell.x - startCell.x) + Math.abs(goalCell.z - startCell.z)],
+    ])
+    const cameFrom = new Map<string, { x: number; z: number }>()
+    const openSet = new Set<string>([startKey])
+    const coords = new Map<string, { x: number; z: number }>([[startKey, startCell]])
+    const closed = new Set<string>()
+
+    while (openSet.size > 0) {
+      let curKey = ''
+      let bestF = Infinity
+      for (const k of openSet) {
+        const f = fScore.get(k) ?? Infinity
+        if (f < bestF) {
+          bestF = f
+          curKey = k
+        }
+      }
+      if (!curKey) break
+      if (curKey === goalKey) {
+        const cellChain: Array<{ x: number; z: number }> = []
+        let traceKey = goalKey
+        let traceCoord: { x: number; z: number } | undefined = goalCell
+        while (traceCoord) {
+          cellChain.push(traceCoord)
+          const prev = cameFrom.get(traceKey)
+          if (!prev) break
+          traceCoord = prev
+          traceKey = cellKey(prev.x, prev.z)
+        }
+        cellChain.reverse()
+        return this.cellsToWaypoints(cellChain)
+      }
+
+      openSet.delete(curKey)
+      closed.add(curKey)
+      const cur = coords.get(curKey)!
+      const curG = gScore.get(curKey) ?? Infinity
+
+      for (const dir of ORTHO_DIRS) {
+        const nx = cur.x + dir.dx
+        const nz = cur.z + dir.dz
+        if (!this.isCellWalkable(nx, nz)) continue
+        if (!this.canStepBetween(cur.x, cur.z, nx, nz)) continue
+        const nk = cellKey(nx, nz)
+        if (closed.has(nk)) continue
+        const tentativeG = curG + 1
+        if (tentativeG < (gScore.get(nk) ?? Infinity)) {
+          cameFrom.set(nk, cur)
+          gScore.set(nk, tentativeG)
+          fScore.set(nk, tentativeG + Math.abs(goalCell.x - nx) + Math.abs(goalCell.z - nz))
+          coords.set(nk, { x: nx, z: nz })
+          openSet.add(nk)
+        }
+      }
+    }
+
+    return null
+  }
+
+  /**
+   * 将室内格序列转换为世界路径点：
+   * - 过室内门洞时强制保留门前格、插入门中线过渡点（附 doorKey 与 pushSign）、保留门后格；
+   * - 同房间直线段保留拐点，去冗余共线中间点。
+   */
+  private cellsToWaypoints(cells: readonly { x: number; z: number }[]): NavPoint[] {
+    if (cells.length === 0) return []
+    const raw: Array<NavPoint & { locked?: boolean }> = []
+    for (let i = 0; i < cells.length; i++) {
+      const c = cells[i]
+      const pt = this.indoorPointForCell(c.x, c.z)
+      let locked = i === 0 || i === cells.length - 1
+      if (i > 0) {
+        const prev = cells[i - 1]
+        const door = this.getDoorBetween(prev.x, prev.z, c.x, c.z)
+        if (door) {
+          if (raw.length > 0) raw[raw.length - 1].locked = true
+          raw.push({
+            wx: door.wx,
+            wz: door.wz,
+            y: 0,
+            zone: 'indoor',
+            doorKey: door.doorKey,
+            pushSign: door.pushSign,
+            locked: true,
+          })
+          locked = true
+        }
+      }
+      raw.push({ ...pt, locked })
+    }
+
+    // 抽稀非锁定的共线中间点
+    const out: NavPoint[] = []
+    for (let i = 0; i < raw.length; i++) {
+      const cur = raw[i]
+      if (cur.locked || i === 0 || i === raw.length - 1) {
+        out.push(stripLocked(cur))
+        continue
+      }
+      const prev = out[out.length - 1]
+      const next = raw[i + 1]
+      const dx1 = cur.wx - prev.wx
+      const dz1 = cur.wz - prev.wz
+      const dx2 = next.wx - cur.wx
+      const dz2 = next.wz - cur.wz
+      const cross = Math.abs(dx1 * dz2 - dz1 * dx2)
+      const dot = dx1 * dx2 + dz1 * dz2
+      if (cross < 1e-4 && dot > 0) {
+        continue
+      }
+      out.push(stripLocked(cur))
+    }
+    return out
+  }
+
+  /**
+   * 室外庭院节点图 A* 寻路。
+   */
+  private findOutdoorNodePath(startId: string, goalId: string): NavPoint[] | null {
+    const startNode = this.outdoorGraph.nodes[startId]
+    const goalNode = this.outdoorGraph.nodes[goalId]
+    if (!startNode || !goalNode) return null
+    if (startId === goalId) return [this.outdoorPointForNode(goalNode)]
+
+    const heuristic = (a: OutdoorNode, b: OutdoorNode) =>
+      Math.hypot(a.wx - b.wx, a.wz - b.wz)
+
+    const gScore = new Map<string, number>([[startId, 0]])
+    const fScore = new Map<string, number>([[startId, heuristic(startNode, goalNode)]])
+    const cameFrom = new Map<string, string>()
+    const openSet = new Set<string>([startId])
+    const closed = new Set<string>()
+
+    while (openSet.size > 0) {
+      let curId = ''
+      let bestF = Infinity
+      for (const id of openSet) {
+        const f = fScore.get(id) ?? Infinity
+        if (f < bestF) {
+          bestF = f
+          curId = id
+        }
+      }
+      if (!curId) break
+      if (curId === goalId) {
+        const chain: NavPoint[] = []
+        let trace: string | undefined = goalId
+        while (trace) {
+          chain.push(this.outdoorPointForNode(this.outdoorGraph.nodes[trace]))
+          trace = cameFrom.get(trace)
+        }
+        chain.reverse()
+        return chain
+      }
+
+      openSet.delete(curId)
+      closed.add(curId)
+      const curNode = this.outdoorGraph.nodes[curId]
+      const curG = gScore.get(curId) ?? Infinity
+
+      for (const nbId of curNode.neighbors) {
+        if (closed.has(nbId)) continue
+        const nbNode = this.outdoorGraph.nodes[nbId]
+        if (!nbNode) continue
+        const tentativeG = curG + heuristic(curNode, nbNode)
+        if (tentativeG < (gScore.get(nbId) ?? Infinity)) {
+          cameFrom.set(nbId, curId)
+          gScore.set(nbId, tentativeG)
+          fScore.set(nbId, tentativeG + heuristic(nbNode, goalNode))
+          openSet.add(nbId)
+        }
+      }
+    }
+
+    return null
+  }
+
+  /**
+   * 跨南门台阶过渡路径点序列（`outbound = true` 表示出户，`false` 表示进屋）。
+   */
+  private entranceBridgeWaypoints(outbound: boolean): NavPoint[] {
+    const D = this.layout.depth
+    const cx = this.entCenterX
+    const pts: NavPoint[] = [
+      { wx: cx, wz: D - 0.75, y: 0, zone: 'indoor', doorKey: entranceDoorKey, pushSign: 1 },
+      { wx: cx, wz: D + EXT_WALL_T / 2, y: 0, zone: 'indoor', doorKey: entranceDoorKey, pushSign: 1 },
+      { wx: cx, wz: D + STEP_TOP_OFFSET, y: 0, zone: 'outdoor', doorKey: entranceDoorKey, pushSign: 1 },
+      {
+        wx: cx,
+        wz: D + (STEP_TOP_OFFSET + STEP_BOTTOM_OFFSET) / 2,
+        y: this.entranceGroundY(D + (STEP_TOP_OFFSET + STEP_BOTTOM_OFFSET) / 2),
+        zone: 'outdoor',
+      },
+      { wx: cx, wz: D + 2.1, y: OUTDOOR_GROUND_Y, zone: 'outdoor' },
+    ]
+    return outbound ? pts : pts.reverse()
+  }
+
+  /**
+   * 统一双域 A* 寻路：支持 室内↔室内、室外↔室外、室内→室外、室外→室内 四种域切换。
+   */
+  findPath(start: NavPoint, goal: NavPoint): NavPoint[] | null {
+    if (start.zone === 'indoor' && goal.zone === 'indoor') {
+      const sCell = this.resolveIndoorStartCell(start)
+      const gCell = goal.cell ?? worldToCell(this.layout, goal.wx, goal.wz)
+      return this.findIndoorCellPath(sCell, gCell)
+    }
+
+    if (start.zone === 'outdoor' && goal.zone === 'outdoor') {
+      const sNode = this.nearestOutdoorNode(start.wx, start.wz)
+      const gNode = this.nearestOutdoorNode(goal.wx, goal.wz)
+      const nodePath = this.findOutdoorNodePath(sNode.id, gNode.id)
+      if (!nodePath) return null
+      return appendGoalIfNeeded(nodePath, goal)
+    }
+
+    if (start.zone === 'indoor' && goal.zone === 'outdoor') {
+      const sCell = this.resolveIndoorStartCell(start)
+      const entCell = this.pickBestEntranceCell(sCell)
+      if (!entCell) return null
+      const indoorPart = this.findIndoorCellPath(sCell, entCell)
+      if (!indoorPart) return null
+      const gNode = this.nearestOutdoorNode(goal.wx, goal.wz)
+      const outdoorPart = this.findOutdoorNodePath(this.outdoorGraph.stepsNodeId, gNode.id)
+      if (!outdoorPart) return null
+      const bridge = this.entranceBridgeWaypoints(true)
+      return appendGoalIfNeeded(concatWaypoints(indoorPart, bridge, outdoorPart), goal)
+    }
+
+    // outdoor -> indoor
+    const sNode = this.nearestOutdoorNode(start.wx, start.wz)
+    const outdoorPart = this.findOutdoorNodePath(sNode.id, this.outdoorGraph.stepsNodeId)
+    if (!outdoorPart) return null
+    const gCell = goal.cell ?? worldToCell(this.layout, goal.wx, goal.wz)
+    const entCell = this.pickBestEntranceCell(gCell)
+    if (!entCell) return null
+    const indoorPart = this.findIndoorCellPath(entCell, gCell)
+    if (!indoorPart) return null
+    const bridge = this.entranceBridgeWaypoints(false)
+    return concatWaypoints(outdoorPart, bridge, indoorPart)
+  }
+
+  private resolveIndoorStartCell(start: NavPoint): { x: number; z: number } {
+    const raw = start.cell ?? worldToCell(this.layout, start.wx, start.wz)
+    return {
+      x: clamp(raw.x, 0, this.layout.width - 1),
+      z: clamp(raw.z, 0, this.layout.depth - 1),
+    }
+  }
+
+  private pickBestEntranceCell(refCell: { x: number; z: number }): { x: number; z: number } | null {
+    const candidates = this.entranceInnerCells().filter((c) => this.isCellWalkable(c.x, c.z))
+    if (candidates.length === 0) return null
+    candidates.sort(
+      (a, b) =>
+        Math.abs(a.x - refCell.x) +
+        Math.abs(a.z - refCell.z) -
+        (Math.abs(b.x - refCell.x) + Math.abs(b.z - refCell.z)),
+    )
+    return candidates[0]
+  }
+
+  /**
+   * 校验当前正在执行/前往的家具互动目标是否仍然有效（未被删移、站位格仍可站立）。
+   */
+  isFurnitureTargetStillValid(target: RobotTarget): boolean {
+    if (target.kind !== 'furniture' || target.furnitureUid === undefined) return true
+    const placed = this.furnitureByUid.get(target.furnitureUid)
+    if (!placed || placed.id !== target.furnitureId) return false
+    const cell = target.point.cell
+    if (!cell || !this.isCellWalkable(cell.x, cell.z)) return false
+    const def = Object.hasOwn(furnitureById, placed.id) ? furnitureById[placed.id] : undefined
+    if (!def) return false
+    const spec = resolveFurnitureInteraction(def)
+    if (!spec) return false
+    const { w, d } = furnitureSpan(def, placed.turn)
+    // 检查站位格是否仍在家具周边/内部（防止家具原地旋转或平移后脱节）
+    if (def.layer === 'floor') {
+      return cell.x >= placed.x && cell.x < placed.x + w && cell.z >= placed.z && cell.z < placed.z + d
+    }
+    if (def.layer === 'wall') {
+      const inOwn =
+        cell.x >= placed.x && cell.x < placed.x + w && cell.z >= placed.z && cell.z < placed.z + d
+      if (inOwn) return true
+      const dir = TURN_DIRS[((placed.turn % 4) + 4) % 4]
+      const bx = cell.x - dir.dx
+      const bz = cell.z - dir.dz
+      return bx >= placed.x && bx < placed.x + w && bz >= placed.z && bz < placed.z + d
+    }
+    const nearX = clamp(cell.x, placed.x, placed.x + w - 1)
+    const nearZ = clamp(cell.z, placed.z, placed.z + d - 1)
+    return Math.abs(cell.x - nearX) + Math.abs(cell.z - nearZ) === 1
+  }
+
+  /**
+   * 为单件已摆放家具推导最佳可达互动站位格与精确面朝角 `faceYaw`。
+   */
+  private buildFurnitureTarget(
+    placed: PlacedFurniture,
+    reachable: ReachableSet,
+  ): RobotTarget | null {
+    const def = Object.hasOwn(furnitureById, placed.id) ? furnitureById[placed.id] : undefined
+    if (!def) return null
+    const spec = resolveFurnitureInteraction(def)
+    if (!spec) return null
+
+    const turn = ((placed.turn % 4) + 4) % 4
+    const { w, d } = furnitureSpan(def, turn)
+    const furnRoom = this.roomGrid[placed.z]?.[placed.x]
+    if (!furnRoom) return null
+
+    const W = this.layout.width
+    const D = this.layout.depth
+    const minWx = placed.x * cellSize - W
+    const maxWx = (placed.x + w) * cellSize - W
+    const minWz = placed.z * cellSize - D
+    const maxWz = (placed.z + d) * cellSize - D
+    const centerWx = (minWx + maxWx) / 2
+    const centerWz = (minWz + maxWz) / 2
+
+    const isUsable = (x: number, z: number): boolean =>
+      this.isCellWalkable(x, z) &&
+      reachable.indoorCells.has(cellKey(x, z)) &&
+      this.roomGrid[z]?.[x]?.id === furnRoom.id
+
+    // 1. 墙面家具特例（如 hgProjectorScreen）：优先站前 1 格，其次站其所在格，面向贴墙边中点
+    if (def.layer === 'wall') {
+      const frontDir = TURN_DIRS[turn]
+      const frontCells = collectEdgeCells(placed.x, placed.z, w, d, turn).filter((c) =>
+        isUsable(c.x, c.z),
+      )
+      const ownCells: Array<{ x: number; z: number }> = []
+      if (frontCells.length === 0) {
+        for (let dz = 0; dz < d; dz++) {
+          for (let dx = 0; dx < w; dx++) {
+            const cx = placed.x + dx
+            const cz = placed.z + dz
+            if (isUsable(cx, cz)) ownCells.push({ x: cx, z: cz })
+          }
+        }
+      }
+      const pool = frontCells.length > 0 ? frontCells : ownCells
+      if (pool.length === 0) return null
+      const chosen = pickCentermostCell(pool, centerWx, centerWz, this.layout)
+      const pt = this.indoorPointForCell(chosen.x, chosen.z)
+      // 面向所在贴墙面（背向 frontDir）
+      const wallTargetX = frontDir.dx === 0 ? pt.wx : frontDir.dx > 0 ? minWx : maxWx
+      const wallTargetZ = frontDir.dz === 0 ? pt.wz : frontDir.dz > 0 ? minWz : maxWz
+      const faceYaw = yawBetween(
+        pt.wx,
+        pt.wz,
+        wallTargetX,
+        wallTargetZ,
+        Math.atan2(-frontDir.dx, -frontDir.dz),
+      )
+      return {
+        key: `furn:${placed.uid}`,
+        kind: 'furniture',
+        furnitureUid: placed.uid,
+        furnitureId: placed.id,
+        point: pt,
+        faceYaw,
+        spec,
+        isOutdoor: false,
+      }
+    }
+
+    // 2. 地面层家具（如地毯 onCell）：站在其内部可达空位上
+    if (spec.approach === 'onCell') {
+      const cells: Array<{ x: number; z: number }> = []
+      for (let dz = 0; dz < d; dz++) {
+        for (let dx = 0; dx < w; dx++) {
+          const cx = placed.x + dx
+          const cz = placed.z + dz
+          if (isUsable(cx, cz)) cells.push({ x: cx, z: cz })
+        }
+      }
+      if (cells.length === 0) return null
+      const chosen = pickCentermostCell(cells, centerWx, centerWz, this.layout)
+      const pt = this.indoorPointForCell(chosen.x, chosen.z)
+      const frontDir = TURN_DIRS[turn]
+      const faceYaw = yawBetween(pt.wx, pt.wz, centerWx, centerWz, Math.atan2(frontDir.dx, frontDir.dz))
+      return {
+        key: `furn:${placed.uid}`,
+        kind: 'furniture',
+        furnitureUid: placed.uid,
+        furnitureId: placed.id,
+        point: pt,
+        faceYaw,
+        spec,
+        isOutdoor: false,
+      }
+    }
+
+    // 3. 实体家具（front / frontOrSides / anySide）：按优先级挑选贴边可达格
+    const sideGroups: number[][] =
+      spec.approach === 'front'
+        ? [[turn]]
+        : spec.approach === 'frontOrSides'
+          ? [[turn], [(turn + 1) % 4, (turn + 3) % 4]]
+          : [[turn], [(turn + 1) % 4, (turn + 3) % 4, (turn + 2) % 4]]
+
+    let chosen: { x: number; z: number } | null = null
+    for (const turns of sideGroups) {
+      const edgeCells: Array<{ x: number; z: number }> = []
+      for (const t of turns) {
+        for (const c of collectEdgeCells(placed.x, placed.z, w, d, t)) {
+          if (isUsable(c.x, c.z)) edgeCells.push(c)
+        }
+      }
+      if (edgeCells.length > 0) {
+        chosen = pickCentermostCell(edgeCells, centerWx, centerWz, this.layout)
+        break
+      }
+    }
+    if (!chosen) return null
+
+    const pt = this.indoorPointForCell(chosen.x, chosen.z)
+    const targetX = clamp(pt.wx, minWx, maxWx)
+    const targetZ = clamp(pt.wz, minWz, maxWz)
+    const faceYaw = yawBetween(pt.wx, pt.wz, targetX, targetZ, yawBetween(pt.wx, pt.wz, centerWx, centerWz))
+
+    return {
+      key: `furn:${placed.uid}`,
+      kind: 'furniture',
+      furnitureUid: placed.uid,
+      furnitureId: placed.id,
+      point: pt,
+      faceYaw,
+      spec,
+      isOutdoor: false,
+    }
+  }
+
+  /**
+   * 4 层防卡死核心（层 3）：按室内家务 / 室内家具互动 / 室外庭院家务权重抽取下一个可达目标。
+   * - 无家具自动提高室内扫地、窗边巡检与室外家务比例；
+   * - 雨天降低室外权重且严格排除 `waterOutdoor`；
+   * - 连续不重复 `lastTargetKey`（孤岛仅 1 格时自动放宽防死循环）；
+   * - 孤岛受困时仅从当前可达片内选扫地或相邻家具互动。
+   */
+  pickNextTarget(
+    current: NavPoint,
+    rain: number,
+    lastTargetKey: string,
+    rng: () => number,
+  ): { target: RobotTarget; path: NavPoint[] } | null {
+    const reachable = this.computeReachable(current)
+    const isRaining = rain > RAIN_THRESHOLD
+
+    // 1. 室内家具互动池
+    const furnitureTargets: RobotTarget[] = []
+    for (const placed of this.furnitureList) {
+      const target = this.buildFurnitureTarget(placed, reachable)
+      if (target) furnitureTargets.push(target)
+    }
+
+    // 2. 室内家务池（窗边巡检 + 室内扫地）
+    const indoorChoreTargets: RobotTarget[] = []
+    for (const win of this.windowCandidates) {
+      if (!reachable.indoorCells.has(cellKey(win.x, win.z))) continue
+      indoorChoreTargets.push({
+        key: win.key,
+        kind: 'chore',
+        choreId: 'inspectWindow',
+        point: this.indoorPointForCell(win.x, win.z),
+        faceYaw: win.faceYaw,
+        spec: CHORE_SPECS.inspectWindow,
+        isOutdoor: false,
+      })
+    }
+
+    const indoorSweepCells = Array.from(reachable.indoorCells)
+    const sweepSampleCount = Math.min(indoorSweepCells.length, 8)
+    for (let i = 0; i < sweepSampleCount; i++) {
+      const idx = Math.floor(rng() * indoorSweepCells.length)
+      const [xs, zs] = indoorSweepCells[idx].split(',')
+      const x = Number(xs)
+      const z = Number(zs)
+      const pt = this.indoorPointForCell(x, z)
+      indoorChoreTargets.push({
+        key: `chore:sweepIndoor:${x},${z}`,
+        kind: 'chore',
+        choreId: 'sweepIndoor',
+        point: pt,
+        faceYaw: (rng() * 2 - 1) * Math.PI,
+        spec: CHORE_SPECS.sweepIndoor,
+        isOutdoor: false,
+      })
+    }
+
+    // 3. 室外庭院家务池（雨天彻底排除 waterOutdoor）
+    const outdoorChoreTargets: RobotTarget[] = []
+    if (reachable.canReachOutdoor) {
+      for (const s of this.outdoorGraph.choreSpots) {
+        if (isRaining && s.choreId === 'waterOutdoor') continue
+        const node = this.outdoorGraph.nodes[s.nodeId]
+        if (!node) continue
+        const pt = this.outdoorPointForNode(node)
+        outdoorChoreTargets.push({
+          key: s.key,
+          kind: 'chore',
+          choreId: s.choreId,
+          point: pt,
+          faceYaw: yawBetween(pt.wx, pt.wz, s.lookX, s.lookZ),
+          spec: CHORE_SPECS[s.choreId],
+          isOutdoor: true,
+        })
+      }
+    }
+
+    // 动态权重分配
+    const hasFurniture = furnitureTargets.length > 0
+    const hasIndoorChore = indoorChoreTargets.length > 0
+    const hasOutdoor = outdoorChoreTargets.length > 0
+
+    type Bucket = { weight: number; items: RobotTarget[] }
+    const buckets: Bucket[] = []
+    if (hasFurniture) {
+      buckets.push({ weight: isRaining ? 0.64 : 0.54, items: furnitureTargets })
+      if (hasIndoorChore) buckets.push({ weight: isRaining ? 0.28 : 0.20, items: indoorChoreTargets })
+      if (hasOutdoor) buckets.push({ weight: isRaining ? 0.08 : 0.26, items: outdoorChoreTargets })
+    } else {
+      if (hasIndoorChore) buckets.push({ weight: isRaining ? 0.85 : 0.55, items: indoorChoreTargets })
+      if (hasOutdoor) buckets.push({ weight: isRaining ? 0.15 : 0.45, items: outdoorChoreTargets })
+    }
+
+    if (buckets.length === 0) return null
+
+    // 按权重尝试抽样（最多尝试 12 次），过滤 lastTargetKey；全部命中 lastTargetKey 时再允许重复防死循环
+    const tryPickFromBuckets = (allowRepeat: boolean): { target: RobotTarget; path: NavPoint[] } | null => {
+      const active = buckets
+        .map((b) => ({
+          weight: b.weight,
+          items: allowRepeat ? b.items : b.items.filter((it) => it.key !== lastTargetKey),
+        }))
+        .filter((b) => b.items.length > 0)
+
+      if (active.length === 0) return null
+
+      const triedKeys = new Set<string>()
+      for (let attempt = 0; attempt < 12; attempt++) {
+        let totalW = 0
+        for (const b of active) totalW += b.weight
+        let pick = rng() * totalW
+        let chosenBucket = active[active.length - 1]
+        for (const b of active) {
+          pick -= b.weight
+          if (pick <= 0) {
+            chosenBucket = b
+            break
+          }
+        }
+        const candidate = chosenBucket.items[Math.floor(rng() * chosenBucket.items.length)]
+        if (!candidate || triedKeys.has(candidate.key)) continue
+        triedKeys.add(candidate.key)
+        const path = this.findPath(current, candidate.point)
+        if (path && path.length > 0) {
+          return { target: candidate, path }
+        }
+      }
+
+      // 确定性兜底遍历，保证有解必出解
+      for (const b of active) {
+        for (const candidate of b.items) {
+          if (triedKeys.has(candidate.key)) continue
+          triedKeys.add(candidate.key)
+          const path = this.findPath(current, candidate.point)
+          if (path && path.length > 0) {
+            return { target: candidate, path }
+          }
+        }
+      }
+      return null
+    }
+
+    return tryPickFromBuckets(false) ?? tryPickFromBuckets(true)
+  }
+}
+
+export function createInteriorNavigator(layout: HouseLayoutDef): InteriorNavigator {
+  return new InteriorNavigator(layout)
+}
+
+function collectEdgeCells(
+  fx: number,
+  fz: number,
+  fw: number,
+  fd: number,
+  turn: number,
+): Array<{ x: number; z: number }> {
+  const out: Array<{ x: number; z: number }> = []
+  const t = ((turn % 4) + 4) % 4
+  if (t === 0) {
+    // +Z 侧
+    for (let dx = 0; dx < fw; dx++) out.push({ x: fx + dx, z: fz + fd })
+  } else if (t === 1) {
+    // +X 侧
+    for (let dz = 0; dz < fd; dz++) out.push({ x: fx + fw, z: fz + dz })
+  } else if (t === 2) {
+    // -Z 侧
+    for (let dx = 0; dx < fw; dx++) out.push({ x: fx + dx, z: fz - 1 })
+  } else {
+    // -X 侧
+    for (let dz = 0; dz < fd; dz++) out.push({ x: fx - 1, z: fz + dz })
+  }
+  return out
+}
+
+function pickCentermostCell(
+  cells: readonly { x: number; z: number }[],
+  centerWx: number,
+  centerWz: number,
+  layout: HouseLayoutDef,
+): { x: number; z: number } {
+  let best = cells[0]
+  let bestD2 = Infinity
+  for (const c of cells) {
+    const { wx, wz } = cellToWorld(layout, c.x, c.z)
+    const d2 = (wx - centerWx) ** 2 + (wz - centerWz) ** 2
+    if (d2 < bestD2) {
+      bestD2 = d2
+      best = c
+    }
+  }
+  return best
+}
+
+function stripLocked(pt: NavPoint & { locked?: boolean }): NavPoint {
+  const copy: NavPoint = { wx: pt.wx, wz: pt.wz, y: pt.y, zone: pt.zone }
+  if (pt.cell) copy.cell = pt.cell
+  if (pt.doorKey !== undefined) copy.doorKey = pt.doorKey
+  if (pt.pushSign !== undefined) copy.pushSign = pt.pushSign
+  return copy
+}
+
+function concatWaypoints(...segments: readonly (readonly NavPoint[])[]): NavPoint[] {
+  const out: NavPoint[] = []
+  for (const seg of segments) {
+    for (const pt of seg) {
+      const prev = out[out.length - 1]
+      if (
+        prev &&
+        Math.abs(prev.wx - pt.wx) < 1e-3 &&
+        Math.abs(prev.wz - pt.wz) < 1e-3 &&
+        prev.zone === pt.zone &&
+        prev.doorKey === pt.doorKey
+      ) {
+        continue
+      }
+      out.push(pt)
+    }
+  }
+  return out
+}
+
+function appendGoalIfNeeded(path: NavPoint[], goal: NavPoint): NavPoint[] {
+  const last = path[path.length - 1]
+  if (!last || Math.hypot(last.wx - goal.wx, last.wz - goal.wz) > 1e-3) {
+    path.push(goal)
+  }
+  return path
+}
