@@ -2476,12 +2476,16 @@ export class HouseInteriorScene {
 
   private updateLampLights(): void {
     const candidates: LampCandidate[] = []
+    const movingUid = this.editPreview?.moveUid ?? null
 
     for (const entry of this.placedEntries.values()) {
       this.applyEntryLightAppearance(entry)
       if (!this._lightsOn) continue
+      // Decouple light emission from cutaway / anti-occlusion mesh hiding in applyCutaway();
+      // only skip the original lamp currently being moved (its preview lamp emits instead).
+      if (movingUid !== null && entry.placed.uid === movingUid) continue
       const spec = entry.def.light
-      if (!spec || !entry.model.root.visible) continue
+      if (!spec) continue
       const pct = entry.placed.lightBrightness ?? 100
       const factor = clamp(pct / 100, 0, 2)
       if (factor <= 0) continue
