@@ -100,31 +100,36 @@ const shaded = `if ( harborCapture ) {
   harborShade.rgb = max( outgoingLight - harborSunLoss, vec3( 0.0 ) );
 }`
 
-function addOutput(shader: Parameters<Hook>[0], {receiver, mrt}: Binding) {
+export const directSunLightsChunk = lights
+
+export function applyDirectSunFilter(
+  shader: { uniforms: Record<string, { value: unknown }>; fragmentShader: string },
+  lightsChunk: string = directSunLightsChunk,
+): void {
   let source = shader.fragmentShader
-  const lit = receiver && source.includes(lightChunk)
-  if (lit) {
-    const glossy = source.includes(shadeMarker)
-    shader.uniforms.captureSunResponse = captureSunResponse
-    shader.uniforms.harborSunRain = liveSunRain
-    source = source.replace('#include <shadowmap_pars_fragment>', `$&
+  if (!source.includes(lightChunk)) return
+  const glossy = source.includes(shadeMarker)
+  shader.uniforms.captureSunResponse = captureSunResponse
+  shader.uniforms.harborSunRain = liveSunRain
+  source = source.replace('#include <shadowmap_pars_fragment>', `$&
       #define HARBOR_SUN_FILTER
       ${glossy ? '#define HARBOR_HIGHLIGHTS' : ''}
       uniform bool captureSunResponse;
       uniform float harborSunRain;
-      ${liveSunFilter}`).replace(lightChunk, lights)
-    source = glossy
-      ? source.replace(shadeMarker, coatLoss + brickShade)
-      : source.replace('#include <opaque_fragment>', coatLoss + '#include <opaque_fragment>')
-  }
-  if (!mrt) {
-    shader.fragmentShader = source
-    return
-  }
+      ${liveSunFilter}`).replace(lightChunk, () => lightsChunk)
+  shader.fragmentShader = glossy
+    ? source.replace(shadeMarker, coatLoss + brickShade)
+    : source.replace('#include <opaque_fragment>', coatLoss + '#include <opaque_fragment>')
+}
+
+function addOutput(shader: Parameters<Hook>[0], {receiver, mrt}: Binding) {
+  const lit = receiver && shader.fragmentShader.includes(lightChunk)
+  if (lit) applyDirectSunFilter(shader)
+  if (!mrt) return
   // Three r180 maps gl_FragColor to location 0. Copy its final value even
   // for transparent contact patches and additive plaque halos.
   shader.fragmentShader = 'layout(location = 1) out highp vec4 harborShade;\n' +
-    source.replace(/}\s*$/, `  harborShade = gl_FragColor;
+    shader.fragmentShader.replace(/}\s*$/, `  harborShade = gl_FragColor;
   ${lit ? shaded : ''}
 }`)
 }

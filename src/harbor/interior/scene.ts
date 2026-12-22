@@ -45,8 +45,8 @@ import {
 } from '../../game/house-interior.ts'
 import { estateDayAt } from '../day-cycle'
 import { Atmosphere } from '../atmosphere'
-import { renderSunDirection, skylight, sunCompression, sunIntensity } from '../daylight'
-import { captureSunResponse } from '../sun-response'
+import { applyNaturalLighting, renderSunDirection, skylight } from '../daylight'
+import { captureSunResponse, liveSunRain } from '../sun-response'
 import type { SharedThreeHost } from '../shared-renderer'
 import { graphicsProfile, onGraphicsChange, type GraphicsProfile } from '../../platform/graphics'
 
@@ -166,21 +166,6 @@ const HIDDEN_EXTERIOR_BY_QUARTER: Readonly<Record<0 | 1 | 2 | 3, readonly Exteri
 }
 
 // Lighting & backdrop palettes (sRGB hex converted by Three on assignment).
-const COL_SUN_DAY = new T.Color(0xfff6e5)
-const COL_SUN_GOLDEN = new T.Color(0xff9f52)
-const COL_SUN_RAIN = new T.Color(0xc5d3e0)
-const COL_SUN_MOON = new T.Color(0x8db2f7)
-
-const COL_SKY_DAY = new T.Color(0xf6fbff)
-const COL_SKY_GOLDEN = new T.Color(0xffcbb0)
-const COL_SKY_RAIN = new T.Color(0xa1b4c8)
-const COL_SKY_NIGHT = new T.Color(0x3a538a)
-
-const COL_BOUNCE_DAY = new T.Color(0xa9b7de)
-const COL_BOUNCE_GOLDEN = new T.Color(0xb8a29e)
-const COL_BOUNCE_RAIN = new T.Color(0x8c9cb0)
-const COL_BOUNCE_NIGHT = new T.Color(0x28365c)
-
 const COL_BG_DAY = new T.Color(0x87be4a)
 const COL_BG_GOLDEN = new T.Color(0x8a8f48)
 const COL_BG_RAIN = new T.Color(0x637d59)
@@ -209,7 +194,6 @@ const COL_PREVIEW_INVALID = 0xf87171
 const COL_PREVIEW_INVALID_BORDER = 0xef4444
 
 const UP_AXIS = new T.Vector3(0, 1, 0)
-const MOON_DIR = new T.Vector3(0.46, 0.74, -0.49).normalize()
 const FLOOR_PLANE = new T.Plane(new T.Vector3(0, 1, 0), 0)
 
 function normalizeTurn(turn: number): 0 | 1 | 2 | 3 {
@@ -1081,6 +1065,7 @@ export class HouseInteriorScene {
   private lastFirefliesVisible = false
   private night = 0
   private rain = 0
+  private sunActive = false
   private lastSunDir = new T.Vector3(0, 0, 0)
   private readonly sunVec = new T.Vector3()
   private readonly bgColor = COL_BG_DAY.clone()
@@ -1152,8 +1137,8 @@ export class HouseInteriorScene {
     sh.camera.near = 1
     sh.camera.far = 135
     sh.camera.updateProjectionMatrix()
-    sh.bias = -0.0004
-    sh.normalBias = 0.03
+    sh.bias = -0.000074
+    sh.normalBias = 0
 
     this.sunLight.position.set(26, 40, 24)
     this.sunLight.target.position.set(0, 0, 0)
@@ -2067,7 +2052,7 @@ export class HouseInteriorScene {
       !this.sunLight.shadow.map || this.spotShadowPool.some((spot) => !spot.shadow.map)
     const updatingShadows = this.shadowDirty || needsAnyShadowMap
     if (updatingShadows) {
-      this.sunLight.shadow.needsUpdate = true
+      this.sunLight.shadow.needsUpdate = this.sunActive || !this.sunLight.shadow.map
       const activeSpots = clamp(this.graphics.interiorShadowLamps, 0, INTERIOR_SPOT_SHADOW_POOL_SIZE)
       for (let s = 0; s < this.spotShadowPool.length; s++) {
         const spot = this.spotShadowPool[s]
@@ -2080,6 +2065,7 @@ export class HouseInteriorScene {
     this.shadowDirty = false
 
     captureSunResponse.value = false
+    liveSunRain.value = this.graphics.rainShadowFilter === 'off' ? 0 : this.rain
 
     r.setClearColor(this.bgColor, 1)
     this.scene.background = this.bgColor
@@ -2581,75 +2567,52 @@ export class HouseInteriorScene {
     const r = this.rain
     const strength = clamp(day.strength, 0, 1)
     const sunlit = strength * (1 - n)
-    const goldenHour = clamp(
+    const sunActive = sunlit > 0.0005
+    const evening = day.twilight.sunset + day.twilight.dusk
+
+    // Rotate world solar direction by -houseTurn * PI/2 into house local frame when sun is active.
+    if (sunActive) {
+      const dayRay = renderSunDirection(day.direction)
+      this.sunVec.set(dayRay[0], dayRay[1], dayRay[2]).normalize().applyAxisAngle(UP_AXIS, -this.houseTurn * HALF_PI)
+      if (!this.sunActive || this.lastSunDir.lengthSq() === 0 || this.sunVec.angleTo(this.lastSunDir) > 0.006) {
+        this.lastSunDir.copy(this.sunVec)
+        this.sunLight.position.copy(this.sunVec).multiplyScalar(56)
+        this.sunLight.target.position.set(0, 0, 0)
+        this.shadowDirty = true
+      }
+    }
+    this.sunActive = sunActive
+    this.sunLight.shadow.intensity = sunActive ? 1 : 0
+
+    // Shared harbor natural lighting (sun, sky hemisphere, cool rim & environment intensity).
+    const { goldenHour } = applyNaturalLighting(
+      {
+        sunLight: this.sunLight,
+        hemiLight: this.hemiLight,
+        rimLight: this.rimLight,
+        scene: this.scene,
+      },
+      {
+        day,
+        sunY: this.sunVec.y,
+        sunStrength: sunActive ? sunlit : 0,
+        night: n,
+        rain: r,
+        evening,
+      },
+    )
+
+    const twilightGlow = clamp(
       Math.max(
         day.twilight.sunrise + day.twilight.sunset + (day.twilight.dawn + day.twilight.dusk) * 0.65,
-        (1 - n - strength) * 1.05,
+        goldenHour,
       ),
       0,
       1,
     )
 
-    // Rotate world solar direction by -houseTurn * PI/2 into house local frame.
-    const dayRay = renderSunDirection(day.direction)
-    this.sunVec.set(dayRay[0], Math.max(0.28, dayRay[1]), dayRay[2])
-    if (n > 0.01) {
-      // Blend toward a clear moonlight angle at night (also rotated by -houseTurn * PI/2).
-      this.sunVec.lerp(MOON_DIR, n).normalize()
-    } else {
-      this.sunVec.normalize()
-    }
-    this.sunVec.applyAxisAngle(UP_AXIS, -this.houseTurn * HALF_PI)
-
-    if (this.lastSunDir.lengthSq() === 0 || this.sunVec.angleTo(this.lastSunDir) > 0.006) {
-      this.lastSunDir.copy(this.sunVec)
-      this.sunLight.position.copy(this.sunVec).multiplyScalar(56)
-      this.sunLight.target.position.set(0, 0, 0)
-      this.shadowDirty = true
-    }
-
-    // Primary sun/moon directional light color & intensity (purely natural, independent of lightsOn)
-    const brightSun = T.MathUtils.smoothstep(strength, 0.6, 0.9)
-    const rainTransmission = 1 - 0.65 * r
-    sunCompression.value = brightSun * (1 - r) * (1 - n)
-
-    this.sunLight.color
-      .copy(COL_SUN_DAY)
-      .lerp(COL_SUN_GOLDEN, goldenHour * 0.78)
-      .lerp(COL_SUN_RAIN, r * 0.65 * (1 - n))
-      .lerp(COL_SUN_MOON, n)
-
-    const dayDirect = sunIntensity(Math.max(0.35, this.sunVec.y), Math.max(0.22, strength), n) * (1 - 0.22 * brightSun)
-    const moonDirect = 0.52 * (1 - 0.35 * r)
-    this.sunLight.intensity = (dayDirect * (1 - n) * rainTransmission) + moonDirect * n
-    this.sunLight.shadow.radius =
-      this.graphics.rainShadowFilter === 'full'
-        ? 1.0 + 1.6 * r
-        : this.graphics.rainShadowFilter === 'backdrop'
-          ? 1.0 + 0.8 * r
-          : 1.0
-
-    // Outdoor sky hemisphere light (attenuated indoors via interiorSurfaceMat / interiorFurnitureMat)
-    this.hemiLight.color
-      .copy(COL_SKY_DAY)
-      .lerp(COL_SKY_GOLDEN, goldenHour * 0.55)
-      .lerp(COL_SKY_RAIN, r * 0.68 * (1 - n))
-      .lerp(COL_SKY_NIGHT, n)
-    this.hemiLight.groundColor
-      .copy(COL_BOUNCE_DAY)
-      .lerp(COL_BOUNCE_GOLDEN, goldenHour * 0.5)
-      .lerp(COL_BOUNCE_RAIN, r * 0.55 * (1 - n))
-      .lerp(COL_BOUNCE_NIGHT, n)
-    this.hemiLight.intensity = (1.14 - 0.72 * n) * (1 - 0.16 * r) + 0.24 * sunlit * r
-
-    // Outdoor cool rim light (attenuated indoors via createInteriorBrickMaterial)
-    this.rimLight.intensity = (0.48 - 0.22 * n) * (1 - 0.25 * r)
-
-    // Natural environment reflection intensity (aligned with harbor daylight & weather)
-    this.scene.environmentIntensity = (0.66 - 0.48 * n) * (1 - 0.24 * r)
-
     // Exterior window bounce daylight/moonlight & user-placed PBR lamp pool
-    this.updateWindowLights(day, sunlit, goldenHour)
+    this.updateWindowLights(day, sunlit, twilightGlow)
     this.updateLampLights()
 
     // Soften contact shadow in dark unlit rooms at night; keep crisp ~0.34 in daylight or lit rooms.
@@ -2662,7 +2625,7 @@ export class HouseInteriorScene {
     // Scene clear background color
     this.bgColor
       .copy(COL_BG_DAY)
-      .lerp(COL_BG_GOLDEN, goldenHour * 0.68 * (1 - n))
+      .lerp(COL_BG_GOLDEN, twilightGlow * 0.68 * (1 - n))
       .lerp(COL_BG_RAIN, r * 0.72 * (1 - n))
       .lerp(COL_BG_NIGHT, n)
 
@@ -2670,15 +2633,15 @@ export class HouseInteriorScene {
     if (this.shell) {
       this.tmpColorA
         .copy(COL_WIN_DAY)
-        .lerp(COL_WIN_GOLDEN, goldenHour * 0.78)
+        .lerp(COL_WIN_GOLDEN, twilightGlow * 0.78)
         .lerp(COL_WIN_RAIN, r * 0.72 * (1 - n))
         .lerp(COL_WIN_NIGHT, n)
       this.tmpColorB
         .copy(COL_WIN_DAY_EMI)
-        .lerp(COL_WIN_GOLDEN_EMI, goldenHour * 0.8)
+        .lerp(COL_WIN_GOLDEN_EMI, twilightGlow * 0.8)
         .lerp(COL_WIN_RAIN_EMI, r * 0.72 * (1 - n))
         .lerp(COL_WIN_NIGHT_EMI, n)
-      const winIntensity = 0.28 + 0.16 * goldenHour - 0.06 * r + 0.08 * n
+      const winIntensity = 0.28 + 0.16 * twilightGlow - 0.06 * r + 0.08 * n
       this.shell.setWindowTint(this.tmpColorA.getHex(), this.tmpColorB.getHex(), winIntensity)
     }
   }
@@ -2724,7 +2687,8 @@ export class HouseInteriorScene {
   ): void {
     const n = this.night
     const r = this.rain
-    const sunElev = clamp(this.sunVec.y, 0, 1)
+    const dirWeight = T.MathUtils.smoothstep(sunlit, 0, 0.15)
+    const sunElev = dirWeight > 0 ? clamp(this.sunVec.y, 0, 1) * dirWeight : 0
     const dayVisibility = clamp(sunlit + goldenHour * 0.42, 0, 1)
     const rainFactorDay = 1 - 0.65 * r
     const rainFactorNight = 1 - 0.55 * r
@@ -2734,8 +2698,8 @@ export class HouseInteriorScene {
         slot.light.intensity = 0
         continue
       }
-      const dotSun = slot.normalX * this.sunVec.x + slot.normalZ * this.sunVec.z
-      const facing = 0.45 + 0.55 * Math.max(0, dotSun)
+      const dotSun = dirWeight > 0 ? slot.normalX * this.sunVec.x + slot.normalZ * this.sunVec.z : 0
+      const facing = 0.45 + 0.55 * Math.max(0, dotSun) * dirWeight
       const spanScale = clamp(0.7 + slot.totalSpan * 0.075, 0.75, 1.25)
 
       const dayIntensity =
@@ -2746,7 +2710,7 @@ export class HouseInteriorScene {
         rainFactorDay *
         facing
       const nightIntensity =
-        (0.16 + 0.12 * Math.max(0, dotSun)) *
+        0.2 *
         rainFactorNight *
         clamp(0.85 + slot.totalSpan * 0.03, 0.85, 1.1)
 

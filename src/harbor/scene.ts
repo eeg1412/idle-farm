@@ -14,7 +14,7 @@ import {building} from './buildings'
 import {addresses} from './addresses'
 import {roofSignal} from './roof-signal'
 import {roofGlow} from './roof-glow'
-import {renderSunDirection,skylight,sunCompression,sunIntensity} from './daylight'
+import {applyNaturalLighting,renderSunDirection,skylight} from './daylight'
 import {Atmosphere} from './atmosphere'
 import {validPlacement} from '../game/production-lines.ts'
 import {isHouseKind} from '../game/house-catalog.ts'
@@ -53,8 +53,6 @@ function plotIndex(items:readonly {x:number,z:number}[]){
 const drivewayKey=({x,z,turn}:Ornament)=>x+','+z+','+turn
 const sameChoice=(a:DecorationChoice,b:DecorationChoice)=>a.variety===b.variety&&a.stage===b.stage
 const clamp=T.MathUtils.clamp, half=Math.PI/2
-const amber=new T.Color(0xff9b50),nightSun=new T.Color(0xa8beff)
-const duskSky=new T.Color(0xfab1a4),nightSky=new T.Color(0x8b9de4)
 const seaBlue=new T.Color(0x399dd3),moonBlue=new T.Color(0x183e76)
 // Unforced map frames are paced to 60 per second on a fixed grid of due times.
 // A frame up to this early still counts, so 60 Hz timing jitter never drops one.
@@ -104,8 +102,6 @@ export class Harbor {
  renderedProjection=-1
  visibleBuildings:typeof this.buildings=[]
  bg=seaBlue.clone()
- private fill=new T.Color()
- private tint=new T.Color()
  private sunDirection=new T.Vector3()
  private readonly casters=new SunView()
  private readonly sunriseDirection=new T.Vector3()
@@ -771,38 +767,15 @@ export class Harbor {
  // Keep global light colours and exposure on the same sample as the
  // baked surfaces. Moving objects and cards consume these same lights.
  private updateLighting(direction:T.Vector3,strength:number,evening:number){
-  const day=this.daylight,n=this.night,r=this.rain
-  // Rain stands in for cloud cover. Transfer some directional light to
-  // the sky. The two shadow endpoints already include the reduced contrast.
-  const brightSun=T.MathUtils.smoothstep(strength,.6,.9)
-  const transmission=1-.76*r
-  this.transmittedSun=strength*transmission
-  sunCompression.value=brightSun*(1-r)
-  const goldenHour=clamp(1-n-strength,0,1)
-  this.light.color.setHex(0xfff1d3).lerp(amber,goldenHour*.84).lerp(nightSun,n)
-  this.light.intensity=sunIntensity(direction.y,strength,n)*(1-.25*brightSun)*transmission
-  this.sky.color.setHex(0xfffdf9).lerp(duskSky,goldenHour*.57).lerp(nightSky,n)
-  this.sky.groundColor.setHex(0xa9b7de)
-  this.sky.intensity=(1.03-.48*n)*(1-.22*r-.2*sunCompression.value)+.38*strength*r
-  this.rim.color.setHex(0xb8ddff)
-  this.rim.intensity=.46-.22*n
-  this.scene.environmentIntensity=(.68-.58*n)*(1-.27*r)
-  this.bg.copy(seaBlue).lerp(moonBlue,n)
+  const result=applyNaturalLighting(
+   {sunLight:this.light,hemiLight:this.sky,rimLight:this.rim,scene:this.scene},
+   {day:this.daylight,sunY:direction.y,sunStrength:strength,night:this.night,rain:this.rain,evening}
+  )
+  this.transmittedSun=result.transmittedSun
+  this.bg.copy(seaBlue).lerp(moonBlue,this.night)
   // Fade the estate palette into the harbor's noon and night sky.
   // Lamp levels reach full night 20 minutes before the last twilight colors.
-  if(evening>0){
-   // Only the painted terrain tint is in display space. The harbor terrain
-   // shares the same lights as its buildings, so tint the incident light.
-   const tint=this.tint.fromArray(day.terrainTint).convertSRGBToLinear()
-   const sky=this.fill.fromArray(day.sky)
-   this.sky.color.lerp(sky,evening)
-   this.bg.lerp(sky,.65*evening)
-   this.sky.groundColor.lerp(this.fill.fromArray(day.bounce),evening)
-   this.rim.color.lerp(tint,evening)
-   const sun=this.fill.fromArray(day.radiance).multiply(tint)
-   sun.lerp(this.sky.color,day.twilight.dusk/evening)
-   this.light.color.lerp(sun,evening)
-  }
+  if(evening>0)this.bg.lerp(result.skyTint,.65*evening)
  }
  private tickTraffic(time:number,clock:{second:number,rate?:number,epochMs?:number}){
   const world=this.worldRef,rate=clock.rate??1

@@ -3,6 +3,93 @@ import * as T from 'three'
 // Shared by the harbor and its line cards, including already compiled materials.
 export const sunCompression = {value:0}
 
+export type NaturalLightingDay = {
+  twilight: { dusk: number; sunset: number; dawn: number; sunrise: number }
+  terrainTint: readonly number[]
+  sky: readonly number[]
+  bounce: readonly number[]
+  radiance: readonly number[]
+}
+
+export type NaturalLightingTargets = {
+  sunLight: T.DirectionalLight
+  hemiLight: T.HemisphereLight
+  rimLight: T.DirectionalLight
+  scene: T.Scene
+}
+
+export type NaturalLightingInput = {
+  day: NaturalLightingDay
+  sunY: number
+  sunStrength: number
+  night: number
+  rain: number
+  evening?: number
+}
+
+export type NaturalLightingResult = {
+  transmittedSun: number
+  goldenHour: number
+  evening: number
+  skyTint: T.Color
+}
+
+const amber = new T.Color(0xff9b50)
+const nightSun = new T.Color(0xa8beff)
+const duskSky = new T.Color(0xfab1a4)
+const nightSky = new T.Color(0x8b9de4)
+const naturalFill = new T.Color()
+const naturalTint = new T.Color()
+const naturalSkyTint = new T.Color()
+const naturalResult: NaturalLightingResult = {
+  transmittedSun: 0,
+  goldenHour: 0,
+  evening: 0,
+  skyTint: naturalSkyTint,
+}
+
+export function applyNaturalLighting(
+  targets: NaturalLightingTargets,
+  input: NaturalLightingInput,
+): NaturalLightingResult {
+  const { sunLight, hemiLight, rimLight, scene } = targets
+  const { day, sunY, sunStrength: strength, night: n, rain: r } = input
+  const evening = input.evening ?? (day.twilight.sunset + day.twilight.dusk)
+  // Rain stands in for cloud cover. Transfer some directional light to
+  // the sky. The two shadow endpoints already include the reduced contrast.
+  const brightSun = T.MathUtils.smoothstep(strength, 0.6, 0.9)
+  const transmission = 1 - 0.76 * r
+  const transmittedSun = strength * transmission
+  sunCompression.value = brightSun * (1 - r)
+  const goldenHour = T.MathUtils.clamp(1 - n - strength, 0, 1)
+  sunLight.color.setHex(0xfff1d3).lerp(amber, goldenHour * 0.84).lerp(nightSun, n)
+  sunLight.intensity = strength > 0
+    ? sunIntensity(Math.max(0.001, sunY), strength, n) * (1 - 0.25 * brightSun) * transmission
+    : 0
+  hemiLight.color.setHex(0xfffdf9).lerp(duskSky, goldenHour * 0.57).lerp(nightSky, n)
+  hemiLight.groundColor.setHex(0xa9b7de)
+  hemiLight.intensity = (1.03 - 0.48 * n) * (1 - 0.22 * r - 0.2 * sunCompression.value) + 0.38 * strength * r
+  rimLight.color.setHex(0xb8ddff)
+  rimLight.intensity = 0.46 - 0.22 * n
+  scene.environmentIntensity = (0.68 - 0.58 * n) * (1 - 0.27 * r)
+  if (evening > 0) {
+    // Only the painted terrain tint is in display space. The harbor terrain
+    // shares the same lights as its buildings, so tint the incident light.
+    const tint = naturalTint.fromArray(day.terrainTint).convertSRGBToLinear()
+    naturalSkyTint.fromArray(day.sky)
+    hemiLight.color.lerp(naturalSkyTint, evening)
+    hemiLight.groundColor.lerp(naturalFill.fromArray(day.bounce), evening)
+    rimLight.color.lerp(tint, evening)
+    const sun = naturalFill.fromArray(day.radiance).multiply(tint)
+    sun.lerp(hemiLight.color, day.twilight.dusk / evening)
+    sunLight.color.lerp(sun, evening)
+  }
+  naturalResult.transmittedSun = transmittedSun
+  naturalResult.goldenHour = goldenHour
+  naturalResult.evening = evening
+  return naturalResult
+}
+
 // Lift only low daylight rays. At y=.6 the curve rejoins the solar path
 // with slope 1. At the horizon a level shadow is just under twice the height.
 export function renderSunDirection(direction:readonly number[]){

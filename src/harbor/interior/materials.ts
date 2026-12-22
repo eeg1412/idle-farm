@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { brickPlastic, Kit, release, studLighting, studTint } from '../bricks'
-import { daylightHighlights } from '../sun-response'
+import { applyDirectSunFilter, daylightHighlights, directSunLightsChunk } from '../sun-response'
 import { bush, flower } from '../gardens'
 import { parkTree } from '../park-trees'
 import {
@@ -261,7 +261,7 @@ float interiorLampRoomMask( vec3 lightViewPos, vec2 worldXZ ) {
 }
 `
 
-const INTERIOR_RIM_LIGHTS_BEGIN = T.ShaderChunk.lights_fragment_begin.replace(
+const INTERIOR_RIM_LIGHTS_BEGIN = directSunLightsChunk.replace(
   'getDirectionalLightInfo( directionalLight, directLight );',
   `getDirectionalLightInfo( directionalLight, directLight );
   #if UNROLLED_LOOP_INDEX == 1
@@ -292,7 +292,7 @@ const ROOM_BOUNDED_LIGHTS_BEGIN =
   #endif`,
     )
 
-const STUD_BOUNDED_LIGHTS_BEGIN = T.ShaderChunk.lights_fragment_begin
+const STUD_BOUNDED_LIGHTS_BEGIN = directSunLightsChunk
   .replace(
     'getPointLightInfo( pointLight, geometryPosition, directLight );',
     `getPointLightInfo( pointLight, geometryPosition, directLight );
@@ -320,7 +320,7 @@ function createStudSurfaceMaterial(
   const maxLiteral = maxY.toFixed(4)
   const material = brickPlastic()
   material.customProgramCacheKey = () =>
-    `interior-stud-surface-v2:${minLiteral}:${maxLiteral}:${lampUniforms ? 'room-lamps' : 'plain'}`
+    `interior-stud-surface-v3:${minLiteral}:${maxLiteral}:${lampUniforms ? 'room-lamps' : 'plain'}`
   material.onBeforeCompile = s => {
     daylightHighlights(s)
     if (lampUniforms) {
@@ -369,11 +369,10 @@ function createStudSurfaceMaterial(
         ${studTint}
       }`)
     if (lampUniforms) {
-      frag = frag
-        .replace('void main() {', `${LAMP_MASK_GLSL}\nvoid main() {`)
-        .replace('#include <lights_fragment_begin>', STUD_BOUNDED_LIGHTS_BEGIN)
+      frag = frag.replace('void main() {', `${LAMP_MASK_GLSL}\nvoid main() {`)
     }
     s.fragmentShader = frag
+    applyDirectSunFilter(s, lampUniforms ? STUD_BOUNDED_LIGHTS_BEGIN : directSunLightsChunk)
   }
   return material
 }
@@ -398,7 +397,7 @@ export function createInteriorBrickMaterial(
   const outerZ = (depth + 0.12).toFixed(4)
   const material = brickPlastic(vertexColors)
   material.customProgramCacheKey = () =>
-    `interior-roof-occlusion-v3:${innerX}:${innerZ}:${scaleLiteral}:${lampUniforms ? 'room-lamps' : 'plain'}:${vertexColors ? 'vc' : 'flat'}`
+    `interior-roof-occlusion-v4:${innerX}:${innerZ}:${scaleLiteral}:${lampUniforms ? 'room-lamps' : 'plain'}:${vertexColors ? 'vc' : 'flat'}`
   material.onBeforeCompile = s => {
     daylightHighlights(s)
     if (lampUniforms) {
@@ -446,7 +445,6 @@ float interiorFootprintFactor( vec2 worldXZ ) {
       : footprintFn
     const frag = varyings + s.fragmentShader
       .replace('void main() {', `${headerDecls}\nvoid main() {`)
-      .replace('#include <lights_fragment_begin>', lampUniforms ? ROOM_BOUNDED_LIGHTS_BEGIN : INTERIOR_RIM_LIGHTS_BEGIN)
       .replace(
         '#include <lights_fragment_maps>',
         `#include <lights_fragment_maps>
@@ -464,6 +462,7 @@ float interiorFootprintFactor( vec2 worldXZ ) {
       }`,
       )
     s.fragmentShader = frag
+    applyDirectSunFilter(s, lampUniforms ? ROOM_BOUNDED_LIGHTS_BEGIN : INTERIOR_RIM_LIGHTS_BEGIN)
   }
   return material
 }
