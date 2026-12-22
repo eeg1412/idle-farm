@@ -1042,6 +1042,7 @@ export class HouseInteriorScene {
   private robotGender: RobotGender
   private readonly robotSeed: number | undefined
   private robot: HouseRobotController | null = null
+  private layoutEditMode = false
   private readonly robotHeadTmp = new T.Vector3()
   private readonly doorAngles = new Map<string, number>()
   private readonly doorShadowAngles = new Map<string, number>()
@@ -1382,7 +1383,9 @@ export class HouseInteriorScene {
         seed: this.robotSeed,
       })
       this.scene.add(this.robot.root)
-      if (this.editPreview) {
+      if (this.layoutEditMode) {
+        this.robot.setLayoutHidden(true, this.interior)
+      } else if (this.editPreview) {
         this.robot.syncInterior(this.interior, this.editPreview)
       }
     }
@@ -1412,6 +1415,17 @@ export class HouseInteriorScene {
       this.robot.setGender(next)
       this.dirty = true
     }
+  }
+
+  setLayoutEditMode(active: boolean): void {
+    if (this.disposed) return
+    const next = Boolean(active)
+    if (this.layoutEditMode === next) return
+    this.layoutEditMode = next
+    if (this.robot) {
+      this.robot.setLayoutHidden(next, this.interior)
+    }
+    this.dirty = true
   }
 
   sync(houseTurn: number, interior: HouseInterior, robotGender?: RobotGender): void {
@@ -1722,7 +1736,7 @@ export class HouseInteriorScene {
     this.ndc.set((2 * sx) / this.w - 1, 1 - (2 * sy) / this.h)
     this.raycaster.setFromCamera(this.ndc, this.camera)
 
-    if (!ignoreFurniture && !pickDoors && includeRobot && this.robot) {
+    if (!ignoreFurniture && !pickDoors && includeRobot && !this.layoutEditMode && this.robot) {
       if (this.robot.hitTestRay(this.raycaster)) {
         const context = this.getRobotChatContext()
         if (context) {
@@ -1879,7 +1893,7 @@ export class HouseInteriorScene {
   }
 
   getRobotHeadScreenPosition(): { x: number; y: number; scale: number; visible: boolean } | null {
-    if (this.disposed || !this.prepared || !this.robot || this.w <= 0 || this.h <= 0) {
+    if (this.disposed || !this.prepared || !this.robot || this.layoutEditMode || this.w <= 0 || this.h <= 0) {
       return null
     }
     this.camera.updateMatrixWorld()
@@ -2099,6 +2113,7 @@ export class HouseInteriorScene {
       this.robot.dispose()
       this.robot = null
     }
+    this.layoutEditMode = false
     this.doorAngles.clear()
     this.doorShadowAngles.clear()
 

@@ -2889,7 +2889,25 @@ function buildShadowEnclosure(layout: HouseLayoutDef): {
   const roofHalfW = W + EXT_WALL_T - wallInset
   const roofHalfD = D + EXT_WALL_T - wallInset
   const roofThick = 0.24
-  const wallBaseY = -0.05
+  const wallBaseY = GROUND_Y - 0.02
+  const noopRaycast = () => {}
+
+  const addShadowMesh = (
+    geo: T.BufferGeometry,
+    cx = 0,
+    cy = 0,
+    cz = 0,
+    rotY = 0,
+  ) => {
+    shadowGeos.push(geo)
+    const mesh = new T.Mesh(geo, shadowOnlyMat)
+    mesh.position.set(cx, cy, cz)
+    if (rotY !== 0) mesh.rotation.y = rotY
+    mesh.castShadow = true
+    mesh.receiveShadow = false
+    mesh.raycast = noopRaycast
+    shadowGroup.add(mesh)
+  }
 
   const addShadowBox = (
     cx: number,
@@ -2900,18 +2918,198 @@ function buildShadowEnclosure(layout: HouseLayoutDef): {
     sz: number,
   ) => {
     if (sx <= 0.01 || sy <= 0.01 || sz <= 0.01) return
-    const geo = new T.BoxGeometry(sx, sy, sz)
-    shadowGeos.push(geo)
-    const mesh = new T.Mesh(geo, shadowOnlyMat)
-    mesh.position.set(cx, cy, cz)
-    mesh.castShadow = true
-    mesh.receiveShadow = false
-    mesh.raycast = () => {}
-    shadowGroup.add(mesh)
+    addShadowMesh(new T.BoxGeometry(sx, sy, sz), cx, cy, cz)
+  }
+
+  // Triangular gable prism centered along its extrusion axis (local Z), CCW in XY for outward normals.
+  const makeGableGeo = (
+    halfSpan: number,
+    ridgeH: number,
+    length: number,
+  ): T.ExtrudeGeometry => {
+    const shape = new T.Shape()
+    shape.moveTo(-halfSpan, 0)
+    shape.lineTo(halfSpan, 0)
+    shape.lineTo(0, ridgeH)
+    shape.closePath()
+    const geo = new T.ExtrudeGeometry(shape, {
+      depth: length,
+      bevelEnabled: false,
+      curveSegments: 1,
+    })
+    geo.translate(0, 0, -length / 2)
+    return geo
+  }
+
+  // Closed 4-sided mansard frustum with outward-facing CCW triangle winding.
+  const makeMansardFrustumGeo = (
+    bw: number,
+    bd: number,
+    tw: number,
+    td: number,
+    y0: number,
+    y1: number,
+  ): T.BufferGeometry => {
+    const positions = new Float32Array([
+      -bw, y0, -bd, // 0: bNW
+      bw, y0, -bd,  // 1: bNE
+      bw, y0, bd,   // 2: bSE
+      -bw, y0, bd,  // 3: bSW
+      -tw, y1, -td, // 4: tNW
+      tw, y1, -td,  // 5: tNE
+      tw, y1, td,   // 6: tSE
+      -tw, y1, td,  // 7: tSW
+    ])
+    const indices = [
+      // Top cap (+Y)
+      4, 7, 6, 4, 6, 5,
+      // Bottom cap (-Y)
+      0, 1, 2, 0, 2, 3,
+      // South slope (+Z)
+      3, 2, 6, 3, 6, 7,
+      // North slope (-Z)
+      1, 0, 4, 1, 4, 5,
+      // East slope (+X)
+      2, 1, 5, 2, 5, 6,
+      // West slope (-X)
+      0, 3, 7, 0, 7, 4,
+    ]
+    const geo = new T.BufferGeometry()
+    geo.setAttribute('position', new T.BufferAttribute(positions, 3))
+    geo.setIndex(indices)
+    geo.computeVertexNormals()
+    return geo
   }
 
   // 1. Invisible roof cap sealing overhead sunlight from entering the room.
   addShadowBox(0, EXT_WALL_H + 0.06, 0, roofHalfW * 2, roofThick, roofHalfD * 2)
+
+  // 1b. Architectural upper-roof shadow silhouettes matching the three 7×7 exterior villas
+  //     (strictly above y = EXT_WALL_H and within [-roofHalfW, +roofHalfW] × [-roofHalfD, +roofHalfD]).
+  if (layout.kind === 'villa') {
+    // Main dual-slope gable roof (ridge along X at z = 0, y = 4.6..8.6)
+    addShadowMesh(
+      makeGableGeo(roofHalfD, 4.0, roofHalfW * 2),
+      0,
+      EXT_WALL_H,
+      0,
+      Math.PI / 2,
+    )
+    // Front cross-gable pediment (x ∈ [-4.4, +4.4], z ∈ [0, +roofHalfD], y = 4.6..7.3)
+    const pedimentHalfW = Math.min(4.4, roofHalfW)
+    addShadowMesh(
+      makeGableGeo(pedimentHalfW, 2.7, roofHalfD),
+      0,
+      EXT_WALL_H,
+      roofHalfD / 2,
+    )
+    // Rear-left stone chimney shaft (y = 5.6..9.6) + wider cap (y = 9.6..9.95)
+    const chimX = -roofHalfW * 0.56
+    const chimZ = -roofHalfD * 0.54
+    addShadowBox(chimX, EXT_WALL_H + 3.0, chimZ, 1.8, 4.0, 1.8)
+    addShadowBox(chimX, EXT_WALL_H + 5.175, chimZ, 2.1, 0.35, 2.1)
+  } else if (layout.kind === 'villaLuxury') {
+    // Steep 4-sided French mansard frustum (y = 4.6..7.8)
+    addShadowMesh(
+      makeMansardFrustumGeo(
+        roofHalfW,
+        roofHalfD,
+        roofHalfW * 0.72,
+        roofHalfD * 0.72,
+        EXT_WALL_H,
+        EXT_WALL_H + 3.2,
+      ),
+    )
+    // Top central ridge crest (y = 7.8..8.5)
+    addShadowBox(0, EXT_WALL_H + 3.55, -roofHalfD * 0.08, roofHalfW * 0.85, 0.7, 2.2)
+    // South central French dormer: rectangular body (y = 5.0..6.9) + gable cap (y = 6.9..7.9)
+    const dormerZ = roofHalfD * 0.76
+    addShadowBox(0, EXT_WALL_H + 1.35, dormerZ, 3.2, 1.9, 3.0)
+    addShadowMesh(makeGableGeo(1.6, 1.0, 3.0), 0, EXT_WALL_H + 2.3, dormerZ)
+    // Rear-left marble chimney shaft (y = 5.8..9.6) + crown (y = 9.6..9.95)
+    const chimX = -roofHalfW * 0.55
+    const chimZ = -roofHalfD * 0.55
+    addShadowBox(chimX, EXT_WALL_H + 3.1, chimZ, 2.0, 3.8, 2.0)
+    addShadowBox(chimX, EXT_WALL_H + 5.175, chimZ, 2.3, 0.35, 2.3)
+  } else if (layout.kind === 'villaPalace') {
+    // Perimeter terrace parapet (y = 4.6..5.45, width 0.55)
+    const parapetW = 0.55
+    const parapetH = 0.85
+    const parapetCy = EXT_WALL_H + parapetH / 2
+    addShadowBox(0, parapetCy, -(roofHalfD - parapetW / 2), roofHalfW * 2, parapetH, parapetW)
+    addShadowBox(0, parapetCy, roofHalfD - parapetW / 2, roofHalfW * 2, parapetH, parapetW)
+    const sideParapetLen = (roofHalfD - parapetW) * 2
+    addShadowBox(-(roofHalfW - parapetW / 2), parapetCy, 0, parapetW, parapetH, sideParapetLen)
+    addShadowBox(roofHalfW - parapetW / 2, parapetCy, 0, parapetW, parapetH, sideParapetLen)
+
+    // Four corner piers / urn blocks (y = 4.6..6.1)
+    for (const sx of [-1, 1]) {
+      for (const sz of [-1, 1]) {
+        addShadowBox(
+          sx * (roofHalfW - 0.5),
+          EXT_WALL_H + 0.75,
+          sz * (roofHalfD - 0.5),
+          1.0,
+          1.5,
+          1.0,
+        )
+      }
+    }
+
+    // South central classical portico pediment (x ∈ [-5.6, +5.6], z ∈ [0.45*D, D], y = 4.6..6.8)
+    const porticoHalfW = Math.min(5.6, roofHalfW)
+    const porticoLen = roofHalfD * 0.55
+    addShadowMesh(
+      makeGableGeo(porticoHalfW, 2.2, porticoLen),
+      0,
+      EXT_WALL_H,
+      roofHalfD * 0.725,
+    )
+
+    // Central dome assembly centered at (0, -roofHalfD * 0.08)
+    const domeZ = -roofHalfD * 0.08
+    // Square dome plinth (y = 4.6..5.6)
+    addShadowBox(0, EXT_WALL_H + 0.5, domeZ, 11.6, 1.0, 11.6)
+    // Circular clerestory drum (y = 5.6..7.6)
+    addShadowMesh(
+      new T.CylinderGeometry(5.2, 5.4, 2.0, 20),
+      0,
+      EXT_WALL_H + 2.0,
+      domeZ,
+    )
+    // Baroque semi-ellipsoid ribbed dome silhouette (r = 5.4 -> 1.1, y = 7.6..10.6, 20 segments)
+    const domeBaseR = 5.4
+    const domeTopR = 1.1
+    const domeH = 3.0
+    const thetaMax = Math.acos(domeTopR / domeBaseR)
+    const sinMax = Math.sin(thetaMax)
+    const domePts: T.Vector2[] = [new T.Vector2(0, 0)]
+    const domeSteps = 10
+    for (let i = 0; i <= domeSteps; i++) {
+      const theta = (i / domeSteps) * thetaMax
+      domePts.push(
+        new T.Vector2(
+          domeBaseR * Math.cos(theta),
+          (Math.sin(theta) / sinMax) * domeH,
+        ),
+      )
+    }
+    domePts.push(new T.Vector2(0, domeH))
+    addShadowMesh(new T.LatheGeometry(domePts, 20), 0, EXT_WALL_H + 3.0, domeZ)
+    // Cupola lantern (y = 10.6..11.6) + gilded spire cone (y = 11.6..12.5)
+    addShadowMesh(
+      new T.CylinderGeometry(1.15, 1.2, 1.0, 12),
+      0,
+      EXT_WALL_H + 6.5,
+      domeZ,
+    )
+    addShadowMesh(
+      new T.ConeGeometry(1.05, 0.9, 12),
+      0,
+      EXT_WALL_H + 7.45,
+      domeZ,
+    )
+  }
 
   // 2. Four exterior wall shadow planes with real cutouts for windows & south door glass.
   type Opening = { u0: number; u1: number; y0: number; y1: number }

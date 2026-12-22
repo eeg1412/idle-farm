@@ -511,6 +511,26 @@ const SLOT_SEEDS: readonly { phase: number; dx: number; dz: number; spin: number
   { phase: 0.83, dx: 0.12, dz: 0.36, spin: -1.3 },
 ]
 
+// Watering can brass sprinkler cap outer surface center & outward normal in tool-local space.
+// buildWateringCan() places the brassBright cap at (0, -1.03, 0.31), thickness 0.026, tilted
+// by spoutRx = atan2(0.32, -0.42), so (0, -1.055, 0.328) sits ~0.018 clear of the outer face.
+const SPOUT_TIP_LOCAL = new T.Vector3(0, -1.055, 0.328)
+const SPOUT_DIR_LOCAL = new T.Vector3(0, -0.795, 0.606).normalize()
+const SPOUT_U_LOCAL = new T.Vector3(1, 0, 0)
+const SPOUT_FALLBACK_UP = new T.Vector3(0, 1, 0)
+const UNIT_Y = new T.Vector3(0, 1, 0)
+
+// 6 deterministic nozzle-hole offsets across the brass sprinkler rose disk (radius ~0.042..0.062)
+// paired with outward fan-spread coefficients (~0.15).
+const WATER_NOZZLE_HOLES: readonly { u: number; v: number; su: number; sv: number }[] = [
+  { u: 0.056, v: 0.014, su: 0.145, sv: 0.036 },
+  { u: -0.039, v: 0.040, su: -0.105, sv: 0.108 },
+  { u: -0.016, v: -0.058, su: -0.040, sv: -0.145 },
+  { u: 0.011, v: 0.040, su: 0.038, sv: 0.135 },
+  { u: -0.060, v: -0.016, su: -0.148, sv: -0.040 },
+  { u: 0.032, v: -0.032, su: 0.102, sv: -0.102 },
+]
+
 function createParticleMaterial(color: number, propMaterial?: T.Material): T.Material {
   if (propMaterial instanceof T.MeshStandardMaterial && !propMaterial.vertexColors) {
     const cloned = propMaterial.clone()
@@ -529,6 +549,16 @@ export function createRobotMotion(
   const toolCache = new Map<ActiveToolId, T.Group>()
   let activeToolId: ActiveToolId | null = null
   let activeToolGroup: T.Group | null = null
+
+  // Pre-allocated scratch math objects for spout-to-root transform (zero runtime GC).
+  const invRootMat = new T.Matrix4()
+  const toolToRootMat = new T.Matrix4()
+  const normalMat = new T.Matrix3()
+  const spoutTipVec = new T.Vector3()
+  const spoutDirVec = new T.Vector3()
+  const uAxis = new T.Vector3()
+  const vAxis = new T.Vector3()
+  const velVec = new T.Vector3()
 
   // Fixed voxel particle pools mounted in robot root-local space.
   const particleRoot = new T.Group()
@@ -657,12 +687,49 @@ export function createRobotMotion(
     }
 
     if (kind === 'water') {
-      const baseX = 0.44 + 0.06 * Math.sin(t * 1.5)
-      const baseY = act.height === 'high' ? 1.82 : act.height === 'mid' ? 1.46 : 1.16
-      const baseZ = 1.24
+      let hasSpout = false
+      if (
+        activeToolGroup &&
+        activeToolGroup.visible &&
+        activeToolId === 'wateringCan' &&
+        activeToolGroup.scale.x > 1e-4
+      ) {
+        bones.root.updateMatrixWorld(true)
+        if (Math.abs(bones.root.matrixWorld.determinant()) > 1e-8) {
+          invRootMat.copy(bones.root.matrixWorld).invert()
+          toolToRootMat.multiplyMatrices(invRootMat, activeToolGroup.matrixWorld)
+          spoutTipVec.copy(SPOUT_TIP_LOCAL).applyMatrix4(toolToRootMat)
+          normalMat.getNormalMatrix(toolToRootMat)
+          spoutDirVec.copy(SPOUT_DIR_LOCAL).applyMatrix3(normalMat).normalize()
 
+          // Build an orthonormal disk basis (uAxis, vAxis) on the brass rose face.
+          uAxis.copy(SPOUT_U_LOCAL).transformDirection(toolToRootMat)
+          vAxis.crossVectors(spoutDirVec, uAxis)
+          if (vAxis.lengthSq() < 1e-6) {
+            vAxis.crossVectors(spoutDirVec, SPOUT_FALLBACK_UP)
+          }
+          vAxis.normalize()
+          uAxis.crossVectors(vAxis, spoutDirVec).normalize()
+          hasSpout = true
+        }
+      }
+
+      if (!hasSpout) {
+        spoutTipVec.set(
+          0.44 + 0.06 * Math.sin(t * 1.5),
+          act.height === 'high' ? 1.82 : act.height === 'mid' ? 1.46 : 1.16,
+          1.55,
+        )
+        spoutDirVec.set(0, -0.18, 0.984).normalize()
+        uAxis.set(1, 0, 0)
+        vAxis.crossVectors(spoutDirVec, uAxis).normalize()
+      }
+
+      const speed = 0.78
+      const gravity = 1.15
       for (let i = 0; i < PARTICLE_COUNT; i++) {
         const seed = SLOT_SEEDS[i]
+        const hole = WATER_NOZZLE_HOLES[i]
         const u = (t * 1.45 + seed.phase) % 1
         const life = smoothstep(u, 0, 0.12) * (1 - smoothstep(u, 0.65, 1)) * edgeFade
         const mesh = list[i]
@@ -670,14 +737,28 @@ export function createRobotMotion(
           mesh.visible = false
           continue
         }
+
+        const ox = spoutTipVec.x + uAxis.x * hole.u + vAxis.x * hole.v
+        const oy = spoutTipVec.y + uAxis.y * hole.u + vAxis.y * hole.v
+        const oz = spoutTipVec.z + uAxis.z * hole.u + vAxis.z * hole.v
+
+        const vx = (spoutDirVec.x + uAxis.x * hole.su + vAxis.x * hole.sv) * speed
+        const vy = (spoutDirVec.y + uAxis.y * hole.su + vAxis.y * hole.sv) * speed
+        const vz = (spoutDirVec.z + uAxis.z * hole.su + vAxis.z * hole.sv) * speed
+
         const s = life
         mesh.visible = true
         mesh.position.set(
-          baseX + seed.dx * 0.55 * u,
-          Math.max(0.04, baseY - 0.12 * u - 1.18 * u * u),
-          baseZ + (0.28 + seed.dz * 0.65) * u,
+          ox + vx * u,
+          Math.max(0.04, oy + vy * u - gravity * u * u),
+          oz + vz * u,
         )
-        mesh.rotation.set(0.35 * u, 0, 0)
+
+        velVec.set(vx, vy - 2 * gravity * u, vz)
+        if (velVec.lengthSq() > 1e-6) {
+          velVec.normalize()
+          mesh.quaternion.setFromUnitVectors(UNIT_Y, velVec)
+        }
         mesh.scale.set(0.052 * s, 0.092 * s, 0.052 * s)
       }
       return

@@ -1169,6 +1169,14 @@ export function mountHouseInterior(
     }
   }
 
+  function syncRobotLayoutMode(): void {
+    const active = Boolean(editState || paintState);
+    if (active) hideWishBubble();
+    scene.setLayoutEditMode(active);
+    forceSceneFrame = true;
+    opts.markDirty();
+  }
+
   function pushEditPreviewToScene(): void {
     if (!editState) {
       scene.setEditPreview(null);
@@ -1196,6 +1204,7 @@ export function mountHouseInterior(
     if (!editState) return;
     editState = null;
     pushEditPreviewToScene();
+    syncRobotLayoutMode();
     rebuildUi();
   }
 
@@ -1252,16 +1261,19 @@ export function mountHouseInterior(
   function cancelPaint(): void {
     if (!paintState) return;
     clearPaintState();
+    syncRobotLayoutMode();
     forceSceneFrame = true;
     rebuildUi();
   }
 
   function startSurfacePaint(kind: SurfaceKind, styleId: string): void {
+    paintState = { kind, styleId, targets: new Set() };
     if (editState) {
       stopActiveSliderDrag();
       editState = null;
       pushEditPreviewToScene();
     }
+    syncRobotLayoutMode();
     if (kind === 'door') {
       if (doorPaintPrevWallMode === null) {
         const currentMode = readWallMode(scene);
@@ -1274,7 +1286,6 @@ export function mountHouseInterior(
       scene.setWallMode(doorPaintPrevWallMode);
       doorPaintPrevWallMode = null;
     }
-    paintState = { kind, styleId, targets: new Set() };
     lastHoverRoomId = null;
     lastHoverDoorKey = null;
     pushSurfaceDraftToScene();
@@ -1389,6 +1400,7 @@ export function mountHouseInterior(
         clearPaintState();
         const latestWorld = opts.getWorld();
         scene.sync(currentHouseTurn, readInterior(latestWorld), readRobotGender(latestWorld));
+        syncRobotLayoutMode();
         forceSceneFrame = true;
         opts.toast(unlocked ? t('house.applied') : t('house.unlocked'));
         rebuildUi();
@@ -1437,7 +1449,6 @@ export function mountHouseInterior(
       return false;
     }
 
-    if (paintState) clearPaintState();
     stopActiveSliderDrag();
     editState = {
       id: def.id,
@@ -1454,6 +1465,8 @@ export function mountHouseInterior(
           }
         : {}),
     };
+    if (paintState) clearPaintState();
+    syncRobotLayoutMode();
     pushEditPreviewToScene();
     rebuildUi();
     return true;
@@ -1463,7 +1476,6 @@ export function mountHouseInterior(
     const interior = readInterior();
     const placed = interior.furniture.find((item) => item.uid === uid);
     if (!placed || !Object.hasOwn(furnitureById, placed.id)) return;
-    if (paintState) clearPaintState();
     stopActiveSliderDrag();
     const def = furnitureById[placed.id];
     const lightInit = def?.light
@@ -1496,6 +1508,8 @@ export function mountHouseInterior(
       valid: true,
       ...lightInit,
     };
+    if (paintState) clearPaintState();
+    syncRobotLayoutMode();
     pushEditPreviewToScene();
     rebuildUi();
   }
@@ -1624,6 +1638,7 @@ export function mountHouseInterior(
           const latestWorld = opts.getWorld();
           scene.sync(currentHouseTurn, readInterior(latestWorld), readRobotGender(latestWorld));
           pushEditPreviewToScene();
+          syncRobotLayoutMode();
           rebuildUi();
         }
       } finally {
@@ -1684,6 +1699,7 @@ export function mountHouseInterior(
         const latestWorld = opts.getWorld();
         scene.sync(currentHouseTurn, readInterior(latestWorld), readRobotGender(latestWorld));
         pushEditPreviewToScene();
+        syncRobotLayoutMode();
         rebuildUi();
       }
     } finally {
@@ -1705,6 +1721,7 @@ export function mountHouseInterior(
         const latestWorld = opts.getWorld();
         scene.sync(currentHouseTurn, readInterior(latestWorld), readRobotGender(latestWorld));
         pushEditPreviewToScene();
+        syncRobotLayoutMode();
         rebuildUi();
       }
     } finally {
@@ -3093,6 +3110,7 @@ export function mountHouseInterior(
         stopActiveSliderDrag();
         editState = null;
         pushEditPreviewToScene();
+        syncRobotLayoutMode();
       }
     }
 
@@ -3214,6 +3232,8 @@ export function mountHouseInterior(
     if (disposed) return;
     disposed = true;
     stopActiveSliderDrag();
+    editState = null;
+    paintState = null;
     doorPaintPrevWallMode = null;
     lastHoverRoomId = null;
     lastHoverDoorKey = null;
@@ -3227,6 +3247,7 @@ export function mountHouseInterior(
       scene.setSurfaceHighlight(null);
       scene.setDoorHighlight(null);
       scene.setGridVisible(false);
+      scene.setLayoutEditMode(false);
     } catch {
       // Ignore cleanup errors if scene failed during prepare
     }

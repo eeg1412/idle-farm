@@ -48,6 +48,7 @@ export type HouseRobotController = {
   readonly root: T.Group
   setGender: (gender: RobotGender) => void
   setShadowOpacity: (indoorOpacity: number, outdoorOpacity?: number) => void
+  setLayoutHidden: (hidden: boolean, latestInterior?: HouseInterior) => void
   syncInterior: (interior: HouseInterior, editPreview?: InteriorEditPreview | null) => void
   update: (dt: number, timeSec: number, rain: number) => RobotUpdateResult
   getHeadWorldPosition: (out: T.Vector3) => T.Vector3
@@ -310,6 +311,8 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
   let outdoorShadowOpacity = 0.34
 
   let disposed = false
+  let currentInterior: HouseInterior = opts.interior
+  let layoutHidden = false
   let currentGender: RobotGender = opts.gender === 'male' ? 'male' : 'female'
   let wearingRainwear = false
   let rig: RobotRig | null = null
@@ -623,8 +626,139 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
     }
   }
 
+  function findEntranceSafePoint(): NavPoint | null {
+    const { entrance } = layout
+    const centerIdx = Math.floor(entrance.span / 2)
+    const ex = entrance.x + centerIdx
+    const ez = entrance.z
+    const preferred: Array<{ x: number; z: number }> = [
+      { x: ex, z: ez - 1 },
+      { x: ex, z: ez - 2 },
+    ]
+    for (const c of preferred) {
+      if (!nav.isCellWalkable(c.x, c.z)) continue
+      const { wx, wz } = cellToWorld(layout, c.x, c.z)
+      const pt: NavPoint = { wx, wz, y: 0, zone: 'indoor', cell: { x: c.x, z: c.z } }
+      const reach = nav.computeReachable(pt)
+      if (reach.canReachOutdoor || reach.componentSize > 1) {
+        return pt
+      }
+    }
+    for (let i = 0; i < entrance.span; i++) {
+      const x = entrance.x + ((centerIdx + i) % entrance.span)
+      if (nav.isCellWalkable(x, ez)) {
+        const { wx, wz } = cellToWorld(layout, x, ez)
+        return { wx, wz, y: 0, zone: 'indoor', cell: { x, z: ez } }
+      }
+    }
+    return null
+  }
+
+  function setLayoutHidden(hidden: boolean, latestInterior?: HouseInterior): void {
+    if (disposed) return
+    if (latestInterior) {
+      currentInterior = latestInterior
+    }
+    const next = Boolean(hidden)
+    if (next === layoutHidden) return
+    layoutHidden = next
+
+    if (layoutHidden) {
+      root.visible = false
+      talking = false
+      relocatePopTimer = 0
+      walkAmount = 0
+      stride = 0
+      slideTimer = 0
+      enterIdle(0.5, 1.2)
+      nav.resetDoorTriggers()
+      return
+    }
+
+    nav.rebuild(currentInterior)
+
+    if (posZ > outdoorLineZ) {
+      const safe = nav.findNearestSafeCell(posX, Math.max(posZ, layout.depth + 0.85))
+      posX = safe.wx
+      posZ = safe.wz
+      posY = safe.y
+    } else {
+      const curCell = worldToCell(layout, posX, posZ)
+      const insideGrid =
+        curCell.x >= 0 && curCell.x < layout.width && curCell.z >= 0 && curCell.z < layout.depth
+      const curWalkable = insideGrid && nav.isCellWalkable(curCell.x, curCell.z)
+
+      if (!curWalkable) {
+        let safe = nav.findNearestSafeCell(posX, posZ)
+        if (safe.zone === 'indoor') {
+          const safeReach = nav.computeReachable(safe)
+          if (safeReach.componentSize <= 1 && !safeReach.canReachOutdoor) {
+            const entSafe = findEntranceSafePoint()
+            if (entSafe) safe = entSafe
+          }
+        }
+        posX = safe.wx
+        posZ = safe.wz
+        posY = safe.y
+      } else {
+        const curCenter = cellToWorld(layout, curCell.x, curCell.z)
+        const curReach = nav.computeReachable({
+          wx: curCenter.wx,
+          wz: curCenter.wz,
+          y: 0,
+          zone: 'indoor',
+          cell: { x: curCell.x, z: curCell.z },
+        })
+        if (curReach.componentSize <= 1 && !curReach.canReachOutdoor) {
+          const entSafe = findEntranceSafePoint()
+          if (entSafe) {
+            posX = entSafe.wx
+            posZ = entSafe.wz
+            posY = 0
+          } else {
+            const safe = nav.findNearestSafeCell(posX, posZ)
+            posX = safe.wx
+            posZ = safe.wz
+            posY = safe.y
+          }
+        } else {
+          posY = 0
+          const maxOffset = 0.35
+          if (posX - curCenter.wx > maxOffset && !nav.isCellWalkable(curCell.x + 1, curCell.z)) {
+            posX = curCenter.wx + maxOffset
+          } else if (curCenter.wx - posX > maxOffset && !nav.isCellWalkable(curCell.x - 1, curCell.z)) {
+            posX = curCenter.wx - maxOffset
+          }
+          if (posZ - curCenter.wz > maxOffset && !nav.isCellWalkable(curCell.x, curCell.z + 1)) {
+            posZ = curCenter.wz + maxOffset
+          } else if (curCenter.wz - posZ > maxOffset && !nav.isCellWalkable(curCell.x, curCell.z - 1)) {
+            posZ = curCenter.wz - maxOffset
+          }
+        }
+      }
+      if (wearingRainwear) {
+        wearingRainwear = false
+        applyRainwearVisual()
+      }
+    }
+
+    talking = false
+    stride = 0
+    walkAmount = 0
+    relocatePopTimer = 0
+    slideTimer = 0
+    slideStartX = posX
+    slideStartZ = posZ
+    slideTarget = currentNavPoint()
+    enterIdle(0.5, 1.2)
+    applyPoseAndTransforms(lastTimeSec, 0)
+    root.visible = true
+  }
+
   function syncInterior(interior: HouseInterior, editPreview?: InteriorEditPreview | null): void {
     if (disposed) return
+    currentInterior = interior
+    if (layoutHidden) return
     const blockedExtra = collectPreviewBlockedCells(layout, editPreview)
     nav.rebuild(interior, blockedExtra)
 
@@ -682,9 +816,13 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
     if (disposed) {
       return { doorTargets: new Map(), movingOrActing: false }
     }
+    lastTimeSec = timeSec
+    if (layoutHidden) {
+      nav.resetDoorTriggers()
+      return { doorTargets: new Map(), movingOrActing: false }
+    }
     const dt = Number.isFinite(dtRaw) && dtRaw > 0 ? Math.min(dtRaw, 0.12) : 0
     const rain = clamp(Number.isFinite(rainRaw) ? rainRaw : 0, 0, 1)
-    lastTimeSec = timeSec
 
     let moveDx = 0
     let moveDz = 0
@@ -874,7 +1012,7 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
   }
 
   function hitTestRay(raycaster: T.Raycaster): boolean {
-    if (disposed) return false
+    if (disposed || layoutHidden) return false
     hitMin.set(posX - 0.95, posY + 1.5 - 1.60, posZ - 0.95)
     hitMax.set(posX + 0.95, posY + 1.5 + 1.60, posZ + 0.95)
     hitBox.set(hitMin, hitMax)
@@ -883,6 +1021,10 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
 
   function setTalking(active: boolean, cameraPos?: T.Vector3): void {
     if (disposed) return
+    if (layoutHidden) {
+      talking = false
+      return
+    }
     const next = Boolean(active)
     talking = next
     if (next) {
@@ -936,6 +1078,7 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
     root,
     setGender,
     setShadowOpacity,
+    setLayoutHidden,
     syncInterior,
     update,
     getHeadWorldPosition,
