@@ -3,6 +3,7 @@ import { brickPlastic, Kit, release, studLighting, studTint } from '../bricks'
 import { applyDirectSunFilter, daylightHighlights, directSunLightsChunk } from '../sun-response'
 import { bush, flower } from '../gardens'
 import { parkTree } from '../park-trees'
+import { courtyardLayout } from './courtyard'
 import {
   defaultDoorId,
   defaultFloorId,
@@ -1119,16 +1120,17 @@ function addWoodFlowerBed(k: Kit, x: number, z: number, alongZ = false, seed = 0
   const bw = alongZ ? wid : len
   const bd = alongZ ? len : wid
   const rimT = 0.22
-  const boxH = 0.28
+  const boxH = 0.24
 
-  // Soil bed seated cleanly on GROUND_Y
-  k.box(x, GROUND_Y, z, bw - rimT * 1.4, 0.22, bd - rimT * 1.4, PLANTER_SOIL)
-  // Timber border planks + warm top trim
+  // The timber rim and trim both stay inside the same 3×2 footprint.
+  k.box(x, GROUND_Y, z, bw - rimT * 2, 0.22, bd - rimT * 2, PLANTER_SOIL)
   for (const s of [-1, 1]) {
-    k.box(x, GROUND_Y, z + s * (bd / 2 - rimT / 2), bw, boxH, rimT, PLANTER_WOOD)
-    k.box(x, GROUND_Y + boxH - 0.05, z + s * (bd / 2 - rimT / 2), bw + 0.04, 0.06, rimT + 0.04, PLANTER_TRIM)
-    k.box(x + s * (bw / 2 - rimT / 2), GROUND_Y, z, rimT, boxH, bd - rimT * 2, PLANTER_WOOD)
-    k.box(x + s * (bw / 2 - rimT / 2), GROUND_Y + boxH - 0.05, z, rimT + 0.04, 0.06, bd - rimT * 1.6, PLANTER_TRIM)
+    const edgeX = x + s * (bw - rimT) / 2
+    const edgeZ = z + s * (bd - rimT) / 2
+    k.box(x, GROUND_Y, edgeZ, bw, boxH, rimT, PLANTER_WOOD)
+    k.box(x, GROUND_Y + boxH, edgeZ, bw, 0.06, rimT, PLANTER_TRIM)
+    k.box(edgeX, GROUND_Y, z, rimT, boxH, bd - rimT * 2, PLANTER_WOOD)
+    k.box(edgeX, GROUND_Y + boxH, z, rimT, 0.06, bd - rimT * 2, PLANTER_TRIM)
   }
 
   // Low foliage cushion + colorful LEGO blossoms
@@ -1136,13 +1138,13 @@ function addWoodFlowerBed(k: Kit, x: number, z: number, alongZ = false, seed = 0
   const rows = alongZ ? 3 : 2
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
-      const fx = x + (c - (cols - 1) / 2) * 0.72
-      const fz = z + (r - (rows - 1) / 2) * 0.72
+      const fx = x + c - (cols - 1) / 2
+      const fz = z + r - (rows - 1) / 2
       const h = hash(seed + c, r * 7 + Math.round(x), Math.round(z))
       const stemH = 0.24 + (h % 3) * 0.08
       const leafCol = (r + c) % 2 === 0 ? PLANTER_LEAF : PLANTER_LEAF_DARK
       const bloomCol = PLANTER_BLOOMS[h % PLANTER_BLOOMS.length]
-      k.box(fx, GROUND_Y + 0.2, fz, 0.44, 0.16, 0.44, leafCol, 0, 0, (h % 4) * 0.35)
+      k.box(fx, GROUND_Y + 0.22, fz, 0.38, 0.14, 0.38, leafCol, 0, 0, (h % 4) * 0.35)
       k.cyl(fx, GROUND_Y + 0.32, fz, 0.06, stemH, PLANTER_LEAF_DARK)
       k.cyl(fx, GROUND_Y + 0.32 + stemH, fz, 0.2, 0.14, bloomCol)
       k.cyl(fx, GROUND_Y + 0.45 + stemH, fz, 0.075, 0.055, bloomCol === 0xffd128 ? 0xff8214 : 0xffd128)
@@ -1152,10 +1154,10 @@ function addWoodFlowerBed(k: Kit, x: number, z: number, alongZ = false, seed = 0
 
 // Cottage entrance planter: cream stone plinth + warm timber pot + low blooms (h <= 1.0).
 function addCottageEntryPlanter(k: Kit, x: number, z: number, seed = 0) {
-  k.box(x, GROUND_Y, z, 1.08, 0.16, 1.08, ENT_VILLA_CREAM)
-  k.box(x, GROUND_Y + 0.16, z, 0.88, 0.34, 0.88, PLANTER_WOOD)
-  k.box(x, GROUND_Y + 0.46, z, 0.96, 0.08, 0.96, PLANTER_TRIM)
-  k.box(x, GROUND_Y + 0.48, z, 0.74, 0.06, 0.74, PLANTER_SOIL)
+  k.box(x, GROUND_Y, z, 1, 0.16, 1, ENT_VILLA_CREAM)
+  k.box(x, GROUND_Y + 0.16, z, 0.88, 0.30, 0.88, PLANTER_WOOD)
+  k.box(x, GROUND_Y + 0.46, z, 0.96, 0.06, 0.96, PLANTER_TRIM)
+  k.box(x, GROUND_Y + 0.52, z, 0.74, 0.04, 0.74, PLANTER_SOIL)
   const offsets: readonly [number, number][] = [
     [-0.2, -0.18],
     [0.2, -0.16],
@@ -1178,7 +1180,7 @@ function addFormalUrnPlanter(k: Kit, x: number, z: number, isPalace: boolean, se
   const stone = isPalace ? ENT_PAL_MARBLE : ENT_LUX_MARBLE
   const gold = isPalace ? ENT_PAL_GOLD : ENT_LUX_GOLD
   const roses = isPalace ? GARDEN_PAL_ROSES : GARDEN_LUX_ROSES
-  k.box(x, GROUND_Y, z, 1.16, 0.16, 1.16, isPalace ? ENT_PAL_STONE : ENT_LUX_STONE)
+  k.box(x, GROUND_Y, z, 1, 0.16, 1, isPalace ? ENT_PAL_STONE : ENT_LUX_STONE)
   k.box(x, GROUND_Y + 0.16, z, 0.94, 0.22, 0.94, stone)
   k.box(x, GROUND_Y + 0.36, z, 0.98, 0.05, 0.98, gold)
   k.cyl(x, GROUND_Y + 0.41, z, 0.34, 0.18, stone, 0.46)
@@ -1197,43 +1199,124 @@ function addFormalUrnPlanter(k: Kit, x: number, z: number, isPalace: boolean, se
   }
 }
 
-// Cottage white-post + natural timber two-rail fence (fence h ~ 0.92, gate piers h ~ 1.22).
-function addCottageFence(k: Kit, fx: number, fz: number, gateHalfW: number) {
-  const addSpan = (axis: 'x' | 'z', fixed: number, a: number, b: number) => {
-    const len = b - a
-    if (len <= 0.4) return
-    const count = Math.max(2, Math.round(len / 2.6))
-    const mid = (a + b) / 2
-    for (const ry of [0.28, 0.62]) {
-      if (axis === 'x') k.box(mid, GROUND_Y + ry, fixed, len, 0.11, 0.1, GARDEN_FENCE_WOOD)
-      else k.box(fixed, GROUND_Y + ry, mid, 0.1, 0.11, len, GARDEN_FENCE_WOOD)
+// Posts sit on lawn studs. Each bay ends at the matching face of its two posts.
+function addCourtyardFence(k: Kit, yard: ReturnType<typeof courtyardLayout>) {
+  const { kind, fx, fz, gateX } = yard
+  const cottage = kind === 'villa'
+  const luxury = kind === 'villaLuxury'
+  const spacing = cottage ? 3 : luxury ? 5 : 6
+  const shaft = cottage ? 0.24 : luxury ? 0.42 : 0.48
+  const gateShaft = cottage ? 0.36 : luxury ? 0.68 : 0.78
+  const base = luxury ? 0.5 : 0.56
+  const gateBase = luxury ? 0.84 : 0.94
+  const baseH = luxury ? 0.36 : 0.24
+
+  const addPost = (x: number, z: number, gate = false) => {
+    if (cottage) {
+      if (gate) {
+        k.box(x, GROUND_Y, z, 0.5, 0.22, 0.5, GARDEN_FENCE_POST_BASE)
+        k.box(x, GROUND_Y + 0.22, z, gateShaft, 0.86, gateShaft, GARDEN_FENCE_WHITE)
+        k.box(x, GROUND_Y + 1.08, z, 0.46, 0.08, 0.46, GARDEN_FENCE_WOOD)
+        k.box(x, GROUND_Y + 1.16, z, 0.32, 0.06, 0.32, PLANTER_TRIM)
+      } else {
+        k.box(x, GROUND_Y, z, shaft, 0.86, shaft, GARDEN_FENCE_WHITE)
+        k.box(x, GROUND_Y + 0.86, z, 0.29, 0.06, 0.29, GARDEN_FENCE_CAP)
+      }
+      return
     }
-    for (let i = 0; i <= count; i++) {
-      const u = a + (len * i) / count
-      const px = axis === 'x' ? u : fixed
-      const pz = axis === 'x' ? fixed : u
-      k.box(px, GROUND_Y, pz, 0.24, 0.86, 0.24, GARDEN_FENCE_WHITE)
-      k.box(px, GROUND_Y + 0.86, pz, 0.29, 0.06, 0.29, GARDEN_FENCE_CAP)
+    const stone = luxury ? ENT_LUX_STONE : ENT_PAL_STONE
+    const marble = luxury ? ENT_LUX_MARBLE : ENT_PAL_MARBLE
+    const gold = luxury ? ENT_LUX_GOLD : ENT_PAL_GOLD
+    if (!gate) {
+      k.box(x, GROUND_Y, z, base, baseH, base, stone)
+      k.box(x, GROUND_Y + baseH, z, shaft, 0.96 - baseH, shaft, marble)
+      k.box(x, GROUND_Y + 0.96, z, shaft + 0.06, 0.08, shaft + 0.06, gold)
+      k.cyl(x, GROUND_Y + 1.04, z, 0.14, 0.14, gold, 0.07)
+      return
+    }
+    const capY = luxury ? 1.1 : 1.04
+    k.box(x, GROUND_Y, z, gateBase, baseH, gateBase, stone)
+    k.box(x, GROUND_Y + baseH, z, gateShaft + 0.04, 0.06, gateShaft + 0.04, gold)
+    k.box(x, GROUND_Y + baseH + 0.06, z, gateShaft, capY - baseH - 0.06, gateShaft, marble)
+    k.box(x, GROUND_Y + capY, z, gateShaft + 0.06, 0.08, gateShaft + 0.06, gold)
+    if (luxury) {
+      k.box(x, GROUND_Y + 1.18, z, 0.8, 0.12, 0.8, marble)
+      k.cyl(x, GROUND_Y + 1.3, z, 0.19, 0.24, gold, 0.08)
+    } else {
+      k.box(x, GROUND_Y + 1.12, z, 0.88, 0.1, 0.88, marble)
+      k.cyl(x, GROUND_Y + 1.22, z, 0.34, 0.18, GARDEN_VERDIGRIS, 0.22)
+      k.cyl(x, GROUND_Y + 1.4, z, 0.22, 0.1, GARDEN_EMERALD, 0.08)
+      k.cyl(x, GROUND_Y + 1.5, z, 0.055, 0.1, gold, 0.012)
     }
   }
 
+  const addSpan = (axis: 'x' | 'z', fixed: number, a: number, b: number, startGate = false, endGate = false) => {
+    // Full runs cross the house axis between two posts. Split into an odd number of bays.
+    const target = (b - a) / spacing
+    const count = startGate || endGate ? Math.round(target) : Math.floor(target / 2) * 2 + 1
+    const alongX = axis === 'x'
+    let left = a
+    for (let i = 1; i <= count; i++) {
+      // Round mirrored posts from the same end, including half-step ties.
+      const fromRight = startGate || (!endGate && i * 2 > count)
+      const right = fromRight
+        ? b - Math.round((b - a) * (count - i) / count)
+        : a + Math.round((b - a) * i / count)
+      if (i < count) addPost(alongX ? right : fixed, alongX ? fixed : right)
+      const rail = (y: number, h: number, width: number, color: number, plinth = false) => {
+        const normalW = plinth ? base : shaft
+        const gateW = plinth ? gateBase : gateShaft
+        const from = left + (i === 1 && startGate ? gateW : normalW) / 2
+        const to = right - (i === count && endGate ? gateW : normalW) / 2
+        const mid = (from + to) / 2
+        if (alongX) k.box(mid, GROUND_Y + y, fixed, to - from, h, width, color)
+        else k.box(fixed, GROUND_Y + y, mid, width, h, to - from, color)
+      }
+      if (cottage) {
+        rail(0.28, 0.11, 0.1, GARDEN_FENCE_WOOD)
+        rail(0.62, 0.11, 0.1, GARDEN_FENCE_WOOD)
+      } else if (luxury) {
+        rail(0, 0.3, 0.32, ENT_LUX_STONE, true)
+        rail(0.3, 0.06, 0.36, GARDEN_MARBLE_WARM, true)
+        rail(0.44, 0.05, 0.08, GARDEN_IRON)
+        rail(0.8, 0.06, 0.08, GARDEN_IRON)
+      } else {
+        rail(0, 0.2, 0.34, ENT_PAL_MARBLE, true)
+        rail(0.2, 0.04, 0.37, ENT_PAL_GOLD, true)
+        rail(0.82, 0.095, 0.34, ENT_PAL_MARBLE)
+        rail(0.915, 0.04, 0.37, ENT_PAL_GOLD)
+      }
+      if (!cottage) {
+        for (let u = left + 1; u < right; u++) {
+          const x = alongX ? u : fixed
+          const z = alongX ? fixed : u
+          if (luxury) {
+            k.box(x, GROUND_Y + 0.36, z, 0.065, 0.08, 0.065, GARDEN_IRON)
+            k.box(x, GROUND_Y + 0.49, z, 0.065, 0.31, 0.065, GARDEN_IRON)
+            k.cyl(x, GROUND_Y + 0.86, z, 0.045, 0.09, ENT_LUX_GOLD, 0.012)
+          } else {
+            k.cyl(x, GROUND_Y + 0.24, z, 0.085, 0.28, ENT_PAL_MARBLE, 0.115)
+            k.cyl(x, GROUND_Y + 0.52, z, 0.115, 0.3, ENT_PAL_MARBLE, 0.08)
+          }
+        }
+      }
+      left = right
+    }
+  }
+
+  // Shared corners and gate piers belong to the outline, never to individual bays.
+  for (const sign of [-1, 1]) {
+    addPost(sign * fx, -fz)
+    addPost(sign * fx, fz)
+    addPost(sign * gateX, fz, true)
+    addSpan('z', sign * fx, -fz, fz)
+  }
   addSpan('x', -fz, -fx, fx)
-  addSpan('z', -fx, -fz, fz)
-  addSpan('z', fx, -fz, fz)
-  addSpan('x', fz, -fx, -gateHalfW)
-  addSpan('x', fz, gateHalfW, fx)
-
-  // Slightly taller timber-capped gate posts framing the south entrance opening
-  for (const s of [-1, 1]) {
-    const gx = s * gateHalfW
-    k.box(gx, GROUND_Y, fz, 0.5, 0.22, 0.5, GARDEN_FENCE_POST_BASE)
-    k.box(gx, GROUND_Y + 0.22, fz, 0.36, 0.86, 0.36, GARDEN_FENCE_WHITE)
-    k.box(gx, GROUND_Y + 1.08, fz, 0.46, 0.08, 0.46, GARDEN_FENCE_WOOD)
-    k.box(gx, GROUND_Y + 1.16, fz, 0.32, 0.06, 0.32, PLANTER_TRIM)
-  }
+  addSpan('x', fz, -fx, -gateX, false, true)
+  addSpan('x', fz, gateX, fx, true)
 }
 
-// French / Royal boxwood geometric parterre frame with inset rose beds (h <= 0.82).
+// Rectangular rose beds. A built-in fountain or topiary occupies the four central studs.
 function addBoxwoodParterre(
   k: Kit,
   cx: number,
@@ -1243,65 +1326,60 @@ function addBoxwoodParterre(
   stoneCol: number,
   goldTrim: number | null,
   roseColors: readonly number[],
-  clearCenterRadius = 0,
-  seed = 0,
+  seed: number,
+  feature?: 'topiary' | 'fountain',
 ) {
-  const hedgeW = 0.42
   const curbH = 0.16
-  const hedgeH = 0.42
-  const stoneCurbH = goldTrim !== null ? curbH - 0.03 : curbH
-  const hedgeBaseY = GROUND_Y + (goldTrim !== null ? curbH + 0.005 : curbH)
-
-  // Stone perimeter curb
-  k.box(cx, GROUND_Y, cz - pd / 2 + 0.24, pw, stoneCurbH, 0.48, stoneCol)
-  k.box(cx, GROUND_Y, cz + pd / 2 - 0.24, pw, stoneCurbH, 0.48, stoneCol)
-  k.box(cx - pw / 2 + 0.24, GROUND_Y, cz, 0.48, stoneCurbH, pd - 0.96, stoneCol)
-  k.box(cx + pw / 2 - 0.24, GROUND_Y, cz, 0.48, stoneCurbH, pd - 0.96, stoneCol)
-  if (goldTrim !== null) {
-    k.box(cx, GROUND_Y + curbH - 0.03, cz - pd / 2 + 0.24, pw + 0.04, 0.035, 0.52, goldTrim)
-    k.box(cx, GROUND_Y + curbH - 0.03, cz + pd / 2 - 0.24, pw + 0.04, 0.035, 0.52, goldTrim)
-    k.box(cx - pw / 2 + 0.24, GROUND_Y + curbH - 0.03, cz, 0.52, 0.035, pd - 0.92, goldTrim)
-    k.box(cx + pw / 2 - 0.24, GROUND_Y + curbH - 0.03, cz, 0.52, 0.035, pd - 0.92, goldTrim)
-  }
-
-  // Clipped boxwood hedge bars + crisp corner bollards
-  k.box(cx, hedgeBaseY, cz - pd / 2 + 0.24, pw - 0.12, hedgeH, hedgeW, GARDEN_HEDGE_MID)
-  k.box(cx, hedgeBaseY, cz + pd / 2 - 0.24, pw - 0.12, hedgeH, hedgeW, GARDEN_HEDGE_MID)
-  k.box(cx - pw / 2 + 0.24, hedgeBaseY, cz, hedgeW, hedgeH, pd - 0.92, GARDEN_HEDGE_MID)
-  k.box(cx + pw / 2 - 0.24, hedgeBaseY, cz, hedgeW, hedgeH, pd - 0.92, GARDEN_HEDGE_MID)
-  for (const sx of [-1, 1]) {
-    for (const sz of [-1, 1]) {
-      k.box(cx + sx * (pw / 2 - 0.24), hedgeBaseY, cz + sz * (pd / 2 - 0.24), 0.52, hedgeH + 0.08, 0.52, GARDEN_HEDGE_DARK)
+  const stoneH = goldTrim === null ? curbH : curbH - 0.03
+  const inW = pw - 1
+  const inD = pd - 1
+  for (const s of [-1, 1]) {
+    const edgeX = cx + s * (pw - 0.5) / 2
+    const edgeZ = cz + s * (pd - 0.5) / 2
+    k.box(cx, GROUND_Y, edgeZ, pw, stoneH, 0.5, stoneCol)
+    k.box(edgeX, GROUND_Y, cz, 0.5, stoneH, inD, stoneCol)
+    if (goldTrim !== null) {
+      k.box(cx, GROUND_Y + stoneH, edgeZ, pw, 0.03, 0.5, goldTrim)
+      k.box(edgeX, GROUND_Y + stoneH, cz, 0.5, 0.03, inD, goldTrim)
+    }
+    k.box(cx, GROUND_Y + curbH, edgeZ, inW, 0.42, 0.42, GARDEN_HEDGE_MID)
+    k.box(edgeX, GROUND_Y + curbH, cz, 0.42, 0.42, inD, GARDEN_HEDGE_MID)
+    for (const t of [-1, 1]) {
+      k.box(edgeX, GROUND_Y + curbH, cz + t * (pd - 0.5) / 2, 0.5, 0.5, 0.5, GARDEN_HEDGE_DARK)
     }
   }
 
-  // Inner dark soil & colorful rose blossoms
-  const inW = Math.max(0.4, pw - 0.96)
-  const inD = Math.max(0.4, pd - 0.96)
-  k.box(cx, GROUND_Y, cz, inW, 0.18, inD, PLANTER_SOIL)
+  if (feature) {
+    // Split the soil itself at ±1 on each axis so the base rests directly on the lawn.
+    for (const s of [-1, 1]) {
+      k.box(cx + s * (inW + 2) / 4, GROUND_Y, cz, (inW - 2) / 2, 0.18, inD, PLANTER_SOIL)
+      k.box(cx, GROUND_Y, cz + s * (inD + 2) / 4, 2, 0.18, (inD - 2) / 2, PLANTER_SOIL)
+    }
+    if (feature === 'topiary') addSpiralTopiaryUrn(k, cx, cz)
+    else addFrenchFountain(k, cx, cz)
+  } else {
+    k.box(cx, GROUND_Y, cz, inW, 0.18, inD, PLANTER_SOIL)
+  }
 
-  const cols = Math.max(1, Math.floor(inW / 0.95))
-  const rows = Math.max(1, Math.floor(inD / 0.95))
-  const stepX = inW / cols
-  const stepZ = inD / rows
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) {
-      const fx = cx - inW / 2 + (c + 0.5) * stepX
-      const fz = cz - inD / 2 + (r + 0.5) * stepZ
-      if (clearCenterRadius > 0 && Math.hypot(fx - cx, fz - cz) < clearCenterRadius) continue
+  for (let r = 0; r < pd - 2; r++) {
+    for (let c = 0; c < pw - 2; c++) {
+      const fx = cx - pw / 2 + 1.5 + c
+      const fz = cz - pd / 2 + 1.5 + r
+      if (feature && Math.abs(fx - cx) < 1 && Math.abs(fz - cz) < 1) continue
       const h = hash(seed + c * 5, r * 11 + Math.round(cx), Math.round(cz))
       const roseCol = roseColors[h % roseColors.length]
-      k.box(fx, GROUND_Y + 0.17, fz, 0.44, 0.16, 0.44, (r + c) % 2 === 0 ? GARDEN_HEDGE_MID : GARDEN_HEDGE_BRIGHT, 0, 0, (h % 4) * 0.4)
-      k.cyl(fx, GROUND_Y + 0.31, fz, 0.05, 0.2, GARDEN_HEDGE_DARK)
-      k.cyl(fx, GROUND_Y + 0.49, fz, 0.16, 0.13, roseCol)
-      k.cyl(fx, GROUND_Y + 0.61, fz, 0.06, 0.045, 0xfff8e6)
+      const leaf = (r + c) % 2 === 0 ? GARDEN_HEDGE_MID : GARDEN_HEDGE_BRIGHT
+      k.box(fx, GROUND_Y + 0.18, fz, 0.64, 0.16, 0.64, leaf, 0, 0, (h % 4) * 0.4)
+      k.cyl(fx, GROUND_Y + 0.34, fz, 0.05, 0.15, GARDEN_HEDGE_DARK)
+      k.cyl(fx, GROUND_Y + 0.49, fz, 0.22, 0.13, roseCol)
+      k.cyl(fx, GROUND_Y + 0.62, fz, 0.08, 0.045, 0xfff8e6)
     }
   }
 }
 
 // Sculpted marble urn with three-tier spiral topiary (total h = 1.60 <= 1.65).
 function addSpiralTopiaryUrn(k: Kit, x: number, z: number) {
-  k.box(x, GROUND_Y, z, 1.32, 0.16, 1.32, ENT_LUX_STONE)
+  k.box(x, GROUND_Y, z, 2, 0.16, 2, ENT_LUX_STONE)
   k.box(x, GROUND_Y + 0.16, z, 1.06, 0.22, 1.06, ENT_LUX_MARBLE)
   k.box(x, GROUND_Y + 0.36, z, 1.1, 0.05, 1.1, ENT_LUX_GOLD)
   k.cyl(x, GROUND_Y + 0.41, z, 0.34, 0.18, ENT_LUX_MARBLE, 0.46)
@@ -1317,7 +1395,7 @@ function addSpiralTopiaryUrn(k: Kit, x: number, z: number) {
 
 // French low marble courtyard fountain pool with water surface & spray (total h = 1.54 <= 1.65).
 function addFrenchFountain(k: Kit, x: number, z: number) {
-  const basinW = 2.32
+  const basinW = 2
   const wallT = 0.24
   const wallH = 0.42
   // Basin floor & 4 marble walls with gold rim
@@ -1326,10 +1404,11 @@ function addFrenchFountain(k: Kit, x: number, z: number) {
   k.box(x, GROUND_Y + 0.12, z + basinW / 2 - wallT / 2, basinW, wallH - 0.12, wallT, ENT_LUX_MARBLE)
   k.box(x - basinW / 2 + wallT / 2, GROUND_Y + 0.12, z, wallT, wallH - 0.12, basinW - wallT * 2, ENT_LUX_MARBLE)
   k.box(x + basinW / 2 - wallT / 2, GROUND_Y + 0.12, z, wallT, wallH - 0.12, basinW - wallT * 2, ENT_LUX_MARBLE)
-  k.box(x, GROUND_Y + wallH, z - basinW / 2 + wallT / 2, basinW + 0.06, 0.05, wallT + 0.06, ENT_LUX_GOLD)
-  k.box(x, GROUND_Y + wallH, z + basinW / 2 - wallT / 2, basinW + 0.06, 0.05, wallT + 0.06, ENT_LUX_GOLD)
-  k.box(x - basinW / 2 + wallT / 2, GROUND_Y + wallH, z, wallT + 0.06, 0.05, basinW - wallT * 2, ENT_LUX_GOLD)
-  k.box(x + basinW / 2 - wallT / 2, GROUND_Y + wallH, z, wallT + 0.06, 0.05, basinW - wallT * 2, ENT_LUX_GOLD)
+  for (const s of [-1, 1]) {
+    const edge = s * (basinW - wallT) / 2
+    k.box(x, GROUND_Y + wallH, z + edge, basinW, 0.05, wallT, ENT_LUX_GOLD)
+    k.box(x + edge, GROUND_Y + wallH, z, wallT, 0.05, basinW - wallT * 2, ENT_LUX_GOLD)
+  }
   // Clear blue water & white ripple ring
   k.flat(x, GROUND_Y + 0.29, z, basinW - wallT * 2, 0.08, basinW - wallT * 2, GARDEN_WATER_BLUE)
   k.cyl(x, GROUND_Y + 0.36, z, 0.56, 0.03, GARDEN_WATER_FOAM)
@@ -1349,21 +1428,18 @@ function addPalaceFountain(k: Kit, x: number, z: number) {
   const wallT = 0.26
   const wallH = 0.42
   k.box(x, GROUND_Y, z, basinW + 0.16, 0.12, basinW + 0.16, ENT_PAL_STONE)
-  k.box(x, GROUND_Y + 0.12, z - basinW / 2 + wallT / 2, basinW, wallH - 0.12, wallT, ENT_PAL_MARBLE)
-  k.box(x, GROUND_Y + 0.12, z + basinW / 2 - wallT / 2, basinW, wallH - 0.12, wallT, ENT_PAL_MARBLE)
-  k.box(x - basinW / 2 + wallT / 2, GROUND_Y + 0.12, z, wallT, wallH - 0.12, basinW - wallT * 2, ENT_PAL_MARBLE)
-  k.box(x + basinW / 2 - wallT / 2, GROUND_Y + 0.12, z, wallT, wallH - 0.12, basinW - wallT * 2, ENT_PAL_MARBLE)
-  // Gilded coping & corner finials
-  k.box(x, GROUND_Y + wallH, z - basinW / 2 + wallT / 2, basinW + 0.08, 0.06, wallT + 0.06, ENT_PAL_GOLD)
-  k.box(x, GROUND_Y + wallH, z + basinW / 2 - wallT / 2, basinW + 0.08, 0.06, wallT + 0.06, ENT_PAL_GOLD)
-  k.box(x - basinW / 2 + wallT / 2, GROUND_Y + wallH, z, wallT + 0.06, 0.06, basinW - wallT * 2, ENT_PAL_GOLD)
-  k.box(x + basinW / 2 - wallT / 2, GROUND_Y + wallH, z, wallT + 0.06, 0.06, basinW - wallT * 2, ENT_PAL_GOLD)
-  for (const sx of [-1, 1]) {
-    for (const sz of [-1, 1]) {
-      const cx = x + sx * (basinW / 2 - wallT / 2)
-      const cz = z + sz * (basinW / 2 - wallT / 2)
-      k.box(cx, GROUND_Y + 0.12, cz, 0.36, wallH + 0.06, 0.36, ENT_PAL_MARBLE)
-      k.cyl(cx, GROUND_Y + wallH + 0.18, cz, 0.11, 0.14, ENT_PAL_GOLD, 0.06)
+  const cornerW = 0.36
+  const span = basinW - wallT - cornerW
+  for (const s of [-1, 1]) {
+    const edge = s * (basinW - wallT) / 2
+    k.box(x, GROUND_Y + 0.12, z + edge, span, wallH - 0.12, wallT, ENT_PAL_MARBLE)
+    k.box(x + edge, GROUND_Y + 0.12, z, wallT, wallH - 0.12, span, ENT_PAL_MARBLE)
+    k.box(x, GROUND_Y + wallH, z + edge, span, 0.06, wallT + 0.06, ENT_PAL_GOLD)
+    k.box(x + edge, GROUND_Y + wallH, z, wallT + 0.06, 0.06, span, ENT_PAL_GOLD)
+    for (const t of [-1, 1]) {
+      const cz = z + t * (basinW - wallT) / 2
+      k.box(x + edge, GROUND_Y + 0.12, cz, cornerW, wallH + 0.06, cornerW, ENT_PAL_MARBLE)
+      k.cyl(x + edge, GROUND_Y + wallH + 0.18, cz, 0.11, 0.14, ENT_PAL_GOLD, 0.06)
     }
   }
   // Clear water surface & white spray ripples
@@ -1382,131 +1458,14 @@ function addPalaceFountain(k: Kit, x: number, z: number) {
   k.cyl(x, GROUND_Y + 1.44, z, 0.17, 0.16, GARDEN_WATER_FOAM, 0.04)
 }
 
-// Luxury French grey-stone curb + wrought-iron gilded spear fence (h = 0.95) & marble gate piers (h = 1.54).
-function addLuxuryIronFence(k: Kit, fx: number, fz: number, gateHalfW: number) {
-  const addSpan = (axis: 'x' | 'z', fixed: number, a: number, b: number) => {
-    const len = b - a
-    if (len <= 0.4) return
-    const mid = (a + b) / 2
-    // Grey stone plinth & light stone coping
-    if (axis === 'x') {
-      k.box(mid, GROUND_Y, fixed, len, 0.3, 0.32, ENT_LUX_STONE)
-      k.box(mid, GROUND_Y + 0.3, fixed, len + 0.04, 0.06, 0.36, GARDEN_MARBLE_WARM)
-      k.box(mid, GROUND_Y + 0.44, fixed, len, 0.05, 0.08, GARDEN_IRON)
-      k.box(mid, GROUND_Y + 0.8, fixed, len, 0.055, 0.08, GARDEN_IRON)
-    } else {
-      k.box(fixed, GROUND_Y, mid, 0.32, 0.3, len, ENT_LUX_STONE)
-      k.box(fixed, GROUND_Y + 0.3, mid, 0.36, 0.06, len + 0.04, GARDEN_MARBLE_WARM)
-      k.box(fixed, GROUND_Y + 0.44, mid, 0.08, 0.05, len, GARDEN_IRON)
-      k.box(fixed, GROUND_Y + 0.8, mid, 0.08, 0.055, len, GARDEN_IRON)
-    }
-    // Wrought-iron pickets with gilded spear finials (top = +0.95)
-    const pickets = Math.max(2, Math.round(len / 0.56))
-    for (let i = 1; i < pickets; i++) {
-      const u = a + (len * i) / pickets
-      const px = axis === 'x' ? u : fixed
-      const pz = axis === 'x' ? fixed : u
-      k.box(px, GROUND_Y + 0.36, pz, 0.065, 0.5, 0.065, GARDEN_IRON)
-      k.cyl(px, GROUND_Y + 0.86, pz, 0.045, 0.09, ENT_LUX_GOLD, 0.012)
-    }
-    // Periodic carved stone & marble piers
-    const piers = Math.max(1, Math.round(len / 5.4))
-    for (let i = 0; i <= piers; i++) {
-      const u = a + (len * i) / piers
-      const px = axis === 'x' ? u : fixed
-      const pz = axis === 'x' ? fixed : u
-      k.box(px, GROUND_Y, pz, 0.5, 0.34, 0.5, ENT_LUX_STONE)
-      k.box(px, GROUND_Y + 0.34, pz, 0.42, 0.62, 0.42, ENT_LUX_MARBLE)
-      k.box(px, GROUND_Y + 0.96, pz, 0.48, 0.07, 0.48, ENT_LUX_GOLD)
-      k.cyl(px, GROUND_Y + 1.03, pz, 0.13, 0.12, ENT_LUX_GOLD, 0.08)
-    }
-  }
-
-  addSpan('x', -fz, -fx, fx)
-  addSpan('z', -fx, -fz, fz)
-  addSpan('z', fx, -fz, fz)
-  addSpan('x', fz, -fx, -gateHalfW)
-  addSpan('x', fz, gateHalfW, fx)
-
-  // Pair of carved white-marble gold-finial gate piers framing the south avenue (h = 1.54 <= 1.65)
-  for (const s of [-1, 1]) {
-    const gx = s * gateHalfW
-    k.box(gx, GROUND_Y, fz, 0.84, 0.24, 0.84, ENT_LUX_STONE)
-    k.box(gx, GROUND_Y + 0.24, fz, 0.68, 0.94, 0.68, ENT_LUX_MARBLE)
-    k.box(gx, GROUND_Y + 0.32, fz, 0.72, 0.06, 0.72, ENT_LUX_GOLD)
-    k.box(gx, GROUND_Y + 1.1, fz, 0.74, 0.07, 0.74, ENT_LUX_GOLD)
-    k.box(gx, GROUND_Y + 1.18, fz, 0.8, 0.12, 0.8, ENT_LUX_MARBLE)
-    k.cyl(gx, GROUND_Y + 1.3, fz, 0.19, 0.24, ENT_LUX_GOLD, 0.08)
-  }
-}
-
-// Royal white-marble classical balustrade (h = 0.95) & verdigris-capped palace gate piers (h = 1.60).
-function addPalaceBalustrade(k: Kit, fx: number, fz: number, gateHalfW: number) {
-  const addSpan = (axis: 'x' | 'z', fixed: number, a: number, b: number) => {
-    const len = b - a
-    if (len <= 0.4) return
-    const mid = (a + b) / 2
-    if (axis === 'x') {
-      k.box(mid, GROUND_Y, fixed, len, 0.22, 0.34, ENT_PAL_MARBLE)
-      k.box(mid, GROUND_Y + 0.2, fixed, len, 0.04, 0.37, ENT_PAL_GOLD)
-      k.box(mid, GROUND_Y + 0.82, fixed, len, 0.095, 0.34, ENT_PAL_MARBLE)
-      k.box(mid, GROUND_Y + 0.915, fixed, len + 0.04, 0.04, 0.37, ENT_PAL_GOLD)
-    } else {
-      k.box(fixed, GROUND_Y, mid, 0.34, 0.22, len, ENT_PAL_MARBLE)
-      k.box(fixed, GROUND_Y + 0.2, mid, 0.37, 0.04, len, ENT_PAL_GOLD)
-      k.box(fixed, GROUND_Y + 0.82, mid, 0.34, 0.095, len, ENT_PAL_MARBLE)
-      k.box(fixed, GROUND_Y + 0.915, mid, 0.37, 0.04, len + 0.04, ENT_PAL_GOLD)
-    }
-    // Classical turned marble balusters
-    const balusters = Math.max(2, Math.round(len / 0.62))
-    for (let i = 1; i < balusters; i++) {
-      const u = a + (len * i) / balusters
-      const px = axis === 'x' ? u : fixed
-      const pz = axis === 'x' ? fixed : u
-      k.cyl(px, GROUND_Y + 0.24, pz, 0.085, 0.28, ENT_PAL_MARBLE, 0.115)
-      k.cyl(px, GROUND_Y + 0.52, pz, 0.115, 0.3, ENT_PAL_MARBLE, 0.08)
-    }
-    // Gilded marble corner & section piers (h = 1.18)
-    const piers = Math.max(1, Math.round(len / 6.0))
-    for (let i = 0; i <= piers; i++) {
-      const u = a + (len * i) / piers
-      const px = axis === 'x' ? u : fixed
-      const pz = axis === 'x' ? fixed : u
-      k.box(px, GROUND_Y, pz, 0.56, 0.26, 0.56, ENT_PAL_STONE)
-      k.box(px, GROUND_Y + 0.26, pz, 0.48, 0.72, 0.48, ENT_PAL_MARBLE)
-      k.box(px, GROUND_Y + 0.96, pz, 0.54, 0.08, 0.54, ENT_PAL_GOLD)
-      k.cyl(px, GROUND_Y + 1.04, pz, 0.14, 0.14, ENT_PAL_GOLD, 0.07)
-    }
-  }
-
-  addSpan('x', -fz, -fx, fx)
-  addSpan('z', -fx, -fz, fz)
-  addSpan('z', fx, -fz, fz)
-  addSpan('x', fz, -fx, -gateHalfW)
-  addSpan('x', fz, gateHalfW, fx)
-
-  // Pair of royal gilded marble gate piers crowned with verdigris copper cupolas (h = 1.60 <= 1.65)
-  for (const s of [-1, 1]) {
-    const gx = s * gateHalfW
-    k.box(gx, GROUND_Y, fz, 0.94, 0.24, 0.94, ENT_PAL_STONE)
-    k.box(gx, GROUND_Y + 0.24, fz, 0.78, 0.88, 0.78, ENT_PAL_MARBLE)
-    k.box(gx, GROUND_Y + 0.32, fz, 0.82, 0.06, 0.82, ENT_PAL_GOLD)
-    k.box(gx, GROUND_Y + 1.04, fz, 0.84, 0.08, 0.84, ENT_PAL_GOLD)
-    k.box(gx, GROUND_Y + 1.12, fz, 0.88, 0.1, 0.88, ENT_PAL_MARBLE)
-    k.cyl(gx, GROUND_Y + 1.22, fz, 0.34, 0.18, GARDEN_VERDIGRIS, 0.22)
-    k.cyl(gx, GROUND_Y + 1.4, fz, 0.22, 0.1, GARDEN_EMERALD, 0.08)
-    k.cyl(gx, GROUND_Y + 1.5, fz, 0.055, 0.1, ENT_PAL_GOLD, 0.012)
-  }
-}
 
 // Reuse harbor parkTree(k, kind), grounding its y = 0.4 base cleanly onto GROUND_Y (-0.34).
-function addParkTree(dest: Kit, kind: string, x: number, z: number, scale = 1, rotY = 0) {
+function addParkTree(dest: Kit, kind: 'cherry' | 'oak' | 'maple' | 'cypress', x: number, z: number, quarterTurns = 0) {
   const tmp = new Kit()
   parkTree(tmp, kind)
   const xform = new T.Matrix4()
-    .makeTranslation(x, GROUND_Y - 0.4 * scale, z)
-    .multiply(new T.Matrix4().makeRotationY(rotY))
-    .multiply(new T.Matrix4().makeScale(scale, scale, scale))
+    .makeRotationY(quarterTurns * Math.PI / 2)
+    .setPosition(x, GROUND_Y - 0.4, z)
   for (const [shape, parts] of tmp.parts) {
     let list = dest.parts.get(shape)
     if (!list) {
@@ -1516,6 +1475,110 @@ function addParkTree(dest: Kit, kind: string, x: number, z: number, scale = 1, r
     for (const part of parts) {
       list.push({ color: part.color, matrix: xform.clone().multiply(part.matrix) })
     }
+  }
+}
+
+// All anchors are in the lawn's world grid. Low beds flank the stone apron;
+// full-height trees begin beyond the fence and leave room for adjacent crowns.
+function addCourtyardGarden(greeneryKit: Kit, layout: HouseLayoutDef) {
+  const yard = courtyardLayout(layout)
+  const { width: W, depth: D } = layout
+  const { entryX, entryZ, frontX, frontZ, sideX, sideZ, backX, backZ } = yard
+  addCourtyardFence(greeneryKit, yard)
+
+  if (yard.kind === 'villa') {
+    for (const s of [-1, 1]) {
+      addCottageEntryPlanter(greeneryKit, s * entryX, entryZ, s > 0 ? 11 : 7)
+      addWoodFlowerBed(greeneryKit, s * frontX, frontZ, false, s > 0 ? 21 : 13)
+      bush(greeneryKit, s * yard.frontBushX, yard.frontBushZ, 2, 0.74, GROUND_Y)
+      flower(greeneryKit, s * 13, frontZ, s > 0 ? 4 : 3, 0.74, GROUND_Y)
+
+      addWoodFlowerBed(greeneryKit, s * sideX, -sideZ, true, s > 0 ? 35 : 29)
+      addWoodFlowerBed(greeneryKit, s * sideX, sideZ, true, s > 0 ? 43 : 39)
+      bush(greeneryKit, s * sideX, 0, 5, 0.74, GROUND_Y)
+      flower(greeneryKit, s * sideX, -9, 3, 0.74, GROUND_Y)
+      flower(greeneryKit, s * sideX, 9, 4, 0.74, GROUND_Y)
+      addWoodFlowerBed(greeneryKit, s * backX, backZ, false, s > 0 ? 59 : 51)
+      flower(greeneryKit, s * 10, backZ, s > 0 ? 3 : 4, 0.74, GROUND_Y)
+
+      addParkTree(greeneryKit, s > 0 ? 'oak' : 'cherry', s * (W + 10), -(D + 10), 1)
+      addParkTree(greeneryKit, s > 0 ? 'cherry' : 'oak', s * (W + 10), D + 10, 2)
+      addParkTree(greeneryKit, s > 0 ? 'cherry' : 'maple', s * 5, -(D + 11))
+      addParkTree(greeneryKit, s > 0 ? 'oak' : 'cherry', s * (W + 11), s, 3)
+      addParkTree(greeneryKit, s > 0 ? 'cherry' : 'maple', s * 10, D + 11, 1)
+      bush(greeneryKit, s * (W + 7.5), -(D + 9.5), 0, 0.78, GROUND_Y)
+      bush(greeneryKit, s * (W + 9.5), -(D + 4.5), 3, 0.78, GROUND_Y)
+      bush(greeneryKit, s * (W + 9.5), D + 4.5, 2, 0.78, GROUND_Y)
+      flower(greeneryKit, s * 4.5, D + 10, 1, 0.78, GROUND_Y)
+    }
+    bush(greeneryKit, 0, backZ, 5, 0.76, GROUND_Y)
+  } else if (yard.kind === 'villaLuxury') {
+    for (const s of [-1, 1]) {
+      addFormalUrnPlanter(greeneryKit, s * entryX, entryZ, false, s > 0 ? 17 : 9)
+      addBoxwoodParterre(
+        greeneryKit, s * frontX, frontZ, 8, 4, ENT_LUX_STONE, ENT_LUX_GOLD, GARDEN_LUX_ROSES,
+        s > 0 ? 47 : 31, s > 0 ? 'fountain' : 'topiary',
+      )
+      bush(greeneryKit, s * 16, D + 3.5, 1, 0.84, GROUND_Y)
+      flower(greeneryKit, s * 19, D + 5, 4, 0.76, GROUND_Y)
+
+      addBoxwoodParterre(greeneryKit, s * sideX, -sideZ, 3, 5, ENT_LUX_STONE, null, GARDEN_LUX_ROSES, s > 0 ? 63 : 53)
+      addBoxwoodParterre(greeneryKit, s * sideX, sideZ, 3, 5, ENT_LUX_STONE, null, GARDEN_LUX_ROSES, s > 0 ? 79 : 71)
+      bush(greeneryKit, s * yard.sideBushX, 0, 5, 0.82, GROUND_Y)
+      flower(greeneryKit, s * 17, -12, 3, 0.76, GROUND_Y)
+      flower(greeneryKit, s * 17, 12, 4, 0.76, GROUND_Y)
+      addBoxwoodParterre(greeneryKit, s * backX, backZ, 5, 3, ENT_LUX_STONE, null, GARDEN_LUX_ROSES, s > 0 ? 97 : 89)
+      bush(greeneryKit, s * yard.backBushX, backZ, 1, 0.84, GROUND_Y)
+      bush(greeneryKit, s * 16, backZ, 1, 0.84, GROUND_Y)
+
+      addParkTree(greeneryKit, 'maple', s * (W + 10), -(D + 10), s)
+      addParkTree(greeneryKit, 'cherry', s * (W + 10), D + 10, 2)
+      addParkTree(greeneryKit, 'cherry', s * 9, -(D + 11), s)
+      addParkTree(greeneryKit, 'oak', s * (W + 11), -5, 2)
+      addParkTree(greeneryKit, 'cherry', s * (W + 11), 5, -s)
+      addParkTree(greeneryKit, 'oak', s * 11, D + 11, s)
+      bush(greeneryKit, s * (W + 9.5), -(D + 5.5), 3, 0.8, GROUND_Y)
+      bush(greeneryKit, s * (W + 9.5), D + 5.5, 0, 0.8, GROUND_Y)
+      flower(greeneryKit, s * 4.5, D + 11, 1, 0.8, GROUND_Y)
+    }
+    addBoxwoodParterre(greeneryKit, 0, backZ, 6, 3, ENT_LUX_STONE, ENT_LUX_GOLD, GARDEN_LUX_ROSES, 103)
+    addParkTree(greeneryKit, 'oak', 0, -(D + 12), 1)
+  } else {
+    for (const s of [-1, 1]) {
+      addFormalUrnPlanter(greeneryKit, s * entryX, entryZ, true, s > 0 ? 29 : 19)
+      addPalaceFountain(greeneryKit, s * yard.fountainX, frontZ)
+      addBoxwoodParterre(greeneryKit, s * frontX, frontZ, 3, 3, ENT_PAL_MARBLE, ENT_PAL_GOLD, GARDEN_PAL_ROSES, s > 0 ? 41 : 37)
+      addBoxwoodParterre(greeneryKit, s * yard.outerX, frontZ, 4, 3, ENT_PAL_MARBLE, ENT_PAL_GOLD, GARDEN_PAL_ROSES, s > 0 ? 59 : 53)
+      bush(greeneryKit, s * 20, frontZ, 1, 0.88, GROUND_Y)
+      flower(greeneryKit, s * 23, D + 4, 3, 0.78, GROUND_Y)
+
+      addBoxwoodParterre(greeneryKit, s * sideX, -sideZ, 3, 4, ENT_PAL_MARBLE, ENT_PAL_GOLD, GARDEN_PAL_ROSES, s > 0 ? 73 : 67)
+      addBoxwoodParterre(greeneryKit, s * sideX, 0, 3, 4, ENT_PAL_MARBLE, ENT_PAL_GOLD, GARDEN_PAL_ROSES, s > 0 ? 83 : 79)
+      addBoxwoodParterre(greeneryKit, s * sideX, sideZ, 3, 4, ENT_PAL_MARBLE, ENT_PAL_GOLD, GARDEN_PAL_ROSES, s > 0 ? 97 : 89)
+      for (const t of [-1, 1]) {
+        bush(greeneryKit, s * yard.sideBushX, t * yard.sideBushZ, 1, 0.84, GROUND_Y)
+        bush(greeneryKit, s * yard.sideBushX, t * 14, 5, 0.82, GROUND_Y)
+      }
+      addBoxwoodParterre(greeneryKit, s * backX, backZ, 5, 3, ENT_PAL_MARBLE, ENT_PAL_GOLD, GARDEN_PAL_ROSES, s > 0 ? 113 : 107)
+      addBoxwoodParterre(greeneryKit, s * yard.backOuterX, backZ, 5, 3, ENT_PAL_MARBLE, ENT_PAL_GOLD, GARDEN_PAL_ROSES, s > 0 ? 131 : 127)
+      bush(greeneryKit, s * yard.backBushX, backZ, 1, 0.88, GROUND_Y)
+      bush(greeneryKit, s * yard.backOuterBushX, backZ, 2, 0.82, GROUND_Y)
+
+      // The three cypress roots have integral offsets from the half-stud anchor.
+      for (const x of [8.5, 16.5]) addParkTree(greeneryKit, 'cypress', s * x, D + 10.5)
+      for (const x of [4.5, 13.5]) addParkTree(greeneryKit, 'cypress', s * x, -(D + 10.5), 2)
+      for (const z of [-10.5, 0.5, 10.5]) addParkTree(greeneryKit, 'cypress', s * (W + 10.5), z, s)
+      addParkTree(greeneryKit, 'cherry', s * (W + 10), -(D + 10), s)
+      addParkTree(greeneryKit, 'maple', s * (W + 10), D + 10, -s)
+      addParkTree(greeneryKit, 'oak', s * 13, -(D + 19), s)
+      addParkTree(greeneryKit, 'cherry', s * (W + 19), -5, s)
+      addParkTree(greeneryKit, 'oak', s * (W + 19), 5, -s)
+      bush(greeneryKit, s * 12.5, D + 10.5, 2, 0.84, GROUND_Y)
+      bush(greeneryKit, s * 9.5, -(D + 10.5), 0, 0.84, GROUND_Y)
+      flower(greeneryKit, s * 4, D + 11, 3, 0.82, GROUND_Y)
+    }
+    addBoxwoodParterre(greeneryKit, 0, backZ, 6, 3, ENT_PAL_MARBLE, ENT_PAL_GOLD, GARDEN_PAL_ROSES, 101)
+    addParkTree(greeneryKit, 'maple', 0, -(D + 19), 1)
   }
 }
 
@@ -1723,173 +1786,9 @@ function buildSurroundings(
   applyInstancedMaterial(walkwayGroup, outdoorPropMaterial)
   surroundingsGroup.add(walkwayGroup)
 
-  // 3. Bespoke symmetrical courtyard landscaping & outer park trees (all batched into greeneryKit).
-  // Strict anti-occlusion clearance for 4-way 90° rotation:
-  // - Near/mid courtyard (<= 6.0 from walls): low fences, parterres, planters & fountains strictly <= 1.65 high
-  // - Outer perimeter (>= 8.5 from walls): full harbor park trees + companion shrubs
+  // 3. One static batch for the courtyard and its surrounding trees.
   const greeneryKit = new Kit()
-
-  if (layout.kind === 'villa') {
-    // Cottage white-post & timber fence enclosing the garden (5.2 units from walls, open at south path)
-    const fx = W + 5.2
-    const fz = D + 5.2
-    addCottageFence(greeneryKit, fx, fz, 2.38)
-
-    // Entry flanking cream-stone timber planters & low blossoms
-    for (const s of [-1, 1]) {
-      addCottageEntryPlanter(greeneryKit, entCenterX + s * 3.15, D + 1.55, s > 0 ? 11 : 7)
-      flower(greeneryKit, entCenterX + s * 4.65, D + 2.45, 0, 0.72, GROUND_Y)
-      // Front yard symmetrical wooden flowerbeds, rounded shrubs & blooms
-      addWoodFlowerBed(greeneryKit, s * 6.8, D + 3.25, false, s > 0 ? 21 : 13)
-      bush(greeneryKit, s * 10.7, D + 3.2, 2, 0.74, GROUND_Y)
-      flower(greeneryKit, s * 13.0, D + 3.35, s > 0 ? 1 : 3, 0.74, GROUND_Y)
-      flower(greeneryKit, entCenterX + s * 3.65, D + 3.5, s > 0 ? 4 : 2, 0.72, GROUND_Y)
-      // West & East symmetrical garden beds & shrubs
-      addWoodFlowerBed(greeneryKit, s * (W + 2.9), -4.2, true, s > 0 ? 35 : 29)
-      addWoodFlowerBed(greeneryKit, s * (W + 2.9), 4.2, true, s > 0 ? 43 : 39)
-      bush(greeneryKit, s * (W + 2.9), 0, 5, 0.74, GROUND_Y)
-      flower(greeneryKit, s * (W + 2.9), -8.4, 3, 0.74, GROUND_Y)
-      flower(greeneryKit, s * (W + 2.9), 8.4, 1, 0.74, GROUND_Y)
-      // North rear garden symmetrical flowerbeds & blooms
-      addWoodFlowerBed(greeneryKit, s * 5.6, -(D + 2.9), false, s > 0 ? 59 : 51)
-      flower(greeneryKit, s * 10.2, -(D + 2.9), s > 0 ? 2 : 4, 0.74, GROUND_Y)
-    }
-    bush(greeneryKit, 0, -(D + 2.9), 2, 0.76, GROUND_Y)
-
-    // Outer countryside trees (>= 8.5 units from walls) + companion shrubs
-    addParkTree(greeneryKit, 'cherry', -(W + 8.8), -(D + 8.4), 0.94, 0.4)
-    addParkTree(greeneryKit, 'oak', W + 8.8, -(D + 8.4), 0.94, 1.5)
-    addParkTree(greeneryKit, 'oak', -(W + 8.8), D + 8.6, 0.92, 2.3)
-    addParkTree(greeneryKit, 'cherry', W + 8.8, D + 8.6, 0.92, 3.7)
-    addParkTree(greeneryKit, 'maple', -4.8, -(D + 9.8), 0.9, 0.9)
-    addParkTree(greeneryKit, 'cherry', 4.8, -(D + 9.8), 0.9, 2.8)
-    addParkTree(greeneryKit, 'cherry', -(W + 9.8), -1.2, 0.88, 5.0)
-    addParkTree(greeneryKit, 'oak', W + 9.8, 1.2, 0.9, 2.1)
-    addParkTree(greeneryKit, 'maple', -8.4, D + 9.8, 0.9, 1.4)
-    addParkTree(greeneryKit, 'cherry', 8.4, D + 9.8, 0.9, 4.3)
-
-    for (const s of [-1, 1]) {
-      bush(greeneryKit, s * (W + 7.2), -(D + 9.6), 0, 0.78, GROUND_Y)
-      bush(greeneryKit, s * (W + 9.6), -(D + 4.4), 3, 0.78, GROUND_Y)
-      bush(greeneryKit, s * (W + 9.6), D + 4.4, 2, 0.78, GROUND_Y)
-      flower(greeneryKit, entCenterX + s * 3.8, D + 8.6, s > 0 ? 1 : 3, 0.78, GROUND_Y)
-    }
-  } else if (layout.kind === 'villaLuxury') {
-    // French stone-base wrought-iron fence with gilded spears & marble gate piers (5.6 units from walls)
-    const fx = W + 5.6
-    const fz = D + 5.6
-    addLuxuryIronFence(greeneryKit, fx, fz, 2.72)
-
-    // Flanking marble urns beside the entrance steps
-    for (const s of [-1, 1]) {
-      addFormalUrnPlanter(greeneryKit, entCenterX + s * 3.45, D + 1.55, false, s > 0 ? 17 : 9)
-    }
-
-    // South formal front garden: symmetric Boxwood Parterres — west spiral topiary urn, east marble fountain
-    addBoxwoodParterre(greeneryKit, -8.8, D + 3.25, 8.4, 3.2, ENT_LUX_STONE, ENT_LUX_GOLD, GARDEN_LUX_ROSES, 1.35, 31)
-    addSpiralTopiaryUrn(greeneryKit, -8.8, D + 3.25)
-
-    addBoxwoodParterre(greeneryKit, 8.8, D + 3.25, 8.4, 3.2, ENT_LUX_STONE, ENT_LUX_GOLD, GARDEN_LUX_ROSES, 1.85, 47)
-    addFrenchFountain(greeneryKit, 8.8, D + 3.25)
-
-    for (const s of [-1, 1]) {
-      bush(greeneryKit, s * 15.8, D + 3.25, 1, 0.84, GROUND_Y)
-      flower(greeneryKit, s * 17.5, D + 1.5, 1, 0.76, GROUND_Y)
-      // West & East formal side rose beds & clipped shrubs
-      addBoxwoodParterre(greeneryKit, s * (W + 3.1), -6.2, 2.6, 5.2, ENT_LUX_STONE, null, GARDEN_LUX_ROSES, 0, s > 0 ? 63 : 53)
-      addBoxwoodParterre(greeneryKit, s * (W + 3.1), 6.2, 2.6, 5.2, ENT_LUX_STONE, null, GARDEN_LUX_ROSES, 0, s > 0 ? 79 : 71)
-      bush(greeneryKit, s * (W + 3.1), 0, 5, 0.82, GROUND_Y)
-      flower(greeneryKit, s * (W + 3.1), -11.2, 3, 0.76, GROUND_Y)
-      flower(greeneryKit, s * (W + 3.1), 11.2, 1, 0.76, GROUND_Y)
-      // North formal rose beds & clipped boxwood hedges
-      addBoxwoodParterre(greeneryKit, s * 9.6, -(D + 3.1), 5.0, 2.6, ENT_LUX_STONE, null, GARDEN_LUX_ROSES, 0, s > 0 ? 97 : 89)
-      bush(greeneryKit, s * 4.8, -(D + 3.1), 1, 0.84, GROUND_Y)
-      bush(greeneryKit, s * 14.8, -(D + 3.1), 1, 0.84, GROUND_Y)
-    }
-    addBoxwoodParterre(greeneryKit, 0, -(D + 3.1), 5.2, 2.6, ENT_LUX_STONE, ENT_LUX_GOLD, GARDEN_LUX_ROSES, 0, 103)
-
-    // Outer symmetrical French park trees (>= 9.0 units from walls)
-    addParkTree(greeneryKit, 'maple', -(W + 9.2), -(D + 9.2), 0.96, 0.5)
-    addParkTree(greeneryKit, 'maple', W + 9.2, -(D + 9.2), 0.96, 2.0)
-    addParkTree(greeneryKit, 'cherry', -(W + 9.2), D + 9.2, 0.94, 2.9)
-    addParkTree(greeneryKit, 'cherry', W + 9.2, D + 9.2, 0.94, 4.2)
-    addParkTree(greeneryKit, 'cherry', -8.6, -(D + 10.2), 0.92, 0.9)
-    addParkTree(greeneryKit, 'oak', 0, -(D + 10.8), 0.95, 1.8)
-    addParkTree(greeneryKit, 'cherry', 8.6, -(D + 10.2), 0.92, 3.1)
-    addParkTree(greeneryKit, 'oak', -(W + 10.0), -5.4, 0.92, 1.1)
-    addParkTree(greeneryKit, 'cherry', -(W + 10.0), 5.4, 0.92, 3.6)
-    addParkTree(greeneryKit, 'oak', W + 10.0, -5.4, 0.92, 2.4)
-    addParkTree(greeneryKit, 'cherry', W + 10.0, 5.4, 0.92, 4.8)
-    addParkTree(greeneryKit, 'oak', -11.4, D + 10.0, 0.94, 1.5)
-    addParkTree(greeneryKit, 'oak', 11.4, D + 10.0, 0.94, 3.9)
-
-    for (const s of [-1, 1]) {
-      bush(greeneryKit, s * (W + 8.6), -(D + 5.2), 3, 0.8, GROUND_Y)
-      bush(greeneryKit, s * (W + 8.6), D + 5.2, 0, 0.8, GROUND_Y)
-      flower(greeneryKit, entCenterX + s * 4.4, D + 9.0, s > 0 ? 1 : 3, 0.8, GROUND_Y)
-    }
-  } else {
-    // 'villaPalace' — Grand mirror-symmetrical royal estate with marble balustrade & twin palace fountains
-    const fx = W + 6.0
-    const fz = D + 6.0
-    addPalaceBalustrade(greeneryKit, fx, fz, 3.0)
-
-    // Flanking royal marble urns beside entrance steps
-    for (const s of [-1, 1]) {
-      addFormalUrnPlanter(greeneryKit, entCenterX + s * 3.55, D + 1.35, true, s > 0 ? 29 : 19)
-      // Strictly mirror-symmetric front courtyard wings: twin royal tiered fountains + gilded rose parterres
-      addPalaceFountain(greeneryKit, s * 10.6, D + 3.4)
-      addBoxwoodParterre(greeneryKit, s * 6.0, D + 3.4, 3.6, 2.9, ENT_PAL_MARBLE, ENT_PAL_GOLD, GARDEN_PAL_ROSES, 0, s > 0 ? 41 : 37)
-      addBoxwoodParterre(greeneryKit, s * 15.2, D + 3.4, 3.6, 2.9, ENT_PAL_MARBLE, ENT_PAL_GOLD, GARDEN_PAL_ROSES, 0, s > 0 ? 59 : 53)
-      bush(greeneryKit, s * 19.6, D + 3.4, 1, 0.88, GROUND_Y)
-      flower(greeneryKit, s * 21.4, D + 1.6, 1, 0.78, GROUND_Y)
-      // West & East formal palace parterres & clipped hedges
-      addBoxwoodParterre(greeneryKit, s * (W + 3.3), -8.6, 2.8, 4.8, ENT_PAL_MARBLE, ENT_PAL_GOLD, GARDEN_PAL_ROSES, 0, s > 0 ? 73 : 67)
-      addBoxwoodParterre(greeneryKit, s * (W + 3.3), 0, 2.8, 4.8, ENT_PAL_MARBLE, ENT_PAL_GOLD, GARDEN_PAL_ROSES, 0, s > 0 ? 83 : 79)
-      addBoxwoodParterre(greeneryKit, s * (W + 3.3), 8.6, 2.8, 4.8, ENT_PAL_MARBLE, ENT_PAL_GOLD, GARDEN_PAL_ROSES, 0, s > 0 ? 97 : 89)
-      bush(greeneryKit, s * (W + 3.3), -4.3, 1, 0.84, GROUND_Y)
-      bush(greeneryKit, s * (W + 3.3), 4.3, 1, 0.84, GROUND_Y)
-      bush(greeneryKit, s * (W + 3.3), -13.2, 5, 0.82, GROUND_Y)
-      bush(greeneryKit, s * (W + 3.3), 13.2, 5, 0.82, GROUND_Y)
-      // North royal rear garden gilded rose parterres & hedges
-      addBoxwoodParterre(greeneryKit, s * 9.6, -(D + 3.3), 5.2, 2.8, ENT_PAL_MARBLE, ENT_PAL_GOLD, GARDEN_PAL_ROSES, 0, s > 0 ? 113 : 107)
-      addBoxwoodParterre(greeneryKit, s * 17.2, -(D + 3.3), 4.4, 2.8, ENT_PAL_MARBLE, ENT_PAL_GOLD, GARDEN_PAL_ROSES, 0, s > 0 ? 131 : 127)
-      bush(greeneryKit, s * 5.2, -(D + 3.3), 1, 0.88, GROUND_Y)
-      bush(greeneryKit, s * 13.6, -(D + 3.3), 1, 0.88, GROUND_Y)
-    }
-    addBoxwoodParterre(greeneryKit, 0, -(D + 3.3), 6.2, 2.8, ENT_PAL_MARBLE, ENT_PAL_GOLD, GARDEN_PAL_ROSES, 0, 101)
-
-    // Outer perimeter strictly symmetrical royal cypress colonnade (>= 9.4 units from walls)
-    for (const s of [-1, 1]) {
-      addParkTree(greeneryKit, 'cypress', s * 7.4, D + 9.4, 0.94, s > 0 ? 0.4 : 1.9)
-      addParkTree(greeneryKit, 'cypress', s * 15.8, D + 9.4, 0.94, s > 0 ? 1.2 : 2.7)
-      addParkTree(greeneryKit, 'cypress', s * 8.6, -(D + 9.6), 0.95, s > 0 ? 0.6 : 2.1)
-      addParkTree(greeneryKit, 'cypress', s * 16.8, -(D + 9.6), 0.95, s > 0 ? 1.6 : 3.2)
-      addParkTree(greeneryKit, 'cypress', s * (W + 9.6), -10.4, 0.95, s > 0 ? 0.8 : 2.4)
-      addParkTree(greeneryKit, 'cypress', s * (W + 9.6), 0, 0.96, s > 0 ? 1.5 : 3.1)
-      addParkTree(greeneryKit, 'cypress', s * (W + 9.6), 10.4, 0.95, s > 0 ? 2.2 : 3.8)
-    }
-    addParkTree(greeneryKit, 'cypress', 0, -(D + 9.6), 0.96, 1.1)
-
-    // Outer framing grove (cherries, oaks, maples symmetrically framing corners & rear park)
-    addParkTree(greeneryKit, 'cherry', -(W + 9.8), -(D + 9.8), 1.0, 0.3)
-    addParkTree(greeneryKit, 'cherry', W + 9.8, -(D + 9.8), 1.0, 2.4)
-    addParkTree(greeneryKit, 'maple', -(W + 9.8), D + 9.6, 0.96, 1.5)
-    addParkTree(greeneryKit, 'maple', W + 9.8, D + 9.6, 0.96, 3.6)
-    addParkTree(greeneryKit, 'oak', -12.6, -(D + 12.6), 1.0, 0.7)
-    addParkTree(greeneryKit, 'maple', 0, -(D + 13.0), 1.0, 2.0)
-    addParkTree(greeneryKit, 'oak', 12.6, -(D + 12.6), 1.0, 3.3)
-    addParkTree(greeneryKit, 'cherry', -(W + 12.2), -5.2, 0.96, 1.1)
-    addParkTree(greeneryKit, 'oak', -(W + 12.2), 5.2, 0.98, 2.8)
-    addParkTree(greeneryKit, 'cherry', W + 12.2, -5.2, 0.96, 3.9)
-    addParkTree(greeneryKit, 'oak', W + 12.2, 5.2, 0.98, 5.1)
-
-    for (const s of [-1, 1]) {
-      bush(greeneryKit, s * 11.6, D + 9.6, 2, 0.84, GROUND_Y)
-      bush(greeneryKit, s * 12.6, -(D + 9.8), 0, 0.84, GROUND_Y)
-      flower(greeneryKit, entCenterX + s * 4.8, D + 9.2, s > 0 ? 1 : 3, 0.82, GROUND_Y)
-    }
-  }
+  addCourtyardGarden(greeneryKit, layout)
 
   const greeneryGroup = greeneryKit.build(true)
   greeneryGroup.name = 'house-outdoor-greenery'
