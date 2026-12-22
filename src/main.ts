@@ -75,6 +75,7 @@ let frontAnchor;
 let nextDisplayAt = 0;
 let visible = !document.hidden;
 let visibleSince = visible ? performance.now() : Infinity;
+let visibilityRevision = 0;
 let offlineDialogId;
 let currentPage = '庄园';
 let pendingMerchantReleases = 0;
@@ -960,15 +961,28 @@ async function resumeOffline(anchor, now) {
     if (error.code === 'revision-conflict') staleSave();
     else {
       const failure = { busy: true, title: t('boot.status.offlineSaveFailed'), retry: () =>
-        enqueueCurrent(() => status === failure && resumeOffline(anchor, now)) };
+        enqueueResume(anchor, now, failure) };
       status = failure;
       paint();
     }
   }
 }
 
+function enqueueResume(anchor, now, failure?) {
+  const revision = visibilityRevision;
+  // Only gate the scene, never skip a queued settlement on a rapid hide/show.
+  // A replaced world may skip this work via enqueueCurrent, but still needs its scene back.
+  return enqueueCurrent(() => {
+    if (!failure || status === failure) return resumeOffline(anchor, now);
+  }).then(() => {
+    if (visible && revision === visibilityRevision && !status?.busy) view.resumeScene();
+  });
+}
+
 document.addEventListener('visibilitychange', () => {
   const becameVisible = !document.hidden;
+  if (becameVisible === visible) return;
+  visibilityRevision += 1;
   const anchor = performance.now();
   visible = becameVisible;
   visibleSince = visible ? anchor : Infinity;
@@ -976,7 +990,8 @@ document.addEventListener('visibilitychange', () => {
   view.pauseProgress();
   audio.setVisible(visible);
   const now = Date.now();
-  enqueueCurrent(() => becameVisible ? resumeOffline(anchor, now) : saveForeground(anchor, now, false));
+  if (becameVisible) enqueueResume(anchor, now);
+  else enqueueCurrent(() => saveForeground(anchor, now, false));
 });
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {

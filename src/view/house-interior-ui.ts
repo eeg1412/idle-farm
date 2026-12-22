@@ -45,6 +45,7 @@ import {
 } from '../harbor/interior/scene.ts';
 import {
   furnitureCards,
+  releaseIdleSurfacePreviews,
   surfaceCard,
   type FurnitureCardsHandle,
 } from '../harbor/interior/furniture.ts';
@@ -95,6 +96,7 @@ export type HouseInteriorController = {
   drawDecorateDialog(dlg: any): void;
   onDialogStateChange(): void;
   onIconsLoaded?: () => void;
+  releaseBackgroundResources(): void;
   dispose(): void;
 };
 
@@ -736,6 +738,11 @@ function isEditableKeyboardTarget(target: EventTarget | null): boolean {
 let sharedCardsHost: SharedThreeHost | null = null;
 let sharedCards: FurnitureCardsHandle | null = null;
 let sharedCardsUnsub: (() => void) | null = null;
+
+export function releaseIdleHousePreviews(): void {
+  sharedCards?.releaseBackgroundResources();
+  releaseIdleSurfacePreviews();
+}
 
 function obtainFurnitureCards(host: SharedThreeHost): FurnitureCardsHandle {
   if (sharedCards && sharedCardsHost === host) {
@@ -2970,6 +2977,7 @@ export function mountHouseInterior(
     drawDecorateDialog,
     onDialogStateChange,
     onIconsLoaded,
+    releaseBackgroundResources: () => scene.releaseBackgroundResources(),
     dispose,
   };
 }

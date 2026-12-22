@@ -12,7 +12,7 @@ type Card = {kind:string,choice:DecorationChoice,users:number,waiting:Receive[],
 // The map may replace its renderer, so read the current one for every card.
 export function decorationCards(currentRenderer:()=>T.WebGLRenderer) {
   const width=192,height=160
-  const target=new T.WebGLRenderTarget(width,height,{colorSpace:T.SRGBColorSpace})
+  let previewTarget:T.WebGLRenderTarget|undefined
   const pixels=new Uint8Array(width*height*4)
   const stage=new T.Scene()
   const key=new T.DirectionalLight(0xfff2d7,2.5)
@@ -29,6 +29,7 @@ export function decorationCards(currentRenderer:()=>T.WebGLRenderer) {
   let scheduled=false
 
   function render({kind,choice}:Card,renderer:T.WebGLRenderer) {
+    const target=previewTarget??=new T.WebGLRenderTarget(width,height,{colorSpace:T.SRGBColorSpace})
     const model=decorationModel(kind,0,choice,'card')
     const gl=renderer.getContext() as WebGL2RenderingContext
     const previous=renderer.getRenderTarget(),clear=renderer.getClearColor(new T.Color())
@@ -115,6 +116,7 @@ export function decorationCards(currentRenderer:()=>T.WebGLRenderer) {
     // Keep the id queued and the single pixel buffer reserved through the fence.
     // Other mounts of the same card join the existing waiters.
     try {
+      if(globalThis.document?.hidden)return
       const id=pending.values().next().value
       if(id)await publish(id,cache.get(id)!)
     } finally {
@@ -127,16 +129,16 @@ export function decorationCards(currentRenderer:()=>T.WebGLRenderer) {
   }
   // Generated CanvasSources do not participate in the UI texture GC. Keep
   // up to 40 cards in LRU order, protecting mounted and sliding-out layers.
-  function trim(){
-    if(cache.size<=40)return
+  function trim(limit=40){
+    if(cache.size<=limit)return
     for(const [id,card] of cache){
       if(card.users)continue
       cache.delete(id)
       card.texture?.destroy(true)
-      if(cache.size<=40)break
+      if(cache.size<=limit)break
     }
   }
-  return (kind:string,receive:Receive,{variety,stage}:DecorationChoice={})=>{
+  function mount(kind:string,receive:Receive,{variety,stage}:DecorationChoice={}){
     const id=[kind,variety,stage].join('/')
     const card:Card=cache.get(id)??{kind,choice:{variety,stage},users:0,waiting:[]}
     cache.delete(id)
@@ -168,4 +170,12 @@ export function decorationCards(currentRenderer:()=>T.WebGLRenderer) {
       trim()
     }
   }
+  function releaseBackgroundResources(){
+    trim(0)
+    // scheduled stays true through the asynchronous readback, even after unmount.
+    if(!previewTarget||scheduled||currentRenderer().getContext().isContextLost())return
+    previewTarget.dispose()
+    previewTarget=undefined
+  }
+  return Object.assign(mount,{releaseBackgroundResources})
 }

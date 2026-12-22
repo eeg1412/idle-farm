@@ -43,7 +43,7 @@ export function harborFactory(host:SharedThreeHost=getSharedThreeHost()){
  let preview:ReturnType<typeof decorationCards>
  let committing:object|null=null
  let inInterior=false
- return function mount(parent:Container,opts:any){
+ function mount(parent:Container,opts:any){
   const {width:W,height:H,markDirty,getWorld,blocked}=opts
   if(!scene)scene=new Harbor(host)
   preview??=decorationCards(()=>host.renderer)
@@ -599,4 +599,11 @@ export function harborFactory(host:SharedThreeHost=getSharedThreeHost()){
    }
   }
  }
+ // The factory retains both caches across UI unmounts. Never create either to trim it.
+ return Object.assign(mount,{
+  releaseBackgroundResources(deep:boolean,mapActive:boolean):void{
+   preview?.releaseBackgroundResources()
+   if(deep||!mapActive)scene?.releaseBackgroundResources()
+  }
+ })
 }

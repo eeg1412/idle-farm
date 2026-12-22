@@ -153,6 +153,7 @@ export class Harbor {
  flag=true
  contextLost=false
  private suspendedForInterior=false
+ private viewTargetsReleased=false
  private pendingRendererSync=false
  private pendingContextRestore=false
  private frameProbe:ReturnType<typeof harborFrameProbe>
@@ -402,10 +403,22 @@ export class Harbor {
  suspendForInterior(){
   this.suspendedForInterior=true
   this.stopPlacementFocus()
+  this.releaseViewTargets()
+  this.flag=false
+ }
+ private releaseViewTargets(){
+  if(this.viewTargetsReleased)return
   this.backdrop.releaseTransientTargets()
   const sh=this.light.shadow
   sh.map?.dispose();sh.map=null
-  this.flag=false
+  this.viewTargetsReleased=true
+ }
+ releaseBackgroundResources(){
+  if(this.suspendedForInterior||this.viewTargetsReleased||this.contextLost||this.host.contextLost||
+    this.renderer.getContext().isContextLost())return
+  // Keep the camera and placement intact. prepare() rebakes at the current quality.
+  this.releaseViewTargets()
+  this.flag=true
  }
  resumeFromInterior(){
   this.suspendedForInterior=false
@@ -816,6 +829,7 @@ export class Harbor {
   if(this.suspendedForInterior)return false
   this.host.syncGraphicsIfNeeded()
   if(this.contextLost||(!force&&!this.flag&&now<this.needed-frameSlack))return false
+  this.viewTargetsReleased=false
   if(this.graphicsPending)this.applyGraphics()
   this.frameProbe.begin(now)
   const elapsed=now-this.lastFrame

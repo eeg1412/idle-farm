@@ -1869,6 +1869,14 @@ export class HouseInteriorScene {
     return true
   }
 
+  releaseBackgroundResources(): void {
+    if (this.disposed || this.contextLost || this.host?.contextLost || this.renderer.getContext().isContextLost()) return
+    if (!this.sunLight.shadow.map && !this.spotShadowPool.some(spot => spot.shadow.map)) return
+    this.disposeShadowMaps()
+    this.shadowDirty = true
+    this.dirty = true
+  }
+
   dispose(): void {
     if (this.disposed) return
     this.disposed = true

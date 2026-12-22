@@ -613,6 +613,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   let pendingPlacement;
   let retainedEstate;
   let activeHouse: { instanceId: number; kind: string; layer: Container; controller: HouseInteriorController } | undefined;
+  let releaseIdleHousePreviews: (() => void) | undefined;
+  let sceneResumePending = false;
+  const sceneReady = () => !document.hidden && !sceneResumePending;
   let houseOpenRequest = 0;
   let houseOpeningTarget: number | undefined;
   let pendingHouseRoute: number | undefined;
@@ -5627,7 +5630,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       // This layout's page or dialog was replaced and its rebuild is pending (a press defers it): keep
       // the previews as they are. The next build keeps them in a closing drawer or releases them.
       if (state !== (viewport.page ? locals[current] : modal)) return;
-      const shown = estateMap && world && !status?.busy && !document.hidden && openingScreen.complete &&
+      const shown = estateMap && world && !status?.busy && sceneReady() && openingScreen.complete &&
         !offlineOpening && !harborOpening && state.tab === tab;
       const cover = viewport.page && dialogDrawer?.settled && modalCover;
       for (const slot of viewport.lines) {
@@ -7280,7 +7283,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     houseOpeningTarget = ornament.instanceId;
     let mountHouseInterior;
     try {
-      ({ mountHouseInterior } = await import('./house-interior-ui.ts'));
+      ({ mountHouseInterior, releaseIdleHousePreviews } = await import('./house-interior-ui.ts'));
     } catch {
       if (request === houseOpenRequest) {
         houseOpeningTarget = undefined;
@@ -7580,10 +7583,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       map.launch(kind,index,plot,cost);
     }
     // Configure time-dependent poses before the first composite after remounting.
-    const active = !document.hidden;
     const now = performance.now();
-    if (resuming) map.update(now, active && openingScreen.complete && !offlineOpening && !harborOpening, active);
-    else map.prepareBuildings(now, active);
+    if (resuming) {
+      // Even an inactive update can draw the very first map frame.
+      if (sceneReady()) map.update(now, openingScreen.complete && !offlineOpening && !harborOpening, true);
+    } else map.prepareBuildings(now, sceneReady());
   }
 
   function changeScroll(value, active = true) {
@@ -8738,15 +8742,31 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       }
     } catch (error) { toast(error?.userMessage || t('hud.import.unreadableFile')); }
   });
+  if (document.hidden) app.stop?.();
   document.addEventListener?.('visibilitychange', () => {
     markDirty();
     rewardNotice.pause();
     pauseManagerSpeech();
+    onboardingMount?.pause();
     syncLinePreviews();
     // Browsers may suspend the ticker while hidden, so reset at the visibility
     // event as well as inactive ticks instead of counting any background gap.
     estateMap?.pauseAnimations();
     estateWeatherSession.pause();
+    if (document.hidden) {
+      app.stop?.();
+      harborMountFn?.releaseBackgroundResources?.(false, Boolean(estateMap && !activeHouse));
+      releaseIdleHousePreviews?.();
+      app.renderer?.releaseIdleTextures?.();
+    } else app.start?.();
+  });
+  document.addEventListener?.('freeze', () => {
+    if (!document.hidden) return;
+    // A browser resume can leave the document hidden. Only the next visible
+    // settlement may let the current scene rebuild its render targets.
+    sceneResumePending = true;
+    harborMountFn?.releaseBackgroundResources?.(true, Boolean(estateMap && !activeHouse));
+    activeHouse?.controller.releaseBackgroundResources();
   });
   // Input, focus, viewport and context events may change what is shown (hover, gestures in the
   // research tree, sliders, text entry); each marks the next frame dirty.
@@ -8771,6 +8791,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // The gl-ui EventSystem tracks drags that leave the canvas through document-level pointer moves.
   document.addEventListener?.('pointermove', markDirty, { passive: true, capture: true });
   app.ticker.add(() => {
+    if (document.hidden) return;
     if (notices || floating) drawFeedback();
     const now = performance.now();
     if (!openingScreen.complete) {
@@ -8907,18 +8928,12 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         if (next <= 0 || next >= scrollTarget.max || Math.abs(coast.velocity) < 0.03) coast = null;
       }
     }
-    if (activeHouse) {
-      if (activeHouse.controller.update(now, !document.hidden && !status?.busy && !offlineOpening && !harborOpening)) {
-        markDirty();
-      }
-    } else if (estateMap) {
-      // Map effects and interactions stay independent of the scene's live render flag. The map
-      // keeps running behind open pages and dialogs.
-      const mapActive = !document.hidden;
-      const atmosphereActive = mapActive && gameShown && !status?.busy;
-      const previewActive = liveLinePreviews.size > 0 && gameShown && !document.hidden && !status?.busy;
-      if (estateMap.update(now, atmosphereActive, mapActive || previewActive)) {
-        markDirty();
+    if (sceneReady()) {
+      if (activeHouse) {
+        if (activeHouse.controller.update(now, !status?.busy && !offlineOpening && !harborOpening)) markDirty();
+      } else if (estateMap) {
+        // Keep the map running behind open pages and dialogs.
+        if (estateMap.update(now, gameShown && !status?.busy, true)) markDirty();
       }
     }
     if (coast) markDirty();
@@ -8931,6 +8946,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   if (typeof app.render === 'function' && typeof app.ticker.remove === 'function') {
     app.ticker.remove(app.render, app);
     app.ticker.add(() => {
+      if (document.hidden) return;
       const now = performance.now();
       if (!frameDirty && now - lastRenderAt < idleRenderMs) return;
       frameDirty = false;
@@ -9087,6 +9103,12 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     merchantBatchChanged, hasMerchantRefreshNotice,
     beginOfflineOpening, cancelOfflineOpening,
     get loading() { return openingBlocked(); },
+    resumeScene() {
+      if (!sceneResumePending || document.hidden) return;
+      sceneResumePending = false;
+      syncLinePreviews();
+      markDirty();
+    },
     pauseProgress() {
       // Visibility changes: whatever finishes while hidden or catching up is not replayed.
       yieldBase = false;

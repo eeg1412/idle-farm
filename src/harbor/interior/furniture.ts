@@ -146,6 +146,7 @@ type Receive = (texture: Texture) => void
 type CardEntry = { id: string; users: number; waiting: Receive[]; texture?: Texture }
 
 export type FurnitureCardsHandle = ((id: string, receive: Receive) => () => void) & {
+  releaseBackgroundResources(): void
   /** Cancel pending queue, destroy all cached card textures, and release the offscreen WebGLRenderTarget. */
   reset(): void
   /** Permanently release all resources and ignore further requests. */
@@ -309,6 +310,7 @@ export function furnitureCards(
   async function next(gen: number) {
     if (disposed || gen !== generation) return
     try {
+      if (globalThis.document?.hidden) return
       const id = pending.values().next().value
       if (id) {
         const card = cache.get(id)
@@ -334,14 +336,21 @@ export function furnitureCards(
     }
   }
 
-  function trim() {
-    if (cache.size <= CARD_CACHE_LIMIT) return
+  function trim(limit = CARD_CACHE_LIMIT) {
+    if (cache.size <= limit) return
     for (const [id, card] of cache) {
       if (card.users) continue
       cache.delete(id)
       card.texture?.destroy(true)
-      if (cache.size <= CARD_CACHE_LIMIT) break
+      if (cache.size <= limit) break
     }
+  }
+
+  function releaseBackgroundResources() {
+    trim(0)
+    // A queued frame can recreate these targets, but an active readback still owns them.
+    if ((!target && !probe) || (scheduled && rafId === null) || currentRenderer().getContext().isContextLost()) return
+    releaseTargets()
   }
 
   function reset() {
@@ -358,6 +367,11 @@ export function furnitureCards(
       card.texture = undefined
     }
     cache.clear()
+    releaseTargets()
+    pixels = new Uint8Array(CARD_WIDTH * CARD_HEIGHT * 4)
+  }
+
+  function releaseTargets() {
     if (target) {
       target.dispose()
       target = null
@@ -368,7 +382,6 @@ export function furnitureCards(
     }
     probeRenderer = null
     stage.environment = null
-    pixels = new Uint8Array(CARD_WIDTH * CARD_HEIGHT * 4)
   }
 
   function dispose() {
@@ -413,7 +426,7 @@ export function furnitureCards(
     }
   }
 
-  return Object.assign(request, { reset, dispose })
+  return Object.assign(request, { reset, dispose, releaseBackgroundResources })
 }
 
 // =============================================================================
@@ -1095,14 +1108,18 @@ function renderSurfaceTexture(kind: 'floor' | 'wall' | 'door', styleId: string):
   return new Texture({ source })
 }
 
-function trimSurfaceCache() {
-  if (surfaceCache.size <= SURFACE_CACHE_LIMIT) return
+function trimSurfaceCache(limit = SURFACE_CACHE_LIMIT) {
+  if (surfaceCache.size <= limit) return
   for (const [key, entry] of surfaceCache) {
     if (entry.users) continue
     surfaceCache.delete(key)
     entry.texture.destroy(true)
-    if (surfaceCache.size <= SURFACE_CACHE_LIMIT) break
+    if (surfaceCache.size <= limit) break
   }
+}
+
+export function releaseIdleSurfacePreviews(): void {
+  trimSurfaceCache(0)
 }
 
 export function surfaceCard(

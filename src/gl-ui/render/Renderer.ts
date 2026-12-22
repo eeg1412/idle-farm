@@ -30,7 +30,7 @@ import { EventEmitter } from '../core/EventEmitter.ts'
 import { Rectangle } from '../core/math.ts'
 import { Texture, TextureSource } from '../core/Texture.ts'
 import { updateRenderGroup } from '../core/scene.ts'
-import { CanvasSource, BufferImageSource } from '../sources.ts'
+import { CanvasSource, BufferImageSource, ImageSource } from '../sources.ts'
 import { Color } from '../color/Color.ts'
 import { canvasText } from '../text/CanvasTextSystem.ts'
 import { EventSystem } from '../events/EventSystem.ts'
@@ -189,6 +189,7 @@ export class Renderer extends EventEmitter {
   _gcFrequency: number
   _gcNextRun = 0
   _gcNow = 0
+  _gcLastDraw = 0
   _gcSources = new Set<TextureSource>()
 
   constructor() {
@@ -298,6 +299,7 @@ export class Renderer extends EventEmitter {
       worldColorAlpha: group.worldColorAlpha,
       clearColor,
     })
+    this._gcLastDraw = now
     if (this._gcActive && now >= this._gcNextRun) {
       this._gcNextRun = now + this._gcFrequency
       this._runTextureGC(now)
@@ -320,6 +322,16 @@ export class Renderer extends EventEmitter {
   _forgetSource(source: TextureSource) {
     this._gcSources.delete(source)
     ;(source as any)._glUiLastUsed = -1
+  }
+
+  /** On page hide, keep the last completed draw resident, including ties on coarse clocks. */
+  releaseIdleTextures(): void {
+    if (!this._gcActive || this._destroyed || this._contextLost || this.gl.isContextLost()) return
+    for (const source of [...this._gcSources]) {
+      if (!(source instanceof ImageSource) || !source.autoGarbageCollect || !source.resource) continue
+      // unload fires the registered _forgetSource listener and keeps the image for the next draw.
+      if ((source as any)._glUiLastUsed < this._gcLastDraw) source.unload()
+    }
   }
 
   /** Unloads the GPU copy of autoGarbageCollect sources unused for gcMaxUnusedTime ms. */
