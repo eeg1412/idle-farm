@@ -10,7 +10,10 @@ import {
   defaultDoorId, doorById, floorById, furnitureById, houseLayouts, isHouseKind, layoutDoorKeys, wallById,
   type HouseKind,
 } from '../game/house-catalog.ts';
-import { canPlaceFurniture, countPlacedFurniture, defaultHouseInterior, type HouseInterior } from '../game/house-interior.ts';
+import {
+  canPlaceFurniture, countPlacedFurniture, defaultHouseInterior, normalizeFurnitureLight,
+  type HouseInterior,
+} from '../game/house-interior.ts';
 import { estateSurpriseCooldownMaxMs, estateSurpriseDailyCap, normalizeEstateSurprise } from '../game/estate-surprise.ts';
 import { expeditionDailyCap, newExpedition, validExpeditionRoute } from '../game/expedition.ts';
 import { managerDailyAffinityCap, managerIds, managerPassiveLevel, managerWishUnlockCount, newManagers,
@@ -1002,13 +1005,38 @@ function houseInteriorRecords(world, decorations, furnitureSequence) {
     const interior: HouseInterior = { rooms, doors, furniture: [] };
     for (let i = 0; i < entry.furniture.length; i++) {
       const field = `houseInteriors.${key}.furniture.${i}`;
-      const { uid, id, x, z, turn } = object(entry.furniture[i], field);
+      const raw = object(entry.furniture[i], field);
+      const { uid, id, x, z, turn } = raw;
       valid(integer(uid, `${field}.uid`) > 0 && uid <= furnitureSequence && !seenUids.has(uid), `${field}.uid`);
       seenUids.add(uid);
       valid(typeof id === 'string' && Object.hasOwn(furnitureById, id), `${field}.id`);
       valid(Number.isInteger(x) && Number.isInteger(z) && Number.isInteger(turn) && turn >= 0 && turn <= 3, field);
-      valid(canPlaceFurniture(layout, interior, furnitureById[id], x, z, turn), field);
-      interior.furniture.push({ uid, id, x, z, turn });
+      const def = furnitureById[id];
+      valid(canPlaceFurniture(layout, interior, def, x, z, turn), field);
+      const hasLightColor = Object.hasOwn(raw, 'lightColor') && raw.lightColor !== undefined;
+      const hasLightBrightness = Object.hasOwn(raw, 'lightBrightness') && raw.lightBrightness !== undefined;
+      if (hasLightColor) {
+        valid(
+          Boolean(def.light) && typeof raw.lightColor === 'number' &&
+          Number.isInteger(raw.lightColor) && raw.lightColor >= 0 && raw.lightColor <= 0xffffff,
+          `${field}.lightColor`,
+        );
+      }
+      if (hasLightBrightness) {
+        valid(
+          Boolean(def.light) && typeof raw.lightBrightness === 'number' &&
+          Number.isInteger(raw.lightBrightness) && raw.lightBrightness >= 0 && raw.lightBrightness <= 200,
+          `${field}.lightBrightness`,
+        );
+      }
+      const normalizedLight = hasLightColor || hasLightBrightness
+        ? normalizeFurnitureLight(id, {
+          ...(hasLightColor && { lightColor: raw.lightColor }),
+          ...(hasLightBrightness && { lightBrightness: raw.lightBrightness }),
+        })
+        : {};
+      valid(normalizedLight !== null, field);
+      interior.furniture.push({ uid, id, x, z, turn, ...normalizedLight });
     }
     interiors[key] = interior;
   }

@@ -47,68 +47,74 @@ export type HouseShell = {
 }
 
 // Architectural dimensions in LEGO stud units (1 cell = 2×2 studs).
-const EXT_WALL_H = 4.4
+// Exterior walls extend outward beyond [-W, W] × [-D, D] without encroaching on interior cells.
+const EXT_WALL_H = 4.6
 const EXT_LOW_H = 0.34
-const EXT_WALL_T = 0.56
+const EXT_WALL_T = 0.8
 
-const IN_WALL_FULL_H = 4.2
-const IN_WALL_HALF_H = 1.35
+const IN_WALL_FULL_H = 4.4
+const IN_WALL_HALF_H = 1.6
 const IN_WALL_LOW_H = 0.32
-const IN_WALL_T = 0.24
+const IN_WALL_T = 0.28
 
-const WIN_BOTTOM = 1.15
-const WIN_TOP = 3.35
+const WIN_BOTTOM = 1.45
+const WIN_TOP = 3.55
 const WIN_MARGIN = 0.18
 
-const EXT_DOOR_TOP = 3.45
-const IN_DOOR_TOP = 3.4
+const EXT_DOOR_TOP = 3.6
+const IN_DOOR_TOP = 3.55
 
-// Architectural exterior & trim palette.
-const EXT_STUCCO = 0xf5ecd9
-const EXT_STUCCO_ALT = 0xefe3cb
-const EXT_CORNER_STONE = 0xe8dec9
-const EXT_TRIM = 0xfffaf0
-const EXT_CAP = 0xe9e1d2
-const EXT_CAP_DARK = 0xc9beac
+// Architectural exterior & trim palette (aligned with high-saturation harbor ABS colors).
+const EXT_STUCCO = 0xfff6e3
+const EXT_STUCCO_ALT = 0xffefcf
+const EXT_CORNER_STONE = 0xf5ebd6
+const EXT_TRIM = 0xfffef6
+const EXT_CAP = 0xfff4dc
+const EXT_CAP_ALT = 0xefe2c6
+const EXT_CAP_DARK = 0xd6c9b2
 
-const PLINTH_DARK = 0x473325
-const PLINTH_STONE = 0xc9bfb0
-const PLINTH_QUOIN = 0xe3dac9
-const PLINTH_LIP = 0x5c4230
-const PORCH_STONE = 0xd9d1c2
-const PORCH_EDGE = 0xb5ab9a
+const PLINTH_DARK = 0x4b3526
+const PLINTH_STONE = 0xd8cfc0
+const PLINTH_QUOIN = 0xf0e7d6
+const PLINTH_LIP = 0x5d412e
+const PORCH_STONE = 0xe6dfd0
+const PORCH_EDGE = 0xc9bfb0
+const APRON_GROUT = 0x9aa2ab
+const APRON_VILLA = [0xe8dfd0, 0xf0e7d6, 0xdfd5c4]
+const APRON_LUX = [0xfffef7, 0xf3ead9, 0xe8e0d0]
+const APRON_PAL = [0xfffdf5, 0xf3ead9, 0xebe2d0]
 
-const DOOR_WOOD = 0x7c4526
-const DOOR_WOOD_LIGHT = 0x9c5e35
-const DOOR_WOOD_DARK = 0x592e17
-const DOOR_CASING = 0x8f5633
-const DOOR_THRESHOLD = 0xb98a54
-const BRASS = 0xe8b948
+const DOOR_WOOD = 0xa85528
+const DOOR_WOOD_LIGHT = 0xd47d3b
+const DOOR_WOOD_DARK = 0x753522
+const DOOR_CASING = 0xb8622b
+const DOOR_THRESHOLD = 0xe39246
+const BRASS = 0xffcb45
 
-const DOOR_FRENCH_WHITE = 0xfaf7f0
-const DOOR_FRENCH_CREAM = 0xede6d8
+const DOOR_FRENCH_WHITE = 0xfffef8
+const DOOR_FRENCH_CREAM = 0xf7eedd
 const DOOR_FRENCH_MUNTIN = 0xffffff
-const DOOR_FRENCH_THRESHOLD = 0xe6dfd0
-const DOOR_FRENCH_HANDLE = 0xd6b45c
+const DOOR_FRENCH_THRESHOLD = 0xf2e8d5
+const DOOR_FRENCH_HANDLE = 0xffc83d
 
-const DOOR_FROST_FRAME = 0xb4bec9
-const DOOR_FROST_TRIM = 0xdce3ea
-const DOOR_FROST_DARK = 0x838e9b
-const DOOR_FROST_THRESHOLD = 0x9aa5b1
-const DOOR_FROST_HANDLE = 0xeaf0f6
-const DOOR_FROST_TINT = 0xc5dfee
+const DOOR_FROST_FRAME = 0xa8bcd0
+const DOOR_FROST_TRIM = 0xe6f2fa
+const DOOR_FROST_DARK = 0x6f849a
+const DOOR_FROST_THRESHOLD = 0x96aab8
+const DOOR_FROST_HANDLE = 0xf4f9fc
+const DOOR_FROST_TINT = 0xb8e2f8
 
-const DOOR_ARCH_CASING = 0x4b2d1d
-const DOOR_ARCH_PLANKS = [0x5e3924, 0x4f2f1d, 0x6b432b, 0x54321f]
-const DOOR_ARCH_THRESHOLD = 0x3e2416
-const DOOR_ARCH_IRON = 0x26292e
-const DOOR_ARCH_RIVET = 0x5d6470
+const DOOR_ARCH_CASING = 0x5e301c
+const DOOR_ARCH_PLANKS = [0x824222, 0x6e361c, 0x964f2a, 0x783c1f]
+const DOOR_ARCH_THRESHOLD = 0x4d2616
+const DOOR_ARCH_IRON = 0x222c38
+const DOOR_ARCH_RIVET = 0x5c6d80
 
-const DOOR_PALACE_LEAF = 0xfcf6e8
-const DOOR_PALACE_CASING = 0xf6eedc
-const DOOR_PALACE_GOLD = 0xd9b35e
-const DOOR_PALACE_GOLD_BRIGHT = 0xf1d37a
-const DOOR_PALACE_THRESHOLD = 0xd4ab52
+const DOOR_PALACE_LEAF = 0xfffaf0
+const DOOR_PALACE_CASING = 0xfff4df
+const DOOR_PALACE_GOLD = 0xffc83d
+const DOOR_PALACE_GOLD_BRIGHT = 0xffe073
+const DOOR_PALACE_THRESHOLD = 0xf5be3b
 
 // Exterior-matched bespoke villa entrance door palettes.
 const ENT_VILLA_CREAM = 0xfffef4
@@ -151,33 +157,33 @@ const GARDEN_WATER_FOAM = 0xa6f4ff
 const GARDEN_LUX_ROSES = [0xd93848, 0xf47ca2, 0xffc940, 0xfff5dc]
 const GARDEN_PAL_ROSES = [0xd92b43, 0xffca3a, 0xfff8e6, 0xf47ca2]
 
-const WIN_WOOD = 0xf9f5eb
-const WIN_GOLD = 0xd9b35e
-const WIN_SILL = 0xf4ecdd
+const WIN_WOOD = 0xfffef4
+const WIN_GOLD = 0xffc83d
+const WIN_SILL = 0xfff6e3
 const WIN_GLINT = 0xd8f1ff
 
-// Floor palettes.
-const OAK_BACK = 0x6b4125
-const OAK_TONES = [0xdba362, 0xcf9350, 0xe3b173, 0xc48543]
+// Floor palettes (high-saturation harbor ABS tones).
+const OAK_BACK = 0x753522
+const OAK_TONES = [0xf2b563, 0xe8a14d, 0xf7c67e, 0xde923e]
 
-const CERAMIC_GROUT = 0xc8c1b6
-const CERAMIC_TONES = [0xf9f5ec, 0xf2ece0, 0xfbf8f2, 0xeee7da]
-const CERAMIC_INLAY = 0xd7cdc0
+const CERAMIC_GROUT = 0xb8c0c8
+const CERAMIC_TONES = [0xfffdf5, 0xfff6e5, 0xfffef9, 0xfff3dd]
+const CERAMIC_INLAY = 0x8ac4e0
 
-const HERRING_BACK = 0x56351f
-const HERRING_TONES = [0x9c663b, 0xb57c4a, 0x86542e, 0xc48c57]
-const HERRING_BORDER = 0x6f4324
+const HERRING_BACK = 0x753522
+const HERRING_TONES = [0xc97635, 0xde8b44, 0xb36228, 0xeb9e52]
+const HERRING_BORDER = 0x753522
 
-const MARBLE_GROUT = 0xa0a6ae
-const MARBLE_WHITE = [0xf6f5f1, 0xedece6]
-const MARBLE_WHITE_VEIN = 0xd6d9df
-const MARBLE_DARK = [0x353c46, 0x2c323b]
-const MARBLE_DARK_VEIN = 0x4c5460
-const MARBLE_GOLD_TRIM = 0xd9b25f
+const MARBLE_GROUT = 0x9aa4b2
+const MARBLE_WHITE = [0xfffdf8, 0xf7f4ec]
+const MARBLE_WHITE_VEIN = 0xd6dde6
+const MARBLE_DARK = [0x243447, 0x1c2a3a]
+const MARBLE_DARK_VEIN = 0x3b5068
+const MARBLE_GOLD_TRIM = 0xffc83d
 
-const TERRAZZO_GROUT = 0xd4cab8
-const TERRAZZO_BASE = [0xeee6d8, 0xe9e0d0, 0xf2ebe0]
-const TERRAZZO_CHIPS = [0xc9694a, 0x6f997a, 0xdca64b, 0x65829b, 0x4b4e54, 0xd89c94]
+const TERRAZZO_GROUT = 0xc9c2b4
+const TERRAZZO_BASE = [0xfaf4e6, 0xf5ede0, 0xfffaf0]
+const TERRAZZO_CHIPS = [0xe63327, 0x009878, 0xffb114, 0x389bd8, 0xef5943]
 
 // Outdoor harbor-matched grass & garden walkway palettes.
 const GROUND_Y = -0.34
@@ -193,32 +199,40 @@ const PLANTER_LEAF_DARK = 0x228445
 const PLANTER_BLOOMS = [0xffd128, 0xff659e, 0xed2533, 0xff8214, 0xbc74eb, 0xfffdf3]
 
 export const INTERIOR_LAMP_POOL_SIZE = 14
+export const INTERIOR_SPOT_SHADOW_POOL_SIZE = 3
 
 export type InteriorLampUniforms = {
   uLampWorldPos: { value: T.Vector4[] }
   uLampRoomBounds: { value: T.Vector4[] }
   uLampBounce: { value: T.Vector4[] }
+  uSpotRoomBounds: { value: T.Vector4[] }
 }
 
 export function createInteriorLampUniforms(): InteriorLampUniforms {
   const uLampWorldPos: T.Vector4[] = []
   const uLampRoomBounds: T.Vector4[] = []
   const uLampBounce: T.Vector4[] = []
+  const uSpotRoomBounds: T.Vector4[] = []
   for (let i = 0; i < INTERIOR_LAMP_POOL_SIZE; i++) {
     uLampWorldPos.push(new T.Vector4(0, 0, 0, 0))
     uLampRoomBounds.push(new T.Vector4(0, 0, 0, 0))
     uLampBounce.push(new T.Vector4(0, 0, 0, 0))
   }
+  for (let i = 0; i < INTERIOR_SPOT_SHADOW_POOL_SIZE; i++) {
+    uSpotRoomBounds.push(new T.Vector4(0, 0, 0, 0))
+  }
   return {
     uLampWorldPos: { value: uLampWorldPos },
     uLampRoomBounds: { value: uLampRoomBounds },
     uLampBounce: { value: uLampBounce },
+    uSpotRoomBounds: { value: uSpotRoomBounds },
   }
 }
 
 const LAMP_MASK_GLSL = /* glsl */ `
 uniform vec4 uLampWorldPos[${INTERIOR_LAMP_POOL_SIZE}];
 uniform vec4 uLampRoomBounds[${INTERIOR_LAMP_POOL_SIZE}];
+uniform vec4 uSpotRoomBounds[${INTERIOR_SPOT_SHADOW_POOL_SIZE}];
 float interiorRectMask( vec4 bounds, vec2 worldXZ ) {
   float mx = smoothstep( bounds.x - 0.02, bounds.x + 0.06, worldXZ.x )
            * ( 1.0 - smoothstep( bounds.z - 0.06, bounds.z + 0.02, worldXZ.x ) );
@@ -226,28 +240,71 @@ float interiorRectMask( vec4 bounds, vec2 worldXZ ) {
            * ( 1.0 - smoothstep( bounds.w - 0.06, bounds.w + 0.02, worldXZ.y ) );
   return mx * mz;
 }
-float interiorLampRoomMask( vec3 lightViewPos, vec2 worldXZ ) {
+float interiorLampRoomMaskWithFlag( vec3 lightViewPos, vec2 worldXZ, out bool isPlayerLamp ) {
+  isPlayerLamp = false;
   for ( int j = 0; j < ${INTERIOR_LAMP_POOL_SIZE}; j ++ ) {
     if ( uLampWorldPos[ j ].w < 0.5 ) continue;
     vec3 slotViewPos = ( viewMatrix * vec4( uLampWorldPos[ j ].xyz, 1.0 ) ).xyz;
     vec3 dp = lightViewPos - slotViewPos;
-    if ( dot( dp, dp ) < 0.0025 ) return interiorRectMask( uLampRoomBounds[ j ], worldXZ );
+    if ( dot( dp, dp ) < 0.0025 ) {
+      isPlayerLamp = true;
+      return interiorRectMask( uLampRoomBounds[ j ], worldXZ );
+    }
   }
   return 1.0;
 }
+float interiorLampRoomMask( vec3 lightViewPos, vec2 worldXZ ) {
+  bool ignoredPlayerLamp = false;
+  return interiorLampRoomMaskWithFlag( lightViewPos, worldXZ, ignoredPlayerLamp );
+}
 `
 
-const ROOM_BOUNDED_LIGHTS_BEGIN = T.ShaderChunk.lights_fragment_begin.replace(
-  'getPointLightInfo( pointLight, geometryPosition, directLight );',
-  `getPointLightInfo( pointLight, geometryPosition, directLight );
-  if ( directLight.visible ) directLight.color *= interiorLampRoomMask( pointLight.position, vInteriorWorldPos.xz );`,
+const INTERIOR_RIM_LIGHTS_BEGIN = T.ShaderChunk.lights_fragment_begin.replace(
+  'getDirectionalLightInfo( directionalLight, directLight );',
+  `getDirectionalLightInfo( directionalLight, directLight );
+  #if UNROLLED_LOOP_INDEX == 1
+    if ( directLight.visible ) directLight.color *= mix( 1.0, 0.08, interiorFootprintFactor( vInteriorWorldPos.xz ) );
+  #endif`,
 )
 
-const STUD_BOUNDED_LIGHTS_BEGIN = T.ShaderChunk.lights_fragment_begin.replace(
-  'getPointLightInfo( pointLight, geometryPosition, directLight );',
-  `getPointLightInfo( pointLight, geometryPosition, directLight );
+const ROOM_BOUNDED_LIGHTS_BEGIN =
+  'float interiorPointLitPeak = 0.0;\n' +
+  INTERIOR_RIM_LIGHTS_BEGIN
+    .replace(
+      'getPointLightInfo( pointLight, geometryPosition, directLight );',
+      `getPointLightInfo( pointLight, geometryPosition, directLight );
+  if ( directLight.visible ) {
+    bool isPlayerLamp = false;
+    directLight.color *= interiorLampRoomMaskWithFlag( pointLight.position, vInteriorWorldPos.xz, isPlayerLamp );
+    if ( isPlayerLamp ) interiorPointLitPeak = max( interiorPointLitPeak, max3( directLight.color ) );
+  }`,
+    )
+    .replace(
+      'getSpotLightInfo( spotLight, geometryPosition, directLight );',
+      `getSpotLightInfo( spotLight, geometryPosition, directLight );
+  #if UNROLLED_LOOP_INDEX < ${INTERIOR_SPOT_SHADOW_POOL_SIZE}
+    if ( directLight.visible ) {
+      directLight.color *= interiorRectMask( uSpotRoomBounds[ UNROLLED_LOOP_INDEX ], vInteriorWorldPos.xz );
+      interiorPointLitPeak = max( interiorPointLitPeak, max3( directLight.color ) );
+    }
+  #endif`,
+    )
+
+const STUD_BOUNDED_LIGHTS_BEGIN = T.ShaderChunk.lights_fragment_begin
+  .replace(
+    'getPointLightInfo( pointLight, geometryPosition, directLight );',
+    `getPointLightInfo( pointLight, geometryPosition, directLight );
   if ( directLight.visible ) directLight.color *= interiorLampRoomMask( pointLight.position, grid );`,
-)
+  )
+  .replace(
+    'getSpotLightInfo( spotLight, geometryPosition, directLight );',
+    `getSpotLightInfo( spotLight, geometryPosition, directLight );
+  #if UNROLLED_LOOP_INDEX < ${INTERIOR_SPOT_SHADOW_POOL_SIZE}
+    if ( directLight.visible ) {
+      directLight.color *= interiorRectMask( uSpotRoomBounds[ UNROLLED_LOOP_INDEX ], grid );
+    }
+  #endif`,
+  )
 
 // World-aligned 1.0-pitch LEGO stud shader matching coast.ts parameters 1:1.
 // Uses worldNormal.y > 0.9 + worldPos.y bounds so narrow oak planks and
@@ -261,12 +318,13 @@ function createStudSurfaceMaterial(
   const maxLiteral = maxY.toFixed(4)
   const material = brickPlastic()
   material.customProgramCacheKey = () =>
-    `interior-stud-surface:${minLiteral}:${maxLiteral}:${lampUniforms ? 'room-lamps' : 'plain'}`
+    `interior-stud-surface-v2:${minLiteral}:${maxLiteral}:${lampUniforms ? 'room-lamps' : 'plain'}`
   material.onBeforeCompile = s => {
     daylightHighlights(s)
     if (lampUniforms) {
       s.uniforms.uLampWorldPos = lampUniforms.uLampWorldPos
       s.uniforms.uLampRoomBounds = lampUniforms.uLampRoomBounds
+      s.uniforms.uSpotRoomBounds = lampUniforms.uSpotRoomBounds
     }
     const varyings = 'varying vec2 grid; varying float facing; varying float studSurfaceY;\n'
     s.vertexShader = varyings + s.vertexShader.replace('#include <project_vertex>', `
@@ -319,10 +377,11 @@ function createStudSurfaceMaterial(
 }
 
 // Interior roof-occluded brick plastic material.
-// Attenuates sky hemisphere + IBL indirect light inside the house footprint
-// (|x| <= width + 0.08, |z| <= depth + 0.08), strictly clips player-placed
-// PointLight fixtures to their containing room rectangle (zero bleed through
-// walls or outdoors), and adds gentle per-room ceiling indirect bounce.
+// Attenuates sky hemisphere + IBL diffuse light inside the house footprint
+// (|x| <= width + 0.08, |z| <= depth + 0.08), isolates outdoor rimLight
+// (directionalLights[1]) from dark interiors, strictly clips player-placed
+// PointLight fixtures to their containing room rectangle, adds per-room
+// ceiling indirect bounce, and restores crisp ABS specular radiance in lit rooms.
 export function createInteriorBrickMaterial(
   width: number,
   depth: number,
@@ -336,15 +395,23 @@ export function createInteriorBrickMaterial(
   const outerZ = (depth + 0.12).toFixed(4)
   const material = brickPlastic()
   material.customProgramCacheKey = () =>
-    `interior-roof-occlusion:${innerX}:${innerZ}:${scaleLiteral}:${lampUniforms ? 'room-lamps' : 'plain'}`
+    `interior-roof-occlusion-v3:${innerX}:${innerZ}:${scaleLiteral}:${lampUniforms ? 'room-lamps' : 'plain'}`
   material.onBeforeCompile = s => {
     daylightHighlights(s)
     if (lampUniforms) {
       s.uniforms.uLampWorldPos = lampUniforms.uLampWorldPos
       s.uniforms.uLampRoomBounds = lampUniforms.uLampRoomBounds
       s.uniforms.uLampBounce = lampUniforms.uLampBounce
+      s.uniforms.uSpotRoomBounds = lampUniforms.uSpotRoomBounds
     }
     const varyings = 'varying vec3 vInteriorWorldPos;\n'
+    const footprintFn = /* glsl */ `
+float interiorFootprintFactor( vec2 worldXZ ) {
+  float inX = 1.0 - smoothstep(${innerX}, ${outerX}, abs(worldXZ.x));
+  float inZ = 1.0 - smoothstep(${innerZ}, ${outerZ}, abs(worldXZ.y));
+  return inX * inZ;
+}
+`
     s.vertexShader = varyings + s.vertexShader.replace(
       '#include <project_vertex>',
       `
@@ -368,32 +435,31 @@ export function createInteriorBrickMaterial(
           float worldNormalY = dot( geometryNormal, viewMatrix[ 1 ].xyz );
           float bounceHemi = 0.72 + 0.28 * max( worldNormalY, -0.2 );
           float bouncePeak = max3( ceilingBounce );
-          irradiance += ( ceilingBounce / ( 1.0 + 0.35 * bouncePeak ) ) * bounceHemi;`
+          irradiance += ( ceilingBounce / ( 1.0 + 0.35 * bouncePeak ) ) * bounceHemi;
+          litBoost = clamp( max( bouncePeak * 1.4, interiorPointLitPeak * 0.65 ), 0.0, 1.0 );`
       : ''
-    let frag = varyings + s.fragmentShader.replace(
-      '#include <lights_fragment_maps>',
-      `#include <lights_fragment_maps>
+    const headerDecls = lampUniforms
+      ? `${footprintFn}\n${LAMP_MASK_GLSL}\nuniform vec4 uLampBounce[${INTERIOR_LAMP_POOL_SIZE}];`
+      : footprintFn
+    const frag = varyings + s.fragmentShader
+      .replace('void main() {', `${headerDecls}\nvoid main() {`)
+      .replace('#include <lights_fragment_begin>', lampUniforms ? ROOM_BOUNDED_LIGHTS_BEGIN : INTERIOR_RIM_LIGHTS_BEGIN)
+      .replace(
+        '#include <lights_fragment_maps>',
+        `#include <lights_fragment_maps>
       {
-        float inInteriorX = 1.0 - smoothstep(${innerX}, ${outerX}, abs(vInteriorWorldPos.x));
-        float inInteriorZ = 1.0 - smoothstep(${innerZ}, ${outerZ}, abs(vInteriorWorldPos.z));
-        float ambientFactor = mix(1.0, ${scaleLiteral}, inInteriorX * inInteriorZ);
+        float inInterior = interiorFootprintFactor( vInteriorWorldPos.xz );
+        float ambientFactor = mix(1.0, ${scaleLiteral}, inInterior);
+        float litBoost = 0.0;
         #if defined( RE_IndirectDiffuse )
           irradiance *= ambientFactor;
           iblIrradiance *= ambientFactor;${ceilingBounceSnippet}
         #endif
         #if defined( RE_IndirectSpecular )
-          radiance *= ambientFactor;
+          radiance *= mix(1.0, mix(0.28, 0.72, litBoost), inInterior);
         #endif
       }`,
-    )
-    if (lampUniforms) {
-      frag = frag
-        .replace(
-          'void main() {',
-          `${LAMP_MASK_GLSL}\nuniform vec4 uLampBounce[${INTERIOR_LAMP_POOL_SIZE}];\nvoid main() {`,
-        )
-        .replace('#include <lights_fragment_begin>', ROOM_BOUNDED_LIGHTS_BEGIN)
-    }
+      )
     s.fragmentShader = frag
   }
   return material
@@ -408,31 +474,31 @@ function applyInstancedMaterial(root: T.Object3D, material: T.Material) {
   })
 }
 
-// Wall palettes.
-const CREAM_BASE = [0xf7efe0, 0xf3e9d7]
-const CREAM_OAK_TRIM = 0xc79258
-const CREAM_CROWN = 0xfffaf0
-const CREAM_CROWN_LIP = 0xe3d6be
+// Wall palettes (aligned with high-saturation harbor ABS colors).
+const CREAM_BASE = [0xfff7e6, 0xfff0d4]
+const CREAM_OAK_TRIM = 0xe39246
+const CREAM_CROWN = 0xfffef4
+const CREAM_CROWN_LIP = 0xf2e3c6
 
-const SAGE_UPPER = 0xfaf6ec
-const SAGE_FIELD = 0x76967d
-const SAGE_RECESS = 0x628068
-const SAGE_PANEL = 0x8aa890
-const SAGE_WHITE = 0xfdfbf6
+const SAGE_UPPER = 0xfffcf2
+const SAGE_FIELD = 0x2f9e73
+const SAGE_RECESS = 0x227a58
+const SAGE_PANEL = 0x3db587
+const SAGE_WHITE = 0xfffef4
 
-const BRICK_MORTAR = 0xd4cdc2
-const BRICK_TONES = [0xb85a3e, 0xc76b48, 0xa54d35, 0xd17d56, 0x994732]
-const BRICK_BASEBOARD = 0x4b4440
-const BRICK_BEAM = 0x5b3f2e
+const BRICK_MORTAR = 0xe8dfd0
+const BRICK_TONES = [0xd95638, 0xe86f4c, 0xc24328, 0xf08556, 0xb53922]
+const BRICK_BASEBOARD = 0x2c3b4f
+const BRICK_BEAM = 0x753522
 
-const STRIPE_BLUE = 0xb7d4e8
-const STRIPE_WHITE = 0xf8fafc
+const STRIPE_BLUE = 0x5cc0f0
+const STRIPE_WHITE = 0xfffef8
 const STRIPE_TRIM = 0xffffff
 
-const GOLD_IVORY = 0xfbf7ee
-const GOLD_BASEBOARD = 0xf4ede0
-const GOLD_TRIM = 0xd9b35e
-const GOLD_BRIGHT = 0xecd086
+const GOLD_IVORY = 0xfffaf0
+const GOLD_BASEBOARD = 0xfff4df
+const GOLD_TRIM = 0xffc83d
+const GOLD_BRIGHT = 0xffe073
 
 function hash(a: number, b: number, c = 0): number {
   let h = (Math.imul(a + 37, 374761393) + Math.imul(b + 17, 668265263) + Math.imul(c + 7, 1442695041)) | 0
@@ -679,7 +745,8 @@ function clippedBox(
   faceBox(k, axis, uCenter, wallCenter, normalSign, faceOffset, lo, uLen, hi - lo, thickness, color, flat)
 }
 
-// Apply one of the 5 interior wall finishes onto a single wall face slice [y0..y1].
+// Apply one of the 5 interior wall finishes onto a single wall face slice [y0..y1]
+// using thick, chunky LEGO ABS relief blocks (0.045-0.09 depth).
 function decorateWallFace(
   k: Kit,
   style: string,
@@ -696,38 +763,38 @@ function decorateWallFace(
 ) {
   const isFull = totalH >= 3.0
   const isHalf = totalH > 0.5 && totalH < 3.0
-  const crownBase = totalH - 0.24
+  const crownBase = totalH - 0.28
 
   if (style === 'sageWainscot') {
-    const railY = isHalf ? 1.18 : 1.42
+    const railY = isHalf ? 1.32 : 1.54
     // Lower sage field & upper warm white wall
-    clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset, y0, y1, 0, railY, uSpan, 0.024, SAGE_FIELD, true)
-    clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset, y0, y1, railY, totalH, uSpan, 0.024, SAGE_UPPER, true)
-    // Two raised wainscot panels per 2-unit bay
+    clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset, y0, y1, 0, railY, uSpan, 0.048, SAGE_FIELD)
+    clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset, y0, y1, railY, totalH, uSpan, 0.045, SAGE_UPPER)
+    // Two chunky raised wainscot panels per 2-unit bay
     const panelCount = Math.max(1, Math.round(uSpan))
     const panelStep = uSpan / panelCount
     for (let i = 0; i < panelCount; i++) {
       const pu = uCenter - uSpan / 2 + (i + 0.5) * panelStep
-      const pTop = isHalf ? 1.08 : 1.3
-      clippedBox(k, axis, pu, wallCenter, normalSign, faceOffset + 0.018, y0, y1, 0.36, pTop, panelStep - 0.2, 0.02, SAGE_RECESS, true)
-      clippedBox(k, axis, pu, wallCenter, normalSign, faceOffset + 0.03, y0, y1, 0.43, pTop - 0.07, panelStep - 0.34, 0.026, SAGE_PANEL)
+      const pTop = isHalf ? 1.2 : 1.4
+      clippedBox(k, axis, pu, wallCenter, normalSign, faceOffset + 0.022, y0, y1, 0.36, pTop, panelStep - 0.18, 0.048, SAGE_RECESS)
+      clippedBox(k, axis, pu, wallCenter, normalSign, faceOffset + 0.044, y0, y1, 0.44, pTop - 0.08, panelStep - 0.34, 0.052, SAGE_PANEL)
     }
-    // Chair rail & white baseboard & crown
-    clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset + 0.018, y0, y1, railY - 0.02, railY + 0.1, uSpan, 0.048, SAGE_WHITE)
-    clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset + 0.016, y0, y1, 0, 0.28, uSpan, 0.044, SAGE_WHITE)
+    // Chunky chair rail, white baseboard & crown
+    clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset + 0.024, y0, y1, railY - 0.03, railY + 0.11, uSpan, 0.082, SAGE_WHITE)
+    clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset + 0.022, y0, y1, 0, 0.3, uSpan, 0.072, SAGE_WHITE)
     if (isFull) {
-      clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset + 0.018, y0, y1, totalH - 0.22, totalH, uSpan, 0.052, SAGE_WHITE)
+      clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset + 0.024, y0, y1, totalH - 0.26, totalH, uSpan, 0.086, SAGE_WHITE)
     }
     return
   }
 
   if (style === 'brickLoft') {
     // Light mortar backing
-    clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset, y0, y1, 0, totalH, uSpan, 0.02, BRICK_MORTAR, true)
-    // Staggered running-bond cultural brick courses
+    clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset, y0, y1, 0, totalH, uSpan, 0.045, BRICK_MORTAR)
+    // Staggered running-bond thick cultural brick courses
     const courseH = 0.34
     const brickStart = 0.28
-    const brickEnd = isFull ? totalH - 0.22 : totalH - 0.07
+    const brickEnd = isFull ? totalH - 0.24 : totalH - 0.08
     const maxRows = Math.ceil((brickEnd - brickStart) / courseH)
     for (let row = 0; row < maxRows; row++) {
       const ry0 = brickStart + row * courseH
@@ -739,7 +806,7 @@ function decorateWallFace(
         for (let b = 0; b < 2; b++) {
           const bu = uCenter - uSpan / 2 + (b + 0.5) * halfW
           const col = BRICK_TONES[hash(cellIdx * 2 + b, row, normalSign + 3) % BRICK_TONES.length]
-          clippedBox(k, axis, bu, wallCenter, normalSign, faceOffset + 0.016, y0, y1, ry0, ry1, halfW - 0.055, 0.036, col)
+          clippedBox(k, axis, bu, wallCenter, normalSign, faceOffset + 0.026, y0, y1, ry0, ry1, halfW - 0.055, 0.064, col)
         }
       } else {
         const pieces: [number, number, number][] = [
@@ -749,14 +816,14 @@ function decorateWallFace(
         ]
         for (const [du, w, pIdx] of pieces) {
           const col = BRICK_TONES[hash(cellIdx * 3 + pIdx, row, normalSign + 7) % BRICK_TONES.length]
-          clippedBox(k, axis, uCenter + du, wallCenter, normalSign, faceOffset + 0.016, y0, y1, ry0, ry1, w, 0.036, col)
+          clippedBox(k, axis, uCenter + du, wallCenter, normalSign, faceOffset + 0.026, y0, y1, ry0, ry1, w, 0.064, col)
         }
       }
     }
-    // Dark charcoal baseboard & top loft beam
-    clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset + 0.018, y0, y1, 0, 0.26, uSpan, 0.046, BRICK_BASEBOARD)
+    // Deep navy slate baseboard & warm redwood top loft beam
+    clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset + 0.024, y0, y1, 0, 0.28, uSpan, 0.078, BRICK_BASEBOARD)
     if (isFull) {
-      clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset + 0.018, y0, y1, totalH - 0.2, totalH, uSpan, 0.052, BRICK_BEAM)
+      clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset + 0.024, y0, y1, totalH - 0.24, totalH, uSpan, 0.088, BRICK_BEAM)
     }
     return
   }
@@ -767,26 +834,26 @@ function decorateWallFace(
     for (let s = 0; s < stripeCount; s++) {
       const su = uCenter - uSpan / 2 + (s + 0.5) * stripeW
       const col = (cellIdx * stripeCount + s) % 2 === 0 ? STRIPE_BLUE : STRIPE_WHITE
-      clippedBox(k, axis, su, wallCenter, normalSign, faceOffset, y0, y1, 0, totalH, stripeW - 0.004, 0.024, col, true)
+      clippedBox(k, axis, su, wallCenter, normalSign, faceOffset, y0, y1, 0, totalH, stripeW - 0.012, 0.046, col)
     }
-    const waistY = isHalf ? 1.15 : 1.26
-    clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset + 0.018, y0, y1, waistY, waistY + 0.11, uSpan, 0.046, STRIPE_TRIM)
-    clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset + 0.016, y0, y1, 0, 0.28, uSpan, 0.044, STRIPE_TRIM)
+    const waistY = isHalf ? 1.26 : 1.38
+    clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset + 0.024, y0, y1, waistY, waistY + 0.13, uSpan, 0.078, STRIPE_TRIM)
+    clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset + 0.022, y0, y1, 0, 0.3, uSpan, 0.072, STRIPE_TRIM)
     if (isFull) {
-      clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset + 0.018, y0, y1, totalH - 0.22, totalH, uSpan, 0.05, STRIPE_TRIM)
+      clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset + 0.024, y0, y1, totalH - 0.25, totalH, uSpan, 0.084, STRIPE_TRIM)
     }
     return
   }
 
   if (style === 'goldPanel') {
-    clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset, y0, y1, 0, totalH, uSpan, 0.024, GOLD_IVORY, true)
+    clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset, y0, y1, 0, totalH, uSpan, 0.045, GOLD_IVORY)
     const addGoldFrame = (fy0: number, fy1: number) => {
       if (fy1 - fy0 < 0.35 || uSpan < 0.8) return
       if (y0 > fy0 + 0.05 || y1 < fy1 - 0.05) return
       const fw = uSpan - 0.34
-      const bar = 0.068
-      const d = 0.036
-      const fo = faceOffset + 0.016
+      const bar = 0.078
+      const d = 0.062
+      const fo = faceOffset + 0.026
       // Top & bottom gilded rails
       clippedBox(k, axis, uCenter, wallCenter, normalSign, fo, y0, y1, fy0, fy0 + bar, fw, d, GOLD_TRIM)
       clippedBox(k, axis, uCenter, wallCenter, normalSign, fo, y0, y1, fy1 - bar, fy1, fw, d, GOLD_TRIM)
@@ -795,31 +862,58 @@ function decorateWallFace(
         const su = uCenter + side * (fw / 2 - bar / 2)
         clippedBox(k, axis, su, wallCenter, normalSign, fo, y0, y1, fy0 + bar, fy1 - bar, bar, d, GOLD_TRIM)
         // Corner rosettes
-        clippedBox(k, axis, su, wallCenter, normalSign, fo + 0.008, y0, y1, fy0 - 0.01, fy0 + bar + 0.02, bar + 0.03, d, GOLD_BRIGHT)
-        clippedBox(k, axis, su, wallCenter, normalSign, fo + 0.008, y0, y1, fy1 - bar - 0.02, fy1 + 0.01, bar + 0.03, d, GOLD_BRIGHT)
+        clippedBox(k, axis, su, wallCenter, normalSign, fo + 0.01, y0, y1, fy0 - 0.01, fy0 + bar + 0.02, bar + 0.036, d + 0.012, GOLD_BRIGHT)
+        clippedBox(k, axis, su, wallCenter, normalSign, fo + 0.01, y0, y1, fy1 - bar - 0.02, fy1 + 0.01, bar + 0.036, d + 0.012, GOLD_BRIGHT)
       }
     }
     // Lower molding frame (visible in both full & half modes!)
-    addGoldFrame(0.42, isHalf ? 1.16 : 1.24)
+    addGoldFrame(0.42, isHalf ? 1.32 : 1.34)
     // Upper tall boiserie frame (full solid bays)
-    if (isFull) addGoldFrame(1.5, totalH - 0.56)
-    // Ivory baseboard with champagne-gold top bead
-    clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset + 0.016, y0, y1, 0, 0.28, uSpan, 0.042, GOLD_BASEBOARD)
-    clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset + 0.02, y0, y1, 0.26, 0.32, uSpan, 0.048, GOLD_TRIM)
+    if (isFull) addGoldFrame(1.6, totalH - 0.58)
+    // Ivory baseboard with bright brass-gold top bead
+    clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset + 0.022, y0, y1, 0, 0.3, uSpan, 0.07, GOLD_BASEBOARD)
+    clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset + 0.026, y0, y1, 0.27, 0.34, uSpan, 0.08, GOLD_TRIM)
     if (isFull) {
-      clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset + 0.018, y0, y1, totalH - 0.26, totalH, uSpan, 0.056, GOLD_TRIM)
-      clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset + 0.028, y0, y1, totalH - 0.14, totalH - 0.05, uSpan, 0.044, GOLD_BRIGHT)
+      clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset + 0.024, y0, y1, totalH - 0.28, totalH, uSpan, 0.088, GOLD_TRIM)
+      clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset + 0.044, y0, y1, totalH - 0.16, totalH - 0.06, uSpan, 0.072, GOLD_BRIGHT)
     }
     return
   }
 
   // Default: 'creamPlaster'
   const baseCol = CREAM_BASE[cellIdx % CREAM_BASE.length]
-  clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset, y0, y1, 0, totalH, uSpan, 0.024, baseCol, true)
-  clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset + 0.016, y0, y1, 0, 0.3, uSpan, 0.044, CREAM_OAK_TRIM)
+  clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset, y0, y1, 0, totalH, uSpan - 0.012, 0.045, baseCol)
+  clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset + 0.022, y0, y1, 0, 0.32, uSpan, 0.072, CREAM_OAK_TRIM)
   if (isFull) {
-    clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset + 0.014, y0, y1, crownBase - 0.05, crownBase, uSpan, 0.032, CREAM_CROWN_LIP)
-    clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset + 0.018, y0, y1, crownBase, totalH, uSpan, 0.054, CREAM_CROWN)
+    clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset + 0.02, y0, y1, crownBase - 0.06, crownBase, uSpan, 0.062, CREAM_CROWN_LIP)
+    clippedBox(k, axis, uCenter, wallCenter, normalSign, faceOffset + 0.024, y0, y1, crownBase, totalH, uSpan, 0.086, CREAM_CROWN)
+  }
+}
+
+// Modular LEGO tile coping along a wall top with crisp 0.026 joints and subtle alternating tones.
+function addSegmentedCap(
+  k: Kit,
+  axis: 'x' | 'z',
+  uStart: number,
+  uSpan: number,
+  wallCenter: number,
+  y: number,
+  thickness: number,
+  height: number,
+  tilePitch = 1.0,
+  seedOffset = 0,
+) {
+  if (uSpan <= 0.04) return
+  const count = Math.max(1, Math.round(uSpan / tilePitch))
+  const step = uSpan / count
+  for (let i = 0; i < count; i++) {
+    const u = uStart + (i + 0.5) * step
+    const col = (i + seedOffset) % 2 === 0 ? EXT_CAP : EXT_CAP_ALT
+    if (axis === 'x') {
+      k.tile(u, y, wallCenter, step, thickness + 0.026, col, height)
+    } else {
+      k.tile(wallCenter, y, u, thickness + 0.026, step, col, height)
+    }
   }
 }
 
@@ -875,7 +969,7 @@ function buildFloorsAndPlinth(
   }
 
   // 2. Per-cell smooth interior floors aligned to the 2×2 cell grid (top surface flush at y = 0).
-  // Floor tiles stay smooth (brickPlastic without LEGO studs); recessed grout/backing sits in plinthKit.
+  // Thick beveled LEGO tile/plank blocks with crisp 0.03 seams revealing recessed grout/backing below.
   for (let z = 0; z < D; z++) {
     for (let x = 0; x < W; x++) {
       const room = grid[z][x]
@@ -883,20 +977,20 @@ function buildFloorsAndPlinth(
       const { wx, wz } = cellToWorld(layout, x, z)
 
       if (floor === 'ceramicTile') {
-        plinthKit.flat(wx, -0.14, wz, cellSize, 0.115, cellSize, CERAMIC_GROUT)
+        plinthKit.flat(wx, -0.14, wz, cellSize, 0.105, cellSize, CERAMIC_GROUT)
         for (let sx = 0; sx < 2; sx++) {
           for (let sz = 0; sz < 2; sz++) {
             const tx = wx - 0.5 + sx
             const tz = wz - 0.5 + sz
             const col = CERAMIC_TONES[hash(x * 2 + sx, z * 2 + sz, 11) % CERAMIC_TONES.length]
-            floorSurfaceKit.box(tx, -0.042, tz, 0.94, 0.042, 0.94, col)
+            floorSurfaceKit.box(tx, -0.058, tz, 0.97, 0.058, 0.97, col)
           }
         }
         if ((x + z) % 2 === 0) {
-          floorSurfaceKit.flat(wx, -0.008, wz, 0.19, 0.011, 0.19, CERAMIC_INLAY, 0, 0, Math.PI / 4)
+          floorSurfaceKit.box(wx, -0.022, wz, 0.21, 0.024, 0.21, CERAMIC_INLAY, 0, 0, Math.PI / 4)
         }
       } else if (floor === 'herringbone') {
-        plinthKit.flat(wx, -0.14, wz, cellSize, 0.12, cellSize, HERRING_BACK)
+        plinthKit.flat(wx, -0.14, wz, cellSize, 0.108, cellSize, HERRING_BACK)
         // French chevron / herringbone parquet in two opposing diagonal bands strictly within cell bounds
         for (let band = 0; band < 2; band++) {
           const dir = band === 0 ? 1 : -1
@@ -904,20 +998,20 @@ function buildFloorsAndPlinth(
           for (let strip = 0; strip < 3; strip++) {
             const bz = wz - 0.52 + strip * 0.52
             const col = HERRING_TONES[hash(x * 2 + band, z * 3 + strip, 23) % HERRING_TONES.length]
-            floorSurfaceKit.box(bx, -0.036, bz, 0.92, 0.036, 0.355, col, 0, 0, dir * (Math.PI / 4))
+            floorSurfaceKit.box(bx, -0.054, bz, 0.89, 0.054, 0.34, col, 0, 0, dir * (Math.PI / 4))
           }
         }
-        // Subtle dark walnut border along room boundaries
+        // Chunky dark walnut border along room boundaries
         if (room) {
           const sameRoom = (nx: number, nz: number) =>
             nx >= 0 && nx < W && nz >= 0 && nz < D && grid[nz][nx]?.id === room.id
-          if (!sameRoom(x, z - 1)) floorSurfaceKit.flat(wx, -0.016, wz - 0.95, cellSize, 0.018, 0.1, HERRING_BORDER)
-          if (!sameRoom(x, z + 1)) floorSurfaceKit.flat(wx, -0.016, wz + 0.95, cellSize, 0.018, 0.1, HERRING_BORDER)
-          if (!sameRoom(x - 1, z)) floorSurfaceKit.flat(wx - 0.95, -0.016, wz, 0.1, 0.018, cellSize, HERRING_BORDER)
-          if (!sameRoom(x + 1, z)) floorSurfaceKit.flat(wx + 0.95, -0.016, wz, 0.1, 0.018, cellSize, HERRING_BORDER)
+          if (!sameRoom(x, z - 1)) floorSurfaceKit.box(wx, -0.048, wz - 0.95, cellSize - 0.03, 0.05, 0.1, HERRING_BORDER)
+          if (!sameRoom(x, z + 1)) floorSurfaceKit.box(wx, -0.048, wz + 0.95, cellSize - 0.03, 0.05, 0.1, HERRING_BORDER)
+          if (!sameRoom(x - 1, z)) floorSurfaceKit.box(wx - 0.95, -0.048, wz, 0.1, 0.05, cellSize - 0.03, HERRING_BORDER)
+          if (!sameRoom(x + 1, z)) floorSurfaceKit.box(wx + 0.95, -0.048, wz, 0.1, 0.05, cellSize - 0.03, HERRING_BORDER)
         }
       } else if (floor === 'marbleCheck') {
-        plinthKit.flat(wx, -0.14, wz, cellSize, 0.115, cellSize, MARBLE_GROUT)
+        plinthKit.flat(wx, -0.14, wz, cellSize, 0.105, cellSize, MARBLE_GROUT)
         for (let sx = 0; sx < 2; sx++) {
           for (let sz = 0; sz < 2; sz++) {
             const tx = wx - 0.5 + sx
@@ -925,33 +1019,33 @@ function buildFloorsAndPlinth(
             const dark = (x * 2 + sx + z * 2 + sz) % 2 === 1
             const h = hash(x * 2 + sx, z * 2 + sz, 31)
             const col = dark ? MARBLE_DARK[h % MARBLE_DARK.length] : MARBLE_WHITE[h % MARBLE_WHITE.length]
-            floorSurfaceKit.box(tx, -0.042, tz, 0.95, 0.042, 0.95, col)
+            floorSurfaceKit.box(tx, -0.058, tz, 0.97, 0.058, 0.97, col)
             // Delicate diagonal marble vein
             const veinCol = dark ? MARBLE_DARK_VEIN : MARBLE_WHITE_VEIN
             const angle = (h % 2 === 0 ? 1 : -1) * 0.58
-            floorSurfaceKit.flat(tx + ((h % 3) - 1) * 0.1, -0.006, tz, 0.64, 0.009, 0.06, veinCol, 0, 0, angle)
+            floorSurfaceKit.flat(tx + ((h % 3) - 1) * 0.1, -0.006, tz, 0.64, 0.008, 0.06, veinCol, 0, 0, angle)
           }
         }
-        // Champagne-gold border inlay along room edges
+        // Bright gold border inlay along room edges
         if (room) {
           const sameRoom = (nx: number, nz: number) =>
             nx >= 0 && nx < W && nz >= 0 && nz < D && grid[nz][nx]?.id === room.id
-          if (!sameRoom(x, z - 1)) floorSurfaceKit.flat(wx, -0.012, wz - 0.955, cellSize, 0.016, 0.09, MARBLE_GOLD_TRIM)
-          if (!sameRoom(x, z + 1)) floorSurfaceKit.flat(wx, -0.012, wz + 0.955, cellSize, 0.016, 0.09, MARBLE_GOLD_TRIM)
-          if (!sameRoom(x - 1, z)) floorSurfaceKit.flat(wx - 0.955, -0.012, wz, 0.09, 0.016, cellSize, MARBLE_GOLD_TRIM)
-          if (!sameRoom(x + 1, z)) floorSurfaceKit.flat(wx + 0.955, -0.012, wz, 0.09, 0.016, cellSize, MARBLE_GOLD_TRIM)
+          if (!sameRoom(x, z - 1)) floorSurfaceKit.box(wx, -0.048, wz - 0.955, cellSize - 0.03, 0.05, 0.09, MARBLE_GOLD_TRIM)
+          if (!sameRoom(x, z + 1)) floorSurfaceKit.box(wx, -0.048, wz + 0.955, cellSize - 0.03, 0.05, 0.09, MARBLE_GOLD_TRIM)
+          if (!sameRoom(x - 1, z)) floorSurfaceKit.box(wx - 0.955, -0.048, wz, 0.09, 0.05, cellSize - 0.03, MARBLE_GOLD_TRIM)
+          if (!sameRoom(x + 1, z)) floorSurfaceKit.box(wx + 0.955, -0.048, wz, 0.09, 0.05, cellSize - 0.03, MARBLE_GOLD_TRIM)
         }
       } else if (floor === 'terrazzo') {
-        plinthKit.flat(wx, -0.14, wz, cellSize, 0.115, cellSize, TERRAZZO_GROUT)
+        plinthKit.flat(wx, -0.14, wz, cellSize, 0.105, cellSize, TERRAZZO_GROUT)
         for (let sx = 0; sx < 2; sx++) {
           for (let sz = 0; sz < 2; sz++) {
             const tx = wx - 0.5 + sx
             const tz = wz - 0.5 + sz
             const baseCol = TERRAZZO_BASE[hash(x * 2 + sx, z * 2 + sz, 41) % TERRAZZO_BASE.length]
-            floorSurfaceKit.box(tx, -0.04, tz, 0.96, 0.04, 0.96, baseCol)
+            floorSurfaceKit.box(tx, -0.056, tz, 0.97, 0.056, 0.97, baseCol)
           }
         }
-        // Embedded colorful stone aggregate chips flush with floor surface
+        // Embedded high-saturation ABS aggregate chips flush with floor surface
         for (let c = 0; c < 6; c++) {
           const h1 = hash(x, z, 100 + c * 3)
           const h2 = hash(x, z, 200 + c * 5)
@@ -961,26 +1055,25 @@ function buildFloorsAndPlinth(
           const cd = 0.08 + (h2 % 7) * 0.012
           const rot = ((h1 + h2) % 628) / 100
           const chipCol = TERRAZZO_CHIPS[(h1 + c) % TERRAZZO_CHIPS.length]
-          floorSurfaceKit.flat(wx + ox, -0.005, wz + oz, cw, 0.008, cd, chipCol, 0, 0, rot)
+          floorSurfaceKit.box(wx + ox, -0.012, wz + oz, cw, 0.014, cd, chipCol, 0, 0, rot)
         }
       } else {
-        // Default: 'oakPlank' — staggered 1×2 stud-width warm oak planks so all seams
-        // sit cleanly on integer boundaries and every 1.0-pitch stud centers on its plank.
-        plinthKit.flat(wx, -0.14, wz, cellSize, 0.12, cellSize, OAK_BACK)
+        // Default: 'oakPlank' — thick staggered 1×2 stud-width honey oak planks with crisp 0.03 seams.
+        plinthKit.flat(wx, -0.14, wz, cellSize, 0.105, cellSize, OAK_BACK)
         // Row 0 (z = wz - 0.5): 1×2 oak plank aligned to cell X span
         const row0Col = OAK_TONES[hash(x, z * 2, 5) % OAK_TONES.length]
-        floorSurfaceKit.box(wx, -0.038, wz - 0.5, 1.968, 0.038, 0.968, row0Col)
+        floorSurfaceKit.box(wx, -0.056, wz - 0.5, 1.97, 0.056, 0.97, row0Col)
         // Row 1 (z = wz + 0.5): staggered by 1 stud across adjacent oak cells in the same room
         const rz1 = wz + 0.5
         if (!sameOakRoom(room, x - 1, z)) {
           const leftCol = OAK_TONES[hash(x, z * 2 + 1, 9) % OAK_TONES.length]
-          floorSurfaceKit.box(wx - 0.5, -0.038, rz1, 0.968, 0.038, 0.968, leftCol)
+          floorSurfaceKit.box(wx - 0.5, -0.056, rz1, 0.97, 0.056, 0.97, leftCol)
         }
         const rightCol = OAK_TONES[hash(x + 1, z * 2 + 1, 9) % OAK_TONES.length]
         if (sameOakRoom(room, x + 1, z)) {
-          floorSurfaceKit.box(wx + 1, -0.038, rz1, 1.968, 0.038, 0.968, rightCol)
+          floorSurfaceKit.box(wx + 1, -0.056, rz1, 1.97, 0.056, 0.97, rightCol)
         } else {
-          floorSurfaceKit.box(wx + 0.5, -0.038, rz1, 0.968, 0.038, 0.968, rightCol)
+          floorSurfaceKit.box(wx + 0.5, -0.056, rz1, 0.97, 0.056, 0.97, rightCol)
         }
       }
     }
@@ -1154,27 +1247,29 @@ function addBoxwoodParterre(
   const hedgeW = 0.42
   const curbH = 0.16
   const hedgeH = 0.42
+  const stoneCurbH = goldTrim !== null ? curbH - 0.03 : curbH
+  const hedgeBaseY = GROUND_Y + (goldTrim !== null ? curbH + 0.005 : curbH)
 
   // Stone perimeter curb
-  k.box(cx, GROUND_Y, cz - pd / 2 + 0.24, pw, curbH, 0.48, stoneCol)
-  k.box(cx, GROUND_Y, cz + pd / 2 - 0.24, pw, curbH, 0.48, stoneCol)
-  k.box(cx - pw / 2 + 0.24, GROUND_Y, cz, 0.48, curbH, pd - 0.96, stoneCol)
-  k.box(cx + pw / 2 - 0.24, GROUND_Y, cz, 0.48, curbH, pd - 0.96, stoneCol)
+  k.box(cx, GROUND_Y, cz - pd / 2 + 0.24, pw, stoneCurbH, 0.48, stoneCol)
+  k.box(cx, GROUND_Y, cz + pd / 2 - 0.24, pw, stoneCurbH, 0.48, stoneCol)
+  k.box(cx - pw / 2 + 0.24, GROUND_Y, cz, 0.48, stoneCurbH, pd - 0.96, stoneCol)
+  k.box(cx + pw / 2 - 0.24, GROUND_Y, cz, 0.48, stoneCurbH, pd - 0.96, stoneCol)
   if (goldTrim !== null) {
-    k.box(cx, GROUND_Y + curbH - 0.04, cz - pd / 2 + 0.24, pw + 0.04, 0.045, 0.52, goldTrim)
-    k.box(cx, GROUND_Y + curbH - 0.04, cz + pd / 2 - 0.24, pw + 0.04, 0.045, 0.52, goldTrim)
-    k.box(cx - pw / 2 + 0.24, GROUND_Y + curbH - 0.04, cz, 0.52, 0.045, pd - 0.92, goldTrim)
-    k.box(cx + pw / 2 - 0.24, GROUND_Y + curbH - 0.04, cz, 0.52, 0.045, pd - 0.92, goldTrim)
+    k.box(cx, GROUND_Y + curbH - 0.03, cz - pd / 2 + 0.24, pw + 0.04, 0.035, 0.52, goldTrim)
+    k.box(cx, GROUND_Y + curbH - 0.03, cz + pd / 2 - 0.24, pw + 0.04, 0.035, 0.52, goldTrim)
+    k.box(cx - pw / 2 + 0.24, GROUND_Y + curbH - 0.03, cz, 0.52, 0.035, pd - 0.92, goldTrim)
+    k.box(cx + pw / 2 - 0.24, GROUND_Y + curbH - 0.03, cz, 0.52, 0.035, pd - 0.92, goldTrim)
   }
 
   // Clipped boxwood hedge bars + crisp corner bollards
-  k.box(cx, GROUND_Y + curbH, cz - pd / 2 + 0.24, pw - 0.12, hedgeH, hedgeW, GARDEN_HEDGE_MID)
-  k.box(cx, GROUND_Y + curbH, cz + pd / 2 - 0.24, pw - 0.12, hedgeH, hedgeW, GARDEN_HEDGE_MID)
-  k.box(cx - pw / 2 + 0.24, GROUND_Y + curbH, cz, hedgeW, hedgeH, pd - 0.92, GARDEN_HEDGE_MID)
-  k.box(cx + pw / 2 - 0.24, GROUND_Y + curbH, cz, hedgeW, hedgeH, pd - 0.92, GARDEN_HEDGE_MID)
+  k.box(cx, hedgeBaseY, cz - pd / 2 + 0.24, pw - 0.12, hedgeH, hedgeW, GARDEN_HEDGE_MID)
+  k.box(cx, hedgeBaseY, cz + pd / 2 - 0.24, pw - 0.12, hedgeH, hedgeW, GARDEN_HEDGE_MID)
+  k.box(cx - pw / 2 + 0.24, hedgeBaseY, cz, hedgeW, hedgeH, pd - 0.92, GARDEN_HEDGE_MID)
+  k.box(cx + pw / 2 - 0.24, hedgeBaseY, cz, hedgeW, hedgeH, pd - 0.92, GARDEN_HEDGE_MID)
   for (const sx of [-1, 1]) {
     for (const sz of [-1, 1]) {
-      k.box(cx + sx * (pw / 2 - 0.24), GROUND_Y + curbH, cz + sz * (pd / 2 - 0.24), 0.52, hedgeH + 0.08, 0.52, GARDEN_HEDGE_DARK)
+      k.box(cx + sx * (pw / 2 - 0.24), hedgeBaseY, cz + sz * (pd / 2 - 0.24), 0.52, hedgeH + 0.08, 0.52, GARDEN_HEDGE_DARK)
     }
   }
 
@@ -1352,13 +1447,13 @@ function addPalaceBalustrade(k: Kit, fx: number, fz: number, gateHalfW: number) 
     if (axis === 'x') {
       k.box(mid, GROUND_Y, fixed, len, 0.22, 0.34, ENT_PAL_MARBLE)
       k.box(mid, GROUND_Y + 0.2, fixed, len, 0.04, 0.37, ENT_PAL_GOLD)
-      k.box(mid, GROUND_Y + 0.82, fixed, len, 0.13, 0.34, ENT_PAL_MARBLE)
-      k.box(mid, GROUND_Y + 0.91, fixed, len + 0.04, 0.04, 0.37, ENT_PAL_GOLD)
+      k.box(mid, GROUND_Y + 0.82, fixed, len, 0.095, 0.34, ENT_PAL_MARBLE)
+      k.box(mid, GROUND_Y + 0.915, fixed, len + 0.04, 0.04, 0.37, ENT_PAL_GOLD)
     } else {
       k.box(fixed, GROUND_Y, mid, 0.34, 0.22, len, ENT_PAL_MARBLE)
       k.box(fixed, GROUND_Y + 0.2, mid, 0.37, 0.04, len, ENT_PAL_GOLD)
-      k.box(fixed, GROUND_Y + 0.82, mid, 0.34, 0.13, len, ENT_PAL_MARBLE)
-      k.box(fixed, GROUND_Y + 0.91, mid, 0.37, 0.04, len + 0.04, ENT_PAL_GOLD)
+      k.box(fixed, GROUND_Y + 0.82, mid, 0.34, 0.095, len, ENT_PAL_MARBLE)
+      k.box(fixed, GROUND_Y + 0.915, mid, 0.37, 0.04, len + 0.04, ENT_PAL_GOLD)
     }
     // Classical turned marble balusters
     const balusters = Math.max(2, Math.round(len / 0.62))
@@ -1473,8 +1568,57 @@ function buildSurroundings(
   }
   surroundingsGroup.add(lawnGroup)
 
-  // 2. Bespoke south entrance promenade leading from the entrance steps (z = D + 2..plotHalf).
+  // 2. Smooth harbor-style perimeter stone apron (~1.0 wide around the plinth outer edge,
+  // avoiding the south entrance landing steps) + bespoke south promenade leading to plotHalf.
   const walkwayKit = new Kit()
+  const apronInnerX = W + EXT_WALL_T + 0.18
+  const apronInnerZ = D + EXT_WALL_T + 0.18
+  const apronOuterX = W + 2.0
+  const apronOuterZ = D + 2.0
+  const apronW = apronOuterX - apronInnerX
+  const apronCX = (apronInnerX + apronOuterX) / 2
+  const apronCZ = (apronInnerZ + apronOuterZ) / 2
+  const apronPalette =
+    layout.kind === 'villa' ? APRON_VILLA : layout.kind === 'villaLuxury' ? APRON_LUX : APRON_PAL
+  const stepHalfW = (ent.span * cellSize + 0.8) / 2
+
+  const addStoneApronRun = (axis: 'x' | 'z', fixed: number, a: number, b: number, seedBase: number) => {
+    const len = b - a
+    if (len <= 0.1) return
+    const mid = (a + b) / 2
+    if (axis === 'x') {
+      walkwayKit.flat(mid, GROUND_Y - 0.01, fixed, len, 0.026, apronW, APRON_GROUT)
+    } else {
+      walkwayKit.flat(fixed, GROUND_Y - 0.01, mid, apronW, 0.026, len, APRON_GROUT)
+    }
+    const count = Math.max(1, Math.round(len))
+    const step = len / count
+    for (let i = 0; i < count; i++) {
+      const u = a + (i + 0.5) * step
+      const col = apronPalette[hash(seedBase + i, Math.round(fixed * 2), 91) % apronPalette.length]
+      if (axis === 'x') {
+        walkwayKit.tile(u, GROUND_Y - 0.008, fixed, step, apronW, col, 0.068)
+      } else {
+        walkwayKit.tile(fixed, GROUND_Y - 0.008, u, apronW, step, col, 0.068)
+      }
+    }
+  }
+
+  // Four corner stone tiles + four perimeter runs (south split around entrance steps)
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) {
+      const cx = sx * apronCX
+      const cz = sz * apronCZ
+      walkwayKit.flat(cx, GROUND_Y - 0.01, cz, apronW, 0.026, apronW, APRON_GROUT)
+      walkwayKit.tile(cx, GROUND_Y - 0.008, cz, apronW, apronW, apronPalette[0], 0.068)
+    }
+  }
+  addStoneApronRun('x', -apronCZ, -apronInnerX, apronInnerX, 11)
+  addStoneApronRun('z', -apronCX, -apronInnerZ, apronInnerZ, 37)
+  addStoneApronRun('z', apronCX, -apronInnerZ, apronInnerZ, 61)
+  addStoneApronRun('x', apronCZ, -apronInnerX, entCenterX - stepHalfW - 0.02, 83)
+  addStoneApronRun('x', apronCZ, entCenterX + stepHalfW + 0.02, apronInnerX, 109)
+
   const walkStartZ = D + 2
   const walkEndZ = plotHalf
   const walkLen = walkEndZ - walkStartZ
@@ -1592,7 +1736,7 @@ function buildSurroundings(
     // Entry flanking cream-stone timber planters & low blossoms
     for (const s of [-1, 1]) {
       addCottageEntryPlanter(greeneryKit, entCenterX + s * 3.15, D + 1.55, s > 0 ? 11 : 7)
-      flower(greeneryKit, entCenterX + s * 4.65, D + 1.85, 0, 0.72, GROUND_Y)
+      flower(greeneryKit, entCenterX + s * 4.65, D + 2.45, 0, 0.72, GROUND_Y)
       // Front yard symmetrical wooden flowerbeds, rounded shrubs & blooms
       addWoodFlowerBed(greeneryKit, s * 6.8, D + 3.25, false, s > 0 ? 21 : 13)
       bush(greeneryKit, s * 10.7, D + 3.2, 2, 0.74, GROUND_Y)
@@ -1851,7 +1995,7 @@ function addSouthEntranceDoor(
       k.box(jx, 0.05, wallCenter, jambW, doorH, EXT_WALL_T + 0.12, ENT_VILLA_CREAM)
       // Brass hinges visible on both faces along the outer jamb pivot
       const hingeX = uCenter + s * (openW / 2 - jambW - 0.01)
-      for (const hy of [0.46, 2.78]) {
+      for (const hy of [0.46, 2.9]) {
         k.cyl(hingeX, hy, wallCenter, 0.055, 0.34, ENT_VILLA_BRASS)
       }
     }
@@ -1938,7 +2082,7 @@ function addSouthEntranceDoor(
       k.box(lanternX, 2.44, wallCenter, 0.09, 0.2, EXT_WALL_T + 0.25, ENT_LUX_LAMP)
       // Three gilded brass hinges along the outer jamb pivot
       const hingeX = uCenter + s * (openW / 2 - jambW - 0.01)
-      for (const hy of [0.44, 1.66, 2.86]) {
+      for (const hy of [0.44, 1.72, 2.98]) {
         k.cyl(hingeX, hy, wallCenter, 0.052, 0.32, ENT_LUX_GOLD)
       }
     }
@@ -2030,7 +2174,7 @@ function addSouthEntranceDoor(
     k.box(jx, doorH - 0.22, wallCenter, jambW + 0.14, 0.14, EXT_WALL_T + 0.24, ENT_PAL_GOLD_DEEP)
     k.box(jx, doorH - 0.08, wallCenter, jambW + 0.16, 0.08, EXT_WALL_T + 0.26, ENT_PAL_MARBLE)
     const hingeX = uCenter + s * (openW / 2 - jambW - 0.01)
-    for (const hy of [0.44, 1.66, 2.86]) {
+    for (const hy of [0.44, 1.72, 2.98]) {
       k.cyl(hingeX, hy, wallCenter, 0.052, 0.32, ENT_PAL_GOLD)
     }
   }
@@ -2107,48 +2251,8 @@ function addSouthEntranceDoor(
   }
 }
 
-function addSouthEntranceDoorLow(
-  k: Kit,
-  kind: HouseKind,
-  uCenter: number,
-  wallCenter: number,
-  span: number,
-) {
-  const spanLen = span * cellSize
-  const openW = Math.min(spanLen - WIN_MARGIN * 2, 3.32)
-  const jambW = 0.16
-  const leafSpan = (openW - jambW * 2 - 0.06) / 2
-
-  const isPalace = kind === 'villaPalace'
-  const isLuxury = kind === 'villaLuxury'
-  const thresholdCol = isPalace ? ENT_PAL_MARBLE : isLuxury ? ENT_LUX_STONE : ENT_VILLA_WALNUT
-  const jambCol = isPalace ? ENT_PAL_MARBLE : isLuxury ? ENT_LUX_MARBLE : ENT_VILLA_CREAM
-  const leafCol = isPalace ? ENT_PAL_EBONY : isLuxury ? ENT_LUX_MAHOGANY : ENT_VILLA_WALNUT
-  const trimCol = isPalace ? ENT_PAL_GOLD : isLuxury ? ENT_LUX_GOLD : ENT_VILLA_HONEY
-
-  // Low bespoke threshold across entrance opening
-  k.box(uCenter, 0, wallCenter, openW + 0.22, 0.06, EXT_WALL_T + 0.18, thresholdCol)
-  if (isPalace || isLuxury) {
-    k.box(uCenter, 0.045, wallCenter, openW + 0.14, 0.022, EXT_WALL_T + 0.21, trimCol)
-  }
-
-  for (const s of [-1, 1]) {
-    const jx = uCenter + s * (openW / 2 - jambW / 2)
-    k.box(jx, 0.04, wallCenter, jambW + (isPalace ? 0.08 : isLuxury ? 0.04 : 0), EXT_LOW_H - 0.09, EXT_WALL_T + (isPalace ? 0.18 : 0.12), jambCol)
-    k.box(jx, EXT_LOW_H - 0.05, wallCenter, jambW + (isPalace ? 0.1 : 0.04), 0.05, EXT_WALL_T + (isPalace ? 0.2 : 0.14), isPalace || isLuxury ? trimCol : EXT_CAP)
-    if (isPalace || isLuxury) {
-      k.box(jx, 0.22, wallCenter, jambW + 0.1, 0.05, EXT_WALL_T + 0.2, trimCol)
-    }
-    const lx = uCenter + s * (leafSpan / 2 + 0.025)
-    k.box(lx, 0.06, wallCenter, leafSpan, 0.16, 0.14, leafCol)
-    k.box(lx, isPalace || isLuxury ? 0.06 : 0.17, wallCenter, leafSpan - 0.08, isPalace || isLuxury ? 0.13 : 0.045, 0.168, trimCol)
-  }
-}
-
 function addInteriorDoor(
   fullKit: Kit,
-  halfKit: Kit,
-  lowKit: Kit,
   style: string,
   axis: 'x' | 'z',
   uCenter: number,
@@ -2157,67 +2261,38 @@ function addInteriorDoor(
   frostedGlassMat: T.MeshStandardMaterial,
   paneGeos: T.BufferGeometry[],
   fullPanes: T.Mesh[],
-  halfPanes: T.Mesh[],
   allWindowPanes: T.Mesh[],
 ) {
   const jambW = 0.14
-  const jambT = IN_WALL_T + 0.08
-  const thresholdT = IN_WALL_T + 0.14
+  const jambT = IN_WALL_T + 0.14
+  const thresholdT = IN_WALL_T + 0.18
   const leafW = cellSize - jambW * 2 - 0.02
-  const leafT = 0.12
+  const leafT = 0.13
   const pal = doorPalette(style)
 
-  const halfCapY = IN_WALL_HALF_H - 0.06
-  const lowCapY = IN_WALL_LOW_H - 0.05
   const fullTopY = IN_DOOR_TOP - 0.06
 
-  // Flush stylized threshold across doorway in all 3 modes
-  for (const kit of [fullKit, halfKit, lowKit]) {
-    doorBox(kit, axis, uCenter, wallCenter, 0, 0, cellSize, 0.03, thresholdT, pal.threshold, true)
-  }
+  // Flush stylized threshold across doorway (full wall mode only)
+  doorBox(fullKit, axis, uCenter, wallCenter, 0, 0, cellSize, 0.03, thresholdT, pal.threshold, true)
 
-  // Jambs in full, half & low modes
+  // Jambs (full wall mode only)
   for (const s of [-1, 1]) {
     const ju = uCenter + s * (cellSize / 2 - jambW / 2)
     doorBox(fullKit, axis, ju, wallCenter, 0, 0.03, jambW, fullTopY - 0.03, jambT, pal.casing)
-    doorBox(halfKit, axis, ju, wallCenter, 0, 0.03, jambW, halfCapY - 0.03, jambT, pal.casing)
-    doorBox(halfKit, axis, ju, wallCenter, 0, halfCapY, jambW + 0.02, 0.06, jambT + 0.02, EXT_CAP)
-    doorBox(lowKit, axis, ju, wallCenter, 0, 0.03, jambW, lowCapY - 0.03, jambT, pal.casing)
-    doorBox(lowKit, axis, ju, wallCenter, 0, lowCapY, jambW + 0.02, 0.05, jambT + 0.02, EXT_CAP)
     if (style === 'gildedPalaceDoor') {
       const trimU = uCenter + s * (cellSize / 2 - jambW - 0.015)
       doorBox(fullKit, axis, trimU, wallCenter, 0, 0.03, 0.035, fullTopY - 0.04, jambT + 0.03, DOOR_PALACE_GOLD)
-      doorBox(halfKit, axis, trimU, wallCenter, 0, 0.03, 0.035, halfCapY - 0.03, jambT + 0.03, DOOR_PALACE_GOLD)
-      doorBox(lowKit, axis, trimU, wallCenter, 0, 0.03, 0.035, lowCapY - 0.03, jambT + 0.03, DOOR_PALACE_GOLD)
     }
   }
 
   // Full-mode lintel
   doorBox(fullKit, axis, uCenter, wallCenter, 0, fullTopY, cellSize, 0.14, jambT + 0.04, pal.casing)
 
-  // Low-mode stylized door bottom indicator bar (0.18 high)
-  doorBox(lowKit, axis, uCenter, wallCenter, 0, 0.03, leafW, 0.18, leafT, pal.leaf)
-  doorBox(lowKit, axis, uCenter, wallCenter, 0, 0.17, leafW - 0.08, 0.04, leafT + 0.03, pal.accent)
-
-  // Half-mode neat cut-cap flush across door leaf top (y = 1.29..1.35)
-  doorBox(halfKit, axis, uCenter, wallCenter, 0, halfCapY, leafW + 0.02, 0.06, leafT + 0.04, EXT_CAP)
-
   const latchU = uCenter + leafW * 0.35
 
   if (style === 'whiteFrenchDoor') {
-    // HALF: white stiles + bottom kick panel + lower transparent French glass + white lattice + refined pull
-    const stileW = 0.15
-    doorBox(halfKit, axis, uCenter, wallCenter, 0, 0.03, leafW, 0.42, leafT, DOOR_FRENCH_WHITE)
-    doorBox(halfKit, axis, uCenter, wallCenter, 0, 0.11, leafW - 0.28, 0.26, leafT + 0.03, DOOR_FRENCH_CREAM)
-    for (const s of [-1, 1]) {
-      doorBox(halfKit, axis, uCenter + s * (leafW / 2 - stileW / 2), wallCenter, 0, 0.45, stileW, halfCapY - 0.45, leafT, DOOR_FRENCH_WHITE)
-    }
-    doorBox(halfKit, axis, uCenter, wallCenter, 0, 0.45, 0.045, halfCapY - 0.45, 0.08, DOOR_FRENCH_MUNTIN, true)
-    doorBox(halfKit, axis, uCenter, wallCenter, 0, 0.86, leafW - stileW * 1.8, 0.045, 0.08, DOOR_FRENCH_MUNTIN, true)
-    doorBox(halfKit, axis, uCenter + leafW * 0.41, wallCenter, 0, 0.96, 0.055, 0.22, 0.21, DOOR_FRENCH_HANDLE)
-    addDoorGlassPane(axis, uCenter, wallCenter, 0.45, halfCapY, leafW - stileW * 2, 0.036, windowMat, paneGeos, halfPanes, 'interior-door-french-half', allWindowPanes)
-
     // FULL: white stiles + kick panel + tall 2×4 French grid glass + refined pull
+    const stileW = 0.15
     const glassY0 = 0.64
     const glassY1 = fullTopY - 0.16
     const glassH = glassY1 - glassY0
@@ -2231,37 +2306,25 @@ function addInteriorDoor(
     for (let row = 1; row <= 3; row++) {
       doorBox(fullKit, axis, uCenter, wallCenter, 0, glassY0 + (glassH * row) / 4, leafW - stileW * 1.8, 0.046, 0.08, DOOR_FRENCH_MUNTIN, true)
     }
-    doorBox(fullKit, axis, uCenter + leafW * 0.41, wallCenter, 0, 0.98, 0.055, 0.28, 0.22, DOOR_FRENCH_HANDLE)
+    doorBox(fullKit, axis, uCenter + leafW * 0.41, wallCenter, 0, 1.04, 0.055, 0.28, 0.22, DOOR_FRENCH_HANDLE)
     addDoorGlassPane(axis, uCenter, wallCenter, glassY0 + 0.02, glassY1 - 0.02, leafW - stileW * 2, 0.038, windowMat, paneGeos, fullPanes, 'interior-door-french-full', allWindowPanes)
     return
   }
 
   if (style === 'frostedBathDoor') {
     const stileW = 0.11
-    // HALF: silver aluminum frame + frosted glass bottom section + horizontal anti-collision waist bar + silver pull
-    doorBox(halfKit, axis, uCenter, wallCenter, 0, 0.03, leafW, 0.18, leafT, DOOR_FROST_FRAME)
-    for (const s of [-1, 1]) {
-      doorBox(halfKit, axis, uCenter + s * (leafW / 2 - stileW / 2), wallCenter, 0, 0.21, stileW, halfCapY - 0.21, leafT, DOOR_FROST_FRAME)
-    }
-    doorBox(halfKit, axis, uCenter, wallCenter, 0, 0.92, leafW - 0.06, 0.13, leafT + 0.04, DOOR_FROST_FRAME)
-    doorBox(halfKit, axis, uCenter, wallCenter, 0, 0.96, leafW - 0.14, 0.045, leafT + 0.06, DOOR_FROST_TRIM, true)
-    doorBox(halfKit, axis, latchU, wallCenter, 0, 0.95, 0.05, 0.26, 0.22, DOOR_FROST_HANDLE)
-    doorBox(halfKit, axis, latchU, wallCenter, 0, 1.00, 0.065, 0.04, 0.18, DOOR_FROST_DARK)
-    doorBox(halfKit, axis, latchU, wallCenter, 0, 1.14, 0.065, 0.04, 0.18, DOOR_FROST_DARK)
-    addDoorGlassPane(axis, uCenter, wallCenter, 0.21, halfCapY, leafW - stileW * 2, 0.045, frostedGlassMat, paneGeos, halfPanes, 'interior-door-frosted-half')
-
     // FULL: silver aluminum perimeter + full frosted glass + anti-collision waist bar + silver pull
     doorBox(fullKit, axis, uCenter, wallCenter, 0, 0.03, leafW, 0.20, leafT, DOOR_FROST_FRAME)
     doorBox(fullKit, axis, uCenter, wallCenter, 0, fullTopY - 0.14, leafW, 0.14, leafT, DOOR_FROST_FRAME)
     for (const s of [-1, 1]) {
       doorBox(fullKit, axis, uCenter + s * (leafW / 2 - stileW / 2), wallCenter, 0, 0.23, stileW, fullTopY - 0.37, leafT, DOOR_FROST_FRAME)
     }
-    doorBox(fullKit, axis, uCenter, wallCenter, 0, 0.96, leafW - 0.06, 0.14, leafT + 0.04, DOOR_FROST_FRAME)
-    doorBox(fullKit, axis, uCenter, wallCenter, 0, 1.00, leafW - 0.14, 0.05, leafT + 0.06, DOOR_FROST_TRIM, true)
-    doorBox(fullKit, axis, uCenter, wallCenter, 0, 2.46, leafW - 0.16, 0.05, leafT + 0.02, DOOR_FROST_DARK, true)
-    doorBox(fullKit, axis, latchU, wallCenter, 0, 0.98, 0.055, 0.34, 0.22, DOOR_FROST_HANDLE)
-    doorBox(fullKit, axis, latchU, wallCenter, 0, 1.04, 0.07, 0.045, 0.18, DOOR_FROST_DARK)
-    doorBox(fullKit, axis, latchU, wallCenter, 0, 1.24, 0.07, 0.045, 0.18, DOOR_FROST_DARK)
+    doorBox(fullKit, axis, uCenter, wallCenter, 0, 1.0, leafW - 0.06, 0.14, leafT + 0.04, DOOR_FROST_FRAME)
+    doorBox(fullKit, axis, uCenter, wallCenter, 0, 1.04, leafW - 0.14, 0.05, leafT + 0.06, DOOR_FROST_TRIM, true)
+    doorBox(fullKit, axis, uCenter, wallCenter, 0, 2.56, leafW - 0.16, 0.05, leafT + 0.02, DOOR_FROST_DARK, true)
+    doorBox(fullKit, axis, latchU, wallCenter, 0, 1.02, 0.055, 0.34, 0.22, DOOR_FROST_HANDLE)
+    doorBox(fullKit, axis, latchU, wallCenter, 0, 1.08, 0.07, 0.045, 0.18, DOOR_FROST_DARK)
+    doorBox(fullKit, axis, latchU, wallCenter, 0, 1.28, 0.07, 0.045, 0.18, DOOR_FROST_DARK)
     addDoorGlassPane(axis, uCenter, wallCenter, 0.23, fullTopY - 0.14, leafW - stileW * 2, 0.048, frostedGlassMat, paneGeos, fullPanes, 'interior-door-frosted-full')
     return
   }
@@ -2270,28 +2333,12 @@ function addInteriorDoor(
     const planks = 4
     const pw = (leafW - 0.02) / planks
 
-    // HALF: deep walnut vertical planks + forged black-iron straps, rivets & long vintage handle
-    for (let p = 0; p < planks; p++) {
-      const pu = uCenter - leafW / 2 + 0.01 + (p + 0.5) * pw
-      doorBox(halfKit, axis, pu, wallCenter, 0, 0.03, pw - 0.022, halfCapY - 0.03, leafT, DOOR_ARCH_PLANKS[p % DOOR_ARCH_PLANKS.length])
-    }
-    for (const ry of [0.26, 0.98]) {
-      doorBox(halfKit, axis, uCenter, wallCenter, 0, ry, leafW - 0.04, 0.085, leafT + 0.04, DOOR_ARCH_IRON)
-      for (let r = 0; r < 3; r++) {
-        const ru = uCenter - leafW * 0.34 + r * (leafW * 0.34)
-        doorBox(halfKit, axis, ru, wallCenter, 0, ry + 0.015, 0.055, 0.055, leafT + 0.065, DOOR_ARCH_RIVET)
-      }
-    }
-    doorBox(halfKit, axis, latchU, wallCenter, 0, 0.92, 0.065, 0.30, 0.22, DOOR_ARCH_IRON)
-    doorBox(halfKit, axis, latchU, wallCenter, 0, 0.89, 0.095, 0.06, 0.17, DOOR_ARCH_RIVET)
-    doorBox(halfKit, axis, latchU, wallCenter, 0, 1.19, 0.095, 0.06, 0.17, DOOR_ARCH_RIVET)
-
     // FULL: stepped LEGO arch lintel & arched vertical-plank door + iron straps, rivets & long handle
     const archSteps: readonly [number, number, number][] = [
-      [2.58, 0.20, leafW - 0.22],
-      [2.78, 0.19, leafW - 0.54],
-      [2.97, 0.19, leafW - 0.92],
-      [3.16, 0.18, leafW - 1.30],
+      [2.73, 0.20, leafW - 0.22],
+      [2.93, 0.19, leafW - 0.54],
+      [3.12, 0.19, leafW - 0.92],
+      [3.31, 0.18, leafW - 1.30],
     ]
     for (const [sy, sh, clearW] of archSteps) {
       const sideW = (leafW - clearW) / 2 + 0.02
@@ -2306,61 +2353,45 @@ function addInteriorDoor(
       const pu = uCenter - leafW / 2 + 0.01 + (p + 0.5) * pw
       doorBox(fullKit, axis, pu, wallCenter, 0, 0.03, pw - 0.022, fullTopY - 0.03, leafT, DOOR_ARCH_PLANKS[p % DOOR_ARCH_PLANKS.length])
     }
-    for (const ry of [0.30, 1.04, 2.26]) {
+    for (const ry of [0.30, 1.08, 2.38]) {
       doorBox(fullKit, axis, uCenter, wallCenter, 0, ry, leafW - 0.04, 0.09, leafT + 0.04, DOOR_ARCH_IRON)
       for (let r = 0; r < 3; r++) {
         const ru = uCenter - leafW * 0.34 + r * (leafW * 0.34)
         doorBox(fullKit, axis, ru, wallCenter, 0, ry + 0.015, 0.055, 0.055, leafT + 0.065, DOOR_ARCH_RIVET)
       }
     }
-    doorBox(fullKit, axis, latchU, wallCenter, 0, 0.96, 0.065, 0.34, 0.22, DOOR_ARCH_IRON)
-    doorBox(fullKit, axis, latchU, wallCenter, 0, 0.92, 0.095, 0.07, 0.17, DOOR_ARCH_RIVET)
-    doorBox(fullKit, axis, latchU, wallCenter, 0, 1.26, 0.095, 0.07, 0.17, DOOR_ARCH_RIVET)
+    doorBox(fullKit, axis, latchU, wallCenter, 0, 1.02, 0.065, 0.34, 0.22, DOOR_ARCH_IRON)
+    doorBox(fullKit, axis, latchU, wallCenter, 0, 0.98, 0.095, 0.07, 0.17, DOOR_ARCH_RIVET)
+    doorBox(fullKit, axis, latchU, wallCenter, 0, 1.32, 0.095, 0.07, 0.17, DOOR_ARCH_RIVET)
     return
   }
 
   if (style === 'gildedPalaceDoor') {
-    // HALF: cream-ivory leaf + complete lower double-layered gold relief frame + symmetrical gilded double handles
-    doorBox(halfKit, axis, uCenter, wallCenter, 0, 0.03, leafW, halfCapY - 0.03, leafT, DOOR_PALACE_LEAF)
-    addGildedReliefFrame(halfKit, axis, uCenter, wallCenter, 0.16, 0.88, leafW - 0.26, leafT)
-    for (const s of [-1, 1]) {
-      const hu = uCenter + s * 0.16
-      doorBox(halfKit, axis, hu, wallCenter, 0, 0.94, 0.095, 0.26, leafT + 0.045, DOOR_PALACE_GOLD)
-      doorBox(halfKit, axis, hu, wallCenter, 0, 0.97, 0.055, 0.20, 0.22, DOOR_PALACE_GOLD_BRIGHT)
-    }
-
     // FULL: cream-ivory leaf + gilded crown crest + upper & lower carved relief frames + symmetrical gilded double handles
     doorBox(fullKit, axis, uCenter, wallCenter, 0, 0.03, leafW, fullTopY - 0.03, leafT, DOOR_PALACE_LEAF)
-    addGildedReliefFrame(fullKit, axis, uCenter, wallCenter, 0.20, 1.26, leafW - 0.26, leafT)
-    addGildedReliefFrame(fullKit, axis, uCenter, wallCenter, 1.56, fullTopY - 0.22, leafW - 0.26, leafT)
-    doorBox(fullKit, axis, uCenter, wallCenter, 0, 2.24, 0.20, 0.20, leafT + 0.055, DOOR_PALACE_GOLD_BRIGHT)
+    addGildedReliefFrame(fullKit, axis, uCenter, wallCenter, 0.20, 1.32, leafW - 0.26, leafT)
+    addGildedReliefFrame(fullKit, axis, uCenter, wallCenter, 1.62, fullTopY - 0.22, leafW - 0.26, leafT)
+    doorBox(fullKit, axis, uCenter, wallCenter, 0, 2.34, 0.20, 0.20, leafT + 0.055, DOOR_PALACE_GOLD_BRIGHT)
     // Gilded crown ornament atop lintel
     doorBox(fullKit, axis, uCenter, wallCenter, 0, fullTopY + 0.10, cellSize * 0.62, 0.12, jambT + 0.08, DOOR_PALACE_GOLD)
     doorBox(fullKit, axis, uCenter, wallCenter, 0, fullTopY + 0.20, cellSize * 0.30, 0.11, jambT + 0.10, DOOR_PALACE_GOLD_BRIGHT)
     for (const s of [-1, 1]) {
       const hu = uCenter + s * 0.16
-      doorBox(fullKit, axis, hu, wallCenter, 0, 0.98, 0.10, 0.34, leafT + 0.045, DOOR_PALACE_GOLD)
-      doorBox(fullKit, axis, hu, wallCenter, 0, 1.02, 0.06, 0.26, 0.22, DOOR_PALACE_GOLD_BRIGHT)
+      doorBox(fullKit, axis, hu, wallCenter, 0, 1.02, 0.10, 0.34, leafT + 0.045, DOOR_PALACE_GOLD)
+      doorBox(fullKit, axis, hu, wallCenter, 0, 1.06, 0.06, 0.26, 0.22, DOOR_PALACE_GOLD_BRIGHT)
     }
     return
   }
 
   // Default: 'oakDoor' — Warm solid oak door with double-layer beveled panels & brass lever handles
-  // HALF
-  doorBox(halfKit, axis, uCenter, wallCenter, 0, 0.03, leafW, halfCapY - 0.03, leafT, DOOR_WOOD_LIGHT)
-  doorBox(halfKit, axis, uCenter, wallCenter, 0, 0.16, leafW - 0.26, 0.78, leafT + 0.032, DOOR_WOOD_DARK)
-  doorBox(halfKit, axis, uCenter, wallCenter, 0, 0.24, leafW - 0.42, 0.62, leafT + 0.056, DOOR_WOOD)
-  doorBox(halfKit, axis, latchU, wallCenter, 0, 0.98, 0.08, 0.20, leafT + 0.045, DOOR_WOOD_DARK)
-  doorBox(halfKit, axis, latchU - 0.05, wallCenter, 0, 1.05, 0.16, 0.055, 0.22, BRASS)
-
   // FULL
   doorBox(fullKit, axis, uCenter, wallCenter, 0, 0.03, leafW, fullTopY - 0.03, leafT, DOOR_WOOD_LIGHT)
-  doorBox(fullKit, axis, uCenter, wallCenter, 0, 0.20, leafW - 0.26, 1.18, leafT + 0.032, DOOR_WOOD_DARK)
-  doorBox(fullKit, axis, uCenter, wallCenter, 0, 0.30, leafW - 0.42, 0.98, leafT + 0.056, DOOR_WOOD)
-  doorBox(fullKit, axis, uCenter, wallCenter, 0, 1.62, leafW - 0.26, 1.48, leafT + 0.032, DOOR_WOOD_DARK)
-  doorBox(fullKit, axis, uCenter, wallCenter, 0, 1.72, leafW - 0.42, 1.28, leafT + 0.056, DOOR_WOOD)
-  doorBox(fullKit, axis, latchU, wallCenter, 0, 1.00, 0.085, 0.24, leafT + 0.045, DOOR_WOOD_DARK)
-  doorBox(fullKit, axis, latchU - 0.05, wallCenter, 0, 1.09, 0.17, 0.06, 0.22, BRASS)
+  doorBox(fullKit, axis, uCenter, wallCenter, 0, 0.20, leafW - 0.26, 1.22, leafT + 0.032, DOOR_WOOD_DARK)
+  doorBox(fullKit, axis, uCenter, wallCenter, 0, 0.30, leafW - 0.42, 1.02, leafT + 0.056, DOOR_WOOD)
+  doorBox(fullKit, axis, uCenter, wallCenter, 0, 1.66, leafW - 0.26, 1.56, leafT + 0.032, DOOR_WOOD_DARK)
+  doorBox(fullKit, axis, uCenter, wallCenter, 0, 1.76, leafW - 0.42, 1.36, leafT + 0.056, DOOR_WOOD)
+  doorBox(fullKit, axis, latchU, wallCenter, 0, 1.04, 0.085, 0.24, leafT + 0.045, DOOR_WOOD_DARK)
+  doorBox(fullKit, axis, latchU - 0.05, wallCenter, 0, 1.13, 0.17, 0.06, 0.22, BRASS)
 }
 
 function buildExteriorWall(
@@ -2417,55 +2448,52 @@ function buildExteriorWall(
   }
 
   // Corner piers owned by North & South walls so all 16 cutaway states have zero gaps & zero Z-fighting.
-  const extCapY = EXT_WALL_H - 0.08
+  const extCapY = EXT_WALL_H - 0.1
+  const extLowCapY = EXT_LOW_H - 0.07
   if (isNS) {
     for (const cornerSign of [-1, 1]) {
       const cu = cornerSign * (W + EXT_WALL_T / 2)
       addWallCore(fullKit, cu, 0, extCapY, EXT_WALL_T, EXT_CORNER_STONE)
-      fullKit.box(cu, extCapY, wallCenter, EXT_WALL_T + 0.04, 0.08, EXT_WALL_T + 0.04, EXT_CAP)
-      addWallCore(lowKit, cu, 0, EXT_LOW_H - 0.06, EXT_WALL_T, EXT_CORNER_STONE)
-      lowKit.box(cu, EXT_LOW_H - 0.06, wallCenter, EXT_WALL_T + 0.02, 0.06, EXT_WALL_T + 0.02, EXT_CAP)
+      fullKit.tile(cu, extCapY, wallCenter, EXT_WALL_T + 0.066, EXT_WALL_T + 0.066, EXT_CAP, 0.107)
+      addWallCore(lowKit, cu, 0, extLowCapY, EXT_WALL_T, EXT_CORNER_STONE)
+      lowKit.tile(cu, extLowCapY, wallCenter, EXT_WALL_T + 0.046, EXT_WALL_T + 0.046, EXT_CAP, 0.077)
     }
   }
 
   // Build each cell column along the exterior wall
   const builtWindows = new Set<ExteriorWindowDef>()
   let builtEntrance = false
-  let builtEntranceLow = false
 
   for (let i = 0; i < cellCount; i++) {
-    const uCenter = (i + 0.5) * cellSize - halfLen
+    const uStart = i * cellSize - halfLen
+    const uCenter = uStart + cellSize / 2
     const room = getAdjacentRoom(i)
     const { wall: style } = roomStyle(interior, room?.id)
     const extCol = i % 2 === 0 ? EXT_STUCCO : EXT_STUCCO_ALT
     const coreFaceOffset = EXT_WALL_T / 2 - 0.01
 
-    // Low cutaway wall (continuous crisp 0.34-high cross-section plinth)
+    // Low cutaway wall (continuous crisp 0.34-high cross-section plinth with segmented LEGO tile caps)
     if (isEntranceCell(i)) {
       const ent = layout.entrance
       const pierW = Math.max(WIN_MARGIN, (ent.span * cellSize - Math.min(ent.span * cellSize - WIN_MARGIN * 2, 3.32)) / 2)
       if (i === ent.x) {
-        const pu = ent.x * cellSize - halfLen + pierW / 2
-        addWallCore(lowKit, pu, 0, EXT_LOW_H - 0.06, pierW, extCol)
-        lowKit.box(pu, EXT_LOW_H - 0.06, wallCenter, pierW, 0.06, EXT_WALL_T + 0.02, EXT_CAP)
-        faceBox(lowKit, axis, pu, wallCenter, inwardNormal, coreFaceOffset, 0, pierW, EXT_LOW_H - 0.06, 0.04, wallLowTint(style), true)
+        const pStart = ent.x * cellSize - halfLen
+        const pu = pStart + pierW / 2
+        addWallCore(lowKit, pu, 0, extLowCapY, pierW, extCol)
+        addSegmentedCap(lowKit, axis, pStart, pierW, wallCenter, extLowCapY, EXT_WALL_T + 0.02, 0.077, 1.0, i)
+        faceBox(lowKit, axis, pu, wallCenter, inwardNormal, coreFaceOffset, 0, pierW, extLowCapY, 0.048, wallLowTint(style))
       }
       if (i === ent.x + ent.span - 1) {
-        const pu = (ent.x + ent.span) * cellSize - halfLen - pierW / 2
-        addWallCore(lowKit, pu, 0, EXT_LOW_H - 0.06, pierW, extCol)
-        lowKit.box(pu, EXT_LOW_H - 0.06, wallCenter, pierW, 0.06, EXT_WALL_T + 0.02, EXT_CAP)
-        faceBox(lowKit, axis, pu, wallCenter, inwardNormal, coreFaceOffset, 0, pierW, EXT_LOW_H - 0.06, 0.04, wallLowTint(style), true)
-      }
-      if (!builtEntranceLow) {
-        builtEntranceLow = true
-        const entCenter = (ent.x + ent.span / 2) * cellSize - halfLen
-        addSouthEntranceDoorLow(lowKit, layout.kind, entCenter, wallCenter, ent.span)
+        const pStart = (ent.x + ent.span) * cellSize - halfLen - pierW
+        const pu = pStart + pierW / 2
+        addWallCore(lowKit, pu, 0, extLowCapY, pierW, extCol)
+        addSegmentedCap(lowKit, axis, pStart, pierW, wallCenter, extLowCapY, EXT_WALL_T + 0.02, 0.077, 1.0, i + 1)
+        faceBox(lowKit, axis, pu, wallCenter, inwardNormal, coreFaceOffset, 0, pierW, extLowCapY, 0.048, wallLowTint(style))
       }
     } else {
-      addWallCore(lowKit, uCenter, 0, EXT_LOW_H - 0.06, cellSize, extCol)
-      if (axis === 'x') lowKit.box(uCenter, EXT_LOW_H - 0.06, wallCenter, cellSize, 0.06, EXT_WALL_T + 0.02, EXT_CAP)
-      else lowKit.box(wallCenter, EXT_LOW_H - 0.06, uCenter, EXT_WALL_T + 0.02, 0.06, cellSize, EXT_CAP)
-      faceBox(lowKit, axis, uCenter, wallCenter, inwardNormal, coreFaceOffset, 0, cellSize, EXT_LOW_H - 0.06, 0.04, wallLowTint(style), true)
+      addWallCore(lowKit, uCenter, 0, extLowCapY, cellSize, extCol)
+      addSegmentedCap(lowKit, axis, uStart, cellSize, wallCenter, extLowCapY, EXT_WALL_T + 0.02, 0.077, 1.0, i * 2)
+      faceBox(lowKit, axis, uCenter, wallCenter, inwardNormal, coreFaceOffset, 0, cellSize, extLowCapY, 0.048, wallLowTint(style))
     }
 
     // Full exterior wall
@@ -2534,14 +2562,12 @@ function buildExteriorWall(
       }
     }
 
-    // Crisp architectural exterior plinth band & top coping
+    // Chunky architectural exterior plinth band, segmented LEGO tile coping & cornice lip
     if (!isEntranceCell(i)) {
-      faceBox(fullKit, axis, uCenter, wallCenter, -inwardNormal, coreFaceOffset, 0, cellSize, 0.34, 0.036, EXT_CORNER_STONE)
+      faceBox(fullKit, axis, uCenter, wallCenter, -inwardNormal, coreFaceOffset, 0, cellSize, 0.38, 0.062, EXT_CORNER_STONE)
     }
-    if (axis === 'x') fullKit.box(uCenter, extCapY, wallCenter, cellSize, 0.08, EXT_WALL_T + 0.04, EXT_CAP)
-    else fullKit.box(wallCenter, extCapY, uCenter, EXT_WALL_T + 0.04, 0.08, cellSize, EXT_CAP)
-    // Exterior cornice lip
-    faceBox(fullKit, axis, uCenter, wallCenter, -inwardNormal, coreFaceOffset, extCapY - 0.14, cellSize, 0.14, 0.06, EXT_TRIM)
+    addSegmentedCap(fullKit, axis, uStart, cellSize, wallCenter, extCapY, EXT_WALL_T + 0.04, 0.107, 1.0, i * 2)
+    faceBox(fullKit, axis, uCenter, wallCenter, -inwardNormal, coreFaceOffset, extCapY - 0.16, cellSize, 0.16, 0.088, EXT_TRIM)
   }
 
   const full = fullKit.build()
@@ -2639,7 +2665,6 @@ function buildInnerWalls(
   const halfKit = new Kit()
   const lowKit = new Kit()
   const fullPanes: T.Mesh[] = []
-  const halfPanes: T.Mesh[] = []
 
   const halfT = IN_WALL_T / 2
   const coreFaceOffset = halfT - 0.01
@@ -2656,17 +2681,19 @@ function buildInnerWalls(
     const negStyle = roomStyle(interior, negRoom.id).wall
     const posStyle = roomStyle(interior, posRoom.id).wall
     const coreCol = wallCoreColor(negStyle)
-    const uCenter = axis === 'x' ? (x + 0.5) * cellSize - W : (z + 0.5) * cellSize - D
+    const uStart = axis === 'x' ? x * cellSize - W : z * cellSize - D
+    const uCenter = uStart + cellSize / 2
     const wallCenter = axis === 'x' ? z * cellSize - D : x * cellSize - W
     const cellIdx = axis === 'x' ? x : z
+    const inFullCapY = IN_WALL_FULL_H - 0.08
+    const inHalfCapY = IN_WALL_HALF_H - 0.08
+    const inLowCapY = IN_WALL_LOW_H - 0.06
 
     if (isDoor) {
       const dKey = doorKeyOf({ axis, x, z })
       const dStyle = doorStyle(interior, dKey)
       addInteriorDoor(
         fullKit,
-        halfKit,
-        lowKit,
         dStyle,
         axis,
         uCenter,
@@ -2675,62 +2702,49 @@ function buildInnerWalls(
         frostedGlassMat,
         paneGeos,
         fullPanes,
-        halfPanes,
         allWindowPanes,
       )
-      // Transom header wall & top cap in full mode (y = 3.4..4.2)
-      const inFullCapY = IN_WALL_FULL_H - 0.06
-      if (axis === 'x') {
-        fullKit.box(uCenter, inFullCapY, wallCenter, cellSize, 0.06, IN_WALL_T + 0.04, EXT_CAP)
-      } else {
-        fullKit.box(wallCenter, inFullCapY, uCenter, IN_WALL_T + 0.04, 0.06, cellSize, EXT_CAP)
-      }
+      // Transom header wall & segmented LEGO tile top cap in full mode (y = IN_DOOR_TOP..IN_WALL_FULL_H)
+      addSegmentedCap(fullKit, axis, uStart, cellSize, wallCenter, inFullCapY, IN_WALL_T + 0.04, 0.087, 1.0, cellIdx * 2)
       addCore(fullKit, axis, uCenter, wallCenter, IN_DOOR_TOP + 0.04, inFullCapY, cellSize, coreCol)
       decorateWallFace(fullKit, negStyle, axis, uCenter, wallCenter, -1, coreFaceOffset, IN_DOOR_TOP + 0.04, inFullCapY, IN_WALL_FULL_H, cellIdx)
       decorateWallFace(fullKit, posStyle, axis, uCenter, wallCenter, 1, coreFaceOffset, IN_DOOR_TOP + 0.04, inFullCapY, IN_WALL_FULL_H, cellIdx)
     } else {
-      // Solid interior partition wall — FULL (4.2)
-      const inFullCapY = IN_WALL_FULL_H - 0.06
+      // Solid interior partition wall — FULL (4.4)
       addCore(fullKit, axis, uCenter, wallCenter, 0, inFullCapY, cellSize, coreCol)
       decorateWallFace(fullKit, negStyle, axis, uCenter, wallCenter, -1, coreFaceOffset, 0, inFullCapY, IN_WALL_FULL_H, cellIdx)
       decorateWallFace(fullKit, posStyle, axis, uCenter, wallCenter, 1, coreFaceOffset, 0, inFullCapY, IN_WALL_FULL_H, cellIdx)
-      if (axis === 'x') {
-        fullKit.box(uCenter, inFullCapY, wallCenter, cellSize, 0.06, IN_WALL_T + 0.04, EXT_CAP)
-      } else {
-        fullKit.box(wallCenter, inFullCapY, uCenter, IN_WALL_T + 0.04, 0.06, cellSize, EXT_CAP)
-      }
+      addSegmentedCap(fullKit, axis, uStart, cellSize, wallCenter, inFullCapY, IN_WALL_T + 0.04, 0.087, 1.0, cellIdx * 2)
 
-      // Solid interior partition wall — HALF (1.35, cutaway with pale architectural top cap)
-      addCore(halfKit, axis, uCenter, wallCenter, 0, IN_WALL_HALF_H - 0.06, cellSize, coreCol)
-      decorateWallFace(halfKit, negStyle, axis, uCenter, wallCenter, -1, coreFaceOffset, 0, IN_WALL_HALF_H - 0.06, IN_WALL_HALF_H, cellIdx)
-      decorateWallFace(halfKit, posStyle, axis, uCenter, wallCenter, 1, coreFaceOffset, 0, IN_WALL_HALF_H - 0.06, IN_WALL_HALF_H, cellIdx)
-      if (axis === 'x') {
-        halfKit.box(uCenter, IN_WALL_HALF_H - 0.06, wallCenter, cellSize, 0.06, IN_WALL_T + 0.06, EXT_CAP)
-      } else {
-        halfKit.box(wallCenter, IN_WALL_HALF_H - 0.06, uCenter, IN_WALL_T + 0.06, 0.06, cellSize, EXT_CAP)
-      }
+      // Solid interior partition wall — HALF (1.60, cutaway with segmented LEGO tile top cap)
+      addCore(halfKit, axis, uCenter, wallCenter, 0, inHalfCapY, cellSize, coreCol)
+      decorateWallFace(halfKit, negStyle, axis, uCenter, wallCenter, -1, coreFaceOffset, 0, inHalfCapY, IN_WALL_HALF_H, cellIdx)
+      decorateWallFace(halfKit, posStyle, axis, uCenter, wallCenter, 1, coreFaceOffset, 0, inHalfCapY, IN_WALL_HALF_H, cellIdx)
+      addSegmentedCap(halfKit, axis, uStart, cellSize, wallCenter, inHalfCapY, IN_WALL_T + 0.06, 0.087, 1.0, cellIdx * 2)
 
-      // Solid interior partition wall — LOW (0.32, sleek floor-plan divider)
-      addCore(lowKit, axis, uCenter, wallCenter, 0, IN_WALL_LOW_H - 0.06, cellSize, EXT_CAP_DARK)
-      faceBox(lowKit, axis, uCenter, wallCenter, -1, coreFaceOffset, 0, cellSize, IN_WALL_LOW_H - 0.06, 0.036, wallLowTint(negStyle), true)
-      faceBox(lowKit, axis, uCenter, wallCenter, 1, coreFaceOffset, 0, cellSize, IN_WALL_LOW_H - 0.06, 0.036, wallLowTint(posStyle), true)
-      if (axis === 'x') {
-        lowKit.box(uCenter, IN_WALL_LOW_H - 0.06, wallCenter, cellSize, 0.06, IN_WALL_T + 0.04, EXT_CAP)
-      } else {
-        lowKit.box(wallCenter, IN_WALL_LOW_H - 0.06, uCenter, IN_WALL_T + 0.04, 0.06, cellSize, EXT_CAP)
-      }
+      // Solid interior partition wall — LOW (0.32, floor-plan divider with segmented LEGO tile top cap)
+      addCore(lowKit, axis, uCenter, wallCenter, 0, inLowCapY, cellSize, EXT_CAP_DARK)
+      faceBox(lowKit, axis, uCenter, wallCenter, -1, coreFaceOffset, 0, cellSize, inLowCapY, 0.048, wallLowTint(negStyle))
+      faceBox(lowKit, axis, uCenter, wallCenter, 1, coreFaceOffset, 0, cellSize, inLowCapY, 0.048, wallLowTint(posStyle))
+      addSegmentedCap(lowKit, axis, uStart, cellSize, wallCenter, inLowCapY, IN_WALL_T + 0.04, 0.067, 1.0, cellIdx * 2)
     }
   }
 
   // Seal corner & T-junction posts where orthogonal interior walls meet
+  const inFullCapY = IN_WALL_FULL_H - 0.08
+  const inHalfCapY = IN_WALL_HALF_H - 0.08
+  const inLowCapY = IN_WALL_LOW_H - 0.06
   for (const { hasX, hasZ, vx, vz } of vertexCounts.values()) {
     if (!hasX || !hasZ) continue
     if (vx <= 0 || vx >= W || vz <= 0 || vz >= D) continue
     const wx = vx * cellSize - W
     const wz = vz * cellSize - D
-    fullKit.box(wx, 0, wz, IN_WALL_T + 0.04, IN_WALL_FULL_H, IN_WALL_T + 0.04, EXT_CAP)
-    halfKit.box(wx, 0, wz, IN_WALL_T + 0.06, IN_WALL_HALF_H, IN_WALL_T + 0.06, EXT_CAP)
-    lowKit.box(wx, 0, wz, IN_WALL_T + 0.04, IN_WALL_LOW_H, IN_WALL_T + 0.04, EXT_CAP)
+    fullKit.box(wx, 0, wz, IN_WALL_T + 0.04, inFullCapY, IN_WALL_T + 0.04, EXT_CAP_ALT)
+    fullKit.tile(wx, inFullCapY, wz, IN_WALL_T + 0.066, IN_WALL_T + 0.066, EXT_CAP, 0.087)
+    halfKit.box(wx, 0, wz, IN_WALL_T + 0.06, inHalfCapY, IN_WALL_T + 0.06, EXT_CAP_ALT)
+    halfKit.tile(wx, inHalfCapY, wz, IN_WALL_T + 0.086, IN_WALL_T + 0.086, EXT_CAP, 0.087)
+    lowKit.box(wx, 0, wz, IN_WALL_T + 0.04, inLowCapY, IN_WALL_T + 0.04, EXT_CAP_DARK)
+    lowKit.tile(wx, inLowCapY, wz, IN_WALL_T + 0.066, IN_WALL_T + 0.066, EXT_CAP, 0.067)
   }
 
   const full = fullKit.build()
@@ -2738,7 +2752,6 @@ function buildInnerWalls(
   for (const pane of fullPanes) full.add(pane)
   const half = halfKit.build()
   half.name = 'interior-walls-half'
-  for (const pane of halfPanes) half.add(pane)
   const low = lowKit.build()
   low.name = 'interior-walls-low'
   return { full, half, low }
@@ -2925,7 +2938,7 @@ export function buildHouseShell(
   root.name = `house-shell-${layout.kind}`
 
   const outdoorGroundMaterial = createStudSurfaceMaterial(GROUND_Y - 0.03, GROUND_Y + 0.03, lampUniforms)
-  const interiorSurfaceMat = createInteriorBrickMaterial(layout.width, layout.depth, 0.22, lampUniforms)
+  const interiorSurfaceMat = createInteriorBrickMaterial(layout.width, layout.depth, 0.24, lampUniforms)
 
   const grid = buildRoomGrid(layout)
   const { floorGroup, floorMeshes, hitGeos, hitMat } = buildFloorsAndPlinth(

@@ -108,6 +108,8 @@ type DrawerTabKey = 'floors' | 'walls' | 'doors' | FurnitureCategory;
 
 type SurfaceKind = 'floor' | 'wall' | 'door';
 
+type LightMode = 'white' | 'color';
+
 type EditState = {
   id: string;
   x: number;
@@ -115,6 +117,9 @@ type EditState = {
   turn: number;
   moveUid: number | null;
   valid: boolean;
+  lightMode?: LightMode;
+  lightColor?: number;
+  lightBrightness?: number;
 };
 
 type PaintState = {
@@ -176,6 +181,149 @@ const LOADING_FADE_MS = 280;
 
 const clamp = (value: number, low: number, high: number): number =>
   Math.max(low, Math.min(high, value));
+
+const WHITE_TEMP_STOPS: ReadonlyArray<{ t: number; hex: number }> = [
+  { t: 0.0, hex: 0xffb464 },
+  { t: 0.35, hex: 0xffdfa8 },
+  { t: 0.68, hex: 0xfff6e6 },
+  { t: 1.0, hex: 0xe4f3ff },
+];
+const COLOR_SLIDER_SATURATION = 0.78;
+const WHITE_MODE_MAX_SATURATION = 0.42;
+const COLOR_GRADIENT_SEGMENTS = 28;
+const BRIGHTNESS_MIN = 0;
+const BRIGHTNESS_MAX = 200;
+const BRIGHTNESS_STEP = 5;
+const BRIGHTNESS_DEFAULT = 100;
+
+function sampleWhiteTempHex(t: number): number {
+  const u = clamp(t, 0, 1);
+  for (let i = 0; i < WHITE_TEMP_STOPS.length - 1; i += 1) {
+    const a = WHITE_TEMP_STOPS[i];
+    const b = WHITE_TEMP_STOPS[i + 1];
+    if (u <= b.t || i === WHITE_TEMP_STOPS.length - 2) {
+      const k = b.t > a.t ? clamp((u - a.t) / (b.t - a.t), 0, 1) : 0;
+      const ar = (a.hex >> 16) & 0xff;
+      const ag = (a.hex >> 8) & 0xff;
+      const ab = a.hex & 0xff;
+      const br = (b.hex >> 16) & 0xff;
+      const bg = (b.hex >> 8) & 0xff;
+      const bb = b.hex & 0xff;
+      const r = clamp(Math.round(ar + (br - ar) * k), 0, 255);
+      const g = clamp(Math.round(ag + (bg - ag) * k), 0, 255);
+      const bl = clamp(Math.round(ab + (bb - ab) * k), 0, 255);
+      return (r << 16) | (g << 8) | bl;
+    }
+  }
+  return WHITE_TEMP_STOPS[WHITE_TEMP_STOPS.length - 1].hex;
+}
+
+function hsvToHex(h: number, s: number, v: number): number {
+  const hh = ((h % 360) + 360) % 360;
+  const c = v * s;
+  const x = c * (1 - Math.abs(((hh / 60) % 2) - 1));
+  const m = v - c;
+  let r = 0;
+  let g = 0;
+  let b = 0;
+  if (hh < 60) {
+    r = c;
+    g = x;
+  } else if (hh < 120) {
+    r = x;
+    g = c;
+  } else if (hh < 180) {
+    g = c;
+    b = x;
+  } else if (hh < 240) {
+    g = x;
+    b = c;
+  } else if (hh < 300) {
+    r = x;
+    b = c;
+  } else {
+    r = c;
+    b = x;
+  }
+  const R = clamp(Math.round((r + m) * 255), 0, 255);
+  const G = clamp(Math.round((g + m) * 255), 0, 255);
+  const B = clamp(Math.round((b + m) * 255), 0, 255);
+  return (R << 16) | (G << 8) | B;
+}
+
+function sampleColorHueHex(t: number): number {
+  return hsvToHex(clamp(t, 0, 1) * 360, COLOR_SLIDER_SATURATION, 1.0);
+}
+
+function hexToHsv(hex: number): { h: number; s: number; v: number } {
+  const clean = (hex >>> 0) & 0xffffff;
+  const r = ((clean >> 16) & 0xff) / 255;
+  const g = ((clean >> 8) & 0xff) / 255;
+  const b = (clean & 0xff) / 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const d = max - min;
+  let h = 0;
+  if (d > 1e-6) {
+    if (max === r) h = 60 * (((g - b) / d) % 6);
+    else if (max === g) h = 60 * ((b - r) / d + 2);
+    else h = 60 * ((r - g) / d + 4);
+  }
+  if (h < 0) h += 360;
+  const s = max <= 1e-6 ? 0 : d / max;
+  return { h, s, v: max };
+}
+
+function closestWhiteTempT(hex: number): number {
+  const clean = (hex >>> 0) & 0xffffff;
+  const tr = (clean >> 16) & 0xff;
+  const tg = (clean >> 8) & 0xff;
+  const tb = clean & 0xff;
+  const steps = 200;
+  let bestT = 0.5;
+  let bestDist = Infinity;
+  for (let i = 0; i <= steps; i += 1) {
+    const t = i / steps;
+    const sample = sampleWhiteTempHex(t);
+    const dr = ((sample >> 16) & 0xff) - tr;
+    const dg = ((sample >> 8) & 0xff) - tg;
+    const db = (sample & 0xff) - tb;
+    const dist = dr * dr + dg * dg + db * db;
+    if (dist < bestDist) {
+      bestDist = dist;
+      bestT = t;
+    }
+  }
+  return bestT;
+}
+
+function detectLightMode(hex: number): { mode: LightMode; t: number } {
+  const { h, s } = hexToHsv(hex);
+  if (s <= WHITE_MODE_MAX_SATURATION) {
+    return { mode: 'white', t: closestWhiteTempT(hex) };
+  }
+  return { mode: 'color', t: clamp(h / 360, 0, 1) };
+}
+
+function colorSliderTForMode(mode: LightMode, hex: number): number {
+  if (mode === 'white') return closestWhiteTempT(hex);
+  return clamp(hexToHsv(hex).h / 360, 0, 1);
+}
+
+function normalizeLightColor(hex: number, defaultHex: number): number | undefined {
+  const clean = (hex >>> 0) & 0xffffff;
+  return clean === ((defaultHex >>> 0) & 0xffffff) ? undefined : clean;
+}
+
+function normalizeLightBrightness(value: number | undefined): number | undefined {
+  if (value === undefined || !Number.isFinite(value)) return undefined;
+  const snapped = clamp(
+    Math.round(value / BRIGHTNESS_STEP) * BRIGHTNESS_STEP,
+    BRIGHTNESS_MIN,
+    BRIGHTNESS_MAX,
+  );
+  return snapped === BRIGHTNESS_DEFAULT ? undefined : snapped;
+}
 
 function inkGraphics(): Graphics {
   const g = new Graphics();
@@ -632,8 +780,15 @@ export function mountHouseInterior(
 
   let editState: EditState | null = null;
   let paintState: PaintState | null = null;
+  let doorPaintPrevWallMode: WallModeKey | null = null;
   let lastHoverRoomId: string | null = null;
   let lastHoverDoorKey: string | null = null;
+  let activeSliderCleanup: (() => void) | null = null;
+
+  function stopActiveSliderDrag(): void {
+    activeSliderCleanup?.();
+    activeSliderCleanup = null;
+  }
 
   // Loading state
   const suppressLoadingOverlay = Boolean(opts.suppressLoadingOverlay);
@@ -784,6 +939,8 @@ export function mountHouseInterior(
         turn: editState.turn,
         valid: editState.valid,
         moveUid: editState.moveUid,
+        lightColor: editState.lightColor,
+        lightBrightness: editState.lightBrightness,
       };
       scene.setEditPreview(payload);
       scene.setGridVisible(true);
@@ -793,6 +950,7 @@ export function mountHouseInterior(
   }
 
   function cancelEdit(): void {
+    stopActiveSliderDrag();
     if (!editState) return;
     editState = null;
     pushEditPreviewToScene();
@@ -843,6 +1001,10 @@ export function mountHouseInterior(
     scene.setSurfaceDraft(null);
     scene.setSurfaceHighlight(null);
     scene.setDoorHighlight(null);
+    if (doorPaintPrevWallMode !== null) {
+      scene.setWallMode(doorPaintPrevWallMode);
+      doorPaintPrevWallMode = null;
+    }
   }
 
   function cancelPaint(): void {
@@ -854,8 +1016,21 @@ export function mountHouseInterior(
 
   function startSurfacePaint(kind: SurfaceKind, styleId: string): void {
     if (editState) {
+      stopActiveSliderDrag();
       editState = null;
       pushEditPreviewToScene();
+    }
+    if (kind === 'door') {
+      if (doorPaintPrevWallMode === null) {
+        const currentMode = readWallMode(scene);
+        if (currentMode !== 'full') {
+          doorPaintPrevWallMode = currentMode;
+          scene.setWallMode('full');
+        }
+      }
+    } else if (doorPaintPrevWallMode !== null) {
+      scene.setWallMode(doorPaintPrevWallMode);
+      doorPaintPrevWallMode = null;
     }
     paintState = { kind, styleId, targets: new Set() };
     lastHoverRoomId = null;
@@ -1020,6 +1195,7 @@ export function mountHouseInterior(
     }
 
     if (paintState) clearPaintState();
+    stopActiveSliderDrag();
     editState = {
       id: def.id,
       x: spot.x,
@@ -1027,6 +1203,13 @@ export function mountHouseInterior(
       turn: spot.turn,
       moveUid: null,
       valid: true,
+      ...(def.light
+        ? {
+            lightMode: detectLightMode(def.light.color).mode,
+            lightColor: undefined,
+            lightBrightness: undefined,
+          }
+        : {}),
     };
     pushEditPreviewToScene();
     rebuildUi();
@@ -1038,6 +1221,29 @@ export function mountHouseInterior(
     const placed = interior.furniture.find((item) => item.uid === uid);
     if (!placed || !Object.hasOwn(furnitureById, placed.id)) return;
     if (paintState) clearPaintState();
+    stopActiveSliderDrag();
+    const def = furnitureById[placed.id];
+    const lightInit = def?.light
+      ? (() => {
+          const rawColor = typeof placed.lightColor === 'number' ? placed.lightColor : undefined;
+          const normColor =
+            rawColor !== undefined ? normalizeLightColor(rawColor, def.light.color) : undefined;
+          const rawBrightness =
+            typeof placed.lightBrightness === 'number' && Number.isFinite(placed.lightBrightness)
+              ? clamp(Math.round(placed.lightBrightness), BRIGHTNESS_MIN, BRIGHTNESS_MAX)
+              : undefined;
+          const normBrightness =
+            rawBrightness !== undefined && rawBrightness !== BRIGHTNESS_DEFAULT
+              ? rawBrightness
+              : undefined;
+          const activeHex = normColor ?? def.light.color;
+          return {
+            lightMode: detectLightMode(activeHex).mode,
+            lightColor: normColor,
+            lightBrightness: normBrightness,
+          };
+        })()
+      : {};
     editState = {
       id: placed.id,
       x: placed.x,
@@ -1045,6 +1251,7 @@ export function mountHouseInterior(
       turn: placed.turn,
       moveUid: placed.uid,
       valid: true,
+      ...lightInit,
     };
     pushEditPreviewToScene();
     rebuildUi();
@@ -1111,11 +1318,24 @@ export function mountHouseInterior(
         cancelEdit();
         return;
       }
-      if (
-        existing.x === editState.x &&
-        existing.z === editState.z &&
-        existing.turn === editState.turn
-      ) {
+      const posChanged =
+        existing.x !== editState.x ||
+        existing.z !== editState.z ||
+        existing.turn !== editState.turn;
+      const existingLightColor =
+        def.light != null && typeof existing.lightColor === 'number'
+          ? normalizeLightColor(existing.lightColor, def.light.color)
+          : undefined;
+      const existingLightBrightness =
+        typeof existing.lightBrightness === 'number' && Number.isFinite(existing.lightBrightness)
+          ? clamp(Math.round(existing.lightBrightness), BRIGHTNESS_MIN, BRIGHTNESS_MAX)
+          : BRIGHTNESS_DEFAULT;
+      const nextLightColor = editState.lightColor ?? undefined;
+      const nextLightBrightness = editState.lightBrightness ?? BRIGHTNESS_DEFAULT;
+      const lightChanged =
+        def.light != null &&
+        (existingLightColor !== nextLightColor || existingLightBrightness !== nextLightBrightness);
+      if (!posChanged && !lightChanged) {
         cancelEdit();
         return;
       }
@@ -1134,6 +1354,12 @@ export function mountHouseInterior(
         opts.toast(def.layer === 'wall' ? t('house.wallRequired') : t('house.cannotPlace'));
         return;
       }
+      const lightOpts = def.light
+        ? {
+            lightColor: editState.lightColor ?? null,
+            lightBrightness: editState.lightBrightness ?? null,
+          }
+        : undefined;
       committing = true;
       try {
         const ok = await opts.action(
@@ -1145,10 +1371,12 @@ export function mountHouseInterior(
           editState.turn,
           editState.moveUid,
           0n,
+          lightOpts,
         );
         if (disposed) return;
         if (ok) {
-          opts.toast(t('house.moved'));
+          opts.toast(!posChanged && lightChanged ? t('house.lightUpdated') : t('house.moved'));
+          stopActiveSliderDrag();
           editState = null;
           scene.sync(currentHouseTurn, readInterior(opts.getWorld()));
           pushEditPreviewToScene();
@@ -1185,6 +1413,12 @@ export function mountHouseInterior(
       return;
     }
 
+    const lightOpts = def.light
+      ? {
+          lightColor: editState.lightColor ?? null,
+          lightBrightness: editState.lightBrightness ?? null,
+        }
+      : undefined;
     committing = true;
     try {
       const ok = await opts.action(
@@ -1196,10 +1430,12 @@ export function mountHouseInterior(
         editState.turn,
         null,
         cost,
+        lightOpts,
       );
       if (disposed) return;
       if (ok) {
         opts.toast(t('house.placed'));
+        stopActiveSliderDrag();
         editState = null;
         scene.sync(currentHouseTurn, readInterior(opts.getWorld()));
         pushEditPreviewToScene();
@@ -1219,6 +1455,7 @@ export function mountHouseInterior(
       if (disposed) return;
       if (ok) {
         opts.toast(t('house.retrieved'));
+        stopActiveSliderDrag();
         editState = null;
         scene.sync(currentHouseTurn, readInterior(opts.getWorld()));
         pushEditPreviewToScene();
@@ -1546,6 +1783,9 @@ export function mountHouseInterior(
       iconSize: 20,
       resolveIcon,
       onTap: () => {
+        if (paintState?.kind === 'door') {
+          doorPaintPrevWallMode = null;
+        }
         scene.cycleWallMode();
         forceSceneFrame = true;
         rebuildHud();
@@ -1719,6 +1959,7 @@ export function mountHouseInterior(
   }
 
   function rebuildActionBar(): void {
+    stopActiveSliderDrag();
     clearContainer(actionBarLayer);
     const world = opts.getWorld();
     const shells: bigint = world?.decorationShells ?? 0n;
@@ -1826,7 +2067,10 @@ export function mountHouseInterior(
     }
 
     if (editState) {
-      const barH = 82;
+      const def = furnitureById[editState.id];
+      const lightSpec = def?.light;
+      const hasLight = Boolean(lightSpec);
+      const barH = hasLight ? 154 : 82;
       const { x, y, w } = computeActionBarBounds(barH);
       const bar = actionBarLayer.addChild(new Container({ label: 'house-edit-bar' }));
       bar.position.set(x, y);
@@ -1838,27 +2082,38 @@ export function mountHouseInterior(
 
       const isExisting = editState.moveUid != null;
       const nameStr = t('house.furniture.' + editState.id);
-      const titleCenterY = 17;
+      const titleCenterY = hasLight ? 19 : 17;
+      const resetW = 52;
+      const resetH = 24;
+      const resetX = w - 10 - resetW;
+      const titleLeftPad = 10;
+      const titleRightLimit = hasLight ? resetX - 8 : w - 10;
+      const titleMaxW = Math.max(72, titleRightLimit - titleLeftPad);
+
+      const alignTitleX = (contentW: number): number =>
+        hasLight
+          ? clamp((w - contentW) / 2, titleLeftPad, Math.max(titleLeftPad, titleRightLimit - contentW))
+          : (w - contentW) / 2;
 
       if (!isExisting) {
         const { stock, cost } = furnitureQuote(world, editState.id, false);
         if (typeof cost === 'bigint' && cost > 0n) {
           const short = shells < cost;
-          const iconS = 18;
+          const iconS = hasLight ? 16 : 18;
           const amountLabel = new Text({
             text: compact(cost),
             style: makeTextStyle(15, short ? palette.red : palette.green, '800', 'left'),
           });
           amountLabel.eventMode = 'none';
-          fitSingleLine(amountLabel, 15, Math.max(36, w * 0.34));
+          fitSingleLine(amountLabel, 15, Math.max(36, titleMaxW * 0.34));
           const nameLabel = new Text({
             text: nameStr,
             style: makeTextStyle(15, palette.ink, '800', 'left'),
           });
           nameLabel.eventMode = 'none';
-          fitSingleLine(nameLabel, 15, Math.max(60, w - 24 - iconS - 4 - amountLabel.width - 10));
+          fitSingleLine(nameLabel, 15, Math.max(48, titleMaxW - iconS - 4 - amountLabel.width - 10));
           const totalW = nameLabel.width + 10 + iconS + 3 + amountLabel.width;
-          const startX = (w - totalW) / 2;
+          const startX = alignTitleX(totalW);
           nameLabel.position.set(startX, titleCenterY - nameLabel.height / 2);
           bar.addChild(nameLabel);
           const iconX = startX + nameLabel.width + 10;
@@ -1872,34 +2127,395 @@ export function mountHouseInterior(
             style: makeTextStyle(13, palette.green, '750', 'left'),
           });
           stockLabel.eventMode = 'none';
-          fitSingleLine(stockLabel, 13, Math.max(40, w * 0.36));
+          fitSingleLine(stockLabel, 13, Math.max(40, titleMaxW * 0.36));
           const nameLabel = new Text({
             text: nameStr,
             style: makeTextStyle(15, palette.ink, '800', 'left'),
           });
           nameLabel.eventMode = 'none';
-          fitSingleLine(nameLabel, 15, Math.max(60, w - 24 - stockLabel.width - 10));
+          fitSingleLine(nameLabel, 15, Math.max(48, titleMaxW - stockLabel.width - 10));
           const totalW = nameLabel.width + 10 + stockLabel.width;
-          const startX = (w - totalW) / 2;
+          const startX = alignTitleX(totalW);
           nameLabel.position.set(startX, titleCenterY - nameLabel.height / 2);
           stockLabel.position.set(startX + nameLabel.width + 10, titleCenterY - stockLabel.height / 2);
           bar.addChild(nameLabel, stockLabel);
         } else {
-          singleLineText(bar, nameStr, 10, 0, w - 20, {
-            size: 15,
-            color: palette.ink,
-            weight: '800',
-            align: 'center',
-            centerY: titleCenterY,
+          const nameLabel = new Text({
+            text: nameStr,
+            style: makeTextStyle(15, palette.ink, '800', 'left'),
           });
+          nameLabel.eventMode = 'none';
+          fitSingleLine(nameLabel, 15, titleMaxW);
+          nameLabel.position.set(alignTitleX(nameLabel.width), titleCenterY - nameLabel.height / 2);
+          bar.addChild(nameLabel);
         }
       } else {
-        singleLineText(bar, nameStr, 10, 0, w - 20, {
-          size: 15,
+        const nameLabel = new Text({
+          text: nameStr,
+          style: makeTextStyle(15, palette.ink, '800', 'left'),
+        });
+        nameLabel.eventMode = 'none';
+        fitSingleLine(nameLabel, 15, titleMaxW);
+        nameLabel.position.set(alignTitleX(nameLabel.width), titleCenterY - nameLabel.height / 2);
+        bar.addChild(nameLabel);
+      }
+
+      if (hasLight && lightSpec) {
+        const defaultHex = lightSpec.color;
+        const defaultInfo = detectLightMode(defaultHex);
+        const currentMode: LightMode = editState.lightMode ?? defaultInfo.mode;
+        editState.lightMode = currentMode;
+
+        // Row 1 right: compact "Default" reset button (in-place state update during drag)
+        const resetBtn = bar.addChild(new Container({ label: 'house-light-reset' }));
+        resetBtn.position.set(resetX, 7);
+        resetBtn.eventMode = 'static';
+        resetBtn.hitArea = new Rectangle(0, 0, resetW, resetH);
+        stopPointerPropagation(resetBtn);
+        const resetBg = resetBtn.addChild(inkGraphics());
+        const resetLabel = singleLineText(resetBtn, t('house.lightReset'), 4, 0, resetW - 8, {
+          size: 12,
           color: palette.ink,
-          weight: '800',
+          weight: '750',
           align: 'center',
-          centerY: titleCenterY,
+          centerY: (resetH - 2) / 2,
+        });
+
+        const isLampModified = (): boolean =>
+          Boolean(editState) &&
+          (editState!.lightColor !== undefined ||
+            (editState!.lightBrightness ?? BRIGHTNESS_DEFAULT) !== BRIGHTNESS_DEFAULT);
+
+        const refreshResetButton = () => {
+          const modified = isLampModified();
+          const faceH = resetH - 2;
+          resetBg.clear();
+          paintPanel(
+            resetBg,
+            0,
+            2,
+            resetW,
+            resetH - 2,
+            modified ? palette.goldShadow : palette.line,
+            null,
+            8,
+          );
+          paintPanel(
+            resetBg,
+            0,
+            0,
+            resetW,
+            faceH,
+            modified ? palette.gold : palette.gray,
+            modified ? palette.goldBorder : palette.line,
+            8,
+            1.1,
+          );
+          resetLabel.style.fill = modified ? palette.ink : palette.muted;
+          resetBtn.cursor = modified ? 'pointer' : 'default';
+        };
+        refreshResetButton();
+
+        resetBtn.on('pointertap', (e: any) => {
+          if (e.isPrimary === false || (typeof e.button === 'number' && e.button !== 0)) return;
+          if (!editState || committing || !isLampModified()) return;
+          editState.lightMode = defaultInfo.mode;
+          editState.lightColor = undefined;
+          editState.lightBrightness = undefined;
+          pushEditPreviewToScene();
+          rebuildActionBar();
+        });
+
+        // Shared slider drag helper (in-place visual updates, no actionBarLayer rebuild during drag)
+        const attachSliderDrag = (
+          hitNode: Container,
+          applyGlobalPoint: (globalPoint: any) => void,
+        ) => {
+          hitNode.on('pointerdown', (e: any) => {
+            if (disposed || !editState || committing) return;
+            if (
+              e.isPrimary === false ||
+              (e.pointerType === 'mouse' && typeof e.button === 'number' && e.button !== 0)
+            ) {
+              return;
+            }
+            e.stopPropagation();
+            stopActiveSliderDrag();
+
+            const pointerId = e.pointerId;
+            applyGlobalPoint(e.global);
+
+            const onGlobalMove = (ev: any) => {
+              if (disposed || !editState || ev.pointerId !== pointerId) return;
+              ev.stopPropagation();
+              applyGlobalPoint(ev.global);
+            };
+            const onNodeEnd = (ev: any) => {
+              if (ev.pointerId !== pointerId) return;
+              ev.stopPropagation();
+              stopActiveSliderDrag();
+            };
+            const onWindowEnd = (ev: PointerEvent) => {
+              if (ev.pointerId !== pointerId) return;
+              stopActiveSliderDrag();
+            };
+            const onWindowBlur = () => {
+              stopActiveSliderDrag();
+            };
+
+            hitNode.on('globalpointermove', onGlobalMove);
+            hitNode.on('pointerup', onNodeEnd);
+            hitNode.on('pointerupoutside', onNodeEnd);
+            hitNode.on('pointercancel', onNodeEnd);
+            window.addEventListener('pointerup', onWindowEnd, false);
+            window.addEventListener('pointercancel', onWindowEnd, false);
+            window.addEventListener('blur', onWindowBlur);
+
+            activeSliderCleanup = () => {
+              if (!hitNode.destroyed) {
+                hitNode.off('globalpointermove', onGlobalMove);
+                hitNode.off('pointerup', onNodeEnd);
+                hitNode.off('pointerupoutside', onNodeEnd);
+                hitNode.off('pointercancel', onNodeEnd);
+              }
+              window.removeEventListener('pointerup', onWindowEnd, false);
+              window.removeEventListener('pointercancel', onWindowEnd, false);
+              window.removeEventListener('blur', onWindowBlur);
+            };
+          });
+          hitNode.on('pointerup', (e: any) => e.stopPropagation());
+          hitNode.on('pointerupoutside', (e: any) => e.stopPropagation());
+          hitNode.on('pointercancel', (e: any) => e.stopPropagation());
+          hitNode.on('pointertap', (e: any) => e.stopPropagation());
+          hitNode.on('wheel', (e: any) => e.stopPropagation());
+        };
+
+        // Row 2: [White | Color] segmented pill + color gradient slider
+        const segW = 92;
+        const segH = 26;
+        const segHalfW = segW / 2;
+        const modePill = bar.addChild(new Container({ label: 'house-light-mode-toggle' }));
+        modePill.position.set(10, 37);
+        modePill.eventMode = 'static';
+        modePill.hitArea = new Rectangle(0, 0, segW, segH);
+        stopPointerPropagation(modePill);
+        addPanel(modePill, 0, 0, segW, segH, palette.pale, palette.border, 13, 1.1);
+        addPanel(
+          modePill,
+          currentMode === 'white' ? 2 : segHalfW,
+          2,
+          segHalfW - 2,
+          segH - 4,
+          palette.gold,
+          palette.goldBorder,
+          11,
+          1,
+        );
+
+        const switchLightMode = (nextMode: LightMode) => {
+          if (!editState || committing || editState.lightMode === nextMode) return;
+          editState.lightMode = nextMode;
+          if (nextMode === 'white') {
+            editState.lightColor =
+              defaultInfo.mode === 'white'
+                ? undefined
+                : normalizeLightColor(sampleWhiteTempHex(0.5), defaultHex);
+          } else {
+            editState.lightColor =
+              defaultInfo.mode === 'color'
+                ? undefined
+                : normalizeLightColor(sampleColorHueHex(0.55), defaultHex);
+          }
+          pushEditPreviewToScene();
+          rebuildActionBar();
+        };
+
+        const addModeHalf = (mode: LightMode, hx: number, textKey: string, label: string) => {
+          const active = currentMode === mode;
+          const half = modePill.addChild(new Container({ label }));
+          half.position.set(hx, 0);
+          half.eventMode = 'static';
+          half.hitArea = new Rectangle(0, 0, segHalfW, segH);
+          half.cursor = active ? 'default' : 'pointer';
+          stopPointerPropagation(half);
+          singleLineText(half, t(textKey), 3, 0, segHalfW - 6, {
+            size: 12,
+            color: active ? palette.ink : palette.muted,
+            weight: active ? '800' : '700',
+            align: 'center',
+            centerY: segH / 2,
+          });
+          half.on('pointertap', (e: any) => {
+            if (e.isPrimary === false || (typeof e.button === 'number' && e.button !== 0)) return;
+            switchLightMode(mode);
+          });
+        };
+        addModeHalf('white', 0, 'house.lightWhite', 'house-light-mode-white');
+        addModeHalf('color', segHalfW, 'house.lightColor', 'house-light-mode-color');
+
+        const colorTrackX = 10 + segW + 8;
+        const colorTrackW = Math.max(80, w - colorTrackX - 12);
+        const colorHitH = 28;
+        const colorTrackH = 14;
+        const colorTrackY = (colorHitH - colorTrackH) / 2;
+        const colorR = colorTrackH / 2;
+        const colorInnerW = Math.max(2, colorTrackW - colorR * 2);
+        const sampleModeHex = currentMode === 'white' ? sampleWhiteTempHex : sampleColorHueHex;
+
+        const colorSlider = bar.addChild(new Container({ label: 'house-light-color-slider' }));
+        colorSlider.position.set(colorTrackX, 36);
+        colorSlider.eventMode = 'static';
+        colorSlider.hitArea = new Rectangle(-6, 0, colorTrackW + 12, colorHitH);
+        colorSlider.cursor = 'pointer';
+
+        const colorTrackG = colorSlider.addChild(inkGraphics());
+        colorTrackG.circle(colorR, colorTrackY + colorR, colorR).fill(sampleModeHex(0));
+        colorTrackG.circle(colorTrackW - colorR, colorTrackY + colorR, colorR).fill(sampleModeHex(1));
+        for (let i = 0; i < COLOR_GRADIENT_SEGMENTS; i += 1) {
+          const sx = colorR + (i / COLOR_GRADIENT_SEGMENTS) * colorInnerW;
+          const sw = colorInnerW / COLOR_GRADIENT_SEGMENTS + (i < COLOR_GRADIENT_SEGMENTS - 1 ? 0.6 : 0);
+          colorTrackG
+            .rect(sx, colorTrackY, sw, colorTrackH)
+            .fill(sampleModeHex((i + 0.5) / COLOR_GRADIENT_SEGMENTS));
+        }
+        colorTrackG
+          .roundRect(0, colorTrackY, colorTrackW, colorTrackH, colorR)
+          .stroke({ color: palette.border, width: 1.2 });
+
+        if (defaultInfo.mode === currentMode) {
+          const tickX = colorR + defaultInfo.t * colorInnerW;
+          colorTrackG
+            .rect(tickX - 1.4, colorTrackY + 2, 2.8, colorTrackH - 4)
+            .fill({ color: palette.ink, alpha: 0.45 });
+          colorTrackG
+            .rect(tickX - 0.7, colorTrackY + 3, 1.4, colorTrackH - 6)
+            .fill({ color: 0xffffff, alpha: 0.92 });
+        }
+
+        const colorThumb = colorSlider.addChild(inkGraphics());
+        const drawColorThumb = (tVal: number, hexVal: number) => {
+          const tx = colorR + clamp(tVal, 0, 1) * colorInnerW;
+          colorThumb.position.set(tx, colorTrackY + colorR);
+          colorThumb.clear();
+          colorThumb.circle(0, 1.2, 9.5).fill({ color: palette.ink, alpha: 0.22 });
+          colorThumb.circle(0, 0, 9.5).fill(0xffffff).stroke({ color: palette.border, width: 1.4 });
+          colorThumb.circle(0, 0, 6.2).fill(hexVal);
+        };
+
+        const activeColorHex = editState.lightColor ?? defaultHex;
+        drawColorThumb(colorSliderTForMode(currentMode, activeColorHex), activeColorHex);
+
+        attachSliderDrag(colorSlider, (globalPoint) => {
+          if (!editState) return;
+          const local = colorSlider.toLocal(globalPoint);
+          const nextT = clamp((local.x - colorR) / colorInnerW, 0, 1);
+          const sampledHex = sampleModeHex(nextT);
+          const prevHex = editState.lightColor ?? defaultHex;
+          editState.lightColor = normalizeLightColor(sampledHex, defaultHex);
+          drawColorThumb(nextT, sampledHex);
+          refreshResetButton();
+          if (sampledHex !== prevHex) {
+            pushEditPreviewToScene();
+          } else {
+            opts.markDirty();
+          }
+        });
+
+        // Row 3: Brightness label + slider (0..200%, 5% step) + percentage readout
+        const brightRowY = 68;
+        const brightHitH = 28;
+        const brightCenterY = brightRowY + brightHitH / 2;
+        const labelW = 44;
+        const pctW = 46;
+        const pctX = w - 10 - pctW;
+        singleLineText(bar, t('house.lightBrightness'), 10, 0, labelW, {
+          size: 12,
+          color: palette.muted,
+          weight: '750',
+          align: 'left',
+          centerY: brightCenterY,
+        });
+
+        const initialBrightness = editState.lightBrightness ?? BRIGHTNESS_DEFAULT;
+        const brightPctText = new Text({
+          text: `${initialBrightness}%`,
+          style: makeTextStyle(12, palette.ink, '800', 'right'),
+        });
+        brightPctText.eventMode = 'none';
+        const alignBrightPct = (pct: number) => {
+          brightPctText.text = `${pct}%`;
+          fitSingleLine(brightPctText, 12, pctW);
+          brightPctText.position.set(pctX + Math.max(0, pctW - brightPctText.width), brightCenterY - brightPctText.height / 2);
+        };
+        alignBrightPct(initialBrightness);
+        bar.addChild(brightPctText);
+
+        const brightTrackX = 10 + labelW + 6;
+        const brightTrackW = Math.max(80, pctX - 6 - brightTrackX);
+        const brightTrackH = 12;
+        const brightTrackY = (brightHitH - brightTrackH) / 2;
+        const brightR = brightTrackH / 2;
+        const brightInnerW = Math.max(2, brightTrackW - brightR * 2);
+
+        const brightSlider = bar.addChild(new Container({ label: 'house-light-brightness-slider' }));
+        brightSlider.position.set(brightTrackX, brightRowY);
+        brightSlider.eventMode = 'static';
+        brightSlider.hitArea = new Rectangle(-6, 0, brightTrackW + 12, brightHitH);
+        brightSlider.cursor = 'pointer';
+
+        const brightRail = brightSlider.addChild(inkGraphics());
+        brightRail
+          .roundRect(0, brightTrackY, brightTrackW, brightTrackH, brightR)
+          .fill(palette.line)
+          .stroke({ color: palette.border, width: 1 });
+
+        const brightFill = brightSlider.addChild(inkGraphics());
+
+        const brightDefaultTick = brightSlider.addChild(inkGraphics());
+        const defaultBrightX = brightR + 0.5 * brightInnerW;
+        brightDefaultTick
+          .rect(defaultBrightX - 0.8, brightTrackY + 1.5, 1.6, brightTrackH - 3)
+          .fill({ color: palette.ink, alpha: 0.38 });
+
+        const brightThumb = brightSlider.addChild(inkGraphics());
+
+        const drawBrightnessVisuals = (pct: number) => {
+          const frac = clamp(pct / BRIGHTNESS_MAX, 0, 1);
+          const thumbX = brightR + frac * brightInnerW;
+          brightFill.clear();
+          if (pct > 0) {
+            brightFill
+              .roundRect(0, brightTrackY, Math.max(brightTrackH, thumbX + brightR), brightTrackH, brightR)
+              .fill(palette.gold);
+          }
+          brightThumb.position.set(thumbX, brightTrackY + brightR);
+          brightThumb.clear();
+          brightThumb.circle(0, 1.2, 8.8).fill({ color: palette.ink, alpha: 0.22 });
+          brightThumb
+            .circle(0, 0, 8.8)
+            .fill(0xffffff)
+            .stroke({ color: pct > 0 ? palette.goldBorder : palette.border, width: 1.5 });
+          brightThumb.circle(0, 0, 4.2).fill(pct > 0 ? palette.gold : palette.muted);
+          alignBrightPct(pct);
+        };
+        drawBrightnessVisuals(initialBrightness);
+
+        attachSliderDrag(brightSlider, (globalPoint) => {
+          if (!editState) return;
+          const local = brightSlider.toLocal(globalPoint);
+          const rawT = clamp((local.x - brightR) / brightInnerW, 0, 1);
+          const nextPct = clamp(
+            Math.round((rawT * BRIGHTNESS_MAX) / BRIGHTNESS_STEP) * BRIGHTNESS_STEP,
+            BRIGHTNESS_MIN,
+            BRIGHTNESS_MAX,
+          );
+          const prevPct = editState.lightBrightness ?? BRIGHTNESS_DEFAULT;
+          editState.lightBrightness = normalizeLightBrightness(nextPct);
+          if (nextPct !== prevPct) {
+            drawBrightnessVisuals(nextPct);
+            refreshResetButton();
+            pushEditPreviewToScene();
+          }
         });
       }
 
@@ -1949,7 +2565,7 @@ export function mountHouseInterior(
       ];
 
       const gap = 6;
-      const btnY = 33;
+      const btnY = hasLight ? 104 : 33;
       const btnH = 42;
       const btnW = (w - gap * (actions.length + 1)) / actions.length;
       actions.forEach((act, idx) => {
@@ -2170,7 +2786,9 @@ export function mountHouseInterior(
           .map(([k, v]) => `${k}:${String(v)}`)
           .join(',')
       : '';
-    const placed = interior.furniture.map((f) => `${f.uid}:${f.id}:${f.x},${f.z},${f.turn}`).join(';');
+    const placed = interior.furniture
+      .map((f) => `${f.uid}:${f.id}:${f.x},${f.z},${f.turn}:${f.lightColor ?? ''}:${f.lightBrightness ?? ''}`)
+      .join(';');
     const rooms = Object.entries(interior.rooms)
       .map(([r, s]) => `${r}:${s.floor}/${s.wall}`)
       .join(';');
@@ -2208,6 +2826,7 @@ export function mountHouseInterior(
     if (editState?.moveUid != null) {
       const stillThere = interior.furniture.some((item) => item.uid === editState!.moveUid);
       if (!stillThere) {
+        stopActiveSliderDrag();
         editState = null;
         pushEditPreviewToScene();
       }
@@ -2311,6 +2930,8 @@ export function mountHouseInterior(
   function dispose(): void {
     if (disposed) return;
     disposed = true;
+    stopActiveSliderDrag();
+    doorPaintPrevWallMode = null;
     lastHoverRoomId = null;
     lastHoverDoorKey = null;
     window.removeEventListener('keydown', onKeyDown, true);

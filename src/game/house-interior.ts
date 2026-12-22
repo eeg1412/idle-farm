@@ -7,8 +7,55 @@ import { managerPassiveLevel } from './manager-affinity.ts';
 
 export type HouseSurfaceKind = 'floor' | 'wall' | 'door';
 export type HouseRoomStyle = { floor: string, wall: string };
-export type PlacedFurniture = { uid: number, id: string, x: number, z: number, turn: number };
+export type PlacedFurniture = {
+  uid: number,
+  id: string,
+  x: number,
+  z: number,
+  turn: number,
+  lightColor?: number,
+  lightBrightness?: number,
+};
+export type FurnitureLightOverride = {
+  lightColor?: number | null,
+  lightBrightness?: number | null,
+};
+export type NormalizedFurnitureLight = {
+  lightColor?: number,
+  lightBrightness?: number,
+};
 export type HouseInterior = { rooms: Record<string, HouseRoomStyle>, doors: Record<string, string>, furniture: PlacedFurniture[] };
+
+export function normalizeFurnitureLight(
+  furnitureId: string,
+  raw?: FurnitureLightOverride | null,
+): NormalizedFurnitureLight | null {
+  if (raw === undefined || raw === null) return {};
+  if (typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const hasColor = raw.lightColor !== undefined && raw.lightColor !== null;
+  const hasBrightness = raw.lightBrightness !== undefined && raw.lightBrightness !== null;
+  const def = typeof furnitureId === 'string' && Object.hasOwn(furnitureById, furnitureId)
+    ? furnitureById[furnitureId] : undefined;
+  if (!def?.light) {
+    return hasColor || hasBrightness ? null : {};
+  }
+  const result: NormalizedFurnitureLight = {};
+  if (hasColor) {
+    const color = raw.lightColor;
+    if (typeof color !== 'number' || !Number.isInteger(color) || color < 0 || color > 0xffffff) return null;
+    const normalizedColor = color === 0 ? 0 : color;
+    if (normalizedColor !== def.light.color) result.lightColor = normalizedColor;
+  }
+  if (hasBrightness) {
+    const brightness = raw.lightBrightness;
+    if (typeof brightness !== 'number' || !Number.isInteger(brightness) || brightness < 0 || brightness > 200) {
+      return null;
+    }
+    const normalizedBrightness = brightness === 0 ? 0 : brightness;
+    if (normalizedBrightness !== 100) result.lightBrightness = normalizedBrightness;
+  }
+  return result;
+}
 
 const ceilDiv = (value: bigint, divisor: bigint): bigint => (value + divisor - 1n) / divisor;
 
@@ -35,6 +82,45 @@ export function roomAtCell(layout: HouseLayoutDef, x: number, z: number): RoomDe
   return layout.rooms.find(
     (room) => x >= room.x && x < room.x + room.w && z >= room.z && z < room.z + room.d,
   );
+}
+
+export function doorClearanceCells(layout: HouseLayoutDef): Array<{ x: number, z: number }> {
+  const cells: Array<{ x: number, z: number }> = [];
+  const seen = new Set<string>();
+  const add = (x: number, z: number) => {
+    if (roomAtCell(layout, x, z) === undefined) return;
+    const key = `${x},${z}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    cells.push({ x, z });
+  };
+  const { entrance } = layout;
+  for (let i = 0; i < entrance.span; i++) {
+    add(entrance.x + i, entrance.z);
+  }
+  for (const door of layout.doors) {
+    if (door.axis === 'x') {
+      add(door.x, door.z - 1);
+      add(door.x, door.z);
+    } else if (door.axis === 'z') {
+      add(door.x - 1, door.z);
+      add(door.x, door.z);
+    }
+  }
+  return cells;
+}
+
+export function overlapsDoorClearance(
+  layout: HouseLayoutDef,
+  x: number,
+  z: number,
+  w: number,
+  d: number,
+): boolean {
+  for (const cell of doorClearanceCells(layout)) {
+    if (cell.x >= x && cell.x < x + w && cell.z >= z && cell.z < z + d) return true;
+  }
+  return false;
 }
 
 export function furnitureSpan(def: { w: number, d: number }, turn: number): { w: number, d: number } {
@@ -104,8 +190,7 @@ export function canPlaceFurniture(
   if (x < room.x || z < room.z || x + w > room.x + room.w || z + d > room.z + room.d) return false;
 
   if (def.layer === 'solid') {
-    const { entrance } = layout;
-    if (rectsOverlap(x, z, w, d, entrance.x, entrance.z, entrance.span, 1)) return false;
+    if (overlapsDoorClearance(layout, x, z, w, d)) return false;
   } else if (def.layer === 'wall') {
     if (!isWallBackingValid(layout, room, x, z, w, d, turn)) return false;
   }
@@ -237,6 +322,7 @@ export function placeHouseFurniture(
   turn: number,
   moveUid?: number | null,
   expectedCost?: bigint,
+  lightOverride?: FurnitureLightOverride | null,
 ): boolean {
   if (typeof furnitureId !== 'string' || !Object.hasOwn(furnitureById, furnitureId)) return false;
   if (!Number.isInteger(x) || !Number.isInteger(z) || !Number.isInteger(turn) || turn < 0 || turn > 3) return false;
@@ -255,11 +341,31 @@ export function placeHouseFurniture(
     if (index < 0) return false;
     const current = interior.furniture[index];
     if (current.id !== furnitureId) return false;
-    if (current.x === x && current.z === z && current.turn === turn) return false;
+    let nextLightColor = current.lightColor;
+    let nextLightBrightness = current.lightBrightness;
+    if (lightOverride !== undefined) {
+      const normalizedLight = normalizeFurnitureLight(furnitureId, lightOverride);
+      if (normalizedLight === null) return false;
+      nextLightColor = normalizedLight.lightColor;
+      nextLightBrightness = normalizedLight.lightBrightness;
+    }
+    if (
+      current.x === x && current.z === z && current.turn === turn &&
+      current.lightColor === nextLightColor && current.lightBrightness === nextLightBrightness
+    ) return false;
     if (expectedCost !== undefined && expectedCost !== 0n) return false;
     if (!canPlaceFurniture(layout, interior, def, x, z, turn, moveUid)) return false;
+    const updated: PlacedFurniture = {
+      uid: current.uid,
+      id: current.id,
+      x,
+      z,
+      turn,
+      ...(nextLightColor !== undefined && { lightColor: nextLightColor }),
+      ...(nextLightBrightness !== undefined && { lightBrightness: nextLightBrightness }),
+    };
     const nextFurniture = interior.furniture.map((item, idx) =>
-      idx === index ? { ...item, x, z, turn } : item,
+      idx === index ? updated : item,
     );
     world.houseInteriors = {
       ...world.houseInteriors,
@@ -268,6 +374,8 @@ export function placeHouseFurniture(
     return true;
   }
 
+  const normalizedLight = normalizeFurnitureLight(furnitureId, lightOverride);
+  if (normalizedLight === null) return false;
   if (!canPlaceFurniture(layout, interior, def, x, z, turn)) return false;
   const { cost } = furnitureQuote(world, furnitureId, false);
   if (typeof cost !== 'bigint' || (expectedCost !== undefined && expectedCost !== cost)) return false;
@@ -282,11 +390,12 @@ export function placeHouseFurniture(
     world.furnitureOwned = { ...(world.furnitureOwned ?? {}), [furnitureId]: owned + 1n };
   }
   world.furnitureSequence = nextSeq;
+  const placed: PlacedFurniture = { uid: nextSeq, id: furnitureId, x, z, turn, ...normalizedLight };
   world.houseInteriors = {
     ...world.houseInteriors,
     [key]: {
       ...interior,
-      furniture: [...interior.furniture, { uid: nextSeq, id: furnitureId, x, z, turn }],
+      furniture: [...interior.furniture, placed],
     },
   };
   return true;

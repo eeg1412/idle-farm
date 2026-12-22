@@ -258,3 +258,23 @@ export function getSharedThreeHost(): SharedThreeHost
 ### 未验证项
 
 - 售庄、导入存档后紧接别墅切换、切画质档位触发 `SharedThreeHost.syncGraphicsIfNeeded()` 重建渲染器的浏览器端回归测试尚未执行。
+- 室内双层阴影与画质档位接入的实际画面与帧耗时：**未验证（留待玩家画面确认）**。
+
+## 7. 更新记录：室内双层阴影与画质档位接入
+
+1. **画质档位字段扩展（`src/platform/graphics.ts`）**：
+   - `GraphicsProfile` 与 `tierProfiles` 在保留全部大地图既有字段和数值的前提下，新增 6 项室内档位预算字段：
+     - `interiorShadowLamps`：高 `3` / 中 `2` / 低 `0`；
+     - `interiorLampShadowSize`：高 `1024` / 中 `512` / 低 `64`（低档关闭灯光阴影，仅保留 `64×64` 占位）；
+     - `interiorMaxLamps`：高 `14` / 中 `12` / 低 `9`（低档覆盖最大 9 房间穹顶庄园每房主吸顶灯）；
+     - `interiorLowDetail`：高 `false` / 中 `false` / 低 `true`（低档调用 `detailLevel(..., true)` 简化圆角与圆柱段数）；
+     - `interiorRainDrops`：高 `300` / 中 `160` / 低 `80`；
+     - `interiorFireflyRatio`：高 `1` / 中 `0.6` / 低 `0.35`。
+   - 室内同时复用 `tierProfiles` 中的 `pixels`（245 万 / 160 万 / 100 万）、`shadowSize`（2048 / 1024 / 1024）、`maxFps`（不限 / 不限 / 30 帧）与 `rainShadowFilter`（`full` / `backdrop` / `off`）；双层阴影中的家具接地接触阴影在三档均保持开启。
+2. **切档零重编与确定性灯光分配机制**：
+   - 3 盏室内阴影 `SpotLight` 始终保留在场景中（`visible = true`、`castShadow = true`、`shadow.autoUpdate = false`）；
+   - 活跃点光源与阴影槽均采用确定性排序分配，不随镜头平移或缩放重排；
+   - 室内通过 `onGraphicsChange()` 实时跟随生效档位，切档仅调整活跃槽 `intensity`、`shadow.needsUpdate`、`mapSize`、粒子 `drawRange`/`instanceCount` 与 `detailLevel` 几何引用，**不重建 `WebGLRenderer`、不重编着色器**（仅 `powerPreference` 变化才重建渲染器）；
+   - 自动测帧探针 `harborFrameProbe` 仅在大地图运行。
+3. **存档兼容性**：画质档位设定仅保存于浏览器 `localStorage`，不改变存档结构，不写入游戏存档。
+4. **验证状态**：本项更新的实际画面与帧耗时为**未验证（留待玩家画面确认）**。

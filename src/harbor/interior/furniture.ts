@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { CanvasSource, Texture } from '../../gl-ui/index.ts'
 import { Kit, release } from '../bricks'
+import { skylight } from '../daylight'
 import { waterUniforms } from '../water'
 import { furniturePart1 } from './furniture-part1'
 import { furniturePart2 } from './furniture-part2'
@@ -31,12 +32,13 @@ export type FurnitureModel = {
   root: T.Group
   lampMesh?: T.InstancedMesh
   setLampPower: (power: number) => void
+  setLampColor: (color?: number) => void
   dispose: () => void
 }
 
 export function furnitureModel(
   id: string,
-  options?: { lampOn?: boolean; lampColor?: number },
+  options?: { lampOn?: boolean; lampColor?: number; overrideLampColor?: number },
 ): FurnitureModel {
   const builder = Object.hasOwn(furnitureBuilders, id) ? furnitureBuilders[id] : undefined
   if (!builder) throw new Error(`Unknown interior furniture model: ${id}`)
@@ -54,8 +56,9 @@ export function furnitureModel(
 
   let lampMesh: T.InstancedMesh | undefined
   let lampMaterial: T.MeshStandardMaterial | undefined
+  const lampMeshes: { mesh: T.InstancedMesh; baseColors: T.Color[] }[] = []
   let currentPower = options?.lampOn ? 1 : 0
-  const emissiveColor =
+  const defaultEmissiveColor =
     typeof options?.lampColor === 'number' && Number.isFinite(options.lampColor)
       ? options.lampColor
       : (catalogLampColor(id) ?? LAMP_EMISSIVE_COLOR)
@@ -64,7 +67,7 @@ export function furnitureModel(
     lampMaterial = new T.MeshStandardMaterial({
       roughness: 0.22,
       metalness: 0.02,
-      emissive: emissiveColor,
+      emissive: defaultEmissiveColor,
       emissiveIntensity: currentPower * LAMP_EMISSIVE_MAX,
     })
     const lampGroup = lampKit.build(false)
@@ -73,6 +76,13 @@ export function furnitureModel(
       node.material = lampMaterial!
       node.castShadow = false
       node.receiveShadow = false
+      const baseColors: T.Color[] = []
+      for (let i = 0; i < node.count; i++) {
+        const c = new T.Color()
+        node.getColorAt(i, c)
+        baseColors.push(c)
+      }
+      lampMeshes.push({ mesh: node, baseColors })
       if (!lampMesh) lampMesh = node
     })
     root.add(lampGroup)
@@ -80,10 +90,38 @@ export function furnitureModel(
   }
 
   let disposed = false
+  const tmpColor = new T.Color()
+
   const setLampPower = (power: number) => {
     if (disposed || !lampMaterial) return
-    currentPower = T.MathUtils.clamp(Number.isFinite(power) ? power : 0, 0, 1)
+    currentPower = T.MathUtils.clamp(Number.isFinite(power) ? power : 0, 0, 2.2)
     lampMaterial.emissiveIntensity = currentPower * LAMP_EMISSIVE_MAX
+  }
+
+  const setLampColor = (color?: number) => {
+    if (disposed || !lampMaterial) return
+    if (typeof color === 'number' && Number.isFinite(color)) {
+      lampMaterial.emissive.setHex(color)
+      tmpColor.setHex(color)
+      for (const { mesh } of lampMeshes) {
+        for (let i = 0; i < mesh.count; i++) {
+          mesh.setColorAt(i, tmpColor)
+        }
+        if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
+      }
+    } else {
+      lampMaterial.emissive.setHex(defaultEmissiveColor)
+      for (const { mesh, baseColors } of lampMeshes) {
+        for (let i = 0; i < mesh.count; i++) {
+          mesh.setColorAt(i, baseColors[i])
+        }
+        if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
+      }
+    }
+  }
+
+  if (typeof options?.overrideLampColor === 'number' && Number.isFinite(options.overrideLampColor)) {
+    setLampColor(options.overrideLampColor)
   }
 
   const dispose = () => {
@@ -91,12 +129,13 @@ export function furnitureModel(
     disposed = true
     release(root)
     root.clear()
+    lampMeshes.length = 0
     lampMaterial?.dispose()
     lampMaterial = undefined
     lampMesh = undefined
   }
 
-  return { root, lampMesh, setLampPower, dispose }
+  return { root, lampMesh, setLampPower, setLampColor, dispose }
 }
 
 // =============================================================================
@@ -121,14 +160,17 @@ export function furnitureCards(
   currentRenderer: () => T.WebGLRenderer,
 ): FurnitureCardsHandle {
   let target: T.WebGLRenderTarget | null = null
+  let probe: T.WebGLRenderTarget | null = null
+  let probeRenderer: T.WebGLRenderer | null = null
   let pixels = new Uint8Array(CARD_WIDTH * CARD_HEIGHT * 4)
 
   const stage = new T.Scene()
-  const key = new T.DirectionalLight(0xfff2d7, 2.45)
+  stage.environmentIntensity = 0.65
+  const key = new T.DirectionalLight(0xfff1cd, 2.35)
   key.position.set(-5, 9, 6)
-  const edge = new T.DirectionalLight(0xc8ecff, 1.05)
+  const edge = new T.DirectionalLight(0xb8ddff, 0.58)
   edge.position.set(4, 5, -5)
-  stage.add(key, edge, new T.HemisphereLight(0xfff9ef, 0xc7c4b4, 1.85))
+  stage.add(key, edge, new T.HemisphereLight(0xfffdf9, 0xa9b7de, 1.45))
 
   const camera = new T.OrthographicCamera(-4, 4, 3.5, -3.5, 0.1, 80)
   camera.position.set(10, 14.5, 25)
@@ -145,6 +187,15 @@ export function furnitureCards(
   function renderCard(id: string, renderer: T.WebGLRenderer, buffer: Uint8Array) {
     if (!target) {
       target = new T.WebGLRenderTarget(CARD_WIDTH, CARD_HEIGHT, { colorSpace: T.SRGBColorSpace })
+    }
+    if (!probe || probeRenderer !== renderer) {
+      if (probe) {
+        probe.dispose()
+        probe = null
+      }
+      probe = skylight(renderer)
+      probeRenderer = renderer
+      stage.environment = probe.texture
     }
     const activeTarget = target
     const model = furnitureModel(id, { lampOn: true, lampColor: catalogLampColor(id) })
@@ -311,6 +362,12 @@ export function furnitureCards(
       target.dispose()
       target = null
     }
+    if (probe) {
+      probe.dispose()
+      probe = null
+    }
+    probeRenderer = null
+    stage.environment = null
     pixels = new Uint8Array(CARD_WIDTH * CARD_HEIGHT * 4)
   }
 
@@ -386,28 +443,33 @@ function drawRoundedRect(
 
 function drawFloorSwatch(ctx: CanvasRenderingContext2D, styleId: string, x: number, y: number, w: number, h: number) {
   if (styleId === 'oakPlank') {
-    const tones = ['#dba362', '#cf9350', '#e3b173', '#c48543']
-    ctx.fillStyle = '#6b4125'
+    const tones = ['#f2b563', '#e8a14d', '#f7c67e', '#de923e']
+    ctx.fillStyle = '#753522'
     ctx.fillRect(x, y, w, h)
     const rows = 5
     const rh = h / rows
+    const seam = 2.5
+    const halfSeam = seam / 2
     for (let r = 0; r < rows; r++) {
       const py = y + r * rh
       const split = r % 2 === 0 ? w * 0.62 : w * 0.36
+      const leftW = split - seam - halfSeam
+      const rightW = w - split - seam - halfSeam
       ctx.fillStyle = tones[(r * 2) % tones.length]
-      ctx.fillRect(x + 1.5, py + 1.5, split - 3, rh - 3)
+      ctx.fillRect(x + seam, py + halfSeam, leftW, rh - seam)
       ctx.fillStyle = tones[(r * 2 + 1) % tones.length]
-      ctx.fillRect(x + split + 1.5, py + 1.5, w - split - 3, rh - 3)
-      // Subtle wood grain highlight
-      ctx.fillStyle = 'rgba(255,244,218,0.16)'
-      ctx.fillRect(x + 3, py + 3, w - 6, 2)
+      ctx.fillRect(x + split + halfSeam, py + halfSeam, rightW, rh - seam)
+      // Subtle LEGO ABS top highlight per plank (keeps vertical brick seam crisp)
+      ctx.fillStyle = 'rgba(255,250,232,0.22)'
+      ctx.fillRect(x + seam + 1, py + halfSeam + 1, Math.max(0, leftW - 2), 2)
+      ctx.fillRect(x + split + halfSeam + 1, py + halfSeam + 1, Math.max(0, rightW - 2), 2)
     }
     return
   }
 
   if (styleId === 'ceramicTile') {
-    const tones = ['#f9f5ec', '#f2ece0', '#fbf8f2', '#eee7da']
-    ctx.fillStyle = '#c8c1b6'
+    const tones = ['#fffdf5', '#fff6e5', '#fffef8', '#faeed8']
+    ctx.fillStyle = '#b8c0c8'
     ctx.fillRect(x, y, w, h)
     const cols = 3, rows = 3
     const tw = w / cols, th = h / rows
@@ -417,12 +479,12 @@ function drawFloorSwatch(ctx: CanvasRenderingContext2D, styleId: string, x: numb
         const ty = y + r * th + 2
         ctx.fillStyle = tones[(r * 3 + c) % tones.length]
         ctx.fillRect(tx, ty, tw - 4, th - 4)
-        ctx.fillStyle = 'rgba(255,255,255,0.5)'
+        ctx.fillStyle = 'rgba(255,255,255,0.55)'
         ctx.fillRect(tx, ty, tw - 4, 2)
       }
     }
     // Diamond corner inlays
-    ctx.fillStyle = '#d7cdc0'
+    ctx.fillStyle = '#8ac4e0'
     for (let r = 1; r < rows; r++) {
       for (let c = 1; c < cols; c++) {
         const ix = x + c * tw
@@ -438,8 +500,8 @@ function drawFloorSwatch(ctx: CanvasRenderingContext2D, styleId: string, x: numb
   }
 
   if (styleId === 'herringbone') {
-    const tones = ['#9c663b', '#b57c4a', '#86542e', '#c48c57']
-    ctx.fillStyle = '#56351f'
+    const tones = ['#c97635', '#de8b44', '#b36228', '#eb9e52']
+    ctx.fillStyle = '#753522'
     ctx.fillRect(x, y, w, h)
     const bands = 4
     const bw = w / bands
@@ -454,26 +516,26 @@ function drawFloorSwatch(ctx: CanvasRenderingContext2D, styleId: string, x: numb
         if (dir > 0) {
           ctx.moveTo(bx0 + 1, y + ry)
           ctx.lineTo(bx1 - 1, y + ry + bw * 0.72)
-          ctx.lineTo(bx1 - 1, y + ry + bw * 0.72 + step - 2.2)
-          ctx.lineTo(bx0 + 1, y + ry + step - 2.2)
+          ctx.lineTo(bx1 - 1, y + ry + bw * 0.72 + step - 2.4)
+          ctx.lineTo(bx0 + 1, y + ry + step - 2.4)
         } else {
           ctx.moveTo(bx0 + 1, y + ry + bw * 0.72)
           ctx.lineTo(bx1 - 1, y + ry)
-          ctx.lineTo(bx1 - 1, y + ry + step - 2.2)
-          ctx.lineTo(bx0 + 1, y + ry + bw * 0.72 + step - 2.2)
+          ctx.lineTo(bx1 - 1, y + ry + step - 2.4)
+          ctx.lineTo(bx0 + 1, y + ry + bw * 0.72 + step - 2.4)
         }
         ctx.closePath()
         ctx.fill()
       }
     }
-    ctx.strokeStyle = '#6f4324'
+    ctx.strokeStyle = '#753522'
     ctx.lineWidth = 5
     ctx.strokeRect(x + 2.5, y + 2.5, w - 5, h - 5)
     return
   }
 
   if (styleId === 'marbleCheck') {
-    ctx.fillStyle = '#a0a6ae'
+    ctx.fillStyle = '#9aa4b0'
     ctx.fillRect(x, y, w, h)
     const cols = 4, rows = 3
     const tw = w / cols, th = h / rows
@@ -482,10 +544,10 @@ function drawFloorSwatch(ctx: CanvasRenderingContext2D, styleId: string, x: numb
         const dark = (r + c) % 2 === 1
         const tx = x + c * tw + 1.5
         const ty = y + r * th + 1.5
-        ctx.fillStyle = dark ? (r % 2 === 0 ? '#353c46' : '#2c323b') : (c % 2 === 0 ? '#f6f5f1' : '#edece6')
+        ctx.fillStyle = dark ? (r % 2 === 0 ? '#243447' : '#1c2a3a') : (c % 2 === 0 ? '#fffdf8' : '#f7f2e8')
         ctx.fillRect(tx, ty, tw - 3, th - 3)
-        // Delicate diagonal marble vein
-        ctx.strokeStyle = dark ? '#4c5460' : '#d6d9df'
+        // Crisp diagonal marble vein
+        ctx.strokeStyle = dark ? '#3c5068' : '#dce2e8'
         ctx.lineWidth = 1.6
         ctx.beginPath()
         ctx.moveTo(tx + 4, ty + th - 7)
@@ -493,16 +555,16 @@ function drawFloorSwatch(ctx: CanvasRenderingContext2D, styleId: string, x: numb
         ctx.stroke()
       }
     }
-    ctx.strokeStyle = '#d9b25f'
+    ctx.strokeStyle = '#ffc83d'
     ctx.lineWidth = 4
     ctx.strokeRect(x + 2, y + 2, w - 4, h - 4)
     return
   }
 
   if (styleId === 'terrazzo') {
-    const bases = ['#eee6d8', '#e9e0d0', '#f2ebe0']
-    const chips = ['#c9694a', '#6f997a', '#dca64b', '#65829b', '#4b4e54', '#d89c94']
-    ctx.fillStyle = '#d4cab8'
+    const bases = ['#faf4e6', '#f5ecda', '#fffaf0']
+    const chips = ['#e63327', '#009878', '#ffb114', '#389bd8', '#ef5943', '#243447']
+    ctx.fillStyle = '#d4c8b4'
     ctx.fillRect(x, y, w, h)
     const tw = w / 2, th = h / 2
     for (let r = 0; r < 2; r++) {
@@ -534,28 +596,28 @@ function drawFloorSwatch(ctx: CanvasRenderingContext2D, styleId: string, x: numb
 
 function drawWallSwatch(ctx: CanvasRenderingContext2D, styleId: string, x: number, y: number, w: number, h: number) {
   if (styleId === 'creamPlaster') {
-    ctx.fillStyle = '#f7efe0'
+    ctx.fillStyle = '#fff7e6'
     ctx.fillRect(x, y, w, h)
-    ctx.fillStyle = '#f3e9d7'
+    ctx.fillStyle = '#fff0d4'
     ctx.fillRect(x + w / 2, y, w / 2, h)
     // Crown molding
-    ctx.fillStyle = '#fffaf0'
+    ctx.fillStyle = '#fffef4'
     ctx.fillRect(x, y, w, 13)
-    ctx.fillStyle = '#e3d6be'
+    ctx.fillStyle = '#ebd7b5'
     ctx.fillRect(x, y + 13, w, 3.5)
-    // Oak baseboard
-    ctx.fillStyle = '#c79258'
+    // Honey-oak baseboard
+    ctx.fillStyle = '#e39246'
     ctx.fillRect(x, y + h - 16, w, 16)
-    ctx.fillStyle = 'rgba(255,244,218,0.35)'
+    ctx.fillStyle = 'rgba(255,250,232,0.4)'
     ctx.fillRect(x, y + h - 16, w, 2)
     return
   }
 
   if (styleId === 'sageWainscot') {
     const railY = y + Math.round(h * 0.44)
-    ctx.fillStyle = '#faf6ec'
+    ctx.fillStyle = '#fffcf2'
     ctx.fillRect(x, y, w, railY - y)
-    ctx.fillStyle = '#76967d'
+    ctx.fillStyle = '#2f9e73'
     ctx.fillRect(x, railY, w, y + h - railY)
     // Two raised wainscot panels
     const pw = (w - 24) / 2
@@ -563,13 +625,13 @@ function drawWallSwatch(ctx: CanvasRenderingContext2D, styleId: string, x: numbe
     const ph = h - (railY - y) - 31
     for (let i = 0; i < 2; i++) {
       const px = x + 8 + i * (pw + 8)
-      ctx.fillStyle = '#628068'
+      ctx.fillStyle = '#227a58'
       ctx.fillRect(px, py, pw, ph)
-      ctx.fillStyle = '#8aa890'
+      ctx.fillStyle = '#3db587'
       ctx.fillRect(px + 4, py + 4, pw - 8, ph - 8)
     }
-    // White crown, chair rail & baseboard
-    ctx.fillStyle = '#fdfbf6'
+    // Crisp cream-white crown, chair rail & baseboard
+    ctx.fillStyle = '#fffef4'
     ctx.fillRect(x, y, w, 11)
     ctx.fillRect(x, railY - 2, w, 7)
     ctx.fillRect(x, y + h - 13, w, 13)
@@ -577,8 +639,8 @@ function drawWallSwatch(ctx: CanvasRenderingContext2D, styleId: string, x: numbe
   }
 
   if (styleId === 'brickLoft') {
-    const tones = ['#b85a3e', '#c76b48', '#a54d35', '#d17d56', '#994732']
-    ctx.fillStyle = '#d4cdc2'
+    const tones = ['#d95638', '#e86f4c', '#c24328', '#f08556', '#b53922']
+    ctx.fillStyle = '#e8dfd0'
     ctx.fillRect(x, y, w, h)
     const rows = 7
     const topPad = 11
@@ -594,10 +656,10 @@ function drawWallSwatch(ctx: CanvasRenderingContext2D, styleId: string, x: numbe
         ctx.fillRect(bx + 1.5, by + 1.5, bw - 3, rh - 3)
       }
     }
-    // Loft timber beam & charcoal baseboard
-    ctx.fillStyle = '#5b3f2e'
+    // Loft cedar beam & slate-navy baseboard
+    ctx.fillStyle = '#753522'
     ctx.fillRect(x, y, w, topPad)
-    ctx.fillStyle = '#4b4440'
+    ctx.fillStyle = '#2c3b4f'
     ctx.fillRect(x, y + h - botPad, w, botPad)
     return
   }
@@ -606,7 +668,7 @@ function drawWallSwatch(ctx: CanvasRenderingContext2D, styleId: string, x: numbe
     const stripes = 8
     const sw = w / stripes
     for (let s = 0; s < stripes; s++) {
-      ctx.fillStyle = s % 2 === 0 ? '#b7d4e8' : '#f8fafc'
+      ctx.fillStyle = s % 2 === 0 ? '#5cc0f0' : '#fffef8'
       ctx.fillRect(x + s * sw, y, sw + 0.5, h)
     }
     const waistY = y + Math.round(h * 0.54)
@@ -614,13 +676,13 @@ function drawWallSwatch(ctx: CanvasRenderingContext2D, styleId: string, x: numbe
     ctx.fillRect(x, y, w, 11)
     ctx.fillRect(x, waistY, w, 6.5)
     ctx.fillRect(x, y + h - 13, w, 13)
-    ctx.fillStyle = 'rgba(130,160,185,0.28)'
+    ctx.fillStyle = 'rgba(56,155,216,0.28)'
     ctx.fillRect(x, waistY + 6.5, w, 1.5)
     return
   }
 
   if (styleId === 'goldPanel') {
-    ctx.fillStyle = '#fbf7ee'
+    ctx.fillStyle = '#fffaf0'
     ctx.fillRect(x, y, w, h)
     // Upper & lower gilded boiserie frames
     const frames: ReadonlyArray<readonly [number, number]> = [
@@ -630,23 +692,23 @@ function drawWallSwatch(ctx: CanvasRenderingContext2D, styleId: string, x: numbe
     for (const [fy, fh] of frames) {
       const fx = x + 14
       const fw = w - 28
-      ctx.strokeStyle = '#d9b35e'
+      ctx.strokeStyle = '#ffc83d'
       ctx.lineWidth = 3.5
       ctx.strokeRect(fx, fy, fw, fh)
       // Corner rosettes
-      ctx.fillStyle = '#ecd086'
+      ctx.fillStyle = '#ffe073'
       for (const cx of [fx, fx + fw]) {
         for (const cy of [fy, fy + fh]) ctx.fillRect(cx - 3.5, cy - 3.5, 7, 7)
       }
     }
     // Gilded crown & ivory/gold baseboard
-    ctx.fillStyle = '#d9b35e'
+    ctx.fillStyle = '#ffc83d'
     ctx.fillRect(x, y, w, 11)
-    ctx.fillStyle = '#ecd086'
+    ctx.fillStyle = '#ffe073'
     ctx.fillRect(x, y + 4, w, 3)
-    ctx.fillStyle = '#f4ede0'
+    ctx.fillStyle = '#fff7e6'
     ctx.fillRect(x, y + h - 13, w, 13)
-    ctx.fillStyle = '#d9b35e'
+    ctx.fillStyle = '#ffc83d'
     ctx.fillRect(x, y + h - 14, w, 3)
     return
   }

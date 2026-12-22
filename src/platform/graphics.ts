@@ -23,6 +23,12 @@ export interface GraphicsProfile {
   trafficShadowPixels: number
   minShadowIntervalMs: number
   maxCasterReachRatio: number
+  interiorShadowLamps: number
+  interiorLampShadowSize: number
+  interiorMaxLamps: number
+  interiorLowDetail: boolean
+  interiorRainDrops: number
+  interiorFireflyRatio: number
   powerPreference: GpuPreference
 }
 export interface GraphicsState {
@@ -53,6 +59,12 @@ export const tierProfiles: Record<GraphicsTier, Omit<GraphicsProfile, 'powerPref
     trafficShadowPixels: 0.5,
     minShadowIntervalMs: 0,
     maxCasterReachRatio: 2.5,
+    interiorShadowLamps: 3,
+    interiorLampShadowSize: 1024,
+    interiorMaxLamps: 14,
+    interiorLowDetail: false,
+    interiorRainDrops: 300,
+    interiorFireflyRatio: 1,
   },
   medium: {
     pixels: 1_600_000,
@@ -68,6 +80,12 @@ export const tierProfiles: Record<GraphicsTier, Omit<GraphicsProfile, 'powerPref
     trafficShadowPixels: 1.0,
     minShadowIntervalMs: 33,
     maxCasterReachRatio: 1.3,
+    interiorShadowLamps: 2,
+    interiorLampShadowSize: 512,
+    interiorMaxLamps: 12,
+    interiorLowDetail: false,
+    interiorRainDrops: 160,
+    interiorFireflyRatio: 0.6,
   },
   low: {
     pixels: 1_000_000,
@@ -83,6 +101,12 @@ export const tierProfiles: Record<GraphicsTier, Omit<GraphicsProfile, 'powerPref
     trafficShadowPixels: 1.5,
     minShadowIntervalMs: 100,
     maxCasterReachRatio: 0.8,
+    interiorShadowLamps: 0,
+    interiorLampShadowSize: 64,
+    interiorMaxLamps: 9,
+    interiorLowDetail: true,
+    interiorRainDrops: 80,
+    interiorFireflyRatio: 0.35,
   },
 }
 
