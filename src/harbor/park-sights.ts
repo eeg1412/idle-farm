@@ -30,7 +30,7 @@ function lighthouse(k: Kit) {
   disc(k, 0, 3.44, 1.14, .19, .06, water)
   k.cyl(0, 3.84, 0, 1.06, .5, red)
   k.cyl(0, 4.34, 0, 1.48, .24, ink)
-  k.cyl(0, 4.58, 0, .81, .89, gold)
+  // The gold lens between the pillars is the lighthouse glass in sight-lamps.
   for (const x of sides) for (const z of sides) k.cyl(x * .59, 4.58, z * .59, .12, .89, ink)
   k.cyl(0, 5.47, 0, 1.14, .24, red)
   k.cyl(0, 5.71, 0, .96, .51, red, .48)
@@ -46,7 +46,7 @@ function waterwheel(k: Kit) {
     k.tile(0, .4, s * 2, 5, 1, stone, .66)
     k.tile(0, 1.06, s * 2, 3, 1, slate)
     k.tile(0, 1.46, s * 2, 1, 1, cedar, 1.52)
-    k.gridStud(s * 2, 1.05, s * 2, stone)
+    // The two stone bank studs are also the waterwheel lights.
     disc(k, 0, 2.7, s * 2.57, .24, .16, gold)
   }
   disc(k, 0, 2.7, 0, .3, 5.06, ink)
@@ -111,12 +111,12 @@ function cascade(k: Kit) {
   for (const s of sides) {
     k.tile(s * 2, .4, -2, 1, 1, slate, 3.4 + s * .42)
     k.tile(s * 2, 3.8 + s * .42, -2, 1, 1, pine, .29)
-    k.gridStud(s * 2, 4.08 + s * .42, -2, moss)
+    // The moss studs beside the upper pool are fitted in sight-lamps.
     k.tile(s * 2, .4, -.5, 1, 2, stone, 1.61 - s * .55)
     k.gridStud(s * 2, 2 - s * .55, 0, stone)
     k.water.gridStud(s, .86, 2, water)
     k.tile(s * 2, .52, 1, 1, 1, pine, .66)
-    k.gridStud(s * 2, 1.17, 1, moss)
+    // The lower pair uses the same illuminated moss caps as the upper pool.
   }
   // Each thin curtain overlaps the two water surfaces only at their edges.
   for (let i = 0; i < 3; i++) {
@@ -161,7 +161,7 @@ function stonePagoda(k: Kit) {
   }
   k.cyl(0, 4.37, 0, .64, .42, slate, .32)
   k.cyl(0, 4.79, 0, .4, .24, stone)
-  k.gridStud(0, 5.02, 0, gold)
+  // The gold finial doubles as a lens in sight-lamps.
 }
 
 function anchor(k: Kit) {
@@ -196,7 +196,7 @@ function bellTower(k: Kit) {
   }
   k.tile(0, 4.01, 0, 5, 1, cedar, .39)
   k.tile(0, 5.46, 0, 1, 5, ink, .28)
-  for (const s of sides) k.gridStud(0, 5.73, s * 2, gold)
+  // The ridge studs double as gold lenses in sight-lamps.
   k.cyl(0, 3.56, 0, .24, .45, ink)
   k.cyl(0, 2.3, 0, 1.1, 1.26, gold, .55)
   k.cyl(0, 2.16, 0, 1.23, .24, honey)

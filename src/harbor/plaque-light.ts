@@ -7,10 +7,11 @@ const globe = new T.SphereGeometry(1, 16, 10)
 const glass = new T.MeshStandardMaterial({
   color:0xffefd1, emissive:0xffbc58, emissiveIntensity:0, roughness:.22
 })
-const quad = new T.PlaneGeometry(2,2)
+export const glowQuad = new T.PlaneGeometry(2,2)
 const strength = {value:0}
 export const plaquePower = (night:number) => T.MathUtils.smoothstep(night,.025,.8)
-const halo = new T.ShaderMaterial({
+export function warmHalo(strength: { value: number }) {
+  return new T.ShaderMaterial({
   uniforms:{strength}, transparent:true, depthWrite:false, blending:T.AdditiveBlending,
   vertexShader:`
     varying vec2 falloff;
@@ -29,7 +30,9 @@ const halo = new T.ShaderMaterial({
       float glow = (.42 * exp(-5.8*d) + .38 * exp(-23.*d)) * (1.-smoothstep(.58,1.,d));
       gl_FragColor = vec4(1.,.55,.16,strength * glow);
     }`
-})
+  })
+}
+const halo = warmHalo(strength)
 
 // The lens emits and the quad represents the glow in air. The same map
 // pass lights the frame, artwork and neighbours once, including occlusion.
@@ -40,7 +43,7 @@ export function lightPlaque(root:T.Group, picture:T.Mesh<T.PlaneGeometry,T.MeshS
   picture.material.onBeforeCompile=daylightHighlights
   const centers = bulbs.map(()=>new T.Vector3())
   const lenses = new T.InstancedMesh(globe,glass,bulbs.length)
-  const glows = new T.InstancedMesh(quad,halo,bulbs.length)
+  const glows = new T.InstancedMesh(glowQuad,halo,bulbs.length)
   glows.raycast = () => {}
   for(const part of root.children)if(part instanceof T.InstancedMesh)part.material=frame
   bulbs.forEach(({x,y,z,r},i)=>{

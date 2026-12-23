@@ -1,0 +1,33 @@
+{
+  "note": "证据图仅本地保存",
+  "tag": "lamp-low",
+  "tier": "low",
+  "hours": [
+    9,
+    21
+  ],
+  "turns": [
+    0
+  ],
+  "selected": [
+    "lamp"
+  ],
+  "images": [
+    {
+      "id": "lamp",
+      "name": "路灯",
+      "facing": 0,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/lamp-low/lamp-0-9.png",
+      "sha256": "6f99f30977b8536ab548fe512756ca1c1f6905be4332347e855b7bd840d492e6"
+    },
+    {
+      "id": "lamp",
+      "name": "路灯",
+      "facing": 0,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/lamp-low/lamp-0-21.png",
+      "sha256": "99389f8dbc78572e987241ce4e5264e696becf8c85e1c091570af3f6be558ec8"
+    }
+  ]
+}

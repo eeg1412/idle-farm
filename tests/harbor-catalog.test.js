@@ -520,7 +520,8 @@ test('crop decorations keep the mature colours and pieces of one tree or a compl
     const model = decorationModel(kind)
     try {
       const mature = instances(field.root.getObjectByName('fixed-crop'))
-      const actual = instances(model.root)
+      const glow = model.root.getObjectByName('ornament-halo')
+      const actual = instances(model.root).filter(entry => entry.shape !== glow?.geometry.uuid)
       const copies = tree ? 4 : 1
       assert.ok(mature.length, id)
       let trim = actual.reduce((sum, part) => sum + part.pieces.length / 16, 0)

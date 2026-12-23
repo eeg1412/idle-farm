@@ -1,0 +1,78 @@
+{
+  "note": "证据图仅本地保存",
+  "tag": "gain",
+  "hours": [
+    9,
+    21
+  ],
+  "selected": [
+    "cherry",
+    "garden",
+    "roseArch",
+    "gazebo",
+    "teaTable",
+    "lighthouse",
+    "path",
+    "bridge",
+    "statue",
+    "bench",
+    "bellTower",
+    "farmRanch"
+  ],
+  "sheets": [
+    {
+      "path": "assets/plot/reviews/decoration-lights/gain/pair-1.png",
+      "sha256": "d2caf85dce2efd1d47a92909c88d6b7ba519f0fa9f8c5927b5805e13b2ecb853",
+      "items": [
+        {
+          "id": "cherry",
+          "name": "樱花树"
+        },
+        {
+          "id": "garden",
+          "name": "花坛"
+        },
+        {
+          "id": "roseArch",
+          "name": "玫瑰拱门"
+        },
+        {
+          "id": "gazebo",
+          "name": "凉亭"
+        },
+        {
+          "id": "teaTable",
+          "name": "户外桌椅"
+        },
+        {
+          "id": "lighthouse",
+          "name": "灯塔"
+        },
+        {
+          "id": "path",
+          "name": "石板路"
+        },
+        {
+          "id": "bridge",
+          "name": "红拱桥"
+        },
+        {
+          "id": "statue",
+          "name": "玉兔雕塑"
+        },
+        {
+          "id": "bench",
+          "name": "长椅"
+        },
+        {
+          "id": "bellTower",
+          "name": "钟楼"
+        },
+        {
+          "id": "farmRanch",
+          "name": "装饰牧场"
+        }
+      ]
+    }
+  ]
+}

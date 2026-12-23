@@ -53,7 +53,7 @@ function sunLounger(k: Kit) {
   k.cyl(-1, 3.77, -1, 1.98, .28, coral)
   k.cyl(-1, 4.05, -1, 1.98, .37, cream, 1.21)
   k.cyl(-1, 4.42, -1, 1.21, .44, coral, .34)
-  k.gridStud(-1, 4.85, -1, gold)
+  // The original gold cap is part of the sunLounger light batch.
 }
 
 // The seats and tabletops follow the neighbouring picnic set, 1.15 and 1.85 above ground.
@@ -76,7 +76,7 @@ function teaTable(k: Kit) {
     const a = i * PI / 6
     k.box(1.78 * sin(a), 3.69, 1.78 * cos(a), .96, .26, .19, i % 2 ? mint : jade, 0, 0, a)
   }
-  k.gridStud(0, 4.59, 0, brass)
+  // The original brass cap is part of the teaTable light batch.
 }
 
 function chessTable(k: Kit) {

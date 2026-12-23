@@ -1,0 +1,79 @@
+{
+  "note": "证据图仅本地保存",
+  "tag": "side",
+  "hours": [
+    9,
+    21
+  ],
+  "turn": 1,
+  "selected": [
+    "maple",
+    "clipped",
+    "slide",
+    "windmill",
+    "zenGarden",
+    "stonePagoda",
+    "bridge",
+    "pergola",
+    "sunLounger",
+    "teaTable",
+    "bellTower",
+    "fountain"
+  ],
+  "sheets": [
+    {
+      "path": "assets/plot/reviews/decoration-lights/side/pair-1.png",
+      "sha256": "dd4ac64cdadd9cc2cd5d2f791e2ed7ea8fcfea25ebb9f5edfb3571ac031ccab8",
+      "items": [
+        {
+          "id": "maple",
+          "name": "红枫"
+        },
+        {
+          "id": "clipped",
+          "name": "盆栽塔松"
+        },
+        {
+          "id": "slide",
+          "name": "滑梯"
+        },
+        {
+          "id": "windmill",
+          "name": "小风车"
+        },
+        {
+          "id": "zenGarden",
+          "name": "枯山水"
+        },
+        {
+          "id": "stonePagoda",
+          "name": "石塔"
+        },
+        {
+          "id": "bridge",
+          "name": "红拱桥"
+        },
+        {
+          "id": "pergola",
+          "name": "紫藤花架"
+        },
+        {
+          "id": "sunLounger",
+          "name": "沙滩躺椅"
+        },
+        {
+          "id": "teaTable",
+          "name": "户外桌椅"
+        },
+        {
+          "id": "bellTower",
+          "name": "钟楼"
+        },
+        {
+          "id": "fountain",
+          "name": "喷泉"
+        }
+      ]
+    }
+  ]
+}

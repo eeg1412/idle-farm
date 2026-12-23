@@ -6,7 +6,8 @@ import { Kit, release } from './bricks'
 import { cropBuilder } from './crops/catalog'
 import { planted } from './crops/parts'
 import { farmDecoration } from './farm-decor'
-import { lawnLamp, type LampView } from './line-light'
+import { ornamentGlass, lawnLamp, type LampView } from './line-light'
+import { DecorationLights, fitDecorationLights } from './decoration-light'
 import { boardEdge, plotWidth } from './plot-grid'
 import { parkTree } from './park-trees'
 import { parkStructure } from './park-structures'
@@ -26,7 +27,11 @@ import { cream, gold, ink, oak, red, wheel, wood } from './line-parts'
 const fern = 0x238451, leaf = 0x55b841, spruce = 0x115949
 const stone = 0xb2c2be, slate = 0x607584, soil = 0x753d2c, pink = 0xff6394
 const sides = [-1, 1]
-const lampSockets = [-2, 2]
+const lampReach = 2, lampCollar = .32, braceWidth = .17
+const lampSockets = [-lampReach, lampReach]
+// Include the head and its bracket. Leave one brace width before the
+// central collar so the pole can still cast its own shadow.
+const lampHeadRadius = lampReach - lampCollar - braceWidth
 const { cos, sin, PI } = Math
 
 // Four lobes and a raised button, tilted towards the front of the plot.
@@ -43,10 +48,10 @@ function gardenBorder(k: Kit, edge: number) {
   const outer = edge*2+1, inner = outer-2
   k.tile(0, .4, 0, outer, outer, wood)
   k.tile(0, .8, 0, inner, inner, soil, .24)
+  // The four original studs are built by cornerLamps with the same ABS finish.
   for (const s of sides) {
     k.tile(0, .8, s * edge, outer, 1, cream)
     k.tile(s * edge, .8, 0, 1, inner, cream)
-    for (const t of sides) k.stud(s * edge, 1.18, t * edge, cream)
   }
 }
 
@@ -127,10 +132,10 @@ function lamp(k: Kit) {
   k.cyl(0, 1.7, 0, .44, .16, gold)
   k.cyl(0, 1.86, 0, .24, 2.47, ink)
   k.box(0, 4.23, 0, 4.75, .24, .37, ink)
-  k.cyl(0, 4.47, 0, .32, .21, gold)
+  k.cyl(0, 4.47, 0, lampCollar, .21, gold)
   k.stud(0, 4.67, 0, ink)
   for (const x of lampSockets) {
-    k.box(x*.4, 3.72, 0, 1.91, .17, .21, ink, Math.sign(x) * .58)
+    k.box(x*.4, 3.72, 0, 1.91, braceWidth, .21, ink, Math.sign(x) * .58)
     k.tile(x, 4.47, 0, 1, 1, gold, .17)
     for (const u of sides) for (const v of sides) {
       k.flat(x + u * .42, 4.64, v * .42, .095, 1.01, .095, ink)
@@ -176,7 +181,6 @@ function windmill(k: Kit) {
   wheel(k, .28, 1.37, 1.63, .09, .1, gold)
   for (const s of sides) {
     k.box(1.19 * s, 3.06, 0, .09, .95, .73, blue)
-    k.box(1.25 * s, 3.17, 0, .05, .73, .51, 0x99e5fa)
   }
   wheel(k, 0, 4.12, 1.53, .31, .83, soil)
   for (let i = 0; i < 4; i++) {
@@ -222,6 +226,7 @@ export type DecorationChoice = { variety?: string, stage?: number }
 
 export function decorationModel(kind: string, joins = 0, choice: DecorationChoice = {}, view: LampView = 'map'): {
   root: Group, dispose: () => void, animate?: (seconds: number) => void, setDoorOpen?: (fraction: number) => void
+  fixtures?: DecorationLights
 } {
   if (farmDecorKind(kind)) return farmDecoration(kind, choice, view)
   if (kind === 'parking') return parkingLot(view)
@@ -235,6 +240,7 @@ export function decorationModel(kind: string, joins = 0, choice: DecorationChoic
     const x = dx*(boardEdge+1), z = dz*(boardEdge+1)
     k.tile(x,.4,z,dx?1:3,dx?3:1,0xf0c787,.16)
   }
+  const crop = cropDecorations.get(kind)
   switch (kind) {
     case 'fountain': fountain(k); break
     case 'bench': bench(k); break
@@ -249,7 +255,6 @@ export function decorationModel(kind: string, joins = 0, choice: DecorationChoic
       parkLandscape(k,kind); break
     case 'garden': garden(k); break
     default: {
-      const crop = cropDecorations.get(kind)
       if (crop) {
         cropDecoration(k,crop.id,crop.type)
         break
@@ -262,9 +267,15 @@ export function decorationModel(kind: string, joins = 0, choice: DecorationChoic
   // Placement owns the root transform. Seat the model and its lights together
   // on the terrain, accounting for the original .4-high board.
   const root = new Group()
+  const design = fitDecorationLights(k, crop?.type === 'bed' ? 'cropBed' : kind)
   const model = k.build()
   model.position.y = -.4
   root.add(model)
+  if (design) {
+    ornamentGlass(model, design.glass, view, design.halos)
+    const fixtures = view === 'card' || !design.sockets.length ? undefined : new DecorationLights(model, design.sockets)
+    return { root, fixtures, dispose: () => release(root) }
+  }
   let lights: Vector3[] | undefined
   if (kind === 'tent') lights = [tentLight(model, view)]
   if (kind === 'lamp') lights = lampSockets.map(x => {
@@ -275,7 +286,9 @@ export function decorationModel(kind: string, joins = 0, choice: DecorationChoic
   if (lights && view !== 'card') {
     model.updateMatrix()
     for (const light of lights) light.applyMatrix4(model.matrix)
-    root.userData.lawnLights = { anchors: lights, radius: kind === 'tent' ? 1.7 : 8 }
+    root.userData.lawnLights = kind === 'lamp'
+      ? { anchors: lights, radius: 8, selfRadius: lampHeadRadius }
+      : { anchors: lights, radius: 1.7 }
   }
   return { root, dispose: () => release(root) }
 }

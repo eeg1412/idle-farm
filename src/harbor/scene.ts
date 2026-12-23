@@ -31,6 +31,7 @@ import {lawnPower,previewLamp} from './line-light'
 import {plaquePower} from './plaque-light'
 import {bakeLampShadows,restoreLampShadows} from './lamp-shadows'
 import {decorationModel,pathConnections,type DecorationChoice} from './decorations'
+import type {DecorationLights} from './decoration-light'
 import {DecorationPlacement,decorationPeakLift,projectedHeight} from './placement'
 import {PlacementFocus,cameraLimits,clampZoom,lineLift,lineBob} from './placement-camera'
 import {boardOffset,onPlot} from './plot-grid'
@@ -125,6 +126,7 @@ export class Harbor {
  private tentHeights=new Map<number,number>()
  private ornamentHeights=new Map<string,number>()
  private lawnLights:T.Group[]=[]
+ private fixtureLights:DecorationLights[]=[]
  private lampPosition=new T.Vector3()
  private placement?:DecorationPlacement
  private placementFocus?:PlacementFocus
@@ -528,6 +530,7 @@ export class Harbor {
  // camera's padded bounds, and leave the lower layer intact in the save.
  private gatherOrnaments(level:number,c:T.OrthographicCamera){
   this.lawnLights.length=0
+  const fixtures:DecorationLights[]=[]
   const cs=Math.cos(this.angle),sn=Math.sin(this.angle),up=Math.sin(this.elevation)
   const next:typeof this.visibleOrnaments=new Map()
   const edit=this.placementEdit
@@ -586,11 +589,17 @@ export class Harbor {
     {kind,joins,variety:item.variety,stage:item.stage,...decorationModel(kind,joins,item)}
    m.root.position.set(x+boardOffset,0,z+boardOffset);m.root.rotation.y=turn*half
    this.houses.add(m.root,level)
+   if(m.fixtures){
+    // Assembly.add has just updated the complete world transform.
+    m.fixtures.place()
+    fixtures.push(m.fixtures)
+   }
    if(m.root.userData.lawnLights)this.lawnLights.push(m.root)
    next.set(key,m)
   }
   for(const [key,m] of this.visibleOrnaments)if(next.get(key)!==m)m.dispose()
   this.visibleOrnaments=next
+  this.fixtureLights=fixtures
  }
  private collectLamps=(pass:LocalLightPass)=>{
   // Match the switching curves of the corresponding glass. Work lights
@@ -606,6 +615,14 @@ export class Harbor {
   if(lawn>0){
    this.flight.addLights(pass)
    for(const root of this.lawnLights)this.addLawnLights(pass,root,lawn,minRadius)
+   // All decoration fittings are short-range. Skip the entire placed list
+   // at low zoom on reduced tiers, but always show the held model's light.
+   if(!minRadius)for(const fixture of this.fixtureLights)fixture.submit(pass,lawn)
+   const held:DecorationLights|undefined=this.ghost?.fixtures
+   if(held){
+    held.place(true)
+    held.submit(pass,lawn)
+   }
    const preview=this.ghost?.root
    if(preview?.userData.lawnLights){
     preview.updateWorldMatrix(true,false)
@@ -614,11 +631,11 @@ export class Harbor {
   }
  }
  private addLawnLights(pass:LocalLightPass,root:T.Group,power:number,minRadius=0){
-  const {anchors,radius}=root.userData.lawnLights
+  const {anchors,radius,selfRadius}=root.userData.lawnLights
   if(radius<minRadius)return
   for(const anchor of anchors){
    const p=this.lampPosition.copy(anchor).applyMatrix4(root.matrixWorld)
-   pass.add(p.x,p.y,p.z,radius,power)
+   pass.add(p.x,p.y,p.z,radius,power,undefined,0,undefined,selfRadius)
   }
  }
  // Once morning twilight starts, prepare the first sun-facing strip on

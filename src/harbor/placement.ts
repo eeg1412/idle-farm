@@ -92,7 +92,7 @@ export function projectedHeight(model:T.Group,camera:T.OrthographicCamera){
  const view=new T.Matrix4(),matrix=new T.Matrix4()
  let top=0
  model.traverseVisible(mesh=>{
-  if(!(mesh instanceof T.InstancedMesh))return
+  if(!(mesh instanceof T.InstancedMesh)||mesh.name==='ornament-halo')return
   const vertices=mesh.geometry.getAttribute('position')
   view.multiplyMatrices(camera.matrixWorldInverse,mesh.matrixWorld)
   for(let i=0;i<mesh.count;i++){

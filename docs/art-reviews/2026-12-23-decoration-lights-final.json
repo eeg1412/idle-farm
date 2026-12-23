@@ -1,0 +1,552 @@
+{
+  "note": "证据图仅本地保存",
+  "tag": "final",
+  "hours": [
+    9,
+    21
+  ],
+  "turn": 0,
+  "selected": [],
+  "sheets": [
+    {
+      "path": "assets/plot/reviews/decoration-lights/final/pair-1.png",
+      "sha256": "c1dc7438a6697b5f42bcf5c05d8fd202e65d924ddd019b38961019bcb43a56fc",
+      "items": [
+        {
+          "id": "cherry",
+          "name": "樱花树"
+        },
+        {
+          "id": "maple",
+          "name": "红枫"
+        },
+        {
+          "id": "willow",
+          "name": "垂柳"
+        },
+        {
+          "id": "oak",
+          "name": "橡树"
+        },
+        {
+          "id": "pine",
+          "name": "松树"
+        },
+        {
+          "id": "cypress",
+          "name": "柏树丛"
+        },
+        {
+          "id": "birch",
+          "name": "白桦"
+        },
+        {
+          "id": "palm",
+          "name": "棕榈"
+        },
+        {
+          "id": "bonsai",
+          "name": "盆景树"
+        },
+        {
+          "id": "baobab",
+          "name": "猴面包树"
+        },
+        {
+          "id": "winter",
+          "name": "冬树"
+        },
+        {
+          "id": "cropC05",
+          "name": "苹果树"
+        }
+      ]
+    },
+    {
+      "path": "assets/plot/reviews/decoration-lights/final/pair-2.png",
+      "sha256": "0e06603650eea6508b8ba220a2dec21f6bfa177cf235922c593ee391829bf06a",
+      "items": [
+        {
+          "id": "cropC08",
+          "name": "桂花树"
+        },
+        {
+          "id": "cropC09",
+          "name": "可可树"
+        },
+        {
+          "id": "cropC11",
+          "name": "樱桃树"
+        },
+        {
+          "id": "cropC12",
+          "name": "栗树"
+        },
+        {
+          "id": "cropC23",
+          "name": "砂梨树"
+        },
+        {
+          "id": "cropC24",
+          "name": "白桃树"
+        },
+        {
+          "id": "cropC25",
+          "name": "蜜柑树"
+        },
+        {
+          "id": "cropC26",
+          "name": "甜柿树"
+        },
+        {
+          "id": "cropC27",
+          "name": "青梅树"
+        },
+        {
+          "id": "cropC28",
+          "name": "金柑树"
+        },
+        {
+          "id": "cropC29",
+          "name": "无花果树"
+        },
+        {
+          "id": "cropC30",
+          "name": "黄金香柚树"
+        }
+      ]
+    },
+    {
+      "path": "assets/plot/reviews/decoration-lights/final/pair-3.png",
+      "sha256": "1b83ab84dcc66ec0eedd876b54980a442e77c700e7460d3e8828d28d38f60e43",
+      "items": [
+        {
+          "id": "cropC31",
+          "name": "琥珀枇杷树"
+        },
+        {
+          "id": "cropC32",
+          "name": "蜜香花梨树"
+        },
+        {
+          "id": "cropC43",
+          "name": "蜜香蕉树"
+        },
+        {
+          "id": "cropC44",
+          "name": "翡翠青柠树"
+        },
+        {
+          "id": "cropC45",
+          "name": "雪瓤椰子树"
+        },
+        {
+          "id": "cropC46",
+          "name": "金煌芒果树"
+        },
+        {
+          "id": "cropC49",
+          "name": "夏威夷果树"
+        },
+        {
+          "id": "cropC67",
+          "name": "酿酒梨树"
+        },
+        {
+          "id": "cropC68",
+          "name": "桑树"
+        },
+        {
+          "id": "cropC83",
+          "name": "红枣树"
+        },
+        {
+          "id": "cropC87",
+          "name": "苦杏树"
+        },
+        {
+          "id": "shrub",
+          "name": "圆灌木"
+        }
+      ]
+    },
+    {
+      "path": "assets/plot/reviews/decoration-lights/final/pair-4.png",
+      "sha256": "c6f8d6c72abbbd2bae5c0e4c836efbeafcdfb5263da10b8ca2e289c6a253ff80",
+      "items": [
+        {
+          "id": "hedge",
+          "name": "绿篱"
+        },
+        {
+          "id": "berries",
+          "name": "浆果灌木"
+        },
+        {
+          "id": "fern",
+          "name": "蕨丛"
+        },
+        {
+          "id": "groundcover",
+          "name": "地被草"
+        },
+        {
+          "id": "clipped",
+          "name": "盆栽塔松"
+        },
+        {
+          "id": "topiary",
+          "name": "螺旋盆栽"
+        },
+        {
+          "id": "hydrangea",
+          "name": "绣球花丛"
+        },
+        {
+          "id": "azalea",
+          "name": "杜鹃花丛"
+        },
+        {
+          "id": "camellia",
+          "name": "山茶"
+        },
+        {
+          "id": "lilac",
+          "name": "丁香"
+        },
+        {
+          "id": "forsythia",
+          "name": "连翘"
+        },
+        {
+          "id": "holly",
+          "name": "冬青"
+        }
+      ]
+    },
+    {
+      "path": "assets/plot/reviews/decoration-lights/final/pair-5.png",
+      "sha256": "d2cd0f8190171d41d22b6ea3895bf2506c32e6fc2b57dcc7a82cb223dcf7c87e",
+      "items": [
+        {
+          "id": "juniper",
+          "name": "铺地柏"
+        },
+        {
+          "id": "boxSpiral",
+          "name": "螺旋黄杨"
+        },
+        {
+          "id": "heartHedge",
+          "name": "爱心绿篱"
+        },
+        {
+          "id": "rabbitHedge",
+          "name": "玉兔绿篱"
+        },
+        {
+          "id": "garden",
+          "name": "花坛"
+        },
+        {
+          "id": "border",
+          "name": "缤纷花境"
+        },
+        {
+          "id": "tulips",
+          "name": "郁金香"
+        },
+        {
+          "id": "wildflowers",
+          "name": "野花丛"
+        },
+        {
+          "id": "flowerPots",
+          "name": "花盆组"
+        },
+        {
+          "id": "trellis",
+          "name": "蔷薇花墙"
+        },
+        {
+          "id": "waterLilies",
+          "name": "睡莲水景"
+        },
+        {
+          "id": "sunflower",
+          "name": "向日葵"
+        }
+      ]
+    },
+    {
+      "path": "assets/plot/reviews/decoration-lights/final/pair-6.png",
+      "sha256": "3faefa925dda95c12eb16160312e09f701bee4dc66e002f695fa7c857dd1b89f",
+      "items": [
+        {
+          "id": "lavender",
+          "name": "薰衣草"
+        },
+        {
+          "id": "daisy",
+          "name": "雏菊"
+        },
+        {
+          "id": "poppy",
+          "name": "虞美人"
+        },
+        {
+          "id": "iris",
+          "name": "鸢尾"
+        },
+        {
+          "id": "daffodil",
+          "name": "水仙"
+        },
+        {
+          "id": "bluebell",
+          "name": "蓝铃花"
+        },
+        {
+          "id": "pampas",
+          "name": "蒲苇"
+        },
+        {
+          "id": "succulent",
+          "name": "多肉花园"
+        },
+        {
+          "id": "orchid",
+          "name": "兰花"
+        },
+        {
+          "id": "cropC53",
+          "name": "金盏花花坛"
+        },
+        {
+          "id": "cropC62",
+          "name": "洋甘菊花坛"
+        },
+        {
+          "id": "cropC64",
+          "name": "紫锥菊花坛"
+        }
+      ]
+    },
+    {
+      "path": "assets/plot/reviews/decoration-lights/final/pair-7.png",
+      "sha256": "abd8c819031241a8ebd19a373c9c858009309dacd99691edb194db684306d133",
+      "items": [
+        {
+          "id": "cropC65",
+          "name": "薰衣草花坛"
+        },
+        {
+          "id": "cropC77",
+          "name": "芍药花坛"
+        },
+        {
+          "id": "cropC85",
+          "name": "金银花花坛"
+        },
+        {
+          "id": "cropC86",
+          "name": "桔梗花坛"
+        },
+        {
+          "id": "path",
+          "name": "石板路"
+        },
+        {
+          "id": "crossroads",
+          "name": "十字路"
+        },
+        {
+          "id": "bridge",
+          "name": "红拱桥"
+        },
+        {
+          "id": "roseArch",
+          "name": "玫瑰拱门"
+        },
+        {
+          "id": "pergola",
+          "name": "紫藤花架"
+        },
+        {
+          "id": "bench",
+          "name": "长椅"
+        },
+        {
+          "id": "picnic",
+          "name": "野餐桌"
+        },
+        {
+          "id": "swing",
+          "name": "秋千"
+        }
+      ]
+    },
+    {
+      "path": "assets/plot/reviews/decoration-lights/final/pair-8.png",
+      "sha256": "9895f23b9768d3c0547db314c6523fd7efbaf4af323614867d2e6b38e9474aed",
+      "items": [
+        {
+          "id": "gazebo",
+          "name": "凉亭"
+        },
+        {
+          "id": "lamp",
+          "name": "路灯"
+        },
+        {
+          "id": "well",
+          "name": "石井"
+        },
+        {
+          "id": "hammock",
+          "name": "吊床"
+        },
+        {
+          "id": "sunLounger",
+          "name": "沙滩躺椅"
+        },
+        {
+          "id": "teaTable",
+          "name": "户外桌椅"
+        },
+        {
+          "id": "chessTable",
+          "name": "棋桌"
+        },
+        {
+          "id": "slide",
+          "name": "滑梯"
+        },
+        {
+          "id": "seesaw",
+          "name": "跷跷板"
+        },
+        {
+          "id": "sandbox",
+          "name": "沙坑"
+        },
+        {
+          "id": "bikeRack",
+          "name": "自行车架"
+        },
+        {
+          "id": "telescope",
+          "name": "望远镜"
+        }
+      ]
+    },
+    {
+      "path": "assets/plot/reviews/decoration-lights/final/pair-9.png",
+      "sha256": "51a783432de2869a7eaebf0e29d70a12c5311fba0a9bd8cbe4635fcc7c51d006",
+      "items": [
+        {
+          "id": "fountain",
+          "name": "喷泉"
+        },
+        {
+          "id": "pond",
+          "name": "睡莲池"
+        },
+        {
+          "id": "rockery",
+          "name": "假山"
+        },
+        {
+          "id": "statue",
+          "name": "玉兔雕塑"
+        },
+        {
+          "id": "windmill",
+          "name": "小风车"
+        },
+        {
+          "id": "lighthouse",
+          "name": "灯塔"
+        },
+        {
+          "id": "waterwheel",
+          "name": "水车"
+        },
+        {
+          "id": "sundial",
+          "name": "日晷"
+        },
+        {
+          "id": "birdbath",
+          "name": "浴鸟池"
+        },
+        {
+          "id": "cascade",
+          "name": "叠瀑"
+        },
+        {
+          "id": "zenGarden",
+          "name": "枯山水"
+        },
+        {
+          "id": "stonePagoda",
+          "name": "石塔"
+        }
+      ]
+    },
+    {
+      "path": "assets/plot/reviews/decoration-lights/final/pair-10.png",
+      "sha256": "f8d23f63a76a680b9619a4d9bf60b80ab201e71eafa7ff9d60059036f17ab630",
+      "items": [
+        {
+          "id": "anchor",
+          "name": "船锚"
+        },
+        {
+          "id": "bellTower",
+          "name": "钟楼"
+        },
+        {
+          "id": "sailboat",
+          "name": "帆船"
+        },
+        {
+          "id": "parking",
+          "name": "停车场"
+        },
+        {
+          "id": "tavern",
+          "name": "旅店"
+        },
+        {
+          "id": "tent",
+          "name": "帐篷"
+        },
+        {
+          "id": "farmField",
+          "name": "装饰农田"
+        },
+        {
+          "id": "farmPond",
+          "name": "装饰鱼塘"
+        },
+        {
+          "id": "farmRanch",
+          "name": "装饰牧场"
+        },
+        {
+          "id": "villa",
+          "name": "田园别墅"
+        },
+        {
+          "id": "villaLuxury",
+          "name": "法式别墅"
+        },
+        {
+          "id": "villaPalace",
+          "name": "穹顶庄园"
+        }
+      ]
+    }
+  ]
+}

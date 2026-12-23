@@ -1,0 +1,84 @@
+{
+  "note": "证据图仅本地保存",
+  "tag": "lamp-crown",
+  "tier": "high",
+  "hours": [
+    9,
+    21
+  ],
+  "turns": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "selected": [
+    "lamp"
+  ],
+  "images": [
+    {
+      "id": "lamp",
+      "name": "路灯",
+      "facing": 0,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/lamp-crown/lamp-0-9.png",
+      "sha256": "ca833ee043c07002fd9b9dadedaceadbd6c5d6269324bdf9ce0a9d91feef8c08"
+    },
+    {
+      "id": "lamp",
+      "name": "路灯",
+      "facing": 0,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/lamp-crown/lamp-0-21.png",
+      "sha256": "c92aef00283cc2869917bf0901e644cd7b99242a699d5411121c3383131a7fa8"
+    },
+    {
+      "id": "lamp",
+      "name": "路灯",
+      "facing": 1,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/lamp-crown/lamp-90-9.png",
+      "sha256": "706b08faa63224bfa08cbf42347d778aaec66f0ace76664c5ed89b83b8a32dc4"
+    },
+    {
+      "id": "lamp",
+      "name": "路灯",
+      "facing": 1,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/lamp-crown/lamp-90-21.png",
+      "sha256": "4ceb50b241acb0307406ee5130a001607280c045fb2e137c5e41ecbf850f36dc"
+    },
+    {
+      "id": "lamp",
+      "name": "路灯",
+      "facing": 2,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/lamp-crown/lamp-180-9.png",
+      "sha256": "ca833ee043c07002fd9b9dadedaceadbd6c5d6269324bdf9ce0a9d91feef8c08"
+    },
+    {
+      "id": "lamp",
+      "name": "路灯",
+      "facing": 2,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/lamp-crown/lamp-180-21.png",
+      "sha256": "82c20485ec70ca0ad62f2ded06ad13c698572e6a2ac42636f9ff4495d14f8bfb"
+    },
+    {
+      "id": "lamp",
+      "name": "路灯",
+      "facing": 3,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/lamp-crown/lamp-270-9.png",
+      "sha256": "706b08faa63224bfa08cbf42347d778aaec66f0ace76664c5ed89b83b8a32dc4"
+    },
+    {
+      "id": "lamp",
+      "name": "路灯",
+      "facing": 3,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/lamp-crown/lamp-270-21.png",
+      "sha256": "cca99d950d6bd7d242e0ecf324b207a1ddc3eae909fa415d2bff93dee4f56b04"
+    }
+  ]
+}

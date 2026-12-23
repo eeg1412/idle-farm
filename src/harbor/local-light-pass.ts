@@ -19,7 +19,7 @@ export class LocalEmitter extends T.Object3D {
 // Both the padded backdrop and the final frame use normalized texture
 // coordinates, with a negative Z span (larger depth is farther from the eye).
 const localOcclusion=`
-float lampVisibility(highp sampler2D depths, vec3 receiver, vec3 source, vec3 span, vec4 bounds, float radius){
+float lampVisibility(highp sampler2D depths, vec3 receiver, vec3 source, vec3 span, vec4 bounds, float radius, float selfRadius){
  if(maxSteps<=0.)return 1.;
  vec3 ray=source-receiver;
  vec2 size=vec2(textureSize(depths,0));
@@ -32,7 +32,7 @@ float lampVisibility(highp sampler2D depths, vec3 receiver, vec3 source, vec3 sp
  // well in front of the entire ray must not shadow the road behind it.
  float thickness=clamp(.32*radius,.65,2.5);
  if(bias>=thickness)return 1.;
- float shell=min(.85,radius*.135)+pitch;
+ float shell=max(min(.85,radius*.135),selfRadius)+pitch;
  float inner=2.*bias,outer=.65*thickness;
  vec2 upper=bounds.xy+bounds.zw;
  float cover=0.;
@@ -72,6 +72,7 @@ uniform float maxSteps;
 varying vec4 lamp;
 varying float power;
 varying vec4 tintDecay;
+varying vec4 beam;
 ${localOcclusion}
 ${localRadiance}
 // Choose a one-sided slope on the same surface at silhouettes. The far
@@ -95,14 +96,25 @@ void main(){
  vec3 delta=vec3(planar,(lamp.z-z)*span.z);
  float d2=dot(delta,delta);
  if(d2>=lamp.w*lamp.w||d2<.000001)discard;
+ vec3 L=delta*inversesqrt(d2);
+ float angular=1.;
+ if(beam.w>.5){
+  // L points back to the lamp. Reject its rear hemisphere before
+  // sampling the four neighbours or tracing the occlusion ray.
+  float forward=dot(beam.xyz,-L);
+  if(forward<=0.)discard;
+  angular=smoothstep(0.,1.,forward);
+ }
  vec2 gradient=vec2(slope(uv,vec2(pixel.x,0.),z),slope(uv,vec2(0.,pixel.y),z))*span.z/(pixel*span.xy);
  vec3 normal=normalize(vec3(-gradient,1.));
- vec3 L=delta*inversesqrt(d2);
  float diffuse=dot(normal,L);
  if(diffuse<=0.)discard;
- float visible=lampVisibility(depthMap,receiver,lamp.xyz,span,region,lamp.w);
+ float visible=lampVisibility(depthMap,receiver,lamp.xyz,span,region,lamp.w,max(0.,-tintDecay.w));
+ // A single screen-depth ray overstates the shadow of a diffuser's own
+ // bracket. Let it dim the pool gradually near a decorative fixture.
+ if(beam.w>.5)visible=mix(visible,1.,.84*(1.-smoothstep(.3,1.,d2/(lamp.w*lamp.w))));
  if(visible<=0.)discard;
- float falloff=lampFalloff(d2,lamp.w*lamp.w,tintDecay.w);
+ float falloff=lampFalloff(d2,lamp.w*lamp.w,max(0.,tintDecay.w))*angular;
  // A stationary surface keeps its own paint when a car enters the frame.
  // The live colour may also contain a halo, rain or translucent water.
  vec2 backUV=backdropRect.xy+uv*backdropRect.zw;
@@ -135,10 +147,11 @@ function footprints(buffer:T.InstancedInterleavedBuffer){
  g.setAttribute('source',new T.InterleavedBufferAttribute(buffer,4,0))
  g.setAttribute('strength',new T.InterleavedBufferAttribute(buffer,1,4))
  g.setAttribute('colorDecay',new T.InterleavedBufferAttribute(buffer,4,5))
+ g.setAttribute('beamAxis',new T.InterleavedBufferAttribute(buffer,3,9))
  return g
 }
 
-const stride=9
+const stride=12
 const gainBlend={
  depthTest:false,depthWrite:false,transparent:true,
  blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcColorFactor,
@@ -157,6 +170,7 @@ export class LocalLightPass {
  private position=new T.Vector3()
  private viewMatrix=new T.Matrix4()
  private viewPoint=new T.Vector3()
+ private viewSpan=new T.Vector3()
  private viewBox=new T.Box3()
  private viewLamps=new Float32Array(64*4)
  private uniforms={
@@ -197,16 +211,19 @@ export class LocalLightPass {
    attribute vec4 source;
    attribute float strength;
    attribute vec4 colorDecay;
+   attribute vec3 beamAxis;
    uniform vec3 span;
    uniform vec4 region;
    uniform float depthOffset;
    varying vec4 lamp;
    varying float power;
    varying vec4 tintDecay;
+   varying vec4 beam;
    void main(){
     lamp=vec4(region.xy+source.xy*region.zw,source.z-depthOffset,source.w);
     power=strength;
     tintDecay=colorDecay;
+    beam=vec4(beamAxis,dot(beamAxis,beamAxis));
     vec2 screenUV=source.xy+position.xy*source.w/(span.xy*region.zw);
     gl_Position=vec4(2.*screenUV-1.,0.,1.);
    }`,
@@ -240,14 +257,21 @@ export class LocalLightPass {
   this.viewMatrix.copy(camera.matrixWorldInverse)
   this.projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
   const inv=camera.projectionMatrixInverse.elements
-  this.uniforms.span.value.set(2*inv[0],2*inv[5],2*inv[10])
+  const span=this.uniforms.span.value.set(2*inv[0],2*inv[5],2*inv[10])
+  // A centred fixture can retain the same projected position and axis
+  // on zoom even though its footprint changes. Keep the unpadded span.
+  if(!this.viewSpan.equals(span)){
+   this.viewSpan.copy(span)
+   this.invalidate()
+  }
  }
  addEmitter(light:LocalEmitter){
   if(!light.visible||light.intensity<=0||light.distance<=0)return
   const p=light.getWorldPosition(this.position)
   this.add(p.x,p.y,p.z,light.distance,light.intensity,light.color,light.decay)
  }
- add(x:number,y:number,z:number,radius:number,power:number,color?:T.Color,decay=0){
+ // Optional world-space direction points from the fixture to the receiver.
+ add(x:number,y:number,z:number,radius:number,power:number,color?:T.Color,decay=0,direction?:T.Vector3,selfRadius=0){
   if(radius<=0||power<=0)return
   const p=this.position.set(x,y,z).applyMatrix4(this.projection).multiplyScalar(.5).addScalar(.5)
   const s=this.uniforms.span.value
@@ -280,7 +304,13 @@ export class LocalLightPass {
   data[i+5]=color?.r??1
   data[i+6]=color?.g??.61
   data[i+7]=color?.b??.24
-  data[i+8]=decay
+  // Zero-decay fixtures can store their head radius in world units as
+  // negative colorDecay.w. Changes participate in the usual mask upload.
+  data[i+8]=decay===0&&selfRadius>0?-selfRadius:Math.max(0,decay)
+  // Store the axis beside the source so direction-only changes expire
+  // the cached mask through upload(). Clear reused omnidirectional slots.
+  if(direction)this.viewPoint.copy(direction).transformDirection(this.viewMatrix).toArray(data,i+9)
+  else data[i+9]=data[i+10]=data[i+11]=0
   const vp=this.viewPoint.set(x,y,z).applyMatrix4(this.viewMatrix),vi=slot*4
   this.viewLamps[vi]=vp.x
   this.viewLamps[vi+1]=vp.y
@@ -293,11 +323,15 @@ export class LocalLightPass {
   const lamps=this.viewLamps,end=this.count*4
   for(let i=0;i<end;i+=4){
    const lx=lamps[i],ly=lamps[i+1],lz=lamps[i+2],lr=lamps[i+3]
-   const thickness=Math.min(2.5,Math.max(.65,.32*lr))
    const dx=v.x-lx,dy=v.y-ly
-   const dz=v.z<lz?lz-v.z:v.z>lz+thickness?v.z-(lz+thickness):0
    const sum=lr+worldRadius
-   if(dx*dx+dy*dy+dz*dz<=sum*sum)return true
+   // Small fittings often miss a moving actor in screen space alone.
+   // The remaining squared depth gap can only increase this distance.
+   const planar=dx*dx+dy*dy
+   if(planar>sum*sum)continue
+   const thickness=Math.min(2.5,Math.max(.65,.32*lr))
+   const dz=v.z<lz?lz-v.z:v.z>lz+thickness?v.z-(lz+thickness):0
+   if(planar+dz*dz<=sum*sum)return true
   }
   return false
  }
@@ -307,11 +341,13 @@ export class LocalLightPass {
   const lamps=this.viewLamps,end=this.count*4
   for(let i=0;i<end;i+=4){
    const lx=lamps[i],ly=lamps[i+1],lz=lamps[i+2],lr=lamps[i+3]
-   const thickness=Math.min(2.5,Math.max(.65,.32*lr))
    const dx=Math.max(0,b.min.x-lx,lx-b.max.x)
    const dy=Math.max(0,b.min.y-ly,ly-b.max.y)
+   const planar=dx*dx+dy*dy
+   if(planar>lr*lr)continue
+   const thickness=Math.min(2.5,Math.max(.65,.32*lr))
    const dz=b.max.z<lz?lz-b.max.z:b.min.z>lz+thickness?b.min.z-(lz+thickness):0
-   if(dx*dx+dy*dy+dz*dz<=lr*lr)return true
+   if(planar+dz*dz<=lr*lr)return true
   }
   return false
  }

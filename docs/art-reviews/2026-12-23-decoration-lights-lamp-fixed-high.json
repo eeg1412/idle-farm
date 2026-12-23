@@ -1,0 +1,84 @@
+{
+  "note": "证据图仅本地保存",
+  "tag": "lamp-fixed-high",
+  "tier": "high",
+  "hours": [
+    9,
+    21
+  ],
+  "turns": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "selected": [
+    "lamp"
+  ],
+  "images": [
+    {
+      "id": "lamp",
+      "name": "路灯",
+      "facing": 0,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/lamp-fixed-high/lamp-0-9.png",
+      "sha256": "ca833ee043c07002fd9b9dadedaceadbd6c5d6269324bdf9ce0a9d91feef8c08"
+    },
+    {
+      "id": "lamp",
+      "name": "路灯",
+      "facing": 0,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/lamp-fixed-high/lamp-0-21.png",
+      "sha256": "229b9045277260970389416e339671932c012a86f6c39a5171c32f60281d123c"
+    },
+    {
+      "id": "lamp",
+      "name": "路灯",
+      "facing": 1,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/lamp-fixed-high/lamp-90-9.png",
+      "sha256": "706b08faa63224bfa08cbf42347d778aaec66f0ace76664c5ed89b83b8a32dc4"
+    },
+    {
+      "id": "lamp",
+      "name": "路灯",
+      "facing": 1,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/lamp-fixed-high/lamp-90-21.png",
+      "sha256": "e1009f651b9c5216f326e6ed16733564d8fe9890ce8c6207e36755ed22708041"
+    },
+    {
+      "id": "lamp",
+      "name": "路灯",
+      "facing": 2,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/lamp-fixed-high/lamp-180-9.png",
+      "sha256": "ca833ee043c07002fd9b9dadedaceadbd6c5d6269324bdf9ce0a9d91feef8c08"
+    },
+    {
+      "id": "lamp",
+      "name": "路灯",
+      "facing": 2,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/lamp-fixed-high/lamp-180-21.png",
+      "sha256": "575b60dd566e9e8c017dddcf873736085dc5a7ba6a9c4a91b9598d305b518cb5"
+    },
+    {
+      "id": "lamp",
+      "name": "路灯",
+      "facing": 3,
+      "hour": 9,
+      "path": "assets/plot/reviews/decoration-lights/lamp-fixed-high/lamp-270-9.png",
+      "sha256": "706b08faa63224bfa08cbf42347d778aaec66f0ace76664c5ed89b83b8a32dc4"
+    },
+    {
+      "id": "lamp",
+      "name": "路灯",
+      "facing": 3,
+      "hour": 21,
+      "path": "assets/plot/reviews/decoration-lights/lamp-fixed-high/lamp-270-21.png",
+      "sha256": "e2c0fe6e76bff600ba56fb1548a1f144365c80d3e200b82ff84a68c77c2864f9"
+    }
+  ]
+}

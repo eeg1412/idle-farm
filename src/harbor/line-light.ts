@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { brickPlastic, Kit } from './bricks'
 import { localRadiance } from './local-radiance'
+import { glowQuad, warmHalo } from './plaque-light'
 import { addWorkHalo, markWorkLens, setHaloPower } from './lamp-halo'
 import { gardenLayouts, hoodRadius, hoodRise, lampDepth, lampVisibility, registerLamp, secondBayShadow } from './lamp-shadows'
 import { type Line, ink, oak, wood, gold } from './line-parts'
@@ -8,6 +9,9 @@ import { mineGateZ } from './mine-layout'
 import { bayLampOffset } from './parking-apron'
 
 const strength = { value: 0 }
+const ornamentPower = { value: 0 }
+const ornamentGlow = warmHalo(ornamentPower)
+const white = new T.Color(0xffffff)
 const lens = new T.MeshPhongMaterial({
   emissive: 0xffae46, emissiveIntensity: 0, specular: 0xffecc4, shininess: 62
 })
@@ -17,6 +21,29 @@ markWorkLens(workLens)
 // Still cards render into a transparent target. Use solid glass without
 // backdrop coverage encoding or the live clock's emissive intensity.
 const daylightLens = lens.clone()
+// Use the same plastic and vertex tint as Kit during the day. A corner
+// button, flower centre or finial still shades the surface beneath it.
+const inset = brickPlastic(), studInset = brickPlastic(true)
+const dayInset = brickPlastic(), dayStudInset = brickPlastic(true)
+for (const material of [inset,studInset,dayInset,dayStudInset]) {
+  material.emissive.setHex(0xffbf62)
+  material.emissiveIntensity = 0
+}
+// Fade the light toward the button's rolled edge. The centre and rim
+// vertices are already in the stud profile, so no extra discs or sprites.
+const paintStud = studInset.onBeforeCompile
+studInset.onBeforeCompile = function(shader, renderer) {
+  paintStud.call(this, shader, renderer)
+  const varying = 'varying float buttonGlow;\n'
+  shader.vertexShader = varying + shader.vertexShader.replace('#include <begin_vertex>', `
+    #include <begin_vertex>
+    buttonGlow = .09 + 1.65 * max(0., 1. - 4. * dot(position.xz,position.xz));
+  `)
+  shader.fragmentShader = varying + shader.fragmentShader.replace('#include <emissivemap_fragment>', `
+    #include <emissivemap_fragment>
+    totalEmissiveRadiance *= buttonGlow;
+  `)
+}
 export type LampView = 'map' | 'preview' | 'card'
 
 // Keep the work lamp and its shadows on the inset. Both previewLamp and
@@ -59,6 +86,9 @@ export const lawnPower = (night:number) => T.MathUtils.smoothstep(night,0,.85)
 export function lightLines(night: number) {
   strength.value = lawnPower(night)
   lens.emissiveIntensity = workLens.emissiveIntensity = 1.06 * strength.value
+  inset.emissiveIntensity = studInset.emissiveIntensity = .86 * strength.value
+  ornamentPower.value = .52 * strength.value
+  ornamentGlow.visible = strength.value > 0
   setHaloPower(strength.value)
 }
 
@@ -74,6 +104,28 @@ export function signLamp(root: T.Group, face: Kit, glass: Kit, view?: LampView, 
   inset.material = view === 'card' ? daylightSignFace : paint
   root.add(inset)
   addLens(root, glass, view === 'card' ? daylightLens : lens).name = 'line-sign-lamp'
+}
+
+export function ornamentGlass(model:T.Group, glass:Kit, view:LampView, halos:T.Matrix4[]) {
+  // Reparenting removes children, so walk the original list backwards.
+  const pieces = glass.build().children as T.InstancedMesh[]
+  for (let i = pieces.length - 1; i >= 0; --i) {
+    const part = pieces[i]
+    const stud = part.geometry.hasAttribute('color')
+    part.material = view === 'card' ? (stud ? dayStudInset : dayInset) : (stud ? studInset : inset)
+    model.add(part)
+  }
+  if (!halos.length || view === 'card') return
+  // Assembly packs these depth-tested quads into one static batch. No
+  // ground light, depth mask or per-frame transform for upward diffusers.
+  const glow = new T.InstancedMesh(glowQuad,ornamentGlow,halos.length)
+  glow.name = 'ornament-halo'
+  glow.raycast = () => {}
+  halos.forEach((matrix,i)=>{
+    glow.setMatrixAt(i,matrix)
+    glow.setColorAt(i,white)
+  })
+  model.add(glow)
 }
 
 export function lawnLamp(model:T.Group, glass:Kit, view:LampView) {

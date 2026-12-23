@@ -6,7 +6,7 @@ const sand = 0xf0c787, water = 0x219fd9
 const pink = 0xff6394, gold = 0xffbd27, ivory = 0xfff2d5
 const sides = [-1, 1]
 
-function sprig(k: Kit, x: number, y: number, z: number, color: number) {
+function sprig(k: Kit, x: number, y: number, z: number, color: number, lit: boolean) {
   k.cyl(x, y, z, .31, .2, fern)
   for (const s of sides) k.box(x + s * .23, y + .18, z, .64, .17, .32, leaf, s * .65)
   k.cyl(x, y + .18, z, .13, .39, fern)
@@ -14,7 +14,8 @@ function sprig(k: Kit, x: number, y: number, z: number, color: number) {
     k.cyl(x + s * .19, y + .5, z, .2, .17, color)
     k.cyl(x, y + .5, z + s * .19, .2, .17, color)
   }
-  k.cyl(x, y + .64, z, .15, .15, gold)
+  // Road flowers have this same centre in the light batch.
+  if (!lit) k.cyl(x, y + .64, z, .15, .15, gold)
 }
 
 function path(k: Kit, crossing: boolean) {
@@ -31,7 +32,7 @@ function path(k: Kit, crossing: boolean) {
       k.tile(s * 3, .4, -1, 1, 1, sand, .16)
       k.tile(s * 3, .4, .5, 1, 2, sand, .16)
     }
-    for (const t of sides) sprig(k, s * 2, .4, t * 2, s === t ? pink : ivory)
+    for (const t of sides) sprig(k, s * 2, .4, t * 2, s === t ? pink : ivory, true)
   }
 }
 
@@ -95,7 +96,7 @@ function bridge(k: Kit) {
       if (z % 2 === 0) {
         k.box(x, y, z, .45, 1.17, .45, crimson)
         k.tile(x, y + 1.17, z, 1, 1, ink, .16)
-        k.gridStud(x, y + 1.32, z, gold)
+        // All six gold studs are supplied by the bridge light batch.
       } else {
         k.box(x, y, z, .22, .96, .23, red)
       }
@@ -107,7 +108,7 @@ function rockery(k: Kit) {
   k.tile(0, .4, 0, 5, 3, fern)
   for (const s of sides) {
     k.tile(0, .4, s * 2, 3, 1, leaf, .26)
-    sprig(k, 2 * s, .4, 2 * s, s < 0 ? ivory : pink)
+    sprig(k, 2 * s, .4, 2 * s, s < 0 ? ivory : pink, false)
   }
   // A tall back ridge, a split middle ledge and low foreground stones.
   k.tile(0, .8, 0, 5, 3, slate, .59)
