@@ -46,17 +46,9 @@ const ICON_SHEETS = [
 
 const BACKGROUND_SOURCE = 'assets/source/art/managers/commerce/background-day.png';
 const BACKGROUND_OUTPUT = 'public/art/managers/backgrounds/commerce.webp';
-// 3:1 crop from 1344x756 covering ceiling lantern, banner, scale, abacus, shelves, and street arch.
-const BACKGROUND_CROP = { left: 0, top: 110, width: 1344, height: 448 };
 const BACKGROUND_SIZE = { width: 960, height: 320 };
 
-const BACKGROUND_VARIANTS = [
-  ['dawn', [0.77, 0.74, 0.97]],
-  ['sunset', [0.84, 0.58, 0.48]],
-  ['night', [0.39, 0.39, 0.55]],
-  ['rain-day', [0.70, 0.74, 0.78]],
-  ['rain-night', [0.63, 0.58, 0.56]],
-];
+const BACKGROUND_VARIANTS = ['dawn', 'sunset', 'night', 'rain-day', 'rain-night'];
 
 async function exportIconSheets() {
   for (const sheet of ICON_SHEETS) {
@@ -133,45 +125,27 @@ async function exportIconSheets() {
   }
 }
 
-async function exportBackgrounds() {
-  const sourcePath = fromRoot(BACKGROUND_SOURCE);
-  const meta = await sharp(sourcePath).metadata();
-  if (meta.width < BACKGROUND_CROP.left + BACKGROUND_CROP.width || meta.height < BACKGROUND_CROP.top + BACKGROUND_CROP.height) {
-    throw new Error(`Background source ${BACKGROUND_SOURCE} (${meta.width}x${meta.height}) is smaller than crop.`);
+async function exportBackground(source, output) {
+  const background = sharp(fromRoot(source));
+  const { width, height } = await background.metadata();
+  if (width !== height * 3) {
+    throw new Error(`Expected 3:1 background in ${source}, got ${width}x${height}`);
   }
-
-  const baseRaw = await sharp(sourcePath)
-    .extract(BACKGROUND_CROP)
-    .resize(BACKGROUND_SIZE.width, BACKGROUND_SIZE.height, { fit: 'fill' })
+  const outPath = fromRoot(output);
+  await mkdir(dirname(outPath), { recursive: true });
+  await background
+    .resize(BACKGROUND_SIZE.width, BACKGROUND_SIZE.height)
     .removeAlpha()
-    .raw()
-    .toBuffer({ resolveWithObject: true });
-
-  const baseOutPath = fromRoot(BACKGROUND_OUTPUT);
-  await mkdir(dirname(baseOutPath), { recursive: true });
-  await sharp(baseRaw.data, {
-    raw: { width: baseRaw.info.width, height: baseRaw.info.height, channels: 3 },
-  })
     .webp(BG_WEBP_OPTIONS)
-    .toFile(baseOutPath);
-  console.log(`bg: ${BACKGROUND_OUTPUT} (${baseRaw.info.width}x${baseRaw.info.height} RGB)`);
+    .toFile(outPath);
+  console.log(`bg: ${output} <= ${source}`);
+}
 
-  for (const [name, [mulR, mulG, mulB]] of BACKGROUND_VARIANTS) {
-    const tinted = Buffer.allocUnsafe(baseRaw.data.length);
-    for (let i = 0; i < baseRaw.data.length; i += 3) {
-      tinted[i] = Math.min(255, Math.round(baseRaw.data[i] * mulR));
-      tinted[i + 1] = Math.min(255, Math.round(baseRaw.data[i + 1] * mulG));
-      tinted[i + 2] = Math.min(255, Math.round(baseRaw.data[i + 2] * mulB));
-    }
-    const variantRel = `public/art/scene-variants/managers/backgrounds/commerce-${name}.webp`;
-    const variantPath = fromRoot(variantRel);
-    await mkdir(dirname(variantPath), { recursive: true });
-    await sharp(tinted, {
-      raw: { width: baseRaw.info.width, height: baseRaw.info.height, channels: 3 },
-    })
-      .webp(BG_WEBP_OPTIONS)
-      .toFile(variantPath);
-    console.log(`bg variant: ${variantRel} (R*${mulR}, G*${mulG}, B*${mulB})`);
+async function exportBackgrounds() {
+  await exportBackground(BACKGROUND_SOURCE, BACKGROUND_OUTPUT);
+  for (const name of BACKGROUND_VARIANTS) {
+    const stem = `art/scene-variants/managers/backgrounds/commerce-${name}`;
+    await exportBackground(`assets/source/${stem}.png`, `public/${stem}.webp`);
   }
 }
 
@@ -371,13 +345,13 @@ async function exportPortraits() {
 }
 
 const args = new Set(process.argv.slice(2));
-const explicit = args.has('--icons') || args.has('--portraits');
+const explicit = args.has('--icons') || args.has('--portraits') || args.has('--backgrounds');
 const runIcons = args.has('--icons') || !explicit;
 const runPortraits = args.has('--portraits') || !explicit;
 
+if (runIcons) await exportIconSheets();
+if (runIcons || args.has('--backgrounds')) await exportBackgrounds();
 if (runIcons) {
-  await exportIconSheets();
-  await exportBackgrounds();
   const [first, end] = await measureVisibleRows('public/ui-icons/menu-commerce.webp', PLAQUE_ALPHA_THRESHOLD);
   console.log(`plaque printRows commerce (alpha >= ${PLAQUE_ALPHA_THRESHOLD}): [${first}, ${end})`);
 }

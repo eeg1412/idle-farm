@@ -398,6 +398,62 @@ test('the other half of the cars drive home after dark even if every bed is free
   }
 })
 
+// Put a neighbour in the other bay while a solo car that wants a room tours.
+// The neighbour is not simulated and takes no bed, so the inn has vacancies.
+function besideNeighbour(stay,sleeperElsewhere) {
+  const trip = arrive(28,tavern,true,(visits,v) => {
+    assert.equal(v.bay,0)
+    v.stop.bays[1] = Object.assign(occupiedCar(v,[{stay}]),{stop:v.stop,bay:1})
+    if (sleeperElsewhere) visits.active.push(occupiedCar(v,[{stay:sleeperElsewhere}]))
+  })
+  return {...trip,neighbour:trip.v.stop.bays[1],end:toursEnd(trip.v)}
+}
+const sleeping = (phase='inside') => ({phase,tavern,nights:2,checkoutDawn:102,checkoutOffset:0})
+
+test('before 23:00 a car beside sleepers drives home after its tour and frees the bay for the next tour', () => {
+  for (const phase of ['approach','inside']) {
+    const {visits,v,neighbour,bookedExit,tick,depart} = besideNeighbour(sleeping(phase))
+    askForRoom(v,tick)
+    assert.ok(v.passengers.every(p => !p.stay))
+    assert.equal(v.exit.start,bookedExit)
+    depart()
+    visits.next = 0
+    const free = bookedExit+v.exit.drive.duration+1
+    for (let t=0;t<=15 && !visits.active.length;t++) tick(free+t)
+    assert.equal(visits.active.length,1)
+    const [next] = visits.active
+    assert.equal(next.bay,0)
+    assert.ok(Number.isFinite(next.exit.start) && next.passengers.every(p => !p.stay))
+    assert.equal(v.stop.bays[1],neighbour)
+    visits.index([],[])
+  }
+})
+
+test('a car beside sleepers can still book from 23:00 or once they check out, and other lots do not matter', () => {
+  function booked(v) {
+    assert.ok(v.passengers.every(p => p.stay?.phase==='approach' && p.stay.tavern===tavern))
+    assert.equal(v.exit.start,Infinity)
+  }
+  for (const change of ['23:00','checkout']) {
+    const {visits,v,neighbour,end,tick} = besideNeighbour(sleeping())
+    // The first request falls before the change and must not delay the next.
+    tick(end)
+    assert.ok(v.passengers.every(p => !p.stay))
+    assert.equal(v.nextInquiry,undefined)
+    if (change==='checkout') neighbour.passengers[0].stay.phase = 'checkout'
+    askForRoom(v,change==='checkout' ? tick : now => visits.tick(now,23*3600,1,camera,15,1,undefined,
+      {cycleIndex:100,second:23*3600,sunrise:6*3600,sunset:18*3600,night:1}))
+    booked(v)
+    visits.index([],[])
+  }
+  // A touring neighbour, and a sleeping car at a different lot.
+  const {visits,v,tick} = besideNeighbour(undefined,sleeping())
+  askForRoom(v,tick)
+  booked(v)
+  visits.active.splice(1)
+  visits.index([],[])
+})
+
 // Replay the current room claims when another solo guest asks for a room,
 // without introducing traffic conflicts that could also prevent a check-in.
 const spareRoom = {...tavern,x:136}

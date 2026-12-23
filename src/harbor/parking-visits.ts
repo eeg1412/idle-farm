@@ -70,6 +70,9 @@ function lodgingFrom(v:Visit) {
   for (const p of v.passengers) from = Math.min(from,p.walk.route.sightsEndAt)
   return from
 }
+// Sleepers hold a bay for nights: until 23:00 keep the other for tours. Reloads need no check, their stays share one bay.
+const besideSleepers = (v:Visit) => !!v.stop.bays[v.bay===0 ? 1 : 0]?.passengers.some(p =>
+  p.stay && p.stay.phase!=='checkout')
 // Keep the previous four spare places as the catalogue grows.
 const spareCapacity = 4
 
@@ -1335,7 +1338,7 @@ export class ParkingVisits {
           if (!Number.isFinite(v.exit.start)) {
             if (!v.arrived) this.book.set(v,[],[v.entry,v.exit])
             this.reviewCheckIn(v,now,lodgingNight,dawn)
-          } else if (day && dark && !morning) this.seekRoom(v,now,dawn,daybreak)
+          } else if (day && dark && !morning && (window?.mode!=='tour' || !besideSleepers(v))) this.seekRoom(v,now,dawn,daybreak)
         }
         for (const p of v.passengers) {
           if (p.returned) continue

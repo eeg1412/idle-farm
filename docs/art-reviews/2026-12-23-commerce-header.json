@@ -1,0 +1,17 @@
+{
+  "sha256": {
+    "public/art/managers/backgrounds/commerce.webp": "B950D698B6D6014C165CF00E06BB3D3BDD722ACD42105FFB172E13A628EC0AE7",
+    "public/art/scene-variants/managers/backgrounds/commerce-dawn.webp": "63CBB03B14E51A45CE33EC4094B01D677D06C59C2F8AD8B2FA15AA81C0673BC1",
+    "public/art/scene-variants/managers/backgrounds/commerce-sunset.webp": "23B31F24BE8F2B4387FC9B3F78A47FD84B060BA2CA851E2DD58642C37228D7A5",
+    "public/art/scene-variants/managers/backgrounds/commerce-night.webp": "07D262E0190FFA7302A0279B0F784E59A22EA82E35AEFFF1F56FB1507C9B5504",
+    "public/art/scene-variants/managers/backgrounds/commerce-rain-day.webp": "B4A0C41327ADF2EA996C42DE9233C8AC21C9ECA32BFC0DD6613F34C6321F2A2A",
+    "public/art/scene-variants/managers/backgrounds/commerce-rain-night.webp": "A9963558230EB21B80C76098054CE61A6BBEF57F7B89E703FC8FE9056004B856",
+    "assets/source/art/managers/commerce/background-day.png": "83C2EA2B33EC214CECC3EC1E3A41078B6A6268D821BEC1363D0D960FCD1D1C77",
+    "assets/source/art/scene-variants/managers/backgrounds/commerce-dawn.png": "C72359162C837F2C34375259AEAD8892188FA3B8C4C125DB48A0971D8F57A2CB",
+    "assets/source/art/scene-variants/managers/backgrounds/commerce-sunset.png": "743CE325075D3E9D8268F6543DBB2F3B30A4823D8365B47DC56D10D9254D2990",
+    "assets/source/art/scene-variants/managers/backgrounds/commerce-night.png": "D99E732E95A8A530C820B29C94F99253FDE6855FAFB8FEFF6DA408A69468BBFE",
+    "assets/source/art/scene-variants/managers/backgrounds/commerce-rain-day.png": "47ED9A5C5FDC1DF61443BEF0E757173631FBA351A774F5F7682A80661885CB26",
+    "assets/source/art/scene-variants/managers/backgrounds/commerce-rain-night.png": "7C5885B4AD6302A6BB7670CCF02F044C7415A5A4DD75DD86F79301475EF3DEEF",
+    "C:/Users/eeg14/AppData/Local/Temp/commerceHeaderSix.png": "88E069B9132A5F497B9691DA454692CAB1B605051906793E790C7DE942D79DD1"
+  }
+}

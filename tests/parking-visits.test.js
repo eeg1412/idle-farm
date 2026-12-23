@@ -582,7 +582,9 @@ function exerciseFullRooms(direct) {
   let extra, now = 14, peakSleeping = 0, peakOrdinaryWithFullRooms = 0
   const session = visits.session
   // In the evening only half of the cars ask for a room, after their tour.
-  for (;now<(direct ? 1800 : 3600);now++) {
+  // Each of the four lots near the inn lodges a single car before 23:00, so
+  // allow until 22:00 for the last bed.
+  for (;now<(direct ? 1800 : 7200);now++) {
     // For the direct bookings, keep all four guests until the third
     // morning and let ordinary traffic resume at the first 06:00.
     const night = Number(!direct || peakSleeping<4)
@@ -593,6 +595,10 @@ function exerciseFullRooms(direct) {
     const guests = visits.active.flatMap(v => v.passengers).filter(p => p.stay)
     const sleeping = guests.filter(p => p.stay.phase==='inside')
     assert.ok(guests.length<=4)
+    if (!direct) {
+      const lodged = new Set(guests.map(p => p.visit))
+      assert.equal(new Set([...lodged].map(v => v.stop)).size,lodged.size)
+    }
     assert.ok(sleeping.every(({visit:v}) => v.stop.bays[v.bay]===v && v.exit.start===Infinity))
     const {ordinary} = groups()
     if (direct && night) {

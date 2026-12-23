@@ -225,11 +225,11 @@
   },
   "commerce": {
     "female": {
-      "width": 303,
+      "width": 501,
       "height": 289,
-      "faceX": 158,
-      "inkLeft": 0,
-      "inkRight": 303
+      "faceX": 250.5,
+      "inkLeft": 8,
+      "inkRight": 399
     },
     "male": {
       "width": 300,

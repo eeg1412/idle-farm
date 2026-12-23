@@ -262,6 +262,10 @@ function checkTouring(account,places,v) {
   const until = Math.min(...car.passengers.map(p => p.walk.start+p.walk.route.duration))
   assert.ok(end>scene.now)
   visits.next = Infinity
+  // A tour in the other bay could finish first and take the lot's only
+  // lodging place before 23:00. Follow this party alone.
+  for (const other of visits.active) if (other!==car) visits.retire(other)
+  visits.active = [car]
   frame(end-.1)
   assert.ok(car.passengers.every(p => !p.stay))
   for (let now=end;now<until && !car.passengers[0].stay;now+=2) frame(now)

@@ -721,86 +721,495 @@ export function building(id:string,invalidate:()=>void=()=>{}):{root:T.Group,tic
       break
     }
     case 'commerce': {
-      house(k,panes,{w:9,d:8,h:5.6,wall:milk,trim:butter,frame:teal,door:cherry,
+      house(k,panes,{w:9,d:8,h:5.2,wall:milk,trim:butter,frame:teal,door:cherry,
         footing:slate,opening:3.6})
-      // Two-tone emerald cornice deck with burgundy parapet and brass corner finials.
-      terrace(k,10,5.6,9,jade,cherry)
-      for(const sx of both) for(const sz of [-3.5,4.5]) {
-        k.cyl(sx*4.5,6.4,sz,.32,.35,brass)
-        k.stud(sx*4.5,6.75,sz,butter)
-      }
-      // Compact 6x5 upper mezzanine pavilion aligned on the stud grid.
-      k.tile(0,6,.5,6,5,milk,2.2)
-      for(const s of both) for(const vz of [-1.85,2.85])
-        k.box(s*2.85,6,vz,.34,2.2,.34,jade)
-      for(let i=-1;i<=1;i++) {
-        k.box(i*1.65,6.32,3.06,1.24,1.52,.2,teal)
-        panes.box(i*1.65,6.46,3.22,.94,1.22,.16,white)
-        k.box(i*1.65,7.84,3.12,1.42,.16,.26,brass)
-      }
+      // Emerald and gilded classical pilasters flanking the doorway and corners.
       for(const s of both) {
-        k.box(s*3.06,6.32,.5,.2,1.52,2.1,teal)
-        panes.box(s*3.2,6.46,.5,.14,1.22,1.74,white)
+        k.box(s*2.18,.66,4.88,.36,.28,.24,brass)
+        k.box(s*2.18,.94,4.88,.26,3.24,.18,teal)
+        k.box(s*2.18,4.18,4.88,.38,.26,.26,brass)
+        k.box(s*4.5,.86,4.5,.9,.18,.9,brass)
+        k.box(s*4.5,1.04,4.91,.32,3.26,.12,teal)
+        k.box(s*4.91,1.04,4.5,.12,3.26,.32,teal)
+        k.box(s*4.5,4.3,4.5,.94,.14,.94,brass)
+        k.box(s*4.5,4.74,4.5,.98,.12,.98,brass)
+        k.box(s*3.235,4.35,4.74,1.54,.14,.34,brass)
       }
-      // Pitched emerald roof with central roof hatch along the stud-aligned ridge.
-      hatch=pitched(k,0,8.2,.5,6.6,5.4,1.9,jade,teal,brass,milk,false)
-      disk(k,0,8.95,2.74,.44,brass,.16)
-      disk(k,0,8.95,2.83,.26,cherry,.08)
-      // Emerald and burgundy striped ground-floor awning with brass valence.
-      k.box(0,5.16,4.62,9.1,.16,.2,brass)
-      awning(k,0,5.2,9,jade,cherry)
-      // Front-left flower box aligned to the ground plinth.
-      k.tile(-3.5,0,5.5,3,1,teal,.49)
-      flowers(k,-3.5,.49,5.5)
+      // Grand triple-bay burgundy and cream striped arcade awning with gilded entablature.
+      k.box(0,4.92,4.84,9.16,.22,.26,brass)
+      for(let j=0;j<9;j++) {
+        const u=j-4, c=j%2?milk:cherry
+        k.box(u,4.84,5.08,.985,.24,1.34,c,0,.24)
+        const bayEdge=j===0||j===2||j===3||j===5||j===6||j===8
+        k.box(u,bayEdge?4.42:4.58,5.66,.98,bayEdge?.36:.2,0.16,c)
+      }
+      for(const x of [-4.45,-1.92,1.92,4.45]) {
+        k.box(x,4.3,5.68,.18,.48,.18,brass)
+        k.cyl(x,4.2,5.68,.11,.1,sun)
+      }
+      k.box(0,4.62,5.7,3.72,.14,.14,brass)
+      for(const s of both) k.box(s*3.18,4.6,5.7,2.4,.12,.14,brass)
+      disk(k,0,4.76,5.74,.3,brass,.1)
+      disk(k,0,4.76,5.8,.16,cherry,.06)
+      // Front-left boutique gift display cart (within x in [-4.46,-2.30], z <= 5.78).
+      k.box(-3.35,.84,5.38,2.02,.16,.76,oak)
+      k.box(-3.35,.88,5.38,2.08,.1,.8,brass)
+      k.box(-3.35,1,5.38,1.92,.04,.68,milk)
+      k.box(-4.42,.92,5.38,.12,.1,.52,brass)
+      for(const wx of [-4.05,-2.65]) {
+        for(const wz of [5.08,5.68]) k.box(wx,.36,wz,.14,.5,.14,cedar)
+        for(const wz of [5.04,5.72]) {
+          disk(k,wx,.36,wz,.36,cedar,.08)
+          disk(k,wx,.36,wz+(wz>5.38?.04:-.04),.15,brass,.06)
+        }
+      }
+      // Wrapped gift boxes and floral bouquet on the cart.
+      k.box(-3.96,1.04,5.38,.54,.48,.5,red)
+      k.box(-3.96,1.05,5.38,.58,.49,.1,brass)
+      k.box(-3.96,1.05,5.38,.1,.49,.54,brass)
+      k.box(-3.96,1.54,5.38,.26,.1,.14,sun)
+      k.box(-3.32,1.04,5.36,.48,.58,.46,plum)
+      k.box(-3.32,1.05,5.36,.52,.59,.1,milk)
+      k.box(-3.32,1.05,5.36,.1,.59,.5,milk)
+      k.box(-3.32,1.64,5.36,.24,.1,.14,brass)
+      k.cyl(-2.68,1.04,5.4,.21,.4,milk,.17)
+      k.cyl(-2.68,1.38,5.4,.2,.08,brass)
+      k.box(-2.68,1.44,5.4,.52,.22,.46,leaf)
+      for(const [dx,dz,c] of [[-.14,.08,red],[.14,.06,sun],[0,-.12,0xff5d94]] as const)
+        k.cyl(-2.68+dx,1.64,5.4+dz,.14,.16,c)
+      // Second-floor 10x9 stone Mansard terrace with openwork burgundy balustrade.
+      k.tile(0,5.2,.5,10,9,milk,.4)
+      for(const sz of [-3.72,4.72]) {
+        k.box(0,5.6,sz,7.9,.12,.32,butter)
+        for(let i=-3.5;i<=3.5;i+=1) k.box(i,5.72,sz,.18,.34,.18,cherry)
+        k.box(0,6.06,sz,7.9,.12,.26,cherry)
+        k.box(0,6.18,sz,7.84,.06,.16,brass)
+      }
+      for(const sx of both) {
+        k.box(sx*4.72,5.6,.5,.32,.12,6.9,butter)
+        for(let j=-2.5;j<=3.5;j+=1) k.box(sx*4.72,5.72,j,.18,.34,.18,cherry)
+        k.box(sx*4.72,6.06,.5,.26,.12,6.9,cherry)
+        k.box(sx*4.72,6.18,.5,.16,.06,6.84,brass)
+      }
+      // Four corner gilded wrought-iron terrace lamp posts aligned to outer terrace studs (top y = 7.18).
+      for(const sx of both) for(const sz of [-3.5,4.5]) {
+        const cx=sx*4.5
+        k.box(cx,5.6,sz,.88,.12,.88,brass)
+        k.box(cx,5.72,sz,.78,.4,.78,milk)
+        k.box(cx,6.12,sz,.9,.12,.9,brass)
+        k.cyl(cx,6.24,sz,.22,.12,teal,.15)
+        k.cyl(cx,6.36,sz,.11,.28,brass,.09)
+        k.cyl(cx,6.62,sz,.2,.08,brass)
+        panes.cyl(cx,6.7,sz,.17,.3,white,.21)
+        for(const ox of both) for(const oz of both)
+          k.cyl(cx+ox*.18,6.68,sz+oz*.18,.035,.34,brass)
+        k.cyl(cx,7,sz,.25,.1,teal,.08)
+        k.cyl(cx,7.1,sz,.06,.08,sun,.02)
+      }
+      // Stud-aligned 8x6 -> 6x4 four-slope Parisian emerald Mansard roof (y = 5.60 -> 8.36, centered at z = 0).
+      const mansardDeep=0x005256, mansardMid=0x087e73
+      k.box(0,5.6,0,7.96,.14,5.96,butter)
+      k.box(0,5.74,0,8,.08,6,brass)
+      const courses=8, courseH=.29, totalRise=courses*courseH, totalInset=.96
+      const slope=Math.atan2(totalInset,totalRise)
+      for(let row=0;row<courses;row++) {
+        const yBot=5.82+row*courseH
+        const tMid=(row+.5)/courses, tTop=(row+1)/courses
+        const hxMid=3.96-tMid*totalInset, hzMid=2.96-tMid*totalInset
+        const hxTop=3.96-tTop*totalInset, hzTop=2.96-tTop*totalInset
+        // Sealed deep-emerald stepped core behind the slanted slate shingles.
+        k.box(0,yBot,0,Math.max(.4,2*hxTop-.14),courseH+.005,Math.max(.4,2*hzTop-.14),mansardDeep)
+        const shingleH=courseH/Math.cos(slope)+.025
+        const yShingle=yBot+courseH/2-shingleH/2
+        // North & South staggered emerald slate courses.
+        const nsSpan=2*hxTop-.12, nsCount=Math.max(4,Math.round(nsSpan/.68)), nsStep=nsSpan/nsCount
+        for(const sz of both) for(let i=0;i<nsCount;i++) {
+          const u=-nsSpan/2+(i+.5)*nsStep
+          const c=(row+i*2)%5===0?jade:(row+i)%2?mansardMid:teal
+          k.box(u,yShingle,sz*(hzMid-.03),nsStep-.022,shingleH,.11,c,0,-sz*slope)
+        }
+        // East & West staggered emerald slate courses.
+        const ewSpan=2*hzTop-.12, ewCount=Math.max(3,Math.round(ewSpan/.68)), ewStep=ewSpan/ewCount
+        for(const sx of both) for(let j=0;j<ewCount;j++) {
+          const v=-ewSpan/2+(j+.5)*ewStep
+          const c=(row+j*2+1)%5===0?jade:(row+j)%2?mansardMid:teal
+          k.box(sx*(hxMid-.03),yShingle,v,.11,shingleH,ewStep-.022,c,sx*slope)
+        }
+      }
+      // Four diagonal gilded hip ribs outlining the Mansard corners cleanly from base to upper cornice.
+      const hipRun=.96*Math.SQRT2, hipDy=2.36, hipLen=Math.hypot(hipRun,hipDy), hipTilt=Math.atan2(hipRun,hipDy)
+      for(const sx of both) for(const sz of both) {
+        k.box(sx*3.46,(5.8+8.16-hipLen)/2,sz*2.46,.22,hipLen+.04,.22,brass,0,-hipTilt,Math.atan2(sx,sz))
+        k.box(sx*3.94,5.78,sz*2.94,.2,.14,.2,brass)
+        k.box(sx*3.02,8.16,sz*2.02,.22,.14,.22,brass)
+      }
+      // Projecting French upper Mansard cornice & 6x4 flat top deck (top y = 8.36).
+      k.box(0,8.14,0,6.22,.08,4.22,butter)
+      k.box(0,8.22,0,6.38,.08,4.38,brass)
+      k.box(0,8.3,0,5.96,.06,3.96,teal)
+      // Cream-stone arched-eyebrow Parisian dormer windows embedded into all four Mansard slopes.
+      const dormer=(axis:'x'|'z',side:number,pos:number,w:number)=>{
+        const face=axis==='x'?3.8:2.8, rArch=Math.min(.21,w*.22)
+        const box=(u:number,y:number,n:number,span:number,h:number,thick:number,c:Color,glass=false)=>{
+          const target=glass?panes:k
+          if(axis==='x') target.box(side*n,y,pos+u,thick,h,span,c)
+          else target.box(pos+u,y,side*n,span,h,thick,c)
+        }
+        const arch=(y:number,n:number,r:number,thick:number,c:Color)=>{
+          if(axis==='x') k.cyl(side*n,y-thick/2,pos,r,thick,c,r,half)
+          else disk(k,pos,y,side*n,r,c,thick)
+        }
+        // Stone dormer body & mini emerald barrel roof recessed back into the Mansard slope.
+        box(0,6.32,face-.43,w,1.02,.86,milk)
+        box(0,7.45,face-.44,w-.1,.16,.86,teal)
+        box(0,7.61,face-.44,w-.34,.1,.84,mansardDeep)
+        // Projecting cream-stone sill, recessed emerald frame, glowing glass pane & fine muntin cross.
+        box(0,6.26,face+.04,w+.2,.1,.24,butter)
+        box(0,6.36,face+.01,w-.16,.86,.1,teal)
+        box(0,6.43,face+.04,w-.32,.72,.08,white,true)
+        box(0,6.43,face+.075,.06,.72,.05,milk)
+        box(0,6.8,face+.07,w-.3,.06,.04,milk)
+        for(const s of both) {
+          box(s*(w/2-.06),6.36,face+.03,.12,.86,.1,milk)
+          box(s*(w/2-.06),7.22,face+.04,.16,.08,.12,brass)
+        }
+        // Projecting stone cornice & arched eyebrow pediment with gilded halo and pearl finial.
+        box(0,7.3,face+.04,w+.22,.15,.26,butter)
+        box(0,7.45,face-.01,w*.84,.1,.12,milk)
+        arch(7.55,face+.03,rArch+.04,.08,brass)
+        arch(7.55,face+.05,rArch,.08,milk)
+        if(axis==='x') k.cyl(side*(face+.05),7.55+rArch+.04,pos,.05,.08,sun,.02)
+        else k.cyl(pos,7.55+rArch+.04,side*(face+.05),.05,.08,sun,.02)
+      }
+      for(const sx of both) for(const dz of [-1.1,1.1]) dormer('x',sx,dz,1.08)
+      for(const dx of [-1.55,1.55]) dormer('z',-1,dx,1.22)
+      for(const dx of [-2.52,2.52]) dormer('z',1,dx,.88)
+      // French gilded wrought-iron roof cresting around the 6x4 top deck (y = 8.36 -> 8.96).
+      for(const sx of both) for(const sz of both) {
+        k.box(sx*2.92,8.36,sz*1.92,.15,.5,.15,brass)
+        k.cyl(sx*2.92,8.86,sz*1.92,.09,.1,sun,.03)
+      }
+      // North cresting railing (full span).
+      k.box(0,8.48,-1.92,5.84,.06,.07,brass)
+      k.box(0,8.74,-1.92,5.84,.06,.08,brass)
+      for(let i=-5;i<=5;i++) {
+        const px=i*.48
+        k.cyl(px,8.36,-1.92,.038,.46,brass)
+        if(i%2===0) k.cyl(px,8.82,-1.92,.058,.08,sun,.02)
+      }
+      // South cresting railing split cleanly around the central guild-pediment barrel vault.
+      for(const s of both) {
+        k.box(s*1.04,8.36,1.92,.15,.5,.15,brass)
+        k.cyl(s*1.04,8.86,1.92,.09,.1,sun,.03)
+        k.box(s*1.98,8.48,1.92,1.88,.06,.07,brass)
+        k.box(s*1.98,8.74,1.92,1.88,.06,.08,brass)
+        for(const [idx,px] of [1.5,1.98,2.46].entries()) {
+          k.cyl(s*px,8.36,1.92,.038,.46,brass)
+          if(idx===1) k.cyl(s*px,8.82,1.92,.058,.08,sun,.02)
+        }
+      }
+      // East & West cresting railings.
+      for(const sx of both) {
+        k.box(sx*2.92,8.48,0,.07,.06,3.84,brass)
+        k.box(sx*2.92,8.74,0,.08,.06,3.84,brass)
+        for(let j=-3;j<=3;j++) {
+          const pz=j*.48
+          k.cyl(sx*2.92,8.36,pz,.038,.46,brass)
+          if(j%2===0) k.cyl(sx*2.92,8.82,pz,.058,.08,sun,.02)
+        }
+      }
+      // Central 4x2 Parisian glass atrium skylight ridge crown & stud-aligned roof hatch (hatch y = 9.64).
+      k.box(0,8.36,0,4.1,.12,2.1,butter)
+      k.box(0,8.48,0,4.18,.06,2.18,brass)
+      panes.box(0,8.56,0,3.8,.58,1.8,white)
+      for(const sx of both) {
+        for(const sz of both) k.box(sx*1.93,8.54,sz*.93,.16,.64,.16,teal)
+        k.box(sx*1.93,8.54,0,.12,.64,.11,teal)
+        k.box(sx*1.96,8.84,0,.06,.05,1.96,brass)
+      }
+      for(const sz of both) {
+        for(const mx of [-1,0,1]) k.box(mx,8.54,sz*.93,.11,.64,.12,teal)
+        k.box(0,8.84,sz*.96,3.96,.05,.06,brass)
+      }
+      k.box(0,9.18,0,4.16,.1,2.16,teal)
+      k.box(0,9.28,0,4.22,.06,2.22,brass)
+      hatch=roofHatch(k,0,9.34+.3,0,brass,.3,'studs')
+      for(const sx of both) {
+        k.box(sx*1.49,9.34,0,.94,.15,1.96,teal)
+        panes.box(sx*1.77,9.47,0,.26,.05,1.56,white)
+        k.box(sx*1.31,9.49,0,.58,.15,1.48,teal)
+        panes.box(sx*1.31,9.61,0,.44,.05,1.22,white)
+        k.box(sx*1.31,9.66,0,.54,.06,.14,brass)
+        k.cyl(sx*1.72,9.49,0,.055,.32,brass,.025)
+        k.cyl(sx*1.72,9.81,0,.085,.09,sun)
+      }
+      // Protruding south guild-crest bay: three-tier composition of bell alcove, sculpted coin crest & scales vane.
+      k.box(0,5.6,3.55,2.96,1.38,1.1,milk)
+      for(const s of both) {
+        k.box(s*1.42,5.6,4.1,.38,.18,.28,brass)
+        k.box(s*1.42,5.78,4.08,.3,1.02,.22,teal)
+        k.box(s*1.42,6.8,4.1,.38,.18,.28,brass)
+        k.box(s*1.64,6.24,3.82,.36,.62,.52,butter)
+        k.box(s*1.64,6.86,3.82,.42,.12,.58,brass)
+      }
+      k.box(0,5.76,4.08,.96,.78,.12,cherry)
+      k.box(0,6.52,4.14,1.16,.14,.2,brass)
+      k.box(0,6.64,4.16,.34,.14,.22,sun)
+      pivot(0,6.5,4.18,p=>{
+        p.cyl(0,-.18,0,.04,.18,brass)
+        p.cyl(0,-.44,0,.22,.28,brass,.11)
+        p.cyl(0,-.48,0,.26,.07,sun)
+        p.cyl(0,-.54,0,.06,.07,butter)
+      },(g,t)=>g.rotation.z=.16*Math.sin(t*2.1))
+      // Sculpted Beaux-Arts arched guild pediment seamlessly joined to the Mansard slope via an emerald barrel vault.
+      k.box(0,6.96,3.68,3.24,.16,1.14,brass)
+      k.box(0,6.96,2.76,1.88,.94,1.24,milk)
+      disk(k,0,7.9,2.54,.94,teal,1.24)
+      k.box(0,8.8,2.74,.16,.08,1.6,brass)
+      for(const s of both) {
+        k.box(s*1.16,7.12,3.84,.66,.46,.56,butter)
+        k.box(s*1.2,7.58,3.84,.58,.12,.62,brass)
+        beam(k,s*1.36,7.66,s*.78,8.28,3.98,.13,.14,brass)
+      }
+      // Clean Parisian circular oculus window glowing warm at night, matching the Mansard dormers.
+      disk(k,0,7.9,3.58,.96,teal,.88)
+      disk(k,0,7.9,4.05,.86,milk,.14)
+      disk(k,0,7.9,4.13,.76,brass,.08)
+      disk(panes,0,7.9,4.18,.68,white,.06)
+      k.box(0,7.22,4.22,.07,1.36,.06,milk)
+      k.box(0,7.865,4.22,1.36,.07,.06,milk)
+      disk(k,0,7.9,4.24,.14,brass,.06)
+      k.box(0,8.72,4.08,.32,.2,.26,brass)
+      // Slowly spinning golden trade scales and coin weathervane atop the arched crest (top y = 10.13).
+      k.cyl(0,8.84,3.96,.18,.2,brass)
+      pivot(0,9.04,3.96,p=>{
+        p.cyl(0,0,0,.065,.74,brass)
+        p.box(0,.4,0,1.24,.085,.085,brass)
+        for(const s of both) {
+          p.cyl(s*.53,.1,0,.03,.32,butter)
+          p.cyl(s*.53,.04,0,.19,.07,sun,.14)
+          p.cyl(s*.53,.11,0,.085,.085,s<0?cherry:jade)
+        }
+        disk(p,0,.88,0,.21,brass,.1)
+        disk(p,0,.88,0,.14,sun,.14)
+      },(g,t)=>g.rotation.y=t*.65)
       break
     }
     case 'construction': {
-      house(k,panes,{w:9,d:8,h:5.6,wall:0xd05c3b,trim:milk,frame:navy,door:oak,
+      house(k,panes,{w:9,d:8,h:5.2,wall:0xc95436,trim:cedar,frame:navy,door:oak,
         footing:slate,opening:3.6})
-      // Navy cornice deck with golden parapet and timber corner posts.
-      terrace(k,10,5.6,9,navy,sun)
-      for(const sx of both) for(const sz of [-3.5,4.5]) {
-        k.cyl(sx*4.5,6.4,sz,.32,.34,oak)
-        k.stud(sx*4.5,6.74,sz,brass)
-      }
-      // Compact 6x5 timber-framed drafting loft aligned on the stud grid.
-      k.tile(0,6,.5,6,5,milk,2.2)
-      for(const s of both) for(const vz of [-1.85,2.85])
-        k.box(s*2.85,6,vz,.34,2.2,.34,oak)
-      for(let i=-1;i<=1;i++) {
-        k.box(i*1.65,6.32,3.06,1.24,1.52,.2,navy)
-        panes.box(i*1.65,6.46,3.22,.94,1.22,.16,white)
-        k.box(i*1.65,7.84,3.12,1.42,.16,.26,oak)
-      }
+      // Exposed dark-oak half-timbering and industrial navy steel window lintels on the ground facade.
       for(const s of both) {
-        k.box(s*3.06,6.32,.5,.2,1.52,2.1,navy)
-        panes.box(s*3.2,6.46,.5,.14,1.22,1.74,white)
+        k.box(s*3.18,.7,4.56,1.88,.18,.14,cedar)
+        k.box(s*2.26,.7,4.56,.18,3.84,.14,cedar)
+        k.box(s*4.12,.7,4.56,.18,3.84,.14,cedar)
+        beam(k,s*2.32,.84,s*3.06,1.3,4.58,.14,.12,oak)
+        beam(k,s*4.06,.84,s*3.32,1.3,4.58,.14,.12,oak)
+        beam(k,s*2.32,4.38,s*2.92,4.74,4.58,.14,.12,cedar)
+        beam(k,s*4.06,4.38,s*3.46,4.74,4.58,.14,.12,cedar)
+        k.box(s*3.235,4.35,4.74,1.62,.14,.3,navy)
+        for(const vz of [-2.95,.5,3.95]) k.box(s*4.58,.7,vz,.14,4.04,.18,cedar)
+        k.box(s*4.58,4.56,.5,.14,.18,7.06,cedar)
+        k.box(s*4.58,.7,.5,.14,.18,7.06,cedar)
       }
-      // Pitched navy roof with golden eaves and central roof hatch.
-      hatch=pitched(k,0,8.2,.5,6.6,5.4,1.9,navy,slate,sun,milk,false)
-      // Golden compass/set-square emblem on the front gable.
-      disk(k,0,8.95,2.74,.48,navy,.16)
-      beam(k,-.32,8.66,0,9.26,2.86,.11,.08,brass)
-      beam(k,.32,8.66,0,9.26,2.86,.11,.08,brass)
-      k.box(0,8.62,2.86,.66,.11,.08,brass)
-      // Compact rooftop timber jib crane on the front-right terrace cell.
-      k.tile(3.5,6,3.5,1,1,oak,.4)
-      k.box(3.5,6.4,3.5,.42,2.4,.42,oak)
-      k.box(3.5,8.55,3.5,.56,.26,.56,brass)
-      beam(k,3.5,8.5,4.75,9.15,3.5,.28,.28,honey)
-      beam(k,3.5,7.6,4.35,8.75,3.5,.16,.18,cedar)
-      k.box(4.65,7.7,3.5,.1,1.35,.1,ink)
-      k.box(4.65,7.45,3.5,.28,.28,.28,sun)
-      // Navy and gold striped ground-floor awning with timber lintel.
-      k.box(0,5.16,4.62,9.1,.16,.2,oak)
-      awning(k,0,5.2,9,navy,sun)
-      // Front-left timber and blueprint rack aligned to the ground plinth.
-      k.tile(-3.5,0,5.5,3,1,slate,.42)
-      k.box(-3.5,.42,5.5,2.6,.34,.76,oak)
-      k.box(-3.5,.76,5.5,2.2,.32,.62,honey)
-      k.box(-4.2,1.08,5.5,.64,.34,.56,0xd05c3b)
-      k.box(-3.4,1.08,5.5,.64,.34,.56,sun)
-      k.cyl(-2.65,1.08,5.5,.2,.62,milk)
+      // Craftsman timber-framed pitched entrance porch hood over the doorway only.
+      for(const s of both) {
+        k.box(s*2.2,4.02,5.02,.18,.18,1.06,cedar,0,-.68)
+        k.box(s*2.2,4.44,4.92,.22,.2,1.14,oak)
+      }
+      k.box(0,4.72,5.06,4.86,.2,1.24,navy,0,.24)
+      k.box(0,4.54,5.64,4.92,.14,.14,sun)
+      // Front-left wooden sawhorses and stacked lumber planks (within x in [-4.45,-2.25], z <= 5.78).
+      k.box(-3.35,0,5.4,2.24,.14,.76,slate)
+      for(const sx of [-4.02,-2.68]) {
+        k.box(sx,.14,5.24,.14,.84,.14,cedar,0,.22)
+        k.box(sx,.14,5.56,.14,.84,.14,cedar,0,-.22)
+        k.box(sx,.9,5.4,.2,.14,.68,oak)
+      }
+      k.cyl(-3.35,.28-.9,5.28,.13,1.8,cedar,.13,half)
+      k.cyl(-3.35,.28-.9,5.52,.13,1.8,oak,.13,half)
+      k.box(-3.35,1.04,5.3,2.14,.14,.26,honey)
+      k.box(-3.35,1.04,5.54,2.06,.14,.22,butter)
+      k.box(-3.32,1.18,5.4,2.18,.14,.32,honey)
+      k.box(-3.1,1.33,5.42,.86,.05,.18,slate,0,0,.18)
+      k.box(-3.56,1.33,5.36,.24,.12,.16,red,0,0,.18)
+      // Asymmetric second-floor split deck: slate base on left (x in [-5,1]), timber deck on right (x in [1,5]).
+      k.tile(-2,5.2,.5,6,9,slate,.4)
+      for(let j=0;j<9;j++)
+        k.box(2.94,5.2,-3.32+j*.955,3.76,.38,.9,j%2?oak:honey)
+      k.box(4.92,5.2,.5,.16,.41,9,navy)
+      for(const sz of [-3.9,4.9]) k.box(2.94,5.2,sz,3.8,.41,.18,navy)
+      // Left wing (x in [-4,1], z in [-3,4]): half-timbered drafting loft with two-bay south-facing sawtooth skylights.
+      k.box(-1.5,5.6,.5,4.92,1.64,6.92,milk)
+      for(const px of [-3.96,-1.5,.96]) for(const pz of [-2.96,.5,3.96])
+        k.box(px,5.6,pz,.24,1.66,.24,cedar)
+      for(const y of [5.6,7.08]) {
+        k.box(-1.5,y,3.98,5.1,.16,.18,cedar)
+        k.box(-1.5,y,-2.98,5.1,.16,.18,cedar)
+        k.box(-3.98,y,.5,.18,.16,7.1,cedar)
+        k.box(.98,y,.5,.18,.16,7.1,cedar)
+      }
+      // Front loft window, west loft windows, and east workshop door onto the crane platform.
+      k.box(-1.5,5.9,4.02,2.42,1.06,.18,navy)
+      panes.box(-1.5,6,4.12,2.12,.86,.12,white)
+      k.box(-1.5,5.98,4.16,.12,.9,.1,cedar)
+      k.box(-1.5,6.38,4.16,2.18,.1,.1,cedar)
+      for(const s of both) {
+        beam(k,-1.5+s*1.42,5.76,-1.5+s*2.32,7.04,4.02,.13,.12,cedar)
+        k.box(-4.02,5.94,s*1.65+.5,.18,1.02,1.8,navy)
+        panes.box(-4.12,6.04,s*1.65+.5,.12,.82,1.52,white)
+      }
+      k.box(1.02,5.6,2.2,.18,1.46,1.08,navy)
+      k.box(1.08,5.64,2.2,.12,1.36,.86,oak)
+      panes.box(1.13,6.36,2.2,.08,.48,.54,white)
+      k.box(1.15,6.18,2.5,.08,.14,.08,brass)
+      // Front sawtooth bay (Bay 1, z in [0.2,4.0]): south clerestory skylights, central guild gable & north-sloping roof.
+      k.box(-1.5,7.24,3.9,5.04,1.04,.22,navy)
+      for(const wx of [-3.22,.22]) {
+        panes.box(wx,7.38,3.98,1.28,.76,.12,white)
+        k.box(wx,7.36,4.02,.1,.8,.1,slate)
+      }
+      // Central timber-framed front gable mounting the golden compass & set-square guild emblem.
+      for(let step=0;step<5;step++) {
+        const wGable=2.28-step*.4
+        k.box(-1.5,7.24+step*.26,4.01,wGable,.28,.2,milk)
+      }
+      beam(k,-2.76,7.26,-1.5,8.68,4.08,.18,.2,cedar)
+      beam(k,-.24,7.26,-1.5,8.68,4.08,.18,.2,cedar)
+      k.cyl(-1.5,8.64,4.08,.1,.18,sun)
+      disk(k,-1.5,7.88,4.11,.7,brass,.1)
+      disk(k,-1.5,7.88,4.17,.62,navy,.1)
+      beam(k,-1.5,8.34,-1.89,7.45,4.26,.11,.08,brass)
+      beam(k,-1.5,8.34,-1.11,7.45,4.26,.11,.08,brass)
+      k.box(-1.5,7.76,4.25,.54,.07,.06,brass)
+      disk(k,-1.5,8.34,4.3,.14,sun,.08)
+      beam(k,-1.89,7.58,-1.11,7.58,4.34,.1,.07,sun)
+      beam(k,-1.87,7.58,-1.87,8.14,4.34,.1,.07,sun)
+      beam(k,-1.87,8.12,-1.13,7.58,4.34,.09,.07,sun)
+      // Bay 1 north-sloping roof (z=3.9 y=8.28 down to z=0.2 y=7.24) and solid side gable fills.
+      const bay1Len=Math.hypot(3.7,1.04), bay1Pitch=-Math.atan2(1.04,3.7)
+      k.box(-1.5,7.66,2.05,5.32,.24,bay1Len+.24,navy,0,bay1Pitch)
+      for(let i=-2;i<=2;i++)
+        k.box(-1.5+i*1.04,7.8,2.01,.96,.16,bay1Len+.12,i%2?slate:navy,0,bay1Pitch)
+      for(let step=0;step<4;step++) {
+        const dFill=3.5*(1-step/4)
+        for(const sx of [-3.94,.94])
+          k.box(sx,7.24+step*.25,3.88-dFill/2,.2,.27,dFill,milk)
+      }
+      // Rear sawtooth bay (Bay 2, higher, z in [-3.6,0.2]): full-width 3-pane glowing south skylight & stud-aligned roof hatch.
+      k.box(-1.5,7.24,.1,5.06,1.38,.24,navy)
+      for(let i=-1;i<=1;i++) {
+        panes.box(-1.5+i*1.56,7.46,.18,1.32,.96,.12,white)
+        if(i<1) k.box(-1.5+(i+.5)*1.56,7.4,.22,.14,1.08,.14,slate)
+      }
+      k.box(-1.5,8.56,.2,5.42,.18,.24,sun)
+      // Flat ridge crest platform (z in [-2,0]) split around the 2x2 stud-aligned roofHatch at (-2,-1) (hatch y = 8.92).
+      k.box(-1.5,7.24,-1,4.96,1.12,2.02,milk)
+      k.box(-1.5,8.36,-1,5.32,.24,2.04,navy)
+      k.box(-3.61,8.6,-1,1.18,.32,1.98,slate)
+      k.box(.11,8.6,-1,2.18,.32,1.98,slate)
+      for(const sx of [-3.5,-.5,.5]) for(const sz of [-1.5,-.5]) k.stud(sx,8.92,sz,slate)
+      hatch=roofHatch(k,-2,8.6+.32,-1,slate,.32,'studs')
+      // Steep rear slate slope descending from (z=-2.0, y=8.60) to (z=-3.6, y=7.24).
+      const bay2Len=Math.hypot(1.6,1.36), bay2Pitch=-Math.atan2(1.36,1.6)
+      k.box(-1.5,7.7,-2.8,5.34,.24,bay2Len+.22,navy,0,bay2Pitch)
+      for(let i=-2;i<=2;i++)
+        k.box(-1.5+i*1.04,7.82,-2.9,.96,.16,bay2Len+.1,i%2?slate:navy,0,bay2Pitch)
+      for(let step=0;step<5;step++) {
+        const dFill=1.55*(1-step/5)
+        for(const sx of [-3.94,.94])
+          k.box(sx,7.24+step*.26,-2.02-dFill/2,.2,.28,dFill,milk)
+      }
+      // Right wing open construction platform: black-and-yellow hazard guardrails (top y = 6.44).
+      for(let j=0;j<6;j++) {
+        const pz=-3.84+j*(8.68/5)
+        k.box(4.84,5.6,pz,.14,.84,.14,ink)
+        if(j<5) {
+          const mid=pz+8.68/10
+          for(const ry of [5.92,6.32])
+            k.box(4.84,ry,mid,.12,.12,8.68/5-.12,j%2?ink:sun)
+        }
+      }
+      for(const sz of [-3.84,4.84]) {
+        for(let j=0;j<4;j++) {
+          const px=1.36+j*(3.48/3)
+          k.box(px,5.6,sz,.14,.84,.14,ink)
+          if(j<3) {
+            const mid=px+3.48/6
+            for(const ry of [5.92,6.32])
+              k.box(mid,ry,sz,3.48/3-.12,.12,.12,j%2?ink:sun)
+          }
+        }
+      }
+      // Construction deck props: red brick stack (top 6.43), lumber pile (top 6.21), and blueprint table (top 6.51).
+      k.box(3.55,5.6,-2.65,1.56,.14,1.24,oak)
+      for(let row=0;row<3;row++) for(let b=0;b<3;b++)
+        k.box(3.07+b*.48,5.74+row*.24,-2.65+(row%2?.12:-.12),.42,.21,.86,row%2?0xc95436:0xb5472d)
+      for(const bz of [2.85,4.05]) k.box(2.05,5.6,bz,1.1,.12,.18,cedar)
+      for(let row=0;row<2;row++) for(let c=0;c<3;c++)
+        k.box(1.69+c*.36,5.72+row*.26,3.45,.3,.23,1.82,(row+c)%2?honey:oak)
+      k.box(3.75,6.24,3.4,1.38,.14,1.12,oak)
+      for(const lx of [3.18,4.32]) for(const lz of [2.96,3.84])
+        k.box(lx,5.6,lz,.14,.64,.14,cedar)
+      k.box(3.75,6.39,3.4,1.12,.04,.88,blue)
+      k.box(3.75,6.44,3.4,.86,.02,.62,sky)
+      k.box(3.62,6.47,3.34,.42,.02,.32,white)
+      k.box(4.14,6.45,3.62,.22,.06,.12,brass)
+      // Slender yellow & navy steel lattice tower crane rising cleanly above the left wing ridge from (3, 0).
+      k.tile(3,5.6,0,2,2,navy,.34)
+      for(const sx of both) for(const sz of both) {
+        k.box(3+sx*.72,5.64,sz*.72,.38,.36,.38,slate)
+        k.box(3+sx*.54,5.94,sz*.54,.18,3.08,.18,sun)
+      }
+      for(let bay=0;bay<3;bay++) {
+        const y0=5.98+bay*.98, y1=y0+.98
+        for(const s of both) {
+          k.box(3,y1,s*.54,1.22,.12,.12,navy)
+          k.box(3+s*.54,y1,0,.12,.12,1.22,navy)
+          beam(k,2.52,y0,3.48,y1,s*.54,.09,.09,navy)
+          beam(k,3.48,y0,2.52,y1,s*.54,.09,.09,navy)
+          const dDiag=Math.hypot(1.04,.94), aDiag=Math.atan2(1.04,.94)
+          k.box(3+s*.54,(y0+y1-dDiag)/2,0,.09,dDiag,.09,navy,0,aDiag)
+          k.box(3+s*.54,(y0+y1-dDiag)/2,0,.09,dDiag,.09,navy,0,-aDiag)
+        }
+      }
+      k.cyl(3,9.02,0,.66,.24,slate)
+      // Animated rotating crane jib (y = 9.26..9.83, beacon top = 10.18), counterweight, stay cables & suspended cargo (bottom = 6.88).
+      pivot(3,9.26,0,p=>{
+        // Turntable & side-mounted operator cabin.
+        p.box(0,0,0,.92,.24,.96,navy)
+        p.box(.62,-.2,.2,.6,.8,.76,navy)
+        p.box(.62,.6,.2,.68,.1,.84,sun)
+        p.box(.62,.02,.6,.44,.44,.08,sky)
+        // Top cathead A-frame mast peak with warning beacon (top y = 9.26 + 0.92 = 10.18).
+        for(const s of both) beam(p,s*.36,.2,0,.8,0,.13,.13,sun)
+        p.cyl(0,.8,0,.11,.12,red)
+        // Forward triangular steel truss jib (z = 0..3.60).
+        for(const s of both) p.box(s*.26,.04,1.8,.11,.11,3.6,sun)
+        p.box(0,.46,1.72,.11,.11,3.44,sun)
+        for(let n=0;n<5;n++) {
+          const zf=.6+n*.68
+          p.box(0,.04,zf,.58,.09,.09,navy)
+          for(const s of both) beam(p,s*.26,.08,0,.48,zf,.08,.08,navy)
+        }
+        // Rear counter-jib and concrete counterweight block (z = 0..-2.10, world y = 9.20..9.78).
+        for(const s of both) p.box(s*.28,.06,-1.05,.11,.14,2.1,navy)
+        p.box(0,-.06,-1.66,1,.58,.88,slate)
+        for(let i=-2;i<=2;i++) p.box(i*.19,.04,-2.12,.15,.38,.06,i%2?ink:sun)
+        // Stay cables from cathead peak to forward jib and rear counter-jib.
+        const fLen=Math.hypot(3.1,-.3), bLen=Math.hypot(-1.84,-.3)
+        p.box(0,(.78+.48-fLen)/2,3.1/2,.055,fLen,.055,ink,0,Math.atan2(3.1,-.3))
+        p.box(0,(.78+.48-bLen)/2,-1.84/2,.055,bLen,.055,ink,0,Math.atan2(-1.84,-.3))
+        // Trolley, hoist cables, pulley hook block, and strapped red-brick & timber cargo bundle (world bottom y = 6.88).
+        p.box(0,-.12,2.9,.54,.16,.52,navy)
+        for(const s of both) p.box(s*.11,-1.52,2.9,.065,1.42,.065,ink)
+        p.box(0,-1.74,2.9,.32,.24,.26,sun)
+        p.box(0,-1.92,2.9,.11,.18,.11,ink)
+        p.box(.07,-1.98,2.9,.22,.09,.11,ink)
+        for(const s of both) p.box(0,-2.36,2.9+s*.21,.9,.13,.2,honey)
+        p.box(0,-2.23,2.9,.82,.32,.62,0xc95436)
+        for(const s of both) p.box(s*.25,-2.38,2.9,.07,.49,.68,ink)
+      },(g,t)=>g.rotation.y=.22+.34*Math.sin(t*.42))
       break
     }
     case 'merchant':
