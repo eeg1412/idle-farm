@@ -94,7 +94,7 @@ function guestCar(style:number) {
     owned.add(node.material)
   })
   return {
-    root:car.root, style, lamp,
+    root:car.root, style, lamp, setSkin:car.setSkin,
     update(distance:number,night:number,lot:Lot,opacity:number) {
       car.update(distance,night)
       if (night>0) beam.update(car.root,lot)
@@ -1004,6 +1004,7 @@ export class ParkingVisits {
       if (!v.car) {
         v.car = this.spare.get(style) ?? guestCar(style)
         this.spare.delete(style)
+        v.car.setSkin(v.seed)
         const {x,z,turn} = stop.lot
         parkingLamp(x,z,turn,v.car.lamp)
         detailLevel(v.car.root,this.far)

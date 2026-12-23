@@ -1,6 +1,7 @@
 import {
   CanvasTextMetrics,
   Container,
+  type FederatedPointerEvent,
   Graphics,
   Rectangle,
   Text,
@@ -420,6 +421,23 @@ export function createCenterInput({
     return bestIndex;
   }
 
+  function bindActionButton(hit: Graphics, action: () => void) {
+    hit.eventMode = 'static';
+    if (!busy) hit.cursor = 'pointer';
+    hit.on('pointerdown', (event: FederatedPointerEvent) => {
+      // Native focus transfer would blur the editor and rebuild the pressed
+      // button before gl-ui can match the release. Hand off focus on tap.
+      if (focused && event.button === 0) event.preventDefault();
+    });
+    hit.on('pointertap', (event: FederatedPointerEvent) => {
+      event.stopPropagation();
+      if (!prompt || busy || closing || !canInteract()) return;
+      if (focused) canvas.focus({ preventScroll: true });
+      blurInput();
+      action();
+    });
+  }
+
   function draw() {
     if (!prompt || !layout || disposed) return;
     clearContent();
@@ -669,15 +687,7 @@ export function createCenterInput({
         text.y += (48 - text.height) / 2;
         hit.label = label;
         hit.hitArea = new Rectangle(left, buttonY, bw, 48);
-        hit.eventMode = 'static';
-        if (!busy) hit.cursor = 'pointer';
-        hit.on('pointertap', (event: any) => {
-          event?.stopPropagation?.();
-          if (!canInteract()) return;
-          blurInput();
-          if (index === 0) cancel();
-          else void submitConfirm();
-        });
+        bindActionButton(hit, index === 0 ? cancel : submitConfirm);
       }
     } else {
       const bw = Math.min(inner, Math.max(180, Math.round(inner * 0.68)));
@@ -699,14 +709,7 @@ export function createCenterInput({
       text.y += (48 - text.height) / 2;
       hit.label = label;
       hit.hitArea = new Rectangle(left, buttonY, bw, 48);
-      hit.eventMode = 'static';
-      if (!busy) hit.cursor = 'pointer';
-      hit.on('pointertap', (event: any) => {
-        event?.stopPropagation?.();
-        if (!canInteract()) return;
-        blurInput();
-        void submitConfirm();
-      });
+      bindActionButton(hit, submitConfirm);
     }
 
     // Sync screen rects for hidden DOM <input> and native iOS focus gesture check

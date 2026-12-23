@@ -1,6 +1,7 @@
 import {Container,Graphics,Rectangle} from '../gl-ui/index.ts'
 import {Harbor,slot} from './scene'
-import {getSharedThreeHost,type SharedThreeHost} from './shared-renderer'
+import {runStartup} from './startup'
+import type {SharedThreeHost} from './shared-renderer'
 import {inspectionDemo} from './inspection-demo'
 import {boardOffset} from './plot-grid'
 import {initialPlot} from './initial-plot'
@@ -38,14 +39,13 @@ function plotTurn({kind,turn},{x,z}){
 
 // The UI canvas stage owns all controls, dialogs, badges and tutorial overlays.
 // Only contextual indicators are projected. Building hits use the model itself.
-export function harborFactory(host:SharedThreeHost=getSharedThreeHost()){
- let scene:Harbor
+export async function harborFactory(sharedHost?:SharedThreeHost){
+ const {scene,host}=await runStartup(Harbor.startup(sharedHost))
  let preview:ReturnType<typeof decorationCards>
  let committing:object|null=null
  let inInterior=false
  function mount(parent:Container,opts:any){
   const {width:W,height:H,markDirty,getWorld,blocked}=opts
-  if(!scene)scene=new Harbor(host)
   preview??=decorationCards(()=>host.renderer)
   const cards=lineCards(scene,markDirty)
   scene.resize(W,H);scene.sync(getWorld())
@@ -65,6 +65,8 @@ export function harborFactory(host:SharedThreeHost=getSharedThreeHost()){
   const hudBottom=(opts.insetTop??0)+50
   const gh=Math.max(18,Math.min(20,Math.round(W*.05)))
   let presentation=opts,lastFrame=0,edit=null,active=true
+  // Readiness belongs to this mount. Keep lastFrame for pacing and weather smoothing on return.
+  let openingReady=false
   let previewSite:string|null=null,previewRaised=false
   let demo:ReturnType<typeof inspectionDemo>|undefined
   const gate=()=>!active||blocked()||parent.destroyed||!parent.parent
@@ -143,7 +145,7 @@ export function harborFactory(host:SharedThreeHost=getSharedThreeHost()){
      if(!p.outdoors||!p.node.visible||!has(p.role)||p.activity||scene.lastFrame/1000-p.since<delay)continue
      const at=scene.project(p.node.position.x,3.65,p.node.position.z)
      // Bubbles grow with the camera when zoomed in; zooming out keeps the base size.
-     if(at.x>0&&at.x<W&&at.y>hudBottom+25&&at.y<H)visit(p.id,p.role,p.gender,at.x,at.y,Math.max(1,scene.zoom))
+     if(at.x>0&&at.x<W&&at.y>hudBottom+25&&at.y<H)visit(p.id,p.role,p.gender,at.x,at.y,scene.zoom)
     }
   }}
   const surprise=mountEstateSurprise(parent,{...opts.estateSurprise,width:W,height:H,hudBottom,flight:scene.flight,markDirty})
@@ -542,6 +544,8 @@ export function harborFactory(host:SharedThreeHost=getSharedThreeHost()){
    const warning=warnings.update(edit||opts.inIntro()||(development&&demo)?undefined:scene.tavernWarnings(),scene.zoom)
    const bubble=wishes.update(now,roaming)
    const houseAction=syncHouseActions(world)
+   // A lost context can precede its canvas event. Only query GL on the first drawn frame.
+   if(!openingReady)openingReady=!scene.needsRendererRestore&&!host.renderer.getContext().isContextLost()
    return moved||warning||bubble||balloon||produced||previews||houseAction
   }
   // The final action redraw can already show the purchased line on this plot. Keep the
@@ -559,10 +563,13 @@ export function harborFactory(host:SharedThreeHost=getSharedThreeHost()){
    linePreview:cards.mount,
    home(){scene.home();markDirty()},
    focus(id){const b=scene.buildings.find(b=>b.id===id);if(b){scene.focus(b.x,b.z);markDirty()}},
-   height:H,openingReady:true,update,suspend,pauseAnimations:pause,
+   height:H,update,suspend,pauseAnimations:pause,
+   get openingReady(){return openingReady},
+   get needsRendererRestore(){return scene.needsRendererRestore},
+   get suspendedForInterior(){return inInterior},
    get renderer(){return host.renderer},
-   suspendForInterior(){inInterior=true;active=false;houseActions.dismiss();pause();scene.suspendForInterior()},
-   resumeFromInterior(){inInterior=false;active=true;scene.resumeFromInterior();markDirty()},
+   suspendForInterior(){openingReady=false;inInterior=true;active=false;houseActions.dismiss();pause();scene.suspendForInterior()},
+   resumeFromInterior(){openingReady=false;inInterior=false;active=true;scene.resumeFromInterior();markDirty()},
    prepareBuildings(){scene.flag=true;position()},
    setPresentation(next){presentation=next;scene.flag=true;position()},
    ...(development?{
@@ -612,7 +619,7 @@ export function harborFactory(host:SharedThreeHost=getSharedThreeHost()){
  return Object.assign(mount,{
   releaseBackgroundResources(deep:boolean,mapActive:boolean):void{
    preview?.releaseBackgroundResources()
-   if(deep||!mapActive)scene?.releaseBackgroundResources()
+   if(deep||!mapActive)scene.releaseBackgroundResources()
   }
  })
 }

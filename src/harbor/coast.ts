@@ -93,20 +93,39 @@ function pads(x:number,z:number,strip:boolean) {
 
 type StreetLight=(k:Kit,x:number,z:number,type:number,direction?:-1|1)=>void
 
+// Standalone callers can build the same geometry synchronously. The game
+// consumes these steps inside the shared startup budget.
+function finish<T>(steps:Generator<void,T,void>){
+  let step=steps.next()
+  while(!step.done)step=steps.next()
+  return step.value
+}
+
 export function productionStreetlights(lamp:StreetLight){
+  return finish(buildStreetlights(lamp))
+}
+
+function* buildStreetlights(lamp:StreetLight){
   const streetlights=new Kit()
   for(const {x,z,strip} of sections){
     const {left,right,top,bottom}=grassBounds(!!strip)
     // Seat the posts on the corner studs and reach out over the side roads.
     lamp(streetlights,x+left+.5,z+bottom-.5,3,-1)
     if(!strip)lamp(streetlights,x+right-.5,z+top+.5,3,1)
+    yield
   }
   return streetlights
 }
 
 export function coast(lamp:StreetLight) {
+  return finish(buildCoast(lamp))
+}
+
+export function* buildCoast(lamp:StreetLight) {
   const root=new T.Group(),woods=forest(),roads=roadPlan()
+  yield
   root.add(woods.root,forestTunnels())
+  yield
   const foundation=new Kit()
   foundation.flat(0,-2.7,-461,1700,2.56,982,0x70aa40)
   const sward=foundation.build(false)
@@ -127,6 +146,7 @@ export function coast(lamp:StreetLight) {
       }
     }
     root.add(shelf.build())
+    yield
   }
   // A tree walk separates public streets from the first working blocks.
   const promenade=new Kit()
@@ -158,16 +178,21 @@ export function coast(lamp:StreetLight) {
         else if(z%12===-4||z%12===8)flower(promenade,52*s,z+inset,4,.77)
       }
     }
+    yield
   }
   roads.draw(lawn,roads.links)
   root.add(paving(lawn),promenade.build())
+  yield
   // Cull each forest road independently of the central promenade.
   for(const tiles of roads.approaches){
     const street=new Kit()
     roads.draw(street,tiles)
     root.add(paving(street))
+    yield
   }
-  root.add(productionStreetlights(lamp).chunks(56))
+  const lights=yield* buildStreetlights(lamp)
+  root.add(lights.chunks(56))
+  yield
   const outerColumn=(plotColumns-1)*plotWidth/2
   type Driveways=Map<string,Apron & {halfSpan:number}>
   let entries=new Map<number,Driveways>()

@@ -1,7 +1,6 @@
 import {
   Container,
   Graphics,
-  GraphicsContext,
   Rectangle,
   Sprite,
   Text,
@@ -45,6 +44,7 @@ import {
   type InteriorHit,
   type InteriorSurfaceDraft,
 } from '../harbor/interior/scene.ts';
+import { mountEstateManagerWish } from './estate-manager-wish.ts';
 import {
   furnitureCards,
   releaseIdleSurfacePreviews,
@@ -187,18 +187,6 @@ const DRAG_THRESHOLD = 6;
 const LOADING_ART_WAIT_CAP_MS = 600;
 const LOADING_ART_MIN_HOLD_MS = 500;
 const LOADING_FADE_MS = 280;
-const WISH_FILL_COLOR = 0xfff6df;
-const WISH_BORDER_COLOR = 0x5a3a22;
-const WISH_MAX_ITEMS = 3;
-const WISH_ICON_SIZE = 18;
-const WISH_GAP = 3;
-const WISH_PAD_X = 4;
-const WISH_PAD_Y = 3;
-const WISH_STROKE_WIDTH = 1.5;
-const WISH_BORDER = WISH_STROKE_WIDTH / 2;
-const WISH_BOX_BOTTOM = -6;
-const WISH_BOX_HEIGHT = WISH_ICON_SIZE + WISH_PAD_Y * 2;
-const WISH_MIN_TARGET = 44;
 
 const clamp = (value: number, low: number, high: number): number =>
   Math.max(low, Math.min(high, value));
@@ -869,217 +857,36 @@ export function mountHouseInterior(
   surface.eventMode = 'static';
   surface.cursor = 'grab';
 
-  const wishLayer = root.addChild(new Container({ label: 'house-interior-robot-wish' }));
-  wishLayer.eventMode = 'none';
-  wishLayer.interactiveChildren = false;
+  const wishes = mountEstateManagerWish(root, {
+    width: viewport.width,
+    getWishes: () => opts.getRobotWishes?.(),
+    getIcon: opts.getItemIcon,
+    loadIcon: opts.loadItemIcon,
+    markDirty: opts.markDirty,
+  });
 
   const hudLayer = root.addChild(new Container({ label: 'house-interior-hud' }));
   const actionBarLayer = root.addChild(new Container({ label: 'house-interior-action-bar' }));
   const loadingLayer = root.addChild(new Container({ label: 'house-interior-loading' }));
 
-  // Overhead robot wish bubble (mirrors estate-manager-wish.ts style and 44x44 minimum hit target)
-  type WishBubbleLayout = {
-    count: number;
-    left: number;
-    top: number;
-    width: number;
-    icons: number[];
-    extentTop: number;
-    extentLeft: number;
-    extentRight: number;
-    extentBottom: number;
-    context: GraphicsContext;
-  };
-  const wishLayouts: WishBubbleLayout[] = [];
-  for (let count = 1; count <= WISH_MAX_ITEMS; count += 1) {
-    const boxWidth = count * WISH_ICON_SIZE + (count - 1) * WISH_GAP + WISH_PAD_X * 2;
-    const left = Math.round(-boxWidth / 2);
-    const top = WISH_BOX_BOTTOM - WISH_BOX_HEIGHT;
-    const icons = Array.from(
-      { length: count },
-      (_, index) => left + WISH_PAD_X + index * (WISH_ICON_SIZE + WISH_GAP) + WISH_ICON_SIZE / 2,
-    );
-    const extentTop = top - WISH_BORDER;
-    const extentLeft = left - WISH_BORDER;
-    const extentRight = left + boxWidth + WISH_BORDER;
-    const extentBottom = WISH_BOX_BOTTOM + WISH_BORDER;
-    const context = new GraphicsContext();
-    context
-      .roundRect(left, top, boxWidth, WISH_BOX_HEIGHT, WISH_BOX_HEIGHT * 0.3)
-      .fill(WISH_FILL_COLOR)
-      .stroke({ color: WISH_BORDER_COLOR, width: WISH_STROKE_WIDTH });
-    wishLayouts.push({
-      count,
-      left,
-      top,
-      width: boxWidth,
-      icons,
-      extentTop,
-      extentLeft,
-      extentRight,
-      extentBottom,
-      context,
-    });
-  }
-  wishLayer.once('destroyed', () => {
-    for (const { context } of wishLayouts) context.destroy();
-  });
-
-  const wishNode = wishLayer.addChild(new Container({ label: 'house-robot-wish-bubble' }));
-  wishNode.visible = false;
-  const wishShape = wishNode.addChild(new Graphics());
-  const wishIcons: Sprite[] = [];
-  for (let index = 0; index < WISH_MAX_ITEMS; index += 1) {
-    const icon = wishNode.addChild(new Sprite({ texture: Texture.EMPTY, roundPixels: true }));
-    icon.anchor.set(0.5);
-    icon.visible = false;
-    wishIcons.push(icon);
-  }
-
   let robotTalking = false;
-  let wishVisible = false;
-  let activeWishLayout: WishBubbleLayout | null = null;
-  const shownWishItems: string[] = [];
-  const wishIconsLoading = new Set<string>();
-  const wishIconsFailed = new Set<string>();
-
-  function wishIconFor(itemId: string): Texture | undefined {
-    if (wishIconsFailed.has(itemId)) return undefined;
-    const texture = opts.getItemIcon?.(itemId);
-    if (texture && !texture.destroyed) return texture;
-    if (opts.loadItemIcon && !wishIconsLoading.has(itemId)) {
-      wishIconsLoading.add(itemId);
-      Promise.resolve(opts.loadItemIcon(itemId))
-        .then(
-          (loaded) => {
-            if (!loaded) wishIconsFailed.add(itemId);
-            else if (!disposed) opts.markDirty();
-          },
-          () => {
-            wishIconsFailed.add(itemId);
-          },
-        )
-        .finally(() => {
-          wishIconsLoading.delete(itemId);
-        });
-    }
-    return undefined;
-  }
 
   function hideWishBubble(): boolean {
-    if (!wishVisible && !wishNode.visible) {
-      shownWishItems.length = 0;
-      return false;
-    }
-    wishNode.visible = false;
-    wishVisible = false;
-    shownWishItems.length = 0;
-    return true;
+    return wishes.updateSingle('robot', null);
+  }
+
+  function projectRobotHead() {
+    const head = scene.getRobotHeadScreenPosition();
+    return head && head.y >= viewport.inset.top + 56 ? head : null;
   }
 
   function updateWishBubble(): boolean {
-    if (disposed || wishLayer.destroyed) return false;
-    const wants = opts.getRobotWishes?.();
-    const canShowBase =
-      loadingDone &&
-      !editState &&
-      !paintState &&
-      !opts.isDialogOpen() &&
-      !robotTalking &&
-      Boolean(wants?.length);
-    if (!canShowBase || !wants?.length) {
+    if (!loadingDone || editState || paintState || opts.isDialogOpen() || robotTalking) {
       return hideWishBubble();
     }
-
-    const loadedItems: Array<{ id: string; texture: Texture }> = [];
-    for (const itemId of wants) {
-      if (loadedItems.length >= WISH_MAX_ITEMS) break;
-      const texture = wishIconFor(itemId);
-      if (texture) loadedItems.push({ id: itemId, texture });
-    }
-    if (!loadedItems.length) {
-      return hideWishBubble();
-    }
-
-    const headPos = scene.getRobotHeadScreenPosition();
-    const topSafeY = viewport.inset.top + 56;
-    if (!headPos || !headPos.visible || headPos.y < topSafeY) {
-      return hideWishBubble();
-    }
-
-    let changed = false;
-    const count = loadedItems.length;
-    const layout = wishLayouts[count - 1];
-    if (activeWishLayout !== layout) {
-      activeWishLayout = layout;
-      wishShape.context = layout.context;
-      changed = true;
-    }
-
-    for (let slot = 0; slot < count; slot += 1) {
-      const { id, texture } = loadedItems[slot];
-      const icon = wishIcons[slot];
-      if (icon.texture !== texture) {
-        icon.texture = texture;
-        const dim = Math.max(1, texture.width, texture.height);
-        icon.scale.set(WISH_ICON_SIZE / dim);
-        changed = true;
-      }
-      const targetX = layout.icons[slot];
-      const targetY = layout.top + WISH_BOX_HEIGHT / 2;
-      if (!icon.visible || icon.x !== targetX || icon.y !== targetY) {
-        icon.position.set(targetX, targetY);
-        icon.visible = true;
-        changed = true;
-      }
-      shownWishItems[slot] = id;
-    }
-    shownWishItems.length = count;
-    for (let index = count; index < WISH_MAX_ITEMS; index += 1) {
-      if (wishIcons[index].visible) {
-        wishIcons[index].visible = false;
-        changed = true;
-      }
-    }
-
-    const px = Math.round(headPos.x);
-    const py = Math.round(headPos.y);
-    if (wishNode.x !== px || wishNode.y !== py) {
-      wishNode.position.set(px, py);
-      changed = true;
-    }
-    const size = Number.isFinite(headPos.scale) && headPos.scale > 0 ? headPos.scale : 1;
-    if (wishNode.scale.x !== size || wishNode.scale.y !== size) {
-      wishNode.scale.set(size);
-      changed = true;
-    }
-    if (!wishNode.visible || !wishVisible) {
-      wishNode.visible = true;
-      wishVisible = true;
-      changed = true;
-    }
-    return changed;
+    return wishes.updateSingle('robot', projectRobotHead);
   }
 
-  function hitWishBubble(lx: number, ly: number): boolean {
-    if (!wishVisible || !wishNode.visible || !activeWishLayout || !shownWishItems.length) {
-      return false;
-    }
-    const size = wishNode.scale.x;
-    let left = wishNode.x + activeWishLayout.extentLeft * size;
-    let right = wishNode.x + activeWishLayout.extentRight * size;
-    let top = wishNode.y + activeWishLayout.extentTop * size;
-    let bottom = wishNode.y + activeWishLayout.extentBottom * size;
-    if (right - left < WISH_MIN_TARGET) {
-      const middle = (left + right) / 2;
-      left = middle - WISH_MIN_TARGET / 2;
-      right = middle + WISH_MIN_TARGET / 2;
-    }
-    if (bottom - top < WISH_MIN_TARGET) {
-      top = bottom - WISH_MIN_TARGET;
-    }
-    return lx >= left && lx <= right && ly >= top && ly <= bottom;
-  }
   if (suppressLoadingOverlay) {
     loadingLayer.visible = false;
     loadingLayer.eventMode = 'none';
@@ -1828,10 +1635,10 @@ export function mountHouseInterior(
     }
 
     // Idle mode: check overhead wish bubble first, then pick furniture or robot (5th param includeRobot = true)
-    if (hitWishBubble(sx, sy)) {
+    if (wishes.hasBubbleAt(sx, sy)) {
       const context = scene.getRobotChatContext();
       if (context) {
-        opts.onRobotTap?.({ ...context, wish: shownWishItems[0] });
+        opts.onRobotTap?.({ ...context, wish: wishes.shownItem('robot') });
       }
       return;
     }
@@ -1840,7 +1647,7 @@ export function mountHouseInterior(
     if (hit.type === 'robot') {
       opts.onRobotTap?.({
         ...hit.context,
-        wish: wishVisible ? shownWishItems[0] : undefined,
+        wish: wishes.shownItem('robot'),
       });
       return;
     }
@@ -2093,28 +1900,30 @@ export function mountHouseInterior(
     // Bottom-left circular icon-only "返回庄园" button & Bottom-right "装修" entry button
     const hideBottomActions = Boolean(editState || paintState || opts.isDialogOpen());
     if (!hideBottomActions) {
-      const exitD = 48;
+      const exitD = 96;
+      const decW = 114;
+      const decH = 48;
+      const bottom = height - inset.bottom - 12;
+      const stackActions = rightEdge - leftEdge < exitD + gap + decW;
       const r = exitD / 2;
       const exitBtn = hudLayer.addChild(new Container({ label: 'house-exit-btn' }));
-      exitBtn.position.set(leftEdge, height - inset.bottom - exitD - 12);
+      exitBtn.position.set(leftEdge, bottom - exitD - (stackActions ? decH + gap : 0));
       exitBtn.eventMode = 'static';
       exitBtn.hitArea = new Rectangle(0, 0, exitD, exitD);
       exitBtn.cursor = 'pointer';
       stopPointerPropagation(exitBtn);
       const exitBg = exitBtn.addChild(inkGraphics());
-      exitBg.circle(r, r + 2, r).fill(palette.buttonShadow);
-      exitBg.circle(r, r, r).fill(palette.pale).stroke({ color: palette.border, width: 1.4 });
+      exitBg.circle(r, r + 2, r).fill(palette.goldShadow);
+      exitBg.circle(r, r, r).fill(palette.gold).stroke({ color: palette.goldBorder, width: 1.4 });
       exitBg.circle(r, r, r - 1.5).stroke({ color: 0xfff6e0, width: 0.9 });
-      drawUiIcon(exitBtn, r, r, 32, 'house-exit', resolveIcon);
+      drawUiIcon(exitBtn, r, r, 64, 'house-exit', resolveIcon);
       exitBtn.on('pointertap', (e: any) => {
         if (e.isPrimary === false || (typeof e.button === 'number' && e.button !== 0)) return;
         if (committing) return;
         opts.onExit();
       });
 
-      const decW = 114;
-      const decH = 48;
-      createButton(hudLayer, rightEdge - decW, height - inset.bottom - decH - 12, decW, decH, {
+      createButton(hudLayer, rightEdge - decW, bottom - decH, decW, decH, {
         label: 'house-decorate-btn',
         text: t('house.decorate'),
         tone: 'gold',
@@ -3089,6 +2898,7 @@ export function mountHouseInterior(
       inset: { ...nextLayout.inset },
     };
     surface.hitArea = new Rectangle(0, 0, viewport.width, viewport.height);
+    wishes.resize(viewport.width);
     scene.resize(viewport.width, viewport.height);
     forceSceneFrame = true;
     if (!suppressLoadingOverlay && !loadingDone) {

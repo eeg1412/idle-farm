@@ -726,6 +726,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   let openingScreen;
   let offlineOpening;
   let harborOpening;
+  let backgroundedInHouse = false;
+  // Only LOW (after the UI draw) may advance to 'presented'. Only the next
+  // NORMAL tick can release the map, including redraws requested by history.
+  let harborReturn: 'cover' | 'presented' | 'restoring' | undefined;
+  const coveringHarbor = () => harborReturn === 'cover' || harborReturn === 'presented';
   let harborTasks;
   let lastManagerArt;
   const openingBlocked = () => Boolean(openingScreen?.blocking || offlineOpening || harborOpening);
@@ -1063,6 +1068,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     tasks: openingTasks, load: loadOpeningImage, markDirty, retry: retryOpeningResources,
     retryStartup: () => saveManagement.retryInitialization?.(),
     onComplete: () => {
+      harborReturn = undefined;
       const now = performance.now();
       estateClock.start?.(now);
       estateWeatherSession.start(now);
@@ -1073,7 +1079,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   });
 
   function beginOfflineOpening() {
-    if (!openingScreen.complete || offlineOpening) return;
+    if (!openingScreen.complete || offlineOpening || harborReturn) return;
     const completedArt = openingScreen.completedArt;
     const preparedArt = completedArt && !completedArt.isHouse ? completedArt : lastManagerArt;
     const logoTexture = preparedArt ? undefined : completedArt?.textures?.logo;
@@ -1103,18 +1109,27 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     markDirty();
   }
 
-  function cancelOfflineOpening() {
+  function cancelOfflineOpening(silent = false) {
     if (!offlineOpening) return;
+    harborReturn = undefined;
     offlineOpening.cancel();
     offlineOpening = undefined;
     root.eventMode = centerModalActive() || harborOpening ? 'none' : 'static';
-    flushDeferredOffline();
-    consumePendingHouseRoute();
-    syncLinePreviews();
+    if (!silent) {
+      flushDeferredOffline();
+      consumePendingHouseRoute();
+      syncLinePreviews();
+    }
     markDirty();
   }
 
   function syncHarborOpeningState() {
+    if (harborReturn) {
+      const screen = harborOpening ?? offlineOpening ?? openingScreen;
+      screen.pageState(Boolean(world && !status?.busy && harborReturn === 'restoring' &&
+        estateMap?.openingReady && !estateMap.needsRendererRestore));
+      return;
+    }
     if (!harborOpening) return;
     harborOpening.pageState(Boolean(harborMountFn && world && !status?.busy && !harborLoadFailed), undefined);
   }
@@ -1186,7 +1201,19 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     harborTasks = createLoadingTasks(markDirty);
     harborOpening = createLoadingScreen(app, {
       preparedArt, logoTexture, tasks: harborTasks,
-      load: (url, scaleMode = 'linear', required = true) => loadOpeningImage(url, scaleMode, required, harborTasks),
+      load: (url, scaleMode = 'linear', required = true) => {
+        const tasks = harborTasks;
+        const key = 'image:' + url;
+        const request = loadOpeningImage(url, scaleMode, required, tasks);
+        // An earlier optional rotation may still be pending or have failed
+        // outside this registry. If now required, include it in Retry.
+        if (!required || tasks.state(key) || textures.has(url)) return request;
+        return tasks.run(key, async () => {
+          const image = await loadWithDeadline(() => request);
+          if (!image || image.destroyed) throw new Error('图片无效');
+          return image;
+        }).catch(() => undefined);
+      },
       markDirty,
       retry: retryHarborLoad,
       onComplete: () => {
@@ -1221,6 +1248,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
 
   function cancelHarborOpening(silent = false) {
     if (!harborOpening) return;
+    harborReturn = undefined;
     harborOpening.cancel();
     harborOpening = undefined;
     harborTasks = undefined;
@@ -7274,12 +7302,33 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     });
   }
 
+  function beginHarborReturn(map) {
+    if (harborReturn || (!backgroundedInHouse && !map.needsRendererRestore)) return;
+    backgroundedInHouse = false;
+    harborReturn = 'cover';
+    // A browser Back can leave the house while settlement is already
+    // covering it. Keep that screen up through the first map frame.
+    if (openingScreen.complete && !offlineOpening) beginHarborOpening();
+    syncHarborOpeningState();
+    markDirty();
+  }
+
+  function resetHarborReturn() {
+    if (harborReturn) {
+      cancelOfflineOpening(true);
+      cancelHarborOpening(true);
+    }
+    harborReturn = undefined;
+    backgroundedInHouse = false;
+  }
+
   function closeHouse(skipResume = false) {
     houseOpenRequest += 1;
     houseOpeningTarget = undefined;
     if (!activeHouse) return;
     const closing = activeHouse;
     activeHouse = undefined;
+    backgroundedInHouse ||= document.hidden;
     closing.controller.setRobotTalking(false);
     if (taskTalk?.houseRobot) taskTalk = undefined;
     if (modal?.flow === 'house-decorate') activateDialog(undefined);
@@ -7288,14 +7337,19 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     closing.layer.removeFromParent();
     if (!closing.layer.destroyed) closing.layer.destroy({ children: true });
     if (!skipResume) {
-      if (estateMap) estateMap.resumeFromInterior();
-      else requestHarborLoad();
+      if (estateMap) {
+        beginHarborReturn(estateMap);
+        if (!harborReturn && sceneReady()) estateMap.resumeFromInterior();
+      } else {
+        backgroundedInHouse = false;
+        requestHarborLoad();
+      }
       requestRender();
     }
   }
 
   function exitHouse() {
-    if (!activeHouse || waiting || navigation?.returning) return;
+    if (!activeHouse || waiting || openingBlocked() || navigation?.returning) return;
     coast = null;
     pendingHouseRoute = undefined;
     pendingModal = undefined;
@@ -7328,7 +7382,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
 
   function consumePendingHouseRoute() {
-    if (pendingHouseRoute == null || building || applyingRoute || !world || status?.busy ||
+    if (pendingHouseRoute == null || building || applyingRoute || harborReturn || !world || status?.busy ||
         world.introPending === true || intro || offlineOpening || harborOpening || waiting ||
         centerModalActive() || estateMap?.edit || navigation?.returning || !bareEstatePage()) return;
     const targetId = pendingHouseRoute;
@@ -7660,6 +7714,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const { body, map } = retainedEstate;
     const resuming = !estateMap;
     estateMap = map;
+    // The factory keeps the scene across UI remounts. Resume the current
+    // owner, even if the previous owner went away through closeHouse(true).
+    if (map.suspendedForInterior && sceneReady()) map.resumeFromInterior();
     map.placeCanvas(layout);
     const interactive = bareEstatePage();
     // Open pages and dialogs neither pause the map nor take its input outside their own area.
@@ -8233,7 +8290,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   }
 
   function redraw() {
-    if (!layout || building) return;
+    if (!layout || building || coveringHarbor()) return;
     // Returning from a confirmation keeps the same page. Its placement may already
     // have ended, so draw that change without waiting for a route restoration.
     if (bareEstatePage() && navigation?.returning && !confirmEntry) return;
@@ -8411,7 +8468,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       recordRoute(true);
     }
     const directHouse = hasWorld && !activeHouse ? directHouseTarget(world) : null;
-    const stayInHouse = Boolean(activeHouse || directHouse || houseOpeningTarget != null);
+    // House routes received during an opening are consumed after it closes.
+    const settlingHouseRoute = status?.busy && pendingHouseRoute != null && estateMap?.suspendedForInterior;
+    const stayInHouse = Boolean(activeHouse || (!harborReturn &&
+      (directHouse || settlingHouseRoute || houseOpeningTarget != null)));
     if (hasWorld && activeHouse) {
       for (const id of managerWishes('robot') ?? []) {
         const url = wishIconUrl(id);
@@ -8429,6 +8489,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         host.mountCanvas(app.canvas);
         host.placeCanvas(layout);
       } else {
+        const suspended = estateMap ?? retainedEstate?.map;
+        if (suspended?.suspendedForInterior) beginHarborReturn(suspended);
+        else backgroundedInHouse = false;
+        if (coveringHarbor()) return;
         const hud = new Container();
         menu = homeHud(hud, inset);
         if (harborMountFn) {
@@ -8685,7 +8749,11 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     event.preventDefault();
   }
   const wheelCanvas = app.canvas;
+  const interruptHarborCover = () => {
+    if (harborReturn) harborReturn = 'cover';
+  };
   const restoreEstateOutput = () => retainedEstate?.map?.invalidateLiveScenes();
+  wheelCanvas.addEventListener('webglcontextlost', interruptHarborCover);
   wheelCanvas.addEventListener('webglcontextrestored', restoreEstateOutput);
   wheelCanvas.addEventListener('wheel', preventScrollWheel, { passive: false });
   root.on('destroyed', () => {
@@ -8699,7 +8767,9 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     cancelHarborOpening(true);
     closeHouse(true);
     destroyEstateArea();
+    resetHarborReturn();
     sharedHost?.hideCanvas();
+    wheelCanvas.removeEventListener('webglcontextlost', interruptHarborCover);
     wheelCanvas.removeEventListener('wheel', preventScrollWheel);
     wheelCanvas.removeEventListener('webglcontextrestored', restoreEstateOutput);
     scrollWheelEvent = undefined;
@@ -8846,6 +8916,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     } catch (error) { toast(error?.userMessage || t('hud.import.unreadableFile')); }
   });
   if (document.hidden) app.stop?.();
+  function pauseHouseReturn() {
+    if (activeHouse || (!harborReturn && estateMap?.suspendedForInterior)) backgroundedInHouse = true;
+    interruptHarborCover();
+  }
   document.addEventListener?.('visibilitychange', () => {
     markDirty();
     rewardNotice.pause();
@@ -8857,13 +8931,20 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     estateMap?.pauseAnimations();
     estateWeatherSession.pause();
     if (document.hidden) {
+      pauseHouseReturn();
       app.stop?.();
       harborMountFn?.releaseBackgroundResources?.(false, Boolean(estateMap && !activeHouse));
       releaseIdleHousePreviews?.();
       app.renderer?.releaseIdleTextures?.();
-    } else app.start?.();
+    } else {
+      app.start?.();
+      // A replacement world may have mounted a still-suspended scene while
+      // hidden, without a freeze event (and thus without a resumeScene gate).
+      if (sceneReady() && !activeHouse && !harborReturn && estateMap?.suspendedForInterior) requestRender();
+    }
   });
   document.addEventListener?.('freeze', () => {
+    pauseHouseReturn();
     if (!document.hidden) return;
     // A browser resume can leave the document hidden. Only the next visible
     // settlement may let the current scene rebuild its render targets.
@@ -8904,11 +8985,19 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (document.hidden) return;
     if (notices || floating) drawFeedback();
     const now = performance.now();
+    if (harborReturn === 'presented' && sceneReady() && world && !status?.busy &&
+        !sharedHost?.contextLost && !navigation?.returning) {
+      harborReturn = 'restoring';
+      // Resolve geometry, language and map ownership now, never through a
+      // callback capturing the map that was suspended before the resize.
+      redraw();
+    }
+    if (harborReturn) syncHarborOpeningState();
     if (!openingScreen.complete) {
       // The first viewport's models finish loading first; a failed one is a failed opening
       // task, which keeps the screen up with its retry button.
       const expectingDirectHouse = Boolean(
-        world && !status?.busy && (activeHouse || houseOpeningTarget != null || directHouseTarget(world)),
+        world && !status?.busy && !harborReturn && (activeHouse || houseOpeningTarget != null || directHouseTarget(world)),
       );
       const sceneSettled = !world || status?.busy
         ? true
@@ -9042,7 +9131,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (sceneReady()) {
       if (activeHouse) {
         if (activeHouse.controller.update(now, !status?.busy && !offlineOpening && !harborOpening)) markDirty();
-      } else if (estateMap) {
+      } else if (estateMap && !coveringHarbor() && !estateMap.suspendedForInterior) {
         // Keep the map running behind open pages and dialogs.
         if (estateMap.update(now, gameShown && !status?.busy, true)) markDirty();
       }
@@ -9063,9 +9152,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       frameDirty = false;
       lastRenderAt = now;
       app.render();
-      openingScreen.afterRender();
-      offlineOpening?.afterRender();
-      harborOpening?.afterRender();
+      const startupPresented = openingScreen.afterRender();
+      const offlinePresented = offlineOpening?.afterRender();
+      const harborPresented = harborOpening?.afterRender();
+      if (harborReturn === 'cover' && (harborPresented ?? offlinePresented ?? startupPresented) &&
+          !app.renderer?.gl?.isContextLost()) {
+        harborReturn = 'presented';
+      }
     }, undefined, UPDATE_PRIORITY.LOW);
   }
 
@@ -9100,6 +9193,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
 
   function resize(nextLayout) {
     const resized = !layout || layout.width !== nextLayout.width || layout.height !== nextLayout.height;
+    if (resized && harborReturn === 'presented') harborReturn = 'cover';
     layout = nextLayout;
     centerConfirm.resize(nextLayout);
     centerInput.resize(nextLayout);
@@ -9130,6 +9224,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     cancelHarborOpening(true);
     closeHouse(true);
     destroyEstateArea();
+    resetHarborReturn();
     pageDrawer = undefined;
     dialogDrawer = undefined;
     dropLeavingDrawers();
@@ -9223,6 +9318,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     resumeScene() {
       if (!sceneResumePending || document.hidden) return;
       sceneResumePending = false;
+      if (!activeHouse && !harborReturn && estateMap?.suspendedForInterior) requestRender();
       syncLinePreviews();
       markDirty();
     },
@@ -9279,6 +9375,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       yieldCheckedAt = yieldNow;
       world = nextWorld;
       status = nextStatus;
+      if (harborReturn && (!world || status?.retry)) {
+        resetHarborReturn();
+        structural = true;
+      }
       // Guided play checks its scene again whenever the drawn world changes (§4.2 checkpoint 2): a
       // new save revision (a committed save), or projected data that differ outside the clock fields
       // (a completion, a new order, a new day) before any save. It compares against the world it

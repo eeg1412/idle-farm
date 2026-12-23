@@ -1,4 +1,4 @@
-import { coast,paving } from './coast'
+import { buildCoast,paving } from './coast'
 import { crosswalk,curb,curbColor,roadTile,townCrossings as crossings,townCrosswalks,townStreets as streets } from './production-roads.ts'
 import * as T from 'three'
 import { Kit,detailLevel } from './bricks'
@@ -21,7 +21,7 @@ function face(k:Kit,x:number,y:number,z:number,r:number,c:number,d=.16) {
 
 // Streets use single-stud squares within the two-stud town grid.
 // Paths and lawns keep their full two-stud courses.
-function townCenter(k:Kit,plaza:Kit) {
+function* townCenter(k:Kit,plaza:Kit) {
   k.flat(0,-2.5,-10,95.8,2.1,79.8,0x747582)
   // Keep the stone visible through the joints above the shared grass
   // foundation at -.14, without two coincident surfaces in the gaps.
@@ -31,6 +31,7 @@ function townCenter(k:Kit,plaza:Kit) {
   const pearl=[0xe2d7c6,0xeadfcc,0xe6d9c2,0xede2ce]
   const amber=[0xd9b982,0xd9b57a,0xe4c591,0xf6d5a1]
   for(let z=-49;z<30;z+=2)for(let x=-47;x<48;x+=2){
+    if(x===-47)yield
     const dx=Math.min(...lots.map(v=>Math.abs(v-x)))
     const dz=Math.min(...rows.map(v=>Math.abs(v-z)))
     const row=rows.find(v=>Math.abs(v-z)===dz)!
@@ -92,7 +93,7 @@ function bench(k:Kit,x:number,z:number,s:number,y=0) {
   for(const h of [.79,1.14]) k.box(x-.265*s,y+h,z,.15,.29,2.93,oak)
 }
 
-function parks(k:Kit,lenses:Kit,lights:Light[],plant:PlantTree) {
+function* parks(k:Kit,lenses:Kit,lights:Light[],plant:PlantTree) {
   const light=(x:number,z:number,style:number)=>lamp(k,lenses,lights,x,z,style)
   // Local (x,z) in west-to-east lot order. Keep the view past each sign
   // open, including the second group of pots on the middle street.
@@ -105,6 +106,7 @@ function parks(k:Kit,lenses:Kit,lights:Light[],plant:PlantTree) {
   square(k,plant,bench,light)
   for(const dx of [-3,-5,-7])flower(k,-12+dx,25,3,.68)
   for(let i=0;i<4;i++)for(const j of [0,1,3] as const){
+    yield
     const x=lots[i],z=rows[j],seed=4*i+j
     for(const s of sides){
       const edge=Math.abs(x+s*10)===46
@@ -525,22 +527,30 @@ function lamplight(points:Light[]) {
   return mesh
 }
 
-export function town() {
+export type Town=ReturnType<typeof buildTown> extends Generator<void,infer Result,void>?Result:never
+
+export function* buildTown() {
   const root=new T.Group(),ground=new Kit(),env=new Kit(),lenses=new Kit()
   const lights:Light[]=[]
   const plaza=new Kit(),dockDots=new Kit(),moving=new T.Group()
-  townCenter(ground,plaza)
+  yield* townCenter(ground,plaza)
+  yield
   root.add(paving(plaza))
-  const mainland=coast((k,x,z,style,direction)=>lamp(k,lenses,lights,x,z,style,0,direction))
+  yield
+  const mainland=yield* buildCoast((k,x,z,style,direction)=>lamp(k,lenses,lights,x,z,style,0,direction))
+  yield
   const greenery=new Kit()
-  parks(greenery,lenses,lights,mainland.plant)
+  yield* parks(greenery,lenses,lights,mainland.plant)
+  yield
   docks(env,dockDots,lenses,lights)
   root.add(mainland.root)
+  yield
   const glow=lamplight(lights)
   const glass=lenses.build(false)
   const lit=new T.MeshPhongMaterial({color:0xffffff,emissive:0xffae32,shininess:45})
   for(const o of glass.children) (o as T.InstancedMesh).material=lit
   const parksGroup=greenery.chunks(24)
+  yield
   root.add(ground.build(false),env.build(),parksGroup,glass,dockDots.build(false))
   // Plaza pools and the breakwater aren't part of the production batches.
   // Move only their water out of the cached scenery, retaining world space.
@@ -548,6 +558,7 @@ export function town() {
   root.traverse(node=>{if(node.userData.water)wetMeshes.push(node)})
   for(const mesh of wetMeshes)water.attach(mesh)
   moving.add(water,glow)
+  yield
   const boats=flotilla(),buoys=floats(),birds=gulls(),sea=new T.Group()
   sea.add(boats.root,buoys,birds.root)
   moving.add(sea)

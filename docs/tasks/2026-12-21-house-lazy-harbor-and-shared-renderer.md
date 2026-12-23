@@ -11,7 +11,7 @@
 
 1. **URL 直达别墅跳过大地图加载**：当存档已结束新手引导（`world.introPending !== true`）且初始 URL 为 `#/house?house=<id>`、`<id>` 对应当前存档中已摆放的房屋装饰时，首屏不导入 `src/harbor/interface.ts`，不创建 `Harbor` 实例，不下载大地图城镇与管理员 GLB，直接进入该别墅的 3D 室内场景。
 2. **首次游戏强制大地图新手课程**：当 `world.introPending === true` 时，无论初始 URL 指向 `#/house?...` 还是其他页面，均清空待跳转房屋路由、通过 `replaceState` 将地址规范化为 `#/farm`，立即加载大地图并进入新手引导流程。
-3. **大地图首次按需加载与会话常驻**：从直达别墅退出返回大地图、或离开直达别墅切换到任一非室内功能页时，首次动态导入 `src/harbor/interface.ts` 并初始化 `Harbor`，期间显示加载遮罩；大地图首次挂载后在本次会话中常驻，后续进入别墅时仅暂停渲染并释放瞬态离屏目标与阴影贴图，返回大地图时单帧重烘并直接恢复。
+3. **大地图首次按需加载与会话常驻**：从直达别墅退出返回大地图、或离开直达别墅切换到任一非室内功能页时，首次动态导入 `src/harbor/interface.ts` 并初始化 `Harbor`，期间显示加载遮罩。大地图首次挂载后在本次会话中常驻，后续进入别墅时暂停地图渲染并释放瞬态离屏目标与阴影贴图。普通返回直接恢复，室内期间切过后台或渲染器待恢复时按[别墅室内](../ui/pages/estate.md#别墅室内)显示加载画面。
 4. **多别墅切换显存恒定与单 WebGL 3D 上下文**：全站底层 3D 场景始终共用一个由独立宿主管理的 `THREE.WebGLRenderer`；离屏家具缩略图渲染器 `furnitureCards` 改为绑定共享宿主的单实例复用并提供 `reset()` 与 `dispose()`，消除反复进出别墅导致的 `WebGLRenderTarget` 与缩略图纹理泄漏。
 
 本式样**不改变**以下既有行为：
@@ -208,7 +208,7 @@ export function getSharedThreeHost(): SharedThreeHost
 - **经过**：
   1. `openHouse(A)` 调用 `estateMap.suspendForInterior()`：大地图停帧并释放 `Backdrop` 全屏 MSAA RT、`localLights` RT、`sun.baked` 与 `light.shadow.map`；
   2. 挂载别墅 A，显示室内独立加载条并进入；首次打开装修抽屉时使用模块级共享 `furnitureCards` 渲染缩略图（上限 60 张）；
-  3. 退出别墅 A：`HouseInteriorScene.dispose()` 释放外壳、家具模型、阴影图、环境探针、雨滴、萤火虫、预览模型与高亮几何体；`estateMap.resumeFromInterior()` 恢复渲染器状态并在下一帧单帧重烘大地图，瞬开回到大地图；
+  3. 退出别墅 A 时，`HouseInteriorScene.dispose()` 释放外壳、家具模型、阴影图、环境探针、雨滴、萤火虫、预览模型与高亮几何体。需要加载画面时，界面画布先绘制加载层，后续可见帧再调用 `estateMap.resumeFromInterior()` 恢复渲染器并重绘地图。地图首帧绘制成功后加载层才可淡出。普通返回直接恢复渲染器并重绘地图。
   4. 进入别墅 B：重复步骤 1–3，复用同一个 `SharedThreeHost` 与同一个 `FurnitureCardsHandle`。
 - **终点状态**：切换任意次别墅后，室内 3D 场景无残留对象，离屏卡片固定最多占 1 个 160×140 `WebGLRenderTarget` 与 60 张纹理，无随切换次数增长的内存或显存泄漏。
 

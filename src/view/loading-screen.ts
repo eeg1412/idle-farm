@@ -263,7 +263,9 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
     }
     if (!selectedScene || !viewport) return;
     requiredOrientation ??= orientationOf(viewport);
-    requestScene(requiredOrientation, !preparedArt);
+    // A retained opening can outlive an evicted texture. With no usable
+    // orientation left, the replacement belongs to the retryable tasks.
+    requestScene(requiredOrientation, !preparedArt || !shownOrientation());
     requestScene(orientationOf(viewport), false);
   }
   function dispose() {
@@ -323,6 +325,7 @@ export function createLoadingScreen(app, { tasks, load, markDirty, retry, retryS
       if (!done && !firstCompleteRendered && layer.visible && artReady) {
         firstCompleteRendered = true; shownMs = 0; lastTick = undefined;
       }
+      return !done && layer.visible && layer.alpha === 1 && artReady;
     },
     update(now, settled) {
       if (done) return;

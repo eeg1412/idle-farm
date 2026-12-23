@@ -18,7 +18,7 @@ import {applyNaturalLighting,renderSunDirection,skylight} from './daylight'
 import {Atmosphere} from './atmosphere'
 import {validPlacement} from '../game/production-lines.ts'
 import {isHouseKind} from '../game/house-catalog.ts'
-import {town} from './town'
+import {buildTown,type Town} from './town'
 import {traffic} from './traffic'
 import {ParkingVisits} from './parking-visits'
 import {PassageBook} from './passage-book'
@@ -61,24 +61,24 @@ export class Harbor {
  private readonly host:SharedThreeHost
  scene=new T.Scene()
  camera=new T.OrthographicCamera(-1,1,1,-1,.1,1080)
- private graphics=graphicsProfile()
+ private graphics!:ReturnType<typeof graphicsProfile>
  private graphicsPending=false
- renderer:T.WebGLRenderer
+ renderer!:T.WebGLRenderer
  light=new T.DirectionalLight(0xfff1cd,2.18)
  sky=new T.HemisphereLight(0xfffcf3,0xa9b7de,1.84)
  rim=new T.DirectionalLight(0xb8ddff,.52)
- land=town()
- cars=traffic()
- private passages=new PassageBook()
+ land!:Town
+ cars!:ReturnType<typeof traffic>
  // Preview and accountless sessions use the original random draw. The live
  // estate replaces it with its own seed before the first dispatch.
- private visits=new ParkingVisits(Math.random,this.passages)
+ private visits!:ParkingVisits
  private parkingLots:Ornament[]=[]
  private heldDriveways=new Map<string,Ornament>()
- fx=life()
- crew=townspeople(addresses,this.passages)
+ fx!:ReturnType<typeof life>
+ crew!:ReturnType<typeof townspeople>
  flight=new HarborFlight((x,y,z)=>this.project(x,y,z))
- buildings=addresses.map(([id,x,z])=>{
+ buildings:ReturnType<Harbor['createBuilding']>[]=[]
+ private createBuilding([id,x,z]:typeof addresses[number]){
   const {hatch,...b}=building(id,()=>{this.backdrop?.invalidate();this.flag=true})
   b.root.position.set(x,0,z)
   // The lid stays in the moving batch even when closed. Keep the model's
@@ -86,13 +86,13 @@ export class Harbor {
   const signal=Object.assign(roofSignal(hatch),{raised:false,updated:0})
   b.root.add(signal.root)
   return {...b,id,x,z,signal}
- })
+ }
  signalLayout=0
  private roofLights=roofGlow(addresses.length)
  production=new Production()
  private lineGhosts=new LineGhosts()
  houses=new Assembly()
- backdrop:Backdrop
+ backdrop!:Backdrop
  private readonly atmosphere=new Atmosphere()
  private prepareOutputs=true
  layoutDirty=true
@@ -142,7 +142,7 @@ export class Harbor {
  private markerX=0
  private markerZ=0
  private markerAngle=0
- probe:ReturnType<typeof skylight>
+ probe!:ReturnType<typeof skylight>
  ghost:any
  current:any
  private get placementEdit(){return this.current?.ghostSelection?null:this.current}
@@ -152,13 +152,43 @@ export class Harbor {
  private viewTargetsReleased=false
  private pendingRendererSync=false
  private pendingContextRestore=false
- private frameProbe:ReturnType<typeof harborFrameProbe>
- constructor(host:SharedThreeHost=getSharedThreeHost()){
+ private frameProbe!:ReturnType<typeof harborFrameProbe>
+ private constructor(host:SharedThreeHost){
   this.host=host
+ }
+ static *startup(host?:SharedThreeHost){
+  host??=getSharedThreeHost()
+  yield
+  const map=new Harbor(host)
+  map.land=yield* buildTown()
+  yield
+  map.cars=traffic()
+  const passages=new PassageBook()
+  map.visits=new ParkingVisits(Math.random,passages)
+  yield
+  map.fx=life()
+  yield
+  map.crew=townspeople(addresses,passages)
+  for(const site of addresses){
+   yield
+   map.buildings.push(map.createBuilding(site))
+  }
+  yield
+  map.attachRenderer()
+  yield
+  return {scene:map,host}
+ }
+ // No yields between reading the current renderer/profile and subscribing
+ // to changes: a renderer replacement can't strand the new environment map.
+ private attachRenderer(){
+  const host=this.host
+  this.graphics=graphicsProfile()
   this.renderer=host.renderer
   this.contextLost=host.contextLost
-  this.backdrop=new Backdrop(this.renderer,this.scene,this.light)
+  // Bake first. A failed bake must not leave a Backdrop shader-error
+  // listener retaining this attempt on the shared renderer during retry.
   this.probe=skylight(this.renderer)
+  this.backdrop=new Backdrop(this.renderer,this.scene,this.light)
   this.frameProbe=harborFrameProbe(this.renderer)
   this.scene.environment=this.probe.texture
   this.light.castShadow=true
@@ -395,6 +425,9 @@ export class Harbor {
   const house=this.buildings.find(b=>Math.abs(b.x-p.x)<7&&Math.abs(b.z-p.z)<6)
   if(house)return {type:'house',id:house.id}
   return {type:'ground'}
+ }
+ get needsRendererRestore(){
+  return this.contextLost||this.host.contextLost||this.pendingRendererSync||this.pendingContextRestore
  }
  suspendForInterior(){
   this.suspendedForInterior=true

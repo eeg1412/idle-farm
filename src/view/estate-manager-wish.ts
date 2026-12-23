@@ -1,8 +1,6 @@
 import { Container, Graphics, GraphicsContext, Sprite, Texture } from '../gl-ui/index.ts';
 
-// A rounded speech box centered over an idle manager's head on the estate map, showing every item
-// the manager wishes for today, side by side.
-// Coordinates are terrain coordinates; a bubble's origin is the top of the head.
+// Both the estate and house use local screen coordinates, anchored at the top of the head.
 const fillColor = 0xfff6df;
 const borderColor = 0x5a3a22;
 const maximumItems = 3;
@@ -12,12 +10,7 @@ const outdoorDelaySeconds = 2;
 const minimumTarget = 44;
 const clamp = (value, minimum, maximum) => Math.max(minimum, Math.min(maximum, value));
 
-// getWishes(role): today's wished item IDs while the bubble may show, otherwise undefined/empty.
-// getIcon(itemId): the loaded icon texture or undefined; loadIcon(itemId): a promise of it.
-export function mountEstateManagerWish(parent, { width, getWishes, getIcon, loadIcon }) {
-  const layer = parent.addChild(new Container({ label: 'estate-manager-wish' }));
-  layer.eventMode = 'none';
-  layer.interactiveChildren = false;
+function wishLayouts(width) {
   // Sizes follow the map width; a 390px map is the reference.
   const scale = width / 390;
   const iconSize = clamp(14 * scale, 12, 18);
@@ -45,9 +38,20 @@ export function mountEstateManagerWish(parent, { width, getWishes, getIcon, load
       .stroke({ color: borderColor, width: strokeWidth });
     layouts.push({ count, left, top, width: boxWidth, icons, extentTop, extentLeft, extentRight, context });
   }
-  layer.once('destroyed', () => {
-    for (const { context } of layouts) context.destroy();
-  });
+  return { layouts, iconSize, boxHeight, border };
+}
+
+// getWishes(role): today's wished item IDs while the bubble may show, otherwise undefined/empty.
+// getIcon(itemId): the loaded icon texture or undefined; loadIcon(itemId): a promise of it.
+export function mountEstateManagerWish(parent, { width, getWishes, getIcon, loadIcon, markDirty = () => {} }) {
+  const layer = parent.addChild(new Container({ label: 'estate-manager-wish' }));
+  layer.eventMode = 'none';
+  layer.interactiveChildren = false;
+  let metrics = wishLayouts(width);
+  function releaseLayouts() {
+    for (const { context } of metrics.layouts) context.destroy();
+  }
+  layer.once('destroyed', releaseLayouts);
 
   const bubbles = new Map();
   const loading = new Set();
@@ -74,13 +78,16 @@ export function mountEstateManagerWish(parent, { width, getWishes, getIcon, load
   }
 
   function iconFor(itemId) {
-    if (failed.has(itemId)) return undefined;
-    const texture = getIcon(itemId);
-    if (texture && !texture.destroyed) return texture;
-    if (!loading.has(itemId)) {
+    const texture = getIcon?.(itemId);
+    if (texture && !texture.destroyed) {
+      failed.delete(itemId);
+      return texture;
+    }
+    if (loadIcon && !failed.has(itemId) && !loading.has(itemId)) {
       loading.add(itemId);
       Promise.resolve(loadIcon(itemId)).then((loaded) => {
         if (!loaded) failed.add(itemId);
+        else if (!layer.destroyed) markDirty();
       }, () => failed.add(itemId)).finally(() => loading.delete(itemId));
     }
     return undefined;
@@ -89,9 +96,7 @@ export function mountEstateManagerWish(parent, { width, getWishes, getIcon, load
   const hasWishes = (role) => Boolean(getWishes(role)?.length);
 
   // One shown manager: every wish whose icon has loaded, in wish order.
-  // `size` is the camera zoom factor the whole bubble is drawn at (1 = base size).
-  function visit(id, role, gender, x, headY, size = 1) {
-    const wants = getWishes(role);
+  function visit(id, role, gender, x, headY, zoom = 1, wants = getWishes(role)) {
     if (!wants?.length) return;
     let count = 0;
     for (const itemId of wants) if (count < maximumItems && iconFor(itemId)) count += 1;
@@ -100,6 +105,7 @@ export function mountEstateManagerWish(parent, { width, getWishes, getIcon, load
     bubble.seen = frame;
     bubble.role = role;
     bubble.gender = gender;
+    const { layouts, iconSize, boxHeight } = metrics;
     const layout = layouts[count - 1];
     if (bubble.layout !== layout) {
       bubble.layout = layout;
@@ -138,6 +144,7 @@ export function mountEstateManagerWish(parent, { width, getWishes, getIcon, load
       bubble.node.position.set(left, top);
       changed = true;
     }
+    const size = Math.max(1, zoom);
     if (bubble.node.scale.x !== size) {
       bubble.node.scale.set(size);
       changed = true;
@@ -148,14 +155,14 @@ export function mountEstateManagerWish(parent, { width, getWishes, getIcon, load
     }
   }
 
-  // The tap box of a bubble in terrain coordinates, grown to the minimum target.
+  // The tap box in the same local coordinates as the projected head, grown to the minimum target.
   function contains(bubble, x, y) {
     const { node, layout } = bubble;
     const size = node.scale.x;
     let left = node.x + layout.extentLeft * size;
     let right = node.x + layout.extentRight * size;
     let top = node.y + layout.extentTop * size;
-    let bottom = node.y + border * size;
+    const bottom = node.y + metrics.border * size;
     if (right - left < minimumTarget) {
       const middle = (left + right) / 2;
       left = middle - minimumTarget / 2;
@@ -174,26 +181,47 @@ export function mountEstateManagerWish(parent, { width, getWishes, getIcon, load
     return best;
   }
 
+  function finishFrame() {
+    for (const bubble of bubbles.values()) {
+      if (bubble.seen !== frame && bubble.node.visible) {
+        bubble.node.visible = false;
+        changed = true;
+      }
+    }
+    return changed;
+  }
+
   return {
+    resize(nextWidth) {
+      if (layer.destroyed || width === nextWidth) return;
+      for (const bubble of bubbles.values()) bubble.node.destroy({ children: true });
+      bubbles.clear();
+      releaseLayouts();
+      width = nextWidth;
+      metrics = wishLayouts(width);
+    },
     // Returns whether any bubble appeared, moved, changed its icons or disappeared.
     update(time, roaming) {
       if (layer.destroyed) return false;
       frame += 1;
       changed = false;
       roaming?.forEachIdleOutdoors(visit, hasWishes, outdoorDelaySeconds);
-      for (const bubble of bubbles.values()) {
-        if (bubble.seen === frame) continue;
-        if (bubble.node.visible) {
-          bubble.node.visible = false;
-          changed = true;
-        }
-      }
-      return changed;
+      return finishFrame();
+    },
+    // A single indoor manager is keyed by role. Its scene controls visibility and chat context.
+    updateSingle(role, projectHead) {
+      if (layer.destroyed) return false;
+      frame += 1;
+      changed = false;
+      const wants = projectHead && getWishes(role);
+      const head = wants?.length && projectHead();
+      if (head) visit(role, role, undefined, head.x, head.y, head.zoom, wants);
+      return finishFrame();
     },
     hasBubbleAt(x, y) {
       return Boolean(hit(x, y));
     },
-    // The manager whose bubble is at this terrain point: { id, role, gender, wish }, where `wish`
+    // The manager whose bubble is at this local point: { id, role, gender, wish }, where `wish`
     // is the first shown item (anywhere on the bubble), or undefined.
     bubbleAt(x, y) {
       const bubble = hit(x, y);

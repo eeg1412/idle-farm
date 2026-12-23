@@ -1028,6 +1028,7 @@ export class HouseInteriorScene {
   private robot: HouseRobotController | null = null
   private layoutEditMode = false
   private readonly robotHeadTmp = new T.Vector3()
+  private readonly robotHeadScreen = { x: 0, y: 0, zoom: 1 }
   private readonly doorAngles = new Map<string, number>()
   private readonly doorShadowAngles = new Map<string, number>()
   private lastDoorShadowAt = -Infinity
@@ -1877,7 +1878,7 @@ export class HouseInteriorScene {
     }
   }
 
-  getRobotHeadScreenPosition(): { x: number; y: number; scale: number; visible: boolean } | null {
+  getRobotHeadScreenPosition(): Readonly<{ x: number; y: number; zoom: number }> | null {
     if (this.disposed || !this.prepared || !this.robot || this.layoutEditMode || this.w <= 0 || this.h <= 0) {
       return null
     }
@@ -1885,15 +1886,11 @@ export class HouseInteriorScene {
     const ndc = this.robot.getHeadWorldPosition(this.robotHeadTmp).project(this.camera)
     const x = (ndc.x * 0.5 + 0.5) * this.w
     const y = (-ndc.y * 0.5 + 0.5) * this.h
-    const scale = clamp(this.zoom / 1.5, 0.85, 1.45)
-    const visible =
-      ndc.z >= -1 &&
-      ndc.z <= 1 &&
-      x >= -40 &&
-      x <= this.w + 40 &&
-      y >= -40 &&
-      y <= this.h + 40
-    return { x, y, scale, visible }
+    if (!(ndc.z >= -1 && ndc.z <= 1 && x > 0 && x < this.w && y > 0 && y < this.h)) return null
+    this.robotHeadScreen.x = x
+    this.robotHeadScreen.y = y
+    this.robotHeadScreen.zoom = this.zoom
+    return this.robotHeadScreen
   }
 
   setRobotTalking(active: boolean): void {

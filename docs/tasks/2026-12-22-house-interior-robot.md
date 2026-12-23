@@ -81,7 +81,7 @@
   - `robot-actor.ts` 提供 `hitTestRay`（包围盒半宽 `0.95`、高 `3.1`）、`getHeadWorldPosition`（头顶 `posY + 3.02`）、`getTapSnapshot` 与 `setTalking(active, cameraPos)`（对话期间暂停巡航并平滑转向面向镜头，收起手持道具）。
   - `scene.ts` 将 `pick` 扩展为 5 参签名 `pick(sx, sy, ignoreFurniture = false, pickDoors = false, includeRobot = false)`，仅在常规浏览态传 `includeRobot = true`；编辑、涂装与长按移动家具严格保持 `includeRobot = false`。新增 `getRobotChatContext`、`getRobotHeadScreenPosition` 与 `setRobotTalking`。
 - **头顶心愿气泡与大地图一致的对话／送礼链路**：
-  - `house-interior-ui.ts` 在 `surface` 之上、`hudLayer` 之下挂载头顶心愿气泡（奶油底 `0xfff6df`、棕描边 `0x5a3a22`、最多 3 项横向物品图标、最小触控热区 `44×44`），仅在非编辑、非涂装、非弹窗、非对话、头顶未进入顶部 HUD 安全区且存在今日未满好感上限心愿时显示。
+  - `house-interior-ui.ts` 在 `surface` 之上、`hudLayer` 之下挂载大地图共用的[角色头顶心愿气泡](../development.md#角色头顶心愿气泡)。气泡为奶油底 `0xfff6df`、棕描边 `0x5a3a22`，最多横排 3 项物品，最小触控热区 `44×44`。仅在非编辑、非涂装、非弹窗、非对话、头顶未进入顶部 HUD 安全区且存在今日未满好感上限心愿时显示。
   - `canvas-ui.ts` 对 `robot` 放开 `managerWishes` 的 `nightShift` 限制（室内全天 24 小时展示心愿），并将 `startMapChat` / `startMapThanks` 与 `drawOnboarding` / `onboardingUnderModal` 的入口扩展至 `activeHouse`，使点击心愿气泡或点击机器人复用完全一致的立绘浮层、内嵌物品图标、`「送礼」` 按钮及送礼后原地切感谢表情。
 - **15 类防冲突日常对话池与心愿台词（全 12 国语言同步）**：
   - 在全部 12 种语言的 `src/locales/<lang>/dialogue.ts` 的 `robot.female` 与 `robot.male` 下追加 `mapWish`（男女各 5 条，含 `{item}`）与 `houseChat`（15 池 × 2 条 = 男女各 30 条）：`noLampDay`、`darkRoom`、`litRoom`、`rainIndoor`、`rainOutdoor`、`morningClear`、`dayClear`、`eveningClear`、`nightIndoor`、`nightFirefly`、`housework`、`emptyHouse`、`noBed`、`noToilet`、`noKitchen`；原有保护区词条零改动。

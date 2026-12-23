@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { after, before, test } from 'node:test'
-import { Box3, Matrix4, OrthographicCamera, Vector3 } from 'three'
+import { Box3, Color, Matrix4, OrthographicCamera, Vector3 } from 'three'
 import { createServer } from 'vite'
 
-let server, cars, roadCount, carHalfLength, carHalfWidth, traffic, period, ParkingVisits, parkingDrive, nextDriveTime
+let server, cars, trafficCar, roadCount, carHalfLength, carHalfWidth, traffic, period, trips, ParkingVisits, parkingDrive, nextDriveTime
 const camera = new OrthographicCamera(-600,600,600,-600,.1,1200)
 
 before(async () => {
@@ -12,23 +12,29 @@ before(async () => {
     server: { middlewareMode: true, hmr: false, ws: false, watch: null },
     optimizeDeps: { noDiscovery: true },
   })
-  const { trafficCar, carCount, parkingCarCount } = await server.ssrLoadModule('/src/harbor/traffic-cars.ts')
+  const models = await server.ssrLoadModule('/src/harbor/traffic-cars.ts')
+  trafficCar = models.trafficCar
   ;({ carHalfLength, carHalfWidth } = await server.ssrLoadModule('/src/harbor/inspection-traffic.ts'))
   ;({ traffic } = await server.ssrLoadModule('/src/harbor/traffic.ts'))
-  ;({ period } = await server.ssrLoadModule('/src/harbor/traffic-network.ts'))
+  ;({ period, trips } = await server.ssrLoadModule('/src/harbor/traffic-network.ts'))
   ;({ ParkingVisits } = await server.ssrLoadModule('/src/harbor/parking-visits.ts'))
   ;({ parkingDrive, nextDriveTime } = await server.ssrLoadModule('/src/harbor/parking-drive.ts'))
-  roadCount = carCount
-  cars = Array.from({length:parkingCarCount}, (_,style) => trafficCar(style))
+  roadCount = models.carCount
+  cars = Array.from({length:models.parkingCarCount}, (_,style) => trafficCar(style))
 })
 after(async () => { await server?.close() })
+
+function brickBody(root) {
+  const body = root.children.find(group => group.position.x===0 &&
+    group.children.some(mesh => mesh.material.isMeshStandardMaterial))
+  assert.ok(body, 'missing brick body')
+  return body
+}
 
 // Kit shares each primitive across builds. Compare its instances in body space,
 // independent of paint, draw order, the car's world pose and moving wheels.
 function bodySignature(root) {
-  const body = root.children.find(group => group.position.x===0 &&
-    group.children.some(mesh => mesh.material.isMeshStandardMaterial))
-  assert.ok(body, 'missing brick body')
+  const body = brickBody(root)
   const parts = [], matrix = new Matrix4()
   for (const mesh of body.children) {
     for (let i=0;i<mesh.count;i++) {
@@ -59,7 +65,7 @@ function footprint(root, throughX=Infinity) {
   return box
 }
 
-test('24 road cars and four parking coaches have distinct geometry and fit the traffic envelope', () => {
+test('24 cars and four coaches have distinct geometry and fit the traffic envelope', () => {
   assert.equal(roadCount,24)
   assert.equal(cars.length,roadCount+4)
   const styles = new Map()
@@ -120,16 +126,103 @@ function missingStyles(roots) {
   return cars.flatMap(({root},style) => seen.has(bodySignature(root)) ? [] : [style])
 }
 
-test('scheduled road trips bring all 24 road cars into view and exclude the parking coaches', () => {
-  const road = traffic(), seen = new Set()
-  for (let cycle=0;cycle<roadCount;cycle++) {
-    road.tick(cycle*period,0,camera,15)
-    for (const car of road.root.children) if (car.visible) seen.add(car)
+// Sample an exposed painted fender shared by all chassis. Cache the instance
+// location, but read its actual colour again after each use of a pooled car.
+function fender(root) {
+  const matrix = new Matrix4(), color = new Color()
+  for (const mesh of brickBody(root).children) {
+    for (let i=0;i<mesh.count;i++) {
+      mesh.getMatrixAt(i,matrix)
+      if (Math.abs(matrix.elements[12]-1.26)<.001 && Math.abs(matrix.elements[14]-1.04)<.001) {
+        return {
+          mesh,
+          paint() {
+            mesh.getColorAt(i,color)
+            return color.getHex()
+          }
+        }
+      }
+    }
   }
-  assert.deepEqual(missingStyles(seen),cars.slice(roadCount).map((_,i)=>roadCount+i))
+  assert.fail('missing painted fender')
+}
+
+test('each body can change paint and return to its original finish without recolouring a sibling', () => {
+  for (const [style,sibling] of cars.entries()) {
+    const car = trafficCar(style), {mesh,paint} = fender(car.root), other = fender(sibling.root)
+    const original = other.paint()
+    let restore, variant, changed
+    for (let seed=0;seed<512 && (restore===undefined || variant===undefined);seed++) {
+      car.setSkin(seed)
+      if (paint()===original) restore = seed
+      else {
+        variant = seed
+        changed = paint()
+        assert.equal(other.paint(),original)
+      }
+    }
+    assert.notEqual(restore,undefined,`style ${style} missing original paint`)
+    assert.notEqual(variant,undefined,`style ${style} missing alternate paint`)
+    car.setSkin(restore)
+    assert.equal(paint(),original)
+    const version = mesh.instanceColor.version
+    car.setSkin(variant)
+    assert.equal(paint(),changed)
+    assert.ok(mesh.instanceColor.version>version,'paint change must request a GPU upload')
+    assert.equal(other.paint(),original)
+  }
 })
 
-test('parking arrivals can use every body', () => {
+test('scheduled road trips vary paint on all 24 cars and four occasional coaches', () => {
+  const road = traffic(0x751a), fleet = new Map()
+  const styles = new Map(cars.map(({root},style) => [bodySignature(root),style]))
+  const paints = cars.map(() => new Set())
+  let coaches = 0, total = 0
+  for (let cycle=0;cycle<192;cycle++) {
+    road.tick(cycle*period,0,camera,15)
+    for (const car of road.root.children) if (car.visible) {
+      if (!fleet.has(car)) {
+        const style = styles.get(bodySignature(car))
+        assert.notEqual(style,undefined)
+        fleet.set(car,{style,paint:fender(car).paint})
+      }
+      const {style,paint} = fleet.get(car)
+      paints[style].add(paint())
+      if (style>=roadCount) coaches++
+      total++
+    }
+  }
+  for (const [style,seen] of paints.entries()) assert.ok(seen.size>1,`style ${style} observed ${seen.size} paints`)
+  assert.ok(coaches<total/4,`coaches dominate road traffic: ${coaches}/${total}`)
+})
+
+test('a trip retains its seeded appearance across motion, night and leaving the view', () => {
+  const away = camera.clone()
+  away.position.x = 2000
+  away.updateMatrixWorld()
+  const {route,at} = trips[0]
+  function sample(seed) {
+    const road = traffic(seed)
+    function appearance(seconds) {
+      road.tick(seconds,seconds===0 ? 0 : 1,camera,15,undefined,at)
+      const p = {}
+      route.sample(route.center+seconds,p)
+      const car = road.root.children.find(c => c.visible && Math.hypot(c.position.x-p.x,c.position.z-p.z)<.001)
+      assert.ok(car,'missing scheduled trip')
+      return [bodySignature(car),fender(car).paint()]
+    }
+    const start = appearance(0)
+    assert.equal(road.tick(.5,0,away,15),false)
+    assert.deepEqual(appearance(1),start)
+    return start
+  }
+  const sequence = () => Array.from({length:6},(_,seed) => sample(seed))
+  const first = sequence()
+  assert.deepEqual(sequence(),first)
+  assert.ok(new Set(first.map(([body]) => body)).size>1)
+})
+
+test('parking arrivals can use every body and alternate paint', () => {
   const lot = { x:160, z:-98, turn:1, kind:'parking' }
   // Six production kinds and four decorations qualify this lot for coaches.
   const sights = ['C','L','F','M','I','P','lamp','bench','fountain','statue']
@@ -147,4 +240,7 @@ test('parking arrivals can use every body', () => {
     for (const car of visits.root.children) if (car.visible && car.name!=='visitor') seen.add(car)
   }
   assert.deepEqual(missingStyles(seen),[])
+  const originals = new Map(cars.map(({root}) => [bodySignature(root),fender(root).paint()]))
+  assert.ok([...seen].some(root => fender(root).paint()!==originals.get(bodySignature(root))),
+    'all parking arrivals kept their default paint')
 })

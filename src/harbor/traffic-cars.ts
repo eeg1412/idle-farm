@@ -144,11 +144,47 @@ const roadBodies:readonly CarBody[]=[
   {paint:paints[3],build:wagon},
   ...city,...sedans,...suv,...family,
 ]
-// Keep the original road schedule and its style IDs. Only parking visits
-// sample the extended range, with coaches grouped after the road fleet.
+// Coach IDs follow the regular cars for both passing and visiting traffic.
 const bodies=[...roadBodies,...coaches]
 export const carCount=roadBodies.length
 export const parkingCarCount=bodies.length
+
+const palette=[
+  0xe9382a,0xff862e,0xffcc1a,0x9ecd41,0x208b68,0x3dd3bc,
+  0x149ee7,0x2261bb,0x6052bd,0xb191ff,0xff739a,0xf6fbff,
+]
+const skins=bodies.map(({paint})=>palette.includes(paint)?palette:[...palette,paint])
+
+export function trafficRoll(seed:number):number{
+  let x=Math.imul(seed^(seed>>>16),0x85ebca6b)
+  x=Math.imul(x^(x>>>13),0xc2b2ae35)
+  return (x^(x>>>16))>>>0
+}
+
+function carSkin(style:number,...groups:T.Group[]){
+  const choices=skins[style],color=new T.Color()
+  const targets:{mesh:T.InstancedMesh,indices:number[]}[]=[]
+  let current=bodies[style].paint
+  // Identify painted parts only once, before any pooled car can change colour.
+  for(const group of groups)for(const child of group.children){
+    const mesh=child as T.InstancedMesh,indices:number[]=[]
+    for(let i=0;i<mesh.count;i++){
+      mesh.getColorAt(i,color)
+      if(color.getHex()===current)indices.push(i)
+    }
+    if(indices.length)targets.push({mesh,indices})
+  }
+  return function setSkin(seed:number){
+    const next=choices[trafficRoll(seed)%choices.length]
+    if(next===current)return
+    current=next
+    color.setHex(next)
+    for(const {mesh,indices} of targets){
+      for(const i of indices)mesh.setColorAt(i,color)
+      mesh.instanceColor!.needsUpdate=true
+    }
+  }
+}
 
 const lensOffset=.69
 function lamps(front:boolean,style:number){
@@ -197,7 +233,8 @@ export function trafficCar(style:number,beamGeometry:T.BufferGeometry=roadQuad){
   bodies[style].build(body)
   const rear=axle(style,-1.26),front=axle(style,1.26)
   const head=lamps(true,style),tail=lamps(false,style),beam=headlights(beamGeometry)
-  root.add(body.build(),rear,front,head.root,tail.root,beam)
+  const shell=body.build(),setSkin=carSkin(style,shell,rear,front)
+  root.add(shell,rear,front,head.root,tail.root,beam)
   function update(distance:number,night:number){
     rear.rotation.z=front.rotation.z=-distance/radius
     const light=T.MathUtils.smoothstep(night,0,.83)
@@ -206,5 +243,5 @@ export function trafficCar(style:number,beamGeometry:T.BufferGeometry=roadQuad){
     beam.material.uniforms.strength.value=light*.53
     beam.visible=light>0
   }
-  return {root,update}
+  return {root,update,setSkin}
 }

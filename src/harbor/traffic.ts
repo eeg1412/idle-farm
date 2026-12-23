@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { detailLevel } from './bricks'
-import { carCount, trafficCar } from './traffic-cars'
+import { carCount, parkingCarCount, trafficCar, trafficRoll } from './traffic-cars'
 import { period, trips } from './traffic-network'
 import type { SunView } from './sun-view'
 
@@ -13,10 +13,19 @@ export function inTrafficView(camera:T.OrthographicCamera,p:{x:number,z:number},
   return solar?solar.covers(x,y,w,h,4):Math.abs(x)<=w&&Math.abs(y)<=h
 }
 
-export function traffic(){
+function passingStyle(seed:number){
+  // Mix the departure seed before splitting the draw into one share for
+  // coaches and eleven for ordinary cars, uniform within each group.
+  const draw=trafficRoll(seed)*12/2**32
+  return draw<1
+    ?carCount+Math.floor(draw*(parkingCarCount-carCount))
+    :Math.floor((draw-1)*carCount/11)
+}
+
+export function traffic(seed=Math.floor(Math.random()*2**32)){
   const root=new T.Group()
   root.name='forest-traffic'
-  const fleets=Array.from({length:carCount},()=>({
+  const fleets=Array.from({length:parkingCarCount},()=>({
     used:0, cars:[] as ReturnType<typeof trafficCar>[]
   }))
   const pose={x:0,z:0,yaw:0,distance:0,speed:0}
@@ -45,9 +54,11 @@ export function traffic(){
       // Include the beams and shadow as the car enters the viewport.
       if(!inTrafficView(camera,pose,8,solar))continue
       shadowSpeed=Math.max(shadowSpeed,pose.speed)
-      // Both strides are coprime to 24. Keep a trip's style even across
-      // a pan, including trips that began in the previous cycle.
-      const style=((i*5+cycle*13)%carCount+carCount)%carCount
+      // Use the trip's own cycle (possibly negative), never the visible
+      // pool slot. A pan can reassign that slot during the same trip.
+      const departure=cycle*trips.length+i
+      const tripSeed=seed+Math.imul(departure,0x9e3779b9)
+      const style=passingStyle(tripSeed)
       const fleet=fleets[style]
       let car=fleet.cars[fleet.used++]
       if(!car){
@@ -56,6 +67,7 @@ export function traffic(){
         root.add(car.root)
         if(distant)detailLevel(car.root,true)
       }
+      car.setSkin(tripSeed^0x51ed270b)
       visible=car.root.visible=true
       // Town stone ends at y=0, production roads at .025. Blend across
       // one wheelbase where the front and back axles straddle the join.
