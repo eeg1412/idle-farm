@@ -1,4 +1,5 @@
 import { Group } from 'three'
+import { resolveHouseRoofPalette, type HouseRoofColorId, type HouseRoofPalette } from '../game/house-catalog.ts'
 import { Kit, release } from './bricks'
 import { lawnLamp, type LampView } from './line-light'
 import { boardEdge as edge, boardWidth } from './plot-grid'
@@ -25,9 +26,6 @@ const warmStone = 0xb5afa3
 const darkSlate = 0x5c6773
 const patioStone = 0xd8d0c0
 const patioLight = 0xe6dfd1
-const terra = 0xd45638
-const terraLight = 0xe6714c
-const terraDark = 0xa63c27
 const sage = 0x3b7d5c
 const sageDark = 0x2a5f45
 const leaf = 0x55b841
@@ -249,7 +247,7 @@ function shell(k: Kit, glass: Kit) {
   }
 }
 
-function roof(k: Kit, glass: Kit) {
+function roof(k: Kit, glass: Kit, palette: HouseRoofPalette) {
   // Main roof ridge runs along X at z = 0; symmetrical front/rear slopes cover
   // z = -3..-1 and z = 1..3 so the front slope shelters the porch naturally.
   const base = lintel + 0.4
@@ -261,7 +259,7 @@ function roof(k: Kit, glass: Kit) {
 
   // Light-tight attic floor plate inset from the side gables so the ivory
   // gable walls meet the white cornice cleanly with no red band showing.
-  k.tile(0, base, 0, boardWidth - 2, boardWidth, terraDark, 0.16)
+  k.tile(0, base, 0, boardWidth - 2, boardWidth, palette.dark, 0.16)
   for (const s of sides) {
     const x = s * edge
     k.tile(x, base, 0, 1, 5, ivory, 0.44)
@@ -280,13 +278,13 @@ function roof(k: Kit, glass: Kit) {
 
   // Rear slope underlay spans full width; front slope underlay flanks the
   // pediment cleanly while its central span stops behind the pediment wall.
-  k.box(0, base + rise / 2 - 0.22, -run / 2, boardWidth - 0.24, 0.24, length - 0.12, terraDark, 0, -pitch)
+  k.box(0, base + rise / 2 - 0.22, -run / 2, boardWidth - 0.24, 0.24, length - 0.12, palette.dark, 0, -pitch)
   for (const s of sides) {
-    k.box(s * 2.46, base + rise / 2 - 0.22, run / 2, 1.88, 0.24, length - 0.12, terraDark, 0, pitch)
+    k.box(s * 2.46, base + rise / 2 - 0.22, run / 2, 1.88, 0.24, length - 0.12, palette.dark, 0, pitch)
   }
   const midRun = 2.95
   const midLen = Math.hypot(midRun, rise * (midRun / run))
-  k.box(0, base + rise * (1 - midRun / (2 * run)) - 0.22, midRun / 2, 3.04, 0.24, midLen - 0.08, terraDark, 0, pitch)
+  k.box(0, base + rise * (1 - midRun / (2 * run)) - 0.22, midRun / 2, 3.04, 0.24, midLen - 0.08, palette.dark, 0, pitch)
 
   // Terracotta tile courses aligned to half-stud joints along X.
   const valleyLen = 0.74 / Math.cos(pitch)
@@ -298,10 +296,10 @@ function roof(k: Kit, glass: Kit) {
         // Front eave flanks the pediment and tucks a valley infill course behind
         // the pediment gable (z = 2.51..3.25) so the junction is completely sealed.
         for (const side of sides) {
-          const color = side < 0 ? terraLight : terra
+          const color = side < 0 ? palette.light : palette.main
           k.box(side * 2.5, y, s * row, 2 - 0.026, 0.24, tileSlope, color, 0, angle)
           const vy = base + rise * (1 - 2.88 / run) - 0.035
-          k.box(side * 1.17, vy, 2.88, 0.63, 0.24, valleyLen, terra, 0, angle)
+          k.box(side * 1.17, vy, 2.88, 0.63, 0.24, valleyLen, palette.main, 0, angle)
         }
         continue
       }
@@ -310,7 +308,7 @@ function roof(k: Kit, glass: Kit) {
       for (const span of spans) {
         const cx = joint + span / 2
         const accent = (row === 2 && cx < 0) || (row === 1 && cx > 1) || (row === 3 && cx < -1)
-        k.box(cx, y, s * row, span - 0.026, 0.24, tileSlope, accent ? terraLight : terra, 0, angle)
+        k.box(cx, y, s * row, span - 0.026, 0.24, tileSlope, accent ? palette.light : palette.main, 0, angle)
         joint += span
       }
     }
@@ -321,9 +319,9 @@ function roof(k: Kit, glass: Kit) {
   }
 
   // Main ridge cap along z = 0 with 7 grid-aligned studs at x = -3..3.
-  k.tile(0, base + 1.38, 0, boardWidth, 1, terraDark)
+  k.tile(0, base + 1.38, 0, boardWidth, 1, palette.dark)
   for (let x = -edge; x <= edge; x++) {
-    k.gridStud(x, base + 1.77, 0, terraDark)
+    k.gridStud(x, base + 1.77, 0, palette.dark)
   }
 
   // Front cross-gable pediment over x ∈ [-1.5, 1.5]. With riseP = 1.05 and
@@ -352,26 +350,26 @@ function roof(k: Kit, glass: Kit) {
   for (const s of sides) {
     const rz = -s * pitchP
     const ux = s * (runP / 2)
-    k.box(ux, base + riseP / 2 - 0.12, 2.32, lenP - 0.08, 0.14, 2.24, terraDark, rz)
-    k.box(ux, base + riseP / 2 - 0.06, 1.805, lenP, 0.2, 1.37, s > 0 ? terraLight : terra, rz)
-    k.box(ux, base + riseP / 2 - 0.06, 3.005, lenP, 0.2, 0.99, s < 0 ? terraLight : terra, rz)
+    k.box(ux, base + riseP / 2 - 0.12, 2.32, lenP - 0.08, 0.14, 2.24, palette.dark, rz)
+    k.box(ux, base + riseP / 2 - 0.06, 1.805, lenP, 0.2, 1.37, s > 0 ? palette.light : palette.main, rz)
+    k.box(ux, base + riseP / 2 - 0.06, 3.005, lenP, 0.2, 0.99, s < 0 ? palette.light : palette.main, rz)
     // Front pediment bargeboards meeting cleanly at the apex beneath the ridge cap.
     k.box(ux, base + riseP / 2 - 0.16, 3.36, lenP, 0.22, 0.18, cream, rz)
   }
 
   // Pediment ridge cap at x = 0 with grid-aligned studs at (0, 2) and (0, 3).
-  k.tile(0, 4.92, 2.5, 1, 2, terraDark, 0.28)
-  k.box(0, 4.92, 1.32, 0.974, 0.273, 0.42, terraDark)
-  k.gridStud(0, 5.19, 2, terraDark)
-  k.gridStud(0, 5.19, 3, terraDark)
+  k.tile(0, 4.92, 2.5, 1, 2, palette.dark, 0.28)
+  k.box(0, 4.92, 1.32, 0.974, 0.273, 0.42, palette.dark)
+  k.gridStud(0, 5.19, 2, palette.dark)
+  k.gridStud(0, 5.19, 3, palette.dark)
 
   // Stone fireplace chimney strictly aligned to rear-left grid cell (-2, -2).
   k.tile(-2, 4.2, -2, 1, 1, warmStone, 1.38)
   k.box(-2, 5.57, -2, 1.04, 0.14, 1.04, cream)
   k.tile(-2, 5.71, -2, 1, 1, warmStone, 0.25)
-  k.box(-2, 5.95, -2, 1.08, 0.14, 1.08, terraDark)
+  k.box(-2, 5.95, -2, 1.08, 0.14, 1.08, palette.dark)
   k.box(-2, 6.09, -2, 0.72, 0.06, 0.72, darkSlate)
-  k.cyl(-2, 6.09, -2, 0.22, 0.16, terra, 0.2)
+  k.cyl(-2, 6.09, -2, 0.22, 0.16, palette.main, 0.2)
   k.cyl(-2, 6.15, -2, 0.14, 0.11, darkSlate)
 }
 
@@ -413,11 +411,12 @@ function doorLeaf(side: number, view: LampView) {
   return leaf
 }
 
-export function villa(view: LampView = 'map') {
+export function villa(view: LampView = 'map', roofColor?: HouseRoofColorId) {
+  const palette = resolveHouseRoofPalette('villa', roofColor)
   const k = new Kit()
   const glass = new Kit()
   shell(k, glass)
-  roof(k, glass)
+  roof(k, glass, palette)
   const root = new Group()
   const left = doorLeaf(-1, view)
   const right = doorLeaf(1, view)

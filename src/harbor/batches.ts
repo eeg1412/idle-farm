@@ -6,11 +6,11 @@ import {prepareInstanceFade} from './crops/fade'
 
 type Part={source:T.InstancedMesh,slot:number,last?:T.Matrix4,fade?:number,lamp?:T.Vector4,placement?:T.Matrix4}
 type Run={
- mesh:T.InstancedMesh,parts:Part[],length:number
+ mesh:T.InstancedMesh,parts:Part[],used:number,length:number
  base?:T.BufferGeometry,fade:boolean,lit:boolean
  opacity?:T.InstancedBufferAttribute,lights?:T.InstancedBufferAttribute
 }
-const product=new T.Matrix4(),local=new T.Matrix4(),placed=new T.Matrix4()
+const placed=new T.Matrix4()
 const sphereWorld=new T.Matrix4(),sphereCenter=new T.Vector3()
 function shown(node:T.Object3D){
  for(let at:T.Object3D|null=node;at;at=at.parent)if(!at.visible)return false
@@ -20,6 +20,55 @@ export function materialWritesDepth(material:T.Material|T.Material[]|undefined):
  if(!material)return false
  return Array.isArray(material)?material.some(m=>m.visible&&m.depthWrite):material.visible&&material.depthWrite
 }
+
+// Same doubles, in the same order, as Matrix4.multiplyMatrices followed by
+// setMatrixAt. Every rig, plot and brick is affine: the last row is always
+// 0,0,0,1. The translation times zero only settles the sign of a zero sum.
+function place(world:T.Matrix4,from:ArrayLike<number>,count:number,to:Float32Array,at:number){
+ const e=world.elements
+ const xx=e[0],xy=e[1],xz=e[2],yx=e[4],yy=e[5],yz=e[6],zx=e[8],zy=e[9],zz=e[10]
+ const tx=e[12],ty=e[13],tz=e[14],ox=tx*0,oy=ty*0,oz=tz*0
+ for(let i=0,end=count*16;i<end;i+=16,at+=16){
+  for(let c=0;c<12;c+=4){
+   const x=from[i+c],y=from[i+c+1],z=from[i+c+2]
+   to[at+c]=xx*x+yx*y+zx*z+ox
+   to[at+c+1]=xy*x+yy*y+zy*z+oy
+   to[at+c+2]=xz*x+yz*y+zz*z+oz
+   to[at+c+3]=0
+  }
+  const x=from[i+12],y=from[i+13],z=from[i+14]
+  to[at+12]=xx*x+yx*y+zx*z+tx
+  to[at+13]=xy*x+yy*y+zy*z+ty
+  to[at+14]=xz*x+yz*y+zz*z+tz
+  to[at+15]=1
+ }
+}
+
+// The run a source belongs to. A gather asks again for every visible part,
+// so keep the answer until one of the values it was built from changes.
+type Label={
+ shape:T.BufferGeometry,level:number,material:T.Material|T.Material[],cast:boolean,order:number
+ lit:boolean,fading:boolean,movingFade:boolean,incoming:boolean
+ geometry:T.BufferGeometry,key:string
+}
+const labels=new WeakMap<T.InstancedMesh,Label>()
+function label(source:T.InstancedMesh,level:number,lamp?:T.Vector4):Label{
+ const {geometry:shape,material,castShadow:cast,renderOrder:order,userData}=source
+ const movingFade=typeof userData.motionFade==='number'
+ const fading=movingFade||typeof userData.cropFade==='number'
+ const incoming=!movingFade&&userData.cropIncoming===true
+ const lit=!!lamp&&receivesLamp(material as T.Material)
+ const last=labels.get(source)
+ if(last&&last.shape===shape&&last.level===level&&last.material===material&&last.cast===cast&&last.order===order&&
+   last.lit===lit&&last.fading===fading&&last.movingFade===movingFade&&last.incoming===incoming)return last
+ const geometry=variant(shape,level)
+ const key=(lit?'lit-':'')+geometry.id+'-'+(material as any).id+'-'+Number(cast)
+   +':'+order+(movingFade?'-cart':incoming?'-grow':fading?'-fade':'')
+ const next={shape,level,material,cast,order,lit,fading,movingFade,incoming,geometry,key}
+ labels.set(source,next)
+ return next
+}
+const written=new Set<T.InstancedBufferAttribute>()
 
 // The individual rigs stay available for ray selection and the original
 // recipe animation functions. Only the consolidated arrays reach WebGL.
@@ -32,16 +81,11 @@ export class Buffers{
   this.root.userData.harborBuffers=this
  }
  begin(){
-  for(const run of this.runs.values()){run.length=0;run.parts.length=0}
+  // Entries wait for finish(): the same source in the same place keeps its slot.
+  for(const run of this.runs.values()){run.length=0;run.used=0}
  }
  add(source:T.InstancedMesh,level:number,lamp?:T.Vector4,placement?:T.Matrix4){
-  const geometry=variant(source.geometry,level)
-  const movingFade=typeof source.userData.motionFade==='number'
-  const fading=movingFade||typeof source.userData.cropFade==='number'
-  const incoming=!movingFade&&source.userData.cropIncoming===true
-  const lit=!!lamp&&receivesLamp(source.material as T.Material)
-  const key=(lit?'lit-':'')+geometry.id+'-'+(source.material as any).id+'-'+Number(source.castShadow)
-    +':'+source.renderOrder+(movingFade?'-cart':incoming?'-grow':fading?'-fade':'')
+  const {geometry,key,lit,fading,movingFade,incoming}=label(source,level,lamp)
   let run=this.runs.get(key)
   if(!run){
     const mesh=new T.InstancedMesh(geometry,source.material,Math.max(16,source.count))
@@ -63,10 +107,19 @@ export class Buffers{
      // changing opacity never drops the work light on a cart or a plant.
      illuminate(mesh.material as T.Material)
     }
-    run={mesh,parts:[],length:0,base:fading||lit?geometry:undefined,lit,fade:fading}
+    run={mesh,parts:[],used:0,length:0,base:fading||lit?geometry:undefined,lit,fade:fading}
     this.runs.set(key,run)
   }
-  run.parts.push({source,slot:-1,lamp,placement})
+  let part=run.parts[run.used]
+  if(!part)run.parts.push(part={source,slot:-1})
+  else if(part.source!==source){part.source=source;part.slot=-1}
+  part.placement=placement
+  // The rig reuses one lamp vector. Compare against a private copy, or a
+  // recycled rig would move its lamp without this entry noticing.
+  if(!lit)part.lamp=undefined
+  else if(!part.lamp){part.lamp=lamp!.clone();part.slot=-1}
+  else if(!part.lamp.equals(lamp!)){part.lamp.copy(lamp!);part.slot=-1}
+  run.used++
   run.length+=source.count
  }
  // Frees every run, empty ones included. For owners that drop these buffers;
@@ -85,6 +138,8 @@ export class Buffers{
  }
  finish(){
   for(const run of this.runs.values()){
+   // Drop the leftovers here, so retired models can be collected.
+   run.parts.length=run.used
    if(!run.length){
     // Disposing a private material deletes its program, and zooming back
     // would compile it again. Keep the run idle under its key instead.
@@ -102,6 +157,8 @@ export class Buffers{
    }
    const m=run.mesh
    if(!m.instanceColor){
+    // Fresh attributes hold nothing yet. Every entry has to be written.
+    for(const part of run.parts)part.slot=-1
     if(run.base){
      // Private attributes belong to the run, never to shared brick geometry.
      if(run.opacity||run.lights)m.geometry.dispose()
@@ -152,12 +209,9 @@ export class Buffers{
      part.slot=slot
      repacked=true
     }else if(part.last?.equals(world))continue
-    if(this.animated)(part.last??=new T.Matrix4()).copy(world)
+    ;(part.last??=new T.Matrix4()).copy(world)
     first=Math.min(first,slot);end=count
-    for(let i=0;i<source.count;i++){
-     source.getMatrixAt(i,local)
-     mesh.setMatrixAt(slot+i,product.multiplyMatrices(world,local))
-    }
+    place(world,source.instanceMatrix.array,source.count,mesh.instanceMatrix.array as Float32Array,slot*16)
    }
    mesh.count=count
    mesh.visible=count>0
@@ -180,12 +234,15 @@ export class Buffers{
   }
  }
  intersectsDepth(testSphere:(center:T.Vector3,radius:number)=>boolean):boolean{
+  // A depth mask is a sibling sharing the run's matrices. Collect everything
+  // that writes depth once instead of searching all siblings for every run.
+  written.clear()
+  for(const child of this.root.children){
+   const {instanceMatrix,count,material}=child as T.InstancedMesh
+   if(instanceMatrix&&child.visible&&count!==0&&materialWritesDepth(material))written.add(instanceMatrix)
+  }
   for(const {mesh,parts} of this.runs.values()){
-   const writes=materialWritesDepth(mesh.material)||this.root.children.some(
-    c=>c!==mesh&&c.visible&&(c as T.InstancedMesh).instanceMatrix===mesh.instanceMatrix&&
-      (c as T.InstancedMesh).count!==0&&materialWritesDepth((c as T.Mesh).material)
-   )
-   if(!mesh.visible||mesh.count===0||!writes)continue
+   if(!mesh.visible||mesh.count===0||!written.has(mesh.instanceMatrix))continue
    for(const part of parts){
     const {source}=part
     if((this.animated?part.slot<0:!shown(source))||source.count===0)continue

@@ -23,10 +23,10 @@ export interface GraphicsProfile {
   trafficShadowPixels: number
   minShadowIntervalMs: number
   maxCasterReachRatio: number
-  interiorShadowLamps: number
+  /** The main lamp of each villa room casts shadows. */
+  interiorLampShadows: boolean
+  /** Edge of one room's tile in the lamp shadow atlas. The atlas holds up to 3 by 3 tiles. */
   interiorLampShadowSize: number
-  /** Point lamps lit in each villa room. */
-  interiorMaxLamps: number
   interiorLowDetail: boolean
   interiorRainDrops: number
   interiorFireflyRatio: number
@@ -60,9 +60,8 @@ export const tierProfiles: Record<GraphicsTier, Omit<GraphicsProfile, 'powerPref
     trafficShadowPixels: 0.5,
     minShadowIntervalMs: 0,
     maxCasterReachRatio: 2.5,
-    interiorShadowLamps: 3,
-    interiorLampShadowSize: 1024,
-    interiorMaxLamps: 14,
+    interiorLampShadows: true,
+    interiorLampShadowSize: 640,
     interiorLowDetail: false,
     interiorRainDrops: 300,
     interiorFireflyRatio: 1,
@@ -81,9 +80,8 @@ export const tierProfiles: Record<GraphicsTier, Omit<GraphicsProfile, 'powerPref
     trafficShadowPixels: 1.0,
     minShadowIntervalMs: 33,
     maxCasterReachRatio: 1.3,
-    interiorShadowLamps: 2,
-    interiorLampShadowSize: 512,
-    interiorMaxLamps: 12,
+    interiorLampShadows: true,
+    interiorLampShadowSize: 384,
     interiorLowDetail: false,
     interiorRainDrops: 160,
     interiorFireflyRatio: 0.6,
@@ -102,9 +100,8 @@ export const tierProfiles: Record<GraphicsTier, Omit<GraphicsProfile, 'powerPref
     trafficShadowPixels: 1.5,
     minShadowIntervalMs: 100,
     maxCasterReachRatio: 0.8,
-    interiorShadowLamps: 0,
+    interiorLampShadows: false,
     interiorLampShadowSize: 64,
-    interiorMaxLamps: 9,
     interiorLowDetail: true,
     interiorRainDrops: 80,
     interiorFireflyRatio: 0.35,

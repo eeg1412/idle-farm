@@ -5,6 +5,8 @@ export default {
       lines: 'Choisis une ligne, je trace le cercle magique du chantier !',
       // 用途：妮娅的待放置横幅提示｜上限：全角 30／半角 60
       pending: 'Ces lignes sont à toi ! Où dois-je tracer mon cercle ?',
+      // 用途：妮娅的房屋横幅提示｜上限：全角 30／半角 60
+      houseTab: 'Choisis un manoir, puis entrons tracer mon cercle magique !',
       // 用途：妮娅的装饰横幅提示｜上限：全角 30／半角 60
       decor: 'Pose tes décos en stock sans payer un seul coquillage déco !',
       // 用途：点击旅店或帐篷缺停车场气泡时妮娅的说明｜上限：全角 30／半角 60
@@ -15,6 +17,8 @@ export default {
       lines: 'Choisis une ligne, on ira voir le terrain ensemble.',
       // 用途：赫曼的待放置横幅提示｜上限：全角 30／半角 60
       pending: 'Inutile de racheter ces lignes, choisis juste où les poser.',
+      // 用途：赫曼的房屋横幅提示｜上限：全角 30／半角 60
+      houseTab: 'Choisis une maison, puis on ira la décorer tranquillement.',
       // 用途：赫曼的装饰横幅提示｜上限：全角 30／半角 60
       decor: 'Tes décos sont bien rangées. Replace-les quand tu veux.',
       // 用途：点击旅店或帐篷缺停车场气泡时赫曼的说明｜上限：全角 30／半角 60
@@ -25,6 +29,8 @@ export default {
       lines: 'Sélectionnez une ligne, puis une parcelle.',
       // 用途：夜班机器人待放置横幅提示｜上限：全角 30／半角 60
       pending: 'Aucun rachat requis pour les lignes à placer.',
+      // 用途：夜班机器人房屋横幅提示｜上限：全角 30／半角 60
+      houseTab: 'Placez une maison sur une parcelle pour décorer l’intérieur.',
       // 用途：夜班机器人装饰横幅提示｜上限：全角 30／半角 60
       decor: 'Placement des décorations : stock utilisé en priorité.',
       // 用途：点击旅店或帐篷缺停车场气泡时夜班机器人的说明｜上限：全角 30／半角 60
@@ -359,7 +365,7 @@ export default {
   cropC86: 'Platycodon',
   // 用途：港口建造装饰卡与摆放面板的苦杏树名称（卡片文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
   cropC87: 'Amandier',
-  // 用途：港口建造弹窗装饰房屋筛选页签（文字宽 88px，15px 字）｜上限：全角 5／半角 10
+  // 用途：港口建造弹窗房屋页签（宽 88px，15px 字）｜上限：全角 5／半角 10
   houseTab: 'Maisons',
   // 用途：港口建造弹窗房屋装饰田园别墅卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
   villa: 'Villa champêtre',

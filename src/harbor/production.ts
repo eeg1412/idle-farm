@@ -1,4 +1,5 @@
-import type * as T from 'three'
+import * as T from 'three'
+import {Kit} from './bricks'
 import {lineModel} from './lines'
 import type {LineFacility} from './line-parts'
 import {lightLines,lampCenter} from './line-light'
@@ -41,6 +42,38 @@ function advance(m:Model,facility:any,time:number,clock:number,detail:boolean,di
  return changed
 }
 
+// Material variants that otherwise first appear, and compile, in the middle
+// of play: a field changing stage, a mine cart leaving its tunnel, the first
+// pond. Buffers.add makes the materials exactly as it does for a real batch.
+// The group is never shown, so it is not drawn, picked or cast. It only gives
+// Backdrop.prepareOutputs something to compile and keeps the programs alive.
+function rehearsal(){
+ const buffers=new Buffers(true)
+ const sample=(kit:Kit,lamp:T.Vector4|undefined,tags:Record<string,unknown>)=>{
+  for(const mesh of kit.build().children as T.InstancedMesh[]){
+   Object.assign(mesh.userData,tags)
+   buffers.add(mesh,0,lamp)
+  }
+ }
+ const crop=new Kit(),cart=new Kit(),line=new Kit()
+ crop.box(0,0,0,1,1,1,0xffffff);crop.stud(0,1,0,0xffffff)
+ cart.box(0,0,0,1,1,1,0xffffff)
+ line.box(0,0,0,1,1,1,0xffffff);line.stud(0,1,0,0xffffff)
+ line.water.box(0,0,0,1,1,1,0xffffff);line.water.stud(0,1,0,0xffffff)
+ buffers.begin()
+ for(const lamp of [undefined,new T.Vector4()]){
+  sample(crop,lamp,{cropIncoming:false,cropFade:1})
+  sample(crop,lamp,{cropIncoming:true,cropFade:1})
+  sample(cart,lamp,{motionFade:1})
+ }
+ // Without a lamp these are the shared kit materials, already in use.
+ sample(line,new T.Vector4(),{})
+ // finish() adds the instance attributes that are part of the program key.
+ buffers.finish()
+ buffers.root.visible=false
+ return buffers.root
+}
+
 // This is a graphics index only. The simulation owns all lines and their
 // payment, timers, batches and progression regardless of camera position.
 export class Production {
@@ -49,8 +82,12 @@ export class Production {
  private crops=new Buffers(true)
  private level=0
  private cropsDirty=false
+ // Models packed in the crop batches, in order, and whether gather() ran
+ // since. Panning over the same fields leaves both alone.
+ private planted:Model[]=[]
+ private gathered=false
  constructor(){
-  this.rigs.moving.root.add(this.crops.root)
+  this.rigs.moving.root.add(this.crops.root,rehearsal())
  }
  private bins=new Map<string,any[]>()
  private reserve:Model[]=[]
@@ -135,6 +172,7 @@ export class Production {
  }
  gather(world:any,edit:any,level:number,cx:number,cz:number,angle:number,elevation:number,view:T.OrthographicCamera,viewSun?:SunView){
   this.level=level
+  this.gathered=true
   const cs=Math.cos(angle),sn=Math.sin(angle),up=Math.sin(elevation)
   const w=view.right+8,h=view.top+10
   const r=Math.hypot(w,h/up)+(viewSun?.reach(casterHeight)??0)
@@ -179,11 +217,12 @@ export class Production {
   this.rigs.finish()
  }
  select(cx:number,cz:number,angle:number,elevation:number,c:T.OrthographicCamera,viewSun?:SunView){
-  this.cropsDirty=true
   const cs=Math.cos(angle),sn=Math.sin(angle),up=Math.sin(elevation)
   this.scheduled.length=0
   this.casterOnly.clear()
   this.seededCasters.clear()
+  let crops=0,same=!this.gathered
+  this.gathered=false
   for(const [id,m] of this.models){
    const dx=m.root.position.x-cx,dz=m.root.position.z-cz
    const x=dx*cs-dz*sn,y=2-(dx*sn+dz*cs)*up
@@ -193,8 +232,16 @@ export class Production {
    if(visible){
     this.scheduled.push(m)
     if(!onScreen)this.casterOnly.set(m,id)
+    if(m.crop){
+     if(this.planted[crops]!==m){this.planted[crops]=m;same=false}
+     crops++
+    }
    }
   }
+  if(this.planted.length!==crops){this.planted.length=crops;same=false}
+  // Same fields, order and detail: every entry and bed transform still holds.
+  // A new stage, the wind and a fade are found by tick() on their own.
+  if(!same)this.cropsDirty=true
  }
  tick(world:any,time:number,clock:number,night:number,castShadow=true):boolean{
   lightLines(night)

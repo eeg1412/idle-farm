@@ -41,6 +41,7 @@ const sheets = [
     null, null,
   ], 'house', 'house-map-actions.png'],
   ['house-name-exit', 2, ['harbor-house-rename', 'house-exit', null, null], 'house', 'house-name-exit.png'],
+  ['house-roof-color', 2, ['harbor-house-roof-color', null, null, null], 'house', 'house-roof-color.png'],
 ];
 
 const target = process.argv[2];

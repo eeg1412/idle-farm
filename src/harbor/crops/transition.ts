@@ -6,16 +6,26 @@ import type { CropFrame } from './cycle'
 
 // Share immutable local poses between fields of the same variety. Render
 // meshes remain per plot, so their fade, wind and picking are independent.
+//
+// Memory, estimated from the source and not measured: a part costs about
+// 230 bytes as a Matrix4 with its colour, and 76 bytes baked (16 + 3 floats).
+// A pose joins two transitions, in and out, and each bakes its parts once
+// more: 230 + 76 + 2*76 = 458 bytes per part. With 300 to 600 parts in a
+// field that is 140 to 275 kB per pose, so 35 to 70 MB if all 256 are in use.
+// Only visited varieties, stages and detail levels are ever built.
+const poseLimit = 256
 const poses = new Map<string, Kit>()
 function pose(id: number, stage: number, detail: boolean) {
   const key = id + '/' + stage + '/' + Number(detail)
   let k = poses.get(key)
-  if (!k) {
+  // Map keeps insertion order. Reinsert on use, so the first is the stalest.
+  if (k) poses.delete(key)
+  else {
     k = new Kit()
     if (stage !== -1) cropBuilder(id)(k,id,stage,detail)
-    if (poses.size >= 64) poses.delete(poses.keys().next().value!)
-    poses.set(key,k)
+    if (poses.size >= poseLimit) poses.delete(poses.keys().next().value!)
   }
+  poses.set(key,k)
   return k
 }
 
@@ -83,7 +93,8 @@ export function attachCrop(root: T.Group, id: number, surfaceY = .89) {
   const fading: { mesh: T.InstancedMesh, incoming: boolean, preview?: T.Material }[] = []
 
   function layer(group: T.Group, kit: Kit, incoming?: boolean) {
-    const parts = kit.build()
+    // Poses and their split layers never change once built.
+    const parts = kit.stamp()
     for (const obj of parts.children.slice()) {
       const mesh = obj as T.InstancedMesh
       group.add(mesh)

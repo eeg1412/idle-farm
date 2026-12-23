@@ -112,6 +112,14 @@ function template(id:number){
   return mesh
 }
 
+// The species scanRow() can draw. Keep both lists in step.
+const woodTypes=[0,1,4,7,10]
+function prepareTemplate(id:number){
+  if(models.has(id))return false
+  template(id)
+  return true
+}
+
 // Checkpoint the original row-major random stream. This preserves the exact
 // planted positions, species and sizes even when a save opens in another block.
 // Only crossed rows need a seed, and only requested blocks allocate trees.
@@ -248,5 +256,16 @@ export function forest(){
     }
     return changed
   }
-  return {root,plant,update}
+  // Bake at most one missing tree model. Only the shapes update() can ask
+  // for are listed: planted trees use two bands, the woods use all four.
+  // Models are fixed shapes, so building one early never touches the random
+  // stream or the rows scanned so far. Returns false once nothing is missing.
+  function prewarm():boolean{
+    for(const {type} of canopy)for(let level=0;level<2;level++)
+      if(prepareTemplate(level*16+type))return true
+    for(let level=0;level<4;level++)for(const type of woodTypes)
+      if(prepareTemplate(level*16+type))return true
+    return false
+  }
+  return {root,plant,update,prewarm}
 }

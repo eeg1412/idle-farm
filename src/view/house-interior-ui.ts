@@ -1745,6 +1745,7 @@ export function mountHouseInterior(
 
   function rebuildHud(): void {
     clearContainer(hudLayer);
+    opts.markDirty();
     const { width, height, inset } = viewport;
     const world = opts.getWorld();
     const shells: bigint = world?.decorationShells ?? 0n;
@@ -2050,6 +2051,7 @@ export function mountHouseInterior(
   function rebuildActionBar(): void {
     stopActiveSliderDrag();
     clearContainer(actionBarLayer);
+    opts.markDirty();
     const world = opts.getWorld();
     const shells: bigint = world?.decorationShells ?? 0n;
 
@@ -2999,7 +3001,8 @@ export function mountHouseInterior(
     const wishChanged = updateWishBubble();
     if (wishChanged) opts.markDirty();
 
-    return rendered || animating || wishChanged;
+    // The house has its own canvas. A 3D frame alone leaves the interface canvas unchanged.
+    return animating || wishChanged;
   }
 
   function handleBack(): boolean {

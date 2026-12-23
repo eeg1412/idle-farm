@@ -1,4 +1,5 @@
 import { Group } from 'three'
+import { resolveHouseRoofPalette, type HouseRoofColorId, type HouseRoofPalette } from '../game/house-catalog.ts'
 import { Kit, release } from './bricks'
 import { lawnLamp, type LampView } from './line-light'
 import { boardEdge as edge, boardWidth } from './plot-grid'
@@ -37,9 +38,6 @@ const deepGold = 0xd99b26
 const crimson = 0x9e1f34
 const crimsonRich = 0x7d1426
 const iron = 0x222c38
-const verdigris = 0x167c72
-const emerald = 0x249d8e
-const verdigrisDark = 0x0f5650
 const ebony = 0x4a2216
 const ebonyDeep = 0x33150c
 const waterBlue = 0x26bce8
@@ -361,7 +359,7 @@ function courtyardFountain(k: Kit, side: number) {
 
 // Symmetrical royal front garden across z = 2, 3 (left x = -3..-2, right x = 2..3),
 // keeping the central 3-stud promenade x ∈ [-1.5, 1.5] 100% open.
-function garden(k: Kit, glass: Kit) {
+function garden(k: Kit, glass: Kit, palette: HouseRoofPalette) {
   for (const s of sides) {
     // Manicured emerald lawn & crisp white marble promenade curbing.
     k.box(s * 2.5, 0.04, 2.02, 1.78, 0.12, 0.94, lawn)
@@ -396,7 +394,7 @@ function garden(k: Kit, glass: Kit) {
     }
     k.box(gx, 1.86, gz, 0.27, 0.025, 0.27, deepGold)
     k.box(gx, 2.02, gz, 0.36, 0.05, 0.36, gold)
-    k.cyl(gx, 2.07, gz, 0.16, 0.08, verdigris, 0.08)
+    k.cyl(gx, 2.07, gz, 0.16, 0.08, palette.main, 0.08)
     k.cyl(gx, 2.15, gz, 0.065, 0.05, gold, 0.04)
     k.cyl(gx, 2.2, gz, 0.036, 0.065, gold, 0.008)
 
@@ -477,7 +475,7 @@ function garden(k: Kit, glass: Kit) {
 // Palladian portico entablature (y = 3.60..3.98) and classical triangular
 // pediment with gilded sunburst emblem and apex flame finial (y = 3.98..5.04),
 // solidly borne by the two freestanding Corinthian columns at (±1.68, 2.15).
-function porticoPediment(k: Kit) {
+function porticoPediment(k: Kit, palette: HouseRoofPalette) {
   // Architrave, cream frieze, gilded molding & projecting cornice (y = 3.60..3.98).
   k.box(0, lintel, 1.93, 3.84, 0.16, 0.86, marble)
   k.box(0, lintel + 0.16, 1.94, 3.92, 0.12, 0.88, creamMarble)
@@ -507,18 +505,18 @@ function porticoPediment(k: Kit) {
     const tympW = Math.max(0.16, halfSpan * 1.84)
     const backW = Math.max(0.16, halfSpan * 1.98)
     k.box(0, ly, 2.24, tympW, lh, 0.14, creamMarble)
-    k.box(0, ly, 1.9, backW, lh, 0.58, i % 2 === 0 ? verdigris : emerald)
+    k.box(0, ly, 1.9, backW, lh, 0.58, i % 2 === 0 ? palette.main : palette.light)
     k.box(0, ly, 1.57, backW, lh, 0.12, creamMarble)
   }
 
-  // Two crisp sloped white marble raking cornices + gilded soffit + verdigris roof caps.
+  // Two crisp sloped white marble raking cornices + gilded soffit + roof caps.
   const slopeAngle = Math.atan2(0.68, 2.02)
   const slopeLen = Math.hypot(2.02, 0.68) + 0.12
   for (const s of sides) {
     const rz = -s * slopeAngle
     k.box(s * 1.02, 4.32 - 0.055, 1.955, slopeLen, 0.11, 0.91, marble, rz)
     k.box(s * 1.02, 4.26 - 0.02, 2.385, slopeLen - 0.06, 0.04, 0.03, gold, rz)
-    k.box(s * 1.02, 4.4 - 0.03, 1.9, slopeLen - 0.04, 0.06, 0.76, emerald, rz)
+    k.box(s * 1.02, 4.4 - 0.03, 1.9, slopeLen - 0.04, 0.06, 0.76, palette.light, rz)
   }
   // Gilded ridge cap running back from the pediment apex to z = 1.51.
   k.box(0, 4.65, 1.91, 0.16, 0.06, 0.8, gold)
@@ -544,7 +542,7 @@ function porticoPediment(k: Kit) {
   }
 }
 
-function shell(k: Kit, glass: Kit) {
+function shell(k: Kit, glass: Kit, palette: HouseRoofPalette) {
   royalFloor(k)
 
   // Whole-stud carved stone perimeter footings (y = 0.04..0.42).
@@ -662,7 +660,7 @@ function shell(k: Kit, glass: Kit) {
       }
     }
     k.box(px, 2.7, 1.72, 0.22, 0.055, 0.22, iron)
-    k.cyl(px, 2.755, 1.72, 0.095, 0.075, verdigris, 0.045)
+    k.cyl(px, 2.755, 1.72, 0.095, 0.075, palette.main, 0.045)
     k.cyl(px, 2.83, 1.72, 0.036, 0.08, gold, 0.008)
 
     // Freestanding Corinthian marble portico column at (±1.68, z = 2.15).
@@ -672,10 +670,10 @@ function shell(k: Kit, glass: Kit) {
     k.tile(x, lintel, -1, 1, 3, marble, 0.44)
   }
 
-  // Front & rear cornice beams + light-tight dark verdigris attic ceiling plate.
+  // Front & rear cornice beams + light-tight attic ceiling plate.
   k.tile(0, lintel, back, boardWidth, 1, marble, 0.44)
   k.tile(0, lintel, frontWall, boardWidth, 1, marble, 0.44)
-  k.tile(0, lintel + 0.2, -1, 5, 3, verdigrisDark, 0.24)
+  k.tile(0, lintel + 0.2, -1, 5, 3, palette.dark, 0.24)
 
   // Continuous projecting royal cornice molding, gilded frieze & fine dentils on all 4 facades.
   for (const zEdge of [back - 0.53, frontWall + 0.53]) {
@@ -696,7 +694,7 @@ function shell(k: Kit, glass: Kit) {
     }
   }
 
-  porticoPediment(k)
+  porticoPediment(k, palette)
 }
 
 // Corner marble pedestal pier topped with a royal twin-handled gilded urn.
@@ -739,13 +737,13 @@ function balustradeRun(
 // Royal marble balustrade terrace, 6 grid-aligned deck studs, 3×3 dome plinth,
 // 8-column illuminated clerestory drum, ribbed verdigris copper dome and
 // glowing gilded cupola spire (y = 4.04..7.13).
-function royalDomeRoof(k: Kit, glass: Kit) {
+function royalDomeRoof(k: Kit, glass: Kit, palette: HouseRoofPalette) {
   const cz = -1
   const deckY = 4.04
   const railY = 4.2
 
-  // 7×5 verdigris-slate roof terrace deck (top y = 4.193).
-  k.tile(0, deckY, cz, boardWidth, 5, verdigrisDark, 0.16)
+  // 7×5 roof terrace deck (top y = 4.193).
+  k.tile(0, deckY, cz, boardWidth, 5, palette.dark, 0.16)
 
   // Four corner marble piers with royal gilded urns at (±3.24, -3.24) & (±3.24, 1.24).
   for (const s of sides) {
@@ -785,7 +783,7 @@ function royalDomeRoof(k: Kit, glass: Kit) {
   // decks, well clear of both the 3×3 dome plinth (|x| ≤ 1.50) and side balustrades (|x| ≥ 3.26).
   for (const s of sides) {
     for (const sz of [-2, -1, 0]) {
-      k.gridStud(s * 2, deckY + 0.15, sz, verdigrisDark)
+      k.gridStud(s * 2, deckY + 0.15, sz, palette.dark)
     }
   }
 
@@ -846,14 +844,14 @@ function royalDomeRoof(k: Kit, glass: Kit) {
   k.cyl(0, 5.14, cz, 1.4, 0.09, marble)
   k.cyl(0, 5.23, cz, 1.42, 0.05, gold)
 
-  // Smoothly tapered 6-tier royal verdigris-and-emerald copper dome (y = 5.28..6.42).
+  // Smoothly tapered 6-tier royal dome (y = 5.28..6.42).
   const domeTiers: [number, number, number, number, number][] = [
-    [5.28, 5.4, 1.38, 1.34, verdigrisDark],
-    [5.4, 5.6, 1.34, 1.22, verdigris],
-    [5.6, 5.82, 1.22, 1.02, emerald],
-    [5.82, 6.04, 1.02, 0.76, verdigris],
-    [6.04, 6.24, 0.76, 0.48, emerald],
-    [6.24, 6.42, 0.48, 0.28, verdigrisDark],
+    [5.28, 5.4, 1.38, 1.34, palette.dark],
+    [5.4, 5.6, 1.34, 1.22, palette.main],
+    [5.6, 5.82, 1.22, 1.02, palette.light],
+    [5.82, 6.04, 1.02, 0.76, palette.main],
+    [6.04, 6.24, 0.76, 0.48, palette.light],
+    [6.24, 6.42, 0.48, 0.28, palette.dark],
   ]
   for (const [y0, y1, r0, r1, color] of domeTiers) {
     k.cyl(0, y0, cz, r0, y1 - y0, color, r1)
@@ -885,7 +883,7 @@ function royalDomeRoof(k: Kit, glass: Kit) {
     }
   }
   k.cyl(0, 6.74, cz, 0.285, 0.045, gold)
-  k.cyl(0, 6.785, cz, 0.24, 0.1, verdigris, 0.09)
+  k.cyl(0, 6.785, cz, 0.24, 0.1, palette.main, 0.09)
   k.cyl(0, 6.885, cz, 0.075, 0.04, deepGold)
   k.cyl(0, 6.925, cz, 0.088, 0.055, gold, 0.088)
   k.cyl(0, 6.98, cz, 0.088, 0.045, gold, 0.036)
@@ -951,12 +949,13 @@ function doorLeaf(side: number, view: LampView) {
   return leaf
 }
 
-export function villaPalace(view: LampView = 'map') {
+export function villaPalace(view: LampView = 'map', roofColor?: HouseRoofColorId) {
+  const palette = resolveHouseRoofPalette('villaPalace', roofColor)
   const k = new Kit()
   const glass = new Kit()
-  shell(k, glass)
-  garden(k, glass)
-  royalDomeRoof(k, glass)
+  shell(k, glass, palette)
+  garden(k, glass, palette)
+  royalDomeRoof(k, glass, palette)
   const root = new Group()
   const left = doorLeaf(-1, view)
   const right = doorLeaf(1, view)

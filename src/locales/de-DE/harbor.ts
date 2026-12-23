@@ -5,6 +5,8 @@ export default {
       lines: 'Wähl eine Linie, dann zieh ich den Zauberkreis!',
       // 用途：妮娅的待放置横幅提示｜上限：全角 30／半角 60
       pending: 'Die Linien sind dein! Wähl den Ort für den Zauberkreis!',
+      // 用途：妮娅的房屋横幅提示｜上限：全角 30／半角 60
+      houseTab: 'Wähl ein Anwesen! Steht’s, zieh ich innen den Zauberkreis!',
       // 用途：妮娅的装饰横幅提示｜上限：全角 30／半角 60
       decor: 'Deko auf Lager? Die kostet keine Dekomuscheln!',
       // 用途：点击旅店或帐篷缺停车场气泡时妮娅的说明｜上限：全角 30／半角 60
@@ -15,6 +17,8 @@ export default {
       lines: 'Such dir eine Linie aus. Wir finden zusammen einen Platz.',
       // 用途：赫曼的待放置横幅提示｜上限：全角 30／半角 60
       pending: 'Die Linien gehören dir. Such einfach einen Platz aus.',
+      // 用途：赫曼的房屋横幅提示｜上限：全角 30／半角 60
+      houseTab: 'Such dir ein Haus aus. Steht es, richten wir’s in Ruhe ein.',
       // 用途：赫曼的装饰横幅提示｜上限：全角 30／半角 60
       decor: 'Deine Deko ist sicher. Stell sie jederzeit wieder auf.',
       // 用途：点击旅店或帐篷缺停车场气泡时赫曼的说明｜上限：全角 30／半角 60
@@ -25,6 +29,8 @@ export default {
       lines: 'Linie auswählen. Anschließend Feld angeben.',
       // 用途：夜班机器人待放置横幅提示｜上限：全角 30／半角 60
       pending: 'Unplatzierte Linien erfordern keinen erneuten Kauf.',
+      // 用途：夜班机器人房屋横幅提示｜上限：全角 30／半角 60
+      houseTab: 'Haus und Feld wählen. Nach dem Bau betreten und einrichten.',
       // 用途：夜班机器人装饰横幅提示｜上限：全角 30／半角 60
       decor: 'Deko aus dem Lager wird zuerst verwendet.',
       // 用途：点击旅店或帐篷缺停车场气泡时夜班机器人的说明｜上限：全角 30／半角 60
@@ -359,7 +365,7 @@ export default {
   cropC86: 'Ballonblume',
   // 用途：港口建造装饰卡与摆放面板的苦杏树名称（卡片文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
   cropC87: 'Mandelbaum',
-  // 用途：港口建造弹窗装饰房屋筛选页签（文字宽 88px，15px 字）｜上限：全角 5／半角 10
+  // 用途：港口建造弹窗房屋页签（宽 88px，15px 字）｜上限：全角 5／半角 10
   houseTab: 'Häuser',
   // 用途：港口建造弹窗房屋装饰田园别墅卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
   villa: 'Landvilla',

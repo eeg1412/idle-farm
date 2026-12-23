@@ -2,6 +2,35 @@
 
 按实际源码接入、构建和交付结果维护；未运行的验收不得记为通过。用户重新报告的问题应重新打开。
 
+## 2026-12-23 建造菜单房屋提升为装饰左侧同级页签
+
+- [ ] 用户要求将建造菜单中的「房屋」分类挪到与「装饰」同级且位于「装饰」左侧，成为一个独立顶层 tab 分类。B1 `build-menu-core` 负责 `src/game/production-lines.ts`、`src/harbor/visitor-walk.ts`、`src/view/production-pages.ts`、`tests/view-pages-regressions.test.js`，B2–B4 分别负责 12 种语言包的 `src/locales/*/harbor.ts`，均为独立新上下文，已交还。
+- 顶层分页与卡片复用：`drawPlotChoices` 顶层 segmented 页签调整为 `['pending', 'lines', 'houseTab', 'decor']`（无待放置时为 `['lines', 'houseTab', 'decor']`）；`houseTab` 直接共用抽取的 `drawDecorationCards(kinds)` 展示 3 款房屋卡片与底部提示（无二级筛选行）；`decor` 保留 6 个子页签（`vegetationTab`、`roadsTab`、`leisureTab`、`sceneryTab`、`tourismTab`、`farmTab`），并对残留 `decorGroup` 做了 `groups.includes(...)` 回退兜底；从房屋放置预览返回时（`returnKind` 为房屋）自动落回 `houseTab`。
+- 数据、游客与多语言：`decorationGroups` 移除 `houseTab`、`decorationKinds` 保留 `...houseKinds`；`visitor-walk.ts` 改用 `isHouseKind(p.kind)` 排除房屋游览；12 种语言包的 `harbor.ts` 均补齐 `constructionHelp.{female,male,robot}.houseTab` 横幅提示并更新 `houseTab` 注释，UTF-8 无 BOM。已同步更新 `docs/ui/pages/estate.md`。
+- PM 已逐行核对全部 diff，最终执行 `npm run build` 通过（退出码 0，12 个语言包均正常产出，不包含类型检查与实机运行）。
+- 待验收：320px 竖屏与横屏下 3／4 个顶层页签排版、点击「房屋」与「装饰」切换及横幅文案、房屋摆放返回自动落回「房屋」页签、游客不游览房屋。未运行测试、类型检查或浏览器预览。
+
+## 2026-12-23 别墅三按钮悬停指针与家具摆放音效
+
+- [ ] 用户要求大地图别墅的三个操作按钮在鼠标移上去时显示点击指针，别墅家具摆放时的音效使用大地图摆放建筑的音效。T1 `villa-pointer` 负责 `src/harbor/interface.ts`，T2 `furniture-sound` 负责 `src/main.ts`，均为独立新上下文，已交还。
+- 别墅屋顶三按钮（`houseActions`：`edit` / `rename` / `enter`）：在 `src/harbor/interface.ts` 的大地图 `surface` 补充鼠标 `pointerover` / `pointermove` / `pointerout` 悬停追踪与 `syncCursor`，命中 `houseActions.hit(x, y)` 时切换为 `'pointer'`；按钮上点击未超过 6px 拖拽阈值时不闪成 `'grabbing'`，超过阈值或双指时切为 `'grabbing'`；点击动作、按 `Esc`、缩放或平移导致气泡关闭/移位时同步 `opts.renderer?.events` 光标，离开 `surface` 或挂起时清空悬停且不覆写上层控件光标。
+- 别墅家具摆放音效：在 `src/main.ts` 的 `feedback()` 将 `placeHouseFurniture` 并入 `placeBrick` / `placeDecoration` 的 `{ sound: 'success' }` 分支，确认新摆放或移动家具提交成功后播放同一木质轻敲音效（`audio.play('success')` → `knock()`）；校验失败、冲突或未改动取消编辑保持静默。
+- PM 已逐行核对两处 diff 与实际调用路径，最终执行 `npm run build` 通过（退出码 0，不包含类型检查与实机运行）。
+- 待验收：鼠标移入/移出大地图别墅三按钮、点击编辑/重命名/进入、拖拽与滚轮缩放时的指针切换，以及室内新摆/移动/取消/失败时的音效。未运行测试、类型检查或浏览器预览。
+
+## 2026-12-23 背景音乐改用音频文件的容量调查
+
+- [x] 仅估算背景音乐，排除环境音与操作音效。PM 核对 `src/main.ts` → `src/content/page-bgm.ts` → `src/platform/farm-audio.ts`。总式样第 9 节写大地图与另 18 页各自独立配乐，现行页面映射和 `docs/audio/page-bgm.md` 为 13 首，经营子页及设置共用经营曲。每首循环 60 秒，合计 780 秒。
+- 每曲保存一个循环、只发布一种编码时，平均总码率 64／96／128 kbps 对应音频数据 6.24／9.36／12.48 MB，未计封装或移除乐谱的差额。cache_scope 在独立上下文只读调查缓存规则。按现行构建规则，普通 `public/audio/` 哈希资源按需请求，Service Worker 跳过 Range 请求。未转码、构建或实测，未修改播放逻辑。
+
+## 2026-12-23 室内灯光改为主灯实时、其余烘焙
+
+- [ ] 用户指出灯具的光不随环境变化，进入室内或修改布局后应固定下来，并接受小灯光斑变柔、反光点减弱的代价，要求先优化一版，不在用户电脑上运行。A 负责 `room-lamps.ts`、`light-volume.ts`、`room-shadows.ts`、`materials.ts`、`robot-actor.ts`、`robot-motion.ts`，B 负责 `scene.ts`、`lamp-allocation.ts`、`src/platform/graphics.ts`，均为新上下文，已交还。
+- 每个房间一盏主灯实时计算，其余灯在灯有变化时烘焙进三维光照数据，灯数不设上限。高、中画质每个房间一格灯光阴影，太阳移动不再重画灯光阴影。玻璃、灯罩、家具水面、机器人粒子和摆放预览读取同一份数据，全屋 14 盏点光池与 3 个阴影槽已删除。本条取代下一条中的灯位上限、阴影槽与点光池做法。
+- PM 核对 `updateLampLights` → `allocateLamps` → `RoomLighting.setRoom`／`commit` → `frame` 的实际路径，以及 three 0.180.0 的着色器替换顺序、阴影视口和投影上传条件。`scene.ts` 在「RTX 3070高画质卡顿」会话的未提交改动上修改，其逐帧、预编译与阴影分离的改动保留。
+- 最终执行 `npm run build`，构建通过，不包含着色器编译与类型检查。
+- 待验收：D3D11 与手机上的着色器编译、三档画质、单个房间摆满灯、拖动灯具时的流畅度、预览与确认后受光、墙角与房间交界处的光、阴影边缘、反复进出别墅。未运行测试、类型检查或预览。
+
 ## 2026-12-23 室内灯位、换装修重编与首次摆放预编译
 
 - [ ] 用户确认修改四项：换地板、墙面或门时庭院重建并重编着色器，全屋的灯争抢同一批灯位，摆放预览亮而确认后不亮，盆栽材质首次显示时才编译。A `room_shader` 负责 `materials.ts`、`room-lamps.ts`，B `room_scene` 负责 `scene.ts`、`potted-light.ts`、`lamp-allocation.ts` 与 `tests/interior-lamps.test.js`，均为新上下文。PM 负责规约、性能文档与接入核对。

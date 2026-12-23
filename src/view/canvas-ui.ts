@@ -3,7 +3,7 @@ import data from '../content/game-data.json' with { type: 'json' };
 import { playGuideCandidates, playGuideTarget } from '../game/play-guides.ts';
 import { nearestEmptyPlot } from '../game/production-lines.ts';
 import { farmDecorKind } from '../game/harbor.ts';
-import { isHouseKind } from '../game/house-catalog.ts';
+import { defaultHouseRoofColor, isHouseKind, resolveHouseRoofColor, type HouseKind, type HouseRoofColorId } from '../game/house-catalog.ts';
 import { getHouseInterior, HOUSE_NAME_MAX_WEIGHT, houseNameWeight, normalizeHouseName, truncateByWeight } from '../game/house-interior.ts';
 import { isRoadside } from '../game/parking.ts';
 import { managerDailyAffinityCap, managerIds, managerStatus } from '../game/managers.ts';
@@ -58,6 +58,7 @@ import {
   renderWarehouse, renderCatalog, renderTasks, renderAchievements, renderSettings, renderSaveActions, renderFarmSale, renderManagement,
 } from './management-pages.ts';
 import type { HouseInteriorController } from './house-interior-ui.ts';
+import { drawHouseRoofColorSwatches, HOUSE_ROOF_COLOR_PANEL_HEIGHT, mountMapBottomPanel } from './house-roof-color-panel.ts';
 
 declare const __DEV_TEST_MODE__: boolean;
 
@@ -107,7 +108,7 @@ const techIconPaths = new Map(Object.entries(techArt).map(([key, id]) => [id, `u
 const uiIconKeys = new Set([...Object.keys(drawnIcons), ...techIconPaths.keys(), 'nav-menu', 'nav-workshop', 'nav-warehouse', 'nav-research',
   'harbor-test', 'harbor-build', 'harbor-lines', 'decoration-shell', 'needs-parking', 'inn-sign',
   'harbor-cancel', 'harbor-delete', 'harbor-retrieve', 'harbor-variety', 'harbor-rotate', 'harbor-confirm',
-  'harbor-house-edit', 'harbor-house-rename', 'harbor-house-enter',
+  'harbor-house-edit', 'harbor-house-roof-color', 'harbor-house-rename', 'harbor-house-enter',
   'house-exit', 'house-decorate', 'house-rotate-left', 'house-rotate-right',
   'house-wall-full', 'house-wall-half', 'house-wall-low', 'house-reset-view',
   'house-light-on', 'house-light-off', 'house-apply-all',
@@ -742,6 +743,15 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   let confirmEntry;
   let deferredOffline;
   let pendingHouseName: { house: any; cancellable: boolean } | undefined;
+  let houseRoofColorDraft: {
+    instanceId: number;
+    kind: HouseKind;
+    x: number;
+    z: number;
+    initialColor: HouseRoofColorId;
+    selectedColor: HouseRoofColorId;
+    submitting: boolean;
+  } | undefined;
   function reserveConfirmEntry() {
     confirmEntry = navigation?.write(routeSnapshot(), undefined, false, locals[current].scroll, captureContext());
   }
@@ -754,6 +764,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     stage: app.stage, panel, textNode, palette, markDirty,
     canInteract: () => !!world && !document.hidden && !openingBlocked() && !status?.busy && !waiting,
     onOpen() {
+      if (closeHouseRoofColor(false)) requestRender();
       coast = null;
       root.eventMode = 'none';
       reserveConfirmEntry();
@@ -774,6 +785,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     stage: app.stage, panel, textNode, palette, markDirty, canvas: app.canvas,
     canInteract: () => !!world && !document.hidden && !openingBlocked() && !status?.busy && !waiting,
     onOpen() {
+      if (closeHouseRoofColor(false)) requestRender();
       coast = null;
       root.eventMode = 'none';
       reserveConfirmEntry();
@@ -1890,6 +1902,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   function activateDialog(dialog) {
     if (dialog) {
       if (developmentToolsEnabled) closeEstateDevelopmentPanel();
+      closeHouseRoofColor(false);
       navigationMenu = undefined;
     }
     if (modal === dialog) return;
@@ -1909,7 +1922,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   // placement it returns to. Recheck the report ID after editing / line detail ends.
   function flushDeferredOffline() {
     if (!deferredOffline || centerModalActive() || confirmEntry || navigation?.returning || openingBlocked() ||
-        waiting || building || status?.busy || estateMap?.edit || activeHouse || houseRoutePending() ||
+        waiting || building || status?.busy || estateMap?.edit || houseRoofColorDraft || activeHouse || houseRoutePending() ||
         modal || pendingModal || navigationMenu) return;
     const { title, draw, options } = deferredOffline;
     deferredOffline = undefined;
@@ -1922,6 +1935,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       return;
     }
     if (navigation?.returning) return;
+    closeHouseRoofColor(false);
     coast = null;
     const info = typeof options === 'object'
       ? { title, draw, scroll: 0, ...options } : { title, draw, scroll: 0, center: options };
@@ -1956,7 +1970,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   function showGameUpdate({ accept, isAvailable, onDismiss }) {
     if (!openingScreen.complete || offlineOpening || harborOpening || !world || status?.busy || document.hidden || waiting || modal || pendingModal ||
         navigationMenu || navigation?.returning || building || pendingRender || drag || sliderDrag || treeGesture ||
-        centerModalActive() || deferredOffline || estateMap?.edit || activeHouse || houseRoutePending() ||
+        centerModalActive() || deferredOffline || estateMap?.edit || houseRoofColorDraft || activeHouse || houseRoutePending() ||
         pendingPlacement || mapActionAfterReturn || drawerMoving() ||
         onboardingShown() || intro || taskTalk || estateDevelopmentPanel?.isOpen || developmentPanelRequest ||
         pressedPointer !== null || !isAvailable()) return false;
@@ -2291,6 +2305,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
 
   function restoreContext(context) {
     if (!context || context.epoch !== navigationEpoch || !Object.hasOwn(pages, context.page)) return false;
+    closeHouseRoofColor(false);
     navigationMenu = undefined;
     const changedPage = current !== context.page;
     if (changedPage) resetManagerSpeech();
@@ -2411,6 +2426,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (!Object.hasOwn(pages, page) || navigation?.returning) return;
     pendingHouseRoute = undefined;
     houseOpeningTarget = undefined;
+    closeHouseRoofColor(false);
     closeHouse();
     // Only this navigation carries its starter task; history, reloads and other routes never do.
     pendingPageGuide = options.fromTask !== undefined && !intro ? { taskId: options.fromTask, page,
@@ -2555,6 +2571,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   function restoreRoute(initial = false) {
     if (!navigation) return;
     directLinkParentsPending = undefined;
+    closeHouseRoofColor(false);
     navigationMenu = undefined;
     if (developmentToolsEnabled) {
       settingsTitleClicks = 0;
@@ -5880,6 +5897,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
 
   function openEstateSite(id) {
     if (!Object.hasOwn(estateDestinations, id)) return;
+    closeHouseRoofColor(false);
     const page = estateDestinations[id];
     delete locals[page].id;
     delete locals[page].positionedSourceId;
@@ -5955,6 +5973,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const hadHouseRoute = houseRoutePending() || Boolean(activeHouse);
     pendingHouseRoute = undefined;
     houseOpeningTarget = undefined;
+    closeHouseRoofColor(false);
     if (activeHouse) closeHouse(true);
     const role = onDutyRole('tasks');
     const gender = dutyAppearance(role) ?? 'female';
@@ -6125,6 +6144,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       ? { text, emphasis: names, iconMark: wishIconMark, icons: Array.from({ length: marks }, (_, index) => wishes[index % wishes.length]) }
       : explanation ? { text } : { text, emphasis: [] };
     const houseRobot = Boolean(manager.houseChat && activeHouse);
+    if (!houseRobot) closeHouseRoofColor(false);
     taskTalk = { page: homePage, mapChat: true, houseRobot, wish: wishText ? { role, items: wishes } : undefined,
       session: createOnboardingSpeech({ role, gender, lines: [line] }) };
     if (activeHouse && role === 'robot') {
@@ -6805,7 +6825,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   function lessonScene() {
     if (!world || status?.busy || openingBlocked() || centerModalActive() || navigationMenu || modal || pendingModal ||
         activeHouse || houseRoutePending() || navigation?.returning || mapActionAfterReturn) return undefined;
-    if (current === homePage) return estateMap && !estateMap.edit && !pendingPlacement ? homePage : undefined;
+    if (current === homePage) return estateMap && !estateMap.edit && !houseRoofColorDraft && !pendingPlacement ? homePage : undefined;
     return current;
   }
 
@@ -7305,6 +7325,68 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     });
   }
 
+  function openHouseRoofColor(house) {
+    if (!world || status?.busy || !house || !isHouseKind(house.kind) ||
+        !Number.isSafeInteger(house.instanceId) || openingBlocked() || activeHouse ||
+        centerModalActive() || estateMap?.edit || modal || pendingModal || navigationMenu ||
+        houseRoofColorDraft?.submitting) return;
+    const interior = getHouseInterior(world, house.instanceId);
+    if (!interior) return;
+    const initialColor = resolveHouseRoofColor(house.kind, interior.roofColor);
+    houseRoofColorDraft = {
+      instanceId: house.instanceId,
+      kind: house.kind,
+      x: house.x,
+      z: house.z,
+      initialColor,
+      selectedColor: initialColor,
+      submitting: false,
+    };
+    estateMap?.setHouseRoofPreview(house.instanceId, initialColor);
+    estateMap?.revealHouseForBottomPanel(house.x, house.z, estateBottom() - HOUSE_ROOF_COLOR_PANEL_HEIGHT);
+    requestRender();
+  }
+
+  function closeHouseRoofColor(rerender = true) {
+    if (!houseRoofColorDraft) return false;
+    houseRoofColorDraft = undefined;
+    estateMap?.setHouseRoofPreview(null);
+    if (rerender) requestRender();
+    return true;
+  }
+
+  function selectHouseRoofColor(colorId: HouseRoofColorId) {
+    if (!houseRoofColorDraft || houseRoofColorDraft.submitting ||
+        houseRoofColorDraft.selectedColor === colorId) return;
+    houseRoofColorDraft.selectedColor = colorId;
+    estateMap?.setHouseRoofPreview(houseRoofColorDraft.instanceId, colorId);
+    requestRender();
+  }
+
+  async function confirmHouseRoofColor() {
+    const draft = houseRoofColorDraft;
+    if (!draft || draft.submitting) return;
+    if (draft.selectedColor === draft.initialColor) {
+      closeHouseRoofColor();
+      return;
+    }
+    draft.submitting = true;
+    redraw();
+    const ok = await action('setHouseRoofColor', draft.instanceId, draft.selectedColor);
+    if (houseRoofColorDraft !== draft) return;
+    if (ok === true) {
+      closeHouseRoofColor();
+      toast(t('house.roofColorSaved'));
+      return;
+    }
+    if (world && getHouseInterior(world, draft.instanceId)) {
+      draft.submitting = false;
+      redraw();
+    } else {
+      closeHouseRoofColor();
+    }
+  }
+
   function beginHarborReturn(map) {
     if (harborReturn || (!backgroundedInHouse && !map.needsRendererRestore)) return;
     backgroundedInHouse = false;
@@ -7423,7 +7505,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     let mountHouseInterior;
     try {
       ({ mountHouseInterior, releaseIdleHousePreviews } = await import('./house-interior-ui.ts'));
-    } catch {
+    } catch (error) {
+      console.error('[house-interior] load failed:', error);
       if (request === houseOpenRequest) {
         houseOpeningTarget = undefined;
         if (fromRoute && !activeHouse && !root.destroyed) {
@@ -7461,6 +7544,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       return;
     }
     if (developmentToolsEnabled) closeEstateDevelopmentPanel();
+    closeHouseRoofColor(false);
     if (activeHouse) closeHouse(true);
     houseOpeningTarget = undefined;
     pendingHouseRoute = undefined;
@@ -7549,12 +7633,12 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   function drawPlacementPanel(map, left, width) {
     const {kind,index,cost,pending,cover,decor,ghostSelection}=map.edit;
     const canChoose=decor&&farmDecorKind(kind);
-    const {buttonHeight,y}=placementPanelLayout(canChoose);
-    const pw=Math.min(512,width), px=Math.round(left+(width-pw)/2);
-    const surface=panel(root,px,y,pw,buttonHeight+38,palette.card,palette.border);
+    const {buttonHeight,y:panelTop}=placementPanelLayout(canChoose);
+    const panelHeight=buttonHeight+38;
     // The title, gaps and inactive controls must not select a plot behind the panel.
-    surface.eventMode='static';
-    surface.hitArea=new Rectangle(px,y,pw,buttonHeight+38);
+    const {px,py:y,pw}=mountMapBottomPanel({
+      root, panel, palette, left, width, bottom: panelTop + panelHeight, height: panelHeight,
+    });
     const name = decor ? t('harbor.' + kind) : placementName(kind);
     const details = [ghostSelection ? t('harbor.ghostLabel', { place: name }) : name];
     const activeLine = !decor && !ghostSelection && !pending;
@@ -7588,12 +7672,57 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     });
   }
 
+  function drawHouseRoofColorPanel(left, width) {
+    const draft = houseRoofColorDraft;
+    if (!draft) return;
+    const { px, py, pw, height } = mountMapBottomPanel({
+      root,
+      panel,
+      palette,
+      left,
+      width,
+      bottom: estateBottom(),
+      height: HOUSE_ROOF_COLOR_PANEL_HEIGHT,
+    });
+    const isDefault = draft.selectedColor === defaultHouseRoofColor[draft.kind];
+    const colorName = t('house.roofColors.' + draft.selectedColor);
+    const title = isDefault
+      ? `${t('house.roofColorTitle')} · ${colorName} · ${t('house.roofColorDefaultTag')}`
+      : `${t('house.roofColorTitle')} · ${colorName}`;
+    const label = textNode(root, title, px + 8, py, pw - 16, {
+      size: 16, weight: '750', wrap: false, align: 'center',
+    });
+    label.y = py + 16 - label.height / 2;
+    drawHouseRoofColorSwatches({
+      root,
+      px,
+      py,
+      pw,
+      kind: draft.kind,
+      selectedColor: draft.selectedColor,
+      submitting: draft.submitting,
+      palette,
+      isFocused: () => !waiting && controls.length === focusIndex,
+      bind: (hit, sx, sy, sw, sh, fn) => hitAt(hit, root, sx, sy, sw, sh, fn),
+      onSelect: selectHouseRoofColor,
+      colorLabel: (id) => t('house.roofColors.' + id),
+    });
+    const gap = 8;
+    const btnH = 43;
+    const btnY = py + height - btnH - 8;
+    const btnW = (pw - gap * 3) / 2;
+    buttonAt(root, px + gap, btnY, btnW, btnH, t('common.cancel'),
+      draft.submitting ? undefined : () => closeHouseRoofColor(), {});
+    buttonAt(root, px + gap * 2 + btnW, btnY, btnW, btnH, t('common.confirm'),
+      draft.submitting ? undefined : () => void confirmHouseRoofColor(), { tone: 'gold' });
+  }
+
   function estateArea(parent, geometry, researchReady, hasClaimableReturn) {
     const { width, height } = geometry;
     const managerGenders = estateManagerGenders(world);
     const warningIcon = assetUrl(imageAssetPath('needs-parking'));
     if (textures.has(warningIcon)) touchImage(warningIcon, 'icon');
-    for (const id of ['harbor-house-edit', 'harbor-house-rename', 'harbor-house-enter']) {
+    for (const id of ['harbor-house-edit', 'harbor-house-roof-color', 'harbor-house-rename', 'harbor-house-enter']) {
       const url = assetUrl(imageAssetPath(id));
       if (textures.has(url)) touchImage(url, 'icon');
     }
@@ -7636,6 +7765,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       retainedEstate.map = harborMountFn(body, {
         getWorld: () => world, action, toast, refresh: requestRender, clock: progressClock,
         resumeEdit, currentMap: () => estateMap, confirmGhost, confirmRetrieveHouse, openHouse,
+        openHouseRoofColor,
+        cancelHouseRoofColor: () => closeHouseRoofColor(true),
         onHouseCreated: (house) => openHouseNameDialog(house, { cancellable: false }),
         renameHouse: (house) => openHouseNameDialog(house, { cancellable: true }),
         placementBottom: kind => placementPanelLayout(farmDecorKind(kind)).y,
@@ -7713,6 +7844,13 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         weatherSession: estateWeatherSession,
       });
       retainedEstate.controls = controls.slice(firstControl);
+      if (houseRoofColorDraft) {
+        if (getHouseInterior(world, houseRoofColorDraft.instanceId)) {
+          retainedEstate.map.setHouseRoofPreview(houseRoofColorDraft.instanceId, houseRoofColorDraft.selectedColor);
+        } else {
+          houseRoofColorDraft = undefined;
+        }
+      }
     }
     const { body, map } = retainedEstate;
     const resuming = !estateMap;
@@ -7807,6 +7945,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
   async function openEstateDevelopmentPanel() {
     if (typeof __DEV_TEST_MODE__ !== 'undefined' && __DEV_TEST_MODE__) {
       if (!canUseEstateDevelopmentPanel() || developmentPanelRequest || estateDevelopmentPanel?.isOpen) return;
+      if (closeHouseRoofColor(false)) requestRender();
       const request = {};
       developmentPanelRequest = request;
       coast = null;
@@ -7894,6 +8033,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     const control = waiting ? undefined : hitAt(button, layer, left - 6, top - 6, size + 12, size + 12, () => {
       if (navigationMenu) { closeNavigationMenu(); return; }
       if (developmentToolsEnabled) closeEstateDevelopmentPanel();
+      closeHouseRoofColor(false);
       coast = null;
       navigationMenu = { buttonIndex, scroll: 0, focusIndex: 0 };
       focusIndex = -1;
@@ -8372,6 +8512,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       merchantCart: merchantCartWaiting(world),
       locale: getLocale(),
       managerGenders: estateManagerGenders(world),
+      roofColorOpen: Boolean(houseRoofColorDraft),
+      roofColorValid: houseRoofColorDraft ? Boolean(getHouseInterior(world, houseRoofColorDraft.instanceId)) : false,
     };
   }
 
@@ -8443,6 +8585,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       }
     }
     if (!hasWorld) {
+      closeHouseRoofColor(false);
       closeHouse(true);
       sharedHost?.hideCanvas();
     }
@@ -8532,7 +8675,12 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     // Keep the settings switch readable even when the drawer uses the full width.
     if (performanceLayer && current === '设置') root.addChild(performanceLayer);
     if (hasWorld && isHome && !activeHouse && estateMap) {
-      if (!estateMap.edit && !intro && !taskTalk && !lesson && !onboardingShown() && !modal && !pendingModal && !navigationMenu) {
+      if (houseRoofColorDraft && !getHouseInterior(world, houseRoofColorDraft.instanceId)) {
+        closeHouseRoofColor(false);
+      }
+      const roofColorOpen = Boolean(houseRoofColorDraft && !estateMap.edit && !intro && !taskTalk &&
+        !lesson && !onboardingShown() && !modal && !pendingModal && !navigationMenu);
+      if (!estateMap.edit && !roofColorOpen && !intro && !taskTalk && !lesson && !onboardingShown() && !modal && !pendingModal && !navigationMenu) {
         const bw = Math.min(132, w);
         // 「产线」 above 「建造」 (same size, tone and gap as the build button's to the bottom edge):
         // opens the farming line page as the field building does.
@@ -8542,6 +8690,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           { icon: 'harbor-build', leadingIconSize: 34, tone: 'gold', compactLabel: true, labelSize: 17, indicator: !!world.pendingLines?.length });
       }
       if (estateMap.edit && !modal && !pendingModal && !navigationMenu) drawPlacementPanel(estateMap, left, w);
+      else if (roofColorOpen) drawHouseRoofColorPanel(left, w);
     }
     if (hasWorld && !isHome && !activeHouse) {
       pageDrawer = createDrawer(pageDrawer, current, menu.y);
@@ -8796,6 +8945,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     }
     releasePerformanceHud();
     cancelHarborOpening(true);
+    closeHouseRoofColor(false);
     closeHouse(true);
     destroyEstateArea();
     resetHarborReturn();
@@ -8887,6 +9037,12 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     // Escape first closes an open drop-down list, nothing else.
     if (event.key === 'Escape' && !navigationMenu && closeSelectPopup()) { event.preventDefault(); return; }
     if (!navigationMenu && modal?.onKeyDown?.(event)) { event.preventDefault(); return; }
+    if (event.key === 'Escape' && !navigationMenu && !modal && !pendingModal && !estateMap?.edit &&
+        houseRoofColorDraft) {
+      event.preventDefault();
+      if (!houseRoofColorDraft.submitting) closeHouseRoofColor();
+      return;
+    }
     if (event.key === 'Escape') { event.preventDefault(); back(); return; }
     if (!controls.length) return;
     const activeFocus = navigationMenu?.focusIndex ?? focusIndex;
@@ -9251,6 +9407,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     if (developmentToolsEnabled) closeEstateDevelopmentPanel();
     deferredOffline = undefined;
     pendingHouseName = undefined;
+    closeHouseRoofColor(false);
     confirmEntry = undefined;
     centerConfirm.reset();
     centerInput.reset();
@@ -9435,7 +9592,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       if (deferredOffline && (!world || !deferredOffline.options.available(world))) deferredOffline = undefined;
       // A lost save or a failed settlement must expose the recovery controls, even
       // when the failing transaction was the confirmation's own submission.
-      if (!world || status?.retry) pendingHouseName = undefined;
+      if (!world || status?.retry) {
+        pendingHouseName = undefined;
+        closeHouseRoofColor(false);
+      }
       if (centerModalActive() && (!world || status?.retry)) {
         releaseConfirmEntry();
         centerConfirm.reset();

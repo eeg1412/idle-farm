@@ -7,8 +7,9 @@ import { achievementStatKeys, dailyTaskPool } from '../game/daily-task-pool.ts';
 import { decorationUnlocked } from '../game/crop-decorations.ts';
 import { countDecorations } from '../game/decoration-economy.ts';
 import {
-  defaultDoorId, doorById, floorById, furnitureById, houseLayouts, isHouseKind, layoutDoorKeys, wallById,
-  type HouseKind,
+  defaultDoorId, defaultHouseRoofColor, doorById, floorById, furnitureById, houseLayouts, isHouseKind,
+  isHouseRoofColorId, layoutDoorKeys, wallById,
+  type HouseKind, type HouseRoofColorId,
 } from '../game/house-catalog.ts';
 import {
   canPlaceFurniture, countPlacedFurniture, defaultHouseInterior, normalizeFurnitureLight, normalizeHouseName,
@@ -1008,9 +1009,20 @@ function houseInteriorRecords(world, decorations, furnitureSequence) {
       valid(checked !== null && checked === entry.name, `houseInteriors.${key}.name`);
       normalizedName = checked;
     }
+    let normalizedRoofColor: HouseRoofColorId | undefined;
+    if (Object.hasOwn(entry, 'roofColor') && entry.roofColor !== undefined) {
+      valid(
+        typeof entry.roofColor === 'string' &&
+        isHouseRoofColorId(entry.roofColor) &&
+        entry.roofColor !== defaultHouseRoofColor[kind],
+        `houseInteriors.${key}.roofColor`,
+      );
+      normalizedRoofColor = entry.roofColor;
+    }
     valid(Array.isArray(entry.furniture), `houseInteriors.${key}.furniture`);
     const interior: HouseInterior = {
       ...(normalizedName !== undefined && { name: normalizedName }),
+      ...(normalizedRoofColor !== undefined && { roofColor: normalizedRoofColor }),
       rooms,
       doors,
       furniture: [],

@@ -1,6 +1,7 @@
 import { Group, type Vector3 } from 'three'
 import crops from '../content/harbor-crops.json' with { type: 'json' }
 import { cropDecorations } from '../game/crop-decorations.ts'
+import type { HouseRoofColorId } from '../game/house-catalog.ts'
 import { decorationGroups, farmDecorKind } from '../game/production-lines.ts'
 import { Kit, release } from './bricks'
 import { cropBuilder } from './crops/catalog'
@@ -222,7 +223,7 @@ export function pathConnections(items:Ornament[], covered:Set<string>) {
   }
 }
 
-export type DecorationChoice = { variety?: string, stage?: number }
+export type DecorationChoice = { variety?: string, stage?: number, roofColor?: HouseRoofColorId }
 
 export function decorationModel(kind: string, joins = 0, choice: DecorationChoice = {}, view: LampView = 'map'): {
   root: Group, dispose: () => void, animate?: (seconds: number) => void, setDoorOpen?: (fraction: number) => void
@@ -231,9 +232,9 @@ export function decorationModel(kind: string, joins = 0, choice: DecorationChoic
   if (farmDecorKind(kind)) return farmDecoration(kind, choice, view)
   if (kind === 'parking') return parkingLot(view)
   if (kind === 'tavern') return tavern(view)
-  if (kind === 'villa') return villa(view)
-  if (kind === 'villaLuxury') return villaLuxury(view)
-  if (kind === 'villaPalace') return villaPalace(view)
+  if (kind === 'villa') return villa(view, choice.roofColor)
+  if (kind === 'villaLuxury') return villaLuxury(view, choice.roofColor)
+  if (kind === 'villaPalace') return villaPalace(view, choice.roofColor)
   const k = new Kit()
   for (const [i,[dx,dz]] of [[0,1],[1,0],[0,-1],[-1,0]].entries()) {
     if (!(joins & (1<<i))) continue

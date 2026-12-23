@@ -249,7 +249,10 @@ export function* buildCoast(lamp:StreetLight) {
   }
   // A portal slope fits within the same view margin as a street block.
   // Only build its plates when the view approaches that tunnel.
-  const chunk=(x:number,z:number,build:()=>T.Group)=>({x,z,build,block:null as T.Group|null,last:0})
+  // Built blocks stay for the session and are only hidden out of view. Each
+  // holds at most about a thousand instances of 76 bytes (matrix and colour),
+  // so all of them together need only a few megabytes.
+  const chunk=(x:number,z:number,build:()=>T.Group)=>({x,z,build,block:null as T.Group|null})
   const chunks=sections.map(({x,z},i)=>chunk(x,z,()=>createBlock(x,z,i)))
   for(const site of tunnelSites){
     const {x,z,dx,dz}=site
@@ -280,27 +283,37 @@ export function* buildCoast(lamp:StreetLight) {
     }
     entries=next
   }
-  let epoch=0
-  return {root,plant:woods.plant,parking,update(cx:number,cz:number,radius:number,scale:number,a:number,w:number,h:number,elev:number){
+  let viewX=0,viewZ=0
+  // Build the missing block nearest the last view, then one tree model per
+  // call. A block stays hidden until update() brings it into view, so the
+  // picture never depends on how far this has run. Returns false when done.
+  function prewarm():boolean{
+    let nearest:typeof chunks[number]|undefined,best=Infinity
+    for(const d of chunks){
+      if(d.block)continue
+      const distance=Math.hypot(d.x-viewX,d.z-viewZ)
+      if(distance<best){nearest=d;best=distance}
+    }
+    if(!nearest)return woods.prewarm()
+    const block=nearest.build()
+    block.visible=false
+    nearest.block=block
+    root.add(block)
+    return true
+  }
+  return {root,plant:woods.plant,parking,prewarm,update(cx:number,cz:number,radius:number,scale:number,a:number,w:number,h:number,elev:number){
     const cs=Math.cos(a),sn=Math.sin(a),up=Math.sin(elev)
-    epoch++
+    viewX=cx;viewZ=cz
     for(const d of chunks){
       const dx=d.x-cx,dz=d.z-cz
       const on=Math.abs(dx*cs-dz*sn)<w/2+44&&Math.abs((dx*sn+dz*cs)*up)<h/2+32
       if(on){
-        d.last=epoch
         if(!d.block){
           d.block=d.build()
           root.add(d.block)
         }
         d.block.visible=true
-      }else if(d.block){
-        d.block.visible=false
-        if(epoch-d.last>18){
-          release(d.block)
-          d.block=null
-        }
-      }
+      }else if(d.block)d.block.visible=false
     }
     return woods.update(cx,cz,radius,scale,a,w,h,elev)
   }}

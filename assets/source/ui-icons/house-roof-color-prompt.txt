@@ -1,0 +1,19 @@
+Generator: Nano Banana (image-generator), single icon normalized to 2x2 grid (1024x1024)
+Style references: assets/source/ui-icons/raw/house-map-actions.png, public/ui-icons/harbor-house-edit.webp, public/ui-icons/harbor-house-rename.webp, public/ui-icons/harbor-house-enter.webp
+Art style: warm dark brown closed outer outline (#3B1E08), crisp cel-shaded bevel highlights, playful farm-game glossy 3/4 icon volume, no text, no drop shadow outside silhouette.
+Export command: node scripts/export-harbor-icons.mjs house-roof-color (also included in group: node scripts/export-harbor-icons.mjs house)
+
+== Sheet: assets/source/ui-icons/raw/house-roof-color.png ==
+Original generation file: C:\Users\eeg14\.gemini\antigravity\brain\5ea51c59-d8b7-43b0-8d74-e09d9f5b2561\house_roof_color_icon_1798009948097.jpg (1024x1024 RGB JPEG, solid white background, 379,855 bytes, sha256=232fa35cd9ec83c8f22eb8401ce84d094f916310ac0a7f0b1eb0bf7b9de7633d)
+Post-processing (scratch script: normalize-roof-color-icon.mjs):
+- 4-connected BFS flood-fill from all four outer borders for near-white low-chroma background pixels (r>235 && g>235 && b>235 && max-min<20); removed 787,709 background pixels cleanly including the open underside of the left gable, stopping at the closed dark brown outer outline without leaking into any interior region.
+- Enclosed interior background holes: 0 (verified by connected-component scan and 2x visual inspection of the paint roller wire bracket region; all interior near-white clusters are silver specular highlights on the roller bracket and glossy blue paint highlights, kept 100% opaque).
+- 2-ring anti-aliased white-matte un-premultiplication (8-connected distance field, ring1=3,366px, ring2=3,358px) against local dark-weighted deep interior foreground color (radius 3 for dist>=3, fallback radius 2 for dist>=2), least-squares alpha projection onto [white, fg], smoothstep fringe stabilization (0.20..0.78), alpha<=8 cleared to 0 (0 pixels fell below threshold after strict BFS), eliminating white halo on dark, cream bubble, and gold backgrounds.
+- alpha>16 bbox trim and uniform Lanczos3 scaling into 84% safe zone (max side 430px within top-left 512x512 cell, >=41px transparent margin on all sides); top-right, bottom-left, and bottom-right quadrants kept completely transparent (alpha=0):
+  - Top-left: raw bbox [103, 213, 920, 810] (818x598) -> 430x314 at offset (41, 99), scale 0.5257, min margin 41px.
+
+Grid mapping (2x2):
+- Top-left (index 0) -> harbor-house-roof-color: pitched 3/4 tiled roof transitioning from terracotta red tiles on the left to painted blue tiles on the right, with a wooden-handled paint roller actively brushing wet blue paint across the roof slope (recolor house roof action from map bubble).
+- Top-right (index 1) -> null (transparent, not exported).
+- Bottom-left (index 2) -> null (transparent, not exported).
+- Bottom-right (index 3) -> null (transparent, not exported).

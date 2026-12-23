@@ -1,26 +1,23 @@
 import * as T from 'three'
 import {
+  attachRoomLamps,
   buildHouseGrounds,
   buildHouseShell,
   cellSize,
   cellToWorld,
   createHouseMaterials,
   createInteriorBrickMaterial,
-  createInteriorLampUniforms,
-  INTERIOR_LAMP_POOL_SIZE,
-  INTERIOR_SPOT_SHADOW_POOL_SIZE,
   worldToCell,
   type ExteriorWallSide,
   type HouseGrounds,
   type HouseMaterials,
   type HouseShell,
-  type InteriorLampUniforms,
   type WallMode,
 } from './materials'
 import { allocateLamps, type RankedLamp } from './lamp-allocation.ts'
-import { ROOM_LAMP_CAPACITY, roomLightBounds, type RoomLightBounds } from './room-lamps'
-import { brickPlastic, detailLevel, Kit, release } from '../bricks'
-import { furnitureModel } from './furniture'
+import { RoomLighting, type RoomLampLight } from './room-lamps'
+import { detailLevel, Kit, release } from '../bricks'
+import { furnitureModel, lampShadeMaterial } from './furniture'
 import {
   defaultDoorId,
   defaultFloorId,
@@ -138,7 +135,6 @@ type LampCandidate = RankedLamp & {
   decay: number
 }
 
-const LAMP_POOL_SIZE = INTERIOR_LAMP_POOL_SIZE
 const CEILING_LAMP_DECAY = 1.05
 const ACCENT_LAMP_DECAY = 1.35
 const EXTERIOR_WALL_SIDES: readonly ExteriorWallSide[] = ['north', 'south', 'east', 'west']
@@ -219,8 +215,26 @@ function ceilingBounce(lamp: LampCandidate): number {
   return clamp(lamp.baseIntensity * 0.032 * factor, 0.06, 1.25)
 }
 
-function ghostClone<M extends T.Material>(source: M): M {
+// Material.clone() leaves out the shader hooks.
+function cloneWithHooks<M extends T.Material>(source: M): M {
   const cloned = source.clone()
+  cloned.onBeforeCompile = source.onBeforeCompile
+  cloned.customProgramCacheKey = () => source.customProgramCacheKey()
+  return cloned
+}
+
+// The water of the shared brick kit. The whole game uses this material, so never change it.
+function kitWaterMaterial(): T.MeshStandardMaterial {
+  const kit = new Kit()
+  kit.water.box(0, 0, 0, 1, 1, 1, 0xffffff)
+  const part = kit.build(false)
+  const { material } = part.children[0] as T.InstancedMesh
+  release(part)
+  return material as T.MeshStandardMaterial
+}
+
+function ghostClone<M extends T.Material>(source: M): M {
+  const cloned = cloneWithHooks(source)
   cloned.transparent = true
   cloned.opacity = Math.min(source.opacity ?? 1, 0.76)
   cloned.depthWrite = true
@@ -985,16 +999,15 @@ export class HouseInteriorScene {
   private readonly hemiLight = new T.HemisphereLight(0xf6fbff, 0xa9b7de, 1.15)
   private readonly atmosphere = new Atmosphere()
   private readonly windowLights: WindowLightSlot[] = []
-  private readonly lampPool: T.PointLight[] = []
-  private readonly spotShadowPool: T.SpotLight[] = []
-  private readonly spotSlotSignatures: string[] = []
-  private readonly lampUniforms: InteriorLampUniforms
-  private readonly roomBounds: RoomLightBounds[]
+  private readonly lighting: RoomLighting
   private readonly houseMaterials: HouseMaterials
   private readonly interiorFurnitureMat: T.MeshStandardMaterial
   private readonly plantMaterials: ReturnType<typeof pottedLight>
-  // Never drawn. Keeps the placement ghost program alive between previews.
-  private readonly ghostMaterial = ghostClone(brickPlastic())
+  // Copies of shared kit materials that read the room lamps. Owned by the scene, not by a model.
+  private readonly roomLitCopies = new Map<T.Material, T.MeshStandardMaterial>()
+  // Never drawn. They keep the ghost and lamp shade programs alive while no such object exists.
+  private readonly ghostMaterials: T.MeshStandardMaterial[]
+  private readonly shadeMaterial = lampShadeMaterial()
   private totalActiveLampCount = 0
   private probe: T.WebGLRenderTarget | null = null
 
@@ -1081,7 +1094,9 @@ export class HouseInteriorScene {
   private prepared = false
   private disposed = false
   private dirty = true
-  private shadowDirty = true
+  // Shadow maps to redraw. Assign shadowDirty instead when the casters change.
+  private sunShadowDirty = true
+  private lampShadowDirty = true
   private lastFrameNow = 0
   private nextFrameAt = 0
   private lastDaySampleAt = -Infinity
@@ -1173,41 +1188,26 @@ export class HouseInteriorScene {
     this.sunLight.target.position.set(0, 0, 0)
     this.rimLight.position.set(24, 25, -36)
 
-    this.lampUniforms = createInteriorLampUniforms(this.layout)
-    this.roomBounds = this.layout.rooms.map((_, i) => roomLightBounds(this.layout, i))
-    this.houseMaterials = createHouseMaterials(this.layout, this.lampUniforms)
+    this.lighting = new RoomLighting(this.layout)
+    this.houseMaterials = createHouseMaterials(this.layout, this.lighting)
     this.interiorFurnitureMat = createInteriorBrickMaterial(
       this.layout.width,
       this.layout.depth,
       0.26,
-      this.lampUniforms,
+      this.lighting,
     )
     this.plantMaterials = pottedLight(this.interiorFurnitureMat)
+    this.ghostMaterials = [this.interiorFurnitureMat, ...this.plantMaterials.all()].map(ghostClone)
+    attachRoomLamps(this.shadeMaterial, this.lighting)
 
     // Keep sunLight first (directionalLights[0]) and rimLight second (directionalLights[1]).
     this.scene.add(this.sunLight, this.sunLight.target, this.rimLight, this.hemiLight)
 
-    // Pre-allocate fixed real-time directional SpotLight shadow pool (zero runtime shader recompile).
-    for (let i = 0; i < INTERIOR_SPOT_SHADOW_POOL_SIZE; i++) {
-      const spot = new T.SpotLight(0xfff2d6, 0, 14, Math.PI * 0.48, 0.25, CEILING_LAMP_DECAY)
-      spot.name = `interior-spot-shadow-${i}`
-      spot.visible = true
-      spot.castShadow = true
-      spot.shadow.autoUpdate = false
-      spot.shadow.needsUpdate = false
-      spot.shadow.camera.near = 0.35
-      spot.shadow.camera.far = 14
-      spot.shadow.bias = -0.0006
-      spot.shadow.normalBias = 0.045
-      spot.shadow.radius = 2.0
-      this.spotShadowPool.push(spot)
-      this.spotSlotSignatures.push('')
-      this.scene.add(spot, spot.target)
-    }
+    // Always in the scene: adding or removing a light recompiles every shader.
+    this.scene.add(this.lighting.light, this.lighting.light.target)
     this.applyShadowResolution()
 
     // Pre-allocate 4 fixed exterior-wall window natural bounce lights (zero runtime shader recompile).
-    // They must enter the scene before the lamp pool: the room material reads the first four point lights only.
     const winDist = Math.min(this.layout.width, this.layout.depth) * 1.35 + 4
     const W = this.layout.width
     const D = this.layout.depth
@@ -1249,15 +1249,6 @@ export class HouseInteriorScene {
         totalSpan,
         hasWindows: totalSpan > 0,
       })
-    }
-
-    // Pre-allocate fixed PBR PointLight pool (zero runtime shader recompile). It lights objects without
-    // the room material: glass, lamp shades, water and placement ghosts.
-    for (let i = 0; i < LAMP_POOL_SIZE; i++) {
-      const pt = new T.PointLight(0xfff2d6, 0, 10, ACCENT_LAMP_DECAY)
-      pt.name = `interior-lamp-pool-${i}`
-      this.lampPool.push(pt)
-      this.scene.add(pt)
     }
 
     this.unsubscribeGraphics = onGraphicsChange(() => {
@@ -1389,16 +1380,24 @@ export class HouseInteriorScene {
         layout: this.layout,
         interior: this.interior,
         gender: this.robotGender,
-        lampUniforms: this.lampUniforms,
+        lighting: this.lighting,
         seed: this.robotSeed,
       })
       this.scene.add(this.robot.root)
-      if (this.layoutEditMode) {
-        this.robot.setLayoutHidden(true, this.interior)
-      } else if (this.editPreview) {
-        this.robot.syncInterior(this.interior, this.editPreview)
-      }
     }
+    // The scene now holds every object that can show up later, such as rain, rainwear and robot
+    // particles. Link their programs while the loading screen still covers the house.
+    if (this.probe) this.compilePrograms()
+    else this.refreshEnvironment()
+    await this.programsReady()
+    if (this.disposed) return
+
+    if (this.layoutEditMode) {
+      this.robot.setLayoutHidden(true, this.interior)
+    } else if (this.editPreview) {
+      this.robot.syncInterior(this.interior, this.editPreview)
+    }
+    // The renderer may have been replaced during the wait.
     if (!this.probe) this.refreshEnvironment()
     this.applyCutaway()
     this.rebuildSurfaceHighlight()
@@ -1623,6 +1622,7 @@ export class HouseInteriorScene {
     this._lightsOn = next
     this.updateLampLights()
     this.dirty = true
+    this.shadowDirty = true
   }
 
   toggleLights(): boolean {
@@ -1632,6 +1632,7 @@ export class HouseInteriorScene {
 
   setEditPreview(preview: InteriorEditPreview | null): void {
     if (this.disposed) return
+    const hiddenUid = this.editPreview?.moveUid ?? null
     this.editPreview = preview
       ? {
           furnitureId: preview.furnitureId,
@@ -1656,7 +1657,9 @@ export class HouseInteriorScene {
       this.robot?.syncInterior(this.interior, this.editPreview)
     }
     this.dirty = true
-    this.shadowDirty = true
+    // The ghost, its pad and the ceiling lamps cast no shadow. Only hiding or restoring the moved
+    // piece changes the casters. updateLampLights() marks the lamp shadows when a main lamp changes.
+    if ((this.editPreview?.moveUid ?? null) !== hiddenUid) this.shadowDirty = true
   }
 
   setSurfaceDraft(draft: InteriorSurfaceDraft | null): void {
@@ -2021,7 +2024,7 @@ export class HouseInteriorScene {
       this.rain = clampedRain
     }
 
-    // Update lighting, window tint, lamps, outdoor rain, fireflies & autonomous robot
+    // Update lighting, window tint, outdoor rain, fireflies & autonomous robot
     const timeSec = now / 1000
     this.updateLighting(day)
     this.updateRain(dt)
@@ -2066,21 +2069,15 @@ export class HouseInteriorScene {
     r.shadowMap.enabled = true
     r.shadowMap.type = this.graphics.shadowFilter === 'basic' ? T.BasicShadowMap : T.PCFShadowMap
     r.shadowMap.autoUpdate = false
-    const needsAnyShadowMap =
-      !this.sunLight.shadow.map || this.spotShadowPool.some((spot) => !spot.shadow.map)
-    const updatingShadows = this.shadowDirty || needsAnyShadowMap
-    if (updatingShadows) {
-      this.sunLight.shadow.needsUpdate = this.sunActive || !this.sunLight.shadow.map
-      const activeSpots = clamp(this.graphics.interiorShadowLamps, 0, INTERIOR_SPOT_SHADOW_POOL_SIZE)
-      for (let s = 0; s < this.spotShadowPool.length; s++) {
-        const spot = this.spotShadowPool[s]
-        spot.shadow.needsUpdate = (s < activeSpots && spot.intensity > 0) || !spot.shadow.map
-      }
-      r.shadowMap.needsUpdate = true
-    } else {
-      r.shadowMap.needsUpdate = false
-    }
-    this.shadowDirty = false
+    // A light that is off keeps its mark until it shines again.
+    const sunShadow = this.sunLight.shadow
+    sunShadow.needsUpdate = !sunShadow.map || (this.sunShadowDirty && this.sunActive)
+    if (sunShadow.needsUpdate) this.sunShadowDirty = false
+    const lampShadow = this.lighting.light.shadow
+    lampShadow.needsUpdate = !lampShadow.map || (this.lampShadowDirty && this.lighting.hasShadows)
+    if (lampShadow.needsUpdate) this.lampShadowDirty = !this.lighting.hasShadows
+    const updatingShadows = sunShadow.needsUpdate || lampShadow.needsUpdate
+    r.shadowMap.needsUpdate = updatingShadows
 
     captureSunResponse.value = false
     liveSunRain.value = this.graphics.rainShadowFilter === 'off' ? 0 : this.rain
@@ -2097,7 +2094,7 @@ export class HouseInteriorScene {
 
   releaseBackgroundResources(): void {
     if (this.disposed || this.contextLost || this.host?.contextLost || this.renderer.getContext().isContextLost()) return
-    if (!this.sunLight.shadow.map && !this.spotShadowPool.some(spot => spot.shadow.map)) return
+    if (!this.sunLight.shadow.map && !this.lighting.light.shadow.map) return
     this.disposeShadowMaps()
     this.shadowDirty = true
     this.dirty = true
@@ -2187,9 +2184,11 @@ export class HouseInteriorScene {
     this.fireflyMat = null
 
     this.plantMaterials.dispose()
-    this.ghostMaterial.dispose()
+    for (const material of this.ghostMaterials) material.dispose()
+    for (const material of this.roomLitCopies.values()) material.dispose()
+    this.roomLitCopies.clear()
+    this.shadeMaterial.dispose()
     this.interiorFurnitureMat.dispose()
-    this.lampUniforms.table.dispose()
     this.atmosphere.dispose()
 
     if (this.probe) {
@@ -2198,10 +2197,21 @@ export class HouseInteriorScene {
     }
     this.scene.environment = null
     this.disposeShadowMaps()
+    this.lighting.dispose()
     this.scene.clear()
   }
 
   // ── Internal helpers ────────────────────────────────────────────────────────
+
+  // All shadow maps at once.
+  private get shadowDirty(): boolean {
+    return this.sunShadowDirty || this.lampShadowDirty
+  }
+
+  private set shadowDirty(dirty: boolean) {
+    this.sunShadowDirty = dirty
+    this.lampShadowDirty = dirty
+  }
 
   private defaultViewQuarter(): 0 | 1 | 2 | 3 {
     return ((((4 - this.houseTurn) % 4) + 4) % 4) as 0 | 1 | 2 | 3
@@ -2223,21 +2233,34 @@ export class HouseInteriorScene {
     if (this.contextLost || this.renderer.getContext().isContextLost()) return
     this.probe = skylight(this.renderer)
     this.scene.environment = this.probe.texture
-    this.compileFurniture()
+    this.compilePrograms()
   }
 
-  // Start compiling the furniture body, ghost and potted plant shaders before any such piece is placed.
+  // Start compiling the furniture body, potted plant, ghost, lamp shade and water shaders before any
+  // such piece is placed, then those of everything in the scene, hidden objects included.
   // The program key covers the lights, environment and renderer state, so match frame() exactly.
-  private compileFurniture(): void {
+  private compilePrograms(): void {
+    if (this.contextLost || this.renderer.getContext().isContextLost()) return
     const r = this.renderer
     const proxies = new T.Group()
     const kit = new Kit()
     kit.box(0, 0, 0, 1, 1, 1, 0xffffff)
-    for (const material of [this.interiorFurnitureMat, this.ghostMaterial, ...this.plantMaterials.all()]) {
+    const materials = [
+      this.interiorFurnitureMat,
+      ...this.plantMaterials.all(),
+      ...this.ghostMaterials,
+      this.shadeMaterial,
+      // Its ghost is transparent as well and shares the program.
+      this.roomLitCopy(kitWaterMaterial()),
+    ]
+    for (const material of materials) {
       const part = kit.build(false)
       for (const mesh of part.children) (mesh as T.InstancedMesh).material = material
       proxies.add(part)
     }
+    // Robot particles are single meshes. A gender change disposes all their materials at once, so let
+    // the wall surface, which has the same shader, hold the program without instancing.
+    proxies.add(new T.Mesh(this.contactShadowGeo, this.houseMaterials.surface))
 
     const target = r.getRenderTarget()
     const cubeFace = r.getActiveCubeFace()
@@ -2252,6 +2275,8 @@ export class HouseInteriorScene {
     r.shadowMap.type = graphicsProfile().shadowFilter === 'basic' ? T.BasicShadowMap : T.PCFShadowMap
     try {
       r.compile(proxies, this.camera, this.scene)
+      r.compile(this.scene, this.camera)
+      this.atmosphere.prepare(r)
     } finally {
       r.shadowMap.enabled = enabled
       r.shadowMap.type = type
@@ -2287,12 +2312,7 @@ export class HouseInteriorScene {
       this.sunLight.shadow.map.dispose()
       this.sunLight.shadow.map = null
     }
-    for (const spot of this.spotShadowPool) {
-      if (spot.shadow.map) {
-        spot.shadow.map.dispose()
-        spot.shadow.map = null
-      }
-    }
+    this.lighting.releaseShadowMap()
   }
 
   private applyShadowResolution(): void {
@@ -2303,20 +2323,11 @@ export class HouseInteriorScene {
       sh.map?.dispose()
       sh.map = null
       sh.mapSize.set(res, res)
-      this.shadowDirty = true
+      this.sunShadowDirty = true
     }
-    const activeSpots = clamp(this.graphics.interiorShadowLamps, 0, INTERIOR_SPOT_SHADOW_POOL_SIZE)
-    const activeSpotRes = Math.min(this.graphics.interiorLampShadowSize, maxTex)
-    for (let s = 0; s < this.spotShadowPool.length; s++) {
-      const spotSh = this.spotShadowPool[s].shadow
-      const targetRes = s < activeSpots ? activeSpotRes : 64
-      if (spotSh.mapSize.x !== targetRes || spotSh.mapSize.y !== targetRes) {
-        spotSh.map?.dispose()
-        spotSh.map = null
-        spotSh.mapSize.set(targetRes, targetRes)
-        this.shadowDirty = true
-      }
-    }
+    // The atlas can grow to 3 by 3 tiles.
+    const tile = Math.min(this.graphics.interiorLampShadowSize, Math.floor(maxTex / 3))
+    if (this.lighting.setShadowTileSize(tile)) this.lampShadowDirty = true
   }
 
   private applyDetailLevel(): void {
@@ -2364,16 +2375,12 @@ export class HouseInteriorScene {
     }
     if (
       next.shadowSize !== before.shadowSize ||
-      next.interiorShadowLamps !== before.interiorShadowLamps ||
       next.interiorLampShadowSize !== before.interiorLampShadowSize
     ) {
       this.applyShadowResolution()
       changed = true
     }
-    if (
-      next.interiorShadowLamps !== before.interiorShadowLamps ||
-      next.interiorMaxLamps !== before.interiorMaxLamps
-    ) {
+    if (next.interiorLampShadows !== before.interiorLampShadows) {
       this.updateLampLights()
       changed = true
     }
@@ -2455,7 +2462,7 @@ export class HouseInteriorScene {
     }
     // The courtyard does not depend on the decoration. Build it once.
     if (!this.grounds) {
-      this.grounds = buildHouseGrounds(this.layout, this.houseMaterials, this.lampUniforms)
+      this.grounds = buildHouseGrounds(this.layout, this.houseMaterials)
       this.grounds.setGardenNight(this.night)
       this.scene.add(this.grounds.root)
     }
@@ -2537,6 +2544,28 @@ export class HouseInteriorScene {
     }
   }
 
+  private roomLitCopy(source: T.MeshStandardMaterial): T.MeshStandardMaterial {
+    let copy = this.roomLitCopies.get(source)
+    if (!copy) {
+      copy = cloneWithHooks(source)
+      attachRoomLamps(copy, this.lighting)
+      this.roomLitCopies.set(source, copy)
+    }
+    return copy
+  }
+
+  // Give a new model the materials that read the room lamps. Call before it is first compiled.
+  private dressFurniture(model: FurnitureInstance, id: string): void {
+    const shade = model.lampMesh?.material as T.MeshStandardMaterial | undefined
+    if (shade) attachRoomLamps(shade, this.lighting)
+    const body = this.plantMaterials.forId(id)
+    model.root.traverse((node) => {
+      if (!(node instanceof T.InstancedMesh) || node.material === shade) return
+      const source = node.material as T.MeshStandardMaterial
+      node.material = node.userData.water || source.vertexColors ? this.roomLitCopy(source) : body
+    })
+  }
+
   private mountPlacedFurniture(placed: PlacedFurniture): void {
     if (!Object.hasOwn(furnitureById, placed.id)) return
     const def = furnitureById[placed.id]
@@ -2546,22 +2575,13 @@ export class HouseInteriorScene {
       lampOn: this._lightsOn && factor > 0,
       lampColor: def.light?.color,
     })
-    const lampMat = model.lampMesh?.material
-    const bodyMaterial = this.plantMaterials.forId(placed.id)
-    const isCeiling = def.layer === 'ceiling'
-    model.root.traverse((node) => {
-      if (!(node instanceof T.InstancedMesh)) return
-      if (isCeiling) {
+    this.dressFurniture(model, placed.id)
+    if (def.layer === 'ceiling') {
+      model.root.traverse((node) => {
+        if (!(node instanceof T.InstancedMesh)) return
         node.castShadow = false
         node.receiveShadow = true
-      }
-      if (node === model.lampMesh || (lampMat && node.material === lampMat)) return
-      if (node.userData?.water) return
-      if (node.material instanceof T.MeshStandardMaterial && node.material.vertexColors) return
-      node.material = bodyMaterial
-    })
-    if (isCeiling && model.lampMesh) {
-      model.lampMesh.castShadow = false
+      })
     }
 
     let contactShadow: T.Mesh | undefined
@@ -2640,7 +2660,6 @@ export class HouseInteriorScene {
         entry.contactShadow.visible = model.root.visible
       }
     }
-    this.updateLampLights()
   }
 
   private applyEntryLightAppearance(entry: PlacedEntry): void {
@@ -2673,7 +2692,7 @@ export class HouseInteriorScene {
         this.lastSunDir.copy(this.sunVec)
         this.sunLight.position.copy(this.sunVec).multiplyScalar(56)
         this.sunLight.target.position.set(0, 0, 0)
-        this.shadowDirty = true
+        this.sunShadowDirty = true
       }
     }
     this.sunActive = sunActive
@@ -2706,9 +2725,8 @@ export class HouseInteriorScene {
       1,
     )
 
-    // Exterior window bounce daylight/moonlight & user-placed PBR lamp pool
+    // Exterior window bounce daylight/moonlight. The lamps do not depend on the clock or weather.
     this.updateWindowLights(day, sunlit, twilightGlow)
-    this.updateLampLights()
 
     // Soften contact shadow in dark unlit rooms at night; keep crisp ~0.34 in daylight or lit rooms.
     const contactFactor = this.totalActiveLampCount > 0 ? 1 : (1 - n) * (1 - 0.18 * r)
@@ -2816,6 +2834,7 @@ export class HouseInteriorScene {
     }
   }
 
+  // Call after any change to the placed furniture, preview, light switch or lamp shadow setting.
   private updateLampLights(): void {
     const candidates: LampCandidate[] = []
     const movingUid = this.editPreview?.moveUid ?? null
@@ -2899,88 +2918,40 @@ export class HouseInteriorScene {
     }
 
     this.totalActiveLampCount = candidates.length
-    const { spots, rooms, pool } = allocateLamps(candidates, {
+    const rooms = allocateLamps(candidates, {
       roomCount: this.layout.rooms.length,
-      shadowSlots: clamp(this.graphics.interiorShadowLamps, 0, INTERIOR_SPOT_SHADOW_POOL_SIZE),
-      roomCapacity: clamp(this.graphics.interiorMaxLamps, 0, ROOM_LAMP_CAPACITY),
-      poolSize: LAMP_POOL_SIZE,
+      shadows: this.graphics.interiorLampShadows,
     })
-
-    for (let s = 0; s < INTERIOR_SPOT_SHADOW_POOL_SIZE; s++) {
-      const spot = this.spotShadowPool[s]
-      const spotBounds = this.lampUniforms.uSpotRoomBounds.value[s]
-      if (s < spots.length) {
-        const c = spots[s]
-        const { minX, minZ, maxX, maxZ } = this.roomBounds[c.roomIndex]
-        const sy = Math.min(c.wy, 3.65)
-        const sDist = Math.max(c.distance, 12)
-        spot.position.set(c.wx, sy, c.wz)
-        spot.target.position.set(c.wx, 0, c.wz)
-        spot.target.updateMatrixWorld()
-        spot.color.setHex(c.color)
-        spot.intensity = c.intensity * 1.12
-        spot.distance = sDist
-        spot.decay = c.decay
-        spotBounds.set(minX, minZ, maxX, maxZ)
-        const sig = `1:${c.wx.toFixed(3)},${sy.toFixed(3)},${c.wz.toFixed(3)},${sDist.toFixed(2)},${minX.toFixed(2)},${minZ.toFixed(2)},${maxX.toFixed(2)},${maxZ.toFixed(2)}`
-        if (sig !== this.spotSlotSignatures[s]) {
-          this.spotSlotSignatures[s] = sig
-          this.shadowDirty = true
-        }
-      } else {
-        spot.intensity = 0
-        spotBounds.set(0, 0, 0, 0)
-        if (this.spotSlotSignatures[s] !== '0') {
-          this.spotSlotSignatures[s] = '0'
-          this.shadowDirty = true
-        }
-      }
-    }
-
-    // Every room gets its own row, including rooms without a lamp.
-    const { table } = this.lampUniforms
-    for (let i = 0; i < rooms.length; i++) {
+    // Every room is set, including rooms without a lamp.
+    rooms.forEach(({ main, shadowed, baked }, roomIndex) => {
       const bounce = { r: 0, g: 0, b: 0 }
-      const addBounce = (color: T.Color, strength: number) => {
-        bounce.r += color.r * strength
-        bounce.g += color.g * strength
-        bounce.b += color.b * strength
-      }
-      const lamps = rooms[i].map((c) => {
+      const toLight = (c: LampCandidate, casts: boolean): RoomLampLight => {
         const color = this.tmpColorA.setHex(c.color)
-        addBounce(color, ceilingBounce(c))
+        // The shadow-casting lamp keeps a slightly weaker bounce for crisp floor shadows.
+        const bounced = ceilingBounce(c) * (casts ? 0.85 : 1)
+        bounce.r += color.r * bounced
+        bounce.g += color.g * bounced
+        bounce.b += color.b * bounced
+        const intensity = c.intensity * (casts ? 1.12 : 1)
         return {
           x: c.wx,
-          y: c.wy,
+          y: casts ? Math.min(c.wy, 3.65) : c.wy,
           z: c.wz,
-          distance: c.distance,
-          r: color.r * c.intensity,
-          g: color.g * c.intensity,
-          b: color.b * c.intensity,
+          distance: casts ? Math.max(c.distance, 12) : c.distance,
+          r: color.r * intensity,
+          g: color.g * intensity,
+          b: color.b * intensity,
           decay: c.decay,
         }
+      }
+      this.lighting.setRoom(roomIndex, {
+        main: main && toLight(main, shadowed),
+        shadowed,
+        baked: baked.map((c) => toLight(c, false)),
+        bounce,
       })
-      // Shadow-casting ceiling lamps keep a slightly weaker bounce for crisp floor shadows.
-      for (const c of spots) {
-        if (c.roomIndex === i) addBounce(this.tmpColorA.setHex(c.color), ceilingBounce(c) * 0.85)
-      }
-      table.setRoom(i, lamps, bounce)
-    }
-    table.commit()
-
-    for (let i = 0; i < LAMP_POOL_SIZE; i++) {
-      const light = this.lampPool[i]
-      if (i < pool.length) {
-        const c = pool[i]
-        light.position.set(c.wx, c.wy, c.wz)
-        light.color.setHex(c.color)
-        light.intensity = c.intensity
-        light.distance = c.distance
-        light.decay = c.decay
-      } else {
-        light.intensity = 0
-      }
-    }
+    })
+    if (this.lighting.commit()) this.lampShadowDirty = true
   }
 
   private updateFireflies(timeSec: number): void {
@@ -3244,6 +3215,7 @@ export class HouseInteriorScene {
         lampOn: Boolean(def.light) && previewFactor > 0,
         lampColor: def.light?.color,
       })
+      this.dressFurniture(model, preview.furnitureId)
       this.preparePreviewGhostMaterials(model.root, model.lampMesh?.material)
       this.previewModel = model
       this.previewFurnitureId = preview.furnitureId

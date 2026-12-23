@@ -37,6 +37,15 @@ export type FurnitureModel = {
   dispose: () => void
 }
 
+export function lampShadeMaterial(color = LAMP_EMISSIVE_COLOR, power = 0): T.MeshStandardMaterial {
+  return new T.MeshStandardMaterial({
+    roughness: 0.22,
+    metalness: 0.02,
+    emissive: color,
+    emissiveIntensity: power * LAMP_EMISSIVE_MAX,
+  })
+}
+
 export function furnitureModel(
   id: string,
   options?: { lampOn?: boolean; lampColor?: number; overrideLampColor?: number },
@@ -65,12 +74,7 @@ export function furnitureModel(
       : (catalogLampColor(id) ?? LAMP_EMISSIVE_COLOR)
 
   if (lampKit.parts.size > 0) {
-    lampMaterial = new T.MeshStandardMaterial({
-      roughness: 0.22,
-      metalness: 0.02,
-      emissive: defaultEmissiveColor,
-      emissiveIntensity: currentPower * LAMP_EMISSIVE_MAX,
-    })
+    lampMaterial = lampShadeMaterial(defaultEmissiveColor, currentPower)
     const lampGroup = lampKit.build(false)
     lampGroup.traverse(node => {
       if (!(node instanceof T.InstancedMesh)) return
@@ -92,6 +96,8 @@ export function furnitureModel(
 
   let disposed = false
   const tmpColor = new T.Color()
+  // The shades start in their catalog colours, which is what undefined restores.
+  let appliedColor: number | undefined
 
   const setLampPower = (power: number) => {
     if (disposed || !lampMaterial) return
@@ -101,9 +107,13 @@ export function furnitureModel(
 
   const setLampColor = (color?: number) => {
     if (disposed || !lampMaterial) return
-    if (typeof color === 'number' && Number.isFinite(color)) {
-      lampMaterial.emissive.setHex(color)
-      tmpColor.setHex(color)
+    const next = typeof color === 'number' && Number.isFinite(color) ? color : undefined
+    // Rewriting the instance colours uploads them again.
+    if (next === appliedColor) return
+    appliedColor = next
+    if (next !== undefined) {
+      lampMaterial.emissive.setHex(next)
+      tmpColor.setHex(next)
       for (const { mesh } of lampMeshes) {
         for (let i = 0; i < mesh.count; i++) {
           mesh.setColorAt(i, tmpColor)

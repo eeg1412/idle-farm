@@ -5,7 +5,7 @@ import { bush as makeBush, flower as makeFlower } from '../gardens'
 import { parkTree } from '../park-trees'
 import { courtyardLayout } from './courtyard'
 import { GardenKit } from './garden-light'
-import { cellSize, roomLampLookup, roomLampLoop, RoomLampTable } from './room-lamps'
+import { cellSize, roomLampChunk, type RoomLighting } from './room-lamps'
 import { getSurfacePattern } from './surface-patterns'
 import {
   defaultDoorId,
@@ -224,52 +224,6 @@ const PLANTER_LEAF = 0x3ea642
 const PLANTER_LEAF_DARK = 0x228445
 const PLANTER_BLOOMS = [0xffd128, 0xff659e, 0xed2533, 0xff8214, 0xbc74eb, 0xfffdf3]
 
-// The scene adds its four window lights first, so they are pointLights[0..3].
-export const INTERIOR_WINDOW_LIGHT_COUNT = 4
-// Real point lights for glass, lamp shades, water and placement ghosts, whose
-// materials do not read the room table.
-export const INTERIOR_LAMP_POOL_SIZE = 14
-export const INTERIOR_SPOT_SHADOW_POOL_SIZE = 3
-
-export type InteriorLampUniforms = {
-  table: RoomLampTable
-  uRoomLamps: { value: T.DataTexture }
-  uSpotRoomBounds: { value: T.Vector4[] }
-}
-
-export function createInteriorLampUniforms(layout: HouseLayoutDef): InteriorLampUniforms {
-  const table = new RoomLampTable(layout)
-  const uSpotRoomBounds: T.Vector4[] = []
-  for (let i = 0; i < INTERIOR_SPOT_SHADOW_POOL_SIZE; i++) {
-    uSpotRoomBounds.push(new T.Vector4(0, 0, 0, 0))
-  }
-  return {
-    table,
-    uRoomLamps: { value: table.texture },
-    uSpotRoomBounds: { value: uSpotRoomBounds },
-  }
-}
-
-const ROOM_MASK_GLSL = /* glsl */ `
-uniform vec4 uSpotRoomBounds[${INTERIOR_SPOT_SHADOW_POOL_SIZE}];
-float interiorRectMask( vec4 bounds, vec2 worldXZ ) {
-  float mx = smoothstep( bounds.x - 0.02, bounds.x + 0.06, worldXZ.x )
-           * ( 1.0 - smoothstep( bounds.z - 0.06, bounds.z + 0.02, worldXZ.x ) );
-  float mz = smoothstep( bounds.y - 0.02, bounds.y + 0.06, worldXZ.y )
-           * ( 1.0 - smoothstep( bounds.w - 0.06, bounds.w + 0.02, worldXZ.y ) );
-  return mx * mz;
-}
-`
-
-// Stop three's point loop after the window lights. The literal bound still
-// matches its unroller, and the lamp pool behind them is left to other materials.
-function windowLightsOnly(chunk: string): string {
-  return chunk.replace(
-    'for ( int i = 0; i < NUM_POINT_LIGHTS; i ++ ) {',
-    `for ( int i = 0; i < ${INTERIOR_WINDOW_LIGHT_COUNT}; i ++ ) {`,
-  )
-}
-
 const INTERIOR_RIM_LIGHTS_BEGIN = directSunLightsChunk.replace(
   'getDirectionalLightInfo( directionalLight, directLight );',
   `getDirectionalLightInfo( directionalLight, directLight );
@@ -278,39 +232,46 @@ const INTERIOR_RIM_LIGHTS_BEGIN = directSunLightsChunk.replace(
   #endif`,
 )
 
-const ROOM_BOUNDED_LIGHTS_BEGIN =
-  `float interiorPointLitPeak = 0.0;
-int interiorRoomRow = roomLampRow( vInteriorWorldPos.xz );
-float interiorRoomMask = interiorRectMask( texelFetch( uRoomLamps, ivec2( 0, interiorRoomRow ), 0 ), vInteriorWorldPos.xz );
-vec4 interiorRoomInfo = texelFetch( uRoomLamps, ivec2( 1, interiorRoomRow ), 0 );
-` +
-  windowLightsOnly(INTERIOR_RIM_LIGHTS_BEGIN)
-    .replace(
-      '#if ( NUM_SPOT_LIGHTS > 0 ) && defined( RE_Direct )',
-      `${roomLampLoop}
-#if ( NUM_SPOT_LIGHTS > 0 ) && defined( RE_Direct )`,
-    )
-    .replace(
-      'getSpotLightInfo( spotLight, geometryPosition, directLight );',
-      `getSpotLightInfo( spotLight, geometryPosition, directLight );
-  #if UNROLLED_LOOP_INDEX < ${INTERIOR_SPOT_SHADOW_POOL_SIZE}
-    if ( directLight.visible ) {
-      directLight.color *= interiorRectMask( uSpotRoomBounds[ UNROLLED_LOOP_INDEX ], vInteriorWorldPos.xz );
-      interiorPointLitPeak = max( interiorPointLitPeak, max3( directLight.color ) );
-    }
-  #endif`,
-    )
+// The scene's only spotlight carries the room shadow atlas and has no light of its own.
+function withoutSpotLights(chunk: string): string {
+  return chunk.replace('#if ( NUM_SPOT_LIGHTS > 0 ) && defined( RE_Direct )', '#if 0')
+}
+
+const ROOM_LIGHTS_BEGIN = withoutSpotLights(INTERIOR_RIM_LIGHTS_BEGIN)
 
 // Room lamps are clipped to the house, so the lawn only needs the window lights.
-const STUD_BOUNDED_LIGHTS_BEGIN = windowLightsOnly(directSunLightsChunk).replace(
-  'getSpotLightInfo( spotLight, geometryPosition, directLight );',
-  `getSpotLightInfo( spotLight, geometryPosition, directLight );
-  #if UNROLLED_LOOP_INDEX < ${INTERIOR_SPOT_SHADOW_POOL_SIZE}
-    if ( directLight.visible ) {
-      directLight.color *= interiorRectMask( uSpotRoomBounds[ UNROLLED_LOOP_INDEX ], grid );
-    }
-  #endif`,
-)
+const LAWN_LIGHTS_BEGIN = withoutSpotLights(directSunLightsChunk)
+
+// Lets a standard material from elsewhere (glass, water, lamp shades, ghosts)
+// see the lamps of the room it stands in. Call it before the first compile.
+export function attachRoomLamps(material: T.MeshStandardMaterial, lighting: RoomLighting): void {
+  const previous = material.onBeforeCompile
+  const previousKey = material.customProgramCacheKey()
+  material.customProgramCacheKey = () => `${previousKey}:room-lamps-v1:${lighting.programKey}`
+  material.onBeforeCompile = function (this: T.Material, shader, renderer) {
+    previous.call(this, shader, renderer)
+    // A second copy of the declarations would not compile.
+    if ('uRoomLamps' in shader.uniforms) return
+    Object.assign(shader.uniforms, lighting.uniforms)
+    const varyings = 'varying vec3 vInteriorWorldPos;\n'
+    shader.vertexShader = varyings + shader.vertexShader.replace('#include <project_vertex>', () => `
+      {
+        vec4 roomLocalPos = vec4( transformed, 1.0 );
+        #ifdef USE_INSTANCING
+          roomLocalPos = instanceMatrix * roomLocalPos;
+        #endif
+        vInteriorWorldPos = ( modelMatrix * roomLocalPos ).xyz;
+      }
+      #include <project_vertex>`)
+    shader.fragmentShader = varyings + shader.fragmentShader
+      .replace('void main() {', () => `${lighting.declarations}\nvoid main() {`)
+      .replace('#include <lights_fragment_maps>', () => `${roomLampChunk(false)}
+      #if defined( RE_IndirectDiffuse )
+        irradiance += roomIrradiance + roomBounceIrradiance( roomBounce, dot( geometryNormal, viewMatrix[ 1 ].xyz ) );
+      #endif
+      #include <lights_fragment_maps>`)
+  }
+}
 
 // World-aligned 1.0-pitch LEGO stud shader matching coast.ts parameters 1:1.
 // Uses worldNormal.y > 0.9 + worldPos.y bounds so narrow oak planks and
@@ -318,16 +279,14 @@ const STUD_BOUNDED_LIGHTS_BEGIN = windowLightsOnly(directSunLightsChunk).replace
 function createStudSurfaceMaterial(
   minY: number,
   maxY: number,
-  lampUniforms?: InteriorLampUniforms,
 ): T.MeshStandardMaterial {
   const minLiteral = minY.toFixed(4)
   const maxLiteral = maxY.toFixed(4)
   const material = brickPlastic()
   material.customProgramCacheKey = () =>
-    `interior-stud-surface-v4:${minLiteral}:${maxLiteral}:${lampUniforms ? 'room-lamps' : 'plain'}`
+    `interior-stud-surface-v5:${minLiteral}:${maxLiteral}`
   material.onBeforeCompile = s => {
     daylightHighlights(s)
-    if (lampUniforms) s.uniforms.uSpotRoomBounds = lampUniforms.uSpotRoomBounds
     const varyings = 'varying vec2 grid; varying float facing; varying float studSurfaceY;\n'
     s.vertexShader = varyings + s.vertexShader.replace('#include <project_vertex>', `
       vec4 studLocalPos = vec4(transformed, 1.);
@@ -349,7 +308,7 @@ function createStudSurfaceMaterial(
       #endif
       facing = normalize(mat3(modelMatrix) * studN).y;
       #include <project_vertex>`)
-    let frag = varyings + s.fragmentShader
+    s.fragmentShader = varyings + s.fragmentShader
       .replace('#include <lights_pars_begin>', studLighting)
       .replace('#include <color_fragment>', `
       #include <color_fragment>
@@ -368,11 +327,7 @@ function createStudSurfaceMaterial(
         float side = 1. - smoothstep(.3 - aa, .314 + aa, length(q + .48 * tilt));
         ${studTint}
       }`)
-    if (lampUniforms) {
-      frag = frag.replace('void main() {', `${ROOM_MASK_GLSL}\nvoid main() {`)
-    }
-    s.fragmentShader = frag
-    applyDirectSunFilter(s, lampUniforms ? STUD_BOUNDED_LIGHTS_BEGIN : directSunLightsChunk)
+    applyDirectSunFilter(s, LAWN_LIGHTS_BEGIN)
   }
   return material
 }
@@ -387,7 +342,7 @@ export function createInteriorBrickMaterial(
   width: number,
   depth: number,
   ambientScale = 0.24,
-  lampUniforms?: InteriorLampUniforms,
+  lighting?: RoomLighting,
   vertexColors = false,
 ): T.MeshStandardMaterial {
   const scaleLiteral = ambientScale.toFixed(4)
@@ -397,13 +352,10 @@ export function createInteriorBrickMaterial(
   const outerZ = (depth + 0.12).toFixed(4)
   const material = brickPlastic(vertexColors)
   material.customProgramCacheKey = () =>
-    `interior-roof-occlusion-v5:${innerX}:${innerZ}:${scaleLiteral}:${lampUniforms ? `room-lamps-${lampUniforms.table.roomCount}` : 'plain'}:${vertexColors ? 'vc' : 'flat'}`
+    `interior-roof-occlusion-v6:${innerX}:${innerZ}:${scaleLiteral}:${lighting ? `room-lamps-${lighting.programKey}` : 'plain'}:${vertexColors ? 'vc' : 'flat'}`
   material.onBeforeCompile = s => {
     daylightHighlights(s)
-    if (lampUniforms) {
-      s.uniforms.uRoomLamps = lampUniforms.uRoomLamps
-      s.uniforms.uSpotRoomBounds = lampUniforms.uSpotRoomBounds
-    }
+    if (lighting) Object.assign(s.uniforms, lighting.uniforms)
     const varyings = 'varying vec3 vInteriorWorldPos;\n'
     const footprintFn = /* glsl */ `
 float interiorFootprintFactor( vec2 worldXZ ) {
@@ -422,30 +374,26 @@ float interiorFootprintFactor( vec2 worldXZ ) {
       vInteriorWorldPos = (modelMatrix * intOccLocalPos).xyz;
       #include <project_vertex>`,
     )
-    const ceilingBounceSnippet = lampUniforms
+    const roomChunk = lighting ? roomLampChunk(true) : ''
+    const roomLightSnippet = lighting
       ? `
-          vec3 ceilingBounce = interiorRoomInfo.rgb * interiorRoomMask;
-          float worldNormalY = dot( geometryNormal, viewMatrix[ 1 ].xyz );
-          float bounceHemi = 0.72 + 0.28 * max( worldNormalY, -0.2 );
-          float bouncePeak = max3( ceilingBounce );
-          irradiance += ( ceilingBounce / ( 1.0 + 0.35 * bouncePeak ) ) * bounceHemi;
-          litBoost = clamp( max( bouncePeak * 1.4, interiorPointLitPeak * 0.65 ), 0.0, 1.0 );`
+          irradiance += roomIrradiance + roomBounceIrradiance( roomBounce, dot( geometryNormal, viewMatrix[ 1 ].xyz ) );
+          litBoost = clamp( max( max3( roomBounce ) * 1.4, roomPeak * 0.65 ), 0.0, 1.0 );`
       : ''
-    const headerDecls = lampUniforms
-      ? `${footprintFn}\n${ROOM_MASK_GLSL}\n${roomLampLookup(lampUniforms.table.roomCount, width, depth)}`
-      : footprintFn
+    const headerDecls = lighting ? `${footprintFn}\n${lighting.declarations}` : footprintFn
     const frag = varyings + s.fragmentShader
       .replace('void main() {', `${headerDecls}\nvoid main() {`)
       .replace(
         '#include <lights_fragment_maps>',
-        `#include <lights_fragment_maps>
+        `${roomChunk}
+      #include <lights_fragment_maps>
       {
         float inInterior = interiorFootprintFactor( vInteriorWorldPos.xz );
         float ambientFactor = mix(1.0, ${scaleLiteral}, inInterior);
         float litBoost = 0.0;
         #if defined( RE_IndirectDiffuse )
           irradiance *= ambientFactor;
-          iblIrradiance *= ambientFactor;${ceilingBounceSnippet}
+          iblIrradiance *= ambientFactor;${roomLightSnippet}
         #endif
         #if defined( RE_IndirectSpecular )
           radiance *= mix(1.0, mix(0.28, 0.72, litBoost), inInterior);
@@ -453,7 +401,7 @@ float interiorFootprintFactor( vec2 worldXZ ) {
       }`,
       )
     s.fragmentShader = frag
-    applyDirectSunFilter(s, lampUniforms ? ROOM_BOUNDED_LIGHTS_BEGIN : INTERIOR_RIM_LIGHTS_BEGIN)
+    applyDirectSunFilter(s, lighting ? ROOM_LIGHTS_BEGIN : INTERIOR_RIM_LIGHTS_BEGIN)
   }
   return material
 }
@@ -1905,9 +1853,8 @@ function buildSurroundings(
 export function buildHouseGrounds(
   layout: HouseLayoutDef,
   materials: HouseMaterials,
-  lampUniforms?: InteriorLampUniforms,
 ): HouseGrounds {
-  const outdoorGroundMaterial = createStudSurfaceMaterial(GROUND_Y - 0.03, GROUND_Y + 0.03, lampUniforms)
+  const outdoorGroundMaterial = createStudSurfaceMaterial(GROUND_Y - 0.03, GROUND_Y + 0.03)
   const { surroundingsGroup, garden } = buildSurroundings(layout, outdoorGroundMaterial, materials.surface)
 
   return {
@@ -3227,9 +3174,9 @@ function buildShadowEnclosure(layout: HouseLayoutDef, shadowOnlyMat: T.MeshBasic
 
 export function createHouseMaterials(
   layout: HouseLayoutDef,
-  lampUniforms?: InteriorLampUniforms,
+  lighting?: RoomLighting,
 ): HouseMaterials {
-  const surface = createInteriorBrickMaterial(layout.width, layout.depth, 0.24, lampUniforms)
+  const surface = createInteriorBrickMaterial(layout.width, layout.depth, 0.24, lighting)
   const window = new T.MeshStandardMaterial({
     color: 0xaad8f5,
     emissive: 0x8bc8f0,
@@ -3252,6 +3199,10 @@ export function createHouseMaterials(
     depthWrite: false,
     side: T.DoubleSide,
   })
+  if (lighting) {
+    attachRoomLamps(window, lighting)
+    attachRoomLamps(frosted, lighting)
+  }
   const shadowOnly = new T.MeshBasicMaterial({
     colorWrite: false,
     depthWrite: false,

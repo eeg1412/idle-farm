@@ -5,6 +5,8 @@ export default {
       lines: 'Bạn chọn dây chuyền, mình mở pháp trận xây dựng!',
       // 用途：妮娅的待放置横幅提示｜上限：全角 30／半角 60
       pending: 'Bạn có sẵn dây chuyền rồi! Chọn đất, mình mở pháp trận!',
+      // 用途：妮娅的房屋横幅提示｜上限：全角 30／半角 60
+      houseTab: 'Bạn chọn dinh thự đi, xây xong là vào mở pháp trận nội thất!',
       // 用途：妮娅的装饰横幅提示｜上限：全角 30／半角 60
       decor: 'Mình tính rồi, đặt đồ có sẵn khỏi tốn vỏ sò trang trí!',
       // 用途：点击旅店或帐篷缺停车场气泡时妮娅的说明｜上限：全角 30／半角 60
@@ -15,6 +17,8 @@ export default {
       lines: 'Bạn chọn dây chuyền đi, rồi ta cùng xem chỗ đặt.',
       // 用途：赫曼的待放置横幅提示｜上限：全角 30／半角 60
       pending: 'Bạn khỏi mua lại dây chuyền, chỉ cần chọn chỗ đặt.',
+      // 用途：赫曼的房屋横幅提示｜上限：全角 30／半角 60
+      houseTab: 'Bạn chọn căn nhà ưng ý đi, xây xong ta vào từ từ bài trí.',
       // 用途：赫曼的装饰横幅提示｜上限：全角 30／半角 60
       decor: 'Đồ trang trí đã cất, bạn muốn đặt lại lúc nào cũng được.',
       // 用途：点击旅店或帐篷缺停车场气泡时赫曼的说明｜上限：全角 30／半角 60
@@ -25,6 +29,8 @@ export default {
       lines: 'Vui lòng chọn dây chuyền, sau đó chỉ định ô đất.',
       // 用途：夜班机器人待放置横幅提示｜上限：全角 30／半角 60
       pending: 'Dây chuyền chờ đặt không cần mua lại.',
+      // 用途：夜班机器人房屋横幅提示｜上限：全角 30／半角 60
+      houseTab: 'Vui lòng chọn nhà và ô đất. Xây xong có thể vào trang trí.',
       // 用途：夜班机器人装饰横幅提示｜上限：全角 30／半角 60
       decor: 'Ưu tiên dùng đồ trang trí có sẵn trong kho.',
       // 用途：点击旅店或帐篷缺停车场气泡时夜班机器人的说明｜上限：全角 30／半角 60
@@ -359,7 +365,7 @@ export default {
   cropC86: 'Cát cánh',
   // 用途：港口建造装饰卡与摆放面板的苦杏树名称（卡片文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
   cropC87: 'Hạnh nhân',
-  // 用途：港口建造弹窗装饰房屋筛选页签（文字宽 88px，15px 字）｜上限：全角 5／半角 10
+  // 用途：港口建造弹窗房屋页签（宽 88px，15px 字）｜上限：全角 5／半角 10
   houseTab: 'Nhà ở',
   // 用途：港口建造弹窗房屋装饰田园别墅卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
   villa: 'Biệt thự vườn',

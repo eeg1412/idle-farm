@@ -136,7 +136,7 @@ export interface GpuText extends BatchableQuadElement {
 }
 
 export class CanvasTextSystem {
-  _activeTextures: Record<string, { texture: Texture, usageCount: number } | null> = {}
+  _activeTextures: Record<string, { texture: Texture, usageCount: number }> = {}
   _managedTexts = new Map<number, Text>()
   _resolution = 1
   _roundPixels: 0 | 1 = 0
@@ -218,7 +218,7 @@ export class CanvasTextSystem {
     activeTexture.usageCount--
     if (activeTexture.usageCount === 0) {
       this.returnTexture(activeTexture.texture)
-      this._activeTextures[textKey] = null
+      delete this._activeTextures[textKey]
     }
   }
 
@@ -294,9 +294,7 @@ export class CanvasTextSystem {
   /** Returns every texture and forgets every text (renderer destroyed). */
   destroy() {
     for (const text of [...this._managedTexts.values()]) this._onTextUnloadEvent(text)
-    for (const key in this._activeTextures) {
-      if (this._activeTextures[key]) this.returnTexture(this._activeTextures[key].texture)
-    }
+    for (const key in this._activeTextures) this.returnTexture(this._activeTextures[key].texture)
     this._activeTextures = {}
     this.texturePool.clear()
   }

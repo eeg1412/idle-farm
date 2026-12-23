@@ -22,15 +22,16 @@
    - **海鸥投影**：有日照且海鸥的投影范围与视口相交时，共用动态阴影贴图随地图每个渲染帧更新，三档均跳过动态阴影最小间隔。最后一只海鸥的投影范围移出视口或海鸥因雨隐藏时，有日照则当帧刷新以清除旧影，后续按原档位和运动状态调度。静态日影的重烘焙条件保持不变。
      海鸥在原投影批次读取独立的姿态矩阵，10 只共 90 块，每次更新写入 5,760 字节。加速昼夜时，海域可见且有日照的帧按当前时刻求太阳方向，复用当前帧已有的太阳采样；其他时钟沿用场景太阳采样。方向修正只作用于海鸥的投影顶点，无需重烘背景或增设阴影贴图。
    - **房屋室内画质档位约束**：房屋室内场景复用 `tierProfiles` 的渲染像素上限 `pixels`（245 万 / 160 万 / 100 万）、太阳阴影贴图 `shadowSize`（2048 / 1024 / 1024）、帧率上限 `maxFps`（不限 / 不限 / 30 帧）与雨天太阳阴影柔化半径 `rainShadowFilter`（`full` / `backdrop` / `off`），并按以下室内档位预算字段约束：
-     - **高档（`high`）**：室内灯光阴影槽 `interiorShadowLamps = 3`、分辨率 `interiorLampShadowSize = 1024`，每个房间的点光上限 `interiorMaxLamps = 14`，家具接地接触阴影开启，几何细节保持完整（`interiorLowDetail = false`），室外雨滴 `interiorRainDrops = 300`，萤火虫比例 `interiorFireflyRatio = 1`（100%）。
-     - **中档（`medium`）**：室内灯光阴影槽 `interiorShadowLamps = 2`、分辨率 `interiorLampShadowSize = 512`，每个房间的点光上限 `interiorMaxLamps = 12`，家具接地接触阴影开启，几何细节保持完整（`interiorLowDetail = false`），室外雨滴 `interiorRainDrops = 160`，萤火虫比例 `interiorFireflyRatio = 0.6`（60%）。
-     - **低档（`low`）**：室内灯光阴影槽 `interiorShadowLamps = 0`（关闭灯光阴影，阴影贴图仅保留 `interiorLampShadowSize = 64` 占位），每个房间的点光上限 `interiorMaxLamps = 9`，家具接地接触阴影开启，几何细节切换低模（`interiorLowDetail = true`，调用 `detailLevel(..., true)` 简化圆角与圆柱段数），室外雨滴 `interiorRainDrops = 80`，萤火虫比例 `interiorFireflyRatio = 0.35`（35%）。
-     - **切档与探针规则**：3 盏室内阴影 `SpotLight` 始终保留在场景中（`visible = true`、`castShadow = true`、`shadow.autoUpdate = false`）；点光按房间分配，点光与阴影槽均采用确定性排序，不随镜头平移或缩放重排。主体材质的每个像素计算 4 盏窗光和所在房间的灯，点光计算次数最多 18 次，不高于改为按房间取灯之前固定的 18 次；切档仅调整活跃槽 `intensity`、`shadow.needsUpdate`、`mapSize`、粒子 `drawRange`/`instanceCount` 与 `detailLevel` 几何引用，**不重建 `WebGLRenderer`、不重编着色器**（仅 `powerPreference` 变化才重建渲染器）。自动测帧探针 `harborFrameProbe` 仅在大地图运行，室内通过 `onGraphicsChange()` 实时跟随生效档位。
+     - **高档（`high`）**：每个房间一格灯光阴影（`interiorLampShadows = true`），每格边长 `interiorLampShadowSize = 640`，家具接地接触阴影开启，几何细节保持完整（`interiorLowDetail = false`），室外雨滴 `interiorRainDrops = 300`，萤火虫比例 `interiorFireflyRatio = 1`（100%）。
+     - **中档（`medium`）**：每个房间一格灯光阴影（`interiorLampShadows = true`），每格边长 `interiorLampShadowSize = 384`，家具接地接触阴影开启，几何细节保持完整（`interiorLowDetail = false`），室外雨滴 `interiorRainDrops = 160`，萤火虫比例 `interiorFireflyRatio = 0.6`（60%）。
+     - **低档（`low`）**：关闭灯光阴影（`interiorLampShadows = false`），每格仅保留 `interiorLampShadowSize = 64` 占位，家具接地接触阴影开启，几何细节切换低模（`interiorLowDetail = true`，调用 `detailLevel(..., true)` 简化圆角与圆柱段数），室外雨滴 `interiorRainDrops = 80`，萤火虫比例 `interiorFireflyRatio = 0.35`（35%）。
+     - **切档与探针规则**：各档的灯数均不设上限。主体材质的每个像素计算 4 盏窗光与所在房间的一盏主灯，其余灯从三维光照数据采样 3 次，灯光阴影只采样所在房间的一格，计算量不随灯数增加。一盏强度为 0 的 `SpotLight` 常驻场景，用于绘制灯光阴影图集。切档仅调整图集尺寸、投影标志、粒子 `drawRange`/`instanceCount` 与 `detailLevel` 几何引用，**不重建 `WebGLRenderer`、不重编着色器**（仅 `powerPreference` 变化才重建渲染器）。自动测帧探针 `harborFrameProbe` 仅在大地图运行，室内通过 `onGraphicsChange()` 实时跟随生效档位。
    - **帧率与界面画布**：省电模式与低档经 `app.ticker.maxFPS` 把两张画布限到 30 帧。地图未达上限时按 60 帧固定网格累计限速（容差 4ms），高刷新率屏平均 60 帧。界面画布分辨率取 `min(启动时 min(devicePixelRatio,2), sqrt(8,294,400/视口面积))`，总像素不超过 4K。自动检测（`src/platform/graphics-detect.ts`）只读地图帧探针，阈值集中在 `detectThresholds`；设定与检测记录只存 localStorage，不进存档。
 
 ## 2. 主循环与数据复制
 
 1. **热路径禁止 `structuredClone(world)`。** 预演显示用的世界用 `projectWorld()` 做投影复制：只浅拷贝 `advanceWorld` 会修改的字段，其余按引用共享。前提是视图从不修改传给它的世界；视图代码不得写 `ui.w` 或 `display`。如果 `advanceWorld` 开始修改新的字段，必须同步扩充投影复制的范围。
+   自动保存（`main.ts` 的 `saveForeground`，含切到后台时的保存）的草稿同样使用 `projectWorld()`。保存路径上的日历同步、庄园惊喜、每日任务与任务奖励结算只能整体替换顶层字段，或写入已复制的库存、统计与产线槽位；新增其他嵌套字段的原地写入时，必须在 `projectWorld()` 中复制该字段，否则保存失败后旧世界会残留这次写入。玩家动作、导出与离线结算的草稿使用 `structuredClone`。
 2. **不要为了取一项而算全部。** 例如庄园页只需要当前引导任务，就用 `activeGuideTask(world)`，不要调用 `objectives(world)` 再从结果里 `find`。新增页面数据时同样如此。
 3. **成员判断用 Set。** 在循环里对 `unlocked` 之类的大数组调用 `includes` 会变成 O(n²)。每次渲染建一次 `new Set(...)`，传给内部函数使用。
 4. **缓存按输入对象作键。** 例如引导状态按提交的世界缓存在 WeakMap 里，不要每次操作都重新计算。
@@ -55,7 +56,8 @@
 1. **纹理缓存要有上限。** 只对图标（约 200 个）和场景（约 40 张）做 LRU；动画纹理和本次构建中绘制过的纹理永不淘汰。淘汰用 `Assets.unload(url)`：它从缓存移除该地址，并销毁纹理及其纹理源，释放 GPU 副本。只调用 `texture.destroy()` 时 Assets 打印警告并忘记该地址，纹理源与其位图不随之释放。新的纹理加载入口必须声明自己属于哪一类。
 2. **大 JSON 不进首包。** 三维产线运行时只导入按目录 ID 键入的小型登记（`src/content/harbor-crops.json`、`src/content/harbor-fish.json` 等）。二维时代的完整视觉元数据（如 `crop-visuals.json`）不进入运行时导入。
 3. **离屏剔除和虚拟化保持不变。** 动画、图片的离屏卸载，列表和研究树的虚拟化，页面切换时 `destroy({children:true})`，隐藏标签页时停止动画、保存和倒计时，这些都不能为了“简化”而删掉。
-   三维大地图例外：地图画布常驻在界面画布下方，功能抽屉打开时保留在底层；街区、林带和产线按视野加载，可见区域之外停止动画，镜头移回时按当前时刻直接定位，不逐帧追补离开期间的动画。
+   三维大地图例外：地图画布常驻在界面画布下方，功能抽屉打开时保留在底层；林带和产线按视野加载，可见区域之外停止动画，镜头移回时按当前时刻直接定位，不逐帧追补离开期间的动画。
+   街区与隧道坡首次进入视野时建造，之后移出视野只隐藏；停车入口变化时释放受影响的街区。镜头静止满 30 帧后，每 8 帧至多预建一个街区或一个树木模板；镜头移动、摆放、烘焙的帧，以及从帧开始到绘制结束超过 8 毫秒的帧不预建。移出视野的装饰模型暂存至多 96 个，超出时先释放最久未用的；出售、移走、被覆盖、改款或换阶段的模型不复用。
 4. **长列表使用 `scrollList` 的虚拟模式。** `virtual: { key }` 只建立视口上下各一屏内的行；行高、控件位置、引导标记、图片和倒计时监视的产线（产量飘字）按内容键离屏测量一次后缓存，缓存键另含列表几何与等待状态（动作进行中）。未建行在 `controls` 中保留占位，控件序号与完整列表一致；建行时与完整列表的行绘制相同内容。虚拟行支持三维产线预览（`linePreview`）、倒计时、进度条与等高卡片（`equalHeight`），不支持动画卡（不传 `registerPlot`）。使用处与内容键：
    - 仓库列表：`renderWarehouse` 的 `cardKey`（`src/view/management-pages.ts`）。
    - 田地、畜牧、鱼塘、矿洞页与料坊、工房页的完整卡和紧凑卡列表：`facilityCardKey`、`stationCardKey`、`compactCardKey`（`src/view/production-pages.ts`）。最小档瓷砖由 `productionTiles` 只为视口内的行建立，不使用此模式。

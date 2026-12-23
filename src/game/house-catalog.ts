@@ -5,6 +5,68 @@ export function isHouseKind(kind: unknown): kind is HouseKind {
   return typeof kind === 'string' && (houseKinds as readonly string[]).includes(kind);
 }
 
+export const houseRoofColorIds = [
+  'terracotta',
+  'slate',
+  'verdigris',
+  'crimson',
+  'amber',
+  'forest',
+  'cobalt',
+  'sky',
+  'plum',
+  'rose',
+  'walnut',
+  'charcoal',
+] as const;
+export type HouseRoofColorId = typeof houseRoofColorIds[number];
+export type HouseRoofPalette = {
+  readonly id: HouseRoofColorId;
+  readonly main: number;
+  readonly light: number;
+  readonly dark: number;
+};
+
+export const houseRoofColorCatalog: readonly HouseRoofPalette[] = Object.freeze([
+  Object.freeze({ id: 'terracotta', main: 0xd45638, light: 0xe6714c, dark: 0xa63c27 }),
+  Object.freeze({ id: 'slate', main: 0x32455c, light: 0x465e7a, dark: 0x223042 }),
+  Object.freeze({ id: 'verdigris', main: 0x167c72, light: 0x249d8e, dark: 0x0f5650 }),
+  Object.freeze({ id: 'crimson', main: 0xb8293d, light: 0xd44257, dark: 0x871929 }),
+  Object.freeze({ id: 'amber', main: 0xd68c24, light: 0xeba93b, dark: 0xa66814 }),
+  Object.freeze({ id: 'forest', main: 0x2f7d4a, light: 0x459c62, dark: 0x1f5934 }),
+  Object.freeze({ id: 'cobalt', main: 0x2864b5, light: 0x4080d4, dark: 0x1b4685 }),
+  Object.freeze({ id: 'sky', main: 0x4998cc, light: 0x6ab3e3, dark: 0x3074a3 }),
+  Object.freeze({ id: 'plum', main: 0x6f4b94, light: 0x8b66b3, dark: 0x4f326e }),
+  Object.freeze({ id: 'rose', main: 0xd96b8c, light: 0xed8aa8, dark: 0xad4a68 }),
+  Object.freeze({ id: 'walnut', main: 0x7a4a2b, light: 0x99623e, dark: 0x57321b }),
+  Object.freeze({ id: 'charcoal', main: 0x3d4047, light: 0x555963, dark: 0x26282e }),
+]);
+
+export const houseRoofColorById: Readonly<Record<HouseRoofColorId, HouseRoofPalette>> = Object.freeze(
+  Object.fromEntries(houseRoofColorCatalog.map((palette) => [palette.id, palette])) as Record<
+    HouseRoofColorId,
+    HouseRoofPalette
+  >,
+);
+
+export const defaultHouseRoofColor: Readonly<Record<HouseKind, HouseRoofColorId>> = Object.freeze({
+  villa: 'terracotta',
+  villaLuxury: 'slate',
+  villaPalace: 'verdigris',
+});
+
+export function isHouseRoofColorId(id: unknown): id is HouseRoofColorId {
+  return typeof id === 'string' && (houseRoofColorIds as readonly string[]).includes(id);
+}
+
+export function resolveHouseRoofColor(kind: HouseKind, roofColor?: HouseRoofColorId): HouseRoofColorId {
+  return roofColor !== undefined && isHouseRoofColorId(roofColor) ? roofColor : defaultHouseRoofColor[kind];
+}
+
+export function resolveHouseRoofPalette(kind: HouseKind, roofColor?: HouseRoofColorId): HouseRoofPalette {
+  return houseRoofColorById[resolveHouseRoofColor(kind, roofColor)];
+}
+
 export type RoomDef = { id: string, x: number, z: number, w: number, d: number };
 export type InteriorDoorDef = { axis: 'x' | 'z', x: number, z: number };
 export type ExteriorWindowDef = { wall: 'north' | 'south' | 'east' | 'west', offset: number, span: number };

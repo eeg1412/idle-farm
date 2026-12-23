@@ -8,7 +8,7 @@ import { crossings } from './traffic-network.ts'
 type Point={x:number,z:number,y?:number}
 export type Stop=Point & {yaw:number}
 type Step=Point & {y:number,at:number}
-type Junction=Point & {links:{target:Junction,crossing?:Crosswalk}[]}
+type Junction=Point & {id:number,links:{target:Junction,crossing?:Crosswalk}[]}
 type WalkLine={min:number,max:number,points:Point[]}
 const key=(x:number,z:number)=>`${x},${z}`
 const distance=(a:Point,b:Point)=>Math.abs(a.x-b.x)+Math.abs(a.z-b.z)
@@ -16,14 +16,18 @@ const distance=(a:Point,b:Point)=>Math.abs(a.x-b.x)+Math.abs(a.z-b.z)
 // Streets and board aisles are fixed even when a player moves a line. Build
 // once, independent of the loaded scene chunks and of today's occupied plots.
 function walkways(){
-  const nodes=new Map<string,Junction>(),stops=new Map<string,Stop[]>()
+  // Index x, then z, to look up a junction without building a string.
+  const nodes=new Map<number,Map<number,Junction>>(),stops=new Map<string,Stop[]>()
+  let count=0
+  const find=(x:number,z:number)=>nodes.get(x)?.get(z)
   const access={x:new Map<number,WalkLine[]>(),z:new Map<number,WalkLine[]>()}
   function node({x,z,y}:Point){
-    const id=key(x,z)
-    let p=nodes.get(id)
+    let p=find(x,z)
     if(!p&&safeStop(x,z)){
-      p={x,z,y,links:[]}
-      nodes.set(id,p)
+      p={id:count++,x,z,y,links:[]}
+      const column=nodes.get(x)
+      if(column)column.set(z,p)
+      else nodes.set(x,new Map([[z,p]]))
     }
     return p
   }
@@ -39,7 +43,7 @@ function walkways(){
     // Keep each block separate even where the next verge is collinear.
     // Only ordinary paths joined above are entrances, never a street arm.
     const fixed=axis==='x'?'z':'x',line=points[0][fixed]
-    const usable=points.filter(p=>nodes.get(key(p.x,p.z))?.links.some(
+    const usable=points.filter(p=>find(p.x,p.z)?.links.some(
       edge=>!edge.crossing&&edge.target[fixed]===line))
     if(!usable.length)return
     const lines=access[axis].get(line)??[]
@@ -125,7 +129,9 @@ function walkways(){
     }
     for(const aisle of aisles)join(aisle,'z',verges[0].z,verges[1].z)
   }
-  return {nodes,stops,access}
+  // Scratch for inspectionPath: the best arrival per junction, valid only
+  // where the stamp names the current search.
+  return {find,stops,access,best:new Float64Array(count),stamp:new Float64Array(count),search:0}
 }
 
 let graph:ReturnType<typeof walkways>
@@ -157,7 +163,7 @@ export function inspectionAccess(x:number,z:number,axis:'x'|'z'):Stop[]{
 export function inspectionArm(x:number,z:number):Stop|undefined{
   graph??=walkways()
   if(!graph.access.x.get(z)?.some(({min,max})=>x>=min&&x<max))return
-  const corner=graph.nodes.get(key(x,z))
+  const corner=graph.find(x,z)
   const arm=corner?.links.find(({target,crossing})=>!crossing&&target.x===x&&
     target.links.some(edge=>edge.crossing&&!edge.crossing.horizontal))
   if(arm)return {x,z:arm.target.z,yaw:0}
@@ -235,21 +241,26 @@ function itinerary(last:Visit){
 // lower bound. The queue favours progress on equal-cost orthogonal routes.
 export function inspectionPath(from:Stop,to:Stop,elapsed:number,speed:number):Step[]|undefined{
   graph??=walkways()
-  const start=graph.nodes.get(key(from.x,from.z)),end=graph.nodes.get(key(to.x,to.z))
+  const start=graph.find(from.x,from.z),end=graph.find(to.x,to.z)
   if(!start||!end||!(speed>0))return
-  const best=new Map<Junction,number>([[start,elapsed]])
+  // The search never yields or calls back into itself, so one set of
+  // arrays serves every trip.
+  const {best,stamp}=graph,search=++graph.search
+  best[start.id]=elapsed
+  stamp[start.id]=search
   const heap:Visit[]=[{p:start,at:elapsed,depart:elapsed,score:elapsed+distance(start,end)/speed}]
   while(heap.length){
     const v=pop(heap),a=v.p
     if(a===end)return itinerary(v)
-    if(v.at!==best.get(a))continue
+    if(v.at!==best[a.id])continue
     for(const {target:b,crossing} of a.links){
-      const travel=distance(a,b)/speed,limit=best.get(b)??Infinity
+      const travel=distance(a,b)/speed,limit=stamp[b.id]===search?best[b.id]:Infinity
       if(v.at+travel>=limit)continue
       const depart=crossing?safeDeparture(a.x,a.z,b.x,b.z,v.at,speed):v.at
       const at=depart+travel
       if(at>=limit)continue
-      best.set(b,at)
+      best[b.id]=at
+      stamp[b.id]=search
       push(heap,{p:b,at,depart,score:at+distance(b,end)/speed,prev:v,crossing})
     }
   }

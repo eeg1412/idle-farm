@@ -4,6 +4,7 @@ import {
 } from '../game/world.ts';
 import { marketRate, marketUnitPrice } from '../game/market.ts';
 import { decorationGroups, pendingLines } from '../game/harbor.ts';
+import { houseKinds, isHouseKind } from '../game/house-catalog.ts';
 import { decorationUnlocked } from '../game/crop-decorations.ts';
 import { countDecorations, decorationAtLimit, decorationQuote } from '../game/decoration-economy.ts';
 import { orderItemTags } from '../game/orders.ts';
@@ -1732,8 +1733,10 @@ export function renderBuildManager(dlg) {
 export function drawPlotChoices(dlg,plot,returnKind) {
   const waiting = pendingLines(dlg.w);
   const existing = plot && dlg.w.decorations?.find(d => d.x === plot.x && d.z === plot.z);
-  const tabs = waiting.length ? ['pending', 'lines', 'decor'] : ['lines', 'decor'];
-  const selected = tabs.includes(dlg.local.buildTab) ? dlg.local.buildTab : existing || returnKind ? 'decor' : tabs[0];
+  const tabs = waiting.length ? ['pending', 'lines', 'houseTab', 'decor'] : ['lines', 'houseTab', 'decor'];
+  const targetKind = returnKind ?? existing?.kind;
+  const fallbackTab = targetKind ? (isHouseKind(targetKind) ? 'houseTab' : 'decor') : tabs[0];
+  const selected = tabs.includes(dlg.local.buildTab) ? dlg.local.buildTab : fallbackTab;
   // Let the banner use the active tab, including the initial selection on return from placement.
   dlg.local.buildTab = selected;
   renderBuildManager(dlg);
@@ -1745,17 +1748,9 @@ export function drawPlotChoices(dlg,plot,returnKind) {
   }, {style:'segmented', sticky:true});
   // Every tab lists cards like the decorations: picture, name, then price.
   const pick = item => item.onClick();
-  if (selected === 'decor') {
-    const groups = Object.keys(decorationGroups);
-    const category = dlg.local.decorGroup ??
-      groups.find(key => decorationGroups[key].includes(returnKind ?? existing?.kind)) ?? groups[0];
-    dlg.tabs(groups.map(key => ({key,label:t('harbor.'+key)})), category, key => {
-      dlg.local.decorGroup = key;
-      dlg.local.scroll = dlg.local.indexKeyboard = 0;
-      dlg.refresh();
-    }, {style:'filter', compact:true, sticky:true, size:'touch'});
+  const drawDecorationCards = kinds => {
     const placed = countDecorations(dlg.w.decorations);
-    const available = decorationGroups[category].filter(kind => decorationUnlocked(kind, dlg.w.unlocked));
+    const available = kinds.filter(kind => decorationUnlocked(kind, dlg.w.unlocked));
     dlg.buildCards(available.map(kind => {
       const quote = decorationQuote(dlg.w, kind, existing ?? null, placed);
       const disabled = decorationAtLimit(kind, placed);
@@ -1783,6 +1778,22 @@ export function drawPlotChoices(dlg,plot,returnKind) {
       dlg.placeOnMap(item.kind, cost, plot);
     });
     dlg.text(t('harbor.decorHint'), {muted:true, fontSize:14});
+  };
+  if (selected === 'houseTab') {
+    drawDecorationCards(houseKinds);
+    return;
+  }
+  if (selected === 'decor') {
+    const groups = Object.keys(decorationGroups);
+    const category = groups.includes(dlg.local.decorGroup)
+      ? dlg.local.decorGroup
+      : groups.find(key => decorationGroups[key].includes(targetKind)) ?? groups[0];
+    dlg.tabs(groups.map(key => ({key,label:t('harbor.'+key)})), category, key => {
+      dlg.local.decorGroup = key;
+      dlg.local.scroll = dlg.local.indexKeyboard = 0;
+      dlg.refresh();
+    }, {style:'filter', compact:true, sticky:true, size:'touch'});
+    drawDecorationCards(decorationGroups[category]);
     return;
   }
   if (selected === 'pending') {

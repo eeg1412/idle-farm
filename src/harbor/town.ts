@@ -592,5 +592,5 @@ export function* buildTown() {
     return mainland.update(...args)
   }
   return {root,moving,tick,view,lights,get seaVisible(){return sea.visible},
-    get lightPower(){return glow.visible?light:0},parking:mainland.parking}
+    get lightPower(){return glow.visible?light:0},parking:mainland.parking,prewarm:mainland.prewarm}
 }

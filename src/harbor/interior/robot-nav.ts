@@ -133,6 +133,41 @@ export function entranceGroundYForDepth(depth: number, wz: number): number {
   return OUTDOOR_GROUND_Y * smooth
 }
 
+/**
+ * 按二维建筑外墙中线判断世界坐标 `(wx, wz)` 是否位于室外：
+ * - 外墙厚度 `EXT_WALL_T = 0.8`，中线位于 `±(W + 0.4)` 与 `±(D + 0.4)`；
+ * - 室外庭院环绕房屋西、东、北、南四面，四面外墙中线之外均为室外。
+ */
+export function isOutdoorPosition(layout: HouseLayoutDef, wx: number, wz: number): boolean {
+  const halfWall = EXT_WALL_T / 2
+  return (
+    wx < -layout.width - halfWall ||
+    wx > layout.width + halfWall ||
+    wz < -layout.depth - halfWall ||
+    wz > layout.depth + halfWall
+  )
+}
+
+/**
+ * 按二维世界坐标 `(wx, wz)` 计算地面高度：
+ * - 室内返回 `0`；
+ * - 室外且位于南门台阶宽度与纵深范围内时沿台阶平滑过渡；
+ * - 其余室外（含南散步道台阶两侧及西、东、北三侧步道与草地）返回 `OUTDOOR_GROUND_Y`。
+ */
+export function groundYForPosition(layout: HouseLayoutDef, wx: number, wz: number): number {
+  if (!isOutdoorPosition(layout, wx, wz)) return 0
+  const entCenterX = (layout.entrance.x + layout.entrance.span / 2) * cellSize - layout.width
+  const stepHalfW = (layout.entrance.span * cellSize + 0.8) / 2
+  if (
+    Math.abs(wx - entCenterX) <= stepHalfW &&
+    wz > layout.depth + EXT_WALL_T / 2 &&
+    wz < layout.depth + STEP_BOTTOM_OFFSET
+  ) {
+    return entranceGroundYForDepth(layout.depth, wz)
+  }
+  return OUTDOOR_GROUND_Y
+}
+
 type RawNodeSpec = readonly [id: string, wx: number, wz: number]
 type RawEdgeSpec = readonly [a: string, b: string]
 
@@ -675,6 +710,7 @@ export class InteriorNavigator {
   private readonly windowCandidates: readonly WindowChoreCandidate[]
   private readonly doorTracker: DoorTriggerTracker
   private readonly entCenterX: number
+  private readonly entStepHalfW: number
 
   private blocked: boolean[][]
   private furnitureList: readonly PlacedFurniture[] = []
@@ -685,6 +721,7 @@ export class InteriorNavigator {
     this.outdoorGraph = buildOutdoorGraph(layout)
     this.doorTracker = new DoorTriggerTracker(layout)
     this.entCenterX = (layout.entrance.x + layout.entrance.span / 2) * cellSize - layout.width
+    this.entStepHalfW = (layout.entrance.span * cellSize + 0.8) / 2
 
     this.roomGrid = Array.from({ length: layout.depth }, (_, z) =>
       Array.from({ length: layout.width }, (_, x) => roomAtCell(layout, x, z) ?? null),
@@ -791,6 +828,22 @@ export class InteriorNavigator {
 
   entranceGroundY(wz: number): number {
     return entranceGroundYForDepth(this.layout.depth, wz)
+  }
+
+  isOutdoor(wx: number, wz: number): boolean {
+    return isOutdoorPosition(this.layout, wx, wz)
+  }
+
+  groundYAt(wx: number, wz: number): number {
+    return groundYForPosition(this.layout, wx, wz)
+  }
+
+  isOnEntranceSteps(wx: number, wz: number): boolean {
+    return (
+      Math.abs(wx - this.entCenterX) <= this.entStepHalfW &&
+      wz > this.layout.depth + 0.5 &&
+      wz < this.layout.depth + 2.2
+    )
   }
 
   evaluateDoorTriggers(
@@ -971,7 +1024,7 @@ export class InteriorNavigator {
    * - 若当前连通片全被 `solid` 家具塞满无格可站，回退到受 `doorClearanceCells` 永久保护的南大门内侧净空格。
    */
   findNearestSafeCell(wx: number, wz: number): NavPoint {
-    if (wz > this.layout.depth + STEP_TOP_OFFSET) {
+    if (this.isOutdoor(wx, wz)) {
       const node = this.nearestOutdoorNode(wx, wz)
       return this.outdoorPointForNode(node)
     }

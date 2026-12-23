@@ -13,7 +13,7 @@ import {
   newMerchant, recordMerchantProduction, recordMerchantSales, reserveMerchantSale, resetMerchantRun, synchronizeMerchant,
 } from './merchant.ts';
 import {
-  abandonOrder, activeMerchantHoldQuantity, attemptScheduledOrder, deliverOrder, newOrders, orderItemTags, raiseOrderCapacity,
+  abandonOrder, activeMerchantHoldQuantity, attemptScheduledOrder, deliverOrder, isProduct, newOrders, orderItemTags, raiseOrderCapacity,
   recordOrderAcquisition, recordOrderProduction, resetOrderRun, synchronizeOrders,
 } from './orders.ts';
 import { activeGuideTask } from './objectives.ts';
@@ -196,6 +196,11 @@ function shareOf(supplied, requested) {
   const share = (supplied * utilizationScale + requested / 2n) / requested;
   return share < utilizationScale ? share : utilizationScale;
 }
+// Hundredths per hour of an amount that carries the utilization scale.
+function utilizedHourlyHundredths(amount, duration) {
+  const scaled = duration * utilizationScale;
+  return (amount * 360_000_000n + scaled / 2n) / scaled;
+}
 
 // Real hourly output: facilities run at full speed; each station runs at the smallest share of its
 // inputs. Every input counts as in stock for a station that has a batch running (end after the
@@ -328,22 +333,43 @@ export function actualHourlyProduction(world) {
     for (const input of group.inputs) addRate(input.id, group.duration, 0n, input.needed * utilization);
   });
 
-  const roundHourlyHundredths = (amount, duration) => {
-    const scaled = duration * utilizationScale;
-    return (amount * 360_000_000n + scaled / 2n) / scaled;
-  };
   return Array.from(lines, ([id, total]) => {
-    const produced = roundHourlyHundredths(total.produced, total.duration);
-    const consumed = roundHourlyHundredths(total.consumed, total.duration);
+    const produced = utilizedHourlyHundredths(total.produced, total.duration);
+    const consumed = utilizedHourlyHundredths(total.consumed, total.duration);
     return { id, produced, consumed, net: produced - consumed,
       arranged: arranged.has(id), starved: starved.has(id), short: short.has(id) };
   });
+}
+
+// True when no product's recorded peak can rise: each already covers the output of all its lines at full
+// speed. actualHourlyProduction uses at most utilizationScale for every line and one duration per item, so
+// its produced amount never exceeds the sum below, and both round through the same non-decreasing function.
+// Products without a line produce 0 there and raise nothing.
+function orderCapacityAtFullSpeed(world) {
+  const outputs = new Map<string, bigint>();
+  const add = (id, output) => outputs.set(id, (outputs.get(id) ?? 0n) + output);
+  for (const [kind, facilities] of Object.entries(world.facilities) as [string, any][]) {
+    for (const { recipe, level } of facilities) {
+      if (isProduct(recipe)) add(recipe, facilityOutput(world, kind, recipe, BigInt(level)));
+    }
+  }
+  for (const stations of Object.values(world.stations) as any[]) {
+    for (const { recipe, level } of stations) {
+      if (isProduct(recipe)) add(recipe, stationOutput(recipe, level ?? '1'));
+    }
+  }
+  for (const [id, output] of outputs) {
+    const full = utilizedHourlyHundredths(output * utilizationScale, BigInt(productionDurationMs(world, id)));
+    if (full > (world.orders.capacity[id] ?? 0n)) return false;
+  }
+  return true;
 }
 
 // Order sizes cap at the products' peak real output this run (order spec). Call after any action that
 // may change arrangements, levels, technology or stock, once on load before offline settlement, and at
 // the end of an advance that completed at least one batch.
 export function recordOrderCapacity(world) {
+  if (orderCapacityAtFullSpeed(world)) return false;
   return raiseOrderCapacity(world, actualHourlyProduction(world));
 }
 

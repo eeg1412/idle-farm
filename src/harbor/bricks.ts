@@ -106,9 +106,15 @@ export function flatInstances(count:number){
  mesh.receiveShadow=true
  return mesh
 }
+// One built draw of a finished kit, ready to copy into another model.
+type Baked={
+ geometry:T.BufferGeometry,material:T.Material|T.Material[],matrices:Float32Array,colors:Float32Array
+ sphere:T.Sphere,order:number,cast:boolean,receive:boolean,tags:Record<string,unknown>
+}
 export class Kit{
  private wet?:Kit
  private below?:Kit
+ private baked?:Baked[]
  public parts:Map<string,{color:number,matrix:T.Matrix4}[]>
  private readonly prefix:string
  constructor(
@@ -194,6 +200,35 @@ export class Kit{
    // beneath every peg. Decorative studs on models still cast normally.
    mesh.castShadow=cast&&!ground&&!water;mesh.receiveShadow=true
    mesh.computeBoundingSphere();group.add(mesh)
+  }
+  return group
+ }
+ // Same meshes as build(), copied from the first result. Only for a kit that
+ // never gains, loses or moves a part afterwards, such as a shared crop pose.
+ stamp(){
+  if(!this.baked){
+   const first=this.build()
+   this.baked=(first.children as T.InstancedMesh[]).map(mesh=>({
+    geometry:mesh.geometry,material:mesh.material,
+    matrices:(mesh.instanceMatrix.array as Float32Array).slice(),
+    colors:(mesh.instanceColor!.array as Float32Array).slice(),
+    sphere:mesh.boundingSphere!.clone(),order:mesh.renderOrder,
+    cast:mesh.castShadow,receive:mesh.receiveShadow,tags:{...mesh.userData}
+   }))
+   return first
+  }
+  const group=new T.Group()
+  for(const part of this.baked){
+   // Start empty: a sized constructor would fill every matrix with identity.
+   const mesh=new T.InstancedMesh(part.geometry,part.material,0)
+   mesh.instanceMatrix=new T.InstancedBufferAttribute(part.matrices.slice(),16)
+   mesh.instanceColor=new T.InstancedBufferAttribute(part.colors.slice(),3)
+   mesh.count=mesh.instanceMatrix.count
+   mesh.boundingSphere=part.sphere.clone()
+   mesh.renderOrder=part.order
+   mesh.castShadow=part.cast;mesh.receiveShadow=part.receive
+   Object.assign(mesh.userData,part.tags)
+   group.add(mesh)
   }
   return group
  }

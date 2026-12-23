@@ -17,7 +17,7 @@ import {roofGlow} from './roof-glow'
 import {applyNaturalLighting,renderSunDirection,skylight} from './daylight'
 import {Atmosphere} from './atmosphere'
 import {validPlacement} from '../game/production-lines.ts'
-import {isHouseKind} from '../game/house-catalog.ts'
+import {isHouseKind,type HouseRoofColorId} from '../game/house-catalog.ts'
 import {buildTown,type Town} from './town'
 import {traffic} from './traffic'
 import {ParkingVisits} from './parking-visits'
@@ -52,7 +52,21 @@ function plotIndex(items:readonly {x:number,z:number}[]){
  return index
 }
 const drivewayKey=({x,z,turn}:Ornament)=>x+','+z+','+turn
-const sameChoice=(a:DecorationChoice,b:DecorationChoice)=>a.variety===b.variety&&a.stage===b.stage
+const sameChoice=(a:DecorationChoice,b:DecorationChoice)=>a.variety===b.variety&&a.stage===b.stage&&a.roofColor===b.roofColor
+// Models kept for decorations that left the view. The oldest go first.
+const parkedLimit=96
+// Terrain is prepared only after the map has rested for a while, one step at
+// a time, and only in frames that still have most of their time left.
+const prewarmRest=30,prewarmSpacing=8,prewarmSpare=8
+// Everything layoutOf() reads. Game actions either replace these arrays or
+// append to them, so the references and lengths identify one layout.
+function layoutInputs(world:any):unknown[]{
+ const {lineGhosts,decorations,pendingLines,bricks,facilities,stations}=world
+ return [lineGhosts,decorations,pendingLines,bricks,
+  lineGhosts?.length,decorations?.length,pendingLines?.length,bricks?.length,
+  facilities.C.length,facilities.L.length,facilities.F.length,facilities.M.length,
+  stations.I.length,stations.P.length]
+}
 const clamp=T.MathUtils.clamp, half=Math.PI/2
 const seaBlue=new T.Color(0x399dd3),moonBlue=new T.Color(0x183e76)
 // Unforced map frames are paced to 60 per second on a fixed grid of due times.
@@ -97,6 +111,9 @@ export class Harbor {
  private readonly atmosphere=new Atmosphere()
  private prepareOutputs=true
  layoutDirty=true
+ private planned?:unknown[]
+ private prewarming=true
+ private restingFrames=0
  projection=0
  bakedProjection=-1
  lastView?:T.OrthographicCamera
@@ -118,7 +135,10 @@ export class Harbor {
  private parcelIndex=plotIndex(this.parcels)
  private ornamentIndex=plotIndex(this.ornaments)
  private visibleOrnaments=new Map<string,OrnamentModel>()
+ private parkedOrnaments=new Map<string,OrnamentModel>()
  private activeOrnaments:OrnamentModel[]=[]
+ private roofColorPreview:{instanceId:number,roofColor?:HouseRoofColorId}|null=null
+ private houseRoofColors=new Map<number,HouseRoofColorId|undefined>()
  private missingParking=new Set<string>()
  private warningPoints:{x:number,y:number}[]=[]
  private roofOrientation=new T.Quaternion()
@@ -167,6 +187,8 @@ export class Harbor {
   map.cars=traffic()
   const passages=new PassageBook()
   map.visits=new ParkingVisits(Math.random,passages)
+  yield
+  yield* map.visits.prepareStatic()
   yield
   map.fx=life()
   yield
@@ -519,6 +541,65 @@ export class Harbor {
  ghostAt(q?:{x:number,z:number}|null){
   return q?this.lineGhosts.at(q):undefined
  }
+ private roofColorFor(item?:{kind?:string,instanceId?:number}):HouseRoofColorId|undefined{
+  if(!item||!isHouseKind(item.kind)||!Number.isSafeInteger(item.instanceId))return undefined
+  if(this.roofColorPreview&&this.roofColorPreview.instanceId===item.instanceId)return this.roofColorPreview.roofColor
+  return this.worldRef?.houseInteriors?.[String(item.instanceId)]?.roofColor
+ }
+ private ornamentChoice(item:Ornament):DecorationChoice{
+  const roofColor=this.roofColorFor(item)
+  return roofColor===undefined
+   ?{variety:item.variety,stage:item.stage}
+   :{variety:item.variety,stage:item.stage,roofColor}
+ }
+ setHouseRoofPreview(instanceId:number|null,roofColor?:HouseRoofColorId){
+  const prev=this.roofColorPreview
+  if(instanceId===null){
+   if(!prev)return
+   this.roofColorPreview=null
+  }else{
+   if(prev&&prev.instanceId===instanceId&&prev.roofColor===roofColor)return
+   this.roofColorPreview={instanceId,roofColor}
+  }
+  this.layoutDirty=true
+  this.backdrop.invalidate()
+  this.flag=true
+ }
+ private houseRoofColorChanged(world:any){
+  const interiors=world?.houseInteriors
+  for(const [id,color] of this.houseRoofColors){
+   if(interiors?.[String(id)]?.roofColor!==color)return true
+  }
+  return false
+ }
+ private syncHouseRoofColors(world:any,ornaments:readonly Ornament[]){
+  const interiors=world?.houseInteriors
+  let changed=false
+  let count=0
+  for(const d of ornaments){
+   if(!isHouseKind(d.kind)||!Number.isSafeInteger(d.instanceId))continue
+   const id=d.instanceId!
+   count++
+   const color:HouseRoofColorId|undefined=interiors?.[String(id)]?.roofColor
+   if(!this.houseRoofColors.has(id)||this.houseRoofColors.get(id)!==color){
+    this.houseRoofColors.set(id,color)
+    changed=true
+   }
+  }
+  if(this.houseRoofColors.size!==count){
+   const keep=new Set<number>()
+   for(const d of ornaments){
+    if(isHouseKind(d.kind)&&Number.isSafeInteger(d.instanceId))keep.add(d.instanceId!)
+   }
+   for(const id of this.houseRoofColors.keys()){
+    if(!keep.has(id)){
+     this.houseRoofColors.delete(id)
+     changed=true
+    }
+   }
+  }
+  return changed
+ }
  private selectedLot(edit:any):Ornament|undefined{
   if(!edit?.decor||edit.kind!=='parking'||!edit.origin)return
   // A committed layout can arrive before the placement panel closes. Never
@@ -571,22 +652,49 @@ export class Harbor {
     if(d.kind==='tavern'||d.kind==='tent'&&parkingTurns(d.x,d.z).includes(d.turn))approaches.push(d)
    }
    this.land.parking(approaches)
+   this.prewarming=true
+   // Drop parked models whose decoration was sold, moved, covered or changed.
+   if(this.parkedOrnaments?.size)for(const [key,m] of this.parkedOrnaments){
+    const i=this.ornamentIndex.get(key),item=i===undefined?undefined:this.ornaments[i]
+    if(item&&!occupied.has(key)&&m.kind===item.kind&&sameChoice(m,this.ornamentChoice(item)))continue
+    this.parkedOrnaments.delete(key)
+    m.dispose()
+   }
   }
   // Hide the lifted lot only in the render pass, including its lamps and
   // shadow casters. This also applies when a camera change rebuilds the batch.
   if(selected)occupied.add(selected.x+','+selected.z)
   if(edit)occupied.add(edit.x+','+edit.z)
   const connections=pathConnections(this.ornaments,occupied)
+  const parked=this.parkedOrnaments??=new Map()
+  const outside=new Map<string,Ornament>()
   for(const item of this.ornaments){
    const {kind,x,z,turn}=item
    const dx=x+boardOffset-this.cx,dz=z+boardOffset-this.cz
-   if(!this.casters.covers(dx*cs-dz*sn,2-(dx*sn+dz*cs)*up,c.right+8,c.top+10,12))continue
    const key=x+','+z
+   if(!this.casters.covers(dx*cs-dz*sn,2-(dx*sn+dz*cs)*up,c.right+8,c.top+10,12)){
+    if(this.visibleOrnaments.has(key)&&!occupied.has(key))outside.set(key,item)
+    continue
+   }
    if(occupied.has(key))continue
-   const cached=this.visibleOrnaments.get(key)
    const joins=connections(item)
-   const m=cached?.kind===kind&&cached.joins===joins&&sameChoice(cached,item)?cached:
-    {kind,joins,variety:item.variety,stage:item.stage,...decorationModel(kind,joins,item)}
+   const choice=this.ornamentChoice(item)
+   const fits=(m?:OrnamentModel)=>m?.kind===kind&&m.joins===joins&&sameChoice(m,choice)
+   let m=this.visibleOrnaments.get(key)
+   if(!m||!fits(m)){
+    const kept=parked.get(key)
+    parked.delete(key)
+    if(kept&&fits(kept)){
+     // Return to the pose of a new model. The door and any animation are
+     // set again later in this frame, before the map is drawn.
+     m=kept
+     m.root.visible=true
+     m.setDoorOpen?.(0)
+    }else{
+     kept?.dispose()
+     m={kind,joins,variety:choice.variety,stage:choice.stage,roofColor:choice.roofColor,...decorationModel(kind,joins,choice)}
+    }
+   }
    m.root.position.set(x+boardOffset,0,z+boardOffset);m.root.rotation.y=turn*half
    this.houses.add(m.root,level)
    if(m.fixtures){
@@ -597,7 +705,17 @@ export class Harbor {
    if(m.root.userData.lawnLights)this.lawnLights.push(m.root)
    next.set(key,m)
   }
-  for(const [key,m] of this.visibleOrnaments)if(next.get(key)!==m)m.dispose()
+  for(const [key,m] of this.visibleOrnaments){
+   if(next.get(key)===m)continue
+   const item=outside.get(key)
+   if(item&&m.kind===item.kind&&sameChoice(m,this.ornamentChoice(item)))parked.set(key,m)
+   else m.dispose()
+  }
+  for(const [key,m] of parked){
+   if(parked.size<=parkedLimit)break
+   parked.delete(key)
+   m.dispose()
+  }
   this.visibleOrnaments=next
   this.fixtureLights=fixtures
  }
@@ -701,13 +819,19 @@ export class Harbor {
  sync(world:any){
   const changedGhosts=this.lineGhosts.index(world.lineGhosts)
   const ornaments=world.decorations??emptyOrnaments
-  if(this.worldRef===world&&this.ornaments===ornaments&&!changedGhosts&&!this.production.changed(world))return
-  const arr=layoutOf(world)
-  const changed=arr.length!==this.parcels.length||arr.some((p,i)=>{
+  if(this.worldRef===world&&this.ornaments===ornaments&&!changedGhosts&&!this.houseRoofColorChanged(world)&&!this.production.changed(world))return
+  // Most world updates only advance production. The current parcels already
+  // hold the plan of the same inputs.
+  const inputs=layoutInputs(world),planned=this.planned
+  const samePlan=!!planned&&inputs.every((value,i)=>value===planned[i])
+  this.planned=inputs
+  const arr=samePlan?this.parcels:layoutOf(world)
+  const changed=!samePlan&&(arr.length!==this.parcels.length||arr.some((p,i)=>{
    const a=this.parcels[i]
    return p.kind!==a.kind||p.index!==a.index||p.turn!==a.turn||p.x!==a.x||p.z!==a.z
-  })
-  const changedDecor=ornaments.length!==this.ornaments.length||ornaments.some((d,i)=>{
+  }))
+  const changedRoofColors=this.syncHouseRoofColors(world,ornaments)
+  const changedDecor=changedRoofColors||ornaments.length!==this.ornaments.length||ornaments.some((d,i)=>{
    const a=this.ornaments[i]
    return d.kind!==a.kind||d.turn!==a.turn||d.x!==a.x||d.z!==a.z||d.instanceId!==a.instanceId||!sameChoice(d,a)
   })
@@ -758,15 +882,20 @@ export class Harbor {
   if(changedLine)this.crew.index(this.parcels,edit)
   this.markerKey=''
   if(!edit)this.marks.hide()
+  const editChoice:DecorationChoice|undefined=edit?.decor?{
+   variety:edit.variety,
+   stage:edit.stage,
+   roofColor:isHouseKind(edit.kind)&&edit.origin?this.roofColorFor(edit.origin):undefined
+  }:undefined
   if(this.ghost && (!edit||this.ghost.kind!==edit.kind||this.ghost.recipe!==edit.recipe||
-     !!this.placement!==!!edit.decor||edit.decor&&!sameChoice(this.ghost,edit))){
+     !!this.placement!==!!edit.decor||editChoice&&!sameChoice(this.ghost,editChoice))){
    this.placement?.dispose();this.placement=undefined
    this.ghost.dispose();this.ghost=undefined
   }
   if(edit){
    const m=this.ghost??={
-    ...(edit.decor?decorationModel(edit.kind,0,edit,'preview'):lineModel(edit.kind,edit.recipe,true)),
-    kind:edit.kind,recipe:edit.recipe,variety:edit.variety,stage:edit.stage
+    ...(edit.decor?decorationModel(edit.kind,0,editChoice,'preview'):lineModel(edit.kind,edit.recipe,true)),
+    kind:edit.kind,recipe:edit.recipe,variety:editChoice?.variety,stage:editChoice?.stage,roofColor:editChoice?.roofColor
    }
    m.root.position.set(edit.x+boardOffset,.58,edit.z+boardOffset);m.root.rotation.y=edit.turn*half;if(!m.root.parent)this.backdrop.live(m.root)
    if(edit.decor&&!this.placement){
@@ -958,7 +1087,8 @@ export class Harbor {
    this.lineGhosts.gather(edit,level,cx,cz,angle,elevation,snapshot)
    this.backdrop.layoutChanged()
   }
-  if(snapshot||this.renderedProjection!==this.projection){
+  const moved=this.renderedProjection!==this.projection
+  if(snapshot||moved){
    this.production.select(this.cx,this.cz,this.angle,this.elevation,c,this.casters)
    this.selectOrnaments()
    this.renderedProjection=this.projection
@@ -1028,7 +1158,21 @@ export class Harbor {
   }
   // Invalidate after draw so the next prepare can rebuild the affected street blocks.
   this.releaseDriveways()
-  this.frameProbe.end(performance.now())
+  const finished=performance.now()
+  this.frameProbe.end(finished)
+  if(this.prewarming)this.prewarm(moved,!snapshot&&!force&&finished-now<=prewarmSpare)
   return true
+ }
+ // Panning into new land otherwise builds several street blocks and tree
+ // models in one frame. Build them one by one while nothing else moves the
+ // view. They stay hidden until land.view(), which also prepares materials.
+ private prewarm(moved:boolean,spare:boolean){
+  if(moved||this.current||this.placementFocus||this.layoutDirty){
+   this.restingFrames=0
+   return
+  }
+  // A frame that baked, or ran long, waits for the next turn.
+  if(++this.restingFrames<prewarmRest||this.restingFrames%prewarmSpacing||!spare)return
+  this.prewarming=this.land.prewarm()
  }
 }

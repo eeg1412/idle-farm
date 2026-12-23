@@ -149,7 +149,8 @@ try {
       scene.background = house.bgColor
       if (house.shadowDirty || !house.sunLight.shadow.map) {
         house.sunLight.shadow.needsUpdate = true
-        for (const spot of house.spotShadowPool) spot.shadow.needsUpdate = !spot.shadow.map
+        const lampShadow = house.lighting.light.shadow
+        lampShadow.needsUpdate = !lampShadow.map
         r.shadowMap.needsUpdate = true
         house.shadowDirty = false
       }

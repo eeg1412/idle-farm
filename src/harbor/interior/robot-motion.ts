@@ -537,6 +537,9 @@ function createParticleMaterial(color: number, propMaterial?: T.Material): T.Mat
     cloned.color.setHex(color)
     cloned.roughness = 0.45
     cloned.metalness = 0.02
+    // clone() copies neither of these, so the particles would lose the room light.
+    cloned.onBeforeCompile = propMaterial.onBeforeCompile
+    cloned.customProgramCacheKey = propMaterial.customProgramCacheKey
     return cloned
   }
   return new T.MeshStandardMaterial({ color, roughness: 0.45, metalness: 0.02 })

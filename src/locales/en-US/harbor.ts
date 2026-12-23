@@ -5,6 +5,8 @@ export default {
       lines: 'Pick a line and I’ll cast my building spell!',
       // 用途：妮娅的待放置横幅提示｜上限：全角 30／半角 60
       pending: 'These lines are yours! Pick a spot and I’ll cast my spell!',
+      // 用途：妮娅的房屋横幅提示｜上限：全角 30／半角 60
+      houseTab: 'Pick a manor! Once built, head in and I’ll cast my spell!',
       // 用途：妮娅的装饰横幅提示｜上限：全角 30／半角 60
       decor: 'I did the math! Placing stored decor costs no Decor Shells!',
       // 用途：点击旅店或帐篷缺停车场气泡时妮娅的说明｜上限：全角 30／半角 60
@@ -15,6 +17,8 @@ export default {
       lines: 'Pick a line. Let’s find a spot for it together.',
       // 用途：赫曼的待放置横幅提示｜上限：全角 30／半角 60
       pending: 'No need to buy these lines again. Just pick a spot.',
+      // 用途：赫曼的房屋横幅提示｜上限：全角 30／半角 60
+      houseTab: 'Pick a house you like. Once built, let’s decorate inside.',
       // 用途：赫曼的装饰横幅提示｜上限：全角 30／半角 60
       decor: 'Your decor’s tucked away. Put it back out anytime.',
       // 用途：点击旅店或帐篷缺停车场气泡时赫曼的说明｜上限：全角 30／半角 60
@@ -25,6 +29,8 @@ export default {
       lines: 'Select a line, then specify a plot.',
       // 用途：夜班机器人待放置横幅提示｜上限：全角 30／半角 60
       pending: 'Lines awaiting placement require no further purchase.',
+      // 用途：夜班机器人房屋横幅提示｜上限：全角 30／半角 60
+      houseTab: 'Select a house and plot. Enter to decorate once built.',
       // 用途：夜班机器人装饰横幅提示｜上限：全角 30／半角 60
       decor: 'Decor placement uses existing stock first.',
       // 用途：点击旅店或帐篷缺停车场气泡时夜班机器人的说明｜上限：全角 30／半角 60
@@ -351,7 +357,7 @@ export default {
   cropC86: 'Balloon flower',
   // 用途：港口建造装饰卡与摆放面板的苦杏树名称（卡片文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
   cropC87: 'Almond',
-  // 用途：港口建造弹窗装饰房屋筛选页签（文字宽 88px，15px 字）｜上限：全角 5／半角 10
+  // 用途：港口建造弹窗房屋页签（宽 88px，15px 字）｜上限：全角 5／半角 10
   houseTab: 'Houses',
   // 用途：港口建造弹窗房屋装饰田园别墅卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
   villa: 'Country villa',

@@ -9,7 +9,7 @@ import { activeCapacity, capacityFor, nextStop, parkingStyle, reschedule, return
 import { dawnOffset, estateSeed, parkingWindow, seededArrivals, stayPlan, tourSeconds, type SeededArrival } from './parking-seed'
 import { prepareInspectionPaths } from './inspection-paths'
 import { carCount, trafficCar } from './traffic-cars'
-import { visitorModel } from './visitor-model'
+import { visitorModel, visitorPrograms } from './visitor-model'
 import { isVisitorSight, returnFromTavern, sameTarget, strollStops, visitorWalk, walkToTavern } from './visitor-walk'
 import { PassageBook, type LineVisit } from './passage-book'
 import { period } from './traffic-network'
@@ -126,6 +126,22 @@ function guestCar(style:number) {
   }
 }
 
+// Materials release their programs with the last visitor, flash or guest
+// car. Hold one hidden copy of each, solid and fading, for the next arrival.
+function heldPrograms() {
+  const root = visitorPrograms()
+  root.name = 'visit-programs'
+  const solid = guestCar(0), fading = guestCar(0)
+  fading.update(0,0,{x:0,z:0,turn:0},.5)
+  root.add(solid.root,fading.root)
+  root.traverse(node => {
+    node.castShadow = false
+    node.raycast = () => {}
+  })
+  root.visible = false
+  return root
+}
+
 // Each delay skips a conflicting interval, then the traffic timetable
 // must be checked again. Give up this attempt rather than claiming a bay
 // for more than a traffic cycle just to wait for a clear passage.
@@ -210,10 +226,24 @@ export class ParkingVisits {
   private readonly book:PassageBook
   private readonly canVisit = (visit:LineVisit) => this.book.lineAvailable(visit)
   private far = false
+  private programs?:T.Group
 
   constructor(random:()=>number=Math.random,book=new PassageBook()) {
     this.initialSession = this.session = Math.floor(random()*0x100000000)
     this.book = book
+  }
+
+  // Build the fixed tables one per step while the map loads. Later calls
+  // find them ready, and an unprepared session still builds them on demand.
+  *prepareStatic():Generator<void,void,void> {
+    prepareParkingTraffic()
+    yield
+    // The grid of the scheduled cars comes first, then the walkways on it.
+    prepareInspectionPaths()
+    yield
+    prepareInspectionPaths()
+    yield
+    if (!this.programs) this.root.add(this.programs = heldPrograms())
   }
 
   seedEstate(accountSeed:string,completedRuns:number,runAgeSeconds=Infinity) {

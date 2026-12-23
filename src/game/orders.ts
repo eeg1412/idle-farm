@@ -24,7 +24,7 @@ const challengeHours = [8n, 24n];
 // A normal order asks for 1–4 whole hours of the product's peak output.
 const normalHours = [1n, 4n];
 const decimal = /^(0|[1-9]\d*)$/;
-const isProduct = (id) => typeof id === 'string' && Object.hasOwn(catalog.items, id) &&
+export const isProduct = (id) => typeof id === 'string' && Object.hasOwn(catalog.items, id) &&
   catalog.items[id].kind.startsWith('P');
 const products = Object.keys(catalog.items).filter(isProduct).sort();
 const orderTypes = new Set(['high', 'normal', 'challenge']);

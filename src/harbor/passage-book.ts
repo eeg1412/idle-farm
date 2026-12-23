@@ -17,7 +17,8 @@ type Box={minX:number,maxX:number,minZ:number,maxZ:number,from:number,to:number}
 type Leg=Box & {x:number,z:number,dx:number,dz:number}
 type Window={lo:number,hi:number,open?:boolean}
 type Grid<T extends Box>=Map<number,T[]>
-type Vehicle={start:number,grid:Grid<Box>}
+type Sweep={grid:Grid<Box>,box:Box}
+type Vehicle=Sweep & {start:number}
 const gap=2*radius
 const diagonal=Math.hypot(halfLength,halfWidth)
 
@@ -94,6 +95,33 @@ function people(a:Leg,b:Leg){
   if(hi>=0)return {lo,hi}
 }
 
+// Bounds of a whole reservation. The time span also covers a leg whose
+// ends are out of order.
+const noBounds=():Box=>({minX:Infinity,maxX:-Infinity,minZ:Infinity,maxZ:-Infinity,from:Infinity,to:-Infinity})
+function include(all:Box,b:Box){
+  all.minX=Math.min(all.minX,b.minX)
+  all.maxX=Math.max(all.maxX,b.maxX)
+  all.minZ=Math.min(all.minZ,b.minZ)
+  all.maxZ=Math.max(all.maxZ,b.maxZ)
+  all.from=Math.min(all.from,b.from,b.to)
+  all.to=Math.max(all.to,b.from,b.to)
+}
+function bounds(boxes:readonly Box[]){
+  const all=noBounds()
+  for(const b of boxes)include(all,b)
+  return all
+}
+// Same padded comparisons as nearby(). Rounding is monotone, so bounds
+// that are apart leave no pair of their members for it to return.
+function apart(a:Box,b:Box,pad:number){
+  return a.minX-pad>b.maxX||a.minZ-pad>b.maxZ||a.maxX+pad<b.minX||a.maxZ+pad<b.minZ
+}
+// Far above the rounding of the few time sums in people() and
+// blockedWindow(). An open-ended stay makes it infinite and is never skipped.
+function timeMargin(a:Box,b:Box,start=0){
+  return 1e-6+1e-9*Math.max(Math.abs(a.from),Math.abs(a.to),Math.abs(b.from),Math.abs(b.to),Math.abs(start))
+}
+
 // Index occupied cells once per reservation, including long walk segments.
 const cell=(x:number)=>Math.floor(x/12)
 function add<T extends Box>(grid:Grid<T>,box:T){
@@ -118,7 +146,9 @@ function firstPossible(list:Box[],from:number){
   }
   return lo
 }
-function* nearby<T extends Box>(grid:Grid<T>,leg:Leg,pad:number,maxDelay=Infinity){
+// The caller reads the matches before the next query overwrites them.
+function nearby<T extends Box>(grid:Grid<T>,leg:Leg,pad:number,maxDelay:number,found:T[]){
+  found.length=0
   const x=leg.minX-pad,z=leg.minZ-pad
   const bounded=maxDelay<Infinity&&leg.from<=leg.to
   for(let i=cell(x);i<=cell(leg.maxX+pad);i++)for(let j=cell(z);j<=cell(leg.maxZ+pad);j++){
@@ -129,12 +159,14 @@ function* nearby<T extends Box>(grid:Grid<T>,leg:Leg,pad:number,maxDelay=Infinit
       // Use the same subtraction order as people()'s base-da.
       if(bounded&&b.from-leg.from-(leg.to-leg.from)>maxDelay)break
       if(x>b.maxX||z>b.maxZ||leg.maxX+pad<b.minX||leg.maxZ+pad<b.minZ)continue
-      if(i===cell(Math.max(x,b.minX))&&j===cell(Math.max(z,b.minZ)))yield b
+      if(i===cell(Math.max(x,b.minX))&&j===cell(Math.max(z,b.minZ)))found.push(b)
     }
   }
+  return found
 }
+const nearLegs:Leg[]=[],nearBoxes:Box[]=[]
 
-function sweep(grid:Grid<Box>,from:number,to:number,x:number,z:number,yaw:number,
+function sweep({grid,box}:Sweep,from:number,to:number,x:number,z:number,yaw:number,
   end:{x:number,z:number,yaw:number},stationary=false){
   const turn=yaw!==end.yaw,c=Math.abs(Math.cos(yaw)),s=Math.abs(Math.sin(yaw))
   // A parking-drive quarter turn lasts at least .75 s. In .125 s a turn
@@ -143,46 +175,57 @@ function sweep(grid:Grid<Box>,from:number,to:number,x:number,z:number,yaw:number
   const extra=stationary?0:Math.max(0,11*(to-from)-Math.hypot(end.x-x,end.z-z))/2
   const w=radius+(turn?diagonal:c*(halfLength+extra)+s*halfWidth)
   const d=radius+(turn?diagonal:s*(halfLength+extra)+c*halfWidth)
-  add(grid,{from,to,minX:Math.min(x,end.x)-w,maxX:Math.max(x,end.x)+w,
-    minZ:Math.min(z,end.z)-d,maxZ:Math.max(z,end.z)+d})
+  const part={from,to,minX:Math.min(x,end.x)-w,maxX:Math.max(x,end.x)+w,
+    minZ:Math.min(z,end.z)-d,maxZ:Math.max(z,end.z)+d}
+  add(grid,part)
+  include(box,part)
 }
-const sweeps=new WeakMap<DriveBooking['drive'],Grid<Box>>()
+const sweeps=new WeakMap<DriveBooking['drive'],Sweep>()
 function moving({drive,start}:DriveBooking):Vehicle{
-  let grid=sweeps.get(drive)
-  if(!grid){
-    grid=new Map()
+  let swept=sweeps.get(drive)
+  if(!swept){
+    swept={grid:new Map(),box:noBounds()}
     let {x,z,yaw}=drive.sample(0)
     let t=0
     do{
       const next=Math.min(t+.125,drive.duration),p=drive.sample(next)
-      sweep(grid,t,next,x,z,yaw,p)
+      sweep(swept,t,next,x,z,yaw,p)
       x=p.x;z=p.z;yaw=p.yaw;t=next
     }while(t<drive.duration)
-    sweeps.set(drive,grid)
+    sweeps.set(drive,swept)
   }
-  return {start,grid}
+  return {start,grid:swept.grid,box:swept.box}
 }
 function parked({drive,start}:DriveBooking,departure:DriveBooking):Vehicle{
-  const grid:Grid<Box>=new Map(),at=start+drive.duration
+  const swept:Sweep={grid:new Map(),box:noBounds()},at=start+drive.duration
   if(departure.start>at){
     const p=drive.sample(drive.duration)
-    sweep(grid,0,departure.start-at,p.x,p.z,p.yaw,p,true)
+    sweep(swept,0,departure.start-at,p.x,p.z,p.yaw,p,true)
   }
-  return {start:at,grid}
+  return {start:at,grid:swept.grid,box:swept.box}
 }
 
 // Clip the entire walk segment to each swept vehicle rectangle. Reversing
 // the query (delaying the vehicle) negates the forbidden time interval.
-function vehicles(walk:Leg[],vehicle:Vehicle,driving:boolean,blocked:Window[]){
-  for(const a of walk)for(const b of nearby(vehicle.grid,a,0)){
-    const w=blockedWindow(a,b,vehicle.start)
-    if(!w)continue
-    if(driving?w.lo<=0:w.hi>=0)blocked.push(driving?{lo:-w.hi,hi:-w.lo}:w)
+function vehicles(walk:Leg[],all:Box,{start,grid,box}:Vehicle,driving:boolean,blocked:Window[]){
+  if(apart(all,box,0))return
+  // A walker already gone before the car sets off has lo>0 when driving.
+  // A car already gone before the walker arrives has hi<0 otherwise.
+  const margin=timeMargin(all,box,start)
+  const first=start+box.from-margin,last=start+box.to+margin
+  for(const a of walk){
+    if(driving?first>Math.max(a.from,a.to):last<Math.min(a.from,a.to))continue
+    if(apart(a,box,0))continue
+    for(const b of nearby(grid,a,0,Infinity,nearBoxes)){
+      const w=blockedWindow(a,b,start)
+      if(!w)continue
+      if(driving?w.lo<=0:w.hi>=0)blocked.push(driving?{lo:-w.hi,hi:-w.lo}:w)
+    }
   }
 }
 
 export class PassageBook {
-  private entries=new Map<Owner,{walk:Leg[],grid:Grid<Leg>,ordered:boolean,cars:Vehicle[],visits:readonly LineVisit[]}>()
+  private entries=new Map<Owner,{walk:Leg[],box:Box,grid:Grid<Leg>,ordered:boolean,cars:Vehicle[],visits:readonly LineVisit[]}>()
   private checkStreet:typeof streetDelay
   constructor(checkStreet=streetDelay){this.checkStreet=checkStreet}
   set(owner:Owner,points:readonly WalkPoint[],drives:readonly DriveBooking[]=[],lineVisits:readonly LineVisit[]=[],keepArrival=false){
@@ -193,7 +236,7 @@ export class PassageBook {
     const cars=drives[1]?.start===Infinity ? (keepArrival||walk.length ? [moving(drives[0])] : []) : drives.map(moving)
     if(drives.length===2)cars.push(parked(drives[0],drives[1]))
     const ordered=walk.every(leg=>leg.from<=leg.to)
-    this.entries.set(owner,{walk,grid,ordered,cars,visits:lineVisits})
+    this.entries.set(owner,{walk,box:bounds(walk),grid,ordered,cars,visits:lineVisits})
   }
   remove(owner:Owner){this.entries.delete(owner)}
   lineAvailable(visit:LineVisit){
@@ -207,27 +250,37 @@ export class PassageBook {
   walkDelay(points:readonly WalkPoint[],ignore?:Owner,lineVisits:readonly LineVisit[]=[],maxDelay=Infinity){
     const street=this.checkStreet(points)
     if(street===Infinity||street>maxDelay)return street
-    const walk=legs(points),blocked:Window[]=[]
-    for(const [owner,{grid,ordered,cars,visits}] of this.entries){
+    const walk=legs(points),all=bounds(walk),blocked:Window[]=[]
+    for(const [owner,{box,grid,ordered,cars,visits}] of this.entries){
       if(owner===ignore)continue
       for(const visit of lineVisits)for(const booked of visits){
         const window=visitWindow(visit,booked)
         if(window)blocked.push(window)
       }
       const limit=ordered?maxDelay:Infinity
-      for(const a of walk)for(const b of nearby(grid,a,gap,limit)){
-        const window=people(a,b)
-        if(!window)continue
-        if(window.lo<=0&&window.hi>=maxDelay)return Infinity
-        blocked.push(window)
+      if(!apart(all,box,gap)){
+        const margin=timeMargin(all,box)
+        for(const a of walk){
+          // people() drops a contact that is already over (hi<0). With a
+          // limit nearby() also stops at legs that start too late.
+          if(box.to+margin<Math.min(a.from,a.to))continue
+          if(limit<Infinity&&a.from<=a.to&&box.from-a.to-margin>limit)continue
+          if(apart(a,box,gap))continue
+          for(const b of nearby(grid,a,gap,limit,nearLegs)){
+            const window=people(a,b)
+            if(!window)continue
+            if(window.lo<=0&&window.hi>=maxDelay)return Infinity
+            blocked.push(window)
+          }
+        }
       }
-      for(const car of cars)vehicles(walk,car,false,blocked)
+      for(const car of cars)vehicles(walk,all,car,false,blocked)
     }
     return Math.max(street,delay(blocked))
   }
   private vehicleDelay(car:Vehicle,ignore?:Owner){
     const blocked:Window[]=[]
-    for(const [owner,{walk}] of this.entries)if(owner!==ignore)vehicles(walk,car,true,blocked)
+    for(const [owner,{walk,box}] of this.entries)if(owner!==ignore)vehicles(walk,box,car,true,blocked)
     return delay(blocked)
   }
   driveDelay(booking:DriveBooking,ignore?:Owner){

@@ -164,12 +164,31 @@ function cameraFlash(){
   return glow
 }
 
+function figureMesh(geometry:T.BufferGeometry){
+  const mesh=new T.SkinnedMesh(geometry,brickPlastic(true))
+  mesh.receiveShadow=true
+  return mesh
+}
+
+// One plain brick per program a visitor needs: the solid figure, its door
+// fade and the flash. They are only compiled, never posed or drawn.
+export function visitorPrograms(){
+  const root=new T.Group(),brick=new Kit()
+  brick.box(0,0,0,1,1,1,cream)
+  const geometry=bake([{kit:brick,bone:0}],true)
+  const solid=figureMesh(geometry),fading=figureMesh(geometry)
+  fading.material.transparent=true
+  for(const mesh of [solid,fading])mesh.bind(new T.Skeleton([new T.Bone()]))
+  root.add(solid,fading,cameraFlash())
+  return root
+}
+
 export function visitorModel(seed:number){
   const root=new T.Group()
   root.name='visitor'
   const geometry=bake(outfit(seed),true)
-  const material=brickPlastic(true)
-  const mesh=new T.SkinnedMesh(geometry,material)
+  const mesh=figureMesh(geometry)
+  const {material}=mesh
   const joints=Array.from({length:10},()=>new T.Bone())
   const [body,head,left,right,legL,legR,camera,wristL,wristR,strap]=joints
   const hips=new T.Bone()
@@ -191,7 +210,6 @@ export function visitorModel(seed:number){
   mesh.updateMatrixWorld(true)
   mesh.bind(new T.Skeleton(joints))
   mesh.boundingSphere=new T.Sphere(new T.Vector3(0,1.65,0),2.25)
-  mesh.receiveShadow=true
   root.add(mesh)
   const glow=cameraFlash()
   // Leave room for falloff beyond a subject four to five studs away.

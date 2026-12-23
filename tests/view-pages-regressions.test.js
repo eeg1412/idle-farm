@@ -8,6 +8,7 @@ import {
 import { techDefinitions, techTotalLevels, upgradeTech } from '../src/game/advancement.ts';
 import { useCapsules } from '../src/game/capsules.ts';
 import { decorationGroups, farmDecorKind, layoutOf, plots } from '../src/game/harbor.ts';
+import { houseKinds } from '../src/game/house-catalog.ts';
 import { parkingTurns } from '../src/game/parking.ts';
 import { marketRate, marketUnitPrice } from '../src/game/market.ts';
 import { drawQuality, qualityDrawOffer } from '../src/game/quality.ts';
@@ -66,7 +67,8 @@ function pageFixture(w, local = {}) {
 test('build menu uses the standard manager banner above its existing tabs, with night duty and tab hints', () => {
   const world = newWorld(0);
   for (const [nightShift, gender, buildTab] of [
-    [false, 'female', 'lines'], [false, 'male', 'decor'], [true, 'female', 'lines'],
+    [false, 'female', 'lines'], [false, 'female', 'houseTab'], [false, 'male', 'houseTab'],
+    [false, 'male', 'decor'], [true, 'female', 'lines'], [true, 'female', 'houseTab'],
   ]) {
     world.managers.roles.construction.gender = gender;
     const view = pageFixture(world, { buildTab });
@@ -264,6 +266,38 @@ test('returning from placement opens the new decoration group and keeps its card
       assert.deepEqual(view.find('placeOnMap', () => true), [kind, 1000n, undefined]);
     }
   }
+});
+
+test('build menu places houses in a top-level tab left of decor without sub-tabs', () => {
+  const world = newWorld(0);
+  const base = pageFixture(world);
+  drawPlotChoices(base.ui);
+  assert.deepEqual(base.find('tabs', () => true)[0].map(tab => tab.key), ['lines', 'houseTab', 'decor']);
+
+  const withPending = newWorld(0);
+  withPending.pendingLines = [{ kind: 'C', index: 0 }];
+  const pendingView = pageFixture(withPending);
+  drawPlotChoices(pendingView.ui);
+  assert.deepEqual(pendingView.find('tabs', () => true)[0].map(tab => tab.key), ['pending', 'lines', 'houseTab', 'decor']);
+
+  const returned = pageFixture(world);
+  drawPlotChoices(returned.ui, undefined, 'villa');
+  assert.equal(returned.ui.local.buildTab, 'houseTab');
+  const tabCalls = returned.calls.filter(([method]) => method === 'tabs');
+  assert.equal(tabCalls.length, 1);
+  assert.equal(tabCalls[0][1][1], 'houseTab');
+  const [cards] = returned.find('buildCards', () => true);
+  assert.deepEqual(cards.map(card => card.kind), [...houseKinds]);
+  assert.deepEqual(cards.map(card => card.label), houseKinds.map(kind => t('harbor.' + kind)));
+  assert.ok(returned.find('text', label => label === t('harbor.decorHint')));
+
+  const staleDecor = pageFixture(world, { buildTab: 'decor', decorGroup: 'houseTab' });
+  drawPlotChoices(staleDecor.ui);
+  const decorTabs = staleDecor.calls.filter(([method]) => method === 'tabs');
+  assert.equal(decorTabs.length, 2);
+  assert.deepEqual(decorTabs[1][1][0].map(tab => tab.key),
+    ['vegetationTab', 'roadsTab', 'leisureTab', 'sceneryTab', 'tourismTab', 'farmTab']);
+  assert.equal(decorTabs[1][1][1], 'vegetationTab');
 });
 
 test('tourism cards disable only the full kind, recheck stale picks and reopen after retrieval', () => {

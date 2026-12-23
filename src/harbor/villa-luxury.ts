@@ -1,4 +1,5 @@
 import { Group } from 'three'
+import { resolveHouseRoofPalette, type HouseRoofColorId, type HouseRoofPalette } from '../game/house-catalog.ts'
 import { Kit, release } from './bricks'
 import { lawnLamp, type LampView } from './line-light'
 import { boardEdge as edge, boardWidth } from './plot-grid'
@@ -29,8 +30,6 @@ const marble = 0xfffef7
 const marbleSoft = 0xe8dfd0
 const carvedStone = 0xc9c1b2
 const darkStone = 0x4e5968
-const slate = 0x32455c
-const slateLight = 0x465e7a
 const slateDark = 0x223042
 const gold = 0xf5be3b
 const iron = 0x24303e
@@ -383,7 +382,7 @@ function garden(k: Kit, glass: Kit) {
   ])
 }
 
-function shell(k: Kit, glass: Kit) {
+function shell(k: Kit, glass: Kit, palette: HouseRoofPalette) {
   // Backing plates show dark stone grout lines between flush floor tiles (top y = 0.033).
   k.tile(0, 0, -1, boardWidth, 5, darkStone, 0.023)
   k.tile(0, 0, 2.5, boardWidth, 2, darkStone, 0.023)
@@ -496,10 +495,10 @@ function shell(k: Kit, glass: Kit) {
     k.tile(x, lintel, -1, 1, 3, marble, 0.4)
   }
 
-  // Front & rear cornice beams + light-tight dark slate attic ceiling plate.
+  // Front & rear cornice beams + light-tight attic ceiling plate.
   k.tile(0, lintel, back, boardWidth, 1, marble, 0.4)
   k.tile(0, lintel, frontWall, boardWidth, 1, marble, 0.4)
-  k.tile(0, lintel + 0.2, -1, 5, 3, slateDark, 0.22)
+  k.tile(0, lintel + 0.2, -1, 5, 3, palette.dark, 0.22)
 
   // Continuous projecting cornice crown molding and gilded frieze trim around all 4 facades.
   for (const zEdge of [back - 0.53, frontWall + 0.53]) {
@@ -517,7 +516,7 @@ function shell(k: Kit, glass: Kit) {
   k.box(0, lintel, villaLuxuryDoorZ + 0.04, villaLuxuryDoorWidth + 0.46, 0.16, 0.22, marble)
   k.box(0, lintel + 0.04, 1.925, 3.54, 0.16, 0.85, marble)
   k.box(0, lintel + 0.2, 1.94, 3.66, 0.08, 0.9, marble)
-  k.box(0, lintel + 0.28, 1.94, 3.56, 0.05, 0.84, slateDark)
+  k.box(0, lintel + 0.28, 1.94, 3.56, 0.05, 0.84, palette.dark)
   k.flat(0, lintel + 0.12, 2.355, 3.56, 0.045, 0.02, gold)
   for (const s of sides) {
     k.flat(s * 1.775, lintel + 0.12, 1.925, 0.02, 0.045, 0.86, gold)
@@ -541,7 +540,7 @@ function shell(k: Kit, glass: Kit) {
   }
 }
 
-function mansardRoof(k: Kit, glass: Kit) {
+function mansardRoof(k: Kit, glass: Kit, palette: HouseRoofPalette) {
   const base = 4.02
   const rise = 1.32
   const run = 1.0
@@ -551,17 +550,17 @@ function mansardRoof(k: Kit, glass: Kit) {
   const courses = 4
   const courseH = slopeLen / courses + 0.045
 
-  // Light-tight stepped dark-slate inner core tucked strictly behind the slopes.
+  // Light-tight stepped inner core tucked strictly behind the slopes.
   for (let i = 0; i < courses; i++) {
     const t0 = i / courses
     const t1 = (i + 1) / courses
     const y0 = base + t0 * rise
     const h = (t1 - t0) * rise
     const inset = t1 * run + 0.05
-    k.box(0, y0, cz, boardWidth - 2 * inset, h, 5 - 2 * inset, slateDark)
+    k.box(0, y0, cz, boardWidth - 2 * inset, h, 5 - 2 * inset, palette.dark)
   }
 
-  // Four-sided steep French Mansard slate shingle courses (staggered slate / slateLight).
+  // Four-sided steep French Mansard shingle courses (staggered main / light).
   for (let i = 0; i < courses; i++) {
     const tc = (i + 0.5) / courses
     const cy = base + tc * rise - 0.02
@@ -580,7 +579,7 @@ function mansardRoof(k: Kit, glass: Kit) {
         // Skip center bottom tile directly behind the projecting dormer window sill.
         if (sz > 0 && i === 0 && Math.abs(tx) < 0.62) continue
         const accent = (i + j + (sz > 0 ? 0 : 1)) % 3 === 0
-        k.box(tx, cy - courseH / 2, tileZ, segW - 0.028, courseH, 0.13, accent ? slateLight : slate, 0, rx)
+        k.box(tx, cy - courseH / 2, tileZ, segW - 0.028, courseH, 0.13, accent ? palette.light : palette.main, 0, rx)
       }
     }
 
@@ -593,7 +592,7 @@ function mansardRoof(k: Kit, glass: Kit) {
       for (let j = 0; j < segments; j++) {
         const tz = cz - spanZ / 2 + (j + 0.5) * segD
         const accent = (i + j + (sx > 0 ? 1 : 0)) % 3 === 0
-        k.box(tileX, cy - courseH / 2, tz, 0.13, courseH, segD - 0.028, accent ? slateLight : slate, rz, 0)
+        k.box(tileX, cy - courseH / 2, tz, 0.13, courseH, segD - 0.028, accent ? palette.light : palette.main, rz, 0)
       }
     }
   }
@@ -607,7 +606,7 @@ function mansardRoof(k: Kit, glass: Kit) {
       const hz = cz + sz * 2.0
       const hy = base + rise / 2
       const ry = Math.atan2(-sx, -sz)
-      k.box(hx, hy - hipLen / 2, hz, 0.16, hipLen + 0.02, 0.16, slateDark, 0, hipTilt, ry)
+      k.box(hx, hy - hipLen / 2, hz, 0.16, hipLen + 0.02, 0.16, palette.dark, 0, hipTilt, ry)
       k.box(hx + sx * 0.055, hy - (hipLen - 0.06) / 2, hz + sz * 0.055, 0.052, hipLen - 0.06, 0.052, gold, 0, hipTilt, ry)
     }
   }
@@ -625,7 +624,7 @@ function mansardRoof(k: Kit, glass: Kit) {
   k.box(0, 4.6, 1.542, 0.9, 0.055, 0.032, marble)
   k.flat(0.22, 4.78, 1.546, 0.045, 0.18, 0.008, glint, -0.52)
   k.box(0, 5.1, 1.48, 1.48, 0.1, 0.22, marble)
-  // Mini white triangular pediment gable, slate pitched roof and gilded finial orb.
+  // Mini white triangular pediment gable, pitched roof and gilded finial orb.
   k.box(0, 5.2, 1.44, 1.1, 0.12, 0.16, marble)
   k.box(0, 5.32, 1.44, 0.7, 0.11, 0.16, marble)
   k.box(0, 5.43, 1.44, 0.32, 0.1, 0.16, marble)
@@ -637,16 +636,16 @@ function mansardRoof(k: Kit, glass: Kit) {
   for (const s of sides) {
     const rz = -s * pitchD
     const ux = s * (runD / 2)
-    k.box(ux, 5.16 + riseD / 2, 1.01, lenD + 0.04, 0.12, 1.1, slateDark, rz)
+    k.box(ux, 5.16 + riseD / 2, 1.01, lenD + 0.04, 0.12, 1.1, palette.dark, rz)
     k.box(ux, 5.12 + riseD / 2, 1.53, lenD + 0.04, 0.12, 0.14, marble, rz)
   }
-  k.box(0, 5.52, 0.99, 0.22, 0.12, 1.06, slateDark)
+  k.box(0, 5.52, 0.99, 0.22, 0.12, 1.06, palette.dark)
   k.cyl(0, 5.64, 1.5, 0.075, 0.12, gold, 0.05)
   k.cyl(0, 5.76, 1.5, 0.036, 0.14, gold, 0.008)
 
-  // Upper 5×3 flat slate roof deck (x = -2..2, z = -2..0) with molded perimeter cornice.
+  // Upper 5×3 flat roof deck (x = -2..2, z = -2..0) with molded perimeter cornice.
   const deckY = base + rise // 5.34
-  k.tile(0, deckY, cz, 5, 3, slateDark, 0.24)
+  k.tile(0, deckY, cz, 5, 3, palette.dark, 0.24)
   for (const dz of [-2.52, 0.52]) {
     k.box(0, deckY - 0.03, dz, 5.12, 0.1, 0.1, marble)
     k.flat(0, deckY + 0.05, dz + (dz > cz ? 0.052 : -0.052), 5.06, 0.035, 0.015, gold)
@@ -697,12 +696,12 @@ function mansardRoof(k: Kit, glass: Kit) {
   }
 
   // Central 3×1 roof ridge crown (x = -1, 0, 1, z = -1) with 3 grid-aligned studs.
-  k.tile(0, railBase, cz, 3, 1, slateDark, 0.3)
+  k.tile(0, railBase, cz, 3, 1, palette.dark, 0.3)
   for (const dz of [-0.495, 0.495]) {
     k.flat(0, railBase + 0.22, cz + dz, 2.94, 0.036, 0.015, gold)
   }
   for (let x = -1; x <= 1; x++) {
-    k.gridStud(x, railBase + 0.29, cz, slateDark)
+    k.gridStud(x, railBase + 0.29, cz, palette.dark)
   }
 
   // Symmetrical exposed deck grid studs across all unobstructed integer cells of the 5×3 top deck.
@@ -720,7 +719,7 @@ function mansardRoof(k: Kit, glass: Kit) {
     [2, 0],
   ]
   for (const [sx, sz] of deckStudCells) {
-    k.gridStud(sx, deckY + 0.23, sz, slateDark)
+    k.gridStud(sx, deckY + 0.23, sz, palette.dark)
   }
 
   // Carved marble fireplace chimney strictly aligned to rear-left grid cell (-2, -2).
@@ -728,7 +727,7 @@ function mansardRoof(k: Kit, glass: Kit) {
   k.box(-2, 5.57, -2, 1.04, 0.1, 1.04, marble)
   k.box(-2, 5.67, -2, 1.01, 0.06, 1.01, gold)
   k.tile(-2, 5.73, -2, 1, 1, marble, 0.25)
-  k.box(-2, 5.97, -2, 1.08, 0.13, 1.08, slateDark)
+  k.box(-2, 5.97, -2, 1.08, 0.13, 1.08, palette.dark)
   k.box(-2, 6.1, -2, 0.8, 0.05, 0.8, iron)
   for (const dx of [-0.2, 0.2]) {
     k.cyl(-2 + dx, 6.12, -2, 0.13, 0.2, gold, 0.11)
@@ -786,12 +785,13 @@ function doorLeaf(side: number, view: LampView) {
   return leaf
 }
 
-export function villaLuxury(view: LampView = 'map') {
+export function villaLuxury(view: LampView = 'map', roofColor?: HouseRoofColorId) {
+  const palette = resolveHouseRoofPalette('villaLuxury', roofColor)
   const k = new Kit()
   const glass = new Kit()
-  shell(k, glass)
+  shell(k, glass, palette)
   garden(k, glass)
-  mansardRoof(k, glass)
+  mansardRoof(k, glass, palette)
   const root = new Group()
   const left = doorLeaf(-1, view)
   const right = doorLeaf(1, view)

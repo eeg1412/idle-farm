@@ -8,8 +8,8 @@ import {
   cellToWorld,
   createInteriorBrickMaterial,
   worldToCell,
-  type InteriorLampUniforms,
 } from './materials'
+import type { RoomLighting } from './room-lamps'
 import { createInteriorNavigator, type NavPoint, type RobotTarget } from './robot-nav'
 import { createRobotMotion, type RobotMotionController } from './robot-motion'
 import { CHORE_SPECS, type RobotActionId } from './robot-interactions'
@@ -35,7 +35,7 @@ export type HouseRobotOptions = {
   layout: HouseLayoutDef
   interior: HouseInterior
   gender: RobotGender
-  lampUniforms?: InteriorLampUniforms
+  lighting?: RoomLighting
   seed?: number
 }
 
@@ -262,8 +262,7 @@ function collectPreviewBlockedCells(
 }
 
 export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController {
-  const { layout, lampUniforms } = opts
-  const outdoorLineZ = layout.depth + 0.4
+  const { layout, lighting } = opts
   const rng = createRng(
     (layout.width * 73856093) ^
       (layout.depth * 19349663) ^
@@ -281,8 +280,8 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
   actorGroup.scale.setScalar(ROBOT_SCALE)
   root.add(actorGroup)
 
-  const vertexMat = createInteriorBrickMaterial(layout.width, layout.depth, 0.24, lampUniforms, true)
-  const propMat = createInteriorBrickMaterial(layout.width, layout.depth, 0.24, lampUniforms, false)
+  const vertexMat = createInteriorBrickMaterial(layout.width, layout.depth, 0.24, lighting, true)
+  const propMat = createInteriorBrickMaterial(layout.width, layout.depth, 0.24, lighting, false)
   const rainGeo = buildRainGearGeometry('rain')
   const hoodGeo = buildRainGearGeometry('hood')
 
@@ -459,11 +458,11 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
   }
 
   function currentNavPoint(): NavPoint {
-    if (posZ > outdoorLineZ) {
+    if (nav.isOutdoor(posX, posZ)) {
       return {
         wx: posX,
         wz: posZ,
-        y: nav.entranceGroundY(posZ),
+        y: nav.groundYAt(posX, posZ),
         zone: 'outdoor',
       }
     }
@@ -532,7 +531,7 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
   function isRemainingPathBlocked(): boolean {
     let prevX = posX
     let prevZ = posZ
-    let prevIndoor = posZ <= outdoorLineZ
+    let prevIndoor = !nav.isOutdoor(posX, posZ)
     for (let i = pathIndex; i < path.length; i++) {
       const wp = path[i]
       if (wp.zone === 'indoor' && wp.cell && !nav.isCellWalkable(wp.cell.x, wp.cell.z)) {
@@ -591,7 +590,7 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
       actorGroup.scale.setScalar(ROBOT_SCALE)
     }
 
-    const isOutdoorPos = posZ > outdoorLineZ
+    const isOutdoorPos = nav.isOutdoor(posX, posZ)
     contactShadow.position.set(posX, posY + 0.015, posZ)
     const breath =
       walk > 0.01
@@ -677,8 +676,8 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
 
     nav.rebuild(currentInterior)
 
-    if (posZ > outdoorLineZ) {
-      const safe = nav.findNearestSafeCell(posX, Math.max(posZ, layout.depth + 0.85))
+    if (nav.isOutdoor(posX, posZ)) {
+      const safe = nav.findNearestSafeCell(posX, posZ)
       posX = safe.wx
       posZ = safe.wz
       posY = safe.y
@@ -763,7 +762,7 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
     nav.rebuild(interior, blockedExtra)
 
     // Layer 2/4 anti-stuck: check if standing indoor cell (or active slide destination) is blocked.
-    if (posZ <= outdoorLineZ) {
+    if (!nav.isOutdoor(posX, posZ)) {
       const curCell = worldToCell(layout, posX, posZ)
       const insideGrid =
         curCell.x >= 0 && curCell.x < layout.width && curCell.z >= 0 && curCell.z < layout.depth
@@ -881,8 +880,7 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
         const dz = wp.wz - posZ
         const dist = Math.hypot(dx, dz)
         const onSteps =
-          (posZ > layout.depth + 0.5 && posZ < layout.depth + 2.2) ||
-          (wp.wz > layout.depth + 0.5 && wp.wz < layout.depth + 2.2)
+          nav.isOnEntranceSteps(posX, posZ) || nav.isOnEntranceSteps(wp.wx, wp.wz)
         const speed = onSteps ? STEP_SPEED : WALK_SPEED
         const step = speed * dt
 
@@ -915,7 +913,7 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
           stride += step
         }
 
-        posY = posZ > outdoorLineZ ? nav.entranceGroundY(posZ) : 0
+        posY = nav.groundYAt(posX, posZ)
         walkAmount = Math.min(1, walkAmount + dt * 5.5)
       }
     } else if (state === 'ACT') {
@@ -952,7 +950,7 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
       moveDz = nextZ - posZ
       posX = nextX
       posZ = nextZ
-      posY = posZ > outdoorLineZ ? nav.entranceGroundY(posZ) : 0
+      posY = nav.groundYAt(posX, posZ)
       stride += Math.hypot(moveDx, moveDz)
       walkAmount = Math.min(1, walkAmount + dt * 8.0)
 
@@ -973,7 +971,7 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
     }
 
     // Rainwear hysteresis: strictly off indoors, hysteresis outdoors.
-    const isOutdoorPos = posZ > outdoorLineZ
+    const isOutdoorPos = nav.isOutdoor(posX, posZ)
     const nextRainwear = isOutdoorPos ? needsRainwear(rain, wearingRainwear) : false
     if (nextRainwear !== wearingRainwear) {
       wearingRainwear = nextRainwear
@@ -992,7 +990,7 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
   }
 
   function getTapSnapshot(): RobotTapSnapshot {
-    const zone: 'indoor' | 'outdoor' = posZ > outdoorLineZ ? 'outdoor' : 'indoor'
+    const zone: 'indoor' | 'outdoor' = nav.isOutdoor(posX, posZ) ? 'outdoor' : 'indoor'
     let roomId: string | null = null
     if (zone === 'indoor') {
       const raw = worldToCell(layout, posX, posZ)
@@ -1050,7 +1048,7 @@ export function createHouseRobot(opts: HouseRobotOptions): HouseRobotController 
       0,
       1,
     )
-    contactShadowMat.opacity = posZ > outdoorLineZ ? outdoorShadowOpacity : indoorShadowOpacity
+    contactShadowMat.opacity = nav.isOutdoor(posX, posZ) ? outdoorShadowOpacity : indoorShadowOpacity
   }
 
   function dispose(): void {

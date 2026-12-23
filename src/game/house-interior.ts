@@ -1,7 +1,7 @@
 import {
-  defaultDoorId, defaultFloorId, defaultWallId, doorById, floorById, furnitureById, houseLayouts, isHouseKind,
-  layoutDoorKeys, wallById,
-  type FurnitureDef, type HouseKind, type HouseLayoutDef, type RoomDef,
+  defaultDoorId, defaultFloorId, defaultHouseRoofColor, defaultWallId, doorById, floorById, furnitureById,
+  houseLayouts, isHouseKind, isHouseRoofColorId, layoutDoorKeys, wallById,
+  type FurnitureDef, type HouseKind, type HouseLayoutDef, type HouseRoofColorId, type RoomDef,
 } from './house-catalog.ts';
 import { managerPassiveLevel } from './manager-affinity.ts';
 
@@ -24,7 +24,13 @@ export type NormalizedFurnitureLight = {
   lightColor?: number,
   lightBrightness?: number,
 };
-export type HouseInterior = { name?: string, rooms: Record<string, HouseRoomStyle>, doors: Record<string, string>, furniture: PlacedFurniture[] };
+export type HouseInterior = {
+  name?: string,
+  roofColor?: HouseRoofColorId,
+  rooms: Record<string, HouseRoomStyle>,
+  doors: Record<string, string>,
+  furniture: PlacedFurniture[],
+};
 
 export const HOUSE_NAME_MAX_WEIGHT = 20;
 
@@ -85,6 +91,18 @@ export function normalizeHouseName(raw: unknown): string | null {
   const cleaned = stripControlChars(raw).trim();
   if (!cleaned || houseNameWeight(cleaned) > HOUSE_NAME_MAX_WEIGHT) return null;
   return cleaned;
+}
+
+export function normalizeHouseRoofColor(
+  kind: HouseKind,
+  raw: unknown,
+): { ok: true, roofColor?: HouseRoofColorId } | { ok: false } {
+  if (!isHouseKind(kind)) return { ok: false };
+  if (raw === undefined || raw === null) return { ok: true };
+  if (isHouseRoofColorId(raw)) {
+    return raw === defaultHouseRoofColor[kind] ? { ok: true } : { ok: true, roofColor: raw };
+  }
+  return { ok: false };
 }
 
 export function normalizeFurnitureLight(
@@ -582,6 +600,29 @@ export function renameHouse(world, instanceId: number, rawName: string): boolean
   world.houseInteriors = {
     ...world.houseInteriors,
     [String(instanceId)]: { ...interior, name: normalized },
+  };
+  return true;
+}
+
+export function setHouseRoofColor(
+  world,
+  instanceId: number,
+  rawColor: HouseRoofColorId | null | undefined,
+): boolean {
+  const house = findPlacedHouse(world, instanceId);
+  if (!house) return false;
+  const interior = getHouseInterior(world, instanceId);
+  if (!interior) return false;
+  const normalized = normalizeHouseRoofColor(house.kind, rawColor);
+  if (!normalized.ok) return false;
+  if (interior.roofColor === normalized.roofColor) return false;
+  const { roofColor: _prevRoofColor, ...rest } = interior;
+  const nextInterior: HouseInterior = normalized.roofColor === undefined
+    ? rest
+    : { ...rest, roofColor: normalized.roofColor };
+  world.houseInteriors = {
+    ...world.houseInteriors,
+    [String(instanceId)]: nextInterior,
   };
   return true;
 }

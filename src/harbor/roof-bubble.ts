@@ -18,7 +18,7 @@ export function roofBubbleFits(roofY: number, zoom: number, hudBottom: number, h
 
 // One frame per layer, shared by all the pooled nodes in it. The map handles
 // gestures, so hit tests use the same local coordinates as the frame and icons.
-export function mountRoofBubbles(parent: Container, label: string, columns: 1 | 3) {
+export function mountRoofBubbles(parent: Container, label: string, columns: number) {
   const layer = parent.addChild(new Container({ label, eventMode: 'none' }))
   layer.interactiveChildren = false
 
@@ -78,8 +78,8 @@ export function mountRoofBubbles(parent: Container, label: string, columns: 1 | 
       const body = Math.abs(dx) <= hitHalfWidth && Math.abs(dy) <= hitHalfHeight
       const tail = Math.abs(dx) <= 6 && dy > hitHalfHeight && dy <= tailTip
       if (!body && !tail) return null
-      if (columns === 1 || dx < -columnWidth / 2) return 0
-      return dx <= columnWidth / 2 ? 1 : 2
+      if (columns === 1) return 0
+      return Math.max(0, Math.min(columns - 1, Math.floor((dx + halfWidth) / columnWidth)))
     }
 
     return { node, setIcon, place, hitColumn }

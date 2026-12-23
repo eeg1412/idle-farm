@@ -181,24 +181,26 @@ export class Backdrop {
  live(...objects:T.Object3D[]){this.dynamicRoot.add(...objects)}
  // After the first presentation the static root is detached, the real
  // lights and moving batches exist, and the default framebuffer is bound.
- // r180 keys programs by output colour space even for an sRGB texture.
- // Submit the opposite variant once, before the street lamps switch.
+ // r180 keys programs by output colour space even for an sRGB texture, and
+ // compile() also reaches hidden meshes. Submit both variants once, before
+ // the street lamps switch or a hidden mesh first appears. A variant that
+ // the presentation already linked costs only its key lookup.
  prepareOutputs(camera:T.OrthographicCamera){
   const {r,scene,target,localLights}=this
   prepareDirectSunReceivers(this.dynamicRoot)
-  if(localLights.captured){
-   r.compile(scene,camera)
-  }else{
-   localLights.prepare(r)
-   if(!target)return
-   // The existing cache supplies the offscreen colour space. compile()
-   // only links programs, so it never draws over the baked pixels.
-   try{
-    r.setRenderTarget(target)
+  // compile() never draws, so the cache can supply the offscreen colour space
+  // without losing its baked pixels. Without a cache any target will do.
+  const offscreen=target??new T.WebGLRenderTarget(1,1)
+  try{
+   // Finish with the output in use, which leaves its programs current.
+   for(const output of localLights.captured?[null,offscreen]:[offscreen,null]){
+    r.setRenderTarget(output)
     r.compile(scene,camera)
-   }finally{
-    r.setRenderTarget(null)
+    localLights.prepare(r)
    }
+  }finally{
+   r.setRenderTarget(null)
+   if(!target)offscreen.dispose()
   }
  }
  // Free transient offscreen render targets and static sun shadow while

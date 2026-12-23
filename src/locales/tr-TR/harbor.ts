@@ -5,6 +5,8 @@ export default {
       lines: 'Sen bir hat seç, ben de inşa büyüsünün çemberini çizeyim!',
       // 用途：妮娅的待放置横幅提示｜上限：全角 30／半角 60
       pending: 'Hatlar senin! Yeri seç, büyü çemberini açayım!',
+      // 用途：妮娅的房屋横幅提示｜上限：全角 30／半角 60
+      houseTab: 'Sen bir konak seç, bitince içeri girip büyü çemberini aç!',
       // 用途：妮娅的装饰横幅提示｜上限：全角 30／半角 60
       decor: 'Hesapladım! Stoktaki süslere tek süs kabuğu harcamazsın!',
       // 用途：点击旅店或帐篷缺停车场气泡时妮娅的说明｜上限：全角 30／半角 60
@@ -15,6 +17,8 @@ export default {
       lines: 'Bir hat seç, birlikte yer bakalım.',
       // 用途：赫曼的待放置横幅提示｜上限：全角 30／半角 60
       pending: 'Bu hatları bir daha almana gerek yok. Yer seçmen yeter.',
+      // 用途：赫曼的房屋横幅提示｜上限：全角 30／半角 60
+      houseTab: 'İçine sinen bir ev seç, bitince girip yavaş yavaş döşeyelim.',
       // 用途：赫曼的装饰横幅提示｜上限：全角 30／半角 60
       decor: 'Kaldırdığın süsleri sakladım. İstediğin an geri koyabilirsin.',
       // 用途：点击旅店或帐篷缺停车场气泡时赫曼的说明｜上限：全角 30／半角 60
@@ -25,6 +29,8 @@ export default {
       lines: 'Önce hattı, ardından alanı seçin.',
       // 用途：夜班机器人待放置横幅提示｜上限：全角 30／半角 60
       pending: 'Bekleyen hatların tekrar satın alınması gerekmez.',
+      // 用途：夜班机器人房屋横幅提示｜上限：全角 30／半角 60
+      houseTab: 'Evi ve alanı seçin. İnşa sonrası içeri girip dekore edin.',
       // 用途：夜班机器人装饰横幅提示｜上限：全角 30／半角 60
       decor: 'Süs yerleştirirken öncelikle stok kullanılır.',
       // 用途：点击旅店或帐篷缺停车场气泡时夜班机器人的说明｜上限：全角 30／半角 60
@@ -359,7 +365,7 @@ export default {
   cropC86: 'Balon çiçeği',
   // 用途：港口建造装饰卡与摆放面板的苦杏树名称（卡片文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
   cropC87: 'Acı badem',
-  // 用途：港口建造弹窗装饰房屋筛选页签（文字宽 88px，15px 字）｜上限：全角 5／半角 10
+  // 用途：港口建造弹窗房屋页签（宽 88px，15px 字）｜上限：全角 5／半角 10
   houseTab: 'Evler',
   // 用途：港口建造弹窗房屋装饰田园别墅卡片名称（文字宽 84.67px，14px 字）｜上限：全角 6／半角 10
   villa: 'Kır villası',

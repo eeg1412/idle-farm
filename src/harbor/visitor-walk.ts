@@ -1,4 +1,5 @@
 import { sections } from '../game/harbor-land.ts'
+import { isHouseKind } from '../game/house-catalog.ts'
 import { withinTourismRange } from '../game/parking.ts'
 import { decorationGroups } from '../game/production-lines.ts'
 import { inspectionAccess, inspectionArm, inspectionPath, inspectionStop, type Stop } from './inspection-paths.ts'
@@ -40,7 +41,7 @@ export type VisitorRoute = {
 const site = (p:Point) => p.x+','+p.z
 
 export function isVisitorSight(p:{kind:string}):boolean {
-  return !decorationGroups.tourismTab.includes(p.kind) && !decorationGroups.houseTab.includes(p.kind)
+  return !decorationGroups.tourismTab.includes(p.kind) && !isHouseKind(p.kind)
 }
 
 // Callers look up the same plot first. A different line of the same type

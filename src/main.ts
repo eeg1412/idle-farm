@@ -1,5 +1,5 @@
 import { placeBrick, placeDecoration, removeLineGhost } from './game/harbor.ts';
-import { placeHouseFurniture, removeHouseFurniture, applyHouseSurface, renameHouse } from './game/house-interior.ts';
+import { placeHouseFurniture, removeHouseFurniture, applyHouseSurface, renameHouse, setHouseRoofColor } from './game/house-interior.ts';
 import { AccessibilitySystem, Application, extensions, UPDATE_PRIORITY } from './gl-ui/index.ts';
 import {
   advanceWorld, newWorld, settleProduction,
@@ -138,7 +138,7 @@ const orderActions = {
 };
 const actions: any = {
   placeBrick, placeDecoration, removeLineGhost,
-  placeHouseFurniture, removeHouseFurniture, applyHouseSurface, renameHouse,
+  placeHouseFurniture, removeHouseFurniture, applyHouseSurface, renameHouse, setHouseRoofColor,
   buyFacility, upgradeFacility, assignFacility, clearFacility, buyStation, upgradeStation, arrangeStation, clearStation,
   ...productionBatchActions,
   setStationPriority, reserve, sell, sellBatch, sellFarm, drawQuality, upgradeTech, resetMarket, updateSettings,
@@ -166,9 +166,11 @@ if (__DEV_TEST_MODE__) {
 const px = (value) => Number.parseFloat(value) || 0;
 const copySlots = (groups) => Object.fromEntries(Object.entries(groups).map(([kind, slots]: [string, any]) =>
   [kind, slots.map((slot) => ({ ...slot }))]));
-// Copy the mutable parts used by production projections and transient reservation changes.
+// Copy the mutable parts used by production projections, foreground saves and transient reservation changes.
 // Advance and restart replace slot batch/planting/mining objects, write inventory and stats.produced
-// entries, and replace top-level fields, including merchant and ledger.
+// entries, and replace top-level fields, including merchant and ledger. The calendar, estate surprise and
+// reward settlement of a save only replace top-level fields. Everything else is shared with `source`:
+// code that writes any other nested field needs its own copy here, or a failed save would leave that write behind.
 function projectWorld(source) {
   return {
     ...source,
@@ -652,7 +654,7 @@ function feedback(name, args, revenueBefore, after, actionResult, researchBefore
       after.decorationShells - shellsBefore, (after.capsules ?? 0n) - capsulesBefore);
     return { toast: rewards.items.length ? { rewards } : t('boot.toast.delivered'), sound: 'sell' };
   }
-  if (name === 'placeBrick' || name === 'placeDecoration') return { sound: 'success' };
+  if (name === 'placeBrick' || name === 'placeDecoration' || name === 'placeHouseFurniture') return { sound: 'success' };
   if (name === 'buyFacility') return { toast: t('boot.toast.buyFacility.' + args[0]), sound: 'success' };
   if (name === 'buyStation') return { toast: t(args[0] === 'I' ? 'boot.toast.buyStation.I' : 'boot.toast.buyStation.R'), sound: 'success' };
   if (name === 'upgradeFacility' || name === 'upgradeStation' || name === 'upgradeProductionBatch') {
@@ -930,7 +932,7 @@ enqueue(() => initialize());
 
 async function saveForeground(anchorAt, wallAt, forUpdate = false) {
   if (!world || status?.busy) return false;
-  const draft = structuredClone(world);
+  const draft = projectWorld(world);
   try {
     const anchor = foreground(draft, false, anchorAt, wallAt);
     const toast = await commit(draft, anchor);

@@ -31,9 +31,8 @@ export const decorationGroups = Object.freeze({
   ],
   tourismTab: ['parking', 'tavern', 'tent'],
   farmTab: ['farmField', 'farmPond', 'farmRanch'],
-  houseTab: [...houseKinds],
 });
-export const decorationKinds = Object.freeze(Object.values(decorationGroups).flat());
+export const decorationKinds = Object.freeze([...Object.values(decorationGroups).flat(), ...houseKinds]);
 
 export function farmDecorKind(kind): 'C' | 'F' | 'L' | undefined {
   if (kind === 'farmField') return 'C';

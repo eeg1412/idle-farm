@@ -1,14 +1,19 @@
 import type { Container, Texture } from '../gl-ui/index.ts'
 import { mountRoofBubbles, roofBubbleFits, roofBubbleTop, type RoofPoint } from './roof-bubble.ts'
 
-export type HouseActionId = 'edit' | 'rename' | 'enter'
-export type HouseActionIconId = 'harbor-house-edit' | 'harbor-house-rename' | 'harbor-house-enter'
+export type HouseActionId = 'edit' | 'roofColor' | 'rename' | 'enter'
+export type HouseActionIconId =
+  | 'harbor-house-edit'
+  | 'harbor-house-roof-color'
+  | 'harbor-house-rename'
+  | 'harbor-house-enter'
 export type HouseActionIconLookup = (id: HouseActionIconId) => Texture | undefined
 export type HouseRoofPoint = RoofPoint
 export type HouseTarget = { kind: string; x: number; z: number; turn: number; instanceId?: number }
 
 const actions = [
   { id: 'edit', iconId: 'harbor-house-edit' },
+  { id: 'roofColor', iconId: 'harbor-house-roof-color' },
   { id: 'rename', iconId: 'harbor-house-rename' },
   { id: 'enter', iconId: 'harbor-house-enter' },
 ] as const
