@@ -41,6 +41,8 @@ export default {
     stockLabel: 'Tồn kho',
     // 用途：商店卡片销量数值行名（卡片内约 70px，14px 字）｜上限：全角 4／半角 8
     rateLabel: 'Sức bán',
+    // 用途：商店卡片与商店详情页库存剩余售完时间行标签（卡片内约 70px，14px 字）｜上限：全角 4／半角 8
+    remainingLabel: 'Thời gian còn',
     // 用途：每分钟销量数值格式，{rate} 为格式化件数｜上限：全角 8／半角 14
     perMinute: '{rate} món/phút',
     // 用途：未建造商店卡片说明灰字（卡片内约 248px，13px 字）｜上限：全角 18／半角 34

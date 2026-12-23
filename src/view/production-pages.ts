@@ -151,7 +151,7 @@ function assignedName(id) {
   return itemSubject(id) ?? itemName(id);
 }
 
-function remainingTime(ms) {
+export function remainingTime(ms) {
   const seconds = Math.max(0, Math.ceil(ms / 1000));
   if (seconds < 60) return t('production.time.seconds', { s: seconds });
   if (seconds >= 3600) return hoursLabel(seconds);

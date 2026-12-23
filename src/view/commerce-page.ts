@@ -5,6 +5,7 @@ import {
   shopEffectiveRateBp,
   shopMarketingUpgradeOffer,
   shopMarkupBreakdown,
+  shopRemainingSellMs,
   shopRestockStrategies,
   shopStockVisualTier,
   shopStorageUpgradeOffer,
@@ -26,6 +27,7 @@ import { itemName } from '../i18n/game-text.ts';
 import { t } from '../i18n/index.ts';
 import { roboticLine } from './manager-dialogue.ts';
 import { compact } from './numbers.ts';
+import { remainingTime } from './production-pages.ts';
 
 const mutedSmall = { muted: true, fontSize: 13 };
 const tierTones: Readonly<Record<ShopStockTier, string>> = {
@@ -167,6 +169,7 @@ function renderShopList(ui, placedSet: ReadonlySet<ShopKind>) {
     const total = shopTotalStock(ui.w, kind);
     const tier = shopStockVisualTier(ui.w, kind);
     const rateBp = shopEffectiveRateBp(ui.w, kind);
+    const remainingMs = placed ? shopRemainingSellMs(ui.w, kind) : null;
 
     const badges = placed
       ? [
@@ -183,17 +186,20 @@ function renderShopList(ui, placedSet: ReadonlySet<ShopKind>) {
         badgeSize: 12,
       });
       if (placed) {
-        card.row(t('commerce.status.stockLabel'), `${compact(total)} / ${compact(capacity)}`, {
-          compact: true,
-          noWrap: true,
-        });
-        const fraction = capacity > 0n ? Math.min(1, Number((total * 1000n) / capacity) / 1000) : 0;
-        card.goalProgress(fraction, { complete: total >= capacity && capacity > 0n });
         card.row(
           t('commerce.status.rateLabel'),
           t('commerce.status.perMinute', { rate: formatRatePerMinute(rateBp) }),
           { compact: true, noWrap: true },
         );
+        card.row(t('commerce.status.stockLabel'), `${compact(total)} / ${compact(capacity)}`, {
+          compact: true,
+          noWrap: true,
+        });
+        if (remainingMs != null) {
+          card.row(t('commerce.status.remainingLabel'), remainingTime(remainingMs), { compact: true, noWrap: true });
+        }
+        const fraction = capacity > 0n ? Math.min(1, Number((total * 1000n) / capacity) / 1000) : 0;
+        card.goalProgress(fraction, { complete: total >= capacity && capacity > 0n });
       } else {
         card.text(t('commerce.status.unbuiltHint'), mutedSmall);
       }
@@ -348,6 +354,7 @@ function renderShopDetail(ui, shopKind: ShopKind) {
   const free = capacity > total ? capacity - total : 0n;
   const tier = shopStockVisualTier(ui.w, shopKind);
   const rateBp = shopEffectiveRateBp(ui.w, shopKind);
+  const remainingMs = shopRemainingSellMs(ui.w, shopKind);
   const strategy: ShopRestockStrategy = shop?.restockStrategy ?? 'highestPrice';
   const restockable = shopCanRestock(ui.w, shopKind);
 
@@ -372,6 +379,12 @@ function renderShopDetail(ui, shopKind: ShopKind) {
     compact: true,
     noWrap: true,
   });
+  if (remainingMs != null) {
+    ui.row(t('commerce.status.remainingLabel'), remainingTime(remainingMs), {
+      compact: true,
+      noWrap: true,
+    });
+  }
   ui.goalProgress(fraction, { complete: total >= capacity && capacity > 0n });
 
   // 卡片 2：一键补货专属组（策略选择 + 一键补货按钮）
@@ -402,7 +415,11 @@ function renderShopDetail(ui, shopKind: ShopKind) {
   renderUpgradeCards(ui, shopKind);
 
   // 当前店内库存列表
-  ui.heading(t('commerce.stock.heading', { count: compact(total), cap: compact(capacity) }), { size: 17 });
+  ui.heading(t('commerce.stock.heading', { count: compact(total), cap: compact(capacity) }), {
+    size: 17,
+    aside: remainingMs != null ? remainingTime(remainingMs) : undefined,
+    asideNoWrap: true,
+  });
   const stockedEntries = Object.entries(shop?.stock ?? {})
     .filter(([, qty]) => typeof qty === 'bigint' && qty > 0n)
     .map(([id, qty]) => ({

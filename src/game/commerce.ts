@@ -257,6 +257,24 @@ export function shopEffectiveRateBp(world, shopKind: ShopKind): bigint {
   return shopBaseSalesPerMinute(marketingLevel) * BigInt(commerceTrafficBonus(world).multiplierBp);
 }
 
+export function shopRemainingSellMs(world, shopKind: ShopKind): number | null {
+  if (!isShopPlaced(world, shopKind)) return null;
+  const total = shopTotalStock(world, shopKind);
+  const rateBp = shopEffectiveRateBp(world, shopKind);
+  if (total <= 0n || rateBp <= 0n) return null;
+  const shop = world?.commerce?.shops?.[shopKind];
+  const prevFraction = Number.isSafeInteger(shop?.salesFractionBp) && shop.salesFractionBp >= 0
+    ? BigInt(shop.salesFractionBp)
+    : 0n;
+  const neededBp = total * 10_000n - prevFraction;
+  const minutes = neededBp <= 0n ? 1n : ceilDiv(neededBp, rateBp);
+  const rem = Number.isFinite(world?.commerce?.clockRemainderMs) && world.commerce.clockRemainderMs >= 0
+    ? Math.min(minuteMs - 1, world.commerce.clockRemainderMs)
+    : 0;
+  if (minutes > 100_000_000n) return Number.MAX_SAFE_INTEGER;
+  return Math.max(1000, Number(minutes) * minuteMs - rem);
+}
+
 // Shop upgrades consume decoration shells and only apply their own commerce discount technology
 // (never the construction manager discount).
 export function shopStorageUpgradeOffer(world, shopKind: ShopKind): ShopStorageUpgradeOffer | null {
