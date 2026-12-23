@@ -7,6 +7,10 @@ function localeForModule(id) {
   return id?.replaceAll('\\', '/').split('?')[0].match(/\/src\/locales\/([^/]+)\//)?.[1];
 }
 
+function isBgmModule(id) {
+  return Boolean(id?.replaceAll('\\', '/').split('?')[0].match(/\/src\/content\/bgm\/[^/]+\.ts$/));
+}
+
 function staticChunks(bundle, roots) {
   const chunks = new Set();
   function visit(name) {
@@ -67,15 +71,18 @@ export default defineConfig(({ command, mode, isPreview }) => ({
     name: 'offline-locale-chunks',
     apply: 'build',
     generateBundle(_options, bundle) {
-      // Keep the application entry, non-language entry points, the zh-CN fallback,
+      // Keep the application entry, non-language/non-BGM entry points, the zh-CN fallback,
       // and their static dependencies in the existing precache classification.
       const requiredRoots = [];
       const localeRoots = new Map();
+      const bgmRoots = [];
       for (const chunk of Object.values(bundle)) {
         if (chunk.type !== 'chunk') continue;
         const facadeLocale = localeForModule(chunk.facadeModuleId);
+        const facadeBgm = isBgmModule(chunk.facadeModuleId);
         const locales = new Set([...Object.keys(chunk.modules).map(localeForModule), facadeLocale]);
-        if (chunk.isEntry || (chunk.isDynamicEntry && !facadeLocale) || locales.has('zh-CN')) {
+        const hasBgm = facadeBgm || Object.keys(chunk.modules).some(isBgmModule);
+        if (chunk.isEntry || (chunk.isDynamicEntry && !facadeLocale && !facadeBgm) || locales.has('zh-CN')) {
           requiredRoots.push(chunk.fileName);
         }
         for (const code of locales) {
@@ -83,6 +90,7 @@ export default defineConfig(({ command, mode, isPreview }) => ({
           if (!localeRoots.has(code)) localeRoots.set(code, []);
           localeRoots.get(code).push(chunk.fileName);
         }
+        if (hasBgm) bgmRoots.push(chunk.fileName);
       }
 
       const required = staticChunks(bundle, requiredRoots);
@@ -90,10 +98,16 @@ export default defineConfig(({ command, mode, isPreview }) => ({
         const chunks = staticChunks(bundle, localeRoots.get(code));
         return [code, [...chunks].filter((name) => !required.has(name)).sort()];
       }));
+      const bgmChunks = [...staticChunks(bundle, bgmRoots)].filter((name) => !required.has(name)).sort();
       this.emitFile({
         type: 'asset',
         fileName: '.vite/offline-locale-chunks.json',
         source: JSON.stringify(localeChunks),
+      });
+      this.emitFile({
+        type: 'asset',
+        fileName: '.vite/offline-bgm-chunks.json',
+        source: JSON.stringify(bgmChunks),
       });
     },
   }],

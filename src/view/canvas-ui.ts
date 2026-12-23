@@ -6541,8 +6541,8 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     taskGuideSpot = undefined;
     const guide = taskGuide;
     if (!guide) return undefined;
-    // 「选择位置」 takes the chain to the map's placement (§5.3); that trip is not a page change.
-    const placingTrip = guide.placing && Boolean(pendingPlacement);
+    // 「选择位置」 / 「前往建造」 takes the chain to the map's placement (§5.3); that trip is not a page change.
+    const placingTrip = guide.placing && Boolean(pendingPlacement || mapActionAfterReturn);
     // A tapped 「确认放置」 of a purchase task closes on whatever screen the placement ends on (§6.5).
     const placedTrip = Boolean(guide.done?.trip && guide.done.final);
     if ((guide.page !== current && !placingTrip && !placedTrip) || intro || !world || status?.busy || navigationMenu ||
@@ -6572,6 +6572,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     }
     const found = findTaskGuideTarget(guide);
     const rect = found && revealTaskGuideTarget(found.control);
+    if (!rect && drawerMoving()) return { hold: true };
     const tapped = guide.tapped;
     guide.tapped = undefined;
     // The chain only moves on: a step shallower than the deepest one already tapped ends it (§5.1).
@@ -7387,13 +7388,23 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       void replaceWithMapAction(() => openBuildMenu(null, 'commerceTab'));
       return;
     }
+    const guided = Boolean(taskGuide?.chain.some((step) => step?.mark === 'map.confirmPlace'));
+    const activeGuide = guided ? taskGuide : undefined;
+    // A chain that goes on to the placement panel's 「确认放置」 follows 「前往建造」 onto the map
+    // (guided play §5.3: not a page change); any other guide ends once placement launches.
+    if (activeGuide) {
+      activeGuide.page = homePage;
+      activeGuide.placing = true;
+      activeGuide.placingSince = performance.now();
+    }
     void replaceWithMapAction(() => {
       if (!canLaunchCommerceBuild(kind)) {
+        if (activeGuide && taskGuide === activeGuide) endTaskGuide();
         openBuildMenu(null, 'commerceTab');
         return;
       }
       const { cost } = decorationQuote(world, kind, null, countDecorations(world.decorations));
-      endTaskGuide();
+      if (!activeGuide) endTaskGuide();
       pendingPlacement = { kind, cost, plot: null, index: -1 };
       consumePendingPlacement();
     });
@@ -7843,16 +7854,20 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
       const label = textNode(root, title, px + 6, y, pw - 12, { size: 16, weight: '750', wrap: false, align: 'center' });
       label.y = y + 16 - label.height / 2;
     }
+    const cancelPlacement = () => {
+      if (taskGuide?.placing) endTaskGuide();
+      map.cancel();
+    };
     const actions=ghostSelection?[
-      [t('common.cancel'),map.cancel,'harbor-cancel'],
+      [t('common.cancel'),cancelPlacement,'harbor-cancel'],
       [t('harbor.ghostDelete'),map.removeGhost,'harbor-delete','danger'],
     ]:[
-      [t('common.cancel'),map.cancel,'harbor-cancel'],
+      [t('common.cancel'),cancelPlacement,'harbor-cancel'],
       ...(decor?[[t('harbor.retrieve'),map.retrieve,'harbor-retrieve']]:[]),
       ...(canChoose?[[t('harbor.chooseVariety'),openVarietyMenu,'harbor-variety']]:[]),
       [t('harbor.rotate'),map.rotatable?map.rotate:undefined,'harbor-rotate'],
-      // A line's 「确认放置」 carries the guide mark of the purchase chain (guided play §5.3).
-      [decor?t('common.confirm'):t('harbor.place'),()=>map.confirm(),'harbor-confirm','gold',decor?undefined:'map.confirmPlace'],
+      // A line's or shop's 「确认放置」 carries the guide mark of the purchase/build chain (guided play §5.3).
+      [decor?t('common.confirm'):t('harbor.place'),()=>map.confirm(),'harbor-confirm','gold',!decor||isShopKind(kind)?'map.confirmPlace':undefined],
     ];
     const gap=6, bw=(pw-gap*(actions.length+1))/actions.length;
     actions.forEach(([label,run,iconOnly,tone,guide],i)=>{
@@ -7980,6 +7995,15 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
         openHouseRoofColor,
         cancelHouseRoofColor: () => closeHouseRoofColor(true),
         onHouseCreated: (house) => openHouseNameDialog(house, { cancellable: false }),
+        onShopCreated: (shopKind) => {
+          if (taskGuide?.chain.some((step) => step?.mark === 'commerce:restock:' + shopKind)) {
+            taskGuide.page = '商业';
+            taskGuide.placing = false;
+            taskGuide.tapped = undefined;
+            sceneVisit = { page: '商业', started: true, entryChecked: true, settledAt: undefined };
+            go('商业');
+          }
+        },
         renameHouse: (house) => openHouseNameDialog(house, { cancellable: true }),
         placementBottom: kind => placementPanelLayout(farmDecorKind(kind)).y,
         inIntro: () => Boolean(intro && current === homePage),
@@ -8472,7 +8496,10 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     positionDrawer(dialogDrawer, now, visible);
     const moving = drawerMoving();
     if (onboardingMount && !onboardingUnderModal) onboardingMount.layer.visible = !moving;
-    if (!moving && dialogDrawer) syncLinePreviews();
+    if (!moving) {
+      if (dialogDrawer) syncLinePreviews();
+      if (taskGuide && !taskGuideSpot) requestRender();
+    }
   }
 
   function topBar({ layer: parent, x, edge, top: y, width: w, header: height }, dialog?) {
@@ -9482,7 +9509,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
     }
     // A guide held for the trip to the placement panel never stays dim when the placement does not
     // begin (the map could not be reached): it ends like a chain with no step on screen.
-    if (taskGuide?.placing && pendingPlacement && now - (taskGuide.placingSince ?? now) > 3000) {
+    if (taskGuide?.placing && (pendingPlacement || mapActionAfterReturn) && now - (taskGuide.placingSince ?? now) > 3000) {
       if (taskGuide.lessonId) failedLessons.add(taskGuide.lessonId);
       endTaskGuide();
     }

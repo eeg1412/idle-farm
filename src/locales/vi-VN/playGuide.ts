@@ -56,6 +56,8 @@ export default {
     tech: 'Cải tiến',
     // 用途：课 sellFarm 课名｜上限：全角 6／半角 12
     sellFarm: 'Bán trang trại',
+    // 用途：课 commerce 课名｜上限：全角 6／半角 12
+    commerce: 'Thương mại',
   },
   // 询问句（ask，以问句结尾）与引导句（lead，说去哪里），键为 talkKey；均显示在讲解者头顶气泡
   talk: {
@@ -296,6 +298,34 @@ export default {
       robot: { ask: 'Bán trang trại được điểm NC cao cấp. Xem thêm?',
         // 用途：出售庄园课引导句（夜班机器人）｜上限：全角 24
         lead: 'Đến Quản lý trang trại. Theo chỉ dẫn.' },
+    },
+    commerceBuild: {
+      // 用途：商业课（建店）询问句（商业女管理员蜜可）｜上限：全角 24
+      female: { ask: 'Keng keng! Đủ điều kiện mở tiệm rồi! Cùng xây nhé?',
+        // 用途：商业课（建店）引导句（蜜可）｜上限：全角 24
+        lead: 'Qua 「Thương mại」 với mình, ta khai trương tiệm đầu tiên!' },
+      // 用途：商业课（建店）询问句（商业男管理员克洛）｜上限：全角 24
+      male: { ask: 'Đã đủ vỏ sò xây cửa hàng đầu tiên. Tôi hướng dẫn bạn nhé?',
+        // 用途：商业课（建店）引导句（克洛）｜上限：全角 24
+        lead: 'Ta sang 「Thương mại」 chọn cửa hàng đầu tiên.' },
+      // 用途：商业课（建店）询问句（夜班机器人）｜上限：全角 24
+      robot: { ask: 'Có thể xây cửa hàng. Tải hướng dẫn thương mại?',
+        // 用途：商业课（建店）引导句（夜班机器人）｜上限：全角 24
+        lead: 'Đến Thương mại. Theo chỉ dẫn.' },
+    },
+    commerceRestock: {
+      // 用途：商业课（补货）询问句（蜜可）｜上限：全角 24
+      female: { ask: 'Tiệm sẵn sàng đón khách rồi! Cùng nhập hàng nhé?',
+        // 用途：商业课（补货）引导句（蜜可）｜上限：全角 24
+        lead: 'Mau qua 「Thương mại」 chất đầy kệ hàng nào!' },
+      // 用途：商业课（补货）询问句（克洛）｜上限：全角 24
+      male: { ask: 'Kho có hàng hợp cho cửa hàng. Ta bổ sung kệ nhé?',
+        // 用途：商业课（补货）引导句（克洛）｜上限：全角 24
+        lead: 'Vào 「Thương mại」, tôi chỉ bạn cách nhập hàng.' },
+      // 用途：商业课（补货）询问句（夜班机器人）｜上限：全角 24
+      robot: { ask: 'Có hàng phù hợp để nhập. Tải hướng dẫn thương mại?',
+        // 用途：商业课（补货）引导句（夜班机器人）｜上限：全角 24
+        lead: 'Đến Thương mại. Theo chỉ dẫn.' },
     },
   },
   // 小气泡台词，键为岗位 ID → female／male → tipKey；robot 为夜班机器人一套，含全部 tipKey。
@@ -934,6 +964,48 @@ export default {
         doneSellFarmEntry: 'Có giá rồi! Xem vòng sau giữ gì rồi tính!',
       },
     },
+    commerce: {
+      female: {
+        // 用途：地图段商业楼建筑旁小气泡（蜜可），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
+        building: 'Bấm {building}, đi cùng mình!',
+        // 用途：商业页未建商店卡「前往建造」一环（蜜可）｜上限：固定部分全角 12，最多 2 行
+        commerceBuild: 'Bấm 「Đến xây dựng」 nào!',
+        // 用途：地图摆放商店「确认放置」一环（蜜可）｜上限：固定部分全角 12，最多 2 行
+        commercePlace: 'Chọn chỗ rồi bấm 「Đặt」!',
+        // 用途：商店放置成功后的收尾句（蜜可）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
+        doneCommerceBuild: 'Xây xong cửa hàng rồi! Giờ bày hàng lên kệ là bắt đầu bán!',
+        // 用途：商业页已建商店卡「查看商店」一环（蜜可）｜上限：固定部分全角 12，最多 2 行
+        commerceOpen: 'Bấm 「Xem cửa hàng」 nhé!',
+        // 用途：商店详情「一键补货」一环（蜜可）｜上限：固定部分全角 12，最多 2 行
+        commerceRestock: 'Bấm 「Nhập nhanh」 đi nào!',
+        // 用途：商店补货成功后的收尾句（蜜可）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
+        doneCommerceRestock: 'Bạn làm giỏi lắm! Giờ cứ yên tâm chờ thu tiền thôi, cửa hàng sẽ tự bán món giá cao mỗi phút!',
+        // 用途：商店详情库存或营销升级「升级」一环（蜜可）｜上限：固定部分全角 12，最多 2 行
+        commerceUpgrade: 'Bấm 「Nâng cấp」 ngay đây!',
+        // 用途：商店升级成功后的收尾句（蜜可）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
+        doneCommerceUpgrade: 'Nâng cấp tiệm xong rồi! Sức chứa hoặc tốc độ bán đều tăng!',
+      },
+      male: {
+        // 用途：地图段商业楼建筑旁小气泡（克洛），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
+        building: 'Bấm vào {building}.',
+        // 用途：商业页未建商店卡「前往建造」一环（克洛）｜上限：固定部分全角 12，最多 2 行
+        commerceBuild: 'Bấm 「Đến xây dựng」.',
+        // 用途：地图摆放商店「确认放置」一环（克洛）｜上限：固定部分全角 12，最多 2 行
+        commercePlace: 'Chọn vị trí rồi bấm 「Đặt」.',
+        // 用途：商店放置成功后的收尾句（克洛）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
+        doneCommerceBuild: 'Cửa hàng đã dựng xong. Giờ bạn có thể nhập hàng để mở bán.',
+        // 用途：商业页已建商店卡「查看商店」一环（克洛）｜上限：固定部分全角 12，最多 2 行
+        commerceOpen: 'Bấm 「Xem cửa hàng」.',
+        // 用途：商店详情「一键补货」一环（克洛）｜上限：固定部分全角 12，最多 2 行
+        commerceRestock: 'Bấm 「Nhập nhanh」.',
+        // 用途：商店补货成功后的收尾句（克洛）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
+        doneCommerceRestock: 'Làm tốt lắm. Giờ bạn chỉ cần chờ đợi, cửa hàng sẽ tự bán món giá cao mỗi phút và thu tiền về.',
+        // 用途：商店详情库存或营销升级「升级」一环（克洛）｜上限：固定部分全角 12，最多 2 行
+        commerceUpgrade: 'Bấm 「Nâng cấp」.',
+        // 用途：商店升级成功后的收尾句（克洛）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
+        doneCommerceUpgrade: 'Cửa hàng đã nâng cấp. Sức chứa hoặc tốc độ bán đã tăng.',
+      },
+    },
     // 夜班机器人一套，全部岗位共用；merchant 与 warehouse 的 amount 同键同文
     robot: {
       // 用途：地图段目标建筑旁小气泡（夜班机器人），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
@@ -1050,6 +1122,22 @@ export default {
       doneDraw: 'Đã ghi kết quả nghiên cứu.',
       // 用途：点开「出售庄园」入口后在出售庄园页上说的收尾句（夜班机器人）｜上限：全角 22，最多 4 行
       doneSellFarmEntry: 'Đã báo giá. Kiểm tra trước khi quyết bán.',
+      // 用途：商业页未建商店卡「前往建造」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      commerceBuild: 'Bấm 「Đến xây dựng」.',
+      // 用途：地图摆放商店「确认放置」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      commercePlace: 'Bấm 「Đặt」.',
+      // 用途：商店放置成功后的收尾句（夜班机器人）｜上限：全角 22，最多 4 行
+      doneCommerceBuild: 'Đã xây cửa hàng. Bước tiếp: nhập hàng.',
+      // 用途：商业页已建商店卡「查看商店」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      commerceOpen: 'Bấm 「Xem cửa hàng」.',
+      // 用途：商店详情「一键补货」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      commerceRestock: 'Bấm 「Nhập nhanh」.',
+      // 用途：商店补货成功后的收尾句（夜班机器人）｜上限：全角 22，最多 4 行
+      doneCommerceRestock: 'Nhập hàng hoàn tất. Không cần thao tác thêm. Cửa hàng tự bán món giá cao mỗi phút, chờ nhận tiền.',
+      // 用途：商店详情库存或营销升级「升级」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      commerceUpgrade: 'Bấm 「Nâng cấp」.',
+      // 用途：商店升级成功后的收尾句（夜班机器人）｜上限：全角 22，最多 4 行
+      doneCommerceUpgrade: 'Đã nâng cấp cửa hàng. Hiệu suất bán tăng.',
     },
   },
 };

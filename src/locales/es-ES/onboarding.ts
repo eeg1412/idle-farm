@@ -97,6 +97,30 @@ export default {
       // 用途：支线任务 firstSurprise「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
       male: "En el Mapa, toca las cajas en globo para recoger tu regalo.",
     },
+    firstShopBuild: {
+      // 用途：支线任务 firstShopBuild「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Abre 「Comercio」, pulsa 「Ir a construir」 en una tienda ¡y colócala en el mapa!",
+      // 用途：支线任务 firstShopBuild「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "En 「Comercio」, pulsa 「Ir a construir」 en una tienda y elige su lugar en el mapa.",
+    },
+    firstShopRestock: {
+      // 用途：支线任务 firstShopRestock「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Pulsa 「Ver tienda」 en 「Comercio」 y dale a 「Reponer ya」 para llenar las baldas.",
+      // 用途：支线任务 firstShopRestock「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Abre una tienda con 「Ver tienda」 en 「Comercio」 y pulsa 「Reponer ya」.",
+    },
+    firstShopSale: {
+      // 用途：支线任务 firstShopSale「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "¡Las tiendas con stock venden solas! Pon parkings o posadas para acelerar las ventas.",
+      // 用途：支线任务 firstShopSale「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Con stock, las tiendas venden automáticamente. Parkings, posadas y tiendas de campaña suben el ritmo.",
+    },
+    firstShopUpgrade: {
+      // 用途：支线任务 firstShopUpgrade「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Usa conchas en tu tienda para subir 「Ampliar stock」 o 「Marketing」.",
+      // 用途：支线任务 firstShopUpgrade「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Dentro de una tienda, usa conchas para mejorar 「Ampliar stock」 o 「Marketing」.",
+    },
     firstHarvest: {
       // 用途：任务 firstHarvest 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
       female: 'Vamos a sembrar trigo. Al madurar irá solo al almacén. ¡Ya tendremos para hacer harina!',

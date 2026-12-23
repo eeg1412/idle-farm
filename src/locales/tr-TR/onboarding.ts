@@ -316,6 +316,30 @@ export default {
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
       male: 'Çevrimdışı üretim süreni Vardiya Süresi belirler. Bir seviye yükseltirsen çiftliğine daha uzun süre bakarız.',
     },
+    firstShopBuild: {
+      // 用途：商业支线任务 firstShopBuild「？」讲解（女声，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+      female: '「Ticaret」 sayfasından bir dükkan seç, 「İnşa Et」 deyip haritaya yerleştir!',
+      // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+      male: '「Ticaret」 sayfasında bir dükkan seç ve 「İnşa Et」 ile haritaya yerleştir.',
+    },
+    firstShopRestock: {
+      // 用途：商业支线任务 firstShopRestock「？」讲解（女声，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+      female: '「Dükkanı Gör」 ile dükkanı aç, 「Hızlı İkmal」 deyip rafları doldur!',
+      // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+      male: '「Dükkanı Gör」 ile dükkanı açıp 「Hızlı İkmal」 düğmesiyle rafları doldur.',
+    },
+    firstShopSale: {
+      // 用途：商业支线任务 firstShopSale「？」讲解（女声，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+      female: 'Raflar dolunca dükkan kendiliğinden satar! 10 ürün satılana kadar ikmal yap.',
+      // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+      male: 'Dükkan, raflardaki ürünleri piyasa üstüne otomatik satar. 10 ürün satılana kadar stok tut.',
+    },
+    firstShopUpgrade: {
+      // 用途：商业支线任务 firstShopUpgrade「？」讲解（女声，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+      female: '「Dükkanı Gör」 de, süs kabuğuyla 「Stok Yükselt」 veya 「Pazarlama」 yükselt!',
+      // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+      male: '「Dükkanı Gör」 ile dükkanı aç, süs kabuğuyla 「Stok Yükselt」 ya da 「Pazarlama」 yükselt.',
+    },
   },
   // 畜牧／水产／矿业支线任务（livestockIntro、buildLivestock、collectLivestock 及鱼塘、矿洞同类任务）的「？」讲解，
   // 点击时该类尚无已解锁品种时替代 tasks 中的讲解；键为设施种类 L 养殖场／F 鱼塘／M 矿洞。

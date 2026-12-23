@@ -14,10 +14,14 @@ if (Object.keys(bundled).length !== entries.length ||
   throw new Error(`${manifestFile} 与 public/ 不一致，请重新运行本次使用的完整构建命令。`);
 }
 
-// Vite records each optional locale's chunks from the bundle graph, including split categories.
+// Vite records each optional locale's chunks and on-demand BGM chunks from the bundle graph.
 const localeChunkFile = 'dist/.vite/offline-locale-chunks.json';
 const localeChunks = JSON.parse(await readFile(localeChunkFile, 'utf8'));
 await rm(localeChunkFile);
+
+const bgmChunkFile = 'dist/.vite/offline-bgm-chunks.json';
+const bgmChunks = JSON.parse(await readFile(bgmChunkFile, 'utf8'));
+await rm(bgmChunkFile);
 
 // Vite copies public/ into dist/ under the original names. Remove the files the runtime never
 // requests (legacy crop atlases, superseded loading layers; see scripts/asset-manifest.mjs) and
@@ -25,10 +29,14 @@ await rm(localeChunkFile);
 await Promise.all((await listFiles('dist')).filter(isUnpublished).map((path) => rm(`dist/${path}`)));
 for (const [source, published] of entries) await rename(`dist/${source}`, `dist/${published}`);
 
-const hashed = new Set([...entries.map(([, published]) => published), ...Object.values(localeChunks).flat()]);
+const hashed = new Set([
+  ...entries.map(([, published]) => published),
+  ...Object.values(localeChunks).flat(),
+  ...bgmChunks,
+]);
 const published = (await listFiles('dist')).filter((path) => path !== 'sw.js').sort();
-// The shell and its dependencies are precached. Optional locales and hashed public images load on demand,
-// except the surprise balloons the default map can request before worker control.
+// The shell and its dependencies are precached. Optional locales, on-demand BGM tracks, and hashed
+// public images load on demand, except the surprise balloons the default map can request before worker control.
 const assets = published.filter((path) => path !== 'index.html' && !platformFiles.has(path) &&
   (!hashed.has(path) || path.startsWith('art/estate/surprise-balloon-')))
   .map((path) => './' + path);

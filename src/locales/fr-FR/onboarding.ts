@@ -100,6 +100,30 @@ export default {
       // 用途：支线任务 firstSurprise「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
       male: "Ouvre les caisses sous ballon sur la Carte pour un cadeau.",
     },
+    firstShopBuild: {
+      // 用途：支线任务 firstShopBuild「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Ouvre 「Commerce」, touche 「Construire」 sur une boutique, puis place-la sur la carte !",
+      // 用途：支线任务 firstShopBuild「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Dans 「Commerce」, touche 「Construire」 sur une boutique et choisis son emplacement.",
+    },
+    firstShopRestock: {
+      // 用途：支线任务 firstShopRestock「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Touche 「Voir boutique」 dans 「Commerce」, puis 「Remplir」 pour garnir les rayons !",
+      // 用途：支线任务 firstShopRestock「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Ouvre une boutique avec 「Voir boutique」 dans 「Commerce」, puis touche 「Remplir」.",
+    },
+    firstShopSale: {
+      // 用途：支线任务 firstShopSale「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Une fois garnie, la boutique vend toute seule ! Parkings et auberges accélèrent tout.",
+      // 用途：支线任务 firstShopSale「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Les articles en rayon se vendent automatiquement. Parkings, auberges et tentes accélèrent le rythme.",
+    },
+    firstShopUpgrade: {
+      // 用途：支线任务 firstShopUpgrade「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Dans ta boutique, utilise des coquillages déco pour monter 「Stockage」 ou 「Marketing」 !",
+      // 用途：支线任务 firstShopUpgrade「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Dans une boutique, dépense des coquillages déco pour améliorer 「Stockage」 ou 「Marketing」.",
+    },
     firstHarvest: {
       // 用途：任务 firstHarvest 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
       female: "Semons du blé ! Une fois mûr, il ira tout seul à l’Entrepôt. On en fera de la farine.",

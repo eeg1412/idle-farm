@@ -100,6 +100,30 @@ export default {
       // 用途：支线任务 firstSurprise「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
       male: "Tipp auf eine Ballonkiste auf der Karte. Darin ist ein Geschenk.",
     },
+    firstShopBuild: {
+      // 用途：支线任务 firstShopBuild「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Tipp unter 「Handel」 auf 「Zum Bau」 und setz deinen ersten Laden auf die Karte!",
+      // 用途：支线任务 firstShopBuild「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Öffne 「Handel」, tipp bei einem Laden auf 「Zum Bau」 und platziere ihn.",
+    },
+    firstShopRestock: {
+      // 用途：支线任务 firstShopRestock「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Wähl unter 「Handel」 erst 「Laden öffnen」 und dann 「Auffüllen」, dann liegen Waren aus!",
+      // 用途：支线任务 firstShopRestock「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Öffne deinen Laden unter 「Handel」 mit 「Laden öffnen」 und nutze 「Auffüllen」.",
+    },
+    firstShopSale: {
+      // 用途：支线任务 firstShopSale「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Gefüllte Läden verkaufen ganz von allein! Mit Parkplätzen und Gasthöfen geht’s flotter.",
+      // 用途：支线任务 firstShopSale「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Gefüllte Läden verkaufen laufend von selbst. Parkplätze, Gasthöfe und Zelte erhöhen das Tempo.",
+    },
+    firstShopUpgrade: {
+      // 用途：支线任务 firstShopUpgrade「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Im Laden kannst du mit Dekomuscheln 「Lager-Ausbau」 oder 「Marketing」 hochstufen!",
+      // 用途：支线任务 firstShopUpgrade「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Nutze im Laden Dekomuscheln, um 「Lager-Ausbau」 oder 「Marketing」 auszubauen.",
+    },
     firstHarvest: {
       // 用途：任务 firstHarvest 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
       female: 'Säen wir Weizen! Die Ernte geht von selbst ins Lager. Daraus mahlen wir Mehl.',

@@ -208,13 +208,13 @@ function renderShopList(ui, placedSet: ReadonlySet<ShopKind>) {
           footer.button(
             t('commerce.actions.viewShop'),
             () => openShopDetail(ui, kind),
-            { tone: 'plain' },
+            { tone: 'plain', guide: `commerce:open:${kind}` },
           );
         } else {
           footer.button(
             t('commerce.actions.goBuild'),
             () => ui.openBuildCommerce?.(kind),
-            { tone: 'gold' },
+            { tone: 'gold', guide: `commerce:build:${kind}` },
           );
         }
       },
@@ -275,6 +275,7 @@ function renderUpgradeCards(ui, shopKind: ShopKind) {
               reason: storageOffer.atMax
                 ? t('commerce.reason.atMax')
                 : shellShortfallReason(storageOffer.cost, shells),
+              guide: `commerce:upgradeStorage:${shopKind}`,
             },
           );
         },
@@ -330,6 +331,7 @@ function renderUpgradeCards(ui, shopKind: ShopKind) {
               reason: marketingOffer.atMax
                 ? t('commerce.reason.atMax')
                 : shellShortfallReason(marketingOffer.cost, shells),
+              guide: `commerce:upgradeMarketing:${shopKind}`,
             },
           );
         },
@@ -391,6 +393,7 @@ function renderShopDetail(ui, shopKind: ShopKind) {
         tone: 'gold',
         disabled: !restockable,
         reason: free <= 0n ? t('commerce.reason.shopFull') : t('commerce.reason.nothingToRestock'),
+        guide: `commerce:restock:${shopKind}`,
       },
     );
   }, { padding: 10, gap: 6 });

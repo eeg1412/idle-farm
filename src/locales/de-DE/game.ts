@@ -136,6 +136,30 @@ export default {
       // 用途：支线卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
       condition: "Auf der Karte {target} Ballonkiste antippen und öffnen",
     },
+    firstShopBuild: {
+      // 用途：支线任务卡标题及大地图任务气泡（气泡约 72px，12px 字）｜上限：全角 6／半角 10
+      title: "Ladenbau",
+      // 用途：支线卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "{target} Laden auf dem Gut bauen",
+    },
+    firstShopRestock: {
+      // 用途：支线任务卡标题及大地图任务气泡（气泡约 72px，12px 字）｜上限：全角 6／半角 10
+      title: "Auffüllen",
+      // 用途：支线卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Einen beliebigen Laden {target} Mal auffüllen",
+    },
+    firstShopSale: {
+      // 用途：支线任务卡标题及大地图任务气泡（气泡约 72px，12px 字）｜上限：全角 6／半角 10
+      title: "Ladenverkauf",
+      // 用途：支线卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Insgesamt {target} Waren über Läden verkaufen",
+    },
+    firstShopUpgrade: {
+      // 用途：支线任务卡标题及大地图任务气泡（气泡约 72px，12px 字）｜上限：全角 6／半角 10
+      title: "Ladenausbau",
+      // 用途：支线卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "In einem Laden bei Lager-Ausbau oder Marketing Stufe {target} erreichen",
+    },
     orders10: {
       // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
       title: "10 Aufträge",
@@ -387,6 +411,72 @@ export default {
       title: "365 Gegengaben",
       // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
       condition: "{target} Gegengaben abholen",
+    },
+    shopsBuilt4: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "4 Läden",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "{target} Läden auf dem Gut bauen",
+    },
+    shopsBuilt8: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "Alle 8 Läden",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Alle {target} Läden bauen",
+    },
+    shopSold100: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "100 Ladenverkäufe",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Insgesamt {target} Waren über Läden verkaufen",
+    },
+    shopSold1k: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "1K Ladenverkäufe",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Insgesamt {target} Waren über Läden verkaufen",
+    },
+    shopSold10k: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "10K Ladenverkäufe",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Insgesamt {target} Waren über Läden verkaufen",
+    },
+    shopSold100k: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "100K Ladenverkäufe",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Insgesamt {target} Waren über Läden verkaufen",
+    },
+    shopUpgrade10: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "10 Ladenstufen",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Über alle Läden insgesamt {target} Stufen bei Lager-Ausbau und Marketing erreichen",
+    },
+    shopUpgrade50: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "50 Ladenstufen",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Über alle Läden insgesamt {target} Stufen bei Lager-Ausbau und Marketing erreichen",
+    },
+    shopUpgrade200: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "200 Ladenstufen",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Über alle Läden insgesamt {target} Stufen bei Lager-Ausbau und Marketing erreichen",
+    },
+    shopTraffic50: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "+50% Verkaufstempo",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Durch Gasthöfe, Parkplätze und Zelte +{target}% Verkaufstempo erreichen",
+    },
+    shopTraffic150: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: "+150% Verkaufstempo",
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: "Durch Gasthöfe, Parkplätze und Zelte +{target}% Verkaufstempo erreichen",
     },
     firstHarvest: {
       // 用途：任务页任务卡片标题、大地图任务气泡「任务 · 名称」｜上限：全角 6／半角 10

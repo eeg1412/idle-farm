@@ -56,6 +56,8 @@ export default {
     tech: 'İyileştirmeler',
     // 用途：课 sellFarm 课名｜上限：全角 6／半角 12
     sellFarm: 'Çiftliği Sat',
+    // 用途：课 commerce 课名｜上限：全角 6／半角 12
+    commerce: 'Ticaret',
   },
   // 询问句（ask，以问句结尾）与引导句（lead，说去哪里），键为 talkKey；均显示在讲解者头顶气泡
   talk: {
@@ -296,6 +298,34 @@ export default {
       robot: { ask: 'Çiftlik satışı: İleri Araştırma Puanı. Ders?',
         // 用途：出售庄园课引导句（夜班机器人）｜上限：全角 24
         lead: 'Hedef: Yönetim. İşaretleri izle.' },
+    },
+    commerceBuild: {
+      // 用途：商业课（建店）询问句（商业女管理员蜜可）｜上限：全角 24
+      female: { ask: 'Çın çın! İlk dükkanı birlikte kuralım mı?',
+        // 用途：商业课（建店）引导句（蜜可）｜上限：全角 24
+        lead: 'Hadi 「Ticaret」 sayfasına! Dükkan açıyoruz!' },
+      // 用途：商业课（建店）询问句（商业男管理员克洛）｜上限：全角 24
+      male: { ask: 'İlk dükkanı açabiliriz. Nasıl kurulur göstereyim mi?',
+        // 用途：商业课（建店）引导句（克洛）｜上限：全角 24
+        lead: '「Ticaret」 sayfasına gel, ilk dükkanı seçelim.' },
+      // 用途：商业课（建店）询问句（夜班机器人）｜上限：全角 24
+      robot: { ask: 'Dükkan inşası hazır. Ticaret dersi açılsın mı?',
+        // 用途：商业课（建店）引导句（夜班机器人）｜上限：全角 24
+        lead: 'Hedef: Ticaret. İşaretleri izle.' },
+    },
+    commerceRestock: {
+      // 用途：商业课（补货）询问句（蜜可）｜上限：全角 24
+      female: { ask: 'Raflar satışa hazır! Birlikte dolduralım mı?',
+        // 用途：商业课（补货）引导句（蜜可）｜上限：全角 24
+        lead: '「Ticaret」 sayfasına gel, rafları dolduralım!' },
+      // 用途：商业课（补货）询问句（克洛）｜上限：全角 24
+      male: { ask: 'Dükkan için uygun ürün var. İkmal yapalım mı?',
+        // 用途：商业课（补货）引导句（克洛）｜上限：全角 24
+        lead: '「Ticaret」 sayfasında rafları dolduralım.' },
+      // 用途：商业课（补货）询问句（夜班机器人）｜上限：全角 24
+      robot: { ask: 'İkmal için ürün hazır. Ticaret dersi açılsın mı?',
+        // 用途：商业课（补货）引导句（夜班机器人）｜上限：全角 24
+        lead: 'Hedef: Ticaret. İşaretleri izle.' },
     },
   },
   // 小气泡台词，键为岗位 ID → female／male → tipKey；robot 为夜班机器人一套，含全部 tipKey。
@@ -934,6 +964,48 @@ export default {
         doneSellFarmEntry: 'Teklif hazır! Ne kalacak, bak da karar ver!',
       },
     },
+    commerce: {
+      female: {
+        // 用途：地图段商业楼建筑旁小气泡（蜜可），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
+        building: 'Hadi {building} tarafına!',
+        // 用途：商业页未建商店卡「前往建造」一环（蜜可）｜上限：固定部分全角 12，最多 2 行
+        commerceBuild: 'Hadi, 「İnşa Et」 de!',
+        // 用途：地图摆放商店「确认放置」一环（蜜可）｜上限：固定部分全角 12，最多 2 行
+        commercePlace: 'Yeri seç, 「Yerleştir」 de!',
+        // 用途：商店放置成功后的收尾句（蜜可）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
+        doneCommerceBuild: 'Dükkan kuruldu! Şimdi rafları doldurup satışa geçelim!',
+        // 用途：商业页已建商店卡「查看商店」一环（蜜可）｜上限：固定部分全角 12，最多 2 行
+        commerceOpen: '「Dükkanı Gör」 de!',
+        // 用途：商店详情「一键补货」一环（蜜可）｜上限：固定部分全角 12，最多 2 行
+        commerceRestock: 'Şimdi 「Hızlı İkmal」 de!',
+        // 用途：商店补货成功后的收尾句（蜜可）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
+        doneCommerceRestock: 'Harika iş! Artık rahatça bekle: dükkan her dakika en pahalı ürünleri otomatik satıp kazandırır!',
+        // 用途：商店详情库存或营销升级「升级」一环（蜜可）｜上限：固定部分全角 12，最多 2 行
+        commerceUpgrade: 'Buradan 「Yükselt」 de!',
+        // 用途：商店升级成功后的收尾句（蜜可）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
+        doneCommerceUpgrade: 'Dükkan yükseldi! Artık daha çok mal alır ya da hızlı satar!',
+      },
+      male: {
+        // 用途：地图段商业楼建筑旁小气泡（克洛），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
+        building: '{building} tarafına geçelim.',
+        // 用途：商业页未建商店卡「前往建造」一环（克洛）｜上限：固定部分全角 12，最多 2 行
+        commerceBuild: '「İnşa Et」 düğmesine bas.',
+        // 用途：地图摆放商店「确认放置」一环（克洛）｜上限：固定部分全角 12，最多 2 行
+        commercePlace: 'Yeri belirleyip 「Yerleştir」 de.',
+        // 用途：商店放置成功后的收尾句（克洛）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
+        doneCommerceBuild: 'Dükkan kuruldu. Şimdi ikmal yapıp satışı başlatabilirsin.',
+        // 用途：商业页已建商店卡「查看商店」一环（克洛）｜上限：固定部分全角 12，最多 2 行
+        commerceOpen: '「Dükkanı Gör」 de.',
+        // 用途：商店详情「一键补货」一环（克洛）｜上限：固定部分全角 12，最多 2 行
+        commerceRestock: '「Hızlı İkmal」 düğmesine bas.',
+        // 用途：商店补货成功后的收尾句（克洛）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
+        doneCommerceRestock: 'Çok iyi iş. Artık sakince bekle: dükkan her dakika en pahalı ürünleri otomatik satıp gelir getirir.',
+        // 用途：商店详情库存或营销升级「升级」一环（克洛）｜上限：固定部分全角 12，最多 2 行
+        commerceUpgrade: '「Yükselt」 düğmesine bas.',
+        // 用途：商店升级成功后的收尾句（克洛）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
+        doneCommerceUpgrade: 'Dükkan yükseldi. Kapasite ya da satış hızı artık daha yüksek.',
+      },
+    },
     // 夜班机器人一套，全部岗位共用；merchant 与 warehouse 的 amount 同键同文
     robot: {
       // 用途：地图段目标建筑旁小气泡（夜班机器人），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
@@ -1050,6 +1122,22 @@ export default {
       doneDraw: 'Araştırma sonucu kaydedildi.',
       // 用途：点开「出售庄园」入口后在出售庄园页上说的收尾句（夜班机器人）｜上限：全角 22，最多 4 行
       doneSellFarmEntry: 'Teklif gösterildi. İncele, satışa karar ver.',
+      // 用途：商业页未建商店卡「前往建造」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      commerceBuild: 'Bas: 「İnşa Et」.',
+      // 用途：地图摆放商店「确认放置」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      commercePlace: 'Bas: 「Yerleştir」.',
+      // 用途：商店放置成功后的收尾句（夜班机器人）｜上限：全角 22，最多 4 行
+      doneCommerceBuild: 'Dükkan kuruldu. Sonraki adım: ikmal yap.',
+      // 用途：商业页已建商店卡「查看商店」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      commerceOpen: 'Bas: 「Dükkanı Gör」.',
+      // 用途：商店详情「一键补货」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      commerceRestock: 'Bas: 「Hızlı İkmal」.',
+      // 用途：商店补货成功后的收尾句（夜班机器人）｜上限：全角 22，最多 4 行
+      doneCommerceRestock: 'İkmal tamam. Ek işlem gerekmez. Dükkan her dakika en pahalı ürünü otomatik satar; geliri bekle.',
+      // 用途：商店详情库存或营销升级「升级」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      commerceUpgrade: 'Bas: 「Yükselt」.',
+      // 用途：商店升级成功后的收尾句（夜班机器人）｜上限：全角 22，最多 4 行
+      doneCommerceUpgrade: 'Yükseltme tamam. Dükkan performansı arttı.',
     },
   },
 };

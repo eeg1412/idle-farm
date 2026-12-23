@@ -781,7 +781,8 @@ const taskArt = {
 };
 // Keep the original cards' art. Each new branch, achievement and daily card has its own asset.
 for (const id of [...achievementIds, ...Object.keys(dailyDestinations), 'bonus', 'orderPlan', 'firstChallenge',
-  'firstExpedition', 'merchantTrade', 'marketSale', 'firstGift', 'firstReturnGift', 'firstCapsule', 'firstSurprise']) {
+  'firstExpedition', 'merchantTrade', 'marketSale', 'firstGift', 'firstReturnGift', 'firstCapsule', 'firstSurprise',
+  'firstShopBuild', 'firstShopRestock', 'firstShopSale', 'firstShopUpgrade']) {
   taskArt[id] ??= 'objectives/' + id;
 }
 export const objectiveIconKeys = Object.values(taskArt).filter((key) => key.startsWith('objectives/'));

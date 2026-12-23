@@ -316,6 +316,30 @@ export default {
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
       male: 'Suba um nível de Gestão offline. Assim a fazenda produz por mais tempo enquanto você está fora.',
     },
+    firstShopBuild: {
+      // 用途：商业支线任务 firstShopBuild「？」讲解（女声，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+      female: 'Em 「Comércio」, escolha uma loja e toque em 「Ir construir」 pra colocar no Mapa!',
+      // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+      male: 'Abra 「Comércio」, escolha uma loja e toque em 「Ir construir」 para colocá-la no Mapa.',
+    },
+    firstShopRestock: {
+      // 用途：商业支线任务 firstShopRestock「？」讲解（女声，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+      female: 'Abra uma loja em 「Ver loja」 e toque em 「Repor tudo」 pra encher as prateleiras!',
+      // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+      male: 'Toque em 「Ver loja」 e use 「Repor tudo」 para abastecer as prateleiras e iniciar as vendas.',
+    },
+    firstShopSale: {
+      // 用途：商业支线任务 firstShopSale「？」讲解（女声，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+      female: 'Com produto na prateleira, a loja vende sozinha! Deixe abastecida até vender 10 itens.',
+      // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+      male: 'Com estoque nas prateleiras, a loja vende sozinha acima do mercado. Mantenha abastecida até vender 10 itens.',
+    },
+    firstShopUpgrade: {
+      // 用途：商业支线任务 firstShopUpgrade「？」讲解（女声，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+      female: 'Toque em 「Ver loja」 e use conchas em 「Ampliar estoque」 ou 「Marketing」 pra melhorar!',
+      // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+      male: 'Abra 「Ver loja」 e use conchas em 「Ampliar estoque」 ou 「Marketing」 para subir um nível.',
+    },
   },
   // 畜牧／水产／矿业支线任务（livestockIntro、buildLivestock、collectLivestock 及鱼塘、矿洞同类任务）的「？」讲解，
   // 点击时该类尚无已解锁品种时替代 tasks 中的讲解；键为设施种类 L 养殖场／F 鱼塘／M 矿洞。

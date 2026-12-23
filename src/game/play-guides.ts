@@ -5,18 +5,22 @@
 import catalog from '../content/game-data.json' with { type: 'json' };
 import { purchasedTechLevels, techOffer } from './advancement.ts';
 import { capsuleKinds, capsuleStep, capsuleUseOffer } from './capsules.ts';
+import { availableToStockShop, isShopPlaced, shopTotalStock } from './commerce.ts';
+import { decorationUnlocked } from './crop-decorations.ts';
+import { countDecorations, decorationQuote } from './decoration-economy.ts';
 import { expeditionOffer, expeditionStatus, suggestExpeditionCargo } from './expedition.ts';
 import { marketIsActive, marketRate } from './market.ts';
 import { merchantTradeOffer } from './merchant.ts';
 import { canDeliverOffered, canDeliverOrder, highBudgetHours } from './orders.ts';
 import { qualityDrawOffer } from './quality.ts';
 import { nearestEmptyPlot } from './production-lines.ts';
+import { itemsForShop, shopKinds, shopStorageCapacity } from './shop-catalog.ts';
 import { facilityOffer, farmSaleOffer, stationRequirements } from './world.ts';
 
 // §3.1 order is the priority: when several lessons are due at one checkpoint the first one wins.
 export const playGuideLessonIds = Object.freeze([
   'field', 'processing', 'research', 'refining', 'orders', 'upgrade', 'livestock', 'fish', 'mine',
-  'capsule', 'expedition', 'merchantTrade', 'market', 'tech', 'sellFarm',
+  'capsule', 'expedition', 'merchantTrade', 'market', 'commerce', 'tech', 'sellFarm',
 ]);
 const lessonIdSet = new Set(playGuideLessonIds);
 export const isPlayGuideLesson = (id) => typeof id === 'string' && lessonIdSet.has(id);
@@ -160,6 +164,33 @@ function sellFarmTarget(world) {
   return !offer.guideLocked && offer.reward > 0n ? {} : null;
 }
 
+// Placed shop with free capacity and safe restockable stock; otherwise, when no shop is placed yet,
+// the first unlocked shop the player can afford with shells that has at least one sellable item in stock.
+function commerceTarget(world) {
+  let anyPlaced = false;
+  for (const kind of shopKinds) {
+    if (!isShopPlaced(world, kind)) continue;
+    anyPlaced = true;
+    const capacity = shopStorageCapacity(world.commerce?.shops?.[kind]?.storageLevel ?? 0);
+    if (shopTotalStock(world, kind) < capacity &&
+        itemsForShop(kind).some((id) => availableToStockShop(world, id) > 0n)) {
+      return { mode: 'restock', shopKind: kind };
+    }
+  }
+  if (anyPlaced) return null;
+  const placed = countDecorations(world.decorations ?? []);
+  const shells = world.decorationShells ?? 0n;
+  const unlocked = world.unlocked ?? [];
+  for (const kind of shopKinds) {
+    if (!decorationUnlocked(kind, unlocked)) continue;
+    if (shells < decorationQuote(world, kind, null, placed).cost) continue;
+    if (itemsForShop(kind).some((id) => (world.inventory?.[id] ?? 0n) > 0n)) {
+      return { mode: 'build', shopKind: kind };
+    }
+  }
+  return null;
+}
+
 // §5.4: the first order (board order) whose 「立即交付」, then 「交付」, then a new-recipe challenge's 「接受」,
 // then any other 「接受」 is usable. challengeOnly keeps challenge orders only (firstChallenge).
 export function orderGuideTarget(world, challengeOnly = false) {
@@ -186,7 +217,7 @@ const lessonTasks = Object.freeze({
   field: 'firstHarvest', processing: 'firstFlour', research: 'breadRecipe', refining: 'firstBread', orders: 'firstOrder',
   upgrade: 'firstUpgrade', livestock: 'collectLivestock', fish: 'collectFish', mine: 'collectMining',
   capsule: 'firstCapsule', expedition: 'firstExpedition', merchantTrade: 'merchantTrade', market: 'marketSale',
-  tech: 'firstTech', sellFarm: 'newFarm',
+  tech: 'firstTech', sellFarm: 'newFarm', commerce: 'firstShopRestock',
 });
 
 // §3.2 completion: the account statistic reached, or the matching task's receipt is held, so players
@@ -208,6 +239,7 @@ export function playGuideCompleted(world, id) {
     case 'research': return (world.qualityDraws ?? 0n) >= 1n;
     case 'tech': return purchasedTechLevels(world) >= 1;
     case 'sellFarm': return world.completedRuns >= 1 || records(world).done.includes('sellFarm');
+    case 'commerce': return stat(world, 'shopRestocks') >= 1n;
     default: return false;
   }
 }
@@ -227,6 +259,7 @@ export function playGuideTarget(world, id) {
     case 'market': return marketTarget(world);
     case 'tech': return techTarget(world);
     case 'sellFarm': return sellFarmTarget(world);
+    case 'commerce': return commerceTarget(world);
     default: return null;
   }
 }

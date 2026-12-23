@@ -313,6 +313,30 @@ export default {
       // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
       male: 'Khi bạn ngoại tuyến, Thời gian trông nom quyết định trang trại sản xuất được bao lâu. Nâng một cấp, chúng tôi trông lâu hơn.',
     },
+    firstShopBuild: {
+      // 用途：商业支线任务 firstShopBuild「？」讲解（女声，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+      female: 'Vào 「Thương mại」, chọn một cửa hàng rồi bấm 「Đến xây dựng」 đặt lên Bản đồ nhé!',
+      // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+      male: 'Bạn mở 「Thương mại」, chọn một cửa hàng rồi bấm 「Đến xây dựng」 để đặt lên Bản đồ.',
+    },
+    firstShopRestock: {
+      // 用途：商业支线任务 firstShopRestock「？」讲解（女声，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+      female: 'Bấm 「Xem cửa hàng」 rồi bấm 「Nhập nhanh」 là hàng lên kệ ngay đấy!',
+      // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+      male: 'Bạn bấm 「Xem cửa hàng」 rồi dùng 「Nhập nhanh」 để bày hàng lên kệ.',
+    },
+    firstShopSale: {
+      // 用途：商业支线任务 firstShopSale「？」讲解（女声，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+      female: 'Có hàng trên kệ là tiệm tự bán cao hơn giá thị trường! Cứ giữ kệ có hàng tới khi bán đủ 10 món nhé.',
+      // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+      male: 'Cửa hàng sẽ tự bán hàng trên kệ cao hơn giá thị trường. Bạn giữ kệ có hàng đến khi bán đủ 10 món.',
+    },
+    firstShopUpgrade: {
+      // 用途：商业支线任务 firstShopUpgrade「？」讲解（女声，头顶气泡）｜上限：每行全角 17／半角 32，最多 4 行
+      female: 'Mở 「Xem cửa hàng」, dùng vỏ sò trang trí để 「Nâng tồn kho」 hoặc 「Nâng tiếp thị」 nha!',
+      // 用途：同上（男声）｜上限：每行全角 17／半角 32，最多 4 行
+      male: 'Bạn bấm 「Xem cửa hàng」, dùng vỏ sò trang trí để nâng 「Nâng tồn kho」 hoặc 「Nâng tiếp thị」 một cấp.',
+    },
   },
   // 畜牧／水产／矿业支线任务（livestockIntro、buildLivestock、collectLivestock 及鱼塘、矿洞同类任务）的「？」讲解，
   // 点击时该类尚无已解锁品种时替代 tasks 中的讲解；键为设施种类 L 养殖场／F 鱼塘／M 矿洞。

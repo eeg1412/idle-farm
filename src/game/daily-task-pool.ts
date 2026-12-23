@@ -19,6 +19,7 @@ export const dailyTaskPool = Object.freeze([
 export const dailyBonusReward = Object.freeze({ basicResearchPoints: 300n, capsules: 600n });
 export const achievementStatKeys = Object.freeze([
   'expeditions', 'merchantTrades', 'marketSales', 'capsulesSpent', 'dailyClears', 'orderPlans', 'returnGifts',
+  'shopRestocks', 'shopItemsSold',
 ]);
 
 // Gift plans and foreground projections share nested records with the live world. Replace changed
@@ -34,7 +35,7 @@ export function recordDailyEvent(world, id, amount) {
 }
 
 export function recordAchievementStat(world, key, amount) {
-  world.achievementStats = { ...world.achievementStats, [key]: world.achievementStats[key] + amount };
+  world.achievementStats = { ...world.achievementStats, [key]: (world.achievementStats?.[key] ?? 0n) + amount };
 }
 
 export function recordCapsulesSpent(world, amount) {

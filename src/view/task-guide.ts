@@ -1,6 +1,15 @@
 import { catalog, facilityOffer, stationUpgradeOffer } from '../game/world.ts';
 import { techOffer } from '../game/advancement.ts';
 import { qualityDrawOffer } from '../game/quality.ts';
+import {
+  availableToStockShop,
+  isShopPlaced,
+  shopMarketingUpgradeOffer,
+  shopStorageUpgradeOffer,
+  shopTotalStock,
+} from '../game/commerce.ts';
+import { countDecorations, decorationQuote } from '../game/decoration-economy.ts';
+import { itemsForShop, shopKinds, shopStorageCapacity } from '../game/shop-catalog.ts';
 import { nearestEmptyPlot } from '../game/production-lines.ts';
 import { orderGuideTarget, playGuideTarget } from '../game/play-guides.ts';
 import { t } from '../i18n/index.ts';
@@ -52,6 +61,7 @@ const warehouseTasks = new Set(['reserveStock', 'firstSale', 'marketSale']);
 const researchTasks = new Set(['firstTech', 'delegationTech']);
 const orderTasks = { firstOrder: false, firstChallenge: true };
 const capsuleTasks = new Set(['firstCapsule']);
+const commerceTasks = new Set(['firstShopBuild', 'firstShopRestock', 'firstShopSale', 'firstShopUpgrade']);
 // §5.14: tasks whose 「前往」 only speaks, on any page.
 const spokenTasks = new Set(['orderPlan', 'firstGift', 'firstReturnGift', 'firstSurprise', 'newFarm']);
 
@@ -59,18 +69,20 @@ const spokenTasks = new Set(['orderPlan', 'firstGift', 'firstReturnGift', 'first
 const pageSites = {
   田地: 'field', 畜牧: 'livestock', 鱼塘: 'fish', 矿洞: 'mine', 料坊: 'processing', 工房: 'refining',
   仓库: 'warehouse', 订单中心: 'orders', 研究: 'research', 经营: 'operations', 任务: 'tasks', 行脚商: 'merchant',
+  商业: 'commerce',
 };
 // Guiding role of each lesson (§3.1).
 const lessonRoles = {
   field: 'field', processing: 'processing', refining: 'refining', orders: 'orders', upgrade: 'field',
   livestock: 'livestock', fish: 'fish', mine: 'mine', capsule: 'tasks', expedition: 'merchant',
   merchantTrade: 'merchant', market: 'warehouse', tech: 'research', sellFarm: 'estate', research: 'research',
+  commerce: 'commerce',
 };
 // Destination page of each lesson; capsule follows its target kinds (lessonPage).
 const lessonPages = {
   field: '田地', upgrade: '田地', processing: '料坊', refining: '工房', orders: '订单中心',
   livestock: '畜牧', fish: '鱼塘', mine: '矿洞', expedition: '行脚商', merchantTrade: '行脚商',
-  market: '仓库', tech: '研究', sellFarm: '经营', research: '研究',
+  market: '仓库', tech: '研究', sellFarm: '经营', research: '研究', commerce: '商业',
 };
 const productionLessons = new Set(['field', 'processing', 'refining', 'livestock', 'fish', 'mine']);
 
@@ -328,6 +340,97 @@ const researchChain = () => [
 // 「研究一次」 is enabled exactly when its single-draw offer is affordable (research-page.ts).
 const drawReady = (world) => Boolean(qualityDrawOffer(world, 'single')?.affordable);
 
+function commerceShopCanRestock(world, kind) {
+  if (!isShopPlaced(world, kind)) return false;
+  const level = world?.commerce?.shops?.[kind]?.storageLevel ?? 0;
+  const capacity = shopStorageCapacity(level);
+  if (shopTotalStock(world, kind) >= capacity) return false;
+  return itemsForShop(kind).some((id) => availableToStockShop(world, id) > 0n);
+}
+
+function affordableUnbuiltShop(world) {
+  const shells = world?.decorationShells ?? 0n;
+  const counts = countDecorations(world?.decorations ?? []);
+  const affordable = shopKinds.filter((kind) => !isShopPlaced(world, kind)
+    && shells >= decorationQuote(world, kind, null, counts).cost);
+  if (!affordable.length) return null;
+  return affordable.find((kind) => itemsForShop(kind).some((id) => availableToStockShop(world, id) > 0n))
+    ?? affordable[0];
+}
+
+function restockablePlacedShop(world) {
+  const restockable = shopKinds.filter((kind) => commerceShopCanRestock(world, kind));
+  if (!restockable.length) return null;
+  return restockable.find((kind) => shopTotalStock(world, kind) === 0n) ?? restockable[0];
+}
+
+function commerceBuildChain(shopKind) {
+  if (!shopKind) return null;
+  return [
+    step('map.confirmPlace', 'commercePlace', { done: { tip: 'doneCommerceBuild' } }),
+    step('commerce:build:' + shopKind, 'commerceBuild'),
+  ];
+}
+
+function commerceRestockChain(shopKind) {
+  if (!shopKind) return null;
+  return [
+    step('commerce:restock:' + shopKind, 'commerceRestock', { done: { tip: 'doneCommerceRestock' } }),
+    step('commerce:open:' + shopKind, 'commerceOpen'),
+  ];
+}
+
+function commerceUpgradeChain(world) {
+  for (const kind of shopKinds) {
+    if (!isShopPlaced(world, kind)) continue;
+    const storage = shopStorageUpgradeOffer(world, kind);
+    if (storage && !storage.atMax && storage.affordable) {
+      return [
+        step('commerce:upgradeStorage:' + kind, 'commerceUpgrade', { done: { tip: 'doneCommerceUpgrade' } }),
+        step('commerce:open:' + kind, 'commerceOpen'),
+      ];
+    }
+    const marketing = shopMarketingUpgradeOffer(world, kind);
+    if (marketing && !marketing.atMax && marketing.affordable) {
+      return [
+        step('commerce:upgradeMarketing:' + kind, 'commerceUpgrade', { done: { tip: 'doneCommerceUpgrade' } }),
+        step('commerce:open:' + kind, 'commerceOpen'),
+      ];
+    }
+  }
+  return null;
+}
+
+function commerceLessonChain(target) {
+  if (!target?.shopKind) return null;
+  if (target.mode === 'build') {
+    return [
+      step('commerce:restock:' + target.shopKind, 'commerceRestock', { done: { tip: 'doneCommerceRestock' } }),
+      step('commerce:open:' + target.shopKind, 'commerceOpen'),
+      step('map.confirmPlace', 'commercePlace'),
+      step('commerce:build:' + target.shopKind, 'commerceBuild'),
+    ];
+  }
+  if (target.mode === 'restock') return commerceRestockChain(target.shopKind);
+  return null;
+}
+
+function commerceTaskChain(world, taskId) {
+  if (taskId === 'firstShopBuild') return commerceBuildChain(affordableUnbuiltShop(world));
+  const hasPlaced = shopKinds.some((kind) => isShopPlaced(world, kind));
+  if (taskId === 'firstShopRestock' || taskId === 'firstShopSale') {
+    const shopKind = restockablePlacedShop(world);
+    if (shopKind) return commerceRestockChain(shopKind);
+    return hasPlaced ? null : commerceBuildChain(affordableUnbuiltShop(world));
+  }
+  if (taskId === 'firstShopUpgrade') {
+    const upgrade = commerceUpgradeChain(world);
+    if (upgrade) return upgrade;
+    return hasPlaced ? null : commerceBuildChain(affordableUnbuiltShop(world));
+  }
+  return null;
+}
+
 // The guide chain of `taskId` on `page` (the page the task's 「前往」 reached), `focus` being that
 // navigation's { tab, id, slot, source }. Null when the task has no deep-button guide there (§5.14).
 export function taskGuideChain(world, taskId, page, focus = {}) {
@@ -360,6 +463,7 @@ export function taskGuideChain(world, taskId, page, focus = {}) {
   // Without a departure or a reward to claim the task keeps its spoken guidance only.
   if (taskId === 'firstExpedition') return expeditionChain(playGuideTarget(world, 'expedition'));
   if (taskId === 'merchantTrade') return playGuideTarget(world, 'merchantTrade') ? merchantSellChain() : null;
+  if (commerceTasks.has(taskId)) return page === '商业' ? commerceTaskChain(world, taskId) : null;
   if (researchTasks.has(taskId)) return techChain(world);
   return null;
 }
@@ -385,6 +489,7 @@ export function lessonGuideChain(world, lessonId, target, page) {
     case 'tech': return techChain(world, target.key ?? 'delegation');
     case 'sellFarm': return farmSaleChain();
     case 'research': return researchChain();
+    case 'commerce': return commerceLessonChain(target);
     default: return null;
   }
 }
@@ -410,6 +515,7 @@ export function lessonPage(lessonId, target, currentPage?) {
 export function lessonTalkKey(lessonId, target) {
   if (lessonId === 'orders') return target?.step === 'accept' ? 'ordersAccept' : 'ordersDeliver';
   if (lessonId === 'expedition') return target?.step === 'claim' ? 'expeditionClaim' : 'expeditionStart';
+  if (lessonId === 'commerce') return target?.mode === 'build' ? 'commerceBuild' : 'commerceRestock';
   return lessonId;
 }
 
@@ -430,5 +536,6 @@ export function lessonTriggerPages(lessonId) {
 // for the tasks role, every other task for the page's role.
 export function taskGuideRole(taskId, page) {
   if (capsuleTasks.has(taskId)) return 'tasks';
+  if (commerceTasks.has(taskId) && page === '商业') return 'commerce';
   return managerPages[page];
 }

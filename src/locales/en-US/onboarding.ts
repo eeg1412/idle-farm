@@ -100,6 +100,30 @@ export default {
       // 用途：支线任务 firstSurprise「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
       male: "Tap a passing balloon crate on the Map for a small gift.",
     },
+    firstShopBuild: {
+      // 用途：支线任务 firstShopBuild「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Open 「Commerce」, tap 「Go Build」 on a shop, and place it on the map!",
+      // 用途：支线任务 firstShopBuild「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "In 「Commerce」, tap 「Go Build」 on a shop and choose a spot on the map.",
+    },
+    firstShopRestock: {
+      // 用途：支线任务 firstShopRestock「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Tap 「View Shop」 in 「Commerce」, then hit 「Quick Restock」 to fill the shelves!",
+      // 用途：支线任务 firstShopRestock「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Open a built shop with 「View Shop」 in 「Commerce」 and tap 「Quick Restock」.",
+    },
+    firstShopSale: {
+      // 用途：支线任务 firstShopSale「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Once stocked, shops sell on their own! Build Parking or Inns to speed up sales.",
+      // 用途：支线任务 firstShopSale「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Stocked shops sell automatically over time. Parking, Inns, and Tents speed them up.",
+    },
+    firstShopUpgrade: {
+      // 用途：支线任务 firstShopUpgrade「？」讲解（女管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      female: "Spend Decor Shells in 「Commerce」 to level 「Storage」 or 「Marketing」!",
+      // 用途：支线任务 firstShopUpgrade「？」讲解（男管理员，头顶气泡）｜上限：单段全角 33／半角 60，每行全角 17／半角 32，最多 4 行
+      male: "Open a shop in 「Commerce」 and use Decor Shells to upgrade 「Storage」 or 「Marketing」.",
+    },
     firstHarvest: {
       // 用途：任务 firstHarvest 讲解（女声）｜上限：每行全角 17／半角 32，最多 4 行
       female: 'Let’s grow Wheat first! It’ll go straight to the Warehouse when ripe, ready to mill into Flour.',

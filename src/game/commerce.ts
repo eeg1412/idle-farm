@@ -1,4 +1,5 @@
 import { unitPrice } from './advancement.ts';
+import { recordAchievementStat } from './daily-task-pool.ts';
 import { managerPassiveLevel } from './manager-affinity.ts';
 import { marketRate } from './market.ts';
 import { activeMerchantHoldQuantity } from './orders.ts';
@@ -348,7 +349,7 @@ export function availableToStockShop(world, itemId: string): bigint {
   return available > 0n ? available : 0n;
 }
 
-export function depositToShop(world, shopKind: ShopKind, itemId: string, count: bigint): bigint {
+function depositItemToShop(world, shopKind: ShopKind, itemId: string, count: bigint): bigint {
   if (!isShopKind(shopKind) || !isShopPlaced(world, shopKind)) return 0n;
   if (typeof itemId !== 'string' || !itemSoldInShop(itemId, shopKind)) return 0n;
   if (typeof count !== 'bigint' || count <= 0n) return 0n;
@@ -363,6 +364,12 @@ export function depositToShop(world, shopKind: ShopKind, itemId: string, count: 
   if (amount <= 0n) return 0n;
   world.inventory[itemId] = owned - amount;
   shop.stock[itemId] = (shop.stock[itemId] ?? 0n) + amount;
+  return amount;
+}
+
+export function depositToShop(world, shopKind: ShopKind, itemId: string, count: bigint): bigint {
+  const amount = depositItemToShop(world, shopKind, itemId, count);
+  if (amount > 0n) recordAchievementStat(world, 'shopRestocks', 1n);
   return amount;
 }
 
@@ -425,13 +432,14 @@ export function restockShop(world, shopKind: ShopKind, strategy?: ShopRestockStr
   for (const candidate of candidates) {
     if (remaining <= 0n) break;
     const take = candidate.available < remaining ? candidate.available : remaining;
-    const deposited = depositToShop(world, shopKind, candidate.id, take);
+    const deposited = depositItemToShop(world, shopKind, candidate.id, take);
     if (deposited > 0n) {
       added += deposited;
       remaining -= deposited;
       items.push({ id: candidate.id, count: deposited });
     }
   }
+  if (added > 0n) recordAchievementStat(world, 'shopRestocks', 1n);
   return { added, items };
 }
 
@@ -521,6 +529,7 @@ export function settleCommerceElapsed(world, elapsedMs: number): CommerceSettlem
     world.stats.shopRevenue = (world.stats.shopRevenue ?? 0n) + totalRevenue;
     world.stats.lifetimeRevenue += totalRevenue;
     world.stats.lifetimeShopRevenue = (world.stats.lifetimeShopRevenue ?? 0n) + totalRevenue;
+    if (totalSold > 0n) recordAchievementStat(world, 'shopItemsSold', totalSold);
   }
 
   return { sold: totalSold, revenue: totalRevenue };

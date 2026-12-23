@@ -416,12 +416,14 @@ export async function harborFactory(sharedHost?:SharedThreeHost,options?:{onProg
     const current=scene.ornamentAt(edit)
     if(!ghost&&current&&current.x===edit.x&&current.z===edit.z&&sameDecoration(current,edit)){cancel();return true}
     const creatingHouse=isHouseKind(kind)&&!edit.origin&&current?.kind!==kind
+    const creatingShop=isShopKind(kind)&&!edit.origin
     if(!await submit('placeDecoration',kind,x,z,turn,edit.origin,approvedGhost,decorChoice(edit),edit.decorQuote))return false
     opts.toast(t('harbor.placed'))
     if(creatingHouse){
      const placed=getWorld()?.decorations?.find(d=>d.x===x&&d.z===z&&d.kind===kind&&Number.isSafeInteger(d.instanceId))
      if(placed)opts.onHouseCreated?.(placed)
     }
+    if(creatingShop)opts.onShopCreated?.(kind)
     return true
    }
    // Confirming a line left where it was simply ends the move.

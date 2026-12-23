@@ -1246,13 +1246,22 @@ function taskRewardIds(world) {
 const achievements = new Set(achievementIds);
 const dailyTargets = new Map(dailyTaskPool.map(({ id, target }) => [id, target]));
 
+const achievementStatKeySet = new Set<string>(achievementStatKeys);
+// Keys added after achievementStats shipped; older records omit them and start at zero.
+const optionalAchievementStatKeys = new Set<string>(['shopRestocks', 'shopItemsSold']);
+
 function achievementStatRecord(world, convert) {
   const field = 'achievementStats';
   const stats = Object.hasOwn(world, field) ? object(world[field], field) : null;
-  if (stats) valid(Object.keys(stats).length === achievementStatKeys.length, field);
+  if (stats) {
+    for (const key of Object.keys(stats)) {
+      valid(achievementStatKeySet.has(key), `${field}.${key}`);
+    }
+  }
   return Object.fromEntries(achievementStatKeys.map((key) => {
-    if (stats) valid(Object.hasOwn(stats, key), `${field}.${key}`);
-    return [key, convert(stats ? stats[key] : '0', `${field}.${key}`)];
+    const present = stats !== null && Object.hasOwn(stats, key);
+    if (stats && !present) valid(optionalAchievementStatKeys.has(key), `${field}.${key}`);
+    return [key, convert(present ? stats[key] : '0', `${field}.${key}`)];
   }));
 }
 

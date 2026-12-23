@@ -825,6 +825,96 @@ export default {
       // 用途：任务页任务卡片条件说明｜上限：多行，每行全角 12／半角 21，容器随内容增高
       condition: 'Làm và nhập kho ít nhất {target} phần hàng này',
     },
+    firstShopBuild: {
+      // 用途：支线任务卡标题及大地图任务气泡（气泡约 72px，12px 字）｜上限：全角 6／半角 10
+      title: 'Mở tiệm',
+      // 用途：支线卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: 'Xây {target} cửa hàng trên Bản đồ',
+    },
+    firstShopRestock: {
+      // 用途：支线任务卡标题及大地图任务气泡（气泡约 72px，12px 字）｜上限：全角 6／半角 10
+      title: 'Nhập hàng',
+      // 用途：支线卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: 'Bổ sung hàng cho cửa hàng {target} lần',
+    },
+    firstShopSale: {
+      // 用途：支线任务卡标题及大地图任务气泡（气泡约 72px，12px 字）｜上限：全角 6／半角 10
+      title: 'Bán hàng',
+      // 用途：支线卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: 'Bán tổng cộng {target} món qua cửa hàng',
+    },
+    firstShopUpgrade: {
+      // 用途：支线任务卡标题及大地图任务气泡（气泡约 72px，12px 字）｜上限：全角 6／半角 10
+      title: 'Nâng tiệm',
+      // 用途：支线卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: 'Nâng tồn kho hoặc tiếp thị cửa hàng {target} lần',
+    },
+    shopsBuilt4: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Xây 4 cửa hàng',
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: 'Xây {target} cửa hàng trên Bản đồ',
+    },
+    shopsBuilt8: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Xây 8 cửa hàng',
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: 'Xây đủ cả {target} cửa hàng trên Bản đồ',
+    },
+    shopSold100: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Tiệm bán 100 món',
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: 'Bán tổng cộng {target} món qua cửa hàng',
+    },
+    shopSold1k: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Tiệm bán 1K món',
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: 'Bán tổng cộng {target} món qua cửa hàng',
+    },
+    shopSold10k: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Tiệm bán 10K món',
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: 'Bán tổng cộng {target} món qua cửa hàng',
+    },
+    shopSold100k: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Tiệm bán 100K món',
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: 'Bán tổng cộng {target} món qua cửa hàng',
+    },
+    shopUpgrade10: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Nâng tiệm 10 cấp',
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: 'Tổng cấp nâng tồn kho và tiếp thị đạt {target} cấp',
+    },
+    shopUpgrade50: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Nâng tiệm 50 cấp',
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: 'Tổng cấp nâng tồn kho và tiếp thị đạt {target} cấp',
+    },
+    shopUpgrade200: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Nâng tiệm 200 cấp',
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: 'Tổng cấp nâng tồn kho và tiếp thị đạt {target} cấp',
+    },
+    shopTraffic50: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Tốc độ bán +50%',
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: 'Cộng tốc độ bán từ khách đạt +{target}%',
+    },
+    shopTraffic150: {
+      // 用途：成就卡标题（约 180px，22px 字）｜上限：每行全角 8／半角 14，最多 2 行
+      title: 'Tốc độ bán +150%',
+      // 用途：成就卡条件（约 180px，15px 字）｜上限：多行，每行全角 12／半角 21
+      condition: 'Cộng tốc độ bán từ khách đạt +{target}%',
+    },
   },
   tech: {
     // 用途：经营改良节点名与详情标题（约 105px，15px 字）｜上限：每行全角 7／半角 12，最多 2 行

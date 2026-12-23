@@ -46,7 +46,6 @@ import { capsuleDuration } from './view/production-pages.ts';
 import { onAssetLoadFailure } from './view/asset-url.ts';
 import { createFarmAudio } from './platform/farm-audio.ts';
 import { productionAmbienceFor } from './platform/production-ambience-state.ts';
-import { trackForPage } from './content/page-bgm.ts';
 import { t } from './i18n/index.ts';
 import { itemName } from './i18n/game-text.ts';
 
@@ -828,7 +827,6 @@ function activateReplacement(next) {
   offlineDialogId = undefined;
   status = undefined;
   audio.configure(world.settings);
-  audio.setTrack('farm');
   view.resetSession();
   paint();
   showOffline();
@@ -954,7 +952,6 @@ const view = createGameView(app, dispatch, () => {
   const atMerchant = page === '行脚商';
   currentPage = page;
   if (page === '庄园') queueMicrotask(paint);
-  audio.setTrack(trackForPage(page));
   syncProductionAmbience();
   if (wasAtMerchant && !atMerchant) {
     void enqueueMerchantRelease(performance.now(), Date.now());

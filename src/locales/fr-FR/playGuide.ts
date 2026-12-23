@@ -56,6 +56,8 @@ export default {
     tech: 'Améliorations',
     // 用途：课 sellFarm 课名｜上限：全角 6／半角 12
     sellFarm: 'Vendre le manoir',
+    // 用途：课 commerce 课名｜上限：全角 6／半角 12
+    commerce: 'Commerce',
   },
   // 询问句（ask，以问句结尾）与引导句（lead，说去哪里），键为 talkKey；均显示在讲解者头顶气泡
   talk: {
@@ -296,6 +298,34 @@ export default {
       robot: { ask: 'Prix du manoir en points de recherche avancés ?',
         // 用途：出售庄园课引导句（夜班机器人）｜上限：全角 24
         lead: 'Gestion. Suivre le guide.' },
+    },
+    commerceBuild: {
+      // 用途：商业课建店询问句（商业女管理员蜜可）｜上限：全角 24
+      female: { ask: 'Dring-dring ! On ouvre ta première boutique ?',
+        // 用途：商业课建店引导句（蜜可）｜上限：全角 24
+        lead: 'Viens dans 「Commerce」, on choisit une boutique !' },
+      // 用途：商业课建店询问句（商业男管理员克洛）｜上限：全角 24
+      male: { ask: 'Tu veux ouvrir ta première boutique ? Je te guide ?',
+        // 用途：商业课建店引导句（克洛）｜上限：全角 24
+        lead: 'Allons dans 「Commerce」 passer les boutiques en revue.' },
+      // 用途：商业课建店询问句（夜班机器人）｜上限：全角 24
+      robot: { ask: 'Construction de boutique prête. Charger le guide ?',
+        // 用途：商业课建店引导句（夜班机器人）｜上限：全角 24
+        lead: 'Commerce. Suivre le guide.' },
+    },
+    commerceRestock: {
+      // 用途：商业课补货询问句（商业女管理员蜜可）｜上限：全角 24
+      female: { ask: 'Les rayons sont vides ! On les garnit ensemble ?',
+        // 用途：商业课补货引导句（蜜可）｜上限：全角 24
+        lead: 'Suis-moi dans 「Commerce」, on fait le plein !' },
+      // 用途：商业课补货询问句（商业男管理员克洛）｜上限：全角 24
+      male: { ask: 'Les rayons sont vides. Veux-tu voir comment les garnir ?',
+        // 用途：商业课补货引导句（克洛）｜上限：全角 24
+        lead: 'Allons dans 「Commerce」 gérer ton stock.' },
+      // 用途：商业课补货询问句（夜班机器人）｜上限：全角 24
+      robot: { ask: 'Boutique construite. Guide de remplissage ?',
+        // 用途：商业课补货引导句（夜班机器人）｜上限：全角 24
+        lead: 'Commerce. Suivre le guide.' },
     },
   },
   // 小气泡台词，键为岗位 ID → female／male → tipKey；robot 为夜班机器人一套，含全部 tipKey。
@@ -934,6 +964,48 @@ export default {
         doneSellFarmEntry: 'Voilà l’offre ! Voyons ce que tu gardes.',
       },
     },
+    commerce: {
+      female: {
+        // 用途：地图段商业楼建筑旁小气泡（蜜可），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
+        building: 'Touche {building} !',
+        // 用途：商业页未建商店「前往建造」一环（蜜可）｜上限：固定部分全角 12，最多 2 行
+        commerceBuild: 'Touche 「Construire」 !',
+        // 用途：地图摆放商店「确认放置」一环（蜜可）｜上限：固定部分全角 12，最多 2 行
+        commercePlace: 'Parfait, 「Placer」 !',
+        // 用途：商店放置成功后的收尾句（蜜可）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
+        doneCommerceBuild: 'Super, ta boutique est prête ! Garnis-la et regarde les pièces arriver !',
+        // 用途：商业页已建商店「查看商店」一环（蜜可）｜上限：固定部分全角 12，最多 2 行
+        commerceOpen: 'Touche 「Voir boutique」 !',
+        // 用途：单店详情「一键补货」一环（蜜可）｜上限：固定部分全角 12，最多 2 行
+        commerceRestock: 'Hop, touche 「Remplir」 !',
+        // 用途：商店补货成功后的收尾句（蜜可）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
+        doneCommerceRestock: 'Bravo ! Attends les pièces sans souci : la boutique vend automatiquement le plus cher chaque minute !',
+        // 用途：单店详情库存或营销升级一环（蜜可）｜上限：固定部分全角 12，最多 2 行
+        commerceUpgrade: 'Monte 「Stockage」 ou 「Marketing」 !',
+        // 用途：商店升级成功后的收尾句（蜜可）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
+        doneCommerceUpgrade: 'Belle amélioration ! Plus de place ou des ventes encore plus rapides !',
+      },
+      male: {
+        // 用途：地图段商业楼建筑旁小气泡（克洛），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
+        building: 'Ouvre {building}.',
+        // 用途：商业页未建商店「前往建造」一环（克洛）｜上限：固定部分全角 12，最多 2 行
+        commerceBuild: 'Touche 「Construire」.',
+        // 用途：地图摆放商店「确认放置」一环（克洛）｜上限：固定部分全角 12，最多 2 行
+        commercePlace: 'Valide avec 「Placer」.',
+        // 用途：商店放置成功后的收尾句（克洛）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
+        doneCommerceBuild: 'La boutique est bâtie. Il ne reste plus qu’à l’ouvrir et la garnir.',
+        // 用途：商业页已建商店「查看商店」一环（克洛）｜上限：固定部分全角 12，最多 2 行
+        commerceOpen: 'Touche 「Voir boutique」.',
+        // 用途：单店详情「一键补货」一环（克洛）｜上限：固定部分全角 12，最多 2 行
+        commerceRestock: 'Touche 「Remplir」.',
+        // 用途：商店补货成功后的收尾句（克洛）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
+        doneCommerceRestock: 'Bien joué. Patiente simplement : la boutique vend automatiquement le plus cher chaque minute et encaisse.',
+        // 用途：单店详情库存或营销升级一环（克洛）｜上限：固定部分全角 12，最多 2 行
+        commerceUpgrade: 'Améliore 「Stockage」 ou 「Marketing」.',
+        // 用途：商店升级成功后的收尾句（克洛）｜上限：全角 22，每行全角 17／半角 32，最多 4 行
+        doneCommerceUpgrade: 'Amélioration effectuée. Ta capacité ou ta vitesse de vente progresse.',
+      },
+    },
     // 夜班机器人一套，全部岗位共用；merchant 与 warehouse 的 amount 同键同文
     robot: {
       // 用途：地图段目标建筑旁小气泡（夜班机器人），{building} 为建筑名｜上限：固定部分全角 12，代入后最多 2 行
@@ -1020,6 +1092,16 @@ export default {
       confirmTech: 'Toucher 「Confirmer」.',
       // 用途：经营页「出售庄园」入口一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
       sellFarmEntry: '「Vendre le manoir」.',
+      // 用途：商业页未建商店「前往建造」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      commerceBuild: 'Toucher 「Construire」.',
+      // 用途：地图摆放商店「确认放置」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      commercePlace: 'Toucher 「Placer」.',
+      // 用途：商业页已建商店「查看商店」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      commerceOpen: 'Toucher 「Voir boutique」.',
+      // 用途：单店详情「一键补货」一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      commerceRestock: 'Toucher 「Remplir」.',
+      // 用途：单店详情库存或营销升级一环（夜班机器人）｜上限：固定部分全角 12，最多 2 行
+      commerceUpgrade: 'Toucher 「Améliorer」.',
       // 以下为收尾句（夜班机器人），显示在讲解者头顶气泡；上限：固定部分全角 22，每行全角 17／半角 32，最多 4 行
       // 用途：安排生产成功且目标产线已开批的收尾句（夜班机器人），{item} 品项名、{time} 该批剩余时间｜上限：固定部分全角 22，最多 4 行
       doneAssign: 'Sélection : 「{item}」. Mise en stock automatique dans {time}.',
@@ -1051,6 +1133,12 @@ export default {
       doneDraw: 'Résultat enregistré.',
       // 用途：点开「出售庄园」入口后在出售庄园页上说的收尾句（夜班机器人）｜上限：全角 22，最多 4 行
       doneSellFarmEntry: 'Offre affichée. Vérifier avant décision.',
+      // 用途：商店放置成功后的收尾句（夜班机器人）｜上限：全角 22，最多 4 行
+      doneCommerceBuild: 'Boutique construite. Suite : ouvrir et remplir.',
+      // 用途：商店补货成功后的收尾句（夜班机器人）｜上限：全角 22，最多 4 行
+      doneCommerceRestock: 'Remplissage terminé. Aucune action requise. Vente auto du plus cher chaque minute ; attendre les gains.',
+      // 用途：商店升级成功后的收尾句（夜班机器人）｜上限：全角 22，最多 4 行
+      doneCommerceUpgrade: 'Amélioration terminée. Capacité ou vitesse accrue.',
     },
   },
 };

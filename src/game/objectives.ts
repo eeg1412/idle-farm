@@ -2,10 +2,12 @@ import catalog from '../content/game-data.json' with { type: 'json' };
 import generatedCoinCaps from '../content/task-coin-caps.json' with { type: 'json' };
 import { purchasedTechLevels, techTotalLevels } from './advancement.ts';
 import { coinScale } from './coin-scale.ts';
+import { commerceTrafficBonus, isShopPlaced } from './commerce.ts';
 import { managerAffinityLevel } from './manager-affinity.ts';
 import { managerIds } from './manager-roster.ts';
 import { lineTechKeys } from './production-lines.ts';
 import { qualityDrawTaskTargets } from './quality-tasks.ts';
+import { shopKinds } from './shop-catalog.ts';
 import { grantCapsules } from './capsules.ts';
 
 const destination = (target, tab?) => tab ? { target, tab } : { target };
@@ -24,6 +26,7 @@ const expedition = destination('行脚商', '远征');
 const merchant = destination('行脚商', '买入');
 const managers = destination('角色管理');
 const estate = destination('庄园');
+const commerce = destination('商业');
 
 // Catalog collection series: one achievement per 100 catalog items, derived from the catalog
 // size, so a catalog that grows past another hundred gains its tier without a code change.
@@ -150,6 +153,16 @@ const additionalRewards: any[] = [
     'surprise500', 'affinityAll5', 'daily100', 'lineExpansion300', 'orderPlans500', 'returnGifts365']],
   [1_000n, 8_000n, ['orders2000', 'expedition200', 'affinityAll10', 'daily365', 'lineExpansion600']],
   [1_000n, 3_000n, ['fourSectorProduct']],
+  [300n, 300n, ['firstShopBuild']],
+  [500n, 300n, ['firstShopRestock']],
+  [500n, 500n, ['firstShopSale']],
+  [800n, 500n, ['firstShopUpgrade']],
+  [500n, 1_000n, ['shopsBuilt4']],
+  [1_500n, 3_000n, ['shopsBuilt8']],
+  [300n, 500n, ['shopSold100', 'shopUpgrade10']],
+  [800n, 2_000n, ['shopSold1k', 'shopUpgrade50', 'shopTraffic50']],
+  [1_500n, 4_000n, ['shopSold10k', 'shopUpgrade200', 'shopTraffic150']],
+  [2_000n, 8_000n, ['shopSold100k']],
 ];
 const additionalRewardEntries = (amount) => Object.fromEntries(additionalRewards.flatMap(
   ([basic, capsules, ids]) => ids.map((id) => [id, amount(basic, capsules)])));
@@ -233,8 +246,8 @@ const fixedBasicResearchPointRewards = Object.freeze({
 // The fixed part is pinned; the full total also counts the rule-driven collection tiers and
 // follows the catalog size.
 export const fixedTaskBasicResearchPointRewardTotal = sumRewards(fixedBasicResearchPointRewards);
-if (fixedTaskBasicResearchPointRewardTotal !== 83_900n) {
-  throw new Error('固定任务普通研发点奖励合计须为 83,900');
+if (fixedTaskBasicResearchPointRewardTotal !== 97_500n) {
+  throw new Error('固定任务普通研发点奖励合计须为 97,500');
 }
 export const taskBasicResearchPointRewards = Object.freeze({
   ...fixedBasicResearchPointRewards,
@@ -292,7 +305,7 @@ const fixedCapsuleRewards = Object.freeze({
 });
 // As above: only the fixed part is pinned.
 export const fixedTaskCapsuleRewardTotal = sumRewards(fixedCapsuleRewards);
-if (fixedTaskCapsuleRewardTotal !== 297_600n) throw new Error('固定任务胶囊奖励合计须为 297,600');
+if (fixedTaskCapsuleRewardTotal !== 330_200n) throw new Error('固定任务胶囊奖励合计须为 330,200');
 export const taskCapsuleRewards = Object.freeze({
   ...fixedCapsuleRewards,
   ...dynamicCollectionRewards(dynamicCollectionCapsuleReward),
@@ -326,7 +339,13 @@ const sumProduced = (world, predicate) => Object.entries(world.stats.produced)
 
 const qualityDraws = (world) => world.qualityDraws;
 const qualityTask = (id) => [id, research, qualityDraws, qualityDrawTaskTargets[id], undefined, 'qualityDraws'];
-const stat = (key) => (world) => world.achievementStats[key];
+const stat = (key) => (world) => world.achievementStats?.[key] ?? 0n;
+const countPlacedShops = (world) => countWhere(shopKinds, (kind) => isShopPlaced(world, kind));
+const shopUpgradeLevels = (world) => shopKinds.reduce((total, kind) => {
+  const shop = world.commerce?.shops?.[kind];
+  return total + BigInt(shop?.storageLevel ?? 0) + BigInt(shop?.marketingLevel ?? 0);
+}, 0n);
+const shopTrafficPercent = (world) => BigInt(Math.round(commerceTrafficBonus(world).bonusBp / 100));
 const challenges = (world) => BigInt(world.challengeCapsuleItems.length);
 const surprises = (world) => BigInt(world.estateSurprise.sequence);
 const affinity = (world, id) => world.managers.roles[id].affinity;
@@ -400,6 +419,10 @@ const introductionBranches: any[] = [
   ['firstTech', research, techTotal, 1n, '经营'],
   ['delegationTech', research,
     (world) => BigInt(world.tech.delegation ?? 0), 1n, '经营'],
+  ['firstShopBuild', commerce, countPlacedShops, 1n, '商业'],
+  ['firstShopRestock', commerce, stat('shopRestocks'), 1n, '商业'],
+  ['firstShopSale', commerce, stat('shopItemsSold'), 10n, '商业'],
+  ['firstShopUpgrade', commerce, shopUpgradeLevels, 1n, '商业'],
 ];
 
 const tiers = (series, location, count, targets, prefix = series) =>
@@ -446,6 +469,13 @@ const achievements = [
   ...tiers('lineExpansion', research, lineExpansion, [10n, 100n, 300n, 600n]),
   ...tiers('orderPlans', orders, stat('orderPlans'), [10n, 100n, 500n]),
   ...tiers('returnGifts', managers, stat('returnGifts'), [10n, 100n, 365n]),
+  ...tiers('shopsBuilt', commerce, countPlacedShops, [4n, 8n]),
+  ['shopSold100', commerce, stat('shopItemsSold'), 100n, undefined, 'shopItemsSold'],
+  ['shopSold1k', commerce, stat('shopItemsSold'), 1_000n, undefined, 'shopItemsSold'],
+  ['shopSold10k', commerce, stat('shopItemsSold'), 10_000n, undefined, 'shopItemsSold'],
+  ['shopSold100k', commerce, stat('shopItemsSold'), 100_000n, undefined, 'shopItemsSold'],
+  ...tiers('shopUpgradeLevel', commerce, shopUpgradeLevels, [10n, 50n, 200n], 'shopUpgrade'),
+  ...tiers('shopTraffic', commerce, shopTrafficPercent, [50n, 150n]),
 ];
 export const achievementIds = Object.freeze(achievements.map(([id]) => id));
 

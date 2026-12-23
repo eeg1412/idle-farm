@@ -1,4 +1,4 @@
-import { pageTrackGains, pageTracks } from '../content/page-bgm.ts';
+import { loadBgmTrack, pageTrackGains, pickGlobalBgmTrack, type BgmScore, type BgmTrackId } from '../content/page-bgm.ts';
 import { createProductionSoundscape } from './production-soundscape.ts';
 
 const musicLookahead = 0.12;
@@ -6,8 +6,6 @@ const musicTickMs = 25;
 const musicFadeSeconds = 0.04;
 // Lead before the first note of a new score, or after a stall, so it is not scheduled in the past.
 const musicResumeLead = 0.02;
-// Page-to-page track change: the old score keeps playing and fades out while the new one fades in.
-const musicCrossfadeSeconds = 1.5;
 // Music bus boost: 1.6, then +30% when the scores were replaced, then +200% (x3) twice, then -30% (x0.7), all at the user's request.
 const musicGainMultiplier = 13.104;
 // Music soft limiter: samples up to `musicKnee` pass unchanged; louder ones bend smoothly
@@ -39,9 +37,10 @@ const rewardPitches = [
 export function createFarmAudio() {
   let audio;
   let volume = { music: 0, sound: 0 };
-  let track = 'farm';
+  const track: BgmTrackId = pickGlobalBgmTrack();
+  let trackScore: BgmScore | undefined;
+  let trackLoad: Promise<void> | undefined;
   let musicSchedule;
-  const fadingSchedules = new Set();
   let visible = !document.hidden;
   let musicBus;
   let effectsBus;
@@ -278,7 +277,6 @@ export function createFarmAudio() {
     clearTimeout(schedule.timer);
     schedule.timer = undefined;
     schedule.retired = true;
-    fadingSchedules.delete(schedule);
     if (musicSchedule === schedule) musicSchedule = undefined;
     const now = audio.currentTime;
     for (const voice of schedule.voices) {
@@ -304,36 +302,22 @@ export function createFarmAudio() {
     if (!schedule.voices.size) schedule.gain.disconnect();
   }
 
-  // Fast stop for music off, background and non-running audio: current and fading schedules.
+  // Fast stop for music off, background and non-running audio.
   function stopMusic() {
     if (musicSchedule) haltSchedule(musicSchedule);
     musicSchedule = undefined;
-    for (const schedule of [...fadingSchedules]) haltSchedule(schedule);
   }
 
-  // Value of a schedule gain's linear ramp at a context time.
-  function scheduleGainAt(schedule, time) {
-    const { from, to, start, end } = schedule.ramp;
-    if (time >= end) return to;
-    if (time <= start) return from;
-    return from + (to - from) * (time - start) / (end - start);
-  }
-
-  // Ramps linearly from the gain's current value to `to` over the crossfade time.
-  function rampScheduleGain(schedule, to, now) {
-    const from = scheduleGainAt(schedule, now);
-    const end = now + musicCrossfadeSeconds;
-    schedule.ramp = { from, to, start: now, end };
-    schedule.gain.gain.cancelScheduledValues(now);
-    schedule.gain.gain.setValueAtTime(from, now);
-    schedule.gain.gain.linearRampToValueAtTime(to, end);
-  }
-
-  // The schedule keeps adding notes while its gain falls to 0, then is halted.
-  function fadeOutSchedule(schedule) {
-    rampScheduleGain(schedule, 0, audio.currentTime);
-    schedule.fadeEnd = schedule.ramp.end;
-    fadingSchedules.add(schedule);
+  function ensureTrackLoaded() {
+    if (trackScore || trackLoad || volume.music <= 0) return;
+    const pending = loadBgmTrack(track).then((score) => {
+      trackScore = score;
+      if (trackLoad === pending) trackLoad = undefined;
+      syncMusic();
+    }, () => {
+      if (trackLoad === pending) trackLoad = undefined;
+    });
+    trackLoad = pending;
   }
 
   function musicEnabled() {
@@ -341,22 +325,16 @@ export function createFarmAudio() {
   }
 
   function scheduleMusic(schedule) {
-    const fading = fadingSchedules.has(schedule);
-    if (musicSchedule !== schedule && !fading) return;
+    if (musicSchedule !== schedule) return;
     schedule.timer = undefined;
     if (!musicEnabled()) { stopMusic(); return; }
     const now = audio.currentTime;
-    // A fading score delayed this long has nothing worth resuming.
-    if (fading && now - schedule.lastTime > 0.25) { haltSchedule(schedule); return; }
-    // The fade-out has reached 0: stop adding notes and release the schedule.
-    if (fading && now >= schedule.fadeEnd) { haltSchedule(schedule); return; }
     // A stalled main thread let the scheduled notes run out: delay the score by the gap so
     // it pauses and then continues from the next unplayed note, without skipping or restarting.
     if (now > schedule.scheduledUntil) schedule.origin += now + musicResumeLead - schedule.scheduledUntil;
-    schedule.lastTime = now;
-    const horizon = fading ? Math.min(now + musicLookahead, schedule.fadeEnd) : now + musicLookahead;
+    const horizon = now + musicLookahead;
     schedule.scheduledUntil = horizon;
-    const score = pageTracks[schedule.track];
+    const { score } = schedule;
     const secondsPerBeat = 60 / score.bpm;
     const loudness = pageTrackGains[schedule.track] ?? 1;
     score.voices.forEach((voice, index) => {
@@ -378,31 +356,27 @@ export function createFarmAudio() {
     schedule.timer = setTimeout(() => scheduleMusic(schedule), musicTickMs);
   }
 
-  // fadeIn is true only when a track change replaces an audible schedule.
-  function syncMusic(fadeIn = false) {
+  function syncMusic() {
+    if (visible && volume.music > 0) ensureTrackLoaded();
     if (!musicEnabled()) { stopMusic(); return; }
-    if (musicSchedule) return;
+    if (musicSchedule || !trackScore) return;
     const now = audio.currentTime;
     // Each schedule owns a gain node: notes -> schedule gain -> musicBus.
     const gain = audio.createGain();
     gain.connect(musicBus);
-    const level = fadeIn ? 0 : 1;
-    gain.gain.setValueAtTime(level, now);
+    gain.gain.setValueAtTime(1, now);
     musicSchedule = {
       track,
+      score: trackScore,
       gain,
-      ramp: { from: level, to: level, start: now, end: now },
       voices: new Set(),
       timer: undefined,
       retired: false,
-      fadeEnd: Infinity,
       origin: now + musicResumeLead,
-      lastTime: now,
       // Notes starting before this audio time have been handed to the audio thread.
       scheduledUntil: now + musicResumeLead,
-      positions: pageTracks[track].voices.map(() => ({ cursor: 0, loop: 0 })),
+      positions: trackScore.voices.map(() => ({ cursor: 0, loop: 0 })),
     };
-    if (fadeIn) rampScheduleGain(musicSchedule, 1, now);
     scheduleMusic(musicSchedule);
   }
 
@@ -413,16 +387,6 @@ export function createFarmAudio() {
     setRain(amount) {
       rainAmount = Number.isFinite(amount) ? Math.round(Math.max(0, Math.min(1, amount)) * 100) / 100 : 0;
       syncRain();
-    },
-    setTrack(next) {
-      if (track === next || !Object.prototype.hasOwnProperty.call(pageTracks, next)) return;
-      track = next;
-      const previous = musicSchedule;
-      // First playback or muted/background state: no crossfade.
-      if (!previous || !musicEnabled()) { stopMusic(); syncMusic(); return; }
-      musicSchedule = undefined;
-      fadeOutSchedule(previous);
-      syncMusic(true);
     },
     async unlock() {
       if (!audio) {
