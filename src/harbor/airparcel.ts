@@ -171,7 +171,9 @@ export function airParcel(skin:number){
   const panels=new T.InstancedMesh(mould(),material,segments)
   const tone=new T.Color()
   for(let i=0;i<segments;i++)panels.setColorAt(i,tone.setHex(colors[[0,1,0,2][i%4]]))
-  panels.castShadow=panels.receiveShadow=true
+  panels.castShadow=true
+  // A reused shadow map can project an earlier pose onto the moving panels.
+  panels.receiveShadow=false
   panels.instanceMatrix.setUsage(T.DynamicDrawUsage)
   panels.boundingSphere=new T.Sphere(new T.Vector3(),3.65)
   bag.add(panels)
