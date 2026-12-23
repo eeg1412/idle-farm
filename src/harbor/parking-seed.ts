@@ -2,16 +2,34 @@ import { accountRandom } from '../game/account-random'
 import { carCount, parkingCarCount } from './traffic-cars'
 
 type Lot = {x:number,z:number,turn:number,instanceId?:number}
-type Day = {cycleIndex:number,second:number,sunrise:number,sunset:number}
+type Clock = {second:number,sunrise:number,sunset:number}
+type Day = Clock & {cycleIndex:number}
 export type SeededArrival = {
   lot:Lot, bay:0|1, seed:number, age:number, stayDawn?:number, coach:boolean
 }
 
-const hour = 3600, opens = 6*hour, closes = 23*hour
+const hour = 3600, daySeconds = 24*hour
 // Invert estateDayAt's morning and evening smoothsteps at night = .64.
 const twilight = Math.sin(Math.asin(2*.64-1)/3)
 export const dawnOffset = 60*(-40+55*(.5-twilight))
 const duskOffset = 60*(-12+57*(.5+twilight))
+
+function departures(day:Clock) {
+  return {
+    tourStart:Math.max(6*hour,day.sunrise+dawnOffset),
+    dusk:day.sunset+duskOffset,
+    stayEnd:day.sunrise-hour,
+  }
+}
+
+export function parkingWindow(day:Clock):{mode:'tour'|'stay'|'closed',remaining:number} {
+  const {tourStart,dusk,stayEnd} = departures(day)
+  const {second} = day
+  if (second>=dusk) return {mode:'stay',remaining:daySeconds+stayEnd-second}
+  if (second<stayEnd) return {mode:'stay',remaining:stayEnd-second}
+  if (second>=tourStart) return {mode:'tour',remaining:dusk-second}
+  return {mode:'closed',remaining:0}
+}
 
 export function estateSeed(accountSeed:string,completedRuns:number):number {
   return Number(accountRandom(accountSeed,'parking-visits',completedRuns)(0x100000000n))
@@ -39,18 +57,16 @@ function mix(seed:number,...words:number[]) {
   return seed>>>0
 }
 
-function lodging(lot:Lot,key:number,day:Day):SeededArrival|undefined {
-  // The clock exposes only today's solar schedule. Reuse its evening window
-  // for prior dates, but key the party and its stay to the arrival date.
-  const start = Math.max(opens,Math.ceil(day.sunset+duskOffset))
-  if (start>=closes) return
+function lodging(lot:Lot,key:number,day:Day,start:number,end:number):SeededArrival|undefined {
+  // Reuse today's solar schedule for past nights. Slots past midnight still
+  // belong to the preceding evening, including the draw for checkout.
   const bay = (key&1) as 0|1
   for (let past=3;past>=0;past--) {
     const stayDawn = day.cycleIndex-past
     const slot = mix(key,bay,stayDawn,-1)
     if (!(slot&1)) continue
-    const departure = start+Math.floor((slot>>>1)/0x80000000*(closes-start))
-    const age = past*86400+day.second-departure
+    const departure = start+Math.floor((slot>>>1)/0x80000000*(end-start))
+    const age = past*daySeconds+day.second-departure
     if (age<0) continue
     const seed = mix(slot,1)
     const {checkoutDawn,checkoutOffset} = stayPlan(seed,stayDawn)
@@ -71,8 +87,7 @@ function lodging(lot:Lot,key:number,day:Day):SeededArrival|undefined {
   }
 }
 
-function tour(lot:Lot,key:number,bay:0|1,day:Day,canCoach?:(lot:Lot)=>boolean):SeededArrival|undefined {
-  const last = Math.min(Math.floor(day.second),closes-1)
+function tour(lot:Lot,key:number,bay:0|1,day:Day,opens:number,last:number,canCoach?:(lot:Lot)=>boolean):SeededArrival|undefined {
   if (last<opens) return
   const date = mix(key,day.cycleIndex)
   const lane = mix(date,bay)
@@ -103,16 +118,22 @@ function tour(lot:Lot,key:number,bay:0|1,day:Day,canCoach?:(lot:Lot)=>boolean):S
 export function seededArrivals(
   session:number,lots:readonly Lot[],day:Day,hasLodging:boolean,canCoach?:(lot:Lot)=>boolean,
 ):SeededArrival[] {
+  // Timetable slots are whole seconds. Cap departures at dusk, but keep
+  // ageing tours and coaches already on the road against the actual clock.
+  const {tourStart,dusk,stayEnd} = departures(day)
+  const opens = Math.ceil(tourStart), night = Math.ceil(dusk)
+  const last = Math.min(Math.floor(day.second),night-1)
+  const cutoff = daySeconds+Math.ceil(stayEnd)
   const ordered = lots.map(lot => ({
     lot,key:mix(session,lot.x,lot.z,lot.turn,lot.instanceId ?? 0)
   })).sort((a,b) => a.key-b.key || a.lot.x-b.lot.x || a.lot.z-b.lot.z ||
     a.lot.turn-b.lot.turn || (a.lot.instanceId ?? 0)-(b.lot.instanceId ?? 0))
   const stays:SeededArrival[] = [], first:SeededArrival[] = [], second:SeededArrival[] = []
   for (const {lot,key} of ordered) {
-    const stay = hasLodging ? lodging(lot,key,day) : undefined
+    const stay = hasLodging ? lodging(lot,key,day,night,cutoff) : undefined
     if (stay) stays.push(stay)
-    const a = tour(lot,key,0,day,canCoach)
-    const b = tour(lot,key,1,day,canCoach)
+    const a = tour(lot,key,0,day,opens,last,canCoach)
+    const b = tour(lot,key,1,day,opens,last,canCoach)
     // Offer the other bay first. A tour for the stay's own bay is usable
     // only if the real lodging or route reservation could not be made.
     if (a && b) {

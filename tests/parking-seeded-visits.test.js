@@ -3,7 +3,7 @@ import { after, before, test } from 'node:test'
 import { OrthographicCamera } from 'three'
 import { createServer } from 'vite'
 
-let server, ParkingVisits, PassageBook, estateSeed, seededArrivals, parkingDrive, nextDriveTime
+let server, ParkingVisits, PassageBook, estateSeed, seededArrivals, parkingDrive, nextDriveTime, dawn, dusk
 before(async () => {
   server = await createServer({
     configFile:false,
@@ -12,7 +12,10 @@ before(async () => {
   })
   ;({ ParkingVisits } = await server.ssrLoadModule('/src/harbor/parking-visits.ts'))
   ;({ PassageBook } = await server.ssrLoadModule('/src/harbor/passage-book.ts'))
-  ;({ estateSeed, seededArrivals } = await server.ssrLoadModule('/src/harbor/parking-seed.ts'))
+  const timetable = await server.ssrLoadModule('/src/harbor/parking-seed.ts')
+  ;({ estateSeed, seededArrivals } = timetable)
+  dawn = 6*3600+timetable.dawnOffset
+  dusk = noon+timetable.parkingWindow({second:noon,sunrise:6*3600,sunset:18*3600}).remaining
   ;({ parkingDrive, nextDriveTime } = await server.ssrLoadModule('/src/harbor/parking-drive.ts'))
 })
 after(async () => { await server?.close() })
@@ -34,13 +37,13 @@ const nine = [lot,lamp,tavern,...lines,
 ]
 const ten = [...nine,{kind:'fountain',x:152,z:-90,turn:2,instanceId:6}]
 const camera = new OrthographicCamera(-600,600,600,-600,.1,1200)
-const daySeconds = 86400, noon = 12*3600+.125, evening = 20*3600+1800+.125
+const daySeconds = 86400, noon = 12*3600+.125
 const runs = 3
 const clock = second => 4*daySeconds+second
 function dayAt(now) {
   const second = now%daySeconds
   return {cycleIndex:96+Math.floor(now/daySeconds),second,sunrise:6*3600,sunset:18*3600,
-    night:second<5*3600 || second>=19*3600 ? 1 : 0}
+    night:second<=dawn || second>=dusk ? 1 : 0}
 }
 
 function limits(visits) {
@@ -225,7 +228,31 @@ test('both sleepers keep the same room and car across refresh, then check out an
   clearEstate(reload)
 })
 
-test('a seeded evening coach needs ten local kinds and keeps all five touring beside an inn', () => {
+test('a post-midnight departure reloads with a direct room booking from the preceding evening', () => {
+  const places = [lot,tavern,lamp], second = 4*3600
+  const {account,scene,v} = example(second,places,
+    a => a.stayDawn===99 && a.age>600 && a.age<second,
+    car => car.passengers.every(p => p.stay?.phase==='inside'))
+  const reload = loadEstate(account,places,second+.25,.875)
+  const same = reload.visits.active.find(other => other.seed===v.seed)
+  assert.ok(same && same.style<24 && same.entry.start>clock(0))
+  assert.deepEqual(parked(reload,same),parked(scene,v))
+  assert.equal(same.entry.start,v.entry.start)
+  assert.equal(same.exit.start,Infinity)
+  for (const [i,p] of same.passengers.entries()) {
+    assert.deepEqual(p.stay,v.passengers[i].stay)
+    assert.deepEqual(p.stay.tavern,tavern)
+    assert.equal(p.stay.checkoutDawn,99+p.stay.nights)
+    assert.deepEqual(p.walk.route.targets,[])
+    assert.deepEqual(p.walk.route.lineVisits,[])
+    assert.ok(!p.person?.root.visible)
+  }
+  clearEstate(scene)
+  clearEstate(reload)
+})
+
+test('a seeded coach dispatched before dusk needs ten local kinds and keeps all five touring beside an inn', () => {
+  const evening = dusk+10
   const {account,scene,v} = example(evening,ten,a => a.coach && a.age>60 && a.age<450,
     (car,now) => car.style>=24 && walkingThrough(car,now+7.5))
   const below = loadEstate(account,nine,evening)
@@ -247,11 +274,11 @@ test('a seeded evening coach needs ten local kinds and keeps all five touring be
   clearEstate(scene)
 })
 
-function dispatchCoachDraw(places,delayed=false) {
+function dispatchCoachDraw(places,delayed=false,second=noon) {
   const book = new PassageBook()
   const visits = new ParkingVisits(() => ((24-0x9e3779b1)>>>0)/0x100000000,book)
   const drive = parkingDrive(lot,0,false)
-  const now = nextDriveTime(drive,clock(noon),[])
+  const now = nextDriveTime(drive,clock(second),[])
   if (delayed) {
     const {x,z} = drive.sample(drive.duration/2)
     book.set('staff',[{x,z,at:now},{x,z,at:now+drive.duration}])
@@ -272,6 +299,20 @@ function dispatchCoachDraw(places,delayed=false) {
   assert.equal(v.seed,24)
   return {visits,book,now,frame,v}
 }
+
+test('a night draw at a coach-eligible lot books only a room-bound ordinary car', () => {
+  const scene = dispatchCoachDraw(ten,false,23*3600)
+  const {v} = scene
+  assert.equal(v.stop.allowCoach,true)
+  assert.ok(v.style<24 && v.passengers.length<=2)
+  assert.equal(v.exit.start,Infinity)
+  for (const p of v.passengers) {
+    assert.equal(p.stay.phase,'approach')
+    assert.deepEqual(p.walk.route.targets,[])
+    assert.deepEqual(p.walk.route.lineVisits,[])
+  }
+  clearEstate(scene)
+})
 
 test('the same live draw needs ten local kinds, and losing one leaves an underway coach alone', () => {
   const below = dispatchCoachDraw(nine)

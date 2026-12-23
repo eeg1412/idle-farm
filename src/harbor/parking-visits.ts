@@ -6,7 +6,7 @@ import { parkingBeam } from './parking-beam'
 import { parkingLamp } from './parking-lot'
 import { nextDriveTime, parkingDrive, prepareParkingTraffic } from './parking-drive'
 import { activeCapacity, capacityFor, nextStop, parkingStyle, reschedule, returnCapacity, type Schedule } from './parking-schedule'
-import { dawnOffset, estateSeed, seededArrivals, stayPlan, tourSeconds, type SeededArrival } from './parking-seed'
+import { dawnOffset, estateSeed, parkingWindow, seededArrivals, stayPlan, tourSeconds, type SeededArrival } from './parking-seed'
 import { prepareInspectionPaths } from './inspection-paths'
 import { carCount, trafficCar } from './traffic-cars'
 import { visitorModel } from './visitor-model'
@@ -33,6 +33,8 @@ type Stay = {
   removed?:boolean, interrupted?:boolean, displaced?:boolean, departing?:boolean, retryAt?:number, tentExitAt?:number
 }
 type EstateDay = {cycleIndex:number, second:number, sunrise:number, sunset:number, night?:number}
+type CheckIn = {dawn:number,daybreak:number}
+type DirectStay = CheckIn & {rooms:Decoration[],count:number}
 type History = { at:number, day:EstateDay, queue:SeededArrival[], index:number }
 type SelectionFade = { start?:number, opacity:number, car:boolean }
 type Visit = {
@@ -55,6 +57,7 @@ const routeCacheLimit = 16
 export const tavernCapacity = 4
 const nightThreshold = .64
 const spacing = (seed:number) => 6+((seed>>>8)%7)
+const carPassengers = (seed:number) => 1+(((seed>>>16)^(seed>>>11))&1)
 const waitAge = (now:number,since?:number) => since===undefined ? 0 : Math.max(0,now-since)
 const retryDelay = (age:number) => Math.max(1,6-Math.floor(age/6))
 // Keep the previous four spare places as the catalogue grows.
@@ -463,8 +466,17 @@ export class ParkingVisits {
     this.book.set(p,points,[],lineVisits)
   }
 
-  private dispatch(now:number,closesAt:number,capacity:number) {
+  private dispatch(now:number,closesAt:number,capacity:number,checkIn?:CheckIn) {
+    this.next = now+1
+    if (checkIn && !this.taverns.length) return
     const blocked = new Set<string>(), nearby = new Set<Stop>()
+    // A full neighbourhood must not consume the next free dispatch slot.
+    // Count the beds once, before computing any driving or walking paths.
+    const occupied = checkIn && this.occupancy(now)
+    if (occupied) for (const [key,stop] of this.stops) {
+      if (!this.lodging(stop).some(t => this.freeBeds(t,occupied)>0)) blocked.add(key)
+    }
+    if (blocked.size===this.stops.size) return
     let coaches = 0
     for (const v of this.active) {
       if (v.fade) blocked.add(site(v.stop.lot))
@@ -480,7 +492,6 @@ export class ParkingVisits {
         if (stop.lastAttempt!==undefined && now-stop.lastAttempt<interval) blocked.add(site(stop.lot))
       }
     }
-    this.next = now+1
     // Admit a due distant car first. When no such bay is available the
     // congested neighbourhood can still use a throttled local slot.
     let stop = nextStop(this.stops.values(),now,this.session,blocked)
@@ -493,8 +504,9 @@ export class ParkingVisits {
     const bay = stop.bays[stop.next] ? (stop.next===0 ? 1 : 0) : stop.next
     stop.next = bay===0 ? 1 : 0
     const seed = (this.session+Math.imul(++this.serial,0x9e3779b1))>>>0
-    const style = parkingStyle(seed,coaches,stop.allowCoach ? capacity : 0)
-    this.reserveArrival(now,closesAt,stop,bay,seed,style)
+    const style = parkingStyle(seed,coaches,!checkIn && stop.allowCoach ? capacity : 0)
+    const direct = checkIn && occupied && this.directStay(stop,seed,checkIn,occupied)
+    if (!checkIn || direct) this.reserveArrival(now,closesAt,stop,bay,seed,style,undefined,direct)
     reschedule(stop,now,seed,!!stop.bays[bay])
   }
 
@@ -507,26 +519,37 @@ export class ParkingVisits {
       this.history = undefined
       return
     }
+    // Skipped candidates make no reservations. Reuse the opening snapshot
+    // until this frame attempts its one real booking.
+    let occupied:Map<string,number>|undefined
     while (history.index<queue.length) {
       const candidate = queue[history.index++]
       const {lot,bay,seed,age,stayDawn,coach} = candidate
       const stop = this.stops.get(site(lot))
       if (!stop || stop.lot!==lot || stop.bays[bay]) continue
       const departure = at-age
-      const civil = day.second-age+(day.cycleIndex-(stayDawn ?? day.cycleIndex))*86400
-      if (civil<6*3600 || civil>=23*3600) continue
-      if (stayDawn!==undefined && (coach || !this.taverns.some(t => withinTourismRange(lot,t)))) continue
+      const civil = day.second-age
+      const second = civil-Math.floor(civil/86400)*86400
+      const {mode,remaining} = parkingWindow({second,sunrise:day.sunrise,sunset:day.sunset})
+      if (mode!==(stayDawn===undefined ? 'tour' : 'stay')) continue
+      let direct:DirectStay|undefined
+      if (stayDawn!==undefined) {
+        if (coach || !this.lodging(stop).length) continue
+        const daybreak = at-day.second+day.sunrise+dawnOffset+(stayDawn+1-day.cycleIndex)*86400
+        occupied ??= this.occupancy(at)
+        direct = this.directStay(stop,seed,{dawn:stayDawn,daybreak},occupied)
+        if (!direct) continue
+      }
       if (coach) {
         let coaches = 0
         for (const v of this.active) if (v.style>=carCount) coaches++
         if (parkingStyle(seed,coaches,capacity)<carCount) continue
       }
       const style = coach ? carCount+seed%4 : seed%carCount
-      const closesAt = departure+23*3600-civil
-      const booked = this.reserveArrival(departure,closesAt,stop,bay,seed,style,{
+      const booked = this.reserveArrival(departure,departure+remaining,stop,bay,seed,style,{
         latest:at,
         accept:v => this.restoreParty(v,now,history,stayDawn)
-      })
+      },direct)
       if (booked && (stop.lastAttempt===undefined || booked.entry.start>stop.lastAttempt)) {
         stop.lastAttempt = booked.entry.start
         stop.next = bay===0 ? 1 : 0
@@ -544,13 +567,11 @@ export class ParkingVisits {
     v.arrived = now>=arrival
     if (!v.arrived) return true
     if (stayDawn!==undefined) {
-      const {checkoutDawn,checkoutOffset} = stayPlan(v.seed,stayDawn)
+      const {checkoutDawn,checkoutOffset} = v.passengers[0].stay!
       const morning = at-day.second+day.sunrise+dawnOffset
-      const deadline = morning+(stayDawn+1-day.cycleIndex)*86400
       const checkout = morning+(checkoutDawn-day.cycleIndex)*86400+checkoutOffset
-      if (arrival>=deadline || now>=checkout) return false
-      this.seekRoom(v,arrival,stayDawn,deadline)
-      if (v.passengers.some(p => !p.stay)) return false
+      if (now>=checkout) return false
+      this.book.set(v,[],[v.entry,v.exit])
       for (const p of v.passengers) if (now>=walkEnd(p.walk)) this.indoors(p,p.stay!)
       v.ordinary = v.passengers.some(p => p.stay!.phase==='approach')
     } else {
@@ -564,8 +585,8 @@ export class ParkingVisits {
   }
 
   private reserveArrival(now:number,closesAt:number,stop:Stop,bay:Bay,seed:number,style:number,
-    past?:{latest:number,accept:(visit:Visit)=>boolean}) {
-    const count = style>=carCount ? 5 : 1+(((seed>>>16)^(seed>>>11))&1)
+    past?:{latest:number,accept:(visit:Visit)=>boolean},direct?:DirectStay) {
+    const count = direct?.count ?? (style>=carCount ? 5 : carPassengers(seed))
     const reserved = this.reserved()
     const [inbound,outbound] = this.routes(stop.lot,bay)
     let strolls:Lot[]|undefined
@@ -573,34 +594,14 @@ export class ParkingVisits {
     for (let i=0;i<attempts && earliest-now<=period;i++) {
       const entry = bookDrive(this.book,inbound,earliest,reserved)
       if (!entry || entry.start-now>period || entry.start>=closesAt || past && entry.start>past.latest) return
-      if (count>1) strolls ??= strollStops(stop.lot,bay)
+      if (!direct && count>1) strolls ??= strollStops(stop.lot,bay)
       const arrival = entry.start+entry.drive.duration
       const parkedDistance = entry.drive.sample(entry.drive.duration).distance
-      const returnAt = arrival+(style>=carCount ? 3600 : tourSeconds(seed))
+      const returnAt = direct ? arrival : arrival+(style>=carCount ? 3600 : tourSeconds(seed))
       const v:Visit = {stop,bay,seed,style,entry,exit:{drive:outbound,start:Infinity},parkedDistance,returnAt,
         passengers:[],started:false,arrived:false,ordinary:true,returning:false}
       try {
-        let ready = this.bookParty(v,count,arrival,strolls ?? [],'normal')
-        if (ready===undefined && count>1) {
-          // The first tour may occupy the only way out of the bay.
-          // Roll the entire group back before changing the order.
-          const turns = strolls ?? []
-          const strip = count===5 && turns.length && turns.every(turn => turn.z===stop.lot.z)
-          let across:Lot[]|undefined
-          // On a single row a local promenade can cut off the only way
-          // to the crossing. Let the longer walks clear the verge first,
-          // then divide the entire local row among the last passengers.
-          for (const [order,crossFirst] of [['detour',0],['last',0],['last',3],['last',2]] as const) {
-            if (crossFirst && !strip) break
-            if (strip && order==='last') across ??= strollStops(stop.lot,bay,true)
-            for (const p of v.passengers) this.book.remove(p)
-            v.passengers.length = 0
-            ready = this.bookParty(v,count,arrival,turns,order,crossFirst,across)
-            if (ready!==undefined) break
-          }
-        }
-        if (ready===undefined) return
-        const exit = bookDrive(this.book,outbound,ready,reserved)
+        const exit = direct ? v.exit : this.bookTour(v,count,arrival,strolls ?? [],reserved)
         if (!exit) return
         // An earlier pedestrian can still cross the unoccupied bay.
         const delay = this.book.parkedDelay(entry,exit)
@@ -608,8 +609,14 @@ export class ParkingVisits {
           earliest = entry.start+delay
           continue
         }
-        v.exit = exit
-        this.book.set(v,[],[entry,exit])
+        if (direct) {
+          // Hold the bay indefinitely. Only checkout can schedule an exit.
+          const {rooms,dawn,daybreak} = direct
+          if (!rooms.some(t => this.bookRooms(v,t,arrival,dawn,daybreak,count))) return
+        } else {
+          v.exit = exit
+          this.book.set(v,[],[entry,exit])
+        }
         if (past && !past.accept(v)) return
         stop.bays[bay] = v
         this.parties.set(v,v.passengers.slice())
@@ -622,6 +629,29 @@ export class ParkingVisits {
         }
       }
     }
+  }
+
+  private bookTour(v:Visit,count:number,arrival:number,turns:Lot[],reserved:Booking[]) {
+    const {stop,bay} = v
+    let ready = this.bookParty(v,count,arrival,turns,'normal')
+    if (ready===undefined && count>1) {
+      // The first tour may occupy the only way out of the bay.
+      // Roll the entire group back before changing the order.
+      const strip = count===5 && turns.length && turns.every(turn => turn.z===stop.lot.z)
+      let across:Lot[]|undefined
+      // On a single row a local promenade can cut off the only way
+      // to the crossing. Let the longer walks clear the verge first,
+      // then divide the entire local row among the last passengers.
+      for (const [order,crossFirst] of [['detour',0],['last',0],['last',3],['last',2]] as const) {
+        if (crossFirst && !strip) break
+        if (strip && order==='last') across ??= strollStops(stop.lot,bay,true)
+        for (const p of v.passengers) this.book.remove(p)
+        v.passengers.length = 0
+        ready = this.bookParty(v,count,arrival,turns,order,crossFirst,across)
+        if (ready!==undefined) break
+      }
+    }
+    if (ready!==undefined) return bookDrive(this.book,v.exit.drive,ready,reserved)
   }
 
   private replaceWalk(p:Passenger,plan:()=>Walk|undefined) {
@@ -712,6 +742,42 @@ export class ParkingVisits {
     if (route && this.book.walkDelay(route.points,p,route.lineVisits,0)===0) return {start,route}
   }
 
+  private lodging(stop:Stop) {
+    const distance = (t:Decoration) => (stop.lot.x-t.x)**2+(stop.lot.z-t.z)**2
+    return stop.taverns ??= this.taverns.filter(t => withinTourismRange(stop.lot,t))
+      .sort((a,b) => distance(a)-distance(b))
+  }
+
+  private occupancy(now:number) {
+    const guests = new Map<string,number>()
+    for (const v of this.active) for (const p of v.passengers) {
+      const stay = p.stay
+      if (v.fade || !stay || stay.removed || stay.phase==='checkout' && now>=p.walk.start) continue
+      const key = site(stay.tavern)
+      guests.set(key,(guests.get(key) ?? 0)+1)
+    }
+    return guests
+  }
+
+  private freeBeds(tavern:Decoration,occupied:Map<string,number>) {
+    const guests = occupied.get(site(tavern)) ?? 0
+    // One car claims a whole tent from the first reservation until the
+    // last companion starts checkout. Taverns share their four beds.
+    return tavern.kind==='tent' ? (guests ? 0 : 2) : tavernCapacity-guests
+  }
+
+  private directStay(stop:Stop,seed:number,checkIn:CheckIn,occupied:Map<string,number>):DirectStay|undefined {
+    const nearby = this.lodging(stop)
+    const count = carPassengers(seed)===2 && nearby.some(t => this.freeBeds(t,occupied)>=2) ? 2 : 1
+    const available = nearby.filter(t => this.freeBeds(t,occupied)>=count)
+    if (!available.length) return
+    // Limit path searches per attempt. If a whole group of entrances was
+    // blocked, start the next attempt at the following group.
+    const first = ((stop.attempts ?? 0)%Math.ceil(available.length/attempts))*attempts
+    const rooms = available.slice(first,first+attempts)
+    return {...checkIn,count,rooms}
+  }
+
   private seekRoom(v:Visit,now:number,dawn:number,daybreak:number) {
     // Coaches never book a room, including when night falls during a walk.
     if (v.style>=carCount || !this.taverns.length || now<(v.nextInquiry ?? 0)) return
@@ -719,25 +785,17 @@ export class ParkingVisits {
     // Also check the timestamps: after a time jump a walk may have
     // ended before the passenger's returned flag has been updated.
     for (const p of passengers) if (p.stay || p.returned || p.homeOnly || now>=walkEnd(p.walk)) return
-    const distance = (t:Decoration) => (stop.lot.x-t.x)**2+(stop.lot.z-t.z)**2
-    const nearby = stop.taverns ??= this.taverns.filter(t => withinTourismRange(stop.lot,t))
-      .sort((a,b) => distance(a)-distance(b))
+    const nearby = this.lodging(stop)
     v.nextInquiry = now+6
     const first = v.nextTavern ?? 0
     v.nextTavern = undefined
+    if (!nearby.length) return
+    const occupied = this.occupancy(now)
     let tried = 0
     for (let i=0;i<nearby.length;i++) {
       const index = (first+i)%nearby.length
       const tavern = nearby[index]
-      let guests = 0
-      for (const other of this.active) for (const p of other.passengers) {
-        const stay = p.stay
-        if (other.fade || !stay || stay.removed || !sameSite(tavern,stay.tavern)) continue
-        if (stay.phase!=='checkout' || now<p.walk.start) guests++
-      }
-      // One car claims a whole tent from the first approach until the
-      // last companion starts checkout. Taverns share their four beds.
-      if (tavern.kind==='tent' ? guests>0 : guests+passengers.length>tavernCapacity) continue
+      if (this.freeBeds(tavern,occupied)<passengers.length) continue
       if (tried++>=attempts) {
         v.nextTavern = index
         break
@@ -746,7 +804,7 @@ export class ParkingVisits {
     }
   }
 
-  private bookRooms(v:Visit,tavern:Decoration,now:number,dawn:number,daybreak:number) {
+  private bookRooms(v:Visit,tavern:Decoration,now:number,dawn:number,daybreak:number,directCount=0) {
     const {stop,bay,passengers} = v
     const parked = {drive:v.exit.drive,start:Infinity}
     const walks:Walk[] = []
@@ -754,15 +812,22 @@ export class ParkingVisits {
     // travelled prefix and must clear the previous guest's new approach.
     for (const p of passengers) this.book.remove(p)
     try {
-      if (this.book.parkedDelay(v.entry,parked)!==0) return false
-      this.book.set(v,[],[v.entry,parked])
+      // A direct car already checked the open-ended bay in reserveArrival.
+      if (!directCount && this.book.parkedDelay(v.entry,parked)!==0) return false
+      this.book.set(v,[],[v.entry,parked],[],directCount>0)
       let ready = now
-      for (const p of passengers) {
-        const {walk} = p
-        const next = now<=walk.start
-          ? bookRoute(this.book,Math.max(ready,walk.start),start => walkToTavern(stop.lot,bay,tavern,start))
-          : this.checkedWalk(p,walk.start,walk.route.toTavern(now,tavern))
+      const count = directCount || passengers.length
+      for (let i=0;i<count;i++) {
+        let p = passengers[i]
+        const next = !p || now<=p.walk.start
+          ? bookRoute(this.book,Math.max(ready,p?.walk.start ?? now),start => walkToTavern(stop.lot,bay,tavern,start))
+          : this.checkedWalk(p,p.walk.start,p.walk.route.toTavern(now,tavern))
         if (!next || (next.route.doorStartsAt ?? Infinity)>daybreak) return false
+        if (!p) {
+          const seed = (v.seed+Math.imul(i,0x85ebca6b))>>>0
+          p = {visit:v,seed,walk:next,returnAt:walkEnd(next),revision:this.revision,personOpacity:0}
+          passengers.push(p)
+        }
         walks.push(next)
         this.bookPassenger(p,next)
         ready = next.route.points[1].at
@@ -775,10 +840,15 @@ export class ParkingVisits {
         p.walk = walks[i]
         p.stay = {tavern,phase:'approach',...plan}
       }
+      if (directCount) v.returnAt = Math.max(...walks.map(walkEnd))
       v.exit = parked
       return true
     } finally {
-      if (v.exit!==parked) {
+      if (v.exit!==parked && directCount) {
+        for (const p of passengers) this.book.remove(p)
+        passengers.length = 0
+        this.book.remove(v)
+      } else if (v.exit!==parked) {
         for (const p of passengers) this.bookPassenger(p)
         this.book.set(v,[],[v.entry,v.exit])
       }
@@ -829,7 +899,7 @@ export class ParkingVisits {
     const due = dawn>stay.checkoutDawn || dawn===stay.checkoutDawn && sinceDawn>=stay.checkoutOffset
     if (stay.removed || due || stay.interrupted) stay.departing = true
     if (stay.phase==='approach') {
-      if (stay.departing && now<start) {
+      if (stay.departing && (now<start || now===start && !p.visit.arrived)) {
         // The guest is still aboard. Cancel only their unused room and walk.
         this.hidePassenger(p)
         p.stay = undefined
@@ -1094,6 +1164,15 @@ export class ParkingVisits {
     return true
   }
 
+  private canDepart(v:Visit,mode:ReturnType<typeof parkingWindow>['mode']|undefined,closesAt:number,daybreak:number) {
+    if (v.style>=carCount && !v.stop.allowCoach) return false
+    if (!mode) return true
+    if (v.entry.start>=closesAt) return false
+    if (mode==='stay') return v.passengers.every(p =>
+      p.stay && !p.stay.removed && (p.walk.route.doorStartsAt ?? Infinity)<=daybreak)
+    return mode==='tour' && !v.passengers[0].stay
+  }
+
   tick(now:number,second:number,night:number,camera:T.OrthographicCamera,scale:number,rate=1,solar?:SunView,day?:EstateDay) {
     this.lastTick = now
     this.flashes.length = 0
@@ -1102,16 +1181,20 @@ export class ParkingVisits {
     if (this.estate?.pending) this.beginHistory(now,second,rate,day)
     if (rate!==1) this.history = undefined
     if (!this.stops.size && !this.active.length) return false
-    const remaining = 23*3600-second
-    const open = second>=6*3600 && remaining>0
+    // The solar sample can lag the traffic tick. Use the current estate
+    // second for both deadlines, including a reservation crossing midnight.
+    const window = day && parkingWindow({second,sunrise:day.sunrise,sunset:day.sunset})
+    const open = window ? window.mode!=='closed' : second>=6*3600 && second<23*3600
+    const closesAt = now+(window?.remaining ?? 23*3600-second)/rate
     const dark = (day?.night ?? night)>=nightThreshold
+    const lodgingNight = window?.mode==='stay' || dark || !!day && second<day.sunrise+dawnOffset
     const capacity = capacityFor(this.stops.size)
     // The civil date of the most recent dawn. Before morning light the
     // preceding evening and the hours past midnight belong to one stay.
     // Date differences also cover several missed days without replaying them.
-    const dawn = day ? day.cycleIndex - (dark && day.second<(day.sunrise+day.sunset)/2 ? 1 : 0) : this.lastDawn
-    const daybreak = day && dark ? now+((dawn+1-day.cycleIndex)*86400+day.sunrise+dawnOffset-day.second)/rate : now
-    const sinceDawn = day ? (day.cycleIndex-dawn)*86400+day.second-day.sunrise-dawnOffset : 0
+    const dawn = day ? day.cycleIndex - (lodgingNight && second<(day.sunrise+day.sunset)/2 ? 1 : 0) : this.lastDawn
+    const daybreak = day && lodgingNight ? now+((dawn+1-day.cycleIndex)*86400+day.sunrise+dawnOffset-second)/rate : now
+    const sinceDawn = day ? (day.cycleIndex-dawn)*86400+second-day.sunrise-dawnOffset : 0
     if (rate!==this.clockRate) {
       // Switching the preview clock changes the calendar origin. Carry
       // the remaining nights across without charging a jump in dates.
@@ -1136,8 +1219,9 @@ export class ParkingVisits {
       const v = this.active[i]
       // The layout can be indexed after a scheduled departure but before
       // this frame's tick. Use the current clock to cancel only future runs.
-      const pendingCoach = !v.started && v.style>=carCount && !v.stop.allowCoach && now<v.entry.start
-      if (!this.valid(v) || pendingCoach) {
+      const pending = !v.started && now<v.entry.start
+      if (!this.valid(v) || pending && !this.canDepart(v,window?.mode,closesAt,daybreak) ||
+          !day && !open && !v.started) {
         this.retire(v)
         this.active.splice(i,1)
         continue
@@ -1156,11 +1240,18 @@ export class ParkingVisits {
         continue
       }
       const arrival = v.entry.start+v.entry.drive.duration
-      if (now>=arrival && (open || v.started)) {
+      if (now<arrival && !pending && v.passengers[0].stay?.removed) {
+        // The car has left but everyone is still aboard. Cancel unused
+        // approaches now and reserve the return once the bay is reached.
+        for (const p of v.passengers) if (p.stay?.removed) this.reviewStay(p,p.stay,now,dawn,sinceDawn)
+      }
+      if (now>=arrival) {
         let ordinary = false, returning = false, aboard = true
         if (v.ordinary) {
-          if (!Number.isFinite(v.exit.start)) this.reviewCheckIn(v,now,dark,dawn)
-          else if (day && dark) this.seekRoom(v,now,dawn,daybreak)
+          if (!Number.isFinite(v.exit.start)) {
+            if (!v.arrived) this.book.set(v,[],[v.entry,v.exit])
+            this.reviewCheckIn(v,now,lodgingNight,dawn)
+          } else if (day && dark) this.seekRoom(v,now,dawn,daybreak)
         }
         for (const p of v.passengers) {
           if (p.returned) continue
@@ -1194,7 +1285,7 @@ export class ParkingVisits {
           retry.push(v)
         }
       }
-      if (now>=v.exit.start+v.exit.drive.duration || !open && !v.started) {
+      if (now>=v.exit.start+v.exit.drive.duration) {
         this.retire(v)
         this.active.splice(i,1)
       } else {
@@ -1212,7 +1303,7 @@ export class ParkingVisits {
     active = this.checkout(now,returns,active)
     if (this.history) this.restoreNext(now,visits,active,capacity)
     else if (open && now>=this.next && visits<capacity && active<activeCapacity) {
-      this.dispatch(now,now+remaining/rate,capacity)
+      this.dispatch(now,closesAt,capacity,window?.mode==='stay' ? {dawn,daybreak} : undefined)
     }
     let visible = false
     for (const v of this.active) {

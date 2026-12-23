@@ -2,6 +2,18 @@
 
 按实际源码接入、构建和交付结果维护；未运行的验收不得记为通过。用户重新报告的问题应重新打开。
 
+## 2026-12-23 夜间游客直入住
+
+- [x] 夜间按停车场周边住宿空位发车，游客下车直接入住。日出前 60 分钟停止新发车。`scene.ts` 将庄园太阳时刻与当前秒数传入 `ParkingVisits.tick`。`parking-seed.ts` 统一实时发车和重开推算的时段，午夜后的住宿归前一晚。白天从 06:00 与夜色降到 0.64 以下两者中较晚的时刻开始派游览车。见[庄园首页](ui/pages/estate.md)。
+- [x] `dispatch` 与 `restoreNext` 在夜间只安排附近有空位的普通车。只剩单人床位时派单人车。`reserveArrival` 直接经 `bookRooms` 预约整车入住，跳过游览和返程规划。`PassageBook` 在车辆停稳前保留驶入路线。已出发的日间游客沿用途中入夜处理。
+- [ ] 运行效果未验证。待验收午夜前后直入住、发车截止、仅余单床、满房、帐篷独占、预约失败清理、住处失效及重新打开庄园。未运行测试、预览或编译。
+- 分工均为新上下文。N1 `night_seed` 负责发车时段、推算与 `parking-seed.test.js`。N2 `night_live` 负责 `parking-visits.ts` 和 `passage-book.ts` 的直达预约与释放。N3 `night_cases` 负责停车场乘客、来访与重开场景的回归用例。PM 负责接入核对、式样与清单。
+
+## 2026-12-23 大地图装饰夜间灯光调查
+
+- [x] 用户要求整理没有灯光的装饰。按「建造 → 装饰」全部解锁后的款式统计，`production-pages.ts` 读取 `production-lines.ts` 的七类目录，含 `crop-decorations.ts` 的 31 款及 `house-catalog.ts` 的 3 款房屋，共 120 款。[建造说明](ui/pages/estate.md#生产区与建造)所列 117 款未计入房屋。无自发光且无自身照明的共 110 款，涵盖植被全部 76 款、道路全部 5 款、休闲除路灯外 14 款、景观全部 15 款。灯塔顶部在 `park-sights.ts` 中使用普通金色积木。
+- `decorations.ts` → `scene.ts` 的路灯、帐篷使用局部光照。停车场与三款田园装饰经 `line-light.ts` 和 `batches.ts` 照亮自身模型。旅店与三款房屋有夜间发光部件，未注册照向周围的光源。仅调查源码，未改游戏行为，未实机验证。
+
 ## 2026-12-23 室内装修三类各增 50 款
 
 - [x] 用户澄清第二组为墙面。C `catalog` 在 `house-catalog.ts` 和简中 `house.ts` 为地板、墙面、内门各追加 50 款，保留各类原 5 款与房型入口门。款式和价格见[装修扩充](tasks/2026-12-23-interior-finishes.md)。原 `applyHouseSurface` 与 `world-save.ts` 按三类目录识别解锁和所选 ID。

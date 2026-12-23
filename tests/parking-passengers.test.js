@@ -62,14 +62,15 @@ function assertOuting(v,book,from,empty=true) {
 
 function arrive(seed,target,dusk=false,beforeArrival) {
   const places = target ? [target].flat() : []
-  let nightFrom = dusk ? Infinity : start
+  let nightFrom = Infinity
   const book = new PassageBook()
   const visits = new ParkingVisits(() => ((seed-0x9e3779b1)>>>0)/0x100000000,book)
   visits.index([lot],[lot,...places])
-  // Only the first dispatch is open. Dawn precedes the next dispatch window.
+  // Dispatch in daylight. These cases exercise a trip already underway
+  // at nightfall, including a failed check-in that keeps the original tour.
   function tick(now,morning=0) {
-    const second = morning ? 6*3600-1 : 23*3600-Number(now===start)
-    const night = places.some(p => p.kind==='tavern' || p.kind==='tent') && !morning && now>=nightFrom ? 1 : 0
+    const night = !morning && now>=nightFrom ? 1 : 0
+    const second = morning ? 6*3600-1 : (night ? 20 : 16)*3600
     visits.tick(now,second,night,camera,15,1,undefined,
       {cycleIndex:100+morning,second,sunrise:6*3600,sunset:18*3600,night})
   }
@@ -81,11 +82,13 @@ function arrive(seed,target,dusk=false,beforeArrival) {
     visits.next = start+1
   }
   tick(start)
+  visits.next = Infinity
   const [v] = visits.active
   const bookedExit = v.exit.start
   const arrival = v.entry.start+v.entry.drive.duration
   if (dusk==='afterReturn') nightFrom = Math.min(...v.passengers.map(backAt))+.1
   else if (dusk) nightFrom = v.passengers[0].walk.route.points[1].at+.1
+  else if (places.some(p => p.kind==='tavern' || p.kind==='tent')) nightFrom = arrival
   tick(arrival-.1)
   assert.equal(visible(visits).length,0)
   beforeArrival?.(visits,v,book)
@@ -205,6 +208,59 @@ function occupiedCar(car,claims) {
   return fixture
 }
 
+function nightCar(seed,place,prepare) {
+  const book = new PassageBook()
+  const visits = new ParkingVisits(() => ((seed-0x9e3779b1)>>>0)/0x100000000,book)
+  visits.index([lot],[lot,mine,place])
+  prepare?.(visits,book)
+  const day = {cycleIndex:101,second:3600,sunrise:6*3600,sunset:18*3600,night:1}
+  visits.tick(start,day.second,day.night,camera,15,1,undefined,day)
+  const [stop] = visits.stops.values()
+  return {visits,book,v:stop.bays[0]}
+}
+
+test('a night departure sizes the party before leaving and never takes an occupied bed', () => {
+  const source = arrive(28,tavern)
+  for (const beds of [2,3,4]) {
+    const {visits,book,v} = nightCar(2072,tavern,visits => {
+      const stay = {phase:'inside',tavern,nights:2,checkoutDawn:102,checkoutOffset:0}
+      visits.active.push(occupiedCar(source.v,Array.from({length:beds},() => ({stay}))))
+    })
+    if (beds===4) {
+      assert.equal(v,undefined)
+      assert.equal(visits.active.length,1)
+      assert.equal(book.entries.size,0)
+    } else {
+      assert.ok(v.started && !v.arrived)
+      assert.equal(v.passengers.length,4-beds)
+      for (const p of v.passengers) {
+        assert.equal(p.stay.tavern,tavern)
+        assert.equal(p.stay.phase,'approach')
+        assert.deepEqual(p.walk.route.targets,[])
+        assert.deepEqual(p.walk.route.lineVisits,[])
+      }
+    }
+  }
+  source.visits.index([],[])
+})
+
+test('a blocked second night check-in cancels the car and both walks before departure', () => {
+  const control = nightCar(2072,tavern)
+  assert.equal(control.v.passengers.length,2)
+  const [first,second] = control.v.passengers
+  const end = first.walk.route.points.at(-1)
+  assert.ok(end.at<backAt(second))
+  const {v,book,visits} = nightCar(2072,tavern,(_,book) => {
+    book.set('obstacle',[{...end,at:end.at+.001},{...end,at:end.at+600}])
+  })
+  assert.equal(v,undefined)
+  assert.equal(visits.active.length,0)
+  assert.equal(book.entries.size,1)
+  book.remove('obstacle')
+  assert.equal(book.walkDelay(first.walk.route.points),0)
+  control.visits.index([],[])
+})
+
 test('a two-person car takes both beds at one tavern or passes up separate vacancies', () => {
   const other = {...tavern,x:136}
   for (const occupied of [[3],[3,3],[3,2],[2,2]]) {
@@ -252,6 +308,15 @@ test('even a solo guest reserves the entire tent on the way in', () => {
   assert.equal(v.passengers[0].stay.tavern,tent)
   assert.equal(v.passengers[0].stay.phase,'approach')
   assert.equal(nextSoloStay(v,arrival),spareRoom)
+  visits.index([],[])
+})
+
+test('a night driver claims the entire tent while the car is still on the road', () => {
+  const {visits,v} = nightCar(28,tent)
+  assert.ok(v.started && !v.arrived)
+  assert.equal(v.passengers.length,1)
+  assert.equal(v.passengers[0].stay.tavern,tent)
+  assert.equal(nextSoloStay(v,start),spareRoom)
   visits.index([],[])
 })
 
@@ -406,6 +471,7 @@ test('a blocked checkout slows nearby arrivals, leaves distant lots open and ret
   visits.index([lot,alternate],[lot,alternate,tavern])
   book.set('hold',[{...door,at:dawn},{...door,at:dawn+1200}])
   tick(dawn,3)
+  visits.next = dawn
   const morning = t => visits.tick(t,6*3600,0,camera,15,1,undefined,
     {cycleIndex:103,second:6*3600,sunrise:6*3600,sunset:18*3600,night:0})
   const serial = visits.serial

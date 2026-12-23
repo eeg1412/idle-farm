@@ -185,12 +185,12 @@ export class PassageBook {
   private entries=new Map<Owner,{walk:Leg[],grid:Grid<Leg>,ordered:boolean,cars:Vehicle[],visits:readonly LineVisit[]}>()
   private checkStreet:typeof streetDelay
   constructor(checkStreet=streetDelay){this.checkStreet=checkStreet}
-  set(owner:Owner,points:readonly WalkPoint[],drives:readonly DriveBooking[]=[],lineVisits:readonly LineVisit[]=[]){
+  set(owner:Owner,points:readonly WalkPoint[],drives:readonly DriveBooking[]=[],lineVisits:readonly LineVisit[]=[],keepArrival=false){
     const walk=legs(points),grid:Grid<Leg>=new Map()
     for(const leg of walk)add(grid,leg)
-    // A guest spending the night has no booked departure yet. Only the
-    // occupied bay remains after check-in, never a walk or a moving exit.
-    const cars=drives[1]?.start===Infinity ? (walk.length ? [moving(drives[0])] : []) : drives.map(moving)
+    // A direct check-in reserves its approach before the car even leaves
+    // the tunnel. A car that books after parking only needs the bay.
+    const cars=drives[1]?.start===Infinity ? (keepArrival||walk.length ? [moving(drives[0])] : []) : drives.map(moving)
     if(drives.length===2)cars.push(parked(drives[0],drives[1]))
     const ordered=walk.every(leg=>leg.from<=leg.to)
     this.entries.set(owner,{walk,grid,ordered,cars,visits:lineVisits})
