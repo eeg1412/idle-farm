@@ -128,7 +128,7 @@ const PANEL_STYLES = `
 `;
 
 export function mountEstateDevelopmentPanel({
-  document, grantTools, togglePreview, previewEnabled, setRoofSignalPreview, setInspectionPreview,
+  document, grantTools, resetAllWishes, togglePreview, previewEnabled, setRoofSignalPreview, setInspectionPreview,
 }) {
   const style = document.createElement('style');
   style.textContent = PANEL_STYLES;
@@ -150,23 +150,20 @@ export function mountEstateDevelopmentPanel({
   const previewButton = createButton('切换到 60 秒一天');
   previewButton.addEventListener('click', () => run(togglePreview, '', '无法切换昼夜预览。'));
 
-  const grantConfirmation = document.createElement('input');
-  grantConfirmation.type = 'checkbox';
-  grantConfirmation.addEventListener('change', updateControls);
-  const grantConfirmationLabel = document.createElement('label');
-  grantConfirmationLabel.append(grantConfirmation, '确认修改当前开发存档');
-
-  const grantButton = createButton('解锁配方、升满改良并发放资源');
-  grantButton.addEventListener('click', () => {
-    if (!grantConfirmation.checked) return;
-    grantConfirmation.checked = false;
-    void run(grantTools, '开发存档已更新。', '无法更新开发存档。');
-  });
+  const saveConfirmation = document.createElement('input');
+  saveConfirmation.type = 'checkbox';
+  saveConfirmation.addEventListener('change', updateControls);
+  const saveConfirmationLabel = document.createElement('label');
+  saveConfirmationLabel.append(saveConfirmation, '确认修改当前开发存档');
+  const saveButtons = [
+    createSaveButton('解锁配方、升满改良并发放资源', grantTools, '开发存档已更新。', '无法更新开发存档。'),
+    createSaveButton('重置心愿（全员）', resetAllWishes, '全员今日心愿已重置。', '无法重置全员心愿。'),
+  ];
   const signalButton = createButton('屋顶灯珠测试');
   signalButton.addEventListener('click', startSignalTest);
   const inspectionButton = createButton('视察动作');
   inspectionButton.addEventListener('click', startInspection);
-  tools.controls.append(previewButton, signalButton, inspectionButton, grantConfirmationLabel, grantButton);
+  tools.controls.append(previewButton, signalButton, inspectionButton, saveConfirmationLabel, ...saveButtons);
 
   const target = createSelect('测试建筑', [['all', '全部'], ...addresses.map(([site]) => [site, signalLabels[site]])]);
   const post = createSelect('视察岗位', inspectionSites.map(site => [site, signalLabels[site]]));
@@ -237,6 +234,16 @@ export function mountEstateDevelopmentPanel({
     return button;
   }
 
+  function createSaveButton(label, action, successMessage, errorMessage) {
+    const button = createButton(label);
+    button.addEventListener('click', () => {
+      if (busy || !saveConfirmation.checked) return;
+      saveConfirmation.checked = false;
+      void run(action, successMessage, errorMessage);
+    });
+    return button;
+  }
+
   function createSelect(label, entries) {
     const select = document.createElement('select');
     select.setAttribute('aria-label', label);
@@ -260,7 +267,7 @@ export function mountEstateDevelopmentPanel({
 
   function showToolbar(mode: 'roofSignal' | 'inspection', label, select, ...controls) {
     // Switch to a non-modal dialog so the map keeps receiving pan and zoom gestures.
-    grantConfirmation.checked = false;
+    saveConfirmation.checked = false;
     dialog.close();
     toolbar = mode;
     dialog.dataset[mode] = '';
@@ -309,7 +316,7 @@ export function mountEstateDevelopmentPanel({
   }
 
   function close() {
-    grantConfirmation.checked = false;
+    saveConfirmation.checked = false;
     if (dialog.open) dialog.close();
     if (!toolbar) return;
     const mode = toolbar;
@@ -328,8 +335,8 @@ export function mountEstateDevelopmentPanel({
     signalButton.disabled = busy;
     inspectionButton.disabled = busy;
     previewButton.textContent = previewEnabled() ? '切回现实时间' : '切换到 60 秒一天';
-    grantConfirmation.disabled = busy;
-    grantButton.disabled = busy || !grantConfirmation.checked;
+    saveConfirmation.disabled = busy;
+    for (const button of saveButtons) button.disabled = busy || !saveConfirmation.checked;
   }
 
   async function run(action, successMessage, errorMessage, closeOnSuccess = false) {

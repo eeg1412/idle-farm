@@ -1,9 +1,63 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { researchOffer, techDefinitions, techOffer, upgradeTech } from '../src/game/advancement.ts';
-import { grantDevelopmentTools } from '../src/game/development-tools.ts';
+import { grantDevelopmentTools, resetAllWishes } from '../src/game/development-tools.ts';
+import { giftManager, managerAffinityThreshold, managerDailyAffinityCap, managerIds, quoteManagerGift,
+  synchronizeManagerCalendar } from '../src/game/managers.ts';
 import { layoutOf, validPlacement } from '../src/game/production-lines.ts';
 import { advanceWorld, arrangeStation, buyStation, catalog, newWorld, stationOffer } from '../src/game/world.ts';
+
+test('resetting all wishes clears only daily gain and fractional credit for every role, including on repeat', () => {
+  const world = newWorld(0);
+  world.inventory.C01 = 100n;
+  world.stats.revenue = world.productionValue = 500n;
+  world.merchant.produced.C01 = 1n;
+  world.managers.spent = 500n;
+  world.managers.affinitySpent = 400n;
+  for (const id of managerIds) Object.assign(world.managers.roles[id], {
+    affinity: managerAffinityThreshold(3) + 20n, dailyGain: 20n, affinityRemainder: 3n, wants: ['C01'],
+    currentReturn: 400n, readyReturn: 250n, readyCapsules: 75n, sequence: 2n,
+  });
+  const previous = world.managers;
+  const expected = structuredClone(world);
+  for (const role of Object.values(expected.managers.roles)) {
+    Object.assign(role, { dailyGain: 0n, affinityRemainder: 0n });
+  }
+
+  assert.equal(resetAllWishes(world), true);
+  for (const role of Object.values(previous.roles)) {
+    assert.equal(role.dailyGain, 20n);
+    assert.equal(role.affinityRemainder, 3n);
+  }
+  assert.deepEqual(world, expected);
+  assert.equal(resetAllWishes(world), true);
+  assert.deepEqual(world, expected);
+});
+
+test('each role qualifies for next-day capsules independently after resetting all wishes', () => {
+  const world = newWorld(0);
+  synchronizeManagerCalendar(world, '2026-12-22');
+  world.stats.revenue = world.productionValue = 10n ** 20n;
+  world.inventory.C01 = 300_000n;
+  // Level two has a strictly positive minimum capsule reward.
+  const recipients = ['field', 'robot'];
+  for (const id of recipients) world.managers.roles[id].affinity = managerAffinityThreshold(2);
+  const cap = managerDailyAffinityCap(world);
+  const sendGift = (state, id) => giftManager(state, quoteManagerGift(state, id, 'C01', 100_000n));
+  for (const id of recipients) assert.equal(sendGift(world, id).gain, cap);
+  assert.equal(resetAllWishes(world), true);
+  for (const recipient of recipients) {
+    const branch = structuredClone(world);
+    assert.equal(sendGift(branch, recipient).gain, cap);
+    assert.equal(branch.managers.roles[recipient].affinity, managerAffinityThreshold(2) + 2n * cap);
+    synchronizeManagerCalendar(branch, '2026-12-23');
+    for (const id of recipients) {
+      const role = branch.managers.roles[id];
+      assert.equal(role.readyCapsules > 0n, id === recipient);
+      if (id !== recipient) assert.equal(role.readyReturn, world.managers.roles[id].currentReturn);
+    }
+  }
+});
 
 test('development tools unlock every item and complete every technology without losing a large balance', () => {
   const world = newWorld(0);

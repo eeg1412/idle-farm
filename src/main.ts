@@ -158,8 +158,9 @@ const merchantActions = new Set([
 ]);
 
 if (__DEV_TEST_MODE__) {
-  const { grantDevelopmentTools } = await import('./game/development-tools.ts');
+  const { grantDevelopmentTools, resetAllWishes } = await import('./game/development-tools.ts');
   actions.grantDevelopmentTools = grantDevelopmentTools;
+  actions.resetAllWishes = resetAllWishes;
 }
 
 const px = (value) => Number.parseFloat(value) || 0;

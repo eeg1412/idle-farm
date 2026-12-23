@@ -7814,6 +7814,7 @@ export function createGameView(app, dispatch, restore, replace, onNavigate, brow
           estateDevelopmentPanel = mountEstateDevelopmentPanel({
             document: app.canvas.ownerDocument,
             grantTools: () => canUseEstateDevelopmentPanel() && action('grantDevelopmentTools'),
+            resetAllWishes: () => canUseEstateDevelopmentPanel() && action('resetAllWishes'),
             togglePreview: toggleEstateDevelopmentPreview,
             previewEnabled: () => estateDayPreview,
             setRoofSignalPreview: (site, raised) => {

@@ -1,8 +1,18 @@
 import catalog from '../content/game-data.json' with { type: 'json' };
 import { techDefinitions } from './advancement.ts';
+import { managerIds } from './manager-roster.ts';
 import { appendLines, lineTechKeys } from './production-lines.ts';
 
 const coinGrant = 1_000_000_000_000n;
+
+export function resetAllWishes(world): boolean {
+  const { managers } = world;
+  const roles = Object.fromEntries(managerIds.map((id) => [
+    id, { ...managers.roles[id], dailyGain: 0n, affinityRemainder: 0n },
+  ]));
+  world.managers = { ...managers, roles };
+  return true;
+}
 
 export function grantDevelopmentTools(world) {
   const previous = { ...world.tech };

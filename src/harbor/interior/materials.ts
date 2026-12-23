@@ -4,6 +4,7 @@ import { applyDirectSunFilter, daylightHighlights, directSunLightsChunk } from '
 import { bush, flower } from '../gardens'
 import { parkTree } from '../park-trees'
 import { courtyardLayout } from './courtyard'
+import { getSurfacePattern } from './surface-patterns'
 import {
   defaultDoorId,
   defaultFloorId,
@@ -59,6 +60,9 @@ const IN_WALL_FULL_H = 4.4
 const IN_WALL_HALF_H = 1.6
 const IN_WALL_LOW_H = 0.32
 const IN_WALL_T = 0.28
+
+// One ABS relief step per pattern level, measured along each surface normal.
+const RELIEF_STEP = 0.021
 
 const WIN_BOTTOM = 1.45
 const WIN_TOP = 3.55
@@ -684,7 +688,7 @@ function wallLowTint(style: string): number {
     case 'brickLoft': return BRICK_TONES[0]
     case 'blueStripe': return STRIPE_BLUE
     case 'goldPanel': return GOLD_TRIM
-    default: return CREAM_OAK_TRIM
+    default: return getSurfacePattern('wall', style)?.trim ?? CREAM_OAK_TRIM
   }
 }
 
@@ -694,7 +698,7 @@ function wallCoreColor(style: string): number {
     case 'brickLoft': return BRICK_MORTAR
     case 'blueStripe': return STRIPE_WHITE
     case 'goldPanel': return GOLD_IVORY
-    default: return CREAM_BASE[0]
+    default: return getSurfacePattern('wall', style)?.base ?? CREAM_BASE[0]
   }
 }
 
@@ -748,8 +752,7 @@ function clippedBox(
   faceBox(k, axis, uCenter, wallCenter, normalSign, faceOffset, lo, uLen, hi - lo, thickness, color, flat)
 }
 
-// Apply one of the 5 interior wall finishes onto a single wall face slice [y0..y1]
-// using thick, chunky LEGO ABS relief blocks (0.045-0.09 depth).
+// Apply a wall finish to a solid slice [y0..y1] of one bay.
 function decorateWallFace(
   k: Kit,
   style: string,
@@ -763,7 +766,41 @@ function decorateWallFace(
   totalH: number,
   cellIdx: number,
   uSpan = cellSize,
+  bayCenter = uCenter,
 ) {
+  const pattern = getSurfacePattern('wall', style)
+  if (pattern) {
+    // The existing face offset starts 0.01 inside the core. The backing
+    // and three wall relief levels extend at most 0.084 past the core.
+    const backing = 0.01 + RELIEF_STEP
+    faceBox(k, axis, uCenter, wallCenter, normalSign, faceOffset, y0, uSpan, y1 - y0, backing, pattern.base, true)
+    const height = Math.max(totalH, IN_WALL_FULL_H)
+    const right = axis === 'x' ? normalSign : -normalSign
+    // Leave the backing under the projecting sill, headers and threshold.
+    const reliefStart = y0 === WIN_TOP || y0 === EXT_DOOR_TOP ? y0 + 0.1
+      : y1 === EXT_DOOR_TOP ? 0.07
+      : y0 === IN_DOOR_TOP + 0.04 ? y0 + 0.04
+      : y0
+    const reliefEnd = y1 === WIN_BOTTOM ? y1 - 0.08
+      : y1 === WIN_TOP ? y1 - 0.02
+      : y1 === EXT_DOOR_TOP ? y1 - 0.07
+      : y1
+    for (const [x, y, w, h, color, level] of pattern.parts) {
+      // Clip in full-bay coordinates so the motif continues across window
+      // jambs, lintels and sills and keeps its scale when cut to half height.
+      const u = bayCenter + right * (x - 0.5) * cellSize
+      const left = Math.max(uCenter - uSpan / 2, u - w * cellSize / 2)
+      const end = Math.min(uCenter + uSpan / 2, u + w * cellSize / 2)
+      const bottom = Math.max(reliefStart, (1 - y - h / 2) * height)
+      const top = Math.min(reliefEnd, (1 - y + h / 2) * height)
+      if (end <= left || top <= bottom) continue
+      // Stagger coincident cut edges of nested pieces as well as their faces.
+      const inset = level * 0.002
+      faceBox(k, axis, (left + end) / 2, wallCenter, normalSign, faceOffset + backing,
+        bottom + inset, end - left - 2 * inset, top - bottom - 2 * inset, level * RELIEF_STEP, color, true)
+    }
+    return
+  }
   const isFull = totalH >= 3.0
   const isHalf = totalH > 0.5 && totalH < 3.0
   const crownBase = totalH - 0.28
@@ -946,8 +983,25 @@ function buildFloorsAndPlinth(
       plinthKit.box(sx * (midW / 2 - 0.55), -0.31, sz * (midD / 2 - 0.55), 1.18, 0.2, 1.18, PLINTH_QUOIN)
     }
   }
-  // Upper dark reveal lip framing the floor & wall footprints (y = -0.14..-0.01)
-  plinthKit.box(0, -0.14, 0, W * 2 + EXT_WALL_T * 2, 0.13, D * 2 + EXT_WALL_T * 2, PLINTH_LIP)
+  // The original lip ends at -0.01, above recessed inlays. Keep it intact
+  // for legacy floors, or cut out only the bays needing a deeper backing.
+  const floorDepths = new Map<string, number>()
+  for (const room of layout.rooms) {
+    const { floor } = roomStyle(interior, room.id)
+    const pattern = getSurfacePattern('floor', floor)
+    if (!pattern || floorDepths.has(floor)) continue
+    let peak = 0
+    for (const part of pattern.parts) peak = Math.max(peak, part[5])
+    floorDepths.set(floor, peak * RELIEF_STEP)
+  }
+  const outerSpan = W * 2 + EXT_WALL_T * 2
+  if (floorDepths.size === 0) {
+    plinthKit.box(0, -0.14, 0, outerSpan, 0.13, D * 2 + EXT_WALL_T * 2, PLINTH_LIP)
+  } else {
+    for (const side of [-1, 1]) {
+      plinthKit.flat(0, -0.14, side * (D + EXT_WALL_T / 2), outerSpan, 0.13, EXT_WALL_T, PLINTH_LIP)
+    }
+  }
 
   // South entrance porch landing steps descending smoothly from -0.02 to GROUND_Y (-0.34) & walkway (z = D + 2).
   const ent = layout.entrance
@@ -974,12 +1028,27 @@ function buildFloorsAndPlinth(
   // 2. Per-cell smooth interior floors aligned to the 2×2 cell grid (top surface flush at y = 0).
   // Thick beveled LEGO tile/plank blocks with crisp 0.03 seams revealing recessed grout/backing below.
   for (let z = 0; z < D; z++) {
+    let lipStart = -W - EXT_WALL_T
     for (let x = 0; x < W; x++) {
       const room = grid[z][x]
       const { floor } = roomStyle(interior, room?.id)
       const { wx, wz } = cellToWorld(layout, x, z)
 
-      if (floor === 'ceramicTile') {
+      const pattern = getSurfacePattern('floor', floor)
+      if (pattern) {
+        const lipEnd = wx - cellSize / 2
+        if (lipEnd > lipStart) {
+          plinthKit.flat((lipStart + lipEnd) / 2, -0.14, wz, lipEnd - lipStart, 0.13, cellSize, PLINTH_LIP)
+        }
+        lipStart = wx + cellSize / 2
+        const depth = floorDepths.get(floor)!
+        plinthKit.flat(wx, -0.14, wz, cellSize, 0.14 - depth, cellSize, pattern.base)
+        for (const [u, v, w, h, color, level, angle = 0] of pattern.parts) {
+          const inset = Math.min(level * 0.004, Math.min(w, h) * cellSize * 0.2)
+          floorSurfaceKit.flat(wx + (u - 0.5) * cellSize, -depth, wz + (v - 0.5) * cellSize,
+            w * cellSize - inset, level * RELIEF_STEP, h * cellSize - inset, color, 0, 0, -angle)
+        }
+      } else if (floor === 'ceramicTile') {
         plinthKit.flat(wx, -0.14, wz, cellSize, 0.105, cellSize, CERAMIC_GROUT)
         for (let sx = 0; sx < 2; sx++) {
           for (let sz = 0; sz < 2; sz++) {
@@ -1079,6 +1148,10 @@ function buildFloorsAndPlinth(
           floorSurfaceKit.box(wx + 0.5, -0.056, rz1, 0.97, 0.056, 0.97, rightCol)
         }
       }
+    }
+    if (floorDepths.size) {
+      const lipEnd = W + EXT_WALL_T
+      plinthKit.flat((lipStart + lipEnd) / 2, -0.14, (z + 0.5) * cellSize - D, lipEnd - lipStart, 0.13, cellSize, PLINTH_LIP)
     }
   }
 
@@ -2197,7 +2270,8 @@ function addInteriorDoor(
   const thresholdT = IN_WALL_T + 0.18
   const leafW = cellSize - jambW * 2 - 0.02
   const leafT = 0.13
-  const pal = doorPalette(style)
+  const pattern = getSurfacePattern('door', style)
+  const pal = pattern ? { casing: pattern.trim, threshold: pattern.trim } : doorPalette(style)
 
   const fullTopY = IN_DOOR_TOP - 0.06
 
@@ -2236,6 +2310,24 @@ function addInteriorDoor(
     pivot.add(leafKit.build())
     for (const pane of leafPanes) pivot.add(pane)
     return pivot
+  }
+
+  if (pattern) {
+    const leafH = fullTopY - 0.03
+    doorBox(leafKit, axis, uLocal, 0, 0, 0.03, leafW, leafH, leafT, pattern.base)
+    // Each inlay passes through the leaf, giving both sides the same relief
+    // around the original hinge. Pattern +v points down and +u to the latch.
+    for (const [x, y, w, h, color, level, angle = 0] of pattern.parts) {
+      const inset = Math.min(level * 0.004, Math.min(w * leafW, h * leafH) * 0.2)
+      const width = w * leafW - inset
+      const height = h * leafH - inset
+      const thickness = leafT + 2 * level * RELIEF_STEP
+      const u = x * leafW
+      const bottom = fullTopY - y * leafH - height / 2
+      if (axis === 'x') leafKit.box(u, bottom, 0, width, height, thickness, color, -angle)
+      else leafKit.box(0, bottom, u, thickness, height, width, color, 0, angle)
+    }
+    return finalizeLeaf()
   }
 
   if (style === 'whiteFrenchDoor') {
@@ -2458,13 +2550,13 @@ function buildExteriorWall(
         const pierW = Math.max(WIN_MARGIN, (ent.span * cellSize - Math.min(ent.span * cellSize - WIN_MARGIN * 2, 3.32)) / 2)
         const pu = (ent.x * cellSize - halfLen) + pierW / 2
         addWallCore(fullKit, pu, 0, EXT_DOOR_TOP, pierW, extCol)
-        decorateWallFace(fullKit, style, axis, pu, wallCenter, inwardNormal, coreFaceOffset, 0, EXT_DOOR_TOP, EXT_WALL_H, i, pierW)
+        decorateWallFace(fullKit, style, axis, pu, wallCenter, inwardNormal, coreFaceOffset, 0, EXT_DOOR_TOP, EXT_WALL_H, i, pierW, uCenter)
       }
       if (i === ent.x + ent.span - 1) {
         const pierW = Math.max(WIN_MARGIN, (ent.span * cellSize - Math.min(ent.span * cellSize - WIN_MARGIN * 2, 3.32)) / 2)
         const pu = ((ent.x + ent.span) * cellSize - halfLen) - pierW / 2
         addWallCore(fullKit, pu, 0, EXT_DOOR_TOP, pierW, extCol)
-        decorateWallFace(fullKit, style, axis, pu, wallCenter, inwardNormal, coreFaceOffset, 0, EXT_DOOR_TOP, EXT_WALL_H, i, pierW)
+        decorateWallFace(fullKit, style, axis, pu, wallCenter, inwardNormal, coreFaceOffset, 0, EXT_DOOR_TOP, EXT_WALL_H, i, pierW, uCenter)
       }
       if (!builtEntrance) {
         builtEntrance = true
@@ -2493,12 +2585,12 @@ function buildExteriorWall(
         if (i === win.offset) {
           const pu = win.offset * cellSize - halfLen + WIN_MARGIN / 2
           addWallCore(fullKit, pu, WIN_BOTTOM, WIN_TOP, WIN_MARGIN, extCol)
-          decorateWallFace(fullKit, style, axis, pu, wallCenter, inwardNormal, coreFaceOffset, WIN_BOTTOM, WIN_TOP, EXT_WALL_H, i, WIN_MARGIN)
+          decorateWallFace(fullKit, style, axis, pu, wallCenter, inwardNormal, coreFaceOffset, WIN_BOTTOM, WIN_TOP, EXT_WALL_H, i, WIN_MARGIN, uCenter)
         }
         if (i === win.offset + win.span - 1) {
           const pu = (win.offset + win.span) * cellSize - halfLen - WIN_MARGIN / 2
           addWallCore(fullKit, pu, WIN_BOTTOM, WIN_TOP, WIN_MARGIN, extCol)
-          decorateWallFace(fullKit, style, axis, pu, wallCenter, inwardNormal, coreFaceOffset, WIN_BOTTOM, WIN_TOP, EXT_WALL_H, i, WIN_MARGIN)
+          decorateWallFace(fullKit, style, axis, pu, wallCenter, inwardNormal, coreFaceOffset, WIN_BOTTOM, WIN_TOP, EXT_WALL_H, i, WIN_MARGIN, uCenter)
         }
         if (!builtWindows.has(win)) {
           builtWindows.add(win)

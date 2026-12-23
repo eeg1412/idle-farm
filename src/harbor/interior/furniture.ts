@@ -7,7 +7,8 @@ import { furniturePart1 } from './furniture-part1'
 import { furniturePart2 } from './furniture-part2'
 import { furniturePart3, type FurnitureBuilder } from './furniture-part3'
 import { furnitureLighting } from './furniture-lighting'
-import { furnitureById } from '../../game/house-catalog.ts'
+import { doorById, floorById, furnitureById, wallById } from '../../game/house-catalog.ts'
+import { getSurfacePattern, type SurfacePattern } from './surface-patterns'
 
 export type { FurnitureBuilder }
 
@@ -729,7 +730,49 @@ function drawWallSwatch(ctx: CanvasRenderingContext2D, styleId: string, x: numbe
   throw new Error(`Unknown interior wall style: ${styleId}`)
 }
 
-function drawDoorSwatch(ctx: CanvasRenderingContext2D, styleId: string, x: number, y: number, w: number, h: number) {
+function swatchColor(color: number) {
+  return '#' + color.toString(16).padStart(6, '0')
+}
+
+function drawPatternSwatch(
+  ctx: CanvasRenderingContext2D, pattern: SurfacePattern, x: number, y: number, w: number, h: number,
+) {
+  ctx.save()
+  ctx.beginPath()
+  ctx.rect(x, y, w, h)
+  ctx.clip()
+  ctx.fillStyle = swatchColor(pattern.base)
+  ctx.fillRect(x, y, w, h)
+
+  // Paint from the backing outwards. Rotate in face pixels so non-square panels retain their angles.
+  for (let layer = 1; layer <= 4; layer++) {
+    for (const [cx, cy, width, height, color, level, angle = 0] of pattern.parts) {
+      if (level !== layer) continue
+      const pw = width * w, ph = height * h
+      const edge = Math.min(1, pw / 4, ph / 4)
+      const depth = 0.4 + level * 0.35
+      ctx.save()
+      ctx.translate(x + cx * w, y + cy * h)
+      ctx.rotate(angle)
+      ctx.translate(-pw / 2, -ph / 2)
+      ctx.fillStyle = 'rgba(33,22,14,0.22)'
+      ctx.fillRect(Math.sin(angle) * depth, Math.cos(angle) * depth, pw, ph)
+      ctx.fillStyle = swatchColor(color)
+      ctx.fillRect(0, 0, pw, ph)
+      ctx.fillStyle = 'rgba(255,255,245,0.32)'
+      ctx.fillRect(0, 0, pw, edge)
+      ctx.fillStyle = 'rgba(33,22,14,0.16)'
+      ctx.fillRect(0, ph - edge, pw, edge)
+      ctx.restore()
+    }
+  }
+  ctx.restore()
+}
+
+function drawDoorSwatch(
+  ctx: CanvasRenderingContext2D, styleId: string, x: number, y: number, w: number, h: number,
+  pattern: SurfacePattern | undefined,
+) {
   // Warm architectural plaster wall & wooden floor strip backdrop
   const wallGrad = ctx.createLinearGradient(x, y, x, y + h)
   wallGrad.addColorStop(0, '#f5eee0')
@@ -745,19 +788,31 @@ function drawDoorSwatch(ctx: CanvasRenderingContext2D, styleId: string, x: numbe
   ctx.fillRect(x, floorY, w, 2)
 
   // Centered door elevation bounds seated cleanly on the floor line
-  const frameW = Math.round(w * 0.56)
   const frameH = Math.round(h * 0.80)
-  const fx = x + Math.round((w - frameW) / 2)
+  const scale = frameH / 3.63
+  const frameW = pattern ? 2 * scale : Math.round(w * 0.56)
+  const fx = x + (pattern ? (w - frameW) / 2 : Math.round((w - frameW) / 2))
   const fy = floorY - frameH
+
+  // Soft architectural drop shadow behind frame
+  ctx.fillStyle = 'rgba(42,30,18,0.16)'
+  ctx.fillRect(fx + 3, fy + 3, frameW, frameH)
+
+  if (pattern) {
+    ctx.fillStyle = swatchColor(pattern.trim)
+    ctx.fillRect(fx, fy, frameW, frameH)
+    ctx.fillStyle = 'rgba(255,255,245,0.35)'
+    ctx.fillRect(fx, fy, frameW, 1)
+    ctx.fillRect(fx, fy, 1, frameH)
+    drawPatternSwatch(ctx, pattern, fx + 0.15 * scale, fy + 0.14 * scale, 1.7 * scale, 3.46 * scale)
+    return
+  }
+
   const jamb = 7
   const lx = fx + jamb
   const ly = fy + jamb
   const lw = frameW - jamb * 2
   const lh = frameH - jamb - 2
-
-  // Soft architectural drop shadow behind frame
-  ctx.fillStyle = 'rgba(42,30,18,0.16)'
-  ctx.fillRect(fx + 3, fy + 3, frameW, frameH)
 
   if (styleId === 'oakDoor') {
     // Warm oak casing & threshold
@@ -1045,20 +1100,12 @@ function drawDoorSwatch(ctx: CanvasRenderingContext2D, styleId: string, x: numbe
   throw new Error(`Unknown interior door style: ${styleId}`)
 }
 
-const FLOOR_STYLES = new Set(['oakPlank', 'ceramicTile', 'herringbone', 'marbleCheck', 'terrazzo'])
-const WALL_STYLES = new Set(['creamPlaster', 'sageWainscot', 'brickLoft', 'blueStripe', 'goldPanel'])
-const DOOR_STYLES = new Set(['oakDoor', 'whiteFrenchDoor', 'frostedBathDoor', 'archWoodDoor', 'gildedPalaceDoor'])
-
 function renderSurfaceTexture(kind: 'floor' | 'wall' | 'door', styleId: string): Texture {
-  const valid =
-    kind === 'floor'
-      ? FLOOR_STYLES.has(styleId)
-      : kind === 'wall'
-        ? WALL_STYLES.has(styleId)
-        : DOOR_STYLES.has(styleId)
-  if (!valid) {
+  const catalog = kind === 'floor' ? floorById : kind === 'wall' ? wallById : doorById
+  if (!Object.hasOwn(catalog, styleId)) {
     throw new Error(`Unknown interior ${kind} style: ${styleId}`)
   }
+  const pattern = getSurfacePattern(kind, styleId)
   const source = new CanvasSource({
     width: CARD_WIDTH,
     height: CARD_HEIGHT,
@@ -1070,10 +1117,13 @@ function renderSurfaceTexture(kind: 'floor' | 'wall' | 'door', styleId: string):
   ctx.clearRect(0, 0, CARD_WIDTH, CARD_HEIGHT)
 
   // Framed 3D LEGO architectural swatch tile with drop shadow and thick rim
-  const padX = 16
   const padY = 14
-  const sw = CARD_WIDTH - padX * 2
   const sh = CARD_HEIGHT - padY * 2 - 6
+  // One 2×2 floor tile or two adjacent 2×4.4 wall segments at the room's aspect ratio.
+  const sw = pattern && kind === 'floor' ? sh
+    : pattern && kind === 'wall' ? sh * 4 / 4.4
+    : CARD_WIDTH - 32
+  const padX = (CARD_WIDTH - sw) / 2
 
   // Soft drop shadow
   ctx.save()
@@ -1091,9 +1141,14 @@ function renderSurfaceTexture(kind: 'floor' | 'wall' | 'door', styleId: string):
   ctx.save()
   drawRoundedRect(ctx, padX, padY, sw, sh, 9)
   ctx.clip()
-  if (kind === 'floor') drawFloorSwatch(ctx, styleId, padX, padY, sw, sh)
-  else if (kind === 'wall') drawWallSwatch(ctx, styleId, padX, padY, sw, sh)
-  else drawDoorSwatch(ctx, styleId, padX, padY, sw, sh)
+  if (kind === 'door') {
+    drawDoorSwatch(ctx, styleId, padX, padY, sw, sh, pattern)
+  } else if (pattern) {
+    const count = kind === 'wall' ? 2 : 1
+    const width = sw / count
+    for (let i = 0; i < count; i++) drawPatternSwatch(ctx, pattern, padX + i * width, padY, width, sh)
+  } else if (kind === 'floor') drawFloorSwatch(ctx, styleId, padX, padY, sw, sh)
+  else drawWallSwatch(ctx, styleId, padX, padY, sw, sh)
   ctx.restore()
 
   // Crisp subtle top bevel & outer frame
