@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-23",
+  "note": "证据图仅本地保存",
+  "capture": "node scripts/capture-airparcel-night.mjs",
+  "scriptSha256": "1701edea621d343b211a7e274ecd4a5ece2b982b47e42d365253f2ac51714115",
+  "frames": [
+    {
+      "file": "assets/plot/reviews/airparcel-night.png",
+      "sha256": "fcd76f4009881791dacf960dab34bab1a82f4a3e057f396a392c15eab4ec54e9",
+      "modelSha256": "d24ab019c34fe398b000cf1392038c89ab371a78c9fde8b9c906fe4d9b18df8a",
+      "x": 6,
+      "status": "PARCEL-01 退回"
+    },
+    {
+      "file": "assets/plot/reviews/airparcel-night-sea.png",
+      "sha256": "6151f7622b03163e4315cc762d38007cb6dc39882da084f0542eb5a83cdd59b4",
+      "modelSha256": "d24ab019c34fe398b000cf1392038c89ab371a78c9fde8b9c906fe4d9b18df8a",
+      "x": -14,
+      "status": "原灯型海面取景，未交付"
+    },
+    {
+      "file": "assets/plot/reviews/airparcel-corner-lights.png",
+      "sha256": "0cb6bcc03d1225b845e9b171a4e6e4e84725577c1f9bef5989f928683eeee8b0",
+      "modelSha256": "c9180efedca53d7a9aec26eeff3547cc0eb9fd8cb319be839263d94f3d0d29c9",
+      "x": -14,
+      "status": "风车挡住箱扣，另选取景点"
+    },
+    {
+      "file": "assets/plot/reviews/airparcel-night-harbor.png",
+      "sha256": "515bd0f3a62070e20618497565822c14594d69fee875e865bce96caef6c2d322",
+      "modelSha256": "c9180efedca53d7a9aec26eeff3547cc0eb9fd8cb319be839263d94f3d0d29c9",
+      "x": 20,
+      "status": "红气球夜间近景通过静帧审阅"
+    }
+  ]
+}

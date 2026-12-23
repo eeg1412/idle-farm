@@ -601,6 +601,7 @@ export class Harbor {
   }
   const lawn=lawnPower(this.night)
   if(lawn>0){
+   this.flight.addLights(pass)
    for(const root of this.lawnLights)this.addLawnLights(pass,root,lawn,minRadius)
    const preview=this.ghost?.root
    if(preview?.userData.lawnLights){
@@ -947,6 +948,7 @@ export class Harbor {
    this.roofLights.add(b.x,b.z,s)
   }
   this.roofLights.finish(n)
+  this.flight.light(lawnPower(n))
   let ornamentMotion=false
   for(const m of this.activeOrnaments){
    if(m.animate){m.animate(time);ornamentMotion=true}

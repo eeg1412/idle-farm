@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {airParcel} from './airparcel'
+import type {LocalLightPass} from './local-light-pass'
 
 type Center={x:number,y:number,z:number,t:number}
 type Project=(x:number,y:number,z:number)=>{x:number,y:number}
@@ -25,15 +26,26 @@ export class HarborFlight {
  paint(pose:Center|undefined,skin:number,pop:number,available:boolean){
   this.root.visible=!!pose
   this.available=available&&!!pose
-  if(!pose)return
+  // Three's compile() traverses hidden children too. Keep an inactive
+  // parcel for reuse without including its materials in scene warm-up.
+  if(!pose){
+   this.current?.root.removeFromParent()
+   return
+  }
   if(!this.current||this.skin!==skin){
    this.current?.dispose()
    this.current=airParcel(skin)
-   this.root.add(this.current.root)
    this.skin=skin
   }
+  if(!this.current.root.parent)this.root.add(this.current.root)
   this.root.position.set(pose.x,pose.y+pop*.8,pose.z)
   this.current.tick(pose.t+pop*.24,pop)
+ }
+ light(power:number){
+  if(this.root.visible)this.current?.light(power)
+ }
+ addLights(pass:LocalLightPass){
+  if(this.root.visible)this.current?.addLights(pass)
  }
  anchor(p:Center){return this.project(p.x,p.y+4.5,p.z)}
  hit(ray:T.Ray,scale:number){

@@ -2,6 +2,16 @@
 
 按实际源码接入、构建和交付结果维护；未运行的验收不得记为通过。用户重新报告的问题应重新打开。
 
+## 2026-12-23 气球木匣夜灯
+
+- [ ] 重开。用户反馈加灯后进入庄园、尚未看到木匣时出现 `useProgram: program not valid`、ANGLE D3D11 `Error compiling dynamic pixel executable` 和上下文丢失。冷却已到且满足领取条件时，`surprise.update → flight.paint` 可在首帧绘制前创建模型。没有生成过木匣时不会创建灯具。原日志未给出失效程序，具体触发原因待确认。
+- L1d `parcel_lantern` 已交回 `airparcel.ts`。移除箱体四路光照着色器和独立光晕着色器，恢复共用积木材质，光晕由四个精灵共享一张衰减贴图。PM 在 `scene.ts → flight.ts` 接入现有局部光，灯位与半径跟随收取缩放；无飞行或收取姿态时将模型移出预编译遍历范围。先前构建和截图对应修改前版本。本次仅审阅源码，未编译、测试或预览。原设备首帧、夜间受光及收取效果未验证。
+- [x] 用户要求解决木匣夜间看不清的问题，看过首版后指出灯与木箱没有融为一体。重开后 L1b `parcel_lantern` 接续并交回同一模型，拆除灯托和独立灯帽，改用包角内的转角灯窗，重新对齐受光位置，PM 已复拍。见[夜景退回与复查](art-reviews/2026-12-23-airparcel-night.md)。
+- 接入差异与衔接：拾遗旧式样写的是二维精灵。大地图 `interface.ts` 向 `mountEstateSurprise` 传入 `scene.flight`，实际使用三维木匣。`surprise.update` 先更新可见模型与收取进度，随后 `Harbor.frame` 在绘制前传入 `lawnPower(n)`。领取等待期间位置冻结，灯光仍随天色变化。领取失败保留原木匣，成功后随收取动画隐藏。二维图片、命中和奖励事务保持原样。
+- [x] 用户要求渲染一张夜间效果图。P1 `night_photo` 用新上下文交回 `scripts/capture-airparcel-night.mjs`，PM 接手改为直接读取三维画布。已审阅 21:00 红气球近景 `assets/plot/reviews/airparcel-night-harbor.png`，用户认可待确认。
+- [ ] `npm run build` 正式构建通过。待实机核对三种配色的日夜过渡、默认缩放与旋转时的可见性、摆动和领取收起效果。
+- 分工均为新上下文。L1 `parcel_lantern` 负责 `airparcel.ts` 的灯具与箱体受光，L2 `flight_light` 负责 `scene.ts → flight.ts` 的昼夜接入。两项已交回，PM 已复核源码接入并更新说明与清单。
+
 ## 2026-12-23 夜间游客直入住
 
 - [x] 夜间按停车场周边住宿空位发车，游客下车直接入住。日出前 60 分钟停止新发车。`scene.ts` 将庄园太阳时刻与当前秒数传入 `ParkingVisits.tick`。`parking-seed.ts` 统一实时发车和重开推算的时段，午夜后的住宿归前一晚。白天从 06:00 与夜色降到 0.64 以下两者中较晚的时刻开始派游览车。见[庄园首页](ui/pages/estate.md)。

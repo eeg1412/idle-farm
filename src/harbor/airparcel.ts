@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {Kit,release} from './bricks'
+import type {LocalLightPass} from './local-light-pass'
 import {daylightHighlights} from './sun-response'
 
 const paint=[
@@ -11,6 +12,7 @@ const oak=0xb35b26,pecan=0x783715,board=0xe39245,iron=0x512b23
 const brass=0xffc642,bronze=0xb96a13,twine=0xffdf91
 const sides=[-1,1],segments=8,turn=Math.PI*2/segments
 const joint=2.43,center=4.10
+const lampX=1.129,lampY=.602,lampZ=.873,windowWidth=.232,windowDepth=.28
 
 // One tapered moulding, copied eight times around the vertical axis. Recess
 // each edge into the mating seam so the panels read in both sun and rain.
@@ -41,8 +43,42 @@ function mould(){
   return part
 }
 
+// Extend the strap plates around the corner and leave the iron lid seam
+// exposed. The two visible sides of one insert form a continuous window.
+function cornerWindow(k:Kit,glass:Kit,s:number,f:number){
+  k.box(.903*s,.09,.716*f,.465,.222,.33,brass)
+  k.box(.903*s,1.022,.716*f,.465,.19,.33,brass)
+  k.box(.987*s,.22,.707*f,.242,.87,.288,iron)
+  glass.box((lampX-windowWidth/2)*s,lampY-.29,(lampZ-windowDepth/2)*f,windowWidth,.58,windowDepth,0xffda8a)
+
+  // Thin returns at the ends of the glass, with a crossbar at rivet height.
+  k.box(.899*s,.297,.858*f,.038,.606,.066,brass)
+  k.box(1.103*s,.297,.595*f,.088,.606,.042,brass)
+  for(const y of [.288,.867]){
+    k.box(1.01*s,y,.734*f,.28,.049,.322,brass)
+  }
+  k.box(1.012*s,.612,.736*f,.26,.028,.3,bronze)
+}
+
+// Bake the old radial falloff once for all four depth-tested sprites.
+function haloMaterial(){
+  const n=48,rgba=new Uint8Array(n*n*4)
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+    const u=(2*x+1)/n-1,v=(2*y+1)/n-1,i=(y*n+x)*4
+    rgba[i]=rgba[i+1]=rgba[i+2]=255
+    rgba[i+3]=Math.round(255*Math.max(0,1-u*u-v*v)**4)
+  }
+  const map=new T.DataTexture(rgba,n,n)
+  map.magFilter=map.minFilter=T.LinearFilter
+  map.needsUpdate=true
+  return new T.SpriteMaterial({
+    map,color:new T.Color(1,.53,.13),opacity:0,visible:false,transparent:true,
+    blending:T.AdditiveBlending,depthTest:true,depthWrite:false,toneMapped:false
+  })
+}
+
 function chest(){
-  const k=new Kit()
+  const k=new Kit(),glass=new Kit()
   k.box(0,0,0,2.03,.96,1.54,pecan)
   for(let i=0;i<3;i++){
     const y=.055+.297*i
@@ -56,8 +92,7 @@ function chest(){
     k.box(x,.018,0,.233,1.27,1.66,iron)
     k.box(x,.065,0,.122,1.244,1.685,bronze)
     for(const f of sides){
-      k.box(x,.09,f*.844,.253,.225,.084,brass)
-      k.box(x,1.022,f*.844,.253,.19,.084,brass)
+      cornerWindow(k,glass,s,f)
       k.cyl(x,.593,f*.868,.078,.066,brass,.078,0,Math.PI/2)
       k.cyl(x,1.29,.587*f,.15,.151,brass)
       // All four cords and their anchor studs share the suspended body's pivot.
@@ -74,8 +109,47 @@ function chest(){
     k.flat(0,.674,s*1.015,.086,.157,.029,iron)
   }
   const box=k.build()
+  const lens=new T.MeshPhongMaterial({
+    emissive:0xffbd5c,emissiveIntensity:0,specular:0xffecc4,shininess:62
+  })
+  const bulbs=glass.build(false).children[0] as T.InstancedMesh
+  bulbs.material=lens
+  box.add(bulbs)
+  const halo=haloMaterial(),anchors:T.Vector3[]=[]
+  for(const s of sides)for(const f of sides){
+    const glow=new T.Sprite(halo)
+    glow.position.set(lampX*s,lampY,lampZ*f)
+    glow.scale.set(.94,.94,1)
+    glow.raycast=()=>{}
+    box.add(glow)
+    // The lock projects beyond the glass. Sample the outgoing light just
+    // outside the corner so both the lock face and side boards face it.
+    anchors.push(new T.Vector3((lampX+windowWidth/3)*s,lampY,(lampZ+windowDepth*.8)*f))
+  }
   box.position.y=-joint
-  return box
+  const position=new T.Vector3(),tint=new T.Color(1,.64,.28)
+  let power=0
+  function light(level:number){
+    power=level
+    lens.emissiveIntensity=.86*level
+    halo.opacity=.18*level
+    halo.visible=level>0
+  }
+  function addLights(pass:LocalLightPass){
+    if(power<=0)return
+    box.updateWorldMatrix(true,false)
+    const radius=2*box.matrixWorld.getMaxScaleOnAxis()
+    for(const anchor of anchors){
+      const p=position.copy(anchor).applyMatrix4(box.matrixWorld)
+      pass.add(p.x,p.y,p.z,radius,.9*power,tint)
+    }
+  }
+  function dispose(){
+    lens.dispose()
+    halo.map?.dispose()
+    halo.dispose()
+  }
+  return {box,light,addLights,dispose}
 }
 
 export function airParcel(skin:number){
@@ -86,7 +160,8 @@ export function airParcel(skin:number){
   pivot.rotation.y=-.45
   pivot.position.y=joint
   pivot.add(bag,sling)
-  sling.add(chest())
+  const parcel=chest()
+  sling.add(parcel.box)
   bag.position.y=center-joint
 
   const material=new T.MeshStandardMaterial({
@@ -138,10 +213,14 @@ export function airParcel(skin:number){
     panels.instanceMatrix.needsUpdate=true
   }
   tick(0,0)
+  function addLights(pass:LocalLightPass){
+    if(root.visible&&pivot.visible)parcel.addLights(pass)
+  }
   function dispose(){
     release(root)
+    parcel.dispose()
     panels.geometry.dispose()
     material.dispose()
   }
-  return {root,tick,dispose}
+  return {root,tick,light:parcel.light,addLights,dispose}
 }
